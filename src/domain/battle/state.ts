@@ -132,6 +132,8 @@ export interface BattleState extends FieldState {
   kind?: undefined;
   expGiven: boolean;
   playerOtId: number | null;
+  /** insígnias do jogador (obediência dos Pokémon de outro treinador); ausente = não checa */
+  playerBadges?: boolean[];
   wildAlreadyCaught: boolean;
   party: PokemonInstance[];
   active: number;
@@ -271,6 +273,8 @@ export interface NpcState {
   /** gPaydayMoney */
   paydayMoney: number;
   playerOtId: number | null;
+  /** insígnias do jogador (obediência dos Pokémon de outro treinador); ausente = não checa */
+  playerBadges?: boolean[];
   result: NpcBattleResult | null;
 }
 

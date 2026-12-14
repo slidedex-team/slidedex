@@ -203,7 +203,7 @@ async function execute(container: Container, session: TradeSession): Promise<V2P
       card.addSectionComponents(section(text(...(index === 0 ? [lines[0]!] : []), ...parts), "attachment://" + name));
     } else card.addTextDisplayComponents(text(...(index === 0 ? [lines[0]!] : []), ...parts));
   }
-  card.addTextDisplayComponents(text("-# Pokémon recebido em troca ganha mais EXP nas batalhas."));
+  card.addTextDisplayComponents(text("-# Pokémon recebido em troca ganha mais EXP, mas acima do nível 10 pode desobedecer sem insígnias (o limite sobe para 30 com a 2ª, 50 com a 4ª e 70 com a 6ª; com a 8ª obedece sempre)."));
   // TradeEvolutionScene: quem chega e evolui por troca passa pela tela de evolução
   const evolving = ([[sentA, toB], [sentB, toA]] as const).filter(([, result]) => result.evolvedFrom !== undefined);
   const clips = (await Promise.all(evolving.map(([sent, result]) => renderEvolutionClip(container, sent.data, result.pokemon)))).filter((clip) => clip !== undefined);

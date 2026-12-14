@@ -479,6 +479,7 @@ export async function startBattle(container: Container, userId: string, spawn: A
     environment: "grass",
     alreadyCaught: (species) => owned.has(species),
     playerOtId: container.game.otId(trainer),
+    ...(container.campaigns ? { playerBadges: await container.campaigns.badges(userId) } : {}),
   });
   const log = battleLines(container, result.events, context(result.view));
   const row: BattleRow = {

@@ -305,7 +305,7 @@ export async function startNpcBattle(
   const background = backgroundFor(vg, trainer);
   const { battle, result } = NpcBattle.create(container.gameData, {
     format: trainer.doubleBattle ? "double" : "single",
-    player: { id: input.userId, name: input.playerName, party: owned.map((member) => member.data), bag, otId: container.game.otId(player) },
+    player: { id: input.userId, name: input.playerName, party: owned.map((member) => member.data), bag, otId: container.game.otId(player), ...(container.campaigns ? { badges: await container.campaigns.badges(input.userId) } : {}) },
     trainer: { id: trainer.id, name: title, party, aiFlags: trainer.aiFlags, items: trainer.items },
     versionGroup: vg,
     environment: environmentFor(background),

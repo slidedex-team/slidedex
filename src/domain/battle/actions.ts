@@ -22,6 +22,7 @@ import {
   suppressAttackString,
 } from "./effects/multiturn.js";
 import { opposite, partnerOf, sideOf, type QueuedAction } from "./state.js";
+import { disobedience } from "./obedience.js";
 import type { BattlerId } from "./types.js";
 import type { MoveContext as MoveContextType } from "./move.js";
 
@@ -206,7 +207,7 @@ export function attackCanceler(core: BattleCore, side: BattlerId, move: MoveData
   return true;
 }
 
-function confusionSelfHit(core: BattleCore, side: BattlerId, move: MoveData): void {
+function confusionSelfHit(core: BattleCore, side: BattlerId, move: MoveData, cause: "confusion" | "disobedient" = "confusion"): void {
   const mon = core.combatant(side);
   const battlers = core.battlers();
   let damage = calculateBaseDamage({
@@ -232,19 +233,19 @@ function confusionSelfHit(core: BattleCore, side: BattlerId, move: MoveData): vo
       core.emit({ type: "held-item", side, item: mon.instance.heldItem ?? "focus-band", message: "hung-on" });
     }
   }
-  core.damage(side, damage, "confusion");
+  core.damage(side, damage, cause);
   core.checkFaint(side);
 }
 
 export function executeMove(core: BattleCore, side: BattlerId, chosen: ChosenMove, chosenTarget: BattlerId | null = null): void {
   const changed = resolveChosenMove(core, side, chosen);
-  const { move, slot } = changed;
+  let { move, slot } = changed;
   const volatile = core.state.volatile[side];
   core.currentAttacker = side;
   const redirect = core.isDouble
     ? chooseTarget(core, side, move, changed.move.name === chosen.move.name ? chosenTarget : null)
     : { target: opposite(side), lightningRod: false };
-  const defender = (core.isDouble ? scriptedTarget(core, side, move) : null) ?? redirect.target;
+  let defender = (core.isDouble ? scriptedTarget(core, side, move) : null) ?? redirect.target;
   if (core.isDouble && move.target === "SELECTED") volatile.moveTarget = defender;
 
   if (move.target !== "USER" && core.isFainted(defender)) {
@@ -257,6 +258,24 @@ export function executeMove(core: BattleCore, side: BattlerId, chosen: ChosenMov
     volatile.lastMove = null;
     onMoveCanceled(core, side);
     return;
+  }
+
+  // Cmd_attackcanceler: IsMonDisobedient depois da checagem de PP e fora de golpes de vários turnos
+  const current = slot === null ? null : battleMoves(core.data, core.state, side)[slot];
+  if (!skipsPpDeduction(core, side) && !(current && current.pp === 0)) {
+    const order = disobedience(core, side, move, slot);
+    if (order.kind === "canceled") {
+      if (order.hitsItself) confusionSelfHit(core, side, move, "disobedient");
+      volatile.lastMove = null;
+      onMoveCanceled(core, side);
+      return;
+    }
+    if (order.kind === "random-move") {
+      slot = order.slot;
+      move = requireMove(core.data, battleMoves(core.data, core.state, side)[slot]!.move);
+      defender = core.isDouble ? getMoveTarget(core, side, move) : opposite(side);
+      redirect.lightningRod = false;
+    }
   }
 
   const entry = slot === null ? null : battleMoves(core.data, core.state, side)[slot];

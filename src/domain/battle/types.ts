@@ -33,6 +33,8 @@ export interface WildBattleInput {
   alreadyCaught: (species: number) => boolean;
   seed?: number;
   playerOtId?: number;
+  /** insígnias do jogador: Pokémon de outro treinador acima do nível permitido podem desobedecer */
+  playerBadges?: boolean[];
 }
 
 export interface BattlerViewOf<B extends string> {
@@ -79,7 +81,7 @@ export type BattleEventOf<B extends string> =
   | { type: "move-failed"; side: B; move: string; reason: string }
   | { type: "move-missed"; side: B; move: string }
   | { type: "no-pp"; side: B; move: string }
-  | { type: "damage"; side: B; amount: number; hp: number; maxHp: number; effectiveness: number; critical: boolean; cause: "move" | "recoil" | "status" | "weather" | "confusion" | "leech-seed" | "item" | "other" }
+  | { type: "damage"; side: B; amount: number; hp: number; maxHp: number; effectiveness: number; critical: boolean; cause: "move" | "recoil" | "status" | "weather" | "confusion" | "disobedient" | "leech-seed" | "item" | "other" }
   | { type: "heal"; side: B; amount: number; hp: number; maxHp: number; cause: string }
   | { type: "multi-hit"; side: B; hits: number }
   | { type: "effectiveness"; side: B; effectiveness: number }

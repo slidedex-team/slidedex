@@ -43,6 +43,8 @@ export interface NpcTrainerInput {
 export interface NpcPlayerInput extends TrainerInput {
   /** OT ID do jogador: Pokémon de outro OT ganham EXP x1,5 (IsTradedMon). */
   otId?: number | null;
+  /** insígnias: Pokémon de outro treinador acima do nível permitido podem desobedecer (IsMonDisobedient) */
+  badges?: boolean[];
 }
 
 export interface NpcBattleInput {
@@ -122,6 +124,7 @@ export class NpcBattle extends TrainerBattle {
       moneyMultiplier: 1,
       paydayMoney: 0,
       playerOtId: input.player.otId ?? null,
+      ...(input.player.badges ? { playerBadges: [...input.player.badges] } : {}),
       result: null,
     };
     const battle = new NpcBattle(data, state);

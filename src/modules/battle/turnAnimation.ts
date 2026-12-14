@@ -270,7 +270,7 @@ export function turnAnimationSteps({ container, before, after, roster, events, c
           if (monAt(scene, seeder)) general({ animation: { kind: "general", name: "LeechSeedDrain" }, attacker: seeder, target: event.side });
         }
         // hitanimation (o alvo pisca) só no dano de golpe; depois healthbarupdate leva a barra até o HP novo
-        const blink = event.type === "damage" && (event.cause === "move" || event.cause === "confusion") && event.amount > 0;
+        const blink = event.type === "damage" && (event.cause === "move" || event.cause === "confusion" || event.cause === "disobedient") && event.amount > 0;
         if (mon.hp !== event.hp) steps.push({ kind: "hp", scene, side: event.side, from: mon.hp, to: event.hp, blink });
         scene = withMon(scene, event.side, { ...mon, hp: event.hp });
         if (event.type === "damage" && event.critical) message("Um golpe crítico!");
