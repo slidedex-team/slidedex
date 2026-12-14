@@ -68,7 +68,6 @@ export async function partyCard(container: Container, userId: string, ownerName:
     container.pokemon.boxCount(userId),
     guildId ? container.guildSettings.get(guildId) : undefined,
   ]);
-  const prefix = container.config.discord.prefix;
   const versionGroup = battleRenderVersionGroup(REGIONS[settings?.region ?? DEFAULT_REGION].spritePriority[0]);
   const slot = party.length ? ((Math.trunc(cursor) % party.length) + party.length) % party.length : 0;
 
@@ -103,7 +102,7 @@ export async function partyCard(container: Container, userId: string, ownerName:
       text(
         give
           ? "-# Se o Pokémon já estiver segurando algo, o item antigo volta para a mochila."
-          : `-# ${party.length}/${PARTY_SIZE} na equipe · ${inPc} no PC · \`${prefix}equipe lider <número>\` · cure e use o PC no Centro Pokémon (\`${prefix}jogar\`)`,
+          : `-# ${party.length}/${PARTY_SIZE} na equipe · ${inPc} no PC`,
       ),
     );
   const selected = party[slot];
