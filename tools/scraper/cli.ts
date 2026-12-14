@@ -10,6 +10,7 @@ import { scrapeSprites } from "./sprites/scrapeSprites.js";
 import { scrapeSummaryAssets } from "./summary/scrapeSummary.js";
 import { scrapeTrainerCardAssets } from "./trainer-card/scrapeTrainerCard.js";
 import { scrapeTrainers } from "./trainers/scrapeTrainers.js";
+import { scrapeOverworld } from "./overworld/scrapeOverworld.js";
 import { syncTrainerTranslations } from "./trainers/translations.js";
 
 const GEN3_NATIONAL_DEX: [number, number] = [1, 386];
@@ -86,6 +87,9 @@ async function main() {
       break;
     case "summary":
       await scrapeSummaryAssets();
+      break;
+    case "overworld":
+      await scrapeOverworld();
       break;
     case "trainers":
       await syncTrainerTranslations(await scrapeTrainers(), values.merge ? { merge: values.merge } : {});

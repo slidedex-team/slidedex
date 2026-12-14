@@ -1,0 +1,308 @@
+import path from "node:path";
+import { paths } from "../../../src/shared/paths.js";
+import { writeFileAtomic } from "../lib/fs.js";
+import { DecompSource } from "../decomp/source.js";
+import { DECOMP_COMMITS } from "../battle/scrapeBattleAssets.js";
+import { AssetWriter } from "../battle/assetWriter.js";
+import { compileCampaignScripts, writeCampaignScripts } from "./scripts.js";
+import { decodeIndexedPng, parseJascPalette, sliceTiles, type Palette, type RgbaImage } from "../battle/gba.js";
+
+/** Mapas da campanha (FireRed) por enquanto: de Pallet Town até Viridian City e a Route 22. */
+export const CAMPAIGN_MAPS = [
+  "PalletTown",
+  "PalletTown_PlayersHouse_1F",
+  "PalletTown_PlayersHouse_2F",
+  "PalletTown_RivalsHouse",
+  "PalletTown_ProfessorOaksLab",
+  "Route1",
+  "ViridianCity",
+  "ViridianCity_House",
+  "ViridianCity_Mart",
+  "ViridianCity_PokemonCenter_1F",
+  "ViridianCity_School",
+  "Route22",
+];
+
+/** Gráficos de personagem que o bot desenha além dos NPCs dos mapas (o jogador). */
+const EXTRA_GRAPHICS = ["OBJ_EVENT_GFX_RED_NORMAL", "OBJ_EVENT_GFX_GREEN_NORMAL"];
+
+// include/fieldmap.h
+const NUM_TILES_IN_PRIMARY = 640;
+const NUM_METATILES_IN_PRIMARY = 640;
+const NUM_PALS_IN_PRIMARY = 7;
+
+export interface OverworldObject {
+  localId: string | null;
+  gfx: string;
+  x: number;
+  y: number;
+  elevation: number;
+  movement: string;
+  script: string;
+  flag: string | null;
+  trainerType: string;
+  sight: string;
+}
+
+export interface OverworldMap {
+  id: string;
+  name: string;
+  type: string;
+  mapsec: string;
+  width: number;
+  height: number;
+  /** BG3+BG2: tudo o que fica atrás dos personagens */
+  below: string;
+  /** BG1: a parte de cima das camadas NORMAL/SPLIT, por cima dos personagens */
+  above: string;
+  connections: { map: string; offset: number; direction: "up" | "down" | "left" | "right" }[];
+  warps: { x: number; y: number; elevation: number; dest: string; destWarp: number }[];
+  objects: OverworldObject[];
+  coords: { x: number; y: number; elevation: number; script: string; var: string; value: string }[];
+  bgs: { type: string; x: number; y: number; script: string | null; item?: string; flag?: string; facing?: string }[];
+  /**
+   * Um número por bloco: comportamento (bits 0-8, MB_*), tipo de encontro (bits 9-11: 1 = mato, 2 = água),
+   * colisão (bits 12-13) e elevação (bits 14-17).
+   */
+  cells: number[];
+  encounters: OverworldEncounters | null;
+}
+
+export interface OverworldEncounters {
+  land?: { rate: number; mons: { min: number; max: number; species: string }[] };
+  water?: { rate: number; mons: { min: number; max: number; species: string }[] };
+}
+
+export interface OverworldGraphics {
+  file: string;
+  width: number;
+  height: number;
+  frames: number;
+}
+
+export interface OverworldManifest {
+  generatedAt: string;
+  maps: Record<string, OverworldMap>;
+  graphics: Record<string, OverworldGraphics>;
+  behaviors: Record<string, number>;
+}
+
+
+export async function scrapeOverworld(): Promise<OverworldManifest> {
+  const source = await DecompSource.open("pokefirered", path.join(paths.cache, "decomp"), DECOMP_COMMITS.pokefirered);
+  const writer = new AssetWriter(path.join(paths.assets, "overworld"));
+  const layouts: { id: string; width: number; height: number; primary_tileset: string; secondary_tileset: string; blockdata_filepath: string }[] = JSON.parse(await source.read("data/layouts/layouts.json")).layouts;
+
+  // src/data/tilesets/headers.h + graphics.h + metatiles.h: gTileset_X -> arquivos
+  const headers = await source.read("src/data/tilesets/headers.h");
+  const graphics = (await source.read("src/data/tilesets/graphics.h")) + (await source.read("src/graphics.c"));
+  const metatiles = await source.read("src/data/tilesets/metatiles.h");
+  const incbin = (text: string, symbol: string) => {
+    const match = new RegExp(symbol + "\\[\\]\\s*=\\s*INCBIN_U(?:16|32)\\(\"([^\"]+)\"\\)").exec(text);
+    if (!match) throw new Error("INCBIN não achado: " + symbol);
+    return match[1]!;
+  };
+  const tilesetCache = new Map<string, Promise<{ tiles: Uint8Array[]; palettes: Palette[]; metatiles: Uint8Array; attributes: Uint8Array }>>();
+  const tileset = (name: string) => {
+    let cached = tilesetCache.get(name);
+    if (!cached) {
+      cached = (async () => {
+        const body = new RegExp("const struct Tileset " + name + " =\\s*\\{([\\s\\S]*?)\\};").exec(headers)?.[1];
+        if (!body) throw new Error("Tileset não achado: " + name);
+        const field = (key: string) => new RegExp("\\." + key + " = (\\w+)").exec(body)![1]!;
+        const tilesFile = incbin(graphics, field("tiles")).replace(/\.4bpp(\.lz)?$/, ".png");
+        const paletteBlock = new RegExp(field("palettes") + "\\[\\]\\[16\\]\\s*=\\s*\\{([\\s\\S]*?)\\};").exec(graphics)![1]!;
+        const paletteFiles = [...paletteBlock.matchAll(/"([^"]+)\.gbapal"/g)].map((m) => m[1] + ".pal");
+        const palettes = await Promise.all(paletteFiles.map(async (file) => parseJascPalette(await source.read(file))[0]!));
+        return {
+          tiles: sliceTiles(decodeIndexedPng(await source.readBinary(tilesFile))),
+          palettes,
+          metatiles: await source.readBinary(incbin(metatiles, field("metatiles"))),
+          attributes: await source.readBinary(incbin(metatiles, field("metatileAttributes"))),
+        };
+      })();
+      tilesetCache.set(name, cached);
+    }
+    return cached;
+  };
+
+  const wild = JSON.parse(await source.read("src/data/wild_encounters.json"));
+  const encounterGroup = wild.wild_encounter_groups.find((group: { label: string }) => group.label === "gWildMonHeaders");
+  const encountersOf = (mapId: string): OverworldEncounters | null => {
+    const entry = encounterGroup.encounters.find((e: { map: string; base_label: string }) => e.map === mapId && /FireRed/.test(e.base_label));
+    if (!entry) return null;
+    const pick = (block: { encounter_rate: number; mons: { min_level: number; max_level: number; species: string }[] } | undefined) =>
+      block ? { rate: block.encounter_rate, mons: block.mons.map((mon) => ({ min: mon.min_level, max: mon.max_level, species: mon.species })) } : undefined;
+    const result: OverworldEncounters = {};
+    const land = pick(entry.land_mons);
+    const water = pick(entry.water_mons);
+    if (land) result.land = land;
+    if (water) result.water = water;
+    return result;
+  };
+
+  const maps: Record<string, OverworldMap> = {};
+  const usedGraphics = new Set<string>(EXTRA_GRAPHICS);
+  for (const name of CAMPAIGN_MAPS) {
+    const json = JSON.parse(await source.read("data/maps/" + name + "/map.json"));
+    const layout = layouts.find((entry) => entry.id === json.layout);
+    if (!layout) throw new Error("Layout não achado: " + json.layout);
+    const primary = await tileset(layout.primary_tileset);
+    const secondary = await tileset(layout.secondary_tileset);
+    const blocks = await source.readBinary(layout.blockdata_filepath);
+    const blockView = new DataView(blocks.buffer, blocks.byteOffset, blocks.byteLength);
+    const width = layout.width * 16;
+    const height = layout.height * 16;
+    const below: RgbaImage = { width, height, data: new Uint8Array(width * height * 4) };
+    const above: RgbaImage = { width, height, data: new Uint8Array(width * height * 4) };
+    const backdrop = primary.palettes[0]![0]!;
+    for (let i = 0; i < width * height; i++) below.data.set([backdrop[0], backdrop[1], backdrop[2], 255], i * 4);
+    const palette = (n: number) => (n < NUM_PALS_IN_PRIMARY ? primary.palettes[n] : secondary.palettes[n]);
+    const tile = (n: number) => (n < NUM_TILES_IN_PRIMARY ? primary.tiles[n] : secondary.tiles[n - NUM_TILES_IN_PRIMARY]);
+    const cells: number[] = [];
+    const drawTile = (target: RgbaImage, entry: number, ox: number, oy: number) => {
+      const pixels = tile(entry & 0x3ff);
+      const colors = palette(entry >> 12);
+      if (!pixels || !colors) return;
+      const hflip = (entry & 0x400) !== 0;
+      const vflip = (entry & 0x800) !== 0;
+      for (let y = 0; y < 8; y++) {
+        for (let x = 0; x < 8; x++) {
+          const index = pixels[(vflip ? 7 - y : y) * 8 + (hflip ? 7 - x : x)]!;
+          if (index === 0) continue;
+          const color = colors[index]!;
+          target.data.set([color[0], color[1], color[2], 255], ((oy + y) * width + ox + x) * 4);
+        }
+      }
+    };
+    for (let by = 0; by < layout.height; by++) {
+      for (let bx = 0; bx < layout.width; bx++) {
+        const raw = blockView.getUint16((by * layout.width + bx) * 2, true);
+        const metatile = raw & 0x3ff;
+        const set = metatile < NUM_METATILES_IN_PRIMARY ? primary : secondary;
+        const local = metatile < NUM_METATILES_IN_PRIMARY ? metatile : metatile - NUM_METATILES_IN_PRIMARY;
+        const view = new DataView(set.metatiles.buffer, set.metatiles.byteOffset, set.metatiles.byteLength);
+        const attributes = new DataView(set.attributes.buffer, set.attributes.byteOffset, set.attributes.byteLength).getUint32(local * 4, true);
+        const behavior = attributes & 0x1ff;
+        const encounter = (attributes >> 24) & 0x7;
+        const layer = (attributes >> 29) & 0x3;
+        cells.push(behavior | (encounter << 9) | (((raw >> 10) & 0x3) << 12) | (((raw >> 12) & 0xf) << 14));
+        // METATILE_LAYER_TYPE_NORMAL: de baixo no BG2, de cima no BG1; COVERED: BG3 e BG2; SPLIT: BG3 e BG1
+        for (let layerIndex = 0; layerIndex < 2; layerIndex++) {
+          const target = layerIndex === 1 && layer !== 1 ? above : below;
+          for (let t = 0; t < 4; t++) {
+            const entry = view.getUint16(local * 16 + (layerIndex * 4 + t) * 2, true);
+            drawTile(target, entry, bx * 16 + (t & 1) * 8, by * 16 + (t >> 1) * 8);
+          }
+        }
+      }
+    }
+    const objects: OverworldObject[] = (json.object_events ?? []).map((o: Record<string, string | number>) => ({
+      localId: (o.local_id as string) ?? null,
+      gfx: String(o.graphics_id),
+      x: Number(o.x),
+      y: Number(o.y),
+      elevation: Number(o.elevation),
+      movement: String(o.movement_type),
+      script: String(o.script),
+      flag: o.flag && o.flag !== "0" ? String(o.flag) : null,
+      trainerType: String(o.trainer_type),
+      sight: String(o.trainer_sight_or_berry_tree_id),
+    }));
+    for (const object of objects) usedGraphics.add(object.gfx);
+    maps[json.id] = {
+      id: json.id,
+      name,
+      type: json.map_type,
+      mapsec: json.region_map_section,
+      width: layout.width,
+      height: layout.height,
+      below: await writer.write("maps/" + name + "-below.png", below),
+      above: await writer.write("maps/" + name + "-above.png", above),
+      connections: (json.connections ?? []).map((c: { map: string; offset: number; direction: string }) => ({ map: c.map, offset: c.offset, direction: c.direction })),
+      warps: (json.warp_events ?? []).map((w: { x: number; y: number; elevation: number; dest_map: string; dest_warp_id: string | number }) => ({ x: w.x, y: w.y, elevation: w.elevation, dest: w.dest_map, destWarp: Number(w.dest_warp_id) })),
+      objects,
+      coords: (json.coord_events ?? []).map((c: { x: number; y: number; elevation: number; script: string; var: string; var_value: string }) => ({ x: c.x, y: c.y, elevation: c.elevation, script: c.script, var: c.var, value: String(c.var_value) })),
+      bgs: (json.bg_events ?? []).map((b: Record<string, string | number>) => ({
+        type: String(b.type),
+        x: Number(b.x),
+        y: Number(b.y),
+        script: b.script ? String(b.script) : null,
+        ...(b.item ? { item: String(b.item) } : {}),
+        ...(b.flag ? { flag: String(b.flag) } : {}),
+        ...(b.player_facing_dir ? { facing: String(b.player_facing_dir) } : {}),
+      })),
+      cells,
+      encounters: encountersOf(json.id),
+    };
+  }
+
+  // Personagens: OBJ_EVENT_GFX_X -> gObjectEventGraphicsInfo_X -> sPicTable_X -> gObjectEventPic_Y -> png
+  const pointers = await source.read("src/data/object_events/object_event_graphics_info_pointers.h");
+  const infos = await source.read("src/data/object_events/object_event_graphics_info.h");
+  const picTables = await source.read("src/data/object_events/object_event_pic_tables.h");
+  const objectGraphics = await source.read("src/data/object_events/object_event_graphics.h");
+  const movement = await source.read("src/event_object_movement.c");
+  const paletteFiles = new Map<string, string>();
+  for (const match of movement.matchAll(/\{(gObjectEventPal_\w+),\s*(OBJ_EVENT_PAL_TAG_\w+)\}/g)) {
+    const file = new RegExp(match[1] + "\\[\\]\\s*=\\s*INCBIN_U16\\(\"([^\"]+)\\.gbapal\"\\)").exec(objectGraphics)?.[1];
+    if (file && !paletteFiles.has(match[2]!)) paletteFiles.set(match[2]!, file + ".pal");
+  }
+  const graphicsManifest: Record<string, OverworldGraphics> = {};
+  for (const gfx of usedGraphics) {
+    const info = new RegExp("\\[" + gfx + "\\]\\s*=\\s*&(\\w+)").exec(pointers)?.[1];
+    if (!info) {
+      // OBJ_EVENT_GFX_VAR_*: o gráfico vem de uma variável no script
+      continue;
+    }
+    const body = new RegExp("const struct ObjectEventGraphicsInfo " + info + " = \\{([\\s\\S]*?)\\};").exec(infos)?.[1];
+    if (!body) throw new Error("GraphicsInfo não achado: " + info);
+    const value = (key: string) => new RegExp("\\." + key + " = ([\\w&]+)").exec(body)![1]!;
+    const tableName = value("images");
+    const table = new RegExp(tableName + "\\[\\] = \\{([\\s\\S]*?)\\};").exec(picTables)?.[1] ?? "";
+    const pics = [...table.matchAll(/(?:overworld_frame|obj_frame_tiles)\((gObjectEventPic_\w+)/g)].map((m) => m[1]!);
+    const pic = pics[0];
+    if (!pic) throw new Error("Sem imagem para " + gfx);
+    const picFile = new RegExp(pic + "\\[\\]\\s*=\\s*INCBIN_U(?:16|32)\\(\"([^\"]+)\\.4bpp\"\\)").exec(objectGraphics)?.[1];
+    if (!picFile) throw new Error("INCBIN da imagem não achado: " + pic);
+    const paletteFile = paletteFiles.get(value("paletteTag"));
+    if (!paletteFile) throw new Error("Paleta não achada para " + gfx);
+    const image = decodeIndexedPng(await source.readBinary(picFile + ".png"));
+    const colors = parseJascPalette(await source.read(paletteFile))[0]!;
+    const rgba: RgbaImage = { width: image.width, height: image.height, data: new Uint8Array(image.width * image.height * 4) };
+    for (let i = 0; i < image.indices.length; i++) {
+      const index = image.indices[i]! & 0xf;
+      if (index === 0) continue;
+      const color = colors[index]!;
+      rgba.data.set([color[0], color[1], color[2], 255], i * 4);
+    }
+    const width = Number(value("width"));
+    const height = Number(value("height"));
+    graphicsManifest[gfx] = {
+      file: await writer.write("objects/" + gfx.replace(/^OBJ_EVENT_GFX_/, "").toLowerCase() + ".png", rgba),
+      width,
+      height,
+      frames: Math.max(1, Math.round(image.width / width) * Math.round(image.height / height)),
+    };
+  }
+
+  const behaviorSource = await source.read("include/constants/metatile_behaviors.h");
+  const behaviors: Record<string, number> = {};
+  for (const match of behaviorSource.matchAll(/#define (MB_\w+) (0x[0-9a-fA-F]+|\d+)/g)) behaviors[match[1]!] = Number(match[2]);
+
+  const roots = new Set<string>();
+  for (const map of Object.values(maps)) {
+    roots.add(map.name + "_MapScripts");
+    for (const object of map.objects) if (object.script !== "0x0") roots.add(object.script);
+    for (const bg of map.bgs) if (bg.script) roots.add(bg.script);
+    for (const coord of map.coords) roots.add(coord.script);
+  }
+  const compiled = await compileCampaignScripts(source, CAMPAIGN_MAPS, [...roots]);
+  await writeCampaignScripts({ scripts: compiled.scripts, texts: compiled.texts, next: compiled.next });
+  console.log("Scripts: " + Object.keys(compiled.scripts).length + " rótulos, " + Object.keys(compiled.texts).length + " textos; sem definição: " + compiled.missing.join(", "));
+
+  const manifest: OverworldManifest = { generatedAt: new Date().toISOString(), maps, graphics: graphicsManifest, behaviors };
+  await writeFileAtomic(path.join(paths.generatedData, "overworld.json"), JSON.stringify(manifest));
+  console.log("Overworld: " + Object.keys(maps).length + " mapas, " + Object.keys(graphicsManifest).length + " gráficos -> data/generated/overworld.json");
+  return manifest;
+}

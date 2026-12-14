@@ -1,0 +1,155 @@
+import path from "node:path";
+import { paths } from "../../../src/shared/paths.js";
+import { writeFileAtomic } from "../lib/fs.js";
+import type { DecompSource } from "../decomp/source.js";
+
+/** Um comando de script do decomp no nível das macros (msgbox, goto_if_eq...), com os argumentos já resolvidos. */
+export type ScriptCommand = [string, ...string[]];
+
+export interface CampaignScripts {
+  /** rótulo -> comandos em ordem (scripts, movimentos e listas de dados como as do Mart) */
+  scripts: Record<string, ScriptCommand[]>;
+  /** rótulo -> texto em inglês do jogo ({PLAYER}, \n, \l e \p preservados) */
+  texts: Record<string, string>;
+  /** rótulo -> rótulo seguinte no arquivo (o script continua nele quando acaba sem end/return/goto) */
+  next: Record<string, string>;
+}
+
+const SKIP_DIRECTIVES = new Set([".align", ".byte", ".global", ".section", ".set", ".macro", ".endm", ".include", ".incbin", ".4byte"]);
+
+function stripComment(line: string): string {
+  let inString = false;
+  for (let i = 0; i < line.length; i++) {
+    const char = line[i];
+    if (char === '"' && line[i - 1] !== "\\") inString = !inString;
+    if (!inString && char === "@") return line.slice(0, i);
+  }
+  return line;
+}
+
+function splitArgs(text: string): string[] {
+  const args: string[] = [];
+  let depth = 0;
+  let current = "";
+  for (const char of text) {
+    if (char === "(") depth++;
+    if (char === ")") depth--;
+    if (char === "," && depth === 0) {
+      args.push(current.trim());
+      current = "";
+    } else current += char;
+  }
+  if (current.trim()) args.push(current.trim());
+  return args;
+}
+
+/** Lê um .inc/.s de script: rótulos, comandos, .string e .2byte. */
+export function parseScriptFile(source: string, into: CampaignScripts): void {
+  const equ = new Map<string, string>();
+  const macros = new Map<string, string[]>();
+  let macro: { name: string; body: string[] } | null = null;
+  // #ifdef BUGFIX ... #else ... #endif: o jogo original usa o ramo #else
+  let skipping = false;
+  let label: string | null = null;
+  let textLabel: string | null = null;
+  const lines = source.split(/\r?\n/);
+  for (let index = 0; index < lines.length; index++) {
+    const line = stripComment(lines[index]!).trim();
+    if (!line) continue;
+    if (line.startsWith("#ifdef") || line.startsWith("#ifndef")) {
+      skipping = line.startsWith("#ifdef");
+      continue;
+    }
+    if (line.startsWith("#else")) {
+      skipping = !skipping;
+      continue;
+    }
+    if (line.startsWith("#endif")) {
+      skipping = false;
+      continue;
+    }
+    if (skipping) continue;
+    const macroStart = /^\.macro\s+(\w+)\s*$/.exec(line);
+    if (macroStart) {
+      macro = { name: macroStart[1]!, body: [] };
+      continue;
+    }
+    if (macro) {
+      if (line === ".endm") {
+        macros.set(macro.name, macro.body);
+        macro = null;
+      } else macro.body.push(line);
+      continue;
+    }
+    const expansion = macros.get(line.split(/\s+/)[0]!);
+    if (expansion) {
+      lines.splice(index + 1, 0, ...expansion);
+      continue;
+    }
+    const labelMatch = /^([A-Za-z_][\w]*)::?$/.exec(line);
+    if (labelMatch) {
+      if (label) into.next[label] = labelMatch[1]!;
+      label = labelMatch[1]!;
+      textLabel = label;
+      continue;
+    }
+    const equMatch = /^\.equ\s+(\w+)\s*,\s*(.+)$/.exec(line);
+    if (equMatch) {
+      equ.set(equMatch[1]!, equMatch[2]!.trim());
+      continue;
+    }
+    if (!label) continue;
+    const stringMatch = /^\.string\s+"(.*)"$/.exec(line);
+    if (stringMatch) {
+      if (textLabel) into.texts[textLabel] = (into.texts[textLabel] ?? "") + stringMatch[1]!.replace(/\$$/, "");
+      continue;
+    }
+    textLabel = null;
+    const [name, ...rest] = line.split(/\s+/);
+    if (!name || (name.startsWith(".") && name !== ".2byte") || SKIP_DIRECTIVES.has(name)) continue;
+    const args = splitArgs(rest.join(" ")).map((arg) => equ.get(arg) ?? arg);
+    (into.scripts[label] ??= []).push([name, ...args]);
+  }
+}
+
+/**
+ * Compila os scripts e textos que a campanha usa: os dos mapas da campanha e tudo o que eles alcançam nos scripts
+ * comuns (event_scripts.s e data/scripts, data/text).
+ */
+export async function compileCampaignScripts(source: DecompSource, mapNames: string[], roots: string[]): Promise<CampaignScripts & { missing: string[] }> {
+  const all: CampaignScripts = { scripts: {}, texts: {}, next: {} };
+  const events = await source.read("data/event_scripts.s");
+  parseScriptFile(events, all);
+  const includes = [...events.matchAll(/\.include "(data\/(?:scripts|text)\/[^"]+)"/g)].map((match) => match[1]!);
+  for (const file of new Set(includes)) parseScriptFile(await source.read(file), all);
+  for (const name of mapNames) {
+    parseScriptFile(await source.read("data/maps/" + name + "/scripts.inc"), all);
+    parseScriptFile(await source.read("data/maps/" + name + "/text.inc"), all);
+  }
+  const used: CampaignScripts = { scripts: {}, texts: {}, next: {} };
+  const missing = new Set<string>();
+  const queue = [...roots];
+  const seen = new Set<string>();
+  while (queue.length) {
+    const label = queue.pop()!;
+    if (seen.has(label)) continue;
+    seen.add(label);
+    if (all.texts[label] !== undefined) used.texts[label] = all.texts[label]!;
+    const commands = all.scripts[label];
+    const next = all.next[label];
+    const last = commands?.at(-1)?.[0];
+    if (next && all.texts[label] === undefined && !(last && ["end", "return", "goto", "step_end"].includes(last))) {
+      used.next[label] = next;
+      queue.push(next);
+    }
+    if (commands) {
+      used.scripts[label] = commands;
+      for (const [, ...args] of commands) for (const arg of args) if (/^[A-Z][A-Za-z0-9]*_[A-Za-z0-9_]*[a-z][A-Za-z0-9_]*$/.test(arg) || /^(EventScript|Text|Std|Common|Movement)_/.test(arg)) queue.push(arg);
+    } else if (all.texts[label] === undefined && /[a-z]/.test(label) && !/^(gText|gStd|s[A-Z])/.test(label)) missing.add(label);
+  }
+  return { ...used, missing: [...missing].sort() };
+}
+
+export async function writeCampaignScripts(compiled: CampaignScripts): Promise<void> {
+  await writeFileAtomic(path.join(paths.generatedData, "campaign-scripts.json"), JSON.stringify(compiled));
+}
