@@ -35,6 +35,12 @@ export const CAMPAIGN_MAPS = [
   "PewterCity_House1",
   "PewterCity_House2",
   "PewterCity_PokemonCenter_1F",
+  "Route3",
+  "Route4",
+  "Route4_PokemonCenter_1F",
+  "MtMoon_1F",
+  "MtMoon_B1F",
+  "MtMoon_B2F",
 ];
 
 /** Gráficos de personagem que o bot desenha além dos NPCs dos mapas (o jogador). */

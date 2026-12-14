@@ -108,3 +108,27 @@ test("diálogo: cada fala com o nome de quem fala, placas e avisos de item com e
     ].join("\n\n"),
   );
 });
+
+test("tela do jogo: tutor de golpes lista quem pode aprender e pede o golpe a esquecer", async () => {
+  const { container, session } = await setup();
+  const { createPokemon } = await import("../../domain/pokemon/create.js");
+  const { teachTutorMove, tutorCheck } = await import("./tutor.js");
+  const mon = (species: number, level: number) => createPokemon(data, { species, level, versionGroup: "firered-leafgreen", otId: 1, shiny: false, ball: "poke-ball", metLocation: "Teste", heldItem: null });
+  const { owned: charmander } = await container.game.addPokemon("u1", mon(4, 20), null);
+  const { owned: pidgey } = await container.game.addPokemon("u1", mon(16, 5), null);
+  session.state.script = { stack: [], pause: { kind: "tutor", move: "mega-punch" } };
+  const list = json(await buildScreen(session));
+  assert.match(list, /Ensinar \*\*Mega Punch\*\* a qual Pokémon/);
+  assert.match(list, /Pode aprender \(vai esquecer um golpe\)/);
+  assert.match(list, /Não pode aprender/);
+  assert.equal(tutorCheck(container, pidgey, "mega-punch"), "cannot");
+  assert.equal(charmander.data.moves.length, 4);
+  session.state.script = { stack: [], pause: { kind: "tutor", move: "mega-punch", pokemonId: charmander.id } };
+  const forget = json(await buildScreen(session));
+  assert.match(forget, /já conhece quatro golpes/);
+  assert.match(forget, /Não esquecer nenhum/);
+  const taught = await teachTutorMove(container, charmander, "mega-punch", 0);
+  assert.deepEqual(taught, { ok: true, forgotten: charmander.data.moves[0]!.move });
+  const after = await container.pokemon.findById(charmander.id);
+  assert.equal(after!.data.moves[0]!.move, "mega-punch");
+});

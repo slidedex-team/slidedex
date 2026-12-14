@@ -246,7 +246,7 @@ test("campanha: Route 2, treinadores que veem o jogador na Viridian Forest, Muse
   assert.equal(host.state.map, "MAP_PEWTER_CITY");
 
   // Museu: entrada paga
-  await go(host, /Entrar: Museu de Ciências de Pewter \(da esquerda\)/);
+  await go(host, /^Entrar: Museu de Ciências de Pewter$/);
   await go(host, /Subir a escada/);
   assert.equal(pauseOf(host)?.kind, "yesno");
   await answerScript(host, 1, mapEntry);
@@ -288,4 +288,84 @@ test("campanha: desmaiar depois de curar em Pewter volta para o Centro Pokémon 
   assert.equal(host.state.respawn, "HEAL_LOCATION_PEWTER_CITY");
   await whiteOut(host);
   assert.equal(host.state.map, "MAP_PEWTER_CITY_POKEMON_CENTER_1F");
+});
+
+test("campanha: de Pewter, a Route 3, a Route 4 e os andares do Mt. Moon levam até a saída para Cerulean", async () => {
+  const { host } = await start();
+  // os dois fósseis fecham a passagem para a saída até o jogador pegar um (e o Miguel o outro)
+  host.state.flags.push("FLAG_GOT_FOSSIL_FROM_MT_MOON", "FLAG_HIDE_DOME_FOSSIL", "FLAG_HIDE_HELIX_FOSSIL");
+  const world = host.world;
+  const route3 = world.maps.MAP_ROUTE3!;
+  const startY = [...Array(route3.height).keys()].find((y) => !((route3.cells[y * route3.width]! >> 12) & 3))!;
+  // percorre o mundo pelas portas, escadas e divisas, sem scripts (só a geografia)
+  const seen = new Set<string>();
+  const queue: [string, number, number][] = [["MAP_ROUTE3", 0, startY]];
+  const maps = new Set<string>();
+  const soon = new Set<string>();
+  while (queue.length) {
+    const [map, x, y] = queue.shift()!;
+    const key = map + ":" + x + ":" + y;
+    if (seen.has(key) || !/ROUTE3|ROUTE4|MT_MOON/.test(map)) continue;
+    seen.add(key);
+    maps.add(map);
+    host.state.map = map;
+    host.state.player = { x, y, facing: "down", elevation: 0 };
+    host.state.player.elevation = ((world.maps[map]!.cells[y * world.maps[map]!.width + x]! >> 14) & 0xf) || 3;
+    for (const route of reachable(host)) {
+      const arrival = route.goal.arrival;
+      if (route.destination.soon) soon.add(route.destination.label);
+      if (arrival.kind === "warp") {
+        const warp = world.maps[arrival.map]?.warps[arrival.warp];
+        if (warp) queue.push([arrival.map, warp.x, warp.y]);
+      } else if (arrival.kind === "connection" && world.maps[arrival.map]) queue.push([arrival.map, arrival.x, arrival.y]);
+    }
+  }
+  for (const map of ["MAP_ROUTE4", "MAP_ROUTE4_POKEMON_CENTER_1F", "MAP_MT_MOON_1F", "MAP_MT_MOON_B1F", "MAP_MT_MOON_B2F"]) assert.ok(maps.has(map), map);
+  assert.ok([...soon].some((label) => /Cerulean City/.test(label)), "a saída para Cerulean aparece (em breve): " + [...soon].join(", "));
+  assert.ok([...seen].some((key) => key.startsWith("MAP_ROUTE4:") && Number(key.split(":")[1]) > 30), "chega no lado leste da Route 4");
+});
+
+test("campanha: Mt. Moon B2F, o Super Nerd Miguel batalha e cada um fica com um fóssil", async () => {
+  const { host, bag } = await start();
+  await mapEntry.enterMap(host, "MAP_MT_MOON_B2F", 16, 11, "left");
+  await settle(host);
+  assert.ok(reachable(host).some((route) => /Dome Fossil/.test(route.destination.label)));
+  await go(host, /Cientista/);
+  assert.deepEqual(pauseOf(host), { kind: "battle", trainer: "TRAINER_SUPER_NERD_MIGUEL", early: false });
+  assert.match(texts(host), /fósseis/);
+  await resumeScript(host);
+  assert.ok(host.state.flags.includes("FLAG_TRAINER_SUPER_NERD_MIGUEL"));
+  assert.equal(host.state.vars.VAR_MAP_SCENE_MT_MOON_B2F, 1);
+  assert.match(texts(host), /Cada um fica com um fóssil/);
+  await go(host, /Dome Fossil/);
+  assert.equal(pauseOf(host)?.kind, "yesno");
+  await answerScript(host, 1, mapEntry);
+  assert.equal(bag.get("ITEM_DOME_FOSSIL"), 1);
+  assert.ok(host.state.flags.includes("FLAG_GOT_FOSSIL_FROM_MT_MOON"));
+  assert.match(texts(host), /este fóssil é meu/);
+  assert.ok(!reachable(host).some((route) => /Fossil/.test(route.destination.label)), "os dois fósseis somem");
+  await go(host, /Cientista/);
+  assert.match(texts(host), /Cinnabar/);
+});
+
+test("campanha: tutor de Mega Punch na Route 4 pausa para escolher o Pokémon e só marca quando ensina", async () => {
+  const { host } = await start();
+  await mapEntry.enterMap(host, "MAP_ROUTE4", 48, 4, "up");
+  await settle(host);
+  const teach = async () => {
+    await go(host, /Lutador \(da esquerda\)/);
+    await answerScript(host, 1, mapEntry);
+    await answerScript(host, 1, mapEntry);
+    return pauseOf(host);
+  };
+  assert.deepEqual(await teach(), { kind: "tutor", move: "mega-punch" });
+  host.state.vars.VAR_RESULT = 0;
+  await resumeScript(host);
+  assert.ok(!host.state.flags.includes("FLAG_TUTOR_MEGA_PUNCH"));
+  assert.match(texts(host), /valor do Mega Punch/);
+  assert.deepEqual(await teach(), { kind: "tutor", move: "mega-punch" });
+  host.state.vars.VAR_RESULT = 1;
+  await resumeScript(host);
+  assert.ok(host.state.flags.includes("FLAG_TUTOR_MEGA_PUNCH"));
+  assert.match(texts(host), /camaradas/);
 });

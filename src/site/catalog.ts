@@ -6,7 +6,7 @@ import { Translations } from "../modules/i18n/Translations.js";
 import { loadWorld, mapLabel, type World } from "../modules/campaign/world.js";
 import { paths } from "../shared/paths.js";
 
-/** Um jeito de conseguir um Pokémon ou item no trecho jogável do bot (Pallet Town até Pewter City). */
+/** Um jeito de conseguir um Pokémon ou item no trecho jogável do bot (Pallet Town até o Mt. Moon). */
 export interface Source {
   map: string;
   label: string;
@@ -118,7 +118,7 @@ export async function loadCatalog(): Promise<Catalog> {
     for (const table of encounters(map.id)) {
       for (const row of table.rows) {
         const levels = row.min === row.max ? "nível " + row.min : "níveis " + row.min + " a " + row.max;
-        addSpecies(row.species.dex, { map: map.id, label: mapLabel(map.id), detail: (table.method === "land" ? "No mato" : "Na água, com Surf") + ", " + levels + ", " + row.chance + "% de chance" });
+        addSpecies(row.species.dex, { map: map.id, label: mapLabel(map.id), detail: (table.method === "land" ? (map.type === "MAP_TYPE_UNDERGROUND" ? "Na caverna" : "No mato") : "Na água, com Surf") + ", " + levels + ", " + row.chance + "% de chance" });
       }
     }
   }

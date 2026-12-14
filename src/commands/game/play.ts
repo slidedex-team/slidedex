@@ -8,6 +8,7 @@ import { startNpcBattle, trainerCatalog } from "../../modules/battle/npcBattle.j
 import { arrive, mapEntry, resumeScript, settle, stepMs, walk, whiteOut } from "../../modules/campaign/engine.js";
 import { answerScript, snapshot } from "../../modules/campaign/script.js";
 import { buildScreen, frameGroup, itemNameOf, openSession, PREFIX, saveSession, visibleRoutes, withCampaignLock, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
+import { needsForget, teachTutorMove, tutorCheck } from "../../modules/campaign/tutor.js";
 import { mapLabel } from "../../modules/campaign/world.js";
 import { premierBallBonus } from "../../modules/shop/catalog.js";
 import { errorNotice, type V2Payload } from "../../modules/ui/v2.js";
@@ -257,6 +258,10 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
       case "dep":
       case "wd":
         return pc(session, interaction, action);
+      case "tutsel":
+      case "tutf":
+      case "tutno":
+        return tutor(session, interaction, action, rest[0]);
       default:
         return present(session, interaction);
     }
@@ -285,6 +290,53 @@ async function sell(session: Session, interaction: ComponentInteraction, name: s
   const total = Math.floor(item.price / 2) * quantity;
   await container.trainers.earn(userId, total);
   return present(session, interaction, { notice: "💰 Você vendeu " + quantity + "× **" + item.displayName + "** por " + money(total) + ".", mart: { mode: "sell" } });
+}
+
+/** Tutor de golpes: escolheu o Pokémon, o golpe a esquecer, ou desistiu (VAR_RESULT = FALSE). */
+async function tutor(session: Session, interaction: ComponentInteraction, action: "tutsel" | "tutf" | "tutno", arg: string | undefined): Promise<void> {
+  const { container, userId, state } = session;
+  const pause = state.script?.pause;
+  if (pause?.kind !== "tutor") return present(session, interaction);
+  if (action === "tutno") {
+    state.vars.VAR_RESULT = 0;
+    await resumeScript(session.host);
+    return present(session, interaction);
+  }
+  const moveLabel = container.gameData.move(pause.move)?.displayName ?? pause.move;
+  const pokemonId = action === "tutsel" ? (interaction.isStringSelectMenu() ? Number(interaction.values[0]) : NaN) : pause.pokemonId;
+  const owned = pokemonId === undefined || Number.isNaN(pokemonId) ? undefined : await container.pokemon.findById(pokemonId);
+  if (!owned || owned.ownerId !== userId || owned.partySlot === null) {
+    pause.pokemonId = undefined;
+    return present(session, interaction, { notice: "Esse Pokémon não está mais na equipe." });
+  }
+  const name = owned.data.nickname ?? container.gameData.species(owned.data.species)?.displayName ?? "???";
+  if (action === "tutsel") {
+    const check = tutorCheck(container, owned, pause.move);
+    if (check !== "ok") return present(session, interaction, { notice: check === "knows" ? name + " já conhece " + moveLabel + "." : name + " não é compatível com " + moveLabel + ". Não pode aprender esse golpe." });
+    if (needsForget(owned)) {
+      pause.pokemonId = owned.id;
+      return present(session, interaction);
+    }
+    await teachTutorMove(container, owned, pause.move, null);
+    state.frames.push(snapshot(session.host, name + " aprendeu " + moveLabel + "!"));
+    pause.pokemonId = undefined;
+    state.vars.VAR_RESULT = 1;
+    await resumeScript(session.host);
+    return present(session, interaction);
+  }
+  const slot = Number(arg);
+  if (slot < 0) {
+    pause.pokemonId = undefined;
+    return present(session, interaction);
+  }
+  const taught = await teachTutorMove(container, owned, pause.move, slot);
+  if (!taught.ok) return present(session, interaction, { notice: taught.reason === "hm-move" ? "Golpes de HM não podem ser esquecidos agora." : "Escolha inválida." });
+  const forgotten = taught.forgotten ? container.gameData.move(taught.forgotten)?.displayName ?? taught.forgotten : "";
+  state.frames.push(snapshot(session.host, "1, 2 e… Pronto! " + name + " esqueceu " + forgotten + " e aprendeu " + moveLabel + "!"));
+  pause.pokemonId = undefined;
+  state.vars.VAR_RESULT = 1;
+  await resumeScript(session.host);
+  return present(session, interaction);
 }
 
 async function pc(session: Session, interaction: ComponentInteraction, action: "dep" | "wd"): Promise<void> {

@@ -22,7 +22,7 @@ import {
   type ScriptHost,
 } from "./script.js";
 import { DIR_VALUES, type Arrival, type CampaignState, type Facing, type Speaker } from "./state.js";
-import { cellAt, cellBehavior, cellCollision, cellElevation, cellEncounter, mapLabel, type World, type WorldMap } from "./world.js";
+import { caveLadder, cellAt, cellBehavior, cellCollision, cellElevation, cellEncounter, mapLabel, type World, type WorldMap } from "./world.js";
 
 const FACINGS: Facing[] = ["down", "up", "left", "right"];
 const JUMPS: Record<string, Facing> = { MB_JUMP_SOUTH: "down", MB_JUMP_NORTH: "up", MB_JUMP_WEST: "left", MB_JUMP_EAST: "right" };
@@ -247,6 +247,17 @@ const GFX_LABELS: Record<string, [string, string]> = {
   OBJ_EVENT_GFX_LITTLE_BOY: ["Menino", "👦"],
   OBJ_EVENT_GFX_NIDORAN_M: ["Nidoran♂", "pokemon:32"],
   OBJ_EVENT_GFX_JIGGLYPUFF: ["Jigglypuff", "pokemon:39"],
+  OBJ_EVENT_GFX_HIKER: ["Montanhista", "⛰️"],
+  OBJ_EVENT_GFX_BLACK_BELT: ["Lutador", "🥋"],
+  OBJ_EVENT_GFX_ROCKET_M: ["Recruta da Team Rocket", "🚀"],
+  OBJ_EVENT_GFX_CLIPBOARD: ["Jornal", "📰"],
+  OBJ_EVENT_GFX_FOSSIL: ["Fóssil", "🦴"],
+};
+
+/** Objetos com o mesmo gráfico que o jogador precisa distinguir (os dois fósseis do Mt. Moon). */
+const OBJECT_LABELS: Record<string, [string, string]> = {
+  LOCALID_DOME_FOSSIL: ["Dome Fossil", "item:dome-fossil"],
+  LOCALID_HELIX_FOSSIL: ["Helix Fossil", "item:helix-fossil"],
 };
 
 const BG_LABELS: [RegExp, string, string][] = [
@@ -261,6 +272,10 @@ const BG_LABELS: [RegExp, string, string][] = [
   [/PewterCity_EventScript_MuseumSign/, "Placa do Museu", "🪧"],
   [/PewterCity_EventScript_PoliceNotice/, "Aviso da polícia", "🪧"],
   [/Route2_EventScript_RouteSign/, "Placa da Route 2", "🪧"],
+  [/Route3_EventScript_RouteSign/, "Placa da Route 3", "🪧"],
+  [/Route4_EventScript_RouteSign/, "Placa da Route 4", "🪧"],
+  [/Route4_EventScript_MtMoonSign/, "Placa do Mt. Moon", "🪧"],
+  [/MtMoon_1F_EventScript_ZubatSign/, "Placa sobre Zubat", "🪧"],
   [/DiglettsCaveSign/, "Placa da Diglett's Cave", "🪧"],
   [/ViridianForest_EventScript_ExitSign/, "Placa da saída", "🪧"],
   [/GymStatue/, "Estátua do Ginásio", "🗿"],
@@ -327,8 +342,8 @@ export function destinations(host: { world: World; state: CampaignState; rivalNa
       same.targets.push({ x: object.x, y: object.y });
       continue;
     }
-    const [label, emoji] = object.gfx === "OBJ_EVENT_GFX_BLUE" ? [host.rivalName, "🧑"] : /_BALL$/.test(object.id) && map.id === "MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB" ? ["Poké Ball na mesa", "item:poke-ball"] : (GFX_LABELS[object.gfx] ?? ["Pessoa", "🧑"]);
-    const verb = /ITEM_BALL|POKEDEX|TOWN_MAP|CUT_TREE/.test(object.gfx) ? "Ver: " : "Falar com ";
+    const [label, emoji] = object.gfx === "OBJ_EVENT_GFX_BLUE" ? [host.rivalName, "🧑"] : /_BALL$/.test(object.id) && map.id === "MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB" ? ["Poké Ball na mesa", "item:poke-ball"] : (OBJECT_LABELS[object.id] ?? GFX_LABELS[object.gfx] ?? ["Pessoa", "🧑"]);
+    const verb = /ITEM_BALL|POKEDEX|TOWN_MAP|CUT_TREE|FOSSIL|CLIPBOARD/.test(object.gfx) ? "Ver: " : "Falar com ";
     const destination: Destination = { key: "o:" + object.id, label: verb + label, emoji, goals, x: object.x, targets: [{ x: object.x, y: object.y }] };
     scripted.set(template.script, destination);
     result.push(destination);
@@ -374,8 +389,10 @@ export function destinations(host: { world: World; state: CampaignState; rivalNa
     const target = world.maps[dest];
     const indoor = map.type === "MAP_TYPE_INDOOR";
     const stairs = /_1F$|_2F$/.test(dest) && indoor && (target?.type ?? "MAP_TYPE_INDOOR") === "MAP_TYPE_INDOOR";
-    const label = stairs ? (/_2F$/.test(dest) ? "Subir a escada" : "Descer a escada") : indoor ? "Sair para " + mapLabel(dest) : "Entrar: " + mapLabel(dest);
-    result.push({ key: "w:" + key, label, emoji: stairs ? "🪜" : "🚪", goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(target ? {} : { soon: true }) });
+    // escadas de caverna entre andares (Mt. Moon 1F, B1F, B2F)
+    const ladder = caveLadder(world, map, dest);
+    const label = ladder ? (ladder === "up" ? "Subir a escada" : "Descer a escada") : stairs ? (/_2F$/.test(dest) ? "Subir a escada" : "Descer a escada") : indoor ? "Sair para " + mapLabel(dest) : map.type === "MAP_TYPE_UNDERGROUND" ? "Sair para " + mapLabel(dest) : "Entrar: " + mapLabel(dest);
+    result.push({ key: "w:" + key, label, emoji: stairs || ladder ? "🪜" : "🚪", goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(target ? {} : { soon: true }) });
   }
   for (const connection of map.connections) {
     const target = world.maps[connection.map];
@@ -395,16 +412,23 @@ export function destinations(host: { world: World; state: CampaignState; rivalNa
     else for (let y = 0; y < map.height; y++) edge(facing === "left" ? 0 : map.width - 1, y);
     result.push({ key: "c:" + connection.map, label: "Ir para " + mapLabel(connection.map) + " (" + DIRECTION_LABELS[facing] + ")", emoji: "🧭", goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(target ? {} : { soon: true }) });
   }
-  // nomes repetidos ganham a posição (da esquerda para a direita)
+  return result;
+}
+
+/**
+ * Nomes repetidos entre os destinos alcançáveis ganham a posição (da esquerda para a direita). Só conta o que
+ * dá para alcançar: no Mt. Moon B1F cada trecho isolado tem uma escada de subir e uma de descer.
+ */
+function labelDuplicates(routes: Route[]): Route[] {
   const byLabel = new Map<string, Destination[]>();
-  for (const destination of result) byLabel.set(destination.label, [...(byLabel.get(destination.label) ?? []), destination]);
+  for (const { destination } of routes) byLabel.set(destination.label, [...(byLabel.get(destination.label) ?? []), destination]);
   for (const group of byLabel.values()) {
     if (group.length < 2) continue;
     group.sort((a, b) => (a.x ?? 0) - (b.x ?? 0));
     const names = group.length === 2 ? ["da esquerda", "da direita"] : group.length === 3 ? ["da esquerda", "do meio", "da direita"] : group.map((_, index) => String(index + 1));
     group.forEach((destination, index) => (destination.label += " (" + names[index] + ")"));
   }
-  return result;
+  return routes;
 }
 
 /** Caminho mais curto até algum dos objetivos do destino. */
@@ -459,9 +483,11 @@ function exploreDestinations(host: { world: World; state: CampaignState }, found
  */
 export function menuRoutes(host: { world: World; state: CampaignState; rivalName: string }, visible: (x: number, y: number) => boolean): Route[] {
   const found = search(host);
-  const all = destinations(host)
-    .map((destination) => routeTo(host, destination, found))
-    .filter((route): route is Route => route !== null);
+  const all = labelDuplicates(
+    destinations(host)
+      .map((destination) => routeTo(host, destination, found))
+      .filter((route): route is Route => route !== null),
+  );
   const isSeen = (route: Route) => route.destination.targets.some((target) => visible(target.x, target.y));
   const seen = all.filter(isSeen).sort((a, b) => a.steps - b.steps);
   // tudo o que dá para alcançar já está na tela (cômodo pequeno): não precisa andar para ver mais
@@ -474,10 +500,11 @@ export function menuRoutes(host: { world: World; state: CampaignState; rivalName
 
 export function reachable(host: { world: World; state: CampaignState; rivalName: string }): Route[] {
   const found = search(host);
-  return destinations(host)
-    .map((destination) => routeTo(host, destination, found))
-    .filter((route): route is Route => route !== null)
-    .sort((a, b) => a.steps - b.steps);
+  return labelDuplicates(
+    destinations(host)
+      .map((destination) => routeTo(host, destination, found))
+      .filter((route): route is Route => route !== null),
+  ).sort((a, b) => a.steps - b.steps);
 }
 
 const LAND_SLOTS = [20, 40, 50, 60, 70, 80, 85, 90, 94, 98, 99, 100];
@@ -625,6 +652,7 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
 const RESPAWNS: Record<string, string> = {
   HEAL_LOCATION_VIRIDIAN_CITY: "MAP_VIRIDIAN_CITY_POKEMON_CENTER_1F",
   HEAL_LOCATION_PEWTER_CITY: "MAP_PEWTER_CITY_POKEMON_CENTER_1F",
+  HEAL_LOCATION_ROUTE4: "MAP_ROUTE4_POKEMON_CENTER_1F",
 };
 
 /** Desmaiou todo mundo: volta para a casa (Mamãe) ou para o último Centro Pokémon. */

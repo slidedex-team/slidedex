@@ -141,6 +141,13 @@ export const MAP_LABELS: Record<string, string> = {
   MAP_PEWTER_CITY_POKEMON_CENTER_1F: "Centro Pokémon de Pewter",
   MAP_PEWTER_CITY_POKEMON_CENTER_2F: "Centro Pokémon (2º andar)",
   MAP_ROUTE3: "Route 3",
+  MAP_ROUTE4: "Route 4",
+  MAP_ROUTE4_POKEMON_CENTER_1F: "Centro Pokémon da Route 4",
+  MAP_ROUTE4_POKEMON_CENTER_2F: "Centro Pokémon (2º andar)",
+  MAP_MT_MOON_1F: "Mt. Moon",
+  MAP_MT_MOON_B1F: "Mt. Moon (B1F)",
+  MAP_MT_MOON_B2F: "Mt. Moon (B2F)",
+  MAP_CERULEAN_CITY: "Cerulean City",
   MAP_DIGLETTS_CAVE_NORTH_ENTRANCE: "Diglett's Cave",
   MAP_ROUTE21_NORTH: "Route 21",
   MAP_ROUTE23: "Route 23",
@@ -148,6 +155,18 @@ export const MAP_LABELS: Record<string, string> = {
   MAP_ROUTE22_NORTH_ENTRANCE: "Portão da Liga Pokémon",
   MAP_VIRIDIAN_CITY_POKEMON_CENTER_2F: "Centro Pokémon (2º andar)",
 };
+
+/** Escada de caverna entre andares (Mt. Moon 1F, B1F, B2F): para cima ou para baixo, pelo nome do mapa (1F = 1, B1F = -1). */
+export function caveLadder(world: World, from: WorldMap, dest: string): "up" | "down" | undefined {
+  const floor = (id: string) => {
+    const match = /_(B?)(\d+)F$/.exec(id);
+    return match ? (match[1] ? -1 : 1) * Number(match[2]) : undefined;
+  };
+  const here = floor(from.id);
+  const there = floor(dest);
+  if (from.type !== "MAP_TYPE_UNDERGROUND" || world.maps[dest]?.type !== "MAP_TYPE_UNDERGROUND" || here === undefined || there === undefined || here === there) return undefined;
+  return there > here ? "up" : "down";
+}
 
 export function mapLabel(id: string): string {
   return MAP_LABELS[id] ?? id.replace(/^MAP_/, "").toLowerCase().replace(/(^|_)(\w)/g, (_, space: string, letter: string) => (space ? " " : "") + letter.toUpperCase());

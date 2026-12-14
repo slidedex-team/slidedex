@@ -3,7 +3,7 @@ import { signOf, speakerOf } from "../modules/campaign/engine.js";
 import { image, roomBox, sprite } from "../modules/campaign/render.js";
 import { formatText, objectGfx, objectPosition, objectVisible, sceneObjects } from "../modules/campaign/script.js";
 import { newGame, type CampaignState, type Facing } from "../modules/campaign/state.js";
-import { mapLabel, type World, type WorldMap } from "../modules/campaign/world.js";
+import { caveLadder, mapLabel, type World, type WorldMap } from "../modules/campaign/world.js";
 import type { Catalog } from "./catalog.js";
 import type { IconName } from "./icons.js";
 import { interaction, type Interaction } from "./interact.js";
@@ -121,6 +121,7 @@ const SHORT_LABELS: Record<string, [string, IconName]> = {
   OBJ_EVENT_GFX_POKEDEX: ["Pokédex", "book"],
   OBJ_EVENT_GFX_TOWN_MAP: ["Town Map", "map"],
   OBJ_EVENT_GFX_CUT_TREE: ["Arvorezinha", "tree-pine"],
+  OBJ_EVENT_GFX_FOSSIL: ["Fóssil", "circle-dot"],
 };
 
 const PERSON_ICONS: Record<string, IconName> = {
@@ -185,7 +186,9 @@ function warpTitle(world: World, from: WorldMap, dest: string): string {
   const target = world.maps[dest];
   const indoor = from.type === "MAP_TYPE_INDOOR";
   if (/_1F$|_2F$/.test(dest) && indoor && (target?.type ?? "MAP_TYPE_INDOOR") === "MAP_TYPE_INDOOR") return /_2F$/.test(dest) ? "Escada para cima" : "Escada para baixo";
-  return (indoor ? "Saída para " : "Entrada: ") + mapLabel(dest);
+  const ladder = caveLadder(world, from, dest);
+  if (ladder) return ladder === "up" ? "Escada para cima" : "Escada para baixo";
+  return (indoor || from.type === "MAP_TYPE_UNDERGROUND" ? "Saída para " : "Entrada: ") + mapLabel(dest);
 }
 
 /** Estado do começo do jogo num mapa (quem aparece e onde). */
@@ -279,7 +282,7 @@ function markersFor(catalog: Catalog, placed: Placed, locate: (map: string) => P
       if (arrive) marker.go = { view: there.view, x: there.ox + arrive.x * 16 + 8, y: there.oy + arrive.y * 16 + 8 };
     } else {
       marker.soon = true;
-      marker.lines = ["Esse lugar ainda não está no jogo. Por enquanto a aventura vai de Pallet Town até Pewter City."];
+      marker.lines = ["Esse lugar ainda não está no jogo. Por enquanto a aventura vai de Pallet Town até o Mt. Moon."];
     }
     markers.push(marker);
   }
@@ -293,7 +296,8 @@ function areaFor(catalog: Catalog, map: WorldMap, box: { x: number; y: number; w
     ...box,
     ...(map.type === "MAP_TYPE_INDOOR" ? { indoor: true } : {}),
     encounters: catalog.encounters(map.id).map((table) => ({
-      method: table.method,
+      // nas cavernas o encontro "land" é no chão da caverna, não no mato
+      method: table.method === "land" && map.type === "MAP_TYPE_UNDERGROUND" ? "cave" : table.method,
       rows: table.rows.map((row) => ({ dex: row.species.dex, name: row.species.name, label: row.species.displayName, min: row.min, max: row.max, chance: row.chance })),
     })),
     places: map.warps
@@ -325,7 +329,7 @@ function actorsOf(world: World, mapId: string, state: CampaignState, female: boo
   return actors;
 }
 
-/** O mapa de Kanto (de Pallet Town até Pewter City) e cada lugar por dentro, prontos para o site. */
+/** O mapa de Kanto (de Pallet Town até o Mt. Moon) e cada lugar por dentro, prontos para o site. */
 export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
   const { world } = catalog;
   const layers = regionLayers(world);
@@ -402,7 +406,7 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
     const box = { x: (layer.dx + layer.clip.x - minX) * 16, y: (layer.dy + layer.clip.y - minY) * 16, w: layer.clip.w * 16, h: layer.clip.h * 16 };
     return layer.playable ? areaFor(catalog, layer.playable, box, placed) : { map: layer.id, label: mapLabel(layer.id), ...box, soon: true, encounters: [], places: [] };
   });
-  const views: MapView[] = [{ id: REGION, label: "Kanto: de Pallet Town a Pewter City", width, height, png: await drawRegion(undefined, undefined), markers: regionMarkers, areas: regionAreas }];
+  const views: MapView[] = [{ id: REGION, label: "Kanto: de Pallet Town ao Mt. Moon", width, height, png: await drawRegion(undefined, undefined), markers: regionMarkers, areas: regionAreas }];
   for (const { map, box } of interiors.values()) {
     views.push({
       id: map.id,

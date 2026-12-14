@@ -38,7 +38,9 @@ export type ScriptPause =
     }
   | { kind: "mart"; items: string[] }
   | { kind: "nickname"; pokemonId: number }
-  | { kind: "pc" };
+  | { kind: "pc" }
+  /** Tutor de golpes (ChooseMonForMoveTutor): escolhe o Pokémon e, se ele já sabe 4 golpes, qual esquecer. */
+  | { kind: "tutor"; move: string; pokemonId?: number };
 
 export interface ScriptRun {
   stack: { label: string; pc: number }[];

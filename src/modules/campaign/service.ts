@@ -14,8 +14,10 @@ import { RIVAL_NAME } from "../battle/npcBattle.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
 import { mapEntry, menuRoutes, settle, stepMs, type Route } from "./engine.js";
 import { cameraFor, onScreen, renderOverworld } from "./render.js";
+import { isHmMove } from "../../domain/evolution/index.js";
 import { formatText, snapshot, type ScriptHost } from "./script.js";
 import { newGame, upgradeState, type CampaignState, type SceneFrame } from "./state.js";
+import { needsForget, tutorCheck } from "./tutor.js";
 import { loadWorld, mapLabel } from "./world.js";
 
 export const PREFIX = "jg";
@@ -320,6 +322,9 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
       case "pc":
         await pcControls(session, card);
         break;
+      case "tutor":
+        await tutorControls(session, card, pause.move, pause.pokemonId);
+        break;
     }
     return v2(card, files);
   }
@@ -431,6 +436,45 @@ async function pcControls(session: Session, card: ContainerBuilder): Promise<voi
     );
   }
   card.addActionRowComponents(row(button(userId, "Desligar", ["off"])));
+}
+
+/** Tutor de golpes: quem aprende e, com 4 golpes, qual esquecer (como no menu de equipe do jogo). */
+async function tutorControls(session: Session, card: ContainerBuilder, move: string, pokemonId: number | undefined): Promise<void> {
+  const { container, userId } = session;
+  const moveLabel = container.gameData.move(move)?.displayName ?? move;
+  const party = await container.game.party(userId);
+  const name = (owned: (typeof party)[number]) => owned.data.nickname ?? container.gameData.species(owned.data.species)?.displayName ?? "???";
+  const chosen = pokemonId === undefined ? undefined : party.find((owned) => owned.id === pokemonId);
+  if (chosen) {
+    card.addTextDisplayComponents(text("**" + name(chosen) + "** quer aprender **" + moveLabel + "**, mas já conhece quatro golpes. Esquecer qual?"));
+    card.addActionRowComponents(
+      row(...chosen.data.moves.map((slot, index) => button(userId, (container.gameData.move(slot.move)?.displayName ?? slot.move).slice(0, 80), ["tutf", index]).setDisabled(isHmMove(slot.move)))),
+    );
+    card.addActionRowComponents(row(button(userId, "Não esquecer nenhum", ["tutf", -1])));
+    return;
+  }
+  const labels = { ok: "Pode aprender", cannot: "Não pode aprender", knows: "Já conhece" } as const;
+  card.addTextDisplayComponents(text("Ensinar **" + moveLabel + "** a qual Pokémon?"));
+  card.addActionRowComponents(
+    row(
+      new StringSelectMenuBuilder()
+        .setCustomId(customId(PREFIX, userId, "tutsel"))
+        .setPlaceholder("Escolha quem vai aprender")
+        .addOptions(
+          party.map((owned) => {
+            const check = tutorCheck(container, owned, move);
+            const emoji = componentEmoji(container.emojis.pokemon(owned.data.species));
+            return {
+              label: (name(owned) + " Nv. " + owned.data.level).slice(0, 100),
+              value: String(owned.id),
+              description: labels[check] + (check === "ok" && needsForget(owned) ? " (vai esquecer um golpe)" : ""),
+              ...(emoji ? { emoji } : {}),
+            };
+          }),
+        ),
+    ),
+  );
+  card.addActionRowComponents(row(button(userId, "Desistir", ["tutno"])));
 }
 
 export { formatText };

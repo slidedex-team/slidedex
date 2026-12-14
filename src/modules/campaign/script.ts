@@ -306,6 +306,11 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
   const call = (label: string | undefined) => {
     if (label) run.stack.push({ label, pc: 0 });
   };
+  const defeated = /^(goto|call)_if_(defeated|not_defeated)$/.exec(op);
+  if (defeated) {
+    if (hasFlag(state, trainerFlag(args[0]!)) === (defeated[2] === "defeated")) (defeated[1] === "goto" ? jump : call)(args[1]);
+    return "next";
+  }
   const branch = /^(goto|call)_if_(eq|ne|lt|le|gt|ge|set|unset)$/.exec(op);
   if (branch) {
     const [, kind, test] = branch;
@@ -604,6 +609,13 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       if (collectText) pushText(host, host.speciesName(member.dex) + " foi trocado por " + host.speciesName(given) + " (" + trade.nickname + ").");
       return "next";
     }
+    case "ChooseMonForMoveTutor": {
+      // move_tutors.inc: VAR_0x8005 = MOVETUTOR_MEGA_PUNCH; o jogador escolhe quem aprende (VAR_RESULT = TRUE) ou desiste
+      const move = /^MOVETUTOR_(\w+)$/.exec(String(getVar(state, "VAR_0x8005")))?.[1]?.toLowerCase().replace(/_/g, "-");
+      state.vars.VAR_RESULT = 0;
+      if (!move) return "next";
+      return pause(host, run, { kind: "tutor", move });
+    }
     case "ShowPokemonStorageSystemPC":
     case "ShowPokemonStorageSystem":
       return pause(host, run, { kind: "pc" });
@@ -624,6 +636,8 @@ export async function continueScript(host: ScriptHost, entry: MapEntry): Promise
   if (!run) return;
   const paused = run.pause;
   run.pause = undefined;
+  // trainerbattle_no_intro (Miguel no Mt. Moon): venceu, o treinador fica derrotado e o script segue
+  if (paused?.kind === "battle" && !paused.single && !paused.early) setFlag(host.state, trainerFlag(paused.trainer));
   if (paused?.kind === "battle" && paused.single) {
     // trainerbattle_single: venceu; segue no script de depois da batalha ou volta para o mapa
     setFlag(host.state, trainerFlag(paused.trainer));

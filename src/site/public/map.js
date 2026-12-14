@@ -8,8 +8,8 @@
   const jump = document.getElementById("jump");
   const KIND_LABELS = { person: "Pessoa", sign: "Placa ou objeto", door: "Entrada", item: "Item", pc: "Computador" };
   const LAYER_OF = { person: "person", sign: "sign", pc: "sign", door: "door", item: "item" };
-  const METHOD_LABELS = { land: "No mato", water: "Na água (precisa de Surf)" };
-  const METHOD_ICONS = { land: "sprout", water: "waves" };
+  const METHOD_LABELS = { land: "No mato", cave: "Na caverna", water: "Na água (precisa de Surf)" };
+  const METHOD_ICONS = { land: "sprout", cave: "footprints", water: "waves" };
   const iconTemplate = document.createElement("template");
   function icon(name) {
     iconTemplate.innerHTML = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (data.icons[name] || "") + "</svg>";
@@ -347,7 +347,7 @@
     }
     const parts = [head(area.indoor ? "house" : "map", "area", area.label, area.soon ? "Ainda não está no jogo" : area.indoor ? "Lugar fechado" : "Cidade ou rota")];
     if (area.soon) {
-      parts.push(el("p", {}, "Por enquanto a aventura do SlideDex vai de Pallet Town até Pewter City. Este lugar aparece no mapa só como paisagem."));
+      parts.push(el("p", {}, "Por enquanto a aventura do SlideDex vai de Pallet Town até o Mt. Moon. Este lugar aparece no mapa só como paisagem."));
       panel.replaceChildren(...parts);
       return;
     }

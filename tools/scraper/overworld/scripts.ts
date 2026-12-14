@@ -124,7 +124,9 @@ export async function compileCampaignScripts(source: DecompSource, mapNames: str
   for (const file of new Set(includes)) parseScriptFile(await source.read(file), all);
   for (const name of mapNames) {
     parseScriptFile(await source.read("data/maps/" + name + "/scripts.inc"), all);
-    parseScriptFile(await source.read("data/maps/" + name + "/text.inc"), all);
+    // mapas sem fala nenhuma (MtMoon_B1F) não têm text.inc
+    const texts = await source.read("data/maps/" + name + "/text.inc").catch(() => "");
+    parseScriptFile(texts, all);
   }
   const used: CampaignScripts = { scripts: {}, texts: {}, next: {} };
   const missing = new Set<string>();

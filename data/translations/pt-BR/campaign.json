@@ -1354,5 +1354,441 @@
   "PalletTown_RivalsHouse_Text_ThereYouGoAllDone": {
     "en": "{FONT_NORMAL}{STR_VAR_1} looks dreamily content…\\p{FONT_FEMALE}DAISY: There you go! All done.\\nSee? Doesn't it look nice?\\pGiggle…\\nIt's such a cute POKéMON.",
     "pt": "{STR_VAR_1} parece feliz da vida…\\pDaisy: Pronto! Terminei.\\nViu? Não ficou lindo?\\pHihi…\\nÉ um Pokémon tão fofo."
+  },
+  "MtMoon_B2F_Text_WellEachTakeAFossil": {
+    "en": "We'll each take a fossil!\\nNo being greedy!",
+    "pt": "Cada um fica com um fóssil!\\nNada de ganância!"
+  },
+  "MtMoon_B2F_Text_MiguelDefeat": {
+    "en": "Okay!\\nI'll share!",
+    "pt": "Tá bom!\\nEu divido!"
+  },
+  "MtMoon_B2F_Text_MiguelIntro": {
+    "en": "Hey, stop!\\pI found these fossils!\\nThey're both mine!",
+    "pt": "Ei, pare aí!\\pEu achei esses fósseis!\\nOs dois são meus!"
+  },
+  "MtMoon_B2F_Text_Grunt2PostBattle": {
+    "en": "Darn it all!\\nMy associates won't stand for this!",
+    "pt": "Que droga!\\nMeus parceiros não vão deixar isso barato!"
+  },
+  "MtMoon_B2F_Text_Grunt2Defeat": {
+    "en": "I blew it!",
+    "pt": "Estraguei tudo!"
+  },
+  "MtMoon_B2F_Text_Grunt2Intro": {
+    "en": "We, TEAM ROCKET, are POKéMON\\ngangsters!\\lWe strike fear with our strength!",
+    "pt": "Nós, da Team Rocket, somos\\nos gângsteres Pokémon!\\lEspalhamos o medo com a nossa força!"
+  },
+  "MtMoon_B2F_Text_Grunt3PostBattle": {
+    "en": "If you find a fossil, give it to me\\nand scram!",
+    "pt": "Se achar um fóssil, me entregue\\ne suma daqui!"
+  },
+  "MtMoon_B2F_Text_Grunt3Defeat": {
+    "en": "So, you are good…",
+    "pt": "Então você é bom…"
+  },
+  "MtMoon_B2F_Text_Grunt3Intro": {
+    "en": "We're pulling a big job here!\\nGet lost, kid!",
+    "pt": "Estamos num trabalho grande aqui!\\nVai embora, moleque!"
+  },
+  "MtMoon_B2F_Text_Grunt1PostBattle": {
+    "en": "You made me mad!\\nTEAM ROCKET will blacklist you!",
+    "pt": "Você me deixou furioso!\\nA Team Rocket vai pôr você na lista negra!"
+  },
+  "MtMoon_B2F_Text_Grunt1Defeat": {
+    "en": "Urgh!\\nNow I'm mad!",
+    "pt": "Argh!\\nAgora fiquei bravo!"
+  },
+  "MtMoon_B2F_Text_Grunt1Intro": {
+    "en": "We, TEAM ROCKET, shall find the\\nfossils!\\pReviving POKéMON from them will\\nearn us huge riches!",
+    "pt": "Nós, da Team Rocket, vamos achar\\nos fósseis!\\pReviver Pokémon com eles vai\\nnos deixar podres de ricos!"
+  },
+  "MtMoon_B2F_Text_Grunt4PostBattle": {
+    "en": "POKéMON lived here long before\\npeople came.",
+    "pt": "Os Pokémon já viviam aqui muito\\nantes de as pessoas chegarem."
+  },
+  "MtMoon_B2F_Text_Grunt4Defeat": {
+    "en": "I'm steamed!",
+    "pt": "Que raiva!"
+  },
+  "MtMoon_B2F_Text_Grunt4Intro": {
+    "en": "Little kids shouldn't be messing\\naround with grown-ups!\\pIt could be bad news!",
+    "pt": "Criança não devia se meter\\ncom gente grande!\\pPode acabar mal!"
+  },
+  "MtMoon_B2F_Text_LabOnCinnabarRegeneratesFossils": {
+    "en": "Far away, on CINNABAR ISLAND,\\nthere's a POKéMON LAB.\\pThey do research on regenerating\\nfossils.",
+    "pt": "Bem longe daqui, em Cinnabar Island,\\nexiste um Laboratório Pokémon.\\pLá eles pesquisam como regenerar\\nfósseis."
+  },
+  "MtMoon_B2F_Text_ThenThisFossilIsMine": {
+    "en": "All right.\\nThen this fossil is mine!",
+    "pt": "Certo.\\nEntão este fóssil é meu!"
+  },
+  "MtMoon_B2F_Text_ObtainedHelixFossil": {
+    "en": "Obtained the HELIX FOSSIL!",
+    "pt": "Você pegou o Helix Fossil!"
+  },
+  "MtMoon_B2F_Text_YouWantHelixFossil": {
+    "en": "Do you want the HELIX FOSSIL?",
+    "pt": "Quer o Helix Fossil?"
+  },
+  "MtMoon_B2F_Text_ObtainedDomeFossil": {
+    "en": "Obtained the DOME FOSSIL!",
+    "pt": "Você pegou o Dome Fossil!"
+  },
+  "MtMoon_B2F_Text_YouWantDomeFossil": {
+    "en": "Do you want the DOME FOSSIL?",
+    "pt": "Quer o Dome Fossil?"
+  },
+  "MtMoon_1F_Text_ZubatIsABloodsucker": {
+    "en": "Beware!\\nZUBAT is a bloodsucker!",
+    "pt": "Cuidado!\\nZubat chupa sangue!"
+  },
+  "MtMoon_1F_Text_BrockHelpsExcavateFossils": {
+    "en": "Hi, I'm excavating for fossils here\\nunder MT. MOON.\\pSometimes, BROCK of PEWTER GYM\\nlends me a hand.",
+    "pt": "Oi, estou escavando fósseis aqui\\nembaixo do Mt. Moon.\\pDe vez em quando o Brock, do Ginásio\\nde Pewter, me dá uma mão."
+  },
+  "MtMoon_1F_Text_MarcosPostBattle": {
+    "en": "Kids like you shouldn't be\\nwandering around here in the dark.",
+    "pt": "Criança como você não devia ficar\\nandando por aqui no escuro."
+  },
+  "MtMoon_1F_Text_MarcosDefeat": {
+    "en": "Wow!\\nShocked again!",
+    "pt": "Uau!\\nLevei outro susto!"
+  },
+  "MtMoon_1F_Text_MarcosIntro": {
+    "en": "WHOA!\\nYou shocked me!\\l…Oh, you're just a kid!",
+    "pt": "OPA!\\nVocê me assustou!\\l…Ah, é só uma criança!"
+  },
+  "MtMoon_1F_Text_JoshPostBattle": {
+    "en": "I came all the way down here to\\nshow off to girls.",
+    "pt": "Eu vim até aqui embaixo só pra\\nme exibir pras garotas."
+  },
+  "MtMoon_1F_Text_JoshDefeat": {
+    "en": "Losing stinks!\\nIt's so uncool.",
+    "pt": "Perder é horrível!\\nNada maneiro."
+  },
+  "MtMoon_1F_Text_JoshIntro": {
+    "en": "Did you come to explore the cave,\\ntoo?",
+    "pt": "Você também veio explorar\\na caverna?"
+  },
+  "MtMoon_1F_Text_KentPostBattle": {
+    "en": "I saw them!\\nI'm sure they're from TEAM ROCKET!",
+    "pt": "Eu vi aqueles caras!\\nTenho certeza que são da Team Rocket!"
+  },
+  "MtMoon_1F_Text_KentDefeat": {
+    "en": "You got me!",
+    "pt": "Você me pegou!"
+  },
+  "MtMoon_1F_Text_KentIntro": {
+    "en": "Suspicious men are in the cave.\\nWhat about you?",
+    "pt": "Tem uns homens suspeitos na caverna.\\nE você, quem é?"
+  },
+  "MtMoon_1F_Text_MiriamPostBattle": {
+    "en": "How do you get out of here?\\nIt's so big, I may get lost.",
+    "pt": "Como se sai daqui?\\nÉ tão grande que eu posso me perder."
+  },
+  "MtMoon_1F_Text_MiriamDefeat": {
+    "en": "Oh!\\nI lost it!",
+    "pt": "Ah!\\nPerdi!"
+  },
+  "MtMoon_1F_Text_MiriamIntro": {
+    "en": "Wow! It's way bigger in here than\\nI thought!",
+    "pt": "Nossa! Aqui dentro é muito maior\\ndo que eu pensava!"
+  },
+  "MtMoon_1F_Text_JovanPostBattle": {
+    "en": "I have to find stronger POKéMON.\\nWhere might they be?",
+    "pt": "Preciso achar Pokémon mais fortes.\\nOnde será que eles estão?"
+  },
+  "MtMoon_1F_Text_JovanDefeat": {
+    "en": "My POKéMON won't do!",
+    "pt": "Meus Pokémon não dão conta!"
+  },
+  "MtMoon_1F_Text_JovanIntro": {
+    "en": "What!\\nDon't sneak up on me!",
+    "pt": "O quê?!\\nNão chegue de fininho assim!"
+  },
+  "MtMoon_1F_Text_RobbyPostBattle": {
+    "en": "ZUBAT is tough!\\nBut if you can catch one, you'll\\lbe able to count on it.",
+    "pt": "Zubat é duro na queda!\\nMas, se você pegar um, vai\\lpoder contar com ele."
+  },
+  "MtMoon_1F_Text_RobbyDefeat": {
+    "en": "I lost.",
+    "pt": "Eu perdi."
+  },
+  "MtMoon_1F_Text_RobbyIntro": {
+    "en": "You need to go through this cave\\nto get to CERULEAN CITY.",
+    "pt": "Você precisa atravessar esta caverna\\npara chegar a Cerulean City."
+  },
+  "MtMoon_1F_Text_IrisPostBattle": {
+    "en": "I came because I heard there are\\nsome very rare fossils here.",
+    "pt": "Eu vim porque ouvi dizer que aqui\\ntem uns fósseis muito raros."
+  },
+  "MtMoon_1F_Text_IrisDefeat": {
+    "en": "I lost?",
+    "pt": "Eu perdi?"
+  },
+  "MtMoon_1F_Text_IrisIntro": {
+    "en": "What?\\nI'm waiting for my friends to find\\lme here.",
+    "pt": "O quê?\\nEstou esperando meus amigos\\lme acharem aqui."
+  },
+  "Route4_PokemonCenter_1F_Text_ItsANewspaper": {
+    "en": "It's a newspaper.",
+    "pt": "É um jornal."
+  },
+  "Route4_PokemonCenter_1F_Text_ShouldStoreMonsUsingPC": {
+    "en": "Sometimes, you'll have too many\\nPOKéMON with you to add any more.\\pIn that case, you should just\\nstore some using any PC.",
+    "pt": "Às vezes você vai estar com Pokémon\\ndemais para levar mais algum.\\pNesse caso, é só guardar alguns\\nem qualquer PC."
+  },
+  "Route4_PokemonCenter_1F_Text_CanHaveSixMonsWithYou": {
+    "en": "Okay, set six POKé BALLS in my\\nbelt…\\pYeah, that'll do it. At most, you\\ncan have six POKéMON with you.",
+    "pt": "Certo, seis Poké Balls presas\\nno meu cinto…\\pÉ, assim dá. No máximo, você\\npode levar seis Pokémon com você."
+  },
+  "Route4_PokemonCenter_1F_Text_TeamRocketAttacksCerulean": {
+    "en": "TEAM ROCKET attacks CERULEAN\\ncitizens…\\pNot a day goes by without TEAM\\nROCKET being in the news.",
+    "pt": "Team Rocket ataca moradores\\nde Cerulean…\\pNão passa um dia sem a Team\\nRocket aparecer no jornal."
+  },
+  "Route4_PokemonCenter_1F_Text_NoRoomForMorePokemon": {
+    "en": "There's no more room for any more\\nPOKéMON, it looks like.",
+    "pt": "Parece que não tem mais espaço\\npara nenhum Pokémon."
+  },
+  "Text_MonSentToBoxInBillsPC": {
+    "en": "{STR_VAR_2} was transferred to\\nBILL'S PC.\\pIt was placed in \\nBOX “{STR_VAR_1}.”",
+    "pt": "{STR_VAR_2} foi transferido para\\no PC do Bill.\\pEle foi colocado na\\nCaixa “{STR_VAR_1}”."
+  },
+  "Text_MonSentToBoxBillsBoxFull": {
+    "en": "BOX “{STR_VAR_3}” on\\nBILL'S PC was full.\\p{STR_VAR_2} was transferred to\\nBOX “{STR_VAR_1}.”",
+    "pt": "A Caixa “{STR_VAR_3}” do PC\\ndo Bill estava cheia.\\p{STR_VAR_2} foi transferido para\\na Caixa “{STR_VAR_1}”."
+  },
+  "Text_MonSentToBoxInSomeonesPC": {
+    "en": "{STR_VAR_2} was transferred to\\nSomeone's PC.\\pIt was placed in \\nBOX “{STR_VAR_1}.”",
+    "pt": "{STR_VAR_2} foi transferido para\\no PC de alguém.\\pEle foi colocado na\\nCaixa “{STR_VAR_1}”."
+  },
+  "Text_MonSentToBoxSomeonesBoxFull": {
+    "en": "BOX “{STR_VAR_3}” on\\nSomeone's PC was full.\\p{STR_VAR_2} was transferred to\\nBOX “{STR_VAR_1}.”",
+    "pt": "A Caixa “{STR_VAR_3}” do PC\\nde alguém estava cheia.\\p{STR_VAR_2} foi transferido para\\na Caixa “{STR_VAR_1}”."
+  },
+  "Route4_PokemonCenter_1F_Text_PaidOutrageouslyForMagikarp": {
+    "en": "{PLAYER} paid an outrageous ¥500\\nand bought the MAGIKARP…",
+    "pt": "{PLAYER} pagou absurdos ₽500\\ne comprou o Magikarp…"
+  },
+  "Route4_PokemonCenter_1F_Text_YoullNeedMoreMoney": {
+    "en": "You'll need more money than that!",
+    "pt": "Você vai precisar de mais dinheiro que isso!"
+  },
+  "Route4_PokemonCenter_1F_Text_OnlyDoingThisAsFavorToYou": {
+    "en": "No? You say no? I'm only doing this\\nas a favor to you!",
+    "pt": "Não? Você diz não? Eu só estou fazendo\\nisso como um favor pra você!"
+  },
+  "Route4_PokemonCenter_1F_Text_SweetieBuyMagikarpForJust500": {
+    "en": "MAN: Hello there, sweetie pie!\\nHave I got a deal just for you!\\pI'll let you have a secret POKéMON\\n- a MAGIKARP - for just ¥500!\\pSo, you'll buy it, am I right?",
+    "pt": "Homem: Olá, docinho!\\nTenho uma oferta só pra você!\\pVou te deixar levar um Pokémon secreto,\\num Magikarp, por apenas ₽500!\\pEntão, você vai comprar, não vai?"
+  },
+  "Route4_PokemonCenter_1F_Text_LaddieBuyMagikarpForJust500": {
+    "en": "MAN: Hello there, laddie!\\nHave I got a deal just for you!\\pI'll let you have a secret POKéMON\\n- a MAGIKARP - for just ¥500!\\pSo, you'll buy it, am I right?",
+    "pt": "Homem: Olá, rapazinho!\\nTenho uma oferta só pra você!\\pVou te deixar levar um Pokémon secreto,\\num Magikarp, por apenas ₽500!\\pEntão, você vai comprar, não vai?"
+  },
+  "Route4_PokemonCenter_1F_Text_IDontGiveRefunds": {
+    "en": "MAN: Well, I don't give refunds.\\nYou knew what you were getting!",
+    "pt": "Homem: Olha, eu não devolvo dinheiro.\\nVocê sabia o que estava comprando!"
+  },
+  "Route4_Text_RouteSign": {
+    "en": "ROUTE 4\\nMT. MOON - CERULEAN CITY",
+    "pt": "Route 4\\nMt. Moon - Cerulean City"
+  },
+  "Route4_Text_MtMoonEntrance": {
+    "en": "MT. MOON\\nTunnel Entrance",
+    "pt": "Mt. Moon\\nEntrada do túnel"
+  },
+  "Text_MegaKickTaught": {
+    "en": "Now, we are soul mates in the way\\nof kicking!\\pYou should run before you're seen\\nby the deluded nitwit who trains\\lonly simple punching over there.",
+    "pt": "Agora somos almas gêmeas no caminho\\ndo chute!\\pÉ melhor você ir antes que aquele\\nbobão iludido que só treina\\lsoquinhos ali do lado te veja."
+  },
+  "Text_MegaKickDeclined": {
+    "en": "You'll come crawling back when you\\nrealize the value of MEGA KICK.",
+    "pt": "Você vai voltar rastejando quando\\nentender o valor do Mega Kick."
+  },
+  "Text_MegaKickWhichMon": {
+    "en": "All right!\\nWhich POKéMON wants to learn it?",
+    "pt": "Muito bem!\\nQual Pokémon quer aprender?"
+  },
+  "Text_MegaKickTeach": {
+    "en": "A kick of brutal ferocity!\\pPacked with destructive power!\\pWhen you get right down to it,\\nMEGA KICK is the ultimate attack!\\lDon't you agree?\\pOkay!\\nI'll teach it to your POKéMON!",
+    "pt": "Um chute de ferocidade brutal!\\pCheio de poder destrutivo!\\pNo fim das contas, o Mega Kick\\né o golpe definitivo!\\lVocê não concorda?\\pCerto!\\nVou ensinar ao seu Pokémon!"
+  },
+  "Text_MegaPunchTaught": {
+    "en": "Now, we are comrades in the way of\\npunching!\\pYou should go before you're seen\\nby the misguided fool who trains\\lonly his silly kicking over there.",
+    "pt": "Agora somos camaradas no caminho\\ndo soco!\\pÉ melhor você ir antes que aquele\\ntolo equivocado que só treina\\lchutinhos ali do lado te veja."
+  },
+  "Text_MegaPunchDeclined": {
+    "en": "You'll be back when you understand\\nthe worth of MEGA PUNCH.",
+    "pt": "Você vai voltar quando entender\\no valor do Mega Punch."
+  },
+  "Text_MegaPunchWhichMon": {
+    "en": "Fine!\\nWhich POKéMON will learn it?",
+    "pt": "Ótimo!\\nQual Pokémon vai aprender?"
+  },
+  "Text_MegaPunchTeach": {
+    "en": "A punch of roaring ferocity!\\pPacked with destructive power!\\pWhen the chips are down,\\nMEGA PUNCH is the ultimate attack!\\lYou agree, yes?\\pNow!\\nLet me teach it to your POKéMON!",
+    "pt": "Um soco de ferocidade estrondosa!\\pCheio de poder destrutivo!\\pNa hora do aperto, o Mega Punch\\né o golpe definitivo!\\lVocê concorda, não é?\\pAgora!\\nDeixe eu ensinar ao seu Pokémon!"
+  },
+  "Route4_Text_PeopleLikeAndRespectBrock": {
+    "en": "Oh, wow, that's the BOULDERBADGE!\\nYou got it from BROCK, didn't you?\\pBROCK is cool. He's not just tough.\\nPeople like and respect him.\\pI want to become a GYM LEADER\\nlike him.",
+    "pt": "Nossa, essa é a Boulder Badge!\\nVocê ganhou do Brock, não foi?\\pO Brock é demais. Ele não é só forte.\\nTodo mundo gosta dele e o respeita.\\pEu quero virar Líder de Ginásio\\nque nem ele."
+  },
+  "Route4_Text_CrissyPostBattle": {
+    "en": "There might not be any more\\nmushrooms here.\\pI think I got them all.",
+    "pt": "Acho que não sobrou mais nenhum\\ncogumelo aqui.\\pAcho que peguei todos."
+  },
+  "Route4_Text_CrissyDefeat": {
+    "en": "After all I did to catch them!",
+    "pt": "Depois de tudo que eu fiz pra pegar eles!"
+  },
+  "Route4_Text_CrissyRematchIntro": {
+    "en": "I always catch mushroom POKéMON\\non MT. MOON.",
+    "pt": "Eu sempre pego Pokémon cogumelo\\nno Mt. Moon."
+  },
+  "Route4_Text_CrissyIntro": {
+    "en": "I came to MT. MOON in search of\\nmushroom POKéMON.",
+    "pt": "Vim ao Mt. Moon procurar\\nPokémon cogumelo."
+  },
+  "Route4_Text_TrippedOverGeodude": {
+    "en": "Ouch! I tripped over a rocky\\nPOKéMON, GEODUDE!",
+    "pt": "Ai! Tropecei num Pokémon de pedra,\\num Geodude!"
+  },
+  "Route3_Text_RouteSign": {
+    "en": "ROUTE 3\\nMT. MOON AHEAD",
+    "pt": "Route 3\\nMt. Moon logo à frente"
+  },
+  "Route3_Text_BenPostBattle": {
+    "en": "Are you using a POKéMON CENTER's\\nPC for storing your POKéMON?\\pEach BOX can hold up to\\n30 POKéMON.",
+    "pt": "Você usa o PC do Centro Pokémon\\npara guardar seus Pokémon?\\pCada Caixa guarda até\\n30 Pokémon."
+  },
+  "Route3_Text_BenDefeat": {
+    "en": "I don't believe it!",
+    "pt": "Não acredito!"
+  },
+  "Route3_Text_BenRematchIntro": {
+    "en": "Hi! I like shorts!\\nThey're comfy and easy to wear!\\pYou should be wearing shorts, too!",
+    "pt": "Oi! Eu gosto de bermuda!\\nÉ confortável e fácil de usar!\\pVocê também devia usar bermuda!"
+  },
+  "Route3_Text_BenIntro": {
+    "en": "Hi!\\nI like shorts!\\pThey're delightfully comfy and\\neasy to wear!",
+    "pt": "Oi!\\nEu gosto de bermuda!\\pÉ uma delícia de confortável\\ne fácil de usar!"
+  },
+  "Route3_Text_ColtonPostBattle": {
+    "en": "There are other kinds of POKéMON\\nthan the ones you find in forests.",
+    "pt": "Existem outros tipos de Pokémon\\nalém dos que vivem nas florestas."
+  },
+  "Route3_Text_ColtonDefeat": {
+    "en": "You beat me again!",
+    "pt": "Você me venceu de novo!"
+  },
+  "Route3_Text_ColtonRematchIntro": {
+    "en": "Hey!\\nI saw you in VIRIDIAN FOREST!",
+    "pt": "Ei!\\nEu te vi na Viridian Forest!"
+  },
+  "Route3_Text_ColtonIntro": {
+    "en": "Hey!\\nI saw you in VIRIDIAN FOREST!",
+    "pt": "Ei!\\nEu te vi na Viridian Forest!"
+  },
+  "Route3_Text_JanicePostBattle": {
+    "en": "You shouldn't be staring if you\\ndon't want to battle!",
+    "pt": "Se não queria batalhar, não\\nficasse me encarando!"
+  },
+  "Route3_Text_JaniceDefeat": {
+    "en": "You're mean!",
+    "pt": "Você é malvado!"
+  },
+  "Route3_Text_JaniceRematchIntro": {
+    "en": "Excuse me!\\nYou keep looking at me, don't you?",
+    "pt": "Com licença!\\nVocê fica olhando pra mim, não fica?"
+  },
+  "Route3_Text_JaniceIntro": {
+    "en": "Excuse me!\\nYou looked at me, didn't you?",
+    "pt": "Com licença!\\nVocê olhou pra mim, não olhou?"
+  },
+  "Route3_Text_CalvinPostBattle": {
+    "en": "I always wear shorts, even in\\nwinter. That's my policy.",
+    "pt": "Eu sempre uso bermuda, até no\\ninverno. É a minha regra."
+  },
+  "Route3_Text_CalvinDefeat": {
+    "en": "Lost!\\nLost! Lost!",
+    "pt": "Perdi!\\nPerdi! Perdi!"
+  },
+  "Route3_Text_CalvinRematchIntro": {
+    "en": "Hey! What's wrong with you?\\nYou're still not wearing shorts!",
+    "pt": "Ei! Qual é o seu problema?\\nVocê continua sem bermuda!"
+  },
+  "Route3_Text_CalvinIntro": {
+    "en": "Hey! You're not wearing shorts!\\nWhat's wrong with you?",
+    "pt": "Ei! Você não está de bermuda!\\nQual é o seu problema?"
+  },
+  "Route3_Text_GregPostBattle": {
+    "en": "If a POKéMON BOX on the PC gets\\nfull, just switch to another BOX.",
+    "pt": "Se uma Caixa do PC encher,\\né só trocar para outra Caixa."
+  },
+  "Route3_Text_GregDefeat": {
+    "en": "If I had new POKéMON, I would've\\nwon!",
+    "pt": "Se eu tivesse Pokémon novos,\\nteria ganhado!"
+  },
+  "Route3_Text_GregRematchIntro": {
+    "en": "You're a TRAINER, aren't you?\\nLet's get with it right away!",
+    "pt": "Você é Treinador, não é?\\nVamos começar logo!"
+  },
+  "Route3_Text_GregIntro": {
+    "en": "Are you a TRAINER?\\nLet's get with it right away!",
+    "pt": "Você é Treinador?\\nVamos começar logo!"
+  },
+  "Route3_Text_SallyPostBattle": {
+    "en": "You can avoid battles by not\\nletting TRAINERS see you.",
+    "pt": "Dá para evitar batalhas não\\ndeixando os Treinadores te verem."
+  },
+  "Route3_Text_SallyDefeat": {
+    "en": "Be nice!",
+    "pt": "Pega leve!"
+  },
+  "Route3_Text_SallyRematchIntro": {
+    "en": "That look you give me…\\nIt intrigues me so!",
+    "pt": "Esse jeito que você me olha…\\nMe deixa tão intrigada!"
+  },
+  "Route3_Text_SallyIntro": {
+    "en": "That look you gave me…\\nIt's so intriguing!",
+    "pt": "Esse jeito que você me olhou…\\nÉ tão intrigante!"
+  },
+  "Route3_Text_JamesPostBattle": {
+    "en": "Trained POKéMON are stronger than\\nthe wild ones.",
+    "pt": "Pokémon treinados são mais fortes\\nque os selvagens."
+  },
+  "Route3_Text_JamesDefeat": {
+    "en": "Done like dinner!",
+    "pt": "Tô frito!"
+  },
+  "Route3_Text_JamesRematchIntro": {
+    "en": "I'll battle you with the POKéMON\\nI started raising.",
+    "pt": "Vou batalhar com os Pokémon\\nque comecei a treinar."
+  },
+  "Route3_Text_JamesIntro": {
+    "en": "I'll battle you with the POKéMON\\nI just caught.",
+    "pt": "Vou batalhar com os Pokémon\\nque acabei de pegar."
+  },
+  "Route3_Text_RobinPostBattle": {
+    "en": "ROUTE 4 is at the foot of\\nMT. MOON.",
+    "pt": "A Route 4 fica no pé\\ndo Mt. Moon."
+  },
+  "Route3_Text_RobinDefeat": {
+    "en": "That's it?",
+    "pt": "Só isso?"
+  },
+  "Route3_Text_RobinRematchIntro": {
+    "en": "Eek!\\nDid you push me?",
+    "pt": "Ai!\\nVocê me empurrou?"
+  },
+  "Route3_Text_RobinIntro": {
+    "en": "Eek!\\nDid you touch me?",
+    "pt": "Ai!\\nVocê encostou em mim?"
+  },
+  "Route3_Text_TunnelFromCeruleanTiring": {
+    "en": "Whew… I better take a rest…\\nGroan…\\pThat tunnel from CERULEAN takes a\\nlot out of you!",
+    "pt": "Ufa… Melhor eu descansar…\\nAi, ai…\\pAquele túnel de Cerulean deixa\\na gente exausto!"
   }
 }
