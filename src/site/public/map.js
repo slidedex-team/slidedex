@@ -43,14 +43,20 @@
     return node;
   }
 
-  function apply() {
-    stage.style.transform = "translate(" + Math.round(tx) + "px," + Math.round(ty) + "px) scale(" + zoom + ")";
+  const dpr = () => window.devicePixelRatio || 1;
+  // translate em pixels da tela de verdade (monitor com escala 125%/150% também fica alinhado)
+  const devicePx = (value) => Math.round(value * dpr()) / dpr();
+
+  /** animate: zoom pelos botões/roda desliza em vez de pular; arrastar e pinça seguem o dedo sem atraso */
+  function apply(animate = false) {
+    stage.style.transition = animate ? "transform 0.16s ease-out" : "none";
+    stage.style.transform = "translate(" + devicePx(tx) + "px," + devicePx(ty) + "px) scale(" + zoom + ")";
     stage.style.setProperty("--inv", String(1 / zoom));
   }
 
   function limits() {
     const fit = Math.min(viewport.clientWidth / view.width, viewport.clientHeight / view.height);
-    return { min: Math.min(fit, 1), max: 6 };
+    return { min: Math.min(fit, 1 / dpr()), max: 8 / dpr() };
   }
 
   function clampPan() {
@@ -62,12 +68,14 @@
     ty = h <= vh ? (vh - h) / 2 : Math.min(0, Math.max(vh - h, ty));
   }
 
-  // pixel art só fica nítido em escala inteira (1x, 2x, 3x...): fora isso cada pixel do mapa sai com um tamanho e
-  // o mapa parece esticado. Abaixo de 1x (ver o mapa inteiro) vale meio e o tamanho que cabe na tela.
+  // Níveis em pixels da tela por pixel do mapa: inteiros ficam perfeitamente nítidos (a escala inicial é sempre um
+  // deles); os intermediários deixam cada passo de no máximo ~1,3x para o zoom não pular demais. Abaixo de 1 vale o
+  // tamanho que mostra o mapa inteiro.
+  const DEVICE_LEVELS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8];
   function levels() {
     const { min, max } = limits();
-    const list = [0.5, 1, 2, 3, 4, 5, 6].filter((level) => level >= min && level <= max);
-    if (min < 1 && !list.includes(min)) list.unshift(min);
+    const list = DEVICE_LEVELS.map((level) => level / dpr()).filter((level) => level >= min - 1e-6 && level <= max + 1e-6);
+    if (!list.some((level) => Math.abs(level - min) < 1e-6)) list.push(min);
     return list.sort((a, b) => a - b);
   }
 
@@ -78,10 +86,10 @@
   function stepZoom(direction, cx, cy) {
     const list = levels();
     const next = direction > 0 ? list.find((level) => level > zoom + 1e-6) : [...list].reverse().find((level) => level < zoom - 1e-6);
-    if (next !== undefined) zoomAt(next, cx, cy);
+    if (next !== undefined) zoomAt(next, cx, cy, true);
   }
 
-  function zoomAt(next, cx, cy) {
+  function zoomAt(next, cx, cy, animate = false) {
     const { min, max } = limits();
     next = Math.min(max, Math.max(min, next));
     const ix = (cx - tx) / zoom;
@@ -90,7 +98,7 @@
     tx = cx - ix * zoom;
     ty = cy - iy * zoom;
     clampPan();
-    apply();
+    apply(animate);
   }
 
   function centerOn(x, y) {
@@ -272,7 +280,8 @@
     renderCrumbs();
     const indoor = id !== data.region;
     const fit = Math.min(viewport.clientWidth / view.width, viewport.clientHeight / view.height);
-    zoom = indoor ? Math.max(1, Math.min(4, Math.floor(fit * 0.92))) : Math.max(1, Math.min(2, Math.floor(Math.min(viewport.clientWidth, viewport.clientHeight) / 320)));
+    const screen = Math.min(viewport.clientWidth, viewport.clientHeight) * dpr();
+    zoom = (indoor ? Math.max(1, Math.min(4, Math.floor(fit * dpr() * 0.92))) : Math.max(1, Math.min(2, Math.floor(screen / 320)))) / dpr();
     const target = focus || (indoor ? { x: view.width / 2, y: view.height / 2 } : centerOf(view.areas.find((area) => area.map === "MAP_PALLET_TOWN")));
     centerOn(target.x, target.y);
     const area = focus && focus.area ? areaAt(focus.x, focus.y) : indoor ? view.areas[0] : focus ? areaAt(focus.x, focus.y) : view.areas.find((entry) => entry.map === "MAP_PALLET_TOWN");
@@ -447,7 +456,7 @@
     pointers.delete(event.pointerId);
     if (pointers.size < 2 && pinch) {
       pinch = null;
-      zoomAt(snap(zoom), viewport.clientWidth / 2, viewport.clientHeight / 2);
+      zoomAt(snap(zoom), viewport.clientWidth / 2, viewport.clientHeight / 2, true);
     }
     if (pointers.size === 0) {
       start = null;
