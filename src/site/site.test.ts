@@ -102,3 +102,27 @@ test("site: páginas, imagens, mapa, situações dos personagens e progresso de 
   assert.equal(image.status, 200);
   assert.notDeepEqual(image.body, region.png);
 });
+
+test("site: outros jogadores no mapa, com nome só para quem divide um servidor", async () => {
+  const site = await createSite({ env: ENV });
+  const get = (pathname: string, extra: Partial<SiteRequest> = {}) => site.handle(request(pathname, extra));
+  const at = (userId: string, name: string, guilds: string[], x: number, female = false) => ({ userId, name, female, guilds, updatedAt: Date.now(), state: { map: "MAP_PALLET_TOWN", player: { x, y: 8, facing: "left", elevation: 3 }, flags: [], vars: {}, objectPerm: {} } });
+  const players = [at("123456789012345678", "Ash", ["111111111111111111"], 5), at("223456789012345678", "Misty", ["111111111111111111", "222222222222222222"], 6, true), at("323456789012345678", "Gary", ["999999999999999999"], 7)];
+  assert.equal((await get("/api/sincronizar", { method: "POST", authorization: "Bearer token-de-teste", body: { players } })).status, 200);
+  const list = async (cookies = {}) => JSON.parse((await get("/api/jogadores", { cookies })).body.toString()).jogadores as Record<string, unknown>[];
+  const anonymous = await list();
+  assert.equal(anonymous.length, 3);
+  assert.ok(anonymous.every((entry) => entry.nome === undefined && entry.view === "kanto"), "sem login ninguém tem nome");
+  assert.ok(!JSON.stringify(anonymous).includes("111111111111111111") && !JSON.stringify(anonymous).includes("123456789012345678"), "servidores e ids não saem do site");
+  const cookies = parseCookies(sessionCookie(authConfig(ENV)!, { id: "123456789012345678", name: "Ash", avatar: null }).split(";")[0]);
+  const logged = await list(cookies);
+  assert.deepEqual(logged.map((entry) => [entry.nome, entry.voce, entry.menina, entry.lado]), [["Ash", true, false, "left"], ["Misty", undefined, true, "left"], [undefined, undefined, false, "left"]]);
+  // um envio sem nome nem servidores (bot ainda conectando) não apaga o que o site já sabia
+  await get("/api/sincronizar", { method: "POST", authorization: "Bearer token-de-teste", body: { players: [{ ...players[1], name: "", guilds: [], updatedAt: Date.now() + 1 }] } });
+  assert.equal((await list(cookies))[1]!.nome, "Misty");
+  if (hasAssets) {
+    const sprite = await get("/img/personagem/green-left.png");
+    assert.equal(sprite.type, "image/png");
+    assert.equal((await get("/img/personagem/blue-left.png")).status, 404);
+  }
+});

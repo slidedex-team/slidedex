@@ -14,7 +14,7 @@ test("SiteSync junta os salvamentos e manda só o que o site precisa, com o toke
     token: "abc",
     logger: quiet,
     delayMs: 5,
-    source: { campaign: async () => row, campaigns: async () => [row, row], female: async () => true },
+    source: { campaign: async () => row, campaigns: async () => [row, row], female: async () => true, profile: async () => ({ name: "Ash", guilds: ["111111111111111111"] }) },
     fetch: (async (url: string, init: RequestInit) => {
       sent.push({ url, auth: (init.headers as Record<string, string>).authorization!, body: JSON.parse(String(init.body)) });
       return new Response("{}", { status: 200 });
@@ -29,6 +29,8 @@ test("SiteSync junta os salvamentos e manda só o que o site precisa, com o toke
   const player = sent[0]!.body.players[0]!;
   assert.deepEqual(Object.keys(player.state as object).sort(), ["flags", "map", "objectPerm", "player", "vars"]);
   assert.equal(player.female, true);
+  assert.equal(player.name, "Ash");
+  assert.deepEqual(player.guilds, ["111111111111111111"]);
   assert.equal(player.updatedAt, 1000);
   assert.equal(await sync.pushAll(), 2);
 });

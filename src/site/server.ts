@@ -7,6 +7,9 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { mapLabel } from "../modules/campaign/world.js";
 import { objectPosition, objectVisible } from "../modules/campaign/script.js";
+import { sprite } from "../modules/campaign/render.js";
+import { encodePng } from "../modules/battle-render/image.js";
+import type { Facing } from "../modules/campaign/state.js";
 import { paths } from "../shared/paths.js";
 import { authConfig, authorizeUrl, avatarUrl, cookie, exchangeCode, newState, parseCookies, readSession, sessionCookie, SESSION_COOKIE, STATE_COOKIE, type AuthConfig, type SiteUser } from "./auth.js";
 import { loadCatalog, type Catalog } from "./catalog.js";
@@ -37,6 +40,7 @@ export interface SiteRequest {
 }
 
 const HTML_CACHE = "public, max-age=300";
+const FACINGS: Facing[] = ["down", "up", "left", "right"];
 const ASSET_CACHE = "public, max-age=86400";
 
 function textReply(body: string, type: string, status = 200, cache = HTML_CACHE): Reply {
@@ -157,6 +161,44 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
     };
   }
 
+  /**
+   * Os outros jogadores no mapa: onde cada um está e com qual personagem (todo mundo vê). O nome só vai para quem
+   * divide algum servidor do Discord com ele; os servidores em si nunca saem do site.
+   */
+  function playersOnMap(user: SiteUser | undefined) {
+    const mine = new Set(user ? (players.get(user.id)?.guilds ?? []) : []);
+    return players.all().flatMap((record) => {
+      const where = maps.place(record.state.map);
+      if (!where) return [];
+      const self = user?.id === record.userId;
+      const shared = self || (record.guilds ?? []).some((guild) => mine.has(guild));
+      return [
+        {
+          view: where.view,
+          x: where.ox + record.state.player.x * 16,
+          y: where.oy + record.state.player.y * 16,
+          lado: FACINGS.includes(record.state.player.facing) ? record.state.player.facing : "down",
+          menina: record.female,
+          atualizado: record.updatedAt,
+          ...(self ? { voce: true } : {}),
+          ...(shared && record.name ? { nome: record.name } : {}),
+        },
+      ];
+    });
+  }
+
+  const characters = new Map<string, Promise<Buffer | undefined>>();
+  const character = (key: string) => {
+    const [who, facing] = key.split("-") as [string, Facing];
+    if (!["red", "green"].includes(who) || !FACINGS.includes(facing)) return undefined;
+    let hit = characters.get(key);
+    if (!hit) {
+      hit = sprite(catalog.world, who === "green" ? "OBJ_EVENT_GFX_GREEN_NORMAL" : "OBJ_EVENT_GFX_RED_NORMAL", facing).then((picture) => (picture ? encodePng(picture) : undefined));
+      characters.set(key, hit);
+    }
+    return hit;
+  };
+
   async function handle(request: SiteRequest): Promise<Reply> {
     const parts = request.pathname.split("/").filter(Boolean).map((part) => decodeURIComponent(part));
     const [section, slug, extra] = parts;
@@ -207,6 +249,11 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
     if (section === "api" && slug === "eu" && extra === "mapa" && parts.length === 3) {
       if (!user) return json({ logado: false }, 401);
       return json(personalMap(user, players.get(user.id)));
+    }
+    if (section === "api" && slug === "jogadores" && parts.length === 2) return json({ jogadores: playersOnMap(user) });
+    if (section === "img" && slug === "personagem" && extra?.endsWith(".png") && parts.length === 3) {
+      const body = await character(extra.slice(0, -4));
+      return body ? { status: 200, type: "image/png", body, cache: ASSET_CACHE } : notFound();
     }
     if (section === "img" && slug === "meu-mapa" && extra?.endsWith(".png") && parts.length === 3) {
       const viewId = extra.slice(0, -4);

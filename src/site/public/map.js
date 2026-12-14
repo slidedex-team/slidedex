@@ -30,6 +30,7 @@
   let me = null;
   let mine = true;
   const personal = () => Boolean(me && mine);
+  let others = [];
 
   function el(tag, attrs, ...children) {
     const node = document.createElement(tag);
@@ -163,6 +164,37 @@
       });
       stage.append(you);
     }
+    renderPlayers();
+  }
+
+  /** Os outros jogadores do bot onde estão agora; o nome só vem para quem divide um servidor do Discord com eles. */
+  function renderPlayers() {
+    for (const node of stage.querySelectorAll(".pl")) node.remove();
+    for (const other of [...others].sort((a, b) => a.y - b.y)) {
+      // no "Meu jogo" o próprio personagem já vem desenhado na imagem
+      if (other.view !== view.id || (other.voce && personal())) continue;
+      const name = other.voce ? "Você" : other.nome;
+      const node = el(
+        "div",
+        { class: "pl" + (other.voce ? " me" : ""), style: "left:" + other.x + "px;top:" + (other.y - 16) + "px", "data-layer": "players" },
+        name ? el("span", { class: "pl-name", style: "font-size:calc(11px*var(--inv));padding:calc(1px*var(--inv)) calc(5px*var(--inv));margin-bottom:calc(2px*var(--inv))" }, name) : null,
+        el("img", { src: "/img/personagem/" + (other.menina ? "green" : "red") + "-" + other.lado + ".png", alt: name || "Jogador", width: "16", height: "32" }),
+      );
+      node.hidden = hidden.has("players");
+      stage.append(node);
+    }
+  }
+
+  function loadPlayers() {
+    if (document.hidden) return;
+    fetch("/api/jogadores", { credentials: "same-origin" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((reply) => {
+        if (!reply || !Array.isArray(reply.jogadores)) return;
+        others = reply.jogadores;
+        if (view) renderPlayers();
+      })
+      .catch(() => {});
   }
 
   function syncMarkers() {
@@ -502,7 +534,7 @@
     box.addEventListener("change", () => {
       if (box.checked) hidden.delete(box.dataset.kind);
       else hidden.add(box.dataset.kind);
-      for (const node of stage.querySelectorAll(".mk")) node.hidden = hidden.has(node.dataset.layer);
+      for (const node of stage.querySelectorAll("[data-layer]")) node.hidden = hidden.has(node.dataset.layer);
     });
   }
 
@@ -530,6 +562,7 @@
       .then((reply) => {
         if (!reply || !reply.jogo) return;
         me = reply.jogo;
+        loadPlayers();
         syncMarkers();
         setupMine();
         img.src = mapSrc(view.id);
@@ -540,6 +573,9 @@
       .catch(() => {});
   });
 
+  loadPlayers();
+  setInterval(loadPlayers, 30000);
+  document.addEventListener("visibilitychange", loadPlayers);
   fillJump();
   const local = new URLSearchParams(location.search).get("local");
   if (local && data.views[local] && local !== data.region) openView(local);

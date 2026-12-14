@@ -7,6 +7,8 @@ export interface SitePlayer {
   userId: string;
   name: string;
   female: boolean;
+  /** Servidores em que o bot vê o jogador (o site só mostra o nome para quem divide algum). */
+  guilds: string[];
   updatedAt: number;
   state: Pick<CampaignState, "map" | "player" | "flags" | "vars" | "objectPerm">;
 }
@@ -15,11 +17,13 @@ export interface SiteSyncSource {
   campaign(userId: string): Promise<CampaignRow | undefined>;
   campaigns(): Promise<CampaignRow[]>;
   female(userId: string): Promise<boolean>;
+  /** Nome no Discord e servidores em comum com o bot. */
+  profile?(userId: string): Promise<{ name: string; guilds: string[] }>;
 }
 
-export function sitePlayer(row: CampaignRow, female: boolean): SitePlayer {
+export function sitePlayer(row: CampaignRow, female: boolean, profile: { name: string; guilds: string[] } = { name: "", guilds: [] }): SitePlayer {
   const { map, player, flags, vars, objectPerm } = row.state;
-  return { userId: row.userId, name: "", female, updatedAt: row.updatedAt.getTime(), state: { map, player, flags, vars, objectPerm } };
+  return { userId: row.userId, name: profile.name, female, guilds: profile.guilds, updatedAt: row.updatedAt.getTime(), state: { map, player, flags, vars, objectPerm } };
 }
 
 /** Manda o progresso da campanha para o site (protegido por um token que só o bot e o site conhecem). */
@@ -62,7 +66,8 @@ export class SiteSync {
   }
 
   private players(rows: CampaignRow[]): Promise<SitePlayer[]> {
-    return Promise.all(rows.map(async (row) => sitePlayer(row, await this.options.source.female(row.userId))));
+    const { source } = this.options;
+    return Promise.all(rows.map(async (row) => sitePlayer(row, await source.female(row.userId), await source.profile?.(row.userId).catch(() => undefined))));
   }
 
   private async send(players: SitePlayer[]): Promise<void> {

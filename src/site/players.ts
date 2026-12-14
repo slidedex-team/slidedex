@@ -7,6 +7,8 @@ export interface PlayerRecord {
   userId: string;
   name: string;
   female: boolean;
+  /** Servidores do Discord em que o bot vê o jogador: o nome dele só aparece no mapa para quem divide algum. Nunca sai do site. */
+  guilds?: string[];
   state: Pick<CampaignState, "map" | "player" | "flags" | "vars" | "objectPerm">;
   updatedAt: number;
 }
@@ -34,12 +36,17 @@ export class PlayerStore {
     return this.players.get(userId);
   }
 
+  all(): PlayerRecord[] {
+    return [...this.players.values()];
+  }
+
   put(records: PlayerRecord[]): number {
     let changed = 0;
     for (const record of records) {
       const current = this.players.get(record.userId);
       if (current && current.updatedAt > record.updatedAt) continue;
-      this.players.set(record.userId, record);
+      // um envio sem nome ou servidores (bot ainda conectando) não apaga o que já se sabia
+      this.players.set(record.userId, { ...record, name: record.name || current?.name || "", guilds: record.guilds?.length ? record.guilds : (current?.guilds ?? []) });
       changed++;
     }
     if (changed) this.persist();
@@ -76,6 +83,7 @@ export function parsePlayers(body: unknown): PlayerRecord[] {
         userId: record.userId,
         name: String(record.name ?? "").slice(0, 64),
         female: Boolean(record.female),
+        guilds: Array.isArray(record.guilds) ? record.guilds.filter((guild): guild is string => typeof guild === "string" && /^\d{5,25}$/.test(guild)).slice(0, 200) : [],
         updatedAt: Number(record.updatedAt) || Date.now(),
         state: {
           map: state.map,

@@ -544,6 +544,7 @@ export function mapPage(views: MapView[]): string {
       <label class="chip"><input type="checkbox" data-kind="sign" checked>${icon("signpost")}<span>Placas</span></label>
       <label class="chip"><input type="checkbox" data-kind="door" checked>${icon("door-open")}<span>Portas</span></label>
       <label class="chip"><input type="checkbox" data-kind="item" checked>${icon("circle-dot")}<span>Itens</span></label>
+      <label class="chip"><input type="checkbox" data-kind="players" checked>${icon("users")}<span>Jogadores</span></label>
     </div>
     <div class="zoom"><button type="button" id="zoom-out" aria-label="Diminuir o zoom" title="Diminuir o zoom">${icon("minus")}</button><button type="button" id="zoom-in" aria-label="Aumentar o zoom" title="Aumentar o zoom">${icon("plus")}</button></div>
   </div>

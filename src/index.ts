@@ -1,3 +1,4 @@
+import { Events } from "discord.js";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { loadConfig } from "./config/env.js";
@@ -60,13 +61,31 @@ async function main() {
     spriteRenderer: new SpriteRenderer({ scale: 3 }),
   };
 
+  // o perfil para o site (nome e servidores) precisa do bot conectado
+  let markReady: (client: SlideDexClient) => void = () => {};
+  const ready = new Promise<SlideDexClient>((resolve) => (markReady = resolve));
   if (config.site.syncToken) {
     const campaigns = container.campaigns;
+    const profiles = new Map<string, { at: number; value: { name: string; guilds: string[] } }>();
+    const profile = async (userId: string) => {
+      const cached = profiles.get(userId);
+      if (cached && Date.now() - cached.at < 15 * 60_000) return cached.value;
+      const client = await ready;
+      const user = await client.users.fetch(userId).catch(() => undefined);
+      const guilds: string[] = [];
+      for (const guild of client.guilds.cache.values()) {
+        const member = guild.members.cache.get(userId) ?? (await guild.members.fetch({ user: userId }).catch(() => undefined));
+        if (member) guilds.push(guild.id);
+      }
+      const value = { name: user ? user.globalName || user.username : "", guilds };
+      profiles.set(userId, { at: Date.now(), value });
+      return value;
+    };
     const sync = new SiteSync({
       url: config.site.url,
       token: config.site.syncToken,
       logger,
-      source: { campaign: (id) => campaigns.get(id), campaigns: () => campaigns.all(), female: async (id) => (await trainers.find(id))?.gender === "female" },
+      source: { campaign: (id) => campaigns.get(id), campaigns: () => campaigns.all(), female: async (id) => (await trainers.find(id))?.gender === "female", profile },
     });
     campaigns.onSave = (userId) => sync.notify(userId);
     sync.pushAll().then(
@@ -77,6 +96,7 @@ async function main() {
 
   const client = new SlideDexClient(container, new CommandRegistry(buildCommands()), buildButtons());
   registerEvents(client);
+  client.once(Events.ClientReady, () => markReady(client));
 
   if (existsSync(path.join(paths.assets, "battle-anim"))) {
     const started = Date.now();
