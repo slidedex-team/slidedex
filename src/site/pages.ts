@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { EvolutionData, ItemData, MoveData, SpeciesData } from "../domain/gamedata.js";
 import { STAT_KEYS } from "../domain/stats.js";
 import { POKEMON_TYPES, type PokemonType } from "../domain/types.js";
@@ -524,7 +525,7 @@ export function mapPage(views: MapView[]): string {
   const payload = {
     region: REGION,
     icons: ICONS,
-    views: Object.fromEntries(views.map((view) => [view.id, { id: view.id, label: view.label, width: view.width, height: view.height, markers: view.markers, areas: view.areas }])),
+    views: Object.fromEntries(views.map((view) => [view.id, { id: view.id, label: view.label, width: view.width, height: view.height, v: createHash("sha1").update(view.png).digest("hex").slice(0, 10), markers: view.markers, areas: view.areas }])),
   };
   return page({
     title: "Mapa",

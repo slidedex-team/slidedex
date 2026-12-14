@@ -179,7 +179,9 @@
   }
 
   function mapSrc(id) {
-    return personal() ? "/img/meu-mapa/" + id + ".png?v=" + me.versao : "/img/map/" + id + ".png";
+    // a versão da imagem na URL: sem ela, navegador e CDN continuam com o mapa velho (de outro tamanho) depois de um deploy
+    const version = (data.views[id] && data.views[id].v) || "";
+    return personal() ? "/img/meu-mapa/" + id + ".png?v=" + me.versao + "-" + version : "/img/map/" + id + ".png?v=" + version;
   }
 
   function ago(time) {
