@@ -92,6 +92,18 @@ export class GameData {
     return this.bundle.species;
   }
 
+  get allMoves(): readonly MoveData[] {
+    return this.bundle.moves;
+  }
+
+  get allItems(): readonly ItemData[] {
+    return this.bundle.items;
+  }
+
+  get allAbilities(): readonly AbilityData[] {
+    return this.bundle.abilities;
+  }
+
   get typeChart(): readonly TypeMatchup[] {
     return this.bundle.typeChart;
   }

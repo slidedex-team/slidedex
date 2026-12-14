@@ -10,7 +10,7 @@ const SCREEN_H = 160;
 
 const images = new Map<string, Promise<RgbaImage>>();
 
-function image(file: string): Promise<RgbaImage> {
+export function image(file: string): Promise<RgbaImage> {
   let cached = images.get(file);
   if (!cached) {
     cached = readFile(paths.resolve(file)).then((buffer) => decodeRgba(buffer));
@@ -29,7 +29,7 @@ function frameFor(facing: Facing, frames: number): { index: number; flip: boolea
   return { index: 0, flip: false };
 }
 
-async function sprite(world: World, gfx: string, facing: Facing): Promise<RgbaImage | undefined> {
+export async function sprite(world: World, gfx: string, facing: Facing): Promise<RgbaImage | undefined> {
   const info = world.graphics[gfx];
   if (!info) return undefined;
   const sheet = await image(info.file);
@@ -62,7 +62,7 @@ function neighbors(world: World, map: WorldMap): Layer[] {
 const rooms = new WeakMap<RgbaImage, { x: number; y: number; width: number; height: number }>();
 
 /** Parte do mapa que não é só preto (a parede preta em volta dos cômodos fica de fora). */
-function roomBox(picture: RgbaImage): { x: number; y: number; width: number; height: number } {
+export function roomBox(picture: RgbaImage): { x: number; y: number; width: number; height: number } {
   const cached = rooms.get(picture);
   if (cached) return cached;
   let left = picture.width;

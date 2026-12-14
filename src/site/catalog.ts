@@ -1,0 +1,198 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import type { AbilityData, ItemData, MoveData, SpeciesData, VersionLearnset } from "../domain/gamedata.js";
+import { GameData } from "../modules/gamedata/GameData.js";
+import { Translations } from "../modules/i18n/Translations.js";
+import { loadWorld, mapLabel, type World } from "../modules/campaign/world.js";
+import { paths } from "../shared/paths.js";
+
+/** Um jeito de conseguir um Pokémon ou item no trecho jogável do bot (Pallet Town até Viridian City). */
+export interface Source {
+  map: string;
+  label: string;
+  detail: string;
+}
+
+export interface Learner {
+  species: SpeciesData;
+  how: string;
+}
+
+const LAND_RATES = [20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1];
+const WATER_RATES = [60, 30, 5, 4, 1];
+
+export interface EncounterRow {
+  species: SpeciesData;
+  min: number;
+  max: number;
+  chance: number;
+}
+
+export interface Catalog {
+  data: GameData;
+  t: Translations;
+  world: World;
+  species: SpeciesData[];
+  moves: MoveData[];
+  items: ItemData[];
+  speciesBySlug: Map<string, SpeciesData>;
+  moveByName: Map<string, MoveData>;
+  itemByName: Map<string, ItemData>;
+  abilityByName: Map<string, AbilityData>;
+  itemByConstant: Map<string, ItemData>;
+  speciesSources: Map<number, Source[]>;
+  itemSources: Map<string, Source[]>;
+  learners: Map<string, Learner[]>;
+  machineMove: Map<string, string>;
+  martItems: Map<string, ItemData[]>;
+  encounters(mapId: string): { method: string; rate: number; rows: EncounterRow[] }[];
+  learnset(species: SpeciesData): VersionLearnset | undefined;
+  spriteSlug(species: SpeciesData): string | undefined;
+  itemIcon(item: ItemData): string | undefined;
+  speciesConst(constant: string): SpeciesData | undefined;
+}
+
+interface SpriteManifestLite {
+  pokemon: { dex: number; slug: string }[];
+}
+
+interface BagManifestLite {
+  versionGroups: Record<string, { icons: Record<string, string> }>;
+}
+
+/** Nome do mapa pelo prefixo do script (PalletTown_ProfessorOaksLab_EventScript_X -> MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB). */
+function mapOfScript(world: World, label: string): string | undefined {
+  const prefix = label.split(/_EventScript_|_Text_|_Items$/)[0];
+  return Object.values(world.maps).find((map) => map.name === prefix)?.id;
+}
+
+export async function loadCatalog(): Promise<Catalog> {
+  const [data, t] = await Promise.all([GameData.load(), Translations.load()]);
+  const world = loadWorld();
+  const species = [...data.allSpecies].sort((a, b) => a.dex - b.dex);
+  const moves = [...data.allMoves].sort((a, b) => a.displayName.localeCompare(b.displayName));
+  const items = [...data.allItems].sort((a, b) => a.displayName.localeCompare(b.displayName));
+  const speciesBySlug = new Map(species.map((entry) => [entry.name, entry]));
+  const moveByName = new Map(moves.map((entry) => [entry.name, entry]));
+  const itemByName = new Map(items.map((entry) => [entry.name, entry]));
+  const itemByConstant = new Map(items.map((entry) => [entry.constant, entry]));
+  const abilityByName = new Map(data.allAbilities.map((entry) => [entry.name, entry]));
+  const sprites = JSON.parse(readFileSync(paths.spriteManifest, "utf8")) as SpriteManifestLite;
+  const slugs = new Map(sprites.pokemon.map((entry) => [entry.dex, entry.slug]));
+  const bag = JSON.parse(readFileSync(path.join(paths.generatedData, "bag-assets.json"), "utf8")) as BagManifestLite;
+  const icons = bag.versionGroups["firered-leafgreen"]?.icons ?? {};
+
+  const machineMove = new Map<string, string>();
+  for (const machine of data.machines("firered-leafgreen")) machineMove.set(machine.item, machine.move);
+
+  const speciesConst = (constant: string) => data.species(constant.replace(/^SPECIES_/, "").toLowerCase().replace(/_/g, "-"));
+
+  const encounterCache = new Map<string, ReturnType<Catalog["encounters"]>>();
+  const encounters = (mapId: string) => {
+    const cached = encounterCache.get(mapId);
+    if (cached) return cached;
+    const map = world.maps[mapId];
+    const result: ReturnType<Catalog["encounters"]> = [];
+    for (const [method, rates] of [["land", LAND_RATES], ["water", WATER_RATES]] as const) {
+      const table = map?.encounters?.[method];
+      if (!table) continue;
+      const rows = new Map<number, EncounterRow>();
+      table.mons.forEach((mon, index) => {
+        const entry = speciesConst(mon.species);
+        if (!entry) return;
+        const row = rows.get(entry.dex) ?? { species: entry, min: mon.min, max: mon.max, chance: 0 };
+        row.min = Math.min(row.min, mon.min);
+        row.max = Math.max(row.max, mon.max);
+        row.chance += rates[index] ?? 0;
+        rows.set(entry.dex, row);
+      });
+      result.push({ method, rate: table.rate, rows: [...rows.values()].sort((a, b) => b.chance - a.chance || a.species.dex - b.species.dex) });
+    }
+    encounterCache.set(mapId, result);
+    return result;
+  };
+
+  const speciesSources = new Map<number, Source[]>();
+  const addSpecies = (dex: number, source: Source) => speciesSources.set(dex, [...(speciesSources.get(dex) ?? []), source]);
+  for (const map of Object.values(world.maps)) {
+    for (const table of encounters(map.id)) {
+      for (const row of table.rows) {
+        const levels = row.min === row.max ? "nível " + row.min : "níveis " + row.min + " a " + row.max;
+        addSpecies(row.species.dex, { map: map.id, label: mapLabel(map.id), detail: (table.method === "land" ? "No mato" : "Na água, com Surf") + ", " + levels + ", " + row.chance + "% de chance" });
+      }
+    }
+  }
+  for (const name of ["bulbasaur", "charmander", "squirtle"]) {
+    const entry = data.species(name);
+    if (entry) addSpecies(entry.dex, { map: "MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB", label: mapLabel("MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB"), detail: "Pokémon inicial, nível 5: escolha uma das três Poké Balls na mesa do Prof. Oak" });
+  }
+
+  const itemSources = new Map<string, Source[]>();
+  const martItems = new Map<string, ItemData[]>();
+  const addItem = (name: string, source: Source) => {
+    const list = itemSources.get(name) ?? [];
+    if (!list.some((entry) => entry.map === source.map && entry.detail === source.detail)) list.push(source);
+    itemSources.set(name, list);
+  };
+  for (const [label, commands] of Object.entries(world.scripts.scripts)) {
+    const map = mapOfScript(world, label);
+    if (!map) continue;
+    for (const [command, ...args] of commands) {
+      const constant = args.find((arg) => arg.startsWith("ITEM_"));
+      if (command === "pokemart" && args[0]) {
+        const list = (world.scripts.scripts[args[0]] ?? []).map((row) => row[1]).filter((value): value is string => Boolean(value) && value !== "ITEM_NONE").map((value) => itemByConstant.get(value)).filter((value): value is ItemData => Boolean(value));
+        martItems.set(map, list);
+        for (const item of list) addItem(item.name, { map, label: mapLabel(map), detail: "À venda por ₽" + item.price });
+      }
+      if (!constant) continue;
+      const item = itemByConstant.get(constant);
+      if (!item) continue;
+      if (command === "finditem") addItem(item.name, { map, label: mapLabel(map), detail: "Encontrado numa Poké Ball no chão" });
+      if (command === "giveitem" || command === "giveitem_msg" || command === "additem") addItem(item.name, { map, label: mapLabel(map), detail: "Ganho de presente durante a história" });
+    }
+  }
+
+  const learnsetOf = (entry: SpeciesData) => data.learnset(entry.name, "firered-leafgreen") ?? data.learnset(entry.name, "emerald");
+  const learners = new Map<string, Learner[]>();
+  const addLearner = (move: string, learner: Learner) => learners.set(move, [...(learners.get(move) ?? []), learner]);
+  for (const entry of species) {
+    const set = learnsetOf(entry);
+    if (!set) continue;
+    const levels = new Map<string, number[]>();
+    for (const row of set.levelUp) levels.set(row.move, [...(levels.get(row.move) ?? []), row.level]);
+    for (const [move, list] of levels) addLearner(move, { species: entry, how: list.map((level) => (level <= 1 ? "Início" : "Nv. " + level)).join(", ") });
+    const machineOf = new Map([...machineMove].map(([item, move]) => [move, item]));
+    for (const move of set.machine) addLearner(move, { species: entry, how: (machineOf.get(move) ?? "TM").toUpperCase() });
+    for (const move of set.tutor) addLearner(move, { species: entry, how: "Tutor" });
+    for (const move of set.egg) addLearner(move, { species: entry, how: "Ovo" });
+  }
+
+  return {
+    data,
+    t,
+    world,
+    species,
+    moves,
+    items,
+    speciesBySlug,
+    moveByName,
+    itemByName,
+    abilityByName,
+    itemByConstant,
+    speciesSources,
+    itemSources,
+    learners,
+    machineMove,
+    martItems,
+    encounters,
+    learnset: learnsetOf,
+    spriteSlug: (entry) => slugs.get(entry.dex),
+    itemIcon: (item) => {
+      if (icons[item.name]) return icons[item.name];
+      const move = machineMove.get(item.name);
+      const type = move ? moveByName.get(move)?.type : undefined;
+      return type ? "assets/bag/firered-leafgreen/icons/tm_hm--" + type + "_tm_hm.png" : undefined;
+    },
+    speciesConst,
+  };
+}

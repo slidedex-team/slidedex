@@ -1,0 +1,90 @@
+import type { PokemonType } from "../domain/types.js";
+import { TYPE_COLORS, TYPE_LABELS } from "../modules/presentation/labels.js";
+
+/** Trecho de HTML já seguro (não é escapado de novo). */
+export class Html {
+  constructor(readonly value: string) {}
+  toString(): string {
+    return this.value;
+  }
+}
+
+type Value = Html | string | number | null | undefined | false | Value[];
+
+export function esc(value: string): string {
+  return value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!);
+}
+
+function render(value: Value): string {
+  if (value === null || value === undefined || value === false) return "";
+  if (Array.isArray(value)) return value.map(render).join("");
+  if (value instanceof Html) return value.value;
+  return esc(String(value));
+}
+
+export function html(strings: TemplateStringsArray, ...values: Value[]): Html {
+  let out = strings[0]!;
+  values.forEach((value, index) => {
+    out += render(value) + strings[index + 1]!;
+  });
+  return new Html(out);
+}
+
+export const raw = (value: string) => new Html(value);
+
+/** Etiqueta do tipo; dentro de outro link (cartões) não pode ser link também. */
+export function typeBadge(type: PokemonType, small = false, link = true): Html {
+  const color = "#" + TYPE_COLORS[type].toString(16).padStart(6, "0");
+  const className = "type" + (small ? " small" : "");
+  return link ? html`<a class="${className}" style="--c:${color}" href="/golpes?tipo=${type}">${TYPE_LABELS[type]}</a>` : html`<span class="${className}" style="--c:${color}">${TYPE_LABELS[type]}</span>`;
+}
+
+export const number = (value: number) => value.toLocaleString("pt-BR");
+export const dexNo = (dex: number) => "#" + String(dex).padStart(3, "0");
+
+export interface PageOptions {
+  title: string;
+  description?: string;
+  active?: string;
+  body: Html;
+  scripts?: string[];
+  wide?: boolean;
+}
+
+const NAV: [string, string][] = [
+  ["/mapa", "Mapa"],
+  ["/pokedex", "Pokédex"],
+  ["/golpes", "Golpes"],
+  ["/itens", "Itens"],
+  ["/comandos", "Como jogar"],
+];
+
+export function page(options: PageOptions): string {
+  const title = options.title === "SlideDex" ? "SlideDex" : options.title + " · SlideDex";
+  return "<!doctype html>" + html`<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title>
+<meta name="description" content="${options.description ?? "SlideDex: o bot de Pokémon (Gen 3) para Discord. Mapa, Pokédex, golpes e itens em português."}">
+<meta property="og:title" content="${title}">
+<meta property="og:site_name" content="SlideDex">
+<meta name="theme-color" content="#d4402f">
+<link rel="icon" href="/img/item/poke-ball.png">
+<link rel="stylesheet" href="/static/site.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="/"><span class="ball" aria-hidden="true"></span>SlideDex</a>
+    <nav>${NAV.map(([href, label]) => html`<a href="${href}"${options.active === href ? raw(' aria-current="page"') : ""}>${label}</a>`)}</nav>
+  </div>
+</header>
+<main class="${options.wide ? "wide" : ""}">${options.body}</main>
+<footer class="foot">
+  <p>SlideDex é um bot de Discord feito por fãs. Pokémon e todos os nomes relacionados são marcas da Nintendo, Game Freak e Creatures. Gráficos e dados vêm dos projetos pokefirered e pokeemerald.</p>
+</footer>
+${(options.scripts ?? []).map((src) => html`<script src="${src}" defer></script>`)}
+</body>
+</html>`.value;
+}
