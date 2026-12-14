@@ -5,6 +5,7 @@ import { formatText, sceneObjects } from "../modules/campaign/script.js";
 import { newGame } from "../modules/campaign/state.js";
 import { mapLabel, type World, type WorldMap } from "../modules/campaign/world.js";
 import type { Catalog } from "./catalog.js";
+import type { IconName } from "./icons.js";
 
 /** Coisas clicáveis no mapa do site, em pixels da imagem (1 bloco = 16 px). */
 export interface Marker {
@@ -14,7 +15,7 @@ export interface Marker {
   h: number;
   kind: "person" | "sign" | "door" | "item" | "pc";
   title: string;
-  emoji: string;
+  icon: IconName;
   lines: string[];
   go?: { view: string; x: number; y: number };
   soon?: boolean;
@@ -90,15 +91,35 @@ function regionLayers(world: World): Layer[] {
   return layers;
 }
 
-const SHORT_LABELS: Record<string, [string, string]> = {
-  OBJ_EVENT_GFX_ITEM_BALL: ["Item no chão", "🔴"],
-  OBJ_EVENT_GFX_POKEDEX: ["Pokédex", "📕"],
-  OBJ_EVENT_GFX_TOWN_MAP: ["Town Map", "🗺️"],
-  OBJ_EVENT_GFX_CUT_TREE: ["Arvorezinha", "🌳"],
+const SHORT_LABELS: Record<string, [string, IconName]> = {
+  OBJ_EVENT_GFX_ITEM_BALL: ["Item no chão", "circle-dot"],
+  OBJ_EVENT_GFX_POKEDEX: ["Pokédex", "book"],
+  OBJ_EVENT_GFX_TOWN_MAP: ["Town Map", "map"],
+  OBJ_EVENT_GFX_CUT_TREE: ["Arvorezinha", "tree-pine"],
+};
+
+const PERSON_ICONS: Record<string, IconName> = {
+  OBJ_EVENT_GFX_NURSE: "heart-pulse",
+  OBJ_EVENT_GFX_PROF_OAK: "book-open",
+};
+
+/** Ícone de cada placa ou objeto (pelo emoji que o bot usa no Discord). */
+const SIGN_ICONS: Record<string, IconName> = {
+  "💻": "monitor",
+  "📺": "tv",
+  "🎮": "gamepad-2",
+  "📚": "library",
+  "🖼️": "presentation",
+  "🗺️": "map",
+  "📓": "notebook",
+  "📝": "presentation",
+  "📰": "newspaper",
+  "🚪": "door-open",
+  "🔍": "search",
 };
 
 /** Textos que o script mostra, seguindo goto e call (no máximo alguns níveis). */
-export function scriptTexts(world: World, label: string, only?: string): string[] {
+export function scriptTexts(world: World, label: string, only?: string, sign = false): string[] {
   const seen = new Set<string>();
   const found: string[] = [];
   const visit = (name: string, depth: number) => {
@@ -115,7 +136,7 @@ export function scriptTexts(world: World, label: string, only?: string): string[
   const host = { playerName: "Treinador", rivalName: "Blue", state: { ...newGame(), strVars: { STR_VAR_1: only ?? "Pokémon", STR_VAR_2: "Pokémon", STR_VAR_3: "Pokémon" } } };
   const others = only ? ["Bulbasaur", "Charmander", "Squirtle"].filter((name) => name !== only) : [];
   const lines = found
-    .flatMap((name) => formatText(host, world.texts[name]!).split("\n"))
+    .flatMap((name) => formatText(host, sign ? world.texts[name]!.replace(/\\n/g, "\\p") : world.texts[name]!).split("\n"))
     .filter((line) => line.length > 1 && !others.some((name) => line.includes(name)));
   return lines.filter((line, index) => lines.indexOf(line) === index).slice(0, 10);
 }
@@ -158,8 +179,8 @@ function markersFor(catalog: Catalog, placed: Placed, locate: (map: string) => P
     const template = map.objects.find((entry) => entry.id === object.id);
     if (!template || template.script === "0x0") continue;
     const speaker = speakerOf(object.gfx, "Blue");
-    const [title, emoji] = speaker ? [speaker.name, speaker.emoji.startsWith("pokemon:") ? "🐦" : speaker.emoji] : (SHORT_LABELS[object.gfx] ?? ["Pessoa", "🧑"]);
-    const marker: Marker = { x: ox + object.x * 16, y: oy + object.y * 16, w: 16, h: 16, kind: speaker ? "person" : "item", title, emoji, lines: scriptTexts(world, template.script) };
+    const [title, icon]: [string, IconName] = speaker ? [speaker.name, PERSON_ICONS[object.gfx] ?? "user-round"] : (SHORT_LABELS[object.gfx] ?? ["Pessoa", "user-round"]);
+    const marker: Marker = { x: ox + object.x * 16, y: oy + object.y * 16, w: 16, h: 16, kind: speaker ? "person" : "item", title, icon, lines: scriptTexts(world, template.script) };
     const found = scriptCommands(world, template.script, "finditem")[0]?.[1];
     const item = found ? catalog.itemByConstant.get(found) : undefined;
     if (item) {
@@ -172,25 +193,26 @@ function markersFor(catalog: Catalog, placed: Placed, locate: (map: string) => P
       const entry = catalog.data.species(starter);
       marker.title = "Poké Ball com " + (entry?.displayName ?? "um Pokémon");
       if (entry) marker.lines = scriptTexts(world, template.script, entry.displayName);
-      marker.emoji = "🔴";
+      marker.icon = "circle-dot";
       marker.kind = "item";
     }
     const mart = scriptCommands(world, template.script, "pokemart")[0]?.[1];
     const shop = mart ? catalog.martItems.get(map.id) : undefined;
+    if (shop) marker.icon = "store";
     if (shop) marker.shop = shop.map((entry) => ({ name: entry.name, label: entry.displayName, price: entry.price }));
     markers.push(marker);
   }
   for (const bg of map.bgs) {
     if (bg.type !== "sign" || !bg.script) continue;
     const sign = signOf(bg.script);
-    markers.push({ x: ox + bg.x * 16, y: oy + bg.y * 16, w: 16, h: 16, kind: "sign", title: sign.name, emoji: sign.emoji, lines: scriptTexts(world, bg.script) });
+    markers.push({ x: ox + bg.x * 16, y: oy + bg.y * 16, w: 16, h: 16, kind: "sign", title: sign.name, icon: SIGN_ICONS[sign.emoji] ?? "signpost", lines: scriptTexts(world, bg.script, undefined, /^Placa/.test(sign.name)) });
   }
   map.cells.forEach((cell, index) => {
     if ((cell & 0x1ff) !== world.behaviors.MB_PC) return;
     const x = index % map.width;
     const y = Math.floor(index / map.width);
     if (map.bgs.some((bg) => bg.x === x && bg.y === y)) return;
-    markers.push({ x: ox + x * 16, y: oy + y * 16, w: 16, h: 16, kind: "pc", title: "PC", emoji: "💻", lines: ["Guarde e retire Pokémon da sua caixa. Com a equipe cheia, os Pokémon capturados vão direto para o PC."] });
+    markers.push({ x: ox + x * 16, y: oy + y * 16, w: 16, h: 16, kind: "pc", title: "PC", icon: "monitor", lines: ["Guarde e retire Pokémon da sua caixa. Com a equipe cheia, os Pokémon capturados vão direto para o PC."] });
   });
   const groups = new Map<string, { x: number; y: number }[]>();
   for (const warp of map.warps) {
@@ -203,7 +225,7 @@ function markersFor(catalog: Catalog, placed: Placed, locate: (map: string) => P
     const ys = tiles.map((tile) => tile.y);
     const x = Math.min(...xs);
     const y = Math.min(...ys);
-    const marker: Marker = { x: ox + x * 16, y: oy + y * 16, w: (Math.max(...xs) - x + 1) * 16, h: (Math.max(...ys) - y + 1) * 16, kind: "door", title: warpTitle(world, map, dest), emoji: /Escada/.test(warpTitle(world, map, dest)) ? "🪜" : "🚪", lines: [] };
+    const marker: Marker = { x: ox + x * 16, y: oy + y * 16, w: (Math.max(...xs) - x + 1) * 16, h: (Math.max(...ys) - y + 1) * 16, kind: "door", title: warpTitle(world, map, dest), icon: /Escada/.test(warpTitle(world, map, dest)) ? "chevrons-up-down" : "door-open", lines: [] };
     const target = world.maps[dest];
     const there = locate(dest);
     if (target && there) {

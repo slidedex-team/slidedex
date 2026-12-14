@@ -9,6 +9,16 @@
   const KIND_LABELS = { person: "Pessoa", sign: "Placa ou objeto", door: "Entrada", item: "Item", pc: "Computador" };
   const LAYER_OF = { person: "person", sign: "sign", pc: "sign", door: "door", item: "item" };
   const METHOD_LABELS = { land: "No mato", water: "Na água (precisa de Surf)" };
+  const METHOD_ICONS = { land: "sprout", water: "waves" };
+  const iconTemplate = document.createElement("template");
+  function icon(name) {
+    iconTemplate.innerHTML = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (data.icons[name] || "") + "</svg>";
+    return iconTemplate.content.firstElementChild;
+  }
+  function head(iconName, kind, title, subtitle) {
+    return el("div", { class: "p-head" }, el("span", { class: "p-ic " + kind }, icon(iconName)), el("div", {}, el("h2", {}, title), subtitle ? el("p", {}, subtitle) : null));
+  }
+  const kindOf = (marker) => (marker.shop ? "shop" : marker.kind);
 
   let view = null;
   let zoom = 2;
@@ -79,7 +89,7 @@
   function renderCrumbs() {
     crumbs.replaceChildren();
     if (view.id === data.region) crumbs.append(el("span", {}, "Kanto"));
-    else crumbs.append(el("button", { type: "button", onclick: () => leaveTo(view.id) }, "Kanto"), el("span", {}, "›"), el("span", {}, view.label));
+    else crumbs.append(el("button", { type: "button", onclick: () => leaveTo(view.id) }, "Kanto"), icon("chevron-right"), el("span", {}, view.label));
   }
 
   function leaveTo(fromId) {
@@ -98,8 +108,8 @@
     view.markers.forEach((marker, index) => {
       const button = el(
         "button",
-        { type: "button", class: "mk " + marker.kind + (marker.soon ? " soon" : ""), style: box(marker), title: marker.title, "aria-label": marker.title, "data-layer": LAYER_OF[marker.kind], "data-index": String(index) },
-        el("span", { class: "em", style: "font-size:calc(13px*var(--inv));padding:calc(2px*var(--inv)) calc(3px*var(--inv));border-radius:calc(5px*var(--inv))" }, marker.emoji),
+        { type: "button", class: "mk " + kindOf(marker) + (marker.soon ? " soon" : ""), style: box(marker), title: marker.title, "aria-label": marker.title, "data-layer": LAYER_OF[marker.kind], "data-index": String(index) },
+        el("span", { class: "pin" }, icon(marker.icon)),
       );
       button.hidden = hidden.has(LAYER_OF[marker.kind]);
       button.addEventListener("click", (event) => {
@@ -162,20 +172,23 @@
   function selectMarker(marker) {
     selected = marker;
     markSelected();
-    const parts = [el("h2", {}, marker.emoji + " " + marker.title), el("p", { class: "kind" }, KIND_LABELS[marker.kind] || "")];
-    if (marker.lines.length) parts.push(el("ul", { class: "say" + (marker.kind === "sign" ? " sign" : "") }, marker.lines.map((line) => el("li", {}, line))));
-    if (marker.shop) {
-      parts.push(el("h3", {}, "À venda"));
-      parts.push(el("div", { class: "shop" }, marker.shop.map((entry) => el("a", { href: "/itens/" + entry.name }, el("img", { src: "/img/item/" + entry.name + ".png", width: 24, height: 24, alt: "" }), el("span", {}, entry.label), el("span", {}, "₽" + entry.price.toLocaleString("pt-BR"))))));
+    const parts = [head(marker.icon, kindOf(marker), marker.title, marker.shop ? "Loja" : marker.soon ? "Em breve" : KIND_LABELS[marker.kind] || "")];
+    if (marker.lines.length) {
+      parts.push(el("h3", {}, icon(marker.kind === "sign" ? "scroll-text" : "message-square-quote"), marker.kind === "sign" ? "O que está escrito" : "O que diz"));
+      parts.push(el("ul", { class: "say" + (marker.kind === "sign" ? " sign" : "") }, marker.lines.map((line) => el("li", {}, line))));
     }
-    if (marker.item) parts.push(el("div", { class: "shop" }, el("a", { href: "/itens/" + marker.item.name }, el("img", { src: "/img/item/" + marker.item.name + ".png", width: 24, height: 24, alt: "" }), el("span", {}, marker.item.label), el("span", {}, "ver item →"))));
+    if (marker.shop) {
+      parts.push(el("h3", {}, icon("store"), "À venda"));
+      parts.push(el("div", { class: "shop" }, marker.shop.map((entry) => el("a", { href: "/itens/" + entry.name }, el("img", { src: "/img/item/" + entry.name + ".png", width: 24, height: 24, alt: "" }), el("span", {}, entry.label), el("span", { class: "price" }, icon("coins"), el("span", {}, "₽" + entry.price.toLocaleString("pt-BR")))))));
+    }
+    if (marker.item) parts.push(el("div", { class: "shop" }, el("a", { href: "/itens/" + marker.item.name }, el("img", { src: "/img/item/" + marker.item.name + ".png", width: 24, height: 24, alt: "" }), el("span", {}, marker.item.label), el("span", { class: "price" }, el("span", {}, "Ver item"), icon("arrow-right")))));
     if (marker.go) {
       const target = data.views[marker.go.view];
       const label = marker.go.view === data.region ? "Sair para o mapa" : "Ver " + target.label + " por dentro";
-      parts.push(el("p", {}, el("button", { type: "button", class: "btn primary", onclick: () => openView(marker.go.view, { x: marker.go.x, y: marker.go.y, flash: true, area: marker.go.view === data.region }) }, label)));
+      parts.push(el("p", {}, el("button", { type: "button", class: "btn primary", onclick: () => openView(marker.go.view, { x: marker.go.x, y: marker.go.y, flash: true, area: marker.go.view === data.region }) }, icon(marker.go.view === data.region ? "map" : "door-open"), el("span", {}, label))));
     }
     const area = areaAt(marker.x + 1, marker.y + 1);
-    if (area && view.id === data.region) parts.push(el("p", { class: "hint" }, "Em ", el("button", { type: "button", class: "linkish", onclick: () => showArea(area) }, area.label)));
+    if (area && view.id === data.region) parts.push(el("p", {}, el("button", { type: "button", class: "linkish", onclick: () => showArea(area) }, icon("map-pin"), area.label)));
     panel.replaceChildren(...parts);
     panel.scrollTop = 0;
   }
@@ -185,15 +198,14 @@
       selected = null;
       markSelected();
     }
-    const parts = [el("h2", {}, area.label)];
+    const parts = [head(area.indoor ? "house" : "map", "area", area.label, area.soon ? "Ainda não está no jogo" : area.indoor ? "Lugar fechado" : "Cidade ou rota")];
     if (area.soon) {
-      parts.push(el("p", { class: "kind" }, "Ainda não está no jogo"), el("p", {}, "Por enquanto a aventura do SlideDex vai de Pallet Town até Viridian City. Este lugar aparece no mapa só como paisagem."));
+      parts.push(el("p", {}, "Por enquanto a aventura do SlideDex vai de Pallet Town até Viridian City. Este lugar aparece no mapa só como paisagem."));
       panel.replaceChildren(...parts);
       return;
     }
-    parts.push(el("p", { class: "kind" }, area.indoor ? "Lugar fechado" : "Cidade ou rota"));
     for (const table of area.encounters) {
-      parts.push(el("h3", {}, METHOD_LABELS[table.method] || table.method));
+      parts.push(el("h3", {}, icon(METHOD_ICONS[table.method] || "sprout"), METHOD_LABELS[table.method] || table.method));
       parts.push(
         el(
           "table",
@@ -206,7 +218,7 @@
               el(
                 "tr",
                 {},
-                el("td", {}, el("a", { href: "/pokedex/" + row.name }, el("img", { src: "/img/pokemon/" + row.name + "/icon.png", alt: "", width: 32, height: 32 }), " " + row.label)),
+                el("td", {}, el("a", { href: "/pokedex/" + row.name }, el("img", { src: "/img/pokemon/" + row.name + "/icon.png", alt: "", width: 32, height: 32 }), row.label)),
                 el("td", {}, row.min === row.max ? String(row.min) : row.min + "–" + row.max),
                 el("td", {}, row.chance + "%"),
               ),
@@ -215,25 +227,25 @@
         ),
       );
     }
-    if (!area.encounters.length && !area.indoor) parts.push(el("p", { class: "hint" }, "Nenhum Pokémon selvagem aparece aqui."));
+    if (!area.encounters.length && !area.indoor) parts.push(el("p", { class: "muted" }, "Nenhum Pokémon selvagem aparece aqui."));
     if (area.places.length) {
-      parts.push(el("h3", {}, "Lugares"));
-      parts.push(el("div", { class: "places" }, area.places.map((place) => el("button", { type: "button", onclick: () => openView(place.view) }, place.label))));
+      parts.push(el("h3", {}, icon("door-open"), "Lugares"));
+      parts.push(el("div", { class: "places" }, area.places.map((place) => el("button", { type: "button", onclick: () => openView(place.view) }, icon("house"), place.label))));
     }
     const inside = view.markers.filter((marker) => marker.kind !== "door" && marker.x >= area.x && marker.x < area.x + area.w && marker.y >= area.y && marker.y < area.y + area.h);
     if (inside.length) {
-      parts.push(el("h3", {}, "Aqui tem"));
+      parts.push(el("h3", {}, icon("map-pin"), "Aqui tem"));
       parts.push(
         el(
           "div",
           { class: "places" },
           inside.map((marker) =>
-            el("button", { type: "button", onclick: () => { centerOn(marker.x + 8, marker.y + 8); selectMarker(marker); } }, marker.emoji + " " + marker.title),
+            el("button", { type: "button", onclick: () => { centerOn(marker.x + 8, marker.y + 8); selectMarker(marker); } }, icon(marker.icon), marker.title),
           ),
         ),
       );
     }
-    parts.push(el("p", { class: "hint" }, "Clique nas pessoas, placas e portas para ver o que cada uma diz. Arraste para mover o mapa e use a roda do mouse ou os botões para o zoom."));
+    parts.push(el("p", { class: "hint" }, icon("info"), el("span", {}, "Clique nas pessoas, placas e portas para ver o que cada uma diz. Arraste para mover o mapa e use a roda do mouse ou os botões para o zoom.")));
     panel.replaceChildren(...parts);
     panel.scrollTop = 0;
   }

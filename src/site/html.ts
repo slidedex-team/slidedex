@@ -1,5 +1,6 @@
 import type { PokemonType } from "../domain/types.js";
 import { TYPE_COLORS, TYPE_LABELS } from "../modules/presentation/labels.js";
+import { iconSvg, type IconName } from "./icons.js";
 
 /** Trecho de HTML já seguro (não é escapado de novo). */
 export class Html {
@@ -32,6 +33,14 @@ export function html(strings: TemplateStringsArray, ...values: Value[]): Html {
 
 export const raw = (value: string) => new Html(value);
 
+export const icon = (name: IconName, className = "") => new Html(iconSvg(name, className));
+
+/** Valor que não existe (golpe sem poder, item sem preço). */
+export const none = () => new Html('<span class="none" aria-label="nenhum">–</span>');
+
+/** Título de seção com ícone. */
+export const heading = (name: IconName, text: string, level: "h2" | "h3" = "h2") => html`<${raw(level)} class="hd">${icon(name)}<span>${text}</span></${raw(level)}>`;
+
 /** Etiqueta do tipo; dentro de outro link (cartões) não pode ser link também. */
 export function typeBadge(type: PokemonType, small = false, link = true): Html {
   const color = "#" + TYPE_COLORS[type].toString(16).padStart(6, "0");
@@ -51,12 +60,12 @@ export interface PageOptions {
   wide?: boolean;
 }
 
-const NAV: [string, string][] = [
-  ["/mapa", "Mapa"],
-  ["/pokedex", "Pokédex"],
-  ["/golpes", "Golpes"],
-  ["/itens", "Itens"],
-  ["/comandos", "Como jogar"],
+const NAV: [string, string, IconName][] = [
+  ["/mapa", "Mapa", "map"],
+  ["/pokedex", "Pokédex", "book-open"],
+  ["/golpes", "Golpes", "swords"],
+  ["/itens", "Itens", "backpack"],
+  ["/comandos", "Como jogar", "gamepad-2"],
 ];
 
 export function page(options: PageOptions): string {
@@ -77,7 +86,7 @@ export function page(options: PageOptions): string {
 <header class="top">
   <div class="top-in">
     <a class="brand" href="/"><span class="ball" aria-hidden="true"></span>SlideDex</a>
-    <nav>${NAV.map(([href, label]) => html`<a href="${href}"${options.active === href ? raw(' aria-current="page"') : ""}>${label}</a>`)}</nav>
+    <nav>${NAV.map(([href, label, name]) => html`<a href="${href}"${options.active === href ? raw(' aria-current="page"') : ""}>${icon(name)}<span>${label}</span></a>`)}</nav>
   </div>
 </header>
 <main class="${options.wide ? "wide" : ""}">${options.body}</main>

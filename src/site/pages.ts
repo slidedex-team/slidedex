@@ -3,7 +3,8 @@ import { STAT_KEYS } from "../domain/stats.js";
 import { POKEMON_TYPES, type PokemonType } from "../domain/types.js";
 import { CATEGORY_LABELS, EGG_GROUP_LABELS, genderLabel, GROWTH_LABELS, POCKET_LABELS, STAT_LABELS, TYPE_LABELS } from "../modules/presentation/labels.js";
 import type { Catalog, Source } from "./catalog.js";
-import { dexNo, html, number, page, raw, typeBadge, type Html } from "./html.js";
+import { dexNo, heading, html, icon, none, number, page, raw, typeBadge, type Html } from "./html.js";
+import { ICONS, type IconName } from "./icons.js";
 import { REGION, type MapView } from "./map.js";
 
 const TYPES = POKEMON_TYPES.filter((type) => type !== "mystery");
@@ -18,22 +19,84 @@ const TARGET_LABELS: Record<string, string> = {
   OPPONENTS_FIELD: "O lado adversário",
 };
 
+const POCKET_ORDER = ["items", "poke-balls", "tm-hm", "berries", "key-items"];
+
+const POCKET_ICONS: Record<string, IconName> = {
+  items: "package",
+  "poke-balls": "circle-dot",
+  "tm-hm": "disc-3",
+  berries: "cherry",
+  "key-items": "key-round",
+};
+
+const ITEM_CATEGORY_LABELS: Record<string, string> = {
+  "standard-balls": "Poké Ball comum",
+  "special-balls": "Poké Ball especial",
+  healing: "Cura de PS",
+  "status-cures": "Cura de status",
+  revival: "Reanimar",
+  "pp-recovery": "Recupera PP",
+  flutes: "Flauta",
+  spelunking: "Exploração",
+  collectibles: "Colecionável",
+  vitamins: "Vitamina",
+  "stat-boosts": "Reforço em batalha",
+  evolution: "Evolução",
+  loot: "Para vender",
+  "all-mail": "Carta",
+  medicine: "Remédio",
+  "picky-healing": "Cura com sabor",
+  "baking-only": "Para Pokéblocks",
+  "effort-drop": "Reduz EVs",
+  "in-a-pinch": "Para emergências",
+  other: "Outros",
+  "held-items": "Para segurar",
+  "effort-training": "Treino de EVs",
+  training: "Treino",
+  choice: "Escolha",
+  "type-enhancement": "Reforço de tipo",
+  "species-specific": "Específico de espécie",
+  scarves: "Lenço de concurso",
+  gameplay: "Uso no jogo",
+  "plot-advancement": "História",
+  "event-items": "Evento",
+  "dex-completion": "Pokédex",
+  "all-machines": "Máquina de golpe",
+};
+
 export const pokemonImg = (species: SpeciesData, kind = "front") => "/img/pokemon/" + species.name + "/" + kind + ".png";
 export const itemImg = (item: ItemData) => "/img/item/" + item.name + ".png";
 
+function sourceIcon(source: Source): IconName {
+  if (source.detail.startsWith("À venda")) return "store";
+  if (source.detail.startsWith("Ganho")) return "gift";
+  if (source.detail.startsWith("No mato")) return "sprout";
+  if (source.detail.startsWith("Na água")) return "waves";
+  if (source.detail.startsWith("Pokémon inicial")) return "circle-dot";
+  return "map-pin";
+}
+
 function sourceList(sources: Source[] | undefined): Html {
   if (!sources?.length) return html`<p class="muted">Ainda não aparece no trecho jogável do bot (Pallet Town até Viridian City).</p>`;
-  return html`<ul class="sources">${sources.map((source) => html`<li><a href="/mapa?local=${source.map}">${source.label}</a><span>${source.detail}</span></li>`)}</ul>`;
+  return html`<ul class="sources">${sources.map(
+    (source) => html`<li><span class="src-ic">${icon(sourceIcon(source))}</span><div><a href="/mapa?local=${source.map}">${source.label}</a><span>${source.detail}</span></div></li>`,
+  )}</ul>`;
 }
+
+const powerOf = (move: MoveData) => (move.power > 1 ? String(move.power) : none());
+const accuracyOf = (move: MoveData) => (move.accuracy ? move.accuracy + "%" : none());
 
 function moveRow(catalog: Catalog, name: string, first: Html | string): Html {
   const move = catalog.moveByName.get(name);
   if (!move) return html`<tr><td>${first}</td><td colspan="6">${name}</td></tr>`;
-  return html`<tr><td class="num">${first}</td><td><a href="/golpes/${move.name}">${move.displayName}</a></td><td>${typeBadge(move.type, true)}</td><td>${CATEGORY_LABELS[move.category]}</td><td class="num">${move.power > 1 ? move.power : "—"}</td><td class="num">${move.accuracy ? move.accuracy + "%" : "—"}</td><td class="num">${move.pp}</td></tr>`;
+  return html`<tr><td class="num">${first}</td><td><a href="/golpes/${move.name}">${move.displayName}</a></td><td>${typeBadge(move.type, true)}</td><td>${CATEGORY_LABELS[move.category]}</td><td class="num">${powerOf(move)}</td><td class="num">${accuracyOf(move)}</td><td class="num">${move.pp}</td></tr>`;
 }
 
 const moveHead = (first: string) => html`<thead><tr><th>${first}</th><th>Golpe</th><th>Tipo</th><th>Categoria</th><th>Poder</th><th>Precisão</th><th>PP</th></tr></thead>`;
 
+function searchBox(placeholder: string): Html {
+  return html`<label class="search">${icon("search")}<input type="search" name="q" placeholder="${placeholder}" aria-label="${placeholder}"></label>`;
+}
 function evolutionLabel(catalog: Catalog, evolution: EvolutionData): string {
   const item = evolution.item ? (catalog.itemByName.get(evolution.item)?.displayName ?? evolution.item) : "";
   const level = "Nível " + (evolution.level ?? evolution.param);
@@ -83,7 +146,7 @@ function evolutionTree(catalog: Catalog, species: SpeciesData): Html {
     if (!entry) return html``;
     const next = catalog.data.evolutionsFrom(dex);
     return html`<div class="evo-node"><a class="evo-mon${dex === species.dex ? " current" : ""}" href="/pokedex/${entry.name}"><img src="${pokemonImg(entry)}" alt="" width="64" height="64" loading="lazy"><span>${entry.displayName}</span></a>${
-      next.length ? html`<div class="evo-next">${next.map((evolution) => html`<div class="evo-branch"><span class="evo-how">${evolutionLabel(catalog, evolution)}</span>${node(evolution.to)}</div>`)}</div>` : ""
+      next.length ? html`<div class="evo-next">${next.map((evolution) => html`<div class="evo-branch"><span class="evo-how"><span>${evolutionLabel(catalog, evolution)}</span>${icon("arrow-right")}</span>${node(evolution.to)}</div>`)}</div>` : ""
     }</div>`;
   };
   if (!catalog.data.evolutionsFrom(root).length) return html`<p class="muted">Este Pokémon não evolui.</p>`;
@@ -100,26 +163,30 @@ function weaknesses(catalog: Catalog, types: PokemonType[]): Html {
 
 export function homePage(catalog: Catalog): string {
   const starters = ["bulbasaur", "charmander", "squirtle"].map((name) => catalog.speciesBySlug.get(name)!).filter(Boolean);
+  const tiles: [string, IconName, string, string][] = [
+    ["/mapa", "map", "Mapa", "Pallet Town, Route 1 e Viridian City: quem está em cada lugar, o que cada placa diz e os Pokémon de cada rota."],
+    ["/pokedex", "book-open", "Pokédex", catalog.species.length + " Pokémon com atributos, fraquezas, evoluções, golpes e onde encontrar no jogo."],
+    ["/golpes", "swords", "Golpes", catalog.moves.length + " golpes com poder, precisão, PP, efeito e quem aprende."],
+    ["/itens", "backpack", "Itens", catalog.items.length + " itens com descrição, preço e onde conseguir."],
+  ];
   return page({
     title: "SlideDex",
     active: "/",
     body: html`
 <section class="hero">
   <div>
+    <p class="eyebrow">Bot de Discord · Gen 3</p>
     <h1>Pokémon FireRed, jogado no Discord.</h1>
-    <p class="lead">O SlideDex leva a aventura de Kanto para o seu servidor: saia de casa em Pallet Town, escolha seu primeiro Pokémon no laboratório do Prof. Oak e siga pela Route 1 até Viridian City. Tudo em português.</p>
+    <p class="lead">Saia de casa em Pallet Town, escolha seu primeiro Pokémon no laboratório do Prof. Oak e siga pela Route 1 até Viridian City, tudo em português, direto no seu servidor.</p>
     <div class="cta">
-      <a class="btn primary" href="/mapa">Ver o mapa</a>
-      <a class="btn" href="/comandos">Como jogar</a>
+      <a class="btn primary" href="/mapa">${icon("map")}<span>Ver o mapa</span></a>
+      <a class="btn" href="/comandos">${icon("gamepad-2")}<span>Como jogar</span></a>
     </div>
   </div>
-  <div class="hero-art">${starters.map((entry) => html`<a href="/pokedex/${entry.name}"><img src="${pokemonImg(entry, "animated")}" alt="${entry.displayName}" width="96" height="96"></a>`)}</div>
+  <div class="hero-art">${starters.map((entry) => html`<a href="/pokedex/${entry.name}" title="${entry.displayName}"><img src="${pokemonImg(entry, "animated")}" alt="${entry.displayName}" width="128" height="128"></a>`)}</div>
 </section>
 <section class="tiles">
-  <a class="tile" href="/mapa"><b>Mapa</b><span>Pallet Town, Route 1 e Viridian City com quem está em cada lugar, o que cada placa diz e os Pokémon de cada rota.</span></a>
-  <a class="tile" href="/pokedex"><b>Pokédex</b><span>${catalog.species.length} Pokémon com atributos, fraquezas, evoluções, golpes e onde encontrar no jogo.</span></a>
-  <a class="tile" href="/golpes"><b>Golpes</b><span>${catalog.moves.length} golpes com poder, precisão, PP, efeito e quem aprende.</span></a>
-  <a class="tile" href="/itens"><b>Itens</b><span>${catalog.items.length} itens com descrição, preço e onde conseguir.</span></a>
+${tiles.map(([href, name, title, text]) => html`<a class="tile" href="${href}"><span class="tile-ic">${icon(name)}</span><b>${title}</b><span>${text}</span><span class="tile-go">${icon("arrow-right")}</span></a>`)}
 </section>`,
   });
 }
@@ -131,16 +198,16 @@ export function pokedexPage(catalog: Catalog): string {
     description: "Os 386 Pokémon da Gen 3 com atributos, evoluções, golpes e onde encontrar no SlideDex.",
     scripts: ["/static/list.js"],
     body: html`
-<h1>Pokédex</h1>
+<header class="page-head"><h1>Pokédex</h1><p class="muted">${catalog.species.length} Pokémon da Gen 3, do Bulbasaur ao Deoxys.</p></header>
 <div class="filters" data-list="dex">
-  <input type="search" name="q" placeholder="Buscar por nome ou número" aria-label="Buscar Pokémon">
+  ${searchBox("Buscar por nome ou número")}
   <select name="tipo" aria-label="Tipo"><option value="">Todos os tipos</option>${TYPES.map((type) => html`<option value="${type}">${TYPE_LABELS[type]}</option>`)}</select>
-  <label class="check"><input type="checkbox" name="jogo"> Só os que dá para pegar no jogo</label>
+  <label class="toggle"><input type="checkbox" name="jogo">${icon("map-pin")}<span>Só os que dá para pegar no jogo</span></label>
 </div>
 <div class="dex-grid" id="dex">
 ${catalog.species.map((entry) => html`<a class="dex-card" href="/pokedex/${entry.name}" data-q="${entry.displayName.toLowerCase()} ${entry.dex}" data-tipo="${entry.types.join(" ")}" data-jogo="${catalog.speciesSources.has(entry.dex) ? "1" : ""}">
-  <img src="${pokemonImg(entry)}" alt="" width="64" height="64" loading="lazy">
   <span class="no">${dexNo(entry.dex)}</span>
+  <img src="${pokemonImg(entry)}" alt="" width="64" height="64" loading="lazy">
   <b>${entry.displayName}</b>
   <span class="types">${entry.types.map((type) => typeBadge(type, true, false))}</span>
 </a>`)}
@@ -148,7 +215,6 @@ ${catalog.species.map((entry) => html`<a class="dex-card" href="/pokedex/${entry
 <p class="empty" hidden>Nenhum Pokémon encontrado.</p>`,
   });
 }
-
 export function pokemonPage(catalog: Catalog, species: SpeciesData): string {
   const { t } = catalog;
   const prev = catalog.data.species(species.dex - 1);
@@ -167,7 +233,7 @@ export function pokemonPage(catalog: Catalog, species: SpeciesData): string {
     active: "/pokedex",
     description: species.displayName + " (" + t.genus(species) + "): atributos, fraquezas, evoluções, golpes e onde encontrar.",
     body: html`
-<nav class="pager">${prev ? html`<a href="/pokedex/${prev.name}">← ${dexNo(prev.dex)} ${prev.displayName}</a>` : raw("<span></span>")}${next ? html`<a href="/pokedex/${next.name}">${dexNo(next.dex)} ${next.displayName} →</a>` : ""}</nav>
+<nav class="pager">${prev ? html`<a href="/pokedex/${prev.name}">${icon("chevron-left")}<span>${dexNo(prev.dex)} ${prev.displayName}</span></a>` : raw("<span></span>")}${next ? html`<a href="/pokedex/${next.name}"><span>${dexNo(next.dex)} ${next.displayName}</span>${icon("chevron-right")}</a>` : ""}</nav>
 <section class="mon-head">
   <div class="mon-art"><img src="${pokemonImg(species, "animated")}" alt="${species.displayName}" width="192" height="192"></div>
   <div>
@@ -181,12 +247,12 @@ export function pokemonPage(catalog: Catalog, species: SpeciesData): string {
 </section>
 <div class="grid2">
   <section class="card">
-    <h2>Atributos base</h2>
+    ${heading("chart-column", "Atributos base")}
     <table class="stats">${STAT_KEYS.map((key) => html`<tr><th>${STAT_LABELS[key]}</th><td class="num">${species.baseStats[key]}</td><td class="bar"><span style="width:${Math.min(100, (species.baseStats[key] / 200) * 100).toFixed(1)}%;--h:${Math.min(140, species.baseStats[key])}"></span></td></tr>`)}
       <tr class="total"><th>Total</th><td class="num">${total}</td><td></td></tr></table>
   </section>
   <section class="card">
-    <h2>Dados</h2>
+    ${heading("info", "Dados")}
     <dl class="facts">
       <dt>Altura</dt><dd>${number(species.heightDm / 10)} m</dd>
       <dt>Peso</dt><dd>${number(species.weightHg / 10)} kg</dd>
@@ -197,46 +263,46 @@ export function pokemonPage(catalog: Catalog, species: SpeciesData): string {
       <dt>Amizade inicial</dt><dd>${species.baseFriendship}</dd>
       <dt>Grupos de ovo</dt><dd>${species.eggGroups.map((group) => EGG_GROUP_LABELS[group] ?? group).join(", ")}</dd>
       <dt>Eclosão</dt><dd>${number(species.eggCycles * 256)} passos</dd>
-      <dt>EVs ao derrotar</dt><dd>${ev.join(", ") || "—"}</dd>
+      <dt>EVs ao derrotar</dt><dd>${ev.join(", ") || none()}</dd>
       ${heldList.length ? html`<dt>Item segurado</dt><dd>${heldList.map(([label, name]) => html`<a href="/itens/${name}">${catalog.itemByName.get(name)?.displayName ?? name}</a> <span class="muted">${label}</span><br>`)}</dd>` : ""}
     </dl>
   </section>
   <section class="card">
-    <h2>Habilidades</h2>
+    ${heading("sparkles", "Habilidades")}
     ${species.abilities.map((name) => {
       const ability = catalog.abilityByName.get(name);
       return html`<div class="ability"><b>${ability?.displayName ?? name}</b><p>${(ability && t.abilityDescription(ability)) ?? ""}</p></div>`;
     })}
   </section>
   <section class="card">
-    <h2>Fraquezas e resistências</h2>
+    ${heading("shield", "Fraquezas e resistências")}
     <p class="muted small">Dano que golpes de cada tipo causam neste Pokémon.</p>
     ${weaknesses(catalog, species.types)}
   </section>
 </div>
 <section class="card">
-  <h2>Onde encontrar no SlideDex</h2>
+  ${heading("map-pin", "Onde encontrar no SlideDex")}
   ${sourceList(catalog.speciesSources.get(species.dex))}
 </section>
 <section class="card">
-  <h2>Evoluções</h2>
+  ${heading("git-fork", "Evoluções")}
   ${evolutionTree(catalog, species)}
 </section>
 <section class="card">
-  <h2>Visual</h2>
+  ${heading("presentation", "Visual")}
   <div class="sprites">${sprites.map(([kind, label]) => html`<figure><img src="${pokemonImg(species, kind)}" alt="" width="128" height="128" loading="lazy"><figcaption>${label}</figcaption></figure>`)}</div>
 </section>
 ${learnset ? html`
 <section class="card">
-  <h2>Golpes por nível</h2>
+  ${heading("chart-column", "Golpes por nível")}
   <div class="scroll"><table class="moves">${moveHead("Nível")}<tbody>${learnset.levelUp.map((row) => moveRow(catalog, row.move, row.level <= 1 ? "Início" : String(row.level)))}</tbody></table></div>
 </section>
-${learnset.machine.length ? html`<section class="card"><h2>TMs e HMs</h2><div class="scroll"><table class="moves">${moveHead("Item")}<tbody>${learnset.machine
+${learnset.machine.length ? html`<section class="card">${heading("disc-3", "TMs e HMs")}<div class="scroll"><table class="moves">${moveHead("Item")}<tbody>${learnset.machine
   .map((move) => ({ move, item: machineOf.get(move) ?? "" }))
   .sort((a, b) => (a.item.startsWith("hm") ? 1 : 0) - (b.item.startsWith("hm") ? 1 : 0) || a.item.localeCompare(b.item))
-  .map(({ move, item }) => moveRow(catalog, move, item ? html`<a href="/itens/${item}">${item.toUpperCase()}</a>` : "—"))}</tbody></table></div></section>` : ""}
-${learnset.tutor.length ? html`<section class="card"><h2>Com tutor</h2><div class="scroll"><table class="moves">${moveHead("")}<tbody>${learnset.tutor.map((move) => moveRow(catalog, move, ""))}</tbody></table></div></section>` : ""}
-${learnset.egg.length ? html`<section class="card"><h2>Golpes de ovo</h2><div class="scroll"><table class="moves">${moveHead("")}<tbody>${learnset.egg.map((move) => moveRow(catalog, move, ""))}</tbody></table></div></section>` : ""}` : ""}`,
+  .map(({ move, item }) => moveRow(catalog, move, item ? html`<a href="/itens/${item}">${item.toUpperCase()}</a>` : none()))}</tbody></table></div></section>` : ""}
+${learnset.tutor.length ? html`<section class="card">${heading("user-round", "Com tutor")}<div class="scroll"><table class="moves">${moveHead("")}<tbody>${learnset.tutor.map((move) => moveRow(catalog, move, ""))}</tbody></table></div></section>` : ""}
+${learnset.egg.length ? html`<section class="card">${heading("egg", "Golpes de ovo")}<div class="scroll"><table class="moves">${moveHead("")}<tbody>${learnset.egg.map((move) => moveRow(catalog, move, ""))}</tbody></table></div></section>` : ""}` : ""}`,
   });
 }
 
@@ -247,15 +313,15 @@ export function movesPage(catalog: Catalog): string {
     description: "Todos os golpes da Gen 3 com tipo, categoria, poder, precisão, PP e efeito em português.",
     scripts: ["/static/list.js"],
     body: html`
-<h1>Golpes</h1>
+<header class="page-head"><h1>Golpes</h1><p class="muted">${catalog.moves.length} golpes da Gen 3. Clique no nome para ver o efeito completo e quem aprende.</p></header>
 <div class="filters" data-list="moves">
-  <input type="search" name="q" placeholder="Buscar golpe" aria-label="Buscar golpe">
+  ${searchBox("Buscar golpe")}
   <select name="tipo" aria-label="Tipo"><option value="">Todos os tipos</option>${TYPES.map((type) => html`<option value="${type}">${TYPE_LABELS[type]}</option>`)}</select>
   <select name="cat" aria-label="Categoria"><option value="">Todas as categorias</option>${Object.entries(CATEGORY_LABELS).map(([key, label]) => html`<option value="${key}">${label}</option>`)}</select>
 </div>
 <div class="scroll"><table class="moves list" id="moves">
 <thead><tr><th>Golpe</th><th>Tipo</th><th>Categoria</th><th>Poder</th><th>Precisão</th><th>PP</th><th class="hide-sm">Efeito</th></tr></thead>
-<tbody>${catalog.moves.map((move) => html`<tr data-q="${move.displayName.toLowerCase()}" data-tipo="${move.type}" data-cat="${move.category}"><td><a href="/golpes/${move.name}">${move.displayName}</a></td><td>${typeBadge(move.type, true)}</td><td>${CATEGORY_LABELS[move.category]}</td><td class="num">${move.power > 1 ? move.power : "—"}</td><td class="num">${move.accuracy ? move.accuracy + "%" : "—"}</td><td class="num">${move.pp}</td><td class="hide-sm small">${catalog.t.moveDescription(move) ?? ""}</td></tr>`)}</tbody>
+<tbody>${catalog.moves.map((move) => html`<tr data-q="${move.displayName.toLowerCase()}" data-tipo="${move.type}" data-cat="${move.category}"><td><a href="/golpes/${move.name}">${move.displayName}</a></td><td>${typeBadge(move.type, true)}</td><td>${CATEGORY_LABELS[move.category]}</td><td class="num">${powerOf(move)}</td><td class="num">${accuracyOf(move)}</td><td class="num">${move.pp}</td><td class="hide-sm small muted">${catalog.t.moveDescription(move) ?? ""}</td></tr>`)}</tbody>
 </table></div>
 <p class="empty" hidden>Nenhum golpe encontrado.</p>`,
   });
@@ -278,7 +344,7 @@ export function movePage(catalog: Catalog, move: MoveData): string {
     active: "/golpes",
     description: move.displayName + ": " + (t.moveDescription(move) ?? "golpe da Gen 3"),
     body: html`
-<p class="crumb"><a href="/golpes">Golpes</a></p>
+<p class="crumb"><a href="/golpes">${icon("chevron-left")}<span>Golpes</span></a></p>
 <section class="mon-head plain">
   <div>
     <h1>${move.displayName}</h1>
@@ -288,9 +354,9 @@ export function movePage(catalog: Catalog, move: MoveData): string {
 </section>
 <div class="grid2">
   <section class="card">
-    <h2>Dados</h2>
+${heading("info", "Dados")}
     <dl class="facts">
-      <dt>Poder</dt><dd>${move.power > 1 ? move.power : move.power === 1 ? "Variável" : "—"}</dd>
+      <dt>Poder</dt><dd>${move.power > 1 ? move.power : move.power === 1 ? "Variável" : none()}</dd>
       <dt>Precisão</dt><dd>${move.accuracy ? move.accuracy + "%" : "Não erra"}</dd>
       <dt>PP</dt><dd>${move.pp} (máximo ${Math.floor(move.pp * 1.6)})</dd>
       <dt>Prioridade</dt><dd>${move.priority > 0 ? "+" + move.priority : move.priority}</dd>
@@ -300,73 +366,121 @@ export function movePage(catalog: Catalog, move: MoveData): string {
     </dl>
   </section>
   <section class="card">
-    <h2>Efeito</h2>
+${heading("zap", "Efeito")}
     <p>${t.moveEffect(move) ?? "Causa dano sem efeito extra."}</p>
     ${move.effectChance ? html`<p class="muted">Chance do efeito: ${move.effectChance}%</p>` : ""}
   </section>
 </div>
 <section class="card">
-  <h2>Quem aprende</h2>
+${heading("book-open", "Quem aprende")}
   ${learners.length ? groups.filter(([, list]) => list.length).map(([label, list]) => html`<h3>${label}</h3><div class="mini-grid">${list.map((learner) => html`<a class="mini" href="/pokedex/${learner.species.name}"><img src="${pokemonImg(learner.species, "icon")}" alt="" width="32" height="32" loading="lazy"><span>${learner.species.displayName}</span>${/^(Nv\.|Início)/.test(learner.how) ? html`<small>${learner.how}</small>` : ""}</a>`)}</div>`) : html`<p class="muted">Nenhum Pokémon aprende este golpe na Gen 3.</p>`}
 </section>`,
   });
 }
 
-const POCKET_ORDER = ["items", "poke-balls", "key-items", "tm-hm", "berries"];
+
+function itemMove(catalog: Catalog, item: ItemData): MoveData | undefined {
+  const move = catalog.machineMove.get(item.name);
+  return move ? catalog.moveByName.get(move) : undefined;
+}
+
+function priceTag(item: ItemData): Html {
+  return item.price ? html`<span class="price">${icon("coins")}<span>₽${number(item.price)}</span></span>` : html`<span class="price off">Não vende</span>`;
+}
+
+function itemCard(catalog: Catalog, item: ItemData): Html {
+  const move = itemMove(catalog, item);
+  const inGame = catalog.itemSources.has(item.name);
+  return html`<a class="item-card" href="/itens/${item.name}" data-q="${(item.displayName + " " + (move?.displayName ?? "")).toLowerCase()}" data-bolso="${item.pocket}" data-jogo="${inGame ? "1" : ""}">
+  <span class="item-ic"><img src="${itemImg(item)}" alt="" width="24" height="24" loading="lazy"></span>
+  <span class="item-main">
+    <span class="item-name"><b>${item.displayName}</b>${move ? html`<span class="item-sub">${move.displayName}</span>${typeBadge(move.type, true, false)}` : ""}</span>
+    <span class="item-desc">${catalog.t.itemDescription(item) ?? ""}</span>
+  </span>
+  <span class="item-meta">${priceTag(item)}${inGame ? html`<span class="ingame" title="Dá para conseguir no jogo">${icon("map-pin")}<span>No jogo</span></span>` : ""}</span>
+</a>`;
+}
 
 export function itemsPage(catalog: Catalog): string {
+  const sorted = [...catalog.items].sort((a, b) => POCKET_ORDER.indexOf(a.pocket) - POCKET_ORDER.indexOf(b.pocket) || a.id - b.id);
+  const pockets = POCKET_ORDER.map((pocket) => ({ pocket, items: sorted.filter((item) => item.pocket === pocket) })).filter((group) => group.items.length);
   return page({
     title: "Itens",
     active: "/itens",
     description: "Todos os itens da Gen 3 com descrição em português, preço e onde conseguir no SlideDex.",
     scripts: ["/static/list.js"],
     body: html`
-<h1>Itens</h1>
+<header class="page-head"><h1>Itens</h1><p class="muted">${catalog.items.length} itens da Gen 3, separados pelos bolsos da mochila.</p></header>
 <div class="filters" data-list="items">
-  <input type="search" name="q" placeholder="Buscar item" aria-label="Buscar item">
-  <select name="bolso" aria-label="Bolso"><option value="">Todos os bolsos</option>${POCKET_ORDER.map((pocket) => html`<option value="${pocket}">${POCKET_LABELS[pocket] ?? pocket}</option>`)}</select>
-  <label class="check"><input type="checkbox" name="jogo"> Só os que dá para conseguir no jogo</label>
+  ${searchBox("Buscar item ou golpe de TM")}
+  <input type="hidden" name="bolso" value="">
+  <label class="toggle"><input type="checkbox" name="jogo">${icon("map-pin")}<span>Só os que dá para conseguir no jogo</span></label>
+  <div class="tabs" data-field="bolso" role="group" aria-label="Bolso da mochila">
+    <button type="button" data-value="" aria-pressed="true">${icon("backpack")}<span>Todos</span><span class="count">${catalog.items.length}</span></button>
+    ${pockets.map((group) => html`<button type="button" data-value="${group.pocket}" aria-pressed="false">${icon(POCKET_ICONS[group.pocket] ?? "package")}<span>${POCKET_LABELS[group.pocket] ?? group.pocket}</span><span class="count">${group.items.length}</span></button>`)}
+  </div>
 </div>
-<div class="item-grid" id="items">
-${[...catalog.items].sort((a, b) => POCKET_ORDER.indexOf(a.pocket) - POCKET_ORDER.indexOf(b.pocket) || a.id - b.id).map((item) => html`<a class="item-card" href="/itens/${item.name}" data-q="${item.displayName.toLowerCase()}" data-bolso="${item.pocket}" data-jogo="${catalog.itemSources.has(item.name) ? "1" : ""}">
-  <img src="${itemImg(item)}" alt="" width="24" height="24" loading="lazy">
-  <div><b>${item.displayName}</b><span class="small muted">${catalog.t.itemDescription(item) ?? ""}</span></div>
-  ${item.price ? html`<span class="price">₽${number(item.price)}</span>` : ""}
-</a>`)}
+<div id="items">
+${pockets.map((group) => html`<section class="group" data-group>
+  <h2 class="hd">${icon(POCKET_ICONS[group.pocket] ?? "package")}<span>${POCKET_LABELS[group.pocket] ?? group.pocket}</span></h2>
+  <div class="item-grid">${group.items.map((item) => itemCard(catalog, item))}</div>
+</section>`)}
 </div>
 <p class="empty" hidden>Nenhum item encontrado.</p>`,
   });
 }
 
+function statTile(name: IconName, label: string, value: Html | string, muted = false): Html {
+  return html`<div class="stat-tile${muted ? " off" : ""}"><span class="st-ic">${icon(name)}</span><span class="st-label">${label}</span><b>${value}</b></div>`;
+}
+
 export function itemPage(catalog: Catalog, item: ItemData): string {
-  const move = catalog.machineMove.get(item.name);
-  const moveData = move ? catalog.moveByName.get(move) : undefined;
+  const move = itemMove(catalog, item);
+  const description = catalog.t.itemDescription(item);
+  const usable = ["items", "berries", "poke-balls"].includes(item.pocket);
+  const similar = catalog.items
+    .filter((other) => other.category === item.category && other.name !== item.name && other.pocket === item.pocket)
+    .sort((a, b) => Math.abs(a.id - item.id) - Math.abs(b.id - item.id))
+    .slice(0, 12)
+    .sort((a, b) => a.id - b.id);
+  const tiles: Html[] = [
+    statTile("coins", "Preço na loja", item.price ? "₽" + number(item.price) : "Não está à venda", !item.price),
+    statTile("hand-coins", "Vende por", item.price ? "₽" + number(Math.floor(item.price / 2)) : "Não dá para vender", !item.price),
+  ];
+  if (usable) tiles.push(statTile("swords", "Em batalha", item.pocket === "poke-balls" ? "Serve para capturar" : item.battleUsage ? "Pode ser usado" : "Não pode ser usado", !item.battleUsage && item.pocket !== "poke-balls"));
+  if (usable && item.pocket !== "poke-balls") tiles.push(statTile("hand", "Segurando", item.holdEffect ? "Tem efeito" : "Sem efeito", !item.holdEffect));
   return page({
-    title: item.displayName,
+    title: item.displayName + (move ? " (" + move.displayName + ")" : ""),
     active: "/itens",
-    description: item.displayName + ": " + (catalog.t.itemDescription(item) ?? "item da Gen 3"),
+    description: item.displayName + ": " + (description ?? "item da Gen 3"),
     body: html`
-<p class="crumb"><a href="/itens">Itens</a></p>
-<section class="mon-head plain">
-  <div class="item-art"><img src="${itemImg(item)}" alt="" width="72" height="72"></div>
+<p class="crumb"><a href="/itens">${icon("chevron-left")}<span>Itens</span></a></p>
+<section class="item-hero">
+  <div class="item-art"><img src="${itemImg(item)}" alt="" width="24" height="24"></div>
   <div>
-    <h1>${item.displayName}</h1>
-    <p class="types"><span class="pill">${POCKET_LABELS[item.pocket] ?? item.pocket}</span></p>
-    ${catalog.t.itemDescription(item) ? html`<blockquote>${catalog.t.itemDescription(item)}</blockquote>` : ""}
+    <p class="chips"><span class="chip static">${icon(POCKET_ICONS[item.pocket] ?? "package")}<span>${POCKET_LABELS[item.pocket] ?? item.pocket}</span></span>${item.category && ITEM_CATEGORY_LABELS[item.category] ? html`<span class="chip static">${icon("tag")}<span>${ITEM_CATEGORY_LABELS[item.category]}</span></span>` : ""}</p>
+    <h1>${item.displayName}${move ? html` <span class="h1-sub">${move.displayName}</span>` : ""}</h1>
+    ${description ? html`<p class="lead">${description}</p>` : ""}
   </div>
 </section>
+<div class="stat-tiles">${tiles}</div>
+${move ? html`<section class="card">
+  ${heading("disc-3", "Golpe que ensina")}
+  <a class="move-feature" href="/golpes/${move.name}">
+    <span class="mf-name"><b>${move.displayName}</b>${typeBadge(move.type, true, false)}<span class="pill">${CATEGORY_LABELS[move.category]}</span></span>
+    <span class="mf-stats"><span><small>Poder</small>${powerOf(move)}</span><span><small>Precisão</small>${accuracyOf(move)}</span><span><small>PP</small>${move.pp}</span></span>
+    <span class="mf-desc">${catalog.t.moveDescription(move) ?? ""}</span>
+    <span class="mf-go">Ver quem aprende ${icon("arrow-right")}</span>
+  </a>
+</section>` : ""}
 <div class="grid2">
   <section class="card">
-    <h2>Dados</h2>
-    <dl class="facts">
-      <dt>Preço</dt><dd>${item.price ? "₽" + number(item.price) : "Não está à venda"}</dd>
-      <dt>Venda</dt><dd>${item.price ? "₽" + number(Math.floor(item.price / 2)) : "Não dá para vender"}</dd>
-      ${moveData ? html`<dt>Ensina</dt><dd><a href="/golpes/${moveData.name}">${moveData.displayName}</a> ${typeBadge(moveData.type, true)}</dd>` : ""}
-    </dl>
+    ${heading("map-pin", "Onde conseguir no SlideDex")}
+    ${sourceList(catalog.itemSources.get(item.name))}
   </section>
   <section class="card">
-    <h2>Onde conseguir no SlideDex</h2>
-    ${sourceList(catalog.itemSources.get(item.name))}
+    ${heading("layers-2", "Itens parecidos")}
+    ${similar.length ? html`<div class="mini-items">${similar.map((other) => html`<a href="/itens/${other.name}"><img src="${itemImg(other)}" alt="" width="24" height="24" loading="lazy"><span>${other.displayName}</span>${itemMove(catalog, other) ? html`<span class="muted">${itemMove(catalog, other)!.displayName}</span>` : ""}</a>`)}</div>` : html`<p class="muted">Nenhum outro item desse tipo.</p>`}
   </section>
 </div>`,
   });
@@ -392,7 +506,7 @@ export function commandsPage(): string {
     active: "/comandos",
     description: "Como começar a jogar o SlideDex no Discord e a lista de comandos.",
     body: html`
-<h1>Como jogar</h1>
+<header class="page-head"><h1>Como jogar</h1><p class="muted">Do cadastro ao primeiro Pokémon em poucos minutos.</p></header>
 <ol class="steps">
   <li><b>Crie o seu treinador.</b> Mande <code>.cadastro</code> num canal onde o SlideDex está, escolha menino ou menina e acerte o relógio do jogo.</li>
   <li><b>Abra o jogo.</b> Mande <code>.jogar</code>. Aparece a tela do jogo com a imagem do mapa e um menu com o que está na tela: pessoas para conversar, placas, portas e saídas.</li>
@@ -400,7 +514,7 @@ export function commandsPage(): string {
   <li><b>Siga a história.</b> Desça a escada, tente sair de Pallet Town pela Route 1 e o Prof. Oak vai te levar ao laboratório para escolher o seu primeiro Pokémon.</li>
 </ol>
 <p>Dúvida sobre um lugar? Veja o <a href="/mapa">mapa</a> com o que cada pessoa fala e os Pokémon de cada rota.</p>
-<h2>Comandos</h2>
+${heading("gamepad-2", "Comandos")}
 <p class="muted">O prefixo é o ponto: <code>.jogar</code>, <code>.equipe</code> e assim por diante.</p>
 <div class="commands">${COMMANDS.map(([name, usage, aliases, description]) => html`<div class="command"><code>.${name}${usage ? " " + usage : ""}</code><p>${description}</p><span class="small muted">Também: ${aliases.split(", ").map((alias) => "." + alias).join(", ")}</span></div>`)}</div>`,
   });
@@ -409,6 +523,7 @@ export function commandsPage(): string {
 export function mapPage(views: MapView[]): string {
   const payload = {
     region: REGION,
+    icons: ICONS,
     views: Object.fromEntries(views.map((view) => [view.id, { id: view.id, label: view.label, width: view.width, height: view.height, markers: view.markers, areas: view.areas }])),
   };
   return page({
@@ -423,12 +538,12 @@ export function mapPage(views: MapView[]): string {
     <div class="crumbs" id="crumbs"></div>
     <select id="jump" aria-label="Ir para um lugar"></select>
     <div class="layers" id="layers">
-      <label><input type="checkbox" data-kind="person" checked> Pessoas</label>
-      <label><input type="checkbox" data-kind="sign" checked> Placas</label>
-      <label><input type="checkbox" data-kind="door" checked> Portas</label>
-      <label><input type="checkbox" data-kind="item" checked> Itens</label>
+      <label class="chip"><input type="checkbox" data-kind="person" checked>${icon("user-round")}<span>Pessoas</span></label>
+      <label class="chip"><input type="checkbox" data-kind="sign" checked>${icon("signpost")}<span>Placas</span></label>
+      <label class="chip"><input type="checkbox" data-kind="door" checked>${icon("door-open")}<span>Portas</span></label>
+      <label class="chip"><input type="checkbox" data-kind="item" checked>${icon("circle-dot")}<span>Itens</span></label>
     </div>
-    <div class="zoom"><button type="button" id="zoom-out" aria-label="Diminuir">−</button><button type="button" id="zoom-in" aria-label="Aumentar">+</button></div>
+    <div class="zoom"><button type="button" id="zoom-out" aria-label="Diminuir o zoom" title="Diminuir o zoom">${icon("minus")}</button><button type="button" id="zoom-in" aria-label="Aumentar o zoom" title="Aumentar o zoom">${icon("plus")}</button></div>
   </div>
   <div class="map-body">
     <div class="viewport" id="viewport"><div class="stage" id="stage"><img id="map-img" alt="" draggable="false"></div></div>
