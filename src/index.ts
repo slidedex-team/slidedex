@@ -77,7 +77,8 @@ async function main() {
         const member = guild.members.cache.get(userId) ?? (await guild.members.fetch({ user: userId }).catch(() => undefined));
         if (member) guilds.push(guild.id);
       }
-      const value = { name: user ? user.globalName || user.username : "", guilds };
+      // o nome de usuário do Discord (o @ único que substituiu as tags), não o apelido de exibição
+      const value = { name: user?.username ?? "", guilds };
       profiles.set(userId, { at: Date.now(), value });
       return value;
     };
