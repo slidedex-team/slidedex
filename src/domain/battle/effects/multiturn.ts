@@ -786,7 +786,7 @@ export function rageMoveEnd(core: BattleCore, ctx: MoveContext): void {
 
 /** Troca do jogador sem Baton Pass (SwitchInClearSetData): o selvagem perde o Lock-On do Pokémon que saiu. */
 export function onPlayerSwitchIn(core: BattleCore): void {
-  if (core.isDouble) return;
+  if (core.isTrainer) return;
   const mt = core.state.volatile.foe.multiturn;
   if (mt?.lockOnBy === "player") {
     mt.lockOn = 0;

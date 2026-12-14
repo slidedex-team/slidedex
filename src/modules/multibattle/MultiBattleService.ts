@@ -6,7 +6,7 @@ import type { TeamBattlePlayer, TeamBattleRow } from "../../db/schema.js";
 import { BattleError, TrainerBattle, type BattleRequest, type PositionView, type TrainerBattleView, type TrainerTurnResult } from "../../domain/battle/index.js";
 import type { BattlerId } from "../../domain/battle/types.js";
 import { DEFAULT_REGION, REGIONS, type SpriteVersionGroup } from "../../domain/games.js";
-import { battleLines, type TextContext } from "../battle/battleText.js";
+import { battleLines, formatBattleLog, type TextContext } from "../battle/battleText.js";
 import { hpBar, hpOf, STATUS_LABELS } from "../trainers/presentParty.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
 import { renderTeamScene } from "./scene.js";
@@ -293,7 +293,7 @@ export async function teamBattleCard(container: Container, battle: TeamBattleRow
   const result = outcomeText(battle, view);
   card.addTextDisplayComponents(
     text(
-      ...battle.log.slice(-LOG_LIMIT),
+      formatBattleLog(battle.log, LOG_LIMIT),
       result ? "\n" + result : null,
       !finished && waiting.length ? "-# Esperando: " + waiting.map(mention).join(", ") : null,
       footer ? "-# " + footer : null,

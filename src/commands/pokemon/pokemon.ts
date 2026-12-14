@@ -11,7 +11,7 @@ export const pokemonListButton = defineButton({
       await interaction.reply({ ...errorNotice("Essa lista não é sua."), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
       return;
     }
-    await interaction.update(await pokemonListCard(container, userId!, interaction.user.displayName, Math.max(0, Number(pageText))));
+    await interaction.update(await pokemonListCard(container, userId!, interaction.user.username, Math.max(0, Number(pageText))));
   },
 });
 
@@ -26,6 +26,6 @@ export default defineCommand({
       return;
     }
     const page = Math.max(0, (Number(args[0]) || 1) - 1);
-    await message.reply(await pokemonListCard(container, message.author.id, message.author.displayName, page));
+    await message.reply(await pokemonListCard(container, message.author.id, message.author.username, page));
   },
 });

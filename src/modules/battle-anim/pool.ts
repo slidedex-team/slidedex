@@ -1,0 +1,109 @@
+import { availableParallelism } from "node:os";
+import { Worker } from "node:worker_threads";
+import { gifContainer } from "./gif.js";
+import { renderSequenceBody, type AnimationStep } from "./index.js";
+import type { WorkerJob, WorkerReply } from "./worker.js";
+
+/**
+ * As animações rodam a máquina GBA e o codificador de GIF fora da thread principal, então o bot continua respondendo
+ * enquanto isso. Cada golpe de um turno vai para uma thread diferente, e os pedaços já codificados se juntam num GIF
+ * só. Se as threads não subirem, tudo roda aqui mesmo.
+ */
+const POOL_SIZE = Math.max(1, Math.min(3, availableParallelism() - 1));
+
+interface Slot {
+  worker: Worker;
+  pending: Map<number, { resolve: (body: Buffer) => void; reject: (error: Error) => void }>;
+}
+
+const slots: Slot[] = [];
+let broken = false;
+let nextId = 1;
+
+function spawnSlot(): Slot | null {
+  if (broken) return null;
+  try {
+    const file = new URL(import.meta.url.endsWith(".ts") ? "./worker.ts" : "./worker.js", import.meta.url);
+    const worker = new Worker(file);
+    worker.unref();
+    const slot: Slot = { worker, pending: new Map() };
+    worker.on("message", (reply: WorkerReply) => {
+      const job = slot.pending.get(reply.id);
+      if (!job) return;
+      slot.pending.delete(reply.id);
+      if (!slot.pending.size) worker.unref();
+      if ("error" in reply) job.reject(new Error(reply.error));
+      else job.resolve(Buffer.from(reply.body.buffer, reply.body.byteOffset, reply.body.byteLength));
+    });
+    const fail = (error: Error) => {
+      const index = slots.indexOf(slot);
+      if (index >= 0) slots.splice(index, 1);
+      for (const job of slot.pending.values()) job.reject(error);
+      slot.pending.clear();
+    };
+    worker.on("error", (error) => {
+      broken = true;
+      fail(error);
+    });
+    worker.on("exit", (code) => fail(new Error("Thread de animação saiu com código " + code)));
+    slots.push(slot);
+    return slot;
+  } catch {
+    broken = true;
+    return null;
+  }
+}
+
+/** A thread com menos trabalho na fila (sobe uma nova enquanto não chegou no tamanho do pool). */
+function pickSlot(): Slot | null {
+  const idle = slots.find((slot) => slot.pending.size === 0);
+  if (idle) return idle;
+  if (slots.length < POOL_SIZE) return spawnSlot() ?? slots[0] ?? null;
+  return slots.reduce<Slot | null>((best, slot) => (!best || slot.pending.size < best.pending.size ? slot : best), null);
+}
+
+function post(slot: Slot, job: WorkerJob): Promise<Buffer> {
+  return new Promise<Buffer>((resolve, reject) => {
+    slot.pending.set(job.id, { resolve, reject });
+    slot.worker.ref();
+    slot.worker.postMessage(job);
+  });
+}
+
+/**
+ * Cada golpe ou animação geral começa um pedaço; o que vem depois dele (barra de HP, desmaio, mensagens, parada
+ * final) vai junto, porque é curto e depende da cena que o golpe deixou.
+ */
+function chunkSteps(steps: AnimationStep[]): AnimationStep[][] {
+  const chunks: AnimationStep[][] = [];
+  for (const step of steps) {
+    if (step.kind === "move" || step.kind === "general" || !chunks.length) chunks.push([step]);
+    else chunks[chunks.length - 1]!.push(step);
+  }
+  return chunks;
+}
+
+/** Sobe as threads e carrega nelas o código e os gráficos das animações (chamado quando o bot liga). */
+export function warmBattleAnimations(): Promise<void> {
+  const jobs: Promise<Buffer>[] = [];
+  while (slots.length < POOL_SIZE) {
+    const slot = spawnSlot();
+    if (!slot) break;
+    jobs.push(post(slot, { id: nextId++, kind: "warm" }));
+  }
+  return Promise.all(jobs).then(() => undefined);
+}
+
+/** Sequência inteira (um turno) como GIF, com os passos animados em paralelo nas threads. */
+export async function renderSequenceOffThread(steps: AnimationStep[], options: { scale?: number; frameStep?: number; maxFrames?: number; loop?: number }): Promise<Buffer> {
+  const { loop, ...rest } = options;
+  const scale = Math.max(1, Math.floor(rest.scale ?? 3));
+  const bodies = await Promise.all(
+    chunkSteps(steps).map(async (chunk) => {
+      const slot = pickSlot();
+      if (!slot) return (await renderSequenceBody(chunk, rest)).body;
+      return post(slot, { id: nextId++, kind: "steps", steps: chunk, options: rest });
+    }),
+  );
+  return gifContainer(bodies, scale, loop ?? 0);
+}

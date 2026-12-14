@@ -6,6 +6,15 @@ import { currentHp, maxHpOf, speciesOf } from "./combatant.js";
 import type { BattleCore } from "./core.js";
 import { holdEffectOf } from "./data.js";
 import { adjustFriendship } from "./friendship.js";
+import type { PendingMoveLearn } from "./state.js";
+import type { SpeciesData } from "../gamedata.js";
+
+/** Quem recebe EXP: a equipe do jogador, a fila de golpes a aprender e o OT dele. */
+export interface ExpRecipient {
+  party: PokemonInstance[];
+  pendingMoves: PendingMoveLearn[];
+  playerOtId: number | null;
+}
 
 export const MAX_TOTAL_EVS = 510;
 export const MAX_PER_STAT_EVS = 255;
@@ -57,39 +66,54 @@ export function awardExperience(core: BattleCore): void {
   if (state.expGiven) return;
   state.expGiven = true;
   const foe = state.wild;
-  const foeSpecies = speciesOf(core.data, foe);
+  distributeExperience(core, state, speciesOf(core.data, foe), foe.level, state.participants, false);
+}
+
+/**
+ * Cmd_getexp: divide a EXP do derrotado entre quem participou (gSentPokesToOpponent) e quem segura Exp. Share;
+ * Lucky Egg, batalha contra treinador e Pokémon trocado multiplicam por 1,5 cada, nessa ordem.
+ */
+export function distributeExperience(
+  core: BattleCore,
+  recipient: ExpRecipient,
+  foeSpecies: SpeciesData,
+  foeLevel: number,
+  participants: readonly number[],
+  trainer: boolean,
+): void {
   const alive = (instance: PokemonInstance) => currentHp(core.data, instance) > 0;
   const holdsExpShare = (instance: PokemonInstance) => holdEffectOf(core.data, instance.heldItem).effect === "EXP_SHARE";
 
   let viaSentIn = 0;
   let viaExpShare = 0;
-  state.party.forEach((instance, index) => {
+  recipient.party.forEach((instance, index) => {
     if (!alive(instance)) return;
-    if (state.participants.includes(index)) viaSentIn++;
+    if (participants.includes(index)) viaSentIn++;
     if (holdsExpShare(instance)) viaExpShare++;
   });
-  const share = splitExperience(baseExperience(foeSpecies.expYield, foe.level), viaSentIn, viaExpShare);
+  const share = splitExperience(baseExperience(foeSpecies.expYield, foeLevel), viaSentIn, viaExpShare);
 
-  state.party.forEach((instance, index) => {
-    const participant = state.participants.includes(index);
+  recipient.party.forEach((instance, index) => {
+    const participant = participants.includes(index);
     const expShare = holdsExpShare(instance);
     if (!participant && !expShare) return;
     if (instance.level === MAX_LEVEL || !alive(instance)) return;
     let amount = participant ? share.participant : 0;
     if (expShare) amount += share.expShare;
     if (holdEffectOf(core.data, instance.heldItem).effect === "LUCKY_EGG") amount = Math.trunc((amount * 150) / 100);
-    const boosted = isTraded(instance, state.playerOtId);
+    if (trainer) amount = Math.trunc((amount * 150) / 100);
+    const boosted = isTraded(instance, recipient.playerOtId);
     if (boosted) amount = Math.trunc((amount * 150) / 100);
     core.emit({ type: "exp-gained", partyIndex: index, amount });
     if (boosted) core.message("exp-boosted", { partyIndex: index });
     const evs = gainEvs(core, instance, foeSpecies.evYield);
     if (Object.keys(evs).length > 0) core.emit({ type: "evs-gained", partyIndex: index, evs });
-    grantExperience(core, index, amount);
+    grantExperience(core, index, amount, recipient);
   });
 }
 
-export function grantExperience(core: BattleCore, partyIndex: number, amount: number): void {
-  const instance = core.wildState.party[partyIndex]!;
+export function grantExperience(core: BattleCore, partyIndex: number, amount: number, recipient: ExpRecipient = core.wildState): void {
+  const instance = recipient.party[partyIndex]!;
   const species = speciesOf(core.data, instance);
   const gain = gainExperience(core.data, instance, amount);
   const fromLevel = instance.level;
@@ -103,15 +127,15 @@ export function grantExperience(core: BattleCore, partyIndex: number, amount: nu
     adjustFriendship(core.data, instance, "grow-level");
     core.emit({ type: "level-up", partyIndex, level, stats });
     for (const entry of levelUp) {
-      if (entry.level === level) tryLearnMove(core, partyIndex, entry.move);
+      if (entry.level === level) tryLearnMove(core, partyIndex, entry.move, recipient);
     }
   }
 }
 
-export function tryLearnMove(core: BattleCore, partyIndex: number, move: string): void {
-  const instance = core.wildState.party[partyIndex]!;
+export function tryLearnMove(core: BattleCore, partyIndex: number, move: string, recipient: ExpRecipient = core.wildState): void {
+  const instance = recipient.party[partyIndex]!;
   if (instance.moves.some((slot) => slot.move === move)) return;
-  if (core.wildState.pendingMoves.some((pending) => pending.partyIndex === partyIndex && pending.move === move)) return;
+  if (recipient.pendingMoves.some((pending) => pending.partyIndex === partyIndex && pending.move === move)) return;
   const data = core.data.move(move);
   if (!data) return;
   if (instance.moves.length < MAX_MON_MOVES) {
@@ -119,6 +143,6 @@ export function tryLearnMove(core: BattleCore, partyIndex: number, move: string)
     core.emit({ type: "move-learned", partyIndex, move });
     return;
   }
-  core.wildState.pendingMoves.push({ partyIndex, move });
+  recipient.pendingMoves.push({ partyIndex, move });
   core.emit({ type: "move-learn-pending", partyIndex, move });
 }

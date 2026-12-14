@@ -112,6 +112,18 @@ export function cropImage(image: RgbaImage, x: number, y: number, width: number,
   return out;
 }
 
+// hFlip do OAM: espelha a imagem na horizontal.
+export function flipHorizontal(image: RgbaImage): RgbaImage {
+  const out = createImage(image.width, image.height);
+  for (let y = 0; y < image.height; y++) {
+    for (let x = 0; x < image.width; x++) {
+      const src = (y * image.width + x) * 4;
+      out.data.set(image.data.subarray(src, src + 4), (y * image.width + image.width - 1 - x) * 4);
+    }
+  }
+  return out;
+}
+
 // Rotação afim do OAM (amostragem inversa, vizinho mais próximo) ao redor do centro, como no modo affine double-size.
 export function rotateImage(image: RgbaImage, angle256: number): RgbaImage {
   const size = Math.max(image.width, image.height) * 2;

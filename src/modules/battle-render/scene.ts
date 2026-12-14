@@ -18,6 +18,7 @@ import {
   ppState,
   type TextWindow,
 } from "./layout.js";
+import { drawPartySummary, drawTrainerFront, placeFoeTrainers, type BallStatus, type SceneTrainer } from "./trainer.js";
 
 export interface SceneMon extends HealthboxMon {
   form?: string;
@@ -50,6 +51,12 @@ export interface SceneBall {
   frame?: number;
 }
 
+/** Barra de Poké Balls da equipe (CreatePartyStatusSummarySprites), estados na ordem da equipe (até 6). */
+export interface ScenePartyStatus {
+  player?: BallStatus[] | null;
+  foe?: BallStatus[] | null;
+}
+
 export interface BattleScene {
   versionGroup: BattleRenderVersionGroup;
   environment?: string;
@@ -57,6 +64,10 @@ export interface BattleScene {
   foe?: SceneMon | null;
   // abertura: treinador de costas no lugar do Pokémon do jogador (id de trainerBacks: red, leaf, brendan, may...)
   playerTrainer?: string | null;
+  // batalha contra treinador: pic de frente no lugar do oponente (abertura, antes de mandar o Pokémon, ou derrotado)
+  foeTrainer?: SceneTrainer | null;
+  // bolas da equipe de cada lado (abertura "X quer batalhar!" e quando o treinador vai mandar o próximo)
+  partyStatus?: ScenePartyStatus | null;
   wild?: boolean;
   foeCaught?: boolean;
   ball?: SceneBall | null;
@@ -275,6 +286,10 @@ export async function composeBattleScene(scene: BattleScene, options: RenderBatt
     }
   }
 
+  if (scene.foeTrainer) {
+    for (const placed of placeFoeTrainers([scene.foeTrainer])) await drawTrainerFront(screen, ctx, placed.trainer.pic, placed.x);
+  }
+
   if (scene.playerTrainer) {
     const sheet = set.trainerBacks[scene.playerTrainer];
     if (!sheet) throw new Error("Treinador de costas desconhecido: " + scene.playerTrainer);
@@ -295,6 +310,9 @@ export async function composeBattleScene(scene: BattleScene, options: RenderBatt
     if (angle) image = rotateImage(image, angle);
     blit(screen, image, x - image.width / 2, y - image.height / 2);
   }
+
+  if (scene.partyStatus?.player) await drawPartySummary(screen, ctx, "player", scene.partyStatus.player);
+  if (scene.partyStatus?.foe) await drawPartySummary(screen, ctx, "foe", scene.partyStatus.foe);
 
   const boxes = scene.healthboxes ?? {};
   if (scene.foe && (boxes.foe ?? true)) {

@@ -31,6 +31,59 @@ export const MON_PIC_SIZE = 64;
 // (size = 8 para todos os treinadores dos dois jogos).
 export const TRAINER_BACK_CENTER = { x: 80, y: 80 } as const;
 
+// battle_controller_opponent.c OpponentHandleDrawTrainerPic (igual em battle_controller_link_opponent.c): pic 64x64
+// do treinador criado em x = 176 e y = (8 - gTrainerFrontPicCoords[pic].size) * 4 + 40. Com BATTLE_TYPE_TWO_OPPONENTS
+// (Emerald) ou BATTLE_TYPE_MULTI, o batalhador do flanco esquerdo (B_POSITION_OPPONENT_LEFT, treinador A) fica em
+// x = 200 e o do flanco direito (B_POSITION_OPPONENT_RIGHT, treinador B) em x = 152.
+// OpponentHandleTrainerSlide (treinador derrotado volta ao campo): CreateSprite em x = 176, depois x += 32 e
+// SpriteCB_TrainerSlideIn leva x2 de 96 a 0, então o pic para em x = 208. Subprioridade fixa 0x1E.
+export const TRAINER_FRONT = {
+  x: 176,
+  baseY: 40,
+  twoOpponents: { foe: 200, foe2: 152 },
+  defeatedX: 176 + 32,
+  defeatedSubpriority: 0x1e,
+} as const;
+
+export function trainerFrontCenterY(size: number): number {
+  return (8 - size) * 4 + TRAINER_FRONT.baseY;
+}
+
+// battle_interface.c CreatePartyStatusSummarySprites (mesmos números no FRLG e no Emerald).
+// Barra: sprite em (bar_X, bar_Y) com os subsprites 32x8 de sStatusSummaryBar_Subsprites_Enter em x = -96..0
+// (AddSubspritesToOamBuffer soma a x + x2, sem centerToCornerVec). Jogador: bar_X = 136 + 96, bar_Y = 96.
+// Oponente: bar_X = 104 - 96, bar_Y = 40 (16 quando quem caiu na dupla é B_POSITION_OPPONENT_LEFT), com
+// ST_OAM_HFLIP: cada subsprite vai para -(x + 32) e é espelhado, então a tira inteira de 128 px sai espelhada.
+// Bolas: sprites 8x8 em (bar_X + 10 * i + 24, bar_Y - 4) no jogador e (bar_X - (10 * (5 - i) + 24), bar_Y - 4)
+// no oponente (centro; canto = centro - 4). As animações de entrada (SpriteCB_StatusSummaryBar_Enter,
+// SpriteCB_StatusSummaryBalls_Enter) terminam com x2 = 0.
+export const PARTY_SUMMARY = {
+  player: { x: 136, y: 96 },
+  foe: { x: 104, y: 40 },
+  foeSwitchingLeftY: 16,
+  barShift: 96,
+  barWidth: 128,
+  ballSpacing: 10,
+  ballOffset: 24,
+  ballRise: 4,
+  ballSize: 8,
+} as const;
+
+export type PartySummarySide = "player" | "foe";
+
+// Canto superior esquerdo da tira de 128x8 já posicionada (flip = espelhada no oponente).
+export function partySummaryBarRect(side: PartySummarySide, y: number): { x: number; y: number; flip: boolean } {
+  if (side === "player") return { x: PARTY_SUMMARY.player.x + PARTY_SUMMARY.barShift - 96, y, flip: false };
+  return { x: PARTY_SUMMARY.foe.x - PARTY_SUMMARY.barShift - 32, y, flip: true };
+}
+
+// Canto da bola do sprite i (0..5, na ordem de ballIconSpritesIds).
+export function partySummaryBallCorner(side: PartySummarySide, slot: number, y: number): { x: number; y: number } {
+  const { ballSpacing, ballOffset, ballRise, ballSize } = PARTY_SUMMARY;
+  const centerX = side === "player" ? PARTY_SUMMARY.player.x + ballSpacing * slot + ballOffset : PARTY_SUMMARY.foe.x - (ballSpacing * (5 - slot) + ballOffset);
+  return { x: centerX - ballSize / 2, y: y - ballRise - ballSize / 2 };
+}
+
 // battle_anim_throw.c AnimTask_ThrowBall: sai de (32, 80) e vai até (x do alvo, y do alvo - 16) em 34 quadros
 // com arco de amplitude -40 (TranslateAnimHorizontalArc). SpriteCB_Ball_Bounce: cai Cos(0, 40) = 40 px.
 export const BALL_THROW = {

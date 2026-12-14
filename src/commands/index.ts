@@ -4,17 +4,18 @@ import { starterButton } from "../modules/trainers/starters.js";
 import config from "./admin/config.js";
 import forceSpawn from "./admin/forceSpawn.js";
 import give from "./admin/give.js";
+import npc from "./admin/npc.js";
 import bag, { bagButton } from "./bag/bag.js";
 import battle, { battleButton, battleItemSelect, battleStartButton } from "./battle/battle.js";
 import multi, { multiBattleButton } from "./battle/multi.js";
 import center from "./city/center.js";
-import info from "./pokemon/info.js";
+import info, { summaryButton } from "./pokemon/info.js";
 import pokemon, { pokemonListButton } from "./pokemon/pokemon.js";
 import party, { partyButton } from "./pokemon/party.js";
 import select from "./pokemon/select.js";
 import { buy, sell, shop } from "./city/shop.js";
 import use, { bagSelectMenu, evolveButton, learnButton, useButton } from "./bag/use.js";
-import profile from "./trainer/profile.js";
+import profile, { trainerCardButton } from "./trainer/profile.js";
 import register from "./trainer/register.js";
 import { clockButton, registerGenderButton } from "../modules/registration/flow.js";
 import clock from "./trainer/clock.js";
@@ -33,7 +34,7 @@ export function buildCommandSections(): CommandSection[] {
     { title: "Mochila", commands: [bag, use] },
     { title: "Cidade", commands: [center, shop, buy, sell] },
     { title: "Pokédex", commands: [dex, sprite, move, item] },
-    { title: "Administração", commands: [config, forceSpawn, give] },
+    { title: "Administração", commands: [config, forceSpawn, give, npc] },
   ];
   sections.push({ title: "Geral", commands: [createHelpCommand(() => sections), ping] });
   return sections;
@@ -44,5 +45,5 @@ export function buildCommands(): Command[] {
 }
 
 export function buildButtons(): ButtonHandler[] {
-  return [registerGenderButton, clockButton, partyButton, starterButton, pokemonListButton, bagButton, battleStartButton, battleButton, battleItemSelect, multiBattleButton, bagSelectMenu, useButton, learnButton, evolveButton];
+  return [registerGenderButton, clockButton, trainerCardButton, summaryButton, partyButton, starterButton, pokemonListButton, bagButton, battleStartButton, battleButton, battleItemSelect, multiBattleButton, bagSelectMenu, useButton, learnButton, evolveButton];
 }

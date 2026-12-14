@@ -2,6 +2,7 @@ import { switchInEffects } from "./abilities.js";
 import { currentHp } from "./combatant.js";
 import type { BattleCore } from "./core.js";
 import { onSwitchIn } from "./effects/copy.js";
+import { npcOnSwitchIn } from "./npc-state.js";
 import { spikesOnSwitchIn } from "./effects/spikes.js";
 import { freshVolatile, isTrainerState, type TrainerBattleState } from "./state.js";
 import type { BattlerId } from "./types.js";
@@ -65,6 +66,7 @@ export function switchBattler(core: BattleCore, battler: BattlerId, partyIndex: 
   const instance = core.instance(battler);
   core.emit({ type: "send-out", side: battler, partyIndex, name: displayName(core.data, instance) });
   if (options.dragged) core.message("dragged-out", { side: battler });
+  npcOnSwitchIn(core, battler);
   spikesOnSwitchIn(core, battler);
   switchInEffects(core, battler, state.started);
 }
@@ -89,8 +91,10 @@ export function forceRandomSwitch(core: BattleCore, target: BattlerId): boolean 
   const valid = party.filter((_, index) => alive(index)).length;
   const minNeeded = state.format === "double" ? 2 : 1;
   if (valid <= minNeeded) return false;
+  // Random() % monsCount: PARTY_SIZE na simples/dupla, PARTY_SIZE / 2 na multi (cada treinador tem a sua metade).
+  const monsCount = state.format === "multi" ? 3 : 6;
   let index: number;
-  do index = core.random() % party.length;
+  do index = core.random() % monsCount;
   while (active.includes(index) || !alive(index));
   switchBattler(core, target, index, { voluntary: false, dragged: true });
   return true;

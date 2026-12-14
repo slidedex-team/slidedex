@@ -1,6 +1,7 @@
 import { abilityOf } from "../pokemon/stats.js";
+import type { PokemonInstance } from "../pokemon/types.js";
 import type { BattleCore } from "./core.js";
-import { isTrainerState, type AnyBattleState, type BattleState } from "./state.js";
+import { isTrainerState, sideOf, type AnyBattleState, type BattleState } from "./state.js";
 import type { BattlerId } from "./types.js";
 
 const MAX_PAYDAY = 0xffff;
@@ -82,7 +83,13 @@ export interface BattleWonRewards {
 /** MOVE_EFFECT_PAYDAY: só o lado do jogador acumula nível × 5, travado em 0xFFFF. */
 export function scatterPayDay(core: BattleCore, attacker: BattlerId): void {
   const state = core.state;
-  if (attacker !== "player" || isTrainerState(state)) return;
+  if (isTrainerState(state)) {
+    const npc = state.npc;
+    if (!npc || sideOf(attacker) !== "player") return;
+    npc.paydayMoney = Math.min(npc.paydayMoney + core.combatant(attacker).level * 5, MAX_PAYDAY);
+    return;
+  }
+  if (attacker !== "player") return;
   const total = (state.paydayMoney ?? 0) + core.combatant(attacker).level * 5;
   state.paydayMoney = Math.min(total, MAX_PAYDAY);
 }
@@ -92,8 +99,11 @@ export function scatterPayDay(core: BattleCore, attacker: BattlerId): void {
  * em FireRed/LeafGreen e Ruby/Sapphire qualquer batalhador liga o multiplicador.
  */
 export function amuletCoinOnSwitchIn(state: AnyBattleState, side: BattlerId): void {
-  if (isTrainerState(state)) return;
-  if (state.versionGroup === "emerald" && side !== "player") return;
+  if (state.versionGroup === "emerald" && sideOf(side) !== "player") return;
+  if (isTrainerState(state)) {
+    if (state.npc) state.npc.moneyMultiplier = 2;
+    return;
+  }
   state.moneyMultiplier = 2;
 }
 
@@ -109,9 +119,10 @@ export function battleWonRewards(core: BattleCore): BattleWonRewards {
   return { money };
 }
 
-function pickup(core: BattleCore): void {
-  const state = core.state as BattleState;
-  state.party.forEach((instance, partyIndex) => {
+/** Cmd_pickup: Pokémon com Pickup e sem item têm 1/10 de chance de achar um item. */
+export function pickup(core: BattleCore, party: PokemonInstance[] = (core.state as BattleState).party): void {
+  const state = core.state;
+  party.forEach((instance, partyIndex) => {
     const species = core.data.species(instance.species);
     if (!species || instance.heldItem || abilityOf(instance, species) !== "pickup") return;
     if (core.random() % 10 !== 0) return;

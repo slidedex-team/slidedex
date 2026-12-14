@@ -13,6 +13,6 @@ export default defineCommand({
       return;
     }
     const settings = await container.guildSettings.get(message.guildId);
-    await message.reply(await genderStep(container, message.author.id, message.member?.displayName ?? message.author.displayName, settings.region));
+    await message.reply(await genderStep(container, message.author.id, message.author.username, settings.region));
   },
 });

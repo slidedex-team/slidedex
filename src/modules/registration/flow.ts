@@ -149,7 +149,7 @@ async function finishClock(interaction: ComponentInteraction, container: Contain
   }
   if (trainer) {
     await container.trainers.setProfile(userId, { gender, clockOffset });
-    await interaction.update({ ...notice(`Cadastro completo! **${interaction.user.displayName}** · ${GENDER_LABELS[gender]} · relógio em **${formatClock(time)}**.`, COLORS.success), attachments: [] });
+    await interaction.update({ ...notice(`Cadastro completo! **${interaction.user.username}** · ${GENDER_LABELS[gender]} · relógio em **${formatClock(time)}**.`, COLORS.success), attachments: [] });
     return;
   }
   const region = await regionOf(container, interaction.guildId);

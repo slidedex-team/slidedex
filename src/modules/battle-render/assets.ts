@@ -48,6 +48,10 @@ export interface BattleAssetSetRef {
   balls: Record<string, SpriteSheetAsset>;
   trainerBacks: Record<string, SpriteSheetAsset>;
   trainerFronts: Record<string, string>;
+  // gTrainerFrontPicCoords por id de trainerFronts (size em blocos de 8 px)
+  trainerFrontCoords: Record<string, { size: number; yOffset: number }>;
+  // CreatePartyStatusSummarySprites: barra 128x8 e os 4 tiles das bolas (cheia, vazia, status, desmaiada)
+  partySummary: { bar: string; balls: TileStripAsset };
   cursor: string;
   palettes: { textbox: Rgb[][]; menu: Rgb[]; ppText: Rgb[]; healthbox: Rgb[]; healthbar: Rgb[] };
   fonts: { charmap: string; faces: Record<string, FontFaceAsset> };

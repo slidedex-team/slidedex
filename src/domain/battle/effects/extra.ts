@@ -236,7 +236,7 @@ const roar: EffectHandler = (ctx) => {
     const roll = ctx.random() & 0xff;
     if (((roll * (user.level + foe.level)) >> 8) + 1 <= Math.trunc(foe.level / 4)) return ctx.fail();
   }
-  if (ctx.core.isDouble) {
+  if (ctx.core.isTrainer) {
     if (!forceRandomSwitch(ctx.core, ctx.defender)) ctx.fail();
     return;
   }
@@ -307,7 +307,7 @@ const healBell: EffectHandler = (ctx) => {
     if (bell && core.combatant(partner).ability === "soundproof") ctx.emit({ type: "ability", side: partner, ability: "soundproof" });
     else core.cureStatus(partner);
   }
-  if (ctx.attacker === "player" || core.isDouble) {
+  if (ctx.attacker === "player" || core.isTrainer) {
     const sleepTurns = core.partySleepTurns(ctx.attacker);
     core.party(ctx.attacker).forEach((instance, index) => {
       if (core.battlerHolding(ctx.attacker, index) || !instance.status) return;

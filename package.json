@@ -18,6 +18,7 @@
     "scrape:sprites": "tsx tools/scraper/cli.ts sprites",
     "scrape:data": "tsx tools/scraper/cli.ts data",
     "scrape:battle": "tsx tools/scraper/cli.ts battle",
+    "scrape:battle-anim": "tsx tools/scraper/cli.ts battle-anim",
     "scrape": "tsx tools/scraper/cli.ts all",
     "emojis:sync": "tsx tools/discord/sync-emojis.ts",
     "emojis:upload-items": "tsx tools/discord/upload-item-emojis.ts",

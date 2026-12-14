@@ -16,7 +16,7 @@ export const partyButton = defineButton({
       await interaction.reply({ ...errorNotice("Essa equipe não é sua."), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
       return;
     }
-    const payload = await partyCard(container, userId, interaction.user.displayName, interaction.guildId, Number(cursor) || 0);
+    const payload = await partyCard(container, userId, interaction.user.username, interaction.guildId, Number(cursor) || 0);
     await interaction.update({ ...payload, attachments: [] });
   },
 });
@@ -74,6 +74,6 @@ export default defineCommand({
       }
     }
 
-    await message.reply(await partyCard(container, trainer.userId, message.member?.displayName ?? message.author.username, message.guildId));
+    await message.reply(await partyCard(container, trainer.userId, message.author.username, message.guildId));
   },
 });

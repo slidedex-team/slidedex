@@ -2,7 +2,7 @@ import type { SpriteRepository } from "../sprites/SpriteRepository.js";
 import type { BattleRenderVersionGroup, DoublesHealthboxPosition } from "./assets.js";
 import { renderDoublesHealthbox, type RenderContext } from "./healthbox.js";
 import { blit, createImage, encodePng, type RgbaImage } from "./image.js";
-import { ACTIVE_BOUNCE, DOUBLE_BATTLER_COORDS, DOUBLE_SPRITE_SUBPRIORITY, MON_PIC_SIZE, SCREEN } from "./layout.js";
+import { ACTIVE_BOUNCE, DOUBLE_BATTLER_COORDS, DOUBLE_SPRITE_SUBPRIORITY, MON_PIC_SIZE, PARTY_SUMMARY, SCREEN, TRAINER_BACK_CENTER } from "./layout.js";
 import {
   coord,
   createRenderContext,
@@ -13,11 +13,26 @@ import {
   monSprite,
   type RenderBattleOptions,
   type SceneMon,
+  type ScenePartyStatus,
   type SceneTextbox,
 } from "./scene.js";
+import { drawPartySummary, drawTrainerFront, placeFoeTrainers, type SceneTrainer } from "./trainer.js";
 
 /** Posição na tela da dupla (mesmos índices de batalhador do decomp: player=0, foe=1, player2=2, foe2=3). */
 export type DoubleScenePosition = "player" | "foe" | "player2" | "foe2";
+
+export interface DoublePartyStatus extends ScenePartyStatus {
+  /**
+   * Bolas do oponente sem compactar, seis espaços fixos (BATTLE_TYPE_TWO_OPPONENTS/MULTI): os 3 primeiros do
+   * treinador A e os 3 seguintes do B. Padrão: true quando foeTrainers tem dois treinadores.
+   */
+  twoOpponents?: boolean;
+  /**
+   * Barra mostrada no meio da batalha quando o oponente vai mandar o próximo: posição que ficou vazia.
+   * "foe" (B_POSITION_OPPONENT_LEFT) sobe a barra para y 16; "foe2" e a abertura (ausente) usam y 40.
+   */
+  foeSwitchIn?: "foe" | "foe2" | null;
+}
 
 export interface DoubleBattleScene {
   versionGroup: BattleRenderVersionGroup;
@@ -29,6 +44,11 @@ export interface DoubleBattleScene {
    * (healthbox 1 px abaixo). Os números de HP não mudam: na dupla o jogo só os mostra se o jogador apertar START.
    */
   active?: "player" | "player2" | null;
+  /** Abertura: treinador de costas (id de trainerBacks) no lugar dos Pokémon do jogador (que não são desenhados). */
+  playerTrainer?: string | null;
+  /** Um treinador (Tate & Liza, dupla comum) no centro ou dois lado a lado (BATTLE_TYPE_TWO_OPPONENTS). */
+  foeTrainers?: SceneTrainer[] | null;
+  partyStatus?: DoublePartyStatus | null;
   textbox?: SceneTextbox;
   gameCase?: boolean;
 }
@@ -69,12 +89,40 @@ export async function composeDoubleBattleScene(scene: DoubleBattleScene, options
   const background = ctx.set.backgrounds[scene.environment ?? "grass"] ?? ctx.set.backgrounds.grass!;
   blit(screen, await assets.image(background), 0, 0);
 
-  const present = POSITIONS.filter((position) => scene.mons[position]);
+  const playerTrainer = scene.playerTrainer ?? null;
+  const present = POSITIONS.filter((position) => scene.mons[position] && !(playerTrainer && isPlayerSide(position)));
   const bounce = (position: DoubleScenePosition, amount: number) => (position === active ? amount : 0);
 
-  // Pokémon de trás para frente pela subprioridade (GetBattlerSpriteSubpriority).
-  const bySubpriority = [...present].sort((a, b) => DOUBLE_SPRITE_SUBPRIORITY[b] - DOUBLE_SPRITE_SUBPRIORITY[a]);
-  for (const position of bySubpriority) await drawMon(screen, ctx, sprites, scene.mons[position]!, position, bounce(position, ACTIVE_BOUNCE.mon));
+  // Sprites de batalhador de trás para frente pela subprioridade (GetBattlerSpriteSubpriority; os pics de treinador
+  // usam a do batalhador que os cria, PlayerHandleDrawTrainerPic na posição 0 = 30).
+  const draws: { subpriority: number; draw: () => Promise<void> }[] = present.map((position) => ({
+    subpriority: DOUBLE_SPRITE_SUBPRIORITY[position],
+    draw: () => drawMon(screen, ctx, sprites, scene.mons[position]!, position, bounce(position, ACTIVE_BOUNCE.mon)),
+  }));
+  for (const placed of placeFoeTrainers(scene.foeTrainers ?? [])) {
+    draws.push({ subpriority: placed.subpriority, draw: () => drawTrainerFront(screen, ctx, placed.trainer.pic, placed.x) });
+  }
+  if (playerTrainer) {
+    const sheet = ctx.set.trainerBacks[playerTrainer];
+    if (!sheet) throw new Error("Treinador de costas desconhecido: " + playerTrainer);
+    draws.push({
+      subpriority: DOUBLE_SPRITE_SUBPRIORITY.player,
+      draw: async () => {
+        const frame = createImage(sheet.frameWidth, sheet.frameHeight);
+        blit(frame, await assets.image(sheet.file), 0, 0);
+        blit(screen, frame, TRAINER_BACK_CENTER.x - sheet.frameWidth / 2, TRAINER_BACK_CENTER.y - sheet.frameHeight / 2);
+      },
+    });
+  }
+  draws.sort((a, b) => b.subpriority - a.subpriority);
+  for (const { draw } of draws) await draw();
+
+  const party = scene.partyStatus;
+  if (party?.player) await drawPartySummary(screen, ctx, "player", party.player);
+  if (party?.foe) {
+    const y = party.foeSwitchIn === "foe" ? PARTY_SUMMARY.foeSwitchingLeftY : PARTY_SUMMARY.foe.y;
+    await drawPartySummary(screen, ctx, "foe", party.foe, { y, multi: party.twoOpponents ?? (scene.foeTrainers?.length ?? 0) === 2 });
+  }
 
   // Healthboxes (oam.priority 1, acima dos Pokémon com priority 2). Todos têm subprioridade 1, então SortSprites
   // desempata pelo oam.y: o de baixo fica na frente (o da direita cobre a ponta do da esquerda).

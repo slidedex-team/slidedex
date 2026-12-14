@@ -20,6 +20,7 @@ import {
 } from "./gba.js";
 import { FONT_SOURCES, parseCharmap, parseGlyphWidths, type BattleFonts } from "./fonts.js";
 import { PIC_COORD_FILES, parseMonPicCoords, type MonPicCoords } from "./picCoords.js";
+import { TRAINER_COORD_FILES, parseTrainerFrontPicCoords, trainerFrontPicId, type TrainerPicCoords } from "./trainerCoords.js";
 
 export const DECOMP_COMMITS: Record<DecompRepo, string> = {
   pokefirered: "ce6406d8c2eaf46d543c8a2606de0c3cb1951982",
@@ -56,6 +57,9 @@ export interface BattleAssetSet {
   balls: Record<string, SpriteSheet>;
   trainerBacks: Record<string, SpriteSheet>;
   trainerFronts: Record<string, string>;
+  // gTrainerFrontPicCoords por id de trainerFronts (OpponentHandleDrawTrainerPic: y = (8 - size) * 4 + 40).
+  trainerFrontCoords: Record<string, TrainerPicCoords>;
+  partySummary: PartySummaryAssets;
   cursor: string;
   palettes: BattlePalettes;
   fonts: BattleFonts;
@@ -70,6 +74,13 @@ export interface DoublesAssets {
   healthbox: Record<DoublesBattlerPosition, { file: string; x: number; y: number }>;
   // Ícones de status das posições 2 e 3 (tiles *_BATTLER2/3, cor 12 + battler); 0 e 1 usam status.player/opponent.
   status: Record<"player2" | "opponent2", Record<StatusId, string>>;
+}
+
+// CreatePartyStatusSummarySprites: barra 128x8 (quatro subsprites 32x8, tiles 0..15) e os 4 tiles 8x8 das bolas
+// (cheia, vazia, com status, desmaiada = oam.tileNum + 0..3).
+export interface PartySummaryAssets {
+  bar: string;
+  balls: TileStrip;
 }
 
 export interface BattlePalettes {
@@ -114,6 +125,8 @@ interface GameConfig {
   trainerBacks: Record<string, { png: string; palette?: string }>;
   menuPalette: { pal: string } | { overrides: Record<number, [number, number, number]> };
   ppPalette: string;
+  // gBattleInterface_PartySummaryBar_Gfx (FRLG) / gBattleInterface_BallStatusBarGfx (Emerald)
+  partySummaryBar: string;
 }
 
 type PaletteRef = { pal: string } | { png: string };
@@ -139,7 +152,7 @@ export function parseTrainerFrontPics(header: string): TrainerFrontPic[] {
   }
   return [...fronts].map(([symbol, png]) => {
     const palette = palettes.get(symbol);
-    const id = path.posix.basename(png, ".png").replace(/_front_pic$/, "").replaceAll("_", "-");
+    const id = trainerFrontPicId(png);
     return { id, png, palette: palette ? (palette.endsWith(".png") ? { png: palette } : { pal: palette }) : null };
   });
 }
@@ -260,6 +273,7 @@ const GAMES: GameConfig[] = [
     // battle_bg.c LoadBattleMenuWindowGfx: cores 12..15 do banco 5 definidas em código
     menuPalette: { overrides: { 12: [9, 9, 9], 13: [9, 9, 9], 14: [31, 31, 31], 15: [26, 26, 25] } },
     ppPalette: "graphics/interface/text_pp.pal",
+    partySummaryBar: "graphics/battle_interface/party_summary_bar.png",
   },
   {
     versionGroup: "emerald",
@@ -306,6 +320,7 @@ const GAMES: GameConfig[] = [
     // battle_bg.c: LoadCompressedPalette(gBattleWindowTextPalette, BG_PLTT_ID(5), ...)
     menuPalette: { pal: "graphics/battle_interface/text.pal" },
     ppPalette: "graphics/battle_interface/text_pp.pal",
+    partySummaryBar: "graphics/battle_interface/ball_status_bar.png",
   },
 ];
 
@@ -317,6 +332,8 @@ const ELEMENT = {
   hpYellow: 47,
   hpRed: 56,
   hpLeftBorder: 65,
+  // B_INTERFACE_GFX_BALL_PARTY_SUMMARY (FRLG) / HEALTHBOX_GFX_STATUS_BALL (Emerald)
+  statusBall: 66,
   ballCaught: 70,
   statusOpponent: 71,
   statusPlayer2: 86,
@@ -439,6 +456,14 @@ async function scrapeGame(game: GameConfig): Promise<{ set: BattleAssetSet; file
   }
   const ballCaught = (await strip("ball-caught", ELEMENT.ballCaught, 1, boxPalette)).file;
 
+  // battle_interface.c CreatePartyStatusSummarySprites: a barra usa a paleta do healthbox (FRLG
+  // gBattleInterface_Healthbox_Pal; Emerald gBattleInterface_BallStatusBarPal) e as bolas a da barra de HP
+  // (FRLG gBattleInterface_Healthbar_Pal; Emerald gBattleInterface_BallDisplayPal).
+  const partySummary: PartySummaryAssets = {
+    bar: await out.write("ui/party-summary-bar.png", renderSprite(await png(game.partySummaryBar), boxPalette)),
+    balls: await strip("party-summary-balls", ELEMENT.statusBall, 4, barPalette),
+  };
+
   // Dupla: CreateBattlerHealthboxSprites (ramo IsDoubleBattle) cria dois OAM 64x32 (o segundo em x + 64,
   // tileNum + 32), então o centerToCornerVec é (-32, -16). UpdateStatusIconInHealthbox pinta o status com a
   // cor 12 + battler e os tiles de GetStatusIconForBattlerId (BATTLER2 = jogador da direita, BATTLER3 = oponente da direita).
@@ -525,6 +550,12 @@ async function scrapeGame(game: GameConfig): Promise<{ set: BattleAssetSet; file
     trainerFronts[front.id] = await out.write(`trainers/front/${front.id}.png`, renderSprite(image, colors));
   }
 
+  const trainerFrontCoords = parseTrainerFrontPicCoords({
+    constants: await source.read(TRAINER_COORD_FILES.constants),
+    tables: await source.read(TRAINER_COORD_FILES.tables),
+    graphics: await source.read(TRAINER_GRAPHICS_HEADER),
+  });
+
   return {
     set: {
       source: { repo: game.repo, commit: DECOMP_COMMITS[game.repo] },
@@ -540,6 +571,8 @@ async function scrapeGame(game: GameConfig): Promise<{ set: BattleAssetSet; file
       balls,
       trainerBacks,
       trainerFronts,
+      trainerFrontCoords,
+      partySummary,
       cursor,
       palettes,
       fonts,

@@ -96,6 +96,16 @@ const MESSAGES: Record<string, string> = {
   "party-healed": "A equipe foi curada!",
   "coins-scattered": "Moedas se espalharam por todo lado!",
   "payday-money": "Você pegou ₽{amount}!",
+  "npc-battle-start": "**{trainer}** quer batalhar!",
+  "no-running-from-trainer": "Não! Não dá para fugir de uma batalha contra treinador!",
+  "trainer-blocked-ball": "O treinador bloqueou a Poké Ball! Não seja ladrão!",
+  "enemy-about-to-switch": "{trainer} vai mandar **{name}**. Você vai trocar de Pokémon?",
+  "npc-trainer-defeated": "Você derrotou **{trainer}**!",
+  "prize-money": "Você ganhou ₽{amount} pela vitória!",
+  "npc-battle-lost": "Você não tem mais Pokémon em condição de lutar!",
+  "watching-carefully": "{who} está observando com atenção!",
+  "foe-fled": "{who} fugiu!",
+  "items-not-allowed": "Não dá para usar itens agora.",
   "picked-up": "{target} encontrou {item} com Pickup!",
   "loafing-around": "{who} está enrolando!",
   "pp-reduced": "O PP de {move} foi reduzido!",
@@ -214,6 +224,8 @@ export interface FieldTextContext {
   trainers: Partial<Record<BattlerId, string>>;
   /** Nome de cada treinador pelo id. */
   trainerNames?: Record<string, string>;
+  /** Sufixo do nome em campo por posição (ex.: " inimigo" contra treinador NPC). */
+  suffix?: Partial<Record<BattlerId, string>>;
 }
 
 function isBattlerId(value: unknown): value is BattlerId {
@@ -242,6 +254,41 @@ function fill(container: Container, template: string, context: TextContext, side
   });
 }
 
+const ACTION_LINE = [/ usou \*\*/, /^Você jogou uma /, /^Você fugiu sem problemas!$/, /^Não conseguiu fugir!$/, / recolheu .+!$/, /, volte!$/, / desistiu da batalha!$/];
+const SEND_OUT_LINE = [/^Vai! \*\*/, / enviou \*\*/];
+const INTRO_LINE = [/ (quer|querem) batalhar!$/, / selvagem apareceu!$/];
+const REWARD_LINE = [/ pontos de EXP!$/, / subiu para o nível /, / aprendeu \*\*/, / quer aprender \*\*/];
+const matches = (patterns: RegExp[], line: string | undefined) => line !== undefined && patterns.some((pattern) => pattern.test(line));
+
+/**
+ * Separa o registro de um turno em blocos: cada ação (golpe, item, captura, fuga, troca) com as consequências
+ * dela, a abertura da batalha, a fala do treinador e as recompensas (EXP, nível, golpe novo).
+ */
+export function battleLogBlocks(lines: string[]): string[][] {
+  const blocks: string[][] = [];
+  let previous: string | undefined;
+  for (const line of lines) {
+    const opens =
+      !blocks.length ||
+      previous?.startsWith("*“") ||
+      line.startsWith("*“") ||
+      matches(ACTION_LINE, line) ||
+      (matches(SEND_OUT_LINE, line) && !matches(SEND_OUT_LINE, previous) && !matches(INTRO_LINE, previous)) ||
+      (matches(REWARD_LINE, line) && !matches(REWARD_LINE, previous));
+    if (opens) blocks.push([line]);
+    else blocks[blocks.length - 1]!.push(line);
+    previous = line;
+  }
+  return blocks;
+}
+
+/** Registro do turno pronto para o card: as últimas linhas, com uma linha em branco entre os blocos. */
+export function formatBattleLog(lines: string[], limit: number): string {
+  return battleLogBlocks(lines.slice(-limit))
+    .map((block) => block.join("\n"))
+    .join("\n\n");
+}
+
 export function battleLines(container: Container, events: BattleEvent[] | FieldEvent[], context: TextContext): string[] {
   const lines: string[] = [];
   const who = (side: BattlerId) => nameAt(context, side);
@@ -258,7 +305,7 @@ export function battleLines(container: Container, events: BattleEvent[] | FieldE
         if (field) {
           const trainer = field.trainers[event.side];
           const taken = Object.entries(field.names).some(([at, name]) => at !== event.side && name === event.name);
-          field.names[event.side] = taken && trainer ? `${event.name} de ${trainer}` : event.name;
+          field.names[event.side] = (taken && trainer ? `${event.name} de ${trainer}` : event.name) + (field.suffix?.[event.side] ?? "");
           lines.push(trainer ? `${trainer} enviou **${event.name}**!` : `Vai! **${event.name}**!`);
         } else if (event.side === "player") {
           context.playerName = event.name;
@@ -339,7 +386,8 @@ export function battleLines(container: Container, events: BattleEvent[] | FieldE
         lines.push(`**${field ? who(event.side) : event.side === "foe" ? context.foeName : (context.partyNames[event.partyIndex] ?? context.playerName)}** desmaiou!`);
         break;
       case "item-used":
-        lines.push(`Você usou **${item(event.item)}**!`);
+        if (event.side === "foe" || event.side === "foe2") lines.push(`${field?.trainers[event.side] ?? "O treinador"} usou **${item(event.item)}**!`);
+        else lines.push(`Você usou **${item(event.item)}**!`);
         break;
       case "ball-thrown":
         lines.push(`Você jogou uma **${item(event.ball)}**!`);

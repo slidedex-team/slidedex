@@ -23,6 +23,7 @@ import { SpawnService } from "./modules/spawns/SpawnService.js";
 import { SpriteRenderer } from "./modules/sprites/SpriteRenderer.js";
 import { SpriteRepository } from "./modules/sprites/SpriteRepository.js";
 import { TrainerService } from "./modules/trainers/TrainerService.js";
+import { warmBattleAnimations } from "./modules/battle-anim/pool.js";
 
 async function main() {
   const config = loadConfig();
@@ -58,6 +59,14 @@ async function main() {
 
   const client = new SlideDexClient(container, new CommandRegistry(buildCommands()), buildButtons());
   registerEvents(client);
+
+  if (existsSync(path.join(paths.assets, "battle-anim"))) {
+    const started = Date.now();
+    warmBattleAnimations().then(
+      () => logger.info(`Animações de batalha prontas em ${Date.now() - started} ms.`),
+      (error: unknown) => logger.warn("Falha ao preparar as animações de batalha", error),
+    );
+  }
 
   const shutdown = async (signal: string) => {
     logger.info(`Recebi ${signal}, desligando...`);

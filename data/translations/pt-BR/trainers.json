@@ -1,0 +1,2334 @@
+{
+  "firered-leafgreen.TRAINER_CLASS_NONE": {
+    "en": "Pokémon Trainer",
+    "pt": "Treinador Pokémon"
+  },
+  "firered-leafgreen.TRAINER_CLASS_PKMN_TRAINER_UNUSED": {
+    "en": "Pokémon Trainer",
+    "pt": "Treinador Pokémon"
+  },
+  "firered-leafgreen.TRAINER_CLASS_AQUA_LEADER": {
+    "en": "Aqua Leader",
+    "pt": "Líder da Equipe Aqua"
+  },
+  "firered-leafgreen.TRAINER_CLASS_TEAM_AQUA": {
+    "en": "Team Aqua",
+    "pt": "Equipe Aqua"
+  },
+  "firered-leafgreen.TRAINER_CLASS_RS_AROMA_LADY": {
+    "en": "Aroma Lady",
+    "pt": "Dama Aromática"
+  },
+  "firered-leafgreen.TRAINER_CLASS_RS_RUIN_MANIAC": {
+    "en": "Ruin Maniac",
+    "pt": "Maníaco por Ruínas"
+  },
+  "firered-leafgreen.TRAINER_CLASS_INTERVIEWER": {
+    "en": "Interviewer",
+    "pt": "Entrevistador"
+  },
+  "firered-leafgreen.TRAINER_CLASS_RS_TUBER_F": {
+    "en": "Tuber",
+    "pt": "Criança de Boia"
+  },
+  "firered-leafgreen.TRAINER_CLASS_RS_TUBER_M": {
+    "en": "Tuber",
+    "pt": "Criança de Boia"
+  },
+  "firered-leafgreen.TRAINER_CLASS_RS_COOLTRAINER": {
+    "en": "Cooltrainer",
+    "pt": "Treinador Ás"
+  },
+  "firered-leafgreen.TRAINER_CLASS_HEX_MANIAC": {
+    "en": "Hex Maniac",
+    "pt": "Ocultista"
+  },
+  "firered-leafgreen.TRAINER_CLASS_RS_LADY": {
+    "en": "Lady",
+    "pt": "Dama"
+  },
+  "firered-leafgreen.TRAINER_CLASS_RS_BEAUTY": {
+    "en": "Beauty",
+    "pt": "Beldade"
+  },
+  "firered-leafgreen.TRAINER_CLASS_RICH_BOY": {
+    "en": "Rich Boy",
+    "pt": "Menino Rico"
+  },
+  "firered-leafgreen.TRAINER_CLASS_RS_POKEMANIAC": {
+    "en": "Pokémaniac",
+    "pt": "Pokémaníaco"
+  },
+  "firered-leafgreen.TRAINER_CLASS_RS_SWIMMER_M": {
+    "en": "Swimmer♂",
+    "pt": "Nadador"
+  },
+  "firered-leafgreen.TRAINER_CLASS_RS_BLACK_BELT": {
+    "en": "Black Belt",
+    "pt": "Faixa Preta"
+  },
+  "firered-leafgreen.TRAINER_CLASS_GUITARIST": {
+    "en": "Guitarist",
+    "pt": "Guitarrista"
+  },
+  "firered-leafgreen.TRAINER_CLASS_KINDLER": {
+    "en": "Kindler",
+    "pt": "Incendiário"
+  },
+  "firered-leafgreen.TRAINER_CLASS_RS_CAMPER": {
+    "en": "Camper",
+    "pt": "Campista"
+  },
+  "firered-leafgreen.TRAINER_CLASS_BUG_MANIAC": {
+    "en": "Bug Maniac",
+    "pt": "Maníaco por Insetos"
+  },
+  "firered-leafgreen.TRAINER_CLASS_RS_PSYCHIC": {
+    "en": "Psychic",
+    "pt": "Paranormal"
+  },
+  "firered-leafgreen.TRAINER_CLASS_RS_GENTLEMAN": {
+    "en": "Gentleman",
+    "pt": "Cavalheiro"
+  },
+  "firered-leafgreen.TRAINER_CLASS_RS_ELITE_FOUR": {
+    "en": "Elite Four",
+    "pt": "Elite dos Quatro"
+  },
+  "firered-leafgreen.TRAINER_CLASS_RS_LEADER": {
+    "en": "Leader",
+    "pt": "Líder"
+  },
+  "firered-leafgreen.TRAINER_CLASS_SCHOOL_KID": {
+    "en": "School Kid",
+    "pt": "Estudante"
+  },
+  "firered-leafgreen.TRAINER_CLASS_SR_AND_JR": {
+    "en": "Sr. and Jr.",
+    "pt": "Sênior e Júnior"
+  },
+  "firered-leafgreen.TRAINER_CLASS_POKEFAN": {
+    "en": "Pokéfan",
+    "pt": "Pokéfã"
+  },
+  "firered-leafgreen.TRAINER_CLASS_EXPERT": {
+    "en": "Expert",
+    "pt": "Especialista"
+  },
+  "firered-leafgreen.TRAINER_CLASS_RS_YOUNGSTER": {
+    "en": "Youngster",
+    "pt": "Jovem"
+  },
+  "firered-leafgreen.TRAINER_CLASS_RS_CHAMPION": {
+    "en": "Champion",
+    "pt": "Campeão"
+  },
+  "firered-leafgreen.TRAINER_CLASS_RS_FISHERMAN": {
+    "en": "Fisherman",
+    "pt": "Pescador"
+  },
+  "firered-leafgreen.TRAINER_CLASS_TRIATHLETE": {
+    "en": "Triathlete",
+    "pt": "Triatleta"
+  },
+  "firered-leafgreen.TRAINER_CLASS_DRAGON_TAMER": {
+    "en": "Dragon Tamer",
+    "pt": "Domador de Dragões"
+  },
+  "firered-leafgreen.TRAINER_CLASS_RS_BIRD_KEEPER": {
+    "en": "Bird Keeper",
+    "pt": "Criador de Pássaros"
+  },
+  "firered-leafgreen.TRAINER_CLASS_NINJA_BOY": {
+    "en": "Ninja Boy",
+    "pt": "Menino Ninja"
+  },
+  "firered-leafgreen.TRAINER_CLASS_BATTLE_GIRL": {
+    "en": "Battle Girl",
+    "pt": "Lutadora"
+  },
+  "firered-leafgreen.TRAINER_CLASS_PARASOL_LADY": {
+    "en": "Parasol Lady",
+    "pt": "Dama da Sombrinha"
+  },
+  "firered-leafgreen.TRAINER_CLASS_RS_SWIMMER_F": {
+    "en": "Swimmer♀",
+    "pt": "Nadadora"
+  },
+  "firered-leafgreen.TRAINER_CLASS_RS_PICNICKER": {
+    "en": "Picnicker",
+    "pt": "Excursionista"
+  },
+  "firered-leafgreen.TRAINER_CLASS_RS_TWINS": {
+    "en": "Twins",
+    "pt": "Gêmeas"
+  },
+  "firered-leafgreen.TRAINER_CLASS_RS_SAILOR": {
+    "en": "Sailor",
+    "pt": "Marinheiro"
+  },
+  "firered-leafgreen.TRAINER_CLASS_BOARDER": {
+    "en": "Boarder",
+    "pt": "Esquiador"
+  },
+  "firered-leafgreen.TRAINER_CLASS_COLLECTOR": {
+    "en": "Collector",
+    "pt": "Colecionador"
+  },
+  "firered-leafgreen.TRAINER_CLASS_PKMN_TRAINER": {
+    "en": "Pokémon Trainer",
+    "pt": "Treinador Pokémon"
+  },
+  "firered-leafgreen.TRAINER_CLASS_RS_PKMN_BREEDER": {
+    "en": "Pokémon Breeder",
+    "pt": "Criador Pokémon"
+  },
+  "firered-leafgreen.TRAINER_CLASS_RS_PKMN_RANGER": {
+    "en": "Pokémon Ranger",
+    "pt": "Patrulheiro Pokémon"
+  },
+  "firered-leafgreen.TRAINER_CLASS_MAGMA_LEADER": {
+    "en": "Magma Leader",
+    "pt": "Líder da Equipe Magma"
+  },
+  "firered-leafgreen.TRAINER_CLASS_TEAM_MAGMA": {
+    "en": "Team Magma",
+    "pt": "Equipe Magma"
+  },
+  "firered-leafgreen.TRAINER_CLASS_RS_LASS": {
+    "en": "Lass",
+    "pt": "Moça"
+  },
+  "firered-leafgreen.TRAINER_CLASS_RS_BUG_CATCHER": {
+    "en": "Bug Catcher",
+    "pt": "Caçador de Insetos"
+  },
+  "firered-leafgreen.TRAINER_CLASS_RS_HIKER": {
+    "en": "Hiker",
+    "pt": "Alpinista"
+  },
+  "firered-leafgreen.TRAINER_CLASS_RS_YOUNG_COUPLE": {
+    "en": "Young Couple",
+    "pt": "Casal Jovem"
+  },
+  "firered-leafgreen.TRAINER_CLASS_OLD_COUPLE": {
+    "en": "Old Couple",
+    "pt": "Casal de Idosos"
+  },
+  "firered-leafgreen.TRAINER_CLASS_RS_SIS_AND_BRO": {
+    "en": "Sis and Bro",
+    "pt": "Irmã e Irmão"
+  },
+  "firered-leafgreen.TRAINER_CLASS_AQUA_ADMIN": {
+    "en": "Aqua Admin",
+    "pt": "Admin. da Equipe Aqua"
+  },
+  "firered-leafgreen.TRAINER_CLASS_MAGMA_ADMIN": {
+    "en": "Magma Admin",
+    "pt": "Admin. da Equipe Magma"
+  },
+  "firered-leafgreen.TRAINER_CLASS_YOUNGSTER": {
+    "en": "Youngster",
+    "pt": "Jovem"
+  },
+  "firered-leafgreen.TRAINER_CLASS_BUG_CATCHER": {
+    "en": "Bug Catcher",
+    "pt": "Caçador de Insetos"
+  },
+  "firered-leafgreen.TRAINER_CLASS_LASS": {
+    "en": "Lass",
+    "pt": "Moça"
+  },
+  "firered-leafgreen.TRAINER_CLASS_SAILOR": {
+    "en": "Sailor",
+    "pt": "Marinheiro"
+  },
+  "firered-leafgreen.TRAINER_CLASS_CAMPER": {
+    "en": "Camper",
+    "pt": "Campista"
+  },
+  "firered-leafgreen.TRAINER_CLASS_PICNICKER": {
+    "en": "Picnicker",
+    "pt": "Excursionista"
+  },
+  "firered-leafgreen.TRAINER_CLASS_POKEMANIAC": {
+    "en": "Pokémaniac",
+    "pt": "Pokémaníaco"
+  },
+  "firered-leafgreen.TRAINER_CLASS_SUPER_NERD": {
+    "en": "Super Nerd",
+    "pt": "Supernerd"
+  },
+  "firered-leafgreen.TRAINER_CLASS_HIKER": {
+    "en": "Hiker",
+    "pt": "Alpinista"
+  },
+  "firered-leafgreen.TRAINER_CLASS_BIKER": {
+    "en": "Biker",
+    "pt": "Motoqueiro"
+  },
+  "firered-leafgreen.TRAINER_CLASS_BURGLAR": {
+    "en": "Burglar",
+    "pt": "Ladrão"
+  },
+  "firered-leafgreen.TRAINER_CLASS_ENGINEER": {
+    "en": "Engineer",
+    "pt": "Engenheiro"
+  },
+  "firered-leafgreen.TRAINER_CLASS_FISHERMAN": {
+    "en": "Fisherman",
+    "pt": "Pescador"
+  },
+  "firered-leafgreen.TRAINER_CLASS_SWIMMER_M": {
+    "en": "Swimmer♂",
+    "pt": "Nadador"
+  },
+  "firered-leafgreen.TRAINER_CLASS_CUE_BALL": {
+    "en": "Cue Ball",
+    "pt": "Careca"
+  },
+  "firered-leafgreen.TRAINER_CLASS_GAMER": {
+    "en": "Gamer",
+    "pt": "Apostador"
+  },
+  "firered-leafgreen.TRAINER_CLASS_BEAUTY": {
+    "en": "Beauty",
+    "pt": "Beldade"
+  },
+  "firered-leafgreen.TRAINER_CLASS_SWIMMER_F": {
+    "en": "Swimmer♀",
+    "pt": "Nadadora"
+  },
+  "firered-leafgreen.TRAINER_CLASS_PSYCHIC": {
+    "en": "Psychic",
+    "pt": "Paranormal"
+  },
+  "firered-leafgreen.TRAINER_CLASS_ROCKER": {
+    "en": "Rocker",
+    "pt": "Roqueiro"
+  },
+  "firered-leafgreen.TRAINER_CLASS_JUGGLER": {
+    "en": "Juggler",
+    "pt": "Malabarista"
+  },
+  "firered-leafgreen.TRAINER_CLASS_TAMER": {
+    "en": "Tamer",
+    "pt": "Domador"
+  },
+  "firered-leafgreen.TRAINER_CLASS_BIRD_KEEPER": {
+    "en": "Bird Keeper",
+    "pt": "Criador de Pássaros"
+  },
+  "firered-leafgreen.TRAINER_CLASS_BLACK_BELT": {
+    "en": "Black Belt",
+    "pt": "Faixa Preta"
+  },
+  "firered-leafgreen.TRAINER_CLASS_RIVAL_EARLY": {
+    "en": "Rival",
+    "pt": "Rival"
+  },
+  "firered-leafgreen.TRAINER_CLASS_SCIENTIST": {
+    "en": "Scientist",
+    "pt": "Cientista"
+  },
+  "firered-leafgreen.TRAINER_CLASS_BOSS": {
+    "en": "Boss",
+    "pt": "Chefe"
+  },
+  "firered-leafgreen.TRAINER_CLASS_LEADER": {
+    "en": "Leader",
+    "pt": "Líder"
+  },
+  "firered-leafgreen.TRAINER_CLASS_TEAM_ROCKET": {
+    "en": "Team Rocket",
+    "pt": "Equipe Rocket"
+  },
+  "firered-leafgreen.TRAINER_CLASS_COOLTRAINER": {
+    "en": "Cooltrainer",
+    "pt": "Treinador Ás"
+  },
+  "firered-leafgreen.TRAINER_CLASS_ELITE_FOUR": {
+    "en": "Elite Four",
+    "pt": "Elite dos Quatro"
+  },
+  "firered-leafgreen.TRAINER_CLASS_GENTLEMAN": {
+    "en": "Gentleman",
+    "pt": "Cavalheiro"
+  },
+  "firered-leafgreen.TRAINER_CLASS_RIVAL_LATE": {
+    "en": "Rival",
+    "pt": "Rival"
+  },
+  "firered-leafgreen.TRAINER_CLASS_CHAMPION": {
+    "en": "Champion",
+    "pt": "Campeão"
+  },
+  "firered-leafgreen.TRAINER_CLASS_CHANNELER": {
+    "en": "Channeler",
+    "pt": "Médium"
+  },
+  "firered-leafgreen.TRAINER_CLASS_TWINS": {
+    "en": "Twins",
+    "pt": "Gêmeas"
+  },
+  "firered-leafgreen.TRAINER_CLASS_COOL_COUPLE": {
+    "en": "Cool Couple",
+    "pt": "Casal Descolado"
+  },
+  "firered-leafgreen.TRAINER_CLASS_YOUNG_COUPLE": {
+    "en": "Young Couple",
+    "pt": "Casal Jovem"
+  },
+  "firered-leafgreen.TRAINER_CLASS_CRUSH_KIN": {
+    "en": "Crush Kin",
+    "pt": "Dupla Lutadora"
+  },
+  "firered-leafgreen.TRAINER_CLASS_SIS_AND_BRO": {
+    "en": "Sis and Bro",
+    "pt": "Irmã e Irmão"
+  },
+  "firered-leafgreen.TRAINER_CLASS_PKMN_PROF": {
+    "en": "Pokémon Prof.",
+    "pt": "Prof. Pokémon"
+  },
+  "firered-leafgreen.TRAINER_CLASS_PLAYER": {
+    "en": "Player",
+    "pt": "Jogador"
+  },
+  "firered-leafgreen.TRAINER_CLASS_CRUSH_GIRL": {
+    "en": "Crush Girl",
+    "pt": "Garota Lutadora"
+  },
+  "firered-leafgreen.TRAINER_CLASS_TUBER": {
+    "en": "Tuber",
+    "pt": "Criança de Boia"
+  },
+  "firered-leafgreen.TRAINER_CLASS_PKMN_BREEDER": {
+    "en": "Pokémon Breeder",
+    "pt": "Criador Pokémon"
+  },
+  "firered-leafgreen.TRAINER_CLASS_PKMN_RANGER": {
+    "en": "Pokémon Ranger",
+    "pt": "Patrulheiro Pokémon"
+  },
+  "firered-leafgreen.TRAINER_CLASS_AROMA_LADY": {
+    "en": "Aroma Lady",
+    "pt": "Dama Aromática"
+  },
+  "firered-leafgreen.TRAINER_CLASS_RUIN_MANIAC": {
+    "en": "Ruin Maniac",
+    "pt": "Maníaco por Ruínas"
+  },
+  "firered-leafgreen.TRAINER_CLASS_LADY": {
+    "en": "Lady",
+    "pt": "Dama"
+  },
+  "firered-leafgreen.TRAINER_CLASS_PAINTER": {
+    "en": "Painter",
+    "pt": "Pintora"
+  },
+  "firered-leafgreen.CeladonCity_Gym_Text_KayIntro": {
+    "en": "I should tell you about this GYM.\nOnly real ladies are allowed in here!",
+    "pt": "Deixa eu te contar sobre este Ginásio.\nAqui só entram damas de verdade!"
+  },
+  "firered-leafgreen.CeladonCity_Gym_Text_KayDefeat": {
+    "en": "You're too rough!",
+    "pt": "Você é bruto demais!"
+  },
+  "firered-leafgreen.CeladonCity_Gym_Text_KayPostBattle": {
+    "en": "Bleaah! I hope ERIKA wipes you out!",
+    "pt": "Blé! Espero que a Erika acabe com você!"
+  },
+  "firered-leafgreen.CeladonCity_Gym_Text_LisaIntro": {
+    "en": "Oh, hey!\nWe don't like BUG- or FIRE-type POKéMON in here!",
+    "pt": "Ah, oi!\nAqui a gente não gosta de Pokémon dos tipos Inseto e Fogo!"
+  },
+  "firered-leafgreen.CeladonCity_Gym_Text_LisaDefeat": {
+    "en": "Oh! You!",
+    "pt": "Ah! Você!"
+  },
+  "firered-leafgreen.CeladonCity_Gym_Text_LisaPostBattle": {
+    "en": "Our LEADER ERIKA might be quiet, but she's famous around here.",
+    "pt": "Nossa Líder Erika pode ser quietinha, mas é famosa por aqui."
+  },
+  "firered-leafgreen.VermilionCity_Gym_Text_DwayneIntro": {
+    "en": "This is no place for kids! Not even if you're good!",
+    "pt": "Isto aqui não é lugar para criança! Nem se você for bom!"
+  },
+  "firered-leafgreen.VermilionCity_Gym_Text_DwayneDefeat": {
+    "en": "Wow! Surprised me!",
+    "pt": "Uau! Essa me surpreendeu!"
+  },
+  "firered-leafgreen.VermilionCity_Gym_Text_DwaynePostBattle": {
+    "en": "LT. SURGE installed the traps in the GYM himself.\nHe set up double locks everywhere. Let me give you a hint.\nWhen you open the first lock, the second lock is right next to it.",
+    "pt": "O Lt. Surge instalou as armadilhas do Ginásio pessoalmente.\nEle pôs trancas duplas por toda parte. Vou te dar uma dica.\nQuando você abrir a primeira tranca, a segunda fica logo ao lado."
+  },
+  "firered-leafgreen.PewterCity_Gym_Text_LiamIntro": {
+    "en": "Stop right there, kid!\nYou're ten thousand light-years from facing BROCK!",
+    "pt": "Parado aí, garoto!\nVocê está a dez mil anos-luz de enfrentar o Brock!"
+  },
+  "firered-leafgreen.PewterCity_Gym_Text_LiamDefeat": {
+    "en": "Darn!\nLight-years isn't time… It measures distance!",
+    "pt": "Droga!\nAno-luz não é tempo… É medida de distância!"
+  },
+  "firered-leafgreen.PewterCity_Gym_Text_LiamPostBattle": {
+    "en": "You're pretty hot. …But not as hot as BROCK!",
+    "pt": "Você é bom mesmo. …Mas não tão bom quanto o Brock!"
+  },
+  "firered-leafgreen.CeruleanCity_Gym_Text_DianaIntro": {
+    "en": "What? You? I'm more than good enough for you!\nMISTY won't have to be bothered.",
+    "pt": "O quê? Você? Eu sou mais do que suficiente para você!\nA Misty nem vai precisar se incomodar."
+  },
+  "firered-leafgreen.CeruleanCity_Gym_Text_DianaDefeat": {
+    "en": "You overwhelmed me!",
+    "pt": "Você me arrasou!"
+  },
+  "firered-leafgreen.CeruleanCity_Gym_Text_DianaPostBattle": {
+    "en": "You have to face other TRAINERS to see how good you really are.",
+    "pt": "Você precisa enfrentar outros Treinadores para ver o quanto é bom de verdade."
+  },
+  "firered-leafgreen.CeladonCity_Gym_Text_TinaIntro": {
+    "en": "…Weren't you peeking in here earlier?",
+    "pt": "…Você não estava espiando aqui dentro agora há pouco?"
+  },
+  "firered-leafgreen.CeladonCity_Gym_Text_TinaDefeat": {
+    "en": "You're an eye-opener!",
+    "pt": "Você me abriu os olhos!"
+  },
+  "firered-leafgreen.CeladonCity_Gym_Text_TinaPostBattle": {
+    "en": "Oh, you were looking at ERIKA… You weren't looking at me…",
+    "pt": "Ah, você estava olhando para a Erika… Não estava olhando para mim…"
+  },
+  "firered-leafgreen.CinnabarIsland_Gym_Text_ErikIntro": {
+    "en": "Do you know how hot POKéMON fire breath can get?",
+    "pt": "Você sabe o quão quente pode ser o sopro de fogo de um Pokémon?"
+  },
+  "firered-leafgreen.CinnabarIsland_Gym_Text_ErikDefeat": {
+    "en": "Yow! Hot, hot, hot!",
+    "pt": "Ai! Quente, quente, quente!"
+  },
+  "firered-leafgreen.CinnabarIsland_Gym_Text_ErikPostBattle": {
+    "en": "Fire, or to be more precise, combustion…\n…Oxygen in the air… Blah, blah, blah, blah…",
+    "pt": "O fogo, ou, para ser mais preciso, a combustão…\n…o oxigênio do ar… Blá, blá, blá, blá…"
+  },
+  "firered-leafgreen.CinnabarIsland_Gym_Text_AveryIntro": {
+    "en": "I've studied POKéMON thoroughly. You can't win!",
+    "pt": "Eu estudei os Pokémon a fundo. Você não tem como vencer!"
+  },
+  "firered-leafgreen.CinnabarIsland_Gym_Text_AveryDefeat": {
+    "en": "Waah! My studies were insufficient!",
+    "pt": "Uaah! Meus estudos não foram suficientes!"
+  },
+  "firered-leafgreen.CinnabarIsland_Gym_Text_AveryPostBattle": {
+    "en": "My theories are too complicated for you to understand.",
+    "pt": "Minhas teorias são complicadas demais para você entender."
+  },
+  "firered-leafgreen.CinnabarIsland_Gym_Text_DerekIntro": {
+    "en": "I know why BLAINE became a TRAINER.",
+    "pt": "Eu sei por que o Blaine virou Treinador."
+  },
+  "firered-leafgreen.CinnabarIsland_Gym_Text_DerekDefeat": {
+    "en": "Ow!",
+    "pt": "Ai!"
+  },
+  "firered-leafgreen.CinnabarIsland_Gym_Text_DerekPostBattle": {
+    "en": "Our LEADER, BLAINE, became lost in the mountains but good.\nNight fell when a fiery bird POKéMON appeared.\nIts light allowed BLAINE to find his way down safely.",
+    "pt": "Nosso Líder, o Blaine, se perdeu feio nas montanhas.\nAnoiteceu, e então apareceu um Pokémon pássaro flamejante.\nA luz dele permitiu que o Blaine descesse em segurança."
+  },
+  "firered-leafgreen.CinnabarIsland_Gym_Text_ZacIntro": {
+    "en": "Fire is weak against H2O.",
+    "pt": "O fogo é fraco contra H2O."
+  },
+  "firered-leafgreen.CinnabarIsland_Gym_Text_ZacDefeat": {
+    "en": "Oh! Snuffed out!",
+    "pt": "Ah! Apagado!"
+  },
+  "firered-leafgreen.CinnabarIsland_Gym_Text_ZacPostBattle": {
+    "en": "Water beats fire, of course.\nBut fire melts ice, so the FIRE type beats ICE-type POKéMON.",
+    "pt": "A água vence o fogo, claro.\nMas o fogo derrete o gelo, então o tipo Fogo vence os Pokémon do tipo Gelo."
+  },
+  "firered-leafgreen.CinnabarIsland_Gym_Text_QuinnIntro": {
+    "en": "I was a thief, but I went straight as a TRAINER.",
+    "pt": "Eu era ladrão, mas virei gente honesta como Treinador."
+  },
+  "firered-leafgreen.CinnabarIsland_Gym_Text_QuinnDefeat": {
+    "en": "I surrender!",
+    "pt": "Eu me rendo!"
+  },
+  "firered-leafgreen.CinnabarIsland_Gym_Text_QuinnPostBattle": {
+    "en": "I get this uncontrollable urge to steal other people's POKéMON.",
+    "pt": "Me dá uma vontade incontrolável de roubar os Pokémon dos outros."
+  },
+  "firered-leafgreen.CinnabarIsland_Gym_Text_RamonIntro": {
+    "en": "I like using FIRE-type POKéMON. I just do.",
+    "pt": "Eu gosto de usar Pokémon do tipo Fogo. Simplesmente gosto."
+  },
+  "firered-leafgreen.CinnabarIsland_Gym_Text_RamonDefeat": {
+    "en": "Too hot to handle!",
+    "pt": "Quente demais para aguentar!"
+  },
+  "firered-leafgreen.CinnabarIsland_Gym_Text_RamonPostBattle": {
+    "en": "I wish there were a thief POKéMON. I'd use that!",
+    "pt": "Queria que existisse um Pokémon ladrão. Eu usaria esse!"
+  },
+  "firered-leafgreen.CinnabarIsland_Gym_Text_DustyIntro": {
+    "en": "I've been to many GYMS, but this one best suits my style.",
+    "pt": "Já passei por muitos Ginásios, mas este é o que mais combina com o meu estilo."
+  },
+  "firered-leafgreen.CinnabarIsland_Gym_Text_DustyDefeat": {
+    "en": "Yowza! Too hot!",
+    "pt": "Caramba! Quente demais!"
+  },
+  "firered-leafgreen.CinnabarIsland_Gym_Text_DustyPostBattle": {
+    "en": "PONYTA, NINETALES… Those are popular FIRE POKéMON.",
+    "pt": "Ponyta, Ninetales… Esses são Pokémon de Fogo bem populares."
+  },
+  "firered-leafgreen.VermilionCity_Gym_Text_BailyIntro": {
+    "en": "I'm a lightweight, but I'm good with electricity!\nThat's why I joined this GYM.",
+    "pt": "Sou peso-leve, mas sou bom com eletricidade!\nFoi por isso que entrei para este Ginásio."
+  },
+  "firered-leafgreen.VermilionCity_Gym_Text_BailyDefeat": {
+    "en": "Fried!",
+    "pt": "Fritei!"
+  },
+  "firered-leafgreen.VermilionCity_Gym_Text_BailyPostBattle": {
+    "en": "Okay, I'll talk!\nLT. SURGE said he hid door switches inside something.",
+    "pt": "Tá bom, eu falo!\nO Lt. Surge disse que escondeu os interruptores das portas dentro de alguma coisa."
+  },
+  "firered-leafgreen.CeruleanCity_Gym_Text_LuisIntro": {
+    "en": "Splash!\nI'm first up! Let's do it!",
+    "pt": "Tchibum!\nEu sou o primeiro! Vamos nessa!"
+  },
+  "firered-leafgreen.CeruleanCity_Gym_Text_LuisDefeat": {
+    "en": "That can't be!",
+    "pt": "Não pode ser!"
+  },
+  "firered-leafgreen.CeruleanCity_Gym_Text_LuisPostBattle": {
+    "en": "MISTY is a TRAINER who's going to keep improving.\nShe won't lose to someone like you!",
+    "pt": "A Misty é uma Treinadora que vai continuar melhorando.\nEla não vai perder para alguém como você!"
+  },
+  "firered-leafgreen.CeladonCity_Gym_Text_BridgetIntro": {
+    "en": "Oh, welcome. I was getting bored.",
+    "pt": "Ah, seja bem-vindo. Eu já estava ficando entediada."
+  },
+  "firered-leafgreen.CeladonCity_Gym_Text_BridgetDefeat": {
+    "en": "My makeup!",
+    "pt": "Minha maquiagem!"
+  },
+  "firered-leafgreen.CeladonCity_Gym_Text_BridgetPostBattle": {
+    "en": "GRASS-type POKéMON are tough against the WATER type.\nThey also have an edge on ROCK- and GROUND-type POKéMON.",
+    "pt": "Pokémon do tipo Planta são resistentes contra o tipo Água.\nEles também levam vantagem sobre Pokémon dos tipos Pedra e Terrestre."
+  },
+  "firered-leafgreen.CeladonCity_Gym_Text_TamiaIntro": {
+    "en": "Look, look! See my POKéMON!\nI like the GRASS type. I like how they're easy to raise.",
+    "pt": "Olha, olha! Veja os meus Pokémon!\nEu gosto do tipo Planta. Gosto de como são fáceis de criar."
+  },
+  "firered-leafgreen.CeladonCity_Gym_Text_TamiaDefeat": {
+    "en": "No!",
+    "pt": "Não!"
+  },
+  "firered-leafgreen.CeladonCity_Gym_Text_TamiaPostBattle": {
+    "en": "We only use GRASS-type POKéMON at our GYM.\nWhy? We also use them for making flower arrangements!",
+    "pt": "No nosso Ginásio só usamos Pokémon do tipo Planta.\nPor quê? A gente também usa eles para fazer arranjos de flores!"
+  },
+  "firered-leafgreen.CeladonCity_Gym_Text_LoriIntro": {
+    "en": "Pleased to meet you. My hobby is POKéMON training.",
+    "pt": "Prazer em conhecê-lo. Meu passatempo é treinar Pokémon."
+  },
+  "firered-leafgreen.CeladonCity_Gym_Text_LoriDefeat": {
+    "en": "Oh! Splendid!",
+    "pt": "Oh! Esplêndido!"
+  },
+  "firered-leafgreen.CeladonCity_Gym_Text_LoriPostBattle": {
+    "en": "I have a blind date coming up. I have to learn to be polite, especially if I have to battle.",
+    "pt": "Tenho um encontro às cegas chegando. Preciso aprender a ser educada, principalmente se tiver que batalhar."
+  },
+  "firered-leafgreen.SaffronCity_Gym_Text_JohanIntro": {
+    "en": "Does our unseen power scare you?",
+    "pt": "Nosso poder invisível te assusta?"
+  },
+  "firered-leafgreen.SaffronCity_Gym_Text_JohanDefeat": {
+    "en": "I never foresaw this!",
+    "pt": "Eu nunca previ isso!"
+  },
+  "firered-leafgreen.SaffronCity_Gym_Text_JohanPostBattle": {
+    "en": "PSYCHIC POKéMON fear only ghosts and bugs!",
+    "pt": "Pokémon Psíquicos só temem fantasmas e insetos!"
+  },
+  "firered-leafgreen.SaffronCity_Gym_Text_TyronIntro": {
+    "en": "You understand, don't you?\nThat power alone isn't enough to win in the world of POKéMON?",
+    "pt": "Você entende, não entende?\nQue só poder não basta para vencer no mundo dos Pokémon?"
+  },
+  "firered-leafgreen.SaffronCity_Gym_Text_TyronDefeat": {
+    "en": "I don't believe this!",
+    "pt": "Não acredito nisso!"
+  },
+  "firered-leafgreen.SaffronCity_Gym_Text_TyronPostBattle": {
+    "en": "SABRINA just wiped out the KARATE MASTER next door.",
+    "pt": "A Sabrina acabou de arrasar o Mestre do Caratê aqui do lado."
+  },
+  "firered-leafgreen.SaffronCity_Gym_Text_CameronIntro": {
+    "en": "SABRINA is young, but she's also our highly skilled LEADER.\nYou won't reach her easily!",
+    "pt": "A Sabrina é jovem, mas também é a nossa Líder muito habilidosa.\nVocê não vai chegar até ela tão fácil!"
+  },
+  "firered-leafgreen.SaffronCity_Gym_Text_CameronDefeat": {
+    "en": "Ow! Down and out!",
+    "pt": "Ai! Nocauteado!"
+  },
+  "firered-leafgreen.SaffronCity_Gym_Text_CameronPostBattle": {
+    "en": "There used to be two POKéMON GYMS in SAFFRON.\nThe FIGHTING DOJO next door lost its GYM status, though.\nWe simply creamed them when we decided to have just one GYM.",
+    "pt": "Antes havia dois Ginásios Pokémon em Saffron.\nMas o Dojo de Luta aqui do lado perdeu o status de Ginásio.\nA gente simplesmente acabou com eles quando decidimos ter um só Ginásio."
+  },
+  "firered-leafgreen.SaffronCity_Gym_Text_PrestonIntro": {
+    "en": "SAFFRON POKéMON GYM is famous for training psychics.\nYou want to see SABRINA, don't you? I can tell!",
+    "pt": "O Ginásio Pokémon de Saffron é famoso por treinar médiuns.\nVocê quer ver a Sabrina, não quer? Dá para perceber!"
+  },
+  "firered-leafgreen.SaffronCity_Gym_Text_PrestonDefeat": {
+    "en": "Arrrgh!",
+    "pt": "Aaargh!"
+  },
+  "firered-leafgreen.SaffronCity_Gym_Text_PrestonPostBattle": {
+    "en": "That's right! I used telepathy to read your mind!",
+    "pt": "Isso mesmo! Usei telepatia para ler sua mente!"
+  },
+  "firered-leafgreen.FuchsiaCity_Gym_Text_KirkIntro": {
+    "en": "I was a magician once upon a time.\nBut I dreamt of becoming a ninja, so I joined this GYM.",
+    "pt": "Eu já fui mágico, há muito tempo.\nMas sonhava em virar ninja, então entrei para este Ginásio."
+  },
+  "firered-leafgreen.FuchsiaCity_Gym_Text_KirkDefeat": {
+    "en": "I'm done for!",
+    "pt": "Estou acabado!"
+  },
+  "firered-leafgreen.FuchsiaCity_Gym_Text_KirkPostBattle": {
+    "en": "Even though I've lost, I will keep training according to the teachings of KOGA, my ninja master.",
+    "pt": "Mesmo tendo perdido, vou continuar treinando segundo os ensinamentos do Koga, meu mestre ninja."
+  },
+  "firered-leafgreen.FuchsiaCity_Gym_Text_ShawnIntro": {
+    "en": "Master KOGA comes from a long line of ninjas.\nWhat did you descend from?",
+    "pt": "O Mestre Koga vem de uma longa linhagem de ninjas.\nE você, descende de quê?"
+  },
+  "firered-leafgreen.FuchsiaCity_Gym_Text_ShawnDefeat": {
+    "en": "You're more skilled than I'd thought!",
+    "pt": "Você é mais habilidoso do que eu pensava!"
+  },
+  "firered-leafgreen.FuchsiaCity_Gym_Text_ShawnPostBattle": {
+    "en": "Where there is light, there is shadow!\nLight and shadow! Which do you choose?",
+    "pt": "Onde há luz, há sombra!\nLuz e sombra! Qual você escolhe?"
+  },
+  "firered-leafgreen.FuchsiaCity_Gym_Text_KaydenIntro": {
+    "en": "Strength isn't the key for POKéMON. Do you understand this?\nPOKéMON is about strategy!\nI'll show you how strategy can beat brute strength.",
+    "pt": "Força não é o segredo dos Pokémon. Você entende isso?\nPokémon é estratégia!\nVou te mostrar como a estratégia vence a força bruta."
+  },
+  "firered-leafgreen.FuchsiaCity_Gym_Text_KaydenDefeat": {
+    "en": "What? Extraordinary!",
+    "pt": "O quê? Extraordinário!"
+  },
+  "firered-leafgreen.FuchsiaCity_Gym_Text_KaydenPostBattle": {
+    "en": "So, you mix brawn with brains? Good strategy!\nThat's remarkable for a child TRAINER.",
+    "pt": "Então você combina músculos com cérebro? Boa estratégia!\nIsso é notável para um Treinador criança."
+  },
+  "firered-leafgreen.FuchsiaCity_Gym_Text_NateIntro": {
+    "en": "Let's see you beat my special techniques!",
+    "pt": "Quero ver você vencer minhas técnicas especiais!"
+  },
+  "firered-leafgreen.FuchsiaCity_Gym_Text_NateDefeat": {
+    "en": "You had me fooled!",
+    "pt": "Você me enganou direitinho!"
+  },
+  "firered-leafgreen.FuchsiaCity_Gym_Text_NatePostBattle": {
+    "en": "I like poison and sleep techniques, as they linger after battle!",
+    "pt": "Eu gosto de técnicas de veneno e de sono, porque elas continuam fazendo efeito depois da batalha!"
+  },
+  "firered-leafgreen.FuchsiaCity_Gym_Text_PhilIntro": {
+    "en": "Stop right there!\nThe famed invisible walls of FUCHSIA GYM have you frustrated?",
+    "pt": "Parado aí!\nAs famosas paredes invisíveis do Ginásio de Fuchsia estão te deixando frustrado?"
+  },
+  "firered-leafgreen.FuchsiaCity_Gym_Text_PhilDefeat": {
+    "en": "Whoa! You've got it!",
+    "pt": "Uau! Você pegou o jeito!"
+  },
+  "firered-leafgreen.FuchsiaCity_Gym_Text_PhilPostBattle": {
+    "en": "You impressed me! Here's a hint!\nLook very closely for gaps in the invisible walls!",
+    "pt": "Você me impressionou! Aqui vai uma dica!\nProcure com muita atenção as brechas nas paredes invisíveis!"
+  },
+  "firered-leafgreen.FuchsiaCity_Gym_Text_EdgarIntro": {
+    "en": "I also study the way of the ninja with Master KOGA!\nNinja have a long history of using animals!",
+    "pt": "Eu também estudo o caminho ninja com o Mestre Koga!\nOs ninjas têm uma longa história de uso de animais!"
+  },
+  "firered-leafgreen.FuchsiaCity_Gym_Text_EdgarDefeat": {
+    "en": "Awoo!",
+    "pt": "Auuu!"
+  },
+  "firered-leafgreen.FuchsiaCity_Gym_Text_EdgarPostBattle": {
+    "en": "I still have much to learn.",
+    "pt": "Ainda tenho muito a aprender."
+  },
+  "firered-leafgreen.ViridianCity_Gym_Text_JasonIntro": {
+    "en": "POKéMON and I, we make wonderful music together!",
+    "pt": "Eu e meus Pokémon fazemos uma música maravilhosa juntos!"
+  },
+  "firered-leafgreen.ViridianCity_Gym_Text_JasonDefeat": {
+    "en": "You are in perfect harmony!",
+    "pt": "Você está em perfeita harmonia!"
+  },
+  "firered-leafgreen.ViridianCity_Gym_Text_JasonPostBattle": {
+    "en": "Do you know the identity of our GYM LEADER?",
+    "pt": "Você sabe quem é o nosso Líder de Ginásio?"
+  },
+  "firered-leafgreen.ViridianCity_Gym_Text_ColeIntro": {
+    "en": "Your POKéMON will cower at the crack of my whip!",
+    "pt": "Seus Pokémon vão se encolher com o estalo do meu chicote!"
+  },
+  "firered-leafgreen.ViridianCity_Gym_Text_ColeDefeat": {
+    "en": "Yowch! Whiplash!",
+    "pt": "Ai! Chicotada!"
+  },
+  "firered-leafgreen.ViridianCity_Gym_Text_ColePostBattle": {
+    "en": "Wait! I was just careless!",
+    "pt": "Espera! Eu só me descuidei!"
+  },
+  "firered-leafgreen.ViridianCity_Gym_Text_AtsushiIntro": {
+    "en": "Rrrroar! I'm working myself into a rage!",
+    "pt": "Rrrroar! Estou me enchendo de fúria!"
+  },
+  "firered-leafgreen.ViridianCity_Gym_Text_AtsushiDefeat": {
+    "en": "Wargh!",
+    "pt": "Uargh!"
+  },
+  "firered-leafgreen.ViridianCity_Gym_Text_AtsushiPostBattle": {
+    "en": "I'm still not worthy!",
+    "pt": "Ainda não sou digno!"
+  },
+  "firered-leafgreen.ViridianCity_Gym_Text_KiyoIntro": {
+    "en": "Karate is the ultimate form of martial arts!",
+    "pt": "O caratê é a forma suprema de arte marcial!"
+  },
+  "firered-leafgreen.ViridianCity_Gym_Text_KiyoDefeat": {
+    "en": "Aiyah!",
+    "pt": "Aiyah!"
+  },
+  "firered-leafgreen.ViridianCity_Gym_Text_KiyoPostBattle": {
+    "en": "If my POKéMON were as good at karate as I…",
+    "pt": "Se os meus Pokémon fossem tão bons no caratê quanto eu…"
+  },
+  "firered-leafgreen.ViridianCity_Gym_Text_TakashiIntro": {
+    "en": "I'm the KARATE KING! Your fate rests with me!",
+    "pt": "Eu sou o Rei do Caratê! Seu destino está nas minhas mãos!"
+  },
+  "firered-leafgreen.ViridianCity_Gym_Text_TakashiDefeat": {
+    "en": "Ayah!",
+    "pt": "Ayah!"
+  },
+  "firered-leafgreen.ViridianCity_Gym_Text_TakashiPostBattle": {
+    "en": "The POKéMON LEAGUE? You? Don't get cocky!",
+    "pt": "A Liga Pokémon? Você? Não fique se achando!"
+  },
+  "firered-leafgreen.ViridianCity_Gym_Text_GiovanniIntro": {
+    "en": "Fwahahaha! Welcome to my hideout!\nIt shall be so until I can restore TEAM ROCKET to its former glory.\nBut, you have found me again. So be it. This time, I'm not holding back!\nOnce more, you shall face GIOVANNI, the greatest TRAINER!",
+    "pt": "Fwahahaha! Bem-vindo ao meu esconderijo!\nAssim será até que eu devolva a Equipe Rocket à sua antiga glória.\nMas você me encontrou de novo. Que seja. Desta vez, não vou me segurar!\nMais uma vez, você vai enfrentar Giovanni, o maior dos Treinadores!"
+  },
+  "firered-leafgreen.ViridianCity_Gym_Text_GiovanniDefeat": {
+    "en": "Ha! That was a truly intense fight. You have won!\nAs proof, here is the EARTHBADGE!",
+    "pt": "Ha! Essa foi uma luta realmente intensa. Você venceu!\nComo prova, aqui está a Earth Badge!"
+  },
+  "firered-leafgreen.ViridianCity_Gym_Text_GiovanniPostBattle": {
+    "en": "Having lost in this fashion, I can't face my followers. I have betrayed their trust.\nAs of today, TEAM ROCKET is finished forever!\nAs for myself, I shall dedicate my life to training again.\nLet us meet again someday! Farewell!",
+    "pt": "Tendo perdido desta maneira, não consigo encarar meus seguidores. Traí a confiança deles.\nA partir de hoje, a Equipe Rocket está acabada para sempre!\nQuanto a mim, vou dedicar minha vida a treinar outra vez.\nQue nos encontremos de novo algum dia! Adeus!"
+  },
+  "firered-leafgreen.ViridianCity_Gym_Text_SamuelIntro": {
+    "en": "VIRIDIAN GYM was closed for a long time.\nBut now, our LEADER is back!",
+    "pt": "O Ginásio de Viridian ficou fechado por muito tempo.\nMas agora o nosso Líder voltou!"
+  },
+  "firered-leafgreen.ViridianCity_Gym_Text_SamuelDefeat": {
+    "en": "I was beaten?",
+    "pt": "Eu perdi?"
+  },
+  "firered-leafgreen.ViridianCity_Gym_Text_SamuelPostBattle": {
+    "en": "You can go on to the POKéMON LEAGUE only by defeating our GYM LEADER!",
+    "pt": "Você só pode seguir para a Liga Pokémon se derrotar o nosso Líder de Ginásio!"
+  },
+  "firered-leafgreen.ViridianCity_Gym_Text_YujiIntro": {
+    "en": "Heh! You must be running out of steam by now!",
+    "pt": "Heh! Você já deve estar perdendo o fôlego!"
+  },
+  "firered-leafgreen.ViridianCity_Gym_Text_YujiDefeat": {
+    "en": "I ran out of gas!",
+    "pt": "Fiquei sem gás!"
+  },
+  "firered-leafgreen.ViridianCity_Gym_Text_YujiPostBattle": {
+    "en": "You'll need power to keep up with our GYM LEADER.",
+    "pt": "Você vai precisar de força para acompanhar o nosso Líder de Ginásio."
+  },
+  "firered-leafgreen.ViridianCity_Gym_Text_WarrenIntro": {
+    "en": "The truly talented win with style.",
+    "pt": "Os talentosos de verdade vencem com estilo."
+  },
+  "firered-leafgreen.ViridianCity_Gym_Text_WarrenDefeat": {
+    "en": "I lost my grip!",
+    "pt": "Perdi o controle!"
+  },
+  "firered-leafgreen.ViridianCity_Gym_Text_WarrenPostBattle": {
+    "en": "The LEADER will scold me for losing this way…",
+    "pt": "O Líder vai me dar bronca por perder desse jeito…"
+  },
+  "firered-leafgreen.CeladonCity_Gym_Text_MaryIntro": {
+    "en": "Welcome to CELADON GYM!\nYou'd better not underestimate the nice ladies here.",
+    "pt": "Bem-vindo ao Ginásio de Celadon!\nÉ melhor não subestimar as moças gentis daqui."
+  },
+  "firered-leafgreen.CeladonCity_Gym_Text_MaryDefeat": {
+    "en": "Oh! Beaten!",
+    "pt": "Oh! Derrotada!"
+  },
+  "firered-leafgreen.CeladonCity_Gym_Text_MaryPostBattle": {
+    "en": "I didn't bring my best POKéMON. Wait until next time!",
+    "pt": "Eu não trouxe meus melhores Pokémon. Espere só a próxima vez!"
+  },
+  "firered-leafgreen.PokemonLeague_LoreleisRoom_Text_Defeat": {
+    "en": "…Things shouldn't be this way!",
+    "pt": "…As coisas não deviam ser assim!"
+  },
+  "firered-leafgreen.PokemonLeague_LoreleisRoom_Text_Intro": {
+    "en": "Welcome to the POKéMON LEAGUE.\nI am LORELEI of the ELITE FOUR.\nNo one can best me when it comes to icy POKéMON.\nFreezing moves are powerful.\nYour POKéMON will be at my mercy when they are frozen solid.\nHahaha! Are you ready?",
+    "pt": "Bem-vindo à Liga Pokémon.\nEu sou Lorelei, da Elite dos Quatro.\nNinguém me supera quando o assunto é Pokémon de gelo.\nGolpes congelantes são poderosos.\nSeus Pokémon vão ficar à minha mercê quando estiverem congelados.\nHahaha! Está pronto?"
+  },
+  "firered-leafgreen.PokemonLeague_LoreleisRoom_Text_PostBattle": {
+    "en": "You're better than I thought. Go on ahead.\nYou only got a taste of the POKéMON LEAGUE's power.",
+    "pt": "Você é melhor do que eu pensava. Pode seguir em frente.\nVocê só provou um gostinho do poder da Liga Pokémon."
+  },
+  "firered-leafgreen.PokemonLeague_BrunosRoom_Text_Defeat": {
+    "en": "Why? How could I lose?",
+    "pt": "Por quê? Como eu pude perder?"
+  },
+  "firered-leafgreen.PokemonLeague_BrunosRoom_Text_Intro": {
+    "en": "I am BRUNO of the ELITE FOUR!\nThrough rigorous training, people and POKéMON can become stronger without limit.\nI've lived and trained with my fighting POKéMON! And that will never change!\n{PLAYER}!\nWe will grind you down with our superior power!\nHoo hah!",
+    "pt": "Eu sou Bruno, da Elite dos Quatro!\nCom treino rigoroso, pessoas e Pokémon podem ficar mais fortes sem limite.\nEu vivi e treinei com meus Pokémon lutadores! E isso nunca vai mudar!\n{PLAYER}!\nVamos te esmagar com o nosso poder superior!\nHoo hah!"
+  },
+  "firered-leafgreen.PokemonLeague_BrunosRoom_Text_PostBattle": {
+    "en": "My job is done. Go face your next challenge.",
+    "pt": "Meu trabalho está feito. Vá enfrentar o seu próximo desafio."
+  },
+  "firered-leafgreen.PokemonLeague_AgathasRoom_Text_Defeat": {
+    "en": "Oh, my! You're something special, child!",
+    "pt": "Ora, ora! Você é alguém especial, criança!"
+  },
+  "firered-leafgreen.PokemonLeague_AgathasRoom_Text_Intro": {
+    "en": "I am AGATHA of the ELITE FOUR.\nI hear OAK's taken a lot of interest in you, child.\nThat old duff was once tough and handsome.\nBut that was decades ago. He's a shadow of his former self.\nNow he just wants to fiddle with his POKéDEX.\nHe's wrong. POKéMON are for battling!\n{PLAYER}! I'll show you how a real TRAINER battles!",
+    "pt": "Eu sou Agatha, da Elite dos Quatro.\nOuvi dizer que o Oak se interessou muito por você, criança.\nAquele velho caduco já foi forte e bonitão.\nMas isso foi há décadas. Hoje ele é uma sombra do que já foi.\nAgora ele só quer mexer na Pokédex dele.\nEle está errado. Pokémon são para batalhar!\n{PLAYER}! Vou te mostrar como um Treinador de verdade batalha!"
+  },
+  "firered-leafgreen.PokemonLeague_AgathasRoom_Text_PostBattle": {
+    "en": "You win!\nI see what the old duff sees in you now.\nI have nothing else to say. Run along now, child!",
+    "pt": "Você venceu!\nAgora entendo o que o velho caduco vê em você.\nNão tenho mais nada a dizer. Pode ir, criança!"
+  },
+  "firered-leafgreen.PokemonLeague_LancesRoom_Text_Defeat": {
+    "en": "That's it!\nI hate to admit it, but you are a POKéMON master!",
+    "pt": "É isso!\nDetesto admitir, mas você é um mestre Pokémon!"
+  },
+  "firered-leafgreen.PokemonLeague_LancesRoom_Text_Intro": {
+    "en": "Ah! I've heard about you, {PLAYER}!\nI lead the ELITE FOUR.\nYou can call me LANCE the dragon TRAINER.\nYou know that dragons are mythical POKéMON.\nThey're hard to catch and raise, but their powers are superior.\nThey're virtually indestructible. There's no being clever with them.\nWell, are you ready to lose?\nYour LEAGUE challenge ends with me, {PLAYER}!",
+    "pt": "Ah! Ouvi falar de você, {PLAYER}!\nEu lidero a Elite dos Quatro.\nPode me chamar de Lance, o Treinador de dragões.\nVocê sabe que os dragões são Pokémon místicos.\nSão difíceis de capturar e de criar, mas seus poderes são superiores.\nSão praticamente indestrutíveis. Não adianta tentar ser esperto com eles.\nEntão, está pronto para perder?\nSeu desafio da Liga termina comigo, {PLAYER}!"
+  },
+  "firered-leafgreen.PokemonLeague_LancesRoom_Text_PostBattle": {
+    "en": "I still can't believe my dragons lost to you, {PLAYER}.\nYou are now the POKéMON LEAGUE CHAMPION!\n…Or, you would have been, but you have one more challenge left.\nThere is one more TRAINER to face! His name is…\n{RIVAL}!\nHe beat the ELITE FOUR before you.\nHe is the real POKéMON LEAGUE CHAMPION.",
+    "pt": "Ainda não consigo acreditar que meus dragões perderam para você, {PLAYER}.\nAgora você é o Campeão da Liga Pokémon!\n…Ou seria, mas ainda resta mais um desafio.\nHá mais um Treinador para enfrentar! O nome dele é…\n{RIVAL}!\nEle venceu a Elite dos Quatro antes de você.\nEle é o verdadeiro Campeão da Liga Pokémon."
+  },
+  "firered-leafgreen.PewterCity_Gym_Text_BrockIntro": {
+    "en": "So, you're here. I'm BROCK. I'm PEWTER's GYM LEADER.\nMy rock-hard willpower is evident even in my POKéMON.\nMy POKéMON are all rock hard, and have true-grit determination.\nThat's right - my POKéMON are all the ROCK type!\nFuhaha! You're going to challenge me knowing that you'll lose?\nThat's the TRAINER's honor that compels you to challenge me.\nFine, then! Show me your best!",
+    "pt": "Então você chegou. Eu sou o Brock. Sou o Líder do Ginásio de Pewter.\nMinha força de vontade dura como pedra fica evidente até nos meus Pokémon.\nMeus Pokémon são todos duros como rocha e têm uma determinação inabalável.\nIsso mesmo: meus Pokémon são todos do tipo Pedra!\nFuhaha! Você vai me desafiar sabendo que vai perder?\nÉ a honra de Treinador que te obriga a me desafiar.\nPois bem! Mostre o seu melhor!"
+  },
+  "firered-leafgreen.PewterCity_Gym_Text_BrockDefeat": {
+    "en": "I took you for granted, and so I lost.\nAs proof of your victory, I confer on you this…the official POKéMON LEAGUE BOULDERBADGE.\n{PLAYER} received the BOULDERBADGE from BROCK!\nJust having the BOULDERBADGE makes your POKéMON more powerful.\nIt also enables the use of the move FLASH outside of battle.\nOf course, a POKéMON must know the move FLASH to use it.",
+    "pt": "Subestimei você, e por isso perdi.\nComo prova da sua vitória, eu te concedo isto… a Boulder Badge oficial da Liga Pokémon.\n{PLAYER} recebeu a Boulder Badge do Brock!\nSó de ter a Boulder Badge, seus Pokémon ficam mais poderosos.\nEla também permite usar o golpe Flash fora de batalha.\nClaro, um Pokémon precisa conhecer o golpe Flash para usá-lo."
+  },
+  "firered-leafgreen.PewterCity_Gym_Text_BrockPostBattle": {
+    "en": "There are all kinds of TRAINERS in this huge world of ours.\nYou appear to be very gifted as a POKéMON TRAINER.\nSo let me make a suggestion.\nGo to the GYM in CERULEAN and test your abilities.",
+    "pt": "Existem todo tipo de Treinadores neste nosso mundo enorme.\nVocê parece ter muito talento como Treinador Pokémon.\nEntão deixa eu te dar uma sugestão.\nVá ao Ginásio de Cerulean e teste as suas habilidades."
+  },
+  "firered-leafgreen.CeruleanCity_Gym_Text_MistyIntro": {
+    "en": "Hi, you're a new face!\nOnly those TRAINERS who have a policy about POKéMON can turn pro.\nWhat is your approach when you catch and train POKéMON?\nMy policy is an all-out offensive with WATER-type POKéMON!",
+    "pt": "Oi, você é um rosto novo!\nSó os Treinadores que têm uma filosofia sobre Pokémon conseguem virar profissionais.\nQual é a sua abordagem quando captura e treina Pokémon?\nA minha filosofia é ataque total com Pokémon do tipo Água!"
+  },
+  "firered-leafgreen.CeruleanCity_Gym_Text_MistyDefeat": {
+    "en": "Wow! You're too much!\nAll right!\nYou can have the CASCADEBADGE to show you beat me.",
+    "pt": "Uau! Você é demais!\nTudo bem!\nPode ficar com a Cascade Badge para mostrar que me venceu."
+  },
+  "firered-leafgreen.CeruleanCity_Gym_Text_ExplainTM03": {
+    "en": "TM03 teaches WATER PULSE.\nUse it on an aquatic POKéMON!",
+    "pt": "A TM03 ensina Water Pulse.\nUse num Pokémon aquático!"
+  },
+  "firered-leafgreen.VermilionCity_Gym_Text_LtSurgeIntro": {
+    "en": "Hey, kid! What do you think you're doing here?\nYou won't live long in combat! Not with your puny power!\nI tell you, kid, electric POKéMON saved me during the war!\nThey zapped my enemies into paralysis!\nThe same as I'll do to you!",
+    "pt": "Ei, garoto! O que você pensa que está fazendo aqui?\nVocê não duraria muito em combate! Não com esse poder minúsculo!\nVou te contar, garoto, os Pokémon elétricos salvaram a minha pele na guerra!\nEles deixavam meus inimigos paralisados com choques!\nO mesmo que vou fazer com você!"
+  },
+  "firered-leafgreen.VermilionCity_Gym_Text_LtSurgeDefeat": {
+    "en": "Now that's a shocker!\nYou're the real deal, kid!\nFine, then, take the THUNDERBADGE!",
+    "pt": "Essa foi chocante!\nVocê é bom de verdade, garoto!\nPois bem, pegue a Thunder Badge!"
+  },
+  "firered-leafgreen.VermilionCity_Gym_Text_LtSurgePostBattle": {
+    "en": "A little word of advice, kid!\nElectricity is sure powerful!\nBut, it's useless against GROUND- type POKéMON!",
+    "pt": "Um pequeno conselho, garoto!\nA eletricidade é muito poderosa!\nMas é inútil contra Pokémon do tipo Terrestre!"
+  },
+  "firered-leafgreen.CeladonCity_Gym_Text_ErikaIntro": {
+    "en": "Hello… Lovely weather, isn't it? It's so pleasant…\n…Oh, dear… I must have dozed off. Welcome.\nMy name is ERIKA. I am the LEADER of CELADON GYM.\nI am a student of the art of flower arranging.\nMy POKéMON are solely of the GRASS type.\n…Oh, I'm sorry, I had no idea that you wished to challenge me.\nVery well, but I shall not lose.",
+    "pt": "Olá… Que tempo agradável, não acha? Está tão gostoso…\n…Ah, minha nossa… Acho que cochilei. Seja bem-vindo.\nMeu nome é Erika. Sou a Líder do Ginásio de Celadon.\nSou estudante da arte dos arranjos de flores.\nMeus Pokémon são exclusivamente do tipo Planta.\n…Ah, me desculpe, eu não fazia ideia de que você queria me desafiar.\nMuito bem, mas eu não vou perder."
+  },
+  "firered-leafgreen.CeladonCity_Gym_Text_ErikaDefeat": {
+    "en": "Oh! I concede defeat. You are remarkably strong.\nI must confer on you the RAINBOWBADGE.",
+    "pt": "Oh! Admito a derrota. Você é extraordinariamente forte.\nDevo te conceder a Rainbow Badge."
+  },
+  "firered-leafgreen.CeladonCity_Gym_Text_ErikaPostBattle": {
+    "en": "You are cataloging POKéMON? I must say I'm impressed.\nI would never collect POKéMON if they were unattractive.",
+    "pt": "Você está catalogando Pokémon? Devo dizer que estou impressionada.\nEu jamais colecionaria Pokémon que não fossem bonitos."
+  },
+  "firered-leafgreen.FuchsiaCity_Gym_Text_KogaIntro": {
+    "en": "KOGA: Fwahahaha!\nA mere child like you dares to challenge me?\nThe very idea makes me shiver with mirth!\nVery well, I shall show you true terror as a ninja master.\nPoison brings steady doom. Sleep renders foes helpless.\nDespair to the creeping horror of POISON-type POKéMON!",
+    "pt": "Koga: Fwahahaha!\nUma mera criança como você ousa me desafiar?\nSó a ideia já me faz tremer de tanto rir!\nMuito bem, vou te mostrar o verdadeiro terror como mestre ninja.\nO veneno traz a ruína aos poucos. O sono deixa os oponentes indefesos.\nDesespere-se diante do horror rastejante dos Pokémon do tipo Venenoso!"
+  },
+  "firered-leafgreen.FuchsiaCity_Gym_Text_KogaDefeat": {
+    "en": "Humph! You have proven your worth!\nHere! Take the SOULBADGE!",
+    "pt": "Hunf! Você provou o seu valor!\nAqui! Pegue a Soul Badge!"
+  },
+  "firered-leafgreen.FuchsiaCity_Gym_Text_KogaPostBattle": {
+    "en": "When afflicted by TOXIC, a POKéMON suffers more and more.\nIt suffers worsening damage as the battle wears on!\nIt will surely terrorize foes!",
+    "pt": "Quando sofre com Toxic, um Pokémon sofre cada vez mais.\nO dano piora conforme a batalha avança!\nCom certeza vai aterrorizar seus oponentes!"
+  },
+  "firered-leafgreen.CinnabarIsland_Gym_Text_BlaineIntro": {
+    "en": "Hah!\nI am BLAINE, the red-hot LEADER of CINNABAR GYM!\nMy fiery POKéMON are all rough and ready with intense heat!\nThey incinerate all challengers!\nHah! You better have BURN HEAL!",
+    "pt": "Hah!\nEu sou o Blaine, o Líder escaldante do Ginásio de Cinnabar!\nMeus Pokémon flamejantes estão prontos para tudo com seu calor intenso!\nEles incineram todos os desafiantes!\nHah! É bom você ter Burn Heal!"
+  },
+  "firered-leafgreen.CinnabarIsland_Gym_Text_BlaineDefeat": {
+    "en": "I have burned down to nothing! Not even ashes remain!\nYou have earned the VOLCANOBADGE.",
+    "pt": "Queimei até não sobrar nada! Nem as cinzas restaram!\nVocê conquistou a Volcano Badge."
+  },
+  "firered-leafgreen.CinnabarIsland_Gym_Text_BlainePostBattle": {
+    "en": "TM38 contains FIRE BLAST. Teach it to FIRE-type POKéMON.\nVULPIX or CHARMELEON would be ideal for that move.",
+    "pt": "A TM38 contém Fire Blast. Ensine a Pokémon do tipo Fogo.\nVulpix ou Charmeleon seriam ideais para esse golpe."
+  },
+  "firered-leafgreen.SaffronCity_Gym_Text_SabrinaIntro": {
+    "en": "I had a vision of your arrival.\nI have had psychic powers since I was a child.\nIt started when a spoon I carelessly tossed, bent.\nI dislike battling, but if you wish, I will show you my powers!",
+    "pt": "Eu tive uma visão da sua chegada.\nTenho poderes psíquicos desde criança.\nComeçou quando uma colher que joguei sem querer acabou entortando.\nNão gosto de batalhar, mas, se você quiser, vou te mostrar os meus poderes!"
+  },
+  "firered-leafgreen.SaffronCity_Gym_Text_SabrinaDefeat": {
+    "en": "This loss shocks me! But, a loss is a loss.\nI admit, I didn't work hard enough to win.\nYour victory has earned you the MARSHBADGE.",
+    "pt": "Essa derrota me choca! Mas derrota é derrota.\nAdmito que não me esforcei o bastante para vencer.\nSua vitória te rendeu a Marsh Badge."
+  },
+  "firered-leafgreen.SaffronCity_Gym_Text_ExplainTM04": {
+    "en": "TM04 is CALM MIND.\nIt makes the POKéMON concentrate to raise both SP. ATK and SP. DEF.",
+    "pt": "A TM04 é Calm Mind.\nEla faz o Pokémon se concentrar para aumentar o At. Esp. e a Def. Esp."
+  },
+  "firered-leafgreen.VermilionCity_Gym_Text_TuckerIntro": {
+    "en": "When I was in the Army, LT. SURGE was my strict CO.\nHe was a hard taskmaster.",
+    "pt": "Quando eu estava no Exército, o Lt. Surge era meu comandante rigoroso.\nEle era um chefe durão."
+  },
+  "firered-leafgreen.VermilionCity_Gym_Text_TuckerDefeat": {
+    "en": "Stop! You're very good!",
+    "pt": "Pare! Você é muito bom!"
+  },
+  "firered-leafgreen.VermilionCity_Gym_Text_TuckerPostBattle": {
+    "en": "It's not easy opening that door.\nLT. SURGE was always famous for his cautious nature in the Army.",
+    "pt": "Não é fácil abrir aquela porta.\nO Lt. Surge sempre foi famoso no Exército por ser cauteloso."
+  },
+  "firered-leafgreen.PokemonLeague_ChampionsRoom_Text_Defeat": {
+    "en": "NO! That can't be! You beat me at my best!\nAfter all that work to become the LEAGUE CHAMP?\nMy reign is over already? It's not fair!",
+    "pt": "NÃO! Não pode ser! Você me venceu no meu auge!\nDepois de todo aquele esforço para virar o Campeão da Liga?\nMeu reinado já acabou? Não é justo!"
+  },
+  "firered-leafgreen.PokemonLeague_ChampionsRoom_Text_Intro": {
+    "en": "{RIVAL}: Hey, {PLAYER}!\nI was looking forward to seeing you, {PLAYER}.\nMy rival should be strong to keep me sharp.\nWhile working on my POKéDEX, I looked all over for POKéMON.\nNot only that, I assembled teams that would beat any POKéMON type.\nAnd now…\nI'm the POKéMON LEAGUE CHAMPION!\n{PLAYER}! Do you know what that means?\nI'll tell you.\nI am the most powerful TRAINER in the world!",
+    "pt": "{RIVAL}: Ei, {PLAYER}!\nEu estava ansioso para te ver, {PLAYER}.\nMeu rival precisa ser forte para me manter afiado.\nEnquanto trabalhava na minha Pokédex, procurei Pokémon por toda parte.\nE não só isso: montei equipes capazes de vencer qualquer tipo de Pokémon.\nE agora…\nEu sou o Campeão da Liga Pokémon!\n{PLAYER}! Sabe o que isso significa?\nEu te digo.\nEu sou o Treinador mais poderoso do mundo!"
+  },
+  "firered-leafgreen.PokemonLeague_ChampionsRoom_Text_PostBattle": {
+    "en": "Why? Why did I lose?\nI never made any mistakes raising my POKéMON…\nDarn it! You're the new POKéMON LEAGUE CHAMPION!\nAlthough I don't like to admit it…",
+    "pt": "Por quê? Por que eu perdi?\nNunca cometi nenhum erro ao criar meus Pokémon…\nDroga! Você é o novo Campeão da Liga Pokémon!\nPor mais que eu não goste de admitir…"
+  },
+  "firered-leafgreen.SaffronCity_Gym_Text_AmandaIntro": {
+    "en": "SABRINA is far younger than I, but she has earned my respect.",
+    "pt": "A Sabrina é bem mais nova que eu, mas conquistou o meu respeito."
+  },
+  "firered-leafgreen.SaffronCity_Gym_Text_AmandaDefeat": {
+    "en": "Not good enough!",
+    "pt": "Não foi o suficiente!"
+  },
+  "firered-leafgreen.SaffronCity_Gym_Text_AmandaPostBattle": {
+    "en": "In a battle of equals, the one with the stronger will wins.\nIf you wish to beat SABRINA, focus and will yourself to victory.",
+    "pt": "Numa batalha entre iguais, vence quem tem a vontade mais forte.\nSe você quer vencer a Sabrina, concentre-se e deseje a vitória com toda a força."
+  },
+  "firered-leafgreen.SaffronCity_Gym_Text_StacyIntro": {
+    "en": "POKéMON take on the appearance of their TRAINERS.\nYour POKéMON must be tough, then!",
+    "pt": "Os Pokémon ficam parecidos com os seus Treinadores.\nEntão os seus Pokémon devem ser durões!"
+  },
+  "firered-leafgreen.SaffronCity_Gym_Text_StacyDefeat": {
+    "en": "I knew it!",
+    "pt": "Eu sabia!"
+  },
+  "firered-leafgreen.SaffronCity_Gym_Text_StacyPostBattle": {
+    "en": "I have much to learn still…\nI must master PSYCHIC and teach it to my POKéMON…",
+    "pt": "Ainda tenho muito a aprender…\nPreciso dominar Psychic e ensiná-lo aos meus Pokémon…"
+  },
+  "firered-leafgreen.SaffronCity_Gym_Text_TashaIntro": {
+    "en": "You and I, our POKéMON shall battle!",
+    "pt": "Você e eu, nossos Pokémon vão batalhar!"
+  },
+  "firered-leafgreen.SaffronCity_Gym_Text_TashaDefeat": {
+    "en": "I lost after all!",
+    "pt": "No fim, eu perdi!"
+  },
+  "firered-leafgreen.SaffronCity_Gym_Text_TashaPostBattle": {
+    "en": "I knew that this was going to take place.",
+    "pt": "Eu sabia que isso ia acontecer."
+  },
+  "firered-leafgreen.PokemonLeague_LoreleisRoom_Text_RematchIntro": {
+    "en": "Welcome to the POKéMON LEAGUE.\nI, LORELEI of the ELITE FOUR, have returned!\nYou know how it goes. No one can best me when it comes to icy POKéMON.\nFreezing moves are powerful.\nYour POKéMON will be at my mercy when they are frozen solid.\nHahaha! Are you ready?",
+    "pt": "Bem-vindo à Liga Pokémon.\nEu, Lorelei da Elite dos Quatro, estou de volta!\nVocê sabe como é. Ninguém me supera quando o assunto é Pokémon de gelo.\nGolpes congelantes são poderosos.\nSeus Pokémon vão ficar à minha mercê quando estiverem congelados.\nHahaha! Está pronto?"
+  },
+  "firered-leafgreen.PokemonLeague_BrunosRoom_Text_RematchIntro": {
+    "en": "I am BRUNO of the ELITE FOUR!\nThrough rigorous training, people and POKéMON can become stronger without limit.\nI've lived and trained with my fighting POKéMON! And that will never change!\n{PLAYER}!\nWe will grind you down with our superior power!\nHoo hah!",
+    "pt": "Eu sou Bruno, da Elite dos Quatro!\nCom treino rigoroso, pessoas e Pokémon podem ficar mais fortes sem limite.\nEu vivi e treinei com meus Pokémon lutadores! E isso nunca vai mudar!\n{PLAYER}!\nVamos te esmagar com o nosso poder superior!\nHoo hah!"
+  },
+  "firered-leafgreen.PokemonLeague_AgathasRoom_Text_RematchIntro": {
+    "en": "I am AGATHA of the ELITE FOUR.\nYou're the child that OAK's taken under his wing, aren't you?\nThat old duff was once tough and handsome.\nBut that was decades ago. He's a shadow of his former self.\nNow he just wants to fiddle with his POKéDEX.\nHe's wrong. POKéMON are for battling!\n{PLAYER}! I'll show you how a real TRAINER battles!",
+    "pt": "Eu sou Agatha, da Elite dos Quatro.\nVocê é a criança que o Oak pôs debaixo da asa, não é?\nAquele velho caduco já foi forte e bonitão.\nMas isso foi há décadas. Hoje ele é uma sombra do que já foi.\nAgora ele só quer mexer na Pokédex dele.\nEle está errado. Pokémon são para batalhar!\n{PLAYER}! Vou te mostrar como um Treinador de verdade batalha!"
+  },
+  "firered-leafgreen.PokemonLeague_LancesRoom_Text_RematchIntro": {
+    "en": "Ah! So, you've returned, {PLAYER}!\nI lead the ELITE FOUR.\nYou can call me LANCE the dragon TRAINER.\nYou know that dragons are mythical POKéMON.\nThey're hard to catch and raise, but their powers are superior.\nThey're virtually indestructible. There's no being clever with them.\nWell, are you ready to lose?\nYour LEAGUE challenge ends with me, {PLAYER}!",
+    "pt": "Ah! Então você voltou, {PLAYER}!\nEu lidero a Elite dos Quatro.\nPode me chamar de Lance, o Treinador de dragões.\nVocê sabe que os dragões são Pokémon místicos.\nSão difíceis de capturar e de criar, mas seus poderes são superiores.\nSão praticamente indestrutíveis. Não adianta tentar ser esperto com eles.\nEntão, está pronto para perder?\nSeu desafio da Liga termina comigo, {PLAYER}!"
+  },
+  "firered-leafgreen.PokemonLeague_ChampionsRoom_Text_RematchIntro": {
+    "en": "{RIVAL}: Hey, {PLAYER}!\nYou came back, {PLAYER}! Hahah, that is so great!\nMy rival should be strong to keep me sharp.\nWhile working on my POKéDEX, I looked all over for POKéMON.\nNot only that, I assembled teams that would beat any POKéMON type.\nAnd now…\nI'm the POKéMON LEAGUE CHAMPION!\n{PLAYER}! Do you know what that means?\nI'll tell you.\nI am the most powerful TRAINER in the world!",
+    "pt": "{RIVAL}: Ei, {PLAYER}!\nVocê voltou, {PLAYER}! Hahah, que demais!\nMeu rival precisa ser forte para me manter afiado.\nEnquanto trabalhava na minha Pokédex, procurei Pokémon por toda parte.\nE não só isso: montei equipes capazes de vencer qualquer tipo de Pokémon.\nE agora…\nEu sou o Campeão da Liga Pokémon!\n{PLAYER}! Sabe o que isso significa?\nEu te digo.\nEu sou o Treinador mais poderoso do mundo!"
+  },
+  "emerald.TRAINER_CLASS_PKMN_TRAINER_1": {
+    "en": "Pokémon Trainer",
+    "pt": "Treinador Pokémon"
+  },
+  "emerald.TRAINER_CLASS_PKMN_TRAINER_2": {
+    "en": "Pokémon Trainer",
+    "pt": "Treinador Pokémon"
+  },
+  "emerald.TRAINER_CLASS_HIKER": {
+    "en": "Hiker",
+    "pt": "Alpinista"
+  },
+  "emerald.TRAINER_CLASS_TEAM_AQUA": {
+    "en": "Team Aqua",
+    "pt": "Equipe Aqua"
+  },
+  "emerald.TRAINER_CLASS_PKMN_BREEDER": {
+    "en": "Pokémon Breeder",
+    "pt": "Criador Pokémon"
+  },
+  "emerald.TRAINER_CLASS_COOLTRAINER": {
+    "en": "Cooltrainer",
+    "pt": "Treinador Ás"
+  },
+  "emerald.TRAINER_CLASS_BIRD_KEEPER": {
+    "en": "Bird Keeper",
+    "pt": "Criador de Pássaros"
+  },
+  "emerald.TRAINER_CLASS_COLLECTOR": {
+    "en": "Collector",
+    "pt": "Colecionador"
+  },
+  "emerald.TRAINER_CLASS_SWIMMER_M": {
+    "en": "Swimmer♂",
+    "pt": "Nadador"
+  },
+  "emerald.TRAINER_CLASS_TEAM_MAGMA": {
+    "en": "Team Magma",
+    "pt": "Equipe Magma"
+  },
+  "emerald.TRAINER_CLASS_EXPERT": {
+    "en": "Expert",
+    "pt": "Especialista"
+  },
+  "emerald.TRAINER_CLASS_AQUA_ADMIN": {
+    "en": "Aqua Admin",
+    "pt": "Admin. da Equipe Aqua"
+  },
+  "emerald.TRAINER_CLASS_BLACK_BELT": {
+    "en": "Black Belt",
+    "pt": "Faixa Preta"
+  },
+  "emerald.TRAINER_CLASS_AQUA_LEADER": {
+    "en": "Aqua Leader",
+    "pt": "Líder da Equipe Aqua"
+  },
+  "emerald.TRAINER_CLASS_HEX_MANIAC": {
+    "en": "Hex Maniac",
+    "pt": "Ocultista"
+  },
+  "emerald.TRAINER_CLASS_AROMA_LADY": {
+    "en": "Aroma Lady",
+    "pt": "Dama Aromática"
+  },
+  "emerald.TRAINER_CLASS_RUIN_MANIAC": {
+    "en": "Ruin Maniac",
+    "pt": "Maníaco por Ruínas"
+  },
+  "emerald.TRAINER_CLASS_INTERVIEWER": {
+    "en": "Interviewer",
+    "pt": "Entrevistador"
+  },
+  "emerald.TRAINER_CLASS_TUBER_F": {
+    "en": "Tuber",
+    "pt": "Criança de Boia"
+  },
+  "emerald.TRAINER_CLASS_TUBER_M": {
+    "en": "Tuber",
+    "pt": "Criança de Boia"
+  },
+  "emerald.TRAINER_CLASS_LADY": {
+    "en": "Lady",
+    "pt": "Dama"
+  },
+  "emerald.TRAINER_CLASS_BEAUTY": {
+    "en": "Beauty",
+    "pt": "Beldade"
+  },
+  "emerald.TRAINER_CLASS_RICH_BOY": {
+    "en": "Rich Boy",
+    "pt": "Menino Rico"
+  },
+  "emerald.TRAINER_CLASS_POKEMANIAC": {
+    "en": "Pokémaniac",
+    "pt": "Pokémaníaco"
+  },
+  "emerald.TRAINER_CLASS_GUITARIST": {
+    "en": "Guitarist",
+    "pt": "Guitarrista"
+  },
+  "emerald.TRAINER_CLASS_KINDLER": {
+    "en": "Kindler",
+    "pt": "Incendiário"
+  },
+  "emerald.TRAINER_CLASS_CAMPER": {
+    "en": "Camper",
+    "pt": "Campista"
+  },
+  "emerald.TRAINER_CLASS_PICNICKER": {
+    "en": "Picnicker",
+    "pt": "Excursionista"
+  },
+  "emerald.TRAINER_CLASS_BUG_MANIAC": {
+    "en": "Bug Maniac",
+    "pt": "Maníaco por Insetos"
+  },
+  "emerald.TRAINER_CLASS_PSYCHIC": {
+    "en": "Psychic",
+    "pt": "Paranormal"
+  },
+  "emerald.TRAINER_CLASS_GENTLEMAN": {
+    "en": "Gentleman",
+    "pt": "Cavalheiro"
+  },
+  "emerald.TRAINER_CLASS_ELITE_FOUR": {
+    "en": "Elite Four",
+    "pt": "Elite dos Quatro"
+  },
+  "emerald.TRAINER_CLASS_LEADER": {
+    "en": "Leader",
+    "pt": "Líder"
+  },
+  "emerald.TRAINER_CLASS_SCHOOL_KID": {
+    "en": "School Kid",
+    "pt": "Estudante"
+  },
+  "emerald.TRAINER_CLASS_SR_AND_JR": {
+    "en": "Sr. and Jr.",
+    "pt": "Sênior e Júnior"
+  },
+  "emerald.TRAINER_CLASS_WINSTRATE": {
+    "en": "Winstrate",
+    "pt": "Winstrate"
+  },
+  "emerald.TRAINER_CLASS_POKEFAN": {
+    "en": "Pokéfan",
+    "pt": "Pokéfã"
+  },
+  "emerald.TRAINER_CLASS_YOUNGSTER": {
+    "en": "Youngster",
+    "pt": "Jovem"
+  },
+  "emerald.TRAINER_CLASS_CHAMPION": {
+    "en": "Champion",
+    "pt": "Campeão"
+  },
+  "emerald.TRAINER_CLASS_FISHERMAN": {
+    "en": "Fisherman",
+    "pt": "Pescador"
+  },
+  "emerald.TRAINER_CLASS_TRIATHLETE": {
+    "en": "Triathlete",
+    "pt": "Triatleta"
+  },
+  "emerald.TRAINER_CLASS_DRAGON_TAMER": {
+    "en": "Dragon Tamer",
+    "pt": "Domador de Dragões"
+  },
+  "emerald.TRAINER_CLASS_NINJA_BOY": {
+    "en": "Ninja Boy",
+    "pt": "Menino Ninja"
+  },
+  "emerald.TRAINER_CLASS_BATTLE_GIRL": {
+    "en": "Battle Girl",
+    "pt": "Lutadora"
+  },
+  "emerald.TRAINER_CLASS_PARASOL_LADY": {
+    "en": "Parasol Lady",
+    "pt": "Dama da Sombrinha"
+  },
+  "emerald.TRAINER_CLASS_SWIMMER_F": {
+    "en": "Swimmer♀",
+    "pt": "Nadadora"
+  },
+  "emerald.TRAINER_CLASS_TWINS": {
+    "en": "Twins",
+    "pt": "Gêmeas"
+  },
+  "emerald.TRAINER_CLASS_SAILOR": {
+    "en": "Sailor",
+    "pt": "Marinheiro"
+  },
+  "emerald.TRAINER_CLASS_COOLTRAINER_2": {
+    "en": "Cooltrainer",
+    "pt": "Treinador Ás"
+  },
+  "emerald.TRAINER_CLASS_MAGMA_ADMIN": {
+    "en": "Magma Admin",
+    "pt": "Admin. da Equipe Magma"
+  },
+  "emerald.TRAINER_CLASS_RIVAL": {
+    "en": "Pokémon Trainer",
+    "pt": "Treinador Pokémon"
+  },
+  "emerald.TRAINER_CLASS_BUG_CATCHER": {
+    "en": "Bug Catcher",
+    "pt": "Caçador de Insetos"
+  },
+  "emerald.TRAINER_CLASS_PKMN_RANGER": {
+    "en": "Pokémon Ranger",
+    "pt": "Patrulheiro Pokémon"
+  },
+  "emerald.TRAINER_CLASS_MAGMA_LEADER": {
+    "en": "Magma Leader",
+    "pt": "Líder da Equipe Magma"
+  },
+  "emerald.TRAINER_CLASS_LASS": {
+    "en": "Lass",
+    "pt": "Moça"
+  },
+  "emerald.TRAINER_CLASS_YOUNG_COUPLE": {
+    "en": "Young Couple",
+    "pt": "Casal Jovem"
+  },
+  "emerald.TRAINER_CLASS_OLD_COUPLE": {
+    "en": "Old Couple",
+    "pt": "Casal de Idosos"
+  },
+  "emerald.TRAINER_CLASS_SIS_AND_BRO": {
+    "en": "Sis and Bro",
+    "pt": "Irmã e Irmão"
+  },
+  "emerald.TRAINER_CLASS_SALON_MAIDEN": {
+    "en": "Salon Maiden",
+    "pt": "Dama do Salão"
+  },
+  "emerald.TRAINER_CLASS_DOME_ACE": {
+    "en": "Dome Ace",
+    "pt": "Ás do Domo"
+  },
+  "emerald.TRAINER_CLASS_PALACE_MAVEN": {
+    "en": "Palace Maven",
+    "pt": "Mestre do Palácio"
+  },
+  "emerald.TRAINER_CLASS_ARENA_TYCOON": {
+    "en": "Arena Tycoon",
+    "pt": "Magnata da Arena"
+  },
+  "emerald.TRAINER_CLASS_FACTORY_HEAD": {
+    "en": "Factory Head",
+    "pt": "Chefe da Fábrica"
+  },
+  "emerald.TRAINER_CLASS_PIKE_QUEEN": {
+    "en": "Pike Queen",
+    "pt": "Rainha do Pike"
+  },
+  "emerald.TRAINER_CLASS_PYRAMID_KING": {
+    "en": "Pyramid King",
+    "pt": "Rei da Pirâmide"
+  },
+  "emerald.TRAINER_CLASS_RS_PROTAG": {
+    "en": "Pokémon Trainer",
+    "pt": "Treinador Pokémon"
+  },
+  "emerald.PetalburgCity_Gym_Text_RandallIntro": {
+    "en": "The ability to attack before the opponent…\nJust that alone puts me at a great advantage, don't you agree?",
+    "pt": "A capacidade de atacar antes do oponente…\nSó isso já me dá uma grande vantagem, não concorda?"
+  },
+  "emerald.PetalburgCity_Gym_Text_RandallDefeat": {
+    "en": "That was a magnificent battle!",
+    "pt": "Foi uma batalha magnífica!"
+  },
+  "emerald.PetalburgCity_Gym_Text_RandallPostBattle": {
+    "en": "Go on to the next room where a new challenge awaits you.\nAt the left is the CONFUSION ROOM.\nThe right door leads to the DEFENSE ROOM.",
+    "pt": "Siga para a próxima sala, onde um novo desafio te espera.\nÀ esquerda fica a Sala da Confusão.\nA porta da direita leva à Sala da Defesa."
+  },
+  "emerald.PetalburgCity_Gym_Text_ParkerIntro": {
+    "en": "This is the CONFUSION ROOM.\nLet me see how well bonded you are with your POKéMON!",
+    "pt": "Esta é a Sala da Confusão.\nQuero ver o quanto você é unido aos seus Pokémon!"
+  },
+  "emerald.PetalburgCity_Gym_Text_ParkerDefeat": {
+    "en": "I couldn't confuse your team enough… You share a strong bond together.",
+    "pt": "Não consegui confundir sua equipe o bastante… Vocês têm um laço forte."
+  },
+  "emerald.PetalburgCity_Gym_Text_ParkerPostBattle": {
+    "en": "The next room is the STRENGTH ROOM. Can you withstand brute force?",
+    "pt": "A próxima sala é a Sala da Força. Você aguenta a força bruta?"
+  },
+  "emerald.PetalburgCity_Gym_Text_GeorgeIntro": {
+    "en": "Just when you think you're going to win, your opponent restores HP…\nCan you just imagine how awful that must feel?\nI'll show you exactly how awful it feels!",
+    "pt": "Quando você acha que vai vencer, o oponente recupera os PS…\nJá imaginou como isso deve ser horrível?\nVou te mostrar exatamente como é horrível!"
+  },
+  "emerald.PetalburgCity_Gym_Text_GeorgeDefeat": {
+    "en": "I couldn't restore HP enough… What ATTACK power…",
+    "pt": "Não consegui recuperar PS o bastante… Que poder de Ataque…"
+  },
+  "emerald.PetalburgCity_Gym_Text_GeorgePostBattle": {
+    "en": "I should have expected no less from our LEADER's kid.\nNo, wait! A TRAINER's abilities are earned only through effort.\nI lost because my own efforts weren't enough.\nGo on! The ONE-HIT KO ROOM is next.",
+    "pt": "Eu não devia esperar menos do filho do nosso Líder.\nNão, espera! As habilidades de um Treinador só vêm com esforço.\nEu perdi porque o meu esforço não foi suficiente.\nVá em frente! A próxima é a Sala do Nocaute de Um Golpe."
+  },
+  "emerald.PetalburgCity_Gym_Text_BerkeIntro": {
+    "en": "I'm not going to take it easy just because you're our LEADER's kid.\nI'll show you how horrid it is for a POKéMON to take a critical hit!",
+    "pt": "Não vou pegar leve só porque você é filho do nosso Líder.\nVou te mostrar como é horrível para um Pokémon levar um acerto crítico!"
+  },
+  "emerald.PetalburgCity_Gym_Text_BerkeDefeat": {
+    "en": "Your power… You're the real deal.",
+    "pt": "Seu poder… Você é bom de verdade."
+  },
+  "emerald.PetalburgCity_Gym_Text_BerkePostBattle": {
+    "en": "Your father really is strong. He's a TRAINER worth my respect.\nAnd, I sense the same glow coming from you as your father.\nI hope that you'll stage a terrific battle with your father!",
+    "pt": "Seu pai é mesmo forte. É um Treinador digno do meu respeito.\nE sinto em você o mesmo brilho do seu pai.\nEspero que você faça uma batalha incrível com ele!"
+  },
+  "emerald.PetalburgCity_Gym_Text_MaryIntro": {
+    "en": "Giggle… This is the ACCURACY ROOM.\nIt's pretty nasty when every attack lands without fail.",
+    "pt": "Hihi… Esta é a Sala da Precisão.\nÉ bem cruel quando todo ataque acerta sem falhar."
+  },
+  "emerald.PetalburgCity_Gym_Text_MaryDefeat": {
+    "en": "You were a cut above me…",
+    "pt": "Você estava um nível acima de mim…"
+  },
+  "emerald.PetalburgCity_Gym_Text_MaryPostBattle": {
+    "en": "There are some even stronger TRAINERS waiting for you.\nThe left is the DEFENSE ROOM, and the right is the RECOVERY ROOM.\nYour POKéMON's ATTACK power will be on trial either way.",
+    "pt": "Há Treinadores ainda mais fortes te esperando.\nÀ esquerda fica a Sala da Defesa, e à direita, a Sala da Recuperação.\nO poder de Ataque dos seus Pokémon vai ser testado de qualquer jeito."
+  },
+  "emerald.PetalburgCity_Gym_Text_AlexiaIntro": {
+    "en": "The higher the DEFENSE, the more reckless I can be in attack.",
+    "pt": "Quanto maior a Defesa, mais imprudente posso ser no ataque."
+  },
+  "emerald.PetalburgCity_Gym_Text_AlexiaDefeat": {
+    "en": "Our defenses weren't enough…",
+    "pt": "Nossas defesas não foram suficientes…"
+  },
+  "emerald.PetalburgCity_Gym_Text_AlexiaPostBattle": {
+    "en": "I think you've taught me a valuable lesson here.\nNow, go on! The left door goes to the STRENGTH ROOM.\nThe right door opens to the ONE-HIT KO ROOM.\nBoth of them have TRAINERS who are skilled at offense.",
+    "pt": "Acho que você me ensinou uma lição valiosa.\nAgora, vá em frente! A porta da esquerda vai para a Sala da Força.\nA porta da direita abre para a Sala do Nocaute de Um Golpe.\nAs duas têm Treinadores habilidosos no ataque."
+  },
+  "emerald.PetalburgCity_Gym_Text_JodyIntro": {
+    "en": "Our GYM LEADER told us to go all out and beat you.\nEven if you happen to be the LEADER's kid!",
+    "pt": "Nosso Líder de Ginásio mandou a gente dar tudo para te vencer.\nMesmo que você seja filho do Líder!"
+  },
+  "emerald.PetalburgCity_Gym_Text_JodyDefeat": {
+    "en": "But… I went all out!",
+    "pt": "Mas… Eu dei tudo de mim!"
+  },
+  "emerald.PetalburgCity_Gym_Text_JodyPostBattle": {
+    "en": "The way you use your POKéMON… It's like your father's style.\nGo on through! The GYM LEADER, your father, is waiting!",
+    "pt": "O jeito como você usa os seus Pokémon… Parece o estilo do seu pai.\nPode passar! O Líder do Ginásio, seu pai, está te esperando!"
+  },
+  "emerald.SootopolisCity_Gym_B1F_Text_DaphneIntro": {
+    "en": "The sight of JUAN conducting a battle…\nThe very beauty of it compelled me to become a TRAINER.",
+    "pt": "Ver o Juan conduzindo uma batalha…\nA beleza disso foi o que me levou a virar Treinadora."
+  },
+  "emerald.SootopolisCity_Gym_B1F_Text_DaphneDefeat": {
+    "en": "You battled with more beauty than I could muster…",
+    "pt": "Você batalhou com mais beleza do que eu consegui…"
+  },
+  "emerald.SootopolisCity_Gym_B1F_Text_DaphnePostBattle": {
+    "en": "The grace you bring to battle is fabulous.\nOh… I'm so fortunate to have found POKéMON.",
+    "pt": "A graça que você traz para a batalha é fabulosa.\nAh… Que sorte a minha ter encontrado os Pokémon."
+  },
+  "emerald.SootopolisCity_Gym_B1F_Text_BriannaIntro": {
+    "en": "Giggle… Your grim look is so charming.",
+    "pt": "Hihi… Essa sua cara séria é tão charmosa."
+  },
+  "emerald.SootopolisCity_Gym_B1F_Text_BriannaDefeat": {
+    "en": "Oh, dear. I went much too easy on you.",
+    "pt": "Ah, minha nossa. Peguei leve demais com você."
+  },
+  "emerald.SootopolisCity_Gym_B1F_Text_BriannaPostBattle": {
+    "en": "You couldn't lay a finger on JUAN, I'm sure. Giggle…",
+    "pt": "Tenho certeza de que você não vai conseguir nem encostar no Juan. Hihi…"
+  },
+  "emerald.SootopolisCity_Gym_B1F_Text_ConnieIntro": {
+    "en": "I should teach you how harsh battles can be.",
+    "pt": "Eu deveria te ensinar como as batalhas podem ser duras."
+  },
+  "emerald.SootopolisCity_Gym_B1F_Text_ConnieDefeat": {
+    "en": "Oh. You're strong.",
+    "pt": "Ah. Você é forte."
+  },
+  "emerald.SootopolisCity_Gym_B1F_Text_ConniePostBattle": {
+    "en": "I'll tell you something good.\nIf you want to reach JUAN, you need to walk on each floor tile once.",
+    "pt": "Vou te contar uma coisa boa.\nSe você quer chegar até o Juan, precisa pisar em cada piso uma única vez."
+  },
+  "emerald.SootopolisCity_Gym_B1F_Text_BridgetIntro": {
+    "en": "The POKéMON GYM of the highest level in the HOENN region…\nThat's the SOOTOPOLIS GYM.",
+    "pt": "O Ginásio Pokémon de nível mais alto da região de Hoenn…\nÉ o Ginásio de Sootopolis."
+  },
+  "emerald.SootopolisCity_Gym_B1F_Text_BridgetDefeat": {
+    "en": "What a high level you are!",
+    "pt": "Que nível alto você tem!"
+  },
+  "emerald.SootopolisCity_Gym_B1F_Text_BridgetPostBattle": {
+    "en": "Rather than being satisfied by being in a strong GYM, I imagine training in other places will make you stronger. But above all, it looks more fun.",
+    "pt": "Em vez de se contentar em estar num Ginásio forte, imagino que treinar em outros lugares vai te deixar mais forte. Mas, acima de tudo, parece mais divertido."
+  },
+  "emerald.SootopolisCity_Gym_B1F_Text_OliviaIntro": {
+    "en": "I train my POKéMON together with JUAN.\nDon't think I'm a pushover.",
+    "pt": "Eu treino meus Pokémon junto com o Juan.\nNão pense que sou fácil."
+  },
+  "emerald.SootopolisCity_Gym_B1F_Text_OliviaDefeat": {
+    "en": "I was beaten…",
+    "pt": "Fui derrotada…"
+  },
+  "emerald.SootopolisCity_Gym_B1F_Text_OliviaPostBattle": {
+    "en": "I think you have potential. Why don't you stay and train with us?",
+    "pt": "Acho que você tem potencial. Por que não fica e treina com a gente?"
+  },
+  "emerald.SootopolisCity_Gym_B1F_Text_TiffanyIntro": {
+    "en": "A graceful glide across the ice while crossing no lines…\nA TRAINER putting on that performance would be elegantly beautiful!",
+    "pt": "Um deslizar gracioso sobre o gelo sem cruzar nenhuma linha…\nUm Treinador fazendo essa apresentação seria de uma beleza elegante!"
+  },
+  "emerald.SootopolisCity_Gym_B1F_Text_TiffanyDefeat": {
+    "en": "Well, excuse me?!",
+    "pt": "Como é que é?!"
+  },
+  "emerald.SootopolisCity_Gym_B1F_Text_TiffanyPostBattle": {
+    "en": "This is really obvious, but how strong you are as a TRAINER has nothing to do with how young or old you are.",
+    "pt": "Pode parecer óbvio, mas a força de um Treinador não tem nada a ver com a idade."
+  },
+  "emerald.DewfordTown_Gym_Text_TakaoIntro": {
+    "en": "Might is right! Come on!",
+    "pt": "Quem tem força tem razão! Vem!"
+  },
+  "emerald.DewfordTown_Gym_Text_TakaoDefeat": {
+    "en": "Not enough power…",
+    "pt": "Faltou força…"
+  },
+  "emerald.DewfordTown_Gym_Text_TakaoPostBattle": {
+    "en": "Your skill overcame my strength! Your technique is commendable!",
+    "pt": "Sua habilidade superou a minha força! Sua técnica é admirável!"
+  },
+  "emerald.MauvilleCity_Gym_Text_KirkIntro": {
+    "en": "My electric soul, it'll shatter your dreams whole, whoa-yeahah!",
+    "pt": "Minha alma elétrica vai despedaçar todos os seus sonhos, uou-yeah!"
+  },
+  "emerald.MauvilleCity_Gym_Text_KirkDefeat": {
+    "en": "That was plugged in, amped up, over-driven electric, man!",
+    "pt": "Isso foi ligado na tomada, amplificado, elétrico no talo, cara!"
+  },
+  "emerald.MauvilleCity_Gym_Text_KirkPostBattle": {
+    "en": "POKéMON and rock, it's all about heart, whoa-yeah!",
+    "pt": "Pokémon e rock, é tudo questão de coração, uou-yeah!"
+  },
+  "emerald.MauvilleCity_Gym_Text_ShawnIntro": {
+    "en": "I trained under WATTSON! There ain't no way I'll lose easily!",
+    "pt": "Eu treinei com o Wattson! Não tem como eu perder fácil!"
+  },
+  "emerald.MauvilleCity_Gym_Text_ShawnDefeat": {
+    "en": "Unplugged and turned off…",
+    "pt": "Desplugado e desligado…"
+  },
+  "emerald.MauvilleCity_Gym_Text_ShawnPostBattle": {
+    "en": "WATTSON, our GYM LEADER, has been around for a long, long time.\nHe was battling even before your daddy was born, that tough coot.",
+    "pt": "O Wattson, nosso Líder de Ginásio, está por aí há muito, muito tempo.\nEle já batalhava antes do seu pai nascer, aquele velho durão."
+  },
+  "emerald.LavaridgeTown_Gym_1F_Text_ColeIntro": {
+    "en": "Owowowowow! Yikes, it's hot!",
+    "pt": "Aiaiaiaiai! Nossa, que quente!"
+  },
+  "emerald.LavaridgeTown_Gym_1F_Text_ColeDefeat": {
+    "en": "I'm blinded by sweat in my eyes…",
+    "pt": "O suor está me cegando…"
+  },
+  "emerald.LavaridgeTown_Gym_1F_Text_ColePostBattle": {
+    "en": "Being buried in hot sand promotes circulation.\nIt's effective for healing pain in your joints.",
+    "pt": "Ficar enterrado na areia quente melhora a circulação.\nÉ ótimo para aliviar dor nas juntas."
+  },
+  "emerald.LavaridgeTown_Gym_B1F_Text_JeffIntro": {
+    "en": "See how the flames blaze wildly? They flare in anticipation of my win!",
+    "pt": "Está vendo como as chamas ardem descontroladas? Elas se agitam já esperando a minha vitória!"
+  },
+  "emerald.LavaridgeTown_Gym_B1F_Text_JeffDefeat": {
+    "en": "Something didn't go right.",
+    "pt": "Alguma coisa deu errado."
+  },
+  "emerald.LavaridgeTown_Gym_B1F_Text_JeffPostBattle": {
+    "en": "Well, so what? I say so what? I can walk on hot coals barefoot!\n…Don't even think about trying it!",
+    "pt": "E daí? Eu digo: e daí? Eu consigo andar descalço em brasas!\n…Nem pense em tentar!"
+  },
+  "emerald.LavaridgeTown_Gym_1F_Text_AxleIntro": {
+    "en": "I'm trying to relieve my stress. Don't come along and stress me out!",
+    "pt": "Estou tentando aliviar o estresse. Não venha me estressar!"
+  },
+  "emerald.LavaridgeTown_Gym_1F_Text_AxleDefeat": {
+    "en": "I hope FLANNERY flames you good!",
+    "pt": "Espero que a Flannery te torre direitinho!"
+  },
+  "emerald.LavaridgeTown_Gym_1F_Text_AxlePostBattle": {
+    "en": "Haaah… Whew…\nIf you spend too much time buried in hot sand, it tuckers you out…",
+    "pt": "Haaah… Ufa…\nFicar tempo demais enterrado na areia quente cansa…"
+  },
+  "emerald.LavaridgeTown_Gym_B1F_Text_JaceIntro": {
+    "en": "Come on, get with it! Let's go before my feelings cool!",
+    "pt": "Vamos, se anime! Vamos logo antes que meu entusiasmo esfrie!"
+  },
+  "emerald.LavaridgeTown_Gym_B1F_Text_JaceDefeat": {
+    "en": "It's so hot, and yet my heart is clutched by ice…",
+    "pt": "Está tão quente, e mesmo assim meu coração está tomado pelo gelo…"
+  },
+  "emerald.LavaridgeTown_Gym_B1F_Text_JacePostBattle": {
+    "en": "The way the battling spirit burns within you, you may stand a chance against our LEADER.",
+    "pt": "Do jeito que o espírito de batalha arde em você, talvez você tenha chance contra a nossa Líder."
+  },
+  "emerald.LavaridgeTown_Gym_B1F_Text_KeeganIntro": {
+    "en": "You must be getting tired by now. You'd like to rest in the hot sand, wouldn't you?\nBut you should know that maintaining your willpower is an important ability for all TRAINERS.",
+    "pt": "Você já deve estar cansado. Gostaria de descansar na areia quente, não é?\nMas saiba que manter a força de vontade é uma habilidade importante para todo Treinador."
+  },
+  "emerald.LavaridgeTown_Gym_B1F_Text_KeeganDefeat": {
+    "en": "Play with fire, and be burned…",
+    "pt": "Quem brinca com fogo se queima…"
+  },
+  "emerald.LavaridgeTown_Gym_B1F_Text_KeeganPostBattle": {
+    "en": "Your skill is real… But our LEADER FLANNERY is strong.\nIf you don't watch yourself, you'll be burned seriously.",
+    "pt": "Sua habilidade é de verdade… Mas a nossa Líder, Flannery, é forte.\nSe não tomar cuidado, você vai se queimar feio."
+  },
+  "emerald.MossdeepCity_Gym_Text_PrestonIntro": {
+    "en": "Battles hinge on the strength of your spirit! The weak-spirited will never win!",
+    "pt": "As batalhas dependem da força do seu espírito! Quem tem espírito fraco nunca vence!"
+  },
+  "emerald.MossdeepCity_Gym_Text_PrestonDefeat": {
+    "en": "I lost! I must temper my spirit again!",
+    "pt": "Perdi! Preciso temperar o meu espírito de novo!"
+  },
+  "emerald.MossdeepCity_Gym_Text_PrestonPostBattle": {
+    "en": "The indecisive lose. That's my warning to you.",
+    "pt": "Os indecisos perdem. Esse é o meu aviso para você."
+  },
+  "emerald.MossdeepCity_Gym_Text_VirgilIntro": {
+    "en": "Let me see your talent!",
+    "pt": "Mostre-me o seu talento!"
+  },
+  "emerald.MossdeepCity_Gym_Text_VirgilDefeat": {
+    "en": "You possess spectacular talent!",
+    "pt": "Você tem um talento espetacular!"
+  },
+  "emerald.MossdeepCity_Gym_Text_VirgilPostBattle": {
+    "en": "If there are prodigies in the world, then our GYM LEADERS are them!\nHowever, you may be even more talented than them…",
+    "pt": "Se existem prodígios neste mundo, são os nossos Líderes de Ginásio!\nMas talvez você seja ainda mais talentoso que eles…"
+  },
+  "emerald.MossdeepCity_Gym_Text_BlakeIntro": {
+    "en": "Fufufufu… Watch me levitate a POKé BALL telekinetically!\nWrooooooooaaaar! … … … … … … …\nSometimes, I'm out of sync…",
+    "pt": "Fufufufu… Veja só eu fazer uma Poké Ball levitar com telecinese!\nUooooooooaaaar! … … … … … … …\nÀs vezes eu fico fora de sintonia…"
+  },
+  "emerald.MossdeepCity_Gym_Text_BlakeDefeat": {
+    "en": "My POKéMON battling skills are out of sync, too!",
+    "pt": "Minhas habilidades de batalha Pokémon também estão fora de sintonia!"
+  },
+  "emerald.MossdeepCity_Gym_Text_BlakePostBattle": {
+    "en": "A POKé BALL was too heavy to lift psychically. But this dust bunny…\nWhoooooooooooooooh! … … … … … …\nNo, I'm not cheating! I didn't blow on it! Honestly!",
+    "pt": "Uma Poké Ball era pesada demais para erguer com a mente. Mas este fiapo de poeira…\nFuuuuuuuuuuuuuuh! … … … … … …\nNão, não estou trapaceando! Eu não soprei! Sério!"
+  },
+  "emerald.MossdeepCity_Gym_Text_HannahIntro": {
+    "en": "When you lose to me, don't be too hard on yourself.\nIt's not that you're weak--I'm just too strong!",
+    "pt": "Quando perder para mim, não seja muito duro consigo mesmo.\nNão é que você seja fraco… eu é que sou forte demais!"
+  },
+  "emerald.MossdeepCity_Gym_Text_HannahDefeat": {
+    "en": "You're just too strong!",
+    "pt": "Você é que é forte demais!"
+  },
+  "emerald.MossdeepCity_Gym_Text_HannahPostBattle": {
+    "en": "I'm not going to get down on myself for losing. I just need to train harder.\nPositive thinking--that's my strong point!",
+    "pt": "Não vou ficar me lamentando por ter perdido. Só preciso treinar mais.\nPensamento positivo: esse é o meu ponto forte!"
+  },
+  "emerald.MossdeepCity_Gym_Text_SamanthaIntro": {
+    "en": "I see it… I see your future…\nIf you can beat me, I will tell you your future!",
+    "pt": "Eu vejo… Vejo o seu futuro…\nSe você me vencer, eu conto o seu futuro!"
+  },
+  "emerald.MossdeepCity_Gym_Text_SamanthaDefeat": {
+    "en": "I surrender!",
+    "pt": "Eu me rendo!"
+  },
+  "emerald.MossdeepCity_Gym_Text_SamanthaPostBattle": {
+    "en": "You will wage a terrifically intense battle with our GYM LEADERS…\nThe result… You won't hear it from me!",
+    "pt": "Você vai travar uma batalha intensíssima com os nossos Líderes de Ginásio…\nO resultado… Isso você não vai ouvir de mim!"
+  },
+  "emerald.MossdeepCity_Gym_Text_MauraIntro": {
+    "en": "The roads you have traveled… What you have experienced…\nCome at me with everything you've learned!",
+    "pt": "Os caminhos que você percorreu… O que você viveu…\nVenha com tudo o que aprendeu!"
+  },
+  "emerald.MossdeepCity_Gym_Text_MauraDefeat": {
+    "en": "You've traveled a path of greatness!",
+    "pt": "Você trilhou um caminho de grandeza!"
+  },
+  "emerald.MossdeepCity_Gym_Text_MauraPostBattle": {
+    "en": "A bright future awaits those who have worked diligently.\nFor those who lazed idly, there is only despair at the end.\nWhat goes around comes around…",
+    "pt": "Um futuro brilhante espera quem se dedicou com afinco.\nPara quem ficou à toa, só resta o desespero no fim.\nAqui se faz, aqui se paga…"
+  },
+  "emerald.EverGrandeCity_SidneysRoom_Text_Defeat": {
+    "en": "Well, how do you like that? I lost! Eh, it was fun, so it doesn't matter.",
+    "pt": "Ora, quem diria? Eu perdi! Ah, foi divertido, então tanto faz."
+  },
+  "emerald.EverGrandeCity_SidneysRoom_Text_IntroSpeech": {
+    "en": "Welcome, challenger! I'm SIDNEY of the ELITE FOUR.\nI like that look you're giving me. I guess you'll give me a good match. That's good! Looking real good!\nAll right! You and me, let's enjoy a battle that can only be staged here in the POKéMON LEAGUE!",
+    "pt": "Bem-vindo, desafiante! Eu sou Sidney, da Elite dos Quatro.\nGosto desse olhar que você está me dando. Acho que você vai me dar uma boa luta. Isso é bom! Muito bom mesmo!\nMuito bem! Você e eu, vamos curtir uma batalha que só pode acontecer aqui, na Liga Pokémon!"
+  },
+  "emerald.EverGrandeCity_SidneysRoom_Text_PostBattleSpeech": {
+    "en": "Well, listen to what this loser has to say.\nYou've got what it takes to go far. Now, go on to the next room and enjoy your next battle!",
+    "pt": "Bom, escute o que este perdedor tem a dizer.\nVocê tem o que é preciso para ir longe. Agora siga para a próxima sala e aproveite a próxima batalha!"
+  },
+  "emerald.EverGrandeCity_PhoebesRoom_Text_Defeat": {
+    "en": "Oh, darn. I've gone and lost.",
+    "pt": "Ah, droga. Acabei perdendo."
+  },
+  "emerald.EverGrandeCity_PhoebesRoom_Text_IntroSpeech": {
+    "en": "Ahahaha!\nI'm PHOEBE of the ELITE FOUR. I did my training on MT. PYRE.\nWhile I trained, I gained the ability to commune with GHOST-type POKéMON.\nYes, the bond I developed with POKéMON is extremely tight.\nSo, come on, just try and see if you can even inflict damage on my POKéMON!",
+    "pt": "Ahahaha!\nEu sou Phoebe, da Elite dos Quatro. Fiz meu treinamento no Mt. Pyre.\nEnquanto treinava, ganhei a capacidade de me comunicar com Pokémon do tipo Fantasma.\nSim, o laço que criei com os Pokémon é muito forte.\nEntão venha, tente ver se consegue ao menos causar dano aos meus Pokémon!"
+  },
+  "emerald.EverGrandeCity_PhoebesRoom_Text_PostBattleSpeech": {
+    "en": "There's a definite bond between you and your POKéMON, too.\nI didn't recognize it, so it's only natural that I lost.\nYup, I'd like to see how far your bond will carry you.\nGo ahead, move on to the next room.",
+    "pt": "Também existe um laço claro entre você e os seus Pokémon.\nEu não percebi isso, então é natural que eu tenha perdido.\nÉ, quero ver até onde esse laço vai te levar.\nPode ir, siga para a próxima sala."
+  },
+  "emerald.EverGrandeCity_GlaciasRoom_Text_Defeat": {
+    "en": "You and your POKéMON… How hot your spirits burn!\nThe all-consuming heat overwhelms.\nIt's no surprise that my icy skills failed to harm you.",
+    "pt": "Você e os seus Pokémon… Como arde o espírito de vocês!\nEsse calor devastador é avassalador.\nNão é surpresa que minhas habilidades de gelo não tenham te ferido."
+  },
+  "emerald.EverGrandeCity_GlaciasRoom_Text_IntroSpeech": {
+    "en": "Welcome, my name is GLACIA of the ELITE FOUR.\nI've traveled from afar to HOENN so that I may hone my ice skills.\nBut all I have seen are challenges by weak TRAINERS and their POKéMON.\nWhat about you?\nIt would please me to no end if I could go all out against you!",
+    "pt": "Bem-vindo, meu nome é Glacia, da Elite dos Quatro.\nVim de longe até Hoenn para aprimorar minhas habilidades com gelo.\nMas só vi desafios de Treinadores fracos e seus Pokémon.\nE você?\nEu ficaria imensamente feliz se pudesse dar tudo de mim contra você!"
+  },
+  "emerald.EverGrandeCity_GlaciasRoom_Text_PostBattleSpeech": {
+    "en": "Advance to the next room.\nAnd there, confirm the truly fearsome side of the POKéMON LEAGUE.",
+    "pt": "Avance para a próxima sala.\nE lá, conheça o lado verdadeiramente temível da Liga Pokémon."
+  },
+  "emerald.EverGrandeCity_DrakesRoom_Text_Defeat": {
+    "en": "Superb, it should be said.",
+    "pt": "Soberbo, é preciso admitir."
+  },
+  "emerald.EverGrandeCity_DrakesRoom_Text_IntroSpeech": {
+    "en": "I am the last of the POKéMON LEAGUE ELITE FOUR, DRAKE the DRAGON master!\nIn their natural state, POKéMON are wild living things. They are free.\nAt times, they hinder us. At times, they help us.\nFor us to battle with POKéMON as partners, do you know what it takes?\nDo you know what is needed?\nIf you don't, then you will never prevail over me!",
+    "pt": "Eu sou o último da Elite dos Quatro da Liga Pokémon, Drake, o mestre dos Dragões!\nEm seu estado natural, os Pokémon são seres vivos selvagens. São livres.\nÀs vezes, nos atrapalham. Às vezes, nos ajudam.\nPara batalharmos tendo os Pokémon como parceiros, sabe o que é preciso?\nSabe o que é necessário?\nSe não sabe, jamais vai prevalecer sobre mim!"
+  },
+  "emerald.EverGrandeCity_DrakesRoom_Text_PostBattleSpeech": {
+    "en": "You deserve every credit for coming this far as a TRAINER of POKéMON.\nYou do seem to know what is needed.\nYes, what a TRAINER needs is a virtuous heart.\nPOKéMON touch the good hearts of TRAINERS and learn good from wrong.\nThey touch the good hearts of TRAINERS and grow strong.\nGo! Go onwards! The CHAMPION is waiting!",
+    "pt": "Você merece todo o crédito por ter chegado até aqui como Treinador de Pokémon.\nParece mesmo saber o que é necessário.\nSim, o que um Treinador precisa é de um coração virtuoso.\nOs Pokémon tocam o bom coração dos Treinadores e aprendem o certo e o errado.\nEles tocam o bom coração dos Treinadores e ficam fortes.\nVá! Siga em frente! O Campeão está esperando!"
+  },
+  "emerald.RustboroCity_Gym_Text_RoxanneIntro": {
+    "en": "Hello, I am ROXANNE, the RUSTBORO POKéMON GYM LEADER.\nI became a GYM LEADER so that I might apply what I learned at the POKéMON TRAINER'S SCHOOL in battle.\nWould you kindly demonstrate how you battle, and with which POKéMON?",
+    "pt": "Olá, eu sou Roxanne, a Líder do Ginásio Pokémon de Rustboro.\nVirei Líder de Ginásio para poder aplicar em batalha o que aprendi na Escola de Treinadores Pokémon.\nVocê poderia, por gentileza, demonstrar como batalha, e com quais Pokémon?"
+  },
+  "emerald.RustboroCity_Gym_Text_RoxanneDefeat": {
+    "en": "So… I lost…\nIt seems that I still have much more to learn…\nI understand.\nThe POKéMON LEAGUE's rules state that TRAINERS are to be given this if they defeat a GYM LEADER.\nPlease accept the official POKéMON LEAGUE STONE BADGE.",
+    "pt": "Então… eu perdi…\nParece que ainda tenho muito a aprender…\nEntendo.\nAs regras da Liga Pokémon determinam que os Treinadores recebam isto quando derrotam um Líder de Ginásio.\nPor favor, aceite a Stone Badge oficial da Liga Pokémon."
+  },
+  "emerald.RustboroCity_Gym_Text_RoxannePostBattle": {
+    "en": "Since you are so strong, you should challenge other GYM LEADERS.\nBy battling many TRAINERS, you should learn many things.",
+    "pt": "Já que você é tão forte, devia desafiar outros Líderes de Ginásio.\nBatalhando com muitos Treinadores, você vai aprender muitas coisas."
+  },
+  "emerald.DewfordTown_Gym_Text_BrawlyIntro": {
+    "en": "I'm BRAWLY! DEWFORD's GYM LEADER!\nI've been churned in the rough waves of these parts, and I've grown tough in the pitch-black cave!\nSo you wanted to challenge me? Let me see what you're made of!",
+    "pt": "Eu sou o Brawly! O Líder do Ginásio de Dewford!\nFui sacudido pelas ondas bravas desta região e fiquei durão na caverna escura como breu!\nEntão você queria me desafiar? Vamos ver do que você é feito!"
+  },
+  "emerald.DewfordTown_Gym_Text_BrawlyDefeat": {
+    "en": "Whoah, wow! You made a much bigger splash than I expected!\nYou swamped me!\nOkay, you've got me. Take this GYM BADGE!",
+    "pt": "Uou, nossa! Você fez uma onda bem maior do que eu esperava!\nVocê me afogou!\nTá bom, você me pegou. Pegue esta Insígnia de Ginásio!"
+  },
+  "emerald.DewfordTown_Gym_Text_BrawlyPostBattle": {
+    "en": "I can see your talent becoming a giant wave to cause a storm of astonishment among TRAINERS one day!",
+    "pt": "Vejo o seu talento virando uma onda gigante que um dia vai causar uma tempestade de espanto entre os Treinadores!"
+  },
+  "emerald.MauvilleCity_Gym_Text_WattsonIntro": {
+    "en": "I've given up on my plans to convert the city, I have.\nAnd so, I put my time into making door traps in my GYM.\nOh? Now, what are you doing here?\nWhat's that? You say you've gotten past all my rigged doors?\nWahahahah! Now, that is amusing!\nThen, I, WATTSON, the LEADER of MAUVILLE GYM, shall electrify you!",
+    "pt": "Eu desisti dos meus planos de transformar a cidade, desisti.\nEntão passei a gastar meu tempo fazendo portas com armadilhas no meu Ginásio.\nHã? E o que você está fazendo aqui?\nComo é? Você diz que passou por todas as minhas portas armadas?\nWahahahah! Ora, isso é divertido!\nEntão eu, Wattson, o Líder do Ginásio de Mauville, vou te eletrizar!"
+  },
+  "emerald.MauvilleCity_Gym_Text_WattsonDefeat": {
+    "en": "Wahahahah! Fine, I lost!\nYou ended up giving me a thrill! Take this BADGE!",
+    "pt": "Wahahahah! Tudo bem, eu perdi!\nNo fim você me deu uma emoção! Pegue esta Insígnia!"
+  },
+  "emerald.MauvilleCity_Gym_Text_WattsonPostBattle": {
+    "en": "I swell with optimism, seeing a promising young TRAINER like you!",
+    "pt": "Eu me encho de otimismo ao ver um jovem Treinador promissor como você!"
+  },
+  "emerald.LavaridgeTown_Gym_1F_Text_FlanneryIntro": {
+    "en": "Welcome… No, wait.\nPuny TRAINER, how good to see you've made it here!\nI have been entrusted with the… No, wait.\nI am FLANNERY, and I'm the GYM LEADER here!\nUh… Dare not underestimate me, though I have been LEADER only a short time!\nWith skills inherited from my grand- father, I shall, uh…demonstrate the hot moves we have honed on this land!",
+    "pt": "Bem-vindo… Não, espera.\nTreinador insignificante, que bom ver que você chegou até aqui!\nFui encarregada de… Não, espera.\nEu sou a Flannery, e sou a Líder deste Ginásio!\nHã… Não ouse me subestimar, mesmo que eu seja Líder há pouco tempo!\nCom as habilidades herdadas do meu avô, eu vou, hã… demonstrar os golpes ardentes que aprimoramos nesta terra!"
+  },
+  "emerald.LavaridgeTown_Gym_1F_Text_FlanneryDefeat": {
+    "en": "Oh… I guess I was trying too hard…\nI… I've only recently become a GYM LEADER.\nI tried too hard to be someone I'm not.\nI have to do things my natural way. If I don't, my POKéMON will be confused.\nThanks for teaching me that. For that, you deserve this.",
+    "pt": "Ah… Acho que eu estava me esforçando demais…\nEu… Eu virei Líder de Ginásio há pouco tempo.\nTentei demais ser alguém que eu não sou.\nPreciso fazer as coisas do meu jeito natural. Se não, meus Pokémon vão ficar confusos.\nObrigada por me ensinar isso. Por isso, você merece isto."
+  },
+  "emerald.LavaridgeTown_Gym_1F_Text_FlanneryPostBattle": {
+    "en": "Your power reminds me of someone…\nOh! I know! You battle like NORMAN, the GYM LEADER of PETALBURG.",
+    "pt": "Seu poder me lembra alguém…\nAh! Já sei! Você batalha como o Norman, o Líder do Ginásio de Petalburg."
+  },
+  "emerald.PetalburgCity_Gym_Text_NormanDefeat": {
+    "en": "…\nI… I can't…\nI can't believe it. {PLAYER}…\nI lost to {PLAYER}?\nBut, rules are rules! Here, take this.",
+    "pt": "…\nEu… Eu não…\nNão acredito. {PLAYER}…\nEu perdi para {PLAYER}?\nMas regras são regras! Tome, pegue isto."
+  },
+  "emerald.PetalburgCity_Gym_Text_NormanIntro": {
+    "en": "DAD: Hm… So, you did get four GYM BADGES.\nFine, as I promised, we will have a POKéMON battle.\n{PLAYER}…\nI'm so happy that I can have a real battle with my own child.\nBut, a battle is a battle!\nI will do everything in my power as a GYM LEADER to win.\n{PLAYER}, you'd better give it your best shot, too!",
+    "pt": "Pai: Hm… Então você conseguiu mesmo quatro Insígnias de Ginásio.\nMuito bem, como prometi, vamos ter uma batalha Pokémon.\n{PLAYER}…\nEstou tão feliz por poder ter uma batalha de verdade com meu próprio filho.\nMas batalha é batalha!\nVou fazer tudo o que puder como Líder de Ginásio para vencer.\n{PLAYER}, é melhor você dar o seu melhor também!"
+  },
+  "emerald.PetalburgCity_Gym_Text_ExplainBalanceBadgeTakeThis": {
+    "en": "DAD: With that BADGE, the DEFENSE of all your POKéMON will increase.\nPOKéMON that know the HM move SURF will be able to travel over water.\nThis is my gift to you. {PLAYER}, I'm sure you can use it correctly.",
+    "pt": "Pai: Com essa Insígnia, a Defesa de todos os seus Pokémon vai aumentar.\nPokémon que conhecem o golpe de HM Surf vão poder viajar pela água.\nEste é o meu presente para você. {PLAYER}, tenho certeza de que você vai usá-lo bem."
+  },
+  "emerald.FortreeCity_Gym_Text_WinonaIntro": {
+    "en": "I am WINONA. I am the LEADER of the FORTREE POKéMON GYM.\nI have become one with BIRD POKéMON and have soared the skies…\nHowever grueling the battle, we have triumphed with grace…\nWitness the elegant choreography of BIRD POKéMON and I!",
+    "pt": "Eu sou a Winona. Sou a Líder do Ginásio Pokémon de Fortree.\nTornei-me uma só com os Pokémon pássaros e voei pelos céus…\nPor mais dura que fosse a batalha, triunfamos com graça…\nTestemunhe a coreografia elegante dos Pokémon pássaros e minha!"
+  },
+  "emerald.FortreeCity_Gym_Text_WinonaDefeat": {
+    "en": "Never before have I seen a TRAINER command POKéMON with more grace than I…\nIn recognition of your prowess, I present to you this GYM BADGE.",
+    "pt": "Nunca antes vi um Treinador comandar Pokémon com mais graça do que eu…\nEm reconhecimento à sua habilidade, eu te entrego esta Insígnia de Ginásio."
+  },
+  "emerald.FortreeCity_Gym_Text_WinonaPostBattle": {
+    "en": "Though I fell to you, I will remain devoted to BIRD POKéMON.",
+    "pt": "Mesmo tendo caído diante de você, continuarei dedicada aos Pokémon pássaros."
+  },
+  "emerald.MossdeepCity_Gym_Text_TateAndLizaIntro": {
+    "en": "TATE: Hehehe… Were you surprised?\nLIZA: Fufufu… Were you surprised?\nTATE: That there are two GYM LEADERS? LIZA: That there are two GYM LEADERS?\nTATE: We're twins! LIZA: We're twins!\nTATE: We don't need to talk because… LIZA: We can each determine what…\nTATE: The other is thinking… LIZA: All in our minds!\nTATE: This combination of ours… LIZA: Can you beat it?",
+    "pt": "Tate: Hehehe… Ficou surpreso?\nLiza: Fufufu… Ficou surpreso?\nTate: Por haver dois Líderes de Ginásio? Liza: Por haver dois Líderes de Ginásio?\nTate: Somos gêmeos! Liza: Somos gêmeos!\nTate: Não precisamos falar porque… Liza: Cada um consegue saber o que…\nTate: O outro está pensando… Liza: Tudo na nossa mente!\nTate: Esta nossa combinação… Liza: Você consegue vencê-la?"
+  },
+  "emerald.MossdeepCity_Gym_Text_TateAndLizaDefeat": {
+    "en": "TATE: What?! Our combination… LIZA: Was shattered!\nTATE: It can't be helped. You've won… LIZA: So, in recognition, take this.",
+    "pt": "Tate: O quê?! Nossa combinação… Liza: Foi despedaçada!\nTate: Não tem jeito. Você venceu… Liza: Então, em reconhecimento, pegue isto."
+  },
+  "emerald.MossdeepCity_Gym_Text_TateAndLizaNeedTwoMons": {
+    "en": "TATE: Hehehe… Were you surprised?\nLIZA: That there are two GYM LEADERS?\nTATE: Oops, you have only one… LIZA: POKéMON that can battle.\nTATE: We can't battle that way!\nLIZA: If you want to challenge us, bring some more POKéMON.",
+    "pt": "Tate: Hehehe… Ficou surpreso?\nLiza: Por haver dois Líderes de Ginásio?\nTate: Opa, você só tem um… Liza: Pokémon que pode batalhar.\nTate: Assim não dá para batalhar!\nLiza: Se quiser nos desafiar, traga mais Pokémon."
+  },
+  "emerald.MossdeepCity_Gym_Text_TateAndLizaPostBattle": {
+    "en": "TATE: Looks like the bond between you and your POKéMON is far stronger than the bond that we share as twins.\nLIZA: You will become even stronger! We've battled you, so we know.",
+    "pt": "Tate: Parece que o laço entre você e os seus Pokémon é muito mais forte do que o laço que temos como gêmeos.\nLiza: Você vai ficar ainda mais forte! Nós batalhamos com você, então sabemos."
+  },
+  "emerald.SootopolisCity_Gym_1F_Text_JuanIntro": {
+    "en": "Let me ask you. Did you know? Ah, I should not be so coy.\nIt was I who taught WALLACE everything there is to know about POKéMON.\nOnce, I had given up my position as the GYM LEADER.\nIn my place, I had entrusted WALLACE with the GYM.\nHowever, a compelling reason arose for me to make a comeback.\nAh, but enough chatter. Let us begin our match, shall we?\nPlease, you shall bear witness to our artistry.\nA grand illusion of water sculpted by POKéMON and myself!",
+    "pt": "Deixe-me perguntar. Você sabia? Ah, não devo fazer tanto mistério.\nFui eu quem ensinou ao Wallace tudo o que há para saber sobre Pokémon.\nCerta vez, abri mão do meu posto de Líder de Ginásio.\nEm meu lugar, confiei o Ginásio ao Wallace.\nNo entanto, surgiu um motivo convincente para o meu retorno.\nAh, mas chega de conversa. Vamos começar nossa partida, sim?\nPor favor, você vai testemunhar a nossa arte.\nUma grande ilusão de água esculpida pelos Pokémon e por mim!"
+  },
+  "emerald.SootopolisCity_Gym_1F_Text_JuanDefeat": {
+    "en": "Ahahaha, excellent! Very well, you are the winner.\nFrom you, I sense the brilliant shine of skill that will overcome all.\nHowever, compared with me or even WALLACE, you are lacking in elegance.\nPerhaps I should make you a loan of my outfit?\n… … … … … … … … … … … …\nHahaha, I merely jest!\nRather than my clothes, I shall reward you with this, the RAIN BADGE!",
+    "pt": "Ahahaha, excelente! Muito bem, você é o vencedor.\nSinto em você o brilho magnífico de uma habilidade que vai superar tudo.\nPorém, comparado a mim ou mesmo ao Wallace, falta-lhe elegância.\nTalvez eu devesse te emprestar a minha roupa?\n… … … … … … … … … … … …\nHahaha, estou só brincando!\nEm vez das minhas roupas, vou te recompensar com isto, a Rain Badge!"
+  },
+  "emerald.SootopolisCity_Gym_1F_Text_JuanPostBattle": {
+    "en": "The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination.\nThe POKéMON LEAGUE.\nTravel to the easternmost reaches of HOENN, to the island EVER GRANDE.\nThere, you shall find the POKéMON LEAGUE.",
+    "pt": "Os Treinadores que reuniram todas as Insígnias de Ginásio de Hoenn devem seguir para o destino final.\nA Liga Pokémon.\nViaje até o extremo leste de Hoenn, até a ilha de Ever Grande.\nLá você vai encontrar a Liga Pokémon."
+  },
+  "emerald.SootopolisCity_Gym_B1F_Text_BethanyIntro": {
+    "en": "When I'm with my POKéMON, the time flies by before you can say, “Oops!”",
+    "pt": "Quando estou com meus Pokémon, o tempo voa antes que eu possa dizer \"Opa!\""
+  },
+  "emerald.SootopolisCity_Gym_B1F_Text_BethanyDefeat": {
+    "en": "Oops!",
+    "pt": "Opa!"
+  },
+  "emerald.SootopolisCity_Gym_B1F_Text_BethanyPostBattle": {
+    "en": "I wish I could forget about lost causes before I can manage an “Oops!”",
+    "pt": "Queria conseguir esquecer as causas perdidas antes de dizer \"Opa!\""
+  },
+  "emerald.RustboroCity_Gym_Text_JoshIntro": {
+    "en": "Don't take us GYM TRAINERS lightly! I'll show you why we're better!",
+    "pt": "Não subestime a gente, os Treinadores do Ginásio! Vou te mostrar por que somos melhores!"
+  },
+  "emerald.RustboroCity_Gym_Text_JoshDefeat": {
+    "en": "You were too good for me…",
+    "pt": "Você foi bom demais para mim…"
+  },
+  "emerald.RustboroCity_Gym_Text_JoshPostBattle": {
+    "en": "You haven't seen anything of the ROCK type's terrifying power!",
+    "pt": "Você ainda não viu nada do poder aterrorizante do tipo Pedra!"
+  },
+  "emerald.RustboroCity_Gym_Text_TommyIntro": {
+    "en": "If you can't beat me, you won't stand a chance against ROXANNE!",
+    "pt": "Se você não consegue me vencer, não vai ter chance contra a Roxanne!"
+  },
+  "emerald.RustboroCity_Gym_Text_TommyDefeat": {
+    "en": "Wow! You've got some potential!",
+    "pt": "Uau! Você tem potencial!"
+  },
+  "emerald.RustboroCity_Gym_Text_TommyPostBattle": {
+    "en": "ROXANNE is stronger than me by several times.\nYou'd better be on your guard!",
+    "pt": "A Roxanne é várias vezes mais forte que eu.\nÉ melhor ficar esperto!"
+  },
+  "emerald.MauvilleCity_Gym_Text_BenIntro": {
+    "en": "This GYM's got puzzles! Isn't it fun?",
+    "pt": "Este Ginásio tem quebra-cabeças! Não é divertido?"
+  },
+  "emerald.MauvilleCity_Gym_Text_BenDefeat": {
+    "en": "It's no fun to lose…",
+    "pt": "Perder não tem graça nenhuma…"
+  },
+  "emerald.MauvilleCity_Gym_Text_BenPostBattle": {
+    "en": "WATTSON says he likes setting up little traps with switches.",
+    "pt": "O Wattson diz que gosta de montar pequenas armadilhas com interruptores."
+  },
+  "emerald.EverGrandeCity_ChampionsRoom_Text_Defeat": {
+    "en": "I, the CHAMPION, fall in defeat…\nThat was wonderful work. You were elegant, infuriatingly so. And yet it was utterly glorious!\nKudos to you, {PLAYER}!\nYou are a truly noble POKéMON TRAINER!",
+    "pt": "Eu, o Campeão, caio derrotado…\nFoi um trabalho maravilhoso. Você foi elegante, irritantemente elegante. E, ainda assim, foi absolutamente glorioso!\nMeus parabéns, {PLAYER}!\nVocê é um Treinador Pokémon verdadeiramente nobre!"
+  },
+  "emerald.EverGrandeCity_ChampionsRoom_Text_IntroSpeech": {
+    "en": "WALLACE: Welcome, {PLAYER}.\nThat incident in SOOTOPOLIS CITY… That was superb work, putting an end to that crisis all by yourself.\nOops!\nIt wouldn't be fair to say that you alone ended the crisis.\nYou overcame that difficult situation by working as one with your POKéMON.\nWe TRAINERS raise POKéMON by giving them items and by teaching them new techniques for battle.\nBut we ourselves also learn many things from POKéMON.\nAnd this is where your achievements are put to the test against what others like you have achieved.\nNow!\nWho can most elegantly dance with their POKéMON in HOENN?\nShow me right here and now!",
+    "pt": "Wallace: Bem-vindo, {PLAYER}.\nAquele incidente em Sootopolis City… Foi um trabalho soberbo, pôr fim àquela crise sozinho.\nOpa!\nNão seria justo dizer que você acabou com a crise sozinho.\nVocê superou aquela situação difícil trabalhando em harmonia com os seus Pokémon.\nNós, Treinadores, criamos Pokémon dando itens a eles e ensinando novas técnicas de batalha.\nMas nós mesmos também aprendemos muito com os Pokémon.\nE é aqui que suas conquistas são postas à prova contra as de outros como você.\nAgora!\nQuem consegue dançar com mais elegância com os seus Pokémon em Hoenn?\nMostre-me aqui e agora!"
+  },
+  "emerald.EverGrandeCity_ChampionsRoom_Text_PostBattleSpeech": {
+    "en": "WALLACE: The POKéMON you sent into battle…\nAt times they danced like a spring breeze, and at times they struck like lightning.\nIt was with light, yet surefooted, elegance that you led your POKéMON.\nEven I felt bedazzled by your masterful performance!\nYou now stand at the glorious peak of the POKéMON LEAGUE.\nI now proclaim you to be the new HOENN region…",
+    "pt": "Wallace: Os Pokémon que você mandou para a batalha…\nÀs vezes dançavam como uma brisa de primavera, e às vezes atacavam como um relâmpago.\nFoi com elegância leve, mas segura, que você conduziu os seus Pokémon.\nAté eu fiquei deslumbrado com a sua atuação magistral!\nAgora você está no pico glorioso da Liga Pokémon.\nEu agora te proclamo o novo Campeão da região de Hoenn…"
+  },
+  "emerald.FortreeCity_Gym_Text_JaredIntro": {
+    "en": "Behold the elegant battle style of BIRD POKéMON!",
+    "pt": "Contemple o elegante estilo de batalha dos Pokémon pássaros!"
+  },
+  "emerald.FortreeCity_Gym_Text_JaredDefeat": {
+    "en": "You… You're strong…",
+    "pt": "Você… Você é forte…"
+  },
+  "emerald.FortreeCity_Gym_Text_JaredPostBattle": {
+    "en": "A TRAINER has to be smart to keep up with unexpected turns of events.\nDo you have the smarts to get to our LEADER?",
+    "pt": "Um Treinador precisa ser esperto para acompanhar as reviravoltas inesperadas.\nVocê tem esperteza para chegar até a nossa Líder?"
+  },
+  "emerald.FortreeCity_Gym_Text_HumbertoIntro": {
+    "en": "When WINONA takes to battle, her face shines with beautiful determination…\nI'm not letting you witness that lovely sight!",
+    "pt": "Quando a Winona vai para a batalha, o rosto dela brilha com uma bela determinação…\nNão vou deixar você testemunhar essa cena encantadora!"
+  },
+  "emerald.FortreeCity_Gym_Text_HumbertoDefeat": {
+    "en": "Urk! I couldn't stop you.",
+    "pt": "Urk! Não consegui te deter."
+  },
+  "emerald.FortreeCity_Gym_Text_HumbertoPostBattle": {
+    "en": "You'd better watch it! Don't get distracted staring at WINONA or you'll go crashing down in a heap!",
+    "pt": "É bom você tomar cuidado! Não se distraia olhando para a Winona, ou vai despencar lá embaixo!"
+  },
+  "emerald.FortreeCity_Gym_Text_EdwardoIntro": {
+    "en": "The lovers of BIRD POKéMON aspire to join this GYM.\nAs a member of the FORTREE GYM, I'm not allowed to lose!",
+    "pt": "Os amantes de Pokémon pássaros sonham em entrar neste Ginásio.\nComo membro do Ginásio de Fortree, não tenho permissão para perder!"
+  },
+  "emerald.FortreeCity_Gym_Text_EdwardoDefeat": {
+    "en": "It was too much of a load for me to bear…",
+    "pt": "Foi um peso grande demais para eu carregar…"
+  },
+  "emerald.FortreeCity_Gym_Text_EdwardoPostBattle": {
+    "en": "The world is huge, and there are countless tough TRAINERS.\nI'm going to keep training and make myself even stronger.",
+    "pt": "O mundo é enorme e há incontáveis Treinadores durões.\nVou continuar treinando e ficar ainda mais forte."
+  },
+  "emerald.DewfordTown_Gym_Text_JocelynIntro": {
+    "en": "There's no need for BRAWLY to be involved!\nI'll crush you!",
+    "pt": "O Brawly nem precisa se envolver!\nEu vou te esmagar!"
+  },
+  "emerald.DewfordTown_Gym_Text_JocelynDefeat": {
+    "en": "But… How? How could I lose so easily?",
+    "pt": "Mas… Como? Como eu pude perder tão fácil?"
+  },
+  "emerald.DewfordTown_Gym_Text_JocelynPostBattle": {
+    "en": "I'm not going to waste this loss. I'll use it to motivate me to train!\nOne day I'll become a GYM LEADER…\nNo, I'll become the POKéMON LEAGUE CHAMPION!",
+    "pt": "Não vou desperdiçar esta derrota. Vou usá-la como motivação para treinar!\nUm dia vou ser Líder de Ginásio…\nNão, vou ser Campeã da Liga Pokémon!"
+  },
+  "emerald.DewfordTown_Gym_Text_LauraIntro": {
+    "en": "Don't you dare brush me off! It's not my fault if you cry!",
+    "pt": "Nem ouse me ignorar! Não é culpa minha se você chorar!"
+  },
+  "emerald.DewfordTown_Gym_Text_LauraDefeat": {
+    "en": "Waaaaaaah! I lost!",
+    "pt": "Buáááá! Eu perdi!"
+  },
+  "emerald.DewfordTown_Gym_Text_LauraPostBattle": {
+    "en": "I battle in the dark to make my heart stronger.\nBut because it's so dark, I can never see BRAWLY's face…",
+    "pt": "Eu batalho no escuro para deixar meu coração mais forte.\nMas, como é tão escuro, nunca consigo ver o rosto do Brawly…"
+  },
+  "emerald.LavaridgeTown_Gym_B1F_Text_EliIntro": {
+    "en": "As much as I love mountains, I especially love volcanoes.",
+    "pt": "Por mais que eu ame montanhas, amo principalmente vulcões."
+  },
+  "emerald.LavaridgeTown_Gym_B1F_Text_EliDefeat": {
+    "en": "Well, it seems to me I lost without ever being in control.",
+    "pt": "Bom, parece que perdi sem nunca ter o controle."
+  },
+  "emerald.LavaridgeTown_Gym_B1F_Text_EliPostBattle": {
+    "en": "I stay here because I became a fan of FLANNERY's power.\nHehehehe.",
+    "pt": "Eu fico aqui porque virei fã do poder da Flannery.\nHehehehe."
+  },
+  "emerald.SootopolisCity_Gym_B1F_Text_AnnikaIntro": {
+    "en": "I can battle with really rare POKéMON if you'd like.",
+    "pt": "Posso batalhar com Pokémon bem raros, se você quiser."
+  },
+  "emerald.SootopolisCity_Gym_B1F_Text_AnnikaDefeat": {
+    "en": "Oh, there now! Did you have a good look at my POKéMON?",
+    "pt": "Ora, viu só? Deu para dar uma boa olhada nos meus Pokémon?"
+  },
+  "emerald.SootopolisCity_Gym_B1F_Text_AnnikaPostBattle": {
+    "en": "I came to this GYM because JUAN praised me for my darling POKéMON.\nOh, if only I'd met JUAN years ago when I was younger…",
+    "pt": "Vim para este Ginásio porque o Juan elogiou os meus queridos Pokémon.\nAh, se eu tivesse conhecido o Juan anos atrás, quando era mais nova…"
+  },
+  "emerald.RustboroCity_Gym_Text_MarcIntro": {
+    "en": "We might be in the middle of town, but so what?\nMy ROCK POKéMON need room to rampage!",
+    "pt": "A gente pode estar no meio da cidade, mas e daí?\nMeus Pokémon de Pedra precisam de espaço para fazer estrago!"
+  },
+  "emerald.RustboroCity_Gym_Text_MarcDefeat": {
+    "en": "Oh, man oh man! Our challenger is one feisty customer!",
+    "pt": "Ai, ai, ai! Nosso desafiante é dos bons!"
+  },
+  "emerald.RustboroCity_Gym_Text_MarcPostBattle": {
+    "en": "I have to hand it to our LEADER.\nIt took smarts and sense for her to pick the ROCK type at her young age.",
+    "pt": "Tenho que dar o braço a torcer à nossa Líder.\nFoi preciso inteligência e bom senso para ela escolher o tipo Pedra tão jovem."
+  },
+  "emerald.DewfordTown_Gym_Text_BrendenIntro": {
+    "en": "I'll show you the gumption of a sailing man!",
+    "pt": "Vou te mostrar a coragem de um homem do mar!"
+  },
+  "emerald.DewfordTown_Gym_Text_BrendenDefeat": {
+    "en": "How'd this happen? It's not like me to lose this way!",
+    "pt": "Como isso aconteceu? Não é do meu feitio perder assim!"
+  },
+  "emerald.DewfordTown_Gym_Text_BrendenPostBattle": {
+    "en": "Oh, aye! You're worthy of seeing our GYM LEADER.",
+    "pt": "Ah, sim! Você é digno de ver o nosso Líder de Ginásio."
+  },
+  "emerald.DewfordTown_Gym_Text_LilithIntro": {
+    "en": "Ufufu… Are you stumbling around in the dark?",
+    "pt": "Ufufu… Você está tropeçando no escuro?"
+  },
+  "emerald.DewfordTown_Gym_Text_LilithDefeat": {
+    "en": "Oh, you… I don't want to know you!",
+    "pt": "Ah, você… Não quero nem te conhecer!"
+  },
+  "emerald.DewfordTown_Gym_Text_LilithPostBattle": {
+    "en": "You deserve to stay lost and end up back at the entrance again!",
+    "pt": "Você merece continuar perdido e acabar de volta na entrada!"
+  },
+  "emerald.DewfordTown_Gym_Text_CristianIntro": {
+    "en": "If you mean to pass, it has to be through me!",
+    "pt": "Se você quer passar, vai ter que passar por mim!"
+  },
+  "emerald.DewfordTown_Gym_Text_CristianDefeat": {
+    "en": "Grrrrr! Vastly overpowered!",
+    "pt": "Grrrrr! Totalmente superado!"
+  },
+  "emerald.DewfordTown_Gym_Text_CristianPostBattle": {
+    "en": "You win! Go after that BADGE!",
+    "pt": "Você venceu! Vá atrás daquela Insígnia!"
+  },
+  "emerald.MossdeepCity_Gym_Text_SylviaIntro": {
+    "en": "Even at the risk of life, I will win this battle!",
+    "pt": "Mesmo arriscando a vida, vou vencer esta batalha!"
+  },
+  "emerald.MossdeepCity_Gym_Text_SylviaDefeat": {
+    "en": "What you do… It horrifies me…",
+    "pt": "O que você faz… Me horroriza…"
+  },
+  "emerald.MossdeepCity_Gym_Text_SylviaPostBattle": {
+    "en": "How dare you beat me…\nIt won't be my fault if something horrible befalls you…",
+    "pt": "Como você ousa me vencer…\nNão vai ser culpa minha se algo horrível te acontecer…"
+  },
+  "emerald.MossdeepCity_Gym_Text_NateIntro": {
+    "en": "Hohoho.\nYou need me to show you how tenacious the PSYCHIC type can be.",
+    "pt": "Hohoho.\nVocê precisa que eu te mostre como o tipo Psíquico pode ser tenaz."
+  },
+  "emerald.MossdeepCity_Gym_Text_NateDefeat": {
+    "en": "Oh! My, my! Your battle style is fantastic!",
+    "pt": "Oh! Ora, ora! Seu estilo de batalha é fantástico!"
+  },
+  "emerald.MossdeepCity_Gym_Text_NatePostBattle": {
+    "en": "I… I don't let defeat rattle m-me, however b-badly.",
+    "pt": "Eu… Eu não deixo a derrota me a-abalar, por p-pior que seja."
+  },
+  "emerald.MossdeepCity_Gym_Text_KathleenIntro": {
+    "en": "Let me show you a perfectly awful, horrifying time!",
+    "pt": "Deixe-me te proporcionar um momento perfeitamente horrível e apavorante!"
+  },
+  "emerald.MossdeepCity_Gym_Text_KathleenDefeat": {
+    "en": "N-nooooo!",
+    "pt": "N-nããããão!"
+  },
+  "emerald.MossdeepCity_Gym_Text_KathleenPostBattle": {
+    "en": "Your vitality is contagious! Get away from me quickly!",
+    "pt": "Sua vitalidade é contagiosa! Saia de perto de mim, rápido!"
+  },
+  "emerald.MossdeepCity_Gym_Text_CliffordIntro": {
+    "en": "I may be past my prime, but I suggest you not patronize me.",
+    "pt": "Posso já ter passado do meu auge, mas sugiro que não me trate com condescendência."
+  },
+  "emerald.MossdeepCity_Gym_Text_CliffordDefeat": {
+    "en": "Ah, you overflow with the power of youth!",
+    "pt": "Ah, você transborda com o poder da juventude!"
+  },
+  "emerald.MossdeepCity_Gym_Text_CliffordPostBattle": {
+    "en": "It seems that I could not overcome your youthful energy.",
+    "pt": "Parece que não consegui superar sua energia juvenil."
+  },
+  "emerald.MossdeepCity_Gym_Text_NicholasIntro": {
+    "en": "Wroooar! Have a taste of my super POKéMON hard-battling power!",
+    "pt": "Uoooar! Prove o meu super poder de batalha Pokémon!"
+  },
+  "emerald.MossdeepCity_Gym_Text_NicholasDefeat": {
+    "en": "Oh! Done in!",
+    "pt": "Oh! Acabou para mim!"
+  },
+  "emerald.MossdeepCity_Gym_Text_NicholasPostBattle": {
+    "en": "All right! I think I'll develop a special invincible POKéMON power next.",
+    "pt": "Muito bem! Acho que vou desenvolver um poder Pokémon especial e invencível na próxima."
+  },
+  "emerald.MossdeepCity_Gym_Text_MaceyIntro": {
+    "en": "You're not getting through to the end! Not if I can help it!",
+    "pt": "Você não vai chegar ao fim! Não se depender de mim!"
+  },
+  "emerald.MossdeepCity_Gym_Text_MaceyDefeat": {
+    "en": "How could you be so ludicrously strong?",
+    "pt": "Como você pode ser tão absurdamente forte?"
+  },
+  "emerald.MossdeepCity_Gym_Text_MaceyPostBattle": {
+    "en": "Humph! You may be strong, but you're not suitable for the PSYCHIC type!\nThe way you battle is somehow brutal!",
+    "pt": "Hunf! Você pode ser forte, mas não combina com o tipo Psíquico!\nO seu jeito de batalhar é meio brutal!"
+  },
+  "emerald.SootopolisCity_Gym_B1F_Text_AndreaIntro": {
+    "en": "I'll show you the sublime techniques I learned from our LEADER JUAN!",
+    "pt": "Vou te mostrar as técnicas sublimes que aprendi com o nosso Líder, Juan!"
+  },
+  "emerald.SootopolisCity_Gym_B1F_Text_AndreaDefeat": {
+    "en": "Please forgive me, JUAN…",
+    "pt": "Por favor, me perdoe, Juan…"
+  },
+  "emerald.SootopolisCity_Gym_B1F_Text_AndreaPostBattle": {
+    "en": "Watch what happens if you crack all the floor tiles.",
+    "pt": "Veja o que acontece se você rachar todos os pisos."
+  },
+  "emerald.SootopolisCity_Gym_B1F_Text_CrissyIntro": {
+    "en": "You came all the way here, but you won't get to see JUAN.\nNot if you lose to me, you won't!",
+    "pt": "Você veio até aqui, mas não vai conseguir ver o Juan.\nNão se perder para mim!"
+  },
+  "emerald.SootopolisCity_Gym_B1F_Text_CrissyDefeat": {
+    "en": "You're strong! I was fooled by your cute looks!",
+    "pt": "Você é forte! Eu me enganei com essa sua carinha fofa!"
+  },
+  "emerald.SootopolisCity_Gym_B1F_Text_CrissyPostBattle": {
+    "en": "You might be good enough to avoid being wiped out in one hit by JUAN.",
+    "pt": "Talvez você seja bom o bastante para não ser varrido de um golpe só pelo Juan."
+  },
+  "emerald.LavaridgeTown_Gym_1F_Text_GeraldIntro": {
+    "en": "Can your POKéMON withstand 392-degree heat?",
+    "pt": "Seus Pokémon aguentam um calor de 392 graus?"
+  },
+  "emerald.LavaridgeTown_Gym_1F_Text_GeraldDefeat": {
+    "en": "It didn't burn hotly enough…",
+    "pt": "Não queimou forte o bastante…"
+  },
+  "emerald.LavaridgeTown_Gym_1F_Text_GeraldPostBattle": {
+    "en": "The temperature of magma is 392 degrees.\nYour POKéMON beat me, so they should easily survive in magma.",
+    "pt": "A temperatura do magma é de 392 graus.\nSeus Pokémon me venceram, então devem sobreviver fácil no magma."
+  },
+  "emerald.MauvilleCity_Gym_Text_VivianIntro": {
+    "en": "With my charm and my POKéMON's moves, you'll be shocked!",
+    "pt": "Com o meu charme e os golpes dos meus Pokémon, você vai levar um choque!"
+  },
+  "emerald.MauvilleCity_Gym_Text_VivianDefeat": {
+    "en": "I'm shocked by your power!",
+    "pt": "Fiquei chocada com o seu poder!"
+  },
+  "emerald.MauvilleCity_Gym_Text_VivianPostBattle": {
+    "en": "I've heard that MAUVILLE was founded by WATTSON.\nHe was a TRAINER long before we became TRAINERS. He must know all sorts of things!",
+    "pt": "Ouvi dizer que Mauville foi fundada pelo Wattson.\nEle era Treinador muito antes de a gente virar Treinador. Ele deve saber de tudo!"
+  },
+  "emerald.LavaridgeTown_Gym_1F_Text_DanielleIntro": {
+    "en": "Um… Okay, I'll battle with you.",
+    "pt": "Hum… Tá bom, eu batalho com você."
+  },
+  "emerald.LavaridgeTown_Gym_1F_Text_DanielleDefeat": {
+    "en": "Oh, but you're too strong.",
+    "pt": "Ah, mas você é forte demais."
+  },
+  "emerald.LavaridgeTown_Gym_1F_Text_DaniellePostBattle": {
+    "en": "I'm going to be a pretty and strong TRAINER just like FLANNERY.",
+    "pt": "Vou ser uma Treinadora bonita e forte igualzinha à Flannery."
+  },
+  "emerald.FortreeCity_Gym_Text_FlintIntro": {
+    "en": "There's no need for WINONA, our GYM LEADER, to deal with you!\nI'm plenty good enough for you!",
+    "pt": "A Winona, nossa Líder de Ginásio, nem precisa se ocupar com você!\nEu dou conta de você muito bem!"
+  },
+  "emerald.FortreeCity_Gym_Text_FlintDefeat": {
+    "en": "WINONA, I… I lost!",
+    "pt": "Winona, eu… Eu perdi!"
+  },
+  "emerald.FortreeCity_Gym_Text_FlintPostBattle": {
+    "en": "WINONA is cute and she's strong. She's the ultimate LEADER!\nBlush…",
+    "pt": "A Winona é fofa e é forte. É a Líder suprema!\nQue vergonha…"
+  },
+  "emerald.FortreeCity_Gym_Text_AshleyIntro": {
+    "en": "WINONA taught me personally! You can't beat me easily!",
+    "pt": "A Winona me ensinou pessoalmente! Você não vai me vencer fácil!"
+  },
+  "emerald.FortreeCity_Gym_Text_AshleyDefeat": {
+    "en": "I was beaten…",
+    "pt": "Fui derrotada…"
+  },
+  "emerald.FortreeCity_Gym_Text_AshleyPostBattle": {
+    "en": "Thanks to WINONA, the people of FORTREE can live without fear.",
+    "pt": "Graças à Winona, o povo de Fortree pode viver sem medo."
+  },
+  "emerald.RustboroCity_Gym_Text_RoxannePreRematch": {
+    "en": "ROXANNE: I'm so glad to see you again. I'm ROXANNE, the GYM LEADER here.\nI'm sure we've both experienced many battles since we last met.\nI would like to see how much better we've become. Let us battle!",
+    "pt": "Roxanne: Que bom te ver de novo. Eu sou a Roxanne, a Líder deste Ginásio.\nTenho certeza de que nós duas passamos por muitas batalhas desde a última vez.\nQuero ver o quanto melhoramos. Vamos batalhar!"
+  },
+  "emerald.RustboroCity_Gym_Text_RoxanneRematchDefeat": {
+    "en": "Grr… Again, I have lost…",
+    "pt": "Grr… Perdi de novo…"
+  },
+  "emerald.RustboroCity_Gym_Text_RoxanneRematchNeedTwoMons": {
+    "en": "ROXANNE: I'm so glad to see you again. I'm ROXANNE, the GYM LEADER here.\nI'm sure we've both experienced many battles since we last met.\nI would like to see how much better we've become…\nOh, no… You only have one POKéMON with you?\nPlease return with at least one more POKéMON.",
+    "pt": "Roxanne: Que bom te ver de novo. Eu sou a Roxanne, a Líder deste Ginásio.\nTenho certeza de que nós duas passamos por muitas batalhas desde a última vez.\nQuero ver o quanto melhoramos…\nAh, não… Você só tem um Pokémon com você?\nPor favor, volte com pelo menos mais um Pokémon."
+  },
+  "emerald.RustboroCity_Gym_Text_RoxannePostRematch": {
+    "en": "ROXANNE: I still have much to learn when it comes to battling POKéMON.\nThat awareness makes me love battling all that much more!",
+    "pt": "Roxanne: Ainda tenho muito a aprender quando o assunto é batalha Pokémon.\nTer consciência disso me faz amar ainda mais as batalhas!"
+  },
+  "emerald.DewfordTown_Gym_Text_BrawlyPreRematch": {
+    "en": "BRAWLY: A wave may draw back, but it always returns to the shore.\nA giant wave of a talent like you… I knew you would return!\nShow me how much higher you've gone!",
+    "pt": "Brawly: A onda pode recuar, mas sempre volta para a praia.\nUma onda gigante de talento como você… Eu sabia que você voltaria!\nMostre o quanto você subiu!"
+  },
+  "emerald.DewfordTown_Gym_Text_BrawlyRematchDefeat": {
+    "en": "Wow! Swamped again!",
+    "pt": "Uau! Afogado de novo!"
+  },
+  "emerald.DewfordTown_Gym_Text_BrawlyRematchNeedTwoMons": {
+    "en": "BRAWLY: A wave may draw back, but it always returns to the shore.\nA giant wave of a talent like you… I knew you would return!\nOh? You only have one POKéMON that can battle.\nI'm sorry, but I'd like you to come back with at least two POKéMON.",
+    "pt": "Brawly: A onda pode recuar, mas sempre volta para a praia.\nUma onda gigante de talento como você… Eu sabia que você voltaria!\nHã? Você só tem um Pokémon que pode batalhar.\nDesculpe, mas quero que você volte com pelo menos dois Pokémon."
+  },
+  "emerald.DewfordTown_Gym_Text_BrawlyPostRematch": {
+    "en": "BRAWLY: Battling is vast and it's deep. You can't see the bottom. It's just like the sea of HOENN!",
+    "pt": "Brawly: Batalhar é vasto e profundo. Não dá para ver o fundo. É igualzinho ao mar de Hoenn!"
+  },
+  "emerald.MauvilleCity_Gym_Text_WattsonPreRematch": {
+    "en": "WATTSON: Ah-ha! Here at last! I know what you want. You want to battle my POKéMON!\nWahahahaha!\nI'll make sparks fly from you! Don't say I didn't warn you!",
+    "pt": "Wattson: Ah-há! Finalmente! Eu sei o que você quer. Quer batalhar com os meus Pokémon!\nWahahahaha!\nVou fazer saírem faíscas de você! Não diga que não avisei!"
+  },
+  "emerald.MauvilleCity_Gym_Text_WattsonRematchDefeat": {
+    "en": "Oof… Our batteries ran dry…",
+    "pt": "Ufa… Nossas baterias descarregaram…"
+  },
+  "emerald.MauvilleCity_Gym_Text_WattsonRematchNeedTwoMons": {
+    "en": "WATTSON: Ah-ha! Here at last! I know what you want. You want to battle my POKéMON!\nWahahahaha!\nOops! Wait! You've only one POKéMON with you!\nCome see me with two or more POKéMON, all right?",
+    "pt": "Wattson: Ah-há! Finalmente! Eu sei o que você quer. Quer batalhar com os meus Pokémon!\nWahahahaha!\nOpa! Espere! Você só tem um Pokémon com você!\nVenha me ver com dois ou mais Pokémon, combinado?"
+  },
+  "emerald.MauvilleCity_Gym_Text_WattsonPostRematch": {
+    "en": "WATTSON: We'll have to recharge our batteries again.\nWhen we're fully charged up, we'll gladly accept your challenge.\nSo, come back again sometime, won't you?",
+    "pt": "Wattson: Vamos ter que recarregar as baterias de novo.\nQuando estivermos com a carga completa, aceitaremos o seu desafio com prazer.\nEntão volte outra hora, sim?"
+  },
+  "emerald.LavaridgeTown_Gym_1F_Text_FlanneryPreRematch": {
+    "en": "FLANNERY: Losing a battle isn't going to deflate me.\nI love POKéMON. I love to battle. And… I love this GYM!\nLet's exchange superhot moves in another battle!",
+    "pt": "Flannery: Perder uma batalha não vai me desanimar.\nEu amo Pokémon. Amo batalhar. E… amo este Ginásio!\nVamos trocar golpes superquentes em outra batalha!"
+  },
+  "emerald.LavaridgeTown_Gym_1F_Text_FlanneryRematchDefeat": {
+    "en": "Whew! On the verge of eruption!",
+    "pt": "Ufa! À beira da erupção!"
+  },
+  "emerald.LavaridgeTown_Gym_1F_Text_FlanneryRematchNeedTwoMons": {
+    "en": "FLANNERY: Losing a battle isn't going to deflate me.\nI love POKéMON. I love to battle. And… I love this GYM!\nLet's exchange superhot moves in another battle!\nOh, wait. Do you only have one POKéMON that can battle?\nI hate to say this, but when you come see me, bring at least two POKéMON.",
+    "pt": "Flannery: Perder uma batalha não vai me desanimar.\nEu amo Pokémon. Amo batalhar. E… amo este Ginásio!\nVamos trocar golpes superquentes em outra batalha!\nAh, espere. Você só tem um Pokémon que pode batalhar?\nDetesto dizer isto, mas, quando vier me ver, traga pelo menos dois Pokémon."
+  },
+  "emerald.LavaridgeTown_Gym_1F_Text_FlanneryPostRematch": {
+    "en": "FLANNERY: I lost the match, but I'm completely satisfied.\nIt's not often I get to enjoy a battle this heated.\nLet's have another one like this again sometime!",
+    "pt": "Flannery: Perdi a partida, mas estou completamente satisfeita.\nNão é sempre que consigo curtir uma batalha tão quente.\nVamos ter outra assim qualquer hora!"
+  },
+  "emerald.PetalburgCity_Gym_Text_NormanPreRematch": {
+    "en": "DAD: {PLAYER}… I had a feeling that you would come.\nI would never refuse to accept a challenge from you.\nYou do understand, don't you?\nInside a GYM, it doesn't matter that we are a parent and child.\n…No, because we are parent and child, we owe it to each other to do the best we can. Isn't that right, {PLAYER}?",
+    "pt": "Pai: {PLAYER}… Eu tinha o pressentimento de que você viria.\nEu jamais recusaria um desafio seu.\nVocê entende, não entende?\nDentro de um Ginásio, não importa que sejamos pai e filho.\n…Não, justamente por sermos pai e filho, devemos um ao outro dar o nosso melhor. Não é, {PLAYER}?"
+  },
+  "emerald.PetalburgCity_Gym_Text_NormanRematchDefeat": {
+    "en": "Uh… Haha… Maybe that was going too hard…",
+    "pt": "Ah… Haha… Talvez eu tenha pegado pesado demais…"
+  },
+  "emerald.PetalburgCity_Gym_Text_NormanRematchNeedTwoMons": {
+    "en": "DAD: {PLAYER}… I had a feeling that you would come.\nI would never refuse to accept a challenge from you.\nYou do understand, don't you?\nInside a GYM, it doesn't matter that we are a parent and child.\nHm? Wait a second, {PLAYER}.\nDo you only have one POKéMON that is capable of battle?\nSorry, but you'll have to come back with at least two POKéMON.",
+    "pt": "Pai: {PLAYER}… Eu tinha o pressentimento de que você viria.\nEu jamais recusaria um desafio seu.\nVocê entende, não entende?\nDentro de um Ginásio, não importa que sejamos pai e filho.\nHm? Espere um pouco, {PLAYER}.\nVocê só tem um Pokémon capaz de batalhar?\nDesculpe, mas você vai ter que voltar com pelo menos dois Pokémon."
+  },
+  "emerald.PetalburgCity_Gym_Text_NormanPostRematch": {
+    "en": "DAD: {PLAYER}… What is your dream?\nMy dream… Hahaha… It has already come true, actually.",
+    "pt": "Pai: {PLAYER}… Qual é o seu sonho?\nO meu sonho… Hahaha… Na verdade, ele já se realizou."
+  },
+  "emerald.FortreeCity_Gym_Text_WinonaPreRematch": {
+    "en": "WINONA: We humans can never escape gravity's pull on the ground.\nBut by striving for excellence, we have the power to soar!\nYou have scaled the pinnacle as the reigning CHAMPION.\nPlease, allow me to see your power at full flight!",
+    "pt": "Winona: Nós, humanos, nunca escapamos da gravidade que nos prende ao chão.\nMas, buscando a excelência, temos o poder de voar alto!\nVocê escalou o topo como o Campeão reinante.\nPor favor, permita-me ver o seu poder em pleno voo!"
+  },
+  "emerald.FortreeCity_Gym_Text_WinonaRematchDefeat": {
+    "en": "I failed to reach your height again…",
+    "pt": "Não consegui alcançar a sua altura de novo…"
+  },
+  "emerald.FortreeCity_Gym_Text_WinonaRematchNeedTwoMons": {
+    "en": "WINONA: We humans can never escape gravity's pull on the ground.\nBut by striving for excellence, we have the power to soar!\nYou have scaled the pinnacle as the reigning CHAMPION.\nPlease, allow me to see your power at full flight!\nOh, no… Do you have but one POKéMON with you?\nPlease return with two POKéMON at the very least.",
+    "pt": "Winona: Nós, humanos, nunca escapamos da gravidade que nos prende ao chão.\nMas, buscando a excelência, temos o poder de voar alto!\nVocê escalou o topo como o Campeão reinante.\nPor favor, permita-me ver o seu poder em pleno voo!\nAh, não… Você tem apenas um Pokémon com você?\nPor favor, volte com pelo menos dois Pokémon."
+  },
+  "emerald.FortreeCity_Gym_Text_WinonaPostRematch": {
+    "en": "WINONA: Even though I have lost, the wings of my heart remain unbroken.\nI can rise and soar again and yet again.\nI am convinced of it!",
+    "pt": "Winona: Mesmo tendo perdido, as asas do meu coração continuam inteiras.\nPosso me erguer e voar outra vez, e mais outra.\nTenho certeza disso!"
+  },
+  "emerald.MossdeepCity_Gym_Text_TateAndLizaPreRematch": {
+    "en": "TATE: POKéMON… LIZA: POKéMON…\nTATE: By changing the party's mix… LIZA: The battle style changes.\nTATE: But me… LIZA: But me…\nTATE: I'll always be with LIZA! LIZA: I'll always be with TATE!\nTATE: Our combination… LIZA: We'll show you again and again!",
+    "pt": "Tate: Pokémon… Liza: Pokémon…\nTate: Mudando a composição da equipe… Liza: O estilo de batalha muda.\nTate: Mas eu… Liza: Mas eu…\nTate: Sempre vou estar com a Liza! Liza: Sempre vou estar com o Tate!\nTate: Nossa combinação… Liza: Vamos mostrá-la de novo e de novo!"
+  },
+  "emerald.MossdeepCity_Gym_Text_TateAndLizaRematchDefeat": {
+    "en": "TATE: You and your POKéMON… LIZA: It's as if you were siblings!",
+    "pt": "Tate: Você e os seus Pokémon… Liza: É como se fossem irmãos!"
+  },
+  "emerald.MossdeepCity_Gym_Text_TateAndLizaRematchNeedTwoMons": {
+    "en": "TATE: You're back again… LIZA: You're back again…\nTATE: To give us a rematch. LIZA: To give us a rematch.\nTATE: But… LIZA: For our match…\nTATE: You brought just one POKéMON! LIZA: You brought just one POKéMON!\nTATE: We need you to bring at least… LIZA: Two POKéMON when you come back.",
+    "pt": "Tate: Você voltou de novo… Liza: Você voltou de novo…\nTate: Para nos dar uma revanche. Liza: Para nos dar uma revanche.\nTate: Mas… Liza: Para a nossa partida…\nTate: Você trouxe só um Pokémon! Liza: Você trouxe só um Pokémon!\nTate: Precisamos que você traga pelo menos… Liza: Dois Pokémon quando voltar."
+  },
+  "emerald.MossdeepCity_Gym_Text_TateAndLizaPostRematch": {
+    "en": "TATE: You can knock us down, but we'll never stay down!\nLIZA: Because the two of us, we always support each other!",
+    "pt": "Tate: Você pode nos derrubar, mas nunca vamos ficar no chão!\nLiza: Porque nós dois sempre apoiamos um ao outro!"
+  },
+  "emerald.SootopolisCity_Gym_1F_Text_JuanPreRematch": {
+    "en": "JUAN: Ah, this GYM had returned to its usual state of serenity…\nBut our young typhoon has returned to put us to the test again!\nWell, my friend, most certainly!\nI shall be delighted to dance with you as often as you wish!",
+    "pt": "Juan: Ah, este Ginásio tinha voltado ao seu estado habitual de serenidade…\nMas o nosso jovem tufão voltou para nos pôr à prova outra vez!\nPois bem, meu amigo, com certeza!\nTerei o prazer de dançar com você quantas vezes desejar!"
+  },
+  "emerald.SootopolisCity_Gym_1F_Text_JuanRematchDefeat": {
+    "en": "Ahahaha, you are the winner! You have defeated me again!",
+    "pt": "Ahahaha, você é o vencedor! Você me derrotou de novo!"
+  },
+  "emerald.SootopolisCity_Gym_1F_Text_JuanRematchNeedTwoMons": {
+    "en": "JUAN: Ah, this GYM had returned to its usual state of serenity…\nBut our young typhoon has returned to put us to the test again!\nWell, my friend, most certainly! I shall be delighted to dance with you…\nAh, no, no, no. You have with you but one POKéMON.\nI wish that you would return with two, perhaps more, POKéMON, please.",
+    "pt": "Juan: Ah, este Ginásio tinha voltado ao seu estado habitual de serenidade…\nMas o nosso jovem tufão voltou para nos pôr à prova outra vez!\nPois bem, meu amigo, com certeza! Terei o prazer de dançar com você…\nAh, não, não, não. Você trouxe apenas um Pokémon.\nEu gostaria que você voltasse com dois Pokémon, talvez mais, por favor."
+  },
+  "emerald.SootopolisCity_Gym_1F_Text_JuanPostRematch": {
+    "en": "JUAN: If I told you to become my apprentice, you will refuse, I am sure.\nI would like to make a gift of my coat to you.\nBut again, you will refuse. I imagine that to be so.\nAnd that, my friend, is a certain sign of nobility!",
+    "pt": "Juan: Se eu te pedisse para virar meu aprendiz, você recusaria, tenho certeza.\nEu gostaria de te dar o meu casaco de presente.\nMas, de novo, você recusaria. Imagino que seja assim.\nE isso, meu amigo, é um sinal claro de nobreza!"
+  },
+  "emerald.MauvilleCity_Gym_Text_AngeloIntro": {
+    "en": "I love shiny things!",
+    "pt": "Eu amo coisas brilhantes!"
+  },
+  "emerald.MauvilleCity_Gym_Text_AngeloDefeat": {
+    "en": "Oh… My eyes are frazzled…",
+    "pt": "Ah… Meus olhos estão ofuscados…"
+  },
+  "emerald.MauvilleCity_Gym_Text_AngeloPostBattle": {
+    "en": "MAUVILLE GYM's WATTSON has a shiny forehead. It makes me happy!",
+    "pt": "O Wattson do Ginásio de Mauville tem uma testa brilhante. Isso me deixa feliz!"
+  },
+  "emerald.FortreeCity_Gym_Text_DariusIntro": {
+    "en": "You'd better know that there are all sorts of FLYING-type POKéMON.\nYou do know that, right?",
+    "pt": "É bom você saber que existem todo tipo de Pokémon do tipo Voador.\nVocê sabe disso, né?"
+  },
+  "emerald.FortreeCity_Gym_Text_DariusDefeat": {
+    "en": "You seem to know your stuff!",
+    "pt": "Parece que você entende do assunto!"
+  },
+  "emerald.FortreeCity_Gym_Text_DariusPostBattle": {
+    "en": "Sure, you beat me all right. But you'd better watch it! Our LEADER WINONA's POKéMON are all business.",
+    "pt": "Tá, você me venceu, sim. Mas é melhor tomar cuidado! Os Pokémon da nossa Líder, Winona, não estão para brincadeira."
+  }
+}

@@ -27,7 +27,7 @@ export const bagButton = defineButton({
       return;
     }
     if (!isPocket(pocket) || !interaction.guildId) return;
-    const payload = await bagCard(container, userId, interaction.user.displayName, interaction.guildId, pocket, Number(cursor) || 0);
+    const payload = await bagCard(container, userId, interaction.user.username, interaction.guildId, pocket, Number(cursor) || 0);
     await interaction.update({ ...payload, attachments: [] });
   },
 });
@@ -43,6 +43,6 @@ export default defineCommand({
       return;
     }
     const pocket = POCKET_ALIASES[args[0]?.toLowerCase() ?? ""] ?? "items";
-    await message.reply(await bagCard(container, message.author.id, message.member?.displayName ?? message.author.username, message.guildId, isPocket(pocket) ? pocket : "items"));
+    await message.reply(await bagCard(container, message.author.id, message.author.username, message.guildId, isPocket(pocket) ? pocket : "items"));
   },
 });

@@ -12,7 +12,10 @@ export {
   type MoveOption,
   type PartyMemberView,
   type PositionView,
+  type NpcViewInfo,
 } from "./trainer.js";
+export { NpcBattle, type NpcBattleInput, type NpcBattleStart, type NpcPlayerInput, type NpcTrainerInput } from "./npc.js";
+export { aiDialectOf, aiFlagsValue, type AiDialect, type AiFlagName } from "./ai/constants.js";
 export { BattleRng, randomSeed } from "./rng.js";
 export type { BattleDataSource, HoldEffect } from "./data.js";
 export { BattleCore, type MoveEffect, type MoveEffectOptions, type StatChangeOptions } from "./core.js";
@@ -22,7 +25,10 @@ export type {
   AnyBattleState,
   BattleFormat,
   BattleState,
+  NpcBattleResult,
+  NpcState,
   SideConditions,
+  TrainerAwaiting,
   TrainerBattleOutcome,
   TrainerBattleRules,
   TrainerBattleState,

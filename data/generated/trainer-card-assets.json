@@ -1,0 +1,337 @@
+{
+  "generatedAt": "2026-12-14T01:48:48.798Z",
+  "versionGroups": {
+    "firered-leafgreen": {
+      "source": {
+        "repo": "pokefirered",
+        "commit": "ce6406d8c2eaf46d543c8a2606de0c3cb1951982"
+      },
+      "background": {
+        "male": [
+          "assets/trainer-card/firered-leafgreen/background-male-0.png",
+          "assets/trainer-card/firered-leafgreen/background-male-1.png",
+          "assets/trainer-card/firered-leafgreen/background-male-2.png",
+          "assets/trainer-card/firered-leafgreen/background-male-3.png",
+          "assets/trainer-card/firered-leafgreen/background-male-4.png"
+        ],
+        "female": [
+          "assets/trainer-card/firered-leafgreen/background-female-0.png",
+          "assets/trainer-card/firered-leafgreen/background-female-1.png",
+          "assets/trainer-card/firered-leafgreen/background-female-2.png",
+          "assets/trainer-card/firered-leafgreen/background-female-3.png",
+          "assets/trainer-card/firered-leafgreen/background-female-4.png"
+        ]
+      },
+      "card": {
+        "front": [
+          "assets/trainer-card/firered-leafgreen/card-front-0.png",
+          "assets/trainer-card/firered-leafgreen/card-front-1.png",
+          "assets/trainer-card/firered-leafgreen/card-front-2.png",
+          "assets/trainer-card/firered-leafgreen/card-front-3.png",
+          "assets/trainer-card/firered-leafgreen/card-front-4.png"
+        ],
+        "back": [
+          "assets/trainer-card/firered-leafgreen/card-back-0.png",
+          "assets/trainer-card/firered-leafgreen/card-back-1.png",
+          "assets/trainer-card/firered-leafgreen/card-back-2.png",
+          "assets/trainer-card/firered-leafgreen/card-back-3.png",
+          "assets/trainer-card/firered-leafgreen/card-back-4.png"
+        ],
+        "frontLink": [
+          "assets/trainer-card/firered-leafgreen/card-front-link-0.png",
+          "assets/trainer-card/firered-leafgreen/card-front-link-1.png",
+          "assets/trainer-card/firered-leafgreen/card-front-link-2.png",
+          "assets/trainer-card/firered-leafgreen/card-front-link-3.png",
+          "assets/trainer-card/firered-leafgreen/card-front-link-4.png"
+        ]
+      },
+      "statMark": {
+        "male": [
+          "assets/trainer-card/firered-leafgreen/stat-mark-male-0.png",
+          "assets/trainer-card/firered-leafgreen/stat-mark-male-1.png",
+          "assets/trainer-card/firered-leafgreen/stat-mark-male-2.png",
+          "assets/trainer-card/firered-leafgreen/stat-mark-male-3.png",
+          "assets/trainer-card/firered-leafgreen/stat-mark-male-4.png"
+        ],
+        "female": [
+          "assets/trainer-card/firered-leafgreen/stat-mark-female-0.png",
+          "assets/trainer-card/firered-leafgreen/stat-mark-female-1.png",
+          "assets/trainer-card/firered-leafgreen/stat-mark-female-2.png",
+          "assets/trainer-card/firered-leafgreen/stat-mark-female-3.png",
+          "assets/trainer-card/firered-leafgreen/stat-mark-female-4.png"
+        ]
+      },
+      "star": "assets/trainer-card/firered-leafgreen/star.png",
+      "badges": {
+        "file": "assets/trainer-card/firered-leafgreen/badges.png",
+        "size": 16,
+        "count": 8
+      },
+      "trainerPic": {
+        "male": "assets/trainer-card/firered-leafgreen/trainer-male.png",
+        "female": "assets/trainer-card/firered-leafgreen/trainer-female.png"
+      },
+      "textPalette": [
+        [
+          115,
+          205,
+          164
+        ],
+        [
+          255,
+          255,
+          255
+        ],
+        [
+          98,
+          98,
+          98
+        ],
+        [
+          213,
+          213,
+          205
+        ],
+        [
+          230,
+          8,
+          8
+        ],
+        [
+          255,
+          189,
+          115
+        ],
+        [
+          32,
+          156,
+          8
+        ],
+        [
+          148,
+          246,
+          148
+        ],
+        [
+          49,
+          82,
+          205
+        ],
+        [
+          164,
+          197,
+          246
+        ],
+        [
+          255,
+          255,
+          255
+        ],
+        [
+          213,
+          230,
+          246
+        ],
+        [
+          164,
+          213,
+          230
+        ],
+        [
+          230,
+          246,
+          255
+        ],
+        [
+          115,
+          164,
+          197
+        ],
+        [
+          74,
+          115,
+          164
+        ]
+      ],
+      "stickers": [
+        [
+          "assets/trainer-card/firered-leafgreen/sticker-0-1.png",
+          "assets/trainer-card/firered-leafgreen/sticker-0-2.png",
+          "assets/trainer-card/firered-leafgreen/sticker-0-3.png",
+          "assets/trainer-card/firered-leafgreen/sticker-0-4.png"
+        ],
+        [
+          "assets/trainer-card/firered-leafgreen/sticker-1-1.png",
+          "assets/trainer-card/firered-leafgreen/sticker-1-2.png",
+          "assets/trainer-card/firered-leafgreen/sticker-1-3.png",
+          "assets/trainer-card/firered-leafgreen/sticker-1-4.png"
+        ],
+        [
+          "assets/trainer-card/firered-leafgreen/sticker-2-1.png",
+          "assets/trainer-card/firered-leafgreen/sticker-2-2.png",
+          "assets/trainer-card/firered-leafgreen/sticker-2-3.png",
+          "assets/trainer-card/firered-leafgreen/sticker-2-4.png"
+        ],
+        [
+          "assets/trainer-card/firered-leafgreen/sticker-3-1.png",
+          "assets/trainer-card/firered-leafgreen/sticker-3-2.png",
+          "assets/trainer-card/firered-leafgreen/sticker-3-3.png",
+          "assets/trainer-card/firered-leafgreen/sticker-3-4.png"
+        ]
+      ]
+    },
+    "emerald": {
+      "source": {
+        "repo": "pokeemerald",
+        "commit": "6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516"
+      },
+      "background": {
+        "male": [
+          "assets/trainer-card/emerald/background-male-0.png",
+          "assets/trainer-card/emerald/background-male-1.png",
+          "assets/trainer-card/emerald/background-male-2.png",
+          "assets/trainer-card/emerald/background-male-3.png",
+          "assets/trainer-card/emerald/background-male-4.png"
+        ],
+        "female": [
+          "assets/trainer-card/emerald/background-female-0.png",
+          "assets/trainer-card/emerald/background-female-1.png",
+          "assets/trainer-card/emerald/background-female-2.png",
+          "assets/trainer-card/emerald/background-female-3.png",
+          "assets/trainer-card/emerald/background-female-4.png"
+        ]
+      },
+      "card": {
+        "front": [
+          "assets/trainer-card/emerald/card-front-0.png",
+          "assets/trainer-card/emerald/card-front-1.png",
+          "assets/trainer-card/emerald/card-front-2.png",
+          "assets/trainer-card/emerald/card-front-3.png",
+          "assets/trainer-card/emerald/card-front-4.png"
+        ],
+        "back": [
+          "assets/trainer-card/emerald/card-back-0.png",
+          "assets/trainer-card/emerald/card-back-1.png",
+          "assets/trainer-card/emerald/card-back-2.png",
+          "assets/trainer-card/emerald/card-back-3.png",
+          "assets/trainer-card/emerald/card-back-4.png"
+        ],
+        "frontLink": [
+          "assets/trainer-card/emerald/card-front-link-0.png",
+          "assets/trainer-card/emerald/card-front-link-1.png",
+          "assets/trainer-card/emerald/card-front-link-2.png",
+          "assets/trainer-card/emerald/card-front-link-3.png",
+          "assets/trainer-card/emerald/card-front-link-4.png"
+        ]
+      },
+      "statMark": {
+        "male": [
+          "assets/trainer-card/emerald/stat-mark-0.png",
+          "assets/trainer-card/emerald/stat-mark-1.png",
+          "assets/trainer-card/emerald/stat-mark-2.png",
+          "assets/trainer-card/emerald/stat-mark-3.png",
+          "assets/trainer-card/emerald/stat-mark-4.png"
+        ],
+        "female": [
+          "assets/trainer-card/emerald/stat-mark-0.png",
+          "assets/trainer-card/emerald/stat-mark-1.png",
+          "assets/trainer-card/emerald/stat-mark-2.png",
+          "assets/trainer-card/emerald/stat-mark-3.png",
+          "assets/trainer-card/emerald/stat-mark-4.png"
+        ]
+      },
+      "star": "assets/trainer-card/emerald/star.png",
+      "badges": {
+        "file": "assets/trainer-card/emerald/badges.png",
+        "size": 16,
+        "count": 8
+      },
+      "trainerPic": {
+        "male": "assets/trainer-card/emerald/trainer-male.png",
+        "female": "assets/trainer-card/emerald/trainer-female.png"
+      },
+      "textPalette": [
+        [
+          112,
+          200,
+          160
+        ],
+        [
+          248,
+          248,
+          248
+        ],
+        [
+          96,
+          96,
+          96
+        ],
+        [
+          208,
+          208,
+          200
+        ],
+        [
+          224,
+          8,
+          8
+        ],
+        [
+          248,
+          184,
+          112
+        ],
+        [
+          32,
+          152,
+          8
+        ],
+        [
+          144,
+          240,
+          144
+        ],
+        [
+          48,
+          80,
+          200
+        ],
+        [
+          160,
+          192,
+          240
+        ],
+        [
+          248,
+          248,
+          248
+        ],
+        [
+          224,
+          232,
+          224
+        ],
+        [
+          248,
+          248,
+          248
+        ],
+        [
+          0,
+          248,
+          152
+        ],
+        [
+          0,
+          200,
+          184
+        ],
+        [
+          72,
+          112,
+          160
+        ]
+      ]
+    }
+  }
+}

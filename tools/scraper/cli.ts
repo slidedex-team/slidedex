@@ -3,9 +3,14 @@ import { parseArgs } from "node:util";
 import { paths } from "../../src/shared/paths.js";
 import { PokeApiClient } from "./pokeapi/client.js";
 import { scrapeAllBagAssets, scrapeAllPartyAssets, scrapeBattleAssets, scrapeBattleSceneAssets } from "./battle/scrapeBattleAssets.js";
+import { scrapeBattleAnims } from "./battle-anim/scrapeBattleAnims.js";
 import { scrapeClockAssets } from "./clock/scrapeClock.js";
 import { scrapeGameData } from "./gamedata/scrapeGameData.js";
 import { scrapeSprites } from "./sprites/scrapeSprites.js";
+import { scrapeSummaryAssets } from "./summary/scrapeSummary.js";
+import { scrapeTrainerCardAssets } from "./trainer-card/scrapeTrainerCard.js";
+import { scrapeTrainers } from "./trainers/scrapeTrainers.js";
+import { syncTrainerTranslations } from "./trainers/translations.js";
 
 const GEN3_NATIONAL_DEX: [number, number] = [1, 386];
 
@@ -27,6 +32,7 @@ async function main() {
       force: { type: "boolean", default: false },
       "decomp-ref": { type: "string", default: "master" },
       "no-animated": { type: "boolean", default: false },
+      merge: { type: "string" },
     },
   });
 
@@ -60,6 +66,9 @@ async function main() {
     case "battle":
       await scrapeBattleAssets();
       break;
+    case "battle-anim":
+      await scrapeBattleAnims();
+      break;
     case "battle-scene":
       console.log(`Total: ${(await scrapeBattleSceneAssets()).total} imagens -> assets/battle, manifesto data/generated/battle-assets.json`);
       break;
@@ -72,20 +81,36 @@ async function main() {
     case "clock":
       await scrapeClockAssets();
       break;
+    case "trainer-card":
+      await scrapeTrainerCardAssets();
+      break;
+    case "summary":
+      await scrapeSummaryAssets();
+      break;
+    case "trainers":
+      await syncTrainerTranslations(await scrapeTrainers(), values.merge ? { merge: values.merge } : {});
+      break;
     case "assets":
       await runSprites();
       await scrapeBattleAssets();
+      await scrapeBattleAnims();
       await scrapeClockAssets();
+      await scrapeTrainerCardAssets();
+      await scrapeSummaryAssets();
       break;
     case "all":
       await runData();
       await runSprites();
       await scrapeBattleAssets();
+      await scrapeBattleAnims();
       await scrapeClockAssets();
+      await scrapeTrainerCardAssets();
+      await scrapeSummaryAssets();
+      await syncTrainerTranslations(await scrapeTrainers());
       break;
     default:
       console.error(
-        "Uso: tsx tools/scraper/cli.ts <assets|sprites|data|battle|battle-scene|bag|party|clock|all> [--range 1-151] [--force] [--concurrency 16] [--no-animated] [--decomp-ref master]",
+        "Uso: tsx tools/scraper/cli.ts <assets|sprites|data|battle|battle-anim|battle-scene|bag|party|clock|trainer-card|summary|trainers|all> [--range 1-151] [--force] [--concurrency 16] [--no-animated] [--decomp-ref master] [--merge traducoes.json]",
       );
       process.exitCode = 1;
   }

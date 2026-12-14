@@ -138,7 +138,17 @@ export class BattleCore {
 
   /** BATTLE_TYPE_DOUBLE */
   get isDouble(): boolean {
+    return isTrainerState(this.state) && this.state.format !== "single";
+  }
+
+  /** BATTLE_TYPE_TRAINER (estado por posições: link battle ou treinador NPC). */
+  get isTrainer(): boolean {
     return isTrainerState(this.state);
+  }
+
+  /** BATTLE_TYPE_LINK: batalha entre treinadores sem NPC. */
+  get isLink(): boolean {
+    return isTrainerState(this.state) && !this.state.npc;
   }
 
   /** Batalhadores presentes (sem as posições vazias), na ordem de índice. */
@@ -252,6 +262,14 @@ export class BattleCore {
     this.setSleepTurns(side, 0);
     if (side === "player" && !isTrainerState(this.state)) {
       const foeLevel = this.state.wild.level;
+      adjustFriendship(this.data, instance, foeLevel > instance.level && foeLevel - instance.level > 29 ? "faint-large" : "faint-small");
+    }
+    const state = this.state;
+    if (isTrainerState(state) && state.npc && sideOf(side) === "player") {
+      // Cmd_tryfaintmon: HITMARKER_PLAYER_FAINTED + AdjustFriendshipOnBattleFaint (nível do oponente da esquerda, ou o maior dos dois na dupla).
+      state.npc.playerFainted = true;
+      const foes = (this.isDouble ? (["foe", "foe2"] as const) : (["foe"] as const)).filter((foe) => this.isPresent(foe));
+      const foeLevel = Math.max(0, ...foes.map((foe) => this.instance(foe).level));
       adjustFriendship(this.data, instance, foeLevel > instance.level && foeLevel - instance.level > 29 ? "faint-large" : "faint-small");
     }
     this.emit({ type: "faint", side, partyIndex: this.partyIndex(side) });

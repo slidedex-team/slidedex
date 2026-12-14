@@ -1,0 +1,30 @@
+import { parentPort } from "node:worker_threads";
+import { renderSequenceBody, renderMoveAnimation, type AnimationStep } from "./index.js";
+
+export type WorkerJob =
+  | { id: number; kind: "steps"; steps: AnimationStep[]; options: { scale?: number; frameStep?: number; maxFrames?: number } }
+  | { id: number; kind: "warm" };
+
+export type WorkerReply = { id: number; body: Uint8Array } | { id: number; error: string };
+
+const WARM_MON = { species: 1, name: "Bulbasaur", level: 5, gender: "male" as const, hp: 20, maxHp: 20, status: null, shiny: false };
+
+/** Carrega o código transpilado, os gráficos e os sprites das duas versões rodando um Tackle pequeno em cada. */
+async function warm(): Promise<Buffer> {
+  for (const versionGroup of ["firered-leafgreen", "emerald"] as const) {
+    const scene = { versionGroup, environment: "grass" as const, player: WARM_MON, foe: WARM_MON, textbox: { mode: "empty" as const } };
+    await renderMoveAnimation({ scene, move: "tackle", attacker: "player", target: "foe" }, { scale: 1, frameStep: 8 });
+  }
+  return Buffer.alloc(0);
+}
+
+parentPort?.on("message", (job: WorkerJob) => {
+  const work = job.kind === "warm" ? warm() : renderSequenceBody(job.steps, job.options).then(({ body }) => body);
+  work.then(
+    (body) => {
+      const copy = new Uint8Array(body);
+      parentPort!.postMessage({ id: job.id, body: copy } satisfies WorkerReply, [copy.buffer]);
+    },
+    (error: unknown) => parentPort!.postMessage({ id: job.id, error: error instanceof Error ? error.stack ?? error.message : String(error) } satisfies WorkerReply),
+  );
+});

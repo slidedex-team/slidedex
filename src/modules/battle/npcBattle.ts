@@ -1,0 +1,442 @@
+import type { Container } from "../../core/container.js";
+import type { BattleRow } from "../../db/schema.js";
+import { BattleError, NpcBattle, type TrainerBattleView, type TrainerTurnResult } from "../../domain/battle/index.js";
+import type { BattleView, BattlerId, BattlerView, FieldEvent } from "../../domain/battle/types.js";
+import type { SpriteVersionGroup } from "../../domain/games.js";
+import type { PokemonInstance } from "../../domain/pokemon/types.js";
+import { cryptoRng } from "../../domain/pokemon/rng.js";
+import {
+  createTrainerParty,
+  loadTrainerCatalog,
+  prizeMoney,
+  trainerLastMonLevel,
+  type TrainerCatalog,
+  type TrainerData,
+  type TrainerVersionGroup,
+} from "../../domain/trainers/index.js";
+import { battleLines, type TextContext } from "./battleText.js";
+
+/** Dados do bot guardados junto do estado do motor (o JSON do motor preserva campos extras). */
+export interface NpcMeta {
+  trainerId: string;
+  versionGroup: TrainerVersionGroup;
+  /** "Líder Brock" */
+  name: string;
+  pic: string | null;
+  /** Fundo da cena (assets/battle/<vg>/backgrounds). */
+  background: string;
+  /** Mochila no começo, para descontar o que foi gasto. */
+  startBag: Record<string, number>;
+  /** Abertura ainda na tela (treinador de frente e as Poké Balls das equipes). */
+  intro: boolean;
+  playerName: string;
+}
+
+const META_KEY = "slidedex";
+const WHITE_OUT_MULTIPLIERS = [2, 4, 6, 9, 12, 16, 20, 25, 30];
+
+let catalog: Promise<TrainerCatalog> | undefined;
+
+export function trainerCatalog(): Promise<TrainerCatalog> {
+  catalog ??= loadTrainerCatalog();
+  catalog.catch(() => (catalog = undefined));
+  return catalog;
+}
+
+export function trainerVersionGroup(versionGroup: SpriteVersionGroup): TrainerVersionGroup {
+  return versionGroup === "firered-leafgreen" ? "firered-leafgreen" : "emerald";
+}
+
+export function isNpcState(state: string): boolean {
+  const parsed = JSON.parse(state) as { kind?: string; npc?: unknown };
+  return parsed.kind === "trainer" && Boolean(parsed.npc);
+}
+
+export function npcMeta(state: string): NpcMeta {
+  return (JSON.parse(state) as Record<string, NpcMeta>)[META_KEY]!;
+}
+
+export function serializeNpc(battle: NpcBattle, meta: NpcMeta): string {
+  const state = JSON.parse(battle.serialize()) as Record<string, unknown>;
+  state[META_KEY] = meta;
+  return JSON.stringify(state);
+}
+
+export function restoreNpc(container: Container, state: string): NpcBattle {
+  return NpcBattle.restore(container.gameData, state);
+}
+
+/** Perda de dinheiro ao desmaiar todos (FRLG: nível mais alto x 4 x multiplicador das insígnias; Emerald: metade). */
+export function whiteOutLoss(versionGroup: SpriteVersionGroup, money: number, party: PokemonInstance[], badges = 0): number {
+  const topLevel = Math.max(1, ...party.map((member) => member.level));
+  return versionGroup === "firered-leafgreen" ? Math.min(money, topLevel * 4 * WHITE_OUT_MULTIPLIERS[Math.min(badges, 8)]!) : Math.floor(money / 2);
+}
+
+/** Fundo da cena conforme a classe e o lugar do treinador. */
+function backgroundFor(versionGroup: TrainerVersionGroup, trainer: TrainerData): string {
+  const cls = trainer.trainerClass;
+  const name = trainer.name.toLowerCase();
+  if (versionGroup === "firered-leafgreen") {
+    if (cls === "TRAINER_CLASS_LEADER") return "leader";
+    if (cls === "TRAINER_CLASS_ELITE_FOUR" && ["lorelei", "bruno", "agatha", "lance"].includes(name)) return name;
+    if (cls === "TRAINER_CLASS_CHAMPION") return "champion";
+  } else {
+    if (cls === "TRAINER_CLASS_LEADER") return "leader";
+    if (cls === "TRAINER_CLASS_ELITE_FOUR" && ["sidney", "phoebe", "glacia", "drake"].includes(name)) return "stadium-" + name;
+    if (cls === "TRAINER_CLASS_CHAMPION") return "stadium-wallace";
+  }
+  const place = trainer.locations[0]?.name ?? "";
+  if (/gym/i.test(place)) return "gym";
+  if (/cave|tunnel|mt\.|mt |moon|cavern|rock|victory road|seafloor|granite|meteor/i.test(place)) return "cave";
+  return "grass";
+}
+
+function environmentFor(background: string): "grass" | "building" | "cave" {
+  if (background === "grass") return "grass";
+  if (background === "cave") return "cave";
+  return "building";
+}
+
+/** Texto do treinador (intro/derrota) em uma linha, com {PLAYER} trocado pelo nome. */
+export function trainerSpeech(text: string | undefined, playerName: string): string | null {
+  if (!text) return null;
+  return text
+    .replace(/\{PLAYER\}/g, playerName)
+    .replace(/\{RIVAL\}/g, "BLUE")
+    .replace(/\{STR_VAR_\d\}/g, "")
+    .replace(/\\[np]|\n/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const RIVAL_NAME = "Blue";
+
+/** Nome do treinador; o rival do FRLG tem o nome provisório "TERRY" no decomp e o jogo usa o nome escolhido (aqui, BLUE). */
+export function trainerName(versionGroup: TrainerVersionGroup, trainer: TrainerData): string {
+  const rival = versionGroup === "firered-leafgreen" && /^TRAINER_CLASS_(RIVAL_EARLY|RIVAL_LATE|CHAMPION)$/.test(trainer.trainerClass);
+  return rival ? RIVAL_NAME : trainer.displayName;
+}
+
+function normalize(value: string): string {
+  return value.normalize("NFD").replace(/\p{Mn}/gu, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+/** Procura um treinador pelo id (TRAINER_*) ou pelo nome; sem revanches quando houver o original. */
+export async function findTrainers(versionGroup: TrainerVersionGroup, query: string): Promise<TrainerData[]> {
+  const cat = await trainerCatalog();
+  const exact = cat.trainer(versionGroup, query.toUpperCase()) ?? cat.trainer(versionGroup, "TRAINER_" + query.toUpperCase().replace(/[\s-]+/g, "_"));
+  if (exact) return [exact];
+  const wanted = normalize(query);
+  const trainers = cat.version(versionGroup).trainers.filter((trainer) => trainer.party.length > 0);
+  const name = (trainer: TrainerData) => trainerName(versionGroup, trainer);
+  const named = trainers.filter((trainer) => normalize(name(trainer)) === wanted || normalize(cat.className(versionGroup, trainer) + name(trainer)) === wanted);
+  const pool = named.length ? named : trainers.filter((trainer) => normalize(name(trainer)).includes(wanted));
+  const originals = pool.filter((trainer) => !trainer.rematch || trainer.rematch.tier === 0);
+  return (originals.length ? originals : pool).sort((a, b) => a.index - b.index);
+}
+
+// O rival escolhe o inicial com vantagem sobre o seu (Oak's Lab): Bulbasaur -> Charmander -> Squirtle -> Bulbasaur.
+const RIVAL_STARTER: Record<number, string> = { 1: "CHARMANDER", 4: "SQUIRTLE", 7: "BULBASAUR" };
+
+/**
+ * Entre várias versões do mesmo treinador, prefere a primeira luta (sem _REMATCH_) e, no rival do FRLG,
+ * a equipe que corresponde ao inicial do jogador (o Pokémon #1 dele).
+ */
+export async function pickTrainerVariant(container: Container, userId: string, trainers: TrainerData[]): Promise<TrainerData> {
+  const first = trainers.filter((trainer) => !trainer.id.includes("_REMATCH"));
+  const pool = first.length ? first : trainers;
+  const starter = await container.pokemon.findByIndex(userId, 1);
+  const base = starter ? Math.floor((starter.data.species - 1) / 3) * 3 + 1 : 0;
+  const rival = starter && starter.data.species <= 9 ? RIVAL_STARTER[base] : undefined;
+  return (rival && pool.find((trainer) => trainer.id.endsWith("_" + rival))) || pool[0]!;
+}
+
+export async function trainerTitle(versionGroup: TrainerVersionGroup, trainer: TrainerData): Promise<string> {
+  const cat = await trainerCatalog();
+  return (cat.className(versionGroup, trainer) + " " + trainerName(versionGroup, trainer)).trim();
+}
+
+function placeholder(side: BattlerId): BattlerView {
+  return {
+    side: side === "foe" || side === "foe2" ? "foe" : "player",
+    partyIndex: 0,
+    species: 0,
+    form: "normal",
+    name: "",
+    level: 1,
+    gender: "genderless",
+    shiny: false,
+    types: [],
+    hp: 0,
+    maxHp: 1,
+    status: null,
+    statStages: { attack: 0, defense: 0, speed: 0, spAttack: 0, spDefense: 0, accuracy: 0, evasion: 0 },
+    confused: false,
+    experience: 0,
+    moves: [],
+  };
+}
+
+export interface NpcCardInfo {
+  meta: NpcMeta;
+  /** Pergunta "vai trocar?" (awaiting shift). */
+  shift: { name: string } | null;
+  foeAbsent: boolean;
+  playerAbsent: boolean;
+  victory: boolean | null;
+  /** Bolas das duas equipes (abertura). */
+  playerBalls: { hp: number; status: BattleView["player"]["status"] }[];
+  foeBalls: { hp: number; status: BattleView["player"]["status"] }[];
+  /** Batalha dupla: a visão do motor e a posição do jogador que está escolhendo (view.player é o Pokémon dela). */
+  double: NpcDoubleInfo | null;
+}
+
+export interface NpcDoubleInfo {
+  view: TrainerBattleView;
+  acting: BattlerId | null;
+  /** O 1º Pokémon já escolheu e o 2º pode voltar para mudar a escolha (botão B do jogo). */
+  canUndo: boolean;
+}
+
+/** Posição do jogador que precisa escolher agora (ação ou troca); na dupla, a da esquerda primeiro. */
+export function actingPosition(view: TrainerBattleView, userId: string): BattlerId | null {
+  return view.requests.find((request) => request.trainer === userId)?.position ?? null;
+}
+
+/** A batalha contra NPC (simples) vista como a batalha selvagem, para reaproveitar as telas. */
+export function npcBattleView(battle: NpcBattle, state: string): { view: BattleView; info: NpcCardInfo } {
+  const tv = battle.view();
+  const meta = npcMeta(state);
+  const me = tv.trainers.find((trainer) => trainer.side === "player")!;
+  const foe = tv.trainers.find((trainer) => trainer.side === "foe")!;
+  const party = me.party.map((member) => ({
+    partyIndex: member.partyIndex,
+    species: member.species ?? 0,
+    name: member.name ?? "?",
+    level: member.level ?? 1,
+    hp: member.hp ?? 0,
+    maxHp: member.maxHp ?? 1,
+    status: member.status,
+    active: member.active,
+    fainted: member.fainted,
+  }));
+  const acting = tv.format === "double" ? actingPosition(tv, me.id) : null;
+  const shown = acting ?? "player";
+  const player = tv.positions[shown] ? ({ ...tv.positions[shown], side: "player" } as BattlerView) : placeholder("player");
+  const foeView = tv.positions.foe ? ({ ...tv.positions.foe, side: "foe" } as BattlerView) : placeholder("foe");
+  const view: BattleView = {
+    turn: tv.turn,
+    player,
+    foe: foeView,
+    party,
+    weather: tv.weather,
+    bag: me.bag ?? {},
+    awaiting: tv.awaiting === "shift" ? "switch" : (tv.awaiting as BattleView["awaiting"]),
+    ...(tv.npc?.pendingMove ? { pendingMoveLearn: tv.npc.pendingMove } : {}),
+  };
+  return {
+    view,
+    info: {
+      meta,
+      shift: tv.npc?.shift ? { name: tv.npc.shift.name } : null,
+      foeAbsent: !tv.positions.foe || tv.positions.foe.hp <= 0,
+      playerAbsent: !tv.positions.player || tv.positions.player.hp <= 0,
+      victory: tv.npc?.result ? tv.npc.result.victory : null,
+      playerBalls: me.party.map((member) => ({ hp: member.hp ?? 0, status: member.status })),
+      foeBalls: foe.party.map((member) => ({ hp: member.fainted ? 0 : 1, status: member.status })),
+      double:
+        tv.format === "double"
+          ? { view: tv, acting, canUndo: acting === "player2" && tv.awaiting === "action" && (JSON.parse(state) as { choices?: Record<string, unknown> }).choices?.player !== undefined }
+          : null,
+    },
+  };
+}
+
+export function npcTextContext(view: TrainerBattleView, meta: NpcMeta): TextContext {
+  const me = view.trainers.find((trainer) => trainer.side === "player");
+  const names: Partial<Record<BattlerId, string>> = {};
+  const suffix: Partial<Record<BattlerId, string>> = { foe: " inimigo", foe2: " inimigo" };
+  for (const position of ["player", "player2", "foe", "foe2"] as const) {
+    const mon = view.positions[position];
+    if (mon) names[position] = mon.name + (suffix[position] ?? "");
+  }
+  return {
+    playerName: names.player ?? "",
+    foeName: names.foe ?? "",
+    partyNames: (me?.party ?? []).map((member) => member.name ?? ""),
+    field: { names, trainers: { foe: meta.name, foe2: meta.name }, trainerNames: {}, suffix },
+  };
+}
+
+export type NpcCommand =
+  | { kind: "move"; index: number; target?: BattlerId }
+  | { kind: "switch"; partyIndex: number }
+  | { kind: "send"; partyIndex: number }
+  | { kind: "noshift" }
+  | { kind: "undo" }
+  | { kind: "item"; item: string; partyIndex?: number; moveIndex?: number }
+  | { kind: "run" }
+  | { kind: "learn"; slot: number | null }
+  | { kind: "forfeit" };
+
+/** Começa a batalha contra um treinador do jogo. */
+export async function startNpcBattle(
+  container: Container,
+  input: { userId: string; playerName: string; guildId: string; channelId: string; versionGroup: SpriteVersionGroup; trainer: TrainerData },
+): Promise<{ error: string } | { row: BattleRow }> {
+  const vg = trainerVersionGroup(input.versionGroup);
+  const { trainer } = input;
+  const owned = await container.game.party(input.userId);
+  if (!owned.length) return { error: "Você não tem Pokémon na equipe." };
+  // Os scripts de treinador de dupla (trainerbattle_double) recusam quem só tem um Pokémon em condição de lutar.
+  if (trainer.doubleBattle && owned.filter((member) => (member.data.hp ?? 1) > 0).length < 2) {
+    return { error: "Para uma batalha dupla você precisa de pelo menos 2 Pokémon em condição de lutar." };
+  }
+  const player = (await container.trainers.find(input.userId))!;
+  const bag = await container.bag.get(input.userId);
+  const cat = await trainerCatalog();
+  const title = await trainerTitle(vg, trainer);
+  const party = createTrainerParty(container.gameData, trainer, vg, {}, cryptoRng);
+  const background = backgroundFor(vg, trainer);
+  const { battle, result } = NpcBattle.create(container.gameData, {
+    format: trainer.doubleBattle ? "double" : "single",
+    player: { id: input.userId, name: input.playerName, party: owned.map((member) => member.data), bag, otId: container.game.otId(player) },
+    trainer: { id: trainer.id, name: title, party, aiFlags: trainer.aiFlags, items: trainer.items },
+    versionGroup: vg,
+    environment: environmentFor(background),
+    prizeMoney: prizeMoney(trainer, trainerLastMonLevel(trainer), vg, { doubleBattle: trainer.doubleBattle }),
+  });
+  const meta: NpcMeta = { trainerId: trainer.id, versionGroup: vg, name: title, pic: trainer.picFile, background, startBag: bag, intro: true, playerName: input.playerName };
+  const intro = trainerSpeech(cat.text(vg, trainer, "intro"), input.playerName);
+  const log = [...(intro ? ["*“" + intro + "”*"] : []), ...battleLines(container, result.events as FieldEvent[], npcTextContext(result.view, meta))];
+  const row: BattleRow = {
+    userId: input.userId,
+    guildId: input.guildId,
+    channelId: input.channelId,
+    messageId: null,
+    partyIds: owned.map((member) => member.id),
+    state: serializeNpc(battle, meta),
+    log,
+    updatedAt: new Date(),
+  };
+  await container.battles.save(row);
+  return { row };
+}
+
+/** Tira a abertura da tela. */
+export async function dismissIntro(container: Container, row: BattleRow): Promise<BattleRow> {
+  const meta = npcMeta(row.state);
+  if (!meta.intro) return row;
+  const updated = { ...row, state: serializeNpc(restoreNpc(container, row.state), { ...meta, intro: false }), updatedAt: new Date() };
+  await container.battles.save(updated);
+  return updated;
+}
+
+export interface NpcActionResult {
+  /** null = a ação não valia (o estado não mudou). */
+  row: BattleRow | null;
+  battle: NpcBattle;
+  state: string;
+  log: string[];
+  finished: boolean;
+  /** Eventos do turno (para a animação). */
+  events: FieldEvent[];
+}
+
+export async function npcAction(container: Container, row: BattleRow, command: NpcCommand): Promise<NpcActionResult> {
+  const meta = { ...npcMeta(row.state), intro: false };
+  const battle = restoreNpc(container, row.state);
+  const before = battle.view();
+  const userId = row.userId;
+  const position = actingPosition(before, userId) ?? "player";
+  let result: TrainerTurnResult;
+  try {
+    switch (command.kind) {
+      case "move":
+        result = battle.submit(position, { type: "move", moveIndex: command.index, ...(command.target ? { target: command.target } : {}) }, userId);
+        break;
+      case "switch":
+        result = battle.submit(position, { type: "switch", partyIndex: command.partyIndex }, userId);
+        break;
+      case "send":
+        result = before.awaiting === "shift" ? battle.answerShift(command.partyIndex, userId) : battle.chooseSwitch(position, command.partyIndex, userId);
+        break;
+      case "noshift":
+        result = battle.answerShift(null, userId);
+        break;
+      case "undo":
+        result = battle.cancel("player", userId);
+        break;
+      case "item":
+        result = battle.submit(position, { type: "item", item: command.item, ...(command.partyIndex !== undefined ? { partyIndex: command.partyIndex } : {}), ...(command.moveIndex !== undefined ? { moveIndex: command.moveIndex } : {}) }, userId);
+        break;
+      case "run":
+        result = battle.submit(position, { type: "forfeit" }, userId);
+        break;
+      case "learn":
+        result = battle.resolveMoveLearn(command.slot, userId);
+        break;
+      case "forfeit":
+        result = battle.forfeit(userId);
+        break;
+    }
+  } catch (error) {
+    if (error instanceof BattleError) return { row: null, battle: restoreNpc(container, row.state), state: row.state, log: row.log, finished: false, events: [] };
+    throw error;
+  }
+  const lines = battleLines(container, result.events as FieldEvent[], npcTextContext(before, meta));
+  const cat = await trainerCatalog();
+  const trainer = cat.trainer(meta.versionGroup, meta.trainerId);
+  // Vitória: a fala de derrota do treinador entra logo depois de "Você derrotou..." (BattleScript_LocalTrainerBattleWon).
+  const defeated = lines.findIndex((line) => line.startsWith("Você derrotou"));
+  if (defeated >= 0 && trainer) {
+    const speech = trainerSpeech(cat.text(meta.versionGroup, trainer, "defeat"), meta.playerName);
+    lines.splice(defeated + 1, lines.length - defeated - 1, ...lines.slice(defeated + 1).map((line) => "-# 💰 " + line), ...[]);
+    if (speech) lines.splice(defeated + 1, 0, "*“" + speech + "”*");
+  }
+  const continuing = before.awaiting === "switch" || before.awaiting === "shift" || before.awaiting === "move-learn";
+  const log = continuing ? [...row.log, ...lines] : lines.length ? lines : row.log;
+  const state = serializeNpc(battle, meta);
+  const finished = battle.awaiting === "finished";
+  const events = result.events as FieldEvent[];
+  if (finished) return { row: { ...row, state, log }, battle, state, log: await finalizeNpc(container, { ...row, state }, battle, log), finished, events };
+  const updated = { ...row, state, log, updatedAt: new Date() };
+  await container.battles.save(updated);
+  return { row: updated, battle, state, log, finished, events };
+}
+
+/** Fim: equipe e mochila de volta, prêmio na vitória, perda de dinheiro e Centro Pokémon na derrota. */
+export async function finalizeNpc(container: Container, row: BattleRow, battle: NpcBattle, log: string[]): Promise<string[]> {
+  const meta = npcMeta(row.state);
+  const tv = battle.view();
+  const party = battle.parties()[row.userId] ?? [];
+  for (const [index, id] of row.partyIds.entries()) {
+    const data = party[index];
+    if (data) await container.pokemon.update(id, data);
+  }
+  const finalBag = tv.trainers.find((trainer) => trainer.side === "player")?.bag ?? meta.startBag;
+  const consumed: Record<string, number> = {};
+  for (const [item, quantity] of Object.entries(meta.startBag)) {
+    const spent = quantity - (finalBag[item] ?? 0);
+    if (spent > 0) consumed[item] = spent;
+  }
+  await container.bag.consume(row.userId, consumed);
+  const extra: string[] = [];
+  const result = battle.npcResult;
+  if (result?.victory) {
+    const money = result.prizeMoney + result.paydayMoney;
+    if (money > 0) await container.trainers.earn(row.userId, money);
+  } else {
+    const trainer = await container.trainers.find(row.userId);
+    const loss = whiteOutLoss(meta.versionGroup, trainer?.money ?? 0, party);
+    if (loss > 0) await container.trainers.spend(row.userId, loss);
+    await container.game.healParty(row.userId);
+    extra.push(
+      meta.versionGroup === "firered-leafgreen"
+        ? "Você pagou ₽" + loss.toLocaleString("pt-BR") + " ao vencedor e correu para o Centro Pokémon."
+        : "Você perdeu ₽" + loss.toLocaleString("pt-BR") + " e correu para o Centro Pokémon.",
+    );
+  }
+  await container.battles.delete(row.userId);
+  return [...log, ...extra];
+}

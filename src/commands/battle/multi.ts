@@ -209,7 +209,7 @@ export default defineCommand({
         await message.reply(errorNotice("Bots não jogam Pokémon."));
         return;
       }
-      players.push({ userId, name: member.displayName });
+      players.push({ userId, name: member.user.username });
     }
     const settings = await container.guildSettings.get(message.guildId);
     const created = await createLobby(container, { guildId: message.guildId, channelId: message.channelId, versionGroup: teamVersionGroup(container, settings?.region), players });

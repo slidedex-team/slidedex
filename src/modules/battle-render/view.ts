@@ -4,8 +4,9 @@ import type { SpriteVersionGroup } from "../../domain/games.js";
 import type { GrowthRate } from "../../domain/gamedata.js";
 import type { PokemonType } from "../../domain/types.js";
 import type { BattleRenderVersionGroup } from "./assets.js";
-import type { DoubleBattleScene, DoubleScenePosition } from "./double.js";
-import { renderBattleScene, type BattleScene, type RenderBattleOptions, type SceneMon, type SceneMove, type SceneTextbox } from "./scene.js";
+import type { DoubleBattleScene, DoublePartyStatus, DoubleScenePosition } from "./double.js";
+import { renderBattleScene, type BattleScene, type RenderBattleOptions, type SceneMon, type SceneMove, type ScenePartyStatus, type SceneTextbox } from "./scene.js";
+import type { SceneTrainer } from "./trainer.js";
 
 // O que o adaptador precisa do GameData (nomes/tipos de golpes e curva de experiência).
 export interface BattleViewData {
@@ -22,6 +23,8 @@ export interface BattleViewSceneOptions {
   foeCaught?: boolean;
   wild?: boolean;
   playerTrainer?: string | null;
+  foeTrainer?: SceneTrainer | null;
+  partyStatus?: ScenePartyStatus | null;
   ball?: BattleScene["ball"];
   gameCase?: boolean;
 }
@@ -77,6 +80,8 @@ export function battleSceneFromView(view: BattleView, options: BattleViewSceneOp
     wild: options.wild ?? true,
     foeCaught: options.foeCaught,
     playerTrainer: options.playerTrainer,
+    ...(options.foeTrainer !== undefined && { foeTrainer: options.foeTrainer }),
+    ...(options.partyStatus !== undefined && { partyStatus: options.partyStatus }),
     ball: options.ball,
     textbox,
     gameCase: options.gameCase,
@@ -97,6 +102,9 @@ export interface DoubleViewSceneOptions {
   active?: BattlerId | null;
   /** "moves" com position monta o menu com os golpes dessa posição (e a torna a ativa se active não vier). */
   textbox?: SceneTextbox | { mode: "moves"; position: BattlerId; cursor?: number };
+  playerTrainer?: string | null;
+  foeTrainers?: SceneTrainer[] | null;
+  partyStatus?: DoublePartyStatus | null;
   gameCase?: boolean;
 }
 
@@ -129,6 +137,9 @@ export function doubleSceneFromTrainerView(view: TrainerBattleView, options: Dou
     environment: options.environment,
     mons,
     active: activePosition === "player" || activePosition === "player2" ? activePosition : null,
+    ...(options.playerTrainer !== undefined && { playerTrainer: options.playerTrainer }),
+    ...(options.foeTrainers !== undefined && { foeTrainers: options.foeTrainers }),
+    ...(options.partyStatus !== undefined && { partyStatus: options.partyStatus }),
     textbox,
     gameCase: options.gameCase,
   };

@@ -2,8 +2,23 @@ import { MessageFlags } from "discord.js";
 import { defineCommand } from "../../core/commands/types.js";
 import { defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
 import type { Container } from "../../core/container.js";
-import { itemKind, WildBattle } from "../../domain/battle/index.js";
-import { battleAction, battleCard, battleMenu, cardOptions, expireIfIdle, itemMenu, startBattle, withBattleLock, type BattleMenu } from "../../modules/battle/BattleService.js";
+import { itemKind } from "../../domain/battle/index.js";
+import type { BattlerId } from "../../domain/battle/types.js";
+import {
+  battleAction,
+  battleCard,
+  battleCardVersion,
+  battleMenu,
+  cardOptions,
+  continueIntro,
+  currentBattleView,
+  expireIfIdle,
+  itemMenu,
+  startBattle,
+  turnReplay,
+  withBattleLock,
+  type BattleMenu,
+} from "../../modules/battle/BattleService.js";
 import { engagedCard } from "../../modules/spawns/presentSpawn.js";
 import { isPocket } from "../../modules/trainers/presentBag.js";
 import { hpOf } from "../../modules/trainers/presentParty.js";
@@ -17,8 +32,67 @@ async function ownerOnly(interaction: ComponentInteraction, userId: string | und
   return false;
 }
 
+/**
+ * Atraso entre a edição confirmada e o GIF começar a tocar no Discord: entrega do evento mais o download do arquivo.
+ * Errar para mais não aparece (o fim do GIF e a imagem parada são o mesmo quadro); errar para menos cortaria a animação.
+ */
+const playbackStartDelay = (bytes: number) => 300 + Math.round(bytes / 1500);
+
+/**
+ * Depois de mostrar um turno animado: quando o GIF acaba, troca pela imagem parada com o botão de rever. Se outro
+ * card de batalha aparecer antes disso (nova ação, menu), a troca é cancelada.
+ */
+function scheduleStill(interaction: ComponentInteraction, userId: string, payload: V2Payload): void {
+  const replay = turnReplay(userId);
+  if (!replay || replay.animated !== payload) return;
+  setTimeout(() => {
+    void withBattleLock(userId, async () => {
+      if (turnReplay(userId) !== replay || battleCardVersion(userId) !== replay.version) return;
+      await interaction.editReply({ ...replay.still, attachments: [] }).catch(() => undefined);
+    });
+  }, replay.durationMs + playbackStartDelay(replay.bytes)).unref();
+}
+
+/** Escolhas que rodam um turno (e podem virar GIF): enquanto processa, a mensagem fica travada com um aviso. */
+const ACTION_VERBS = new Set(["choose", "pick", "move", "switch", "send", "use", "run", "noshift", "target", "go", "learn"]);
+const INTERACTIVE_TYPES = new Set([2, 3, 5, 6, 7, 8]);
+
+type RawComponent = { type: number; disabled?: boolean; components?: RawComponent[]; accessory?: RawComponent };
+
+function disabledCopy(component: RawComponent): RawComponent {
+  const copy = { ...component };
+  if (INTERACTIVE_TYPES.has(copy.type)) copy.disabled = true;
+  if (copy.components) copy.components = copy.components.map(disabledCopy);
+  if (copy.accessory) copy.accessory = disabledCopy(copy.accessory);
+  return copy;
+}
+
+/**
+ * Desativa os botões da mensagem atual e, com aviso, mostra "Processando..." até o card do turno ficar pronto.
+ * Sem aviso serve para travar de vez uma batalha que já acabou.
+ */
+async function lockMessage(interaction: ComponentInteraction, withNotice: boolean): Promise<void> {
+  const components = interaction.message.components.map((component) => disabledCopy(component.toJSON() as RawComponent));
+  const last = components.at(-1);
+  if (withNotice) {
+    const notice: RawComponent & { content: string } = { type: 10, content: "⏳ Processando..." };
+    if (last?.type === 17) last.components = [...(last.components ?? []), notice];
+    else components.push(notice);
+  }
+  await interaction.editReply({ components: components as never }).catch(() => undefined);
+}
+
+const showProcessing = (interaction: ComponentInteraction) => lockMessage(interaction, true);
+
+/** Escolha que acabou não fazendo nada: devolve a mensagem como estava antes do "Processando...". */
+async function restoreMessage(interaction: ComponentInteraction): Promise<void> {
+  await interaction.editReply({ components: interaction.message.components.map((component) => component.toJSON()) as never }).catch(() => undefined);
+}
+
 async function ended(interaction: ComponentInteraction) {
-  await interaction.reply(ephemeral(errorNotice("Essa batalha já acabou.")));
+  await lockMessage(interaction, false);
+  const payload = ephemeral(errorNotice("Essa batalha já acabou."));
+  await (interaction.deferred || interaction.replied ? interaction.followUp(payload) : interaction.reply(payload));
 }
 
 export const battleStartButton = defineButton({
@@ -62,6 +136,9 @@ export const battleButton = defineButton({
   prefix: "bt",
   async execute(interaction, [userId, verb, ...args], container) {
     if (!(await ownerOnly(interaction, userId))) return;
+    // O turno pode virar GIF (até alguns segundos): responde já e edita depois.
+    await interaction.deferUpdate();
+    if (ACTION_VERBS.has(verb!)) await showProcessing(interaction);
     await withBattleLock(userId!, async () => {
       let payload: V2Payload | undefined;
       switch (verb) {
@@ -89,10 +166,7 @@ export const battleButton = defineButton({
         }
         case "pick": {
           const picked = await chooseItem(container, userId!, args[0]!);
-          if (picked === null) {
-            await interaction.deferUpdate();
-            return;
-          }
+          if (picked === null) return restoreMessage(interaction);
           payload = picked;
           break;
         }
@@ -116,15 +190,38 @@ export const battleButton = defineButton({
         case "run":
           payload = await battleAction(container, userId!, { kind: "run" });
           break;
+        case "noshift":
+          payload = await battleAction(container, userId!, { kind: "noshift" });
+          break;
+        case "target":
+          payload = await battleAction(container, userId!, { kind: "target", index: Number(args[0]), target: args[1] as BattlerId });
+          break;
+        case "undo":
+          payload = await battleAction(container, userId!, { kind: "undo" });
+          break;
+        case "go":
+          payload = await continueIntro(container, userId!);
+          break;
         case "learn":
           payload = await battleAction(container, userId!, { kind: "learn", slot: Number(args[0]) < 0 ? null : Number(args[0]) });
           break;
+        case "replay": {
+          const replay = turnReplay(userId!);
+          if (!replay || battleCardVersion(userId!) !== replay.version) return;
+          payload = replay.animated;
+          break;
+        }
         default:
-          await interaction.deferUpdate();
           return;
       }
       if (!payload) await ended(interaction);
-      else await interaction.update({ ...payload, attachments: [] });
+      else {
+        await interaction.editReply({ ...payload, attachments: [] });
+        scheduleStill(interaction, userId!, payload);
+      }
+    }).catch(async (error: unknown) => {
+      await restoreMessage(interaction);
+      throw error;
     });
   },
 });
@@ -133,11 +230,11 @@ export const battleButton = defineButton({
 async function chooseItem(container: Container, userId: string, item: string): Promise<V2Payload | undefined | null> {
   const row = await container.battles.get(userId);
   if (!row) return undefined;
-  const view = WildBattle.restore(container.gameData, row.state).view();
+  const { view, npc } = currentBattleView(container, row);
   if (!view.bag[item] || itemKind(item) === "unusable") return null;
   const menu = itemMenu(item, view);
   return menu
-    ? battleCard(container, userId, view, row.log, { ...(await cardOptions(container, userId, row.state, view)), menu })
+    ? battleCard(container, userId, view, row.log, { ...(await cardOptions(container, userId, row.state, view, npc)), menu })
     : battleAction(container, userId, { kind: "item", item });
 }
 
@@ -147,11 +244,17 @@ export const battleItemSelect = defineButton({
     if (!(await ownerOnly(interaction, userId)) || !interaction.isStringSelectMenu()) return;
     const [item] = interaction.values;
     if (!item) return;
+    await interaction.deferUpdate();
+    await showProcessing(interaction);
     await withBattleLock(userId!, async () => {
       const payload = await chooseItem(container, userId!, item);
-      if (payload === null) return interaction.deferUpdate().then(() => undefined);
+      if (payload === null) return restoreMessage(interaction);
       if (!payload) return ended(interaction);
-      await interaction.update({ ...payload, attachments: [] });
+      await interaction.editReply({ ...payload, attachments: [] });
+      scheduleStill(interaction, userId!, payload);
+    }).catch(async (error: unknown) => {
+      await restoreMessage(interaction);
+      throw error;
     });
   },
 });
@@ -169,8 +272,8 @@ export default defineCommand({
         await message.reply(errorNotice("Você não está em nenhuma batalha. Clique em **Batalhar** quando um Pokémon selvagem aparecer."));
         return;
       }
-      const view = WildBattle.restore(container.gameData, row.state).view();
-      const sent = await message.reply(await battleCard(container, userId, view, row.log, await cardOptions(container, userId, row.state, view)));
+      const { view, npc } = currentBattleView(container, row);
+      const sent = await message.reply(await battleCard(container, userId, view, row.log, await cardOptions(container, userId, row.state, view, npc)));
       await container.battles.save({ ...row, channelId: message.channelId, messageId: sent.id });
     });
   },

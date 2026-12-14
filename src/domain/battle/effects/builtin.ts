@@ -356,7 +356,7 @@ const flinchMinimizeHit: EffectHandler = (ctx) => {
 };
 
 const teleport: EffectHandler = (ctx) => {
-  if (ctx.core.isDouble) return ctx.fail();
+  if (ctx.core.isTrainer) return ctx.fail();
   const check = ctx.core.escapeCheck(ctx.attacker);
   if (check.result === "forbidden") return ctx.fail();
   if (check.result === "failure") {

@@ -5,7 +5,7 @@ import { cryptoRng } from "../../domain/pokemon/rng.js";
 import type { Container } from "../../core/container.js";
 import { customId, defineButton } from "../../core/interactions/types.js";
 import { otIdOf, type TrainerProfile } from "../../db/repositories/TrainerRepository.js";
-import { pokemonInfoCard } from "../pokemon/presentPokemon.js";
+import { pokemonSummaryCard } from "../pokemon/summary.js";
 import { TYPE_LABELS } from "../presentation/labels.js";
 import { COLORS, componentEmoji, errorNotice, separator, text, v2, type V2Payload } from "../ui/v2.js";
 
@@ -73,7 +73,12 @@ export const starterButton = defineButton({
     const { owned } = await container.game.addPokemon(userId, pokemon, interaction.guildId);
     await container.trainers.select(userId, owned.id);
 
-    const card = await pokemonInfoCard(container, owned, interaction.user.displayName);
+    const card = await pokemonSummaryCard(container, owned, {
+      viewerId: userId,
+      ownerName: interaction.user.username,
+      ownerGender: profile.gender,
+      guildId: interaction.guildId,
+    });
     await interaction.editReply(card);
     await interaction.followUp(v2(new ContainerBuilder().setAccentColor(COLORS.success).addTextDisplayComponents(text(`🎉 <@${userId}> escolheu **${container.gameData.species(dex)!.displayName}**! A jornada começa agora.`, `-# Você recebeu 5× Poké Ball e 2× Potion. Quando um Pokémon selvagem aparecer, clique em **Batalhar**.`)))).catch(() => undefined);
   },

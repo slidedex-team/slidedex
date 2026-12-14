@@ -1,0 +1,147 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { Container } from "../../core/container.js";
+import { openDatabase } from "../../db/client.js";
+import { BagRepository } from "../../db/repositories/BagRepository.js";
+import { BattleRepository } from "../../db/repositories/BattleRepository.js";
+import { PokemonRepository } from "../../db/repositories/PokemonRepository.js";
+import { TrainerRepository } from "../../db/repositories/TrainerRepository.js";
+import { createPokemon } from "../../domain/pokemon/create.js";
+import { seededRng } from "../../domain/pokemon/rng.js";
+import { EmojiRegistry } from "../emojis/EmojiRegistry.js";
+import { GameData } from "../gamedata/GameData.js";
+import { TrainerService } from "../trainers/TrainerService.js";
+import { battleAction, continueIntro, currentBattleView } from "./BattleService.js";
+import { findTrainers, startNpcBattle } from "./npcBattle.js";
+
+const data = await GameData.load();
+const textOf = (payload: { components: unknown[] }) => JSON.stringify(payload.components.map((component) => (component as { toJSON(): unknown }).toJSON()));
+
+async function setup(species: number, level: number) {
+  const db = await openDatabase("file::memory:");
+  const trainers = new TrainerRepository(db);
+  const pokemon = new PokemonRepository(db);
+  const bag = new BagRepository(db);
+  const game = new TrainerService(data, trainers, pokemon, bag);
+  const container = { gameData: data, trainers, pokemon, bag, game, battles: new BattleRepository(db), emojis: new EmojiRegistry(), config: { discord: { prefix: "." } } } as unknown as Container;
+  await game.register("u1", { trainerId: 1, secretId: 2 }, { gender: "male", clockOffset: 0 });
+  await game.addPokemon("u1", createPokemon(data, { species, level, versionGroup: "firered-leafgreen", otId: (2 << 16) | 1, shiny: false }, seededRng(7)), null);
+  return { container, trainers };
+}
+
+async function play(container: Container): Promise<string> {
+  let last = "";
+  for (let step = 0; step < 400; step++) {
+    const row = await container.battles.get("u1");
+    if (!row) return last;
+    const { view, npc } = currentBattleView(container, row);
+    let payload;
+    if (npc?.meta.intro) payload = await continueIntro(container, "u1");
+    else if (view.awaiting === "move-learn") payload = await battleAction(container, "u1", { kind: "learn", slot: null });
+    else if (view.awaiting === "switch") {
+      if (npc?.shift) payload = await battleAction(container, "u1", { kind: "noshift" });
+      else payload = await battleAction(container, "u1", { kind: "send", partyIndex: view.party.find((member) => !member.fainted && !member.active)!.partyIndex });
+    } else {
+      const index = Math.max(0, view.player.moves.findIndex((slot) => slot.pp > 0 && !slot.disabled));
+      payload = await battleAction(container, "u1", { kind: "move", index });
+    }
+    assert.ok(payload);
+    last = textOf(payload);
+  }
+  throw new Error("a batalha não terminou");
+}
+
+test("batalha contra o Brock: abertura, vitória e prêmio", async () => {
+  const { container, trainers } = await setup(9, 50);
+  const [brock] = await findTrainers("firered-leafgreen", "brock");
+  assert.equal(brock?.id, "TRAINER_LEADER_BROCK");
+  const before = (await trainers.find("u1"))!.money;
+  const started = await startNpcBattle(container, { userId: "u1", playerName: "Ash", guildId: "g", channelId: "c", versionGroup: "firered-leafgreen", trainer: brock! });
+  assert.ok("row" in started);
+  assert.match(started.row.log.join("\n"), /quer batalhar/);
+  const final = await play(container);
+  assert.match(final, /Você derrotou/);
+  assert.match(final, /1\.400|1400/);
+  assert.equal((await trainers.find("u1"))!.money, before + 1400);
+});
+
+test("batalha contra o Brock: derrota perde dinheiro e cura a equipe", async () => {
+  const { container, trainers } = await setup(10, 3);
+  const [brock] = await findTrainers("firered-leafgreen", "TRAINER_LEADER_BROCK");
+  const before = (await trainers.find("u1"))!.money;
+  await startNpcBattle(container, { userId: "u1", playerName: "Ash", guildId: "g", channelId: "c", versionGroup: "firered-leafgreen", trainer: brock! });
+  const final = await play(container);
+  assert.match(final, /pagou/);
+  assert.ok((await trainers.find("u1"))!.money < before);
+  const party = await container.game.party("u1");
+  assert.equal(party[0]!.data.hp ?? null, null);
+});
+
+test("fugir de treinador não vale e não gasta o turno", async () => {
+  const { container } = await setup(9, 50);
+  const [brock] = await findTrainers("firered-leafgreen", "brock");
+  await startNpcBattle(container, { userId: "u1", playerName: "Ash", guildId: "g", channelId: "c", versionGroup: "firered-leafgreen", trainer: brock! });
+  await continueIntro(container, "u1");
+  const payload = await battleAction(container, "u1", { kind: "run" });
+  assert.match(textOf(payload!), /Não dá para fugir/);
+  assert.ok(await container.battles.get("u1"));
+});
+
+async function playDouble(container: Container): Promise<{ final: string; targets: number; undo: boolean }> {
+  let last = "";
+  let targets = 0;
+  let undo = false;
+  for (let step = 0; step < 800; step++) {
+    const row = await container.battles.get("u1");
+    if (!row) return { final: last, targets, undo };
+    const { view, npc } = currentBattleView(container, row);
+    const double = npc!.double!;
+    let payload;
+    if (npc?.meta.intro) payload = await continueIntro(container, "u1");
+    else if (view.awaiting === "move-learn") payload = await battleAction(container, "u1", { kind: "learn", slot: null });
+    else if (view.awaiting === "switch") {
+      const request = double.view.requests.find((entry) => entry.trainer === "u1")!;
+      payload = await battleAction(container, "u1", { kind: "send", partyIndex: request.switchTo[0]! });
+    } else if (double.canUndo && !undo) {
+      payload = await battleAction(container, "u1", { kind: "undo" });
+      assert.equal(currentBattleView(container, (await container.battles.get("u1"))!).npc!.double!.acting, "player");
+      undo = true;
+    } else {
+      const request = double.view.requests.find((entry) => entry.position === double.acting)!;
+      const option = request.moves.find((entry) => entry.usable) ?? request.moves[0]!;
+      payload = await battleAction(container, "u1", { kind: "move", index: option.moveIndex });
+      if (option.usable && option.targets.length > 1) {
+        assert.match(textOf(payload!), /Em quem/);
+        const foe = option.targets.find((target) => (target === "foe" || target === "foe2") && (double.view.positions[target]?.hp ?? 0) > 0) ?? option.targets[0]!;
+        payload = await battleAction(container, "u1", { kind: "target", index: option.moveIndex, target: foe });
+        targets++;
+      }
+    }
+    assert.ok(payload);
+    last = textOf(payload);
+  }
+  throw new Error("a batalha dupla não terminou");
+}
+
+test("batalha dupla contra Tate & Liza: alvo, voltar, vitória e prêmio em dobro", async () => {
+  const { container, trainers } = await setup(260, 70);
+  await container.game.addPokemon("u1", createPokemon(data, { species: 257, level: 70, versionGroup: "emerald", otId: (2 << 16) | 1, shiny: false }, seededRng(9)), null);
+  const [tate] = await findTrainers("emerald", "TRAINER_TATE_AND_LIZA_1");
+  assert.ok(tate?.doubleBattle);
+  const before = (await trainers.find("u1"))!.money;
+  const started = await startNpcBattle(container, { userId: "u1", playerName: "Ash", guildId: "g", channelId: "c", versionGroup: "emerald", trainer: tate! });
+  assert.ok("row" in started);
+  const { final, targets, undo } = await playDouble(container);
+  assert.match(final, /Você derrotou/);
+  assert.ok(targets > 0);
+  assert.ok(undo);
+  assert.ok((await trainers.find("u1"))!.money > before);
+});
+
+test("batalha dupla recusa quem só tem um Pokémon", async () => {
+  const { container } = await setup(260, 70);
+  const [tate] = await findTrainers("emerald", "TRAINER_TATE_AND_LIZA_1");
+  const started = await startNpcBattle(container, { userId: "u1", playerName: "Ash", guildId: "g", channelId: "c", versionGroup: "emerald", trainer: tate! });
+  assert.ok("error" in started);
+  assert.match(started.error, /2 Pokémon/);
+});

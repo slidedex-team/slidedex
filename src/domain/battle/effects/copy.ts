@@ -255,6 +255,8 @@ export function afterMove(core: BattleCore, ctx: MoveContext): void {
   if (unavailableMove) attacker.lastMove = null;
   const targetSide = current.target;
   const target = state.volatile[targetSide];
+  // MOVEEND_UPDATE_LAST_MOVES: gLastHitBy[target] = atacante se o alvo não desmaiou.
+  if (!core.fainted.has(targetSide) && core.hp(targetSide) > 0) target.lastHitBy = ctx.attacker;
   if (!ctx.noEffect) {
     target.lastLandedMove = unavailableMove ? null : current.move.name;
     if (!unavailableMove) target.lastHitByType = current.moveType;
@@ -583,7 +585,8 @@ const stealItem = (ctx: MoveContext): void => {
   const attacker = ctx.attacker;
   const target = ctx.defender;
   if (hasSubstitute(state, target)) return;
-  if (attacker === "foe" && !ctx.core.isDouble) return;
+  // MOVE_EFFECT_STEAL_ITEM: o lado oponente não rouba fora de link battle (selvagem ou treinador NPC).
+  if (sideOf(attacker) === "foe" && !ctx.core.isLink) return;
   if (knockedOffList(ctx, attacker).includes(knockKey(state, attacker))) return;
   const targetItem = battleItem(state, target);
   if (targetItem && ctx.core.combatant(target).ability === "sticky-hold") {
@@ -633,7 +636,8 @@ const trick: EffectHandler = (ctx) => {
   const target = ctx.defender;
   if (hasSubstitute(state, target)) return ctx.fail();
   if (!ctx.accuracyCheck()) return ctx.fail();
-  if (attacker === "foe" && !ctx.core.isDouble) return ctx.fail();
+  // Cmd_tryswapitems: o lado oponente falha fora de link battle.
+  if (sideOf(attacker) === "foe" && !ctx.core.isLink) return ctx.fail();
   if (
     knockedOffList(ctx, attacker).includes(knockKey(state, attacker)) ||
     knockedOffList(ctx, target).includes(knockKey(state, target))
@@ -694,7 +698,7 @@ const substitute: EffectHandler = (ctx) => {
 const batonPass: EffectHandler = (ctx) => {
   const core = ctx.core;
   const state = core.state;
-  if (core.isDouble) {
+  if (core.isTrainer) {
     const canSwitch = core.party(ctx.attacker).some((member, index) => !core.battlerHolding(ctx.attacker, index) && (member.hp ?? 1) > 0);
     if (!canSwitch) return ctx.fail();
     state.batonPass = { foeTrappedBy: null, battler: ctx.attacker };

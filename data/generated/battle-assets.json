@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T00:50:43.013Z",
+  "generatedAt": "2026-12-14T01:07:39.763Z",
   "versionGroups": {
     "firered-leafgreen": {
       "source": {
@@ -380,6 +380,600 @@
         "ruin-maniac": "assets/battle/firered-leafgreen/trainers/front/ruin-maniac.png",
         "lady": "assets/battle/firered-leafgreen/trainers/front/lady.png",
         "painter": "assets/battle/firered-leafgreen/trainers/front/painter.png"
+      },
+      "trainerFrontCoords": {
+        "aqua-leader-archie": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "aqua-grunt-m": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "aqua-grunt-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rs-aroma-lady": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rs-ruin-maniac": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "interviewer": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rs-tuber-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "tuber-m": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rs-cool-trainer-m": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rs-cool-trainer-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "hex-maniac": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rs-lady": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rs-beauty": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rich-boy": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rs-pokemaniac": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rs-swimmer-m": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rs-black-belt": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "guitarist": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "kindler": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rs-camper": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "bug-maniac": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rs-psychic-m": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rs-psychic-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rs-gentleman": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "elite-four-sidney": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "elite-four-phoebe": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "leader-roxanne": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "leader-brawly": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "leader-tate-and-liza": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "school-kid-m": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "school-kid-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "sr-and-jr": {
+          "size": 8,
+          "yOffset": 2
+        },
+        "pokefan-m": {
+          "size": 8,
+          "yOffset": 2
+        },
+        "pokefan-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "expert-m": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "expert-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rs-youngster": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "champion-steven": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rs-fisherman": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "cycling-triathlete-m": {
+          "size": 8,
+          "yOffset": 2
+        },
+        "cycling-triathlete-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "running-triathlete-m": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "running-triathlete-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "swimming-triathlete-m": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "swimming-triathlete-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "dragon-tamer": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rs-bird-keeper": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "ninja-boy": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "battle-girl": {
+          "size": 8,
+          "yOffset": 2
+        },
+        "parasol-lady": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rs-swimmer-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rs-picnicker": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rs-twins": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rs-sailor": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "collector": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "wally": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "ruby-sapphire-brendan": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "ruby-sapphire-may": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rs-pokemon-breeder-m": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rs-pokemon-breeder-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rs-pokemon-ranger-m": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rs-pokemon-ranger-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "magma-leader-maxie": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "magma-grunt-m": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "magma-grunt-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rs-lass": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rs-bug-catcher": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rs-hiker": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rs-young-couple": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "old-couple": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rs-sis-and-bro": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "aqua-admin-m": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "aqua-admin-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "magma-admin-m": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "magma-admin-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "leader-wattson": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "leader-flannery": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "leader-norman": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "leader-winona": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "leader-wallace": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "elite-four-glacia": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "elite-four-drake": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "youngster": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "bug-catcher": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "lass": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "sailor": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "camper": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "picnicker": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "pokemaniac": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "super-nerd": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "hiker": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "biker": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "burglar": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "engineer": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "fisherman": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "swimmer-m": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "cue-ball": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "gamer": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "beauty": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "swimmer-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "psychic-m": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rocker": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "juggler": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "tamer": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "bird-keeper": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "black-belt": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rival-early": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "scientist": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "leader-giovanni": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rocket-grunt-m": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "cool-trainer-m": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "cool-trainer-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "elite-four-lorelei": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "elite-four-bruno": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "elite-four-agatha": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "elite-four-lance": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "leader-brock": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "leader-misty": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "leader-lt-surge": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "leader-erika": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "leader-koga": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "leader-blaine": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "leader-sabrina": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "gentleman": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rival-late": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "champion-rival": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "channeler": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "twins": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "cool-couple": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "young-couple": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "crush-kin": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "sis-and-bro": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "professor-oak": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "red": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "leaf": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rocket-grunt-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "psychic-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "crush-girl": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "tuber-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "pokemon-breeder": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "pokemon-ranger-m": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "pokemon-ranger-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "aroma-lady": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "ruin-maniac": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "lady": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "painter": {
+          "size": 8,
+          "yOffset": 1
+        }
+      },
+      "partySummary": {
+        "bar": "assets/battle/firered-leafgreen/ui/party-summary-bar.png",
+        "balls": {
+          "file": "assets/battle/firered-leafgreen/ui/party-summary-balls.png",
+          "tileWidth": 8,
+          "tiles": 4
+        }
       },
       "cursor": "assets/battle/firered-leafgreen/ui/cursor.png",
       "palettes": {
@@ -2161,6 +2755,388 @@
         "leaf": "assets/battle/emerald/trainers/front/leaf.png",
         "brendan-rs": "assets/battle/emerald/trainers/front/brendan-rs.png",
         "may-rs": "assets/battle/emerald/trainers/front/may-rs.png"
+      },
+      "trainerFrontCoords": {
+        "hiker": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "aqua-grunt-m": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "pokemon-breeder-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "cooltrainer-m": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "bird-keeper": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "collector": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "aqua-grunt-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "swimmer-m": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "magma-grunt-m": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "expert-m": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "aqua-admin-m": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "black-belt": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "aqua-admin-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "aqua-leader-archie": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "hex-maniac": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "aroma-lady": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "ruin-maniac": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "interviewer": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "tuber-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "tuber-m": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "cooltrainer-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "lady": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "beauty": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "rich-boy": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "expert-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "pokemaniac": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "magma-grunt-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "guitarist": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "kindler": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "camper": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "picnicker": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "bug-maniac": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "pokemon-breeder-m": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "psychic-m": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "psychic-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "gentleman": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "elite-four-sidney": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "elite-four-phoebe": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "elite-four-glacia": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "elite-four-drake": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "leader-roxanne": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "leader-brawly": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "leader-wattson": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "leader-flannery": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "leader-norman": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "leader-winona": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "leader-tate-and-liza": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "leader-juan": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "school-kid-m": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "school-kid-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "sr-and-jr": {
+          "size": 8,
+          "yOffset": 2
+        },
+        "pokefan-m": {
+          "size": 8,
+          "yOffset": 2
+        },
+        "pokefan-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "youngster": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "champion-wallace": {
+          "size": 8,
+          "yOffset": 2
+        },
+        "fisherman": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "cycling-triathlete-m": {
+          "size": 8,
+          "yOffset": 2
+        },
+        "cycling-triathlete-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "running-triathlete-m": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "running-triathlete-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "swimming-triathlete-m": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "swimming-triathlete-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "dragon-tamer": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "ninja-boy": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "battle-girl": {
+          "size": 8,
+          "yOffset": 2
+        },
+        "parasol-lady": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "swimmer-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "twins": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "sailor": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "magma-admin": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "wally": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "brendan": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "may": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "bug-catcher": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "pokemon-ranger-m": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "pokemon-ranger-f": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "magma-leader-maxie": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "lass": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "young-couple": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "old-couple": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "sis-and-bro": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "steven": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "salon-maiden-anabel": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "dome-ace-tucker": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "palace-maven-spenser": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "arena-tycoon-greta": {
+          "size": 8,
+          "yOffset": 2
+        },
+        "factory-head-noland": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "pike-queen-lucy": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "pyramid-king-brandon": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "red": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "leaf": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "brendan-rs": {
+          "size": 8,
+          "yOffset": 1
+        },
+        "may-rs": {
+          "size": 8,
+          "yOffset": 1
+        }
+      },
+      "partySummary": {
+        "bar": "assets/battle/emerald/ui/party-summary-bar.png",
+        "balls": {
+          "file": "assets/battle/emerald/ui/party-summary-balls.png",
+          "tileWidth": 8,
+          "tiles": 4
+        }
       },
       "cursor": "assets/battle/emerald/ui/cursor.png",
       "palettes": {

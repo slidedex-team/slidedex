@@ -1,0 +1,3449 @@
+{
+ "generatedAt": "2026-12-14T02:54:00.135Z",
+ "source": {
+  "pokefirered": "ce6406d8c2eaf46d543c8a2606de0c3cb1951982",
+  "pokeemerald": "6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516"
+ },
+ "noFlip": {
+  "firered-leafgreen": [
+   60,
+   61,
+   62,
+   99,
+   125,
+   159,
+   174,
+   186,
+   201,
+   215,
+   216,
+   239,
+   315,
+   327,
+   335,
+   336,
+   359,
+   386
+  ],
+  "emerald": [
+   60,
+   61,
+   62,
+   99,
+   125,
+   159,
+   174,
+   186,
+   201,
+   215,
+   216,
+   239,
+   315,
+   327,
+   335,
+   336,
+   359,
+   386
+  ]
+ },
+ "versionGroups": {
+  "firered-leafgreen": {
+   "tiles": "assets/summary/firered-leafgreen/bg.4bpp",
+   "bgPalettes": [
+    [
+     [
+      255,
+      0,
+      255
+     ],
+     [
+      0,
+      123,
+      197
+     ],
+     [
+      230,
+      222,
+      156
+     ],
+     [
+      230,
+      205,
+      255
+     ],
+     [
+      0,
+      74,
+      148
+     ],
+     [
+      123,
+      156,
+      156
+     ],
+     [
+      197,
+      189,
+      115
+     ],
+     [
+      106,
+      197,
+      205
+     ],
+     [
+      205,
+      172,
+      238
+     ],
+     [
+      180,
+      139,
+      213
+     ],
+     [
+      205,
+      172,
+      238
+     ],
+     [
+      180,
+      139,
+      213
+     ],
+     [
+      255,
+      180,
+      0
+     ],
+     [
+      123,
+      131,
+      148
+     ],
+     [
+      255,
+      255,
+      255
+     ],
+     [
+      98,
+      106,
+      123
+     ]
+    ],
+    [
+     [
+      255,
+      0,
+      255
+     ],
+     [
+      255,
+      255,
+      255
+     ],
+     [
+      230,
+      230,
+      238
+     ],
+     [
+      205,
+      172,
+      238
+     ],
+     [
+      98,
+      106,
+      123
+     ],
+     [
+      180,
+      139,
+      213
+     ],
+     [
+      230,
+      205,
+      255
+     ],
+     [
+      205,
+      172,
+      238
+     ],
+     [
+      255,
+      0,
+      255
+     ],
+     [
+      255,
+      0,
+      255
+     ],
+     [
+      255,
+      255,
+      255
+     ],
+     [
+      213,
+      213,
+      213
+     ],
+     [
+      222,
+      222,
+      222
+     ],
+     [
+      230,
+      230,
+      230
+     ],
+     [
+      238,
+      238,
+      238
+     ],
+     [
+      246,
+      246,
+      246
+     ]
+    ],
+    [
+     [
+      255,
+      0,
+      255
+     ],
+     [
+      255,
+      172,
+      148
+     ],
+     [
+      255,
+      213,
+      172
+     ],
+     [
+      255,
+      238,
+      213
+     ],
+     [
+      230,
+      139,
+      106
+     ],
+     [
+      255,
+      246,
+      238
+     ],
+     [
+      255,
+      246,
+      238
+     ],
+     [
+      238,
+      238,
+      197
+     ],
+     [
+      255,
+      0,
+      255
+     ],
+     [
+      255,
+      0,
+      255
+     ],
+     [
+      255,
+      0,
+      255
+     ],
+     [
+      255,
+      0,
+      255
+     ],
+     [
+      255,
+      0,
+      255
+     ],
+     [
+      123,
+      131,
+      148
+     ],
+     [
+      255,
+      255,
+      255
+     ],
+     [
+      98,
+      106,
+      123
+     ]
+    ],
+    [
+     [
+      255,
+      0,
+      255
+     ],
+     [
+      255,
+      213,
+      90
+     ],
+     [
+      255,
+      238,
+      123
+     ],
+     [
+      255,
+      246,
+      197
+     ],
+     [
+      246,
+      189,
+      82
+     ],
+     [
+      255,
+      255,
+      222
+     ],
+     [
+      255,
+      255,
+      222
+     ],
+     [
+      246,
+      238,
+      180
+     ],
+     [
+      255,
+      255,
+      164
+     ],
+     [
+      123,
+      131,
+      148
+     ],
+     [
+      98,
+      106,
+      123
+     ],
+     [
+      255,
+      213,
+      82
+     ],
+     [
+      255,
+      180,
+      65
+     ],
+     [
+      123,
+      131,
+      148
+     ],
+     [
+      255,
+      255,
+      255
+     ],
+     [
+      98,
+      106,
+      123
+     ]
+    ],
+    [
+     [
+      255,
+      0,
+      255
+     ],
+     [
+      156,
+      238,
+      213
+     ],
+     [
+      172,
+      246,
+      222
+     ],
+     [
+      230,
+      255,
+      255
+     ],
+     [
+      106,
+      197,
+      156
+     ],
+     [
+      246,
+      255,
+      255
+     ],
+     [
+      246,
+      255,
+      255
+     ],
+     [
+      205,
+      238,
+      238
+     ],
+     [
+      255,
+      0,
+      255
+     ],
+     [
+      255,
+      0,
+      255
+     ],
+     [
+      255,
+      0,
+      255
+     ],
+     [
+      255,
+      0,
+      255
+     ],
+     [
+      255,
+      0,
+      255
+     ],
+     [
+      123,
+      131,
+      148
+     ],
+     [
+      255,
+      255,
+      255
+     ],
+     [
+      98,
+      106,
+      123
+     ]
+    ],
+    [
+     [
+      255,
+      0,
+      255
+     ],
+     [
+      255,
+      255,
+      255
+     ],
+     [
+      230,
+      230,
+      238
+     ],
+     [
+      106,
+      230,
+      230
+     ],
+     [
+      98,
+      106,
+      123
+     ],
+     [
+      90,
+      213,
+      213
+     ],
+     [
+      230,
+      205,
+      255
+     ],
+     [
+      205,
+      172,
+      238
+     ],
+     [
+      255,
+      0,
+      255
+     ],
+     [
+      255,
+      0,
+      255
+     ],
+     [
+      255,
+      255,
+      255
+     ],
+     [
+      213,
+      213,
+      213
+     ],
+     [
+      222,
+      222,
+      222
+     ],
+     [
+      230,
+      230,
+      230
+     ],
+     [
+      246,
+      246,
+      246
+     ],
+     [
+      246,
+      246,
+      246
+     ]
+    ],
+    [
+     [
+      255,
+      0,
+      255
+     ],
+     [
+      0,
+      123,
+      197
+     ],
+     [
+      230,
+      222,
+      156
+     ],
+     [
+      230,
+      205,
+      255
+     ],
+     [
+      0,
+      74,
+      148
+     ],
+     [
+      123,
+      156,
+      156
+     ],
+     [
+      197,
+      189,
+      115
+     ],
+     [
+      106,
+      197,
+      205
+     ],
+     [
+      106,
+      230,
+      230
+     ],
+     [
+      90,
+      213,
+      213
+     ],
+     [
+      205,
+      172,
+      238
+     ],
+     [
+      180,
+      139,
+      213
+     ],
+     [
+      255,
+      180,
+      0
+     ],
+     [
+      123,
+      131,
+      148
+     ],
+     [
+      255,
+      255,
+      255
+     ],
+     [
+      98,
+      106,
+      123
+     ]
+    ]
+   ],
+   "tilemaps": {
+    "pageInfo": "assets/summary/firered-leafgreen/page_info.bin",
+    "pageSkills": "assets/summary/firered-leafgreen/page_skills.bin",
+    "pageMoves": "assets/summary/firered-leafgreen/page_moves.bin",
+    "pageMovesInfo": "assets/summary/firered-leafgreen/page_moves_info.bin",
+    "pageEgg": "assets/summary/firered-leafgreen/page_egg.bin",
+    "bgMovesInfoPage": "assets/summary/firered-leafgreen/moves_info_page.bin",
+    "bgMovesPage": "assets/summary/firered-leafgreen/moves_page.bin"
+   },
+   "textPalettes": {
+    "6": [
+     [
+      123,
+      156,
+      131
+     ],
+     [
+      238,
+      49,
+      0
+     ],
+     [
+      246,
+      131,
+      49
+     ],
+     [
+      255,
+      180,
+      16
+     ],
+     [
+      222,
+      230,
+      49
+     ],
+     [
+      123,
+      205,
+      82
+     ],
+     [
+      156,
+      222,
+      222
+     ],
+     [
+      106,
+      148,
+      246
+     ],
+     [
+      164,
+      65,
+      164
+     ],
+     [
+      172,
+      172,
+      123
+     ],
+     [
+      222,
+      222,
+      197
+     ],
+     [
+      189,
+      164,
+      57
+     ],
+     [
+      255,
+      90,
+      139
+     ],
+     [
+      82,
+      123,
+      139
+     ],
+     [
+      65,
+      65,
+      65
+     ],
+     [
+      255,
+      255,
+      255
+     ]
+    ],
+    "7": [
+     [
+      255,
+      255,
+      255
+     ],
+     [
+      255,
+      255,
+      255
+     ],
+     [
+      98,
+      98,
+      98
+     ],
+     [
+      213,
+      213,
+      205
+     ],
+     [
+      230,
+      8,
+      8
+     ],
+     [
+      255,
+      189,
+      115
+     ],
+     [
+      32,
+      156,
+      8
+     ],
+     [
+      148,
+      246,
+      148
+     ],
+     [
+      49,
+      82,
+      205
+     ],
+     [
+      164,
+      197,
+      246
+     ],
+     [
+      238,
+      222,
+      0
+     ],
+     [
+      255,
+      246,
+      139
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      16,
+      115,
+      230
+     ]
+    ],
+    "8": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      238,
+      222,
+      0
+     ],
+     [
+      255,
+      246,
+      139
+     ],
+     [
+      255,
+      148,
+      0
+     ],
+     [
+      255,
+      238,
+      115
+     ],
+     [
+      238,
+      0,
+      0
+     ],
+     [
+      246,
+      222,
+      156
+     ],
+     [
+      32,
+      32,
+      32
+     ],
+     [
+      222,
+      222,
+      222
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ]
+   },
+   "hpBar": {
+    "green": {
+     "file": "assets/summary/firered-leafgreen/hp-bar-green.png",
+     "frameWidth": 8,
+     "frameHeight": 8,
+     "frames": 12,
+     "direction": "horizontal"
+    },
+    "yellow": {
+     "file": "assets/summary/firered-leafgreen/hp-bar-yellow.png",
+     "frameWidth": 8,
+     "frameHeight": 8,
+     "frames": 12,
+     "direction": "horizontal"
+    },
+    "red": {
+     "file": "assets/summary/firered-leafgreen/hp-bar-red.png",
+     "frameWidth": 8,
+     "frameHeight": 8,
+     "frames": 12,
+     "direction": "horizontal"
+    }
+   },
+   "expBar": {
+    "file": "assets/summary/firered-leafgreen/exp-bar.png",
+    "frameWidth": 8,
+    "frameHeight": 8,
+    "frames": 12,
+    "direction": "horizontal"
+   },
+   "statusIcons": {
+    "file": "assets/summary/firered-leafgreen/status-icons.png",
+    "frameWidth": 32,
+    "frameHeight": 8,
+    "frames": 8,
+    "direction": "vertical"
+   },
+   "shinyStar": "assets/summary/firered-leafgreen/shiny-star.png",
+   "pokerusCured": "assets/summary/firered-leafgreen/pokerus-cured.png",
+   "moveCursor": {
+    "left": {
+     "red": "assets/summary/firered-leafgreen/move-cursor-left-red.png",
+     "blue": "assets/summary/firered-leafgreen/move-cursor-left-blue.png"
+    },
+    "right": {
+     "red": "assets/summary/firered-leafgreen/move-cursor-right-red.png",
+     "blue": "assets/summary/firered-leafgreen/move-cursor-right-blue.png"
+    }
+   },
+   "markings": {
+    "file": "assets/summary/firered-leafgreen/markings.png",
+    "frameWidth": 32,
+    "frameHeight": 8,
+    "frames": 16,
+    "direction": "vertical"
+   },
+   "typeIcons": {
+    "normal": "assets/summary/firered-leafgreen/type-normal.png",
+    "fighting": "assets/summary/firered-leafgreen/type-fighting.png",
+    "flying": "assets/summary/firered-leafgreen/type-flying.png",
+    "poison": "assets/summary/firered-leafgreen/type-poison.png",
+    "ground": "assets/summary/firered-leafgreen/type-ground.png",
+    "rock": "assets/summary/firered-leafgreen/type-rock.png",
+    "bug": "assets/summary/firered-leafgreen/type-bug.png",
+    "ghost": "assets/summary/firered-leafgreen/type-ghost.png",
+    "steel": "assets/summary/firered-leafgreen/type-steel.png",
+    "mystery": "assets/summary/firered-leafgreen/type-mystery.png",
+    "fire": "assets/summary/firered-leafgreen/type-fire.png",
+    "water": "assets/summary/firered-leafgreen/type-water.png",
+    "grass": "assets/summary/firered-leafgreen/type-grass.png",
+    "electric": "assets/summary/firered-leafgreen/type-electric.png",
+    "psychic": "assets/summary/firered-leafgreen/type-psychic.png",
+    "ice": "assets/summary/firered-leafgreen/type-ice.png",
+    "dragon": "assets/summary/firered-leafgreen/type-dragon.png",
+    "dark": "assets/summary/firered-leafgreen/type-dark.png"
+   },
+   "keypadIcons": {
+    "aButton": {
+     "file": "assets/summary/firered-leafgreen/keypad-aButton.png",
+     "width": 8
+    },
+    "dpadUpDown": {
+     "file": "assets/summary/firered-leafgreen/keypad-dpadUpDown.png",
+     "width": 8
+    },
+    "dpadLeft": {
+     "file": "assets/summary/firered-leafgreen/keypad-dpadLeft.png",
+     "width": 8
+    },
+    "dpadRight": {
+     "file": "assets/summary/firered-leafgreen/keypad-dpadRight.png",
+     "width": 8
+    },
+    "dpadLeftRight": {
+     "file": "assets/summary/firered-leafgreen/keypad-dpadLeftRight.png",
+     "width": 8
+    }
+   }
+  },
+  "emerald": {
+   "tiles": "assets/summary/emerald/tiles.4bpp",
+   "bgPalettes": [
+    [
+     [
+      180,
+      180,
+      115
+     ],
+     [
+      74,
+      65,
+      57
+     ],
+     [
+      255,
+      255,
+      255
+     ],
+     [
+      222,
+      230,
+      246
+     ],
+     [
+      213,
+      213,
+      189
+     ],
+     [
+      246,
+      255,
+      255
+     ],
+     [
+      115,
+      106,
+      98
+     ],
+     [
+      98,
+      156,
+      222
+     ],
+     [
+      74,
+      148,
+      189
+     ],
+     [
+      57,
+      148,
+      164
+     ],
+     [
+      32,
+      148,
+      139
+     ],
+     [
+      16,
+      148,
+      115
+     ],
+     [
+      156,
+      222,
+      164
+     ],
+     [
+      98,
+      180,
+      139
+     ],
+     [
+      49,
+      139,
+      115
+     ],
+     [
+      0,
+      106,
+      98
+     ]
+    ],
+    [
+     [
+      180,
+      180,
+      115
+     ],
+     [
+      74,
+      65,
+      57
+     ],
+     [
+      255,
+      255,
+      255
+     ],
+     [
+      90,
+      106,
+      0
+     ],
+     [
+      123,
+      139,
+      32
+     ],
+     [
+      255,
+      246,
+      205
+     ],
+     [
+      115,
+      106,
+      98
+     ],
+     [
+      90,
+      222,
+      123
+     ],
+     [
+      90,
+      205,
+      98
+     ],
+     [
+      90,
+      189,
+      74
+     ],
+     [
+      98,
+      172,
+      49
+     ],
+     [
+      98,
+      156,
+      24
+     ],
+     [
+      238,
+      164,
+      255
+     ],
+     [
+      189,
+      156,
+      164
+     ],
+     [
+      148,
+      148,
+      82
+     ],
+     [
+      106,
+      148,
+      0
+     ]
+    ],
+    [
+     [
+      180,
+      180,
+      115
+     ],
+     [
+      74,
+      65,
+      57
+     ],
+     [
+      255,
+      255,
+      255
+     ],
+     [
+      172,
+      180,
+      172
+     ],
+     [
+      205,
+      205,
+      197
+     ],
+     [
+      246,
+      255,
+      238
+     ],
+     [
+      115,
+      106,
+      98
+     ],
+     [
+      238,
+      222,
+      24
+     ],
+     [
+      213,
+      189,
+      57
+     ],
+     [
+      189,
+      164,
+      98
+     ],
+     [
+      164,
+      139,
+      131
+     ],
+     [
+      139,
+      115,
+      172
+     ],
+     [
+      205,
+      222,
+      123
+     ],
+     [
+      172,
+      172,
+      148
+     ],
+     [
+      139,
+      131,
+      180
+     ],
+     [
+      115,
+      90,
+      213
+     ]
+    ],
+    [
+     [
+      180,
+      180,
+      115
+     ],
+     [
+      74,
+      65,
+      57
+     ],
+     [
+      255,
+      255,
+      255
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      246,
+      255,
+      246
+     ],
+     [
+      115,
+      106,
+      98
+     ],
+     [
+      222,
+      24,
+      238
+     ],
+     [
+      189,
+      16,
+      238
+     ],
+     [
+      164,
+      8,
+      238
+     ],
+     [
+      131,
+      8,
+      246
+     ],
+     [
+      106,
+      0,
+      246
+     ],
+     [
+      172,
+      222,
+      222
+     ],
+     [
+      139,
+      148,
+      230
+     ],
+     [
+      106,
+      74,
+      238
+     ],
+     [
+      82,
+      0,
+      255
+     ]
+    ],
+    [
+     [
+      180,
+      180,
+      115
+     ],
+     [
+      74,
+      65,
+      57
+     ],
+     [
+      148,
+      32,
+      172
+     ],
+     [
+      189,
+      106,
+      213
+     ],
+     [
+      230,
+      189,
+      255
+     ],
+     [
+      255,
+      255,
+      255
+     ],
+     [
+      213,
+      148,
+      246
+     ],
+     [
+      189,
+      139,
+      205
+     ],
+     [
+      255,
+      230,
+      255
+     ],
+     [
+      230,
+      180,
+      213
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      115,
+      98,
+      90
+     ]
+    ],
+    [
+     [
+      180,
+      180,
+      115
+     ],
+     [
+      74,
+      65,
+      57
+     ],
+     [
+      255,
+      255,
+      255
+     ],
+     [
+      222,
+      230,
+      246
+     ],
+     [
+      246,
+      246,
+      222
+     ],
+     [
+      246,
+      255,
+      255
+     ],
+     [
+      115,
+      106,
+      98
+     ],
+     [
+      255,
+      205,
+      74
+     ],
+     [
+      230,
+      164,
+      98
+     ],
+     [
+      205,
+      123,
+      123
+     ],
+     [
+      180,
+      82,
+      148
+     ],
+     [
+      156,
+      41,
+      172
+     ],
+     [
+      230,
+      156,
+      255
+     ],
+     [
+      197,
+      98,
+      238
+     ],
+     [
+      164,
+      49,
+      222
+     ],
+     [
+      131,
+      0,
+      205
+     ]
+    ],
+    [
+     [
+      98,
+      180,
+      106
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      213,
+      213,
+      205
+     ],
+     [
+      255,
+      255,
+      255
+     ],
+     [
+      98,
+      98,
+      98
+     ],
+     [
+      230,
+      8,
+      8
+     ],
+     [
+      255,
+      189,
+      115
+     ],
+     [
+      65,
+      205,
+      255
+     ],
+     [
+      0,
+      139,
+      189
+     ],
+     [
+      255,
+      156,
+      148
+     ],
+     [
+      189,
+      90,
+      82
+     ],
+     [
+      139,
+      246,
+      255
+     ],
+     [
+      24,
+      164,
+      213
+     ],
+     [
+      255,
+      189,
+      180
+     ],
+     [
+      213,
+      115,
+      106
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    [
+     [
+      98,
+      180,
+      106
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      213,
+      213,
+      205
+     ],
+     [
+      255,
+      255,
+      255
+     ],
+     [
+      98,
+      98,
+      98
+     ],
+     [
+      230,
+      8,
+      8
+     ],
+     [
+      255,
+      189,
+      115
+     ],
+     [
+      238,
+      238,
+      172
+     ],
+     [
+      164,
+      164,
+      98
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      255,
+      0,
+      0
+     ],
+     [
+      164,
+      0,
+      0
+     ],
+     [
+      255,
+      255,
+      255
+     ]
+    ],
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      213,
+      197,
+      0
+     ],
+     [
+      255,
+      246,
+      139
+     ],
+     [
+      255,
+      131,
+      0
+     ],
+     [
+      255,
+      238,
+      115
+     ],
+     [
+      230,
+      24,
+      0
+     ],
+     [
+      246,
+      222,
+      156
+     ],
+     [
+      74,
+      74,
+      74
+     ],
+     [
+      222,
+      222,
+      222
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ]
+   ],
+   "tilemaps": {
+    "pageInfo": "assets/summary/emerald/page_info.bin",
+    "pageInfoEgg": "assets/summary/emerald/page_info_egg.bin",
+    "pageSkills": "assets/summary/emerald/page_skills.bin",
+    "pageBattleMoves": "assets/summary/emerald/page_battle_moves.bin",
+    "pageContestMoves": "assets/summary/emerald/page_contest_moves.bin",
+    "effectBattle": "assets/summary/emerald/effect_battle.bin",
+    "effectContest": "assets/summary/emerald/effect_contest.bin",
+    "effectCancel": "assets/summary/emerald/effect_cancel.bin",
+    "status": "assets/summary/emerald/status_tilemap.bin"
+   },
+   "statusIcons": {
+    "file": "assets/summary/emerald/status-icons.png",
+    "frameWidth": 32,
+    "frameHeight": 8,
+    "frames": 7,
+    "direction": "vertical"
+   },
+   "moveSelector": {
+    "file": "assets/summary/emerald/move-selector.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 8,
+    "direction": "vertical"
+   },
+   "typeIcons": {
+    "normal": "assets/summary/emerald/type-normal.png",
+    "fighting": "assets/summary/emerald/type-fighting.png",
+    "flying": "assets/summary/emerald/type-flying.png",
+    "poison": "assets/summary/emerald/type-poison.png",
+    "ground": "assets/summary/emerald/type-ground.png",
+    "rock": "assets/summary/emerald/type-rock.png",
+    "bug": "assets/summary/emerald/type-bug.png",
+    "ghost": "assets/summary/emerald/type-ghost.png",
+    "steel": "assets/summary/emerald/type-steel.png",
+    "mystery": "assets/summary/emerald/type-mystery.png",
+    "fire": "assets/summary/emerald/type-fire.png",
+    "water": "assets/summary/emerald/type-water.png",
+    "grass": "assets/summary/emerald/type-grass.png",
+    "electric": "assets/summary/emerald/type-electric.png",
+    "psychic": "assets/summary/emerald/type-psychic.png",
+    "ice": "assets/summary/emerald/type-ice.png",
+    "dragon": "assets/summary/emerald/type-dragon.png",
+    "dark": "assets/summary/emerald/type-dark.png",
+    "cool": "assets/summary/emerald/type-cool.png",
+    "beauty": "assets/summary/emerald/type-beauty.png",
+    "cute": "assets/summary/emerald/type-cute.png",
+    "smart": "assets/summary/emerald/type-smart.png",
+    "tough": "assets/summary/emerald/type-tough.png"
+   },
+   "markings": {
+    "file": "assets/summary/emerald/markings.png",
+    "frameWidth": 32,
+    "frameHeight": 8,
+    "frames": 16,
+    "direction": "vertical"
+   },
+   "buttons": {
+    "a": "assets/summary/emerald/button-a.png",
+    "b": "assets/summary/emerald/button-b.png"
+   },
+   "contestMoves": {
+    "pound": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "karate-chop": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_AFFECTED_BY_PREV_APPEAL"
+    },
+    "double-slap": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_STARTLE_MON_WITH_JUDGES_ATTENTION"
+    },
+    "comet-punch": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_BETTER_IF_SAME_TYPE"
+    },
+    "mega-punch": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "pay-day": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_BETTER_WHEN_AUDIENCE_EXCITED"
+    },
+    "fire-punch": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "ice-punch": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "thunder-punch": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "scratch": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "vice-grip": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "guillotine": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_MONS_WITH_GOOD_APPEALS"
+    },
+    "razor-wind": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_AFFECTED_BY_PREV_APPEAL"
+    },
+    "swords-dance": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_IMPROVE_CONDITION_PREVENT_NERVOUSNESS"
+    },
+    "cut": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_MONS_WITH_GOOD_APPEALS"
+    },
+    "gust": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_SCRAMBLE_NEXT_TURN_ORDER"
+    },
+    "wing-attack": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_BETTER_IF_SAME_TYPE"
+    },
+    "whirlwind": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_SCRAMBLE_NEXT_TURN_ORDER"
+    },
+    "fly": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_AVOID_STARTLE"
+    },
+    "bind": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_DONT_EXCITE_AUDIENCE"
+    },
+    "slam": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_STARTLE_MONS_SAME_TYPE_APPEAL"
+    },
+    "vine-whip": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "stomp": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_FRONT_MON"
+    },
+    "double-kick": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_BETTER_IF_SAME_TYPE"
+    },
+    "mega-kick": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "jump-kick": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_USER_MORE_EASILY_STARTLED"
+    },
+    "rolling-kick": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_PREV_MONS"
+    },
+    "sand-attack": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_STARTLE_MON_WITH_JUDGES_ATTENTION"
+    },
+    "headbutt": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_STARTLE_PREV_MON"
+    },
+    "horn-attack": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "fury-attack": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_STARTLE_MON_WITH_JUDGES_ATTENTION"
+    },
+    "horn-drill": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_MONS_WITH_GOOD_APPEALS"
+    },
+    "tackle": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "body-slam": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_FRONT_MON"
+    },
+    "wrap": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_DONT_EXCITE_AUDIENCE"
+    },
+    "take-down": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_USER_MORE_EASILY_STARTLED"
+    },
+    "thrash": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_JAMS_OTHERS_BUT_MISS_ONE_TURN"
+    },
+    "double-edge": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_USER_MORE_EASILY_STARTLED"
+    },
+    "tail-whip": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_BETTER_IF_LAST"
+    },
+    "poison-sting": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_STARTLE_PREV_MON"
+    },
+    "twineedle": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_STARTLE_PREV_MON"
+    },
+    "pin-missile": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_STARTLE_MON_WITH_JUDGES_ATTENTION"
+    },
+    "leer": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_DONT_EXCITE_AUDIENCE"
+    },
+    "bite": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_PREV_MONS"
+    },
+    "growl": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_BETTER_IF_LAST"
+    },
+    "roar": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_SCRAMBLE_NEXT_TURN_ORDER"
+    },
+    "sing": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_MAKE_FOLLOWING_MONS_NERVOUS"
+    },
+    "supersonic": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_SCRAMBLE_NEXT_TURN_ORDER"
+    },
+    "sonic-boom": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_BETTER_IF_SAME_TYPE"
+    },
+    "disable": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_MAKE_FOLLOWING_MONS_NERVOUS"
+    },
+    "acid": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_FRONT_MON"
+    },
+    "ember": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "flamethrower": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "mist": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_AVOID_STARTLE"
+    },
+    "water-gun": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "hydro-pump": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "surf": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_AFFECTED_BY_PREV_APPEAL"
+    },
+    "ice-beam": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_STARTLE_MONS_SAME_TYPE_APPEAL"
+    },
+    "blizzard": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "psybeam": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_SCRAMBLE_NEXT_TURN_ORDER"
+    },
+    "bubble-beam": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_PREV_MONS"
+    },
+    "aurora-beam": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_STARTLE_MONS_SAME_TYPE_APPEAL"
+    },
+    "hyper-beam": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_JAMS_OTHERS_BUT_MISS_ONE_TURN"
+    },
+    "peck": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "drill-peck": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "submission": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_USER_MORE_EASILY_STARTLED"
+    },
+    "low-kick": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_FRONT_MON"
+    },
+    "counter": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_AVOID_STARTLE_ONCE"
+    },
+    "seismic-toss": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_STARTLE_MONS_SAME_TYPE_APPEAL"
+    },
+    "strength": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_STARTLE_MONS_SAME_TYPE_APPEAL"
+    },
+    "absorb": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_STARTLE_PREV_MON"
+    },
+    "mega-drain": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_FRONT_MON"
+    },
+    "leech-seed": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_STARTLE_PREV_MONS"
+    },
+    "growth": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_IMPROVE_CONDITION_PREVENT_NERVOUSNESS"
+    },
+    "razor-leaf": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_AFFECTED_BY_PREV_APPEAL"
+    },
+    "solar-beam": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "poison-powder": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_WORSEN_CONDITION_OF_PREV_MONS"
+    },
+    "stun-spore": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_MONS_WITH_GOOD_APPEALS"
+    },
+    "sleep-powder": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_PREV_MONS"
+    },
+    "petal-dance": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_JAMS_OTHERS_BUT_MISS_ONE_TURN"
+    },
+    "string-shot": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_STARTLE_PREV_MON"
+    },
+    "dragon-rage": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_BETTER_WHEN_LATER"
+    },
+    "fire-spin": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_DONT_EXCITE_AUDIENCE"
+    },
+    "thunder-shock": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "thunderbolt": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "thunder-wave": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_MONS_WITH_GOOD_APPEALS"
+    },
+    "thunder": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_STARTLE_PREV_MONS"
+    },
+    "rock-throw": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_BETTER_IF_SAME_TYPE"
+    },
+    "earthquake": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_PREV_MONS"
+    },
+    "fissure": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_MONS_WITH_GOOD_APPEALS"
+    },
+    "dig": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_AVOID_STARTLE"
+    },
+    "toxic": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_WORSEN_CONDITION_OF_PREV_MONS"
+    },
+    "confusion": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_STARTLE_PREV_MON"
+    },
+    "psychic": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_PREV_MONS"
+    },
+    "hypnosis": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_PREV_MONS"
+    },
+    "meditate": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_IMPROVE_CONDITION_PREVENT_NERVOUSNESS"
+    },
+    "agility": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_NEXT_APPEAL_EARLIER"
+    },
+    "quick-attack": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_NEXT_APPEAL_EARLIER"
+    },
+    "rage": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_REPETITION_NOT_BORING"
+    },
+    "teleport": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_AVOID_STARTLE"
+    },
+    "night-shade": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_STARTLE_MONS_SAME_TYPE_APPEAL"
+    },
+    "mimic": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_APPEAL_AS_GOOD_AS_PREV_ONE"
+    },
+    "screech": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_PREV_MONS"
+    },
+    "double-team": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_AVOID_STARTLE_ONCE"
+    },
+    "recover": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_STARTLE_MONS_SAME_TYPE_APPEAL"
+    },
+    "harden": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_AVOID_STARTLE_ONCE"
+    },
+    "minimize": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_AVOID_STARTLE_ONCE"
+    },
+    "smokescreen": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_SHIFT_JUDGE_ATTENTION"
+    },
+    "confuse-ray": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_SCRAMBLE_NEXT_TURN_ORDER"
+    },
+    "withdraw": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_AVOID_STARTLE"
+    },
+    "defense-curl": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_AVOID_STARTLE_ONCE"
+    },
+    "barrier": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_AVOID_STARTLE"
+    },
+    "light-screen": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_AVOID_STARTLE"
+    },
+    "haze": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_WORSEN_CONDITION_OF_PREV_MONS"
+    },
+    "reflect": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_AVOID_STARTLE"
+    },
+    "focus-energy": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_PREV_MONS"
+    },
+    "bide": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_AVOID_STARTLE"
+    },
+    "metronome": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_REPETITION_NOT_BORING"
+    },
+    "mirror-move": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_APPEAL_AS_GOOD_AS_PREV_ONE"
+    },
+    "self-destruct": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_GREAT_APPEAL_BUT_NO_MORE_MOVES"
+    },
+    "egg-bomb": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "lick": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_FRONT_MON"
+    },
+    "smog": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_PREV_MONS"
+    },
+    "sludge": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_FRONT_MON"
+    },
+    "bone-club": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_STARTLE_MON_WITH_JUDGES_ATTENTION"
+    },
+    "fire-blast": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "waterfall": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_BETTER_IF_LAST"
+    },
+    "clamp": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_DONT_EXCITE_AUDIENCE"
+    },
+    "swift": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_BETTER_IF_FIRST"
+    },
+    "skull-bash": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_FRONT_MON"
+    },
+    "spike-cannon": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_STARTLE_MON_WITH_JUDGES_ATTENTION"
+    },
+    "constrict": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_STARTLE_PREV_MON"
+    },
+    "amnesia": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_IMPROVE_CONDITION_PREVENT_NERVOUSNESS"
+    },
+    "kinesis": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_DONT_EXCITE_AUDIENCE"
+    },
+    "soft-boiled": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "high-jump-kick": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_USER_MORE_EASILY_STARTLED"
+    },
+    "glare": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_PREV_MONS"
+    },
+    "dream-eater": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_STARTLE_PREV_MONS"
+    },
+    "poison-gas": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_WORSEN_CONDITION_OF_PREV_MONS"
+    },
+    "barrage": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_BETTER_IF_SAME_TYPE"
+    },
+    "leech-life": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_STARTLE_PREV_MON"
+    },
+    "lovely-kiss": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_PREV_MONS"
+    },
+    "sky-attack": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_AFFECTED_BY_PREV_APPEAL"
+    },
+    "transform": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_REPETITION_NOT_BORING"
+    },
+    "bubble": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_STARTLE_PREV_MONS"
+    },
+    "dizzy-punch": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_FRONT_MON"
+    },
+    "spore": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_PREV_MONS"
+    },
+    "flash": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_SHIFT_JUDGE_ATTENTION"
+    },
+    "psywave": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_MONS_WITH_GOOD_APPEALS"
+    },
+    "splash": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_BETTER_IF_LAST"
+    },
+    "acid-armor": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_IMPROVE_CONDITION_PREVENT_NERVOUSNESS"
+    },
+    "crabhammer": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_AFFECTED_BY_PREV_APPEAL"
+    },
+    "explosion": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_GREAT_APPEAL_BUT_NO_MORE_MOVES"
+    },
+    "fury-swipes": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_STARTLE_MON_WITH_JUDGES_ATTENTION"
+    },
+    "bonemerang": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "rest": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_AVOID_STARTLE_ONCE"
+    },
+    "rock-slide": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_PREV_MONS"
+    },
+    "hyper-fang": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_FRONT_MON"
+    },
+    "sharpen": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_IMPROVE_CONDITION_PREVENT_NERVOUSNESS"
+    },
+    "conversion": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_BETTER_IF_SAME_TYPE"
+    },
+    "tri-attack": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_STARTLE_PREV_MONS"
+    },
+    "super-fang": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_MONS_WITH_GOOD_APPEALS"
+    },
+    "slash": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_AFFECTED_BY_PREV_APPEAL"
+    },
+    "substitute": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_AVOID_STARTLE_ONCE"
+    },
+    "struggle": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "sketch": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_APPEAL_AS_GOOD_AS_PREV_ONE"
+    },
+    "triple-kick": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "thief": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_APPEAL_AS_GOOD_AS_PREV_ONES"
+    },
+    "spider-web": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_MAKE_FOLLOWING_MONS_NERVOUS"
+    },
+    "mind-reader": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_DONT_EXCITE_AUDIENCE"
+    },
+    "nightmare": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_PREV_MONS"
+    },
+    "flame-wheel": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "snore": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "curse": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_NEXT_APPEAL_LATER"
+    },
+    "flail": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_BETTER_WHEN_LATER"
+    },
+    "conversion-2": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_BETTER_IF_SAME_TYPE"
+    },
+    "aeroblast": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_AFFECTED_BY_PREV_APPEAL"
+    },
+    "cotton-spore": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_STARTLE_MON_WITH_JUDGES_ATTENTION"
+    },
+    "reversal": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_BETTER_IF_LAST"
+    },
+    "spite": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_BETTER_WHEN_LATER"
+    },
+    "powder-snow": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "protect": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_AVOID_STARTLE"
+    },
+    "mach-punch": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_NEXT_APPEAL_EARLIER"
+    },
+    "scary-face": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_STARTLE_MON_WITH_JUDGES_ATTENTION"
+    },
+    "feint-attack": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_BETTER_IF_FIRST"
+    },
+    "sweet-kiss": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_MAKE_FOLLOWING_MONS_NERVOUS"
+    },
+    "belly-drum": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_IMPROVE_CONDITION_PREVENT_NERVOUSNESS"
+    },
+    "sludge-bomb": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_STARTLE_MON_WITH_JUDGES_ATTENTION"
+    },
+    "mud-slap": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_STARTLE_MON_WITH_JUDGES_ATTENTION"
+    },
+    "octazooka": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_STARTLE_MON_WITH_JUDGES_ATTENTION"
+    },
+    "spikes": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_MAKE_FOLLOWING_MONS_NERVOUS"
+    },
+    "zap-cannon": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "foresight": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_WORSEN_CONDITION_OF_PREV_MONS"
+    },
+    "destiny-bond": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_GREAT_APPEAL_BUT_NO_MORE_MOVES"
+    },
+    "perish-song": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_MONS_WITH_GOOD_APPEALS"
+    },
+    "icy-wind": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_PREV_MONS"
+    },
+    "detect": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_AVOID_STARTLE_ONCE"
+    },
+    "bone-rush": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "lock-on": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_DONT_EXCITE_AUDIENCE"
+    },
+    "outrage": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_JAMS_OTHERS_BUT_MISS_ONE_TURN"
+    },
+    "sandstorm": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_SCRAMBLE_NEXT_TURN_ORDER"
+    },
+    "giga-drain": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_STARTLE_MON_WITH_JUDGES_ATTENTION"
+    },
+    "endure": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_AVOID_STARTLE_ONCE"
+    },
+    "charm": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_STARTLE_MONS_SAME_TYPE_APPEAL"
+    },
+    "rollout": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_DONT_EXCITE_AUDIENCE"
+    },
+    "false-swipe": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_PREV_MONS"
+    },
+    "swagger": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_BETTER_IF_FIRST"
+    },
+    "milk-drink": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_BETTER_IF_SAME_TYPE"
+    },
+    "spark": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_FRONT_MON"
+    },
+    "fury-cutter": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_REPETITION_NOT_BORING"
+    },
+    "steel-wing": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_BETTER_IF_SAME_TYPE"
+    },
+    "mean-look": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_MAKE_FOLLOWING_MONS_NERVOUS"
+    },
+    "attract": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_MAKE_FOLLOWING_MONS_NERVOUS"
+    },
+    "sleep-talk": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_REPETITION_NOT_BORING"
+    },
+    "heal-bell": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_BETTER_IF_LAST"
+    },
+    "return": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_EXCITE_AUDIENCE_IN_ANY_CONTEST"
+    },
+    "present": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_REPETITION_NOT_BORING"
+    },
+    "frustration": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_EXCITE_AUDIENCE_IN_ANY_CONTEST"
+    },
+    "safeguard": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_AVOID_STARTLE"
+    },
+    "pain-split": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_FRONT_MON"
+    },
+    "sacred-fire": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "magnitude": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_BETTER_WHEN_AUDIENCE_EXCITED"
+    },
+    "dynamic-punch": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_STARTLE_MON_WITH_JUDGES_ATTENTION"
+    },
+    "megahorn": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_BETTER_IF_SAME_TYPE"
+    },
+    "dragon-breath": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_PREV_MONS"
+    },
+    "baton-pass": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_MAKE_FOLLOWING_MONS_NERVOUS"
+    },
+    "encore": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_MAKE_FOLLOWING_MONS_NERVOUS"
+    },
+    "pursuit": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_MONS_WITH_GOOD_APPEALS"
+    },
+    "rapid-spin": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_AVOID_STARTLE_ONCE"
+    },
+    "sweet-scent": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_PREV_MONS"
+    },
+    "iron-tail": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_FRONT_MON"
+    },
+    "metal-claw": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "vital-throw": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_NEXT_APPEAL_LATER"
+    },
+    "morning-sun": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_QUALITY_DEPENDS_ON_TIMING"
+    },
+    "synthesis": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_QUALITY_DEPENDS_ON_TIMING"
+    },
+    "moonlight": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_QUALITY_DEPENDS_ON_TIMING"
+    },
+    "hidden-power": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_REPETITION_NOT_BORING"
+    },
+    "cross-chop": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_AFFECTED_BY_PREV_APPEAL"
+    },
+    "twister": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_SCRAMBLE_NEXT_TURN_ORDER"
+    },
+    "rain-dance": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_BETTER_WHEN_AUDIENCE_EXCITED"
+    },
+    "sunny-day": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_BETTER_WHEN_AUDIENCE_EXCITED"
+    },
+    "crunch": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_FRONT_MON"
+    },
+    "mirror-coat": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_AVOID_STARTLE_ONCE"
+    },
+    "psych-up": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_BETTER_IF_SAME_TYPE"
+    },
+    "extreme-speed": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_NEXT_APPEAL_EARLIER"
+    },
+    "ancient-power": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_IMPROVE_CONDITION_PREVENT_NERVOUSNESS"
+    },
+    "shadow-ball": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_SHIFT_JUDGE_ATTENTION"
+    },
+    "future-sight": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_DONT_EXCITE_AUDIENCE"
+    },
+    "rock-smash": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_BETTER_WITH_GOOD_CONDITION"
+    },
+    "whirlpool": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_DONT_EXCITE_AUDIENCE"
+    },
+    "beat-up": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_MONS_WITH_GOOD_APPEALS"
+    },
+    "fake-out": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_STARTLE_MONS_SAME_TYPE_APPEAL"
+    },
+    "uproar": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_SCRAMBLE_NEXT_TURN_ORDER"
+    },
+    "stockpile": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_AVOID_STARTLE_ONCE"
+    },
+    "spit-up": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "swallow": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_IMPROVE_CONDITION_PREVENT_NERVOUSNESS"
+    },
+    "heat-wave": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "hail": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_PREV_MONS"
+    },
+    "torment": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_MAKE_FOLLOWING_MONS_NERVOUS"
+    },
+    "flatter": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_MAKE_FOLLOWING_MONS_NERVOUS"
+    },
+    "will-o-wisp": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_FRONT_MON"
+    },
+    "memento": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_GREAT_APPEAL_BUT_NO_MORE_MOVES"
+    },
+    "facade": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_BETTER_IF_LAST"
+    },
+    "focus-punch": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_NEXT_APPEAL_LATER"
+    },
+    "smelling-salts": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_STARTLE_PREV_MON"
+    },
+    "follow-me": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_DONT_EXCITE_AUDIENCE"
+    },
+    "nature-power": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_BETTER_WHEN_AUDIENCE_EXCITED"
+    },
+    "charge": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_BETTER_IF_SAME_TYPE"
+    },
+    "taunt": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_MAKE_FOLLOWING_MONS_NERVOUS"
+    },
+    "helping-hand": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_MAKE_FOLLOWING_MONS_NERVOUS"
+    },
+    "trick": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_BETTER_IF_SAME_TYPE"
+    },
+    "role-play": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_APPEAL_AS_GOOD_AS_PREV_ONES"
+    },
+    "wish": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_DONT_EXCITE_AUDIENCE"
+    },
+    "assist": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_QUALITY_DEPENDS_ON_TIMING"
+    },
+    "ingrain": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_AVOID_STARTLE"
+    },
+    "superpower": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_USER_MORE_EASILY_STARTLED"
+    },
+    "magic-coat": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_AVOID_STARTLE"
+    },
+    "recycle": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_REPETITION_NOT_BORING"
+    },
+    "revenge": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_NEXT_APPEAL_LATER"
+    },
+    "brick-break": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_FRONT_MON"
+    },
+    "yawn": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_MAKE_FOLLOWING_MONS_NERVOUS"
+    },
+    "knock-off": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_FRONT_MON"
+    },
+    "endeavor": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_BETTER_IF_LAST"
+    },
+    "eruption": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_BETTER_WHEN_LATER"
+    },
+    "skill-swap": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_APPEAL_AS_GOOD_AS_PREV_ONES"
+    },
+    "imprison": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_WORSEN_CONDITION_OF_PREV_MONS"
+    },
+    "refresh": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_IMPROVE_CONDITION_PREVENT_NERVOUSNESS"
+    },
+    "grudge": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_BETTER_WHEN_LATER"
+    },
+    "snatch": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_MONS_WITH_GOOD_APPEALS"
+    },
+    "secret-power": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_BETTER_WITH_GOOD_CONDITION"
+    },
+    "dive": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_AVOID_STARTLE_ONCE"
+    },
+    "arm-thrust": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_STARTLE_MON_WITH_JUDGES_ATTENTION"
+    },
+    "camouflage": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_AFFECTED_BY_PREV_APPEAL"
+    },
+    "tail-glow": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_IMPROVE_CONDITION_PREVENT_NERVOUSNESS"
+    },
+    "luster-purge": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_STARTLE_PREV_MON"
+    },
+    "mist-ball": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_FRONT_MON"
+    },
+    "feather-dance": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_BETTER_IF_LAST"
+    },
+    "teeter-dance": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_JAMS_OTHERS_BUT_MISS_ONE_TURN"
+    },
+    "blaze-kick": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "mud-sport": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "ice-ball": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_DONT_EXCITE_AUDIENCE"
+    },
+    "needle-arm": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_FRONT_MON"
+    },
+    "slack-off": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_BETTER_WHEN_LATER"
+    },
+    "hyper-voice": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_PREV_MONS"
+    },
+    "poison-fang": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_WORSEN_CONDITION_OF_PREV_MONS"
+    },
+    "crush-claw": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_FRONT_MON"
+    },
+    "blast-burn": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_JAMS_OTHERS_BUT_MISS_ONE_TURN"
+    },
+    "hydro-cannon": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_JAMS_OTHERS_BUT_MISS_ONE_TURN"
+    },
+    "meteor-mash": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_BETTER_IF_SAME_TYPE"
+    },
+    "astonish": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_STARTLE_PREV_MON"
+    },
+    "weather-ball": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "aromatherapy": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_BETTER_IF_LAST"
+    },
+    "fake-tears": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_BETTER_IF_LAST"
+    },
+    "air-cutter": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_STARTLE_MONS_SAME_TYPE_APPEAL"
+    },
+    "overheat": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_USER_MORE_EASILY_STARTLED"
+    },
+    "odor-sleuth": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_WORSEN_CONDITION_OF_PREV_MONS"
+    },
+    "rock-tomb": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_DONT_EXCITE_AUDIENCE"
+    },
+    "silver-wind": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_IMPROVE_CONDITION_PREVENT_NERVOUSNESS"
+    },
+    "metal-sound": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_PREV_MONS"
+    },
+    "grass-whistle": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_PREV_MONS"
+    },
+    "tickle": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_WORSEN_CONDITION_OF_PREV_MONS"
+    },
+    "cosmic-power": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_IMPROVE_CONDITION_PREVENT_NERVOUSNESS"
+    },
+    "water-spout": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_BETTER_WHEN_LATER"
+    },
+    "signal-beam": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_SCRAMBLE_NEXT_TURN_ORDER"
+    },
+    "shadow-punch": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_BETTER_IF_FIRST"
+    },
+    "extrasensory": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_FRONT_MON"
+    },
+    "sky-uppercut": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_STARTLE_MONS_SAME_TYPE_APPEAL"
+    },
+    "sand-tomb": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_DONT_EXCITE_AUDIENCE"
+    },
+    "sheer-cold": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_MONS_WITH_GOOD_APPEALS"
+    },
+    "muddy-water": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_STARTLE_MON_WITH_JUDGES_ATTENTION"
+    },
+    "bullet-seed": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_MONS_WITH_GOOD_APPEALS"
+    },
+    "aerial-ace": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_BETTER_IF_FIRST"
+    },
+    "icicle-spear": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_STARTLE_MONS_SAME_TYPE_APPEAL"
+    },
+    "iron-defense": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_AVOID_STARTLE"
+    },
+    "block": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_MAKE_FOLLOWING_MONS_NERVOUS"
+    },
+    "howl": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_IMPROVE_CONDITION_PREVENT_NERVOUSNESS"
+    },
+    "dragon-claw": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_STARTLE_MONS_SAME_TYPE_APPEAL"
+    },
+    "frenzy-plant": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_JAMS_OTHERS_BUT_MISS_ONE_TURN"
+    },
+    "bulk-up": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_IMPROVE_CONDITION_PREVENT_NERVOUSNESS"
+    },
+    "bounce": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_AVOID_STARTLE"
+    },
+    "mud-shot": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_BADLY_STARTLE_PREV_MONS"
+    },
+    "poison-tail": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_WORSEN_CONDITION_OF_PREV_MONS"
+    },
+    "covet": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_APPEAL_AS_GOOD_AS_PREV_ONES"
+    },
+    "volt-tackle": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_USER_MORE_EASILY_STARTLED"
+    },
+    "magical-leaf": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_BETTER_IF_FIRST"
+    },
+    "water-sport": {
+     "category": "cute",
+     "effect": "CONTEST_EFFECT_HIGHLY_APPEALING"
+    },
+    "calm-mind": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_AVOID_STARTLE_ONCE"
+    },
+    "leaf-blade": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_AFFECTED_BY_PREV_APPEAL"
+    },
+    "dragon-dance": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_IMPROVE_CONDITION_PREVENT_NERVOUSNESS"
+    },
+    "rock-blast": {
+     "category": "tough",
+     "effect": "CONTEST_EFFECT_BETTER_IF_SAME_TYPE"
+    },
+    "shock-wave": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_BETTER_IF_FIRST"
+    },
+    "water-pulse": {
+     "category": "beauty",
+     "effect": "CONTEST_EFFECT_SCRAMBLE_NEXT_TURN_ORDER"
+    },
+    "doom-desire": {
+     "category": "cool",
+     "effect": "CONTEST_EFFECT_DONT_EXCITE_AUDIENCE"
+    },
+    "psycho-boost": {
+     "category": "smart",
+     "effect": "CONTEST_EFFECT_USER_MORE_EASILY_STARTLED"
+    }
+   },
+   "contestEffects": {
+    "CONTEST_EFFECT_HIGHLY_APPEALING": {
+     "appeal": 40,
+     "jam": 0,
+     "description": "A highly appealing move."
+    },
+    "CONTEST_EFFECT_USER_MORE_EASILY_STARTLED": {
+     "appeal": 60,
+     "jam": 0,
+     "description": "After this move, the user is\nmore easily startled."
+    },
+    "CONTEST_EFFECT_GREAT_APPEAL_BUT_NO_MORE_MOVES": {
+     "appeal": 80,
+     "jam": 0,
+     "description": "Makes a great appeal, but\nallows no more to the end."
+    },
+    "CONTEST_EFFECT_REPETITION_NOT_BORING": {
+     "appeal": 30,
+     "jam": 0,
+     "description": "Can be repeatedly used\nwithout boring the JUDGE."
+    },
+    "CONTEST_EFFECT_AVOID_STARTLE_ONCE": {
+     "appeal": 20,
+     "jam": 0,
+     "description": "Can avoid being startled\nby others once."
+    },
+    "CONTEST_EFFECT_AVOID_STARTLE": {
+     "appeal": 10,
+     "jam": 0,
+     "description": "Can avoid being startled\nby others."
+    },
+    "CONTEST_EFFECT_AVOID_STARTLE_SLIGHTLY": {
+     "appeal": 30,
+     "jam": 0,
+     "description": "Can avoid being startled\nby others a little."
+    },
+    "CONTEST_EFFECT_USER_LESS_EASILY_STARTLED": {
+     "appeal": 30,
+     "jam": 0,
+     "description": "After this move, the user is\nless likely to be startled."
+    },
+    "CONTEST_EFFECT_STARTLE_FRONT_MON": {
+     "appeal": 30,
+     "jam": 20,
+     "description": "Slightly startles the\nPOKéMON in front."
+    },
+    "CONTEST_EFFECT_SLIGHTLY_STARTLE_PREV_MONS": {
+     "appeal": 30,
+     "jam": 10,
+     "description": "Slightly startles those\nthat have made appeals."
+    },
+    "CONTEST_EFFECT_STARTLE_PREV_MON": {
+     "appeal": 20,
+     "jam": 30,
+     "description": "Startles the POKéMON that\nappealed before the user."
+    },
+    "CONTEST_EFFECT_STARTLE_PREV_MONS": {
+     "appeal": 20,
+     "jam": 20,
+     "description": "Startles all POKéMON that\nhave done their appeals."
+    },
+    "CONTEST_EFFECT_BADLY_STARTLE_FRONT_MON": {
+     "appeal": 10,
+     "jam": 40,
+     "description": "Badly startles the\nPOKéMON in front."
+    },
+    "CONTEST_EFFECT_BADLY_STARTLE_PREV_MONS": {
+     "appeal": 10,
+     "jam": 30,
+     "description": "Badly startles those that\nhave made appeals."
+    },
+    "CONTEST_EFFECT_STARTLE_PREV_MON_2": {
+     "appeal": 30,
+     "jam": 20,
+     "description": "Startles the POKéMON that\nappealed before the user."
+    },
+    "CONTEST_EFFECT_STARTLE_PREV_MONS_2": {
+     "appeal": 30,
+     "jam": 10,
+     "description": "Startles all POKéMON that\nhave done their appeals."
+    },
+    "CONTEST_EFFECT_SHIFT_JUDGE_ATTENTION": {
+     "appeal": 30,
+     "jam": 0,
+     "description": "Shifts the JUDGE's\nattention from others."
+    },
+    "CONTEST_EFFECT_STARTLE_MON_WITH_JUDGES_ATTENTION": {
+     "appeal": 20,
+     "jam": 10,
+     "description": "Startles the POKéMON that\nhas the JUDGE's attention."
+    },
+    "CONTEST_EFFECT_JAMS_OTHERS_BUT_MISS_ONE_TURN": {
+     "appeal": 40,
+     "jam": 40,
+     "description": "Jams the others, and misses\none turn of appeals."
+    },
+    "CONTEST_EFFECT_STARTLE_MONS_SAME_TYPE_APPEAL": {
+     "appeal": 20,
+     "jam": 10,
+     "description": "Startles POKéMON that\nmade a same-type appeal."
+    },
+    "CONTEST_EFFECT_STARTLE_MONS_COOL_APPEAL": {
+     "appeal": 20,
+     "jam": 10,
+     "description": "Badly startles POKéMON\nthat made COOL appeals."
+    },
+    "CONTEST_EFFECT_STARTLE_MONS_BEAUTY_APPEAL": {
+     "appeal": 20,
+     "jam": 10,
+     "description": "Badly startles POKéMON\nthat made BEAUTY appeals."
+    },
+    "CONTEST_EFFECT_STARTLE_MONS_CUTE_APPEAL": {
+     "appeal": 20,
+     "jam": 10,
+     "description": "Badly startles POKéMON\nthat made CUTE appeals."
+    },
+    "CONTEST_EFFECT_STARTLE_MONS_SMART_APPEAL": {
+     "appeal": 20,
+     "jam": 10,
+     "description": "Badly startles POKéMON\nthat made SMART appeals."
+    },
+    "CONTEST_EFFECT_STARTLE_MONS_TOUGH_APPEAL": {
+     "appeal": 20,
+     "jam": 10,
+     "description": "Badly startles POKéMON\nthat made TOUGH appeals."
+    },
+    "CONTEST_EFFECT_MAKE_FOLLOWING_MON_NERVOUS": {
+     "appeal": 20,
+     "jam": 0,
+     "description": "Makes one POKéMON after\nthe user nervous."
+    },
+    "CONTEST_EFFECT_MAKE_FOLLOWING_MONS_NERVOUS": {
+     "appeal": 20,
+     "jam": 0,
+     "description": "Makes all POKéMON after\nthe user nervous."
+    },
+    "CONTEST_EFFECT_WORSEN_CONDITION_OF_PREV_MONS": {
+     "appeal": 30,
+     "jam": 0,
+     "description": "Worsens the condition of\nthose that made appeals."
+    },
+    "CONTEST_EFFECT_BADLY_STARTLES_MONS_IN_GOOD_CONDITION": {
+     "appeal": 30,
+     "jam": 10,
+     "description": "Badly startles POKéMON in\ngood condition."
+    },
+    "CONTEST_EFFECT_BETTER_IF_FIRST": {
+     "appeal": 20,
+     "jam": 0,
+     "description": "The appeal works great if\nperformed first."
+    },
+    "CONTEST_EFFECT_BETTER_IF_LAST": {
+     "appeal": 20,
+     "jam": 0,
+     "description": "The appeal works great if\nperformed last."
+    },
+    "CONTEST_EFFECT_APPEAL_AS_GOOD_AS_PREV_ONES": {
+     "appeal": 10,
+     "jam": 0,
+     "description": "Makes the appeal as good\nas those before it."
+    },
+    "CONTEST_EFFECT_APPEAL_AS_GOOD_AS_PREV_ONE": {
+     "appeal": 10,
+     "jam": 0,
+     "description": "Makes the appeal as good\nas the one before it."
+    },
+    "CONTEST_EFFECT_BETTER_WHEN_LATER": {
+     "appeal": 10,
+     "jam": 0,
+     "description": "The appeal works better\nthe later it is performed."
+    },
+    "CONTEST_EFFECT_QUALITY_DEPENDS_ON_TIMING": {
+     "appeal": 10,
+     "jam": 0,
+     "description": "The appeal's quality varies\ndepending on its timing."
+    },
+    "CONTEST_EFFECT_BETTER_IF_SAME_TYPE": {
+     "appeal": 20,
+     "jam": 0,
+     "description": "Works well if it's the same\ntype as the one before."
+    },
+    "CONTEST_EFFECT_BETTER_IF_DIFF_TYPE": {
+     "appeal": 20,
+     "jam": 0,
+     "description": "Works well if different in\ntype than the one before."
+    },
+    "CONTEST_EFFECT_AFFECTED_BY_PREV_APPEAL": {
+     "appeal": 30,
+     "jam": 0,
+     "description": "Affected by how well the\nappeal in front goes."
+    },
+    "CONTEST_EFFECT_IMPROVE_CONDITION_PREVENT_NERVOUSNESS": {
+     "appeal": 10,
+     "jam": 0,
+     "description": "Ups the user's condition.\nHelps prevent nervousness."
+    },
+    "CONTEST_EFFECT_BETTER_WITH_GOOD_CONDITION": {
+     "appeal": 10,
+     "jam": 0,
+     "description": "The appeal works well if the\nuser's condition is good."
+    },
+    "CONTEST_EFFECT_NEXT_APPEAL_EARLIER": {
+     "appeal": 30,
+     "jam": 0,
+     "description": "The next appeal can be\nmade earlier next turn."
+    },
+    "CONTEST_EFFECT_NEXT_APPEAL_LATER": {
+     "appeal": 30,
+     "jam": 0,
+     "description": "The next appeal can be\nmade later next turn."
+    },
+    "CONTEST_EFFECT_MAKE_SCRAMBLING_TURN_ORDER_EASIER": {
+     "appeal": 30,
+     "jam": 0,
+     "description": "Makes the next turn's order\nmore easily scrambled."
+    },
+    "CONTEST_EFFECT_SCRAMBLE_NEXT_TURN_ORDER": {
+     "appeal": 30,
+     "jam": 0,
+     "description": "Scrambles the order of\nappeals on the next turn."
+    },
+    "CONTEST_EFFECT_EXCITE_AUDIENCE_IN_ANY_CONTEST": {
+     "appeal": 10,
+     "jam": 0,
+     "description": "An appeal that excites the\naudience in any CONTEST."
+    },
+    "CONTEST_EFFECT_BADLY_STARTLE_MONS_WITH_GOOD_APPEALS": {
+     "appeal": 20,
+     "jam": 10,
+     "description": "Badly startles all POKéMON\nthat made good appeals."
+    },
+    "CONTEST_EFFECT_BETTER_WHEN_AUDIENCE_EXCITED": {
+     "appeal": 10,
+     "jam": 0,
+     "description": "The appeal works best the\nmore the crowd is excited."
+    },
+    "CONTEST_EFFECT_DONT_EXCITE_AUDIENCE": {
+     "appeal": 30,
+     "jam": 0,
+     "description": "Temporarily stops the\ncrowd from growing excited."
+    }
+   }
+  }
+ }
+}

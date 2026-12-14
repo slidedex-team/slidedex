@@ -30,6 +30,7 @@ import {
   type QueuedAction,
   type TrainerBattleOutcome,
   type TrainerBattleRules,
+  type NpcBattleResult,
   type TrainerBattleState,
   type TrainerSlotState,
 } from "./state.js";
@@ -126,6 +127,19 @@ export interface TrainerBattleView {
   trainers: TrainerView[];
   requests: BattleRequest[];
   outcome: TrainerBattleOutcome | null;
+  /** Só na batalha contra treinador NPC. */
+  npc?: NpcViewInfo;
+}
+
+/** Estado visível da batalha contra treinador NPC. */
+export interface NpcViewInfo {
+  /** Id do treinador NPC em trainers. */
+  trainer: string;
+  /** awaiting "shift": o NPC vai mandar este Pokémon; o jogador pode trocar antes (STRINGID_ENEMYABOUTTOSWITCHPKMN). */
+  shift: { position: BattlerId; partyIndex: number; name: string; switchTo: number[] } | null;
+  /** awaiting "move-learn": golpe que um Pokémon do jogador quer aprender. */
+  pendingMove: { partyIndex: number; move: string } | null;
+  result: NpcBattleResult | null;
 }
 
 export interface TrainerTurnResult {
@@ -145,9 +159,9 @@ export interface TrainerBattleStart {
  * Sem EXP, dinheiro, captura ou fuga; "forfeit" encerra como derrota do lado (B_OUTCOME_LINK_BATTLE_RAN).
  */
 export class TrainerBattle {
-  private constructor(
-    private readonly data: BattleDataSource,
-    private readonly state: TrainerBattleState,
+  protected constructor(
+    protected readonly data: BattleDataSource,
+    protected readonly state: TrainerBattleState,
   ) {}
 
   static start(data: BattleDataSource, input: TrainerBattleInput): TrainerBattleStart {
@@ -159,6 +173,7 @@ export class TrainerBattle {
     const state = JSON.parse(serialized) as TrainerBattleState;
     if (state.version !== 1) throw new BattleError(`Versão de batalha não suportada: ${String(state.version)}`);
     if (state.kind !== "trainer") throw new BattleError("O estado salvo não é de uma batalha entre treinadores.");
+    if (state.npc) throw new BattleError("O estado salvo é de uma batalha contra treinador NPC: use NpcBattle.restore.");
     return new TrainerBattle(data, state);
   }
 
@@ -258,14 +273,10 @@ export class TrainerBattle {
 
   // -------------------------------------------------------------------------
 
-  private begin(): TrainerTurnResult {
+  protected begin(): TrainerTurnResult {
     const core = this.core();
     const state = this.state;
-    core.message("trainer-battle-start", {
-      format: state.format,
-      player: state.trainers.filter((trainer) => trainer.side === "player").map((trainer) => trainer.name).join(" & "),
-      foe: state.trainers.filter((trainer) => trainer.side === "foe").map((trainer) => trainer.name).join(" & "),
-    });
+    this.announce(core);
     for (const battler of ["foe", "foe2", "player", "player2"] as const) {
       const position = state.positions[battler];
       if (!position) continue;
@@ -284,37 +295,51 @@ export class TrainerBattle {
       }
     }
     battleStartEffects(core, order);
+    this.beforeFirstTurn(core);
     state.randomTurnNumber = core.random();
     state.started = true;
     this.runTurns(core, false);
     return this.result(core);
   }
 
-  private core(): BattleCore {
+  /** Mensagem de abertura (antes dos envios). */
+  protected announce(core: BattleCore): void {
+    const state = this.state;
+    core.message("trainer-battle-start", {
+      format: state.format,
+      player: state.trainers.filter((trainer) => trainer.side === "player").map((trainer) => trainer.name).join(" & "),
+      foe: state.trainers.filter((trainer) => trainer.side === "foe").map((trainer) => trainer.name).join(" & "),
+    });
+  }
+
+  /** Fim de TryDoEventsBeforeFirstTurn (depois das habilidades de entrada). */
+  protected beforeFirstTurn(_core: BattleCore): void {}
+
+  protected core(): BattleCore {
     const core = new BattleCore(this.data, this.state);
     for (const battler of core.battlers()) if (core.isFainted(battler)) core.fainted.add(battler);
     return core;
   }
 
-  private expect(awaiting: TrainerBattleState["awaiting"]): void {
+  protected expect(awaiting: TrainerBattleState["awaiting"]): void {
     if (!this.state.started) throw new BattleError("A batalha ainda não começou.");
     if (this.state.awaiting !== awaiting) {
       throw new BattleError(`A batalha está esperando "${this.state.awaiting}", não "${awaiting}".`);
     }
   }
 
-  private checkOwner(position: BattlerId, trainerId: string | undefined): void {
+  protected checkOwner(position: BattlerId, trainerId: string | undefined): void {
     if (trainerId !== undefined && this.controllerOf(position) !== trainerId) {
       throw new BattleError(`A posição ${position} não é do treinador ${trainerId}.`);
     }
   }
 
-  private refuse(core: BattleCore, key: string, params?: Record<string, string | number>): TrainerTurnResult {
+  protected refuse(core: BattleCore, key: string, params?: Record<string, string | number>): TrainerTurnResult {
     core.message(key, params);
     return this.result(core);
   }
 
-  private result(core: BattleCore): TrainerTurnResult {
+  protected result(core: BattleCore): TrainerTurnResult {
     const view = this.buildView(core);
     const result: TrainerTurnResult = { events: core.events, view, requests: view.requests };
     if (this.state.outcome) result.outcome = structuredClone(this.state.outcome);
@@ -324,7 +349,7 @@ export class TrainerBattle {
   // -------------------------------------------------------------------------
   // Pedidos e validação
 
-  private pendingRequests(core: BattleCore): BattleRequest[] {
+  protected pendingRequests(core: BattleCore): BattleRequest[] {
     const state = this.state;
     if (state.awaiting === "finished") return [];
     if (state.awaiting === "switch") {
@@ -352,7 +377,7 @@ export class TrainerBattle {
       }));
   }
 
-  private moveOptions(core: BattleCore, battler: BattlerId): MoveOption[] {
+  protected moveOptions(core: BattleCore, battler: BattlerId): MoveOption[] {
     return battleMoves(this.data, this.state, battler).map((slot, moveIndex) => {
       const move = this.data.move(slot.move);
       const targetKind = move?.target ?? "SELECTED";
@@ -369,14 +394,14 @@ export class TrainerBattle {
   }
 
   /** Alvos de MOVE_TARGET_SELECTED: oponentes presentes e o parceiro. */
-  private selectableTargets(core: BattleCore, battler: BattlerId): BattlerId[] {
+  protected selectableTargets(core: BattleCore, battler: BattlerId): BattlerId[] {
     const foes = core.foesOf(battler);
     const ally = core.allyOf(battler);
     return ally ? [...foes, ally] : foes;
   }
 
   /** Índices em campo do dono (e já escolhidos para entrar) não podem ser escolhidos. */
-  private unavailableForSwitch(battler: BattlerId): number[] {
+  protected unavailableForSwitch(battler: BattlerId): number[] {
     const state = this.state;
     const owner = state.owners[battler];
     const taken = activePartyIndexes(state, battler);
@@ -389,17 +414,17 @@ export class TrainerBattle {
     return taken;
   }
 
-  private switchCandidates(battler: BattlerId): number[] {
+  protected switchCandidates(battler: BattlerId): number[] {
     const party = this.state.trainers[this.state.owners[battler]]!.party;
     const taken = this.unavailableForSwitch(battler);
     return party.map((_, index) => index).filter((index) => !taken.includes(index) && currentHp(this.data, party[index]!) > 0);
   }
 
-  private allChosen(core: BattleCore): boolean {
+  protected allChosen(core: BattleCore): boolean {
     return core.battlers().every((battler) => core.hp(battler) === 0 || this.state.choices[battler] !== undefined || lockedAction(core, battler) !== null);
   }
 
-  private validate(core: BattleCore, side: BattlerId, action: TrainerBattleAction): QueuedAction | null {
+  protected validate(core: BattleCore, side: BattlerId, action: TrainerBattleAction): QueuedAction | null {
     const state = this.state;
     switch (action.type) {
       case "move": {
@@ -462,7 +487,7 @@ export class TrainerBattle {
     }
   }
 
-  private validateItem(core: BattleCore, side: BattlerId, action: Extract<TrainerBattleAction, { type: "item" }>): QueuedAction | null {
+  protected validateItem(core: BattleCore, side: BattlerId, action: Extract<TrainerBattleAction, { type: "item" }>): QueuedAction | null {
     const state = this.state;
     if (!state.rules.bagItems) {
       core.message("items-not-allowed", { side });
@@ -497,7 +522,7 @@ export class TrainerBattle {
   }
 
   /** IsRunningFromBattleImpossible / CanBattlerEscape para troca: habilidades de qualquer oponente presente. */
-  private switchTrap(core: BattleCore, side: BattlerId): { ability?: string; by: BattlerId } | null {
+  protected switchTrap(core: BattleCore, side: BattlerId): { ability?: string; by: BattlerId } | null {
     const mon = core.combatant(side);
     for (const foe of core.foesOf(side)) {
       const other = core.combatant(foe);
@@ -514,7 +539,7 @@ export class TrainerBattle {
   // Turno
 
   /** Roda o turno pronto e os seguintes enquanto ninguém precisar escolher (todos travados). */
-  private runTurns(core: BattleCore, runCurrent = true): void {
+  protected runTurns(core: BattleCore, runCurrent = true): void {
     let started = 0;
     if (runCurrent && this.state.awaiting === "action" && this.allChosen(core)) {
       this.runTurn(core);
@@ -526,7 +551,7 @@ export class TrainerBattle {
     }
   }
 
-  private runTurn(core: BattleCore): void {
+  protected runTurn(core: BattleCore): void {
     const state = this.state;
     const actions: QueuedAction[] = [];
     const occupants: Partial<Record<BattlerId, string>> = {};
@@ -548,7 +573,7 @@ export class TrainerBattle {
     this.continueTurn(core);
   }
 
-  private continueTurn(core: BattleCore): void {
+  protected continueTurn(core: BattleCore): void {
     const state = this.state;
     const progress = state.progress;
     if (!progress) return;
@@ -561,20 +586,16 @@ export class TrainerBattle {
       if (action.skipped || !core.isPresent(action.side) || core.isFainted(action.side)) continue;
       const position = positionOf(state, action.side);
       if (progress.occupants && progress.occupants[action.side] !== `${position.trainer}:${position.partyIndex}`) continue;
+      this.beforeAction(core, action);
       this.runAction(core, action);
       if (state.outcome) return;
       afterActionEffects(core);
       if (this.handleFaints(core)) return;
-      if (state.batonPass) {
-        const passer = state.batonPass.battler ?? "player";
-        state.switchRequests = [passer];
-        state.switchChoices = {};
-        state.awaiting = "switch";
-        return;
-      }
+      if (state.batonPass && this.requestBatonPass(core, state.batonPass.battler ?? "player")) return;
     }
 
     if (progress.phase === "actions") {
+      this.beforeEndTurn(core);
       progress.phase = "end-turn";
       const order = progress.actions.map((action) => action.side).filter((battler, i, list) => list.indexOf(battler) === i);
       for (const battler of core.battlers()) if (!order.includes(battler)) order.push(battler);
@@ -594,13 +615,32 @@ export class TrainerBattle {
     }
     state.sides.player.followMe = null;
     state.sides.foe.followMe = null;
+    this.onTurnPassed(core);
     state.turn++;
     state.progress = null;
     state.awaiting = "action";
     state.randomTurnNumber = core.random();
   }
 
-  private runAction(core: BattleCore, action: QueuedAction): void {
+  /** Baton Pass: pede o substituto de quem passou. true = esperar a escolha. */
+  protected requestBatonPass(_core: BattleCore, passer: BattlerId): boolean {
+    const state = this.state;
+    state.switchRequests = [passer];
+    state.switchChoices = {};
+    state.awaiting = "switch";
+    return true;
+  }
+
+  /** Antes de cada ação do turno (HandleAction_*). */
+  protected beforeAction(_core: BattleCore, _action: QueuedAction): void {}
+
+  /** Depois da última ação, antes do fim de turno. */
+  protected beforeEndTurn(_core: BattleCore): void {}
+
+  /** BattleTurnPassed: o turno acabou. */
+  protected onTurnPassed(_core: BattleCore): void {}
+
+  protected runAction(core: BattleCore, action: QueuedAction): void {
     switch (action.kind) {
       case "move":
         executeMove(core, action.side, { slot: action.slot, move: requireMove(this.data, action.move) }, action.target ?? null);
@@ -618,7 +658,7 @@ export class TrainerBattle {
   }
 
   /** HandleAction_Run em link battle: cada lado que escolheu fugir perde; os dois = empate. */
-  private forfeitByAction(core: BattleCore): void {
+  protected forfeitByAction(core: BattleCore): void {
     const state = this.state;
     const runners = state.progress!.actions.filter((action) => action.kind === "run");
     const sides = new Set<Side>();
@@ -635,7 +675,7 @@ export class TrainerBattle {
     else this.finish({ type: "won", winner: sides.has("player") ? "foe" : "player", reason: "forfeit", forfeitedBy: trainers });
   }
 
-  private useItem(core: BattleCore, action: Extract<QueuedAction, { kind: "item" }>): void {
+  protected useItem(core: BattleCore, action: Extract<QueuedAction, { kind: "item" }>): void {
     const trainer = this.state.trainers[this.state.owners[action.side]]!;
     const remaining = (trainer.bag[action.item] ?? 0) - 1;
     if (remaining > 0) trainer.bag[action.item] = remaining;
@@ -650,7 +690,7 @@ export class TrainerBattle {
    * HandleFaintedMonActions + checkteamslost: marca os desmaios, decide vitória/derrota/empate e pede substitutos.
    * Quem não tem reserva deixa a posição vazia (gAbsentBattlerFlags) e o parceiro continua.
    */
-  private handleFaints(core: BattleCore): boolean {
+  protected handleFaints(core: BattleCore): boolean {
     const state = this.state;
     const fainted = core.battlers().filter((battler) => core.hp(battler) === 0);
     if (fainted.length === 0) return false;
@@ -690,7 +730,7 @@ export class TrainerBattle {
     return true;
   }
 
-  private performSwitches(core: BattleCore): void {
+  protected performSwitches(core: BattleCore): void {
     const state = this.state;
     const requests = [...state.switchRequests];
     const choices = { ...state.switchChoices };
@@ -704,7 +744,7 @@ export class TrainerBattle {
     }
   }
 
-  private finish(outcome: TrainerBattleOutcome): void {
+  protected finish(outcome: TrainerBattleOutcome): void {
     const state = this.state;
     state.outcome = outcome;
     state.progress = null;
@@ -717,7 +757,7 @@ export class TrainerBattle {
   // -------------------------------------------------------------------------
   // Visão
 
-  private buildView(core: BattleCore, perspective?: string): TrainerBattleView {
+  protected buildView(core: BattleCore, perspective?: string): TrainerBattleView {
     const state = this.state;
     const viewer = perspective === undefined ? null : state.trainers.find((trainer) => trainer.id === perspective) ?? null;
     if (perspective !== undefined && !viewer) throw new BattleError(`O treinador ${perspective} não está nesta batalha.`);
@@ -760,7 +800,7 @@ export class TrainerBattle {
     };
   }
 
-  private trainerView(trainer: TrainerSlotState, index: number, hidden: boolean, own: boolean): TrainerView {
+  protected trainerView(trainer: TrainerSlotState, index: number, hidden: boolean, own: boolean): TrainerView {
     const state = this.state;
     const positions = BATTLER_IDS.filter((battler) => state.owners[battler] === index);
     const active = new Set(positions.map((battler) => state.positions[battler]?.partyIndex).filter((value) => value !== undefined));
@@ -783,7 +823,7 @@ export class TrainerBattle {
   }
 }
 
-function createTrainerState(data: BattleDataSource, input: TrainerBattleInput): TrainerBattleState {
+export function createTrainerState(data: BattleDataSource, input: TrainerBattleInput): TrainerBattleState {
   const expected = input.format === "multi" ? 2 : 1;
   for (const side of ["player", "foe"] as const) {
     if (input[side].length !== expected) {
@@ -822,7 +862,7 @@ function createTrainerState(data: BattleDataSource, input: TrainerBattleInput): 
     positions[side] = { trainer: left, partyIndex: leftLead };
     const rightParty = trainers[second]!.party;
     const rightLead = rightParty.findIndex((instance, index) => alive(instance) && (second !== left || index !== leftLead));
-    positions[right] = rightLead >= 0 ? { trainer: second, partyIndex: rightLead } : null;
+    positions[right] = input.format !== "single" && rightLead >= 0 ? { trainer: second, partyIndex: rightLead } : null;
   }
   const volatile = {} as TrainerBattleState["volatile"];
   for (const battler of BATTLER_IDS) {

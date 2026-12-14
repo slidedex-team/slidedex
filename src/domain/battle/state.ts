@@ -4,6 +4,7 @@ import type { SpriteVersionGroup } from "../games.js";
 import type { PokemonType } from "../types.js";
 import type { TransformState } from "./battlemon.js";
 import type { MultiTurnField, MultiTurnVolatile } from "./effects/multiturn-state.js";
+import type { AiDialect } from "./ai/constants.js";
 
 export const BATTLE_STATS: readonly BattleStat[] = ["attack", "defense", "speed", "spAttack", "spDefense", "accuracy", "evasion"];
 export const MIN_STAT_STAGE = -6;
@@ -61,6 +62,8 @@ export interface VolatileState {
   helpingHand?: boolean;
   /** gBattleStruct->moveTarget: último alvo escolhido (golpes travados continuam nele). */
   moveTarget?: BattlerId | null;
+  /** gLastHitBy: quem acertou este batalhador por último (MOVEEND_UPDATE_LAST_MOVES); null = 0xFF. */
+  lastHitBy?: BattlerId | null;
 }
 
 export interface SideConditions {
@@ -145,8 +148,11 @@ export interface BattleState extends FieldState {
   moneyMultiplier?: number;
 }
 
-/** "double": um treinador por lado com 2 Pokémon em campo; "multi": dois treinadores por lado, um Pokémon cada. */
-export type BattleFormat = "double" | "multi";
+/**
+ * "double": um treinador por lado com 2 Pokémon em campo; "multi": dois treinadores por lado, um Pokémon cada;
+ * "single": 1x1 (só contra treinador NPC).
+ */
+export type BattleFormat = "double" | "multi" | "single";
 
 export interface TrainerSlotState {
   id: string;
@@ -189,8 +195,83 @@ export interface TrainerBattleState extends FieldState {
   switchRequests: BattlerId[];
   /** Substituições já escolhidas. */
   switchChoices: Partial<Record<BattlerId, number>>;
-  awaiting: "action" | "switch" | "finished";
+  awaiting: TrainerAwaiting;
   outcome: TrainerBattleOutcome | null;
+  /** Só na batalha contra treinador NPC (sem isso é link battle). */
+  npc?: NpcState;
+}
+
+/** "shift" e "move-learn" só acontecem contra NPC. */
+export type TrainerAwaiting = "action" | "switch" | "shift" | "move-learn" | "finished";
+
+/** BATTLE_HISTORY (gBattleResources->battleHistory) da IA. */
+export interface AiHistory {
+  /** usedMoves como 32 u16: Emerald usa [batalhador * 8 + i] (i < 4); FRLG usa [(batalhador >> 1) * 8 + i] (i < 8). */
+  usedMoves: number[];
+  /** abilities[]: Emerald por batalhador; FRLG só o índice 0 (lado do jogador). */
+  abilities: number[];
+  /** itemEffects[] (HOLD_EFFECT_*), com a mesma divisão de abilities. */
+  itemEffects: number[];
+  /** trainerItems[] (nomes); usado vira null (ITEM_NONE). */
+  trainerItems: (string | null)[];
+  itemsNo: number;
+}
+
+export interface NpcBattleResult {
+  /** B_OUTCOME_WON; B_OUTCOME_DREW conta como derrota (BattleScript_LocalBattleLost). */
+  victory: boolean;
+  drew: boolean;
+  /** Cmd_getmoneyreward: prêmio base x gBattleStruct->moneyMultiplier (0 na derrota). */
+  prizeMoney: number;
+  /** Cmd_givepaydaymoney: gPaydayMoney x moneyMultiplier (0 na derrota). */
+  paydayMoney: number;
+}
+
+/** Estado exclusivo da batalha contra treinador NPC (IA da Gen 3, EXP, prêmio, pergunta de troca). */
+export interface NpcState {
+  /** Índices em trainers: o jogador e o NPC. */
+  player: number;
+  trainer: number;
+  dialect: AiDialect;
+  /** gTrainers[].aiFlags já convertido para os bits do dialeto. */
+  aiFlags: number;
+  history: AiHistory;
+  /** gBattleStruct->monToSwitchIntoId (ausente = PARTY_SIZE = nenhum); zerado em BattleTurnPassed. */
+  monToSwitchInto: Partial<Record<BattlerId, number>>;
+  /**
+   * gBattleStruct->AI_monToSwitchIntoId, indexado como no decomp (Emerald: batalhador; FRLG: posição >> 1).
+   * Ausente = PARTY_SIZE. Só OpponentHandleChoosePokemon o zera, então sobrevive à troca voluntária.
+   */
+  aiMonToSwitchInto: Record<number, number>;
+  /** gCurrentMove (id): o golpe da ação atual; 0 depois de HandleAction_ActionFinished e no fim do turno. */
+  currentMove: number;
+  /** Quem agiu por último (para HandleAction_ActionFinished limpar monToSwitchIntoId dele). */
+  lastActor: BattlerId | null;
+  /** gSentPokesToOpponent[flanco]: bits da equipe do jogador que enfrentaram cada flanco inimigo. */
+  sentPokes: [number, number];
+  /** gBattleStruct->givenExpMons: índices da equipe do NPC que já deram EXP. */
+  expGiven: number[];
+  /** HITMARKER_PLAYER_FAINTED */
+  playerFainted: boolean;
+  pendingMoves: PendingMoveLearn[];
+  /** HandleFaintedMonActions em andamento: etapa (EXP ou substituição) e o próximo batalhador (0..3). */
+  faint: { stage: "exp" | "handle"; index: number } | null;
+  /** Item escolhido pela IA (gBattleStruct->AI_itemType / AI_itemFlags) até a ação rodar. */
+  aiItems: Partial<Record<BattlerId, { type: string; flags: number }>>;
+  /** Pedido de substituto do jogador vindo de HandleFaintedMonActions (sem isso o pedido é de Baton Pass). */
+  faintSwitch: BattlerId | null;
+  /** Pergunta "vai trocar de Pokémon?" (BattleScript_HandleFaintedMon, STRINGID_ENEMYABOUTTOSWITCHPKMN). */
+  shift: { battler: BattlerId; partyIndex: number } | null;
+  /** OPTIONS_BATTLE_STYLE_SHIFT/SET: no SET não há pergunta. */
+  battleStyle: "shift" | "set";
+  /** Prêmio base do treinador (sem Amulet Coin): 4 x nível do último Pokémon x (dupla ? 2 : 1) x gTrainerMoneyTable. */
+  prizeMoney: number;
+  /** gBattleStruct->moneyMultiplier (2 com Amulet Coin). */
+  moneyMultiplier: number;
+  /** gPaydayMoney */
+  paydayMoney: number;
+  playerOtId: number | null;
+  result: NpcBattleResult | null;
 }
 
 export type AnyBattleState = BattleState | TrainerBattleState;

@@ -9,3 +9,6 @@ storage/
 
 # Gráficos extraídos dos jogos: gerados com npm run assets (não versionados)
 /assets/
+# Animações de batalha transpiladas do decomp (npm run assets / scrape:battle-anim)
+/src/modules/battle-anim/generated/
+/data/generated/battle-anims.json

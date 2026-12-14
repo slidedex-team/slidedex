@@ -214,10 +214,10 @@ function healHp(
   instance.hp = hp + healed;
   if (effect.revive) {
     core.partySleepTurns(user)[partyIndex] = 0;
-    core.message("revived", core.isDouble ? { partyIndex, side: user } : { partyIndex });
+    core.message("revived", core.isTrainer ? { partyIndex, side: user } : { partyIndex });
   }
   if (holder) core.emit({ type: "heal", side: holder, amount: healed, hp: instance.hp, maxHp, cause: "item" });
-  else core.message("party-healed", core.isDouble ? { partyIndex, amount: healed, hp: instance.hp, maxHp, side: user } : { partyIndex, amount: healed, hp: instance.hp, maxHp });
+  else core.message("party-healed", core.isTrainer ? { partyIndex, amount: healed, hp: instance.hp, maxHp, side: user } : { partyIndex, amount: healed, hp: instance.hp, maxHp });
   return true;
 }
 
