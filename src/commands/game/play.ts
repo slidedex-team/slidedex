@@ -5,9 +5,9 @@ import { customId, defineButton, type ComponentInteraction } from "../../core/in
 import { createPokemon } from "../../domain/pokemon/create.js";
 import { battleCard, cardOptions, currentBattleView, expireIfIdle, scheduleStillSwap, startBattle } from "../../modules/battle/BattleService.js";
 import { startNpcBattle, trainerCatalog } from "../../modules/battle/npcBattle.js";
-import { arrive, destinations, mapEntry, resumeScript, routeTo, settle, stepMs, walk, whiteOut } from "../../modules/campaign/engine.js";
+import { arrive, mapEntry, resumeScript, settle, stepMs, walk, whiteOut } from "../../modules/campaign/engine.js";
 import { answerScript, snapshot } from "../../modules/campaign/script.js";
-import { buildScreen, frameGroup, itemNameOf, openSession, PREFIX, saveSession, withCampaignLock, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
+import { buildScreen, frameGroup, itemNameOf, openSession, PREFIX, saveSession, visibleRoutes, withCampaignLock, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
 import { mapLabel } from "../../modules/campaign/world.js";
 import { premierBallBonus } from "../../modules/shop/catalog.js";
 import { errorNotice, type V2Payload } from "../../modules/ui/v2.js";
@@ -120,8 +120,8 @@ function scheduleArrival(session: Session, interaction: ComponentInteraction, de
 
 async function handleGo(session: Session, interaction: StringSelectMenuInteraction): Promise<void> {
   const key = interaction.values[0];
-  const destination = destinations(session.host).find((entry) => entry.key === key);
-  const route = destination ? routeTo(session.host, destination) : null;
+  const route = (await visibleRoutes(session)).find((entry) => entry.destination.key === key) ?? null;
+  const destination = route?.destination;
   if (!destination || !route) {
     await present(session, interaction, { notice: "Não dá para chegar lá daqui agora." });
     return;
@@ -140,7 +140,7 @@ async function handleGo(session: Session, interaction: StringSelectMenuInteracti
   }
   const delay = walked.steps * stepMs(map);
   const { map: _map, text: _text, ...rest } = scene;
-  session.state.travel = { until: Date.now() + delay, label: walked.label.replace(/^(Falar com |Ver: |Entrar: |Ir para |Sair para )/, ""), arrival: walked.arrival, scene: { map: scene.map, ...rest } };
+  session.state.travel = { until: Date.now() + delay, label: destination.key.startsWith("e:") ? walked.label.replace(/^Andar/, "Andando") : "Indo até **" + walked.label.replace(/^(Falar com |Ver: |Entrar: |Ir para |Sair para )/, "") + "**", arrival: walked.arrival, scene: { map: scene.map, ...rest } };
   await saveSession(session);
   await interaction.update({ ...(await buildScreen(session)), attachments: [] });
   scheduleArrival(session, interaction, delay);

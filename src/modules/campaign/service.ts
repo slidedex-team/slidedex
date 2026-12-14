@@ -12,8 +12,8 @@ import type { TrainerRow } from "../../db/schema.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
 import { RIVAL_NAME } from "../battle/npcBattle.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
-import { mapEntry, reachable, settle, stepMs } from "./engine.js";
-import { renderOverworld } from "./render.js";
+import { mapEntry, menuRoutes, settle, stepMs, type Route } from "./engine.js";
+import { cameraFor, onScreen, renderOverworld } from "./render.js";
 import { formatText, snapshot, type ScriptHost } from "./script.js";
 import { newGame, type CampaignState, type SceneFrame } from "./state.js";
 import { loadWorld, mapLabel } from "./world.js";
@@ -120,6 +120,12 @@ export async function saveSession(session: Session, message?: { channelId: strin
 }
 
 const money = (value: number) => "₽" + value.toLocaleString("pt-BR");
+
+/** As opções do menu: o que aparece na tela agora e andar para ver o resto. */
+export async function visibleRoutes(session: Session): Promise<Route[]> {
+  const camera = await cameraFor(session.host.world, { map: session.state.map, player: session.state.player });
+  return menuRoutes(session.host, (x, y) => onScreen(camera, x, y));
+}
 
 function sameScene(a: SceneFrame, b: SceneFrame): boolean {
   return a.map === b.map && JSON.stringify([a.player, a.objects]) === JSON.stringify([b.player, b.objects]);
@@ -236,7 +242,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
       card.addMediaGalleryComponents(gallery({ url: image.url, description: mapLabel(state.map) }));
       files.push(image.file);
     }
-    card.addTextDisplayComponents(text("🚶 Indo até **" + state.travel.label + "**… chega <t:" + Math.ceil(state.travel.until / 1000) + ":R>."));
+    card.addTextDisplayComponents(text("🚶 " + state.travel.label + "… chega <t:" + Math.ceil(state.travel.until / 1000) + ":R>."));
     return v2(card, files);
   }
   const frames = state.frames;
@@ -303,7 +309,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
     }
     return v2(card, files);
   }
-  const routes = reachable(session.host).slice(0, 25);
+  const routes = await visibleRoutes(session);
   const ms = stepMs(session.host.world.maps[state.map]!);
   if (routes.length) {
     card.addActionRowComponents(

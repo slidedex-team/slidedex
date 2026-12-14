@@ -84,7 +84,16 @@ function roomBox(picture: RgbaImage): { x: number; y: number; width: number; hei
   return box;
 }
 
-export async function renderOverworld(world: World, scene: Omit<SceneFrame, "text">, options: { female: boolean; scale?: number }): Promise<Buffer> {
+export interface Camera {
+  /** Canto de cima à esquerda da tela, em pixels do mapa. */
+  originX: number;
+  originY: number;
+  viewW: number;
+  viewH: number;
+}
+
+/** O que aparece na tela: 15 × 10 blocos em volta do jogador, ou o cômodo inteiro dentro de casa. */
+export async function cameraFor(world: World, scene: Pick<SceneFrame, "map" | "player">): Promise<Camera> {
   const map = world.maps[scene.map];
   if (!map) throw new Error("Mapa desconhecido: " + scene.map);
   // dentro de casa a tela fica do tamanho do cômodo (sem a parte preta em volta) e a câmera não passa da parede
@@ -92,12 +101,26 @@ export async function renderOverworld(world: World, scene: Omit<SceneFrame, "tex
   const room = indoor ? roomBox(await image(map.below)) : { x: 0, y: 0, width: map.width * 16, height: map.height * 16 };
   const viewW = indoor ? Math.min(SCREEN_W, room.width) : SCREEN_W;
   const viewH = indoor ? Math.min(SCREEN_H, room.height) : SCREEN_H;
-  const canvas = createImage(viewW, viewH);
-  for (let i = 3; i < canvas.data.length; i += 4) canvas.data[i] = 255;
   const clamp = (value: number, start: number, size: number, view: number) => (indoor ? Math.max(start, Math.min(value, start + size - view)) : value);
   // fora de casa isso dá o jogador na coluna 7, linha 4, como no GBA
   const originX = clamp(scene.player.x * 16 + 8 - viewW / 2, room.x, room.width, viewW);
   const originY = clamp(scene.player.y * 16 + 16 - viewH / 2, room.y, room.height, viewH);
+  return { originX, originY, viewW, viewH };
+}
+
+/** Bloco (em coordenadas do mapa) que aparece na tela, nem que seja só um pedaço grande dele. */
+export function onScreen(camera: Camera, x: number, y: number): boolean {
+  const cx = x * 16 + 8;
+  const cy = y * 16 + 8;
+  return cx >= camera.originX && cx < camera.originX + camera.viewW && cy >= camera.originY && cy < camera.originY + camera.viewH;
+}
+
+export async function renderOverworld(world: World, scene: Omit<SceneFrame, "text">, options: { female: boolean; scale?: number }): Promise<Buffer> {
+  const map = world.maps[scene.map];
+  if (!map) throw new Error("Mapa desconhecido: " + scene.map);
+  const { originX, originY, viewW, viewH } = await cameraFor(world, scene);
+  const canvas = createImage(viewW, viewH);
+  for (let i = 3; i < canvas.data.length; i += 4) canvas.data[i] = 255;
   const layers = neighbors(world, map);
   // fora de todos os mapas: o bloco de borda repetido (árvores, água, parede), nunca preto
   const borderBelow = await image(map.border.below);

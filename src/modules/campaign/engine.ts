@@ -73,6 +73,8 @@ export interface Destination {
   soon?: boolean;
   /** Coluna no mapa (para diferenciar nomes repetidos). */
   x?: number;
+  /** Onde a coisa está no mapa: só entra no menu se aparecer na tela. */
+  targets: { x: number; y: number }[];
 }
 
 export interface Route {
@@ -243,10 +245,13 @@ export function destinations(host: { world: World; state: CampaignState; rivalNa
       const between = cellAt(map, near.x, near.y);
       if (between !== undefined && cellBehavior(between) === counter) goals.push({ ...step(object, back, 2), facing, arrival: { kind: "talk", object: object.id } });
     }
-    if (same) continue;
+    if (same) {
+      same.targets.push({ x: object.x, y: object.y });
+      continue;
+    }
     const [label, emoji] = object.gfx === "OBJ_EVENT_GFX_BLUE" ? [host.rivalName, "🧑"] : /_BALL$/.test(object.id) && map.id === "MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB" ? ["Poké Ball na mesa", "item:poke-ball"] : (GFX_LABELS[object.gfx] ?? ["Pessoa", "🧑"]);
     const verb = /ITEM_BALL|POKEDEX|TOWN_MAP|CUT_TREE/.test(object.gfx) ? "Ver: " : "Falar com ";
-    const destination: Destination = { key: "o:" + object.id, label: verb + label, emoji, goals, x: object.x };
+    const destination: Destination = { key: "o:" + object.id, label: verb + label, emoji, goals, x: object.x, targets: [{ x: object.x, y: object.y }] };
     scripted.set(template.script, destination);
     result.push(destination);
   }
@@ -260,9 +265,12 @@ export function destinations(host: { world: World; state: CampaignState; rivalNa
       if (only && { NORTH: "up", SOUTH: "down", EAST: "right", WEST: "left" }[only] !== facing) continue;
       goals.push({ ...step(bg, opposite(facing)), facing, arrival: { kind: "bg", index } });
     }
-    if (same) return;
+    if (same) {
+      same.targets.push({ x: bg.x, y: bg.y });
+      return;
+    }
     const [, label, emoji] = BG_LABELS.find(([pattern]) => pattern.test(bg.script!)) ?? [null, "Examinar", "🔍"];
-    const destination: Destination = { key: "b:" + index, label, emoji, goals, x: bg.x };
+    const destination: Destination = { key: "b:" + index, label, emoji, goals, x: bg.x, targets: [{ x: bg.x, y: bg.y }] };
     signs.set(bg.script, destination);
     result.push(destination);
   });
@@ -275,7 +283,7 @@ export function destinations(host: { world: World; state: CampaignState; rivalNa
     if (map.bgs.some((bg) => bg.x === x && bg.y === y)) return;
     pcGoals.push({ x, y: y + 1, facing: "up", arrival: { kind: "pc" } });
   });
-  if (pcGoals.length) result.push({ key: "pc", label: "Usar o PC", emoji: "💻", goals: pcGoals });
+  if (pcGoals.length) result.push({ key: "pc", label: "Usar o PC", emoji: "💻", goals: pcGoals, targets: pcGoals.map((goal) => ({ x: goal.x, y: goal.y - 1 })) });
   const warpGroups = new Map<string, Goal[]>();
   map.warps.forEach((warp) => {
     const key = warp.dest + "#" + warp.destWarp;
@@ -289,7 +297,7 @@ export function destinations(host: { world: World; state: CampaignState; rivalNa
     const indoor = map.type === "MAP_TYPE_INDOOR";
     const stairs = /_1F$|_2F$/.test(dest) && indoor && (target?.type ?? "MAP_TYPE_INDOOR") === "MAP_TYPE_INDOOR";
     const label = stairs ? (/_2F$/.test(dest) ? "Subir a escada" : "Descer a escada") : indoor ? "Sair para " + mapLabel(dest) : "Entrar: " + mapLabel(dest);
-    result.push({ key: "w:" + key, label, emoji: stairs ? "🪜" : "🚪", goals, ...(target ? {} : { soon: true }) });
+    result.push({ key: "w:" + key, label, emoji: stairs ? "🪜" : "🚪", goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(target ? {} : { soon: true }) });
   }
   for (const connection of map.connections) {
     const target = world.maps[connection.map];
@@ -307,7 +315,7 @@ export function destinations(host: { world: World; state: CampaignState; rivalNa
     };
     if (facing === "up" || facing === "down") for (let x = 0; x < map.width; x++) edge(x, facing === "up" ? 0 : map.height - 1);
     else for (let y = 0; y < map.height; y++) edge(facing === "left" ? 0 : map.width - 1, y);
-    result.push({ key: "c:" + connection.map, label: "Ir para " + mapLabel(connection.map) + " (" + DIRECTION_LABELS[facing] + ")", emoji: "🧭", goals, ...(target ? {} : { soon: true }) });
+    result.push({ key: "c:" + connection.map, label: "Ir para " + mapLabel(connection.map) + " (" + DIRECTION_LABELS[facing] + ")", emoji: "🧭", goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(target ? {} : { soon: true }) });
   }
   // nomes repetidos ganham a posição (da esquerda para a direita)
   const byLabel = new Map<string, Destination[]>();
@@ -337,6 +345,53 @@ export function routeTo(host: { world: World; state: CampaignState }, destinatio
     key = found.prev.get(key);
   }
   return { destination, goal: best.goal, path, steps: best.dist };
+}
+
+const EXPLORE: { facing: Facing; label: string; emoji: string; reach: number }[] = [
+  { facing: "up", label: "Andar para o norte", emoji: "⬆️", reach: 5 },
+  { facing: "down", label: "Andar para o sul", emoji: "⬇️", reach: 5 },
+  { facing: "left", label: "Andar para o oeste", emoji: "⬅️", reach: 7 },
+  { facing: "right", label: "Andar para o leste", emoji: "➡️", reach: 7 },
+];
+
+/** Andar meia tela numa direção (para ver o resto do mapa), pelo caminho que der. */
+function exploreDestinations(host: { world: World; state: CampaignState }, found: Search): Destination[] {
+  const map = currentMap(host);
+  const { x: px, y: py } = host.state.player;
+  const result: Destination[] = [];
+  for (const option of EXPLORE) {
+    let best: { node: Node; progress: number; dist: number } | null = null;
+    for (const [key, node] of found.nodes) {
+      if (isWarp(map, node.x, node.y)) continue;
+      const progress = option.facing === "up" ? py - node.y : option.facing === "down" ? node.y - py : option.facing === "left" ? px - node.x : node.x - px;
+      const side = option.facing === "up" || option.facing === "down" ? Math.abs(node.x - px) : Math.abs(node.y - py);
+      if (progress < 2 || progress > option.reach || side > 3) continue;
+      const dist = found.dist.get(key)!;
+      if (dist > option.reach * 3) continue;
+      if (!best || progress > best.progress || (progress === best.progress && dist < best.dist)) best = { node, progress, dist };
+    }
+    if (best) result.push({ key: "e:" + option.facing, label: option.label, emoji: option.emoji, goals: [{ x: best.node.x, y: best.node.y, facing: option.facing, arrival: { kind: "none" } }], targets: [] });
+  }
+  return result;
+}
+
+/**
+ * O menu do mapa: só o que aparece na tela (pessoas, placas, portas, saídas) e, para ver o resto,
+ * andar meia tela em cada direção.
+ */
+export function menuRoutes(host: { world: World; state: CampaignState; rivalName: string }, visible: (x: number, y: number) => boolean): Route[] {
+  const found = search(host);
+  const all = destinations(host)
+    .map((destination) => routeTo(host, destination, found))
+    .filter((route): route is Route => route !== null);
+  const isSeen = (route: Route) => route.destination.targets.some((target) => visible(target.x, target.y));
+  const seen = all.filter(isSeen).sort((a, b) => a.steps - b.steps);
+  // tudo o que dá para alcançar já está na tela (cômodo pequeno): não precisa andar para ver mais
+  if (seen.length === all.length) return seen.slice(0, 25);
+  const explore = exploreDestinations(host, found)
+    .map((destination) => routeTo(host, destination, found))
+    .filter((route): route is Route => route !== null);
+  return [...seen.slice(0, 25 - explore.length), ...explore];
 }
 
 export function reachable(host: { world: World; state: CampaignState; rivalName: string }): Route[] {
