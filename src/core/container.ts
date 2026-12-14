@@ -1,0 +1,35 @@
+import type { AppConfig } from "../config/env.js";
+import type { BagRepository } from "../db/repositories/BagRepository.js";
+import type { BattleRepository } from "../db/repositories/BattleRepository.js";
+import type { TeamBattleRepository } from "../db/repositories/TeamBattleRepository.js";
+import type { GuildSettingsRepository } from "../db/repositories/GuildSettingsRepository.js";
+import type { PokemonRepository } from "../db/repositories/PokemonRepository.js";
+import type { TrainerRepository } from "../db/repositories/TrainerRepository.js";
+import type { EmojiRegistry } from "../modules/emojis/EmojiRegistry.js";
+import type { GameData } from "../modules/gamedata/GameData.js";
+import type { Translations } from "../modules/i18n/Translations.js";
+import type { Permissions } from "../modules/permissions/Permissions.js";
+import type { SpawnService } from "../modules/spawns/SpawnService.js";
+import type { SpriteRenderer } from "../modules/sprites/SpriteRenderer.js";
+import type { SpriteRepository } from "../modules/sprites/SpriteRepository.js";
+import type { TrainerService } from "../modules/trainers/TrainerService.js";
+import type { Logger } from "./logger.js";
+
+export interface Container {
+  config: AppConfig;
+  logger: Logger;
+  gameData: GameData;
+  emojis: EmojiRegistry;
+  text: Translations;
+  sprites: SpriteRepository;
+  spriteRenderer: SpriteRenderer;
+  trainers: TrainerRepository;
+  pokemon: PokemonRepository;
+  guildSettings: GuildSettingsRepository;
+  bag: BagRepository;
+  battles: BattleRepository;
+  teamBattles: TeamBattleRepository;
+  game: TrainerService;
+  spawns: SpawnService;
+  permissions: Permissions;
+}

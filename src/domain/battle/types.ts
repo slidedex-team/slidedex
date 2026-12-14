@@ -1,0 +1,122 @@
+import type { SpriteVersionGroup } from "../games.js";
+import type { MajorStatus, PokemonInstance } from "../pokemon/types.js";
+import type { StatBlock } from "../stats.js";
+import type { PokemonType } from "../types.js";
+
+/** Lado da batalha (B_SIDE_PLAYER / B_SIDE_OPPONENT). */
+export type Side = "player" | "foe";
+
+/**
+ * Posição de um batalhador (gBattlerPositions): "player"/"foe" são as posições da esquerda
+ * (B_POSITION_PLAYER_LEFT / B_POSITION_OPPONENT_LEFT) e "player2"/"foe2" as da direita.
+ * Em batalhas simples só existem "player" e "foe".
+ */
+export type BattlerId = Side | "player2" | "foe2";
+
+export type BattleStat = "attack" | "defense" | "speed" | "spAttack" | "spDefense" | "accuracy" | "evasion";
+
+export type BattleEnvironment = "grass" | "long-grass" | "sand" | "underwater" | "water" | "pond" | "mountain" | "cave" | "building" | "plain";
+
+export type BattleAction =
+  | { type: "move"; moveIndex: number }
+  | { type: "switch"; partyIndex: number }
+  | { type: "item"; item: string; partyIndex?: number; moveIndex?: number }
+  | { type: "run" };
+
+export interface WildBattleInput {
+  party: PokemonInstance[];
+  activeIndex?: number;
+  wild: PokemonInstance;
+  bag: Record<string, number>;
+  versionGroup: SpriteVersionGroup;
+  environment: BattleEnvironment;
+  alreadyCaught: (species: number) => boolean;
+  seed?: number;
+  playerOtId?: number;
+}
+
+export interface BattlerViewOf<B extends string> {
+  side: B;
+  partyIndex: number;
+  species: number;
+  form: string;
+  name: string;
+  level: number;
+  gender: PokemonInstance["gender"];
+  shiny: boolean;
+  types: PokemonType[];
+  hp: number;
+  maxHp: number;
+  status: MajorStatus | null;
+  statStages: Record<BattleStat, number>;
+  confused: boolean;
+  experience: number;
+  moves: { move: string; pp: number; maxPp: number; disabled: boolean }[];
+}
+
+export type BattlerView = BattlerViewOf<Side>;
+
+export interface BattleView {
+  turn: number;
+  player: BattlerView;
+  foe: BattlerView;
+  party: { partyIndex: number; species: number; name: string; level: number; hp: number; maxHp: number; status: MajorStatus | null; active: boolean; fainted: boolean }[];
+  weather: "rain" | "sun" | "sandstorm" | "hail" | null;
+  bag: Record<string, number>;
+  awaiting: "action" | "switch" | "move-learn" | "finished";
+  pendingMoveLearn?: { partyIndex: number; move: string };
+}
+
+export type BattleEventOf<B extends string> =
+  | { type: "battle-start"; foe: BattlerViewOf<B> }
+  | { type: "send-out"; side: B; partyIndex: number; name: string }
+  | { type: "withdraw"; side: B; partyIndex: number; name: string }
+  | { type: "move-used"; side: B; move: string }
+  | { type: "move-failed"; side: B; move: string; reason: string }
+  | { type: "move-missed"; side: B; move: string }
+  | { type: "no-pp"; side: B; move: string }
+  | { type: "damage"; side: B; amount: number; hp: number; maxHp: number; effectiveness: number; critical: boolean; cause: "move" | "recoil" | "status" | "weather" | "confusion" | "leech-seed" | "item" | "other" }
+  | { type: "heal"; side: B; amount: number; hp: number; maxHp: number; cause: string }
+  | { type: "multi-hit"; side: B; hits: number }
+  | { type: "effectiveness"; side: B; effectiveness: number }
+  | { type: "status"; side: B; status: MajorStatus; cause?: string }
+  | { type: "status-cured"; side: B; status: MajorStatus }
+  | { type: "status-blocked"; side: B; status: MajorStatus; reason: string }
+  | { type: "status-tick"; side: B; status: MajorStatus | "confusion" }
+  | { type: "confused"; side: B }
+  | { type: "confusion-ended"; side: B }
+  | { type: "flinch"; side: B }
+  | { type: "stat-change"; side: B; stat: BattleStat; stages: number; capped: boolean }
+  | { type: "weather"; weather: BattleView["weather"]; state: "start" | "continue" | "end" }
+  | { type: "ability"; side: B; ability: string; message?: string }
+  | { type: "held-item"; side: B; item: string; message?: string }
+  | { type: "faint"; side: B; partyIndex: number }
+  | { type: "item-used"; item: string; partyIndex: number | null; side?: B }
+  | { type: "ball-thrown"; ball: string; shakes: 0 | 1 | 2 | 3; caught: boolean }
+  | { type: "run"; success: boolean }
+  | { type: "exp-gained"; partyIndex: number; amount: number }
+  | { type: "evs-gained"; partyIndex: number; evs: Partial<StatBlock> }
+  | { type: "level-up"; partyIndex: number; level: number; stats: StatBlock }
+  | { type: "move-learned"; partyIndex: number; move: string; replaced?: string }
+  | { type: "move-learn-pending"; partyIndex: number; move: string }
+  | { type: "message"; key: string; params?: Record<string, string | number> };
+
+/** Eventos de uma batalha simples (selvagem): só "player" e "foe". */
+export type BattleEvent = BattleEventOf<Side>;
+/** Eventos com a posição do batalhador (batalhas duplas), mais os exclusivos de batalha entre treinadores. */
+export type FieldEvent = BattleEventOf<BattlerId> | { type: "forfeit"; side: Side; trainer: string };
+
+export type BattleOutcome =
+  | { type: "caught"; pokemon: PokemonInstance; ball: string }
+  | { type: "fled" }
+  | { type: "foe-fainted"; money?: number }
+  | { type: "foe-fled" }
+  | { type: "blackout" };
+
+export interface TurnResult {
+  events: BattleEvent[];
+  view: BattleView;
+  outcome?: BattleOutcome;
+  consumedItems: Record<string, number>;
+  party: PokemonInstance[];
+}

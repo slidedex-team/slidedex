@@ -1,0 +1,470 @@
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, StringSelectMenuBuilder, type MessageActionRowComponentBuilder } from "discord.js";
+import { randomBytes } from "node:crypto";
+import type { Container } from "../../core/container.js";
+import { customId } from "../../core/interactions/types.js";
+import type { TeamBattlePlayer, TeamBattleRow } from "../../db/schema.js";
+import { BattleError, TrainerBattle, type BattleRequest, type PositionView, type TrainerBattleView, type TrainerTurnResult } from "../../domain/battle/index.js";
+import type { BattlerId } from "../../domain/battle/types.js";
+import { DEFAULT_REGION, REGIONS, type SpriteVersionGroup } from "../../domain/games.js";
+import { battleLines, type TextContext } from "../battle/battleText.js";
+import { hpBar, hpOf, STATUS_LABELS } from "../trainers/presentParty.js";
+import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
+import { renderTeamScene } from "./scene.js";
+
+export const LOBBY_IDLE_MS = 10 * 60_000;
+export const TEAM_BATTLE_IDLE_MS = 30 * 60_000;
+/** Cable Club (Multi Battle): cada jogador leva 3 Pokémon. */
+export const PICKS = 3;
+const LOG_LIMIT = 20;
+const POSITIONS: BattlerId[] = ["foe", "foe2", "player", "player2"];
+const GENDER = { male: " ♂", female: " ♀", genderless: "" } as const;
+
+export type ControllerMenu = { kind: "main" } | { kind: "fight" } | { kind: "target"; moveIndex: number } | { kind: "party" } | { kind: "run" };
+
+export type TeamAction =
+  | { kind: "move"; moveIndex: number; target?: BattlerId }
+  | { kind: "switch"; partyIndex: number }
+  | { kind: "forfeit" }
+  | { kind: "undo" };
+
+export interface TeamActionResult {
+  row: TeamBattleRow;
+  battle: TrainerBattle;
+  /** O turno andou (ou a batalha acabou): a mensagem pública precisa ser redesenhada. */
+  changed: boolean;
+  finished: boolean;
+  notice?: string;
+}
+
+const row = (...components: (ButtonBuilder | StringSelectMenuBuilder)[]) => new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(components);
+
+function button(id: string, label: string, args: (string | number)[], style = ButtonStyle.Secondary, emoji?: string, disabled = false): ButtonBuilder {
+  const builder = new ButtonBuilder().setCustomId(customId("mb", id, ...args)).setLabel(label.slice(0, 80)).setStyle(style).setDisabled(disabled);
+  const parsed = componentEmoji(emoji);
+  return parsed ? builder.setEmoji(parsed) : builder;
+}
+
+const mention = (userId: string) => "<@" + userId + ">";
+
+function teamOf(players: TeamBattlePlayer[], side: "player" | "foe"): TeamBattlePlayer[] {
+  return players.filter((player) => player.side === side);
+}
+
+function teamNames(players: TeamBattlePlayer[], side: "player" | "foe", format: (player: TeamBattlePlayer) => string = (player) => mention(player.userId)): string {
+  return teamOf(players, side).map(format).join(" e ");
+}
+
+export function teamVersionGroup(container: Container, region: string | undefined): SpriteVersionGroup {
+  const id = region && region in REGIONS ? (region as keyof typeof REGIONS) : DEFAULT_REGION;
+  return REGIONS[id].spritePriority[0];
+}
+
+export function isExpired(battle: TeamBattleRow, now = Date.now()): boolean {
+  return now - battle.updatedAt.getTime() >= (battle.status === "lobby" ? LOBBY_IDLE_MS : TEAM_BATTLE_IDLE_MS);
+}
+
+/** Sala/batalha ativa do jogador (apaga as que expiraram). */
+export async function activeTeamBattle(container: Container, userId: string): Promise<TeamBattleRow | undefined> {
+  const found = await container.teamBattles.findByUser(userId);
+  if (found && isExpired(found)) {
+    await container.teamBattles.delete(found.id);
+    return undefined;
+  }
+  return found;
+}
+
+// ---------------------------------------------------------------------------
+// Sala de espera
+
+export async function createLobby(
+  container: Container,
+  input: { guildId: string; channelId: string; versionGroup: SpriteVersionGroup; players: { userId: string; name: string }[] },
+): Promise<{ error: string } | { row: TeamBattleRow }> {
+  const prefix = container.config.discord.prefix;
+  for (const player of input.players) {
+    if (!(await container.trainers.find(player.userId))) return { error: mention(player.userId) + " ainda não tem cadastro (" + "\`" + prefix + "cadastro\`)." };
+    if (await activeTeamBattle(container, player.userId)) return { error: mention(player.userId) + " já está em outra batalha multi." };
+    const party = await container.game.party(player.userId);
+    if (!party.some((owned) => hpOf(container, owned.data).hp > 0)) {
+      return { error: mention(player.userId) + " não tem nenhum Pokémon em condição de lutar." };
+    }
+  }
+  const battle: TeamBattleRow = {
+    id: randomBytes(5).toString("hex"),
+    guildId: input.guildId,
+    channelId: input.channelId,
+    messageId: null,
+    status: "lobby",
+    versionGroup: input.versionGroup,
+    players: input.players.map((player, index) => ({ ...player, side: index < 2 ? "player" : "foe", picks: [], species: [] })),
+    state: null,
+    log: [],
+    updatedAt: new Date(),
+  };
+  await container.teamBattles.save(battle);
+  return { row: battle };
+}
+
+export function lobbyCard(container: Container, battle: TeamBattleRow, footer?: string): V2Payload {
+  const line = (player: TeamBattlePlayer) =>
+    (player.picks.length ? "✅ " : "⏳ ") + mention(player.userId) + (player.picks.length ? " " + (player.species ?? []).map((species) => container.emojis.pokemon(species)).join("") : " · escolhendo...");
+  const card = new ContainerBuilder()
+    .setAccentColor(COLORS.brand)
+    .addTextDisplayComponents(
+      text(
+        "### ⚔️ Batalha Multi",
+        teamNames(battle.players, "player") + " desafiaram " + teamNames(battle.players, "foe") + "!",
+        "",
+        "**Time 1**",
+        ...teamOf(battle.players, "player").map(line),
+        "**Time 2**",
+        ...teamOf(battle.players, "foe").map(line),
+      ),
+    )
+    .addSeparatorComponents(separator())
+    .addTextDisplayComponents(
+      text(
+        "-# Regras do Cable Club: cada um leva até " + PICKS + " Pokémon com o nível de verdade e controla 1 em campo. Sem itens da mochila, sem EXP e sem dinheiro; a equipe volta como estava no fim.",
+        footer ? "-# " + footer : "-# Todos clicam em **Escolher Pokémon**. A sala some em 10 min.",
+      ),
+    )
+    .addActionRowComponents(
+      row(button(battle.id, "Escolher Pokémon", ["pick"], ButtonStyle.Primary, "🎯"), button(battle.id, "Sair", ["leave"], ButtonStyle.Danger, "✖️")),
+    );
+  return v2(card);
+}
+
+export function closedCard(title: string, message: string): V2Payload {
+  return v2(new ContainerBuilder().setAccentColor(COLORS.neutral).addTextDisplayComponents(text("### ⚔️ " + title, message)));
+}
+
+/** Menu (efêmero) para escolher os Pokémon da batalha. */
+export async function pickMenu(container: Container, battle: TeamBattleRow, userId: string): Promise<V2Payload> {
+  const player = battle.players.find((entry) => entry.userId === userId)!;
+  const party = await container.game.party(userId);
+  const eligible = party.filter((owned) => hpOf(container, owned.data).hp > 0);
+  const count = Math.min(PICKS, eligible.length);
+  const select = new StringSelectMenuBuilder()
+    .setCustomId(customId("mb", battle.id, "picks"))
+    .setPlaceholder("Escolha " + count + " Pokémon")
+    .setMinValues(count)
+    .setMaxValues(count)
+    .addOptions(
+      eligible.slice(0, 25).map((owned) => {
+        const { hp, maxHp } = hpOf(container, owned.data);
+        const name = owned.data.nickname || (container.gameData.species(owned.data.species)?.displayName ?? "?");
+        const status = owned.data.status ? " · " + STATUS_LABELS[owned.data.status] : "";
+        const emoji = componentEmoji(container.emojis.pokemon(owned.data.species));
+        return {
+          label: (name + " Nv. " + owned.data.level).slice(0, 100),
+          description: ("HP " + hp + "/" + maxHp + status).slice(0, 100),
+          value: String(owned.id),
+          default: player.picks.includes(owned.id),
+          ...(emoji ? { emoji } : {}),
+        };
+      }),
+    );
+  const card = new ContainerBuilder()
+    .setAccentColor(COLORS.brand)
+    .addTextDisplayComponents(text("Escolha **" + count + "** Pokémon para a batalha. Eles entram na ordem da sua equipe."))
+    .addActionRowComponents(row(select));
+  return v2(card);
+}
+
+export async function setPicks(container: Container, battle: TeamBattleRow, userId: string, ids: number[]): Promise<{ error: string } | { row: TeamBattleRow }> {
+  const party = await container.game.party(userId);
+  const eligible = party.filter((owned) => hpOf(container, owned.data).hp > 0);
+  const chosen = eligible.filter((owned) => ids.includes(owned.id));
+  if (chosen.length !== Math.min(PICKS, eligible.length)) return { error: "Escolha de novo: algum desses Pokémon não pode mais lutar." };
+  const players = battle.players.map((player) =>
+    player.userId === userId ? { ...player, picks: chosen.map((owned) => owned.id), species: chosen.map((owned) => owned.data.species) } : player,
+  );
+  const updated = { ...battle, players, updatedAt: new Date() };
+  await container.teamBattles.save(updated);
+  return { row: updated };
+}
+
+export function allReady(battle: TeamBattleRow): boolean {
+  return battle.players.every((player) => player.picks.length > 0);
+}
+
+// ---------------------------------------------------------------------------
+// Batalha
+
+function controllerOf(view: TrainerBattleView, position: BattlerId): string | undefined {
+  return view.trainers.find((trainer) => trainer.positions.includes(position))?.id;
+}
+
+export function textContext(battle: TeamBattleRow, view: TrainerBattleView): TextContext {
+  const trainerNames = Object.fromEntries(battle.players.map((player) => [player.userId, player.name]));
+  const trainers: Partial<Record<BattlerId, string>> = {};
+  const names: Partial<Record<BattlerId, string>> = {};
+  for (const position of POSITIONS) {
+    const owner = controllerOf(view, position);
+    if (owner) trainers[position] = trainerNames[owner];
+    const mon = view.positions[position];
+    if (!mon) continue;
+    const clash = POSITIONS.some((other) => other !== position && view.positions[other]?.name === mon.name);
+    names[position] = clash && owner ? mon.name + " de " + trainerNames[owner] : mon.name;
+  }
+  return { playerName: "", foeName: "", partyNames: [], field: { names, trainers, trainerNames } };
+}
+
+export async function startTeamBattle(container: Container, battle: TeamBattleRow): Promise<{ error: string } | { row: TeamBattleRow; battle: TrainerBattle }> {
+  const inputs = [];
+  for (const player of battle.players) {
+    const party = await container.game.party(player.userId);
+    const picked = party.filter((owned) => player.picks.includes(owned.id) && hpOf(container, owned.data).hp > 0);
+    if (!picked.length) return { error: mention(player.userId) + " não tem mais os Pokémon escolhidos." };
+    inputs.push({ id: player.userId, name: player.name, side: player.side, party: picked.map((owned) => structuredClone(owned.data)) });
+  }
+  const { battle: engine, result } = TrainerBattle.start(container.gameData, {
+    format: "multi",
+    player: inputs.filter((input) => input.side === "player"),
+    foe: inputs.filter((input) => input.side === "foe"),
+    versionGroup: battle.versionGroup as SpriteVersionGroup,
+    // Cable Club: cenário de prédio (BATTLE_TERRAIN_BUILDING / BATTLE_TERRAIN_LINK)
+    environment: "building",
+  });
+  const log = battleLines(container, result.events, textContext(battle, result.view));
+  const updated: TeamBattleRow = { ...battle, status: "active", state: engine.serialize(), log, updatedAt: new Date() };
+  await container.teamBattles.save(updated);
+  return { row: updated, battle: engine };
+}
+
+export function restoreTeamBattle(container: Container, battle: TeamBattleRow): TrainerBattle {
+  return TrainerBattle.restore(container.gameData, battle.state!);
+}
+
+function battlerBlock(container: Container, mon: PositionView | null, owner: string | undefined, showNumbers: boolean): string {
+  if (!mon) return "-# (posição vazia)" + (owner ? " · " + mention(owner) : "");
+  const status = mon.hp <= 0 ? " \`FNT\`" : mon.status ? " \`" + STATUS_LABELS[mon.status] + "\`" : "";
+  return [
+    container.emojis.pokemon(mon.species) + " **" + mon.name + "**" + (mon.shiny ? " ✨" : "") + GENDER[mon.gender] + " · Nv. " + mon.level + status + (owner ? " · " + mention(owner) : ""),
+    hpBar(container.emojis, mon.hp, mon.maxHp) + (showNumbers ? " \`" + mon.hp + "/" + mon.maxHp + "\`" : ""),
+  ].join("\n");
+}
+
+function plain(line: string): string {
+  return line.replace(/\*\*/g, "").replace(/<@!?\d+>/g, "").trim();
+}
+
+function lastMessage(log: string[]): string | undefined {
+  return [...log].reverse().filter((line) => !line.startsWith("-# ")).map(plain).find((line) => line && !/^\.+$/.test(line));
+}
+
+function outcomeText(battle: TeamBattleRow, view: TrainerBattleView): string | null {
+  const outcome = view.outcome;
+  if (!outcome) return null;
+  if (outcome.type === "draw") return "🤝 A batalha terminou empatada!";
+  return "🏆 " + teamNames(battle.players, outcome.winner) + " venceram a batalha!";
+}
+
+function waitingFor(view: TrainerBattleView): string[] {
+  return [...new Set(view.requests.map((request) => request.trainer))];
+}
+
+/** Mensagem pública da batalha (vista pelo Time 1). */
+export async function teamBattleCard(container: Container, battle: TeamBattleRow, engine: TrainerBattle, footer?: string): Promise<V2Payload> {
+  const view = engine.view();
+  const finished = view.awaiting === "finished";
+  const card = new ContainerBuilder()
+    .setAccentColor(finished ? COLORS.neutral : COLORS.brand)
+    .addTextDisplayComponents(text("### ⚔️ Batalha Multi", "-# " + teamNames(battle.players, "player") + " contra " + teamNames(battle.players, "foe") + (finished ? "" : " · turno " + view.turn)));
+  const files = [];
+  const last = lastMessage(battle.log);
+  const png = await renderTeamScene(container, battle, view, { textbox: last ? { mode: "message", text: last } : { mode: "empty" } }).catch((error: unknown) => {
+    container.logger?.warn("Falha ao desenhar a batalha multi", error);
+    return undefined;
+  });
+  if (png) {
+    const image = attachment(png, "multi.png");
+    files.push(image.file);
+    card.addMediaGalleryComponents(gallery({ url: image.url, description: "Batalha Multi" }));
+  } else {
+    const block = (position: BattlerId) => battlerBlock(container, view.positions[position], controllerOf(view, position), false);
+    card
+      .addTextDisplayComponents(text(block("foe"), block("foe2")))
+      .addSeparatorComponents(separator({ divider: false }))
+      .addTextDisplayComponents(text(block("player"), block("player2")));
+  }
+  card.addSeparatorComponents(separator());
+  const waiting = waitingFor(view);
+  const result = outcomeText(battle, view);
+  card.addTextDisplayComponents(
+    text(
+      ...battle.log.slice(-LOG_LIMIT),
+      result ? "\n" + result : null,
+      !finished && waiting.length ? "-# Esperando: " + waiting.map(mention).join(", ") : null,
+      footer ? "-# " + footer : null,
+    ),
+  );
+  if (!finished) card.addActionRowComponents(row(button(battle.id, "Escolher ação", ["act"], ButtonStyle.Primary, "🎮")));
+  return v2(card, files);
+}
+
+function ownPosition(view: TrainerBattleView, userId: string): BattlerId | undefined {
+  return view.trainers.find((trainer) => trainer.id === userId)?.positions[0];
+}
+
+/** Controle (efêmero) de um jogador: Lutar / Mochila / Pokémon / Fugir, golpes, alvos e trocas. */
+export async function controllerCard(container: Container, battle: TeamBattleRow, engine: TrainerBattle, userId: string, menu: ControllerMenu, notice?: string): Promise<V2Payload> {
+  const view = engine.view(userId);
+  const card = new ContainerBuilder().setAccentColor(COLORS.brand);
+  const position = ownPosition(view, userId);
+  const me = position ? view.positions[position] : null;
+  const request: BattleRequest | undefined = view.requests[0];
+  const own = view.trainers.find((trainer) => trainer.id === userId);
+  const files = [];
+  const acting = request?.kind === "action" && position ? position : null;
+  const textbox =
+    acting && (menu.kind === "fight" || menu.kind === "target")
+      ? ({ mode: "moves", position: acting, cursor: menu.kind === "target" ? Math.max(0, menu.moveIndex) : 0 } as const)
+      : acting && me
+        ? ({ mode: "action", cursor: menu.kind === "party" ? 2 : menu.kind === "run" ? 3 : 0, name: me.name } as const)
+        : ({ mode: "empty" } as const);
+  const png = await renderTeamScene(container, battle, view, { perspectiveSide: own?.side ?? "player", active: acting, textbox }).catch((error: unknown) => {
+    container.logger?.warn("Falha ao desenhar a batalha multi", error);
+    return undefined;
+  });
+  if (png) {
+    const image = attachment(png, "acao.png");
+    files.push(image.file);
+    card.addMediaGalleryComponents(gallery({ url: image.url, description: "Sua vez" }));
+  }
+  const header = [
+    position ? battlerBlock(container, me, undefined, true) : null,
+    notice ? "\n" + notice : null,
+  ];
+  if (view.awaiting === "finished") {
+    card.addTextDisplayComponents(text(...header, "\nA batalha acabou."));
+    return v2(card, files);
+  }
+  if (!request) {
+    const chosen = view.awaiting === "action" && me && me.hp > 0;
+    card.addTextDisplayComponents(
+      text(...header, chosen ? "\n✅ Escolha feita." : "\nNada para escolher agora.", "-# Esperando: " + (waitingFor(engine.view()).map(mention).join(", ") || "—")),
+    );
+    if (chosen) card.addActionRowComponents(row(button(battle.id, "Desfazer", ["undo"], ButtonStyle.Secondary, "↩️")));
+    return v2(card, files);
+  }
+  const partyOptions = (indexes: number[]) =>
+    (own?.party ?? [])
+      .filter((member) => indexes.includes(member.partyIndex))
+      .map((member) => {
+        const emoji = member.species ? componentEmoji(container.emojis.pokemon(member.species)) : undefined;
+        return {
+          label: ((member.name ?? "?") + " Nv. " + (member.level ?? "?")).slice(0, 100),
+          description: ("HP " + (member.hp ?? 0) + "/" + (member.maxHp ?? 0) + (member.status ? " · " + STATUS_LABELS[member.status] : "")).slice(0, 100),
+          value: String(member.partyIndex),
+          ...(emoji ? { emoji } : {}),
+        };
+      });
+  if (request.kind === "switch") {
+    card.addTextDisplayComponents(text(...header, "\nQuem vai entrar no lugar?"));
+    const options = partyOptions(request.switchTo);
+    if (options.length) card.addActionRowComponents(row(new StringSelectMenuBuilder().setCustomId(customId("mb", battle.id, "switch")).setPlaceholder("Escolha um Pokémon").addOptions(options)));
+    return v2(card, files);
+  }
+  const name = me?.name ?? "";
+  const moveName = (move: string) => container.gameData.move(move)?.displayName ?? move;
+  const moveEmoji = (move: string) => {
+    const type = container.gameData.move(move)?.type;
+    return (type && container.emojis.type(type, "")) || "⚔️";
+  };
+  switch (menu.kind) {
+    case "fight": {
+      card.addTextDisplayComponents(text(...header, "\nQual golpe **" + name + "** vai usar?"));
+      card.addActionRowComponents(
+        row(...request.moves.map((option) => button(battle.id, moveName(option.move) + " " + option.pp + "/" + option.maxPp, ["move", option.moveIndex], ButtonStyle.Primary, moveEmoji(option.move), !option.usable))),
+        row(button(battle.id, "Voltar", ["menu", "main"])),
+      );
+      return v2(card, files);
+    }
+    case "target": {
+      const option = request.moves.find((entry) => entry.moveIndex === menu.moveIndex);
+      card.addTextDisplayComponents(text(...header, "\nEm quem **" + name + "** vai usar **" + moveName(option?.move ?? "") + "**?"));
+      const targets = (option?.targets ?? []).map((target) => {
+        const mon = view.positions[target];
+        const ally = target === "player" || target === "player2" ? (position === "foe" || position === "foe2") : (position === "player" || position === "player2");
+        const label = (mon?.name ?? "?") + (ally ? " (parceiro)" : "");
+        return button(battle.id, label, ["target", menu.moveIndex, target], ally ? ButtonStyle.Secondary : ButtonStyle.Danger, mon ? container.emojis.pokemon(mon.species) : undefined);
+      });
+      card.addActionRowComponents(row(...targets), row(button(battle.id, "Voltar", ["menu", "fight"])));
+      return v2(card, files);
+    }
+    case "party": {
+      card.addTextDisplayComponents(text(...header, request.canSwitch ? "\nQuem vai entrar no lugar de **" + name + "**?" : "\n**" + name + "** não pode ser trocado!"));
+      const options = request.canSwitch ? partyOptions(request.switchTo) : [];
+      if (options.length) card.addActionRowComponents(row(new StringSelectMenuBuilder().setCustomId(customId("mb", battle.id, "switch")).setPlaceholder("Escolha um Pokémon").addOptions(options)));
+      else if (request.canSwitch) card.addTextDisplayComponents(text("-# Não há outro Pokémon para trocar."));
+      card.addActionRowComponents(row(button(battle.id, "Voltar", ["menu", "main"])));
+      return v2(card, files);
+    }
+    case "run":
+      // Link battle: "Would you like to forfeit the match and quit now?"
+      card.addTextDisplayComponents(text(...header, "\nQuer desistir da partida e sair agora? O seu time perde."));
+      card.addActionRowComponents(row(button(battle.id, "Sim", ["ff"], ButtonStyle.Danger), button(battle.id, "Não", ["menu", "main"])));
+      return v2(card, files);
+    case "main":
+      card.addTextDisplayComponents(text(...header, "\nO que **" + name + "** vai fazer?"));
+      card.addActionRowComponents(
+        row(
+          button(battle.id, "Lutar", ["menu", "fight"], ButtonStyle.Danger, "⚔️"),
+          button(battle.id, "Mochila", ["menu", "bag"], ButtonStyle.Primary, "🎒"),
+          button(battle.id, "Pokémon", ["menu", "party"], ButtonStyle.Success, "🔄"),
+          button(battle.id, "Fugir", ["menu", "run"], ButtonStyle.Secondary, "🏃"),
+        ),
+      );
+      return v2(card, files);
+  }
+}
+
+/** Golpe escolhido: pergunta o alvo quando há mais de um (MOVE_TARGET_SELECTED em dupla). */
+export function needsTarget(engine: TrainerBattle, userId: string, moveIndex: number): boolean {
+  const request = engine.requests(userId)[0];
+  const option = request?.moves.find((entry) => entry.moveIndex === moveIndex);
+  return Boolean(request?.kind === "action" && option?.usable && option.targets.length > 1);
+}
+
+export async function teamAction(container: Container, battle: TeamBattleRow, userId: string, action: TeamAction): Promise<TeamActionResult> {
+  const engine = restoreTeamBattle(container, battle);
+  const before = engine.view();
+  const request = engine.requests(userId)[0];
+  const position = request?.position ?? ownPosition(before, userId);
+  let result: TrainerTurnResult;
+  try {
+    if (action.kind === "forfeit") result = engine.forfeit(userId);
+    else if (action.kind === "undo") {
+      if (!position || before.awaiting !== "action") return { row: battle, battle: engine, changed: false, finished: false, notice: "Não dá para desfazer agora." };
+      result = engine.cancel(position, userId);
+    } else if (!request) return { row: battle, battle: engine, changed: false, finished: false, notice: "Você não precisa escolher nada agora." };
+    else if (request.kind === "switch") {
+      if (action.kind !== "switch") return { row: battle, battle: engine, changed: false, finished: false, notice: "Escolha quem vai entrar." };
+      result = engine.chooseSwitch(request.position, action.partyIndex, userId);
+    } else if (action.kind === "move") {
+      const option = request.moves.find((entry) => entry.moveIndex === action.moveIndex);
+      const target = action.target ?? (option && option.targets.length === 1 ? option.targets[0] : undefined);
+      result = engine.submit(request.position, { type: "move", moveIndex: action.moveIndex, ...(target ? { target } : {}) }, userId);
+    } else result = engine.submit(request.position, { type: "switch", partyIndex: action.partyIndex }, userId);
+  } catch (error) {
+    if (error instanceof BattleError) return { row: battle, battle: engine, changed: false, finished: false, notice: "Essa ação não vale agora." };
+    throw error;
+  }
+  const after = result.view;
+  const moved = after.turn !== before.turn || after.awaiting !== before.awaiting || Boolean(result.outcome);
+  const accepted =
+    moved ||
+    action.kind === "undo" ||
+    !engine.requests(userId).some((entry) => entry.position === position) ||
+    result.events.some((event) => event.type !== "message" && event.type !== "ability");
+  const lines = battleLines(container, result.events, textContext(battle, before));
+  if (!accepted) return { row: battle, battle: restoreTeamBattle(container, battle), changed: false, finished: false, notice: lines.join("\n") || "Essa ação não vale agora." };
+  const progressed = moved || result.events.length > 0;
+  const log = progressed ? (before.awaiting === "switch" ? [...battle.log, ...lines] : lines) : battle.log;
+  const updated: TeamBattleRow = { ...battle, state: engine.serialize(), log, updatedAt: new Date() };
+  const finished = after.awaiting === "finished";
+  if (finished) await container.teamBattles.delete(battle.id);
+  else await container.teamBattles.save(updated);
+  return { row: updated, battle: engine, changed: true, finished };
+}

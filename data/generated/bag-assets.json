@@ -1,0 +1,1970 @@
+{
+  "generatedAt": "2026-12-13T23:29:09.921Z",
+  "versionGroups": {
+    "firered-leafgreen": {
+      "source": {
+        "repo": "pokefirered",
+        "commit": "ce6406d8c2eaf46d543c8a2606de0c3cb1951982"
+      },
+      "pockets": [
+        "items",
+        "key-items",
+        "poke-balls"
+      ],
+      "background": {
+        "male": "assets/bag/firered-leafgreen/background-male.png",
+        "female": "assets/bag/firered-leafgreen/background-female.png"
+      },
+      "bag": {
+        "male": {
+          "file": "assets/bag/firered-leafgreen/bag-male.png",
+          "frameWidth": 64,
+          "frameHeight": 64,
+          "frames": 4
+        },
+        "female": {
+          "file": "assets/bag/firered-leafgreen/bag-female.png",
+          "frameWidth": 64,
+          "frameHeight": 64,
+          "frames": 4
+        }
+      },
+      "bagFrames": {
+        "closed": 0,
+        "poke-balls": 1,
+        "items": 2,
+        "key-items": 3
+      },
+      "scrollArrow": {
+        "file": "assets/bag/firered-leafgreen/scroll-arrow.png",
+        "frameWidth": 16,
+        "frameHeight": 16,
+        "frames": 2
+      },
+      "windowPalette": {
+        "male": [
+          [
+            255,
+            255,
+            255
+          ],
+          [
+            255,
+            255,
+            255
+          ],
+          [
+            98,
+            98,
+            98
+          ],
+          [
+            213,
+            213,
+            205
+          ],
+          [
+            230,
+            8,
+            8
+          ],
+          [
+            255,
+            189,
+            115
+          ],
+          [
+            32,
+            156,
+            8
+          ],
+          [
+            148,
+            246,
+            148
+          ],
+          [
+            49,
+            82,
+            205
+          ],
+          [
+            164,
+            197,
+            246
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            255,
+            156,
+            148
+          ],
+          [
+            255,
+            255,
+            255
+          ],
+          [
+            189,
+            90,
+            82
+          ]
+        ],
+        "female": [
+          [
+            255,
+            255,
+            255
+          ],
+          [
+            255,
+            255,
+            255
+          ],
+          [
+            98,
+            98,
+            98
+          ],
+          [
+            213,
+            213,
+            205
+          ],
+          [
+            230,
+            8,
+            8
+          ],
+          [
+            255,
+            189,
+            115
+          ],
+          [
+            32,
+            156,
+            8
+          ],
+          [
+            148,
+            246,
+            148
+          ],
+          [
+            49,
+            82,
+            205
+          ],
+          [
+            164,
+            197,
+            246
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            255,
+            156,
+            148
+          ],
+          [
+            255,
+            255,
+            255
+          ],
+          [
+            189,
+            90,
+            82
+          ]
+        ]
+      },
+      "icons": {
+        "acro-bike": "assets/bag/firered-leafgreen/icons/acro_bike.png",
+        "aguav-berry": "assets/bag/firered-leafgreen/icons/aguav_berry.png",
+        "amulet-coin": "assets/bag/firered-leafgreen/icons/amulet_coin.png",
+        "antidote": "assets/bag/firered-leafgreen/icons/antidote.png",
+        "apicot-berry": "assets/bag/firered-leafgreen/icons/apicot_berry.png",
+        "aspear-berry": "assets/bag/firered-leafgreen/icons/aspear_berry.png",
+        "auroraticket": "assets/bag/firered-leafgreen/icons/aurora_ticket.png",
+        "awakening": "assets/bag/firered-leafgreen/icons/status_heal--awakening.png",
+        "basement-key": "assets/bag/firered-leafgreen/icons/basement_key--old_key.png",
+        "bead-mail": "assets/bag/firered-leafgreen/icons/bead_mail.png",
+        "belue-berry": "assets/bag/firered-leafgreen/icons/belue_berry.png",
+        "berry-juice": "assets/bag/firered-leafgreen/icons/berry_juice.png",
+        "berry-pouch": "assets/bag/firered-leafgreen/icons/berry_pouch.png",
+        "bicycle": "assets/bag/firered-leafgreen/icons/bicycle.png",
+        "big-mushroom": "assets/bag/firered-leafgreen/icons/big_mushroom--mushroom.png",
+        "big-pearl": "assets/bag/firered-leafgreen/icons/big_pearl--pearl.png",
+        "bike-voucher": "assets/bag/firered-leafgreen/icons/bike_voucher.png",
+        "black-belt": "assets/bag/firered-leafgreen/icons/black_belt--black_type_enhancing_item.png",
+        "black-flute": "assets/bag/firered-leafgreen/icons/flute--black_flute.png",
+        "black-glasses": "assets/bag/firered-leafgreen/icons/black_glasses--black_type_enhancing_item.png",
+        "blue-flute": "assets/bag/firered-leafgreen/icons/flute--blue_flute.png",
+        "blue-orb": "assets/bag/firered-leafgreen/icons/orb--blue_orb.png",
+        "blue-scarf": "assets/bag/firered-leafgreen/icons/scarf--blue_scarf.png",
+        "blue-shard": "assets/bag/firered-leafgreen/icons/shard--blue_shard.png",
+        "bluk-berry": "assets/bag/firered-leafgreen/icons/bluk_berry.png",
+        "bright-powder": "assets/bag/firered-leafgreen/icons/bright_powder.png",
+        "burn-heal": "assets/bag/firered-leafgreen/icons/status_heal--burn_heal.png",
+        "calcium": "assets/bag/firered-leafgreen/icons/vitamin--calcium.png",
+        "carbos": "assets/bag/firered-leafgreen/icons/vitamin--carbos.png",
+        "card-key": "assets/bag/firered-leafgreen/icons/card_key.png",
+        "charcoal": "assets/bag/firered-leafgreen/icons/charcoal.png",
+        "cheri-berry": "assets/bag/firered-leafgreen/icons/cheri_berry.png",
+        "chesto-berry": "assets/bag/firered-leafgreen/icons/chesto_berry.png",
+        "choice-band": "assets/bag/firered-leafgreen/icons/choice_band.png",
+        "claw-fossil": "assets/bag/firered-leafgreen/icons/claw_fossil--hoenn_fossil.png",
+        "cleanse-tag": "assets/bag/firered-leafgreen/icons/cleanse_tag.png",
+        "coin-case": "assets/bag/firered-leafgreen/icons/coin_case.png",
+        "contest-pass": "assets/bag/firered-leafgreen/icons/contest_pass.png",
+        "cornn-berry": "assets/bag/firered-leafgreen/icons/cornn_berry.png",
+        "deep-sea-scale": "assets/bag/firered-leafgreen/icons/deep_sea_scale.png",
+        "deep-sea-tooth": "assets/bag/firered-leafgreen/icons/deep_sea_tooth.png",
+        "devon-goods": "assets/bag/firered-leafgreen/icons/devon_goods.png",
+        "devon-scope": "assets/bag/firered-leafgreen/icons/devon_scope.png",
+        "dire-hit": "assets/bag/firered-leafgreen/icons/battle_stat_item--dire_hit.png",
+        "dive-ball": "assets/bag/firered-leafgreen/icons/dive_ball.png",
+        "dome-fossil": "assets/bag/firered-leafgreen/icons/dome_fossil--kanto_fossil.png",
+        "dowsing-machine": "assets/bag/firered-leafgreen/icons/itemfinder.png",
+        "dragon-fang": "assets/bag/firered-leafgreen/icons/dragon_fang.png",
+        "dragon-scale": "assets/bag/firered-leafgreen/icons/dragon_scale.png",
+        "dream-mail": "assets/bag/firered-leafgreen/icons/dream_mail.png",
+        "durin-berry": "assets/bag/firered-leafgreen/icons/durin_berry.png",
+        "elixir": "assets/bag/firered-leafgreen/icons/ether--elixir.png",
+        "energy-powder": "assets/bag/firered-leafgreen/icons/powder--energy_powder.png",
+        "energy-root": "assets/bag/firered-leafgreen/icons/energy_root.png",
+        "enigma-berry": "assets/bag/firered-leafgreen/icons/enigma_berry.png",
+        "eon-ticket": "assets/bag/firered-leafgreen/icons/eon_ticket.png",
+        "escape-rope": "assets/bag/firered-leafgreen/icons/escape_rope.png",
+        "ether": "assets/bag/firered-leafgreen/icons/ether.png",
+        "everstone": "assets/bag/firered-leafgreen/icons/everstone.png",
+        "exp-share": "assets/bag/firered-leafgreen/icons/exp_share.png",
+        "fab-mail": "assets/bag/firered-leafgreen/icons/fab_mail.png",
+        "fame-checker": "assets/bag/firered-leafgreen/icons/fame_checker.png",
+        "figy-berry": "assets/bag/firered-leafgreen/icons/figy_berry.png",
+        "fire-stone": "assets/bag/firered-leafgreen/icons/fire_stone.png",
+        "fluffy-tail": "assets/bag/firered-leafgreen/icons/fluffy_tail.png",
+        "focus-band": "assets/bag/firered-leafgreen/icons/focus_band.png",
+        "fresh-water": "assets/bag/firered-leafgreen/icons/fresh_water.png",
+        "full-heal": "assets/bag/firered-leafgreen/icons/full_heal.png",
+        "full-restore": "assets/bag/firered-leafgreen/icons/large_potion--full_restore.png",
+        "ganlon-berry": "assets/bag/firered-leafgreen/icons/ganlon_berry.png",
+        "glitter-mail": "assets/bag/firered-leafgreen/icons/glitter_mail.png",
+        "go-goggles": "assets/bag/firered-leafgreen/icons/go_goggles.png",
+        "gold-teeth": "assets/bag/firered-leafgreen/icons/gold_teeth.png",
+        "good-rod": "assets/bag/firered-leafgreen/icons/good_rod.png",
+        "great-ball": "assets/bag/firered-leafgreen/icons/great_ball.png",
+        "green-scarf": "assets/bag/firered-leafgreen/icons/scarf--green_scarf.png",
+        "green-shard": "assets/bag/firered-leafgreen/icons/shard--green_shard.png",
+        "grepa-berry": "assets/bag/firered-leafgreen/icons/grepa_berry.png",
+        "guard-spec": "assets/bag/firered-leafgreen/icons/battle_stat_item--guard_spec.png",
+        "harbor-mail": "assets/bag/firered-leafgreen/icons/harbor_mail.png",
+        "hard-stone": "assets/bag/firered-leafgreen/icons/hard_stone.png",
+        "heal-powder": "assets/bag/firered-leafgreen/icons/powder--heal_powder.png",
+        "heart-scale": "assets/bag/firered-leafgreen/icons/heart_scale.png",
+        "helix-fossil": "assets/bag/firered-leafgreen/icons/helix_fossil--kanto_fossil.png",
+        "hm01": "assets/bag/firered-leafgreen/icons/tm_hm--normal_tm_hm.png",
+        "hm02": "assets/bag/firered-leafgreen/icons/tm_hm--flying_tm_hm.png",
+        "hm03": "assets/bag/firered-leafgreen/icons/tm_hm--water_tm_hm.png",
+        "hm04": "assets/bag/firered-leafgreen/icons/tm_hm--normal_tm_hm.png",
+        "hm05": "assets/bag/firered-leafgreen/icons/tm_hm--normal_tm_hm.png",
+        "hm06": "assets/bag/firered-leafgreen/icons/tm_hm--fighting_tm_hm.png",
+        "hm07": "assets/bag/firered-leafgreen/icons/tm_hm--water_tm_hm.png",
+        "hm08": "assets/bag/firered-leafgreen/icons/tm_hm--water_tm_hm.png",
+        "hondew-berry": "assets/bag/firered-leafgreen/icons/hondew_berry.png",
+        "hp-up": "assets/bag/firered-leafgreen/icons/hp_up.png",
+        "hyper-potion": "assets/bag/firered-leafgreen/icons/potion--hyper_potion.png",
+        "iapapa-berry": "assets/bag/firered-leafgreen/icons/iapapa_berry.png",
+        "ice-heal": "assets/bag/firered-leafgreen/icons/status_heal--ice_heal.png",
+        "iron": "assets/bag/firered-leafgreen/icons/vitamin--iron.png",
+        "kelpsy-berry": "assets/bag/firered-leafgreen/icons/kelpsy_berry.png",
+        "kings-rock": "assets/bag/firered-leafgreen/icons/kings_rock.png",
+        "lansat-berry": "assets/bag/firered-leafgreen/icons/lansat_berry.png",
+        "lava-cookie": "assets/bag/firered-leafgreen/icons/lava_cookie--lava_cookie_and_letter.png",
+        "lax-incense": "assets/bag/firered-leafgreen/icons/lax_incense.png",
+        "leaf-stone": "assets/bag/firered-leafgreen/icons/leaf_stone.png",
+        "leftovers": "assets/bag/firered-leafgreen/icons/leftovers.png",
+        "lemonade": "assets/bag/firered-leafgreen/icons/lemonade.png",
+        "leppa-berry": "assets/bag/firered-leafgreen/icons/leppa_berry.png",
+        "letter": "assets/bag/firered-leafgreen/icons/letter--lava_cookie_and_letter.png",
+        "liechi-berry": "assets/bag/firered-leafgreen/icons/liechi_berry.png",
+        "lift-key": "assets/bag/firered-leafgreen/icons/lift_key--key.png",
+        "light-ball": "assets/bag/firered-leafgreen/icons/light_ball.png",
+        "lucky-egg": "assets/bag/firered-leafgreen/icons/lucky_egg.png",
+        "lucky-punch": "assets/bag/firered-leafgreen/icons/lucky_punch.png",
+        "lum-berry": "assets/bag/firered-leafgreen/icons/lum_berry.png",
+        "luxury-ball": "assets/bag/firered-leafgreen/icons/luxury_ball.png",
+        "mach-bike": "assets/bag/firered-leafgreen/icons/mach_bike.png",
+        "macho-brace": "assets/bag/firered-leafgreen/icons/macho_brace.png",
+        "magnet": "assets/bag/firered-leafgreen/icons/magnet.png",
+        "mago-berry": "assets/bag/firered-leafgreen/icons/mago_berry.png",
+        "magost-berry": "assets/bag/firered-leafgreen/icons/magost_berry.png",
+        "master-ball": "assets/bag/firered-leafgreen/icons/master_ball.png",
+        "max-elixir": "assets/bag/firered-leafgreen/icons/ether--max_elixir.png",
+        "max-ether": "assets/bag/firered-leafgreen/icons/ether--max_ether.png",
+        "max-potion": "assets/bag/firered-leafgreen/icons/large_potion--max_potion.png",
+        "max-repel": "assets/bag/firered-leafgreen/icons/repel--max_repel.png",
+        "max-revive": "assets/bag/firered-leafgreen/icons/max_revive--revive.png",
+        "mech-mail": "assets/bag/firered-leafgreen/icons/mech_mail.png",
+        "mental-herb": "assets/bag/firered-leafgreen/icons/in_battle_herb--mental_herb.png",
+        "metal-coat": "assets/bag/firered-leafgreen/icons/metal_coat.png",
+        "metal-powder": "assets/bag/firered-leafgreen/icons/metal_powder.png",
+        "meteorite": "assets/bag/firered-leafgreen/icons/meteorite.png",
+        "miracle-seed": "assets/bag/firered-leafgreen/icons/miracle_seed.png",
+        "moomoo-milk": "assets/bag/firered-leafgreen/icons/moomoo_milk.png",
+        "moon-stone": "assets/bag/firered-leafgreen/icons/moon_stone.png",
+        "mystic-water": "assets/bag/firered-leafgreen/icons/mystic_water.png",
+        "mysticticket": "assets/bag/firered-leafgreen/icons/mystic_ticket.png",
+        "nanab-berry": "assets/bag/firered-leafgreen/icons/nanab_berry.png",
+        "nest-ball": "assets/bag/firered-leafgreen/icons/nest_ball.png",
+        "net-ball": "assets/bag/firered-leafgreen/icons/net_ball.png",
+        "never-melt-ice": "assets/bag/firered-leafgreen/icons/never_melt_ice.png",
+        "nomel-berry": "assets/bag/firered-leafgreen/icons/nomel_berry.png",
+        "none": "assets/bag/firered-leafgreen/icons/question_mark.png",
+        "nugget": "assets/bag/firered-leafgreen/icons/nugget.png",
+        "oaks-parcel": "assets/bag/firered-leafgreen/icons/oaks_parcel.png",
+        "old-amber": "assets/bag/firered-leafgreen/icons/old_amber.png",
+        "old-rod": "assets/bag/firered-leafgreen/icons/old_rod.png",
+        "oran-berry": "assets/bag/firered-leafgreen/icons/oran_berry.png",
+        "orange-mail": "assets/bag/firered-leafgreen/icons/orange_mail.png",
+        "pamtre-berry": "assets/bag/firered-leafgreen/icons/pamtre_berry.png",
+        "paralyze-heal": "assets/bag/firered-leafgreen/icons/status_heal--paralyze_heal.png",
+        "pearl": "assets/bag/firered-leafgreen/icons/pearl.png",
+        "pecha-berry": "assets/bag/firered-leafgreen/icons/pecha_berry.png",
+        "persim-berry": "assets/bag/firered-leafgreen/icons/persim_berry.png",
+        "petaya-berry": "assets/bag/firered-leafgreen/icons/petaya_berry.png",
+        "pinap-berry": "assets/bag/firered-leafgreen/icons/pinap_berry.png",
+        "pink-scarf": "assets/bag/firered-leafgreen/icons/scarf--pink_scarf.png",
+        "poison-barb": "assets/bag/firered-leafgreen/icons/poison_barb.png",
+        "poke-ball": "assets/bag/firered-leafgreen/icons/poke_ball.png",
+        "poke-doll": "assets/bag/firered-leafgreen/icons/poke_doll.png",
+        "poke-flute": "assets/bag/firered-leafgreen/icons/poke_flute.png",
+        "pokeblock-case": "assets/bag/firered-leafgreen/icons/pokeblock_case.png",
+        "pomeg-berry": "assets/bag/firered-leafgreen/icons/pomeg_berry.png",
+        "potion": "assets/bag/firered-leafgreen/icons/potion.png",
+        "powder-jar": "assets/bag/firered-leafgreen/icons/powder_jar.png",
+        "pp-max": "assets/bag/firered-leafgreen/icons/pp_max.png",
+        "pp-up": "assets/bag/firered-leafgreen/icons/pp_up.png",
+        "premier-ball": "assets/bag/firered-leafgreen/icons/premier_ball--luxury_ball.png",
+        "protein": "assets/bag/firered-leafgreen/icons/vitamin--protein.png",
+        "qualot-berry": "assets/bag/firered-leafgreen/icons/qualot_berry.png",
+        "quick-claw": "assets/bag/firered-leafgreen/icons/quick_claw.png",
+        "rabuta-berry": "assets/bag/firered-leafgreen/icons/rabuta_berry.png",
+        "rainbow-pass": "assets/bag/firered-leafgreen/icons/rainbow_pass.png",
+        "rare-candy": "assets/bag/firered-leafgreen/icons/rare_candy.png",
+        "rawst-berry": "assets/bag/firered-leafgreen/icons/rawst_berry.png",
+        "razz-berry": "assets/bag/firered-leafgreen/icons/razz_berry.png",
+        "red-flute": "assets/bag/firered-leafgreen/icons/flute--red_flute.png",
+        "red-orb": "assets/bag/firered-leafgreen/icons/orb--red_orb.png",
+        "red-scarf": "assets/bag/firered-leafgreen/icons/scarf--red_scarf.png",
+        "red-shard": "assets/bag/firered-leafgreen/icons/shard--red_shard.png",
+        "repeat-ball": "assets/bag/firered-leafgreen/icons/repeat_ball.png",
+        "repel": "assets/bag/firered-leafgreen/icons/repel.png",
+        "retro-mail": "assets/bag/firered-leafgreen/icons/retro_mail.png",
+        "revival-herb": "assets/bag/firered-leafgreen/icons/revival_herb.png",
+        "revive": "assets/bag/firered-leafgreen/icons/revive.png",
+        "rm-1-key": "assets/bag/firered-leafgreen/icons/room1_key--key.png",
+        "rm-2-key": "assets/bag/firered-leafgreen/icons/room2_key--key.png",
+        "rm-4-key": "assets/bag/firered-leafgreen/icons/room4_key--key.png",
+        "rm-6-key": "assets/bag/firered-leafgreen/icons/room6_key--key.png",
+        "root-fossil": "assets/bag/firered-leafgreen/icons/root_fossil--hoenn_fossil.png",
+        "ruby": "assets/bag/firered-leafgreen/icons/gem--ruby.png",
+        "sacred-ash": "assets/bag/firered-leafgreen/icons/sacred_ash.png",
+        "safari-ball": "assets/bag/firered-leafgreen/icons/safari_ball.png",
+        "salac-berry": "assets/bag/firered-leafgreen/icons/salac_berry.png",
+        "sapphire": "assets/bag/firered-leafgreen/icons/gem--sapphire.png",
+        "scanner": "assets/bag/firered-leafgreen/icons/scanner.png",
+        "scope-lens": "assets/bag/firered-leafgreen/icons/scope_lens.png",
+        "sea-incense": "assets/bag/firered-leafgreen/icons/sea_incense.png",
+        "secret-key": "assets/bag/firered-leafgreen/icons/secret_key.png",
+        "shadow-mail": "assets/bag/firered-leafgreen/icons/shadow_mail.png",
+        "sharp-beak": "assets/bag/firered-leafgreen/icons/sharp_beak.png",
+        "shell-bell": "assets/bag/firered-leafgreen/icons/shell_bell--shell.png",
+        "shoal-salt": "assets/bag/firered-leafgreen/icons/powder--shoal_salt.png",
+        "shoal-shell": "assets/bag/firered-leafgreen/icons/shoal_shell--shell.png",
+        "silk-scarf": "assets/bag/firered-leafgreen/icons/silk_scarf.png",
+        "silph-scope": "assets/bag/firered-leafgreen/icons/silph_scope.png",
+        "silver-powder": "assets/bag/firered-leafgreen/icons/silver_powder.png",
+        "sitrus-berry": "assets/bag/firered-leafgreen/icons/sitrus_berry.png",
+        "smoke-ball": "assets/bag/firered-leafgreen/icons/smoke_ball.png",
+        "soda-pop": "assets/bag/firered-leafgreen/icons/soda_pop.png",
+        "soft-sand": "assets/bag/firered-leafgreen/icons/soft_sand.png",
+        "soot-sack": "assets/bag/firered-leafgreen/icons/soot_sack.png",
+        "soothe-bell": "assets/bag/firered-leafgreen/icons/soothe_bell.png",
+        "soul-dew": "assets/bag/firered-leafgreen/icons/soul_dew.png",
+        "spell-tag": "assets/bag/firered-leafgreen/icons/spell_tag.png",
+        "spelon-berry": "assets/bag/firered-leafgreen/icons/spelon_berry.png",
+        "ss-ticket": "assets/bag/firered-leafgreen/icons/ss_ticket.png",
+        "star-piece": "assets/bag/firered-leafgreen/icons/star_piece--star.png",
+        "stardust": "assets/bag/firered-leafgreen/icons/stardust--star.png",
+        "starf-berry": "assets/bag/firered-leafgreen/icons/starf_berry.png",
+        "stick": "assets/bag/firered-leafgreen/icons/stick.png",
+        "storage-key": "assets/bag/firered-leafgreen/icons/storage_key--old_key.png",
+        "sun-stone": "assets/bag/firered-leafgreen/icons/sun_stone.png",
+        "super-potion": "assets/bag/firered-leafgreen/icons/potion--super_potion.png",
+        "super-repel": "assets/bag/firered-leafgreen/icons/repel--super_repel.png",
+        "super-rod": "assets/bag/firered-leafgreen/icons/super_rod.png",
+        "tamato-berry": "assets/bag/firered-leafgreen/icons/tamato_berry.png",
+        "tea": "assets/bag/firered-leafgreen/icons/tea.png",
+        "teachy-tv": "assets/bag/firered-leafgreen/icons/teachy_tv.png",
+        "thick-club": "assets/bag/firered-leafgreen/icons/thick_club.png",
+        "thunder-stone": "assets/bag/firered-leafgreen/icons/thunder_stone.png",
+        "timer-ball": "assets/bag/firered-leafgreen/icons/timer_ball--repeat_ball.png",
+        "tiny-mushroom": "assets/bag/firered-leafgreen/icons/tiny_mushroom--mushroom.png",
+        "tm-case": "assets/bag/firered-leafgreen/icons/tm_case.png",
+        "tm01": "assets/bag/firered-leafgreen/icons/tm_hm--fighting_tm_hm.png",
+        "tm02": "assets/bag/firered-leafgreen/icons/tm_hm--dragon_tm_hm.png",
+        "tm03": "assets/bag/firered-leafgreen/icons/tm_hm--water_tm_hm.png",
+        "tm04": "assets/bag/firered-leafgreen/icons/tm_hm--psychic_tm_hm.png",
+        "tm05": "assets/bag/firered-leafgreen/icons/tm_hm--normal_tm_hm.png",
+        "tm06": "assets/bag/firered-leafgreen/icons/tm_hm--poison_tm_hm.png",
+        "tm07": "assets/bag/firered-leafgreen/icons/tm_hm--ice_tm_hm.png",
+        "tm08": "assets/bag/firered-leafgreen/icons/tm_hm--fighting_tm_hm.png",
+        "tm09": "assets/bag/firered-leafgreen/icons/tm_hm--grass_tm_hm.png",
+        "tm10": "assets/bag/firered-leafgreen/icons/tm_hm--normal_tm_hm.png",
+        "tm11": "assets/bag/firered-leafgreen/icons/tm_hm--fire_tm_hm.png",
+        "tm12": "assets/bag/firered-leafgreen/icons/tm_hm--dark_tm_hm.png",
+        "tm13": "assets/bag/firered-leafgreen/icons/tm_hm--ice_tm_hm.png",
+        "tm14": "assets/bag/firered-leafgreen/icons/tm_hm--ice_tm_hm.png",
+        "tm15": "assets/bag/firered-leafgreen/icons/tm_hm--normal_tm_hm.png",
+        "tm16": "assets/bag/firered-leafgreen/icons/tm_hm--psychic_tm_hm.png",
+        "tm17": "assets/bag/firered-leafgreen/icons/tm_hm--normal_tm_hm.png",
+        "tm18": "assets/bag/firered-leafgreen/icons/tm_hm--water_tm_hm.png",
+        "tm19": "assets/bag/firered-leafgreen/icons/tm_hm--grass_tm_hm.png",
+        "tm20": "assets/bag/firered-leafgreen/icons/tm_hm--normal_tm_hm.png",
+        "tm21": "assets/bag/firered-leafgreen/icons/tm_hm--normal_tm_hm.png",
+        "tm22": "assets/bag/firered-leafgreen/icons/tm_hm--grass_tm_hm.png",
+        "tm23": "assets/bag/firered-leafgreen/icons/tm_hm--steel_tm_hm.png",
+        "tm24": "assets/bag/firered-leafgreen/icons/tm_hm--electric_tm_hm.png",
+        "tm25": "assets/bag/firered-leafgreen/icons/tm_hm--electric_tm_hm.png",
+        "tm26": "assets/bag/firered-leafgreen/icons/tm_hm--ground_tm_hm.png",
+        "tm27": "assets/bag/firered-leafgreen/icons/tm_hm--normal_tm_hm.png",
+        "tm28": "assets/bag/firered-leafgreen/icons/tm_hm--ground_tm_hm.png",
+        "tm29": "assets/bag/firered-leafgreen/icons/tm_hm--psychic_tm_hm.png",
+        "tm30": "assets/bag/firered-leafgreen/icons/tm_hm--ghost_tm_hm.png",
+        "tm31": "assets/bag/firered-leafgreen/icons/tm_hm--fighting_tm_hm.png",
+        "tm32": "assets/bag/firered-leafgreen/icons/tm_hm--normal_tm_hm.png",
+        "tm33": "assets/bag/firered-leafgreen/icons/tm_hm--psychic_tm_hm.png",
+        "tm34": "assets/bag/firered-leafgreen/icons/tm_hm--electric_tm_hm.png",
+        "tm35": "assets/bag/firered-leafgreen/icons/tm_hm--fire_tm_hm.png",
+        "tm36": "assets/bag/firered-leafgreen/icons/tm_hm--poison_tm_hm.png",
+        "tm37": "assets/bag/firered-leafgreen/icons/tm_hm--rock_tm_hm.png",
+        "tm38": "assets/bag/firered-leafgreen/icons/tm_hm--fire_tm_hm.png",
+        "tm39": "assets/bag/firered-leafgreen/icons/tm_hm--rock_tm_hm.png",
+        "tm40": "assets/bag/firered-leafgreen/icons/tm_hm--flying_tm_hm.png",
+        "tm41": "assets/bag/firered-leafgreen/icons/tm_hm--dark_tm_hm.png",
+        "tm42": "assets/bag/firered-leafgreen/icons/tm_hm--normal_tm_hm.png",
+        "tm43": "assets/bag/firered-leafgreen/icons/tm_hm--normal_tm_hm.png",
+        "tm44": "assets/bag/firered-leafgreen/icons/tm_hm--psychic_tm_hm.png",
+        "tm45": "assets/bag/firered-leafgreen/icons/tm_hm--normal_tm_hm.png",
+        "tm46": "assets/bag/firered-leafgreen/icons/tm_hm--dark_tm_hm.png",
+        "tm47": "assets/bag/firered-leafgreen/icons/tm_hm--steel_tm_hm.png",
+        "tm48": "assets/bag/firered-leafgreen/icons/tm_hm--psychic_tm_hm.png",
+        "tm49": "assets/bag/firered-leafgreen/icons/tm_hm--dark_tm_hm.png",
+        "tm50": "assets/bag/firered-leafgreen/icons/tm_hm--fire_tm_hm.png",
+        "town-map": "assets/bag/firered-leafgreen/icons/town_map.png",
+        "tri-pass": "assets/bag/firered-leafgreen/icons/tri_pass.png",
+        "tropic-mail": "assets/bag/firered-leafgreen/icons/tropic_mail.png",
+        "twisted-spoon": "assets/bag/firered-leafgreen/icons/twisted_spoon.png",
+        "ultra-ball": "assets/bag/firered-leafgreen/icons/ultra_ball.png",
+        "up-grade": "assets/bag/firered-leafgreen/icons/up_grade.png",
+        "vs-seeker": "assets/bag/firered-leafgreen/icons/vs_seeker.png",
+        "wailmer-pail": "assets/bag/firered-leafgreen/icons/wailmer_pail.png",
+        "water-stone": "assets/bag/firered-leafgreen/icons/water_stone.png",
+        "watmel-berry": "assets/bag/firered-leafgreen/icons/watmel_berry.png",
+        "wave-mail": "assets/bag/firered-leafgreen/icons/wave_mail.png",
+        "wepear-berry": "assets/bag/firered-leafgreen/icons/wepear_berry.png",
+        "white-flute": "assets/bag/firered-leafgreen/icons/flute--white_flute.png",
+        "white-herb": "assets/bag/firered-leafgreen/icons/in_battle_herb--white_herb.png",
+        "wiki-berry": "assets/bag/firered-leafgreen/icons/wiki_berry.png",
+        "wood-mail": "assets/bag/firered-leafgreen/icons/wood_mail.png",
+        "x-accuracy": "assets/bag/firered-leafgreen/icons/battle_stat_item--x_accuracy.png",
+        "x-attack": "assets/bag/firered-leafgreen/icons/battle_stat_item--x_attack.png",
+        "x-defense": "assets/bag/firered-leafgreen/icons/battle_stat_item--x_defend.png",
+        "x-sp-atk": "assets/bag/firered-leafgreen/icons/battle_stat_item--x_special.png",
+        "x-speed": "assets/bag/firered-leafgreen/icons/battle_stat_item--x_speed.png",
+        "yellow-flute": "assets/bag/firered-leafgreen/icons/flute--yellow_flute.png",
+        "yellow-scarf": "assets/bag/firered-leafgreen/icons/scarf--yellow_scarf.png",
+        "yellow-shard": "assets/bag/firered-leafgreen/icons/shard--yellow_shard.png",
+        "zinc": "assets/bag/firered-leafgreen/icons/vitamin--zinc.png"
+      },
+      "returnIcon": "assets/bag/firered-leafgreen/icons/return_to_field_arrow.png",
+      "important": [
+        "acro-bike",
+        "auroraticket",
+        "basement-key",
+        "berry-pouch",
+        "bicycle",
+        "bike-voucher",
+        "blue-orb",
+        "card-key",
+        "claw-fossil",
+        "coin-case",
+        "contest-pass",
+        "devon-goods",
+        "devon-scope",
+        "dome-fossil",
+        "dowsing-machine",
+        "eon-ticket",
+        "fame-checker",
+        "go-goggles",
+        "gold-teeth",
+        "good-rod",
+        "helix-fossil",
+        "hm01",
+        "hm02",
+        "hm03",
+        "hm04",
+        "hm05",
+        "hm06",
+        "hm07",
+        "hm08",
+        "letter",
+        "lift-key",
+        "mach-bike",
+        "meteorite",
+        "mysticticket",
+        "oaks-parcel",
+        "old-amber",
+        "old-rod",
+        "poke-flute",
+        "pokeblock-case",
+        "powder-jar",
+        "rainbow-pass",
+        "red-orb",
+        "rm-1-key",
+        "rm-2-key",
+        "rm-4-key",
+        "rm-6-key",
+        "root-fossil",
+        "ruby",
+        "sapphire",
+        "scanner",
+        "secret-key",
+        "silph-scope",
+        "soot-sack",
+        "ss-ticket",
+        "storage-key",
+        "super-rod",
+        "tea",
+        "teachy-tv",
+        "tm-case",
+        "town-map",
+        "tri-pass",
+        "vs-seeker",
+        "wailmer-pail"
+      ],
+      "numbers": {
+        "cheri-berry": 1,
+        "chesto-berry": 2,
+        "pecha-berry": 3,
+        "rawst-berry": 4,
+        "aspear-berry": 5,
+        "leppa-berry": 6,
+        "oran-berry": 7,
+        "persim-berry": 8,
+        "lum-berry": 9,
+        "sitrus-berry": 10,
+        "figy-berry": 11,
+        "wiki-berry": 12,
+        "mago-berry": 13,
+        "aguav-berry": 14,
+        "iapapa-berry": 15,
+        "razz-berry": 16,
+        "bluk-berry": 17,
+        "nanab-berry": 18,
+        "wepear-berry": 19,
+        "pinap-berry": 20,
+        "pomeg-berry": 21,
+        "kelpsy-berry": 22,
+        "qualot-berry": 23,
+        "hondew-berry": 24,
+        "grepa-berry": 25,
+        "tamato-berry": 26,
+        "cornn-berry": 27,
+        "magost-berry": 28,
+        "rabuta-berry": 29,
+        "nomel-berry": 30,
+        "spelon-berry": 31,
+        "pamtre-berry": 32,
+        "watmel-berry": 33,
+        "durin-berry": 34,
+        "belue-berry": 35,
+        "liechi-berry": 36,
+        "ganlon-berry": 37,
+        "salac-berry": 38,
+        "petaya-berry": 39,
+        "apicot-berry": 40,
+        "lansat-berry": 41,
+        "starf-berry": 42,
+        "enigma-berry": 43,
+        "tm01": 1,
+        "tm02": 2,
+        "tm03": 3,
+        "tm04": 4,
+        "tm05": 5,
+        "tm06": 6,
+        "tm07": 7,
+        "tm08": 8,
+        "tm09": 9,
+        "tm10": 10,
+        "tm11": 11,
+        "tm12": 12,
+        "tm13": 13,
+        "tm14": 14,
+        "tm15": 15,
+        "tm16": 16,
+        "tm17": 17,
+        "tm18": 18,
+        "tm19": 19,
+        "tm20": 20,
+        "tm21": 21,
+        "tm22": 22,
+        "tm23": 23,
+        "tm24": 24,
+        "tm25": 25,
+        "tm26": 26,
+        "tm27": 27,
+        "tm28": 28,
+        "tm29": 29,
+        "tm30": 30,
+        "tm31": 31,
+        "tm32": 32,
+        "tm33": 33,
+        "tm34": 34,
+        "tm35": 35,
+        "tm36": 36,
+        "tm37": 37,
+        "tm38": 38,
+        "tm39": 39,
+        "tm40": 40,
+        "tm41": 41,
+        "tm42": 42,
+        "tm43": 43,
+        "tm44": 44,
+        "tm45": 45,
+        "tm46": 46,
+        "tm47": 47,
+        "tm48": 48,
+        "tm49": 49,
+        "tm50": 50,
+        "hm01": 1,
+        "hm02": 2,
+        "hm03": 3,
+        "hm04": 4,
+        "hm05": 5,
+        "hm06": 6,
+        "hm07": 7,
+        "hm08": 8
+      },
+      "hms": [
+        "hm01",
+        "hm02",
+        "hm03",
+        "hm04",
+        "hm05",
+        "hm06",
+        "hm07",
+        "hm08"
+      ],
+      "moneyBox": {
+        "frame": "assets/bag/firered-leafgreen/money-frame.png",
+        "palette": [
+          [
+            115,
+            205,
+            164
+          ],
+          [
+            255,
+            255,
+            255
+          ],
+          [
+            98,
+            98,
+            98
+          ],
+          [
+            213,
+            213,
+            205
+          ],
+          [
+            230,
+            8,
+            8
+          ],
+          [
+            255,
+            189,
+            115
+          ],
+          [
+            32,
+            156,
+            8
+          ],
+          [
+            148,
+            246,
+            148
+          ],
+          [
+            49,
+            82,
+            205
+          ],
+          [
+            164,
+            197,
+            246
+          ],
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            205,
+            213,
+            213
+          ],
+          [
+            156,
+            205,
+            222
+          ],
+          [
+            98,
+            115,
+            123
+          ],
+          [
+            65,
+            172,
+            230
+          ],
+          [
+            131,
+            164,
+            180
+          ]
+        ]
+      },
+      "cases": {
+        "tmCase": {
+          "background": {
+            "male": "assets/bag/firered-leafgreen/tm-case/background-male.png",
+            "female": "assets/bag/firered-leafgreen/tm-case/background-female.png"
+          },
+          "case": {
+            "male": "assets/bag/firered-leafgreen/tm-case/case-male.png",
+            "female": "assets/bag/firered-leafgreen/tm-case/case-female.png"
+          },
+          "disc": {
+            "bug": "assets/bag/firered-leafgreen/tm-case/disc-bug.png",
+            "dark": "assets/bag/firered-leafgreen/tm-case/disc-dark.png",
+            "dragon": "assets/bag/firered-leafgreen/tm-case/disc-dragon.png",
+            "electric": "assets/bag/firered-leafgreen/tm-case/disc-electric.png",
+            "fighting": "assets/bag/firered-leafgreen/tm-case/disc-fighting.png",
+            "fire": "assets/bag/firered-leafgreen/tm-case/disc-fire.png",
+            "flying": "assets/bag/firered-leafgreen/tm-case/disc-flying.png",
+            "ghost": "assets/bag/firered-leafgreen/tm-case/disc-ghost.png",
+            "grass": "assets/bag/firered-leafgreen/tm-case/disc-grass.png",
+            "ground": "assets/bag/firered-leafgreen/tm-case/disc-ground.png",
+            "ice": "assets/bag/firered-leafgreen/tm-case/disc-ice.png",
+            "normal": "assets/bag/firered-leafgreen/tm-case/disc-normal.png",
+            "poison": "assets/bag/firered-leafgreen/tm-case/disc-poison.png",
+            "psychic": "assets/bag/firered-leafgreen/tm-case/disc-psychic.png",
+            "rock": "assets/bag/firered-leafgreen/tm-case/disc-rock.png",
+            "steel": "assets/bag/firered-leafgreen/tm-case/disc-steel.png",
+            "water": "assets/bag/firered-leafgreen/tm-case/disc-water.png"
+          },
+          "hmIcon": "assets/bag/firered-leafgreen/tm-case/hm-icon.png",
+          "moveInfoLabels": "assets/bag/firered-leafgreen/tm-case/move-info-labels.png",
+          "typeIcons": {
+            "bug": "assets/bag/firered-leafgreen/tm-case/types/bug.png",
+            "dark": "assets/bag/firered-leafgreen/tm-case/types/dark.png",
+            "dragon": "assets/bag/firered-leafgreen/tm-case/types/dragon.png",
+            "electric": "assets/bag/firered-leafgreen/tm-case/types/electric.png",
+            "fighting": "assets/bag/firered-leafgreen/tm-case/types/fighting.png",
+            "fire": "assets/bag/firered-leafgreen/tm-case/types/fire.png",
+            "flying": "assets/bag/firered-leafgreen/tm-case/types/flying.png",
+            "ghost": "assets/bag/firered-leafgreen/tm-case/types/ghost.png",
+            "grass": "assets/bag/firered-leafgreen/tm-case/types/grass.png",
+            "ground": "assets/bag/firered-leafgreen/tm-case/types/ground.png",
+            "ice": "assets/bag/firered-leafgreen/tm-case/types/ice.png",
+            "mystery": "assets/bag/firered-leafgreen/tm-case/types/mystery.png",
+            "normal": "assets/bag/firered-leafgreen/tm-case/types/normal.png",
+            "poison": "assets/bag/firered-leafgreen/tm-case/types/poison.png",
+            "psychic": "assets/bag/firered-leafgreen/tm-case/types/psychic.png",
+            "rock": "assets/bag/firered-leafgreen/tm-case/types/rock.png",
+            "steel": "assets/bag/firered-leafgreen/tm-case/types/steel.png",
+            "water": "assets/bag/firered-leafgreen/tm-case/types/water.png"
+          },
+          "listPalette": [
+            [
+              255,
+              255,
+              255
+            ],
+            [
+              255,
+              255,
+              255
+            ],
+            [
+              98,
+              98,
+              98
+            ],
+            [
+              213,
+              213,
+              205
+            ],
+            [
+              230,
+              8,
+              8
+            ],
+            [
+              255,
+              189,
+              115
+            ],
+            [
+              65,
+              65,
+              65
+            ],
+            [
+              246,
+              131,
+              49
+            ],
+            [
+              49,
+              82,
+              205
+            ],
+            [
+              164,
+              197,
+              246
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "descriptionPalette": [
+            [
+              255,
+              255,
+              255
+            ],
+            [
+              255,
+              255,
+              255
+            ],
+            [
+              98,
+              98,
+              98
+            ],
+            [
+              213,
+              213,
+              205
+            ],
+            [
+              230,
+              8,
+              8
+            ],
+            [
+              255,
+              189,
+              115
+            ],
+            [
+              32,
+              156,
+              8
+            ],
+            [
+              148,
+              246,
+              148
+            ],
+            [
+              49,
+              82,
+              205
+            ],
+            [
+              164,
+              197,
+              246
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "moveInfoPalette": [
+            [
+              123,
+              156,
+              131
+            ],
+            [
+              238,
+              49,
+              0
+            ],
+            [
+              246,
+              131,
+              49
+            ],
+            [
+              255,
+              180,
+              16
+            ],
+            [
+              222,
+              230,
+              49
+            ],
+            [
+              123,
+              205,
+              82
+            ],
+            [
+              156,
+              222,
+              222
+            ],
+            [
+              106,
+              148,
+              246
+            ],
+            [
+              164,
+              65,
+              164
+            ],
+            [
+              172,
+              172,
+              123
+            ],
+            [
+              222,
+              222,
+              197
+            ],
+            [
+              189,
+              164,
+              57
+            ],
+            [
+              255,
+              90,
+              139
+            ],
+            [
+              82,
+              123,
+              139
+            ],
+            [
+              65,
+              65,
+              65
+            ],
+            [
+              255,
+              255,
+              255
+            ]
+          ]
+        },
+        "berryPouch": {
+          "background": {
+            "male": "assets/bag/firered-leafgreen/berry-pouch/background-male.png",
+            "female": "assets/bag/firered-leafgreen/berry-pouch/background-female.png"
+          },
+          "pouch": "assets/bag/firered-leafgreen/berry-pouch/pouch.png",
+          "windowPalette": [
+            [
+              255,
+              255,
+              255
+            ],
+            [
+              255,
+              255,
+              255
+            ],
+            [
+              98,
+              98,
+              98
+            ],
+            [
+              213,
+              213,
+              205
+            ],
+            [
+              230,
+              8,
+              8
+            ],
+            [
+              255,
+              189,
+              115
+            ],
+            [
+              32,
+              156,
+              8
+            ],
+            [
+              148,
+              246,
+              148
+            ],
+            [
+              49,
+              82,
+              205
+            ],
+            [
+              164,
+              197,
+              246
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    "emerald": {
+      "source": {
+        "repo": "pokeemerald",
+        "commit": "6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516"
+      },
+      "pockets": [
+        "items",
+        "poke-balls",
+        "tm-hm",
+        "berries",
+        "key-items"
+      ],
+      "background": {
+        "male": "assets/bag/emerald/background-male.png",
+        "female": "assets/bag/emerald/background-female.png"
+      },
+      "bag": {
+        "male": {
+          "file": "assets/bag/emerald/bag-male.png",
+          "frameWidth": 64,
+          "frameHeight": 64,
+          "frames": 6
+        },
+        "female": {
+          "file": "assets/bag/emerald/bag-female.png",
+          "frameWidth": 64,
+          "frameHeight": 64,
+          "frames": 6
+        }
+      },
+      "bagFrames": {
+        "closed": 0,
+        "items": 1,
+        "key-items": 2,
+        "poke-balls": 3,
+        "tm-hm": 4,
+        "berries": 5
+      },
+      "scrollArrow": {
+        "file": "assets/bag/emerald/scroll-arrow.png",
+        "frameWidth": 16,
+        "frameHeight": 16,
+        "frames": 2
+      },
+      "windowPalette": {
+        "male": [
+          [
+            98,
+            98,
+            115
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            255,
+            255,
+            255
+          ],
+          [
+            213,
+            213,
+            205
+          ],
+          [
+            189,
+            156,
+            90
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            180,
+            180,
+            180
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            238,
+            205,
+            131
+          ],
+          [
+            255,
+            255,
+            205
+          ],
+          [
+            90,
+            0,
+            123
+          ],
+          [
+            213,
+            106,
+            255
+          ],
+          [
+            74,
+            131,
+            255
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            148,
+            180
+          ]
+        ],
+        "female": [
+          [
+            98,
+            98,
+            115
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            255,
+            255,
+            255
+          ],
+          [
+            213,
+            213,
+            205
+          ],
+          [
+            189,
+            156,
+            90
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            180,
+            180,
+            180
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            238,
+            205,
+            131
+          ],
+          [
+            255,
+            255,
+            205
+          ],
+          [
+            90,
+            0,
+            123
+          ],
+          [
+            230,
+            123,
+            139
+          ],
+          [
+            164,
+            49,
+            115
+          ],
+          [
+            106,
+            180,
+            213
+          ],
+          [
+            255,
+            148,
+            180
+          ]
+        ]
+      },
+      "pocketIndicator": {
+        "male": {
+          "current": "assets/bag/emerald/pocket-indicator-current-male.png",
+          "other": "assets/bag/emerald/pocket-indicator-other-male.png"
+        },
+        "female": {
+          "current": "assets/bag/emerald/pocket-indicator-current-female.png",
+          "other": "assets/bag/emerald/pocket-indicator-other-female.png"
+        }
+      },
+      "hmIcon": {
+        "male": "assets/bag/emerald/hm-icon-male.png",
+        "female": "assets/bag/emerald/hm-icon-female.png"
+      },
+      "icons": {
+        "acro-bike": "assets/bag/emerald/icons/acro_bike.png",
+        "aguav-berry": "assets/bag/emerald/icons/aguav_berry.png",
+        "amulet-coin": "assets/bag/emerald/icons/amulet_coin.png",
+        "antidote": "assets/bag/emerald/icons/antidote.png",
+        "apicot-berry": "assets/bag/emerald/icons/apicot_berry.png",
+        "aspear-berry": "assets/bag/emerald/icons/aspear_berry.png",
+        "auroraticket": "assets/bag/emerald/icons/aurora_ticket.png",
+        "awakening": "assets/bag/emerald/icons/status_heal--awakening.png",
+        "basement-key": "assets/bag/emerald/icons/basement_key--old_key.png",
+        "bead-mail": "assets/bag/emerald/icons/bead_mail.png",
+        "belue-berry": "assets/bag/emerald/icons/belue_berry.png",
+        "berry-juice": "assets/bag/emerald/icons/berry_juice.png",
+        "berry-pouch": "assets/bag/emerald/icons/berry_pouch.png",
+        "bicycle": "assets/bag/emerald/icons/bicycle.png",
+        "big-mushroom": "assets/bag/emerald/icons/big_mushroom--mushroom.png",
+        "big-pearl": "assets/bag/emerald/icons/big_pearl--pearl.png",
+        "bike-voucher": "assets/bag/emerald/icons/bike_voucher.png",
+        "black-belt": "assets/bag/emerald/icons/black_belt--black_type_enhancing_item.png",
+        "black-flute": "assets/bag/emerald/icons/flute--black_flute.png",
+        "black-glasses": "assets/bag/emerald/icons/black_glasses--black_type_enhancing_item.png",
+        "blue-flute": "assets/bag/emerald/icons/flute--blue_flute.png",
+        "blue-orb": "assets/bag/emerald/icons/orb--blue_orb.png",
+        "blue-scarf": "assets/bag/emerald/icons/scarf--blue_scarf.png",
+        "blue-shard": "assets/bag/emerald/icons/shard--blue_shard.png",
+        "bluk-berry": "assets/bag/emerald/icons/bluk_berry.png",
+        "bright-powder": "assets/bag/emerald/icons/bright_powder.png",
+        "burn-heal": "assets/bag/emerald/icons/status_heal--burn_heal.png",
+        "calcium": "assets/bag/emerald/icons/vitamin--calcium.png",
+        "carbos": "assets/bag/emerald/icons/vitamin--carbos.png",
+        "card-key": "assets/bag/emerald/icons/card_key.png",
+        "charcoal": "assets/bag/emerald/icons/charcoal.png",
+        "cheri-berry": "assets/bag/emerald/icons/cheri_berry.png",
+        "chesto-berry": "assets/bag/emerald/icons/chesto_berry.png",
+        "choice-band": "assets/bag/emerald/icons/choice_band.png",
+        "claw-fossil": "assets/bag/emerald/icons/claw_fossil--hoenn_fossil.png",
+        "cleanse-tag": "assets/bag/emerald/icons/cleanse_tag.png",
+        "coin-case": "assets/bag/emerald/icons/coin_case.png",
+        "contest-pass": "assets/bag/emerald/icons/contest_pass.png",
+        "cornn-berry": "assets/bag/emerald/icons/cornn_berry.png",
+        "deep-sea-scale": "assets/bag/emerald/icons/deep_sea_scale.png",
+        "deep-sea-tooth": "assets/bag/emerald/icons/deep_sea_tooth.png",
+        "devon-goods": "assets/bag/emerald/icons/devon_goods.png",
+        "devon-scope": "assets/bag/emerald/icons/devon_scope.png",
+        "dire-hit": "assets/bag/emerald/icons/battle_stat_item--dire_hit.png",
+        "dive-ball": "assets/bag/emerald/icons/dive_ball.png",
+        "dome-fossil": "assets/bag/emerald/icons/dome_fossil--kanto_fossil.png",
+        "dowsing-machine": "assets/bag/emerald/icons/itemfinder.png",
+        "dragon-fang": "assets/bag/emerald/icons/dragon_fang.png",
+        "dragon-scale": "assets/bag/emerald/icons/dragon_scale.png",
+        "dream-mail": "assets/bag/emerald/icons/dream_mail.png",
+        "durin-berry": "assets/bag/emerald/icons/durin_berry.png",
+        "elixir": "assets/bag/emerald/icons/ether--elixir.png",
+        "energy-powder": "assets/bag/emerald/icons/powder--energy_powder.png",
+        "energy-root": "assets/bag/emerald/icons/energy_root.png",
+        "enigma-berry": "assets/bag/emerald/icons/enigma_berry.png",
+        "eon-ticket": "assets/bag/emerald/icons/eon_ticket.png",
+        "escape-rope": "assets/bag/emerald/icons/escape_rope.png",
+        "ether": "assets/bag/emerald/icons/ether.png",
+        "everstone": "assets/bag/emerald/icons/everstone.png",
+        "exp-share": "assets/bag/emerald/icons/exp_share.png",
+        "fab-mail": "assets/bag/emerald/icons/fab_mail.png",
+        "fame-checker": "assets/bag/emerald/icons/fame_checker.png",
+        "figy-berry": "assets/bag/emerald/icons/figy_berry.png",
+        "fire-stone": "assets/bag/emerald/icons/fire_stone.png",
+        "fluffy-tail": "assets/bag/emerald/icons/fluffy_tail.png",
+        "focus-band": "assets/bag/emerald/icons/focus_band.png",
+        "fresh-water": "assets/bag/emerald/icons/fresh_water.png",
+        "full-heal": "assets/bag/emerald/icons/full_heal.png",
+        "full-restore": "assets/bag/emerald/icons/large_potion--full_restore.png",
+        "ganlon-berry": "assets/bag/emerald/icons/ganlon_berry.png",
+        "glitter-mail": "assets/bag/emerald/icons/glitter_mail.png",
+        "go-goggles": "assets/bag/emerald/icons/go_goggles.png",
+        "gold-teeth": "assets/bag/emerald/icons/gold_teeth.png",
+        "good-rod": "assets/bag/emerald/icons/good_rod.png",
+        "great-ball": "assets/bag/emerald/icons/great_ball.png",
+        "green-scarf": "assets/bag/emerald/icons/scarf--green_scarf.png",
+        "green-shard": "assets/bag/emerald/icons/shard--green_shard.png",
+        "grepa-berry": "assets/bag/emerald/icons/grepa_berry.png",
+        "guard-spec": "assets/bag/emerald/icons/battle_stat_item--guard_spec.png",
+        "harbor-mail": "assets/bag/emerald/icons/harbor_mail.png",
+        "hard-stone": "assets/bag/emerald/icons/hard_stone.png",
+        "heal-powder": "assets/bag/emerald/icons/powder--heal_powder.png",
+        "heart-scale": "assets/bag/emerald/icons/heart_scale.png",
+        "helix-fossil": "assets/bag/emerald/icons/helix_fossil--kanto_fossil.png",
+        "hm01": "assets/bag/emerald/icons/hm--normal_tm_hm.png",
+        "hm02": "assets/bag/emerald/icons/hm--flying_tm_hm.png",
+        "hm03": "assets/bag/emerald/icons/hm--water_tm_hm.png",
+        "hm04": "assets/bag/emerald/icons/hm--normal_tm_hm.png",
+        "hm05": "assets/bag/emerald/icons/hm--normal_tm_hm.png",
+        "hm06": "assets/bag/emerald/icons/hm--fighting_tm_hm.png",
+        "hm07": "assets/bag/emerald/icons/hm--water_tm_hm.png",
+        "hm08": "assets/bag/emerald/icons/hm--water_tm_hm.png",
+        "hondew-berry": "assets/bag/emerald/icons/hondew_berry.png",
+        "hp-up": "assets/bag/emerald/icons/hp_up.png",
+        "hyper-potion": "assets/bag/emerald/icons/potion--hyper_potion.png",
+        "iapapa-berry": "assets/bag/emerald/icons/iapapa_berry.png",
+        "ice-heal": "assets/bag/emerald/icons/status_heal--ice_heal.png",
+        "iron": "assets/bag/emerald/icons/vitamin--iron.png",
+        "kelpsy-berry": "assets/bag/emerald/icons/kelpsy_berry.png",
+        "kings-rock": "assets/bag/emerald/icons/kings_rock.png",
+        "lansat-berry": "assets/bag/emerald/icons/lansat_berry.png",
+        "lava-cookie": "assets/bag/emerald/icons/lava_cookie--lava_cookie_and_letter.png",
+        "lax-incense": "assets/bag/emerald/icons/lax_incense.png",
+        "leaf-stone": "assets/bag/emerald/icons/leaf_stone.png",
+        "leftovers": "assets/bag/emerald/icons/leftovers.png",
+        "lemonade": "assets/bag/emerald/icons/lemonade.png",
+        "leppa-berry": "assets/bag/emerald/icons/leppa_berry.png",
+        "letter": "assets/bag/emerald/icons/letter--lava_cookie_and_letter.png",
+        "liechi-berry": "assets/bag/emerald/icons/liechi_berry.png",
+        "lift-key": "assets/bag/emerald/icons/lift_key--key.png",
+        "light-ball": "assets/bag/emerald/icons/light_ball.png",
+        "lucky-egg": "assets/bag/emerald/icons/lucky_egg.png",
+        "lucky-punch": "assets/bag/emerald/icons/lucky_punch.png",
+        "lum-berry": "assets/bag/emerald/icons/lum_berry.png",
+        "luxury-ball": "assets/bag/emerald/icons/luxury_ball.png",
+        "mach-bike": "assets/bag/emerald/icons/mach_bike.png",
+        "macho-brace": "assets/bag/emerald/icons/macho_brace.png",
+        "magma-emblem": "assets/bag/emerald/icons/magma_emblem.png",
+        "magnet": "assets/bag/emerald/icons/magnet.png",
+        "mago-berry": "assets/bag/emerald/icons/mago_berry.png",
+        "magost-berry": "assets/bag/emerald/icons/magost_berry.png",
+        "master-ball": "assets/bag/emerald/icons/master_ball.png",
+        "max-elixir": "assets/bag/emerald/icons/ether--max_elixir.png",
+        "max-ether": "assets/bag/emerald/icons/ether--max_ether.png",
+        "max-potion": "assets/bag/emerald/icons/large_potion--max_potion.png",
+        "max-repel": "assets/bag/emerald/icons/repel--max_repel.png",
+        "max-revive": "assets/bag/emerald/icons/max_revive--revive.png",
+        "mech-mail": "assets/bag/emerald/icons/mech_mail.png",
+        "mental-herb": "assets/bag/emerald/icons/in_battle_herb--mental_herb.png",
+        "metal-coat": "assets/bag/emerald/icons/metal_coat.png",
+        "metal-powder": "assets/bag/emerald/icons/metal_powder.png",
+        "meteorite": "assets/bag/emerald/icons/meteorite.png",
+        "miracle-seed": "assets/bag/emerald/icons/miracle_seed.png",
+        "moomoo-milk": "assets/bag/emerald/icons/moomoo_milk.png",
+        "moon-stone": "assets/bag/emerald/icons/moon_stone.png",
+        "mystic-water": "assets/bag/emerald/icons/mystic_water.png",
+        "mysticticket": "assets/bag/emerald/icons/mystic_ticket.png",
+        "nanab-berry": "assets/bag/emerald/icons/nanab_berry.png",
+        "nest-ball": "assets/bag/emerald/icons/nest_ball.png",
+        "net-ball": "assets/bag/emerald/icons/net_ball.png",
+        "never-melt-ice": "assets/bag/emerald/icons/never_melt_ice.png",
+        "nomel-berry": "assets/bag/emerald/icons/nomel_berry.png",
+        "none": "assets/bag/emerald/icons/question_mark.png",
+        "nugget": "assets/bag/emerald/icons/nugget.png",
+        "oaks-parcel": "assets/bag/emerald/icons/oaks_parcel.png",
+        "old-amber": "assets/bag/emerald/icons/old_amber.png",
+        "old-rod": "assets/bag/emerald/icons/old_rod.png",
+        "old-sea-map": "assets/bag/emerald/icons/old_sea_map.png",
+        "oran-berry": "assets/bag/emerald/icons/oran_berry.png",
+        "orange-mail": "assets/bag/emerald/icons/orange_mail.png",
+        "pamtre-berry": "assets/bag/emerald/icons/pamtre_berry.png",
+        "paralyze-heal": "assets/bag/emerald/icons/status_heal--paralyze_heal.png",
+        "pearl": "assets/bag/emerald/icons/pearl.png",
+        "pecha-berry": "assets/bag/emerald/icons/pecha_berry.png",
+        "persim-berry": "assets/bag/emerald/icons/persim_berry.png",
+        "petaya-berry": "assets/bag/emerald/icons/petaya_berry.png",
+        "pinap-berry": "assets/bag/emerald/icons/pinap_berry.png",
+        "pink-scarf": "assets/bag/emerald/icons/scarf--pink_scarf.png",
+        "poison-barb": "assets/bag/emerald/icons/poison_barb.png",
+        "poke-ball": "assets/bag/emerald/icons/poke_ball.png",
+        "poke-doll": "assets/bag/emerald/icons/poke_doll.png",
+        "poke-flute": "assets/bag/emerald/icons/poke_flute.png",
+        "pokeblock-case": "assets/bag/emerald/icons/pokeblock_case.png",
+        "pomeg-berry": "assets/bag/emerald/icons/pomeg_berry.png",
+        "potion": "assets/bag/emerald/icons/potion.png",
+        "powder-jar": "assets/bag/emerald/icons/powder_jar.png",
+        "pp-max": "assets/bag/emerald/icons/pp_max.png",
+        "pp-up": "assets/bag/emerald/icons/pp_up.png",
+        "premier-ball": "assets/bag/emerald/icons/premier_ball--luxury_ball.png",
+        "protein": "assets/bag/emerald/icons/vitamin--protein.png",
+        "qualot-berry": "assets/bag/emerald/icons/qualot_berry.png",
+        "quick-claw": "assets/bag/emerald/icons/quick_claw.png",
+        "rabuta-berry": "assets/bag/emerald/icons/rabuta_berry.png",
+        "rainbow-pass": "assets/bag/emerald/icons/rainbow_pass.png",
+        "rare-candy": "assets/bag/emerald/icons/rare_candy.png",
+        "rawst-berry": "assets/bag/emerald/icons/rawst_berry.png",
+        "razz-berry": "assets/bag/emerald/icons/razz_berry.png",
+        "red-flute": "assets/bag/emerald/icons/flute--red_flute.png",
+        "red-orb": "assets/bag/emerald/icons/orb--red_orb.png",
+        "red-scarf": "assets/bag/emerald/icons/scarf--red_scarf.png",
+        "red-shard": "assets/bag/emerald/icons/shard--red_shard.png",
+        "repeat-ball": "assets/bag/emerald/icons/repeat_ball.png",
+        "repel": "assets/bag/emerald/icons/repel.png",
+        "retro-mail": "assets/bag/emerald/icons/retro_mail.png",
+        "revival-herb": "assets/bag/emerald/icons/revival_herb.png",
+        "revive": "assets/bag/emerald/icons/revive.png",
+        "rm-1-key": "assets/bag/emerald/icons/room1_key--key.png",
+        "rm-2-key": "assets/bag/emerald/icons/room2_key--key.png",
+        "rm-4-key": "assets/bag/emerald/icons/room4_key--key.png",
+        "rm-6-key": "assets/bag/emerald/icons/room6_key--key.png",
+        "root-fossil": "assets/bag/emerald/icons/root_fossil--hoenn_fossil.png",
+        "ruby": "assets/bag/emerald/icons/gem--ruby.png",
+        "sacred-ash": "assets/bag/emerald/icons/sacred_ash.png",
+        "safari-ball": "assets/bag/emerald/icons/safari_ball.png",
+        "salac-berry": "assets/bag/emerald/icons/salac_berry.png",
+        "sapphire": "assets/bag/emerald/icons/gem--sapphire.png",
+        "scanner": "assets/bag/emerald/icons/scanner.png",
+        "scope-lens": "assets/bag/emerald/icons/scope_lens.png",
+        "sea-incense": "assets/bag/emerald/icons/sea_incense.png",
+        "secret-key": "assets/bag/emerald/icons/secret_key.png",
+        "shadow-mail": "assets/bag/emerald/icons/shadow_mail.png",
+        "sharp-beak": "assets/bag/emerald/icons/sharp_beak.png",
+        "shell-bell": "assets/bag/emerald/icons/shell_bell--shell.png",
+        "shoal-salt": "assets/bag/emerald/icons/powder--shoal_salt.png",
+        "shoal-shell": "assets/bag/emerald/icons/shoal_shell--shell.png",
+        "silk-scarf": "assets/bag/emerald/icons/silk_scarf.png",
+        "silph-scope": "assets/bag/emerald/icons/silph_scope.png",
+        "silver-powder": "assets/bag/emerald/icons/silver_powder.png",
+        "sitrus-berry": "assets/bag/emerald/icons/sitrus_berry.png",
+        "smoke-ball": "assets/bag/emerald/icons/smoke_ball.png",
+        "soda-pop": "assets/bag/emerald/icons/soda_pop.png",
+        "soft-sand": "assets/bag/emerald/icons/soft_sand.png",
+        "soot-sack": "assets/bag/emerald/icons/soot_sack.png",
+        "soothe-bell": "assets/bag/emerald/icons/soothe_bell.png",
+        "soul-dew": "assets/bag/emerald/icons/soul_dew.png",
+        "spell-tag": "assets/bag/emerald/icons/spell_tag.png",
+        "spelon-berry": "assets/bag/emerald/icons/spelon_berry.png",
+        "ss-ticket": "assets/bag/emerald/icons/ss_ticket.png",
+        "star-piece": "assets/bag/emerald/icons/star_piece--star.png",
+        "stardust": "assets/bag/emerald/icons/stardust--star.png",
+        "starf-berry": "assets/bag/emerald/icons/starf_berry.png",
+        "stick": "assets/bag/emerald/icons/stick.png",
+        "storage-key": "assets/bag/emerald/icons/storage_key--old_key.png",
+        "sun-stone": "assets/bag/emerald/icons/sun_stone.png",
+        "super-potion": "assets/bag/emerald/icons/potion--super_potion.png",
+        "super-repel": "assets/bag/emerald/icons/repel--super_repel.png",
+        "super-rod": "assets/bag/emerald/icons/super_rod.png",
+        "tamato-berry": "assets/bag/emerald/icons/tamato_berry.png",
+        "tea": "assets/bag/emerald/icons/tea.png",
+        "teachy-tv": "assets/bag/emerald/icons/teachy_tv.png",
+        "thick-club": "assets/bag/emerald/icons/thick_club.png",
+        "thunder-stone": "assets/bag/emerald/icons/thunder_stone.png",
+        "timer-ball": "assets/bag/emerald/icons/timer_ball--repeat_ball.png",
+        "tiny-mushroom": "assets/bag/emerald/icons/tiny_mushroom--mushroom.png",
+        "tm-case": "assets/bag/emerald/icons/tm_case.png",
+        "tm01": "assets/bag/emerald/icons/tm--fighting_tm_hm.png",
+        "tm02": "assets/bag/emerald/icons/tm--dragon_tm_hm.png",
+        "tm03": "assets/bag/emerald/icons/tm--water_tm_hm.png",
+        "tm04": "assets/bag/emerald/icons/tm--psychic_tm_hm.png",
+        "tm05": "assets/bag/emerald/icons/tm--normal_tm_hm.png",
+        "tm06": "assets/bag/emerald/icons/tm--poison_tm_hm.png",
+        "tm07": "assets/bag/emerald/icons/tm--ice_tm_hm.png",
+        "tm08": "assets/bag/emerald/icons/tm--fighting_tm_hm.png",
+        "tm09": "assets/bag/emerald/icons/tm--grass_tm_hm.png",
+        "tm10": "assets/bag/emerald/icons/tm--normal_tm_hm.png",
+        "tm11": "assets/bag/emerald/icons/tm--fire_tm_hm.png",
+        "tm12": "assets/bag/emerald/icons/tm--dark_tm_hm.png",
+        "tm13": "assets/bag/emerald/icons/tm--ice_tm_hm.png",
+        "tm14": "assets/bag/emerald/icons/tm--ice_tm_hm.png",
+        "tm15": "assets/bag/emerald/icons/tm--normal_tm_hm.png",
+        "tm16": "assets/bag/emerald/icons/tm--psychic_tm_hm.png",
+        "tm17": "assets/bag/emerald/icons/tm--normal_tm_hm.png",
+        "tm18": "assets/bag/emerald/icons/tm--water_tm_hm.png",
+        "tm19": "assets/bag/emerald/icons/tm--grass_tm_hm.png",
+        "tm20": "assets/bag/emerald/icons/tm--normal_tm_hm.png",
+        "tm21": "assets/bag/emerald/icons/tm--normal_tm_hm.png",
+        "tm22": "assets/bag/emerald/icons/tm--grass_tm_hm.png",
+        "tm23": "assets/bag/emerald/icons/tm--steel_tm_hm.png",
+        "tm24": "assets/bag/emerald/icons/tm--electric_tm_hm.png",
+        "tm25": "assets/bag/emerald/icons/tm--electric_tm_hm.png",
+        "tm26": "assets/bag/emerald/icons/tm--ground_tm_hm.png",
+        "tm27": "assets/bag/emerald/icons/tm--normal_tm_hm.png",
+        "tm28": "assets/bag/emerald/icons/tm--ground_tm_hm.png",
+        "tm29": "assets/bag/emerald/icons/tm--psychic_tm_hm.png",
+        "tm30": "assets/bag/emerald/icons/tm--ghost_tm_hm.png",
+        "tm31": "assets/bag/emerald/icons/tm--fighting_tm_hm.png",
+        "tm32": "assets/bag/emerald/icons/tm--normal_tm_hm.png",
+        "tm33": "assets/bag/emerald/icons/tm--psychic_tm_hm.png",
+        "tm34": "assets/bag/emerald/icons/tm--electric_tm_hm.png",
+        "tm35": "assets/bag/emerald/icons/tm--fire_tm_hm.png",
+        "tm36": "assets/bag/emerald/icons/tm--poison_tm_hm.png",
+        "tm37": "assets/bag/emerald/icons/tm--rock_tm_hm.png",
+        "tm38": "assets/bag/emerald/icons/tm--fire_tm_hm.png",
+        "tm39": "assets/bag/emerald/icons/tm--rock_tm_hm.png",
+        "tm40": "assets/bag/emerald/icons/tm--flying_tm_hm.png",
+        "tm41": "assets/bag/emerald/icons/tm--dark_tm_hm.png",
+        "tm42": "assets/bag/emerald/icons/tm--normal_tm_hm.png",
+        "tm43": "assets/bag/emerald/icons/tm--normal_tm_hm.png",
+        "tm44": "assets/bag/emerald/icons/tm--psychic_tm_hm.png",
+        "tm45": "assets/bag/emerald/icons/tm--normal_tm_hm.png",
+        "tm46": "assets/bag/emerald/icons/tm--dark_tm_hm.png",
+        "tm47": "assets/bag/emerald/icons/tm--steel_tm_hm.png",
+        "tm48": "assets/bag/emerald/icons/tm--psychic_tm_hm.png",
+        "tm49": "assets/bag/emerald/icons/tm--dark_tm_hm.png",
+        "tm50": "assets/bag/emerald/icons/tm--fire_tm_hm.png",
+        "town-map": "assets/bag/emerald/icons/town_map.png",
+        "tri-pass": "assets/bag/emerald/icons/tri_pass.png",
+        "tropic-mail": "assets/bag/emerald/icons/tropic_mail.png",
+        "twisted-spoon": "assets/bag/emerald/icons/twisted_spoon.png",
+        "ultra-ball": "assets/bag/emerald/icons/ultra_ball.png",
+        "up-grade": "assets/bag/emerald/icons/up_grade.png",
+        "vs-seeker": "assets/bag/emerald/icons/vs_seeker.png",
+        "wailmer-pail": "assets/bag/emerald/icons/wailmer_pail.png",
+        "water-stone": "assets/bag/emerald/icons/water_stone.png",
+        "watmel-berry": "assets/bag/emerald/icons/watmel_berry.png",
+        "wave-mail": "assets/bag/emerald/icons/wave_mail.png",
+        "wepear-berry": "assets/bag/emerald/icons/wepear_berry.png",
+        "white-flute": "assets/bag/emerald/icons/flute--white_flute.png",
+        "white-herb": "assets/bag/emerald/icons/in_battle_herb--white_herb.png",
+        "wiki-berry": "assets/bag/emerald/icons/wiki_berry.png",
+        "wood-mail": "assets/bag/emerald/icons/wood_mail.png",
+        "x-accuracy": "assets/bag/emerald/icons/battle_stat_item--x_accuracy.png",
+        "x-attack": "assets/bag/emerald/icons/battle_stat_item--x_attack.png",
+        "x-defense": "assets/bag/emerald/icons/battle_stat_item--x_defend.png",
+        "x-sp-atk": "assets/bag/emerald/icons/battle_stat_item--x_special.png",
+        "x-speed": "assets/bag/emerald/icons/battle_stat_item--x_speed.png",
+        "yellow-flute": "assets/bag/emerald/icons/flute--yellow_flute.png",
+        "yellow-scarf": "assets/bag/emerald/icons/scarf--yellow_scarf.png",
+        "yellow-shard": "assets/bag/emerald/icons/shard--yellow_shard.png",
+        "zinc": "assets/bag/emerald/icons/vitamin--zinc.png"
+      },
+      "returnIcon": "assets/bag/emerald/icons/return_to_field_arrow.png",
+      "important": [
+        "acro-bike",
+        "auroraticket",
+        "basement-key",
+        "berry-pouch",
+        "bicycle",
+        "bike-voucher",
+        "blue-orb",
+        "card-key",
+        "claw-fossil",
+        "coin-case",
+        "contest-pass",
+        "devon-goods",
+        "devon-scope",
+        "dome-fossil",
+        "dowsing-machine",
+        "eon-ticket",
+        "fame-checker",
+        "go-goggles",
+        "gold-teeth",
+        "good-rod",
+        "helix-fossil",
+        "letter",
+        "lift-key",
+        "mach-bike",
+        "magma-emblem",
+        "meteorite",
+        "mysticticket",
+        "oaks-parcel",
+        "old-amber",
+        "old-rod",
+        "old-sea-map",
+        "poke-flute",
+        "pokeblock-case",
+        "powder-jar",
+        "rainbow-pass",
+        "red-orb",
+        "rm-1-key",
+        "rm-2-key",
+        "rm-4-key",
+        "rm-6-key",
+        "root-fossil",
+        "ruby",
+        "sapphire",
+        "scanner",
+        "secret-key",
+        "silph-scope",
+        "soot-sack",
+        "ss-ticket",
+        "storage-key",
+        "super-rod",
+        "tea",
+        "teachy-tv",
+        "tm-case",
+        "town-map",
+        "tri-pass",
+        "vs-seeker",
+        "wailmer-pail"
+      ],
+      "numbers": {
+        "cheri-berry": 1,
+        "chesto-berry": 2,
+        "pecha-berry": 3,
+        "rawst-berry": 4,
+        "aspear-berry": 5,
+        "leppa-berry": 6,
+        "oran-berry": 7,
+        "persim-berry": 8,
+        "lum-berry": 9,
+        "sitrus-berry": 10,
+        "figy-berry": 11,
+        "wiki-berry": 12,
+        "mago-berry": 13,
+        "aguav-berry": 14,
+        "iapapa-berry": 15,
+        "razz-berry": 16,
+        "bluk-berry": 17,
+        "nanab-berry": 18,
+        "wepear-berry": 19,
+        "pinap-berry": 20,
+        "pomeg-berry": 21,
+        "kelpsy-berry": 22,
+        "qualot-berry": 23,
+        "hondew-berry": 24,
+        "grepa-berry": 25,
+        "tamato-berry": 26,
+        "cornn-berry": 27,
+        "magost-berry": 28,
+        "rabuta-berry": 29,
+        "nomel-berry": 30,
+        "spelon-berry": 31,
+        "pamtre-berry": 32,
+        "watmel-berry": 33,
+        "durin-berry": 34,
+        "belue-berry": 35,
+        "liechi-berry": 36,
+        "ganlon-berry": 37,
+        "salac-berry": 38,
+        "petaya-berry": 39,
+        "apicot-berry": 40,
+        "lansat-berry": 41,
+        "starf-berry": 42,
+        "enigma-berry": 43,
+        "tm01": 1,
+        "tm02": 2,
+        "tm03": 3,
+        "tm04": 4,
+        "tm05": 5,
+        "tm06": 6,
+        "tm07": 7,
+        "tm08": 8,
+        "tm09": 9,
+        "tm10": 10,
+        "tm11": 11,
+        "tm12": 12,
+        "tm13": 13,
+        "tm14": 14,
+        "tm15": 15,
+        "tm16": 16,
+        "tm17": 17,
+        "tm18": 18,
+        "tm19": 19,
+        "tm20": 20,
+        "tm21": 21,
+        "tm22": 22,
+        "tm23": 23,
+        "tm24": 24,
+        "tm25": 25,
+        "tm26": 26,
+        "tm27": 27,
+        "tm28": 28,
+        "tm29": 29,
+        "tm30": 30,
+        "tm31": 31,
+        "tm32": 32,
+        "tm33": 33,
+        "tm34": 34,
+        "tm35": 35,
+        "tm36": 36,
+        "tm37": 37,
+        "tm38": 38,
+        "tm39": 39,
+        "tm40": 40,
+        "tm41": 41,
+        "tm42": 42,
+        "tm43": 43,
+        "tm44": 44,
+        "tm45": 45,
+        "tm46": 46,
+        "tm47": 47,
+        "tm48": 48,
+        "tm49": 49,
+        "tm50": 50,
+        "hm01": 1,
+        "hm02": 2,
+        "hm03": 3,
+        "hm04": 4,
+        "hm05": 5,
+        "hm06": 6,
+        "hm07": 7,
+        "hm08": 8
+      },
+      "hms": [
+        "hm01",
+        "hm02",
+        "hm03",
+        "hm04",
+        "hm05",
+        "hm06",
+        "hm07",
+        "hm08"
+      ],
+      "moneyBox": {
+        "frame": "assets/bag/emerald/money-frame.png",
+        "palette": [
+          [
+            255,
+            255,
+            255
+          ],
+          [
+            255,
+            255,
+            255
+          ],
+          [
+            98,
+            98,
+            98
+          ],
+          [
+            213,
+            213,
+            205
+          ],
+          [
+            230,
+            8,
+            8
+          ],
+          [
+            255,
+            189,
+            115
+          ],
+          [
+            32,
+            156,
+            8
+          ],
+          [
+            148,
+            246,
+            148
+          ],
+          [
+            49,
+            82,
+            205
+          ],
+          [
+            164,
+            197,
+            246
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "label": "assets/bag/emerald/money-label.png"
+      }
+    }
+  }
+}

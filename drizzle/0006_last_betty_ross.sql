@@ -1,0 +1,1 @@
+ALTER TABLE `trainers` ADD `clock_offset` integer;

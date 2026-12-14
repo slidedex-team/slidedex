@@ -1,0 +1,85 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { loadConfig } from "./config/env.js";
+import { paths } from "./shared/paths.js";
+import { buildButtons, buildCommands } from "./commands/index.js";
+import { CommandRegistry } from "./core/commands/CommandRegistry.js";
+import { openDatabase } from "./db/client.js";
+import { BagRepository } from "./db/repositories/BagRepository.js";
+import { BattleRepository } from "./db/repositories/BattleRepository.js";
+import { TeamBattleRepository } from "./db/repositories/TeamBattleRepository.js";
+import { GuildSettingsRepository } from "./db/repositories/GuildSettingsRepository.js";
+import { PokemonRepository } from "./db/repositories/PokemonRepository.js";
+import { TrainerRepository } from "./db/repositories/TrainerRepository.js";
+import type { Container } from "./core/container.js";
+import { registerEvents } from "./core/events/index.js";
+import { createLogger } from "./core/logger.js";
+import { SlideDexClient } from "./core/SlideDexClient.js";
+import { EmojiRegistry } from "./modules/emojis/EmojiRegistry.js";
+import { GameData } from "./modules/gamedata/GameData.js";
+import { Translations } from "./modules/i18n/Translations.js";
+import { Permissions } from "./modules/permissions/Permissions.js";
+import { SpawnService } from "./modules/spawns/SpawnService.js";
+import { SpriteRenderer } from "./modules/sprites/SpriteRenderer.js";
+import { SpriteRepository } from "./modules/sprites/SpriteRepository.js";
+import { TrainerService } from "./modules/trainers/TrainerService.js";
+
+async function main() {
+  const config = loadConfig();
+  const logger = createLogger(config.logLevel);
+
+  if (!existsSync(path.join(paths.assets, "pokemon")) || !existsSync(path.join(paths.assets, "battle"))) {
+    logger.warn("Os gráficos do jogo ainda não foram gerados (pasta assets/). Rode `npm run assets` uma vez; até lá o bot responde só com texto.");
+  }
+
+  const db = await openDatabase(config.databaseUrl);
+  const gameData = await GameData.load();
+  const trainers = new TrainerRepository(db);
+  const pokemon = new PokemonRepository(db);
+  const bag = new BagRepository(db);
+  const container: Container = {
+    config,
+    logger,
+    gameData,
+    trainers,
+    pokemon,
+    bag,
+    battles: new BattleRepository(db),
+    teamBattles: new TeamBattleRepository(db),
+    game: new TrainerService(gameData, trainers, pokemon, bag),
+    guildSettings: new GuildSettingsRepository(db),
+    spawns: new SpawnService(gameData),
+    permissions: new Permissions(config.ownerIds),
+    emojis: await EmojiRegistry.load(),
+    text: await Translations.load(),
+    sprites: await SpriteRepository.load(),
+    spriteRenderer: new SpriteRenderer({ scale: 3 }),
+  };
+
+  const client = new SlideDexClient(container, new CommandRegistry(buildCommands()), buildButtons());
+  registerEvents(client);
+
+  const shutdown = async (signal: string) => {
+    logger.info(`Recebi ${signal}, desligando...`);
+    await client.destroy();
+    process.exit(0);
+  };
+  process.once("SIGINT", () => void shutdown("SIGINT"));
+  process.once("SIGTERM", () => void shutdown("SIGTERM"));
+
+  try {
+    await client.login(config.discord.token);
+  } catch (error) {
+    if (error instanceof Error && /disallowed intents/i.test(error.message)) {
+      logger.error(
+        'O Discord recusou o intent "Message Content". Ative em https://discord.com/developers/applications > seu app > Bot > Privileged Gateway Intents > MESSAGE CONTENT INTENT.',
+      );
+    }
+    throw error;
+  }
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

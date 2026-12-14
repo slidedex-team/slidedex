@@ -1,0 +1,1 @@
+ALTER TABLE `trainers` ADD `gender` text DEFAULT 'male' NOT NULL;

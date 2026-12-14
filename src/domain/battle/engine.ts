@@ -1,0 +1,522 @@
+import type { PokemonInstance } from "../pokemon/types.js";
+import { chooseWildMove, executeMove, hasUsableMove, whoStrikesFirst } from "./actions.js";
+import { currentHp, hasType } from "./combatant.js";
+import { BattleCore } from "./core.js";
+import { requireMove, STRUGGLE, type BattleDataSource } from "./data.js";
+import { awardExperience } from "./experience.js";
+import { itemHasEffect, itemKind, itemNeedsMove, throwBall, useItemEffect } from "./items.js";
+import { randomSeed } from "./rng.js";
+import {
+  freshSide,
+  freshVolatile,
+  opposite,
+  type BattleState,
+  type QueuedAction,
+} from "./state.js";
+import type { BattleAction, BattleEvent, BattleOutcome, Side, TurnResult, WildBattleInput } from "./types.js";
+import { battlerView, buildView, displayName } from "./view.js";
+import { battleMoves, hasSubstitute } from "./battlemon.js";
+import { beginTurn, onSwitchIn } from "./effects/copy.js";
+import { spikesOnSwitchIn } from "./effects/spikes.js";
+import { runEndTurn } from "./end-turn.js";
+import { battleWonRewards } from "./rewards.js";
+import { afterActionEffects, battleStartEffects, switchInEffects } from "./abilities.js";
+import { choiceAllowsAnyMove, choiceLockedMove } from "./held-items.js";
+import {
+  clearFuryCutterDestinyBondGrudge,
+  clearRageStatuses,
+  encoredSlotOf,
+  isRooted,
+  lockedAction,
+  onPlayerSwitchIn,
+  runLateEndTurn,
+  selectionBlock,
+} from "./effects/multiturn.js";
+
+export class BattleError extends Error {
+  override name = "BattleError";
+}
+
+const SIDES = ["player", "foe"] as const;
+
+export interface WildBattleStart {
+  battle: WildBattle;
+  result: TurnResult;
+}
+
+export class WildBattle {
+  private constructor(
+    private readonly data: BattleDataSource,
+    private readonly state: BattleState,
+  ) {}
+
+  static start(data: BattleDataSource, input: WildBattleInput): WildBattleStart {
+    const battle = new WildBattle(data, createState(data, input));
+    return { battle, result: battle.begin() };
+  }
+
+  static restore(data: BattleDataSource, serialized: string): WildBattle {
+    const state = JSON.parse(serialized) as BattleState;
+    if (state.version !== 1) throw new BattleError(`Versão de batalha não suportada: ${String(state.version)}`);
+    return new WildBattle(data, state);
+  }
+
+  serialize(): string {
+    return JSON.stringify(this.state);
+  }
+
+  view() {
+    return buildView(this.data, this.state);
+  }
+
+  get awaiting(): BattleState["awaiting"] {
+    return this.state.awaiting;
+  }
+
+  get outcome(): BattleOutcome | null {
+    return this.state.outcome;
+  }
+
+  submit(action: BattleAction): TurnResult {
+    this.expect("action");
+    const core = this.core();
+    const queued = lockedAction(core, "player") ?? this.validate(core, action);
+    if (!queued) return this.result(core);
+    this.runTurn(core, queued);
+    return this.result(core);
+  }
+
+  private runTurn(core: BattleCore, queued: QueuedAction): void {
+    const foe = chooseWildMove(core);
+    const foeAction: QueuedAction = { side: "foe", kind: "move", slot: foe.slot, move: foe.move.name };
+    const priorities = {
+      player: queued.kind === "move" ? requireMove(this.data, queued.move).priority : 0,
+      foe: foe.move.priority,
+    };
+    let order: QueuedAction[] = [queued, foeAction];
+    if (queued.kind === "move" && whoStrikesFirst(core, this.state.randomTurnNumber, priorities) !== 0) order = [foeAction, queued];
+    this.state.progress = { actions: order, next: 0, priorities, phase: "actions" };
+    beginTurn(core);
+    clearRageStatuses(core, order);
+    this.continueTurn(core);
+  }
+
+  chooseSwitch(partyIndex: number): TurnResult {
+    this.expect("switch");
+    const instance = this.state.party[partyIndex];
+    if (!instance) throw new BattleError(`Não há Pokémon no índice ${partyIndex} da equipe.`);
+    const core = this.core();
+    if (currentHp(this.data, instance) === 0) return this.refuse(core, "pokemon-fainted", { partyIndex });
+    if (this.state.batonPass && partyIndex === this.state.active) return this.refuse(core, "already-in-battle", { partyIndex });
+    this.switchIn(core, partyIndex, this.state.batonPass !== null);
+    this.continueTurn(core);
+    return this.result(core);
+  }
+
+  resolveMoveLearn(replaceIndex: number | null): TurnResult {
+    this.expect("move-learn");
+    const core = this.core();
+    const pending = this.state.pendingMoves[0]!;
+    const instance = this.state.party[pending.partyIndex]!;
+    if (replaceIndex === null) {
+      core.message("move-not-learned", { partyIndex: pending.partyIndex, move: pending.move });
+    } else {
+      const slot = instance.moves[replaceIndex];
+      if (!slot) throw new BattleError(`Golpe ${replaceIndex} não existe.`);
+      const move = requireMove(this.data, pending.move);
+      instance.moves[replaceIndex] = { move: move.name, pp: move.pp, ppUps: 0 };
+      core.emit({ type: "move-learned", partyIndex: pending.partyIndex, move: move.name, replaced: slot.move });
+    }
+    this.state.pendingMoves.shift();
+    if (this.state.pendingMoves.length === 0) this.state.awaiting = this.state.outcome ? "finished" : "action";
+    return this.result(core);
+  }
+
+  private begin(): TurnResult {
+    const core = this.core();
+    const state = this.state;
+    core.emit({ type: "battle-start", foe: battlerView(this.data, state, "foe") });
+    core.emit({ type: "send-out", side: "player", partyIndex: state.active, name: displayName(this.data, core.instance("player")) });
+    state.party.forEach((instance, index) => {
+      if (instance.status === "sleep") state.sleepTurns.party[index] = (core.random() & 3) + 2;
+    });
+    if (state.wild.status === "sleep") state.sleepTurns.foe = (core.random() & 3) + 2;
+    state.randomTurnNumber = core.random();
+    const order: Side[] = whoStrikesFirst(core, state.randomTurnNumber, { player: 0, foe: 0 }) ? ["foe", "player"] : ["player", "foe"];
+    battleStartEffects(core, order);
+    state.randomTurnNumber = core.random();
+    state.started = true;
+    return this.result(core);
+  }
+
+  private core(): BattleCore {
+    const core = new BattleCore(this.data, this.state);
+    for (const side of SIDES) if (core.isFainted(side)) core.fainted.add(side);
+    return core;
+  }
+
+  private expect(awaiting: BattleState["awaiting"]): void {
+    if (!this.state.started) throw new BattleError("A batalha ainda não começou.");
+    if (this.state.awaiting !== awaiting) {
+      throw new BattleError(`A batalha está esperando "${this.state.awaiting}", não "${awaiting}".`);
+    }
+  }
+
+  private refuse(core: BattleCore, key: string, params?: Record<string, string | number>): TurnResult {
+    core.message(key, params);
+    return this.result(core);
+  }
+
+  private result(core: BattleCore): TurnResult {
+    const result: TurnResult = {
+      events: core.events as BattleEvent[],
+      view: buildView(this.data, this.state),
+      consumedItems: { ...this.state.consumed },
+      party: structuredClone(this.state.party),
+    };
+    if (this.state.outcome) result.outcome = structuredClone(this.state.outcome);
+    return result;
+  }
+
+  private validate(core: BattleCore, action: BattleAction): QueuedAction | null {
+    const state = this.state;
+    switch (action.type) {
+      case "move": {
+        const slot = battleMoves(this.data, state, "player")[action.moveIndex];
+        if (!slot) throw new BattleError(`Golpe ${action.moveIndex} não existe.`);
+        if (!choiceAllowsAnyMove(core, "player")) return { side: "player", kind: "move", slot: null, move: STRUGGLE };
+        const choiced = choiceLockedMove(core, "player", slot.move);
+        if (choiced) {
+          core.message("choice-locked", { item: core.instance("player").heldItem ?? "choice-band", move: choiced });
+          return null;
+        }
+        if (!hasUsableMove(core, "player")) return { side: "player", kind: "move", slot: null, move: STRUGGLE };
+        const encored = encoredSlotOf(this.data, state, "player");
+        if (encored !== null) return { side: "player", kind: "move", slot: encored, move: battleMoves(this.data, state, "player")[encored]!.move };
+        const blocked = selectionBlock(this.data, state, "player", action.moveIndex);
+        if (blocked) {
+          core.message(blocked.key, blocked.params);
+          return null;
+        }
+        if (slot.pp === 0) {
+          core.message("no-pp-left", { move: slot.move });
+          return null;
+        }
+        return { side: "player", kind: "move", slot: action.moveIndex, move: slot.move };
+      }
+      case "switch": {
+        const target = state.party[action.partyIndex];
+        if (!target) throw new BattleError(`Não há Pokémon no índice ${action.partyIndex} da equipe.`);
+        if (action.partyIndex === state.active) {
+          core.message("already-in-battle", { partyIndex: action.partyIndex });
+          return null;
+        }
+        if (currentHp(this.data, target) === 0) {
+          core.message("pokemon-fainted", { partyIndex: action.partyIndex });
+          return null;
+        }
+        const trap = this.switchTrap(core);
+        if (trap) {
+          if (trap !== "wrap") core.emit({ type: "ability", side: "foe", ability: trap, message: "prevents-escape" });
+          core.message("cant-switch");
+          return null;
+        }
+        return { side: "player", kind: "switch", partyIndex: action.partyIndex };
+      }
+      case "item":
+        return this.validateItem(core, action);
+      case "run": {
+        const check = core.escapeCheck("player");
+        if (check.result === "forbidden") {
+          core.message("cant-escape");
+          return null;
+        }
+        if (check.result === "failure") {
+          if (check.ability) core.emit({ type: "ability", side: check.side, ability: check.ability, message: "prevents-escape" });
+          core.message("cant-escape");
+          return null;
+        }
+        return { side: "player", kind: "run" };
+      }
+    }
+  }
+
+  private validateItem(core: BattleCore, action: Extract<BattleAction, { type: "item" }>): QueuedAction | null {
+    const state = this.state;
+    if ((state.bag[action.item] ?? 0) < 1) {
+      core.message("no-item", { item: action.item });
+      return null;
+    }
+    const kind = itemKind(action.item);
+    if (kind === "unusable") {
+      core.message("item-not-usable", { item: action.item });
+      return null;
+    }
+    if (kind === "ball" || kind === "escape") {
+      return { side: "player", kind: "item", item: action.item, partyIndex: null, moveIndex: null };
+    }
+    const partyIndex = kind === "battler" ? state.active : (action.partyIndex ?? state.active);
+    const instance = state.party[partyIndex];
+    if (!instance) throw new BattleError(`Não há Pokémon no índice ${partyIndex} da equipe.`);
+    let moveIndex: number | null = null;
+    if (itemNeedsMove(action.item)) {
+      if (action.moveIndex === undefined || !instance.moves[action.moveIndex]) {
+        throw new BattleError(`O item "${action.item}" precisa de um golpe válido.`);
+      }
+      moveIndex = action.moveIndex;
+    }
+    if (!itemHasEffect(core, action.item, { partyIndex, moveIndex })) {
+      core.message("item-no-effect", { item: action.item });
+      return null;
+    }
+    return { side: "player", kind: "item", item: action.item, partyIndex, moveIndex };
+  }
+
+  private switchTrap(core: BattleCore): string | null {
+    const mon = core.combatant("player");
+    const foe = core.combatant("foe");
+    if (foe.ability === "shadow-tag") return "shadow-tag";
+    if (foe.ability === "arena-trap" && mon.ability !== "levitate" && !hasType(mon, "flying")) return "arena-trap";
+    if (foe.ability === "magnet-pull" && hasType(mon, "steel")) return "magnet-pull";
+    if (mon.volatile.wrap || mon.volatile.trappedBy || isRooted(this.state, "player")) return "wrap";
+    return null;
+  }
+
+  private continueTurn(core: BattleCore): void {
+    const state = this.state;
+    const progress = state.progress;
+    if (!progress) return;
+    core.turnOrder = progress.actions.map((action) => action.side);
+
+    while (progress.phase === "actions" && progress.next < progress.actions.length) {
+      const index = progress.next++;
+      const action = progress.actions[index]!;
+      core.currentAction = index;
+      if (action.skipped || core.isFainted(action.side)) continue;
+      this.runAction(core, action);
+      if (state.outcome) return this.finish(state.outcome);
+      afterActionEffects(core);
+      if (this.handleFaints(core)) return;
+      if (state.batonPass) {
+        state.awaiting = "switch";
+        return;
+      }
+    }
+
+    if (progress.phase === "actions") {
+      progress.phase = "end-turn";
+      this.endTurn(core);
+      progress.phase = "cleanup";
+    }
+
+    if (this.handleFaints(core)) return;
+    if (runLateEndTurn(core, () => this.handleFaints(core))) return;
+    for (const side of SIDES) {
+      const volatile = state.volatile[side];
+      volatile.flinched = false;
+      volatile.protected = false;
+      volatile.endured = false;
+      if (volatile.firstTurn > 0) volatile.firstTurn--;
+    }
+    state.turn++;
+    state.progress = null;
+    state.awaiting = "action";
+    state.randomTurnNumber = core.random();
+  }
+
+  private runAction(core: BattleCore, action: QueuedAction): void {
+    switch (action.kind) {
+      case "move":
+        executeMove(core, action.side, { slot: action.slot, move: requireMove(this.data, action.move) });
+        return;
+      case "switch":
+        this.switchIn(core, action.partyIndex, true);
+        return;
+      case "item":
+        this.useItem(core, action);
+        return;
+      case "run":
+        this.tryRun(core);
+        return;
+    }
+  }
+
+  private handleFaints(core: BattleCore): boolean {
+    const state = this.state;
+    if (core.isFainted("foe")) {
+      core.checkFaint("foe");
+      awardExperience(core);
+      if (!this.anyAlive()) {
+        this.finish({ type: "blackout" });
+        return true;
+      }
+      const { money } = battleWonRewards(core);
+      this.finish(money > 0 ? { type: "foe-fainted", money } : { type: "foe-fainted" });
+      return true;
+    }
+    if (core.isFainted("player")) {
+      core.checkFaint("player");
+      if (!this.anyAlive()) {
+        this.finish({ type: "blackout" });
+        return true;
+      }
+      const progress = state.progress;
+      if (progress) {
+        for (let i = progress.next; i < progress.actions.length; i++) {
+          const action = progress.actions[i]!;
+          if (action.side === "player") action.skipped = true;
+        }
+      }
+      state.awaiting = "switch";
+      return true;
+    }
+    return false;
+  }
+
+  private anyAlive(): boolean {
+    return this.state.party.some((instance) => currentHp(this.data, instance) > 0);
+  }
+
+  private finish(outcome: BattleOutcome): void {
+    const state = this.state;
+    state.outcome = outcome;
+    state.progress = null;
+    state.awaiting = state.pendingMoves.length > 0 ? "move-learn" : "finished";
+  }
+
+  private switchIn(core: BattleCore, partyIndex: number, voluntary: boolean): void {
+    const state = this.state;
+    if (voluntary) {
+      const out = core.combatant("player");
+      core.emit({ type: "withdraw", side: "player", partyIndex: state.active, name: displayName(this.data, out.instance) });
+      if (out.ability === "natural-cure" && out.instance.status) {
+        core.emit({ type: "ability", side: "player", ability: "natural-cure" });
+        core.cureStatus("player");
+      }
+    }
+    if (state.volatile.foe.wrap?.by === "player") state.volatile.foe.wrap = null;
+    if (state.volatile.foe.trappedBy === "player") state.volatile.foe.trappedBy = null;
+    if (state.volatile.foe.infatuatedWith === "player") state.volatile.foe.infatuatedWith = null;
+    if (!state.batonPass) onPlayerSwitchIn(core);
+    state.active = partyIndex;
+    const previous = state.volatile.player;
+    state.volatile.player = freshVolatile();
+    onSwitchIn(core, "player", previous);
+    core.fainted.delete("player");
+    if (!state.participants.includes(partyIndex)) state.participants.push(partyIndex);
+    core.emit({ type: "send-out", side: "player", partyIndex, name: displayName(this.data, core.instance("player")) });
+    spikesOnSwitchIn(core, "player");
+    this.switchInAbility(core, "player");
+  }
+
+  private switchInAbility(core: BattleCore, side: Side): void {
+    switchInEffects(core, side, this.state.started);
+  }
+
+  private useItem(core: BattleCore, action: Extract<QueuedAction, { kind: "item" }>): void {
+    const state = this.state;
+    const remaining = (state.bag[action.item] ?? 0) - 1;
+    if (remaining > 0) state.bag[action.item] = remaining;
+    else delete state.bag[action.item];
+    state.consumed[action.item] = (state.consumed[action.item] ?? 0) + 1;
+    clearFuryCutterDestinyBondGrudge(core, "player");
+    core.emit({ type: "item-used", item: action.item, partyIndex: action.partyIndex });
+
+    const kind = itemKind(action.item);
+    if (kind === "ball") {
+      const result = throwBall(core, action.item);
+      if (!result.caught) return;
+      const pokemon = state.wild;
+      pokemon.ball = action.item;
+      pokemon.hp = currentHp(this.data, pokemon);
+      if (state.playerOtId !== null) pokemon.otId = state.playerOtId;
+      state.outcome = { type: "caught", pokemon: structuredClone(pokemon), ball: action.item };
+      return;
+    }
+    if (kind === "escape") {
+      core.message("fled-using-item", { item: action.item });
+      state.outcome = { type: "fled" };
+      return;
+    }
+    useItemEffect(core, action.item, { partyIndex: action.partyIndex, moveIndex: action.moveIndex });
+  }
+
+  private tryRun(core: BattleCore): void {
+    const state = this.state;
+    const check = core.escapeCheck("player");
+    let success = false;
+    if (check.item) {
+      core.emit({ type: "held-item", side: "player", item: check.item, message: "fled-using-item" });
+      success = true;
+    } else if (check.ability === "run-away") {
+      core.emit({ type: "ability", side: "player", ability: "run-away" });
+      success = true;
+    } else {
+      const speed = core.combatant("player").stats.speed;
+      const foeSpeed = core.combatant("foe").stats.speed;
+      if (speed < foeSpeed) {
+        const speedVar = (Math.trunc((speed * 128) / foeSpeed) + state.runTries * 30) & 0xff;
+        success = speedVar > (core.random() & 0xff);
+      } else {
+        success = true;
+      }
+      state.runTries++;
+    }
+    if (!success) clearFuryCutterDestinyBondGrudge(core, "player");
+    core.emit({ type: "run", success });
+    if (success) state.outcome = { type: "fled" };
+  }
+
+  private endTurn(core: BattleCore): void {
+    const progress = this.state.progress!;
+    const priorities = { player: progress.priorities.player ?? 0, foe: progress.priorities.foe ?? 0 };
+    const order: Side[] = whoStrikesFirst(core, this.state.randomTurnNumber, priorities) ? ["foe", "player"] : ["player", "foe"];
+    runEndTurn(core, order);
+  }
+}
+
+function createState(data: BattleDataSource, input: WildBattleInput): BattleState {
+  if (input.party.length === 0) throw new BattleError("A equipe está vazia.");
+  const party: PokemonInstance[] = structuredClone(input.party);
+  const wild: PokemonInstance = structuredClone(input.wild);
+  const alive = (instance: PokemonInstance) => currentHp(data, instance) > 0;
+  const active = input.activeIndex ?? party.findIndex(alive);
+  if (active < 0 || !party[active] || !alive(party[active]!)) {
+    throw new BattleError("Nenhum Pokémon da equipe pode lutar.");
+  }
+  if (!alive(wild)) throw new BattleError("O Pokémon selvagem já está desmaiado.");
+  const player = freshVolatile();
+  const foe = freshVolatile();
+  player.firstTurn = 1;
+  foe.firstTurn = 1;
+  return {
+    version: 1,
+    rng: (input.seed ?? randomSeed()) >>> 0,
+    randomTurnNumber: 0,
+    turn: 0,
+    started: false,
+    progress: null,
+    expGiven: false,
+    versionGroup: input.versionGroup,
+    environment: input.environment,
+    playerOtId: input.playerOtId ?? null,
+    wildAlreadyCaught: input.alreadyCaught(wild.species),
+    party,
+    active,
+    wild,
+    bag: { ...input.bag },
+    consumed: {},
+    sleepTurns: { party: party.map(() => 0), foe: 0 },
+    volatile: { player, foe } as BattleState["volatile"],
+    sides: { player: freshSide(), foe: freshSide() },
+    weather: null,
+    participants: [active],
+    runTries: 0,
+    awaiting: "action",
+    pendingMoves: [],
+    outcome: null,
+    usedHeldItems: { player: null, foe: null },
+    knockedOff: { player: [], foe: [] },
+    batonPass: null,
+  };
+}

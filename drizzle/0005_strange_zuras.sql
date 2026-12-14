@@ -1,0 +1,1 @@
+ALTER TABLE `trainers` DROP COLUMN `timezone`;

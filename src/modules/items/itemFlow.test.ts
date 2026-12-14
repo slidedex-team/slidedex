@@ -1,0 +1,70 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { Container } from "../../core/container.js";
+import { openDatabase } from "../../db/client.js";
+import { BagRepository } from "../../db/repositories/BagRepository.js";
+import { BattleRepository } from "../../db/repositories/BattleRepository.js";
+import { PokemonRepository } from "../../db/repositories/PokemonRepository.js";
+import { TrainerRepository } from "../../db/repositories/TrainerRepository.js";
+import { createPokemon } from "../../domain/pokemon/create.js";
+import { seededRng } from "../../domain/pokemon/rng.js";
+import { EmojiRegistry } from "../emojis/EmojiRegistry.js";
+import { GameData } from "../gamedata/GameData.js";
+import { TrainerService } from "../trainers/TrainerService.js";
+import { decideEvolution, decideMove, useItemFromBag } from "./itemFlow.js";
+
+const data = await GameData.load();
+
+async function setup() {
+  const db = await openDatabase("file::memory:");
+  const trainers = new TrainerRepository(db);
+  const pokemon = new PokemonRepository(db);
+  const bag = new BagRepository(db);
+  const game = new TrainerService(data, trainers, pokemon, bag);
+  const container = { gameData: data, trainers, pokemon, bag, game, battles: new BattleRepository(db), emojis: new EmojiRegistry() } as unknown as Container;
+  await game.register("u1", { trainerId: 1, secretId: 2 }, { gender: "male", clockOffset: 0 });
+  return { container, game, bag, pokemon };
+}
+
+const textOf = (payload: { components: unknown[] }) => JSON.stringify(payload.components.map((component) => (component as { toJSON(): unknown }).toJSON()));
+
+test("pedra evolui na hora e gasta o item", async () => {
+  const { container, game, bag, pokemon } = await setup();
+  const eevee = createPokemon(data, { species: 133, level: 20, versionGroup: "firered-leafgreen", otId: 1, shiny: false }, seededRng(3));
+  const { owned } = await game.addPokemon("u1", eevee, null);
+  await bag.add("u1", "water-stone", 1);
+  const payload = await useItemFromBag(container, "u1", "water-stone", 0);
+  assert.match(textOf(payload), /evoluiu para/);
+  assert.equal((await pokemon.findById(owned.id))!.data.species, 134);
+  assert.equal((await bag.get("u1"))["water-stone"], undefined);
+});
+
+test("Potion em Pokémon com HP cheio não tem efeito e não gasta", async () => {
+  const { container, game, bag } = await setup();
+  await game.addPokemon("u1", createPokemon(data, { species: 1, level: 5, versionGroup: "firered-leafgreen", otId: 1, shiny: false }, seededRng(4)), null);
+  const before = (await bag.get("u1")).potion;
+  const payload = await useItemFromBag(container, "u1", "potion", 0);
+  assert.match(textOf(payload), /Não teria nenhum efeito/);
+  assert.equal((await bag.get("u1")).potion, before);
+});
+
+test("Rare Candy: sobe de nível e a evolução pode ser cancelada", async () => {
+  const { container, game, bag, pokemon } = await setup();
+  const rattata = createPokemon(data, { species: 19, level: 19, versionGroup: "firered-leafgreen", otId: 1, shiny: false }, seededRng(5));
+  const { owned } = await game.addPokemon("u1", rattata, null);
+  await bag.add("u1", "rare-candy", 2);
+  let payload = await useItemFromBag(container, "u1", "rare-candy", 0);
+  let text = textOf(payload);
+  for (let guard = 0; text.includes('"learn:'); guard++) {
+    assert.ok(guard < 5);
+    payload = await decideMove(container, "u1", owned.id, -1);
+    text = textOf(payload);
+  }
+  assert.match(text, /está evoluindo/);
+  payload = await decideEvolution(container, "u1", owned.id, false);
+  assert.match(textOf(payload), /parou de evoluir/);
+  const after = (await pokemon.findById(owned.id))!.data;
+  assert.equal(after.level, 20);
+  assert.equal(after.species, 19);
+  assert.equal((await bag.get("u1"))["rare-candy"], 1);
+});

@@ -1,0 +1,38 @@
+import { eq, like } from "drizzle-orm";
+import type { Database } from "../client.js";
+import { teamBattles, type TeamBattleRow } from "../schema.js";
+
+export class TeamBattleRepository {
+  constructor(private readonly db: Database) {}
+
+  async get(id: string): Promise<TeamBattleRow | undefined> {
+    return this.db.query.teamBattles.findFirst({ where: eq(teamBattles.id, id) });
+  }
+
+  /** Sala ou batalha de que o jogador participa (no máximo uma). */
+  async findByUser(userId: string): Promise<TeamBattleRow | undefined> {
+    return this.db.query.teamBattles.findFirst({ where: like(teamBattles.players, `%"userId":"${userId}"%`) });
+  }
+
+  async save(row: TeamBattleRow): Promise<void> {
+    await this.db
+      .insert(teamBattles)
+      .values(row)
+      .onConflictDoUpdate({
+        target: teamBattles.id,
+        set: {
+          channelId: row.channelId,
+          messageId: row.messageId,
+          status: row.status,
+          players: row.players,
+          state: row.state,
+          log: row.log,
+          updatedAt: row.updatedAt,
+        },
+      });
+  }
+
+  async delete(id: string): Promise<void> {
+    await this.db.delete(teamBattles).where(eq(teamBattles.id, id));
+  }
+}

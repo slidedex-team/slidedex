@@ -1,0 +1,185 @@
+import { setPixel, type IndexedImage, type Rgb, type RgbaImage } from "./image.js";
+
+export interface FontFace {
+  image: IndexedImage;
+  widths: number[];
+  cellWidth: number;
+  cellHeight: number;
+  columns: number;
+  glyphHeight: number;
+  maxLetterHeight: number;
+}
+
+export interface TextColors {
+  fg: Rgb;
+  shadow: Rgb;
+  // null = TEXT_COLOR_TRANSPARENT (o glifo não pinta o fundo)
+  bg: Rgb | null;
+}
+
+export type TextToken =
+  | { type: "glyph"; id: number }
+  | { type: "newline" }
+  | { type: "clear-to"; x: number }
+  | { type: "clear"; width: number }
+  | { type: "font"; font: string }
+  | { type: "color"; color: string };
+
+// Caracteres do português que não existem no charset da Gen 3 (charmap.txt): ã/õ perdem o til.
+// Aspas retas viram as tipográficas do jogo, travessões viram hífen. O resto cai na forma sem acento (NFD)
+// e, se ainda faltar, vira espaço.
+export const CHAR_FALLBACKS: Record<string, string> = {
+  ã: "a",
+  õ: "o",
+  Ã: "A",
+  Õ: "O",
+  '"': "”",
+  "–": "-",
+  "—": "-",
+  "´": "’",
+  "`": "‘",
+  "~": "-",
+  "\t": " ",
+  "₽": "¥",
+};
+
+const TOKEN = /\{(LV_2|LV|PK|MN|NO|SPACER|CLEAR_TO (\d+)|FONT ([\w-]+)|COLOR ([\w-]+)|CLEAR (\d+))\}/y;
+
+const SPECIAL: Record<string, number> = { LV: 0x34, LV_2: 0x105, NO: 0x108, PK: 0x53, MN: 0x54, SPACER: 0x77 };
+
+export function resolveChar(char: string, charmap: Record<string, number>): number | undefined {
+  if (char in charmap) return charmap[char];
+  const fallback = CHAR_FALLBACKS[char];
+  if (fallback !== undefined && fallback in charmap) return charmap[fallback];
+  const base = char.normalize("NFD").replace(/\p{Mn}/gu, "");
+  if (base !== char && base in charmap) return charmap[base];
+  return undefined;
+}
+
+// Texto com marcação mínima: \n, {LV_2}, {NO}, {SPACER}, {CLEAR_TO n}, {CLEAR n}, {FONT id}, {COLOR nome}.
+export function encodeText(text: string, charmap: Record<string, number>): TextToken[] {
+  const tokens: TextToken[] = [];
+  let i = 0;
+  while (i < text.length) {
+    if (text[i] === "{") {
+      TOKEN.lastIndex = i;
+      const match = TOKEN.exec(text);
+      if (match) {
+        if (match[2]) tokens.push({ type: "clear-to", x: Number(match[2]) });
+        else if (match[3]) tokens.push({ type: "font", font: match[3] });
+        else if (match[4]) tokens.push({ type: "color", color: match[4] });
+        else if (match[5]) tokens.push({ type: "clear", width: Number(match[5]) });
+        else tokens.push({ type: "glyph", id: SPECIAL[match[1]!]! });
+        i += match[0].length;
+        continue;
+      }
+    }
+    const char = String.fromCodePoint(text.codePointAt(i)!);
+    i += char.length;
+    if (char === "\n") {
+      tokens.push({ type: "newline" });
+      continue;
+    }
+    tokens.push({ type: "glyph", id: resolveChar(char, charmap) ?? charmap[" "] ?? 0 });
+  }
+  return tokens;
+}
+
+export interface DrawTextOptions {
+  fonts: Record<string, FontFace>;
+  font: string;
+  x: number;
+  y: number;
+  colors: TextColors;
+  namedColors?: Record<string, Rgb>;
+  lineSpacing?: number;
+  clip?: { x: number; y: number; width: number; height: number };
+}
+
+function drawGlyph(target: RgbaImage, face: FontFace, id: number, x: number, y: number, colors: TextColors, clip: DrawTextOptions["clip"]): number {
+  const width = face.widths[id] ?? 0;
+  const cellX = (id % face.columns) * face.cellWidth;
+  const cellY = Math.floor(id / face.columns) * face.cellHeight;
+  for (let gy = 0; gy < face.glyphHeight; gy++) {
+    for (let gx = 0; gx < width; gx++) {
+      const px = x + gx;
+      const py = y + gy;
+      if (clip && (px < clip.x || py < clip.y || px >= clip.x + clip.width || py >= clip.y + clip.height)) continue;
+      const value = face.image.indices[(cellY + gy) * face.image.width + cellX + gx]!;
+      // sFontHalfRowOffsets: 1 = cor do texto, 2 = sombra, 0 e 3 = fundo
+      const color = value === 1 ? colors.fg : value === 2 ? colors.shadow : colors.bg;
+      if (color) setPixel(target, px, py, color);
+    }
+  }
+  return width;
+}
+
+// ClearTextSpan: pinta o fundo do trecho pulado (nada quando o fundo é transparente).
+function fillSpan(target: RgbaImage, from: number, to: number, y: number, height: number, bg: Rgb | null, clip: DrawTextOptions["clip"]): void {
+  if (!bg) return;
+  for (let cx = from; cx < to; cx++) {
+    for (let cy = 0; cy < height; cy++) {
+      const inClip = !clip || (cx >= clip.x && cx < clip.x + clip.width && y + cy >= clip.y && y + cy < clip.y + clip.height);
+      if (inClip) setPixel(target, cx, y + cy, bg);
+    }
+  }
+}
+
+// Segue RenderText (text.c): avança só a largura do glifo no alfabeto latino (letterSpacing é ignorado),
+// quebra de linha volta ao x inicial e desce maxLetterHeight + lineSpacing.
+export function drawText(target: RgbaImage, tokens: TextToken[], options: DrawTextOptions): { width: number; height: number } {
+  let face = options.fonts[options.font]!;
+  let colors = options.colors;
+  let x = options.x;
+  let y = options.y;
+  let maxX = x;
+  for (const token of tokens) {
+    switch (token.type) {
+      case "glyph":
+        x += drawGlyph(target, face, token.id, x, y, colors, options.clip);
+        break;
+      case "newline":
+        x = options.x;
+        y += face.maxLetterHeight + (options.lineSpacing ?? 0);
+        break;
+      case "clear-to": {
+        const to = options.x + token.x;
+        if (to > x) {
+          fillSpan(target, x, to, y, face.maxLetterHeight, colors.bg, options.clip);
+          x = to;
+        }
+        break;
+      }
+      case "clear":
+        fillSpan(target, x, x + token.width, y, face.maxLetterHeight, colors.bg, options.clip);
+        x += token.width;
+        break;
+      case "font":
+        face = options.fonts[token.font] ?? face;
+        break;
+      case "color": {
+        const fg = options.namedColors?.[token.color];
+        if (fg) colors = { ...colors, fg };
+        break;
+      }
+    }
+    maxX = Math.max(maxX, x);
+  }
+  return { width: maxX - options.x, height: y - options.y + face.maxLetterHeight };
+}
+
+// GetStringWidth para uma linha (maior linha quando há \n).
+export function measureText(tokens: TextToken[], fonts: Record<string, FontFace>, font: string): number {
+  let face = fonts[font]!;
+  let x = 0;
+  let max = 0;
+  for (const token of tokens) {
+    if (token.type === "glyph") x += face.widths[token.id] ?? 0;
+    else if (token.type === "newline") x = 0;
+    else if (token.type === "clear-to") x = Math.max(x, token.x);
+    else if (token.type === "clear") x += token.width;
+    else if (token.type === "font") face = fonts[token.font] ?? face;
+    max = Math.max(max, x);
+  }
+  return max;
+}

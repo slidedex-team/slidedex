@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-13T20:57:37.660Z",
+  "sources": {
+    "pokeapi": "https://pokeapi.co/api/v2",
+    "pokeemerald": "https://github.com/pret/pokeemerald/tree/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516",
+    "pokefirered": "https://github.com/pret/pokefirered/tree/ce6406d8c2eaf46d543c8a2606de0c3cb1951982"
+  },
+  "counts": {
+    "species": 386,
+    "forms": 6,
+    "moves": 354,
+    "abilities": 77,
+    "items": 309,
+    "evolutions": 184,
+    "machines": 174,
+    "typeMatchups": 110
+  }
+}

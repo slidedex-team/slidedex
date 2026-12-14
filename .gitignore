@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.cache/
+.env
+.env.local
+.env.*.local
+*.log
+storage/
+
+# Gráficos extraídos dos jogos: gerados com npm run assets (não versionados)
+/assets/

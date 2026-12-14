@@ -1,0 +1,310 @@
+{
+  "air-lock": {
+    "en": "Negates weather effects.",
+    "pt": "Anula os efeitos do clima."
+  },
+  "arena-trap": {
+    "en": "Prevents fleeing.",
+    "pt": "Impede a fuga."
+  },
+  "battle-armor": {
+    "en": "Blocks critical hits.",
+    "pt": "Bloqueia acertos críticos."
+  },
+  "blaze": {
+    "en": "Ups FIRE moves in a pinch.",
+    "pt": "Fortalece golpes de Fogo em apuros."
+  },
+  "cacophony": {
+    "en": "Avoids sound-based moves.",
+    "pt": "Evita golpes baseados em som."
+  },
+  "chlorophyll": {
+    "en": "Raises SPEED in sunshine.",
+    "pt": "Aumenta a Velocidade no sol forte."
+  },
+  "clear-body": {
+    "en": "Prevents ability reduction.",
+    "pt": "Impede a redução de atributos."
+  },
+  "cloud-nine": {
+    "en": "Negates weather effects.",
+    "pt": "Anula os efeitos do clima."
+  },
+  "color-change": {
+    "en": "Changes type to foe's move.",
+    "pt": "Muda para o tipo do golpe do oponente."
+  },
+  "compound-eyes": {
+    "en": "Raises accuracy.",
+    "pt": "Aumenta a precisão."
+  },
+  "cute-charm": {
+    "en": "Infatuates on contact.",
+    "pt": "Apaixona com o contato."
+  },
+  "damp": {
+    "en": "Prevents self-destruction.",
+    "pt": "Impede autodestruição."
+  },
+  "drizzle": {
+    "en": "Summons rain in battle.",
+    "pt": "Invoca chuva na batalha."
+  },
+  "drought": {
+    "en": "Summons sunlight in battle.",
+    "pt": "Invoca sol forte na batalha."
+  },
+  "early-bird": {
+    "en": "Awakens quickly from sleep.",
+    "pt": "Acorda rápido do sono."
+  },
+  "effect-spore": {
+    "en": "Leaves spores on contact.",
+    "pt": "Solta esporos com o contato."
+  },
+  "flame-body": {
+    "en": "Burns the foe on contact.",
+    "pt": "Queima o oponente com o contato."
+  },
+  "flash-fire": {
+    "en": "Powers up if hit by fire.",
+    "pt": "Fica mais forte se atingido por fogo."
+  },
+  "forecast": {
+    "en": "Changes with the weather.",
+    "pt": "Muda conforme o clima."
+  },
+  "guts": {
+    "en": "Ups ATTACK if suffering.",
+    "pt": "Aumenta o Ataque se estiver debilitado."
+  },
+  "huge-power": {
+    "en": "Raises ATTACK.",
+    "pt": "Aumenta o Ataque."
+  },
+  "hustle": {
+    "en": "Trades accuracy for power.",
+    "pt": "Troca precisão por poder."
+  },
+  "hyper-cutter": {
+    "en": "Prevents ATTACK reduction.",
+    "pt": "Impede a redução do Ataque."
+  },
+  "illuminate": {
+    "en": "Encounter rate increases.",
+    "pt": "Aumenta a taxa de encontros."
+  },
+  "immunity": {
+    "en": "Prevents poisoning.",
+    "pt": "Impede envenenamento."
+  },
+  "inner-focus": {
+    "en": "Prevents flinching.",
+    "pt": "Impede que hesite."
+  },
+  "insomnia": {
+    "en": "Prevents sleep.",
+    "pt": "Impede o sono."
+  },
+  "intimidate": {
+    "en": "Lowers the foe's ATTACK.",
+    "pt": "Diminui o Ataque do oponente."
+  },
+  "keen-eye": {
+    "en": "Prevents loss of accuracy.",
+    "pt": "Impede a perda de precisão."
+  },
+  "levitate": {
+    "en": "Not hit by GROUND attacks.",
+    "pt": "Não é atingido por ataques do tipo Terrestre."
+  },
+  "lightning-rod": {
+    "en": "Draws electrical moves.",
+    "pt": "Atrai golpes do tipo Elétrico."
+  },
+  "limber": {
+    "en": "Prevents paralysis.",
+    "pt": "Impede paralisia."
+  },
+  "liquid-ooze": {
+    "en": "Draining causes injury.",
+    "pt": "Quem o drena sofre dano."
+  },
+  "magma-armor": {
+    "en": "Prevents freezing.",
+    "pt": "Impede congelamento."
+  },
+  "magnet-pull": {
+    "en": "Traps STEEL-type POKéMON.",
+    "pt": "Prende Pokémon do tipo Aço."
+  },
+  "marvel-scale": {
+    "en": "Ups DEFENSE if suffering.",
+    "pt": "Aumenta a Defesa se estiver debilitado."
+  },
+  "minus": {
+    "en": "Powers up with PLUS.",
+    "pt": "Fica mais forte com Plus."
+  },
+  "natural-cure": {
+    "en": "Heals upon switching out.",
+    "pt": "Cura-se ao sair de campo."
+  },
+  "oblivious": {
+    "en": "Prevents attraction.",
+    "pt": "Impede que se apaixone."
+  },
+  "overgrow": {
+    "en": "Ups GRASS moves in a pinch.",
+    "pt": "Fortalece golpes de Planta em apuros."
+  },
+  "own-tempo": {
+    "en": "Prevents confusion.",
+    "pt": "Impede confusão."
+  },
+  "pickup": {
+    "en": "May pick up items.",
+    "pt": "Pode pegar itens."
+  },
+  "plus": {
+    "en": "Powers up with MINUS.",
+    "pt": "Fica mais forte com Minus."
+  },
+  "poison-point": {
+    "en": "Poisons foe on contact.",
+    "pt": "Envenena o oponente com o contato."
+  },
+  "pressure": {
+    "en": "Raises foe's PP usage.",
+    "pt": "Aumenta o gasto de PP do oponente."
+  },
+  "pure-power": {
+    "en": "Raises ATTACK.",
+    "pt": "Aumenta o Ataque."
+  },
+  "rain-dish": {
+    "en": "Slight HP recovery in rain.",
+    "pt": "Recupera um pouco de PS na chuva."
+  },
+  "rock-head": {
+    "en": "Prevents recoil damage.",
+    "pt": "Impede dano de recuo."
+  },
+  "rough-skin": {
+    "en": "Hurts to touch.",
+    "pt": "Machuca quem toca."
+  },
+  "run-away": {
+    "en": "Makes escaping easier.",
+    "pt": "Facilita a fuga."
+  },
+  "sand-stream": {
+    "en": "Summons a sandstorm.",
+    "pt": "Invoca uma tempestade de areia."
+  },
+  "sand-veil": {
+    "en": "Ups evasion in a sandstorm.",
+    "pt": "Aumenta a evasão na tempestade de areia."
+  },
+  "serene-grace": {
+    "en": "Promotes added effects.",
+    "pt": "Favorece efeitos adicionais."
+  },
+  "shadow-tag": {
+    "en": "Prevents the foe's escape.",
+    "pt": "Impede a fuga do oponente."
+  },
+  "shed-skin": {
+    "en": "Heals the body by shedding.",
+    "pt": "Cura o corpo trocando de pele."
+  },
+  "shell-armor": {
+    "en": "Blocks critical hits.",
+    "pt": "Bloqueia acertos críticos."
+  },
+  "shield-dust": {
+    "en": "Prevents added effects.",
+    "pt": "Impede efeitos adicionais."
+  },
+  "soundproof": {
+    "en": "Avoids sound-based moves.",
+    "pt": "Evita golpes baseados em som."
+  },
+  "speed-boost": {
+    "en": "Gradually boosts SPEED.",
+    "pt": "Aumenta a Velocidade aos poucos."
+  },
+  "static": {
+    "en": "Paralyzes on contact.",
+    "pt": "Paralisa com o contato."
+  },
+  "stench": {
+    "en": "Helps repel wild POKéMON.",
+    "pt": "Ajuda a afastar Pokémon selvagens."
+  },
+  "sticky-hold": {
+    "en": "Prevents item theft.",
+    "pt": "Impede o roubo de itens."
+  },
+  "sturdy": {
+    "en": "Negates 1-hit KO attacks.",
+    "pt": "Anula ataques que nocauteiam com um golpe."
+  },
+  "suction-cups": {
+    "en": "Firmly anchors the body.",
+    "pt": "Ancora o corpo com firmeza."
+  },
+  "swarm": {
+    "en": "Ups BUG moves in a pinch.",
+    "pt": "Fortalece golpes de Inseto em apuros."
+  },
+  "swift-swim": {
+    "en": "Raises SPEED in rain.",
+    "pt": "Aumenta a Velocidade na chuva."
+  },
+  "synchronize": {
+    "en": "Passes on status problems.",
+    "pt": "Transmite problemas de status."
+  },
+  "thick-fat": {
+    "en": "Heat-and-cold protection.",
+    "pt": "Proteção contra calor e frio."
+  },
+  "torrent": {
+    "en": "Ups WATER moves in a pinch.",
+    "pt": "Fortalece golpes de Água em apuros."
+  },
+  "trace": {
+    "en": "Copies special ability.",
+    "pt": "Copia a habilidade especial."
+  },
+  "truant": {
+    "en": "Moves only every two turns.",
+    "pt": "Só age a cada dois turnos."
+  },
+  "vital-spirit": {
+    "en": "Prevents sleep.",
+    "pt": "Impede o sono."
+  },
+  "volt-absorb": {
+    "en": "Turns electricity into HP.",
+    "pt": "Converte eletricidade em PS."
+  },
+  "water-absorb": {
+    "en": "Changes water into HP.",
+    "pt": "Converte água em PS."
+  },
+  "water-veil": {
+    "en": "Prevents burns.",
+    "pt": "Impede queimaduras."
+  },
+  "white-smoke": {
+    "en": "Prevents ability reduction.",
+    "pt": "Impede a redução de atributos."
+  },
+  "wonder-guard": {
+    "en": "“Super effective” hits.",
+    "pt": "Só golpes \"supereficazes\" acertam."
+  }
+}

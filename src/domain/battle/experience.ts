@@ -1,0 +1,124 @@
+import { gainExperience } from "../pokemon/experience.js";
+import { pokemonStats } from "../pokemon/stats.js";
+import { MAX_LEVEL, MAX_MON_MOVES, type PokemonInstance } from "../pokemon/types.js";
+import type { StatBlock } from "../stats.js";
+import { currentHp, maxHpOf, speciesOf } from "./combatant.js";
+import type { BattleCore } from "./core.js";
+import { holdEffectOf } from "./data.js";
+import { adjustFriendship } from "./friendship.js";
+
+export const MAX_TOTAL_EVS = 510;
+export const MAX_PER_STAT_EVS = 255;
+const EV_ORDER = ["hp", "attack", "defense", "speed", "spAttack", "spDefense"] as const;
+
+export interface ExperienceShare {
+  participant: number;
+  expShare: number;
+}
+
+export function baseExperience(expYield: number, level: number): number {
+  return Math.trunc((expYield * level) / 7) & 0xffff;
+}
+
+export function splitExperience(calculated: number, viaSentIn: number, viaExpShare: number): ExperienceShare {
+  if (viaExpShare > 0) {
+    const half = Math.trunc(calculated / 2);
+    return {
+      participant: Math.max(viaSentIn ? Math.trunc(half / viaSentIn) : 0, 1),
+      expShare: Math.max(Math.trunc(half / viaExpShare), 1),
+    };
+  }
+  return { participant: Math.max(viaSentIn ? Math.trunc(calculated / viaSentIn) : 0, 1), expShare: 0 };
+}
+
+export function gainEvs(core: BattleCore, instance: PokemonInstance, yields: StatBlock): Partial<StatBlock> {
+  const machoBrace = holdEffectOf(core.data, instance.heldItem).effect === "MACHO_BRACE";
+  const evs = instance.evs;
+  let total = EV_ORDER.reduce((sum, stat) => sum + evs[stat], 0);
+  const gained: Partial<StatBlock> = {};
+  for (const stat of EV_ORDER) {
+    if (total >= MAX_TOTAL_EVS) break;
+    let increase = yields[stat] * (machoBrace ? 2 : 1);
+    if (total + increase > MAX_TOTAL_EVS) increase = MAX_TOTAL_EVS - total;
+    if (evs[stat] + increase > MAX_PER_STAT_EVS) increase = MAX_PER_STAT_EVS - evs[stat];
+    evs[stat] += increase;
+    total += increase;
+    if (increase !== 0) gained[stat] = increase;
+  }
+  return gained;
+}
+
+export function isTraded(instance: PokemonInstance, playerOtId: number | null): boolean {
+  return playerOtId !== null && instance.otId !== playerOtId;
+}
+
+export function awardExperience(core: BattleCore): void {
+  const state = core.wildState;
+  if (state.expGiven) return;
+  state.expGiven = true;
+  const foe = state.wild;
+  const foeSpecies = speciesOf(core.data, foe);
+  const alive = (instance: PokemonInstance) => currentHp(core.data, instance) > 0;
+  const holdsExpShare = (instance: PokemonInstance) => holdEffectOf(core.data, instance.heldItem).effect === "EXP_SHARE";
+
+  let viaSentIn = 0;
+  let viaExpShare = 0;
+  state.party.forEach((instance, index) => {
+    if (!alive(instance)) return;
+    if (state.participants.includes(index)) viaSentIn++;
+    if (holdsExpShare(instance)) viaExpShare++;
+  });
+  const share = splitExperience(baseExperience(foeSpecies.expYield, foe.level), viaSentIn, viaExpShare);
+
+  state.party.forEach((instance, index) => {
+    const participant = state.participants.includes(index);
+    const expShare = holdsExpShare(instance);
+    if (!participant && !expShare) return;
+    if (instance.level === MAX_LEVEL || !alive(instance)) return;
+    let amount = participant ? share.participant : 0;
+    if (expShare) amount += share.expShare;
+    if (holdEffectOf(core.data, instance.heldItem).effect === "LUCKY_EGG") amount = Math.trunc((amount * 150) / 100);
+    const boosted = isTraded(instance, state.playerOtId);
+    if (boosted) amount = Math.trunc((amount * 150) / 100);
+    core.emit({ type: "exp-gained", partyIndex: index, amount });
+    if (boosted) core.message("exp-boosted", { partyIndex: index });
+    const evs = gainEvs(core, instance, foeSpecies.evYield);
+    if (Object.keys(evs).length > 0) core.emit({ type: "evs-gained", partyIndex: index, evs });
+    grantExperience(core, index, amount);
+  });
+}
+
+export function grantExperience(core: BattleCore, partyIndex: number, amount: number): void {
+  const instance = core.wildState.party[partyIndex]!;
+  const species = speciesOf(core.data, instance);
+  const gain = gainExperience(core.data, instance, amount);
+  const fromLevel = instance.level;
+  instance.experience = gain.pokemon.experience;
+  const levelUp = core.data.learnset(species.name, instance.versionGroup)?.levelUp ?? [];
+  for (let level = fromLevel + 1; level <= gain.pokemon.level; level++) {
+    const oldMaxHp = maxHpOf(core.data, instance);
+    instance.level = level;
+    const stats = pokemonStats(instance, species);
+    if (instance.hp !== null && instance.hp > 0) instance.hp = Math.min(instance.hp + stats.hp - oldMaxHp, stats.hp);
+    adjustFriendship(core.data, instance, "grow-level");
+    core.emit({ type: "level-up", partyIndex, level, stats });
+    for (const entry of levelUp) {
+      if (entry.level === level) tryLearnMove(core, partyIndex, entry.move);
+    }
+  }
+}
+
+export function tryLearnMove(core: BattleCore, partyIndex: number, move: string): void {
+  const instance = core.wildState.party[partyIndex]!;
+  if (instance.moves.some((slot) => slot.move === move)) return;
+  if (core.wildState.pendingMoves.some((pending) => pending.partyIndex === partyIndex && pending.move === move)) return;
+  const data = core.data.move(move);
+  if (!data) return;
+  if (instance.moves.length < MAX_MON_MOVES) {
+    instance.moves.push({ move, pp: data.pp, ppUps: 0 });
+    core.emit({ type: "move-learned", partyIndex, move });
+    return;
+  }
+  core.wildState.pendingMoves.push({ partyIndex, move });
+  core.emit({ type: "move-learn-pending", partyIndex, move });
+}

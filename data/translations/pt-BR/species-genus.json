@@ -1,0 +1,1090 @@
+{
+  "Acorn Pokémon": {
+    "en": "Acorn Pokémon",
+    "pt": "Pokémon Bolota"
+  },
+  "Angler Pokémon": {
+    "en": "Angler Pokémon",
+    "pt": "Pokémon Peixe-Pescador"
+  },
+  "Ant Pit Pokémon": {
+    "en": "Ant Pit Pokémon",
+    "pt": "Pokémon Formiga-Leão"
+  },
+  "Aqua Mouse Pokémon": {
+    "en": "Aqua Mouse Pokémon",
+    "pt": "Pokémon Rato Aquático"
+  },
+  "Aqua Rabbit Pokémon": {
+    "en": "Aqua Rabbit Pokémon",
+    "pt": "Pokémon Coelho Aquático"
+  },
+  "Arm Thrust Pokémon": {
+    "en": "Arm Thrust Pokémon",
+    "pt": "Pokémon Empurrão"
+  },
+  "Armor Bird Pokémon": {
+    "en": "Armor Bird Pokémon",
+    "pt": "Pokémon Pássaro Blindado"
+  },
+  "Armor Pokémon": {
+    "en": "Armor Pokémon",
+    "pt": "Pokémon Armadura"
+  },
+  "Atrocious Pokémon": {
+    "en": "Atrocious Pokémon",
+    "pt": "Pokémon Atroz"
+  },
+  "Aurora Pokémon": {
+    "en": "Aurora Pokémon",
+    "pt": "Pokémon Aurora"
+  },
+  "Bagworm Pokémon": {
+    "en": "Bagworm Pokémon",
+    "pt": "Pokémon Bicho-Cesto"
+  },
+  "Ball Pokémon": {
+    "en": "Ball Pokémon",
+    "pt": "Pokémon Bola"
+  },
+  "Ball Roll Pokémon": {
+    "en": "Ball Roll Pokémon",
+    "pt": "Pokémon Bola Rolante"
+  },
+  "Ball Whale Pokémon": {
+    "en": "Ball Whale Pokémon",
+    "pt": "Pokémon Baleia-Bola"
+  },
+  "Balloon Pokémon": {
+    "en": "Balloon Pokémon",
+    "pt": "Pokémon Balão"
+  },
+  "Barnacle Pokémon": {
+    "en": "Barnacle Pokémon",
+    "pt": "Pokémon Craca"
+  },
+  "Barrier Pokémon": {
+    "en": "Barrier Pokémon",
+    "pt": "Pokémon Barreira"
+  },
+  "Bat Pokémon": {
+    "en": "Bat Pokémon",
+    "pt": "Pokémon Morcego"
+  },
+  "Beak Pokémon": {
+    "en": "Beak Pokémon",
+    "pt": "Pokémon Bico"
+  },
+  "Beckon Pokémon": {
+    "en": "Beckon Pokémon",
+    "pt": "Pokémon Aceno"
+  },
+  "Big Horn Pokémon": {
+    "en": "Big Horn Pokémon",
+    "pt": "Pokémon Chifre Grande"
+  },
+  "Big Jaw Pokémon": {
+    "en": "Big Jaw Pokémon",
+    "pt": "Pokémon Mandíbula Grande"
+  },
+  "Big Voice Pokémon": {
+    "en": "Big Voice Pokémon",
+    "pt": "Pokémon Vozeirão"
+  },
+  "Bird Pokémon": {
+    "en": "Bird Pokémon",
+    "pt": "Pokémon Pássaro"
+  },
+  "Bite Pokémon": {
+    "en": "Bite Pokémon",
+    "pt": "Pokémon Mordida"
+  },
+  "Bivalve Pokémon": {
+    "en": "Bivalve Pokémon",
+    "pt": "Pokémon Bivalve"
+  },
+  "Blaze Pokémon": {
+    "en": "Blaze Pokémon",
+    "pt": "Pokémon Labareda"
+  },
+  "Bone Keeper Pokémon": {
+    "en": "Bone Keeper Pokémon",
+    "pt": "Pokémon Guardião de Ossos"
+  },
+  "Bounce Pokémon": {
+    "en": "Bounce Pokémon",
+    "pt": "Pokémon Salto"
+  },
+  "Bright Pokémon": {
+    "en": "Bright Pokémon",
+    "pt": "Pokémon Radiante"
+  },
+  "Brutal Pokémon": {
+    "en": "Brutal Pokémon",
+    "pt": "Pokémon Brutal"
+  },
+  "Bubble Jet Pokémon": {
+    "en": "Bubble Jet Pokémon",
+    "pt": "Pokémon Jato de Bolhas"
+  },
+  "Butterfly Pokémon": {
+    "en": "Butterfly Pokémon",
+    "pt": "Pokémon Borboleta"
+  },
+  "Cactus Pokémon": {
+    "en": "Cactus Pokémon",
+    "pt": "Pokémon Cacto"
+  },
+  "Carefree Pokémon": {
+    "en": "Carefree Pokémon",
+    "pt": "Pokémon Despreocupado"
+  },
+  "Cat Ferret Pokémon": {
+    "en": "Cat Ferret Pokémon",
+    "pt": "Pokémon Gato-Furão"
+  },
+  "Cheering Pokémon": {
+    "en": "Cheering Pokémon",
+    "pt": "Pokémon Torcida"
+  },
+  "Chick Pokémon": {
+    "en": "Chick Pokémon",
+    "pt": "Pokémon Pintinho"
+  },
+  "Clap Pokémon": {
+    "en": "Clap Pokémon",
+    "pt": "Pokémon Palmas"
+  },
+  "Classy Cat Pokémon": {
+    "en": "Classy Cat Pokémon",
+    "pt": "Pokémon Gato Elegante"
+  },
+  "Clay Doll Pokémon": {
+    "en": "Clay Doll Pokémon",
+    "pt": "Pokémon Boneco de Barro"
+  },
+  "Clear Wing Pokémon": {
+    "en": "Clear Wing Pokémon",
+    "pt": "Pokémon Asa Transparente"
+  },
+  "Coal Pokémon": {
+    "en": "Coal Pokémon",
+    "pt": "Pokémon Carvão"
+  },
+  "Cobra Pokémon": {
+    "en": "Cobra Pokémon",
+    "pt": "Pokémon Naja"
+  },
+  "Coconut Pokémon": {
+    "en": "Coconut Pokémon",
+    "pt": "Pokémon Coco"
+  },
+  "Cocoon Pokémon": {
+    "en": "Cocoon Pokémon",
+    "pt": "Pokémon Casulo"
+  },
+  "Color Swap Pokémon": {
+    "en": "Color Swap Pokémon",
+    "pt": "Pokémon Troca de Cor"
+  },
+  "Compass Pokémon": {
+    "en": "Compass Pokémon",
+    "pt": "Pokémon Bússola"
+  },
+  "Continent Pokémon": {
+    "en": "Continent Pokémon",
+    "pt": "Pokémon Continente"
+  },
+  "Coral Pokémon": {
+    "en": "Coral Pokémon",
+    "pt": "Pokémon Coral"
+  },
+  "Cotton Bird Pokémon": {
+    "en": "Cotton Bird Pokémon",
+    "pt": "Pokémon Pássaro de Algodão"
+  },
+  "Cottonweed Pokémon": {
+    "en": "Cottonweed Pokémon",
+    "pt": "Pokémon Erva-Algodão"
+  },
+  "Dark Pokémon": {
+    "en": "Dark Pokémon",
+    "pt": "Pokémon Sombrio"
+  },
+  "Darkness Pokémon": {
+    "en": "Darkness Pokémon",
+    "pt": "Pokémon Escuridão"
+  },
+  "Deceiver Pokémon": {
+    "en": "Deceiver Pokémon",
+    "pt": "Pokémon Enganador"
+  },
+  "Deep Sea Pokémon": {
+    "en": "Deep Sea Pokémon",
+    "pt": "Pokémon Mar Profundo"
+  },
+  "Delivery Pokémon": {
+    "en": "Delivery Pokémon",
+    "pt": "Pokémon Entregador"
+  },
+  "Disaster Pokémon": {
+    "en": "Disaster Pokémon",
+    "pt": "Pokémon Desastre"
+  },
+  "Discharge Pokémon": {
+    "en": "Discharge Pokémon",
+    "pt": "Pokémon Descarga"
+  },
+  "Diving Pokémon": {
+    "en": "Diving Pokémon",
+    "pt": "Pokémon Mergulhador"
+  },
+  "DNA Pokémon": {
+    "en": "DNA Pokémon",
+    "pt": "Pokémon DNA"
+  },
+  "Dopey Pokémon": {
+    "en": "Dopey Pokémon",
+    "pt": "Pokémon Lerdo"
+  },
+  "Dragon Pokémon": {
+    "en": "Dragon Pokémon",
+    "pt": "Pokémon Dragão"
+  },
+  "Drill Pokémon": {
+    "en": "Drill Pokémon",
+    "pt": "Pokémon Broca"
+  },
+  "Duck Pokémon": {
+    "en": "Duck Pokémon",
+    "pt": "Pokémon Pato"
+  },
+  "Egg Pokémon": {
+    "en": "Egg Pokémon",
+    "pt": "Pokémon Ovo"
+  },
+  "Electric Pokémon": {
+    "en": "Electric Pokémon",
+    "pt": "Pokémon Elétrico"
+  },
+  "Embrace Pokémon": {
+    "en": "Embrace Pokémon",
+    "pt": "Pokémon Abraço"
+  },
+  "Emotion Pokémon": {
+    "en": "Emotion Pokémon",
+    "pt": "Pokémon Emoção"
+  },
+  "Endurance Pokémon": {
+    "en": "Endurance Pokémon",
+    "pt": "Pokémon Resistência"
+  },
+  "Eon Pokémon": {
+    "en": "Eon Pokémon",
+    "pt": "Pokémon Eon"
+  },
+  "Eruption Pokémon": {
+    "en": "Eruption Pokémon",
+    "pt": "Pokémon Erupção"
+  },
+  "Evolution Pokémon": {
+    "en": "Evolution Pokémon",
+    "pt": "Pokémon Evolução"
+  },
+  "Eyeball Pokémon": {
+    "en": "Eyeball Pokémon",
+    "pt": "Pokémon Globo Ocular"
+  },
+  "Face Pokémon": {
+    "en": "Face Pokémon",
+    "pt": "Pokémon Rosto"
+  },
+  "Fairy Pokémon": {
+    "en": "Fairy Pokémon",
+    "pt": "Pokémon Fada"
+  },
+  "Fang Snake Pokémon": {
+    "en": "Fang Snake Pokémon",
+    "pt": "Pokémon Serpente de Presas"
+  },
+  "Feeling Pokémon": {
+    "en": "Feeling Pokémon",
+    "pt": "Pokémon Sentimento"
+  },
+  "Fire Horse Pokémon": {
+    "en": "Fire Horse Pokémon",
+    "pt": "Pokémon Cavalo de Fogo"
+  },
+  "Fire Mouse Pokémon": {
+    "en": "Fire Mouse Pokémon",
+    "pt": "Pokémon Rato de Fogo"
+  },
+  "Firefly Pokémon": {
+    "en": "Firefly Pokémon",
+    "pt": "Pokémon Vaga-Lume"
+  },
+  "Fish Pokémon": {
+    "en": "Fish Pokémon",
+    "pt": "Pokémon Peixe"
+  },
+  "Five Star Pokémon": {
+    "en": "Five Star Pokémon",
+    "pt": "Pokémon Cinco Estrelas"
+  },
+  "Flame Pokémon": {
+    "en": "Flame Pokémon",
+    "pt": "Pokémon Chama"
+  },
+  "Float Whale Pokémon": {
+    "en": "Float Whale Pokémon",
+    "pt": "Pokémon Baleia Flutuante"
+  },
+  "Flower Pokémon": {
+    "en": "Flower Pokémon",
+    "pt": "Pokémon Flor"
+  },
+  "Fly Scorpion Pokémon": {
+    "en": "Fly Scorpion Pokémon",
+    "pt": "Pokémon Escorpião Voador"
+  },
+  "Flycatcher Pokémon": {
+    "en": "Flycatcher Pokémon",
+    "pt": "Pokémon Papa-Moscas"
+  },
+  "Forest Pokémon": {
+    "en": "Forest Pokémon",
+    "pt": "Pokémon Floresta"
+  },
+  "Fossil Pokémon": {
+    "en": "Fossil Pokémon",
+    "pt": "Pokémon Fóssil"
+  },
+  "Fox Pokémon": {
+    "en": "Fox Pokémon",
+    "pt": "Pokémon Raposa"
+  },
+  "Freeze Pokémon": {
+    "en": "Freeze Pokémon",
+    "pt": "Pokémon Congelante"
+  },
+  "Frog Pokémon": {
+    "en": "Frog Pokémon",
+    "pt": "Pokémon Sapo"
+  },
+  "Fruit Pokémon": {
+    "en": "Fruit Pokémon",
+    "pt": "Pokémon Fruta"
+  },
+  "Gas Pokémon": {
+    "en": "Gas Pokémon",
+    "pt": "Pokémon Gás"
+  },
+  "Genetic Pokémon": {
+    "en": "Genetic Pokémon",
+    "pt": "Pokémon Genético"
+  },
+  "Goldfish Pokémon": {
+    "en": "Goldfish Pokémon",
+    "pt": "Pokémon Peixe-Dourado"
+  },
+  "Guts Pokémon": {
+    "en": "Guts Pokémon",
+    "pt": "Pokémon Coragem"
+  },
+  "Hairy Bug Pokémon": {
+    "en": "Hairy Bug Pokémon",
+    "pt": "Pokémon Inseto Peludo"
+  },
+  "Handstand Pokémon": {
+    "en": "Handstand Pokémon",
+    "pt": "Pokémon Parada de Mão"
+  },
+  "Happiness Pokémon": {
+    "en": "Happiness Pokémon",
+    "pt": "Pokémon Felicidade"
+  },
+  "Hard Shell Pokémon": {
+    "en": "Hard Shell Pokémon",
+    "pt": "Pokémon Casco Duro"
+  },
+  "Herb Pokémon": {
+    "en": "Herb Pokémon",
+    "pt": "Pokémon Erva"
+  },
+  "Hermit Crab Pokémon": {
+    "en": "Hermit Crab Pokémon",
+    "pt": "Pokémon Caranguejo-Eremita"
+  },
+  "Hibernator Pokémon": {
+    "en": "Hibernator Pokémon",
+    "pt": "Pokémon Hibernante"
+  },
+  "Human Shape Pokémon": {
+    "en": "Human Shape Pokémon",
+    "pt": "Pokémon Forma Humana"
+  },
+  "Humming Pokémon": {
+    "en": "Humming Pokémon",
+    "pt": "Pokémon Melodia"
+  },
+  "Hypnosis Pokémon": {
+    "en": "Hypnosis Pokémon",
+    "pt": "Pokémon Hipnose"
+  },
+  "Ice Break Pokémon": {
+    "en": "Ice Break Pokémon",
+    "pt": "Pokémon Quebra-Gelo"
+  },
+  "Iceberg Pokémon": {
+    "en": "Iceberg Pokémon",
+    "pt": "Pokémon Iceberg"
+  },
+  "Imitation Pokémon": {
+    "en": "Imitation Pokémon",
+    "pt": "Pokémon Imitação"
+  },
+  "Insect Pokémon": {
+    "en": "Insect Pokémon",
+    "pt": "Pokémon Inseto"
+  },
+  "Iron Armor Pokémon": {
+    "en": "Iron Armor Pokémon",
+    "pt": "Pokémon Armadura de Ferro"
+  },
+  "Iron Ball Pokémon": {
+    "en": "Iron Ball Pokémon",
+    "pt": "Pokémon Bola de Ferro"
+  },
+  "Iron Claw Pokémon": {
+    "en": "Iron Claw Pokémon",
+    "pt": "Pokémon Garra de Ferro"
+  },
+  "Iron Leg Pokémon": {
+    "en": "Iron Leg Pokémon",
+    "pt": "Pokémon Perna de Ferro"
+  },
+  "Iron Pokémon": {
+    "en": "Iron Pokémon",
+    "pt": "Pokémon Ferro"
+  },
+  "Iron Snake Pokémon": {
+    "en": "Iron Snake Pokémon",
+    "pt": "Pokémon Serpente de Ferro"
+  },
+  "Jellyfish Pokémon": {
+    "en": "Jellyfish Pokémon",
+    "pt": "Pokémon Água-Viva"
+  },
+  "Jet Pokémon": {
+    "en": "Jet Pokémon",
+    "pt": "Pokémon Jato"
+  },
+  "Jolly Pokémon": {
+    "en": "Jolly Pokémon",
+    "pt": "Pokémon Alegre"
+  },
+  "Kicking Pokémon": {
+    "en": "Kicking Pokémon",
+    "pt": "Pokémon Chutador"
+  },
+  "Kiss Pokémon": {
+    "en": "Kiss Pokémon",
+    "pt": "Pokémon Beijo"
+  },
+  "Kite Pokémon": {
+    "en": "Kite Pokémon",
+    "pt": "Pokémon Pipa"
+  },
+  "Kitten Pokémon": {
+    "en": "Kitten Pokémon",
+    "pt": "Pokémon Gatinho"
+  },
+  "Land Snake Pokémon": {
+    "en": "Land Snake Pokémon",
+    "pt": "Pokémon Serpente Terrestre"
+  },
+  "Lava Pokémon": {
+    "en": "Lava Pokémon",
+    "pt": "Pokémon Lava"
+  },
+  "Lazy Pokémon": {
+    "en": "Lazy Pokémon",
+    "pt": "Pokémon Preguiçoso"
+  },
+  "Leaf Pokémon": {
+    "en": "Leaf Pokémon",
+    "pt": "Pokémon Folha"
+  },
+  "Legendary Pokémon": {
+    "en": "Legendary Pokémon",
+    "pt": "Pokémon Lendário"
+  },
+  "Licking Pokémon": {
+    "en": "Licking Pokémon",
+    "pt": "Pokémon Lambedor"
+  },
+  "Light Pokémon": {
+    "en": "Light Pokémon",
+    "pt": "Pokémon Luz"
+  },
+  "Lightning Pokémon": {
+    "en": "Lightning Pokémon",
+    "pt": "Pokémon Relâmpago"
+  },
+  "Little Bear Pokémon": {
+    "en": "Little Bear Pokémon",
+    "pt": "Pokémon Ursinho"
+  },
+  "Live Coal Pokémon": {
+    "en": "Live Coal Pokémon",
+    "pt": "Pokémon Brasa"
+  },
+  "Lizard Pokémon": {
+    "en": "Lizard Pokémon",
+    "pt": "Pokémon Lagarto"
+  },
+  "Lonely Pokémon": {
+    "en": "Lonely Pokémon",
+    "pt": "Pokémon Solitário"
+  },
+  "Long Body Pokémon": {
+    "en": "Long Body Pokémon",
+    "pt": "Pokémon Corpo Longo"
+  },
+  "Long Leg Pokémon": {
+    "en": "Long Leg Pokémon",
+    "pt": "Pokémon Pernas Longas"
+  },
+  "Long Neck Pokémon": {
+    "en": "Long Neck Pokémon",
+    "pt": "Pokémon Pescoço Longo"
+  },
+  "Long Nose Pokémon": {
+    "en": "Long Nose Pokémon",
+    "pt": "Pokémon Nariz Longo"
+  },
+  "Long Tail Pokémon": {
+    "en": "Long Tail Pokémon",
+    "pt": "Pokémon Cauda Longa"
+  },
+  "Longevity Pokémon": {
+    "en": "Longevity Pokémon",
+    "pt": "Pokémon Longevidade"
+  },
+  "Loud Noise Pokémon": {
+    "en": "Loud Noise Pokémon",
+    "pt": "Pokémon Estrondo"
+  },
+  "Magnet Pokémon": {
+    "en": "Magnet Pokémon",
+    "pt": "Pokémon Ímã"
+  },
+  "Manipulate Pokémon": {
+    "en": "Manipulate Pokémon",
+    "pt": "Pokémon Manipulação"
+  },
+  "Mantis Pokémon": {
+    "en": "Mantis Pokémon",
+    "pt": "Pokémon Louva-a-Deus"
+  },
+  "Marionette Pokémon": {
+    "en": "Marionette Pokémon",
+    "pt": "Pokémon Marionete"
+  },
+  "Meditate Pokémon": {
+    "en": "Meditate Pokémon",
+    "pt": "Pokémon Meditação"
+  },
+  "Megaton Pokémon": {
+    "en": "Megaton Pokémon",
+    "pt": "Pokémon Megaton"
+  },
+  "Meteorite Pokémon": {
+    "en": "Meteorite Pokémon",
+    "pt": "Pokémon Meteorito"
+  },
+  "Milk Cow Pokémon": {
+    "en": "Milk Cow Pokémon",
+    "pt": "Pokémon Vaca Leiteira"
+  },
+  "Mold Pokémon": {
+    "en": "Mold Pokémon",
+    "pt": "Pokémon Mofo"
+  },
+  "Mole Pokémon": {
+    "en": "Mole Pokémon",
+    "pt": "Pokémon Toupeira"
+  },
+  "Moonlight Pokémon": {
+    "en": "Moonlight Pokémon",
+    "pt": "Pokémon Luar"
+  },
+  "Mouse Pokémon": {
+    "en": "Mouse Pokémon",
+    "pt": "Pokémon Rato"
+  },
+  "Mud Fish Pokémon": {
+    "en": "Mud Fish Pokémon",
+    "pt": "Pokémon Peixe de Lama"
+  },
+  "Mushroom Pokémon": {
+    "en": "Mushroom Pokémon",
+    "pt": "Pokémon Cogumelo"
+  },
+  "Mysterious Pokémon": {
+    "en": "Mysterious Pokémon",
+    "pt": "Pokémon Misterioso"
+  },
+  "Mystic Pokémon": {
+    "en": "Mystic Pokémon",
+    "pt": "Pokémon Místico"
+  },
+  "New Species Pokémon": {
+    "en": "New Species Pokémon",
+    "pt": "Pokémon Nova Espécie"
+  },
+  "Ninja Pokémon": {
+    "en": "Ninja Pokémon",
+    "pt": "Pokémon Ninja"
+  },
+  "Numb Pokémon": {
+    "en": "Numb Pokémon",
+    "pt": "Pokémon Entorpecido"
+  },
+  "Old Shrimp Pokémon": {
+    "en": "Old Shrimp Pokémon",
+    "pt": "Pokémon Camarão Antigo"
+  },
+  "Owl Pokémon": {
+    "en": "Owl Pokémon",
+    "pt": "Pokémon Coruja"
+  },
+  "Painter Pokémon": {
+    "en": "Painter Pokémon",
+    "pt": "Pokémon Pintor"
+  },
+  "Parent Pokémon": {
+    "en": "Parent Pokémon",
+    "pt": "Pokémon Mãe"
+  },
+  "Patient Pokémon": {
+    "en": "Patient Pokémon",
+    "pt": "Pokémon Paciente"
+  },
+  "Pig Monkey Pokémon": {
+    "en": "Pig Monkey Pokémon",
+    "pt": "Pokémon Macaco-Porco"
+  },
+  "Pig Pokémon": {
+    "en": "Pig Pokémon",
+    "pt": "Pokémon Porco"
+  },
+  "Pincer Pokémon": {
+    "en": "Pincer Pokémon",
+    "pt": "Pokémon Pinça"
+  },
+  "Plate Pokémon": {
+    "en": "Plate Pokémon",
+    "pt": "Pokémon Placa"
+  },
+  "Poison Bag Pokémon": {
+    "en": "Poison Bag Pokémon",
+    "pt": "Pokémon Bolsa de Veneno"
+  },
+  "Poison Bee Pokémon": {
+    "en": "Poison Bee Pokémon",
+    "pt": "Pokémon Abelha Venenosa"
+  },
+  "Poison Gas Pokémon": {
+    "en": "Poison Gas Pokémon",
+    "pt": "Pokémon Gás Venenoso"
+  },
+  "Poison Moth Pokémon": {
+    "en": "Poison Moth Pokémon",
+    "pt": "Pokémon Mariposa Venenosa"
+  },
+  "Poison Pin Pokémon": {
+    "en": "Poison Pin Pokémon",
+    "pt": "Pokémon Ferrão Venenoso"
+  },
+  "Polka Dot Pokémon": {
+    "en": "Polka Dot Pokémon",
+    "pt": "Pokémon Bolinhas"
+  },
+  "Pond Skater Pokémon": {
+    "en": "Pond Skater Pokémon",
+    "pt": "Pokémon Patinador"
+  },
+  "Prim Pokémon": {
+    "en": "Prim Pokémon",
+    "pt": "Pokémon Recatado"
+  },
+  "Psi Pokémon": {
+    "en": "Psi Pokémon",
+    "pt": "Pokémon Psi"
+  },
+  "Punching Pokémon": {
+    "en": "Punching Pokémon",
+    "pt": "Pokémon Socador"
+  },
+  "Puppet Pokémon": {
+    "en": "Puppet Pokémon",
+    "pt": "Pokémon Fantoche"
+  },
+  "Puppy Pokémon": {
+    "en": "Puppy Pokémon",
+    "pt": "Pokémon Cachorrinho"
+  },
+  "Rainbow Pokémon": {
+    "en": "Rainbow Pokémon",
+    "pt": "Pokémon Arco-Íris"
+  },
+  "Rendezvous Pokémon": {
+    "en": "Rendezvous Pokémon",
+    "pt": "Pokémon Encontro"
+  },
+  "Requiem Pokémon": {
+    "en": "Requiem Pokémon",
+    "pt": "Pokémon Réquiem"
+  },
+  "River Crab Pokémon": {
+    "en": "River Crab Pokémon",
+    "pt": "Pokémon Caranguejo de Rio"
+  },
+  "Rock Head Pokémon": {
+    "en": "Rock Head Pokémon",
+    "pt": "Pokémon Cabeça de Pedra"
+  },
+  "Rock Peak Pokémon": {
+    "en": "Rock Peak Pokémon",
+    "pt": "Pokémon Pico Rochoso"
+  },
+  "Rock Pokémon": {
+    "en": "Rock Pokémon",
+    "pt": "Pokémon Rocha"
+  },
+  "Rock Skin Pokémon": {
+    "en": "Rock Skin Pokémon",
+    "pt": "Pokémon Pele de Pedra"
+  },
+  "Rock Snake Pokémon": {
+    "en": "Rock Snake Pokémon",
+    "pt": "Pokémon Serpente de Pedra"
+  },
+  "Rogue Pokémon": {
+    "en": "Rogue Pokémon",
+    "pt": "Pokémon Malandro"
+  },
+  "Royal Pokémon": {
+    "en": "Royal Pokémon",
+    "pt": "Pokémon Majestade"
+  },
+  "Ruffian Pokémon": {
+    "en": "Ruffian Pokémon",
+    "pt": "Pokémon Valentão"
+  },
+  "Rushing Pokémon": {
+    "en": "Rushing Pokémon",
+    "pt": "Pokémon Disparada"
+  },
+  "Savage Pokémon": {
+    "en": "Savage Pokémon",
+    "pt": "Pokémon Feroz"
+  },
+  "Scarecrow Pokémon": {
+    "en": "Scarecrow Pokémon",
+    "pt": "Pokémon Espantalho"
+  },
+  "Scout Pokémon": {
+    "en": "Scout Pokémon",
+    "pt": "Pokémon Vigia"
+  },
+  "Scratch Cat Pokémon": {
+    "en": "Scratch Cat Pokémon",
+    "pt": "Pokémon Gato Arranhador"
+  },
+  "Screech Pokémon": {
+    "en": "Screech Pokémon",
+    "pt": "Pokémon Grito"
+  },
+  "Scuffle Pokémon": {
+    "en": "Scuffle Pokémon",
+    "pt": "Pokémon Brigão"
+  },
+  "Sea Basin Pokémon": {
+    "en": "Sea Basin Pokémon",
+    "pt": "Pokémon Bacia Oceânica"
+  },
+  "Sea Lily Pokémon": {
+    "en": "Sea Lily Pokémon",
+    "pt": "Pokémon Lírio-do-Mar"
+  },
+  "Sea Lion Pokémon": {
+    "en": "Sea Lion Pokémon",
+    "pt": "Pokémon Leão-Marinho"
+  },
+  "Seagull Pokémon": {
+    "en": "Seagull Pokémon",
+    "pt": "Pokémon Gaivota"
+  },
+  "Seed Pokémon": {
+    "en": "Seed Pokémon",
+    "pt": "Pokémon Semente"
+  },
+  "Shadow Pokémon": {
+    "en": "Shadow Pokémon",
+    "pt": "Pokémon Sombra"
+  },
+  "Sharp Claw Pokémon": {
+    "en": "Sharp Claw Pokémon",
+    "pt": "Pokémon Garra Afiada"
+  },
+  "Shed Pokémon": {
+    "en": "Shed Pokémon",
+    "pt": "Pokémon Casca"
+  },
+  "Shellfish Pokémon": {
+    "en": "Shellfish Pokémon",
+    "pt": "Pokémon Marisco"
+  },
+  "Single Horn Pokémon": {
+    "en": "Single Horn Pokémon",
+    "pt": "Pokémon Chifre Único"
+  },
+  "Sky High Pokémon": {
+    "en": "Sky High Pokémon",
+    "pt": "Pokémon Céu Alto"
+  },
+  "Slacker Pokémon": {
+    "en": "Slacker Pokémon",
+    "pt": "Pokémon Folgado"
+  },
+  "Sleeping Pokémon": {
+    "en": "Sleeping Pokémon",
+    "pt": "Pokémon Dorminhoco"
+  },
+  "Sludge Pokémon": {
+    "en": "Sludge Pokémon",
+    "pt": "Pokémon Lodo"
+  },
+  "Snake Pokémon": {
+    "en": "Snake Pokémon",
+    "pt": "Pokémon Serpente"
+  },
+  "Snow Hat Pokémon": {
+    "en": "Snow Hat Pokémon",
+    "pt": "Pokémon Chapéu de Neve"
+  },
+  "South Sea Pokémon": {
+    "en": "South Sea Pokémon",
+    "pt": "Pokémon Mares do Sul"
+  },
+  "Spike Ball Pokémon": {
+    "en": "Spike Ball Pokémon",
+    "pt": "Pokémon Bola de Espinhos"
+  },
+  "Spikes Pokémon": {
+    "en": "Spikes Pokémon",
+    "pt": "Pokémon Espinhos"
+  },
+  "Spiral Pokémon": {
+    "en": "Spiral Pokémon",
+    "pt": "Pokémon Espiral"
+  },
+  "Spitfire Pokémon": {
+    "en": "Spitfire Pokémon",
+    "pt": "Pokémon Cospe-Fogo"
+  },
+  "Spot Panda Pokémon": {
+    "en": "Spot Panda Pokémon",
+    "pt": "Pokémon Panda Malhado"
+  },
+  "Stag Beetle Pokémon": {
+    "en": "Stag Beetle Pokémon",
+    "pt": "Pokémon Besouro-Veado"
+  },
+  "Star Shape Pokémon": {
+    "en": "Star Shape Pokémon",
+    "pt": "Pokémon Forma de Estrela"
+  },
+  "Stomach Pokémon": {
+    "en": "Stomach Pokémon",
+    "pt": "Pokémon Estômago"
+  },
+  "String Spit Pokémon": {
+    "en": "String Spit Pokémon",
+    "pt": "Pokémon Cospe-Fios"
+  },
+  "Sun Pokémon": {
+    "en": "Sun Pokémon",
+    "pt": "Pokémon Sol"
+  },
+  "Superpower Pokémon": {
+    "en": "Superpower Pokémon",
+    "pt": "Pokémon Superforça"
+  },
+  "Swallow Pokémon": {
+    "en": "Swallow Pokémon",
+    "pt": "Pokémon Andorinha"
+  },
+  "Swine Pokémon": {
+    "en": "Swine Pokémon",
+    "pt": "Pokémon Suíno"
+  },
+  "Symbol Pokémon": {
+    "en": "Symbol Pokémon",
+    "pt": "Pokémon Símbolo"
+  },
+  "Tadpole Pokémon": {
+    "en": "Tadpole Pokémon",
+    "pt": "Pokémon Girino"
+  },
+  "Tender Pokémon": {
+    "en": "Tender Pokémon",
+    "pt": "Pokémon Gentil"
+  },
+  "Thorn Pokémon": {
+    "en": "Thorn Pokémon",
+    "pt": "Pokémon Espinho"
+  },
+  "Thunder Pokémon": {
+    "en": "Thunder Pokémon",
+    "pt": "Pokémon Trovão"
+  },
+  "Time Travel Pokémon": {
+    "en": "Time Travel Pokémon",
+    "pt": "Pokémon Viagem no Tempo"
+  },
+  "Tiny Bird Pokémon": {
+    "en": "Tiny Bird Pokémon",
+    "pt": "Pokémon Passarinho"
+  },
+  "Tiny Mouse Pokémon": {
+    "en": "Tiny Mouse Pokémon",
+    "pt": "Pokémon Ratinho"
+  },
+  "Tiny Raccoon Pokémon": {
+    "en": "Tiny Raccoon Pokémon",
+    "pt": "Pokémon Guaxinim Pequeno"
+  },
+  "Tiny Swallow Pokémon": {
+    "en": "Tiny Swallow Pokémon",
+    "pt": "Pokémon Andorinha Pequena"
+  },
+  "Tiny Turtle Pokémon": {
+    "en": "Tiny Turtle Pokémon",
+    "pt": "Pokémon Tartaruguinha"
+  },
+  "Trainee Pokémon": {
+    "en": "Trainee Pokémon",
+    "pt": "Pokémon Aprendiz"
+  },
+  "Transform Pokémon": {
+    "en": "Transform Pokémon",
+    "pt": "Pokémon Transformação"
+  },
+  "Transport Pokémon": {
+    "en": "Transport Pokémon",
+    "pt": "Pokémon Transporte"
+  },
+  "Triple Bird Pokémon": {
+    "en": "Triple Bird Pokémon",
+    "pt": "Pokémon Pássaro Triplo"
+  },
+  "Turtle Pokémon": {
+    "en": "Turtle Pokémon",
+    "pt": "Pokémon Tartaruga"
+  },
+  "Twin Bird Pokémon": {
+    "en": "Twin Bird Pokémon",
+    "pt": "Pokémon Pássaro Gêmeo"
+  },
+  "Vibration Pokémon": {
+    "en": "Vibration Pokémon",
+    "pt": "Pokémon Vibração"
+  },
+  "Vine Pokémon": {
+    "en": "Vine Pokémon",
+    "pt": "Pokémon Cipó"
+  },
+  "Virtual Pokémon": {
+    "en": "Virtual Pokémon",
+    "pt": "Pokémon Virtual"
+  },
+  "Volcano Pokémon": {
+    "en": "Volcano Pokémon",
+    "pt": "Pokémon Vulcão"
+  },
+  "Water Bird Pokémon": {
+    "en": "Water Bird Pokémon",
+    "pt": "Pokémon Ave Aquática"
+  },
+  "Water Fish Pokémon": {
+    "en": "Water Fish Pokémon",
+    "pt": "Pokémon Peixe Aquático"
+  },
+  "Water Weed Pokémon": {
+    "en": "Water Weed Pokémon",
+    "pt": "Pokémon Erva Aquática"
+  },
+  "Weather Pokémon": {
+    "en": "Weather Pokémon",
+    "pt": "Pokémon Clima"
+  },
+  "Weed Pokémon": {
+    "en": "Weed Pokémon",
+    "pt": "Pokémon Erva Daninha"
+  },
+  "Whiskers Pokémon": {
+    "en": "Whiskers Pokémon",
+    "pt": "Pokémon Bigodes"
+  },
+  "Whisper Pokémon": {
+    "en": "Whisper Pokémon",
+    "pt": "Pokémon Sussurro"
+  },
+  "Wicked Pokémon": {
+    "en": "Wicked Pokémon",
+    "pt": "Pokémon Perverso"
+  },
+  "Wild Bull Pokémon": {
+    "en": "Wild Bull Pokémon",
+    "pt": "Pokémon Touro Selvagem"
+  },
+  "Wild Duck Pokémon": {
+    "en": "Wild Duck Pokémon",
+    "pt": "Pokémon Pato Selvagem"
+  },
+  "Wild Monkey Pokémon": {
+    "en": "Wild Monkey Pokémon",
+    "pt": "Pokémon Macaco Selvagem"
+  },
+  "Wily Pokémon": {
+    "en": "Wily Pokémon",
+    "pt": "Pokémon Astuto"
+  },
+  "Wind Chime Pokémon": {
+    "en": "Wind Chime Pokémon",
+    "pt": "Pokémon Sino dos Ventos"
+  },
+  "Wish Pokémon": {
+    "en": "Wish Pokémon",
+    "pt": "Pokémon Desejo"
+  },
+  "Wood Gecko Pokémon": {
+    "en": "Wood Gecko Pokémon",
+    "pt": "Pokémon Lagartixa da Floresta"
+  },
+  "Wool Pokémon": {
+    "en": "Wool Pokémon",
+    "pt": "Pokémon Lã"
+  },
+  "Worm Pokémon": {
+    "en": "Worm Pokémon",
+    "pt": "Pokémon Verme"
+  },
+  "Young Fowl Pokémon": {
+    "en": "Young Fowl Pokémon",
+    "pt": "Pokémon Frangote"
+  }
+}

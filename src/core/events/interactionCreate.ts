@@ -1,0 +1,22 @@
+import { Events, MessageFlags } from "discord.js";
+import { errorNotice } from "../../modules/ui/v2.js";
+import { defineEvent } from "./types.js";
+
+export default defineEvent({
+  event: Events.InteractionCreate,
+  async execute(client, interaction) {
+    if (!interaction.isButton() && !interaction.isStringSelectMenu() && !interaction.isModalSubmit()) return;
+    const [prefix, ...args] = interaction.customId.split(":");
+    const handler = client.buttons.get(prefix ?? "");
+    if (!handler) return;
+    try {
+      if (interaction.isModalSubmit()) await handler.modal?.(interaction, args, client.container);
+      else await handler.execute(interaction, args, client.container);
+    } catch (error) {
+      client.container.logger.error(`Erro no botão ${interaction.customId}`, error);
+      const payload = { ...errorNotice("Algo deu errado com esse botão."), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral } as const;
+      if (interaction.deferred || interaction.replied) await interaction.followUp(payload).catch(() => undefined);
+      else await interaction.reply(payload).catch(() => undefined);
+    }
+  },
+});

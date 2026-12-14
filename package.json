@@ -1,0 +1,43 @@
+{
+  "name": "slidedex",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bot de Discord para jogar Pokémon (Gen 3) direto no servidor.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "bot": "tsx src/index.ts",
+    "start": "node dist/index.js",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --import tsx --test \"src/**/*.test.ts\" \"tools/**/*.test.ts\"",
+    "assets": "tsx tools/scraper/cli.ts assets",
+    "scrape:sprites": "tsx tools/scraper/cli.ts sprites",
+    "scrape:data": "tsx tools/scraper/cli.ts data",
+    "scrape:battle": "tsx tools/scraper/cli.ts battle",
+    "scrape": "tsx tools/scraper/cli.ts all",
+    "emojis:sync": "tsx tools/discord/sync-emojis.ts",
+    "emojis:upload-items": "tsx tools/discord/upload-item-emojis.ts",
+    "translations:check": "tsx tools/translations/check.ts",
+    "db:generate": "drizzle-kit generate",
+    "emojis:upload-hp": "tsx tools/discord/upload-hp-emojis.ts"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.18.0",
+    "discord.js": "^14.28.1",
+    "drizzle-orm": "^0.45.4",
+    "p-limit": "^7.3.3",
+    "sharp": "^0.35.6",
+    "upng-js": "^2.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2"
+  }
+}

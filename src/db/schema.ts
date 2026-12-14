@@ -1,0 +1,117 @@
+import { index, integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import type { MoveSlot } from "../domain/pokemon/types.js";
+import type { StatBlock } from "../domain/stats.js";
+
+export const trainers = sqliteTable("trainers", {
+  userId: text("user_id").primaryKey(),
+  trainerId: integer("trainer_id").notNull(),
+  secretId: integer("secret_id").notNull(),
+  money: integer("money").notNull().default(3000),
+  gender: text("gender").notNull().default("male"),
+  clockOffset: integer("clock_offset"),
+  selectedPokemonId: integer("selected_pokemon_id"),
+  nextIndex: integer("next_index").notNull().default(1),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+});
+
+export const pokemon = sqliteTable(
+  "pokemon",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => trainers.userId),
+    index: integer("index").notNull(),
+    species: integer("species").notNull(),
+    form: text("form").notNull(),
+    personality: integer("personality").notNull(),
+    otId: integer("ot_id").notNull(),
+    shiny: integer("shiny", { mode: "boolean" }).notNull(),
+    level: integer("level").notNull(),
+    experience: integer("experience").notNull(),
+    ivs: text("ivs", { mode: "json" }).$type<StatBlock>().notNull(),
+    evs: text("evs", { mode: "json" }).$type<StatBlock>().notNull(),
+    nature: text("nature").notNull(),
+    abilitySlot: integer("ability_slot").notNull(),
+    gender: text("gender").notNull(),
+    moves: text("moves", { mode: "json" }).$type<MoveSlot[]>().notNull(),
+    heldItem: text("held_item"),
+    friendship: integer("friendship").notNull(),
+    ball: text("ball").notNull(),
+    metLevel: integer("met_level").notNull(),
+    metLocation: text("met_location").notNull(),
+    versionGroup: text("version_group").notNull(),
+    nickname: text("nickname"),
+    hp: integer("hp"),
+    status: text("status"),
+    partySlot: integer("party_slot"),
+    guildId: text("guild_id"),
+    caughtAt: integer("caught_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("pokemon_owner_index").on(table.ownerId, table.index),
+    index("pokemon_owner_species").on(table.ownerId, table.species),
+  ],
+);
+
+export const guildSettings = sqliteTable("guild_settings", {
+  guildId: text("guild_id").primaryKey(),
+  region: text("region").notNull().default("kanto"),
+  spawnChannelIds: text("spawn_channel_ids", { mode: "json" }).$type<string[]>().notNull().default([]),
+  spawnsEnabled: integer("spawns_enabled", { mode: "boolean" }).notNull().default(true),
+});
+
+export const bagItems = sqliteTable(
+  "bag_items",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => trainers.userId),
+    item: text("item").notNull(),
+    quantity: integer("quantity").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.item] })],
+);
+
+export const battles = sqliteTable("battles", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => trainers.userId),
+  guildId: text("guild_id").notNull(),
+  channelId: text("channel_id").notNull(),
+  messageId: text("message_id"),
+  partyIds: text("party_ids", { mode: "json" }).$type<number[]>().notNull(),
+  state: text("state").notNull(),
+  log: text("log", { mode: "json" }).$type<string[]>().notNull().default([]),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+});
+
+export interface TeamBattlePlayer {
+  userId: string;
+  name: string;
+  side: "player" | "foe";
+  /** Pokémon escolhidos para a batalha (ids), na ordem da equipe; vazio = ainda não escolheu. */
+  picks: number[];
+  /** Espécies dos escolhidos (só para mostrar na sala). */
+  species?: number[];
+}
+
+// Batalha multi (2v2) entre jogadores: sala de espera (lobby) e depois o estado do TrainerBattle.
+export const teamBattles = sqliteTable("team_battles", {
+  id: text("id").primaryKey(),
+  guildId: text("guild_id").notNull(),
+  channelId: text("channel_id").notNull(),
+  messageId: text("message_id"),
+  status: text("status").$type<"lobby" | "active">().notNull(),
+  versionGroup: text("version_group").notNull(),
+  players: text("players", { mode: "json" }).$type<TeamBattlePlayer[]>().notNull(),
+  state: text("state"),
+  log: text("log", { mode: "json" }).$type<string[]>().notNull().default([]),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+});
+
+export type TrainerRow = typeof trainers.$inferSelect;
+export type TeamBattleRow = typeof teamBattles.$inferSelect;
+export type BattleRow = typeof battles.$inferSelect;
+export type PokemonRow = typeof pokemon.$inferSelect;
+export type GuildSettingsRow = typeof guildSettings.$inferSelect;

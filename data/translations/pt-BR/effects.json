@@ -1,0 +1,794 @@
+{
+  "ABSORB": {
+    "en": "ABSORB",
+    "pt": "Causa dano e recupera o PS do usuário em metade do dano causado."
+  },
+  "ACCURACY_DOWN": {
+    "en": "ACCURACY_DOWN",
+    "pt": "Diminui a precisão do alvo em um estágio."
+  },
+  "ACCURACY_DOWN_HIT": {
+    "en": "ACCURACY_DOWN_HIT",
+    "pt": "Causa dano e tem {chance}% de chance de diminuir a precisão do alvo em um estágio."
+  },
+  "ALL_STATS_UP_HIT": {
+    "en": "ALL_STATS_UP_HIT",
+    "pt": "Causa dano e tem {chance}% de chance de aumentar em um estágio o Ataque, a Defesa, a Velocidade, o At. Esp. e a Def. Esp. do usuário."
+  },
+  "ALWAYS_HIT": {
+    "en": "ALWAYS_HIT",
+    "pt": "Causa dano e nunca erra, ignorando precisão e evasão. Ainda assim, não atinge alvos fora de alcance, como durante Fly ou Dig."
+  },
+  "ASSIST": {
+    "en": "ASSIST",
+    "pt": "Usa um golpe escolhido ao acaso entre os golpes dos outros Pokémon da equipe."
+  },
+  "ATTACK_DOWN": {
+    "en": "ATTACK_DOWN",
+    "pt": "Diminui o Ataque do alvo em um estágio."
+  },
+  "ATTACK_DOWN_2": {
+    "en": "ATTACK_DOWN_2",
+    "pt": "Diminui o Ataque do alvo em dois estágios."
+  },
+  "ATTACK_DOWN_HIT": {
+    "en": "ATTACK_DOWN_HIT",
+    "pt": "Causa dano e tem {chance}% de chance de diminuir o Ataque do alvo em um estágio."
+  },
+  "ATTACK_UP": {
+    "en": "ATTACK_UP",
+    "pt": "Aumenta o Ataque do usuário em um estágio."
+  },
+  "ATTACK_UP_2": {
+    "en": "ATTACK_UP_2",
+    "pt": "Aumenta o Ataque do usuário em dois estágios."
+  },
+  "ATTACK_UP_HIT": {
+    "en": "ATTACK_UP_HIT",
+    "pt": "Causa dano e tem {chance}% de chance de aumentar o Ataque do usuário em um estágio."
+  },
+  "ATTRACT": {
+    "en": "ATTRACT",
+    "pt": "Apaixona um alvo do gênero oposto, que passa a ter 50% de chance de não conseguir atacar a cada turno."
+  },
+  "BATON_PASS": {
+    "en": "BATON_PASS",
+    "pt": "O usuário é trocado e passa para quem entra as mudanças de atributos e efeitos como Substitute, confusão e Leech Seed."
+  },
+  "BEAT_UP": {
+    "en": "BEAT_UP",
+    "pt": "Cada Pokémon da equipe que não desmaiou e não tem problema de status ataca uma vez, com dano baseado no Ataque base dele. O dano não leva em conta o tipo."
+  },
+  "BELLY_DRUM": {
+    "en": "BELLY_DRUM",
+    "pt": "O usuário perde metade do PS máximo para levar o Ataque ao máximo. Falha se não tiver PS suficiente."
+  },
+  "BIDE": {
+    "en": "BIDE",
+    "pt": "O usuário aguenta os ataques por 2 turnos e depois devolve o dobro do dano recebido nesse período."
+  },
+  "BLAZE_KICK": {
+    "en": "BLAZE_KICK",
+    "pt": "Causa dano, tem chance aumentada de acerto crítico e {chance}% de chance de queimar o alvo."
+  },
+  "BRICK_BREAK": {
+    "en": "BRICK_BREAK",
+    "pt": "Quebra Reflect e Light Screen do lado do alvo e depois causa dano."
+  },
+  "BULK_UP": {
+    "en": "BULK_UP",
+    "pt": "Aumenta o Ataque e a Defesa do usuário em um estágio cada."
+  },
+  "BURN_HIT": {
+    "en": "BURN_HIT",
+    "pt": "Causa dano e tem {chance}% de chance de queimar o alvo."
+  },
+  "CALM_MIND": {
+    "en": "CALM_MIND",
+    "pt": "Aumenta o At. Esp. e a Def. Esp. do usuário em um estágio cada."
+  },
+  "CAMOUFLAGE": {
+    "en": "CAMOUFLAGE",
+    "pt": "Muda o tipo do usuário de acordo com o ambiente: Planta na grama, Terrestre na areia, Água na água, Pedra em cavernas e montanhas e Normal nos outros lugares."
+  },
+  "CHARGE": {
+    "en": "CHARGE",
+    "pt": "Dobra o poder do golpe Elétrico que o usuário usar no turno seguinte."
+  },
+  "CONFUSE": {
+    "en": "CONFUSE",
+    "pt": "Deixa o alvo confuso."
+  },
+  "CONFUSE_HIT": {
+    "en": "CONFUSE_HIT",
+    "pt": "Causa dano e tem {chance}% de chance de deixar o alvo confuso."
+  },
+  "CONVERSION": {
+    "en": "CONVERSION",
+    "pt": "Muda o tipo do usuário para o tipo de um dos seus golpes, escolhido ao acaso entre os que ele ainda não tem."
+  },
+  "CONVERSION_2": {
+    "en": "CONVERSION_2",
+    "pt": "Muda o tipo do usuário para um tipo, escolhido ao acaso, que resiste ao último golpe que o atingiu."
+  },
+  "COSMIC_POWER": {
+    "en": "COSMIC_POWER",
+    "pt": "Aumenta a Defesa e a Def. Esp. do usuário em um estágio cada."
+  },
+  "COUNTER": {
+    "en": "COUNTER",
+    "pt": "Revida com o dobro do dano recebido no turno de um golpe de tipo físico (Normal, Lutador, Voador, Venenoso, Terrestre, Pedra, Inseto, Fantasma ou Aço). Tem prioridade negativa e falha se o usuário não tiver sofrido esse tipo de dano."
+  },
+  "CURSE": {
+    "en": "CURSE",
+    "pt": "Se o usuário for do tipo Fantasma, ele perde metade do PS máximo e amaldiçoa o alvo, que perde 1/4 do PS máximo a cada turno. Nos outros tipos, diminui a Velocidade do usuário em um estágio e aumenta Ataque e Defesa em um estágio cada."
+  },
+  "DEFENSE_CURL": {
+    "en": "DEFENSE_CURL",
+    "pt": "Aumenta a Defesa do usuário em um estágio e dobra o poder de Rollout e Ice Ball usados depois."
+  },
+  "DEFENSE_DOWN": {
+    "en": "DEFENSE_DOWN",
+    "pt": "Diminui a Defesa do alvo em um estágio."
+  },
+  "DEFENSE_DOWN_2": {
+    "en": "DEFENSE_DOWN_2",
+    "pt": "Diminui a Defesa do alvo em dois estágios."
+  },
+  "DEFENSE_DOWN_HIT": {
+    "en": "DEFENSE_DOWN_HIT",
+    "pt": "Causa dano e tem {chance}% de chance de diminuir a Defesa do alvo em um estágio."
+  },
+  "DEFENSE_UP": {
+    "en": "DEFENSE_UP",
+    "pt": "Aumenta a Defesa do usuário em um estágio."
+  },
+  "DEFENSE_UP_2": {
+    "en": "DEFENSE_UP_2",
+    "pt": "Aumenta a Defesa do usuário em dois estágios."
+  },
+  "DEFENSE_UP_HIT": {
+    "en": "DEFENSE_UP_HIT",
+    "pt": "Causa dano e tem {chance}% de chance de aumentar a Defesa do usuário em um estágio."
+  },
+  "DESTINY_BOND": {
+    "en": "DESTINY_BOND",
+    "pt": "Se o usuário desmaiar por um golpe do oponente antes de agir de novo, quem o derrubou também desmaia."
+  },
+  "DISABLE": {
+    "en": "DISABLE",
+    "pt": "Desativa o último golpe usado pelo alvo por 2 a 5 turnos."
+  },
+  "DOUBLE_EDGE": {
+    "en": "DOUBLE_EDGE",
+    "pt": "Causa dano, mas o usuário sofre dano de recuo igual a 1/3 do dano causado."
+  },
+  "DOUBLE_HIT": {
+    "en": "DOUBLE_HIT",
+    "pt": "Ataca duas vezes seguidas no mesmo turno."
+  },
+  "DRAGON_DANCE": {
+    "en": "DRAGON_DANCE",
+    "pt": "Aumenta o Ataque e a Velocidade do usuário em um estágio cada."
+  },
+  "DRAGON_RAGE": {
+    "en": "DRAGON_RAGE",
+    "pt": "Sempre causa exatamente 40 de dano, independentemente dos atributos."
+  },
+  "DREAM_EATER": {
+    "en": "DREAM_EATER",
+    "pt": "Só funciona se o alvo estiver dormindo. Causa dano e recupera o PS do usuário em metade do dano causado."
+  },
+  "EARTHQUAKE": {
+    "en": "EARTHQUAKE",
+    "pt": "Causa dano e consegue atingir o alvo debaixo da terra durante Dig, causando o dobro de dano nesse caso."
+  },
+  "ENCORE": {
+    "en": "ENCORE",
+    "pt": "Obriga o alvo a repetir o último golpe que usou por 3 a 6 turnos."
+  },
+  "ENDEAVOR": {
+    "en": "ENDEAVOR",
+    "pt": "Reduz o PS do alvo até ficar igual ao PS atual do usuário."
+  },
+  "ENDURE": {
+    "en": "ENDURE",
+    "pt": "Neste turno, o usuário resiste a qualquer golpe e fica com pelo menos 1 PS. Usos seguidos têm chance cada vez menor de funcionar."
+  },
+  "ERUPTION": {
+    "en": "ERUPTION",
+    "pt": "Causa dano com poder de até 150; quanto menos PS o usuário tiver, menor o poder."
+  },
+  "EVASION_DOWN": {
+    "en": "EVASION_DOWN",
+    "pt": "Diminui a evasão do alvo em um estágio."
+  },
+  "EVASION_UP": {
+    "en": "EVASION_UP",
+    "pt": "Aumenta a evasão do usuário em um estágio."
+  },
+  "EXPLOSION": {
+    "en": "EXPLOSION",
+    "pt": "Causa dano calculado com a Defesa do alvo pela metade, mas o usuário desmaia. Não funciona se houver um Pokémon com Damp em campo."
+  },
+  "FACADE": {
+    "en": "FACADE",
+    "pt": "Causa dano com o dobro do poder se o usuário estiver queimado, envenenado ou paralisado."
+  },
+  "FAKE_OUT": {
+    "en": "FAKE_OUT",
+    "pt": "Só funciona no primeiro turno do usuário em campo. Ataca com prioridade +1 e sempre faz o alvo hesitar."
+  },
+  "FALSE_SWIPE": {
+    "en": "FALSE_SWIPE",
+    "pt": "Causa dano, mas sempre deixa o alvo com pelo menos 1 PS."
+  },
+  "FLAIL": {
+    "en": "FLAIL",
+    "pt": "Causa dano com poder de 20 a 200; quanto menos PS o usuário tiver, maior o poder."
+  },
+  "FLATTER": {
+    "en": "FLATTER",
+    "pt": "Aumenta o At. Esp. do alvo em um estágio e o deixa confuso."
+  },
+  "FLINCH_HIT": {
+    "en": "FLINCH_HIT",
+    "pt": "Causa dano e tem {chance}% de chance de fazer o alvo hesitar."
+  },
+  "FLINCH_MINIMIZE_HIT": {
+    "en": "FLINCH_MINIMIZE_HIT",
+    "pt": "Causa dano e tem {chance}% de chance de fazer o alvo hesitar. Causa o dobro de dano se o alvo tiver usado Minimize."
+  },
+  "FOCUS_ENERGY": {
+    "en": "FOCUS_ENERGY",
+    "pt": "Aumenta muito a chance de acerto crítico do usuário."
+  },
+  "FOCUS_PUNCH": {
+    "en": "FOCUS_PUNCH",
+    "pt": "Age por último no turno e falha se o usuário sofrer dano antes de atacar."
+  },
+  "FOLLOW_ME": {
+    "en": "FOLLOW_ME",
+    "pt": "Neste turno, atrai para o usuário os golpes dos oponentes que mirariam um aliado."
+  },
+  "FORESIGHT": {
+    "en": "FORESIGHT",
+    "pt": "Até o alvo sair de campo, a evasão dele é ignorada e golpes de Normal e Lutador passam a atingi-lo mesmo se for do tipo Fantasma."
+  },
+  "FREEZE_HIT": {
+    "en": "FREEZE_HIT",
+    "pt": "Causa dano e tem {chance}% de chance de congelar o alvo."
+  },
+  "FRUSTRATION": {
+    "en": "FRUSTRATION",
+    "pt": "Causa dano com poder maior quanto menor a amizade do usuário, até 102."
+  },
+  "FURY_CUTTER": {
+    "en": "FURY_CUTTER",
+    "pt": "Causa dano e dobra o poder a cada uso seguido que acerta, até 160. O poder volta ao normal se errar."
+  },
+  "FUTURE_SIGHT": {
+    "en": "FUTURE_SIGHT",
+    "pt": "O ataque atinge o alvo 2 turnos depois. O dano é calculado no momento do uso e não leva em conta vantagens ou resistências de tipo."
+  },
+  "GRUDGE": {
+    "en": "GRUDGE",
+    "pt": "Se o usuário desmaiar por um golpe do oponente antes de agir de novo, esse golpe perde todo o PP."
+  },
+  "GUST": {
+    "en": "GUST",
+    "pt": "Causa dano e consegue atingir o alvo no ar durante Fly ou Bounce, causando o dobro de dano nesse caso."
+  },
+  "HAIL": {
+    "en": "HAIL",
+    "pt": "Faz cair granizo por 5 turnos, que tira 1/16 do PS máximo por turno de quem não for do tipo Gelo."
+  },
+  "HAZE": {
+    "en": "HAZE",
+    "pt": "Zera as mudanças de atributos de todos os Pokémon em campo."
+  },
+  "HEAL_BELL": {
+    "en": "HEAL_BELL",
+    "pt": "Cura os problemas de status de todos os Pokémon da equipe do usuário."
+  },
+  "HELPING_HAND": {
+    "en": "HELPING_HAND",
+    "pt": "Neste turno, aumenta em 50% o poder do golpe de um aliado."
+  },
+  "HIDDEN_POWER": {
+    "en": "HIDDEN_POWER",
+    "pt": "O tipo e o poder dependem dos IVs do usuário: pode ser de qualquer tipo, menos Normal, com poder de 30 a 70. Ser físico ou especial segue o tipo resultante."
+  },
+  "HIGH_CRITICAL": {
+    "en": "HIGH_CRITICAL",
+    "pt": "Causa dano e tem chance aumentada de acerto crítico."
+  },
+  "HIT": {
+    "en": "HIT",
+    "pt": "Causa dano sem efeito adicional."
+  },
+  "IMPRISON": {
+    "en": "IMPRISON",
+    "pt": "Os oponentes não podem usar golpes que o usuário também conhece."
+  },
+  "INGRAIN": {
+    "en": "INGRAIN",
+    "pt": "O usuário cria raízes: recupera 1/16 do PS máximo a cada turno, mas não pode ser trocado."
+  },
+  "KNOCK_OFF": {
+    "en": "KNOCK_OFF",
+    "pt": "Causa dano e derruba o item segurado do alvo, que fica sem poder usá-lo pelo resto da batalha."
+  },
+  "LEECH_SEED": {
+    "en": "LEECH_SEED",
+    "pt": "Planta sementes no alvo, que perde 1/8 do PS máximo a cada turno, e esse PS vai para o Pokémon na posição do usuário. Não afeta Pokémon do tipo Planta."
+  },
+  "LEVEL_DAMAGE": {
+    "en": "LEVEL_DAMAGE",
+    "pt": "Causa dano igual ao nível do usuário."
+  },
+  "LIGHT_SCREEN": {
+    "en": "LIGHT_SCREEN",
+    "pt": "Por 5 turnos, reduz o dano que a equipe do usuário recebe de golpes de tipo especial (Fogo, Água, Planta, Elétrico, Psíquico, Gelo, Dragão e Sombrio). Não reduz acertos críticos."
+  },
+  "LOCK_ON": {
+    "en": "LOCK_ON",
+    "pt": "Mira no alvo e garante que o próximo golpe do usuário contra ele acerte."
+  },
+  "LOW_KICK": {
+    "en": "LOW_KICK",
+    "pt": "Causa dano com poder de 20 a 120, maior quanto mais pesado for o alvo."
+  },
+  "MAGIC_COAT": {
+    "en": "MAGIC_COAT",
+    "pt": "Neste turno, devolve a quem usou golpes de status como Leech Seed, Toxic ou Thunder Wave."
+  },
+  "MAGNITUDE": {
+    "en": "MAGNITUDE",
+    "pt": "Causa dano com poder aleatório de 10 a 150 (Magnitude 4 a 10). Atinge o alvo debaixo da terra durante Dig, com o dobro de dano."
+  },
+  "MEAN_LOOK": {
+    "en": "MEAN_LOOK",
+    "pt": "Impede o alvo de fugir ou ser trocado enquanto o usuário estiver em campo."
+  },
+  "MEMENTO": {
+    "en": "MEMENTO",
+    "pt": "O usuário desmaia e diminui o Ataque e o At. Esp. do alvo em dois estágios cada."
+  },
+  "METRONOME": {
+    "en": "METRONOME",
+    "pt": "Usa um golpe escolhido ao acaso entre quase todos os golpes existentes."
+  },
+  "MIMIC": {
+    "en": "MIMIC",
+    "pt": "Substitui Mimic pelo último golpe usado pelo alvo, com até 5 PP, até o usuário sair de campo."
+  },
+  "MINIMIZE": {
+    "en": "MINIMIZE",
+    "pt": "Aumenta a evasão do usuário em um estágio. Depois disso, golpes como Stomp causam o dobro de dano nele."
+  },
+  "MIRROR_COAT": {
+    "en": "MIRROR_COAT",
+    "pt": "Revida com o dobro do dano recebido no turno de um golpe de tipo especial (Fogo, Água, Planta, Elétrico, Psíquico, Gelo, Dragão ou Sombrio). Tem prioridade negativa e falha se o usuário não tiver sofrido esse tipo de dano."
+  },
+  "MIRROR_MOVE": {
+    "en": "MIRROR_MOVE",
+    "pt": "Usa o último golpe que o alvo usou contra o usuário."
+  },
+  "MIST": {
+    "en": "MIST",
+    "pt": "Por 5 turnos, protege a equipe do usuário contra reduções de atributos causadas pelos oponentes."
+  },
+  "MOONLIGHT": {
+    "en": "MOONLIGHT",
+    "pt": "Recupera PS do usuário: metade do máximo sem clima, 2/3 com sol forte e 1/4 com chuva, tempestade de areia ou granizo."
+  },
+  "MORNING_SUN": {
+    "en": "MORNING_SUN",
+    "pt": "Recupera PS do usuário: metade do máximo sem clima, 2/3 com sol forte e 1/4 com chuva, tempestade de areia ou granizo."
+  },
+  "MUD_SPORT": {
+    "en": "MUD_SPORT",
+    "pt": "Enquanto o usuário estiver em campo, o poder dos golpes Elétricos cai pela metade."
+  },
+  "MULTI_HIT": {
+    "en": "MULTI_HIT",
+    "pt": "Ataca de 2 a 5 vezes seguidas no mesmo turno. Acertar 2 ou 3 vezes é mais comum do que 4 ou 5."
+  },
+  "NATURE_POWER": {
+    "en": "NATURE_POWER",
+    "pt": "Vira outro golpe de acordo com o ambiente da batalha, como Stun Spore na grama, Surf na água e Swift em construções ou planícies."
+  },
+  "NIGHTMARE": {
+    "en": "NIGHTMARE",
+    "pt": "Só funciona em alvo dormindo. Enquanto ele continuar dormindo, perde 1/4 do PS máximo a cada turno."
+  },
+  "OHKO": {
+    "en": "OHKO",
+    "pt": "Se acertar, faz o alvo desmaiar com um só golpe; Pokémon com Sturdy são imunes. Falha contra alvos de nível maior que o do usuário, e a precisão aumenta conforme a diferença de nível."
+  },
+  "OVERHEAT": {
+    "en": "OVERHEAT",
+    "pt": "Causa muito dano, mas depois diminui o At. Esp. do usuário em dois estágios."
+  },
+  "PAIN_SPLIT": {
+    "en": "PAIN_SPLIT",
+    "pt": "Soma o PS atual do usuário e do alvo e divide o total igualmente entre os dois."
+  },
+  "PARALYZE": {
+    "en": "PARALYZE",
+    "pt": "Paralisa o alvo."
+  },
+  "PARALYZE_HIT": {
+    "en": "PARALYZE_HIT",
+    "pt": "Causa dano e tem {chance}% de chance de paralisar o alvo."
+  },
+  "PAY_DAY": {
+    "en": "PAY_DAY",
+    "pt": "Causa dano e espalha moedas pelo chão. Ao fim da batalha, o Treinador recebe 5 vezes o nível do usuário em dinheiro a cada uso."
+  },
+  "PERISH_SONG": {
+    "en": "PERISH_SONG",
+    "pt": "Todos os Pokémon em campo que ouvirem a música desmaiam depois de 3 turnos, a menos que sejam trocados. Pokémon com Soundproof são imunes."
+  },
+  "POISON": {
+    "en": "POISON",
+    "pt": "Envenena o alvo."
+  },
+  "POISON_FANG": {
+    "en": "POISON_FANG",
+    "pt": "Causa dano e tem {chance}% de chance de deixar o alvo gravemente envenenado."
+  },
+  "POISON_HIT": {
+    "en": "POISON_HIT",
+    "pt": "Causa dano e tem {chance}% de chance de envenenar o alvo."
+  },
+  "POISON_TAIL": {
+    "en": "POISON_TAIL",
+    "pt": "Causa dano, tem chance aumentada de acerto crítico e {chance}% de chance de envenenar o alvo."
+  },
+  "PRESENT": {
+    "en": "PRESENT",
+    "pt": "Ao acaso, ataca com poder 40, 80 ou 120 ou, em vez de causar dano, recupera 1/4 do PS máximo do alvo."
+  },
+  "PROTECT": {
+    "en": "PROTECT",
+    "pt": "Protege o usuário de quase todos os golpes neste turno. Usos seguidos têm chance cada vez menor de funcionar."
+  },
+  "PSYCH_UP": {
+    "en": "PSYCH_UP",
+    "pt": "Copia para o usuário todas as mudanças de atributos do alvo."
+  },
+  "PSYWAVE": {
+    "en": "PSYWAVE",
+    "pt": "Causa dano aleatório entre 0,5 e 1,5 vez o nível do usuário."
+  },
+  "PURSUIT": {
+    "en": "PURSUIT",
+    "pt": "Causa dano. Se o alvo for trocado neste turno, o golpe atinge antes da troca com o dobro do poder."
+  },
+  "QUICK_ATTACK": {
+    "en": "QUICK_ATTACK",
+    "pt": "Causa dano com prioridade +1, agindo antes da maioria dos golpes."
+  },
+  "RAGE": {
+    "en": "RAGE",
+    "pt": "Causa dano. Enquanto o usuário continuar usando Rage, o Ataque dele aumenta em um estágio sempre que for atingido."
+  },
+  "RAIN_DANCE": {
+    "en": "RAIN_DANCE",
+    "pt": "Faz chover por 5 turnos: golpes de Água ficam 50% mais fortes e os de Fogo, 50% mais fracos."
+  },
+  "RAMPAGE": {
+    "en": "RAMPAGE",
+    "pt": "Ataca por 2 ou 3 turnos seguidos sem que o usuário possa escolher outro golpe. Ao terminar, o usuário fica confuso."
+  },
+  "RAPID_SPIN": {
+    "en": "RAPID_SPIN",
+    "pt": "Causa dano e livra o usuário de Leech Seed, de prisões como Bind e dos Spikes do seu lado."
+  },
+  "RAZOR_WIND": {
+    "en": "RAZOR_WIND",
+    "pt": "Carrega no primeiro turno e ataca no segundo."
+  },
+  "RECHARGE": {
+    "en": "RECHARGE",
+    "pt": "Causa dano. Se acertar, o usuário precisa recarregar e não pode agir no turno seguinte."
+  },
+  "RECOIL": {
+    "en": "RECOIL",
+    "pt": "Causa dano, mas o usuário sofre dano de recuo igual a 1/4 do dano causado."
+  },
+  "RECOIL_IF_MISS": {
+    "en": "RECOIL_IF_MISS",
+    "pt": "Causa dano. Se errar, o usuário se machuca e perde metade do dano que teria causado, a menos que o alvo seja imune."
+  },
+  "RECYCLE": {
+    "en": "RECYCLE",
+    "pt": "Recupera o último item que o usuário consumiu na batalha."
+  },
+  "REFLECT": {
+    "en": "REFLECT",
+    "pt": "Por 5 turnos, reduz o dano que a equipe do usuário recebe de golpes de tipo físico (Normal, Lutador, Voador, Venenoso, Terrestre, Pedra, Inseto, Fantasma e Aço). Não reduz acertos críticos."
+  },
+  "REFRESH": {
+    "en": "REFRESH",
+    "pt": "Cura queimadura, envenenamento ou paralisia do usuário."
+  },
+  "REST": {
+    "en": "REST",
+    "pt": "O usuário recupera todo o PS, cura seus problemas de status e dorme por 2 turnos."
+  },
+  "RESTORE_HP": {
+    "en": "RESTORE_HP",
+    "pt": "Recupera metade do PS máximo do usuário."
+  },
+  "RETURN": {
+    "en": "RETURN",
+    "pt": "Causa dano com poder maior quanto maior a amizade do usuário, até 102."
+  },
+  "REVENGE": {
+    "en": "REVENGE",
+    "pt": "Age por último e causa o dobro de dano se o usuário tiver sofrido dano do alvo neste turno."
+  },
+  "ROAR": {
+    "en": "ROAR",
+    "pt": "Contra Treinadores, força o alvo a ser trocado por um Pokémon aleatório da equipe; contra Pokémon selvagem, encerra a batalha. Pode falhar se o usuário tiver nível menor que o alvo e não afeta Pokémon com Suction Cups ou enraizados por Ingrain."
+  },
+  "ROLE_PLAY": {
+    "en": "ROLE_PLAY",
+    "pt": "Copia a habilidade do alvo para o usuário."
+  },
+  "ROLLOUT": {
+    "en": "ROLLOUT",
+    "pt": "Ataca por 5 turnos seguidos, dobrando o poder a cada acerto, e para se errar. O poder também dobra se o usuário tiver usado Defense Curl antes."
+  },
+  "SAFEGUARD": {
+    "en": "SAFEGUARD",
+    "pt": "Por 5 turnos, protege a equipe do usuário contra problemas de status e confusão."
+  },
+  "SANDSTORM": {
+    "en": "SANDSTORM",
+    "pt": "Cria uma tempestade de areia por 5 turnos, que tira 1/16 do PS máximo por turno de quem não for do tipo Pedra, Terrestre ou Aço."
+  },
+  "SECRET_POWER": {
+    "en": "SECRET_POWER",
+    "pt": "Causa dano e tem {chance}% de chance de um efeito extra que depende do ambiente, como paralisar na maioria dos lugares, adormecer no mato alto ou envenenar na grama."
+  },
+  "SEMI_INVULNERABLE": {
+    "en": "SEMI_INVULNERABLE",
+    "pt": "No primeiro turno, o usuário fica fora do alcance da maioria dos golpes e ataca no segundo. Bounce também pode paralisar o alvo."
+  },
+  "SKETCH": {
+    "en": "SKETCH",
+    "pt": "Aprende de forma permanente o último golpe usado pelo alvo, que toma o lugar de Sketch."
+  },
+  "SKILL_SWAP": {
+    "en": "SKILL_SWAP",
+    "pt": "Troca as habilidades do usuário e do alvo."
+  },
+  "SKULL_BASH": {
+    "en": "SKULL_BASH",
+    "pt": "No primeiro turno, aumenta a Defesa do usuário em um estágio e se prepara; ataca no segundo."
+  },
+  "SKY_ATTACK": {
+    "en": "SKY_ATTACK",
+    "pt": "Carrega no primeiro turno e ataca no segundo, com chance aumentada de acerto crítico e {chance}% de chance de fazer o alvo hesitar."
+  },
+  "SKY_UPPERCUT": {
+    "en": "SKY_UPPERCUT",
+    "pt": "Causa dano e consegue atingir alvos no ar durante Fly ou Bounce."
+  },
+  "SLEEP": {
+    "en": "SLEEP",
+    "pt": "Faz o alvo adormecer por 2 a 5 turnos."
+  },
+  "SLEEP_TALK": {
+    "en": "SLEEP_TALK",
+    "pt": "Só funciona enquanto o usuário dorme: usa ao acaso um dos outros golpes dele."
+  },
+  "SMELLINGSALT": {
+    "en": "SMELLINGSALT",
+    "pt": "Causa o dobro de dano em alvo paralisado e cura a paralisia dele."
+  },
+  "SNATCH": {
+    "en": "SNATCH",
+    "pt": "Neste turno, rouba o efeito do próximo golpe benéfico de outro Pokémon, como cura ou aumento de atributo."
+  },
+  "SNORE": {
+    "en": "SNORE",
+    "pt": "Só pode ser usado enquanto o usuário dorme. Causa dano e tem {chance}% de chance de fazer o alvo hesitar."
+  },
+  "SOFTBOILED": {
+    "en": "SOFTBOILED",
+    "pt": "Recupera metade do PS máximo do usuário."
+  },
+  "SOLAR_BEAM": {
+    "en": "SOLAR_BEAM",
+    "pt": "Carrega no primeiro turno e ataca no segundo. Com sol forte, ataca no mesmo turno; com chuva, tempestade de areia ou granizo, o poder cai pela metade."
+  },
+  "SONICBOOM": {
+    "en": "SONICBOOM",
+    "pt": "Sempre causa exatamente 20 de dano, independentemente dos atributos."
+  },
+  "SPECIAL_ATTACK_DOWN_HIT": {
+    "en": "SPECIAL_ATTACK_DOWN_HIT",
+    "pt": "Causa dano e tem {chance}% de chance de diminuir o At. Esp. do alvo em um estágio."
+  },
+  "SPECIAL_ATTACK_UP": {
+    "en": "SPECIAL_ATTACK_UP",
+    "pt": "Aumenta o At. Esp. do usuário em um estágio."
+  },
+  "SPECIAL_ATTACK_UP_2": {
+    "en": "SPECIAL_ATTACK_UP_2",
+    "pt": "Aumenta o At. Esp. do usuário em dois estágios."
+  },
+  "SPECIAL_DEFENSE_DOWN_2": {
+    "en": "SPECIAL_DEFENSE_DOWN_2",
+    "pt": "Diminui a Def. Esp. do alvo em dois estágios."
+  },
+  "SPECIAL_DEFENSE_DOWN_HIT": {
+    "en": "SPECIAL_DEFENSE_DOWN_HIT",
+    "pt": "Causa dano e tem {chance}% de chance de diminuir a Def. Esp. do alvo em um estágio."
+  },
+  "SPECIAL_DEFENSE_UP_2": {
+    "en": "SPECIAL_DEFENSE_UP_2",
+    "pt": "Aumenta a Def. Esp. do usuário em dois estágios."
+  },
+  "SPEED_DOWN": {
+    "en": "SPEED_DOWN",
+    "pt": "Diminui a Velocidade do alvo em um estágio."
+  },
+  "SPEED_DOWN_2": {
+    "en": "SPEED_DOWN_2",
+    "pt": "Diminui a Velocidade do alvo em dois estágios."
+  },
+  "SPEED_DOWN_HIT": {
+    "en": "SPEED_DOWN_HIT",
+    "pt": "Causa dano e tem {chance}% de chance de diminuir a Velocidade do alvo em um estágio."
+  },
+  "SPEED_UP_2": {
+    "en": "SPEED_UP_2",
+    "pt": "Aumenta a Velocidade do usuário em dois estágios."
+  },
+  "SPIKES": {
+    "en": "SPIKES",
+    "pt": "Espalha espinhos no lado dos oponentes: quem entrar em campo perde 1/8, 1/6 ou 1/4 do PS máximo, com 1, 2 ou 3 camadas. Pokémon do tipo Voador ou com Levitate não são afetados."
+  },
+  "SPIT_UP": {
+    "en": "SPIT_UP",
+    "pt": "Libera a energia acumulada por Stockpile, com poder 100 por acúmulo, e zera a contagem. Falha se não houver acúmulo."
+  },
+  "SPITE": {
+    "en": "SPITE",
+    "pt": "Diminui de 2 a 5 o PP do último golpe usado pelo alvo."
+  },
+  "SPLASH": {
+    "en": "SPLASH",
+    "pt": "Não faz nada."
+  },
+  "STOCKPILE": {
+    "en": "STOCKPILE",
+    "pt": "Acumula energia, até 3 vezes, para usar com Spit Up ou Swallow."
+  },
+  "SUBSTITUTE": {
+    "en": "SUBSTITUTE",
+    "pt": "Gasta 1/4 do PS máximo do usuário para criar um substituto, que recebe os golpes no lugar dele até ser destruído."
+  },
+  "SUNNY_DAY": {
+    "en": "SUNNY_DAY",
+    "pt": "Deixa o sol forte por 5 turnos: golpes de Fogo ficam 50% mais fortes e os de Água, 50% mais fracos."
+  },
+  "SUPER_FANG": {
+    "en": "SUPER_FANG",
+    "pt": "Causa dano igual à metade do PS atual do alvo."
+  },
+  "SUPERPOWER": {
+    "en": "SUPERPOWER",
+    "pt": "Causa dano e depois diminui o Ataque e a Defesa do usuário em um estágio cada."
+  },
+  "SWAGGER": {
+    "en": "SWAGGER",
+    "pt": "Aumenta o Ataque do alvo em dois estágios e o deixa confuso."
+  },
+  "SWALLOW": {
+    "en": "SWALLOW",
+    "pt": "Absorve a energia de Stockpile para recuperar 1/4, metade ou todo o PS máximo, com 1, 2 ou 3 acúmulos. Zera a contagem e falha se não houver acúmulo."
+  },
+  "SYNTHESIS": {
+    "en": "SYNTHESIS",
+    "pt": "Recupera PS do usuário: metade do máximo sem clima, 2/3 com sol forte e 1/4 com chuva, tempestade de areia ou granizo."
+  },
+  "TAUNT": {
+    "en": "TAUNT",
+    "pt": "Por 2 turnos, o alvo só pode usar golpes que causam dano."
+  },
+  "TEETER_DANCE": {
+    "en": "TEETER_DANCE",
+    "pt": "Confunde todos os outros Pokémon em campo, inclusive o aliado."
+  },
+  "TELEPORT": {
+    "en": "TELEPORT",
+    "pt": "Foge de batalhas contra Pokémon selvagens. Falha em batalhas contra Treinadores."
+  },
+  "THAW_HIT": {
+    "en": "THAW_HIT",
+    "pt": "Descongela o usuário se ele estiver congelado. Causa dano e tem {chance}% de chance de queimar o alvo."
+  },
+  "THIEF": {
+    "en": "THIEF",
+    "pt": "Causa dano e rouba o item segurado do alvo se o usuário não estiver segurando nada."
+  },
+  "THUNDER": {
+    "en": "THUNDER",
+    "pt": "Causa dano e tem {chance}% de chance de paralisar o alvo. Nunca erra na chuva, tem só 50% de precisão com sol forte e atinge alvos no ar durante Fly ou Bounce."
+  },
+  "TICKLE": {
+    "en": "TICKLE",
+    "pt": "Diminui o Ataque e a Defesa do alvo em um estágio cada."
+  },
+  "TORMENT": {
+    "en": "TORMENT",
+    "pt": "Impede o alvo de usar o mesmo golpe duas vezes seguidas."
+  },
+  "TOXIC": {
+    "en": "TOXIC",
+    "pt": "Deixa o alvo gravemente envenenado: o dano começa em 1/16 do PS máximo e aumenta mais 1/16 a cada turno."
+  },
+  "TRANSFORM": {
+    "en": "TRANSFORM",
+    "pt": "O usuário se transforma no alvo, copiando espécie, tipos, habilidade, atributos (menos o PS), mudanças de atributos e golpes, cada um com até 5 PP."
+  },
+  "TRAP": {
+    "en": "TRAP",
+    "pt": "Causa dano e prende o alvo por 2 a 5 turnos, tirando 1/16 do PS máximo dele a cada turno. Enquanto estiver preso, o alvo não pode fugir nem ser trocado."
+  },
+  "TRI_ATTACK": {
+    "en": "TRI_ATTACK",
+    "pt": "Causa dano e tem {chance}% de chance de queimar, congelar ou paralisar o alvo, sorteando um desses efeitos."
+  },
+  "TRICK": {
+    "en": "TRICK",
+    "pt": "Troca os itens segurados do usuário e do alvo."
+  },
+  "TRIPLE_KICK": {
+    "en": "TRIPLE_KICK",
+    "pt": "Ataca até 3 vezes, com poder 10, 20 e 30. Cada chute verifica a precisão, e a sequência para no primeiro erro."
+  },
+  "TWINEEDLE": {
+    "en": "TWINEEDLE",
+    "pt": "Ataca duas vezes no mesmo turno, e cada acerto tem {chance}% de chance de envenenar o alvo."
+  },
+  "TWISTER": {
+    "en": "TWISTER",
+    "pt": "Causa dano e tem {chance}% de chance de fazer o alvo hesitar. Atinge alvos no ar durante Fly ou Bounce, com o dobro de dano."
+  },
+  "UPROAR": {
+    "en": "UPROAR",
+    "pt": "Ataca por 2 a 5 turnos seguidos. Enquanto durar, nenhum Pokémon em campo consegue dormir."
+  },
+  "VITAL_THROW": {
+    "en": "VITAL_THROW",
+    "pt": "Causa dano e nunca erra, mas tem prioridade negativa e costuma agir por último."
+  },
+  "WATER_SPORT": {
+    "en": "WATER_SPORT",
+    "pt": "Enquanto o usuário estiver em campo, o poder dos golpes de Fogo cai pela metade."
+  },
+  "WEATHER_BALL": {
+    "en": "WEATHER_BALL",
+    "pt": "Com clima ativo, dobra de poder e muda de tipo: Fogo com sol forte, Água na chuva, Pedra na tempestade de areia e Gelo no granizo. Sem clima, é um golpe Normal comum."
+  },
+  "WILL_O_WISP": {
+    "en": "WILL_O_WISP",
+    "pt": "Queima o alvo."
+  },
+  "WISH": {
+    "en": "WISH",
+    "pt": "No fim do turno seguinte, o Pokémon que estiver na posição do usuário recupera metade do próprio PS máximo."
+  },
+  "YAWN": {
+    "en": "YAWN",
+    "pt": "Deixa o alvo sonolento, e ele adormece no fim do turno seguinte."
+  }
+}

@@ -1,0 +1,3276 @@
+[
+  {
+    "kind": "item-match",
+    "subject": "ITEM_BASEMENT_KEY",
+    "field": "gen3-index",
+    "pokeapi": 261,
+    "decomp": 271
+  },
+  {
+    "kind": "ability-match",
+    "subject": "ABILITY_CACOPHONY",
+    "field": "pokeapi",
+    "note": "sem correspondente na PokéAPI"
+  },
+  {
+    "kind": "move",
+    "subject": "pay-day",
+    "field": "effectChance",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "thrash",
+    "field": "effectChance",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "leer",
+    "field": "effectChance",
+    "pokeapi": 100,
+    "decomp": 0
+  },
+  {
+    "kind": "move",
+    "subject": "petal-dance",
+    "field": "effectChance",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "toxic",
+    "field": "effectChance",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "teleport",
+    "field": "priority",
+    "pokeapi": -6,
+    "decomp": 0
+  },
+  {
+    "kind": "move",
+    "subject": "mimic",
+    "field": "accuracy",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "bide",
+    "field": "accuracy",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "bide",
+    "field": "priority",
+    "pokeapi": 1,
+    "decomp": 0
+  },
+  {
+    "kind": "move",
+    "subject": "waterfall",
+    "field": "effectChance",
+    "pokeapi": 20,
+    "decomp": 0
+  },
+  {
+    "kind": "move",
+    "subject": "skull-bash",
+    "field": "effectChance",
+    "pokeapi": 100,
+    "decomp": 0
+  },
+  {
+    "kind": "decomp-frlg-vs-emerald",
+    "subject": "kinesis",
+    "field": "move",
+    "note": "{\"frlg\":{\"id\":134,\"constant\":\"MOVE_KINESIS\",\"effect\":\"ACCURACY_DOWN\",\"power\":0,\"type\":\"psychic\",\"accuracy\":80,\"pp\":15,\"effectChance\":0,\"target\":\"SELECTED\",\"priority\":0,\"flags\":[\"PROTECT_AFFECTED\",\"MAGIC_COAT_AFFECTED\",\"MIRROR_MOVE_AFFECTED\"]},\"emerald\":{\"id\":134,\"constant\":\"MOVE_KINESIS\",\"effect\":\"ACCURACY_DOWN\",\"power\":0,\"type\":\"psychic\",\"accuracy\":80,\"pp\":15,\"effectChance\":0,\"target\":\"SELECTED\",\"priority\":0,\"flags\":[\"PROTECT_AFFECTED\",\"MIRROR_MOVE_AFFECTED\"]}}"
+  },
+  {
+    "kind": "move",
+    "subject": "soft-boiled",
+    "field": "accuracy",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "struggle",
+    "field": "accuracy",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "thief",
+    "field": "effectChance",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "spider-web",
+    "field": "accuracy",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "conversion-2",
+    "field": "accuracy",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "protect",
+    "field": "priority",
+    "pokeapi": 4,
+    "decomp": 3
+  },
+  {
+    "kind": "move",
+    "subject": "foresight",
+    "field": "accuracy",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "detect",
+    "field": "priority",
+    "pokeapi": 4,
+    "decomp": 3
+  },
+  {
+    "kind": "move",
+    "subject": "lock-on",
+    "field": "accuracy",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "outrage",
+    "field": "effectChance",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "endure",
+    "field": "priority",
+    "pokeapi": 4,
+    "decomp": 3
+  },
+  {
+    "kind": "move",
+    "subject": "swagger",
+    "field": "effectChance",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "mean-look",
+    "field": "accuracy",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "pain-split",
+    "field": "accuracy",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "rapid-spin",
+    "field": "effectChance",
+    "pokeapi": 100,
+    "decomp": 0
+  },
+  {
+    "kind": "move",
+    "subject": "vital-throw",
+    "field": "accuracy",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "extreme-speed",
+    "field": "priority",
+    "pokeapi": 2,
+    "decomp": 1
+  },
+  {
+    "kind": "move",
+    "subject": "fake-out",
+    "field": "priority",
+    "pokeapi": 3,
+    "decomp": 1
+  },
+  {
+    "kind": "move",
+    "subject": "fake-out",
+    "field": "effectChance",
+    "pokeapi": 100,
+    "decomp": 0
+  },
+  {
+    "kind": "move",
+    "subject": "uproar",
+    "field": "effectChance",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "spit-up",
+    "field": "power",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "follow-me",
+    "field": "accuracy",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "follow-me",
+    "field": "priority",
+    "pokeapi": 2,
+    "decomp": 3
+  },
+  {
+    "kind": "move",
+    "subject": "nature-power",
+    "field": "accuracy",
+    "pokeapi": 0,
+    "decomp": 95
+  },
+  {
+    "kind": "decomp-frlg-vs-emerald",
+    "subject": "nature-power",
+    "field": "move",
+    "note": "{\"frlg\":{\"id\":267,\"constant\":\"MOVE_NATURE_POWER\",\"effect\":\"NATURE_POWER\",\"power\":0,\"type\":\"normal\",\"accuracy\":0,\"pp\":20,\"effectChance\":0,\"target\":\"DEPENDS\",\"priority\":0,\"flags\":[]},\"emerald\":{\"id\":267,\"constant\":\"MOVE_NATURE_POWER\",\"effect\":\"NATURE_POWER\",\"power\":0,\"type\":\"normal\",\"accuracy\":95,\"pp\":20,\"effectChance\":0,\"target\":\"DEPENDS\",\"priority\":0,\"flags\":[]}}"
+  },
+  {
+    "kind": "move",
+    "subject": "charge",
+    "field": "accuracy",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "helping-hand",
+    "field": "accuracy",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "role-play",
+    "field": "accuracy",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "wish",
+    "field": "accuracy",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "assist",
+    "field": "accuracy",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "ingrain",
+    "field": "accuracy",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "superpower",
+    "field": "effectChance",
+    "pokeapi": 100,
+    "decomp": 0
+  },
+  {
+    "kind": "move",
+    "subject": "magic-coat",
+    "field": "accuracy",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "recycle",
+    "field": "accuracy",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "yawn",
+    "field": "accuracy",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "knock-off",
+    "field": "effectChance",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "skill-swap",
+    "field": "accuracy",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "imprison",
+    "field": "accuracy",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "refresh",
+    "field": "accuracy",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "grudge",
+    "field": "accuracy",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "snatch",
+    "field": "accuracy",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "decomp-frlg-vs-emerald",
+    "subject": "snatch",
+    "field": "move",
+    "note": "{\"frlg\":{\"id\":289,\"constant\":\"MOVE_SNATCH\",\"effect\":\"SNATCH\",\"power\":0,\"type\":\"dark\",\"accuracy\":100,\"pp\":10,\"effectChance\":0,\"target\":\"DEPENDS\",\"priority\":4,\"flags\":[]},\"emerald\":{\"id\":289,\"constant\":\"MOVE_SNATCH\",\"effect\":\"SNATCH\",\"power\":0,\"type\":\"dark\",\"accuracy\":100,\"pp\":10,\"effectChance\":0,\"target\":\"DEPENDS\",\"priority\":4,\"flags\":[\"MIRROR_MOVE_AFFECTED\"]}}"
+  },
+  {
+    "kind": "move",
+    "subject": "camouflage",
+    "field": "accuracy",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "tail-glow",
+    "field": "accuracy",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "luster-purge",
+    "field": "power",
+    "pokeapi": 95,
+    "decomp": 70
+  },
+  {
+    "kind": "move",
+    "subject": "mud-sport",
+    "field": "accuracy",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "slack-off",
+    "field": "accuracy",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "odor-sleuth",
+    "field": "accuracy",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "block",
+    "field": "accuracy",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "covet",
+    "field": "effectChance",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "move",
+    "subject": "volt-tackle",
+    "field": "effectChance",
+    "pokeapi": 10,
+    "decomp": 0
+  },
+  {
+    "kind": "move",
+    "subject": "water-sport",
+    "field": "accuracy",
+    "pokeapi": 0,
+    "decomp": 100
+  },
+  {
+    "kind": "species",
+    "subject": "ivysaur",
+    "field": "expYield",
+    "pokeapi": 142,
+    "decomp": 141
+  },
+  {
+    "kind": "species",
+    "subject": "venusaur",
+    "field": "expYield",
+    "pokeapi": 236,
+    "decomp": 208
+  },
+  {
+    "kind": "species",
+    "subject": "charmander",
+    "field": "expYield",
+    "pokeapi": 62,
+    "decomp": 65
+  },
+  {
+    "kind": "species",
+    "subject": "charizard",
+    "field": "expYield",
+    "pokeapi": 240,
+    "decomp": 209
+  },
+  {
+    "kind": "species",
+    "subject": "squirtle",
+    "field": "expYield",
+    "pokeapi": 63,
+    "decomp": 66
+  },
+  {
+    "kind": "species",
+    "subject": "wartortle",
+    "field": "expYield",
+    "pokeapi": 142,
+    "decomp": 143
+  },
+  {
+    "kind": "species",
+    "subject": "blastoise",
+    "field": "expYield",
+    "pokeapi": 239,
+    "decomp": 210
+  },
+  {
+    "kind": "species",
+    "subject": "caterpie",
+    "field": "expYield",
+    "pokeapi": 39,
+    "decomp": 53
+  },
+  {
+    "kind": "species",
+    "subject": "butterfree",
+    "field": "expYield",
+    "pokeapi": 178,
+    "decomp": 160
+  },
+  {
+    "kind": "species",
+    "subject": "weedle",
+    "field": "expYield",
+    "pokeapi": 39,
+    "decomp": 52
+  },
+  {
+    "kind": "species",
+    "subject": "kakuna",
+    "field": "expYield",
+    "pokeapi": 72,
+    "decomp": 71
+  },
+  {
+    "kind": "species",
+    "subject": "beedrill",
+    "field": "expYield",
+    "pokeapi": 178,
+    "decomp": 159
+  },
+  {
+    "kind": "species",
+    "subject": "pidgey",
+    "field": "expYield",
+    "pokeapi": 50,
+    "decomp": 55
+  },
+  {
+    "kind": "species",
+    "subject": "pidgeotto",
+    "field": "expYield",
+    "pokeapi": 122,
+    "decomp": 113
+  },
+  {
+    "kind": "species",
+    "subject": "pidgeot",
+    "field": "expYield",
+    "pokeapi": 216,
+    "decomp": 172
+  },
+  {
+    "kind": "species",
+    "subject": "rattata",
+    "field": "expYield",
+    "pokeapi": 51,
+    "decomp": 57
+  },
+  {
+    "kind": "species",
+    "subject": "raticate",
+    "field": "expYield",
+    "pokeapi": 145,
+    "decomp": 116
+  },
+  {
+    "kind": "species",
+    "subject": "spearow",
+    "field": "expYield",
+    "pokeapi": 52,
+    "decomp": 58
+  },
+  {
+    "kind": "species",
+    "subject": "fearow",
+    "field": "expYield",
+    "pokeapi": 155,
+    "decomp": 162
+  },
+  {
+    "kind": "species",
+    "subject": "ekans",
+    "field": "expYield",
+    "pokeapi": 58,
+    "decomp": 62
+  },
+  {
+    "kind": "species",
+    "subject": "arbok",
+    "field": "expYield",
+    "pokeapi": 157,
+    "decomp": 147
+  },
+  {
+    "kind": "species",
+    "subject": "pikachu",
+    "field": "expYield",
+    "pokeapi": 112,
+    "decomp": 82
+  },
+  {
+    "kind": "species",
+    "subject": "raichu",
+    "field": "evYield",
+    "pokeapi": {
+      "hp": 0,
+      "attack": 0,
+      "defense": 0,
+      "speed": 0,
+      "spAttack": 0,
+      "spDefense": 0
+    },
+    "decomp": {
+      "hp": 0,
+      "attack": 0,
+      "defense": 0,
+      "speed": 3,
+      "spAttack": 0,
+      "spDefense": 0
+    }
+  },
+  {
+    "kind": "species",
+    "subject": "raichu",
+    "field": "expYield",
+    "pokeapi": 218,
+    "decomp": 122
+  },
+  {
+    "kind": "species",
+    "subject": "sandshrew",
+    "field": "expYield",
+    "pokeapi": 60,
+    "decomp": 93
+  },
+  {
+    "kind": "species",
+    "subject": "sandslash",
+    "field": "expYield",
+    "pokeapi": 158,
+    "decomp": 163
+  },
+  {
+    "kind": "species",
+    "subject": "nidoran-f",
+    "field": "expYield",
+    "pokeapi": 55,
+    "decomp": 59
+  },
+  {
+    "kind": "species",
+    "subject": "nidorina",
+    "field": "expYield",
+    "pokeapi": 128,
+    "decomp": 117
+  },
+  {
+    "kind": "species",
+    "subject": "nidoqueen",
+    "field": "expYield",
+    "pokeapi": 227,
+    "decomp": 194
+  },
+  {
+    "kind": "species",
+    "subject": "nidoran-m",
+    "field": "expYield",
+    "pokeapi": 55,
+    "decomp": 60
+  },
+  {
+    "kind": "species",
+    "subject": "nidorino",
+    "field": "expYield",
+    "pokeapi": 128,
+    "decomp": 118
+  },
+  {
+    "kind": "species",
+    "subject": "nidoking",
+    "field": "expYield",
+    "pokeapi": 227,
+    "decomp": 195
+  },
+  {
+    "kind": "species",
+    "subject": "clefairy",
+    "field": "expYield",
+    "pokeapi": 113,
+    "decomp": 68
+  },
+  {
+    "kind": "species",
+    "subject": "clefable",
+    "field": "expYield",
+    "pokeapi": 217,
+    "decomp": 129
+  },
+  {
+    "kind": "species",
+    "subject": "vulpix",
+    "field": "expYield",
+    "pokeapi": 60,
+    "decomp": 63
+  },
+  {
+    "kind": "species",
+    "subject": "ninetales",
+    "field": "expYield",
+    "pokeapi": 177,
+    "decomp": 178
+  },
+  {
+    "kind": "species",
+    "subject": "jigglypuff",
+    "field": "expYield",
+    "pokeapi": 95,
+    "decomp": 76
+  },
+  {
+    "kind": "species",
+    "subject": "wigglytuff",
+    "field": "expYield",
+    "pokeapi": 196,
+    "decomp": 109
+  },
+  {
+    "kind": "species",
+    "subject": "zubat",
+    "field": "expYield",
+    "pokeapi": 49,
+    "decomp": 54
+  },
+  {
+    "kind": "species",
+    "subject": "golbat",
+    "field": "expYield",
+    "pokeapi": 159,
+    "decomp": 171
+  },
+  {
+    "kind": "species",
+    "subject": "oddish",
+    "field": "expYield",
+    "pokeapi": 64,
+    "decomp": 78
+  },
+  {
+    "kind": "species",
+    "subject": "gloom",
+    "field": "expYield",
+    "pokeapi": 138,
+    "decomp": 132
+  },
+  {
+    "kind": "species",
+    "subject": "vileplume",
+    "field": "expYield",
+    "pokeapi": 221,
+    "decomp": 184
+  },
+  {
+    "kind": "species",
+    "subject": "paras",
+    "field": "expYield",
+    "pokeapi": 57,
+    "decomp": 70
+  },
+  {
+    "kind": "species",
+    "subject": "parasect",
+    "field": "expYield",
+    "pokeapi": 142,
+    "decomp": 128
+  },
+  {
+    "kind": "species",
+    "subject": "venonat",
+    "field": "expYield",
+    "pokeapi": 61,
+    "decomp": 75
+  },
+  {
+    "kind": "species",
+    "subject": "venomoth",
+    "field": "expYield",
+    "pokeapi": 158,
+    "decomp": 138
+  },
+  {
+    "kind": "species",
+    "subject": "diglett",
+    "field": "expYield",
+    "pokeapi": 53,
+    "decomp": 81
+  },
+  {
+    "kind": "species",
+    "subject": "dugtrio",
+    "field": "expYield",
+    "pokeapi": 149,
+    "decomp": 153
+  },
+  {
+    "kind": "species",
+    "subject": "meowth",
+    "field": "expYield",
+    "pokeapi": 58,
+    "decomp": 69
+  },
+  {
+    "kind": "species",
+    "subject": "persian",
+    "field": "expYield",
+    "pokeapi": 154,
+    "decomp": 148
+  },
+  {
+    "kind": "species",
+    "subject": "psyduck",
+    "field": "expYield",
+    "pokeapi": 64,
+    "decomp": 80
+  },
+  {
+    "kind": "species",
+    "subject": "golduck",
+    "field": "expYield",
+    "pokeapi": 175,
+    "decomp": 174
+  },
+  {
+    "kind": "species",
+    "subject": "mankey",
+    "field": "expYield",
+    "pokeapi": 61,
+    "decomp": 74
+  },
+  {
+    "kind": "species",
+    "subject": "primeape",
+    "field": "expYield",
+    "pokeapi": 159,
+    "decomp": 149
+  },
+  {
+    "kind": "species",
+    "subject": "growlithe",
+    "field": "expYield",
+    "pokeapi": 70,
+    "decomp": 91
+  },
+  {
+    "kind": "species",
+    "subject": "arcanine",
+    "field": "expYield",
+    "pokeapi": 194,
+    "decomp": 213
+  },
+  {
+    "kind": "species",
+    "subject": "poliwag",
+    "field": "expYield",
+    "pokeapi": 60,
+    "decomp": 77
+  },
+  {
+    "kind": "species",
+    "subject": "poliwhirl",
+    "field": "expYield",
+    "pokeapi": 135,
+    "decomp": 131
+  },
+  {
+    "kind": "species",
+    "subject": "poliwrath",
+    "field": "expYield",
+    "pokeapi": 230,
+    "decomp": 185
+  },
+  {
+    "kind": "species",
+    "subject": "abra",
+    "field": "expYield",
+    "pokeapi": 62,
+    "decomp": 73
+  },
+  {
+    "kind": "species",
+    "subject": "kadabra",
+    "field": "expYield",
+    "pokeapi": 140,
+    "decomp": 145
+  },
+  {
+    "kind": "species",
+    "subject": "alakazam",
+    "field": "evYield",
+    "pokeapi": {
+      "hp": 0,
+      "attack": 0,
+      "defense": 0,
+      "speed": 0,
+      "spAttack": 3,
+      "spDefense": 3
+    },
+    "decomp": {
+      "hp": 0,
+      "attack": 0,
+      "defense": 0,
+      "speed": 0,
+      "spAttack": 3,
+      "spDefense": 0
+    }
+  },
+  {
+    "kind": "species",
+    "subject": "alakazam",
+    "field": "expYield",
+    "pokeapi": 225,
+    "decomp": 186
+  },
+  {
+    "kind": "species",
+    "subject": "machop",
+    "field": "expYield",
+    "pokeapi": 61,
+    "decomp": 88
+  },
+  {
+    "kind": "species",
+    "subject": "machoke",
+    "field": "expYield",
+    "pokeapi": 142,
+    "decomp": 146
+  },
+  {
+    "kind": "species",
+    "subject": "machamp",
+    "field": "expYield",
+    "pokeapi": 227,
+    "decomp": 193
+  },
+  {
+    "kind": "species",
+    "subject": "bellsprout",
+    "field": "expYield",
+    "pokeapi": 60,
+    "decomp": 84
+  },
+  {
+    "kind": "species",
+    "subject": "weepinbell",
+    "field": "expYield",
+    "pokeapi": 137,
+    "decomp": 151
+  },
+  {
+    "kind": "species",
+    "subject": "victreebel",
+    "field": "expYield",
+    "pokeapi": 221,
+    "decomp": 191
+  },
+  {
+    "kind": "species",
+    "subject": "tentacool",
+    "field": "expYield",
+    "pokeapi": 67,
+    "decomp": 105
+  },
+  {
+    "kind": "species",
+    "subject": "tentacruel",
+    "field": "expYield",
+    "pokeapi": 180,
+    "decomp": 205
+  },
+  {
+    "kind": "species",
+    "subject": "geodude",
+    "field": "expYield",
+    "pokeapi": 60,
+    "decomp": 86
+  },
+  {
+    "kind": "species",
+    "subject": "graveler",
+    "field": "expYield",
+    "pokeapi": 137,
+    "decomp": 134
+  },
+  {
+    "kind": "species",
+    "subject": "golem",
+    "field": "expYield",
+    "pokeapi": 223,
+    "decomp": 177
+  },
+  {
+    "kind": "species",
+    "subject": "ponyta",
+    "field": "expYield",
+    "pokeapi": 82,
+    "decomp": 152
+  },
+  {
+    "kind": "species",
+    "subject": "rapidash",
+    "field": "expYield",
+    "pokeapi": 175,
+    "decomp": 192
+  },
+  {
+    "kind": "species",
+    "subject": "slowpoke",
+    "field": "expYield",
+    "pokeapi": 63,
+    "decomp": 99
+  },
+  {
+    "kind": "species",
+    "subject": "slowbro",
+    "field": "expYield",
+    "pokeapi": 172,
+    "decomp": 164
+  },
+  {
+    "kind": "species",
+    "subject": "magnemite",
+    "field": "expYield",
+    "pokeapi": 65,
+    "decomp": 89
+  },
+  {
+    "kind": "species",
+    "subject": "magneton",
+    "field": "expYield",
+    "pokeapi": 163,
+    "decomp": 161
+  },
+  {
+    "kind": "species",
+    "subject": "farfetchd",
+    "field": "expYield",
+    "pokeapi": 132,
+    "decomp": 94
+  },
+  {
+    "kind": "species",
+    "subject": "doduo",
+    "field": "expYield",
+    "pokeapi": 62,
+    "decomp": 96
+  },
+  {
+    "kind": "species",
+    "subject": "dodrio",
+    "field": "expYield",
+    "pokeapi": 165,
+    "decomp": 158
+  },
+  {
+    "kind": "species",
+    "subject": "seel",
+    "field": "expYield",
+    "pokeapi": 65,
+    "decomp": 100
+  },
+  {
+    "kind": "species",
+    "subject": "dewgong",
+    "field": "expYield",
+    "pokeapi": 166,
+    "decomp": 176
+  },
+  {
+    "kind": "species",
+    "subject": "grimer",
+    "field": "expYield",
+    "pokeapi": 65,
+    "decomp": 90
+  },
+  {
+    "kind": "species",
+    "subject": "muk",
+    "field": "expYield",
+    "pokeapi": 175,
+    "decomp": 157
+  },
+  {
+    "kind": "species",
+    "subject": "shellder",
+    "field": "expYield",
+    "pokeapi": 61,
+    "decomp": 97
+  },
+  {
+    "kind": "species",
+    "subject": "cloyster",
+    "field": "expYield",
+    "pokeapi": 184,
+    "decomp": 203
+  },
+  {
+    "kind": "species",
+    "subject": "gastly",
+    "field": "expYield",
+    "pokeapi": 62,
+    "decomp": 95
+  },
+  {
+    "kind": "species",
+    "subject": "haunter",
+    "field": "expYield",
+    "pokeapi": 142,
+    "decomp": 126
+  },
+  {
+    "kind": "species",
+    "subject": "gengar",
+    "field": "expYield",
+    "pokeapi": 225,
+    "decomp": 190
+  },
+  {
+    "kind": "species",
+    "subject": "onix",
+    "field": "expYield",
+    "pokeapi": 77,
+    "decomp": 108
+  },
+  {
+    "kind": "species",
+    "subject": "drowzee",
+    "field": "expYield",
+    "pokeapi": 66,
+    "decomp": 102
+  },
+  {
+    "kind": "species",
+    "subject": "hypno",
+    "field": "expYield",
+    "pokeapi": 169,
+    "decomp": 165
+  },
+  {
+    "kind": "species",
+    "subject": "krabby",
+    "field": "expYield",
+    "pokeapi": 65,
+    "decomp": 115
+  },
+  {
+    "kind": "species",
+    "subject": "kingler",
+    "field": "expYield",
+    "pokeapi": 166,
+    "decomp": 206
+  },
+  {
+    "kind": "species",
+    "subject": "voltorb",
+    "field": "expYield",
+    "pokeapi": 66,
+    "decomp": 103
+  },
+  {
+    "kind": "species",
+    "subject": "electrode",
+    "field": "evYield",
+    "pokeapi": {
+      "hp": 0,
+      "attack": 0,
+      "defense": 0,
+      "speed": 0,
+      "spAttack": 0,
+      "spDefense": 0
+    },
+    "decomp": {
+      "hp": 0,
+      "attack": 0,
+      "defense": 0,
+      "speed": 2,
+      "spAttack": 0,
+      "spDefense": 0
+    }
+  },
+  {
+    "kind": "species",
+    "subject": "electrode",
+    "field": "expYield",
+    "pokeapi": 172,
+    "decomp": 150
+  },
+  {
+    "kind": "species",
+    "subject": "exeggcute",
+    "field": "expYield",
+    "pokeapi": 65,
+    "decomp": 98
+  },
+  {
+    "kind": "species",
+    "subject": "exeggutor",
+    "field": "expYield",
+    "pokeapi": 186,
+    "decomp": 212
+  },
+  {
+    "kind": "species",
+    "subject": "cubone",
+    "field": "expYield",
+    "pokeapi": 64,
+    "decomp": 87
+  },
+  {
+    "kind": "species",
+    "subject": "marowak",
+    "field": "expYield",
+    "pokeapi": 149,
+    "decomp": 124
+  },
+  {
+    "kind": "species",
+    "subject": "hitmonlee",
+    "field": "expYield",
+    "pokeapi": 159,
+    "decomp": 139
+  },
+  {
+    "kind": "species",
+    "subject": "hitmonchan",
+    "field": "expYield",
+    "pokeapi": 159,
+    "decomp": 140
+  },
+  {
+    "kind": "species",
+    "subject": "lickitung",
+    "field": "expYield",
+    "pokeapi": 77,
+    "decomp": 127
+  },
+  {
+    "kind": "species",
+    "subject": "koffing",
+    "field": "expYield",
+    "pokeapi": 68,
+    "decomp": 114
+  },
+  {
+    "kind": "species",
+    "subject": "weezing",
+    "field": "expYield",
+    "pokeapi": 172,
+    "decomp": 173
+  },
+  {
+    "kind": "species",
+    "subject": "rhyhorn",
+    "field": "expYield",
+    "pokeapi": 69,
+    "decomp": 135
+  },
+  {
+    "kind": "species",
+    "subject": "rhydon",
+    "field": "expYield",
+    "pokeapi": 170,
+    "decomp": 204
+  },
+  {
+    "kind": "species",
+    "subject": "chansey",
+    "field": "expYield",
+    "pokeapi": 395,
+    "decomp": 255
+  },
+  {
+    "kind": "species",
+    "subject": "tangela",
+    "field": "expYield",
+    "pokeapi": 87,
+    "decomp": 166
+  },
+  {
+    "kind": "species",
+    "subject": "kangaskhan",
+    "field": "expYield",
+    "pokeapi": 172,
+    "decomp": 175
+  },
+  {
+    "kind": "species",
+    "subject": "horsea",
+    "field": "expYield",
+    "pokeapi": 59,
+    "decomp": 83
+  },
+  {
+    "kind": "species",
+    "subject": "seadra",
+    "field": "expYield",
+    "pokeapi": 154,
+    "decomp": 155
+  },
+  {
+    "kind": "species",
+    "subject": "goldeen",
+    "field": "expYield",
+    "pokeapi": 64,
+    "decomp": 111
+  },
+  {
+    "kind": "species",
+    "subject": "seaking",
+    "field": "expYield",
+    "pokeapi": 158,
+    "decomp": 170
+  },
+  {
+    "kind": "species",
+    "subject": "staryu",
+    "field": "expYield",
+    "pokeapi": 68,
+    "decomp": 106
+  },
+  {
+    "kind": "species",
+    "subject": "starmie",
+    "field": "expYield",
+    "pokeapi": 182,
+    "decomp": 207
+  },
+  {
+    "kind": "species",
+    "subject": "mr-mime",
+    "field": "expYield",
+    "pokeapi": 161,
+    "decomp": 136
+  },
+  {
+    "kind": "species",
+    "subject": "scyther",
+    "field": "expYield",
+    "pokeapi": 100,
+    "decomp": 187
+  },
+  {
+    "kind": "species",
+    "subject": "jynx",
+    "field": "expYield",
+    "pokeapi": 159,
+    "decomp": 137
+  },
+  {
+    "kind": "species",
+    "subject": "electabuzz",
+    "field": "expYield",
+    "pokeapi": 172,
+    "decomp": 156
+  },
+  {
+    "kind": "species",
+    "subject": "magmar",
+    "field": "expYield",
+    "pokeapi": 173,
+    "decomp": 167
+  },
+  {
+    "kind": "species",
+    "subject": "pinsir",
+    "field": "expYield",
+    "pokeapi": 175,
+    "decomp": 200
+  },
+  {
+    "kind": "species",
+    "subject": "tauros",
+    "field": "expYield",
+    "pokeapi": 172,
+    "decomp": 211
+  },
+  {
+    "kind": "species",
+    "subject": "magikarp",
+    "field": "expYield",
+    "pokeapi": 40,
+    "decomp": 20
+  },
+  {
+    "kind": "species",
+    "subject": "gyarados",
+    "field": "expYield",
+    "pokeapi": 189,
+    "decomp": 214
+  },
+  {
+    "kind": "species",
+    "subject": "lapras",
+    "field": "expYield",
+    "pokeapi": 187,
+    "decomp": 219
+  },
+  {
+    "kind": "species",
+    "subject": "ditto",
+    "field": "expYield",
+    "pokeapi": 101,
+    "decomp": 61
+  },
+  {
+    "kind": "species",
+    "subject": "eevee",
+    "field": "expYield",
+    "pokeapi": 65,
+    "decomp": 92
+  },
+  {
+    "kind": "species",
+    "subject": "vaporeon",
+    "field": "expYield",
+    "pokeapi": 184,
+    "decomp": 196
+  },
+  {
+    "kind": "species",
+    "subject": "jolteon",
+    "field": "expYield",
+    "pokeapi": 184,
+    "decomp": 197
+  },
+  {
+    "kind": "species",
+    "subject": "flareon",
+    "field": "expYield",
+    "pokeapi": 184,
+    "decomp": 198
+  },
+  {
+    "kind": "species",
+    "subject": "porygon",
+    "field": "expYield",
+    "pokeapi": 79,
+    "decomp": 130
+  },
+  {
+    "kind": "species",
+    "subject": "omanyte",
+    "field": "expYield",
+    "pokeapi": 71,
+    "decomp": 120
+  },
+  {
+    "kind": "species",
+    "subject": "omastar",
+    "field": "expYield",
+    "pokeapi": 173,
+    "decomp": 199
+  },
+  {
+    "kind": "species",
+    "subject": "kabuto",
+    "field": "expYield",
+    "pokeapi": 71,
+    "decomp": 119
+  },
+  {
+    "kind": "species",
+    "subject": "kabutops",
+    "field": "expYield",
+    "pokeapi": 173,
+    "decomp": 201
+  },
+  {
+    "kind": "species",
+    "subject": "aerodactyl",
+    "field": "expYield",
+    "pokeapi": 180,
+    "decomp": 202
+  },
+  {
+    "kind": "species",
+    "subject": "snorlax",
+    "field": "expYield",
+    "pokeapi": 189,
+    "decomp": 154
+  },
+  {
+    "kind": "species",
+    "subject": "articuno",
+    "field": "expYield",
+    "pokeapi": 261,
+    "decomp": 215
+  },
+  {
+    "kind": "species",
+    "subject": "zapdos",
+    "field": "expYield",
+    "pokeapi": 261,
+    "decomp": 216
+  },
+  {
+    "kind": "species",
+    "subject": "moltres",
+    "field": "expYield",
+    "pokeapi": 261,
+    "decomp": 217
+  },
+  {
+    "kind": "species",
+    "subject": "dratini",
+    "field": "expYield",
+    "pokeapi": 60,
+    "decomp": 67
+  },
+  {
+    "kind": "species",
+    "subject": "dragonair",
+    "field": "expYield",
+    "pokeapi": 147,
+    "decomp": 144
+  },
+  {
+    "kind": "species",
+    "subject": "dragonite",
+    "field": "expYield",
+    "pokeapi": 270,
+    "decomp": 218
+  },
+  {
+    "kind": "species",
+    "subject": "mewtwo",
+    "field": "expYield",
+    "pokeapi": 306,
+    "decomp": 220
+  },
+  {
+    "kind": "species",
+    "subject": "mew",
+    "field": "expYield",
+    "pokeapi": 270,
+    "decomp": 64
+  },
+  {
+    "kind": "species",
+    "subject": "bayleef",
+    "field": "expYield",
+    "pokeapi": 142,
+    "decomp": 141
+  },
+  {
+    "kind": "species",
+    "subject": "meganium",
+    "field": "expYield",
+    "pokeapi": 236,
+    "decomp": 208
+  },
+  {
+    "kind": "species",
+    "subject": "cyndaquil",
+    "field": "expYield",
+    "pokeapi": 62,
+    "decomp": 65
+  },
+  {
+    "kind": "species",
+    "subject": "typhlosion",
+    "field": "expYield",
+    "pokeapi": 240,
+    "decomp": 209
+  },
+  {
+    "kind": "species",
+    "subject": "totodile",
+    "field": "expYield",
+    "pokeapi": 63,
+    "decomp": 66
+  },
+  {
+    "kind": "species",
+    "subject": "croconaw",
+    "field": "expYield",
+    "pokeapi": 142,
+    "decomp": 143
+  },
+  {
+    "kind": "species",
+    "subject": "feraligatr",
+    "field": "expYield",
+    "pokeapi": 239,
+    "decomp": 210
+  },
+  {
+    "kind": "species",
+    "subject": "sentret",
+    "field": "expYield",
+    "pokeapi": 43,
+    "decomp": 57
+  },
+  {
+    "kind": "species",
+    "subject": "furret",
+    "field": "expYield",
+    "pokeapi": 145,
+    "decomp": 116
+  },
+  {
+    "kind": "species",
+    "subject": "hoothoot",
+    "field": "expYield",
+    "pokeapi": 52,
+    "decomp": 58
+  },
+  {
+    "kind": "species",
+    "subject": "noctowl",
+    "field": "expYield",
+    "pokeapi": 158,
+    "decomp": 162
+  },
+  {
+    "kind": "species",
+    "subject": "ledyba",
+    "field": "expYield",
+    "pokeapi": 53,
+    "decomp": 54
+  },
+  {
+    "kind": "species",
+    "subject": "ledian",
+    "field": "expYield",
+    "pokeapi": 137,
+    "decomp": 134
+  },
+  {
+    "kind": "species",
+    "subject": "spinarak",
+    "field": "expYield",
+    "pokeapi": 50,
+    "decomp": 54
+  },
+  {
+    "kind": "species",
+    "subject": "ariados",
+    "field": "expYield",
+    "pokeapi": 140,
+    "decomp": 134
+  },
+  {
+    "kind": "species",
+    "subject": "crobat",
+    "field": "expYield",
+    "pokeapi": 241,
+    "decomp": 204
+  },
+  {
+    "kind": "species",
+    "subject": "chinchou",
+    "field": "expYield",
+    "pokeapi": 66,
+    "decomp": 90
+  },
+  {
+    "kind": "species",
+    "subject": "lanturn",
+    "field": "expYield",
+    "pokeapi": 161,
+    "decomp": 156
+  },
+  {
+    "kind": "species",
+    "subject": "pichu",
+    "field": "expYield",
+    "pokeapi": 41,
+    "decomp": 42
+  },
+  {
+    "kind": "species",
+    "subject": "cleffa",
+    "field": "expYield",
+    "pokeapi": 44,
+    "decomp": 37
+  },
+  {
+    "kind": "species",
+    "subject": "igglybuff",
+    "field": "expYield",
+    "pokeapi": 42,
+    "decomp": 39
+  },
+  {
+    "kind": "species",
+    "subject": "togepi",
+    "field": "expYield",
+    "pokeapi": 49,
+    "decomp": 74
+  },
+  {
+    "kind": "species",
+    "subject": "togetic",
+    "field": "expYield",
+    "pokeapi": 142,
+    "decomp": 114
+  },
+  {
+    "kind": "species",
+    "subject": "natu",
+    "field": "expYield",
+    "pokeapi": 64,
+    "decomp": 73
+  },
+  {
+    "kind": "species",
+    "subject": "xatu",
+    "field": "expYield",
+    "pokeapi": 165,
+    "decomp": 171
+  },
+  {
+    "kind": "species",
+    "subject": "mareep",
+    "field": "expYield",
+    "pokeapi": 56,
+    "decomp": 59
+  },
+  {
+    "kind": "species",
+    "subject": "flaaffy",
+    "field": "expYield",
+    "pokeapi": 128,
+    "decomp": 117
+  },
+  {
+    "kind": "species",
+    "subject": "ampharos",
+    "field": "expYield",
+    "pokeapi": 230,
+    "decomp": 194
+  },
+  {
+    "kind": "species",
+    "subject": "bellossom",
+    "field": "expYield",
+    "pokeapi": 221,
+    "decomp": 184
+  },
+  {
+    "kind": "species",
+    "subject": "marill",
+    "field": "expYield",
+    "pokeapi": 88,
+    "decomp": 58
+  },
+  {
+    "kind": "species",
+    "subject": "azumarill",
+    "field": "expYield",
+    "pokeapi": 189,
+    "decomp": 153
+  },
+  {
+    "kind": "species",
+    "subject": "sudowoodo",
+    "field": "expYield",
+    "pokeapi": 144,
+    "decomp": 135
+  },
+  {
+    "kind": "species",
+    "subject": "politoed",
+    "field": "expYield",
+    "pokeapi": 225,
+    "decomp": 185
+  },
+  {
+    "kind": "species",
+    "subject": "hoppip",
+    "field": "expYield",
+    "pokeapi": 50,
+    "decomp": 74
+  },
+  {
+    "kind": "species",
+    "subject": "skiploom",
+    "field": "expYield",
+    "pokeapi": 119,
+    "decomp": 136
+  },
+  {
+    "kind": "species",
+    "subject": "jumpluff",
+    "field": "expYield",
+    "pokeapi": 207,
+    "decomp": 176
+  },
+  {
+    "kind": "species",
+    "subject": "aipom",
+    "field": "expYield",
+    "pokeapi": 72,
+    "decomp": 94
+  },
+  {
+    "kind": "species",
+    "subject": "sunkern",
+    "field": "expYield",
+    "pokeapi": 36,
+    "decomp": 52
+  },
+  {
+    "kind": "species",
+    "subject": "sunflora",
+    "field": "expYield",
+    "pokeapi": 149,
+    "decomp": 146
+  },
+  {
+    "kind": "species",
+    "subject": "yanma",
+    "field": "expYield",
+    "pokeapi": 78,
+    "decomp": 147
+  },
+  {
+    "kind": "species",
+    "subject": "wooper",
+    "field": "expYield",
+    "pokeapi": 42,
+    "decomp": 52
+  },
+  {
+    "kind": "species",
+    "subject": "quagsire",
+    "field": "expYield",
+    "pokeapi": 151,
+    "decomp": 137
+  },
+  {
+    "kind": "species",
+    "subject": "espeon",
+    "field": "expYield",
+    "pokeapi": 184,
+    "decomp": 197
+  },
+  {
+    "kind": "species",
+    "subject": "umbreon",
+    "field": "expYield",
+    "pokeapi": 184,
+    "decomp": 197
+  },
+  {
+    "kind": "species",
+    "subject": "murkrow",
+    "field": "expYield",
+    "pokeapi": 81,
+    "decomp": 107
+  },
+  {
+    "kind": "species",
+    "subject": "slowking",
+    "field": "expYield",
+    "pokeapi": 172,
+    "decomp": 164
+  },
+  {
+    "kind": "species",
+    "subject": "misdreavus",
+    "field": "expYield",
+    "pokeapi": 87,
+    "decomp": 147
+  },
+  {
+    "kind": "species",
+    "subject": "unown",
+    "field": "expYield",
+    "pokeapi": 118,
+    "decomp": 61
+  },
+  {
+    "kind": "species",
+    "subject": "wobbuffet",
+    "field": "expYield",
+    "pokeapi": 142,
+    "decomp": 177
+  },
+  {
+    "kind": "species",
+    "subject": "girafarig",
+    "field": "expYield",
+    "pokeapi": 159,
+    "decomp": 149
+  },
+  {
+    "kind": "species",
+    "subject": "pineco",
+    "field": "expYield",
+    "pokeapi": 58,
+    "decomp": 60
+  },
+  {
+    "kind": "species",
+    "subject": "forretress",
+    "field": "expYield",
+    "pokeapi": 163,
+    "decomp": 118
+  },
+  {
+    "kind": "species",
+    "subject": "dunsparce",
+    "field": "expYield",
+    "pokeapi": 145,
+    "decomp": 75
+  },
+  {
+    "kind": "species",
+    "subject": "gligar",
+    "field": "expYield",
+    "pokeapi": 86,
+    "decomp": 108
+  },
+  {
+    "kind": "species",
+    "subject": "steelix",
+    "field": "expYield",
+    "pokeapi": 179,
+    "decomp": 196
+  },
+  {
+    "kind": "species",
+    "subject": "snubbull",
+    "field": "expYield",
+    "pokeapi": 60,
+    "decomp": 63
+  },
+  {
+    "kind": "species",
+    "subject": "granbull",
+    "field": "expYield",
+    "pokeapi": 158,
+    "decomp": 178
+  },
+  {
+    "kind": "species",
+    "subject": "qwilfish",
+    "field": "expYield",
+    "pokeapi": 88,
+    "decomp": 100
+  },
+  {
+    "kind": "species",
+    "subject": "scizor",
+    "field": "expYield",
+    "pokeapi": 175,
+    "decomp": 200
+  },
+  {
+    "kind": "species",
+    "subject": "shuckle",
+    "field": "expYield",
+    "pokeapi": 177,
+    "decomp": 80
+  },
+  {
+    "kind": "species",
+    "subject": "heracross",
+    "field": "expYield",
+    "pokeapi": 175,
+    "decomp": 200
+  },
+  {
+    "kind": "species",
+    "subject": "sneasel",
+    "field": "expYield",
+    "pokeapi": 86,
+    "decomp": 132
+  },
+  {
+    "kind": "species",
+    "subject": "teddiursa",
+    "field": "expYield",
+    "pokeapi": 66,
+    "decomp": 124
+  },
+  {
+    "kind": "species",
+    "subject": "ursaring",
+    "field": "expYield",
+    "pokeapi": 175,
+    "decomp": 189
+  },
+  {
+    "kind": "species",
+    "subject": "slugma",
+    "field": "expYield",
+    "pokeapi": 50,
+    "decomp": 78
+  },
+  {
+    "kind": "species",
+    "subject": "magcargo",
+    "field": "expYield",
+    "pokeapi": 151,
+    "decomp": 154
+  },
+  {
+    "kind": "species",
+    "subject": "swinub",
+    "field": "expYield",
+    "pokeapi": 50,
+    "decomp": 78
+  },
+  {
+    "kind": "species",
+    "subject": "piloswine",
+    "field": "expYield",
+    "pokeapi": 158,
+    "decomp": 160
+  },
+  {
+    "kind": "species",
+    "subject": "corsola",
+    "field": "expYield",
+    "pokeapi": 144,
+    "decomp": 113
+  },
+  {
+    "kind": "species",
+    "subject": "remoraid",
+    "field": "expYield",
+    "pokeapi": 60,
+    "decomp": 78
+  },
+  {
+    "kind": "species",
+    "subject": "octillery",
+    "field": "expYield",
+    "pokeapi": 168,
+    "decomp": 164
+  },
+  {
+    "kind": "species",
+    "subject": "delibird",
+    "field": "expYield",
+    "pokeapi": 116,
+    "decomp": 183
+  },
+  {
+    "kind": "species",
+    "subject": "mantine",
+    "field": "expYield",
+    "pokeapi": 170,
+    "decomp": 168
+  },
+  {
+    "kind": "species",
+    "subject": "skarmory",
+    "field": "expYield",
+    "pokeapi": 163,
+    "decomp": 168
+  },
+  {
+    "kind": "species",
+    "subject": "houndour",
+    "field": "expYield",
+    "pokeapi": 66,
+    "decomp": 114
+  },
+  {
+    "kind": "species",
+    "subject": "houndoom",
+    "field": "expYield",
+    "pokeapi": 175,
+    "decomp": 204
+  },
+  {
+    "kind": "species",
+    "subject": "kingdra",
+    "field": "expYield",
+    "pokeapi": 243,
+    "decomp": 207
+  },
+  {
+    "kind": "species",
+    "subject": "phanpy",
+    "field": "expYield",
+    "pokeapi": 66,
+    "decomp": 124
+  },
+  {
+    "kind": "species",
+    "subject": "donphan",
+    "field": "expYield",
+    "pokeapi": 175,
+    "decomp": 189
+  },
+  {
+    "kind": "species",
+    "subject": "stantler",
+    "field": "expYield",
+    "pokeapi": 163,
+    "decomp": 165
+  },
+  {
+    "kind": "species",
+    "subject": "smeargle",
+    "field": "expYield",
+    "pokeapi": 88,
+    "decomp": 106
+  },
+  {
+    "kind": "species",
+    "subject": "tyrogue",
+    "field": "expYield",
+    "pokeapi": 42,
+    "decomp": 91
+  },
+  {
+    "kind": "species",
+    "subject": "hitmontop",
+    "field": "expYield",
+    "pokeapi": 159,
+    "decomp": 138
+  },
+  {
+    "kind": "species",
+    "subject": "smoochum",
+    "field": "expYield",
+    "pokeapi": 61,
+    "decomp": 87
+  },
+  {
+    "kind": "species",
+    "subject": "elekid",
+    "field": "expYield",
+    "pokeapi": 72,
+    "decomp": 106
+  },
+  {
+    "kind": "species",
+    "subject": "magby",
+    "field": "expYield",
+    "pokeapi": 73,
+    "decomp": 117
+  },
+  {
+    "kind": "species",
+    "subject": "miltank",
+    "field": "expYield",
+    "pokeapi": 172,
+    "decomp": 200
+  },
+  {
+    "kind": "species",
+    "subject": "blissey",
+    "field": "expYield",
+    "pokeapi": 608,
+    "decomp": 255
+  },
+  {
+    "kind": "species",
+    "subject": "raikou",
+    "field": "expYield",
+    "pokeapi": 261,
+    "decomp": 216
+  },
+  {
+    "kind": "species",
+    "subject": "entei",
+    "field": "expYield",
+    "pokeapi": 261,
+    "decomp": 217
+  },
+  {
+    "kind": "species",
+    "subject": "suicune",
+    "field": "expYield",
+    "pokeapi": 261,
+    "decomp": 215
+  },
+  {
+    "kind": "species",
+    "subject": "larvitar",
+    "field": "expYield",
+    "pokeapi": 60,
+    "decomp": 67
+  },
+  {
+    "kind": "species",
+    "subject": "tyranitar",
+    "field": "expYield",
+    "pokeapi": 270,
+    "decomp": 218
+  },
+  {
+    "kind": "species",
+    "subject": "lugia",
+    "field": "expYield",
+    "pokeapi": 306,
+    "decomp": 220
+  },
+  {
+    "kind": "species",
+    "subject": "ho-oh",
+    "field": "expYield",
+    "pokeapi": 306,
+    "decomp": 220
+  },
+  {
+    "kind": "species",
+    "subject": "celebi",
+    "field": "expYield",
+    "pokeapi": 270,
+    "decomp": 64
+  },
+  {
+    "kind": "species",
+    "subject": "treecko",
+    "field": "expYield",
+    "pokeapi": 62,
+    "decomp": 65
+  },
+  {
+    "kind": "species",
+    "subject": "grovyle",
+    "field": "expYield",
+    "pokeapi": 142,
+    "decomp": 141
+  },
+  {
+    "kind": "species",
+    "subject": "sceptile",
+    "field": "expYield",
+    "pokeapi": 239,
+    "decomp": 208
+  },
+  {
+    "kind": "species",
+    "subject": "torchic",
+    "field": "expYield",
+    "pokeapi": 62,
+    "decomp": 65
+  },
+  {
+    "kind": "species",
+    "subject": "blaziken",
+    "field": "expYield",
+    "pokeapi": 239,
+    "decomp": 209
+  },
+  {
+    "kind": "species",
+    "subject": "mudkip",
+    "field": "expYield",
+    "pokeapi": 62,
+    "decomp": 65
+  },
+  {
+    "kind": "species",
+    "subject": "marshtomp",
+    "field": "expYield",
+    "pokeapi": 142,
+    "decomp": 143
+  },
+  {
+    "kind": "species",
+    "subject": "swampert",
+    "field": "expYield",
+    "pokeapi": 241,
+    "decomp": 210
+  },
+  {
+    "kind": "species",
+    "subject": "poochyena",
+    "field": "expYield",
+    "pokeapi": 56,
+    "decomp": 55
+  },
+  {
+    "kind": "species",
+    "subject": "mightyena",
+    "field": "expYield",
+    "pokeapi": 147,
+    "decomp": 128
+  },
+  {
+    "kind": "species",
+    "subject": "zigzagoon",
+    "field": "expYield",
+    "pokeapi": 56,
+    "decomp": 60
+  },
+  {
+    "kind": "species",
+    "subject": "linoone",
+    "field": "expYield",
+    "pokeapi": 147,
+    "decomp": 128
+  },
+  {
+    "kind": "species",
+    "subject": "wurmple",
+    "field": "expYield",
+    "pokeapi": 56,
+    "decomp": 54
+  },
+  {
+    "kind": "species",
+    "subject": "silcoon",
+    "field": "expYield",
+    "pokeapi": 72,
+    "decomp": 71
+  },
+  {
+    "kind": "species",
+    "subject": "beautifly",
+    "field": "expYield",
+    "pokeapi": 178,
+    "decomp": 161
+  },
+  {
+    "kind": "species",
+    "subject": "dustox",
+    "field": "expYield",
+    "pokeapi": 173,
+    "decomp": 160
+  },
+  {
+    "kind": "species",
+    "subject": "lotad",
+    "field": "expYield",
+    "pokeapi": 44,
+    "decomp": 74
+  },
+  {
+    "kind": "species",
+    "subject": "lombre",
+    "field": "expYield",
+    "pokeapi": 119,
+    "decomp": 141
+  },
+  {
+    "kind": "species",
+    "subject": "ludicolo",
+    "field": "expYield",
+    "pokeapi": 216,
+    "decomp": 181
+  },
+  {
+    "kind": "species",
+    "subject": "seedot",
+    "field": "expYield",
+    "pokeapi": 44,
+    "decomp": 74
+  },
+  {
+    "kind": "species",
+    "subject": "nuzleaf",
+    "field": "expYield",
+    "pokeapi": 119,
+    "decomp": 141
+  },
+  {
+    "kind": "species",
+    "subject": "shiftry",
+    "field": "expYield",
+    "pokeapi": 216,
+    "decomp": 181
+  },
+  {
+    "kind": "species",
+    "subject": "taillow",
+    "field": "expYield",
+    "pokeapi": 54,
+    "decomp": 59
+  },
+  {
+    "kind": "species",
+    "subject": "swellow",
+    "field": "expYield",
+    "pokeapi": 159,
+    "decomp": 162
+  },
+  {
+    "kind": "species",
+    "subject": "wingull",
+    "field": "expYield",
+    "pokeapi": 54,
+    "decomp": 64
+  },
+  {
+    "kind": "species",
+    "subject": "pelipper",
+    "field": "expYield",
+    "pokeapi": 154,
+    "decomp": 164
+  },
+  {
+    "kind": "species",
+    "subject": "ralts",
+    "field": "expYield",
+    "pokeapi": 40,
+    "decomp": 70
+  },
+  {
+    "kind": "species",
+    "subject": "kirlia",
+    "field": "expYield",
+    "pokeapi": 97,
+    "decomp": 140
+  },
+  {
+    "kind": "species",
+    "subject": "gardevoir",
+    "field": "expYield",
+    "pokeapi": 233,
+    "decomp": 208
+  },
+  {
+    "kind": "species",
+    "subject": "surskit",
+    "field": "expYield",
+    "pokeapi": 54,
+    "decomp": 63
+  },
+  {
+    "kind": "species",
+    "subject": "masquerain",
+    "field": "expYield",
+    "pokeapi": 159,
+    "decomp": 128
+  },
+  {
+    "kind": "species",
+    "subject": "shroomish",
+    "field": "expYield",
+    "pokeapi": 59,
+    "decomp": 65
+  },
+  {
+    "kind": "species",
+    "subject": "breloom",
+    "field": "expYield",
+    "pokeapi": 161,
+    "decomp": 165
+  },
+  {
+    "kind": "species",
+    "subject": "slakoth",
+    "field": "expYield",
+    "pokeapi": 56,
+    "decomp": 83
+  },
+  {
+    "kind": "species",
+    "subject": "vigoroth",
+    "field": "expYield",
+    "pokeapi": 154,
+    "decomp": 126
+  },
+  {
+    "kind": "species",
+    "subject": "slaking",
+    "field": "expYield",
+    "pokeapi": 252,
+    "decomp": 210
+  },
+  {
+    "kind": "species",
+    "subject": "nincada",
+    "field": "expYield",
+    "pokeapi": 53,
+    "decomp": 65
+  },
+  {
+    "kind": "species",
+    "subject": "ninjask",
+    "field": "expYield",
+    "pokeapi": 160,
+    "decomp": 155
+  },
+  {
+    "kind": "species",
+    "subject": "shedinja",
+    "field": "expYield",
+    "pokeapi": 83,
+    "decomp": 95
+  },
+  {
+    "kind": "species",
+    "subject": "whismur",
+    "field": "expYield",
+    "pokeapi": 48,
+    "decomp": 68
+  },
+  {
+    "kind": "species",
+    "subject": "exploud",
+    "field": "expYield",
+    "pokeapi": 221,
+    "decomp": 184
+  },
+  {
+    "kind": "species",
+    "subject": "makuhita",
+    "field": "expYield",
+    "pokeapi": 47,
+    "decomp": 87
+  },
+  {
+    "kind": "species",
+    "subject": "hariyama",
+    "field": "expYield",
+    "pokeapi": 166,
+    "decomp": 184
+  },
+  {
+    "kind": "species",
+    "subject": "azurill",
+    "field": "expYield",
+    "pokeapi": 38,
+    "decomp": 33
+  },
+  {
+    "kind": "species",
+    "subject": "nosepass",
+    "field": "expYield",
+    "pokeapi": 75,
+    "decomp": 108
+  },
+  {
+    "kind": "species",
+    "subject": "skitty",
+    "field": "expYield",
+    "pokeapi": 52,
+    "decomp": 65
+  },
+  {
+    "kind": "species",
+    "subject": "delcatty",
+    "field": "evYield",
+    "pokeapi": {
+      "hp": 1,
+      "attack": 0,
+      "defense": 0,
+      "speed": 0,
+      "spAttack": 0,
+      "spDefense": 0
+    },
+    "decomp": {
+      "hp": 1,
+      "attack": 0,
+      "defense": 0,
+      "speed": 1,
+      "spAttack": 0,
+      "spDefense": 0
+    }
+  },
+  {
+    "kind": "species",
+    "subject": "delcatty",
+    "field": "expYield",
+    "pokeapi": 140,
+    "decomp": 138
+  },
+  {
+    "kind": "species",
+    "subject": "sableye",
+    "field": "expYield",
+    "pokeapi": 133,
+    "decomp": 98
+  },
+  {
+    "kind": "species",
+    "subject": "mawile",
+    "field": "expYield",
+    "pokeapi": 133,
+    "decomp": 98
+  },
+  {
+    "kind": "species",
+    "subject": "aron",
+    "field": "expYield",
+    "pokeapi": 66,
+    "decomp": 96
+  },
+  {
+    "kind": "species",
+    "subject": "lairon",
+    "field": "expYield",
+    "pokeapi": 151,
+    "decomp": 152
+  },
+  {
+    "kind": "species",
+    "subject": "aggron",
+    "field": "expYield",
+    "pokeapi": 239,
+    "decomp": 205
+  },
+  {
+    "kind": "species",
+    "subject": "meditite",
+    "field": "expYield",
+    "pokeapi": 56,
+    "decomp": 91
+  },
+  {
+    "kind": "species",
+    "subject": "medicham",
+    "field": "expYield",
+    "pokeapi": 144,
+    "decomp": 153
+  },
+  {
+    "kind": "species",
+    "subject": "electrike",
+    "field": "expYield",
+    "pokeapi": 59,
+    "decomp": 104
+  },
+  {
+    "kind": "species",
+    "subject": "manectric",
+    "field": "expYield",
+    "pokeapi": 166,
+    "decomp": 168
+  },
+  {
+    "kind": "species",
+    "subject": "plusle",
+    "field": "expYield",
+    "pokeapi": 142,
+    "decomp": 120
+  },
+  {
+    "kind": "species",
+    "subject": "minun",
+    "field": "expYield",
+    "pokeapi": 142,
+    "decomp": 120
+  },
+  {
+    "kind": "species",
+    "subject": "volbeat",
+    "field": "expYield",
+    "pokeapi": 151,
+    "decomp": 146
+  },
+  {
+    "kind": "species",
+    "subject": "illumise",
+    "field": "expYield",
+    "pokeapi": 151,
+    "decomp": 146
+  },
+  {
+    "kind": "species",
+    "subject": "roselia",
+    "field": "expYield",
+    "pokeapi": 140,
+    "decomp": 152
+  },
+  {
+    "kind": "species",
+    "subject": "gulpin",
+    "field": "expYield",
+    "pokeapi": 60,
+    "decomp": 75
+  },
+  {
+    "kind": "species",
+    "subject": "swalot",
+    "field": "expYield",
+    "pokeapi": 163,
+    "decomp": 168
+  },
+  {
+    "kind": "species",
+    "subject": "carvanha",
+    "field": "expYield",
+    "pokeapi": 61,
+    "decomp": 88
+  },
+  {
+    "kind": "species",
+    "subject": "sharpedo",
+    "field": "expYield",
+    "pokeapi": 161,
+    "decomp": 175
+  },
+  {
+    "kind": "species",
+    "subject": "wailmer",
+    "field": "expYield",
+    "pokeapi": 80,
+    "decomp": 137
+  },
+  {
+    "kind": "species",
+    "subject": "wailord",
+    "field": "expYield",
+    "pokeapi": 175,
+    "decomp": 206
+  },
+  {
+    "kind": "species",
+    "subject": "numel",
+    "field": "expYield",
+    "pokeapi": 61,
+    "decomp": 88
+  },
+  {
+    "kind": "species",
+    "subject": "camerupt",
+    "field": "expYield",
+    "pokeapi": 161,
+    "decomp": 175
+  },
+  {
+    "kind": "species",
+    "subject": "torkoal",
+    "field": "expYield",
+    "pokeapi": 165,
+    "decomp": 161
+  },
+  {
+    "kind": "species",
+    "subject": "spoink",
+    "field": "expYield",
+    "pokeapi": 66,
+    "decomp": 89
+  },
+  {
+    "kind": "species",
+    "subject": "grumpig",
+    "field": "expYield",
+    "pokeapi": 165,
+    "decomp": 164
+  },
+  {
+    "kind": "species",
+    "subject": "spinda",
+    "field": "expYield",
+    "pokeapi": 126,
+    "decomp": 85
+  },
+  {
+    "kind": "species",
+    "subject": "trapinch",
+    "field": "expYield",
+    "pokeapi": 58,
+    "decomp": 73
+  },
+  {
+    "kind": "species",
+    "subject": "vibrava",
+    "field": "expYield",
+    "pokeapi": 119,
+    "decomp": 126
+  },
+  {
+    "kind": "species",
+    "subject": "flygon",
+    "field": "expYield",
+    "pokeapi": 234,
+    "decomp": 197
+  },
+  {
+    "kind": "species",
+    "subject": "cacnea",
+    "field": "expYield",
+    "pokeapi": 67,
+    "decomp": 97
+  },
+  {
+    "kind": "species",
+    "subject": "cacturne",
+    "field": "expYield",
+    "pokeapi": 166,
+    "decomp": 177
+  },
+  {
+    "kind": "species",
+    "subject": "swablu",
+    "field": "expYield",
+    "pokeapi": 62,
+    "decomp": 74
+  },
+  {
+    "kind": "species",
+    "subject": "altaria",
+    "field": "expYield",
+    "pokeapi": 172,
+    "decomp": 188
+  },
+  {
+    "kind": "species",
+    "subject": "zangoose",
+    "field": "expYield",
+    "pokeapi": 160,
+    "decomp": 165
+  },
+  {
+    "kind": "species",
+    "subject": "seviper",
+    "field": "expYield",
+    "pokeapi": 160,
+    "decomp": 165
+  },
+  {
+    "kind": "species",
+    "subject": "lunatone",
+    "field": "expYield",
+    "pokeapi": 161,
+    "decomp": 150
+  },
+  {
+    "kind": "species",
+    "subject": "solrock",
+    "field": "expYield",
+    "pokeapi": 161,
+    "decomp": 150
+  },
+  {
+    "kind": "species",
+    "subject": "barboach",
+    "field": "expYield",
+    "pokeapi": 58,
+    "decomp": 92
+  },
+  {
+    "kind": "species",
+    "subject": "whiscash",
+    "field": "expYield",
+    "pokeapi": 164,
+    "decomp": 158
+  },
+  {
+    "kind": "species",
+    "subject": "corphish",
+    "field": "expYield",
+    "pokeapi": 62,
+    "decomp": 111
+  },
+  {
+    "kind": "species",
+    "subject": "crawdaunt",
+    "field": "expYield",
+    "pokeapi": 164,
+    "decomp": 161
+  },
+  {
+    "kind": "species",
+    "subject": "baltoy",
+    "field": "expYield",
+    "pokeapi": 60,
+    "decomp": 58
+  },
+  {
+    "kind": "species",
+    "subject": "claydol",
+    "field": "expYield",
+    "pokeapi": 175,
+    "decomp": 189
+  },
+  {
+    "kind": "species",
+    "subject": "lileep",
+    "field": "expYield",
+    "pokeapi": 71,
+    "decomp": 121
+  },
+  {
+    "kind": "species",
+    "subject": "cradily",
+    "field": "expYield",
+    "pokeapi": 173,
+    "decomp": 201
+  },
+  {
+    "kind": "species",
+    "subject": "anorith",
+    "field": "expYield",
+    "pokeapi": 71,
+    "decomp": 119
+  },
+  {
+    "kind": "species",
+    "subject": "armaldo",
+    "field": "expYield",
+    "pokeapi": 173,
+    "decomp": 200
+  },
+  {
+    "kind": "species",
+    "subject": "feebas",
+    "field": "expYield",
+    "pokeapi": 40,
+    "decomp": 61
+  },
+  {
+    "kind": "species",
+    "subject": "milotic",
+    "field": "expYield",
+    "pokeapi": 189,
+    "decomp": 213
+  },
+  {
+    "kind": "species",
+    "subject": "castform",
+    "field": "expYield",
+    "pokeapi": 147,
+    "decomp": 145
+  },
+  {
+    "kind": "species",
+    "subject": "kecleon",
+    "field": "expYield",
+    "pokeapi": 154,
+    "decomp": 132
+  },
+  {
+    "kind": "species",
+    "subject": "shuppet",
+    "field": "expYield",
+    "pokeapi": 59,
+    "decomp": 97
+  },
+  {
+    "kind": "species",
+    "subject": "banette",
+    "field": "expYield",
+    "pokeapi": 159,
+    "decomp": 179
+  },
+  {
+    "kind": "species",
+    "subject": "duskull",
+    "field": "expYield",
+    "pokeapi": 59,
+    "decomp": 97
+  },
+  {
+    "kind": "species",
+    "subject": "dusclops",
+    "field": "expYield",
+    "pokeapi": 159,
+    "decomp": 179
+  },
+  {
+    "kind": "species",
+    "subject": "tropius",
+    "field": "expYield",
+    "pokeapi": 161,
+    "decomp": 169
+  },
+  {
+    "kind": "species",
+    "subject": "chimecho",
+    "field": "expYield",
+    "pokeapi": 159,
+    "decomp": 147
+  },
+  {
+    "kind": "species",
+    "subject": "absol",
+    "field": "expYield",
+    "pokeapi": 163,
+    "decomp": 174
+  },
+  {
+    "kind": "species",
+    "subject": "wynaut",
+    "field": "expYield",
+    "pokeapi": 52,
+    "decomp": 44
+  },
+  {
+    "kind": "species",
+    "subject": "snorunt",
+    "field": "expYield",
+    "pokeapi": 60,
+    "decomp": 74
+  },
+  {
+    "kind": "species",
+    "subject": "glalie",
+    "field": "expYield",
+    "pokeapi": 168,
+    "decomp": 187
+  },
+  {
+    "kind": "species",
+    "subject": "spheal",
+    "field": "expYield",
+    "pokeapi": 58,
+    "decomp": 75
+  },
+  {
+    "kind": "species",
+    "subject": "sealeo",
+    "field": "expYield",
+    "pokeapi": 144,
+    "decomp": 128
+  },
+  {
+    "kind": "species",
+    "subject": "walrein",
+    "field": "expYield",
+    "pokeapi": 239,
+    "decomp": 192
+  },
+  {
+    "kind": "species",
+    "subject": "clamperl",
+    "field": "expYield",
+    "pokeapi": 69,
+    "decomp": 142
+  },
+  {
+    "kind": "species",
+    "subject": "huntail",
+    "field": "expYield",
+    "pokeapi": 170,
+    "decomp": 178
+  },
+  {
+    "kind": "species",
+    "subject": "gorebyss",
+    "field": "expYield",
+    "pokeapi": 170,
+    "decomp": 178
+  },
+  {
+    "kind": "species",
+    "subject": "relicanth",
+    "field": "expYield",
+    "pokeapi": 170,
+    "decomp": 198
+  },
+  {
+    "kind": "species",
+    "subject": "luvdisc",
+    "field": "expYield",
+    "pokeapi": 116,
+    "decomp": 110
+  },
+  {
+    "kind": "species",
+    "subject": "bagon",
+    "field": "expYield",
+    "pokeapi": 60,
+    "decomp": 89
+  },
+  {
+    "kind": "species",
+    "subject": "shelgon",
+    "field": "expYield",
+    "pokeapi": 147,
+    "decomp": 144
+  },
+  {
+    "kind": "species",
+    "subject": "salamence",
+    "field": "expYield",
+    "pokeapi": 270,
+    "decomp": 218
+  },
+  {
+    "kind": "species",
+    "subject": "beldum",
+    "field": "expYield",
+    "pokeapi": 60,
+    "decomp": 103
+  },
+  {
+    "kind": "species",
+    "subject": "metang",
+    "field": "expYield",
+    "pokeapi": 147,
+    "decomp": 153
+  },
+  {
+    "kind": "species",
+    "subject": "metagross",
+    "field": "expYield",
+    "pokeapi": 270,
+    "decomp": 210
+  },
+  {
+    "kind": "species",
+    "subject": "regirock",
+    "field": "expYield",
+    "pokeapi": 261,
+    "decomp": 217
+  },
+  {
+    "kind": "species",
+    "subject": "regice",
+    "field": "expYield",
+    "pokeapi": 261,
+    "decomp": 216
+  },
+  {
+    "kind": "species",
+    "subject": "registeel",
+    "field": "expYield",
+    "pokeapi": 261,
+    "decomp": 215
+  },
+  {
+    "kind": "species",
+    "subject": "latias",
+    "field": "expYield",
+    "pokeapi": 270,
+    "decomp": 211
+  },
+  {
+    "kind": "species",
+    "subject": "latios",
+    "field": "expYield",
+    "pokeapi": 270,
+    "decomp": 211
+  },
+  {
+    "kind": "species",
+    "subject": "kyogre",
+    "field": "catchRate",
+    "pokeapi": 3,
+    "decomp": 5
+  },
+  {
+    "kind": "species",
+    "subject": "kyogre",
+    "field": "expYield",
+    "pokeapi": 302,
+    "decomp": 218
+  },
+  {
+    "kind": "species",
+    "subject": "groudon",
+    "field": "catchRate",
+    "pokeapi": 3,
+    "decomp": 5
+  },
+  {
+    "kind": "species",
+    "subject": "groudon",
+    "field": "expYield",
+    "pokeapi": 302,
+    "decomp": 218
+  },
+  {
+    "kind": "species",
+    "subject": "rayquaza",
+    "field": "catchRate",
+    "pokeapi": 45,
+    "decomp": 3
+  },
+  {
+    "kind": "species",
+    "subject": "rayquaza",
+    "field": "expYield",
+    "pokeapi": 306,
+    "decomp": 220
+  },
+  {
+    "kind": "species",
+    "subject": "jirachi",
+    "field": "expYield",
+    "pokeapi": 270,
+    "decomp": 215
+  },
+  {
+    "kind": "species",
+    "subject": "deoxys",
+    "field": "expYield",
+    "pokeapi": 270,
+    "decomp": 215
+  },
+  {
+    "kind": "learnset",
+    "subject": "dugtrio",
+    "field": "firered-leafgreen.levelUp",
+    "pokeapi": [
+      "17:dig",
+      "1:growl",
+      "1:sand-attack",
+      "1:scratch",
+      "1:tri-attack",
+      "21:fury-swipes",
+      "25:mud-slap",
+      "26:sand-tomb",
+      "38:slash",
+      "51:earthquake",
+      "5:growl",
+      "64:fissure",
+      "9:magnitude"
+    ],
+    "decomp": [
+      "17:dig",
+      "1:growl",
+      "1:sand-attack",
+      "1:sand-attack",
+      "1:scratch",
+      "1:scratch",
+      "1:tri-attack",
+      "21:fury-swipes",
+      "25:mud-slap",
+      "26:sand-tomb",
+      "38:slash",
+      "51:earthquake",
+      "5:growl",
+      "64:fissure",
+      "9:magnitude"
+    ]
+  },
+  {
+    "kind": "learnset",
+    "subject": "deoxys",
+    "field": "firered-leafgreen.levelUp",
+    "pokeapi": [],
+    "decomp": [
+      "10:teleport",
+      "15:knock-off",
+      "1:leer",
+      "1:wrap",
+      "20:spikes",
+      "25:psychic",
+      "30:snatch",
+      "35:amnesia",
+      "35:iron-defense",
+      "40:recover",
+      "45:psycho-boost",
+      "50:counter",
+      "50:mirror-coat",
+      "5:night-shade"
+    ]
+  },
+  {
+    "kind": "learnset",
+    "subject": "deoxys",
+    "field": "emerald.levelUp",
+    "pokeapi": [],
+    "decomp": [
+      "10:double-team",
+      "15:knock-off",
+      "1:leer",
+      "1:wrap",
+      "20:pursuit",
+      "25:psychic",
+      "30:swift",
+      "35:agility",
+      "40:recover",
+      "45:psycho-boost",
+      "50:extreme-speed",
+      "5:night-shade"
+    ]
+  }
+]

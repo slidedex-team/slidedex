@@ -1,0 +1,662 @@
+[
+  {
+    "attacker": "normal",
+    "defender": "rock",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "normal",
+    "defender": "steel",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "fire",
+    "defender": "fire",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "fire",
+    "defender": "water",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "fire",
+    "defender": "grass",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "fire",
+    "defender": "ice",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "fire",
+    "defender": "bug",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "fire",
+    "defender": "rock",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "fire",
+    "defender": "dragon",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "fire",
+    "defender": "steel",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "water",
+    "defender": "fire",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "water",
+    "defender": "water",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "water",
+    "defender": "grass",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "water",
+    "defender": "ground",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "water",
+    "defender": "rock",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "water",
+    "defender": "dragon",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "electric",
+    "defender": "water",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "electric",
+    "defender": "electric",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "electric",
+    "defender": "grass",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "electric",
+    "defender": "ground",
+    "multiplier": 0,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "electric",
+    "defender": "flying",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "electric",
+    "defender": "dragon",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "grass",
+    "defender": "fire",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "grass",
+    "defender": "water",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "grass",
+    "defender": "grass",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "grass",
+    "defender": "poison",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "grass",
+    "defender": "ground",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "grass",
+    "defender": "flying",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "grass",
+    "defender": "bug",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "grass",
+    "defender": "rock",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "grass",
+    "defender": "dragon",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "grass",
+    "defender": "steel",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "ice",
+    "defender": "water",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "ice",
+    "defender": "grass",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "ice",
+    "defender": "ice",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "ice",
+    "defender": "ground",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "ice",
+    "defender": "flying",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "ice",
+    "defender": "dragon",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "ice",
+    "defender": "steel",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "ice",
+    "defender": "fire",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "fighting",
+    "defender": "normal",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "fighting",
+    "defender": "ice",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "fighting",
+    "defender": "poison",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "fighting",
+    "defender": "flying",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "fighting",
+    "defender": "psychic",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "fighting",
+    "defender": "bug",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "fighting",
+    "defender": "rock",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "fighting",
+    "defender": "dark",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "fighting",
+    "defender": "steel",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "poison",
+    "defender": "grass",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "poison",
+    "defender": "poison",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "poison",
+    "defender": "ground",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "poison",
+    "defender": "rock",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "poison",
+    "defender": "ghost",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "poison",
+    "defender": "steel",
+    "multiplier": 0,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "ground",
+    "defender": "fire",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "ground",
+    "defender": "electric",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "ground",
+    "defender": "grass",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "ground",
+    "defender": "poison",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "ground",
+    "defender": "flying",
+    "multiplier": 0,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "ground",
+    "defender": "bug",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "ground",
+    "defender": "rock",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "ground",
+    "defender": "steel",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "flying",
+    "defender": "electric",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "flying",
+    "defender": "grass",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "flying",
+    "defender": "fighting",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "flying",
+    "defender": "bug",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "flying",
+    "defender": "rock",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "flying",
+    "defender": "steel",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "psychic",
+    "defender": "fighting",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "psychic",
+    "defender": "poison",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "psychic",
+    "defender": "psychic",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "psychic",
+    "defender": "dark",
+    "multiplier": 0,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "psychic",
+    "defender": "steel",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "bug",
+    "defender": "fire",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "bug",
+    "defender": "grass",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "bug",
+    "defender": "fighting",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "bug",
+    "defender": "poison",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "bug",
+    "defender": "flying",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "bug",
+    "defender": "psychic",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "bug",
+    "defender": "ghost",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "bug",
+    "defender": "dark",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "bug",
+    "defender": "steel",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "rock",
+    "defender": "fire",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "rock",
+    "defender": "ice",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "rock",
+    "defender": "fighting",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "rock",
+    "defender": "ground",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "rock",
+    "defender": "flying",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "rock",
+    "defender": "bug",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "rock",
+    "defender": "steel",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "ghost",
+    "defender": "normal",
+    "multiplier": 0,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "ghost",
+    "defender": "psychic",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "ghost",
+    "defender": "dark",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "ghost",
+    "defender": "steel",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "ghost",
+    "defender": "ghost",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "dragon",
+    "defender": "dragon",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "dragon",
+    "defender": "steel",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "dark",
+    "defender": "fighting",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "dark",
+    "defender": "psychic",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "dark",
+    "defender": "ghost",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "dark",
+    "defender": "dark",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "dark",
+    "defender": "steel",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "steel",
+    "defender": "fire",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "steel",
+    "defender": "water",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "steel",
+    "defender": "electric",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "steel",
+    "defender": "ice",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "steel",
+    "defender": "rock",
+    "multiplier": 2,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "steel",
+    "defender": "steel",
+    "multiplier": 0.5,
+    "ignoredByForesight": false
+  },
+  {
+    "attacker": "normal",
+    "defender": "ghost",
+    "multiplier": 0,
+    "ignoredByForesight": true
+  },
+  {
+    "attacker": "fighting",
+    "defender": "ghost",
+    "multiplier": 0,
+    "ignoredByForesight": true
+  }
+]

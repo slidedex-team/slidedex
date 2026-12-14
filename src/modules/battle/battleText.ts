@@ -1,0 +1,386 @@
+import type { Container } from "../../core/container.js";
+import type { BattleEvent, BattlerId, BattleStat, BattleView, FieldEvent } from "../../domain/battle/types.js";
+import type { MajorStatus } from "../../domain/pokemon/types.js";
+import type { PokemonType } from "../../domain/types.js";
+import { TYPE_LABELS } from "../presentation/labels.js";
+
+const STAT_NAMES: Record<BattleStat, string> = {
+  attack: "O Ataque",
+  defense: "A Defesa",
+  speed: "A Velocidade",
+  spAttack: "O Ataque Especial",
+  spDefense: "A Defesa Especial",
+  accuracy: "A Precisão",
+  evasion: "A Evasão",
+};
+
+const STATUS_GAINED: Record<MajorStatus, string> = {
+  sleep: "{who} adormeceu!",
+  poison: "{who} foi envenenado!",
+  toxic: "{who} foi gravemente envenenado!",
+  burn: "{who} foi queimado!",
+  freeze: "{who} foi congelado!",
+  paralysis: "{who} ficou paralisado! Talvez não consiga se mover!",
+};
+
+const STATUS_CURED: Record<MajorStatus, string> = {
+  sleep: "{who} acordou!",
+  poison: "{who} foi curado do veneno!",
+  toxic: "{who} foi curado do veneno!",
+  burn: "A queimadura de {who} foi curada!",
+  freeze: "{who} descongelou!",
+  paralysis: "{who} foi curado da paralisia!",
+};
+
+const STATUS_TICK: Record<MajorStatus | "confusion", string> = {
+  sleep: "{who} está dormindo profundamente.",
+  poison: "{who} sofreu dano do veneno!",
+  toxic: "{who} sofreu dano do veneno!",
+  burn: "{who} sofreu dano da queimadura!",
+  freeze: "{who} está congelado!",
+  paralysis: "{who} está paralisado! Não consegue se mover!",
+  confusion: "{who} está confuso!",
+};
+
+const WEATHER_TEXT: Record<NonNullable<BattleView["weather"]>, Record<"start" | "continue" | "end", string>> = {
+  rain: { start: "Começou a chover!", continue: "A chuva continua.", end: "A chuva parou." },
+  sun: { start: "A luz do sol ficou forte!", continue: "A luz do sol está forte.", end: "A luz do sol enfraqueceu." },
+  sandstorm: { start: "Uma tempestade de areia se formou!", continue: "A tempestade de areia continua.", end: "A tempestade de areia passou." },
+  hail: { start: "Começou a cair granizo!", continue: "O granizo continua.", end: "O granizo parou." },
+};
+
+const BALL_SHAKES = ["Ah, não! O Pokémon escapou!", "Ahh! Parecia que tinha capturado!", "Argh! Foi por pouco!", "Droga! Quase consegui!"];
+
+const MESSAGES: Record<string, string> = {
+  "cant-escape": "Não dá para fugir!",
+  "cant-escape-now": "Não dá para fugir!",
+  "cant-switch": "{who} não pode ser trocado!",
+  "already-in-battle": "{target} já está na batalha!",
+  "pokemon-fainted": "{target} não tem energia para lutar!",
+  "no-item": "Você não tem esse item.",
+  "item-not-usable": "Não dá para usar isso agora.",
+  "item-no-effect": "Não teria nenhum efeito.",
+  "no-pp-left": "Não há PP restante para esse golpe!",
+  "move-not-learned": "{target} não aprendeu {move}.",
+  "nothing-happened": "Mas nada aconteceu!",
+  "no-target": "Mas não havia alvo...",
+  "one-hit-ko": "É um nocaute de um golpe só!",
+  protect: "{who} se protegeu!",
+  protected: "{who} se protegeu!",
+  "endured-hit": "{who} aguentou o golpe!",
+  "fled-from-battle": "{who} fugiu!",
+  "fled-using-item": "Você fugiu sem problemas!",
+  "blown-away": "{who} foi lançado para longe!",
+  "woke-up": "{who} acordou!",
+  "defrosted": "{who} descongelou!",
+  "defrosted-by-move": "{who} descongelou!",
+  "getting-pumped": "{who} está se concentrando!",
+  "mist-start": "{who} ficou envolto em névoa!",
+  "mist-protected": "{who} está protegido pela névoa!",
+  "leech-seed-start": "{who} foi semeado!",
+  "leech-seed-miss": "{who} desviou do ataque!",
+  "leech-seed-fail": "Não afeta {who}...",
+  "freed-from-leech-seed": "{who} se livrou da Leech Seed!",
+  "wrap-start": "{who} ficou preso!",
+  "wrap-damage": "{who} está sendo machucado pelo aperto!",
+  "wrap-end": "{who} se livrou do aperto!",
+  "freed-from-wrap": "{who} se livrou do aperto!",
+  "curse-start": "{who} cortou o próprio HP e amaldiçoou o oponente!",
+  "curse-damage": "{who} sofre com a maldição!",
+  "belly-drum": "{who} cortou o próprio HP e maximizou o Ataque!",
+  "shared-pain": "Os Pokémon dividiram a dor!",
+  "stat-changes-eliminated": "Todas as mudanças de atributo foram eliminadas!",
+  "copied-stat-changes": "{who} copiou as mudanças de atributo do oponente!",
+  "screens-shattered": "A barreira foi quebrada!",
+  "bell-chimed": "Um sino tocou!",
+  "party-healed": "A equipe foi curada!",
+  "coins-scattered": "Moedas se espalharam por todo lado!",
+  "payday-money": "Você pegou ₽{amount}!",
+  "picked-up": "{target} encontrou {item} com Pickup!",
+  "loafing-around": "{who} está enrolando!",
+  "pp-reduced": "O PP de {move} foi reduzido!",
+  revived: "{target} foi revivido!",
+  "exp-boosted": "{target} ganhou EXP extra!",
+  magnitude: "Magnitude {magnitude}!",
+  "center-of-attention": "{who} virou o centro das atenções!",
+  "nature-power": "Nature Power virou {move}!",
+  "castform-transformed": "{who} se transformou!",
+  traced: "{who} copiou {ability} de {target} com Trace!",
+  "type-changed": "{who} agora é do tipo {type}!",
+  "fell-in-love": "{who} se apaixonou!",
+  "love-cured": "{who} superou a paixão!",
+  "in-love": "{who} está apaixonado por {target}!",
+  "immobilized-by-love": "{who} está imobilizado pela paixão!",
+  "choice-locked": "A {item} só deixa usar {move}!",
+  "pp-restored": "{who} restaurou o PP de {move}!",
+  "berry-disliked": "{who} não gostou do sabor da {item}! Ficou confuso!",
+  "transformed-into": "{who} se transformou em {species}!",
+  "mirror-move-failed": "O Mirror Move falhou!",
+  "learned-move": "{who} aprendeu {move}!",
+  "sketched-move": "{who} copiou {move} com Sketch!",
+  "changed-type": "{who} virou do tipo {type}!",
+  "copied-ability": "{who} copiou a habilidade {ability} do oponente!",
+  "swapped-abilities": "{who} trocou de habilidade com o oponente!",
+  "tightening-focus": "{who} está se concentrando!",
+  "lost-focus": "{who} perdeu a concentração e não conseguiu se mover!",
+  "stole-item": "{who} roubou a {item} do oponente!",
+  "knocked-off": "{who} derrubou a {item} do oponente!",
+  "switched-items": "{who} trocou de item com o oponente!",
+  "obtained-item": "{who} recebeu {item}.",
+  "found-item": "{who} encontrou uma {item}!",
+  "has-substitute": "{who} já tem um Substitute!",
+  "substitute-too-weak": "Está fraco demais para criar um Substitute!",
+  "made-substitute": "{who} criou um Substitute!",
+  "substitute-damaged": "{critical}O Substitute recebeu o dano no lugar de {who}!",
+  "substitute-faded": "O Substitute de {who} sumiu!",
+  "beat-up-attack": "Ataque de {name}!",
+  "shrouded-magic-coat": "{who} se cobriu com Magic Coat!",
+  "move-bounced": "O {move} de {who} foi refletido pelo Magic Coat!",
+  "waits-for-target": "{who} espera o oponente fazer um movimento!",
+  "snatched-move": "{who} roubou o golpe do oponente!",
+  "sport-weakened": "{sport}",
+  "but-no-effect": "Mas não teve efeito!",
+  "perish-song-start": "Todos os Pokémon que ouviram a canção vão desmaiar em três turnos!",
+  "charge-razor-wind": "{who} criou um redemoinho!",
+  "charge-solar-beam": "{who} absorveu luz!",
+  "charge-skull-bash": "{who} abaixou a cabeça!",
+  "charge-sky-attack": "{who} está brilhando!",
+  "charge-fly": "{who} voou bem alto!",
+  "charge-dig": "{who} cavou um buraco!",
+  "charge-dive": "{who} mergulhou!",
+  "charge-bounce": "{who} pulou bem alto!",
+  "must-recharge": "{who} precisa recarregar!",
+  "fatigue-confusion": "{who} ficou confuso de cansaço!",
+  "rage-building": "A raiva de {who} está aumentando!",
+  "uproar-start": "{who} começou um tumulto!",
+  "uproar-continues": "{who} continua fazendo tumulto!",
+  "uproar-ends": "{who} se acalmou.",
+  "woke-up-uproar": "{who} acordou com o tumulto!",
+  "woke-up-in-uproar": "{who} acordou com o tumulto!",
+  "cant-sleep-uproar": "Mas {who} não consegue dormir com o tumulto!",
+  "uproar-kept-awake": "O tumulto mantém {who} acordado!",
+  "bide-storing": "{who} está acumulando energia!",
+  "bide-unleashed": "{who} liberou a energia!",
+  "foresaw-attack": "{who} previu um ataque!",
+  "chose-doom-desire": "{who} escolheu Doom Desire como destino!",
+  "hp-full": "O HP de {who} está cheio!",
+  "nightmare-start": "{who} começou a ter um pesadelo!",
+  "nightmare-damage": "{who} está preso num pesadelo!",
+  "planted-roots": "{who} criou raízes!",
+  "ingrain-heal": "{who} absorveu nutrientes pelas raízes!",
+  "anchored-itself": "{who} está preso pelas raízes!",
+  "failed-to-spit-up": "Mas não conseguiu cuspir nada!",
+  "failed-to-swallow": "Mas não conseguiu engolir nada!",
+  "cant-stockpile": "{who} não consegue acumular mais!",
+  "destiny-bond-start": "{who} quer levar o oponente junto!",
+  "grudge-start": "{who} quer que o oponente guarde rancor!",
+  identified: "{who} foi identificado!",
+  "charging-power": "{who} começou a carregar energia!",
+  "disable-ended": "{who} não está mais desabilitado!",
+  "got-encore": "{who} recebeu um Encore!",
+  "encore-ended": "O Encore de {who} acabou!",
+  "fell-for-taunt": "{who} caiu na provocação!",
+  "subjected-to-torment": "{who} está sendo atormentado!",
+  "sealed-moves": "{who} selou os golpes do oponente!",
+  "kept-going-and-crashed": "{who} continuou e se espatifou!",
+  "took-future-attack": "{who} recebeu o ataque de {move}!",
+  "grudge-pp-lost": "O {move} de {who} perdeu todo o PP por causa do rancor!",
+  "move-disabled": "O {move} de {who} foi desabilitado!",
+  "move-is-disabled": "O {move} de {who} está desabilitado!",
+  "cant-use-taunt": "{who} não pode usar {move} depois da provocação!",
+  "cant-use-torment": "{who} não pode usar o mesmo golpe duas vezes seguidas!",
+  "cant-use-sealed": "{who} não pode usar o golpe selado {move}!",
+  "made-drowsy": "{who} deixou {foe} sonolento!",
+  "took-aim": "{who} mirou em {foe}!",
+  "destiny-bond-took-foe": "{who} levou {foe} junto!",
+  stockpiled: "{who} acumulou {count}!",
+  "perish-count": "A contagem de Perish Song de {who} caiu para {count}!",
+  "wish-came-true": "O desejo de {target} se realizou!",
+  "spikes-scattered": "Espinhos se espalharam aos pés de {who}!",
+  "spikes-hurt": "{who} se machucou nos espinhos!",
+  "spikes-blown-away": "{who} se livrou dos espinhos!",
+};
+
+export interface TextContext {
+  playerName: string;
+  foeName: string;
+  partyNames: string[];
+  /** Batalha entre treinadores (dupla/multi): nome em campo e dono de cada posição. */
+  field?: FieldTextContext;
+}
+
+export interface FieldTextContext {
+  names: Partial<Record<BattlerId, string>>;
+  trainers: Partial<Record<BattlerId, string>>;
+  /** Nome de cada treinador pelo id. */
+  trainerNames?: Record<string, string>;
+}
+
+function isBattlerId(value: unknown): value is BattlerId {
+  return value === "player" || value === "foe" || value === "player2" || value === "foe2";
+}
+
+function nameAt(context: TextContext, battler: BattlerId | undefined): string {
+  if (battler && context.field?.names[battler]) return context.field.names[battler]!;
+  return battler === "foe" || battler === "foe2" ? context.foeName : context.playerName;
+}
+
+function fill(container: Container, template: string, context: TextContext, side: BattlerId | undefined, params: Record<string, string | number> = {}): string {
+  return template.replace(/\{(\w+)\}/g, (_, key: string) => {
+    if (key === "who") return nameAt(context, side);
+    if (key === "target" && isBattlerId(params.target)) return nameAt(context, params.target);
+    if (key === "ability") return container.gameData.ability(String(params.ability ?? ""))?.displayName ?? String(params.ability ?? "");
+    if (key === "foe") return isBattlerId(params.foe) ? nameAt(context, params.foe) : side === "foe" || side === "foe2" ? context.playerName : context.foeName;
+    if (key === "species") return container.gameData.species(Number(params.species))?.displayName ?? String(params.species ?? "");
+    if (key === "critical") return Number(params.critical) ? "Um golpe crítico! " : "";
+    if (key === "sport") return params.type === "fire" ? "O poder do fogo enfraqueceu!" : "O poder da eletricidade enfraqueceu!";
+    if (key === "type") return TYPE_LABELS[params.type as PokemonType] ?? String(params.type ?? "");
+    if (key === "target") return params.partyIndex !== undefined ? (context.partyNames[Number(params.partyIndex)] ?? context.playerName) : context.playerName;
+    if (key === "move") return container.gameData.move(String(params.move ?? ""))?.displayName ?? String(params.move ?? "");
+    if (key === "item") return container.gameData.item(String(params.item ?? ""))?.displayName ?? String(params.item ?? "");
+    return String(params[key] ?? "");
+  });
+}
+
+export function battleLines(container: Container, events: BattleEvent[] | FieldEvent[], context: TextContext): string[] {
+  const lines: string[] = [];
+  const who = (side: BattlerId) => nameAt(context, side);
+  const field = context.field;
+  const move = (name: string) => container.gameData.move(name)?.displayName ?? name;
+  const item = (name: string) => container.gameData.item(name)?.displayName ?? name;
+  const ability = (name: string) => container.gameData.ability(name)?.displayName ?? name;
+  for (const event of events) {
+    switch (event.type) {
+      case "battle-start":
+        lines.push(`Um ${event.foe.name} selvagem apareceu!`);
+        break;
+      case "send-out":
+        if (field) {
+          const trainer = field.trainers[event.side];
+          const taken = Object.entries(field.names).some(([at, name]) => at !== event.side && name === event.name);
+          field.names[event.side] = taken && trainer ? `${event.name} de ${trainer}` : event.name;
+          lines.push(trainer ? `${trainer} enviou **${event.name}**!` : `Vai! **${event.name}**!`);
+        } else if (event.side === "player") {
+          context.playerName = event.name;
+          lines.push(`Vai! **${event.name}**!`);
+        }
+        break;
+      case "withdraw":
+        if (field) lines.push(`${field.trainers[event.side] ?? "Você"} recolheu ${who(event.side)}!`);
+        else if (event.side === "player") lines.push(`${event.name}, volte!`);
+        break;
+      case "move-used":
+        lines.push(`**${who(event.side)}** usou **${move(event.move)}**!`);
+        break;
+      case "move-failed":
+        lines.push("Mas falhou!");
+        break;
+      case "move-missed":
+        lines.push(`O ataque de ${who(event.side)} errou!`);
+        break;
+      case "no-pp":
+        lines.push("Não há PP restante para esse golpe!");
+        break;
+      case "damage":
+        if (event.critical) lines.push("Um golpe crítico!");
+        if (event.cause === "recoil") lines.push(`${who(event.side)} sofreu dano de recuo!`);
+        else if (event.cause === "confusion") lines.push("Ele se feriu na confusão!");
+        else if (event.cause === "leech-seed") lines.push(`A Leech Seed drenou a energia de ${who(event.side)}!`);
+        break;
+      case "heal":
+        if (event.cause === "move" || event.cause === "rest" || event.cause === "drain") lines.push(`${who(event.side)} recuperou HP!`);
+        else if (event.cause === "item") lines.push(`${who(event.side)} recuperou ${event.amount} de HP!`);
+        break;
+      case "multi-hit":
+        lines.push(`Acertou ${event.hits} ${event.hits === 1 ? "vez" : "vezes"}!`);
+        break;
+      case "effectiveness":
+        if (event.effectiveness === 0) lines.push(`Não afeta ${who(event.side)}...`);
+        else if (event.effectiveness > 1) lines.push("É super efetivo!");
+        else if (event.effectiveness < 1) lines.push("Não é muito efetivo...");
+        break;
+      case "status":
+        lines.push(fill(container, STATUS_GAINED[event.status], context, event.side));
+        break;
+      case "status-cured":
+        lines.push(fill(container, STATUS_CURED[event.status], context, event.side));
+        break;
+      case "status-blocked":
+        lines.push(`Não afeta ${who(event.side)}...`);
+        break;
+      case "status-tick":
+        lines.push(fill(container, STATUS_TICK[event.status], context, event.side));
+        break;
+      case "confused":
+        lines.push(`${who(event.side)} ficou confuso!`);
+        break;
+      case "confusion-ended":
+        lines.push(`${who(event.side)} não está mais confuso!`);
+        break;
+      case "flinch":
+        lines.push(`${who(event.side)} recuou e não conseguiu se mover!`);
+        break;
+      case "stat-change": {
+        const stat = `${STAT_NAMES[event.stat]} de ${who(event.side)}`;
+        if (event.capped) lines.push(`${stat} não pode ${event.stages > 0 ? "aumentar" : "diminuir"} mais!`);
+        else lines.push(`${stat} ${event.stages > 0 ? "aumentou" : "diminuiu"}${Math.abs(event.stages) >= 2 ? " muito" : ""}!`);
+        break;
+      }
+      case "weather":
+        if (event.weather) lines.push(WEATHER_TEXT[event.weather][event.state]);
+        break;
+      case "ability":
+        lines.push(`-# [${ability(event.ability)} de ${who(event.side)}]`);
+        break;
+      case "held-item":
+        lines.push(`-# [${item(event.item)} de ${who(event.side)}]`);
+        break;
+      case "faint":
+        lines.push(`**${field ? who(event.side) : event.side === "foe" ? context.foeName : (context.partyNames[event.partyIndex] ?? context.playerName)}** desmaiou!`);
+        break;
+      case "item-used":
+        lines.push(`Você usou **${item(event.item)}**!`);
+        break;
+      case "ball-thrown":
+        lines.push(`Você jogou uma **${item(event.ball)}**!`);
+        if (event.shakes > 0) lines.push("...".repeat(event.shakes));
+        lines.push(event.caught ? `Peguei! **${context.foeName.replace(/ selvagem$/, "")}** foi capturado!` : BALL_SHAKES[event.shakes]!);
+        break;
+      case "run":
+        lines.push(event.success ? "Você fugiu sem problemas!" : "Não conseguiu fugir!");
+        break;
+      case "exp-gained":
+        lines.push(`${context.partyNames[event.partyIndex] ?? context.playerName} ganhou **${event.amount}** pontos de EXP!`);
+        break;
+      case "level-up":
+        lines.push(`**${context.partyNames[event.partyIndex] ?? context.playerName}** subiu para o nível **${event.level}**!`);
+        break;
+      case "move-learned":
+        lines.push(
+          event.replaced
+            ? `1, 2 e... Pronto! ${context.partyNames[event.partyIndex]} esqueceu ${move(event.replaced)} e aprendeu **${move(event.move)}**!`
+            : `${context.partyNames[event.partyIndex]} aprendeu **${move(event.move)}**!`,
+        );
+        break;
+      case "move-learn-pending":
+        lines.push(`${context.partyNames[event.partyIndex]} quer aprender **${move(event.move)}**, mas já conhece quatro golpes.`);
+        break;
+      case "message": {
+        if (event.key === "trainer-battle-start") {
+          const foes = String(event.params?.foe ?? "");
+          lines.push(`**${foes}** ${event.params?.format === "multi" ? "querem" : "quer"} batalhar!`);
+          break;
+        }
+        const template = MESSAGES[event.key];
+        if (template) lines.push(fill(container, template, context, isBattlerId(event.params?.side) ? event.params.side : undefined, event.params));
+        break;
+      }
+      case "forfeit":
+        lines.push(`${field?.trainerNames?.[event.trainer] ?? event.trainer} desistiu da batalha!`);
+        break;
+      default:
+        break;
+    }
+  }
+  return lines;
+}

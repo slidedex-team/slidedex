@@ -1,0 +1,541 @@
+[
+  {
+    "id": 1,
+    "name": "stench",
+    "displayName": "Stench",
+    "description": "Helps repel wild POKéMON.",
+    "shortEffect": "Has a 10% chance of making target Pokémon flinch with each hit."
+  },
+  {
+    "id": 2,
+    "name": "drizzle",
+    "displayName": "Drizzle",
+    "description": "Summons rain in battle.",
+    "shortEffect": "Summons rain that lasts indefinitely upon entering battle."
+  },
+  {
+    "id": 3,
+    "name": "speed-boost",
+    "displayName": "Speed Boost",
+    "description": "Gradually boosts SPEED.",
+    "shortEffect": "Raises Speed one stage after each turn."
+  },
+  {
+    "id": 4,
+    "name": "battle-armor",
+    "displayName": "Battle Armor",
+    "description": "Blocks critical hits.",
+    "shortEffect": "Protects against critical hits."
+  },
+  {
+    "id": 5,
+    "name": "sturdy",
+    "displayName": "Sturdy",
+    "description": "Negates 1-hit KO attacks.",
+    "shortEffect": "Prevents being KOed from full HP, leaving 1 HP instead.  Protects against the one-hit KO moves regardless of HP."
+  },
+  {
+    "id": 6,
+    "name": "damp",
+    "displayName": "Damp",
+    "description": "Prevents self-destruction.",
+    "shortEffect": "Prevents Self-Destruct, Explosion, and Aftermath from working while the Pokémon is in battle."
+  },
+  {
+    "id": 7,
+    "name": "limber",
+    "displayName": "Limber",
+    "description": "Prevents paralysis.",
+    "shortEffect": "Prevents paralysis."
+  },
+  {
+    "id": 8,
+    "name": "sand-veil",
+    "displayName": "Sand Veil",
+    "description": "Ups evasion in a sandstorm.",
+    "shortEffect": "Increases evasion to 1.25× during a sandstorm.  Protects against sandstorm damage."
+  },
+  {
+    "id": 9,
+    "name": "static",
+    "displayName": "Static",
+    "description": "Paralyzes on contact.",
+    "shortEffect": "Has a 30% chance of paralyzing attacking Pokémon on contact."
+  },
+  {
+    "id": 10,
+    "name": "volt-absorb",
+    "displayName": "Volt Absorb",
+    "description": "Turns electricity into HP.",
+    "shortEffect": "Absorbs Electric moves, healing for 1/4 max HP."
+  },
+  {
+    "id": 11,
+    "name": "water-absorb",
+    "displayName": "Water Absorb",
+    "description": "Changes water into HP.",
+    "shortEffect": "Absorbs Water moves, healing for 1/4 max HP."
+  },
+  {
+    "id": 12,
+    "name": "oblivious",
+    "displayName": "Oblivious",
+    "description": "Prevents attraction.",
+    "shortEffect": "Prevents infatuation and protects against Captivate."
+  },
+  {
+    "id": 13,
+    "name": "cloud-nine",
+    "displayName": "Cloud Nine",
+    "description": "Negates weather effects.",
+    "shortEffect": "Negates all effects of weather, but does not prevent the weather itself."
+  },
+  {
+    "id": 14,
+    "name": "compound-eyes",
+    "displayName": "Compound Eyes",
+    "description": "Raises accuracy.",
+    "shortEffect": "Increases moves' accuracy to 1.3×."
+  },
+  {
+    "id": 15,
+    "name": "insomnia",
+    "displayName": "Insomnia",
+    "description": "Prevents sleep.",
+    "shortEffect": "Prevents sleep."
+  },
+  {
+    "id": 16,
+    "name": "color-change",
+    "displayName": "Color Change",
+    "description": "Changes type to foe's move.",
+    "shortEffect": "Changes type to match when hit by a damaging move."
+  },
+  {
+    "id": 17,
+    "name": "immunity",
+    "displayName": "Immunity",
+    "description": "Prevents poisoning.",
+    "shortEffect": "Prevents poison."
+  },
+  {
+    "id": 18,
+    "name": "flash-fire",
+    "displayName": "Flash Fire",
+    "description": "Powers up if hit by fire.",
+    "shortEffect": "Protects against Fire moves.  Once one has been blocked, the Pokémon's own Fire moves inflict 1.5× damage until it leaves battle."
+  },
+  {
+    "id": 19,
+    "name": "shield-dust",
+    "displayName": "Shield Dust",
+    "description": "Prevents added effects.",
+    "shortEffect": "Protects against incoming moves' extra effects."
+  },
+  {
+    "id": 20,
+    "name": "own-tempo",
+    "displayName": "Own Tempo",
+    "description": "Prevents confusion.",
+    "shortEffect": "Prevents confusion."
+  },
+  {
+    "id": 21,
+    "name": "suction-cups",
+    "displayName": "Suction Cups",
+    "description": "Firmly anchors the body.",
+    "shortEffect": "Prevents being forced out of battle by other Pokémon's moves."
+  },
+  {
+    "id": 22,
+    "name": "intimidate",
+    "displayName": "Intimidate",
+    "description": "Lowers the foe's ATTACK.",
+    "shortEffect": "Lowers opponents' Attack one stage upon entering battle."
+  },
+  {
+    "id": 23,
+    "name": "shadow-tag",
+    "displayName": "Shadow Tag",
+    "description": "Prevents the foe's escape.",
+    "shortEffect": "Prevents opponents from fleeing or switching out."
+  },
+  {
+    "id": 24,
+    "name": "rough-skin",
+    "displayName": "Rough Skin",
+    "description": "Hurts to touch.",
+    "shortEffect": "Damages attacking Pokémon for 1/8 their max HP on contact."
+  },
+  {
+    "id": 25,
+    "name": "wonder-guard",
+    "displayName": "Wonder Guard",
+    "description": "“Super effective” hits.",
+    "shortEffect": "Protects against damaging moves that are not super effective."
+  },
+  {
+    "id": 26,
+    "name": "levitate",
+    "displayName": "Levitate",
+    "description": "Not hit by GROUND attacks.",
+    "shortEffect": "Evades Ground moves."
+  },
+  {
+    "id": 27,
+    "name": "effect-spore",
+    "displayName": "Effect Spore",
+    "description": "Leaves spores on contact.",
+    "shortEffect": "Has a 30% chance of inflcting either paralysis, poison, or sleep on attacking Pokémon on contact."
+  },
+  {
+    "id": 28,
+    "name": "synchronize",
+    "displayName": "Synchronize",
+    "description": "Passes on status problems.",
+    "shortEffect": "Copies burns, paralysis, and poison received onto the Pokémon that inflicted them."
+  },
+  {
+    "id": 29,
+    "name": "clear-body",
+    "displayName": "Clear Body",
+    "description": "Prevents ability reduction.",
+    "shortEffect": "Prevents stats from being lowered by other Pokémon."
+  },
+  {
+    "id": 30,
+    "name": "natural-cure",
+    "displayName": "Natural Cure",
+    "description": "Heals upon switching out.",
+    "shortEffect": "Cures any major status ailment upon switching out."
+  },
+  {
+    "id": 31,
+    "name": "lightning-rod",
+    "displayName": "Lightning Rod",
+    "description": "Draws electrical moves.",
+    "shortEffect": "Redirects single-target Electric moves to this Pokémon where possible.  Absorbs Electric moves, raising Special Attack one stage."
+  },
+  {
+    "id": 32,
+    "name": "serene-grace",
+    "displayName": "Serene Grace",
+    "description": "Promotes added effects.",
+    "shortEffect": "Doubles the chance of moves' extra effects occurring."
+  },
+  {
+    "id": 33,
+    "name": "swift-swim",
+    "displayName": "Swift Swim",
+    "description": "Raises SPEED in rain.",
+    "shortEffect": "Doubles Speed during rain."
+  },
+  {
+    "id": 34,
+    "name": "chlorophyll",
+    "displayName": "Chlorophyll",
+    "description": "Raises SPEED in sunshine.",
+    "shortEffect": "Doubles Speed during strong sunlight."
+  },
+  {
+    "id": 35,
+    "name": "illuminate",
+    "displayName": "Illuminate",
+    "description": "Encounter rate increases.",
+    "shortEffect": "Doubles the wild encounter rate."
+  },
+  {
+    "id": 36,
+    "name": "trace",
+    "displayName": "Trace",
+    "description": "Copies special ability.",
+    "shortEffect": "Copies an opponent's ability upon entering battle."
+  },
+  {
+    "id": 37,
+    "name": "huge-power",
+    "displayName": "Huge Power",
+    "description": "Raises ATTACK.",
+    "shortEffect": "Doubles Attack in battle."
+  },
+  {
+    "id": 38,
+    "name": "poison-point",
+    "displayName": "Poison Point",
+    "description": "Poisons foe on contact.",
+    "shortEffect": "Has a 30% chance of poisoning attacking Pokémon on contact."
+  },
+  {
+    "id": 39,
+    "name": "inner-focus",
+    "displayName": "Inner Focus",
+    "description": "Prevents flinching.",
+    "shortEffect": "Prevents flinching."
+  },
+  {
+    "id": 40,
+    "name": "magma-armor",
+    "displayName": "Magma Armor",
+    "description": "Prevents freezing.",
+    "shortEffect": "Prevents freezing."
+  },
+  {
+    "id": 41,
+    "name": "water-veil",
+    "displayName": "Water Veil",
+    "description": "Prevents burns.",
+    "shortEffect": "Prevents burns."
+  },
+  {
+    "id": 42,
+    "name": "magnet-pull",
+    "displayName": "Magnet Pull",
+    "description": "Traps STEEL-type POKéMON.",
+    "shortEffect": "Prevents Steel opponents from fleeing or switching out."
+  },
+  {
+    "id": 43,
+    "name": "soundproof",
+    "displayName": "Soundproof",
+    "description": "Avoids sound-based moves.",
+    "shortEffect": "Protects against sound-based moves."
+  },
+  {
+    "id": 44,
+    "name": "rain-dish",
+    "displayName": "Rain Dish",
+    "description": "Slight HP recovery in rain.",
+    "shortEffect": "Heals for 1/16 max HP after each turn during rain."
+  },
+  {
+    "id": 45,
+    "name": "sand-stream",
+    "displayName": "Sand Stream",
+    "description": "Summons a sandstorm.",
+    "shortEffect": "Summons a sandstorm that lasts indefinitely upon entering battle."
+  },
+  {
+    "id": 46,
+    "name": "pressure",
+    "displayName": "Pressure",
+    "description": "Raises foe's PP usage.",
+    "shortEffect": "Increases the PP cost of moves targetting the Pokémon by one."
+  },
+  {
+    "id": 47,
+    "name": "thick-fat",
+    "displayName": "Thick Fat",
+    "description": "Heat-and-cold protection.",
+    "shortEffect": "Halves damage from Fire and Ice moves."
+  },
+  {
+    "id": 48,
+    "name": "early-bird",
+    "displayName": "Early Bird",
+    "description": "Awakens quickly from sleep.",
+    "shortEffect": "Makes sleep pass twice as quickly."
+  },
+  {
+    "id": 49,
+    "name": "flame-body",
+    "displayName": "Flame Body",
+    "description": "Burns the foe on contact.",
+    "shortEffect": "Has a 30% chance of burning attacking Pokémon on contact."
+  },
+  {
+    "id": 50,
+    "name": "run-away",
+    "displayName": "Run Away",
+    "description": "Makes escaping easier.",
+    "shortEffect": "Ensures success fleeing from wild battles."
+  },
+  {
+    "id": 51,
+    "name": "keen-eye",
+    "displayName": "Keen Eye",
+    "description": "Prevents loss of accuracy.",
+    "shortEffect": "Prevents accuracy from being lowered."
+  },
+  {
+    "id": 52,
+    "name": "hyper-cutter",
+    "displayName": "Hyper Cutter",
+    "description": "Prevents ATTACK reduction.",
+    "shortEffect": "Prevents Attack from being lowered by other Pokémon."
+  },
+  {
+    "id": 53,
+    "name": "pickup",
+    "displayName": "Pickup",
+    "description": "May pick up items.",
+    "shortEffect": "Picks up other Pokémon's used and Flung held items.  May also pick up an item after battle."
+  },
+  {
+    "id": 54,
+    "name": "truant",
+    "displayName": "Truant",
+    "description": "Moves only every two turns.",
+    "shortEffect": "Skips every second turn."
+  },
+  {
+    "id": 55,
+    "name": "hustle",
+    "displayName": "Hustle",
+    "description": "Trades accuracy for power.",
+    "shortEffect": "Strengthens physical moves to inflict 1.5× damage, but decreases their accuracy to 0.8×."
+  },
+  {
+    "id": 56,
+    "name": "cute-charm",
+    "displayName": "Cute Charm",
+    "description": "Infatuates on contact.",
+    "shortEffect": "Has a 30% chance of infatuating attacking Pokémon on contact."
+  },
+  {
+    "id": 57,
+    "name": "plus",
+    "displayName": "Plus",
+    "description": "Powers up with MINUS.",
+    "shortEffect": "Increases Special Attack to 1.5× when a friendly Pokémon has Plus or Minus."
+  },
+  {
+    "id": 58,
+    "name": "minus",
+    "displayName": "Minus",
+    "description": "Powers up with PLUS.",
+    "shortEffect": "Increases Special Attack to 1.5× when a friendly Pokémon has Plus or Minus."
+  },
+  {
+    "id": 59,
+    "name": "forecast",
+    "displayName": "Forecast",
+    "description": "Changes with the weather.",
+    "shortEffect": "Changes Castform's type and form to match the weather."
+  },
+  {
+    "id": 60,
+    "name": "sticky-hold",
+    "displayName": "Sticky Hold",
+    "description": "Prevents item theft.",
+    "shortEffect": "Prevents a held item from being removed by other Pokémon."
+  },
+  {
+    "id": 61,
+    "name": "shed-skin",
+    "displayName": "Shed Skin",
+    "description": "Heals the body by shedding.",
+    "shortEffect": "Has a 33% chance of curing any major status ailment after each turn."
+  },
+  {
+    "id": 62,
+    "name": "guts",
+    "displayName": "Guts",
+    "description": "Ups ATTACK if suffering.",
+    "shortEffect": "Increases Attack to 1.5× with a major status ailment."
+  },
+  {
+    "id": 63,
+    "name": "marvel-scale",
+    "displayName": "Marvel Scale",
+    "description": "Ups DEFENSE if suffering.",
+    "shortEffect": "Increases Defense to 1.5× with a major status ailment."
+  },
+  {
+    "id": 64,
+    "name": "liquid-ooze",
+    "displayName": "Liquid Ooze",
+    "description": "Draining causes injury.",
+    "shortEffect": "Damages opponents using leeching moves for as much as they would heal."
+  },
+  {
+    "id": 65,
+    "name": "overgrow",
+    "displayName": "Overgrow",
+    "description": "Ups GRASS moves in a pinch.",
+    "shortEffect": "Strengthens Grass moves to inflict 1.5× damage at 1/3 max HP or less."
+  },
+  {
+    "id": 66,
+    "name": "blaze",
+    "displayName": "Blaze",
+    "description": "Ups FIRE moves in a pinch.",
+    "shortEffect": "Strengthens Fire moves to inflict 1.5× damage at 1/3 max HP or less."
+  },
+  {
+    "id": 67,
+    "name": "torrent",
+    "displayName": "Torrent",
+    "description": "Ups WATER moves in a pinch.",
+    "shortEffect": "Strengthens Water moves to inflict 1.5× damage at 1/3 max HP or less."
+  },
+  {
+    "id": 68,
+    "name": "swarm",
+    "displayName": "Swarm",
+    "description": "Ups BUG moves in a pinch.",
+    "shortEffect": "Strengthens Bug moves to inflict 1.5× damage at 1/3 max HP or less."
+  },
+  {
+    "id": 69,
+    "name": "rock-head",
+    "displayName": "Rock Head",
+    "description": "Prevents recoil damage.",
+    "shortEffect": "Protects against recoil damage."
+  },
+  {
+    "id": 70,
+    "name": "drought",
+    "displayName": "Drought",
+    "description": "Summons sunlight in battle.",
+    "shortEffect": "Summons strong sunlight that lasts indefinitely upon entering battle."
+  },
+  {
+    "id": 71,
+    "name": "arena-trap",
+    "displayName": "Arena Trap",
+    "description": "Prevents fleeing.",
+    "shortEffect": "Prevents opponents from fleeing or switching out.  Eluded by Flying-types and Pokémon in the air."
+  },
+  {
+    "id": 72,
+    "name": "vital-spirit",
+    "displayName": "Vital Spirit",
+    "description": "Prevents sleep.",
+    "shortEffect": "Prevents sleep."
+  },
+  {
+    "id": 73,
+    "name": "white-smoke",
+    "displayName": "White Smoke",
+    "description": "Prevents ability reduction.",
+    "shortEffect": "Prevents stats from being lowered by other Pokémon."
+  },
+  {
+    "id": 74,
+    "name": "pure-power",
+    "displayName": "Pure Power",
+    "description": "Raises ATTACK.",
+    "shortEffect": "Doubles Attack in battle."
+  },
+  {
+    "id": 75,
+    "name": "shell-armor",
+    "displayName": "Shell Armor",
+    "description": "Blocks critical hits.",
+    "shortEffect": "Protects against critical hits."
+  },
+  {
+    "id": 76,
+    "name": "cacophony",
+    "displayName": "Cacophony",
+    "description": "Avoids sound-based moves.",
+    "shortEffect": ""
+  },
+  {
+    "id": 77,
+    "name": "air-lock",
+    "displayName": "Air Lock",
+    "description": "Negates weather effects.",
+    "shortEffect": "Negates all effects of weather, but does not prevent the weather itself."
+  }
+]

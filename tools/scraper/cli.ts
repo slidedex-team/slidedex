@@ -1,0 +1,97 @@
+import path from "node:path";
+import { parseArgs } from "node:util";
+import { paths } from "../../src/shared/paths.js";
+import { PokeApiClient } from "./pokeapi/client.js";
+import { scrapeAllBagAssets, scrapeAllPartyAssets, scrapeBattleAssets, scrapeBattleSceneAssets } from "./battle/scrapeBattleAssets.js";
+import { scrapeClockAssets } from "./clock/scrapeClock.js";
+import { scrapeGameData } from "./gamedata/scrapeGameData.js";
+import { scrapeSprites } from "./sprites/scrapeSprites.js";
+
+const GEN3_NATIONAL_DEX: [number, number] = [1, 386];
+
+function parseRange(value: string | undefined): [number, number] {
+  if (!value) return GEN3_NATIONAL_DEX;
+  const [start, end = start] = value.split("-").map(Number);
+  if (!start || !end || start < 1 || end > 386 || start > end) {
+    throw new Error(`--range inválido: ${value} (use algo como 1-151)`);
+  }
+  return [start, end];
+}
+
+async function main() {
+  const { positionals, values } = parseArgs({
+    allowPositionals: true,
+    options: {
+      range: { type: "string" },
+      concurrency: { type: "string", default: "16" },
+      force: { type: "boolean", default: false },
+      "decomp-ref": { type: "string", default: "master" },
+      "no-animated": { type: "boolean", default: false },
+    },
+  });
+
+  const [task] = positionals;
+  const api = new PokeApiClient({ cacheDir: path.join(paths.cache, "pokeapi"), concurrency: 8 });
+
+  const runSprites = async () => {
+    const started = Date.now();
+    const manifest = await scrapeSprites(api, {
+      dexRange: parseRange(values.range),
+      concurrency: Number(values.concurrency),
+      force: values.force,
+      animated: !values["no-animated"],
+    });
+    const forms = manifest.pokemon.reduce((sum, p) => sum + p.forms.length, 0);
+    console.log(
+      `Manifesto: ${manifest.pokemon.length} espécies, ${forms} formas -> ${path.relative(paths.root, paths.spriteManifest)} (${((Date.now() - started) / 1000).toFixed(1)}s)`,
+    );
+  };
+  const runData = async () => {
+    await scrapeGameData(api, { decompRef: values["decomp-ref"] });
+  };
+
+  switch (task) {
+    case "sprites":
+      await runSprites();
+      break;
+    case "data":
+      await runData();
+      break;
+    case "battle":
+      await scrapeBattleAssets();
+      break;
+    case "battle-scene":
+      console.log(`Total: ${(await scrapeBattleSceneAssets()).total} imagens -> assets/battle, manifesto data/generated/battle-assets.json`);
+      break;
+    case "bag":
+      console.log(`Total: ${await scrapeAllBagAssets()} imagens -> assets/bag, manifesto data/generated/bag-assets.json`);
+      break;
+    case "party":
+      console.log(`Total: ${await scrapeAllPartyAssets()} imagens -> assets/party, manifesto data/generated/party-assets.json`);
+      break;
+    case "clock":
+      await scrapeClockAssets();
+      break;
+    case "assets":
+      await runSprites();
+      await scrapeBattleAssets();
+      await scrapeClockAssets();
+      break;
+    case "all":
+      await runData();
+      await runSprites();
+      await scrapeBattleAssets();
+      await scrapeClockAssets();
+      break;
+    default:
+      console.error(
+        "Uso: tsx tools/scraper/cli.ts <assets|sprites|data|battle|battle-scene|bag|party|clock|all> [--range 1-151] [--force] [--concurrency 16] [--no-animated] [--decomp-ref master]",
+      );
+      process.exitCode = 1;
+  }
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

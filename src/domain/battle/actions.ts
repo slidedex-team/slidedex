@@ -1,0 +1,522 @@
+import type { MoveData } from "../gamedata.js";
+import { hasType } from "./combatant.js";
+import type { BattleCore } from "./core.js";
+import { applyRandomFactor, calculateBaseDamage, STAT_STAGE_RATIOS } from "./damage.js";
+import { requireMove, STRUGGLE } from "./data.js";
+import { effectHandler } from "./effects/index.js";
+import { afterMove, interceptMove } from "./effects/copy.js";
+import { battleMoves, consumeHeldItem, deductPp } from "./battlemon.js";
+import { hitScript } from "./effects/common.js";
+import { MoveContext } from "./move.js";
+import { loveCanceler, moveEndAbilities, soundproofBlocks } from "./abilities.js";
+import { heldItemEffects, moveEndItemEffects } from "./held-items.js";
+import {
+  encoredSlotOf,
+  isMoveUsable,
+  lockedMoveOf,
+  multiTurnCanceler,
+  onMoveCanceled,
+  rageMoveEnd,
+  resolveChosenMove,
+  skipsPpDeduction,
+  suppressAttackString,
+} from "./effects/multiturn.js";
+import { opposite, partnerOf, sideOf, type QueuedAction } from "./state.js";
+import type { BattlerId } from "./types.js";
+import type { MoveContext as MoveContextType } from "./move.js";
+
+const UINT_MAX = 0xffffffff;
+const STATUS_BERRIES: Record<string, (core: BattleCore, side: BattlerId) => boolean> = {
+  CURE_PAR: (core, side) => core.instance(side).status === "paralysis",
+  CURE_SLP: (core, side) => core.instance(side).status === "sleep",
+  CURE_PSN: (core, side) => core.instance(side).status === "poison" || core.instance(side).status === "toxic",
+  CURE_BRN: (core, side) => core.instance(side).status === "burn",
+  CURE_FRZ: (core, side) => core.instance(side).status === "freeze",
+  CURE_CONFUSION: (core, side) => core.state.volatile[side].confusion > 0,
+  CURE_STATUS: (core, side) => core.instance(side).status !== null || core.state.volatile[side].confusion > 0,
+};
+
+export interface ChosenMove {
+  slot: number | null;
+  move: MoveData;
+}
+
+export function effectiveSpeed(core: BattleCore, side: BattlerId, randomTurnNumber: number): number {
+  const mon = core.combatant(side);
+  const weather = core.weather();
+  const multiplier =
+    (mon.ability === "swift-swim" && weather === "rain") || (mon.ability === "chlorophyll" && weather === "sun") ? 2 : 1;
+  const [numerator, denominator] = STAT_STAGE_RATIOS[mon.volatile.stages.speed + 6]!;
+  let speed = Math.trunc((mon.stats.speed * multiplier * numerator) / denominator);
+  if (mon.hold.effect === "MACHO_BRACE") speed = Math.trunc(speed / 2);
+  if (mon.instance.status === "paralysis") speed = Math.trunc(speed / 4);
+  if (mon.hold.effect === "QUICK_CLAW" && randomTurnNumber < Math.trunc((0xffff * mon.hold.param) / 100)) speed = UINT_MAX;
+  return speed;
+}
+
+export function whoStrikesFirst(
+  core: BattleCore,
+  randomTurnNumber: number,
+  priorities: { player: number; foe: number },
+): 0 | 1 | 2 {
+  return compareBattlers(core, "player", "foe", randomTurnNumber, priorities.player, priorities.foe);
+}
+
+/** GetWhoStrikesFirst(battler1, battler2): 0 = battler1 primeiro, 1 = battler2, 2 = empate sorteado para battler2. */
+export function compareBattlers(
+  core: BattleCore,
+  first: BattlerId,
+  second: BattlerId,
+  randomTurnNumber: number,
+  firstPriority: number,
+  secondPriority: number,
+): 0 | 1 | 2 {
+  const speedFirst = effectiveSpeed(core, first, randomTurnNumber);
+  const speedSecond = effectiveSpeed(core, second, randomTurnNumber);
+  if (firstPriority !== 0 || secondPriority !== 0) {
+    if (firstPriority === secondPriority) return speedTie(core, speedFirst, speedSecond);
+    return firstPriority < secondPriority ? 1 : 0;
+  }
+  return speedTie(core, speedFirst, speedSecond);
+}
+
+/**
+ * SetActionsAndBattlersTurnOrder: fuga/desistência vai primeiro; senão itens e trocas na ordem de índice,
+ * depois os golpes, ordenados por trocas sucessivas de pares (GetWhoStrikesFirst != 0 troca).
+ */
+export function sortTurnOrder(core: BattleCore, actions: QueuedAction[], randomTurnNumber: number): QueuedAction[] {
+  const run = actions.find((action) => action.kind === "run");
+  if (run) return [run, ...actions.filter((action) => action !== run)];
+  const order = [
+    ...actions.filter((action) => action.kind === "item" || action.kind === "switch"),
+    ...actions.filter((action) => action.kind !== "item" && action.kind !== "switch"),
+  ];
+  const priority = (action: QueuedAction) => (action.kind === "move" ? requireMove(core.data, action.move).priority : 0);
+  for (let i = 0; i < order.length - 1; i++) {
+    for (let j = i + 1; j < order.length; j++) {
+      const a = order[i]!;
+      const b = order[j]!;
+      if (a.kind === "item" || a.kind === "switch" || b.kind === "item" || b.kind === "switch") continue;
+      if (compareBattlers(core, a.side, b.side, randomTurnNumber, priority(a), priority(b))) {
+        order[i] = b;
+        order[j] = a;
+      }
+    }
+  }
+  return order;
+}
+
+function speedTie(core: BattleCore, first: number, second: number): 0 | 1 | 2 {
+  if (first === second && core.random() & 1) return 2;
+  if (first < second) return 1;
+  return 0;
+}
+
+export function hasUsableMove(core: BattleCore, side: BattlerId): boolean {
+  return battleMoves(core.data, core.state, side).some((slot, index) => slot.pp > 0 && isMoveUsable(core, side, index));
+}
+
+export function chooseWildMove(core: BattleCore): ChosenMove {
+  const moves = battleMoves(core.data, core.state, "foe");
+  const locked = lockedMoveOf(core.state, "foe");
+  if (locked) return { slot: locked.slot, move: requireMove(core.data, locked.move) };
+  if (!hasUsableMove(core, "foe")) return { slot: null, move: requireMove(core.data, STRUGGLE) };
+  const encored = encoredSlotOf(core.data, core.state, "foe");
+  if (encored !== null) return { slot: encored, move: requireMove(core.data, moves[encored]!.move) };
+  for (;;) {
+    const slot = core.random() % 4;
+    const entry = moves[slot];
+    if (!entry) continue;
+    return { slot, move: requireMove(core.data, entry.move) };
+  }
+}
+
+export function attackCanceler(core: BattleCore, side: BattlerId, move: MoveData): boolean {
+  const instance = core.instance(side);
+  const volatile = core.state.volatile[side];
+  const mon = core.combatant(side);
+
+  multiTurnCanceler(core, side, move, "flags");
+  if (instance.status === "sleep") {
+    const toSub = mon.ability === "early-bird" ? 2 : 1;
+    const turns = core.sleepTurns(side);
+    const remaining = turns < toSub ? 0 : turns - toSub;
+    core.setSleepTurns(side, remaining);
+    if (remaining > 0) {
+      if (move.name !== "snore" && move.name !== "sleep-talk") {
+        core.emit({ type: "status-tick", side, status: "sleep" });
+        return false;
+      }
+    } else {
+      core.cureStatus(side);
+      core.message("woke-up", { side });
+    }
+  }
+
+  if (instance.status === "freeze") {
+    if (core.random() % 5) {
+      if (move.effect !== "THAW_HIT") {
+        core.emit({ type: "status-tick", side, status: "freeze" });
+        return false;
+      }
+    } else {
+      core.cureStatus(side);
+      core.message("defrosted", { side });
+    }
+  }
+
+  if (mon.ability === "truant" && volatile.truant) {
+    core.message("loafing-around", { side });
+    return false;
+  }
+  if (!multiTurnCanceler(core, side, move, "recharge")) return false;
+
+  if (volatile.flinched) {
+    volatile.flinched = false;
+    core.emit({ type: "flinch", side });
+    return false;
+  }
+  if (!multiTurnCanceler(core, side, move, "restrictions")) return false;
+
+  if (volatile.confusion > 0) {
+    volatile.confusion--;
+    if (volatile.confusion > 0) {
+      core.emit({ type: "status-tick", side, status: "confusion" });
+      if (!(core.random() & 1)) {
+        confusionSelfHit(core, side, move);
+        return false;
+      }
+    } else {
+      core.emit({ type: "confusion-ended", side });
+    }
+  }
+
+  if (instance.status === "paralysis" && core.random() % 4 === 0) {
+    core.emit({ type: "status-tick", side, status: "paralysis" });
+    return false;
+  }
+
+  if (!loveCanceler(core, side)) return false;
+  if (!multiTurnCanceler(core, side, move, "bide")) return false;
+
+  if (instance.status === "freeze" && move.effect === "THAW_HIT") {
+    core.cureStatus(side);
+    core.message("defrosted-by-move", { side });
+  }
+  return true;
+}
+
+function confusionSelfHit(core: BattleCore, side: BattlerId, move: MoveData): void {
+  const mon = core.combatant(side);
+  const battlers = core.battlers();
+  let damage = calculateBaseDamage({
+    mudSport: battlers.some((battler) => core.state.volatile[battler].mudSport),
+    waterSport: battlers.some((battler) => core.state.volatile[battler].waterSport),
+    attacker: mon,
+    defender: mon,
+    power: 40,
+    type: "normal",
+    critical: false,
+    defenderSide: null,
+    weather: core.weather(false),
+    explosion: move.effect === "EXPLOSION",
+    solarBeam: move.name === "solar-beam",
+    plusOnField: core.abilityOnField("plus", false),
+    minusOnField: core.abilityOnField("minus", false),
+  });
+  damage = applyRandomFactor(damage, core.random());
+  const focusBanded = mon.hold.effect === "FOCUS_BAND" && core.random() % 100 < mon.hold.param;
+  if ((mon.volatile.endured || focusBanded) && mon.hp <= damage) {
+    damage = mon.hp - 1;
+    if (!mon.volatile.endured && focusBanded) {
+      core.emit({ type: "held-item", side, item: mon.instance.heldItem ?? "focus-band", message: "hung-on" });
+    }
+  }
+  core.damage(side, damage, "confusion");
+  core.checkFaint(side);
+}
+
+export function executeMove(core: BattleCore, side: BattlerId, chosen: ChosenMove, chosenTarget: BattlerId | null = null): void {
+  const changed = resolveChosenMove(core, side, chosen);
+  const { move, slot } = changed;
+  const volatile = core.state.volatile[side];
+  core.currentAttacker = side;
+  const redirect = core.isDouble
+    ? chooseTarget(core, side, move, changed.move.name === chosen.move.name ? chosenTarget : null)
+    : { target: opposite(side), lightningRod: false };
+  const defender = (core.isDouble ? scriptedTarget(core, side, move) : null) ?? redirect.target;
+  if (core.isDouble && move.target === "SELECTED") volatile.moveTarget = defender;
+
+  if (move.target !== "USER" && core.isFainted(defender)) {
+    core.message("no-target", { side, move: move.name });
+    volatile.lastMove = null;
+    return;
+  }
+
+  if (!attackCanceler(core, side, move)) {
+    volatile.lastMove = null;
+    onMoveCanceled(core, side);
+    return;
+  }
+
+  const entry = slot === null ? null : battleMoves(core.data, core.state, side)[slot];
+  const locked = skipsPpDeduction(core, side);
+  if (!suppressAttackString(core, side, move)) core.emit({ type: "move-used", side, move: move.name });
+  if (redirect.lightningRod) core.emit({ type: "ability", side: defender, ability: "lightning-rod", message: "took-attack" });
+  if (entry && entry.pp === 0 && !locked) {
+    core.emit({ type: "no-pp", side, move: move.name });
+    volatile.lastMove = null;
+    return;
+  }
+  if (entry && !locked) deductPp(core.state, side, slot!, 1 + pressureCount(core, side, move, defender));
+
+  runMoveOnTargets(core, side, move, slot, defender, () => {
+    volatile.lastMove = move.name;
+  });
+}
+
+/** Roda o script do golpe em cada alvo (MOVEEND_NEXT_TARGET / jumpifnexttargetvalid), com moveend por alvo. */
+export function runMoveOnTargets(
+  core: BattleCore,
+  side: BattlerId,
+  move: MoveData,
+  slot: number | null,
+  defender: BattlerId,
+  beforeMoveEnd: () => void = () => {},
+): MoveContextType | null {
+  const volatile = core.state.volatile[side];
+  const targets = moveTargets(core, side, move, defender);
+  let first: MoveContextType | null = null;
+  let landed = false;
+  for (const [index, target] of targets.entries()) {
+    if (first?.endSpread) break;
+    if (targets.length > 1 && core.hp(target) === 0) continue;
+    if (soundproofBlocks(core, side, move, target)) continue;
+    const ctx = new MoveContext(core, side, move, slot, target, first);
+    ctx.lastTarget = !targets.slice(index + 1).some((next) => core.hp(next) > 0);
+    const handler = interceptMove(ctx) ?? effectHandler(move.effect);
+    if (handler) handler(ctx);
+    else {
+      core.message("effect-not-implemented", { effect: move.effect, move: move.name });
+      if (move.power > 1) hitScript(ctx);
+    }
+    if (!landed) beforeMoveEnd();
+    landed = true;
+    moveEnd(core, ctx);
+    afterMove(core, ctx);
+    first ??= ctx;
+  }
+  if (!landed) volatile.lastMove = null;
+  return first;
+}
+
+/** Alvos em ordem: MOVE_TARGET_BOTH = alvo e parceiro; FOES_AND_ALLY = todos menos o usuário por índice. */
+export function moveTargets(core: BattleCore, side: BattlerId, move: MoveData, defender: BattlerId): BattlerId[] {
+  if (!core.isDouble || move.target === "USER") return [defender];
+  if (move.target === "FOES_AND_ALLY") return core.battlers().filter((battler) => battler !== side);
+  if (move.target === "BOTH" && sideOf(defender) !== sideOf(side)) {
+    const partner = partnerOf(defender);
+    return core.isPresent(partner) ? [defender, partner] : [defender];
+  }
+  return [defender];
+}
+
+/** Cmd_ppreduce: PP extra por Pressure conforme o tipo de alvo do golpe. */
+function pressureCount(core: BattleCore, side: BattlerId, move: MoveData, defender: BattlerId): number {
+  const pressure = (battler: BattlerId) => core.combatant(battler).ability === "pressure";
+  switch (move.target) {
+    case "USER":
+      return 0;
+    case "FOES_AND_ALLY":
+      return core.battlers().filter((battler) => battler !== side && pressure(battler)).length;
+    case "BOTH":
+    case "OPPONENTS_FIELD":
+      return core.foesOf(side).filter(pressure).length;
+    default:
+      return defender !== side && pressure(defender) ? 1 : 0;
+  }
+}
+
+/** Alvos decididos pelo script: Counter/Mirror Coat (quem causou o dano, ou o Follow Me) e a liberação do Bide (gBideTarget). */
+function scriptedTarget(core: BattleCore, side: BattlerId, move: MoveData): BattlerId | null {
+  const volatile = core.state.volatile[side];
+  const valid = (battler: BattlerId | null): battler is BattlerId => !!battler && core.isPresent(battler) && core.hp(battler) > 0;
+  if (move.effect === "COUNTER" || move.effect === "MIRROR_COAT") {
+    const by = move.effect === "COUNTER" ? volatile.physicalBy : volatile.specialBy;
+    if (!valid(by) || sideOf(by) === sideOf(side)) return null;
+    const followMe = core.state.sides[sideOf(by)].followMe ?? null;
+    return valid(followMe) ? followMe : by;
+  }
+  const mt = volatile.multiturn;
+  if (move.effect === "BIDE" && mt && mt.bide === 1 && valid(mt.bideTarget)) return mt.bideTarget;
+  return null;
+}
+
+/** GetMoveTarget(move, NO_TARGET_OVERRIDE). */
+export function getMoveTarget(core: BattleCore, side: BattlerId, move: MoveData): BattlerId {
+  const foeSide = sideOf(opposite(side));
+  const followMe = core.state.sides[foeSide].followMe ?? null;
+  const foes = core.foesOf(side);
+  switch (move.target) {
+    case "SELECTED": {
+      if (followMe && core.hp(followMe) > 0) return followMe;
+      if (foes.length === 0) return opposite(side);
+      let target: BattlerId;
+      do target = core.battlers()[core.random() % core.battlers().length]!;
+      while (target === side || sideOf(target) === sideOf(side));
+      if (move.type === "electric" && foes.some((foe) => core.combatant(foe).ability === "lightning-rod") && core.combatant(target).ability !== "lightning-rod") {
+        target = partnerOf(target);
+      }
+      return target;
+    }
+    case "RANDOM": {
+      if (followMe && core.hp(followMe) > 0) return followMe;
+      const pick = core.random() & 1 ? partnerOf(opposite(side)) : opposite(side);
+      return core.isPresent(pick) ? pick : partnerOf(pick);
+    }
+    case "USER":
+      return side;
+    default:
+      return core.defaultTarget(side);
+  }
+}
+
+/** HandleAction_UseMove, "choose target": Follow Me, Lightning Rod, golpes aleatórios e posição vazia. */
+export function chooseTarget(core: BattleCore, side: BattlerId, move: MoveData, chosen: BattlerId | null): { target: BattlerId; lightningRod: boolean } {
+  const moveTarget = chosen && move.target === "SELECTED" ? chosen : getMoveTarget(core, side, move);
+  const foeSide = sideOf(opposite(side));
+  const followMe = core.state.sides[foeSide].followMe ?? null;
+  const randomFoe = () => {
+    const pick = core.random() & 1 ? partnerOf(opposite(side)) : opposite(side);
+    return !core.isPresent(pick) ? partnerOf(pick) : pick;
+  };
+  const absentFix = (target: BattlerId): BattlerId => {
+    if (core.isPresent(target)) return target;
+    if (sideOf(target) !== sideOf(side)) return partnerOf(target);
+    const front = opposite(side);
+    return core.isPresent(front) ? front : partnerOf(front);
+  };
+  if (followMe && move.target === "SELECTED" && sideOf(followMe) !== sideOf(side) && core.hp(followMe) > 0) {
+    return { target: followMe, lightningRod: false };
+  }
+  if (!followMe && (move.power !== 0 || move.target !== "USER") && move.type === "electric" && (!core.isPresent(moveTarget) || core.combatant(moveTarget).ability !== "lightning-rod")) {
+    const order = core.turnOrder.length ? core.turnOrder : core.battlers();
+    const rod = order.find(
+      (battler) => sideOf(battler) !== sideOf(side) && battler !== moveTarget && core.isPresent(battler) && core.combatant(battler).ability === "lightning-rod",
+    );
+    if (rod) return { target: rod, lightningRod: true };
+    if (move.target === "RANDOM") return { target: randomFoe(), lightningRod: false };
+    return { target: absentFix(moveTarget), lightningRod: false };
+  }
+  if (move.target === "RANDOM") return { target: randomFoe(), lightningRod: false };
+  return { target: absentFix(moveTarget), lightningRod: false };
+}
+
+function moveEnd(core: BattleCore, ctx: MoveContext): void {
+  rageMoveEnd(core, ctx);
+  const defender = ctx.defender;
+  const target = core.combatant(defender);
+  if (
+    target.instance.status === "freeze" &&
+    target.hp !== 0 &&
+    ctx.targetDamaged &&
+    !ctx.noEffect &&
+    ctx.moveType === "fire"
+  ) {
+    core.cureStatus(defender);
+    core.message("defrosted", { side: defender });
+  }
+
+  moveEndAbilities(core, ctx);
+  moveEndItemEffects(core);
+
+  if (ctx.damage) {
+    const user = core.combatant(ctx.attacker);
+    if (
+      user.hold.effect === "FLINCH" &&
+      !ctx.noEffect &&
+      ctx.targetDamaged &&
+      core.random() % 100 < user.hold.param &&
+      ctx.move.flags.includes("KINGS_ROCK_AFFECTED") &&
+      core.hp(defender) > 0
+    ) {
+      core.setMoveEffect({ type: "flinch" }, { attacker: ctx.attacker, target: defender, primary: false, certain: false, affectsUser: false });
+    } else if (
+      user.hold.effect === "SHELL_BELL" &&
+      !ctx.noEffect &&
+      ctx.hpDealt > 0 &&
+      user.hp !== user.maxHp &&
+      user.hp !== 0
+    ) {
+      core.emit({ type: "held-item", side: ctx.attacker, item: user.instance.heldItem ?? "shell-bell" });
+      core.heal(ctx.attacker, Math.max(Math.trunc(ctx.hpDealt / user.hold.param), 1), "item");
+    }
+  }
+}
+
+export function statusBerry(core: BattleCore, side: BattlerId): boolean {
+  const mon = core.combatant(side);
+  if (mon.hp === 0 || !mon.hold.effect) return false;
+  const check = STATUS_BERRIES[mon.hold.effect];
+  if (!check || !check(core, side)) return false;
+  const item = mon.instance.heldItem!;
+  core.emit({ type: "held-item", side, item });
+  const effect = mon.hold.effect;
+  if (effect === "CURE_CONFUSION" || effect === "CURE_STATUS") {
+    if (core.state.volatile[side].confusion > 0) {
+      core.state.volatile[side].confusion = 0;
+      core.emit({ type: "confusion-ended", side });
+    }
+  }
+  if (effect !== "CURE_CONFUSION") core.cureStatus(side);
+  consumeHeldItem(core.state, side);
+  return true;
+}
+
+export function endTurnItems(core: BattleCore, side: BattlerId, moveTurn: boolean): void {
+  heldItemEffects(core, side, moveTurn);
+}
+
+export function endTurnAbility(core: BattleCore, side: BattlerId): void {
+  const mon = core.combatant(side);
+  if (mon.hp === 0) return;
+  switch (mon.ability) {
+    case "rain-dish":
+      if (core.weather() === "rain" && mon.maxHp > mon.hp) {
+        core.emit({ type: "ability", side, ability: "rain-dish" });
+        core.heal(side, Math.max(Math.trunc(mon.maxHp / 16), 1), "ability");
+      }
+      return;
+    case "shed-skin":
+      if (mon.instance.status && core.random() % 3 === 0) {
+        core.emit({ type: "ability", side, ability: "shed-skin" });
+        core.cureStatus(side);
+      }
+      return;
+    case "speed-boost":
+      if (mon.volatile.stages.speed < 6 && mon.volatile.firstTurn !== 2) {
+        core.emit({ type: "ability", side, ability: "speed-boost" });
+        core.changeStat(side, "speed", 1, { certain: true, byOpponent: false });
+      }
+      return;
+    case "truant":
+      mon.volatile.truant = !mon.volatile.truant;
+      return;
+  }
+}
+
+export function weatherDamage(core: BattleCore, side: BattlerId): void {
+  const weather = core.weather();
+  const mon = core.combatant(side);
+  if (mon.hp === 0 || !weather) return;
+  let damage = 0;
+  if (weather === "sandstorm") {
+    const immune = mon.types.some((type) => type === "rock" || type === "steel" || type === "ground") || mon.ability === "sand-veil";
+    if (!immune) damage = Math.max(Math.trunc(mon.maxHp / 16), 1);
+  } else if (weather === "hail") {
+    if (!hasType(mon, "ice")) damage = Math.max(Math.trunc(mon.maxHp / 16), 1);
+  }
+  if (damage === 0) return;
+  core.damage(side, damage, "weather");
+  core.checkFaint(side);
+}

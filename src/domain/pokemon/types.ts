@@ -1,0 +1,55 @@
+import type { GrowthRate, SpeciesData, VersionLearnset } from "../gamedata.js";
+import type { SpriteVersionGroup } from "../games.js";
+import type { Gender } from "../personality.js";
+import type { Nature, StatBlock } from "../stats.js";
+
+export interface MoveSlot {
+  move: string;
+  pp: number;
+  ppUps: number;
+}
+
+export type MajorStatus = "sleep" | "freeze" | "paralysis" | "poison" | "toxic" | "burn";
+
+export interface PokemonInstance {
+  species: number;
+  form: string;
+  personality: number;
+  otId: number;
+  shiny: boolean;
+  level: number;
+  experience: number;
+  ivs: StatBlock;
+  evs: StatBlock;
+  nature: Nature;
+  abilitySlot: 0 | 1;
+  gender: Gender;
+  moves: MoveSlot[];
+  heldItem: string | null;
+  friendship: number;
+  ball: string;
+  metLevel: number;
+  metLocation: string;
+  versionGroup: SpriteVersionGroup;
+  nickname: string | null;
+  hp: number | null;
+  status: MajorStatus | null;
+}
+
+export interface PokemonDataSource {
+  species(dex: number): SpeciesData | undefined;
+  learnset(species: string, versionGroup: SpriteVersionGroup): VersionLearnset | undefined;
+  move(name: string): { name: string; pp: number } | undefined;
+  experienceForLevel(growthRate: GrowthRate, level: number): number;
+}
+
+export interface Rng {
+  next32(): number;
+}
+
+export const MAX_LEVEL = 100;
+export const MAX_MON_MOVES = 4;
+
+export const SPECIES_UNOWN = 201;
+export const SPECIES_SHEDINJA = 292;
+export const SPECIES_DEOXYS = 386;
