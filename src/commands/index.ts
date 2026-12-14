@@ -1,7 +1,5 @@
 import type { Command } from "../core/commands/types.js";
 import type { ButtonHandler } from "../core/interactions/types.js";
-import config from "./admin/config.js";
-import give from "./admin/give.js";
 import bag, { bagButton } from "./bag/bag.js";
 import battle, { battleButton, battleItemSelect } from "./battle/battle.js";
 import play, { playButton } from "./game/play.js";
@@ -14,11 +12,9 @@ import register from "./trainer/register.js";
 import { clockButton, registerGenderButton } from "../modules/registration/flow.js";
 import clock from "./trainer/clock.js";
 import { createHelpCommand, type CommandSection } from "./general/help.js";
-import ping from "./general/ping.js";
 import dex from "./pokedex/dex.js";
 import item from "./pokedex/item.js";
 import move from "./pokedex/move.js";
-import sprite from "./pokedex/sprite.js";
 
 export function buildCommandSections(): CommandSection[] {
   const sections: CommandSection[] = [
@@ -27,10 +23,9 @@ export function buildCommandSections(): CommandSection[] {
     { title: "Pokémon", commands: [pokemon, info, party] },
     { title: "Batalha", commands: [battle] },
     { title: "Mochila", commands: [bag, use] },
-    { title: "Pokédex", commands: [dex, sprite, move, item] },
-    { title: "Administração", commands: [config, give] },
+    { title: "Pokédex", commands: [dex, move, item] },
   ];
-  sections.push({ title: "Geral", commands: [createHelpCommand(() => sections), ping] });
+  sections.push({ title: "Geral", commands: [createHelpCommand(() => sections)] });
   return sections;
 }
 

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { tokenize } from "../../core/events/messageCreate.js";
-import { parseSpriteArgs } from "./sprite.js";
+import { parseSpriteArgs } from "./spriteArgs.js";
 
 test("separa flags do nome do Pokémon", () => {
   const { query, request } = parseSpriteArgs(tokenize("Mr. Mime shiny costas emerald animado femea"));

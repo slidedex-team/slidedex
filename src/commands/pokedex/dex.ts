@@ -15,7 +15,7 @@ import {
 } from "../../modules/presentation/labels.js";
 import { formLabel } from "../../modules/sprites/presentSprite.js";
 import { attachment, errorNotice, section, separator, text, v2 } from "../../modules/ui/v2.js";
-import { parseSpriteArgs } from "./sprite.js";
+import { parseSpriteArgs } from "./spriteArgs.js";
 
 export function typeLine(container: Container, types: readonly PokemonType[]): string {
   return types.map((type) => `${container.emojis.type(type)} ${TYPE_LABELS[type]}`.trim()).join("  ");

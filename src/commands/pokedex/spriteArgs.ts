@@ -1,7 +1,4 @@
 import { isSpriteVersionGroup, type RegionId, type SpriteVersionGroup } from "../../domain/games.js";
-import { defineCommand } from "../../core/commands/types.js";
-import { pokemonTitle, presentSprite } from "../../modules/sprites/presentSprite.js";
-import { errorNotice } from "../../modules/ui/v2.js";
 import type { SpriteRequest } from "../../modules/sprites/SpriteRepository.js";
 
 const VERSION_ALIASES: Record<string, SpriteVersionGroup> = {
@@ -44,33 +41,3 @@ export function parseSpriteArgs(args: string[]): { query: string; request: Sprit
   }
   return { query: rest.join(" "), request };
 }
-
-const USAGE = "<pokémon> [shiny] [costas] [animado] [femea] [frlg|rs|emerald|kanto|hoenn]";
-
-export default defineCommand({
-  name: "sprite",
-  description: "Mostra o sprite de um Pokémon da Gen 3 (FireRed/LeafGreen, Ruby/Sapphire ou Emerald).",
-  aliases: ["sp"],
-  usage: USAGE,
-  async execute({ message, args, prefix, container }) {
-    const { query, request } = parseSpriteArgs(args);
-    if (!query) {
-      await message.reply(errorNotice(`Uso: \`${prefix}sprite ${USAGE}\`\nEx.: \`${prefix}sprite charizard shiny animado\`, \`${prefix}sprite unown-b costas\``));
-      return;
-    }
-    const ref = container.sprites.find(query);
-    if (!ref) {
-      const suggestions = container.sprites.search(query, 5).map((s) => `\`${s.form.name}\``);
-      await message.reply(
-        errorNotice(`Não conheço nenhum Pokémon chamado **${query}**.${suggestions.length ? ` Você quis dizer: ${suggestions.join(", ")}?` : ""}`),
-      );
-      return;
-    }
-    await message.channel.sendTyping().catch(() => undefined);
-    const reply = await presentSprite(container, ref, request);
-    await message.reply(reply).catch(async (error: unknown) => {
-      container.logger.error(`Falha ao enviar sprite de ${pokemonTitle(ref)}`, error);
-      throw error;
-    });
-  },
-});
