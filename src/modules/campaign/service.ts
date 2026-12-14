@@ -1,0 +1,360 @@
+import {
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  ContainerBuilder,
+  StringSelectMenuBuilder,
+  type MessageActionRowComponentBuilder,
+} from "discord.js";
+import type { Container } from "../../core/container.js";
+import { customId } from "../../core/interactions/types.js";
+import type { TrainerRow } from "../../db/schema.js";
+import { createPokemon } from "../../domain/pokemon/create.js";
+import { RIVAL_NAME } from "../battle/npcBattle.js";
+import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
+import { mapEntry, reachable, settle, stepMs } from "./engine.js";
+import { renderOverworld } from "./render.js";
+import { formatText, snapshot, type ScriptHost } from "./script.js";
+import { newGame, type CampaignState, type SceneFrame } from "./state.js";
+import { loadWorld, mapLabel } from "./world.js";
+
+export const PREFIX = "jg";
+
+const locks = new Map<string, Promise<unknown>>();
+
+/** Uma ação por vez por jogador (cliques rápidos e o fim da caminhada não se atropelam). */
+export function withCampaignLock<T>(userId: string, task: () => Promise<T>): Promise<T> {
+  const previous = locks.get(userId) ?? Promise.resolve();
+  const next = previous.catch(() => undefined).then(task);
+  locks.set(userId, next);
+  void next.finally(() => {
+    if (locks.get(userId) === next) locks.delete(userId);
+  });
+  return next;
+}
+
+export interface Session {
+  container: Container;
+  userId: string;
+  playerName: string;
+  trainer: TrainerRow;
+  state: CampaignState;
+  host: ScriptHost;
+}
+
+export function itemNameOf(constant: string): string {
+  return constant.replace(/^ITEM_/, "").toLowerCase().replace(/_/g, "-");
+}
+
+function makeHost(container: Container, trainer: TrainerRow, playerName: string, state: CampaignState, guildId: string | null): ScriptHost {
+  const data = container.gameData;
+  const userId = trainer.userId;
+  return {
+    world: loadWorld(),
+    state,
+    playerName,
+    rivalName: RIVAL_NAME,
+    female: trainer.gender === "female",
+    itemName: (constant) => data.item(itemNameOf(constant))?.displayName ?? itemNameOf(constant),
+    speciesDex: (constant) => data.species(constant.replace(/^SPECIES_/, "").toLowerCase().replace(/_/g, "-"))?.dex,
+    speciesName: (dex) => data.species(dex)?.displayName ?? "???",
+    async addItem(constant, quantity) {
+      const item = data.item(itemNameOf(constant));
+      if (!item) return false;
+      await container.bag.add(userId, item.name, quantity);
+      return true;
+    },
+    async removeItem(constant, quantity) {
+      const item = data.item(itemNameOf(constant));
+      return item ? container.bag.take(userId, item.name, quantity) : false;
+    },
+    async hasItem(constant, quantity) {
+      const item = data.item(itemNameOf(constant));
+      return item ? ((await container.bag.get(userId))[item.name] ?? 0) >= quantity : false;
+    },
+    async giveMon(dex, level) {
+      const pokemon = createPokemon(data, {
+        species: dex,
+        level,
+        versionGroup: "firered-leafgreen",
+        otId: container.game.otId(trainer),
+        shiny: "roll",
+        ball: "poke-ball",
+        metLocation: mapLabel(state.map === "MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB" ? "MAP_PALLET_TOWN" : state.map),
+        heldItem: null,
+      });
+      const { owned } = await container.game.addPokemon(userId, pokemon, guildId);
+      if (!trainer.selectedPokemonId) await container.trainers.select(userId, owned.id);
+      return owned.id;
+    },
+    async heal() {
+      await container.game.healParty(userId);
+    },
+    async pokedex() {
+      const caught = (await container.pokemon.ownedSpecies(userId)).size;
+      return { seen: caught, caught };
+    },
+    log: (message) => container.logger?.warn(message),
+  };
+}
+
+/** Carrega o save (ou começa o jogo: acordando no quarto). */
+export async function openSession(container: Container, userId: string, playerName: string, guildId: string | null): Promise<Session | { error: string }> {
+  const trainer = await container.trainers.find(userId);
+  const prefix = container.config.discord.prefix;
+  if (!trainer || trainer.clockOffset == null) return { error: "Você ainda não começou! Use `" + prefix + "cadastro`." };
+  const row = await container.campaigns.get(userId);
+  const state = row?.state ?? newGame();
+  state.strVars ??= {};
+  state.frames ??= [];
+  const host = makeHost(container, trainer, playerName, state, guildId);
+  if (!row) {
+    await mapEntry.enterMap(host, state.map, state.player.x, state.player.y, "up");
+    await settle(host);
+  }
+  return { container, userId, playerName, trainer, state, host };
+}
+
+export async function saveSession(session: Session, message?: { channelId: string; messageId: string }): Promise<void> {
+  await session.container.campaigns.save(session.userId, session.state, message);
+}
+
+const money = (value: number) => "₽" + value.toLocaleString("pt-BR");
+
+function sameScene(a: SceneFrame, b: SceneFrame): boolean {
+  return a.map === b.map && JSON.stringify([a.player, a.objects]) === JSON.stringify([b.player, b.objects]);
+}
+
+/** Quantos quadros cabem juntos numa tela (mesma cena, texto curto). */
+export function frameGroup(frames: SceneFrame[]): number {
+  let count = 0;
+  let length = 0;
+  while (count < frames.length && count < 6) {
+    const frame = frames[count]!;
+    if (count > 0 && (!sameScene(frames[0]!, frame) || length + frame.text.length > 1400)) break;
+    length += frame.text.length;
+    count++;
+  }
+  return Math.max(1, count);
+}
+
+const quote = (value: string) =>
+  value
+    .split("\n")
+    .map((line) => "> " + line)
+    .join("\n");
+
+function row(...components: (ButtonBuilder | StringSelectMenuBuilder)[]) {
+  return new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(...components);
+}
+
+function button(userId: string, label: string, args: (string | number)[], style = ButtonStyle.Secondary, emoji?: string) {
+  const built = new ButtonBuilder().setCustomId(customId(PREFIX, userId, ...args)).setLabel(label).setStyle(style);
+  return emoji ? built.setEmoji(emoji) : built;
+}
+
+async function sceneImage(session: Session, scene: Omit<SceneFrame, "text">) {
+  const png = await renderOverworld(session.host.world, scene, { female: session.host.female }).catch((error: unknown) => {
+    session.container.logger?.warn("Falha ao desenhar o mapa", error);
+    return undefined;
+  });
+  return png ? attachment(png, "mapa.png") : undefined;
+}
+
+export interface ScreenOptions {
+  notice?: string;
+  /** Tela da loja: item escolhido para comprar/vender. */
+  mart?: { mode: "buy" | "sell"; item?: string };
+}
+
+/** A tela do jogo: o mapa como no GBA e o que dá para fazer agora. */
+export async function buildScreen(session: Session, options: ScreenOptions = {}): Promise<V2Payload> {
+  const { state, userId, container } = session;
+  const card = new ContainerBuilder().setAccentColor(COLORS.brand);
+  const files = [];
+  const header = "### 📍 " + mapLabel((state.frames[0]?.map ?? state.map));
+  if (state.travel && Date.now() < state.travel.until) {
+    const image = await sceneImage(session, state.travel.scene);
+    card.addTextDisplayComponents(text(header));
+    if (image) {
+      card.addMediaGalleryComponents(gallery({ url: image.url, description: mapLabel(state.map) }));
+      files.push(image.file);
+    }
+    card.addTextDisplayComponents(text("🚶 Indo até **" + state.travel.label + "**… chega <t:" + Math.ceil(state.travel.until / 1000) + ":R>."));
+    return v2(card, files);
+  }
+  const frames = state.frames;
+  if (frames.length) {
+    const count = frameGroup(frames);
+    const group = frames.slice(0, count);
+    const image = await sceneImage(session, group[0]!);
+    card.addTextDisplayComponents(text(header));
+    if (image) {
+      card.addMediaGalleryComponents(gallery({ url: image.url, description: mapLabel(group[0]!.map) }));
+      files.push(image.file);
+    }
+    card.addTextDisplayComponents(text(group.map((frame) => quote(frame.text)).join("\n\n")));
+    const pause = state.script?.pause;
+    const last = count === frames.length;
+    if (last && pause?.kind === "yesno") {
+      card.addActionRowComponents(row(button(userId, "Sim", ["ans", 1], ButtonStyle.Success), button(userId, "Não", ["ans", 0], ButtonStyle.Danger)));
+    } else if (last && pause?.kind === "choice") {
+      card.addActionRowComponents(
+        row(
+          new StringSelectMenuBuilder()
+            .setCustomId(customId(PREFIX, userId, "choice"))
+            .setPlaceholder("Escolha…")
+            .addOptions(pause.options.map((label, index) => ({ label, value: String(index) }))),
+        ),
+      );
+    } else {
+      card.addActionRowComponents(row(button(userId, "Continuar", ["next", count, frames.length], ButtonStyle.Primary, "▶️")));
+    }
+    return v2(card, files);
+  }
+  const pause = state.script?.pause;
+  const image = await sceneImage(session, snapshot(session.host, ""));
+  card.addTextDisplayComponents(text(header));
+  if (image) {
+    card.addMediaGalleryComponents(gallery({ url: image.url, description: mapLabel(state.map) }));
+    files.push(image.file);
+  }
+  if (options.notice) card.addTextDisplayComponents(text(options.notice));
+  const trainer = (await container.trainers.find(userId)) ?? session.trainer;
+  if (pause) {
+    switch (pause.kind) {
+      case "yesno":
+        card.addActionRowComponents(row(button(userId, "Sim", ["ans", 1], ButtonStyle.Success), button(userId, "Não", ["ans", 0], ButtonStyle.Danger)));
+        break;
+      case "choice":
+        card.addActionRowComponents(
+          row(new StringSelectMenuBuilder().setCustomId(customId(PREFIX, userId, "choice")).setPlaceholder("Escolha…").addOptions(pause.options.map((label, index) => ({ label, value: String(index) })))),
+        );
+        break;
+      case "battle":
+        card.addActionRowComponents(row(button(userId, "Batalhar", ["fight"], ButtonStyle.Danger, "⚔️")));
+        break;
+      case "nickname":
+        card.addTextDisplayComponents(text("Quer dar um apelido ao seu Pokémon?"));
+        card.addActionRowComponents(row(button(userId, "Escolher apelido", ["nick"], ButtonStyle.Primary, "✏️"), button(userId, "Não precisa", ["nickskip"])));
+        break;
+      case "mart":
+        await martControls(session, card, pause.items, trainer.money, options.mart);
+        break;
+      case "pc":
+        await pcControls(session, card);
+        break;
+    }
+    return v2(card, files);
+  }
+  const routes = reachable(session.host).slice(0, 25);
+  const ms = stepMs(session.host.world.maps[state.map]!);
+  if (routes.length) {
+    card.addActionRowComponents(
+      row(
+        new StringSelectMenuBuilder()
+          .setCustomId(customId(PREFIX, userId, "go"))
+          .setPlaceholder("Para onde ir? O que fazer?")
+          .addOptions(
+            routes.map((route) => ({
+              label: route.destination.label.slice(0, 100),
+              value: route.destination.key.slice(0, 100),
+              description: route.destination.soon ? "Em breve" : route.steps === 0 ? "Aqui do lado" : route.steps + (route.steps === 1 ? " passo" : " passos") + " · ~" + Math.max(1, Math.round((route.steps * ms) / 1000)) + " s",
+              ...(componentEmoji(route.destination.emoji) ? { emoji: componentEmoji(route.destination.emoji)! } : {}),
+            })),
+          ),
+      ),
+    );
+  }
+  card.addSeparatorComponents(separator()).addTextDisplayComponents(text("-# " + money(trainer.money) + " · Escolha no menu para andar, falar ou examinar. A caminhada leva tempo conforme a distância."));
+  return v2(card, files);
+}
+
+async function martControls(session: Session, card: ContainerBuilder, items: string[], wallet: number, mart: ScreenOptions["mart"]): Promise<void> {
+  const { container, userId } = session;
+  const data = container.gameData;
+  if (mart?.mode === "sell") {
+    const bag = await container.bag.get(userId);
+    const sellable = Object.entries(bag)
+      .map(([name, quantity]) => ({ item: data.item(name), quantity }))
+      .filter((entry) => entry.item && entry.quantity > 0 && entry.item.price > 0 && entry.item.pocket !== "key-items")
+      .slice(0, 25);
+    if (mart.item) {
+      const item = data.item(mart.item);
+      const have = bag[mart.item] ?? 0;
+      if (item) {
+        card.addTextDisplayComponents(text("Vender **" + item.displayName + "** (você tem " + have + ") por " + money(Math.floor(item.price / 2)) + " cada?"));
+        const amounts = [1, 5, 10].filter((amount) => amount < have);
+        card.addActionRowComponents(row(...amounts.map((amount) => button(userId, "×" + amount, ["sellq", mart.item!, amount])), button(userId, "Todos (" + have + ")", ["sellq", mart.item!, have], ButtonStyle.Primary), button(userId, "Voltar", ["sell"])));
+        return;
+      }
+    }
+    card.addTextDisplayComponents(text("**Vender** · você tem " + money(wallet) + ". O Mart paga metade do preço."));
+    if (sellable.length) {
+      card.addActionRowComponents(
+        row(
+          new StringSelectMenuBuilder()
+            .setCustomId(customId(PREFIX, userId, "sellsel"))
+            .setPlaceholder("O que vender?")
+            .addOptions(sellable.map(({ item, quantity }) => ({ label: item!.displayName + " ×" + quantity, value: item!.name, description: money(Math.floor(item!.price / 2)) + " cada", ...(componentEmoji(container.emojis.item(item!.name, "")) ? { emoji: componentEmoji(container.emojis.item(item!.name, ""))! } : {}) }))),
+        ),
+      );
+    } else card.addTextDisplayComponents(text("-# Você não tem nada para vender."));
+    card.addActionRowComponents(row(button(userId, "Comprar", ["buy"], ButtonStyle.Primary, "🛒"), button(userId, "Sair", ["leave"])));
+    return;
+  }
+  const goods = items.map((constant) => data.item(itemNameOf(constant))).filter((item) => item !== undefined);
+  if (mart?.item) {
+    const item = data.item(mart.item);
+    if (item) {
+      card.addTextDisplayComponents(text("**" + item.displayName + "** · " + money(item.price) + " cada. Você tem " + money(wallet) + ".", item.pocket === "poke-balls" ? "-# Comprando 10 Poké Balls de uma vez você ganha uma Premier Ball de brinde." : null));
+      const amounts = [1, 5, 10].filter((amount) => amount * item.price <= wallet);
+      if (amounts.length) card.addActionRowComponents(row(...amounts.map((amount) => button(userId, "×" + amount + " (" + money(amount * item.price) + ")", ["buyq", item.name, amount], ButtonStyle.Success)), button(userId, "Voltar", ["buy"])));
+      else card.addActionRowComponents(row(button(userId, "Voltar", ["buy"])));
+      if (!amounts.length) card.addTextDisplayComponents(text("-# Você não tem dinheiro suficiente."));
+      return;
+    }
+  }
+  card.addTextDisplayComponents(text("**Poké Mart** · você tem " + money(wallet) + ".", ...goods.map((item) => (container.emojis.item(item.name, "▫️") + " " + item.displayName + " · " + money(item.price)))));
+  card.addActionRowComponents(
+    row(
+      new StringSelectMenuBuilder()
+        .setCustomId(customId(PREFIX, session.userId, "buysel"))
+        .setPlaceholder("O que comprar?")
+        .addOptions(goods.map((item) => ({ label: item.displayName, value: item.name, description: money(item.price), ...(componentEmoji(container.emojis.item(item.name, "")) ? { emoji: componentEmoji(container.emojis.item(item.name, ""))! } : {}) }))),
+    ),
+  );
+  card.addActionRowComponents(row(button(userId, "Vender", ["sell"], ButtonStyle.Secondary, "💰"), button(userId, "Sair", ["leave"])));
+}
+
+async function pcControls(session: Session, card: ContainerBuilder): Promise<void> {
+  const { container, userId } = session;
+  const party = await container.game.party(userId);
+  const all = await container.pokemon.page(userId, 0, 500);
+  const boxed = all.items.filter((owned) => owned.partySlot === null).slice(-25);
+  const name = (owned: (typeof party)[number]) => owned.data.nickname ?? container.gameData.species(owned.data.species)?.displayName ?? "???";
+  card.addTextDisplayComponents(text("**Sistema de armazenamento de Pokémon** · equipe " + party.length + "/6, " + (all.total - party.length) + " no PC."));
+  if (party.length > 1) {
+    card.addActionRowComponents(
+      row(
+        new StringSelectMenuBuilder()
+          .setCustomId(customId(PREFIX, userId, "dep"))
+          .setPlaceholder("Guardar um Pokémon da equipe no PC")
+          .addOptions(party.map((owned) => ({ label: name(owned) + " Nv. " + owned.data.level, value: String(owned.id), ...(componentEmoji(container.emojis.pokemon(owned.data.species)) ? { emoji: componentEmoji(container.emojis.pokemon(owned.data.species))! } : {}) }))),
+      ),
+    );
+  }
+  if (boxed.length && party.length < 6) {
+    card.addActionRowComponents(
+      row(
+        new StringSelectMenuBuilder()
+          .setCustomId(customId(PREFIX, userId, "wd"))
+          .setPlaceholder("Tirar um Pokémon do PC")
+          .addOptions(boxed.map((owned) => ({ label: name(owned) + " Nv. " + owned.data.level, value: String(owned.id), description: "#" + owned.index, ...(componentEmoji(container.emojis.pokemon(owned.data.species)) ? { emoji: componentEmoji(container.emojis.pokemon(owned.data.species))! } : {}) }))),
+      ),
+    );
+  }
+  card.addActionRowComponents(row(button(userId, "Desligar", ["off"])));
+}
+
+export { formatText };

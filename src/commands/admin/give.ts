@@ -2,9 +2,21 @@ import { REGIONS } from "../../domain/games.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
 import { defineCommand } from "../../core/commands/types.js";
 import { COLORS, errorNotice, notice } from "../../modules/ui/v2.js";
-import { parsePokemonSpec } from "./forceSpawn.js";
 
 const USAGE = "pokemon|item|dinheiro @usuário ...";
+
+export function parsePokemonSpec(args: string[]): { query: string; level?: number; shiny?: boolean } {
+  const rest: string[] = [];
+  let level: number | undefined;
+  let shiny: boolean | undefined;
+  for (const arg of args) {
+    const lower = arg.toLowerCase();
+    if (lower === "shiny") shiny = true;
+    else if (/^(nv|lv|n)?\d{1,3}$/.test(lower) && Number(lower.replace(/\D/g, "")) >= 1 && Number(lower.replace(/\D/g, "")) <= 100 && rest.length > 0) level = Number(lower.replace(/\D/g, ""));
+    else rest.push(arg);
+  }
+  return { query: rest.join(" "), level, shiny };
+}
 
 export default defineCommand({
   name: "dar",

@@ -15,7 +15,7 @@ import { advanceClock, clockOffsetFor, formatClock, gameTime, parseClock, START_
 import { REGIONS, type RegionId } from "../../domain/games.js";
 import { battleRenderVersionGroup } from "../battle-render/index.js";
 import { renderWallClock, type ClockMode } from "../clock-render/index.js";
-import { starterCard } from "../trainers/starters.js";
+import { cryptoRng } from "../../domain/pokemon/rng.js";
 import { attachment, COLORS, errorNotice, gallery, notice, text, v2, type V2Payload } from "../ui/v2.js";
 import { renderGenderChoice, type TrainerGender } from "./render.js";
 
@@ -44,10 +44,6 @@ function parseGender(value: string | undefined): TrainerGender | undefined {
 
 export function trainerGender(value: string | null | undefined): TrainerGender {
   return value === "female" ? "female" : "male";
-}
-
-async function regionOf(container: Container, guildId: string | null): Promise<RegionId> {
-  return guildId ? (await container.guildSettings.get(guildId)).region : "kanto";
 }
 
 const minuteOf = (time: ClockTime) => time.hours * 60 + time.minutes;
@@ -113,7 +109,6 @@ export async function viewClockCard(container: Container, userId: string, gender
   const image = await clockImage(container, time, gender, "view");
   const card = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text("## Relógio", `Agora são **${formatClock(time)}** no seu jogo.`));
   if (image) card.addMediaGalleryComponents(gallery({ url: image.url, description: formatClock(time) }));
-  card.addActionRowComponents(adjustClockRow(userId, gender, offset));
   return v2(card, image ? [image.file] : []);
 }
 
@@ -142,18 +137,19 @@ async function finishClock(interaction: ComponentInteraction, container: Contain
   const clockOffset = clockOffsetFor(time);
   const trainer = await container.trainers.find(userId);
   if (purpose === "set") {
-    if (!trainer) return;
-    await container.trainers.setClock(userId, clockOffset);
-    await interaction.update({ ...notice(`🕒 Relógio acertado: **${formatClock(time)}**.`, COLORS.success), attachments: [] });
+    await interaction.update({ ...errorNotice("O relógio só pode ser acertado uma vez, no cadastro."), attachments: [] });
     return;
   }
-  if (trainer) {
-    await container.trainers.setProfile(userId, { gender, clockOffset });
-    await interaction.update({ ...notice(`Cadastro completo! **${interaction.user.username}** · ${GENDER_LABELS[gender]} · relógio em **${formatClock(time)}**.`, COLORS.success), attachments: [] });
-    return;
-  }
-  const region = await regionOf(container, interaction.guildId);
-  await interaction.update({ ...starterCard(container, userId, region, { gender, clockOffset }), attachments: [] });
+  if (trainer) await container.trainers.setProfile(userId, { gender, clockOffset });
+  else await container.game.register(userId, { trainerId: cryptoRng.next32() & 0xffff, secretId: cryptoRng.next32() & 0xffff }, { gender, clockOffset });
+  const prefix = container.config.discord.prefix;
+  await interaction.update({
+    ...notice(
+      `Cadastro completo! **${interaction.user.username}** · ${GENDER_LABELS[gender]} · relógio em **${formatClock(time)}**.\nUse \`${prefix}jogar\` para começar: você acorda no seu quarto em Pallet Town.`,
+      COLORS.success,
+    ),
+    attachments: [],
+  });
 }
 
 export const clockButton = defineButton({
@@ -163,6 +159,10 @@ export const clockButton = defineButton({
     const purpose: ClockPurpose = purposeText === "set" ? "set" : "reg";
     const gender = parseGender(genderText);
     if (!gender || !userId) return;
+    if (purpose === "set") {
+      await interaction.reply(ephemeral(errorNotice("O relógio só pode ser acertado uma vez, no cadastro.")));
+      return;
+    }
     if (purpose === "reg" && (await container.trainers.find(userId))?.clockOffset != null) {
       await interaction.reply(ephemeral(errorNotice("Você já está cadastrado(a).")));
       return;

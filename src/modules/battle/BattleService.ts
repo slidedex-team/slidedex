@@ -82,7 +82,8 @@ function withEmoji(builder: ButtonBuilder, emoji: string): ButtonBuilder {
 }
 
 function menuRows(container: Container, userId: string, view: BattleView, menu: BattleMenu, npc?: NpcCardInfo): ActionRowBuilder<MessageActionRowComponentBuilder>[] {
-  if (view.awaiting === "finished") return [];
+  // fim da batalha: volta para a campanha (o script da cena continua de onde parou)
+  if (view.awaiting === "finished") return [row(new ButtonBuilder().setCustomId(customId("jg", userId, "after")).setLabel("Continuar").setEmoji("▶️").setStyle(ButtonStyle.Primary))];
   const moveName = (name: string) => container.gameData.move(name)?.displayName ?? name;
   const moveEmoji = (name: string) => {
     const type = container.gameData.move(name)?.type;
@@ -437,6 +438,7 @@ async function finalize(container: Container, row: BattleRow, outcome: BattleOut
     extra.push(`Você não tem mais Pokémon em condição de lutar! Você perdeu ₽${loss.toLocaleString("pt-BR")} e correu para o Centro Pokémon.`);
   }
   await container.battles.delete(row.userId);
+  await container.campaigns?.noteBattle(row.userId, { victory: outcome.type !== "blackout", blackout: outcome.type === "blackout" });
   return [...log, ...extra];
 }
 

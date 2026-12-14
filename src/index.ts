@@ -7,6 +7,7 @@ import { CommandRegistry } from "./core/commands/CommandRegistry.js";
 import { openDatabase } from "./db/client.js";
 import { BagRepository } from "./db/repositories/BagRepository.js";
 import { BattleRepository } from "./db/repositories/BattleRepository.js";
+import { CampaignRepository } from "./db/repositories/CampaignRepository.js";
 import { TeamBattleRepository } from "./db/repositories/TeamBattleRepository.js";
 import { GuildSettingsRepository } from "./db/repositories/GuildSettingsRepository.js";
 import { PokemonRepository } from "./db/repositories/PokemonRepository.js";
@@ -47,6 +48,7 @@ async function main() {
     bag,
     battles: new BattleRepository(db),
     teamBattles: new TeamBattleRepository(db),
+    campaigns: new CampaignRepository(db),
     game: new TrainerService(gameData, trainers, pokemon, bag),
     guildSettings: new GuildSettingsRepository(db),
     spawns: new SpawnService(gameData),

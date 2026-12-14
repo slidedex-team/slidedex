@@ -32,6 +32,8 @@ export interface NpcMeta {
   /** Eventos do começo (quem cada lado mandou, habilidades de entrada), para animar a abertura. */
   introEvents?: FieldEvent[];
   playerName: string;
+  /** trainerbattle_earlyrival: perder não tira dinheiro nem leva ao Centro Pokémon (o script segue). */
+  early?: boolean;
 }
 
 const META_KEY = "slidedex";
@@ -111,7 +113,7 @@ export function trainerSpeech(text: string | undefined, playerName: string): str
     .trim();
 }
 
-const RIVAL_NAME = "Blue";
+export const RIVAL_NAME = "Blue";
 
 /** Nome do treinador; o rival do FRLG tem o nome provisório "TERRY" no decomp e o jogo usa o nome escolhido (aqui, BLUE). */
 export function trainerName(versionGroup: TrainerVersionGroup, trainer: TrainerData): string {
@@ -284,7 +286,7 @@ export type NpcCommand =
 /** Começa a batalha contra um treinador do jogo. */
 export async function startNpcBattle(
   container: Container,
-  input: { userId: string; playerName: string; guildId: string; channelId: string; versionGroup: SpriteVersionGroup; trainer: TrainerData },
+  input: { userId: string; playerName: string; guildId: string; channelId: string; versionGroup: SpriteVersionGroup; trainer: TrainerData; title?: string; early?: boolean },
 ): Promise<{ error: string } | { row: BattleRow }> {
   const vg = trainerVersionGroup(input.versionGroup);
   const { trainer } = input;
@@ -297,7 +299,7 @@ export async function startNpcBattle(
   const player = (await container.trainers.find(input.userId))!;
   const bag = await container.bag.get(input.userId);
   const cat = await trainerCatalog();
-  const title = await trainerTitle(vg, trainer);
+  const title = input.title ?? (await trainerTitle(vg, trainer));
   const party = createTrainerParty(container.gameData, trainer, vg, {}, cryptoRng);
   const background = backgroundFor(vg, trainer);
   const { battle, result } = NpcBattle.create(container.gameData, {
@@ -308,7 +310,7 @@ export async function startNpcBattle(
     environment: environmentFor(background),
     prizeMoney: prizeMoney(trainer, trainerLastMonLevel(trainer), vg, { doubleBattle: trainer.doubleBattle }),
   });
-  const meta: NpcMeta = { trainerId: trainer.id, versionGroup: vg, name: title, pic: trainer.picFile, background, startBag: bag, intro: true, playerName: input.playerName, introEvents: result.events as FieldEvent[] };
+  const meta: NpcMeta = { trainerId: trainer.id, versionGroup: vg, name: title, pic: trainer.picFile, background, startBag: bag, intro: true, playerName: input.playerName, introEvents: result.events as FieldEvent[], ...(input.early ? { early: true } : {}) };
   const intro = trainerSpeech(cat.text(vg, trainer, "intro"), input.playerName);
   const log = [...(intro ? ["*“" + intro + "”*"] : []), ...battleLines(container, result.events as FieldEvent[], npcTextContext(result.view, meta))];
   const row: BattleRow = {
@@ -430,6 +432,8 @@ export async function finalizeNpc(container: Container, row: BattleRow, battle: 
   if (result?.victory) {
     const money = result.prizeMoney + result.paydayMoney;
     if (money > 0) await container.trainers.earn(row.userId, money);
+  } else if (meta.early) {
+    await container.game.healParty(row.userId);
   } else {
     const trainer = await container.trainers.find(row.userId);
     const loss = whiteOutLoss(meta.versionGroup, trainer?.money ?? 0, party);
@@ -442,5 +446,6 @@ export async function finalizeNpc(container: Container, row: BattleRow, battle: 
     );
   }
   await container.battles.delete(row.userId);
+  await container.campaigns?.noteBattle(row.userId, { victory: Boolean(result?.victory), blackout: !result?.victory && !meta.early });
   return [...log, ...extra];
 }

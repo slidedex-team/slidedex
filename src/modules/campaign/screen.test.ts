@@ -1,0 +1,84 @@
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { test } from "node:test";
+import type { Container } from "../../core/container.js";
+import { openDatabase } from "../../db/client.js";
+import { BagRepository } from "../../db/repositories/BagRepository.js";
+import { BattleRepository } from "../../db/repositories/BattleRepository.js";
+import { CampaignRepository } from "../../db/repositories/CampaignRepository.js";
+import { PokemonRepository } from "../../db/repositories/PokemonRepository.js";
+import { TrainerRepository } from "../../db/repositories/TrainerRepository.js";
+import { paths } from "../../shared/paths.js";
+import { EmojiRegistry } from "../emojis/EmojiRegistry.js";
+import { GameData } from "../gamedata/GameData.js";
+import { TrainerService } from "../trainers/TrainerService.js";
+import { reachable, walk, arrive } from "./engine.js";
+import { buildScreen, openSession, saveSession, type Session } from "./service.js";
+
+const data = await GameData.load();
+const json = (payload: { components: unknown[] }) => JSON.stringify(payload.components.map((component) => (component as { toJSON(): unknown }).toJSON()));
+const hasAssets = existsSync(path.join(paths.assets, "overworld"));
+
+async function setup() {
+  const db = await openDatabase("file::memory:");
+  const trainers = new TrainerRepository(db);
+  const pokemon = new PokemonRepository(db);
+  const bag = new BagRepository(db);
+  const game = new TrainerService(data, trainers, pokemon, bag);
+  const container = { gameData: data, trainers, pokemon, bag, game, battles: new BattleRepository(db), campaigns: new CampaignRepository(db), emojis: new EmojiRegistry(), config: { discord: { prefix: "." } } } as unknown as Container;
+  await game.register("u1", { trainerId: 1, secretId: 2 }, { gender: "female", clockOffset: 0 });
+  const session = (await openSession(container, "u1", "Leaf", null)) as Session;
+  return { container, session };
+}
+
+const noEncounters = { next32: () => 0xfffffffe };
+
+test("tela do jogo: começa no quarto com o menu do que dá para fazer e o save volta igual", async () => {
+  const { container, session } = await setup();
+  assert.equal(session.state.map, "MAP_PALLET_TOWN_PLAYERS_HOUSE_2F");
+  const screen = await buildScreen(session);
+  const body = json(screen);
+  assert.match(body, /Seu quarto/);
+  assert.match(body, /Descer a escada/);
+  assert.equal(screen.files.length, hasAssets ? 1 : 0);
+  await saveSession(session, { channelId: "c", messageId: "m" });
+  const again = (await openSession(container, "u1", "Leaf", null)) as Session;
+  assert.deepEqual(again.state, session.state);
+});
+
+test("tela do jogo: o inicial vem do script, com Sim/Não e o pedido de apelido", async () => {
+  const { container, session } = await setup();
+  const go = async (pattern: RegExp) => {
+    const route = reachable(session.host).find((entry) => pattern.test(entry.destination.label))!;
+    assert.ok(route, String(pattern));
+    await arrive(session.host, walk(session.host, route, noEncounters).arrival);
+    session.state.frames = [];
+  };
+  for (const label of [/Descer a escada/, /Sair para Pallet Town/, /Route 1/, /Poké Ball na mesa \(do meio\)/]) await go(label);
+  const ask = json(await buildScreen(session));
+  assert.match(ask, /"label":"Sim"/);
+  const { answerScript } = await import("./script.js");
+  const { mapEntry } = await import("./engine.js");
+  await answerScript(session.host, 1, mapEntry);
+  const party = await container.game.party("u1");
+  assert.equal(party.length, 1);
+  assert.equal(party[0]!.data.species, 7);
+  assert.equal(party[0]!.data.level, 5);
+  // "quer dar um apelido?" -> sim: o script espera o apelido
+  session.state.frames = [];
+  await answerScript(session.host, 1, mapEntry);
+  assert.equal(session.state.script?.pause?.kind, "nickname");
+  assert.match(json(await buildScreen(session)), /Escolher apelido/);
+});
+
+test("tela do jogo: no Mart dá para ver preços, escolher a quantidade e vender", async () => {
+  const { container, session } = await setup();
+  session.state.script = { stack: [], pause: { kind: "mart", items: ["ITEM_POKE_BALL", "ITEM_POTION"] } };
+  const list = json(await buildScreen(session));
+  assert.match(list, /Poké Ball/);
+  assert.match(list, /Vender/);
+  assert.match(json(await buildScreen(session, { mart: { mode: "buy", item: "potion" } })), /×10/);
+  await container.bag.add("u1", "potion", 3);
+  assert.match(json(await buildScreen(session, { mart: { mode: "sell" } })), /Potion ×3/);
+});

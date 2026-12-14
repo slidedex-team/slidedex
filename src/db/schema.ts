@@ -115,3 +115,16 @@ export type TeamBattleRow = typeof teamBattles.$inferSelect;
 export type BattleRow = typeof battles.$inferSelect;
 export type PokemonRow = typeof pokemon.$inferSelect;
 export type GuildSettingsRow = typeof guildSettings.$inferSelect;
+
+// Campanha (FireRed de Pallet a Viridian): o save inteiro do jogador num JSON.
+export const campaigns = sqliteTable("campaigns", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => trainers.userId),
+  state: text("state", { mode: "json" }).$type<import("../modules/campaign/state.js").CampaignState>().notNull(),
+  channelId: text("channel_id"),
+  messageId: text("message_id"),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+});
+
+export type CampaignRow = typeof campaigns.$inferSelect;

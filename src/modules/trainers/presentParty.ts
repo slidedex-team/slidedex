@@ -88,7 +88,7 @@ export async function partyCard(container: Container, userId: string, ownerName:
   card
     .addSeparatorComponents(separator())
     .addTextDisplayComponents(
-      text(`-# ${party.length}/${PARTY_SIZE} na equipe · ${inPc} no PC · \`${prefix}equipe adicionar|remover|lider <número>\` · cure no \`${prefix}centro\``),
+      text(`-# ${party.length}/${PARTY_SIZE} na equipe · ${inPc} no PC · \`${prefix}equipe lider <número>\` · cure e use o PC no Centro Pokémon (\`${prefix}jogar\`)`),
     );
   if (party.length > 1) {
     const nav = (label: string, next: number) =>

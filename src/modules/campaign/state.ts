@@ -1,0 +1,98 @@
+/** Direções como no jogo (DIR_SOUTH = 1, DIR_NORTH = 2, DIR_WEST = 3, DIR_EAST = 4). */
+export type Facing = "down" | "up" | "left" | "right";
+
+export const DIR_VALUES: Record<Facing, number> = { down: 1, up: 2, left: 3, right: 4 };
+
+export interface Position {
+  x: number;
+  y: number;
+  facing: Facing;
+}
+
+/** Um quadro da cena: o texto e como estava o mapa quando ele apareceu. */
+export interface SceneFrame {
+  text: string;
+  map: string;
+  player: Position;
+  objects: (Position & { id: string; gfx: string })[];
+}
+
+export type ScriptPause =
+  | { kind: "yesno"; /** msgbox: YES = 1 / NO = 0; multichoice: 0 = sim, 1 = não */ multichoice: boolean }
+  | { kind: "choice"; options: string[] }
+  | { kind: "battle"; trainer: string; early: boolean }
+  | { kind: "mart"; items: string[] }
+  | { kind: "nickname"; pokemonId: number }
+  | { kind: "pc" };
+
+export interface ScriptRun {
+  stack: { label: string; pc: number }[];
+  pause?: ScriptPause;
+  /** Valor do último switch (os case seguintes comparam com ele). */
+  switchValue?: number | string;
+}
+
+export interface Travel {
+  /** Quando o jogador chega (ms). */
+  until: number;
+  /** Para onde ele estava indo (só para mostrar). */
+  label: string;
+  /** O que acontece ao chegar. */
+  arrival: Arrival;
+  /** Onde o jogador estava ao sair (a tela mostra isso enquanto ele anda). */
+  scene: Omit<SceneFrame, "text">;
+}
+
+export type Arrival =
+  | { kind: "none" }
+  | { kind: "encounter"; species: number; level: number }
+  | { kind: "script"; label: string }
+  | { kind: "talk"; object: string }
+  | { kind: "bg"; index: number }
+  | { kind: "pc" }
+  | { kind: "warp"; map: string; warp: number }
+  | { kind: "connection"; map: string; x: number; y: number; facing: Facing };
+
+export interface CampaignState {
+  version: 1;
+  map: string;
+  player: Position & { elevation: number };
+  flags: string[];
+  vars: Record<string, number | string>;
+  /** setobjectxyperm / setobjectmovementtype: posições guardadas por mapa. */
+  objectPerm: Record<string, Record<string, Position>>;
+  /** Estado só do mapa atual (some ao trocar de mapa). */
+  session: { objects: Record<string, Position>; hidden: string[]; shown: string[] };
+  respawn: string;
+  /** Contadores do wild_encounter.c */
+  encounter: { steps: number; buff: number; prevBehavior: number };
+  script?: ScriptRun;
+  frames: SceneFrame[];
+  travel?: Travel;
+  /** Batalha em andamento iniciada pela campanha (para continuar o script ao terminar). */
+  battle?: { kind: "wild" | "trainer"; early: boolean };
+  /** Resultado da última batalha, gravado pelo fim da batalha. */
+  battleResult?: { victory: boolean; blackout: boolean };
+  /** Último Pokémon recebido por givemon (para o apelido). */
+  lastGiven?: number;
+  strVars: Record<string, string>;
+  /** Entrou num mapa: os scripts ON_FRAME dele ainda precisam rodar. */
+  pendingFrameScript?: boolean;
+}
+
+/** EventScript_ResetAllMapFlags (só as que importam até Viridian) e a cama do quarto. */
+export function newGame(): CampaignState {
+  return {
+    version: 1,
+    map: "MAP_PALLET_TOWN_PLAYERS_HOUSE_2F",
+    player: { x: 6, y: 6, facing: "up", elevation: 3 },
+    flags: ["FLAG_HIDE_OAK_IN_HIS_LAB", "FLAG_HIDE_OAK_IN_PALLET_TOWN", "FLAG_HIDE_ROUTE_22_RIVAL"],
+    vars: {},
+    objectPerm: {},
+    session: { objects: {}, hidden: [], shown: [] },
+    respawn: "HEAL_LOCATION_PALLET_TOWN",
+    encounter: { steps: 0, buff: 0, prevBehavior: 0 },
+    frames: [],
+    strVars: {},
+  };
+}

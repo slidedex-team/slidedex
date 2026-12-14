@@ -20,7 +20,6 @@ import {
   scheduleStillSwap,
   type BattleMenu,
 } from "../../modules/battle/BattleService.js";
-import { engagedCard } from "../../modules/spawns/presentSpawn.js";
 import { isPocket } from "../../modules/trainers/presentBag.js";
 import { hpOf } from "../../modules/trainers/presentParty.js";
 import { errorNotice, type V2Payload } from "../../modules/ui/v2.js";
@@ -82,45 +81,6 @@ async function ended(interaction: ComponentInteraction) {
   const payload = ephemeral(errorNotice("Essa batalha já acabou."));
   await (interaction.deferred || interaction.replied ? interaction.followUp(payload) : interaction.reply(payload));
 }
-
-export const battleStartButton = defineButton({
-  prefix: "battle-start",
-  async execute(interaction, [channelId], container) {
-    const userId = interaction.user.id;
-    await withBattleLock(userId, async () => {
-      const trainer = await container.trainers.find(userId);
-      if (!trainer) {
-        await interaction.reply(ephemeral(errorNotice(`Você ainda não começou! Use \`${container.config.discord.prefix}cadastro\`.`)));
-        return;
-      }
-      await expireIfIdle(container, userId);
-      if (await container.battles.get(userId)) {
-        await interaction.reply(ephemeral(errorNotice(`Você já está numa batalha. Use \`${container.config.discord.prefix}batalha\` para voltar a ela.`)));
-        return;
-      }
-      const party = await container.game.party(userId);
-      if (!party.some((owned) => hpOf(container, owned.data).hp > 0)) {
-        await interaction.reply(ephemeral(errorNotice(`Seus Pokémon não têm energia para lutar. Vá ao \`${container.config.discord.prefix}centro\`.`)));
-        return;
-      }
-      const spawn = container.spawns.engage(channelId ?? interaction.channelId);
-      if (!spawn) {
-        await interaction.reply(ephemeral(errorNotice("Esse Pokémon já está em batalha com outra pessoa ou foi embora.")));
-        return;
-      }
-      // a abertura vira GIF (pode levar alguns segundos): responde já e manda a batalha depois
-      await interaction.update(engagedCard(container, spawn, userId));
-      const started = await startBattle(container, userId, spawn, interaction.channelId);
-      if ("error" in started) {
-        await interaction.followUp(ephemeral(errorNotice(started.error)));
-        return;
-      }
-      const sent = await interaction.followUp({ ...started.payload, flags: MessageFlags.IsComponentsV2 });
-      await container.battles.save({ ...started.row, messageId: sent.id });
-      scheduleStill(interaction, userId, started.payload, sent.id);
-    });
-  },
-});
 
 export const battleButton = defineButton({
   prefix: "bt",
@@ -253,13 +213,13 @@ export default defineCommand({
   name: "batalha",
   description: "Mostra de novo a sua batalha em andamento.",
   aliases: ["battle", "b"],
-  async execute({ message, container }) {
+  async execute({ message, prefix, container }) {
     const userId = message.author.id;
     await withBattleLock(userId, async () => {
       await expireIfIdle(container, userId);
       const row = await container.battles.get(userId);
       if (!row) {
-        await message.reply(errorNotice("Você não está em nenhuma batalha. Clique em **Batalhar** quando um Pokémon selvagem aparecer."));
+        await message.reply(errorNotice("Você não está em nenhuma batalha. Pokémon selvagens aparecem no mato enquanto você anda pelo jogo (`" + prefix + "jogar`)."));
         return;
       }
       const { view, npc } = currentBattleView(container, row);

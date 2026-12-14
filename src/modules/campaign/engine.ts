@@ -1,0 +1,472 @@
+import type { Rng } from "../../domain/pokemon/types.js";
+import { continueScript, currentMap, formatText, getVar, mapScript, opposite, runSilently, sceneObjects, snapshot, startScript, step, tableScript, type MapEntry, type ScriptHost } from "./script.js";
+import { DIR_VALUES, type Arrival, type CampaignState, type Facing } from "./state.js";
+import { cellAt, cellBehavior, cellCollision, cellElevation, cellEncounter, mapLabel, type World, type WorldMap } from "./world.js";
+
+const FACINGS: Facing[] = ["down", "up", "left", "right"];
+const JUMPS: Record<string, Facing> = { MB_JUMP_SOUTH: "down", MB_JUMP_NORTH: "up", MB_JUMP_WEST: "left", MB_JUMP_EAST: "right" };
+
+/** Tempo de cada passo: rota a pé leva mais que andar dentro de casa. */
+export function stepMs(map: WorldMap): number {
+  if (map.type === "MAP_TYPE_ROUTE") return 1000;
+  if (map.type === "MAP_TYPE_INDOOR") return 400;
+  return 700;
+}
+
+export const mapEntry: MapEntry = {
+  async enterMap(host, mapId, x, y, facing) {
+    const { state, world } = host;
+    const map = world.maps[mapId];
+    if (!map) return;
+    state.map = mapId;
+    for (const name of Object.keys(state.vars)) if (/^VAR_TEMP_/.test(name)) delete state.vars[name];
+    state.flags = state.flags.filter((flag) => !/^FLAG_TEMP_/.test(flag));
+    state.session = { objects: {}, hidden: [], shown: [] };
+    let position = { x, y, facing };
+    const cell = cellAt(map, x, y);
+    // saindo por uma porta o jogador dá um passo para baixo, como no jogo
+    if (cell !== undefined && cellBehavior(cell) === world.behaviors.MB_WARP_DOOR) position = { x, y: y + 1, facing: "down" };
+    const landed = cellAt(map, position.x, position.y);
+    const elevation = landed === undefined ? 3 : cellElevation(landed);
+    state.player = { ...position, elevation: elevation === 0 || elevation === 15 ? 3 : elevation };
+    state.pendingFrameScript = true;
+    const transition = mapScript(world, map, "MAP_SCRIPT_ON_TRANSITION");
+    if (transition) await runSilently(host, transition, mapEntry);
+    const onWarp = tableScript(host, mapScript(world, map, "MAP_SCRIPT_ON_WARP_INTO_MAP_TABLE"));
+    if (onWarp) await runSilently(host, onWarp, mapEntry);
+  },
+};
+
+/** Scripts ON_FRAME do mapa (cenas que começam sozinhas ao entrar), depois que nada mais está rodando. */
+export async function settle(host: ScriptHost): Promise<void> {
+  for (let guard = 0; guard < 4 && !host.state.script && host.state.pendingFrameScript; guard++) {
+    host.state.pendingFrameScript = false;
+    const label = tableScript(host, mapScript(host.world, currentMap(host), "MAP_SCRIPT_ON_FRAME_TABLE"));
+    if (label) await startScript(host, label, mapEntry);
+  }
+}
+
+export async function resumeScript(host: ScriptHost): Promise<void> {
+  await continueScript(host, mapEntry);
+  await settle(host);
+}
+
+export interface Node {
+  x: number;
+  y: number;
+  z: number;
+}
+
+interface Goal {
+  x: number;
+  y: number;
+  facing: Facing;
+  arrival: Arrival;
+}
+
+export interface Destination {
+  key: string;
+  label: string;
+  emoji: string;
+  goals: Goal[];
+  /** Área que ainda não existe no bot. */
+  soon?: boolean;
+  /** Coluna no mapa (para diferenciar nomes repetidos). */
+  x?: number;
+}
+
+export interface Route {
+  destination: Destination;
+  goal: Goal;
+  path: Node[];
+  steps: number;
+}
+
+function blockedByObject(host: { world: World; state: CampaignState }, x: number, y: number): boolean {
+  return sceneObjects(host.world, host.state).some((object) => {
+    if (object.x === x && object.y === y) return true;
+    // o velhinho deitado ocupa dois blocos
+    return object.gfx === "OBJ_EVENT_GFX_OLD_MAN_LYING_DOWN" && object.x + 1 === x && object.y === y;
+  });
+}
+
+function elevationOk(from: number, to: number): boolean {
+  return from === 0 || to === 0 || to === 15 || from === to;
+}
+
+function isWarp(map: WorldMap, x: number, y: number): boolean {
+  return map.warps.some((warp) => warp.x === x && warp.y === y);
+}
+
+/** Próximo bloco andando nessa direção (pula o degrau na direção certa), ou null se não dá. */
+function move(host: { world: World; state: CampaignState }, map: WorldMap, from: Node, facing: Facing): { node: Node; cost: number } | null {
+  const target = step(from, facing);
+  const cell = cellAt(map, target.x, target.y);
+  if (cell === undefined) return null;
+  const jump = JUMPS[Object.entries(host.world.behaviors).find(([, value]) => value === cellBehavior(cell))?.[0] ?? ""];
+  if (jump) {
+    if (jump !== facing) return null;
+    const land = step(target, facing);
+    const landCell = cellAt(map, land.x, land.y);
+    if (landCell === undefined || cellCollision(landCell) || blockedByObject(host, land.x, land.y)) return null;
+    return { node: { ...land, z: from.z }, cost: 2 };
+  }
+  if (isWarp(map, target.x, target.y)) return { node: { ...target, z: from.z }, cost: 1 };
+  if (cellCollision(cell)) return null;
+  const z = cellElevation(cell);
+  if (!elevationOk(from.z, z)) return null;
+  if (blockedByObject(host, target.x, target.y)) return null;
+  return { node: { ...target, z: z === 0 || z === 15 ? from.z : z }, cost: 1 };
+}
+
+interface Search {
+  dist: Map<string, number>;
+  prev: Map<string, string>;
+  nodes: Map<string, Node>;
+}
+
+const keyOf = (node: { x: number; y: number }) => node.x + "," + node.y;
+
+function search(host: { world: World; state: CampaignState }): Search {
+  const map = currentMap(host);
+  const start: Node = { x: host.state.player.x, y: host.state.player.y, z: host.state.player.elevation };
+  const dist = new Map<string, number>([[keyOf(start), 0]]);
+  const prev = new Map<string, string>();
+  const nodes = new Map<string, Node>([[keyOf(start), start]]);
+  const queue: Node[] = [start];
+  while (queue.length) {
+    queue.sort((a, b) => dist.get(keyOf(a))! - dist.get(keyOf(b))!);
+    const current = queue.shift()!;
+    const base = dist.get(keyOf(current))!;
+    if (current !== start && isWarp(map, current.x, current.y)) continue;
+    for (const facing of FACINGS) {
+      const next = move(host, map, current, facing);
+      if (!next) continue;
+      const key = keyOf(next.node);
+      const cost = base + next.cost;
+      if (cost >= (dist.get(key) ?? Infinity)) continue;
+      dist.set(key, cost);
+      prev.set(key, keyOf(current));
+      nodes.set(key, next.node);
+      queue.push(next.node);
+    }
+  }
+  return { dist, prev, nodes };
+}
+
+const GFX_LABELS: Record<string, [string, string]> = {
+  OBJ_EVENT_GFX_PROF_OAK: ["Prof. Oak", "👴"],
+  OBJ_EVENT_GFX_MOM: ["Mamãe", "👩"],
+  OBJ_EVENT_GFX_DAISY: ["Daisy", "👩"],
+  OBJ_EVENT_GFX_NURSE: ["Enfermeira", "👩‍⚕️"],
+  OBJ_EVENT_GFX_CLERK: ["Atendente", "🧑‍💼"],
+  OBJ_EVENT_GFX_OLD_MAN_1: ["Velhinho", "👴"],
+  OBJ_EVENT_GFX_OLD_MAN_LYING_DOWN: ["Velhinho deitado", "👴"],
+  OBJ_EVENT_GFX_WOMAN_1: ["Moça", "👩"],
+  OBJ_EVENT_GFX_WOMAN_2: ["Professora", "👩‍🏫"],
+  OBJ_EVENT_GFX_WOMAN_3: ["Moça", "👩"],
+  OBJ_EVENT_GFX_FAT_MAN: ["Homem", "🧔"],
+  OBJ_EVENT_GFX_SCIENTIST: ["Cientista", "🧑‍🔬"],
+  OBJ_EVENT_GFX_WORKER_F: ["Assistente", "👩‍🔬"],
+  OBJ_EVENT_GFX_BOY: ["Garoto", "👦"],
+  OBJ_EVENT_GFX_YOUNGSTER: ["Garoto", "👦"],
+  OBJ_EVENT_GFX_LASS: ["Garota", "👧"],
+  OBJ_EVENT_GFX_LITTLE_GIRL: ["Menina", "👧"],
+  OBJ_EVENT_GFX_BALDING_MAN: ["Senhor", "👨‍🦲"],
+  OBJ_EVENT_GFX_GENTLEMAN: ["Cavalheiro", "🎩"],
+  OBJ_EVENT_GFX_SPEAROW: ["Spearow", "🐦"],
+  OBJ_EVENT_GFX_TOWN_MAP: ["Town Map", "🗺️"],
+  OBJ_EVENT_GFX_ITEM_BALL: ["Item no chão", "🔴"],
+  OBJ_EVENT_GFX_POKEDEX: ["Pokédex", "📕"],
+  OBJ_EVENT_GFX_CUT_TREE: ["Arvorezinha", "🌳"],
+};
+
+const BG_LABELS: [RegExp, string, string][] = [
+  [/PalletTown_EventScript_OaksLabSign/, "Placa do laboratório", "🪧"],
+  [/PlayersHouseSign/, "Placa da sua casa", "🪧"],
+  [/RivalsHouseSign/, "Placa da casa do rival", "🪧"],
+  [/PalletTown_EventScript_TownSign/, "Placa de Pallet Town", "🪧"],
+  [/ViridianCity_EventScript_CitySign/, "Placa de Viridian City", "🪧"],
+  [/Route1_EventScript_RouteSign/, "Placa da Route 1", "🪧"],
+  [/LeagueGateSign/, "Placa da Liga Pokémon", "🪧"],
+  [/PlayersHouse_2F_EventScript_Sign/, "Cartaz do quarto", "🪧"],
+  [/ProfessorOaksLab_EventScript_LeftSign/, "Cartaz da esquerda", "🪧"],
+  [/ProfessorOaksLab_EventScript_RightSign/, "Cartaz da direita", "🪧"],
+  [/NicknameSign/, "Cartaz", "🪧"],
+  [/PokemonJournal/, "Revista Pokémon", "📰"],
+  [/Television|_TV$/, "Televisão", "📺"],
+  [/_PC$|Computer/, "Computador", "💻"],
+  [/NES/, "Videogame", "🎮"],
+  [/Bookshelf|Bookcase/, "Estante", "📚"],
+  [/Picture/, "Quadro", "🖼️"],
+  [/TownMap/, "Mapa da cidade", "🗺️"],
+  [/Notebook/, "Caderno", "📓"],
+  [/Blackboard/, "Quadro-negro", "📝"],
+  [/GymDoor/, "Porta do Ginásio", "🚪"],
+  [/GymSign/, "Placa do Ginásio", "🪧"],
+  [/TrainerTips|Tips/, "Dicas para Treinadores", "🪧"],
+  [/Sign/, "Placa", "🪧"],
+];
+
+const DIRECTION_LABELS: Record<string, string> = { up: "norte", down: "sul", left: "oeste", right: "leste" };
+
+/** Tudo o que dá para fazer no mapa atual: falar, examinar, entrar e sair. */
+export function destinations(host: { world: World; state: CampaignState; rivalName: string }): Destination[] {
+  const { world, state } = host;
+  const map = currentMap(host);
+  const result: Destination[] = [];
+  const counter = world.behaviors.MB_COUNTER;
+  const objects = sceneObjects(world, state);
+  const scripted = new Map<string, Destination>();
+  for (const object of objects) {
+    const template = map.objects.find((entry) => entry.id === object.id);
+    if (!template || template.script === "0x0") continue;
+    const same = scripted.get(template.script);
+    const goals: Goal[] = same?.goals ?? [];
+    for (const facing of FACINGS) {
+      const back = opposite(facing);
+      const near = step(object, back);
+      goals.push({ ...near, facing, arrival: { kind: "talk", object: object.id } });
+      const between = cellAt(map, near.x, near.y);
+      if (between !== undefined && cellBehavior(between) === counter) goals.push({ ...step(object, back, 2), facing, arrival: { kind: "talk", object: object.id } });
+    }
+    if (same) continue;
+    const [label, emoji] = object.gfx === "OBJ_EVENT_GFX_BLUE" ? [host.rivalName, "🧑"] : /_BALL$/.test(object.id) && map.id === "MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB" ? ["Poké Ball na mesa", "🔴"] : (GFX_LABELS[object.gfx] ?? ["Pessoa", "🧑"]);
+    const verb = /ITEM_BALL|POKEDEX|TOWN_MAP|CUT_TREE/.test(object.gfx) ? "Ver: " : "Falar com ";
+    const destination: Destination = { key: "o:" + object.id, label: verb + label, emoji, goals, x: object.x };
+    scripted.set(template.script, destination);
+    result.push(destination);
+  }
+  const signs = new Map<string, Destination>();
+  map.bgs.forEach((bg, index) => {
+    if (bg.type !== "sign" || !bg.script) return;
+    const only = /FACING_(NORTH|SOUTH|EAST|WEST)$/.exec(bg.facing ?? "")?.[1];
+    const same = signs.get(bg.script);
+    const goals: Goal[] = same?.goals ?? [];
+    for (const facing of FACINGS) {
+      if (only && { NORTH: "up", SOUTH: "down", EAST: "right", WEST: "left" }[only] !== facing) continue;
+      goals.push({ ...step(bg, opposite(facing)), facing, arrival: { kind: "bg", index } });
+    }
+    if (same) return;
+    const [, label, emoji] = BG_LABELS.find(([pattern]) => pattern.test(bg.script!)) ?? [null, "Examinar", "🔍"];
+    const destination: Destination = { key: "b:" + index, label, emoji, goals, x: bg.x };
+    signs.set(bg.script, destination);
+    result.push(destination);
+  });
+  // PC do Centro Pokémon: bloco com MB_PC sem script próprio (EventScript_PC no jogo)
+  const pcGoals: Goal[] = [];
+  map.cells.forEach((cell, index) => {
+    if (cellBehavior(cell) !== world.behaviors.MB_PC) return;
+    const x = index % map.width;
+    const y = Math.floor(index / map.width);
+    if (map.bgs.some((bg) => bg.x === x && bg.y === y)) return;
+    pcGoals.push({ x, y: y + 1, facing: "up", arrival: { kind: "pc" } });
+  });
+  if (pcGoals.length) result.push({ key: "pc", label: "Usar o PC", emoji: "💻", goals: pcGoals });
+  const warpGroups = new Map<string, Goal[]>();
+  map.warps.forEach((warp) => {
+    const key = warp.dest + "#" + warp.destWarp;
+    const goals = warpGroups.get(key) ?? [];
+    goals.push({ x: warp.x, y: warp.y, facing: state.player.facing, arrival: { kind: "warp", map: warp.dest, warp: warp.destWarp } });
+    warpGroups.set(key, goals);
+  });
+  for (const [key, goals] of warpGroups) {
+    const dest = key.split("#")[0]!;
+    const target = world.maps[dest];
+    const indoor = map.type === "MAP_TYPE_INDOOR";
+    const stairs = /_1F$|_2F$/.test(dest) && indoor && (target?.type ?? "MAP_TYPE_INDOOR") === "MAP_TYPE_INDOOR";
+    const label = stairs ? (/_2F$/.test(dest) ? "Subir a escada" : "Descer a escada") : indoor ? "Sair para " + mapLabel(dest) : "Entrar: " + mapLabel(dest);
+    result.push({ key: "w:" + key, label, emoji: stairs ? "🪜" : "🚪", goals, ...(target ? {} : { soon: true }) });
+  }
+  for (const connection of map.connections) {
+    const target = world.maps[connection.map];
+    const goals: Goal[] = [];
+    const facing = connection.direction;
+    const edge = (x: number, y: number) => {
+      const next = step({ x, y }, facing);
+      const nx = facing === "up" || facing === "down" ? next.x - connection.offset : facing === "left" ? (target?.width ?? 1) - 1 : 0;
+      const ny = facing === "left" || facing === "right" ? next.y - connection.offset : facing === "up" ? (target?.height ?? 1) - 1 : 0;
+      if (target) {
+        const cell = cellAt(target, nx, ny);
+        if (cell === undefined || cellCollision(cell)) return;
+      }
+      goals.push({ x, y, facing, arrival: { kind: "connection", map: connection.map, x: nx, y: ny, facing } });
+    };
+    if (facing === "up" || facing === "down") for (let x = 0; x < map.width; x++) edge(x, facing === "up" ? 0 : map.height - 1);
+    else for (let y = 0; y < map.height; y++) edge(facing === "left" ? 0 : map.width - 1, y);
+    result.push({ key: "c:" + connection.map, label: "Ir para " + mapLabel(connection.map) + " (" + DIRECTION_LABELS[facing] + ")", emoji: "🧭", goals, ...(target ? {} : { soon: true }) });
+  }
+  // nomes repetidos ganham a posição (da esquerda para a direita)
+  const byLabel = new Map<string, Destination[]>();
+  for (const destination of result) byLabel.set(destination.label, [...(byLabel.get(destination.label) ?? []), destination]);
+  for (const group of byLabel.values()) {
+    if (group.length < 2) continue;
+    group.sort((a, b) => (a.x ?? 0) - (b.x ?? 0));
+    const names = group.length === 2 ? ["da esquerda", "da direita"] : group.length === 3 ? ["da esquerda", "do meio", "da direita"] : group.map((_, index) => String(index + 1));
+    group.forEach((destination, index) => (destination.label += " (" + names[index] + ")"));
+  }
+  return result;
+}
+
+/** Caminho mais curto até algum dos objetivos do destino. */
+export function routeTo(host: { world: World; state: CampaignState }, destination: Destination, found = search(host)): Route | null {
+  let best: { goal: Goal; dist: number } | null = null;
+  for (const goal of destination.goals) {
+    const dist = found.dist.get(keyOf(goal));
+    if (dist === undefined) continue;
+    if (!best || dist < best.dist) best = { goal, dist };
+  }
+  if (!best) return null;
+  const path: Node[] = [];
+  let key: string | undefined = keyOf(best.goal);
+  while (key) {
+    path.unshift(found.nodes.get(key)!);
+    key = found.prev.get(key);
+  }
+  return { destination, goal: best.goal, path, steps: best.dist };
+}
+
+export function reachable(host: { world: World; state: CampaignState; rivalName: string }): Route[] {
+  const found = search(host);
+  return destinations(host)
+    .map((destination) => routeTo(host, destination, found))
+    .filter((route): route is Route => route !== null)
+    .sort((a, b) => a.steps - b.steps);
+}
+
+const LAND_SLOTS = [20, 40, 50, 60, 70, 80, 85, 90, 94, 98, 99, 100];
+
+/** wild_encounter.c: cooldown de passos, dado global de 60% ao trocar de bloco e chance da rota (×16 de 1600). */
+export function encounterStep(map: WorldMap, cell: number, state: CampaignState, rng: Rng): { species: string; level: number } | null {
+  const behavior = cellBehavior(cell);
+  const random = (n: number) => rng.next32() % n;
+  const land = map.encounters?.land;
+  const counters = state.encounter;
+  if (cellEncounter(cell) !== 1 || !land) {
+    counters.prevBehavior = behavior;
+    return null;
+  }
+  const cooldown = land.rate >= 80 ? 0 : land.rate < 10 ? 8 : 8 - Math.floor(land.rate / 10);
+  if (counters.steps < cooldown) {
+    counters.steps++;
+    if (random(100) >= 5) {
+      counters.prevBehavior = behavior;
+      return null;
+    }
+  }
+  if (counters.prevBehavior !== behavior && random(100) >= 60) {
+    counters.prevBehavior = behavior;
+    return null;
+  }
+  counters.prevBehavior = behavior;
+  const rate = Math.min(1600, land.rate * 16 + Math.floor((counters.buff * 16) / 200));
+  if (random(1600) >= rate) {
+    counters.buff += land.rate;
+    return null;
+  }
+  const roll = random(100);
+  const slot = land.mons[LAND_SLOTS.findIndex((limit) => roll < limit)] ?? land.mons[0]!;
+  counters.buff = 0;
+  counters.steps = 0;
+  return { species: slot.species, level: slot.min + random(slot.max - slot.min + 1) };
+}
+
+export interface WalkResult {
+  steps: number;
+  arrival: Arrival;
+  label: string;
+}
+
+/**
+ * Anda pelo caminho bloco a bloco: um gatilho do mapa (coord_event) ou um encontro selvagem
+ * param o jogador no meio. Atualiza a posição e devolve o que acontece ao chegar.
+ */
+export function walk(host: ScriptHost, route: Route, rng: Rng): WalkResult {
+  const { state } = host;
+  const map = currentMap(host);
+  let steps = 0;
+  for (let index = 1; index < route.path.length; index++) {
+    const node = route.path[index]!;
+    const before = route.path[index - 1]!;
+    steps += Math.abs(node.x - before.x) + Math.abs(node.y - before.y);
+    const facing: Facing = node.x > before.x ? "right" : node.x < before.x ? "left" : node.y > before.y ? "down" : "up";
+    state.player = { x: node.x, y: node.y, facing, elevation: node.z };
+    const trigger = map.coords.find((coord) => coord.x === node.x && coord.y === node.y && coord.var !== "0" && String(getVar(state, coord.var)) === String(Number(coord.value)));
+    if (trigger) return { steps, arrival: { kind: "script", label: trigger.script }, label: route.destination.label };
+    const cell = cellAt(map, node.x, node.y);
+    if (cell !== undefined && index < route.path.length) {
+      const wild = encounterStep(map, cell, state, rng);
+      if (wild) {
+        const species = host.speciesDex(wild.species);
+        if (species) return { steps, arrival: { kind: "encounter", species, level: wild.level }, label: route.destination.label };
+      }
+    }
+  }
+  state.player.facing = route.goal.facing;
+  return { steps, arrival: route.goal.arrival, label: route.destination.label };
+}
+
+/** Chegou: fala com quem estava indo, entra na porta, troca de mapa ou começa a cena do gatilho. */
+export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ encounter?: { species: number; level: number }; soon?: string }> {
+  const { state, world } = host;
+  const map = currentMap(host);
+  state.vars.VAR_FACING = DIR_VALUES[state.player.facing];
+  switch (arrival.kind) {
+    case "none":
+      break;
+    case "encounter":
+      return { encounter: { species: arrival.species, level: arrival.level } };
+    case "script":
+      await startScript(host, arrival.label, mapEntry);
+      break;
+    case "talk": {
+      const object = map.objects.find((entry) => entry.id === arrival.object);
+      if (!object) break;
+      state.vars.VAR_LAST_TALKED = object.id;
+      await startScript(host, object.script, mapEntry);
+      break;
+    }
+    case "bg": {
+      const bg = map.bgs[arrival.index];
+      if (!bg?.script) break;
+      if (!world.scripts.scripts[bg.script]) {
+        if (/_PC$/.test(bg.script)) state.script = { stack: [], pause: { kind: "pc" } };
+        break;
+      }
+      await startScript(host, bg.script, mapEntry);
+      break;
+    }
+    case "pc":
+      state.script = { stack: [], pause: { kind: "pc" } };
+      state.frames.push(snapshot(host, formatText(host, world.texts.Text_PlayerBootedUpPC ?? "{PLAYER} ligou o PC.")));
+      state.frames.push(snapshot(host, "Acessou o PC de alguém."));
+      return {};
+    case "warp": {
+      const target = world.maps[arrival.map];
+      const warp = target?.warps[arrival.warp];
+      if (!target || !warp) return { soon: mapLabel(arrival.map) };
+      await mapEntry.enterMap(host, arrival.map, warp.x, warp.y, state.player.facing);
+      break;
+    }
+    case "connection":
+      if (!world.maps[arrival.map]) return { soon: mapLabel(arrival.map) };
+      await mapEntry.enterMap(host, arrival.map, arrival.x, arrival.y, arrival.facing);
+      break;
+  }
+  await settle(host);
+  return {};
+}
+
+/** Desmaiou todo mundo: volta para a casa (Mamãe) ou para o último Centro Pokémon. */
+export async function whiteOut(host: ScriptHost): Promise<void> {
+  const { state } = host;
+  state.script = undefined;
+  if (state.respawn === "HEAL_LOCATION_VIRIDIAN_CITY") {
+    await mapEntry.enterMap(host, "MAP_VIRIDIAN_CITY_POKEMON_CENTER_1F", 7, 4, "up");
+    state.frames.push(snapshot(host, "Enfermeira: Seus Pokémon foram curados e estão em plena forma."));
+  } else {
+    await mapEntry.enterMap(host, "MAP_PALLET_TOWN_PLAYERS_HOUSE_1F", 8, 5, "up");
+    state.frames.push(snapshot(host, "Mamãe: " + host.playerName + "! Você precisa descansar um pouco… Pronto, seus Pokémon estão ótimos! Cuide-se!"));
+  }
+  state.pendingFrameScript = false;
+}

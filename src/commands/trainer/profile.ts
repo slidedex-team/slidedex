@@ -6,7 +6,7 @@ import type { TrainerRow } from "../../db/schema.js";
 import { formatClock, gameTime } from "../../domain/clock.js";
 import { DEFAULT_REGION, REGIONS } from "../../domain/games.js";
 import { battleRenderVersionGroup } from "../../modules/battle-render/index.js";
-import { adjustClockRow, GENDER_LABELS, trainerGender } from "../../modules/registration/flow.js";
+import { GENDER_LABELS, trainerGender } from "../../modules/registration/flow.js";
 import { hasAllHoennMons, hasAllKantoMons, renderTrainerCard, trainerCardStars } from "../../modules/trainer-card-render/index.js";
 import { attachment, COLORS, errorNotice, gallery, separator, text, v2, type V2Payload } from "../../modules/ui/v2.js";
 
@@ -73,7 +73,6 @@ async function profileCard(container: Container, trainer: TrainerRow, name: stri
     .setEmoji("🔄")
     .setStyle(ButtonStyle.Secondary);
   card.addActionRowComponents(new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(flip));
-  if (own && trainer.clockOffset != null) card.addActionRowComponents(adjustClockRow(trainer.userId, gender, trainer.clockOffset));
   return v2(card, files);
 }
 

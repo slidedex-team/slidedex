@@ -24,7 +24,7 @@ export const CAMPAIGN_MAPS = [
 ];
 
 /** Gráficos de personagem que o bot desenha além dos NPCs dos mapas (o jogador). */
-const EXTRA_GRAPHICS = ["OBJ_EVENT_GFX_RED_NORMAL", "OBJ_EVENT_GFX_GREEN_NORMAL"];
+const EXTRA_GRAPHICS = ["OBJ_EVENT_GFX_RED_NORMAL", "OBJ_EVENT_GFX_GREEN_NORMAL", "OBJ_EVENT_GFX_OLD_MAN_LYING_DOWN"];
 
 // include/fieldmap.h
 const NUM_TILES_IN_PRIMARY = 640;

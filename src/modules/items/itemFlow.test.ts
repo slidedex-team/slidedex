@@ -42,6 +42,7 @@ test("pedra evolui na hora e gasta o item", async () => {
 test("Potion em Pokémon com HP cheio não tem efeito e não gasta", async () => {
   const { container, game, bag } = await setup();
   await game.addPokemon("u1", createPokemon(data, { species: 1, level: 5, versionGroup: "firered-leafgreen", otId: 1, shiny: false }, seededRng(4)), null);
+  await bag.add("u1", "potion", 2);
   const before = (await bag.get("u1")).potion;
   const payload = await useItemFromBag(container, "u1", "potion", 0);
   assert.match(textOf(payload), /Não teria nenhum efeito/);

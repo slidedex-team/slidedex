@@ -4,7 +4,7 @@ import { errorNotice } from "../../modules/ui/v2.js";
 
 export default defineCommand({
   name: "relogio",
-  description: "Mostra o relógio do jogo e deixa acertar a hora, como o relógio de parede do Emerald.",
+  description: "Mostra o relógio do jogo (a hora é acertada uma vez só, no cadastro).",
   aliases: ["relógio", "clock", "hora"],
   async execute({ message, prefix, container }) {
     const trainer = await container.trainers.find(message.author.id);

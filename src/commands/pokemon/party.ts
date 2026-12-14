@@ -23,9 +23,9 @@ export const partyButton = defineButton({
 
 export default defineCommand({
   name: "equipe",
-  description: "Mostra sua equipe (até 6) e move Pokémon entre a equipe e o PC.",
+  description: "Mostra sua equipe (até 6). Para guardar ou tirar Pokémon do PC, use o PC do Centro Pokémon no jogo.",
   aliases: ["party", "time"],
-  usage: "[adicionar|remover|lider <número>]",
+  usage: "[lider <número>]",
   async execute({ message, args, prefix, container }) {
     const trainer = await container.trainers.find(message.author.id);
     if (!trainer) {
@@ -40,27 +40,19 @@ export default defineCommand({
       }
       const owned = await container.pokemon.findByIndex(trainer.userId, Number(rawIndex));
       if (!owned) {
-        await message.reply(errorNotice(`Uso: \`${prefix}equipe adicionar|remover|lider <número>\` com um número da sua lista (\`${prefix}pokemon\`).`));
+        await message.reply(errorNotice(`Uso: \`${prefix}equipe lider <número>\` com um número da sua lista (\`${prefix}pokemon\`).`));
         return;
       }
       const name = `${container.emojis.pokemon(owned.data.species)} **${pokemonName(container, owned.data)}** (#${owned.index})`;
       switch (action.toLowerCase()) {
         case "adicionar":
         case "add":
-        case "retirar": {
-          const result = await container.game.withdraw(trainer.userId, owned);
-          const replies = { added: `${name} entrou na equipe.`, "party-full": `Sua equipe já tem ${PARTY_SIZE} Pokémon. Mande um para o PC antes.`, already: `${name} já está na equipe.` };
-          await message.reply(result === "added" ? notice(replies[result], COLORS.success) : errorNotice(replies[result]));
-          return;
-        }
+        case "retirar":
         case "remover":
         case "depositar":
-        case "pc": {
-          const result = await container.game.deposit(trainer.userId, owned);
-          const replies = { deposited: `${name} foi para o PC.`, last: "Você não pode ficar sem nenhum Pokémon na equipe.", "not-in-party": `${name} já está no PC.` };
-          await message.reply(result === "deposited" ? notice(replies[result], COLORS.success) : errorNotice(replies[result]));
+        case "pc":
+          await message.reply(errorNotice(`Para guardar ou tirar Pokémon, use o PC do Centro Pokémon no jogo (\`${prefix}jogar\`).`));
           return;
-        }
         case "lider":
         case "líder":
         case "lead": {
@@ -69,7 +61,7 @@ export default defineCommand({
           return;
         }
         default:
-          await message.reply(errorNotice(`Uso: \`${prefix}equipe adicionar|remover|lider <número>\``));
+          await message.reply(errorNotice(`Uso: \`${prefix}equipe lider <número>\``));
           return;
       }
     }

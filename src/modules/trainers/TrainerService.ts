@@ -6,7 +6,6 @@ import type { PokemonInstance } from "../../domain/pokemon/types.js";
 import type { GameData } from "../gamedata/GameData.js";
 
 export const PARTY_SIZE = 6;
-export const STARTER_KIT: Record<string, number> = { "poke-ball": 5, potion: 2 };
 
 export function maxPp(data: GameData, move: string, ppUps: number): number {
   const base = data.move(move)?.pp ?? 0;
@@ -30,10 +29,9 @@ export class TrainerService {
     private readonly bag: BagRepository,
   ) {}
 
+  /** Como no FireRed, começa sem nada na mochila (a Potion fica guardada no PC do quarto). */
   async register(userId: string, ids: { trainerId: number; secretId: number }, profile: TrainerProfile): Promise<TrainerRow> {
-    const trainer = await this.trainers.create(userId, ids, profile);
-    for (const [item, quantity] of Object.entries(STARTER_KIT)) await this.bag.add(userId, item, quantity);
-    return trainer;
+    return this.trainers.create(userId, ids, profile);
   }
 
   otId(trainer: TrainerRow): number {

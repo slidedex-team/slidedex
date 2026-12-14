@@ -1,0 +1,355 @@
+import { ActionRowBuilder, MessageFlags, ModalBuilder, TextInputBuilder, TextInputStyle, type ButtonInteraction, type ModalSubmitInteraction, type StringSelectMenuInteraction } from "discord.js";
+import { defineCommand } from "../../core/commands/types.js";
+import type { Container } from "../../core/container.js";
+import { customId, defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
+import { createPokemon } from "../../domain/pokemon/create.js";
+import { battleCard, cardOptions, currentBattleView, expireIfIdle, scheduleStillSwap, startBattle } from "../../modules/battle/BattleService.js";
+import { startNpcBattle, trainerCatalog } from "../../modules/battle/npcBattle.js";
+import { arrive, destinations, mapEntry, resumeScript, routeTo, settle, stepMs, walk, whiteOut } from "../../modules/campaign/engine.js";
+import { answerScript, snapshot } from "../../modules/campaign/script.js";
+import { buildScreen, frameGroup, itemNameOf, openSession, PREFIX, saveSession, withCampaignLock, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
+import { mapLabel } from "../../modules/campaign/world.js";
+import { premierBallBonus } from "../../modules/shop/catalog.js";
+import { errorNotice, type V2Payload } from "../../modules/ui/v2.js";
+import { cryptoRng } from "../../domain/pokemon/rng.js";
+
+const ephemeral = (payload: V2Payload) => ({ ...payload, flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral }) as const;
+const money = (value: number) => "₽" + value.toLocaleString("pt-BR");
+
+type Respond = (payload: V2Payload) => Promise<unknown>;
+
+/** A caminhada terminou: aplica a chegada (cena, porta, encontro). */
+async function finishTravel(session: Session): Promise<{ encounter?: { species: number; level: number }; notice?: string }> {
+  const travel = session.state.travel;
+  if (!travel) return {};
+  session.state.travel = undefined;
+  const result = await arrive(session.host, travel.arrival);
+  return { ...(result.encounter ? { encounter: result.encounter } : {}), ...(result.soon ? { notice: "🚧 **" + result.soon + "** chega em breve!" } : {}) };
+}
+
+/** Começa a batalha selvagem na própria mensagem do jogo. */
+async function startWild(session: Session, interaction: { channelId: string; guildId: string | null }, encounter: { species: number; level: number }, respond: Respond): Promise<boolean> {
+  const { container, userId } = session;
+  const species = container.gameData.species(encounter.species);
+  const party = await container.game.party(userId);
+  if (!species || !party.some((owned) => (owned.data.hp ?? 1) > 0)) return false;
+  const pokemon = createPokemon(container.gameData, { species: species.dex, level: encounter.level, versionGroup: "firered-leafgreen", otId: 0, shiny: "roll", heldItem: "wild", metLocation: mapLabel(session.state.map) }, cryptoRng);
+  const started = await startBattle(container, userId, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, region: "kanto", versionGroup: "firered-leafgreen", species, pokemon, spawnedAt: Date.now() }, interaction.channelId);
+  if ("error" in started) return false;
+  session.state.battle = { kind: "wild", early: false };
+  session.state.battleResult = undefined;
+  await saveSession(session);
+  const sent = (await respond(started.payload)) as { id?: string } | undefined;
+  await container.battles.save({ ...started.row, messageId: sent?.id ?? null });
+  scheduleStillSwap(userId, started.payload, (still) => respond(still));
+  return true;
+}
+
+/** trainerbattle_* do script: o rival (ou treinador) na mesma mensagem. */
+async function startTrainer(session: Session, interaction: { channelId: string; guildId: string | null }, respond: Respond): Promise<string | undefined> {
+  const { container, userId, state } = session;
+  const pause = state.script?.pause;
+  if (pause?.kind !== "battle") return undefined;
+  const cat = await trainerCatalog();
+  const trainer = cat.trainer("firered-leafgreen", pause.trainer);
+  if (!trainer) {
+    container.logger?.warn("Treinador da campanha não encontrado: " + pause.trainer);
+    await resumeScript(session.host);
+    return undefined;
+  }
+  const started = await startNpcBattle(container, { userId, playerName: session.playerName, guildId: interaction.guildId ?? "", channelId: interaction.channelId, versionGroup: "firered-leafgreen", trainer, early: pause.early });
+  if ("error" in started) return started.error;
+  state.battle = { kind: "trainer", early: pause.early };
+  state.battleResult = undefined;
+  await saveSession(session);
+  const { view, npc } = currentBattleView(container, started.row);
+  const payload = await battleCard(container, userId, view, started.row.log, await cardOptions(container, userId, started.row.state, view, npc));
+  const sent = (await respond(payload)) as { id?: string } | undefined;
+  await container.battles.save({ ...started.row, messageId: sent?.id ?? null });
+  scheduleStillSwap(userId, payload, (still) => respond(still));
+  return undefined;
+}
+
+function nicknameModal(userId: string): ModalBuilder {
+  const input = new TextInputBuilder().setCustomId("name").setLabel("Apelido (até 10 letras)").setStyle(TextInputStyle.Short).setMinLength(1).setMaxLength(10).setRequired(true);
+  return new ModalBuilder().setCustomId(customId(PREFIX, userId, "nickset")).setTitle("Apelido").addComponents(new ActionRowBuilder<TextInputBuilder>().addComponents(input));
+}
+
+/**
+ * Depois do script andar: se não há mais texto e ele espera uma batalha, ela começa;
+ * se espera um apelido, abre a janela. Senão mostra a tela do jogo.
+ */
+async function present(session: Session, interaction: ComponentInteraction | ModalSubmitInteraction, options: ScreenOptions = {}): Promise<void> {
+  const pause = session.state.script?.pause;
+  const idle = !session.state.frames.length;
+  if (idle && pause?.kind === "nickname" && !interaction.isModalSubmit() && !interaction.deferred && !interaction.replied) {
+    await saveSession(session);
+    await interaction.showModal(nicknameModal(session.userId));
+    return;
+  }
+  if (!interaction.deferred && !interaction.replied) await interaction.deferUpdate();
+  const respond: Respond = (payload) => interaction.editReply({ ...payload, attachments: [] });
+  if (idle && pause?.kind === "battle") {
+    const error = await startTrainer(session, { channelId: interaction.channelId!, guildId: interaction.guildId }, respond);
+    if (!error && session.state.battle) return;
+    if (error) options = { ...options, notice: "⚠️ " + error };
+  }
+  await saveSession(session);
+  await respond(await buildScreen(session, options));
+}
+
+function scheduleArrival(session: Session, interaction: ComponentInteraction, delay: number): void {
+  const { container, userId, playerName } = session;
+  setTimeout(() => {
+    void withCampaignLock(userId, async () => {
+      const fresh = await openSession(container, userId, playerName, interaction.guildId);
+      if ("error" in fresh || !fresh.state.travel || Date.now() < fresh.state.travel.until - 50) return;
+      const arrived = await finishTravel(fresh);
+      const respond: Respond = (payload) => interaction.editReply({ ...payload, attachments: [] });
+      if (arrived.encounter && (await startWild(fresh, { channelId: interaction.channelId, guildId: interaction.guildId }, arrived.encounter, respond))) return;
+      const pause = fresh.state.script?.pause;
+      if (!fresh.state.frames.length && pause?.kind === "battle") {
+        const error = await startTrainer(fresh, { channelId: interaction.channelId, guildId: interaction.guildId }, respond);
+        if (!error && fresh.state.battle) return;
+      }
+      await saveSession(fresh);
+      await respond(await buildScreen(fresh, arrived.notice ? { notice: arrived.notice } : {}));
+    }).catch((error: unknown) => container.logger?.warn("Falha ao terminar a caminhada", error));
+  }, delay);
+}
+
+async function handleGo(session: Session, interaction: StringSelectMenuInteraction): Promise<void> {
+  const key = interaction.values[0];
+  const destination = destinations(session.host).find((entry) => entry.key === key);
+  const route = destination ? routeTo(session.host, destination) : null;
+  if (!destination || !route) {
+    await present(session, interaction, { notice: "Não dá para chegar lá daqui agora." });
+    return;
+  }
+  if (destination.soon && route.steps === 0) {
+    await present(session, interaction, { notice: "🚧 Essa área chega em breve!" });
+    return;
+  }
+  const scene = snapshot(session.host, "");
+  const walked = walk(session.host, route, cryptoRng);
+  const map = session.host.world.maps[session.state.map]!;
+  if (walked.steps === 0) {
+    const result = await arrive(session.host, walked.arrival);
+    await present(session, interaction, result.soon ? { notice: "🚧 **" + result.soon + "** chega em breve!" } : {});
+    return;
+  }
+  const delay = walked.steps * stepMs(map);
+  const { map: _map, text: _text, ...rest } = scene;
+  session.state.travel = { until: Date.now() + delay, label: walked.label.replace(/^(Falar com |Ver: |Entrar: |Ir para |Sair para )/, ""), arrival: walked.arrival, scene: { map: scene.map, ...rest } };
+  await saveSession(session);
+  await interaction.update({ ...(await buildScreen(session)), attachments: [] });
+  scheduleArrival(session, interaction, delay);
+}
+
+async function handleAfterBattle(session: Session, interaction: ComponentInteraction): Promise<void> {
+  const { state, container, userId } = session;
+  await expireIfIdle(container, userId);
+  if (await container.battles.get(userId)) {
+    await interaction.reply(ephemeral(errorNotice("A batalha ainda não acabou.")));
+    return;
+  }
+  const result = state.battleResult;
+  const battle = state.battle;
+  state.battle = undefined;
+  state.battleResult = undefined;
+  if (result?.blackout) await whiteOut(session.host);
+  else if (battle?.kind === "trainer" && state.script?.pause?.kind === "battle") await resumeScript(session.host);
+  await present(session, interaction);
+}
+
+async function handle(interaction: ComponentInteraction, args: string[], container: Container): Promise<void> {
+  const [userId, action, ...rest] = args;
+  if (!userId || interaction.user.id !== userId) {
+    await interaction.reply(ephemeral(errorNotice("Esse jogo não é seu. Use `" + container.config.discord.prefix + "jogar` para abrir o seu.")));
+    return;
+  }
+  await withCampaignLock(userId, async () => {
+    const opened = await openSession(container, userId, interaction.user.username, interaction.guildId);
+    if ("error" in opened) {
+      await interaction.reply(ephemeral(errorNotice(opened.error)));
+      return;
+    }
+    const session = opened;
+    const { state } = session;
+    if (action === "after") return handleAfterBattle(session, interaction);
+    if (state.battle) {
+      if (await container.battles.get(userId)) {
+        await interaction.reply(ephemeral(errorNotice("Você está numa batalha. Use `" + container.config.discord.prefix + "batalha` para voltar a ela.")));
+        return;
+      }
+      return handleAfterBattle(session, interaction);
+    }
+    if (state.travel) {
+      if (Date.now() < state.travel.until) {
+        await interaction.reply(ephemeral(errorNotice("Você ainda está andando. Espere chegar!")));
+        return;
+      }
+      const arrived = await finishTravel(session);
+      if (arrived.encounter) {
+        await interaction.deferUpdate();
+        if (await startWild(session, interaction, arrived.encounter, (payload) => interaction.editReply({ ...payload, attachments: [] }))) return;
+      }
+      return present(session, interaction, arrived.notice ? { notice: arrived.notice } : {});
+    }
+    switch (action) {
+      case "go":
+        if (!interaction.isStringSelectMenu() || state.script || state.frames.length) return present(session, interaction);
+        return handleGo(session, interaction);
+      case "next": {
+        const [countText, totalText] = rest;
+        if (Number(totalText) === state.frames.length) state.frames.splice(0, Math.min(Number(countText) || frameGroup(state.frames), state.frames.length));
+        if (!state.frames.length && state.script && !state.script.pause) await resumeScript(session.host);
+        return present(session, interaction);
+      }
+      case "ans":
+      case "choice": {
+        const pause = state.script?.pause;
+        if (!pause || (pause.kind !== "yesno" && pause.kind !== "choice")) return present(session, interaction);
+        const picked = action === "choice" && interaction.isStringSelectMenu() ? Number(interaction.values[0]) : Number(rest[0]);
+        // msgbox YESNO: YES = 1; multichoice: a primeira opção (Sim) é 0
+        const answer = pause.kind === "yesno" && pause.multichoice ? (picked === 1 ? 0 : 1) : picked;
+        state.frames = [];
+        await answerScript(session.host, answer, mapEntry);
+        await settle(session.host);
+        return present(session, interaction);
+      }
+      case "fight":
+        return present(session, interaction);
+      case "nick":
+        if (state.script?.pause?.kind !== "nickname") return present(session, interaction);
+        await interaction.showModal(nicknameModal(userId));
+        return;
+      case "nickskip":
+        if (state.script?.pause?.kind === "nickname") await resumeScript(session.host);
+        return present(session, interaction);
+      case "buysel":
+        if (!interaction.isStringSelectMenu()) return;
+        return present(session, interaction, { mart: { mode: "buy", item: interaction.values[0] } });
+      case "buy":
+        return present(session, interaction, { mart: { mode: "buy" } });
+      case "buyq":
+        return buy(session, interaction, rest[0]!, Number(rest[1]));
+      case "sell":
+        return present(session, interaction, { mart: { mode: "sell" } });
+      case "sellsel":
+        if (!interaction.isStringSelectMenu()) return;
+        return present(session, interaction, { mart: { mode: "sell", item: interaction.values[0] } });
+      case "sellq":
+        return sell(session, interaction, rest[0]!, Number(rest[1]));
+      case "leave":
+      case "off":
+        if (state.script?.pause?.kind === "mart" || state.script?.pause?.kind === "pc") await resumeScript(session.host);
+        return present(session, interaction);
+      case "dep":
+      case "wd":
+        return pc(session, interaction, action);
+      default:
+        return present(session, interaction);
+    }
+  });
+}
+
+async function buy(session: Session, interaction: ComponentInteraction, name: string, quantity: number): Promise<void> {
+  const { container, userId } = session;
+  const item = container.gameData.item(name);
+  const pause = session.state.script?.pause;
+  if (!item || pause?.kind !== "mart" || !pause.items.some((constant) => itemNameOf(constant) === item.name) || !(quantity > 0)) return present(session, interaction);
+  const total = item.price * quantity;
+  if (!(await container.trainers.spend(userId, total))) return present(session, interaction, { notice: "Você não tem dinheiro suficiente.", mart: { mode: "buy" } });
+  await container.bag.add(userId, item.name, quantity);
+  const bonus = premierBallBonus(item.name, quantity);
+  if (bonus) await container.bag.add(userId, "premier-ball", bonus);
+  const extra = bonus ? " De brinde: 1 Premier Ball!" : "";
+  return present(session, interaction, { notice: "🛒 Você comprou " + quantity + "× **" + item.displayName + "** por " + money(total) + "." + extra, mart: { mode: "buy" } });
+}
+
+async function sell(session: Session, interaction: ComponentInteraction, name: string, quantity: number): Promise<void> {
+  const { container, userId } = session;
+  const item = container.gameData.item(name);
+  if (!item || session.state.script?.pause?.kind !== "mart" || item.price <= 0 || item.pocket === "key-items" || !(quantity > 0)) return present(session, interaction);
+  if (!(await container.bag.take(userId, item.name, quantity))) return present(session, interaction, { notice: "Você não tem tudo isso.", mart: { mode: "sell" } });
+  const total = Math.floor(item.price / 2) * quantity;
+  await container.trainers.earn(userId, total);
+  return present(session, interaction, { notice: "💰 Você vendeu " + quantity + "× **" + item.displayName + "** por " + money(total) + ".", mart: { mode: "sell" } });
+}
+
+async function pc(session: Session, interaction: ComponentInteraction, action: "dep" | "wd"): Promise<void> {
+  const { container, userId } = session;
+  if (session.state.script?.pause?.kind !== "pc" || !interaction.isStringSelectMenu()) return present(session, interaction);
+  const owned = await container.pokemon.findById(Number(interaction.values[0]));
+  if (!owned || owned.ownerId !== userId) return present(session, interaction);
+  const name = owned.data.nickname ?? container.gameData.species(owned.data.species)?.displayName ?? "???";
+  if (action === "dep") {
+    const result = await container.game.deposit(userId, owned);
+    const notices = { deposited: "📥 **" + name + "** foi guardado no PC.", last: "Você não pode ficar sem nenhum Pokémon na equipe.", "not-in-party": name + " já está no PC." };
+    return present(session, interaction, { notice: notices[result] });
+  }
+  const result = await container.game.withdraw(userId, owned);
+  const notices = { added: "📤 **" + name + "** entrou na equipe.", "party-full": "Sua equipe já tem 6 Pokémon.", already: name + " já está na equipe." };
+  return present(session, interaction, { notice: notices[result] });
+}
+
+export const playButton = defineButton({
+  prefix: PREFIX,
+  execute: (interaction, args, container) => handle(interaction, args, container),
+  async modal(interaction, [userId, action], container) {
+    if (interaction.user.id !== userId || action !== "nickset" || !userId) return;
+    await withCampaignLock(userId, async () => {
+      const opened = await openSession(container, userId, interaction.user.username, interaction.guildId);
+      if ("error" in opened) return;
+      const pause = opened.state.script?.pause;
+      if (pause?.kind !== "nickname") {
+        await interaction.deferUpdate();
+        return;
+      }
+      const nickname = interaction.fields.getTextInputValue("name").trim().slice(0, 10);
+      if (nickname) await container.pokemon.update(pause.pokemonId, { nickname });
+      await resumeScript(opened.host);
+      await present(opened, interaction);
+    });
+  },
+});
+
+export default defineCommand({
+  name: "jogar",
+  description: "Abre o jogo: o mapa onde você está e tudo o que dá para fazer (andar, falar, entrar nos lugares).",
+  aliases: ["play", "jogo", "mapa"],
+  async execute({ message, container }) {
+    const userId = message.author.id;
+    await withCampaignLock(userId, async () => {
+      const opened = await openSession(container, userId, message.author.username, message.guildId);
+      if ("error" in opened) {
+        await message.reply(errorNotice(opened.error));
+        return;
+      }
+      await expireIfIdle(container, userId);
+      if (await container.battles.get(userId)) {
+        await message.reply(errorNotice("Você está numa batalha. Use `" + container.config.discord.prefix + "batalha` para voltar a ela."));
+        return;
+      }
+      if (opened.state.battle) {
+        const result = opened.state.battleResult;
+        const battle = opened.state.battle;
+        opened.state.battle = undefined;
+        opened.state.battleResult = undefined;
+        if (result?.blackout) await whiteOut(opened.host);
+        else if (battle.kind === "trainer" && opened.state.script?.pause?.kind === "battle") await resumeScript(opened.host);
+      }
+      let notice: string | undefined;
+      if (opened.state.travel && Date.now() >= opened.state.travel.until) {
+        const travel = opened.state.travel;
+        opened.state.travel = undefined;
+        // encontro que ficou para trás (o bot reiniciou no meio da caminhada) não volta
+        const result = travel.arrival.kind === "encounter" ? {} : await arrive(opened.host, travel.arrival);
+        if (result.soon) notice = "🚧 **" + result.soon + "** chega em breve!";
+      }
+      const sent = await message.reply(await buildScreen(opened, notice ? { notice } : {}));
+      await saveSession(opened, { channelId: sent.channelId, messageId: sent.id });
+    });
+  },
+});

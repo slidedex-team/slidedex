@@ -1,0 +1,586 @@
+import type { CampaignState, Facing, Position, ScriptPause, ScriptRun, SceneFrame } from "./state.js";
+import { DIR_VALUES } from "./state.js";
+import type { World, WorldMap, WorldObject } from "./world.js";
+
+/** O que o interpretador precisa do resto do bot (mochila, equipe, nomes). */
+export interface ScriptHost {
+  world: World;
+  state: CampaignState;
+  playerName: string;
+  rivalName: string;
+  female: boolean;
+  itemName(constant: string): string;
+  speciesDex(constant: string): number | undefined;
+  speciesName(dex: number): string;
+  addItem(constant: string, quantity: number): Promise<boolean>;
+  removeItem(constant: string, quantity: number): Promise<boolean>;
+  hasItem(constant: string, quantity: number): Promise<boolean>;
+  giveMon(dex: number, level: number): Promise<number | undefined>;
+  heal(): Promise<void>;
+  pokedex(): Promise<{ seen: number; caught: number }>;
+  log?(message: string): void;
+}
+
+const DIRS: Record<Facing, [number, number]> = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] };
+const OPPOSITE: Record<Facing, Facing> = { down: "up", up: "down", left: "right", right: "left" };
+const DIR_NAMES: Record<string, Facing> = { DIR_SOUTH: "down", DIR_NORTH: "up", DIR_WEST: "left", DIR_EAST: "right" };
+
+const CONSTANTS: Record<string, number> = {
+  TRUE: 1,
+  FALSE: 0,
+  YES: 1,
+  NO: 0,
+  MALE: 0,
+  FEMALE: 1,
+  DIR_NONE: 0,
+  DIR_SOUTH: 1,
+  DIR_NORTH: 2,
+  DIR_WEST: 3,
+  DIR_EAST: 4,
+  SCR_MENU_CANCEL: 127,
+  PARTY_SIZE: 6,
+};
+
+/** Opções dos multichoice usados até Viridian (data/text/multichoice). */
+const MULTICHOICES: Record<string, string[]> = {
+  MULTICHOICE_TRAINER_SCHOOL_WHITEBOARD: ["Sono", "Veneno", "Paralisia", "Queimadura", "Congelamento", "Sair"],
+};
+
+export function opposite(facing: Facing): Facing {
+  return OPPOSITE[facing];
+}
+
+export function step(position: { x: number; y: number }, facing: Facing, distance = 1): { x: number; y: number } {
+  const [dx, dy] = DIRS[facing];
+  return { x: position.x + dx * distance, y: position.y + dy * distance };
+}
+
+export function facingBetween(from: { x: number; y: number }, to: { x: number; y: number }): Facing {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? "right" : "left";
+  return dy > 0 ? "down" : "up";
+}
+
+function templateFacing(object: WorldObject): Facing {
+  if (/FACE_UP|_UP$/.test(object.movement)) return "up";
+  if (/FACE_LEFT|_LEFT$/.test(object.movement)) return "left";
+  if (/FACE_RIGHT|_RIGHT$/.test(object.movement)) return "right";
+  return "down";
+}
+
+export function currentMap(host: { world: World; state: CampaignState }): WorldMap {
+  const map = host.world.maps[host.state.map];
+  if (!map) throw new Error("Mapa desconhecido: " + host.state.map);
+  return map;
+}
+
+export function hasFlag(state: CampaignState, flag: string): boolean {
+  return state.flags.includes(flag);
+}
+
+export function setFlag(state: CampaignState, flag: string, on = true): void {
+  const has = state.flags.includes(flag);
+  if (on && !has) state.flags.push(flag);
+  if (!on && has) state.flags = state.flags.filter((entry) => entry !== flag);
+}
+
+export function getVar(state: CampaignState, name: string): number | string {
+  return state.vars[name] ?? 0;
+}
+
+export function objectVisible(state: CampaignState, object: WorldObject): boolean {
+  if (state.session.hidden.includes(object.id)) return false;
+  if (state.session.shown.includes(object.id)) return true;
+  return !(object.flag && hasFlag(state, object.flag));
+}
+
+export function objectPosition(state: CampaignState, object: WorldObject): Position {
+  return state.session.objects[object.id] ?? state.objectPerm[state.map]?.[object.id] ?? { x: object.x, y: object.y, facing: templateFacing(object) };
+}
+
+export function objectGfx(state: CampaignState, object: WorldObject): string {
+  const dynamic = /^OBJ_EVENT_GFX_VAR_(\w+)$/.exec(object.gfx) ?? /^VAR_(\w+)$/.exec(object.gfx);
+  if (dynamic) return String(state.vars["VAR_OBJ_GFX_ID_" + dynamic[1]] || "OBJ_EVENT_GFX_OLD_MAN_1");
+  return object.gfx;
+}
+
+export interface SceneObject extends Position {
+  id: string;
+  gfx: string;
+}
+
+export function sceneObjects(world: World, state: CampaignState): SceneObject[] {
+  const map = world.maps[state.map];
+  if (!map) return [];
+  return map.objects.filter((object) => objectVisible(state, object)).map((object) => ({ id: object.id, gfx: objectGfx(state, object), ...objectPosition(state, object) }));
+}
+
+/** \n e \l quebram linha na caixa do jogo, \p troca de caixa. */
+export function formatText(host: Pick<ScriptHost, "playerName" | "rivalName" | "state">, raw: string): string {
+  return raw
+    .replace(/\{PLAYER\}/g, host.playerName)
+    .replace(/\{RIVAL\}/g, host.rivalName)
+    .replace(/\{(STR_VAR_\d)\}/g, (_, name: string) => host.state.strVars[name] ?? "")
+    .replace(/\{PKMN\}/g, "Pokémon")
+    .replace(/\{[A-Z_0-9 ]+\}/g, "")
+    .replace(/\\p/g, "\n")
+    .replace(/\\[nl]/g, " ")
+    .replace(/[ \t]+/g, " ")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join("\n");
+}
+
+export function snapshot(host: { world: World; state: CampaignState }, textValue: string): SceneFrame {
+  const { state } = host;
+  return { text: textValue, map: state.map, player: { x: state.player.x, y: state.player.y, facing: state.player.facing }, objects: sceneObjects(host.world, state) };
+}
+
+function pushText(host: ScriptHost, raw: string): void {
+  const formatted = formatText(host, raw);
+  if (formatted) host.state.frames.push(snapshot(host, formatted));
+}
+
+function textOf(host: ScriptHost, label: string): string {
+  return host.world.texts[label] ?? "";
+}
+
+function value(host: ScriptHost, token: string | undefined): number | string {
+  if (token === undefined) return 0;
+  const trimmed = token.trim();
+  if (/^-?\d+$/.test(trimmed)) return Number(trimmed);
+  if (/^0x[0-9a-f]+$/i.test(trimmed)) return parseInt(trimmed, 16);
+  if (trimmed in CONSTANTS) return CONSTANTS[trimmed]!;
+  if (trimmed.startsWith("VAR_")) return getVar(host.state, trimmed);
+  if (trimmed.startsWith("SPECIES_")) return host.speciesDex(trimmed) ?? trimmed;
+  return trimmed;
+}
+
+function compare(op: string, left: number | string, right: number | string): boolean {
+  if (typeof left === "string" || typeof right === "string") {
+    if (op === "eq") return String(left) === String(right);
+    if (op === "ne") return String(left) !== String(right);
+    return false;
+  }
+  switch (op) {
+    case "eq":
+      return left === right;
+    case "ne":
+      return left !== right;
+    case "lt":
+      return left < right;
+    case "le":
+      return left <= right;
+    case "gt":
+      return left > right;
+    case "ge":
+      return left >= right;
+  }
+  return false;
+}
+
+function findObject(host: ScriptHost, token: string): WorldObject | undefined {
+  const id = token.startsWith("VAR_") ? String(getVar(host.state, token)) : token;
+  return currentMap(host).objects.find((object) => object.id === id);
+}
+
+function setObjectPosition(host: ScriptHost, object: WorldObject, position: Position): void {
+  host.state.session.objects[object.id] = position;
+}
+
+const MOVE_STEP = /^(?:walk|walk_slow|walk_fast|walk_faster|walk_fastest|run|slide|player_run|jump)_(up|down|left|right)$/;
+const JUMP_2 = /^jump_2_(up|down|left|right)$/;
+const FACE = /^(?:face|walk_in_place|walk_in_place_slow|walk_in_place_fast|walk_in_place_faster)_(up|down|left|right)$/;
+
+function applyMovement(host: ScriptHost, who: string, label: string): void {
+  const steps = host.world.scripts.scripts[label] ?? [];
+  const player = who === "LOCALID_PLAYER" || who === "OBJ_EVENT_ID_PLAYER";
+  const object = player ? undefined : findObject(host, who);
+  if (!player && !object) return;
+  let position: Position = player ? { ...host.state.player } : objectPosition(host.state, object!);
+  for (const [command] of steps) {
+    if (!command || command === "step_end") break;
+    const move = MOVE_STEP.exec(command);
+    const jump = JUMP_2.exec(command);
+    const face = FACE.exec(command);
+    if (move || jump) {
+      const facing = (move ?? jump)![1] as Facing;
+      position = { ...step(position, facing, jump ? 2 : 1), facing };
+    } else if (face) position = { ...position, facing: face[1] as Facing };
+    else if (command === "face_player" && !player) position = { ...position, facing: facingBetween(position, host.state.player) };
+    else if (command === "face_away_player" && !player) position = { ...position, facing: opposite(facingBetween(position, host.state.player)) };
+    else if (command === "face_original_direction" && object) position = { ...position, facing: (host.state.objectPerm[host.state.map]?.[object.id] ?? { facing: templateFacing(object) }).facing };
+  }
+  if (player) host.state.player = { ...host.state.player, ...position };
+  else setObjectPosition(host, object!, position);
+}
+
+function pause(host: ScriptHost, run: ScriptRun, value: ScriptPause): "pause" {
+  run.pause = value;
+  return "pause";
+}
+
+/** Mapa trocado no meio do script (warp): os scripts de entrada do novo mapa rodam depois. */
+export interface MapEntry {
+  enterMap(host: ScriptHost, map: string, x: number, y: number, facing: Facing): Promise<void>;
+}
+
+type Outcome = "next" | "pause" | "end";
+
+async function execute(host: ScriptHost, run: ScriptRun, entry: MapEntry, collectText: boolean): Promise<"done" | "paused"> {
+  const { scripts, next } = host.world.scripts;
+  for (let guard = 0; guard < 20_000; guard++) {
+    const top = run.stack.at(-1);
+    if (!top) return "done";
+    const commands = scripts[top.label];
+    if (!commands) {
+      host.log?.("Script sem definição: " + top.label);
+      run.stack.pop();
+      continue;
+    }
+    if (top.pc >= commands.length) {
+      const following = next[top.label];
+      if (following) {
+        top.label = following;
+        top.pc = 0;
+      } else run.stack.pop();
+      continue;
+    }
+    const [op = "", ...args] = commands[top.pc]!;
+    top.pc++;
+    const outcome = await command(host, run, entry, op, args, collectText);
+    if (outcome === "pause") return "paused";
+    if (outcome === "end") {
+      run.stack = [];
+      return "done";
+    }
+  }
+  host.log?.("Script parado por excesso de passos");
+  return "done";
+}
+
+async function giveItem(host: ScriptHost, constant: string, quantity: number): Promise<boolean> {
+  const ok = await host.addItem(constant, quantity);
+  host.state.vars.VAR_RESULT = ok ? 1 : 0;
+  return ok;
+}
+
+async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: string, args: string[], collectText: boolean): Promise<Outcome> {
+  const { state } = host;
+  const top = run.stack.at(-1)!;
+  const jump = (label: string | undefined) => {
+    if (label) {
+      top.label = label;
+      top.pc = 0;
+    }
+  };
+  const call = (label: string | undefined) => {
+    if (label) run.stack.push({ label, pc: 0 });
+  };
+  const branch = /^(goto|call)_if_(eq|ne|lt|le|gt|ge|set|unset)$/.exec(op);
+  if (branch) {
+    const [, kind, test] = branch;
+    let ok: boolean;
+    let target: string | undefined;
+    if (test === "set" || test === "unset") {
+      ok = hasFlag(state, args[0]!) === (test === "set");
+      target = args[1];
+    } else {
+      ok = compare(test!, value(host, args[0]), value(host, args[1]));
+      target = args[2];
+    }
+    if (ok) (kind === "goto" ? jump : call)(target);
+    return "next";
+  }
+  switch (op) {
+    case "end":
+      return "end";
+    case "return":
+      run.stack.pop();
+      return "next";
+    case "goto":
+      jump(args[0]);
+      return "next";
+    case "call":
+      call(args[0]);
+      return "next";
+    case "switch":
+      run.switchValue = value(host, args[0]);
+      return "next";
+    case "case":
+      if (run.switchValue !== undefined && compare("eq", run.switchValue, value(host, args[0]))) jump(args[1]);
+      return "next";
+    case "setvar":
+      state.vars[args[0]!] = value(host, args[1]);
+      return "next";
+    case "copyvar":
+      state.vars[args[0]!] = getVar(state, args[1]!);
+      return "next";
+    case "addvar":
+      state.vars[args[0]!] = Number(getVar(state, args[0]!)) + Number(value(host, args[1]));
+      return "next";
+    case "subvar":
+      state.vars[args[0]!] = Number(getVar(state, args[0]!)) - Number(value(host, args[1]));
+      return "next";
+    case "setflag":
+    case "setworldmapflag":
+      setFlag(state, args[0]!);
+      return "next";
+    case "clearflag":
+      setFlag(state, args[0]!, false);
+      return "next";
+    case "checkplayergender":
+      state.vars.VAR_RESULT = host.female ? 1 : 0;
+      return "next";
+    case "msgbox": {
+      if (collectText) pushText(host, textOf(host, args[0]!));
+      if (args[1] === "MSGBOX_YESNO") return pause(host, run, { kind: "yesno", multichoice: false });
+      return "next";
+    }
+    case "message":
+      if (collectText) pushText(host, textOf(host, args[0]!));
+      return "next";
+    case "multichoice":
+    case "multichoicegrid": {
+      const id = args.find((arg) => arg.startsWith("MULTICHOICE_")) ?? "";
+      if (id === "MULTICHOICE_YES_NO") return pause(host, run, { kind: "yesno", multichoice: true });
+      return pause(host, run, { kind: "choice", options: MULTICHOICES[id] ?? ["Sim", "Não"] });
+    }
+    case "applymovement":
+      applyMovement(host, args[0]!, args[1]!);
+      return "next";
+    case "turnobject": {
+      const facing = DIR_NAMES[args[1]!];
+      if (!facing) return "next";
+      if (args[0] === "LOCALID_PLAYER" || args[0] === "OBJ_EVENT_ID_PLAYER") state.player.facing = facing;
+      else {
+        const object = findObject(host, args[0]!);
+        if (object) setObjectPosition(host, object, { ...objectPosition(state, object), facing });
+      }
+      return "next";
+    }
+    case "faceplayer": {
+      const object = findObject(host, "VAR_LAST_TALKED");
+      if (object) {
+        const position = objectPosition(state, object);
+        setObjectPosition(host, object, { ...position, facing: facingBetween(position, state.player) });
+      }
+      return "next";
+    }
+    case "addobject": {
+      const object = findObject(host, args[0]!);
+      if (object) {
+        state.session.hidden = state.session.hidden.filter((id) => id !== object.id);
+        if (!state.session.shown.includes(object.id)) state.session.shown.push(object.id);
+        delete state.session.objects[object.id];
+      }
+      return "next";
+    }
+    case "removeobject": {
+      const object = findObject(host, args[0]!);
+      if (object) {
+        state.session.shown = state.session.shown.filter((id) => id !== object.id);
+        if (!state.session.hidden.includes(object.id)) state.session.hidden.push(object.id);
+        if (object.flag) setFlag(state, object.flag);
+      }
+      return "next";
+    }
+    case "setobjectxyperm": {
+      const object = findObject(host, args[0]!);
+      if (object) {
+        const perm = (state.objectPerm[state.map] ??= {});
+        perm[object.id] = { x: Number(args[1]), y: Number(args[2]), facing: perm[object.id]?.facing ?? templateFacing(object) };
+      }
+      return "next";
+    }
+    case "copyobjectxytoperm": {
+      const object = findObject(host, args[0]!);
+      if (object) (state.objectPerm[state.map] ??= {})[object.id] = objectPosition(state, object);
+      return "next";
+    }
+    case "setobjectmovementtype": {
+      const object = findObject(host, args[0]!);
+      const facing = /FACE_(UP|DOWN|LEFT|RIGHT)$/.exec(args[1] ?? "")?.[1]?.toLowerCase() as Facing | undefined;
+      if (object && facing) {
+        const perm = (state.objectPerm[state.map] ??= {});
+        const base = perm[object.id] ?? { x: object.x, y: object.y, facing };
+        perm[object.id] = { ...base, facing };
+      }
+      return "next";
+    }
+    case "warp": {
+      const map = args[0]!;
+      const target = host.world.maps[map];
+      if (!target) return "end";
+      let x = Number(args[1]);
+      let y = Number(args[2]);
+      if (args.length === 2 || Number.isNaN(y)) {
+        const warp = target.warps[Number(args[1])] ?? target.warps[0]!;
+        x = warp.x;
+        y = warp.y;
+      }
+      await entry.enterMap(host, map, x, y, state.player.facing);
+      return "next";
+    }
+    case "setrespawn":
+      state.respawn = args[0]!;
+      return "next";
+    case "bufferspeciesname": {
+      const species = value(host, args[1]);
+      state.strVars[args[0]!] = typeof species === "number" ? host.speciesName(species) : String(species);
+      return "next";
+    }
+    case "bufferitemname":
+      state.strVars[args[0]!] = host.itemName(args[1]!);
+      return "next";
+    case "buffernumberstring":
+      state.strVars[args[0]!] = String(value(host, args[1]));
+      return "next";
+    case "givemon": {
+      const species = value(host, args[0]);
+      const id = typeof species === "number" ? await host.giveMon(species, Number(value(host, args[1]))) : undefined;
+      if (id !== undefined) state.lastGiven = id;
+      state.vars.VAR_RESULT = id === undefined ? 2 : 0;
+      return "next";
+    }
+    case "giveitem": {
+      const quantity = Number(value(host, args[1] ?? "1")) || 1;
+      if (await giveItem(host, args[0]!, quantity)) {
+        state.strVars.STR_VAR_2 = host.itemName(args[0]!);
+        if (collectText) pushText(host, textOf(host, "Text_ObtainedTheX") || "Você recebeu {STR_VAR_2}!");
+      }
+      return "next";
+    }
+    case "giveitem_msg": {
+      const quantity = Number(value(host, args[2] ?? "1")) || 1;
+      if (await giveItem(host, args[1]!, quantity) && collectText) pushText(host, textOf(host, args[0]!));
+      return "next";
+    }
+    case "finditem": {
+      const quantity = Number(value(host, args[1] ?? "1")) || 1;
+      if (await giveItem(host, args[0]!, quantity)) {
+        if (collectText) pushText(host, host.playerName + " encontrou " + (quantity > 1 ? quantity + "× " : "") + host.itemName(args[0]!) + "!");
+        const object = findObject(host, "VAR_LAST_TALKED");
+        if (object) {
+          if (!state.session.hidden.includes(object.id)) state.session.hidden.push(object.id);
+          if (object.flag) setFlag(state, object.flag);
+        }
+      }
+      return "next";
+    }
+    case "additem":
+      await giveItem(host, args[0]!, Number(value(host, args[1] ?? "1")) || 1);
+      return "next";
+    case "removeitem":
+      state.vars.VAR_RESULT = (await host.removeItem(args[0]!, Number(value(host, args[1] ?? "1")) || 1)) ? 1 : 0;
+      return "next";
+    case "checkitem":
+      state.vars.VAR_RESULT = (await host.hasItem(args[0]!, Number(value(host, args[1] ?? "1")) || 1)) ? 1 : 0;
+      return "next";
+    case "checkitemspace":
+      state.vars.VAR_RESULT = 1;
+      return "next";
+    case "checkpartymove":
+      state.vars.VAR_RESULT = 6;
+      return "next";
+    case "trainerbattle_earlyrival":
+    case "trainerbattle_no_intro":
+    case "trainerbattle_single":
+      return pause(host, run, { kind: "battle", trainer: args[0]!, early: op === "trainerbattle_earlyrival" });
+    case "pokemart": {
+      const items = (host.world.scripts.scripts[args[0]!] ?? []).filter(([kind, item]) => kind === ".2byte" && item && item !== "ITEM_NONE").map(([, item]) => item!);
+      return pause(host, run, { kind: "mart", items });
+    }
+    case "special":
+    case "specialvar":
+      return special(host, run, op === "specialvar" ? args[1]! : args[0]!, op === "specialvar" ? args[0] : undefined, collectText);
+    default:
+      return "next";
+  }
+}
+
+async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar: string | undefined, collectText: boolean): Promise<Outcome> {
+  const { state } = host;
+  const result = (value: number) => {
+    if (resultVar) state.vars[resultVar] = value;
+  };
+  switch (name) {
+    case "HealPlayerParty":
+      await host.heal();
+      return "next";
+    case "ChangePokemonNickname":
+      if (state.lastGiven !== undefined) return pause(host, run, { kind: "nickname", pokemonId: state.lastGiven });
+      return "next";
+    case "BedroomPC":
+      if (!hasFlag(state, "FLAG_SLIDEDEX_BEDROOM_PC_POTION")) {
+        setFlag(state, "FLAG_SLIDEDEX_BEDROOM_PC_POTION");
+        await host.addItem("ITEM_POTION", 1);
+        if (collectText) pushText(host, "Você retirou a Potion guardada no PC.");
+      } else if (collectText) pushText(host, "Não há mais nada guardado no PC.");
+      return "next";
+    case "StartOldManTutorialBattle":
+      if (collectText) pushText(host, "O velhinho enfraqueceu um Weedle selvagem e o capturou com uma Poké Ball.");
+      return "next";
+    case "GetPokedexCount": {
+      const dex = await host.pokedex();
+      state.vars.VAR_0x8005 = dex.seen;
+      state.vars.VAR_0x8006 = dex.caught;
+      result(0);
+      return "next";
+    }
+    case "ShowPokemonStorageSystemPC":
+    case "ShowPokemonStorageSystem":
+      return pause(host, run, { kind: "pc" });
+    default:
+      result(0);
+      return "next";
+  }
+}
+
+/** Roda um script até o fim ou até precisar do jogador (Sim/Não, batalha, loja...). */
+export async function startScript(host: ScriptHost, label: string, entry: MapEntry): Promise<void> {
+  host.state.script = { stack: [{ label, pc: 0 }] };
+  await continueScript(host, entry);
+}
+
+export async function continueScript(host: ScriptHost, entry: MapEntry): Promise<void> {
+  const run = host.state.script;
+  if (!run) return;
+  run.pause = undefined;
+  const status = await execute(host, run, entry, true);
+  if (status === "done") host.state.script = undefined;
+}
+
+/** Responde a pausa atual (Sim/Não, opção escolhida) e segue o script. */
+export async function answerScript(host: ScriptHost, answer: number, entry: MapEntry): Promise<void> {
+  const run = host.state.script;
+  if (!run?.pause) return;
+  host.state.vars.VAR_RESULT = answer;
+  await continueScript(host, entry);
+}
+
+/** Scripts de entrada de mapa (ON_TRANSITION, ON_WARP_INTO_MAP): sem textos nem pausas. */
+export async function runSilently(host: ScriptHost, label: string, entry: MapEntry): Promise<void> {
+  const run: ScriptRun = { stack: [{ label, pc: 0 }] };
+  await execute(host, run, entry, false);
+}
+
+export function mapScript(world: World, map: WorldMap, type: string): string | undefined {
+  return (world.scripts.scripts[map.name + "_MapScripts"] ?? []).find(([kind, which]) => kind === "map_script" && which === type)?.[2];
+}
+
+/** Tabelas map_script_2 (VAR, valor, script): o primeiro que bate. */
+export function tableScript(host: { world: World; state: CampaignState }, label: string | undefined): string | undefined {
+  if (!label) return undefined;
+  for (const [kind, variable, expected, script] of host.world.scripts.scripts[label] ?? []) {
+    if (kind !== "map_script_2" || !variable || !script) continue;
+    const current = getVar(host.state, variable);
+    const wanted = /^\d+$/.test(expected ?? "") ? Number(expected) : expected;
+    if (String(current) === String(wanted)) return script;
+  }
+  return undefined;
+}
+
+export { DIR_VALUES };

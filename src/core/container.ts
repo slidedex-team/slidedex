@@ -1,6 +1,7 @@
 import type { AppConfig } from "../config/env.js";
 import type { BagRepository } from "../db/repositories/BagRepository.js";
 import type { BattleRepository } from "../db/repositories/BattleRepository.js";
+import type { CampaignRepository } from "../db/repositories/CampaignRepository.js";
 import type { TeamBattleRepository } from "../db/repositories/TeamBattleRepository.js";
 import type { GuildSettingsRepository } from "../db/repositories/GuildSettingsRepository.js";
 import type { PokemonRepository } from "../db/repositories/PokemonRepository.js";
@@ -29,6 +30,7 @@ export interface Container {
   bag: BagRepository;
   battles: BattleRepository;
   teamBattles: TeamBattleRepository;
+  campaigns: CampaignRepository;
   game: TrainerService;
   spawns: SpawnService;
   permissions: Permissions;
