@@ -19,6 +19,7 @@ import { formatText, snapshot, type ScriptHost } from "./script.js";
 import { newGame, upgradeState, type CampaignState, type SceneFrame } from "./state.js";
 import { needsForget, tutorCheck } from "./tutor.js";
 import { loadWorld, mapLabel } from "./world.js";
+import { renderShopScreen } from "../shop-render/index.js";
 
 export const PREFIX = "jg";
 
@@ -239,6 +240,25 @@ async function sceneImage(session: Session, scene: Omit<SceneFrame, "text">) {
   return png ? attachment(png, "mapa.png") : undefined;
 }
 
+/** A tela de compra do Poké Mart (shop.c): o balcão, a caixa de dinheiro, a lista com preços e a descrição. */
+async function shopImage(session: Session, items: string[], wallet: number, selected: string | undefined) {
+  const { container } = session;
+  const goods = items.map((constant) => container.gameData.item(itemNameOf(constant))).filter((item) => item !== undefined);
+  const cursor = selected ? Math.max(0, goods.findIndex((item) => item.name === selected)) : 0;
+  const png = await renderShopScreen({
+    world: session.host.world,
+    scene: snapshot(session.host, ""),
+    female: session.host.female,
+    money: wallet,
+    items: goods.map((item) => ({ name: item.name, displayName: item.displayName, price: item.price, description: container.text.itemDescription(item) ?? item.shortEffect ?? "" })),
+    cursor,
+  }).catch((error: unknown) => {
+    container.logger?.warn("Falha ao desenhar a loja", error);
+    return undefined;
+  });
+  return png ? attachment(png, "loja.png") : undefined;
+}
+
 export interface ScreenOptions {
   notice?: string;
   /** Tela da loja: item escolhido para comprar/vender. */
@@ -291,14 +311,15 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
     return v2(card, files);
   }
   const pause = state.script?.pause;
-  const image = await sceneImage(session, snapshot(session.host, ""));
+  const trainer = (await container.trainers.find(userId)) ?? session.trainer;
+  const buying = pause?.kind === "mart" && options.mart?.mode !== "sell";
+  const image = buying ? await shopImage(session, pause.items, trainer.money, options.mart?.item) : await sceneImage(session, snapshot(session.host, ""));
   card.addTextDisplayComponents(text(header));
   if (image) {
-    card.addMediaGalleryComponents(gallery({ url: image.url, description: mapLabel(state.map) }));
+    card.addMediaGalleryComponents(gallery({ url: image.url, description: buying ? "Poké Mart" : mapLabel(state.map) }));
     files.push(image.file);
   }
   if (options.notice) card.addTextDisplayComponents(text(options.notice));
-  const trainer = (await container.trainers.find(userId)) ?? session.trainer;
   if (pause) {
     switch (pause.kind) {
       case "yesno":
@@ -396,7 +417,6 @@ async function martControls(session: Session, card: ContainerBuilder, items: str
       return;
     }
   }
-  card.addTextDisplayComponents(text("**Poké Mart** · você tem " + money(wallet) + ".", ...goods.map((item) => (container.emojis.item(item.name, "▫️") + " " + item.displayName + " · " + money(item.price)))));
   card.addActionRowComponents(
     row(
       new StringSelectMenuBuilder()

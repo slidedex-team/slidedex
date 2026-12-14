@@ -12,11 +12,13 @@ import { TrainerRepository } from "../../db/repositories/TrainerRepository.js";
 import { paths } from "../../shared/paths.js";
 import { EmojiRegistry } from "../emojis/EmojiRegistry.js";
 import { GameData } from "../gamedata/GameData.js";
+import { Translations } from "../i18n/Translations.js";
 import { TrainerService } from "../trainers/TrainerService.js";
 import { reachable, walk, arrive } from "./engine.js";
 import { buildScreen, openSession, renderDialogue, saveSession, type Session } from "./service.js";
 
 const data = await GameData.load();
+const translations = await Translations.load();
 const json = (payload: { components: unknown[] }) => JSON.stringify(payload.components.map((component) => (component as { toJSON(): unknown }).toJSON()));
 const hasAssets = existsSync(path.join(paths.assets, "overworld"));
 
@@ -26,7 +28,7 @@ async function setup() {
   const pokemon = new PokemonRepository(db);
   const bag = new BagRepository(db);
   const game = new TrainerService(data, trainers, pokemon, bag);
-  const container = { gameData: data, trainers, pokemon, bag, game, battles: new BattleRepository(db), campaigns: new CampaignRepository(db), emojis: new EmojiRegistry(), config: { discord: { prefix: "." } } } as unknown as Container;
+  const container = { gameData: data, text: translations, trainers, pokemon, bag, game, battles: new BattleRepository(db), campaigns: new CampaignRepository(db), emojis: new EmojiRegistry(), config: { discord: { prefix: "." } } } as unknown as Container;
   await game.register("u1", { trainerId: 1, secretId: 2 }, { gender: "female", clockOffset: 0 });
   const session = (await openSession(container, "u1", "Leaf", null)) as Session;
   return { container, session };

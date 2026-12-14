@@ -116,9 +116,14 @@ export function onScreen(camera: Camera, x: number, y: number): boolean {
 }
 
 export async function renderOverworld(world: World, scene: Omit<SceneFrame, "text">, options: { female: boolean; scale?: number }): Promise<Buffer> {
+  return encodePng(await composeOverworld(world, scene, await cameraFor(world, scene), options), options.scale ?? 3);
+}
+
+/** O mapa, os personagens e o jogador vistos por uma câmera (a tela do campo ou o pedaço do mapa na loja). */
+export async function composeOverworld(world: World, scene: Omit<SceneFrame, "text">, camera: Camera, options: { female: boolean }): Promise<RgbaImage> {
   const map = world.maps[scene.map];
   if (!map) throw new Error("Mapa desconhecido: " + scene.map);
-  const { originX, originY, viewW, viewH } = await cameraFor(world, scene);
+  const { originX, originY, viewW, viewH } = camera;
   const canvas = createImage(viewW, viewH);
   for (let i = 3; i < canvas.data.length; i += 4) canvas.data[i] = 255;
   const layers = neighbors(world, map);
@@ -152,5 +157,5 @@ export async function renderOverworld(world: World, scene: Omit<SceneFrame, "tex
   }
   for (const layer of layers) blit(canvas, await image(layer.map.above), layer.dx * 16 - originX, layer.dy * 16 - originY);
   for (const tile of outside) blit(canvas, borderAbove, tile.x, tile.y, { sx: tile.sx, sy: tile.sy, width: 16, height: 16 });
-  return encodePng(canvas, options.scale ?? 3);
+  return canvas;
 }
