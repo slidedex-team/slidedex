@@ -32,7 +32,7 @@ test("troca: volta para a bola, o novo sai da bola com o HP de antes do golpe e 
   assert.equal((sent.scene as BattleScene).player?.ball, "ultra-ball");
 });
 
-test("captura, clima, Leech Seed e item segurado viram animação; o capturado some da cena final", () => {
+test("captura, clima, Leech Seed e item segurado viram animação; a bola fica no chão na cena final", () => {
   const events: FieldEvent[] = [
     { type: "item-used", item: "great-ball", partyIndex: null },
     { type: "ball-thrown", ball: "great-ball", shakes: 3, caught: true },
@@ -40,7 +40,7 @@ test("captura, clima, Leech Seed e item segurado viram animação; o capturado s
   const steps = turnAnimationSteps({ container, before: scene, after: scene, roster: scene, events, context });
   const thrown = steps.find((step) => step.kind === "general") as Extract<AnimationStep, { kind: "general" }>;
   assert.deepEqual(thrown.animation, { kind: "special", name: "BallThrow", ball: 3, ballCase: 4 });
-  assert.equal((steps.at(-1)!.scene as BattleScene).foe, null);
+  assert.deepEqual((steps.at(-1)!.scene as BattleScene).ball, { item: "great-ball", state: "landed" });
 
   const end: FieldEvent[] = [
     { type: "weather", weather: "rain", state: "continue" },

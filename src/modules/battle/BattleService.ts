@@ -1,5 +1,4 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, StringSelectMenuBuilder, type MessageActionRowComponentBuilder } from "discord.js";
-import sharp from "sharp";
 import type { Container } from "../../core/container.js";
 import { customId } from "../../core/interactions/types.js";
 import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
@@ -26,7 +25,7 @@ import {
   type SceneTextbox,
 } from "../battle-render/index.js";
 import { dismissIntro, isNpcState, npcAction, npcBattleView, npcTextContext, restoreNpc, whiteOutLoss, type NpcCardInfo, type NpcCommand, type NpcDoubleInfo } from "./npcBattle.js";
-import { renderTurnAnimation, TURN_GIF_HOLD_MS } from "./turnAnimation.js";
+import { gifEnding, renderTurnAnimation } from "./turnAnimation.js";
 import { bagNavRows, bagTextFallback, bagView, type Pocket } from "../trainers/presentBag.js";
 import { renderPartyScreen } from "../party-render/index.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
@@ -286,17 +285,6 @@ export function battleCardVersion(userId: string): number {
 
 export function turnReplay(userId: string): TurnReplay | undefined {
   return replays.get(userId);
-}
-
-/**
- * Último quadro do GIF como PNG (a imagem parada fica idêntica ao fim da animação) e o momento em que a animação
- * acaba: soma dos delays dos quadros menos a parada final.
- */
-async function gifEnding(gif: Buffer): Promise<{ png: Buffer; durationMs: number }> {
-  const { delay, pages } = await sharp(gif, { pages: -1 }).metadata();
-  const png = await sharp(gif, { page: Math.max(0, (pages ?? 1) - 1) }).png().toBuffer();
-  const total = (delay ?? []).reduce((sum, ms) => sum + ms, 0);
-  return { png, durationMs: Math.max(0, total - TURN_GIF_HOLD_MS) };
 }
 
 export async function battleCard(container: Container, userId: string, view: BattleView, log: string[], options: BattleCardOptions): Promise<V2Payload> {

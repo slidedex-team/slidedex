@@ -4,12 +4,14 @@ import type { Container } from "../../core/container.js";
 import { customId } from "../../core/interactions/types.js";
 import type { TeamBattlePlayer, TeamBattleRow } from "../../db/schema.js";
 import { BattleError, TrainerBattle, type BattleRequest, type PositionView, type TrainerBattleView, type TrainerTurnResult } from "../../domain/battle/index.js";
-import type { BattlerId } from "../../domain/battle/types.js";
+import type { BattlerId, FieldEvent } from "../../domain/battle/types.js";
 import { DEFAULT_REGION, REGIONS, type SpriteVersionGroup } from "../../domain/games.js";
 import { battleLines, formatBattleLog, type TextContext } from "../battle/battleText.js";
+import { gifEnding, renderTurnAnimation } from "../battle/turnAnimation.js";
 import { hpBar, hpOf, STATUS_LABELS } from "../trainers/presentParty.js";
+import type { SceneTextbox } from "../battle-render/index.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
-import { renderTeamScene } from "./scene.js";
+import { renderTeamScene, teamScene } from "./scene.js";
 
 export const LOBBY_IDLE_MS = 10 * 60_000;
 export const TEAM_BATTLE_IDLE_MS = 30 * 60_000;
@@ -34,6 +36,13 @@ export interface TeamActionResult {
   changed: boolean;
   finished: boolean;
   notice?: string;
+  /** O que aconteceu, para o GIF do turno: estado de antes e os eventos. */
+  turn?: TeamTurn;
+}
+
+export interface TeamTurn {
+  before: string;
+  events: FieldEvent[];
 }
 
 const row = (...components: (ButtonBuilder | StringSelectMenuBuilder)[]) => new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(components);
@@ -264,23 +273,63 @@ function waitingFor(view: TrainerBattleView): string[] {
   return [...new Set(view.requests.map((request) => request.trainer))];
 }
 
+function publicTextbox(battle: TeamBattleRow): SceneTextbox {
+  const last = lastMessage(battle.log);
+  return last ? { mode: "message", text: last } : { mode: "empty" };
+}
+
+export interface TeamTurnCards {
+  /** Mensagem pública com o GIF do turno (ou a imagem parada, se não houve GIF). */
+  animated: V2Payload;
+  /** A mesma mensagem com o último quadro do GIF, para trocar quando a animação acabar. */
+  still?: V2Payload;
+  durationMs: number;
+  bytes: number;
+}
+
+/** Mensagem pública depois de um turno: primeiro o GIF com tudo o que aconteceu, depois a imagem parada. */
+export async function teamTurnCards(container: Container, battle: TeamBattleRow, engine: TrainerBattle, turn?: TeamTurn): Promise<TeamTurnCards> {
+  const unanimated = async () => ({ animated: await teamBattleCard(container, battle, engine), durationMs: 0, bytes: 0 });
+  if (!turn?.events.length) return unanimated();
+  const view = engine.view();
+  const previous = TrainerBattle.restore(container.gameData, turn.before).view();
+  const gif = await renderTurnAnimation({
+    container,
+    before: teamScene(container, battle, previous, { textbox: { mode: "empty" } }),
+    after: teamScene(container, battle, view, { textbox: publicTextbox(battle) }),
+    roster: teamScene(container, battle, view, {}, true),
+    events: turn.events,
+    context: textContext(battle, previous),
+  }).catch((error: unknown) => {
+    container.logger?.warn("Falha ao animar o turno da batalha multi", error);
+    return undefined;
+  });
+  const ending = gif ? await gifEnding(gif).catch(() => undefined) : undefined;
+  if (!gif || !ending) return unanimated();
+  return {
+    animated: await teamBattleCard(container, battle, engine, undefined, { data: gif, name: "multi.gif" }),
+    still: await teamBattleCard(container, battle, engine, undefined, { data: ending.png, name: "multi.png" }),
+    durationMs: ending.durationMs,
+    bytes: gif.length,
+  };
+}
+
 /** Mensagem pública da batalha (vista pelo Time 1). */
-export async function teamBattleCard(container: Container, battle: TeamBattleRow, engine: TrainerBattle, footer?: string): Promise<V2Payload> {
+export async function teamBattleCard(container: Container, battle: TeamBattleRow, engine: TrainerBattle, footer?: string, image?: { data: Buffer; name: string }): Promise<V2Payload> {
   const view = engine.view();
   const finished = view.awaiting === "finished";
   const card = new ContainerBuilder()
     .setAccentColor(finished ? COLORS.neutral : COLORS.brand)
     .addTextDisplayComponents(text("### ⚔️ Batalha Multi", "-# " + teamNames(battle.players, "player") + " contra " + teamNames(battle.players, "foe") + (finished ? "" : " · turno " + view.turn)));
   const files = [];
-  const last = lastMessage(battle.log);
-  const png = await renderTeamScene(container, battle, view, { textbox: last ? { mode: "message", text: last } : { mode: "empty" } }).catch((error: unknown) => {
+  const png = image?.data ?? (await renderTeamScene(container, battle, view, { textbox: publicTextbox(battle) }).catch((error: unknown) => {
     container.logger?.warn("Falha ao desenhar a batalha multi", error);
     return undefined;
-  });
+  }));
   if (png) {
-    const image = attachment(png, "multi.png");
-    files.push(image.file);
-    card.addMediaGalleryComponents(gallery({ url: image.url, description: "Batalha Multi" }));
+    const shown = attachment(png, image?.name ?? "multi.png");
+    files.push(shown.file);
+    card.addMediaGalleryComponents(gallery({ url: shown.url, description: "Batalha Multi" }));
   } else {
     const block = (position: BattlerId) => battlerBlock(container, view.positions[position], controllerOf(view, position), false);
     card
@@ -466,5 +515,5 @@ export async function teamAction(container: Container, battle: TeamBattleRow, us
   const finished = after.awaiting === "finished";
   if (finished) await container.teamBattles.delete(battle.id);
   else await container.teamBattles.save(updated);
-  return { row: updated, battle: engine, changed: true, finished };
+  return { row: updated, battle: engine, changed: true, finished, ...(progressed && battle.state ? { turn: { before: battle.state, events: result.events } } : {}) };
 }

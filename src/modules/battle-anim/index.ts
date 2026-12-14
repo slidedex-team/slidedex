@@ -209,7 +209,7 @@ function run(machine: BattleAnimMachine, frameStep: number, maxFrames: number, b
   let pending = 0;
   let last: RgbaImage = frames[0]!;
   while (n < maxFrames) {
-    const more = beforeFrame ? beforeFrame(n) : machine.animActive;
+    const more = beforeFrame ? beforeFrame(n) : machine.animActive && !machine.stopWhen?.();
     if (!more) break;
     last = machine.frame();
     n++;
@@ -336,6 +336,12 @@ function generalLauncher(input: Omit<GeneralAnimationInput, "scene">): Launch {
     machine.R.gLastUsedItem = anim.ball ?? ITEM_POKE_BALL;
     // PlayerHandleBallThrowAnim: animationData->ballThrowCaseId (BALL_NO_SHAKES..BALL_3_SHAKES_SUCCESS)
     if (anim.ballCase !== undefined) machine.R.gBattleSpritesDataPtr.animationData.ballThrowCaseId = anim.ballCase;
+    if (label === "Special_BallThrow") {
+      // PlayerHandleBallThrowAnim liga gDoingBattleAnim e CompleteOnSpecialAnimDone segue a batalha quando ele
+      // desliga: na captura isso é no começo da música (SpriteCB_BallThrow_CaptureMon, quadro 95), com a bola parada
+      machine.R.gDoingBattleAnim = 1;
+      machine.stopWhen = () => !machine.R.gDoingBattleAnim;
+    }
     machine.launchTable(table, find(table, label), attacker, targetId);
     return null;
   };

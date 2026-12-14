@@ -152,6 +152,8 @@ export class BattleAnimMachine {
   readonly structs: Record<string, () => any>;
   readonly missingSymbols: string[] = [];
   frameCount = 0;
+  /** Fim antecipado: o controlador do jogo segue antes do script acabar (gDoingBattleAnim = FALSE na captura). */
+  stopWhen?: () => boolean;
   versionGroup = "";
   /** Tiles 4bpp da pic de cada batalhador (gMonSpritesGfxPtr->sprites[battler]); o desmaio do oponente apaga linhas. */
   readonly battlerTiles = new Map<number, Uint8Array>();

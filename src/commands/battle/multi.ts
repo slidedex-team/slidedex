@@ -5,6 +5,7 @@ import type { Container } from "../../core/container.js";
 import type { TeamBattleRow } from "../../db/schema.js";
 import type { BattlerId } from "../../domain/battle/types.js";
 import { withBattleLock } from "../../modules/battle/BattleService.js";
+import { playbackStartDelay } from "../../modules/battle/turnAnimation.js";
 import {
   activeTeamBattle,
   allReady,
@@ -20,6 +21,7 @@ import {
   startTeamBattle,
   teamAction,
   teamBattleCard,
+  teamTurnCards,
   teamVersionGroup,
   type ControllerMenu,
   type TeamAction,
@@ -31,8 +33,12 @@ const lockKey = (id: string) => "team:" + id;
 const MENUS = new Set(["main", "fight", "party", "run"]);
 const POSITIONS = new Set<string>(["player", "foe", "player2", "foe2"]);
 
+/** Edições da mensagem pública de cada batalha: a troca do GIF pela imagem parada só vale se nada mudou depois. */
+const publicVersions = new Map<string, number>();
+
 /** Atualiza a mensagem pública da sala/batalha (quem clicou pode estar numa mensagem efêmera). */
 async function editPublic(interaction: ComponentInteraction, container: Container, battle: TeamBattleRow, payload: V2Payload): Promise<void> {
+  publicVersions.set(battle.id, (publicVersions.get(battle.id) ?? 0) + 1);
   if (!battle.messageId) return;
   const channel = interaction.client.channels.cache.get(battle.channelId) ?? (await interaction.client.channels.fetch(battle.channelId).catch(() => null));
   if (!channel?.isTextBased()) return;
@@ -157,7 +163,20 @@ async function battleInteraction(interaction: ComponentInteraction, container: C
   }
   const result = await teamAction(container, battle, userId, action);
   await reply(interaction, await controllerCard(container, result.row, result.battle, userId, { kind: "main" }, result.notice));
-  if (result.changed) await editPublic(interaction, container, result.row, await teamBattleCard(container, result.row, result.battle));
+  if (!result.changed) return;
+  const cards = await teamTurnCards(container, result.row, result.battle, result.turn);
+  await editPublic(interaction, container, result.row, cards.animated);
+  const still = cards.still;
+  if (!still) return;
+  // quando o GIF do turno acaba, a mensagem fica com o último quadro parado (se ninguém mexeu nela antes)
+  const version = publicVersions.get(battle.id);
+  setTimeout(() => {
+    void withBattleLock(lockKey(battle.id), async () => {
+      if (publicVersions.get(battle.id) !== version) return;
+      await editPublic(interaction, container, result.row, still);
+      if (result.finished) publicVersions.delete(battle.id);
+    });
+  }, cards.durationMs + playbackStartDelay(cards.bytes)).unref();
 }
 
 /** Menções na ordem em que aparecem na mensagem. */

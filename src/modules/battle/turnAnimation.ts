@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import type { Container } from "../../core/container.js";
 import type { BattleStat, BattlerId, FieldEvent } from "../../domain/battle/types.js";
 import type { MajorStatus } from "../../domain/pokemon/types.js";
@@ -294,9 +295,10 @@ export function turnAnimationSteps({ container, before, after, roster, events, c
         // PlayerHandleBallThrowAnim: Special_BallThrow com ballThrowCaseId = balançadas ou BALL_3_SHAKES_SUCCESS
         general({ animation: { kind: "special", name: "BallThrow", ball: ballItemId(event.ball), ballCase: event.caught ? BALL_3_SHAKES_SUCCESS : event.shakes }, attacker: "player", target: "foe" });
         if (event.caught) {
-          // SpriteCB_BallThrow_CaptureMon destrói o Pokémon e a bola no fim
-          scene = withMon(scene, "foe", null);
-          final = withMon(final, "foe", null);
+          // a bola fica parada no chão no lugar do Pokémon (a healthbox continua) enquanto a mensagem aparece
+          const landed = (target: AnyScene): AnyScene => (isDouble(target) ? withMon(target, "foe", null) : { ...target, ball: { item: event.ball, state: "landed" } });
+          scene = landed(scene);
+          final = landed(final);
         }
         message(said.at(-1));
         break;
@@ -370,6 +372,23 @@ export function turnAnimationSteps({ container, before, after, roster, events, c
   if (!steps.length) return [];
   return [...steps, { kind: "still", scene: final, frames: FINAL_HOLD_FRAMES }];
 }
+
+/**
+ * Último quadro do GIF como PNG (a imagem parada fica idêntica ao fim da animação) e o momento em que a animação
+ * acaba: soma dos delays dos quadros menos a parada final.
+ */
+export async function gifEnding(gif: Buffer): Promise<{ png: Buffer; durationMs: number }> {
+  const { delay, pages } = await sharp(gif, { pages: -1 }).metadata();
+  const png = await sharp(gif, { page: Math.max(0, (pages ?? 1) - 1) }).png().toBuffer();
+  const total = (delay ?? []).reduce((sum, ms) => sum + ms, 0);
+  return { png, durationMs: Math.max(0, total - TURN_GIF_HOLD_MS) };
+}
+
+/**
+ * Atraso entre a edição confirmada e o GIF começar a tocar no Discord: entrega do evento mais o download do arquivo.
+ * Errar para mais não aparece (o fim do GIF e a imagem parada são o mesmo quadro); errar para menos cortaria a animação.
+ */
+export const playbackStartDelay = (bytes: number) => 300 + Math.round(bytes / 1500);
 
 /** GIF do turno (toca uma vez e para na cena final) ou undefined quando não houve nada para animar. */
 export async function renderTurnAnimation(input: TurnAnimationInput): Promise<Buffer | undefined> {

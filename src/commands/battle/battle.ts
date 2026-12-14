@@ -19,6 +19,7 @@ import {
   withBattleLock,
   type BattleMenu,
 } from "../../modules/battle/BattleService.js";
+import { playbackStartDelay } from "../../modules/battle/turnAnimation.js";
 import { engagedCard } from "../../modules/spawns/presentSpawn.js";
 import { isPocket } from "../../modules/trainers/presentBag.js";
 import { hpOf } from "../../modules/trainers/presentParty.js";
@@ -31,12 +32,6 @@ async function ownerOnly(interaction: ComponentInteraction, userId: string | und
   await interaction.reply(ephemeral(errorNotice("Essa batalha não é sua.")));
   return false;
 }
-
-/**
- * Atraso entre a edição confirmada e o GIF começar a tocar no Discord: entrega do evento mais o download do arquivo.
- * Errar para mais não aparece (o fim do GIF e a imagem parada são o mesmo quadro); errar para menos cortaria a animação.
- */
-const playbackStartDelay = (bytes: number) => 300 + Math.round(bytes / 1500);
 
 /**
  * Depois de mostrar um turno animado: quando o GIF acaba, troca pela imagem parada com o botão de rever. Se outro
