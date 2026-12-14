@@ -2,11 +2,12 @@ import { MessageFlags } from "discord.js";
 import { defineCommand } from "../../core/commands/types.js";
 import type { Container } from "../../core/container.js";
 import { defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
-import { giveHeldItem, HELD_PREFIX, heldChangeNotice, heldItemCard, takeHeldItem } from "../../modules/items/heldItems.js";
+import { giveHeldItem, HELD_PREFIX, heldChangeNotice, takeHeldItem } from "../../modules/items/heldItems.js";
 import { pokemonSummaryCard } from "../../modules/pokemon/summary.js";
 import { trainerGender } from "../../modules/registration/flow.js";
 import { IN_BATTLE_MESSAGE, inBattle } from "../../modules/battle/BattleService.js";
 import { pokemonName } from "../../modules/pokemon/presentPokemon.js";
+import { heldBagCard, isPocket } from "../../modules/trainers/presentBag.js";
 import { partyCard } from "../../modules/trainers/presentParty.js";
 import { PARTY_SIZE } from "../../modules/trainers/TrainerService.js";
 import { COLORS, errorNotice, notice } from "../../modules/ui/v2.js";
@@ -39,9 +40,9 @@ async function ownedBy(interaction: ComponentInteraction, container: Container, 
   return owned;
 }
 
-async function partyAt(container: Container, interaction: ComponentInteraction, userId: string, pokemonId: number) {
+async function partyAt(container: Container, interaction: ComponentInteraction, userId: string, pokemonId: number, notice?: string) {
   const party = await container.game.party(userId);
-  return partyCard(container, userId, interaction.user.username, interaction.guildId, Math.max(0, party.findIndex((owned) => owned.id === pokemonId)));
+  return partyCard(container, userId, interaction.user.username, interaction.guildId, Math.max(0, party.findIndex((owned) => owned.id === pokemonId)), notice ? { notice } : {});
 }
 
 // Resumo, item e volta à equipe: partyact:<userId>:<pokemonId>:<info|item|party|pick>
@@ -61,7 +62,7 @@ export const partyActionButton = defineButton({
     if (!owned) return;
     await interaction.deferUpdate();
     if (action === "item") {
-      await interaction.editReply({ ...(await heldItemCard(container, owned.ownerId, owned)), attachments: [] });
+      await interaction.editReply({ ...(await heldBagCard(container, owned, interaction.guildId)), attachments: [] });
       return;
     }
     if (action === "party") {
@@ -74,10 +75,13 @@ export const partyActionButton = defineButton({
   },
 });
 
-// Dar, trocar e tirar o item segurado: held:<userId>:<pokemonId>:<give|take|party>
+/**
+ * ITEM da tela de equipe: held:<userId>:<pokemonId>:bag:<bolso>:<cursor> navega na mochila, give:<bolso>:<cursor>:<item> dá
+ * (ou troca) e take tira; depois de dar ou tirar volta para a equipe com o aviso, como no jogo. party volta sem mudar nada.
+ */
 export const heldItemButton = defineButton({
   prefix: HELD_PREFIX,
-  async execute(interaction, [userId, pokemonId, action], container) {
+  async execute(interaction, [userId, pokemonId, action, pocket, cursor, itemName], container) {
     const owned = await ownedBy(interaction, container, userId, pokemonId);
     if (!owned) return;
     await interaction.deferUpdate();
@@ -85,11 +89,20 @@ export const heldItemButton = defineButton({
       await interaction.editReply({ ...(await partyAt(container, interaction, owned.ownerId, owned.id)), attachments: [] });
       return;
     }
-    const item = interaction.isStringSelectMenu() ? interaction.values[0] : undefined;
+    const where = isPocket(pocket) ? pocket : "items";
+    if (action === "bag") {
+      await interaction.editReply({ ...(await heldBagCard(container, owned, interaction.guildId, where, Number(cursor) || 0)), attachments: [] });
+      return;
+    }
+    // mensagens antigas tinham um menu com o item escolhido
+    const item = interaction.isStringSelectMenu() ? interaction.values[0] : itemName;
     const change = action === "give" && item ? await giveHeldItem(container, owned.ownerId, owned, item) : action === "take" ? await takeHeldItem(container, owned.ownerId, owned) : undefined;
-    const fresh = (await container.pokemon.findById(owned.id)) ?? owned;
-    const notice = !change ? undefined : change.ok ? heldChangeNotice(container, owned, change) : "⚠️ " + change.reason;
-    await interaction.editReply({ ...(await heldItemCard(container, owned.ownerId, fresh, notice)), attachments: [] });
+    if (!change?.ok) {
+      const notice = change ? "⚠️ " + change.reason : undefined;
+      await interaction.editReply({ ...(await heldBagCard(container, owned, interaction.guildId, where, Number(cursor) || 0, notice)), attachments: [] });
+      return;
+    }
+    await interaction.editReply({ ...(await partyAt(container, interaction, owned.ownerId, owned.id, heldChangeNotice(container, owned, change))), attachments: [] });
   },
 });
 

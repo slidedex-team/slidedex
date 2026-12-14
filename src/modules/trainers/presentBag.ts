@@ -2,10 +2,12 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, StringS
 import type { Container } from "../../core/container.js";
 import { customId } from "../../core/interactions/types.js";
 import type { ItemData } from "../../domain/gamedata.js";
-import { REGIONS } from "../../domain/games.js";
+import { DEFAULT_REGION, REGIONS } from "../../domain/games.js";
+import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
 import { renderBagScreen } from "../bag-render/index.js";
 import { battleRenderVersionGroup, type BattleRenderVersionGroup } from "../battle-render/index.js";
-import { canHold } from "../items/heldItems.js";
+import { canHold, HELD_PREFIX } from "../items/heldItems.js";
+import { pokemonName } from "../pokemon/presentPokemon.js";
 import { isFieldUsable } from "../items/itemFlow.js";
 import { POCKET_LABELS } from "../presentation/labels.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
@@ -128,33 +130,40 @@ export function bagNavRows(view: BagView, id: (pocket: Pocket, cursor: number, l
   return rows;
 }
 
-/** "Dar a qual Pokémon?": a equipe com o que cada um já segura. */
-export async function giveItemPicker(container: Container, userId: string, itemName: string): Promise<V2Payload> {
-  const item = container.gameData.item(itemName);
-  const party = await container.game.party(userId);
+/** Item de um Pokémon (o "ITEM" da tela de equipe): a mochila do jogo para escolher o que ele vai segurar. */
+export async function heldBagCard(container: Container, owned: OwnedPokemon, guildId: string | null, pocket: Pocket = "items", cursor = 0, notice?: string): Promise<V2Payload> {
+  const userId = owned.ownerId;
+  const [bag, trainer, settings] = await Promise.all([container.bag.get(userId), container.trainers.find(userId), guildId ? container.guildSettings.get(guildId) : undefined]);
+  const versionGroup = battleRenderVersionGroup(REGIONS[settings?.region ?? DEFAULT_REGION].spritePriority[0]);
+  const view = await bagView(container, { bag, versionGroup, gender: trainer?.gender === "female" ? "female" : "male", pocket, cursor });
+  const name = pokemonName(container, owned.data);
+  const heldName = owned.data.heldItem ? (container.gameData.item(owned.data.heldItem)?.displayName ?? owned.data.heldItem) : undefined;
   const card = new ContainerBuilder()
     .setAccentColor(COLORS.brand)
-    .addTextDisplayComponents(text("### " + container.emojis.item(itemName, "🎒") + " Dar " + (item?.displayName ?? itemName), "Qual Pokémon vai segurar? Se ele já estiver segurando algo, o item antigo volta para a mochila."));
-  card.addActionRowComponents(
-    new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
-      new StringSelectMenuBuilder()
-        .setCustomId(customId("baggive", userId, itemName, "to"))
-        .setPlaceholder("Dar a qual Pokémon?")
-        .addOptions(
-          party.map((owned) => {
-            const held = owned.data.heldItem ? container.gameData.item(owned.data.heldItem)?.displayName ?? owned.data.heldItem : undefined;
-            const name = owned.data.nickname ?? container.gameData.species(owned.data.species)?.displayName ?? "???";
-            const emoji = componentEmoji(container.emojis.pokemon(owned.data.species));
-            return { label: (name + " · Nv. " + owned.data.level).slice(0, 100), value: String(owned.id), description: held ? "Segurando " + held : "Sem item", ...(emoji ? { emoji } : {}) };
-          }),
-        ),
-    ),
-  );
-  card.addActionRowComponents(new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(new ButtonBuilder().setCustomId(customId("bag", userId, item?.pocket ?? "items", 0, "voltar")).setLabel("Voltar à mochila").setStyle(ButtonStyle.Secondary)));
-  return v2(card, []);
+    .addTextDisplayComponents(
+      text(
+        "### " + container.emojis.pokemon(owned.data.species) + " Item de " + name,
+        heldName ? name + " está segurando " + container.emojis.item(owned.data.heldItem!, "🎒") + " **" + heldName + "**." : name + " não está segurando nada.",
+      ),
+    );
+  if (view.image) card.addMediaGalleryComponents(gallery({ url: view.image.url, description: view.caption }));
+  else card.addTextDisplayComponents(text(...bagTextFallback(container, view)));
+  if (notice) card.addTextDisplayComponents(text(notice));
+  card.addSeparatorComponents(separator()).addTextDisplayComponents(text("-# Escolha na mochila o que " + name + " vai segurar. TMs, HMs e itens-chave não podem ser segurados."));
+  for (const navRow of bagNavRows(view, (nextPocket, nextCursor, label) => customId(HELD_PREFIX, userId, owned.id, "bag", nextPocket, nextCursor, label))) card.addActionRowComponents(navRow);
+  const selected = view.entries[view.row];
+  const actions = new ActionRowBuilder<MessageActionRowComponentBuilder>();
+  if (selected && canHold(selected.item) && selected.name !== owned.data.heldItem) {
+    const label = (heldName ? "Trocar por " : "Dar ") + (selected.item?.displayName ?? selected.name) + (heldName ? "" : " a " + name);
+    actions.addComponents(new ButtonBuilder().setCustomId(customId(HELD_PREFIX, userId, owned.id, "give", view.current, view.row, selected.name)).setLabel(label.slice(0, 80)).setStyle(ButtonStyle.Primary).setEmoji("🤲"));
+  }
+  if (owned.data.heldItem) actions.addComponents(new ButtonBuilder().setCustomId(customId(HELD_PREFIX, userId, owned.id, "take", view.current, view.row)).setLabel("Tirar o item").setStyle(ButtonStyle.Danger));
+  actions.addComponents(new ButtonBuilder().setCustomId(customId(HELD_PREFIX, userId, owned.id, "party")).setLabel("Voltar à equipe").setStyle(ButtonStyle.Secondary));
+  card.addActionRowComponents(actions);
+  return v2(card, view.image ? [view.image.file] : []);
 }
 
-export async function bagCard(container: Container, userId: string, ownerName: string, guildId: string, pocket: Pocket, cursor = 0): Promise<V2Payload> {
+export async function bagCard(container: Container, userId: string, ownerName: string, guildId: string, pocket: Pocket, cursor = 0, notice?: string): Promise<V2Payload> {
   const [bag, trainer, settings, party] = await Promise.all([
     container.bag.get(userId),
     container.trainers.find(userId),
@@ -168,6 +177,7 @@ export async function bagCard(container: Container, userId: string, ownerName: s
   const card = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text(`### 🎒 Mochila de ${ownerName}`));
   if (view.image) card.addMediaGalleryComponents(gallery({ url: view.image.url, description: view.caption }));
   else card.addTextDisplayComponents(text(...bagTextFallback(container, view)));
+  if (notice) card.addTextDisplayComponents(text(notice));
   card.addSeparatorComponents(separator()).addTextDisplayComponents(text(`-# Dinheiro: ${money}`));
   for (const navRow of bagNavRows(view, (nextPocket, nextCursor, label) => customId("bag", userId, nextPocket, nextCursor, label))) card.addActionRowComponents(navRow);
   // o que no jogo é o menu do item (DAR) e a linha CANCELAR da lista viram botões

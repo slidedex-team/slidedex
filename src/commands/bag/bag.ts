@@ -1,8 +1,9 @@
 import { MessageFlags } from "discord.js";
 import { defineCommand } from "../../core/commands/types.js";
 import { defineButton } from "../../core/interactions/types.js";
-import { giveHeldItem, heldChangeNotice, heldItemCard } from "../../modules/items/heldItems.js";
-import { bagCard, giveItemPicker, isPocket } from "../../modules/trainers/presentBag.js";
+import { giveHeldItem, heldChangeNotice } from "../../modules/items/heldItems.js";
+import { bagCard, isPocket } from "../../modules/trainers/presentBag.js";
+import { partyCard } from "../../modules/trainers/presentParty.js";
 import { errorNotice, notice } from "../../modules/ui/v2.js";
 
 const POCKET_ALIASES: Record<string, string> = {
@@ -45,27 +46,39 @@ export const bagCloseButton = defineButton({
   },
 });
 
-/** DAR: baggive:<userId>:<item> abre a escolha do Pokémon; baggive:<userId>:<item>:to (menu) entrega. */
+/**
+ * DAR da mochila: baggive:<userId>:<item> abre a tela da equipe perguntando a quem dar; baggive:<userId>:<item>:nav:<cursor>
+ * move o cursor e baggive:<userId>:<item>:to[:<pokemonId>] (botão ou menu) entrega e volta para a mochila, como no jogo.
+ */
 export const bagGiveButton = defineButton({
   prefix: "baggive",
-  async execute(interaction, [userId, item, step], container) {
+  async execute(interaction, [userId, item, step, arg], container) {
     if (interaction.user.id !== userId || !item) {
       await interaction.reply({ ...errorNotice("Essa mochila não é sua."), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
       return;
     }
     await interaction.deferUpdate();
-    if (step !== "to" || !interaction.isStringSelectMenu()) {
-      await interaction.editReply({ ...(await giveItemPicker(container, userId, item)), attachments: [] });
+    const choose = (cursor: number, notice?: string) => partyCard(container, userId, interaction.user.username, interaction.guildId, cursor, { give: { item }, ...(notice ? { notice } : {}) });
+    if (step !== "to") {
+      await interaction.editReply({ ...(await choose(step === "nav" ? Number(arg) || 0 : 0)), attachments: [] });
       return;
     }
-    const owned = await container.pokemon.findById(Number(interaction.values[0]));
+    const pokemonId = interaction.isStringSelectMenu() ? interaction.values[0] : arg;
+    const owned = await container.pokemon.findById(Number(pokemonId));
+    const party = await container.game.party(userId);
+    const slot = Math.max(0, party.findIndex((member) => member.id === owned?.id));
     if (!owned || owned.ownerId !== userId) {
-      await interaction.editReply({ ...(await giveItemPicker(container, userId, item)), attachments: [] });
+      await interaction.editReply({ ...(await choose(0, "⚠️ Esse Pokémon não está mais com você.")), attachments: [] });
       return;
     }
     const change = await giveHeldItem(container, userId, owned, item);
-    const fresh = (await container.pokemon.findById(owned.id)) ?? owned;
-    await interaction.editReply({ ...(await heldItemCard(container, userId, fresh, change.ok ? heldChangeNotice(container, owned, change) : "⚠️ " + change.reason)), attachments: [] });
+    if (!change.ok) {
+      await interaction.editReply({ ...(await choose(slot, "⚠️ " + change.reason)), attachments: [] });
+      return;
+    }
+    const pocket = container.gameData.item(item)?.pocket;
+    const payload = await bagCard(container, userId, interaction.user.username, interaction.guildId ?? "", isPocket(pocket) ? pocket : "items", 0, heldChangeNotice(container, owned, change));
+    await interaction.editReply({ ...payload, attachments: [] });
   },
 });
 

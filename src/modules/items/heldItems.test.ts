@@ -12,10 +12,9 @@ import { EmojiRegistry } from "../emojis/EmojiRegistry.js";
 import { GameData } from "../gamedata/GameData.js";
 import { Translations } from "../i18n/Translations.js";
 import { TrainerService } from "../trainers/TrainerService.js";
-import { canHold, giveHeldItem, heldItemCard, takeHeldItem } from "./heldItems.js";
+import { canHold, giveHeldItem, heldChangeNotice, takeHeldItem } from "./heldItems.js";
 
 const data = await GameData.load();
-const textOf = (payload: { components: unknown[] }) => JSON.stringify(payload.components.map((component) => (component as { toJSON(): unknown }).toJSON()));
 
 async function setup() {
   const db = await openDatabase("file::memory:");
@@ -44,8 +43,9 @@ test("held item: dar tira da mochila, trocar devolve o antigo e tirar guarda de 
   let mon = (await pokemon.findById(owned.id))!;
   assert.equal(mon.data.heldItem, "oran-berry");
   assert.equal((await bag.get("u1"))["oran-berry"], 1);
-  assert.match(textOf(await heldItemCard(container, "u1", mon)), /está segurando/);
-  assert.deepEqual(await giveHeldItem(container, "u1", mon, "potion"), { ok: true, given: "potion", returned: "oran-berry" });
+  const swap = await giveHeldItem(container, "u1", mon, "potion");
+  assert.deepEqual(swap, { ok: true, given: "potion", returned: "oran-berry" });
+  assert.match(heldChangeNotice(container, mon, swap as { ok: true; given: string; returned: string }), /agora segura \*\*Potion\*\*\. \*\*Oran Berry\*\* voltou para a mochila/);
   mon = (await pokemon.findById(owned.id))!;
   assert.equal(mon.data.heldItem, "potion");
   assert.equal((await bag.get("u1"))["oran-berry"], 2);
