@@ -15,7 +15,9 @@ import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
 import { canOffer, receiveTraded, type TradeCheck } from "../../domain/trade/trade.js";
 import { inBattle } from "../../modules/battle/BattleService.js";
 import { pokemonName, spriteFor } from "../../modules/pokemon/presentPokemon.js";
-import { attachment, COLORS, componentEmoji, errorNotice, gallery, section, separator, text, v2, type V2Payload } from "../../modules/ui/v2.js";
+import { renderTradeScreen, TRADE_TEXT, type TradeMon, type TradeSideScreen } from "../../modules/trade-render/index.js";
+import { partyScreenMon } from "../../modules/trainers/presentParty.js";
+import { attachment, COLORS, componentEmoji, errorNotice, gallery, section, text, v2, type V2Payload } from "../../modules/ui/v2.js";
 import { newReplayId, renderEvolutionClip, replayButton, replayIdOf, scheduleEvolutionStill, storeEvolutionReplay } from "../../modules/evolution/evolutionClip.js";
 
 const PREFIX = "troca";
@@ -76,26 +78,48 @@ async function partyOf(container: Container, userId: string): Promise<OwnedPokem
   return container.pokemon.party(userId);
 }
 
+/** O Pokémon como aparece na tela de troca do jogo (ícone, nível, gênero, item e golpes). */
+function tradeMon(container: Container, owned: OwnedPokemon): TradeMon {
+  const { species, name, level, gender, heldItem, icon } = partyScreenMon(container, owned.data);
+  return { species, name, level, gender, heldItem: heldItem ?? null, ...(icon ? { icon } : {}), moves: owned.data.moves.map((slot) => container.gameData.move(slot.move)?.displayName ?? slot.move) };
+}
+
 async function boardCard(container: Container, session: TradeSession, notice?: string): Promise<V2Payload> {
-  const [a, b] = session.sides;
   const card = new ContainerBuilder().setAccentColor(COLORS.brand);
   const files = [];
-  card.addTextDisplayComponents(text("## 🔁 Troca: " + a.name + " e " + b.name, "-# Cada um escolhe um Pokémon da equipe. Quando os dois confirmarem, a troca acontece."));
   const rows: ActionRowBuilder<MessageActionRowComponentBuilder>[] = [];
+  const parties = await Promise.all(session.sides.map((side) => partyOf(container, side.userId)));
+  const both = session.sides.every((side, index) => parties[index]!.some((owned) => owned.id === side.offer));
+  card.addTextDisplayComponents(text("## 🔁 Troca: " + session.sides[0].name + " e " + session.sides[1].name));
+  // a tela do Trade Center: cada lado com a equipe; quem já escolheu mostra o Pokémon com os golpes
+  const png = await renderTradeScreen({
+    sides: session.sides.map((side, index) => {
+      const party = parties[index]!;
+      const selected = party.findIndex((owned) => owned.id === side.offer);
+      return { name: side.name, party: party.map((owned) => tradeMon(container, owned)), ...(selected >= 0 ? { selected } : {}) };
+    }) as [TradeSideScreen, TradeSideScreen],
+    message: both ? TRADE_TEXT.confirm : TRADE_TEXT.chooseMon,
+  }).catch((error: unknown) => {
+    container.logger?.warn("Falha ao desenhar a tela de troca", error);
+    return undefined;
+  });
+  if (png) {
+    const image = attachment(png, "troca.png");
+    files.push(image.file);
+    card.addMediaGalleryComponents(gallery({ url: image.url, description: "Troca entre " + session.sides[0].name + " e " + session.sides[1].name }));
+  }
+  const lines = session.sides.map((side, index) => {
+    const offered = parties[index]!.find((owned) => owned.id === side.offer);
+    if (!offered) return "⏳ **" + side.name + "** ainda está escolhendo.";
+    const item = offered.data.heldItem ? " · segurando " + (container.gameData.item(offered.data.heldItem)?.displayName ?? offered.data.heldItem) : "";
+    return (side.ready ? "✅" : "🔸") + " **" + side.name + "** oferece " + container.emojis.pokemon(offered.data.species) + " **" + monLabel(container, offered) + "**" + (offered.data.shiny ? " ✨" : "") + item + (side.ready ? " (confirmou)" : "");
+  });
+  card.addTextDisplayComponents(text(...lines, png ? null : session.sides.map((side, index) => {
+    const offered = parties[index]!.find((owned) => owned.id === side.offer);
+    return offered ? monDetails(container, offered) : null;
+  }).filter(Boolean).join("\n") || null));
   for (const [index, side] of session.sides.entries()) {
-    const party = await partyOf(container, side.userId);
-    const offered = party.find((owned) => owned.id === side.offer);
-    card.addSeparatorComponents(separator());
-    if (offered) {
-      const image = await spriteFor(container, offered.data, 2);
-      const label = text("**" + side.name + "** oferece " + (side.ready ? "✅ (confirmou)" : "⏳"), monDetails(container, offered));
-      if (image) {
-        const name = "troca-" + index + "-" + offered.data.species + ".png";
-        image.file.setName(name);
-        files.push(image.file);
-        card.addSectionComponents(section(label, "attachment://" + name, offered.data.nickname ?? ""));
-      } else card.addTextDisplayComponents(label);
-    } else card.addTextDisplayComponents(text("**" + side.name + "** ainda não escolheu."));
+    const party = parties[index]!;
     const select = new StringSelectMenuBuilder()
       .setCustomId(customId(PREFIX, session.id, "pick", index))
       .setPlaceholder((side.name + ": escolha o Pokémon para trocar").slice(0, 150))
@@ -114,7 +138,6 @@ async function boardCard(container: Container, session: TradeSession, notice?: s
     rows.push(row(select));
   }
   if (notice) card.addTextDisplayComponents(text("-# " + notice));
-  const both = session.sides.every((side) => side.offer !== undefined);
   rows.push(
     row(
       new ButtonBuilder().setCustomId(customId(PREFIX, session.id, "ok")).setLabel("Confirmar troca").setStyle(ButtonStyle.Success).setEmoji("🔁").setDisabled(!both),
