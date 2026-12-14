@@ -1790,5 +1790,769 @@
   "Route3_Text_TunnelFromCeruleanTiring": {
     "en": "Whew… I better take a rest…\\nGroan…\\pThat tunnel from CERULEAN takes a\\nlot out of you!",
     "pt": "Ufa… Melhor eu descansar…\\nAi, ai…\\pAquele túnel de Cerulean deixa\\na gente exausto!"
+  },
+  "Route25_SeaCottage_Text_TeleporterIsDisplayed": {
+    "en": "TELEPORTER is displayed on the PC\\nmonitor.",
+    "pt": "O Teleporter aparece na tela do PC."
+  },
+  "Route25_SeaCottage_Text_InitiatedTeleportersCellSeparator": {
+    "en": "{PLAYER} initiated the TELEPORTER's\\nCell Separator.",
+    "pt": "{PLAYER} ativou o Separador de Células do Teleporter."
+  },
+  "Route25_SeaCottage_Text_SeeWhichMon": {
+    "en": "Which POKéMON do you want to see?",
+    "pt": "Qual Pokémon você quer ver?"
+  },
+  "Route25_SeaCottage_Text_BillsFavoriteMonList": {
+    "en": "BILL's favorite POKéMON list!",
+    "pt": "A lista dos Pokémon favoritos do Bill!"
+  },
+  "Route25_SeaCottage_Text_RunCellSeparationOnPC": {
+    "en": "Wait till I get inside the\\nTELEPORTER.\\pWhen I do, go to my PC and run\\nthe Cell Separation System.",
+    "pt": "Espere eu entrar no Teleporter.\\pQuando eu entrar, vá até o meu PC e rode o Sistema de Separação de Células."
+  },
+  "Route25_SeaCottage_Text_NoPleaseBeautiful": {
+    "en": "No!?\\nNow don't be so cold!\\pCome on, you gotta help a guy in\\ndeep, deep trouble!\\pWhat do you say, beautiful?\\nPlease?\\lOkay?\\lAll right!",
+    "pt": "Não!? Não seja tão fria!\\pVamos, você precisa ajudar um cara numa encrenca muito, muito grande!\\pO que me diz, linda? Por favor? Tá bom? Beleza!"
+  },
+  "Route25_SeaCottage_Text_NoPleaseChief": {
+    "en": "No!?\\nNow don't be so cold!\\pCome on, you gotta help a guy in\\ndeep, deep trouble!\\pWhat do you say, chief?\\nPlease?\\lOkay?\\lAll right!",
+    "pt": "Não!? Não seja tão frio!\\pVamos, você precisa ajudar um cara numa encrenca muito, muito grande!\\pO que me diz, chefe? Por favor? Tá bom? Beleza!"
+  },
+  "Route25_SeaCottage_Text_ImBillHelpMeOutLady": {
+    "en": "Hiya! I'm a POKéMON…\\n…No I'm not!\\pCall me BILL!\\nI'm a true-blue POKéMANIAC!\\pHey!\\nWhat's with that skeptical look?\\pI'm not joshing you, lady.\\pI screwed up an experiment and got\\ncombined with a POKéMON!\\pSo, how about it?\\nHelp me out here!",
+    "pt": "Oi! Eu sou um Pokémon… …Não, não sou!\\pPode me chamar de Bill! Sou um Pokémaníaco de carteirinha!\\pEi! Que cara de desconfiada é essa?\\pNão estou brincando com você, moça.\\pFiz besteira num experimento e acabei fundido com um Pokémon!\\pE aí, que tal? Me ajuda aqui!"
+  },
+  "Route25_SeaCottage_Text_ImBillHelpMeOutPal": {
+    "en": "Hiya! I'm a POKéMON…\\n…No I'm not!\\pCall me BILL!\\nI'm a true-blue POKéMANIAC!\\pHey!\\nWhat's with that skeptical look?\\pI'm not joshing you, pal.\\pI screwed up an experiment and got\\ncombined with a POKéMON!\\pSo, how about it?\\nHelp me out here!",
+    "pt": "Oi! Eu sou um Pokémon… …Não, não sou!\\pPode me chamar de Bill! Sou um Pokémaníaco de carteirinha!\\pEi! Que cara de desconfiado é essa?\\pNão estou brincando com você, amigo.\\pFiz besteira num experimento e acabei fundido com um Pokémon!\\pE aí, que tal? Me ajuda aqui!"
+  },
+  "Route25_SeaCottage_Text_SSAnnePartyYouGoInstead": {
+    "en": "That cruise ship S.S. ANNE is in\\nVERMILION CITY.\\pI hear there are lots of TRAINERS\\non board, too.\\pThey invited me to their party, but\\nI can't stand fancy do's.\\pWhy don't you go instead of me?\\nGo on and have a good time.",
+    "pt": "O navio de cruzeiro S.S. Anne está em Vermilion City.\\pOuvi dizer que tem muitos Treinadores a bordo também.\\pMe convidaram para a festa deles, mas eu não suporto eventos chiques.\\pPor que você não vai no meu lugar? Vá e divirta-se."
+  },
+  "Route25_SeaCottage_Text_ReceivedSSTicketFromBill": {
+    "en": "{PLAYER} received an S.S. TICKET\\nfrom BILL.",
+    "pt": "{PLAYER} recebeu um S.S. Ticket do Bill."
+  },
+  "Route25_SeaCottage_Text_YouveGotTooMuchStuff": {
+    "en": "You've got too much stuff!",
+    "pt": "Você está carregando coisa demais!"
+  },
+  "Route25_SeaCottage_Text_ThanksLadyTakeThis": {
+    "en": "BILL: Yeehah!\\nThanks, lady! I owe you one!\\pSo, did you come to see my\\nPOKéMON collection?\\pYou didn't?\\nThat's a bummer.\\pI've got to thank you…\\nOh, here, maybe this'll do.",
+    "pt": "Bill: Uhuu! Valeu, moça! Fico te devendo essa!\\pE aí, veio ver a minha coleção de Pokémon?\\pNão veio? Que pena.\\pPreciso te agradecer… Ah, toma, talvez isto sirva."
+  },
+  "Route25_SeaCottage_Text_ThanksBudTakeThis": {
+    "en": "BILL: Yeehah!\\nThanks, bud! I owe you one!\\pSo, did you come to see my\\nPOKéMON collection?\\pYou didn't?\\nThat's a bummer.\\pI've got to thank you…\\nOh, here, maybe this'll do.",
+    "pt": "Bill: Uhuu! Valeu, parceiro! Fico te devendo essa!\\pE aí, veio ver a minha coleção de Pokémon?\\pNão veio? Que pena.\\pPreciso te agradecer… Ah, toma, talvez isto sirva."
+  },
+  "Route25_SeaCottage_Text_CheckOutRareMonsOnPC": {
+    "en": "BILL: Feel like checking out some\\nof my rare POKéMON on my PC?\\pGo on, check out my PC.",
+    "pt": "Bill: Quer dar uma olhada em alguns Pokémon raros no meu PC?\\pVá em frente, confira o meu PC."
+  },
+  "Route25_Text_SeaCottageSign": {
+    "en": "SEA COTTAGE\\nBILL lives here!",
+    "pt": "Sea Cottage: aqui mora o Bill!"
+  },
+  "Route25_Text_AreYouHereAlone": {
+    "en": "Hello, are you here alone?\\pIf you're out at CERULEAN's cape…\\nWell, it should be as a couple.",
+    "pt": "Olá, você veio sozinho?\\pSe é para vir ao cabo de Cerulean… Bom, o certo é vir em casal."
+  },
+  "Route25_Text_MistyHighHopesAboutThisPlace": {
+    "en": "This cape is a famous date spot.\\pMISTY, the GYM LEADER, has high\\nhopes about this place.",
+    "pt": "Este cabo é um ponto de encontro famoso para casais.\\pA Misty, a Líder do Ginásio, tem grandes esperanças com este lugar."
+  },
+  "Route25_Text_HaleyPostBattle": {
+    "en": "You came from MT. MOON?\\nMay I have a CLEFAIRY?",
+    "pt": "Você veio do Mt. Moon? Pode me dar um Clefairy?"
+  },
+  "Route25_Text_HaleyDefeat": {
+    "en": "I'm not so jealous!",
+    "pt": "Nem estou com tanta inveja assim!"
+  },
+  "Route25_Text_HaleyRematchIntro": {
+    "en": "My friend has many cute POKéMON.\\nI'm so jealous!",
+    "pt": "Minha amiga tem muitos Pokémon fofos. Que inveja!"
+  },
+  "Route25_Text_HaleyIntro": {
+    "en": "My friend has many cute POKéMON.\\nI'm so jealous!",
+    "pt": "Minha amiga tem um monte de Pokémon fofos. Estou com tanta inveja!"
+  },
+  "Route25_Text_ChadPostBattle": {
+    "en": "If your POKéMON gets confused,\\nswitch it out.\\pThat's a good tactic.",
+    "pt": "Se o seu Pokémon ficar confuso, troque ele.\\pÉ uma boa tática."
+  },
+  "Route25_Text_ChadDefeat": {
+    "en": "I knew I'd lose, too!",
+    "pt": "Eu também sabia que ia perder!"
+  },
+  "Route25_Text_ChadRematchIntro": {
+    "en": "I had this feeling…\\nI knew I had to battle you again!",
+    "pt": "Eu tive esse pressentimento… Sabia que precisava batalhar com você de novo!"
+  },
+  "Route25_Text_ChadIntro": {
+    "en": "I had this feeling…\\nI knew I had to battle you!",
+    "pt": "Eu tive um pressentimento… Sabia que tinha que batalhar com você!"
+  },
+  "Route25_Text_FlintPostBattle": {
+    "en": "Oh, well.\\nMy girlfriend will cheer me up.",
+    "pt": "Ah, tudo bem. Minha namorada vai me animar."
+  },
+  "Route25_Text_FlintDefeat": {
+    "en": "Aww, darn…",
+    "pt": "Ahh, droga…"
+  },
+  "Route25_Text_FlintRematchIntro": {
+    "en": "I'm a cool guy.\\nI've got a girlfriend!\\pI'll show her how cool I am for\\nsure this time!",
+    "pt": "Eu sou um cara legal. Tenho namorada!\\pDesta vez vou mostrar a ela o quanto eu sou legal!"
+  },
+  "Route25_Text_FlintIntro": {
+    "en": "I'm a cool guy.\\nI've got a girlfriend!",
+    "pt": "Sou um cara descolado. Eu tenho namorada!"
+  },
+  "Route25_Text_NobPostBattle": {
+    "en": "The POKéMANIAC sure lives up to\\nhis name.\\pHis collection includes many rare\\nspecies of POKéMON.",
+    "pt": "O Pokémaníaco faz jus ao nome.\\pA coleção dele tem muitas espécies raras de Pokémon."
+  },
+  "Route25_Text_NobDefeat": {
+    "en": "You done got me, and real good,\\ntoo!",
+    "pt": "Você me pegou, e pegou de jeito!"
+  },
+  "Route25_Text_NobRematchIntro": {
+    "en": "A POKéMANIAC lives on the cape.\\nHave you seen his collection?",
+    "pt": "Um Pokémaníaco mora no cabo. Já viu a coleção dele?"
+  },
+  "Route25_Text_NobIntro": {
+    "en": "I'm off to see a POKéMANIAC's\\ncollection at the cape.",
+    "pt": "Estou indo ver a coleção de um Pokémaníaco lá no cabo."
+  },
+  "Route25_Text_KelseyPostBattle": {
+    "en": "I wish my boyfriend was as good\\nas you.",
+    "pt": "Queria que meu namorado fosse tão bom quanto você."
+  },
+  "Route25_Text_KelseyDefeat": {
+    "en": "My conditioning isn't the best…",
+    "pt": "Meu preparo não está dos melhores…"
+  },
+  "Route25_Text_KelseyRematchIntro": {
+    "en": "Hi!\\nMy boyfriend is cool!\\lMy conditioning's good today!",
+    "pt": "Oi! Meu namorado é demais! Meu condicionamento está ótimo hoje!"
+  },
+  "Route25_Text_KelseyIntro": {
+    "en": "Hi!\\nMy boyfriend is cool!",
+    "pt": "Oi! Meu namorado é demais!"
+  },
+  "Route25_Text_DanPostBattle": {
+    "en": "On the S.S. ANNE, I saw TRAINERS\\nfrom around the world.",
+    "pt": "No S.S. Anne, vi Treinadores do mundo inteiro."
+  },
+  "Route25_Text_DanDefeat": {
+    "en": "I'm not mad!",
+    "pt": "Não estou bravo!"
+  },
+  "Route25_Text_DanRematchIntro": {
+    "en": "Dad took me to a great party on\\nthe S.S. ANNE at VERMILION CITY.",
+    "pt": "Meu pai me levou a uma festa incrível no S.S. Anne em Vermilion City."
+  },
+  "Route25_Text_DanIntro": {
+    "en": "Dad took me to a great party on\\nthe S.S. ANNE at VERMILION CITY.",
+    "pt": "Meu pai me levou a uma festa incrível no S.S. Anne, em Vermilion City."
+  },
+  "Route25_Text_WaynePostBattle": {
+    "en": "The trail below is a shortcut to\\nCERULEAN CITY.",
+    "pt": "A trilha aqui embaixo é um atalho para Cerulean City."
+  },
+  "Route25_Text_WayneDefeat": {
+    "en": "You're something.",
+    "pt": "Você é fera."
+  },
+  "Route25_Text_WayneRematchIntro": {
+    "en": "You're going to see BILL again?\\nFirst, we battle!",
+    "pt": "Vai visitar o Bill de novo? Primeiro, vamos batalhar!"
+  },
+  "Route25_Text_WayneIntro": {
+    "en": "You're going to see BILL?\\nFirst, we battle!",
+    "pt": "Você vai ver o Bill? Antes, vamos batalhar!"
+  },
+  "Route25_Text_JoeyPostBattle": {
+    "en": "All POKéMON have weaknesses.\\nEven the strongest ones.\\pThat's why it's best to raise\\nPOKéMON of different types.",
+    "pt": "Todo Pokémon tem fraquezas. Até os mais fortes.\\pPor isso, o melhor é criar Pokémon de tipos diferentes."
+  },
+  "Route25_Text_JoeyDefeat": {
+    "en": "You're decent.",
+    "pt": "Você é bom."
+  },
+  "Route25_Text_JoeyRematchIntro": {
+    "en": "I won't lose while I'm here!",
+    "pt": "Enquanto eu estiver aqui, não vou perder!"
+  },
+  "Route25_Text_JoeyIntro": {
+    "en": "Local TRAINERS come here to\\npractice.",
+    "pt": "Os Treinadores daqui vêm treinar neste lugar."
+  },
+  "Route25_Text_FranklinPostBattle": {
+    "en": "Drat!\\nA ZUBAT bit me back in that cave.",
+    "pt": "Droga! Um Zubat me mordeu lá naquela caverna."
+  },
+  "Route25_Text_FranklinDefeat": {
+    "en": "You worked hard!",
+    "pt": "Você se esforçou bastante!"
+  },
+  "Route25_Text_FranklinRematchIntro": {
+    "en": "I just trained up on MT. MOON,\\nbut I've still got gas in the tank!",
+    "pt": "Acabei de treinar no Mt. Moon, mas ainda tenho gás de sobra!"
+  },
+  "Route25_Text_FranklinIntro": {
+    "en": "I just got down from MT. MOON,\\nbut I've still got gas in the tank!",
+    "pt": "Acabei de descer do Mt. Moon, mas ainda tenho gás de sobra!"
+  },
+  "Route24_Text_YoudBecomeTopRocketLeader": {
+    "en": "With your ability, you'd become\\na top leader in TEAM ROCKET.\\pCome on, think of the opportunity!\\nDon't let this chance go to waste.",
+    "pt": "Com a sua habilidade, você viraria um grande líder na Team Rocket.\\pVamos, pense na oportunidade! Não desperdice essa chance."
+  },
+  "Route24_Text_RocketDefeat": {
+    "en": "Arrgh!\\nYou are good!",
+    "pt": "Arrgh! Você é bom!"
+  },
+  "Route24_Text_JoinTeamRocket": {
+    "en": "By the way, how would you like to\\njoin TEAM ROCKET?\\pWe're a group of professional\\ncriminals specializing in POKéMON!\\pWant to join?\\pAre you sure?\\pCome on, join us!\\pI'm telling you to join!\\p…Okay, you need convincing!\\pI'll make you an offer you can't\\nrefuse!",
+    "pt": "Aliás, que tal entrar para a Team Rocket?\\pSomos um grupo de criminosos profissionais especializados em Pokémon!\\pQuer entrar?\\pTem certeza?\\pVamos, entre para o nosso time!\\pEstou mandando você entrar!\\p…Tá bom, você precisa ser convencido!\\pVou te fazer uma oferta que você não pode recusar!"
+  },
+  "Route24_Text_ReceivedNuggetFromMysteryTrainer": {
+    "en": "{PLAYER} received a NUGGET\\nfrom the mystery TRAINER!",
+    "pt": "{PLAYER} recebeu um Nugget do Treinador misterioso!"
+  },
+  "Route24_Text_YouDontHaveAnyRoom": {
+    "en": "You don't have any room!",
+    "pt": "Você não tem espaço!"
+  },
+  "Route24_Text_JustEarnedFabulousPrize": {
+    "en": "Congratulations! You beat our\\nfive contest TRAINERS!\\pYou just earned a fabulous prize!",
+    "pt": "Parabéns! Você venceu os nossos cinco Treinadores do desafio!\\pVocê acaba de ganhar um prêmio fabuloso!"
+  },
+  "Route24_Text_ShanePostBattle": {
+    "en": "I hid because the people on the\\nbridge frightened me.",
+    "pt": "Eu me escondi porque o pessoal da ponte me assustou."
+  },
+  "Route24_Text_ShaneDefeat": {
+    "en": "I thought not!",
+    "pt": "Bem que eu imaginei!"
+  },
+  "Route24_Text_ShaneRematchIntro": {
+    "en": "I saw your feat from the grass!",
+    "pt": "Eu vi a sua façanha lá do mato!"
+  },
+  "Route24_Text_ShaneIntro": {
+    "en": "I saw your feat from the grass!",
+    "pt": "Eu vi a sua façanha lá do mato!"
+  },
+  "Route24_Text_CalePostBattle": {
+    "en": "I did my best. I have no regrets!",
+    "pt": "Dei o meu melhor. Não me arrependo de nada!"
+  },
+  "Route24_Text_CaleDefeat": {
+    "en": "Whoo!\\nGood stuff!",
+    "pt": "Uhu! Essa foi boa!"
+  },
+  "Route24_Text_CaleRematchIntro": {
+    "en": "People call this the NUGGET\\nBRIDGE!\\pYou've already beaten us, so you're\\nnot allowed to take the challenge…\\p…But, you're welcome to battle with\\nus again.",
+    "pt": "Chamam este lugar de Nugget Bridge!\\pVocê já venceu a gente, então não pode fazer o desafio de novo…\\p…Mas pode batalhar com a gente outra vez, se quiser."
+  },
+  "Route24_Text_CaleIntro": {
+    "en": "People call this the NUGGET\\nBRIDGE!\\pBeat us five TRAINERS and win\\na fabulous prize!\\pThink you got what it takes?",
+    "pt": "Chamam este lugar de Nugget Bridge!\\pVença nós cinco Treinadores e ganhe um prêmio fabuloso!\\pAcha que tem o que é preciso?"
+  },
+  "Route24_Text_AliPostBattle": {
+    "en": "I did my best. I have no regrets!",
+    "pt": "Dei o meu melhor. Não me arrependo de nada!"
+  },
+  "Route24_Text_AliDefeat": {
+    "en": "How could I lose?",
+    "pt": "Como eu pude perder?"
+  },
+  "Route24_Text_AliRematchIntro": {
+    "en": "The time we battled…\\pEven though I was the second in\\nline, I was the best, wasn't I?",
+    "pt": "Aquela vez que batalhamos…\\pMesmo sendo a segunda da fila, eu fui a melhor, né?"
+  },
+  "Route24_Text_AliIntro": {
+    "en": "I'm second!\\nNow it's serious!",
+    "pt": "Sou a segunda! Agora é pra valer!"
+  },
+  "Route24_Text_TimmyPostBattle": {
+    "en": "I did my best. I have no regrets!",
+    "pt": "Dei o meu melhor. Não me arrependo de nada!"
+  },
+  "Route24_Text_TimmyDefeat": {
+    "en": "Ow!\\nStomped flat!",
+    "pt": "Ai! Fui esmagado!"
+  },
+  "Route24_Text_TimmyRematchIntro": {
+    "en": "You really must love coming to\\nNUGGET BRIDGE.",
+    "pt": "Você deve gostar muito de vir à Nugget Bridge."
+  },
+  "Route24_Text_TimmyIntro": {
+    "en": "Here's No. 3!\\nI won't be easy!",
+    "pt": "Aqui é o nº 3! Não vou facilitar!"
+  },
+  "Route24_Text_ReliPostBattle": {
+    "en": "I did my best, so I've no regrets!",
+    "pt": "Dei o meu melhor, então não me arrependo de nada!"
+  },
+  "Route24_Text_ReliDefeat": {
+    "en": "I lost, too!",
+    "pt": "Eu também perdi!"
+  },
+  "Route24_Text_ReliRematchIntro": {
+    "en": "You always look so busy…\\nAren't you getting tired?",
+    "pt": "Você sempre parece tão ocupado… Não está ficando cansado?"
+  },
+  "Route24_Text_ReliIntro": {
+    "en": "I'm No. 4!\\nGetting tired?",
+    "pt": "Sou a nº 4! Está ficando cansado?"
+  },
+  "Route24_Text_EthanPostBattle": {
+    "en": "I did my best. I have no regrets!",
+    "pt": "Dei o meu melhor. Não me arrependo de nada!"
+  },
+  "Route24_Text_EthanDefeat": {
+    "en": "Whoa!\\nToo much!",
+    "pt": "Uou! É demais pra mim!"
+  },
+  "Route24_Text_EthanRematchIntro": {
+    "en": "Okay!\\nI'll stomp you!",
+    "pt": "Certo! Vou te esmagar!"
+  },
+  "Route24_Text_EthanIntro": {
+    "en": "Okay! I'm No. 5!\\nI'll stomp you!",
+    "pt": "Certo! Sou o nº 5! Vou te esmagar!"
+  },
+  "CeruleanCity_House1_Text_GoCrushBerriesAtDirectCorner": {
+    "en": "There's something new on the second\\nfloor of POKéMON CENTERS, at the\\lDIRECT CORNER.\\pThey installed a Wireless Adapter\\nmachine for crushing BERRIES.\\pThis is where you come in.\\pI have a favor to ask, one that\\nI can entrust only to you.\\pCould you make BERRY POWDER for\\nme using that machine?\\pDon't forget, the machine is at the\\nDIRECT CORNER of POKéMON CENTERS.\\pI'll concoct medicine for you if\\nyou bring me some BERRY POWDER.\\pDon't forget, crush BERRIES into\\nBERRY POWDER and bring it to me.",
+    "pt": "Tem uma novidade no segundo andar dos Centros Pokémon, no Direct Corner.\\pInstalaram uma máquina com Wireless Adapter para triturar Berries.\\pÉ aí que você entra.\\pTenho um favor para pedir, um que só posso confiar a você.\\pVocê poderia fazer Berry Powder para mim usando essa máquina?\\pNão se esqueça, a máquina fica no Direct Corner dos Centros Pokémon.\\pEu preparo remédios para você se me trouxer Berry Powder.\\pNão se esqueça: triture as Berries até virarem Berry Powder e traga para mim."
+  },
+  "CeruleanCity_House1_Text_HaveJustTheThing": {
+    "en": "Ah, good! For you, then, I have\\njust the thing.",
+    "pt": "Ah, ótimo! Então tenho exatamente o que você precisa."
+  },
+  "CeruleanCity_House1_Text_WhyMustYouLieNoBerries": {
+    "en": "Why must you lie to me?\\pHow many BERRIES do you have?\\nNot a one!",
+    "pt": "Por que mentir para mim?\\pQuantas Berries você tem? Nenhuma!"
+  },
+  "CeruleanCity_House1_Text_TakeInterestInAllSortsOfThings": {
+    "en": "You have no interest in BERRIES?\\pYoung one, it's important to take an\\ninterest in all sorts of things.",
+    "pt": "Você não se interessa por Berries?\\pJovem, é importante se interessar por todo tipo de coisa."
+  },
+  "CeruleanCity_House1_Text_AnyInterestInBerries": {
+    "en": "I concoct a variety of medicine\\nfrom BERRY POWDER.\\pUsing good BERRY POWDER, I can\\nmake any kind of medicine.\\pNow tell me, have you any interest\\nin BERRIES?",
+    "pt": "Eu preparo vários remédios com Berry Powder.\\pCom um bom Berry Powder, consigo fazer qualquer remédio.\\pAgora me diga, você se interessa por Berries?"
+  },
+  "CeruleanCity_House1_Text_SeeMeIfYoudLikeToTradePowder": {
+    "en": "Come see me if you'd like to trade\\nyour BERRY POWDER.",
+    "pt": "Venha me ver se quiser trocar o seu Berry Powder."
+  },
+  "CeruleanCity_House1_Text_HopeToSeeYouAgain": {
+    "en": "That's fine, then.\\nI'll hope to see you back again.",
+    "pt": "Tudo bem, então. Espero te ver de novo."
+  },
+  "CeruleanCity_House1_Text_TradeMoreBerryPowder": {
+    "en": "This is fine BERRY POWDER indeed.\\nIt will make excellent medicine.\\pWould you like to trade more BERRY\\nPOWDER for something else?",
+    "pt": "Este Berry Powder é mesmo muito bom. Vai virar um remédio excelente.\\pQuer trocar mais Berry Powder por outra coisa?"
+  },
+  "Text_BagIsFull": {
+    "en": "The BAG is full…",
+    "pt": "A mochila está cheia…"
+  },
+  "CeruleanCity_House1_Text_DontHaveEnoughBerryPowder": {
+    "en": "Hm? You don't have enough\\nBERRY POWDER.",
+    "pt": "Hm? Você não tem Berry Powder suficiente."
+  },
+  "CeruleanCity_House1_Text_YoullExchangeBerryPowderForItem": {
+    "en": "Fine, you'll exchange your BERRY\\nPOWDER for one {STR_VAR_1}?",
+    "pt": "Certo, vai trocar o seu Berry Powder por um {STR_VAR_1}?"
+  },
+  "CeruleanCity_House5_Text_ExchangeWithWhat": {
+    "en": "With what would you like to \\nexchange it?",
+    "pt": "Pelo que você quer trocar?"
+  },
+  "CeruleanCity_House1_Text_HaveYouBroughtBerryPowder": {
+    "en": "Er-hem! Have you brought me some\\nBERRY POWDER?",
+    "pt": "Ahem! Você me trouxe Berry Powder?"
+  },
+  "CeruleanCity_House4_Text_EnjoyingMyselfWithAllSortsOfNews": {
+    "en": "I'm quite enjoying myself with all\\nsorts of news.\\pYes, I am satisfied!\\nI won't be bored for a while.",
+    "pt": "Estou me divertindo bastante com todo tipo de notícia.\\pSim, estou satisfeito! Não vou ficar entediado tão cedo."
+  },
+  "CeruleanCity_House4_Text_YourBerryPouchIsFull": {
+    "en": "Hm? Your BERRY POUCH is full.\\nMy gift remains ungiven, then.",
+    "pt": "Hm? Sua Berry Pouch está cheia. Então meu presente fica para depois."
+  },
+  "CeruleanCity_House4_Text_MagnificentNewsSpreadHaveBerries": {
+    "en": "You've spread the news some more?\\nMagnificent!\\pThat piece of news must be\\ndelighted to be passed around so.\\pYes, indeed!\\pConsider this a show of\\nappreciation from me and the news.\\pI'll give you more BERRIES than\\nI usually do.",
+    "pt": "Você espalhou a notícia ainda mais? Magnífico!\\pEssa notícia deve estar encantada por circular tanto.\\pSim, de fato!\\pConsidere isto um agradecimento meu e da notícia.\\pVou te dar mais Berries do que de costume."
+  },
+  "CeruleanCity_House4_Text_ThanksForSpreadingNewsTakeThis": {
+    "en": "Ah, you've spread the news for me?\\pGood news becomes worthwhile when\\nall sorts of people share it.\\pAs my thanks for your spreading\\nthe news, take this!",
+    "pt": "Ah, você espalhou a notícia por mim?\\pNotícia boa só vale a pena quando todo tipo de gente compartilha.\\pComo agradecimento por espalhar a notícia, fique com isto!"
+  },
+  "CeruleanCity_House4_Text_WishCouldShareNewsWithOthers": {
+    "en": "It seems such a shame to not share\\nthis news with other folks…\\pI wish I could tell someone…\\nLet others know the news…",
+    "pt": "Parece um desperdício não compartilhar esta notícia com outras pessoas…\\pQueria poder contar para alguém… Fazer os outros saberem da notícia…"
+  },
+  "CeruleanCity_House4_Text_IncredibleNewsHaveBerries": {
+    "en": "Oh, oh!\\nTh-this news report!\\pHmm…\\pAmazing!\\nWhat an incredible piece of news!\\pI haven't seen a news story this\\nincredible in too long a time!\\pThanks for sharing this fantastic\\nnews. Have a bunch of BERRIES!",
+    "pt": "Oh, oh! E-esta reportagem!\\pHmm…\\pIncrível! Que notícia impressionante!\\pFaz tempo demais que não vejo uma notícia tão incrível!\\pObrigado por compartilhar essa notícia fantástica. Tome um monte de Berries!"
+  },
+  "CeruleanCity_House4_Text_NewNewsInformativeHaveThis": {
+    "en": "Ah!\\nA new news report!\\pHmm…\\pI see!\\nThat was quite informative!\\pI applaud you for taking interest\\nin the news at your young age.\\pAs my thanks for sharing the news\\nwith me, I want you to have this.",
+    "pt": "Ah! Uma reportagem nova!\\pHmm…\\pEntendi! Foi bem informativo!\\pAplaudo você por se interessar pelas notícias tão jovem.\\pComo agradecimento por compartilhar a notícia comigo, quero que fique com isto."
+  },
+  "CeruleanCity_House4_Text_NothingEntertaining": {
+    "en": "Sigh…\\nToo much time, too little to do…\\pIs nothing entertaining happening\\nanywhere?",
+    "pt": "Ai, ai… Tempo demais, pouca coisa para fazer…\\pNão tem nada divertido acontecendo em lugar nenhum?"
+  },
+  "CeruleanCity_House3_Text_PleaseTradeWithMyHusband": {
+    "en": "My husband likes trading POKéMON.\\pYou're collecting POKéMON for your\\nPOKéDEX, aren't you?\\pWould you please trade with him?",
+    "pt": "Meu marido adora trocar Pokémon.\\pVocê está colecionando Pokémon para a sua Pokédex, não está?\\pPoderia trocar com ele, por favor?"
+  },
+  "Trade_Text_Thanks": {
+    "en": "Thanks!",
+    "pt": "Obrigado!"
+  },
+  "Trade_Text_ThisIsntMon": {
+    "en": "Hmmm?\\nThis isn't a {STR_VAR_1}.\\pThink of me if you get one.",
+    "pt": "Hmmm? Isto não é um {STR_VAR_1}.\\pLembre de mim se conseguir um."
+  },
+  "Trade_Text_WellIfYouDontWantTo": {
+    "en": "Well, if you don't want to…",
+    "pt": "Bom, se você não quer…"
+  },
+  "Trade_Text_DoYouHaveMonWouldYouTradeForMon": {
+    "en": "Hello, there! Do you happen to\\nhave a {STR_VAR_1}?\\pWould you agree to a trade for\\nmy {STR_VAR_2}?",
+    "pt": "Olá! Por acaso você tem um {STR_VAR_1}?\\pAceitaria trocar pelo meu {STR_VAR_2}?"
+  },
+  "Trade_Text_HasTradedMonGrownStronger": {
+    "en": "The {STR_VAR_2} that I traded you,\\nhas it grown stronger?",
+    "pt": "O {STR_VAR_2} que eu troquei com você ficou mais forte?"
+  },
+  "CeruleanCity_House2_Text_TeamRocketLeftWayOut": {
+    "en": "TEAM ROCKET left a way out!",
+    "pt": "A Team Rocket deixou uma saída!"
+  },
+  "CeruleanCity_House2_Text_TeamRocketTryingToDigIntoNoGood": {
+    "en": "TEAM ROCKET must be trying to DIG\\ntheir way into no good!",
+    "pt": "A Team Rocket deve estar cavando (Dig) o caminho para alguma maldade!"
+  },
+  "CeruleanCity_House2_Text_RocketsStoleTMForDig": {
+    "en": "Those miserable ROCKETS!\\pLook what they've done to my\\nhouse!\\pThey stole a TM for teaching\\nPOKéMON how to DIG holes!\\pI was going to use it on a\\nMANKEY or a SANDSHREW…\\pThat cost me a bundle, it did!",
+    "pt": "Esses Rockets miseráveis!\\pOlha o que fizeram com a minha casa!\\pRoubaram uma TM que ensina os Pokémon a cavar buracos com Dig!\\pEu ia usar num Mankey ou num Sandshrew…\\pMe custou uma fortuna, viu!"
+  },
+  "CeruleanCity_House2_Text_TeachDiglettDigWithoutTM": {
+    "en": "I figure what's lost is lost.\\pI decided to teach DIGLETT how to\\nDIG without a TM.",
+    "pt": "Acho que o que se perdeu, perdido está.\\pResolvi ensinar o Diglett a usar Dig sem a TM."
+  },
+  "CeruleanCity_House1_Text_ComeVisitAnytime": {
+    "en": "Come visit me anytime you wish.",
+    "pt": "Venha me visitar quando quiser."
+  },
+  "CeruleanCity_House1_Text_SpStatsWaterfall": {
+    "en": "The SP. ATK and SP. DEF stats of\\nall your POKéMON rise a little bit.\\pIt also lets you use the move\\nWATERFALL outside of battle.",
+    "pt": "O Sp. Atk e o Sp. Def de todos os seus Pokémon sobem um pouquinho.\\pEla também permite usar o golpe Waterfall fora de batalha."
+  },
+  "CeruleanCity_House1_Text_ObeyLv70RockSmash": {
+    "en": "POKéMON up to Lv. 70 will obey\\nyou.\\pThat includes even outsiders you\\nobtain in trades.\\pPOKéMON of higher levels will\\nbe unruly in battle, however.\\pIt also lets you use the move\\nROCK SMASH outside of battle.",
+    "pt": "Pokémon até o Nv. 70 vão te obedecer.\\pIsso inclui até os de fora que você conseguir em trocas.\\pPokémon de nível mais alto, porém, vão ser rebeldes em batalha.\\pEla também permite usar o golpe Rock Smash fora de batalha."
+  },
+  "CeruleanCity_House1_Text_DefenseStatSurf": {
+    "en": "The DEFENSE stat of all your\\nPOKéMON increases a little bit.\\pIt also lets you use the move\\nSURF outside of battle.",
+    "pt": "A Defesa de todos os seus Pokémon sobe um pouquinho.\\pEla também permite usar o golpe Surf fora de batalha."
+  },
+  "CeruleanCity_House1_Text_ObeyLv50Strength": {
+    "en": "POKéMON up to Lv. 50 will obey\\nyou.\\pThat includes even outsiders you\\nobtain in trades.\\pPOKéMON of higher levels will\\nbe unruly in battle, however.\\pIt also lets you use the move\\nSTRENGTH outside of battle.",
+    "pt": "Pokémon até o Nv. 50 vão te obedecer.\\pIsso inclui até os de fora que você conseguir em trocas.\\pPokémon de nível mais alto, porém, vão ser rebeldes em batalha.\\pEla também permite usar o golpe Strength fora de batalha."
+  },
+  "CeruleanCity_House1_Text_SpeedStatFly": {
+    "en": "The SPEED stat of all your\\nPOKéMON increases a little bit.\\pIt also lets you use the move\\nFLY outside of battle.",
+    "pt": "A Velocidade de todos os seus Pokémon sobe um pouquinho.\\pEla também permite usar o golpe Fly fora de batalha."
+  },
+  "CeruleanCity_House1_Text_ObeyLv30Cut": {
+    "en": "POKéMON up to Lv. 30 will obey\\nyou.\\pThat includes even outsiders you\\nobtain in trades.\\pPOKéMON of higher levels will\\nbe unruly in battle, however.\\pIt also lets you use the move\\nCUT outside of battle.",
+    "pt": "Pokémon até o Nv. 30 vão te obedecer.\\pIsso inclui até os de fora que você conseguir em trocas.\\pPokémon de nível mais alto, porém, vão ser rebeldes em batalha.\\pEla também permite usar o golpe Cut fora de batalha."
+  },
+  "CeruleanCity_House1_Text_AttackStatFlash": {
+    "en": "The ATTACK stat of all your\\nPOKéMON increases a little bit.\\pIt also lets you use the move\\nFLASH outside of battle.",
+    "pt": "O Ataque de todos os seus Pokémon sobe um pouquinho.\\pEla também permite usar o golpe Flash fora de batalha."
+  },
+  "CeruleanCity_House1_Text_DescribeWhichBadge": {
+    "en": "Now then…\\pWhich of the eight BADGES should\\nI describe?",
+    "pt": "Pois bem…\\pQual das oito insígnias eu devo explicar?"
+  },
+  "CeruleanCity_House1_Text_AllMonsWillObeyYou": {
+    "en": "All POKéMON will obey you!",
+    "pt": "Todos os Pokémon vão te obedecer!"
+  },
+  "CeruleanCity_House1_Text_BadgesHaveAmazingSecrets": {
+    "en": "Only skilled TRAINERS can collect\\nPOKéMON BADGES.\\pI see you have at least one.\\pThose BADGES have amazing secrets,\\ndid you know?",
+    "pt": "Só Treinadores habilidosos conseguem juntar insígnias Pokémon.\\pVejo que você tem pelo menos uma.\\pSabia que essas insígnias guardam segredos incríveis?"
+  },
+  "CeruleanCity_BikeShop_Text_CityBikeGoodEnoughForMe": {
+    "en": "A plain city bike is good enough\\nfor me.\\pAfter all, you can't put a shopping\\nbasket on a mountain bike.",
+    "pt": "Uma bicicleta comum de cidade já me basta.\\pAfinal, não dá para pôr uma cestinha de compras numa mountain bike."
+  },
+  "CeruleanCity_BikeShop_Text_BikesCoolButExpensive": {
+    "en": "These bikes are cool, but they're\\nway expensive!",
+    "pt": "Essas bicicletas são incríveis, mas são caras demais!"
+  },
+  "CeruleanCity_BikeShop_Text_WowYourBikeIsCool": {
+    "en": "Wow.\\nYour BIKE is really cool!",
+    "pt": "Uau. A sua bicicleta é muito legal!"
+  },
+  "CeruleanCity_BikeShop_Text_ThankYouComeAgain": {
+    "en": "Thank you!\\nCome back again sometime!",
+    "pt": "Obrigado! Volte sempre!"
+  },
+  "CeruleanCity_BikeShop_Text_SorryYouCantAffordIt": {
+    "en": "Sorry!\\nYou can't afford it!",
+    "pt": "Desculpe! Você não tem dinheiro para isso!"
+  },
+  "CeruleanCity_BikeShop_Text_WelcomeToBikeShop": {
+    "en": "Hi!\\nWelcome to our BIKE SHOP.\\pHave we got just the BIKE for\\nyou!",
+    "pt": "Oi! Bem-vindo à nossa loja de bicicletas.\\pTemos a bicicleta perfeita para você!"
+  },
+  "CeruleanCity_BikeShop_Text_ExchangedVoucherForBicycle": {
+    "en": "{PLAYER} exchanged the\\nBIKE VOUCHER for a BICYCLE.",
+    "pt": "{PLAYER} trocou o Bike Voucher por uma Bicycle."
+  },
+  "CeruleanCity_BikeShop_Text_OhBikeVoucherHereYouGo": {
+    "en": "Oh, that's…\\pA BIKE VOUCHER!\\pOkay!\\nHere you go!",
+    "pt": "Ah, isso é…\\pUm Bike Voucher!\\pCerto! Aqui está!"
+  },
+  "CeruleanCity_BikeShop_Text_HowDoYouLikeNewBicycle": {
+    "en": "How do you like your new BICYCLE?\\nDo you like how it rides?\\pYou can take it out on CYCLING\\nROAD and even into caves!",
+    "pt": "Está gostando da sua Bicycle nova? Gosta de como ela anda?\\pDá para usar na Cycling Road e até dentro de cavernas!"
+  },
+  "CeruleanCity_Gym_Text_GymStatue": {
+    "en": "CERULEAN POKéMON GYM\\nLEADER: MISTY\\pWINNING TRAINERS:\\n{RIVAL}",
+    "pt": "Ginásio Pokémon de Cerulean. Líder: Misty\\pTreinadores vencedores: {RIVAL}"
+  },
+  "CeruleanCity_Gym_Text_GymStatuePlayerWon": {
+    "en": "CERULEAN POKéMON GYM\\nLEADER: MISTY\\pWINNING TRAINERS:\\n{RIVAL}, {PLAYER}",
+    "pt": "Ginásio Pokémon de Cerulean. Líder: Misty\\pTreinadores vencedores: {RIVAL}, {PLAYER}"
+  },
+  "CeruleanCity_Gym_Text_GymGuyAdvice": {
+    "en": "Yo!\\nChamp in the making!\\pLet me give you some advice!\\pThe LEADER, MISTY, is a pro who\\nuses WATER-type POKéMON.\\pYou can drain all their water with\\nGRASS-type POKéMON.\\pOr, you might use ELECTRIC-type\\nPOKéMON and zap them!",
+    "pt": "E aí! Futuro campeão!\\pDeixa eu te dar um conselho!\\pA Líder, Misty, é uma profissional que usa Pokémon do tipo Água.\\pVocê pode secar toda a água deles com Pokémon do tipo Planta.\\pOu pode usar Pokémon do tipo Elétrico e dar um choque neles!"
+  },
+  "CeruleanCity_Gym_Text_WeMakePrettyGoodTeam": {
+    "en": "You beat MISTY!\\nSee, what'd I tell ya?\\pYou and me, kid, we make a pretty\\ndarn-good team!",
+    "pt": "Você venceu a Misty! Viu, o que eu te disse?\\pVocê e eu, garoto, formamos uma dupla e tanto!"
+  },
+  "CeruleanCity_Gym_Text_ExplainTM03": {
+    "en": "TM03 teaches WATER PULSE.\\pUse it on an aquatic POKéMON!",
+    "pt": "A TM03 ensina Water Pulse.\\pUse num Pokémon aquático!"
+  },
+  "CeruleanCity_Gym_Text_ReceivedTM03FromMisty": {
+    "en": "{PLAYER} received TM03\\nfrom MISTY.",
+    "pt": "{PLAYER} recebeu a TM03 da Misty."
+  },
+  "CeruleanCity_Gym_Text_BetterMakeRoomForThis": {
+    "en": "You better make room for this!",
+    "pt": "É melhor abrir espaço para isto!"
+  },
+  "CeruleanCity_Gym_Text_ExplainCascadeBadge": {
+    "en": "The CASCADEBADGE makes all\\nPOKéMON up to Lv. 30 obey.\\pThat includes even outsiders you\\ngot in trades.\\pThere's more. You can now use CUT\\nanytime, even out of battle.\\pYou can CUT down small trees to\\nopen new pathways.\\pYou can also have my favorite TM.",
+    "pt": "A Cascade Badge faz todos os Pokémon até o Nv. 30 te obedecerem.\\pIsso inclui até os de fora que você conseguiu em trocas.\\pE tem mais. Agora você pode usar Cut quando quiser, até fora de batalha.\\pCom Cut você corta arvorezinhas e abre caminhos novos.\\pTambém pode ficar com a minha TM favorita."
+  },
+  "CeruleanCity_Gym_Text_MistyDefeat": {
+    "en": "Wow!\\nYou're too much!\\pAll right!\\pYou can have the CASCADEBADGE to\\nshow you beat me.",
+    "pt": "Uau! Você é demais!\\pTudo bem!\\pPode ficar com a Cascade Badge para mostrar que me venceu."
+  },
+  "CeruleanCity_Gym_Text_MistyIntro": {
+    "en": "Hi, you're a new face!\\pOnly those TRAINERS who have a\\npolicy about POKéMON can turn pro.\\pWhat is your approach when you\\ncatch and train POKéMON?\\pMy policy is an all-out offensive\\nwith WATER-type POKéMON!{PLAY_BGM}{MUS_ENCOUNTER_GYM_LEADER}",
+    "pt": "Oi, você é um rosto novo!\\pSó os Treinadores que têm uma filosofia sobre Pokémon conseguem virar profissionais.\\pQual é a sua abordagem quando captura e treina Pokémon?\\pA minha filosofia é ataque total com Pokémon do tipo Água!"
+  },
+  "CeruleanCity_Gym_Text_DianaPostBattle": {
+    "en": "You have to face other TRAINERS\\nto see how good you really are.",
+    "pt": "Você precisa enfrentar outros Treinadores para ver o quanto é bom de verdade."
+  },
+  "CeruleanCity_Gym_Text_DianaDefeat": {
+    "en": "You overwhelmed me!",
+    "pt": "Você me arrasou!"
+  },
+  "CeruleanCity_Gym_Text_DianaIntro": {
+    "en": "What? You?\\nI'm more than good enough for you!\\pMISTY won't have to be bothered.",
+    "pt": "O quê? Você? Eu sou mais do que suficiente para você!\\pA Misty nem vai precisar se incomodar."
+  },
+  "CeruleanCity_Gym_Text_LuisPostBattle": {
+    "en": "MISTY is a TRAINER who's going to\\nkeep improving.\\pShe won't lose to someone like you!",
+    "pt": "A Misty é uma Treinadora que vai continuar melhorando.\\pEla não vai perder para alguém como você!"
+  },
+  "CeruleanCity_Gym_Text_LuisDefeat": {
+    "en": "That can't be!",
+    "pt": "Não pode ser!"
+  },
+  "CeruleanCity_Gym_Text_LuisIntro": {
+    "en": "Splash!\\pI'm first up!\\nLet's do it!",
+    "pt": "Tchibum!\\pEu sou o primeiro! Vamos nessa!"
+  },
+  "CeruleanCity_Mart_Text_RepelWorksOnWeakMons": {
+    "en": "REPEL not only keeps bugs away,\\nit also works on weak POKéMON.\\pPut your strongest POKéMON at the\\nleft of the POKéMON LIST.\\pIf your first POKéMON is strong,\\nREPEL's effect is boosted.",
+    "pt": "O Repel não afasta só insetos, ele também funciona contra Pokémon fracos.\\pColoque o seu Pokémon mais forte em primeiro na lista de Pokémon.\\pSe o primeiro Pokémon for forte, o efeito do Repel fica melhor."
+  },
+  "CeruleanCity_Mart_Text_DoYouKnowAboutRareCandy": {
+    "en": "Do you know about RARE CANDY?\\nThey don't sell it in shops.\\pI think it makes POKéMON grow\\nvery quickly all of a sudden.",
+    "pt": "Você conhece o Rare Candy? Não vendem nas lojas.\\pAcho que ele faz os Pokémon crescerem bem rápido de repente."
+  },
+  "PokemonJournal_Text_SpecialFeatureMisty": {
+    "en": "POKéMON JOURNAL\\pSpecial Feature: CERULEAN GYM\\nLEADER MISTY!\\pMISTY is said to worship LORELEI\\nof the ELITE FOUR.",
+    "pt": "Revista Pokémon\\pReportagem especial: Misty, a Líder do Ginásio de Cerulean!\\pDizem que a Misty idolatra a Lorelei, da Elite dos Quatro."
+  },
+  "CeruleanCity_PokemonCenter_1F_Text_TryTradingUpstairs": {
+    "en": "Why don't you go upstairs and try\\ntrading POKéMON with your friends?\\pYou could get a lot more variety\\nby trading.\\pThe POKéMON you get in trades grow\\nquickly, too.",
+    "pt": "Por que você não sobe e tenta trocar Pokémon com seus amigos?\\pTrocando, você consegue muito mais variedade.\\pE os Pokémon que você recebe em trocas crescem rápido também."
+  },
+  "CeruleanCity_PokemonCenter_1F_Text_BillCollectsRareMons": {
+    "en": "BILL has lots of POKéMON!\\nHe collects rare ones, too!",
+    "pt": "O Bill tem muitos Pokémon! E ele coleciona os raros também!"
+  },
+  "CeruleanCity_PokemonCenter_1F_Text_BillDoesWhateverForRareMons": {
+    "en": "That BILL!\\pI heard that he'll do whatever it\\ntakes to get rare POKéMON.\\pHe's not above doing all sorts\\nof things, I've heard.",
+    "pt": "Aquele Bill!\\pOuvi dizer que ele faz qualquer coisa para conseguir Pokémon raros.\\pDizem que ele não tem vergonha de fazer todo tipo de coisa."
+  },
+  "CeruleanCity_PokemonCenter_1F_Text_EveryoneCallsBillPokemaniac": {
+    "en": "Have you heard about BILL?\\pEveryone calls him a POKéMANIAC!\\pI think people are just jealous of\\nBILL, though.\\pWho wouldn't want to boast about\\ntheir POKéMON?",
+    "pt": "Já ouviu falar do Bill?\\pTodo mundo chama ele de Pokémaníaco!\\pMas acho que as pessoas só têm inveja do Bill.\\pQuem não gostaria de se gabar dos próprios Pokémon?"
+  },
+  "CeruleanCity_Text_BetterGetMovingBye": {
+    "en": "I better get moving!\\nBye!",
+    "pt": "Melhor eu ir andando! Tchau!"
+  },
+  "CeruleanCity_Text_RecoveredTM28FromGrunt": {
+    "en": "{PLAYER} recovered TM28 from\\nthe TEAM ROCKET GRUNT.",
+    "pt": "{PLAYER} recuperou a TM28 do Recruta da Team Rocket."
+  },
+  "CeruleanCity_Text_MakeRoomForThisCantRun": {
+    "en": "Make room for this!\\nI can't run until I give it to you!",
+    "pt": "Abra espaço para isto! Não posso fugir antes de te devolver!"
+  },
+  "CeruleanCity_Text_OkayIllReturnStolenTM": {
+    "en": "…Okay.\\nI'll return the TM I stole.",
+    "pt": "…Tá bom. Vou devolver a TM que eu roubei."
+  },
+  "CeruleanCity_Text_GruntDefeat": {
+    "en": "GRUNT: Stop! I give up!\\nI'll leave quietly!",
+    "pt": "Recruta: Pare! Eu desisto! Vou embora quietinho!"
+  },
+  "CeruleanCity_Text_GruntIntro": {
+    "en": "Hey! Stay out!\\nIt's not your yard!\\p…Huh?\\nMe?\\pI'm an innocent bystander!\\nDon't you believe me?{PLAY_BGM}{MUS_ENCOUNTER_ROCKET}",
+    "pt": "Ei! Fique longe! Este quintal não é seu!\\p…Hein? Eu?\\pSou só um inocente que estava passando! Não acredita em mim?"
+  },
+  "CeruleanCity_Text_ExplainFameCheckerSmellYa": {
+    "en": "A chatty gossip like you…\\nThat thing's perfect.\\pI don't need it because I don't\\ngive a hoot about others.\\pAll right, this time I really am\\ngone. Smell ya!",
+    "pt": "Um fofoqueiro feito você… Isso aí é perfeito.\\pEu não preciso, porque não ligo nem um pouco para os outros.\\pMuito bem, desta vez eu vou embora mesmo. Fui!"
+  },
+  "CeruleanCity_Text_OhRightLittlePresentAsFavor": {
+    "en": "Oh, yeah, right.\\pI feel sorry for you. No, really.\\nYou're always plodding behind me.\\pSo here, I'll give you a little\\npresent as a favor.",
+    "pt": "Ah, é mesmo.\\pFico com pena de você. Sério.\\pVocê está sempre se arrastando atrás de mim.\\pEntão toma, vou te dar um presentinho de favor."
+  },
+  "CeruleanCity_Text_RivalPostBattle": {
+    "en": "{RIVAL}: Hey, guess what?\\pI went to BILL's and got him to\\nshow me his rare POKéMON.\\pThat added a lot of pages to my\\nPOKéDEX!\\pAfter all, BILL's world famous as a\\nPOKéMANIAC.\\pHe invented the POKéMON Storage\\nSystem on PC, too.\\pSince you're using his system,\\nyou should go thank him.\\pWell, I better get rolling!\\nSmell ya later!",
+    "pt": "{RIVAL}: Ei, adivinha só?\\pFui na casa do Bill e fiz ele me mostrar os Pokémon raros dele.\\pIsso encheu um monte de páginas da minha Pokédex!\\pAfinal, o Bill é famoso no mundo todo como Pokémaníaco.\\pEle também inventou o Sistema de Armazenamento de Pokémon no PC.\\pJá que você usa o sistema dele, devia ir agradecer.\\pBom, melhor eu ir andando! Até mais, perdedor!"
+  },
+  "CeruleanCity_Text_RivalDefeat": {
+    "en": "Hey!\\nTake it easy!\\lYou won already!",
+    "pt": "Ei! Pega leve! Você já ganhou!"
+  },
+  "CeruleanCity_Text_RivalIntro": {
+    "en": "{RIVAL}: Yo! {PLAYER}!\\pYou're still struggling along back\\nhere?\\pI'm doing great! I caught a bunch\\nof strong and smart POKéMON!\\pHere, let me see what you caught,\\n{PLAYER}!",
+    "pt": "{RIVAL}: E aí, {PLAYER}!\\pAinda se arrastando por aqui?\\pEu estou indo muito bem! Peguei um monte de Pokémon fortes e espertos!\\pVamos ver o que você pegou, {PLAYER}!"
+  },
+  "CeruleanCity_BikeShop_Text_ShinyNewBicycle": {
+    "en": "A shiny new BICYCLE!",
+    "pt": "Uma Bicycle novinha e brilhando!"
+  },
+  "CeruleanCity_Text_TrainerTipsHeldItems": {
+    "en": "TRAINER TIPS\\pA POKéMON can be made to hold\\nan item.\\pSome items can even be used by\\nthe holding POKéMON in battle.",
+    "pt": "Dicas para Treinadores\\pUm Pokémon pode segurar um item.\\pAlguns itens podem até ser usados pelo Pokémon que os segura durante a batalha.\\pNo SlideDex: use .equipe ou .mochila e o botão Item para dar um item a um Pokémon."
+  },
+  "CeruleanCity_Text_BikeShopSign": {
+    "en": "Grass and caves handled easily!\\nBIKE SHOP",
+    "pt": "Mato e cavernas sem esforço! Loja de bicicletas"
+  },
+  "CeruleanCity_Text_GymSign": {
+    "en": "CERULEAN CITY POKéMON GYM\\nLEADER: MISTY\\lThe Tomboyish Mermaid!",
+    "pt": "Ginásio Pokémon de Cerulean City\\pLíder: Misty, a Sereia Moleca!"
+  },
+  "CeruleanCity_Text_CitySign": {
+    "en": "CERULEAN CITY\\nA Mysterious, Blue Aura Surrounds\\lIt",
+    "pt": "Cerulean City: uma aura misteriosa e azul a envolve"
+  },
+  "CeruleanCity_Text_ThisIsCeruleanCave": {
+    "en": "This is CERULEAN CAVE.\\pHorribly strong POKéMON live inside\\nthere.\\pIt takes a very special TRAINER to\\nbe allowed inside there.\\pYou'd have to be strong enough to\\nbecome the POKéMON LEAGUE\\lCHAMPION for starters.\\pAnd, you would have to have\\nmade a great achievement.",
+    "pt": "Esta é a Cerulean Cave.\\pPokémon terrivelmente fortes vivem lá dentro.\\pSó um Treinador muito especial tem permissão para entrar.\\pPara começar, você teria que ser forte o bastante para virar Campeão da Liga Pokémon.\\pE também teria que ter feito uma grande conquista."
+  },
+  "CeruleanCity_Text_WantBrightRedBicycle": {
+    "en": "I want a bright red bicycle.\\pI'll keep it at home, so it won't\\nget dirty.",
+    "pt": "Quero uma bicicleta vermelha bem brilhante.\\pVou deixar ela em casa, para não sujar."
+  },
+  "CeruleanCity_Text_TrainerLifeIsToughIsntIt": {
+    "en": "You're a TRAINER, too?\\pCollecting, battling…\\nIt's a tough life, isn't it?",
+    "pt": "Você também é Treinador?\\pColecionar, batalhar… É uma vida dura, não é?"
+  },
+  "CeruleanCity_Text_HardToControlMonsObedience": {
+    "en": "No! That's wrong!\\nIt's so hard to control POKéMON!\\pYour POKéMON's obedience depends\\non your abilities as a TRAINER.",
+    "pt": "Não! Está errado! É tão difícil controlar Pokémon!\\pA obediência do seu Pokémon depende da sua habilidade como Treinador."
+  },
+  "CeruleanCity_Text_NoYouBlewItAgain": {
+    "en": "No!\\nYou blew it again!",
+    "pt": "Não! Você errou de novo!"
+  },
+  "CeruleanCity_Text_SlowbroPayAttention": {
+    "en": "Come on, SLOWBRO, pay attention!",
+    "pt": "Vamos, Slowbro, presta atenção!"
+  },
+  "CeruleanCity_Text_SlowbroWithdraw": {
+    "en": "SLOWBRO, WITHDRAW!",
+    "pt": "Slowbro, Withdraw!"
+  },
+  "CeruleanCity_Text_SlowbroPunch": {
+    "en": "SLOWBRO, punch!",
+    "pt": "Slowbro, soco!"
+  },
+  "CeruleanCity_Text_SlowbroUseSonicboom": {
+    "en": "Okay! SLOWBRO!\\nUse SONICBOOM!",
+    "pt": "Certo! Slowbro! Use Sonic Boom!"
+  },
+  "CeruleanCity_Text_SlowbroIgnoredOrders": {
+    "en": "SLOWBRO ignored orders…",
+    "pt": "Slowbro ignorou as ordens…"
+  },
+  "CeruleanCity_Text_SlowbroTurnedAway": {
+    "en": "SLOWBRO turned away…",
+    "pt": "Slowbro virou o rosto…"
+  },
+  "CeruleanCity_Text_SlowbroLoafingAround": {
+    "en": "SLOWBRO is loafing around…",
+    "pt": "Slowbro está de bobeira…"
+  },
+  "CeruleanCity_Text_SlowbroTookSnooze": {
+    "en": "SLOWBRO took a snooze…",
+    "pt": "Slowbro tirou um cochilo…"
+  },
+  "CeruleanCity_Text_PokemonEncyclopediaAmusing": {
+    "en": "You're making an encyclopedia on\\nPOKéMON? That sounds amusing.",
+    "pt": "Você está fazendo uma enciclopédia de Pokémon? Parece divertido."
+  },
+  "CeruleanCity_Text_IfSlowbroWasntThereCouldCutTree": {
+    "en": "If that SLOWBRO wasn't there, you\\ncould CUT down the small tree.\\pThat way, you could get to the\\nother side.\\pI think there's a way around it,\\nthough.",
+    "pt": "Se aquele Slowbro não estivesse ali, você podia cortar a arvorezinha com Cut.\\pAssim chegaria do outro lado.\\pMas acho que tem um outro caminho."
+  },
+  "CeruleanCity_Text_YouCanCutDownSmallTrees": {
+    "en": "Did you know that you can CUT down\\nsmall trees?\\pEven that small tree in front of\\nthe shop can be CUT down.\\pI think there's a way around it,\\nthough.",
+    "pt": "Sabia que dá para cortar arvorezinhas com Cut?\\pAté aquela arvorezinha na frente da loja pode ser cortada.\\pMas acho que tem um outro caminho."
+  },
+  "CeruleanCity_Text_PeopleHereWereRobbed": {
+    "en": "The people here were robbed.\\pIt's obvious that TEAM ROCKET is\\nbehind this most heinous crime!\\pEven our POLICE FORCE has\\ntrouble with the ROCKETS!",
+    "pt": "As pessoas daqui foram roubadas.\\pÉ óbvio que a Team Rocket está por trás desse crime terrível!\\pAté a nossa polícia tem problemas com os Rockets!"
   }
 }

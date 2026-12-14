@@ -290,7 +290,7 @@ test("campanha: desmaiar depois de curar em Pewter volta para o Centro Pokémon 
   assert.equal(host.state.map, "MAP_PEWTER_CITY_POKEMON_CENTER_1F");
 });
 
-test("campanha: de Pewter, a Route 3, a Route 4 e os andares do Mt. Moon levam até a saída para Cerulean", async () => {
+test("campanha: de Pewter, a Route 3, a Route 4 e os andares do Mt. Moon levam até Cerulean City", async () => {
   const { host } = await start();
   // os dois fósseis fecham a passagem para a saída até o jogador pegar um (e o Miguel o outro)
   host.state.flags.push("FLAG_GOT_FOSSIL_FROM_MT_MOON", "FLAG_HIDE_DOME_FOSSIL", "FLAG_HIDE_HELIX_FOSSIL");
@@ -301,7 +301,7 @@ test("campanha: de Pewter, a Route 3, a Route 4 e os andares do Mt. Moon levam a
   const seen = new Set<string>();
   const queue: [string, number, number][] = [["MAP_ROUTE3", 0, startY]];
   const maps = new Set<string>();
-  const soon = new Set<string>();
+  const exits = new Set<string>();
   while (queue.length) {
     const [map, x, y] = queue.shift()!;
     const key = map + ":" + x + ":" + y;
@@ -313,7 +313,7 @@ test("campanha: de Pewter, a Route 3, a Route 4 e os andares do Mt. Moon levam a
     host.state.player.elevation = ((world.maps[map]!.cells[y * world.maps[map]!.width + x]! >> 14) & 0xf) || 3;
     for (const route of reachable(host)) {
       const arrival = route.goal.arrival;
-      if (route.destination.soon) soon.add(route.destination.label);
+      exits.add(arrival.kind === "warp" || arrival.kind === "connection" ? arrival.map : "");
       if (arrival.kind === "warp") {
         const warp = world.maps[arrival.map]?.warps[arrival.warp];
         if (warp) queue.push([arrival.map, warp.x, warp.y]);
@@ -321,7 +321,7 @@ test("campanha: de Pewter, a Route 3, a Route 4 e os andares do Mt. Moon levam a
     }
   }
   for (const map of ["MAP_ROUTE4", "MAP_ROUTE4_POKEMON_CENTER_1F", "MAP_MT_MOON_1F", "MAP_MT_MOON_B1F", "MAP_MT_MOON_B2F"]) assert.ok(maps.has(map), map);
-  assert.ok([...soon].some((label) => /Cerulean City/.test(label)), "a saída para Cerulean aparece (em breve): " + [...soon].join(", "));
+  assert.ok(exits.has("MAP_CERULEAN_CITY"), "a Route 4 leva a Cerulean City");
   assert.ok([...seen].some((key) => key.startsWith("MAP_ROUTE4:") && Number(key.split(":")[1]) > 30), "chega no lado leste da Route 4");
 });
 
@@ -368,4 +368,86 @@ test("campanha: tutor de Mega Punch na Route 4 pausa para escolher o Pokémon e 
   await resumeScript(host);
   assert.ok(host.state.flags.includes("FLAG_TUTOR_MEGA_PUNCH"));
   assert.match(texts(host), /camaradas/);
+});
+
+/** Anda até o destino batalhando (e vencendo) com quem aparecer pelo caminho. */
+async function travel(host: ScriptHost, pattern: RegExp, arrived: () => boolean) {
+  for (let guard = 0; guard < 40 && !arrived(); guard++) {
+    if (pauseOf(host)?.kind === "battle") await resumeScript(host);
+    else await go(host, pattern);
+  }
+  assert.ok(arrived(), "não chegou em " + pattern);
+}
+
+test("campanha: em Cerulean, o rival, a Nugget Bridge, o Bill com o S.S. Ticket e o Rocket da casa assaltada", async () => {
+  const { host, bag } = await start();
+  await mapEntry.enterMap(host, "MAP_ROUTE4", 48, 4, "up");
+  await settle(host);
+  await go(host, /Cerulean City/);
+  assert.equal(host.state.map, "MAP_CERULEAN_CITY");
+  // o Slowbro e a garota fecham a saída para a Route 5 e o policial a casa assaltada até o S.S. Ticket
+  assert.ok(!reachable(host).some((route) => /Route 5|Casa assaltada/.test(route.destination.label)));
+  await go(host, /Route 24/);
+  assert.equal(pauseOf(host)?.kind, "battle");
+  assert.match(texts(host), /Ainda se arrastando/);
+  await resumeScript(host);
+  assert.match(texts(host), /presentinho/);
+  assert.equal(bag.get("ITEM_FAME_CHECKER"), 1);
+  assert.equal(host.state.vars.VAR_MAP_SCENE_CERULEAN_CITY_RIVAL, 1);
+
+  await go(host, /Route 24/);
+  await travel(host, /Route 25/, () => host.state.map === "MAP_ROUTE25");
+  for (const trainer of ["CALE", "ALI", "TIMMY", "RELI", "ETHAN"]) assert.ok(host.state.flags.some((flag) => flag.endsWith("_" + trainer)), trainer);
+  assert.ok(host.state.flags.includes("FLAG_TRAINER_TEAM_ROCKET_GRUNT_6"));
+  assert.equal(host.state.vars.VAR_MAP_SCENE_ROUTE24, 1);
+  assert.equal(bag.get("ITEM_NUGGET"), 1);
+  assert.match(texts(host), /Team Rocket/);
+
+  await travel(host, /Entrar: Sea Cottage/, () => host.state.map === "MAP_ROUTE25_SEA_COTTAGE");
+  texts(host);
+  assert.ok(!reachable(host).some((route) => /Bill/.test(route.destination.label)), "só o Clefairy está em casa");
+  await go(host, /Clefairy/);
+  await answerScript(host, 1, mapEntry);
+  assert.match(texts(host), /Separação de Células/);
+  await go(host, /Computador/);
+  assert.ok(host.state.flags.includes("FLAG_HELPED_BILL_IN_SEA_COTTAGE"));
+  await go(host, /Bill/);
+  assert.equal(bag.get("ITEM_SS_TICKET"), 1);
+  assert.match(texts(host), /S\.S\. Anne/);
+  assert.ok(host.state.flags.includes("FLAG_HIDE_NUGGET_BRIDGE_ROCKET"));
+  // de volta à casa, o PC mostra os Pokémon favoritos do Bill
+  await go(host, /Sair para Route 25/);
+  await go(host, /Entrar: Sea Cottage/);
+  texts(host);
+  await go(host, /Computador/);
+  assert.deepEqual(pauseOf(host), { kind: "choice", options: ["Eevee", "Flareon", "Jolteon", "Vaporeon", "Sair"] });
+  await answerScript(host, 4, mapEntry);
+  assert.equal(host.state.script, undefined);
+
+  await mapEntry.enterMap(host, "MAP_CERULEAN_CITY", 23, 7, "down");
+  await settle(host);
+  assert.ok(reachable(host).some((route) => /Casa assaltada/.test(route.destination.label)), "o policial sai da porta");
+  await travel(host, /Entrar: Casa assaltada/, () => host.state.map === "MAP_CERULEAN_CITY_HOUSE2");
+  texts(host);
+  await go(host, /Sair pelos fundos para Cerulean City/);
+  for (let guard = 0; guard < 5 && !host.state.flags.includes("FLAG_GOT_TM28_FROM_ROCKET"); guard++) {
+    if (pauseOf(host)?.kind === "battle") await resumeScript(host);
+    else await go(host, /Recruta da Team Rocket/);
+  }
+  assert.equal(bag.get("ITEM_TM28"), 1);
+  assert.match(texts(host), /TM28/);
+});
+
+test("campanha: Misty dá a Cascade Badge e a TM03, e o Centro de Cerulean vira o ponto de volta", async () => {
+  const { host, bag } = await start();
+  await mapEntry.enterMap(host, "MAP_CERULEAN_CITY_GYM", 8, 18, "up");
+  await settle(host);
+  await travel(host, /Misty/, () => pauseOf(host)?.kind === "battle" && (pauseOf(host) as { trainer: string }).trainer === "TRAINER_LEADER_MISTY");
+  assert.match(texts(host), /tipo Água/);
+  await resumeScript(host);
+  assert.ok(host.state.flags.includes("FLAG_BADGE02_GET"));
+  assert.ok(host.state.flags.includes("FLAG_TRAINER_PICNICKER_DIANA") && host.state.flags.includes("FLAG_TRAINER_SWIMMER_MALE_LUIS"));
+  assert.equal(host.state.respawn, "HEAL_LOCATION_CERULEAN_CITY");
+  assert.equal(bag.get("ITEM_TM03"), 1);
+  assert.match(texts(host), /Cascade Badge/);
 });

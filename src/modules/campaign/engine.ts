@@ -74,6 +74,8 @@ export const mapEntry: MapEntry = {
     for (const name of Object.keys(state.vars)) if (/^VAR_TEMP_/.test(name)) delete state.vars[name];
     state.flags = state.flags.filter((flag) => !/^FLAG_TEMP_/.test(flag));
     state.session = { objects: {}, hidden: [], shown: [] };
+    // como o LoadObjEventTemplatesFromHeader: setobjectxyperm só vale até sair do mapa
+    delete state.objectPerm[mapId];
     let position = { x, y, facing };
     const cell = cellAt(map, x, y);
     // saindo por uma porta o jogador dá um passo para baixo, como no jogo
@@ -252,6 +254,16 @@ const GFX_LABELS: Record<string, [string, string]> = {
   OBJ_EVENT_GFX_ROCKET_M: ["Recruta da Team Rocket", "🚀"],
   OBJ_EVENT_GFX_CLIPBOARD: ["Jornal", "📰"],
   OBJ_EVENT_GFX_FOSSIL: ["Fóssil", "🦴"],
+  OBJ_EVENT_GFX_POLICEMAN: ["Policial", "👮"],
+  OBJ_EVENT_GFX_SLOWBRO: ["Slowbro", "pokemon:80"],
+  OBJ_EVENT_GFX_COOLTRAINER_M: ["Treinador", "👨"],
+  OBJ_EVENT_GFX_SWIMMER_M_WATER: ["Nadador", "🏊"],
+  OBJ_EVENT_GFX_PICNICKER: ["Garota do piquenique", "🧺"],
+  OBJ_EVENT_GFX_MISTY: ["Misty", "💧"],
+  OBJ_EVENT_GFX_OLD_WOMAN: ["Senhora", "👵"],
+  OBJ_EVENT_GFX_BEAUTY: ["Moça elegante", "💃"],
+  OBJ_EVENT_GFX_BILL: ["Bill", "🧑‍💻"],
+  OBJ_EVENT_GFX_CLEFAIRY: ["Clefairy", "pokemon:35"],
 };
 
 /** Objetos com o mesmo gráfico que o jogador precisa distinguir (os dois fósseis do Mt. Moon). */
@@ -271,6 +283,12 @@ const BG_LABELS: [RegExp, string, string][] = [
   [/PewterCity_EventScript_CitySign/, "Placa de Pewter City", "🪧"],
   [/PewterCity_EventScript_MuseumSign/, "Placa do Museu", "🪧"],
   [/PewterCity_EventScript_PoliceNotice/, "Aviso da polícia", "🪧"],
+  [/CeruleanCity_EventScript_CitySign/, "Placa de Cerulean City", "🪧"],
+  [/BikeShopSign/, "Placa da loja de bicicletas", "🪧"],
+  [/BikeShop_EventScript_Bicycle/, "Bicicleta", "item:bicycle"],
+  [/WallHole/, "Buraco na parede", "🕳️"],
+  [/BerryCrushRankings/, "Ranking do Berry Crush", "📋"],
+  [/SeaCottageSign/, "Placa da Sea Cottage", "🪧"],
   [/Route2_EventScript_RouteSign/, "Placa da Route 2", "🪧"],
   [/Route3_EventScript_RouteSign/, "Placa da Route 3", "🪧"],
   [/Route4_EventScript_RouteSign/, "Placa da Route 4", "🪧"],
@@ -391,7 +409,8 @@ export function destinations(host: { world: World; state: CampaignState; rivalNa
     const stairs = /_1F$|_2F$/.test(dest) && indoor && (target?.type ?? "MAP_TYPE_INDOOR") === "MAP_TYPE_INDOOR";
     // escadas de caverna entre andares (Mt. Moon 1F, B1F, B2F)
     const ladder = caveLadder(world, map, dest);
-    const label = ladder ? (ladder === "up" ? "Subir a escada" : "Descer a escada") : stairs ? (/_2F$/.test(dest) ? "Subir a escada" : "Descer a escada") : indoor ? "Sair para " + mapLabel(dest) : map.type === "MAP_TYPE_UNDERGROUND" ? "Sair para " + mapLabel(dest) : "Entrar: " + mapLabel(dest);
+    const back = !ladder && !stairs && isBackWay(world, map, key, [...warpGroups.keys()]);
+    const label = ladder ? (ladder === "up" ? "Subir a escada" : "Descer a escada") : stairs ? (/_2F$/.test(dest) ? "Subir a escada" : "Descer a escada") : indoor || map.type === "MAP_TYPE_UNDERGROUND" ? (back ? "Sair pelos fundos para " : "Sair para ") + mapLabel(dest) : (back ? "Entrar pelos fundos: " : "Entrar: ") + mapLabel(dest);
     result.push({ key: "w:" + key, label, emoji: stairs || ladder ? "🪜" : "🚪", goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(target ? {} : { soon: true }) });
   }
   for (const connection of map.connections) {
@@ -413,6 +432,23 @@ export function destinations(host: { world: World; state: CampaignState; rivalNa
     result.push({ key: "c:" + connection.map, label: "Ir para " + mapLabel(connection.map) + " (" + DIRECTION_LABELS[facing] + ")", emoji: "🧭", goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(target ? {} : { soon: true }) });
   }
   return result;
+}
+
+/**
+ * Duas passagens entre os mesmos mapas (a casa assaltada de Cerulean, com o buraco na parede): a que fica mais
+ * ao norte dentro da casa é a dos fundos.
+ */
+function isBackWay(world: World, map: WorldMap, key: string, keys: string[]): boolean {
+  const dest = key.split("#")[0]!;
+  const others = keys.filter((other) => other !== key && other.split("#")[0] === dest);
+  if (!others.length) return false;
+  const indoorY = (groupKey: string) => {
+    const [, destWarp] = groupKey.split("#");
+    if (map.type === "MAP_TYPE_INDOOR") return Math.min(...map.warps.filter((warp) => warp.dest + "#" + warp.destWarp === groupKey).map((warp) => warp.y));
+    return world.maps[dest]?.warps[Number(destWarp)]?.y ?? Infinity;
+  };
+  const y = indoorY(key);
+  return others.every((other) => indoorY(other) > y);
 }
 
 /**
@@ -653,6 +689,7 @@ const RESPAWNS: Record<string, string> = {
   HEAL_LOCATION_VIRIDIAN_CITY: "MAP_VIRIDIAN_CITY_POKEMON_CENTER_1F",
   HEAL_LOCATION_PEWTER_CITY: "MAP_PEWTER_CITY_POKEMON_CENTER_1F",
   HEAL_LOCATION_ROUTE4: "MAP_ROUTE4_POKEMON_CENTER_1F",
+  HEAL_LOCATION_CERULEAN_CITY: "MAP_CERULEAN_CITY_POKEMON_CENTER_1F",
 };
 
 /** Desmaiou todo mundo: volta para a casa (Mamãe) ou para o último Centro Pokémon. */

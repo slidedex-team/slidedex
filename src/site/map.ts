@@ -282,7 +282,7 @@ function markersFor(catalog: Catalog, placed: Placed, locate: (map: string) => P
       if (arrive) marker.go = { view: there.view, x: there.ox + arrive.x * 16 + 8, y: there.oy + arrive.y * 16 + 8 };
     } else {
       marker.soon = true;
-      marker.lines = ["Esse lugar ainda não está no jogo. Por enquanto a aventura vai de Pallet Town até o Mt. Moon."];
+      marker.lines = ["Esse lugar ainda não está no jogo. Por enquanto a aventura vai de Pallet Town até Cerulean City."];
     }
     markers.push(marker);
   }
@@ -329,7 +329,7 @@ function actorsOf(world: World, mapId: string, state: CampaignState, female: boo
   return actors;
 }
 
-/** O mapa de Kanto (de Pallet Town até o Mt. Moon) e cada lugar por dentro, prontos para o site. */
+/** O mapa de Kanto (de Pallet Town até Cerulean City) e cada lugar por dentro, prontos para o site. */
 export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
   const { world } = catalog;
   const layers = regionLayers(world);
@@ -406,7 +406,7 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
     const box = { x: (layer.dx + layer.clip.x - minX) * 16, y: (layer.dy + layer.clip.y - minY) * 16, w: layer.clip.w * 16, h: layer.clip.h * 16 };
     return layer.playable ? areaFor(catalog, layer.playable, box, placed) : { map: layer.id, label: mapLabel(layer.id), ...box, soon: true, encounters: [], places: [] };
   });
-  const views: MapView[] = [{ id: REGION, label: "Kanto: de Pallet Town ao Mt. Moon", width, height, png: await drawRegion(undefined, undefined), markers: regionMarkers, areas: regionAreas }];
+  const views: MapView[] = [{ id: REGION, label: "Kanto: de Pallet Town a Cerulean City", width, height, png: await drawRegion(undefined, undefined), markers: regionMarkers, areas: regionAreas }];
   for (const { map, box } of interiors.values()) {
     views.push({
       id: map.id,

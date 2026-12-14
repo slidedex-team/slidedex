@@ -35,11 +35,13 @@ export function trainerFlag(trainer: string): string {
 /** Treinadores do ginásio que contam como derrotados depois do líder (set_gym_trainers). */
 const GYM_TRAINERS: Record<string, string[]> = {
   "1": ["TRAINER_CAMPER_LIAM"],
+  "2": ["TRAINER_PICNICKER_DIANA", "TRAINER_SWIMMER_MALE_LUIS"],
 };
 
 /** sIngameTrades (trade.c): quem pede o quê e o que dá. */
 const INGAME_TRADES: Record<string, { wanted: string; given: string; nickname: string; ot: string }> = {
   INGAME_TRADE_MR_MIME: { wanted: "SPECIES_ABRA", given: "SPECIES_MR_MIME", nickname: "MIMIEN", ot: "REYLEY" },
+  INGAME_TRADE_JYNX: { wanted: "SPECIES_POLIWHIRL", given: "SPECIES_JYNX", nickname: "ZYNX", ot: "DONTAE" },
 };
 
 /** Treinador do script do personagem (trainerbattle_*), para a visão e o painel. */
@@ -65,11 +67,20 @@ const CONSTANTS: Record<string, number> = {
   DIR_EAST: 4,
   SCR_MENU_CANCEL: 127,
   PARTY_SIZE: 6,
+  // Wonder News (Mystery Gift) não existe aqui: o homem da casa de Cerulean sempre "não tem novidades"
+  NEWS_REWARD_NONE: 0,
 };
 
 /** Opções dos multichoice usados até Viridian (data/text/multichoice). */
 const MULTICHOICES: Record<string, string[]> = {
   MULTICHOICE_TRAINER_SCHOOL_WHITEBOARD: ["Sono", "Veneno", "Paralisia", "Queimadura", "Congelamento", "Sair"],
+  MULTICHOICE_EEVEELUTIONS: ["Eevee", "Flareon", "Jolteon", "Vaporeon", "Sair"],
+  MULTICHOICE_BIKE_SHOP: ["Bicycle (₽1.000.000)", "Sair"],
+};
+
+/** ListMenu (list_menu.c / script_menu.c): as listas que aparecem até Cerulean. */
+const LIST_MENUS: Record<string, string[]> = {
+  LISTMENU_BADGES: ["Boulder Badge", "Cascade Badge", "Thunder Badge", "Rainbow Badge", "Soul Badge", "Marsh Badge", "Volcano Badge", "Earth Badge", "Sair"],
 };
 
 export function opposite(facing: Facing): Facing {
@@ -180,7 +191,7 @@ function value(host: ScriptHost, token: string | undefined): number | string {
   if (/^-?\d+$/.test(trimmed)) return Number(trimmed);
   if (/^0x[0-9a-f]+$/i.test(trimmed)) return parseInt(trimmed, 16);
   if (trimmed in CONSTANTS) return CONSTANTS[trimmed]!;
-  if (trimmed.startsWith("VAR_")) return getVar(host.state, trimmed);
+  if (trimmed.startsWith("VAR_") || trimmed in host.state.vars) return getVar(host.state, trimmed);
   if (trimmed.startsWith("SPECIES_")) return host.speciesDex(trimmed) ?? trimmed;
   return trimmed;
 }
@@ -485,6 +496,18 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
       }
       return "next";
     }
+    case "random":
+      state.vars.VAR_RESULT = Math.floor(Math.random() * Math.max(1, Number(value(host, args[0])) || 1));
+      return "next";
+    case "showmonpic": {
+      const species = value(host, args[0]);
+      if (collectText && typeof species === "number") pushText(host, "Na tela aparece um " + host.speciesName(species) + ".");
+      return "next";
+    }
+    case "msgreceiveditem":
+      // o item é dado pelo additem que vem depois; aqui só a mensagem
+      if (collectText) pushText(host, textOf(host, args[0]!));
+      return "next";
     case "giveitem_msg": {
       const quantity = Number(value(host, args[2] ?? "1")) || 1;
       if (await giveItem(host, args[1]!, quantity) && collectText) pushText(host, textOf(host, args[0]!));
@@ -609,6 +632,15 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       if (collectText) pushText(host, host.speciesName(member.dex) + " foi trocado por " + host.speciesName(given) + " (" + trade.nickname + ").");
       return "next";
     }
+    case "ListMenu":
+    case "ReturnToListMenu": {
+      const options = LIST_MENUS[String(getVar(state, "VAR_0x8004"))];
+      if (!options) {
+        state.vars.VAR_RESULT = 127;
+        return "next";
+      }
+      return pause(host, run, { kind: "choice", options });
+    }
     case "ChooseMonForMoveTutor": {
       // move_tutors.inc: VAR_0x8005 = MOVETUTOR_MEGA_PUNCH; o jogador escolhe quem aprende (VAR_RESULT = TRUE) ou desiste
       const move = /^MOVETUTOR_(\w+)$/.exec(String(getVar(state, "VAR_0x8005")))?.[1]?.toLowerCase().replace(/_/g, "-");
@@ -616,6 +648,9 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       if (!move) return "next";
       return pause(host, run, { kind: "tutor", move });
     }
+    case "ShowBerryCrushRankings":
+      if (collectText) pushText(host, "Ranking do Berry Crush: ainda não há recordes.");
+      return "next";
     case "ShowPokemonStorageSystemPC":
     case "ShowPokemonStorageSystem":
       return pause(host, run, { kind: "pc" });

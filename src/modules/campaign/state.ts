@@ -100,13 +100,16 @@ export interface CampaignState {
   pendingFrameScript?: boolean;
 }
 
-/** EventScript_ResetAllMapFlags (só as que importam até Viridian) e a cama do quarto. */
+/** Escondidos desde o começo do jogo em Cerulean: o Bill humano (até ajudar o Clefairy), o rival e os fofoqueiros do pós-jogo. */
+const CERULEAN_HIDDEN = ["FLAG_HIDE_BILL_HUMAN_SEA_COTTAGE", "FLAG_HIDE_CERULEAN_RIVAL", "FLAG_HIDE_POSTGAME_GOSSIPERS"];
+
+/** EventScript_ResetAllMapFlags (só as que importam até Cerulean) e a cama do quarto. */
 export function newGame(): CampaignState {
   return {
     version: 1,
     map: "MAP_PALLET_TOWN_PLAYERS_HOUSE_2F",
     player: { x: 6, y: 6, facing: "up", elevation: 3 },
-    flags: ["FLAG_HIDE_OAK_IN_HIS_LAB", "FLAG_HIDE_OAK_IN_PALLET_TOWN", "FLAG_HIDE_ROUTE_22_RIVAL", "FLAG_HIDE_PEWTER_CITY_RUNNING_SHOES_GUY"],
+    flags: ["FLAG_HIDE_OAK_IN_HIS_LAB", "FLAG_HIDE_OAK_IN_PALLET_TOWN", "FLAG_HIDE_ROUTE_22_RIVAL", "FLAG_HIDE_PEWTER_CITY_RUNNING_SHOES_GUY", ...CERULEAN_HIDDEN],
     vars: {},
     objectPerm: {},
     session: { objects: {}, hidden: [], shown: [] },
@@ -121,4 +124,8 @@ export function newGame(): CampaignState {
 export function upgradeState(state: CampaignState): void {
   // o ajudante do Oak em Pewter só aparece depois do Brock
   if (!state.flags.includes("FLAG_DEFEATED_BROCK") && !state.flags.includes("FLAG_HIDE_PEWTER_CITY_RUNNING_SHOES_GUY")) state.flags.push("FLAG_HIDE_PEWTER_CITY_RUNNING_SHOES_GUY");
+  for (const flag of CERULEAN_HIDDEN) {
+    if (flag === "FLAG_HIDE_BILL_HUMAN_SEA_COTTAGE" && state.flags.includes("FLAG_HELPED_BILL_IN_SEA_COTTAGE")) continue;
+    if (!state.flags.includes(flag)) state.flags.push(flag);
+  }
 }

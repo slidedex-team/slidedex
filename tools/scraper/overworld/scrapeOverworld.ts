@@ -41,6 +41,19 @@ export const CAMPAIGN_MAPS = [
   "MtMoon_1F",
   "MtMoon_B1F",
   "MtMoon_B2F",
+  "CeruleanCity",
+  "CeruleanCity_PokemonCenter_1F",
+  "CeruleanCity_Mart",
+  "CeruleanCity_Gym",
+  "CeruleanCity_BikeShop",
+  "CeruleanCity_House1",
+  "CeruleanCity_House2",
+  "CeruleanCity_House3",
+  "CeruleanCity_House4",
+  "CeruleanCity_House5",
+  "Route24",
+  "Route25",
+  "Route25_SeaCottage",
 ];
 
 /** Gráficos de personagem que o bot desenha além dos NPCs dos mapas (o jogador). */
