@@ -1,0 +1,364 @@
+import { randomUUID } from "node:crypto";
+import {
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  ContainerBuilder,
+  MessageFlags,
+  StringSelectMenuBuilder,
+  type MessageActionRowComponentBuilder,
+} from "discord.js";
+import type { Container } from "../../core/container.js";
+import { defineCommand } from "../../core/commands/types.js";
+import { customId, defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
+import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
+import { canOffer, receiveTraded, type TradeCheck } from "../../domain/trade/trade.js";
+import { inBattle } from "../../modules/battle/BattleService.js";
+import { pokemonName, spriteFor } from "../../modules/pokemon/presentPokemon.js";
+import { attachment, COLORS, componentEmoji, errorNotice, gallery, section, separator, text, v2, type V2Payload } from "../../modules/ui/v2.js";
+import { newReplayId, renderEvolutionClip, replayButton, replayIdOf, scheduleEvolutionStill, storeEvolutionReplay } from "../../modules/evolution/evolutionClip.js";
+
+const PREFIX = "troca";
+const TTL_MS = 10 * 60_000;
+
+interface Side {
+  userId: string;
+  name: string;
+  offer?: number;
+  ready: boolean;
+}
+
+interface TradeSession {
+  id: string;
+  sides: [Side, Side];
+  accepted: boolean;
+  expiresAt: number;
+  busy: boolean;
+}
+
+const sessions = new Map<string, TradeSession>();
+
+const CHECK_TEXT: Record<Exclude<TradeCheck, "ok">, string> = {
+  "party-too-small": "Para trocar, é preciso ter pelo menos dois Pokémon com você.",
+  "not-in-party": "Esse Pokémon não está mais na sua equipe.",
+  "last-healthy": "Se você trocar esse Pokémon, não vai sobrar nenhum que aguente batalhar.",
+};
+
+function prune(): void {
+  const now = Date.now();
+  for (const [id, session] of sessions) if (session.expiresAt < now) sessions.delete(id);
+}
+
+const ephemeral = (payload: V2Payload) => ({ ...payload, flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral }) as const;
+
+function row(...components: (ButtonBuilder | StringSelectMenuBuilder)[]): ActionRowBuilder<MessageActionRowComponentBuilder> {
+  return new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(...components);
+}
+
+function monLabel(container: Container, owned: OwnedPokemon): string {
+  const species = container.gameData.species(owned.data.species);
+  const name = pokemonName(container, owned.data);
+  return (name + (owned.data.nickname && species ? " (" + species.displayName + ")" : "") + " Nv. " + owned.data.level).slice(0, 100);
+}
+
+function monDetails(container: Container, owned: OwnedPokemon): string {
+  const data = owned.data;
+  const item = data.heldItem ? container.gameData.item(data.heldItem) : undefined;
+  const moves = data.moves.map((slot) => container.gameData.move(slot.move)?.displayName ?? slot.move).join(", ");
+  return [
+    "### " + container.emojis.pokemon(data.species) + " " + monLabel(container, owned) + (data.shiny ? " ✨" : ""),
+    "-# Golpes: " + (moves || "nenhum"),
+    "-# Item: " + (item ? item.displayName : "nenhum") + " · treinador original: " + String(data.otId & 0xffff).padStart(5, "0"),
+  ].join("\n");
+}
+
+async function partyOf(container: Container, userId: string): Promise<OwnedPokemon[]> {
+  return container.pokemon.party(userId);
+}
+
+async function boardCard(container: Container, session: TradeSession, notice?: string): Promise<V2Payload> {
+  const [a, b] = session.sides;
+  const card = new ContainerBuilder().setAccentColor(COLORS.brand);
+  const files = [];
+  card.addTextDisplayComponents(text("## 🔁 Troca: " + a.name + " e " + b.name, "-# Cada um escolhe um Pokémon da equipe. Quando os dois confirmarem, a troca acontece."));
+  const rows: ActionRowBuilder<MessageActionRowComponentBuilder>[] = [];
+  for (const [index, side] of session.sides.entries()) {
+    const party = await partyOf(container, side.userId);
+    const offered = party.find((owned) => owned.id === side.offer);
+    card.addSeparatorComponents(separator());
+    if (offered) {
+      const image = await spriteFor(container, offered.data, 2);
+      const label = text("**" + side.name + "** oferece " + (side.ready ? "✅ (confirmou)" : "⏳"), monDetails(container, offered));
+      if (image) {
+        const name = "troca-" + index + "-" + offered.data.species + ".png";
+        image.file.setName(name);
+        files.push(image.file);
+        card.addSectionComponents(section(label, "attachment://" + name, offered.data.nickname ?? ""));
+      } else card.addTextDisplayComponents(label);
+    } else card.addTextDisplayComponents(text("**" + side.name + "** ainda não escolheu."));
+    const select = new StringSelectMenuBuilder()
+      .setCustomId(customId(PREFIX, session.id, "pick", index))
+      .setPlaceholder((side.name + ": escolha o Pokémon para trocar").slice(0, 150))
+      .addOptions(
+        party.map((owned) => {
+          const emoji = componentEmoji(container.emojis.pokemon(owned.data.species));
+          return {
+            label: monLabel(container, owned),
+            value: String(owned.id),
+            description: ((owned.data.hp ?? 1) <= 0 ? "Desmaiado · " : "") + (owned.data.heldItem ? "Segurando " + (container.gameData.item(owned.data.heldItem)?.displayName ?? owned.data.heldItem) : "Sem item"),
+            default: owned.id === side.offer,
+            ...(emoji ? { emoji } : {}),
+          };
+        }),
+      );
+    rows.push(row(select));
+  }
+  if (notice) card.addTextDisplayComponents(text("-# " + notice));
+  const both = session.sides.every((side) => side.offer !== undefined);
+  rows.push(
+    row(
+      new ButtonBuilder().setCustomId(customId(PREFIX, session.id, "ok")).setLabel("Confirmar troca").setStyle(ButtonStyle.Success).setEmoji("🔁").setDisabled(!both),
+      new ButtonBuilder().setCustomId(customId(PREFIX, session.id, "cancel")).setLabel("Cancelar").setStyle(ButtonStyle.Secondary),
+    ),
+  );
+  return v2([card, ...rows], files);
+}
+
+function inviteCard(session: TradeSession): V2Payload {
+  const [a, b] = session.sides;
+  const card = new ContainerBuilder()
+    .setAccentColor(COLORS.brand)
+    .addTextDisplayComponents(text("## 🔁 Pedido de troca", "<@" + b.userId + ">, **" + a.name + "** quer trocar Pokémon com você!", "-# O pedido vale por 10 minutos."));
+  return {
+    ...v2([
+      card,
+      row(
+        new ButtonBuilder().setCustomId(customId(PREFIX, session.id, "accept")).setLabel("Aceitar").setStyle(ButtonStyle.Success),
+        new ButtonBuilder().setCustomId(customId(PREFIX, session.id, "cancel")).setLabel("Recusar").setStyle(ButtonStyle.Danger),
+      ),
+    ]),
+    allowedMentions: { users: [b.userId] },
+  } as unknown as V2Payload;
+}
+
+function closedCard(message: string, color: number = COLORS.neutral): V2Payload {
+  return v2(new ContainerBuilder().setAccentColor(color).addTextDisplayComponents(text(message)));
+}
+
+/** Requisitos do Trade Center para os dois lados. */
+async function blocker(container: Container, session: TradeSession): Promise<string | undefined> {
+  for (const side of session.sides) {
+    if (await inBattle(container, side.userId)) return "**" + side.name + "** está numa batalha agora.";
+    const party = await partyOf(container, side.userId);
+    if (party.length < 2) return "**" + side.name + "**: " + CHECK_TEXT["party-too-small"];
+  }
+  return undefined;
+}
+
+async function execute(container: Container, session: TradeSession): Promise<V2Payload> {
+  const [a, b] = session.sides;
+  const partyA = await partyOf(container, a.userId);
+  const partyB = await partyOf(container, b.userId);
+  for (const [side, party] of [[a, partyA], [b, partyB]] as const) {
+    const check = canOffer(party, side.offer!);
+    if (check !== "ok") {
+      side.ready = false;
+      return boardCard(container, session, side.name + ": " + CHECK_TEXT[check]);
+    }
+  }
+  const sentA = partyA.find((owned) => owned.id === a.offer)!;
+  const sentB = partyB.find((owned) => owned.id === b.offer)!;
+  const toB = receiveTraded(container.gameData, sentA.data);
+  const toA = receiveTraded(container.gameData, sentB.data);
+  const ok = await container.pokemon.trade(
+    { id: sentA.id, ownerId: a.userId, newIndex: await container.trainers.reserveIndex(b.userId), data: toB.pokemon },
+    { id: sentB.id, ownerId: b.userId, newIndex: await container.trainers.reserveIndex(a.userId), data: toA.pokemon },
+  );
+  if (!ok) {
+    a.ready = b.ready = false;
+    return boardCard(container, session, "Um dos Pokémon mudou de lugar antes da troca. Escolham de novo.");
+  }
+  for (const [side, sent, received] of [[a, sentA, sentB], [b, sentB, sentA]] as const) {
+    const trainer = await container.trainers.find(side.userId);
+    if (trainer?.selectedPokemonId === sent.id) await container.trainers.select(side.userId, received.id);
+  }
+  sessions.delete(session.id);
+  const lines = ["## 🔁 Troca feita!"];
+  const files = [];
+  const card = new ContainerBuilder().setAccentColor(COLORS.success);
+  for (const [index, [receiver, sender, sent, result]] of ([[b, a, sentA, toB], [a, b, sentB, toA]] as const).entries()) {
+    const before = pokemonName(container, sent.data);
+    const parts = ["**" + sender.name + "** enviou " + container.emojis.pokemon(sent.data.species) + " **" + before + "**. Cuide bem dele, **" + receiver.name + "**!"];
+    if (result.evolvedFrom !== undefined) {
+      const target = container.gameData.species(result.pokemon.species);
+      parts.push("🎉 " + before + " evoluiu para " + container.emojis.pokemon(result.pokemon.species) + " **" + (target?.displayName ?? "") + "**!");
+      for (const move of result.learnedMoves) parts.push(pokemonName(container, result.pokemon) + " aprendeu " + (container.gameData.move(move)?.displayName ?? move) + "!");
+      for (const move of result.pendingMoves) parts.push("-# " + pokemonName(container, result.pokemon) + " não aprendeu " + (container.gameData.move(move)?.displayName ?? move) + " porque já sabe quatro golpes.");
+    }
+    const image = await spriteFor(container, result.pokemon, 2);
+    if (image) {
+      const name = "trocado-" + index + "-" + result.pokemon.species + ".png";
+      image.file.setName(name);
+      files.push(image.file);
+      card.addSectionComponents(section(text(...(index === 0 ? [lines[0]!] : []), ...parts), "attachment://" + name));
+    } else card.addTextDisplayComponents(text(...(index === 0 ? [lines[0]!] : []), ...parts));
+  }
+  card.addTextDisplayComponents(text("-# Pokémon recebido em troca ganha mais EXP nas batalhas."));
+  // TradeEvolutionScene: quem chega e evolui por troca passa pela tela de evolução
+  const evolving = ([[sentA, toB], [sentB, toA]] as const).filter(([, result]) => result.evolvedFrom !== undefined);
+  const clips = (await Promise.all(evolving.map(([sent, result]) => renderEvolutionClip(container, sent.data, result.pokemon)))).filter((clip) => clip !== undefined);
+  if (!clips.length) return v2(card, files);
+  const gifs = clips.map((clip, index) => attachment(clip.gif, "evolucao-" + index + ".gif"));
+  const pngs = clips.map((clip, index) => attachment(clip.png, "evolucao-" + index + ".png"));
+  const replayId = newReplayId();
+  const evolution = (media: ReturnType<typeof attachment>[]) => new ContainerBuilder().setAccentColor(COLORS.shiny).addMediaGalleryComponents(gallery(...media.map((item) => ({ url: item.url, description: "Evolução" }))));
+  const animated = v2([card, evolution(gifs)], [...files, ...gifs.map((gif) => gif.file)]);
+  const still = v2([card, evolution(pngs).addActionRowComponents(replayButton(replayId))], [...files, ...pngs.map((png) => png.file)]);
+  storeEvolutionReplay(replayId, {
+    key: "troca:" + session.id,
+    users: [a.userId, b.userId],
+    animated,
+    still,
+    durationMs: Math.max(...clips.map((clip) => clip.durationMs)),
+    bytes: Math.max(...clips.map((clip) => clip.gif.length)),
+  });
+  return animated;
+}
+
+async function handle(interaction: ComponentInteraction, args: string[], container: Container): Promise<void> {
+  prune();
+  const [id, action, extra] = args;
+  const session = sessions.get(id ?? "");
+  if (!session) {
+    await interaction.reply(ephemeral(errorNotice("Essa troca já acabou ou expirou. Use o comando de troca de novo.")));
+    return;
+  }
+  const userIndex = session.sides.findIndex((side) => side.userId === interaction.user.id);
+  if (userIndex < 0) {
+    await interaction.reply(ephemeral(errorNotice("Essa troca não é sua.")));
+    return;
+  }
+  if (session.busy) {
+    await interaction.reply(ephemeral(errorNotice("Espere um instante, a troca está sendo feita.")));
+    return;
+  }
+  const me = session.sides[userIndex]!;
+  session.expiresAt = Date.now() + TTL_MS;
+  switch (action) {
+    case "cancel":
+      sessions.delete(session.id);
+      await interaction.update({ ...closedCard("🔁 **" + me.name + "** cancelou a troca."), attachments: [] });
+      return;
+    case "accept": {
+      if (userIndex !== 1) {
+        await interaction.reply(ephemeral(errorNotice("Só quem foi convidado pode aceitar.")));
+        return;
+      }
+      const problem = await blocker(container, session);
+      if (problem) {
+        sessions.delete(session.id);
+        await interaction.update({ ...closedCard("🔁 A troca não pode começar: " + problem, COLORS.error), attachments: [] });
+        return;
+      }
+      session.accepted = true;
+      await interaction.update({ ...(await boardCard(container, session)), attachments: [] });
+      return;
+    }
+    case "pick": {
+      if (!interaction.isStringSelectMenu()) return;
+      if (Number(extra) !== userIndex) {
+        await interaction.reply(ephemeral(errorNotice("Esse menu é do outro treinador. Use o seu.")));
+        return;
+      }
+      const chosen = Number(interaction.values[0]);
+      const check = canOffer(await partyOf(container, me.userId), chosen);
+      if (check !== "ok") {
+        await interaction.reply(ephemeral(errorNotice(CHECK_TEXT[check])));
+        return;
+      }
+      me.offer = chosen;
+      for (const side of session.sides) side.ready = false;
+      await interaction.update({ ...(await boardCard(container, session)), attachments: [] });
+      return;
+    }
+    case "ok": {
+      if (!session.accepted || session.sides.some((side) => side.offer === undefined)) {
+        await interaction.reply(ephemeral(errorNotice("Os dois precisam escolher um Pokémon antes.")));
+        return;
+      }
+      me.ready = true;
+      if (!session.sides.every((side) => side.ready)) {
+        await interaction.update({ ...(await boardCard(container, session)), attachments: [] });
+        return;
+      }
+      const problem = await blocker(container, session);
+      if (problem) {
+        for (const side of session.sides) side.ready = false;
+        await interaction.update({ ...(await boardCard(container, session, problem)), attachments: [] });
+        return;
+      }
+      session.busy = true;
+      await interaction.deferUpdate();
+      try {
+        const payload = await execute(container, session);
+        await interaction.editReply({ ...payload, attachments: [] });
+        const replayId = replayIdOf(payload);
+        if (replayId) scheduleEvolutionStill(replayId, payload, (still) => interaction.editReply(still));
+      } finally {
+        session.busy = false;
+      }
+      return;
+    }
+  }
+}
+
+export const tradeButton = defineButton({ prefix: PREFIX, execute: handle });
+
+export default defineCommand({
+  name: "troca",
+  description: "Troca um Pokémon da sua equipe com outro treinador, como no Trade Center do Centro Pokémon.",
+  aliases: ["trocar", "trade"],
+  usage: "<@treinador>",
+  async execute({ message, prefix, container }) {
+    prune();
+    const target = message.mentions.users.first();
+    if (!target) {
+      await message.reply(errorNotice("Uso: `" + prefix + "troca @treinador`."));
+      return;
+    }
+    if (target.bot || target.id === message.author.id) {
+      await message.reply(errorNotice("Escolha outro treinador para trocar."));
+      return;
+    }
+    const [mine, theirs] = await Promise.all([container.trainers.find(message.author.id), container.trainers.find(target.id)]);
+    if (!mine) {
+      await message.reply(errorNotice("Você ainda não começou! Use `" + prefix + "cadastro`."));
+      return;
+    }
+    if (!theirs) {
+      await message.reply(errorNotice("**" + target.displayName + "** ainda não começou a jogar."));
+      return;
+    }
+    if ([...sessions.values()].some((session) => session.sides.some((side) => side.userId === message.author.id || side.userId === target.id))) {
+      await message.reply(errorNotice("Um de vocês já está numa troca. Termine ou cancele ela antes."));
+      return;
+    }
+    const session: TradeSession = {
+      id: randomUUID().slice(0, 8),
+      sides: [
+        { userId: message.author.id, name: message.member?.displayName ?? message.author.displayName, ready: false },
+        { userId: target.id, name: message.guild.members.cache.get(target.id)?.displayName ?? target.displayName, ready: false },
+      ],
+      accepted: false,
+      expiresAt: Date.now() + TTL_MS,
+      busy: false,
+    };
+    const problem = await blocker(container, session);
+    if (problem) {
+      await message.reply(errorNotice(problem));
+      return;
+    }
+    sessions.set(session.id, session);
+    await message.reply(inviteCard(session));
+  },
+});

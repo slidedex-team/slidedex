@@ -2,12 +2,25 @@ import { MessageFlags } from "discord.js";
 import { defineCommand } from "../../core/commands/types.js";
 import { defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
 import { decideEvolution, decideMove, isFieldUsable, partyPicker, useItemFromBag } from "../../modules/items/itemFlow.js";
-import { errorNotice } from "../../modules/ui/v2.js";
+import { errorNotice, type V2Payload } from "../../modules/ui/v2.js";
+import { bumpEvolutionCard, evolutionReplay, replayIdOf, scheduleEvolutionStill } from "../../modules/evolution/evolutionClip.js";
 
 async function ownerOnly(interaction: ComponentInteraction, userId: string | undefined): Promise<boolean> {
   if (interaction.user.id === userId) return true;
   await interaction.reply({ ...errorNotice("Isso não é seu."), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
   return false;
+}
+
+/**
+ * Responde a um botão do fluxo do item: o card pode trazer o GIF da evolução (demora para desenhar), então a resposta
+ * é adiada, e quando o GIF acaba a mensagem vira a imagem parada com o botão de rever.
+ */
+async function respond(interaction: ComponentInteraction, work: () => Promise<V2Payload>): Promise<void> {
+  await interaction.deferUpdate();
+  const payload = await work();
+  await interaction.editReply({ ...payload, attachments: [] });
+  const replayId = replayIdOf(payload);
+  if (replayId) scheduleEvolutionStill(replayId, payload, (still) => interaction.editReply(still));
 }
 
 export const bagSelectMenu = defineButton({
@@ -25,7 +38,7 @@ export const useButton = defineButton({
   prefix: "use",
   async execute(interaction, [userId, item, slot, moveIndex], container) {
     if (!(await ownerOnly(interaction, userId))) return;
-    await interaction.update({ ...(await useItemFromBag(container, userId!, item!, Number(slot), moveIndex === undefined ? undefined : Number(moveIndex))), attachments: [] });
+    await respond(interaction, () => useItemFromBag(container, userId!, item!, Number(slot), moveIndex === undefined ? undefined : Number(moveIndex)));
   },
 });
 
@@ -45,7 +58,7 @@ export const useSelectMenu = defineButton({
     if (!(await ownerOnly(interaction, userId)) || !interaction.isStringSelectMenu()) return;
     const [slot] = interaction.values;
     if (slot === undefined) return;
-    await interaction.update({ ...(await useItemFromBag(container, userId!, item!, Number(slot))), attachments: [] });
+    await respond(interaction, () => useItemFromBag(container, userId!, item!, Number(slot)));
   },
 });
 
@@ -53,7 +66,7 @@ export const learnButton = defineButton({
   prefix: "learn",
   async execute(interaction, [userId, pokemonId, slot], container) {
     if (!(await ownerOnly(interaction, userId))) return;
-    await interaction.update(await decideMove(container, userId!, Number(pokemonId), Number(slot)));
+    await respond(interaction, () => decideMove(container, userId!, Number(pokemonId), Number(slot)));
   },
 });
 
@@ -61,7 +74,26 @@ export const evolveButton = defineButton({
   prefix: "evo",
   async execute(interaction, [userId, pokemonId, answer], container) {
     if (!(await ownerOnly(interaction, userId))) return;
-    await interaction.update(await decideEvolution(container, userId!, Number(pokemonId), answer === "yes"));
+    await respond(interaction, () => decideEvolution(container, userId!, Number(pokemonId), answer === "yes"));
+  },
+});
+
+/** ▶️ Rever a evolução: o card volta para o GIF e, no fim, para a imagem parada de novo. */
+export const evolutionReplayButton = defineButton({
+  prefix: "evorep",
+  async execute(interaction, [replayId]) {
+    const replay = evolutionReplay(replayId!);
+    if (replay && !replay.users.includes(interaction.user.id)) {
+      await interaction.reply({ ...errorNotice("Essa evolução não é sua."), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+      return;
+    }
+    if (!replay) {
+      await interaction.reply({ ...errorNotice("Essa animação não está mais disponível."), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+      return;
+    }
+    replay.version = bumpEvolutionCard(replay.key);
+    await interaction.update({ ...replay.animated, attachments: [] });
+    scheduleEvolutionStill(replayId!, replay.animated, (still) => interaction.editReply(still));
   },
 });
 
@@ -94,6 +126,9 @@ export default defineCommand({
       await message.reply(errorNotice(`O Professor Oak avisa: não é hora de usar **${item.displayName}**!`));
       return;
     }
-    await message.reply(hasSlot ? await useItemFromBag(container, trainer.userId, item.name, last - 1) : await partyPicker(container, trainer.userId, item.name, 0, message.guildId));
+    const payload = hasSlot ? await useItemFromBag(container, trainer.userId, item.name, last - 1) : await partyPicker(container, trainer.userId, item.name, 0, message.guildId);
+    const sent = await message.reply(payload);
+    const replayId = replayIdOf(payload);
+    if (replayId) scheduleEvolutionStill(replayId, payload, (still) => sent.edit(still));
   },
 });

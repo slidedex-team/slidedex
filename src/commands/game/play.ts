@@ -11,6 +11,8 @@ import { buildScreen, frameGroup, itemNameOf, openSession, PREFIX, saveSession, 
 import { mapLabel } from "../../modules/campaign/world.js";
 import { premierBallBonus } from "../../modules/shop/catalog.js";
 import { errorNotice, type V2Payload } from "../../modules/ui/v2.js";
+import { nextBattleEvolution } from "../../modules/evolution/afterBattle.js";
+import { currentHour, startBattleEvolution } from "../../modules/items/itemFlow.js";
 import { cryptoRng } from "../../domain/pokemon/rng.js";
 
 const ephemeral = (payload: V2Payload) => ({ ...payload, flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral }) as const;
@@ -151,6 +153,13 @@ async function handleAfterBattle(session: Session, interaction: ComponentInterac
   await expireIfIdle(container, userId);
   if (await container.battles.get(userId)) {
     await interaction.reply(ephemeral(errorNotice("A batalha ainda não acabou.")));
+    return;
+  }
+  // TryEvolvePokemon: quem subiu de nível numa vitória evolui antes de voltar para o mapa
+  const evolution = await nextBattleEvolution(container, userId, currentHour());
+  if (evolution) {
+    await interaction.deferUpdate();
+    await interaction.editReply({ ...(await startBattleEvolution(container, userId, evolution.owned, evolution.evolution)), attachments: [] });
     return;
   }
   const result = state.battleResult;

@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, isNotNull, isNull } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import type { Gender } from "../../domain/personality.js";
 import type { MajorStatus, PokemonInstance } from "../../domain/pokemon/types.js";
 import type { SpriteVersionGroup } from "../../domain/games.js";
@@ -120,6 +120,25 @@ export class PokemonRepository {
       for (const [slot, id] of ids.entries()) {
         await tx.update(pokemon).set({ partySlot: slot }).where(and(eq(pokemon.id, id), eq(pokemon.ownerId, ownerId)));
       }
+    });
+  }
+
+  /**
+   * Troca: cada Pokémon vai para o outro dono, na vaga da equipe do que ele mandou (como o SWAP do jogo).
+   * Confere dentro da transação que os dois ainda são dos donos e estão na equipe.
+   */
+  async trade(
+    first: { id: number; ownerId: string; newIndex: number; data: PokemonInstance },
+    second: { id: number; ownerId: string; newIndex: number; data: PokemonInstance },
+  ): Promise<boolean> {
+    return this.db.transaction(async (tx) => {
+      const rows = await tx.query.pokemon.findMany({ where: inArray(pokemon.id, [first.id, second.id]) });
+      const a = rows.find((row) => row.id === first.id);
+      const b = rows.find((row) => row.id === second.id);
+      if (!a || !b || a.ownerId !== first.ownerId || b.ownerId !== second.ownerId || a.partySlot === null || b.partySlot === null) return false;
+      await tx.update(pokemon).set({ ...first.data, ownerId: second.ownerId, index: first.newIndex, partySlot: b.partySlot }).where(eq(pokemon.id, first.id));
+      await tx.update(pokemon).set({ ...second.data, ownerId: first.ownerId, index: second.newIndex, partySlot: a.partySlot }).where(eq(pokemon.id, second.id));
+      return true;
     });
   }
 

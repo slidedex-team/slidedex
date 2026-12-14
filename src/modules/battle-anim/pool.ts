@@ -1,7 +1,7 @@
 import { availableParallelism } from "node:os";
 import { Worker } from "node:worker_threads";
 import { gifContainer } from "./gif.js";
-import { renderSequenceBody, type AnimationStep } from "./index.js";
+import { renderSequenceBody, type SequenceStep } from "./index.js";
 import type { WorkerJob, WorkerReply } from "./worker.js";
 
 /**
@@ -79,10 +79,10 @@ function post(slot: Slot, job: WorkerJob): Promise<Buffer> {
  * Cada golpe ou animação geral começa um pedaço; o que vem depois dele (barra de HP, desmaio, mensagens, parada
  * final) vai junto, porque é curto e depende da cena que o golpe deixou.
  */
-function chunkSteps(steps: AnimationStep[]): AnimationStep[][] {
-  const chunks: AnimationStep[][] = [];
+function chunkSteps(steps: SequenceStep[]): SequenceStep[][] {
+  const chunks: SequenceStep[][] = [];
   for (const step of steps) {
-    if (step.kind === "move" || step.kind === "general" || step.kind === "send-out" || step.kind === "intro-slide" || !chunks.length) chunks.push([step]);
+    if (step.kind === "move" || step.kind === "general" || step.kind === "send-out" || step.kind === "intro-slide" || step.kind === "evolution" || !chunks.length) chunks.push([step]);
     else chunks[chunks.length - 1]!.push(step);
   }
   return chunks;
@@ -100,7 +100,7 @@ export function warmBattleAnimations(): Promise<void> {
 }
 
 /** Sequência inteira (um turno) como GIF, com os passos animados em paralelo nas threads. */
-export async function renderSequenceOffThread(steps: AnimationStep[], options: { scale?: number; frameStep?: number; maxFrames?: number; loop?: number }): Promise<Buffer> {
+export async function renderSequenceOffThread(steps: SequenceStep[], options: { scale?: number; frameStep?: number; maxFrames?: number; loop?: number }): Promise<Buffer> {
   const { loop, ...rest } = options;
   const scale = Math.max(1, Math.floor(rest.scale ?? 3));
   const bodies = await Promise.all(

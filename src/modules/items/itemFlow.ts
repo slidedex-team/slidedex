@@ -13,6 +13,7 @@ import { DEFAULT_REGION, REGIONS } from "../../domain/games.js";
 import { battleRenderVersionGroup } from "../battle-render/index.js";
 import { renderPartyScreen } from "../party-render/index.js";
 import { attachment, COLORS, componentEmoji, gallery, text, v2, type V2Payload } from "../ui/v2.js";
+import { bumpEvolutionCard, newReplayId, renderEvolutionClip, replayButton, storeEvolutionReplay } from "../evolution/evolutionClip.js";
 
 interface PendingFlow {
   userId: string;
@@ -20,6 +21,10 @@ interface PendingFlow {
   evolution: PendingEvolution | null;
   shedinjaFrom: number | null;
   expiresAt: number;
+  /** evolução que acabou de acontecer: o próximo card leva o GIF da tela de evolução */
+  evolved?: { before: PokemonInstance; after: PokemonInstance } | null;
+  /** evolução depois de uma batalha: o card final volta para o jogo com "Continuar" */
+  afterBattle?: boolean;
 }
 
 const FLOW_TTL_MS = 15 * 60_000;
@@ -77,10 +82,30 @@ export function itemMessage(container: Container, name: string, message: ItemMes
   }
 }
 
-function card(lines: string[], color: number = COLORS.success, rows: ActionRowBuilder<MessageActionRowComponentBuilder>[] = []): V2Payload {
-  const container = new ContainerBuilder().setAccentColor(color).addTextDisplayComponents(text(...lines));
+function card(lines: string[], color: number = COLORS.success, rows: ActionRowBuilder<MessageActionRowComponentBuilder>[] = [], image?: ReturnType<typeof attachment>): V2Payload {
+  const container = new ContainerBuilder().setAccentColor(color);
+  if (image) container.addMediaGalleryComponents(gallery({ url: image.url, description: "Evolução" }));
+  container.addTextDisplayComponents(text(...lines));
   for (const row of rows) container.addActionRowComponents(row);
-  return v2(container);
+  return v2(container, image ? [image.file] : []);
+}
+
+/**
+ * Card do fluxo (golpes, evolução, Shedinja). Logo depois de uma evolução ele vem com o GIF da tela de evolução; a
+ * versão parada (último quadro e botão de rever) fica guardada para a troca quando o GIF acabar.
+ */
+async function present(container: Container, flow: PendingFlow, lines: string[], color: number = COLORS.success, rows: ActionRowBuilder<MessageActionRowComponentBuilder>[] = []): Promise<V2Payload> {
+  bumpEvolutionCard(flow.userId);
+  if (flow.afterBattle && !rows.length) rows = [new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(new ButtonBuilder().setCustomId(customId("jg", flow.userId, "after")).setLabel("Continuar").setEmoji("▶️").setStyle(ButtonStyle.Primary))];
+  const evolved = flow.evolved;
+  flow.evolved = null;
+  const clip = evolved ? await renderEvolutionClip(container, evolved.before, evolved.after) : undefined;
+  if (!clip) return card(lines, color, rows);
+  const replayId = newReplayId();
+  const animated = card(lines, color, rows, attachment(clip.gif, "evolucao.gif"));
+  const still = card(lines, color, [...rows, replayButton(replayId)], attachment(clip.png, "evolucao.png"));
+  storeEvolutionReplay(replayId, { key: flow.userId, users: [flow.userId], animated, still, durationMs: clip.durationMs, bytes: clip.gif.length });
+  return animated;
 }
 
 function partyMemberLine(container: Container, data: PokemonInstance): string {
@@ -188,6 +213,7 @@ async function applyEvolution(container: Container, owned: OwnedPokemon, evoluti
   const before = pokemonName(container, owned.data);
   const result = evolvePokemon(container.gameData, owned.data, { species: evolution.species });
   await container.pokemon.update(owned.id, result.pokemon);
+  flow.evolved = { before: owned.data, after: result.pokemon };
   const target = container.gameData.species(result.to)!;
   lines.push(`🎉 Parabéns! Seu **${before}** evoluiu para ${container.emojis.pokemon(result.to)} **${target.displayName}**!`);
   const after = pokemonName(container, result.pokemon);
@@ -202,7 +228,7 @@ async function continueFlow(container: Container, pokemonId: number, lines: stri
     const owned = await container.pokemon.findById(pokemonId);
     if (!owned) {
       flows.delete(pokemonId);
-      return card(lines);
+      return present(container, flow, lines);
     }
     const name = pokemonName(container, owned.data);
 
@@ -222,7 +248,9 @@ async function continueFlow(container: Container, pokemonId: number, lines: stri
       const skip = new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
         new ButtonBuilder().setCustomId(customId("learn", flow.userId, pokemonId, -1)).setLabel(`Não aprender ${moveName(container, move)}`.slice(0, 80)).setStyle(ButtonStyle.Danger).setEmoji(componentEmoji(moveTypeEmoji(container, move))!),
       );
-      return card(
+      return present(
+        container,
+        flow,
         [...lines, "", `**${name}** está tentando aprender **${moveName(container, move)}**, mas já conhece quatro golpes. Esquecer qual golpe?`],
         COLORS.warning,
         [row, skip],
@@ -239,7 +267,7 @@ async function continueFlow(container: Container, pokemonId: number, lines: stri
         new ButtonBuilder().setCustomId(customId("evo", flow.userId, pokemonId, "yes")).setLabel("Evoluir").setStyle(ButtonStyle.Success),
         new ButtonBuilder().setCustomId(customId("evo", flow.userId, pokemonId, "no")).setLabel("Parar (B)").setStyle(ButtonStyle.Secondary),
       );
-      return card([...lines, "", `O quê? **${name}** está evoluindo!`], COLORS.shiny, [row]);
+      return present(container, flow, [...lines, ...(lines.length ? [""] : []), `O quê? **${name}** está evoluindo!`], COLORS.shiny, [row]);
     }
 
     if (flow.shedinjaFrom !== null) {
@@ -254,8 +282,14 @@ async function continueFlow(container: Container, pokemonId: number, lines: stri
     }
 
     flows.delete(pokemonId);
-    return card(lines);
+    return present(container, flow, lines);
   }
+}
+
+/** Evolução por nível depois de uma batalha vencida (TryEvolvePokemon): pergunta como no Rare Candy, dá para parar. */
+export function startBattleEvolution(container: Container, userId: string, owned: OwnedPokemon, evolution: PendingEvolution): Promise<V2Payload> {
+  const flow: PendingFlow = { userId, moves: [], evolution, shedinjaFrom: null, expiresAt: Date.now() + FLOW_TTL_MS, afterBattle: true };
+  return continueFlow(container, owned.id, [], flow);
 }
 
 function takeFlow(userId: string, pokemonId: number): PendingFlow | undefined {

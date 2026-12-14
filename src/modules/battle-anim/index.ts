@@ -31,6 +31,7 @@ import { PARTY_SUMMARY, TRAINER_BACK_CENTER, TRAINER_BACK_MULTI_X, partySummaryB
 import { partySummaryTiles, placeFoeTrainers, trainerFrontCorner, type BallStatus, type SceneTrainer } from "../battle-render/trainer.js";
 import { loadBattleAnimPacks, type BattleAnimPacks } from "./assets.js";
 import { encodeGif, encodeGifFrames, gifContainer } from "./gif.js";
+import { evolutionAnimation, type EvolutionAnimationInput } from "./evolution.js";
 import { BattleAnimMachine, type MachineBattler, type MachineScene } from "./runtime/machine.js";
 import { Unsupported } from "./runtime/memory.js";
 
@@ -387,6 +388,9 @@ export type AnimationStep =
   | LevelUpAnimationInput
   | IntroSlideAnimationInput
   | PartySummaryAnimationInput;
+
+/** Passos que renderSequenceBody aceita: os da batalha e a tela de evolução. */
+export type SequenceStep = AnimationStep | EvolutionAnimationInput;
 
 /**
  * Abertura da batalha (battle_intro.c HandleIntroSlide + BattleIntroSlide1/2/3): a tela abre a partir de uma faixa
@@ -1253,7 +1257,7 @@ export interface RenderedSequence {
  * Vários passos num GIF só (um turno inteiro: golpes, atributos, status), na ordem dada. loop = 1 toca uma vez e
  * para no último quadro; 0 repete para sempre.
  */
-export async function renderAnimationSequence(steps: AnimationStep[], options: RenderAnimationOptions & { loop?: number } = {}): Promise<RenderedSequence> {
+export async function renderAnimationSequence(steps: SequenceStep[], options: RenderAnimationOptions & { loop?: number } = {}): Promise<RenderedSequence> {
   const scale = Math.max(1, Math.floor(options.scale ?? 3));
   const { body, frames, gameFrames, fallbacks } = await renderSequenceBody(steps, options);
   return { gif: gifContainer([body], scale, options.loop ?? 0), frames, gameFrames, fallbacks };
@@ -1263,7 +1267,7 @@ export async function renderAnimationSequence(steps: AnimationStep[], options: R
  * Os quadros dos passos já codificados como blocos de GIF, sem cabeçalho: cada passo de um turno pode rodar numa
  * thread e os pedaços se juntam depois com gifContainer.
  */
-export async function renderSequenceBody(steps: AnimationStep[], options: RenderAnimationOptions = {}): Promise<{ body: Buffer; frames: number; gameFrames: number; fallbacks: (string | null)[] }> {
+export async function renderSequenceBody(steps: SequenceStep[], options: RenderAnimationOptions = {}): Promise<{ body: Buffer; frames: number; gameFrames: number; fallbacks: (string | null)[] }> {
   const frames: RgbaImage[] = [];
   const durations: number[] = [];
   const fallbacks: (string | null)[] = [];
@@ -1274,6 +1278,13 @@ export async function renderSequenceBody(steps: AnimationStep[], options: Render
       frames.push(image);
       durations.push(Math.max(1, step.frames));
       gameFrames += Math.max(1, step.frames);
+      continue;
+    }
+    if (step.kind === "evolution") {
+      const result = await evolutionAnimation(step, options);
+      frames.push(...result.frames);
+      durations.push(...result.durations);
+      gameFrames += result.gameFrames;
       continue;
     }
     if (step.kind === "hp" || step.kind === "faint" || step.kind === "send-out" || step.kind === "exp" || step.kind === "level-up" || step.kind === "intro-slide" || step.kind === "party-summary") {

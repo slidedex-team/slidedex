@@ -15,6 +15,7 @@ import {
   type TrainerVersionGroup,
 } from "../../domain/trainers/index.js";
 import { battleLines, type TextContext } from "./battleText.js";
+import { leveledUp, rememberLevelUps } from "../evolution/afterBattle.js";
 
 /** Dados do bot guardados junto do estado do motor (o JSON do motor preserva campos extras). */
 export interface NpcMeta {
@@ -416,6 +417,8 @@ export async function finalizeNpc(container: Container, row: BattleRow, battle: 
   const meta = npcMeta(row.state);
   const tv = battle.view();
   const party = battle.parties()[row.userId] ?? [];
+  const levelsBefore = await Promise.all(row.partyIds.map(async (id) => (await container.pokemon.findById(id))?.data.level));
+  rememberLevelUps(row.userId, battle.npcResult?.victory ? leveledUp(levelsBefore, party).map((index) => row.partyIds[index]!) : []);
   for (const [index, id] of row.partyIds.entries()) {
     const data = party[index];
     if (data) await container.pokemon.update(id, data);

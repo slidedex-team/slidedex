@@ -1,8 +1,8 @@
 import { parentPort } from "node:worker_threads";
-import { renderSequenceBody, renderMoveAnimation, type AnimationStep } from "./index.js";
+import { renderSequenceBody, renderMoveAnimation, type SequenceStep } from "./index.js";
 
 export type WorkerJob =
-  | { id: number; kind: "steps"; steps: AnimationStep[]; options: { scale?: number; frameStep?: number; maxFrames?: number } }
+  | { id: number; kind: "steps"; steps: SequenceStep[]; options: { scale?: number; frameStep?: number; maxFrames?: number } }
   | { id: number; kind: "warm" };
 
 export type WorkerReply = { id: number; body: Uint8Array } | { id: number; error: string };

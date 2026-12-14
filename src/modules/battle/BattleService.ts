@@ -25,6 +25,7 @@ import {
   type SceneTextbox,
 } from "../battle-render/index.js";
 import { dismissIntro, isNpcState, npcAction, npcMeta, npcBattleView, npcTextContext, restoreNpc, whiteOutLoss, type NpcCardInfo, type NpcCommand, type NpcDoubleInfo } from "./npcBattle.js";
+import { leveledUp, rememberLevelUps } from "../evolution/afterBattle.js";
 import { gifEnding, playbackStartDelay, renderTrainerIntroAnimation, renderTurnAnimation, type TurnAnimationInput } from "./turnAnimation.js";
 import { bagNavRows, bagTextFallback, bagView, type Pocket } from "../trainers/presentBag.js";
 import { renderPartyScreen } from "../party-render/index.js";
@@ -417,6 +418,8 @@ function versionGroupOf(state: string): PokemonInstance["versionGroup"] {
 
 async function finalize(container: Container, row: BattleRow, outcome: BattleOutcome, party: PokemonInstance[], consumed: Record<string, number>, log: string[]): Promise<string[]> {
   const extra: string[] = [];
+  const levelsBefore = await Promise.all(row.partyIds.map(async (id) => (await container.pokemon.findById(id))?.data.level));
+  rememberLevelUps(row.userId, outcome.type === "foe-fainted" ? leveledUp(levelsBefore, party).map((index) => row.partyIds[index]!) : []);
   for (const [index, id] of row.partyIds.entries()) {
     const data = party[index];
     if (data) await container.pokemon.update(id, data);
