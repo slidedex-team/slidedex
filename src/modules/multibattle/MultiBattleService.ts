@@ -7,7 +7,8 @@ import { BattleError, TrainerBattle, type BattleRequest, type PositionView, type
 import type { BattlerId, FieldEvent } from "../../domain/battle/types.js";
 import { DEFAULT_REGION, REGIONS, type SpriteVersionGroup } from "../../domain/games.js";
 import { battleLines, formatBattleLog, type TextContext } from "../battle/battleText.js";
-import { gifEnding, renderTurnAnimation } from "../battle/turnAnimation.js";
+import { gifEnding, renderTurnAnimation, type TurnAnimationInput } from "../battle/turnAnimation.js";
+import { partyBallStatus, type BallStatus } from "../battle-render/trainer.js";
 import { hpBar, hpOf, partyScreenMon, STATUS_LABELS } from "../trainers/presentParty.js";
 import { renderPartyScreen } from "../party-render/index.js";
 import { battleRenderVersionGroup } from "../battle-render/index.js";
@@ -221,7 +222,7 @@ export function textContext(battle: TeamBattleRow, view: TrainerBattleView): Tex
   return { playerName: "", foeName: "", partyNames: [], field: { names, trainers, trainerNames } };
 }
 
-export async function startTeamBattle(container: Container, battle: TeamBattleRow): Promise<{ error: string } | { row: TeamBattleRow; battle: TrainerBattle }> {
+export async function startTeamBattle(container: Container, battle: TeamBattleRow): Promise<{ error: string } | { row: TeamBattleRow; battle: TrainerBattle; turn: TeamTurn }> {
   const inputs = [];
   for (const player of battle.players) {
     const party = await container.game.party(player.userId);
@@ -240,7 +241,31 @@ export async function startTeamBattle(container: Container, battle: TeamBattleRo
   const log = battleLines(container, result.events, textContext(battle, result.view));
   const updated: TeamBattleRow = { ...battle, status: "active", state: engine.serialize(), log, updatedAt: new Date() };
   await container.teamBattles.save(updated);
-  return { row: updated, battle: engine };
+  return { row: updated, battle: engine, turn: { before: updated.state!, events: result.events } };
+}
+
+/**
+ * Abertura da multi como no Cable Club: o jogador (x 32) e o parceiro (x 90) de costas, os dois rivais de frente
+ * (Red/Leaf no FRLG, Brendan/May no Emerald, como LinkOpponentHandleDrawTrainerPic) e as barras de Poké Balls com
+ * os 3 de cada um, sem compactar (BATTLE_TYPE_MULTI).
+ */
+export async function teamIntro(container: Container, battle: TeamBattleRow, view: TrainerBattleView): Promise<NonNullable<TurnAnimationInput["intro"]>> {
+  const kanto = battle.versionGroup === "firered-leafgreen";
+  const female = async (id: string | undefined) => !!id && (await container.trainers.find(id))?.gender === "female";
+  const at = (position: BattlerId) => view.trainers.find((trainer) => trainer.positions.includes(position));
+  const back = async (position: BattlerId) => ((await female(at(position)?.id)) ? (kanto ? "leaf" : "may") : kanto ? "red" : "brendan");
+  const balls = (position: BattlerId): BallStatus[] => {
+    const party = (at(position)?.party ?? []).map((member) => partyBallStatus({ hp: member.fainted ? 0 : (member.hp ?? 1), status: member.status }));
+    return Array.from({ length: PICKS }, (_, i) => party[i] ?? "empty");
+  };
+  return {
+    back: await back("player"),
+    partner: await back("player2"),
+    // B_POSITION_OPPONENT_LEFT (x 200) e B_POSITION_OPPONENT_RIGHT (x 152), na ordem de placeFoeTrainers
+    fronts: [{ pic: await back("foe") }, { pic: await back("foe2") }],
+    partyStatus: { player: [...balls("player"), ...balls("player2")], foe: [...balls("foe"), ...balls("foe2")] },
+    slide: true,
+  };
 }
 
 export function restoreTeamBattle(container: Container, battle: TeamBattleRow): TrainerBattle {
@@ -290,7 +315,7 @@ export interface TeamTurnCards {
 }
 
 /** Mensagem pública depois de um turno: primeiro o GIF com tudo o que aconteceu, depois a imagem parada. */
-export async function teamTurnCards(container: Container, battle: TeamBattleRow, engine: TrainerBattle, turn?: TeamTurn): Promise<TeamTurnCards> {
+export async function teamTurnCards(container: Container, battle: TeamBattleRow, engine: TrainerBattle, turn?: TeamTurn, intro?: TurnAnimationInput["intro"]): Promise<TeamTurnCards> {
   const unanimated = async () => ({ animated: await teamBattleCard(container, battle, engine), durationMs: 0, bytes: 0 });
   if (!turn?.events.length) return unanimated();
   const view = engine.view();
@@ -302,6 +327,7 @@ export async function teamTurnCards(container: Container, battle: TeamBattleRow,
     roster: teamScene(container, battle, view, {}, true),
     events: turn.events,
     context: textContext(battle, previous),
+    ...(intro ? { intro } : {}),
   }).catch((error: unknown) => {
     container.logger?.warn("Falha ao animar o turno da batalha multi", error);
     return undefined;

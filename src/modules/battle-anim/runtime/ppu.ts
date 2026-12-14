@@ -127,7 +127,7 @@ export class Ppu {
         if (oy + e.$rgba.height > 256) oy -= 256;
         let ox = e.x & 0x1ff;
         if (ox >= 256) ox -= 512;
-        list.push({ oy, bh: e.$rgba.height, ox, bw: e.$rgba.width, w: 0, h: 0, affine: false, pa: 0, pb: 0, pc: 0, pd: 0, hflip: false, vflip: false, bpp8: false, prio: e.priority, semi: false, window: false, tileNum: 0, palBase: 0, rgba: e.$rgba });
+        list.push({ oy, bh: e.$rgba.height, ox, bw: e.$rgba.width, w: 0, h: 0, affine: false, pa: 0, pb: 0, pc: 0, pd: 0, hflip: false, vflip: false, bpp8: false, prio: e.priority, semi: e.objMode === 1, window: false, tileNum: 0, palBase: 0, rgba: e.$rgba });
         continue;
       }
       const [w, h] = OBJ_SIZES[e.shape & 3]![e.size & 3]!;

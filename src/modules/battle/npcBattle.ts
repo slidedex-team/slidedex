@@ -75,7 +75,7 @@ export function whiteOutLoss(versionGroup: SpriteVersionGroup, money: number, pa
 }
 
 /** Fundo da cena conforme a classe e o lugar do treinador. */
-function backgroundFor(versionGroup: TrainerVersionGroup, trainer: TrainerData): string {
+export function backgroundFor(versionGroup: TrainerVersionGroup, trainer: TrainerData): string {
   const cls = trainer.trainerClass;
   const name = trainer.name.toLowerCase();
   if (versionGroup === "firered-leafgreen") {

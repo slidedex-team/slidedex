@@ -529,7 +529,8 @@ export async function continueIntro(container: Container, userId: string): Promi
   if (!introEvents?.length) return battleCard(container, userId, view, updated.log, options);
   // o treinador sai de cena mandando o Pokémon dele e o jogador joga a bola do primeiro
   const female = (await container.trainers.find(userId))?.gender === "female";
-  const intro = { back: playerBack(versionGroup as SpriteVersionGroup, female), fronts: pic ? [{ pic }] : [] };
+  const partyStatus = npc ? { player: npc.playerBalls.map(partyBallStatus), foe: npc.foeBalls.map(partyBallStatus) } : undefined;
+  const intro = { back: playerBack(versionGroup as SpriteVersionGroup, female), fronts: pic ? [{ pic }] : [], ...(partyStatus ? { partyStatus } : {}) };
   return battleCard(container, userId, view, updated.log, { ...options, turn: { before: updated.state, events: introEvents, intro } });
 }
 

@@ -30,6 +30,9 @@ export const MON_PIC_SIZE = 64;
 // battle_controller_player.c PlayerHandleDrawTrainerPic: x = 80, y = (8 - gTrainerBackPicCoords[id].size) * 4 + 80
 // (size = 8 para todos os treinadores dos dois jogos).
 export const TRAINER_BACK_CENTER = { x: 80, y: 80 } as const;
+// BATTLE_TYPE_MULTI: PlayerHandleDrawTrainerPic e LinkPartnerHandleDrawTrainerPic põem o flanco esquerdo (o jogador) em
+// x = 32 e o direito (o parceiro) em x = 90.
+export const TRAINER_BACK_MULTI_X = { player: 32, player2: 90 } as const;
 
 // battle_controller_opponent.c OpponentHandleDrawTrainerPic (igual em battle_controller_link_opponent.c): pic 64x64
 // do treinador criado em x = 176 e y = (8 - gTrainerFrontPicCoords[pic].size) * 4 + 40. Com BATTLE_TYPE_TWO_OPPONENTS

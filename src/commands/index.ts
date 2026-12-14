@@ -4,7 +4,7 @@ import { starterButton } from "../modules/trainers/starters.js";
 import config from "./admin/config.js";
 import forceSpawn from "./admin/forceSpawn.js";
 import give from "./admin/give.js";
-import npc from "./admin/npc.js";
+import npc, { npcSpawnButton } from "./admin/npc.js";
 import bag, { bagButton } from "./bag/bag.js";
 import battle, { battleButton, battleItemSelect, battleStartButton } from "./battle/battle.js";
 import multi, { multiBattleButton } from "./battle/multi.js";
@@ -45,5 +45,5 @@ export function buildCommands(): Command[] {
 }
 
 export function buildButtons(): ButtonHandler[] {
-  return [registerGenderButton, clockButton, trainerCardButton, summaryButton, partyButton, starterButton, pokemonListButton, bagButton, battleStartButton, battleButton, battleItemSelect, multiBattleButton, bagSelectMenu, useButton, useCursorButton, useSelectMenu, learnButton, evolveButton];
+  return [registerGenderButton, clockButton, trainerCardButton, summaryButton, partyButton, starterButton, pokemonListButton, bagButton, battleStartButton, battleButton, battleItemSelect, multiBattleButton, bagSelectMenu, useButton, useCursorButton, useSelectMenu, learnButton, evolveButton, npcSpawnButton];
 }

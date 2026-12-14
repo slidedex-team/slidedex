@@ -21,10 +21,12 @@ import {
   startTeamBattle,
   teamAction,
   teamBattleCard,
+  teamIntro,
   teamTurnCards,
   teamVersionGroup,
   type ControllerMenu,
   type TeamAction,
+  type TeamTurnCards,
 } from "../../modules/multibattle/MultiBattleService.js";
 import { errorNotice, notice, type V2Payload } from "../../modules/ui/v2.js";
 
@@ -102,7 +104,9 @@ async function lobbyInteraction(interaction: ComponentInteraction, container: Co
         return;
       }
       await interaction.update({ ...notice("✅ A batalha começou! Use **Escolher ação** na mensagem da batalha."), attachments: [] });
-      await editPublic(interaction, container, started.row, await teamBattleCard(container, started.row, started.battle));
+      // a abertura do Cable Club: os quatro treinadores entram, as Poké Balls aparecem e cada um manda o primeiro
+      const intro = await teamIntro(container, started.row, restoreTeamBattle(container, started.row).view());
+      await showTurn(interaction, container, started.row, await teamTurnCards(container, started.row, started.battle, started.turn, intro), false);
       return;
     }
     case "leave": {
@@ -164,17 +168,20 @@ async function battleInteraction(interaction: ComponentInteraction, container: C
   const result = await teamAction(container, battle, userId, action);
   await reply(interaction, await controllerCard(container, result.row, result.battle, userId, { kind: "main" }, result.notice));
   if (!result.changed) return;
-  const cards = await teamTurnCards(container, result.row, result.battle, result.turn);
-  await editPublic(interaction, container, result.row, cards.animated);
+  await showTurn(interaction, container, result.row, await teamTurnCards(container, result.row, result.battle, result.turn), result.finished);
+}
+
+/** Mostra o GIF na mensagem pública e, quando ele acaba, o último quadro parado (se ninguém mexeu nela antes). */
+async function showTurn(interaction: ComponentInteraction, container: Container, row: TeamBattleRow, cards: TeamTurnCards, finished: boolean): Promise<void> {
+  await editPublic(interaction, container, row, cards.animated);
   const still = cards.still;
   if (!still) return;
-  // quando o GIF do turno acaba, a mensagem fica com o último quadro parado (se ninguém mexeu nela antes)
-  const version = publicVersions.get(battle.id);
+  const version = publicVersions.get(row.id);
   setTimeout(() => {
-    void withBattleLock(lockKey(battle.id), async () => {
-      if (publicVersions.get(battle.id) !== version) return;
-      await editPublic(interaction, container, result.row, still);
-      if (result.finished) publicVersions.delete(battle.id);
+    void withBattleLock(lockKey(row.id), async () => {
+      if (publicVersions.get(row.id) !== version) return;
+      await editPublic(interaction, container, row, still);
+      if (finished) publicVersions.delete(row.id);
     });
   }, cards.durationMs + playbackStartDelay(cards.bytes)).unref();
 }

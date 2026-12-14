@@ -105,3 +105,48 @@ test("mensagens com animação: Wrap no fim do turno, Wish, Ingrain e paixão", 
   assert.deepEqual(kinds(steps), ["general:TurnTrap", "general:WishHeal", "general:IngrainHeal", "general:status", "still", "still"]);
   assert.equal((steps[0] as Extract<AnimationStep, { kind: "general" }>).animation.kind === "general" && (steps[0] as { animation: { arg?: number } }).animation.arg, container.gameData.move("wrap")!.id);
 });
+
+test("abertura contra treinador: cada treinador joga a bola e a barra de Poké Balls do lado dele sai junto", () => {
+  const trainerScene: BattleScene = { ...scene, wild: false };
+  const events: FieldEvent[] = [
+    { type: "send-out", side: "foe", partyIndex: 0, name: "Pidgey" },
+    { type: "send-out", side: "player", partyIndex: 0, name: "Charmander" },
+  ];
+  const partyStatus = { player: ["healthy", "fainted"] as const, foe: ["healthy"] as const };
+  const steps = turnAnimationSteps({ container, before: trainerScene, after: trainerScene, roster: trainerScene, events, context, intro: { back: "red", fronts: [{ pic: "leader-brock" }], partyStatus: { player: [...partyStatus.player], foe: [...partyStatus.foe] } } });
+  const sends = steps.filter((step): step is Extract<AnimationStep, { kind: "send-out" }> => step.kind === "send-out");
+  assert.deepEqual(sends.map((step) => step.summary), [
+    { side: "foe", statuses: ["healthy"] },
+    { side: "player", statuses: ["healthy", "fainted"] },
+  ]);
+  // a barra do jogador continua na cena enquanto o oponente manda o dele
+  assert.deepEqual((sends[0]!.scene as BattleScene).partyStatus, { player: ["healthy", "fainted"], foe: null });
+  assert.deepEqual((sends[1]!.scene as BattleScene).partyStatus, { player: null, foe: null });
+});
+
+test("abertura da multi: cortina, barras entrando, mensagem e os dois de cada lado jogando juntos", () => {
+  const mon = (name: string, partyIndex = 0) => ({ species: 25, name, level: 10, gender: "male" as const, hp: 30, maxHp: 30, status: null, shiny: false, partyIndex });
+  const double = { versionGroup: "emerald" as const, environment: "link", mons: { player: mon("A"), player2: mon("B"), foe: mon("C"), foe2: mon("D") } };
+  const events: FieldEvent[] = [
+    { type: "message", key: "trainer-battle-start", params: { format: "multi", player: "Ana & Bia", foe: "Caio & Davi" } },
+    { type: "send-out", side: "foe", partyIndex: 0, name: "C" },
+    { type: "send-out", side: "foe2", partyIndex: 0, name: "D" },
+    { type: "send-out", side: "player", partyIndex: 0, name: "A" },
+    { type: "send-out", side: "player2", partyIndex: 0, name: "B" },
+  ];
+  const balls = ["healthy", "healthy", "empty", "healthy", "empty", "empty"] as const;
+  const intro = { back: "brendan", partner: "may", fronts: [{ pic: "brendan" }, { pic: "may" }], partyStatus: { player: [...balls], foe: [...balls] }, slide: true };
+  const steps = turnAnimationSteps({ container, before: double, after: double, roster: double, events, context, intro });
+  assert.deepEqual(kinds(steps), ["intro-slide", "party-summary", "still", "send-out", "send-out", "still"]);
+  const slide = steps[0] as Extract<AnimationStep, { kind: "intro-slide" }>;
+  assert.equal(slide.partnerBack, "may");
+  assert.equal(slide.fronts?.length, 2);
+  const summary = steps[1] as Extract<AnimationStep, { kind: "party-summary" }>;
+  assert.deepEqual(summary.summaries.map((entry) => [entry.side, entry.multi]), [["foe", true], ["player", true]]);
+  const message = steps[2]!.scene.textbox;
+  assert.deepEqual(message, { mode: "message", text: "Caio & Davi querem batalhar!" });
+  const players = steps[4] as Extract<AnimationStep, { kind: "send-out" }>;
+  assert.deepEqual(players.trainer, { back: "brendan", partnerBack: "may" });
+  assert.equal(players.partner, "player2");
+  assert.equal(players.summary?.multi, true);
+});

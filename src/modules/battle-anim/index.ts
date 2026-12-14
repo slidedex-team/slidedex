@@ -12,7 +12,7 @@ import { paths } from "../../shared/paths.js";
 import type { BattleRenderVersionGroup } from "../battle-render/assets.js";
 import type { DoubleBattleScene, DoubleScenePosition } from "../battle-render/double.js";
 import { renderDoublesHealthbox, renderOpponentHealthbox, renderPlayerHealthbox, type RenderContext } from "../battle-render/healthbox.js";
-import type { RgbaImage } from "../battle-render/image.js";
+import { blit, createImage, flipHorizontal, type RgbaImage } from "../battle-render/image.js";
 import {
   composeBattleScene,
   createRenderContext,
@@ -27,8 +27,8 @@ import {
   type SceneTextbox,
 } from "../battle-render/scene.js";
 import { composeDoubleBattleScene } from "../battle-render/double.js";
-import { TRAINER_BACK_CENTER } from "../battle-render/layout.js";
-import { placeFoeTrainers, trainerFrontCorner, type SceneTrainer } from "../battle-render/trainer.js";
+import { PARTY_SUMMARY, TRAINER_BACK_CENTER, TRAINER_BACK_MULTI_X, partySummaryBallCorner, partySummaryBarRect } from "../battle-render/layout.js";
+import { partySummaryTiles, placeFoeTrainers, trainerFrontCorner, type BallStatus, type SceneTrainer } from "../battle-render/trainer.js";
 import { loadBattleAnimPacks, type BattleAnimPacks } from "./assets.js";
 import { encodeGif, encodeGifFrames, gifContainer } from "./gif.js";
 import { BattleAnimMachine, type MachineBattler, type MachineScene } from "./runtime/machine.js";
@@ -385,7 +385,8 @@ export type AnimationStep =
   | SendOutAnimationInput
   | ExpAnimationInput
   | LevelUpAnimationInput
-  | IntroSlideAnimationInput;
+  | IntroSlideAnimationInput
+  | PartySummaryAnimationInput;
 
 /**
  * Abertura da batalha (battle_intro.c HandleIntroSlide + BattleIntroSlide1/2/3): a tela abre a partir de uma faixa
@@ -398,6 +399,8 @@ export interface IntroSlideAnimationInput {
   scene: BattleScene | DoubleBattleScene;
   /** treinador de costas do jogador (PlayerHandleDrawTrainerPic) */
   back: string;
+  /** batalha multi: o parceiro de costas (LinkPartnerHandleDrawTrainerPic); o jogador vai para x 32 e ele para x 90 */
+  partnerBack?: string;
   /** treinadores do oponente (OpponentHandleDrawTrainerPic); sem eles, os Pokémon da cena são selvagens */
   fronts?: SceneTrainer[];
 }
@@ -416,9 +419,11 @@ export interface SendOutAnimationInput {
    * Abertura: o treinador sai de cena enquanto a bola é jogada. back = id do treinador de costas (o jogador,
    * PlayerHandleIntroTrainerBallThrow); fronts = pics do oponente (OpponentHandleIntroTrainerBallThrow).
    */
-  trainer?: { back: string } | { fronts: SceneTrainer[] };
+  trainer?: { back: string; partnerBack?: string } | { fronts: SceneTrainer[] };
   /** Pokémon selvagem já em campo: só a healthbox entra (SpriteCB_WildMonShowHealthbox) */
   healthboxOnly?: boolean;
+  /** abertura contra treinador: a barra de Poké Balls desse lado sai enquanto o treinador joga a bola */
+  summary?: PartySummaryInput;
 }
 
 /** Barra de EXP do Pokémon do jogador (batalha simples) indo de from até to, em EXP total dentro do nível de scene.player.exp. */
@@ -640,6 +645,9 @@ const REG_WINOUT = 0x4a;
 const REG_BLDCNT = 0x50;
 const REG_BLDALPHA = 0x52;
 const REG_BLDY = 0x54;
+/** BLDCNT_TGT2_ALL e BLDCNT_EFFECT_BLEND */
+const BLDCNT_TGT2_ALL = 0x3f00;
+const BLDCNT_EFFECT_BLEND = 0x40;
 /** BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_BG3 | BLDCNT_TGT2_OBJ */
 const INTRO_BLEND = 0x02 | 0x40 | 0x800 | 0x1000;
 /** REG_ADDR_BG3HOFS e SCANLINE_EFFECT_DMACNT_16BIT (sIntroScanlineParams16Bit) */
@@ -671,11 +679,18 @@ async function introSlideAnimation(step: IntroSlideAnimationInput, options: Rend
   const slide = INTRO_SLIDE[terrain] ?? 3;
   // os treinadores entram como sprites, então saem da cena (e a barra de Poké Balls só aparece depois)
   const trainers: { image: RgbaImage; x: number; y: number; speed: number }[] = [];
-  const sheet = ctx.set.trainerBacks[step.back];
-  if (sheet) {
-    // PlayerHandleDrawTrainerPic: x2 = DISPLAY_WIDTH, data[0] = -2
+  const backs: [string, number][] = step.partnerBack
+    ? [
+        [step.back, TRAINER_BACK_MULTI_X.player],
+        [step.partnerBack, TRAINER_BACK_MULTI_X.player2],
+      ]
+    : [[step.back, TRAINER_BACK_CENTER.x]];
+  for (const [id, x] of backs) {
+    const sheet = ctx.set.trainerBacks[id];
+    if (!sheet) continue;
+    // PlayerHandleDrawTrainerPic / LinkPartnerHandleDrawTrainerPic: x2 = DISPLAY_WIDTH, data[0] = -2
     const image = await sheetFrame(ctx, sheet.file, sheet.frameWidth, sheet.frameHeight, 0);
-    trainers.push({ image, x: TRAINER_BACK_CENTER.x - sheet.frameWidth / 2, y: TRAINER_BACK_CENTER.y - sheet.frameHeight / 2, speed: -2 });
+    trainers.push({ image, x: x - sheet.frameWidth / 2, y: TRAINER_BACK_CENTER.y - sheet.frameHeight / 2, speed: -2 });
   }
   for (const placed of placeFoeTrainers(step.fronts ?? [])) {
     const file = ctx.set.trainerFronts[placed.trainer.pic];
@@ -686,7 +701,7 @@ async function introSlideAnimation(step: IntroSlideAnimationInput, options: Rend
     trainers.push({ image, x: corner.x, y: corner.y, speed: 2 });
   }
   const scene: BattleScene | DoubleBattleScene = isDouble(step.scene)
-    ? { ...step.scene, mons: step.fronts ? {} : { foe: step.scene.mons.foe ?? null, foe2: step.scene.mons.foe2 ?? null }, playerTrainer: null, foeTrainers: null, partyStatus: null }
+    ? { ...step.scene, mons: step.fronts ? {} : { foe: step.scene.mons.foe ?? null, foe2: step.scene.mons.foe2 ?? null }, playerTrainer: null, partnerTrainer: null, foeTrainers: null, partyStatus: null }
     : { ...step.scene, player: null, ...(step.fronts ? { foe: null } : {}), playerTrainer: null, foeTrainer: null, partyStatus: null, healthboxes: { player: false, foe: false } };
   return playScripted(scene, options, (machine) => {
     const { R, G, S } = machine;
@@ -825,6 +840,156 @@ async function introSlideAnimation(step: IntroSlideAnimationInput, options: Rend
   });
 }
 
+/** Barra de Poké Balls de um lado (battle_interface.c CreatePartyStatusSummarySprites). */
+export interface PartySummaryInput {
+  side: "player" | "foe";
+  statuses: BallStatus[];
+  /** dois treinadores no lado do oponente (BATTLE_TYPE_MULTI na ordem das bolas) */
+  multi?: boolean;
+}
+
+/**
+ * Barras entrando (CreatePartyStatusSummarySprites com isBattleStart): a cena já traz a mensagem do desafio e as
+ * barras entram como sprites (SpriteCB_PartySummaryBar e SpriteCB_PartySummaryBall_OnBattleStart).
+ */
+export interface PartySummaryAnimationInput {
+  kind: "party-summary";
+  scene: BattleScene | DoubleBattleScene;
+  summaries: PartySummaryInput[];
+}
+
+type SummarySprite = { x: number; x2: number; data: number[]; invisible: number; callback: unknown; oam: { objMode: number } };
+
+interface SummarySprites {
+  opponent: boolean;
+  bar: SummarySprite;
+  /** na ordem de ballIconSpritesIds */
+  balls: SummarySprite[];
+}
+
+/** A barra e as bolas como sprites, nas posições de drawPartySummary (o renderer da imagem parada). */
+async function summarySprites(ctx: RenderContext, machine: BattleAnimMachine, input: PartySummaryInput): Promise<SummarySprites> {
+  const { bar, balls } = ctx.set.partySummary;
+  const y = PARTY_SUMMARY[input.side].y;
+  const rect = partySummaryBarRect(input.side, y);
+  const barImage = await ctx.assets.image(bar);
+  const strip = await ctx.assets.image(balls.file);
+  const size = PARTY_SUMMARY.ballSize;
+  const sprite = (image: RgbaImage, x: number, y: number) => machine.G.gSprites[machine.imageSprite(image, x, y)] as SummarySprite;
+  return {
+    opponent: input.side === "foe",
+    bar: sprite(rect.flip ? flipHorizontal(barImage) : barImage, rect.x, rect.y),
+    balls: partySummaryTiles(input.statuses, input.side, ctx.versionGroup, input.multi).map((tile, i) => {
+      const ball = createImage(size, size);
+      blit(ball, strip, -tile * size, 0);
+      const at = partySummaryBallCorner(input.side, i, y);
+      return sprite(ball, at.x, at.y);
+    }),
+  };
+}
+
+/** CreatePartyStatusSummarySprites (isBattleStart): a barra desliza 5 px por quadro e as bolas chegam uma a uma. */
+function enterSummary(machine: BattleAnimMachine, sprites: SummarySprites): () => boolean {
+  const { opponent, bar, balls } = sprites;
+  const dummy = machine.S.SpriteCallbackDummy;
+  bar.x2 = opponent ? -100 : 100;
+  const speed = opponent ? 5 : -5;
+  // SpriteCB_PartySummaryBar
+  bar.callback = (self: SummarySprite) => {
+    if (self.x2 !== 0) self.x2 += speed;
+  };
+  balls.forEach((ball, i) => {
+    ball.x2 = opponent ? -120 : 120;
+    let timer = opponent ? (6 - i) * 7 + 10 : i * 7 + 10;
+    let sum = 0;
+    // SpriteCB_PartySummaryBall_OnBattleStart: espera, depois acelera (56/16 px por quadro a mais) até parar no lugar
+    ball.callback = (self: SummarySprite) => {
+      if (timer > 0) {
+        timer--;
+        return;
+      }
+      const step = (sum + 56) & 0xffff;
+      sum = step & 0xfff0;
+      if (opponent) self.x2 = Math.min(0, self.x2 + (step >> 4));
+      else self.x2 = Math.max(0, self.x2 - (step >> 4));
+      if (self.x2 === 0) self.callback = dummy;
+    };
+  });
+  return () => bar.x2 !== 0 || balls.some((ball) => ball.callback !== dummy);
+}
+
+/**
+ * Task_HidePartyStatusSummary na abertura (o treinador joga a bola): as bolas saem uma a uma acelerando, a barra
+ * também, e tudo some em transparência (BLDALPHA 16/0 até 0/16, 1 passo a cada 2 quadros).
+ */
+function exitSummary(machine: BattleAnimMachine, sprites: SummarySprites): () => boolean {
+  const { R, S } = machine;
+  const { opponent, bar, balls } = sprites;
+  R.SetGpuReg(REG_BLDCNT, BLDCNT_TGT2_ALL | BLDCNT_EFFECT_BLEND);
+  R.SetGpuReg(REG_BLDALPHA, 16);
+  for (const sprite of [bar, ...balls]) sprite.oam.objMode = 1;
+  for (let i = 0; i < balls.length; i++) {
+    const ball = balls[opponent ? balls.length - 1 - i : i]!;
+    let timer = 7 * i;
+    let sum = 0;
+    // SpriteCB_PartySummaryBall_Exit
+    ball.callback = (self: SummarySprite) => {
+      if (timer > 0) {
+        timer--;
+        return;
+      }
+      const step = (sum + 56) & 0xffff;
+      sum = step & 0xfff0;
+      self.x2 += opponent ? step >> 4 : -(step >> 4);
+      if (self.x + self.x2 > 248 || self.x + self.x2 < -8) {
+        self.invisible = 1;
+        self.callback = S.SpriteCallbackDummy;
+      }
+    };
+  }
+  // sEnterSpeed /= 2 e SpriteCB_PartySummaryBar_Exit
+  const enter = Math.trunc((opponent ? 5 : -5) / 2);
+  let exit = 0;
+  bar.callback = (self: SummarySprite) => {
+    exit += 32;
+    self.x2 += enter > 0 ? exit >> 4 : -(exit >> 4);
+    exit &= 0xf;
+  };
+  let timer = 0;
+  let weight = 16;
+  let stage = 1;
+  return () => {
+    if (stage === 1) {
+      if (timer++ % 2 === 0 && --weight >= 0) R.SetGpuReg(REG_BLDALPHA, weight | ((16 - weight) << 8));
+      if (weight === 0) stage = 2;
+      return true;
+    }
+    if (stage === 2) {
+      weight--;
+      if (weight === -1) for (const sprite of [bar, ...balls]) sprite.invisible = 1;
+      else if (weight === -3) {
+        R.SetGpuReg(REG_BLDCNT, 0);
+        R.SetGpuReg(REG_BLDALPHA, 0);
+        stage = 3;
+      }
+      return true;
+    }
+    return false;
+  };
+}
+
+async function partySummaryAnimation(step: PartySummaryAnimationInput, options: RenderAnimationOptions): Promise<RunResult> {
+  const ctx = await createRenderContext(options.assets ?? (await loadDefaultBattleAssets()), step.scene.versionGroup);
+  const packs = await loadBattleAnimPacks(step.scene.versionGroup);
+  const scene = { ...step.scene, partyStatus: null };
+  const machine = new BattleAnimMachine(packs, await buildMachineScene(scene, packs, options));
+  machine.versionGroup = step.scene.versionGroup;
+  const entering = await Promise.all(step.summaries.map(async (summary) => enterSummary(machine, await summarySprites(ctx, machine, summary))));
+  machine.S.AnimateSprites();
+  machine.S.BuildOamBuffer();
+  return run(machine, Math.max(1, Math.floor(options.frameStep ?? 2)), options.maxFrames ?? 1200, () => entering.some((busy) => busy()));
+}
+
 /** pokeball.h POKEBALL_PLAYER_SENDOUT / POKEBALL_OPPONENT_SENDOUT */
 const POKEBALL_PLAYER_SENDOUT = 0xff;
 const POKEBALL_OPPONENT_SENDOUT = 0xfe;
@@ -868,14 +1033,24 @@ async function sendOutAnimation(step: SendOutAnimationInput, options: RenderAnim
   const ctx = step.trainer ? await createRenderContext(options.assets ?? (await loadDefaultBattleAssets()), step.scene.versionGroup) : null;
   const trainerImages: { frames: RgbaImage[]; corner: { x: number; y: number }; anim: [number, number][]; shift: number[]; to: number; duration: number }[] = [];
   if (ctx && step.trainer && "back" in step.trainer) {
-    const sheet = ctx.set.trainerBacks[step.trainer.back];
-    if (sheet) {
+    const partnerBack = step.trainer.partnerBack;
+    const backs: [string, number, boolean][] = partnerBack
+      ? [
+          [step.trainer.back, TRAINER_BACK_MULTI_X.player, true],
+          [partnerBack, TRAINER_BACK_MULTI_X.player2, false],
+        ]
+      : [[step.trainer.back, TRAINER_BACK_CENTER.x, true]];
+    for (const [id, x, player] of backs) {
+      const sheet = ctx.set.trainerBacks[id];
+      if (!sheet) continue;
       const count = Math.max(1, Math.round((await ctx.assets.image(sheet.file)).height / sheet.frameHeight));
       const frames = await Promise.all(Array.from({ length: count }, (_, i) => sheetFrame(ctx, sheet.file, sheet.frameWidth, sheet.frameHeight, i)));
-      const anim = throwAnim(step.trainer.back, step.scene.versionGroup);
-      const shift = step.scene.versionGroup === "firered-leafgreen" ? PLAYER_THROW_X.map((x) => x + sheet.frameWidth / 2) : anim.map(() => 0);
-      // PlayerHandleDrawTrainerPic: centro em (80, 80); PlayerHandleIntroTrainerBallThrow leva x a -40 em 50 quadros
-      trainerImages.push({ frames, corner: { x: TRAINER_BACK_CENTER.x - sheet.frameWidth / 2, y: TRAINER_BACK_CENTER.y - sheet.frameHeight / 2 }, anim, shift, to: -40 - TRAINER_BACK_CENTER.x, duration: 50 });
+      const anim = throwAnim(id, step.scene.versionGroup);
+      // PlayerThrowBall_StartAnimLinearTranslation (FRLG) desloca o jogador a cada comando; o parceiro
+      // (LinkPartnerHandleIntroTrainerBallThrow) usa StartAnimLinearTranslation sem esse deslocamento
+      const shift = player && step.scene.versionGroup === "firered-leafgreen" ? PLAYER_THROW_X.map((x) => x + sheet.frameWidth / 2) : anim.map(() => 0);
+      // PlayerHandleDrawTrainerPic: centro em (x, 80); IntroTrainerBallThrow leva x a -40 em 50 quadros
+      trainerImages.push({ frames, corner: { x: x - sheet.frameWidth / 2, y: TRAINER_BACK_CENTER.y - sheet.frameHeight / 2 }, anim, shift, to: -40 - x, duration: 50 });
     }
   } else if (ctx && step.trainer && "fronts" in step.trainer) {
     for (const placed of placeFoeTrainers(step.trainer.fronts)) {
@@ -887,9 +1062,18 @@ async function sendOutAnimation(step: SendOutAnimationInput, options: RenderAnim
     }
   }
   const player = !!step.trainer && "back" in step.trainer;
-  // Task_StartSendOutAnim: o jogador espera 31 quadros com a animação de arremesso; o oponente manda na hora
+  // Task_StartSendOutAnim: o jogador espera 31 quadros com a animação de arremesso, o parceiro da multi 24
+  // (battle_controller_link_partner.c); o oponente manda na hora
   const sendAt = player ? 32 : step.trainer ? 1 : 0;
-  return playScripted(step.scene, options, (machine) => {
+  const partnerSendAt = player && step.trainer && "back" in step.trainer && step.trainer.partnerBack ? 25 : sendAt;
+  const summaryCtx = step.summary ? (ctx ?? (await createRenderContext(options.assets ?? (await loadDefaultBattleAssets()), step.scene.versionGroup))) : null;
+  let summary: SummarySprites | null = null;
+  const packs = await loadBattleAnimPacks(step.scene.versionGroup);
+  const scene = await buildMachineScene(step.scene, packs, options);
+  const machine = new BattleAnimMachine(packs, scene);
+  machine.versionGroup = step.scene.versionGroup;
+  if (summaryCtx && step.summary) summary = await summarySprites(summaryCtx, machine, step.summary);
+  return run(machine, Math.max(1, Math.floor(options.frameStep ?? 2)), options.maxFrames ?? 1200, ((machine: BattleAnimMachine) => {
     const { R, G, S } = machine;
     const battlers = positions.map((position) => {
       const battler = BATTLER_ID[position];
@@ -922,6 +1106,8 @@ async function sendOutAnimation(step: SendOutAnimationInput, options: RenderAnim
       return { sprite: G.gSprites[id], frames: t.frames, anim: t.anim, shift: t.shift, from: 0, to: t.to, duration: t.duration, baseX: t.corner.x };
     });
     S.BuildOamBuffer();
+    // OpponentHandleIntroTrainerBallThrow / PlayerHandleIntroTrainerBallThrow: Task_HidePartyStatusSummary
+    const leaving = summary ? exitSummary(machine, summary) : null;
     const slideIn = (entry: (typeof battlers)[number]) => {
       if (!entry.box) {
         entry.state = "done";
@@ -957,7 +1143,7 @@ async function sendOutAnimation(step: SendOutAnimationInput, options: RenderAnim
       for (const entry of battlers) {
         if (entry.state === "waiting") {
           busy = true;
-          if (n < sendAt) continue;
+          if (n < (entry.battler === BATTLER_ID.player2 ? partnerSendAt : sendAt)) continue;
           if (step.healthboxOnly) {
             S.TryShinyAnimation(entry.battler, entry.mon);
             entry.state = "shiny";
@@ -983,9 +1169,10 @@ async function sendOutAnimation(step: SendOutAnimationInput, options: RenderAnim
           else busy = true;
         }
       }
+      if (leaving?.()) busy = true;
       return busy;
     };
-  });
+  })(machine));
 }
 
 async function expAnimation(step: ExpAnimationInput, options: RenderAnimationOptions): Promise<RunResult> {
@@ -1089,9 +1276,11 @@ export async function renderSequenceBody(steps: AnimationStep[], options: Render
       gameFrames += Math.max(1, step.frames);
       continue;
     }
-    if (step.kind === "hp" || step.kind === "faint" || step.kind === "send-out" || step.kind === "exp" || step.kind === "level-up" || step.kind === "intro-slide") {
+    if (step.kind === "hp" || step.kind === "faint" || step.kind === "send-out" || step.kind === "exp" || step.kind === "level-up" || step.kind === "intro-slide" || step.kind === "party-summary") {
       const result =
-        step.kind === "intro-slide"
+        step.kind === "party-summary"
+          ? await partySummaryAnimation(step, options)
+          : step.kind === "intro-slide"
           ? await introSlideAnimation(step, options)
           : step.kind === "hp"
           ? await hpAnimation(step, options)

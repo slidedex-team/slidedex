@@ -2,10 +2,10 @@ import sharp from "sharp";
 import type { Container } from "../../core/container.js";
 import type { BattleStat, BattlerId, FieldEvent } from "../../domain/battle/types.js";
 import type { MajorStatus } from "../../domain/pokemon/types.js";
-import { ballItemId, castformFormIndex, type AnimationStep, type StatName, type StatusAnimation } from "../battle-anim/index.js";
+import { ballItemId, castformFormIndex, type AnimationStep, type PartySummaryInput, type StatName, type StatusAnimation } from "../battle-anim/index.js";
 import { renderSequenceOffThread } from "../battle-anim/pool.js";
 import type { BattleScene, DoubleBattleScene, SceneMon } from "../battle-render/index.js";
-import type { SceneTrainer } from "../battle-render/trainer.js";
+import type { BallStatus, SceneTrainer } from "../battle-render/trainer.js";
 import { battleLines, type TextContext } from "./battleText.js";
 
 type AnyScene = BattleScene | DoubleBattleScene;
@@ -124,7 +124,15 @@ export interface TurnAnimationInput {
    * Abertura da batalha: o jogador (back = treinador de costas) joga a bola do primeiro Pokémon; contra treinador o
    * oponente (fronts) sai de cena mandando o dele. Contra selvagem o Pokémon já está lá e só a healthbox entra.
    */
-  intro?: { back: string; fronts?: SceneTrainer[] };
+  intro?: {
+    back: string;
+    /** batalha multi: o parceiro de costas ao lado do jogador */
+    partner?: string;
+    fronts?: SceneTrainer[];
+    partyStatus?: { player?: BallStatus[]; foe?: BallStatus[] };
+    /** contra treinador, a abertura (HandleIntroSlide) e as barras entrando também vão no GIF (sem card de desafio) */
+    slide?: boolean;
+  };
 }
 
 /** Tudo o que acontece no turno, em ordem, como passos de animação: nada aparece pronto de uma vez. */
@@ -136,10 +144,14 @@ export function turnAnimationSteps({ container, before, after, roster, events, c
   if (intro) {
     for (const side of POSITIONS) if (pending[playerSide(side) ? "player" : "foe"]) scene = withMon(scene, side, null);
     scene = isDouble(scene)
-      ? { ...scene, playerTrainer: intro.back, ...(intro.fronts ? { foeTrainers: intro.fronts } : {}) }
+      ? { ...scene, playerTrainer: intro.back, ...(intro.partner ? { partnerTrainer: intro.partner } : {}), ...(intro.fronts ? { foeTrainers: intro.fronts } : {}) }
       : { ...scene, playerTrainer: intro.back, ...(intro.fronts ? { foeTrainer: intro.fronts[0] ?? null } : {}), healthboxes: { player: true, foe: true } };
-    // selvagem: a abertura (HandleIntroSlide) vem antes de tudo; contra treinador ela fica no card do desafio
-    if (!intro.fronts) steps.push({ kind: "intro-slide", scene, back: intro.back });
+    // as barras de Poké Balls do desafio continuam na tela até cada treinador jogar a bola
+    if (intro.partyStatus) scene = { ...scene, partyStatus: intro.partyStatus };
+    // selvagem: a abertura (HandleIntroSlide) vem antes de tudo; contra treinador ela fica no card do desafio, a não
+    // ser na multi, que abre direto no GIF (BattleIntroDrawPartySummaryScreens: as barras entram antes da mensagem)
+    if (!intro.fronts || intro.slide) steps.push({ kind: "intro-slide", scene, back: intro.back, ...(intro.partner ? { partnerBack: intro.partner } : {}), ...(intro.fronts ? { fronts: intro.fronts } : {}) });
+    if (intro.fronts && intro.slide && scene.partyStatus) steps.push({ kind: "party-summary", scene: { ...scene, partyStatus: null }, summaries: summariesOf(scene, intro.fronts, !!intro.partner) });
   }
   let final = after;
   let animated = 0;
@@ -346,12 +358,17 @@ export function turnAnimationSteps({ container, before, after, roster, events, c
           i++;
         }
         if (!isDouble(scene) && scene.healthboxes) scene = { ...scene, healthboxes: { ...scene.healthboxes, [event.side]: true } };
-        const trainer = pending[team] ? (team === "player" ? { back: intro!.back } : intro?.fronts ? { fronts: intro.fronts } : undefined) : undefined;
-        // o treinador vira sprite no passo (sai de cena jogando a bola) e não volta mais
-        if (team === "player") scene = { ...scene, playerTrainer: null, partyStatus: null };
-        else scene = isDouble(scene) ? { ...scene, foeTrainers: null, partyStatus: null } : { ...scene, foeTrainer: null, partyStatus: null };
+        const trainer = pending[team] ? (team === "player" ? { back: intro!.back, ...(intro!.partner ? { partnerBack: intro!.partner } : {}) } : intro?.fronts ? { fronts: intro.fronts } : undefined) : undefined;
+        // o treinador vira sprite no passo (sai de cena jogando a bola) e não volta mais; a barra de Poké Balls
+        // desse lado sai junto (Task_HidePartyStatusSummary) e a do outro lado continua parada na cena
+        const statuses = pending[team] ? scene.partyStatus?.[team] : null;
+        const multi = team === "foe" ? (intro?.fronts?.length ?? 0) === 2 : !!intro?.partner;
+        const summary: PartySummaryInput | undefined = statuses ? { side: team, statuses, ...(multi ? { multi: true } : {}) } : undefined;
+        const partyStatus = scene.partyStatus ? { ...scene.partyStatus, [team]: null } : null;
+        if (team === "player") scene = isDouble(scene) ? { ...scene, playerTrainer: null, partnerTrainer: null, partyStatus } : { ...scene, playerTrainer: null, partyStatus };
+        else scene = isDouble(scene) ? { ...scene, foeTrainers: null, partyStatus } : { ...scene, foeTrainer: null, partyStatus };
         pending[team] = false;
-        steps.push({ kind: "send-out", scene, side: event.side, ...(partner ? { partner: partner.side } : {}), ...(trainer ? { trainer } : {}) });
+        steps.push({ kind: "send-out", scene, side: event.side, ...(partner ? { partner: partner.side } : {}), ...(trainer ? { trainer } : {}), ...(summary ? { summary } : {}) });
         if (covered) {
           behind.add(event.side);
           veil(event.side);
@@ -436,6 +453,11 @@ export function turnAnimationSteps({ container, before, after, roster, events, c
         message(text(event));
         break;
       case "message": {
+        // abertura no próprio GIF (multi): BattleIntroPrintTrainerWantsToBattle depois das barras
+        if (event.key === "trainer-battle-start" && intro?.slide) {
+          message(text(event));
+          break;
+        }
         if (SILENT_MESSAGES.has(event.key)) break;
         const line = text(event);
         const params = event.params ?? {};
@@ -531,6 +553,15 @@ export async function gifEnding(gif: Buffer): Promise<{ png: Buffer; durationMs:
  */
 export const playbackStartDelay = (bytes: number) => 300 + Math.round(bytes / 1500);
 
+/** As barras de Poké Balls da cena (oponente primeiro, como em BattleIntroDrawPartySummaryScreens). */
+function summariesOf(scene: AnyScene, fronts: SceneTrainer[], multiPlayer = false): PartySummaryInput[] {
+  const party = scene.partyStatus;
+  const list: PartySummaryInput[] = [];
+  if (party?.foe) list.push({ side: "foe", statuses: party.foe, ...(fronts.length === 2 ? { multi: true } : {}) });
+  if (party?.player) list.push({ side: "player", statuses: party.player, ...(multiPlayer ? { multi: true } : {}) });
+  return list;
+}
+
 /**
  * Card do desafio de um treinador: a abertura (HandleIntroSlide) traz o treinador e o jogador, e o GIF para na cena
  * com a mensagem e as Poké Balls de cada lado.
@@ -539,6 +570,8 @@ export function renderTrainerIntroAnimation(input: { slide: AnyScene; still: Any
   return renderSequenceOffThread(
     [
       { kind: "intro-slide", scene: input.slide, back: input.back, fronts: input.fronts },
+      // BattleIntroDrawPartySummaryScreens: as barras entram junto com a mensagem do desafio
+      { kind: "party-summary", scene: { ...input.still, partyStatus: null }, summaries: summariesOf(input.still, input.fronts) },
       { kind: "still", scene: input.still, frames: FINAL_HOLD_FRAMES },
     ],
     { scale: 3, loop: 1 },
