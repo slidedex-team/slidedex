@@ -9,7 +9,12 @@ import type { WorkerJob, WorkerReply } from "./worker.js";
  * enquanto isso. Cada golpe de um turno vai para uma thread diferente, e os pedaços já codificados se juntam num GIF
  * só. Se as threads não subirem, tudo roda aqui mesmo.
  */
-const POOL_SIZE = Math.max(1, Math.min(3, availableParallelism() - 1));
+/** ANIMATION_THREADS escolhe quantas threads usar (hospedagem com poucas vCPUs); senão até 3, deixando um núcleo livre. */
+function poolSize(): number {
+  const configured = Math.floor(Number(process.env.ANIMATION_THREADS));
+  if (configured >= 1) return Math.min(8, configured);
+  return Math.max(1, Math.min(3, availableParallelism() - 1));
+}
 
 interface Slot {
   worker: Worker;
@@ -58,7 +63,7 @@ function spawnSlot(): Slot | null {
 function pickSlot(): Slot | null {
   const idle = slots.find((slot) => slot.pending.size === 0);
   if (idle) return idle;
-  if (slots.length < POOL_SIZE) return spawnSlot() ?? slots[0] ?? null;
+  if (slots.length < poolSize()) return spawnSlot() ?? slots[0] ?? null;
   return slots.reduce<Slot | null>((best, slot) => (!best || slot.pending.size < best.pending.size ? slot : best), null);
 }
 
@@ -86,7 +91,7 @@ function chunkSteps(steps: AnimationStep[]): AnimationStep[][] {
 /** Sobe as threads e carrega nelas o código e os gráficos das animações (chamado quando o bot liga). */
 export function warmBattleAnimations(): Promise<void> {
   const jobs: Promise<Buffer>[] = [];
-  while (slots.length < POOL_SIZE) {
+  while (slots.length < poolSize()) {
     const slot = spawnSlot();
     if (!slot) break;
     jobs.push(post(slot, { id: nextId++, kind: "warm" }));
