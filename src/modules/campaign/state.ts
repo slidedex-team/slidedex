@@ -10,8 +10,16 @@ export interface Position {
 }
 
 /** Um quadro da cena: o texto e como estava o mapa quando ele apareceu. */
+/** Quem fala no quadro (a pessoa com quem o jogador falou, ou a placa que ele leu). */
+export interface Speaker {
+  name: string;
+  emoji: string;
+  sign?: boolean;
+}
+
 export interface SceneFrame {
   text: string;
+  speaker?: Speaker;
   map: string;
   player: Position;
   objects: (Position & { id: string; gfx: string })[];
@@ -27,6 +35,7 @@ export type ScriptPause =
 
 export interface ScriptRun {
   stack: { label: string; pc: number }[];
+  speaker?: Speaker;
   pause?: ScriptPause;
   /** Valor do último switch (os case seguintes comparam com ele). */
   switchValue?: number | string;

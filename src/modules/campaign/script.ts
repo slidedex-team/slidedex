@@ -1,4 +1,4 @@
-import type { CampaignState, Facing, Position, ScriptPause, ScriptRun, SceneFrame } from "./state.js";
+import type { CampaignState, Facing, Position, ScriptPause, ScriptRun, SceneFrame, Speaker } from "./state.js";
 import { DIR_VALUES } from "./state.js";
 import type { World, WorldMap, WorldObject } from "./world.js";
 
@@ -140,7 +140,8 @@ export function snapshot(host: { world: World; state: CampaignState }, textValue
 
 function pushText(host: ScriptHost, raw: string): void {
   const formatted = formatText(host, raw);
-  if (formatted) host.state.frames.push(snapshot(host, formatted));
+  const speaker = host.state.script?.speaker;
+  if (formatted) host.state.frames.push({ ...snapshot(host, formatted), ...(speaker ? { speaker } : {}) });
 }
 
 function textOf(host: ScriptHost, label: string): string {
@@ -540,8 +541,8 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
 }
 
 /** Roda um script até o fim ou até precisar do jogador (Sim/Não, batalha, loja...). */
-export async function startScript(host: ScriptHost, label: string, entry: MapEntry): Promise<void> {
-  host.state.script = { stack: [{ label, pc: 0 }] };
+export async function startScript(host: ScriptHost, label: string, entry: MapEntry, speaker?: Speaker): Promise<void> {
+  host.state.script = { stack: [{ label, pc: 0 }], ...(speaker ? { speaker } : {}) };
   await continueScript(host, entry);
 }
 

@@ -138,11 +138,67 @@ export function frameGroup(frames: SceneFrame[]): number {
   return Math.max(1, count);
 }
 
-const quote = (value: string) =>
-  value
-    .split("\n")
-    .map((line) => "> " + line)
-    .join("\n");
+/** "item:poke-ball" e "pokemon:21" viram o emoji do servidor; o resto já é emoji. */
+export function resolveEmoji(container: Container, spec: string, fallback = "▫️"): string {
+  const [kind, value] = spec.split(":");
+  if (kind === "item" && value) return container.emojis.item(value, fallback);
+  if (kind === "pokemon" && value) return container.emojis.pokemon(Number(value), fallback);
+  return spec;
+}
+
+/** Nomes que aparecem como "Nome: fala" nos textos do jogo. */
+const TAGGED: Record<string, { name: string; emoji: string }> = {
+  Oak: { name: "Prof. Oak", emoji: "👴" },
+  "Prof. Oak": { name: "Prof. Oak", emoji: "👴" },
+  Mãe: { name: "Mamãe", emoji: "👩" },
+  Mamãe: { name: "Mamãe", emoji: "👩" },
+  Daisy: { name: "Daisy", emoji: "👩" },
+  Garota: { name: "Garota", emoji: "👧" },
+};
+
+/** Avisos do jogo (item recebido, PC ligado) em vez de fala de alguém. */
+const INFO = /\b(recebeu|obteve|encontrou|guardou|retirou|entregou|ligou o PC|Acessou o PC|Obtained|foi curado|foram curados)\b/i;
+
+/**
+ * Os quadros viram blocos por quem fala: nome com emoji e a fala citada embaixo;
+ * placas aparecem como placa e avisos de item em itálico.
+ */
+export function renderDialogue(container: Container, frames: SceneFrame[], names: { player: string; rival: string }): string {
+  const blocks: { key: string; header: string | null; lines: string[]; style: "speech" | "sign" | "info" | "plain" }[] = [];
+  for (const frame of frames) {
+    // quem está falando: começa com a pessoa/placa do quadro e muda quando o texto diz "Nome:"
+    let current = frame.speaker ? { header: resolveEmoji(container, frame.speaker.emoji) + " **" + frame.speaker.name + "**", style: frame.speaker.sign ? ("sign" as const) : ("speech" as const) } : null;
+    for (const raw of frame.text.split("\n")) {
+      let line = raw;
+      let header: string | null = null;
+      let style: (typeof blocks)[number]["style"] = "plain";
+      const tag = /^([^:]{1,20}):\s*(.*)$/.exec(raw);
+      const tagged = tag ? (tag[1] === names.rival ? { name: names.rival, emoji: "🧑" } : TAGGED[tag[1]!]) : undefined;
+      if (tag && tagged) {
+        current = { header: resolveEmoji(container, tagged.emoji) + " **" + tagged.name + "**", style: "speech" };
+        line = tag[2]!;
+      }
+      if (!(tag && tagged) && INFO.test(raw) && current?.style !== "sign") {
+        style = "info";
+      } else if (current) {
+        header = current.header;
+        style = current.style;
+      }
+      if (!line.trim()) continue;
+      const key = style + "|" + (header ?? "");
+      const last = blocks.at(-1);
+      if (last && last.key === key && style !== "info") last.lines.push(line);
+      else blocks.push({ key, header, lines: [line], style });
+    }
+  }
+  return blocks
+    .map((block) => {
+      if (block.style === "info") return block.lines.map((line) => "✨ *" + line + "*").join("\n");
+      const body = block.lines.map((line) => (block.style === "sign" ? "> *" + line + "*" : "> " + line)).join("\n");
+      return (block.header ? block.header + "\n" : "") + body;
+    })
+    .join("\n\n");
+}
 
 function row(...components: (ButtonBuilder | StringSelectMenuBuilder)[]) {
   return new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(...components);
@@ -193,7 +249,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
       card.addMediaGalleryComponents(gallery({ url: image.url, description: mapLabel(group[0]!.map) }));
       files.push(image.file);
     }
-    card.addTextDisplayComponents(text(group.map((frame) => quote(frame.text)).join("\n\n")));
+    card.addTextDisplayComponents(text(renderDialogue(container, group, { player: session.playerName, rival: session.host.rivalName })));
     const pause = state.script?.pause;
     const last = count === frames.length;
     if (last && pause?.kind === "yesno") {
@@ -260,7 +316,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
               label: route.destination.label.slice(0, 100),
               value: route.destination.key.slice(0, 100),
               description: route.destination.soon ? "Em breve" : route.steps === 0 ? "Aqui do lado" : route.steps + (route.steps === 1 ? " passo" : " passos") + " · ~" + Math.max(1, Math.round((route.steps * ms) / 1000)) + " s",
-              ...(componentEmoji(route.destination.emoji) ? { emoji: componentEmoji(route.destination.emoji)! } : {}),
+              ...(componentEmoji(resolveEmoji(container, route.destination.emoji, "🔴")) ? { emoji: componentEmoji(resolveEmoji(container, route.destination.emoji, "🔴"))! } : {}),
             })),
           ),
       ),

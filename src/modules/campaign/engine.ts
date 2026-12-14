@@ -1,6 +1,6 @@
 import type { Rng } from "../../domain/pokemon/types.js";
 import { continueScript, currentMap, formatText, getVar, mapScript, opposite, runSilently, sceneObjects, snapshot, startScript, step, tableScript, type MapEntry, type ScriptHost } from "./script.js";
-import { DIR_VALUES, type Arrival, type CampaignState, type Facing } from "./state.js";
+import { DIR_VALUES, type Arrival, type CampaignState, type Facing, type Speaker } from "./state.js";
 import { cellAt, cellBehavior, cellCollision, cellElevation, cellEncounter, mapLabel, type World, type WorldMap } from "./world.js";
 
 const FACINGS: Facing[] = ["down", "up", "left", "right"];
@@ -174,9 +174,9 @@ const GFX_LABELS: Record<string, [string, string]> = {
   OBJ_EVENT_GFX_LITTLE_GIRL: ["Menina", "👧"],
   OBJ_EVENT_GFX_BALDING_MAN: ["Senhor", "👨‍🦲"],
   OBJ_EVENT_GFX_GENTLEMAN: ["Cavalheiro", "🎩"],
-  OBJ_EVENT_GFX_SPEAROW: ["Spearow", "🐦"],
-  OBJ_EVENT_GFX_TOWN_MAP: ["Town Map", "🗺️"],
-  OBJ_EVENT_GFX_ITEM_BALL: ["Item no chão", "🔴"],
+  OBJ_EVENT_GFX_SPEAROW: ["Spearow", "pokemon:21"],
+  OBJ_EVENT_GFX_TOWN_MAP: ["Town Map", "item:town-map"],
+  OBJ_EVENT_GFX_ITEM_BALL: ["Item no chão", "item:poke-ball"],
   OBJ_EVENT_GFX_POKEDEX: ["Pokédex", "📕"],
   OBJ_EVENT_GFX_CUT_TREE: ["Arvorezinha", "🌳"],
 };
@@ -208,6 +208,19 @@ const BG_LABELS: [RegExp, string, string][] = [
   [/Sign/, "Placa", "🪧"],
 ];
 
+/** Quem fala quando o jogador conversa com esse personagem (as falas sem "Nome:" no texto). */
+export function speakerOf(gfx: string, rivalName: string): Speaker | undefined {
+  if (gfx === "OBJ_EVENT_GFX_BLUE") return { name: rivalName, emoji: "🧑" };
+  if (/ITEM_BALL|POKEDEX|TOWN_MAP|CUT_TREE/.test(gfx)) return undefined;
+  const [name, emoji] = GFX_LABELS[gfx] ?? ["Pessoa", "🧑"];
+  return { name, emoji };
+}
+
+export function signOf(script: string): Speaker {
+  const [, name, emoji] = BG_LABELS.find(([pattern]) => pattern.test(script)) ?? [null, "Examinar", "🔍"];
+  return { name, emoji, sign: true };
+}
+
 const DIRECTION_LABELS: Record<string, string> = { up: "norte", down: "sul", left: "oeste", right: "leste" };
 
 /** Tudo o que dá para fazer no mapa atual: falar, examinar, entrar e sair. */
@@ -231,7 +244,7 @@ export function destinations(host: { world: World; state: CampaignState; rivalNa
       if (between !== undefined && cellBehavior(between) === counter) goals.push({ ...step(object, back, 2), facing, arrival: { kind: "talk", object: object.id } });
     }
     if (same) continue;
-    const [label, emoji] = object.gfx === "OBJ_EVENT_GFX_BLUE" ? [host.rivalName, "🧑"] : /_BALL$/.test(object.id) && map.id === "MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB" ? ["Poké Ball na mesa", "🔴"] : (GFX_LABELS[object.gfx] ?? ["Pessoa", "🧑"]);
+    const [label, emoji] = object.gfx === "OBJ_EVENT_GFX_BLUE" ? [host.rivalName, "🧑"] : /_BALL$/.test(object.id) && map.id === "MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB" ? ["Poké Ball na mesa", "item:poke-ball"] : (GFX_LABELS[object.gfx] ?? ["Pessoa", "🧑"]);
     const verb = /ITEM_BALL|POKEDEX|TOWN_MAP|CUT_TREE/.test(object.gfx) ? "Ver: " : "Falar com ";
     const destination: Destination = { key: "o:" + object.id, label: verb + label, emoji, goals, x: object.x };
     scripted.set(template.script, destination);
@@ -423,7 +436,8 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
       const object = map.objects.find((entry) => entry.id === arrival.object);
       if (!object) break;
       state.vars.VAR_LAST_TALKED = object.id;
-      await startScript(host, object.script, mapEntry);
+      const gfx = sceneObjects(world, state).find((entry) => entry.id === object.id)?.gfx ?? object.gfx;
+      await startScript(host, object.script, mapEntry, speakerOf(gfx, host.rivalName));
       break;
     }
     case "bg": {
@@ -433,7 +447,7 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
         if (/_PC$/.test(bg.script)) state.script = { stack: [], pause: { kind: "pc" } };
         break;
       }
-      await startScript(host, bg.script, mapEntry);
+      await startScript(host, bg.script, mapEntry, signOf(bg.script));
       break;
     }
     case "pc":
@@ -463,10 +477,10 @@ export async function whiteOut(host: ScriptHost): Promise<void> {
   state.script = undefined;
   if (state.respawn === "HEAL_LOCATION_VIRIDIAN_CITY") {
     await mapEntry.enterMap(host, "MAP_VIRIDIAN_CITY_POKEMON_CENTER_1F", 7, 4, "up");
-    state.frames.push(snapshot(host, "Enfermeira: Seus Pokémon foram curados e estão em plena forma."));
+    state.frames.push({ ...snapshot(host, "Seus Pokémon foram curados e estão em plena forma."), speaker: { name: "Enfermeira", emoji: "👩‍⚕️" } });
   } else {
     await mapEntry.enterMap(host, "MAP_PALLET_TOWN_PLAYERS_HOUSE_1F", 8, 5, "up");
-    state.frames.push(snapshot(host, "Mamãe: " + host.playerName + "! Você precisa descansar um pouco… Pronto, seus Pokémon estão ótimos! Cuide-se!"));
+    state.frames.push({ ...snapshot(host, host.playerName + "! Você precisa descansar um pouco… Pronto, seus Pokémon estão ótimos! Cuide-se!"), speaker: { name: "Mamãe", emoji: "👩" } });
   }
   state.pendingFrameScript = false;
 }

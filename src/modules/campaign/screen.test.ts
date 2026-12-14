@@ -14,7 +14,7 @@ import { EmojiRegistry } from "../emojis/EmojiRegistry.js";
 import { GameData } from "../gamedata/GameData.js";
 import { TrainerService } from "../trainers/TrainerService.js";
 import { reachable, walk, arrive } from "./engine.js";
-import { buildScreen, openSession, saveSession, type Session } from "./service.js";
+import { buildScreen, openSession, renderDialogue, saveSession, type Session } from "./service.js";
 
 const data = await GameData.load();
 const json = (payload: { components: unknown[] }) => JSON.stringify(payload.components.map((component) => (component as { toJSON(): unknown }).toJSON()));
@@ -81,4 +81,30 @@ test("tela do jogo: no Mart dá para ver preços, escolher a quantidade e vender
   assert.match(json(await buildScreen(session, { mart: { mode: "buy", item: "potion" } })), /×10/);
   await container.bag.add("u1", "potion", 3);
   assert.match(json(await buildScreen(session, { mart: { mode: "sell" } })), /Potion ×3/);
+});
+
+test("diálogo: cada fala com o nome de quem fala, placas e avisos de item com estilo próprio", () => {
+  const container = { emojis: { item: (name: string) => "<:" + name + ":1>", pokemon: (dex: number) => "<:p" + dex + ":1>" } } as unknown as Container;
+  const scene = { map: "MAP_PALLET_TOWN", player: { x: 0, y: 0, facing: "down" as const }, objects: [] };
+  const text = renderDialogue(
+    container,
+    [
+      { ...scene, text: "Oak: Ei! Espere!\nÉ perigoso!", speaker: undefined },
+      { ...scene, text: "Blue: Vovô!" },
+      { ...scene, text: "Você recebeu Potion!", speaker: { name: "Atendente", emoji: "🧑‍💼" } },
+      { ...scene, text: "Route 1", speaker: { name: "Placa da Route 1", emoji: "🪧", sign: true } },
+      { ...scene, text: "Kyaaah!", speaker: { name: "Spearow", emoji: "pokemon:21" } },
+    ],
+    { player: "Ash", rival: "Blue" },
+  );
+  assert.equal(
+    text,
+    [
+      "👴 **Prof. Oak**\n> Ei! Espere!\n> É perigoso!",
+      "🧑 **Blue**\n> Vovô!",
+      "✨ *Você recebeu Potion!*",
+      "🪧 **Placa da Route 1**\n> *Route 1*",
+      "<:p21:1> **Spearow**\n> Kyaaah!",
+    ].join("\n\n"),
+  );
 });
