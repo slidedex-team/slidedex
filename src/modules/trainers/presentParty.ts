@@ -1,4 +1,4 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, type MessageActionRowComponentBuilder } from "discord.js";
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, StringSelectMenuBuilder, type MessageActionRowComponentBuilder } from "discord.js";
 import { DEFAULT_REGION, REGIONS } from "../../domain/games.js";
 import { pokemonStats } from "../../domain/pokemon/stats.js";
 import type { MajorStatus, PokemonInstance } from "../../domain/pokemon/types.js";
@@ -7,7 +7,7 @@ import { customId } from "../../core/interactions/types.js";
 import { battleRenderVersionGroup } from "../battle-render/index.js";
 import { renderPartyScreen, type PartyScreenMon } from "../party-render/index.js";
 import { pokemonName } from "../pokemon/presentPokemon.js";
-import { attachment, COLORS, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
+import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
 import { PARTY_SIZE } from "./TrainerService.js";
 import { hpBar } from "../emojis/hpBarEmojis.js";
 
@@ -65,7 +65,8 @@ export async function partyCard(container: Container, userId: string, ownerName:
 
   const card = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text(`### Equipe de ${ownerName}`));
   const files = [];
-  const png = await renderPartyScreen({ versionGroup, party: party.map((owned) => partyScreenMon(container, owned.data)), cursor: slot }).catch((error: unknown) => {
+  // sem o "Escolha um POKéMON." do jogo: aqui se escolhe pelo menu e pelos botões da mensagem
+  const png = await renderPartyScreen({ versionGroup, party: party.map((owned) => partyScreenMon(container, owned.data)), cursor: slot, message: null }).catch((error: unknown) => {
     container.logger?.warn("Falha ao desenhar a equipe", error);
     return undefined;
   });
@@ -90,11 +91,38 @@ export async function partyCard(container: Container, userId: string, ownerName:
     .addTextDisplayComponents(
       text(`-# ${party.length}/${PARTY_SIZE} na equipe · ${inPc} no PC · \`${prefix}equipe lider <número>\` · cure e use o PC no Centro Pokémon (\`${prefix}jogar\`)`),
     );
-  if (party.length > 1) {
+  const selected = party[slot];
+  if (selected) {
     const nav = (label: string, next: number) =>
       new ButtonBuilder().setCustomId(customId("party", userId, next, label)).setLabel(label).setStyle(ButtonStyle.Secondary);
+    const name = pokemonName(container, selected.data);
+    const buttons = [
+      ...(party.length > 1 ? [nav("▲", (slot + party.length - 1) % party.length), nav("▼", (slot + 1) % party.length)] : []),
+      new ButtonBuilder().setCustomId(customId("partyact", userId, selected.id, "info")).setLabel(("Resumo de " + name).slice(0, 80)).setStyle(ButtonStyle.Primary).setEmoji("📋"),
+      new ButtonBuilder().setCustomId(customId("partyact", userId, selected.id, "item")).setLabel("Item").setStyle(ButtonStyle.Secondary).setEmoji("🎒"),
+      // o CANCELAR da tela do jogo
+      new ButtonBuilder().setCustomId(customId("partyact", userId, selected.id, "close")).setLabel("Fechar").setStyle(ButtonStyle.Secondary).setEmoji("✖️"),
+    ];
+    card.addActionRowComponents(new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(...buttons));
     card.addActionRowComponents(
-      new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(nav("▲", (slot + party.length - 1) % party.length), nav("▼", (slot + 1) % party.length)),
+      new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
+        new StringSelectMenuBuilder()
+          .setCustomId(customId("partyact", userId, 0, "pick"))
+          .setPlaceholder("Ver um Pokémon da equipe…")
+          .addOptions(
+            party.map((owned) => {
+              const { hp, maxHp } = hpOf(container, owned.data);
+              const held = owned.data.heldItem ? container.gameData.item(owned.data.heldItem)?.displayName ?? owned.data.heldItem : undefined;
+              const emoji = componentEmoji(container.emojis.pokemon(owned.data.species));
+              return {
+                label: (pokemonName(container, owned.data) + " · Nv. " + owned.data.level + " · " + hp + "/" + maxHp + " HP").slice(0, 100),
+                value: String(owned.id),
+                description: (held ? "Segurando " + held : "Sem item") + (owned.data.status ? " · " + STATUS_LABELS[owned.data.status] : ""),
+                ...(emoji ? { emoji } : {}),
+              };
+            }),
+          ),
+      ),
     );
   }
   return v2(card, files);

@@ -1,11 +1,11 @@
 import type { Command } from "../core/commands/types.js";
 import type { ButtonHandler } from "../core/interactions/types.js";
-import bag, { bagButton } from "./bag/bag.js";
+import bag, { bagButton, bagCloseButton, bagGiveButton } from "./bag/bag.js";
 import battle, { battleButton, battleItemSelect } from "./battle/battle.js";
 import play, { playButton } from "./game/play.js";
 import info, { summaryButton } from "./pokemon/info.js";
 import pokemon, { pokemonListButton } from "./pokemon/pokemon.js";
-import party, { partyButton } from "./pokemon/party.js";
+import party, { heldItemButton, partyActionButton, partyButton } from "./pokemon/party.js";
 import use, { bagSelectMenu, evolutionReplayButton, evolveButton, learnButton, useButton, useCursorButton, useSelectMenu } from "./bag/use.js";
 import profile, { trainerCardButton } from "./trainer/profile.js";
 import register from "./trainer/register.js";
@@ -31,5 +31,5 @@ export function buildCommands(): Command[] {
 }
 
 export function buildButtons(): ButtonHandler[] {
-  return [registerGenderButton, clockButton, trainerCardButton, summaryButton, partyButton, pokemonListButton, bagButton, playButton, battleButton, battleItemSelect, bagSelectMenu, useButton, useCursorButton, useSelectMenu, learnButton, evolveButton, evolutionReplayButton, tradeButton];
+  return [registerGenderButton, clockButton, trainerCardButton, summaryButton, partyButton, partyActionButton, heldItemButton, pokemonListButton, bagButton, bagCloseButton, bagGiveButton, playButton, battleButton, battleItemSelect, bagSelectMenu, useButton, useCursorButton, useSelectMenu, learnButton, evolveButton, evolutionReplayButton, tradeButton];
 }

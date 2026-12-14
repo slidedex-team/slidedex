@@ -1,6 +1,10 @@
 import { MessageFlags } from "discord.js";
 import { defineCommand } from "../../core/commands/types.js";
-import { defineButton } from "../../core/interactions/types.js";
+import type { Container } from "../../core/container.js";
+import { defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
+import { giveHeldItem, HELD_PREFIX, heldChangeNotice, heldItemCard, takeHeldItem } from "../../modules/items/heldItems.js";
+import { pokemonSummaryCard } from "../../modules/pokemon/summary.js";
+import { trainerGender } from "../../modules/registration/flow.js";
 import { IN_BATTLE_MESSAGE, inBattle } from "../../modules/battle/BattleService.js";
 import { pokemonName } from "../../modules/pokemon/presentPokemon.js";
 import { partyCard } from "../../modules/trainers/presentParty.js";
@@ -18,6 +22,74 @@ export const partyButton = defineButton({
     }
     const payload = await partyCard(container, userId, interaction.user.username, interaction.guildId, Number(cursor) || 0);
     await interaction.update({ ...payload, attachments: [] });
+  },
+});
+
+/** O Pokémon do dono (na equipe ou no PC), ou um aviso só para quem clicou. */
+async function ownedBy(interaction: ComponentInteraction, container: Container, userId: string | undefined, pokemonId: string | undefined) {
+  if (!userId || interaction.user.id !== userId) {
+    await interaction.reply({ ...errorNotice("Essa equipe não é sua."), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+    return undefined;
+  }
+  const owned = await container.pokemon.findById(Number(pokemonId));
+  if (!owned || owned.ownerId !== userId) {
+    await interaction.reply({ ...errorNotice("Esse Pokémon não está mais com você."), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+    return undefined;
+  }
+  return owned;
+}
+
+async function partyAt(container: Container, interaction: ComponentInteraction, userId: string, pokemonId: number) {
+  const party = await container.game.party(userId);
+  return partyCard(container, userId, interaction.user.username, interaction.guildId, Math.max(0, party.findIndex((owned) => owned.id === pokemonId)));
+}
+
+// Resumo, item e volta à equipe: partyact:<userId>:<pokemonId>:<info|item|party|pick>
+export const partyActionButton = defineButton({
+  prefix: "partyact",
+  async execute(interaction, [userId, pokemonId, action], container) {
+    if (action === "close") {
+      if (interaction.user.id !== userId) {
+        await interaction.reply({ ...errorNotice("Essa equipe não é sua."), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+        return;
+      }
+      await interaction.update({ ...notice("Equipe fechada."), attachments: [] });
+      return;
+    }
+    const picked = action === "pick" && interaction.isStringSelectMenu() ? interaction.values[0] : pokemonId;
+    const owned = await ownedBy(interaction, container, userId, picked);
+    if (!owned) return;
+    await interaction.deferUpdate();
+    if (action === "item") {
+      await interaction.editReply({ ...(await heldItemCard(container, owned.ownerId, owned)), attachments: [] });
+      return;
+    }
+    if (action === "party") {
+      await interaction.editReply({ ...(await partyAt(container, interaction, owned.ownerId, owned.id)), attachments: [] });
+      return;
+    }
+    const trainer = await container.trainers.find(owned.ownerId);
+    const payload = await pokemonSummaryCard(container, owned, { viewerId: owned.ownerId, ownerName: interaction.user.username, ownerGender: trainerGender(trainer?.gender ?? "male"), guildId: interaction.guildId });
+    await interaction.editReply({ ...payload, attachments: [] });
+  },
+});
+
+// Dar, trocar e tirar o item segurado: held:<userId>:<pokemonId>:<give|take|party>
+export const heldItemButton = defineButton({
+  prefix: HELD_PREFIX,
+  async execute(interaction, [userId, pokemonId, action], container) {
+    const owned = await ownedBy(interaction, container, userId, pokemonId);
+    if (!owned) return;
+    await interaction.deferUpdate();
+    if (action === "party") {
+      await interaction.editReply({ ...(await partyAt(container, interaction, owned.ownerId, owned.id)), attachments: [] });
+      return;
+    }
+    const item = interaction.isStringSelectMenu() ? interaction.values[0] : undefined;
+    const change = action === "give" && item ? await giveHeldItem(container, owned.ownerId, owned, item) : action === "take" ? await takeHeldItem(container, owned.ownerId, owned) : undefined;
+    const fresh = (await container.pokemon.findById(owned.id)) ?? owned;
+    const notice = !change ? undefined : change.ok ? heldChangeNotice(container, owned, change) : "⚠️ " + change.reason;
+    await interaction.editReply({ ...(await heldItemCard(container, owned.ownerId, fresh, notice)), attachments: [] });
   },
 });
 

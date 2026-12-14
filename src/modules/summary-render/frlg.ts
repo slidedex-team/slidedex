@@ -181,26 +181,6 @@ function textPalette(f: FrlgContext, bank: "6" | "7" | "8"): Rgb[] {
 }
 
 /** PokeSum_PrintControlsString: FONT_SMALL alinhado à direita em 0x54, com os ícones do teclado (DrawKeypadIcon). */
-async function printControls(f: FrlgContext, target: TextWindow, text: string): Promise<void> {
-  const { ctx, set } = f;
-  const parts = text.split(/(\{(?:A_BUTTON|DPAD_LEFT|DPAD_RIGHT|DPAD_UPDOWN|DPAD_LEFTRIGHT)\})/).filter(Boolean);
-  const icon = (part: string) => {
-    const key = { "{A_BUTTON}": "aButton", "{DPAD_LEFT}": "dpadLeft", "{DPAD_RIGHT}": "dpadRight", "{DPAD_UPDOWN}": "dpadUpDown", "{DPAD_LEFTRIGHT}": "dpadLeftRight" }[part];
-    return key ? set.keypadIcons[key as keyof SummaryFrlgAssetsRef["keypadIcons"]] : undefined;
-  };
-  const width = parts.reduce((sum, part) => sum + (icon(part)?.width ?? measureText(tokens(ctx, part), ctx.fonts.faces, "small")), 0);
-  let x = 0x54 - width;
-  for (const part of parts) {
-    const keypad = icon(part);
-    if (keypad) {
-      blitToWindow(target, await image(ctx, keypad.file), x, 0);
-      x += keypad.width;
-    } else {
-      x += print(target, ctx, part, x, 0, { palette: textPalette(f, "7"), colors: LEVEL_NICK_COLORS[1], font: "small" }).width;
-    }
-  }
-}
-
 async function headerWindows(f: FrlgContext): Promise<TextWindow[]> {
   const { ctx, page } = f;
   const { text, mon } = ctx;
@@ -211,12 +191,6 @@ async function headerWindows(f: FrlgContext): Promise<TextWindow[]> {
 
   // PokeSum_PrintPageHeaderText: gText_PokeSum_PageName_* em (4, 1) e os controles da página.
   const names: Record<FrlgPage, string> = { info: text.pageInfo, skills: text.pageSkills, moves: text.pageMoves, "move-detail": text.pageMoves };
-  const control: Record<FrlgPage, string> = {
-    info: text.controlsPageCancel,
-    skills: text.controlsPage,
-    moves: text.controlsPageDetail,
-    "move-detail": text.controlsPickSwitch,
-  };
   print(pageName, ctx, names[page], 4, 1, { palette, colors: LEVEL_NICK_COLORS[1] });
 
   // PrintMonLevelNickOnWindow2: nível (fora da PSS_PAGE_MOVES_INFO), apelido em 40 e gênero em 105.
@@ -225,7 +199,7 @@ async function headerWindows(f: FrlgContext): Promise<TextWindow[]> {
   const symbol = genderSymbol(mon);
   if (symbol) print(levelNick, ctx, symbol, 105, 2, { palette, colors: symbol === "♀" ? LEVEL_NICK_COLORS[3] : LEVEL_NICK_COLORS[2] });
 
-  await printControls(f, controls, control[page]);
+  // os controles do GBA (direcional, botão A) ficam de fora: no Discord são os botões da mensagem
   return [pageName, controls, levelNick];
 }
 

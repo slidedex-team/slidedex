@@ -33,7 +33,7 @@
   },
   "PalletTown_PlayersHouse_2F_Text_PressLRForHelp": {
     "en": "It's a posted notice…\\pIf you're confused, ask for HELP!\\nPress the L or R Button!",
-    "pt": "É um aviso afixado…\\pSe tiver dúvidas, peça Ajuda!\\nAperte o botão L ou R!"
+    "pt": "É um aviso afixado…\\pSe tiver dúvidas, peça ajuda!\\nUse o comando .ajuda!"
   },
   "PalletTown_ProfessorOaksLab_Text_AllMonTypesHaveStrongAndWeakPoints": {
     "en": "All POKéMON types have strong and\\nweak points against others.",
@@ -181,7 +181,7 @@
   },
   "PalletTown_ProfessorOaksLab_Text_PressStartToOpenMenu": {
     "en": "Press START to open the MENU!",
-    "pt": "Aperte START para abrir o menu!"
+    "pt": "Use .mochila, .equipe e .pokemon\\npara abrir o menu!"
   },
   "PalletTown_ProfessorOaksLab_Text_ReceivedFivePokeBalls": {
     "en": "{PLAYER} received five POKé BALLS.",
@@ -413,11 +413,11 @@
   },
   "PalletTown_Text_PressStartToOpenMenu": {
     "en": "TRAINER TIPS\\pPress START to open the MENU!",
-    "pt": "Dicas de Treinador\\pAperte START para abrir o menu!"
+    "pt": "Dicas de Treinador\\pA mochila, a equipe e os seus Pokémon\\nficam nos comandos .mochila, .equipe\\le .pokemon!"
   },
   "PalletTown_Text_PressStartToOpenMenuCopy": {
     "en": "TRAINER TIPS!\\pPress START to open the MENU!",
-    "pt": "Dicas de Treinador!\\pAperte START para abrir o menu!"
+    "pt": "Dicas de Treinador!\\pA mochila, a equipe e os seus Pokémon\\nficam nos comandos .mochila, .equipe\\le .pokemon!"
   },
   "PalletTown_Text_RaisingMonsToo": {
     "en": "I'm raising POKéMON, too.\\pWhen they get strong, they can\\nprotect me.",

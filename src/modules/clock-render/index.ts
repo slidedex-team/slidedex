@@ -1,8 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { paths } from "../../shared/paths.js";
-import { drawText, encodePng, encodeText, measureText } from "../battle-render/index.js";
+import { encodePng } from "../battle-render/index.js";
 import { blit, createImage, decodeRgba, fillRect, setPixel, type Rgb, type RgbaImage } from "../battle-render/image.js";
-import { loadDefaultBattleAssets } from "../battle-render/scene.js";
 
 export type ClockGender = "male" | "female";
 export type ClockMode = "start" | "view";
@@ -26,9 +25,10 @@ interface LoadedClock {
 
 /** wallclock.c: sprites criados em (120, 80). */
 const CENTER = { x: 120, y: 80 } as const;
-/** WIN_BUTTON_LABEL: tilemapLeft 24, tilemapTop 16, 6x2 tiles, texto em (0, 1). */
-const BUTTON_LABEL = { x: 24 * 8, y: 16 * 8, width: 6 * 8, height: 2 * 8, textX: 0, textY: 1 } as const;
-export const CLOCK_LABELS: Record<ClockMode, string> = { start: "PRONTO", view: "CANCELAR" };
+/** Ícone do botão A (desenhado no fundo, à esquerda do rótulo) e o rótulo: x 170 até a borda, y 126 a 146. */
+const BUTTON_HINT = { x: 170, y: 126, width: 70, height: 20 } as const;
+/** Direcional com as setas de girar (só no modo de acertar a hora). */
+const DPAD_HINT = { x: 12, y: 110, width: 50, height: 36 } as const;
 
 let loaded: Promise<LoadedClock> | undefined;
 
@@ -89,8 +89,6 @@ export interface WallClockOptions {
 
 export async function composeWallClock(options: WallClockOptions): Promise<RgbaImage> {
   const { manifest, images } = await loadClock();
-  const assets = await loadDefaultBattleAssets();
-  const fonts = await assets.fontSet("emerald");
   const image = createImage(240, 160);
   fillRect(image, 0, 0, 240, 160, manifest.backdrop[options.gender]);
 
@@ -106,23 +104,15 @@ export async function composeWallClock(options: WallClockOptions): Promise<RgbaI
   drawHand(image, images.get(manifest.minuteHand)!, minute, manifest);
   drawHand(image, images.get(manifest.hourHand)!, hour, manifest);
 
-  const palette = manifest.textPromptPalette;
-  drawText(image, encodeText(CLOCK_LABELS[options.mode], fonts.charmap), {
-    fonts: fonts.faces,
-    font: "normal",
-    x: BUTTON_LABEL.x + BUTTON_LABEL.textX,
-    y: BUTTON_LABEL.y + BUTTON_LABEL.textY,
-    colors: { fg: palette[2]!, bg: palette[1]!, shadow: palette[3]! },
-    clip: { x: BUTTON_LABEL.x, y: BUTTON_LABEL.y, width: BUTTON_LABEL.width, height: BUTTON_LABEL.height },
-  });
+  // o "(A) PRONTO" / "(A) CANCELAR" do GBA não faz sentido no Discord (os botões da mensagem fazem isso): o canto fica só com o fundo
+  const corner = (159 * 240 + 239) * 4;
+  const teal: [number, number, number] = [image.data[corner]!, image.data[corner + 1]!, image.data[corner + 2]!];
+  fillRect(image, BUTTON_HINT.x, BUTTON_HINT.y, BUTTON_HINT.width, BUTTON_HINT.height, teal);
+  // ao acertar a hora, o direcional do canto esquerdo também é do GBA (aqui são os botões de hora e minuto)
+  if (options.mode === "start") fillRect(image, DPAD_HINT.x, DPAD_HINT.y, DPAD_HINT.width, DPAD_HINT.height, teal);
   return image;
 }
 
 export async function renderWallClock(options: WallClockOptions): Promise<Buffer> {
   return encodePng(await composeWallClock(options), 3);
-}
-
-export async function clockLabelWidth(mode: ClockMode): Promise<number> {
-  const fonts = await (await loadDefaultBattleAssets()).fontSet("emerald");
-  return measureText(encodeText(CLOCK_LABELS[mode], fonts.charmap), fonts.faces, "normal");
 }

@@ -129,14 +129,6 @@ function printMemo(e: EmeraldContext, parts: SummaryMemoPart[]): void {
   }
 }
 
-/** PrintAOrBButtonIcon + texto alinhado à direita em 62 (PrintPageNamesAndStats). */
-async function prompt(e: EmeraldContext, label: string): Promise<void> {
-  const { window, palette } = open(e, "prompt");
-  const x = rightAlignX(e.ctx, label, 62);
-  blitToWindow(window, await image(e.ctx, e.set.buttons.a), Math.max(0, x - 16), 0);
-  print(window, e.ctx, label, x, 1, { palette, colors: TEXT_COLORS[0] });
-}
-
 function moveSlots(e: EmeraldContext): (SummaryMove | null)[] {
   return [0, 1, 2, 3].map((i) => e.ctx.mon.moves[i] ?? null);
 }
@@ -181,9 +173,8 @@ function headerAndPortrait(e: EmeraldContext): Promise<void> {
     if (ailment(mon, true)) text(e, "statusLabel", labels.status, 2, 1, 1);
   }
 
-  if (page === "info") return prompt(e, labels.promptCancel);
-  if (page === "skills") return Promise.resolve();
-  return prompt(e, detail ? labels.promptSwitch : labels.promptInfo);
+  // sem a janela do botão A do GBA: no Discord são os botões da mensagem
+  return Promise.resolve();
 }
 
 function infoPage(e: EmeraldContext): void {

@@ -158,17 +158,24 @@ export async function pokemonSummaryCard(container: Container, owned: OwnedPokem
   if (owned.partySlot !== null) {
     const party = await container.pokemon.party(owned.ownerId);
     const at = party.findIndex((member) => member.id === owned.id);
+    const buttons: ButtonBuilder[] = [];
     if (party.length > 1 && at >= 0) {
       const previous = party[(at - 1 + party.length) % party.length]!;
       const next = party[(at + 1) % party.length]!;
       const keep = page === "move-detail" ? "moves" : page === "contest-detail" ? "contest-moves" : page;
-      card.addActionRowComponents(
-        row(
-          new ButtonBuilder().setCustomId(customId(SUMMARY_BUTTON, view.viewerId, previous.id, keep, 0, "u")).setEmoji("⬆️").setLabel("Anterior").setStyle(ButtonStyle.Secondary),
-          new ButtonBuilder().setCustomId(customId(SUMMARY_BUTTON, view.viewerId, next.id, keep, 0, "d")).setEmoji("⬇️").setLabel("Próximo").setStyle(ButtonStyle.Secondary),
-        ),
+      buttons.push(
+        new ButtonBuilder().setCustomId(customId(SUMMARY_BUTTON, view.viewerId, previous.id, keep, 0, "u")).setEmoji("⬆️").setLabel("Anterior").setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId(customId(SUMMARY_BUTTON, view.viewerId, next.id, keep, 0, "d")).setEmoji("⬇️").setLabel("Próximo").setStyle(ButtonStyle.Secondary),
       );
     }
+    // o dono vê o item e volta para a equipe daqui mesmo
+    if (view.viewerId === owned.ownerId) {
+      buttons.push(
+        new ButtonBuilder().setCustomId(customId("partyact", view.viewerId, owned.id, "item")).setEmoji("🎒").setLabel("Item").setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId(customId("partyact", view.viewerId, owned.id, "party")).setLabel("Equipe").setStyle(ButtonStyle.Secondary),
+      );
+    }
+    if (buttons.length) card.addActionRowComponents(row(...buttons));
   }
 
   return v2(card, [image.file]);
