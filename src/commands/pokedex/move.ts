@@ -15,6 +15,23 @@ const TARGET_LABELS: Record<string, string> = {
   OPPONENTS_FIELD: "Campo dos oponentes",
 };
 
+const FLAG_LABELS: Record<string, string> = {
+  MAKES_CONTACT: "Faz contato",
+  PROTECT_AFFECTED: "Bloqueado por Protect",
+  MIRROR_MOVE_AFFECTED: "Copiável por Mirror Move",
+  KINGS_ROCK_AFFECTED: "Ativa King's Rock",
+  SNATCH_AFFECTED: "Roubável por Snatch",
+  MAGIC_COAT_AFFECTED: "Refletido por Magic Coat",
+};
+
+const CONTEST_LABELS: Record<string, string> = {
+  cool: "Estilo",
+  beauty: "Beleza",
+  cute: "Fofura",
+  smart: "Inteligência",
+  tough: "Força",
+};
+
 export default defineCommand({
   name: "move",
   description: "Mostra os dados de um golpe como na Gen 3.",
@@ -51,10 +68,10 @@ export default defineCommand({
         text(
           "### Efeito",
           effect ?? "—",
-          `-# \`${move.effect}\`${move.effectChance ? ` · chance ${move.effectChance}%` : ""}${move.flags.length ? ` · ${move.flags.map((flag) => `\`${flag}\``).join(" ")}` : ""}`,
+          [move.effectChance ? `Chance do efeito: ${move.effectChance}%` : null, ...move.flags.map((flag) => FLAG_LABELS[flag] ?? flag)].filter(Boolean).map((line) => "-# " + line).join("\n") || null,
         ),
       )
-      .addTextDisplayComponents(text(`-# Golpe #${move.id} • Gen 3${move.contestType ? ` • Concurso: ${move.contestType}` : ""}`));
+      .addTextDisplayComponents(text(`-# Golpe #${move.id} • Gen 3${move.contestType ? ` • Concurso: ${CONTEST_LABELS[move.contestType] ?? move.contestType}` : ""}`));
     await message.reply(v2(card));
   },
 });
