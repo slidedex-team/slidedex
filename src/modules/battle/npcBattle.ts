@@ -29,6 +29,8 @@ export interface NpcMeta {
   startBag: Record<string, number>;
   /** Abertura ainda na tela (treinador de frente e as Poké Balls das equipes). */
   intro: boolean;
+  /** Eventos do começo (quem cada lado mandou, habilidades de entrada), para animar a abertura. */
+  introEvents?: FieldEvent[];
   playerName: string;
 }
 
@@ -306,7 +308,7 @@ export async function startNpcBattle(
     environment: environmentFor(background),
     prizeMoney: prizeMoney(trainer, trainerLastMonLevel(trainer), vg, { doubleBattle: trainer.doubleBattle }),
   });
-  const meta: NpcMeta = { trainerId: trainer.id, versionGroup: vg, name: title, pic: trainer.picFile, background, startBag: bag, intro: true, playerName: input.playerName };
+  const meta: NpcMeta = { trainerId: trainer.id, versionGroup: vg, name: title, pic: trainer.picFile, background, startBag: bag, intro: true, playerName: input.playerName, introEvents: result.events as FieldEvent[] };
   const intro = trainerSpeech(cat.text(vg, trainer, "intro"), input.playerName);
   const log = [...(intro ? ["*“" + intro + "”*"] : []), ...battleLines(container, result.events as FieldEvent[], npcTextContext(result.view, meta))];
   const row: BattleRow = {
@@ -327,7 +329,8 @@ export async function startNpcBattle(
 export async function dismissIntro(container: Container, row: BattleRow): Promise<BattleRow> {
   const meta = npcMeta(row.state);
   if (!meta.intro) return row;
-  const updated = { ...row, state: serializeNpc(restoreNpc(container, row.state), { ...meta, intro: false }), updatedAt: new Date() };
+  const { introEvents: _, ...rest } = meta;
+  const updated = { ...row, state: serializeNpc(restoreNpc(container, row.state), { ...rest, intro: false }), updatedAt: new Date() };
   await container.battles.save(updated);
   return updated;
 }
@@ -344,7 +347,8 @@ export interface NpcActionResult {
 }
 
 export async function npcAction(container: Container, row: BattleRow, command: NpcCommand): Promise<NpcActionResult> {
-  const meta = { ...npcMeta(row.state), intro: false };
+  const { introEvents: _, ...kept } = npcMeta(row.state);
+  const meta = { ...kept, intro: false };
   const battle = restoreNpc(container, row.state);
   const before = battle.view();
   const userId = row.userId;

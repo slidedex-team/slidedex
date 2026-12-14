@@ -5,6 +5,7 @@ import type { MajorStatus } from "../../domain/pokemon/types.js";
 import { ballItemId, type AnimationStep, type StatName, type StatusAnimation } from "../battle-anim/index.js";
 import { renderSequenceOffThread } from "../battle-anim/pool.js";
 import type { BattleScene, DoubleBattleScene, SceneMon } from "../battle-render/index.js";
+import type { SceneTrainer } from "../battle-render/trainer.js";
 import { battleLines, type TextContext } from "./battleText.js";
 
 type AnyScene = BattleScene | DoubleBattleScene;
@@ -53,11 +54,28 @@ const WEATHER_ANIM: Record<NonNullable<Extract<FieldEvent, { type: "weather" }>[
   hail: "Hail",
 };
 
+/** Mensagens do motor que o jogo acompanha com uma animação geral no próprio Pokémon (playanimation BS_ATTACKER). */
+const MESSAGE_ANIM: Record<string, string> = {
+  "ingrain-heal": "IngrainHeal",
+  "wish-came-true": "WishHeal",
+  "tightening-focus": "FocusPunchSetUp",
+  "snatched-move": "SnatchMove",
+  "knocked-off": "ItemKnockoff",
+  "stole-item": "ItemSteal",
+  "wrap-damage": "TurnTrap",
+};
+/** B_ANIM_STATUS_* tocadas junto com mensagens (paixão, Curse, Nightmare) */
+const MESSAGE_STATUS: Record<string, StatusAnimation> = {
+  "in-love": "infatuation",
+  "curse-damage": "curse",
+  "nightmare-damage": "nightmare",
+};
+/** Mensagens que não aparecem na caixa de texto do turno (abertura e fim já têm a tela própria). */
+const SILENT_MESSAGES = new Set(["trainer-battle-start", "npc-battle-start", "effect-not-implemented"]);
+
 /** battle_controllers.h BALL_3_SHAKES_SUCCESS (BALL_NO_SHAKES..BALL_3_SHAKES_FAIL = número de balançadas) */
 const BALL_3_SHAKES_SUCCESS = 4;
 
-/** Eventos que encerram a cena sem animação própria: a animação do turno para antes deles. */
-const STOP = new Set<FieldEvent["type"]>(["battle-start"]);
 
 const POSITIONS: BattlerId[] = ["player", "foe", "player2", "foe2"];
 
@@ -102,12 +120,25 @@ export interface TurnAnimationInput {
   roster?: AnyScene;
   events: FieldEvent[];
   context: TextContext;
+  /**
+   * Abertura da batalha: o jogador (back = treinador de costas) joga a bola do primeiro Pokémon; contra treinador o
+   * oponente (fronts) sai de cena mandando o dele. Contra selvagem o Pokémon já está lá e só a healthbox entra.
+   */
+  intro?: { back: string; fronts?: SceneTrainer[] };
 }
 
 /** Tudo o que acontece no turno, em ordem, como passos de animação: nada aparece pronto de uma vez. */
-export function turnAnimationSteps({ container, before, after, roster, events, context }: TurnAnimationInput): AnimationStep[] {
+export function turnAnimationSteps({ container, before, after, roster, events, context, intro }: TurnAnimationInput): AnimationStep[] {
   const steps: AnimationStep[] = [];
   let scene: AnyScene = { ...before, textbox: { mode: "empty" } };
+  // abertura: quem ainda vai ser mandado fica fora de campo e os treinadores aparecem no lugar
+  const pending = { player: !!intro, foe: !!intro?.fronts };
+  if (intro) {
+    for (const side of POSITIONS) if (pending[playerSide(side) ? "player" : "foe"]) scene = withMon(scene, side, null);
+    scene = isDouble(scene)
+      ? { ...scene, playerTrainer: intro.back, ...(intro.fronts ? { foeTrainers: intro.fronts } : {}) }
+      : { ...scene, playerTrainer: intro.back, ...(intro.fronts ? { foeTrainer: intro.fronts[0] ?? null } : {}), healthboxes: { player: true, foe: true } };
+  }
   let final = after;
   let animated = 0;
   const live = structuredClone(context);
@@ -152,6 +183,7 @@ export function turnAnimationSteps({ container, before, after, roster, events, c
     return mon && mon.partyIndex === partyIndex && mon.exp ? { ...mon, exp: mon.exp } : undefined;
   };
   let expTarget = 0;
+  let lastTarget: BattlerId | undefined;
   const fillExp = () => {
     const mon = isDouble(scene) ? undefined : scene.player;
     const exp = mon?.exp;
@@ -164,7 +196,6 @@ export function turnAnimationSteps({ container, before, after, roster, events, c
 
   for (let i = 0; i < events.length && animated < MAX_ANIMATED; i++) {
     const event = events[i]!;
-    if (STOP.has(event.type)) break;
     switch (event.type) {
       case "move-used": {
         const attacker = event.side;
@@ -181,6 +212,7 @@ export function turnAnimationSteps({ container, before, after, roster, events, c
         const target = hit?.side && monAt(scene, hit.side) ? hit.side : opposite(attacker);
         const damage = own.find((entry): entry is Extract<FieldEvent, { type: "damage" }> => entry.type === "damage" && entry.side === target);
         steps.push({ kind: "move", scene: say(event), move: event.move, attacker, target: monAt(scene, target) ? target : attacker, damage: damage?.amount ?? 0, turn: 1 });
+        lastTarget = monAt(scene, target) ? target : undefined;
         animated++;
         // Transform: dali em diante o atacante aparece com a pic do alvo (HandleSpeciesGfxDataChange).
         const user = monAt(scene, attacker);
@@ -198,7 +230,8 @@ export function turnAnimationSteps({ container, before, after, roster, events, c
         if (event.type === "damage" && event.cause === "leech-seed") {
           const drain = events.slice(i + 1).find((entry): entry is Extract<FieldEvent, { type: "heal" }> => entry.type === "heal" && entry.side !== event.side);
           const seeder = drain?.side && monAt(scene, drain.side) ? drain.side : opposite(event.side);
-          if (monAt(scene, seeder)) general({ animation: { kind: "general", name: "LeechSeedDrain" }, attacker: event.side, target: seeder });
+          // ENDTURN_LEECH_SEED: animArg1 = quem plantou (atacante da animação), animArg2 = o semeado; as bolinhas vão do semeado para quem plantou
+          if (monAt(scene, seeder)) general({ animation: { kind: "general", name: "LeechSeedDrain" }, attacker: seeder, target: event.side });
         }
         // hitanimation (o alvo pisca) só no dano de golpe; depois healthbarupdate leva a barra até o HP novo
         const blink = event.type === "damage" && (event.cause === "move" || event.cause === "confusion") && event.amount > 0;
@@ -272,10 +305,36 @@ export function turnAnimationSteps({ container, before, after, roster, events, c
         say(event);
         const mon = arriving(i, event.side);
         if (!mon) break;
+        const team = playerSide(event.side) ? "player" : "foe";
+        // abertura de dupla: Task_StartSendOutAnim manda os dois do mesmo lado juntos
+        const next = events[i + 1];
+        const partner = pending[team] && next?.type === "send-out" && next.side !== event.side && playerSide(next.side) === playerSide(event.side) ? next : undefined;
         scene = withMon(scene, event.side, mon);
+        if (partner) {
+          const second = arriving(i + 1, partner.side);
+          if (second) scene = withMon(scene, partner.side, second);
+          show([text(event), text(partner)].filter(Boolean).join(" "));
+          i++;
+        }
         if (!isDouble(scene) && scene.healthboxes) scene = { ...scene, healthboxes: { ...scene.healthboxes, [event.side]: true } };
-        if (!isDouble(scene) && event.side === "foe") scene = { ...scene, foeTrainer: null };
-        steps.push({ kind: "send-out", scene, side: event.side });
+        const trainer = pending[team] ? (team === "player" ? { back: intro!.back } : intro?.fronts ? { fronts: intro.fronts } : undefined) : undefined;
+        // o treinador vira sprite no passo (sai de cena jogando a bola) e não volta mais
+        if (team === "player") scene = { ...scene, playerTrainer: null, partyStatus: null };
+        else scene = isDouble(scene) ? { ...scene, foeTrainers: null, partyStatus: null } : { ...scene, foeTrainer: null, partyStatus: null };
+        pending[team] = false;
+        steps.push({ kind: "send-out", scene, side: event.side, ...(partner ? { partner: partner.side } : {}), ...(trainer ? { trainer } : {}) });
+        break;
+      }
+      case "battle-start": {
+        // Pokémon selvagem: a healthbox entra (SpriteCB_WildMonShowHealthbox) e a mensagem fica na tela
+        const line = text(event);
+        if (!intro || !monAt(scene, "foe")) {
+          message(line);
+          break;
+        }
+        show(line);
+        steps.push({ kind: "send-out", scene, side: "foe", healthboxOnly: true });
+        steps.push({ kind: "still", scene, frames: MESSAGE_FRAMES });
         break;
       }
       case "item-used": {
@@ -343,6 +402,30 @@ export function turnAnimationSteps({ container, before, after, roster, events, c
       case "forfeit":
         message(text(event));
         break;
+      case "message": {
+        if (SILENT_MESSAGES.has(event.key)) break;
+        const line = text(event);
+        const params = event.params ?? {};
+        const side = typeof params.side === "string" && POSITIONS.includes(params.side as BattlerId) ? (params.side as BattlerId) : undefined;
+        // Future Sight/Doom Desire caem no alvo; Knock Off toca no Pokémon que perdeu o item (playanimation BS_TARGET)
+        const at = event.key === "knocked-off" ? (lastTarget ?? (side && opposite(side))) : side;
+        const name =
+          event.key === "took-future-attack" ? (params.move === "doom-desire" ? "DoomDesireHit" : "FutureSightHit") : MESSAGE_ANIM[event.key];
+        const status = MESSAGE_STATUS[event.key];
+        if (!at || !monAt(scene, at) || (!name && !status)) {
+          message(line);
+          break;
+        }
+        show(line);
+        if (status) {
+          general({ animation: { kind: "status", status }, attacker: at });
+          break;
+        }
+        // General_TurnTrap escolhe Bind/Fire Spin/Whirlpool/Clamp/Sand Tomb pelo golpe (AnimTask_GetTrappedMoveAnimId)
+        const arg = event.key === "wrap-damage" ? container.gameData.move(String(params.move ?? ""))?.id : undefined;
+        general({ animation: { kind: "general", name: name!, ...(arg !== undefined ? { arg } : {}) }, attacker: at });
+        break;
+      }
       case "exp-gained": {
         message(text(event));
         const mon = activePlayer(event.partyIndex);

@@ -70,3 +70,33 @@ test("EXP enche a barra, o level up pisca e a barra continua no nível novo", ()
   assert.equal(last.from, data.experienceForLevel(growth, 21));
   assert.equal(last.to, Math.min(8000, data.experienceForLevel(growth, 22)));
 });
+
+test("abertura: a healthbox do selvagem entra e o jogador joga a bola com o treinador saindo de cena", () => {
+  const events: FieldEvent[] = [
+    { type: "battle-start", foe: { name: "Pidgey" } as Extract<FieldEvent, { type: "battle-start" }>["foe"] },
+    { type: "send-out", side: "player", partyIndex: 0, name: "Charmander" },
+  ];
+  const steps = turnAnimationSteps({ container, before: scene, after: scene, roster: scene, events, context, intro: { back: "red" } });
+  assert.deepEqual(kinds(steps), ["send-out", "still", "send-out", "still"]);
+  const wild = steps[0] as Extract<AnimationStep, { kind: "send-out" }>;
+  assert.equal(wild.healthboxOnly, true);
+  assert.equal((wild.scene as BattleScene).player, null);
+  assert.equal((wild.scene as BattleScene).playerTrainer, "red");
+  const thrown = steps[2] as Extract<AnimationStep, { kind: "send-out" }>;
+  assert.deepEqual(thrown.trainer, { back: "red" });
+  assert.equal((thrown.scene as BattleScene).playerTrainer, null);
+  assert.equal((thrown.scene as BattleScene).player?.name, "Charmander");
+});
+
+test("mensagens com animação: Wrap no fim do turno, Wish, Ingrain e paixão", () => {
+  const events: FieldEvent[] = [
+    { type: "message", key: "wrap-damage", params: { side: "foe", move: "wrap" } },
+    { type: "message", key: "wish-came-true", params: { side: "player", partyIndex: 0 } },
+    { type: "message", key: "ingrain-heal", params: { side: "player" } },
+    { type: "message", key: "in-love", params: { side: "foe", target: "player" } },
+    { type: "message", key: "protected", params: { side: "foe" } },
+  ];
+  const steps = turnAnimationSteps({ container, before: scene, after: scene, roster: scene, events, context });
+  assert.deepEqual(kinds(steps), ["general:TurnTrap", "general:WishHeal", "general:IngrainHeal", "general:status", "still", "still"]);
+  assert.equal((steps[0] as Extract<AnimationStep, { kind: "general" }>).animation.kind === "general" && (steps[0] as { animation: { arg?: number } }).animation.arg, container.gameData.move("wrap")!.id);
+});

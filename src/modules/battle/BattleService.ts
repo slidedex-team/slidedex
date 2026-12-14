@@ -24,8 +24,8 @@ import {
   type DoubleBattleScene,
   type SceneTextbox,
 } from "../battle-render/index.js";
-import { dismissIntro, isNpcState, npcAction, npcBattleView, npcTextContext, restoreNpc, whiteOutLoss, type NpcCardInfo, type NpcCommand, type NpcDoubleInfo } from "./npcBattle.js";
-import { gifEnding, renderTurnAnimation } from "./turnAnimation.js";
+import { dismissIntro, isNpcState, npcAction, npcMeta, npcBattleView, npcTextContext, restoreNpc, whiteOutLoss, type NpcCardInfo, type NpcCommand, type NpcDoubleInfo } from "./npcBattle.js";
+import { gifEnding, renderTurnAnimation, type TurnAnimationInput } from "./turnAnimation.js";
 import { bagNavRows, bagTextFallback, bagView, type Pocket } from "../trainers/presentBag.js";
 import { renderPartyScreen } from "../party-render/index.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
@@ -158,7 +158,12 @@ export interface BattleCardOptions {
   /** Batalha contra treinador NPC. */
   npc?: NpcCardInfo;
   /** Turno que acabou de rodar: vira GIF com as animações (estado salvo antes e eventos). */
-  turn?: { before: string; events: FieldEvent[] };
+  turn?: { before: string; events: FieldEvent[]; intro?: TurnAnimationInput["intro"] };
+}
+
+/** Treinador de costas do jogador (PlayerHandleDrawTrainerPic): Red/Leaf no FRLG, Brendan/May no Emerald. */
+function playerBack(versionGroup: SpriteVersionGroup, female: boolean): string {
+  return versionGroup === "firered-leafgreen" ? (female ? "leaf" : "red") : female ? "may" : "brendan";
 }
 
 /** Mochila aberta na batalha: a mesma tela do `.mochila`, com Usar/Voltar (FRLG: Berry Pouch sim, TM Case não). */
@@ -466,7 +471,9 @@ export async function startBattle(container: Container, userId: string, spawn: A
     updatedAt: new Date(),
   };
   await container.battles.save(row);
-  return { payload: await battleCard(container, userId, result.view, log, { versionGroup: spawn.versionGroup, foeCaught: owned.has(spawn.pokemon.species) }), row };
+  // abertura animada: a healthbox do selvagem entra e o jogador joga a bola do primeiro Pokémon
+  const turn = { before: row.state, events: result.events, intro: { back: playerBack(spawn.versionGroup, trainer.gender === "female") } };
+  return { payload: await battleCard(container, userId, result.view, log, { versionGroup: spawn.versionGroup, foeCaught: owned.has(spawn.pokemon.species), turn }), row };
 }
 
 export type BattleCommand =
@@ -500,9 +507,15 @@ export function currentBattleView(container: Container, row: BattleRow): { view:
 export async function continueIntro(container: Container, userId: string): Promise<V2Payload | undefined> {
   const row = await container.battles.get(userId);
   if (!row || !isNpcState(row.state)) return undefined;
+  const { introEvents, pic, versionGroup } = npcMeta(row.state);
   const updated = await dismissIntro(container, row);
   const { view, npc } = currentBattleView(container, updated);
-  return battleCard(container, userId, view, updated.log, await cardOptions(container, userId, updated.state, view, npc));
+  const options = await cardOptions(container, userId, updated.state, view, npc);
+  if (!introEvents?.length) return battleCard(container, userId, view, updated.log, options);
+  // o treinador sai de cena mandando o Pokémon dele e o jogador joga a bola do primeiro
+  const female = (await container.trainers.find(userId))?.gender === "female";
+  const intro = { back: playerBack(versionGroup as SpriteVersionGroup, female), fronts: pic ? [{ pic }] : [] };
+  return battleCard(container, userId, view, updated.log, { ...options, turn: { before: updated.state, events: introEvents, intro } });
 }
 
 async function npcBattleAction(container: Container, row: BattleRow, command: BattleCommand): Promise<V2Payload> {
@@ -529,7 +542,7 @@ async function npcIntroCard(container: Container, userId: string, view: BattleVi
   const trainer = await container.trainers.find(userId);
   const female = trainer?.gender === "female";
   const challenge = npc.meta.name + (npc.meta.name.includes("&") ? " querem batalhar!" : " quer batalhar!");
-  const back = options.versionGroup === "firered-leafgreen" ? (female ? "leaf" : "red") : female ? "may" : "brendan";
+  const back = playerBack(options.versionGroup, female);
   const scene = battleSceneFromView(view, { versionGroup: options.versionGroup, environment: npc.meta.background, data: container.gameData, wild: false });
   const png = await (npc.double
     ? renderNpcDoubleScene(container, options, npc, npc.double, { mode: "message", text: challenge }, { playerTrainer: back })
@@ -623,10 +636,10 @@ async function turnGif(container: Container, final: BattleView, options: BattleC
     const battle = restoreNpc(container, turn.before);
     const { view, info } = npcBattleView(battle, turn.before);
     const before = npcScene(container, view, options, { ...info, ...(info.double ? { double: { ...info.double, acting: null } } : {}) }, empty);
-    return renderTurnAnimation({ container, before, after, roster, events: turn.events, context: npcTextContext(battle.view(), info.meta) });
+    return renderTurnAnimation({ container, before, after, roster, events: turn.events, context: npcTextContext(battle.view(), info.meta), intro: turn.intro });
   }
   const view = WildBattle.restore(container.gameData, turn.before).view();
-  return renderTurnAnimation({ container, before: battleScene(container, view, options, empty), after, roster, events: turn.events, context: context(view) });
+  return renderTurnAnimation({ container, before: battleScene(container, view, options, empty), after, roster, events: turn.events, context: context(view), intro: turn.intro });
 }
 
 export function itemMenu(item: string, view: BattleView): BattleMenu | null {

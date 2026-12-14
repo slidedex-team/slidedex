@@ -238,7 +238,7 @@ export async function monSprite(ctx: RenderContext, sprites: SpriteRepository, m
   return resolved ? ctx.assets.image(resolved.path) : undefined;
 }
 
-async function sheetFrame(ctx: RenderContext, file: string, frameWidth: number, frameHeight: number, frame: number): Promise<RgbaImage> {
+export async function sheetFrame(ctx: RenderContext, file: string, frameWidth: number, frameHeight: number, frame: number): Promise<RgbaImage> {
   const sheet = await ctx.assets.image(file);
   const out = createImage(frameWidth, frameHeight);
   blit(out, sheet, 0, -frame * frameHeight);

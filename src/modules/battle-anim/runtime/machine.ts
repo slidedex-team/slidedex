@@ -33,6 +33,8 @@ export interface MachineBattler {
   hpPercent?: number;
   /** item da bola (MON_DATA_POKEBALL) */
   ball?: number;
+  /** TryShinyAnimation decide pelo OT e pela personalidade: o OT é escolhido para dar (ou não) shiny */
+  shiny?: boolean;
 }
 
 export interface MachineScene {
@@ -320,7 +322,10 @@ export class BattleAnimMachine {
     const party = b.battler & 1 ? R.gEnemyParty : R.gPlayerParty;
     const mon = party[b.battler >> 1];
     const maxHp = 100;
-    const info: MonInfo = { species: b.species, personality: b.personality ?? 0, otId: 0, level: b.level ?? 50, hp: Math.max(1, Math.round(((b.hpPercent ?? 100) * maxHp) / 100)), maxHp, ball: b.ball };
+    const personality = (b.personality ?? 0) >>> 0;
+    // pokemon.c IsShinyOtIdPersonality: (otId >> 16) ^ (otId & 0xFFFF) ^ (pid >> 16) ^ (pid & 0xFFFF) < 8
+    const otId = ((personality >>> 16) ^ (personality & 0xffff) ^ (b.shiny ? 0 : 0xffff)) & 0xffff;
+    const info: MonInfo = { species: b.species, personality, otId, level: b.level ?? 50, hp: Math.max(1, Math.round(((b.hpPercent ?? 100) * maxHp) / 100)), maxHp, ball: b.ball };
     R.monInfo.set(mon, info);
     const { tiles, palette } = picToTiles(b.pic);
     this.palettes.set(b.species, palette);
@@ -365,6 +370,11 @@ export class BattleAnimMachine {
     const oam = this.structs.OamData!();
     Object.assign(oam, { affineMode: 1, shape: 0, size: 3, priority: 2 });
     return oam;
+  }
+
+  /** Sprite com uma imagem pronta (treinador na abertura); x/y são o canto. */
+  imageSprite(image: RgbaImage, x: number, y: number): number {
+    return this.createHealthbox(-1, { image, x, y });
   }
 
   /** Healthbox como um sprite só (imagem pronta do renderer); prioridade 1 como em battle_interface.c. */

@@ -37,13 +37,14 @@ async function ownerOnly(interaction: ComponentInteraction, userId: string | und
  * Depois de mostrar um turno animado: quando o GIF acaba, troca pela imagem parada com o botão de rever. Se outro
  * card de batalha aparecer antes disso (nova ação, menu), a troca é cancelada.
  */
-function scheduleStill(interaction: ComponentInteraction, userId: string, payload: V2Payload): void {
+function scheduleStill(interaction: ComponentInteraction, userId: string, payload: V2Payload, messageId?: string): void {
   const replay = turnReplay(userId);
   if (!replay || replay.animated !== payload) return;
   setTimeout(() => {
     void withBattleLock(userId, async () => {
       if (turnReplay(userId) !== replay || battleCardVersion(userId) !== replay.version) return;
-      await interaction.editReply({ ...replay.still, attachments: [] }).catch(() => undefined);
+      const still = { ...replay.still, attachments: [] };
+      await (messageId ? interaction.webhook.editMessage(messageId, still) : interaction.editReply(still)).catch(() => undefined);
     });
   }, replay.durationMs + playbackStartDelay(replay.bytes)).unref();
 }
@@ -115,14 +116,16 @@ export const battleStartButton = defineButton({
         await interaction.reply(ephemeral(errorNotice("Esse Pokémon já está em batalha com outra pessoa ou foi embora.")));
         return;
       }
+      // a abertura vira GIF (pode levar alguns segundos): responde já e manda a batalha depois
+      await interaction.update(engagedCard(container, spawn, userId));
       const started = await startBattle(container, userId, spawn, interaction.channelId);
       if ("error" in started) {
-        await interaction.reply(ephemeral(errorNotice(started.error)));
+        await interaction.followUp(ephemeral(errorNotice(started.error)));
         return;
       }
-      await interaction.update(engagedCard(container, spawn, userId));
       const sent = await interaction.followUp({ ...started.payload, flags: MessageFlags.IsComponentsV2 });
       await container.battles.save({ ...started.row, messageId: sent.id });
+      scheduleStill(interaction, userId, started.payload, sent.id);
     });
   },
 });
