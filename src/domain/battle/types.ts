@@ -52,6 +52,8 @@ export interface BattlerViewOf<B extends string> {
   status: MajorStatus | null;
   statStages: Record<BattleStat, number>;
   confused: boolean;
+  /** atrás de um Substitute (substituteHp > 0) */
+  substitute?: boolean;
   experience: number;
   moves: { move: string; pp: number; maxPp: number; disabled: boolean }[];
 }

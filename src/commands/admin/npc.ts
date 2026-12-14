@@ -1,6 +1,6 @@
 import { defineCommand } from "../../core/commands/types.js";
 import { DEFAULT_REGION, REGIONS } from "../../domain/games.js";
-import { battleCard, cardOptions, currentBattleView, expireIfIdle, withBattleLock } from "../../modules/battle/BattleService.js";
+import { battleCard, cardOptions, currentBattleView, expireIfIdle, scheduleStillSwap, withBattleLock } from "../../modules/battle/BattleService.js";
 import { findTrainers, pickTrainerVariant, startNpcBattle, trainerCatalog, trainerName, trainerVersionGroup } from "../../modules/battle/npcBattle.js";
 import { activeTeamBattle } from "../../modules/multibattle/MultiBattleService.js";
 import { hpOf } from "../../modules/trainers/presentParty.js";
@@ -67,8 +67,10 @@ export default defineCommand({
         return;
       }
       const { view, npc } = currentBattleView(container, started.row);
-      const sent = await message.reply(await battleCard(container, userId, view, started.row.log, await cardOptions(container, userId, started.row.state, view, npc)));
+      const payload = await battleCard(container, userId, view, started.row.log, await cardOptions(container, userId, started.row.state, view, npc));
+      const sent = await message.reply(payload);
       await container.battles.save({ ...started.row, messageId: sent.id });
+      scheduleStillSwap(userId, payload, (still) => sent.edit(still));
     });
   },
 });

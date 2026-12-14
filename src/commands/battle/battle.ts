@@ -17,9 +17,9 @@ import {
   startBattle,
   turnReplay,
   withBattleLock,
+  scheduleStillSwap,
   type BattleMenu,
 } from "../../modules/battle/BattleService.js";
-import { playbackStartDelay } from "../../modules/battle/turnAnimation.js";
 import { engagedCard } from "../../modules/spawns/presentSpawn.js";
 import { isPocket } from "../../modules/trainers/presentBag.js";
 import { hpOf } from "../../modules/trainers/presentParty.js";
@@ -38,15 +38,7 @@ async function ownerOnly(interaction: ComponentInteraction, userId: string | und
  * card de batalha aparecer antes disso (nova ação, menu), a troca é cancelada.
  */
 function scheduleStill(interaction: ComponentInteraction, userId: string, payload: V2Payload, messageId?: string): void {
-  const replay = turnReplay(userId);
-  if (!replay || replay.animated !== payload) return;
-  setTimeout(() => {
-    void withBattleLock(userId, async () => {
-      if (turnReplay(userId) !== replay || battleCardVersion(userId) !== replay.version) return;
-      const still = { ...replay.still, attachments: [] };
-      await (messageId ? interaction.webhook.editMessage(messageId, still) : interaction.editReply(still)).catch(() => undefined);
-    });
-  }, replay.durationMs + playbackStartDelay(replay.bytes)).unref();
+  scheduleStillSwap(userId, payload, (still) => (messageId ? interaction.webhook.editMessage(messageId, still) : interaction.editReply(still)));
 }
 
 /** Escolhas que rodam um turno (e podem virar GIF): enquanto processa, a mensagem fica travada com um aviso. */

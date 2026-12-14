@@ -160,6 +160,7 @@ async function buildMachineScene(scene: BattleScene | DoubleBattleScene, packs: 
         hpPercent: hpPercent(mon),
         ball: ballItemId(mon.ball),
         shiny: mon.shiny,
+        ...(await battlerExtras(mon, (form) => monSprite(ctx, sprites, { ...mon, form }, position.startsWith("player") ? "back" : "front"))),
       });
     }
   } else {
@@ -170,12 +171,12 @@ async function buildMachineScene(scene: BattleScene | DoubleBattleScene, packs: 
     );
     if (scene.player && !scene.playerTrainer) {
       const box = boxes.player ?? true ? { image: await renderPlayerHealthbox(ctx, named(scene.player), scene.player.exp), ...ctx.set.healthbox.player } : null;
-      battlers.push({ battler: 0, species: toSpecies(scene.player.species), pic: (await pic(scene.player, "player")) ?? null, healthbox: box && { image: box.image, x: box.x, y: box.y }, level: scene.player.level, hpPercent: hpPercent(scene.player), ball: ballItemId(scene.player.ball), shiny: scene.player.shiny });
+      battlers.push({ battler: 0, species: toSpecies(scene.player.species), pic: (await pic(scene.player, "player")) ?? null, healthbox: box && { image: box.image, x: box.x, y: box.y }, level: scene.player.level, hpPercent: hpPercent(scene.player), ball: ballItemId(scene.player.ball), shiny: scene.player.shiny, ...(await battlerExtras(scene.player, (form) => monSprite(ctx, sprites, { ...scene.player!, form }, "back"))) });
     }
     if (scene.foe) {
       const caught = (scene.wild ?? true) && !!scene.foeCaught;
       const box = boxes.foe ?? true ? { image: await renderOpponentHealthbox(ctx, named(scene.foe), caught), ...ctx.set.healthbox.opponent } : null;
-      battlers.push({ battler: 1, species: toSpecies(scene.foe.species), pic: (await pic(scene.foe, "foe")) ?? null, healthbox: box && { image: box.image, x: box.x, y: box.y }, level: scene.foe.level, hpPercent: hpPercent(scene.foe), ball: ballItemId(scene.foe.ball), shiny: scene.foe.shiny });
+      battlers.push({ battler: 1, species: toSpecies(scene.foe.species), pic: (await pic(scene.foe, "foe")) ?? null, healthbox: box && { image: box.image, x: box.x, y: box.y }, level: scene.foe.level, hpPercent: hpPercent(scene.foe), ball: ballItemId(scene.foe.ball), shiny: scene.foe.shiny, ...(await battlerExtras(scene.foe, (form) => monSprite(ctx, sprites, { ...scene.foe!, form }, "front"))) });
     }
   }
   // Transform carrega a pic do alvo do lado do atacante: cada Pokémon em campo também com a outra face.
@@ -192,6 +193,26 @@ async function buildMachineScene(scene: BattleScene | DoubleBattleScene, packs: 
     }
   }
   return { double: isDouble(scene), battlers, background, textboxY: ctx.set.textbox.y, extraPics };
+}
+
+/** forms do Castform na ordem de gBattleMonForms (CASTFORM_NORMAL, _FIRE, _WATER, _ICE) */
+const CASTFORM_FORMS = ["default", "sunny", "rainy", "snowy"] as const;
+const NATIONAL_CASTFORM = 351;
+
+/** gBattleMonForms de um Castform pela form da cena */
+export function castformFormIndex(form: string | undefined): number {
+  return Math.max(0, CASTFORM_FORMS.indexOf((form ?? "default") as (typeof CASTFORM_FORMS)[number]));
+}
+
+/** Substitute e as formas do Castform de um batalhador da cena. */
+async function battlerExtras(mon: SceneMon, formPic: (form: string) => Promise<RgbaImage | undefined>): Promise<Pick<MachineBattler, "substitute" | "castformPics" | "castformForm">> {
+  const extras: Pick<MachineBattler, "substitute" | "castformPics" | "castformForm"> = {};
+  if (mon.substitute) extras.substitute = true;
+  if (mon.species === NATIONAL_CASTFORM) {
+    extras.castformPics = await Promise.all(CASTFORM_FORMS.map(async (form) => (await formPic(form)) ?? null));
+    extras.castformForm = castformFormIndex(mon.form);
+  }
+  return extras;
 }
 
 function withName(textbox: SceneTextbox | undefined, name: string | undefined): SceneTextbox | undefined {
@@ -363,7 +384,23 @@ export type AnimationStep =
   | FaintAnimationInput
   | SendOutAnimationInput
   | ExpAnimationInput
-  | LevelUpAnimationInput;
+  | LevelUpAnimationInput
+  | IntroSlideAnimationInput;
+
+/**
+ * Abertura da batalha (battle_intro.c HandleIntroSlide + BattleIntroSlide1/2/3): a tela abre a partir de uma faixa
+ * no meio, as duas metades do cenário deslizam em sentidos opostos (ScanlineEffect em BG3HOFS) trazendo o Pokémon
+ * selvagem ou o treinador de um lado e o jogador do outro, com a camada de entrada do terreno no BG1 por cima.
+ * A cena traz os Pokémon selvagens em campo; os treinadores vêm em back/fronts.
+ */
+export interface IntroSlideAnimationInput {
+  kind: "intro-slide";
+  scene: BattleScene | DoubleBattleScene;
+  /** treinador de costas do jogador (PlayerHandleDrawTrainerPic) */
+  back: string;
+  /** treinadores do oponente (OpponentHandleDrawTrainerPic); sem eles, os Pokémon da cena são selvagens */
+  fronts?: SceneTrainer[];
+}
 
 /**
  * Pokémon saindo da Poké Ball (StartSendOutAnim + pokeball.c DoPokeballSendOutAnimation) e a healthbox dele
@@ -596,6 +633,198 @@ async function faintAnimation(step: FaintAnimationInput, options: RenderAnimatio
   });
 }
 
+const REG_BG1CNT = 0x0a;
+const REG_BG2CNT = 0x0c;
+const REG_WININ = 0x48;
+const REG_WINOUT = 0x4a;
+const REG_BLDCNT = 0x50;
+const REG_BLDALPHA = 0x52;
+const REG_BLDY = 0x54;
+/** BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_BG3 | BLDCNT_TGT2_OBJ */
+const INTRO_BLEND = 0x02 | 0x40 | 0x800 | 0x1000;
+/** REG_ADDR_BG3HOFS e SCANLINE_EFFECT_DMACNT_16BIT (sIntroScanlineParams16Bit) */
+const REG_ADDR_BG3HOFS = 0x0400001c;
+const SCANLINE_EFFECT_DMACNT_16BIT = 0xa2600001;
+/** sBattleIntroSlideFuncs: BattleIntroSlide1/2/3 por terreno (BATTLE_TERRAIN_GRASS ... BATTLE_TERRAIN_PLAIN) */
+const INTRO_SLIDE = [1, 1, 2, 2, 2, 1, 1, 1, 3, 3] as const;
+const TERRAIN_LONG_GRASS = 1;
+const TERRAIN_SAND = 2;
+const TERRAIN_UNDERWATER = 3;
+const TERRAIN_WATER = 4;
+/** RGB(8, 8, 8) de SpriteCB_EnemyMon */
+const WILD_INTRO_FADE = 8 | (8 << 5) | (8 << 10);
+/** paleta OBJ 1 (o oponente da esquerda): SpriteCB_EnemyMon só escurece essa, mesmo em dupla */
+const WILD_INTRO_PALETTES = 0x20000;
+
+/** trig.c Cos2: cosseno em graus, Q4.12 (gSineDegreeTable) */
+function cos2(degrees: number): number {
+  return Math.round(Math.cos((degrees * Math.PI) / 180) * 4096);
+}
+
+async function introSlideAnimation(step: IntroSlideAnimationInput, options: RenderAnimationOptions): Promise<RunResult> {
+  const assets = options.assets ?? (await loadDefaultBattleAssets());
+  const ctx = await createRenderContext(assets, step.scene.versionGroup);
+  const layers = ctx.set.intro?.[step.scene.environment ?? "grass"] ?? ctx.set.intro?.grass;
+  const field = layers ? await assets.image(layers.field) : null;
+  const entry = layers ? await assets.image(layers.entry) : null;
+  const terrain = layers?.terrain ?? 0;
+  const slide = INTRO_SLIDE[terrain] ?? 3;
+  // os treinadores entram como sprites, então saem da cena (e a barra de Poké Balls só aparece depois)
+  const trainers: { image: RgbaImage; x: number; y: number; speed: number }[] = [];
+  const sheet = ctx.set.trainerBacks[step.back];
+  if (sheet) {
+    // PlayerHandleDrawTrainerPic: x2 = DISPLAY_WIDTH, data[0] = -2
+    const image = await sheetFrame(ctx, sheet.file, sheet.frameWidth, sheet.frameHeight, 0);
+    trainers.push({ image, x: TRAINER_BACK_CENTER.x - sheet.frameWidth / 2, y: TRAINER_BACK_CENTER.y - sheet.frameHeight / 2, speed: -2 });
+  }
+  for (const placed of placeFoeTrainers(step.fronts ?? [])) {
+    const file = ctx.set.trainerFronts[placed.trainer.pic];
+    if (!file) continue;
+    // OpponentHandleDrawTrainerPic: x2 = -DISPLAY_WIDTH, data[0] = 2
+    const image = await assets.image(file);
+    const corner = trainerFrontCorner(ctx, placed.trainer.pic, placed.x, image);
+    trainers.push({ image, x: corner.x, y: corner.y, speed: 2 });
+  }
+  const scene: BattleScene | DoubleBattleScene = isDouble(step.scene)
+    ? { ...step.scene, mons: step.fronts ? {} : { foe: step.scene.mons.foe ?? null, foe2: step.scene.mons.foe2 ?? null }, playerTrainer: null, foeTrainers: null, partyStatus: null }
+    : { ...step.scene, player: null, ...(step.fronts ? { foe: null } : {}), playerTrainer: null, foeTrainer: null, partyStatus: null, healthboxes: { player: false, foe: false } };
+  return playScripted(scene, options, (machine) => {
+    const { R, G, S } = machine;
+    if (field && entry) machine.introLayers(field, entry);
+    // CB2_InitBattleInternal: tela fechada numa linha no meio, metades do BG3 deslocadas 240 px
+    R.gBattle_WIN0H = 240;
+    R.gBattle_WIN0V = (80 << 8) | 81;
+    R.SetGpuReg(REG_WININ, 0);
+    R.SetGpuReg(REG_WINOUT, 0);
+    R.gBattle_BG1_X = 0;
+    R.gBattle_BG1_Y = 0;
+    // gBattleBgTemplates: BG1 com prioridade 0 durante a abertura (por cima dos sprites)
+    R.SetGpuReg(REG_BG1CNT, (28 << 8) | 0x8000);
+    const buffers = G.gScanlineEffectRegBuffers;
+    for (let i = 0; i < 160; i++) {
+      buffers[0][i] = i < 80 ? 0xf0 : 0xff10;
+      buffers[1][i] = i < 80 ? 0xf0 : 0xff10;
+    }
+    S.ScanlineEffect_SetParams({ dmaDest: R.intToPtr(REG_ADDR_BG3HOFS, "u16"), dmaControl: SCANLINE_EFFECT_DMACNT_16BIT, initState: 1, unused9: 0 });
+    let sliding = false;
+    const slideIn = (sprite: { x2: number; data: number[]; callback: unknown }, speed: number) => {
+      sprite.x2 = speed > 0 ? -240 : 240;
+      sprite.data[0] = speed;
+      // SpriteCB_TrainerSlideIn / SpriteCB_MoveWildMonToRight: anda enquanto gIntroSlideFlags & 1 estiver limpo
+      sprite.callback = (self: typeof sprite) => {
+        if (!sliding) return;
+        self.x2 += self.data[0]!;
+        if (self.x2 === 0) self.callback = S.SpriteCallbackDummy;
+      };
+    };
+    for (const trainer of trainers) slideIn(G.gSprites[machine.imageSprite(trainer.image, trainer.x, trainer.y)], trainer.speed);
+    for (let battler = 0; battler < 4; battler++) {
+      const boxId = R.gHealthboxSpriteIds[battler];
+      if (boxId < 64) G.gSprites[boxId].invisible = 1;
+      if (!(battler & 1) || step.fronts) continue;
+      const spriteId = R.gBattlerSpriteIds[battler];
+      if (spriteId < 64 && !G.gSprites[spriteId].invisible) slideIn(G.gSprites[spriteId], 2);
+    }
+    // SpriteCB_EnemyMon: o selvagem entra escurecido (BeginNormalPaletteFade 10/16 para RGB(8, 8, 8))
+    if (!step.fronts) {
+      S.BeginNormalPaletteFade(WILD_INTRO_PALETTES, 0, 10, 10, WILD_INTRO_FADE);
+      S.UpdatePaletteFade();
+    }
+    S.AnimateSprites();
+    S.BuildOamBuffer();
+    let state = 0;
+    const data = [0, 0, 0, 0, 0, 0, 0];
+    return () => {
+      if (state === 5) return false;
+      if (slide === 1) R.gBattle_BG1_X = (R.gBattle_BG1_X + 6) & 0xffff;
+      else if (slide === 3) R.gBattle_BG1_X = (R.gBattle_BG1_X + 8) & 0xffff;
+      else {
+        if (terrain === TERRAIN_SAND || terrain === TERRAIN_WATER) R.gBattle_BG1_X = (R.gBattle_BG1_X + 8) & 0xffff;
+        else if (terrain === TERRAIN_UNDERWATER) R.gBattle_BG1_X = (R.gBattle_BG1_X + 6) & 0xffff;
+        if (terrain === TERRAIN_WATER) {
+          R.gBattle_BG1_Y = (Math.trunc(cos2(data[6]!) / 512) - 8) & 0xffff;
+          data[6] = data[6]! + (data[6]! < 180 ? 4 : 6);
+          if (data[6] === 360) data[6] = 0;
+        }
+      }
+      switch (state) {
+        case 0:
+          if (slide === 2) data[4] = 16;
+          if (slide === 3) {
+            R.SetGpuReg(REG_BLDCNT, INTRO_BLEND);
+            R.SetGpuReg(REG_BLDALPHA, 0x0808);
+            R.SetGpuReg(REG_BLDY, 0);
+            data[4] = 0x0808;
+          }
+          data[2] = 1;
+          state = 1;
+          break;
+        case 1:
+          if (--data[2]! === 0) {
+            state = 2;
+            R.SetGpuReg(REG_WININ, 0x3f);
+          }
+          break;
+        case 2:
+          R.gBattle_WIN0V = (R.gBattle_WIN0V - 0xff) & 0xffff;
+          if ((R.gBattle_WIN0V & 0xff00) === 0x3000) {
+            state = 3;
+            data[2] = 240;
+            data[3] = 32;
+            data[5] = 1;
+            sliding = true;
+          }
+          break;
+        case 3: {
+          if (slide === 1) {
+            if (data[3]) data[3]--;
+            else if (terrain === TERRAIN_LONG_GRASS) {
+              if (R.gBattle_BG1_Y !== 0xffb0) R.gBattle_BG1_Y = (R.gBattle_BG1_Y - 2) & 0xffff;
+            } else if (R.gBattle_BG1_Y !== 0xffc8) R.gBattle_BG1_Y = (R.gBattle_BG1_Y - 1) & 0xffff;
+          } else if (data[3]) {
+            if (--data[3]! === 0 && slide === 2) {
+              R.SetGpuReg(REG_BLDCNT, INTRO_BLEND);
+              R.SetGpuReg(REG_BLDALPHA, 15);
+              R.SetGpuReg(REG_BLDY, 0);
+            }
+          } else if (data[4]! & (slide === 2 ? 0x1f : 0xf) && --data[5]! === 0) {
+            // EVA - 1, EVB + 1: a camada de entrada some aos poucos
+            data[4] = data[4]! + 0xff;
+            data[5] = slide === 2 ? 4 : 6;
+          }
+          if (R.gBattle_WIN0V & 0xff00) R.gBattle_WIN0V = (R.gBattle_WIN0V - 0x3fc) & 0xffff;
+          if (data[2]) data[2] -= 2;
+          const target = buffers[G.gScanlineEffect.srcBuffer];
+          for (let i = 0; i < 160; i++) target[i] = (i < 80 ? data[2]! : -data[2]!) & 0xffff;
+          if (!data[2]) {
+            G.gScanlineEffect.state = 3;
+            state = 4;
+            machine.clearIntroEntry();
+            R.SetGpuReg(REG_BG1CNT, (28 << 8) | 0x8000);
+            R.SetGpuReg(REG_BG2CNT, (30 << 8) | 0x4000);
+          }
+          break;
+        }
+        case 4:
+          // BattleIntroSlideEnd
+          R.gBattle_BG1_X = 0;
+          R.gBattle_BG1_Y = 0;
+          R.gBattle_BG2_X = 0;
+          R.gBattle_BG2_Y = 0;
+          R.SetGpuReg(REG_BLDCNT, 0);
+          R.SetGpuReg(REG_BLDALPHA, 0);
+          R.SetGpuReg(REG_BLDY, 0);
+          R.SetGpuReg(REG_WININ, 0x3f3f);
+          R.SetGpuReg(REG_WINOUT, 0x3f3f);
+          state = 5;
+          return true;
+      }
+      if (slide !== 1 && state !== 4) R.SetGpuReg(REG_BLDALPHA, data[4]! & 0xffff);
+      return true;
+    };
+  });
+}
+
 /** pokeball.h POKEBALL_PLAYER_SENDOUT / POKEBALL_OPPONENT_SENDOUT */
 const POKEBALL_PLAYER_SENDOUT = 0xff;
 const POKEBALL_OPPONENT_SENDOUT = 0xfe;
@@ -681,6 +910,13 @@ async function sendOutAnimation(step: SendOutAnimationInput, options: RenderAnim
       if (!step.healthboxOnly) entry.sprite.invisible = 1;
       if (entry.box) entry.box.invisible = 1;
     }
+    // selvagem vindo da abertura: continua escurecido (SpriteCB_EnemyMon) até a healthbox entrar
+    if (step.healthboxOnly) {
+      S.BeginNormalPaletteFade(WILD_INTRO_PALETTES, 0, 10, 10, WILD_INTRO_FADE);
+      // a abertura já terminou esse fade: BeginNormalPaletteFade ignora um fade novo enquanto outro está ativo
+      for (let i = 0; i < 16 && G.gPaletteFade.active; i++) S.UpdatePaletteFade();
+      S.TransferPlttBuffer();
+    }
     const trainers: SlidingTrainer[] = trainerImages.map((t) => {
       const id = machine.imageSprite(t.frames[t.anim[0]![0]] ?? t.frames[0]!, t.corner.x, t.corner.y);
       return { sprite: G.gSprites[id], frames: t.frames, anim: t.anim, shift: t.shift, from: 0, to: t.to, duration: t.duration, baseX: t.corner.x };
@@ -697,6 +933,8 @@ async function sendOutAnimation(step: SendOutAnimationInput, options: RenderAnim
       entry.box.data[5] = INERT_SPRITE;
       G.gSprites[INERT_SPRITE].callback = S.SpriteCallbackDummy;
       S.StartHealthboxSlideIn(entry.battler);
+      // SpriteCB_WildMonShowHealthbox: a cor volta junto com a healthbox
+      if (step.healthboxOnly) S.BeginNormalPaletteFade(WILD_INTRO_PALETTES, 0, 10, 0, WILD_INTRO_FADE);
       entry.box.data[5] = bar;
       entry.box.invisible = 0;
       entry.state = "sliding";
@@ -851,9 +1089,11 @@ export async function renderSequenceBody(steps: AnimationStep[], options: Render
       gameFrames += Math.max(1, step.frames);
       continue;
     }
-    if (step.kind === "hp" || step.kind === "faint" || step.kind === "send-out" || step.kind === "exp" || step.kind === "level-up") {
+    if (step.kind === "hp" || step.kind === "faint" || step.kind === "send-out" || step.kind === "exp" || step.kind === "level-up" || step.kind === "intro-slide") {
       const result =
-        step.kind === "hp"
+        step.kind === "intro-slide"
+          ? await introSlideAnimation(step, options)
+          : step.kind === "hp"
           ? await hpAnimation(step, options)
           : step.kind === "faint"
             ? await faintAnimation(step, options)

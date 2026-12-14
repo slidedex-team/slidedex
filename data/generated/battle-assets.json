@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T01:07:39.763Z",
+  "generatedAt": "2026-12-14T16:45:45.168Z",
   "versionGroups": {
     "firered-leafgreen": {
       "source": {
@@ -31,6 +31,108 @@
         "agatha": "assets/battle/firered-leafgreen/backgrounds/agatha.png",
         "lance": "assets/battle/firered-leafgreen/backgrounds/lance.png",
         "champion": "assets/battle/firered-leafgreen/backgrounds/champion.png"
+      },
+      "intro": {
+        "grass": {
+          "field": "assets/battle/firered-leafgreen/backgrounds/intro/grass-field.png",
+          "entry": "assets/battle/firered-leafgreen/backgrounds/intro/grass-entry.png",
+          "terrain": 0
+        },
+        "long-grass": {
+          "field": "assets/battle/firered-leafgreen/backgrounds/intro/long-grass-field.png",
+          "entry": "assets/battle/firered-leafgreen/backgrounds/intro/long-grass-entry.png",
+          "terrain": 1
+        },
+        "sand": {
+          "field": "assets/battle/firered-leafgreen/backgrounds/intro/sand-field.png",
+          "entry": "assets/battle/firered-leafgreen/backgrounds/intro/sand-entry.png",
+          "terrain": 2
+        },
+        "underwater": {
+          "field": "assets/battle/firered-leafgreen/backgrounds/intro/underwater-field.png",
+          "entry": "assets/battle/firered-leafgreen/backgrounds/intro/underwater-entry.png",
+          "terrain": 3
+        },
+        "water": {
+          "field": "assets/battle/firered-leafgreen/backgrounds/intro/water-field.png",
+          "entry": "assets/battle/firered-leafgreen/backgrounds/intro/water-entry.png",
+          "terrain": 4
+        },
+        "pond": {
+          "field": "assets/battle/firered-leafgreen/backgrounds/intro/pond-field.png",
+          "entry": "assets/battle/firered-leafgreen/backgrounds/intro/pond-entry.png",
+          "terrain": 5
+        },
+        "mountain": {
+          "field": "assets/battle/firered-leafgreen/backgrounds/intro/mountain-field.png",
+          "entry": "assets/battle/firered-leafgreen/backgrounds/intro/mountain-entry.png",
+          "terrain": 6
+        },
+        "cave": {
+          "field": "assets/battle/firered-leafgreen/backgrounds/intro/cave-field.png",
+          "entry": "assets/battle/firered-leafgreen/backgrounds/intro/cave-entry.png",
+          "terrain": 7
+        },
+        "building": {
+          "field": "assets/battle/firered-leafgreen/backgrounds/intro/building-field.png",
+          "entry": "assets/battle/firered-leafgreen/backgrounds/intro/building-entry.png",
+          "terrain": 8
+        },
+        "plain": {
+          "field": "assets/battle/firered-leafgreen/backgrounds/intro/plain-field.png",
+          "entry": "assets/battle/firered-leafgreen/backgrounds/intro/plain-entry.png",
+          "terrain": 9
+        },
+        "link": {
+          "field": "assets/battle/firered-leafgreen/backgrounds/intro/link-field.png",
+          "entry": "assets/battle/firered-leafgreen/backgrounds/intro/link-entry.png",
+          "terrain": 8
+        },
+        "gym": {
+          "field": "assets/battle/firered-leafgreen/backgrounds/intro/gym-field.png",
+          "entry": "assets/battle/firered-leafgreen/backgrounds/intro/gym-entry.png",
+          "terrain": 8
+        },
+        "leader": {
+          "field": "assets/battle/firered-leafgreen/backgrounds/intro/leader-field.png",
+          "entry": "assets/battle/firered-leafgreen/backgrounds/intro/leader-entry.png",
+          "terrain": 8
+        },
+        "indoor-1": {
+          "field": "assets/battle/firered-leafgreen/backgrounds/intro/indoor-1-field.png",
+          "entry": "assets/battle/firered-leafgreen/backgrounds/intro/indoor-1-entry.png",
+          "terrain": 8
+        },
+        "indoor-2": {
+          "field": "assets/battle/firered-leafgreen/backgrounds/intro/indoor-2-field.png",
+          "entry": "assets/battle/firered-leafgreen/backgrounds/intro/indoor-2-entry.png",
+          "terrain": 8
+        },
+        "lorelei": {
+          "field": "assets/battle/firered-leafgreen/backgrounds/intro/lorelei-field.png",
+          "entry": "assets/battle/firered-leafgreen/backgrounds/intro/lorelei-entry.png",
+          "terrain": 8
+        },
+        "bruno": {
+          "field": "assets/battle/firered-leafgreen/backgrounds/intro/bruno-field.png",
+          "entry": "assets/battle/firered-leafgreen/backgrounds/intro/bruno-entry.png",
+          "terrain": 8
+        },
+        "agatha": {
+          "field": "assets/battle/firered-leafgreen/backgrounds/intro/agatha-field.png",
+          "entry": "assets/battle/firered-leafgreen/backgrounds/intro/agatha-entry.png",
+          "terrain": 8
+        },
+        "lance": {
+          "field": "assets/battle/firered-leafgreen/backgrounds/intro/lance-field.png",
+          "entry": "assets/battle/firered-leafgreen/backgrounds/intro/lance-entry.png",
+          "terrain": 8
+        },
+        "champion": {
+          "field": "assets/battle/firered-leafgreen/backgrounds/intro/champion-field.png",
+          "entry": "assets/battle/firered-leafgreen/backgrounds/intro/champion-entry.png",
+          "terrain": 8
+        }
       },
       "textbox": {
         "message": "assets/battle/firered-leafgreen/ui/textbox-message.png",
@@ -93,6 +195,10 @@
         }
       },
       "ballCaught": "assets/battle/firered-leafgreen/ui/ball-caught.png",
+      "substitute": {
+        "front": "assets/battle/firered-leafgreen/ui/substitute-front.png",
+        "back": "assets/battle/firered-leafgreen/ui/substitute-back.png"
+      },
       "doubles": {
         "healthbox": {
           "player": {
@@ -2448,6 +2554,128 @@
         "stadium-drake": "assets/battle/emerald/backgrounds/stadium-drake.png",
         "stadium-wallace": "assets/battle/emerald/backgrounds/stadium-wallace.png"
       },
+      "intro": {
+        "grass": {
+          "field": "assets/battle/emerald/backgrounds/intro/grass-field.png",
+          "entry": "assets/battle/emerald/backgrounds/intro/grass-entry.png",
+          "terrain": 0
+        },
+        "long-grass": {
+          "field": "assets/battle/emerald/backgrounds/intro/long-grass-field.png",
+          "entry": "assets/battle/emerald/backgrounds/intro/long-grass-entry.png",
+          "terrain": 1
+        },
+        "sand": {
+          "field": "assets/battle/emerald/backgrounds/intro/sand-field.png",
+          "entry": "assets/battle/emerald/backgrounds/intro/sand-entry.png",
+          "terrain": 2
+        },
+        "underwater": {
+          "field": "assets/battle/emerald/backgrounds/intro/underwater-field.png",
+          "entry": "assets/battle/emerald/backgrounds/intro/underwater-entry.png",
+          "terrain": 3
+        },
+        "water": {
+          "field": "assets/battle/emerald/backgrounds/intro/water-field.png",
+          "entry": "assets/battle/emerald/backgrounds/intro/water-entry.png",
+          "terrain": 4
+        },
+        "pond": {
+          "field": "assets/battle/emerald/backgrounds/intro/pond-field.png",
+          "entry": "assets/battle/emerald/backgrounds/intro/pond-entry.png",
+          "terrain": 5
+        },
+        "mountain": {
+          "field": "assets/battle/emerald/backgrounds/intro/mountain-field.png",
+          "entry": "assets/battle/emerald/backgrounds/intro/mountain-entry.png",
+          "terrain": 6
+        },
+        "cave": {
+          "field": "assets/battle/emerald/backgrounds/intro/cave-field.png",
+          "entry": "assets/battle/emerald/backgrounds/intro/cave-entry.png",
+          "terrain": 7
+        },
+        "building": {
+          "field": "assets/battle/emerald/backgrounds/intro/building-field.png",
+          "entry": "assets/battle/emerald/backgrounds/intro/building-entry.png",
+          "terrain": 8
+        },
+        "plain": {
+          "field": "assets/battle/emerald/backgrounds/intro/plain-field.png",
+          "entry": "assets/battle/emerald/backgrounds/intro/plain-entry.png",
+          "terrain": 9
+        },
+        "gym": {
+          "field": "assets/battle/emerald/backgrounds/intro/gym-field.png",
+          "entry": "assets/battle/emerald/backgrounds/intro/gym-entry.png",
+          "terrain": 8
+        },
+        "leader": {
+          "field": "assets/battle/emerald/backgrounds/intro/leader-field.png",
+          "entry": "assets/battle/emerald/backgrounds/intro/leader-entry.png",
+          "terrain": 8
+        },
+        "groudon": {
+          "field": "assets/battle/emerald/backgrounds/intro/groudon-field.png",
+          "entry": "assets/battle/emerald/backgrounds/intro/groudon-entry.png",
+          "terrain": 3
+        },
+        "kyogre": {
+          "field": "assets/battle/emerald/backgrounds/intro/kyogre-field.png",
+          "entry": "assets/battle/emerald/backgrounds/intro/kyogre-entry.png",
+          "terrain": 3
+        },
+        "rayquaza": {
+          "field": "assets/battle/emerald/backgrounds/intro/rayquaza-field.png",
+          "entry": "assets/battle/emerald/backgrounds/intro/rayquaza-entry.png",
+          "terrain": 8
+        },
+        "link": {
+          "field": "assets/battle/emerald/backgrounds/intro/link-field.png",
+          "entry": "assets/battle/emerald/backgrounds/intro/link-entry.png",
+          "terrain": 8
+        },
+        "stadium-battle-frontier": {
+          "field": "assets/battle/emerald/backgrounds/intro/stadium-battle-frontier-field.png",
+          "entry": "assets/battle/emerald/backgrounds/intro/stadium-battle-frontier-entry.png",
+          "terrain": 8
+        },
+        "stadium-aqua": {
+          "field": "assets/battle/emerald/backgrounds/intro/stadium-aqua-field.png",
+          "entry": "assets/battle/emerald/backgrounds/intro/stadium-aqua-entry.png",
+          "terrain": 8
+        },
+        "stadium-magma": {
+          "field": "assets/battle/emerald/backgrounds/intro/stadium-magma-field.png",
+          "entry": "assets/battle/emerald/backgrounds/intro/stadium-magma-entry.png",
+          "terrain": 8
+        },
+        "stadium-sidney": {
+          "field": "assets/battle/emerald/backgrounds/intro/stadium-sidney-field.png",
+          "entry": "assets/battle/emerald/backgrounds/intro/stadium-sidney-entry.png",
+          "terrain": 8
+        },
+        "stadium-phoebe": {
+          "field": "assets/battle/emerald/backgrounds/intro/stadium-phoebe-field.png",
+          "entry": "assets/battle/emerald/backgrounds/intro/stadium-phoebe-entry.png",
+          "terrain": 8
+        },
+        "stadium-glacia": {
+          "field": "assets/battle/emerald/backgrounds/intro/stadium-glacia-field.png",
+          "entry": "assets/battle/emerald/backgrounds/intro/stadium-glacia-entry.png",
+          "terrain": 8
+        },
+        "stadium-drake": {
+          "field": "assets/battle/emerald/backgrounds/intro/stadium-drake-field.png",
+          "entry": "assets/battle/emerald/backgrounds/intro/stadium-drake-entry.png",
+          "terrain": 8
+        },
+        "stadium-wallace": {
+          "field": "assets/battle/emerald/backgrounds/intro/stadium-wallace-field.png",
+          "entry": "assets/battle/emerald/backgrounds/intro/stadium-wallace-entry.png",
+          "terrain": 8
+        }
+      },
       "textbox": {
         "message": "assets/battle/emerald/ui/textbox-message.png",
         "action": "assets/battle/emerald/ui/textbox-action.png",
@@ -2509,6 +2737,10 @@
         }
       },
       "ballCaught": "assets/battle/emerald/ui/ball-caught.png",
+      "substitute": {
+        "front": "assets/battle/emerald/ui/substitute-front.png",
+        "back": "assets/battle/emerald/ui/substitute-back.png"
+      },
       "doubles": {
         "healthbox": {
           "player": {

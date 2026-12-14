@@ -14,7 +14,7 @@ import pokemon, { pokemonListButton } from "./pokemon/pokemon.js";
 import party, { partyButton } from "./pokemon/party.js";
 import select from "./pokemon/select.js";
 import { buy, sell, shop } from "./city/shop.js";
-import use, { bagSelectMenu, evolveButton, learnButton, useButton } from "./bag/use.js";
+import use, { bagSelectMenu, evolveButton, learnButton, useButton, useCursorButton, useSelectMenu } from "./bag/use.js";
 import profile, { trainerCardButton } from "./trainer/profile.js";
 import register from "./trainer/register.js";
 import { clockButton, registerGenderButton } from "../modules/registration/flow.js";
@@ -45,5 +45,5 @@ export function buildCommands(): Command[] {
 }
 
 export function buildButtons(): ButtonHandler[] {
-  return [registerGenderButton, clockButton, trainerCardButton, summaryButton, partyButton, starterButton, pokemonListButton, bagButton, battleStartButton, battleButton, battleItemSelect, multiBattleButton, bagSelectMenu, useButton, learnButton, evolveButton];
+  return [registerGenderButton, clockButton, trainerCardButton, summaryButton, partyButton, starterButton, pokemonListButton, bagButton, battleStartButton, battleButton, battleItemSelect, multiBattleButton, bagSelectMenu, useButton, useCursorButton, useSelectMenu, learnButton, evolveButton];
 }

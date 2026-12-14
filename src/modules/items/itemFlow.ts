@@ -1,4 +1,4 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, type MessageActionRowComponentBuilder } from "discord.js";
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, StringSelectMenuBuilder, type MessageActionRowComponentBuilder } from "discord.js";
 import type { Container } from "../../core/container.js";
 import { customId } from "../../core/interactions/types.js";
 import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
@@ -8,8 +8,11 @@ import type { PokemonInstance } from "../../domain/pokemon/types.js";
 import { IN_BATTLE_MESSAGE, inBattle } from "../battle/BattleService.js";
 import { pokemonName } from "../pokemon/presentPokemon.js";
 import { STAT_LABELS } from "../presentation/labels.js";
-import { hpBar, hpOf, STATUS_LABELS } from "../trainers/presentParty.js";
-import { COLORS, componentEmoji, text, v2, type V2Payload } from "../ui/v2.js";
+import { hpBar, hpOf, partyScreenMon, STATUS_LABELS } from "../trainers/presentParty.js";
+import { DEFAULT_REGION, REGIONS } from "../../domain/games.js";
+import { battleRenderVersionGroup } from "../battle-render/index.js";
+import { renderPartyScreen } from "../party-render/index.js";
+import { attachment, COLORS, componentEmoji, gallery, text, v2, type V2Payload } from "../ui/v2.js";
 
 interface PendingFlow {
   userId: string;
@@ -95,32 +98,56 @@ function moveTypeEmoji(container: Container, move: string): string {
   return (type && container.emojis.type(type, "")) || "⚔️";
 }
 
-export async function partyPicker(container: Container, userId: string, item: string): Promise<V2Payload> {
-  const party = await container.game.party(userId);
+/**
+ * Escolha do Pokémon para um item fora da batalha: a tela de Pokémon do jogo (como no comando de equipe) com
+ * "Usar em qual POKéMON?"; ▲▼ movem o cursor e o botão usa no Pokémon marcado.
+ */
+export async function partyPicker(container: Container, userId: string, item: string, cursor = 0, guildId: string | null = null): Promise<V2Payload> {
+  const [party, settings] = await Promise.all([container.game.party(userId), guildId ? container.guildSettings.get(guildId) : undefined]);
   const itemData = container.gameData.item(item);
-  const lines = party.map((owned, slot) => `**${slot + 1}.** ${partyMemberLine(container, owned.data)}`);
-  const row = new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
-    party.slice(0, 5).map((owned, slot) =>
-      new ButtonBuilder()
-        .setCustomId(customId("use", userId, item, slot))
-        .setLabel(`${slot + 1}. ${pokemonName(container, owned.data)}`.slice(0, 80))
-        .setStyle(ButtonStyle.Secondary)
-        .setEmoji(componentEmoji(container.emojis.pokemon(owned.data.species, "❔"))!),
-    ),
-  );
-  const rows = [row];
-  if (party[5]) {
-    rows.push(
+  const slot = party.length ? ((Math.trunc(cursor) % party.length) + party.length) % party.length : 0;
+  const versionGroup = battleRenderVersionGroup(REGIONS[settings?.region ?? DEFAULT_REGION].spritePriority[0]);
+  const png = party.length
+    ? await renderPartyScreen({ versionGroup, party: party.map((owned) => partyScreenMon(container, owned.data)), cursor: slot, message: "Usar em qual POKéMON?" }, { scale: 3 }).catch((error: unknown) => {
+        container.logger?.warn("Falha ao desenhar a tela de Pokémon", error);
+        return undefined;
+      })
+    : undefined;
+  const image = png ? attachment(png, "equipe.png") : undefined;
+  const box = new ContainerBuilder().setAccentColor(COLORS.neutral).addTextDisplayComponents(text("### " + container.emojis.item(item, "🎒") + " " + (itemData?.displayName ?? item), "-# " + (itemData?.shortEffect ?? "")));
+  if (image) box.addMediaGalleryComponents(gallery({ url: image.url, description: "Usar em qual Pokémon?" }));
+  else box.addTextDisplayComponents(text("Usar em qual Pokémon?", ...party.map((owned, index) => "**" + (index + 1) + ".** " + partyMemberLine(container, owned.data))));
+  const selected = party[slot];
+  if (selected) {
+    const last = party.length - 1;
+    const nav = (label: string, next: number, direction: string) => new ButtonBuilder().setCustomId(customId("usecur", userId, item, next, direction)).setLabel(label).setStyle(ButtonStyle.Secondary);
+    const use = new ButtonBuilder()
+      .setCustomId(customId("use", userId, item, slot))
+      .setLabel(("Usar em " + pokemonName(container, selected.data)).slice(0, 80))
+      .setStyle(ButtonStyle.Primary)
+      .setEmoji(componentEmoji(container.emojis.pokemon(selected.data.species, "❔"))!);
+    box.addActionRowComponents(new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(nav("▲", slot <= 0 ? last : slot - 1, "u"), nav("▼", slot >= last ? 0 : slot + 1, "d"), use));
+    box.addActionRowComponents(
       new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
-        new ButtonBuilder().setCustomId(customId("use", userId, item, 5)).setLabel(`6. ${pokemonName(container, party[5].data)}`.slice(0, 80)).setStyle(ButtonStyle.Secondary).setEmoji(componentEmoji(container.emojis.pokemon(party[5].data.species, "❔"))!),
+        new StringSelectMenuBuilder()
+          .setCustomId(customId("usesel", userId, item))
+          .setPlaceholder("Escolha um Pokémon")
+          .addOptions(
+            party.map((owned, index) => {
+              const { hp, maxHp } = hpOf(container, owned.data);
+              const emoji = componentEmoji(container.emojis.pokemon(owned.data.species));
+              return {
+                label: (pokemonName(container, owned.data) + " · Nv. " + owned.data.level + " · " + hp + "/" + maxHp + " HP").slice(0, 100),
+                value: String(index),
+                ...(owned.data.status ? { description: STATUS_LABELS[owned.data.status] } : {}),
+                ...(emoji ? { emoji } : {}),
+              };
+            }),
+          ),
       ),
     );
   }
-  return card(
-    [`### ${container.emojis.item(item, "🎒")} ${itemData?.displayName ?? item}`, `-# ${itemData?.shortEffect ?? ""}`, "Usar em qual Pokémon?", ...lines],
-    COLORS.neutral,
-    rows,
-  );
+  return v2(box, image ? [image.file] : []);
 }
 
 function movePicker(container: Container, userId: string, item: string, slot: number, owned: OwnedPokemon): V2Payload {

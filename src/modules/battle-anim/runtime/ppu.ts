@@ -20,6 +20,8 @@ export interface BgOverlay {
   paletteIndex: Int16Array;
   /** aplica BGxHOFS/BGxVOFS (bordas repetem o pixel da beirada) */
   scroll: boolean;
+  /** mapa do tamanho do BG (ex.: 512x256), que dá a volta como no hardware em vez de repetir a beirada */
+  wrap?: { width: number; height: number };
 }
 
 export interface OamEntry {
@@ -188,6 +190,16 @@ export class Ppu {
         const rowBase = sy * 240;
         const colors = overlay.color;
         const indices = overlay.paletteIndex;
+        if (overlay.wrap) {
+          const { width, height } = overlay.wrap;
+          const base = ((y + vofs) % height) * width;
+          for (let x = 0; x < 240; x++) {
+            const k = base + ((x + hofs) % width);
+            const pi = indices[k]!;
+            line[x] = pi >= 0 ? pal[pi]! & 0x7fff : colors[k]!;
+          }
+          continue;
+        }
         for (let x = 0; x < 240; x++) {
           let sx = x + dx;
           if (sx < 0) sx = 0;

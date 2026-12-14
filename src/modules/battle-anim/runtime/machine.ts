@@ -35,13 +35,21 @@ export interface MachineBattler {
   ball?: number;
   /** TryShinyAnimation decide pelo OT e pela personalidade: o OT é escolhido para dar (ou não) shiny */
   shiny?: boolean;
+  /** atrás do Substitute (battlerData.behindSubstitute): o sprite mostra o boneco */
+  substitute?: boolean;
+  /**
+   * Castform: as pics das 4 formas (normal, sol, chuva, neve) viram os 4 quadros do sprite, como na pic do jogo
+   * (64x256), e as paletas vão para gBattleStruct->castformPalette; castformForm = gBattleMonForms.
+   */
+  castformPics?: (RgbaImage | null)[];
+  castformForm?: number;
 }
 
 export interface MachineScene {
   double: boolean;
   battlers: MachineBattler[];
   /** Pics de outras espécies/lados que o script pode carregar (Transform: HandleSpeciesGfxDataChange). */
-  extraPics?: { species: number; front: boolean; pic: RgbaImage }[];
+  extraPics?: { species: number; front: boolean; pic: RgbaImage; tiles?: Uint8Array }[];
   /** cenário 240x160 sem Pokémon nem healthboxes; linhas >= textboxY são a caixa de texto (BG0) */
   background: RgbaImage;
   textboxY: number;
@@ -117,6 +125,29 @@ export function picToTiles(pic: RgbaImage | null): { tiles: Uint8Array; palette:
 }
 
 /** Imagem -> overlay de BG com as cores mapeadas em slots de paleta BG [first, first + count). */
+/** Castform: uma pic com as 4 formas como quadros (0x800 bytes cada) e a paleta de cada uma. */
+function castformSheet(pics: (RgbaImage | null)[], fallback: RgbaImage | null): { tiles: Uint8Array; palettes: Uint16Array[] } {
+  const tiles = new Uint8Array(0x2000);
+  const palettes = pics.slice(0, 4).map((pic, i) => {
+    const form = picToTiles(pic ?? fallback);
+    tiles.set(form.tiles.subarray(0, 0x800), i * 0x800);
+    return form.palette;
+  });
+  return { tiles, palettes };
+}
+
+/** Imagem num mapa de BG width x height que dá a volta (o resto fica transparente). */
+function wrapOverlay(image: RgbaImage, width: number, height: number): BgOverlay {
+  const color = new Int32Array(width * height).fill(-1);
+  for (let y = 0; y < Math.min(height, image.height); y++) {
+    for (let x = 0; x < Math.min(width, image.width); x++) {
+      const k = (y * image.width + x) * 4;
+      if (image.data[k + 3]! >= 128) color[y * width + x] = rgb555(image.data, k);
+    }
+  }
+  return { color, paletteIndex: new Int16Array(width * height).fill(-1), scroll: true, wrap: { width, height } };
+}
+
 function makeOverlay(image: RgbaImage, rows: [number, number], first: number, count: number, scroll: boolean): { overlay: BgOverlay; palette: Uint16Array } {
   const color = new Int32Array(240 * 160).fill(-1);
   const paletteIndex = new Int16Array(240 * 160).fill(-1);
@@ -162,10 +193,12 @@ export class BattleAnimMachine {
 
   private readonly bg0: BgOverlay;
   private readonly bg3: BgOverlay;
+  private intro: { bg1: BgOverlay | null; bg3: BgOverlay } | null = null;
   private readonly bg0Palette: Uint16Array;
   private readonly bg3Palette: Uint16Array;
   private bg3Replaced = false;
   private readonly palettes = new Map<number, Uint16Array>();
+  private castformPalettes: Uint16Array[] | null = null;
 
   constructor(packs: MachinePacks, readonly scene: MachineScene) {
     const mem = this.mem;
@@ -183,7 +216,12 @@ export class BattleAnimMachine {
     this.G = M.globals;
     this.structs = M.structs;
     mem.symbols = packs.scripts.symbols.map((name) => this.resolve(name));
-    this.installExtraPics(scene.extraPics ?? []);
+    // a pic do próprio batalhador volta da memória quando ele sai de trás do Substitute (BattleLoadSubstituteOrMonSpriteGfx)
+    // ou troca de forma; no Castform ela traz as 4 formas
+    const own = scene.battlers
+      .filter((b) => b.pic && (b.substitute || b.castformPics))
+      .map((b) => ({ species: b.species, front: (b.battler & 1) === 1, pic: b.pic!, ...(b.castformPics ? { tiles: castformSheet(b.castformPics, b.pic).tiles } : {}) }));
+    this.installExtraPics([...(scene.extraPics ?? []), ...own]);
 
     // overlays do cenário: BG3 usa as paletas 2-4 (DrawMainBattleBackground: BG_PLTT_ID(2), 3 paletas) e a
     // caixa de texto as paletas 0-1 (gBattleTextboxPalette em BG_PLTT_ID(0)); o slot 0 é a cor de fundo
@@ -201,10 +239,10 @@ export class BattleAnimMachine {
     if (!pics.length) return;
     const { R, S } = this;
     const bySource = new Map<unknown, Uint8Array>();
-    for (const { species, front, pic } of pics) {
+    for (const { species, front, pic, tiles } of pics) {
       const entry = (front ? S.gMonFrontPicTable : S.gMonBackPicTable)?.[species];
       const source = entry?.data?.a;
-      if (source) bySource.set(source, lz77Literal(picToTiles(pic).tiles.subarray(0, 0x800)));
+      if (source) bySource.set(source, lz77Literal(tiles ?? picToTiles(pic).tiles.subarray(0, 0x800)));
     }
     const original = R.LZ77UnCompWram;
     R.LZ77UnCompWram = (src: { a?: unknown } | null, dest: unknown) => {
@@ -301,7 +339,10 @@ export class BattleAnimMachine {
     for (const b of scene.battlers) this.createBattler(b);
     // gBattleStruct->castformPalette (battle.h): o jogo descomprime ali as paletas das formas de Castform
     // (BattleLoadOpponentMonSpriteGfx em battle_gfx_sfx_util.c); a cena só traz a forma normal, repetida
-    R.gBattleStruct.castformPalette = Array.from({ length: 4 }, () => Uint16Array.from(this.palettes.get(SPECIES_CASTFORM) ?? new Uint16Array(16)));
+    // um bloco de 4 paletas: castformPalette[0] + forma * 16 também é usado (BattleLoadOpponentMonSpriteGfx)
+    const castform = new Uint16Array(64);
+    for (let i = 0; i < 4; i++) castform.set(this.castformPalettes?.[i] ?? this.palettes.get(SPECIES_CASTFORM)?.subarray(0, 16) ?? new Uint16Array(16), i * 16);
+    R.gBattleStruct.castformPalette = [castform, castform.subarray(16, 32), castform.subarray(32, 48), castform.subarray(48, 64)];
     for (const b of scene.battlers) if (b.healthbox) this.createHealthbox(b.battler, b.healthbox);
     // sem healthbox (ou posição vazia): UpdateOamPriorityInAllHealthboxes e afins mexem em
     // gSprites[gHealthboxSpriteIds[i]]; aponta para um sprite invisível em vez do sprite 0 (um batalhador)
@@ -327,7 +368,15 @@ export class BattleAnimMachine {
     const otId = ((personality >>> 16) ^ (personality & 0xffff) ^ (b.shiny ? 0 : 0xffff)) & 0xffff;
     const info: MonInfo = { species: b.species, personality, otId, level: b.level ?? 50, hp: Math.max(1, Math.round(((b.hpPercent ?? 100) * maxHp) / 100)), maxHp, ball: b.ball };
     R.monInfo.set(mon, info);
-    const { tiles, palette } = picToTiles(b.pic);
+    let { tiles, palette } = picToTiles(b.pic);
+    if (b.castformPics) {
+      const sheet = castformSheet(b.castformPics, b.pic);
+      tiles = sheet.tiles;
+      const palettes = sheet.palettes;
+      this.castformPalettes = palettes;
+      palette = palettes[b.castformForm ?? 0] ?? palette;
+      R.gBattleMonForms[b.battler] = b.castformForm ?? 0;
+    }
     this.palettes.set(b.species, palette);
     this.battlerTiles.set(b.battler, tiles);
     // gMonSpritesGfxPtr->sprites: union { ptr[], byte[] } no Emerald, void *[] no FRLG
@@ -360,6 +409,13 @@ export class BattleAnimMachine {
     sprite.data[0] = b.battler;
     sprite.data[2] = b.species;
     R.gBattlerSpriteIds[b.battler] = id;
+    if (b.castformPics) S.StartSpriteAnim(sprite, b.castformForm ?? 0);
+    if (b.substitute) {
+      // LoadBattleMonGfxAndAnimate(battler, FALSE, spriteId): boneco no lugar da pic, um pouco mais baixo
+      R.sidx(R.gBattleSpritesDataPtr.battlerData, b.battler).behindSubstitute = 1;
+      S.BattleLoadSubstituteOrMonSpriteGfx(b.battler, 0);
+      sprite.y = S.GetSubstituteSpriteDefault_Y(b.battler);
+    }
     if (!b.pic) sprite.invisible = 1;
   }
 
@@ -394,6 +450,19 @@ export class BattleAnimMachine {
     sprite.data[5] = id;
     if (battler >= 0) R.gHealthboxSpriteIds[battler] = id;
     return id;
+  }
+
+  /**
+   * Abertura (battle_intro.c): BG3 com o cenário inteiro de 512 px e BG1 com a camada de entrada do terreno
+   * (LoadBattleTerrainEntryGfx, mapa 256x512), no lugar do cenário da cena.
+   */
+  introLayers(field: RgbaImage, entry: RgbaImage): void {
+    this.intro = { bg1: wrapOverlay(entry, 256, 512), bg3: wrapOverlay(field, 512, 256) };
+  }
+
+  /** BattleIntroSlide*: CpuFill32(0, BG_SCREEN_ADDR(28)) apaga a camada de entrada no fim do deslize. */
+  clearIntroEntry(): void {
+    if (this.intro) this.intro.bg1 = null;
   }
 
   /** DrawMainBattleBackground: cenário da cena de volta ao BG3 (mapa zerado = overlay ativo de novo). */
@@ -471,6 +540,7 @@ export class BattleAnimMachine {
         }
       }
     }
+    if (this.intro) return this.ppu.render(this.R.gMain.oamBuffer, [this.bg0, this.intro.bg1, null, this.intro.bg3]);
     return this.ppu.render(this.R.gMain.oamBuffer, [this.bg0, null, null, this.bg3Replaced ? null : this.bg3]);
   }
 }

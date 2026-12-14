@@ -47,12 +47,17 @@ export interface BattleAssetSet {
   source: { repo: DecompRepo; commit: string };
   screen: { width: 240; height: 160 };
   backgrounds: Record<string, string>;
+  // abertura (battle_intro.c HandleIntroSlide): o BG3 inteiro (512 px, as duas metades deslizam) e a camada de
+  // entrada do BG1 (DrawBattleEntryBackground), já com a paleta do cenário; terrain escolhe a BattleIntroSlide
+  intro: Record<string, BattleIntroAssets>;
   textbox: { message: string; action: string; moves: string; y: number };
   healthbox: Record<"player" | "opponent", { file: string; x: number; y: number }>;
   hpBar: { label: string; leftBorder: string; green: TileStrip; yellow: TileStrip; red: TileStrip; tiles: number };
   expBar: TileStrip & { length: number };
   status: Record<"player" | "opponent", Record<StatusId, string>>;
   ballCaught: string;
+  // gSubstituteDollFrontGfx/BackGfx com gSubstituteDollPal (a paleta da frente vale para os dois)
+  substitute: { front: string; back: string };
   doubles: DoublesAssets;
   balls: Record<string, SpriteSheet>;
   trainerBacks: Record<string, SpriteSheet>;
@@ -96,13 +101,26 @@ export interface BattleAssetManifest {
   versionGroups: Record<BattleVersionGroup, BattleAssetSet>;
 }
 
+export interface BattleIntroAssets {
+  field: string;
+  entry: string;
+  terrain: number;
+}
+
 interface Background {
   id: string;
   dir: string;
   tiles: string;
   tilemap: string;
   palette: string;
+  /** sBattleTerrainTable/sBattleEnvironmentTable entryTileset/entryTilemap */
+  entry: { tiles: string; tilemap: string; heightTiles: number };
+  /** gBattleTerrain/gBattleEnvironment da abertura (BATTLE_TERRAIN_GRASS = 0 ... BATTLE_TERRAIN_PLAIN = 9) */
+  terrain: number;
 }
+
+/** BATTLE_TERRAIN_* (FRLG) / BATTLE_ENVIRONMENT_* (Emerald) */
+const TERRAIN = { grass: 0, "long-grass": 1, sand: 2, underwater: 3, water: 4, pond: 5, mountain: 6, cave: 7, building: 8, plain: 9 } as const;
 
 interface GameConfig {
   versionGroup: BattleVersionGroup;
@@ -174,15 +192,20 @@ const BALLS = {
 
 function frlgBackgrounds(): Background[] {
   const dir = "graphics/battle_terrain";
-  const own = (id: string, folder: string): Background => ({
+  // DrawBattleEntryBackground: cenários de prédio (e os de ginásio/Elite Four, MAP_BATTLE_SCENE_*) usam a entrada do prédio
+  const entry = (folder: string) => ({ tiles: `${dir}/${folder}/anim.png`, tilemap: `${dir}/${folder}/anim.bin`, heightTiles: 14 });
+  const own = (id: string, folder: string, terrain: number = TERRAIN[id as keyof typeof TERRAIN] ?? TERRAIN.building): Background => ({
     id,
     dir: folder,
     tiles: `${dir}/${folder}/terrain.png`,
     tilemap: `${dir}/${folder}/terrain.bin`,
     palette: `${dir}/${folder}/terrain.pal`,
+    entry: entry(folder === "indoor" ? "building" : folder),
+    terrain,
   });
   const shared = (id: string, folder: "building" | "indoor", palette: string): Background => ({
-    ...own(id, folder),
+    ...own(id, folder, id === "plain" ? TERRAIN.plain : TERRAIN.building),
+    entry: entry("building"),
     palette: `${dir}/indoor/${palette}.pal`,
   });
   return [
@@ -211,13 +234,24 @@ function frlgBackgrounds(): Background[] {
 
 function emeraldBackgrounds(): Background[] {
   const dir = "graphics/battle_environment";
-  const env = (id: string, folder: string, palette = `${folder}/palette`): Background => ({
-    id,
-    dir: folder,
-    tiles: `${dir}/${folder}/tiles.png`,
-    tilemap: `${dir}/${folder}/map.bin`,
-    palette: `${dir}/${palette}.pal`,
-  });
+  // sBattleEnvironmentTable[].entryTileset; prédio/planície, ginásio, líder e Frontier usam a entrada do prédio,
+  // Groudon a da caverna, Kyogre a do fundo do mar e Rayquaza a do céu. Kyogre/Groudon abrem com
+  // BattleIntroSlide2 como fundo do mar (HandleIntroSlide com BATTLE_TYPE_KYOGRE_GROUDON).
+  const ENTRY: Record<string, string> = { tall_grass: "tall_grass", long_grass: "long_grass", sand: "sand", underwater: "underwater", water: "water", pond_water: "pond_water", rock: "rock", cave: "cave", sky: "sky" };
+  const env = (id: string, folder: string, palette = `${folder}/palette`): Background => {
+    const special = id === "groudon" ? "cave" : id === "kyogre" ? "underwater" : null;
+    const entryFolder = special ?? ENTRY[folder] ?? "building";
+    const terrain = id === "groudon" || id === "kyogre" ? TERRAIN.underwater : (TERRAIN[id as keyof typeof TERRAIN] ?? (id === "plain" ? TERRAIN.plain : TERRAIN.building));
+    return {
+      id,
+      dir: folder,
+      tiles: `${dir}/${folder}/tiles.png`,
+      tilemap: `${dir}/${folder}/map.bin`,
+      palette: `${dir}/${palette}.pal`,
+      entry: { tiles: `${dir}/${entryFolder}/anim_tiles.png`, tilemap: `${dir}/${entryFolder}/anim_map.bin`, heightTiles: 32 },
+      terrain,
+    };
+  };
   const stadium = (id: string) => env(`stadium-${id.replace("_", "-")}`, "stadium", `stadium/${id}`);
   return [
     env("grass", "tall_grass"),
@@ -388,6 +422,7 @@ async function scrapeGame(game: GameConfig): Promise<{ set: BattleAssetSet; file
   const out = new AssetWriter(path.join(paths.assets, "battle", game.versionGroup));
 
   const backgrounds: Record<string, string> = {};
+  const intro: Record<string, BattleIntroAssets> = {};
   for (const background of game.backgrounds) {
     const banks = await pal(background.palette);
     const full = renderTilemap({
@@ -398,6 +433,19 @@ async function scrapeGame(game: GameConfig): Promise<{ set: BattleAssetSet; file
       palettes: (slot) => banks[slot - 2],
     });
     backgrounds[background.id] = await out.write(`backgrounds/${background.id}.png`, crop(full, 0, 0, 240, 112));
+    // LoadBattleTerrainEntryGfx: tiles no BG1 com as paletas 2-4 do cenário já carregadas
+    const entry = renderTilemap({
+      tiles: sliceTiles(await png(background.entry.tiles)),
+      tilemap: await source.readBinary(background.entry.tilemap),
+      widthTiles: 32,
+      heightTiles: background.entry.heightTiles,
+      palettes: (slot) => banks[slot - 2],
+    });
+    intro[background.id] = {
+      field: await out.write(`backgrounds/intro/${background.id}-field.png`, crop(full, 0, 0, 512, 112)),
+      entry: await out.write(`backgrounds/intro/${background.id}-entry.png`, entry),
+      terrain: background.terrain,
+    };
   }
 
   const textboxBanks = (await Promise.all(game.textbox.palettes.map(pal))).flat();
@@ -455,6 +503,12 @@ async function scrapeGame(game: GameConfig): Promise<{ set: BattleAssetSet; file
     }
   }
   const ballCaught = (await strip("ball-caught", ELEMENT.ballCaught, 1, boxPalette)).file;
+  const doll = await png("graphics/battle_anims/sprites/substitute.png");
+  const dollPalette = doll.palette.slice(0, 16);
+  const substitute = {
+    front: await out.write("ui/substitute-front.png", renderSprite(doll, dollPalette)),
+    back: await out.write("ui/substitute-back.png", renderSprite(await png("graphics/battle_anims/sprites/substitute_back.png"), dollPalette)),
+  };
 
   // battle_interface.c CreatePartyStatusSummarySprites: a barra usa a paleta do healthbox (FRLG
   // gBattleInterface_Healthbox_Pal; Emerald gBattleInterface_BallStatusBarPal) e as bolas a da barra de HP
@@ -561,12 +615,14 @@ async function scrapeGame(game: GameConfig): Promise<{ set: BattleAssetSet; file
       source: { repo: game.repo, commit: DECOMP_COMMITS[game.repo] },
       screen: { width: 240, height: 160 },
       backgrounds,
+      intro,
       textbox: { ...textboxFiles, y: 112 },
       healthbox,
       hpBar,
       expBar,
       status,
       ballCaught,
+      substitute,
       doubles: { healthbox: doublesHealthbox, status: doublesStatus },
       balls,
       trainerBacks,

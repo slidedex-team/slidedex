@@ -35,6 +35,7 @@ export function battlerView(data: BattleDataSource, state: AnyBattleState, side:
     status: instance.status,
     statStages: { ...volatile.stages },
     confused: volatile.confusion > 0,
+    ...((volatile.substituteHp ?? 0) > 0 ? { substitute: true } : {}),
     experience: instance.experience,
     moves: battleMoves(data, state, side).map((slot, index) => ({
       move: slot.move,

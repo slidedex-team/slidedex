@@ -8,7 +8,9 @@ import type { BattlerId, FieldEvent } from "../../domain/battle/types.js";
 import { DEFAULT_REGION, REGIONS, type SpriteVersionGroup } from "../../domain/games.js";
 import { battleLines, formatBattleLog, type TextContext } from "../battle/battleText.js";
 import { gifEnding, renderTurnAnimation } from "../battle/turnAnimation.js";
-import { hpBar, hpOf, STATUS_LABELS } from "../trainers/presentParty.js";
+import { hpBar, hpOf, partyScreenMon, STATUS_LABELS } from "../trainers/presentParty.js";
+import { renderPartyScreen } from "../party-render/index.js";
+import { battleRenderVersionGroup } from "../battle-render/index.js";
 import type { SceneTextbox } from "../battle-render/index.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
 import { renderTeamScene, teamScene } from "./scene.js";
@@ -356,6 +358,18 @@ function ownPosition(view: TrainerBattleView, userId: string): BattlerId | undef
   return view.trainers.find((trainer) => trainer.id === userId)?.positions[0];
 }
 
+/** Tela de Pokémon (party menu) do jogador com o cursor em quem pode entrar. */
+async function partyScreenPng(container: Container, battle: TeamBattleRow, userId: string, own: TrainerBattleView["trainers"][number], first: number | undefined): Promise<Buffer> {
+  const real = await container.game.party(userId);
+  const mons = own.party.map((member) => {
+    const owned = real[member.partyIndex];
+    const base = owned && owned.data.species === member.species ? partyScreenMon(container, owned.data) : { species: member.species ?? 0, name: member.name ?? "?", level: member.level ?? 1, gender: "genderless" as const, hp: 0, maxHp: 1, status: null };
+    return { ...base, name: member.name ?? base.name, hp: member.hp ?? base.hp, maxHp: member.maxHp ?? base.maxHp, status: member.status };
+  });
+  const cursor = Math.max(0, own.party.findIndex((member) => member.partyIndex === first));
+  return renderPartyScreen({ versionGroup: battleRenderVersionGroup(battle.versionGroup as SpriteVersionGroup), party: mons, cursor }, { scale: 3 });
+}
+
 /** Controle (efêmero) de um jogador: Lutar / Mochila / Pokémon / Fugir, golpes, alvos e trocas. */
 export async function controllerCard(container: Container, battle: TeamBattleRow, engine: TrainerBattle, userId: string, menu: ControllerMenu, notice?: string): Promise<V2Payload> {
   const view = engine.view(userId);
@@ -372,14 +386,19 @@ export async function controllerCard(container: Container, battle: TeamBattleRow
       : acting && me
         ? ({ mode: "action", cursor: menu.kind === "party" ? 2 : menu.kind === "run" ? 3 : 0, name: me.name } as const)
         : ({ mode: "empty" } as const);
-  const png = await renderTeamScene(container, battle, view, { perspectiveSide: own?.side ?? "player", active: acting, textbox }).catch((error: unknown) => {
+  // escolher quem entra: a tela de Pokémon do jogo no lugar da cena
+  const choosing = !!own?.party.length && (request?.kind === "switch" || (request?.kind === "action" && menu.kind === "party" && request.canSwitch));
+  const png = await (choosing
+    ? partyScreenPng(container, battle, userId, own!, request && "switchTo" in request ? request.switchTo[0] : undefined)
+    : renderTeamScene(container, battle, view, { perspectiveSide: own?.side ?? "player", active: acting, textbox })
+  ).catch((error: unknown) => {
     container.logger?.warn("Falha ao desenhar a batalha multi", error);
     return undefined;
   });
   if (png) {
-    const image = attachment(png, "acao.png");
+    const image = attachment(png, choosing ? "equipe.png" : "acao.png");
     files.push(image.file);
-    card.addMediaGalleryComponents(gallery({ url: image.url, description: "Sua vez" }));
+    card.addMediaGalleryComponents(gallery({ url: image.url, description: choosing ? "Equipe" : "Sua vez" }));
   }
   const header = [
     position ? battlerBlock(container, me, undefined, true) : null,

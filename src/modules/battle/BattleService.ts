@@ -25,7 +25,7 @@ import {
   type SceneTextbox,
 } from "../battle-render/index.js";
 import { dismissIntro, isNpcState, npcAction, npcMeta, npcBattleView, npcTextContext, restoreNpc, whiteOutLoss, type NpcCardInfo, type NpcCommand, type NpcDoubleInfo } from "./npcBattle.js";
-import { gifEnding, renderTurnAnimation, type TurnAnimationInput } from "./turnAnimation.js";
+import { gifEnding, playbackStartDelay, renderTrainerIntroAnimation, renderTurnAnimation, type TurnAnimationInput } from "./turnAnimation.js";
 import { bagNavRows, bagTextFallback, bagView, type Pocket } from "../trainers/presentBag.js";
 import { renderPartyScreen } from "../party-render/index.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
@@ -292,6 +292,21 @@ export function turnReplay(userId: string): TurnReplay | undefined {
   return replays.get(userId);
 }
 
+/**
+ * Depois de mostrar um card animado: quando o GIF acaba, troca pela imagem parada (edit). Se outro card de batalha
+ * aparecer antes disso (nova ação, menu), a troca é cancelada.
+ */
+export function scheduleStillSwap(userId: string, payload: V2Payload, edit: (still: V2Payload & { attachments: never[] }) => Promise<unknown>): void {
+  const replay = replays.get(userId);
+  if (!replay || replay.animated !== payload) return;
+  setTimeout(() => {
+    void withBattleLock(userId, async () => {
+      if (replays.get(userId) !== replay || battleCardVersion(userId) !== replay.version) return;
+      await edit({ ...replay.still, attachments: [] }).catch(() => undefined);
+    });
+  }, replay.durationMs + playbackStartDelay(replay.bytes)).unref();
+}
+
 export async function battleCard(container: Container, userId: string, view: BattleView, log: string[], options: BattleCardOptions): Promise<V2Payload> {
   const version = battleCardVersion(userId) + 1;
   cardVersions.set(userId, version);
@@ -539,36 +554,50 @@ async function npcBattleAction(container: Container, row: BattleRow, command: Ba
 
 /** Abertura da batalha contra treinador: o treinador de frente, você de costas e as Poké Balls das equipes. */
 async function npcIntroCard(container: Container, userId: string, view: BattleView, log: string[], options: BattleCardOptions, npc: NpcCardInfo): Promise<V2Payload> {
+  const version = battleCardVersion(userId);
   const trainer = await container.trainers.find(userId);
   const female = trainer?.gender === "female";
   const challenge = npc.meta.name + (npc.meta.name.includes("&") ? " querem batalhar!" : " quer batalhar!");
   const back = playerBack(options.versionGroup, female);
   const scene = battleSceneFromView(view, { versionGroup: options.versionGroup, environment: npc.meta.background, data: container.gameData, wild: false });
-  const png = await (npc.double
-    ? renderNpcDoubleScene(container, options, npc, npc.double, { mode: "message", text: challenge }, { playerTrainer: back })
-    : renderBattleScene(
-    {
-      ...scene,
-      player: null,
-      foe: null,
-      healthboxes: { player: false, foe: false },
-      playerTrainer: back,
-      foeTrainer: npc.meta.pic ? { pic: npc.meta.pic } : null,
-      partyStatus: { player: npc.playerBalls.map(partyBallStatus), foe: npc.foeBalls.map(partyBallStatus) },
-      textbox: { mode: "message", text: challenge },
-    },
-    { scale: 3 },
-  )).catch((error: unknown) => {
-    container.logger?.warn("Falha ao desenhar a abertura da batalha", error);
+  const fronts = npc.meta.pic ? [{ pic: npc.meta.pic }] : [];
+  const single = (textbox: SceneTextbox, partyStatus: boolean): BattleScene => ({
+    ...scene,
+    player: null,
+    foe: null,
+    healthboxes: { player: false, foe: false },
+    playerTrainer: back,
+    foeTrainer: fronts[0] ?? null,
+    partyStatus: partyStatus ? { player: npc.playerBalls.map(partyBallStatus), foe: npc.foeBalls.map(partyBallStatus) } : null,
+    textbox,
+  });
+  const still = npc.double ? npcDoubleScene(container, options, npc, npc.double, { mode: "message", text: challenge }, { playerTrainer: back }) : single({ mode: "message", text: challenge }, true);
+  const slide = npc.double ? { ...npcDoubleScene(container, options, npc, npc.double, { mode: "empty" }, { playerTrainer: back }), partyStatus: null } : single({ mode: "empty" }, false);
+  // a abertura (o treinador e o jogador entrando) vira GIF; a imagem parada é o último quadro dele
+  const gif = await renderTrainerIntroAnimation({ slide, still, back, fronts }).catch((error: unknown) => {
+    container.logger?.warn("Falha ao animar a abertura da batalha", error);
     return undefined;
   });
-  const image = png ? attachment(png, "batalha.png") : undefined;
-  const card = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text("### ⚔️ <@" + userId + "> contra " + npc.meta.name));
-  if (image) card.addMediaGalleryComponents(gallery({ url: image.url, description: challenge }));
-  const speech = log.find((line) => line.startsWith("*“"));
-  card.addSeparatorComponents(separator()).addTextDisplayComponents(text(speech ?? null, "**" + npc.meta.name + "** " + challenge.slice(npc.meta.name.length + 1)));
-  card.addActionRowComponents(row(button(userId, "Continuar", ["go"], ButtonStyle.Primary).setEmoji("▶️")));
-  return v2(card, image ? [image.file] : []);
+  const ending = gif ? await gifEnding(gif).catch(() => undefined) : undefined;
+  const png =
+    ending?.png ??
+    (await ("mons" in still ? renderDoubleBattleScene(still, { scale: 3 }) : renderBattleScene(still, { scale: 3 })).catch((error: unknown) => {
+      container.logger?.warn("Falha ao desenhar a abertura da batalha", error);
+      return undefined;
+    }));
+  const card = (image: ReturnType<typeof attachment> | undefined): V2Payload => {
+    const built = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text("### ⚔️ <@" + userId + "> contra " + npc.meta.name));
+    if (image) built.addMediaGalleryComponents(gallery({ url: image.url, description: challenge }));
+    const speech = log.find((line) => line.startsWith("*“"));
+    built.addSeparatorComponents(separator()).addTextDisplayComponents(text(speech ?? null, "**" + npc.meta.name + "** " + challenge.slice(npc.meta.name.length + 1)));
+    built.addActionRowComponents(row(button(userId, "Continuar", ["go"], ButtonStyle.Primary).setEmoji("▶️")));
+    return v2(built, image ? [image.file] : []);
+  };
+  const stillCard = card(png ? attachment(png, "batalha.png") : undefined);
+  if (!gif || !ending) return stillCard;
+  const animated = card(attachment(gif, "batalha.gif"));
+  replays.set(userId, { animated, still: stillCard, durationMs: ending.durationMs, bytes: gif.length, version });
+  return animated;
 }
 
 /** Cena dupla contra treinador: os dois Pokémon de cada lado; desmaiados somem como no jogo. */

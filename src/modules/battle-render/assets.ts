@@ -34,12 +34,16 @@ export interface FontFaceAsset {
 
 export interface BattleAssetSetRef {
   backgrounds: Record<string, string>;
+  /** battle_intro.c: BG3 com 512 px de largura, camada de entrada do BG1 e o terreno que escolhe a BattleIntroSlide */
+  intro?: Record<string, { field: string; entry: string; terrain: number }>;
   textbox: { message: string; action: string; moves: string; y: number };
   healthbox: Record<"player" | "opponent", { file: string; x: number; y: number }>;
   hpBar: { label: string; leftBorder: string; green: TileStripAsset; yellow: TileStripAsset; red: TileStripAsset; tiles: number };
   expBar: TileStripAsset & { length: number };
   status: Record<"player" | "opponent", Record<"psn" | "par" | "slp" | "frz" | "brn", string>>;
   ballCaught: string;
+  /** boneco do Substitute (64x64), de frente e de costas */
+  substitute?: { front: string; back: string };
   doubles: {
     // Canto do healthbox de dupla (128x32) de cada posição de batalhador (InitBattlerHealthboxCoords).
     healthbox: Record<DoublesHealthboxPosition, { file: string; x: number; y: number }>;

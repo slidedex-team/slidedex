@@ -2,7 +2,7 @@ import sharp from "sharp";
 import type { Container } from "../../core/container.js";
 import type { BattleStat, BattlerId, FieldEvent } from "../../domain/battle/types.js";
 import type { MajorStatus } from "../../domain/pokemon/types.js";
-import { ballItemId, type AnimationStep, type StatName, type StatusAnimation } from "../battle-anim/index.js";
+import { ballItemId, castformFormIndex, type AnimationStep, type StatName, type StatusAnimation } from "../battle-anim/index.js";
 import { renderSequenceOffThread } from "../battle-anim/pool.js";
 import type { BattleScene, DoubleBattleScene, SceneMon } from "../battle-render/index.js";
 import type { SceneTrainer } from "../battle-render/trainer.js";
@@ -138,6 +138,8 @@ export function turnAnimationSteps({ container, before, after, roster, events, c
     scene = isDouble(scene)
       ? { ...scene, playerTrainer: intro.back, ...(intro.fronts ? { foeTrainers: intro.fronts } : {}) }
       : { ...scene, playerTrainer: intro.back, ...(intro.fronts ? { foeTrainer: intro.fronts[0] ?? null } : {}), healthboxes: { player: true, foe: true } };
+    // selvagem: a abertura (HandleIntroSlide) vem antes de tudo; contra treinador ela fica no card do desafio
+    if (!intro.fronts) steps.push({ kind: "intro-slide", scene, back: intro.back });
   }
   let final = after;
   let animated = 0;
@@ -160,6 +162,25 @@ export function turnAnimationSteps({ container, before, after, roster, events, c
     animated++;
   };
   const anyone = (): BattlerId | undefined => POSITIONS.find((side) => monAt(scene, side));
+  // Substitute: quem está atrás do boneco (behindSubstitute) e o que o sprite mostra agora (scene: boneco ou Pokémon)
+  const behind = new Set<BattlerId>(POSITIONS.filter((side) => monAt(scene, side)?.substitute));
+  const setSubstitute = (side: BattlerId, value: boolean) => {
+    const mon = monAt(scene, side);
+    if (mon) scene = withMon(scene, side, { ...mon, substitute: value });
+  };
+  // Special_SubstituteToMon: o boneco sai de lado e o Pokémon volta (antes do golpe, da troca ou do desmaio)
+  const unveil = (side: BattlerId) => {
+    if (!monAt(scene, side)?.substitute) return;
+    general({ animation: { kind: "special", name: "SubstituteToMon" }, attacker: side });
+    setSubstitute(side, false);
+  };
+  // Special_MonToSubstitute: o Pokémon sai de lado e o boneco volta
+  const veil = (side: BattlerId) => {
+    const mon = monAt(scene, side);
+    if (!behind.has(side) || !mon || mon.substitute) return;
+    general({ animation: { kind: "special", name: "MonToSubstitute" }, attacker: side });
+    setSubstitute(side, true);
+  };
   // Quem entra numa troca: o Pokémon desse lado no fim do turno, com o HP e o status de antes do que veio depois.
   const arriving = (index: number, side: BattlerId): SceneMon | undefined => {
     const mon = roster && monAt(roster, side);
@@ -211,9 +232,12 @@ export function turnAnimationSteps({ container, before, after, roster, events, c
         const hit = own.find((entry): entry is SideEvent => "side" in entry && entry.side !== attacker && (entry.type === "damage" || entry.type === "status" || entry.type === "stat-change" || entry.type === "effectiveness"));
         const target = hit?.side && monAt(scene, hit.side) ? hit.side : opposite(attacker);
         const damage = own.find((entry): entry is Extract<FieldEvent, { type: "damage" }> => entry.type === "damage" && entry.side === target);
+        say(event);
+        unveil(attacker);
         steps.push({ kind: "move", scene: say(event), move: event.move, attacker, target: monAt(scene, target) ? target : attacker, damage: damage?.amount ?? 0, turn: 1 });
         lastTarget = monAt(scene, target) ? target : undefined;
         animated++;
+        veil(attacker);
         // Transform: dali em diante o atacante aparece com a pic do alvo (HandleSpeciesGfxDataChange).
         const user = monAt(scene, attacker);
         const copied = monAt(scene, target);
@@ -289,6 +313,8 @@ export function turnAnimationSteps({ container, before, after, roster, events, c
       }
       case "faint": {
         if (!monAt(scene, event.side)) break;
+        unveil(event.side);
+        behind.delete(event.side);
         steps.push({ kind: "faint", scene, side: event.side });
         scene = withMon(scene, event.side, null);
         message(text(event));
@@ -297,6 +323,8 @@ export function turnAnimationSteps({ container, before, after, roster, events, c
       case "withdraw": {
         // Special_SwitchOut*Mon: o Pokémon volta para a bola (raio vermelho e encolhe); a healthbox some junto
         say(event);
+        unveil(event.side);
+        behind.delete(event.side);
         if (monAt(scene, event.side)) general({ animation: { kind: "special", name: playerSide(event.side) ? "SwitchOutPlayerMon" : "SwitchOutOpponentMon" }, attacker: event.side });
         scene = withMon(scene, event.side, null);
         break;
@@ -309,7 +337,8 @@ export function turnAnimationSteps({ container, before, after, roster, events, c
         // abertura de dupla: Task_StartSendOutAnim manda os dois do mesmo lado juntos
         const next = events[i + 1];
         const partner = pending[team] && next?.type === "send-out" && next.side !== event.side && playerSide(next.side) === playerSide(event.side) ? next : undefined;
-        scene = withMon(scene, event.side, mon);
+        const covered = !!mon.substitute;
+        scene = withMon(scene, event.side, { ...mon, substitute: false });
         if (partner) {
           const second = arriving(i + 1, partner.side);
           if (second) scene = withMon(scene, partner.side, second);
@@ -323,6 +352,10 @@ export function turnAnimationSteps({ container, before, after, roster, events, c
         else scene = isDouble(scene) ? { ...scene, foeTrainers: null, partyStatus: null } : { ...scene, foeTrainer: null, partyStatus: null };
         pending[team] = false;
         steps.push({ kind: "send-out", scene, side: event.side, ...(partner ? { partner: partner.side } : {}), ...(trainer ? { trainer } : {}) });
+        if (covered) {
+          behind.add(event.side);
+          veil(event.side);
+        }
         break;
       }
       case "battle-start": {
@@ -407,6 +440,31 @@ export function turnAnimationSteps({ container, before, after, roster, events, c
         const line = text(event);
         const params = event.params ?? {};
         const side = typeof params.side === "string" && POSITIONS.includes(params.side as BattlerId) ? (params.side as BattlerId) : undefined;
+        // Move_SUBSTITUTE já terminou com o boneco no lugar (AnimTask_MonToSubstitute)
+        if (event.key === "made-substitute" && side) {
+          behind.add(side);
+          setSubstitute(side, true);
+          message(line);
+          break;
+        }
+        // BattleScript_SubstituteFade: playanimation B_ANIM_SUBSTITUTE_FADE e depois a mensagem
+        if (event.key === "substitute-faded" && side) {
+          behind.delete(side);
+          if (monAt(scene, side)?.substitute) {
+            general({ animation: { kind: "general", name: "SubstituteFade" }, attacker: side });
+            setSubstitute(side, false);
+          }
+          message(line);
+          break;
+        }
+        // BattleScript_CastformChange: docastformchangeanimation (animArg = forma nova) e depois a mensagem
+        if (event.key === "castform-transformed" && side && monAt(scene, side)) {
+          const form = String(params.form ?? "normal");
+          general({ animation: { kind: "general", name: "CastformChange", arg: castformFormIndex(form === "normal" ? "default" : form) }, attacker: side });
+          scene = withMon(scene, side, { ...monAt(scene, side)!, form: form === "normal" ? "default" : form });
+          message(line);
+          break;
+        }
         // Future Sight/Doom Desire caem no alvo; Knock Off toca no Pokémon que perdeu o item (playanimation BS_TARGET)
         const at = event.key === "knocked-off" ? (lastTarget ?? (side && opposite(side))) : side;
         const name =
@@ -472,6 +530,20 @@ export async function gifEnding(gif: Buffer): Promise<{ png: Buffer; durationMs:
  * Errar para mais não aparece (o fim do GIF e a imagem parada são o mesmo quadro); errar para menos cortaria a animação.
  */
 export const playbackStartDelay = (bytes: number) => 300 + Math.round(bytes / 1500);
+
+/**
+ * Card do desafio de um treinador: a abertura (HandleIntroSlide) traz o treinador e o jogador, e o GIF para na cena
+ * com a mensagem e as Poké Balls de cada lado.
+ */
+export function renderTrainerIntroAnimation(input: { slide: AnyScene; still: AnyScene; back: string; fronts: SceneTrainer[] }): Promise<Buffer> {
+  return renderSequenceOffThread(
+    [
+      { kind: "intro-slide", scene: input.slide, back: input.back, fronts: input.fronts },
+      { kind: "still", scene: input.still, frames: FINAL_HOLD_FRAMES },
+    ],
+    { scale: 3, loop: 1 },
+  );
+}
 
 /** GIF do turno (toca uma vez e para na cena final) ou undefined quando não houve nada para animar. */
 export async function renderTurnAnimation(input: TurnAnimationInput): Promise<Buffer | undefined> {

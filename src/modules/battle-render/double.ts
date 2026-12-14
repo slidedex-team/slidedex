@@ -11,6 +11,7 @@ import {
   loadDefaultBattleAssets,
   loadDefaultSprites,
   monSprite,
+  substituteDoll,
   type RenderBattleOptions,
   type SceneMon,
   type ScenePartyStatus,
@@ -70,9 +71,14 @@ function isPlayerSide(position: DoubleScenePosition): boolean {
 // (gMonBackPicCoords no lado do jogador; gMonFrontPicCoords menos gEnemyMonElevation no oponente, GetBattlerSpriteFinal_Y).
 async function drawMon(screen: RgbaImage, ctx: RenderContext, sprites: SpriteRepository, mon: SceneMon, position: DoubleScenePosition, yShift: number): Promise<void> {
   const player = isPlayerSide(position);
+  const center = DOUBLE_BATTLER_COORDS[position];
+  const doll = mon.substitute ? await substituteDoll(ctx, player ? "back" : "front") : undefined;
+  if (doll) {
+    blit(screen, doll.image, center.x - MON_PIC_SIZE / 2, center.y + doll.dy + yShift - MON_PIC_SIZE / 2);
+    return;
+  }
   const pic = await monSprite(ctx, sprites, mon, player ? "back" : "front");
   if (!pic) return;
-  const center = DOUBLE_BATTLER_COORDS[position];
   const { front, back, elevation } = ctx.set.picCoords;
   const offset = player ? coord(back, mon.species, mon.form) : coord(front, mon.species, mon.form) - coord(elevation, mon.species, mon.form);
   blit(screen, pic, center.x - MON_PIC_SIZE / 2, center.y + offset + yShift - MON_PIC_SIZE / 2);

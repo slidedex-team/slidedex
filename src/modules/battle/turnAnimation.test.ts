@@ -71,18 +71,23 @@ test("EXP enche a barra, o level up pisca e a barra continua no nível novo", ()
   assert.equal(last.to, Math.min(8000, data.experienceForLevel(growth, 22)));
 });
 
-test("abertura: a healthbox do selvagem entra e o jogador joga a bola com o treinador saindo de cena", () => {
+test("abertura: o campo desliza, a healthbox do selvagem entra e o jogador joga a bola com o treinador saindo de cena", () => {
   const events: FieldEvent[] = [
     { type: "battle-start", foe: { name: "Pidgey" } as Extract<FieldEvent, { type: "battle-start" }>["foe"] },
     { type: "send-out", side: "player", partyIndex: 0, name: "Charmander" },
   ];
   const steps = turnAnimationSteps({ container, before: scene, after: scene, roster: scene, events, context, intro: { back: "red" } });
-  assert.deepEqual(kinds(steps), ["send-out", "still", "send-out", "still"]);
-  const wild = steps[0] as Extract<AnimationStep, { kind: "send-out" }>;
+  assert.deepEqual(kinds(steps), ["intro-slide", "send-out", "still", "send-out", "still"]);
+  const slide = steps[0] as Extract<AnimationStep, { kind: "intro-slide" }>;
+  assert.equal(slide.back, "red");
+  assert.equal(slide.fronts, undefined);
+  assert.equal((slide.scene as BattleScene).foe?.name, "Pidgey");
+  assert.equal((slide.scene as BattleScene).player, null);
+  const wild = steps[1] as Extract<AnimationStep, { kind: "send-out" }>;
   assert.equal(wild.healthboxOnly, true);
   assert.equal((wild.scene as BattleScene).player, null);
   assert.equal((wild.scene as BattleScene).playerTrainer, "red");
-  const thrown = steps[2] as Extract<AnimationStep, { kind: "send-out" }>;
+  const thrown = steps[3] as Extract<AnimationStep, { kind: "send-out" }>;
   assert.deepEqual(thrown.trainer, { back: "red" });
   assert.equal((thrown.scene as BattleScene).playerTrainer, null);
   assert.equal((thrown.scene as BattleScene).player?.name, "Charmander");

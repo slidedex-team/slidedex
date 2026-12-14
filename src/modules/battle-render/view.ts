@@ -47,6 +47,7 @@ function sceneMon(battler: BattlerViewOf<string>): SceneMon {
     status: battler.status,
     ...(battler.ball ? { ball: battler.ball } : {}),
     partyIndex: battler.partyIndex,
+    ...(battler.substitute ? { substitute: true } : {}),
   };
 }
 

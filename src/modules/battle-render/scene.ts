@@ -27,6 +27,8 @@ export interface SceneMon extends HealthboxMon {
   ball?: string;
   /** posição na equipe do treinador (EXP, troca) */
   partyIndex?: number;
+  /** atrás do Substitute: no lugar dele aparece o boneco */
+  substitute?: boolean;
 }
 
 export interface ScenePlayerMon extends SceneMon {
@@ -238,6 +240,15 @@ export async function monSprite(ctx: RenderContext, sprites: SpriteRepository, m
   return resolved ? ctx.assets.image(resolved.path) : undefined;
 }
 
+/**
+ * Boneco do Substitute no lugar do Pokémon (BattleLoadSubstituteOrMonSpriteGfx): 64x64 centrado em x e em
+ * y + 16 (oponente) ou y + 17 (jogador) das coordenadas do batalhador (GetSubstituteSpriteDefault_Y).
+ */
+export async function substituteDoll(ctx: RenderContext, facing: "front" | "back"): Promise<{ image: RgbaImage; dy: number } | undefined> {
+  const file = ctx.set.substitute?.[facing];
+  return file ? { image: await ctx.assets.image(file), dy: facing === "front" ? 16 : 17 } : undefined;
+}
+
 export async function sheetFrame(ctx: RenderContext, file: string, frameWidth: number, frameHeight: number, frame: number): Promise<RgbaImage> {
   const sheet = await ctx.assets.image(file);
   const out = createImage(frameWidth, frameHeight);
@@ -281,7 +292,10 @@ export async function composeBattleScene(scene: BattleScene, options: RenderBatt
   blit(screen, await assets.image(background), 0, 0);
 
   const ballHidesFoe = scene.ball && scene.ball.state !== "thrown";
-  if (scene.foe && !ballHidesFoe) {
+  const foeDoll = scene.foe?.substitute ? await substituteDoll(ctx, "front") : undefined;
+  if (scene.foe && !ballHidesFoe && foeDoll) {
+    blit(screen, foeDoll.image, BATTLER_COORDS.foe.x - MON_PIC_SIZE / 2, BATTLER_COORDS.foe.y + foeDoll.dy - MON_PIC_SIZE / 2);
+  } else if (scene.foe && !ballHidesFoe) {
     const pic = await monSprite(ctx, sprites, scene.foe, "front");
     if (pic) {
       const { front, elevation } = set.picCoords;
@@ -299,6 +313,9 @@ export async function composeBattleScene(scene: BattleScene, options: RenderBatt
     if (!sheet) throw new Error("Treinador de costas desconhecido: " + scene.playerTrainer);
     const frame = await sheetFrame(ctx, sheet.file, sheet.frameWidth, sheet.frameHeight, 0);
     blit(screen, frame, TRAINER_BACK_CENTER.x - sheet.frameWidth / 2, TRAINER_BACK_CENTER.y - sheet.frameHeight / 2);
+  } else if (scene.player?.substitute && ctx.set.substitute) {
+    const doll = (await substituteDoll(ctx, "back"))!;
+    blit(screen, doll.image, BATTLER_COORDS.player.x - MON_PIC_SIZE / 2, BATTLER_COORDS.player.y + doll.dy - MON_PIC_SIZE / 2);
   } else if (scene.player) {
     const pic = await monSprite(ctx, sprites, scene.player, "back");
     if (pic) {

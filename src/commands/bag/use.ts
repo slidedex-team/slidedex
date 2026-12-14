@@ -16,15 +16,36 @@ export const bagSelectMenu = defineButton({
     if (!(await ownerOnly(interaction, userId)) || !interaction.isStringSelectMenu()) return;
     const [item] = interaction.values;
     if (!item) return;
-    await interaction.reply({ ...(await partyPicker(container, userId!, item)), flags: MessageFlags.IsComponentsV2 });
+    await interaction.reply({ ...(await partyPicker(container, userId!, item, 0, interaction.guildId)), flags: MessageFlags.IsComponentsV2 });
   },
 });
 
+// o resultado não tem imagem: attachments vazio tira a tela de Pokémon da mensagem
 export const useButton = defineButton({
   prefix: "use",
   async execute(interaction, [userId, item, slot, moveIndex], container) {
     if (!(await ownerOnly(interaction, userId))) return;
-    await interaction.update(await useItemFromBag(container, userId!, item!, Number(slot), moveIndex === undefined ? undefined : Number(moveIndex)));
+    await interaction.update({ ...(await useItemFromBag(container, userId!, item!, Number(slot), moveIndex === undefined ? undefined : Number(moveIndex))), attachments: [] });
+  },
+});
+
+/** ▲▼ na tela de Pokémon do item: move o cursor. */
+export const useCursorButton = defineButton({
+  prefix: "usecur",
+  async execute(interaction, [userId, item, cursor], container) {
+    if (!(await ownerOnly(interaction, userId))) return;
+    await interaction.deferUpdate();
+    await interaction.editReply({ ...(await partyPicker(container, userId!, item!, Number(cursor), interaction.guildId)), attachments: [] });
+  },
+});
+
+export const useSelectMenu = defineButton({
+  prefix: "usesel",
+  async execute(interaction, [userId, item], container) {
+    if (!(await ownerOnly(interaction, userId)) || !interaction.isStringSelectMenu()) return;
+    const [slot] = interaction.values;
+    if (slot === undefined) return;
+    await interaction.update({ ...(await useItemFromBag(container, userId!, item!, Number(slot))), attachments: [] });
   },
 });
 
@@ -73,6 +94,6 @@ export default defineCommand({
       await message.reply(errorNotice(`O Professor Oak avisa: não é hora de usar **${item.displayName}**!`));
       return;
     }
-    await message.reply(hasSlot ? await useItemFromBag(container, trainer.userId, item.name, last - 1) : await partyPicker(container, trainer.userId, item.name));
+    await message.reply(hasSlot ? await useItemFromBag(container, trainer.userId, item.name, last - 1) : await partyPicker(container, trainer.userId, item.name, 0, message.guildId));
   },
 });
