@@ -13,6 +13,9 @@ export interface WorldObject {
   movement: string;
   script: string;
   flag: string | null;
+  /** TRAINER_TYPE_NORMAL: vê o jogador a até `sight` blocos na direção em que olha. */
+  trainerType?: string;
+  sight?: string;
 }
 
 export interface WorldMap {
@@ -88,7 +91,8 @@ export function loadWorld(): World {
   for (const [id, map] of Object.entries(manifest.maps)) {
     maps[id] = {
       ...map,
-      objects: map.objects.map(({ localId, ...object }, index) => ({ ...object, id: localId ?? "obj" + (index + 1) })),
+      // objetos "clone" (cópias dos vizinhos na divisa) não têm script nem posição dentro do mapa
+      objects: map.objects.flatMap(({ localId, ...object }, index) => (object.script === undefined ? [] : [{ ...object, id: localId ?? "obj" + (index + 1) }])),
     };
   }
   const texts: Record<string, string> = {};
@@ -122,6 +126,22 @@ export const MAP_LABELS: Record<string, string> = {
   MAP_VIRIDIAN_CITY_SCHOOL: "Escola de Treinadores",
   MAP_ROUTE22: "Route 22",
   MAP_ROUTE2: "Route 2",
+  MAP_ROUTE2_VIRIDIAN_FOREST_SOUTH_ENTRANCE: "Portaria sul da Viridian Forest",
+  MAP_ROUTE2_VIRIDIAN_FOREST_NORTH_ENTRANCE: "Portaria norte da Viridian Forest",
+  MAP_ROUTE2_HOUSE: "Casa da troca na Route 2",
+  MAP_ROUTE2_EAST_BUILDING: "Prédio da Route 2",
+  MAP_VIRIDIAN_FOREST: "Viridian Forest",
+  MAP_PEWTER_CITY: "Pewter City",
+  MAP_PEWTER_CITY_MUSEUM_1F: "Museu de Ciências de Pewter",
+  MAP_PEWTER_CITY_MUSEUM_2F: "Museu de Ciências (2º andar)",
+  MAP_PEWTER_CITY_GYM: "Ginásio de Pewter",
+  MAP_PEWTER_CITY_MART: "Poké Mart de Pewter",
+  MAP_PEWTER_CITY_HOUSE1: "Casa com o Nidoran",
+  MAP_PEWTER_CITY_HOUSE2: "Casa em Pewter City",
+  MAP_PEWTER_CITY_POKEMON_CENTER_1F: "Centro Pokémon de Pewter",
+  MAP_PEWTER_CITY_POKEMON_CENTER_2F: "Centro Pokémon (2º andar)",
+  MAP_ROUTE3: "Route 3",
+  MAP_DIGLETTS_CAVE_NORTH_ENTRANCE: "Diglett's Cave",
   MAP_ROUTE21_NORTH: "Route 21",
   MAP_ROUTE23: "Route 23",
   MAP_VIRIDIAN_CITY_GYM: "Ginásio de Viridian",

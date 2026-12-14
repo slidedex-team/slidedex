@@ -18,7 +18,33 @@ export interface ScriptHost {
   giveMon(dex: number, level: number): Promise<number | undefined>;
   heal(): Promise<void>;
   pokedex(): Promise<{ seen: number; caught: number }>;
+  money(): Promise<number>;
+  spendMoney(amount: number): Promise<boolean>;
+  /** Equipe na ordem (para as trocas com NPCs). */
+  party(): Promise<{ id: number; dex: number; level: number }[]>;
+  /** Troca com NPC: o Pokémon da equipe vira o que o NPC dá (mesmo nível, apelido e treinador original dele). */
+  tradeMon(pokemonId: number, dex: number, nickname: string, otName: string): Promise<void>;
   log?(message: string): void;
+}
+
+/** Treinador derrotado (o jogo usa uma flag por treinador; aqui o nome vem do id). */
+export function trainerFlag(trainer: string): string {
+  return "FLAG_" + trainer;
+}
+
+/** Treinadores do ginásio que contam como derrotados depois do líder (set_gym_trainers). */
+const GYM_TRAINERS: Record<string, string[]> = {
+  "1": ["TRAINER_CAMPER_LIAM"],
+};
+
+/** sIngameTrades (trade.c): quem pede o quê e o que dá. */
+const INGAME_TRADES: Record<string, { wanted: string; given: string; nickname: string; ot: string }> = {
+  INGAME_TRADE_MR_MIME: { wanted: "SPECIES_ABRA", given: "SPECIES_MR_MIME", nickname: "MIMIEN", ot: "REYLEY" },
+};
+
+/** Treinador do script do personagem (trainerbattle_*), para a visão e o painel. */
+export function scriptTrainer(world: World, label: string): string | undefined {
+  return world.scripts.scripts[label]?.find(([op]) => op === "trainerbattle_single" || op === "trainerbattle_no_intro")?.[1];
 }
 
 const DIRS: Record<Facing, [number, number]> = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] };
@@ -488,8 +514,23 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
       return "next";
     case "trainerbattle_earlyrival":
     case "trainerbattle_no_intro":
-    case "trainerbattle_single":
       return pause(host, run, { kind: "battle", trainer: args[0]!, early: op === "trainerbattle_earlyrival" });
+    case "trainerbattle_single": {
+      // já derrotado: o script segue para a fala de depois da batalha
+      if (hasFlag(state, trainerFlag(args[0]!))) return "next";
+      if (collectText && args[1]) pushText(host, textOf(host, args[1]));
+      const after = args[3] && args[3] !== "NO_MUSIC" ? args[3] : undefined;
+      return pause(host, run, { kind: "battle", trainer: args[0]!, early: false, single: true, ...(after ? { after } : {}) });
+    }
+    case "set_gym_trainers":
+      for (const trainer of GYM_TRAINERS[args[0]!] ?? []) setFlag(state, trainerFlag(trainer));
+      return "next";
+    case "checkmoney":
+      state.vars.VAR_RESULT = (await host.money()) >= Number(value(host, args[0])) ? 1 : 0;
+      return "next";
+    case "removemoney":
+      await host.spendMoney(Number(value(host, args[0])));
+      return "next";
     case "pokemart": {
       const items = (host.world.scripts.scripts[args[0]!] ?? []).filter(([kind, item]) => kind === ".2byte" && item && item !== "ITEM_NONE").map(([, item]) => item!);
       return pause(host, run, { kind: "mart", items });
@@ -531,6 +572,38 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       result(0);
       return "next";
     }
+    case "GetInGameTradeSpeciesInfo": {
+      const trade = INGAME_TRADES[String(getVar(state, "VAR_0x8004"))];
+      const wanted = trade ? host.speciesDex(trade.wanted) : undefined;
+      const given = trade ? host.speciesDex(trade.given) : undefined;
+      if (wanted) state.strVars.STR_VAR_1 = host.speciesName(wanted);
+      if (given) state.strVars.STR_VAR_2 = host.speciesName(given);
+      result(wanted ?? 0);
+      return "next";
+    }
+    case "ChoosePartyMon": {
+      // a escolha da equipe vira automática: o primeiro Pokémon que o NPC pediu (ou o primeiro da equipe)
+      const party = await host.party();
+      const wanted = Number(getVar(state, "VAR_0x8009"));
+      const index = party.findIndex((member) => member.dex === wanted);
+      state.vars.VAR_0x8004 = index >= 0 ? index : party.length ? 0 : 6;
+      return "next";
+    }
+    case "GetTradeSpecies": {
+      const member = (await host.party())[Number(getVar(state, "VAR_0x8005"))];
+      if (member) state.strVars.STR_VAR_1 = host.speciesName(member.dex);
+      result(member?.dex ?? 0);
+      return "next";
+    }
+    case "DoInGameTradeScene": {
+      const trade = INGAME_TRADES[String(getVar(state, "VAR_0x8008"))];
+      const member = (await host.party())[Number(getVar(state, "VAR_0x800A"))];
+      const given = trade ? host.speciesDex(trade.given) : undefined;
+      if (!trade || !member || !given) return "next";
+      await host.tradeMon(member.id, given, trade.nickname, trade.ot);
+      if (collectText) pushText(host, host.speciesName(member.dex) + " foi trocado por " + host.speciesName(given) + " (" + trade.nickname + ").");
+      return "next";
+    }
     case "ShowPokemonStorageSystemPC":
     case "ShowPokemonStorageSystem":
       return pause(host, run, { kind: "pc" });
@@ -549,7 +622,17 @@ export async function startScript(host: ScriptHost, label: string, entry: MapEnt
 export async function continueScript(host: ScriptHost, entry: MapEntry): Promise<void> {
   const run = host.state.script;
   if (!run) return;
+  const paused = run.pause;
   run.pause = undefined;
+  if (paused?.kind === "battle" && paused.single) {
+    // trainerbattle_single: venceu; segue no script de depois da batalha ou volta para o mapa
+    setFlag(host.state, trainerFlag(paused.trainer));
+    if (!paused.after) {
+      host.state.script = undefined;
+      return;
+    }
+    run.stack = [{ label: paused.after, pc: 0 }];
+  }
   const status = await execute(host, run, entry, true);
   if (status === "done") host.state.script = undefined;
 }

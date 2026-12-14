@@ -436,7 +436,8 @@ export async function finalizeNpc(container: Container, row: BattleRow, battle: 
     await container.game.healParty(row.userId);
   } else {
     const trainer = await container.trainers.find(row.userId);
-    const loss = whiteOutLoss(meta.versionGroup, trainer?.money ?? 0, party);
+    const badges = ((await container.campaigns?.badges(row.userId)) ?? []).filter(Boolean).length;
+    const loss = whiteOutLoss(meta.versionGroup, trainer?.money ?? 0, party, badges);
     if (loss > 0) await container.trainers.spend(row.userId, loss);
     await container.game.healParty(row.userId);
     extra.push(

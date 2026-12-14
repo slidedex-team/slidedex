@@ -1,4 +1,4 @@
-import { formatText, getVar, hasFlag } from "../modules/campaign/script.js";
+import { formatText, getVar, hasFlag, trainerFlag } from "../modules/campaign/script.js";
 import { newGame, type CampaignState } from "../modules/campaign/state.js";
 import type { World } from "../modules/campaign/world.js";
 import type { Catalog } from "./catalog.js";
@@ -54,8 +54,12 @@ const FLAGS: Record<string, Condition> = {
   FLAG_SYS_POKEDEX_GET: { yes: "Depois de receber a Pokédex", no: "Antes de receber a Pokédex", yesRank: 6 },
   FLAG_TUTOR_DREAM_EATER: { yes: "Depois de aprender o golpe", no: "", yesRank: 9 },
   FLAG_OPENED_START_MENU: { ignore: true },
+  FLAG_DEFEATED_BROCK: { yes: "Depois de vencer o Brock", no: "Antes de vencer o Brock", yesRank: 10 },
+  FLAG_BADGE01_GET: { yes: "Depois de vencer o Brock", no: "Antes de vencer o Brock", yesRank: 10 },
 };
-const NEVER_FLAGS = /^FLAG_(SYS_GAME_CLEAR|BADGE\d\d_GET|OAK_SAW_DEX_COMPLETION|WORLD_MAP_|SYS_INFORMED_OF_LOCAL_WIRELESS|OAK_SKIP_22_RIVAL_CHECK)/;
+
+const BADGES = ["Boulder", "Cascade", "Thunder", "Rainbow", "Soul", "Marsh", "Volcano", "Earth"];
+const NEVER_FLAGS = /^FLAG_(SYS_GAME_CLEAR|BADGE0[2-8]_GET|OAK_SAW_DEX_COMPLETION|WORLD_MAP_|SYS_INFORMED_OF_LOCAL_WIRELESS|OAK_SKIP_22_RIVAL_CHECK)/;
 const SPECIAL_NEVER_VARS = /^VAR_MAP_SCENE_(CERULEAN|VIRIDIAN_CITY_GYM_DOOR)/;
 
 function sceneCondition(name: string, op: string, value: string): Condition | undefined {
@@ -73,6 +77,12 @@ function sceneCondition(name: string, op: string, value: string): Condition | un
     if (value === "1") return { yes: "Depois de receber a Pokédex", yesRank: 6 };
     if (value === "0") return { yes: "Antes de receber a Pokédex", yesRank: 0 };
   }
+  if (name === "VAR_MAP_SCENE_PEWTER_CITY") {
+    if (value === "0") return { yes: "Antes de vencer o Brock", yesRank: 0 };
+    if (value === "1") return { yes: "Depois de vencer o Brock", yesRank: 10 };
+    if (value === "2") return { yes: "Depois de ganhar os Running Shoes", yesRank: 11 };
+  }
+  if (name === "VAR_MAP_SCENE_PEWTER_CITY_MUSEUM_1F") return value === "0" ? { yes: "Antes de pagar a entrada", yesRank: 0 } : { yes: "Depois de pagar a entrada", yesRank: 1 };
   if (name === "VAR_MAP_SCENE_VIRIDIAN_CITY_MART" && value === "1") return { yes: "Depois de pegar a encomenda do Prof. Oak", yesRank: 5 };
   if (name === "VAR_MAP_SCENE_ROUTE22" && value === "2") return { yes: "Depois da batalha com o rival na Route 22", yesRank: 8 };
   return undefined;
@@ -176,6 +186,27 @@ export function interaction(catalog: Catalog, label: string, options: { species?
       const command = commands[i]!;
       const [op, ...args] = command;
       if (op === "end") return void paths.push(state);
+      if (op === "trainerbattle_single" && args[0]) {
+        // como no jogo: derrotado, segue para a fala de depois; senão a apresentação, a batalha e o que vem depois dela
+        const beaten = options.state ? hasFlag(options.state, trainerFlag(args[0])) : undefined;
+        if (beaten !== false) {
+          const later = clone(state);
+          if (beaten === undefined) later.when.push({ text: "Depois de vencer a batalha", rank: 20 });
+          run(name, i + 1, later, stack, depth + 1);
+        }
+        if (beaten === true) return;
+        if (beaten === undefined) state.when.push({ text: "Antes de vencer a batalha", rank: 0 });
+        if (args[1]) say(state, args[1], "say");
+        state.steps.push({ kind: "do", icon: "swords", text: "Desafia você para uma batalha" });
+        const after = args[3] && args[3] !== "NO_MUSIC" ? args[3] : undefined;
+        if (after) return run(after, 0, state, [], depth + 1);
+        return void paths.push(state);
+      }
+      if (op === "setflag" && args[0]) {
+        const badge = /^FLAG_BADGE0(\d)_GET$/.exec(args[0]);
+        if (badge) state.steps.push({ kind: "do", icon: "shield", text: "Você ganha a " + BADGES[Number(badge[1]) - 1] + " Badge" });
+        if (args[0] === "FLAG_SYS_B_DASH") state.steps.push({ kind: "do", icon: "footprints", text: "Você ganha os Running Shoes (anda mais rápido)" });
+      }
       if (op === "return") {
         const back = stack.pop();
         if (!back) return void paths.push(state);
@@ -267,7 +298,7 @@ export function interaction(catalog: Catalog, label: string, options: { species?
       }
       if (op === "special" && args[0] === "HealPlayerParty") state.steps.push({ kind: "do", icon: "heart-pulse", text: "Seus Pokémon são curados" });
       if (op === "pokemart") state.steps.push({ kind: "do", icon: "store", text: "Abre a loja" });
-      if (op?.startsWith("trainerbattle")) state.steps.push({ kind: "do", icon: "swords", text: "Começa uma batalha" });
+      if (op === "trainerbattle_no_intro" || op === "trainerbattle_earlyrival") state.steps.push({ kind: "do", icon: "swords", text: "Começa uma batalha" });
       if (op === "special" && args[0] === "ChangePokemonNickname") state.steps.push({ kind: "do", icon: "tag", text: "Você pode dar um apelido" });
     }
     paths.push(state);
@@ -296,6 +327,11 @@ export function interaction(catalog: Catalog, label: string, options: { species?
       if (actions.some((action) => action.text === step.text && action.when.join() === entry.when.join())) continue;
       actions.push({ ...step, when: entry.when });
     }
+  }
+  // a mesma ação com uma condição a mais (mochila cheia, por exemplo) não precisa aparecer duas vezes
+  for (let index = actions.length - 1; index >= 0; index--) {
+    const action = actions[index]!;
+    if (actions.some((other) => other !== action && other.text === action.text && other.when.length < action.when.length && other.when.every((when) => action.when.includes(when)))) actions.splice(index, 1);
   }
   if (tutorMove) actions.unshift({ kind: "do", icon: "book-open", text: "Ensina o golpe " + tutorMove.displayName + " (uma vez só)", link: "/golpes/" + tutorMove.name, when: ["Precisa de um Pokémon que aprenda o golpe"] });
   return { actions, cases };

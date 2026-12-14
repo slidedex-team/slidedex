@@ -138,7 +138,7 @@ async function handleGo(session: Session, interaction: StringSelectMenuInteracti
     await present(session, interaction, result.soon ? { notice: "🚧 **" + result.soon + "** chega em breve!" } : {});
     return;
   }
-  const delay = walked.steps * stepMs(map);
+  const delay = walked.steps * stepMs(map, session.state);
   const { map: _map, text: _text, ...rest } = scene;
   session.state.travel = { until: Date.now() + delay, label: destination.key.startsWith("e:") ? walked.label.replace(/^Andar/, "Andando") : "Indo até **" + walked.label.replace(/^(Falar com |Ver: |Entrar: |Ir para |Sair para )/, "") + "**", arrival: walked.arrival, scene: { map: scene.map, ...rest } };
   await saveSession(session);

@@ -40,7 +40,7 @@ async function profileCard(container: Container, trainer: TrainerRow, name: stri
       pokedex: caught.size,
       playTime: { hours: Math.floor(minutes / 60), minutes: minutes % 60 },
       stars,
-      badges: Array<boolean>(8).fill(false),
+      badges: (await container.campaigns?.badges(trainer.userId)) ?? Array<boolean>(8).fill(false),
     },
     { scale: 3 },
   ).catch((error: unknown) => {

@@ -432,7 +432,8 @@ async function finalize(container: Container, row: BattleRow, outcome: BattleOut
   if (outcome.type === "blackout") {
     const trainer = await container.trainers.find(row.userId);
     const money = trainer?.money ?? 0;
-    const loss = whiteOutLoss(versionGroupOf(row.state), money, party);
+    const badges = ((await container.campaigns?.badges(row.userId)) ?? []).filter(Boolean).length;
+    const loss = whiteOutLoss(versionGroupOf(row.state), money, party, badges);
     if (loss > 0) await container.trainers.spend(row.userId, loss);
     await container.game.healParty(row.userId);
     extra.push(`Você não tem mais Pokémon em condição de lutar! Você perdeu ₽${loss.toLocaleString("pt-BR")} e correu para o Centro Pokémon.`);

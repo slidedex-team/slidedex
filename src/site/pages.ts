@@ -77,7 +77,7 @@ function sourceIcon(source: Source): IconName {
 }
 
 function sourceList(sources: Source[] | undefined): Html {
-  if (!sources?.length) return html`<p class="muted">Ainda não aparece no trecho jogável do bot (Pallet Town até Viridian City).</p>`;
+  if (!sources?.length) return html`<p class="muted">Ainda não aparece no trecho jogável do bot (Pallet Town até Pewter City).</p>`;
   return html`<ul class="sources">${sources.map(
     (source) => html`<li><span class="src-ic">${icon(sourceIcon(source))}</span><div><a href="/mapa?local=${source.map}">${source.label}</a><span>${source.detail}</span></div></li>`,
   )}</ul>`;
@@ -177,7 +177,7 @@ export function homePage(catalog: Catalog): string {
   <div>
     <p class="eyebrow">Bot de Discord · Gen 3</p>
     <h1>Pokémon FireRed, jogado no Discord.</h1>
-    <p class="lead">Saia de casa em Pallet Town, escolha seu primeiro Pokémon no laboratório do Prof. Oak e siga pela Route 1 até Viridian City, tudo em português, direto no seu servidor.</p>
+    <p class="lead">Saia de casa em Pallet Town, escolha seu primeiro Pokémon no laboratório do Prof. Oak e siga pela Route 1 e pela Viridian Forest até enfrentar o Brock em Pewter City, tudo em português, direto no seu servidor.</p>
     <div class="cta">
       <a class="btn primary" href="/mapa">${icon("map")}<span>Ver o mapa</span></a>
       <a class="btn" href="/comandos">${icon("gamepad-2")}<span>Como jogar</span></a>
@@ -530,7 +530,7 @@ export function mapPage(views: MapView[]): string {
     title: "Mapa",
     active: "/mapa",
     wide: true,
-    description: "Mapa de Pallet Town até Viridian City no SlideDex: pessoas, placas, lojas e os Pokémon de cada rota.",
+    description: "Mapa de Pallet Town até Pewter City no SlideDex: pessoas, placas, lojas e os Pokémon de cada rota.",
     scripts: ["map.js"],
     body: html`
 <div class="map-app">

@@ -15,7 +15,7 @@ import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type 
 import { mapEntry, menuRoutes, settle, stepMs, type Route } from "./engine.js";
 import { cameraFor, onScreen, renderOverworld } from "./render.js";
 import { formatText, snapshot, type ScriptHost } from "./script.js";
-import { newGame, type CampaignState, type SceneFrame } from "./state.js";
+import { newGame, upgradeState, type CampaignState, type SceneFrame } from "./state.js";
 import { loadWorld, mapLabel } from "./world.js";
 
 export const PREFIX = "jg";
@@ -94,6 +94,19 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
       const caught = (await container.pokemon.ownedSpecies(userId)).size;
       return { seen: caught, caught };
     },
+    async money() {
+      return (await container.trainers.find(userId))?.money ?? 0;
+    },
+    spendMoney: (amount) => container.trainers.spend(userId, amount),
+    async party() {
+      return (await container.pokemon.party(userId)).map((owned) => ({ id: owned.id, dex: owned.data.species, level: owned.data.level }));
+    },
+    async tradeMon(pokemonId, dex, nickname) {
+      const owned = await container.pokemon.findById(pokemonId);
+      if (!owned) return;
+      const pokemon = createPokemon(data, { species: dex, level: owned.data.level, versionGroup: "firered-leafgreen", otId: 0x0f0f0f0f, shiny: "roll", ball: "poke-ball", metLocation: "Troca", heldItem: null });
+      await container.pokemon.update(pokemonId, { ...pokemon, nickname });
+    },
     log: (message) => container.logger?.warn(message),
   };
 }
@@ -107,6 +120,7 @@ export async function openSession(container: Container, userId: string, playerNa
   const state = row?.state ?? newGame();
   state.strVars ??= {};
   state.frames ??= [];
+  upgradeState(state);
   const host = makeHost(container, trainer, playerName, state, guildId);
   if (!row) {
     await mapEntry.enterMap(host, state.map, state.player.x, state.player.y, "up");
@@ -310,7 +324,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
     return v2(card, files);
   }
   const routes = await visibleRoutes(session);
-  const ms = stepMs(session.host.world.maps[state.map]!);
+  const ms = stepMs(session.host.world.maps[state.map]!, state);
   if (routes.length) {
     card.addActionRowComponents(
       row(

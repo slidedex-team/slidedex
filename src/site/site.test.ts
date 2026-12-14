@@ -47,7 +47,7 @@ test("site: páginas, imagens, mapa, situações dos personagens e progresso de 
 
   const region = site.maps.views.find((view) => view.id === "kanto")!;
   const playable = region.areas.filter((area) => !area.soon).map((area) => area.label);
-  assert.deepEqual(playable.sort(), ["Pallet Town", "Route 1", "Route 22", "Viridian City"]);
+  assert.deepEqual(playable.sort(), ["Pallet Town", "Pewter City", "Route 1", "Route 2", "Route 22", "Viridian City"]);
   const lab = region.markers.find((marker) => marker.title === "Entrada: Laboratório do Prof. Oak");
   assert.equal(lab?.go?.view, "MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB");
   assert.ok(region.markers.some((marker) => marker.title === "Entrada: Ginásio de Viridian" && marker.soon));
@@ -69,6 +69,16 @@ test("site: páginas, imagens, mapa, situações dos personagens e progresso de 
   const daisy = interaction(site.catalog, "PalletTown_RivalsHouse_EventScript_Daisy");
   assert.ok(daisy.actions.some((action) => action.text === "Você ganha Town Map" && action.when.includes("Depois de receber a Pokédex")));
   assert.ok(!daisy.cases.some((entry) => entry.steps.some((step) => /trato|amizade/i.test(step.text))), "o que só acontece depois de zerar o jogo fica de fora");
+
+  const brock = interaction(site.catalog, "PewterCity_Gym_EventScript_Brock");
+  assert.deepEqual(brock.actions.filter((action) => !action.when.includes("Se a mochila estiver cheia")).map((action) => [action.text, action.when]), [
+    ["Desafia você para uma batalha", ["Antes de vencer a batalha"]],
+    ["Você ganha a Boulder Badge", ["Antes de vencer a batalha"]],
+    ["Você ganha TM39", ["Antes de vencer a batalha"]],
+    ["Você ganha TM39", ["Depois de vencer a batalha", "Na primeira vez"]],
+  ]);
+  const rick = interaction(site.catalog, "ViridianForest_EventScript_Rick");
+  assert.deepEqual(rick.cases.map((entry) => entry.when), [["Antes de vencer a batalha"], ["Depois de vencer a batalha"]]);
 
   // login e progresso enviado pelo bot
   assert.equal((await get("/entrar")).status, 302);

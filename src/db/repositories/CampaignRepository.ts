@@ -9,6 +9,12 @@ export class CampaignRepository {
 
   constructor(private readonly db: Database) {}
 
+  /** Insígnias da campanha (FLAG_BADGE01_GET..FLAG_BADGE08_GET). */
+  async badges(userId: string): Promise<boolean[]> {
+    const flags = (await this.get(userId))?.state.flags ?? [];
+    return Array.from({ length: 8 }, (_, index) => flags.includes("FLAG_BADGE0" + (index + 1) + "_GET"));
+  }
+
   async all(): Promise<CampaignRow[]> {
     return this.db.query.campaigns.findMany();
   }

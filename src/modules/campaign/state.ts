@@ -28,7 +28,14 @@ export interface SceneFrame {
 export type ScriptPause =
   | { kind: "yesno"; /** msgbox: YES = 1 / NO = 0; multichoice: 0 = sim, 1 = não */ multichoice: boolean }
   | { kind: "choice"; options: string[] }
-  | { kind: "battle"; trainer: string; early: boolean }
+  | {
+      kind: "battle";
+      trainer: string;
+      early: boolean;
+      /** trainerbattle_single: ao vencer marca o treinador como derrotado e segue em `after` (ou termina). */
+      single?: boolean;
+      after?: string;
+    }
   | { kind: "mart"; items: string[] }
   | { kind: "nickname"; pokemonId: number }
   | { kind: "pc" };
@@ -57,6 +64,8 @@ export type Arrival =
   | { kind: "encounter"; species: number; level: number }
   | { kind: "script"; label: string }
   | { kind: "talk"; object: string }
+  /** Um treinador viu o jogador: ele vem até o jogador e a batalha começa. */
+  | { kind: "trainer"; object: string }
   | { kind: "bg"; index: number }
   | { kind: "pc" }
   | { kind: "warp"; map: string; warp: number }
@@ -95,7 +104,7 @@ export function newGame(): CampaignState {
     version: 1,
     map: "MAP_PALLET_TOWN_PLAYERS_HOUSE_2F",
     player: { x: 6, y: 6, facing: "up", elevation: 3 },
-    flags: ["FLAG_HIDE_OAK_IN_HIS_LAB", "FLAG_HIDE_OAK_IN_PALLET_TOWN", "FLAG_HIDE_ROUTE_22_RIVAL"],
+    flags: ["FLAG_HIDE_OAK_IN_HIS_LAB", "FLAG_HIDE_OAK_IN_PALLET_TOWN", "FLAG_HIDE_ROUTE_22_RIVAL", "FLAG_HIDE_PEWTER_CITY_RUNNING_SHOES_GUY"],
     vars: {},
     objectPerm: {},
     session: { objects: {}, hidden: [], shown: [] },
@@ -104,4 +113,10 @@ export function newGame(): CampaignState {
     frames: [],
     strVars: {},
   };
+}
+
+/** Saves de antes de um trecho novo da campanha: as flags que o começo do jogo liga e que o save ainda não tem. */
+export function upgradeState(state: CampaignState): void {
+  // o ajudante do Oak em Pewter só aparece depois do Brock
+  if (!state.flags.includes("FLAG_DEFEATED_BROCK") && !state.flags.includes("FLAG_HIDE_PEWTER_CITY_RUNNING_SHOES_GUY")) state.flags.push("FLAG_HIDE_PEWTER_CITY_RUNNING_SHOES_GUY");
 }

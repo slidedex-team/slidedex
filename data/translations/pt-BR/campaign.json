@@ -782,5 +782,577 @@
   "ViridianCity_Text_WeakenMonsFirstToCatch": {
     "en": "Well, now, I've had my coffee, and\\nthat's what I need to get going!\\pBut I made it too strong.\\nIt gave me a headache…\\pIncidentally, are you filling your\\nPOKéDEX?\\pAt first, focus on weakening the\\nPOKéMON before trying to catch it.",
     "pt": "Bem, agora que tomei meu café,\\nestou pronto para tudo!\\pMas fiz forte demais.\\nMe deu dor de cabeça…\\pA propósito, você está preenchendo sua\\nPokédex?\\pNo começo, concentre-se em enfraquecer o\\nPokémon antes de tentar capturá-lo."
+  },
+  "PewterCity_PokemonCenter_1F_Text_TradingPikachuWithKid": {
+    "en": "I'm trading POKéMON with that kid\\nthere.\\pI had two PIKACHU, so I figured\\nI might as well trade one.",
+    "pt": "Estou trocando Pokémon com aquele\\ngaroto ali.\\pEu tinha dois Pikachu, então achei\\nque valia a pena trocar um."
+  },
+  "PewterCity_PokemonCenter_1F_Text_TradingMyClefairyForPikachu": {
+    "en": "I really want a PIKACHU, so I'm\\ntrading my CLEFAIRY for one.",
+    "pt": "Eu quero muito um Pikachu, então\\nvou trocar meu Clefairy por um."
+  },
+  "Text_DontBeLikeThat": {
+    "en": "Aww… Don't be like that.\\nYou can tell me your profile.",
+    "pt": "Aaah… Não fica assim.\\nVocê pode me contar o seu perfil."
+  },
+  "Text_ExplainProfile": {
+    "en": "A profile is written using four\\nwords or phrases.\\pThere're plenty of words to choose\\nfrom for your profile.\\pThe words and phrases are placed\\nin several convenient groups.\\pFirst, choose a group, then choose\\na word or phrase.\\p…It's easier than it sounds.\\nWhy don't you try it?",
+    "pt": "Um perfil é escrito com quatro\\npalavras ou frases.\\pTem um monte de palavras para\\nescolher no seu perfil.\\pAs palavras e frases ficam em\\nvários grupos práticos.\\pPrimeiro escolha um grupo, depois\\numa palavra ou frase.\\p…É mais fácil do que parece.\\nQue tal tentar?"
+  },
+  "Text_ProfileSaysSomethingAboutYou": {
+    "en": "Hmhm…\\pYour profile really says something\\nabout who you are.\\pNow that I know you better, it \\nmakes us better friends than ever!",
+    "pt": "Hum, hum…\\pSeu perfil diz muito sobre\\nquem você é.\\pAgora que te conheço melhor,\\nsomos mais amigos do que nunca!"
+  },
+  "Text_DecidedNotTo": {
+    "en": "Oh, you've decided not to?\\nYou're fickle, aren't you?",
+    "pt": "Ah, você desistiu?\\nVocê muda de ideia fácil, hein?"
+  },
+  "Text_HeardThatBefore": {
+    "en": "Oh, I've heard that before…\\pMy cousin, who lives far away,\\nalways used to say that, I think.",
+    "pt": "Ah, já ouvi isso antes…\\pMeu primo, que mora longe, vivia\\ndizendo isso, eu acho."
+  },
+  "Text_WhatsYourProfile": {
+    "en": "What's your profile?",
+    "pt": "Qual é o seu perfil?"
+  },
+  "Text_TellMeWhatsYourProfile": {
+    "en": "Tell me something good about\\nyourself. What's your profile?",
+    "pt": "Me conta uma coisa boa sobre\\nvocê. Qual é o seu perfil?"
+  },
+  "Text_IdLoveToHearYourProfile": {
+    "en": "Hi, glad to meet you!\\p…That's unfriendly of you.\\nHow about saying hi back?\\pSo, come on, tell me about\\nyourself.\\pI'd love to hear your profile!",
+    "pt": "Oi, prazer em te conhecer!\\p…Que falta de educação.\\nQue tal dizer oi de volta?\\pEntão, vamos lá, me fala\\nde você.\\pEu adoraria ouvir o seu perfil!"
+  },
+  "Text_LikeProfileWayItIs": {
+    "en": "Okay, you like your profile the\\nway it is.\\pI think so, too.",
+    "pt": "Certo, você gosta do seu perfil\\ndo jeito que está.\\pEu também acho."
+  },
+  "Text_WhatAreYouLikeNow": {
+    "en": "What are you like now?\\nI'd really like to know.",
+    "pt": "Como você é agora?\\nEu queria muito saber."
+  },
+  "Text_ChangeYourProfile": {
+    "en": "Would you like to change your\\nprofile?",
+    "pt": "Quer mudar o seu\\nperfil?"
+  },
+  "Text_HiWeMeetAgain": {
+    "en": "Hi!\\nWe meet again!",
+    "pt": "Oi!\\nNos encontramos de novo!"
+  },
+  "Text_TellMoreNextTime": {
+    "en": "Please tell me more about\\nyourself next time!",
+    "pt": "Da próxima vez, me conta mais\\nsobre você!"
+  },
+  "PewterCity_PokemonCenter_1F_Text_WhenJiggylypuffSingsMonsGetDrowsy": {
+    "en": "Yawn!\\pWhen JIGGLYPUFF sings, POKéMON get\\ndrowsy…\\p…Me, too…\\nSnore…",
+    "pt": "Uaaah!\\pQuando o Jigglypuff canta, os\\nPokémon ficam com sono…\\p…Eu também…\\nZzz…"
+  },
+  "PewterCity_PokemonCenter_1F_Text_TeamRocketMtMoonImOnPhone": {
+    "en": "What!?\\pTEAM ROCKET is at MT. MOON?\\nHuh?\\pI'm on the phone!\\nScram!",
+    "pt": "O quê!?\\pA Equipe Rocket está no Mt. Moon?\\nHã?\\pEstou no telefone!\\nSai daqui!"
+  },
+  "PewterCity_PokemonCenter_1F_Text_Jigglypuff": {
+    "en": "JIGGLYPUFF: Puu pupuu!",
+    "pt": "Jigglypuff: Puu pupuu!"
+  },
+  "PewterCity_House2_Text_MonsEasierCatchIfStatused": {
+    "en": "A POKéMON becomes easier to \\ncatch if it has a status problem.\\pSleep, poison, burn, or paralysis…\\nThose are all effective.\\pBut catching POKéMON is never\\na sure thing!",
+    "pt": "Um Pokémon fica mais fácil de\\ncapturar se tiver um problema de status.\\pSono, veneno, queimadura ou paralisia…\\nTodos funcionam.\\pMas capturar Pokémon nunca é\\ncerteza!"
+  },
+  "PewterCity_House2_Text_MonsLearnTechniquesAsTheyGrow": {
+    "en": "POKéMON learn new techniques as\\nthey grow.\\pBut some moves must be taught to\\nthem by people.",
+    "pt": "Os Pokémon aprendem golpes novos\\nconforme crescem.\\pMas alguns golpes precisam ser\\nensinados por pessoas."
+  },
+  "PewterCity_House1_Text_Nidoran": {
+    "en": "NIDORAN♂: Bowbow!",
+    "pt": "Nidoran♂: Bowbow!"
+  },
+  "PewterCity_House1_Text_NidoranSit": {
+    "en": "NIDORAN, sit!",
+    "pt": "Nidoran, senta!"
+  },
+  "PewterCity_House1_Text_TradeMonsAreFinicky": {
+    "en": "Our POKéMON's an outsider, so it's\\nfinicky and hard to handle.\\pAn outsider is a POKéMON that you\\nget in a trade.\\pIt grows fast, but it may ignore an\\nunskilled TRAINER in battle.\\pIf only we had some BADGES…",
+    "pt": "Nosso Pokémon veio de fora, então é\\nmanhoso e difícil de controlar.\\pUm Pokémon de fora é um Pokémon\\nque você recebe numa troca.\\pEle cresce rápido, mas pode ignorar\\num Treinador sem experiência na batalha.\\pSe ao menos a gente tivesse umas Insígnias…"
+  },
+  "PewterCity_Mart_Text_GoodThingsIfRaiseMonsDiligently": {
+    "en": "Good things can happen if you raise\\nPOKéMON diligently.\\pEven the weak ones can surprise\\nyou if you don't give up on them.",
+    "pt": "Coisas boas podem acontecer se você\\ncriar seus Pokémon com dedicação.\\pAté os fracos podem te surpreender\\nse você não desistir deles."
+  },
+  "PewterCity_Mart_Text_BoughtWeirdFishFromShadyGuy": {
+    "en": "A shady old guy sucked me into\\nbuying this weird fish POKéMON!\\pIt's totally weak and it cost ¥500!",
+    "pt": "Um velho suspeito me convenceu a\\ncomprar esse Pokémon peixe esquisito!\\pEle é fraquíssimo e custou ₽500!"
+  },
+  "PewterCity_Gym_Text_GymStatue": {
+    "en": "PEWTER POKéMON GYM\\nLEADER: BROCK\\pWINNING TRAINERS:\\n{RIVAL}",
+    "pt": "Ginásio Pokémon de Pewter\\nLíder: Brock\\pTreinadores vencedores:\\n{RIVAL}"
+  },
+  "PewterCity_Gym_Text_GymStatuePlayerWon": {
+    "en": "PEWTER POKéMON GYM\\nLEADER: BROCK\\pWINNING TRAINERS:\\n{RIVAL}, {PLAYER}",
+    "pt": "Ginásio Pokémon de Pewter\\nLíder: Brock\\pTreinadores vencedores:\\n{RIVAL}, {PLAYER}"
+  },
+  "PewterCity_Gym_Text_TryDifferentPartyOrders": {
+    "en": "The first POKéMON out in a match is\\nat the left of the POKéMON LIST.\\pBy changing the order of POKéMON,\\nyou may gain an advantage.\\pTry different orders to suit your\\nopponent's party.",
+    "pt": "O primeiro Pokémon a entrar numa\\nbatalha é o primeiro da sua equipe.\\pMudando a ordem dos Pokémon,\\nvocê pode levar vantagem.\\pTeste ordens diferentes conforme\\na equipe do oponente."
+  },
+  "PewterCity_Gym_Text_ItsFreeLetsGetHappening": {
+    "en": "It's a free service!\\nLet's get happening!",
+    "pt": "É um serviço grátis!\\nVamos nessa!"
+  },
+  "PewterCity_Gym_Text_LetsGetHappening": {
+    "en": "All right!\\nLet's get happening!",
+    "pt": "Beleza!\\nVamos nessa!"
+  },
+  "PewterCity_Gym_Text_LetMeTakeYouToTheTop": {
+    "en": "Hiya!\\nDo you want to dream big?\\pDo you dare to dream of becoming\\nthe POKéMON champ?\\pI'm no TRAINER, but I can advise\\nyou on how to win.\\pLet me take you to the top!",
+    "pt": "E aí!\\nVocê quer sonhar alto?\\pTem coragem de sonhar em virar\\no campeão Pokémon?\\pEu não sou Treinador, mas posso te\\ndar umas dicas para vencer.\\pDeixa que eu te levo ao topo!"
+  },
+  "PewterCity_Gym_Text_YoureChampMaterial": {
+    "en": "Just as I thought!\\nYou're POKéMON champ material!",
+    "pt": "Bem que eu achei!\\nVocê tem cara de campeão Pokémon!"
+  },
+  "PewterCity_Gym_Text_LiamPostBattle": {
+    "en": "You're pretty hot.\\n…But not as hot as BROCK!",
+    "pt": "Você é bom mesmo. …Mas não tão bom quanto o Brock!"
+  },
+  "PewterCity_Gym_Text_LiamDefeat": {
+    "en": "Darn!\\pLight-years isn't time…\\nIt measures distance!",
+    "pt": "Droga!\\pAno-luz não é tempo… É medida de distância!"
+  },
+  "PewterCity_Gym_Text_LiamIntro": {
+    "en": "Stop right there, kid!\\pYou're ten thousand light-years \\nfrom facing BROCK!",
+    "pt": "Parado aí, garoto!\\pVocê está a dez mil anos-luz de enfrentar o Brock!"
+  },
+  "PewterCity_Gym_Text_BrockPostBattle": {
+    "en": "There are all kinds of TRAINERS in\\nthis huge world of ours.\\pYou appear to be very gifted as a\\nPOKéMON TRAINER.\\pSo let me make a suggestion.\\pGo to the GYM in CERULEAN and test\\nyour abilities.",
+    "pt": "Existem todo tipo de Treinadores neste nosso mundo enorme.\\pVocê parece ter muito talento como Treinador Pokémon.\\pEntão deixa eu te dar uma sugestão.\\pVá ao Ginásio de Cerulean e teste as suas habilidades."
+  },
+  "PewterCity_Gym_Text_ExplainTM39": {
+    "en": "A TM, Technical Machine, contains a\\ntechnique for POKéMON.\\pUsing a TM teaches the move it\\ncontains to a POKéMON.\\pA TM is good for only one use.\\pSo, when you use one, pick the\\nPOKéMON carefully.\\pAnyways…\\nTM39 contains ROCK TOMB.\\pIt hurls boulders at the foe and\\nlowers its SPEED.",
+    "pt": "Uma TM, Máquina Técnica, guarda\\num golpe para Pokémon.\\pUsar uma TM ensina o golpe dela\\na um Pokémon.\\pCada TM só pode ser usada uma vez.\\pEntão, ao usar uma, escolha o\\nPokémon com cuidado.\\pEnfim…\\nA TM39 tem o golpe Rock Tomb.\\pEle arremessa pedras no oponente e\\ndiminui a Velocidade dele."
+  },
+  "PewterCity_Gym_Text_ReceivedTM39FromBrock": {
+    "en": "{PLAYER} received TM39\\nfrom BROCK.",
+    "pt": "{PLAYER} recebeu a TM39\\ndo Brock."
+  },
+  "PewterCity_Gym_Text_DontHaveRoomForThis": {
+    "en": "You don't have room for this.",
+    "pt": "Você não tem espaço para isto."
+  },
+  "PewterCity_Gym_Text_TakeThisWithYou": {
+    "en": "Wait!\\nTake this with you.",
+    "pt": "Espere!\\nLeve isto com você."
+  },
+  "PewterCity_Gym_Text_BrockDefeat": {
+    "en": "I took you for granted, and so\\nI lost.\\pAs proof of your victory, I confer\\non you this…the official POKéMON\\lLEAGUE BOULDERBADGE.\\p{FONT_NORMAL}{PLAYER} received the BOULDERBADGE\\nfrom BROCK!{PAUSE_MUSIC}{PLAY_BGM}{MUS_OBTAIN_BADGE}{PAUSE 0xFE}{PAUSE 0x56}{RESUME_MUSIC}\\p{FONT_MALE}Just having the BOULDERBADGE makes\\nyour POKéMON more powerful.\\pIt also enables the use of the\\nmove FLASH outside of battle.\\pOf course, a POKéMON must know the\\nmove FLASH to use it.",
+    "pt": "Subestimei você, e por isso perdi.\\pComo prova da sua vitória, eu te concedo isto… a Boulder Badge oficial da Liga Pokémon.\\p{PLAYER} recebeu a Boulder Badge do Brock!\\pSó de ter a Boulder Badge, seus Pokémon ficam mais poderosos.\\pEla também permite usar o golpe Flash fora de batalha.\\pClaro, um Pokémon precisa conhecer o golpe Flash para usá-lo."
+  },
+  "PewterCity_Gym_Text_BrockIntro": {
+    "en": "So, you're here. I'm BROCK.\\nI'm PEWTER's GYM LEADER.\\pMy rock-hard willpower is evident\\neven in my POKéMON.\\pMy POKéMON are all rock hard, and\\nhave true-grit determination.\\pThat's right - my POKéMON are all\\nthe ROCK type!\\pFuhaha! You're going to challenge\\nme knowing that you'll lose?\\pThat's the TRAINER's honor that\\ncompels you to challenge me.\\pFine, then!\\nShow me your best!{PLAY_BGM}{MUS_ENCOUNTER_GYM_LEADER}",
+    "pt": "Então você chegou. Eu sou o Brock. Sou o Líder do Ginásio de Pewter.\\pMinha força de vontade dura como pedra fica evidente até nos meus Pokémon.\\pMeus Pokémon são todos duros como rocha e têm uma determinação inabalável.\\pIsso mesmo: meus Pokémon são todos do tipo Pedra!\\pFuhaha! Você vai me desafiar sabendo que vai perder?\\pÉ a honra de Treinador que te obriga a me desafiar.\\pPois bem! Mostre o seu melhor!"
+  },
+  "PewterCity_Museum_1F_Text_SpaceShuttle": {
+    "en": "Space Shuttle",
+    "pt": "Ônibus espacial"
+  },
+  "PewterCity_Museum_1F_Text_MeteoriteThatFellOnMtMoon": {
+    "en": "A meteorite that fell on MT. MOON.\\nIt is thought to be a MOON STONE.",
+    "pt": "Um meteorito que caiu no Mt. Moon.\\nAcredita-se que seja uma Moon Stone."
+  },
+  "PewterCity_Museum_1F_Text_PikachuSoonIPromise": {
+    "en": "Yeah, a PIKACHU soon, I promise!",
+    "pt": "Tá bom, um Pikachu logo, prometo!"
+  },
+  "PewterCity_Museum_1F_Text_AskedDaddyToCatchPikachu": {
+    "en": "I want a PIKACHU!\\nIt's so cute!\\pI asked my daddy to catch me one!",
+    "pt": "Eu quero um Pikachu!\\nÉ tão fofo!\\pPedi para o meu pai capturar um para mim!"
+  },
+  "PewterCity_Museum_1F_Text_BoughtColorTVForMoonLanding": {
+    "en": "July 20, 1969!\\pHumankind first set foot on the\\nmoon that day.\\pI bought a color TV just so I\\ncould watch that news.",
+    "pt": "20 de julho de 1969!\\pNaquele dia a humanidade pisou\\nna Lua pela primeira vez.\\pComprei uma TV colorida só para\\nver essa notícia."
+  },
+  "PewterCity_Museum_1F_Text_WhatsSpecialAboutMoonStone": {
+    "en": "MOON STONE, huh?\\pWhat's so special about it?\\nLooks like an ordinary rock to me.",
+    "pt": "Moon Stone, é?\\pO que ela tem de tão especial?\\nPara mim parece uma pedra qualquer."
+  },
+  "PewterCity_Museum_1F_Text_RunningSpaceExhibitThisMonth": {
+    "en": "This month, we're running a space\\nexhibit.",
+    "pt": "Este mês estamos com uma exposição\\nsobre o espaço."
+  },
+  "PewterCity_Museum_1F_Text_ComeAgain": {
+    "en": "Come again!",
+    "pt": "Volte sempre!"
+  },
+  "PewterCity_Museum_1F_Text_Right50YThankYou": {
+    "en": "Right, ¥50!\\nThank you!",
+    "pt": "Certo, ₽50!\\nObrigado!"
+  },
+  "PewterCity_Museum_1F_Text_DontHaveEnoughMoney": {
+    "en": "You don't have enough money.",
+    "pt": "Você não tem dinheiro suficiente."
+  },
+  "PewterCity_Museum_1F_Text_Its50YForChildsTicket": {
+    "en": "Yes, yes.\\nIt's ¥50 for a child's ticket.\\pWould you like to come in?",
+    "pt": "Sim, sim.\\nO ingresso infantil custa ₽50.\\pQuer entrar?"
+  },
+  "PokemonJournal_Text_SpecialFeatureBrock": {
+    "en": "POKéMON JOURNAL\\pSpecial Feature: PEWTER GYM\\nLEADER BROCK!\\pBROCK rarely laughs, but is said to\\nbe unable to stop if he starts.",
+    "pt": "Revista Pokémon\\pEspecial: Brock, Líder do\\nGinásio de Pewter!\\pDizem que o Brock quase nunca ri,\\nmas que, quando começa, não consegue parar."
+  },
+  "PewterCity_Museum_1F_Text_KabutopsFossil": {
+    "en": "KABUTOPS Fossil\\nA primitive and rare POKéMON.",
+    "pt": "Fóssil de Kabutops\\nUm Pokémon primitivo e raro."
+  },
+  "PewterCity_Museum_1F_Text_AerodactylFossil": {
+    "en": "AERODACTYL Fossil\\nA primitive and rare POKéMON.",
+    "pt": "Fóssil de Aerodactyl\\nUm Pokémon primitivo e raro."
+  },
+  "Text_SeismicTossTaught": {
+    "en": "I hope you won't toss in the towel.\\nKeep it up.",
+    "pt": "Espero que você não jogue a toalha.\\nContinue assim."
+  },
+  "Text_SeismicTossDeclined": {
+    "en": "Is that so?\\nI'm sure you'll be back for it.",
+    "pt": "É mesmo?\\nTenho certeza de que você vai voltar."
+  },
+  "Text_SeismicTossWhichMon": {
+    "en": "Which POKéMON wants to learn\\nSEISMIC TOSS?",
+    "pt": "Qual Pokémon quer aprender\\nSeismic Toss?"
+  },
+  "Text_SeismicTossTeach": {
+    "en": "The secrets of space…\\nThe mysteries of earth…\\pThere are so many things about\\nwhich we know so little.\\pBut that should spur us to study\\nharder, not toss in the towel.\\pThe only thing you should toss…\\pWell, how about SEISMIC TOSS?\\nShould I teach that to a POKéMON?",
+    "pt": "Os segredos do espaço…\\nOs mistérios da Terra…\\pExistem tantas coisas sobre as\\nquais sabemos tão pouco.\\pMas isso deveria nos fazer estudar\\nmais, e não jogar a toalha.\\pA única coisa que você deveria jogar…\\pBem, que tal Seismic Toss?\\nQuer que eu ensine a um Pokémon?"
+  },
+  "PewterCity_Museum_1F_Text_WeHaveTwoFossilsOnExhibit": {
+    "en": "We have two fossils of rare,\\nprehistoric POKéMON on exhibit.",
+    "pt": "Temos dois fósseis de Pokémon raros\\ne pré-históricos em exposição."
+  },
+  "PewterCity_Museum_1F_Text_BeautifulPieceOfAmber": {
+    "en": "There is a beautiful piece of\\nAMBER in a clear gold color.",
+    "pt": "Há um lindo pedaço de âmbar\\nde um dourado transparente."
+  },
+  "PewterCity_Museum_1F_Text_ReceivedOldAmberFromMan": {
+    "en": "{PLAYER} received the OLD AMBER\\nfrom the man.",
+    "pt": "{PLAYER} recebeu o Old Amber\\ndo homem."
+  },
+  "PewterCity_Museum_1F_Text_DontHaveSpaceForThis": {
+    "en": "You don't have space for this.",
+    "pt": "Você não tem espaço para isto."
+  },
+  "PewterCity_Museum_1F_Text_WantYouToGetAmberExamined": {
+    "en": "Ssh! Listen, I need to share a\\nsecret with someone.\\pI think that this chunk of AMBER\\ncontains POKéMON DNA!\\pIt would be a shattering scientific\\nbreakthrough if POKéMON could be\\lresurrected from it.\\pBut, my colleagues just ignore\\nwhat I have to say.\\pSo, I have a favor to ask!\\pI want you to get this examined at\\na POKéMON LAB somewhere.",
+    "pt": "Psiu! Escuta, preciso contar um\\nsegredo para alguém.\\pAcho que este pedaço de âmbar\\ntem DNA de Pokémon!\\pSeria uma descoberta científica\\nincrível se desse para trazer\\lPokémon de volta à vida com ele.\\pMas meus colegas simplesmente\\nignoram o que eu digo.\\pEntão tenho um favor para pedir!\\pQuero que você leve isto para ser\\nexaminado num laboratório Pokémon."
+  },
+  "PewterCity_Museum_1F_Text_GetOldAmberChecked": {
+    "en": "Ssh!\\nGet the OLD AMBER checked!",
+    "pt": "Psiu!\\nLeve o Old Amber para examinar!"
+  },
+  "PewterCity_Museum_1F_Text_ShouldBeGratefulForLongLife": {
+    "en": "I should be grateful for my long\\nlife.\\pNever did I think I would get to\\nsee the bones of a dragon!",
+    "pt": "Devo ser grato pela minha vida\\nlonga.\\pNunca pensei que chegaria a ver\\nos ossos de um dragão!"
+  },
+  "PewterCity_Museum_1F_Text_PleaseEnjoyYourself": {
+    "en": "Please enjoy yourself.",
+    "pt": "Aproveite a visita."
+  },
+  "PewterCity_Museum_1F_Text_AmberIsFossilizedSap": {
+    "en": "AMBER is actually sap, that gooey\\nstuff that oozes from trees.\\pThe ancient sap fossilized over\\ntime to become rock-hard AMBER.",
+    "pt": "O âmbar é, na verdade, seiva, aquela\\ncoisa grudenta que escorre das árvores.\\pCom o tempo, a seiva antiga virou\\nfóssil e ficou dura como pedra."
+  },
+  "PewterCity_Museum_1F_Text_AmberContainsGeneticMatter": {
+    "en": "AMBER contains the genetic matter\\nof ancient POKéMON.\\pThere's a LAB somewhere trying to\\nresurrect POKéMON from AMBER.",
+    "pt": "O âmbar guarda o material genético\\nde Pokémon antigos.\\pTem um laboratório em algum lugar\\ntentando trazer Pokémon de volta com ele."
+  },
+  "PewterCity_Museum_1F_Text_DoYouKnowWhatAmberIs": {
+    "en": "You can't sneak in the back way!\\nNice try, kid, but no.\\pOh, whatever!\\nDo you know what AMBER is?",
+    "pt": "Não dá para entrar escondido por trás!\\nBoa tentativa, garoto, mas não.\\pAh, tanto faz!\\nVocê sabe o que é âmbar?"
+  },
+  "PewterCity_Text_RunningShoesLetterFromMom": {
+    "en": "There's a letter attached…\\pDear {PLAYER},\\pHere is a pair of RUNNING SHOES\\nfor my beloved challenger.\\pRemember, I'll always cheer for\\nyou! Don't ever give up!\\pFrom Mom",
+    "pt": "Tem uma carta junto…\\pQuerido(a) {PLAYER},\\pAqui está um par de Running Shoes\\npara meu desafiante amado.\\pLembre-se: sempre vou torcer por\\nvocê! Nunca desista!\\pCom amor, Mamãe"
+  },
+  "PewterCity_Text_MustBeGoingBackToLab": {
+    "en": "Well, I must be going back to\\nthe LAB.\\pBye-bye!",
+    "pt": "Bom, preciso voltar para\\no laboratório.\\pTchau!"
+  },
+  "PewterCity_Text_ExplainRunningShoes": {
+    "en": "Press the B Button to run.\\nBut only where there's room to run!",
+    "pt": "Com os Running Shoes você corre e chega\\nmais rápido nas cidades e rotas."
+  },
+  "PewterCity_Text_SwitchedShoesWithRunningShoes": {
+    "en": "{PLAYER} switched shoes with the\\nRUNNING SHOES.",
+    "pt": "{PLAYER} trocou de sapatos e calçou\\nos Running Shoes."
+  },
+  "PewterCity_Text_ReceivedRunningShoesFromAide": {
+    "en": "{PLAYER} received the\\nRUNNING SHOES from the AIDE.",
+    "pt": "{PLAYER} recebeu os\\nRunning Shoes do assistente."
+  },
+  "PewterCity_Text_AskedToDeliverThis": {
+    "en": "I'm glad I caught up to you.\\nI'm PROF. OAK's AIDE.\\pI've been asked to deliver this,\\nso here you go.",
+    "pt": "Que bom que te alcancei.\\nSou assistente do Prof. Oak.\\pPediram para eu te entregar isto,\\nentão aqui está."
+  },
+  "PewterCity_Text_OhPlayer": {
+    "en": "Oh, {PLAYER}{KUN}!",
+    "pt": "Ah, {PLAYER}!"
+  },
+  "PewterCity_Text_GoTakeOnBrock": {
+    "en": "If you have the right stuff,\\ngo take on BROCK!",
+    "pt": "Se você tem o que é preciso,\\nvá enfrentar o Brock!"
+  },
+  "PewterCity_Text_BrocksLookingForChallengersFollowMe": {
+    "en": "You're a TRAINER, right?\\pBROCK's looking for new\\nchallengers. Follow me!",
+    "pt": "Você é Treinador, né?\\pO Brock está procurando novos\\ndesafiantes. Vem comigo!"
+  },
+  "PewterCity_Text_CitySign": {
+    "en": "PEWTER CITY\\nA Stone Gray City",
+    "pt": "Pewter City\\nA cidade cinzenta como pedra"
+  },
+  "PewterCity_Text_TrainerTipsEarningEXP": {
+    "en": "TRAINER TIPS\\pAll POKéMON that appear in battle,\\nhowever briefly, earn EXP Points.",
+    "pt": "Dicas para Treinadores\\pTodo Pokémon que entra na batalha,\\nmesmo que por pouco tempo, ganha EXP."
+  },
+  "PewterCity_Text_GymSign": {
+    "en": "PEWTER CITY POKéMON GYM\\nLEADER: BROCK\\lThe Rock-Solid POKéMON TRAINER!",
+    "pt": "Ginásio Pokémon de Pewter City\\nLíder: Brock\\lO Treinador Pokémon duro como rocha!"
+  },
+  "PewterCity_Text_CallPoliceIfInfoOnThieves": {
+    "en": "NOTICE!\\pThieves have been stealing POKéMON\\nfossils from MT. MOON.\\pPlease call the PEWTER POLICE if\\nyou have any information.",
+    "pt": "Aviso!\\pLadrões estão roubando fósseis de\\nPokémon do Mt. Moon.\\pSe tiver alguma informação, ligue\\npara a polícia de Pewter."
+  },
+  "PewterCity_Text_MuseumOfScience": {
+    "en": "PEWTER MUSEUM OF SCIENCE",
+    "pt": "Museu de Ciências de Pewter"
+  },
+  "PewterCity_Text_SprayingRepelToKeepWildMonsOut": {
+    "en": "I'm spraying REPEL to keep wild\\nPOKéMON out of my garden!",
+    "pt": "Estou passando Repel para os\\nPokémon selvagens não entrarem no meu jardim!"
+  },
+  "PewterCity_Text_ThatsRightItsHardWork": {
+    "en": "That's right!\\nIt's hard work!",
+    "pt": "Isso mesmo!\\nDá muito trabalho!"
+  },
+  "PewterCity_Text_DoYouKnowWhatImDoing": {
+    "en": "Psssst!\\nDo you know what I'm doing?",
+    "pt": "Psiu!\\nSabe o que eu estou fazendo?"
+  },
+  "PewterCity_Text_BrockOnlySeriousTrainerHere": {
+    "en": "There aren't many serious POKéMON\\nTRAINERS here.\\pThey're all like BUG CATCHERS,\\nyou know, just hobbyists.\\pBut PEWTER GYM's BROCK isn't like\\nthat, not one bit.",
+    "pt": "Não tem muitos Treinadores Pokémon\\nsérios por aqui.\\pSão todos tipo Caçadores de Insetos,\\nsabe, só por diversão.\\pMas o Brock, do Ginásio de Pewter,\\nnão é nada disso."
+  },
+  "PewterCity_Text_ThisIsTheMuseum": {
+    "en": "This is it, the MUSEUM.\\pYou have to pay to get in, but it's\\nworth it. See you around!",
+    "pt": "Aqui está, o Museu.\\pTem que pagar para entrar, mas vale\\na pena. A gente se vê!"
+  },
+  "PewterCity_Text_ReallyYouHaveToGo": {
+    "en": "Really?\\nYou absolutely have to go!",
+    "pt": "Sério?\\nVocê precisa ir de qualquer jeito!"
+  },
+  "PewterCity_Text_WerentThoseFossilsAmazing": {
+    "en": "Weren't those fossils from MT. MOON\\namazing?",
+    "pt": "Aqueles fósseis do Mt. Moon não\\nsão incríveis?"
+  },
+  "PewterCity_Text_DidYouCheckOutMuseum": {
+    "en": "Did you check out the MUSEUM?",
+    "pt": "Você já visitou o Museu?"
+  },
+  "PewterCity_Text_ClefairyCameFromMoon": {
+    "en": "CLEFAIRY came from the moon.\\nThat's what the rumor is.\\pThey appeared after MOON STONES\\nfell on MT. MOON.",
+    "pt": "Os Clefairy vieram da Lua.\\nPelo menos é o que dizem.\\pEles apareceram depois que umas Moon Stones\\ncaíram no Mt. Moon."
+  },
+  "Route2_EastBuilding_Text_CanGetThroughRockTunnel": {
+    "en": "Once a POKéMON learns FLASH, you\\ncan get through ROCK TUNNEL.",
+    "pt": "Quando um Pokémon aprende Flash,\\ndá para atravessar o Rock Tunnel."
+  },
+  "Route2_EastBuilding_Text_ExplainHM05": {
+    "en": "HM05 contains the hidden move\\nFLASH.\\pFLASH lights up even the darkest\\nof caves and dungeons.",
+    "pt": "A HM05 tem o golpe secreto\\nFlash.\\pO Flash ilumina até as cavernas\\ne masmorras mais escuras."
+  },
+  "Route2_EastBuilding_Text_ReceivedHM05FromAide": {
+    "en": "{PLAYER} received HM05\\nfrom the AIDE.",
+    "pt": "{PLAYER} recebeu a HM05\\ndo assistente."
+  },
+  "Aide_Text_DontHaveAnyRoomForItem": {
+    "en": "Oh! I see you don't have any\\nroom for the {STR_VAR_2}.",
+    "pt": "Ah! Vejo que você não tem\\nespaço para {STR_VAR_2}."
+  },
+  "Route2_EastBuilding_Text_GreatHereYouGo": {
+    "en": "Great! You have caught or owned\\n{STR_VAR_3} kinds of POKéMON!\\pCongratulations!\\nHere you go!",
+    "pt": "Ótimo! Você já capturou ou teve\\n{STR_VAR_3} tipos de Pokémon!\\pParabéns!\\nAqui está!"
+  },
+  "Aide_Text_HaventCaughtEnoughMonsForItem": {
+    "en": "Let's see…\\nUh-oh! You have caught only\\l{STR_VAR_3} kinds of POKéMON!\\pYou need {STR_VAR_1} kinds\\nif you want the {STR_VAR_2}.",
+    "pt": "Vamos ver…\\nIh! Você só capturou\\l{STR_VAR_3} tipos de Pokémon!\\pVocê precisa de {STR_VAR_1} tipos\\npara ganhar {STR_VAR_2}."
+  },
+  "Aide_Text_GetEnoughMonsComeBackForItem": {
+    "en": "…Oh. I see.\\pWhen you get {STR_VAR_1} kinds of POKéMON,\\ncome back for the {STR_VAR_2}.",
+    "pt": "…Ah. Entendi.\\pQuando tiver {STR_VAR_1} tipos de Pokémon,\\nvolte para buscar {STR_VAR_2}."
+  },
+  "Route2_EastBuilding_Text_GiveHM05IfSeen10Mons": {
+    "en": "Hi! Remember me?\\nI'm one of PROF. OAK's AIDES.\\pIf your POKéDEX has complete data\\non ten species, I'm supposed to\\lgive you a reward.\\pPROF. OAK entrusted me with\\nHM05 for you.\\pSo, {PLAYER}, let me ask you.\\pHave you gathered data on at least\\nten kinds of POKéMON?",
+    "pt": "Oi! Lembra de mim?\\nSou um dos assistentes do Prof. Oak.\\pSe a sua Pokédex tiver os dados\\ncompletos de dez espécies, eu devo\\lte dar uma recompensa.\\pO Prof. Oak me confiou a HM05\\npara você.\\pEntão, {PLAYER}, deixa eu perguntar.\\pVocê já juntou dados de pelo menos\\ndez tipos de Pokémon?"
+  },
+  "Trade_Text_HeyThanks": {
+    "en": "Hey, thanks!",
+    "pt": "Valeu mesmo!"
+  },
+  "Trade_Text_WhatThatsNoMon": {
+    "en": "What?\\nThat's no {STR_VAR_1}!",
+    "pt": "O quê?\\nIsso não é um {STR_VAR_1}!"
+  },
+  "Trade_Text_AwwOhWell": {
+    "en": "Awww!\\nOh, well…",
+    "pt": "Aaah!\\nTudo bem…"
+  },
+  "Trade_Text_LookingForMonWannaTradeForMon": {
+    "en": "I'm looking for the POKéMON\\n{STR_VAR_1}!\\pWanna trade one for my\\n{STR_VAR_2}?",
+    "pt": "Estou procurando o Pokémon\\n{STR_VAR_1}!\\pQuer trocar um pelo meu\\n{STR_VAR_2}?"
+  },
+  "Trade_Text_IsntMyOldMonGreat": {
+    "en": "Isn't my old {STR_VAR_2} great?",
+    "pt": "Meu antigo {STR_VAR_2} não é demais?"
+  },
+  "Route2_House_Text_FaintedMonsCanUseFieldMoves": {
+    "en": "A fainted POKéMON just has no\\nenergy left to battle.\\pIt can still use moves like CUT\\noutside of battle.",
+    "pt": "Um Pokémon desmaiado só não tem\\nenergia para batalhar.\\pEle ainda pode usar golpes como Cut\\nfora da batalha."
+  },
+  "Route2_ViridianForest_NorthEntrance_Text_CanCancelEvolution": {
+    "en": "Do you know the evolution-cancel\\ntechnique?\\pWhen a POKéMON is evolving, you\\ncan stop the process.\\pIt's a technique for raising\\nPOKéMON the way they are.",
+    "pt": "Sabia que dá para cancelar a\\nevolução?\\pQuando um Pokémon está evoluindo,\\nvocê pode interromper.\\pÉ um jeito de criar os Pokémon\\ndo jeito que eles são."
+  },
+  "Route2_ViridianForest_NorthEntrance_Text_CanCutSkinnyTrees": {
+    "en": "Have you noticed the skinny trees\\non the roadside?\\pThey can be cut down by a special\\nPOKéMON move, I hear.",
+    "pt": "Já reparou nas árvores finas\\nna beira da estrada?\\pDizem que dá para cortá-las com um\\ngolpe especial de Pokémon."
+  },
+  "Route2_ViridianForest_NorthEntrance_Text_ManyMonsOnlyInForests": {
+    "en": "Many POKéMON live only in forests \\nand caves.\\pYou need to be persistent and look\\neverywhere to get different kinds.",
+    "pt": "Muitos Pokémon só vivem em florestas\\ne cavernas.\\pÉ preciso ter paciência e procurar\\nem todo canto para achar tipos diferentes."
+  },
+  "ViridianForest_Text_WeakenMonsBeforeCapture": {
+    "en": "TRAINER TIPS\\pWeaken POKéMON before attempting\\ncapture!\\pWhen healthy, they may escape!",
+    "pt": "Dicas para Treinadores\\pEnfraqueça os Pokémon antes de\\ntentar capturar!\\pCom a saúde cheia, eles podem escapar!"
+  },
+  "ViridianForest_Text_UseAntidoteForPoison": {
+    "en": "For poison, use ANTIDOTE!\\nGet it at POKéMON MARTS!",
+    "pt": "Para veneno, use Antidote!\\nCompre no Poké Mart!"
+  },
+  "ViridianForest_Text_LeavingViridianForest": {
+    "en": "LEAVING VIRIDIAN FOREST\\nPEWTER CITY AHEAD",
+    "pt": "Saída da Viridian Forest\\nPewter City logo à frente"
+  },
+  "ViridianForest_Text_CantCatchOwnedMons": {
+    "en": "TRAINER TIPS\\pYou can't catch a POKéMON that\\nbelongs to someone else.\\pThrow POKé BALLS only at wild\\nPOKéMON to catch them!",
+    "pt": "Dicas para Treinadores\\pVocê não pode capturar um Pokémon\\nque é de outra pessoa.\\pJogue Poké Balls só em Pokémon\\nselvagens para capturá-los!"
+  },
+  "ViridianForest_Text_ContactOakViaPCToRatePokedex": {
+    "en": "TRAINER TIPS\\pContact PROF. OAK via a PC to\\nget your POKéDEX evaluated!",
+    "pt": "Dicas para Treinadores\\pFale com o Prof. Oak pelo PC para\\na sua Pokédex ser avaliada!"
+  },
+  "ViridianForest_Text_AvoidGrassyAreasWhenWeak": {
+    "en": "TRAINER TIPS\\pIf your POKéMON are weak and you\\nwant to avoid battles, stay away\\lfrom grassy areas!",
+    "pt": "Dicas para Treinadores\\pSe seus Pokémon estão fracos e você\\nquer evitar batalhas, fique longe\\ldo mato!"
+  },
+  "ViridianForest_Text_CharliePostBattle": {
+    "en": "BUG POKéMON evolve quickly.\\nThey're a lot of fun!",
+    "pt": "Pokémon do tipo Inseto evoluem rápido. São muito divertidos!"
+  },
+  "ViridianForest_Text_CharlieDefeat": {
+    "en": "Oh!\\nI lost!",
+    "pt": "Ah! Eu perdi!"
+  },
+  "ViridianForest_Text_CharlieIntro": {
+    "en": "Did you know that POKéMON evolve?",
+    "pt": "Sabia que os Pokémon evoluem?"
+  },
+  "ViridianForest_Text_AnthonyPostBattle": {
+    "en": "I lost some of my allowance…",
+    "pt": "Perdi um pouco da minha mesada…"
+  },
+  "ViridianForest_Text_AnthonyDefeat": {
+    "en": "Oh, boo.\\nNothing went right.",
+    "pt": "Ah, poxa. Nada deu certo."
+  },
+  "ViridianForest_Text_AnthonyIntro": {
+    "en": "I might be little, but I won't like\\nit if you go easy on me!",
+    "pt": "Posso ser pequeno, mas não vou gostar se você pegar leve comigo!"
+  },
+  "ViridianForest_Text_SammyPostBattle": {
+    "en": "Sometimes, you can find stuff on\\nthe ground.\\pI'm looking for the stuff I\\ndropped. Can you help me?",
+    "pt": "Às vezes dá pra achar coisas no chão.\\pEstou procurando as coisas que deixei cair. Pode me ajudar?"
+  },
+  "ViridianForest_Text_SammyDefeat": {
+    "en": "I give!\\nYou're good at this!",
+    "pt": "Desisto! Você é bom nisso!"
+  },
+  "ViridianForest_Text_SammyIntro": {
+    "en": "Hey, wait up!\\nWhat's the hurry? Why the rush?",
+    "pt": "Ei, espera aí! Qual é a pressa? Por que tanta correria?"
+  },
+  "ViridianForest_Text_DougPostBattle": {
+    "en": "That totally stinks! I'm going to\\ncatch some stronger ones!",
+    "pt": "Que droga! Vou capturar uns mais fortes!"
+  },
+  "ViridianForest_Text_DougDefeat": {
+    "en": "Huh?\\nI ran out of POKéMON!",
+    "pt": "Hã? Meus Pokémon acabaram!"
+  },
+  "ViridianForest_Text_DougIntro": {
+    "en": "Yo!\\nYou can't jam out if you're a\\lPOKéMON TRAINER!",
+    "pt": "Ei! Não dá pra fugir se você é um Treinador Pokémon!"
+  },
+  "ViridianForest_Text_RickPostBattle": {
+    "en": "Ssh! You'll scare the bugs away.\\nAnother time, okay?",
+    "pt": "Psiu! Você vai espantar os insetos. Fica pra outra vez, tá?"
+  },
+  "ViridianForest_Text_RickDefeat": {
+    "en": "No!\\nCATERPIE can't hack it!",
+    "pt": "Não! O Caterpie não aguentou!"
+  },
+  "ViridianForest_Text_RickIntro": {
+    "en": "Hey! You have POKéMON!\\nCome on!\\lLet's battle 'em!",
+    "pt": "Ei! Você tem Pokémon! Vamos lá! Vamos batalhar!"
+  },
+  "ViridianForest_Text_RanOutOfPokeBalls": {
+    "en": "I was throwing POKé BALLS to\\ncatch POKéMON, and I ran out.\\pThat's why you can never have too\\nmany POKé BALLS.",
+    "pt": "Eu estava jogando Poké Balls para\\ncapturar Pokémon e elas acabaram.\\pPor isso Poké Ball nunca é\\ndemais."
+  },
+  "ViridianForest_Text_FriendsItchingToBattle": {
+    "en": "I came here with some friends to\\ncatch us some BUG POKéMON!\\pThey're all itching to get into\\nsome POKéMON battles!",
+    "pt": "Vim aqui com uns amigos para\\ncapturar Pokémon do tipo Inseto!\\pEstão todos doidos para entrar\\nnumas batalhas Pokémon!"
+  },
+  "Route2_ViridianForest_SouthEntrance_Text_RattataHasWickedBite": {
+    "en": "RATTATA may be small, but don't\\nunderestimate its wicked bite.\\pHave you caught one already?",
+    "pt": "O Rattata pode ser pequeno, mas não\\nsubestime a mordida dele.\\pVocê já capturou um?"
+  },
+  "Route2_ViridianForest_SouthEntrance_Text_ForestIsMaze": {
+    "en": "Are you going to VIRIDIAN FOREST?\\nIt's a natural maze in there.\\lBe careful you don't get lost.",
+    "pt": "Vai para a Viridian Forest?\\nLá dentro é um labirinto natural.\\lCuidado para não se perder."
+  },
+  "Route2_Text_RouteSign": {
+    "en": "ROUTE 2\\nVIRIDIAN CITY - PEWTER CITY",
+    "pt": "Route 2\\nViridian City - Pewter City"
+  },
+  "Route2_Text_DiglettsCave": {
+    "en": "DIGLETT'S CAVE",
+    "pt": "Diglett's Cave"
+  },
+  "Text_DreamEaterTaught": {
+    "en": "…ZZZ…\\nI…can't eat…anymore…",
+    "pt": "…Zzz…\\nNão… consigo… comer… mais…"
+  },
+  "Text_DreamEaterDeclined": {
+    "en": "…Snore…",
+    "pt": "…Ronc…"
+  },
+  "Text_DreamEaterWhichMon": {
+    "en": "Which POKéMON wants to learn\\nDREAM EATER?",
+    "pt": "Qual Pokémon quer aprender\\nDream Eater?"
+  },
+  "Text_DreamEaterTeach": {
+    "en": "Yawn!\\nI must have dozed off in the sun.\\pI had this weird dream about\\na DROWZEE eating my dream.\\pAnd…\\nI learned how to eat dreams…\\pOogh, this is too spooky!\\pLet me teach it to a POKéMON so\\nI can forget about it!",
+    "pt": "Uaaah!\\nAcho que cochilei no sol.\\pTive um sonho estranho com um\\nDrowzee comendo o meu sonho.\\pE…\\naprendi a comer sonhos…\\pArgh, que arrepio!\\pDeixa eu ensinar isso a um Pokémon\\npara eu poder esquecer!"
+  },
+  "PalletTown_RivalsHouse_Text_ThereYouGoAllDone": {
+    "en": "{FONT_NORMAL}{STR_VAR_1} looks dreamily content…\\p{FONT_FEMALE}DAISY: There you go! All done.\\nSee? Doesn't it look nice?\\pGiggle…\\nIt's such a cute POKéMON.",
+    "pt": "{STR_VAR_1} parece feliz da vida…\\pDaisy: Pronto! Terminei.\\nViu? Não ficou lindo?\\pHihi…\\nÉ um Pokémon tão fofo."
   }
 }

@@ -317,7 +317,7 @@
     }
     const parts = [head(area.indoor ? "house" : "map", "area", area.label, area.soon ? "Ainda não está no jogo" : area.indoor ? "Lugar fechado" : "Cidade ou rota")];
     if (area.soon) {
-      parts.push(el("p", {}, "Por enquanto a aventura do SlideDex vai de Pallet Town até Viridian City. Este lugar aparece no mapa só como paisagem."));
+      parts.push(el("p", {}, "Por enquanto a aventura do SlideDex vai de Pallet Town até Pewter City. Este lugar aparece no mapa só como paisagem."));
       panel.replaceChildren(...parts);
       return;
     }

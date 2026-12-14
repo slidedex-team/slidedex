@@ -1,16 +1,68 @@
 import type { Rng } from "../../domain/pokemon/types.js";
-import { continueScript, currentMap, formatText, getVar, mapScript, opposite, runSilently, sceneObjects, snapshot, startScript, step, tableScript, type MapEntry, type ScriptHost } from "./script.js";
+import {
+  continueScript,
+  currentMap,
+  facingBetween,
+  formatText,
+  getVar,
+  hasFlag,
+  mapScript,
+  objectPosition,
+  objectVisible,
+  opposite,
+  runSilently,
+  sceneObjects,
+  scriptTrainer,
+  snapshot,
+  startScript,
+  step,
+  tableScript,
+  trainerFlag,
+  type MapEntry,
+  type ScriptHost,
+} from "./script.js";
 import { DIR_VALUES, type Arrival, type CampaignState, type Facing, type Speaker } from "./state.js";
 import { cellAt, cellBehavior, cellCollision, cellElevation, cellEncounter, mapLabel, type World, type WorldMap } from "./world.js";
 
 const FACINGS: Facing[] = ["down", "up", "left", "right"];
 const JUMPS: Record<string, Facing> = { MB_JUMP_SOUTH: "down", MB_JUMP_NORTH: "up", MB_JUMP_WEST: "left", MB_JUMP_EAST: "right" };
 
-/** Tempo de cada passo: rota a pé leva mais que andar dentro de casa. */
-export function stepMs(map: WorldMap): number {
-  if (map.type === "MAP_TYPE_ROUTE") return 1000;
+/** Tempo de cada passo: rota a pé leva mais que andar dentro de casa (com os Running Shoes, metade fora de casa). */
+export function stepMs(map: WorldMap, state?: CampaignState): number {
   if (map.type === "MAP_TYPE_INDOOR") return 400;
-  return 700;
+  const base = map.type === "MAP_TYPE_ROUTE" ? 1000 : 700;
+  return state && hasFlag(state, "FLAG_SYS_B_DASH") ? base / 2 : base;
+}
+
+/** Para onde o treinador olha (os que giram olham para todo lado). */
+function sightDirections(movement: string, facing: Facing): Facing[] {
+  if (/LOOK_AROUND|ROTATE|WANDER/.test(movement)) return FACINGS;
+  if (/DOWN_AND_UP/.test(movement)) return ["down", "up"];
+  if (/LEFT_AND_RIGHT/.test(movement)) return ["left", "right"];
+  return [facing];
+}
+
+/** trainer_see.c: um treinador ainda não derrotado que vê o jogador em linha reta, sem nada no meio. */
+export function spottedBy(host: { world: World; state: CampaignState }): string | undefined {
+  const { world, state } = host;
+  const map = currentMap(host);
+  const others = sceneObjects(world, state);
+  for (const object of map.objects) {
+    const range = Number(object.sight ?? 0);
+    if (object.trainerType !== "TRAINER_TYPE_NORMAL" || range <= 0 || !objectVisible(state, object)) continue;
+    const trainer = scriptTrainer(world, object.script);
+    if (!trainer || hasFlag(state, trainerFlag(trainer))) continue;
+    const position = objectPosition(state, object);
+    for (const facing of sightDirections(object.movement, position.facing)) {
+      for (let distance = 1; distance <= range; distance++) {
+        const tile = step(position, facing, distance);
+        if (tile.x === state.player.x && tile.y === state.player.y) return object.id;
+        const cell = cellAt(map, tile.x, tile.y);
+        if (cell === undefined || cellCollision(cell) || others.some((other) => other.x === tile.x && other.y === tile.y)) break;
+      }
+    }
+  }
+  return undefined;
 }
 
 export const mapEntry: MapEntry = {
@@ -181,6 +233,20 @@ const GFX_LABELS: Record<string, [string, string]> = {
   OBJ_EVENT_GFX_ITEM_BALL: ["Item no chão", "item:poke-ball"],
   OBJ_EVENT_GFX_POKEDEX: ["Pokédex", "📕"],
   OBJ_EVENT_GFX_CUT_TREE: ["Arvorezinha", "🌳"],
+  OBJ_EVENT_GFX_BUG_CATCHER: ["Caçador de Insetos", "🐛"],
+  OBJ_EVENT_GFX_CAMPER: ["Campista", "🏕️"],
+  OBJ_EVENT_GFX_BROCK: ["Brock", "🪨"],
+  OBJ_EVENT_GFX_GYM_GUY: ["Guia do Ginásio", "🧑‍🏫"],
+  OBJ_EVENT_GFX_COOLTRAINER_F: ["Treinadora", "👩"],
+  OBJ_EVENT_GFX_GBA_KID: ["Garoto com videogame", "👦"],
+  OBJ_EVENT_GFX_ROCKER: ["Roqueiro", "🎸"],
+  OBJ_EVENT_GFX_MAN: ["Homem", "👨"],
+  OBJ_EVENT_GFX_WORKER_M: ["Funcionário do museu", "🧑‍🔬"],
+  OBJ_EVENT_GFX_OLD_AMBER: ["Old Amber", "item:old-amber"],
+  OBJ_EVENT_GFX_OLD_MAN_2: ["Velhinho", "👴"],
+  OBJ_EVENT_GFX_LITTLE_BOY: ["Menino", "👦"],
+  OBJ_EVENT_GFX_NIDORAN_M: ["Nidoran♂", "pokemon:32"],
+  OBJ_EVENT_GFX_JIGGLYPUFF: ["Jigglypuff", "pokemon:39"],
 };
 
 const BG_LABELS: [RegExp, string, string][] = [
@@ -191,6 +257,18 @@ const BG_LABELS: [RegExp, string, string][] = [
   [/ViridianCity_EventScript_CitySign/, "Placa de Viridian City", "🪧"],
   [/Route1_EventScript_RouteSign/, "Placa da Route 1", "🪧"],
   [/LeagueGateSign/, "Placa da Liga Pokémon", "🪧"],
+  [/PewterCity_EventScript_CitySign/, "Placa de Pewter City", "🪧"],
+  [/PewterCity_EventScript_MuseumSign/, "Placa do Museu", "🪧"],
+  [/PewterCity_EventScript_PoliceNotice/, "Aviso da polícia", "🪧"],
+  [/Route2_EventScript_RouteSign/, "Placa da Route 2", "🪧"],
+  [/DiglettsCaveSign/, "Placa da Diglett's Cave", "🪧"],
+  [/ViridianForest_EventScript_ExitSign/, "Placa da saída", "🪧"],
+  [/GymStatue/, "Estátua do Ginásio", "🗿"],
+  [/AerodactylFossil/, "Fóssil de Aerodactyl", "🦴"],
+  [/KabutopsFossil/, "Fóssil de Kabutops", "🦴"],
+  [/MoonStone/, "Moon Stone", "item:moon-stone"],
+  [/SpaceShuttle/, "Ônibus espacial", "🚀"],
+  [/PokemonJournalBrock/, "Revista Pokémon", "📰"],
   [/PlayersHouse_2F_EventScript_Sign/, "Cartaz do quarto", "🪧"],
   [/ProfessorOaksLab_EventScript_LeftSign/, "Cartaz da esquerda", "🪧"],
   [/ProfessorOaksLab_EventScript_RightSign/, "Cartaz da direita", "🪧"],
@@ -461,6 +539,8 @@ export function walk(host: ScriptHost, route: Route, rng: Rng): WalkResult {
     state.player = { x: node.x, y: node.y, facing, elevation: node.z };
     const trigger = map.coords.find((coord) => coord.x === node.x && coord.y === node.y && coord.var !== "0" && String(getVar(state, coord.var)) === String(Number(coord.value)));
     if (trigger) return { steps, arrival: { kind: "script", label: trigger.script }, label: route.destination.label };
+    const trainer = spottedBy(host);
+    if (trainer) return { steps, arrival: { kind: "trainer", object: trainer }, label: route.destination.label };
     const cell = cellAt(map, node.x, node.y);
     if (cell !== undefined && index < route.path.length) {
       const wild = encounterStep(map, cell, state, rng);
@@ -495,6 +575,21 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
       await startScript(host, object.script, mapEntry, speakerOf(gfx, host.rivalName));
       break;
     }
+    case "trainer": {
+      const object = map.objects.find((entry) => entry.id === arrival.object);
+      if (!object) break;
+      // o treinador vê, mostra a exclamação e anda até ficar do lado do jogador
+      const from = objectPosition(state, object);
+      const facing = facingBetween(from, state.player);
+      const distance = Math.abs(state.player.x - from.x) + Math.abs(state.player.y - from.y);
+      const speaker = speakerOf(object.gfx, host.rivalName);
+      state.frames.push({ ...snapshot(host, "❗"), ...(speaker ? { speaker } : {}) });
+      state.session.objects[object.id] = { ...step(from, facing, Math.max(0, distance - 1)), facing };
+      state.player.facing = opposite(facing);
+      state.vars.VAR_LAST_TALKED = object.id;
+      await startScript(host, object.script, mapEntry, speaker);
+      break;
+    }
     case "bg": {
       const bg = map.bgs[arrival.index];
       if (!bg?.script) break;
@@ -526,12 +621,19 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
   return {};
 }
 
+/** setrespawn -> Centro Pokémon (todos com a Enfermeira no mesmo lugar). */
+const RESPAWNS: Record<string, string> = {
+  HEAL_LOCATION_VIRIDIAN_CITY: "MAP_VIRIDIAN_CITY_POKEMON_CENTER_1F",
+  HEAL_LOCATION_PEWTER_CITY: "MAP_PEWTER_CITY_POKEMON_CENTER_1F",
+};
+
 /** Desmaiou todo mundo: volta para a casa (Mamãe) ou para o último Centro Pokémon. */
 export async function whiteOut(host: ScriptHost): Promise<void> {
   const { state } = host;
   state.script = undefined;
-  if (state.respawn === "HEAL_LOCATION_VIRIDIAN_CITY") {
-    await mapEntry.enterMap(host, "MAP_VIRIDIAN_CITY_POKEMON_CENTER_1F", 7, 4, "up");
+  const center = RESPAWNS[state.respawn];
+  if (center) {
+    await mapEntry.enterMap(host, center, 7, 4, "up");
     state.frames.push({ ...snapshot(host, "Seus Pokémon foram curados e estão em plena forma."), speaker: { name: "Enfermeira", emoji: "👩‍⚕️" } });
   } else {
     await mapEntry.enterMap(host, "MAP_PALLET_TOWN_PLAYERS_HOUSE_1F", 8, 5, "up");

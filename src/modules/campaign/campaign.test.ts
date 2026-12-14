@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Rng } from "../../domain/pokemon/types.js";
-import { arrive, encounterStep, mapEntry, reachable, resumeScript, settle, walk } from "./engine.js";
+import { arrive, encounterStep, mapEntry, reachable, resumeScript, settle, walk, whiteOut } from "./engine.js";
 import { answerScript, type ScriptHost } from "./script.js";
 import { newGame } from "./state.js";
 import { loadWorld } from "./world.js";
@@ -47,6 +47,10 @@ function fakeHost() {
       bag.set(constant, have - quantity);
       return true;
     },
+    money: async () => 3000,
+    spendMoney: async () => true,
+    party: async () => party.map((member, index) => ({ id: index + 1, ...member })),
+    async tradeMon() {},
     async hasItem(constant, quantity) {
       return (bag.get(constant) ?? 0) >= quantity;
     },
@@ -195,4 +199,93 @@ test("campanha: Route 1, a encomenda no Mart de Viridian e a Pokédex no laborat
   await go(host, /Liga Pokémon|Route 23/);
   const rival = pauseOf(host);
   assert.match((rival as { trainer?: string } | undefined)?.trainer ?? "", /^TRAINER_RIVAL_ROUTE22_EARLY_/);
+});
+
+test("campanha: Route 2, treinadores que veem o jogador na Viridian Forest, Museu, Brock e os Running Shoes em Pewter", async () => {
+  const { host, bag } = await start();
+  host.state.flags.push("FLAG_SYS_POKEDEX_GET", "FLAG_BEAT_RIVAL_IN_OAKS_LAB");
+  host.state.vars.VAR_MAP_SCENE_VIRIDIAN_CITY_OLD_MAN = 2;
+  host.state.vars.VAR_MAP_SCENE_PALLET_TOWN_PROFESSOR_OAKS_LAB = 6;
+  await mapEntry.enterMap(host, "MAP_VIRIDIAN_CITY", 20, 10, "up");
+  await settle(host);
+  for (const label of [/Route 2/, /Portaria sul/, /Viridian Forest/]) await go(host, label);
+  assert.equal(host.state.map, "MAP_VIRIDIAN_FOREST");
+  texts(host);
+
+  // a caminho da saída, um Caçador de Insetos vê o jogador, vem até ele e desafia
+  await go(host, /Portaria norte/);
+  const battle = pauseOf(host);
+  assert.equal(battle?.kind, "battle");
+  const trainer = (battle as { trainer: string }).trainer;
+  assert.match(trainer, /^TRAINER_BUG_CATCHER_/);
+  assert.match(texts(host), /❗/);
+  await resumeScript(host);
+  assert.ok(host.state.flags.includes("FLAG_" + trainer));
+  assert.equal(host.state.script, undefined);
+  // derrotado, ele só conversa
+  const spotter = host.state.vars.VAR_LAST_TALKED;
+  const route = reachable(host).find((entry) => entry.destination.key === "o:" + spotter);
+  if (route) {
+    await arrive(host, walk(host, route, noEncounters).arrival);
+    assert.equal(pauseOf(host), undefined);
+  }
+  texts(host);
+  for (let guard = 0; guard < 6 && host.state.map === "MAP_VIRIDIAN_FOREST"; guard++) {
+    await go(host, /Portaria norte/);
+    if (pauseOf(host)?.kind === "battle") await resumeScript(host);
+  }
+  assert.equal(host.state.map, "MAP_ROUTE2_VIRIDIAN_FOREST_NORTH_ENTRANCE");
+  await go(host, /Route 2/);
+  await go(host, /Pewter City/);
+  assert.equal(host.state.map, "MAP_PEWTER_CITY");
+  texts(host);
+
+  // sem a insígnia, o garoto leva o jogador até o Ginásio
+  await go(host, /Route 3/);
+  assert.match(texts(host), /Brock/);
+  assert.equal(host.state.map, "MAP_PEWTER_CITY");
+
+  // Museu: entrada paga
+  await go(host, /Entrar: Museu de Ciências de Pewter \(da esquerda\)/);
+  await go(host, /Subir a escada/);
+  assert.equal(pauseOf(host)?.kind, "yesno");
+  await answerScript(host, 1, mapEntry);
+  assert.equal(host.state.vars.VAR_MAP_SCENE_PEWTER_CITY_MUSEUM_1F, 1);
+  texts(host);
+  await go(host, /Sair para Pewter City/);
+
+  // Ginásio: o Campista vê o jogador no caminho; depois o Brock
+  await go(host, /Entrar: Ginásio de Pewter/);
+  await go(host, /Brock/);
+  assert.match((pauseOf(host) as { trainer?: string } | undefined)?.trainer ?? "", /TRAINER_CAMPER_LIAM/);
+  await resumeScript(host);
+  texts(host);
+  await go(host, /Brock/);
+  assert.deepEqual(pauseOf(host), { kind: "battle", trainer: "TRAINER_LEADER_BROCK", early: false, single: true, after: "PewterCity_Gym_EventScript_DefeatedBrock" });
+  await resumeScript(host);
+  for (const flag of ["FLAG_DEFEATED_BROCK", "FLAG_BADGE01_GET", "FLAG_GOT_TM39_FROM_BROCK", "FLAG_TRAINER_LEADER_BROCK"]) assert.ok(host.state.flags.includes(flag), flag);
+  assert.equal(bag.get("ITEM_TM39"), 1);
+  assert.equal(host.state.vars.VAR_MAP_SCENE_PEWTER_CITY, 1);
+  texts(host);
+  await go(host, /Brock/);
+  assert.equal(pauseOf(host), undefined);
+  assert.match(texts(host), /Cerulean/);
+
+  // o assistente do Oak entrega os Running Shoes na saída leste
+  await go(host, /Sair para Pewter City/);
+  await go(host, /Route 3/);
+  assert.match(texts(host), /Running Shoes/);
+  assert.ok(host.state.flags.includes("FLAG_SYS_B_DASH"));
+  assert.equal(host.state.vars.VAR_MAP_SCENE_PEWTER_CITY, 2);
+});
+
+test("campanha: desmaiar depois de curar em Pewter volta para o Centro Pokémon de Pewter", async () => {
+  const { host } = await start();
+  await mapEntry.enterMap(host, "MAP_PEWTER_CITY_POKEMON_CENTER_1F", 7, 8, "up");
+  await settle(host);
+  await go(host, /Enfermeira/);
+  await answerScript(host, 0, mapEntry);
+  assert.equal(host.state.respawn, "HEAL_LOCATION_PEWTER_CITY");
+  await whiteOut(host);
+  assert.equal(host.state.map, "MAP_PEWTER_CITY_POKEMON_CENTER_1F");
 });

@@ -7,7 +7,7 @@ import { AssetWriter } from "../battle/assetWriter.js";
 import { compileCampaignScripts, writeCampaignScripts } from "./scripts.js";
 import { decodeIndexedPng, parseJascPalette, sliceTiles, type Palette, type RgbaImage } from "../battle/gba.js";
 
-/** Mapas da campanha (FireRed) por enquanto: de Pallet Town até Viridian City e a Route 22. */
+/** Mapas da campanha (FireRed) por enquanto: de Pallet Town até Pewter City (Route 22, Route 2 e Viridian Forest). */
 export const CAMPAIGN_MAPS = [
   "PalletTown",
   "PalletTown_PlayersHouse_1F",
@@ -21,6 +21,20 @@ export const CAMPAIGN_MAPS = [
   "ViridianCity_PokemonCenter_1F",
   "ViridianCity_School",
   "Route22",
+  "Route2",
+  "Route2_ViridianForest_SouthEntrance",
+  "ViridianForest",
+  "Route2_ViridianForest_NorthEntrance",
+  "Route2_House",
+  "Route2_EastBuilding",
+  "PewterCity",
+  "PewterCity_Museum_1F",
+  "PewterCity_Museum_2F",
+  "PewterCity_Gym",
+  "PewterCity_Mart",
+  "PewterCity_House1",
+  "PewterCity_House2",
+  "PewterCity_PokemonCenter_1F",
 ];
 
 /** Gráficos de personagem que o bot desenha além dos NPCs dos mapas (o jogador). */
