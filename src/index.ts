@@ -25,6 +25,7 @@ import { SpriteRenderer } from "./modules/sprites/SpriteRenderer.js";
 import { SpriteRepository } from "./modules/sprites/SpriteRepository.js";
 import { TrainerService } from "./modules/trainers/TrainerService.js";
 import { warmBattleAnimations } from "./modules/battle-anim/pool.js";
+import { SiteSync } from "./modules/site/SiteSync.js";
 
 async function main() {
   const config = loadConfig();
@@ -58,6 +59,21 @@ async function main() {
     sprites: await SpriteRepository.load(),
     spriteRenderer: new SpriteRenderer({ scale: 3 }),
   };
+
+  if (config.site.syncToken) {
+    const campaigns = container.campaigns;
+    const sync = new SiteSync({
+      url: config.site.url,
+      token: config.site.syncToken,
+      logger,
+      source: { campaign: (id) => campaigns.get(id), campaigns: () => campaigns.all(), female: async (id) => (await trainers.find(id))?.gender === "female" },
+    });
+    campaigns.onSave = (userId) => sync.notify(userId);
+    sync.pushAll().then(
+      (count) => logger.info(`Progresso de ${count} jogador(es) enviado ao site.`),
+      (error: unknown) => logger.warn("Não consegui mandar o progresso para o site", error),
+    );
+  }
 
   const client = new SlideDexClient(container, new CommandRegistry(buildCommands()), buildButtons());
   registerEvents(client);

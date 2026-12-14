@@ -1,0 +1,34 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { newGame } from "../campaign/state.js";
+import type { CampaignRow } from "../../db/schema.js";
+import { SiteSync } from "./SiteSync.js";
+
+const quiet = { debug() {}, info() {}, warn() {}, error() {} } as never;
+
+test("SiteSync junta os salvamentos e manda só o que o site precisa, com o token", async () => {
+  const row: CampaignRow = { userId: "123456789012345678", state: { ...newGame(), map: "MAP_ROUTE1" }, channelId: null, messageId: null, updatedAt: new Date(1000) };
+  const sent: { url: string; auth: string; body: { players: Record<string, unknown>[] } }[] = [];
+  const sync = new SiteSync({
+    url: "https://exemplo.test/",
+    token: "abc",
+    logger: quiet,
+    delayMs: 5,
+    source: { campaign: async () => row, campaigns: async () => [row, row], female: async () => true },
+    fetch: (async (url: string, init: RequestInit) => {
+      sent.push({ url, auth: (init.headers as Record<string, string>).authorization!, body: JSON.parse(String(init.body)) });
+      return new Response("{}", { status: 200 });
+    }) as typeof fetch,
+  });
+  sync.notify(row.userId);
+  sync.notify(row.userId);
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0]!.url, "https://exemplo.test/api/sincronizar");
+  assert.equal(sent[0]!.auth, "Bearer abc");
+  const player = sent[0]!.body.players[0]!;
+  assert.deepEqual(Object.keys(player.state as object).sort(), ["flags", "map", "objectPerm", "player", "vars"]);
+  assert.equal(player.female, true);
+  assert.equal(player.updatedAt, 1000);
+  assert.equal(await sync.pushAll(), 2);
+});

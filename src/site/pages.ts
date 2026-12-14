@@ -196,7 +196,7 @@ export function pokedexPage(catalog: Catalog): string {
     title: "Pokédex",
     active: "/pokedex",
     description: "Os 386 Pokémon da Gen 3 com atributos, evoluções, golpes e onde encontrar no SlideDex.",
-    scripts: ["/static/list.js"],
+    scripts: ["list.js"],
     body: html`
 <header class="page-head"><h1>Pokédex</h1><p class="muted">${catalog.species.length} Pokémon da Gen 3, do Bulbasaur ao Deoxys.</p></header>
 <div class="filters" data-list="dex">
@@ -311,7 +311,7 @@ export function movesPage(catalog: Catalog): string {
     title: "Golpes",
     active: "/golpes",
     description: "Todos os golpes da Gen 3 com tipo, categoria, poder, precisão, PP e efeito em português.",
-    scripts: ["/static/list.js"],
+    scripts: ["list.js"],
     body: html`
 <header class="page-head"><h1>Golpes</h1><p class="muted">${catalog.moves.length} golpes da Gen 3. Clique no nome para ver o efeito completo e quem aprende.</p></header>
 <div class="filters" data-list="moves">
@@ -408,7 +408,7 @@ export function itemsPage(catalog: Catalog): string {
     title: "Itens",
     active: "/itens",
     description: "Todos os itens da Gen 3 com descrição em português, preço e onde conseguir no SlideDex.",
-    scripts: ["/static/list.js"],
+    scripts: ["list.js"],
     body: html`
 <header class="page-head"><h1>Itens</h1><p class="muted">${catalog.items.length} itens da Gen 3, separados pelos bolsos da mochila.</p></header>
 <div class="filters" data-list="items">
@@ -531,7 +531,7 @@ export function mapPage(views: MapView[]): string {
     active: "/mapa",
     wide: true,
     description: "Mapa de Pallet Town até Viridian City no SlideDex: pessoas, placas, lojas e os Pokémon de cada rota.",
-    scripts: ["/static/map.js"],
+    scripts: ["map.js"],
     body: html`
 <div class="map-app">
   <div class="map-bar">
@@ -552,6 +552,10 @@ export function mapPage(views: MapView[]): string {
 </div>
 <script type="application/json" id="map-data">${raw(JSON.stringify(payload).replace(/</g, "\\u003c"))}</script>`,
   });
+}
+
+export function loginErrorPage(message: string): string {
+  return page({ title: "Entrar", body: html`<header class="page-head"><h1>Entrar com o Discord</h1><p class="muted">${message}</p></header><p><a class="btn primary" href="/entrar">${icon("log-in")}<span>Tentar de novo</span></a></p>` });
 }
 
 export function notFoundPage(): string {

@@ -12,6 +12,8 @@ const EnvSchema = z.object({
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
   DATABASE_URL: z.string().default("file:storage/slidedex.db"),
   BOT_OWNER_IDS: z.string().default(""),
+  SITE_URL: z.string().url().default("https://slidedex.squareweb.app"),
+  SITE_SYNC_TOKEN: z.preprocess((value) => (value === "" ? undefined : value), z.string().min(16).optional()),
 });
 
 export interface AppConfig {
@@ -24,6 +26,7 @@ export interface AppConfig {
   logLevel: z.infer<typeof EnvSchema>["LOG_LEVEL"];
   databaseUrl: string;
   ownerIds: string[];
+  site: { url: string; syncToken: string | undefined };
 }
 
 export function loadConfig(): AppConfig {
@@ -49,5 +52,6 @@ export function loadConfig(): AppConfig {
     logLevel: env.LOG_LEVEL,
     databaseUrl: env.DATABASE_URL,
     ownerIds: env.BOT_OWNER_IDS.split(",").map((id) => id.trim()).filter(Boolean),
+    site: { url: env.SITE_URL, syncToken: env.SITE_SYNC_TOKEN },
   };
 }

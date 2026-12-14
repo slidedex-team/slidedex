@@ -51,6 +51,11 @@ export function typeBadge(type: PokemonType, small = false, link = true): Html {
 export const number = (value: number) => value.toLocaleString("pt-BR");
 export const dexNo = (dex: number) => "#" + String(dex).padStart(3, "0");
 
+/** Versão de cada arquivo de /static (o servidor preenche ao iniciar) para o navegador não usar um script velho. */
+export const STATIC_VERSIONS: Record<string, string> = {};
+
+export const asset = (name: string) => "/static/" + name + (STATIC_VERSIONS[name] ? "?v=" + STATIC_VERSIONS[name] : "");
+
 export interface PageOptions {
   title: string;
   description?: string;
@@ -80,20 +85,21 @@ export function page(options: PageOptions): string {
 <meta property="og:site_name" content="SlideDex">
 <meta name="theme-color" content="#d4402f">
 <link rel="icon" href="/img/item/poke-ball.png">
-<link rel="stylesheet" href="/static/site.css">
+<link rel="stylesheet" href="${asset("site.css")}">
 </head>
 <body>
 <header class="top">
   <div class="top-in">
     <a class="brand" href="/"><span class="ball" aria-hidden="true"></span>SlideDex</a>
     <nav>${NAV.map(([href, label, name]) => html`<a href="${href}"${options.active === href ? raw(' aria-current="page"') : ""}>${icon(name)}<span>${label}</span></a>`)}</nav>
+    <div class="me" id="me"><a class="login" href="/entrar">${icon("log-in")}<span>Entrar</span></a></div>
   </div>
 </header>
 <main class="${options.wide ? "wide" : ""}">${options.body}</main>
 <footer class="foot">
   <p>SlideDex é um bot de Discord feito por fãs. Pokémon e todos os nomes relacionados são marcas da Nintendo, Game Freak e Creatures. Gráficos e dados vêm dos projetos pokefirered e pokeemerald.</p>
 </footer>
-${(options.scripts ?? []).map((src) => html`<script src="${src}" defer></script>`)}
+${["me.js", ...(options.scripts ?? [])].map((name) => html`<script src="${asset(name)}" defer></script>`)}
 </body>
 </html>`.value;
 }

@@ -1,11 +1,12 @@
 import { blit, createImage, encodePng, type RgbaImage } from "../modules/battle-render/image.js";
 import { signOf, speakerOf } from "../modules/campaign/engine.js";
 import { image, roomBox, sprite } from "../modules/campaign/render.js";
-import { formatText, sceneObjects } from "../modules/campaign/script.js";
-import { newGame } from "../modules/campaign/state.js";
+import { formatText, objectGfx, objectPosition, objectVisible, sceneObjects } from "../modules/campaign/script.js";
+import { newGame, type CampaignState, type Facing } from "../modules/campaign/state.js";
 import { mapLabel, type World, type WorldMap } from "../modules/campaign/world.js";
 import type { Catalog } from "./catalog.js";
 import type { IconName } from "./icons.js";
+import { interaction, type Interaction } from "./interact.js";
 
 /** Coisas clicáveis no mapa do site, em pixels da imagem (1 bloco = 16 px). */
 export interface Marker {
@@ -16,7 +17,15 @@ export interface Marker {
   kind: "person" | "sign" | "door" | "item" | "pc";
   title: string;
   icon: IconName;
-  lines: string[];
+  /** texto simples (placas, PC, portas) */
+  lines?: string[];
+  /** o que acontece ao interagir, por situação */
+  info?: Interaction;
+  script?: string;
+  /** "MAPA:objeto", para mostrar a posição e se aparece no momento da história de quem entrou */
+  oid?: string;
+  /** não aparece no começo do jogo */
+  hidden?: boolean;
   go?: { view: string; x: number; y: number };
   soon?: boolean;
   shop?: { name: string; label: string; price: number }[];
@@ -46,6 +55,21 @@ export interface MapView {
   areas: Area[];
 }
 
+/** Onde cada mapa jogável fica: em qual imagem (a região ou o cômodo) e com qual deslocamento em pixels. */
+export interface Placed {
+  map: WorldMap;
+  view: string;
+  ox: number;
+  oy: number;
+}
+
+export interface MapSet {
+  views: MapView[];
+  place(mapId: string): Placed | undefined;
+  /** A imagem de um mapa no momento da história de alguém, com o personagem dele. */
+  render(viewId: string, state: CampaignState, female: boolean): Promise<Buffer | undefined>;
+}
+
 export const REGION = "kanto";
 const STRIP = 8;
 const PAD = 3;
@@ -58,6 +82,7 @@ interface Layer {
   clip: { x: number; y: number; w: number; h: number };
   playable?: WorldMap;
 }
+
 
 function inside(layer: Layer, x: number, y: number): boolean {
   return x >= layer.dx + layer.clip.x && x < layer.dx + layer.clip.x + layer.clip.w && y >= layer.dy + layer.clip.y && y < layer.dy + layer.clip.y + layer.clip.h;
@@ -163,49 +188,69 @@ function warpTitle(world: World, from: WorldMap, dest: string): string {
   return (indoor ? "Saída para " : "Entrada: ") + mapLabel(dest);
 }
 
-interface Placed {
-  map: WorldMap;
-  view: string;
-  ox: number;
-  oy: number;
+/** Estado do começo do jogo num mapa (quem aparece e onde). */
+export function startState(mapId: string): CampaignState {
+  return { ...newGame(), map: mapId };
 }
 
 function markersFor(catalog: Catalog, placed: Placed, locate: (map: string) => Placed | undefined): Marker[] {
   const { world } = catalog;
   const { map, ox, oy } = placed;
   const markers: Marker[] = [];
-  const state = { ...newGame(), map: map.id };
-  for (const object of sceneObjects(world, state)) {
-    const template = map.objects.find((entry) => entry.id === object.id);
-    if (!template || template.script === "0x0") continue;
-    const speaker = speakerOf(object.gfx, "Blue");
-    const [title, icon]: [string, IconName] = speaker ? [speaker.name, PERSON_ICONS[object.gfx] ?? "user-round"] : (SHORT_LABELS[object.gfx] ?? ["Pessoa", "user-round"]);
-    const marker: Marker = { x: ox + object.x * 16, y: oy + object.y * 16, w: 16, h: 16, kind: speaker ? "person" : "item", title, icon, lines: scriptTexts(world, template.script) };
+  const start = startState(map.id);
+  for (const template of map.objects) {
+    if (template.script === "0x0") continue;
+    const position = objectPosition(start, template);
+    const gfx = objectGfx(start, template);
+    const speaker = speakerOf(gfx, "Blue");
+    const [title, icon]: [string, IconName] = speaker ? [speaker.name, PERSON_ICONS[gfx] ?? "user-round"] : (SHORT_LABELS[gfx] ?? ["Pessoa", "user-round"]);
+    const marker: Marker = {
+      x: ox + position.x * 16,
+      y: oy + position.y * 16,
+      w: 16,
+      h: 16,
+      kind: speaker ? "person" : "item",
+      title,
+      icon,
+      info: interaction(catalog, template.script),
+      script: template.script,
+      oid: map.id + ":" + template.id,
+      ...(objectVisible(start, template) ? {} : { hidden: true }),
+    };
     const found = scriptCommands(world, template.script, "finditem")[0]?.[1];
     const item = found ? catalog.itemByConstant.get(found) : undefined;
     if (item) {
       marker.title = "Item: " + item.displayName;
       marker.item = { name: item.name, label: item.displayName };
-      marker.lines = [];
     }
-    if (/_BALL$/.test(object.id) && map.id === "MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB") {
-      const starter = object.id.replace(/^LOCALID_|_BALL$/g, "").toLowerCase();
-      const entry = catalog.data.species(starter);
+    if (/_BALL$/.test(template.id) && map.id === "MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB") {
+      const entry = catalog.data.species(template.id.replace(/^LOCALID_|_BALL$/g, "").toLowerCase());
       marker.title = "Poké Ball com " + (entry?.displayName ?? "um Pokémon");
-      if (entry) marker.lines = scriptTexts(world, template.script, entry.displayName);
       marker.icon = "circle-dot";
       marker.kind = "item";
     }
     const mart = scriptCommands(world, template.script, "pokemart")[0]?.[1];
     const shop = mart ? catalog.martItems.get(map.id) : undefined;
-    if (shop) marker.icon = "store";
-    if (shop) marker.shop = shop.map((entry) => ({ name: entry.name, label: entry.displayName, price: entry.price }));
+    if (shop) {
+      marker.icon = "store";
+      marker.shop = shop.map((entry) => ({ name: entry.name, label: entry.displayName, price: entry.price }));
+    }
     markers.push(marker);
   }
   for (const bg of map.bgs) {
     if (bg.type !== "sign" || !bg.script) continue;
     const sign = signOf(bg.script);
-    markers.push({ x: ox + bg.x * 16, y: oy + bg.y * 16, w: 16, h: 16, kind: "sign", title: sign.name, icon: SIGN_ICONS[sign.emoji] ?? "signpost", lines: scriptTexts(world, bg.script, undefined, /^Placa/.test(sign.name)) });
+    const plain = /^Placa/.test(sign.name);
+    markers.push({
+      x: ox + bg.x * 16,
+      y: oy + bg.y * 16,
+      w: 16,
+      h: 16,
+      kind: "sign",
+      title: sign.name,
+      icon: SIGN_ICONS[sign.emoji] ?? "signpost",
+      ...(plain ? { lines: scriptTexts(world, bg.script, undefined, true) } : { info: interaction(catalog, bg.script), script: bg.script }),
+    });
   }
   map.cells.forEach((cell, index) => {
     if ((cell & 0x1ff) !== world.behaviors.MB_PC) return;
@@ -225,7 +270,8 @@ function markersFor(catalog: Catalog, placed: Placed, locate: (map: string) => P
     const ys = tiles.map((tile) => tile.y);
     const x = Math.min(...xs);
     const y = Math.min(...ys);
-    const marker: Marker = { x: ox + x * 16, y: oy + y * 16, w: (Math.max(...xs) - x + 1) * 16, h: (Math.max(...ys) - y + 1) * 16, kind: "door", title: warpTitle(world, map, dest), icon: /Escada/.test(warpTitle(world, map, dest)) ? "chevrons-up-down" : "door-open", lines: [] };
+    const title = warpTitle(world, map, dest);
+    const marker: Marker = { x: ox + x * 16, y: oy + y * 16, w: (Math.max(...xs) - x + 1) * 16, h: (Math.max(...ys) - y + 1) * 16, kind: "door", title, icon: /Escada/.test(title) ? "chevrons-up-down" : "door-open" };
     const target = world.maps[dest];
     const there = locate(dest);
     if (target && there) {
@@ -257,7 +303,14 @@ function areaFor(catalog: Catalog, map: WorldMap, box: { x: number; y: number; w
   };
 }
 
-async function drawActors(world: World, canvas: RgbaImage, actors: { gfx: string; x: number; y: number; facing: "up" | "down" | "left" | "right" }[], ox: number, oy: number): Promise<void> {
+interface Actor {
+  gfx: string;
+  x: number;
+  y: number;
+  facing: Facing;
+}
+
+async function drawActors(world: World, canvas: RgbaImage, actors: Actor[], ox: number, oy: number): Promise<void> {
   for (const actor of [...actors].sort((a, b) => a.y - b.y)) {
     const picture = await sprite(world, actor.gfx, actor.facing);
     if (!picture) continue;
@@ -265,8 +318,15 @@ async function drawActors(world: World, canvas: RgbaImage, actors: { gfx: string
   }
 }
 
+/** Quem aparece num mapa no estado dado, mais o próprio jogador se ele estiver ali. */
+function actorsOf(world: World, mapId: string, state: CampaignState, female: boolean | undefined): Actor[] {
+  const actors: Actor[] = sceneObjects(world, { ...state, map: mapId, session: { objects: {}, hidden: [], shown: [] } });
+  if (female !== undefined && state.map === mapId) actors.push({ gfx: female ? "OBJ_EVENT_GFX_GREEN_NORMAL" : "OBJ_EVENT_GFX_RED_NORMAL", x: state.player.x, y: state.player.y, facing: state.player.facing });
+  return actors;
+}
+
 /** O mapa de Kanto (de Pallet Town até Viridian City) e cada lugar por dentro, prontos para o site. */
-export async function buildMapViews(catalog: Catalog): Promise<MapView[]> {
+export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
   const { world } = catalog;
   const layers = regionLayers(world);
   const minX = Math.min(...layers.map((layer) => layer.dx + layer.clip.x)) - PAD;
@@ -276,20 +336,22 @@ export async function buildMapViews(catalog: Catalog): Promise<MapView[]> {
   const placed = new Map<string, Placed>();
   for (const layer of layers) if (layer.playable) placed.set(layer.id, { map: layer.playable, view: REGION, ox: (layer.dx - minX) * 16, oy: (layer.dy - minY) * 16 });
 
-  const interiors: { map: WorldMap; box: { x: number; y: number; width: number; height: number } }[] = [];
+  const interiors = new Map<string, { map: WorldMap; box: { x: number; y: number; width: number; height: number } }>();
   for (const map of Object.values(world.maps)) {
     if (map.type !== "MAP_TYPE_INDOOR") continue;
     const box = roomBox(await image(map.below));
-    interiors.push({ map, box });
+    interiors.set(map.id, { map, box });
     placed.set(map.id, { map, view: map.id, ox: -box.x, oy: -box.y });
   }
   const locate = (id: string) => placed.get(id);
-
+  const playable = layers.filter((layer) => layer.playable);
   const width = (maxX - minX) * 16;
   const height = (maxY - minY) * 16;
-  const canvas = createImage(width, height);
-  for (let i = 3; i < canvas.data.length; i += 4) canvas.data[i] = 255;
-  const playable = layers.filter((layer) => layer.playable);
+
+  // fundo da região (borda e chão), igual para todo mundo: desenhado uma vez só
+  const ground = createImage(width, height);
+  for (let i = 3; i < ground.data.length; i += 4) ground.data[i] = 255;
+  const outside: { x: number; y: number; sx: number; sy: number; above: string }[] = [];
   for (let ty = minY; ty < maxY; ty++) {
     for (let tx = minX; tx < maxX; tx++) {
       if (layers.some((layer) => inside(layer, tx, ty))) continue;
@@ -301,43 +363,60 @@ export async function buildMapViews(catalog: Catalog): Promise<MapView[]> {
         return distance < best.distance ? { layer, distance } : best;
       }, { layer: playable[0]!, distance: Infinity });
       const near = (closest.distance <= 4 ? closest.layer : playable[0]!).playable!;
-      const border = await image(near.border.below);
-      const borderAbove = await image(near.border.above);
       const sx = (((tx % near.border.width) + near.border.width) % near.border.width) * 16;
       const sy = (((ty % near.border.height) + near.border.height) % near.border.height) * 16;
-      blit(canvas, border, (tx - minX) * 16, (ty - minY) * 16, { sx, sy, width: 16, height: 16 });
-      blit(canvas, borderAbove, (tx - minX) * 16, (ty - minY) * 16, { sx, sy, width: 16, height: 16 });
+      blit(ground, await image(near.border.below), (tx - minX) * 16, (ty - minY) * 16, { sx, sy, width: 16, height: 16 });
+      outside.push({ x: (tx - minX) * 16, y: (ty - minY) * 16, sx, sy, above: near.border.above });
     }
   }
-  const draw = async (layer: Layer, file: string) =>
+  const drawLayer = async (canvas: RgbaImage, layer: Layer, file: string) =>
     blit(canvas, await image(file), (layer.dx + layer.clip.x - minX) * 16, (layer.dy + layer.clip.y - minY) * 16, { sx: layer.clip.x * 16, sy: layer.clip.y * 16, width: layer.clip.w * 16, height: layer.clip.h * 16 });
-  for (const layer of layers) await draw(layer, layer.map.below);
-  const actors = playable.flatMap((layer) => sceneObjects(world, { ...newGame(), map: layer.id }).map((object) => ({ ...object, x: object.x + layer.dx - minX, y: object.y + layer.dy - minY })));
-  await drawActors(world, canvas, actors, 0, 0);
-  for (const layer of layers) await draw(layer, layer.map.above);
+  for (const layer of layers) await drawLayer(ground, layer, layer.map.below);
+
+  const drawRegion = async (state: CampaignState | undefined, female: boolean | undefined): Promise<Buffer> => {
+    const canvas = createImage(width, height);
+    canvas.data.set(ground.data);
+    const actors = playable.flatMap((layer) =>
+      actorsOf(world, layer.id, state ?? startState(layer.id), state ? female : undefined).map((actor) => ({ ...actor, x: actor.x + layer.dx - minX, y: actor.y + layer.dy - minY })),
+    );
+    await drawActors(world, canvas, actors, 0, 0);
+    for (const layer of layers) await drawLayer(canvas, layer, layer.map.above);
+    for (const tile of outside) blit(canvas, await image(tile.above), tile.x, tile.y, { sx: tile.sx, sy: tile.sy, width: 16, height: 16 });
+    return encodePng(canvas);
+  };
+
+  const drawRoom = async (mapId: string, state: CampaignState | undefined, female: boolean | undefined): Promise<Buffer | undefined> => {
+    const interior = interiors.get(mapId);
+    if (!interior) return undefined;
+    const { map, box } = interior;
+    const room = createImage(box.width, box.height);
+    for (let i = 3; i < room.data.length; i += 4) room.data[i] = 255;
+    blit(room, await image(map.below), 0, 0, { sx: box.x, sy: box.y, width: box.width, height: box.height });
+    await drawActors(world, room, actorsOf(world, map.id, state ?? startState(map.id), state ? female : undefined), -box.x, -box.y);
+    blit(room, await image(map.above), 0, 0, { sx: box.x, sy: box.y, width: box.width, height: box.height });
+    return encodePng(room);
+  };
 
   const regionMarkers = playable.flatMap((layer) => markersFor(catalog, placed.get(layer.id)!, locate));
   const regionAreas = layers.map((layer) => {
     const box = { x: (layer.dx + layer.clip.x - minX) * 16, y: (layer.dy + layer.clip.y - minY) * 16, w: layer.clip.w * 16, h: layer.clip.h * 16 };
     return layer.playable ? areaFor(catalog, layer.playable, box, placed) : { map: layer.id, label: mapLabel(layer.id), ...box, soon: true, encounters: [], places: [] };
   });
-  const views: MapView[] = [{ id: REGION, label: "Kanto: de Pallet Town a Viridian City", width, height, png: await encodePng(canvas), markers: regionMarkers, areas: regionAreas }];
-
-  for (const { map, box } of interiors) {
-    const room = createImage(box.width, box.height);
-    for (let i = 3; i < room.data.length; i += 4) room.data[i] = 255;
-    blit(room, await image(map.below), 0, 0, { sx: box.x, sy: box.y, width: box.width, height: box.height });
-    await drawActors(world, room, sceneObjects(world, { ...newGame(), map: map.id }), -box.x, -box.y);
-    blit(room, await image(map.above), 0, 0, { sx: box.x, sy: box.y, width: box.width, height: box.height });
+  const views: MapView[] = [{ id: REGION, label: "Kanto: de Pallet Town a Viridian City", width, height, png: await drawRegion(undefined, undefined), markers: regionMarkers, areas: regionAreas }];
+  for (const { map, box } of interiors.values()) {
     views.push({
       id: map.id,
       label: mapLabel(map.id),
       width: box.width,
       height: box.height,
-      png: await encodePng(room),
+      png: (await drawRoom(map.id, undefined, undefined))!,
       markers: markersFor(catalog, placed.get(map.id)!, locate),
       areas: [areaFor(catalog, map, { x: 0, y: 0, w: box.width, h: box.height }, placed)],
     });
   }
-  return views;
+  return {
+    views,
+    place: locate,
+    render: (viewId, state, female) => (viewId === REGION ? drawRegion(state, female) : drawRoom(viewId, state, female)),
+  };
 }

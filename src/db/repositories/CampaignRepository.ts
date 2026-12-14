@@ -4,7 +4,14 @@ import type { Database } from "../client.js";
 import { campaigns, type CampaignRow } from "../schema.js";
 
 export class CampaignRepository {
+  /** Avisado a cada salvamento (o bot usa para mandar o progresso ao site). */
+  onSave: ((userId: string) => void) | undefined;
+
   constructor(private readonly db: Database) {}
+
+  async all(): Promise<CampaignRow[]> {
+    return this.db.query.campaigns.findMany();
+  }
 
   async get(userId: string): Promise<CampaignRow | undefined> {
     return this.db.query.campaigns.findFirst({ where: eq(campaigns.userId, userId) });
@@ -17,6 +24,7 @@ export class CampaignRepository {
       .insert(campaigns)
       .values({ userId, state, updatedAt, channelId: message?.channelId ?? null, messageId: message?.messageId ?? null })
       .onConflictDoUpdate({ target: campaigns.userId, set });
+    this.onSave?.(userId);
   }
 
   /** Fim de batalha (BattleService/npcBattle): o script da campanha continua a partir disso. */

@@ -26,6 +26,10 @@
   let ty = 0;
   let selected = null;
   const hidden = new Set();
+  const wantsMe = new URLSearchParams(location.search).get("eu") === "1";
+  let me = null;
+  let mine = true;
+  const personal = () => Boolean(me && mine);
 
   function el(tag, attrs, ...children) {
     const node = document.createElement(tag);
@@ -83,7 +87,7 @@
 
   function setUrl(local) {
     const url = local ? "?local=" + encodeURIComponent(local) : location.pathname;
-    history.replaceState(null, "", url);
+    history.replaceState(null, "", url + (local && wantsMe ? "&eu=1" : !local && wantsMe ? "?eu=1" : ""));
   }
 
   function renderCrumbs() {
@@ -106,9 +110,13 @@
       else stage.append(el("div", { class: "area-tag", style: "left:" + (area.x + 4) + "px;top:" + (area.y + 4) + "px;font-size:calc(12px*var(--inv));padding:calc(3px*var(--inv)) calc(6px*var(--inv))" }, area.label));
     }
     view.markers.forEach((marker, index) => {
+      if (marker.gone) return;
+      const now = personal() && me.agora[view.id] && me.agora[view.id][index];
+      const later = !personal() && marker.hidden;
+      const title = marker.title + (later ? " (aparece mais tarde)" : "");
       const button = el(
         "button",
-        { type: "button", class: "mk " + kindOf(marker) + (marker.soon ? " soon" : ""), style: box(marker), title: marker.title, "aria-label": marker.title, "data-layer": LAYER_OF[marker.kind], "data-index": String(index) },
+        { type: "button", class: "mk " + kindOf(marker) + (marker.soon ? " soon" : "") + (later ? " later" : "") + (now && marker.info && marker.info.actions.length ? " live" : ""), style: box(marker), title, "aria-label": title, "data-layer": LAYER_OF[marker.kind], "data-index": String(index) },
         el("span", { class: "pin" }, icon(marker.icon)),
       );
       button.hidden = hidden.has(LAYER_OF[marker.kind]);
@@ -119,6 +127,113 @@
       });
       stage.append(button);
     });
+    if (personal() && me.voce && me.voce.view === view.id) {
+      const you = el("button", { type: "button", class: "mk you", style: box({ x: me.voce.x, y: me.voce.y, w: 16, h: 16 }), title: "Você está aqui", "aria-label": "Você está aqui" }, el("span", { class: "pin" }, icon("navigation")));
+      you.addEventListener("click", (event) => {
+        if (moved) return;
+        event.stopPropagation();
+        showMe();
+      });
+      stage.append(you);
+    }
+  }
+
+  function syncMarkers() {
+    for (const entry of Object.values(data.views)) {
+      for (const marker of entry.markers) {
+        if (!marker.oid) continue;
+        if (marker.x0 === undefined) [marker.x0, marker.y0] = [marker.x, marker.y];
+        const object = personal() && me.objetos[marker.oid];
+        marker.x = object ? object.x : marker.x0;
+        marker.y = object ? object.y : marker.y0;
+        marker.gone = Boolean(object && !object.visible);
+      }
+    }
+  }
+
+  function mapSrc(id) {
+    return personal() ? "/img/meu-mapa/" + id + ".png?v=" + me.versao : "/img/map/" + id + ".png";
+  }
+
+  function ago(time) {
+    const minutes = Math.max(0, Math.round((Date.now() - time) / 60000));
+    if (minutes < 1) return "agora há pouco";
+    if (minutes < 60) return "há " + minutes + " min";
+    const hours = Math.round(minutes / 60);
+    if (hours < 24) return "há " + hours + " h";
+    const days = Math.round(hours / 24);
+    return "há " + days + (days === 1 ? " dia" : " dias");
+  }
+
+  function goToMe() {
+    if (!me || !me.voce) return;
+    if (view.id !== me.voce.view) openView(me.voce.view, { x: me.voce.x + 8, y: me.voce.y + 8, area: me.voce.view === data.region });
+    else centerOn(me.voce.x + 8, me.voce.y + 8);
+    showMe();
+  }
+
+  function showMe() {
+    selected = null;
+    markSelected();
+    const parts = [head("navigation", "you", "Você está aqui", me.lugar)];
+    parts.push(el("p", { class: "muted" }, "Progresso salvo pelo bot " + ago(me.atualizado) + ". O mapa mostra as pessoas onde elas estão neste momento da sua história, e o painel de cada uma destaca o que vale agora para você."));
+    const live = [];
+    for (const [viewId, indexes] of Object.entries(me.agora)) {
+      for (const index of Object.keys(indexes)) {
+        const marker = data.views[viewId].markers[index];
+        if (marker && !marker.gone && marker.info && marker.info.actions.length && indexes[index].some((caseIndex) => marker.info.cases[caseIndex].steps.some((step) => step.kind === "do"))) live.push([viewId, marker]);
+      }
+    }
+    if (live.length) {
+      parts.push(el("h3", {}, icon("sparkles"), "O que você pode fazer agora"));
+      parts.push(el("div", { class: "places" }, live.map(([viewId, marker]) => el("button", { type: "button", onclick: () => openMarker(viewId, marker) }, icon(marker.icon), marker.title + (viewId === data.region ? "" : " (" + data.views[viewId].label + ")")))));
+    }
+    panel.replaceChildren(...parts);
+    panel.scrollTop = 0;
+  }
+
+  function openMarker(viewId, marker) {
+    if (view.id !== viewId) openView(viewId, { x: marker.x + 8, y: marker.y + 8 });
+    else centerOn(marker.x + 8, marker.y + 8);
+    selectMarker(marker);
+  }
+
+  function conds(when) {
+    return el("div", { class: "conds" }, when.map((text) => el("span", { class: "cond" }, text)));
+  }
+
+  function stepNode(step) {
+    if (step.kind === "do") {
+      const label = step.link ? el("a", { href: step.link }, step.text) : el("span", {}, step.text);
+      return el("li", { class: "do" }, icon(step.icon || "sparkles"), label);
+    }
+    if (step.kind === "ask") return el("li", { class: "ask" }, icon("circle-help"), el("span", {}, step.text));
+    return el("li", {}, step.text);
+  }
+
+  function interactionParts(marker, index) {
+    const info = marker.info;
+    const now = (personal() && me.agora[view.id] && me.agora[view.id][index]) || [];
+    const parts = [];
+    if (info.actions.length) {
+      parts.push(el("h3", {}, icon("sparkles"), "O que faz"));
+      parts.push(el("ul", { class: "acts" }, info.actions.map((action) => el("li", {}, el("span", { class: "act-ic" }, icon(action.icon || "sparkles")), el("div", {}, action.link ? el("a", { href: action.link }, action.text) : el("strong", {}, action.text), action.when.length ? conds(action.when) : null)))));
+    }
+    if (!info.cases.length) return parts;
+    const single = info.cases.length === 1;
+    parts.push(el("h3", {}, icon(marker.kind === "sign" ? "scroll-text" : "message-square-quote"), single ? (marker.kind === "sign" ? "O que está escrito" : "O que diz") : "Em cada momento"));
+    if (personal() && !single) parts.push(el("p", { class: "muted small" }, now.length ? "Destacado: o que acontece agora no seu jogo." : "Nada disso vale no ponto em que você está agora."));
+    info.cases.forEach((entry, caseIndex) => {
+      const current = now.includes(caseIndex);
+      const steps = el("ul", { class: "say" + (marker.kind === "sign" ? " sign" : "") }, entry.steps.map(stepNode));
+      if (single) {
+        parts.push(steps);
+        return;
+      }
+      const summary = el("summary", {}, entry.when.length ? conds(entry.when) : el("span", { class: "cond plain" }, "Sempre"), current ? el("span", { class: "now" }, icon("navigation"), "Agora") : null);
+      parts.push(el("details", { class: "case" + (current ? " current" : ""), open: !personal() || current || now.length === 0 ? "" : null }, summary, steps));
+    });
+    return parts;
   }
 
   function box(rect) {
@@ -129,7 +244,7 @@
     view = data.views[id];
     if (!view) return;
     selected = null;
-    img.src = "/img/map/" + id + ".png";
+    img.src = mapSrc(id);
     img.width = view.width;
     img.height = view.height;
     stage.style.width = view.width + "px";
@@ -172,8 +287,10 @@
   function selectMarker(marker) {
     selected = marker;
     markSelected();
-    const parts = [head(marker.icon, kindOf(marker), marker.title, marker.shop ? "Loja" : marker.soon ? "Em breve" : KIND_LABELS[marker.kind] || "")];
-    if (marker.lines.length) {
+    const later = marker.hidden && !personal();
+    const parts = [head(marker.icon, kindOf(marker), marker.title, marker.shop ? "Loja" : marker.soon ? "Em breve" : later ? KIND_LABELS[marker.kind] + " · aparece mais tarde" : KIND_LABELS[marker.kind] || "")];
+    if (marker.info) parts.push(...interactionParts(marker, view.markers.indexOf(marker)));
+    else if (marker.lines && marker.lines.length) {
       parts.push(el("h3", {}, icon(marker.kind === "sign" ? "scroll-text" : "message-square-quote"), marker.kind === "sign" ? "O que está escrito" : "O que diz"));
       parts.push(el("ul", { class: "say" + (marker.kind === "sign" ? " sign" : "") }, marker.lines.map((line) => el("li", {}, line))));
     }
@@ -232,7 +349,7 @@
       parts.push(el("h3", {}, icon("door-open"), "Lugares"));
       parts.push(el("div", { class: "places" }, area.places.map((place) => el("button", { type: "button", onclick: () => openView(place.view) }, icon("house"), place.label))));
     }
-    const inside = view.markers.filter((marker) => marker.kind !== "door" && marker.x >= area.x && marker.x < area.x + area.w && marker.y >= area.y && marker.y < area.y + area.h);
+    const inside = view.markers.filter((marker) => marker.kind !== "door" && !marker.gone && marker.x >= area.x && marker.x < area.x + area.w && marker.y >= area.y && marker.y < area.y + area.h);
     if (inside.length) {
       parts.push(el("h3", {}, icon("map-pin"), "Aqui tem"));
       parts.push(
@@ -350,6 +467,40 @@
       for (const node of stage.querySelectorAll(".mk")) node.hidden = hidden.has(node.dataset.layer);
     });
   }
+
+  function setupMine() {
+    const bar = document.querySelector(".map-bar");
+    const toggle = el("label", { class: "chip mine", title: "Mostrar o mapa no ponto da história em que você está" }, el("input", { type: "checkbox", checked: "" }), icon("navigation"), el("span", {}, "Meu jogo"));
+    const locate = el("button", { type: "button", class: "chip locate", title: "Ir até onde você está", onclick: () => { if (!mine) toggle.querySelector("input").click(); goToMe(); } }, icon("locate-fixed"), el("span", {}, me.lugar));
+    toggle.querySelector("input").addEventListener("change", (event) => {
+      mine = event.target.checked;
+      syncMarkers();
+      const keep = { tx, ty, zoom };
+      img.src = mapSrc(view.id);
+      renderStage();
+      ({ tx, ty, zoom } = keep);
+      apply();
+      if (selected) selectMarker(selected);
+    });
+    bar.insertBefore(el("div", { class: "mine-bar" }, toggle, locate), document.getElementById("layers"));
+  }
+
+  window.addEventListener("slidedex:eu", (event) => {
+    if (!event.detail || !event.detail.jogo) return;
+    fetch("/api/eu/mapa", { credentials: "same-origin" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((reply) => {
+        if (!reply || !reply.jogo) return;
+        me = reply.jogo;
+        syncMarkers();
+        setupMine();
+        img.src = mapSrc(view.id);
+        renderStage();
+        if (wantsMe) goToMe();
+        else if (selected) selectMarker(selected);
+      })
+      .catch(() => {});
+  });
 
   fillJump();
   const local = new URLSearchParams(location.search).get("local");

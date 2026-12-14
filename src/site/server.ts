@@ -1,21 +1,39 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { readFile } from "node:fs/promises";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
+import { mapLabel } from "../modules/campaign/world.js";
+import { objectPosition, objectVisible } from "../modules/campaign/script.js";
 import { paths } from "../shared/paths.js";
+import { authConfig, authorizeUrl, avatarUrl, cookie, exchangeCode, newState, parseCookies, readSession, sessionCookie, SESSION_COOKIE, STATE_COOKIE, type AuthConfig, type SiteUser } from "./auth.js";
 import { loadCatalog, type Catalog } from "./catalog.js";
-import { buildMapViews, type MapView } from "./map.js";
-import { commandsPage, homePage, itemPage, itemsPage, mapPage, movePage, movesPage, notFoundPage, pokedexPage, pokemonPage } from "./pages.js";
+import { STATIC_VERSIONS } from "./html.js";
+import { interaction } from "./interact.js";
+import { buildMapViews, type MapSet } from "./map.js";
+import { commandsPage, homePage, itemPage, itemsPage, loginErrorPage, mapPage, movePage, movesPage, notFoundPage, pokedexPage, pokemonPage } from "./pages.js";
+import { parsePlayers, PlayerStore, type PlayerRecord } from "./players.js";
 
 const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), "public");
 
-interface Reply {
+export interface Reply {
   status: number;
   type: string;
   body: Buffer;
   gzip?: Buffer;
   cache: string;
+  headers?: Record<string, string | string[]>;
+}
+
+export interface SiteRequest {
+  method: string;
+  pathname: string;
+  search: URLSearchParams;
+  cookies: Record<string, string>;
+  authorization?: string;
+  body?: unknown;
 }
 
 const HTML_CACHE = "public, max-age=300";
@@ -25,6 +43,9 @@ function textReply(body: string, type: string, status = 200, cache = HTML_CACHE)
   const buffer = Buffer.from(body, "utf8");
   return { status, type, body: buffer, gzip: gzipSync(buffer), cache };
 }
+
+const json = (data: unknown, status = 200) => textReply(JSON.stringify(data), "application/json; charset=utf-8", status, "private, no-store");
+const redirect = (location: string, cookies: string[] = []): Reply => ({ status: 302, type: "text/plain; charset=utf-8", body: Buffer.from(""), cache: "no-store", headers: { location, ...(cookies.length ? { "set-cookie": cookies } : {}) } });
 
 const POKEMON_FILES: Record<string, string> = {
   front: "firered-leafgreen/front.png",
@@ -40,16 +61,35 @@ const STATIC_TYPES: Record<string, string> = { ".css": "text/css; charset=utf-8"
 
 export interface Site {
   catalog: Catalog;
-  views: MapView[];
-  handle(pathname: string, search: URLSearchParams): Promise<Reply>;
+  maps: MapSet;
+  players: PlayerStore;
+  handle(request: SiteRequest): Promise<Reply>;
 }
 
-export async function createSite(): Promise<Site> {
+export interface SiteOptions {
+  env?: NodeJS.ProcessEnv;
+  /** arquivo onde o progresso dos jogadores fica salvo (undefined: só em memória) */
+  playersFile?: string;
+}
+
+/** Hash curto do progresso (muda quando algo no mapa da pessoa muda). */
+function stateVersion(record: PlayerRecord): string {
+  return createHash("sha1").update(JSON.stringify(record.state) + (record.female ? "f" : "m")).digest("hex").slice(0, 12);
+}
+
+export async function createSite(options: SiteOptions = {}): Promise<Site> {
+  const env = options.env ?? process.env;
+  for (const name of readdirSync(PUBLIC)) STATIC_VERSIONS[name] = createHash("sha1").update(readFileSync(path.join(PUBLIC, name))).digest("hex").slice(0, 10);
   const catalog = await loadCatalog();
-  const views = await buildMapViews(catalog);
+  const maps = await buildMapViews(catalog);
+  const views = maps.views;
   const viewById = new Map(views.map((view) => [view.id, view]));
+  const auth: AuthConfig | undefined = authConfig(env);
+  const syncToken = env.SITE_SYNC_TOKEN;
+  const players = new PlayerStore(options.playersFile);
   const pages = new Map<string, Reply>();
   const files = new Map<string, Promise<Reply | undefined>>();
+  const personal = new Map<string, Promise<Buffer | undefined>>();
 
   const cachedPage = (key: string, build: () => string | undefined): Reply | undefined => {
     const hit = pages.get(key);
@@ -75,9 +115,114 @@ export async function createSite(): Promise<Site> {
 
   const notFound = () => ({ ...cachedPage("404", notFoundPage)!, status: 404 });
 
-  async function handle(pathname: string): Promise<Reply> {
-    const parts = pathname.split("/").filter(Boolean).map((part) => decodeURIComponent(part));
+  /** O que muda no mapa para quem entrou: onde ele está, quem aparece e o que vale agora em cada personagem. */
+  function personalMap(user: SiteUser, record: PlayerRecord | undefined) {
+    const base = { logado: true, nome: user.name, avatar: avatarUrl(user) };
+    if (!record) return { ...base, jogo: null };
+    const state = players.stateOf(record);
+    const version = stateVersion(record);
+    const where = maps.place(state.map);
+    const objects: Record<string, { x: number; y: number; visible: boolean }> = {};
+    const now: Record<string, Record<number, number[]>> = {};
+    for (const view of views) {
+      view.markers.forEach((marker, index) => {
+        if (marker.oid) {
+          const [mapId, objectId] = marker.oid.split(":") as [string, string];
+          const template = catalog.world.maps[mapId]?.objects.find((object) => object.id === objectId);
+          const place = maps.place(mapId);
+          if (template && place) {
+            const there = { ...state, map: mapId };
+            const position = objectPosition(there, template);
+            objects[marker.oid] = { x: place.ox + position.x * 16, y: place.oy + position.y * 16, visible: objectVisible(there, template) };
+          }
+        }
+        if (!marker.script || !marker.info) return;
+        const current = interaction(catalog, marker.script, { state }).cases.map((entry) => JSON.stringify(entry.steps));
+        const matches = marker.info.cases.flatMap((entry, caseIndex) => (current.includes(JSON.stringify(entry.steps)) ? [caseIndex] : []));
+        if (matches.length) (now[view.id] ??= {})[index] = matches;
+      });
+    }
+    return {
+      ...base,
+      jogo: {
+        versao: version,
+        lugar: mapLabel(state.map),
+        mapa: state.map,
+        menina: record.female,
+        atualizado: record.updatedAt,
+        voce: where ? { view: where.view, x: where.ox + state.player.x * 16, y: where.oy + state.player.y * 16 } : null,
+        objetos: objects,
+        agora: now,
+      },
+    };
+  }
+
+  async function handle(request: SiteRequest): Promise<Reply> {
+    const parts = request.pathname.split("/").filter(Boolean).map((part) => decodeURIComponent(part));
     const [section, slug, extra] = parts;
+    const user = readSession(auth, request.cookies);
+
+    if (request.method === "POST") {
+      if (request.pathname !== "/api/sincronizar") return json({ erro: "não encontrado" }, 404);
+      const given = Buffer.from(request.authorization?.replace(/^Bearer /, "") ?? "");
+      const expected = Buffer.from(syncToken ?? "");
+      if (!syncToken || given.length !== expected.length || !timingSafeEqual(given, expected)) return json({ erro: "sem permissão" }, 401);
+      try {
+        return json({ ok: true, recebidos: players.put(parsePlayers(request.body)) });
+      } catch (error) {
+        return json({ erro: String((error as Error).message) }, 400);
+      }
+    }
+
+    if (section === "entrar" && parts.length === 1) {
+      if (!auth) return textReply(loginErrorPage("O login com o Discord ainda não foi configurado neste site."), "text/html; charset=utf-8", 503, "no-store");
+      const state = newState();
+      return redirect(authorizeUrl(auth, state), [cookie(STATE_COOKIE, state, 600)]);
+    }
+    if (section === "entrar" && slug === "discord" && parts.length === 2) {
+      if (!auth) return redirect("/");
+      const code = request.search.get("code");
+      const state = request.search.get("state");
+      if (request.search.get("error") === "consent_required" || request.search.get("error") === "interaction_required") {
+        const retry = newState();
+        return redirect(authorizeUrl(auth, retry).replace("&prompt=none", ""), [cookie(STATE_COOKIE, retry, 600)]);
+      }
+      if (!code || !state || state !== request.cookies[STATE_COOKIE]) return textReply(loginErrorPage("O login não foi concluído. Tente entrar de novo."), "text/html; charset=utf-8", 400, "no-store");
+      try {
+        const signed = await exchangeCode(auth, code);
+        return redirect("/mapa?eu=1", [sessionCookie(auth, signed), cookie(STATE_COOKIE, "", 0)]);
+      } catch (error) {
+        console.error("[site] login falhou", error);
+        return textReply(loginErrorPage("O Discord não confirmou o login. Tente de novo em alguns instantes."), "text/html; charset=utf-8", 502, "no-store");
+      }
+    }
+    if (section === "sair" && parts.length === 1) return redirect("/", [cookie(SESSION_COOKIE, "", 0)]);
+
+    if (section === "api" && slug === "eu" && parts.length === 2) {
+      if (!auth) return json({ configurado: false, logado: false });
+      if (!user) return json({ configurado: true, logado: false });
+      const record = players.get(user.id);
+      return json({ configurado: true, logado: true, nome: user.name, avatar: avatarUrl(user), jogo: record ? { lugar: mapLabel(record.state.map), atualizado: record.updatedAt } : null });
+    }
+    if (section === "api" && slug === "eu" && extra === "mapa" && parts.length === 3) {
+      if (!user) return json({ logado: false }, 401);
+      return json(personalMap(user, players.get(user.id)));
+    }
+    if (section === "img" && slug === "meu-mapa" && extra?.endsWith(".png") && parts.length === 3) {
+      const viewId = extra.slice(0, -4);
+      const record = user ? players.get(user.id) : undefined;
+      if (!user || !record || !viewById.has(viewId)) return notFound();
+      const key = user.id + "/" + viewId + "/" + stateVersion(record);
+      let png = personal.get(key);
+      if (!png) {
+        png = maps.render(viewId, players.stateOf(record), record.female);
+        personal.set(key, png);
+        if (personal.size > 60) personal.delete(personal.keys().next().value!);
+      }
+      const body = await png;
+      return body ? { status: 200, type: "image/png", body, cache: "private, max-age=86400" } : notFound();
+    }
+
     if (!section) return cachedPage("/", () => homePage(catalog))!;
     if (parts.length === 1) {
       if (section === "pokedex") return cachedPage("/pokedex", () => pokedexPage(catalog))!;
@@ -100,9 +245,10 @@ export async function createSite(): Promise<Site> {
         const item = catalog.itemByName.get(slug);
         if (item) return cachedPage("/itens/" + item.name, () => itemPage(catalog, item))!;
       }
-      if (section === "static" && /^[a-z-]+\.(css|js)$/.test(slug)) {
-        const reply = await file("static/" + slug, path.join(PUBLIC, slug), STATIC_TYPES[path.extname(slug)]!, "public, max-age=600");
-        if (reply) return reply;
+      if (section === "static" && STATIC_VERSIONS[slug]) {
+        const versioned = request.search.get("v") === STATIC_VERSIONS[slug];
+        const reply = await file("static/" + slug, path.join(PUBLIC, slug), STATIC_TYPES[path.extname(slug)]!, versioned ? "public, max-age=31536000, immutable" : "public, max-age=300");
+        if (reply) return { ...reply, cache: versioned ? "public, max-age=31536000, immutable" : "public, max-age=300" };
       }
     }
     if (section === "img" && parts.length === 3 && slug && extra?.endsWith(".png")) {
@@ -130,7 +276,7 @@ export async function createSite(): Promise<Site> {
     return notFound();
   }
 
-  return { catalog, views, handle: (pathname) => handle(pathname) };
+  return { catalog, maps, players, handle };
 }
 
 function send(request: IncomingMessage, response: ServerResponse, reply: Reply): void {
@@ -141,31 +287,59 @@ function send(request: IncomingMessage, response: ServerResponse, reply: Reply):
     "content-length": body.length,
     "cache-control": reply.cache,
     "x-content-type-options": "nosniff",
+    "referrer-policy": "same-origin",
     ...(gzip ? { "content-encoding": "gzip", vary: "accept-encoding" } : reply.gzip ? { vary: "accept-encoding" } : {}),
+    ...(reply.headers ?? {}),
   });
   response.end(request.method === "HEAD" ? undefined : body);
 }
 
+async function readBody(request: IncomingMessage, limit = 4_000_000): Promise<unknown> {
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of request) {
+    size += (chunk as Buffer).length;
+    if (size > limit) throw new Error("Corpo grande demais");
+    chunks.push(chunk as Buffer);
+  }
+  return JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
+}
+
 async function main(): Promise<void> {
   const started = Date.now();
-  const site = await createSite();
+  const site = await createSite({ playersFile: path.join(paths.root, "storage", "site", "jogadores.json") });
   const port = Number(process.env.PORT ?? 80);
   const server = createServer((request, response) => {
-    if (request.method !== "GET" && request.method !== "HEAD") {
-      response.writeHead(405, { allow: "GET, HEAD" }).end();
+    const method = request.method ?? "GET";
+    if (method !== "GET" && method !== "HEAD" && method !== "POST") {
+      response.writeHead(405, { allow: "GET, HEAD, POST" }).end();
       return;
     }
     const url = new URL(request.url ?? "/", "http://localhost");
-    site.handle(url.pathname, url.searchParams).then(
-      (reply) => send(request, response, reply),
-      (error: unknown) => {
-        console.error("[site] erro em " + url.pathname, error);
-        if (!response.headersSent) response.writeHead(500, { "content-type": "text/plain; charset=utf-8" });
-        response.end("Erro interno.");
-      },
-    );
+    const body = method === "POST" ? readBody(request) : Promise.resolve(undefined);
+    body
+      .then((parsed) =>
+        site.handle({
+          method,
+          pathname: url.pathname,
+          search: url.searchParams,
+          cookies: parseCookies(request.headers.cookie),
+          ...(request.headers.authorization ? { authorization: request.headers.authorization } : {}),
+          body: parsed,
+        }),
+      )
+      .then(
+        (reply) => send(request, response, reply),
+        (error: unknown) => {
+          console.error("[site] erro em " + url.pathname, error);
+          if (!response.headersSent) response.writeHead(500, { "content-type": "text/plain; charset=utf-8" });
+          response.end("Erro interno.");
+        },
+      );
   });
-  server.listen(port, () => console.log("[site] SlideDex no ar na porta " + port + " (" + site.views.length + " mapas, pronto em " + (Date.now() - started) + " ms)."));
+  server.listen(port, () =>
+    console.log("[site] SlideDex no ar na porta " + port + " (" + site.maps.views.length + " mapas, " + site.players.size + " jogadores, login " + (authConfig() ? "ligado" : "desligado") + ", pronto em " + (Date.now() - started) + " ms)."),
+  );
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

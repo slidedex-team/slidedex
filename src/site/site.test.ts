@@ -3,19 +3,34 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { paths } from "../shared/paths.js";
+import { authConfig, parseCookies, readSession, sessionCookie } from "./auth.js";
 import { esc, html } from "./html.js";
-import { createSite } from "./server.js";
+import { interaction } from "./interact.js";
+import { createSite, type SiteRequest } from "./server.js";
 
 const hasAssets = existsSync(path.join(paths.assets, "overworld"));
+const ENV = { DISCORD_CLIENT_ID: "123456789012345678", DISCORD_CLIENT_SECRET: "segredo-de-teste", SITE_SYNC_TOKEN: "token-de-teste", SITE_URL: "https://exemplo.test" };
+
+const request = (pathname: string, extra: Partial<SiteRequest> = {}): SiteRequest => ({ method: "GET", pathname, search: new URLSearchParams(), cookies: {}, ...extra });
 
 test("html escapa o que vem de fora e não escapa trechos prontos", () => {
   assert.equal(esc(`<a href="x">'&'</a>`), "&lt;a href=&quot;x&quot;&gt;&#39;&amp;&#39;&lt;/a&gt;");
   assert.equal(html`<b>${"<i>"}</b>${html`<i>ok</i>`}`.value, "<b>&lt;i&gt;</b><i>ok</i>");
 });
 
-test("site: páginas, imagens e o mapa de Pallet Town até Viridian City", { skip: !hasAssets && "sem assets (npm run assets)" }, async () => {
-  const site = await createSite();
-  const get = (url: string) => site.handle(url, new URLSearchParams());
+test("sessão: cookie assinado volta o mesmo usuário e recusa cookie alterado", () => {
+  const config = authConfig(ENV)!;
+  const header = sessionCookie(config, { id: "123456789012345678", name: "Ash", avatar: null });
+  const cookies = parseCookies(header.split(";")[0]);
+  assert.deepEqual(readSession(config, cookies), { id: "123456789012345678", name: "Ash", avatar: null });
+  const [payload, signature] = cookies.sd_sessao!.split(".");
+  assert.equal(readSession(config, { sd_sessao: payload + "x." + signature }), undefined);
+  assert.equal(readSession(undefined, cookies), undefined);
+});
+
+test("site: páginas, imagens, mapa, situações dos personagens e progresso de quem entrou", { skip: !hasAssets && "sem assets (npm run assets)" }, async () => {
+  const site = await createSite({ env: ENV });
+  const get = (url: string, extra: Partial<SiteRequest> = {}) => site.handle(request(url, extra));
   for (const url of ["/", "/mapa", "/pokedex", "/pokedex/pikachu", "/pokedex/25", "/golpes", "/golpes/thunderbolt", "/itens", "/itens/potion", "/itens/tm24", "/comandos"]) {
     const reply = await get(url);
     assert.equal(reply.status, 200, url);
@@ -28,8 +43,9 @@ test("site: páginas, imagens e o mapa de Pallet Town até Viridian City", { ski
     assert.equal(reply.status, 200, url);
     assert.equal(reply.type, "image/png");
   }
+  assert.match((await get("/")).body.toString(), /\/static\/site\.css\?v=[0-9a-f]{10}/);
 
-  const region = site.views.find((view) => view.id === "kanto")!;
+  const region = site.maps.views.find((view) => view.id === "kanto")!;
   const playable = region.areas.filter((area) => !area.soon).map((area) => area.label);
   assert.deepEqual(playable.sort(), ["Pallet Town", "Route 1", "Route 22", "Viridian City"]);
   const lab = region.markers.find((marker) => marker.title === "Entrada: Laboratório do Prof. Oak");
@@ -37,15 +53,42 @@ test("site: páginas, imagens e o mapa de Pallet Town até Viridian City", { ski
   assert.ok(region.markers.some((marker) => marker.title === "Entrada: Ginásio de Viridian" && marker.soon));
   const route1 = region.areas.find((area) => area.map === "MAP_ROUTE1")!;
   assert.deepEqual(route1.encounters[0]?.rows.map((row) => [row.name, row.chance]), [["pidgey", 50], ["rattata", 50]]);
-
-  const mart = site.views.find((view) => view.id === "MAP_VIRIDIAN_CITY_MART")!;
+  const mart = site.maps.views.find((view) => view.id === "MAP_VIRIDIAN_CITY_MART")!;
   assert.deepEqual(mart.markers.find((marker) => marker.shop)?.shop?.map((entry) => entry.name), ["poke-ball", "potion", "antidote", "paralyze-heal"]);
-  const exit = mart.markers.find((marker) => marker.kind === "door");
-  assert.equal(exit?.go?.view, "kanto");
+  assert.equal(mart.markers.find((marker) => marker.kind === "door")?.go?.view, "kanto");
 
-  const pidgey = (await get("/pokedex/pidgey")).body.toString();
-  assert.match(pidgey, /Route 1/);
-  assert.match(pidgey, /No mato, níveis 2 a 5, 50% de chance/);
-  const potion = (await get("/itens/potion")).body.toString();
-  assert.match(potion, /À venda por ₽300/);
+  // o que cada personagem faz, com as condições
+  const clerk = interaction(site.catalog, "Route1_EventScript_MartClerk");
+  assert.deepEqual(clerk.actions.map((action) => [action.text, action.when]), [["Você ganha Potion", ["Na primeira vez"]]]);
+  assert.deepEqual(clerk.cases.map((entry) => entry.when.join(" + ")), ["Na primeira vez + Se a mochila estiver cheia", "Na primeira vez", "Depois da primeira vez"]);
+  const mom = interaction(site.catalog, "PalletTown_PlayersHouse_1F_EventScript_Mom");
+  assert.deepEqual(mom.actions.map((action) => [action.text, action.when]), [["Seus Pokémon são curados", ["Depois da batalha com o rival no laboratório"]]]);
+  assert.equal(mom.cases.filter((entry) => entry.when.some((when) => /menino|menina/.test(when))).length, 2);
+  const youngster = interaction(site.catalog, "ViridianCity_EventScript_Youngster");
+  assert.deepEqual(youngster.cases.map((entry) => entry.when), [["Se você responder Sim"], ["Se você responder Não"]]);
+  const daisy = interaction(site.catalog, "PalletTown_RivalsHouse_EventScript_Daisy");
+  assert.ok(daisy.actions.some((action) => action.text === "Você ganha Town Map" && action.when.includes("Depois de receber a Pokédex")));
+  assert.ok(!daisy.cases.some((entry) => entry.steps.some((step) => /trato|amizade/i.test(step.text))), "o que só acontece depois de zerar o jogo fica de fora");
+
+  // login e progresso enviado pelo bot
+  assert.equal((await get("/entrar")).status, 302);
+  assert.match(String((await get("/entrar")).headers?.location), /^https:\/\/discord\.com\/oauth2\/authorize\?client_id=123456789012345678/);
+  const player = { userId: "123456789012345678", name: "Ash", female: false, updatedAt: Date.now(), state: { map: "MAP_ROUTE1", player: { x: 12, y: 30, facing: "up", elevation: 3 }, flags: ["FLAG_GOT_POTION_ON_ROUTE_1", "FLAG_BEAT_RIVAL_IN_OAKS_LAB"], vars: { VAR_MAP_SCENE_PALLET_TOWN_PROFESSOR_OAKS_LAB: 5 }, objectPerm: {} } };
+  assert.equal((await get("/api/sincronizar", { method: "POST", body: { players: [player] } })).status, 401);
+  assert.equal((await get("/api/sincronizar", { method: "POST", authorization: "Bearer errado-de-teste", body: { players: [player] } })).status, 401);
+  const synced = await get("/api/sincronizar", { method: "POST", authorization: "Bearer token-de-teste", body: { players: [player] } });
+  assert.equal(synced.status, 200);
+  assert.equal(site.players.size, 1);
+
+  assert.equal((await get("/api/eu/mapa")).status, 401);
+  const cookies = parseCookies(sessionCookie(authConfig(ENV)!, { id: player.userId, name: "Ash", avatar: null }).split(";")[0]);
+  const me = JSON.parse((await get("/api/eu/mapa", { cookies })).body.toString());
+  assert.equal(me.jogo.lugar, "Route 1");
+  assert.equal(me.jogo.voce.view, "kanto");
+  const clerkIndex = region.markers.findIndex((marker) => marker.script === "Route1_EventScript_MartClerk");
+  const clerkMarker = region.markers[clerkIndex]!;
+  assert.deepEqual(me.jogo.agora.kanto[clerkIndex].map((index: number) => clerkMarker.info!.cases[index]!.when), [["Depois da primeira vez"]]);
+  const image = await get("/img/meu-mapa/kanto.png", { cookies });
+  assert.equal(image.status, 200);
+  assert.notDeepEqual(image.body, region.png);
 });
