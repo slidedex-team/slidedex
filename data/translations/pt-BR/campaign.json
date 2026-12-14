@@ -1,0 +1,786 @@
+{
+  "PalletTown_PlayersHouse_1F_Text_AllBoysLeaveOakLookingForYou": {
+    "en": "MOM: …Right.\\nAll boys leave home someday.\\lIt said so on TV.\\pOh, yes. PROF. OAK, next door, was\\nlooking for you.",
+    "pt": "Mãe: …Isso mesmo.\\nTodo garoto um dia sai de casa.\\lDisseram na TV.\\pAh, é mesmo. O Prof. Oak, aqui do lado,\\nestava procurando você."
+  },
+  "PalletTown_PlayersHouse_1F_Text_AllGirlsLeaveOakLookingForYou": {
+    "en": "MOM: …Right.\\nAll girls dream of traveling.\\lIt said so on TV.\\pOh, yes. PROF. OAK, next door, was\\nlooking for you.",
+    "pt": "Mãe: …Isso mesmo.\\nToda garota sonha em viajar.\\lDisseram na TV.\\pAh, é mesmo. O Prof. Oak, aqui do lado,\\nestava procurando você."
+  },
+  "PalletTown_PlayersHouse_1F_Text_LookingGreatTakeCare": {
+    "en": "MOM: Oh, good! You and your\\nPOKéMON are looking great.\\lTake care now!",
+    "pt": "Mãe: Que bom! Você e seus\\nPokémon estão ótimos.\\lSe cuida, viu!"
+  },
+  "PalletTown_PlayersHouse_1F_Text_MovieOnTVFourBoysOnRailroad": {
+    "en": "There's a movie on TV.\\nFour boys are walking on railroad\\ltracks.\\p…I better go, too.",
+    "pt": "Está passando um filme na TV.\\nQuatro garotos estão andando pelos\\ltrilhos de trem.\\p…Melhor eu ir também."
+  },
+  "PalletTown_PlayersHouse_1F_Text_MovieOnTVGirlOnBrickRoad": {
+    "en": "There's a movie on TV.\\nA girl with her hair in pigtails is\\lwalking up a brick road.\\p…I better go, too.",
+    "pt": "Está passando um filme na TV.\\nUma garota de maria-chiquinha está\\lcaminhando por uma estrada de tijolos.\\p…Melhor eu ir também."
+  },
+  "PalletTown_PlayersHouse_1F_Text_OopsWrongSide": {
+    "en": "Oops, wrong side…",
+    "pt": "Opa, lado errado…"
+  },
+  "PalletTown_PlayersHouse_1F_Text_YouShouldTakeQuickRest": {
+    "en": "MOM: {PLAYER}!\\nYou should take a quick rest.",
+    "pt": "Mãe: {PLAYER}!\\nVocê devia descansar um pouco."
+  },
+  "PalletTown_PlayersHouse_2F_Text_PlayedWithNES": {
+    "en": "{PLAYER} played with the NES.\\p…Okay!\\nIt's time to go!",
+    "pt": "{PLAYER} jogou no NES.\\p…Pronto!\\nHora de ir!"
+  },
+  "PalletTown_PlayersHouse_2F_Text_PressLRForHelp": {
+    "en": "It's a posted notice…\\pIf you're confused, ask for HELP!\\nPress the L or R Button!",
+    "pt": "É um aviso afixado…\\pSe tiver dúvidas, peça Ajuda!\\nAperte o botão L ou R!"
+  },
+  "PalletTown_ProfessorOaksLab_Text_AllMonTypesHaveStrongAndWeakPoints": {
+    "en": "All POKéMON types have strong and\\nweak points against others.",
+    "pt": "Todos os tipos de Pokémon têm pontos\\nfortes e fracos contra os outros."
+  },
+  "PalletTown_ProfessorOaksLab_Text_BlankEncyclopedia": {
+    "en": "It's like an encyclopedia, but the\\npages are blank.",
+    "pt": "Parece uma enciclopédia, mas as\\npáginas estão em branco."
+  },
+  "PalletTown_ProfessorOaksLab_Text_DaisyWillGroomMons": {
+    "en": "Hi, {PLAYER}. I bet you've become\\ngood friends with your POKéMON.\\pBy the way, did you know about\\nDAISY?\\pIf you show DAISY your POKéMON,\\nshe can tell how much it likes you.\\pOccasionally, she will even groom\\na POKéMON for you.\\pThis is a secret, so please don't\\ntell anyone.",
+    "pt": "Oi, {PLAYER}. Aposto que você e seus\\nPokémon já são grandes amigos.\\pAliás, você conhece a\\nDaisy?\\pSe você mostrar seu Pokémon para a Daisy,\\nela consegue dizer o quanto ele gosta de você.\\pDe vez em quando, ela até dá um trato\\nno visual de um Pokémon para você.\\pÉ segredo, então, por favor, não\\nconte para ninguém."
+  },
+  "PalletTown_ProfessorOaksLab_Text_DeliveredOaksParcel": {
+    "en": "{PLAYER} delivered OAK'S PARCEL.",
+    "pt": "{PLAYER} entregou o Oak's Parcel."
+  },
+  "PalletTown_ProfessorOaksLab_Text_EmailMessage": {
+    "en": "There's an e-mail message here.\\p…\\pFinally!\\nThe ultimate TRAINERS of the\\lPOKéMON LEAGUE are ready to\\ltake on all comers!\\pBring your best POKéMON and see\\nhow you rate as a TRAINER!\\pPOKéMON LEAGUE HQ\\nINDIGO PLATEAU\\pPROF. OAK, please visit us!\\n…",
+    "pt": "Tem uma mensagem de e-mail aqui.\\p…\\pFinalmente!\\nOs Treinadores supremos da\\lLiga Pokémon estão prontos para\\lenfrentar todos os desafiantes!\\pTraga seus melhores Pokémon e veja\\ncomo você se sai como Treinador!\\pSede da Liga Pokémon\\nIndigo Plateau\\pProf. Oak, venha nos visitar!\\n…"
+  },
+  "PalletTown_ProfessorOaksLab_Text_OakAddedNothingToPokedex": {
+    "en": "Ah, {PLAYER}!\\nHow is your POKéDEX shaping up?\\p{RIVAL} has already caught some\\nPOKéMON and added to the data.\\pSo, {PLAYER}, let's have a look at\\nyour POKéDEX.\\p…What's the matter?\\nYou've added no new data at all.\\pI'll give you these, so do try a\\nlittle harder.",
+    "pt": "Ah, {PLAYER}!\\nComo está a sua Pokédex?\\p{RIVAL} já capturou alguns\\nPokémon e acrescentou aos dados.\\pEntão, {PLAYER}, vamos dar uma olhada\\nna sua Pokédex.\\p…Qual é o problema?\\nVocê não acrescentou nenhum dado novo.\\pVou te dar isto, então se esforce\\num pouco mais."
+  },
+  "PalletTown_ProfessorOaksLab_Text_OakBattleMonForItToGrow": {
+    "en": "OAK: {PLAYER}, raise your young\\nPOKéMON by making it battle.\\pIt has to battle for it to grow.",
+    "pt": "Oak: {PLAYER}, crie seu jovem\\nPokémon fazendo-o batalhar.\\pEle precisa batalhar para crescer."
+  },
+  "PalletTown_ProfessorOaksLab_Text_OakBePatientRival": {
+    "en": "OAK: Be patient, {RIVAL}.\\nYou can have one, too!",
+    "pt": "Oak: Tenha paciência, {RIVAL}.\\nVocê também pode escolher um!"
+  },
+  "PalletTown_ProfessorOaksLab_Text_OakCanReachNextTownWithMon": {
+    "en": "OAK: If a wild POKéMON appears,\\nyour POKéMON can battle it.\\pWith it at your side, you should be\\nable to reach the next town.",
+    "pt": "Oak: Se um Pokémon selvagem aparecer,\\nseu Pokémon pode batalhar contra ele.\\pCom ele ao seu lado, você deve\\nconseguir chegar à próxima cidade."
+  },
+  "PalletTown_ProfessorOaksLab_Text_OakCatchMonsForDataTakeThese": {
+    "en": "OAK: You can't get detailed data\\non POKéMON by just seeing them.\\pYou must catch them to obtain\\ncomplete data.\\pSo, here are some tools for\\ncatching wild POKéMON.",
+    "pt": "Oak: Não dá para obter dados detalhados\\nsobre os Pokémon só de vê-los.\\pVocê precisa capturá-los para obter\\ndados completos.\\pEntão, aqui estão algumas ferramentas para\\ncapturar Pokémon selvagens."
+  },
+  "PalletTown_ProfessorOaksLab_Text_OakChoosingBulbasaur": {
+    "en": "I see! BULBASAUR is your choice.\\nIt's very easy to raise.\\pSo, {PLAYER}, you want to go with\\nthe GRASS POKéMON BULBASAUR?",
+    "pt": "Entendo! Bulbasaur é a sua escolha.\\nÉ muito fácil de criar.\\pEntão, {PLAYER}, você quer ficar com\\no Pokémon de Planta Bulbasaur?"
+  },
+  "PalletTown_ProfessorOaksLab_Text_OakChoosingCharmander": {
+    "en": "Ah! CHARMANDER is your choice.\\nYou should raise it patiently.\\pSo, {PLAYER}, you're claiming the\\nFIRE POKéMON CHARMANDER?",
+    "pt": "Ah! Charmander é a sua escolha.\\nCrie-o com paciência.\\pEntão, {PLAYER}, você vai ficar com o\\nPokémon de Fogo Charmander?"
+  },
+  "PalletTown_ProfessorOaksLab_Text_OakChoosingSquirtle": {
+    "en": "Hm! SQUIRTLE is your choice.\\nIt's one worth raising.\\pSo, {PLAYER}, you've decided on the\\nWATER POKéMON SQUIRTLE?",
+    "pt": "Hum! Squirtle é a sua escolha.\\nVale a pena criá-lo.\\pEntão, {PLAYER}, você decidiu pelo\\nPokémon de Água Squirtle?"
+  },
+  "PalletTown_ProfessorOaksLab_Text_OakComeSeeMeSometime": {
+    "en": "OAK: Come see me sometime.\\pAfter all, I want to know how your\\nPOKéDEX is coming along.",
+    "pt": "Oak: Venha me visitar de vez em quando.\\pAfinal, quero saber como está indo\\na sua Pokédex."
+  },
+  "PalletTown_ProfessorOaksLab_Text_OakCompleteMonGuideWasMyDream": {
+    "en": "To make a complete guide on all\\nthe POKéMON in the world…\\pThat was my dream!\\pBut, I'm too old.\\nI can't get the job done.\\pSo, I want you two to fulfill my\\ndream for me.\\pGet moving, you two.\\pThis is a great undertaking in\\nPOKéMON history!",
+    "pt": "Criar um guia completo de todos\\nos Pokémon do mundo…\\pEsse era o meu sonho!\\pMas estou velho demais.\\nNão consigo dar conta do trabalho.\\pPor isso, quero que vocês dois realizem\\nesse sonho por mim.\\pMãos à obra, vocês dois.\\pEsta é uma grande empreitada na\\nhistória dos Pokémon!"
+  },
+  "PalletTown_ProfessorOaksLab_Text_OakCustomBallIOrdered": {
+    "en": "Ah! \\nIt's the custom POKé BALL!\\pI had it on order.\\nThank you!",
+    "pt": "Ah! \\nÉ a Poké Ball personalizada!\\pEu tinha encomendado.\\nObrigado!"
+  },
+  "PalletTown_ProfessorOaksLab_Text_OakExplainCatching": {
+    "en": "When a wild POKéMON appears,\\nit's fair game.\\pJust throw a POKé BALL at it and\\ntry to catch it!\\pThis won't always work, however.\\pA healthy POKéMON can escape.\\nYou have to be lucky!",
+    "pt": "Quando um Pokémon selvagem aparece,\\nele está liberado para captura.\\pÉ só jogar uma Poké Ball nele e\\ntentar capturá-lo!\\pMas isso nem sempre funciona.\\pUm Pokémon saudável pode escapar.\\nÉ preciso ter sorte!"
+  },
+  "PalletTown_ProfessorOaksLab_Text_OakFavorToAskYouPlayer": {
+    "en": "Ah, now this is excellent!\\p{PLAYER}, I have another important\\nfavor to ask of you.\\pI need you to listen closely.",
+    "pt": "Ah, isto é excelente!\\p{PLAYER}, tenho outro favor importante\\npara lhe pedir.\\pPreciso que você ouça com atenção."
+  },
+  "PalletTown_ProfessorOaksLab_Text_OakHaveRequestForYouTwo": {
+    "en": "OAK: Oh, right!\\nI have a request for you two.",
+    "pt": "Oak: Ah, é mesmo!\\nTenho um pedido para vocês dois."
+  },
+  "PalletTown_ProfessorOaksLab_Text_OakHaveSomethingForMe": {
+    "en": "OAK: Oh, {PLAYER}!\\nHow is my old POKéMON?\\pWell, it seems to be growing more\\nattached to you.\\pYou must be talented as a POKéMON\\nTRAINER.\\pWhat's that?\\nYou have something for me?",
+    "pt": "Oak: Ah, {PLAYER}!\\nComo vai o meu velho Pokémon?\\pBem, parece que ele está cada vez mais\\napegado a você.\\pVocê deve ter talento como Treinador\\nPokémon.\\pO que é isso?\\nVocê tem algo para mim?"
+  },
+  "PalletTown_ProfessorOaksLab_Text_OakHeyDontGoAwayYet": {
+    "en": "OAK: Hey!\\nDon't go away yet!",
+    "pt": "Oak: Ei!\\nNão vá embora ainda!"
+  },
+  "PalletTown_ProfessorOaksLab_Text_OakIsAuthorityOnMons": {
+    "en": "PROF. OAK may not look like much,\\nbut he's the authority on POKéMON.\\pMany POKéMON TRAINERS hold him in\\nhigh regard.",
+    "pt": "O Prof. Oak pode não parecer grande coisa,\\nmas ele é a maior autoridade em Pokémon.\\pMuitos Treinadores Pokémon têm\\ngrande respeito por ele."
+  },
+  "PalletTown_ProfessorOaksLab_Text_OakIsGoingToHaveRadioShow": {
+    "en": "PROF. OAK is going to have his own\\nradio show soon.\\pThe program will be called PROF.\\nOAK's POKéMON SEMINAR.",
+    "pt": "O Prof. Oak vai ter seu próprio\\nprograma de rádio em breve.\\pO programa vai se chamar Seminário\\nPokémon do Prof. Oak."
+  },
+  "PalletTown_ProfessorOaksLab_Text_OakMonsAroundWorldWait": {
+    "en": "POKéMON around the world wait for\\nyou, {PLAYER}!",
+    "pt": "Pokémon do mundo inteiro esperam por\\nvocê, {PLAYER}!"
+  },
+  "PalletTown_ProfessorOaksLab_Text_OakMustReallyWorkToFillPokedex": {
+    "en": "Now, {PLAYER} and {RIVAL}!\\pThis time, you really must work\\ntowards filling your POKéDEXES.\\pI urge you to make them the best\\nand the most complete of all time!\\pTruly, this is a monumentally great\\nundertaking in POKéMON history!",
+    "pt": "Agora, {PLAYER} e {RIVAL}!\\pDesta vez, vocês precisam mesmo se esforçar\\npara completar suas Pokédex.\\pPeço que as tornem as melhores\\ne mais completas de todos os tempos!\\pRealmente, esta é uma empreitada monumental\\nna história dos Pokémon!"
+  },
+  "PalletTown_ProfessorOaksLab_Text_OakNeedYourHelpTooNeedToSeePokedexes": {
+    "en": "OAK: I know, I know.\\nOf course I need your help, too.\\pNow, I need to see both your\\nPOKéDEXES.",
+    "pt": "Oak: Eu sei, eu sei.\\nÉ claro que preciso da sua ajuda também.\\pAgora, preciso ver as Pokédex\\nde vocês dois."
+  },
+  "PalletTown_ProfessorOaksLab_Text_OakNowTheseUnitsCanRecordMoreData": {
+    "en": "… … …  … … …\\p… … …  … … …\\p…And that's done!\\pNow these units can record data on\\na lot more POKéMON.",
+    "pt": "… … …  … … …\\p… … …  … … …\\p…E pronto!\\pAgora estes aparelhos podem registrar dados\\nde muito mais Pokémon."
+  },
+  "PalletTown_ProfessorOaksLab_Text_OakPokedexOnDesk": {
+    "en": "On the desk there is my invention,\\nthe POKéDEX!\\pIt automatically records data on\\nPOKéMON you've seen or caught.\\pIt's a high-tech encyclopedia!",
+    "pt": "Em cima da mesa está a minha invenção,\\na Pokédex!\\pEla registra automaticamente os dados dos\\nPokémon que você viu ou capturou.\\pÉ uma enciclopédia de alta tecnologia!"
+  },
+  "PalletTown_ProfessorOaksLab_Text_OakSightingsOfRareMons": {
+    "en": "Recently, there have been sightings\\nof many rare POKéMON species.\\pI'm talking about POKéMON that\\nhave never been seen in KANTO.\\pI would love to go see things for\\nmyself, but I'm much too old.\\pSince I can't do it, {PLAYER}, I'd\\nlike you to go in my place.",
+    "pt": "Recentemente, houve aparições\\nde muitas espécies raras de Pokémon.\\pEstou falando de Pokémon que\\nnunca foram vistos em Kanto.\\pEu adoraria ir ver com meus próprios\\nolhos, mas estou velho demais.\\pComo não posso ir, {PLAYER}, gostaria\\nque você fosse no meu lugar."
+  },
+  "PalletTown_ProfessorOaksLab_Text_OakTakeTheseWithYou": {
+    "en": "OAK: {PLAYER} and {RIVAL}.\\nTake these with you.",
+    "pt": "Oak: {PLAYER} e {RIVAL}.\\nLevem isto com vocês."
+  },
+  "PalletTown_ProfessorOaksLab_Text_OakThisMonIsEnergetic": {
+    "en": "This POKéMON is really quite\\nenergetic!",
+    "pt": "Este Pokémon é mesmo bem\\nenérgico!"
+  },
+  "PalletTown_ProfessorOaksLab_Text_OakThreeMonsChooseOne": {
+    "en": "OAK: {RIVAL}?\\nLet me think…\\pOh, that's right, I told you to\\ncome! Just wait!\\pHere, {PLAYER}.\\pThere are three POKéMON here.\\pHaha!\\pThe POKéMON are held inside\\nthese POKé BALLS.\\pWhen I was young, I was a serious\\nPOKéMON TRAINER.\\pBut now, in my old age, I have\\nonly these three left.\\pYou can have one.\\nGo on, choose!",
+    "pt": "Oak: {RIVAL}?\\nDeixe-me pensar…\\pAh, é verdade, eu pedi para você\\nvir! Espere só um pouco!\\pAqui, {PLAYER}.\\pHá três Pokémon aqui.\\pHaha!\\pOs Pokémon estão guardados dentro\\ndestas Poké Balls.\\pQuando eu era jovem, era um Treinador\\nPokémon dedicado.\\pMas agora, na minha velhice, só me\\nrestam estes três.\\pVocê pode ficar com um.\\nVamos, escolha!"
+  },
+  "PalletTown_ProfessorOaksLab_Text_OakTookBothPokedexUnits": {
+    "en": "PROF. OAK took both POKéDEX\\nunits.",
+    "pt": "O Prof. Oak pegou as duas\\nPokédex."
+  },
+  "PalletTown_ProfessorOaksLab_Text_OakWhichOneWillYouChoose": {
+    "en": "OAK: Now, {PLAYER}.\\pInside those three POKé BALLS are\\nPOKéMON.\\pWhich one will you choose for\\nyourself?",
+    "pt": "Oak: Agora, {PLAYER}.\\pDentro daquelas três Poké Balls há\\nPokémon.\\pQual deles você vai escolher\\npara você?"
+  },
+  "PalletTown_ProfessorOaksLab_Text_OaksLastMon": {
+    "en": "That's PROF. OAK's last POKéMON.",
+    "pt": "É o último Pokémon do Prof. Oak."
+  },
+  "PalletTown_ProfessorOaksLab_Text_PlayersPokedexWasUpgraded": {
+    "en": "{PLAYER}'s POKéDEX was upgraded!",
+    "pt": "A Pokédex de {PLAYER} foi atualizada!"
+  },
+  "PalletTown_ProfessorOaksLab_Text_PressStartToOpenMenu": {
+    "en": "Press START to open the MENU!",
+    "pt": "Aperte START para abrir o menu!"
+  },
+  "PalletTown_ProfessorOaksLab_Text_ReceivedFivePokeBalls": {
+    "en": "{PLAYER} received five POKé BALLS.",
+    "pt": "{PLAYER} recebeu cinco Poké Balls."
+  },
+  "PalletTown_ProfessorOaksLab_Text_ReceivedMonFromOak": {
+    "en": "{PLAYER} received the {STR_VAR_1}\\nfrom PROF. OAK!",
+    "pt": "{PLAYER} recebeu o {STR_VAR_1}\\ndo Prof. Oak!"
+  },
+  "PalletTown_ProfessorOaksLab_Text_ReceivedPokedexFromOak": {
+    "en": "{PLAYER} received the POKéDEX\\nfrom PROF. OAK.",
+    "pt": "{PLAYER} recebeu a Pokédex\\ndo Prof. Oak."
+  },
+  "PalletTown_ProfessorOaksLab_Text_RivalDefeat": {
+    "en": "WHAT?\\nUnbelievable!\\lI picked the wrong POKéMON!",
+    "pt": "O QUÊ?\\nInacreditável!\\lEu escolhi o Pokémon errado!"
+  },
+  "PalletTown_ProfessorOaksLab_Text_RivalFedUpWithWaiting": {
+    "en": "{RIVAL}: Gramps!\\nI'm fed up with waiting!",
+    "pt": "{RIVAL}: Vovô!\\nCansei de esperar!"
+  },
+  "PalletTown_ProfessorOaksLab_Text_RivalGoChoosePlayer": {
+    "en": "{RIVAL}: Heh, I don't need to be\\ngreedy like you. I'm mature!\\pGo ahead and choose, {PLAYER}!",
+    "pt": "{RIVAL}: Heh, não preciso ser\\nganancioso como você. Eu sou maduro!\\pPode escolher, {PLAYER}!"
+  },
+  "PalletTown_ProfessorOaksLab_Text_RivalGoToughenMyMon": {
+    "en": "{RIVAL}: Okay! I'll make my\\nPOKéMON battle to toughen it up!\\p{PLAYER}! Gramps!\\nSmell you later!",
+    "pt": "{RIVAL}: Beleza! Vou fazer meu\\nPokémon batalhar para ficar mais forte!\\p{PLAYER}! Vovô!\\nAté mais, perdedores!"
+  },
+  "PalletTown_ProfessorOaksLab_Text_RivalGramps": {
+    "en": "{RIVAL}: Gramps!",
+    "pt": "{RIVAL}: Vovô!"
+  },
+  "PalletTown_ProfessorOaksLab_Text_RivalGrampsIsntAround": {
+    "en": "{RIVAL}: What, it's only {PLAYER}?\\nGramps isn't around.",
+    "pt": "{RIVAL}: Ah, é só você, {PLAYER}?\\nO vovô não está."
+  },
+  "PalletTown_ProfessorOaksLab_Text_RivalIllCompleteThePokedex": {
+    "en": "{RIVAL}: Gramps, calm down.\\nDon't get so excited.\\pI'll get the POKéDEX completed,\\ndon't you worry about a thing.\\pI think I'll try looking around\\nONE ISLAND first…\\pAnyways, I'm outta here!",
+    "pt": "{RIVAL}: Vovô, calma.\\nNão fica tão empolgado.\\pEu vou completar a Pokédex,\\nnão se preocupe com nada.\\pAcho que vou começar dando uma olhada\\nem One Island…\\pEnfim, fui!"
+  },
+  "PalletTown_ProfessorOaksLab_Text_RivalIllTakeThisOneThen": {
+    "en": "{RIVAL}: I'll take this one, then!",
+    "pt": "{RIVAL}: Então eu fico com este!"
+  },
+  "PalletTown_ProfessorOaksLab_Text_RivalJustLetMeHandleEverything": {
+    "en": "{RIVAL}: Hey, I heard that!\\pGramps, what's with favoring\\n{PLAYER} over me all the time?\\pI went and collected more POKéMON,\\nand faster, too.\\pYou should just let me handle\\neverything.",
+    "pt": "{RIVAL}: Ei, eu ouvi isso!\\pVovô, por que você sempre prefere\\n{PLAYER} a mim?\\pEu juntei mais Pokémon,\\ne mais rápido também.\\pVocê devia deixar tudo\\ncomigo."
+  },
+  "PalletTown_ProfessorOaksLab_Text_RivalLeaveItToMeGramps": {
+    "en": "{RIVAL}: All right, Gramps!\\nLeave it all to me!",
+    "pt": "{RIVAL}: Pode deixar, vovô!\\nDeixa tudo comigo!"
+  },
+  "PalletTown_ProfessorOaksLab_Text_RivalLetsCheckOutMons": {
+    "en": "{RIVAL}: Wait, {PLAYER}!\\nLet's check out our POKéMON!\\pCome on, I'll take you on!",
+    "pt": "{RIVAL}: Espera, {PLAYER}!\\nVamos testar nossos Pokémon!\\pVem, eu enfrento você!"
+  },
+  "PalletTown_ProfessorOaksLab_Text_RivalMyMonLooksTougher": {
+    "en": "{RIVAL}: My POKéMON looks a lot\\ntougher than yours.",
+    "pt": "{RIVAL}: Meu Pokémon parece bem\\nmais forte que o seu."
+  },
+  "PalletTown_ProfessorOaksLab_Text_RivalNoFairWhatAboutMe": {
+    "en": "{RIVAL}: Hey! Gramps! No fair!\\nWhat about me?",
+    "pt": "{RIVAL}: Ei! Vovô! Não é justo!\\nE eu?"
+  },
+  "PalletTown_ProfessorOaksLab_Text_RivalReceivedMonFromOak": {
+    "en": "{RIVAL} received the {STR_VAR_1}\\nfrom PROF. OAK!",
+    "pt": "{RIVAL} recebeu o {STR_VAR_1}\\ndo Prof. Oak!"
+  },
+  "PalletTown_ProfessorOaksLab_Text_RivalTellSisNotToGiveYouMap": {
+    "en": "{PLAYER}, I hate to say it, but you\\nwon't be necessary for this.\\pI know! I'll borrow a TOWN MAP\\nfrom my sis!\\pI'll tell her not to lend you one,\\n{PLAYER}! Hahaha!\\pDon't bother coming around to\\nmy place after this!",
+    "pt": "{PLAYER}, odeio dizer isso, mas você\\nnão vai fazer falta nisso.\\pJá sei! Vou pegar um Town Map\\nemprestado com a minha irmã!\\pVou dizer pra ela não emprestar um pra você,\\n{PLAYER}! Hahaha!\\pNem precisa passar lá em casa\\ndepois disso!"
+  },
+  "PalletTown_ProfessorOaksLab_Text_RivalWhatDidYouCallMeFor": {
+    "en": "{RIVAL}: I almost forgot!\\nWhat did you call me for?",
+    "pt": "{RIVAL}: Quase esqueci!\\nPra que você me chamou?"
+  },
+  "PalletTown_ProfessorOaksLab_Text_SaveOptionInMenu": {
+    "en": "The SAVE option is on the MENU.\\nUse it regularly.",
+    "pt": "A opção Salvar fica no menu.\\nUse-a com frequência."
+  },
+  "PalletTown_ProfessorOaksLab_Text_StudyAsOaksAide": {
+    "en": "I study POKéMON as PROF. OAK's\\nAIDE.",
+    "pt": "Eu estudo Pokémon como assistente\\ndo Prof. Oak."
+  },
+  "PalletTown_ProfessorOaksLab_Text_ThoseArePokeBalls": {
+    "en": "Those are POKé BALLS.\\nThey contain POKéMON!",
+    "pt": "Aquelas são Poké Balls.\\nTem Pokémon dentro delas!"
+  },
+  "PalletTown_RivalsHouse_Text_CantGroomAnEgg": {
+    "en": "Oh, sorry. I honestly can't\\ngroom an EGG.",
+    "pt": "Ah, desculpe. Sinceramente, não dá para\\ndar um trato num ovo."
+  },
+  "PalletTown_RivalsHouse_Text_CouldntLoveYouMore": {
+    "en": "It couldn't possibly love you\\nany more than it does now.\\pYour POKéMON is happy beyond\\nwords.",
+    "pt": "Não tem como ele gostar mais de você\\ndo que já gosta.\\pSeu Pokémon está tão feliz que nem\\ndá para descrever."
+  },
+  "PalletTown_RivalsHouse_Text_DontHaveSpaceForThis": {
+    "en": "You don't have space for this in\\nyour BAG.",
+    "pt": "Você não tem espaço para isto na\\nsua Mochila."
+  },
+  "PalletTown_RivalsHouse_Text_DontLikeWayItGlaresAtYou": {
+    "en": "{PLAYER}, I don't like the way it\\nglares at you.\\pCould you try being a little nicer\\nto it?",
+    "pt": "{PLAYER}, não gosto do jeito que ele\\nolha feio para você.\\pVocê pode tentar ser um pouco mais\\ngentil com ele?"
+  },
+  "PalletTown_RivalsHouse_Text_DontNeedAnyGrooming": {
+    "en": "You don't need any grooming done?\\nOkay, we'll just have tea.",
+    "pt": "Não quer que eu dê um trato em nenhum?\\nTudo bem, vamos só tomar chá."
+  },
+  "PalletTown_RivalsHouse_Text_ErrandForGrandpaThisWillHelp": {
+    "en": "Grandpa asked you to run an\\nerrand?\\pGee, that's lazy of him.\\nHere, this will help you.",
+    "pt": "O vovô pediu para você fazer um\\nfavor?\\pPuxa, que preguiça dele.\\nTome, isto vai te ajudar."
+  },
+  "PalletTown_RivalsHouse_Text_ExplainTownMap": {
+    "en": "You can use the TOWN MAP to find\\nout where you are, or check the\\lnames of places.",
+    "pt": "Você pode usar o Town Map para descobrir\\nonde está ou ver os\\lnomes dos lugares."
+  },
+  "PalletTown_RivalsHouse_Text_GroomWhichOne": {
+    "en": "Which one should I groom?",
+    "pt": "Em qual deles eu dou um trato?"
+  },
+  "PalletTown_RivalsHouse_Text_HeardYouBattledRival": {
+    "en": "DAISY: {PLAYER}, I heard you had\\na battle against {RIVAL}.\\pI wish I'd seen that!",
+    "pt": "Daisy: {PLAYER}, ouvi dizer que você\\nbatalhou contra o {RIVAL}.\\pQueria ter visto isso!"
+  },
+  "PalletTown_RivalsHouse_Text_HiBrothersAtLab": {
+    "en": "DAISY: Hi, {PLAYER}!\\pMy brother, {RIVAL}, is out at\\nGrandpa's LAB.",
+    "pt": "Daisy: Oi, {PLAYER}!\\pMeu irmão, {RIVAL}, está no\\nLaboratório do vovô."
+  },
+  "PalletTown_RivalsHouse_Text_ItLooksVeryHappy": {
+    "en": "It looks very happy.\\pI wish {RIVAL} could see this and\\nlearn something from it.",
+    "pt": "Ele parece muito feliz.\\pQueria que o {RIVAL} visse isto e\\naprendesse alguma coisa."
+  },
+  "PalletTown_RivalsHouse_Text_ItsBigMapOfKanto": {
+    "en": "It's a big map of the KANTO region.\\nNow this would be useful!",
+    "pt": "É um grande mapa da região de Kanto.\\nIsso seria bem útil!"
+  },
+  "PalletTown_RivalsHouse_Text_ItsQuiteFriendly": {
+    "en": "It's quite friendly with you.\\nKeep being good to it!",
+    "pt": "Ele é bem amigável com você.\\nContinue tratando-o bem!"
+  },
+  "PalletTown_RivalsHouse_Text_ItsWarmingUpToYou": {
+    "en": "It's warming up to you.\\nTrust must be growing between you.",
+    "pt": "Ele está se apegando a você.\\nA confiança entre vocês deve estar crescendo."
+  },
+  "PalletTown_RivalsHouse_Text_LikeMeToGroomMon": {
+    "en": "DAISY: Hi, {PLAYER}!\\nGood timing.\\pI'm about to have some tea.\\nWould you like to join me?\\pOh, but look.\\nYour POKéMON are a little dirty.\\pWould you like me to groom one?",
+    "pt": "Daisy: Oi, {PLAYER}!\\nChegou na hora certa.\\pEu ia tomar um chá agora.\\nQuer me acompanhar?\\pAh, mas olhe só.\\nSeus Pokémon estão um pouco sujos.\\pQuer que eu dê um trato em um deles?"
+  },
+  "PalletTown_RivalsHouse_Text_LookingNiceInNoTime": {
+    "en": "DAISY: Okay, I'll get it looking\\nnice in no time.",
+    "pt": "Daisy: Certo, vou deixá-lo bonito\\nrapidinho."
+  },
+  "PalletTown_RivalsHouse_Text_LovelyAndSweetClefairy": {
+    "en": "“The lovely and sweet\\nCLEFAIRY”",
+    "pt": "\"A adorável e doce\\nClefairy\""
+  },
+  "PalletTown_RivalsHouse_Text_MayISeeFirstMon": {
+    "en": "DAISY: Your POKéMON grow to love\\nyou if you raise them with love.\\pFor example, {PLAYER}, may I see\\nyour first POKéMON?",
+    "pt": "Daisy: Seus Pokémon passam a amar\\nvocê se você os criar com amor.\\pPor exemplo, {PLAYER}, posso ver\\no seu primeiro Pokémon?"
+  },
+  "PalletTown_RivalsHouse_Text_NotFamiliarWithYouYet": {
+    "en": "It's not quite familiar with you\\nyet.\\pPOKéMON are all quite wary when\\nyou first get them.",
+    "pt": "Ele ainda não está bem acostumado\\ncom você.\\pTodo Pokémon fica bem desconfiado\\nlogo que você o pega."
+  },
+  "PalletTown_RivalsHouse_Text_PleaseGiveMonsRest": {
+    "en": "DAISY: Just like people, POKéMON\\nare living things.\\pWhen they get tired, please give\\nthem a rest.",
+    "pt": "Daisy: Assim como as pessoas, os Pokémon\\nsão seres vivos.\\pQuando eles ficarem cansados, deixe que\\ndescansem."
+  },
+  "PalletTown_RivalsHouse_Text_ReceivedTownMapFromDaisy": {
+    "en": "{PLAYER} received a TOWN MAP\\nfrom DAISY.",
+    "pt": "{PLAYER} recebeu um Town Map\\nda Daisy."
+  },
+  "PalletTown_RivalsHouse_Text_ShelvesCrammedFullOfBooks": {
+    "en": "The shelves are crammed full of\\nbooks on POKéMON.",
+    "pt": "As estantes estão abarrotadas de\\nlivros sobre Pokémon."
+  },
+  "PalletTown_RivalsHouse_Text_WhyWouldMonHateYouSoMuch": {
+    "en": "…Um, it's not easy for me to say\\nthis, but…\\pIs there some reason why your\\nPOKéMON would hate you so much?",
+    "pt": "…Hum, não é fácil para mim dizer\\nisto, mas…\\pExiste algum motivo para o seu\\nPokémon odiar tanto você?"
+  },
+  "PalletTown_Text_CanStoreItemsAndMonsInPC": {
+    "en": "Technology is incredible!\\pYou can now store and recall items\\nand POKéMON as data via PC.",
+    "pt": "A tecnologia é incrível!\\pAgora dá para guardar e recuperar itens\\ne Pokémon como dados pelo PC."
+  },
+  "PalletTown_Text_CaughtXImpressiveFollowMe": {
+    "en": "You've caught… {STR_VAR_2}!?\\nNow, this is impressive!\\pThere's something I wanted to ask\\nof you, {PLAYER}.\\pCome.\\nFollow me.",
+    "pt": "Você capturou… {STR_VAR_2}!?\\nIsto é impressionante!\\pTem uma coisa que eu queria\\nlhe pedir, {PLAYER}.\\pVenha.\\nSiga-me."
+  },
+  "PalletTown_Text_CaughtXPuttingInHonestEffort": {
+    "en": "You've caught {STR_VAR_2}…\\pHm, it looks as if you're putting\\nin an honest effort.\\pWhen you manage to fill it some\\nmore, come show me, please.",
+    "pt": "Você capturou {STR_VAR_2}…\\pHum, parece que você está se\\nesforçando de verdade.\\pQuando conseguir preenchê-la um pouco\\nmais, venha me mostrar, por favor."
+  },
+  "PalletTown_Text_HmmIsThatRight": {
+    "en": "Hmm…\\nIs that right…",
+    "pt": "Hum…\\nSerá mesmo…"
+  },
+  "PalletTown_Text_LookCopiedTrainerTipsSign": {
+    "en": "Look, look!\\pI copied what it said on one of\\nthose TRAINER TIPS signs!",
+    "pt": "Olha, olha!\\pEu copiei o que estava escrito numa\\ndaquelas placas de Dicas de Treinador!"
+  },
+  "PalletTown_Text_OakDontGoOut": {
+    "en": "OAK: Hey! Wait!\\nDon't go out!",
+    "pt": "Oak: Ei! Espere!\\nNão saia!"
+  },
+  "PalletTown_Text_OakGrassUnsafeNeedMon": {
+    "en": "OAK: It's unsafe!\\nWild POKéMON live in tall grass!\\pYou need your own POKéMON for\\nyour protection.\\pI know!\\nHere, come with me!",
+    "pt": "Oak: É perigoso!\\nPokémon selvagens vivem no mato alto!\\pVocê precisa de um Pokémon seu para\\nse proteger.\\pJá sei!\\nVenha comigo!"
+  },
+  "PalletTown_Text_OakLetMeSeePokedex": {
+    "en": "OAK: Ah, {PLAYER}!\\nYou're back, are you?\\pHow much have you filled in your\\nPOKéDEX?\\pMay I see it?\\pLet's see…",
+    "pt": "Oak: Ah, {PLAYER}!\\nVoltou, é?\\pQuanto você já preencheu da sua\\nPokédex?\\pPosso ver?\\pVejamos…"
+  },
+  "PalletTown_Text_OakPokemonResearchLab": {
+    "en": "OAK POKéMON RESEARCH LAB",
+    "pt": "Laboratório de Pesquisa Pokémon Oak"
+  },
+  "PalletTown_Text_OakYouEnjoyingTraveling": {
+    "en": "OAK: Ah, {PLAYER}!\\nYou seem to be enjoying traveling.\\pKnowing you, {PLAYER}, I can easily\\nimagine you going out to even more\\lexotic locales.\\pGood for you, good for you.\\nHohoho.",
+    "pt": "Oak: Ah, {PLAYER}!\\nParece que você está gostando de viajar.\\pConhecendo você, {PLAYER}, consigo facilmente\\nimaginar você indo a lugares ainda mais\\lexóticos.\\pMuito bem, muito bem.\\nHohoho."
+  },
+  "PalletTown_Text_OhLookLook": {
+    "en": "Oh!\\nLook, look!",
+    "pt": "Ah!\\nOlha, olha!"
+  },
+  "PalletTown_Text_PlayersHouse": {
+    "en": "{PLAYER}'s house",
+    "pt": "Casa de {PLAYER}"
+  },
+  "PalletTown_Text_PressStartToOpenMenu": {
+    "en": "TRAINER TIPS\\pPress START to open the MENU!",
+    "pt": "Dicas de Treinador\\pAperte START para abrir o menu!"
+  },
+  "PalletTown_Text_PressStartToOpenMenuCopy": {
+    "en": "TRAINER TIPS!\\pPress START to open the MENU!",
+    "pt": "Dicas de Treinador!\\pAperte START para abrir o menu!"
+  },
+  "PalletTown_Text_RaisingMonsToo": {
+    "en": "I'm raising POKéMON, too.\\pWhen they get strong, they can\\nprotect me.",
+    "pt": "Eu também crio Pokémon.\\pQuando eles ficarem fortes, vão poder\\nme proteger."
+  },
+  "PalletTown_Text_ReadItReadIt": {
+    "en": "Read it, read it!",
+    "pt": "Lê, lê!"
+  },
+  "PalletTown_Text_RivalsHouse": {
+    "en": "{RIVAL}'s house",
+    "pt": "Casa de {RIVAL}"
+  },
+  "PalletTown_Text_SignsAreUsefulArentThey": {
+    "en": "Signs are useful, aren't they?",
+    "pt": "As placas são úteis, não são?"
+  },
+  "PalletTown_Text_TownSign": {
+    "en": "PALLET TOWN\\nShades of your journey await!",
+    "pt": "Pallet Town\\nAs cores da sua jornada esperam por você!"
+  },
+  "PokedexRating_Text_HowIsPokedexComingAlong": {
+    "en": "OAK: Good to see you!\\nHow is your POKéDEX coming along?\\pHere, let me take a look.",
+    "pt": "Oak: Que bom ver você!\\nComo vai a sua Pokédex?\\pAqui, deixe-me dar uma olhada."
+  },
+  "PokedexRating_Text_LookForwardToFilledNationalDex": {
+    "en": "I'll be looking forward to seeing\\nyou fill the NATIONAL POKéDEX!",
+    "pt": "Vou ficar ansioso para ver você\\ncompletar a Pokédex Nacional!"
+  },
+  "PokedexRating_Text_LoveSeeingYourPokedex": {
+    "en": "OAK: Ah, welcome!\\pTell me, how is your POKéDEX\\ncoming along?\\pWahaha!\\pActually, I know how it is, but I\\nlove seeing it anyway!\\pLet's see…",
+    "pt": "Oak: Ah, que bom que veio!\\pDiga, como está indo a sua\\nPokédex?\\pWahaha!\\pNa verdade, eu sei como está, mas\\nadoro vê-la mesmo assim!\\pVejamos…"
+  },
+  "PokedexRating_Text_NationalDexSeenXOwnedY": {
+    "en": "And your NATIONAL POKéDEX is:\\p{STR_VAR_1} POKéMON seen and\\n{STR_VAR_2} POKéMON owned.",
+    "pt": "E a sua Pokédex Nacional tem:\\p{STR_VAR_1} Pokémon vistos e\\n{STR_VAR_2} Pokémon capturados."
+  },
+  "PokedexRating_Text_SeenXOwnedY": {
+    "en": "The amount of progress you've made\\non your POKéDEX is:\\p{STR_VAR_1} POKéMON seen and\\n{STR_VAR_2} POKéMON owned.\\p{FONT_NORMAL}PROF. OAK's rating:",
+    "pt": "O seu progresso na\\nPokédex é:\\p{STR_VAR_1} Pokémon vistos e\\n{STR_VAR_2} Pokémon capturados.\\p{FONT_NORMAL}Avaliação do Prof. Oak:"
+  },
+  "PokedexRating_Text_ThankYouMadeDreamReality": {
+    "en": "Thank you, {PLAYER}!\\nSincerely, thank you!\\lYou've made my dream a reality!",
+    "pt": "Obrigado, {PLAYER}!\\nDo fundo do coração, obrigado!\\lVocê tornou o meu sonho realidade!"
+  },
+  "PokedexRating_Text_Wroooaaarrr": {
+    "en": "Wroooooooaaaaaarrrr!",
+    "pt": "Wroooooooaaaaaarrrr!"
+  },
+  "PokedexRating_Text_YouveCompletedDex": {
+    "en": "Finally…\\pYou've finally completed the\\nPOKéDEX!\\pIt's magnificent!\\nTruly, this is a fantastic feat!",
+    "pt": "Finalmente…\\pVocê finalmente completou a\\nPokédex!\\pÉ magnífico!\\nRealmente, é uma conquista fantástica!"
+  },
+  "PokemonJournal_Text_SpecialFeatureProfOak": {
+    "en": "POKéMON JOURNAL\\pSpecial Feature: PROF. OAK,\\nthe POKéMON Researcher!\\pPROF. OAK reportedly lives with his\\ngrandchildren DAISY and {RIVAL}.",
+    "pt": "Pokémon Journal\\pMatéria especial: Prof. Oak,\\no pesquisador Pokémon!\\pDizem que o Prof. Oak mora com\\nos netos, Daisy e {RIVAL}."
+  },
+  "Route1_Text_CanJumpFromLedges": {
+    "en": "See those ledges along the road?\\pIt's a bit scary, but you can jump\\nfrom them.\\pYou can get back to PALLET TOWN\\nquicker that way.",
+    "pt": "Está vendo aqueles desníveis na estrada?\\pDá um pouco de medo, mas você pode pular\\ndeles.\\pAssim você volta para Pallet Town\\nmais rápido."
+  },
+  "Route1_Text_ComeSeeUsIfYouNeedPokeBalls": {
+    "en": "Please come see us if you need\\nPOKé BALLS for catching POKéMON.",
+    "pt": "Venha nos ver se precisar de\\nPoké Balls para capturar Pokémon."
+  },
+  "Route1_Text_PutPotionAway": {
+    "en": "{PLAYER} put the POTION away in\\nthe BAG's ITEMS POCKET.",
+    "pt": "{PLAYER} guardou a Potion no\\nBolso de Itens da Mochila."
+  },
+  "Route1_Text_RouteSign": {
+    "en": "ROUTE 1\\nPALLET TOWN - VIRIDIAN CITY",
+    "pt": "Route 1\\nPallet Town - Viridian City"
+  },
+  "Route1_Text_WorkAtPokeMartTakeSample": {
+    "en": "Hi!\\nI work at a POKéMON MART.\\pIt's part of a convenient chain\\nselling all sorts of items.\\pPlease, visit us in VIRIDIAN CITY.\\pI know, I'll give you a sample.\\nHere you go!",
+    "pt": "Oi!\\nEu trabalho num Poké Mart.\\pÉ uma rede prática que vende\\ntodo tipo de item.\\pVisite a gente em Viridian City.\\pJá sei, vou te dar uma amostra.\\nAqui está!"
+  },
+  "Route22_Text_EarlyRivalDefeat": {
+    "en": "Awww!\\nYou just lucked out!",
+    "pt": "Aaah!\\nVocê só teve sorte!"
+  },
+  "Route22_Text_EarlyRivalIntro": {
+    "en": "{RIVAL}: Hey! {PLAYER}!\\pYou're off to the POKéMON LEAGUE?\\nForget about it!\\pYou probably don't have any\\nBADGES, do you?\\pThe guard won't let you through\\nwithout them.\\pBy the way, did your POKéMON get\\nany stronger?",
+    "pt": "{RIVAL}: Ei! {PLAYER}!\\pVai para a Liga Pokémon?\\nEsquece!\\pAposto que você não tem nenhuma\\nInsígnia, né?\\pO guarda não vai deixar você passar\\nsem elas.\\pAliás, seus Pokémon ficaram\\nmais fortes?"
+  },
+  "Route22_Text_EarlyRivalPostBattle": {
+    "en": "I heard the POKéMON LEAGUE is\\ncrawling with tough TRAINERS.\\pI have to figure out how to get\\npast them.\\pYou should quit dawdling and get a\\nmove on!",
+    "pt": "Ouvi dizer que a Liga Pokémon está\\ncheia de Treinadores durões.\\pPreciso descobrir como passar\\npor eles.\\pE você, pare de enrolar e trate de\\nse mexer!"
+  },
+  "Route22_Text_LateRivalDefeat": {
+    "en": "What!?\\pI was just careless, you!",
+    "pt": "O quê!?\\pEu só me descuidei, viu!"
+  },
+  "Route22_Text_LateRivalIntro": {
+    "en": "{RIVAL}: What? {PLAYER}!\\nWhat a surprise to see you here!\\pSo you're going to the POKéMON\\nLEAGUE?\\pYou collected all the BADGES, too?\\nThat's cool!\\pThen I'll whip you, {PLAYER}, as a\\nwarm-up for the POKéMON LEAGUE!\\pCome on!",
+    "pt": "{RIVAL}: O quê? {PLAYER}!\\nQue surpresa ver você aqui!\\pEntão você vai para a Liga\\nPokémon?\\pVocê também juntou todas as Insígnias?\\nQue legal!\\pEntão vou acabar com você, {PLAYER},\\ncomo aquecimento para a Liga Pokémon!\\pVamos lá!"
+  },
+  "Route22_Text_LateRivalPostBattle": {
+    "en": "That loosened me up.\\nI'm ready for the POKéMON LEAGUE!\\p{PLAYER}, you need more practice.\\pBut hey, you know that!\\nI'm out of here. Smell ya!",
+    "pt": "Isso me deixou aquecido.\\nEstou pronto para a Liga Pokémon!\\p{PLAYER}, você precisa treinar mais.\\pMas, ei, você já sabe disso!\\nTô fora. Até mais, perdedor!"
+  },
+  "Route22_Text_LeagueGateSign": {
+    "en": "POKéMON LEAGUE\\nFront Gate",
+    "pt": "Liga Pokémon\\nPortão Principal"
+  },
+  "Text_CutTreeDown": {
+    "en": "This tree looks like it can be CUT\\ndown!\\pWould you like to CUT it?",
+    "pt": "Parece que esta árvore pode ser cortada\\ncom Cut!\\pQuer usar Cut nela?"
+  },
+  "Text_GiveNicknameToThisMon": {
+    "en": "Do you want to give a nickname to\\nthis {STR_VAR_1}?",
+    "pt": "Quer dar um apelido a\\neste {STR_VAR_1}?"
+  },
+  "Text_MayIHelpYou": {
+    "en": "Hi, there!\\nMay I help you?",
+    "pt": "Olá!\\nPosso ajudar?"
+  },
+  "Text_MonUsedMove": {
+    "en": "{STR_VAR_1} used {STR_VAR_2}!",
+    "pt": "{STR_VAR_1} usou {STR_VAR_2}!"
+  },
+  "Text_MoveCanOnlyBeLearnedOnce": {
+    "en": "This move can be learned only\\nonce. Is that okay?",
+    "pt": "Este golpe só pode ser aprendido\\numa vez. Tudo bem?"
+  },
+  "Text_ObtainedTheX": {
+    "en": "Obtained the {STR_VAR_2}!",
+    "pt": "Conseguiu {STR_VAR_2}!"
+  },
+  "Text_PlayerBootedUpPC": {
+    "en": "{PLAYER} booted up the PC.",
+    "pt": "{PLAYER} ligou o PC."
+  },
+  "Text_PlayerIsPlayingRightNowGoForIt": {
+    "en": "It appears as if {STR_VAR_1} is playing\\nright now.\\lGo for it!",
+    "pt": "Parece que {STR_VAR_1} está jogando\\nagora mesmo.\\lVai com tudo!"
+  },
+  "Text_PleaseComeAgain": {
+    "en": "Please come again!",
+    "pt": "Volte sempre!"
+  },
+  "Text_RestoredPkmnToFullHealth": {
+    "en": "Thank you for waiting.\\nWe've restored your POKéMON to\\lfull health.",
+    "pt": "Obrigada por esperar.\\nRestauramos a saúde dos seus\\lPokémon por completo."
+  },
+  "Text_RivalVictory": {
+    "en": "{RIVAL}: Yeah!\\nAm I great or what?",
+    "pt": "{RIVAL}: É isso aí!\\nEu sou demais ou não sou?"
+  },
+  "Text_TakeYourPkmnForFewSeconds": {
+    "en": "Okay, I'll take your POKéMON for a\\nfew seconds.",
+    "pt": "Certo, vou ficar com seus Pokémon por\\nalguns segundos."
+  },
+  "Text_TooBadBagFull": {
+    "en": "Too bad!\\nThe BAG is full…",
+    "pt": "Que pena!\\nA Mochila está cheia…"
+  },
+  "Text_TreeCanBeCutDown": {
+    "en": "This tree looks like it can be CUT\\ndown!",
+    "pt": "Parece que esta árvore pode ser cortada\\ncom Cut!"
+  },
+  "Text_WeHopeToSeeYouAgain": {
+    "en": "We hope to see you again!",
+    "pt": "Esperamos ver você de novo!"
+  },
+  "Text_WelcomeWantToHealPkmn": {
+    "en": "Welcome to our POKéMON CENTER!\\pWould you like me to heal your\\nPOKéMON back to perfect health?",
+    "pt": "Bem-vindo ao nosso Centro Pokémon!\\pGostaria que eu curasse seus\\nPokémon por completo?"
+  },
+  "ViridianCity_House_Text_MyDaddyLovesMonsToo": {
+    "en": "My daddy loves POKéMON, too.",
+    "pt": "Meu papai também adora Pokémon."
+  },
+  "ViridianCity_House_Text_NicknamingIsFun": {
+    "en": "Coming up with nicknames is fun,\\nbut it's not so easy to do.\\pClever names are nice, but simple\\nnames are easier to remember.",
+    "pt": "Inventar apelidos é divertido,\\nmas não é tão fácil assim.\\pNomes criativos são legais, mas nomes\\nsimples são mais fáceis de lembrar."
+  },
+  "ViridianCity_House_Text_SpearowNameSpeary": {
+    "en": "SPEAROW\\nName: SPEARY",
+    "pt": "Spearow\\nNome: Speary"
+  },
+  "ViridianCity_House_Text_Speary": {
+    "en": "SPEARY: Tetweet!",
+    "pt": "Speary: Piu-piu!"
+  },
+  "ViridianCity_Mart_Text_GotToBuySomePotions": {
+    "en": "I've got to buy some POTIONS.\\pYou never know when your POKéMON\\nwill need quick healing.",
+    "pt": "Preciso comprar umas Potions.\\pNunca se sabe quando seus Pokémon\\nvão precisar de uma cura rápida."
+  },
+  "ViridianCity_Mart_Text_ReceivedOaksParcelFromClerk": {
+    "en": "{PLAYER} received OAK'S PARCEL\\nfrom the POKéMON MART clerk.",
+    "pt": "{PLAYER} recebeu o Oak's Parcel\\ndo atendente do Poké Mart."
+  },
+  "ViridianCity_Mart_Text_SayHiToOakForMe": {
+    "en": "Okay, thanks! Please say hi to\\nPROF. OAK for me, too.",
+    "pt": "Certo, obrigado! Mande um oi para o\\nProf. Oak por mim, tá?"
+  },
+  "ViridianCity_Mart_Text_ShopDoesGoodBusinessInAntidotes": {
+    "en": "This shop does good business in\\nANTIDOTES, I've heard.",
+    "pt": "Ouvi dizer que esta loja vende\\nmuitos Antidotes."
+  },
+  "ViridianCity_Mart_Text_TakeThisToProfOak": {
+    "en": "You know PROF. OAK, right?\\pHis order came in.\\nCan I get you to take it to him?",
+    "pt": "Você conhece o Prof. Oak, né?\\pA encomenda dele chegou.\\nPode levar para ele?"
+  },
+  "ViridianCity_Mart_Text_YouCameFromPallet": {
+    "en": "Hey!\\nYou came from PALLET TOWN?",
+    "pt": "Ei!\\nVocê veio de Pallet Town?"
+  },
+  "ViridianCity_PokemonCenter_1F_Text_FeelFreeToUsePC": {
+    "en": "Please feel free to use that PC in\\nthe corner.\\pThe receptionist told me so.\\nIt's so kind of her!",
+    "pt": "Fique à vontade para usar aquele PC\\nno canto.\\pFoi a recepcionista que disse.\\nEla é tão gentil!"
+  },
+  "ViridianCity_PokemonCenter_1F_Text_PokeCenterInEveryTown": {
+    "en": "There's a POKéMON CENTER in every\\ntown ahead.\\pThey charge no money, so don't\\nbe shy about healing POKéMON.",
+    "pt": "Tem um Centro Pokémon em cada\\ncidade daqui pra frente.\\pEles não cobram nada, então não\\ntenha vergonha de curar seus Pokémon."
+  },
+  "ViridianCity_PokemonCenter_1F_Text_PokeCentersHealMons": {
+    "en": "POKéMON CENTERS heal your tired,\\nhurt, or fainted POKéMON.\\pThey make all POKéMON completely\\nhealthy.",
+    "pt": "Os Centros Pokémon curam seus Pokémon\\ncansados, feridos ou desmaiados.\\pEles deixam todos os Pokémon\\ncompletamente saudáveis."
+  },
+  "ViridianCity_School_Text_BlackboardListsStatusProblems": {
+    "en": "The blackboard lists POKéMON\\nSTATUS problems during battles.",
+    "pt": "O quadro-negro lista os problemas\\nde status dos Pokémon em batalha."
+  },
+  "ViridianCity_School_Text_ExplainBurn": {
+    "en": "A burn reduces ATTACK power.\\nIt also causes ongoing HP loss.\\pA burn remains after a battle.\\nUse BURN HEAL to cure a burn.",
+    "pt": "A queimadura reduz o Ataque.\\nTambém faz perder PS sem parar.\\pA queimadura continua após a batalha.\\nUse Burn Heal para curá-la."
+  },
+  "ViridianCity_School_Text_ExplainFreeze": {
+    "en": "A frozen POKéMON becomes\\nhelplessly immobile.\\pIt stays frozen even after the\\nbattle ends.\\pUse ICE HEAL to thaw out the\\nsuffering POKéMON.",
+    "pt": "Um Pokémon congelado fica\\ntotalmente imóvel.\\pEle continua congelado mesmo depois\\nque a batalha termina.\\pUse Ice Heal para descongelar o\\nPokémon que está sofrendo."
+  },
+  "ViridianCity_School_Text_ExplainParalysis": {
+    "en": "Paralysis reduces SPEED and may\\nprevent the POKéMON from moving.\\pParalysis remains after battles.\\nUse PARLYZ HEAL for treatment.",
+    "pt": "A paralisia reduz a Velocidade e pode\\nimpedir o Pokémon de se mover.\\pA paralisia continua após as batalhas.\\nUse Parlyz Heal para tratá-la."
+  },
+  "ViridianCity_School_Text_ExplainPoison": {
+    "en": "When poisoned, a POKéMON's health\\nsteadily drops.\\pPoison lingers after battles.\\nUse an ANTIDOTE to cure poison!",
+    "pt": "Quando envenenado, a saúde de um\\nPokémon cai sem parar.\\pO veneno continua após as batalhas.\\nUse um Antidote para curar o veneno!"
+  },
+  "ViridianCity_School_Text_ExplainSleep": {
+    "en": "A POKéMON can't attack if it's\\nasleep.\\pPOKéMON will stay asleep even\\nafter battles.\\pUse AWAKENING to awaken one\\nfrom sleep.",
+    "pt": "Um Pokémon não pode atacar se\\nestiver dormindo.\\pO Pokémon continua dormindo mesmo\\ndepois das batalhas.\\pUse Awakening para acordá-lo\\ndo sono."
+  },
+  "ViridianCity_School_Text_HeyDontLookAtMyNotes": {
+    "en": "GIRL: Hey!\\nDon't look at my notes!",
+    "pt": "Garota: Ei!\\nNão olhe minhas anotações!"
+  },
+  "ViridianCity_School_Text_NotebookFirstPage": {
+    "en": "Let's check out the notebook.\\pFirst page…\\pPOKé BALLS are used to catch\\nPOKéMON.\\pUp to six POKéMON can be carried\\nin your party.\\pPeople who raise and battle\\nwith POKéMON are called TRAINERS.",
+    "pt": "Vamos dar uma olhada no caderno.\\pPrimeira página…\\pPoké Balls são usadas para capturar\\nPokémon.\\pVocê pode levar até seis Pokémon\\nna sua equipe.\\pPessoas que criam Pokémon e batalham\\ncom eles são chamadas de Treinadores."
+  },
+  "ViridianCity_School_Text_NotebookFourthPage": {
+    "en": "Fourth page…\\pThe ultimate goal for all POKéMON\\nTRAINERS is simple.\\pIt is to defeat the top eight\\nPOKéMON GYM LEADERS.\\pDo so to earn the right to face…\\pThe ELITE FOUR of the POKéMON\\nLEAGUE!",
+    "pt": "Quarta página…\\pO objetivo final de todos os\\nTreinadores Pokémon é simples.\\pÉ derrotar os oito principais\\nLíderes de Ginásio Pokémon.\\pAssim, ganham o direito de enfrentar…\\pA Elite Four da Liga\\nPokémon!"
+  },
+  "ViridianCity_School_Text_NotebookSecondPage": {
+    "en": "Second page…\\pA healthy POKéMON may be hard to\\ncatch, so weaken it first.\\pPoison, burn, or cause another\\nstatus problem to weaken it.",
+    "pt": "Segunda página…\\pUm Pokémon saudável pode ser difícil de\\ncapturar, então enfraqueça-o primeiro.\\pEnvenene, queime ou cause outro\\nproblema de status para enfraquecê-lo."
+  },
+  "ViridianCity_School_Text_NotebookThirdPage": {
+    "en": "Third page…\\pPOKéMON TRAINERS seek others to\\nengage in POKéMON battles.\\pTo TRAINERS, the taste of victory\\nis sweet, indeed.\\pBattles are constantly waged at\\nPOKéMON GYMS everywhere.",
+    "pt": "Terceira página…\\pTreinadores Pokémon procuram outros\\npara travar batalhas Pokémon.\\pPara os Treinadores, o gosto da vitória\\né mesmo doce.\\pBatalhas acontecem o tempo todo nos\\nGinásios Pokémon de toda parte."
+  },
+  "ViridianCity_School_Text_ReadBlackboardCarefully": {
+    "en": "Okay!\\pBe sure to read what's on the\\nblackboard carefully!",
+    "pt": "Certo!\\pLeia com atenção o que está no\\nquadro-negro!"
+  },
+  "ViridianCity_School_Text_ReadWhichTopic": {
+    "en": "Which topic do you want to read?",
+    "pt": "Qual tópico você quer ler?"
+  },
+  "ViridianCity_School_Text_TryingToMemorizeNotes": {
+    "en": "Whew! I'm trying to memorize all my\\nnotes.",
+    "pt": "Ufa! Estou tentando decorar todas as\\nminhas anotações."
+  },
+  "ViridianCity_School_Text_TurnThePage": {
+    "en": "Turn the page?",
+    "pt": "Virar a página?"
+  },
+  "ViridianCity_Text_CanCarryMonsAnywhere": {
+    "en": "Those POKé BALLS at your waist!\\nYou have POKéMON, don't you?\\pIt's great that you can carry and\\nuse POKéMON anytime, anywhere.",
+    "pt": "Essas Poké Balls na sua cintura!\\nVocê tem Pokémon, não tem?\\pÉ ótimo poder levar e usar\\nPokémon a qualquer hora, em qualquer lugar."
+  },
+  "ViridianCity_Text_CatchMonsForEasierBattles": {
+    "en": "TRAINER TIPS\\pCatch POKéMON and expand your\\ncollection.\\pThe more you have, the easier it\\nis to battle.",
+    "pt": "Dicas de Treinador\\pCapture Pokémon e aumente sua\\ncoleção.\\pQuanto mais você tiver, mais fácil\\nfica batalhar."
+  },
+  "ViridianCity_Text_CitySign": {
+    "en": "VIRIDIAN CITY \\nThe Eternally Green Paradise",
+    "pt": "Viridian City \\nO Paraíso Eternamente Verde"
+  },
+  "ViridianCity_Text_ExplainCaterpieWeedle": {
+    "en": "CATERPIE has no poison,\\nbut WEEDLE does.\\pWatch that your POKéMON aren't\\nstabbed by WEEDLE's POISON STING.",
+    "pt": "Caterpie não tem veneno,\\nmas Weedle tem.\\pCuidado para seus Pokémon não serem\\nferroados pelo Poison Sting do Weedle."
+  },
+  "ViridianCity_Text_GoShoppingInPewterOccasionally": {
+    "en": "I go shopping in PEWTER CITY\\noccasionally.\\pI have to take the winding trail in\\nVIRIDIAN FOREST when I go.",
+    "pt": "De vez em quando eu vou fazer compras\\nem Pewter City.\\pPara ir, tenho que pegar a trilha\\nsinuosa da Viridian Forest."
+  },
+  "ViridianCity_Text_GrandpaHasntHadCoffeeYet": {
+    "en": "Oh, Grandpa!\\nDon't be so mean!\\pI'm so sorry.\\nHe hasn't had his coffee yet.",
+    "pt": "Ai, vovô!\\nNão seja tão chato!\\pDesculpe, viu.\\nEle ainda não tomou o café dele."
+  },
+  "ViridianCity_Text_GymClosedWonderWhoLeaderIs": {
+    "en": "This POKéMON GYM is always closed.\\pI wonder who the LEADER is?",
+    "pt": "Este Ginásio Pokémon está sempre fechado.\\pQuem será o Líder?"
+  },
+  "ViridianCity_Text_GymDoorsAreLocked": {
+    "en": "VIRIDIAN GYM's doors are locked…",
+    "pt": "As portas do Ginásio de Viridian estão trancadas…"
+  },
+  "ViridianCity_Text_GymSign": {
+    "en": "VIRIDIAN CITY POKéMON GYM",
+    "pt": "Ginásio Pokémon de Viridian City"
+  },
+  "ViridianCity_Text_HowsTeachyTVHelping": {
+    "en": "Well, now, I've had my coffee, and\\nthat's what I need to get going!\\pBut I made it too strong.\\nIt gave me a headache…\\pIncidentally, is my old TEACHY TV\\nhelping you?",
+    "pt": "Bem, agora que tomei meu café,\\nestou pronto para tudo!\\pMas fiz forte demais.\\nMe deu dor de cabeça…\\pA propósito, minha velha Teachy TV\\nestá te ajudando?"
+  },
+  "ViridianCity_Text_MovesLimitedByPP": {
+    "en": "TRAINER TIPS\\pThe battle moves of POKéMON are\\nlimited by their POWER POINTS, PP.\\pTo replenish PP, rest your tired\\nPOKéMON at a POKéMON CENTER.",
+    "pt": "Dicas de Treinador\\pOs golpes dos Pokémon em batalha são\\nlimitados pelos seus Pontos de Poder, os PP.\\pPara recuperar os PP, deixe seus Pokémon\\ncansados descansarem num Centro Pokémon."
+  },
+  "ViridianCity_Text_MyGrandsonOnTheShow": {
+    "en": "Wahaha!\\nIt's my grandson on the show!\\pSince he's the one doing the\\nteaching, you're bound to learn.",
+    "pt": "Wahaha!\\nÉ o meu neto no programa!\\pJá que é ele quem está\\nensinando, você com certeza vai aprender."
+  },
+  "ViridianCity_Text_OhOkayThen": {
+    "en": "Oh, okay then!",
+    "pt": "Ah, tudo bem então!"
+  },
+  "ViridianCity_Text_ShowYouHowToCatchMons": {
+    "en": "Well, now, I've had my coffee, and\\nthat's what I need to get going!\\pHm?\\nWhat is that red box you have?\\pAh, so you're working on your\\nPOKéDEX.\\pThen let me give you a word of\\nadvice.\\pWhenever you catch a POKéMON,\\nthe POKéDEX automatically updates\\lits data.\\p…You don't know how to catch\\na POKéMON?\\pI suppose I had better show you\\nthen!",
+    "pt": "Bem, agora que tomei meu café,\\nestou pronto para tudo!\\pHum?\\nQue caixa vermelha é essa aí?\\pAh, então você está trabalhando na sua\\nPokédex.\\pEntão deixe-me lhe dar um\\nconselho.\\pSempre que você captura um Pokémon,\\na Pokédex atualiza seus dados\\lautomaticamente.\\p…Você não sabe como capturar\\num Pokémon?\\pAcho melhor eu te mostrar,\\nentão!"
+  },
+  "ViridianCity_Text_ThatWasEducationalTakeThis": {
+    "en": "There! Now tell me, that was\\neducational, was it not?\\pAnd here, take this, too.",
+    "pt": "Pronto! Agora me diga, foi\\neducativo, não foi?\\pE tome, leve isto também."
+  },
+  "ViridianCity_Text_ThisIsPrivateProperty": {
+    "en": "I absolutely forbid you from\\ngoing through here!\\pThis is private property!",
+    "pt": "Eu proíbo terminantemente que você\\npasse por aqui!\\pIsto é propriedade particular!"
+  },
+  "ViridianCity_Text_TooBusyForTeachyTV": {
+    "en": "Hm… You're too busy to not even\\nhave the time for TEACHY TV…\\pTime is money, and neither should\\nbe ill spent…",
+    "pt": "Hum… Está com tanta pressa que nem\\ntem tempo para a Teachy TV…\\pTempo é dinheiro, e nenhum dos dois\\ndeve ser mal gasto…"
+  },
+  "ViridianCity_Text_ViridiansGymLeaderReturned": {
+    "en": "VIRIDIAN GYM's LEADER returned!",
+    "pt": "O Líder do Ginásio de Viridian voltou!"
+  },
+  "ViridianCity_Text_WantToKnowAboutCaterpillarMons": {
+    "en": "You want to know about the two\\nkinds of caterpillar POKéMON?",
+    "pt": "Quer saber sobre os dois tipos\\nde Pokémon lagarta?"
+  },
+  "ViridianCity_Text_WatchThatToLearnBasics": {
+    "en": "If there's something you don't\\nunderstand, watch that.\\pIt will teach you about the basics\\nof being a POKéMON TRAINER.",
+    "pt": "Se tiver algo que você não\\nentenda, assista àquilo.\\pVai te ensinar o básico sobre\\nser um Treinador Pokémon."
+  },
+  "ViridianCity_Text_WeakenMonsFirstToCatch": {
+    "en": "Well, now, I've had my coffee, and\\nthat's what I need to get going!\\pBut I made it too strong.\\nIt gave me a headache…\\pIncidentally, are you filling your\\nPOKéDEX?\\pAt first, focus on weakening the\\nPOKéMON before trying to catch it.",
+    "pt": "Bem, agora que tomei meu café,\\nestou pronto para tudo!\\pMas fiz forte demais.\\nMe deu dor de cabeça…\\pA propósito, você está preenchendo sua\\nPokédex?\\pNo começo, concentre-se em enfraquecer o\\nPokémon antes de tentar capturá-lo."
+  }
+}
