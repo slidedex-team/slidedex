@@ -82,7 +82,7 @@ function post(slot: Slot, job: WorkerJob): Promise<Buffer> {
 function chunkSteps(steps: AnimationStep[]): AnimationStep[][] {
   const chunks: AnimationStep[][] = [];
   for (const step of steps) {
-    if (step.kind === "move" || step.kind === "general" || !chunks.length) chunks.push([step]);
+    if (step.kind === "move" || step.kind === "general" || step.kind === "send-out" || !chunks.length) chunks.push([step]);
     else chunks[chunks.length - 1]!.push(step);
   }
   return chunks;

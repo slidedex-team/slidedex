@@ -44,6 +44,8 @@ export interface BattlerViewOf<B extends string> {
   level: number;
   gender: PokemonInstance["gender"];
   shiny: boolean;
+  /** bola em que foi capturado (a saída da bola usa os gráficos dela) */
+  ball?: string;
   types: PokemonType[];
   hp: number;
   maxHp: number;

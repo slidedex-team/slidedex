@@ -45,6 +45,8 @@ function sceneMon(battler: BattlerViewOf<string>): SceneMon {
     hp: battler.hp,
     maxHp: battler.maxHp,
     status: battler.status,
+    ...(battler.ball ? { ball: battler.ball } : {}),
+    partyIndex: battler.partyIndex,
   };
 }
 

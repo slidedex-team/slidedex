@@ -1,0 +1,72 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { Container } from "../../core/container.js";
+import type { FieldEvent } from "../../domain/battle/types.js";
+import type { AnimationStep } from "../battle-anim/index.js";
+import type { BattleScene } from "../battle-render/index.js";
+import { GameData } from "../gamedata/GameData.js";
+import { turnAnimationSteps } from "./turnAnimation.js";
+
+const container = { gameData: await GameData.load() } as unknown as Container;
+const context = { playerName: "Charmander", foeName: "Pidgey selvagem", partyNames: ["Charmander", "Pikachu"] };
+const charmander = { species: 4, name: "Charmander", level: 20, gender: "male" as const, hp: 51, maxHp: 51, status: null, shiny: false, partyIndex: 0, exp: { current: 7000, levelStart: 6867, nextLevel: 7754 } };
+const pikachu = { species: 25, name: "Pikachu", level: 30, gender: "male" as const, hp: 64, maxHp: 64, status: null, shiny: false, ball: "ultra-ball", partyIndex: 1 };
+const pidgey = { species: 16, name: "Pidgey", level: 4, gender: "female" as const, hp: 18, maxHp: 18, status: null, shiny: false };
+const scene: BattleScene = { versionGroup: "firered-leafgreen", player: charmander, foe: pidgey, wild: true };
+
+const kinds = (steps: AnimationStep[]) =>
+  steps.map((step) => (step.kind === "general" ? step.kind + ":" + ("name" in step.animation ? step.animation.name : step.animation.kind) : step.kind));
+
+test("troca: volta para a bola, o novo sai da bola com o HP de antes do golpe e o turno segue", () => {
+  const events: FieldEvent[] = [
+    { type: "withdraw", side: "player", partyIndex: 0, name: "Charmander" },
+    { type: "send-out", side: "player", partyIndex: 1, name: "Pikachu" },
+    { type: "move-used", side: "foe", move: "tackle" },
+    { type: "damage", side: "player", amount: 3, hp: 61, maxHp: 64, effectiveness: 1, critical: false, cause: "move" },
+  ];
+  const after = { ...scene, player: { ...pikachu, hp: 61 } };
+  const steps = turnAnimationSteps({ container, before: scene, after, roster: after, events, context });
+  assert.deepEqual(kinds(steps), ["general:SwitchOutPlayerMon", "send-out", "move", "hp", "still"]);
+  const sent = steps[1] as Extract<AnimationStep, { kind: "send-out" }>;
+  assert.equal((sent.scene as BattleScene).player?.hp, 64);
+  assert.equal((sent.scene as BattleScene).player?.ball, "ultra-ball");
+});
+
+test("captura, clima, Leech Seed e item segurado viram animação; o capturado some da cena final", () => {
+  const events: FieldEvent[] = [
+    { type: "item-used", item: "great-ball", partyIndex: null },
+    { type: "ball-thrown", ball: "great-ball", shakes: 3, caught: true },
+  ];
+  const steps = turnAnimationSteps({ container, before: scene, after: scene, roster: scene, events, context });
+  const thrown = steps.find((step) => step.kind === "general") as Extract<AnimationStep, { kind: "general" }>;
+  assert.deepEqual(thrown.animation, { kind: "special", name: "BallThrow", ball: 3, ballCase: 4 });
+  assert.equal((steps.at(-1)!.scene as BattleScene).foe, null);
+
+  const end: FieldEvent[] = [
+    { type: "weather", weather: "rain", state: "continue" },
+    { type: "damage", side: "foe", amount: 2, hp: 16, maxHp: 18, effectiveness: 1, critical: false, cause: "leech-seed" },
+    { type: "heal", side: "player", amount: 2, hp: 51, maxHp: 51, cause: "leech-seed" },
+    { type: "held-item", side: "foe", item: "oran-berry", message: "restored-health" },
+    { type: "heal", side: "foe", amount: 2, hp: 18, maxHp: 18, cause: "item" },
+  ];
+  const before = { ...scene, player: { ...charmander, hp: 49 } };
+  assert.deepEqual(kinds(turnAnimationSteps({ container, before, after: scene, roster: scene, events: end, context })), [
+    "general:Rain", "general:LeechSeedDrain", "hp", "hp", "general:HeldItemEffect", "hp", "still",
+  ]);
+});
+
+test("EXP enche a barra, o level up pisca e a barra continua no nível novo", () => {
+  const events: FieldEvent[] = [
+    { type: "exp-gained", partyIndex: 0, amount: 1000 },
+    { type: "level-up", partyIndex: 0, level: 21, stats: { hp: 53, attack: 30, defense: 28, speed: 35, spAttack: 32, spDefense: 29 } },
+  ];
+  const steps = turnAnimationSteps({ container, before: scene, after: scene, roster: scene, events, context });
+  assert.deepEqual(kinds(steps), ["still", "exp", "level-up", "still", "exp", "still"]);
+  const last = steps[4] as Extract<AnimationStep, { kind: "exp" }>;
+  assert.equal(last.scene.player?.level, 21);
+  assert.equal(last.scene.player?.hp, 53);
+  const data = container.gameData;
+  const growth = data.species(4)!.growthRate;
+  assert.equal(last.from, data.experienceForLevel(growth, 21));
+  assert.equal(last.to, Math.min(8000, data.experienceForLevel(growth, 22)));
+});

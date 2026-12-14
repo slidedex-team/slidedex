@@ -23,6 +23,10 @@ import { drawPartySummary, drawTrainerFront, placeFoeTrainers, type BallStatus, 
 export interface SceneMon extends HealthboxMon {
   form?: string;
   shiny: boolean;
+  /** bola (item) em que veio, para a animação de saída */
+  ball?: string;
+  /** posição na equipe do treinador (EXP, troca) */
+  partyIndex?: number;
 }
 
 export interface ScenePlayerMon extends SceneMon {

@@ -54,14 +54,14 @@ const EXTRA: Record<DecompRepo, { file: string; symbols: string[] }[]> = {
     { file: "src/battle_gfx_sfx_util.c", symbols: ["ClearBehindSubstituteBit", "SpriteCB_SetInvisible"] },
     { file: "src/data.c", symbols: ["gOamData_BattleSpriteOpponentSide", "gOamData_BattleSpritePlayerSide", "gAffineAnims_BattleSpritePlayerSide", "gAffineAnims_BattleSpriteOpponentSide", "gAffineAnims_BattleSpriteContest", "gAnims_MonPic"] },
     // AnimTask_ThrowBall (battle_anim_throw.c) usa os templates e gráficos de bola de pokeball.c
-    { file: "src/pokeball.c", symbols: ["gBallSpriteTemplates", "LoadBallGfx", "FreeBallGfx"] },
+    { file: "src/pokeball.c", symbols: ["gBallSpriteTemplates", "LoadBallGfx", "FreeBallGfx", "DoPokeballSendOutAnimation", "StartHealthboxSlideIn"] },
   ],
   pokefirered: [
     { file: "src/battle_intro.c", symbols: ["CopyBattlerSpriteToBg", "SetAnimBgAttribute", "GetAnimBgAttribute"] },
     { file: "src/battle_interface.c", symbols: ["UpdateOamPriorityInAllHealthboxes", "SetHealthboxSpriteInvisible", "SetHealthboxSpriteVisible"] },
     { file: "src/battle_gfx_sfx_util.c", symbols: ["ClearBehindSubstituteBit", "SpriteCB_SetInvisible"] },
     { file: "src/data.c", symbols: ["gOamData_BattleSpriteOpponentSide", "gOamData_BattleSpritePlayerSide", "gAffineAnims_BattleSpritePlayerSide", "gAffineAnims_BattleSpriteOpponentSide", "gAffineAnims_BattleSpriteContest", "gAnims_MonPic"] },
-    { file: "src/pokeball.c", symbols: ["gBallSpriteTemplates", "LoadBallGfx", "FreeBallGfx"] },
+    { file: "src/pokeball.c", symbols: ["gBallSpriteTemplates", "LoadBallGfx", "FreeBallGfx", "DoPokeballSendOutAnimation", "StartHealthboxSlideIn"] },
   ],
 };
 

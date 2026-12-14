@@ -311,7 +311,7 @@ export async function battleCard(container: Container, userId: string, view: Bat
   const npc = options.npc;
   if (npc?.meta.intro && view.awaiting === "action") return npcIntroCard(container, userId, view, log, options, npc);
   const scene = battleScene(container, view, options, sceneTextbox(view, log, menu));
-  const gif = await turnGif(container, options, scene).catch((error: unknown) => {
+  const gif = await turnGif(container, view, options, scene).catch((error: unknown) => {
     container.logger?.warn("Falha ao animar o turno", error);
     return undefined;
   });
@@ -335,7 +335,7 @@ export async function battleCard(container: Container, userId: string, view: Bat
  */
 async function faintedTurnCard(container: Container, userId: string, view: BattleView, log: string[], options: BattleCardOptions, menu: BattleMenu, version: number): Promise<V2Payload> {
   const scene = battleScene(container, view, options, sceneTextbox(view, log, menu));
-  const gif = await turnGif(container, options, scene).catch((error: unknown) => {
+  const gif = await turnGif(container, view, options, scene).catch((error: unknown) => {
     container.logger?.warn("Falha ao animar o turno", error);
     return undefined;
   });
@@ -618,19 +618,27 @@ function battleScene(container: Container, view: BattleView, options: BattleCard
   return { ...scene, player: scene.player && scene.player.hp > 0 ? scene.player : null, foe: scene.foe && scene.foe.hp > 0 ? scene.foe : null };
 }
 
-/** GIF do turno: a cena do começo, as animações dos golpes e a cena final (a mesma da imagem parada). */
-async function turnGif(container: Container, options: BattleCardOptions, after: BattleScene | DoubleBattleScene): Promise<Buffer | undefined> {
+/** Pokémon em campo no fim do turno, sem esconder os desmaiados (quem entrou numa troca e caiu no mesmo turno). */
+function rosterScene(container: Container, view: BattleView, options: BattleCardOptions): BattleScene | DoubleBattleScene {
+  const npc = options.npc;
+  if (npc?.double) return doubleSceneFromTrainerView(npc.double.view, { versionGroup: options.versionGroup, environment: npc.meta.background, data: container.gameData });
+  return battleSceneFromView(view, { versionGroup: options.versionGroup, environment: npc?.meta.background ?? "grass", data: container.gameData, wild: !npc });
+}
+
+/** GIF do turno: a cena do começo, tudo o que aconteceu animado e a cena final (a mesma da imagem parada). */
+async function turnGif(container: Container, final: BattleView, options: BattleCardOptions, after: BattleScene | DoubleBattleScene): Promise<Buffer | undefined> {
   const turn = options.turn;
   if (!turn?.events.length) return undefined;
   const empty = { mode: "empty" } as const;
+  const roster = rosterScene(container, final, options);
   if (isNpcState(turn.before)) {
     const battle = restoreNpc(container, turn.before);
     const { view, info } = npcBattleView(battle, turn.before);
     const before = npcScene(container, view, options, { ...info, ...(info.double ? { double: { ...info.double, acting: null } } : {}) }, empty);
-    return renderTurnAnimation({ container, before, after, events: turn.events, context: npcTextContext(battle.view(), info.meta) });
+    return renderTurnAnimation({ container, before, after, roster, events: turn.events, context: npcTextContext(battle.view(), info.meta) });
   }
   const view = WildBattle.restore(container.gameData, turn.before).view();
-  return renderTurnAnimation({ container, before: battleScene(container, view, options, empty), after, events: turn.events, context: context(view) });
+  return renderTurnAnimation({ container, before: battleScene(container, view, options, empty), after, roster, events: turn.events, context: context(view) });
 }
 
 export function itemMenu(item: string, view: BattleView): BattleMenu | null {

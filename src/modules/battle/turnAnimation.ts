@@ -1,15 +1,16 @@
 import type { Container } from "../../core/container.js";
 import type { BattleStat, BattlerId, FieldEvent } from "../../domain/battle/types.js";
 import type { MajorStatus } from "../../domain/pokemon/types.js";
-import type { AnimationStep, StatName, StatusAnimation } from "../battle-anim/index.js";
+import { ballItemId, type AnimationStep, type StatName, type StatusAnimation } from "../battle-anim/index.js";
 import { renderSequenceOffThread } from "../battle-anim/pool.js";
 import type { BattleScene, DoubleBattleScene, SceneMon } from "../battle-render/index.js";
 import { battleLines, type TextContext } from "./battleText.js";
 
 type AnyScene = BattleScene | DoubleBattleScene;
+type SideEvent = Extract<FieldEvent, { side: BattlerId }>;
 
-/** Passos animados por turno no máximo (cada um leva de 0,3 a 1,8 s para rodar). */
-const MAX_ANIMATED = 6;
+/** Golpes e animações gerais por turno no máximo (cada um leva de 0,3 a 1,8 s para rodar). */
+const MAX_ANIMATED = 16;
 /**
  * Quadros do jogo com uma mensagem na caixa de texto (golpe crítico, efetividade, desmaio): B_WAIT_TIME_LONG, a
  * espera do waitmessage depois desses textos nos scripts de batalha.
@@ -43,8 +44,21 @@ const STATUS_ANIM: Record<MajorStatus | "confusion", StatusAnimation> = {
   confusion: "confusion",
 };
 
-/** Eventos que trocam quem está em campo ou encerram a cena: a animação do turno para antes deles. */
-const STOP = new Set<FieldEvent["type"]>(["send-out", "withdraw", "ball-thrown", "run", "forfeit", "battle-start"]);
+/** B_ANIM_RAIN_CONTINUES, B_ANIM_SUN_CONTINUES, B_ANIM_SANDSTORM_CONTINUES, B_ANIM_HAIL_CONTINUES */
+const WEATHER_ANIM: Record<NonNullable<Extract<FieldEvent, { type: "weather" }>["weather"]>, string> = {
+  rain: "Rain",
+  sun: "Sun",
+  sandstorm: "Sandstorm",
+  hail: "Hail",
+};
+
+/** battle_controllers.h BALL_3_SHAKES_SUCCESS (BALL_NO_SHAKES..BALL_3_SHAKES_FAIL = número de balançadas) */
+const BALL_3_SHAKES_SUCCESS = 4;
+
+/** Eventos que encerram a cena sem animação própria: a animação do turno para antes deles. */
+const STOP = new Set<FieldEvent["type"]>(["battle-start"]);
+
+const POSITIONS: BattlerId[] = ["player", "foe", "player2", "foe2"];
 
 function isDouble(scene: AnyScene): scene is DoubleBattleScene {
   return "mons" in scene;
@@ -55,7 +69,7 @@ function monAt(scene: AnyScene, side: BattlerId): SceneMon | null | undefined {
   return side === "player" ? scene.player : side === "foe" ? scene.foe : undefined;
 }
 
-function withMon(scene: AnyScene, side: BattlerId, mon: SceneMon | null): AnyScene {
+function withMon(scene: AnyScene, side: BattlerId, mon: (SceneMon & { exp?: { current: number; levelStart: number; nextLevel: number } }) | null): AnyScene {
   if (isDouble(scene)) return { ...scene, mons: { ...scene.mons, [side]: mon } };
   if (side === "player") return { ...scene, player: mon && { ...scene.player, ...mon } };
   if (side === "foe") return { ...scene, foe: mon };
@@ -64,6 +78,10 @@ function withMon(scene: AnyScene, side: BattlerId, mon: SceneMon | null): AnySce
 
 function opposite(side: BattlerId): BattlerId {
   return side === "player" || side === "player2" ? "foe" : "player";
+}
+
+function playerSide(side: BattlerId): boolean {
+  return side === "player" || side === "player2";
 }
 
 function plain(line: string | undefined): string | undefined {
@@ -76,26 +94,73 @@ export interface TurnAnimationInput {
   before: AnyScene;
   /** Cena parada do fim do turno (a mesma da imagem estática). */
   after: AnyScene;
+  /**
+   * Os Pokémon em campo no fim do turno, inclusive os desmaiados (a cena parada esconde esses): de onde vem quem
+   * entra numa troca.
+   */
+  roster?: AnyScene;
   events: FieldEvent[];
   context: TextContext;
 }
 
-/** Golpes, mudanças de atributo e status do turno, em ordem, como passos de animação. */
-export function turnAnimationSteps({ container, before, after, events, context }: TurnAnimationInput): AnimationStep[] {
+/** Tudo o que acontece no turno, em ordem, como passos de animação: nada aparece pronto de uma vez. */
+export function turnAnimationSteps({ container, before, after, roster, events, context }: TurnAnimationInput): AnimationStep[] {
   const steps: AnimationStep[] = [];
   let scene: AnyScene = { ...before, textbox: { mode: "empty" } };
+  let final = after;
   let animated = 0;
-  const text = (event: FieldEvent) => plain(battleLines(container, [event], structuredClone(context)).filter((line) => !line.startsWith("-# ")).at(-1));
-  // a última mensagem continua na caixa de texto durante as animações seguintes, como no jogo
-  const say = (event: FieldEvent): AnyScene => {
-    const message = text(event);
-    if (message) scene = { ...scene, textbox: { mode: "message", text: message } };
+  const live = structuredClone(context);
+  const lines = (event: FieldEvent) => battleLines(container, [event], live).filter((line) => !line.startsWith("-# ")).map(plain).filter((line): line is string => !!line);
+  const text = (event: FieldEvent) => lines(event).at(-1);
+  const show = (line: string | undefined): AnyScene => {
+    if (line) scene = { ...scene, textbox: { mode: "message", text: line } };
     return scene;
   };
-  const message = (line: string) => {
-    scene = { ...scene, textbox: { mode: "message", text: line } };
+  // a última mensagem continua na caixa de texto durante as animações seguintes, como no jogo
+  const say = (event: FieldEvent): AnyScene => show(text(event));
+  const message = (line: string | undefined) => {
+    if (!line) return;
+    show(line);
     steps.push({ kind: "still", scene, frames: MESSAGE_FRAMES });
   };
+  const general = (step: Omit<Extract<AnimationStep, { kind: "general" }>, "kind" | "scene">) => {
+    steps.push({ kind: "general", scene, ...step });
+    animated++;
+  };
+  const anyone = (): BattlerId | undefined => POSITIONS.find((side) => monAt(scene, side));
+  // Quem entra numa troca: o Pokémon desse lado no fim do turno, com o HP e o status de antes do que veio depois.
+  const arriving = (index: number, side: BattlerId): SceneMon | undefined => {
+    const mon = roster && monAt(roster, side);
+    if (!mon) return undefined;
+    let hp = mon.hp;
+    let status = mon.status;
+    for (const later of events.slice(index + 1)) {
+      if (!("side" in later) || later.side !== side) continue;
+      if (later.type === "send-out") break;
+      if (later.type === "damage") hp = later.hp + later.amount;
+      else if (later.type === "heal") hp = later.hp - later.amount;
+      else if (later.type === "status") status = null;
+      else continue;
+      if (later.type !== "status") break;
+    }
+    return { ...mon, hp: Math.max(0, Math.min(mon.maxHp, hp)), status };
+  };
+  const activePlayer = (partyIndex: number) => {
+    if (isDouble(scene)) return undefined;
+    const mon = scene.player;
+    return mon && mon.partyIndex === partyIndex && mon.exp ? { ...mon, exp: mon.exp } : undefined;
+  };
+  let expTarget = 0;
+  const fillExp = () => {
+    const mon = isDouble(scene) ? undefined : scene.player;
+    const exp = mon?.exp;
+    if (!mon || !exp) return;
+    const to = Math.min(expTarget, exp.nextLevel);
+    if (to <= exp.current) return;
+    steps.push({ kind: "exp", scene: scene as BattleScene, from: exp.current, to });
+    scene = withMon(scene, "player", { ...mon, exp: { ...exp, current: to } });
+  };
+
   for (let i = 0; i < events.length && animated < MAX_ANIMATED; i++) {
     const event = events[i]!;
     if (STOP.has(event.type)) break;
@@ -108,11 +173,10 @@ export function turnAnimationSteps({ container, before, after, events, context }
         const own = nextMove < 0 ? rest : rest.slice(0, nextMove);
         // Errou ou falhou: o jogo não toca a animação (só a mensagem).
         if (own.some((entry) => (entry.type === "move-missed" || entry.type === "move-failed" || entry.type === "no-pp") && entry.side === attacker)) {
-          const used = text(event);
-          if (used) message(used);
+          message(text(event));
           break;
         }
-        const hit = own.find((entry): entry is Extract<FieldEvent, { side: BattlerId }> => "side" in entry && entry.side !== attacker && (entry.type === "damage" || entry.type === "status" || entry.type === "stat-change" || entry.type === "effectiveness"));
+        const hit = own.find((entry): entry is SideEvent => "side" in entry && entry.side !== attacker && (entry.type === "damage" || entry.type === "status" || entry.type === "stat-change" || entry.type === "effectiveness"));
         const target = hit?.side && monAt(scene, hit.side) ? hit.side : opposite(attacker);
         const damage = own.find((entry): entry is Extract<FieldEvent, { type: "damage" }> => entry.type === "damage" && entry.side === target);
         steps.push({ kind: "move", scene: say(event), move: event.move, attacker, target: monAt(scene, target) ? target : attacker, damage: damage?.amount ?? 0, turn: 1 });
@@ -129,6 +193,12 @@ export function turnAnimationSteps({ container, before, after, events, context }
       case "heal": {
         const mon = monAt(scene, event.side);
         if (!mon) break;
+        // BattleScript_LeechSeedTurnDrain: playanimation B_ANIM_LEECH_SEED_DRAIN do semeado para quem plantou
+        if (event.type === "damage" && event.cause === "leech-seed") {
+          const drain = events.slice(i + 1).find((entry): entry is Extract<FieldEvent, { type: "heal" }> => entry.type === "heal" && entry.side !== event.side);
+          const seeder = drain?.side && monAt(scene, drain.side) ? drain.side : opposite(event.side);
+          if (monAt(scene, seeder)) general({ animation: { kind: "general", name: "LeechSeedDrain" }, attacker: event.side, target: seeder });
+        }
         // hitanimation (o alvo pisca) só no dano de golpe; depois healthbarupdate leva a barra até o HP novo
         const blink = event.type === "damage" && (event.cause === "move" || event.cause === "confusion") && event.amount > 0;
         if (mon.hp !== event.hp) steps.push({ kind: "hp", scene, side: event.side, from: mon.hp, to: event.hp, blink });
@@ -137,18 +207,19 @@ export function turnAnimationSteps({ container, before, after, events, context }
         break;
       }
       case "move-missed":
-      case "move-failed": {
-        const line = text(event);
-        if (line) message(line);
+      case "move-failed":
+        message(text(event));
         break;
-      }
-      case "effectiveness": {
-        const line = text(event);
-        if (line && monAt(scene, event.side)) message(line);
+      case "effectiveness":
+        if (monAt(scene, event.side)) message(text(event));
         break;
-      }
       case "stat-change": {
-        if (event.capped || !monAt(scene, event.side)) break;
+        if (!monAt(scene, event.side)) break;
+        // "não vai mais subir/descer": só a mensagem
+        if (event.capped) {
+          message(text(event));
+          break;
+        }
         const same = [event];
         while (events[i + 1]?.type === "stat-change") {
           const next = events[i + 1] as Extract<FieldEvent, { type: "stat-change" }>;
@@ -158,41 +229,146 @@ export function turnAnimationSteps({ container, before, after, events, context }
         }
         const stages = (event.stages > 0 ? 1 : -1) * (Math.abs(event.stages) >= 2 ? 2 : 1);
         const stat = same.length > 1 ? "multiple" : STAT_ANIM[event.stat];
-        steps.push({ kind: "general", scene: say(same.at(-1)!), animation: { kind: "stat", stat, stages: stages as 1 | 2 | -1 | -2 }, attacker: event.side });
-        animated++;
+        say(same.at(-1)!);
+        general({ animation: { kind: "stat", stat, stages: stages as 1 | 2 | -1 | -2 }, attacker: event.side });
         break;
       }
       case "status": {
         const mon = monAt(scene, event.side);
         if (!mon) break;
         scene = withMon(scene, event.side, { ...mon, status: event.status });
-        steps.push({ kind: "general", scene: say(event), animation: { kind: "status", status: STATUS_ANIM[event.status] }, attacker: event.side });
-        animated++;
+        say(event);
+        general({ animation: { kind: "status", status: STATUS_ANIM[event.status] }, attacker: event.side });
         break;
       }
       case "status-cured": {
         const mon = monAt(scene, event.side);
         if (mon) scene = withMon(scene, event.side, { ...mon, status: null });
+        message(text(event));
         break;
       }
       case "status-tick": {
         if (!monAt(scene, event.side)) break;
-        steps.push({ kind: "general", scene: say(event), animation: { kind: "status", status: STATUS_ANIM[event.status] }, attacker: event.side });
-        animated++;
+        say(event);
+        general({ animation: { kind: "status", status: STATUS_ANIM[event.status] }, attacker: event.side });
         break;
       }
       case "faint": {
         if (!monAt(scene, event.side)) break;
         steps.push({ kind: "faint", scene, side: event.side });
         scene = withMon(scene, event.side, null);
+        message(text(event));
+        break;
+      }
+      case "withdraw": {
+        // Special_SwitchOut*Mon: o Pokémon volta para a bola (raio vermelho e encolhe); a healthbox some junto
+        say(event);
+        if (monAt(scene, event.side)) general({ animation: { kind: "special", name: playerSide(event.side) ? "SwitchOutPlayerMon" : "SwitchOutOpponentMon" }, attacker: event.side });
+        scene = withMon(scene, event.side, null);
+        break;
+      }
+      case "send-out": {
+        say(event);
+        const mon = arriving(i, event.side);
+        if (!mon) break;
+        scene = withMon(scene, event.side, mon);
+        if (!isDouble(scene) && scene.healthboxes) scene = { ...scene, healthboxes: { ...scene.healthboxes, [event.side]: true } };
+        if (!isDouble(scene) && event.side === "foe") scene = { ...scene, foeTrainer: null };
+        steps.push({ kind: "send-out", scene, side: event.side });
+        break;
+      }
+      case "item-used": {
         const line = text(event);
-        if (line) message(line);
+        // a Poké Ball é jogada com essa mensagem na caixa de texto
+        if (events[i + 1]?.type === "ball-thrown") show(line);
+        else message(line);
+        break;
+      }
+      case "ball-thrown": {
+        const said = lines(event);
+        if (scene.textbox?.mode !== "message") show(said[0]);
+        if (!monAt(scene, "foe")) {
+          message(said.at(-1));
+          break;
+        }
+        // PlayerHandleBallThrowAnim: Special_BallThrow com ballThrowCaseId = balançadas ou BALL_3_SHAKES_SUCCESS
+        general({ animation: { kind: "special", name: "BallThrow", ball: ballItemId(event.ball), ballCase: event.caught ? BALL_3_SHAKES_SUCCESS : event.shakes }, attacker: "player", target: "foe" });
+        if (event.caught) {
+          // SpriteCB_BallThrow_CaptureMon destrói o Pokémon e a bola no fim
+          scene = withMon(scene, "foe", null);
+          final = withMon(final, "foe", null);
+        }
+        message(said.at(-1));
+        break;
+      }
+      case "weather": {
+        const line = text(event);
+        // Chuva/sol/tempestade/granizo continuando no fim do turno ou trazidos por habilidade (Drizzle...): o jogo
+        // toca B_ANIM_*_CONTINUES. Vindo de golpe, a animação já foi a do golpe; no fim do clima só a mensagem.
+        const play = event.weather && (event.state === "continue" || (event.state === "start" && events[i - 1]?.type === "ability"));
+        const at = anyone();
+        if (!play || !at) {
+          message(line);
+          break;
+        }
+        show(line);
+        general({ animation: { kind: "general", name: WEATHER_ANIM[event.weather!] }, attacker: at, target: at });
+        break;
+      }
+      case "held-item": {
+        const line = text(event);
+        if (event.message === "fled-using-item") {
+          // BattleScript_SmokeBallEscape: B_ANIM_SMOKEBALL_ESCAPE
+          if (monAt(scene, event.side)) {
+            show(line);
+            general({ animation: { kind: "general", name: "SmokeballEscape" }, attacker: event.side });
+          }
+          break;
+        }
+        if (!monAt(scene, event.side)) break;
+        // B_ANIM_FOCUS_BAND na Focus Band; os outros itens segurados (frutas, Leftovers, Shell Bell, ervas) tocam
+        // B_ANIM_HELD_ITEM_EFFECT antes da mensagem
+        show(line);
+        general({ animation: { kind: "general", name: event.message === "hung-on" ? "FocusBand" : "HeldItemEffect" }, attacker: event.side });
+        break;
+      }
+      case "ability": {
+        if (events[i + 1]?.type === "weather") break;
+        message(text(event));
+        break;
+      }
+      case "run":
+      case "forfeit":
+        message(text(event));
+        break;
+      case "exp-gained": {
+        message(text(event));
+        const mon = activePlayer(event.partyIndex);
+        if (!mon) break;
+        // Task_GiveExpWithExpBar: a barra anda até a EXP nova ou até encher (aí vem o level up)
+        expTarget = mon.exp.current + event.amount;
+        fillExp();
+        break;
+      }
+      case "level-up": {
+        const mon = activePlayer(event.partyIndex);
+        if (mon) {
+          // Special_LevelUp e Task_UpdateLvlInHealthbox: nível, HP e barra de EXP novos na healthbox
+          steps.push({ kind: "level-up", scene, side: "player" });
+          const growth = container.gameData.species(mon.species)?.growthRate;
+          const levelStart = growth ? container.gameData.experienceForLevel(growth, event.level) : mon.exp.nextLevel;
+          const nextLevel = growth ? container.gameData.experienceForLevel(growth, Math.min(100, event.level + 1)) : levelStart;
+          const maxHp = event.stats.hp;
+          scene = withMon(scene, "player", { ...mon, level: event.level, maxHp, hp: Math.max(0, Math.min(maxHp, mon.hp + maxHp - mon.maxHp)), exp: { current: levelStart, levelStart, nextLevel } });
+        }
+        message(text(event));
+        if (mon) fillExp();
         break;
       }
     }
   }
-  if (!animated) return [];
-  return [...steps, { kind: "still", scene: after, frames: FINAL_HOLD_FRAMES }];
+  if (!steps.length) return [];
+  return [...steps, { kind: "still", scene: final, frames: FINAL_HOLD_FRAMES }];
 }
 
 /** GIF do turno (toca uma vez e para na cena final) ou undefined quando não houve nada para animar. */

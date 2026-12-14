@@ -28,6 +28,7 @@ export function battlerView(data: BattleDataSource, state: AnyBattleState, side:
     level: instance.level,
     gender: instance.gender,
     shiny: transform?.shiny ?? instance.shiny,
+    ball: instance.ball,
     types: types[0] === types[1] ? [types[0]] : [...types],
     hp: currentHp(data, instance),
     maxHp: maxHpOf(data, instance),

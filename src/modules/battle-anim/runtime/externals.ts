@@ -42,11 +42,16 @@ export interface MonInfo {
   level: number;
   hp: number;
   maxHp: number;
+  /** item da bola em que veio (MON_DATA_POKEBALL); a saída da bola usa os gráficos dela */
+  ball?: number;
 }
 
 const MON_DATA_PERSONALITY = 0;
 const MON_DATA_OT_ID = 1;
 const MON_DATA_SPECIES = 11;
+const MON_DATA_POKEBALL = 38;
+/** items.h ITEM_POKE_BALL */
+const ITEM_POKE_BALL = 4;
 const MON_DATA_IS_EGG = 45;
 const MON_DATA_LEVEL = 56;
 const MON_DATA_HP = 57;
@@ -91,6 +96,9 @@ export function createRuntime(opts: RuntimeOptions): Record<string, any> {
   const R: Record<string, any> = coreOps(mem);
   const monInfo = new WeakMap<object, MonInfo>();
   const noop = () => 0;
+  const monFromBall = (sprite: { affineAnimEnded: number; callback: unknown }) => {
+    if (sprite.affineAnimEnded) sprite.callback = noop;
+  };
 
   const gpu = mem.io16;
   Object.assign(R, {
@@ -155,6 +163,10 @@ export function createRuntime(opts: RuntimeOptions): Record<string, any> {
     // janelas/texto (só usados fora das animações de golpe)
     AddWindow: () => 0, RemoveWindow: noop, FillWindowPixelBuffer: noop, GetWindowAttribute: noop, AddTextPrinterParameterized4: noop,
     StringCompare: noop, StringCopy: (dest: unknown) => dest, StringGet_Nickname: (dest: unknown) => dest,
+    // battle_main.c SpriteCB_{Opponent,Player}MonFromBall: esperam o crescimento (BATTLER_AFFINE_EMERGE) acabar. A
+    // animação de entrada própria de cada espécie do Emerald (BattleAnimateFrontSprite, pokemon_animation.c) não roda.
+    SpriteCB_OpponentMonFromBall: monFromBall,
+    SpriteCB_PlayerMonFromBall: monFromBall,
     SpriteCB_PlayerThrowInit: noop, UpdatePlayerPosInThrowAnim: noop, SpriteCB_TrainerThrowObject: noop,
     INCBIN_U8: () => new Uint8Array(4), INCBIN_U16: () => new Uint16Array(2), INCBIN_U32: () => new Uint32Array(1),
     INCGFX_U8: () => new Uint8Array(4), INCGFX_U16: () => new Uint16Array(2), INCGFX_U32: () => new Uint32Array(1),
@@ -192,6 +204,7 @@ export function createRuntime(opts: RuntimeOptions): Record<string, any> {
       case MON_DATA_LEVEL: return info.level;
       case MON_DATA_HP: return info.hp;
       case MON_DATA_MAX_HP: return info.maxHp;
+      case MON_DATA_POKEBALL: return info.ball ?? ITEM_POKE_BALL;
       default: return 0;
     }
   }

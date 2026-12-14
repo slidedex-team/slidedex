@@ -73,7 +73,7 @@ export type GeneralAnimation =
   | { kind: "stat"; stat: StatName | "multiple"; stages: 1 | 2 | -1 | -2 }
   | { kind: "status"; status: StatusAnimation }
   /** label de gBattleAnims_General/gBattleAnims_Special sem prefixo: "Rain", "LeechSeedDrain", "BallThrow"... */
-  | { kind: "general" | "special"; name: string; ball?: number };
+  | { kind: "general" | "special"; name: string; ball?: number; ballCase?: number };
 
 export interface GeneralAnimationInput {
   scene: BattleScene | DoubleBattleScene;
@@ -93,6 +93,17 @@ const STATUS_LABEL: Record<StatusAnimation, string> = {
 };
 /** items.h ITEM_POKE_BALL (igual no FRLG e no Emerald): bola de AnimTask_ThrowBall via gLastUsedItem */
 const ITEM_POKE_BALL = 4;
+/** items.h ITEM_MASTER_BALL..ITEM_PREMIER_BALL (iguais no FRLG e no Emerald) */
+const BALL_ITEMS: Record<string, number> = {
+  "master-ball": 1, "ultra-ball": 2, "great-ball": 3, "poke-ball": 4, "safari-ball": 5, "net-ball": 6,
+  "dive-ball": 7, "nest-ball": 8, "repeat-ball": 9, "timer-ball": 10, "luxury-ball": 11, "premier-ball": 12,
+};
+
+/** Item da bola ("great-ball") no índice do jogo; qualquer outro vira Poké Ball. */
+export function ballItemId(ball: string | undefined): number {
+  return (ball && BALL_ITEMS[ball]) || ITEM_POKE_BALL;
+}
+
 /** DoHitAnimBlinkSpriteEffect: 32 quadros, alterna a cada 4 */
 const HIT_BLINK_FRAMES = 32;
 
@@ -144,6 +155,7 @@ async function buildMachineScene(scene: BattleScene | DoubleBattleScene, packs: 
         healthbox: { image: await renderDoublesHealthbox(ctx, named(mon), position === "foe" ? "opponent" : position === "foe2" ? "opponent2" : position), x: hb.x, y: hb.y },
         level: mon.level,
         hpPercent: hpPercent(mon),
+        ball: ballItemId(mon.ball),
       });
     }
   } else {
@@ -154,12 +166,12 @@ async function buildMachineScene(scene: BattleScene | DoubleBattleScene, packs: 
     );
     if (scene.player && !scene.playerTrainer) {
       const box = boxes.player ?? true ? { image: await renderPlayerHealthbox(ctx, named(scene.player), scene.player.exp), ...ctx.set.healthbox.player } : null;
-      battlers.push({ battler: 0, species: toSpecies(scene.player.species), pic: (await pic(scene.player, "player")) ?? null, healthbox: box && { image: box.image, x: box.x, y: box.y }, level: scene.player.level, hpPercent: hpPercent(scene.player) });
+      battlers.push({ battler: 0, species: toSpecies(scene.player.species), pic: (await pic(scene.player, "player")) ?? null, healthbox: box && { image: box.image, x: box.x, y: box.y }, level: scene.player.level, hpPercent: hpPercent(scene.player), ball: ballItemId(scene.player.ball) });
     }
     if (scene.foe) {
       const caught = (scene.wild ?? true) && !!scene.foeCaught;
       const box = boxes.foe ?? true ? { image: await renderOpponentHealthbox(ctx, named(scene.foe), caught), ...ctx.set.healthbox.opponent } : null;
-      battlers.push({ battler: 1, species: toSpecies(scene.foe.species), pic: (await pic(scene.foe, "foe")) ?? null, healthbox: box && { image: box.image, x: box.x, y: box.y }, level: scene.foe.level, hpPercent: hpPercent(scene.foe) });
+      battlers.push({ battler: 1, species: toSpecies(scene.foe.species), pic: (await pic(scene.foe, "foe")) ?? null, healthbox: box && { image: box.image, x: box.x, y: box.y }, level: scene.foe.level, hpPercent: hpPercent(scene.foe), ball: ballItemId(scene.foe.ball) });
     }
   }
   // Transform carrega a pic do alvo do lado do atacante: cada Pokémon em campo também com a outra face.
@@ -322,6 +334,8 @@ function generalLauncher(input: Omit<GeneralAnimationInput, "scene">): Launch {
     const table = anim.kind === "special" ? "gBattleAnims_Special" : "gBattleAnims_General";
     const label = (anim.kind === "special" ? "Special_" : "General_") + anim.name;
     machine.R.gLastUsedItem = anim.ball ?? ITEM_POKE_BALL;
+    // PlayerHandleBallThrowAnim: animationData->ballThrowCaseId (BALL_NO_SHAKES..BALL_3_SHAKES_SUCCESS)
+    if (anim.ballCase !== undefined) machine.R.gBattleSpritesDataPtr.animationData.ballThrowCaseId = anim.ballCase;
     machine.launchTable(table, find(table, label), attacker, targetId);
     return null;
   };
@@ -333,7 +347,35 @@ export type AnimationStep =
   | ({ kind: "general" } & GeneralAnimationInput)
   | { kind: "still"; scene: BattleScene | DoubleBattleScene; frames: number }
   | HpAnimationInput
-  | FaintAnimationInput;
+  | FaintAnimationInput
+  | SendOutAnimationInput
+  | ExpAnimationInput
+  | LevelUpAnimationInput;
+
+/**
+ * Pokémon saindo da Poké Ball (StartSendOutAnim + pokeball.c DoPokeballSendOutAnimation) e a healthbox dele
+ * entrando de lado (StartHealthboxSlideIn). A cena já traz o Pokémon novo, que começa escondido.
+ */
+export interface SendOutAnimationInput {
+  kind: "send-out";
+  scene: BattleScene | DoubleBattleScene;
+  side: AnimBattlerPosition;
+}
+
+/** Barra de EXP do Pokémon do jogador (batalha simples) indo de from até to, em EXP total dentro do nível de scene.player.exp. */
+export interface ExpAnimationInput {
+  kind: "exp";
+  scene: BattleScene;
+  from: number;
+  to: number;
+}
+
+/** Special_LevelUp: a borda da healthbox pisca em azul (AnimTask_FlashHealthboxOnLevelUp). */
+export interface LevelUpAnimationInput {
+  kind: "level-up";
+  scene: BattleScene | DoubleBattleScene;
+  side: AnimBattlerPosition;
+}
 
 /**
  * Dano ou cura: o alvo pisca (hitanimation, só em dano de golpe) e a barra de HP desce ou sobe até o valor novo
@@ -364,16 +406,35 @@ const HEALTHBAR_PIXELS = 48;
  * 1 pixel da barra por quadro (HP em ponto fixo Q24.8).
  */
 export function hpBarFrames(maxHp: number, from: number, to: number): number[] {
+  return barFrames(maxHp, from, to, HEALTHBAR_PIXELS, 1);
+}
+
+/** B_EXPBAR_NUM_TILES * 8: pixels da barra de EXP */
+const EXPBAR_PIXELS = 64;
+
+/**
+ * Experiência mostrada pela barra de EXP em cada quadro (valores relativos ao começo do nível): MoveBattleBar com
+ * EXP_BAR, em que toAdd = EXP ganha / pixels que a barra anda (GetScaledExpFraction), uns 1 pixel por quadro.
+ */
+export function expBarFrames(levelSize: number, from: number, to: number): number[] {
+  const scaled = (value: number) => Math.trunc((Math.max(0, Math.min(levelSize, value)) * EXPBAR_PIXELS) / levelSize);
+  const pixels = Math.abs(scaled(from) - scaled(to)) & 0xff;
+  const toAdd = Math.abs(Math.trunc((to - from) / (pixels || 1)));
+  return barFrames(levelSize, from, to, EXPBAR_PIXELS, Math.max(1, toAdd));
+}
+
+/** battle_interface.c CalcNewBarValue chamada uma vez por quadro até o valor novo. */
+function barFrames(maxHp: number, from: number, to: number, pixels: number, toAdd: number): number[] {
   const values: number[] = [];
   const received = from - to;
   const target = Math.max(0, Math.min(maxHp, to));
-  const small = maxHp < HEALTHBAR_PIXELS;
+  const small = maxHp < pixels;
   let current = small ? from << 8 : from;
   for (let guard = 0; guard < 4096; guard++) {
     if (small ? target === current >> 8 && (current & 0xff) === 0 : target === current) break;
     let value: number;
     if (small) {
-      const step = Math.trunc((maxHp << 8) / HEALTHBAR_PIXELS);
+      const step = Math.trunc((maxHp << 8) / pixels);
       if (received < 0) {
         current += step;
         value = current >> 8;
@@ -391,7 +452,7 @@ export function hpBarFrames(maxHp: number, from: number, to: number): number[] {
         }
       }
     } else {
-      current = received < 0 ? Math.min(target, current + 1) : Math.max(target, current - 1);
+      current = received < 0 ? Math.min(target, current + toAdd) : Math.max(target, current - toAdd);
       value = current;
     }
     values.push(value);
@@ -513,6 +574,116 @@ async function faintAnimation(step: FaintAnimationInput, options: RenderAnimatio
   });
 }
 
+/** pokeball.h POKEBALL_PLAYER_SENDOUT / POKEBALL_OPPONENT_SENDOUT */
+const POKEBALL_PLAYER_SENDOUT = 0xff;
+const POKEBALL_OPPONENT_SENDOUT = 0xfe;
+/** gSprites além de MAX_SPRITES: inerte (não entra em AnimateSprites/BuildOamBuffer) */
+const INERT_SPRITE = 255;
+
+async function sendOutAnimation(step: SendOutAnimationInput, options: RenderAnimationOptions): Promise<RunResult> {
+  const battler = BATTLER_ID[step.side];
+  return playScripted(step.scene, options, (machine) => {
+    const { R, G, S } = machine;
+    const spriteId = R.gBattlerSpriteIds[battler];
+    const sprite = spriteId < 64 ? G.gSprites[spriteId] : null;
+    const boxId = R.gHealthboxSpriteIds[battler];
+    const box = boxId < 64 ? G.gSprites[boxId] : null;
+    if (!sprite) return () => false;
+    // StartSendOutAnim: o Pokémon começa invisível e a healthbox só aparece depois da bola
+    sprite.invisible = 1;
+    if (box) box.invisible = 1;
+    S.BuildOamBuffer();
+    R.gActiveBattler = battler;
+    S.DoPokeballSendOutAnimation(0, battler & 1 ? POKEBALL_OPPONENT_SENDOUT : POKEBALL_PLAYER_SENDOUT);
+    const slot = R.sidx(R.gBattleSpritesDataPtr.healthBoxesData, battler);
+    let sliding = false;
+    return () => {
+      if (!sliding) {
+        if (slot.ballAnimActive) return true;
+        if (!box) return false;
+        // SwitchIn_ShowHealthbox: StartHealthboxSlideIn + SetHealthboxSpriteVisible. A barra (data[5]) já faz
+        // parte da imagem da healthbox, então a chamada ao callback dela vai para um sprite inerte.
+        const bar = box.data[5];
+        box.data[5] = INERT_SPRITE;
+        G.gSprites[INERT_SPRITE].callback = S.SpriteCallbackDummy;
+        S.StartHealthboxSlideIn(battler);
+        box.data[5] = bar;
+        box.invisible = 0;
+        sliding = true;
+        return true;
+      }
+      // SwitchIn_WaitAndEnd: espera a healthbox parar
+      return box!.callback !== S.SpriteCallbackDummy;
+    };
+  });
+}
+
+async function expAnimation(step: ExpAnimationInput, options: RenderAnimationOptions): Promise<RunResult> {
+  const mon = step.scene.player;
+  const exp = mon?.exp;
+  const size = exp ? exp.nextLevel - exp.levelStart : 0;
+  const values = mon && exp && size > 0 ? expBarFrames(size, step.from - exp.levelStart, step.to - exp.levelStart) : [];
+  const images = new Map<number, RgbaImage>();
+  if (mon && exp) {
+    const ctx = await createRenderContext(options.assets ?? (await loadDefaultBattleAssets()), step.scene.versionGroup);
+    for (const value of new Set(values)) images.set(value, await healthboxImage(ctx, step.scene, "player", { ...mon, exp: { ...exp, current: exp.levelStart + value } } as SceneMon));
+  }
+  return playScripted(step.scene, options, (machine) => {
+    const boxId = machine.R.gHealthboxSpriteIds[0];
+    const box = boxId < 64 ? machine.G.gSprites[boxId] : null;
+    return (n) => {
+      const value = values[n];
+      if (value === undefined) return false;
+      const image = images.get(value);
+      if (box && image) box.oam.$rgba = image;
+      return true;
+    };
+  });
+}
+
+/** RGB(20, 27, 31) de AnimTask_FlashHealthboxOnLevelUp */
+const LEVEL_UP_FLASH = [20, 27, 31] as const;
+
+/**
+ * Special_LevelUp: AnimTask_FlashHealthboxOnLevelUp mistura a cor 6 da paleta da healthbox com RGB(20, 27, 31)
+ * (BlendPalette), subindo 2/16 por quadro até 16 e voltando a 0.
+ */
+async function levelUpAnimation(step: LevelUpAnimationInput, options: RenderAnimationOptions): Promise<RunResult> {
+  const ctx = await createRenderContext(options.assets ?? (await loadDefaultBattleAssets()), step.scene.versionGroup);
+  const color = ctx.set.palettes.healthbox[6];
+  const coefficients = [2, 4, 6, 8, 10, 12, 14, 16, 14, 12, 10, 8, 6, 4, 2, 0];
+  const battler = BATTLER_ID[step.side];
+  return playScripted(step.scene, options, (machine) => {
+    const boxId = machine.R.gHealthboxSpriteIds[battler];
+    const box = boxId < 64 ? machine.G.gSprites[boxId] : null;
+    const original = box?.oam.$rgba as RgbaImage | undefined;
+    if (!box || !original || !color) return () => false;
+    const blended = coefficients.map((coefficient) => {
+      if (!coefficient) return original;
+      const to = color.map((c, i) => {
+        const from = c >> 3;
+        const value = from + (((LEVEL_UP_FLASH[i]! - from) * coefficient) >> 4);
+        return (value << 3) | (value >> 2);
+      });
+      const data = Uint8Array.from(original.data);
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3] && data[i] === color[0] && data[i + 1] === color[1] && data[i + 2] === color[2]) {
+          data[i] = to[0]!;
+          data[i + 1] = to[1]!;
+          data[i + 2] = to[2]!;
+        }
+      }
+      return { ...original, data };
+    });
+    return (n) => {
+      const image = blended[n];
+      if (!image) return false;
+      box.oam.$rgba = image;
+      return true;
+    };
+  });
+}
+
 export interface RenderedSequence {
   gif: Buffer;
   frames: number;
@@ -548,8 +719,17 @@ export async function renderSequenceBody(steps: AnimationStep[], options: Render
       gameFrames += Math.max(1, step.frames);
       continue;
     }
-    if (step.kind === "hp" || step.kind === "faint") {
-      const result = step.kind === "hp" ? await hpAnimation(step, options) : await faintAnimation(step, options);
+    if (step.kind === "hp" || step.kind === "faint" || step.kind === "send-out" || step.kind === "exp" || step.kind === "level-up") {
+      const result =
+        step.kind === "hp"
+          ? await hpAnimation(step, options)
+          : step.kind === "faint"
+            ? await faintAnimation(step, options)
+            : step.kind === "send-out"
+              ? await sendOutAnimation(step, options)
+              : step.kind === "exp"
+                ? await expAnimation(step, options)
+                : await levelUpAnimation(step, options);
       frames.push(...result.frames);
       durations.push(...result.durations);
       gameFrames += result.gameFrames;

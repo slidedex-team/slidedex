@@ -31,6 +31,8 @@ export interface MachineBattler {
   personality?: number;
   level?: number;
   hpPercent?: number;
+  /** item da bola (MON_DATA_POKEBALL) */
+  ball?: number;
 }
 
 export interface MachineScene {
@@ -316,7 +318,7 @@ export class BattleAnimMachine {
     const party = b.battler & 1 ? R.gEnemyParty : R.gPlayerParty;
     const mon = party[b.battler >> 1];
     const maxHp = 100;
-    const info: MonInfo = { species: b.species, personality: b.personality ?? 0, otId: 0, level: b.level ?? 50, hp: Math.max(1, Math.round(((b.hpPercent ?? 100) * maxHp) / 100)), maxHp };
+    const info: MonInfo = { species: b.species, personality: b.personality ?? 0, otId: 0, level: b.level ?? 50, hp: Math.max(1, Math.round(((b.hpPercent ?? 100) * maxHp) / 100)), maxHp, ball: b.ball };
     R.monInfo.set(mon, info);
     const { tiles, palette } = picToTiles(b.pic);
     this.palettes.set(b.species, palette);
