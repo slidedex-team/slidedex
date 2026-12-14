@@ -6,3 +6,4 @@ DESCRIPTION=Site do SlideDex: mapa de Pallet Town a Viridian City, Pokédex, gol
 SUBDOMAIN=slidedex
 AUTORESTART=true
 START=npm run site
+ID=ca6dd944094946cabf6195ea9258ce4a
