@@ -44,7 +44,7 @@
   }
 
   function apply() {
-    stage.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + zoom + ")";
+    stage.style.transform = "translate(" + Math.round(tx) + "px," + Math.round(ty) + "px) scale(" + zoom + ")";
     stage.style.setProperty("--inv", String(1 / zoom));
   }
 
@@ -60,6 +60,25 @@
     const vh = viewport.clientHeight;
     tx = w <= vw ? (vw - w) / 2 : Math.min(0, Math.max(vw - w, tx));
     ty = h <= vh ? (vh - h) / 2 : Math.min(0, Math.max(vh - h, ty));
+  }
+
+  // pixel art só fica nítido em escala inteira (1x, 2x, 3x...): fora isso cada pixel do mapa sai com um tamanho e
+  // o mapa parece esticado. Abaixo de 1x (ver o mapa inteiro) vale meio e o tamanho que cabe na tela.
+  function levels() {
+    const { min, max } = limits();
+    const list = [0.5, 1, 2, 3, 4, 5, 6].filter((level) => level >= min && level <= max);
+    if (min < 1 && !list.includes(min)) list.unshift(min);
+    return list.sort((a, b) => a - b);
+  }
+
+  function snap(value) {
+    return levels().reduce((best, level) => (Math.abs(Math.log(level / value)) < Math.abs(Math.log(best / value)) ? level : best));
+  }
+
+  function stepZoom(direction, cx, cy) {
+    const list = levels();
+    const next = direction > 0 ? list.find((level) => level > zoom + 1e-6) : [...list].reverse().find((level) => level < zoom - 1e-6);
+    if (next !== undefined) zoomAt(next, cx, cy);
   }
 
   function zoomAt(next, cx, cy) {
@@ -253,7 +272,7 @@
     renderCrumbs();
     const indoor = id !== data.region;
     const fit = Math.min(viewport.clientWidth / view.width, viewport.clientHeight / view.height);
-    zoom = indoor ? Math.max(1, Math.min(5, fit * 0.92)) : Math.max(limits().min, Math.min(4, viewport.clientHeight / (16 * 20)));
+    zoom = indoor ? Math.max(1, Math.min(4, Math.floor(fit * 0.92))) : Math.max(1, Math.min(2, Math.floor(Math.min(viewport.clientWidth, viewport.clientHeight) / 320)));
     const target = focus || (indoor ? { x: view.width / 2, y: view.height / 2 } : centerOf(view.areas.find((area) => area.map === "MAP_PALLET_TOWN")));
     centerOn(target.x, target.y);
     const area = focus && focus.area ? areaAt(focus.x, focus.y) : indoor ? view.areas[0] : focus ? areaAt(focus.x, focus.y) : view.areas.find((entry) => entry.map === "MAP_PALLET_TOWN");
@@ -426,7 +445,10 @@
   });
   const end = (event) => {
     pointers.delete(event.pointerId);
-    if (pointers.size < 2) pinch = null;
+    if (pointers.size < 2 && pinch) {
+      pinch = null;
+      zoomAt(snap(zoom), viewport.clientWidth / 2, viewport.clientHeight / 2);
+    }
     if (pointers.size === 0) {
       start = null;
       viewport.classList.remove("dragging");
@@ -446,13 +468,18 @@
       if (view.id === data.region && !area.soon) setUrl(area.map);
     }
   });
+  let wheelSum = 0;
   viewport.addEventListener("wheel", (event) => {
     event.preventDefault();
     const rect = viewport.getBoundingClientRect();
-    zoomAt(zoom * Math.pow(1.0018, -event.deltaY), event.clientX - rect.left, event.clientY - rect.top);
+    // a roda anda de nível em nível (touchpads mandam passos pequenos: soma até dar um passo)
+    wheelSum += event.deltaMode === 1 ? event.deltaY * 40 : event.deltaY;
+    if (Math.abs(wheelSum) < 80) return;
+    stepZoom(wheelSum < 0 ? 1 : -1, event.clientX - rect.left, event.clientY - rect.top);
+    wheelSum = 0;
   }, { passive: false });
-  document.getElementById("zoom-in").addEventListener("click", () => zoomAt(zoom * 1.4, viewport.clientWidth / 2, viewport.clientHeight / 2));
-  document.getElementById("zoom-out").addEventListener("click", () => zoomAt(zoom / 1.4, viewport.clientWidth / 2, viewport.clientHeight / 2));
+  document.getElementById("zoom-in").addEventListener("click", () => stepZoom(1, viewport.clientWidth / 2, viewport.clientHeight / 2));
+  document.getElementById("zoom-out").addEventListener("click", () => stepZoom(-1, viewport.clientWidth / 2, viewport.clientHeight / 2));
   window.addEventListener("resize", () => { clampPan(); apply(); });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && selected) {

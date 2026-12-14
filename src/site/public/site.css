@@ -89,7 +89,7 @@ main.wide + .foot { display: none; }
 .hero { display: grid; grid-template-columns: 1.25fr 1fr; gap: 32px; align-items: center; padding: 32px 0 40px; }
 .lead { font-size: 1.08rem; color: var(--muted); max-width: 40em; margin: 0 0 4px; }
 .cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
-.hero-art { display: flex; justify-content: center; align-items: flex-end; gap: 4px; padding: 24px 0; border-radius: 24px; background: radial-gradient(ellipse at 50% 85%, var(--red-soft), transparent 70%); }
+.hero-art { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 4px; padding: 24px 0; border-radius: 24px; background: radial-gradient(ellipse at 50% 85%, var(--red-soft), transparent 70%); }
 .hero-art img { width: 128px; height: 128px; transition: transform 0.2s; }
 .hero-art a:hover img { transform: translateY(-4px); }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
@@ -137,7 +137,7 @@ a.type:hover { text-decoration: none; filter: brightness(1.08); }
 .dex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
 .dex-card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--ink); box-shadow: var(--shadow); transition: border-color 0.15s, transform 0.15s; }
 .dex-card:hover { text-decoration: none; border-color: var(--red); transform: translateY(-2px); }
-.dex-card img { width: 80px; height: 80px; }
+.dex-card img { width: 64px; height: 64px; margin: 8px 0; }
 .dex-card .no { position: absolute; top: 8px; left: 10px; color: var(--muted); font-size: 0.72rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .dex-card .types { min-height: 22px; margin-top: 2px; }
 
@@ -368,6 +368,12 @@ table.list a { font-weight: 650; }
   .filters { top: 0; position: static; }
   .top { position: static; }
   .top-in { flex-wrap: wrap; gap: 6px; padding-top: 8px; }
-  .top nav { margin-left: 0; width: 100%; overflow-x: auto; padding-bottom: 8px; }
-  .top nav a { white-space: nowrap; }
+  .top nav { margin-left: 0; width: 100%; display: grid; grid-template-columns: repeat(5, 1fr); padding-bottom: 8px; }
+  .top nav a { flex-direction: column; gap: 2px; padding: 6px 2px; font-size: 0.74rem; white-space: nowrap; }
+  .top-in { padding-left: 12px; padding-right: 12px; }
+  .me { margin-left: auto; order: 2; }
+  .top nav { order: 3; }
+  main { padding-left: 14px; padding-right: 14px; }
+  .hero { padding-top: 12px; }
+  .hero-art { gap: 0; padding: 8px 0; }
 }
