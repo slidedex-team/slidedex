@@ -55,6 +55,8 @@ export interface OverworldMap {
   below: string;
   /** BG1: a parte de cima das camadas NORMAL/SPLIT, por cima dos personagens */
   above: string;
+  /** Bloco de borda repetido fora do mapa (em metatiles). */
+  border: { width: number; height: number; below: string; above: string };
   connections: { map: string; offset: number; direction: "up" | "down" | "left" | "right" }[];
   warps: { x: number; y: number; elevation: number; dest: string; destWarp: number }[];
   objects: OverworldObject[];
@@ -80,9 +82,18 @@ export interface OverworldGraphics {
   frames: number;
 }
 
+/** Mapa vizinho só para a paisagem (ainda não jogável). */
+export interface OverworldScenery {
+  width: number;
+  height: number;
+  below: string;
+  above: string;
+}
+
 export interface OverworldManifest {
   generatedAt: string;
   maps: Record<string, OverworldMap>;
+  scenery: Record<string, OverworldScenery>;
   graphics: Record<string, OverworldGraphics>;
   behaviors: Record<string, number>;
 }
@@ -91,7 +102,17 @@ export interface OverworldManifest {
 export async function scrapeOverworld(): Promise<OverworldManifest> {
   const source = await DecompSource.open("pokefirered", path.join(paths.cache, "decomp"), DECOMP_COMMITS.pokefirered);
   const writer = new AssetWriter(path.join(paths.assets, "overworld"));
-  const layouts: { id: string; width: number; height: number; primary_tileset: string; secondary_tileset: string; blockdata_filepath: string }[] = JSON.parse(await source.read("data/layouts/layouts.json")).layouts;
+  const layouts: {
+    id: string;
+    width: number;
+    height: number;
+    border_width?: number;
+    border_height?: number;
+    primary_tileset: string;
+    secondary_tileset: string;
+    blockdata_filepath: string;
+    border_filepath: string;
+  }[] = JSON.parse(await source.read("data/layouts/layouts.json")).layouts;
 
   // src/data/tilesets/headers.h + graphics.h + metatiles.h: gTileset_X -> arquivos
   const headers = await source.read("src/data/tilesets/headers.h");
@@ -141,18 +162,14 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
     return result;
   };
 
-  const maps: Record<string, OverworldMap> = {};
-  const usedGraphics = new Set<string>(EXTRA_GRAPHICS);
-  for (const name of CAMPAIGN_MAPS) {
-    const json = JSON.parse(await source.read("data/maps/" + name + "/map.json"));
-    const layout = layouts.find((entry) => entry.id === json.layout);
-    if (!layout) throw new Error("Layout não achado: " + json.layout);
+  /** Desenha uma grade de metatiles (o mapa ou o bloco de borda) nas camadas de baixo e de cima. */
+  const drawLayout = async (layout: (typeof layouts)[number], file: string, blocksWide: number, blocksHigh: number) => {
     const primary = await tileset(layout.primary_tileset);
     const secondary = await tileset(layout.secondary_tileset);
-    const blocks = await source.readBinary(layout.blockdata_filepath);
+    const blocks = await source.readBinary(file);
     const blockView = new DataView(blocks.buffer, blocks.byteOffset, blocks.byteLength);
-    const width = layout.width * 16;
-    const height = layout.height * 16;
+    const width = blocksWide * 16;
+    const height = blocksHigh * 16;
     const below: RgbaImage = { width, height, data: new Uint8Array(width * height * 4) };
     const above: RgbaImage = { width, height, data: new Uint8Array(width * height * 4) };
     const backdrop = primary.palettes[0]![0]!;
@@ -175,9 +192,9 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
         }
       }
     };
-    for (let by = 0; by < layout.height; by++) {
-      for (let bx = 0; bx < layout.width; bx++) {
-        const raw = blockView.getUint16((by * layout.width + bx) * 2, true);
+    for (let by = 0; by < blocksHigh; by++) {
+      for (let bx = 0; bx < blocksWide; bx++) {
+        const raw = blockView.getUint16((by * blocksWide + bx) * 2, true);
         const metatile = raw & 0x3ff;
         const set = metatile < NUM_METATILES_IN_PRIMARY ? primary : secondary;
         const local = metatile < NUM_METATILES_IN_PRIMARY ? metatile : metatile - NUM_METATILES_IN_PRIMARY;
@@ -197,6 +214,27 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
         }
       }
     }
+    return { below, above, cells };
+  };
+  const layoutOf = (json: { layout: string }) => {
+    const layout = layouts.find((entry) => entry.id === json.layout);
+    if (!layout) throw new Error("Layout não achado: " + json.layout);
+    return layout;
+  };
+  /** Bloco de borda (border.bin): o que o GBA desenha fora do mapa, repetido. */
+  const drawBorder = async (name: string, layout: (typeof layouts)[number]) => {
+    const width = layout.border_width ?? 2;
+    const height = layout.border_height ?? 2;
+    const border = await drawLayout(layout, layout.border_filepath, width, height);
+    return { width, height, below: await writer.write("maps/" + name + "-border-below.png", border.below), above: await writer.write("maps/" + name + "-border-above.png", border.above) };
+  };
+
+  const maps: Record<string, OverworldMap> = {};
+  const usedGraphics = new Set<string>(EXTRA_GRAPHICS);
+  for (const name of CAMPAIGN_MAPS) {
+    const json = JSON.parse(await source.read("data/maps/" + name + "/map.json"));
+    const layout = layoutOf(json);
+    const { below, above, cells } = await drawLayout(layout, layout.blockdata_filepath, layout.width, layout.height);
     const objects: OverworldObject[] = (json.object_events ?? []).map((o: Record<string, string | number>) => ({
       localId: (o.local_id as string) ?? null,
       gfx: String(o.graphics_id),
@@ -219,6 +257,7 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
       height: layout.height,
       below: await writer.write("maps/" + name + "-below.png", below),
       above: await writer.write("maps/" + name + "-above.png", above),
+      border: await drawBorder(name, layout),
       connections: (json.connections ?? []).map((c: { map: string; offset: number; direction: string }) => ({ map: c.map, offset: c.offset, direction: c.direction })),
       warps: (json.warp_events ?? []).map((w: { x: number; y: number; elevation: number; dest_map: string; dest_warp_id: string | number }) => ({ x: w.x, y: w.y, elevation: w.elevation, dest: w.dest_map, destWarp: Number(w.dest_warp_id) })),
       objects,
@@ -301,7 +340,36 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
   await writeCampaignScripts({ scripts: compiled.scripts, texts: compiled.texts, next: compiled.next });
   console.log("Scripts: " + Object.keys(compiled.scripts).length + " rótulos, " + Object.keys(compiled.texts).length + " textos; sem definição: " + compiled.missing.join(", "));
 
-  const manifest: OverworldManifest = { generatedAt: new Date().toISOString(), maps, graphics: graphicsManifest, behaviors };
+  // Mapas vizinhos que ainda não são jogáveis: só a imagem, para a tela não ficar preta na divisa
+  const scenery: Record<string, OverworldScenery> = {};
+  // MAP_ROUTE21_NORTH <- Route21_North, MAP_VIRIDIAN_CITY <- ViridianCity
+  const mapNames = new Map<string, string>();
+  for (const group of Object.values(JSON.parse(await source.read("data/maps/map_groups.json")) as Record<string, unknown>)) {
+    if (!Array.isArray(group)) continue;
+    for (const name of group as string[]) mapNames.set("MAP_" + name.replace(/([a-z])([A-Z])/g, "$1_$2").toUpperCase(), name);
+  }
+  for (const map of Object.values(maps)) {
+    for (const connection of map.connections) {
+      if (maps[connection.map] || scenery[connection.map]) continue;
+      const name = mapNames.get(connection.map);
+      if (!name) {
+        console.warn("Mapa vizinho sem pasta: " + connection.map);
+        continue;
+      }
+      const json = JSON.parse(await source.read("data/maps/" + name + "/map.json")) as { id: string; layout: string };
+      const layout = layoutOf(json);
+      const drawn = await drawLayout(layout, layout.blockdata_filepath, layout.width, layout.height);
+      const file = json.id.replace(/^MAP_/, "").toLowerCase();
+      scenery[json.id] = {
+        width: layout.width,
+        height: layout.height,
+        below: await writer.write("maps/scenery-" + file + "-below.png", drawn.below),
+        above: await writer.write("maps/scenery-" + file + "-above.png", drawn.above),
+      };
+    }
+  }
+
+  const manifest: OverworldManifest = { generatedAt: new Date().toISOString(), maps, scenery, graphics: graphicsManifest, behaviors };
   await writeFileAtomic(path.join(paths.generatedData, "overworld.json"), JSON.stringify(manifest));
   console.log("Overworld: " + Object.keys(maps).length + " mapas, " + Object.keys(graphicsManifest).length + " gráficos -> data/generated/overworld.json");
   return manifest;

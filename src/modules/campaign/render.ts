@@ -4,11 +4,9 @@ import { blit, createImage, decodeRgba, encodePng, flipHorizontal, type RgbaImag
 import type { Facing, SceneFrame } from "./state.js";
 import type { World, WorldMap } from "./world.js";
 
-/** Tela do GBA: 15 × 10 blocos de 16 px, com o jogador na coluna 7, linha 4. */
+/** Tela do GBA: 15 × 10 blocos de 16 px. */
 const SCREEN_W = 240;
 const SCREEN_H = 160;
-const PLAYER_COL = 7;
-const PLAYER_ROW = 4;
 
 const images = new Map<string, Promise<RgbaImage>>();
 
@@ -41,11 +39,17 @@ async function sprite(world: World, gfx: string, facing: Facing): Promise<RgbaIm
   return flip ? flipHorizontal(frame) : frame;
 }
 
-/** Mapas vizinhos (conexões) desenhados em volta, deslocados em blocos. */
-function neighbors(world: World, map: WorldMap): { map: WorldMap; dx: number; dy: number }[] {
-  const result = [{ map, dx: 0, dy: 0 }];
+interface Layer {
+  map: { width: number; height: number; below: string; above: string };
+  dx: number;
+  dy: number;
+}
+
+/** O mapa e os vizinhos (conexões, jogáveis ou só paisagem), deslocados em blocos. */
+function neighbors(world: World, map: WorldMap): Layer[] {
+  const result: Layer[] = [{ map, dx: 0, dy: 0 }];
   for (const connection of map.connections) {
-    const other = world.maps[connection.map];
+    const other = world.maps[connection.map] ?? world.scenery[connection.map];
     if (!other) continue;
     if (connection.direction === "up") result.push({ map: other, dx: connection.offset, dy: -other.height });
     if (connection.direction === "down") result.push({ map: other, dx: connection.offset, dy: map.height });
@@ -55,14 +59,62 @@ function neighbors(world: World, map: WorldMap): { map: WorldMap; dx: number; dy
   return result;
 }
 
+const rooms = new WeakMap<RgbaImage, { x: number; y: number; width: number; height: number }>();
+
+/** Parte do mapa que não é só preto (a parede preta em volta dos cômodos fica de fora). */
+function roomBox(picture: RgbaImage): { x: number; y: number; width: number; height: number } {
+  const cached = rooms.get(picture);
+  if (cached) return cached;
+  let left = picture.width;
+  let top = picture.height;
+  let right = 0;
+  let bottom = 0;
+  for (let y = 0; y < picture.height; y++) {
+    for (let x = 0; x < picture.width; x++) {
+      const i = (y * picture.width + x) * 4;
+      if (picture.data[i]! + picture.data[i + 1]! + picture.data[i + 2]! === 0) continue;
+      left = Math.min(left, x);
+      right = Math.max(right, x + 1);
+      top = Math.min(top, y);
+      bottom = Math.max(bottom, y + 1);
+    }
+  }
+  const box = right > left ? { x: left, y: top, width: right - left, height: bottom - top } : { x: 0, y: 0, width: picture.width, height: picture.height };
+  rooms.set(picture, box);
+  return box;
+}
+
 export async function renderOverworld(world: World, scene: Omit<SceneFrame, "text">, options: { female: boolean; scale?: number }): Promise<Buffer> {
   const map = world.maps[scene.map];
   if (!map) throw new Error("Mapa desconhecido: " + scene.map);
-  const canvas = createImage(SCREEN_W, SCREEN_H);
+  // dentro de casa a tela fica do tamanho do cômodo (sem a parte preta em volta) e a câmera não passa da parede
+  const indoor = map.type === "MAP_TYPE_INDOOR";
+  const room = indoor ? roomBox(await image(map.below)) : { x: 0, y: 0, width: map.width * 16, height: map.height * 16 };
+  const viewW = indoor ? Math.min(SCREEN_W, room.width) : SCREEN_W;
+  const viewH = indoor ? Math.min(SCREEN_H, room.height) : SCREEN_H;
+  const canvas = createImage(viewW, viewH);
   for (let i = 3; i < canvas.data.length; i += 4) canvas.data[i] = 255;
-  const originX = (scene.player.x - PLAYER_COL) * 16;
-  const originY = (scene.player.y - PLAYER_ROW) * 16;
+  const clamp = (value: number, start: number, size: number, view: number) => (indoor ? Math.max(start, Math.min(value, start + size - view)) : value);
+  // fora de casa isso dá o jogador na coluna 7, linha 4, como no GBA
+  const originX = clamp(scene.player.x * 16 + 8 - viewW / 2, room.x, room.width, viewW);
+  const originY = clamp(scene.player.y * 16 + 16 - viewH / 2, room.y, room.height, viewH);
   const layers = neighbors(world, map);
+  // fora de todos os mapas: o bloco de borda repetido (árvores, água, parede), nunca preto
+  const borderBelow = await image(map.border.below);
+  const borderAbove = await image(map.border.above);
+  const outside: { x: number; y: number; sx: number; sy: number }[] = [];
+  const firstX = Math.floor(originX / 16);
+  const firstY = Math.floor(originY / 16);
+  for (let my = firstY; my <= firstY + viewH / 16; my++) {
+    for (let mx = firstX; mx <= firstX + viewW / 16; mx++) {
+      const covered = layers.some((layer) => mx >= layer.dx && mx < layer.dx + layer.map.width && my >= layer.dy && my < layer.dy + layer.map.height);
+      if (covered) continue;
+      const sx = (((mx % map.border.width) + map.border.width) % map.border.width) * 16;
+      const sy = (((my % map.border.height) + map.border.height) % map.border.height) * 16;
+      outside.push({ x: mx * 16 - originX, y: my * 16 - originY, sx, sy });
+      blit(canvas, borderBelow, mx * 16 - originX, my * 16 - originY, { sx, sy, width: 16, height: 16 });
+    }
+  }
   for (const layer of layers) blit(canvas, await image(layer.map.below), layer.dx * 16 - originX, layer.dy * 16 - originY);
   const actors = [
     ...scene.objects.map((object) => ({ gfx: object.gfx, x: object.x, y: object.y, facing: object.facing })),
@@ -76,5 +128,6 @@ export async function renderOverworld(world: World, scene: Omit<SceneFrame, "tex
     blit(canvas, picture, x, y);
   }
   for (const layer of layers) blit(canvas, await image(layer.map.above), layer.dx * 16 - originX, layer.dy * 16 - originY);
+  for (const tile of outside) blit(canvas, borderAbove, tile.x, tile.y, { sx: tile.sx, sy: tile.sy, width: 16, height: 16 });
   return encodePng(canvas, options.scale ?? 3);
 }

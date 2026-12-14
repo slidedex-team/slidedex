@@ -23,6 +23,8 @@ export interface WorldMap {
   height: number;
   below: string;
   above: string;
+  /** Bloco repetido fora do mapa (border.bin), como o GBA desenha além da borda. */
+  border: { width: number; height: number; below: string; above: string };
   connections: { map: string; offset: number; direction: "up" | "down" | "left" | "right" }[];
   warps: { x: number; y: number; elevation: number; dest: string; destWarp: number }[];
   objects: WorldObject[];
@@ -44,7 +46,16 @@ export interface WorldGraphics {
   frames: number;
 }
 
+/** Mapa vizinho que só aparece na paisagem (ainda não jogável). */
+export interface WorldScenery {
+  width: number;
+  height: number;
+  below: string;
+  above: string;
+}
+
 interface Manifest {
+  scenery?: Record<string, WorldScenery>;
   maps: Record<string, Omit<WorldMap, "objects"> & { objects: (Omit<WorldObject, "id"> & { localId: string | null })[] }>;
   graphics: Record<string, WorldGraphics>;
   behaviors: Record<string, number>;
@@ -58,6 +69,7 @@ export interface ScriptBundle {
 
 export interface World {
   maps: Record<string, WorldMap>;
+  scenery: Record<string, WorldScenery>;
   graphics: Record<string, WorldGraphics>;
   behaviors: Record<string, number>;
   scripts: ScriptBundle;
@@ -81,7 +93,7 @@ export function loadWorld(): World {
   }
   const texts: Record<string, string> = {};
   for (const [label, en] of Object.entries(scripts.texts)) texts[label] = translated[label]?.pt ?? en;
-  cached = { maps, graphics: manifest.graphics, behaviors: manifest.behaviors, scripts, texts };
+  cached = { maps, scenery: manifest.scenery ?? {}, graphics: manifest.graphics, behaviors: manifest.behaviors, scripts, texts };
   return cached;
 }
 
