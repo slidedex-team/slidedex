@@ -8,13 +8,15 @@ import type { ComponentInteraction } from "./types.js";
 
 const png = await sharp({ create: { width: 60, height: 40, channels: 4, background: "#3a7" } }).png().toBuffer();
 
-function fakeInteraction(withImage = true) {
+/** full: anexos e mídia; components: só a mídia nos componentes (como chega no clique); none: sem imagem. */
+function fakeInteraction(mode: boolean | "components" = true) {
+  const withImage = mode === true;
   const calls: { kind: string; files?: string[]; urls?: string[] }[] = [];
   const attachments = new Collection(withImage ? [["1", { id: "1", name: "batalha.png", url: "https://cdn.test/attachments/9/1/batalha.png?ex=1" }]] : []);
   const card = {
     type: 17,
     components: [
-      { type: 12, items: [{ media: { url: "https://cdn.test/attachments/9/1/batalha.png?ex=2" } }] },
+      ...(mode === false ? [] : [{ type: 12, items: [{ media: { url: "https://cdn.test/attachments/9/1/batalha.png?ex=2" } }] }]),
       { type: 1, components: [{ type: 2, custom_id: "bt:1:move:0" }] },
     ],
   };
@@ -130,4 +132,15 @@ test("ampulheta na chegada da caminhada: usa a imagem que está na mensagem agor
   const empty = fakeInteraction(false);
   (empty.interaction as unknown as { fetchReply(): Promise<unknown> }).fetchReply = async () => empty.interaction.message;
   assert.equal(await busyOnReply(empty.interaction, download), false);
+});
+
+test("ampulheta: o clique traz a mensagem sem a lista de anexos e a imagem é achada pela mídia dos componentes", async () => {
+  const { interaction, calls } = fakeInteraction("components");
+  assert.equal(interaction.message.attachments.size, 0);
+  const busy = trackBusy(interaction, 60_000, download);
+  assert.equal(await busy.now(), true);
+  assert.deepEqual(calls[0]!.files, ["carregando-batalha.png"]);
+  assert.deepEqual(calls[0]!.urls, ["attachment://carregando-batalha.png"]);
+  await busy.finish();
+  assert.deepEqual(calls.at(-1)!.files, ["batalha.png"]);
 });

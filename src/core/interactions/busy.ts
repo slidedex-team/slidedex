@@ -52,17 +52,46 @@ export async function busyImage(source: Buffer): Promise<Buffer> {
   return frame.composite([{ input: Buffer.from(svg) }]).png().toBuffer();
 }
 
+/** Uma imagem da mensagem: o nome do arquivo, de onde baixar e o id do anexo (para manter os outros na edição). */
+interface ImageRef {
+  name: string;
+  url: string;
+  id?: string;
+}
+
 interface Target {
-  attachment: Attachment;
+  attachment: ImageRef;
   data: Buffer;
 }
 
-type ImageMessage = { attachments: { find(fn: (attachment: Attachment) => boolean): Attachment | undefined; values(): IterableIterator<Attachment> }; components: { toJSON(): unknown }[] };
+type ImageMessage = { attachments: { values(): IterableIterator<Attachment> }; components: { toJSON(): unknown }[] };
+type RawMedia = { url?: string; id?: string; attachment_id?: string };
 
-/** A imagem da mensagem (a primeira que aparece numa galeria ou miniatura). */
-function targetAttachment(message: ImageMessage): Attachment | undefined {
-  const json = JSON.stringify(message.components.map((component) => component.toJSON()));
-  return message.attachments.find((attachment) => IMAGE.test(attachment.name) && json.includes(attachment.name));
+/**
+ * As imagens da mensagem na ordem em que aparecem (galerias e miniaturas). A mensagem que vem no clique de um botão
+ * pode não trazer a lista de anexos (componentes v2): por isso o que vale é a url da mídia nos componentes.
+ */
+function imagesOf(message: ImageMessage): { target?: ImageRef; keep: { id: string }[] } {
+  const refs: ImageRef[] = [];
+  const media = (entry: RawMedia | undefined) => {
+    if (!entry?.url || entry.url.startsWith("attachment://")) return;
+    const name = decodeURIComponent(new URL(entry.url, "https://x").pathname.split("/").pop() ?? "");
+    const id = entry.attachment_id ?? entry.id;
+    if (IMAGE.test(name)) refs.push({ name, url: entry.url, ...(id ? { id: String(id) } : {}) });
+  };
+  const visit = (component: RawComponent & { items?: { media?: RawMedia }[]; media?: RawMedia }) => {
+    for (const item of component.items ?? []) media(item.media);
+    media(component.media);
+    for (const child of component.components ?? []) visit(child);
+    if (component.accessory) visit(component.accessory);
+  };
+  for (const component of message.components) visit(component.toJSON() as RawComponent);
+  const attachments = [...message.attachments.values()];
+  const target = refs[0] ?? attachments.filter((attachment) => IMAGE.test(attachment.name)).map((attachment) => ({ name: attachment.name, url: attachment.url, id: attachment.id }))[0];
+  const keep = new Map<string, { id: string }>();
+  for (const ref of refs.slice(1)) if (ref.id && ref.id !== target?.id) keep.set(ref.id, { id: ref.id });
+  for (const attachment of attachments) if (attachment.id !== target?.id && attachment.name !== target?.name) keep.set(attachment.id, { id: attachment.id });
+  return { ...(target ? { target } : {}), keep: [...keep.values()] };
 }
 
 const controllers = new WeakMap<ComponentInteraction, BusyController>();
@@ -87,11 +116,12 @@ export function trackBusy(
   download: (url: string) => Promise<Buffer> = fetchBuffer,
   onError: (error: unknown) => void = () => undefined,
 ): BusyController {
-  const attachment = targetAttachment(interaction.message);
+  const images = imagesOf(interaction.message);
+  const attachment = images.target;
   let final = false;
   let shown: Promise<unknown> | null = null;
   let target: Promise<Target | undefined> | undefined;
-  let reason = attachment ? "" : "a mensagem não tem imagem (anexos: " + [...interaction.message.attachments.values()].map((other) => other.name).join(", ") + ")";
+  let reason = attachment ? "" : "a mensagem não tem imagem";
   const load = () =>
     (target ??= attachment
       ? download(attachment.url).then(
@@ -110,7 +140,7 @@ export function trackBusy(
     deferUpdate: interaction.deferUpdate.bind(interaction),
     showModal: interaction.showModal.bind(interaction),
   };
-  const others = () => [...interaction.message.attachments.values()].filter((other) => other.id !== attachment?.id);
+  const others = () => images.keep;
   const send = (payload: Record<string, unknown>) => (interaction.deferred || interaction.replied ? original.editReply(payload as never) : original.update(payload as never));
 
   const show = async (): Promise<boolean> => {
@@ -207,13 +237,13 @@ export function trackBusy(
  */
 export async function busyOnReply(interaction: ComponentInteraction, download: (url: string) => Promise<Buffer> = fetchBuffer): Promise<boolean> {
   const message = (await interaction.fetchReply().catch(() => undefined)) as unknown as ImageMessage | undefined;
-  const attachment = message && targetAttachment(message);
-  if (!message || !attachment) return false;
+  const images = message && imagesOf(message);
+  const attachment = images?.target;
+  if (!message || !images || !attachment) return false;
   const png = await busyImage(await download(attachment.url));
   const name = "carregando-" + attachment.name.replace(IMAGE, "") + ".png";
   const components = message.components.map((component) => rewrite(component.toJSON() as RawComponent, attachment.name, "attachment://" + name, true));
-  const others = [...message.attachments.values()].filter((other) => other.id !== attachment.id);
-  await interaction.editReply({ components, files: [new AttachmentBuilder(png, { name })], attachments: others } as never);
+  await interaction.editReply({ components, files: [new AttachmentBuilder(png, { name })], attachments: images.keep } as never);
   return true;
 }
 
