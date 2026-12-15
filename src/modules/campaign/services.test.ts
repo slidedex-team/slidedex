@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { mapEntry, resumeScript } from "./engine.js";
+import { finishCredits, finishHallOfFame, mapEntry, resumeScript, settle } from "./engine.js";
 import { answerScript, startScript, type PartyMember, type ScriptHost } from "./script.js";
 import { formatInches, monSize, monSizeHash } from "./sizeRecord.js";
 import { newGame } from "./state.js";
@@ -217,3 +217,29 @@ test("troca da Norma (Cinnabar): escolhe o Venonat na equipe e recebe a Tangela 
   assert.ok(host.state.flags.includes("FLAG_DID_TANGENY_TRADE"));
 });
 
+
+test("Hall of Fame e créditos: cura, fim de jogo, o time guardado, a cena na porta da Liga e o Continuar em Pallet Town", async () => {
+  const party: PartyMember[] = [{ id: 1, dex: 4, level: 60, name: "Charmander" }];
+  const { host } = serviceHost(party);
+  let healed = 0;
+  host.heal = async () => {
+    healed++;
+  };
+  host.hallOfFameTeam = async () => ({ mons: [{ species: 6, nickname: "CHAMA", level: 60, personality: 1, otId: 12345, gender: "male" }], playMs: 3_600_000 });
+  await mapEntry.enterMap(host, "MAP_POKEMON_LEAGUE_HALL_OF_FAME", 5, 12, "up");
+  await settle(host);
+  assert.deepEqual(pauseOf(host), { kind: "hall-of-fame" });
+  assert.equal(healed, 1);
+  assert.ok(host.state.flags.includes("FLAG_SYS_GAME_CLEAR"));
+  assert.equal(host.state.respawn, "HEAL_LOCATION_PALLET_TOWN");
+  assert.equal(host.state.hallOfFame?.length, 1);
+  assert.equal(host.state.hallOfFame?.[0]?.mons[0]?.nickname, "CHAMA");
+  await finishHallOfFame(host);
+  assert.equal(host.state.map, "MAP_INDIGO_PLATEAU_EXTERIOR");
+  assert.deepEqual(pauseOf(host), { kind: "credits" });
+  assert.equal(host.state.vars.VAR_MAP_SCENE_INDIGO_PLATEAU_EXTERIOR, 0);
+  await finishCredits(host);
+  assert.equal(host.state.script, undefined);
+  assert.equal(host.state.map, "MAP_PALLET_TOWN");
+  assert.deepEqual([host.state.player.x, host.state.player.y], [6, 8]);
+});

@@ -6,7 +6,7 @@ import { busyOf } from "../../core/interactions/busy.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
 import { battleCard, cardOptions, currentBattleView, expireIfIdle, scheduleStillSwap, startBattle } from "../../modules/battle/BattleService.js";
 import { startNpcBattle, trainerCatalog } from "../../modules/battle/npcBattle.js";
-import { arrive, mapEntry, resumeScript, safariOutOfBallsMidBattle, settle, travelMs, walk, whiteOut } from "../../modules/campaign/engine.js";
+import { arrive, finishCredits, finishHallOfFame, mapEntry, resumeScript, safariOutOfBallsMidBattle, settle, travelMs, walk, whiteOut } from "../../modules/campaign/engine.js";
 import { answerScript, hasFlag, SAFARI_FLAG, snapshot, startScript } from "../../modules/campaign/script.js";
 import { useVsSeeker, vsSeekerText } from "../../modules/campaign/vsSeeker.js";
 import { flyTo, useFieldAction } from "../../modules/campaign/field.js";
@@ -326,7 +326,10 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         await interaction.showModal(nicknameModal(userId));
         return;
       case "cut":
-        if ((state.script?.pause?.kind === "cutscene" || state.script?.pause?.kind === "diploma") && !state.frames.length) await resumeScript(session.host);
+        if (state.frames.length) return present(session, interaction);
+        if (state.script?.pause?.kind === "hall-of-fame") await finishHallOfFame(session.host);
+        else if (state.script?.pause?.kind === "credits") await finishCredits(session.host);
+        else if (state.script?.pause?.kind === "cutscene" || state.script?.pause?.kind === "diploma") await resumeScript(session.host);
         return present(session, interaction);
       case "nickskip":
         if (state.script?.pause?.kind === "nickname") await resumeScript(session.host);

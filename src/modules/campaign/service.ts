@@ -35,6 +35,9 @@ import { renderShopScreen } from "../shop-render/index.js";
 import { renderSlotScreen, type SlotPhase } from "../slots-render/index.js";
 import { cutsceneFrame, type CutsceneId } from "./cutscenes.js";
 import { renderDiplomaScreen } from "../diploma-render/index.js";
+import { renderHofAnimation } from "../hall-of-fame-render/index.js";
+import { renderCredits } from "../credits-render/index.js";
+import { gifEnding } from "../battle/turnAnimation.js";
 import { Icon, ICON_NAMES, LINES, MAX_BET, Payout, PAYOUTS, visibleIcons, type SlotMachine } from "./slots.js";
 import { pcDefaultWallpaper, PC_BOX_SIZE, PC_TEXT, renderPcScreen, type PcCursor, type PcMon } from "../pc-render/index.js";
 import { partyScreenMon } from "../trainers/presentParty.js";
@@ -247,6 +250,19 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
     moveName: (constant) => data.move(moveId(constant))?.displayName ?? moveId(constant),
     async markSeen(dex) {
       await container.pokedex?.markSeen(userId, [dex]);
+    },
+    async hallOfFameTeam() {
+      const playMs = (await container.trainers.find(userId))?.playMs ?? 0;
+      const mons = (await container.pokemon.party(userId)).map((owned) => ({
+        species: owned.data.species,
+        nickname: pokemonName(container, owned.data),
+        level: owned.data.level,
+        personality: owned.data.personality,
+        otId: owned.data.otId,
+        gender: owned.data.gender,
+        ...(owned.data.shiny ? { shiny: true } : {}),
+      }));
+      return { mons, playMs };
     },
     async massage(pokemonId) {
       const owned = await container.pokemon.findById(pokemonId);
@@ -671,6 +687,8 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const pause = state.script?.pause;
   if (pause?.kind === "cutscene") return cutsceneScreen(session, header, pause.scene);
   if (pause?.kind === "diploma") return diplomaScreen(session, header, Boolean(pause.national));
+  if (pause?.kind === "hall-of-fame") return hallOfFameScreen(session, header);
+  if (pause?.kind === "credits") return creditsScreen(session, header);
   const trainer = (await container.trainers.find(userId)) ?? session.trainer;
   const buying = pause?.kind === "mart" && options.mart?.mode !== "sell";
   const idleRoutes = pause ? undefined : await visibleRoutes(session);
@@ -804,6 +822,55 @@ async function cutsceneScreen(session: Session, header: string, scene: CutsceneI
   if (!frame) return build(undefined, "");
   session.still = { payload: build(frame.png, "cena.png"), delayMs: frame.swapAfterMs };
   return build(frame.gif, "cena.gif");
+}
+
+/** Uma tela com um GIF que toca uma vez e depois fica parada no último quadro, com "Continuar". */
+function animatedScreen(session: Session, header: string, rendered: { gif: Buffer; png: Buffer } | undefined, name: string, description: string, fallback: string, durationMs: number): V2Payload {
+  const { userId } = session;
+  const build = (data: Buffer | undefined, file: string) => {
+    const card = new ContainerBuilder().setAccentColor(COLORS.shiny).addTextDisplayComponents(text(header));
+    const files = [];
+    if (data) {
+      const image = attachment(data, file);
+      card.addMediaGalleryComponents(gallery({ url: image.url, description }));
+      files.push(image.file);
+    } else card.addTextDisplayComponents(text(fallback));
+    card.addActionRowComponents(row(button(userId, "Continuar", ["cut"], ButtonStyle.Primary, "▶️")));
+    return v2(card, files);
+  };
+  if (!rendered) return build(undefined, "");
+  session.still = { payload: build(rendered.png, name + ".png"), delayMs: durationMs };
+  return build(rendered.gif, name + ".gif");
+}
+
+/** EnterHallOfFame: o time que acabou de entrar no Hall of Fame, um por um, e o jogador campeão. */
+async function hallOfFameScreen(session: Session, header: string): Promise<V2Payload> {
+  const { container, state } = session;
+  const team = state.hallOfFame?.at(-1)?.mons ?? [];
+  const trainer = (await container.trainers.find(session.userId)) ?? session.trainer;
+  const rendered = await renderHofAnimation(
+    {
+      team: team.map((mon) => ({ species: mon.species, nickname: mon.nickname, speciesName: (container.gameData.species(mon.species)?.displayName ?? "???").toUpperCase(), gender: mon.gender, level: mon.level, otId: mon.otId, ...(mon.shiny ? { shiny: true } : {}) })),
+      player: { name: session.playerName, female: session.host.female, trainerId: trainer.trainerId, playMinutes: Math.floor(trainer.playMs / 60_000) },
+    },
+    { sprites: container.sprites },
+  ).catch((error: unknown) => {
+    container.logger?.warn("Falha ao desenhar o Hall of Fame", error);
+    return undefined;
+  });
+  const timing = rendered ? await gifEnding(rendered.gif).catch(() => undefined) : undefined;
+  return animatedScreen(session, header, rendered, "hall-da-fama", "Hall of Fame", "🏆 Bem-vindo ao Hall da Fama! Campeão da Liga, parabéns!", (timing?.durationMs ?? 15_000) + 1500);
+}
+
+/** DoCredits: os créditos passando pelos mapas de Kanto e o "THE END". */
+async function creditsScreen(session: Session, header: string): Promise<V2Payload> {
+  const { container } = session;
+  const rendered = await renderCredits(session.host.world, session.host.female).catch((error: unknown) => {
+    container.logger?.warn("Falha ao desenhar os créditos", error);
+    return undefined;
+  });
+  const timing = rendered ? await gifEnding(rendered.gif).catch(() => undefined) : undefined;
+  return animatedScreen(session, header, rendered, "creditos", "Créditos", "🎬 Créditos: Pokémon FireRed, Game Freak. THE END", (timing?.durationMs ?? 170_000) + 1500);
 }
 
 /** ShowDiploma: o diploma com o nome do jogador; "Continuar" (o A) volta ao script. */

@@ -1,4 +1,4 @@
-import type { CampaignState, Facing, FieldAbilities, Position, ScriptPause, ScriptRun, SceneFrame, Speaker } from "./state.js";
+import type { CampaignState, HallOfFameTeam, Facing, FieldAbilities, Position, ScriptPause, ScriptRun, SceneFrame, Speaker } from "./state.js";
 import { DIR_VALUES } from "./state.js";
 import { isOutdoors, type World, type WorldMap, type WorldObject } from "./world.js";
 import { hasRematches, rematchTrainer, wantsRematch } from "./vsSeeker.js";
@@ -32,6 +32,8 @@ export interface ScriptHost {
   markSeen?(dex: number): Promise<void>;
   /** MoveDeleterForgetMove: o Pokémon esquece o golpe dessa posição. */
   forgetMove?(pokemonId: number, index: number): Promise<void>;
+  /** Task_Hof_InitMonData: o time de agora como fica guardado no Hall of Fame. */
+  hallOfFameTeam?(): Promise<Omit<HallOfFameTeam, "at">>;
   /** DaisyMassageServices: AdjustFriendship(FRIENDSHIP_EVENT_MASSAGE). */
   massage?(pokemonId: number): Promise<void>;
   /** Nome do golpe (MOVE_CUT -> "Cut"). */
@@ -1195,6 +1197,16 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
     case "HasAllMons":
       result((await host.pokedex()).all ? 1 : 0);
       return "next";
+    case "EnterHallOfFame": {
+      // post_battle_event_funcs.c: cura a equipe, FLAG_SYS_GAME_CLEAR e o time guardado (no máximo 50)
+      await host.heal();
+      if (!state.flags.includes("FLAG_SYS_GAME_CLEAR")) state.flags.push("FLAG_SYS_GAME_CLEAR");
+      const team = await host.hallOfFameTeam?.();
+      if (team?.mons.length) state.hallOfFame = [...(state.hallOfFame ?? []), { at: new Date().toISOString(), ...team }].slice(-50);
+      return collectText ? pause(host, run, { kind: "hall-of-fame" }) : "next";
+    }
+    case "DoCredits":
+      return collectText ? pause(host, run, { kind: "credits" }) : "next";
     case "ShowDiploma":
       return collectText ? pause(host, run, { kind: "diploma", national: Boolean((await host.pokedex()).all) }) : "next";
     case "GetInGameTradeSpeciesInfo": {

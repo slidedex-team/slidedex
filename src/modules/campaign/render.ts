@@ -357,7 +357,7 @@ async function patchedLayers(map: WorldMap, tiles: SceneFrame["tiles"]): Promise
   return out;
 }
 
-export async function composeOverworld(world: World, scene: Omit<SceneFrame, "text">, camera: Camera, options: { female: boolean }): Promise<RgbaImage> {
+export async function composeOverworld(world: World, scene: Omit<SceneFrame, "text">, camera: Camera, options: { female: boolean; hidePlayer?: boolean }): Promise<RgbaImage> {
   const map = world.maps[scene.map];
   if (!map) throw new Error("Mapa desconhecido: " + scene.map);
   const { originX, originY, viewW, viewH } = camera;
@@ -386,7 +386,7 @@ export async function composeOverworld(world: World, scene: Omit<SceneFrame, "te
   const playerGfx = scene.avatar === "surf" ? "OBJ_EVENT_GFX_" + who + "_SURF" : scene.avatar === "bike" ? "OBJ_EVENT_GFX_" + who + "_BIKE" : "OBJ_EVENT_GFX_" + who + "_NORMAL";
   const actors = [
     ...scene.objects.map((object) => ({ gfx: object.gfx, x: object.x, y: object.y, facing: object.facing, player: false })),
-    { gfx: world.graphics[playerGfx] ? playerGfx : "OBJ_EVENT_GFX_" + who + "_NORMAL", x: scene.player.x, y: scene.player.y, facing: scene.player.facing, player: true },
+    ...(options.hidePlayer ? [] : [{ gfx: world.graphics[playerGfx] ? playerGfx : "OBJ_EVENT_GFX_" + who + "_NORMAL", x: scene.player.x, y: scene.player.y, facing: scene.player.facing, player: true }]),
   ].sort((a, b) => a.y - b.y);
   for (const actor of actors) {
     // surfando: a prancha azul embaixo (sSurfBlobAnim: 0 de frente, 2 de costas, 4 de lado) e o jogador sentado nela

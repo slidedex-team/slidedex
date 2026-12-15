@@ -24,10 +24,16 @@ async function profileCard(container: Container, trainer: TrainerRow, name: stri
     const dex = container.gameData.species(species)?.pokedex.hoenn;
     if (dex) regional.add(dex);
   }
+  // SetPlayerCardData: a estrela do Hall of Fame vem de FLAG_SYS_GAME_CLEAR (EnterHallOfFame)
+  const campaign = (await container.campaigns?.get(trainer.userId))?.state;
+  const hallOfFame = Boolean(campaign?.flags.includes("FLAG_SYS_GAME_CLEAR"));
+  // GAME_STAT_FIRST_HOF_PLAY_TIME: o tempo de jogo da primeira entrada no Hall of Fame
+  const debutMs = campaign?.hallOfFame?.[0]?.playMs;
+  const debutSeconds = debutMs === undefined ? undefined : Math.min(999 * 3600 + 59 * 60 + 59, Math.floor(debutMs / 1000));
   const stars =
     versionGroup === "firered-leafgreen"
-      ? trainerCardStars({ versionGroup, hallOfFame: false, pokedexComplete: hasAllKantoMons(caught), nationalDexComplete: false })
-      : trainerCardStars({ versionGroup, hallOfFame: false, pokedexComplete: hasAllHoennMons(regional) });
+      ? trainerCardStars({ versionGroup, hallOfFame, pokedexComplete: hasAllKantoMons(caught), nationalDexComplete: false })
+      : trainerCardStars({ versionGroup, hallOfFame, pokedexComplete: hasAllHoennMons(regional) });
   // Tempo de jogo: só o tempo jogando (pausas longas não contam); o limite do jogo é 999:59
   const minutes = Math.min(999 * 60 + 59, Math.max(0, Math.floor(trainer.playMs / 60_000)));
   const png = await renderTrainerCard(
@@ -42,6 +48,7 @@ async function profileCard(container: Container, trainer: TrainerRow, name: stri
       playTime: { hours: Math.floor(minutes / 60), minutes: minutes % 60 },
       stars,
       badges: (await container.campaigns?.badges(trainer.userId)) ?? Array<boolean>(8).fill(false),
+      ...(debutSeconds !== undefined ? { back: { hallOfFameDebut: { hours: Math.floor(debutSeconds / 3600), minutes: Math.floor(debutSeconds / 60) % 60, seconds: debutSeconds % 60 } } } : {}),
     },
     { scale: 3 },
   ).catch((error: unknown) => {

@@ -18,6 +18,7 @@ import { scrapePcAssets } from "./pc/scrapePc.js";
 import { scrapeSlotMachineAssets } from "./slots/scrapeSlots.js";
 import { scrapeTeachyTvAssets } from "./teachy/scrapeTeachyTv.js";
 import { scrapeDiplomaAssets } from "./diploma/scrapeDiploma.js";
+import { scrapeHallOfFameAssets } from "./hall-of-fame/scrapeHallOfFame.js";
 import { scrapePokedexAssets } from "./pokedex/scrapePokedex.js";
 import { syncTrainerTranslations } from "./trainers/translations.js";
 
@@ -119,6 +120,9 @@ async function main() {
     case "diploma":
       await scrapeDiplomaAssets();
       break;
+    case "hall-of-fame":
+      await scrapeHallOfFameAssets();
+      break;
     case "pokedex":
       await scrapePokedexAssets();
       break;
@@ -151,12 +155,13 @@ async function main() {
       await scrapeSlotMachineAssets();
       await scrapeTeachyTvAssets();
       await scrapeDiplomaAssets();
+      await scrapeHallOfFameAssets();
       await scrapePokedexAssets();
       await syncTrainerTranslations(await scrapeTrainers());
       break;
     default:
       console.error(
-        "Uso: tsx tools/scraper/cli.ts <assets|sprites|data|battle|battle-anim|battle-scene|bag|party|clock|trainer-card|summary|evolution|trade|shop|pc|slots|teachy-tv|diploma|pokedex|trainers|all> [--range 1-151] [--force] [--concurrency 16] [--no-animated] [--decomp-ref master] [--merge traducoes.json]",
+        "Uso: tsx tools/scraper/cli.ts <assets|sprites|data|battle|battle-anim|battle-scene|bag|party|clock|trainer-card|summary|evolution|trade|shop|pc|slots|teachy-tv|diploma|hall-of-fame|pokedex|trainers|all> [--range 1-151] [--force] [--concurrency 16] [--no-animated] [--decomp-ref master] [--merge traducoes.json]",
       );
       process.exitCode = 1;
   }

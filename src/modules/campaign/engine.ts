@@ -1152,6 +1152,36 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
   return {};
 }
 
+/**
+ * Fim do Hall of Fame (SetWarpsToRollCredits): VAR_MAP_SCENE_INDIGO_PLATEAU_EXTERIOR = 1 e o jogador na porta da Liga,
+ * onde o ON_FRAME roda a cena dos créditos até DoCredits.
+ */
+export async function finishHallOfFame(host: ScriptHost): Promise<void> {
+  const { state } = host;
+  if (state.script?.pause?.kind !== "hall-of-fame") return;
+  state.frames = [];
+  await resumeScript(host);
+  state.script = undefined;
+  state.vars.VAR_MAP_SCENE_INDIGO_PLATEAU_EXTERIOR = 1;
+  await mapEntry.enterMap(host, "MAP_INDIGO_PLATEAU_EXTERIOR", 11, 6, "down");
+  await settle(host);
+}
+
+/**
+ * Fim dos créditos: o jogo volta para a tela de título e o "Continuar" começa em Pallet Town
+ * (SetContinueGameWarpToHealLocation(HEAL_LOCATION_PALLET_TOWN), na frente da casa do jogador).
+ */
+export async function finishCredits(host: ScriptHost): Promise<void> {
+  const { state } = host;
+  if (state.script?.pause?.kind !== "credits") return;
+  state.frames = [];
+  await resumeScript(host);
+  state.script = undefined;
+  const heal = host.world.healLocations.find((entry) => entry.id === "HEAL_LOCATION_PALLET_TOWN");
+  await mapEntry.enterMap(host, heal?.map ?? "MAP_PALLET_TOWN", heal?.x ?? 6, heal?.y ?? 8, "down");
+  await settle(host);
+}
+
 /** setrespawn -> o Centro Pokémon da heal_locations.json, na frente da Enfermeira (dois blocos abaixo dela). */
 function respawnPoint(world: World, id: string): { map: string; x: number; y: number } | undefined {
   const heal = world.healLocations.find((entry) => entry.id === id);

@@ -94,7 +94,20 @@ export type ScriptPause =
   /** Batalha que o jogador só assiste (StartOldManTutorialBattle): o GIF e "Continuar" segue o script. */
   | { kind: "cutscene"; scene: "old-man-catch" }
   /** ShowDiploma: o diploma da Pokédex (o da Nacional com HasAllMons) até o jogador apertar A. */
-  | { kind: "diploma"; national?: boolean };
+  | { kind: "diploma"; national?: boolean }
+  /** EnterHallOfFame: a tela do Hall of Fame com o time que acabou de entrar. */
+  | { kind: "hall-of-fame" }
+  /** DoCredits: os créditos e o "THE END". */
+  | { kind: "credits" };
+
+/** Um time do Hall of Fame (HallofFameMon: espécie, OT ID, personalidade, nível e apelido). */
+export interface HallOfFameTeam {
+  /** Quando entrou (ISO). */
+  at: string;
+  /** Tempo de jogo na hora (GAME_STAT_FIRST_HOF_PLAY_TIME vem do primeiro). */
+  playMs?: number;
+  mons: { species: number; nickname: string; level: number; personality: number; otId: number; gender: "male" | "female" | "genderless"; shiny?: boolean }[];
+}
 
 export interface ScriptRun {
   stack: { label: string; pc: number }[];
@@ -190,6 +203,8 @@ export interface CampaignState {
   /** setwarp: destino do próximo WarpIntoMap. */
   setWarp?: { map: string; x: number; y: number };
   dynamicWarp?: { map: string; warp?: number; x?: number; y?: number };
+  /** Os times do Hall of Fame (HALL_OF_FAME_MAX_TEAMS = 50, o mais antigo sai). */
+  hallOfFame?: HallOfFameTeam[];
 }
 
 /** Escondidos desde o começo do jogo em Cerulean: o Bill humano (até ajudar o Clefairy), o rival e os fofoqueiros do pós-jogo. */
