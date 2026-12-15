@@ -14,6 +14,7 @@ import { premierBallBonus } from "../../modules/shop/catalog.js";
 import { errorNotice, type V2Payload } from "../../modules/ui/v2.js";
 import { nextBattleEvolution } from "../../modules/evolution/afterBattle.js";
 import { currentHour, startBattleEvolution } from "../../modules/items/itemFlow.js";
+import { giveHeldItem, heldChangeNotice } from "../../modules/items/heldItems.js";
 import { cryptoRng } from "../../domain/pokemon/rng.js";
 import { pokemonName } from "../../modules/pokemon/presentPokemon.js";
 
@@ -281,10 +282,19 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
       case "pcitem":
         if (state.script?.pause?.kind !== "pc" || !interaction.isStringSelectMenu()) return present(session, interaction);
         return present(session, interaction, { pc: { screen: rest[0] as PcScreenName, item: interaction.values[0] } });
+      case "pcstep": {
+        const step = rest[0] as "menu" | "amount" | "give";
+        if (state.script?.pause?.kind !== "pc" || !["menu", "amount", "give"].includes(step) || !rest[1]) return present(session, interaction);
+        return present(session, interaction, { pc: { screen: "withdraw", item: rest[1], step } });
+      }
+      case "pcgive":
+        if (!interaction.isStringSelectMenu()) return present(session, interaction);
+        return pcGive(session, interaction, rest[0] ?? "", Number(interaction.values[0]));
+      case "pcpocket":
+        if (state.script?.pause?.kind !== "pc") return present(session, interaction);
+        return present(session, interaction, { pc: { screen: "deposit", ...(rest[0] ? { pocket: rest[0] } : {}) } });
       case "pcq":
         return pcItemAction(session, interaction, rest[0] as PcScreenName, rest[1] ?? "", Number(rest[2]));
-      case "pcmail":
-        return present(session, interaction, { notice: "✉️ Não há nenhuma carta na caixa de correio.", pc: { screen: "player" } });
       case "pcoak":
         if (state.script?.pause?.kind !== "pc" || !state.flags.includes("FLAG_SYS_POKEDEX_GET")) return present(session, interaction);
         state.frames = [];
@@ -372,16 +382,16 @@ async function tutor(session: Session, interaction: ComponentInteraction, action
   return present(session, interaction);
 }
 
-const PC_SCREENS: PcScreenName[] = ["main", "bill", "player", "withdraw", "deposit", "toss"];
+const PC_SCREENS: PcScreenName[] = ["main", "bill", "player", "mail", "items", "withdraw", "deposit"];
 
-/** PC do jogador: retirar para a mochila, guardar da mochila (30 espaços, até 999) ou jogar fora. */
+/** PC do jogador: retirar para a mochila ou guardar da mochila (30 espaços, até 999), como o PC de itens do FRLG. */
 async function pcItemAction(session: Session, interaction: ComponentInteraction, screen: PcScreenName, name: string, quantity: number): Promise<void> {
   const { container, userId, state } = session;
   const item = container.gameData.item(name);
-  if (state.script?.pause?.kind !== "pc" || !item || !(quantity > 0) || !["withdraw", "deposit", "toss"].includes(screen)) return present(session, interaction);
+  if (state.script?.pause?.kind !== "pc" || !item || !(quantity > 0) || !["withdraw", "deposit"].includes(screen)) return present(session, interaction);
   const stored = pcItems(state);
   const label = (container.emojis.item(item.name, "") + " **" + item.displayName + "**").trim();
-  const back = { pc: { screen } };
+  const back = { pc: screen === "deposit" ? { screen, pocket: item.pocket } : { screen } };
   if (screen === "deposit") {
     const used = Object.values(stored).filter((count) => count > 0).length;
     const room = stored[item.name] ? PC_ITEM_MAX - stored[item.name]! : used >= PC_ITEM_SLOTS ? 0 : PC_ITEM_MAX;
@@ -393,11 +403,25 @@ async function pcItemAction(session: Session, interaction: ComponentInteraction,
   if ((stored[item.name] ?? 0) < quantity) return present(session, interaction, { notice: "Não há tudo isso guardado no PC.", ...back });
   stored[item.name] = stored[item.name]! - quantity;
   if (!stored[item.name]) delete stored[item.name];
-  if (screen === "withdraw") {
-    await container.bag.add(userId, item.name, quantity);
-    return present(session, interaction, { notice: "📤 Você retirou " + quantity + "× " + label + ".", ...back });
+  await container.bag.add(userId, item.name, quantity);
+  return present(session, interaction, { notice: "📤 Você retirou " + quantity + "× " + label + ".", ...back });
+}
+
+/** DAR no PC de itens: o item sai do PC direto para o Pokémon; o que ele segurava vai para a mochila. */
+async function pcGive(session: Session, interaction: ComponentInteraction, name: string, pokemonId: number): Promise<void> {
+  const { container, userId, state } = session;
+  const stored = pcItems(state);
+  const owned = await container.pokemon.findById(pokemonId);
+  if (state.script?.pause?.kind !== "pc" || !stored[name] || !owned || owned.ownerId !== userId || owned.partySlot === null) return present(session, interaction, { pc: { screen: "withdraw" } });
+  await container.bag.add(userId, name, 1);
+  const change = await giveHeldItem(container, userId, owned, name);
+  if (!change.ok) {
+    await container.bag.take(userId, name, 1);
+    return present(session, interaction, { notice: change.reason, pc: { screen: "withdraw", item: name, step: "menu" } });
   }
-  return present(session, interaction, { notice: "🗑️ Você jogou fora " + quantity + "× " + label + ".", ...back });
+  stored[name] = stored[name]! - 1;
+  if (!stored[name]) delete stored[name];
+  return present(session, interaction, { notice: heldChangeNotice(container, owned, change), pc: { screen: "withdraw" } });
 }
 
 async function pc(session: Session, interaction: ComponentInteraction, action: "dep" | "wd", pokemonId: number): Promise<void> {

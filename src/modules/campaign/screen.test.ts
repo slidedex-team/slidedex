@@ -121,12 +121,33 @@ test("tela do jogo: o PC do quarto abre direto o PC do jogador, com a Potion gua
   session.state.script = { stack: [], pause: { kind: "pc", where: "bedroom" } };
   const player = json(await buildScreen(session));
   assert.match(player, /Acessou o PC de Leaf/);
-  assert.match(player, /Retirar item.*Guardar item.*Jogar fora.*Caixa de correio.*Desligar/);
+  assert.match(player, /Itens guardados.*Caixa de correio.*Desligar/);
+  assert.match(json(await buildScreen(session, { pc: { screen: "mail" } })), /Não há cartas aqui/);
+  assert.match(json(await buildScreen(session, { pc: { screen: "items" } })), /Retirar item.*Guardar item.*Cancelar/);
   assert.match(json(await buildScreen(session, { pc: { screen: "withdraw" } })), /Potion ×1/);
-  assert.match(json(await buildScreen(session, { pc: { screen: "withdraw", item: "potion" } })), /Todos \(1\)/);
-  assert.match(json(await buildScreen(session, { pc: { screen: "deposit" } })), /Você não tem nada na mochila/);
+  const picked = json(await buildScreen(session, { pc: { screen: "withdraw", item: "potion" } }));
+  assert.match(picked, /selecionado/);
+  assert.match(picked, /"Retirar".*"Dar".*"Cancelar"/);
+  assert.match(json(await buildScreen(session, { pc: { screen: "withdraw", item: "potion", step: "amount" } })), /Todos \(1\)/);
+  assert.match(json(await buildScreen(session, { pc: { screen: "withdraw", item: "potion", step: "give" } })), /Escolha quem vai segurar/);
+  assert.match(json(await buildScreen(session, { pc: { screen: "deposit" } })), /Não há nada neste bolso para guardar/);
   await container.bag.add("u1", "antidote", 3);
+  await container.bag.add("u1", "poke-ball", 2);
+  const deposit = json(await buildScreen(session, { pc: { screen: "deposit" } }));
+  assert.match(deposit, /Antidote ×3/);
+  assert.match(deposit, /pcpocket/);
+  assert.match(json(await buildScreen(session, { pc: { screen: "deposit", pocket: "poke-balls" } })), /Poké Ball ×2/);
   assert.match(json(await buildScreen(session, { pc: { screen: "deposit", item: "antidote" } })), /×1.*Todos \(3\)/);
+});
+
+test("telas do PC: o campo com o menu, o PC de itens e a mochila de guardar viram imagem", { skip: !hasAssets }, async () => {
+  const { container, session } = await setup();
+  await container.bag.add("u1", "antidote", 3);
+  session.state.script = { stack: [], pause: { kind: "pc" } };
+  for (const pc of [{}, { screen: "bill" }, { screen: "player" }, { screen: "mail" }, { screen: "items" }, { screen: "withdraw" }, { screen: "withdraw", item: "potion" }, { screen: "deposit" }, { screen: "deposit", item: "antidote" }] as const) {
+    const screen = await buildScreen(session, { pc });
+    assert.ok((screen.files ?? []).some((file) => (file as { name?: string }).name === "pc.png"), JSON.stringify(pc));
+  }
 });
 
 test("etiquetas do mapa: nomes curtos do menu, uma por coisa e as iguais lado a lado juntas", () => {

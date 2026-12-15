@@ -13,7 +13,7 @@ import { createPokemon } from "../../domain/pokemon/create.js";
 import { RIVAL_NAME } from "../battle/npcBattle.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
 import { mapEntry, menuRoutes, settle, stepMs, type Route } from "./engine.js";
-import { cameraFor, onScreen, renderOverworld, type MapLabel } from "./render.js";
+import { cameraFor, composeOverworld, onScreen, renderOverworld, type MapLabel } from "./render.js";
 import { isHmMove } from "../../domain/evolution/index.js";
 import { formatText, snapshot, type ScriptHost } from "./script.js";
 import { newGame, upgradeState, type CampaignState, type SceneFrame } from "./state.js";
@@ -22,6 +22,9 @@ import { loadWorld, mapLabel } from "./world.js";
 import { renderShopScreen } from "../shop-render/index.js";
 import { pcDefaultWallpaper, PC_BOX_SIZE, PC_TEXT, renderPcScreen, type PcCursor, type PcMon } from "../pc-render/index.js";
 import { partyScreenMon } from "../trainers/presentParty.js";
+import { renderItemPcScreen, renderPcFieldScreen } from "../pc-render/menus.js";
+import { renderBagScreen } from "../bag-render/index.js";
+import { canHold } from "../items/heldItems.js";
 import { pokemonName } from "../pokemon/presentPokemon.js";
 
 export const PREFIX = "jg";
@@ -327,8 +330,12 @@ export interface ScreenOptions {
 
 export interface PcView {
   screen?: PcScreenName;
-  /** Item escolhido na lista (retirar, guardar ou jogar fora). */
+  /** Item escolhido na lista (retirar ou guardar). */
   item?: string;
+  /** Retirar: a janela RETIRAR/DAR/CANCELAR, a quantidade ou a escolha de quem vai segurar. */
+  step?: "menu" | "amount" | "give";
+  /** Guardar: o bolso da mochila aberto. */
+  pocket?: string;
   box?: number;
   party?: boolean;
   pick?: number;
@@ -383,10 +390,10 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const trainer = (await container.trainers.find(userId)) ?? session.trainer;
   const buying = pause?.kind === "mart" && options.mart?.mode !== "sell";
   const idleRoutes = pause ? undefined : await visibleRoutes(session);
-  const image = buying ? await shopImage(session, pause.items, trainer.money, options.mart?.item) : pause?.kind === "pc" && pcScreen(session, options.pc) === "storage" ? await pcImage(session, options.pc ?? {}) : await sceneImage(session, snapshot(session.host, ""), idleRoutes && routeLabels(idleRoutes));
+  const image = buying ? await shopImage(session, pause.items, trainer.money, options.mart?.item) : pause?.kind === "pc" ? await pcScreenImage(session, options.pc ?? {}) : await sceneImage(session, snapshot(session.host, ""), idleRoutes && routeLabels(idleRoutes));
   card.addTextDisplayComponents(text(header));
   if (image) {
-    card.addMediaGalleryComponents(gallery({ url: image.url, description: buying ? "Poké Mart" : pause?.kind === "pc" && pcScreen(session, options.pc) === "storage" ? "PC" : mapLabel(state.map) }));
+    card.addMediaGalleryComponents(gallery({ url: image.url, description: buying ? "Poké Mart" : pause?.kind === "pc" ? "PC" : mapLabel(state.map) }));
     files.push(image.file);
   }
   if (options.notice) card.addTextDisplayComponents(text(options.notice));
@@ -545,7 +552,7 @@ async function pcImage(session: Session, view: PcView) {
 }
 
 /** Telas do PC: o menu do Centro, o PC do Bill (caixas) e o PC do jogador (itens guardados). */
-export type PcScreenName = "main" | "bill" | "storage" | "player" | "withdraw" | "deposit" | "toss";
+export type PcScreenName = "main" | "bill" | "storage" | "player" | "mail" | "items" | "withdraw" | "deposit";
 /** PC_ITEMS_COUNT do FRLG: 30 espaços, até 999 de cada item. */
 export const PC_ITEM_SLOTS = 30;
 export const PC_ITEM_MAX = 999;
@@ -599,52 +606,218 @@ async function pcControls(session: Session, card: ContainerBuilder, view: PcView
     return;
   }
   const stored = Object.entries(pcItems(state)).filter(([, quantity]) => quantity > 0);
-  if (screen === "player") {
-    card.addTextDisplayComponents(text("Acessou o " + playerPc + ". O que você quer fazer?", "-# Itens guardados: " + stored.length + "/" + PC_ITEM_SLOTS + " espaços."));
+  if (screen === "player" || screen === "mail") {
+    card.addTextDisplayComponents(text(screen === "mail" ? "✉️ Não há cartas aqui." : "Acessou o " + playerPc + ". O que você gostaria de fazer?"));
     card.addActionRowComponents(
       row(
-        button(userId, "Retirar item", ["pcgo", "withdraw"], ButtonStyle.Primary, "📤"),
-        button(userId, "Guardar item", ["pcgo", "deposit"], ButtonStyle.Primary, "📥"),
-        button(userId, "Jogar fora", ["pcgo", "toss"], ButtonStyle.Danger, "🗑️"),
-        button(userId, "Caixa de correio", ["pcmail"], ButtonStyle.Secondary, "✉️"),
+        button(userId, "Itens guardados", ["pcgo", "items"], ButtonStyle.Primary, "📦"),
+        button(userId, "Caixa de correio", ["pcgo", "mail"], ButtonStyle.Secondary, "✉️"),
         button(userId, "Desligar", bedroom ? ["off"] : ["pcgo", "main"]),
       ),
     );
     return;
   }
-  const data = container.gameData;
-  const back = button(userId, "Voltar", ["pcgo", "player"]);
-  const option = (name: string, quantity: number) => {
-    const emoji = componentEmoji(container.emojis.item(name, ""));
-    return { label: ((data.item(name)?.displayName ?? name) + " ×" + quantity).slice(0, 100), value: name, ...(emoji ? { emoji } : {}) };
-  };
-  const source = screen === "deposit" ? Object.entries(await container.bag.get(userId)).filter(([name, quantity]) => quantity > 0 && data.item(name) && data.item(name)!.pocket !== "key-items") : stored;
-  const verbs = { withdraw: { ask: "Retirar qual item?", how: "Quantos retirar?", empty: "Não há nenhum item guardado no PC.", button: "📤" }, deposit: { ask: "Guardar qual item?", how: "Quantos guardar?", empty: "Você não tem nada na mochila para guardar.", button: "📥" }, toss: { ask: "Jogar fora qual item?", how: "Quantos jogar fora?", empty: "Não há nenhum item guardado no PC.", button: "🗑️" } }[screen];
-  const have = view.item ? (source.find(([name]) => name === view.item)?.[1] ?? 0) : 0;
-  if (view.item && have > 0) {
-    const room = screen === "deposit" ? (pcItems(state)[view.item] ? PC_ITEM_MAX - pcItems(state)[view.item]! : stored.length >= PC_ITEM_SLOTS ? 0 : PC_ITEM_MAX) : have;
-    const limit = Math.min(have, room);
-    card.addTextDisplayComponents(text(itemMention(container, view.item) + " ×" + have + ". " + (limit > 0 ? verbs.how : "Não há mais espaço no PC para guardar itens.")));
-    const amounts = [1, 5, 10].filter((amount) => amount < limit);
+  if (screen === "items" || (screen === "withdraw" && !stored.length)) {
+    card.addTextDisplayComponents(text(screen === "withdraw" ? "Não há nenhum item guardado no PC." : "-# Itens guardados: " + stored.length + "/" + PC_ITEM_SLOTS + " espaços."));
     card.addActionRowComponents(
       row(
-        ...amounts.map((amount) => button(userId, "×" + amount, ["pcq", screen, view.item!, amount], screen === "toss" ? ButtonStyle.Danger : ButtonStyle.Success)),
-        ...(limit > 0 ? [button(userId, (limit === have ? "Todos" : "Máximo") + " (" + limit + ")", ["pcq", screen, view.item!, limit], screen === "toss" ? ButtonStyle.Danger : ButtonStyle.Primary)] : []),
-        button(userId, "Voltar", ["pcgo", screen]),
+        button(userId, "Retirar item", ["pcgo", "withdraw"], ButtonStyle.Primary, "📤"),
+        button(userId, "Guardar item", ["pcgo", "deposit"], ButtonStyle.Primary, "📥"),
+        button(userId, "Cancelar", ["pcgo", "player"]),
       ),
     );
     return;
   }
-  if (!source.length) {
-    card.addTextDisplayComponents(text(verbs.empty));
-    card.addActionRowComponents(row(back));
+  const data = container.gameData;
+  const option = (name: string, quantity: number) => {
+    const emoji = componentEmoji(container.emojis.item(name, ""));
+    return { label: ((data.item(name)?.displayName ?? name) + " ×" + quantity).slice(0, 100), value: name, ...(emoji ? { emoji } : {}) };
+  };
+  const lists = (source: [string, number][], placeholder: string) => {
+    for (let start = 0; start < Math.min(source.length, 75); start += 25) {
+      card.addActionRowComponents(row(new StringSelectMenuBuilder().setCustomId(customId(PREFIX, userId, "pcitem", screen, start)).setPlaceholder(placeholder).addOptions(source.slice(start, start + 25).map(([name, quantity]) => option(name, quantity)))));
+    }
+  };
+  const amounts = (have: number, room: number, back: string[]) => {
+    const limit = Math.min(have, room);
+    const steps = [1, 5, 10].filter((amount) => amount < limit);
+    card.addActionRowComponents(
+      row(
+        ...steps.map((amount) => button(userId, "×" + amount, ["pcq", screen, view.item!, amount], ButtonStyle.Success)),
+        ...(limit > 0 ? [button(userId, (limit === have ? "Todos" : "Máximo") + " (" + limit + ")", ["pcq", screen, view.item!, limit], ButtonStyle.Primary)] : []),
+        button(userId, "Voltar", back),
+      ),
+    );
+  };
+  if (screen === "withdraw") {
+    const have = view.item ? (pcItems(state)[view.item] ?? 0) : 0;
+    if (!view.item || have <= 0) {
+      card.addTextDisplayComponents(text("Retirar qual item?", "-# Itens guardados: " + stored.length + "/" + PC_ITEM_SLOTS + " espaços."));
+      lists(stored, "Retirar qual item?");
+      card.addActionRowComponents(row(button(userId, "Cancelar", ["pcgo", "items"])));
+      return;
+    }
+    const step = pcItemStep(view);
+    if (step === "menu") {
+      card.addTextDisplayComponents(text(itemMention(container, view.item) + " ×" + have + " selecionado."));
+      card.addActionRowComponents(
+        row(
+          button(userId, "Retirar", ["pcstep", "amount", view.item], ButtonStyle.Primary, "📤"),
+          button(userId, "Dar", ["pcstep", "give", view.item], ButtonStyle.Secondary, "🤲").setDisabled(!canHold(data.item(view.item))),
+          button(userId, "Cancelar", ["pcgo", "withdraw"]),
+        ),
+      );
+      return;
+    }
+    if (step === "give") {
+      const party = await container.game.party(userId);
+      card.addTextDisplayComponents(text("Dar " + itemMention(container, view.item) + " a qual Pokémon?"));
+      card.addActionRowComponents(
+        row(
+          new StringSelectMenuBuilder()
+            .setCustomId(customId(PREFIX, userId, "pcgive", view.item))
+            .setPlaceholder("Escolha quem vai segurar")
+            .addOptions(
+              party.map((owned) => {
+                const emoji = componentEmoji(container.emojis.pokemon(owned.data.species));
+                const held = owned.data.heldItem ? data.item(owned.data.heldItem)?.displayName ?? owned.data.heldItem : null;
+                return { label: (pokemonName(container, owned.data) + " Nv. " + owned.data.level).slice(0, 100), value: String(owned.id), ...(held ? { description: ("Segurando " + held).slice(0, 100) } : {}), ...(emoji ? { emoji } : {}) };
+              }),
+            ),
+        ),
+      );
+      card.addActionRowComponents(row(button(userId, "Voltar", ["pcstep", "menu", view.item])));
+      return;
+    }
+    card.addTextDisplayComponents(text("Retirar quantos " + itemMention(container, view.item) + "? Há ×" + have + " no PC."));
+    amounts(have, have, ["pcstep", "menu", view.item]);
     return;
   }
-  card.addTextDisplayComponents(text(verbs.ask, screen === "deposit" ? "-# No PC: " + stored.length + "/" + PC_ITEM_SLOTS + " espaços usados." : null));
-  for (let start = 0; start < Math.min(source.length, 75); start += 25) {
-    card.addActionRowComponents(row(new StringSelectMenuBuilder().setCustomId(customId(PREFIX, userId, "pcitem", screen, start)).setPlaceholder(verbs.ask).addOptions(source.slice(start, start + 25).map(([name, quantity]) => option(name, quantity)))));
+  const bag = await container.bag.get(userId);
+  const pocket = depositPocket(container, bag, view);
+  const pockets = depositPockets(container, bag);
+  const source = depositItems(container, bag, pocket).map((entry) => [entry.name, entry.quantity] as [string, number]);
+  const have = view.item ? (bag[view.item] ?? 0) : 0;
+  if (view.item && have > 0 && data.item(view.item)?.pocket !== "key-items") {
+    const room = pcItems(state)[view.item] ? PC_ITEM_MAX - pcItems(state)[view.item]! : stored.length >= PC_ITEM_SLOTS ? 0 : PC_ITEM_MAX;
+    card.addTextDisplayComponents(text(room > 0 ? "Guardar quantos " + itemMention(container, view.item) + "? Você tem ×" + have + "." : "Não há mais espaço no PC para guardar itens."));
+    amounts(have, room, ["pcpocket", pocket]);
+    return;
   }
-  card.addActionRowComponents(row(back));
+  card.addTextDisplayComponents(text(source.length ? "Guardar qual item?" : "Não há nada neste bolso para guardar.", "-# No PC: " + stored.length + "/" + PC_ITEM_SLOTS + " espaços usados."));
+  if (source.length) lists(source, "Guardar qual item?");
+  card.addActionRowComponents(
+    row(
+      ...(pockets.length > 1 ? pockets.map((name) => button(userId, DEPOSIT_POCKET_LABELS[name] ?? name, ["pcpocket", name], name === pocket ? ButtonStyle.Primary : ButtonStyle.Secondary).setDisabled(name === pocket)) : []),
+      button(userId, "Cancelar", ["pcgo", "items"]),
+    ),
+  );
+}
+
+/** Retirar no PC de itens: escolhido o item, a janela RETIRAR/DAR/CANCELAR; depois a quantidade ou o Pokémon. */
+function pcItemStep(view: PcView): "menu" | "amount" | "give" {
+  return view.step ?? "menu";
+}
+
+const DEPOSIT_POCKET_LABELS: Record<string, string> = { items: "Itens", "poke-balls": "Poké Balls", "tm-hm": "TMs e HMs", berries: "Berries" };
+const DEPOSIT_POCKETS = ["items", "poke-balls", "tm-hm", "berries"] as const;
+
+function depositItems(container: Container, bag: Record<string, number>, pocket: string) {
+  return Object.entries(bag)
+    .filter(([name, quantity]) => quantity > 0 && container.gameData.item(name)?.pocket === pocket)
+    .map(([name, quantity]) => ({ name, quantity, item: container.gameData.item(name)! }))
+    .sort((a, b) => (a.item.id ?? 0) - (b.item.id ?? 0));
+}
+
+function depositPockets(container: Container, bag: Record<string, number>): string[] {
+  const used = DEPOSIT_POCKETS.filter((pocket) => depositItems(container, bag, pocket).length);
+  return used.length ? used : ["items"];
+}
+
+function depositPocket(container: Container, bag: Record<string, number>, view: PcView): string {
+  const chosen = view.item ? container.gameData.item(view.item)?.pocket : view.pocket;
+  return chosen && (DEPOSIT_POCKETS as readonly string[]).includes(chosen) ? chosen : depositPockets(container, bag)[0]!;
+}
+
+const PC_FIELD_MENUS = {
+  bill: [
+    ["RETIRAR POKéMON", "Você pode retirar um Pokémon se tiver algum numa CAIXA."],
+    ["GUARDAR POKéMON", "Você pode guardar os Pokémon da equipe em qualquer CAIXA."],
+    ["MOVER POKéMON", "Você pode mover os Pokémon guardados em qualquer CAIXA."],
+    ["ATÉ MAIS!", "Até mais!"],
+  ],
+  player: ["ITENS GUARDADOS", "CAIXA DE CORREIO", "DESLIGAR"],
+  items: [
+    ["RETIRAR ITEM", "Retirar itens do PC."],
+    ["GUARDAR ITEM", "Guardar itens no PC."],
+    ["CANCELAR", "Voltar ao menu anterior."],
+  ],
+} as const;
+
+/** A imagem de cada tela do PC: o campo com as janelas, o PC de itens, a mochila de guardar ou a caixa de Pokémon. */
+async function pcScreenImage(session: Session, view: PcView) {
+  const { container, state } = session;
+  const screen = pcScreen(session, view);
+  if (screen === "storage") return pcImage(session, view);
+  const draw = async (render: () => Promise<Buffer>) => {
+    const png = await render().catch((error: unknown) => {
+      container.logger?.warn("Falha ao desenhar o PC", error);
+      return undefined;
+    });
+    return png ? attachment(png, "pc.png") : undefined;
+  };
+  const data = container.gameData;
+  const name = (item: string) => (data.item(item)?.displayName ?? item).toUpperCase();
+  const stored = Object.entries(pcItems(state)).filter(([, quantity]) => quantity > 0);
+  if (screen === "withdraw" && stored.length) {
+    const items = stored.map(([item, quantity]) => ({ name: item, displayName: data.item(item)?.displayName ?? item, quantity, description: (data.item(item) && container.text.itemDescription(data.item(item)!)) ?? data.item(item)?.shortEffect ?? "" }));
+    const cursor = Math.max(0, items.findIndex((entry) => entry.name === view.item));
+    const picked = view.item && pcItems(state)[view.item] ? view.item : undefined;
+    const step = pcItemStep(view);
+    return draw(() =>
+      renderItemPcScreen({
+        items,
+        cursor,
+        ...(picked && step === "menu" ? { submenu: { options: ["RETIRAR", "DAR", "CANCELAR"], cursor: 0 }, message: name(picked) + "\nselecionado." } : {}),
+        ...(picked && step === "amount" ? { message: "Retirar quantos " + name(picked) + "?" } : {}),
+        ...(picked && step === "give" ? { message: "Dar a qual Pokémon?" } : {}),
+      }),
+    );
+  }
+  if (screen === "deposit") {
+    const bag = await container.bag.get(session.userId);
+    const pocket = depositPocket(container, bag, view) as "items" | "poke-balls" | "tm-hm" | "berries";
+    const entries = depositItems(container, bag, pocket);
+    const row = Math.max(0, entries.findIndex((entry) => entry.name === view.item));
+    const picked = view.item ? entries.find((entry) => entry.name === view.item) : undefined;
+    const description = picked ? "Guardar quantos " + name(picked.name) + "?" : entries[row] ? (container.text.itemDescription(entries[row]!.item) ?? entries[row]!.item.shortEffect) : undefined;
+    return draw(() =>
+      renderBagScreen({
+        versionGroup: "firered-leafgreen",
+        gender: session.host.female ? "female" : "male",
+        pocket,
+        items: entries.map((entry) => ({ name: entry.name, displayName: entry.item.displayName, quantity: entry.quantity })),
+        cursor: row,
+        scroll: Math.max(0, row - 3),
+        ...(description ? { description } : {}),
+        selected: Boolean(picked),
+        deposit: { label: "GUARDAR ITEM", background: { male: "assets/pc/deposit-male.png", female: "assets/pc/deposit-female.png" } },
+      }),
+    );
+  }
+  const scene = snapshot(session.host, "");
+  const base = await composeOverworld(session.host.world, scene, { originX: scene.player.x * 16 + 8 - 120, originY: scene.player.y * 16 + 16 - 80, viewW: 240, viewH: 160 }, { female: session.host.female }).catch(() => undefined);
+  if (!base) return undefined;
+  const field = (options: readonly string[], message: string, cursor = 0, width?: number) => draw(() => renderPcFieldScreen({ base, message, menu: { left: 1, top: 1, minWidth: 13, ...(width ? { width } : {}), options: [...options], cursor } }));
+  if (screen === "main") {
+    const options = [state.flags.includes("FLAG_SYS_NOT_SOMEONES_PC") ? "PC DO BILL" : "PC DE ALGUÉM", ("PC DE " + session.host.playerName).toUpperCase(), ...(state.flags.includes("FLAG_SYS_POKEDEX_GET") ? ["PC DO PROF. OAK"] : []), "DESLIGAR"];
+    return field(options, "Acessar qual PC?");
+  }
+  if (screen === "bill") return field(PC_FIELD_MENUS.bill.map(([label]) => label), PC_FIELD_MENUS.bill[0][1], 0, 17);
+  if (screen === "player") return field(PC_FIELD_MENUS.player, "O que você gostaria de fazer?");
+  if (screen === "mail") return field(PC_FIELD_MENUS.player, "Não há cartas aqui.", 1);
+  const withdrawEmpty = screen === "withdraw";
+  return field(PC_FIELD_MENUS.items.map(([label]) => label), withdrawEmpty ? "Não há nenhum item." : PC_FIELD_MENUS.items[0][1], 0, 14);
 }
 
 async function storageControls(session: Session, card: ContainerBuilder, view: PcView = {}): Promise<void> {

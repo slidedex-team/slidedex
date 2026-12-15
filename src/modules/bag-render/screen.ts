@@ -43,6 +43,9 @@ export interface BagScreen {
   description?: string;
   // nomes em maiúsculas como no jogo (padrão true)
   gameCase?: boolean;
+  // FRLG, mochila aberta pelo PC (ITEMMENULOCATION_ITEMPC): fundo gBagBg_ItemPC_Tilemap, a caixinha "GUARDAR ITEM"
+  // no lugar do nome do bolso e sem as setas de trocar de bolso
+  deposit?: { label: string; background: Record<BagGender, string> };
 }
 
 export interface RenderBagOptions {
@@ -125,12 +128,17 @@ function fitFont(ctx: BagContext, fonts: string[], text: string, available: numb
   return fonts.find((font) => font in ctx.fonts.faces && width(ctx, font, text) <= available) ?? fonts[fonts.length - 1]!;
 }
 
-// DrawStdFrameWithCustomTileAndPalette: moldura de 1 tile em volta da janela, interior com a cor 1.
-async function drawMoneyBox(target: RgbaImage, ctx: BagContext, amount: number): Promise<void> {
-  const { money } = ctx.layout;
-  const { window } = money;
+// BagDrawDepositItemTextBox: janela 2 (1,1 8x2) com a moldura padrão e o texto em FONT_SMALL centrado em 64 pixels.
+async function drawDepositBox(target: RgbaImage, ctx: BagContext, label: string): Promise<void> {
+  const window = { x: 8, y: 8, width: 64, height: 16 };
+  stdFrame(target, await ctx.assets.battle.image(ctx.set.moneyBox.frame), window);
   const palette = ctx.set.moneyBox.palette;
-  const frame = await ctx.assets.battle.image(ctx.set.moneyBox.frame);
+  fillRect(target, window.x, window.y, window.width, window.height, palette[1]!);
+  const x = Math.max(0, Math.floor((window.width - width(ctx, "small", label)) / 2));
+  drawText(target, encodeText(label, ctx.fonts.charmap), { fonts: ctx.fonts.faces, font: "small", x: window.x + x, y: window.y + 1, colors: { fg: palette[2]!, bg: palette[1]!, shadow: palette[3]! }, clip: window });
+}
+
+function stdFrame(target: RgbaImage, frame: RgbaImage, window: { x: number; y: number; width: number; height: number }): void {
   const tile = (index: number, x: number, y: number) => blit(target, frame, x, y, { sx: (index % 3) * 8, sy: Math.floor(index / 3) * 8, width: 8, height: 8 });
   const right = window.x + window.width;
   const bottom = window.y + window.height;
@@ -146,6 +154,14 @@ async function drawMoneyBox(target: RgbaImage, ctx: BagContext, amount: number):
     tile(3, window.x - 8, y);
     tile(5, right, y);
   }
+}
+
+// DrawStdFrameWithCustomTileAndPalette: moldura de 1 tile em volta da janela, interior com a cor 1.
+async function drawMoneyBox(target: RgbaImage, ctx: BagContext, amount: number): Promise<void> {
+  const { money } = ctx.layout;
+  const { window } = money;
+  const palette = ctx.set.moneyBox.palette;
+  stdFrame(target, await ctx.assets.battle.image(ctx.set.moneyBox.frame), window);
   fillRect(target, window.x, window.y, window.width, window.height, palette[1]!);
   const colors = { fg: palette[2]!, bg: palette[1]!, shadow: palette[3]! };
   const draw = (font: string, text: string, x: number, y: number) =>
@@ -178,7 +194,7 @@ export async function composeBagScreen(screen: BagScreen, options: RenderBagOpti
   };
   const { layout } = ctx;
   const gameCase = screen.gameCase ?? true;
-  const target = cloneImage(await assets.battle.image(set.background[screen.gender]));
+  const target = cloneImage(await assets.battle.image((screen.deposit?.background ?? set.background)[screen.gender]));
 
   if (layout.pocketIndicator && set.pocketIndicator) {
     const square = await assets.battle.image(set.pocketIndicator[screen.gender].current);
@@ -186,7 +202,8 @@ export async function composeBagScreen(screen: BagScreen, options: RenderBagOpti
   }
 
   // Nome do bolso centralizado (BagPrintTextOnWin1CenteredColor0 / PrintPocketNames).
-  const pocketName = BAG_POCKET_NAMES[screen.pocket];
+  if (screen.deposit) await drawDepositBox(target, ctx, screen.deposit.label);
+  const pocketName = screen.deposit ? "" : BAG_POCKET_NAMES[screen.pocket];
   const nameFont = fitFont(ctx, [layout.pocketName.font, "narrow", "small"], pocketName, layout.pocketName.centerWidth);
   const nameX = Math.max(0, Math.floor((layout.pocketName.centerWidth - width(ctx, nameFont, pocketName)) / 2));
   print(target, ctx, layout.pocketName, nameFont, pocketName, nameX, layout.pocketName.textY, layout.pocketName.colors);
@@ -235,6 +252,10 @@ export async function composeBagScreen(screen: BagScreen, options: RenderBagOpti
   const half = arrowSize / 2;
   const left = await sheetFrame(assets, set.scrollArrow.file, 0, arrowSize);
   const { pocketArrows } = layout;
+  if (screen.deposit) {
+    await drawScrollArrows(target, assets, set, view, layout.scrollArrows);
+    return target;
+  }
   if (!pocketArrows.hideAtEnds || pocketIndex > 0) blit(target, left, pocketArrows.left.x - half, pocketArrows.left.y - half);
   if (!pocketArrows.hideAtEnds || pocketIndex < set.pockets.length - 1) blit(target, flip(left, true, false), pocketArrows.right.x - half, pocketArrows.right.y - half);
   await drawScrollArrows(target, assets, set, view, layout.scrollArrows);

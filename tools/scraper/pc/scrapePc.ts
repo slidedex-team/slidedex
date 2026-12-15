@@ -3,7 +3,7 @@ import { paths } from "../../../src/shared/paths.js";
 import { writeFileAtomic } from "../lib/fs.js";
 import { encodePng } from "../battle/assetWriter.js";
 import { DECOMP_COMMITS } from "../battle/scrapeBattleAssets.js";
-import { composite, crop, decodeIndexedPng, parseJascPalette, renderSprite, renderTilemap, sliceTiles, type Palette, type RgbaImage } from "../battle/gba.js";
+import { composite, crop, decodeIndexedPng, fillBackdrop, parseJascPalette, renderSprite, renderTilemap, sliceTiles, tilesToImage, type Palette, type RgbaImage } from "../battle/gba.js";
 import { DecompSource } from "../decomp/source.js";
 
 /**
@@ -15,6 +15,12 @@ import { DecompSource } from "../decomp/source.js";
  * - wallpapers/<n>.png: os 16 papéis de parede (20x18) na ordem de sWallpapers;
  * - cursor.png (32x128, 4 quadros), cursor-shadow.png e arrows.png (8x32) com misc2.pal;
  * - text.json: a paleta da janela do Pokémon (BG 3, sScrollingBg_Pal).
+ * Menus do PC no campo e as telas de itens:
+ * - window.png: a moldura do usuário (text_window/type1, LoadUserWindowGfx) em 3x3 tiles, para DrawStdWindowFrame;
+ * - std.png: a moldura padrão (std.png com stdpal_3, LoadStdWindowGfx), em 3x3 tiles;
+ * - message.png: os 14 tiles da caixa de mensagem (menu_message.png com stdpal_0, WindowFunc_DrawDialogueFrame);
+ * - item-pc.png: o fundo do item_pc.c (gItemPcTiles/gItemPcTilemap com os 3 bancos de gItemPcBgPals);
+ * - deposit-male.png e deposit-female.png: a mochila aberta pelo PC (gBagBg_ItemPC_Tilemap, item_menu.c).
  */
 const DIR = "graphics/pokemon_storage";
 export const PC_WALLPAPERS = ["forest", "city", "desert", "savanna", "crag", "volcano", "snow", "cave", "beach", "seafloor", "river", "sky", "stars", "pokecenter", "tiles", "simple"] as const;
@@ -56,6 +62,21 @@ export async function scrapePcAssets(): Promise<number> {
   files["cursor.png"] = renderSprite(decodeIndexedPng(await source.readBinary(`${DIR}/cursor.png`)), misc2);
   files["cursor-shadow.png"] = renderSprite(decodeIndexedPng(await source.readBinary(`${DIR}/cursor_shadow.png`)), misc2);
   files["arrows.png"] = renderSprite(decodeIndexedPng(await source.readBinary(`${DIR}/box_scroll_arrow.png`)), misc2);
+  const frame = (image: ReturnType<typeof decodeIndexedPng>, count: number, columns: number, palette: Palette) => renderSprite(tilesToImage(sliceTiles(image), Array.from({ length: count }, (_, i) => i), columns), palette);
+  const user = decodeIndexedPng(await source.readBinary("graphics/text_window/type1.png"));
+  files["window.png"] = frame(user, 9, 3, user.palette.slice(0, 16));
+  files["std.png"] = frame(decodeIndexedPng(await source.readBinary("graphics/text_window/std.png")), 9, 3, parseJascPalette(await source.read("graphics/text_window/stdpal_3.pal"))[0]!);
+  files["message.png"] = frame(decodeIndexedPng(await source.readBinary("graphics/text_window/menu_message.png")), 14, 14, parseJascPalette(await source.read("graphics/text_window/stdpal_0.pal"))[0]!);
+  const itemPc = decodeIndexedPng(await source.readBinary("graphics/item_pc/bg.png"));
+  const itemPcMap = await source.readBinary("graphics/item_pc/bg.bin");
+  files["item-pc.png"] = crop(renderTilemap({ tiles: sliceTiles(itemPc), tilemap: itemPcMap, widthTiles: 32, heightTiles: itemPcMap.length / 64, palettes: (slot) => itemPc.palette.slice(slot * 16, slot * 16 + 16) }), 0, 0, 240, 160);
+  const bag = decodeIndexedPng(await source.readBinary("graphics/item_menu/bg.png"));
+  const bagMap = await source.readBinary("graphics/item_menu/bg_item_pc.bin");
+  const female = parseJascPalette(await source.read("graphics/item_menu/bg_female.pal"))[0]!;
+  for (const gender of ["male", "female"] as const) {
+    const banks = [0, 1, 2].map((slot) => (slot === 0 && gender === "female" ? female : bag.palette.slice(slot * 16, slot * 16 + 16)));
+    files[`deposit-${gender}.png`] = fillBackdrop(crop(renderTilemap({ tiles: sliceTiles(bag), tilemap: bagMap, widthTiles: 32, heightTiles: bagMap.length / 64, palettes: (slot) => banks[slot] }), 0, 0, 240, 160), [0, 0, 0]);
+  }
   for (const [name, image] of Object.entries(files)) await writeFileAtomic(path.join(paths.assets, "pc", name), await encodePng(image));
   await writeFileAtomic(path.join(paths.assets, "pc", "text.json"), JSON.stringify({ window: scrollingPal.slice(0, 8) }));
   console.log("PC: " + Object.keys(files).length + " imagens -> assets/pc");

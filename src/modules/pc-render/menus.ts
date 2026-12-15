@@ -1,0 +1,245 @@
+import { drawText, encodeText, measureText } from "../battle-render/font.js";
+import { blit, createImage, cropImage, encodePng, fillRect, type Rgb, type RgbaImage } from "../battle-render/image.js";
+import { loadDefaultBattleAssets, wrapBattleText } from "../battle-render/scene.js";
+import { loadDefaultBagAssets } from "../bag-render/index.js";
+import { flip } from "../bag-render/draw.js";
+
+/**
+ * Telas do PC fora da caixa de Pokémon, como no FRLG:
+ * - no campo (script_menu.c CreatePCMenu, player_pc.c, pokemon_storage_system_menu.c): o mapa, a janela de opções
+ *   com a moldura do usuário (SetStdWindowBorderStyle) e a caixa de mensagem embaixo (DrawDialogueFrame);
+ * - o PC de itens (item_pc.c): a lista dos itens guardados, a quantidade, o ícone e a descrição.
+ */
+const DIR = "assets/pc/";
+const WHITE: Rgb = [255, 255, 255];
+const DARK_GRAY: Rgb = [98, 98, 98];
+const LIGHT_GRAY: Rgb = [213, 213, 205];
+const MENU_COLORS = { fg: DARK_GRAY, shadow: LIGHT_GRAY };
+const LIGHT_COLORS = { fg: WHITE, shadow: DARK_GRAY };
+const CURSOR_SELECTED = { fg: LIGHT_GRAY, shadow: DARK_GRAY };
+// GetMenuCursorDimensionByFont(FONT_NORMAL, 0) e o passo de 16 pixels de PrintTextArray/Menu_InitCursor
+const CURSOR_WIDTH = 8;
+const ROW = 16;
+
+/** Uma janela de opções (em tiles, como o WindowTemplate: o miolo começa em left/top e a moldura fica em volta). */
+export interface PcMenuWindow {
+  left: number;
+  top: number;
+  /** Largura do miolo em tiles; sem isto, a do texto mais largo (no mínimo minWidth). */
+  width?: number;
+  minWidth?: number;
+  options: string[];
+  cursor: number;
+}
+
+export interface PcFieldScreen {
+  /** O campo (240x160) atrás das janelas. */
+  base: RgbaImage;
+  menu?: PcMenuWindow;
+  message?: string;
+}
+
+/** Um item guardado (id de data/generated/gen3/items.json, como na mochila). */
+export interface PcStoredItem {
+  name: string;
+  displayName: string;
+  quantity: number;
+  description: string;
+}
+
+export interface ItemPcScreen {
+  items: PcStoredItem[];
+  /** Linha do cursor; items.length é o CANCELAR. */
+  cursor: number;
+  /** Item escolhido: o cursor fica cinza e abre a janela RETIRAR/DAR/CANCELAR (Task_ItemPcSubmenuInit). */
+  submenu?: { options: string[]; cursor: number };
+  /** Mensagem na janelinha de baixo ("X selecionado.", "Retirar quantos?"). */
+  message?: string;
+}
+
+export const PC_MENU_TEXT = {
+  title: "RETIRAR\nITEM",
+  cancel: "CANCELAR",
+  returnToPc: "Voltar ao PC.",
+} as const;
+
+type Fonts = Awaited<ReturnType<Awaited<ReturnType<typeof loadDefaultBattleAssets>>["fontSet"]>>;
+
+async function context() {
+  const battle = await loadDefaultBattleAssets();
+  const fonts = await battle.fontSet("firered-leafgreen");
+  return { battle, fonts, image: (file: string) => battle.image(DIR + file) };
+}
+
+function printer(target: RgbaImage, fonts: Fonts) {
+  return (font: string, text: string, x: number, y: number, colors: { fg: Rgb; shadow: Rgb }, lineSpacing = 0) =>
+    drawText(target, encodeText(text, fonts.charmap), { fonts: fonts.faces, font, x, y, colors: { ...colors, bg: null }, lineSpacing });
+}
+
+function textWidth(fonts: Fonts, font: string, text: string): number {
+  return Math.max(0, ...text.split("\n").map((line) => measureText(encodeText(line, fonts.charmap), fonts.faces, font)));
+}
+
+/** DrawStdWindowFrame: os 9 tiles da moldura (cantos, bordas) em volta do miolo branco. */
+function drawFrame(target: RgbaImage, frame: RgbaImage, left: number, top: number, width: number, height: number, fill: Rgb | null = WHITE): void {
+  const tile = (index: number, x: number, y: number) => blit(target, frame, x * 8, y * 8, { sx: (index % 3) * 8, sy: Math.floor(index / 3) * 8, width: 8, height: 8 });
+  tile(0, left - 1, top - 1);
+  tile(2, left + width, top - 1);
+  tile(6, left - 1, top + height);
+  tile(8, left + width, top + height);
+  for (let x = left; x < left + width; x++) {
+    tile(1, x, top - 1);
+    tile(7, x, top + height);
+  }
+  for (let y = top; y < top + height; y++) {
+    tile(3, left - 1, y);
+    tile(5, left + width, y);
+  }
+  if (fill) fillRect(target, left * 8, top * 8, width * 8, height * 8, fill);
+}
+
+/** Largura (em tiles) de uma janela de opções com o cursor. */
+export function pcMenuWidth(fonts: Fonts, menu: PcMenuWindow): number {
+  if (menu.width) return menu.width;
+  const widest = Math.max(...menu.options.map((option) => textWidth(fonts, "normal", option)));
+  return Math.max(menu.minWidth ?? 0, Math.ceil((CURSOR_WIDTH + widest + 6) / 8));
+}
+
+async function drawMenu(target: RgbaImage, ctx: Awaited<ReturnType<typeof context>>, menu: PcMenuWindow, cursorColors = MENU_COLORS): Promise<void> {
+  const width = pcMenuWidth(ctx.fonts, menu);
+  const height = menu.options.length * 2;
+  drawFrame(target, await ctx.image("window.png"), menu.left, menu.top, width, height);
+  const print = printer(target, ctx.fonts);
+  const x = menu.left * 8;
+  const y = menu.top * 8;
+  menu.options.forEach((option, index) => print("normal", option, x + CURSOR_WIDTH, y + 2 + index * ROW, MENU_COLORS));
+  print("normal", "▶", x, y + 2 + Math.max(0, Math.min(menu.cursor, menu.options.length - 1)) * ROW, cursorColors);
+}
+
+/** WindowFunc_DrawDialogueFrame: a caixa de mensagem do campo (miolo em 2,15 com 26x4 tiles). */
+async function drawDialogue(target: RgbaImage, ctx: Awaited<ReturnType<typeof context>>, message: string): Promise<void> {
+  const tiles = await ctx.image("message.png");
+  const left = 2;
+  const top = 15;
+  const width = 26;
+  const tile = (index: number, x: number, y: number, vflip = false) => {
+    const piece = cropImage(tiles, index * 8, 0, 8, 8);
+    blit(target, vflip ? flip(piece, false, true) : piece, x * 8, y * 8);
+  };
+  const edge = (row: number, ids: [number, number, number, number, number], vflip: boolean) => {
+    tile(ids[0], left - 2, row, vflip);
+    tile(ids[1], left - 1, row, vflip);
+    for (let x = left; x < left + width; x++) tile(ids[2], x, row, vflip);
+    tile(ids[3], left + width, row, vflip);
+    tile(ids[4], left + width + 1, row, vflip);
+  };
+  const side = (row: number, ids: [number, number, number, number], vflip: boolean) => {
+    tile(ids[0], left - 2, row, vflip);
+    tile(ids[1], left - 1, row, vflip);
+    tile(ids[2], left + width, row, vflip);
+    tile(ids[3], left + width + 1, row, vflip);
+  };
+  edge(top - 1, [0, 1, 2, 3, 4], false);
+  side(top, [5, 6, 8, 9], false);
+  side(top + 1, [10, 11, 12, 13], false);
+  side(top + 2, [10, 11, 12, 13], true);
+  side(top + 3, [5, 6, 8, 9], true);
+  edge(top + 4, [0, 1, 2, 3, 4], true);
+  fillRect(target, left * 8, top * 8, width * 8, 32, WHITE);
+  const face = ctx.fonts.faces.normal!;
+  const wrapped = wrapBattleText(message.replace(/\s+/g, " ").trim(), (line) => textWidth(ctx.fonts, "normal", line) <= width * 8, 2);
+  printer(target, ctx.fonts)("normal", wrapped, left * 8, top * 8 + 1, MENU_COLORS, ROW - face.maxLetterHeight);
+}
+
+/** O PC no campo: o mapa, a janela de opções e a mensagem de baixo. */
+export async function composePcFieldScreen(screen: PcFieldScreen): Promise<RgbaImage> {
+  const ctx = await context();
+  const target = createImage(240, 160);
+  fillRect(target, 0, 0, 240, 160, [0, 0, 0]);
+  blit(target, screen.base, 0, 0);
+  if (screen.message) await drawDialogue(target, ctx, screen.message);
+  if (screen.menu) await drawMenu(target, ctx, screen.menu);
+  return target;
+}
+
+// item_pc.c sWindowTemplates: lista (7,1 19x12), descrição (5,14 25x6), título (1,1 5x4) e as janelinhas
+const LIST = { x: 56, y: 8, width: 152, height: 96 };
+const DESCRIPTION = { x: 40, y: 112, width: 200, height: 48 };
+const TITLE = { x: 8, y: 8 };
+// ItemPc_BuildListMenuTemplate: item_X 9, cursor_X 1, upText_Y 2, itemVerticalPadding 2; quantidade em FONT_SMALL no x 110
+const LIST_ITEM_X = 9;
+const LIST_CURSOR_X = 1;
+const LIST_UP_Y = 2;
+const LIST_PADDING = 2;
+const LIST_ROWS = 6;
+const QUANTITY_X = 110;
+// ItemPc_PlaceTopMenuScrollIndicatorArrows: x 128, de 8 a 104
+const ARROWS = { x: 128, top: 8, bottom: 104 };
+// CreateItemMenuIcon: centro em (24, 140)
+const ICON = { x: 8, y: 124 };
+
+/** Primeira linha visível (ListMenu com até 6 linhas). */
+export function itemPcListTop(cursor: number, total: number): number {
+  return Math.max(0, Math.min(cursor - (LIST_ROWS - 2), total - LIST_ROWS));
+}
+
+export async function composeItemPcScreen(screen: ItemPcScreen): Promise<RgbaImage> {
+  const ctx = await context();
+  const bag = (await loadDefaultBagAssets()).set("firered-leafgreen");
+  const target = createImage(240, 160);
+  blit(target, await ctx.image("item-pc.png"), 0, 0);
+  const print = printer(target, ctx.fonts);
+  print("small", PC_MENU_TEXT.title, TITLE.x, TITLE.y + 1, LIGHT_COLORS, 1);
+
+  const rows = [...screen.items.map((item) => ({ label: item.displayName.toUpperCase(), quantity: item.quantity as number | undefined })), { label: PC_MENU_TEXT.cancel, quantity: undefined }];
+  const cursor = Math.max(0, Math.min(screen.cursor, rows.length - 1));
+  const top = itemPcListTop(cursor, rows.length);
+  const shown = Math.min(LIST_ROWS, rows.length);
+  const rowHeight = ctx.fonts.faces.normal!.maxLetterHeight + LIST_PADDING;
+  rows.slice(top, top + shown).forEach((row, index) => {
+    const y = LIST.y + LIST_UP_Y + index * rowHeight;
+    print("normal", row.label, LIST.x + LIST_ITEM_X, y, MENU_COLORS);
+    if (row.quantity !== undefined) {
+      const amount = String(Math.min(999, row.quantity));
+      print("small", "×" + " ".repeat(3 - amount.length) + amount, LIST.x + QUANTITY_X, y, MENU_COLORS);
+    }
+  });
+  print("normal", "▶", LIST.x + LIST_CURSOR_X, LIST.y + LIST_UP_Y + (cursor - top) * rowHeight, screen.submenu || screen.message ? CURSOR_SELECTED : MENU_COLORS);
+
+  if (!screen.submenu && !screen.message) {
+    const arrow = cropImage(await ctx.battle.image(bag.scrollArrow.file), 0, bag.scrollArrow.frameHeight, bag.scrollArrow.frameHeight, bag.scrollArrow.frameHeight);
+    const half = arrow.width / 2;
+    if (top > 0) blit(target, arrow, ARROWS.x - half, ARROWS.top - half);
+    if (top + shown < rows.length) blit(target, flip(arrow, false, true), ARROWS.x - half, ARROWS.bottom - half);
+  }
+
+  const selected = screen.items[cursor];
+  const icon = selected ? (bag.icons[selected.name] ?? bag.icons.none) : bag.returnIcon;
+  if (icon) blit(target, await ctx.battle.image(icon), ICON.x, ICON.y);
+  if (screen.message) {
+    // ItemPc_GetOrCreateSubwindow: moldura padrão em 6,15 (até 23x4) por cima da descrição
+    // sSubwindowTemplates: 14 de largura com a janela RETIRAR/DAR/CANCELAR do lado, até 23 sem ela
+    const width = screen.submenu ? 14 : Math.min(23, Math.max(16, Math.ceil((textWidth(ctx.fonts, "normal", screen.message) + 4) / 8)));
+    drawFrame(target, await ctx.image("std.png"), 6, 15, width, 4);
+    const wrapped = wrapBattleText(screen.message.replace(/[ \t]+/g, " ").trim(), (line) => textWidth(ctx.fonts, "normal", line) <= width * 8, 2);
+    print("normal", wrapped, 48, 120 + 2, MENU_COLORS, ROW - ctx.fonts.faces.normal!.maxLetterHeight);
+  } else {
+    const description = selected ? selected.description : PC_MENU_TEXT.returnToPc;
+    const wrapped = wrapBattleText(description.replace(/\s+/g, " ").trim(), (line) => textWidth(ctx.fonts, "normal", line) <= DESCRIPTION.width, 3);
+    print("normal", wrapped, DESCRIPTION.x, DESCRIPTION.y + 3, LIGHT_COLORS);
+  }
+  // sWindowTemplates[4]: RETIRAR/DAR/CANCELAR em 22,13 (7x6) com a moldura do usuário
+  if (screen.submenu) {
+    const menu = { left: 22, top: 13, minWidth: 7, options: screen.submenu.options, cursor: screen.submenu.cursor };
+    await drawMenu(target, ctx, { ...menu, left: Math.min(menu.left, 29 - pcMenuWidth(ctx.fonts, menu)), top: Math.min(menu.top, 19 - menu.options.length * 2) });
+  }
+  return target;
+}
+
+export async function renderPcFieldScreen(screen: PcFieldScreen, scale = 3): Promise<Buffer> {
+  return encodePng(await composePcFieldScreen(screen), scale);
+}
+
+export async function renderItemPcScreen(screen: ItemPcScreen, scale = 3): Promise<Buffer> {
+  return encodePng(await composeItemPcScreen(screen), scale);
+}
