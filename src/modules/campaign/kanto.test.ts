@@ -97,7 +97,7 @@ test("portas da Card Key na Silph Co.: sem o cartão não abre; com ele a barrei
   assert.ok(!blocked(), "continua aberta ao voltar ao andar");
 });
 
-test("fichas do Coin Case: checkcoins, addcoins até 9.999 e removecoins sem ficar negativo", async () => {
+test("fichas do Coin Case: checkcoins, addcoins completa até 9.999 (cheio, falha) e removecoins sem ficar negativo", async () => {
   const player = host();
   const run = async (lines: string[][]) => {
     const label = "Test_EventScript_Coins";
@@ -107,12 +107,16 @@ test("fichas do Coin Case: checkcoins, addcoins até 9.999 e removecoins sem fic
   await run([["addcoins", "9990"], ["checkcoins", "VAR_0x8004"]]);
   assert.equal(player.state.vars.VAR_0x8004, 9990);
   assert.equal(player.state.vars.VAR_RESULT, 0);
+  // AddCoins (coins.c): passando de 9.999 o Coin Case enche e conta como sucesso; só falha se já estava cheio
   await run([["addcoins", "50"]]);
-  assert.equal(player.state.vars.VAR_RESULT, 1, "não cabe");
-  assert.equal(player.state.vars.SLIDEDEX_COINS, 9990);
+  assert.equal(player.state.vars.VAR_RESULT, 0);
+  assert.equal(player.state.vars.SLIDEDEX_COINS, 9999);
+  await run([["addcoins", "1"]]);
+  assert.equal(player.state.vars.VAR_RESULT, 1, "cheio");
+  assert.equal(player.state.vars.SLIDEDEX_COINS, 9999);
   await run([["removecoins", "10000"]]);
   assert.equal(player.state.vars.VAR_RESULT, 1);
-  await run([["removecoins", "990"], ["checkcoins", "VAR_0x8005"]]);
+  await run([["removecoins", "999"], ["checkcoins", "VAR_0x8005"]]);
   assert.equal(player.state.vars.VAR_0x8005, 9000);
   delete (world.scripts.scripts as Record<string, unknown>).Test_EventScript_Coins;
 });
@@ -265,3 +269,116 @@ test("Safari Zone: desistir pelo menu, e acabar as Safari Balls no meio da batal
   assert.equal(last.state.map, "MAP_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE");
   assert.ok(!last.state.flags.includes("FLAG_SYS_SAFARI_MODE"));
 });
+
+
+function gameCorner(coins: number, money = 3000) {
+  const player = host();
+  const items: string[] = [];
+  const mons: [number, number][] = [];
+  let wallet = money;
+  player.addItem = async (item) => (items.push(item), true);
+  player.money = async () => wallet;
+  player.spendMoney = async (amount) => ((wallet -= amount), true);
+  player.giveMon = async (dex, level) => (mons.push([dex, level]), 7);
+  player.speciesDex = (constant) => ({ SPECIES_ABRA: 63, SPECIES_CLEFAIRY: 35, SPECIES_DRATINI: 147, SPECIES_SCYTHER: 123, SPECIES_PORYGON: 137 })[constant];
+  player.state.flags.push("FLAG_GOT_COIN_CASE");
+  player.state.vars.SLIDEDEX_COINS = coins;
+  return { player, items, mons, wallet: () => wallet };
+}
+
+test("Game Corner: o balconista vende 50 fichas por ₽1.000 com as caixas de dinheiro e de fichas na tela", async () => {
+  const { player, wallet } = gameCorner(0);
+  await mapEntry.enterMap(player, "MAP_CELADON_CITY_GAME_CORNER", 2, 6, "up");
+  await startScript(player, "CeladonCity_GameCorner_EventScript_CoinsClerk", mapEntry);
+  assert.deepEqual(pauseOf(player), { kind: "choice", options: ["50 fichas (₽1.000)", "500 fichas (₽10.000)", "Sair"] });
+  assert.deepEqual(player.state.frames.at(-1)?.boxes, { money: 3000, moneyAt: { x: 0, y: 0 }, coins: 0, coinsAt: { x: 0, y: 5 } });
+  player.state.frames = [];
+  await answerScript(player, 0, mapEntry);
+  assert.equal(player.state.vars.SLIDEDEX_COINS, 50);
+  assert.equal(wallet(), 2000);
+  // a fala "aqui estão suas fichas" já mostra os valores novos (updatemoneybox / updatecoinsbox)
+  assert.deepEqual(player.state.frames.at(-1)?.boxes, { money: 2000, moneyAt: { x: 0, y: 0 }, coins: 50, coinsAt: { x: 0, y: 5 } });
+  assert.equal(player.state.script, undefined);
+  assert.equal(player.state.session.boxes?.money, undefined, "hidemoneybox");
+  assert.equal(player.state.session.boxes?.coins, undefined, "hidecoinsbox");
+});
+
+test("Game Corner: sem dinheiro ou com o Coin Case quase cheio o balconista não vende ((MAX_COINS + 1) - 500)", async () => {
+  const poor = gameCorner(0, 5000);
+  await startScript(poor.player, "CeladonCity_GameCorner_EventScript_CoinsClerk", mapEntry);
+  await answerScript(poor.player, 1, mapEntry);
+  assert.equal(poor.player.state.vars.SLIDEDEX_COINS, 0);
+  assert.equal(poor.wallet(), 5000);
+  const full = gameCorner(9500, 50000);
+  await startScript(full.player, "CeladonCity_GameCorner_EventScript_CoinsClerk", mapEntry);
+  await answerScript(full.player, 1, mapEntry);
+  assert.equal(full.player.state.vars.SLIDEDEX_COINS, 9500);
+  assert.equal(full.wallet(), 50000);
+  await startScript(full.player, "CeladonCity_GameCorner_EventScript_CoinsClerk", mapEntry);
+  await answerScript(full.player, 0, mapEntry);
+  assert.equal(full.player.state.vars.SLIDEDEX_COINS, 9550, "50 ainda cabem");
+});
+
+test("Game Corner: o senhor perto das máquinas dá 20 fichas uma vez", async () => {
+  const { player } = gameCorner(100);
+  await mapEntry.enterMap(player, "MAP_CELADON_CITY_GAME_CORNER", 2, 6, "up");
+  await startScript(player, "CeladonCity_GameCorner_EventScript_Gentleman", mapEntry);
+  assert.equal(player.state.vars.SLIDEDEX_COINS, 120);
+  assert.ok(player.state.flags.includes("FLAG_GOT_20_COINS_FROM_GAMBLER_2"));
+  await startScript(player, "CeladonCity_GameCorner_EventScript_Gentleman", mapEntry);
+  assert.equal(player.state.vars.SLIDEDEX_COINS, 120);
+});
+
+test("Prize Room: troca 4.000 fichas pela TM13 (giveitem VAR_TEMP_1) e não troca sem fichas", async () => {
+  const { player, items } = gameCorner(5000);
+  await mapEntry.enterMap(player, "MAP_CELADON_CITY_GAME_CORNER_PRIZE_ROOM", 4, 6, "up");
+  await startScript(player, "CeladonCity_GameCorner_PrizeRoom_EventScript_PrizeClerkTMs", mapEntry);
+  assert.equal(pauseOf(player)?.kind, "choice");
+  assert.equal(player.state.frames.at(-1)?.boxes?.coins, 5000);
+  await answerScript(player, 0, mapEntry);
+  assert.equal(player.state.vars.VAR_TEMP_1, "ITEM_TM13");
+  await answerScript(player, 1, mapEntry);
+  assert.equal(player.state.strVars.STR_VAR_1, "ITEM_TM13", "bufferitemname lê a constante guardada em VAR_TEMP_1");
+  assert.deepEqual(items, ["ITEM_TM13"]);
+  assert.equal(player.state.vars.SLIDEDEX_COINS, 1000);
+  assert.equal(player.state.script, undefined);
+  await startScript(player, "CeladonCity_GameCorner_PrizeRoom_EventScript_PrizeClerkTMs", mapEntry);
+  await answerScript(player, 0, mapEntry);
+  await answerScript(player, 1, mapEntry);
+  assert.deepEqual(items, ["ITEM_TM13"], "1.000 fichas não pagam a TM13");
+  assert.equal(player.state.vars.SLIDEDEX_COINS, 1000);
+});
+
+test("Prize Room: o Abra custa 180 fichas e vem no nível 9; o Porygon do FireRed custa 9.999", async () => {
+  const { player, mons } = gameCorner(200);
+  await mapEntry.enterMap(player, "MAP_CELADON_CITY_GAME_CORNER_PRIZE_ROOM", 4, 6, "up");
+  await startScript(player, "CeladonCity_GameCorner_PrizeRoom_EventScript_PrizeClerkMons", mapEntry);
+  await answerScript(player, 0, mapEntry);
+  await answerScript(player, 1, mapEntry);
+  assert.deepEqual(mons, [[63, 9]]);
+  assert.equal(player.state.vars.SLIDEDEX_COINS, 20);
+  while (player.state.script) await answerScript(player, 0, mapEntry);
+  const rich = gameCorner(9999);
+  await startScript(rich.player, "CeladonCity_GameCorner_PrizeRoom_EventScript_PrizeClerkMons", mapEntry);
+  await answerScript(rich.player, 4, mapEntry);
+  await answerScript(rich.player, 1, mapEntry);
+  assert.deepEqual(rich.mons, [[137, 26]]);
+  assert.equal(rich.player.state.vars.SLIDEDEX_COINS, 0);
+});
+
+test("slot machine: com o Coin Case o jogador senta numa das 6 máquinas (GetRandomSlotMachineId) e o script espera ele sair", async () => {
+  const { player } = gameCorner(30);
+  await mapEntry.enterMap(player, "MAP_CELADON_CITY_GAME_CORNER", 2, 6, "up");
+  await startScript(player, "CeladonCity_GameCorner_EventScript_SlotMachine", mapEntry);
+  assert.equal(pauseOf(player)?.kind, "yesno");
+  await answerScript(player, 1, mapEntry);
+  const pause = pauseOf(player);
+  assert.equal(pause?.kind, "slots");
+  assert.ok(pause?.kind === "slots" && pause.machine.machine >= 0 && pause.machine.machine <= 5 && pause.machine.bet === 0);
+  await continueScript(player, mapEntry);
+  assert.equal(player.state.script, undefined);
+  const none = host();
+  await startScript(none, "CeladonCity_GameCorner_EventScript_SlotMachine", mapEntry);
+  assert.notEqual(pauseOf(none)?.kind, "slots", "sem o Coin Case não dá para jogar");
+});
+

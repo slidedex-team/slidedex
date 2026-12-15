@@ -268,3 +268,24 @@ test("Day-Care: o Pokémon sai da equipe, não volta pelo PC e retorna com a exp
   assert.equal(party[1]!.data.level, 10 + growth!.levels);
   assert.ok(party[1]!.data.moves.length <= 4);
 });
+
+
+test("tela do jogo: a slot machine mostra a máquina, a aposta e os botões; girando só sobra o Parar", async () => {
+  const { session } = await setup();
+  const { newSlotMachine, placeBet, startSpin } = await import("./slots.js");
+  const machine = newSlotMachine(0);
+  session.state.vars.SLIDEDEX_COINS = 10;
+  session.state.script = { stack: [{ label: "CeladonCity_GameCorner_EventScript_SlotMachine", pc: 99 }], pause: { kind: "slots", machine } } as never;
+  let body = json(await buildScreen(session));
+  assert.match(body, /10\*\* fichas · Aposta: \*\*0/);
+  assert.match(body, /Apostar 1/);
+  assert.match(body, /"Girar".*?"disabled":true|"disabled":true.*?"Girar"/);
+  placeBet(machine, 10, "max");
+  startSpin(machine, noEncounters);
+  const spinning = await buildScreen(session);
+  body = json(spinning);
+  assert.match(body, /Parar/);
+  assert.doesNotMatch(body, /Apostar 1/);
+  if (hasAssets && existsSync(path.join(paths.assets, "slot-machine"))) assert.equal(spinning.files[0]?.name, "slots.gif");
+});
+

@@ -29,6 +29,8 @@ import { FIELD_MOVE_BADGES, fieldActions, flyDestinations } from "./field.js";
 import { needsForget, tutorCheck } from "./tutor.js";
 import { loadWorld, mapLabel } from "./world.js";
 import { renderShopScreen } from "../shop-render/index.js";
+import { renderSlotScreen, type SlotPhase } from "../slots-render/index.js";
+import { Icon, ICON_NAMES, LINES, MAX_BET, Payout, PAYOUTS, visibleIcons, type SlotMachine } from "./slots.js";
 import { pcDefaultWallpaper, PC_BOX_SIZE, PC_TEXT, renderPcScreen, type PcCursor, type PcMon } from "../pc-render/index.js";
 import { partyScreenMon } from "../trainers/presentParty.js";
 import { renderItemPcScreen, renderPcFieldScreen } from "../pc-render/menus.js";
@@ -568,10 +570,10 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const trainer = (await container.trainers.find(userId)) ?? session.trainer;
   const buying = pause?.kind === "mart" && options.mart?.mode !== "sell";
   const idleRoutes = pause ? undefined : await visibleRoutes(session);
-  const image = buying ? await shopImage(session, pause.items, trainer.money, options.mart?.item) : pause?.kind === "pc" ? await pcScreenImage(session, options.pc ?? {}) : await sceneImage(session, snapshot(session.host, ""), idleRoutes && routeLabels(idleRoutes));
+  const image = buying ? await shopImage(session, pause.items, trainer.money, options.mart?.item) : pause?.kind === "pc" ? await pcScreenImage(session, options.pc ?? {}) : pause?.kind === "slots" ? await slotImage(session, pause) : await sceneImage(session, snapshot(session.host, ""), idleRoutes && routeLabels(idleRoutes));
   card.addTextDisplayComponents(text(header));
   if (image) {
-    card.addMediaGalleryComponents(gallery({ url: image.url, description: buying ? "Poké Mart" : pause?.kind === "pc" ? "PC" : mapLabel(state.map) }));
+    card.addMediaGalleryComponents(gallery({ url: image.url, description: buying ? "Poké Mart" : pause?.kind === "pc" ? "PC" : pause?.kind === "slots" ? "Slot machine" : mapLabel(state.map) }));
     files.push(image.file);
   }
   if (options.notice) card.addTextDisplayComponents(text(options.notice));
@@ -607,6 +609,9 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
         break;
       case "party":
         await partyPickControls(session, card);
+        break;
+      case "slots":
+        slotControls(session, card, pause);
         break;
     }
     return v2(card, files);
@@ -659,6 +664,81 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const safari = hasFlag(state, SAFARI_FLAG) ? " · 🎯 Safari Balls: " + Number(state.vars.SLIDEDEX_SAFARI_BALLS ?? 0) + " · 👣 " + Number(state.vars.SLIDEDEX_SAFARI_STEPS ?? 0) + "/600 passos" : "";
   card.addSeparatorComponents(separator()).addTextDisplayComponents(text("-# " + money(trainer.money) + (surfer ? " · 🌊 Surfando com " + surfer : "") + safari + " · Escolha no menu para andar, falar ou examinar. A caminhada leva tempo conforme a distância."));
   return v2(card, files);
+}
+
+/** Fichas no Coin Case (SLIDEDEX_COINS). */
+export function coinsOf(state: CampaignState): number {
+  return Number(state.vars.SLIDEDEX_COINS ?? 0);
+}
+
+/** O que a tela da slot machine mostra agora: rolos girando, o prêmio ou a derrota da última rodada, ou apostando. */
+export function slotPhase(machine: SlotMachine): SlotPhase {
+  if (machine.stopped !== undefined) return "spin";
+  if (machine.last && machine.bet === 0) return machine.last.payout > 0 ? "win" : "lose";
+  return "bet";
+}
+
+async function slotImage(session: Session, pause: Extract<NonNullable<CampaignState["script"]>["pause"], { kind: "slots" }>) {
+  const { machine } = pause;
+  const phase = slotPhase(machine);
+  const last = phase === "win" || phase === "lose" ? machine.last : undefined;
+  const rendered = await renderSlotScreen({
+    phase,
+    reels: machine.reels,
+    stopped: machine.stopped ?? 0,
+    // a rodada que acabou: as linhas que estavam apostadas continuam acesas até a próxima aposta
+    bet: last ? (last.bet ?? 0) : machine.bet,
+    coins: coinsOf(session.state),
+    payout: last?.payout ?? 0,
+    ...(last ? { wins: last.wins } : {}),
+    ...(pause.help ? { help: true } : {}),
+  }).catch((error: unknown) => {
+    session.container.logger?.warn("Falha ao desenhar a slot machine", error);
+    return undefined;
+  });
+  return rendered ? attachment(rendered.data, rendered.animated ? "slots.gif" : "slots.png") : undefined;
+}
+
+const LINE_NAMES = ["Diagonal ↘", "Linha de cima", "Linha do meio", "Linha de baixo", "Diagonal ↗"];
+
+/** Controles da slot machine: apostar (▼ uma ficha, R até 3), girar (A), parar cada rolo (A), combinações e sair (B). */
+function slotControls(session: Session, card: ContainerBuilder, pause: Extract<NonNullable<CampaignState["script"]>["pause"], { kind: "slots" }>): void {
+  const { userId, state } = session;
+  const { machine } = pause;
+  const coins = coinsOf(state);
+  const phase = slotPhase(machine);
+  const lines: string[] = [];
+  if (phase === "win" || phase === "lose") {
+    const last = machine.last!;
+    if (last.payout > 0) {
+      const icons = visibleIcons(machine.reels);
+      const won = LINES.map(([a, b, c], line) => {
+        if (!last.wins[line]) return undefined;
+        const cherries = icons[a] === Icon.Cherries ? (icons[b] === Icon.Cherries ? 2 : 1) : 0;
+        const what = cherries ? cherries + "× " + ICON_NAMES[Icon.Cherries] : "3× " + ICON_NAMES[icons[c]!];
+        return LINE_NAMES[line] + ": " + what;
+      }).filter(Boolean);
+      lines.push((last.reward === Payout.Seven || last.reward === Payout.Rocket ? "🎰 **JACKPOT!** " : "🎉 ") + won.join(" · ") + " → **+" + last.payout + " fichas**");
+    } else lines.push("Que pena! Nenhuma linha premiada.");
+  }
+  if (phase === "spin") lines.push("Os rolos estão girando! Aperte **Parar** para o " + ["1º", "2º", "3º"][machine.stopped ?? 0] + " rolo.");
+  else if (coins === 0 && machine.bet === 0) lines.push("Suas fichas acabaram. Fim de jogo!");
+  else lines.push("🪙 **" + coins + "** fichas · Aposta: **" + machine.bet + "**/" + MAX_BET + (machine.bet ? " · Linhas: " + (machine.bet === 1 ? "1" : machine.bet === 2 ? "3" : "5") : "") + ". Aposte de 1 a 3 fichas e gire.");
+  if (pause.help) lines.push("-# Combinações: 7 7 7 = " + PAYOUTS[Payout.Seven] + " · R R R = " + PAYOUTS[Payout.Rocket] + " · Pikachu ou Psyduck ×3 = " + PAYOUTS[Payout.PikaPsy] + " · Magnemite ou Shellder ×3 = " + PAYOUTS[Payout.MagShell] + " · Cereja Cereja = " + PAYOUTS[Payout.Cherries3] + " · Cereja = " + PAYOUTS[Payout.Cherries2] + ". 1 ficha joga a linha do meio, 2 fichas as 3 linhas, 3 fichas as diagonais também.");
+  card.addTextDisplayComponents(text(lines.join("\n")));
+  if (phase === "spin") {
+    card.addActionRowComponents(row(button(userId, "Parar", ["slot", "stop"], ButtonStyle.Primary, "🛑")));
+    return;
+  }
+  const canBet = coins > 0 && machine.bet < MAX_BET;
+  card.addActionRowComponents(
+    row(
+      button(userId, "Apostar 1", ["slot", "bet"], ButtonStyle.Secondary, "🪙").setDisabled(!canBet),
+      button(userId, "Apostar " + Math.min(MAX_BET - machine.bet, Math.max(1, coins)) + " (máx.)", ["slot", "max"], ButtonStyle.Success, "💰").setDisabled(!canBet),
+      button(userId, "Girar", ["slot", "spin"], ButtonStyle.Primary, "🎰").setDisabled(machine.bet === 0),
+    ),
+  );
+  card.addActionRowComponents(row(button(userId, pause.help ? "Fechar combinações" : "Combinações", ["slot", "help"], ButtonStyle.Secondary, "📋"), button(userId, "Sair", ["slot", "quit"], ButtonStyle.Danger)));
 }
 
 async function martControls(session: Session, card: ContainerBuilder, items: string[], wallet: number, mart: ScreenOptions["mart"]): Promise<void> {

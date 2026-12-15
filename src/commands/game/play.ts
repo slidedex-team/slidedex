@@ -19,6 +19,7 @@ import { nextBattleEvolution } from "../../modules/evolution/afterBattle.js";
 import { currentHour, startBattleEvolution } from "../../modules/items/itemFlow.js";
 import { giveHeldItem, heldChangeNotice } from "../../modules/items/heldItems.js";
 import { cryptoRng } from "../../domain/pokemon/rng.js";
+import { addCoins, placeBet, startSpin, stopReel } from "../../modules/campaign/slots.js";
 import { pokemonName } from "../../modules/pokemon/presentPokemon.js";
 import { PARTY_SIZE } from "../../modules/trainers/TrainerService.js";
 
@@ -388,10 +389,51 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
       case "tutf":
       case "tutno":
         return tutor(session, interaction, action, rest[0]);
+      case "slot":
+        return slot(session, interaction, rest[0] ?? "");
       default:
         return present(session, interaction);
     }
   });
+}
+
+/**
+ * Slot machine (MainTask_SlotsGameLoop): apostar tira as fichas na hora, 3 fichas (ou a última) já giram, cada Parar
+ * segura um rolo e o terceiro paga as linhas. Sair devolve a aposta que não chegou a girar (MainTask_ConfirmExitGame).
+ */
+async function slot(session: Session, interaction: ComponentInteraction, op: string): Promise<void> {
+  const { state } = session;
+  const pause = state.script?.pause;
+  if (pause?.kind !== "slots" || state.frames.length) return present(session, interaction);
+  const { machine } = pause;
+  const coins = Number(state.vars.SLIDEDEX_COINS ?? 0);
+  switch (op) {
+    case "bet":
+    case "max": {
+      const { taken, spin } = placeBet(machine, coins, op === "bet" ? "one" : "max");
+      state.vars.SLIDEDEX_COINS = coins - taken;
+      if (spin) startSpin(machine, cryptoRng);
+      break;
+    }
+    case "spin":
+      startSpin(machine, cryptoRng);
+      break;
+    case "stop": {
+      const result = stopReel(machine, cryptoRng);
+      if (result?.payout) state.vars.SLIDEDEX_COINS = addCoins(coins, result.payout);
+      break;
+    }
+    case "help":
+      if (machine.stopped === undefined) pause.help = !pause.help;
+      break;
+    case "quit":
+      if (machine.stopped !== undefined) break;
+      state.vars.SLIDEDEX_COINS = addCoins(coins, machine.bet);
+      state.frames = [];
+      await resumeScript(session.host);
+      break;
+  }
+  return present(session, interaction);
 }
 
 async function buy(session: Session, interaction: ComponentInteraction, name: string, quantity: number): Promise<void> {

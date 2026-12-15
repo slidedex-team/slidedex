@@ -1,4 +1,5 @@
 import type { TileOverrides } from './world.js';
+import type { SlotMachine } from './slots.js';
 
 /** Direções como no jogo (DIR_SOUTH = 1, DIR_NORTH = 2, DIR_WEST = 3, DIR_EAST = 4). */
 export type Facing = "down" | "up" | "left" | "right";
@@ -33,6 +34,16 @@ export interface SceneFrame {
   avatar?: "surf" | "bike";
   /** Caverna escura sem Flash: só o pedacinho em volta do jogador aparece. */
   dark?: boolean;
+  /** showmoneybox / showcoinsbox: as caixas de dinheiro e de fichas na tela. */
+  boxes?: Boxes;
+}
+
+/** DrawMoneyBox / ShowCoinsWindow: o valor mostrado e onde a caixa fica (x e y em tiles, a janela começa em x + 1, y + 1). */
+export interface Boxes {
+  money?: number;
+  moneyAt?: { x: number; y: number };
+  coins?: number;
+  coinsAt?: { x: number; y: number };
 }
 
 export type ScriptPause =
@@ -58,7 +69,9 @@ export type ScriptPause =
    * StartLegendaryBattle: os pássaros e o Mewtwo. StartMarowakBattle: o Fantasma da Pokémon Tower (sem a Silph Scope
    * ninguém consegue lutar; com ela é o Marowak).
    */
-  | { kind: "wild"; species: number; level: number; item?: string; legendary?: boolean; marowak?: boolean };
+  | { kind: "wild"; species: number; level: number; item?: string; legendary?: boolean; marowak?: boolean }
+  /** playslotmachine: a slot machine do Game Corner aberta até o jogador sair. */
+  | { kind: "slots"; machine: SlotMachine; /** A tabela de combinações (◀▶ COMBOS) aberta. */ help?: boolean };
 
 export interface ScriptRun {
   stack: { label: string; pc: number }[];
@@ -122,7 +135,7 @@ export interface CampaignState {
   /** setobjectxyperm / setobjectmovementtype: posições guardadas por mapa. */
   objectPerm: Record<string, Record<string, Position>>;
   /** Estado só do mapa atual (some ao trocar de mapa). */
-  session: { objects: Record<string, Position>; hidden: string[]; shown: string[]; monPic?: { species: number; x: number; y: number }; /** setmetatile: só até sair do mapa, como no jogo. */ tiles?: TileOverrides; /** gSaveBlock1Ptr->trainerRematches: quem levantou a mão para o VS Seeker (fase da revanche). */ rematches?: Record<string, number>; /** FLAG_SYS_VS_SEEKER_CHARGING: passos desde que o VS Seeker achou revanches. */ vsCharge?: number; /** Itens escondidos (índice do bg) que o Itemfinder já mostrou neste mapa. */ revealed?: number[] };
+  session: { objects: Record<string, Position>; hidden: string[]; shown: string[]; monPic?: { species: number; x: number; y: number }; /** setmetatile: só até sair do mapa, como no jogo. */ tiles?: TileOverrides; /** gSaveBlock1Ptr->trainerRematches: quem levantou a mão para o VS Seeker (fase da revanche). */ rematches?: Record<string, number>; /** Caixas de dinheiro e fichas abertas pelo script. */ boxes?: Boxes; /** FLAG_SYS_VS_SEEKER_CHARGING: passos desde que o VS Seeker achou revanches. */ vsCharge?: number; /** Itens escondidos (índice do bg) que o Itemfinder já mostrou neste mapa. */ revealed?: number[] };
   respawn: string;
   /** Contadores do wild_encounter.c */
   encounter: { steps: number; buff: number; prevBehavior: number };

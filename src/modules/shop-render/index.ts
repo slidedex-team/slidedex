@@ -2,7 +2,7 @@ import { loadDefaultBagAssets } from "../bag-render/index.js";
 import { loadDefaultBattleAssets, wrapBattleText } from "../battle-render/scene.js";
 import { drawText, encodeText, measureText } from "../battle-render/font.js";
 import { blit, createImage, encodePng, fillRect, type Rgb, type RgbaImage } from "../battle-render/image.js";
-import { composeOverworld } from "../campaign/render.js";
+import { composeOverworld, drawInfoBox, moneyBoxValue } from "../campaign/render.js";
 import type { SceneFrame } from "../campaign/state.js";
 import type { World } from "../campaign/world.js";
 
@@ -71,29 +71,7 @@ export async function composeShopScreen(screen: ShopScreen): Promise<RgbaImage> 
   blit(target, await battle.image(FRAME), 0, 0);
 
   // caixa do dinheiro (PrintMoneyAmountInMoneyBoxWithBorder): moldura padrão, "DINHEIRO" e o valor alinhado à direita
-  const frame = await battle.image(bagSet.moneyBox.frame);
-  const tile = (index: number, x: number, y: number) => blit(target, frame, x, y, { sx: (index % 3) * 8, sy: Math.floor(index / 3) * 8, width: 8, height: 8 });
-  const right = MONEY.x + MONEY.width;
-  const bottom = MONEY.y + MONEY.height;
-  tile(0, MONEY.x - 8, MONEY.y - 8);
-  tile(2, right, MONEY.y - 8);
-  tile(6, MONEY.x - 8, bottom);
-  tile(8, right, bottom);
-  for (let x = MONEY.x; x < right; x += 8) {
-    tile(1, x, MONEY.y - 8);
-    tile(7, x, bottom);
-  }
-  for (let y = MONEY.y; y < bottom; y += 8) {
-    tile(3, MONEY.x - 8, y);
-    tile(5, right, y);
-  }
-  const palette = bagSet.moneyBox.palette;
-  fillRect(target, MONEY.x, MONEY.y, MONEY.width, MONEY.height, palette[1]!);
-  const boxColors = { fg: palette[2]!, shadow: palette[3]!, bg: palette[1]! };
-  print("normal", SHOP_TEXT.money, 0, 0, boxColors, MONEY);
-  const digits = String(Math.min(999999, Math.max(0, Math.trunc(screen.money))));
-  const amount = " ".repeat(6 - digits.length) + "¥" + digits;
-  print("small", amount, 64 - width("small", amount), 12, boxColors, MONEY);
+  await drawInfoBox(target, { x: MONEY.x / 8 - 1, y: MONEY.y / 8 - 1 }, SHOP_TEXT.money, moneyBoxValue(screen.money));
 
   // lista: nomes em FONT_NORMAL, preços em FONT_SMALL e o CANCELAR por último
   const rows = [...screen.items.map((item) => ({ label: item.displayName.toUpperCase(), price: item.price as number | undefined })), { label: SHOP_TEXT.cancel, price: undefined }];

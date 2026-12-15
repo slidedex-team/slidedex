@@ -152,6 +152,7 @@ export async function renderOverworld(world: World, scene: Omit<SceneFrame, "tex
   const camera = await cameraFor(world, scene);
   const canvas = await composeOverworld(world, scene, camera, options);
   if (scene.monPic) await drawMonPic(canvas, scene, camera, scene.monPic);
+  if (scene.boxes) await drawBoxes(canvas, scene.boxes);
   const scale = options.scale ?? 3;
   if (!options.labels?.length) return encodePng(canvas, scale);
   const big = upscale(canvas, scale);
@@ -251,6 +252,57 @@ function shade(target: RgbaImage, box: { x: number; y: number; width: number; he
  * ScriptMenu_ShowPokemonPic: janela padrão de 8x8 tiles em (x, y) da tela e o sprite de frente no meio
  * (CreateMonSprite_PicBox em 8x + 40, 8y + 40). A tela do GBA tem o jogador no bloco (7, 4).
  */
+export const BOX_TEXT = { money: "DINHEIRO", coins: "FICHAS" } as const;
+
+/**
+ * A caixa de dinheiro ou de fichas (DrawMoneyBox / ShowCoinsWindow): janela 8x3 tiles em (x + 1, y + 1) com moldura
+ * padrão, o título em FONT_NORMAL e o valor em FONT_SMALL alinhado à direita na 2ª linha.
+ */
+export async function drawInfoBox(target: RgbaImage, tile: { x: number; y: number }, title: string, value: string): Promise<void> {
+  const [battle, bag] = await Promise.all([loadDefaultBattleAssets(), loadDefaultBagAssets()]);
+  const fonts = await battle.fontSet("firered-leafgreen");
+  const set = bag.set("firered-leafgreen");
+  const frame = await battle.image(set.moneyBox.frame);
+  const box = { x: (tile.x + 1) * 8, y: (tile.y + 1) * 8, width: 64, height: 24 };
+  const piece = (index: number, x: number, y: number) => blit(target, frame, x, y, { sx: (index % 3) * 8, sy: Math.floor(index / 3) * 8, width: 8, height: 8 });
+  const right = box.x + box.width;
+  const bottom = box.y + box.height;
+  piece(0, box.x - 8, box.y - 8);
+  piece(2, right, box.y - 8);
+  piece(6, box.x - 8, bottom);
+  piece(8, right, bottom);
+  for (let x = box.x; x < right; x += 8) {
+    piece(1, x, box.y - 8);
+    piece(7, x, bottom);
+  }
+  for (let y = box.y; y < bottom; y += 8) {
+    piece(3, box.x - 8, y);
+    piece(5, right, y);
+  }
+  const palette = set.moneyBox.palette;
+  fillRect(target, box.x, box.y, box.width, box.height, palette[1]!);
+  const colors = { fg: palette[2]!, shadow: palette[3]!, bg: palette[1]! };
+  const print = (font: string, line: string, x: number, y: number) => drawText(target, encodeText(line, fonts.charmap), { fonts: fonts.faces, font, x: box.x + x, y: box.y + y, colors, clip: box });
+  print("normal", title, 0, 0);
+  print("small", value, box.width - measureText(encodeText(value, fonts.charmap), fonts.faces, "small"), 12);
+}
+
+/** PrintMoneyAmountInMoneyBox: 6 casas alinhadas à direita com o ¥ colado. */
+export function moneyBoxValue(amount: number): string {
+  const digits = String(Math.min(999999, Math.max(0, Math.trunc(amount))));
+  return " ".repeat(6 - digits.length) + "¥" + digits;
+}
+
+/** PrintCoinsString: "{4 casas} FICHAS". */
+export function coinsBoxValue(coins: number): string {
+  return String(Math.min(9999, Math.max(0, Math.trunc(coins)))).padStart(4, " ") + " " + BOX_TEXT.coins;
+}
+
+async function drawBoxes(canvas: RgbaImage, boxes: NonNullable<SceneFrame["boxes"]>): Promise<void> {
+  if (boxes.money !== undefined) await drawInfoBox(canvas, boxes.moneyAt ?? { x: 0, y: 0 }, BOX_TEXT.money, moneyBoxValue(boxes.money));
+  if (boxes.coins !== undefined) await drawInfoBox(canvas, boxes.coinsAt ?? { x: 0, y: 0 }, BOX_TEXT.coins, coinsBoxValue(boxes.coins));
+}
+
 async function drawMonPic(canvas: RgbaImage, scene: Omit<SceneFrame, "text">, camera: Camera, pic: NonNullable<SceneFrame["monPic"]>): Promise<void> {
   const [battle, bag, sprites] = await Promise.all([loadDefaultBattleAssets(), loadDefaultBagAssets(), loadDefaultSprites()]);
   const screenX = scene.player.x * 16 - 112 - camera.originX;

@@ -2,6 +2,7 @@ import type { CampaignState, Facing, FieldAbilities, Position, ScriptPause, Scri
 import { DIR_VALUES } from "./state.js";
 import { isOutdoors, type World, type WorldMap, type WorldObject } from "./world.js";
 import { hasRematches, rematchTrainer, wantsRematch } from "./vsSeeker.js";
+import { addCoins, MAX_COINS, newSlotMachine, randomMachineId } from "./slots.js";
 
 /** O que o interpretador precisa do resto do bot (mochila, equipe, nomes). */
 export interface ScriptHost {
@@ -148,6 +149,8 @@ const CONSTANTS: Record<string, number> = {
   PARTY_SIZE: 6,
   // Wonder News (Mystery Gift) não existe aqui: o homem da casa de Cerulean sempre "não tem novidades"
   NEWS_REWARD_NONE: 0,
+  MAX_COINS: 9999,
+  NUM_TRAINER_FAN_CLUB_MEMBERS: 8,
 };
 
 /** Opções dos multichoice usados até Viridian (data/text/multichoice). */
@@ -313,7 +316,7 @@ export function isDark(map: WorldMap, state: CampaignState): boolean {
 
 export function snapshot(host: { world: World; state: CampaignState }, textValue: string): SceneFrame {
   const { state } = host;
-  const { monPic, tiles } = state.session;
+  const { monPic, tiles, boxes } = state.session;
   const map = host.world.maps[state.map];
   const avatar = state.surfing ? "surf" : map && biking(map, state) ? "bike" : undefined;
   return {
@@ -322,6 +325,7 @@ export function snapshot(host: { world: World; state: CampaignState }, textValue
     player: { x: state.player.x, y: state.player.y, facing: state.player.facing },
     objects: sceneObjects(host.world, state),
     ...(monPic ? { monPic } : {}),
+    ...(boxes && (boxes.money !== undefined || boxes.coins !== undefined) ? { boxes: { ...boxes } } : {}),
     ...(tiles && Object.keys(tiles).length ? { tiles: { ...tiles } } : {}),
     ...(avatar ? { avatar } : {}),
     ...(map && isDark(map, state) ? { dark: true } : {}),
@@ -341,6 +345,10 @@ function textOf(host: ScriptHost, label: string): string {
 function value(host: ScriptHost, token: string | undefined): number | string {
   if (token === undefined) return 0;
   const trimmed = token.trim();
+  if (/[-+*/()<>|&]/.test(trimmed) && !/^-?\d+$/.test(trimmed)) {
+    const result = evaluate(trimmed, (name) => value(host, name));
+    if (result !== undefined) return result;
+  }
   if (/^-?\d+$/.test(trimmed)) return Number(trimmed);
   if (/^0x[0-9a-f]+$/i.test(trimmed)) return parseInt(trimmed, 16);
   if (trimmed in CONSTANTS) return CONSTANTS[trimmed]!;
@@ -349,6 +357,48 @@ function value(host: ScriptHost, token: string | undefined): number | string {
   if (trimmed.startsWith("VAR_") || trimmed in host.state.vars) return getVar(host.state, trimmed);
   if (trimmed.startsWith("SPECIES_")) return host.speciesDex(trimmed) ?? trimmed;
   return trimmed;
+}
+
+/** Expressões dos argumentos (`(MAX_COINS + 1) - 500`, `(TRUE << 1)`): + - * / << >> | & e parênteses. */
+function evaluate(expression: string, resolve: (name: string) => number | string): number | undefined {
+  const tokens = expression.match(/<<|>>|0x[0-9a-f]+|\d+|\w+|[-+*/()|&]/gi);
+  if (!tokens || tokens.join("").length !== expression.replace(/\s+/g, "").length) return undefined;
+  let index = 0;
+  const atom = (): number | undefined => {
+    const token = tokens[index++];
+    if (token === undefined) return undefined;
+    if (token === "(") {
+      const inner = binary(0);
+      return tokens[index++] === ")" ? inner : undefined;
+    }
+    if (token === "-") {
+      const inner = atom();
+      return inner === undefined ? undefined : -inner;
+    }
+    const resolved = /^(0x[0-9a-f]+|\d+)$/i.test(token) ? Number(token) : resolve(token);
+    return typeof resolved === "number" ? resolved : undefined;
+  };
+  const PRECEDENCE: Record<string, number> = { "|": 1, "&": 2, "<<": 3, ">>": 3, "+": 4, "-": 4, "*": 5, "/": 5 };
+  const binary = (min: number): number | undefined => {
+    let left = atom();
+    while (left !== undefined) {
+      const op = tokens[index];
+      const level = op === undefined ? undefined : PRECEDENCE[op];
+      if (level === undefined || level < min) break;
+      index++;
+      const right = binary(level + 1);
+      if (right === undefined) return undefined;
+      left = op === "|" ? left | right : op === "&" ? left & right : op === "<<" ? left << right : op === ">>" ? left >> right : op === "+" ? left + right : op === "-" ? left - right : op === "*" ? left * right : Math.trunc(left / right);
+    }
+    return left;
+  };
+  const result = binary(0);
+  return index === tokens.length ? result : undefined;
+}
+
+/** Item de um argumento: a constante ou a variável que guarda uma (setvar VAR_TEMP_1, ITEM_TM13 e depois giveitem VAR_TEMP_1). */
+function itemArg(host: ScriptHost, token: string): string {
+  return token.startsWith("VAR_") ? String(getVar(host.state, token)) : token;
 }
 
 function compare(op: string, left: number | string, right: number | string): boolean {
@@ -658,18 +708,43 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
       state.vars[args[0]!] = Number(state.vars.SLIDEDEX_COINS ?? 0);
       return "next";
     case "addcoins": {
-      // AddCoins: o Coin Case guarda até 9.999 fichas
+      // AddCoins: o Coin Case guarda até 9.999 fichas; cheio, nada entra e VAR_RESULT = TRUE (falhou)
       const have = Number(state.vars.SLIDEDEX_COINS ?? 0);
-      const add = Number(value(host, args[0]));
-      state.vars.VAR_RESULT = have + add > 9999 ? 1 : 0;
-      if (have + add <= 9999) state.vars.SLIDEDEX_COINS = have + add;
+      state.vars.VAR_RESULT = have >= MAX_COINS ? 1 : 0;
+      state.vars.SLIDEDEX_COINS = addCoins(have, Number(value(host, args[0])));
+      if (state.session.boxes?.coins !== undefined) state.session.boxes.coins = Number(state.vars.SLIDEDEX_COINS);
       return "next";
     }
+    case "showcoinsbox":
+    case "updatecoinsbox":
+      // ShowCoinsWindow / PrintCoinsString: a caixa de fichas no canto (x + 1, y + 1 em tiles)
+      state.session.boxes = { ...state.session.boxes, coins: Number(state.vars.SLIDEDEX_COINS ?? 0), ...(op === "showcoinsbox" ? { coinsAt: { x: Number(args[0]) || 0, y: Number(args[1]) || 0 } } : {}) };
+      return "next";
+    case "hidecoinsbox":
+      if (state.session.boxes) {
+        delete state.session.boxes.coins;
+        delete state.session.boxes.coinsAt;
+      }
+      return "next";
+    case "showmoneybox":
+    case "updatemoneybox":
+      state.session.boxes = { ...state.session.boxes, money: await host.money(), ...(op === "showmoneybox" ? { moneyAt: { x: Number(args[0]) || 0, y: Number(args[1]) || 0 } } : {}) };
+      return "next";
+    case "hidemoneybox":
+      if (state.session.boxes) {
+        delete state.session.boxes.money;
+        delete state.session.boxes.moneyAt;
+      }
+      return "next";
+    case "playslotmachine":
+      // PlaySlotMachine: a máquina (0 a 5) que GetRandomSlotMachineId sorteou; o script espera o jogador sair
+      return pause(host, run, { kind: "slots", machine: newSlotMachine(Number(value(host, args[0])) || 0) });
     case "removecoins": {
       const have = Number(state.vars.SLIDEDEX_COINS ?? 0);
       const take = Number(value(host, args[0]));
       state.vars.VAR_RESULT = have < take ? 1 : 0;
       if (have >= take) state.vars.SLIDEDEX_COINS = have - take;
+      if (state.session.boxes?.coins !== undefined) state.session.boxes.coins = Number(state.vars.SLIDEDEX_COINS);
       return "next";
     }
     case "warp": {
@@ -702,7 +777,7 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
       return "next";
     }
     case "bufferitemname":
-      state.strVars[args[0]!] = host.itemName(args[1]!);
+      state.strVars[args[0]!] = host.itemName(itemArg(host, args[1]!));
       return "next";
     case "buffernumberstring":
       state.strVars[args[0]!] = String(value(host, args[1]));
@@ -716,8 +791,9 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
     }
     case "giveitem": {
       const quantity = Number(value(host, args[1] ?? "1")) || 1;
-      if (await giveItem(host, args[0]!, quantity)) {
-        state.strVars.STR_VAR_2 = host.itemName(args[0]!);
+      const item = itemArg(host, args[0]!);
+      if (await giveItem(host, item, quantity)) {
+        state.strVars.STR_VAR_2 = host.itemName(item);
         if (collectText) pushText(host, textOf(host, "Text_ObtainedTheX") || "Você recebeu {STR_VAR_2}!");
       }
       return "next";
@@ -758,10 +834,10 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
       await giveItem(host, args[0]!, Number(value(host, args[1] ?? "1")) || 1);
       return "next";
     case "removeitem":
-      state.vars.VAR_RESULT = (await host.removeItem(args[0]!, Number(value(host, args[1] ?? "1")) || 1)) ? 1 : 0;
+      state.vars.VAR_RESULT = (await host.removeItem(itemArg(host, args[0]!), Number(value(host, args[1] ?? "1")) || 1)) ? 1 : 0;
       return "next";
     case "checkitem":
-      state.vars.VAR_RESULT = (await host.hasItem(args[0]!, Number(value(host, args[1] ?? "1")) || 1)) ? 1 : 0;
+      state.vars.VAR_RESULT = (await host.hasItem(itemArg(host, args[0]!), Number(value(host, args[1] ?? "1")) || 1)) ? 1 : 0;
       return "next";
     case "checkitemspace":
       state.vars.VAR_RESULT = 1;
@@ -886,6 +962,9 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       const level = Number(getVar(state, "SLIDEDEX_WILD_LEVEL")) || 5;
       return pause(host, run, { kind: "wild", species, level, ...(name === "StartMarowakBattle" ? { marowak: true } : { legendary: true }) });
     }
+    case "GetRandomSlotMachineId":
+      result(randomMachineId(host.rng ?? { next32: () => Math.floor(Math.random() * 0x100000000) }));
+      return "next";
     case "SetHiddenItemFlag":
       // as portas da Card Key: VAR_0x8004 tem a flag da porta aberta
       setFlag(state, String(getVar(state, "VAR_0x8004")));
