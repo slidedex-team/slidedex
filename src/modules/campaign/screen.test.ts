@@ -231,3 +231,40 @@ test("tela do jogo: tutor de golpes lista quem pode aprender e pede o golpe a es
   const after = await container.pokemon.findById(charmander.id);
   assert.equal(after!.data.moves[0]!.move, "mega-punch");
 });
+
+test("outros jogadores: o repositório acha quem está no mesmo mapa e a tela desenha sem erro", async () => {
+  const { container, session } = await setup();
+  await container.game.register("u2", { trainerId: 3, secretId: 4 }, { gender: "male", clockOffset: 0 });
+  const other = (await openSession(container, "u2", "Red", null)) as Session;
+  other.state.map = "MAP_PALLET_TOWN";
+  other.state.player = { x: 10, y: 10, facing: "down", elevation: 3 };
+  await saveSession(other);
+  session.state.map = "MAP_PALLET_TOWN";
+  session.state.player = { x: 12, y: 10, facing: "left", elevation: 3 };
+  await saveSession(session);
+  assert.deepEqual((await container.campaigns.onMap("MAP_PALLET_TOWN")).map((row) => row.userId).sort(), ["u1", "u2"]);
+  assert.deepEqual(await container.campaigns.onMap("MAP_ROUTE1"), []);
+  const screen = await buildScreen(session);
+  assert.equal(screen.files.length, hasAssets ? 1 : 0);
+});
+
+test("Day-Care: o Pokémon sai da equipe, não volta pelo PC e retorna com a experiência dos passos", async () => {
+  const { container, session } = await setup();
+  container.game.daycare = async () => session.state.daycare?.pokemonId;
+  const make = (species: number, level: number) => createPokemon(data, { species, level, versionGroup: "firered-leafgreen", otId: 1, shiny: false, heldItem: null });
+  await container.game.addPokemon("u1", make(4, 20), null);
+  const { owned: pidgey } = await container.game.addPokemon("u1", make(16, 10), null);
+  await session.host.daycare!.deposit(pidgey.id);
+  session.state.daycare = { pokemonId: pidgey.id, steps: 0 };
+  assert.deepEqual((await container.game.party("u1")).map((owned) => owned.data.species), [4]);
+  const boxed = (await container.pokemon.findById(pidgey.id))!;
+  assert.equal(await container.game.withdraw("u1", boxed), "daycare");
+  assert.equal(await container.game.makeLead("u1", boxed), "daycare");
+  const growth = await session.host.daycare!.growth(pidgey.id, 2000);
+  assert.ok(growth && growth.levels > 0 && growth.name === "Pidgey");
+  assert.equal(await session.host.daycare!.withdraw(pidgey.id, 2000), 16);
+  const party = await container.game.party("u1");
+  assert.deepEqual(party.map((owned) => owned.data.species), [4, 16]);
+  assert.equal(party[1]!.data.level, 10 + growth!.levels);
+  assert.ok(party[1]!.data.moves.length <= 4);
+});

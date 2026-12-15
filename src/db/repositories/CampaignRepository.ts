@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, or, sql } from "drizzle-orm";
 import type { CampaignState } from "../../modules/campaign/state.js";
 import type { Database } from "../client.js";
 import { campaigns, type CampaignRow } from "../schema.js";
@@ -17,6 +17,13 @@ export class CampaignRepository {
 
   async all(): Promise<CampaignRow[]> {
     return this.db.query.campaigns.findMany();
+  }
+
+  /** Quem está neste mapa (ou saiu dele andando e ainda não chegou), para desenhar os outros jogadores na tela. */
+  async onMap(map: string): Promise<CampaignRow[]> {
+    return this.db.query.campaigns.findMany({
+      where: or(sql`json_extract(${campaigns.state}, '$.map') = ${map}`, sql`json_extract(${campaigns.state}, '$.travel.scene.map') = ${map}`),
+    });
   }
 
   async get(userId: string): Promise<CampaignRow | undefined> {

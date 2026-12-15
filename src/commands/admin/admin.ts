@@ -1,0 +1,147 @@
+import { defineCommand } from "../../core/commands/types.js";
+import type { Container } from "../../core/container.js";
+import { createPokemon } from "../../domain/pokemon/create.js";
+import { MAX_LEVEL } from "../../domain/pokemon/types.js";
+import { COLORS, errorNotice, notice } from "../../modules/ui/v2.js";
+
+const money = (value: number) => "₽" + value.toLocaleString("pt-BR");
+
+function usage(prefix: string): string {
+  const p = "`" + prefix + "adm ";
+  return [
+    "### 🛠️ Comandos do dono do bot",
+    "Só o dono do bot usa estes comandos (nem administrador de servidor). O jogador pode ser uma menção ou o ID.",
+    p + "ver @jogador` mostra dinheiro, mochila e equipe",
+    p + "item dar @jogador <item> [quantidade]`",
+    p + "item tirar @jogador <item> [quantidade|tudo]`",
+    p + "dinheiro dar|tirar|definir @jogador <valor>`",
+    p + "pokemon dar @jogador <espécie> [nível] [shiny]`",
+    p + "curar @jogador` cura a equipe",
+  ].join("\n");
+}
+
+/** <@123>, <@!123> ou o ID puro. */
+function userIdOf(token: string | undefined): string | undefined {
+  return /^<@!?(\d{17,20})>$/.exec(token ?? "")?.[1] ?? (/^\d{17,20}$/.test(token ?? "") ? token : undefined);
+}
+
+/** "poke ball 5" vira o item e a quantidade (a quantidade é o último número, se tiver). */
+function itemAndAmount(container: Container, words: string[]): { item: ReturnType<Container["gameData"]["item"]>; amount: number | "tudo" } {
+  const last = words.at(-1)?.toLowerCase();
+  const all = last === "tudo";
+  const number = Number(last);
+  const counted = all || (words.length > 1 && Number.isInteger(number) && number > 0);
+  const query = (counted ? words.slice(0, -1) : words).join(" ");
+  return { item: query ? container.gameData.item(query) : undefined, amount: all ? "tudo" : counted ? number : 1 };
+}
+
+export default defineCommand({
+  name: "adm",
+  description: "Comandos do dono do bot (itens, dinheiro e Pokémon dos jogadores).",
+  aliases: ["admin", "dono"],
+  usage: "<ver|item|dinheiro|pokemon|curar> ...",
+  async execute({ message, args, prefix, container }) {
+    if (!container.permissions.isOwner(message.author.id)) {
+      await message.reply(errorNotice("Só o dono do bot pode usar esse comando."));
+      return;
+    }
+    const [group, ...rest] = args.map((arg) => arg.trim()).filter(Boolean);
+    const action = group === "ver" || group === "curar" ? undefined : rest.shift()?.toLowerCase();
+    const targetId = userIdOf(rest.shift());
+    if (!group || !targetId) {
+      await message.reply(notice(usage(prefix), COLORS.brand));
+      return;
+    }
+    const trainer = await container.trainers.find(targetId);
+    if (!trainer) {
+      await message.reply(errorNotice("<@" + targetId + "> ainda não começou o jogo."));
+      return;
+    }
+    const who = "<@" + targetId + ">";
+    const log = (what: string) => container.logger.info("[adm] " + message.author.id + " " + what + " para " + targetId);
+    const done = async (text: string) => {
+      log(text);
+      await message.reply(notice(text, COLORS.success));
+    };
+
+    switch (group.toLowerCase()) {
+      case "ver": {
+        const [bag, party] = await Promise.all([container.bag.get(targetId), container.game.party(targetId)]);
+        const items = Object.entries(bag)
+          .map(([name, quantity]) => container.emojis.item(name, "▫️") + " " + (container.gameData.item(name)?.displayName ?? name) + " ×" + quantity)
+          .join(", ");
+        const team = party.map((owned) => container.emojis.pokemon(owned.data.species) + " " + (owned.data.nickname ?? container.gameData.species(owned.data.species)?.displayName ?? "?") + " Nv. " + owned.data.level).join(", ");
+        await message.reply(notice(["### 🛠️ " + who, "**Dinheiro:** " + money(trainer.money), "**Mochila:** " + (items || "vazia"), "**Equipe:** " + (team || "vazia")].join("\n").slice(0, 3900), COLORS.brand));
+        return;
+      }
+      case "item":
+      case "itens": {
+        const { item, amount } = itemAndAmount(container, rest);
+        if (!item || (action !== "dar" && action !== "tirar")) {
+          await message.reply(errorNotice(item ? usage(prefix) : "Não achei esse item. Ex.: `" + prefix + "adm item dar @jogador poke ball 10`"));
+          return;
+        }
+        const label = container.emojis.item(item.name, "🎒") + " **" + item.displayName + "**";
+        if (action === "dar") {
+          const quantity = amount === "tudo" ? 1 : Math.min(999, amount);
+          await container.bag.add(targetId, item.name, quantity);
+          await done("Dei " + quantity + "× " + label + " para " + who + ".");
+          return;
+        }
+        const have = (await container.bag.get(targetId))[item.name] ?? 0;
+        const quantity = amount === "tudo" ? have : Math.min(have, amount);
+        if (!quantity || !(await container.bag.take(targetId, item.name, quantity))) {
+          await message.reply(errorNotice(who + " não tem " + label + "."));
+          return;
+        }
+        await done("Tirei " + quantity + "× " + label + " de " + who + " (sobrou " + (have - quantity) + ").");
+        return;
+      }
+      case "dinheiro":
+      case "money": {
+        const value = Number(rest[0]?.replace(/[.₽]/g, ""));
+        if (!Number.isInteger(value) || value < 0 || !["dar", "tirar", "definir"].includes(action ?? "")) {
+          await message.reply(errorNotice("Uso: `" + prefix + "adm dinheiro dar|tirar|definir @jogador <valor>`"));
+          return;
+        }
+        const next = action === "dar" ? trainer.money + value : action === "tirar" ? trainer.money - value : value;
+        await container.trainers.setMoney(targetId, next);
+        const now = (await container.trainers.find(targetId))?.money ?? 0;
+        await done("Dinheiro de " + who + ": " + money(trainer.money) + " → " + money(now) + ".");
+        return;
+      }
+      case "pokemon":
+      case "pokémon": {
+        const shiny = rest.at(-1)?.toLowerCase() === "shiny";
+        const words = shiny ? rest.slice(0, -1) : rest;
+        const levelText = words.length > 1 ? Number(words.at(-1)) : NaN;
+        const level = Number.isInteger(levelText) ? levelText : 5;
+        const species = container.gameData.species((Number.isInteger(levelText) ? words.slice(0, -1) : words).join("-").toLowerCase());
+        if (action !== "dar" || !species || level < 1 || level > MAX_LEVEL) {
+          await message.reply(errorNotice("Uso: `" + prefix + "adm pokemon dar @jogador <espécie> [nível 1-" + MAX_LEVEL + "] [shiny]`"));
+          return;
+        }
+        const pokemon = createPokemon(container.gameData, {
+          species: species.dex,
+          level,
+          versionGroup: "firered-leafgreen",
+          otId: container.game.otId(trainer),
+          shiny: shiny || "roll",
+          ball: "poke-ball",
+          metLocation: "Presente",
+          heldItem: null,
+        });
+        const { location } = await container.game.addPokemon(targetId, pokemon, message.guildId);
+        await done("Dei " + container.emojis.pokemon(species.dex) + " **" + species.displayName + "** Nv. " + level + (pokemon.shiny ? " ✨" : "") + " para " + who + (location === "pc" ? " (foi para o PC)." : "."));
+        return;
+      }
+      case "curar": {
+        const healed = await container.game.healParty(targetId);
+        await done("Curei os " + healed + " Pokémon da equipe de " + who + ".");
+        return;
+      }
+      default:
+        await message.reply(notice(usage(prefix), COLORS.brand));
+    }
+  },
+});

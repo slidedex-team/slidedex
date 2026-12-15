@@ -139,6 +139,17 @@ export interface MapLabel {
   tall?: boolean;
 }
 
+/** Nome curto do destino do menu para a etiqueta no mapa ("Falar com Mamãe" vira "Mamãe"). */
+export function shortLabel(label: string): string {
+  if (/^(Subir|Descer) a escada/.test(label)) return "Escada";
+  if (label === "Usar o PC") return "PC";
+  if (/^Placa\b/.test(label)) return "Placa";
+  return label
+    .replace(/^(Falar com |Ver: |Entrar pelos fundos: |Entrar: |Sair pelos fundos para |Sair para |Ir para )/, "")
+    .replace(/ \((norte|sul|leste|oeste|d[aeo] [^)]+)\)$/, "")
+    .replace(/^(Centro Pokémon|Poké Mart|Ginásio) de .+$/, "$1");
+}
+
 const LABEL_TEXT_SCALE = 2;
 const LABEL_ALPHA = 0.45;
 const NO_SHADOW: [number, number, number] = [1, 2, 3];

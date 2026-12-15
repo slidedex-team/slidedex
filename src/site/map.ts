@@ -1,6 +1,6 @@
 import { blit, createImage, encodePng, type RgbaImage } from "../modules/battle-render/image.js";
 import { signOf, speakerOf } from "../modules/campaign/engine.js";
-import { image, roomBox, sprite } from "../modules/campaign/render.js";
+import { image, roomBox, shortLabel, sprite } from "../modules/campaign/render.js";
 import { formatText, objectGfx, objectPosition, objectVisible, sceneObjects } from "../modules/campaign/script.js";
 import { newGame, type CampaignState, type Facing } from "../modules/campaign/state.js";
 import { caveLadder, mapLabel, type World, type WorldMap } from "../modules/campaign/world.js";
@@ -16,6 +16,8 @@ export interface Marker {
   h: number;
   kind: "person" | "sign" | "door" | "item" | "pc";
   title: string;
+  /** etiqueta curta no mapa, igual à do bot ("Entrada: Centro Pokémon de Viridian" vira "Centro Pokémon") */
+  tag?: string;
   icon: IconName;
   /** texto simples (placas, PC, portas) */
   lines?: string[];
@@ -350,6 +352,12 @@ function actorsOf(world: World, mapId: string, state: CampaignState, female: boo
   return actors;
 }
 
+/** O mesmo texto curto que o bot escreve em cima de cada coisa no mapa. */
+export function markerTag(marker: Pick<Marker, "title" | "kind">): string {
+  if (marker.kind === "pc") return "PC";
+  return shortLabel(marker.title.replace(/^Entrada: /, "Entrar: ").replace(/^Saída para /, "Sair para ").replace(/^Item: /, "").replace(/ \(\d+\)$/, ""));
+}
+
 /** O mapa de Kanto (de Pallet Town até Vermilion City) e cada lugar por dentro, prontos para o site. */
 export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
   const { world } = catalog;
@@ -439,6 +447,7 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
       areas: [areaFor(catalog, map, { x: 0, y: 0, w: box.width, h: box.height }, placed)],
     });
   }
+  for (const view of views) for (const marker of view.markers) marker.tag = markerTag(marker);
   return {
     views,
     place: locate,

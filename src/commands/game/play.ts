@@ -108,7 +108,7 @@ function scheduleArrival(session: Session, interaction: ComponentInteraction, de
   const { container, userId, playerName } = session;
   setTimeout(() => {
     void withCampaignLock(userId, async () => {
-      const fresh = await openSession(container, userId, playerName, interaction.guildId);
+      const fresh = await openSession(container, userId, playerName, interaction.guildId, interaction.guild);
       if ("error" in fresh || !fresh.state.travel || Date.now() < fresh.state.travel.until - 50) return;
       const arrived = await finishTravel(fresh);
       const respond: Respond = (payload) => interaction.editReply({ ...payload, attachments: [] });
@@ -189,7 +189,7 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
     return;
   }
   await withCampaignLock(userId, async () => {
-    const opened = await openSession(container, userId, interaction.user.username, interaction.guildId);
+    const opened = await openSession(container, userId, interaction.user.username, interaction.guildId, interaction.guild);
     if ("error" in opened) {
       await interaction.reply(ephemeral(errorNotice(opened.error)));
       return;
@@ -455,7 +455,7 @@ export const playButton = defineButton({
   async modal(interaction, [userId, action], container) {
     if (interaction.user.id !== userId || action !== "nickset" || !userId) return;
     await withCampaignLock(userId, async () => {
-      const opened = await openSession(container, userId, interaction.user.username, interaction.guildId);
+      const opened = await openSession(container, userId, interaction.user.username, interaction.guildId, interaction.guild);
       if ("error" in opened) return;
       const pause = opened.state.script?.pause;
       if (pause?.kind !== "nickname") {
@@ -480,7 +480,7 @@ export default defineCommand({
   async execute({ message, container }) {
     const userId = message.author.id;
     await withCampaignLock(userId, async () => {
-      const opened = await openSession(container, userId, message.author.username, message.guildId);
+      const opened = await openSession(container, userId, message.author.username, message.guildId, message.guild);
       if ("error" in opened) {
         await message.reply(errorNotice(opened.error));
         return;

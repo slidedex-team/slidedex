@@ -22,6 +22,8 @@
 
   let view = null;
   let zoom = 2;
+  let tagZoom = 0;
+  let tagTimer = 0;
   let tx = 0;
   let ty = 0;
   let selected = null;
@@ -53,6 +55,31 @@
     stage.style.transition = animate ? "transform 0.16s ease-out" : "none";
     stage.style.transform = "translate(" + devicePx(tx) + "px," + devicePx(ty) + "px) scale(" + zoom + ")";
     stage.style.setProperty("--inv", String(1 / zoom));
+    if (zoom !== tagZoom) scheduleTags();
+  }
+
+  /** Etiquetas como as do bot: só com zoom suficiente e sem uma cobrir a outra (as de cima do mapa ganham). */
+  function scheduleTags() {
+    clearTimeout(tagTimer);
+    tagTimer = setTimeout(layoutTags, 200);
+  }
+  function layoutTags() {
+    tagZoom = zoom;
+    const tags = [...stage.querySelectorAll(".mk-tag")];
+    const big = zoom * 16 >= 26;
+    stage.classList.toggle("tags", big);
+    if (!big) return;
+    for (const tag of tags) tag.classList.remove("off");
+    const placed = [];
+    const items = tags
+      .map((tag) => ({ tag, box: tag.getBoundingClientRect() }))
+      .filter((item) => item.box.width > 0)
+      .sort((a, b) => a.box.top - b.box.top || a.box.left - b.box.left);
+    for (const item of items) {
+      const hit = placed.some((other) => item.box.left < other.right + 2 && other.left < item.box.right + 2 && item.box.top < other.bottom + 1 && other.top < item.box.bottom + 1);
+      if (hit) item.tag.classList.add("off");
+      else placed.push(item.box);
+    }
   }
 
   function limits() {
@@ -146,6 +173,7 @@
         "button",
         { type: "button", class: "mk " + kindOf(marker) + (marker.soon ? " soon" : "") + (later ? " later" : "") + (now && marker.info && marker.info.actions.length ? " live" : ""), style: box(marker), title, "aria-label": title, "data-layer": LAYER_OF[marker.kind], "data-index": String(index) },
         el("span", { class: "pin" }, icon(marker.icon)),
+        marker.tag ? el("span", { class: "mk-tag" }, marker.tag) : null,
       );
       button.hidden = hidden.has(LAYER_OF[marker.kind]);
       button.addEventListener("click", (event) => {
@@ -165,6 +193,8 @@
       stage.append(you);
     }
     renderPlayers();
+    tagZoom = 0;
+    scheduleTags();
   }
 
   /** Os outros jogadores do bot onde estão agora; o nome só vem para quem divide um servidor do Discord com eles. */
@@ -535,6 +565,8 @@
       if (box.checked) hidden.delete(box.dataset.kind);
       else hidden.add(box.dataset.kind);
       for (const node of stage.querySelectorAll("[data-layer]")) node.hidden = hidden.has(node.dataset.layer);
+      tagZoom = 0;
+      scheduleTags();
     });
   }
 

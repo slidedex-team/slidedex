@@ -4,6 +4,7 @@ import {
   ButtonStyle,
   ContainerBuilder,
   StringSelectMenuBuilder,
+  type Guild,
   type MessageActionRowComponentBuilder,
 } from "discord.js";
 import type { Container } from "../../core/container.js";
@@ -15,7 +16,7 @@ import { healed, maxPp, PARTY_SIZE } from "../trainers/TrainerService.js";
 import { RIVAL_NAME } from "../battle/npcBattle.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
 import { mapEntry, menuRoutes, settle, stepMs, type Route } from "./engine.js";
-import { cameraFor, composeOverworld, onScreen, renderOverworld, type MapLabel } from "./render.js";
+import { cameraFor, composeOverworld, onScreen, renderOverworld, shortLabel, type MapLabel } from "./render.js";
 import { isHmMove } from "../../domain/evolution/index.js";
 import { formatText, moveId, snapshot, type ScriptHost } from "./script.js";
 import { newGame, upgradeState, type CampaignState, type SceneFrame } from "./state.js";
@@ -51,6 +52,8 @@ export interface Session {
   trainer: TrainerRow;
   state: CampaignState;
   host: ScriptHost;
+  /** Servidor onde o jogo foi aberto: os outros jogadores que são dele aparecem com o nome no mapa. */
+  guild?: Guild | null;
 }
 
 export function itemNameOf(constant: string): string {
@@ -151,7 +154,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
 }
 
 /** Carrega o save (ou começa o jogo: acordando no quarto). */
-export async function openSession(container: Container, userId: string, playerName: string, guildId: string | null): Promise<Session | { error: string }> {
+export async function openSession(container: Container, userId: string, playerName: string, guildId: string | null, guild: Guild | null = null): Promise<Session | { error: string }> {
   const trainer = await container.trainers.find(userId);
   const prefix = container.config.discord.prefix;
   if (!trainer || trainer.clockOffset == null) return { error: "Você ainda não começou! Use `" + prefix + "cadastro`." };
@@ -165,7 +168,7 @@ export async function openSession(container: Container, userId: string, playerNa
     await mapEntry.enterMap(host, state.map, state.player.x, state.player.y, "up");
     await settle(host);
   }
-  return { container, userId, playerName, trainer, state, host };
+  return { container, userId, playerName, trainer, state, host, guild };
 }
 
 export async function saveSession(session: Session, message?: { channelId: string; messageId: string }): Promise<void> {
@@ -292,17 +295,6 @@ function button(userId: string, label: string, args: (string | number)[], style 
   return emoji ? built.setEmoji(emoji) : built;
 }
 
-/** Nome curto do destino do menu para a etiqueta no mapa ("Falar com Mamãe" vira "Mamãe"). */
-export function shortLabel(label: string): string {
-  if (/^(Subir|Descer) a escada/.test(label)) return "Escada";
-  if (label === "Usar o PC") return "PC";
-  if (/^Placa\b/.test(label)) return "Placa";
-  return label
-    .replace(/^(Falar com |Ver: |Entrar pelos fundos: |Entrar: |Sair pelos fundos para |Sair para |Ir para )/, "")
-    .replace(/ \((norte|sul|leste|oeste|d[aeo] [^)]+)\)$/, "")
-    .replace(/^(Centro Pokémon|Poké Mart|Ginásio) de .+$/, "$1");
-}
-
 /** Etiquetas do mapa: cada coisa do menu de destinos no bloco onde ela está. */
 export function routeLabels(routes: Route[]): MapLabel[] {
   return routes.flatMap(({ destination }) => {
@@ -323,8 +315,48 @@ export function routeLabels(routes: Route[]): MapLabel[] {
   }, []).map(({ from: _from, to: _to, ...label }) => label);
 }
 
-async function sceneImage(session: Session, scene: Omit<SceneFrame, "text">, labels?: MapLabel[]) {
-  const png = await renderOverworld(session.host.world, scene, { female: session.host.female, ...(labels ? { labels } : {}) }).catch((error: unknown) => {
+/** O quarto e a sala do jogador são de cada um: lá não aparece mais ninguém. */
+const OWN_MAPS = new Set(["MAP_PALLET_TOWN_PLAYERS_HOUSE_1F", "MAP_PALLET_TOWN_PLAYERS_HOUSE_2F"]);
+const memberNames = new Map<string, { at: number; name: string | undefined }>();
+
+/** Nome de usuário do Discord de quem é deste servidor (quem não é aparece sem nome, como no site). */
+async function memberName(guild: Guild | null | undefined, userId: string): Promise<string | undefined> {
+  if (!guild) return undefined;
+  const key = guild.id + ":" + userId;
+  const cached = memberNames.get(key);
+  if (cached && Date.now() - cached.at < 10 * 60_000) return cached.name;
+  const member = guild.members.cache.get(userId) ?? (await guild.members.fetch({ user: userId }).catch(() => undefined));
+  const name = member?.user.username;
+  memberNames.set(key, { at: Date.now(), name });
+  return name;
+}
+
+/** Os outros jogadores neste mapa: o personagem de cada um onde ele parou e o nome em cima. */
+async function otherPlayers(session: Session, scene: Omit<SceneFrame, "text">): Promise<{ objects: SceneFrame["objects"]; labels: MapLabel[] }> {
+  const found: { objects: SceneFrame["objects"]; labels: MapLabel[] } = { objects: [], labels: [] };
+  if (OWN_MAPS.has(scene.map)) return found;
+  const rows = await session.container.campaigns.onMap(scene.map).catch(() => []);
+  for (const row of rows) {
+    if (row.userId === session.userId) continue;
+    const travel = row.state.travel;
+    const where = travel && Date.now() < travel.until ? travel.scene : row.state;
+    if (where.map !== scene.map) continue;
+    const { x, y, facing } = where.player;
+    const taken = [scene.player, ...scene.objects, ...found.objects].some((other) => other.x === x && other.y === y);
+    if (taken) continue;
+    const female = (await session.container.trainers.find(row.userId))?.gender === "female";
+    found.objects.push({ id: "player:" + row.userId, gfx: female ? "OBJ_EVENT_GFX_GREEN_NORMAL" : "OBJ_EVENT_GFX_RED_NORMAL", x, y, facing });
+    const name = await memberName(session.guild, row.userId);
+    if (name) found.labels.push({ text: name, x, y, tall: true });
+  }
+  return found;
+}
+
+async function sceneImage(session: Session, base: Omit<SceneFrame, "text">, routeTags?: MapLabel[]) {
+  const others = await otherPlayers(session, base);
+  const scene = others.objects.length ? { ...base, objects: [...base.objects, ...others.objects] } : base;
+  const labels = [...(routeTags ?? []), ...others.labels];
+  const png = await renderOverworld(session.host.world, scene, { female: session.host.female, ...(labels.length ? { labels } : {}) }).catch((error: unknown) => {
     session.container.logger?.warn("Falha ao desenhar o mapa", error);
     return undefined;
   });
@@ -963,4 +995,4 @@ async function partyPickControls(session: Session, card: ContainerBuilder): Prom
   card.addActionRowComponents(row(button(userId, "Desistir", ["pick", PARTY_SIZE])));
 }
 
-export { formatText };
+export { formatText, shortLabel };

@@ -39,6 +39,11 @@ export class TrainerRepository {
     return rows.length > 0;
   }
 
+  /** Só para os comandos do dono do bot: o dinheiro vira esse valor (0 a 999.999). */
+  async setMoney(userId: string, amount: number): Promise<void> {
+    await this.db.update(trainers).set({ money: Math.max(0, Math.min(999_999, Math.floor(amount))) }).where(eq(trainers.userId, userId));
+  }
+
   async earn(userId: string, amount: number): Promise<void> {
     await this.db
       .update(trainers)

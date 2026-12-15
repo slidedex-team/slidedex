@@ -290,6 +290,9 @@ table.list a { font-weight: 650; }
 .mk:hover .pin, .mk.on .pin { transform: translate(-50%, calc(3px * var(--inv))) scale(1.25); }
 .mk.flash::before { animation: flash 1.2s ease-out 2; }
 @keyframes flash { 0% { background: rgb(255 211 77 / 90%); } 100% { background: transparent; } }
+.mk-tag { display: none; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: calc(1px * var(--inv)); padding: calc(1px * var(--inv)) calc(4px * var(--inv)); font-size: calc(10px * var(--inv)); line-height: 1.25; font-weight: 600; color: #fff; background: rgb(0 0 0 / 45%); border-radius: calc(3px * var(--inv)); white-space: nowrap; pointer-events: none; z-index: 1; }
+.tags .mk-tag { display: block; }
+.tags .mk-tag.off { visibility: hidden; }
 .area-tag { position: absolute; font-weight: 700; line-height: 1; color: #fff; background: rgb(0 0 0 / 55%); border-radius: 4px; pointer-events: none; white-space: nowrap; }
 .soon-veil { position: absolute; background: rgb(10 12 16 / 55%); display: grid; place-items: center; pointer-events: none; }
 .soon-veil span { font-weight: 700; color: #fff; background: rgb(0 0 0 / 50%); border-radius: 4px; }

@@ -186,6 +186,7 @@ export async function bagCard(container: Container, userId: string, ownerName: s
   if (selected && canHold(selected.item) && party.length) {
     actions.addComponents(new ButtonBuilder().setCustomId(customId("baggive", userId, selected.name)).setLabel(("Dar " + (selected.item?.displayName ?? selected.name) + " a um Pokémon").slice(0, 80)).setStyle(ButtonStyle.Secondary).setEmoji("🤲"));
   }
+  if (selected?.name === "teachy-tv") actions.addComponents(new ButtonBuilder().setCustomId(customId("ttv", userId, "menu")).setLabel("Ligar a Teachy TV").setStyle(ButtonStyle.Primary).setEmoji("📺"));
   actions.addComponents(new ButtonBuilder().setCustomId(customId("bagclose", userId)).setLabel("Fechar mochila").setStyle(selected ? ButtonStyle.Secondary : ButtonStyle.Primary).setEmoji("✖️"));
   card.addActionRowComponents(actions);
 

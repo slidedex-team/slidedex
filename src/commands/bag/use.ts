@@ -3,6 +3,7 @@ import { defineCommand } from "../../core/commands/types.js";
 import { defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
 import { decideEvolution, decideMove, isFieldUsable, partyPicker, useItemFromBag } from "../../modules/items/itemFlow.js";
 import { errorNotice, type V2Payload } from "../../modules/ui/v2.js";
+import { TEACHY_TV, teachyTvCard } from "./teachyTv.js";
 import { bumpEvolutionCard, evolutionReplay, replayIdOf, scheduleEvolutionStill } from "../../modules/evolution/evolutionClip.js";
 
 async function ownerOnly(interaction: ComponentInteraction, userId: string | undefined): Promise<boolean> {
@@ -119,6 +120,10 @@ export default defineCommand({
     const bag = await container.bag.get(trainer.userId);
     if (!bag[item.name]) {
       await message.reply(errorNotice(`Você não tem **${item.displayName}**.`));
+      return;
+    }
+    if (item.name === TEACHY_TV) {
+      await message.reply(await teachyTvCard(container, trainer.userId));
       return;
     }
     const party = await container.game.party(trainer.userId);

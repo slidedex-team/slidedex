@@ -1,6 +1,7 @@
 import type { Command } from "../core/commands/types.js";
 import type { ButtonHandler } from "../core/interactions/types.js";
 import bag, { bagButton, bagCloseButton, bagGiveButton } from "./bag/bag.js";
+import { teachyTvButton } from "./bag/teachyTv.js";
 import battle, { battleButton, battleItemSelect } from "./battle/battle.js";
 import play, { playButton } from "./game/play.js";
 import info, { summaryButton } from "./pokemon/info.js";
@@ -14,6 +15,7 @@ import clock from "./trainer/clock.js";
 import trade, { tradeButton } from "./trade/trade.js";
 import { createHelpCommand, type CommandSection } from "./general/help.js";
 import site from "./general/site.js";
+import admin from "./admin/admin.js";
 
 export function buildCommandSections(): CommandSection[] {
   const sections: CommandSection[] = [
@@ -28,9 +30,10 @@ export function buildCommandSections(): CommandSection[] {
 }
 
 export function buildCommands(): Command[] {
-  return buildCommandSections().flatMap((section) => section.commands);
+  // o .adm fica fora da ajuda: só o dono do bot usa
+  return [...buildCommandSections().flatMap((section) => section.commands), admin];
 }
 
 export function buildButtons(): ButtonHandler[] {
-  return [registerGenderButton, clockButton, trainerCardButton, summaryButton, partyButton, partyActionButton, heldItemButton, pokemonListButton, bagButton, bagCloseButton, bagGiveButton, playButton, battleButton, battleItemSelect, bagSelectMenu, useButton, useCursorButton, useSelectMenu, learnButton, evolveButton, evolutionReplayButton, tradeButton];
+  return [registerGenderButton, clockButton, trainerCardButton, summaryButton, partyButton, partyActionButton, heldItemButton, pokemonListButton, bagButton, bagCloseButton, bagGiveButton, playButton, battleButton, battleItemSelect, bagSelectMenu, useButton, useCursorButton, useSelectMenu, learnButton, evolveButton, evolutionReplayButton, tradeButton, teachyTvButton];
 }
