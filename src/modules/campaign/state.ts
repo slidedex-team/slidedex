@@ -68,12 +68,21 @@ export type ScriptPause =
       after?: string;
     }
   | { kind: "mart"; items: string[] }
-  | { kind: "nickname"; pokemonId: number; /** Pokémon capturado: pergunta antes de abrir a janela do apelido. */ ask?: boolean }
+  | {
+      kind: "nickname";
+      pokemonId: number;
+      /** Pokémon capturado: pergunta antes de abrir a janela do apelido. */
+      ask?: boolean;
+      /** Name Rater: o Pokémon já tem nome e o jogador escolhe o novo (ou mantém). */
+      rename?: boolean;
+    }
   | { kind: "pc"; /** PC do quarto: abre direto o PC do jogador. */ where?: "center" | "bedroom" }
   /** Tutor de golpes (ChooseMonForMoveTutor): escolhe o Pokémon e, se ele já sabe 4 golpes, qual esquecer. */
   | { kind: "tutor"; move: string; pokemonId?: number }
   /** Escolher um Pokémon da equipe (VAR_0x8004 = posição, PARTY_SIZE = desistiu). */
-  | { kind: "party"; purpose: "daycare" }
+  | { kind: "party"; purpose: "daycare" | "choose" }
+  /** SelectMoveDeleterMove: o resumo na página de golpes para escolher qual esquecer (VAR_0x8005, MAX_MON_MOVES = desistiu). */
+  | { kind: "forget-move"; pokemonId: number }
   /**
    * dowildbattle / RockSmashWildEncounter: batalha selvagem no meio do script (o Snorlax, a pedra quebrada).
    * StartLegendaryBattle: os pássaros e o Mewtwo. StartMarowakBattle: o Fantasma da Pokémon Tower (sem a Silph Scope

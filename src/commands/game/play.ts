@@ -386,6 +386,22 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         await startScript(session.host, "SlideDex_EventScript_OaksPC", mapEntry);
         await settle(session.host);
         return present(session, interaction);
+      case "pcur":
+        if (state.script?.pause?.kind !== "party") return present(session, interaction);
+        return present(session, interaction, { party: Number(rest[0]) || 0 });
+      case "fmc":
+        if (state.script?.pause?.kind !== "forget-move") return present(session, interaction);
+        return present(session, interaction, { move: Number(rest[0]) || 0 });
+      case "fm": {
+        const pause = state.script?.pause;
+        if (pause?.kind !== "forget-move") return present(session, interaction);
+        const picked = interaction.isStringSelectMenu() ? Number(interaction.values[0]) : Number(rest[0]);
+        const moves = (await container.pokemon.findById(pause.pokemonId))?.data.moves.length ?? 0;
+        state.vars.VAR_0x8005 = Number.isInteger(picked) && picked >= 0 && picked < moves ? picked : 4;
+        state.frames = [];
+        await resumeScript(session.host);
+        return present(session, interaction);
+      }
       case "pick": {
         if (state.script?.pause?.kind !== "party") return present(session, interaction);
         const picked = interaction.isStringSelectMenu() ? Number(interaction.values[0]) : Number(rest[0]);

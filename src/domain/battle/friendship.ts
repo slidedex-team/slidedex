@@ -3,13 +3,15 @@ import { holdEffectOf, type BattleDataSource } from "./data.js";
 
 export const MAX_FRIENDSHIP = 255;
 
-export type FriendshipEvent = "grow-level" | "battle-item" | "faint-small" | "faint-large";
+export type FriendshipEvent = "grow-level" | "battle-item" | "faint-small" | "faint-large" | "massage";
 
 const EVENT_MODIFIERS: Record<FriendshipEvent, readonly [number, number, number]> = {
   "grow-level": [5, 3, 2],
   "battle-item": [1, 1, 0],
   "faint-small": [-1, -1, -1],
   "faint-large": [-5, -5, -10],
+  // FRIENDSHIP_EVENT_MASSAGE: a massagem da Daisy (DaisyMassageServices)
+  massage: [3, 3, 3],
 };
 
 export function friendshipTier(friendship: number): 0 | 1 | 2 {

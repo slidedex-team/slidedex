@@ -984,6 +984,9 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
     const delta = Math.abs(node.x - before.x) + Math.abs(node.y - before.y);
     steps += delta;
     if (state.daycare) state.daycare.steps += delta;
+    // RunMassageCooldownStepCounter: a Daisy volta a fazer massagem depois de 500 passos
+    const massage = Number(state.vars.VAR_MASSAGE_COOLDOWN_STEP_COUNTER ?? 500);
+    if (massage < 500) state.vars.VAR_MASSAGE_COOLDOWN_STEP_COUNTER = Math.min(500, massage + delta);
     const facing: Facing = node.x > before.x ? "right" : node.x < before.x ? "left" : node.y > before.y ? "down" : "up";
     state.player = { x: node.x, y: node.y, facing, elevation: node.z };
     // entrou na água: o Pokémon do Surf leva o jogador; pisou na margem: desce

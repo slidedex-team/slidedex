@@ -3,6 +3,7 @@ import { DIR_VALUES } from "./state.js";
 import { isOutdoors, type World, type WorldMap, type WorldObject } from "./world.js";
 import { hasRematches, rematchTrainer, wantsRematch } from "./vsSeeker.js";
 import { addCoins, MAX_COINS, newSlotMachine, randomMachineId } from "./slots.js";
+import { formatInches, monSize } from "./sizeRecord.js";
 
 /** O que o interpretador precisa do resto do bot (mochila, equipe, nomes). */
 export interface ScriptHost {
@@ -14,6 +15,8 @@ export interface ScriptHost {
   itemName(constant: string): string;
   speciesDex(constant: string): number | undefined;
   speciesName(dex: number): string;
+  /** Altura da espécie na Pokédex, em decímetros. */
+  speciesHeight?(dex: number): number | undefined;
   addItem(constant: string, quantity: number): Promise<boolean>;
   removeItem(constant: string, quantity: number): Promise<boolean>;
   hasItem(constant: string, quantity: number): Promise<boolean>;
@@ -26,6 +29,10 @@ export interface ScriptHost {
   party(): Promise<PartyMember[]>;
   /** SetSeenMon: marca a espécie como vista na Pokédex. */
   markSeen?(dex: number): Promise<void>;
+  /** MoveDeleterForgetMove: o Pokémon esquece o golpe dessa posição. */
+  forgetMove?(pokemonId: number, index: number): Promise<void>;
+  /** DaisyMassageServices: AdjustFriendship(FRIENDSHIP_EVENT_MASSAGE). */
+  massage?(pokemonId: number): Promise<void>;
   /** Nome do golpe (MOVE_CUT -> "Cut"). */
   moveName?(constant: string): string;
   /** Troca com NPC: o Pokémon da equipe vira o que o NPC dá (mesmo nível, apelido e treinador original dele). */
@@ -75,6 +82,8 @@ export interface PartyMember {
   egg?: boolean;
   /** Veio de troca (o treinador original não é o jogador). */
   traded?: boolean;
+  /** GetMonSizeHash (recorde do Magikarp). */
+  sizeHash?: number;
 }
 
 export interface DaycareHost {
@@ -1046,7 +1055,7 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
     case "IsMonOTIDNotPlayers":
     case "IsMonOTNameNotPlayers": {
       const member = (await host.party())[Number(getVar(state, "VAR_0x8004"))];
-      result(member?.traded ? 1 : 0);
+      state.vars[resultVar ?? "VAR_RESULT"] = member?.traded ? 1 : 0;
       return "next";
     }
     case "RockSmashWildEncounter": {
@@ -1062,9 +1071,85 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       state.vars.VAR_RESULT = 1;
       return pause(host, run, { kind: "wild", species, level: slot.min + Math.floor(Math.random() * (slot.max - slot.min + 1)) });
     }
-    case "ChangePokemonNickname":
+    case "ChangePokemonNickname": {
+      // o Pokémon que acabou de chegar ou o escolhido na equipe (gSpecialVar_0x8004, o Name Rater)
       if (state.lastGiven !== undefined) return pause(host, run, { kind: "nickname", pokemonId: state.lastGiven });
+      const member = (await host.party())[Number(getVar(state, "VAR_0x8004"))];
+      if (!member) return "next";
+      // NameRaterWasNicknameChanged compara com o nome de antes (gStringVar3)
+      state.strVars.STR_VAR_3 = member.name ?? host.speciesName(member.dex);
+      return pause(host, run, { kind: "nickname", pokemonId: member.id, rename: true });
+    }
+    case "NameRaterWasNicknameChanged": {
+      const member = (await host.party())[Number(getVar(state, "VAR_0x8004"))];
+      result(member && (member.name ?? host.speciesName(member.dex)) !== state.strVars.STR_VAR_3 ? 1 : 0);
       return "next";
+    }
+    // estes escrevem gSpecialVar_Result direto (o script chama com special, não specialvar)
+    case "IsSelectedMonEgg":
+      state.vars[resultVar ?? "VAR_RESULT"] = (await host.party())[Number(getVar(state, "VAR_0x8004"))]?.egg ? 1 : 0;
+      return "next";
+    case "GetNumMovesSelectedMonHas":
+      state.vars[resultVar ?? "VAR_RESULT"] = (await host.party())[Number(getVar(state, "VAR_0x8004"))]?.moves?.length ?? 0;
+      return "next";
+    case "SelectMoveDeleterMove": {
+      const member = (await host.party())[Number(getVar(state, "VAR_0x8004"))];
+      state.vars.VAR_0x8005 = 4;
+      return member ? pause(host, run, { kind: "forget-move", pokemonId: member.id }) : "next";
+    }
+    case "BufferMoveDeleterNicknameAndMove": {
+      const member = (await host.party())[Number(getVar(state, "VAR_0x8004"))];
+      const move = member?.moves?.[Number(getVar(state, "VAR_0x8005"))];
+      if (member) state.strVars.STR_VAR_1 = member.name ?? host.speciesName(member.dex);
+      if (move) state.strVars.STR_VAR_2 = host.moveName?.(move) ?? move;
+      return "next";
+    }
+    case "GetMagikarpSizeRecordInfo":
+    case "GetHeracrossSizeRecordInfo": {
+      const dex = name === "GetMagikarpSizeRecordInfo" ? 129 : 214;
+      const record = Number(state.vars[dex === 129 ? "VAR_MAGIKARP_SIZE_RECORD" : "VAR_HERACROSS_SIZE_RECORD"] ?? 0);
+      state.strVars.STR_VAR_3 = formatInches(monSize(host.speciesHeight?.(dex) ?? 0, record));
+      state.strVars.STR_VAR_1 = host.speciesName(dex);
+      return "next";
+    }
+    case "CompareMagikarpSize":
+    case "CompareHeracrossSize": {
+      // CompareMonSize: 0 desistiu, 1 não é a espécie, 2 menor, 3 recorde novo, 4 empate
+      const dex = name === "CompareMagikarpSize" ? 129 : 214;
+      const recordVar = dex === 129 ? "VAR_MAGIKARP_SIZE_RECORD" : "VAR_HERACROSS_SIZE_RECORD";
+      const index = Number(getVar(state, "VAR_RESULT"));
+      const member = index < 6 ? (await host.party())[index] : undefined;
+      if (index >= 6) state.vars.VAR_RESULT = 0;
+      else if (!member || member.egg || member.dex !== dex) state.vars.VAR_RESULT = 1;
+      else {
+        const height = host.speciesHeight?.(dex) ?? 0;
+        const hash = member.sizeHash ?? 0;
+        const record = Number(state.vars[recordVar] ?? 0);
+        const size = monSize(height, hash);
+        const old = monSize(height, record);
+        state.strVars.STR_VAR_3 = formatInches(old);
+        state.strVars.STR_VAR_2 = formatInches(size);
+        if (size === old) state.vars.VAR_RESULT = 4;
+        else if (size < old) state.vars.VAR_RESULT = 2;
+        else {
+          state.vars[recordVar] = hash;
+          state.vars.VAR_RESULT = 3;
+        }
+      }
+      return "next";
+    }
+    case "DaisyMassageServices": {
+      const member = (await host.party())[Number(getVar(state, "VAR_0x8004"))];
+      if (member) await host.massage?.(member.id);
+      state.vars.VAR_MASSAGE_COOLDOWN_STEP_COUNTER = 0;
+      return "next";
+    }
+    case "MoveDeleterForgetMove": {
+      const member = (await host.party())[Number(getVar(state, "VAR_0x8004"))];
+      const index = Number(getVar(state, "VAR_0x8005"));
+      if (member && index >= 0 && index < (member.moves?.length ?? 0) && (member.moves?.length ?? 0) > 1) await host.forgetMove?.(member.id, index);
+      return "next";
+    }
     case "BedroomPC":
       return pause(host, run, { kind: "pc", where: "bedroom" });
     case "SlideDexPCMenu":
@@ -1089,12 +1174,12 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       return "next";
     }
     case "ChoosePartyMon": {
-      // a escolha da equipe vira automática: o primeiro Pokémon que o NPC pediu (ou o primeiro da equipe)
+      // a tela de equipe do jogo: o jogador escolhe (VAR_0x8004) ou desiste (PARTY_SIZE)
       const party = await host.party();
-      const wanted = Number(getVar(state, "VAR_0x8009"));
-      const index = party.findIndex((member) => member.dex === wanted);
-      state.vars.VAR_0x8004 = index >= 0 ? index : party.length ? 0 : 6;
-      return "next";
+      state.lastGiven = undefined;
+      state.vars.VAR_0x8004 = 6;
+      if (!party.length) return "next";
+      return pause(host, run, { kind: "party", purpose: "choose" });
     }
     case "GetTradeSpecies": {
       const member = (await host.party())[Number(getVar(state, "VAR_0x8005"))];

@@ -16,6 +16,7 @@ import { gainExperience } from "../../domain/pokemon/experience.js";
 import { healed, maxPp, PARTY_SIZE } from "../trainers/TrainerService.js";
 import { RIVAL_NAME, whiteOutLoss } from "../battle/npcBattle.js";
 import { adjustFriendship, applyFriendshipChange, MAX_FRIENDSHIP } from "../../domain/battle/friendship.js";
+import { monSizeHash } from "./sizeRecord.js";
 import { currentHpOf } from "../../domain/evolution/stats.js";
 import { abilityOf } from "../../domain/pokemon/stats.js";
 import type { Rng } from "../../domain/pokemon/types.js";
@@ -34,6 +35,9 @@ import { cutsceneFrame, type CutsceneId } from "./cutscenes.js";
 import { Icon, ICON_NAMES, LINES, MAX_BET, Payout, PAYOUTS, visibleIcons, type SlotMachine } from "./slots.js";
 import { pcDefaultWallpaper, PC_BOX_SIZE, PC_TEXT, renderPcScreen, type PcCursor, type PcMon } from "../pc-render/index.js";
 import { partyScreenMon } from "../trainers/presentParty.js";
+import { renderPartyScreen } from "../party-render/index.js";
+import { renderSummaryScreen } from "../summary-render/index.js";
+import { summaryMon } from "../pokemon/summary.js";
 import { renderItemPcScreen, renderPcFieldScreen, type MultichoiceWindow } from "../pc-render/menus.js";
 import { renderBagScreen } from "../bag-render/index.js";
 import { canHold } from "../items/heldItems.js";
@@ -165,6 +169,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
     itemName: (constant) => data.item(itemNameOf(constant))?.displayName ?? itemNameOf(constant),
     speciesDex: (constant) => data.species(constant.replace(/^SPECIES_/, "").toLowerCase().replace(/_/g, "-"))?.dex,
     speciesName: (dex) => data.species(dex)?.displayName ?? "???",
+    speciesHeight: (dex) => data.species(dex)?.heightDm,
     async addItem(constant, quantity) {
       const item = data.item(itemNameOf(constant));
       if (!item) return false;
@@ -226,10 +231,26 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
         moves: owned.data.moves.map((slot) => slot.move),
         fainted: owned.data.hp === 0,
         friendship: owned.data.friendship,
+        sizeHash: monSizeHash(owned.data.personality, owned.data.ivs),
         ...(otId !== undefined && owned.data.otId !== otId ? { traded: true } : {}),
       }));
     },
     moveName: (constant) => data.move(moveId(constant))?.displayName ?? moveId(constant),
+    async markSeen(dex) {
+      await container.pokedex?.markSeen(userId, [dex]);
+    },
+    async massage(pokemonId) {
+      const owned = await container.pokemon.findById(pokemonId);
+      if (!owned || owned.ownerId !== userId) return;
+      const instance = { ...owned.data };
+      adjustFriendship(data, instance, "massage");
+      await container.pokemon.update(pokemonId, { friendship: instance.friendship });
+    },
+    async forgetMove(pokemonId, index) {
+      const owned = await container.pokemon.findById(pokemonId);
+      if (!owned || owned.ownerId !== userId || owned.data.moves.length <= 1) return;
+      await container.pokemon.update(pokemonId, { ...owned.data, moves: owned.data.moves.filter((_, i) => i !== index) });
+    },
     async tradeMon(pokemonId, dex, nickname) {
       const owned = await container.pokemon.findById(pokemonId);
       if (!owned) return;
@@ -484,6 +505,32 @@ async function sceneImage(session: Session, base: Omit<SceneFrame, "text">, rout
   return attachment(busy ? await busyImage(png).catch(() => png) : png, "mapa.png");
 }
 
+/** ChoosePartyMon / ChooseSendDaycareMon: a tela de equipe do jogo com o cursor no Pokémon escolhido. */
+async function partyPickImage(session: Session, cursor: number) {
+  const { container, userId } = session;
+  const party = await container.game.party(userId);
+  const at = party.length ? ((cursor % party.length) + party.length) % party.length : 0;
+  const png = await renderPartyScreen({ versionGroup: "firered-leafgreen", party: party.map((owned) => partyScreenMon(container, owned.data)), cursor: at, message: "Escolha um POKéMON." }, { scale: 3 }).catch((error: unknown) => {
+    container.logger?.warn("Falha ao desenhar a equipe", error);
+    return undefined;
+  });
+  return png ? attachment(png, "equipe.png") : undefined;
+}
+
+/** SelectMoveDeleterMove: o resumo na página de golpes (PSS_MODE_SELECT_MOVE) com o cursor no golpe. */
+async function forgetMoveImage(session: Session, pokemonId: number, cursor: number) {
+  const { container } = session;
+  const owned = await container.pokemon.findById(pokemonId);
+  if (!owned) return undefined;
+  const mon = summaryMon(container, owned, "firered-leafgreen", session.playerName, session.trainer.gender === "female" ? "female" : "male");
+  const moveCursor = Math.max(0, Math.min(owned.data.moves.length - 1, cursor));
+  const png = await renderSummaryScreen({ versionGroup: "firered-leafgreen", page: "move-detail", moveCursor, mon }, { scale: 3, sprites: container.sprites }).catch((error: unknown) => {
+    container.logger?.warn("Falha ao desenhar o resumo", error);
+    return undefined;
+  });
+  return png ? attachment(png, "golpes.png") : undefined;
+}
+
 /** A tela de compra do Poké Mart (shop.c): o balcão, a caixa de dinheiro, a lista com preços e a descrição. */
 async function shopImage(session: Session, items: string[], wallet: number, selected: string | undefined) {
   const { container } = session;
@@ -513,6 +560,10 @@ export interface ScreenOptions {
   fly?: boolean;
   /** Multichoice: a opção em que o cursor está (▲ ▼). */
   choice?: number;
+  /** Escolha na tela de equipe: o Pokémon em que o cursor está. */
+  party?: number;
+  /** Move Deleter: o golpe em que o cursor está no resumo. */
+  move?: number;
 }
 
 type ChoicePause = Extract<ScriptPause, { kind: "choice" }>;
@@ -600,10 +651,10 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const trainer = (await container.trainers.find(userId)) ?? session.trainer;
   const buying = pause?.kind === "mart" && options.mart?.mode !== "sell";
   const idleRoutes = pause ? undefined : await visibleRoutes(session);
-  const image = buying ? await shopImage(session, pause.items, trainer.money, options.mart?.item) : pause?.kind === "pc" ? await pcScreenImage(session, options.pc ?? {}) : pause?.kind === "slots" ? await slotImage(session, pause) : await sceneImage(session, snapshot(session.host, ""), idleRoutes && routeLabels(idleRoutes), false, pause?.kind === "choice" ? choiceWindow(pause, options.choice) : undefined);
+  const image = buying ? await shopImage(session, pause.items, trainer.money, options.mart?.item) : pause?.kind === "party" ? await partyPickImage(session, options.party ?? 0) : pause?.kind === "forget-move" ? await forgetMoveImage(session, pause.pokemonId, options.move ?? 0) : pause?.kind === "pc" ? await pcScreenImage(session, options.pc ?? {}) : pause?.kind === "slots" ? await slotImage(session, pause) : await sceneImage(session, snapshot(session.host, ""), idleRoutes && routeLabels(idleRoutes), false, pause?.kind === "choice" ? choiceWindow(pause, options.choice) : undefined);
   card.addTextDisplayComponents(text(header));
   if (image) {
-    card.addMediaGalleryComponents(gallery({ url: image.url, description: buying ? "Poké Mart" : pause?.kind === "pc" ? "PC" : pause?.kind === "slots" ? "Slot machine" : mapLabel(state.map) }));
+    card.addMediaGalleryComponents(gallery({ url: image.url, description: buying ? "Poké Mart" : pause?.kind === "party" ? "Equipe" : pause?.kind === "forget-move" ? "Golpes" : pause?.kind === "pc" ? "PC" : pause?.kind === "slots" ? "Slot machine" : mapLabel(state.map) }));
     files.push(image.file);
   }
   if (options.notice) card.addTextDisplayComponents(text(options.notice));
@@ -622,8 +673,8 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
       case "nickname": {
         const owned = await container.pokemon.findById(pause.pokemonId);
         const name = owned ? (container.emojis.pokemon(owned.data.species) + " **" + pokemonName(container, owned.data) + "**").trim() : "seu Pokémon";
-        card.addTextDisplayComponents(text(pause.ask ? "Quer dar um apelido ao " + name + " capturado?" : "Quer dar um apelido ao " + name + "?"));
-        card.addActionRowComponents(row(button(userId, pause.ask ? "Sim" : "Escolher apelido", ["nick"], ButtonStyle.Primary, "✏️"), button(userId, pause.ask ? "Não" : "Não precisa", ["nickskip"])));
+        card.addTextDisplayComponents(text(pause.rename ? "Qual vai ser o novo apelido de " + name + "?" : pause.ask ? "Quer dar um apelido ao " + name + " capturado?" : "Quer dar um apelido ao " + name + "?"));
+        card.addActionRowComponents(row(button(userId, pause.ask ? "Sim" : pause.rename ? "Escolher o novo apelido" : "Escolher apelido", ["nick"], ButtonStyle.Primary, "✏️"), button(userId, pause.ask ? "Não" : pause.rename ? "Manter o nome" : "Não precisa", ["nickskip"])));
         break;
       }
       case "mart":
@@ -636,7 +687,10 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
         await tutorControls(session, card, pause.move, pause.pokemonId);
         break;
       case "party":
-        await partyPickControls(session, card);
+        await partyPickControls(session, card, pause.purpose, options.party ?? 0);
+        break;
+      case "forget-move":
+        await forgetMoveControls(session, card, pause.pokemonId, options.move ?? 0);
         break;
       case "slots":
         slotControls(session, card, pause);
@@ -1245,10 +1299,11 @@ async function tutorControls(session: Session, card: ContainerBuilder, move: str
 }
 
 /** ChooseSendDaycareMon: a tela da equipe para escolher quem fica na Day-Care. */
-async function partyPickControls(session: Session, card: ContainerBuilder): Promise<void> {
+async function partyPickControls(session: Session, card: ContainerBuilder, purpose: "daycare" | "choose", cursor: number): Promise<void> {
   const { container, userId } = session;
   const party = await container.game.party(userId);
-  card.addTextDisplayComponents(text("Qual Pokémon vai ficar na **Day-Care**?"));
+  const at = party.length ? ((cursor % party.length) + party.length) % party.length : 0;
+  card.addTextDisplayComponents(text(purpose === "daycare" ? "Qual Pokémon vai ficar na **Day-Care**?" : "Escolha um Pokémon da equipe."));
   card.addActionRowComponents(
     row(
       new StringSelectMenuBuilder()
@@ -1260,6 +1315,7 @@ async function partyPickControls(session: Session, card: ContainerBuilder): Prom
             return {
               label: (pokemonName(container, owned.data) + " Nv. " + owned.data.level).slice(0, 100),
               value: String(index),
+              default: index === at,
               ...(owned.data.hp === 0 ? { description: "Desmaiado" } : {}),
               ...(emoji ? { emoji } : {}),
             };
@@ -1267,7 +1323,42 @@ async function partyPickControls(session: Session, card: ContainerBuilder): Prom
         ),
     ),
   );
-  card.addActionRowComponents(row(button(userId, "Desistir", ["pick", PARTY_SIZE])));
+  // o menu da equipe dá a volta (de cima para o último e do último para o primeiro)
+  card.addActionRowComponents(
+    row(
+      button(userId, "▲", ["pcur", at - 1]).setDisabled(party.length < 2),
+      button(userId, "▼", ["pcur", at + 1]).setDisabled(party.length < 2),
+      button(userId, "OK", ["pick", at], ButtonStyle.Primary, "🅰️"),
+      button(userId, "Desistir", ["pick", PARTY_SIZE]),
+    ),
+  );
+}
+
+/** Move Deleter: qual golpe esquecer (▲ ▼ e select), ou desistir (VAR_0x8005 = MAX_MON_MOVES). */
+async function forgetMoveControls(session: Session, card: ContainerBuilder, pokemonId: number, cursor: number): Promise<void> {
+  const { container, userId } = session;
+  const owned = await container.pokemon.findById(pokemonId);
+  const moves = owned?.data.moves ?? [];
+  const at = Math.max(0, Math.min(moves.length - 1, cursor));
+  card.addTextDisplayComponents(text("Qual golpe deve ser esquecido?"));
+  if (moves.length) {
+    card.addActionRowComponents(
+      row(
+        new StringSelectMenuBuilder()
+          .setCustomId(customId(PREFIX, userId, "fm"))
+          .setPlaceholder("Escolha o golpe")
+          .addOptions(moves.map((slot, index) => ({ label: (container.gameData.move(slot.move)?.displayName ?? slot.move).slice(0, 100), value: String(index), description: "PP " + slot.pp, default: index === at }))),
+      ),
+    );
+  }
+  card.addActionRowComponents(
+    row(
+      button(userId, "▲", ["fmc", at - 1]).setDisabled(at <= 0),
+      button(userId, "▼", ["fmc", at + 1]).setDisabled(at >= moves.length - 1),
+      button(userId, "Esquecer", ["fm", at], ButtonStyle.Danger, "🗑️").setDisabled(!moves.length),
+      button(userId, "Cancelar", ["fm", 4]),
+    ),
+  );
 }
 
 export { formatText, shortLabel };
