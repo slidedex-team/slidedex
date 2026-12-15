@@ -11,6 +11,9 @@ export const trainers = sqliteTable("trainers", {
   clockOffset: integer("clock_offset"),
   selectedPokemonId: integer("selected_pokemon_id"),
   nextIndex: integer("next_index").notNull().default(1),
+  /** Tempo de jogo de verdade: soma o tempo entre ações seguidas, sem contar pausas longas. */
+  playMs: integer("play_ms").notNull().default(0),
+  lastActiveAt: integer("last_active_at"),
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
 });
 

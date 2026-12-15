@@ -8,7 +8,7 @@ import { battleCard, cardOptions, currentBattleView, expireIfIdle, scheduleStill
 import { startNpcBattle, trainerCatalog } from "../../modules/battle/npcBattle.js";
 import { arrive, mapEntry, resumeScript, settle, travelMs, walk, whiteOut } from "../../modules/campaign/engine.js";
 import { answerScript, snapshot, startScript } from "../../modules/campaign/script.js";
-import { buildScreen, frameGroup, itemNameOf, openSession, PC_ITEM_MAX, PC_ITEM_SLOTS, pcItems, PREFIX, saveSession, visibleRoutes, withCampaignLock, type PcScreenName, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
+import { buildScreen, fieldParty, frameGroup, itemNameOf, openSession, saveFieldParty, PC_ITEM_MAX, PC_ITEM_SLOTS, pcItems, PREFIX, saveSession, visibleRoutes, withCampaignLock, type PcScreenName, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
 import { needsForget, teachTutorMove, tutorCheck } from "../../modules/campaign/tutor.js";
 import { mapLabel } from "../../modules/campaign/world.js";
 import { premierBallBonus } from "../../modules/shop/catalog.js";
@@ -40,7 +40,10 @@ async function startWild(session: Session, interaction: { channelId: string; gui
   const species = container.gameData.species(encounter.species);
   const party = await container.game.party(userId);
   if (!species || !party.some((owned) => (owned.data.hp ?? 1) > 0)) return false;
-  const pokemon = createPokemon(container.gameData, { species: species.dex, level: encounter.level, versionGroup: "firered-leafgreen", otId: 0, shiny: "roll", heldItem: "wild", metLocation: mapLabel(session.state.map) }, cryptoRng);
+  // CreateWildMon: o selvagem nasce com o ID/SID do jogador, e é isso que decide se ele é shiny
+  const trainer = await container.trainers.find(userId);
+  const otId = trainer ? container.game.otId(trainer) : 0;
+  const pokemon = createPokemon(container.gameData, { species: species.dex, level: encounter.level, versionGroup: "firered-leafgreen", otId, shiny: "personality", heldItem: "wild", metLocation: mapLabel(session.state.map) }, cryptoRng);
   const started = await startBattle(container, userId, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, region: "kanto", versionGroup: "firered-leafgreen", species, pokemon, spawnedAt: Date.now() }, interaction.channelId);
   if ("error" in started) return false;
   session.state.battle = { kind: "wild", early: false };
@@ -150,7 +153,9 @@ async function handleGo(session: Session, interaction: StringSelectMenuInteracti
     return;
   }
   const scene = snapshot(session.host, "");
-  const walked = walk(session.host, route, cryptoRng);
+  const field = await fieldParty(session);
+  const walked = walk(session.host, route, cryptoRng, field);
+  await saveFieldParty(session, field, cryptoRng);
   const map = session.host.world.maps[session.state.map]!;
   if (walked.steps === 0) {
     const result = await arrive(session.host, walked.arrival);

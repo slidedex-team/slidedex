@@ -18,6 +18,7 @@ export default defineEvent({
     if (!name) return;
     const command = client.commands.resolve(name);
     if (!command) return;
+    void client.container.trainers.touch(message.author.id).catch(() => undefined);
 
     try {
       await command.execute({ message, args, prefix, container: client.container });

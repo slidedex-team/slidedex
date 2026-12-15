@@ -114,3 +114,13 @@ test("erros claros para espécie ou nível inválidos", () => {
   assert.throws(() => createPokemon(data, { ...base, species: 1, level: 0, versionGroup: "emerald" }), RangeError);
   assert.throws(() => createPokemon(data, { ...base, species: 1, level: 101, versionGroup: "emerald" }), RangeError);
 });
+
+test("shiny: 'personality' segue IsShinyOtIdPersonality (ID ^ SID ^ metades da personalidade < 8)", () => {
+  const opts = { species: 16, level: 3, versionGroup: "firered-leafgreen", shiny: "personality" } as const;
+  const values = [0x9abc1234, 0, 0, 0, 0, 0, 0, 0];
+  const personality = createPokemon(data, { ...opts, otId: 0 }, fixedRng(values)).personality;
+  const match = ((personality >>> 16) ^ (personality & 0xffff)) & 0xffff;
+  assert.equal(createPokemon(data, { ...opts, otId: match }, fixedRng(values)).shiny, true);
+  assert.equal(createPokemon(data, { ...opts, otId: (0x0007 << 16) | match }, fixedRng(values)).shiny, true, "o SID entra na conta");
+  assert.equal(createPokemon(data, { ...opts, otId: match ^ 8 }, fixedRng(values)).shiny, false);
+});

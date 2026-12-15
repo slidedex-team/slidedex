@@ -582,3 +582,44 @@ test("campanha: o Capitão do S.S. Anne dá o HM01 e o navio zarpa quando o joga
   assert.equal(host.state.map, "MAP_VERMILION_CITY");
   assert.match(texts(host), /zarpou/);
 });
+
+test("campo: o veneno tira 1 de HP a cada 5 passos e a amizade conta 128 passos (field_control_avatar.c)", async () => {
+  const { host } = await start();
+  await mapEntry.enterMap(host, "MAP_ROUTE1", 12, 38, "up");
+  await settle(host);
+  host.state.frames = [];
+  host.state.stepCounters = { poison: 0, happiness: 120 };
+  const route = reachable(host).find((entry) => /Viridian City/.test(entry.destination.label));
+  assert.ok(route && route.steps >= 10, "a Route 1 até Viridian tem mais de 10 passos");
+  const field = { mons: [{ id: 1, name: "Pidgey", hp: 2, poisoned: true }, { id: 2, name: "Rattata", hp: 20, poisoned: false }], friendshipTicks: 0 };
+  const walked = walk(host, route, noEncounters, field);
+  assert.equal(walked.steps, 10, "desmaia no décimo passo");
+  assert.deepEqual(walked.arrival, { kind: "poison", fainted: ["Pidgey"], blackout: false });
+  assert.equal(field.mons[0]!.hp, 0);
+  assert.equal(field.mons[1]!.hp, 20, "quem não está envenenado não perde HP");
+  assert.equal(field.friendshipTicks, 1, "8 passos depois dos 120 fecham os 128 da amizade");
+  assert.deepEqual(host.state.stepCounters, { poison: 0, happiness: 2 });
+  await arrive(host, walked.arrival);
+  assert.match(texts(host), /^Pidgey desmaiou!$/);
+  assert.equal(host.state.map, "MAP_ROUTE1", "o jogador continua onde parou");
+});
+
+test("campo: a equipe toda desmaiando com o veneno faz o jogador apagar e perder dinheiro", async () => {
+  const fake = await start();
+  const { host } = fake;
+  let lost = 0;
+  host.fieldWhiteOut = async () => (lost = 120);
+  await mapEntry.enterMap(host, "MAP_ROUTE1", 12, 38, "up");
+  await settle(host);
+  host.state.frames = [];
+  const route = reachable(host).find((entry) => /Viridian City/.test(entry.destination.label))!;
+  const field = { mons: [{ id: 1, name: "Pidgey", hp: 1, poisoned: true }, { id: 2, name: "Rattata", hp: 1, poisoned: true }], friendshipTicks: 0 };
+  const walked = walk(host, route, noEncounters, field);
+  assert.equal(walked.steps, 5);
+  assert.deepEqual(walked.arrival, { kind: "poison", fainted: ["Pidgey", "Rattata"], blackout: true });
+  await arrive(host, walked.arrival);
+  assert.equal(lost, 120);
+  const all = texts(host);
+  assert.match(all, /Pidgey desmaiou!\nRattata desmaiou!\nAsh não tem mais Pokémon em condição de lutar! Ash entrou em pânico e perdeu ₽120…/);
+  assert.equal(host.state.map, "MAP_PALLET_TOWN_PLAYERS_HOUSE_1F", "sem Centro Pokémon marcado, volta para casa");
+});

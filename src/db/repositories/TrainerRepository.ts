@@ -2,6 +2,9 @@ import { and, eq, gte, sql } from "drizzle-orm";
 import type { Database } from "../client.js";
 import { trainers, type TrainerRow } from "../schema.js";
 
+/** Pausa maior que isso não conta como tempo de jogo (o jogador saiu). */
+export const PLAY_GAP_MS = 120_000;
+
 export class TrainerRepository {
   constructor(private readonly db: Database) {}
 
@@ -16,6 +19,17 @@ export class TrainerRepository {
       .onConflictDoNothing()
       .returning();
     return row ?? (await this.find(userId))!;
+  }
+
+  /** Marca uma ação do jogador: o tempo desde a anterior entra no tempo de jogo se a pausa foi curta. */
+  async touch(userId: string, now = Date.now()): Promise<void> {
+    await this.db
+      .update(trainers)
+      .set({
+        playMs: sql`${trainers.playMs} + CASE WHEN ${trainers.lastActiveAt} IS NOT NULL AND ${now} - ${trainers.lastActiveAt} BETWEEN 0 AND ${PLAY_GAP_MS} THEN ${now} - ${trainers.lastActiveAt} ELSE 0 END`,
+        lastActiveAt: now,
+      })
+      .where(eq(trainers.userId, userId));
   }
 
   async select(userId: string, pokemonId: number | null): Promise<void> {

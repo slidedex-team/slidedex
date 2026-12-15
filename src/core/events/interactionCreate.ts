@@ -12,6 +12,7 @@ export default defineEvent({
     const handler = client.buttons.get(prefix ?? "");
     if (!handler) return;
     const started = Date.now();
+    void client.container.trainers.touch(interaction.user.id, started).catch(() => undefined);
     const stop = interaction.isModalSubmit()
       ? () => undefined
       : autoAcknowledge(interaction, () => client.container.logger.warn(`Botão ${prefix} demorou mais de 2 s para responder; resposta reservada automaticamente`));

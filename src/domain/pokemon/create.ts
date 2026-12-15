@@ -1,6 +1,6 @@
 import type { LevelUpMove, SpeciesData } from "../gamedata.js";
 import type { SpriteVersionGroup } from "../games.js";
-import { genderFromPersonality, hasFixedGender, unownFormFromPersonality, type Gender } from "../personality.js";
+import { genderFromPersonality, hasFixedGender, isShiny, unownFormFromPersonality, type Gender } from "../personality.js";
 import { natureFromPersonality, type Nature, type StatBlock } from "../stats.js";
 import { chance, cryptoRng, random16 } from "./rng.js";
 import {
@@ -23,7 +23,8 @@ export interface CreatePokemonOptions {
   level: number;
   versionGroup: SpriteVersionGroup;
   otId: number;
-  shiny?: boolean | "roll";
+  /** "roll": sorteio de 8 em 65536; "personality": como no jogo, sai da personalidade com o ID/SID do treinador (IsShinyOtIdPersonality). */
+  shiny?: boolean | "roll" | "personality";
   form?: string;
   ball?: string;
   metLocation?: string;
@@ -45,7 +46,7 @@ export function createPokemon(data: PokemonDataSource, options: CreatePokemonOpt
 
   const personality = rollPersonality(species.genderRate, options, rng);
   const form = resolveForm(species, personality, options.form);
-  const shiny = typeof options.shiny === "boolean" ? options.shiny : chance(rng, SHINY_ODDS, 0x10000);
+  const shiny = typeof options.shiny === "boolean" ? options.shiny : options.shiny === "personality" ? isShiny(options.otId >>> 0, personality) : chance(rng, SHINY_ODDS, 0x10000);
   const ivs = randomIvs(rng);
   const heldItem = options.heldItem === "wild" ? wildHeldItem(species, options.versionGroup, rng) : (options.heldItem ?? null);
 

@@ -56,3 +56,15 @@ test("trade não faz nada se um dos Pokémon já mudou de dono", async () => {
   assert.equal(ok, false);
   assert.deepEqual((await pokemon.party("a")).map((owned) => owned.data.species), [4, 16]);
 });
+
+test("tempo de jogo soma só o tempo entre ações seguidas e ignora pausas de mais de 2 minutos", async () => {
+  const { trainers } = await setup();
+  const t0 = 1_000_000;
+  await trainers.touch("a", t0);
+  await trainers.touch("a", t0 + 30_000);
+  await trainers.touch("a", t0 + 90_000);
+  await trainers.touch("a", t0 + 90_000 + 3_600_000);
+  await trainers.touch("a", t0 + 90_000 + 3_600_000 + 120_000);
+  assert.equal((await trainers.find("a"))!.playMs, 90_000 + 120_000);
+  assert.equal((await trainers.find("b"))!.playMs, 0);
+});

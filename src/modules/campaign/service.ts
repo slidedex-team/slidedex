@@ -14,12 +14,15 @@ import { createPokemon } from "../../domain/pokemon/create.js";
 import { busyImage } from "../../core/interactions/busy.js";
 import { gainExperience } from "../../domain/pokemon/experience.js";
 import { healed, maxPp, PARTY_SIZE } from "../trainers/TrainerService.js";
-import { RIVAL_NAME } from "../battle/npcBattle.js";
+import { RIVAL_NAME, whiteOutLoss } from "../battle/npcBattle.js";
+import { adjustFriendship, applyFriendshipChange } from "../../domain/battle/friendship.js";
+import { currentHpOf } from "../../domain/evolution/stats.js";
+import type { Rng } from "../../domain/pokemon/types.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
 import { mapEntry, menuRoutes, settle, travelMs, type Route } from "./engine.js";
 import { cameraFor, composeOverworld, onScreen, renderOverworld, shortLabel, type MapLabel } from "./render.js";
 import { isHmMove } from "../../domain/evolution/index.js";
-import { formatText, moveId, snapshot, type ScriptHost } from "./script.js";
+import { formatText, moveId, snapshot, type FieldParty, type ScriptHost } from "./script.js";
 import { newGame, upgradeState, type CampaignState, type SceneFrame } from "./state.js";
 import { needsForget, tutorCheck } from "./tutor.js";
 import { loadWorld, mapLabel } from "./world.js";
@@ -55,6 +58,41 @@ export interface Session {
   host: ScriptHost;
   /** Servidor onde o jogo foi aberto: os outros jogadores que são dele aparecem com o nome no mapa. */
   guild?: Guild | null;
+}
+
+/** A equipe como o campo vê enquanto o jogador anda (HP atual e quem está envenenado). */
+export async function fieldParty(session: Session): Promise<FieldParty> {
+  const { container, userId } = session;
+  const party = await container.pokemon.party(userId);
+  return {
+    mons: party.map((owned) => ({ id: owned.id, name: pokemonName(container, owned.data), hp: currentHpOf(container.gameData, owned.data), poisoned: owned.data.status === "poison" || owned.data.status === "toxic" })),
+    friendshipTicks: 0,
+  };
+}
+
+/**
+ * Grava o que a caminhada fez com a equipe: o HP tirado pelo veneno, quem desmaiou com ele
+ * (FaintFromFieldPoison: perde o status e a amizade cai) e a amizade de andar (AdjustFriendship
+ * FRIENDSHIP_EVENT_WALKING: +1 com 50% de chance para cada Pokémon a cada 128 passos).
+ */
+export async function saveFieldParty(session: Session, field: FieldParty, rng: Rng): Promise<void> {
+  const { container, userId } = session;
+  const data = container.gameData;
+  const party = await container.pokemon.party(userId);
+  for (const owned of party) {
+    const mon = field.mons.find((entry) => entry.id === owned.id);
+    const before = { hp: currentHpOf(data, owned.data), status: owned.data.status, friendship: owned.data.friendship };
+    const instance = { ...owned.data };
+    if (mon && mon.hp !== before.hp) instance.hp = mon.hp;
+    if (mon?.fainted) {
+      instance.status = null;
+      adjustFriendship(data, instance, "faint-large");
+    }
+    for (let tick = 0; tick < field.friendshipTicks; tick++) if (rng.next32() & 1) applyFriendshipChange(data, instance, 1);
+    if (instance.hp !== owned.data.hp || instance.status !== before.status || instance.friendship !== before.friendship) {
+      await container.pokemon.update(owned.id, { hp: instance.hp, status: instance.status, friendship: instance.friendship });
+    }
+  }
 }
 
 export function itemNameOf(constant: string): string {
@@ -93,7 +131,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
         level,
         versionGroup: "firered-leafgreen",
         otId: container.game.otId(trainer),
-        shiny: "roll",
+        shiny: "personality",
         ball: "poke-ball",
         metLocation: mapLabel(state.map === "MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB" ? "MAP_PALLET_TOWN" : state.map),
         heldItem: null,
@@ -104,6 +142,15 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
     },
     async heal() {
       await container.game.healParty(userId);
+    },
+    async fieldWhiteOut() {
+      const money = (await container.trainers.find(userId))?.money ?? 0;
+      const badges = ((await container.campaigns?.badges(userId)) ?? []).filter(Boolean).length;
+      const party = (await container.pokemon.party(userId)).map((owned) => owned.data);
+      const loss = whiteOutLoss("firered-leafgreen", money, party, badges);
+      if (loss > 0) await container.trainers.spend(userId, loss);
+      await container.game.healParty(userId);
+      return loss;
     },
     async pokedex() {
       const caught = (await container.pokemon.ownedSpecies(userId)).size;
@@ -120,7 +167,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
     async tradeMon(pokemonId, dex, nickname) {
       const owned = await container.pokemon.findById(pokemonId);
       if (!owned) return;
-      const pokemon = createPokemon(data, { species: dex, level: owned.data.level, versionGroup: "firered-leafgreen", otId: 0x0f0f0f0f, shiny: "roll", ball: "poke-ball", metLocation: "Troca", heldItem: null });
+      const pokemon = createPokemon(data, { species: dex, level: owned.data.level, versionGroup: "firered-leafgreen", otId: 0x0f0f0f0f, shiny: false, ball: "poke-ball", metLocation: "Troca", heldItem: null });
       await container.pokemon.update(pokemonId, { ...pokemon, nickname });
     },
     daycare: {

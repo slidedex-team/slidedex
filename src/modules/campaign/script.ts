@@ -28,7 +28,25 @@ export interface ScriptHost {
   tradeMon(pokemonId: number, dex: number, nickname: string, otName: string): Promise<void>;
   /** Day-Care da Route 5: o Pokémon sai da equipe, ganha 1 de experiência por passo e volta. */
   daycare?: DaycareHost;
+  /** Apagou fora de batalha (veneno): perde o dinheiro do FRLG e a equipe é curada. Devolve quanto perdeu. */
+  fieldWhiteOut?(): Promise<number>;
   log?(message: string): void;
+}
+
+/** Pokémon da equipe enquanto o jogador anda (o veneno tira 1 de HP a cada 5 passos). */
+export interface FieldMon {
+  id: number;
+  name: string;
+  hp: number;
+  poisoned: boolean;
+  /** Desmaiou com o veneno nesta caminhada. */
+  fainted?: boolean;
+}
+
+/** O que a caminhada mudou na equipe: HP pelo veneno e quantas vezes os 128 passos da amizade fecharam. */
+export interface FieldParty {
+  mons: FieldMon[];
+  friendshipTicks: number;
 }
 
 export interface PartyMember {

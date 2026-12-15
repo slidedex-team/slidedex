@@ -22,6 +22,7 @@ import {
   type ScriptHost,
 } from "./script.js";
 import { DIR_VALUES, type Arrival, type CampaignState, type Facing, type Speaker } from "./state.js";
+import type { FieldMon, FieldParty } from "./script.js";
 import { caveLadder, cellAt, cellBehavior, cellCollision, cellElevation, cellEncounter, liveCell, mapLabel, type World, type WorldMap } from "./world.js";
 
 const FACINGS: Facing[] = ["down", "up", "left", "right"];
@@ -704,10 +705,32 @@ function quietTrigger(host: ScriptHost, label: string): boolean {
 }
 
 /**
- * Anda pelo caminho bloco a bloco: um gatilho do mapa (coord_event) ou um encontro selvagem
- * param o jogador no meio. Atualiza a posição e devolve o que acontece ao chegar.
+ * TryStartStepCountScript: a cada passo, a amizade conta até 128 e o veneno até 5.
+ * Devolve quem desmaiou com o veneno neste passo (DoPoisonFieldEffect).
  */
-export function walk(host: ScriptHost, route: Route, rng: Rng): WalkResult {
+function fieldStep(state: CampaignState, field: FieldParty): FieldMon[] {
+  const counters = (state.stepCounters ??= { poison: 0, happiness: 0 });
+  counters.happiness = (counters.happiness + 1) % 128;
+  if (counters.happiness === 0) field.friendshipTicks++;
+  counters.poison = (counters.poison + 1) % 5;
+  if (counters.poison !== 0) return [];
+  const fainted: FieldMon[] = [];
+  for (const mon of field.mons) {
+    if (!mon.poisoned) continue;
+    if (mon.hp === 0 || --mon.hp === 0) {
+      mon.fainted = true;
+      fainted.push(mon);
+    }
+  }
+  return fainted;
+}
+
+/**
+ * Anda pelo caminho bloco a bloco: um gatilho do mapa (coord_event), um treinador, o veneno
+ * derrubando alguém ou um encontro selvagem param o jogador no meio. Atualiza a posição e devolve
+ * o que acontece ao chegar.
+ */
+export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldParty): WalkResult {
   const { state } = host;
   const map = currentMap(host);
   let steps = 0;
@@ -723,6 +746,14 @@ export function walk(host: ScriptHost, route: Route, rng: Rng): WalkResult {
     if (trigger && !quietTrigger(host, trigger.script)) return { steps, arrival: { kind: "script", label: trigger.script }, label: route.destination.label };
     const trainer = spottedBy(host);
     if (trainer) return { steps, arrival: { kind: "trainer", object: trainer }, label: route.destination.label };
+    if (field) {
+      const fainted: FieldMon[] = [];
+      for (let count = 0; count < delta; count++) fainted.push(...fieldStep(state, field));
+      if (fainted.length) {
+        const blackout = field.mons.every((mon) => mon.hp === 0);
+        return { steps, arrival: { kind: "poison", fainted: fainted.map((mon) => mon.name), blackout }, label: route.destination.label };
+      }
+    }
     const cell = cellAt(map, node.x, node.y);
     if (cell !== undefined && index < route.path.length) {
       const wild = encounterStep(map, cell, state, rng);
@@ -789,6 +820,15 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
       state.script = { stack: [], pause: { kind: "pc" } };
       state.frames.push(snapshot(host, formatText(host, world.texts.Text_PlayerBootedUpPC ?? "{PLAYER} ligou o PC.")));
       return {};
+    case "poison": {
+      for (const name of arrival.fainted) state.frames.push(snapshot(host, name + " desmaiou!"));
+      if (!arrival.blackout) return {};
+      // EventScript_FieldWhiteOut: perde o dinheiro e volta para o último Centro Pokémon
+      const loss = (await host.fieldWhiteOut?.()) ?? 0;
+      state.frames.push(snapshot(host, host.playerName + " não tem mais Pokémon em condição de lutar!" + (loss > 0 ? " " + host.playerName + " entrou em pânico e perdeu ₽" + loss.toLocaleString("pt-BR") + "…" : "") + " … … … " + host.playerName + " apagou!"));
+      await whiteOut(host);
+      return {};
+    }
     case "warp": {
       const target = world.maps[arrival.map];
       const warp = target?.warps[arrival.warp];

@@ -27,8 +27,8 @@ async function profileCard(container: Container, trainer: TrainerRow, name: stri
     versionGroup === "firered-leafgreen"
       ? trainerCardStars({ versionGroup, hallOfFame: false, pokedexComplete: hasAllKantoMons(caught), nationalDexComplete: false })
       : trainerCardStars({ versionGroup, hallOfFame: false, pokedexComplete: hasAllHoennMons(regional) });
-  // Tempo de jogo: o bot não mede sessões, então conta desde o cadastro (limite do jogo: 999:59).
-  const minutes = Math.min(999 * 60 + 59, Math.max(0, Math.floor((Date.now() - trainer.createdAt.getTime()) / 60_000)));
+  // Tempo de jogo: só o tempo jogando (pausas longas não contam); o limite do jogo é 999:59
+  const minutes = Math.min(999 * 60 + 59, Math.max(0, Math.floor(trainer.playMs / 60_000)));
   const png = await renderTrainerCard(
     {
       versionGroup,

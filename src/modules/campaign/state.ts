@@ -78,6 +78,8 @@ export type Arrival =
   | { kind: "trainer"; object: string }
   | { kind: "bg"; index: number }
   | { kind: "pc" }
+  /** field_poison.c: alguém desmaiou com o veneno no meio do caminho (e, se foi a equipe toda, o jogador apaga). */
+  | { kind: "poison"; fainted: string[]; blackout: boolean }
   | { kind: "warp"; map: string; warp: number }
   | { kind: "connection"; map: string; x: number; y: number; facing: Facing };
 
@@ -94,6 +96,8 @@ export interface CampaignState {
   respawn: string;
   /** Contadores do wild_encounter.c */
   encounter: { steps: number; buff: number; prevBehavior: number };
+  /** VAR_POISON_STEP_COUNTER e VAR_HAPPINESS_STEP_COUNTER do field_control_avatar.c. */
+  stepCounters?: { poison: number; happiness: number };
   script?: ScriptRun;
   frames: SceneFrame[];
   travel?: Travel;
