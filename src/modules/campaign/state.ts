@@ -53,8 +53,12 @@ export type ScriptPause =
   | { kind: "tutor"; move: string; pokemonId?: number }
   /** Escolher um Pokémon da equipe (VAR_0x8004 = posição, PARTY_SIZE = desistiu). */
   | { kind: "party"; purpose: "daycare" }
-  /** dowildbattle / RockSmashWildEncounter: batalha selvagem no meio do script (o Snorlax, a pedra quebrada). */
-  | { kind: "wild"; species: number; level: number; item?: string };
+  /**
+   * dowildbattle / RockSmashWildEncounter: batalha selvagem no meio do script (o Snorlax, a pedra quebrada).
+   * StartLegendaryBattle: os pássaros e o Mewtwo. StartMarowakBattle: o Fantasma da Pokémon Tower (sem a Silph Scope
+   * ninguém consegue lutar; com ela é o Marowak).
+   */
+  | { kind: "wild"; species: number; level: number; item?: string; legendary?: boolean; marowak?: boolean };
 
 export interface ScriptRun {
   stack: { label: string; pc: number }[];
@@ -146,19 +150,37 @@ export interface CampaignState {
   surfing?: boolean;
   /** gSaveBlock1Ptr->escapeWarp: onde o Escape Rope e o Dig deixam (a porta da caverna por onde entrou). */
   escapeWarp?: { map: string; x: number; y: number };
+  /** gSaveBlock1Ptr->dynamicWarp: para onde levam as saídas MAP_DYNAMIC (a porta dos elevadores). */
+  dynamicWarp?: { map: string; warp?: number; x?: number; y?: number };
 }
 
 /** Escondidos desde o começo do jogo em Cerulean: o Bill humano (até ajudar o Clefairy), o rival e os fofoqueiros do pós-jogo. */
 const CERULEAN_HIDDEN = ["FLAG_HIDE_BILL_HUMAN_SEA_COTTAGE", "FLAG_HIDE_CERULEAN_RIVAL", "FLAG_HIDE_POSTGAME_GOSSIPERS"];
 
-/** EventScript_ResetAllMapFlags (só as que importam até Cerulean) e a cama do quarto. */
+/** EventScript_ResetAllMapFlags: o resto de Kanto (Mr. Fuji, Lift Key, Silph Scope, a Saffron dos Rockets, Cinnabar, Liga) e as Sevii. */
+const KANTO_HIDDEN = [
+  "FLAG_HIDE_POKEHOUSE_FUJI", "FLAG_HIDE_LIFT_KEY", "FLAG_HIDE_SILPH_SCOPE", "FLAG_HIDE_SS_ANNE_RIVAL", "FLAG_HIDE_VERMILION_CITY_OAKS_AIDE",
+  "FLAG_HIDE_SAFFRON_CIVILIANS", "FLAG_HIDE_OAK_IN_CHAMP_ROOM", "FLAG_HIDE_CREDITS_RIVAL", "FLAG_HIDE_CREDITS_OAK", "FLAG_HIDE_CINNABAR_BILL",
+  "FLAG_HIDE_CINNABAR_SEAGALLOP", "FLAG_HIDE_CINNABAR_POKECENTER_BILL", "FLAG_HIDE_LORELEI_IN_HER_HOUSE", "FLAG_HIDE_SAFFRON_FAN_CLUB_BLACK_BELT",
+  "FLAG_HIDE_SAFFRON_FAN_CLUB_ROCKER", "FLAG_HIDE_SAFFRON_FAN_CLUB_WOMAN", "FLAG_HIDE_SAFFRON_FAN_CLUB_BEAUTY", "FLAG_HIDE_TWO_ISLAND_GAME_CORNER_LOSTELLE",
+  "FLAG_HIDE_TWO_ISLAND_GAME_CORNER_BIKER", "FLAG_HIDE_TWO_ISLAND_WOMAN", "FLAG_HIDE_TWO_ISLAND_BEAUTY", "FLAG_HIDE_TWO_ISLAND_POKE_MANIAC",
+  "FLAG_HIDE_LOSTELLE_IN_HER_HOME", "FLAG_HIDE_THREE_ISLAND_LONE_BIKER", "FLAG_HIDE_FOUR_ISLAND_RIVAL", "FLAG_HIDE_DOTTED_HOLE_SCIENTIST",
+  "FLAG_HIDE_RESORT_GORGEOUS_SELPHY", "FLAG_HIDE_RESORT_GORGEOUS_INSIDE_SELPHY", "FLAG_HIDE_SELPHYS_BUTLER", "FLAG_HIDE_DEOXYS",
+  "FLAG_HIDE_LORELEI_HOUSE_MEOWTH_DOLL", "FLAG_HIDE_LORELEI_HOUSE_CHANSEY_DOLL", "FLAG_HIDE_LORELEIS_HOUSE_NIDORAN_F_DOLL", "FLAG_HIDE_LORELEI_HOUSE_JIGGLYPUFF_DOLL",
+  "FLAG_HIDE_LORELEIS_HOUSE_NIDORAN_M_DOLL", "FLAG_HIDE_LORELEIS_HOUSE_FEAROW_DOLL", "FLAG_HIDE_LORELEIS_HOUSE_PIDGEOT_DOLL", "FLAG_HIDE_LORELEIS_HOUSE_LAPRAS_DOLL",
+  "FLAG_HIDE_FAME_CHECKER_ERIKA_JOURNALS", "FLAG_HIDE_FAME_CHECKER_KOGA_JOURNAL", "FLAG_HIDE_FAME_CHECKER_LT_SURGE_JOURNAL", "FLAG_HIDE_SAFFRON_CITY_POKECENTER_SABRINA_JOURNALS",
+];
+/** Save que já recebeu as flags de KANTO_HIDDEN (os scripts limpam algumas depois, e elas não podem voltar). */
+const KANTO_FLAGS_DONE = "FLAG_SLIDEDEX_KANTO_FLAGS";
+
+/** EventScript_ResetAllMapFlags e a cama do quarto. */
 export function newGame(): CampaignState {
   return {
     version: 1,
     map: "MAP_PALLET_TOWN_PLAYERS_HOUSE_2F",
     player: { x: 6, y: 6, facing: "up", elevation: 3 },
-    flags: ["FLAG_HIDE_OAK_IN_HIS_LAB", "FLAG_HIDE_OAK_IN_PALLET_TOWN", "FLAG_HIDE_ROUTE_22_RIVAL", "FLAG_HIDE_PEWTER_CITY_RUNNING_SHOES_GUY", ...CERULEAN_HIDDEN],
-    vars: {},
+    flags: ["FLAG_HIDE_OAK_IN_HIS_LAB", "FLAG_HIDE_OAK_IN_PALLET_TOWN", "FLAG_HIDE_ROUTE_22_RIVAL", "FLAG_HIDE_PEWTER_CITY_RUNNING_SHOES_GUY", ...CERULEAN_HIDDEN, ...KANTO_HIDDEN, KANTO_FLAGS_DONE],
+    vars: { VAR_MASSAGE_COOLDOWN_STEP_COUNTER: 500 },
     objectPerm: {},
     session: { objects: {}, hidden: [], shown: [] },
     respawn: "HEAL_LOCATION_PALLET_TOWN",
@@ -179,5 +201,16 @@ export function upgradeState(state: CampaignState): void {
   for (const flag of CERULEAN_HIDDEN) {
     if (flag === "FLAG_HIDE_BILL_HUMAN_SEA_COTTAGE" && state.flags.includes("FLAG_HELPED_BILL_IN_SEA_COTTAGE")) continue;
     if (!state.flags.includes(flag)) state.flags.push(flag);
+  }
+  // saves de quando a campanha ia só até Vermilion: o resto de Kanto começa como num jogo novo
+  if (!state.flags.includes(KANTO_FLAGS_DONE)) {
+    const surge = state.flags.includes("FLAG_DEFEATED_LT_SURGE");
+    for (const flag of KANTO_HIDDEN) {
+      // o ajudante do Oak e o diário do Lt. Surge aparecem depois do Ginásio de Vermilion
+      if (surge && (flag === "FLAG_HIDE_VERMILION_CITY_OAKS_AIDE" || flag === "FLAG_HIDE_FAME_CHECKER_LT_SURGE_JOURNAL")) continue;
+      if (!state.flags.includes(flag)) state.flags.push(flag);
+    }
+    state.vars.VAR_MASSAGE_COOLDOWN_STEP_COUNTER ??= 500;
+    state.flags.push(KANTO_FLAGS_DONE);
   }
 }

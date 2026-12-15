@@ -382,7 +382,38 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
     for (const coord of map.coords) roots.add(coord.script);
   }
   const compiled = await compileCampaignScripts(source, CAMPAIGN_MAPS, [...roots]);
-  await writeCampaignScripts({ scripts: compiled.scripts, texts: compiled.texts, next: compiled.next });
+  // #define numéricos dos headers (B_OUTCOME_WON, PLAYER_HAS_TWO_USABLE_MONS...) que os scripts usam como valor
+  const HEADERS = ["battle.h", "battle_setup.h", "cable_club.h", "coins.h", "daycare.h", "fame_checker.h", "field_effects.h", "field_specials.h", "game_stat.h", "global.h", "help_system.h", "menu.h", "mystery_gift.h", "party_menu.h", "pokemon.h", "quest_log.h", "seagallop.h", "trainer_card.h", "trainer_fan_club.h", "trainer_tower.h", "union_room.h", "event_object_movement.h"];
+  const raw = new Map<string, string>();
+  for (const header of HEADERS) {
+    const text = await source.read("include/constants/" + header).catch(() => "");
+    for (const match of text.matchAll(/^#define\s+([A-Z][A-Z0-9_]+)\s+([^\n/]+?)\s*(?:\/\/.*|\/\*.*)?$/gm)) if (!raw.has(match[1]!)) raw.set(match[1]!, match[2]!.trim());
+  }
+  const resolved = new Map<string, number>();
+  const evaluate = (name: string, depth = 0): number | undefined => {
+    if (resolved.has(name)) return resolved.get(name);
+    const expression = raw.get(name);
+    if (expression === undefined || depth > 8) return undefined;
+    const replaced = expression.replace(/[A-Z][A-Z0-9_]+/g, (token) => String(evaluate(token, depth + 1) ?? "NaN"));
+    if (!/^[\d\sxa-fA-F()<>|+\-*]+$/.test(replaced)) return undefined;
+    const result = Number(new Function("return (" + replaced + ")")());
+    if (!Number.isFinite(result)) return undefined;
+    resolved.set(name, result);
+    return result;
+  };
+  const constants: Record<string, number> = {};
+  const skip = /^(VAR_|FLAG_|SPECIES_|ITEM_|MAP_|MOVE_|TRAINER_|LOCALID_|OBJ_EVENT_|MULTICHOICE_|LISTMENU_|STDSTRING_|MOVETUTOR_|INGAME_TRADE_|HEAL_LOCATION_|METATILE_|LAYOUT_)/;
+  for (const commands of Object.values(compiled.scripts)) {
+    for (const [, ...args] of commands) {
+      for (const arg of args) {
+        if (!/^[A-Z][A-Z0-9_]+$/.test(arg) || skip.test(arg) || arg in constants) continue;
+        const value = evaluate(arg);
+        if (value !== undefined) constants[arg] = value;
+      }
+    }
+  }
+  await writeCampaignScripts({ scripts: compiled.scripts, texts: compiled.texts, next: compiled.next, constants });
+  console.log("Constantes: " + Object.keys(constants).length);
   console.log("Scripts: " + Object.keys(compiled.scripts).length + " rótulos, " + Object.keys(compiled.texts).length + " textos; sem definição: " + compiled.missing.filter((name) => !name.startsWith("METATILE_")).join(", "));
 
   // setmetatile: cada bloco trocado pelos scripts do mapa, desenhado com o tileset do mapa

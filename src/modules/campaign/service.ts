@@ -209,7 +209,18 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
     },
     spendMoney: (amount) => container.trainers.spend(userId, amount),
     async party() {
-      return (await container.pokemon.party(userId)).map((owned) => ({ id: owned.id, dex: owned.data.species, level: owned.data.level, name: pokemonName(container, owned.data), moves: owned.data.moves.map((slot) => slot.move), fainted: owned.data.hp === 0 }));
+      const trainer = await container.trainers.find(userId);
+      const otId = trainer ? container.game.otId(trainer) : undefined;
+      return (await container.pokemon.party(userId)).map((owned) => ({
+        id: owned.id,
+        dex: owned.data.species,
+        level: owned.data.level,
+        name: pokemonName(container, owned.data),
+        moves: owned.data.moves.map((slot) => slot.move),
+        fainted: owned.data.hp === 0,
+        friendship: owned.data.friendship,
+        ...(otId !== undefined && owned.data.otId !== otId ? { traded: true } : {}),
+      }));
     },
     moveName: (constant) => data.move(moveId(constant))?.displayName ?? moveId(constant),
     async tradeMon(pokemonId, dex, nickname) {

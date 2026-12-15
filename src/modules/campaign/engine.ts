@@ -3,6 +3,7 @@ import { cryptoRng } from "../../domain/pokemon/rng.js";
 import {
   biking,
   continueScript,
+  dynamicWarp,
   currentMap,
   facingBetween,
   formatText,
@@ -542,6 +543,11 @@ export function destinations(host: Walker & { rivalName: string }): Destination[
     warpGroups.set(key, goals);
   });
   for (const [key, goals] of warpGroups) {
+    if (key.startsWith("MAP_DYNAMIC#")) {
+      const floor = state.dynamicWarp?.map;
+      result.push({ key: "w:" + key, label: floor ? "Sair do elevador para " + mapLabel(floor) : "Sair do elevador", emoji: "🛗", goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(floor && world.maps[floor] ? {} : { soon: true }) });
+      continue;
+    }
     const dest = key.split("#")[0]!;
     const target = world.maps[dest];
     const indoor = map.type === "MAP_TYPE_INDOOR";
@@ -1091,9 +1097,20 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
       return {};
     }
     case "warp": {
+      // saída do elevador: vai para o andar escolhido (gSaveBlock1Ptr->dynamicWarp)
+      if (arrival.map === "MAP_DYNAMIC") {
+        if (!(await dynamicWarp(host, mapEntry))) return { soon: "Elevador" };
+        break;
+      }
       const target = world.maps[arrival.map];
       const warp = target?.warps[arrival.warp];
       if (!target || !warp) return { soon: mapLabel(arrival.map) };
+      // SetupWarp: entrando num mapa cuja saída é MAP_DYNAMIC (o elevador), ela leva de volta para esta porta
+      if (warp.dest === "MAP_DYNAMIC") {
+        const from = map.warps.findIndex((entry) => entry.dest === arrival.map && entry.destWarp === arrival.warp && entry.x === state.player.x && entry.y === state.player.y);
+        const index = from >= 0 ? from : map.warps.findIndex((entry) => entry.dest === arrival.map && entry.destWarp === arrival.warp);
+        if (index >= 0) state.dynamicWarp = { map: map.id, warp: index };
+      }
       // UpdateEscapeWarp: saindo de fora (menos da Viridian Forest) para dentro, o Escape Rope volta para cá
       if (isOutdoors(map) && !isOutdoors(target) && map.id !== "MAP_VIRIDIAN_FOREST") state.escapeWarp = { map: map.id, x: state.player.x, y: state.player.y + (state.player.facing === "down" ? 0 : 1) };
       await mapEntry.enterMap(host, arrival.map, warp.x, warp.y, state.player.facing);
@@ -1108,22 +1125,23 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
   return {};
 }
 
-/** setrespawn -> Centro Pokémon (todos com a Enfermeira no mesmo lugar). */
-const RESPAWNS: Record<string, string> = {
-  HEAL_LOCATION_VIRIDIAN_CITY: "MAP_VIRIDIAN_CITY_POKEMON_CENTER_1F",
-  HEAL_LOCATION_PEWTER_CITY: "MAP_PEWTER_CITY_POKEMON_CENTER_1F",
-  HEAL_LOCATION_ROUTE4: "MAP_ROUTE4_POKEMON_CENTER_1F",
-  HEAL_LOCATION_CERULEAN_CITY: "MAP_CERULEAN_CITY_POKEMON_CENTER_1F",
-  HEAL_LOCATION_VERMILION_CITY: "MAP_VERMILION_CITY_POKEMON_CENTER_1F",
-};
+/** setrespawn -> o Centro Pokémon da heal_locations.json, na frente da Enfermeira (dois blocos abaixo dela). */
+function respawnPoint(world: World, id: string): { map: string; x: number; y: number } | undefined {
+  const heal = world.healLocations.find((entry) => entry.id === id);
+  if (!heal || heal.respawnMap === "MAP_PALLET_TOWN_PLAYERS_HOUSE_1F") return undefined;
+  const map = world.maps[heal.respawnMap];
+  if (!map) return undefined;
+  const nurse = map.objects.find((object) => object.id === heal.respawnNpc);
+  return { map: map.id, x: nurse?.x ?? 7, y: nurse ? nurse.y + 2 : 4 };
+}
 
 /** Desmaiou todo mundo: volta para a casa (Mamãe) ou para o último Centro Pokémon. */
 export async function whiteOut(host: ScriptHost): Promise<void> {
   const { state } = host;
   state.script = undefined;
-  const center = RESPAWNS[state.respawn];
+  const center = respawnPoint(host.world, state.respawn);
   if (center) {
-    await mapEntry.enterMap(host, center, 7, 4, "up");
+    await mapEntry.enterMap(host, center.map, center.x, center.y, "up");
     state.frames.push({ ...snapshot(host, "Seus Pokémon foram curados e estão em plena forma."), speaker: { name: "Enfermeira", emoji: "👩‍⚕️" } });
   } else {
     await mapEntry.enterMap(host, "MAP_PALLET_TOWN_PLAYERS_HOUSE_1F", 8, 5, "up");

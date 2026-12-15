@@ -87,6 +87,8 @@ export interface ScriptBundle {
   scripts: Record<string, string[][]>;
   texts: Record<string, string>;
   next: Record<string, string>;
+  /** #define numéricos dos headers do decomp que os scripts usam (B_OUTCOME_WON, PLAYER_HAS_TWO_USABLE_MONS...). */
+  constants?: Record<string, number>;
 }
 
 export interface World {

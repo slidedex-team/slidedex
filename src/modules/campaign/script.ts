@@ -23,6 +23,8 @@ export interface ScriptHost {
   spendMoney(amount: number): Promise<boolean>;
   /** Equipe na ordem (trocas com NPCs, Day-Care, golpes de campo como o Cut). */
   party(): Promise<PartyMember[]>;
+  /** SetSeenMon: marca a espécie como vista na Pokédex. */
+  markSeen?(dex: number): Promise<void>;
   /** Nome do golpe (MOVE_CUT -> "Cut"). */
   moveName?(constant: string): string;
   /** Troca com NPC: o Pokémon da equipe vira o que o NPC dá (mesmo nível, apelido e treinador original dele). */
@@ -68,6 +70,10 @@ export interface PartyMember {
   /** Golpes no formato dos dados ("cut", "fly"). */
   moves?: string[];
   fainted?: boolean;
+  friendship?: number;
+  egg?: boolean;
+  /** Veio de troca (o treinador original não é o jogador). */
+  traded?: boolean;
 }
 
 export interface DaycareHost {
@@ -149,11 +155,60 @@ const MULTICHOICES: Record<string, string[]> = {
   MULTICHOICE_TRAINER_SCHOOL_WHITEBOARD: ["Sono", "Veneno", "Paralisia", "Queimadura", "Congelamento", "Sair"],
   MULTICHOICE_EEVEELUTIONS: ["Eevee", "Flareon", "Jolteon", "Vaporeon", "Sair"],
   MULTICHOICE_BIKE_SHOP: ["Bicycle (₽1.000.000)", "Sair"],
+  MULTICHOICE_YES_NO_INFO: ["Sim", "Não", "Informações"],
+  MULTICHOICE_YES_NO_INFO_2: ["Sim", "Não", "Informações"],
+  MULTICHOICE_DEPT_STORE_ELEVATOR: ["5º andar", "4º andar", "3º andar", "2º andar", "1º andar", "Sair"],
+  MULTICHOICE_ROCKET_HIDEOUT_ELEVATOR: ["B1F", "B2F", "B4F", "Sair"],
+  MULTICHOICE_CELADON_VENDING_MACHINE: ["Fresh Water (₽200)", "Soda Pop (₽300)", "Lemonade (₽350)", "Sair"],
+  MULTICHOICE_THIRSTY_GIRL_FRESH_WATER: ["Fresh Water", "Sair"],
+  MULTICHOICE_THIRSTY_GIRL_SODA_POP: ["Soda Pop", "Sair"],
+  MULTICHOICE_THIRSTY_GIRL_FRESH_WATER_SODA_POP: ["Fresh Water", "Soda Pop", "Sair"],
+  MULTICHOICE_THIRSTY_GIRL_LEMONADE: ["Lemonade", "Sair"],
+  MULTICHOICE_THIRSTY_GIRL_FRESH_WATER_LEMONADE: ["Fresh Water", "Lemonade", "Sair"],
+  MULTICHOICE_THIRSTY_GIRL_SODA_POP_LEMONADE: ["Soda Pop", "Lemonade", "Sair"],
+  MULTICHOICE_THIRSTY_GIRL_FRESH_WATER_SODA_POP_LEMONADE: ["Fresh Water", "Soda Pop", "Lemonade", "Sair"],
+  MULTICHOICE_GAME_CORNER_COIN_PURCHASE_COUNTER: ["50 fichas (₽1.000)", "500 fichas (₽10.000)", "Sair"],
+  MULTICHOICE_GAME_CORNER_TMPRIZES: ["TM13 (4.000 fichas)", "TM23 (3.500 fichas)", "TM24 (4.000 fichas)", "TM30 (4.500 fichas)", "TM35 (4.000 fichas)", "Não, obrigado"],
+  MULTICHOICE_GAME_CORNER_BATTLE_ITEM_PRIZES: ["Smoke Ball (800 fichas)", "Miracle Seed (1.000 fichas)", "Charcoal (1.000 fichas)", "Mystic Water (1.000 fichas)", "Yellow Flute (1.600 fichas)", "Não, obrigado"],
+  MULTICHOICE_GAME_CORNER_POKEMON_PRIZES: ["Abra (180 fichas)", "Clefairy (500 fichas)", "Dratini (2.800 fichas)", "Scyther (5.500 fichas)", "Porygon (9.999 fichas)", "Não, obrigado"],
+  MULTICHOICE_TRAINER_CARD_ICON_TINT: ["Normal", "Preto", "Rosa", "Sépia"],
 };
+
+/** bufferstdstring: os nomes das insígnias (gStdStrings). */
+const STD_STRINGS: Record<string, string> = {
+  STDSTRING_BOULDER_BADGE: "Boulder Badge",
+  STDSTRING_CASCADE_BADGE: "Cascade Badge",
+  STDSTRING_THUNDER_BADGE: "Thunder Badge",
+  STDSTRING_RAINBOW_BADGE: "Rainbow Badge",
+  STDSTRING_SOUL_BADGE: "Soul Badge",
+  STDSTRING_MARSH_BADGE: "Marsh Badge",
+  STDSTRING_VOLCANO_BADGE: "Volcano Badge",
+  STDSTRING_EARTH_BADGE: "Earth Badge",
+};
+
+/** GetElevatorFloor: o andar (VAR_ELEVATOR_FLOOR) do mapa de onde o jogador entrou no elevador. */
+const ELEVATOR_FLOORS: Record<string, number> = {
+  MAP_SILPH_CO_1F: 4, MAP_SILPH_CO_2F: 5, MAP_SILPH_CO_3F: 6, MAP_SILPH_CO_4F: 7, MAP_SILPH_CO_5F: 8, MAP_SILPH_CO_6F: 9,
+  MAP_SILPH_CO_7F: 10, MAP_SILPH_CO_8F: 11, MAP_SILPH_CO_9F: 12, MAP_SILPH_CO_10F: 13, MAP_SILPH_CO_11F: 14,
+  MAP_ROCKET_HIDEOUT_B1F: 3, MAP_ROCKET_HIDEOUT_B2F: 2, MAP_ROCKET_HIDEOUT_B4F: 0,
+  MAP_CELADON_CITY_DEPARTMENT_STORE_1F: 4, MAP_CELADON_CITY_DEPARTMENT_STORE_2F: 5, MAP_CELADON_CITY_DEPARTMENT_STORE_3F: 6, MAP_CELADON_CITY_DEPARTMENT_STORE_4F: 7, MAP_CELADON_CITY_DEPARTMENT_STORE_5F: 8,
+};
+
+/** InitElevatorFloorSelectMenuPos: a opção do menu em que o cursor começa (o andar atual), de cima para baixo. */
+const ELEVATOR_MENU_POS: Record<string, number> = {
+  MAP_SILPH_CO_11F: 0, MAP_SILPH_CO_10F: 1, MAP_SILPH_CO_9F: 2, MAP_SILPH_CO_8F: 3, MAP_SILPH_CO_7F: 4, MAP_SILPH_CO_6F: 5,
+  MAP_SILPH_CO_5F: 6, MAP_SILPH_CO_4F: 7, MAP_SILPH_CO_3F: 8, MAP_SILPH_CO_2F: 9, MAP_SILPH_CO_1F: 10,
+  MAP_ROCKET_HIDEOUT_B1F: 0, MAP_ROCKET_HIDEOUT_B2F: 1, MAP_ROCKET_HIDEOUT_B4F: 2,
+  MAP_CELADON_CITY_DEPARTMENT_STORE_5F: 0, MAP_CELADON_CITY_DEPARTMENT_STORE_4F: 1, MAP_CELADON_CITY_DEPARTMENT_STORE_3F: 2, MAP_CELADON_CITY_DEPARTMENT_STORE_2F: 3, MAP_CELADON_CITY_DEPARTMENT_STORE_1F: 4,
+};
+
+/** GetStarterSpeciesById: VAR_STARTER_MON 0, 1, 2. */
+const STARTERS = ["SPECIES_BULBASAUR", "SPECIES_SQUIRTLE", "SPECIES_CHARMANDER"];
 
 /** ListMenu (list_menu.c / script_menu.c): as listas que aparecem até Cerulean. */
 const LIST_MENUS: Record<string, string[]> = {
   LISTMENU_BADGES: ["Boulder Badge", "Cascade Badge", "Thunder Badge", "Rainbow Badge", "Soul Badge", "Marsh Badge", "Volcano Badge", "Earth Badge", "Sair"],
+  LISTMENU_SILPHCO_FLOORS: ["11º andar", "10º andar", "9º andar", "8º andar", "7º andar", "6º andar", "5º andar", "4º andar", "3º andar", "2º andar", "1º andar", "Sair"],
 };
 
 export function opposite(facing: Facing): Facing {
@@ -286,6 +341,8 @@ function value(host: ScriptHost, token: string | undefined): number | string {
   if (/^-?\d+$/.test(trimmed)) return Number(trimmed);
   if (/^0x[0-9a-f]+$/i.test(trimmed)) return parseInt(trimmed, 16);
   if (trimmed in CONSTANTS) return CONSTANTS[trimmed]!;
+  const constant = host.world.scripts.constants?.[trimmed];
+  if (constant !== undefined) return constant;
   if (trimmed.startsWith("VAR_") || trimmed in host.state.vars) return getVar(host.state, trimmed);
   if (trimmed.startsWith("SPECIES_")) return host.speciesDex(trimmed) ?? trimmed;
   return trimmed;
@@ -394,6 +451,18 @@ async function execute(host: ScriptHost, run: ScriptRun, entry: MapEntry, collec
   return "done";
 }
 
+/** Saída MAP_DYNAMIC: vai para o gSaveBlock1Ptr->dynamicWarp (a porta do andar escolhido no elevador). */
+export async function dynamicWarp(host: ScriptHost, entry: MapEntry): Promise<boolean> {
+  const target = host.state.dynamicWarp;
+  const map = target && host.world.maps[target.map];
+  if (!target || !map) return false;
+  const warp = target.warp !== undefined ? map.warps[target.warp] : undefined;
+  const x = warp?.x ?? target.x ?? 0;
+  const y = warp?.y ?? target.y ?? 0;
+  await entry.enterMap(host, target.map, x, y, host.state.player.facing);
+  return true;
+}
+
 async function giveItem(host: ScriptHost, constant: string, quantity: number): Promise<boolean> {
   const ok = await host.addItem(constant, quantity);
   host.state.vars.VAR_RESULT = ok ? 1 : 0;
@@ -481,6 +550,7 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
       if (collectText) pushText(host, textOf(host, args[0]!));
       return "next";
     case "multichoice":
+    case "multichoicedefault":
     case "multichoicegrid": {
       const id = args.find((arg) => arg.startsWith("MULTICHOICE_")) ?? "";
       if (id === "MULTICHOICE_YES_NO") return pause(host, run, { kind: "yesno", multichoice: true });
@@ -548,8 +618,59 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
       }
       return "next";
     }
+    case "setdynamicwarp": {
+      // setdynamicwarp MAP, saída (255 = usa x e y), x, y: para onde levam as saídas MAP_DYNAMIC (a porta do elevador)
+      const warp = Number(value(host, args[1]));
+      state.dynamicWarp = warp === 255 || Number.isNaN(warp) ? { map: args[0]!, x: Number(value(host, args[2])), y: Number(value(host, args[3])) } : { map: args[0]!, warp };
+      return "next";
+    }
+    case "getplayerxy":
+      state.vars[args[0]!] = state.player.x;
+      state.vars[args[1]!] = state.player.y;
+      return "next";
+    case "cleartrainerflag":
+      setFlag(state, trainerFlag(args[0]!), false);
+      return "next";
+    case "settrainerflag":
+      setFlag(state, trainerFlag(args[0]!));
+      return "next";
+    case "hideobjectat": {
+      const object = findObject(host, args[0]!);
+      if (object && (args[1] === undefined || args[1] === state.map) && !state.session.hidden.includes(object.id)) state.session.hidden.push(object.id);
+      return "next";
+    }
+    case "showobjectat": {
+      const object = findObject(host, args[0]!);
+      if (object && (args[1] === undefined || args[1] === state.map)) state.session.hidden = state.session.hidden.filter((id) => id !== object.id);
+      return "next";
+    }
+    case "bufferstdstring":
+      state.strVars[args[0]!] = STD_STRINGS[args[1]!] ?? "";
+      return "next";
+    case "checkcoins":
+      state.vars[args[0]!] = Number(state.vars.SLIDEDEX_COINS ?? 0);
+      return "next";
+    case "addcoins": {
+      // AddCoins: o Coin Case guarda até 9.999 fichas
+      const have = Number(state.vars.SLIDEDEX_COINS ?? 0);
+      const add = Number(value(host, args[0]));
+      state.vars.VAR_RESULT = have + add > 9999 ? 1 : 0;
+      if (have + add <= 9999) state.vars.SLIDEDEX_COINS = have + add;
+      return "next";
+    }
+    case "removecoins": {
+      const have = Number(state.vars.SLIDEDEX_COINS ?? 0);
+      const take = Number(value(host, args[0]));
+      state.vars.VAR_RESULT = have < take ? 1 : 0;
+      if (have >= take) state.vars.SLIDEDEX_COINS = have - take;
+      return "next";
+    }
     case "warp": {
       const map = args[0]!;
+      if (map === "MAP_DYNAMIC") {
+        await dynamicWarp(host, entry);
+        return "next";
+      }
       const target = host.world.maps[map];
       if (!target) return "end";
       let x = Number(args[1]);
@@ -747,6 +868,77 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
     case "GetBattleOutcome":
       result(Number(getVar(state, "SLIDEDEX_BATTLE_OUTCOME")) || 0);
       return "next";
+    case "StartLegendaryBattle":
+    case "StartMarowakBattle": {
+      // setwildbattle já guardou quem é; a batalha começa aqui e o script espera o fim (waitstate)
+      const species = Number(getVar(state, "SLIDEDEX_WILD_SPECIES"));
+      if (!species) return "next";
+      const level = Number(getVar(state, "SLIDEDEX_WILD_LEVEL")) || 5;
+      return pause(host, run, { kind: "wild", species, level, ...(name === "StartMarowakBattle" ? { marowak: true } : { legendary: true }) });
+    }
+    case "SetHiddenItemFlag":
+      // as portas da Card Key: VAR_0x8004 tem a flag da porta aberta
+      setFlag(state, String(getVar(state, "VAR_0x8004")));
+      return "next";
+    case "GetElevatorFloor":
+      state.vars.VAR_ELEVATOR_FLOOR = ELEVATOR_FLOORS[state.dynamicWarp?.map ?? ""] ?? 4;
+      return "next";
+    case "InitElevatorFloorSelectMenuPos":
+      result(ELEVATOR_MENU_POS[state.dynamicWarp?.map ?? ""] ?? 0);
+      return "next";
+    case "GetPlayerFacingDirection":
+      result({ down: 1, up: 2, left: 3, right: 4 }[state.player.facing]);
+      return "next";
+    case "GetLeadMonFriendship": {
+      const lead = (await host.party()).find((member) => !member.egg);
+      const friendship = lead?.friendship ?? 0;
+      result(friendship === 255 ? 6 : friendship >= 200 ? 5 : friendship >= 150 ? 4 : friendship >= 100 ? 3 : friendship >= 50 ? 2 : friendship > 0 ? 1 : 0);
+      return "next";
+    }
+    case "GetStarterSpecies":
+      result(host.speciesDex(STARTERS[Number(getVar(state, "VAR_STARTER_MON"))] ?? "") ?? 0);
+      return "next";
+    case "GetPartyMonSpecies":
+      result((await host.party())[Number(getVar(state, "VAR_0x8004"))]?.dex ?? 0);
+      return "next";
+    case "DoesPlayerPartyContainSpecies": {
+      const wanted = Number(getVar(state, "VAR_0x8004"));
+      result((await host.party()).some((member) => member.dex === wanted) ? 1 : 0);
+      return "next";
+    }
+    case "BufferMonNickname": {
+      const member = (await host.party())[Number(getVar(state, "VAR_0x8004"))];
+      state.strVars.STR_VAR_1 = member ? (member.name ?? host.speciesName(member.dex)) : "";
+      return "next";
+    }
+    case "SetSeenMon": {
+      const species = Number(getVar(state, "VAR_0x8004"));
+      if (species) await host.markSeen?.(species);
+      return "next";
+    }
+    case "IsNationalPokedexEnabled":
+      result(hasFlag(state, "FLAG_SYS_NATIONAL_DEX") ? 1 : 0);
+      return "next";
+    case "EnableNationalPokedex":
+      setFlag(state, "FLAG_SYS_NATIONAL_DEX");
+      return "next";
+    case "HasEnoughMonsForDoubleBattle":
+      // PLAYER_HAS_TWO_USABLE_MONS = 0
+      result((await canBattleDouble(host)) ? 0 : 1);
+      return "next";
+    case "IsBadEggInParty":
+    case "DoesPartyHaveEnigmaBerry":
+    case "HasAtLeastOneBerry":
+    case "IsWirelessAdapterConnected":
+    case "IsPlayerLeftOfVermilionSailor":
+      result(0);
+      return "next";
+    case "IsMonOTIDNotPlayers":
+    case "IsMonOTNameNotPlayers": {
+      const member = (await host.party())[Number(getVar(state, "VAR_0x8004"))];
+      result(member?.traded ? 1 : 0);
+      return "next";
+    }
     case "RockSmashWildEncounter": {
       // RockSmashWildEncounter: WildEncounterCheck (taxa × 16 em 1600) e os espaços da pedra (60/30/5/4/1)
       const table = currentMap(host).encounters?.rockSmash;
@@ -917,6 +1109,8 @@ export async function continueScript(host: ScriptHost, entry: MapEntry): Promise
   if (!run) return;
   const paused = run.pause;
   run.pause = undefined;
+  // CB2_EndMarowakBattle: VAR_RESULT = FALSE só se venceu o Marowak (senão o jogador é empurrado de volta da escada)
+  if (paused?.kind === "wild" && paused.marowak) host.state.vars.VAR_RESULT = Number(getVar(host.state, "SLIDEDEX_BATTLE_OUTCOME")) === 1 ? 0 : 1;
   // trainerbattle_no_intro (Miguel no Mt. Moon): venceu, o treinador fica derrotado e o script segue
   if (paused?.kind === "battle" && !paused.single && !paused.early) setFlag(host.state, trainerFlag(paused.trainer));
   if (paused?.kind === "battle" && paused.single) {

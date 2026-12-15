@@ -13,6 +13,8 @@ export interface CampaignScripts {
   texts: Record<string, string>;
   /** rótulo -> rótulo seguinte no arquivo (o script continua nele quando acaba sem end/return/goto) */
   next: Record<string, string>;
+  /** #define numéricos dos headers usados como valor nos scripts (B_OUTCOME_WON = 1) */
+  constants?: Record<string, number>;
 }
 
 const SKIP_DIRECTIVES = new Set([".align", ".byte", ".global", ".section", ".set", ".macro", ".endm", ".include", ".incbin", ".4byte"]);

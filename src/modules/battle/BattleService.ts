@@ -448,7 +448,7 @@ async function finalize(container: Container, row: BattleRow, outcome: BattleOut
   }
   await container.battles.delete(row.userId);
   // B_OUTCOME_*: o script (dowildbattle) pergunta como a batalha acabou com GetBattleOutcome
-  const code = outcome.type === "caught" ? 7 : outcome.type === "blackout" ? 2 : outcome.type === "foe-fainted" ? 1 : outcome.type === "foe-fled" ? 5 : 4;
+  const code = outcome.type === "caught" ? 7 : outcome.type === "blackout" ? 2 : outcome.type === "foe-fainted" ? 1 : outcome.type === "foe-fled" ? 6 : 4;
   await container.campaigns?.noteBattle(row.userId, { victory: outcome.type !== "blackout", blackout: outcome.type === "blackout", outcome: code, ...(caught !== undefined ? { caught } : {}) });
   return [...log, ...extra];
 }
