@@ -196,8 +196,8 @@ export const TEACHY_TV_PROGRAMS: readonly TeachyTvProgram[] = [
     ],
     middle: ["E agora a sua Teachy TV está registrada."],
     outro: [
-      "Como usar? Bom, funciona assim: depois de registrar um item do bolso de Itens-chave, você usa ele apertando SELECT.",
-      "Assim você tem a Teachy TV a um toque de distância. Basta apertar um botão para me ver!",
+      "Como usar? Bom, funciona assim: o item registrado do bolso de Itens-chave aparece direto nas opções do mapa, como a Bicycle e as varas de pescar, sem abrir a mochila.",
+      "Assim você tem a Teachy TV a um clique de distância. Basta apertar um botão para me ver!",
       "Tanta atenção assim me deixa até meio sem graça!",
       "Muito bem, até a próxima!",
       GOODBYE,

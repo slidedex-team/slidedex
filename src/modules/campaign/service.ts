@@ -666,7 +666,9 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
       card.addMediaGalleryComponents(gallery({ url: image.url, description: mapLabel(state.map) }));
       files.push(image.file);
     }
-    card.addTextDisplayComponents(text("🚶 " + state.travel.label + "… chega <t:" + Math.round(state.travel.until / 1000) + ":R>."));
+    // o tempo fixo vale mesmo com o relógio do aparelho atrasado; o <t:R> do Discord conta sozinho
+    const seconds = Math.max(1, Math.round((state.travel.until - Date.now()) / 1000));
+    card.addTextDisplayComponents(text("🚶 " + state.travel.label + "… chega em ~" + seconds + " s (<t:" + Math.round(state.travel.until / 1000) + ":R>)."));
     return v2(card, files);
   }
   const frames = state.frames;
