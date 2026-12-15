@@ -152,3 +152,17 @@ test("precisão usa a tabela de estágios do decomp", () => {
   assert.equal(check(6, 0), 285);
   assert.equal(check(2, 2), 95);
 });
+
+test("insígnias: Boulder e Volcano aumentam o ataque do lado do jogador, Soul a defesa (ShouldGetStatBadgeBoost)", () => {
+  const params = (attacker: Combatant, defender: Combatant, move: string, playerBadges?: boolean[]) => {
+    const info = requireMove(data, move);
+    return calculateBaseDamage({ attacker, defender, power: info.power, type: info.type, critical: false, defenderSide: freshSide(), weather: null, explosion: false, solarBeam: false, plusOnField: false, minusOnField: false, ...(playerBadges ? { playerBadges } : {}) });
+  };
+  const none = Array(8).fill(false);
+  const boulder = none.map((_, index) => index === 0);
+  const soul = none.map((_, index) => index === 4);
+  assert.ok(params(mudkip(), zigzagoon(), "tackle", boulder) > params(mudkip(), zigzagoon(), "tackle", none));
+  // a insígnia do jogador não ajuda o Pokémon do adversário
+  assert.equal(params(zigzagoon(), mudkip(), "tackle", boulder), params(zigzagoon(), mudkip(), "tackle", none));
+  assert.ok(params(zigzagoon(), mudkip(), "tackle", soul) <= params(zigzagoon(), mudkip(), "tackle", none));
+});

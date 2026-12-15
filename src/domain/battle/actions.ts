@@ -22,7 +22,7 @@ import {
   suppressAttackString,
 } from "./effects/multiturn.js";
 import { opposite, partnerOf, sideOf, type QueuedAction } from "./state.js";
-import { disobedience } from "./obedience.js";
+import { disobedience, playerBadgesOf } from "./obedience.js";
 import type { BattlerId } from "./types.js";
 import type { MoveContext as MoveContextType } from "./move.js";
 
@@ -49,6 +49,8 @@ export function effectiveSpeed(core: BattleCore, side: BattlerId, randomTurnNumb
     (mon.ability === "swift-swim" && weather === "rain") || (mon.ability === "chlorophyll" && weather === "sun") ? 2 : 1;
   const [numerator, denominator] = STAT_STAGE_RATIOS[mon.volatile.stages.speed + 6]!;
   let speed = Math.trunc((mon.stats.speed * multiplier * numerator) / denominator);
+  // GetWhoStrikesFirst: a Thunder Badge dá +10% de Speed para o lado do jogador
+  if (playerBadgesOf(core)?.[2] && sideOf(side) === "player") speed = Math.trunc((speed * 110) / 100);
   if (mon.hold.effect === "MACHO_BRACE") speed = Math.trunc(speed / 2);
   if (mon.instance.status === "paralysis") speed = Math.trunc(speed / 4);
   if (mon.hold.effect === "QUICK_CLAW" && randomTurnNumber < Math.trunc((0xffff * mon.hold.param) / 100)) speed = UINT_MAX;
@@ -210,7 +212,9 @@ export function attackCanceler(core: BattleCore, side: BattlerId, move: MoveData
 function confusionSelfHit(core: BattleCore, side: BattlerId, move: MoveData, cause: "confusion" | "disobedient" = "confusion"): void {
   const mon = core.combatant(side);
   const battlers = core.battlers();
+  const playerBadges = playerBadgesOf(core);
   let damage = calculateBaseDamage({
+    ...(playerBadges ? { playerBadges } : {}),
     mudSport: battlers.some((battler) => core.state.volatile[battler].mudSport),
     waterSport: battlers.some((battler) => core.state.volatile[battler].waterSport),
     attacker: mon,

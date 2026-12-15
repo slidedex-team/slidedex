@@ -29,6 +29,10 @@ export interface SceneFrame {
   monPic?: { species: number; x: number; y: number };
   /** Blocos trocados por setmetatile no mapa atual. */
   tiles?: TileOverrides;
+  /** Como o jogador aparece: surfando na prancha ou de Bicycle. */
+  avatar?: "surf" | "bike";
+  /** Caverna escura sem Flash: só o pedacinho em volta do jogador aparece. */
+  dark?: boolean;
 }
 
 export type ScriptPause =
@@ -48,7 +52,9 @@ export type ScriptPause =
   /** Tutor de golpes (ChooseMonForMoveTutor): escolhe o Pokémon e, se ele já sabe 4 golpes, qual esquecer. */
   | { kind: "tutor"; move: string; pokemonId?: number }
   /** Escolher um Pokémon da equipe (VAR_0x8004 = posição, PARTY_SIZE = desistiu). */
-  | { kind: "party"; purpose: "daycare" };
+  | { kind: "party"; purpose: "daycare" }
+  /** dowildbattle / RockSmashWildEncounter: batalha selvagem no meio do script (o Snorlax, a pedra quebrada). */
+  | { kind: "wild"; species: number; level: number; item?: string };
 
 export interface ScriptRun {
   stack: { label: string; pc: number }[];
@@ -82,8 +88,26 @@ export type Arrival =
   | { kind: "poison"; fainted: string[]; blackout: boolean }
   /** UpdateRepelCounter: o Repel acabou no meio do caminho. */
   | { kind: "repel" }
+  /** Item escondido no chão (bg hidden_item) que o Itemfinder mostrou. */
+  | { kind: "hidden"; index: number }
+  /** Pescar na água à frente com a vara. */
+  | { kind: "fish"; rod: Rod }
+  /** Empurrar a pedra com Strength na direção em que o jogador está virado. */
+  | { kind: "push"; object: string }
   | { kind: "warp"; map: string; warp: number }
   | { kind: "connection"; map: string; x: number; y: number; facing: Facing };
+
+export type Rod = "old-rod" | "good-rod" | "super-rod";
+
+/** O que a equipe e a mochila deixam fazer no campo (golpes de campo, varas, Itemfinder). */
+export interface FieldAbilities {
+  /** Quem da equipe sabe cada golpe de campo (nome do Pokémon), já com a insígnia que libera o uso. */
+  moves: Partial<Record<FieldMove, string>>;
+  rods: Rod[];
+  items: string[];
+}
+
+export type FieldMove = "cut" | "flash" | "surf" | "strength" | "rock-smash" | "waterfall" | "fly" | "dig" | "teleport" | "sweet-scent";
 
 export interface CampaignState {
   version: 1;
@@ -94,7 +118,7 @@ export interface CampaignState {
   /** setobjectxyperm / setobjectmovementtype: posições guardadas por mapa. */
   objectPerm: Record<string, Record<string, Position>>;
   /** Estado só do mapa atual (some ao trocar de mapa). */
-  session: { objects: Record<string, Position>; hidden: string[]; shown: string[]; monPic?: { species: number; x: number; y: number }; /** setmetatile: só até sair do mapa, como no jogo. */ tiles?: TileOverrides; /** gSaveBlock1Ptr->trainerRematches: quem levantou a mão para o VS Seeker (fase da revanche). */ rematches?: Record<string, number>; /** FLAG_SYS_VS_SEEKER_CHARGING: passos desde que o VS Seeker achou revanches. */ vsCharge?: number };
+  session: { objects: Record<string, Position>; hidden: string[]; shown: string[]; monPic?: { species: number; x: number; y: number }; /** setmetatile: só até sair do mapa, como no jogo. */ tiles?: TileOverrides; /** gSaveBlock1Ptr->trainerRematches: quem levantou a mão para o VS Seeker (fase da revanche). */ rematches?: Record<string, number>; /** FLAG_SYS_VS_SEEKER_CHARGING: passos desde que o VS Seeker achou revanches. */ vsCharge?: number; /** Itens escondidos (índice do bg) que o Itemfinder já mostrou neste mapa. */ revealed?: number[] };
   respawn: string;
   /** Contadores do wild_encounter.c */
   encounter: { steps: number; buff: number; prevBehavior: number };
@@ -108,7 +132,7 @@ export interface CampaignState {
   /** Batalha em andamento iniciada pela campanha (para continuar o script ao terminar). */
   battle?: { kind: "wild" | "trainer"; early: boolean };
   /** Resultado da última batalha, gravado pelo fim da batalha. */
-  battleResult?: { victory: boolean; blackout: boolean; /** Pokémon capturado na batalha (para o apelido). */ caught?: number };
+  battleResult?: { victory: boolean; blackout: boolean; /** Pokémon capturado na batalha (para o apelido). */ caught?: number; /** B_OUTCOME_*: 1 venceu, 2 perdeu, 4 fugiu, 5 o selvagem fugiu, 7 capturou. */ outcome?: number };
   /** Último Pokémon recebido por givemon (para o apelido). */
   lastGiven?: number;
   /** Itens guardados no PC do jogador (gSaveBlock1Ptr->pcItems). */
@@ -118,6 +142,10 @@ export interface CampaignState {
   daycare?: { pokemonId: number; steps: number };
   /** Entrou num mapa: os scripts ON_FRAME dele ainda precisam rodar. */
   pendingFrameScript?: boolean;
+  /** PLAYER_AVATAR_FLAG_SURFING: em cima da água, com o Pokémon do Surf. */
+  surfing?: boolean;
+  /** gSaveBlock1Ptr->escapeWarp: onde o Escape Rope e o Dig deixam (a porta da caverna por onde entrou). */
+  escapeWarp?: { map: string; x: number; y: number };
 }
 
 /** Escondidos desde o começo do jogo em Cerulean: o Bill humano (até ajudar o Clefairy), o rival e os fofoqueiros do pós-jogo. */

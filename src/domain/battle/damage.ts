@@ -2,7 +2,7 @@ import type { MoveData } from "../gamedata.js";
 import type { PokemonType, TypeMatchup } from "../types.js";
 import { isPhysicalType, isSpecialType, type Combatant } from "./combatant.js";
 import { SPECIES } from "./data.js";
-import type { SideConditions, Weather } from "./state.js";
+import { sideOf, type SideConditions, type Weather } from "./state.js";
 
 export const STAT_STAGE_RATIOS: readonly (readonly [number, number])[] = [
   [10, 40],
@@ -71,6 +71,8 @@ export function applyStage(value: number, stage: number): number {
 }
 
 export interface BaseDamageParams {
+  /** Insígnias do jogador (campanha): Boulder +10% de Attack, Soul de Defense e Volcano dos especiais, só do lado dele. */
+  playerBadges?: boolean[];
   mudSport?: boolean;
   waterSport?: boolean;
   attacker: Combatant;
@@ -103,6 +105,13 @@ export function calculateBaseDamage(p: BaseDamageParams): number {
   const defHold = defender.hold;
 
   if (attacker.ability === "huge-power" || attacker.ability === "pure-power") attack *= 2;
+
+  // ShouldGetStatBadgeBoost: fora de batalhas link, a insígnia vale para quem está do lado do jogador
+  const badge = (index: number, who: Combatant) => Boolean(p.playerBadges?.[index]) && sideOf(who.side) === "player";
+  if (badge(0, attacker)) attack = Math.trunc((110 * attack) / 100);
+  if (badge(4, defender)) defense = Math.trunc((110 * defense) / 100);
+  if (badge(6, attacker)) spAttack = Math.trunc((110 * spAttack) / 100);
+  if (badge(6, defender)) spDefense = Math.trunc((110 * spDefense) / 100);
 
   if (atkHold.effect && TYPE_POWER_ITEMS[atkHold.effect] === type) {
     if (isPhysicalType(type)) attack = Math.trunc((attack * (atkHold.param + 100)) / 100);

@@ -23,8 +23,9 @@ import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type 
 import { mapEntry, menuRoutes, settle, travelMs, type Route } from "./engine.js";
 import { cameraFor, composeOverworld, onScreen, renderOverworld, shortLabel, type MapLabel } from "./render.js";
 import { isHmMove } from "../../domain/evolution/index.js";
-import { formatText, moveId, snapshot, type FieldParty, type ScriptHost } from "./script.js";
-import { newGame, upgradeState, type CampaignState, type SceneFrame } from "./state.js";
+import { formatText, isDark, moveId, snapshot, type FieldParty, type ScriptHost } from "./script.js";
+import { newGame, upgradeState, type CampaignState, type FieldAbilities, type FieldMove, type SceneFrame } from "./state.js";
+import { FIELD_MOVE_BADGES, fieldActions, flyDestinations } from "./field.js";
 import { needsForget, tutorCheck } from "./tutor.js";
 import { loadWorld, mapLabel } from "./world.js";
 import { renderShopScreen } from "../shop-render/index.js";
@@ -105,6 +106,21 @@ export async function saveFieldParty(session: Session, field: FieldParty, rng: R
       await container.pokemon.update(owned.id, { hp: instance.hp, status: instance.status, friendship: instance.friendship });
     }
   }
+}
+
+/** Golpes de campo que a equipe sabe (com a insígnia que libera), as varas e os itens de campo da mochila. */
+export async function fieldAbilities(session: Session): Promise<FieldAbilities> {
+  const { container, userId, state } = session;
+  const party = await container.pokemon.party(userId);
+  const bag = await container.bag.get(userId);
+  const moves: FieldAbilities["moves"] = {};
+  for (const [move, badge] of Object.entries(FIELD_MOVE_BADGES) as [FieldMove, string | null][]) {
+    if (badge && !state.flags.includes(badge)) continue;
+    const mon = party.find((owned) => owned.data.moves.some((slot) => slot.move === move));
+    if (mon) moves[move] = pokemonName(container, mon.data);
+  }
+  const has = (item: string) => (bag[item] ?? 0) > 0;
+  return { moves, rods: (["old-rod", "good-rod", "super-rod"] as const).filter(has), items: ["vs-seeker", "itemfinder", "escape-rope"].filter(has) };
 }
 
 export const REPELS = new Set(["repel", "super-repel", "max-repel"]);
@@ -259,8 +275,12 @@ const money = (value: number) => "₽" + value.toLocaleString("pt-BR");
 
 /** As opções do menu: o que aparece na tela agora e andar para ver o resto. */
 export async function visibleRoutes(session: Session): Promise<Route[]> {
+  session.host.abilities = await fieldAbilities(session);
   const camera = await cameraFor(session.host.world, { map: session.state.map, player: session.state.player });
-  return menuRoutes(session.host, (x, y) => onScreen(camera, x, y));
+  // caverna escura: só dá para ver (e escolher) o que está a dois blocos do jogador
+  const dark = isDark(session.host.world.maps[session.state.map]!, session.state);
+  const { x: px, y: py } = session.state.player;
+  return menuRoutes(session.host, (x, y) => onScreen(camera, x, y) && (!dark || Math.abs(x - px) + Math.abs(y - py) <= 2));
 }
 
 function sameScene(a: SceneFrame, b: SceneFrame): boolean {
@@ -378,7 +398,8 @@ function button(userId: string, label: string, args: (string | number)[], style 
 /** Etiquetas do mapa: cada coisa do menu de destinos no bloco onde ela está. */
 export function routeLabels(routes: Route[]): MapLabel[] {
   return routes.flatMap(({ destination }) => {
-    if (!destination.targets.length) return [];
+    // pescar vale para toda a água da tela: sem etiqueta em cada bloco
+    if (!destination.targets.length || destination.key.startsWith("fish:")) return [];
     const text = shortLabel(destination.label);
     const tall = destination.key.startsWith("o:") && !destination.label.startsWith("Ver: ");
     const targets = destination.key.startsWith("c:") || destination.key.startsWith("w:") ? [destination.targets[Math.floor(destination.targets.length / 2)]!] : destination.targets;
@@ -470,6 +491,8 @@ export interface ScreenOptions {
   mart?: { mode: "buy" | "sell"; item?: string };
   /** Tela do PC: caixa à mostra, painel da equipe aberto e o Pokémon escolhido. */
   pc?: PcView;
+  /** Fly escolhido: a lista de cidades para onde voar. */
+  fly?: boolean;
 }
 
 export interface PcView {
@@ -552,6 +575,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
         );
         break;
       case "battle":
+      case "wild":
         card.addActionRowComponents(row(button(userId, "Batalhar", ["fight"], ButtonStyle.Danger, "⚔️")));
         break;
       case "nickname": {
@@ -578,27 +602,49 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   }
   const routes = idleRoutes ?? (await visibleRoutes(session));
   const here = session.host.world.maps[state.map]!;
-  // o VS Seeker se usa no campo, como no jogo (registrado no SELECT): fica no fim do menu
-  const vsSeeker = ((await container.bag.get(userId))[VS_SEEKER_ITEM] ?? 0) > 0;
-  if (routes.length || vsSeeker) {
+  if (options.fly) {
+    const places = flyDestinations(session.host);
+    card.addTextDisplayComponents(text("🕊️ Voar para onde?"));
+    card.addActionRowComponents(row(new StringSelectMenuBuilder().setCustomId(customId(PREFIX, userId, "fly")).setPlaceholder("Escolha a cidade").addOptions(places.slice(0, 25).map((place) => ({ label: place.label, value: place.id })))));
+    card.addActionRowComponents(row(button(userId, "Cancelar", ["stay"])));
+    return v2(card, files);
+  }
+  if (routes.length) {
     card.addActionRowComponents(
       row(
         new StringSelectMenuBuilder()
           .setCustomId(customId(PREFIX, userId, "go"))
           .setPlaceholder("Para onde ir? O que fazer?")
           .addOptions(
-            ...routes.slice(0, vsSeeker ? 24 : 25).map((route) => ({
+            ...routes.slice(0, 25).map((route) => ({
               label: route.destination.label.slice(0, 100),
               value: route.destination.key.slice(0, 100),
               description: route.destination.soon ? "Em breve" : route.steps === 0 ? "Aqui do lado" : route.steps + (route.steps === 1 ? " passo" : " passos") + " · ~" + Math.max(1, Math.round(travelMs(route.steps, here, state) / 1000)) + " s",
               ...(componentEmoji(resolveEmoji(container, route.destination.emoji, "🔴")) ? { emoji: componentEmoji(resolveEmoji(container, route.destination.emoji, "🔴"))! } : {}),
             })),
-            ...(vsSeeker ? [{ label: "Usar o VS Seeker", value: VS_SEEKER_KEY, description: "Procura Treinadores na tela que querem revanche", ...(componentEmoji(resolveEmoji(container, "item:" + VS_SEEKER_ITEM, "📡")) ? { emoji: componentEmoji(resolveEmoji(container, "item:" + VS_SEEKER_ITEM, "📡"))! } : {}) }] : []),
           ),
       ),
     );
   }
-  card.addSeparatorComponents(separator()).addTextDisplayComponents(text("-# " + money(trainer.money) + " · Escolha no menu para andar, falar ou examinar. A caminhada leva tempo conforme a distância."));
+  // itens registrados e golpes de campo (o menu de equipe do jogo): VS Seeker, Itemfinder, Escape Rope, Flash, Fly...
+  const actions = fieldActions(session.host);
+  if (actions.length) {
+    card.addActionRowComponents(
+      row(
+        new StringSelectMenuBuilder()
+          .setCustomId(customId(PREFIX, userId, "field"))
+          .setPlaceholder("Usar um item ou golpe de campo…")
+          .addOptions(
+            actions.slice(0, 25).map((action) => {
+              const emoji = componentEmoji(resolveEmoji(container, action.emoji, "💿"));
+              return { label: action.label.slice(0, 100), value: action.key, description: action.description.slice(0, 100), ...(emoji ? { emoji } : {}) };
+            }),
+          ),
+      ),
+    );
+  }
+  const surfer = state.surfing ? session.host.abilities?.moves.surf : undefined;
+  card.addSeparatorComponents(separator()).addTextDisplayComponents(text("-# " + money(trainer.money) + (surfer ? " · 🌊 Surfando com " + surfer : "") + " · Escolha no menu para andar, falar ou examinar. A caminhada leva tempo conforme a distância."));
   return v2(card, files);
 }
 

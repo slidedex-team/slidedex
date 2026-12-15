@@ -1,0 +1,161 @@
+import type { Rng } from "../../domain/pokemon/types.js";
+import { mapEntry, settle, sweetScentEncounter } from "./engine.js";
+import { currentMap, formatText, hasFlag, isDark, sceneObjects, snapshot, type ScriptHost } from "./script.js";
+import type { FieldMove } from "./state.js";
+import { isOutdoors, mapLabel, type HealLocation } from "./world.js";
+
+/** Uma opção do menu de itens e golpes de campo. */
+export interface FieldAction {
+  key: string;
+  label: string;
+  description: string;
+  emoji: string;
+}
+
+/** Golpes de campo e a insígnia que libera cada um fora da batalha (FRLG). */
+export const FIELD_MOVE_BADGES: Record<FieldMove, string | null> = {
+  flash: "FLAG_BADGE01_GET",
+  cut: "FLAG_BADGE02_GET",
+  fly: "FLAG_BADGE03_GET",
+  strength: "FLAG_BADGE04_GET",
+  surf: "FLAG_BADGE05_GET",
+  "rock-smash": "FLAG_BADGE06_GET",
+  waterfall: "FLAG_BADGE07_GET",
+  dig: null,
+  teleport: null,
+  "sweet-scent": null,
+};
+
+const MOVE_NAMES: Record<FieldMove, string> = { flash: "Flash", cut: "Cut", fly: "Fly", strength: "Strength", surf: "Surf", "rock-smash": "Rock Smash", waterfall: "Waterfall", dig: "Dig", teleport: "Teleport", "sweet-scent": "Sweet Scent" };
+
+/** Itemfinder (itemfinder.c): procura num retângulo de 15 × 11 blocos em volta do jogador. */
+const ITEMFINDER_RANGE = { x: 7, y: 5 };
+
+/** Flag do mapa da região que libera o pouso do Fly (FLAG_WORLD_MAP_*): a cidade, ou o Centro na rota. */
+function flyFlag(location: HealLocation): string {
+  const place = /^MAP_ROUTE\d+$/.test(location.map) ? location.respawnMap : location.map;
+  return "FLAG_WORLD_MAP_" + place.replace(/^MAP_/, "");
+}
+
+/** Para onde o Fly leva: as cidades (e Centros de rota) já visitadas que existem no bot. */
+export function flyDestinations(host: Pick<ScriptHost, "world" | "state">): { id: string; label: string }[] {
+  return host.world.healLocations
+    .filter((location) => host.world.maps[location.map] && hasFlag(host.state, flyFlag(location)))
+    .map((location) => ({ id: location.id, label: /^MAP_ROUTE\d+$/.test(location.map) ? mapLabel(location.map) + " (Centro Pokémon)" : mapLabel(location.map) }));
+}
+
+function hiddenItemsNear(host: Pick<ScriptHost, "world" | "state">): number[] {
+  const { state } = host;
+  const map = currentMap(host);
+  const found: number[] = [];
+  map.bgs.forEach((bg, index) => {
+    if (bg.type !== "hidden_item" || (bg.flag && hasFlag(state, bg.flag))) return;
+    if (Math.abs(bg.x - state.player.x) <= ITEMFINDER_RANGE.x && Math.abs(bg.y - state.player.y) <= ITEMFINDER_RANGE.y) found.push(index);
+  });
+  return found;
+}
+
+/** O que dá para usar aqui agora: VS Seeker, Itemfinder, Escape Rope e os golpes de campo da equipe. */
+export function fieldActions(host: ScriptHost): FieldAction[] {
+  const { state, world } = host;
+  const map = currentMap(host);
+  const abilities = host.abilities;
+  const moves = abilities?.moves ?? {};
+  const items = new Set(abilities?.items ?? []);
+  const result: FieldAction[] = [];
+  const move = (name: FieldMove, description: string) => result.push({ key: "f:" + name, label: MOVE_NAMES[name] + " (" + moves[name] + ")", description, emoji: "💿" });
+  if (items.has("vs-seeker")) result.push({ key: "f:vs-seeker", label: "Usar o VS Seeker", description: "Procura Treinadores na tela que querem revanche", emoji: "item:vs-seeker" });
+  if (items.has("itemfinder")) result.push({ key: "f:itemfinder", label: "Usar o Itemfinder", description: "Procura itens escondidos aqui por perto", emoji: "item:itemfinder" });
+  const escape = map.allowEscaping && state.escapeWarp && world.maps[state.escapeWarp.map];
+  if (escape && items.has("escape-rope")) result.push({ key: "f:escape-rope", label: "Usar o Escape Rope", description: "Volta para a entrada: " + mapLabel(state.escapeWarp!.map), emoji: "item:escape-rope" });
+  if (moves.flash && isDark(map, state)) move("flash", "Ilumina a caverna escura");
+  if (moves.strength && !hasFlag(state, "FLAG_SYS_USE_STRENGTH") && sceneObjects(world, state).some((object) => object.gfx === "OBJ_EVENT_GFX_PUSHABLE_BOULDER")) move("strength", "Deixa empurrar as pedras grandes deste lugar");
+  if (moves.dig && escape) move("dig", "Cava um túnel até a entrada: " + mapLabel(state.escapeWarp!.map));
+  if (moves["sweet-scent"]) move("sweet-scent", "Atrai um Pokémon selvagem na hora");
+  if (isOutdoors(map) && !state.surfing) {
+    const home = world.healLocations.find((location) => location.id === state.respawn);
+    if (moves.teleport && home && world.maps[home.map]) move("teleport", "Volta para " + mapLabel(home.map));
+    if (moves.fly && flyDestinations(host).length) move("fly", "Voa para uma cidade já visitada");
+  }
+  return result;
+}
+
+/** Usa a opção do menu de campo. Devolve o encontro (Sweet Scent) ou pede a lista de cidades (Fly). */
+export async function useFieldAction(host: ScriptHost, key: string, rng: Rng): Promise<{ encounter?: { species: number; level: number }; fly?: boolean; notice?: string }> {
+  const { state, world } = host;
+  const action = fieldActions(host).find((entry) => entry.key === key);
+  if (!action) return { notice: "Não dá para usar isso aqui agora." };
+  const name = key.slice(2) as FieldMove | "itemfinder" | "escape-rope" | "vs-seeker";
+  const user = host.abilities?.moves[name as FieldMove];
+  const used = (move: FieldMove) => state.frames.push(snapshot(host, (user ?? host.playerName) + " usou " + MOVE_NAMES[move] + "!"));
+  switch (name) {
+    case "itemfinder": {
+      const near = hiddenItemsNear(host);
+      const under = near.find((index) => {
+        const bg = currentMap(host).bgs[index]!;
+        return bg.x === state.player.x && bg.y === state.player.y;
+      });
+      if (!near.length) {
+        state.frames.push(snapshot(host, "… … … … Nada! Sem resposta."));
+        return {};
+      }
+      const revealed = (state.session.revealed ??= []);
+      for (const index of near) if (!revealed.includes(index)) revealed.push(index);
+      state.frames.push(snapshot(host, under !== undefined ? "Oh! O Itemfinder está tremendo muito!" : "Oh! O Itemfinder está respondendo! Tem " + (near.length > 1 ? near.length + " itens enterrados" : "um item enterrado") + " por aqui!"));
+      return {};
+    }
+    case "escape-rope":
+    case "dig": {
+      const target = state.escapeWarp!;
+      if (name === "escape-rope") {
+        if (!(await host.removeItem("ITEM_ESCAPE_ROPE", 1))) return { notice: "Você não tem Escape Rope." };
+        state.frames.push(snapshot(host, host.playerName + " usou o Escape Rope!"));
+      } else used("dig");
+      await mapEntry.enterMap(host, target.map, target.x, target.y, "down");
+      await settle(host);
+      return {};
+    }
+    case "flash":
+      used("flash");
+      state.flags.push("FLAG_SYS_FLASH_ACTIVE");
+      state.frames.push(snapshot(host, "A caverna ficou iluminada!"));
+      return {};
+    case "strength":
+      used("strength");
+      state.flags.push("FLAG_SYS_USE_STRENGTH");
+      state.frames.push(snapshot(host, formatText(host, world.texts.Text_MonUsedStrengthCanMoveBoulders ?? "Agora dá para empurrar as pedras grandes!")));
+      return {};
+    case "sweet-scent": {
+      used("sweet-scent");
+      const wild = sweetScentEncounter(currentMap(host), state, rng);
+      const species = wild ? host.speciesDex(wild.species) : undefined;
+      if (!wild || !species) {
+        state.frames.push(snapshot(host, "Parece que não há nada aqui…"));
+        return {};
+      }
+      return { encounter: { species, level: wild.level } };
+    }
+    case "teleport": {
+      const home = world.healLocations.find((location) => location.id === state.respawn)!;
+      used("teleport");
+      await mapEntry.enterMap(host, home.map, home.x, home.y, "down");
+      await settle(host);
+      return {};
+    }
+    case "fly":
+      return { fly: true };
+    default:
+      return {};
+  }
+}
+
+/** Fly: pousa na frente do Centro Pokémon da cidade escolhida. */
+export async function flyTo(host: ScriptHost, id: string): Promise<string | undefined> {
+  const location = host.world.healLocations.find((entry) => entry.id === id);
+  if (!location || !flyDestinations(host).some((entry) => entry.id === id)) return "Não dá para voar para lá.";
+  if (!host.abilities?.moves.fly || !isOutdoors(currentMap(host))) return "Não dá para usar o Fly aqui.";
+  host.state.frames.push(snapshot(host, host.abilities.moves.fly + " usou Fly!"));
+  await mapEntry.enterMap(host, location.map, location.x, location.y, "down");
+  await settle(host);
+  return undefined;
+}

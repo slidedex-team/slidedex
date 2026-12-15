@@ -1,0 +1,162 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { Rng } from "../../domain/pokemon/types.js";
+import { arrive, encounterStep, fishBite, mapEntry, reachable, search, walk } from "./engine.js";
+import { fieldActions, flyDestinations, flyTo, useFieldAction } from "./field.js";
+import { snapshot, type ScriptHost } from "./script.js";
+import { newGame, type FieldAbilities } from "./state.js";
+import { cellAt, cellCollision, isSurfable, loadWorld, type World } from "./world.js";
+
+const never: Rng = { next32: () => 0xffffffff - 1 } as Rng;
+const zero: Rng = { next32: () => 0 } as Rng;
+
+function fakeHost(abilities: FieldAbilities = { moves: {}, rods: [], items: [] }, world: World = loadWorld()) {
+  const bag = new Map<string, number>();
+  const host: ScriptHost = {
+    world,
+    state: newGame(),
+    playerName: "Ash",
+    rivalName: "Blue",
+    female: false,
+    abilities,
+    itemName: (constant) => constant.replace(/^ITEM_/, ""),
+    speciesDex: (constant) => ({ SPECIES_MAGIKARP: 129, SPECIES_TENTACOOL: 72, SPECIES_PIDGEY: 16, SPECIES_RATTATA: 19 })[constant],
+    speciesName: () => "?",
+    async addItem(constant, quantity) {
+      bag.set(constant, (bag.get(constant) ?? 0) + quantity);
+      return true;
+    },
+    async removeItem(constant, quantity) {
+      const have = bag.get(constant) ?? 0;
+      if (have < quantity) return false;
+      bag.set(constant, have - quantity);
+      return true;
+    },
+    async hasItem(constant, quantity) {
+      return (bag.get(constant) ?? 0) >= quantity;
+    },
+    money: async () => 3000,
+    spendMoney: async () => true,
+    party: async () => [],
+    async tradeMon() {},
+    giveMon: async () => 1,
+    async heal() {},
+    pokedex: async () => ({ seen: 0, caught: 0 }),
+  };
+  return { host, bag };
+}
+
+function place(host: ScriptHost, map: string, x: number, y: number, facing: "up" | "down" | "left" | "right" = "down") {
+  host.state.map = map;
+  host.state.player = { x, y, facing, elevation: 3 };
+  host.state.session = { objects: {}, hidden: [], shown: [] };
+}
+
+test("Surf: sem o golpe a água bloqueia; com ele o jogador entra na água e encontra Pokémon da água", () => {
+  // Vermilion City: a margem em (8, 7) e o mar em (7, 7)
+  const { host } = fakeHost();
+  place(host, "MAP_VERMILION_CITY", 8, 7, "left");
+  assert.equal(search(host).dist.has("7,7"), false, "sem Surf não entra no mar");
+  host.abilities = { moves: { surf: "Lapras" }, rods: [], items: [] };
+  const found = search(host);
+  assert.equal(found.dist.has("7,7"), true, "com Surf entra no mar");
+  // surfando, o encontro vem da tabela da água (Tentacool em Vermilion)
+  const map = host.world.maps.MAP_VERMILION_CITY!;
+  const water = cellAt(map, 7, 7)!;
+  host.state.surfing = true;
+  assert.equal(encounterStep(map, water, host.state, zero)?.species, "SPECIES_TENTACOOL");
+  assert.ok(snapshot(host, "").avatar === "surf", "o jogador aparece na prancha");
+});
+
+test("pesca: metade das vezes nem belisca; a Old Rod tira Magikarp da tabela de Vermilion", () => {
+  const map = loadWorld().maps.MAP_VERMILION_CITY!;
+  assert.deepEqual(fishBite(map, "old-rod", zero), { species: "SPECIES_MAGIKARP", level: 5 });
+  assert.equal(fishBite(map, "old-rod", { next32: () => 1 } as Rng), null);
+  const { host } = fakeHost({ moves: {}, rods: ["old-rod"], items: [] });
+  place(host, "MAP_VERMILION_CITY", 8, 7, "left");
+  const routes = reachable(host);
+  const fishing = routes.find((route) => route.destination.key === "fish:old-rod");
+  assert.ok(fishing, "pescar aparece no menu com a vara na mochila");
+  assert.equal(fishing.steps, 0, "já está na margem");
+});
+
+test("Itemfinder: mostra o item escondido por perto e examinar o bloco dá o item uma vez só", async () => {
+  const { host, bag } = fakeHost({ moves: {}, rods: [], items: ["itemfinder"] });
+  const forest = host.world.maps.MAP_VIRIDIAN_FOREST!;
+  const bg = forest.bgs.find((entry) => entry.type === "hidden_item" && entry.item === "ITEM_POTION")!;
+  const spot = [[0, 1], [1, 0], [0, -1], [-1, 0]].map(([dx, dy]) => ({ x: bg.x + dx!, y: bg.y + dy! })).find(({ x, y }) => {
+    const cell = cellAt(forest, x, y);
+    return cell !== undefined && !cellCollision(cell);
+  })!;
+  place(host, "MAP_VIRIDIAN_FOREST", spot.x, spot.y);
+  assert.ok(!reachable(host).some((route) => route.destination.key.startsWith("h:")), "escondido antes do Itemfinder");
+  await useFieldAction(host, "f:itemfinder", zero);
+  assert.match(host.state.frames.at(-1)!.text, /Itemfinder está respondendo/);
+  host.state.frames = [];
+  const route = reachable(host).find((entry) => entry.destination.key === "h:" + forest.bgs.indexOf(bg));
+  assert.ok(route, "o item aparece no menu");
+  await arrive(host, walk(host, route, never).arrival);
+  assert.equal(bag.get("ITEM_POTION"), 1);
+  assert.ok(host.state.flags.includes(bg.flag!));
+  assert.ok(!reachable(host).some((entry) => entry.destination.key === "h:" + forest.bgs.indexOf(bg)), "não aparece de novo");
+});
+
+test("Escape Rope: entrando no Mt. Moon pela Route 4, a corda leva de volta para a porta", async () => {
+  const { host, bag } = fakeHost({ moves: {}, rods: [], items: ["escape-rope"] });
+  bag.set("ITEM_ESCAPE_ROPE", 1);
+  place(host, "MAP_ROUTE4", 19, 6, "up");
+  const route = reachable(host).find((entry) => /^Entrar: Mt\. Moon$/.test(entry.destination.label))!;
+  await arrive(host, walk(host, route, never).arrival);
+  assert.equal(host.state.map, "MAP_MT_MOON_1F");
+  assert.deepEqual(host.state.escapeWarp, { map: "MAP_ROUTE4", x: 19, y: 6 });
+  assert.ok(fieldActions(host).some((action) => action.key === "f:escape-rope"));
+  await useFieldAction(host, "f:escape-rope", zero);
+  assert.equal(host.state.map, "MAP_ROUTE4");
+  assert.deepEqual([host.state.player.x, host.state.player.y], [19, 6]);
+  assert.equal(bag.get("ITEM_ESCAPE_ROPE"), 0);
+});
+
+test("Teleport e Fly: voltam para o último Centro e voam para cidades já visitadas", async () => {
+  const { host } = fakeHost({ moves: { teleport: "Abra", fly: "Pidgeotto" }, rods: [], items: [] });
+  place(host, "MAP_ROUTE3", 10, 10);
+  host.state.respawn = "HEAL_LOCATION_PEWTER_CITY";
+  host.state.flags.push("FLAG_WORLD_MAP_PEWTER_CITY", "FLAG_WORLD_MAP_VIRIDIAN_CITY");
+  assert.deepEqual(flyDestinations(host).map((entry) => entry.id), ["HEAL_LOCATION_VIRIDIAN_CITY", "HEAL_LOCATION_PEWTER_CITY"]);
+  await useFieldAction(host, "f:teleport", zero);
+  assert.deepEqual([host.state.map, host.state.player.x, host.state.player.y], ["MAP_PEWTER_CITY", 17, 26]);
+  assert.equal(await flyTo(host, "HEAL_LOCATION_VIRIDIAN_CITY"), undefined);
+  assert.deepEqual([host.state.map, host.state.player.x, host.state.player.y], ["MAP_VIRIDIAN_CITY", 26, 27]);
+  assert.match(String(await flyTo(host, "HEAL_LOCATION_CERULEAN_CITY")), /Não dá/);
+});
+
+test("Strength: depois de usar, a pedra grande anda um bloco para onde o jogador empurra", async () => {
+  const base = loadWorld();
+  const route = base.maps.MAP_ROUTE1!;
+  // uma pedra de mentira no meio do caminho da Route 1
+  let spot = { x: 0, y: 0 };
+  for (let y = 10; y < route.height - 2 && !spot.x; y++) {
+    for (let x = 2; x < route.width - 2; x++) {
+      const free = [0, 1, 2].every((dx) => {
+        const cell = cellAt(route, x + dx, y)!;
+        return !cellCollision(cell) && !isSurfable(base, cell) && ((cell >> 14) & 0xf) === 3;
+      });
+      if (free) {
+        spot = { x: x + 1, y };
+        break;
+      }
+    }
+  }
+  const boulder = { id: "boulder", gfx: "OBJ_EVENT_GFX_PUSHABLE_BOULDER", x: spot.x, y: spot.y, elevation: 3, movement: "MOVEMENT_TYPE_NONE", script: "EventScript_StrengthBoulder", flag: null };
+  const world: World = { ...base, maps: { ...base.maps, MAP_ROUTE1: { ...route, objects: [...route.objects, boulder] } } };
+  const { host } = fakeHost({ moves: { strength: "Machop" }, rods: [], items: [] }, world);
+  host.state.flags.push("FLAG_BADGE04_GET");
+  place(host, "MAP_ROUTE1", spot.x - 1, spot.y, "right");
+  assert.ok(fieldActions(host).some((action) => action.key === "f:strength"));
+  await useFieldAction(host, "f:strength", zero);
+  const push = reachable(host).find((entry) => entry.destination.key === "push:boulder:right");
+  assert.ok(push, "empurrar para o leste aparece no menu");
+  await arrive(host, walk(host, push, never).arrival);
+  assert.deepEqual([host.state.session.objects.boulder?.x, host.state.session.objects.boulder?.y], [spot.x + 1, spot.y]);
+  await mapEntry.enterMap(host, "MAP_ROUTE1", spot.x - 1, spot.y, "right");
+  assert.ok(!host.state.flags.includes("FLAG_SYS_USE_STRENGTH"), "o Strength acaba ao trocar de mapa");
+});

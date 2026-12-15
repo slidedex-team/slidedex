@@ -14,6 +14,7 @@ import { damageSubstitute, hasSubstitute, recordMoveDamage } from "./battlemon.j
 import { absorbedByAbility } from "./abilities.js";
 import { accuracyDefender, afterTargetFainted, chargeMultiplier, semiInvulnerableAccuracy, typeChartFor } from "./effects/multiturn-state.js";
 import { sideOf } from "./state.js";
+import { playerBadgesOf } from "./obedience.js";
 import type { BattlerId, FieldEvent } from "./types.js";
 
 export interface MoveResultFlags {
@@ -211,7 +212,9 @@ export class MoveContext {
   }
 
   baseDamage(attacker: Combatant, defender: Combatant, power: number, type: PokemonType, critical: boolean): number {
+    const playerBadges = playerBadgesOf(this.core);
     return calculateBaseDamage({
+      ...(playerBadges ? { playerBadges } : {}),
       attacker,
       defender,
       power,

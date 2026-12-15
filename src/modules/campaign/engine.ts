@@ -1,5 +1,7 @@
 import type { Rng } from "../../domain/pokemon/types.js";
+import { cryptoRng } from "../../domain/pokemon/rng.js";
 import {
+  biking,
   continueScript,
   currentMap,
   facingBetween,
@@ -24,7 +26,8 @@ import {
 import { DIR_VALUES, type Arrival, type CampaignState, type Facing, type Speaker } from "./state.js";
 import type { FieldMon, FieldParty } from "./script.js";
 import { vsSeekerStep } from "./vsSeeker.js";
-import { caveLadder, cellAt, cellBehavior, cellCollision, cellElevation, cellEncounter, liveCell, mapLabel, type World, type WorldMap } from "./world.js";
+import { caveLadder, cellAt, cellBehavior, cellCollision, cellElevation, cellEncounter, isOutdoors, isSurfable, liveCell, mapLabel, type EncounterTable, type World, type WorldMap } from "./world.js";
+import type { FieldAbilities, Rod } from "./state.js";
 
 const FACINGS: Facing[] = ["down", "up", "left", "right"];
 const JUMPS: Record<string, Facing> = { MB_JUMP_SOUTH: "down", MB_JUMP_NORTH: "up", MB_JUMP_WEST: "left", MB_JUMP_EAST: "right" };
@@ -34,8 +37,10 @@ export function stepMs(map: WorldMap, state?: CampaignState): number {
   if (map.type === "MAP_TYPE_INDOOR") return 200;
   const base = map.type === "MAP_TYPE_ROUTE" ? 400 : 300;
   // de Bicycle ao ar livre é mais rápido que correndo (em cavernas e túneis o jogador segue a pé)
-  if (state && hasFlag(state, "FLAG_GOT_BICYCLE") && map.type !== "MAP_TYPE_UNDERGROUND") return base / 4;
-  return state && hasFlag(state, "FLAG_SYS_B_DASH") ? base / 2 : base;
+  if (state && biking(map, state)) return base / 4;
+  // surfando o Pokémon nada na velocidade de quem corre
+  if (state?.surfing) return base / 2;
+  return state && hasFlag(state, "FLAG_SYS_B_DASH") && map.allowRunning !== false ? base / 2 : base;
 }
 
 /** Nenhuma caminhada passa disso, por mais longa que seja a rota. */
@@ -84,7 +89,8 @@ export const mapEntry: MapEntry = {
     if (!map) return;
     state.map = mapId;
     for (const name of Object.keys(state.vars)) if (/^VAR_TEMP_/.test(name)) delete state.vars[name];
-    state.flags = state.flags.filter((flag) => !/^FLAG_TEMP_/.test(flag));
+    // ClearTempFieldEventData: Strength e Flash valem só no mapa em que foram usados
+    state.flags = state.flags.filter((flag) => !/^FLAG_TEMP_/.test(flag) && flag !== "FLAG_SYS_USE_STRENGTH" && flag !== "FLAG_SYS_FLASH_ACTIVE");
     state.session = { objects: {}, hidden: [], shown: [] };
     // como o LoadObjEventTemplatesFromHeader: setobjectxyperm só vale até sair do mapa
     delete state.objectPerm[mapId];
@@ -94,6 +100,9 @@ export const mapEntry: MapEntry = {
     if (cell !== undefined && cellBehavior(cell) === world.behaviors.MB_WARP_DOOR) position = { x, y: y + 1, facing: "down" };
     const landed = cellAt(map, position.x, position.y);
     const elevation = landed === undefined ? 3 : cellElevation(landed);
+    // atravessando para outra rota pela água o jogador continua surfando
+    if (landed !== undefined && state.surfing && isSurfable(world, landed)) state.surfing = true;
+    else delete state.surfing;
     state.player = { ...position, elevation: elevation === 0 || elevation === 15 ? 3 : elevation };
     state.pendingFrameScript = true;
     const transition = mapScript(world, map, "MAP_SCRIPT_ON_TRANSITION");
@@ -123,7 +132,12 @@ export interface Node {
   x: number;
   y: number;
   z: number;
+  /** Em cima da água (surfando) neste bloco. */
+  water?: boolean;
 }
+
+/** O que o caminho precisa saber além do mapa: o que o jogador pode usar (Surf, Waterfall). */
+type Walker = { world: World; state: CampaignState; abilities?: FieldAbilities };
 
 interface Goal {
   x: number;
@@ -154,7 +168,7 @@ export interface Route {
   steps: number;
 }
 
-function blockedByObject(host: { world: World; state: CampaignState }, x: number, y: number): boolean {
+function blockedByObject(host: Walker, x: number, y: number): boolean {
   return sceneObjects(host.world, host.state).some((object) => {
     if (object.x === x && object.y === y) return true;
     // o velhinho deitado ocupa dois blocos
@@ -170,12 +184,47 @@ function isWarp(map: WorldMap, x: number, y: number): boolean {
   return map.warps.some((warp) => warp.x === x && warp.y === y);
 }
 
-/** Próximo bloco andando nessa direção (pula o degrau na direção certa), ou null se não dá. */
-function move(host: { world: World; state: CampaignState }, map: WorldMap, from: Node, facing: Facing): { node: Node; cost: number } | null {
+/**
+ * Próximo bloco andando nessa direção (pula o degrau na direção certa), ou null se não dá. Na água só com Surf
+ * (CheckForPlayerAvatarCollision): da margem para a água o Pokémon entra surfando, da água para a terra o jogador desce,
+ * e a cachoeira só se sobe com Waterfall.
+ */
+function move(host: Walker, map: WorldMap, from: Node, facing: Facing): { node: Node; cost: number } | null {
   const target = step(from, facing);
   const tiles = host.state.map === map.id ? host.state.session.tiles : undefined;
   const cell = liveCell(map, tiles, target.x, target.y);
   if (cell === undefined) return null;
+  const water = isSurfable(host.world, cell);
+  if (water || from.water) {
+    if (blockedByObject(host, target.x, target.y)) return null;
+    if (water) {
+      if (!from.water && !host.abilities?.moves.surf) return null;
+      if (!from.water && (cellCollision(cell) || isWarp(map, target.x, target.y))) return null;
+      // MB_WATERFALL: só subindo, com Waterfall, e o jogador vai até o topo
+      if (cellBehavior(cell) === host.world.behaviors.MB_WATERFALL) {
+        if (facing !== "up" || !host.abilities?.moves.waterfall) return null;
+        let top = target;
+        let climbed = 1;
+        for (;;) {
+          const above = step(top, "up");
+          const next = cellAt(map, above.x, above.y);
+          if (next === undefined || cellBehavior(next) !== host.world.behaviors.MB_WATERFALL) break;
+          top = above;
+          climbed++;
+        }
+        const land = step(top, "up");
+        const landCell = cellAt(map, land.x, land.y);
+        if (landCell === undefined || !isSurfable(host.world, landCell)) return null;
+        return { node: { ...land, z: from.z, water: true }, cost: climbed + 1 };
+      }
+      if (from.water && cellCollision(cell) && !isSurfable(host.world, cell)) return null;
+      return { node: { ...target, z: from.z, water: true }, cost: 1 };
+    }
+    // descendo da água: a margem não pode ter colisão nem gente
+    if (cellCollision(cell) && !isWarp(map, target.x, target.y)) return null;
+    const z = cellElevation(cell);
+    return { node: { ...target, z: z === 0 || z === 15 ? 3 : z }, cost: 1 };
+  }
   const jump = JUMPS[Object.entries(host.world.behaviors).find(([, value]) => value === cellBehavior(cell))?.[0] ?? ""];
   if (jump) {
     if (jump !== facing) return null;
@@ -198,15 +247,15 @@ const reachCache = new Map<string, Map<string, number>>();
  * Quantos blocos do mapa vizinho dá para alcançar entrando por (x, y): na Route 5, a faixa do meio (com o Day-Care)
  * só é alcançada vindo de Cerulean por cima, porque os degraus só descem.
  */
-function connectionReach(host: { world: World; state: CampaignState }, target: WorldMap, x: number, y: number): number {
+function connectionReach(host: Walker, target: WorldMap, x: number, y: number): number {
   let cache = reachCache.get(target.id);
   if (!cache) reachCache.set(target.id, (cache = new Map()));
-  const key = x + "," + y;
+  const key = x + "," + y + (host.abilities?.moves.surf ? ":s" : "") + (host.abilities?.moves.waterfall ? "w" : "");
   const known = cache.get(key);
   if (known !== undefined) return known;
   const cell = cellAt(target, x, y);
-  const there = { world: host.world, state: { ...host.state, map: target.id, player: { ...host.state.player, x, y } } };
-  const start: Node = { x, y, z: cell === undefined ? 0 : cellElevation(cell) };
+  const there = { world: host.world, state: { ...host.state, map: target.id, player: { ...host.state.player, x, y } }, ...(host.abilities ? { abilities: host.abilities } : {}) };
+  const start: Node = { x, y, z: cell === undefined ? 0 : cellElevation(cell), ...(cell !== undefined && isSurfable(host.world, cell) ? { water: true } : {}) };
   const seen = new Set([keyOf(start)]);
   const queue = [start];
   while (queue.length) {
@@ -231,9 +280,9 @@ interface Search {
 
 const keyOf = (node: { x: number; y: number }) => node.x + "," + node.y;
 
-function search(host: { world: World; state: CampaignState }): Search {
+export function search(host: Walker): Search {
   const map = currentMap(host);
-  const start: Node = { x: host.state.player.x, y: host.state.player.y, z: host.state.player.elevation };
+  const start: Node = { x: host.state.player.x, y: host.state.player.y, z: host.state.player.elevation, ...(host.state.surfing ? { water: true } : {}) };
   const dist = new Map<string, number>([[keyOf(start), 0]]);
   const prev = new Map<string, string>();
   const nodes = new Map<string, Node>([[keyOf(start), start]]);
@@ -283,6 +332,8 @@ const GFX_LABELS: Record<string, [string, string]> = {
   OBJ_EVENT_GFX_ITEM_BALL: ["Item no chão", "item:poke-ball"],
   OBJ_EVENT_GFX_POKEDEX: ["Pokédex", "📕"],
   OBJ_EVENT_GFX_CUT_TREE: ["Arvorezinha", "🌳"],
+  OBJ_EVENT_GFX_PUSHABLE_BOULDER: ["Pedra grande", "🪨"],
+  OBJ_EVENT_GFX_ROCK_SMASH_ROCK: ["Pedra rachada", "🪨"],
   OBJ_EVENT_GFX_BUG_CATCHER: ["Caçador de Insetos", "🐛"],
   OBJ_EVENT_GFX_CAMPER: ["Campista", "🏕️"],
   OBJ_EVENT_GFX_BROCK: ["Brock", "🪨"],
@@ -418,7 +469,7 @@ export function signOf(script: string): Speaker {
 const DIRECTION_LABELS: Record<string, string> = { up: "norte", down: "sul", left: "oeste", right: "leste" };
 
 /** Tudo o que dá para fazer no mapa atual: falar, examinar, entrar e sair. */
-export function destinations(host: { world: World; state: CampaignState; rivalName: string }): Destination[] {
+export function destinations(host: Walker & { rivalName: string }): Destination[] {
   const { world, state } = host;
   const map = currentMap(host);
   const result: Destination[] = [];
@@ -442,7 +493,7 @@ export function destinations(host: { world: World; state: CampaignState; rivalNa
       continue;
     }
     const [label, emoji] = object.gfx === "OBJ_EVENT_GFX_BLUE" ? [host.rivalName, "🧑"] : /_BALL$/.test(object.id) && map.id === "MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB" ? ["Poké Ball na mesa", "item:poke-ball"] : (OBJECT_LABELS[object.id] ?? GFX_LABELS[object.gfx] ?? ["Pessoa", "🧑"]);
-    const verb = /ITEM_BALL|POKEDEX|TOWN_MAP|CUT_TREE|FOSSIL|CLIPBOARD/.test(object.gfx) ? "Ver: " : "Falar com ";
+    const verb = /ITEM_BALL|POKEDEX|TOWN_MAP|CUT_TREE|FOSSIL|CLIPBOARD|BOULDER|ROCK_SMASH/.test(object.gfx) ? "Ver: " : "Falar com ";
     const rematch = state.session.rematches?.[object.id] ? " ‼️" : "";
     const destination: Destination = { key: "o:" + object.id, label: verb + label + rematch, emoji, goals, x: object.x, targets: [{ x: object.x, y: object.y }] };
     scripted.set(template.script, destination);
@@ -477,6 +528,7 @@ export function destinations(host: { world: World; state: CampaignState; rivalNa
     pcGoals.push({ x, y: y + 1, facing: "up", arrival: { kind: "pc" } });
   });
   if (pcGoals.length) result.push({ key: "pc", label: "Usar o PC", emoji: "💻", goals: pcGoals, targets: pcGoals.map((goal) => ({ x: goal.x, y: goal.y - 1 })) });
+  result.push(...hiddenItemDestinations(host, map), ...fishingDestinations(host, map), ...boulderDestinations(host, map, objects));
   const warpGroups = new Map<string, Goal[]>();
   map.warps.forEach((warp) => {
     // passagens lado a lado para o mesmo mapa (a prancha do S.S. Anne) viram um destino só
@@ -517,6 +569,72 @@ export function destinations(host: { world: World; state: CampaignState; rivalNa
     result.push({ key: "c:" + connection.map, label: "Ir para " + mapLabel(connection.map) + " (" + DIRECTION_LABELS[facing] + ")", emoji: "🧭", goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(target ? {} : { soon: true }) });
   }
   return result;
+}
+
+/** Itens escondidos que o Itemfinder mostrou: examinar o bloco (ou ficar em cima, os "underfoot"). */
+function hiddenItemDestinations(host: Walker, map: WorldMap): Destination[] {
+  const revealed = host.state.session.revealed ?? [];
+  const result: Destination[] = [];
+  map.bgs.forEach((bg, index) => {
+    if (bg.type !== "hidden_item" || !revealed.includes(index) || (bg.flag && hasFlag(host.state, bg.flag))) return;
+    const arrival: Arrival = { kind: "hidden", index };
+    const goals: Goal[] = bg.underfoot ? [{ x: bg.x, y: bg.y, facing: host.state.player.facing, arrival }] : FACINGS.map((facing) => ({ ...step(bg, opposite(facing)), facing, arrival }));
+    result.push({ key: "h:" + index, label: "Ver: Item escondido", emoji: "item:itemfinder", goals, x: bg.x, targets: [{ x: bg.x, y: bg.y }] });
+  });
+  return result;
+}
+
+const RODS: Rod[] = ["old-rod", "good-rod", "super-rod"];
+const ROD_LABELS: Record<Rod, string> = { "old-rod": "Old Rod", "good-rod": "Good Rod", "super-rod": "Super Rod" };
+
+/** Pescar: na margem virado para a água (ou surfando, para a água à frente), com cada vara da mochila. */
+function fishingDestinations(host: Walker, map: WorldMap): Destination[] {
+  const rods = RODS.filter((rod) => host.abilities?.rods.includes(rod));
+  if (!rods.length) return [];
+  const goals: Omit<Goal, "arrival">[] = [];
+  const targets: { x: number; y: number }[] = [];
+  const water = (x: number, y: number) => {
+    const cell = cellAt(map, x, y);
+    return cell !== undefined && isSurfable(host.world, cell) && cellBehavior(cell) !== host.world.behaviors.MB_WATERFALL;
+  };
+  for (let y = 0; y < map.height; y++) {
+    for (let x = 0; x < map.width; x++) {
+      if (!water(x, y)) continue;
+      for (const facing of FACINGS) {
+        const stand = step({ x, y }, opposite(facing));
+        const here = stand.x === host.state.player.x && stand.y === host.state.player.y;
+        // da margem; surfando, só dali mesmo de onde o jogador está
+        if (water(stand.x, stand.y) ? !(here && host.state.surfing) : false) continue;
+        goals.push({ ...stand, facing });
+        targets.push({ x, y });
+      }
+    }
+  }
+  if (!goals.length) return [];
+  return rods.map((rod) => ({ key: "fish:" + rod, label: "Pescar com a " + ROD_LABELS[rod], emoji: "item:" + rod, goals: goals.map((goal) => ({ ...goal, arrival: { kind: "fish", rod } })), targets }));
+}
+
+/** Strength ativo: empurrar cada pedra grande da tela para um dos lados, ficando atrás dela. */
+function boulderDestinations(host: Walker, map: WorldMap, objects: ReturnType<typeof sceneObjects>): Destination[] {
+  if (!hasFlag(host.state, "FLAG_SYS_USE_STRENGTH")) return [];
+  const result: Destination[] = [];
+  for (const object of objects) {
+    if (object.gfx !== "OBJ_EVENT_GFX_PUSHABLE_BOULDER") continue;
+    for (const facing of FACINGS) {
+      if (!boulderTarget(host, map, object, facing)) continue;
+      result.push({ key: "push:" + object.id + ":" + facing, label: "Empurrar a pedra para o " + DIRECTION_LABELS[facing], emoji: "🪨", goals: [{ ...step(object, opposite(facing)), facing, arrival: { kind: "push", object: object.id } }], x: object.x, targets: [{ x: object.x, y: object.y }] });
+    }
+  }
+  return result;
+}
+
+/** Onde a pedra para empurrada nessa direção (o bloco à frente precisa estar livre), ou null. */
+function boulderTarget(host: Walker, map: WorldMap, boulder: { x: number; y: number }, facing: Facing): { x: number; y: number } | null {
+  const target = step(boulder, facing);
+  const cell = liveCell(map, host.state.map === map.id ? host.state.session.tiles : undefined, target.x, target.y);
+  if (cell === undefined || cellCollision(cell) || isSurfable(host.world, cell) || isWarp(map, target.x, target.y)) return null;
+  if (blockedByObject(host, target.x, target.y) || (target.x === host.state.player.x && target.y === host.state.player.y)) return null;
+  return target;
 }
 
 const SHIP_FLOORS: Record<string, number> = { EXTERIOR: 1, KITCHEN: 1, CAPTAINS_OFFICE: 2, DECK: 3 };
@@ -650,6 +768,38 @@ export function reachable(host: { world: World; state: CampaignState; rivalName:
 }
 
 const LAND_SLOTS = [20, 40, 50, 60, 70, 80, 85, 90, 94, 98, 99, 100];
+/** ChooseWildMonIndex_WaterRock: 60/30/5/4/1. */
+const WATER_SLOTS = [60, 90, 95, 99, 100];
+/** ChooseWildMonIndex_Fishing: Old Rod 70/30, Good Rod 60/20/20, Super Rod 40/40/15/4/1 (espaços 0-1, 2-4, 5-9). */
+const ROD_SLOTS: Record<Rod, { first: number; limits: number[] }> = {
+  "old-rod": { first: 0, limits: [70, 100] },
+  "good-rod": { first: 2, limits: [60, 80, 100] },
+  "super-rod": { first: 5, limits: [40, 80, 95, 99, 100] },
+};
+
+function rollSlot(table: EncounterTable, limits: number[], first: number, rng: Rng): { species: string; level: number } {
+  const random = (n: number) => rng.next32() % n;
+  const roll = random(100);
+  const slot = table.mons[first + Math.max(0, limits.findIndex((limit) => roll < limit))] ?? table.mons[first] ?? table.mons[0]!;
+  return { species: slot.species, level: slot.min + random(slot.max - slot.min + 1) };
+}
+
+/** Pescar (Task_Fishing): metade das vezes nem belisca; senão o Pokémon da tabela da vara. */
+export function fishBite(map: WorldMap, rod: Rod, rng: Rng): { species: string; level: number } | null {
+  const table = map.encounters?.fishing;
+  if (!table || rng.next32() & 1) return null;
+  const { first, limits } = ROD_SLOTS[rod];
+  return rollSlot(table, limits, first, rng);
+}
+
+/** SweetScentWildEncounter: no mato (ou na água, surfando) o encontro vem na hora, sem a chance do passo. */
+export function sweetScentEncounter(map: WorldMap, state: CampaignState, rng: Rng): { species: string; level: number } | null {
+  const cell = cellAt(map, state.player.x, state.player.y);
+  if (cell === undefined) return null;
+  if (state.surfing && cellEncounter(cell) === 2 && map.encounters?.water) return rollSlot(map.encounters.water, WATER_SLOTS, 0, rng);
+  if (!state.surfing && cellEncounter(cell) === 1 && map.encounters?.land) return rollSlot(map.encounters.land, LAND_SLOTS, 0, rng);
+  return null;
+}
 
 /** O que a equipe muda nos encontros: o primeiro da equipe (habilidade e item) e o nível que o Repel usa. */
 export interface EncounterMods {
@@ -675,9 +825,11 @@ function abilityMod(mods?: EncounterMods): 0 | 1 | 2 {
 export function encounterStep(map: WorldMap, cell: number, state: CampaignState, rng: Rng, mods?: EncounterMods): { species: string; level: number } | null {
   const behavior = cellBehavior(cell);
   const random = (n: number) => rng.next32() % n;
-  const land = map.encounters?.land;
+  // surfando valem os encontros da água (blocos com tipo de encontro 2), andando os do mato
+  const surfing = Boolean(state.surfing);
+  const land = surfing ? map.encounters?.water : map.encounters?.land;
   const counters = state.encounter;
-  if (cellEncounter(cell) !== 1 || !land) {
+  if (cellEncounter(cell) !== (surfing ? 2 : 1) || !land) {
     counters.prevBehavior = behavior;
     return null;
   }
@@ -722,7 +874,8 @@ export function encounterStep(map: WorldMap, cell: number, state: CampaignState,
   else if (ability === 2) rate *= 2;
   if (random(1600) >= Math.min(1600, rate)) return missed();
   const roll = random(100);
-  const slot = land.mons[LAND_SLOTS.findIndex((limit) => roll < limit)] ?? land.mons[0]!;
+  const slots = surfing ? WATER_SLOTS : LAND_SLOTS;
+  const slot = land.mons[slots.findIndex((limit) => roll < limit)] ?? land.mons[0]!;
   const level = slot.min + random(slot.max - slot.min + 1);
   // IsWildLevelAllowedByRepel: o Repel só deixa passar quem tem nível igual ou maior que o primeiro da equipe
   if (repel && mods?.repelLevel !== undefined && level < mods.repelLevel) return missed();
@@ -799,6 +952,9 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
     if (state.daycare) state.daycare.steps += delta;
     const facing: Facing = node.x > before.x ? "right" : node.x < before.x ? "left" : node.y > before.y ? "down" : "up";
     state.player = { x: node.x, y: node.y, facing, elevation: node.z };
+    // entrou na água: o Pokémon do Surf leva o jogador; pisou na margem: desce
+    if (node.water) state.surfing = true;
+    else delete state.surfing;
     const trigger = map.coords.find((coord) => coord.x === node.x && coord.y === node.y && coord.var !== "0" && String(getVar(state, coord.var)) === String(Number(coord.value)));
     if (trigger && !quietTrigger(host, trigger.script)) return { steps, arrival: { kind: "script", label: trigger.script }, label: route.destination.label };
     const trainer = spottedBy(host);
@@ -815,8 +971,7 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
     const cell = cellAt(map, node.x, node.y);
     if (cell !== undefined && index < route.path.length) {
       const repelLevel = field?.mons.find((mon) => mon.hp > 0)?.level;
-      const biking = hasFlag(state, "FLAG_GOT_BICYCLE") && map.type !== "MAP_TYPE_INDOOR" && map.type !== "MAP_TYPE_UNDERGROUND";
-      const wild = encounterStep(map, cell, state, rng, { ...(field?.lead ? { lead: field.lead } : {}), ...(repelLevel !== undefined ? { repelLevel } : {}), biking });
+      const wild = encounterStep(map, cell, state, rng, { ...(field?.lead ? { lead: field.lead } : {}), ...(repelLevel !== undefined ? { repelLevel } : {}), biking: biking(map, state) });
       if (wild) {
         const species = host.speciesDex(wild.species);
         if (species) return { steps, arrival: { kind: "encounter", species, level: wild.level }, label: route.destination.label };
@@ -883,6 +1038,44 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
     case "repel":
       state.frames.push(snapshot(host, "O efeito do Repel acabou…"));
       return {};
+    case "hidden": {
+      // EventScript_HiddenItemScript: pega o item e a flag faz ele sumir para sempre
+      const bg = map.bgs[arrival.index];
+      if (!bg?.item || (bg.flag && hasFlag(state, bg.flag))) return {};
+      const quantity = bg.quantity ?? 1;
+      if (!(await host.addItem(bg.item, quantity))) {
+        state.frames.push(snapshot(host, "Não há espaço na mochila para " + host.itemName(bg.item) + "."));
+        return {};
+      }
+      if (bg.flag && !hasFlag(state, bg.flag)) state.flags.push(bg.flag);
+      if (state.session.revealed) state.session.revealed = state.session.revealed.filter((index) => index !== arrival.index);
+      state.frames.push(snapshot(host, host.playerName + " encontrou " + (quantity > 1 ? quantity + "× " : "") + host.itemName(bg.item) + "!"));
+      return {};
+    }
+    case "fish": {
+      const rod = { "old-rod": "Old Rod", "good-rod": "Good Rod", "super-rod": "Super Rod" }[arrival.rod];
+      const bite = fishBite(map, arrival.rod, host.rng ?? cryptoRng);
+      const species = bite ? host.speciesDex(bite.species) : undefined;
+      if (!bite || !species) {
+        state.frames.push(snapshot(host, host.playerName + " usou a " + rod + "! … … … Nem uma beliscada…"));
+        return {};
+      }
+      state.frames.push(snapshot(host, host.playerName + " usou a " + rod + "! … … … Opa! Fisgou um Pokémon!"));
+      return { encounter: { species, level: bite.level } };
+    }
+    case "push": {
+      // Strength: a pedra anda um bloco para onde o jogador está virado (some ao sair do mapa, como no jogo)
+      const object = map.objects.find((entry) => entry.id === arrival.object);
+      if (!object) return {};
+      const position = objectPosition(state, object);
+      const target = boulderTarget(host, map, position, state.player.facing);
+      if (!target) {
+        state.frames.push(snapshot(host, "A pedra não se mexe."));
+        return {};
+      }
+      state.session.objects[object.id] = { ...target, facing: position.facing };
+      return {};
+    }
     case "poison": {
       for (const name of arrival.fainted) state.frames.push(snapshot(host, name + " desmaiou!"));
       if (!arrival.blackout) return {};
@@ -896,6 +1089,8 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
       const target = world.maps[arrival.map];
       const warp = target?.warps[arrival.warp];
       if (!target || !warp) return { soon: mapLabel(arrival.map) };
+      // UpdateEscapeWarp: saindo de fora (menos da Viridian Forest) para dentro, o Escape Rope volta para cá
+      if (isOutdoors(map) && !isOutdoors(target) && map.id !== "MAP_VIRIDIAN_FOREST") state.escapeWarp = { map: map.id, x: state.player.x, y: state.player.y + (state.player.facing === "down" ? 0 : 1) };
       await mapEntry.enterMap(host, arrival.map, warp.x, warp.y, state.player.facing);
       break;
     }

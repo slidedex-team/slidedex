@@ -27,6 +27,12 @@ const OBEYS: Disobedience = { kind: "obeys" };
  * - senão, enrola com uma das quatro mensagens.
  * Batalhas sem playerBadges (estados antigos, contra outros jogadores) não checam nada.
  */
+/** Insígnias do jogador guardadas na batalha (campanha); ausente em batalhas entre jogadores. */
+export function playerBadgesOf(core: BattleCore): boolean[] | undefined {
+  const state = core.state;
+  return (isTrainerState(state) ? state.npc : state)?.playerBadges;
+}
+
 export function disobedience(core: BattleCore, side: BattlerId, move: MoveData, slot: number | null): Disobedience {
   const state = core.state;
   const player = isTrainerState(state) ? state.npc : state;

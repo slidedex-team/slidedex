@@ -1,6 +1,6 @@
-import type { CampaignState, Facing, Position, ScriptPause, ScriptRun, SceneFrame, Speaker } from "./state.js";
+import type { CampaignState, Facing, FieldAbilities, Position, ScriptPause, ScriptRun, SceneFrame, Speaker } from "./state.js";
 import { DIR_VALUES } from "./state.js";
-import type { World, WorldMap, WorldObject } from "./world.js";
+import { isOutdoors, type World, type WorldMap, type WorldObject } from "./world.js";
 import { hasRematches, rematchTrainer, wantsRematch } from "./vsSeeker.js";
 
 /** O que o interpretador precisa do resto do bot (mochila, equipe, nomes). */
@@ -31,6 +31,10 @@ export interface ScriptHost {
   daycare?: DaycareHost;
   /** Apagou fora de batalha (veneno): perde o dinheiro do FRLG e a equipe é curada. Devolve quanto perdeu. */
   fieldWhiteOut?(): Promise<number>;
+  /** Golpes de campo, varas e Itemfinder que o jogador pode usar agora (o menu e o caminho dependem disso). */
+  abilities?: FieldAbilities;
+  /** Sorteios do campo (pesca); sem ele vale o aleatório do sistema. */
+  rng?: { next32(): number };
   log?(message: string): void;
 }
 
@@ -229,10 +233,31 @@ export function formatText(host: Pick<ScriptHost, "playerName" | "rivalName" | "
     .join("\n");
 }
 
+/** De Bicycle: fora de casa e de cavernas, num mapa que deixa pedalar, sem estar surfando. */
+export function biking(map: WorldMap, state: CampaignState): boolean {
+  return hasFlag(state, "FLAG_GOT_BICYCLE") && !state.surfing && map.allowCycling !== false && map.type !== "MAP_TYPE_INDOOR" && map.type !== "MAP_TYPE_UNDERGROUND" && (isOutdoors(map) || map.type === "MAP_TYPE_NONE");
+}
+
+/** Caverna que precisa de Flash e o Flash ainda não foi usado. */
+export function isDark(map: WorldMap, state: CampaignState): boolean {
+  return Boolean(map.requiresFlash) && !hasFlag(state, "FLAG_SYS_FLASH_ACTIVE");
+}
+
 export function snapshot(host: { world: World; state: CampaignState }, textValue: string): SceneFrame {
   const { state } = host;
   const { monPic, tiles } = state.session;
-  return { text: textValue, map: state.map, player: { x: state.player.x, y: state.player.y, facing: state.player.facing }, objects: sceneObjects(host.world, state), ...(monPic ? { monPic } : {}), ...(tiles && Object.keys(tiles).length ? { tiles: { ...tiles } } : {}) };
+  const map = host.world.maps[state.map];
+  const avatar = state.surfing ? "surf" : map && biking(map, state) ? "bike" : undefined;
+  return {
+    text: textValue,
+    map: state.map,
+    player: { x: state.player.x, y: state.player.y, facing: state.player.facing },
+    objects: sceneObjects(host.world, state),
+    ...(monPic ? { monPic } : {}),
+    ...(tiles && Object.keys(tiles).length ? { tiles: { ...tiles } } : {}),
+    ...(avatar ? { avatar } : {}),
+    ...(map && isDark(map, state) ? { dark: true } : {}),
+  };
 }
 
 function pushText(host: ScriptHost, raw: string): void {
@@ -641,6 +666,20 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
       const after = args[3] && args[3] !== "NO_MUSIC" ? args[3] : undefined;
       return pause(host, run, { kind: "battle", trainer: args[0]!, early: false, single: true, ...(after ? { after } : {}) });
     }
+    case "setwildbattle": {
+      // setwildbattle SPECIES, nível, item: a batalha começa no dowildbattle
+      const species = value(host, args[0]);
+      state.vars.SLIDEDEX_WILD_SPECIES = typeof species === "number" ? species : 0;
+      state.vars.SLIDEDEX_WILD_LEVEL = Number(value(host, args[1])) || 5;
+      state.strVars.SLIDEDEX_WILD_ITEM = args[2] && args[2] !== "ITEM_NONE" ? args[2] : "";
+      return "next";
+    }
+    case "dowildbattle": {
+      const species = Number(getVar(state, "SLIDEDEX_WILD_SPECIES"));
+      if (!species) return "next";
+      const item = state.strVars.SLIDEDEX_WILD_ITEM;
+      return pause(host, run, { kind: "wild", species, level: Number(getVar(state, "SLIDEDEX_WILD_LEVEL")) || 5, ...(item ? { item } : {}) });
+    }
     case "set_gym_trainers":
       for (const trainer of GYM_TRAINERS[args[0]!] ?? []) setFlag(state, trainerFlag(trainer));
       return "next";
@@ -677,6 +716,22 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
     case "HealPlayerParty":
       await host.heal();
       return "next";
+    case "GetBattleOutcome":
+      result(Number(getVar(state, "SLIDEDEX_BATTLE_OUTCOME")) || 0);
+      return "next";
+    case "RockSmashWildEncounter": {
+      // RockSmashWildEncounter: WildEncounterCheck (taxa × 16 em 1600) e os espaços da pedra (60/30/5/4/1)
+      const table = currentMap(host).encounters?.rockSmash;
+      const hit = table && Math.floor(Math.random() * 1600) < Math.min(1600, table.rate * 16);
+      state.vars.VAR_RESULT = 0;
+      if (!table || !hit) return "next";
+      const roll = Math.floor(Math.random() * 100);
+      const slot = table.mons[[60, 90, 95, 99, 100].findIndex((limit) => roll < limit)] ?? table.mons[0]!;
+      const species = host.speciesDex(slot.species);
+      if (!species) return "next";
+      state.vars.VAR_RESULT = 1;
+      return pause(host, run, { kind: "wild", species, level: slot.min + Math.floor(Math.random() * (slot.max - slot.min + 1)) });
+    }
     case "ChangePokemonNickname":
       if (state.lastGiven !== undefined) return pause(host, run, { kind: "nickname", pokemonId: state.lastGiven });
       return "next";

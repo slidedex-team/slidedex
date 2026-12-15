@@ -32,9 +32,15 @@ export interface WorldMap {
   warps: { x: number; y: number; elevation: number; dest: string; destWarp: number }[];
   objects: WorldObject[];
   coords: { x: number; y: number; elevation: number; script: string; var: string; value: string }[];
-  bgs: { type: string; x: number; y: number; script: string | null; item?: string; flag?: string; facing?: string }[];
+  bgs: { type: string; x: number; y: number; script: string | null; item?: string; flag?: string; facing?: string; quantity?: number; underfoot?: boolean }[];
   cells: number[];
-  encounters: { land?: EncounterTable; water?: EncounterTable } | null;
+  encounters: { land?: EncounterTable; water?: EncounterTable; fishing?: EncounterTable; rockSmash?: EncounterTable } | null;
+  /** Caverna escura (Rock Tunnel): sem Flash, só um pouquinho em volta do jogador aparece. */
+  requiresFlash?: boolean;
+  allowCycling?: boolean;
+  /** Escape Rope e Dig funcionam aqui (cavernas e prédios como a Silph Co.). */
+  allowEscaping?: boolean;
+  allowRunning?: boolean;
   /** Blocos trocados por setmetatile: imagens 16x16 e o bloco (sem colisão). */
   metatiles?: Record<string, { below: string; above: string; cell: number }>;
 }
@@ -59,7 +65,18 @@ export interface WorldScenery {
   above: string;
 }
 
+/** src/data/heal_locations.json: onde o Fly e o Teleport deixam o jogador e o Centro (ou a casa) onde ele acorda. */
+export interface HealLocation {
+  id: string;
+  map: string;
+  x: number;
+  y: number;
+  respawnMap: string;
+  respawnNpc: string;
+}
+
 interface Manifest {
+  healLocations?: HealLocation[];
   scenery?: Record<string, WorldScenery>;
   maps: Record<string, Omit<WorldMap, "objects"> & { objects: (Omit<WorldObject, "id"> & { localId: string | null })[] }>;
   graphics: Record<string, WorldGraphics>;
@@ -77,6 +94,7 @@ export interface World {
   scenery: Record<string, WorldScenery>;
   graphics: Record<string, WorldGraphics>;
   behaviors: Record<string, number>;
+  healLocations: HealLocation[];
   scripts: ScriptBundle;
   /** rótulo do texto -> texto em português */
   texts: Record<string, string>;
@@ -120,11 +138,24 @@ export function loadWorld(): World {
   for (const [label, en] of Object.entries(scripts.texts)) texts[label] = translated[label]?.pt ?? en;
   Object.assign(scripts.scripts, OAKS_PC_SCRIPTS);
   Object.assign(texts, OAKS_PC_TEXTS);
-  cached = { maps, scenery: manifest.scenery ?? {}, graphics: manifest.graphics, behaviors: manifest.behaviors, scripts, texts };
+  cached = { maps, scenery: manifest.scenery ?? {}, graphics: manifest.graphics, behaviors: manifest.behaviors, healLocations: manifest.healLocations ?? [], scripts, texts };
   return cached;
 }
 
 export const cellBehavior = (cell: number) => cell & 0x1ff;
+
+const SURFABLE = ["MB_POND_WATER", "MB_FAST_WATER", "MB_DEEP_WATER", "MB_WATERFALL", "MB_OCEAN_WATER", "MB_SEMI_DEEP_WATER", "MB_EASTWARD_CURRENT", "MB_WESTWARD_CURRENT", "MB_NORTHWARD_CURRENT", "MB_SOUTHWARD_CURRENT"];
+
+/** MetatileBehavior_IsSurfable: água onde só dá para entrar surfando. */
+export function isSurfable(world: Pick<World, "behaviors">, cell: number): boolean {
+  const behavior = cellBehavior(cell);
+  return SURFABLE.some((name) => world.behaviors[name] === behavior);
+}
+
+/** IsMapTypeOutdoors / Overworld_MapTypeAllowsTeleportAndFly: rotas, cidades e o mar. */
+export function isOutdoors(map: Pick<WorldMap, "type">): boolean {
+  return map.type === "MAP_TYPE_ROUTE" || map.type === "MAP_TYPE_TOWN" || map.type === "MAP_TYPE_CITY" || map.type === "MAP_TYPE_OCEAN_ROUTE";
+}
 export const cellEncounter = (cell: number) => (cell >> 9) & 0x7;
 export const cellCollision = (cell: number) => (cell >> 12) & 0x3;
 export const cellElevation = (cell: number) => (cell >> 14) & 0xf;

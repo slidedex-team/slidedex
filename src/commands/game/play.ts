@@ -9,7 +9,8 @@ import { startNpcBattle, trainerCatalog } from "../../modules/battle/npcBattle.j
 import { arrive, mapEntry, resumeScript, settle, travelMs, walk, whiteOut } from "../../modules/campaign/engine.js";
 import { answerScript, snapshot, startScript } from "../../modules/campaign/script.js";
 import { useVsSeeker, vsSeekerText } from "../../modules/campaign/vsSeeker.js";
-import { buildScreen, fieldParty, VS_SEEKER_ITEM, VS_SEEKER_KEY, frameGroup, itemNameOf, openSession, saveFieldParty, PC_ITEM_MAX, PC_ITEM_SLOTS, pcItems, PREFIX, saveSession, visibleRoutes, withCampaignLock, type PcScreenName, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
+import { flyTo, useFieldAction } from "../../modules/campaign/field.js";
+import { buildScreen, fieldAbilities, fieldParty, VS_SEEKER_ITEM, VS_SEEKER_KEY, frameGroup, itemNameOf, openSession, saveFieldParty, PC_ITEM_MAX, PC_ITEM_SLOTS, pcItems, PREFIX, saveSession, visibleRoutes, withCampaignLock, type PcScreenName, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
 import { needsForget, teachTutorMove, tutorCheck } from "../../modules/campaign/tutor.js";
 import { mapLabel } from "../../modules/campaign/world.js";
 import { premierBallBonus } from "../../modules/shop/catalog.js";
@@ -105,6 +106,8 @@ async function present(session: Session, interaction: ComponentInteraction | Mod
     if (!error && session.state.battle) return;
     if (error) options = { ...options, notice: "⚠️ " + error };
   }
+  // dowildbattle (Snorlax, pedra quebrada com Rock Smash): a batalha selvagem começa e o script espera o fim
+  if (idle && pause?.kind === "wild" && (await startWild(session, { channelId: interaction.channelId!, guildId: interaction.guildId }, pause, respond))) return;
   await saveSession(session);
   await respond(await buildScreen(session, options));
 }
@@ -139,16 +142,30 @@ function scheduleArrival(session: Session, interaction: ComponentInteraction, un
   }, Math.max(0, until - ARRIVAL_LEAD_MS - Date.now()));
 }
 
-async function handleGo(session: Session, interaction: StringSelectMenuInteraction): Promise<void> {
-  // ir para outro lugar sempre troca a imagem: a ampulheta aparece na hora (a tela nova espera ela entrar)
+/** Menu de campo: VS Seeker, Itemfinder, Escape Rope e os golpes de campo da equipe (Flash, Dig, Fly...). */
+async function handleField(session: Session, interaction: StringSelectMenuInteraction): Promise<void> {
   void busyOf(interaction)?.now();
-  const key = interaction.values[0];
-  if (key === VS_SEEKER_KEY) {
+  const key = interaction.values[0] ?? "";
+  session.host.abilities = await fieldAbilities(session);
+  if (key === "f:" + VS_SEEKER_KEY) {
     if (!((await session.container.bag.get(session.userId))[VS_SEEKER_ITEM] ?? 0)) return present(session, interaction, { notice: "Você não tem o VS Seeker." });
     session.state.frames.push(snapshot(session.host, vsSeekerText(useVsSeeker(session.host, cryptoRng))));
     await saveSession(session);
     return present(session, interaction);
   }
+  const used = await useFieldAction(session.host, key, cryptoRng);
+  if (used.fly) return present(session, interaction, { fly: true });
+  if (used.encounter) {
+    await interaction.deferUpdate();
+    if (await startWild(session, interaction, used.encounter, (payload) => interaction.editReply({ ...payload, attachments: [] }))) return;
+  }
+  return present(session, interaction, used.notice ? { notice: used.notice } : {});
+}
+
+async function handleGo(session: Session, interaction: StringSelectMenuInteraction): Promise<void> {
+  // ir para outro lugar sempre troca a imagem: a ampulheta aparece na hora (a tela nova espera ela entrar)
+  void busyOf(interaction)?.now();
+  const key = interaction.values[0];
   const route = (await visibleRoutes(session)).find((entry) => entry.destination.key === key) ?? null;
   const destination = route?.destination;
   if (!destination || !route) {
@@ -166,6 +183,12 @@ async function handleGo(session: Session, interaction: StringSelectMenuInteracti
   const map = session.host.world.maps[session.state.map]!;
   if (walked.steps === 0) {
     const result = await arrive(session.host, walked.arrival);
+    // pescando dali mesmo: o Pokémon fisgado vem na hora (depois da fala de que fisgou)
+    if (result.encounter) {
+      session.state.frames = [];
+      await interaction.deferUpdate();
+      if (await startWild(session, interaction, result.encounter, (payload) => interaction.editReply({ ...payload, attachments: [] }))) return;
+    }
     await present(session, interaction, result.soon ? { notice: "🚧 **" + result.soon + "** chega em breve!" } : {});
     return;
   }
@@ -204,8 +227,10 @@ async function settleBattle(session: Session): Promise<void> {
   const battle = state.battle;
   state.battle = undefined;
   state.battleResult = undefined;
+  if (result?.outcome !== undefined) state.vars.SLIDEDEX_BATTLE_OUTCOME = result.outcome;
   if (result?.blackout) await whiteOut(session.host);
   else if (battle?.kind === "trainer" && state.script?.pause?.kind === "battle") await resumeScript(session.host);
+  else if (battle?.kind === "wild" && state.script?.pause?.kind === "wild") await resumeScript(session.host);
   if (result?.caught !== undefined && !state.script) state.script = { stack: [], pause: { kind: "nickname", pokemonId: result.caught, ask: true } };
 }
 
@@ -247,6 +272,18 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
       case "go":
         if (!interaction.isStringSelectMenu() || state.script || state.frames.length) return present(session, interaction);
         return handleGo(session, interaction);
+      case "field":
+        if (!interaction.isStringSelectMenu() || state.script || state.frames.length) return present(session, interaction);
+        return handleField(session, interaction);
+      case "fly": {
+        if (!interaction.isStringSelectMenu() || state.script || state.frames.length) return present(session, interaction);
+        void busyOf(interaction)?.now();
+        session.host.abilities = await fieldAbilities(session);
+        const error = await flyTo(session.host, interaction.values[0] ?? "");
+        return present(session, interaction, error ? { notice: error } : {});
+      }
+      case "stay":
+        return present(session, interaction);
       case "next": {
         const [countText, totalText] = rest;
         if (Number(totalText) === state.frames.length) state.frames.splice(0, Math.min(Number(countText) || frameGroup(state.frames), state.frames.length));

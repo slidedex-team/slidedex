@@ -105,7 +105,17 @@ export const CAMPAIGN_MAPS = [
 ];
 
 /** Gráficos de personagem que o bot desenha além dos NPCs dos mapas (o jogador). */
-const EXTRA_GRAPHICS = ["OBJ_EVENT_GFX_RED_NORMAL", "OBJ_EVENT_GFX_GREEN_NORMAL", "OBJ_EVENT_GFX_OLD_MAN_LYING_DOWN"];
+const EXTRA_GRAPHICS = [
+  "OBJ_EVENT_GFX_RED_NORMAL",
+  "OBJ_EVENT_GFX_GREEN_NORMAL",
+  "OBJ_EVENT_GFX_OLD_MAN_LYING_DOWN",
+  "OBJ_EVENT_GFX_RED_SURF",
+  "OBJ_EVENT_GFX_GREEN_SURF",
+  "OBJ_EVENT_GFX_RED_BIKE",
+  "OBJ_EVENT_GFX_GREEN_BIKE",
+  "OBJ_EVENT_GFX_PUSHABLE_BOULDER",
+  "OBJ_EVENT_GFX_ROCK_SMASH_ROCK",
+];
 
 // include/fieldmap.h
 const NUM_TILES_IN_PRIMARY = 640;
@@ -142,7 +152,12 @@ export interface OverworldMap {
   warps: { x: number; y: number; elevation: number; dest: string; destWarp: number }[];
   objects: OverworldObject[];
   coords: { x: number; y: number; elevation: number; script: string; var: string; value: string }[];
-  bgs: { type: string; x: number; y: number; script: string | null; item?: string; flag?: string; facing?: string }[];
+  bgs: { type: string; x: number; y: number; script: string | null; item?: string; flag?: string; facing?: string; quantity?: number; underfoot?: boolean }[];
+  /** map.json: precisa de Flash (Rock Tunnel), dá para andar de Bicycle, usar Escape Rope/Dig e correr. */
+  requiresFlash?: boolean;
+  allowCycling?: boolean;
+  allowEscaping?: boolean;
+  allowRunning?: boolean;
   /**
    * Um número por bloco: comportamento (bits 0-8, MB_*), tipo de encontro (bits 9-11: 1 = mato, 2 = água),
    * colisão (bits 12-13) e elevação (bits 14-17).
@@ -156,6 +171,20 @@ export interface OverworldMap {
 export interface OverworldEncounters {
   land?: { rate: number; mons: { min: number; max: number; species: string }[] };
   water?: { rate: number; mons: { min: number; max: number; species: string }[] };
+  /** fishing_mons: 10 espaços (Old Rod 0-1, Good Rod 2-4, Super Rod 5-9). */
+  fishing?: { rate: number; mons: { min: number; max: number; species: string }[] };
+  /** rock_smash_mons: o que sai da pedra quebrada com Rock Smash. */
+  rockSmash?: { rate: number; mons: { min: number; max: number; species: string }[] };
+}
+
+/** src/data/heal_locations.json: onde o Fly pousa (x, y no mapa) e o Centro (ou a casa) onde o jogador acorda. */
+export interface OverworldHealLocation {
+  id: string;
+  map: string;
+  x: number;
+  y: number;
+  respawnMap: string;
+  respawnNpc: string;
 }
 
 export interface OverworldGraphics {
@@ -179,6 +208,7 @@ export interface OverworldManifest {
   scenery: Record<string, OverworldScenery>;
   graphics: Record<string, OverworldGraphics>;
   behaviors: Record<string, number>;
+  healLocations: OverworldHealLocation[];
 }
 
 
@@ -240,8 +270,12 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
     const result: OverworldEncounters = {};
     const land = pick(entry.land_mons);
     const water = pick(entry.water_mons);
+    const fishing = pick(entry.fishing_mons);
+    const rockSmash = pick(entry.rock_smash_mons);
     if (land) result.land = land;
     if (water) result.water = water;
+    if (fishing) result.fishing = fishing;
+    if (rockSmash) result.rockSmash = rockSmash;
     return result;
   };
 
@@ -353,9 +387,14 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
         ...(b.item ? { item: String(b.item) } : {}),
         ...(b.flag ? { flag: String(b.flag) } : {}),
         ...(b.player_facing_dir ? { facing: String(b.player_facing_dir) } : {}),
+        ...(b.type === "hidden_item" ? { quantity: Number(b.quantity ?? 1) || 1, underfoot: String(b.underfoot) === "true" } : {}),
       })),
       cells,
       encounters: encountersOf(json.id),
+      ...(json.requires_flash ? { requiresFlash: true } : {}),
+      allowCycling: json.allow_cycling !== false,
+      allowEscaping: json.allow_escaping === true,
+      allowRunning: json.allow_running !== false,
     };
   }
 
@@ -479,7 +518,26 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
     }
   }
 
-  const manifest: OverworldManifest = { generatedAt: new Date().toISOString(), maps, scenery, graphics: graphicsManifest, behaviors };
+  const healLocations: OverworldHealLocation[] = (JSON.parse(await source.read("src/data/heal_locations.json")).heal_locations as { id: string; map: string; x: number; y: number; respawn_map: string; respawn_npc: string }[]).map((entry) => ({ id: entry.id, map: entry.map, x: entry.x, y: entry.y, respawnMap: entry.respawn_map, respawnNpc: entry.respawn_npc }));
+
+  // a prancha azul do Surf (gObjectEventPic_SurfBlob, 32x32, 6 quadros): sem paleta própria, usa a do jogador
+  for (const [key, playerInfo] of [["SURF_BLOB_RED", "gObjectEventGraphicsInfo_RedNormal"], ["SURF_BLOB_GREEN", "gObjectEventGraphicsInfo_GreenNormal"]] as const) {
+    const body = new RegExp("const struct ObjectEventGraphicsInfo " + playerInfo + " = \\{([\\s\\S]*?)\\};").exec(infos)?.[1] ?? "";
+    const paletteFile = paletteFiles.get(/\.paletteTag = (\w+)/.exec(body)?.[1] ?? "");
+    if (!paletteFile) throw new Error("Paleta do jogador não achada para a prancha do Surf");
+    const image = decodeIndexedPng(await source.readBinary("graphics/object_events/pics/misc/surf_blob.png"));
+    const colors = parseJascPalette(await source.read(paletteFile))[0]!;
+    const rgba: RgbaImage = { width: image.width, height: image.height, data: new Uint8Array(image.width * image.height * 4) };
+    for (let i = 0; i < image.indices.length; i++) {
+      const index = image.indices[i]! & 0xf;
+      if (index === 0) continue;
+      const color = colors[index]!;
+      rgba.data.set([color[0], color[1], color[2], 255], i * 4);
+    }
+    graphicsManifest[key] = { file: await writer.write("objects/" + key.toLowerCase() + ".png", rgba), width: 32, height: 32, frames: Math.max(1, Math.round(image.width / 32) * Math.round(image.height / 32)) };
+  }
+
+  const manifest: OverworldManifest = { generatedAt: new Date().toISOString(), maps, scenery, graphics: graphicsManifest, behaviors, healLocations };
   await writeFileAtomic(path.join(paths.generatedData, "overworld.json"), JSON.stringify(manifest));
   console.log("Overworld: " + Object.keys(maps).length + " mapas, " + Object.keys(graphicsManifest).length + " gráficos -> data/generated/overworld.json");
   return manifest;

@@ -6,6 +6,7 @@ import { buildCombatant, currentHp, maxHpOf, speciesOf, typesOf, type Combatant 
 import type { BattleCore } from "../core.js";
 import { calculateBaseDamage, applyTypeCalc } from "../damage.js";
 import { chargeMultiplier, typeChartFor } from "../effects/multiturn-state.js";
+import { playerBadgesOf } from "../obedience.js";
 import { BATTLER_IDS, sideOf, type NpcState, type TrainerBattleState } from "../state.js";
 import type { BattlerId } from "../types.js";
 import {
@@ -440,7 +441,9 @@ export class AiWorld {
     const type: PokemonType = data?.type ?? "normal";
     const core = this.core;
     const defenderId = this.battlerId(defender);
+    const playerBadges = playerBadgesOf(core);
     let damage = calculateBaseDamage({
+      ...(playerBadges ? { playerBadges } : {}),
       attacker: atk.combatant,
       defender: def.combatant,
       power,

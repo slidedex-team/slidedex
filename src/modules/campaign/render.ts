@@ -298,18 +298,51 @@ export async function composeOverworld(world: World, scene: Omit<SceneFrame, "te
   }
   const own = await patchedLayers(map, scene.tiles);
   for (const layer of layers) blit(canvas, layer.map === map ? own.below : await image(layer.map.below), layer.dx * 16 - originX, layer.dy * 16 - originY);
+  const who = options.female ? "GREEN" : "RED";
+  const playerGfx = scene.avatar === "surf" ? "OBJ_EVENT_GFX_" + who + "_SURF" : scene.avatar === "bike" ? "OBJ_EVENT_GFX_" + who + "_BIKE" : "OBJ_EVENT_GFX_" + who + "_NORMAL";
   const actors = [
-    ...scene.objects.map((object) => ({ gfx: object.gfx, x: object.x, y: object.y, facing: object.facing })),
-    { gfx: options.female ? "OBJ_EVENT_GFX_GREEN_NORMAL" : "OBJ_EVENT_GFX_RED_NORMAL", x: scene.player.x, y: scene.player.y, facing: scene.player.facing },
+    ...scene.objects.map((object) => ({ gfx: object.gfx, x: object.x, y: object.y, facing: object.facing, player: false })),
+    { gfx: world.graphics[playerGfx] ? playerGfx : "OBJ_EVENT_GFX_" + who + "_NORMAL", x: scene.player.x, y: scene.player.y, facing: scene.player.facing, player: true },
   ].sort((a, b) => a.y - b.y);
   for (const actor of actors) {
+    // surfando: a prancha azul embaixo (sSurfBlobAnim: 0 de frente, 2 de costas, 4 de lado) e o jogador sentado nela
+    const surfing = actor.player && scene.avatar === "surf";
+    if (surfing) {
+      const blob = await surfBlob(world, who, actor.facing);
+      if (blob) blit(canvas, blob, actor.x * 16 + 8 - blob.width / 2 - originX, actor.y * 16 + 16 - blob.height + 4 - originY);
+    }
     const picture = await sprite(world, actor.gfx, actor.facing);
     if (!picture) continue;
-    const x = actor.x * 16 + (picture.width > 16 ? 0 : 8 - picture.width / 2) - originX;
-    const y = actor.y * 16 + 16 - picture.height - originY;
+    // o velhinho deitado ocupa dois blocos a partir do dele; a Bicycle (32 px) fica centrada no bloco
+    const x = actor.x * 16 + (picture.width > 16 && !actor.player ? 0 : 8 - picture.width / 2) - originX;
+    const y = actor.y * 16 + 16 - picture.height - originY - (surfing ? 4 : 0);
     blit(canvas, picture, x, y);
   }
   for (const layer of layers) blit(canvas, layer.map === map ? own.above : await image(layer.map.above), layer.dx * 16 - originX, layer.dy * 16 - originY);
   for (const tile of outside) blit(canvas, borderAbove, tile.x, tile.y, { sx: tile.sx, sy: tile.sy, width: 16, height: 16 });
+  if (scene.dark) darken(canvas, scene.player.x * 16 + 8 - originX, scene.player.y * 16 + 8 - originY);
   return canvas;
+}
+
+/** Caverna sem Flash (sFlashLevelToRadius): tudo preto menos um círculo pequeno em volta do jogador. */
+const DARK_RADIUS = 28;
+
+function darken(canvas: RgbaImage, cx: number, cy: number): void {
+  for (let y = 0; y < canvas.height; y++) {
+    for (let x = 0; x < canvas.width; x++) {
+      if ((x - cx) ** 2 + (y - cy) ** 2 <= DARK_RADIUS ** 2) continue;
+      const i = (y * canvas.width + x) * 4;
+      canvas.data[i] = canvas.data[i + 1] = canvas.data[i + 2] = 0;
+    }
+  }
+}
+
+async function surfBlob(world: World, who: string, facing: Facing): Promise<RgbaImage | undefined> {
+  const info = world.graphics["SURF_BLOB_" + who];
+  if (!info) return undefined;
+  const sheet = await image(info.file);
+  const index = facing === "up" ? 2 : facing === "left" || facing === "right" ? 4 : 0;
+  const frame = createImage(info.width, info.height);
+  blit(frame, sheet, 0, 0, { sx: index * info.width, sy: 0, width: info.width, height: info.height });
+  return facing === "right" ? flipHorizontal(frame) : frame;
 }
