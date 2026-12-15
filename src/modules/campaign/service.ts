@@ -70,6 +70,7 @@ export async function fieldParty(session: Session): Promise<FieldParty> {
   return {
     mons: party.map((owned) => ({ id: owned.id, name: pokemonName(container, owned.data), level: owned.data.level, hp: currentHpOf(container.gameData, owned.data), poisoned: owned.data.status === "poison" || owned.data.status === "toxic" })),
     friendshipTicks: 0,
+    hasVsSeeker: ((await container.bag.get(userId))[VS_SEEKER_ITEM] ?? 0) > 0,
     ...(first ? { lead: { ...(species ? { ability: abilityOf(first, species) } : {}), heldItem: first.heldItem } } : {}),
   };
 }
@@ -107,6 +108,9 @@ export async function saveFieldParty(session: Session, field: FieldParty, rng: R
 }
 
 export const REPELS = new Set(["repel", "super-repel", "max-repel"]);
+export const VS_SEEKER_ITEM = "vs-seeker";
+/** Valor da opção do menu que liga o VS Seeker. */
+export const VS_SEEKER_KEY = "vs-seeker";
 
 /** FieldUseFunc_Repel: só funciona se o anterior já acabou; os passos vêm do holdEffectParam (100, 200, 250). */
 export async function useRepel(container: Container, userId: string, item: string): Promise<string> {
@@ -574,19 +578,22 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   }
   const routes = idleRoutes ?? (await visibleRoutes(session));
   const here = session.host.world.maps[state.map]!;
-  if (routes.length) {
+  // o VS Seeker se usa no campo, como no jogo (registrado no SELECT): fica no fim do menu
+  const vsSeeker = ((await container.bag.get(userId))[VS_SEEKER_ITEM] ?? 0) > 0;
+  if (routes.length || vsSeeker) {
     card.addActionRowComponents(
       row(
         new StringSelectMenuBuilder()
           .setCustomId(customId(PREFIX, userId, "go"))
           .setPlaceholder("Para onde ir? O que fazer?")
           .addOptions(
-            routes.map((route) => ({
+            ...routes.slice(0, vsSeeker ? 24 : 25).map((route) => ({
               label: route.destination.label.slice(0, 100),
               value: route.destination.key.slice(0, 100),
               description: route.destination.soon ? "Em breve" : route.steps === 0 ? "Aqui do lado" : route.steps + (route.steps === 1 ? " passo" : " passos") + " · ~" + Math.max(1, Math.round(travelMs(route.steps, here, state) / 1000)) + " s",
               ...(componentEmoji(resolveEmoji(container, route.destination.emoji, "🔴")) ? { emoji: componentEmoji(resolveEmoji(container, route.destination.emoji, "🔴"))! } : {}),
             })),
+            ...(vsSeeker ? [{ label: "Usar o VS Seeker", value: VS_SEEKER_KEY, description: "Procura Treinadores na tela que querem revanche", ...(componentEmoji(resolveEmoji(container, "item:" + VS_SEEKER_ITEM, "📡")) ? { emoji: componentEmoji(resolveEmoji(container, "item:" + VS_SEEKER_ITEM, "📡"))! } : {}) }] : []),
           ),
       ),
     );

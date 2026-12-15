@@ -8,7 +8,8 @@ import { battleCard, cardOptions, currentBattleView, expireIfIdle, scheduleStill
 import { startNpcBattle, trainerCatalog } from "../../modules/battle/npcBattle.js";
 import { arrive, mapEntry, resumeScript, settle, travelMs, walk, whiteOut } from "../../modules/campaign/engine.js";
 import { answerScript, snapshot, startScript } from "../../modules/campaign/script.js";
-import { buildScreen, fieldParty, frameGroup, itemNameOf, openSession, saveFieldParty, PC_ITEM_MAX, PC_ITEM_SLOTS, pcItems, PREFIX, saveSession, visibleRoutes, withCampaignLock, type PcScreenName, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
+import { useVsSeeker, vsSeekerText } from "../../modules/campaign/vsSeeker.js";
+import { buildScreen, fieldParty, VS_SEEKER_ITEM, VS_SEEKER_KEY, frameGroup, itemNameOf, openSession, saveFieldParty, PC_ITEM_MAX, PC_ITEM_SLOTS, pcItems, PREFIX, saveSession, visibleRoutes, withCampaignLock, type PcScreenName, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
 import { needsForget, teachTutorMove, tutorCheck } from "../../modules/campaign/tutor.js";
 import { mapLabel } from "../../modules/campaign/world.js";
 import { premierBallBonus } from "../../modules/shop/catalog.js";
@@ -142,6 +143,12 @@ async function handleGo(session: Session, interaction: StringSelectMenuInteracti
   // ir para outro lugar sempre troca a imagem: a ampulheta aparece na hora (a tela nova espera ela entrar)
   void busyOf(interaction)?.now();
   const key = interaction.values[0];
+  if (key === VS_SEEKER_KEY) {
+    if (!((await session.container.bag.get(session.userId))[VS_SEEKER_ITEM] ?? 0)) return present(session, interaction, { notice: "Você não tem o VS Seeker." });
+    session.state.frames.push(snapshot(session.host, vsSeekerText(useVsSeeker(session.host, cryptoRng))));
+    await saveSession(session);
+    return present(session, interaction);
+  }
   const route = (await visibleRoutes(session)).find((entry) => entry.destination.key === key) ?? null;
   const destination = route?.destination;
   if (!destination || !route) {

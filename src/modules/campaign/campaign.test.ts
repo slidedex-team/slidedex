@@ -3,6 +3,7 @@ import { test } from "node:test";
 import type { Rng } from "../../domain/pokemon/types.js";
 import { arrive, encounterStep, mapEntry, reachable, resumeScript, settle, walk, whiteOut } from "./engine.js";
 import { answerScript, snapshot, startScript, type ScriptHost } from "./script.js";
+import { nextRematchTier, rematchTrainer, useVsSeeker, vsSeekerStep } from "./vsSeeker.js";
 import { newGame } from "./state.js";
 import { loadWorld } from "./world.js";
 
@@ -661,4 +662,60 @@ test("campo: o Repel gasta um por passo e avisa quando acaba", async () => {
   assert.equal(host.state.vars.VAR_REPEL_STEP_COUNT, 0);
   await arrive(host, walked.arrival);
   assert.match(texts(host), /efeito do Repel acabou/);
+});
+
+test("VS Seeker: carrega com 100 passos, quem foi vencido levanta a mão e a revanche usa o time da fase certa", async () => {
+  const { host } = await start();
+  await mapEntry.enterMap(host, "MAP_ROUTE3", 17, 5, "up");
+  await settle(host);
+  host.state.frames = [];
+  host.state.flags.push("FLAG_GOT_VS_SEEKER", "FLAG_TRAINER_YOUNGSTER_BEN");
+  const accept: Rng = { next32: () => 50 } as Rng;
+  host.state.vsSeekerSteps = 40;
+  assert.deepEqual(useVsSeeker(host, accept), { kind: "not-charged", steps: 60 });
+  for (let i = 0; i < 70; i++) vsSeekerStep(host.state, true);
+  assert.equal(host.state.vsSeekerSteps, 100, "a bateria para em 100");
+  assert.deepEqual(useVsSeeker(host, accept), { kind: "rematch", trainers: ["Youngster Ben"] });
+  assert.equal(host.state.vsSeekerSteps, 0, "usar descarrega");
+  assert.deepEqual(host.state.session.rematches, { obj9: 1 });
+  assert.ok(reachable(host).some((route) => route.destination.label.endsWith("‼️")), "quem quer revanche aparece marcado no menu");
+
+  await arrive(host, { kind: "talk", object: "obj9" });
+  assert.deepEqual(pauseOf(host), { kind: "battle", trainer: "TRAINER_YOUNGSTER_BEN_2", early: false, single: true });
+  assert.match(texts(host), /bermuda/);
+  await resumeScript(host);
+  assert.ok(host.state.flags.includes("FLAG_TRAINER_YOUNGSTER_BEN_2"));
+  assert.deepEqual(host.state.session.rematches, {}, "depois da revanche ele abaixa a mão");
+  assert.equal(host.state.script, undefined);
+
+  // sem o VS Seeker marcar, só a fala de depois da batalha
+  host.state.frames = [];
+  await arrive(host, { kind: "talk", object: "obj9" });
+  assert.equal(pauseOf(host), undefined);
+  assert.match(texts(host), /PC do Centro Pokémon/);
+
+  // a próxima fase (BEN_3) só abre depois de Fuchsia: antes disso a revanche repete o time do BEN_2
+  assert.equal(nextRematchTier(host.state, "TRAINER_YOUNGSTER_BEN"), 3);
+  assert.equal(rematchTrainer(host.state, "TRAINER_YOUNGSTER_BEN"), "TRAINER_YOUNGSTER_BEN_2");
+  host.state.flags.push("FLAG_WORLD_MAP_FUCHSIA_CITY");
+  assert.equal(rematchTrainer(host.state, "TRAINER_YOUNGSTER_BEN"), "TRAINER_YOUNGSTER_BEN_3");
+});
+
+test("VS Seeker: as revanches param de valer depois de 100 passos e ninguém aceita com o dado baixo", async () => {
+  const { host } = await start();
+  await mapEntry.enterMap(host, "MAP_ROUTE3", 17, 5, "up");
+  await settle(host);
+  host.state.flags.push("FLAG_GOT_VS_SEEKER", "FLAG_TRAINER_YOUNGSTER_BEN", "FLAG_TRAINER_LASS_JANICE", "FLAG_TRAINER_BUG_CATCHER_COLTON");
+  host.state.vsSeekerSteps = 100;
+  assert.deepEqual(useVsSeeker(host, { next32: () => 29 } as Rng), { kind: "not-ready" }, "abaixo de 30 ninguém quer (70% de aceitar)");
+  host.state.vsSeekerSteps = 100;
+  const result = useVsSeeker(host, { next32: () => 99 } as Rng);
+  assert.equal(result.kind, "rematch");
+  assert.equal(Object.keys(host.state.session.rematches ?? {}).length, 3);
+  for (let i = 0; i < 99; i++) assert.equal(vsSeekerStep(host.state, true), false);
+  assert.equal(vsSeekerStep(host.state, true), true);
+  assert.equal(host.state.session.rematches, undefined);
+  await mapEntry.enterMap(host, "MAP_ROUTE3", 17, 30, "up");
+  host.state.vsSeekerSteps = 100;
+  assert.deepEqual(useVsSeeker(host, { next32: () => 99 } as Rng), { kind: "no-one" }, "longe de todo mundo");
 });

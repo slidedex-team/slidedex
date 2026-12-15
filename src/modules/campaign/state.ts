@@ -94,12 +94,14 @@ export interface CampaignState {
   /** setobjectxyperm / setobjectmovementtype: posições guardadas por mapa. */
   objectPerm: Record<string, Record<string, Position>>;
   /** Estado só do mapa atual (some ao trocar de mapa). */
-  session: { objects: Record<string, Position>; hidden: string[]; shown: string[]; monPic?: { species: number; x: number; y: number }; /** setmetatile: só até sair do mapa, como no jogo. */ tiles?: TileOverrides };
+  session: { objects: Record<string, Position>; hidden: string[]; shown: string[]; monPic?: { species: number; x: number; y: number }; /** setmetatile: só até sair do mapa, como no jogo. */ tiles?: TileOverrides; /** gSaveBlock1Ptr->trainerRematches: quem levantou a mão para o VS Seeker (fase da revanche). */ rematches?: Record<string, number>; /** FLAG_SYS_VS_SEEKER_CHARGING: passos desde que o VS Seeker achou revanches. */ vsCharge?: number };
   respawn: string;
   /** Contadores do wild_encounter.c */
   encounter: { steps: number; buff: number; prevBehavior: number };
   /** VAR_POISON_STEP_COUNTER e VAR_HAPPINESS_STEP_COUNTER do field_control_avatar.c. */
   stepCounters?: { poison: number; happiness: number };
+  /** Passos com o VS Seeker na mochila (a bateria carrega com 100). */
+  vsSeekerSteps?: number;
   script?: ScriptRun;
   frames: SceneFrame[];
   travel?: Travel;

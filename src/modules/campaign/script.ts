@@ -1,6 +1,7 @@
 import type { CampaignState, Facing, Position, ScriptPause, ScriptRun, SceneFrame, Speaker } from "./state.js";
 import { DIR_VALUES } from "./state.js";
 import type { World, WorldMap, WorldObject } from "./world.js";
+import { hasRematches, rematchTrainer, wantsRematch } from "./vsSeeker.js";
 
 /** O que o interpretador precisa do resto do bot (mochila, equipe, nomes). */
 export interface ScriptHost {
@@ -48,6 +49,8 @@ export interface FieldMon {
 export interface FieldParty {
   mons: FieldMon[];
   friendshipTicks: number;
+  /** VS Seeker na mochila: a bateria carrega andando. */
+  hasVsSeeker?: boolean;
   /** Primeiro da equipe: a habilidade (Stench/Illuminate) e o item (Cleanse Tag) mudam os encontros. */
   lead?: { ability?: string; heldItem?: string | null };
 }
@@ -622,7 +625,16 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
     case "trainerbattle_earlyrival":
     case "trainerbattle_no_intro":
       return pause(host, run, { kind: "battle", trainer: args[0]!, early: op === "trainerbattle_earlyrival" });
+    case "trainerbattle_rematch": {
+      // EventScript_TryDoRematchBattle: sem o VS Seeker ter marcado este personagem, segue para a fala de depois
+      const base = args[0]!;
+      const trainer = hasRematches(base) && wantsRematch(state, state.vars.VAR_LAST_TALKED) ? rematchTrainer(state, base) : undefined;
+      if (!trainer) return "next";
+      if (collectText && args[1]) pushText(host, textOf(host, args[1]));
+      return pause(host, run, { kind: "battle", trainer, early: false, single: true });
+    }
     case "trainerbattle_single": {
+      state.vars.TRAINER_BATTLE_OPPONENT_A = args[0]!;
       // já derrotado: o script segue para a fala de depois da batalha
       if (hasFlag(state, trainerFlag(args[0]!))) return "next";
       if (collectText && args[1]) pushText(host, textOf(host, args[1]));
@@ -656,6 +668,12 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
     if (resultVar) state.vars[resultVar] = value;
   };
   switch (name) {
+    case "ShouldTryRematchBattle": {
+      // vs_seeker.c: o VS Seeker marcou este personagem ou o treinador da tabela já foi enfrentado
+      const base = String(state.vars.TRAINER_BATTLE_OPPONENT_A ?? "");
+      result(hasRematches(base) && (wantsRematch(state, state.vars.VAR_LAST_TALKED) || hasFlag(state, trainerFlag(base))) ? 1 : 0);
+      return "next";
+    }
     case "HealPlayerParty":
       await host.heal();
       return "next";
@@ -821,6 +839,8 @@ export async function continueScript(host: ScriptHost, entry: MapEntry): Promise
   if (paused?.kind === "battle" && paused.single) {
     // trainerbattle_single: venceu; segue no script de depois da batalha ou volta para o mapa
     setFlag(host.state, trainerFlag(paused.trainer));
+    // ClearRematchStateOfLastTalked: a revanche foi feita, ele abaixa a mão
+    if (host.state.session.rematches) delete host.state.session.rematches[String(host.state.vars.VAR_LAST_TALKED)];
     if (!paused.after) {
       host.state.script = undefined;
       return;

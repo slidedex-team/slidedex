@@ -23,6 +23,7 @@ import {
 } from "./script.js";
 import { DIR_VALUES, type Arrival, type CampaignState, type Facing, type Speaker } from "./state.js";
 import type { FieldMon, FieldParty } from "./script.js";
+import { vsSeekerStep } from "./vsSeeker.js";
 import { caveLadder, cellAt, cellBehavior, cellCollision, cellElevation, cellEncounter, liveCell, mapLabel, type World, type WorldMap } from "./world.js";
 
 const FACINGS: Facing[] = ["down", "up", "left", "right"];
@@ -442,7 +443,8 @@ export function destinations(host: { world: World; state: CampaignState; rivalNa
     }
     const [label, emoji] = object.gfx === "OBJ_EVENT_GFX_BLUE" ? [host.rivalName, "🧑"] : /_BALL$/.test(object.id) && map.id === "MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB" ? ["Poké Ball na mesa", "item:poke-ball"] : (OBJECT_LABELS[object.id] ?? GFX_LABELS[object.gfx] ?? ["Pessoa", "🧑"]);
     const verb = /ITEM_BALL|POKEDEX|TOWN_MAP|CUT_TREE|FOSSIL|CLIPBOARD/.test(object.gfx) ? "Ver: " : "Falar com ";
-    const destination: Destination = { key: "o:" + object.id, label: verb + label, emoji, goals, x: object.x, targets: [{ x: object.x, y: object.y }] };
+    const rematch = state.session.rematches?.[object.id] ? " ‼️" : "";
+    const destination: Destination = { key: "o:" + object.id, label: verb + label + rematch, emoji, goals, x: object.x, targets: [{ x: object.x, y: object.y }] };
     scripted.set(template.script, destination);
     result.push(destination);
   }
@@ -765,6 +767,8 @@ function fieldStep(state: CampaignState, field: FieldParty): FieldMon[] {
   const counters = (state.stepCounters ??= { poison: 0, happiness: 0 });
   counters.happiness = (counters.happiness + 1) % 128;
   if (counters.happiness === 0) field.friendshipTicks++;
+  // UpdateVsSeekerStepCounter vem antes do veneno: o passo em que as revanches acabam não conta o veneno
+  if (vsSeekerStep(state, Boolean(field.hasVsSeeker))) return [];
   counters.poison = (counters.poison + 1) % 5;
   if (counters.poison !== 0) return [];
   const fainted: FieldMon[] = [];
