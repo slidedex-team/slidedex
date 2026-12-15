@@ -283,6 +283,11 @@ const MULTICHOICES: Record<string, string[]> = {
   MULTICHOICE_LINKED_DIRECT_UNION: ["Jogo em link", "Direct Corner", "Union Room", "Sair"],
   MULTICHOICE_ROOFTOP_B1F: ["Terraço", "B1F", "Sair"],
   MULTICHOICE_TRAINER_TOWER_MODE: ["Simples", "Dupla", "Eliminatória", "Mista", "Sair"],
+  MULTICHOICE_TRADE_CENTER_COLOSSEUM: ["Trade Center", "Colosseum", "Sair"],
+  MULTICHOICE_TRADE_COLOSSEUM_2: ["Trade Center", "Colosseum", "Sair"],
+  MULTICHOICE_TRADE_COLOSSEUM_CRUSH: ["Trade Center", "Colosseum", "Berry Crush", "Sair"],
+  MULTICHOICE_SINGLE_DOUBLE_MULTI_INFO_EXIT: ["Batalha Simples", "Batalha Dupla", "Batalha Multi", "Informações", "Sair"],
+  MULTICHOICE_JOIN_OR_LEAD: ["Entrar no grupo", "Ser o líder", "Sair"],
 };
 
 /** script_menu.c sSeagallopDestStrings e seagallop.c sSeag: nome e chegada de cada porto (mapa, x, y). */
@@ -1976,6 +1981,18 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       return "next";
     case "ShowBerryCrushRankings":
       if (collectText) pushText(host, "Ranking do Berry Crush: ainda não há recordes.");
+      return "next";
+    case "Field_AskSaveTheGame":
+      // EventScript_AskSaveGame: o jogo do bot salva sozinho a cada passo, então "salvou" sempre (gSpecialVar_Result)
+      state.vars.VAR_RESULT = 1;
+      return "next";
+    case "TryTradeLinkup":
+      // o cabo do Cable Club: o jogador escolhe no Discord com quem trocar
+      return pause(host, run, { kind: "link", mode: "trade" });
+    case "TryBattleLinkup":
+      if (collectText) pushText(host, "O Colosseum ainda está sendo preparado para batalhas entre jogadores. Volte em breve!");
+      // LINKUP_FAILED
+      state.vars.VAR_RESULT = 5;
       return "next";
     case "CallTrainerTowerFunc":
       return trainerTowerFunc(host, run, collectText);

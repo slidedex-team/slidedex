@@ -1,7 +1,8 @@
-import type { ButtonInteraction, ModalSubmitInteraction, StringSelectMenuInteraction } from "discord.js";
+import type { ButtonInteraction, ModalSubmitInteraction, StringSelectMenuInteraction, UserSelectMenuInteraction } from "discord.js";
 import type { Container } from "../container.js";
 
-export type ComponentInteraction = ButtonInteraction | StringSelectMenuInteraction;
+/** Botões, selects de opções e o select de usuários (com quem trocar ou batalhar no Cable Club). */
+export type ComponentInteraction = ButtonInteraction | StringSelectMenuInteraction | UserSelectMenuInteraction;
 
 export interface ButtonHandler {
   prefix: string;

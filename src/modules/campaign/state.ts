@@ -73,6 +73,8 @@ export type ScriptPause =
       tower?: boolean;
     }
   | { kind: "mart"; items: string[] }
+  /** TryTradeLinkup: o Cable Club espera o jogador escolher o outro treinador. */
+  | { kind: "link"; mode: "trade" }
   | {
       kind: "nickname";
       pokemonId: number;

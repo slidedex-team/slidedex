@@ -11,7 +11,7 @@ import { decodeIndexedPng, parseJascPalette, sliceTiles, type Palette, type Rgba
 // Navel Rock e Birth Island só abrem com os bilhetes do Mystery Gift (eventos que não existem mais)
 const EVENT_ONLY_SECTIONS = /^MAPSEC_(NAVEL_ROCK|BIRTH_ISLAND)$/;
 
-/** Mapas da campanha: Kanto e as Sevii Islands, menos o 2º andar dos Centros (salas de link), as casas sem uso e as ilhas de evento. */
+/** Mapas da campanha: Kanto e as Sevii Islands (com o 2º andar dos Centros, o Cable Club), menos as salas de link, as casas sem uso e as ilhas de evento. */
 export async function campaignMaps(source: DecompSource): Promise<string[]> {
   const groups = JSON.parse(await source.read("data/maps/map_groups.json")) as Record<string, string[]> & { group_order: string[] };
   const names: string[] = [];
@@ -19,7 +19,7 @@ export async function campaignMaps(source: DecompSource): Promise<string[]> {
     if (group === "gMapGroup_Link") continue;
     for (const name of groups[group] ?? []) {
       // SaffronCity_Connection: a Saffron murada que as rotas 5 a 8 mostram na divisa (só cenário)
-      if (/PokemonCenter_2F$|Unused|SaffronCity_Connection/.test(name)) continue;
+      if (/Unused|SaffronCity_Connection/.test(name)) continue;
       const json = JSON.parse(await source.read("data/maps/" + name + "/map.json")) as { region_map_section?: string };
       if (!EVENT_ONLY_SECTIONS.test(json.region_map_section ?? "")) names.push(name);
     }

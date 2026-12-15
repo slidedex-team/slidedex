@@ -347,51 +347,57 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
 
 export const tradeButton = defineButton({ prefix: PREFIX, execute: handle });
 
+/**
+ * O convite de troca entre dois treinadores (o .troca e o Trade Center do Cable Club): confere cadastro, quem já
+ * está numa troca e as regras, e devolve o cartão do convite para mandar no canal.
+ */
+export async function openTradeInvite(
+  container: Container,
+  prefix: string,
+  from: { userId: string; name: string },
+  to: { userId: string; name: string; bot?: boolean },
+): Promise<{ error: string } | { payload: V2Payload }> {
+  prune();
+  if (to.bot || to.userId === from.userId) return { error: "Escolha outro treinador para trocar." };
+  const [mine, theirs] = await Promise.all([container.trainers.find(from.userId), container.trainers.find(to.userId)]);
+  if (!mine) return { error: "Você ainda não começou! Use `" + prefix + "cadastro`." };
+  if (!theirs) return { error: "**" + to.name + "** ainda não começou a jogar." };
+  if ([...sessions.values()].some((session) => session.sides.some((side) => side.userId === from.userId || side.userId === to.userId))) {
+    return { error: "Um de vocês já está numa troca. Termine ou cancele ela antes." };
+  }
+  const session: TradeSession = {
+    id: randomUUID().slice(0, 8),
+    sides: [
+      { userId: from.userId, name: from.name, ready: false },
+      { userId: to.userId, name: to.name, ready: false },
+    ],
+    accepted: false,
+    expiresAt: Date.now() + TTL_MS,
+    busy: false,
+  };
+  const problem = await blocker(container, session);
+  if (problem) return { error: problem };
+  sessions.set(session.id, session);
+  return { payload: inviteCard(session) };
+}
+
 export default defineCommand({
   name: "troca",
   description: "Troca um Pokémon da sua equipe com outro treinador, como no Trade Center do Centro Pokémon.",
   aliases: ["trocar", "trade"],
   usage: "<@treinador>",
   async execute({ message, prefix, container }) {
-    prune();
     const target = message.mentions.users.first();
     if (!target) {
       await message.reply(errorNotice("Uso: `" + prefix + "troca @treinador`."));
       return;
     }
-    if (target.bot || target.id === message.author.id) {
-      await message.reply(errorNotice("Escolha outro treinador para trocar."));
-      return;
-    }
-    const [mine, theirs] = await Promise.all([container.trainers.find(message.author.id), container.trainers.find(target.id)]);
-    if (!mine) {
-      await message.reply(errorNotice("Você ainda não começou! Use `" + prefix + "cadastro`."));
-      return;
-    }
-    if (!theirs) {
-      await message.reply(errorNotice("**" + target.displayName + "** ainda não começou a jogar."));
-      return;
-    }
-    if ([...sessions.values()].some((session) => session.sides.some((side) => side.userId === message.author.id || side.userId === target.id))) {
-      await message.reply(errorNotice("Um de vocês já está numa troca. Termine ou cancele ela antes."));
-      return;
-    }
-    const session: TradeSession = {
-      id: randomUUID().slice(0, 8),
-      sides: [
-        { userId: message.author.id, name: message.member?.displayName ?? message.author.displayName, ready: false },
-        { userId: target.id, name: message.guild.members.cache.get(target.id)?.displayName ?? target.displayName, ready: false },
-      ],
-      accepted: false,
-      expiresAt: Date.now() + TTL_MS,
-      busy: false,
-    };
-    const problem = await blocker(container, session);
-    if (problem) {
-      await message.reply(errorNotice(problem));
-      return;
-    }
-    sessions.set(session.id, session);
-    await message.reply(inviteCard(session));
+    const opened = await openTradeInvite(
+      container,
+      prefix,
+      { userId: message.author.id, name: message.member?.displayName ?? message.author.displayName },
+      { userId: target.id, name: message.guild.members.cache.get(target.id)?.displayName ?? target.displayName, bot: target.bot },
+    );
+    await message.reply("error" in opened ? errorNotice(opened.error) : opened.payload);
   },
 });

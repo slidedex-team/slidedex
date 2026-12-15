@@ -8,7 +8,7 @@ import { defineEvent } from "./types.js";
 export default defineEvent({
   event: Events.InteractionCreate,
   async execute(client, interaction) {
-    if (!interaction.isButton() && !interaction.isStringSelectMenu() && !interaction.isModalSubmit()) return;
+    if (!interaction.isButton() && !interaction.isStringSelectMenu() && !interaction.isUserSelectMenu() && !interaction.isModalSubmit()) return;
     const [prefix, ...args] = interaction.customId.split(":");
     const handler = client.buttons.get(prefix ?? "");
     if (!handler) return;

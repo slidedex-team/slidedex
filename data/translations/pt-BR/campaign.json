@@ -13806,5 +13806,173 @@
   "DayCare_Text_Huh": {
     "en": "Huh?",
     "pt": "Hã?"
+  },
+  "CableClub_Text_HopeToSeeYouAgain": {
+    "en": "I hope to see you again!",
+    "pt": "Espero ver você de novo!"
+  },
+  "CableClub_Text_TrainerCardDataOverwritten": {
+    "en": "The TRAINER CARD data will\\nbe overwritten.",
+    "pt": "Os dados do Cartão de Treinador\\nserão substituídos."
+  },
+  "CableClub_Text_ExplainWirelessClubFirstTime": {
+    "en": "On the top floor, there are two\\nrooms.\\pFirst, the room on the left.\\nIt's the UNION ROOM.\\pYou may link up with TRAINERS\\naround you who have also entered\\lthe UNION ROOM.\\pWith them, you may do things like\\nchat, battle, and trade.\\pSecond, the room on the right is\\nthe DIRECT CORNER.\\pYou may trade or battle POKéMON\\nwith your friends in this room.\\pIf the Wireless Adapter isn't\\nconnected, you may still link up\\lusing a GBA Game Link cable.\\pIf that is the case, you must go\\nto the DIRECT CORNER.\\pI hope you enjoy the Wireless \\nCommunication System.",
+    "pt": "No andar de cima há duas salas.\\pPrimeiro, a sala da esquerda.\\nÉ a Union Room.\\pLá você se conecta com Treinadores\\nque também entraram na\\lUnion Room.\\pCom eles, dá para conversar,\\nbatalhar e trocar.\\pSegundo, a sala da direita é\\no Direct Corner.\\pNela você troca ou batalha com\\nos seus amigos.\\pSem o Adaptador Wireless, ainda dá\\npara se conectar com o cabo\\ldo Game Link.\\pNesse caso, você precisa ir\\nao Direct Corner.\\pEspero que goste do Sistema de\\nComunicação Wireless."
+  },
+  "CableClub_Text_FirstTimeRightThisWay": {
+    "en": "Hello!\\nMy name is TEALA.\\pThis must be your first time\\nup here.\\pI'll show you how the Wireless\\nCommunication System works.\\pFirst, I need to show you this\\nfloor of our POKéMON CENTER.\\pRight this way, please.",
+    "pt": "Olá!\\nMeu nome é Teala.\\pDeve ser a sua primeira vez\\naqui em cima.\\pVou mostrar como funciona o\\nSistema de Comunicação Wireless.\\pPrimeiro, preciso mostrar este\\nandar do nosso Centro Pokémon.\\pPor aqui, por favor."
+  },
+  "CableClub_Text_PleaseVisitAgain": {
+    "en": "Please do visit again.",
+    "pt": "Volte sempre."
+  },
+  "CableClub_Text_ExplainBattleModes": {
+    "en": "There are three Battle Modes.\\pSINGLE BATTLE is for two TRAINERS\\nwith one or more POKéMON each.\\pEach TRAINER can have one POKéMON\\nin battle at a time.\\pDOUBLE BATTLE is for two TRAINERS\\nwith two or more POKéMON each.\\pEach TRAINER will send out two\\nPOKéMON in battle at a time.\\pMULTI BATTLE is for four TRAINERS\\nwith one or more POKéMON each.\\pEach TRAINER can have one POKéMON\\nin battle at a time.",
+    "pt": "Há três Modos de Batalha.\\pA Batalha Simples é para dois\\nTreinadores com um ou mais Pokémon.\\pCada Treinador tem um Pokémon\\nem campo por vez.\\pA Batalha Dupla é para dois\\nTreinadores com dois ou mais Pokémon.\\pCada Treinador manda dois\\nPokémon para o campo por vez.\\pA Batalha Multi é para quatro\\nTreinadores com um ou mais Pokémon.\\pCada Treinador tem um Pokémon\\nem campo por vez."
+  },
+  "CableClub_Text_LinkErrorPleaseReset": {
+    "en": "Sorry, we have a link error…\\nPlease reset and try again.",
+    "pt": "Desculpe, houve um erro na conexão…\\nTente de novo."
+  },
+  "CableClub_Text_IncorrectNumberOfParticipants": {
+    "en": "The number of participants is\\nincorrect.",
+    "pt": "O número de participantes\\nestá errado."
+  },
+  "CableClub_Text_PleaseConfirmNumberAndRestart": {
+    "en": "Please confirm the number of\\nplayers and start again.",
+    "pt": "Confira o número de jogadores\\ne comece de novo."
+  },
+  "CableClub_Text_NeedFourPlayers": {
+    "en": "There must be four players to play\\nthis Battle Mode.",
+    "pt": "Este Modo de Batalha precisa\\nde quatro jogadores."
+  },
+  "CableClub_Text_CantDoubleBattleWithXPlayers": {
+    "en": "The DOUBLE BATTLE Mode can't be\\nplayed by {STR_VAR_1} players.",
+    "pt": "A Batalha Dupla não pode ser\\njogada por {STR_VAR_1} jogadores."
+  },
+  "CableClub_Text_CantSingleBattleWithXPlayers": {
+    "en": "The SINGLE BATTLE Mode can't be\\nplayed by {STR_VAR_1} players.",
+    "pt": "A Batalha Simples não pode ser\\njogada por {STR_VAR_1} jogadores."
+  },
+  "CableClub_Text_PlayersMadeDifferentSelections": {
+    "en": "The link partners appear to have\\nmade different selections.",
+    "pt": "Parece que os parceiros da conexão\\nescolheram coisas diferentes."
+  },
+  "CableClub_Text_SomeoneIsNotReadyToLink": {
+    "en": "Someone is not ready to link.\\pPlease come back after everyone\\nhas made preparations.",
+    "pt": "Alguém não está pronto para\\na conexão.\\pVolte quando todos estiverem\\npreparados."
+  },
+  "CableClub_Text_PleaseEnter": {
+    "en": "Please enter.",
+    "pt": "Pode entrar."
+  },
+  "CableClub_Text_PleaseWaitBCancel": {
+    "en": "Please wait.\\n… … B Button: Cancel",
+    "pt": "Aguarde, por favor.\\n… …"
+  },
+  "CableClub_Text_NeedTwoMonsForDoubleBattle": {
+    "en": "For a DOUBLE BATTLE, you must\\nhave at least two POKéMON.",
+    "pt": "Para a Batalha Dupla, você precisa\\nter pelo menos dois Pokémon."
+  },
+  "CableClub_Text_PlayWhichBattleMode": {
+    "en": "Which Battle Mode would you like\\nto play?",
+    "pt": "Qual Modo de Batalha você\\nquer jogar?"
+  },
+  "Text_ThankYouForAccessingMysteryGift": {
+    "en": "Thank you for accessing the\\nMYSTERY GIFT System.",
+    "pt": "Obrigado por usar o\\nsistema Mystery Gift."
+  },
+  "CableClub_Text_DirectYouToYourRoom": {
+    "en": "I'll direct you to your room now.",
+    "pt": "Vou levar você até a sua sala."
+  },
+  "CableClub_Text_ChooseGroupLeaderOfFour": {
+    "en": "Please decide which of you four\\nwill become the GROUP LEADER.\\pThe other players must then choose\\n“JOIN GROUP.”",
+    "pt": "Decidam quem dos quatro vai ser\\no Líder do Grupo.\\pOs outros escolhem\\n“Entrar no grupo”."
+  },
+  "CableClub_Text_ChooseGroupLeaderOfTwo": {
+    "en": "Please decide which of you two\\nwill become the LEADER.\\pThe other player must then choose\\n“JOIN GROUP.”",
+    "pt": "Decidam quem dos dois vai ser\\no Líder.\\pO outro escolhe\\n“Entrar no grupo”."
+  },
+  "CableClub_Text_NeedBerryForBerryCrush": {
+    "en": "To use the BERRY CRUSH service,\\nyou must have at least one BERRY.",
+    "pt": "Para usar o Berry Crush, você\\nprecisa ter pelo menos uma Berry."
+  },
+  "CableClub_Text_UseBerryCrush": {
+    "en": "Would you like to use the\\nBERRY CRUSH System?",
+    "pt": "Quer usar o sistema\\nBerry Crush?"
+  },
+  "CableClub_Text_CantTradeEnigmaBerry": {
+    "en": "A POKéMON holding the {STR_VAR_1}\\nBERRY can't be traded.",
+    "pt": "Um Pokémon segurando a\\n{STR_VAR_1} Berry não pode ser trocado."
+  },
+  "CableClub_Text_NeedTwoMonsToTrade": {
+    "en": "For trading, you must have at\\nleast two POKéMON with you.",
+    "pt": "Para trocar, você precisa ter\\npelo menos dois Pokémon com você."
+  },
+  "CableClub_Text_TradePokemon": {
+    "en": "Would you like to trade POKéMON?",
+    "pt": "Quer trocar Pokémon?"
+  },
+  "CableClub_Text_WelcomeWhichDirectCornerRoom": {
+    "en": "Welcome to the POKéMON WIRELESS\\nCLUB DIRECT CORNER.\\pYou may interact directly with\\nyour friends here.\\pWhich room would you like to\\nenter?",
+    "pt": "Bem-vindo ao Direct Corner do\\nPokémon Wireless Club.\\pAqui você se conecta direto com\\nos seus amigos.\\pEm qual sala você quer entrar?"
+  },
+  "CableClub_Text_OtherTrainerNotReady": {
+    "en": "The other TRAINER is not ready.",
+    "pt": "O outro Treinador não está pronto."
+  },
+  "CableClub_Text_NotSetUpForFarAwayRegion": {
+    "en": "I'm awfully sorry.\\pWe're not set up to conduct trades\\nwith TRAINERS far away in another\\lregion yet…",
+    "pt": "Sinto muito.\\pAinda não fazemos trocas com\\nTreinadores de outra região\\llonge daqui…"
+  },
+  "CableClub_Text_WelcomeWhichCableClubService": {
+    "en": "Welcome to the POKéMON CABLE\\nCLUB.\\pWhich of our services do you wish\\nto use?",
+    "pt": "Bem-vindo ao Pokémon\\nCable Club.\\pQual dos nossos serviços você\\nquer usar?"
+  },
+  "CableClub_Text_YouHaveAMonThatCantBeTaken": {
+    "en": "You have at least one POKéMON\\nthat can't be taken.",
+    "pt": "Você tem pelo menos um Pokémon\\nque não pode ser levado."
+  },
+  "Text_WirelessClubUndergoingAdjustments": {
+    "en": "I'm terribly sorry.\\nThe POKéMON WIRELESS CLUB is\\lundergoing adjustments now.",
+    "pt": "Sinto muitíssimo.\\nO Pokémon Wireless Club está\\lem manutenção agora."
+  },
+  "CableClub_Text_ExplainWirelessClub": {
+    "en": "Let me explain how the POKéMON\\nWIRELESS CLUB works.\\pOn this, the top floor, there are\\ntwo rooms.\\pFirst, the room on the left.\\nIt's the UNION ROOM.\\pYou may link up with TRAINERS\\naround you who have also entered\\lthe UNION ROOM.\\pWith them, you may do things like\\nchat, battle, and trade.\\pSecond, the room on the right is\\nthe DIRECT CORNER.\\pYou may trade or battle POKéMON\\nwith your friends in this room.\\pSometimes, you may not be able to\\nfind your friends in the UNION ROOM\\lor the DIRECT CORNER.\\pIn that case, please move closer\\nto your friends.\\pIf the Wireless Adapter isn't\\nconnected, you may still link up\\lusing a GBA Game Link cable.\\pIf that is the case, you must go\\nto the DIRECT CORNER.\\pI hope you enjoy the Wireless \\nCommunication System.",
+    "pt": "Vou explicar como funciona o\\nPokémon Wireless Club.\\pAqui, no último andar, há\\nduas salas.\\pPrimeiro, a sala da esquerda.\\nÉ a Union Room.\\pLá você se conecta com Treinadores\\nque também entraram na\\lUnion Room.\\pCom eles, dá para conversar,\\nbatalhar e trocar.\\pSegundo, a sala da direita é\\no Direct Corner.\\pNela você troca ou batalha com\\nos seus amigos.\\pÀs vezes você pode não achar os\\nseus amigos na Union Room\\lou no Direct Corner.\\pNesse caso, chegue mais perto\\ndeles.\\pSem o Adaptador Wireless, ainda dá\\npara se conectar com o cabo\\ldo Game Link.\\pNesse caso, você precisa ir\\nao Direct Corner.\\pEspero que goste do Sistema de\\nComunicação Wireless."
+  },
+  "CableClub_Text_HopeYouEnjoyWirelessSystem": {
+    "en": "I hope you enjoy the Wireless\\nCommunication System.",
+    "pt": "Espero que goste do Sistema de\\nComunicação Wireless."
+  },
+  "CableClub_Text_AskAboutLinking": {
+    "en": "Hello, {PLAYER}!\\pIt's me, TEALA, the POKéMON\\nCENTER 2F attendant.\\pIs there something you needed to\\nask me about linking?",
+    "pt": "Olá, {PLAYER}!\\pSou eu, a Teala, atendente do\\n2º andar do Centro Pokémon.\\pVocê queria perguntar alguma\\ncoisa sobre conexão?"
+  },
+  "CableClub_Text_UnionRoomInfo": {
+    "en": "The TRAINERS in the UNION ROOM\\nwill be those players around you\\lwho have also entered the ROOM.\\pYou may do all sorts of things\\nhere, such as exchanging greetings.\\pYou may enter two POKéMON up to\\nLv. 30 for a one-on-one battle.\\pYou may take part in a chat with\\ntwo to five people.\\pOr, you may register a POKéMON for\\ntrade.\\pWould you like to enter the ROOM?",
+    "pt": "Os Treinadores da Union Room são\\nos jogadores perto de você que\\ltambém entraram na sala.\\pDá para fazer de tudo aqui, como\\ntrocar cumprimentos.\\pVocê pode levar dois Pokémon até\\no Nv. 30 para uma batalha um contra um.\\pPode conversar com duas\\na cinco pessoas.\\pOu pode registrar um Pokémon\\npara troca.\\pQuer entrar na sala?"
+  },
+  "CableClub_Text_EnjoyUnionRoom": {
+    "en": "I hope you enjoy your time in\\nthe UNION ROOM.",
+    "pt": "Espero que aproveite o seu tempo\\nna Union Room."
+  },
+  "CableClub_Text_NoEnigmaBerryInUnionRoom": {
+    "en": "No POKéMON holding the {STR_VAR_1}\\nBERRY may enter the UNION ROOM.",
+    "pt": "Nenhum Pokémon segurando a\\n{STR_VAR_1} Berry pode entrar na\\lUnion Room."
+  },
+  "CableClub_Text_NeedTwoMonsForUnionRoom": {
+    "en": "To enter the UNION ROOM, you must\\nhave at least two POKéMON.",
+    "pt": "Para entrar na Union Room, você\\nprecisa ter pelo menos dois Pokémon."
+  },
+  "CableClub_Text_WelcomeUnionRoomEnter": {
+    "en": "Welcome to the POKéMON WIRELESS\\nCLUB UNION ROOM.\\pYou may interact directly with\\nother TRAINERS here, some of\\lwhom you may not even know.\\pWould you like to enter the ROOM?",
+    "pt": "Bem-vindo à Union Room do\\nPokémon Wireless Club.\\pAqui você se conecta direto com\\noutros Treinadores, alguns que\\lvocê talvez nem conheça.\\pQuer entrar na sala?"
+  },
+  "CableClub_Text_UnionRoomAdapterNotConnected": {
+    "en": "This is the POKéMON WIRELESS CLUB\\nUNION ROOM.\\pUnfortunately, your Wireless\\nAdapter is not connected properly.\\pPlease do come again.",
+    "pt": "Esta é a Union Room do\\nPokémon Wireless Club.\\pInfelizmente, o seu Adaptador\\nWireless não está bem conectado.\\pVolte outra hora."
   }
 }

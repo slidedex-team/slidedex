@@ -7,6 +7,7 @@ import { createPokemon, wildHeldItem } from "../../domain/pokemon/create.js";
 import { roamerAfterBattle } from "../../modules/campaign/roamer.js";
 import { battleCard, cardOptions, currentBattleView, expireIfIdle, scheduleStillSwap, startBattle } from "../../modules/battle/BattleService.js";
 import { startNpcBattle, startTowerBattle, trainerCatalog } from "../../modules/battle/npcBattle.js";
+import { openTradeInvite } from "../trade/trade.js";
 import { towerBattle } from "../../modules/campaign/trainerTower.js";
 import { arrive, finishCredits, finishHallOfFame, mapEntry, resumeScript, safariOutOfBallsMidBattle, settle, travelMs, walk, whiteOut } from "../../modules/campaign/engine.js";
 import { answerScript, hasFlag, SAFARI_FLAG, snapshot, startScript } from "../../modules/campaign/script.js";
@@ -359,6 +360,33 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
       case "chc":
         if (state.script?.pause?.kind !== "choice") return present(session, interaction);
         return present(session, interaction, { choice: Number(rest[0]) || 0 });
+      case "link": {
+        // TryTradeLinkup: o outro treinador escolhido abre o convite de troca no canal e o script termina na porta
+        const pause = state.script?.pause;
+        if (pause?.kind !== "link" || !interaction.isUserSelectMenu()) return present(session, interaction);
+        const target = interaction.users.first();
+        if (!target) return present(session, interaction);
+        const member = interaction.guild?.members.cache.get(target.id) ?? (await interaction.guild?.members.fetch(target.id).catch(() => undefined));
+        const opened = await openTradeInvite(
+          container,
+          container.config.discord.prefix,
+          { userId, name: session.playerName },
+          { userId: target.id, name: member?.displayName ?? target.displayName, bot: target.bot },
+        );
+        if ("error" in opened) return present(session, interaction, { notice: "⚠️ " + opened.error });
+        state.script = undefined;
+        state.frames = [snapshot(session.host, "Pode entrar.\nO convite de troca para **" + (member?.displayName ?? target.displayName) + "** está no canal.")];
+        await present(session, interaction);
+        await interaction.followUp(opened.payload).catch((error: unknown) => container.logger?.warn("Convite de troca do Cable Club falhou", error));
+        return;
+      }
+      case "linkcancel": {
+        // B: cancela a conexão (LINKUP_FAILED) e a atendente se despede
+        if (state.script?.pause?.kind !== "link") return present(session, interaction);
+        state.frames = [];
+        await answerScript(session.host, 5, mapEntry);
+        return present(session, interaction);
+      }
       case "ans":
       case "choice": {
         const pause = state.script?.pause;

@@ -4,6 +4,7 @@ import {
   ButtonStyle,
   ContainerBuilder,
   StringSelectMenuBuilder,
+  UserSelectMenuBuilder,
   type Guild,
   type MessageActionRowComponentBuilder,
 } from "discord.js";
@@ -554,7 +555,7 @@ export function renderDialogue(container: Container, frames: SceneFrame[], names
     .join("\n\n");
 }
 
-function row(...components: (ButtonBuilder | StringSelectMenuBuilder)[]) {
+function row(...components: (ButtonBuilder | StringSelectMenuBuilder | UserSelectMenuBuilder)[]) {
   return new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(...components);
 }
 
@@ -833,6 +834,12 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
       }
       case "mart":
         await martControls(session, card, pause.items, trainer.money, options.mart);
+        break;
+      case "link":
+        // o cabo do Game Link: em vez do outro Game Boy, o outro treinador do servidor
+        card.addTextDisplayComponents(text("🔌 Com quem você quer trocar? Escolha o outro treinador; o convite da troca aparece no canal para ele aceitar."));
+        card.addActionRowComponents(row(new UserSelectMenuBuilder().setCustomId(customId(PREFIX, userId, "link")).setPlaceholder("Escolha o treinador…").setMinValues(1).setMaxValues(1)));
+        card.addActionRowComponents(row(button(userId, "Cancelar", ["linkcancel"], ButtonStyle.Danger)));
         break;
       case "pc":
         await pcControls(session, card, options.pc);
