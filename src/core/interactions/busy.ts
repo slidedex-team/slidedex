@@ -95,6 +95,7 @@ function imagesOf(message: ImageMessage): { target?: ImageRef; keep: { id: strin
 }
 
 const controllers = new WeakMap<ComponentInteraction, BusyController>();
+const LATE = "a tela nova chegou antes";
 
 export interface BusyController {
   /** Mostra a ampulheta agora (sem esperar o tempo). Responde se mostrou. */
@@ -144,15 +145,17 @@ export function trackBusy(
   const send = (payload: Record<string, unknown>) => (interaction.deferred || interaction.replied ? original.editReply(payload as never) : original.update(payload as never));
 
   const show = async (): Promise<boolean> => {
+    if (final && !shown) reason = LATE;
     if (final || shown || !attachment) return Boolean(shown);
     const loaded = await load();
+    if (final && !shown) reason = LATE;
     if (!loaded || final || shown) return Boolean(shown);
     const name = "carregando-" + loaded.attachment.name.replace(IMAGE, "") + ".png";
     const png = await busyImage(loaded.data).catch((error: unknown) => {
       reason = "não desenhou a ampulheta: " + String(error);
       return undefined;
     });
-    if (final && !shown) reason = "a tela nova chegou antes";
+    if (final && !shown) reason = LATE;
     if (!png || final || shown) return Boolean(shown);
     const components = interaction.message.components.map((component) => rewrite(component.toJSON() as RawComponent, loaded.attachment.name, "attachment://" + name, true));
     let failed = false;
@@ -217,7 +220,8 @@ export function trackBusy(
         reason = String(error);
         return false;
       });
-      if (!ok) onError(new Error("Ampulheta não apareceu: " + (reason || "motivo desconhecido")));
+      // a tela nova chegar antes da ampulheta é o caso bom (a ação foi rápida): não é erro
+      if (!ok && reason !== LATE) onError(new Error("Ampulheta não apareceu: " + (reason || "motivo desconhecido")));
       return ok;
     },
     restore,
