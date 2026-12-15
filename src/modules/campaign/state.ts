@@ -81,7 +81,9 @@ export type ScriptPause =
    */
   | { kind: "wild"; species: number; level: number; item?: string; legendary?: boolean; marowak?: boolean }
   /** playslotmachine: a slot machine do Game Corner aberta até o jogador sair. */
-  | { kind: "slots"; machine: SlotMachine; /** A tabela de combinações (◀▶ COMBOS) aberta. */ help?: boolean };
+  | { kind: "slots"; machine: SlotMachine; /** A tabela de combinações (◀▶ COMBOS) aberta. */ help?: boolean }
+  /** Batalha que o jogador só assiste (StartOldManTutorialBattle): o GIF e "Continuar" segue o script. */
+  | { kind: "cutscene"; scene: "old-man-catch" };
 
 export interface ScriptRun {
   stack: { label: string; pc: number }[];

@@ -20,6 +20,7 @@ import { currentHour, startBattleEvolution } from "../../modules/items/itemFlow.
 import { giveHeldItem, heldChangeNotice } from "../../modules/items/heldItems.js";
 import { cryptoRng } from "../../domain/pokemon/rng.js";
 import { addCoins, placeBet, startSpin, stopReel } from "../../modules/campaign/slots.js";
+import { scheduleSwap } from "../../modules/ui/stillSwaps.js";
 import { pokemonName } from "../../modules/pokemon/presentPokemon.js";
 import { PARTY_SIZE } from "../../modules/trainers/TrainerService.js";
 
@@ -118,6 +119,8 @@ async function present(session: Session, interaction: ComponentInteraction | Mod
   if (idle && pause?.kind === "wild" && (await startWild(session, { channelId: interaction.channelId!, guildId: interaction.guildId }, pause, respond))) return;
   await saveSession(session);
   await respond(await buildScreen(session, options));
+  const still = session.still;
+  if (still) scheduleSwap(() => respond(still.payload).catch(() => undefined), still.delayMs);
 }
 
 /** A tela do destino começa a ser montada antes da hora, para trocar bem quando o "chega em" zera. */
@@ -322,6 +325,9 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         if (state.script?.pause?.kind !== "nickname") return present(session, interaction);
         await interaction.showModal(nicknameModal(userId));
         return;
+      case "cut":
+        if (state.script?.pause?.kind === "cutscene" && !state.frames.length) await resumeScript(session.host);
+        return present(session, interaction);
       case "nickskip":
         if (state.script?.pause?.kind === "nickname") await resumeScript(session.host);
         return present(session, interaction);

@@ -1070,8 +1070,8 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
     case "SlideDexPCMenu":
       return pause(host, run, { kind: "pc" });
     case "StartOldManTutorialBattle":
-      if (collectText) pushText(host, "O velhinho enfraqueceu um Weedle selvagem e o capturou com uma Poké Ball.");
-      return "next";
+      // a demonstração de captura do velhinho: a cena da batalha aparece antes de ele dar a Teachy TV
+      return collectText ? pause(host, run, { kind: "cutscene", scene: "old-man-catch" }) : "next";
     case "GetPokedexCount": {
       const dex = await host.pokedex();
       state.vars.VAR_0x8005 = dex.seen;

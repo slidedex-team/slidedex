@@ -218,7 +218,10 @@ test("campanha: Route 1, a encomenda no Mart de Viridian e a Pokédex no laborat
   texts(host);
   await go(host, /Sair para Viridian City/);
   await go(host, /Velhinho/);
-  assert.match(texts(host), /Weedle/);
+  assert.deepEqual(pauseOf(host), { kind: "cutscene", scene: "old-man-catch" }, "StartOldManTutorialBattle: a demonstração de captura antes da Teachy TV");
+  assert.equal(bag.get("ITEM_TEACHY_TV"), undefined);
+  await resumeScript(host);
+  assert.match(texts(host), /educativo/);
   assert.equal(bag.get("ITEM_TEACHY_TV"), 1);
   await go(host, /Route 22/);
   assert.equal(host.state.map, "MAP_ROUTE22");

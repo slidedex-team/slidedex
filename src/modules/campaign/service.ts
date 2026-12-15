@@ -30,6 +30,7 @@ import { needsForget, tutorCheck } from "./tutor.js";
 import { loadWorld, mapLabel } from "./world.js";
 import { renderShopScreen } from "../shop-render/index.js";
 import { renderSlotScreen, type SlotPhase } from "../slots-render/index.js";
+import { cutsceneFrame, type CutsceneId } from "./cutscenes.js";
 import { Icon, ICON_NAMES, LINES, MAX_BET, Payout, PAYOUTS, visibleIcons, type SlotMachine } from "./slots.js";
 import { pcDefaultWallpaper, PC_BOX_SIZE, PC_TEXT, renderPcScreen, type PcCursor, type PcMon } from "../pc-render/index.js";
 import { partyScreenMon } from "../trainers/presentParty.js";
@@ -62,6 +63,8 @@ export interface Session {
   host: ScriptHost;
   /** Servidor onde o jogo foi aberto: os outros jogadores que são dele aparecem com o nome no mapa. */
   guild?: Guild | null;
+  /** A tela mostrada tem um GIF que toca uma vez: a mesma tela com a imagem parada, para trocar quando ele acabar. */
+  still?: { payload: V2Payload; delayMs: number };
 }
 
 /** A equipe como o campo vê enquanto o jogador anda (HP atual e quem está envenenado). */
@@ -591,6 +594,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
     return v2(card, files);
   }
   const pause = state.script?.pause;
+  if (pause?.kind === "cutscene") return cutsceneScreen(session, header, pause.scene);
   const trainer = (await container.trainers.find(userId)) ?? session.trainer;
   const buying = pause?.kind === "mart" && options.mart?.mode !== "sell";
   const idleRoutes = pause ? undefined : await visibleRoutes(session);
@@ -698,6 +702,29 @@ export function slotPhase(machine: SlotMachine): SlotPhase {
   if (machine.stopped !== undefined) return "spin";
   if (machine.last && machine.bet === 0) return machine.last.payout > 0 ? "win" : "lose";
   return "bet";
+}
+
+/** A cena de batalha do script (o velhinho capturando o Weedle): o GIF toca uma vez e "Continuar" segue o script. */
+async function cutsceneScreen(session: Session, header: string, scene: CutsceneId): Promise<V2Payload> {
+  const { container, userId } = session;
+  const frame = await cutsceneFrame(container, scene).catch((error: unknown) => {
+    container.logger?.warn("Falha ao animar a cena", error);
+    return undefined;
+  });
+  const build = (data: Buffer | undefined, name: string) => {
+    const card = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text(header));
+    const files = [];
+    if (data) {
+      const image = attachment(data, name);
+      card.addMediaGalleryComponents(gallery({ url: image.url, description: "O velhinho mostra como capturar Pokémon" }));
+      files.push(image.file);
+    } else card.addTextDisplayComponents(text("O velhinho jogou uma Poké Ball no Weedle selvagem e o capturou."));
+    card.addActionRowComponents(row(button(userId, "Continuar", ["cut"], ButtonStyle.Primary, "▶️")));
+    return v2(card, files);
+  };
+  if (!frame) return build(undefined, "");
+  session.still = { payload: build(frame.png, "cena.png"), delayMs: frame.swapAfterMs };
+  return build(frame.gif, "cena.gif");
 }
 
 async function slotImage(session: Session, pause: Extract<NonNullable<CampaignState["script"]>["pause"], { kind: "slots" }>) {
