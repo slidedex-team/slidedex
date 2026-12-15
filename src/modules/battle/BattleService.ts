@@ -26,6 +26,7 @@ import {
 } from "../battle-render/index.js";
 import { dismissIntro, isNpcState, npcAction, npcMeta, npcBattleView, npcTextContext, restoreNpc, whiteOutLoss, type NpcCardInfo, type NpcCommand, type NpcDoubleInfo } from "./npcBattle.js";
 import { leveledUp, rememberLevelUps } from "../evolution/afterBattle.js";
+import { scheduleSwap } from "../ui/stillSwaps.js";
 import { gifEnding, playbackStartDelay, renderTrainerIntroAnimation, renderTurnAnimation, type TurnAnimationInput } from "./turnAnimation.js";
 import { bagNavRows, bagTextFallback, bagView, type Pocket } from "../trainers/presentBag.js";
 import { renderPartyScreen } from "../party-render/index.js";
@@ -301,12 +302,14 @@ export function turnReplay(userId: string): TurnReplay | undefined {
 export function scheduleStillSwap(userId: string, payload: V2Payload, edit: (still: V2Payload & { attachments: never[] }) => Promise<unknown>): void {
   const replay = replays.get(userId);
   if (!replay || replay.animated !== payload) return;
-  setTimeout(() => {
-    void withBattleLock(userId, async () => {
-      if (replays.get(userId) !== replay || battleCardVersion(userId) !== replay.version) return;
-      await edit({ ...replay.still, attachments: [] }).catch(() => undefined);
-    });
-  }, replay.durationMs + playbackStartDelay(replay.bytes)).unref();
+  scheduleSwap(
+    () =>
+      withBattleLock(userId, async () => {
+        if (replays.get(userId) !== replay || battleCardVersion(userId) !== replay.version) return;
+        await edit({ ...replay.still, attachments: [] }).catch(() => undefined);
+      }),
+    replay.durationMs + playbackStartDelay(replay.bytes),
+  );
 }
 
 export async function battleCard(container: Container, userId: string, view: BattleView, log: string[], options: BattleCardOptions): Promise<V2Payload> {

@@ -5,6 +5,7 @@ import type { PokemonInstance } from "../../domain/pokemon/types.js";
 import { renderSequenceOffThread } from "../battle-anim/pool.js";
 import { battleRenderVersionGroup } from "../battle-render/index.js";
 import { gifEnding, playbackStartDelay } from "../battle/turnAnimation.js";
+import { scheduleSwap } from "../ui/stillSwaps.js";
 import { pokemonName } from "../pokemon/presentPokemon.js";
 import type { V2Payload } from "../ui/v2.js";
 
@@ -92,10 +93,10 @@ export function evolutionReplay(replayId: string): EvolutionReplay | undefined {
 export function scheduleEvolutionStill(replayId: string, payload: V2Payload, edit: (still: V2Payload & { attachments: never[] }) => Promise<unknown>): void {
   const replay = replays.get(replayId);
   if (!replay || replay.animated !== payload) return;
-  setTimeout(() => {
+  scheduleSwap(async () => {
     if (replays.get(replayId) !== replay || (versions.get(replay.key) ?? 0) !== replay.version) return;
-    void edit({ ...replay.still, attachments: [] }).catch(() => undefined);
-  }, replay.durationMs + playbackStartDelay(replay.bytes)).unref();
+    await edit({ ...replay.still, attachments: [] }).catch(() => undefined);
+  }, replay.durationMs + playbackStartDelay(replay.bytes));
 }
 
 /** Replay cujo card animado é este payload (para agendar a troca sem precisar do id). */

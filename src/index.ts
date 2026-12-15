@@ -27,6 +27,7 @@ import { SpriteRepository } from "./modules/sprites/SpriteRepository.js";
 import { TrainerService } from "./modules/trainers/TrainerService.js";
 import { warmBattleAnimations } from "./modules/battle-anim/pool.js";
 import { SiteSync } from "./modules/site/SiteSync.js";
+import { flushSwaps } from "./modules/ui/stillSwaps.js";
 
 async function main() {
   const config = loadConfig();
@@ -111,6 +112,9 @@ async function main() {
 
   const shutdown = async (signal: string) => {
     logger.info(`Recebi ${signal}, desligando...`);
+    // GIFs ainda tocando viram a imagem parada antes de sair (senão ficariam tocando para sempre)
+    const swapped = await flushSwaps();
+    if (swapped) logger.info(`${swapped} animação(ões) trocada(s) pela imagem parada antes de desligar.`);
     await client.destroy();
     process.exit(0);
   };
