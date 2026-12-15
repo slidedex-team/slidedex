@@ -251,6 +251,11 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
     async markSeen(dex) {
       await container.pokedex?.markSeen(userId, [dex]);
     },
+    async pcBoxOf(pokemonId) {
+      const owned = await container.pokemon.findById(pokemonId);
+      if (!owned || owned.ownerId !== userId || owned.partySlot !== null) return undefined;
+      return Math.floor(Math.max(0, (await container.pokemon.boxCount(userId)) - 1) / PC_BOX_SIZE);
+    },
     async hallOfFameTeam() {
       const playMs = (await container.trainers.find(userId))?.playMs ?? 0;
       const mons = (await container.pokemon.party(userId)).map((owned) => ({

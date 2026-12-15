@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { finishCredits, finishHallOfFame, mapEntry, resumeScript, settle } from "./engine.js";
+import { arrive, finishCredits, finishHallOfFame, mapEntry, resumeScript, settle } from "./engine.js";
 import { answerScript, startScript, type PartyMember, type ScriptHost } from "./script.js";
 import { formatInches, monSize, monSizeHash } from "./sizeRecord.js";
 import { newGame } from "./state.js";
@@ -242,4 +242,47 @@ test("Hall of Fame e créditos: cura, fim de jogo, o time guardado, a cena na po
   assert.equal(host.state.script, undefined);
   assert.equal(host.state.map, "MAP_PALLET_TOWN");
   assert.deepEqual([host.state.player.x, host.state.player.y], [6, 8]);
+});
+
+test("givemon com a equipe cheia: o Eevee vai para o PC (VAR_RESULT 1), dá para dar apelido e o texto diz a caixa", async () => {
+  const party: PartyMember[] = [1, 2, 3, 4, 5, 6].map((id) => ({ id, dex: 16, level: 10, name: "Pidgey" }));
+  const { host } = serviceHost(party);
+  host.speciesDex = (constant) => ({ SPECIES_EEVEE: 133 })[constant];
+  host.speciesName = (dex) => ({ 133: "Eevee", 16: "Pidgey" })[dex] ?? "?";
+  host.giveMon = async () => 77;
+  host.pcBoxOf = async () => 2;
+  await startScript(host, "CeladonCity_Condominiums_RoofRoom_EventScript_EeveeBall", mapEntry);
+  assert.equal(host.state.vars.VAR_PC_BOX_TO_SEND_MON, 2);
+  assert.equal(pauseOf(host)?.kind, "yesno");
+  await answerScript(host, 1, mapEntry);
+  assert.deepEqual(pauseOf(host), { kind: "nickname", pokemonId: 77 });
+  await resumeScript(host);
+  assert.match(lines(host), /CAIXA 3/);
+  assert.equal(host.state.script, undefined);
+});
+
+test("Victory Road: a pedra no botão (MB_STRENGTH_BUTTON) abre a barreira de pedra e fica guardada no lugar", async () => {
+  const { host } = serviceHost([]);
+  await mapEntry.enterMap(host, "MAP_VICTORY_ROAD_1F", 18, 16, "right");
+  await settle(host);
+  assert.equal(host.state.session.tiles?.["12,14"]?.collision, 1, "a barreira começa fechada");
+  host.state.session.objects.LOCALID_VICTORY_ROAD_1F_BOULDER = { x: 19, y: 16, facing: "down" };
+  host.state.player = { ...host.state.player, x: 18, y: 16, facing: "right" };
+  await arrive(host, { kind: "push", object: "LOCALID_VICTORY_ROAD_1F_BOULDER" });
+  assert.equal(host.state.vars.VAR_MAP_SCENE_VICTORY_ROAD_1F, 100);
+  assert.equal(host.state.session.tiles?.["12,14"]?.collision, 0, "a barreira abriu");
+  assert.deepEqual(host.state.objectPerm.MAP_VICTORY_ROAD_1F?.LOCALID_VICTORY_ROAD_1F_BOULDER && [host.state.objectPerm.MAP_VICTORY_ROAD_1F.LOCALID_VICTORY_ROAD_1F_BOULDER.x, host.state.objectPerm.MAP_VICTORY_ROAD_1F.LOCALID_VICTORY_ROAD_1F_BOULDER.y], [20, 16]);
+});
+
+test("Seafoam 1F: a pedra empurrada para o buraco some daqui e aparece no B1F", async () => {
+  const { host } = serviceHost([]);
+  host.state.flags.push("FLAG_HIDE_SEAFOAM_B1F_BOULDER_1");
+  await mapEntry.enterMap(host, "MAP_SEAFOAM_ISLANDS_1F", 20, 8, "right");
+  await settle(host);
+  const boulder = host.world.maps.MAP_SEAFOAM_ISLANDS_1F!.objects.find((object) => object.flag === "FLAG_HIDE_SEAFOAM_1F_BOULDER_1")!;
+  host.state.session.objects[boulder.id] = { x: 20, y: 8, facing: "down" };
+  host.state.player = { ...host.state.player, x: 19, y: 8, facing: "right" };
+  await arrive(host, { kind: "push", object: boulder.id });
+  assert.ok(host.state.flags.includes("FLAG_HIDE_SEAFOAM_1F_BOULDER_1"));
+  assert.ok(!host.state.flags.includes("FLAG_HIDE_SEAFOAM_B1F_BOULDER_1"));
 });

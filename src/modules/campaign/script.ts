@@ -32,6 +32,8 @@ export interface ScriptHost {
   markSeen?(dex: number): Promise<void>;
   /** MoveDeleterForgetMove: o Pokémon esquece o golpe dessa posição. */
   forgetMove?(pokemonId: number, index: number): Promise<void>;
+  /** Em que caixa do PC (0 = a primeira) o Pokémon ficou. */
+  pcBoxOf?(pokemonId: number): Promise<number | undefined>;
   /** Task_Hof_InitMonData: o time de agora como fica guardado no Hall of Fame. */
   hallOfFameTeam?(): Promise<Omit<HallOfFameTeam, "at">>;
   /** DaisyMassageServices: AdjustFriendship(FRIENDSHIP_EVENT_MASSAGE). */
@@ -823,9 +825,16 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
       const species = value(host, args[0]);
       const id = typeof species === "number" ? await host.giveMon(species, Number(value(host, args[1]))) : undefined;
       if (id !== undefined) state.lastGiven = id;
-      state.vars.VAR_RESULT = id === undefined ? 2 : 0;
+      // ScriptGiveMon: 0 na equipe, 1 mandado para o PC (GetPCBoxToSendMon diz qual caixa), 2 sem espaço
+      const inParty = id !== undefined && (await host.party()).some((member) => member.id === id);
+      state.vars.VAR_RESULT = id === undefined ? 2 : inParty ? 0 : 1;
+      if (id !== undefined && !inParty) state.vars.VAR_PC_BOX_TO_SEND_MON = (await host.pcBoxOf?.(id)) ?? 0;
       return "next";
     }
+    case "bufferboxname":
+      // GetBoxNamePtr: as caixas do PC do SlideDex não têm nome próprio, então é "CAIXA n"
+      state.strVars[args[0]!] = "CAIXA " + (Number(value(host, args[1])) + 1);
+      return "next";
     case "giveitem": {
       const quantity = Number(value(host, args[1] ?? "1")) || 1;
       const item = itemArg(host, args[0]!);
@@ -1098,6 +1107,19 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       state.strVars.STR_VAR_3 = member.name ?? host.speciesName(member.dex);
       return pause(host, run, { kind: "nickname", pokemonId: member.id, rename: true });
     }
+    case "ChangeBoxPokemonNickname":
+      // o Pokémon que acabou de ir para o PC (givemon com a equipe cheia)
+      return state.lastGiven !== undefined ? pause(host, run, { kind: "nickname", pokemonId: state.lastGiven }) : "next";
+    case "IsThereRoomInAnyBoxForMorePokemon":
+      // o PC do SlideDex abre caixas novas conforme precisa: sempre cabe mais um
+      result(1);
+      return "next";
+    case "ShouldShowBoxWasFullMessage":
+      result(0);
+      return "next";
+    case "GetPCBoxToSendMon":
+      result(Number(state.vars.VAR_PC_BOX_TO_SEND_MON ?? 0));
+      return "next";
     case "NameRaterWasNicknameChanged": {
       const member = (await host.party())[Number(getVar(state, "VAR_0x8004"))];
       result(member && (member.name ?? host.speciesName(member.dex)) !== state.strVars.STR_VAR_3 ? 1 : 0);

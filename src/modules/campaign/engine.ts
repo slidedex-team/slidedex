@@ -16,6 +16,7 @@ import {
   opposite,
   runSilently,
   sceneObjects,
+  setFlag,
   scriptTrainer,
   isDoubleTrainerScript,
   snapshot,
@@ -646,7 +647,10 @@ function boulderDestinations(host: Walker, map: WorldMap, objects: ReturnType<ty
 function boulderTarget(host: Walker, map: WorldMap, boulder: { x: number; y: number }, facing: Facing): { x: number; y: number } | null {
   const target = step(boulder, facing);
   const cell = liveCell(map, host.state.map === map.id ? host.state.session.tiles : undefined, target.x, target.y);
-  if (cell === undefined || cellCollision(cell) || isSurfable(host.world, cell) || isWarp(map, target.x, target.y)) return null;
+  if (cell === undefined) return null;
+  // TryPushBoulder: o buraco (MB_FALL_WARP) aceita a pedra mesmo sendo um warp
+  const hole = cellBehavior(cell) === host.world.behaviors.MB_FALL_WARP;
+  if (!hole && (cellCollision(cell) || isSurfable(host.world, cell) || isWarp(map, target.x, target.y))) return null;
   if (blockedByObject(host, target.x, target.y) || (target.x === host.state.player.x && target.y === host.state.player.y)) return null;
   return target;
 }
@@ -1112,6 +1116,23 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
         return {};
       }
       state.session.objects[object.id] = { ...target, facing: position.facing };
+      const behavior = cellBehavior(liveCell(map, state.session.tiles, target.x, target.y) ?? 0);
+      // HandleBoulderFallThroughHole: a pedra cai pelo buraco e aparece no andar de baixo (a flag dela no trainerType)
+      if (behavior === world.behaviors.MB_FALL_WARP) {
+        if (object.flag) setFlag(state, object.flag);
+        if (object.trainerType?.startsWith("FLAG_")) setFlag(state, object.trainerType, false);
+        delete state.session.objects[object.id];
+        state.frames.push(snapshot(host, "A pedra caiu pelo buraco!"));
+        return {};
+      }
+      // HandleBoulderActivateVictoryRoadSwitch: pedra no botão roda o script do coord event dali
+      if (behavior === world.behaviors.MB_STRENGTH_BUTTON) {
+        const trigger = map.coords.find((coord) => coord.x === target.x && coord.y === target.y);
+        if (trigger) {
+          await startScript(host, trigger.script, mapEntry);
+          break;
+        }
+      }
       return {};
     }
     case "poison": {
