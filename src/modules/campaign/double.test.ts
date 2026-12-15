@@ -81,6 +81,8 @@ function host(world: World, party: { fainted: boolean }[]): ScriptHost {
   };
 }
 
+const pauseOf = (host: ScriptHost) => host.state.script?.pause;
+
 const frames = (host: ScriptHost) => {
   const all = host.state.frames.map((frame) => frame.text).join("\n");
   host.state.frames = [];
@@ -116,13 +118,13 @@ test("dupla: com um Pokémon só a gêmea explica e não batalha; com dois a dup
   party[1]!.fainted = false;
   await talk();
   assert.match(frames(player), /lutamos juntas/);
-  assert.deepEqual(player.state.script?.pause, { kind: "battle", trainer: "TRAINER_TWINS_ELI_ANNE", early: false, single: true });
+  assert.deepEqual(pauseOf(player), { kind: "battle", trainer: "TRAINER_TWINS_ELI_ANNE", early: false, single: true });
   await resumeScript(player);
   assert.ok(player.state.flags.includes("FLAG_TRAINER_TWINS_ELI_ANNE"));
   // a outra gêmea divide o mesmo treinador: já derrotada, só conversa
   const anne = reachable(player).find((entry) => entry.destination.key === "o:anne")!;
   await arrive(player, walk(player, anne, never).arrival);
-  assert.equal(player.state.script?.pause, undefined);
+  assert.equal(pauseOf(player), undefined);
   assert.match(frames(player), /Que pena/);
 });
 
