@@ -11,6 +11,8 @@ import {
   formatText,
   getVar,
   hasFlag,
+  ICEFALL_CAVE_ICE_COORDS,
+  ICEFALL_CAVE_ICE_MAP,
   mapScript,
   objectPosition,
   objectVisible,
@@ -121,6 +123,13 @@ export const mapEntry: MapEntry = {
   },
 };
 
+/** MarkIcePuzzleCoordVisited + o METATILE_SeafoamIslands_CrackedIce no lugar do gelo fino. */
+function crackIce(state: CampaignState, x: number, y: number): void {
+  const index = ICEFALL_CAVE_ICE_COORDS.findIndex(([iceX, iceY]) => iceX === x && iceY === y);
+  if (index >= 0) setFlag(state, "FLAG_TEMP_" + (index + 1).toString(16).toUpperCase());
+  (state.session.tiles ??= {})[x + "," + y] = { metatile: "METATILE_SeafoamIslands_CrackedIce", collision: 0 };
+}
+
 const SEAFOAM_CURRENT_MAPS = new Set(["MAP_SEAFOAM_ISLANDS_B3F", "MAP_SEAFOAM_ISLANDS_B4F"]);
 
 /** Scripts ON_FRAME do mapa (cenas que começam sozinhas ao entrar), depois que nada mais está rodando. */
@@ -205,7 +214,55 @@ function isWarp(map: WorldMap, x: number, y: number): boolean {
  */
 function move(host: Walker, map: WorldMap, from: Node, facing: Facing): { node: Node; cost: number } | null {
   const moved = stepOnce(host, map, from, facing);
-  return moved?.node.water ? ride(host, map, moved) : moved;
+  if (!moved) return null;
+  if (moved.node.water) return ride(host, map, moved);
+  // o gelo rachado da Icefall Cave vira buraco: o caminho só passa por ele se não houver outro
+  const cracked = behaviorNameAt(host, map, moved.node.x, moved.node.y) === "MB_CRACKED_ICE";
+  return glide(host, map, cracked ? { ...moved, cost: moved.cost + 100 } : moved, facing);
+}
+
+const SPINS: Record<string, Facing> = { MB_SPIN_RIGHT: "right", MB_SPIN_LEFT: "left", MB_SPIN_UP: "up", MB_SPIN_DOWN: "down" };
+
+function behaviorNameAt(host: Walker, map: WorldMap, x: number, y: number): string | undefined {
+  const cell = liveCell(map, host.state.map === map.id ? host.state.session.tiles : undefined, x, y);
+  if (cell === undefined) return undefined;
+  return Object.entries(host.world.behaviors).find(([, value]) => value === cellBehavior(cell))?.[0];
+}
+
+/**
+ * MetatileBehavior_IsForcedMovementTile: em cima destes blocos o jogador não está dando passo (GetPlayerFieldInput
+ * não marca tookStep), então não há encontro, treinador, gatilho nem contagem de passos.
+ */
+export function isForcedMovementTile(world: World, cell: number): boolean {
+  const name = Object.entries(world.behaviors).find(([, value]) => value === cellBehavior(cell))?.[0];
+  return name !== undefined && (name === "MB_ICE" || name === "MB_WATERFALL" || name in SPINS || name in CURRENTS);
+}
+
+/**
+ * ForcedMovement_Slip e ForcedMovement_Spin*: no gelo (MB_ICE) o jogador escorrega na direção em que vinha até sair
+ * dele ou bater em algo; pisando numa seta (MB_SPIN_*) ele sai girando para aquele lado, passa por cima do chão
+ * comum e só para num MB_STOP_SPINNING ou batendo em algo (TryUpdatePlayerSpinDirection). Outra seta muda a direção.
+ */
+function glide(host: Walker, map: WorldMap, start: { node: Node; cost: number }, facing: Facing): { node: Node; cost: number } {
+  let { node, cost } = start;
+  let direction = facing;
+  let spinning = false;
+  const via: Node[] = [];
+  for (let guard = 0; guard < map.width * map.height; guard++) {
+    if (isWarp(map, node.x, node.y)) break;
+    const name = behaviorNameAt(host, map, node.x, node.y);
+    const spin = name ? SPINS[name] : undefined;
+    if (spin) {
+      direction = spin;
+      spinning = true;
+    } else if (name === "MB_STOP_SPINNING" || (!spinning && name !== "MB_ICE")) break;
+    const next = stepOnce(host, map, node, direction);
+    if (!next || next.node.water || via.some((seen) => seen.x === next.node.x && seen.y === next.node.y)) break;
+    via.push(node);
+    node = next.node;
+    cost += next.cost;
+  }
+  return via.length ? { node: { ...node, via: [...(start.node.via ?? []), ...via.map(({ via: _, ...rest }) => rest)] }, cost } : start;
 }
 
 const CURRENTS: Record<string, Facing> = { MB_NORTHWARD_CURRENT: "up", MB_SOUTHWARD_CURRENT: "down", MB_EASTWARD_CURRENT: "right", MB_WESTWARD_CURRENT: "left" };
@@ -1079,6 +1136,16 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
     // entrou na água: o Pokémon do Surf leva o jogador; pisou na margem: desce
     if (node.water) state.surfing = true;
     else delete state.surfing;
+    const here = liveCell(map, state.session.tiles, node.x, node.y);
+    if (here !== undefined && isForcedMovementTile(host.world, here) && index < route.path.length - 1) continue;
+    // IcefallCaveIcePerStepCallback: o gelo fino racha; pisar no gelo rachado abre o buraco (VAR_TEMP_1 e o ON_FRAME do mapa)
+    if (here !== undefined && map.id === ICEFALL_CAVE_ICE_MAP && cellBehavior(here) === host.world.behaviors.MB_THIN_ICE) crackIce(state, node.x, node.y);
+    else if (here !== undefined && map.id === ICEFALL_CAVE_ICE_MAP && cellBehavior(here) === host.world.behaviors.MB_CRACKED_ICE) {
+      (state.session.tiles ??= {})[node.x + "," + node.y] = { metatile: "METATILE_SeafoamIslands_IceHole", collision: 0 };
+      state.vars.VAR_TEMP_1 = 1;
+      state.pendingFrameScript = true;
+      return { steps, arrival: { kind: "none" }, label: route.destination.label };
+    }
     const trigger = map.coords.find((coord) => coord.x === node.x && coord.y === node.y && coord.var !== "0" && String(getVar(state, coord.var)) === String(Number(coord.value)));
     if (trigger && !quietTrigger(host, trigger.script)) return { steps, arrival: { kind: "script", label: trigger.script }, label: route.destination.label };
     const trainer = spottedBy(host, field ? field.mons.filter((mon) => mon.hp > 0).length : 6);

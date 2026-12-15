@@ -926,6 +926,12 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
       await entry.enterMap(host, map, x, y, state.player.facing);
       return "next";
     }
+    case "warphole": {
+      // ScrCmd_warphole: cai no mapa de baixo no mesmo x e y
+      if (!host.world.maps[args[0]!]) return "end";
+      await entry.enterMap(host, args[0]!, state.player.x, state.player.y, state.player.facing);
+      return "next";
+    }
     case "setrespawn":
       state.respawn = args[0]!;
       return "next";
@@ -1118,6 +1124,10 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
       return "next";
   }
 }
+
+/** field_tasks.c: sIcefallCaveIceCoords, o gelo fino da Icefall Cave (a flag i + 1 marca o que já rachou). */
+export const ICEFALL_CAVE_ICE_MAP = "MAP_FOUR_ISLAND_ICEFALL_CAVE_1F";
+export const ICEFALL_CAVE_ICE_COORDS: readonly (readonly [number, number])[] = [[8, 3], [10, 5], [15, 5], [8, 9], [9, 9], [16, 9], [8, 10], [9, 10], [8, 14]];
 
 const FAN_GAIN_ORDER = [1, 3, 5, 0, 7, 6, 4, 2];
 const FAN_LOSE_ORDER = [5, 6, 3, 7, 4, 1, 0, 2];
@@ -1614,6 +1624,13 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
     case "CountPartyAliveNonEggMons_IgnoreVar0x8004Slot": {
       const skip = Number(getVar(state, "VAR_0x8004"));
       result((await host.party()).filter((member, index) => index !== skip && !member.fainted && !member.egg).length);
+      return "next";
+    }
+    case "SetIcefallCaveCrackedIceMetatiles": {
+      // o gelo que já rachou (FLAG_TEMP_1 a 9) continua rachado quando o mapa recarrega
+      ICEFALL_CAVE_ICE_COORDS.forEach(([x, y], index) => {
+        if (hasFlag(state, "FLAG_TEMP_" + (index + 1).toString(16).toUpperCase())) (state.session.tiles ??= {})[x + "," + y] = { metatile: "METATILE_SeafoamIslands_CrackedIce", collision: 0 };
+      });
       return "next";
     }
     case "GetDaycareState": {

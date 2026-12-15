@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { arrive, finishCredits, finishHallOfFame, mapEntry, resumeScript, routeTo, search, settle } from "./engine.js";
+import { arrive, finishCredits, finishHallOfFame, mapEntry, resumeScript, routeTo, search, settle, walk, type Destination } from "./engine.js";
+import { lcgRng } from "../../domain/pokemon/rng.js";
 import { answerScript, startScript, type PartyMember, type ScriptHost } from "./script.js";
 import { formatInches, monSize, monSizeHash } from "./sizeRecord.js";
 import { newGame } from "./state.js";
@@ -436,4 +437,57 @@ test("Sevii: depois da Volcano Badge o Bill leva o jogador de Cinnabar para One 
   }
   assert.equal(host.state.map, "MAP_ONE_ISLAND_HARBOR");
   assert.equal(host.state.script, undefined);
+});
+
+test("Viridian Gym: pisando na seta o jogador sai girando por cima do chão até o bloco de parar", async () => {
+  const { host } = serviceHost([]);
+  await mapEntry.enterMap(host, "MAP_VIRIDIAN_CITY_GYM", 4, 17, "right");
+  await settle(host);
+  const found = search({ world: host.world, state: host.state });
+  const landed = found.nodes.get("13,17");
+  assert.ok(landed, "chega no MB_STOP_SPINNING da ponta");
+  assert.deepEqual(landed.via?.map((node) => [node.x, node.y]), [[5, 17], [6, 17], [7, 17], [8, 17], [9, 17], [10, 17], [11, 17], [12, 17]]);
+  assert.equal(found.prev.get("13,17"), "4,17");
+});
+
+function goTo(host: ScriptHost, x: number, y: number) {
+  const destination: Destination = { key: "t", label: "t", emoji: "", targets: [], goals: [{ x, y, facing: host.state.player.facing, arrival: { kind: "none" } }] };
+  const route = routeTo({ world: host.world, state: host.state }, destination);
+  assert.ok(route, "caminho até " + x + "," + y);
+  return walk(host, route, lcgRng(1));
+}
+
+test("Icefall Cave 1F: o gelo fino racha ao passar e o rachado vira buraco para o B1F", async () => {
+  const { host } = serviceHost([]);
+  await mapEntry.enterMap(host, "MAP_FOUR_ISLAND_ICEFALL_CAVE_1F", 8, 15, "up");
+  await settle(host);
+  goTo(host, 8, 13);
+  assert.deepEqual([host.state.player.x, host.state.player.y], [8, 13]);
+  assert.equal(host.state.session.tiles?.["8,14"]?.metatile, "METATILE_SeafoamIslands_CrackedIce");
+  assert.ok(host.state.flags.includes("FLAG_TEMP_9"));
+  // SetIcefallCaveCrackedIceMetatiles: recarregando o mapa o gelo continua rachado
+  host.state.session.tiles = {};
+  await startScript(host, "FourIsland_IcefallCave_1F_OnLoad", mapEntry);
+  assert.equal(host.state.session.tiles?.["8,14"]?.metatile, "METATILE_SeafoamIslands_CrackedIce");
+  const back = goTo(host, 8, 15);
+  assert.deepEqual(back.arrival, { kind: "none" });
+  assert.deepEqual([host.state.player.x, host.state.player.y], [8, 14]);
+  await arrive(host, back.arrival);
+  assert.equal(host.state.map, "MAP_FOUR_ISLAND_ICEFALL_CAVE_B1F");
+  assert.deepEqual([host.state.player.x, host.state.player.y], [8, 14]);
+});
+
+test("Icefall Cave B1F: no gelo o jogador escorrega até bater em algo e não para no meio", async () => {
+  const { host } = serviceHost([]);
+  await mapEntry.enterMap(host, "MAP_FOUR_ISLAND_ICEFALL_CAVE_B1F", 12, 4, "down");
+  await settle(host);
+  const found = search({ world: host.world, state: host.state });
+  // de (14, 4) para baixo ele desliza a coluna inteira até a parede
+  assert.equal(found.prev.get("14,13"), "14,4");
+  assert.deepEqual(found.nodes.get("14,13")?.via?.map((node) => node.y), [5, 6, 7, 8, 9, 10, 11, 12]);
+  assert.equal(found.nodes.has("14,8"), false, "não dá para parar no meio do gelo");
+  // vindo de baixo (a escada do 1F), subir pela coluna 17 para na pedra de (17, 9)
+  host.state.player = { ...host.state.player, x: 17, y: 14 };
+  const below = search({ world: host.world, state: host.state });
+  assert.equal(below.prev.get("17,10"), "17,14");
 });

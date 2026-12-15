@@ -42,7 +42,7 @@ Junto com o bot há o site [slidedex.squareweb.app](https://slidedex.squareweb.a
 ## Recursos
 
 - **Campanha do FireRed no Discord.** Os mapas de Kanto (cidades, rotas, cavernas, prédios e a Liga) com os scripts originais: diálogos, eventos, itens no chão e escondidos, treinadores que veem você de longe, ginásios, rival e a Team Rocket. A caminhada leva tempo conforme a distância e o mapa é desenhado a partir dos tiles do jogo.
-- **Golpes e itens de campo:** Cut, Flash, Surf, Strength, Rock Smash, Waterfall e Fly, varas de pescar, Bicycle e Cycling Road, Escape Rope, Repel, Itemfinder, VS Seeker, Poké Flute, Silph Scope, Card Key e elevadores.
+- **Golpes e itens de campo:** Cut, Flash, Surf, Strength, Rock Smash, Waterfall e Fly, varas de pescar, Bicycle e Cycling Road, Escape Rope, Repel, Itemfinder, VS Seeker, Poké Flute, Silph Scope, Card Key e elevadores. O chão também mexe com o jogador como no jogo: as setas giratórias do Viridian Gym, do Rocket Hideout e do Rocket Warehouse levam até o bloco de parar, o gelo da Icefall Cave faz escorregar até bater em algo, o gelo fino racha e o rachado vira buraco, e a correnteza das Seafoam Islands arrasta quem está surfando.
 - **Lugares especiais:** Safari Zone (passos, Safari Balls, isca e pedra), Game Corner com os caça-níqueis e o Prize Room, Day Care, fósseis de Cinnabar, trocas com NPCs, tutores de golpes, Move Deleter, Name Rater, a massagem da Daisy, o recorde do Magikarp, o PC de Bill e o do jogador, a avaliação da Pokédex com o diploma, o Hall of Fame, os créditos e o Trainer Fan Club de Saffron, que ganha e perde fãs com o tempo. Nas cavernas, as pedras do Strength caem pelos buracos e abrem barreiras, e nas Seafoam Islands o jogador cai surfando e é levado pelas correntezas até as pedras pararem a água.
 - **Sevii Islands:** o Seagallop leva de Vermilion e entre as ilhas, e todos os mapas das sete ilhas estão no jogo. A Day-Care de Four Island cria dois Pokémon: com a compatibilidade da Gen 3 aparece um ovo, que herda 3 IVs dos pais, golpes de ovo, TMs do pai e os golpes que os dois sabem. O ovo choca andando, a cada 256 passos, com a cena do jogo e a pergunta do apelido. O ovo do Togepi do Water Labyrinth também está lá. O resumo, o PC e a equipe mostram o ovo como no FireRed. Em Two Island o Move Maniac relembra golpes de nível em troca de um Big Mushroom ou dois Tiny Mushroom, e em Cape Brink a velha ensina Frenzy Plant, Blast Burn e Hydro Cannon ao Venusaur, Charizard ou Blastoise na frente da equipe com amizade máxima.
 - **Pokédex do jogo.** Índice com vistos e capturados, ordem numérica, A a Z, por tipo, mais leves e menores, os 9 habitats do FireRed em páginas e a página de cada espécie com foto, categoria, altura, peso, pegada e o texto da Pokédex. A espécie fica vista ao aparecer na batalha e capturada ao entrar no time.
@@ -261,7 +261,8 @@ Os textos que o jogador lê ficam em `data/translations/pt-BR/`. Cada entrada gu
 - [x] Trainer Fan Club de Saffron
 - [x] Sevii Islands: mapas, Seagallop, Day-Care de Four Island, ovos e a cena de chocar
 - [x] Move Relearner de Two Island e tutor de Cape Brink
-- [ ] Resto das Sevii (Icefall Cave, cães lendários, Trainer Tower), Cerulean Cave e National Dex
+- [x] Pisos giratórios e o gelo da Icefall Cave
+- [ ] Resto das Sevii (cães lendários, Trainer Tower), Cerulean Cave e National Dex
 
 ## Aviso legal
 

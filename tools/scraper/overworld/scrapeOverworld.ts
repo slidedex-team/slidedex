@@ -434,6 +434,7 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
   console.log("Scripts: " + Object.keys(compiled.scripts).length + " rótulos, " + Object.keys(compiled.texts).length + " textos; sem definição: " + compiled.missing.filter((name) => !name.startsWith("METATILE_")).join(", "));
 
   // setmetatile: cada bloco trocado pelos scripts do mapa, desenhado com o tileset do mapa
+  const CODE_METATILES: Record<string, string[]> = { FourIsland_IcefallCave_1F: ["METATILE_SeafoamIslands_CrackedIce", "METATILE_SeafoamIslands_IceHole"] };
   const metatileLabels = await source.read("include/constants/metatile_labels.h");
   const metatileId = (name: string) => {
     const match = new RegExp("#define " + name + "\\s+(0x[0-9a-fA-F]+|\\d+)").exec(metatileLabels);
@@ -461,6 +462,8 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
       const next = compiled.next[label];
       if (next) queue.push(next);
     }
+    // trocados pelo código C e não pelos scripts (field_tasks.c: o gelo fino da Icefall Cave racha e vira buraco)
+    for (const name of CODE_METATILES[map.name] ?? []) names.add(name);
     if (!names.size && !altLayouts.size) continue;
     map.metatiles = {};
     // setmaplayoutindex (as correntezas paradas das Seafoam Islands): os blocos que mudam viram trocas de metatile
