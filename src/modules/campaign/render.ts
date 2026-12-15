@@ -3,7 +3,8 @@ import { paths } from "../../shared/paths.js";
 import { blit, createImage, decodeRgba, encodePng, flipHorizontal, type RgbaImage } from "../battle-render/image.js";
 import { loadDefaultBagAssets } from "../bag-render/index.js";
 import { loadDefaultBattleAssets, loadDefaultSprites } from "../battle-render/scene.js";
-import { fillRect } from "../battle-render/image.js";
+import { cropImage, fillRect, upscale } from "../battle-render/image.js";
+import { drawText, encodeText, measureText } from "../battle-render/font.js";
 import type { Facing, SceneFrame } from "./state.js";
 import type { World, WorldMap } from "./world.js";
 
@@ -118,11 +119,89 @@ export function onScreen(camera: Camera, x: number, y: number): boolean {
   return cx >= camera.originX && cx < camera.originX + camera.viewW && cy >= camera.originY && cy < camera.originY + camera.viewH;
 }
 
-export async function renderOverworld(world: World, scene: Omit<SceneFrame, "text">, options: { female: boolean; scale?: number }): Promise<Buffer> {
+export async function renderOverworld(world: World, scene: Omit<SceneFrame, "text">, options: { female: boolean; scale?: number; labels?: MapLabel[] }): Promise<Buffer> {
   const camera = await cameraFor(world, scene);
   const canvas = await composeOverworld(world, scene, camera, options);
   if (scene.monPic) await drawMonPic(canvas, scene, camera, scene.monPic);
-  return encodePng(canvas, options.scale ?? 3);
+  const scale = options.scale ?? 3;
+  if (!options.labels?.length) return encodePng(canvas, scale);
+  const big = upscale(canvas, scale);
+  await drawMapLabels(big, options.labels, camera, scale, scene.player);
+  return encodePng(big, 1);
+}
+
+/** Uma etiqueta no mapa: o nome do que está naquele bloco (pessoa, porta, placa...). */
+export interface MapLabel {
+  text: string;
+  x: number;
+  y: number;
+  /** Pessoas: a etiqueta fica em cima da cabeça (sprite de 32 px). */
+  tall?: boolean;
+}
+
+const LABEL_TEXT_SCALE = 2;
+const LABEL_ALPHA = 0.6;
+
+/** Etiquetas com fundo preto meio transparente e texto branco (fonte pequena do jogo), sem uma cobrir a outra. */
+async function drawMapLabels(target: RgbaImage, labels: MapLabel[], camera: Camera, scale: number, player: { x: number; y: number }): Promise<void> {
+  const battle = await loadDefaultBattleAssets();
+  const fonts = await battle.fontSet("firered-leafgreen");
+  const face = fonts.faces.small!;
+  type Box = { x: number; y: number; width: number; height: number };
+  const placed: Box[] = [];
+  const hit = (box: Box, other: Box, gap: number) => box.x < other.x + other.width + gap && other.x < box.x + box.width + gap && box.y < other.y + other.height + gap && other.y < box.y + box.height + gap;
+  // as pessoas da tela: uma etiqueta não cobre o sprite de outra pessoa
+  const spriteBox = (x: number, y: number) => ({ x: (x * 16 - camera.originX) * scale, y: (y * 16 - 10 - camera.originY) * scale, width: 16 * scale, height: 26 * scale });
+  const sprites: { owner: MapLabel | null; box: Box }[] = [{ owner: null, box: spriteBox(player.x, player.y) }, ...labels.filter((label) => label.tall).map((label) => ({ owner: label, box: spriteBox(label.x, label.y) }))];
+  const blocked = (box: Box, owner: MapLabel) => placed.some((other) => hit(box, other, 2)) || sprites.some((sprite) => sprite.owner !== owner && hit(box, sprite.box, 0));
+  for (const label of [...labels].sort((a, b) => a.y - b.y || a.x - b.x)) {
+    const tokens = encodeText(label.text, fonts.charmap);
+    const textWidth = measureText(tokens, fonts.faces, "small");
+    if (!textWidth) continue;
+    const glyphs = createImage(textWidth + 1, face.maxLetterHeight + 2);
+    drawText(glyphs, tokens, { fonts: fonts.faces, font: "small", x: 0, y: 0, colors: { fg: [255, 255, 255], shadow: [255, 255, 255], bg: null } });
+    const text = upscale(cropToInk(glyphs), LABEL_TEXT_SCALE);
+    const width = text.width + 8;
+    const height = text.height + 6;
+    const centerX = (label.x * 16 + 8 - camera.originX) * scale;
+    const top = (label.y * 16 - (label.tall ? 11 : 1) - camera.originY) * scale - height;
+    const below = (label.y * 16 + 16 - camera.originY) * scale + 2;
+    const fit = (y: number): Box => ({ x: Math.round(Math.max(0, Math.min(target.width - width, centerX - width / 2))), y: Math.round(Math.max(0, Math.min(target.height - height, y))), width, height });
+    // em cima; se cobrir outra etiqueta ou pessoa, embaixo dos pés; senão um pouco mais para cima
+    const box = [fit(top), fit(below), fit(top - height - 2), fit(below + height + 2)].find((candidate) => !blocked(candidate, label));
+    if (!box) continue;
+    placed.push(box);
+    shade(target, box);
+    blit(target, text, box.x + 4, box.y + 3);
+  }
+}
+
+function cropToInk(image: RgbaImage): RgbaImage {
+  let top = image.height;
+  let bottom = -1;
+  for (let y = 0; y < image.height; y++) {
+    for (let x = 0; x < image.width; x++) {
+      if (image.data[(y * image.width + x) * 4 + 3]) {
+        top = Math.min(top, y);
+        bottom = y;
+        break;
+      }
+    }
+  }
+  return bottom < 0 ? image : cropImage(image, 0, top, image.width, bottom - top + 1);
+}
+
+/** Escurece o retângulo (cantos arredondados de 1 px). */
+function shade(target: RgbaImage, box: { x: number; y: number; width: number; height: number }): void {
+  for (let y = box.y; y < box.y + box.height; y++) {
+    for (let x = box.x; x < box.x + box.width; x++) {
+      const edgeX = x === box.x || x === box.x + box.width - 1;
+      const edgeY = y === box.y || y === box.y + box.height - 1;
+      if (edgeX && edgeY) continue;
+      const i = (y * target.width + x) * 4;
+      for (let c = 0; c < 3; c++) target.data[i + c] = Math.round(target.data[i + c]! * (1 - LABEL_ALPHA));
+    }
+  }
 }
 
 /**

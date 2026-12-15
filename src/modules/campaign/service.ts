@@ -13,7 +13,7 @@ import { createPokemon } from "../../domain/pokemon/create.js";
 import { RIVAL_NAME } from "../battle/npcBattle.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
 import { mapEntry, menuRoutes, settle, stepMs, type Route } from "./engine.js";
-import { cameraFor, onScreen, renderOverworld } from "./render.js";
+import { cameraFor, onScreen, renderOverworld, type MapLabel } from "./render.js";
 import { isHmMove } from "../../domain/evolution/index.js";
 import { formatText, snapshot, type ScriptHost } from "./script.js";
 import { newGame, upgradeState, type CampaignState, type SceneFrame } from "./state.js";
@@ -259,8 +259,39 @@ function button(userId: string, label: string, args: (string | number)[], style 
   return emoji ? built.setEmoji(emoji) : built;
 }
 
-async function sceneImage(session: Session, scene: Omit<SceneFrame, "text">) {
-  const png = await renderOverworld(session.host.world, scene, { female: session.host.female }).catch((error: unknown) => {
+/** Nome curto do destino do menu para a etiqueta no mapa ("Falar com Mamãe" vira "Mamãe"). */
+export function shortLabel(label: string): string {
+  if (/^(Subir|Descer) a escada/.test(label)) return "Escada";
+  if (label === "Usar o PC") return "PC";
+  if (/^Placa\b/.test(label)) return "Placa";
+  return label
+    .replace(/^(Falar com |Ver: |Entrar pelos fundos: |Entrar: |Sair pelos fundos para |Sair para |Ir para )/, "")
+    .replace(/ \((norte|sul|leste|oeste|d[aeo] [^)]+)\)$/, "")
+    .replace(/^(Centro Pokémon|Poké Mart|Ginásio) de .+$/, "$1");
+}
+
+/** Etiquetas do mapa: cada coisa do menu de destinos no bloco onde ela está. */
+export function routeLabels(routes: Route[]): MapLabel[] {
+  return routes.flatMap(({ destination }) => {
+    if (!destination.targets.length) return [];
+    const text = shortLabel(destination.label);
+    const tall = destination.key.startsWith("o:") && !destination.label.startsWith("Ver: ");
+    const targets = destination.key.startsWith("c:") || destination.key.startsWith("w:") ? [destination.targets[Math.floor(destination.targets.length / 2)]!] : destination.targets;
+    return targets.map(({ x, y }) => ({ text, x, y, ...(tall ? { tall } : {}) }));
+  }).reduce<(MapLabel & { from: number; to: number })[]>((merged, label) => {
+    // coisas iguais lado a lado (as 3 Poké Balls da mesa) ganham uma etiqueta só, no meio
+    const twin = merged.find((other) => other.text === label.text && other.y === label.y && !other.tall && !label.tall && label.x >= other.from - 2 && label.x <= other.to + 2);
+    if (twin) {
+      twin.from = Math.min(twin.from, label.x);
+      twin.to = Math.max(twin.to, label.x);
+      twin.x = (twin.from + twin.to) / 2;
+    } else merged.push({ ...label, from: label.x, to: label.x });
+    return merged;
+  }, []).map(({ from: _from, to: _to, ...label }) => label);
+}
+
+async function sceneImage(session: Session, scene: Omit<SceneFrame, "text">, labels?: MapLabel[]) {
+  const png = await renderOverworld(session.host.world, scene, { female: session.host.female, ...(labels ? { labels } : {}) }).catch((error: unknown) => {
     session.container.logger?.warn("Falha ao desenhar o mapa", error);
     return undefined;
   });
@@ -351,7 +382,8 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const pause = state.script?.pause;
   const trainer = (await container.trainers.find(userId)) ?? session.trainer;
   const buying = pause?.kind === "mart" && options.mart?.mode !== "sell";
-  const image = buying ? await shopImage(session, pause.items, trainer.money, options.mart?.item) : pause?.kind === "pc" && pcScreen(session, options.pc) === "storage" ? await pcImage(session, options.pc ?? {}) : await sceneImage(session, snapshot(session.host, ""));
+  const idleRoutes = pause ? undefined : await visibleRoutes(session);
+  const image = buying ? await shopImage(session, pause.items, trainer.money, options.mart?.item) : pause?.kind === "pc" && pcScreen(session, options.pc) === "storage" ? await pcImage(session, options.pc ?? {}) : await sceneImage(session, snapshot(session.host, ""), idleRoutes && routeLabels(idleRoutes));
   card.addTextDisplayComponents(text(header));
   if (image) {
     card.addMediaGalleryComponents(gallery({ url: image.url, description: buying ? "Poké Mart" : pause?.kind === "pc" && pcScreen(session, options.pc) === "storage" ? "PC" : mapLabel(state.map) }));
@@ -390,7 +422,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
     }
     return v2(card, files);
   }
-  const routes = await visibleRoutes(session);
+  const routes = idleRoutes ?? (await visibleRoutes(session));
   const ms = stepMs(session.host.world.maps[state.map]!, state);
   if (routes.length) {
     card.addActionRowComponents(

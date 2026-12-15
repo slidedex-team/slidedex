@@ -17,7 +17,7 @@ import { SpriteRepository } from "../sprites/SpriteRepository.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
 import { TrainerService } from "../trainers/TrainerService.js";
 import { reachable, walk, arrive } from "./engine.js";
-import { buildScreen, highlightNames, openSession, renderDialogue, saveSession, type Session } from "./service.js";
+import { buildScreen, highlightNames, openSession, renderDialogue, routeLabels, saveSession, shortLabel, type Session } from "./service.js";
 
 const data = await GameData.load();
 const translations = await Translations.load();
@@ -127,6 +127,29 @@ test("tela do jogo: o PC do quarto abre direto o PC do jogador, com a Potion gua
   assert.match(json(await buildScreen(session, { pc: { screen: "deposit" } })), /Você não tem nada na mochila/);
   await container.bag.add("u1", "antidote", 3);
   assert.match(json(await buildScreen(session, { pc: { screen: "deposit", item: "antidote" } })), /×1.*Todos \(3\)/);
+});
+
+test("etiquetas do mapa: nomes curtos do menu, uma por coisa e as iguais lado a lado juntas", () => {
+  assert.equal(shortLabel("Falar com Mamãe"), "Mamãe");
+  assert.equal(shortLabel("Entrar: Centro Pokémon de Viridian"), "Centro Pokémon");
+  assert.equal(shortLabel("Ir para Route 1 (norte)"), "Route 1");
+  assert.equal(shortLabel("Falar com Cientista (da esquerda)"), "Cientista");
+  assert.equal(shortLabel("Descer a escada"), "Escada");
+  assert.equal(shortLabel("Placa da Route 1"), "Placa");
+  const destination = (key: string, label: string, targets: { x: number; y: number }[]) => ({ destination: { key, label, emoji: "", goals: [], targets } }) as never;
+  const labels = routeLabels([
+    destination("o:BALL1", "Ver: Poké Ball na mesa (da esquerda)", [{ x: 8, y: 4 }]),
+    destination("o:BALL2", "Ver: Poké Ball na mesa (do meio)", [{ x: 9, y: 4 }]),
+    destination("o:BALL3", "Ver: Poké Ball na mesa (da direita)", [{ x: 10, y: 4 }]),
+    destination("o:MOM", "Falar com Mamãe", [{ x: 3, y: 5 }]),
+    destination("c:MAP_ROUTE_1", "Ir para Route 1 (norte)", [{ x: 10, y: 0 }, { x: 11, y: 0 }, { x: 12, y: 0 }]),
+    destination("e:up", "Andar para o norte", []),
+  ]);
+  assert.deepEqual(labels, [
+    { text: "Poké Ball na mesa", x: 9, y: 4 },
+    { text: "Mamãe", x: 3, y: 5, tall: true },
+    { text: "Route 1", x: 11, y: 0 },
+  ]);
 });
 
 test("diálogo: nomes de Pokémon e itens em negrito com o emoji ao lado", async () => {
