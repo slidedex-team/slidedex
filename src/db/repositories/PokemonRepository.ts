@@ -46,6 +46,7 @@ export function toOwned(row: PokemonRow): OwnedPokemon {
       nickname: row.nickname,
       hp: row.hp,
       status: row.status as MajorStatus | null,
+      ...(row.isEgg ? { isEgg: true } : {}),
     },
     partySlot: row.partySlot,
   };
@@ -143,7 +144,7 @@ export class PokemonRepository {
   }
 
   async ownedSpecies(ownerId: string): Promise<Set<number>> {
-    const rows = await this.db.selectDistinct({ species: pokemon.species }).from(pokemon).where(eq(pokemon.ownerId, ownerId));
+    const rows = await this.db.selectDistinct({ species: pokemon.species }).from(pokemon).where(and(eq(pokemon.ownerId, ownerId), eq(pokemon.isEgg, false)));
     return new Set(rows.map((row) => row.species));
   }
 

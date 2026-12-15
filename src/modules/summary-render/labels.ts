@@ -67,6 +67,9 @@ export interface SummaryText {
   accuracy: string;
   appeal: string;
   jam: string;
+  /** FRLG sEggHatchTimeTexts (muito tempo, algum tempo, em breve, quase) e sEggOriginTexts. */
+  eggHatch: [string, string, string, string];
+  eggOrigin: Record<"daycare" | "traveling-man", string>;
   /** Memo do treinador (FRLG: gText_PokeSum_Met/Hatched/MetInATrade/FatefulEncounterMet; Emerald: gText_XNature*). */
   memo: (memo: SummaryMemoInput) => SummaryMemoPart[];
 }
@@ -102,6 +105,16 @@ const COMMON = {
   accuracy: "PRECISÃO",
   appeal: "APELO",
   jam: "ATRAP.",
+  eggHatch: [
+    "Parece que este Ovo\nvai demorar muito\npara chocar.",
+    "O que será que vai\nsair daqui? Ainda\nvai demorar.",
+    "Às vezes ele se\nmexe. Deve chocar\nem breve.",
+    "Está fazendo sons.\nJá está quase\nchocando!",
+  ],
+  eggOrigin: {
+    daycare: "Um Ovo de Pokémon estranho\nachado pelo casal da Day-Care.",
+    "traveling-man": "Um Ovo de Pokémon estranho\nobtido de um viajante.",
+  },
 } satisfies Omit<SummaryText, "memo">;
 
 // pokefirered PokeSum_PrintTrainerMemo_Mon_HeldByOT: natureza na 1ª linha, encontro na 2ª (e 3ª).

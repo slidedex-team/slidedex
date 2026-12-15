@@ -23,6 +23,8 @@ export interface PartyScreenMon {
   heldItem?: string | null;
   // ícone 32x32 do Pokémon (quadro 0; folhas 32x64 do jogo também servem)
   icon?: string;
+  // ovo: só o nome, na caixa sem a barra de HP (DisplayPartyPokemonData com MON_DATA_IS_EGG)
+  egg?: boolean;
 }
 
 // índice do slot (0..5) ou o botão CANCEL
@@ -89,6 +91,7 @@ async function frame(ctx: PartyContext, sheet: { file: string; frameWidth: numbe
 
 // GetMonAilment: FNT com HP 0, senão o status maior (PKRS não é desenhado).
 function ailmentFrame(mon: PartyScreenMon): number | undefined {
+  if (mon.egg) return undefined;
   if (mon.hp <= 0) return STATUS_FRAMES.fainted;
   return mon.status ? STATUS_FRAMES[mon.status] : undefined;
 }
@@ -110,12 +113,14 @@ async function drawSlot(target: RgbaImage, ctx: PartyContext, slot: number, mon:
   }
   const state = partySlotState(mon, selected);
   const palette = ctx.set.slotPalettes[state];
-  blit(target, await ctx.assets.battle.image(ctx.set.slots[column][state]), window.x, window.y);
+  const noHp = mon.egg ? ctx.set.slots[column === "main" ? "mainNoHp" : "wideNoHp"]?.[selected ? "selected" : "default"] : undefined;
+  blit(target, await ctx.assets.battle.image(noHp ?? ctx.set.slots[column][state]), window.x, window.y);
   const rects = ctx.layout.infoRects[slot === 0 ? "left" : "right"];
   // sFontColorTable[0]: {TRANSPARENT, LIGHT_GRAY (3), DARK_GRAY (2)}
   const colors = { fg: palette[3]!, shadow: palette[2]! };
   const name = gameCase ? mon.name.toUpperCase() : mon.name;
   print(target, ctx, window, "small", name, rects.nickname.x, rects.nickname.y, colors);
+  if (mon.egg) return;
   if (ailmentFrame(mon) === undefined) print(target, ctx, window, "small", ctx.layout.levelPrefix + String(Math.max(1, Math.trunc(mon.level))), rects.level.x, rects.level.y, colors);
   const gender = genderSymbol(mon);
   if (gender) {

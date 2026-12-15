@@ -35,6 +35,7 @@ export function wurmpleValue(personality: number): number {
  * primeira pedra que bate.
  */
 export function evolutionTarget(data: EvolutionDataSource, pokemon: PokemonInstance, trigger: EvolutionTrigger): EvolutionCheck {
+  if (pokemon.isEgg) return { evolves: false, reason: "no-evolution" };
   if (holdEffectOf(data, pokemon.heldItem) === "PREVENT_EVOLVE") return { evolves: false, reason: "everstone" };
 
   const evolutions = data.evolutionsFrom(pokemon.species);

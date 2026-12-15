@@ -354,6 +354,8 @@ export function useItem(data: EvolutionDataSource, pokemon: PokemonInstance, ite
   if (!item) return failure(pokemon, "unknown-item");
   const field = fieldItem(item.name, pokemon.versionGroup);
   if (!field) return failure(pokemon, "cannot-use");
+  // num ovo nenhum item faz efeito
+  if (pokemon.isEgg) return failure(pokemon, "no-effect");
 
   const e4 = field.effect[4] ?? 0;
   const needsMove = field.use === "pp-up" || (field.use === "pp-recovery" && (e4 & ITEM4_HEAL_PP_ONE) !== 0);

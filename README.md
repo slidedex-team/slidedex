@@ -44,6 +44,7 @@ Junto com o bot há o site [slidedex.squareweb.app](https://slidedex.squareweb.a
 - **Campanha do FireRed no Discord.** Os mapas de Kanto (cidades, rotas, cavernas, prédios e a Liga) com os scripts originais: diálogos, eventos, itens no chão e escondidos, treinadores que veem você de longe, ginásios, rival e a Team Rocket. A caminhada leva tempo conforme a distância e o mapa é desenhado a partir dos tiles do jogo.
 - **Golpes e itens de campo:** Cut, Flash, Surf, Strength, Rock Smash, Waterfall e Fly, varas de pescar, Bicycle e Cycling Road, Escape Rope, Repel, Itemfinder, VS Seeker, Poké Flute, Silph Scope, Card Key e elevadores.
 - **Lugares especiais:** Safari Zone (passos, Safari Balls, isca e pedra), Game Corner com os caça-níqueis e o Prize Room, Day Care, fósseis de Cinnabar, trocas com NPCs, tutores de golpes, Move Deleter, Name Rater, a massagem da Daisy, o recorde do Magikarp, o PC de Bill e o do jogador, a avaliação da Pokédex com o diploma, o Hall of Fame, os créditos e o Trainer Fan Club de Saffron, que ganha e perde fãs com o tempo. Nas cavernas, as pedras do Strength caem pelos buracos e abrem barreiras, e nas Seafoam Islands o jogador cai surfando e é levado pelas correntezas até as pedras pararem a água.
+- **Sevii Islands:** o Seagallop leva de Vermilion e entre as ilhas, e todos os mapas das sete ilhas estão no jogo. A Day-Care de Four Island cria dois Pokémon: com a compatibilidade da Gen 3 aparece um ovo, que herda 3 IVs dos pais, golpes de ovo, TMs do pai e os golpes que os dois sabem. O ovo choca andando, a cada 256 passos, com a cena do jogo e a pergunta do apelido. O ovo do Togepi do Water Labyrinth também está lá. O resumo, o PC e a equipe mostram o ovo como no FireRed.
 - **Pokédex do jogo.** Índice com vistos e capturados, ordem numérica, A a Z, por tipo, mais leves e menores, os 9 habitats do FireRed em páginas e a página de cada espécie com foto, categoria, altura, peso, pegada e o texto da Pokédex. A espécie fica vista ao aparecer na batalha e capturada ao entrar no time.
 - **Batalhas por turnos com o motor da Gen 3:** ordem de turno, dano, críticos, status, clima, habilidades, itens segurados, golpes de vários turnos, EXP, EVs, evolução e golpes novos. Selvagens, treinadores, batalhas duplas e a Batalha Multi 2v2 entre jogadores. A batalha fica salva no banco e sobrevive a reinícios.
 - **Captura de verdade:** a fórmula da Gen 3, os balanços da Poké Ball e as bolas especiais.
@@ -257,7 +258,8 @@ Os textos que o jogador lê ficam em `data/translations/pt-BR/`. Cada entrada gu
 - [x] Hall of Fame e créditos
 - [x] Victory Road com os botões de pedra e Seafoam Islands com as correntezas e os buracos
 - [x] Trainer Fan Club de Saffron
-- [ ] Sevii Islands (com os ovos de Four Island), Cerulean Cave e National Dex
+- [x] Sevii Islands: mapas, Seagallop, Day-Care de Four Island, ovos e a cena de chocar
+- [ ] Resto das Sevii (Move Relearner, tutor de Cape Brink, Icefall Cave, cães lendários, Trainer Tower), Cerulean Cave e National Dex
 
 ## Aviso legal
 

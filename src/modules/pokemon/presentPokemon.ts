@@ -18,6 +18,7 @@ export function ivPercent(ivs: StatBlock): string {
 }
 
 export function pokemonName(container: Container, data: PokemonInstance): string {
+  if (data.isEgg) return "Ovo";
   const species = container.gameData.species(data.species);
   return data.nickname ?? species?.displayName ?? `#${data.species}`;
 }

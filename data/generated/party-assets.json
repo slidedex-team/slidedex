@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T23:33:37.489Z",
+  "generatedAt": "2026-12-15T21:05:36.826Z",
   "versionGroups": {
     "firered-leafgreen": {
       "source": {
@@ -25,7 +25,15 @@
           "fainted": "assets/party/firered-leafgreen/slot-wide-fainted.png",
           "fainted-selected": "assets/party/firered-leafgreen/slot-wide-fainted-selected.png"
         },
-        "wideEmpty": "assets/party/firered-leafgreen/slot-wide-empty.png"
+        "wideEmpty": "assets/party/firered-leafgreen/slot-wide-empty.png",
+        "mainNoHp": {
+          "default": "assets/party/firered-leafgreen/slot-main-nohp-default.png",
+          "selected": "assets/party/firered-leafgreen/slot-main-nohp-selected.png"
+        },
+        "wideNoHp": {
+          "default": "assets/party/firered-leafgreen/slot-wide-nohp-default.png",
+          "selected": "assets/party/firered-leafgreen/slot-wide-nohp-selected.png"
+        }
       },
       "slotPalettes": {
         "default": [
@@ -629,7 +637,15 @@
           "fainted": "assets/party/emerald/slot-wide-fainted.png",
           "fainted-selected": "assets/party/emerald/slot-wide-fainted-selected.png"
         },
-        "wideEmpty": "assets/party/emerald/slot-wide-empty.png"
+        "wideEmpty": "assets/party/emerald/slot-wide-empty.png",
+        "mainNoHp": {
+          "default": "assets/party/emerald/slot-main-nohp-default.png",
+          "selected": "assets/party/emerald/slot-main-nohp-selected.png"
+        },
+        "wideNoHp": {
+          "default": "assets/party/emerald/slot-wide-nohp-default.png",
+          "selected": "assets/party/emerald/slot-wide-nohp-selected.png"
+        }
       },
       "slotPalettes": {
         "default": [

@@ -11,6 +11,9 @@ import type { Container } from "../../core/container.js";
 import { customId } from "../../core/interactions/types.js";
 import type { TrainerRow } from "../../db/schema.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
+import { createDaycareEgg, createGiftEgg, daycareCompatibility, hatchEgg } from "../../domain/pokemon/egg.js";
+import { cryptoRng } from "../../domain/pokemon/rng.js";
+import { renderHatchClip } from "../egg/hatchScene.js";
 import { genderFromPersonality, isShiny } from "../../domain/personality.js";
 import { natureFromPersonality } from "../../domain/stats.js";
 import { busyImage } from "../../core/interactions/busy.js";
@@ -27,7 +30,7 @@ import { mapEntry, menuRoutes, settle, travelMs, type Route } from "./engine.js"
 import { cameraFor, composeOverworld, onScreen, renderOverworld, shortLabel, type MapLabel } from "./render.js";
 import { isHmMove } from "../../domain/evolution/index.js";
 import { formatText, hasFlag, isDark, moveId, SAFARI_FLAG, snapshot, type FieldParty, type ScriptHost } from "./script.js";
-import { newGame, upgradeState, type CampaignState, type FieldAbilities, type FieldMove, type SceneFrame, type ScriptPause } from "./state.js";
+import { daycareIds, newGame, upgradeState, type CampaignState, type FieldAbilities, type FieldMove, type SceneFrame, type ScriptPause } from "./state.js";
 import { FIELD_MOVE_BADGES, fieldActions, flyDestinations } from "./field.js";
 import { needsForget, tutorCheck } from "./tutor.js";
 import { loadWorld, mapLabel } from "./world.js";
@@ -40,7 +43,7 @@ import { renderCredits } from "../credits-render/index.js";
 import { gifEnding } from "../battle/turnAnimation.js";
 import { Icon, ICON_NAMES, LINES, MAX_BET, Payout, PAYOUTS, visibleIcons, type SlotMachine } from "./slots.js";
 import { pcDefaultWallpaper, PC_BOX_SIZE, PC_TEXT, renderPcScreen, type PcCursor, type PcMon } from "../pc-render/index.js";
-import { partyScreenMon } from "../trainers/presentParty.js";
+import { EGG_FRONT, EGG_ICON, partyScreenMon } from "../trainers/presentParty.js";
 import { renderPartyScreen } from "../party-render/index.js";
 import { renderSummaryScreen } from "../summary-render/index.js";
 import { summaryMon } from "../pokemon/summary.js";
@@ -81,14 +84,19 @@ export interface Session {
 /** A equipe como o campo vê enquanto o jogador anda (HP atual e quem está envenenado). */
 export async function fieldParty(session: Session): Promise<FieldParty> {
   const { container, userId } = session;
-  const party = await container.pokemon.party(userId);
-  const first = party[0]?.data;
+  // ovos não andam envenenados nem contam para desmaiar (e a amizade deles é o contador de chocar)
+  const all = await container.pokemon.party(userId);
+  const party = all.filter((owned) => !owned.data.isEgg);
+  const eggs = all.flatMap((owned, index) => (owned.data.isEgg ? [{ id: owned.id, index, cycles: owned.data.friendship }] : []));
+  // o primeiro da equipe ser um ovo desliga a habilidade dele nos encontros
+  const first = all[0]?.data.isEgg ? undefined : all[0]?.data;
   const species = first ? container.gameData.species(first.species) : undefined;
   return {
     mons: party.map((owned) => ({ id: owned.id, name: pokemonName(container, owned.data), level: owned.data.level, hp: currentHpOf(container.gameData, owned.data), poisoned: owned.data.status === "poison" || owned.data.status === "toxic" })),
     friendshipTicks: 0,
     hasVsSeeker: ((await container.bag.get(userId))[VS_SEEKER_ITEM] ?? 0) > 0,
     ...(first ? { lead: { ...(species ? { ability: abilityOf(first, species) } : {}), heldItem: first.heldItem } } : {}),
+    ...(eggs.length ? { eggs } : {}),
   };
 }
 
@@ -103,6 +111,11 @@ export async function saveFieldParty(session: Session, field: FieldParty, rng: R
   const party = await container.pokemon.party(userId);
   const here = mapLabel(session.state.map);
   for (const owned of party) {
+    if (owned.data.isEgg) {
+      const egg = field.eggs?.find((entry) => entry.id === owned.id);
+      if (egg && egg.cycles !== owned.data.friendship) await container.pokemon.update(owned.id, { friendship: egg.cycles });
+      continue;
+    }
     const mon = field.mons.find((entry) => entry.id === owned.id);
     const before = { hp: currentHpOf(data, owned.data), status: owned.data.status, friendship: owned.data.friendship };
     const instance = { ...owned.data };
@@ -132,7 +145,7 @@ export async function fieldAbilities(session: Session): Promise<FieldAbilities> 
   const moves: FieldAbilities["moves"] = {};
   for (const [move, badge] of Object.entries(FIELD_MOVE_BADGES) as [FieldMove, string | null][]) {
     if (badge && !state.flags.includes(badge)) continue;
-    const mon = party.find((owned) => owned.data.moves.some((slot) => slot.move === move));
+    const mon = party.find((owned) => !owned.data.isEgg && owned.data.moves.some((slot) => slot.move === move));
     if (mon) moves[move] = pokemonName(container, mon.data);
   }
   const has = (item: string) => (bag[item] ?? 0) > 0;
@@ -211,7 +224,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
     async fieldWhiteOut() {
       const money = (await container.trainers.find(userId))?.money ?? 0;
       const badges = ((await container.campaigns?.badges(userId)) ?? []).filter(Boolean).length;
-      const party = (await container.pokemon.party(userId)).map((owned) => owned.data);
+      const party = (await container.pokemon.party(userId)).map((owned) => owned.data).filter((mon) => !mon.isEgg);
       const loss = whiteOutLoss("firered-leafgreen", money, party, badges);
       if (loss > 0) await container.trainers.spend(userId, loss);
       await container.game.healParty(userId);
@@ -241,8 +254,9 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
         level: owned.data.level,
         name: pokemonName(container, owned.data),
         moves: owned.data.moves.map((slot) => slot.move),
-        fainted: owned.data.hp === 0,
+        fainted: !owned.data.isEgg && owned.data.hp === 0,
         friendship: owned.data.friendship,
+        ...(owned.data.isEgg ? { egg: true } : {}),
         sizeHash: monSizeHash(owned.data.personality, owned.data.ivs),
         ...(otId !== undefined && owned.data.otId !== otId ? { traded: true } : {}),
       }));
@@ -261,7 +275,8 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
     },
     async hallOfFameTeam() {
       const playMs = (await container.trainers.find(userId))?.playMs ?? 0;
-      const mons = (await container.pokemon.party(userId)).map((owned) => ({
+      // Task_Hof_InitMonData: os ovos não entram
+      const mons = (await container.pokemon.party(userId)).filter((owned) => !owned.data.isEgg).map((owned) => ({
         species: owned.data.species,
         nickname: pokemonName(container, owned.data),
         level: owned.data.level,
@@ -311,7 +326,8 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
       async growth(pokemonId, experience) {
         const owned = await container.pokemon.findById(pokemonId);
         if (!owned || owned.ownerId !== userId) return undefined;
-        return { dex: owned.data.species, name: pokemonName(container, owned.data), levels: gainExperience(data, owned.data, experience).levelsGained };
+        const gain = gainExperience(data, owned.data, experience);
+        return { dex: owned.data.species, name: pokemonName(container, owned.data), levels: gain.levelsGained, level: gain.pokemon.level, gender: owned.data.gender };
       },
       async withdraw(pokemonId, experience) {
         const owned = await container.pokemon.findById(pokemonId);
@@ -328,6 +344,33 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
         const party = await container.pokemon.party(userId);
         if (party.length < PARTY_SIZE) await container.pokemon.setPartyOrder(userId, [...party.map((member) => member.id), pokemonId]);
         return owned.data.species;
+      },
+    },
+    eggs: {
+      async compatibility([first, second]) {
+        const [a, b] = await Promise.all([container.pokemon.findById(first), container.pokemon.findById(second)]);
+        return a && b ? daycareCompatibility(data, a.data, b.data) : 0;
+      },
+      async giveDaycareEgg([first, second], offspring) {
+        const [a, b] = await Promise.all([container.pokemon.findById(first), container.pokemon.findById(second)]);
+        if (!a || !b) return;
+        const egg = createDaycareEgg(data, [a.data, b.data], offspring, container.game.otId(trainer), cryptoRng);
+        await container.game.addPokemon(userId, egg, guildId);
+      },
+      async giveEgg(dex) {
+        const egg = createGiftEgg(data, dex, container.game.otId(trainer), cryptoRng);
+        await container.game.addPokemon(userId, egg, guildId);
+        return true;
+      },
+      async hatch(index) {
+        const owned = (await container.pokemon.party(userId))[index];
+        if (!owned?.data.isEgg) return undefined;
+        const hatched = hatchEgg(data, owned.data, container.game.otId(trainer), mapLabel(state.map));
+        await container.pokemon.update(owned.id, { ...hatched, isEgg: false });
+        // AddHatchedMonToParty: vista e capturada na Pokédex
+        await container.pokedex?.markSeen(userId, [hatched.species]);
+        await container.pokedex?.markCaught(userId, [hatched.species]);
+        return { id: owned.id, dex: hatched.species, name: pokemonName(container, hatched) };
       },
     },
     log: (message) => container.logger?.warn(message),
@@ -699,6 +742,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   if (pause?.kind === "diploma") return diplomaScreen(session, header, Boolean(pause.national));
   if (pause?.kind === "hall-of-fame") return hallOfFameScreen(session, header);
   if (pause?.kind === "credits") return creditsScreen(session, header);
+  if (pause?.kind === "nickname" && pause.hatched) return hatchScreen(session, header, pause.pokemonId);
   const trainer = (await container.trainers.find(userId)) ?? session.trainer;
   const buying = pause?.kind === "mart" && options.mart?.mode !== "sell";
   const idleRoutes = pause ? undefined : await visibleRoutes(session);
@@ -851,6 +895,39 @@ function animatedScreen(session: Session, header: string, rendered: { gif: Buffe
   if (!rendered) return build(undefined, "");
   session.still = { payload: build(rendered.png, name + ".png"), delayMs: durationMs };
   return build(rendered.gif, name + ".gif");
+}
+
+/** EggHatch (CB2_EggHatch_1): a cena do ovo chocando e a pergunta do apelido (Sim abre a janela do nome). */
+async function hatchScreen(session: Session, header: string, pokemonId: number): Promise<V2Payload> {
+  const { container, userId } = session;
+  const owned = await container.pokemon.findById(pokemonId);
+  const name = owned ? pokemonName(container, owned.data) : "Pokémon";
+  const rendered = owned
+    ? await renderHatchClip(
+        { species: owned.data.species, form: owned.data.form, shiny: owned.data.shiny, gender: owned.data.gender },
+        { hatched: name.toUpperCase() + " saiu do Ovo!", prompt: "Quer dar um apelido ao " + name.toUpperCase() + "\nque acabou de chocar?" },
+        { sprites: container.sprites, seed: owned.data.personality },
+      ).catch((error: unknown) => {
+        container.logger?.warn("Falha ao desenhar o ovo chocando", error);
+        return undefined;
+      })
+    : undefined;
+  const build = (data: Buffer | undefined, file: string) => {
+    const card = new ContainerBuilder().setAccentColor(COLORS.shiny).addTextDisplayComponents(text(header));
+    const files = [];
+    if (data) {
+      const image = attachment(data, file);
+      card.addMediaGalleryComponents(gallery({ url: image.url, description: "Ovo chocando" }));
+      files.push(image.file);
+    }
+    const emoji = owned ? container.emojis.pokemon(owned.data.species) : "";
+    card.addTextDisplayComponents(text(("🥚 " + emoji + " **" + name + "** saiu do Ovo! Quer dar um apelido a ele?").replace("  ", " ")));
+    card.addActionRowComponents(row(button(userId, "Sim", ["nick"], ButtonStyle.Primary, "✏️"), button(userId, "Não", ["nickskip"])));
+    return v2(card, files);
+  };
+  if (!rendered) return build(undefined, "");
+  session.still = { payload: build(rendered.png, "chocou.png"), delayMs: rendered.durationMs + 1500 };
+  return build(rendered.gif, "chocando.gif");
 }
 
 /** EnterHallOfFame: o time que acabou de entrar no Hall of Fame, um por um, e o jogador campeão. */
@@ -1027,7 +1104,8 @@ async function pcState(session: Session, view: PcView = {}) {
   const { container, userId } = session;
   const party = await container.game.party(userId);
   const all = await container.pokemon.page(userId, 0, 1000);
-  const boxed = all.items.filter((owned) => owned.partySlot === null && owned.id !== session.state.daycare?.pokemonId);
+  const away = daycareIds(session.state);
+  const boxed = all.items.filter((owned) => owned.partySlot === null && !away.includes(owned.id));
   const boxes = Math.max(1, Math.ceil(boxed.length / PC_BOX_SIZE));
   const inParty = view.pick === undefined ? -1 : party.findIndex((owned) => owned.id === view.pick);
   const inBox = view.pick === undefined ? -1 : boxed.findIndex((owned) => owned.id === view.pick);
@@ -1040,6 +1118,7 @@ async function pcState(session: Session, view: PcView = {}) {
 
 function pcMon(container: Container, owned: OwnedMon): PcMon {
   const { name, level, gender, icon } = partyScreenMon(container, owned.data);
+  if (owned.data.isEgg) return { name, speciesName: name, level, gender, egg: true, icon: EGG_ICON, pic: EGG_FRONT };
   const { sprites } = container;
   const ref = sprites.find(String(owned.data.species), owned.data.form === "default" ? undefined : owned.data.form) ?? sprites.find(String(owned.data.species));
   const pic = ref ? sprites.resolve(ref, { facing: "front", shiny: owned.data.shiny, gender, animated: false, versionGroup: "firered-leafgreen" })?.path : undefined;
@@ -1434,8 +1513,8 @@ async function partyPickControls(session: Session, card: ContainerBuilder, purpo
               label: (pokemonName(container, owned.data) + " Nv. " + owned.data.level).slice(0, 100),
               value: String(index),
               default: index === at,
-              ...(owned.data.hp === 0 ? { description: "Desmaiado" } : {}),
-              ...(emoji ? { emoji } : {}),
+              ...(owned.data.isEgg ? { description: purpose === "daycare" ? "Ovo: não pode ficar na Day-Care" : "Ovo" } : owned.data.hp === 0 ? { description: "Desmaiado" } : {}),
+              ...(emoji && !owned.data.isEgg ? { emoji } : {}),
             };
           }),
         ),
@@ -1446,7 +1525,8 @@ async function partyPickControls(session: Session, card: ContainerBuilder, purpo
     row(
       button(userId, "▲", ["pcur", at - 1]).setDisabled(party.length < 2),
       button(userId, "▼", ["pcur", at + 1]).setDisabled(party.length < 2),
-      button(userId, "OK", ["pick", at], ButtonStyle.Primary, "🅰️"),
+      // ACTIONS_SUMMARY_ONLY: na Day-Care o ovo só abre o resumo
+      button(userId, "OK", ["pick", at], ButtonStyle.Primary, "🅰️").setDisabled(purpose === "daycare" && Boolean(party[at]?.data.isEgg)),
       button(userId, "Desistir", ["pick", PARTY_SIZE]),
     ),
   );

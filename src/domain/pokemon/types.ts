@@ -34,6 +34,8 @@ export interface PokemonInstance {
   nickname: string | null;
   hp: number | null;
   status: MajorStatus | null;
+  /** Ovo (MON_DATA_IS_EGG): a amizade guarda os ciclos que faltam para chocar, como no jogo. */
+  isEgg?: boolean;
 }
 
 export interface PokemonDataSource {

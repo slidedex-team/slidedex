@@ -35,11 +35,16 @@ export interface SummaryView {
   moveCursor?: number;
 }
 
-function metInfo(location: string): Pick<SummaryMon, "metLocation" | "origin"> {
+function metInfo(location: string, level: number): Pick<SummaryMon, "metLocation" | "origin"> {
   if (location === "Presente") return { metLocation: null, origin: "fateful" };
-  if (!location || location === "unknown") return { metLocation: null, origin: "met" };
-  return { metLocation: location.toUpperCase(), origin: "met" };
+  // chocado: metLevel 0 (o memo mostra nv. 5) e o lugar onde chocou
+  const origin = level === 0 ? "hatched" : "met";
+  if (!location || location === "unknown") return { metLocation: null, origin };
+  return { metLocation: location.toUpperCase(), origin };
 }
+
+/** metLocation de um ovo dado por alguém (ScriptGiveEgg: METLOC_SPECIAL_EGG); o da Day-Care fica "Day-Care". */
+export const EGG_ORIGIN_GIFT = "Ovo especial";
 
 export function summaryMon(container: Container, owned: OwnedPokemon, versionGroup: SummaryVersionGroup, otName: string, otGender: "male" | "female"): SummaryMon {
   const { data } = owned;
@@ -82,7 +87,8 @@ export function summaryMon(container: Container, owned: OwnedPokemon, versionGro
     otGender,
     otId: data.otId,
     metLevel: data.metLevel,
-    ...metInfo(data.metLocation),
+    ...metInfo(data.metLocation, data.metLevel),
+    ...(data.isEgg ? { nickname: "OVO", ball: "poke-ball", egg: { cycles: data.friendship, origin: data.metLocation === EGG_ORIGIN_GIFT ? "traveling-man" : "daycare" } } : {}),
     types,
     hp: Math.max(0, data.hp ?? stats.hp),
     maxHp: stats.hp,
@@ -104,9 +110,11 @@ function row(...buttons: ButtonBuilder[]) {
 /** Tela de resumo do jogo (FRLG em Kanto, Emerald em Hoenn) com botões de página, golpes e equipe. */
 export async function pokemonSummaryCard(container: Container, owned: OwnedPokemon, view: SummaryView): Promise<V2Payload> {
   const settings = view.guildId ? await container.guildSettings.get(view.guildId) : undefined;
-  const versionGroup = battleRenderVersionGroup(REGIONS[settings?.region ?? DEFAULT_REGION].spritePriority[0]);
-  const pages = PAGE_BUTTONS[versionGroup];
-  const page = view.page && (pages.some((entry) => entry.page === view.page || entry.detail === view.page)) ? view.page : "info";
+  // ovo só tem a tela do FRLG (gSummaryScreen_PageEgg_Tilemap) e só a página INFO
+  const egg = !!owned.data.isEgg;
+  const versionGroup = egg ? "firered-leafgreen" : battleRenderVersionGroup(REGIONS[settings?.region ?? DEFAULT_REGION].spritePriority[0]);
+  const pages = egg ? [] : PAGE_BUTTONS[versionGroup];
+  const page = egg ? "info" : view.page && (pages.some((entry) => entry.page === view.page || entry.detail === view.page)) ? view.page : "info";
   const moveCount = owned.data.moves.length;
   const moveCursor = Math.min(Math.max(0, view.moveCursor ?? 0), Math.max(0, moveCount - 1));
   const mon = summaryMon(container, owned, versionGroup, view.ownerName, view.ownerGender);
@@ -120,13 +128,13 @@ export async function pokemonSummaryCard(container: Container, owned: OwnedPokem
   const image = attachment(png, "resumo.png");
   const button = (target: SummaryPage, cursor: number, tag: string) => customId(SUMMARY_BUTTON, view.viewerId, owned.id, target, cursor, tag);
   const card = new ContainerBuilder()
-    .setAccentColor(owned.data.shiny ? COLORS.shiny : TYPE_COLORS[mon.types[0]!])
-    .addMediaGalleryComponents(gallery({ url: image.url, description: "Resumo de " + (owned.data.nickname ?? species.displayName) }))
+    .setAccentColor(egg ? COLORS.neutral : owned.data.shiny ? COLORS.shiny : TYPE_COLORS[mon.types[0]!])
+    .addMediaGalleryComponents(gallery({ url: image.url, description: egg ? "Resumo de um Ovo" : "Resumo de " + (owned.data.nickname ?? species.displayName) }))
     .addTextDisplayComponents(
-      text("-# #" + owned.index + " de " + view.ownerName + " · IV " + ivPercent(owned.data.ivs) + "% · " + (owned.partySlot !== null ? "na equipe (" + (owned.partySlot + 1) + "º)" : "no PC")),
+      text("-# #" + owned.index + " de " + view.ownerName + (egg ? "" : " · IV " + ivPercent(owned.data.ivs) + "%") + " · " + (owned.partySlot !== null ? "na equipe (" + (owned.partySlot + 1) + "º)" : "no PC")),
     );
 
-  card.addActionRowComponents(
+  if (pages.length) card.addActionRowComponents(
     row(
       ...pages.map((entry) => {
         const current = entry.page === page || entry.detail === page;

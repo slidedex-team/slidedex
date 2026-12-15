@@ -494,7 +494,8 @@ export async function inBattle(container: Container, userId: string): Promise<bo
 export const IN_BATTLE_MESSAGE = "Você está numa batalha agora. Termine ela primeiro (`batalha` mostra de novo).";
 
 export async function startBattle(container: Container, userId: string, spawn: ActiveSpawn, messageChannelId: string, options: { ghost?: Ghost; safari?: { balls: number } } = {}): Promise<{ error: string } | { payload: V2Payload; row: BattleRow }> {
-  const party = await container.game.party(userId);
+  // ovos não entram na batalha
+  const party = (await container.game.party(userId)).filter((member) => !member.data.isEgg);
   if (!party.length) return { error: "Você não tem Pokémon na equipe." };
   const bag = await container.bag.get(userId);
   const owned = await container.pokemon.ownedSpecies(userId);

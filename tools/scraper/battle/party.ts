@@ -22,7 +22,7 @@ export interface PartyAssetSet {
   // AnimatePartySlot(SLOT_CANCEL, 1): SetBgTilemapPalette(1, 23, 17, 7, 2, 2) — recorte do fundo com a paleta 2
   cancelSelected: { file: string; x: number; y: number };
   // BlitBitmapToPartyWindow: tiles de bg.png pelos mapas slot_*.bin pintados na paleta da janela em cada estado
-  slots: { main: Record<PartySlotState, string>; wide: Record<PartySlotState, string>; wideEmpty: string };
+  slots: { main: Record<PartySlotState, string>; wide: Record<PartySlotState, string>; wideEmpty: string; mainNoHp?: Record<"default" | "selected", string>; wideNoHp?: Record<"default" | "selected", string> };
   // paleta da janela (cópia do banco 3 + LoadPartyBoxPalette); "empty" = slot vazio
   slotPalettes: Record<PartySlotState | "empty", Rgb[]>;
   // cores 11/12 da janela (TEXT_DYNAMIC_COLOR_2/3) para ♂/♀ e 9/10 para a barra de HP
@@ -75,6 +75,8 @@ const FILES = {
   slotMain: "graphics/party_menu/slot_main.bin",
   slotWide: "graphics/party_menu/slot_wide.bin",
   slotWideEmpty: "graphics/party_menu/slot_wide_empty.bin",
+  slotMainNoHp: "graphics/party_menu/slot_main_no_hp.bin",
+  slotWideNoHp: "graphics/party_menu/slot_wide_no_hp.bin",
   pokeball: "graphics/party_menu/pokeball.png",
   holdIcons: "graphics/party_menu/hold_icons.png",
   statusIcons: "graphics/interface/status_icons.png",
@@ -155,6 +157,13 @@ export async function scrapePartyAssets(source: DecompSource, commit: string): P
     slots.wide[state] = await out.write(`slot-wide-${state}.png`, renderSprite(wide, slotPalettes[state]));
   }
   slots.wideEmpty = await out.write("slot-wide-empty.png", renderSprite(await slotImage(FILES.slotWideEmpty, 18), slotPalettes.empty));
+  // sSlotTilemap_MainNoHP / WideNoHP: a caixa de um ovo, sem a barra de HP
+  const mainNoHp = await slotImage(FILES.slotMainNoHp, 10).catch(() => undefined);
+  const wideNoHp = await slotImage(FILES.slotWideNoHp, 18).catch(() => undefined);
+  if (mainNoHp && wideNoHp) {
+    slots.mainNoHp = { default: await out.write("slot-main-nohp-default.png", renderSprite(mainNoHp, slotPalettes.default)), selected: await out.write("slot-main-nohp-selected.png", renderSprite(mainNoHp, slotPalettes.selected)) };
+    slots.wideNoHp = { default: await out.write("slot-wide-nohp-default.png", renderSprite(wideNoHp, slotPalettes.default)), selected: await out.write("slot-wide-nohp-selected.png", renderSprite(wideNoHp, slotPalettes.selected)) };
+  }
 
   const pair = (ids: number[]): [Rgb, Rgb] => [[...palBuffer[ids[0]!]!] as Rgb, [...palBuffer[ids[1]!]!] as Rgb];
   const gender = { male: pair(array("sGenderMalePalIds")), female: pair(array("sGenderFemalePalIds")) };

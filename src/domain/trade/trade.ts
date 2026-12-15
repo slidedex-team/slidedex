@@ -30,6 +30,8 @@ export interface ReceivedMon {
 
 /** O que acontece com quem chega: amizade 70 e a evolução por troca (EVO_MODE_TRADE, com ou sem item). */
 export function receiveTraded(data: EvolutionDataSource, pokemon: PokemonInstance): ReceivedMon {
+  // um ovo chega igual: a amizade dele são os ciclos para chocar
+  if (pokemon.isEgg) return { pokemon, learnedMoves: [], pendingMoves: [] };
   const arrived: PokemonInstance = { ...pokemon, friendship: TRADE_FRIENDSHIP };
   const check = evolutionTarget(data, arrived, { kind: "trade" });
   if (!check.evolves) return { pokemon: arrived, learnedMoves: [], pendingMoves: [] };

@@ -17,6 +17,8 @@ export interface PcMon {
   icon?: string;
   /** Sprite de frente 64x64. */
   pic?: string;
+  /** Ovo: SetDisplayMonData mostra só o nome (gText_EggNickname), sem espécie, gênero, nível nem item. */
+  egg?: boolean;
 }
 
 export type PcCursor = { area: "box"; index: number } | { area: "party"; index: number } | { area: "close" };
@@ -112,6 +114,7 @@ export async function composePcScreen(screen: PcScreen): Promise<RgbaImage> {
     }
     const plain = { fg: text!, shadow: shadow! };
     print("normal", displayed.name, INFO.x + 6, INFO.y, plain);
+    if (displayed.egg) return finish();
     print("normal", "/" + displayed.speciesName.toUpperCase(), INFO.x + 6, INFO.y + 14, plain);
     const symbol = /[♂♀]/.test(displayed.name) ? "genderless" : displayed.gender;
     const sign = symbol === "male" ? "♂" : symbol === "female" ? "♀" : " ";
@@ -121,11 +124,15 @@ export async function composePcScreen(screen: PcScreen): Promise<RgbaImage> {
     if (displayed.heldItem) print("small", displayed.heldItem.toUpperCase(), INFO.x + 6, INFO.y + 44, plain);
   }
 
+  return finish();
+
   // a mão (CreateCursorSprites, quadro 0) e a sombra dela na caixa (SpriteCB_CursorShadow: 20 px abaixo)
-  const point = pcCursorPoint(screen.cursor);
-  if (screen.cursor.area === "box") blit(target, await image(DIR + "cursor-shadow.png"), point.x - 8, point.y + 20 - 8);
-  blit(target, cropImage(await image(DIR + "cursor.png"), 0, 0, 32, 32), point.x - 16, point.y - 16);
-  return target;
+  async function finish(): Promise<RgbaImage> {
+    const point = pcCursorPoint(screen.cursor);
+    if (screen.cursor.area === "box") blit(target, await image(DIR + "cursor-shadow.png"), point.x - 8, point.y + 20 - 8);
+    blit(target, cropImage(await image(DIR + "cursor.png"), 0, 0, 32, 32), point.x - 16, point.y - 16);
+    return target;
+  }
 }
 
 /** PNG do PC (240x160 ampliado 3x). */

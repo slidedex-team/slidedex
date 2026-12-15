@@ -78,6 +78,13 @@
       "when": 1797361390078,
       "tag": "0010_pokedex",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1797368765954,
+      "tag": "0011_eggs",
+      "breakpoints": true
     }
   ]
 }

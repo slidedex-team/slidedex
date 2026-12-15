@@ -16,7 +16,7 @@ export interface PartySheetAsset {
 export interface PartyAssetSetRef {
   background: string;
   cancelSelected: { file: string; x: number; y: number };
-  slots: { main: Record<PartySlotState, string>; wide: Record<PartySlotState, string>; wideEmpty: string };
+  slots: { main: Record<PartySlotState, string>; wide: Record<PartySlotState, string>; wideEmpty: string; mainNoHp?: Record<"default" | "selected", string>; wideNoHp?: Record<"default" | "selected", string> };
   slotPalettes: Record<PartySlotState | "empty", Rgb[]>;
   gender: Record<"male" | "female", [Rgb, Rgb]>;
   hpBar: Record<"green" | "yellow" | "red", [Rgb, Rgb]>;

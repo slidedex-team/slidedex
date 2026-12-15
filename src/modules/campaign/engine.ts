@@ -1,5 +1,6 @@
 import type { Rng } from "../../domain/pokemon/types.js";
-import { cryptoRng } from "../../domain/pokemon/rng.js";
+import { cryptoRng, random16 } from "../../domain/pokemon/rng.js";
+import { rollOffspringPersonality } from "../../domain/pokemon/egg.js";
 import {
   biking,
   continueScript,
@@ -1033,6 +1034,29 @@ function fieldStep(state: CampaignState, field: FieldParty): FieldMon[] {
 }
 
 /**
+ * ShouldEggHatch / TryProduceOrHatchEgg: os Pokémon da Day-Care de Four Island andam junto; com os dois lá, a cada
+ * 256 passos do segundo a compatibilidade (em %) decide se aparece um ovo. O stepCounter de 8 bits chega a 255 a cada
+ * 256 passos e tira um ciclo de cada ovo da equipe; o ovo que já estava em 0 choca (devolve a posição dele).
+ */
+export function eggStep(state: CampaignState, field: FieldParty | undefined, rng: Rng): number | undefined {
+  const daycare = (state.eggDaycare ??= { mons: [], compatibility: 0, offspring: 0, counter: 0 });
+  for (const mon of daycare.mons) mon.steps++;
+  if (daycare.offspring === 0 && daycare.mons.length === 2 && (daycare.mons[1]!.steps & 0xff) === 0xff) {
+    if (daycare.compatibility > Math.floor((random16(rng) * 100) / 0xffff)) {
+      daycare.offspring = rollOffspringPersonality(rng);
+      setFlag(state, "FLAG_PENDING_DAYCARE_EGG");
+    }
+  }
+  daycare.counter = (daycare.counter + 1) & 0xff;
+  if (daycare.counter !== 255 || !field?.eggs) return undefined;
+  for (const egg of field.eggs) {
+    if (egg.cycles !== 0) egg.cycles--;
+    else return egg.index;
+  }
+  return undefined;
+}
+
+/**
  * Anda pelo caminho bloco a bloco: um gatilho do mapa (coord_event), um treinador, o veneno
  * derrubando alguém ou um encontro selvagem param o jogador no meio. Atualiza a posição e devolve
  * o que acontece ao chegar.
@@ -1061,12 +1085,22 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
     if (trainer) return { steps, arrival: { kind: "trainer", object: trainer }, label: route.destination.label };
     if (field) {
       const fainted: FieldMon[] = [];
-      for (let count = 0; count < delta; count++) fainted.push(...fieldStep(state, field));
+      let hatch: number | undefined;
+      for (let count = 0; count < delta; count++) {
+        const before = fainted.length;
+        fainted.push(...fieldStep(state, field));
+        // TryStartStepCountScript: o passo do veneno não chega no ShouldEggHatch
+        if (fainted.length === before) hatch ??= eggStep(state, field, rng);
+      }
       if (fainted.length) {
         const blackout = field.mons.every((mon) => mon.hp === 0);
         return { steps, arrival: { kind: "poison", fainted: fainted.map((mon) => mon.name), blackout }, label: route.destination.label };
       }
-    }
+      if (hatch !== undefined) {
+        state.vars.VAR_0x8004 = hatch;
+        return { steps, arrival: { kind: "script", label: "EventScript_EggHatch" }, label: route.destination.label };
+      }
+    } else for (let count = 0; count < delta; count++) eggStep(state, undefined, rng);
     if (repelStep(state, delta)) return { steps, arrival: { kind: "repel" }, label: route.destination.label };
     if (safariStep(state, delta)) return { steps, arrival: { kind: "script", label: "SafariZone_EventScript_TimesUp" }, label: route.destination.label };
     const cell = liveCell(map, state.session.tiles, node.x, node.y);

@@ -31,8 +31,13 @@ export function hpOf(container: Container, data: PokemonInstance): { hp: number;
 
 const GENDER_SUFFIX = { male: " ♂", female: " ♀", genderless: "" } as const;
 
+/** Ícone e foto do ovo (graphics/pokemon/egg). */
+export const EGG_ICON = "assets/egg/icon.png";
+export const EGG_FRONT = "assets/egg/front.png";
+
 export function partyScreenMon(container: Container, data: PokemonInstance): PartyScreenMon {
   const { hp, maxHp } = hpOf(container, data);
+  if (data.isEgg) return { species: data.species, name: pokemonName(container, data), level: data.level, gender: "genderless", hp: maxHp, maxHp, status: null, heldItem: null, icon: EGG_ICON, egg: true };
   const ref = container.sprites.find(String(data.species), data.form === "default" ? undefined : data.form) ?? container.sprites.find(String(data.species));
   const icon = ref ? container.sprites.iconPath(ref) : undefined;
   return {

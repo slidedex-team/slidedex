@@ -97,7 +97,7 @@ export async function createLobby(
     if (!(await container.trainers.find(player.userId))) return { error: mention(player.userId) + " ainda não tem cadastro (" + "\`" + prefix + "cadastro\`)." };
     if (await activeTeamBattle(container, player.userId)) return { error: mention(player.userId) + " já está em outra batalha multi." };
     const party = await container.game.party(player.userId);
-    if (!party.some((owned) => hpOf(container, owned.data).hp > 0)) {
+    if (!party.some((owned) => hpOf(container, owned.data).hp > 0 && !owned.data.isEgg)) {
       return { error: mention(player.userId) + " não tem nenhum Pokémon em condição de lutar." };
     }
   }
@@ -154,7 +154,7 @@ export function closedCard(title: string, message: string): V2Payload {
 export async function pickMenu(container: Container, battle: TeamBattleRow, userId: string): Promise<V2Payload> {
   const player = battle.players.find((entry) => entry.userId === userId)!;
   const party = await container.game.party(userId);
-  const eligible = party.filter((owned) => hpOf(container, owned.data).hp > 0);
+  const eligible = party.filter((owned) => hpOf(container, owned.data).hp > 0 && !owned.data.isEgg);
   const count = Math.min(PICKS, eligible.length);
   const select = new StringSelectMenuBuilder()
     .setCustomId(customId("mb", battle.id, "picks"))
@@ -185,7 +185,7 @@ export async function pickMenu(container: Container, battle: TeamBattleRow, user
 
 export async function setPicks(container: Container, battle: TeamBattleRow, userId: string, ids: number[]): Promise<{ error: string } | { row: TeamBattleRow }> {
   const party = await container.game.party(userId);
-  const eligible = party.filter((owned) => hpOf(container, owned.data).hp > 0);
+  const eligible = party.filter((owned) => hpOf(container, owned.data).hp > 0 && !owned.data.isEgg);
   const chosen = eligible.filter((owned) => ids.includes(owned.id));
   if (chosen.length !== Math.min(PICKS, eligible.length)) return { error: "Escolha de novo: algum desses Pokémon não pode mais lutar." };
   const players = battle.players.map((player) =>
@@ -226,7 +226,7 @@ export async function startTeamBattle(container: Container, battle: TeamBattleRo
   const inputs = [];
   for (const player of battle.players) {
     const party = await container.game.party(player.userId);
-    const picked = party.filter((owned) => player.picks.includes(owned.id) && hpOf(container, owned.data).hp > 0);
+    const picked = party.filter((owned) => player.picks.includes(owned.id) && hpOf(container, owned.data).hp > 0 && !owned.data.isEgg);
     if (!picked.length) return { error: mention(player.userId) + " não tem mais os Pokémon escolhidos." };
     inputs.push({ id: player.userId, name: player.name, side: player.side, party: picked.map((owned) => structuredClone(owned.data)) });
   }

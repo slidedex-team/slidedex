@@ -22,8 +22,8 @@ export function healed(data: GameData, pokemon: PokemonInstance): PokemonInstanc
 }
 
 export class TrainerService {
-  /** Pokémon que está na Day-Care da campanha (não pode voltar para a equipe pelo PC nem pelo .equipe). */
-  daycare: (userId: string) => Promise<number | undefined> = async () => undefined;
+  /** Pokémon que estão nas Day-Cares da campanha (não podem voltar para a equipe pelo PC nem pelo .equipe). */
+  daycare: (userId: string) => Promise<number[]> = async () => [];
 
   constructor(
     private readonly data: GameData,
@@ -70,7 +70,7 @@ export class TrainerService {
   }
 
   async makeLead(userId: string, owned: OwnedPokemon): Promise<"moved" | "party-full" | "daycare"> {
-    if (owned.partySlot === null && (await this.daycare(userId)) === owned.id) return "daycare";
+    if (owned.partySlot === null && (await this.daycare(userId)).includes(owned.id)) return "daycare";
     const party = await this.pokemon.party(userId);
     const ids = party.map((member) => member.id).filter((id) => id !== owned.id);
     if (owned.partySlot === null && party.length >= PARTY_SIZE) return "party-full";
@@ -80,7 +80,7 @@ export class TrainerService {
 
   async withdraw(userId: string, owned: OwnedPokemon): Promise<"added" | "party-full" | "already" | "daycare"> {
     if (owned.partySlot !== null) return "already";
-    if ((await this.daycare(userId)) === owned.id) return "daycare";
+    if ((await this.daycare(userId)).includes(owned.id)) return "daycare";
     const party = await this.pokemon.party(userId);
     if (party.length >= PARTY_SIZE) return "party-full";
     await this.pokemon.setPartyOrder(userId, [...party.map((member) => member.id), owned.id]);
@@ -90,7 +90,8 @@ export class TrainerService {
   async deposit(userId: string, owned: OwnedPokemon): Promise<"deposited" | "last" | "not-in-party"> {
     if (owned.partySlot === null) return "not-in-party";
     const party = await this.pokemon.party(userId);
-    if (party.length <= 1) return "last";
+    // CountPartyAliveNonEggMonsExcept: sem outro Pokémon (que não seja ovo) a equipe não fica
+    if (!party.some((member) => member.id !== owned.id && !member.data.isEgg)) return "last";
     await this.pokemon.setPartyOrder(userId, party.map((member) => member.id).filter((id) => id !== owned.id));
     return "deposited";
   }

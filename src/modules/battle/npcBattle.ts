@@ -291,7 +291,7 @@ export async function startNpcBattle(
 ): Promise<{ error: string } | { row: BattleRow }> {
   const vg = trainerVersionGroup(input.versionGroup);
   const { trainer } = input;
-  const owned = await container.game.party(input.userId);
+  const owned = (await container.game.party(input.userId)).filter((member) => !member.data.isEgg);
   if (!owned.length) return { error: "Você não tem Pokémon na equipe." };
   // Os scripts de treinador de dupla (trainerbattle_double) recusam quem só tem um Pokémon em condição de lutar.
   if (trainer.doubleBattle && owned.filter((member) => (member.data.hp ?? 1) > 0).length < 2) {

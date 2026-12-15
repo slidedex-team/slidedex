@@ -26,6 +26,7 @@ import { SpawnService } from "./modules/spawns/SpawnService.js";
 import { SpriteRenderer } from "./modules/sprites/SpriteRenderer.js";
 import { SpriteRepository } from "./modules/sprites/SpriteRepository.js";
 import { TrainerService } from "./modules/trainers/TrainerService.js";
+import { daycareIds } from "./modules/campaign/state.js";
 import { warmBattleAnimations } from "./modules/battle-anim/pool.js";
 import { SiteSync } from "./modules/site/SiteSync.js";
 import { flushSwaps } from "./modules/ui/stillSwaps.js";
@@ -64,7 +65,7 @@ async function main() {
     spriteRenderer: new SpriteRenderer({ scale: 3 }),
   };
 
-  container.game.daycare = async (userId) => (await container.campaigns.get(userId))?.state.daycare?.pokemonId;
+  container.game.daycare = async (userId) => daycareIds((await container.campaigns.get(userId))?.state);
 
   // o perfil para o site (nome e servidores) precisa do bot conectado
   let markReady: (client: SlideDexClient) => void = () => {};

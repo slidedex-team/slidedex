@@ -20,6 +20,8 @@ export type HeldChange = { ok: true; given?: string; returned?: string } | { ok:
 /** Dá um item da mochila ao Pokémon; o que ele segurava volta para a mochila (como "trocar os dois itens" no jogo). */
 export async function giveHeldItem(container: Container, userId: string, owned: OwnedPokemon, itemName: string): Promise<HeldChange> {
   if (await inBattle(container, userId)) return { ok: false, reason: IN_BATTLE_MESSAGE };
+  // SetPartyMonSelectionActions: o ovo não tem a opção ITEM
+  if (owned.data.isEgg) return { ok: false, reason: "Um Ovo não pode segurar itens." };
   const item = container.gameData.item(itemName);
   if (!item || !canHold(item)) return { ok: false, reason: "Esse item não pode ser segurado por um Pokémon." };
   if (owned.data.heldItem === item.name) return { ok: false, reason: pokemonName(container, owned.data) + " já está segurando " + item.displayName + "." };

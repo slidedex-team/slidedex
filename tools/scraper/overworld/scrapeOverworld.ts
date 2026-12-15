@@ -28,7 +28,7 @@ export async function campaignMaps(source: DecompSource): Promise<string[]> {
 }
 
 /** Gráficos de personagem que o bot desenha além dos NPCs dos mapas (o jogador). */
-const FIELD_SCRIPT_ROOTS = ["SafariZone_EventScript_TimesUp", "SafariZone_EventScript_OutOfBalls", "SafariZone_EventScript_OutOfBallsMidBattle", "SafariZone_EventScript_RetirePrompt"];
+const FIELD_SCRIPT_ROOTS = ["EventScript_EggHatch", "SafariZone_EventScript_TimesUp", "SafariZone_EventScript_OutOfBalls", "SafariZone_EventScript_OutOfBallsMidBattle", "SafariZone_EventScript_RetirePrompt"];
 
 const EXTRA_GRAPHICS = [
   "OBJ_EVENT_GFX_RED_NORMAL",

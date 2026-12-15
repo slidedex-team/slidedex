@@ -17,7 +17,7 @@ export function gainExperience(data: PokemonDataSource, instance: PokemonInstanc
   if (!Number.isInteger(amount) || amount < 0) throw new RangeError(`Experiência inválida: ${amount}`);
   const species = data.species(instance.species);
   if (!species) throw new Error(`Espécie #${instance.species} não existe nos dados da Gen 3.`);
-  if (instance.level >= MAX_LEVEL) return { pokemon: instance, levelsGained: 0, newMoves: [] };
+  if (instance.level >= MAX_LEVEL || instance.isEgg) return { pokemon: instance, levelsGained: 0, newMoves: [] };
 
   const cap = data.experienceForLevel(species.growthRate, MAX_LEVEL);
   const experience = Math.min(instance.experience + amount, cap);

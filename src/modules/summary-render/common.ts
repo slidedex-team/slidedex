@@ -74,6 +74,8 @@ export interface SummaryMon {
   markings?: number;
   /** Emerald: número de fitas. */
   ribbons?: number;
+  /** Ovo: ciclos que faltam (MON_DATA_FRIENDSHIP) e de onde veio (sEggOriginTexts). Só a página INFO existe. */
+  egg?: { cycles: number; origin: "daycare" | "traveling-man" };
   /** Até 4 golpes; null/ausente = espaço vazio ("-"). */
   moves: (SummaryMove | null | undefined)[];
 }
@@ -242,6 +244,9 @@ export async function monPic(ctx: SummaryContext): Promise<RgbaImage | undefined
   const resolved = sprites.resolve({ pokemon, form }, { facing: "front", shiny: !!mon.shiny, gender, animated: false, versionGroup: ctx.input.versionGroup });
   return resolved ? image(ctx, resolved.path) : undefined;
 }
+
+/** gMonFrontPic_Egg (tools/scraper/egg). */
+export const EGG_PIC = "assets/egg/front.png";
 
 /** Ícone 32x32 (quadro 0) do Pokémon. */
 export async function monIcon(ctx: SummaryContext): Promise<RgbaImage | undefined> {

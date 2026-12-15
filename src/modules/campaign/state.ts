@@ -75,6 +75,8 @@ export type ScriptPause =
       ask?: boolean;
       /** Name Rater: o Pokémon já tem nome e o jogador escolhe o novo (ou mantém). */
       rename?: boolean;
+      /** Acabou de sair do ovo (EggHatch): a tela é a cena de chocar. */
+      hatched?: boolean;
     }
   | { kind: "pc"; /** PC do quarto: abre direto o PC do jogador. */ where?: "center" | "bedroom" }
   /** Tutor de golpes (ChooseMonForMoveTutor): escolhe o Pokémon e, se ele já sabe 4 golpes, qual esquecer. */
@@ -193,6 +195,12 @@ export interface CampaignState {
   strVars: Record<string, string>;
   /** Pokémon na Day-Care da Route 5 e os passos dados desde que ficou lá (1 de experiência por passo). */
   daycare?: { pokemonId: number; steps: number };
+  /**
+   * Day-Care de Four Island (gSaveBlock1Ptr->daycare): até dois Pokémon com os passos de cada um, a compatibilidade
+   * deles (GetDaycareCompatibilityScore, fixa enquanto estão lá), os 16 bits do ovo pendente (offspringPersonality,
+   * 0 = nenhum) e o stepCounter de 8 bits que a cada 256 passos tira um ciclo dos ovos da equipe.
+   */
+  eggDaycare?: { mons: { pokemonId: number; steps: number }[]; compatibility: number; offspring: number; counter: number };
   /** Entrou num mapa: os scripts ON_FRAME dele ainda precisam rodar. */
   pendingFrameScript?: boolean;
   /** PLAYER_AVATAR_FLAG_SURFING: em cima da água, com o Pokémon do Surf. */
@@ -266,4 +274,10 @@ export function upgradeState(state: CampaignState): void {
     state.vars.VAR_MASSAGE_COOLDOWN_STEP_COUNTER ??= 500;
     state.flags.push(KANTO_FLAGS_DONE);
   }
+}
+
+/** Quem está nas Day-Cares (Route 5 e Four Island): fora da equipe e do PC. */
+export function daycareIds(state: CampaignState | undefined): number[] {
+  if (!state) return [];
+  return [...(state.daycare ? [state.daycare.pokemonId] : []), ...(state.eggDaycare?.mons.map((mon) => mon.pokemonId) ?? [])];
 }

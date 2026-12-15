@@ -1,0 +1,1 @@
+ALTER TABLE `pokemon` ADD `is_egg` integer DEFAULT false NOT NULL;

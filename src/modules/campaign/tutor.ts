@@ -7,6 +7,7 @@ export type TutorCheck = "ok" | "cannot" | "knows";
 
 /** CanMonLearnTutorMove (party_menu.c): o tutor de FireRed só ensina quem tem o golpe na lista de tutor da espécie. */
 export function tutorCheck(container: Container, owned: OwnedPokemon, move: string): TutorCheck {
+  if (owned.data.isEgg) return "cannot";
   if (owned.data.moves.some((slot) => slot.move === move)) return "knows";
   const species = container.gameData.species(owned.data.species);
   const learnset = species ? container.gameData.learnset(species.name, "firered-leafgreen") : undefined;

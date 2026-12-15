@@ -47,6 +47,8 @@ export interface ScriptHost {
   tradeMon(pokemonId: number, dex: number, trade: InGameTrade): Promise<void>;
   /** Day-Care da Route 5: o Pokémon sai da equipe, ganha 1 de experiência por passo e volta. */
   daycare?: DaycareHost;
+  /** Ovos: a Day-Care de Four Island, o ovo do Togepi e chocar. */
+  eggs?: EggHost;
   /** Apagou fora de batalha (veneno): perde o dinheiro do FRLG e a equipe é curada. Devolve quanto perdeu. */
   fieldWhiteOut?(): Promise<number>;
   /** Golpes de campo, varas e Itemfinder que o jogador pode usar agora (o menu e o caminho dependem disso). */
@@ -75,6 +77,8 @@ export interface FieldParty {
   hasVsSeeker?: boolean;
   /** Primeiro da equipe: a habilidade (Stench/Illuminate) e o item (Cleanse Tag) mudam os encontros. */
   lead?: { ability?: string; heldItem?: string | null };
+  /** Ovos da equipe (posição e ciclos que faltam): o passo da Day-Care tira um ciclo a cada 256 passos. */
+  eggs?: { id: number; index: number; cycles: number }[];
 }
 
 export interface PartyMember {
@@ -96,10 +100,21 @@ export interface PartyMember {
 
 export interface DaycareHost {
   deposit(pokemonId: number): Promise<void>;
-  /** Como ele ficaria com essa experiência a mais (sem gravar nada). */
-  growth(pokemonId: number, experience: number): Promise<{ dex: number; name: string; levels: number } | undefined>;
+  /** Como ele ficaria com essa experiência a mais (sem gravar nada): nível novo, níveis ganhos e o gênero. */
+  growth(pokemonId: number, experience: number): Promise<{ dex: number; name: string; levels: number; level?: number; gender?: "male" | "female" | "genderless" } | undefined>;
   /** Aplica a experiência (e os golpes aprendidos) e devolve o Pokémon para a equipe; responde a espécie. */
   withdraw(pokemonId: number, experience: number): Promise<number | undefined>;
+}
+
+export interface EggHost {
+  /** GetDaycareCompatibilityScore dos dois Pokémon (0, 20, 50 ou 70). */
+  compatibility(pokemonIds: [number, number]): Promise<number>;
+  /** _GiveEggFromDaycare: o ovo dos dois (com os 16 bits da personalidade pendente) entra na equipe. */
+  giveDaycareEgg(pokemonIds: [number, number], offspring: number): Promise<void>;
+  /** ScriptGiveEgg: um ovo dessa espécie (o Togepi do Water Labyrinth). Devolve se coube. */
+  giveEgg(dex: number): Promise<boolean>;
+  /** AddHatchedMonToParty: o ovo dessa posição choca aqui. */
+  hatch(index: number): Promise<{ id: number; dex: number; name: string } | undefined>;
 }
 
 /** MOVE_CUT -> "cut" (nome nos dados de golpes). */
@@ -183,7 +198,19 @@ const CONSTANTS: Record<string, number> = {
   MAX_COINS: 9999,
   NUM_TRAINER_FAN_CLUB_MEMBERS: 8,
   FANCLUB_MEMBER1: 0,
+  SPECIES_EGG: 412,
   SEAGALLOP_VERMILION_CITY: 0,
+};
+
+/** MON_DATA_SPECIES_OR_EGG de um ovo (include/constants/species.h). */
+const SPECIES_EGG = 412;
+
+/** sCompatibilityMessages (SetDaycareCompatibilityString) pela compatibilidade. */
+const DAYCARE_COMPATIBILITY_TEXT: Record<number, string> = {
+  70: "Os dois parecem se dar\nmuito bem.",
+  50: "Os dois parecem se dar bem.",
+  20: "Os dois não parecem gostar\nmuito um do outro.",
+  0: "Os dois preferem brincar com outros\nPokémon do que um com o outro.",
 };
 
 /** Opções dos multichoice usados até Viridian (data/text/multichoice). */
@@ -901,6 +928,12 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
     case "buffernumberstring":
       state.strVars[args[0]!] = String(value(host, args[1]));
       return "next";
+    case "giveegg": {
+      // ScriptGiveEgg: VAR_RESULT = TRUE se coube na equipe ou no PC
+      const species = value(host, args[0]);
+      state.vars.VAR_RESULT = typeof species === "number" && host.eggs && (await host.eggs.giveEgg(species)) ? 1 : 0;
+      return "next";
+    }
     case "givemon": {
       const species = value(host, args[0]);
       const id = typeof species === "number" ? await host.giveMon(species, Number(value(host, args[1]))) : undefined;
@@ -1224,12 +1257,21 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
     case "GetStarterSpecies":
       result(host.speciesDex(STARTERS[Number(getVar(state, "VAR_STARTER_MON"))] ?? "") ?? 0);
       return "next";
-    case "GetPartyMonSpecies":
-      result((await host.party())[Number(getVar(state, "VAR_0x8004"))]?.dex ?? 0);
+    case "GetPartyMonSpecies": {
+      // MON_DATA_SPECIES_OR_EGG: o ovo responde SPECIES_EGG
+      const member = (await host.party())[Number(getVar(state, "VAR_0x8004"))];
+      result(member?.egg ? SPECIES_EGG : (member?.dex ?? 0));
       return "next";
+    }
     case "DoesPlayerPartyContainSpecies": {
       const wanted = Number(getVar(state, "VAR_0x8004"));
-      result((await host.party()).some((member) => member.dex === wanted) ? 1 : 0);
+      result((await host.party()).some((member) => !member.egg && member.dex === wanted) ? 1 : 0);
+      return "next";
+    }
+    case "PlayerPartyContainsSpeciesWithPlayerID": {
+      // espécie (não ovo) com o OT do jogador
+      const wanted = Number(getVar(state, "VAR_0x8004"));
+      result((await host.party()).some((member) => !member.egg && !member.traded && member.dex === wanted) ? 1 : 0);
       return "next";
     }
     case "BufferMonNickname": {
@@ -1466,9 +1508,10 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       return pause(host, run, { kind: "party", purpose: "choose" });
     }
     case "GetTradeSpecies": {
+      // GetTradeSpecies: um ovo responde SPECIES_NONE
       const member = (await host.party())[Number(getVar(state, "VAR_0x8005"))];
-      if (member) state.strVars.STR_VAR_1 = host.speciesName(member.dex);
-      result(member?.dex ?? 0);
+      if (member && !member.egg) state.strVars.STR_VAR_1 = host.speciesName(member.dex);
+      result(member && !member.egg ? member.dex : 0);
       return "next";
     }
     case "DoInGameTradeScene": {
@@ -1509,16 +1552,110 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
     case "IsThereMonInRoute5Daycare":
       result(state.daycare ? 1 : 0);
       return "next";
-    case "CountPartyNonEggMons":
     case "CalculatePlayerPartyCount":
       result((await host.party()).length);
+      return "next";
+    case "CountPartyNonEggMons":
+      result((await host.party()).filter((member) => !member.egg).length);
       return "next";
     case "ChooseSendDaycareMon":
       return pause(host, run, { kind: "party", purpose: "daycare" });
     case "CountPartyAliveNonEggMons_IgnoreVar0x8004Slot": {
       const skip = Number(getVar(state, "VAR_0x8004"));
-      result((await host.party()).filter((member, index) => index !== skip && !member.fainted).length);
+      result((await host.party()).filter((member, index) => index !== skip && !member.fainted && !member.egg).length);
       return "next";
+    }
+    case "GetDaycareState": {
+      // DAYCARE_EGG_WAITING (1), DAYCARE_ONE_MON (2), DAYCARE_TWO_MONS (3) ou DAYCARE_NO_MONS (0)
+      const daycare = state.eggDaycare;
+      result(daycare?.offspring ? 1 : daycare?.mons.length ? daycare.mons.length + 1 : 0);
+      return "next";
+    }
+    case "StoreSelectedPokemonInDaycare": {
+      const member = (await host.party())[Number(getVar(state, "VAR_0x8004"))];
+      if (!member || !host.daycare) return "next";
+      await host.daycare.deposit(member.id);
+      const daycare = (state.eggDaycare ??= { mons: [], compatibility: 0, offspring: 0, counter: 0 });
+      daycare.mons.push({ pokemonId: member.id, steps: 0 });
+      if (daycare.mons.length === 2 && host.eggs) daycare.compatibility = await host.eggs.compatibility([daycare.mons[0]!.pokemonId, member.id]);
+      return "next";
+    }
+    case "GetDaycareMonNicknames": {
+      // gStringVar1/2: os apelidos; gStringVar3: o treinador original do primeiro
+      const [first, second] = state.eggDaycare?.mons ?? [];
+      if (first) state.strVars.STR_VAR_1 = (await host.daycare?.growth(first.pokemonId, 0))?.name ?? "";
+      if (first) state.strVars.STR_VAR_3 = host.playerName;
+      if (second) state.strVars.STR_VAR_2 = (await host.daycare?.growth(second.pokemonId, 0))?.name ?? "";
+      return "next";
+    }
+    case "GetNumLevelsGainedFromDaycare":
+    case "GetDaycareCost": {
+      const mon = state.eggDaycare?.mons[Number(getVar(state, "VAR_0x8004"))];
+      const growth = mon ? await host.daycare?.growth(mon.pokemonId, mon.steps) : undefined;
+      const levels = growth?.levels ?? 0;
+      if (growth) state.strVars.STR_VAR_1 = growth.name;
+      if (name === "GetNumLevelsGainedFromDaycare") {
+        state.strVars.STR_VAR_2 = String(levels);
+        result(levels);
+        return "next";
+      }
+      const cost = 100 + 100 * levels;
+      state.vars.VAR_0x8005 = cost;
+      state.strVars.STR_VAR_2 = String(cost);
+      return "next";
+    }
+    case "ShowDaycareLevelMenu": {
+      // GetDaycareLevelMenuText: apelido com o símbolo do gênero e o nível depois dos passos; a 3ª opção sai (DAYCARE_EXITED_LEVEL_MENU)
+      const options: string[] = [];
+      for (const mon of state.eggDaycare?.mons ?? []) {
+        const growth = await host.daycare?.growth(mon.pokemonId, mon.steps);
+        const symbol = growth?.gender === "male" ? "♂" : growth?.gender === "female" ? "♀" : "";
+        options.push((growth?.name ?? "?") + (symbol && growth?.name.endsWith(symbol) ? "" : symbol) + "  Nv. " + (growth?.level ?? "?"));
+      }
+      return pause(host, run, { kind: "choice", options: [...options, "Sair"] });
+    }
+    case "TakePokemonFromDaycare": {
+      // TakeSelectedPokemonMonFromDaycareShiftSlots: o segundo passa para a primeira vaga
+      const daycare = state.eggDaycare;
+      const slot = Number(getVar(state, "VAR_0x8004"));
+      const mon = daycare?.mons[slot];
+      const dex = mon && host.daycare ? await host.daycare.withdraw(mon.pokemonId, mon.steps) : undefined;
+      if (daycare && mon) {
+        daycare.mons.splice(slot, 1);
+        daycare.compatibility = 0;
+      }
+      result(dex ?? 0);
+      return "next";
+    }
+    case "SetDaycareCompatibilityString": {
+      const score = state.eggDaycare?.compatibility ?? 0;
+      state.strVars.STR_VAR_4 = DAYCARE_COMPATIBILITY_TEXT[score] ?? DAYCARE_COMPATIBILITY_TEXT[0]!;
+      return "next";
+    }
+    case "GiveEggFromDaycare": {
+      const daycare = state.eggDaycare;
+      if (daycare?.mons.length === 2 && daycare.offspring && host.eggs) await host.eggs.giveDaycareEgg([daycare.mons[0]!.pokemonId, daycare.mons[1]!.pokemonId], daycare.offspring);
+      if (daycare) {
+        daycare.offspring = 0;
+        daycare.counter = 0;
+      }
+      return "next";
+    }
+    case "ShowFieldMessageStringVar4":
+      if (collectText) pushText(host, state.strVars.STR_VAR_4 ?? "");
+      return "next";
+    case "RejectEggFromDayCare":
+      if (state.eggDaycare) {
+        state.eggDaycare.offspring = 0;
+        state.eggDaycare.counter = 0;
+      }
+      return "next";
+    case "EggHatch": {
+      // CB2_EggHatch: o ovo da posição VAR_0x8004 choca e a cena pergunta o apelido
+      const hatched = await host.eggs?.hatch(Number(getVar(state, "VAR_0x8004")));
+      if (!hatched) return "next";
+      state.strVars.STR_VAR_1 = hatched.name;
+      return pause(host, run, { kind: "nickname", pokemonId: hatched.id, ask: true, hatched: true });
     }
     case "GetSelectedMonNicknameAndSpecies": {
       const member = (await host.party())[Number(getVar(state, "VAR_0x8004"))];

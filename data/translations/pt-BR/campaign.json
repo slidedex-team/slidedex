@@ -12177,7 +12177,7 @@
   },
   "DayCare_Text_ItWillCostX": {
     "en": "If you want your {STR_VAR_1} back,\\nit will cost ¥{STR_VAR_2}.",
-    "pt": "Se quiser seu {STR_VAR_1} de volta,\\nvai custar ¥{STR_VAR_2}."
+    "pt": "Se quiser seu {STR_VAR_1} de volta,\\nvai custar ₽{STR_VAR_2}."
   },
   "DayCare_Text_NotEnoughMoney": {
     "en": "You don't have enough money…",
@@ -13802,5 +13802,9 @@
   "Text_JustMistaken": {
     "en": "…No…\\nI was just mistaken.",
     "pt": "…Não…\\nEu só me enganei."
+  },
+  "DayCare_Text_Huh": {
+    "en": "Huh?",
+    "pt": "Hã?"
   }
 }

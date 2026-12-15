@@ -47,6 +47,7 @@ export const pokemon = sqliteTable(
     nickname: text("nickname"),
     hp: integer("hp"),
     status: text("status"),
+    isEgg: integer("is_egg", { mode: "boolean" }).notNull().default(false),
     partySlot: integer("party_slot"),
     guildId: text("guild_id"),
     caughtAt: integer("caught_at", { mode: "timestamp_ms" }).notNull(),

@@ -17,6 +17,7 @@ import { SpriteRepository } from "../sprites/SpriteRepository.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
 import { TrainerService } from "../trainers/TrainerService.js";
 import { reachable, walk, arrive } from "./engine.js";
+import { daycareIds } from "./state.js";
 import { buildScreen, highlightNames, openSession, renderDialogue, routeLabels, saveSession, shortLabel, type Session } from "./service.js";
 
 const data = await GameData.load();
@@ -250,7 +251,7 @@ test("outros jogadores: o repositório acha quem está no mesmo mapa e a tela de
 
 test("Day-Care: o Pokémon sai da equipe, não volta pelo PC e retorna com a experiência dos passos", async () => {
   const { container, session } = await setup();
-  container.game.daycare = async () => session.state.daycare?.pokemonId;
+  container.game.daycare = async () => daycareIds(session.state);
   const make = (species: number, level: number) => createPokemon(data, { species, level, versionGroup: "firered-leafgreen", otId: 1, shiny: false, heldItem: null });
   await container.game.addPokemon("u1", make(4, 20), null);
   const { owned: pidgey } = await container.game.addPokemon("u1", make(16, 10), null);
@@ -289,3 +290,92 @@ test("tela do jogo: a slot machine mostra a máquina, a aposta e os botões; gir
   if (hasAssets && existsSync(path.join(paths.assets, "slot-machine"))) assert.equal(spinning.files[0]?.name, "slots.gif");
 });
 
+
+
+test("Day-Care de Four Island: dois Pokémon, o ovo pendente, o senhor entrega o ovo e ele choca andando", async () => {
+  const { container, session } = await setup();
+  const { answerScript, startScript } = await import("./script.js");
+  const { eggStep, mapEntry, resumeScript } = await import("./engine.js");
+  const { fieldParty } = await import("./service.js");
+  container.game.daycare = async () => daycareIds(session.state);
+  const make = (species: number, level: number, gender: "male" | "female") =>
+    createPokemon(data, { species, level, versionGroup: "firered-leafgreen", otId: container.game.otId(session.trainer), shiny: false, heldItem: null, gender });
+  await container.game.addPokemon("u1", make(4, 20, "male"), null);
+  await container.game.addPokemon("u1", make(4, 20, "female"), null);
+  await container.game.addPokemon("u1", make(16, 10, "male"), null);
+  const host = session.host;
+  const pauseOf = () => host.state.script?.pause;
+  host.state.map = "MAP_FOUR_ISLAND_POKEMON_DAY_CARE";
+  await startScript(host, "FourIsland_PokemonDayCare_EventScript_DaycareWoman", mapEntry);
+  assert.equal(pauseOf()?.kind, "yesno");
+  await answerScript(host, 1, mapEntry);
+  assert.deepEqual(pauseOf(), { kind: "party", purpose: "daycare" });
+  host.state.vars.VAR_0x8004 = 0;
+  await resumeScript(host);
+  assert.equal(pauseOf()?.kind, "yesno", "pode criar mais um?");
+  await answerScript(host, 1, mapEntry);
+  host.state.vars.VAR_0x8004 = 0;
+  await resumeScript(host);
+  assert.equal(host.state.eggDaycare?.mons.length, 2);
+  assert.equal(host.state.eggDaycare?.compatibility, 50);
+  assert.deepEqual((await container.game.party("u1")).map((owned) => owned.data.species), [16]);
+  assert.deepEqual(await container.game.daycare("u1"), host.state.eggDaycare!.mons.map((mon) => mon.pokemonId));
+  host.state.frames = [];
+  delete host.state.script;
+
+  // 256 passos do segundo: com o sorteio em 0 a compatibilidade 50 sempre passa
+  const always = { next32: () => 0 };
+  for (let i = 0; i < 255; i++) eggStep(host.state, undefined, always);
+  assert.ok(host.state.eggDaycare!.offspring > 0);
+  assert.ok(host.state.flags.includes("FLAG_PENDING_DAYCARE_EGG"));
+
+  host.state.map = "MAP_FOUR_ISLAND";
+  await startScript(host, "FourIsland_EventScript_DaycareMan", mapEntry);
+  assert.equal(pauseOf()?.kind, "yesno");
+  await answerScript(host, 1, mapEntry);
+  const party = await container.game.party("u1");
+  assert.equal(party.length, 2);
+  const egg = party[1]!;
+  assert.equal(egg.data.isEgg, true);
+  assert.equal(egg.data.species, 4);
+  assert.equal(host.state.eggDaycare!.offspring, 0);
+  assert.ok(!host.state.flags.includes("FLAG_PENDING_DAYCARE_EGG"));
+  host.state.frames = [];
+  delete host.state.script;
+
+  // o ovo com 0 ciclos choca no próximo fechamento do contador de 256 passos
+  await container.pokemon.update(egg.id, { friendship: 1 });
+  const field = await fieldParty(session);
+  assert.deepEqual(field.eggs, [{ id: egg.id, index: 1, cycles: 1 }]);
+  let hatch: number | undefined;
+  for (let i = 0; i < 512 && hatch === undefined; i++) hatch = eggStep(host.state, field, always);
+  assert.equal(hatch, 1);
+  host.state.vars.VAR_0x8004 = hatch!;
+  await startScript(host, "EventScript_EggHatch", mapEntry);
+  const pause = pauseOf();
+  assert.deepEqual(pause, { kind: "nickname", pokemonId: egg.id, ask: true, hatched: true });
+  const hatched = (await container.pokemon.findById(egg.id))!;
+  assert.ok(!hatched.data.isEgg);
+  assert.equal(hatched.data.friendship, 120);
+  assert.equal(hatched.data.metLocation, "Four Island");
+  host.state.frames = [];
+  const screen = await buildScreen(session);
+  assert.match(json(screen), /saiu do Ovo/);
+  if (hasAssets) assert.equal(screen.files[0]?.name, "chocando.gif");
+});
+
+test("ovo: o resumo, o PC e a equipe mostram o ovo, e ele não luta nem segura item", async () => {
+  const { container, session } = await setup();
+  const { createGiftEgg } = await import("../../domain/pokemon/egg.js");
+  const { giveHeldItem } = await import("../items/heldItems.js");
+  const { pokemonSummaryCard } = await import("../pokemon/summary.js");
+  await container.game.addPokemon("u1", createPokemon(data, { species: 25, level: 10, versionGroup: "firered-leafgreen", otId: 1, shiny: false, heldItem: null }), null);
+  const { owned: egg } = await container.game.addPokemon("u1", createGiftEgg(data, 175, 1, { next32: () => 12345 }), null);
+  const summary = await pokemonSummaryCard(container, egg, { viewerId: "u1", ownerName: "Leaf", ownerGender: "female", guildId: null });
+  assert.match(json(summary), /Resumo de um Ovo/);
+  assert.doesNotMatch(json(summary), /Atributos/);
+  assert.deepEqual(await giveHeldItem(container, "u1", egg, "potion"), { ok: false, reason: "Um Ovo não pode segurar itens." });
+  assert.equal(await container.game.deposit("u1", (await container.game.party("u1"))[0]!), "last", "o ovo sozinho não fica na equipe");
+  const fainted = (await session.host.party()).map((member) => member.egg ?? false);
+  assert.deepEqual(fainted, [false, true]);
+});

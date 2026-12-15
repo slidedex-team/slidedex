@@ -7,6 +7,7 @@ import {
   ballImage,
   blitToWindow,
   clampInt,
+  EGG_PIC,
   genderSymbol,
   image,
   leadingZeros,
@@ -193,7 +194,8 @@ async function headerWindows(f: FrlgContext): Promise<TextWindow[]> {
   const names: Record<FrlgPage, string> = { info: text.pageInfo, skills: text.pageSkills, moves: text.pageMoves, "move-detail": text.pageMoves };
   print(pageName, ctx, names[page], 4, 1, { palette, colors: LEVEL_NICK_COLORS[1] });
 
-  // PrintMonLevelNickOnWindow2: nível (fora da PSS_PAGE_MOVES_INFO), apelido em 40 e gênero em 105.
+  // PrintMonLevelNickOnWindow2: nível (fora da PSS_PAGE_MOVES_INFO), apelido em 40 e gênero em 105; nada para um ovo.
+  if (mon.egg) return [pageName, controls, levelNick];
   if (page !== "move-detail") print(levelNick, ctx, "{LV_2}" + leftAlign(mon.level, 3), 4, 2, { palette, colors: LEVEL_NICK_COLORS[1] });
   print(levelNick, ctx, mon.nickname ?? mon.speciesName, 40, 2, { palette, colors: LEVEL_NICK_COLORS[1] });
   const symbol = genderSymbol(mon);
@@ -224,6 +226,16 @@ async function infoWindows(f: FrlgContext): Promise<TextWindow[]> {
   const colors = LEVEL_NICK_COLORS[0];
   const pane = window(WINDOWS.info.rightPane);
   const memo = window(WINDOWS.info.memo);
+
+  // PrintInfoPage com isEgg: só o nome ("OVO") e o texto de quanto falta para chocar; o memo é sEggOriginTexts.
+  if (mon.egg) {
+    const { cycles } = mon.egg;
+    const hatch = cycles <= 5 ? 3 : cycles <= 10 ? 2 : cycles <= 40 ? 1 : 0;
+    print(pane, ctx, mon.nickname ?? mon.speciesName, 47, 19, { palette, colors });
+    print(pane, ctx, text.eggHatch[hatch]!, 7, 45, { palette, colors });
+    print(memo, ctx, text.eggOrigin[mon.egg.origin], 0, 3, { palette, colors });
+    return [pane, memo];
+  }
 
   // PrintInfoPage + BufferMonInfo: espécie, nº da Pokédex (3 dígitos), OT, ID (16 bits baixos, 5 dígitos) e item.
   print(pane, ctx, mon.speciesName, 47, 19, { palette, colors });
@@ -339,7 +351,7 @@ async function sprites(f: FrlgContext): Promise<Obj[]> {
   const objs: Obj[] = [];
   const detail = page === "move-detail";
   const clip = detail ? undefined : WIN1;
-  const flipped = monFlipped(ctx);
+  const flipped = !mon.egg && monFlipped(ctx);
 
   if (detail) {
     // PokeSum_CreateMonIconSprite: CreateMonIcon em (24, 32), espelhado como a foto.
@@ -351,22 +363,22 @@ async function sprites(f: FrlgContext): Promise<Obj[]> {
     objs.push({ image: await image(ctx, set.moveCursor.right.red), x: 216 - 32, y, priority: 0 });
   } else {
     // PokeSum_CreateMonPicSprite: CreateMonPicSprite em (60, 65), 64x64.
-    const pic = await monPic(ctx);
+    const pic = mon.egg ? await image(ctx, EGG_PIC) : await monPic(ctx);
     if (pic) objs.push({ image: pic, x: 60 - 32, y: 65 - 32, priority: 0, hFlip: flipped, clip });
     // CreateBallIconObj (106, 88) e PokeSum_CreateMonMarkingsSprite (20, 91), escondido sem marcações.
     objs.push({ image: await ballImage(ctx), x: 106 - 8, y: 88 - 8, priority: 0, clip });
     const markings = clampInt(mon.markings ?? 0, 0, 15);
     if (markings) objs.push({ image: await sheetFrame(ctx, set.markings, markings), x: 20 - 16, y: 91 - 4, priority: 0, clip });
     // ShowPokerusIconObjIfHasOrHadPokerus: rostinho de curado em (114, 92).
-    if (mon.pokerus === "cured") objs.push({ image: await image(ctx, set.pokerusCured), x: 114 - 4, y: 92 - 4, priority: 0, clip });
+    if (mon.pokerus === "cured" && !mon.egg) objs.push({ image: await image(ctx, set.pokerusCured), x: 114 - 4, y: 92 - 4, priority: 0, clip });
   }
 
   // ShowOrHideStatusIcon: (16, 38), ou (16, 45) na PSS_PAGE_MOVES_INFO.
-  const status = ailment(mon, true);
+  const status = mon.egg ? 0 : ailment(mon, true);
   if (status) objs.push({ image: await sheetFrame(ctx, set.statusIcons, status - 1), x: 0, y: (detail ? 45 : 38) - 4, priority: 0, clip });
 
   // HideShowShinyStar: (106, 40), ou (8, 24) na PSS_PAGE_MOVES_INFO.
-  if (mon.shiny) objs.push({ image: await image(ctx, set.shinyStar), x: (detail ? 8 : 106) - 4, y: (detail ? 24 : 40) - 4, priority: 0, clip });
+  if (mon.shiny && !mon.egg) objs.push({ image: await image(ctx, set.shinyStar), x: (detail ? 8 : 106) - 4, y: (detail ? 24 : 40) - 4, priority: 0, clip });
 
   if (page === "skills") {
     // CreateHpBarObjs (x = 172 + 8i, y = 36) e CreateExpBarObjs (x = 156 + 8i, y = 132), sprites 8x8.
@@ -382,12 +394,12 @@ async function sprites(f: FrlgContext): Promise<Obj[]> {
 export async function composeFrlg(ctx: SummaryContext): Promise<RgbaImage> {
   const set = ctx.assets.frlg();
   const requested = ctx.input.page;
-  const page: FrlgPage = requested === "contest-moves" ? "moves" : requested === "contest-detail" ? "move-detail" : requested;
+  const page: FrlgPage = ctx.mon.egg ? "info" : requested === "contest-moves" ? "moves" : requested === "contest-detail" ? "move-detail" : requested;
   const f: FrlgContext = { ctx, set, page, cursor: clampInt(ctx.input.moveCursor ?? 0, 0, 4) };
 
   // PokeSum_HandleLoadBgGfx: bancos 0-4 do gSummaryScreen_Bg_Pal (shiny: 6 e 5 nos slots 0 e 1) e 6-8 de texto.
   const palettes: Rgb[][] = set.bgPalettes.slice(0, 5).map((bank) => [...bank]);
-  if (ctx.mon.shiny) {
+  if (ctx.mon.shiny && !ctx.mon.egg) {
     palettes[0] = set.bgPalettes[6]!;
     palettes[1] = set.bgPalettes[5]!;
   }
@@ -407,7 +419,7 @@ export async function composeFrlg(ctx: SummaryContext): Promise<RgbaImage> {
 
   // BG2 (prioridade 1, skillsPageBgNum) e BG1 (prioridade 2, infoAndMovesPageBgNum) como ficam ao fim da troca de página.
   const tilemaps = set.tilemaps;
-  const bg2Map = page === "info" ? await map(tilemaps.pageInfo) : page === "skills" ? empty() : await map(tilemaps.pageMoves);
+  const bg2Map = ctx.mon.egg ? await map(tilemaps.pageEgg) : page === "info" ? await map(tilemaps.pageInfo) : page === "skills" ? empty() : await map(tilemaps.pageMoves);
   const bg1Map = page === "info" || page === "skills" ? await map(tilemaps.pageSkills) : page === "move-detail" ? await map(tilemaps.pageMovesInfo) : empty();
 
   const bg0Windows = page === "info" ? await infoWindows(f) : page === "skills" ? skillsWindows(f) : await movesWindows(f);
