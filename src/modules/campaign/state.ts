@@ -92,7 +92,9 @@ export type ScriptPause =
   /** playslotmachine: a slot machine do Game Corner aberta até o jogador sair. */
   | { kind: "slots"; machine: SlotMachine; /** A tabela de combinações (◀▶ COMBOS) aberta. */ help?: boolean }
   /** Batalha que o jogador só assiste (StartOldManTutorialBattle): o GIF e "Continuar" segue o script. */
-  | { kind: "cutscene"; scene: "old-man-catch" };
+  | { kind: "cutscene"; scene: "old-man-catch" }
+  /** ShowDiploma: o diploma da Pokédex (o da Nacional com HasAllMons) até o jogador apertar A. */
+  | { kind: "diploma"; national?: boolean };
 
 export interface ScriptRun {
   stack: { label: string; pc: number }[];

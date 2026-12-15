@@ -158,3 +158,38 @@ test("Pescador da Rota 12: o primeiro Magikarp vira o recorde e ganha a Net Ball
   assert.equal(host.state.strVars.STR_VAR_2, "13,8");
   assert.equal(host.state.vars.VAR_MAGIKARP_SIZE_RECORD, 32710);
 });
+
+const lines = (host: ScriptHost) => host.state.frames.splice(0).map((frame) => frame.text).join("\n");
+
+test("avaliação do Prof. Oak (prof_pc.c): uma frase a cada 10 capturados e a Pokédex completa sem o Mew", async () => {
+  const { host } = serviceHost([]);
+  const rate = async (caught: number, mew = false) => {
+    host.pokedex = async () => ({ seen: caught, caught, mew, kanto: caught - (mew ? 1 : 0) >= 150 });
+    host.state.vars.VAR_0x8009 = caught;
+    await startScript(host, "PokedexRating_EventScript_ShowRatingMsg", mapEntry);
+    return { text: lines(host), complete: host.state.vars.VAR_RESULT };
+  };
+  assert.match((await rate(3)).text, /muito o que fazer/);
+  assert.match((await rate(15)).text, /HM do Flash/);
+  assert.match((await rate(55)).text, /Exp\. Share/);
+  assert.match((await rate(149)).text, /Professor Pokémon agora é você/);
+  assert.deepEqual(await rate(150, true), { text: (await rate(149)).text, complete: 0 });
+  const done = await rate(150);
+  assert.match(done.text, /completa!/);
+  assert.equal(done.complete, 1);
+  assert.equal((await rate(151, true)).complete, 1);
+});
+
+test("designer de Celadon: com os 150 de Kanto mostra o diploma, e Continuar volta ao jogo", async () => {
+  const { host } = serviceHost([]);
+  host.pokedex = async () => ({ seen: 120, caught: 120 });
+  await startScript(host, "CeladonCity_Condominiums_3F_EventScript_Designer", mapEntry);
+  assert.match(lines(host), /não desista/);
+  assert.equal(host.state.script, undefined);
+  host.pokedex = async () => ({ seen: 150, caught: 150, kanto: true });
+  await startScript(host, "CeladonCity_Condominiums_3F_EventScript_Designer", mapEntry);
+  assert.match(lines(host), /Você completou a sua Pokédex/);
+  assert.deepEqual(pauseOf(host), { kind: "diploma", national: false });
+  await resumeScript(host);
+  assert.equal(host.state.script, undefined);
+});

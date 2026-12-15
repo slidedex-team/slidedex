@@ -22,7 +22,8 @@ export interface ScriptHost {
   hasItem(constant: string, quantity: number): Promise<boolean>;
   giveMon(dex: number, level: number): Promise<number | undefined>;
   heal(): Promise<void>;
-  pokedex(): Promise<{ seen: number; caught: number }>;
+  /** Kanto vistos e capturados; mew: o Mew capturado; kanto: HasAllKantoMons; all: HasAllMons. */
+  pokedex(): Promise<{ seen: number; caught: number; mew?: boolean; kanto?: boolean; all?: boolean }>;
   money(): Promise<number>;
   spendMoney(amount: number): Promise<boolean>;
   /** Equipe na ordem (trocas com NPCs, Day-Care, golpes de campo como o Cut). */
@@ -1164,6 +1165,23 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       result(0);
       return "next";
     }
+    case "GetProfOaksRatingMessage": {
+      // prof_pc.c GetProfOaksRatingMessageByCount: uma frase a cada 10 capturados; 150 sem o Mew (ou os 151) completa
+      const count = Number(getVar(state, "VAR_0x8004"));
+      const complete = count === 151 || (count === 150 && !(await host.pokedex()).mew);
+      const label = complete ? "Complete" : count >= 150 ? (count === 150 ? "LessThan150" : "LessThan10") : "LessThan" + (Math.floor(count / 10) + 1) * 10;
+      state.vars.VAR_RESULT = complete ? 1 : 0;
+      if (collectText) pushText(host, textOf(host, "PokedexRating_Text_" + label));
+      return "next";
+    }
+    case "HasAllKantoMons":
+      result((await host.pokedex()).kanto ? 1 : 0);
+      return "next";
+    case "HasAllMons":
+      result((await host.pokedex()).all ? 1 : 0);
+      return "next";
+    case "ShowDiploma":
+      return collectText ? pause(host, run, { kind: "diploma", national: Boolean((await host.pokedex()).all) }) : "next";
     case "GetInGameTradeSpeciesInfo": {
       const trade = INGAME_TRADES[String(getVar(state, "VAR_0x8004"))];
       const wanted = trade ? host.speciesDex(trade.wanted) : undefined;

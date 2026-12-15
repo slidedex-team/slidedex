@@ -32,6 +32,7 @@ import { loadWorld, mapLabel } from "./world.js";
 import { renderShopScreen } from "../shop-render/index.js";
 import { renderSlotScreen, type SlotPhase } from "../slots-render/index.js";
 import { cutsceneFrame, type CutsceneId } from "./cutscenes.js";
+import { renderDiplomaScreen } from "../diploma-render/index.js";
 import { Icon, ICON_NAMES, LINES, MAX_BET, Payout, PAYOUTS, visibleIcons, type SlotMachine } from "./slots.js";
 import { pcDefaultWallpaper, PC_BOX_SIZE, PC_TEXT, renderPcScreen, type PcCursor, type PcMon } from "../pc-render/index.js";
 import { partyScreenMon } from "../trainers/presentParty.js";
@@ -214,7 +215,13 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
     async pokedex() {
       // GetPokedexCount: GetKantoPokedexCount(FLAG_GET_SEEN) e (FLAG_GET_CAUGHT)
       const flags = await pokedexFlags(container, userId);
-      return { seen: kantoCount(flags.seen), caught: kantoCount(flags.caught) };
+      // HasAllKantoMons: os 150 sem o Mew; HasAllMons: e os 251 de Johto sem Lugia, Ho-Oh e Celebi
+      const has = (from: number, to: number) => {
+        for (let dex = from; dex <= to; dex++) if (!flags.caught.has(dex)) return false;
+        return true;
+      };
+      const kanto = has(1, 150);
+      return { seen: kantoCount(flags.seen), caught: kantoCount(flags.caught), mew: flags.caught.has(151), kanto, all: kanto && has(152, 248) };
     },
     async money() {
       return (await container.trainers.find(userId))?.money ?? 0;
@@ -648,6 +655,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   }
   const pause = state.script?.pause;
   if (pause?.kind === "cutscene") return cutsceneScreen(session, header, pause.scene);
+  if (pause?.kind === "diploma") return diplomaScreen(session, header, Boolean(pause.national));
   const trainer = (await container.trainers.find(userId)) ?? session.trainer;
   const buying = pause?.kind === "mart" && options.mart?.mode !== "sell";
   const idleRoutes = pause ? undefined : await visibleRoutes(session);
@@ -781,6 +789,24 @@ async function cutsceneScreen(session: Session, header: string, scene: CutsceneI
   if (!frame) return build(undefined, "");
   session.still = { payload: build(frame.png, "cena.png"), delayMs: frame.swapAfterMs };
   return build(frame.gif, "cena.gif");
+}
+
+/** ShowDiploma: o diploma com o nome do jogador; "Continuar" (o A) volta ao script. */
+async function diplomaScreen(session: Session, header: string, national: boolean): Promise<V2Payload> {
+  const { container, userId } = session;
+  const card = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text(header));
+  const files = [];
+  const png = await renderDiplomaScreen({ playerName: session.playerName, national }).catch((error: unknown) => {
+    container.logger?.warn("Falha ao desenhar o diploma", error);
+    return undefined;
+  });
+  if (png) {
+    const image = attachment(png, "diploma.png");
+    card.addMediaGalleryComponents(gallery({ url: image.url, description: "Diploma da Pokédex" }));
+    files.push(image.file);
+  } else card.addTextDisplayComponents(text("🎓 Diploma: você completou a Pokédex " + (national ? "Nacional" : "de Kanto") + "!"));
+  card.addActionRowComponents(row(button(userId, "Continuar", ["cut"], ButtonStyle.Primary, "▶️")));
+  return v2(card, files);
 }
 
 async function slotImage(session: Session, pause: Extract<NonNullable<CampaignState["script"]>["pause"], { kind: "slots" }>) {

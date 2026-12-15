@@ -326,7 +326,7 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         await interaction.showModal(nicknameModal(userId));
         return;
       case "cut":
-        if (state.script?.pause?.kind === "cutscene" && !state.frames.length) await resumeScript(session.host);
+        if ((state.script?.pause?.kind === "cutscene" || state.script?.pause?.kind === "diploma") && !state.frames.length) await resumeScript(session.host);
         return present(session, interaction);
       case "nickskip":
         if (state.script?.pause?.kind === "nickname") await resumeScript(session.host);

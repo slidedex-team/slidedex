@@ -123,6 +123,26 @@ const OAKS_PC_TEXTS: Record<string, string> = {
   SlideDex_Text_ClosedLinkToProfOaksPC: "Conexão com o PC do Prof. Oak encerrada.",
 };
 
+/** data/text/pokedex_rating.inc: GetProfOaksRatingMessage (prof_pc.c) escolhe pela quantidade capturada. */
+const RATING_TEXTS: Record<string, string> = {
+  PokedexRating_Text_LessThan10: "Você ainda tem muito o que fazer.\\pEntre em toda grama que encontrar\\ne procure Pokémon!",
+  PokedexRating_Text_LessThan20: "Parece que você está no\\ncaminho certo!\\pDei a HM do Flash para um dos meus\\nassistentes. Não deixe de buscá-la!",
+  PokedexRating_Text_LessThan30: "A sua Pokédex ainda precisa\\nde mais volume!\\pTente capturar outras espécies\\nde Pokémon!",
+  PokedexRating_Text_LessThan40: "Bom, dá para ver que você está\\nse esforçando!\\pDei um Itemfinder para um dos meus\\nassistentes. Não deixe de buscá-lo!",
+  PokedexRating_Text_LessThan50: "A sua Pokédex está indo\\nmuito bem!\\pDei uma Amulet Coin para um dos meus\\nassistentes. Não deixe de buscá-la!",
+  PokedexRating_Text_LessThan60: "Ah, você finalmente passou das\\n50 espécies!\\pDei um Exp. Share para um dos meus\\nassistentes. Não deixe de buscá-lo!",
+  PokedexRating_Text_LessThan70: "Hoho! Esta Pokédex está ficando\\nbem respeitável!",
+  PokedexRating_Text_LessThan80: "Muito bem!\\pAcho que você vai encontrar ainda\\nmais Pokémon se for pescar!",
+  PokedexRating_Text_LessThan90: "Maravilha! Deixe-me adivinhar…\\nVocê gosta de colecionar, não é?",
+  PokedexRating_Text_LessThan100: "Estou impressionado!\\nDeve ter sido difícil!",
+  PokedexRating_Text_LessThan110: "Você finalmente chegou a 100 espécies!\\nNão acredito no quanto você é bom!",
+  PokedexRating_Text_LessThan120: "Você tem até as formas evoluídas\\ndos Pokémon! Demais!",
+  PokedexRating_Text_LessThan130: "Excelente! Troque com os amigos\\npara conseguir mais!",
+  PokedexRating_Text_LessThan140: "Extraordinário!\\nVocê virou um verdadeiro profissional!",
+  PokedexRating_Text_LessThan150: "Não tenho mais nada a dizer!\\nO Professor Pokémon agora é você!",
+  PokedexRating_Text_Complete: "A sua Pokédex está completa!\\nParabéns!!",
+};
+
 export function loadWorld(): World {
   if (cached) return cached;
   const manifest = JSON.parse(readFileSync(path.join(paths.generatedData, "overworld.json"), "utf8")) as Manifest;
@@ -139,7 +159,7 @@ export function loadWorld(): World {
   const texts: Record<string, string> = {};
   for (const [label, en] of Object.entries(scripts.texts)) texts[label] = translated[label]?.pt ?? en;
   Object.assign(scripts.scripts, OAKS_PC_SCRIPTS);
-  Object.assign(texts, OAKS_PC_TEXTS);
+  Object.assign(texts, OAKS_PC_TEXTS, RATING_TEXTS);
   cached = { maps, scenery: manifest.scenery ?? {}, graphics: manifest.graphics, behaviors: manifest.behaviors, healLocations: manifest.healLocations ?? [], scripts, texts };
   return cached;
 }
