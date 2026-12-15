@@ -588,12 +588,9 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       if (state.lastGiven !== undefined) return pause(host, run, { kind: "nickname", pokemonId: state.lastGiven });
       return "next";
     case "BedroomPC":
-      if (!hasFlag(state, "FLAG_SLIDEDEX_BEDROOM_PC_POTION")) {
-        setFlag(state, "FLAG_SLIDEDEX_BEDROOM_PC_POTION");
-        await host.addItem("ITEM_POTION", 1);
-        if (collectText) pushText(host, "Você retirou a Potion guardada no PC.");
-      } else if (collectText) pushText(host, "Não há mais nada guardado no PC.");
-      return "next";
+      return pause(host, run, { kind: "pc", where: "bedroom" });
+    case "SlideDexPCMenu":
+      return pause(host, run, { kind: "pc" });
     case "StartOldManTutorialBattle":
       if (collectText) pushText(host, "O velhinho enfraqueceu um Weedle selvagem e o capturou com uma Poké Ball.");
       return "next";

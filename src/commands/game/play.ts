@@ -6,8 +6,8 @@ import { createPokemon } from "../../domain/pokemon/create.js";
 import { battleCard, cardOptions, currentBattleView, expireIfIdle, scheduleStillSwap, startBattle } from "../../modules/battle/BattleService.js";
 import { startNpcBattle, trainerCatalog } from "../../modules/battle/npcBattle.js";
 import { arrive, mapEntry, resumeScript, settle, stepMs, walk, whiteOut } from "../../modules/campaign/engine.js";
-import { answerScript, snapshot } from "../../modules/campaign/script.js";
-import { buildScreen, frameGroup, itemNameOf, openSession, PREFIX, saveSession, visibleRoutes, withCampaignLock, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
+import { answerScript, snapshot, startScript } from "../../modules/campaign/script.js";
+import { buildScreen, frameGroup, itemNameOf, openSession, PC_ITEM_MAX, PC_ITEM_SLOTS, pcItems, PREFIX, saveSession, visibleRoutes, withCampaignLock, type PcScreenName, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
 import { needsForget, teachTutorMove, tutorCheck } from "../../modules/campaign/tutor.js";
 import { mapLabel } from "../../modules/campaign/world.js";
 import { premierBallBonus } from "../../modules/shop/catalog.js";
@@ -273,6 +273,24 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         return present(session, interaction, { pc: { box: Number(rest[0]) || 0 } });
       case "pcparty":
         return present(session, interaction, { pc: { party: true } });
+      case "pcgo": {
+        const screen = rest[0] as PcScreenName | undefined;
+        if (state.script?.pause?.kind !== "pc" || !screen || !PC_SCREENS.includes(screen)) return present(session, interaction);
+        return present(session, interaction, { pc: { screen } });
+      }
+      case "pcitem":
+        if (state.script?.pause?.kind !== "pc" || !interaction.isStringSelectMenu()) return present(session, interaction);
+        return present(session, interaction, { pc: { screen: rest[0] as PcScreenName, item: interaction.values[0] } });
+      case "pcq":
+        return pcItemAction(session, interaction, rest[0] as PcScreenName, rest[1] ?? "", Number(rest[2]));
+      case "pcmail":
+        return present(session, interaction, { notice: "✉️ Não há nenhuma carta na caixa de correio.", pc: { screen: "player" } });
+      case "pcoak":
+        if (state.script?.pause?.kind !== "pc" || !state.flags.includes("FLAG_SYS_POKEDEX_GET")) return present(session, interaction);
+        state.frames = [];
+        await startScript(session.host, "SlideDex_EventScript_OaksPC", mapEntry);
+        await settle(session.host);
+        return present(session, interaction);
       case "tutsel":
       case "tutf":
       case "tutno":
@@ -352,6 +370,34 @@ async function tutor(session: Session, interaction: ComponentInteraction, action
   state.vars.VAR_RESULT = 1;
   await resumeScript(session.host);
   return present(session, interaction);
+}
+
+const PC_SCREENS: PcScreenName[] = ["main", "bill", "player", "withdraw", "deposit", "toss"];
+
+/** PC do jogador: retirar para a mochila, guardar da mochila (30 espaços, até 999) ou jogar fora. */
+async function pcItemAction(session: Session, interaction: ComponentInteraction, screen: PcScreenName, name: string, quantity: number): Promise<void> {
+  const { container, userId, state } = session;
+  const item = container.gameData.item(name);
+  if (state.script?.pause?.kind !== "pc" || !item || !(quantity > 0) || !["withdraw", "deposit", "toss"].includes(screen)) return present(session, interaction);
+  const stored = pcItems(state);
+  const label = (container.emojis.item(item.name, "") + " **" + item.displayName + "**").trim();
+  const back = { pc: { screen } };
+  if (screen === "deposit") {
+    const used = Object.values(stored).filter((count) => count > 0).length;
+    const room = stored[item.name] ? PC_ITEM_MAX - stored[item.name]! : used >= PC_ITEM_SLOTS ? 0 : PC_ITEM_MAX;
+    if (item.pocket === "key-items" || quantity > room) return present(session, interaction, { notice: "Não há mais espaço no PC para guardar itens.", ...back });
+    if (!(await container.bag.take(userId, item.name, quantity))) return present(session, interaction, { notice: "Você não tem tudo isso.", ...back });
+    stored[item.name] = (stored[item.name] ?? 0) + quantity;
+    return present(session, interaction, { notice: "📥 Você guardou " + quantity + "× " + label + " no PC.", ...back });
+  }
+  if ((stored[item.name] ?? 0) < quantity) return present(session, interaction, { notice: "Não há tudo isso guardado no PC.", ...back });
+  stored[item.name] = stored[item.name]! - quantity;
+  if (!stored[item.name]) delete stored[item.name];
+  if (screen === "withdraw") {
+    await container.bag.add(userId, item.name, quantity);
+    return present(session, interaction, { notice: "📤 Você retirou " + quantity + "× " + label + ".", ...back });
+  }
+  return present(session, interaction, { notice: "🗑️ Você jogou fora " + quantity + "× " + label + ".", ...back });
 }
 
 async function pc(session: Session, interaction: ComponentInteraction, action: "dep" | "wd", pokemonId: number): Promise<void> {

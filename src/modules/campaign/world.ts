@@ -82,6 +82,25 @@ export interface World {
 
 let cached: World | undefined;
 
+/** EventScript_AccessProfOaksPC (data/scripts/pc.inc): avaliação da Pokédex pelo PC, depois volta ao menu do PC. */
+const OAKS_PC_SCRIPTS: Record<string, string[][]> = {
+  SlideDex_EventScript_OaksPC: [
+    ["msgbox", "SlideDex_Text_AccessedProfOaksPC"],
+    ["msgbox", "SlideDex_Text_HavePokedexRated", "MSGBOX_YESNO"],
+    ["goto_if_eq", "VAR_RESULT", "NO", "SlideDex_EventScript_ExitOaksPC"],
+    ["setflag", "FLAG_OAKS_RATING_IS_VIA_PC"],
+    ["call", "PokedexRating_EventScript_Rate"],
+    ["clearflag", "FLAG_OAKS_RATING_IS_VIA_PC"],
+    ["goto", "SlideDex_EventScript_ExitOaksPC"],
+  ],
+  SlideDex_EventScript_ExitOaksPC: [["msgbox", "SlideDex_Text_ClosedLinkToProfOaksPC"], ["special", "SlideDexPCMenu"], ["end"]],
+};
+const OAKS_PC_TEXTS: Record<string, string> = {
+  SlideDex_Text_AccessedProfOaksPC: "Acessou o PC do Prof. Oak.",
+  SlideDex_Text_HavePokedexRated: "Quer que avaliem a sua Pokédex?",
+  SlideDex_Text_ClosedLinkToProfOaksPC: "Conexão com o PC do Prof. Oak encerrada.",
+};
+
 export function loadWorld(): World {
   if (cached) return cached;
   const manifest = JSON.parse(readFileSync(path.join(paths.generatedData, "overworld.json"), "utf8")) as Manifest;
@@ -97,6 +116,8 @@ export function loadWorld(): World {
   }
   const texts: Record<string, string> = {};
   for (const [label, en] of Object.entries(scripts.texts)) texts[label] = translated[label]?.pt ?? en;
+  Object.assign(scripts.scripts, OAKS_PC_SCRIPTS);
+  Object.assign(texts, OAKS_PC_TEXTS);
   cached = { maps, scenery: manifest.scenery ?? {}, graphics: manifest.graphics, behaviors: manifest.behaviors, scripts, texts };
   return cached;
 }

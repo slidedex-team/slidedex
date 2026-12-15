@@ -40,7 +40,7 @@ export type ScriptPause =
     }
   | { kind: "mart"; items: string[] }
   | { kind: "nickname"; pokemonId: number; /** Pokémon capturado: pergunta antes de abrir a janela do apelido. */ ask?: boolean }
-  | { kind: "pc" }
+  | { kind: "pc"; /** PC do quarto: abre direto o PC do jogador. */ where?: "center" | "bedroom" }
   /** Tutor de golpes (ChooseMonForMoveTutor): escolhe o Pokémon e, se ele já sabe 4 golpes, qual esquecer. */
   | { kind: "tutor"; move: string; pokemonId?: number };
 
@@ -97,6 +97,8 @@ export interface CampaignState {
   battleResult?: { victory: boolean; blackout: boolean; /** Pokémon capturado na batalha (para o apelido). */ caught?: number };
   /** Último Pokémon recebido por givemon (para o apelido). */
   lastGiven?: number;
+  /** Itens guardados no PC do jogador (gSaveBlock1Ptr->pcItems). */
+  pcItems?: Record<string, number>;
   strVars: Record<string, string>;
   /** Entrou num mapa: os scripts ON_FRAME dele ainda precisam rodar. */
   pendingFrameScript?: boolean;
@@ -119,11 +121,15 @@ export function newGame(): CampaignState {
     encounter: { steps: 0, buff: 0, prevBehavior: 0 },
     frames: [],
     strVars: {},
+    // NewGameInitData: o PC começa com uma Potion
+    pcItems: { potion: 1 },
   };
 }
 
 /** Saves de antes de um trecho novo da campanha: as flags que o começo do jogo liga e que o save ainda não tem. */
 export function upgradeState(state: CampaignState): void {
+  // saves de antes do PC de itens: a Potion do quarto continua lá se ainda não foi retirada
+  state.pcItems ??= state.flags.includes("FLAG_SLIDEDEX_BEDROOM_PC_POTION") ? {} : { potion: 1 };
   // o ajudante do Oak em Pewter só aparece depois do Brock
   if (!state.flags.includes("FLAG_DEFEATED_BROCK") && !state.flags.includes("FLAG_HIDE_PEWTER_CITY_RUNNING_SHOES_GUY")) state.flags.push("FLAG_HIDE_PEWTER_CITY_RUNNING_SHOES_GUY");
   for (const flag of CERULEAN_HIDDEN) {

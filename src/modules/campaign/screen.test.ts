@@ -97,7 +97,13 @@ test("tela do jogo: o PC mostra a caixa, escolhe um Pokémon e leva para a equip
   const boxed = (await container.pokemon.page("u1", 0, 50)).items.filter((owned) => owned.partySlot === null);
   assert.equal(boxed.length, 1);
   session.state.script = { stack: [], pause: { kind: "pc" } };
-  const box = json(await buildScreen(session));
+  const menu = json(await buildScreen(session));
+  assert.match(menu, /Acessar qual PC\?/);
+  assert.match(menu, /PC de alguém/);
+  assert.match(menu, /PC de Leaf/);
+  assert.doesNotMatch(menu, /PC do Prof\. Oak/);
+  assert.match(json(await buildScreen(session, { pc: { screen: "bill" } })), /Retirar Pokémon.*Guardar Pokémon.*Mover Pokémon.*Até mais!/);
+  const box = json(await buildScreen(session, { pc: { box: 0 } }));
   assert.match(box, /CAIXA 1/);
   assert.match(box, /Pikachu Nv\. 5/);
   assert.match(box, /pcparty/);
@@ -107,6 +113,20 @@ test("tela do jogo: o PC mostra a caixa, escolhe um Pokémon e leva para a equip
   const team = json(await buildScreen(session, { pc: { party: true } }));
   assert.match(team, /Escolher um Pokémon da equipe/);
   assert.match(json(await buildScreen(session, { pc: { pick: party[1]!.id } })), /Guardar no PC/);
+});
+
+test("tela do jogo: o PC do quarto abre direto o PC do jogador, com a Potion guardada", async () => {
+  const { container, session } = await setup();
+  assert.deepEqual(session.state.pcItems, { potion: 1 });
+  session.state.script = { stack: [], pause: { kind: "pc", where: "bedroom" } };
+  const player = json(await buildScreen(session));
+  assert.match(player, /Acessou o PC de Leaf/);
+  assert.match(player, /Retirar item.*Guardar item.*Jogar fora.*Caixa de correio.*Desligar/);
+  assert.match(json(await buildScreen(session, { pc: { screen: "withdraw" } })), /Potion ×1/);
+  assert.match(json(await buildScreen(session, { pc: { screen: "withdraw", item: "potion" } })), /Todos \(1\)/);
+  assert.match(json(await buildScreen(session, { pc: { screen: "deposit" } })), /Você não tem nada na mochila/);
+  await container.bag.add("u1", "antidote", 3);
+  assert.match(json(await buildScreen(session, { pc: { screen: "deposit", item: "antidote" } })), /×1.*Todos \(3\)/);
 });
 
 test("diálogo: nomes de Pokémon e itens em negrito com o emoji ao lado", async () => {

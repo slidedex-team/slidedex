@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Rng } from "../../domain/pokemon/types.js";
 import { arrive, encounterStep, mapEntry, reachable, resumeScript, settle, walk, whiteOut } from "./engine.js";
-import { answerScript, snapshot, type ScriptHost } from "./script.js";
+import { answerScript, snapshot, startScript, type ScriptHost } from "./script.js";
 import { newGame } from "./state.js";
 import { loadWorld } from "./world.js";
 
@@ -109,6 +109,27 @@ test("campanha: acorda no quarto, desce, fala com a Mamãe e o Oak para o jogado
   assert.match(scene, /Oak/);
   assert.match(scene, /Blue/);
   assert.equal(host.state.vars.VAR_MAP_SCENE_PALLET_TOWN_PROFESSOR_OAKS_LAB, 2);
+});
+
+test("campanha: PC do quarto abre o PC do jogador e o PC do Prof. Oak avalia a Pokédex e volta ao menu", async () => {
+  const { host } = await start();
+  await startScript(host, "PalletTown_PlayersHouse_2F_EventScript_PC", mapEntry);
+  await settle(host);
+  assert.deepEqual(pauseOf(host), { kind: "pc", where: "bedroom" });
+  texts(host);
+  host.state.flags.push("FLAG_SYS_POKEDEX_GET");
+  await startScript(host, "SlideDex_EventScript_OaksPC", mapEntry);
+  await settle(host);
+  assert.equal(pauseOf(host)?.kind, "yesno");
+  assert.match(texts(host), /PC do Prof\. Oak/);
+  await answerScript(host, 1, mapEntry);
+  await settle(host);
+  while (pauseOf(host)?.kind === "yesno") {
+    await answerScript(host, 1, mapEntry);
+    await settle(host);
+  }
+  assert.deepEqual(pauseOf(host), { kind: "pc" });
+  assert.match(texts(host), /Conexão com o PC do Prof\. Oak encerrada/);
 });
 
 test("campanha: escolhe o inicial, o rival pega o mais forte e desafia na saída do laboratório", async () => {

@@ -657,7 +657,10 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
       const bg = map.bgs[arrival.index];
       if (!bg?.script) break;
       if (!world.scripts.scripts[bg.script]) {
-        if (/_PC$/.test(bg.script)) state.script = { stack: [], pause: { kind: "pc" } };
+        if (/_PC$/.test(bg.script)) {
+          state.script = { stack: [], pause: { kind: "pc" } };
+          state.frames.push(snapshot(host, formatText(host, world.texts.Text_PlayerBootedUpPC ?? "{PLAYER} ligou o PC.")));
+        }
         break;
       }
       await startScript(host, bg.script, mapEntry, signOf(bg.script));
@@ -666,7 +669,6 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
     case "pc":
       state.script = { stack: [], pause: { kind: "pc" } };
       state.frames.push(snapshot(host, formatText(host, world.texts.Text_PlayerBootedUpPC ?? "{PLAYER} ligou o PC.")));
-      state.frames.push(snapshot(host, "Acessou o PC de alguém."));
       return {};
     case "warp": {
       const target = world.maps[arrival.map];
