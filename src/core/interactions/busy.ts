@@ -1,0 +1,169 @@
+import sharp from "sharp";
+import { AttachmentBuilder, type Attachment } from "discord.js";
+import type { ComponentInteraction } from "./types.js";
+
+/** Depois disso sem a próxima tela pronta, a imagem atual escurece com a ampulheta por cima. */
+export const BUSY_MS = 500;
+
+type RawComponent = { type: number; disabled?: boolean; components?: RawComponent[]; accessory?: RawComponent; items?: { media?: { url?: string } }[]; media?: { url?: string } };
+
+const INTERACTIVE_TYPES = new Set([2, 3, 5, 6, 7, 8]);
+const IMAGE = /\.(png|gif|jpe?g|webp)$/i;
+
+/** Cópia dos componentes com botões e menus desativados e a imagem trocada (url antiga para attachment://novo). */
+function rewrite(component: RawComponent, from: string, to: string, disable: boolean): RawComponent {
+  const copy: RawComponent = { ...component };
+  if (disable && INTERACTIVE_TYPES.has(copy.type)) copy.disabled = true;
+  if (copy.components) copy.components = copy.components.map((child) => rewrite(child, from, to, disable));
+  if (copy.accessory) copy.accessory = rewrite(copy.accessory, from, to, disable);
+  if (copy.items) copy.items = copy.items.map((item) => (item.media?.url && sameFile(item.media.url, from) ? { ...item, media: { ...item.media, url: to } } : item));
+  if (copy.media?.url && sameFile(copy.media.url, from)) copy.media = { ...copy.media, url: to };
+  return copy;
+}
+
+/** A url da mídia nos componentes e a do anexo apontam para o mesmo arquivo (o Discord muda os parâmetros). */
+function sameFile(url: string, name: string): boolean {
+  return url === "attachment://" + name || new URL(url, "https://x").pathname.endsWith("/" + name);
+}
+
+const HOURGLASS = '<path d="M5 2h14M5 22h14" stroke-width="2.4"/><path d="M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4a2 2 0 0 0 .6-1.4V2M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22"/><path d="M8.6 19.2 12 15.6l3.4 3.6v1.4H8.6z" fill="#fff" stroke="none"/><path d="M9.4 6.4h5.2L12 9.2z" fill="#fff" stroke="none"/>';
+
+/** A imagem escurecida com um círculo e a ampulheta no meio (o último quadro, se for GIF). */
+export async function busyImage(source: Buffer): Promise<Buffer> {
+  const meta = await sharp(source, { pages: -1 }).metadata();
+  const frame = sharp(source, { page: Math.max(0, (meta.pages ?? 1) - 1) });
+  const { width = 1, height = 1 } = await frame.metadata();
+  const radius = Math.max(16, Math.round(Math.min(width, height) * 0.14));
+  const icon = radius * 1.05;
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + height + '">' +
+    '<rect width="100%" height="100%" fill="#000" fill-opacity="0.55"/>' +
+    '<circle cx="' + width / 2 + '" cy="' + height / 2 + '" r="' + radius + '" fill="#141414" fill-opacity="0.92"/>' +
+    '<g transform="translate(' + (width / 2 - icon / 2) + " " + (height / 2 - icon / 2) + ") scale(" + icon / 24 + ')" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + HOURGLASS + "</g></svg>";
+  return frame.composite([{ input: Buffer.from(svg) }]).png().toBuffer();
+}
+
+interface Target {
+  attachment: Attachment;
+  data: Buffer;
+}
+
+/** A imagem da mensagem do botão (a primeira que aparece numa galeria ou miniatura). */
+function targetAttachment(interaction: ComponentInteraction): Attachment | undefined {
+  const message = interaction.message;
+  const json = JSON.stringify(message.components.map((component) => component.toJSON()));
+  return message.attachments.find((attachment) => IMAGE.test(attachment.name) && json.includes(attachment.name));
+}
+
+const controllers = new WeakMap<ComponentInteraction, BusyController>();
+
+export interface BusyController {
+  /** Mostra a ampulheta agora (sem esperar o tempo). Responde se mostrou. */
+  now(): Promise<boolean>;
+  /** Volta a imagem e os botões como estavam (a ação não fez nada). Responde se havia algo a desfazer. */
+  restore(): Promise<boolean>;
+  /** O handler acabou: se a ampulheta ficou e ninguém trocou a tela, desfaz. */
+  finish(): Promise<void>;
+}
+
+/**
+ * Enquanto o handler trabalha numa tela com imagem: depois de BUSY_MS a imagem atual escurece com a ampulheta e os
+ * botões ficam desativados, até a próxima tela chegar. As respostas do handler esperam essa edição terminar, para a
+ * tela de espera nunca chegar depois da tela nova.
+ */
+export function trackBusy(interaction: ComponentInteraction, delayMs = BUSY_MS, download: (url: string) => Promise<Buffer> = fetchBuffer): BusyController {
+  const attachment = targetAttachment(interaction);
+  let final = false;
+  let shown: Promise<unknown> | null = null;
+  let target: Promise<Target | undefined> | undefined;
+  const load = () => (target ??= attachment ? download(attachment.url).then((data) => ({ attachment, data }), () => undefined) : Promise.resolve(undefined));
+  if (attachment) void load();
+  const original = {
+    update: interaction.update.bind(interaction),
+    editReply: interaction.editReply.bind(interaction),
+    reply: interaction.reply.bind(interaction),
+    deferUpdate: interaction.deferUpdate.bind(interaction),
+    showModal: interaction.showModal.bind(interaction),
+  };
+  const others = () => [...interaction.message.attachments.values()].filter((other) => other.id !== attachment?.id);
+  const send = (payload: Record<string, unknown>) => (interaction.deferred || interaction.replied ? original.editReply(payload as never) : original.update(payload as never));
+
+  const show = async (): Promise<boolean> => {
+    if (final || shown || !attachment) return Boolean(shown);
+    const loaded = await load();
+    if (!loaded || final || shown) return Boolean(shown);
+    const name = "carregando-" + loaded.attachment.name.replace(IMAGE, "") + ".png";
+    const png = await busyImage(loaded.data).catch(() => undefined);
+    if (!png || final || shown) return Boolean(shown);
+    const components = interaction.message.components.map((component) => rewrite(component.toJSON() as RawComponent, loaded.attachment.name, "attachment://" + name, true));
+    shown = send({ components, files: [new AttachmentBuilder(png, { name })], attachments: others() }).catch(() => undefined);
+    await shown;
+    return true;
+  };
+  const restore = async (): Promise<boolean> => {
+    if (!shown) return false;
+    await shown;
+    const loaded = await load();
+    if (!loaded) return false;
+    const { name } = loaded.attachment;
+    const components = interaction.message.components.map((component) => rewrite(component.toJSON() as RawComponent, name, "attachment://" + name, false));
+    await original.editReply({ components, files: [new AttachmentBuilder(loaded.data, { name })], attachments: others() } as never).catch(() => undefined);
+    shown = null;
+    return true;
+  };
+
+  const patched = interaction as unknown as Record<keyof typeof original, (...args: unknown[]) => Promise<unknown>>;
+  patched.update = async (options: unknown) => {
+    final = true;
+    if (!shown) return original.update(options as never);
+    await shown;
+    return original.editReply(options as never);
+  };
+  patched.editReply = async (options: unknown) => {
+    final = true;
+    if (shown) await shown;
+    return original.editReply(options as never);
+  };
+  patched.deferUpdate = async (options?: unknown) => {
+    if (shown) return shown;
+    return original.deferUpdate(options as never);
+  };
+  patched.reply = async (options: unknown) => {
+    if (!shown) {
+      final = true;
+      return original.reply(options as never);
+    }
+    await shown;
+    const sent = await interaction.followUp(options as never);
+    await restore();
+    return sent;
+  };
+  patched.showModal = async (modal: unknown, options?: unknown) => {
+    final = true;
+    return original.showModal(modal as never, options as never);
+  };
+
+  const timer = attachment ? setTimeout(() => void show().catch(() => undefined), delayMs) : undefined;
+  timer?.unref?.();
+  const controller: BusyController = {
+    now: () => show().catch(() => false),
+    restore,
+    async finish() {
+      clearTimeout(timer);
+      if (shown && !final) await restore();
+      final = true;
+    },
+  };
+  controllers.set(interaction, controller);
+  return controller;
+}
+
+export function busyOf(interaction: ComponentInteraction): BusyController | undefined {
+  return controllers.get(interaction);
+}
+
+async function fetchBuffer(url: string): Promise<Buffer> {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("download " + response.status);
+  return Buffer.from(await response.arrayBuffer());
+}

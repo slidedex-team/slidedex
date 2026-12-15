@@ -1,6 +1,7 @@
 import { Events, MessageFlags } from "discord.js";
 import { errorNotice } from "../../modules/ui/v2.js";
 import { autoAcknowledge } from "../interactions/autoAck.js";
+import { trackBusy } from "../interactions/busy.js";
 import { defineEvent } from "./types.js";
 
 export default defineEvent({
@@ -14,6 +15,8 @@ export default defineEvent({
     const stop = interaction.isModalSubmit()
       ? () => undefined
       : autoAcknowledge(interaction, () => client.container.logger.warn(`Botão ${prefix} demorou mais de 2 s para responder; resposta reservada automaticamente`));
+    // tela com imagem: se a próxima demorar, a imagem atual escurece com a ampulheta
+    const busy = interaction.isModalSubmit() ? undefined : trackBusy(interaction);
     try {
       if (interaction.isModalSubmit()) await handler.modal?.(interaction, args, client.container);
       else await handler.execute(interaction, args, client.container);
@@ -24,6 +27,7 @@ export default defineEvent({
       else await interaction.reply(payload).catch(() => undefined);
     } finally {
       stop();
+      await busy?.finish().catch(() => undefined);
       const elapsed = Date.now() - started;
       if (elapsed > 2_000) client.container.logger.info(`Botão ${prefix} levou ${elapsed} ms`);
     }

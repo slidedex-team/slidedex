@@ -1,6 +1,7 @@
 import { MessageFlags } from "discord.js";
 import { defineCommand } from "../../core/commands/types.js";
 import { defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
+import { busyOf } from "../../core/interactions/busy.js";
 import type { Container } from "../../core/container.js";
 import { itemKind } from "../../domain/battle/index.js";
 import type { BattlerId } from "../../domain/battle/types.js";
@@ -69,14 +70,20 @@ async function lockMessage(interaction: ComponentInteraction, withNotice: boolea
   await interaction.editReply({ components: components as never }).catch(() => undefined);
 }
 
-const showProcessing = (interaction: ComponentInteraction) => lockMessage(interaction, true);
+/** A imagem do card escurece com a ampulheta (sem imagem, o aviso de texto embaixo). */
+async function showProcessing(interaction: ComponentInteraction): Promise<void> {
+  if (await busyOf(interaction)?.now()) return;
+  await lockMessage(interaction, true);
+}
 
 /** Escolha que acabou não fazendo nada: devolve a mensagem como estava antes do "Processando...". */
 async function restoreMessage(interaction: ComponentInteraction): Promise<void> {
+  if (await busyOf(interaction)?.restore()) return;
   await interaction.editReply({ components: interaction.message.components.map((component) => component.toJSON()) as never }).catch(() => undefined);
 }
 
 async function ended(interaction: ComponentInteraction) {
+  await busyOf(interaction)?.restore();
   await lockMessage(interaction, false);
   const payload = ephemeral(errorNotice("Essa batalha já acabou."));
   await (interaction.deferred || interaction.replied ? interaction.followUp(payload) : interaction.reply(payload));
