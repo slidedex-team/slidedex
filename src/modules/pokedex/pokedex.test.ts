@@ -12,7 +12,9 @@ import { GameData } from "../gamedata/GameData.js";
 import { composeDexScreen, dexListTop, wrapFlavor } from "../pokedex-render/index.js";
 import { TrainerService } from "../trainers/TrainerService.js";
 import { dexCategory, formatHeight, formatWeight, habitatPages, kantoCount, orderedRows, pokedexFlags } from "./dex.js";
-import { decodeView, dexMenu, encodeView, menuStep } from "./present.js";
+import { Translations } from "../i18n/Translations.js";
+import { SpriteRepository } from "../sprites/SpriteRepository.js";
+import { decodeView, dexMenu, encodeView, menuStep, pokedexCard, type DexView } from "./present.js";
 
 const data = await GameData.load();
 const species = (dex: number) => data.species(dex);
@@ -98,4 +100,38 @@ test("tela da Pokédex: 240x160 com a página da espécie", async () => {
   });
   assert.equal(image.width, 240);
   assert.equal(image.height, 160);
+});
+
+test("cartão da Pokédex: nenhum customId repetido em nenhuma tela (o Discord recusa)", async () => {
+  const seen = new Set([1, 10, 11, 12, 16, 25, 151]);
+  const caught = new Set([10, 25]);
+  const container = {
+    gameData: data,
+    text: await Translations.load(),
+    sprites: await SpriteRepository.load(),
+    config: { discord: { prefix: "." } },
+    pokedex: { get: async () => ({ seen, caught }), markCaught: async () => {} },
+    pokemon: { ownedSpecies: async () => caught, page: async () => ({ items: [], total: 0 }) },
+  } as unknown as Container;
+  const views: DexView[] = [
+    { screen: "menu", cursor: 1 },
+    { screen: "list", order: "numerical", cursor: 0 },
+    { screen: "list", order: "numerical", cursor: 150 },
+    { screen: "list", order: "type", cursor: 0 },
+    { screen: "habitat", habitat: 1, page: 0, slot: 0 },
+    { screen: "habitat", habitat: 8, page: 7, slot: 0 },
+    { screen: "entry", dex: 25, from: { screen: "list", order: "type", cursor: 1 } },
+    { screen: "entry", dex: 151, from: null },
+  ];
+  for (const view of views) {
+    const card = await pokedexCard(container, "u", "Treinador", view);
+    const json = JSON.stringify(card.components.map((component) => component.toJSON()));
+    const ids = [...json.matchAll(/"custom_id":"([^"]+)"/g)].map((match) => match[1]!);
+    assert.equal(new Set(ids).size, ids.length, JSON.stringify(view) + ": " + ids.join(" "));
+    for (const id of ids) {
+      assert.ok(id.length <= 100, id);
+      const args = id.split(":").slice(2);
+      if (args[0] !== "s" && args[0] !== "noop") assert.ok(decodeView(args), id);
+    }
+  }
 });

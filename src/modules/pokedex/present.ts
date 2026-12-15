@@ -96,7 +96,8 @@ export function encodeView(view: DexView): (string | number)[] {
   }
 }
 
-export function decodeView(args: string[]): DexView {
+export function decodeView(raw: string[]): DexView {
+  const args = raw.filter((arg) => !arg.startsWith("~"));
   const n = (i: number) => Math.trunc(Number(args[i])) || 0;
   switch (args[0]) {
     case "l":
@@ -285,8 +286,25 @@ export async function pokedexCard(container: Container, userId: string, ownerNam
   const image = attachment(await renderDexScreen(screen), "pokedex.png");
   card.addMediaGalleryComponents(gallery({ url: image.url, description: "Pokédex" }));
   if (footer) card.addTextDisplayComponents(text(footer));
+  uniqueIds(rowsOf);
   for (const actionRow of rowsOf) card.addActionRowComponents(actionRow);
   return v2(card, [image.file]);
+}
+
+/** O Discord recusa dois componentes com o mesmo customId (▲ e ⏫ no topo, ◀ e ▶ desligados): o repetido ganha ":~n". */
+function uniqueIds(rows: ActionRowBuilder<MessageActionRowComponentBuilder>[]): void {
+  const used = new Set<string>();
+  for (const actionRow of rows) {
+    for (const component of actionRow.components) {
+      if (!(component instanceof ButtonBuilder)) continue;
+      const id = (component.toJSON() as { custom_id?: string }).custom_id;
+      if (!id) continue;
+      let unique = id;
+      for (let n = 1; used.has(unique); n++) unique = id + ":~" + n;
+      used.add(unique);
+      if (unique !== id) component.setCustomId(unique);
+    }
+  }
 }
 
 /** O que o OK do índice abre (nada se a lista ou o habitat estiver vazio). */

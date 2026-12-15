@@ -7,7 +7,8 @@ import { errorNotice } from "../../modules/ui/v2.js";
 
 export const pokedexButton = defineButton({
   prefix: DEX_PREFIX,
-  async execute(interaction, [userId, ...args], container) {
+  async execute(interaction, [userId, ...raw], container) {
+    const args = raw.filter((arg) => !arg.startsWith("~"));
     if (interaction.user.id !== userId) {
       await interaction.reply({ ...errorNotice("Essa Pokédex não é sua. Abra a sua com `" + container.config.discord.prefix + "pokedex`."), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
       return;
