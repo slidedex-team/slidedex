@@ -27,6 +27,8 @@ export async function campaignMaps(source: DecompSource): Promise<string[]> {
 }
 
 /** Gráficos de personagem que o bot desenha além dos NPCs dos mapas (o jogador). */
+const FIELD_SCRIPT_ROOTS = ["SafariZone_EventScript_TimesUp", "SafariZone_EventScript_OutOfBalls", "SafariZone_EventScript_OutOfBallsMidBattle", "SafariZone_EventScript_RetirePrompt"];
+
 const EXTRA_GRAPHICS = [
   "OBJ_EVENT_GFX_RED_NORMAL",
   "OBJ_EVENT_GFX_GREEN_NORMAL",
@@ -381,6 +383,8 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
     for (const bg of map.bgs) if (bg.script) roots.add(bg.script);
     for (const coord of map.coords) roots.add(coord.script);
   }
+  // scripts que o jogo chama do código C (safari_zone.c: tempo acabou, Safari Balls acabaram, desistir)
+  for (const label of FIELD_SCRIPT_ROOTS) roots.add(label);
   const compiled = await compileCampaignScripts(source, CAMPAIGN_MAPS, [...roots]);
   // #define numéricos dos headers (B_OUTCOME_WON, PLAYER_HAS_TWO_USABLE_MONS...) que os scripts usam como valor
   const HEADERS = ["battle.h", "battle_setup.h", "cable_club.h", "coins.h", "daycare.h", "fame_checker.h", "field_effects.h", "field_specials.h", "game_stat.h", "global.h", "help_system.h", "menu.h", "mystery_gift.h", "party_menu.h", "pokemon.h", "quest_log.h", "seagallop.h", "trainer_card.h", "trainer_fan_club.h", "trainer_tower.h", "union_room.h", "event_object_movement.h"];

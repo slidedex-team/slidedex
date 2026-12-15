@@ -264,6 +264,7 @@ export function throwBall(core: BattleCore, ball: string): BallResult {
         turn: Math.min(state.turn, 0xff),
         underwater: state.environment === "underwater",
         alreadyCaught: state.wildAlreadyCaught,
+        ...(state.safari ? { safariCatchFactor: state.safari.catchFactor } : {}),
       },
     },
     core.asRng(),

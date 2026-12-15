@@ -136,7 +136,7 @@ export interface CampaignState {
   /** Batalha em andamento iniciada pela campanha (para continuar o script ao terminar). */
   battle?: { kind: "wild" | "trainer"; early: boolean };
   /** Resultado da última batalha, gravado pelo fim da batalha. */
-  battleResult?: { victory: boolean; blackout: boolean; /** Pokémon capturado na batalha (para o apelido). */ caught?: number; /** B_OUTCOME_*: 1 venceu, 2 perdeu, 4 fugiu, 5 o selvagem fugiu, 7 capturou. */ outcome?: number };
+  battleResult?: { victory: boolean; blackout: boolean; /** Pokémon capturado na batalha (para o apelido). */ caught?: number; /** B_OUTCOME_*: 1 venceu, 2 perdeu, 4 fugiu, 6 o selvagem fugiu, 7 capturou, 8 acabaram as Safari Balls. */ outcome?: number; /** Safari Balls que sobraram */ safariBalls?: number };
   /** Último Pokémon recebido por givemon (para o apelido). */
   lastGiven?: number;
   /** Itens guardados no PC do jogador (gSaveBlock1Ptr->pcItems). */
@@ -151,6 +151,8 @@ export interface CampaignState {
   /** gSaveBlock1Ptr->escapeWarp: onde o Escape Rope e o Dig deixam (a porta da caverna por onde entrou). */
   escapeWarp?: { map: string; x: number; y: number };
   /** gSaveBlock1Ptr->dynamicWarp: para onde levam as saídas MAP_DYNAMIC (a porta dos elevadores). */
+  /** setwarp: destino do próximo WarpIntoMap. */
+  setWarp?: { map: string; x: number; y: number };
   dynamicWarp?: { map: string; warp?: number; x?: number; y?: number };
 }
 

@@ -4,6 +4,7 @@ import {
   biking,
   continueScript,
   dynamicWarp,
+  SAFARI_FLAG,
   currentMap,
   facingBetween,
   formatText,
@@ -125,6 +126,8 @@ export async function settle(host: ScriptHost): Promise<void> {
     const label = tableScript(host, mapScript(host.world, currentMap(host), "MAP_SCRIPT_ON_FRAME_TABLE"));
     if (label) await startScript(host, label, mapEntry);
   }
+  // CB2_EndSafariBattle: capturou com a última Safari Ball (depois do apelido) e o jogo Safari acaba
+  if (!host.state.script && hasFlag(host.state, SAFARI_FLAG) && Number(host.state.vars.SLIDEDEX_SAFARI_BALLS ?? 0) <= 0) await startScript(host, "SafariZone_EventScript_OutOfBalls", mapEntry);
 }
 
 export async function resumeScript(host: ScriptHost): Promise<void> {
@@ -915,6 +918,26 @@ function quietTrigger(host: ScriptHost, label: string): boolean {
   return true;
 }
 
+/** SafariZoneTakeStep: no jogo Safari cada passo gasta um dos 600; no último o tempo acaba. */
+function safariStep(state: CampaignState, steps: number): boolean {
+  if (!hasFlag(state, SAFARI_FLAG)) return false;
+  const left = Math.max(0, Number(state.vars.SLIDEDEX_SAFARI_STEPS ?? 0) - steps);
+  state.vars.SLIDEDEX_SAFARI_STEPS = left;
+  return left === 0;
+}
+
+/**
+ * CB2_EndSafariBattle: a última Safari Ball errou no meio da batalha (B_OUTCOME_NO_SAFARI_BALLS). O script acaba o jogo
+ * Safari e o WarpIntoMap leva para a portaria, onde o atendente se despede (ON_FRAME).
+ */
+export async function safariOutOfBallsMidBattle(host: ScriptHost): Promise<void> {
+  await runSilently(host, "SafariZone_EventScript_OutOfBallsMidBattle", mapEntry);
+  const target = host.state.setWarp;
+  host.state.setWarp = undefined;
+  if (target) await mapEntry.enterMap(host, target.map, target.x, target.y, "up");
+  await settle(host);
+}
+
 /** UpdateRepelCounter: cada passo gasta um do Repel; avisa quando acaba. */
 function repelStep(state: CampaignState, steps: number): boolean {
   const left = Number(state.vars.VAR_REPEL_STEP_COUNT ?? 0);
@@ -979,6 +1002,7 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
       }
     }
     if (repelStep(state, delta)) return { steps, arrival: { kind: "repel" }, label: route.destination.label };
+    if (safariStep(state, delta)) return { steps, arrival: { kind: "script", label: "SafariZone_EventScript_TimesUp" }, label: route.destination.label };
     const cell = cellAt(map, node.x, node.y);
     if (cell !== undefined && index < route.path.length) {
       const repelLevel = field?.mons.find((mon) => mon.hp > 0)?.level;

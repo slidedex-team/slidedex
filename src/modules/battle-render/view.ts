@@ -76,14 +76,17 @@ export function battleSceneFromView(view: BattleView, options: BattleViewSceneOp
   } else {
     textbox = options.textbox as SceneTextbox | undefined;
   }
+  // Safari Zone: nenhum Pokémon do jogador em campo, só o treinador de costas
+  const safari = Boolean(view.safari);
   return {
     versionGroup: battleRenderVersionGroup(options.versionGroup),
     environment: options.environment,
-    player: { ...sceneMon(player), exp },
+    player: safari ? null : { ...sceneMon(player), exp },
     foe: sceneMon(view.foe),
     wild: options.wild ?? true,
     foeCaught: options.foeCaught,
-    playerTrainer: options.playerTrainer,
+    playerTrainer: options.playerTrainer ?? (safari ? (options.versionGroup === "firered-leafgreen" ? "red" : "brendan") : undefined),
+    ...(safari ? { healthboxes: { player: false } } : {}),
     ...(options.foeTrainer !== undefined && { foeTrainer: options.foeTrainer }),
     ...(options.partyStatus !== undefined && { partyStatus: options.partyStatus }),
     ball: options.ball,

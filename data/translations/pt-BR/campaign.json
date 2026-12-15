@@ -10466,5 +10466,17 @@
   "ViridianCity_Gym_Text_YujiPostBattle": {
     "en": "You'll need power to keep up with\\nour GYM LEADER.",
     "pt": "Você vai precisar de força para\\nacompanhar o nosso Líder de Ginásio."
+  },
+  "SafariZone_Text_WouldYouLikeToExit": {
+    "en": "Would you like to exit the SAFARI\\nZONE right now?",
+    "pt": "Quer sair da Safari Zone\\nagora mesmo?"
+  },
+  "SafariZone_Text_OutOfBalls": {
+    "en": "PA: Ding-dong!\\pYou are out of SAFARI BALLS!\\pPA: Your SAFARI GAME is over!",
+    "pt": "Alto-falante: Ding-dong!\\pSuas Safari Balls acabaram!\\pAlto-falante: Seu jogo Safari\\nacabou!"
+  },
+  "SafariZone_Text_TimesUp": {
+    "en": "PA: Ding-dong!\\pTime's up!\\pPA: Your SAFARI GAME is over!",
+    "pt": "Alto-falante: Ding-dong!\\pAcabou o tempo!\\pAlto-falante: Seu jogo Safari\\nacabou!"
   }
 }

@@ -147,6 +147,9 @@ export const battleButton = defineButton({
         case "run":
           payload = await battleAction(container, userId!, { kind: "run" });
           break;
+        case "safari":
+          payload = await battleAction(container, userId!, { kind: "safari", action: args[0] as "ball" | "bait" | "rock" });
+          break;
         case "noshift":
           payload = await battleAction(container, userId!, { kind: "noshift" });
           break;

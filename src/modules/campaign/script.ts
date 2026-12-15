@@ -202,6 +202,9 @@ const ELEVATOR_MENU_POS: Record<string, number> = {
   MAP_CELADON_CITY_DEPARTMENT_STORE_5F: 0, MAP_CELADON_CITY_DEPARTMENT_STORE_4F: 1, MAP_CELADON_CITY_DEPARTMENT_STORE_3F: 2, MAP_CELADON_CITY_DEPARTMENT_STORE_2F: 3, MAP_CELADON_CITY_DEPARTMENT_STORE_1F: 4,
 };
 
+/** GetSafariZoneFlag: o jogo Safari está rolando (Safari Balls e passos contando). */
+export const SAFARI_FLAG = "FLAG_SYS_SAFARI_MODE";
+
 /** GetStarterSpeciesById: VAR_STARTER_MON 0, 1, 2. */
 const STARTERS = ["SPECIES_BULBASAUR", "SPECIES_SQUIRTLE", "SPECIES_CHARMANDER"];
 
@@ -624,6 +627,10 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
       state.dynamicWarp = warp === 255 || Number.isNaN(warp) ? { map: args[0]!, x: Number(value(host, args[2])), y: Number(value(host, args[3])) } : { map: args[0]!, warp };
       return "next";
     }
+    case "setwarp":
+      // setwarp: para onde o WarpIntoMap do código C leva depois do script (a Safari Zone sem bolas no meio da batalha)
+      state.setWarp = { map: args[0]!, x: Number(value(host, args[1])), y: Number(value(host, args[2])) };
+      return "next";
     case "getplayerxy":
       state.vars[args[0]!] = state.player.x;
       state.vars[args[1]!] = state.player.y;
@@ -673,10 +680,13 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
       }
       const target = host.world.maps[map];
       if (!target) return "end";
-      let x = Number(args[1]);
-      let y = Number(args[2]);
-      if (args.length === 2 || Number.isNaN(y)) {
-        const warp = target.warps[Number(args[1])] ?? target.warps[0]!;
+      // warp MAP, saída | warp MAP, x, y | warp MAP, saída (255 = usa x e y), x, y
+      const full = args.length >= 4;
+      let x = Number(value(host, full ? args[2] : args[1]));
+      let y = Number(value(host, full ? args[3] : args[2]));
+      const exit = full ? Number(value(host, args[1])) : args.length === 2 || Number.isNaN(y) ? Number(value(host, args[1])) : 255;
+      if (exit !== 255) {
+        const warp = target.warps[exit] ?? target.warps[0]!;
         x = warp.x;
         y = warp.y;
       }
@@ -879,6 +889,17 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
     case "SetHiddenItemFlag":
       // as portas da Card Key: VAR_0x8004 tem a flag da porta aberta
       setFlag(state, String(getVar(state, "VAR_0x8004")));
+      return "next";
+    case "EnterSafariMode":
+      // safari_zone.c: 30 Safari Balls e 600 passos
+      setFlag(state, SAFARI_FLAG);
+      state.vars.SLIDEDEX_SAFARI_BALLS = 30;
+      state.vars.SLIDEDEX_SAFARI_STEPS = 600;
+      return "next";
+    case "ExitSafariMode":
+      setFlag(state, SAFARI_FLAG, false);
+      delete state.vars.SLIDEDEX_SAFARI_BALLS;
+      delete state.vars.SLIDEDEX_SAFARI_STEPS;
       return "next";
     case "GetElevatorFloor":
       state.vars.VAR_ELEVATOR_FLOOR = ELEVATOR_FLOORS[state.dynamicWarp?.map ?? ""] ?? 4;

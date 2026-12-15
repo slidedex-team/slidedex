@@ -23,7 +23,7 @@ import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type 
 import { mapEntry, menuRoutes, settle, travelMs, type Route } from "./engine.js";
 import { cameraFor, composeOverworld, onScreen, renderOverworld, shortLabel, type MapLabel } from "./render.js";
 import { isHmMove } from "../../domain/evolution/index.js";
-import { formatText, isDark, moveId, snapshot, type FieldParty, type ScriptHost } from "./script.js";
+import { formatText, hasFlag, isDark, moveId, SAFARI_FLAG, snapshot, type FieldParty, type ScriptHost } from "./script.js";
 import { newGame, upgradeState, type CampaignState, type FieldAbilities, type FieldMove, type SceneFrame } from "./state.js";
 import { FIELD_MOVE_BADGES, fieldActions, flyDestinations } from "./field.js";
 import { needsForget, tutorCheck } from "./tutor.js";
@@ -655,7 +655,9 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
     );
   }
   const surfer = state.surfing ? session.host.abilities?.moves.surf : undefined;
-  card.addSeparatorComponents(separator()).addTextDisplayComponents(text("-# " + money(trainer.money) + (surfer ? " · 🌊 Surfando com " + surfer : "") + " · Escolha no menu para andar, falar ou examinar. A caminhada leva tempo conforme a distância."));
+  // DrawSafariZoneStatsWindow: passos que faltam e Safari Balls
+  const safari = hasFlag(state, SAFARI_FLAG) ? " · 🎯 Safari Balls: " + Number(state.vars.SLIDEDEX_SAFARI_BALLS ?? 0) + " · 👣 " + Number(state.vars.SLIDEDEX_SAFARI_STEPS ?? 0) + "/600 passos" : "";
+  card.addSeparatorComponents(separator()).addTextDisplayComponents(text("-# " + money(trainer.money) + (surfer ? " · 🌊 Surfando com " + surfer : "") + safari + " · Escolha no menu para andar, falar ou examinar. A caminhada leva tempo conforme a distância."));
   return v2(card, files);
 }
 

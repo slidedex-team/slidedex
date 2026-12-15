@@ -1,6 +1,7 @@
 import type { PokemonInstance } from "../pokemon/types.js";
 import { chooseWildMove, executeMove, hasUsableMove, whoStrikesFirst } from "./actions.js";
-import { currentHp, hasType } from "./combatant.js";
+import { currentHp, hasType, speciesOf } from "./combatant.js";
+import { safariCatchFactor } from "../pokemon/catch.js";
 import { BattleCore } from "./core.js";
 import { requireMove, STRUGGLE, type BattleDataSource } from "./data.js";
 import { awardExperience } from "./experience.js";
@@ -13,7 +14,7 @@ import {
   type BattleState,
   type QueuedAction,
 } from "./state.js";
-import type { BattleAction, BattleEvent, BattleOutcome, Side, TurnResult, WildBattleInput } from "./types.js";
+import type { BattleAction, BattleEvent, BattleOutcome, SafariAction, Side, TurnResult, WildBattleInput } from "./types.js";
 import { battlerView, buildView, displayName } from "./view.js";
 import { battleMoves, hasSubstitute } from "./battlemon.js";
 import { beginTurn, onSwitchIn } from "./effects/copy.js";
@@ -79,6 +80,7 @@ export class WildBattle {
 
   submit(action: BattleAction): TurnResult {
     this.expect("action");
+    if (this.state.safari) return this.safariTurn(action);
     const core = this.core();
     const queued = lockedAction(core, "player") ?? this.validate(core, action);
     if (!queued) return this.result(core);
@@ -136,6 +138,12 @@ export class WildBattle {
     const core = this.core();
     const state = this.state;
     core.emit({ type: "battle-start", foe: battlerView(this.data, state, "foe") });
+    // BattleIntroPrintPlayerSendsOut: na Safari Zone o jogador não manda Pokémon (gBattleMons do jogador zerados)
+    if (state.safari) {
+      state.randomTurnNumber = core.random();
+      state.started = true;
+      return this.result(core);
+    }
     // BattleIntroPrintWildMonAttacked: com a Silph Scope o Fantasma é revelado (BattleScript_SilphScopeUnveiled)
     if (state.ghost === "unveiled") {
       core.message("silph-scope-unveiled");
@@ -152,6 +160,94 @@ export class WildBattle {
     state.randomTurnNumber = core.random();
     state.started = true;
     return this.result(core);
+  }
+
+  /**
+   * Turno da Safari Zone (SetActionsAndBattlersTurnOrder: o jogador e depois o selvagem). A IA (AI_Safari) decide
+   * fugir na escolha das ações, antes da bola, da isca ou da pedra mexerem nos contadores.
+   */
+  private safariTurn(action: BattleAction): TurnResult {
+    if (action.type !== "safari" && action.type !== "run") throw new BattleError("Na Safari Zone só dá para jogar Safari Ball, isca, pedra ou fugir.");
+    const core = this.core();
+    const state = this.state;
+    const safari = state.safari!;
+    // Cmd_if_random_safari_flee
+    const fleeRate = safari.rock ? Math.min(20, safari.escapeFactor * 2) : safari.bait ? Math.max(1, Math.floor(safari.escapeFactor / 4)) : safari.escapeFactor;
+    const flees = (core.random() % 100 & 0xff) < fleeRate * 5;
+    if (action.type === "run") {
+      // HandleAction_SafariZoneRun: sempre dá certo
+      core.emit({ type: "run", success: true });
+      this.finish({ type: "fled" });
+      return this.result(core);
+    }
+    this.safariAction(core, action.action);
+    if (state.outcome) {
+      this.finish(state.outcome);
+      return this.result(core);
+    }
+    if (flees) {
+      core.message("fled-from-battle", { side: "foe" });
+      this.finish({ type: "foe-fled" });
+      return this.result(core);
+    }
+    // HandleAction_WatchesCarefully
+    let reaction = "safari-watching";
+    if (safari.rock) {
+      safari.rock--;
+      if (safari.rock === 0) safari.catchFactor = safariCatchFactor(speciesOf(this.data, state.wild).catchRate);
+      else reaction = "safari-angry";
+    } else if (safari.bait) {
+      safari.bait--;
+      if (safari.bait !== 0) reaction = "safari-eating";
+    }
+    core.message(reaction, { side: "foe" });
+    state.turn++;
+    state.randomTurnNumber = core.random();
+    return this.result(core);
+  }
+
+  private safariAction(core: BattleCore, action: SafariAction): void {
+    const state = this.state;
+    const safari = state.safari!;
+    switch (action) {
+      case "ball": {
+        // HandleAction_SafariZoneBallThrow: a bola sai do gNumSafariBalls, não da Mochila
+        safari.balls--;
+        core.emit({ type: "item-used", item: "safari-ball", partyIndex: null });
+        const result = throwBall(core, "safari-ball");
+        if (result.caught) this.caught("safari-ball");
+        else if (safari.balls === 0) {
+          core.message("out-of-safari-balls");
+          state.outcome = { type: "no-safari-balls" };
+        }
+        return;
+      }
+      case "bait":
+        // HandleAction_ThrowBait: o selvagem come e foge menos, mas fica mais difícil de pegar
+        safari.bait = Math.min(6, safari.bait + (core.random() % 5) + 2);
+        safari.rock = 0;
+        safari.catchFactor >>= 1;
+        if (safari.catchFactor <= 2) safari.catchFactor = 3;
+        core.message("threw-bait", { side: "foe" });
+        return;
+      case "rock":
+        // HandleAction_ThrowRock: fica bravo, mais fácil de pegar e foge mais
+        safari.rock = Math.min(6, safari.rock + (core.random() % 5) + 2);
+        safari.bait = 0;
+        safari.catchFactor <<= 1;
+        if (safari.catchFactor > 20) safari.catchFactor = 20;
+        core.message("threw-rock", { side: "foe" });
+        return;
+    }
+  }
+
+  private caught(ball: string): void {
+    const state = this.state;
+    const pokemon = state.wild;
+    pokemon.ball = ball;
+    pokemon.hp = currentHp(this.data, pokemon);
+    if (state.playerOtId !== null) pokemon.otId = state.playerOtId;
+    state.outcome = { type: "caught", pokemon: structuredClone(pokemon), ball };
   }
 
   private core(): BattleCore {
@@ -243,6 +339,8 @@ export class WildBattle {
         }
         return { side: "player", kind: "run" };
       }
+      case "safari":
+        throw new BattleError("Isca, pedra e Safari Ball só existem na Safari Zone.");
     }
   }
 
@@ -440,12 +538,7 @@ export class WildBattle {
         return;
       }
       const result = throwBall(core, action.item);
-      if (!result.caught) return;
-      const pokemon = state.wild;
-      pokemon.ball = action.item;
-      pokemon.hp = currentHp(this.data, pokemon);
-      if (state.playerOtId !== null) pokemon.otId = state.playerOtId;
-      state.outcome = { type: "caught", pokemon: structuredClone(pokemon), ball: action.item };
+      if (result.caught) this.caught(action.item);
       return;
     }
     if (kind === "escape") {
@@ -493,6 +586,13 @@ export class WildBattle {
   }
 }
 
+/** BattleStartClearSetData: safariCatchFactor e safariEscapeFactor saem da espécie (catchRate e safariZoneFleeRate * 100 / 1275). */
+function safariState(data: BattleDataSource, wild: PokemonInstance, input: WildBattleInput): NonNullable<BattleState["safari"]> {
+  const species = speciesOf(data, wild);
+  const flee = Math.floor(((species.safariFleeRate?.[input.versionGroup] ?? 0) * 100) / 1275);
+  return { balls: input.safari!.balls, catchFactor: safariCatchFactor(species.catchRate), escapeFactor: flee <= 1 ? 2 : flee, rock: 0, bait: 0 };
+}
+
 function createState(data: BattleDataSource, input: WildBattleInput): BattleState {
   if (input.party.length === 0) throw new BattleError("A equipe está vazia.");
   const party: PokemonInstance[] = structuredClone(input.party);
@@ -521,6 +621,7 @@ function createState(data: BattleDataSource, input: WildBattleInput): BattleStat
     ...(input.playerBadges ? { playerBadges: [...input.playerBadges] } : {}),
     wildAlreadyCaught: input.alreadyCaught(wild.species),
     ...(input.ghost ? { ghost: input.ghost } : {}),
+    ...(input.safari ? { safari: safariState(data, wild, input) } : {}),
     party,
     active,
     wild,

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Rng } from "../../domain/pokemon/types.js";
-import { arrive, mapEntry, reachable, walk } from "./engine.js";
+import { arrive, mapEntry, reachable, safariOutOfBallsMidBattle, settle, walk } from "./engine.js";
+import { fieldActions, useFieldAction } from "./field.js";
 import { answerScript, continueScript, startScript, type ScriptHost } from "./script.js";
 import { newGame, upgradeState } from "./state.js";
 import { cellCollision, liveCell, loadWorld, MAP_LABELS } from "./world.js";
@@ -194,4 +195,73 @@ test("Cycling Road: sem a Bicycle o guarda da portaria barra; com ela a Route 16
   assert.equal(rider.state.map, "MAP_ROUTE16");
   assert.equal(rider.state.vars.VAR_MAP_SCENE_ROUTE16, 1);
   assert.ok(rider.state.flags.includes("FLAG_SYS_ON_CYCLING_ROAD"));
+});
+
+async function untilIdle(player: ScriptHost, answer = 1) {
+  for (let guard = 0; guard < 20 && player.state.script; guard++) await answerScript(player, pauseOf(player)?.kind === "yesno" ? answer : 0, mapEntry);
+}
+
+test("Safari Zone: paga ₽500, ganha 30 Safari Balls e 600 passos; no último passo o tempo acaba e volta para a portaria", async () => {
+  const player = host();
+  let paid = 0;
+  player.spendMoney = async (amount) => {
+    paid += amount;
+    return true;
+  };
+  await mapEntry.enterMap(player, "MAP_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE", 4, 4, "up");
+  await startScript(player, "FuchsiaCity_SafariZone_Entrance_EventScript_EntryTriggerMid", mapEntry);
+  await untilIdle(player);
+  assert.equal(paid, 500);
+  assert.equal(player.state.map, "MAP_SAFARI_ZONE_CENTER");
+  assert.deepEqual([player.state.player.x, player.state.player.y], [26, 30]);
+  assert.ok(player.state.flags.includes("FLAG_SYS_SAFARI_MODE"));
+  assert.equal(player.state.vars.SLIDEDEX_SAFARI_BALLS, 30);
+  assert.equal(player.state.vars.SLIDEDEX_SAFARI_STEPS, 600);
+  assert.ok(fieldActions(player).some((action) => action.key === "f:safari-retire"));
+  assert.ok(!fieldActions(player).some((action) => action.key === "f:fly" || action.key === "f:teleport"));
+
+  player.state.vars.SLIDEDEX_SAFARI_STEPS = 1;
+  const route = reachable(player).find((entry) => entry.steps > 1)!;
+  const walked = walk(player, route, never);
+  assert.deepEqual(walked.arrival, { kind: "script", label: "SafariZone_EventScript_TimesUp" });
+  texts(player);
+  await arrive(player, walked.arrival);
+  assert.ok(texts(player).includes(world.texts.SafariZone_Text_TimesUp!.slice(0, 12)));
+  await untilIdle(player);
+  assert.equal(player.state.map, "MAP_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE");
+  assert.ok(!player.state.flags.includes("FLAG_SYS_SAFARI_MODE"), "ExitSafariMode");
+  assert.equal(player.state.vars.SLIDEDEX_SAFARI_BALLS, undefined);
+});
+
+test("Safari Zone: desistir pelo menu, e acabar as Safari Balls no meio da batalha ou capturando com a última", async () => {
+  const enter = async () => {
+    const player = host();
+    await mapEntry.enterMap(player, "MAP_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE", 4, 4, "up");
+    await startScript(player, "FuchsiaCity_SafariZone_Entrance_EventScript_EntryTriggerMid", mapEntry);
+    await untilIdle(player);
+    return player;
+  };
+  const retire = await enter();
+  await useFieldAction(retire, "f:safari-retire", never);
+  assert.equal(pauseOf(retire)?.kind, "yesno");
+  await untilIdle(retire);
+  assert.equal(retire.state.map, "MAP_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE");
+  assert.ok(!retire.state.flags.includes("FLAG_SYS_SAFARI_MODE"));
+
+  const missed = await enter();
+  missed.state.vars.SLIDEDEX_SAFARI_BALLS = 0;
+  await safariOutOfBallsMidBattle(missed);
+  await untilIdle(missed);
+  assert.equal(missed.state.map, "MAP_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE");
+  assert.ok(!missed.state.flags.includes("FLAG_SYS_SAFARI_MODE"));
+  assert.equal(missed.state.vars.VAR_MAP_SCENE_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE, 0);
+
+  const last = await enter();
+  last.state.vars.SLIDEDEX_SAFARI_BALLS = 0;
+  texts(last);
+  await settle(last);
+  assert.ok(texts(last).includes(world.texts.SafariZone_Text_OutOfBalls!.slice(0, 12)));
+  await untilIdle(last);
+  assert.equal(last.state.map, "MAP_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE");
+  assert.ok(!last.state.flags.includes("FLAG_SYS_SAFARI_MODE"));
 });

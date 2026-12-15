@@ -1,6 +1,6 @@
 import type { Rng } from "../../domain/pokemon/types.js";
 import { mapEntry, settle, sweetScentEncounter } from "./engine.js";
-import { currentMap, formatText, hasFlag, isDark, sceneObjects, snapshot, type ScriptHost } from "./script.js";
+import { currentMap, formatText, hasFlag, isDark, SAFARI_FLAG, sceneObjects, snapshot, startScript, type ScriptHost } from "./script.js";
 import type { FieldMove } from "./state.js";
 import { isOutdoors, mapLabel, type HealLocation } from "./world.js";
 
@@ -64,6 +64,9 @@ export function fieldActions(host: ScriptHost): FieldAction[] {
   const items = new Set(abilities?.items ?? []);
   const result: FieldAction[] = [];
   const move = (name: FieldMove, description: string) => result.push({ key: "f:" + name, label: MOVE_NAMES[name] + " (" + moves[name] + ")", description, emoji: "💿" });
+  // menu START da Safari Zone: RETIRE (SafariZoneRetirePrompt), com a janela das Safari Balls e dos passos
+  const safari = hasFlag(state, SAFARI_FLAG);
+  if (safari) result.push({ key: "f:safari-retire", label: "Sair da Safari Zone", description: "Safari Balls: " + Number(state.vars.SLIDEDEX_SAFARI_BALLS ?? 0) + " · Passos: " + Number(state.vars.SLIDEDEX_SAFARI_STEPS ?? 0) + "/600", emoji: "🏳️" });
   if (items.has("vs-seeker")) result.push({ key: "f:vs-seeker", label: "Usar o VS Seeker", description: "Procura Treinadores na tela que querem revanche", emoji: "item:vs-seeker" });
   if (items.has("itemfinder")) result.push({ key: "f:itemfinder", label: "Usar o Itemfinder", description: "Procura itens escondidos aqui por perto", emoji: "item:itemfinder" });
   const escape = map.allowEscaping && state.escapeWarp && world.maps[state.escapeWarp.map];
@@ -72,7 +75,7 @@ export function fieldActions(host: ScriptHost): FieldAction[] {
   if (moves.strength && !hasFlag(state, "FLAG_SYS_USE_STRENGTH") && sceneObjects(world, state).some((object) => object.gfx === "OBJ_EVENT_GFX_PUSHABLE_BOULDER")) move("strength", "Deixa empurrar as pedras grandes deste lugar");
   if (moves.dig && escape) move("dig", "Cava um túnel até a entrada: " + mapLabel(state.escapeWarp!.map));
   if (moves["sweet-scent"]) move("sweet-scent", "Atrai um Pokémon selvagem na hora");
-  if (isOutdoors(map) && !state.surfing) {
+  if (isOutdoors(map) && !state.surfing && !safari) {
     const home = world.healLocations.find((location) => location.id === state.respawn);
     if (moves.teleport && home && world.maps[home.map]) move("teleport", "Volta para " + mapLabel(home.map));
     if (moves.fly && flyDestinations(host).length) move("fly", "Voa para uma cidade já visitada");
@@ -85,10 +88,13 @@ export async function useFieldAction(host: ScriptHost, key: string, rng: Rng): P
   const { state, world } = host;
   const action = fieldActions(host).find((entry) => entry.key === key);
   if (!action) return { notice: "Não dá para usar isso aqui agora." };
-  const name = key.slice(2) as FieldMove | "itemfinder" | "escape-rope" | "vs-seeker";
+  const name = key.slice(2) as FieldMove | "itemfinder" | "escape-rope" | "vs-seeker" | "safari-retire";
   const user = host.abilities?.moves[name as FieldMove];
   const used = (move: FieldMove) => state.frames.push(snapshot(host, (user ?? host.playerName) + " usou " + MOVE_NAMES[move] + "!"));
   switch (name) {
+    case "safari-retire":
+      await startScript(host, "SafariZone_EventScript_RetirePrompt", mapEntry);
+      return {};
     case "itemfinder": {
       const near = hiddenItemsNear(host);
       const under = near.find((index) => {

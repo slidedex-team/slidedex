@@ -21,7 +21,11 @@ export type BattleAction =
   | { type: "move"; moveIndex: number }
   | { type: "switch"; partyIndex: number }
   | { type: "item"; item: string; partyIndex?: number; moveIndex?: number }
-  | { type: "run" };
+  | { type: "run" }
+  /** Safari Zone: jogar Safari Ball, isca ou pedra (B_ACTION_SAFARI_*) */
+  | { type: "safari"; action: SafariAction };
+
+export type SafariAction = "ball" | "bait" | "rock";
 
 export interface WildBattleInput {
   party: PokemonInstance[];
@@ -37,6 +41,8 @@ export interface WildBattleInput {
   playerBadges?: boolean[];
   /** BATTLE_TYPE_GHOST da Pokémon Tower: "hidden" sem a Silph Scope (não dá para identificar), "unveiled" com ela (o Marowak) */
   ghost?: Ghost;
+  /** BATTLE_TYPE_SAFARI: sem Pokémon em campo, só Safari Balls (gNumSafariBalls), isca, pedra e fugir */
+  safari?: { balls: number };
 }
 
 export type Ghost = "hidden" | "unveiled";
@@ -77,6 +83,8 @@ export interface BattleView {
   bag: Record<string, number>;
   awaiting: "action" | "switch" | "move-learn" | "finished";
   pendingMoveLearn?: { partyIndex: number; move: string };
+  /** Safari Zone: Safari Balls que sobraram */
+  safari?: { balls: number };
 }
 
 export type BattleEventOf<B extends string> =
@@ -123,7 +131,9 @@ export type BattleOutcome =
   | { type: "fled" }
   | { type: "foe-fainted"; money?: number }
   | { type: "foe-fled" }
-  | { type: "blackout" };
+  | { type: "blackout" }
+  /** B_OUTCOME_NO_SAFARI_BALLS: a última Safari Ball errou */
+  | { type: "no-safari-balls" };
 
 export interface TurnResult {
   events: BattleEvent[];

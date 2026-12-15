@@ -88,5 +88,6 @@ export function buildView(data: BattleDataSource, state: BattleState): BattleVie
   };
   const pending = state.pendingMoves[0];
   if (pending) view.pendingMoveLearn = { partyIndex: pending.partyIndex, move: pending.move };
+  if (state.safari) view.safari = { balls: state.safari.balls };
   return view;
 }

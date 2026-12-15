@@ -63,7 +63,16 @@ const MESSAGE_ANIM: Record<string, string> = {
   "knocked-off": "ItemKnockoff",
   "stole-item": "ItemSteal",
   "wrap-damage": "TurnTrap",
+  // BattleScript_WatchesCarefully: B_ANIM_SAFARI_REACTION no selvagem
+  "safari-watching": "SafariReaction",
+  "safari-angry": "SafariReaction",
+  "safari-eating": "SafariReaction",
+  // BattleScript_TooScaredToMove / BattleScript_GhostGetOutGetOut
+  "ghost-too-scared": "MonScared",
+  "ghost-get-out": "GhostGetOut",
 };
+/** BattleScript_ThrowRock/ThrowBait: o treinador joga do lado do jogador (playanimation BS_ATTACKER), mesmo sem Pokémon em campo */
+const THROW_ANIM: Record<string, string> = { "threw-rock": "SafariRockThrow", "threw-bait": "BaitThrow" };
 /** B_ANIM_STATUS_* tocadas junto com mensagens (paixão, Curse, Nightmare) */
 const MESSAGE_STATUS: Record<string, StatusAnimation> = {
   "in-love": "infatuation",
@@ -485,6 +494,11 @@ export function turnAnimationSteps({ container, before, after, roster, events, c
           general({ animation: { kind: "general", name: "CastformChange", arg: castformFormIndex(form === "normal" ? "default" : form) }, attacker: side });
           scene = withMon(scene, side, { ...monAt(scene, side)!, form: form === "normal" ? "default" : form });
           message(line);
+          break;
+        }
+        if (THROW_ANIM[event.key]) {
+          show(line);
+          general({ animation: { kind: "general", name: THROW_ANIM[event.key]! }, attacker: "player", target: "foe" });
           break;
         }
         // Future Sight/Doom Desire caem no alvo; Knock Off toca no Pokémon que perdeu o item (playanimation BS_TARGET)

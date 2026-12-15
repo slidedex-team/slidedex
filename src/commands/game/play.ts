@@ -6,8 +6,8 @@ import { busyOf } from "../../core/interactions/busy.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
 import { battleCard, cardOptions, currentBattleView, expireIfIdle, scheduleStillSwap, startBattle } from "../../modules/battle/BattleService.js";
 import { startNpcBattle, trainerCatalog } from "../../modules/battle/npcBattle.js";
-import { arrive, mapEntry, resumeScript, settle, travelMs, walk, whiteOut } from "../../modules/campaign/engine.js";
-import { answerScript, snapshot, startScript } from "../../modules/campaign/script.js";
+import { arrive, mapEntry, resumeScript, safariOutOfBallsMidBattle, settle, travelMs, walk, whiteOut } from "../../modules/campaign/engine.js";
+import { answerScript, hasFlag, SAFARI_FLAG, snapshot, startScript } from "../../modules/campaign/script.js";
 import { useVsSeeker, vsSeekerText } from "../../modules/campaign/vsSeeker.js";
 import { flyTo, useFieldAction } from "../../modules/campaign/field.js";
 import { buildScreen, fieldAbilities, fieldParty, VS_SEEKER_ITEM, VS_SEEKER_KEY, frameGroup, itemNameOf, openSession, saveFieldParty, PC_ITEM_MAX, PC_ITEM_SLOTS, pcItems, PREFIX, saveSession, visibleRoutes, withCampaignLock, type PcScreenName, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
@@ -42,6 +42,8 @@ async function startWild(session: Session, interaction: { channelId: string; gui
   // StartWildBattle/StartMarowakBattle: na Pokémon Tower sem a Silph Scope o selvagem é um Fantasma
   const scope = await session.host.hasItem("ITEM_SILPH_SCOPE", 1);
   const ghost = encounter.marowak ? (scope ? "unveiled" : "hidden") : /^MAP_POKEMON_TOWER_[1-7]F$/.test(session.state.map) && !scope ? "hidden" : undefined;
+  // StartWildBattle: no jogo Safari é a batalha da Safari Zone (DoSafariBattle)
+  const safari = hasFlag(session.state, SAFARI_FLAG) ? { balls: Number(session.state.vars.SLIDEDEX_SAFARI_BALLS ?? 0) } : undefined;
   const species = container.gameData.species(encounter.species);
   const party = await container.game.party(userId);
   if (!species || !party.some((owned) => (owned.data.hp ?? 1) > 0)) return false;
@@ -51,7 +53,7 @@ async function startWild(session: Session, interaction: { channelId: string; gui
   // CreateMonWithGenderNatureLetter(SPECIES_MAROWAK, 30, 31, MON_FEMALE, NATURE_SERIOUS): a mãe do Cubone
   const mother = encounter.marowak && ghost === "unveiled" ? { gender: "female" as const, nature: "serious" as const, fixedIv: 31 } : {};
   const pokemon = createPokemon(container.gameData, { species: species.dex, level: encounter.level, versionGroup: "firered-leafgreen", otId, shiny: "personality", heldItem: "wild", metLocation: mapLabel(session.state.map), ...mother }, cryptoRng);
-  const started = await startBattle(container, userId, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, region: "kanto", versionGroup: "firered-leafgreen", species, pokemon, spawnedAt: Date.now() }, interaction.channelId, ghost ? { ghost } : {});
+  const started = await startBattle(container, userId, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, region: "kanto", versionGroup: "firered-leafgreen", species, pokemon, spawnedAt: Date.now() }, interaction.channelId, { ...(ghost ? { ghost } : {}), ...(safari ? { safari } : {}) });
   if ("error" in started) return false;
   session.state.battle = { kind: "wild", early: false };
   session.state.battleResult = undefined;
@@ -233,7 +235,10 @@ async function settleBattle(session: Session): Promise<void> {
   state.battle = undefined;
   state.battleResult = undefined;
   if (result?.outcome !== undefined) state.vars.SLIDEDEX_BATTLE_OUTCOME = result.outcome;
-  if (result?.blackout) await whiteOut(session.host);
+  if (result?.safariBalls !== undefined) state.vars.SLIDEDEX_SAFARI_BALLS = result.safariBalls;
+  // B_OUTCOME_NO_SAFARI_BALLS: a última Safari Ball errou e o jogo Safari acaba na hora
+  if (result?.outcome === 8) await safariOutOfBallsMidBattle(session.host);
+  else if (result?.blackout) await whiteOut(session.host);
   else if (battle?.kind === "trainer" && state.script?.pause?.kind === "battle") await resumeScript(session.host);
   else if (battle?.kind === "wild" && state.script?.pause?.kind === "wild") await resumeScript(session.host);
   if (result?.caught !== undefined && !state.script) state.script = { stack: [], pause: { kind: "nickname", pokemonId: result.caught, ask: true } };

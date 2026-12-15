@@ -6,7 +6,7 @@ import type { BattleRow } from "../../db/schema.js";
 import { itemKind, WildBattle, BattleError, type BattleState } from "../../domain/battle/index.js";
 import { lockedMoveOf } from "../../domain/battle/effects/multiturn-state.js";
 import { itemNeedsMove } from "../../domain/battle/items.js";
-import type { BattleOutcome, BattlerId, BattleView, BattlerView, FieldEvent, Ghost, TurnResult } from "../../domain/battle/types.js";
+import type { BattleOutcome, BattlerId, BattleView, BattlerView, FieldEvent, Ghost, SafariAction, TurnResult } from "../../domain/battle/types.js";
 import type { PokemonInstance } from "../../domain/pokemon/types.js";
 import { applyLeadEncounterAbility } from "../../domain/pokemon/encounter.js";
 import { cryptoRng } from "../../domain/pokemon/rng.js";
@@ -132,6 +132,16 @@ function menuRows(container: Container, userId: string, view: BattleView, menu: 
     case "item-move":
       return [row(...view.player.moves.map((slot, index) => withEmoji(button(userId, `${moveName(slot.move)} ${slot.pp}/${slot.maxPp}`, ["use", menu.item, menu.partyIndex, index]), moveEmoji(slot.move)))), row(back)];
     case "main":
+      // Safari Zone (HandleInputChooseAction da Safari): BALL, ISCA, PEDRA e FUGIR
+      if (view.safari)
+        return [
+          row(
+            button(userId, `Safari Ball (${view.safari.balls})`, ["safari", "ball"], ButtonStyle.Primary).setEmoji("⚾"),
+            button(userId, "Isca", ["safari", "bait"], ButtonStyle.Success).setEmoji("🍖"),
+            button(userId, "Pedra", ["safari", "rock"], ButtonStyle.Danger).setEmoji("🪨"),
+            button(userId, "Fugir", ["run"], ButtonStyle.Secondary).setEmoji("🏃"),
+          ),
+        ];
       return [
         row(
           button(userId, "Lutar", ["menu", "fight"], ButtonStyle.Danger).setEmoji("⚔️"),
@@ -151,7 +161,7 @@ function plain(line: string): string {
 function sceneTextbox(view: BattleView, log: string[], menu: BattleMenu): SceneTextbox | { mode: "moves"; cursor?: number } {
   if (view.awaiting === "action" && menu.kind === "fight") return { mode: "moves", cursor: 0 };
   if (view.awaiting === "action" && menu.kind === "target") return { mode: "moves", cursor: menu.moveIndex };
-  if (view.awaiting === "action" && menu.kind === "main") return { mode: "action", cursor: 0, name: view.player.name };
+  if (view.awaiting === "action" && menu.kind === "main") return view.safari ? { mode: "message", text: "O que você vai fazer?" } : { mode: "action", cursor: 0, name: view.player.name };
   const last = [...log].reverse().filter((line) => !line.startsWith("-# ")).map(plain).find((line) => line && !/^\.+$/.test(line));
   return last ? { mode: "message", text: last } : { mode: "empty" };
 }
@@ -167,6 +177,8 @@ export interface BattleCardOptions {
   npc?: NpcCardInfo;
   /** Turno que acabou de rodar: vira GIF com as animações (estado salvo antes e eventos). */
   turn?: { before: string; events: FieldEvent[]; intro?: TurnAnimationInput["intro"] };
+  /** Safari Zone: o treinador de costas no lugar do Pokémon do jogador. */
+  trainerBack?: string;
 }
 
 /** Treinador de costas do jogador (PlayerHandleDrawTrainerPic): Red/Leaf no FRLG, Brendan/May no Emerald. */
@@ -387,7 +399,7 @@ function assembleBattleCard(
     card
       .addTextDisplayComponents(text(npc?.foeAbsent ? `**${npc.meta.name}**` : battlerBlock(container, { ...view.foe, name: foeLabel }, false)))
       .addSeparatorComponents(separator({ divider: false }))
-      .addTextDisplayComponents(text(battlerBlock(container, view.player, true)));
+      .addTextDisplayComponents(text(view.safari ? `🎯 Safari Balls: **${view.safari.balls}**` : battlerBlock(container, view.player, true)));
   }
   card.addSeparatorComponents(separator());
   const targetMove = menu.kind === "target" ? view.player.moves[menu.moveIndex]?.move : undefined;
@@ -417,14 +429,15 @@ export async function cardOptions(container: Container, userId: string, state: s
     return { versionGroup: versionGroupOf(state), foeCaught: false, npc, ...(party ? { party } : {}) };
   }
   const party = (JSON.parse(state) as { party?: PokemonInstance[] }).party;
-  return { versionGroup: versionGroupOf(state), foeCaught: view.foe.ghost !== "hidden" && (await container.pokemon.ownedSpecies(userId)).has(view.foe.species), ...(party ? { party } : {}) };
+  const trainerBack = view.safari ? playerBack(versionGroupOf(state), (await container.trainers.find(userId))?.gender === "female") : undefined;
+  return { versionGroup: versionGroupOf(state), ...(trainerBack ? { trainerBack } : {}), foeCaught: view.foe.ghost !== "hidden" && (await container.pokemon.ownedSpecies(userId)).has(view.foe.species), ...(party ? { party } : {}) };
 }
 
 function versionGroupOf(state: string): PokemonInstance["versionGroup"] {
   return (JSON.parse(state) as { versionGroup?: PokemonInstance["versionGroup"] }).versionGroup ?? "firered-leafgreen";
 }
 
-async function finalize(container: Container, row: BattleRow, outcome: BattleOutcome, party: PokemonInstance[], consumed: Record<string, number>, log: string[]): Promise<string[]> {
+async function finalize(container: Container, row: BattleRow, outcome: BattleOutcome, party: PokemonInstance[], consumed: Record<string, number>, log: string[], safari?: { balls: number }): Promise<string[]> {
   const extra: string[] = [];
   let caught: number | undefined;
   const levelsBefore = await Promise.all(row.partyIds.map(async (id) => (await container.pokemon.findById(id))?.data.level));
@@ -453,8 +466,8 @@ async function finalize(container: Container, row: BattleRow, outcome: BattleOut
   }
   await container.battles.delete(row.userId);
   // B_OUTCOME_*: o script (dowildbattle) pergunta como a batalha acabou com GetBattleOutcome
-  const code = outcome.type === "caught" ? 7 : outcome.type === "blackout" ? 2 : outcome.type === "foe-fainted" ? 1 : outcome.type === "foe-fled" ? 6 : 4;
-  await container.campaigns?.noteBattle(row.userId, { victory: outcome.type !== "blackout", blackout: outcome.type === "blackout", outcome: code, ...(caught !== undefined ? { caught } : {}) });
+  const code = outcome.type === "caught" ? 7 : outcome.type === "blackout" ? 2 : outcome.type === "foe-fainted" ? 1 : outcome.type === "foe-fled" ? 6 : outcome.type === "no-safari-balls" ? 8 : 4;
+  await container.campaigns?.noteBattle(row.userId, { victory: outcome.type !== "blackout", blackout: outcome.type === "blackout", outcome: code, ...(caught !== undefined ? { caught } : {}), ...(safari ? { safariBalls: safari.balls } : {}) });
   return [...log, ...extra];
 }
 
@@ -465,8 +478,8 @@ export async function expireIfIdle(container: Container, userId: string, now = D
     await npcAction(container, row, { kind: "forfeit" });
     return true;
   }
-  const state = JSON.parse(row.state) as { party: PokemonInstance[]; consumed: Record<string, number> };
-  await finalize(container, row, { type: "fled" }, state.party, state.consumed ?? {}, []);
+  const state = JSON.parse(row.state) as { party: PokemonInstance[]; consumed: Record<string, number>; safari?: { balls: number } };
+  await finalize(container, row, { type: "fled" }, state.party, state.consumed ?? {}, [], state.safari);
   return true;
 }
 
@@ -477,7 +490,7 @@ export async function inBattle(container: Container, userId: string): Promise<bo
 
 export const IN_BATTLE_MESSAGE = "Você está numa batalha agora. Termine ela primeiro (`batalha` mostra de novo).";
 
-export async function startBattle(container: Container, userId: string, spawn: ActiveSpawn, messageChannelId: string, options: { ghost?: Ghost } = {}): Promise<{ error: string } | { payload: V2Payload; row: BattleRow }> {
+export async function startBattle(container: Container, userId: string, spawn: ActiveSpawn, messageChannelId: string, options: { ghost?: Ghost; safari?: { balls: number } } = {}): Promise<{ error: string } | { payload: V2Payload; row: BattleRow }> {
   const party = await container.game.party(userId);
   if (!party.length) return { error: "Você não tem Pokémon na equipe." };
   const bag = await container.bag.get(userId);
@@ -493,6 +506,7 @@ export async function startBattle(container: Container, userId: string, spawn: A
     playerOtId: container.game.otId(trainer),
     ...(container.campaigns ? { playerBadges: await container.campaigns.badges(userId) } : {}),
     ...(options.ghost ? { ghost: options.ghost } : {}),
+    ...(options.safari ? { safari: options.safari } : {}),
   });
   const log = battleLines(container, result.events, context(result.view));
   const row: BattleRow = {
@@ -507,8 +521,9 @@ export async function startBattle(container: Container, userId: string, spawn: A
   };
   await container.battles.save(row);
   // abertura animada: a healthbox do selvagem entra e o jogador joga a bola do primeiro Pokémon
-  const turn = { before: row.state, events: result.events, intro: { back: playerBack(spawn.versionGroup, trainer.gender === "female") } };
-  return { payload: await battleCard(container, userId, result.view, log, { versionGroup: spawn.versionGroup, foeCaught: !options.ghost && owned.has(spawn.pokemon.species), turn }), row };
+  const back = playerBack(spawn.versionGroup, trainer.gender === "female");
+  const turn = { before: row.state, events: result.events, intro: { back } };
+  return { payload: await battleCard(container, userId, result.view, log, { versionGroup: spawn.versionGroup, foeCaught: !options.ghost && owned.has(spawn.pokemon.species), turn, ...(options.safari ? { trainerBack: back } : {}) }), row };
 }
 
 export type BattleCommand =
@@ -517,6 +532,7 @@ export type BattleCommand =
   | { kind: "send"; partyIndex: number }
   | { kind: "item"; item: string; partyIndex?: number; moveIndex?: number }
   | { kind: "run" }
+  | { kind: "safari"; action: SafariAction }
   | { kind: "learn"; slot: number | null }
   | { kind: "noshift" }
   | { kind: "target"; index: number; target: BattlerId }
@@ -554,8 +570,9 @@ export async function continueIntro(container: Container, userId: string): Promi
   return battleCard(container, userId, view, updated.log, { ...options, turn: { before: updated.state, events: introEvents, intro } });
 }
 
-async function npcBattleAction(container: Container, row: BattleRow, command: BattleCommand): Promise<V2Payload> {
+async function npcBattleAction(container: Container, row: BattleRow, command: BattleCommand): Promise<V2Payload | undefined> {
   const userId = row.userId;
+  if (command.kind === "safari") return undefined;
   if (command.kind === "move") {
     // Dupla: golpe de alvo único com mais de um alvo possível pergunta em quem usar (HandleInputChooseTarget).
     const { view, npc } = currentBattleView(container, row);
@@ -664,7 +681,7 @@ function npcScene(container: Container, view: BattleView, options: BattleCardOpt
 function battleScene(container: Container, view: BattleView, options: BattleCardOptions, textbox: ReturnType<typeof sceneTextbox>): BattleScene | DoubleBattleScene {
   const scene = options.npc
     ? npcScene(container, view, options, options.npc, textbox)
-    : battleSceneFromView(view, { versionGroup: options.versionGroup, environment: "grass", data: container.gameData, textbox, foeCaught: options.foeCaught });
+    : battleSceneFromView(view, { versionGroup: options.versionGroup, environment: "grass", data: container.gameData, textbox, foeCaught: options.foeCaught, ...(options.trainerBack ? { playerTrainer: options.trainerBack } : {}) });
   if ("mons" in scene) return scene;
   return { ...scene, player: scene.player && scene.player.hp > 0 ? scene.player : null, foe: scene.foe && scene.foe.hp > 0 ? scene.foe : null };
 }
@@ -673,7 +690,7 @@ function battleScene(container: Container, view: BattleView, options: BattleCard
 function rosterScene(container: Container, view: BattleView, options: BattleCardOptions): BattleScene | DoubleBattleScene {
   const npc = options.npc;
   if (npc?.double) return doubleSceneFromTrainerView(npc.double.view, { versionGroup: options.versionGroup, environment: npc.meta.background, data: container.gameData });
-  return battleSceneFromView(view, { versionGroup: options.versionGroup, environment: npc?.meta.background ?? "grass", data: container.gameData, wild: !npc });
+  return battleSceneFromView(view, { versionGroup: options.versionGroup, environment: npc?.meta.background ?? "grass", data: container.gameData, wild: !npc, ...(options.trainerBack ? { playerTrainer: options.trainerBack } : {}) });
 }
 
 /** GIF do turno: a cena do começo, tudo o que aconteceu animado e a cena final (a mesma da imagem parada). */
@@ -723,6 +740,9 @@ export async function battleAction(container: Container, userId: string, command
       case "run":
         result = battle.submit({ type: "run" });
         break;
+      case "safari":
+        result = battle.submit({ type: "safari", action: command.action });
+        break;
       case "learn":
         result = battle.resolveMoveLearn(command.slot);
         break;
@@ -745,7 +765,7 @@ export async function battleAction(container: Container, userId: string, command
   const played = { turn: { before: row.state, events } };
   if (result.outcome && result.view.awaiting === "finished") {
     const options = await cardOptions(container, userId, battle.serialize(), result.view);
-    const final = await finalize(container, row, result.outcome, result.party, result.consumedItems, log);
+    const final = await finalize(container, row, result.outcome, result.party, result.consumedItems, log, result.view.safari);
     return battleCard(container, userId, result.view, final, { ...options, ...played });
   }
   await container.battles.save({ ...row, state: battle.serialize(), log, updatedAt: new Date() });

@@ -128,6 +128,14 @@ export interface FieldState {
 }
 
 /** Batalha selvagem 1x1 (formato salvo no banco, versão 1). */
+export interface SafariState {
+  balls: number;
+  catchFactor: number;
+  escapeFactor: number;
+  rock: number;
+  bait: number;
+}
+
 export interface BattleState extends FieldState {
   kind?: undefined;
   expGiven: boolean;
@@ -137,6 +145,8 @@ export interface BattleState extends FieldState {
   wildAlreadyCaught: boolean;
   /** BATTLE_TYPE_GHOST (e GHOST_UNVEILED com a Silph Scope) */
   ghost?: Ghost;
+  /** BATTLE_TYPE_SAFARI: gNumSafariBalls e os contadores do gBattleStruct (safariCatchFactor, safariEscapeFactor, pedra e isca) */
+  safari?: SafariState;
   party: PokemonInstance[];
   active: number;
   wild: PokemonInstance;
