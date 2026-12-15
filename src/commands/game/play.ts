@@ -6,7 +6,8 @@ import { busyOf } from "../../core/interactions/busy.js";
 import { createPokemon, wildHeldItem } from "../../domain/pokemon/create.js";
 import { roamerAfterBattle } from "../../modules/campaign/roamer.js";
 import { battleCard, cardOptions, currentBattleView, expireIfIdle, scheduleStillSwap, startBattle } from "../../modules/battle/BattleService.js";
-import { startNpcBattle, trainerCatalog } from "../../modules/battle/npcBattle.js";
+import { startNpcBattle, startTowerBattle, trainerCatalog } from "../../modules/battle/npcBattle.js";
+import { towerBattle } from "../../modules/campaign/trainerTower.js";
 import { arrive, finishCredits, finishHallOfFame, mapEntry, resumeScript, safariOutOfBallsMidBattle, settle, travelMs, walk, whiteOut } from "../../modules/campaign/engine.js";
 import { answerScript, hasFlag, SAFARI_FLAG, snapshot, startScript } from "../../modules/campaign/script.js";
 import { useVsSeeker, vsSeekerText } from "../../modules/campaign/vsSeeker.js";
@@ -94,6 +95,7 @@ async function startTrainer(session: Session, interaction: { channelId: string; 
   const { container, userId, state } = session;
   const pause = state.script?.pause;
   if (pause?.kind !== "battle") return undefined;
+  if (pause.tower) return startTower(session, interaction, respond);
   const cat = await trainerCatalog();
   const trainer = cat.trainer("firered-leafgreen", pause.trainer);
   if (!trainer) {
@@ -104,6 +106,29 @@ async function startTrainer(session: Session, interaction: { channelId: string; 
   const started = await startNpcBattle(container, { userId, playerName: session.playerName, guildId: interaction.guildId ?? "", channelId: interaction.channelId, versionGroup: "firered-leafgreen", trainer, early: pause.early, ...seedOf(session) });
   if ("error" in started) return started.error;
   state.battle = { kind: "trainer", early: pause.early };
+  state.battleResult = undefined;
+  await saveSession(session);
+  const { view, npc } = currentBattleView(container, started.row);
+  const payload = await battleCard(container, userId, view, started.row.log, await cardOptions(container, userId, started.row.state, view, npc));
+  const sent = (await respond(payload)) as { id?: string } | undefined;
+  await container.battles.save({ ...started.row, messageId: sent?.id ?? null });
+  scheduleStillSwap(userId, payload, (still) => respond(still));
+  return undefined;
+}
+
+/** ttower_dobattle: a equipe do andar no nível mais alto da equipe (GetPartyMaxLevel, sem contar ovos). */
+async function startTower(session: Session, interaction: { channelId: string; guildId: string | null }, respond: Respond): Promise<string | undefined> {
+  const { container, userId, state } = session;
+  const levels = (await container.game.party(userId)).filter((member) => !member.data.isEgg).map((member) => member.data.level);
+  const battle = towerBattle(state, Math.max(0, ...levels));
+  if (!battle) {
+    container.logger?.warn("Trainer Tower: andar sem treinadores em " + state.map);
+    await resumeScript(session.host);
+    return undefined;
+  }
+  const started = await startTowerBattle(container, { userId, playerName: session.playerName, guildId: interaction.guildId ?? "", channelId: interaction.channelId, battle, ...seedOf(session) });
+  if ("error" in started) return started.error;
+  state.battle = { kind: "trainer", early: false };
   state.battleResult = undefined;
   await saveSession(session);
   const { view, npc } = currentBattleView(container, started.row);

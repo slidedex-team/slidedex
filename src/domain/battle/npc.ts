@@ -58,6 +58,8 @@ export interface NpcBattleInput {
   /** OPTIONS_BATTLE_STYLE: "shift" (padrão) pergunta se o jogador quer trocar quando o NPC vai mandar outro Pokémon. */
   battleStyle?: "shift" | "set";
   seed?: number;
+  /** BATTLE_TYPE_TRAINER_TOWER (trainer_tower.c DoTrainerTowerBattle). */
+  trainerTower?: boolean;
 }
 
 export interface NpcBattleStart {
@@ -125,6 +127,7 @@ export class NpcBattle extends TrainerBattle {
       paydayMoney: 0,
       playerOtId: input.player.otId ?? null,
       ...(input.player.badges ? { playerBadges: [...input.player.badges] } : {}),
+      ...(input.trainerTower ? { trainerTower: true } : {}),
       result: null,
     };
     const battle = new NpcBattle(data, state);
@@ -620,6 +623,8 @@ export class NpcBattle extends TrainerBattle {
   private giveExperience(core: BattleCore, battler: BattlerId): void {
     const state = this.state;
     const npc = this.npc;
+    // Cmd_getexp: BATTLE_TYPE_TRAINER_TOWER pula direto para o fim (nem EXP nem EVs)
+    if (npc.trainerTower) return;
     const instance = core.instance(battler);
     const player = state.trainers[npc.player]!;
     distributeExperience(
@@ -658,7 +663,11 @@ export class NpcBattle extends TrainerBattle {
     const victory = outcome.type === "won" && outcome.winner === "player";
     let prizeMoney = 0;
     let paydayMoney = 0;
-    if (victory) {
+    if (victory && npc.trainerTower) {
+      // BattleScript_BattleTowerTrainerBattleWon: só a mensagem e o Pickup (sem getmoneyreward nem givepaydaymoney)
+      core.message("npc-trainer-defeated", { trainer: trainer.name });
+      pickup(core, state.trainers[npc.player]!.party);
+    } else if (victory) {
       core.message("npc-trainer-defeated", { trainer: trainer.name });
       prizeMoney = npc.prizeMoney * npc.moneyMultiplier;
       if (prizeMoney > 0) core.message("prize-money", { amount: prizeMoney, trainer: trainer.name });

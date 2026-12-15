@@ -7,6 +7,7 @@ import { cellElevation, isOutdoors, liveCell, type World, type WorldMap, type Wo
 import { hasRematches, rematchTrainer, wantsRematch } from "./vsSeeker.js";
 import { addCoins, MAX_COINS, newSlotMachine, randomMachineId } from "./slots.js";
 import { formatInches, monSize } from "./sizeRecord.js";
+import * as tower from "./trainerTower.js";
 
 /** O que o interpretador precisa do resto do bot (mochila, equipe, nomes). */
 export interface ScriptHost {
@@ -67,6 +68,8 @@ export interface ScriptHost {
   abilities?: FieldAbilities;
   /** O LCG do jogador (gameRng.ts); sem ele vale o aleatório do sistema. */
   rng?: Rng;
+  /** Relógio (ms) do tempo da Trainer Tower; sem ele, Date.now. */
+  clock?: () => number;
   log?(message: string): void;
 }
 
@@ -205,6 +208,12 @@ const CONSTANTS: Record<string, number> = {
   DIR_EAST: 4,
   SCR_MENU_CANCEL: 127,
   PARTY_SIZE: 6,
+  // include/constants/trainer_tower.h
+  CHALLENGE_TYPE_SINGLE: tower.CHALLENGE_TYPE_SINGLE,
+  CHALLENGE_TYPE_DOUBLE: tower.CHALLENGE_TYPE_DOUBLE,
+  CHALLENGE_TYPE_KNOCKOUT: tower.CHALLENGE_TYPE_KNOCKOUT,
+  ...Object.fromEntries(Object.entries(tower.TRAINER_TOWER_TEXT).map(([name, id]) => ["TRAINER_TOWER_TEXT_" + name, id])),
+  ...Object.fromEntries(Object.entries(tower.TRAINER_TOWER_FUNCS).map(([name, id]) => ["TRAINER_TOWER_FUNC_" + name, id])),
   // Wonder News (Mystery Gift) não existe aqui: o homem da casa de Cerulean sempre "não tem novidades"
   NEWS_REWARD_NONE: 0,
   MAX_COINS: 9999,
@@ -500,6 +509,8 @@ function pushText(host: ScriptHost, raw: string): void {
 }
 
 function textOf(host: ScriptHost, label: string): string {
+  // a fala do treinador da Trainer Tower montada pelo ttower_getspeech
+  if (label === "gStringVar4") return host.state.strVars.gStringVar4 ?? "";
   return host.world.texts[label] ?? "";
 }
 
@@ -933,7 +944,8 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
         y = warp.y;
       }
       await entry.enterMap(host, map, x, y, state.player.facing);
-      return "next";
+      // ScrCmd_warp devolve TRUE e o mapa novo recomeça os scripts: o que vem depois (waitstate) nunca roda
+      return "end";
     }
     case "warphole": {
       // ScrCmd_warphole: cai no mapa de baixo no mesmo x e y
@@ -1129,9 +1141,111 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
     case "special":
     case "specialvar":
       return special(host, run, op === "specialvar" ? args[1]! : args[0]!, op === "specialvar" ? args[0] : undefined, collectText, entry);
-    default:
-      return "next";
+    default: {
+      // asm/macros/trainer_tower.inc: cada ttower_* põe a função em VAR_0x8004 e chama CallTrainerTowerFunc
+      const func = tower.TTOWER_OPS[op];
+      if (func === undefined) return "next";
+      state.vars.VAR_0x8004 = func;
+      if (op === "ttower_getspeech") {
+        state.vars.VAR_0x8005 = value(host, args[0]);
+        if (args[1] !== undefined) state.vars.VAR_0x8006 = args[1].startsWith("VAR_") ? getVar(state, args[1]) : value(host, args[1]);
+      } else if (op === "ttower_dobattle" || op === "ttower_getchallengetype") state.vars.VAR_0x8005 = 0;
+      return trainerTowerFunc(host, run, collectText);
+    }
   }
+}
+
+/** CallTrainerTowerFunc (src/trainer_tower.c): a função de VAR_0x8004. */
+async function trainerTowerFunc(host: ScriptHost, run: ScriptRun, collectText: boolean): Promise<Outcome> {
+  const { state } = host;
+  const now = host.clock?.() ?? Date.now();
+  const F = tower.TRAINER_TOWER_FUNCS;
+  const arg = (name: string) => Number(getVar(state, name)) || 0;
+  const setResult = (result: number) => {
+    state.vars.VAR_RESULT = result;
+  };
+  switch (arg("VAR_0x8004")) {
+    case F.INIT_FLOOR:
+      setResult(tower.initTowerFloor(state, currentMap(host)));
+      break;
+    case F.GET_SPEECH:
+      state.strVars.gStringVar4 = tower.towerSpeechOf(state, arg("VAR_0x8005"), arg("VAR_0x8006"));
+      break;
+    case F.DO_BATTLE:
+      // DoTrainerTowerBattle: a batalha começa e o script espera o resultado (VAR_RESULT = B_OUTCOME_*)
+      return pause(host, run, { kind: "battle", trainer: "TRAINER_TOWER", early: false, tower: true });
+    case F.GET_CHALLENGE_TYPE:
+      if (!arg("VAR_0x8005")) setResult(tower.currentFloor(state)?.challengeType ?? 0);
+      break;
+    case F.CLEARED_FLOOR:
+      tower.currentRecord(state).floorsCleared++;
+      break;
+    case F.GET_FLOOR_CLEARED:
+      setResult(tower.towerFloorCleared(state) ? 1 : 0);
+      break;
+    case F.START_CHALLENGE:
+      tower.startTowerChallenge(state, arg("VAR_0x8005"), now);
+      break;
+    case F.GET_OWNER_STATE:
+      setResult(tower.towerOwnerState(state, now));
+      break;
+    case F.GIVE_PRIZE: {
+      const record = tower.currentRecord(state);
+      if (record.receivedPrize) {
+        setResult(2);
+        break;
+      }
+      const item = "ITEM_" + tower.towerPrize(state).toUpperCase().replace(/-/g, "_");
+      if (await host.addItem(item, 1)) {
+        state.strVars.STR_VAR_2 = host.itemName(item);
+        record.receivedPrize = true;
+        setResult(0);
+      } else setResult(1);
+      break;
+    }
+    case F.CHECK_FINAL_TIME: {
+      const record = tower.currentRecord(state);
+      const checked = record.checkedFinalTime;
+      setResult(tower.towerCheckFinalTime(state, now));
+      // o tempo da subida, como fica no quadro da recepção
+      if (!checked && collectText) pushText(host, "⏱️ Tempo da subida: " + tower.formatTowerTime(tower.towerTimer(record, now)) + ".");
+      break;
+    }
+    case F.RESUME_TIMER:
+      tower.towerResumeTimer(state, now);
+      break;
+    case F.SET_LOST:
+      tower.currentRecord(state).hasLost = true;
+      break;
+    case F.GET_CHALLENGE_STATUS:
+      setResult(tower.towerChallengeStatus(state));
+      break;
+    case F.GET_TIME: {
+      const parts = tower.towerTimeParts(tower.towerTimer(tower.currentRecord(state), now));
+      state.strVars.STR_VAR_1 = String(parts.minutes);
+      state.strVars.STR_VAR_2 = String(parts.seconds).padStart(2, "0");
+      state.strVars.STR_VAR_3 = String(parts.centiseconds).padStart(2, "0");
+      break;
+    }
+    case F.SHOW_RESULTS:
+      if (collectText) pushText(host, tower.towerRecordsText(state));
+      break;
+    case F.CHECK_DOUBLES:
+      // GetMonsStateToDoubles: PLAYER_HAS_TWO_USABLE_MONS (0) ou PLAYER_HAS_ONE_USABLE_MON (2)
+      setResult((await canBattleDouble(host)) ? 0 : 2);
+      break;
+    case F.GET_NUM_FLOORS:
+      state.strVars.STR_VAR_1 = "8";
+      setResult(tower.towerUsesFewerFloors(state) ? 1 : 0);
+      break;
+    case F.SHOULD_WARP_TO_COUNTER:
+      setResult(0);
+      break;
+    case F.GET_BEAT_CHALLENGE:
+      setResult(tower.currentRecord(state).spokeToOwner ? 1 : 0);
+      break;
+  }
+  return "next";
 }
 
 /** GAME_STAT_ENTERED_HOF: o contador (ou, em saves antigos, quantos times o Hall of Fame guardou). */
@@ -1863,6 +1977,15 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
     case "ShowBerryCrushRankings":
       if (collectText) pushText(host, "Ranking do Berry Crush: ainda não há recordes.");
       return "next";
+    case "CallTrainerTowerFunc":
+      return trainerTowerFunc(host, run, collectText);
+    case "IsPlayerNotInTrainerTowerLobby":
+      result(state.map === "MAP_TRAINER_TOWER_LOBBY" ? 0 : 1);
+      return "next";
+    case "ShowBattleRecords":
+      // VAR_0x8004 = 1: o quadro de tempos da Trainer Tower (PrintTrainerTowerRecords); 0: as batalhas por cabo
+      if (collectText) pushText(host, Number(getVar(state, "VAR_0x8004")) ? tower.towerRecordsText(state) : "Registro de batalhas: nenhuma batalha por cabo ainda.");
+      return "next";
     case "ShowPokemonStorageSystemPC":
     case "ShowPokemonStorageSystem":
       return pause(host, run, { kind: "pc" });
@@ -1891,7 +2014,9 @@ export async function continueScript(host: ScriptHost, entry: MapEntry): Promise
   }
   if (paused?.kind === "wild" && paused.marowak) host.state.vars.VAR_RESULT = Number(getVar(host.state, "SLIDEDEX_BATTLE_OUTCOME")) === 1 ? 0 : 1;
   // trainerbattle_no_intro (Miguel no Mt. Moon): venceu, o treinador fica derrotado e o script segue
-  if (paused?.kind === "battle" && !paused.single && !paused.early) setFlag(host.state, trainerFlag(paused.trainer));
+  // CB2_EndTrainerTowerBattle: o script segue com o resultado (vitória, derrota ou empate) em VAR_RESULT
+  if (paused?.kind === "battle" && paused.tower) host.state.vars.VAR_RESULT = Number(getVar(host.state, "SLIDEDEX_BATTLE_OUTCOME")) || 0;
+  else if (paused?.kind === "battle" && !paused.single && !paused.early) setFlag(host.state, trainerFlag(paused.trainer));
   if (paused?.kind === "battle" && paused.single) {
     // trainerbattle_single: venceu; segue no script de depois da batalha ou volta para o mapa
     setFlag(host.state, trainerFlag(paused.trainer));

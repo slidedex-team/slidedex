@@ -5,6 +5,8 @@ import type { BattleView, BattlerId, BattlerView, FieldEvent } from "../../domai
 import type { SpriteVersionGroup } from "../../domain/games.js";
 import type { PokemonInstance } from "../../domain/pokemon/types.js";
 import { cryptoRng, lcgRng } from "../../domain/pokemon/rng.js";
+import { createPokemon, movePp, withPersonality } from "../../domain/pokemon/create.js";
+import type { TowerBattle, TowerMon } from "../campaign/trainerTower.js";
 import {
   createTrainerParty,
   loadTrainerCatalog,
@@ -35,6 +37,8 @@ export interface NpcMeta {
   playerName: string;
   /** trainerbattle_earlyrival: perder não tira dinheiro nem leva ao Centro Pokémon (o script segue). */
   early?: boolean;
+  /** BATTLE_TYPE_TRAINER_TOWER: sem dinheiro nem Centro Pokémon; as falas de vitória e derrota de cada treinador. */
+  tower?: { playerWon: string[]; playerLost: string[] };
 }
 
 const META_KEY = "slidedex";
@@ -336,6 +340,69 @@ export async function startNpcBattle(
   return { row };
 }
 
+/** CreateBattleTowerMon: espécie, nível, golpes, item, amizade, EVs, IVs, habilidade, personalidade e OT do andar. */
+export function towerPokemon(container: Container, mon: TowerMon, level: number): PokemonInstance {
+  const species = container.gameData.species(mon.species);
+  if (!species) throw new Error("Trainer Tower: espécie #" + mon.species + " não existe nos dados da Gen 3.");
+  const created = withPersonality(createPokemon(container.gameData, { species: mon.species, level, versionGroup: "firered-leafgreen", otId: mon.otId, shiny: "personality" }), species, mon.personality >>> 0);
+  const [hp = 0, attack = 0, defense = 0, speed = 0, spAttack = 0, spDefense = 0] = mon.evs;
+  const [ivHp = 0, ivAttack = 0, ivDefense = 0, ivSpeed = 0, ivSpAttack = 0, ivSpDefense = 0] = mon.ivs;
+  const otId = mon.otId >>> 0;
+  const personality = mon.personality >>> 0;
+  const shinyValue = (otId >>> 16) ^ (otId & 0xffff) ^ (personality >>> 16) ^ (personality & 0xffff);
+  return {
+    ...created,
+    otId,
+    shiny: shinyValue < 8,
+    ivs: { hp: ivHp, attack: ivAttack, defense: ivDefense, speed: ivSpeed, spAttack: ivSpAttack, spDefense: ivSpDefense },
+    evs: { hp, attack, defense, speed, spAttack, spDefense },
+    abilitySlot: species.abilities.length > 1 && mon.abilityNum ? 1 : 0,
+    moves: mon.moves.slice(0, 4).map((move) => ({ move, pp: movePp(container.gameData, move), ppUps: 0 })),
+    heldItem: mon.heldItem,
+    friendship: mon.friendship,
+  };
+}
+
+/** "ALBERTO" -> "Alberto" */
+function towerName(name: string): string {
+  return name.toLowerCase().replace(/(^|[\s&.-])(\p{L})/gu, (_, before: string, letter: string) => before + letter.toUpperCase());
+}
+
+/** DoTrainerTowerBattle: a batalha do andar, com a equipe no nível mais alto da equipe do jogador e o fundo de link. */
+export async function startTowerBattle(
+  container: Container,
+  input: { userId: string; playerName: string; guildId: string; channelId: string; battle: TowerBattle; seed?: number },
+): Promise<{ error: string } | { row: BattleRow }> {
+  const { battle: tower } = input;
+  const owned = (await container.game.party(input.userId)).filter((member) => !member.data.isEgg);
+  if (!owned.length) return { error: "Você não tem Pokémon na equipe." };
+  if (tower.double && owned.filter((member) => (member.data.hp ?? 1) > 0).length < 2) return { error: "Para uma batalha dupla você precisa de pelo menos 2 Pokémon em condição de lutar." };
+  const player = (await container.trainers.find(input.userId))!;
+  const bag = await container.bag.get(input.userId);
+  const cat = await trainerCatalog();
+  const className = cat.className("firered-leafgreen", { trainerClass: tower.trainer.trainerClass, className: "" } as TrainerData);
+  const title = (className + " " + towerName(tower.trainer.name)).trim();
+  const party = tower.mons.map((mon) => towerPokemon(container, mon, tower.level));
+  const rng = input.seed === undefined ? undefined : lcgRng(input.seed);
+  const background = "link";
+  const { battle, result } = NpcBattle.create(container.gameData, {
+    format: tower.double ? "double" : "single",
+    player: { id: input.userId, name: input.playerName, party: owned.map((member) => member.data), bag, otId: container.game.otId(player), ...(container.campaigns ? { badges: await container.campaigns.badges(input.userId) } : {}) },
+    // BattleAI_SetupAIData: na Trainer Tower a IA é CHECK_BAD_MOVE | TRY_TO_FAINT | CHECK_VIABILITY e não usa itens
+    trainer: { id: "TRAINER_TOWER", name: title, party, aiFlags: ["AI_SCRIPT_CHECK_BAD_MOVE", "AI_SCRIPT_TRY_TO_FAINT", "AI_SCRIPT_CHECK_VIABILITY"], items: [] },
+    versionGroup: "firered-leafgreen",
+    environment: environmentFor(background),
+    prizeMoney: 0,
+    trainerTower: true,
+    ...(rng ? { seed: rng.state } : {}),
+  });
+  const meta: NpcMeta = { trainerId: "TRAINER_TOWER", versionGroup: "firered-leafgreen", name: title, pic: tower.trainer.pic, background, startBag: bag, intro: true, playerName: input.playerName, introEvents: result.events as FieldEvent[], tower: { playerWon: tower.playerWon, playerLost: tower.playerLost } };
+  const log = battleLines(container, result.events as FieldEvent[], npcTextContext(result.view, meta));
+  const row: BattleRow = { userId: input.userId, guildId: input.guildId, channelId: input.channelId, messageId: null, partyIds: owned.map((member) => member.id), state: serializeNpc(battle, meta), log, updatedAt: new Date() };
+  await container.battles.save(row);
+  return { row };
+}
+
 /** Tira a abertura da tela. */
 export async function dismissIntro(container: Container, row: BattleRow): Promise<BattleRow> {
   const meta = npcMeta(row.state);
@@ -404,8 +471,9 @@ export async function npcAction(container: Container, row: BattleRow, command: N
   const trainer = cat.trainer(meta.versionGroup, meta.trainerId);
   // Vitória: a fala de derrota do treinador entra logo depois de "Você derrotou..." (BattleScript_LocalTrainerBattleWon).
   const defeated = lines.findIndex((line) => line.startsWith("Você derrotou"));
-  if (defeated >= 0 && trainer) {
-    const speech = trainerSpeech(cat.text(meta.versionGroup, trainer, "defeat"), meta.playerName);
+  if (defeated >= 0 && (trainer || meta.tower)) {
+    // GetTrainerTowerOpponentLoseText: na dupla, as falas dos dois treinadores
+    const speech = meta.tower ? meta.tower.playerWon.filter(Boolean).join(" ") || null : trainerSpeech(cat.text(meta.versionGroup, trainer!, "defeat"), meta.playerName);
     lines.splice(defeated + 1, lines.length - defeated - 1, ...lines.slice(defeated + 1).map((line) => "-# 💰 " + line), ...[]);
     if (speech) lines.splice(defeated + 1, 0, "*“" + speech + "”*");
   }
@@ -443,6 +511,10 @@ export async function finalizeNpc(container: Container, row: BattleRow, battle: 
   if (result?.victory) {
     const money = result.prizeMoney + result.paydayMoney;
     if (money > 0) await container.trainers.earn(row.userId, money);
+  } else if (meta.tower) {
+    // a Trainer Tower não tira dinheiro: o script cura a equipe e leva de volta à recepção
+    const speech = meta.tower.playerLost.filter(Boolean).join(" ");
+    if (speech) extra.push("*“" + speech + "”*");
   } else if (meta.early) {
     await container.game.healParty(row.userId);
   } else {
@@ -458,6 +530,8 @@ export async function finalizeNpc(container: Container, row: BattleRow, battle: 
     );
   }
   await container.battles.delete(row.userId);
-  await container.campaigns?.noteBattle(row.userId, { victory: Boolean(result?.victory), blackout: !result?.victory && !meta.early, ...battleRng(row.state) });
+  // B_OUTCOME_WON (1), B_OUTCOME_LOST (2) ou B_OUTCOME_DREW (3): o script da Trainer Tower decide pelo resultado
+  const outcome = result?.victory ? 1 : result?.drew ? 3 : 2;
+  await container.campaigns?.noteBattle(row.userId, { victory: Boolean(result?.victory), blackout: !result?.victory && !meta.early && !meta.tower, outcome, ...battleRng(row.state) });
   return [...log, ...extra];
 }

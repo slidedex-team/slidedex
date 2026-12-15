@@ -384,3 +384,23 @@ test("slot machine: com o Coin Case o jogador senta numa das 6 máquinas (GetRan
   assert.notEqual(pauseOf(none)?.kind, "slots", "sem o Coin Case não dá para jogar");
 });
 
+
+test("Cerulean Cave B1F: o Mewtwo nível 70 aparece até ser enfrentado, e capturado ou derrotado não volta", async () => {
+  // o guarda da entrada some com FLAG_HIDE_CERULEAN_CAVE_GUARD (o Celio liga a máquina da One Island)
+  assert.equal(world.maps.MAP_CERULEAN_CITY?.objects.find((object) => object.script === "CeruleanCity_EventScript_CeruleanCaveGuard")?.flag, "FLAG_HIDE_CERULEAN_CAVE_GUARD");
+  const player = host();
+  player.speciesDex = (constant) => ({ SPECIES_MEWTWO: 150 })[constant];
+  player.state.flags.push("FLAG_HIDE_MEWTWO");
+  await mapEntry.enterMap(player, "MAP_CERULEAN_CAVE_B1F", 7, 12, "up");
+  assert.ok(!player.state.flags.includes("FLAG_HIDE_MEWTWO"), "OnTransition: ShowMewtwo");
+  await startScript(player, "CeruleanCave_B1F_EventScript_Mewtwo", mapEntry);
+  for (let i = 0; i < 5 && player.state.script && pauseOf(player)?.kind !== "wild"; i++) await continueScript(player, mapEntry);
+  const pause = pauseOf(player);
+  assert.deepEqual(pause?.kind === "wild" && [pause.species, pause.level, pause.legendary], [150, 70, true]);
+  player.state.vars.SLIDEDEX_BATTLE_OUTCOME = 7;
+  await continueScript(player, mapEntry);
+  assert.ok(player.state.flags.includes("FLAG_FOUGHT_MEWTWO"));
+  player.state.flags.push("FLAG_HIDE_MEWTWO");
+  await mapEntry.enterMap(player, "MAP_CERULEAN_CAVE_B1F", 7, 12, "up");
+  assert.ok(player.state.flags.includes("FLAG_HIDE_MEWTWO"), "já enfrentado: continua escondido");
+});

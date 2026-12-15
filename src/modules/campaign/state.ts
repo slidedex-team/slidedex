@@ -1,4 +1,5 @@
 import type { TileOverrides } from './world.js';
+import type { TrainerTowerState } from './trainerTower.js';
 import type { SlotMachine } from './slots.js';
 import type { RoamerState } from './roamer.js';
 import type { PokemonInstance } from '../../domain/pokemon/types.js';
@@ -68,6 +69,8 @@ export type ScriptPause =
       /** trainerbattle_single: ao vencer marca o treinador como derrotado e segue em `after` (ou termina). */
       single?: boolean;
       after?: string;
+      /** ttower_dobattle: a equipe vem do andar da Trainer Tower e o script recebe o resultado em VAR_RESULT. */
+      tower?: boolean;
     }
   | { kind: "mart"; items: string[] }
   | {
@@ -192,6 +195,8 @@ export interface CampaignState {
   battle?: { kind: "wild" | "trainer"; early: boolean; /** BATTLE_TYPE_ROAMER */ roamer?: boolean };
   /** O cão lendário que anda por Kanto (roamer.c). */
   roamer?: RoamerState;
+  /** gSaveBlock1Ptr->trainerTower e towerChallengeId (trainerTower.ts). */
+  trainerTower?: TrainerTowerState;
   /** Resultado da última batalha, gravado pelo fim da batalha. */
   /** gRngValue: o LCG do jogador e o último quadro em que ele foi sincronizado (gameRng.ts). */
   rng?: { value: number; frame: number };

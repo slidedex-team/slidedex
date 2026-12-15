@@ -21,6 +21,7 @@ import { scrapeDiplomaAssets } from "./diploma/scrapeDiploma.js";
 import { scrapeEggAssets } from "./egg/scrapeEgg.js";
 import { scrapeHallOfFameAssets } from "./hall-of-fame/scrapeHallOfFame.js";
 import { scrapePokedexAssets } from "./pokedex/scrapePokedex.js";
+import { scrapeTrainerTower } from "./trainerTower/scrapeTrainerTower.js";
 import { syncTrainerTranslations } from "./trainers/translations.js";
 
 const GEN3_NATIONAL_DEX: [number, number] = [1, 386];
@@ -130,6 +131,9 @@ async function main() {
     case "pokedex":
       await scrapePokedexAssets();
       break;
+    case "trainer-tower":
+      await scrapeTrainerTower();
+      break;
     case "overworld":
       await scrapeOverworld();
       break;
@@ -165,7 +169,7 @@ async function main() {
       break;
     default:
       console.error(
-        "Uso: tsx tools/scraper/cli.ts <assets|sprites|data|battle|battle-anim|battle-scene|bag|party|clock|trainer-card|summary|evolution|trade|shop|pc|slots|teachy-tv|diploma|egg|hall-of-fame|pokedex|trainers|all> [--range 1-151] [--force] [--concurrency 16] [--no-animated] [--decomp-ref master] [--merge traducoes.json]",
+        "Uso: tsx tools/scraper/cli.ts <assets|sprites|data|battle|battle-anim|battle-scene|bag|party|clock|trainer-card|summary|evolution|trade|shop|pc|slots|teachy-tv|diploma|egg|hall-of-fame|pokedex|trainer-tower|trainers|all> [--range 1-151] [--force] [--concurrency 16] [--no-animated] [--decomp-ref master] [--merge traducoes.json]",
       );
       process.exitCode = 1;
   }

@@ -289,7 +289,14 @@ export interface NpcState {
   playerOtId: number | null;
   /** insígnias do jogador (obediência dos Pokémon de outro treinador); ausente = não checa */
   playerBadges?: boolean[];
+  /** BATTLE_TYPE_TRAINER_TOWER: sem EXP, sem prêmio, ninguém rouba nem troca itens (Thief, Covet, Trick). */
+  trainerTower?: boolean;
   result: NpcBattleResult | null;
+}
+
+/** BATTLE_TYPE_TRAINER_TOWER na batalha atual. */
+export function isTrainerTowerBattle(state: AnyBattleState): boolean {
+  return isTrainerState(state) && Boolean(state.npc?.trainerTower);
 }
 
 export type AnyBattleState = BattleState | TrainerBattleState;

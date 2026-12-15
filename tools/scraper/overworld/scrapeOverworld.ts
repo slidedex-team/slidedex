@@ -464,6 +464,9 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
     }
     // trocados pelo código C e não pelos scripts (field_tasks.c: o gelo fino da Icefall Cave racha e vira buraco)
     for (const name of CODE_METATILES[map.name] ?? []) names.add(name);
+    // trainer_tower.c (InitTrainerTowerFloor): cada andar troca para o layout de dupla ou de eliminatória
+    const towerFloor = /^TrainerTower_(\d)F$/.exec(map.name);
+    if (towerFloor) for (const kind of ["DOUBLES", "KNOCKOUT"]) altLayouts.add("LAYOUT_TRAINER_TOWER_" + towerFloor[1] + "F_" + kind);
     if (!names.size && !altLayouts.size) continue;
     map.metatiles = {};
     // setmaplayoutindex (as correntezas paradas das Seafoam Islands): os blocos que mudam viram trocas de metatile

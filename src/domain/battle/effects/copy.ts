@@ -14,7 +14,7 @@ import { hasType, speciesOf } from "../combatant.js";
 import type { BattleCore } from "../core.js";
 import { requireMove } from "../data.js";
 import { MoveContext } from "../move.js";
-import { opposite, sideOf, type VolatileState } from "../state.js";
+import { isTrainerTowerBattle, opposite, sideOf, type VolatileState } from "../state.js";
 import type { BattleEnvironment, BattlerId, FieldEvent } from "../types.js";
 import { getMoveTarget, moveTargets } from "../actions.js";
 import { hitFromAnimation, hitScript, reportNoDamage } from "./common.js";
@@ -585,6 +585,8 @@ const stealItem = (ctx: MoveContext): void => {
   const attacker = ctx.attacker;
   const target = ctx.defender;
   if (hasSubstitute(state, target)) return;
+  // MOVE_EFFECT_STEAL_ITEM: na Trainer Tower ninguém rouba
+  if (isTrainerTowerBattle(state)) return;
   // MOVE_EFFECT_STEAL_ITEM: o lado oponente não rouba fora de link battle (selvagem ou treinador NPC).
   if (sideOf(attacker) === "foe" && !ctx.core.isLink) return;
   if (knockedOffList(ctx, attacker).includes(knockKey(state, attacker))) return;
@@ -636,8 +638,8 @@ const trick: EffectHandler = (ctx) => {
   const target = ctx.defender;
   if (hasSubstitute(state, target)) return ctx.fail();
   if (!ctx.accuracyCheck()) return ctx.fail();
-  // Cmd_tryswapitems: o lado oponente falha fora de link battle.
-  if (sideOf(attacker) === "foe" && !ctx.core.isLink) return ctx.fail();
+  // Cmd_tryswapitems: falha na Trainer Tower e, para o lado oponente, fora de link battle.
+  if (isTrainerTowerBattle(state) || (sideOf(attacker) === "foe" && !ctx.core.isLink)) return ctx.fail();
   if (
     knockedOffList(ctx, attacker).includes(knockKey(state, attacker)) ||
     knockedOffList(ctx, target).includes(knockKey(state, target))
