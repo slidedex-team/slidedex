@@ -1,3 +1,5 @@
+import type { TileOverrides } from './world.js';
+
 /** Direções como no jogo (DIR_SOUTH = 1, DIR_NORTH = 2, DIR_WEST = 3, DIR_EAST = 4). */
 export type Facing = "down" | "up" | "left" | "right";
 
@@ -25,6 +27,8 @@ export interface SceneFrame {
   objects: (Position & { id: string; gfx: string })[];
   /** showmonpic: foto do Pokémon numa janela na tela (posição em tiles da tela do GBA). */
   monPic?: { species: number; x: number; y: number };
+  /** Blocos trocados por setmetatile no mapa atual. */
+  tiles?: TileOverrides;
 }
 
 export type ScriptPause =
@@ -42,7 +46,9 @@ export type ScriptPause =
   | { kind: "nickname"; pokemonId: number; /** Pokémon capturado: pergunta antes de abrir a janela do apelido. */ ask?: boolean }
   | { kind: "pc"; /** PC do quarto: abre direto o PC do jogador. */ where?: "center" | "bedroom" }
   /** Tutor de golpes (ChooseMonForMoveTutor): escolhe o Pokémon e, se ele já sabe 4 golpes, qual esquecer. */
-  | { kind: "tutor"; move: string; pokemonId?: number };
+  | { kind: "tutor"; move: string; pokemonId?: number }
+  /** Escolher um Pokémon da equipe (VAR_0x8004 = posição, PARTY_SIZE = desistiu). */
+  | { kind: "party"; purpose: "daycare" };
 
 export interface ScriptRun {
   stack: { label: string; pc: number }[];
@@ -84,7 +90,7 @@ export interface CampaignState {
   /** setobjectxyperm / setobjectmovementtype: posições guardadas por mapa. */
   objectPerm: Record<string, Record<string, Position>>;
   /** Estado só do mapa atual (some ao trocar de mapa). */
-  session: { objects: Record<string, Position>; hidden: string[]; shown: string[]; monPic?: { species: number; x: number; y: number } };
+  session: { objects: Record<string, Position>; hidden: string[]; shown: string[]; monPic?: { species: number; x: number; y: number }; /** setmetatile: só até sair do mapa, como no jogo. */ tiles?: TileOverrides };
   respawn: string;
   /** Contadores do wild_encounter.c */
   encounter: { steps: number; buff: number; prevBehavior: number };
@@ -100,6 +106,8 @@ export interface CampaignState {
   /** Itens guardados no PC do jogador (gSaveBlock1Ptr->pcItems). */
   pcItems?: Record<string, number>;
   strVars: Record<string, string>;
+  /** Pokémon na Day-Care da Route 5 e os passos dados desde que ficou lá (1 de experiência por passo). */
+  daycare?: { pokemonId: number; steps: number };
   /** Entrou num mapa: os scripts ON_FRAME dele ainda precisam rodar. */
   pendingFrameScript?: boolean;
 }

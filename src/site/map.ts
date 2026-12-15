@@ -94,13 +94,12 @@ function regionLayers(world: World): Layer[] {
   const layers: Layer[] = [{ id: start.id, map: start, dx: 0, dy: 0, clip: { x: 0, y: 0, w: start.width, h: start.height }, playable: start }];
   for (let index = 0; index < layers.length; index++) {
     const from = layers[index]!;
-    if (!from.playable) continue;
-    for (const connection of from.playable.connections) {
+    for (const connection of from.playable?.connections ?? []) {
       if (layers.some((layer) => layer.id === connection.map)) continue;
       const playable = world.maps[connection.map];
       const other = playable ?? world.scenery[connection.map];
       if (!other) continue;
-      const a = from.playable;
+      const a = from.playable!;
       const dx = connection.direction === "left" ? from.dx - other.width : connection.direction === "right" ? from.dx + a.width : from.dx + connection.offset;
       const dy = connection.direction === "up" ? from.dy - other.height : connection.direction === "down" ? from.dy + a.height : from.dy + connection.offset;
       let clip = { x: 0, y: 0, w: other.width, h: other.height };
@@ -111,6 +110,28 @@ function regionLayers(world: World): Layer[] {
         if (connection.direction === "right") clip = { x: 0, y: 0, w: STRIP, h: other.height };
       }
       layers.push({ id: connection.map, map: other, dx, dy, clip, ...(playable ? { playable } : {}) });
+    }
+    if (from.playable) continue;
+    // um mapa ainda não jogável no meio (Saffron entre a Route 5 e a Route 6): segue pelos jogáveis do outro lado
+    for (const map of Object.values(world.maps)) {
+      if (layers.some((layer) => layer.id === map.id)) continue;
+      const connection = map.connections.find((entry) => entry.map === from.id);
+      if (!connection) continue;
+      const other = from.map;
+      const dx = connection.direction === "left" ? from.dx + other.width : connection.direction === "right" ? from.dx - map.width : from.dx - connection.offset;
+      const dy = connection.direction === "up" ? from.dy + other.height : connection.direction === "down" ? from.dy - map.height : from.dy - connection.offset;
+      const strip =
+        connection.direction === "up"
+          ? { x: 0, y: other.height - STRIP, w: other.width, h: STRIP }
+          : connection.direction === "down"
+            ? { x: 0, y: 0, w: other.width, h: STRIP }
+            : connection.direction === "left"
+              ? { x: other.width - STRIP, y: 0, w: STRIP, h: other.height }
+              : { x: 0, y: 0, w: STRIP, h: other.height };
+      const x = Math.min(from.clip.x, strip.x);
+      const y = Math.min(from.clip.y, strip.y);
+      from.clip = { x, y, w: Math.max(from.clip.x + from.clip.w, strip.x + strip.w) - x, h: Math.max(from.clip.y + from.clip.h, strip.y + strip.h) - y };
+      layers.push({ id: map.id, map, dx, dy, clip: { x: 0, y: 0, w: map.width, h: map.height }, playable: map });
     }
   }
   return layers;
@@ -282,7 +303,7 @@ function markersFor(catalog: Catalog, placed: Placed, locate: (map: string) => P
       if (arrive) marker.go = { view: there.view, x: there.ox + arrive.x * 16 + 8, y: there.oy + arrive.y * 16 + 8 };
     } else {
       marker.soon = true;
-      marker.lines = ["Esse lugar ainda não está no jogo. Por enquanto a aventura vai de Pallet Town até Cerulean City."];
+      marker.lines = ["Esse lugar ainda não está no jogo. Por enquanto a aventura vai de Pallet Town até Vermilion City."];
     }
     markers.push(marker);
   }
@@ -329,7 +350,7 @@ function actorsOf(world: World, mapId: string, state: CampaignState, female: boo
   return actors;
 }
 
-/** O mapa de Kanto (de Pallet Town até Cerulean City) e cada lugar por dentro, prontos para o site. */
+/** O mapa de Kanto (de Pallet Town até Vermilion City) e cada lugar por dentro, prontos para o site. */
 export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
   const { world } = catalog;
   const layers = regionLayers(world);
@@ -406,7 +427,7 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
     const box = { x: (layer.dx + layer.clip.x - minX) * 16, y: (layer.dy + layer.clip.y - minY) * 16, w: layer.clip.w * 16, h: layer.clip.h * 16 };
     return layer.playable ? areaFor(catalog, layer.playable, box, placed) : { map: layer.id, label: mapLabel(layer.id), ...box, soon: true, encounters: [], places: [] };
   });
-  const views: MapView[] = [{ id: REGION, label: "Kanto: de Pallet Town a Cerulean City", width, height, png: await drawRegion(undefined, undefined), markers: regionMarkers, areas: regionAreas }];
+  const views: MapView[] = [{ id: REGION, label: "Kanto: de Pallet Town a Vermilion City", width, height, png: await drawRegion(undefined, undefined), markers: regionMarkers, areas: regionAreas }];
   for (const { map, box } of interiors.values()) {
     views.push({
       id: map.id,

@@ -238,6 +238,30 @@ async function drawMonPic(canvas: RgbaImage, scene: Omit<SceneFrame, "text">, ca
 }
 
 /** O mapa, os personagens e o jogador vistos por uma câmera (a tela do campo ou o pedaço do mapa na loja). */
+/** As camadas do mapa com os blocos trocados por setmetatile (cada bloco substitui os 16x16 pixels, inclusive o transparente). */
+async function patchedLayers(map: WorldMap, tiles: SceneFrame["tiles"]): Promise<{ below: RgbaImage; above: RgbaImage }> {
+  const below = await image(map.below);
+  const above = await image(map.above);
+  const swaps = Object.entries(tiles ?? {}).filter(([, tile]) => map.metatiles?.[tile.metatile]);
+  if (!swaps.length) return { below, above };
+  const copy = (source: RgbaImage): RgbaImage => ({ width: source.width, height: source.height, data: new Uint8Array(source.data) });
+  const out = { below: copy(below), above: copy(above) };
+  for (const [key, tile] of swaps) {
+    const [x, y] = key.split(",").map(Number) as [number, number];
+    const art = map.metatiles![tile.metatile]!;
+    for (const [layer, file] of [["below", art.below], ["above", art.above]] as const) {
+      const piece = await image(file);
+      const target = out[layer];
+      for (let row = 0; row < 16; row++) {
+        const start = ((y * 16 + row) * target.width + x * 16) * 4;
+        if (start < 0 || start + 64 > target.data.length) continue;
+        target.data.set(piece.data.subarray(row * 64, row * 64 + 64), start);
+      }
+    }
+  }
+  return out;
+}
+
 export async function composeOverworld(world: World, scene: Omit<SceneFrame, "text">, camera: Camera, options: { female: boolean }): Promise<RgbaImage> {
   const map = world.maps[scene.map];
   if (!map) throw new Error("Mapa desconhecido: " + scene.map);
@@ -261,7 +285,8 @@ export async function composeOverworld(world: World, scene: Omit<SceneFrame, "te
       blit(canvas, borderBelow, mx * 16 - originX, my * 16 - originY, { sx, sy, width: 16, height: 16 });
     }
   }
-  for (const layer of layers) blit(canvas, await image(layer.map.below), layer.dx * 16 - originX, layer.dy * 16 - originY);
+  const own = await patchedLayers(map, scene.tiles);
+  for (const layer of layers) blit(canvas, layer.map === map ? own.below : await image(layer.map.below), layer.dx * 16 - originX, layer.dy * 16 - originY);
   const actors = [
     ...scene.objects.map((object) => ({ gfx: object.gfx, x: object.x, y: object.y, facing: object.facing })),
     { gfx: options.female ? "OBJ_EVENT_GFX_GREEN_NORMAL" : "OBJ_EVENT_GFX_RED_NORMAL", x: scene.player.x, y: scene.player.y, facing: scene.player.facing },
@@ -273,7 +298,7 @@ export async function composeOverworld(world: World, scene: Omit<SceneFrame, "te
     const y = actor.y * 16 + 16 - picture.height - originY;
     blit(canvas, picture, x, y);
   }
-  for (const layer of layers) blit(canvas, await image(layer.map.above), layer.dx * 16 - originX, layer.dy * 16 - originY);
+  for (const layer of layers) blit(canvas, layer.map === map ? own.above : await image(layer.map.above), layer.dx * 16 - originX, layer.dy * 16 - originY);
   for (const tile of outside) blit(canvas, borderAbove, tile.x, tile.y, { sx: tile.sx, sy: tile.sy, width: 16, height: 16 });
   return canvas;
 }

@@ -6,7 +6,7 @@ import { Translations } from "../modules/i18n/Translations.js";
 import { loadWorld, mapLabel, type World } from "../modules/campaign/world.js";
 import { paths } from "../shared/paths.js";
 
-/** Um jeito de conseguir um Pokémon ou item no trecho jogável do bot (Pallet Town até Cerulean City). */
+/** Um jeito de conseguir um Pokémon ou item no trecho jogável do bot (Pallet Town até Vermilion City). */
 export interface Source {
   map: string;
   label: string;

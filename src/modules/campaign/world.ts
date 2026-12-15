@@ -35,6 +35,8 @@ export interface WorldMap {
   bgs: { type: string; x: number; y: number; script: string | null; item?: string; flag?: string; facing?: string }[];
   cells: number[];
   encounters: { land?: EncounterTable; water?: EncounterTable } | null;
+  /** Blocos trocados por setmetatile: imagens 16x16 e o bloco (sem colisão). */
+  metatiles?: Record<string, { below: string; above: string; cell: number }>;
 }
 
 export interface EncounterTable {
@@ -132,6 +134,17 @@ export function cellAt(map: WorldMap, x: number, y: number): number | undefined 
   return map.cells[y * map.width + x];
 }
 
+/** Bloco trocado por setmetatile neste mapa: posição "x,y" -> metatile e colisão. */
+export type TileOverrides = Record<string, { metatile: string; collision: number }>;
+
+/** O bloco como está agora: o do mapa ou o que um script colocou (setmetatile) com a colisão pedida. */
+export function liveCell(map: WorldMap, tiles: TileOverrides | undefined, x: number, y: number): number | undefined {
+  const override = tiles?.[x + "," + y];
+  const swapped = override ? map.metatiles?.[override.metatile] : undefined;
+  if (!override || !swapped) return cellAt(map, x, y);
+  return (swapped.cell & ~(0x3 << 12)) | ((override.collision & 0x3) << 12);
+}
+
 /** Nomes dos lugares como aparecem na tela (lugares ficam em inglês, como no glossário). */
 export const MAP_LABELS: Record<string, string> = {
   MAP_PALLET_TOWN: "Pallet Town",
@@ -185,12 +198,64 @@ export const MAP_LABELS: Record<string, string> = {
   MAP_ROUTE25_SEA_COTTAGE: "Sea Cottage (casa do Bill)",
   MAP_ROUTE5: "Route 5",
   MAP_ROUTE9: "Route 9",
-  MAP_DIGLETTS_CAVE_NORTH_ENTRANCE: "Diglett's Cave",
+  MAP_DIGLETTS_CAVE_NORTH_ENTRANCE: "Diglett's Cave (lado da Route 2)",
   MAP_ROUTE21_NORTH: "Route 21",
   MAP_ROUTE23: "Route 23",
   MAP_VIRIDIAN_CITY_GYM: "Ginásio de Viridian",
   MAP_ROUTE22_NORTH_ENTRANCE: "Portão da Liga Pokémon",
   MAP_VIRIDIAN_CITY_POKEMON_CENTER_2F: "Centro Pokémon (2º andar)",
+  MAP_ROUTE5_SOUTH_ENTRANCE: "Portão da Route 5",
+  MAP_ROUTE5_POKEMON_DAY_CARE: "Day-Care Pokémon",
+  MAP_UNDERGROUND_PATH_NORTH_ENTRANCE: "Underground Path (entrada norte)",
+  MAP_UNDERGROUND_PATH_NORTH_SOUTH_TUNNEL: "Underground Path",
+  MAP_UNDERGROUND_PATH_SOUTH_ENTRANCE: "Underground Path (entrada sul)",
+  MAP_ROUTE6: "Route 6",
+  MAP_ROUTE6_NORTH_ENTRANCE: "Portão da Route 6",
+  MAP_VERMILION_CITY: "Vermilion City",
+  MAP_VERMILION_CITY_POKEMON_CENTER_1F: "Centro Pokémon de Vermilion",
+  MAP_VERMILION_CITY_POKEMON_CENTER_2F: "Centro Pokémon (2º andar)",
+  MAP_VERMILION_CITY_MART: "Poké Mart de Vermilion",
+  MAP_VERMILION_CITY_POKEMON_FAN_CLUB: "Fã-Clube Pokémon",
+  MAP_VERMILION_CITY_HOUSE1: "Casa do Fishing Guru",
+  MAP_VERMILION_CITY_HOUSE2: "Casa da troca do Farfetch'd",
+  MAP_VERMILION_CITY_HOUSE3: "Casa do Pidgey carteiro",
+  MAP_VERMILION_CITY_GYM: "Ginásio de Vermilion",
+  MAP_SSANNE_EXTERIOR: "S.S. Anne",
+  MAP_SSANNE_1F_CORRIDOR: "S.S. Anne (1º andar)",
+  MAP_SSANNE_1F_ROOM1: "S.S. Anne (cabine 1)",
+  MAP_SSANNE_1F_ROOM2: "S.S. Anne (cabine 2)",
+  MAP_SSANNE_1F_ROOM3: "S.S. Anne (cabine 3)",
+  MAP_SSANNE_1F_ROOM4: "S.S. Anne (cabine 4)",
+  MAP_SSANNE_1F_ROOM5: "S.S. Anne (cabine 5)",
+  MAP_SSANNE_1F_ROOM6: "S.S. Anne (cabine 6)",
+  MAP_SSANNE_1F_ROOM7: "S.S. Anne (cabine 7)",
+  MAP_SSANNE_2F_CORRIDOR: "S.S. Anne (2º andar)",
+  MAP_SSANNE_2F_ROOM1: "S.S. Anne (cabine 2F-1)",
+  MAP_SSANNE_2F_ROOM2: "S.S. Anne (cabine 2F-2)",
+  MAP_SSANNE_2F_ROOM3: "S.S. Anne (cabine 2F-3)",
+  MAP_SSANNE_2F_ROOM4: "S.S. Anne (cabine 2F-4)",
+  MAP_SSANNE_2F_ROOM5: "S.S. Anne (cabine 2F-5)",
+  MAP_SSANNE_2F_ROOM6: "S.S. Anne (cabine 2F-6)",
+  MAP_SSANNE_3F_CORRIDOR: "S.S. Anne (3º andar)",
+  MAP_SSANNE_B1F_CORRIDOR: "S.S. Anne (porão)",
+  MAP_SSANNE_B1F_ROOM1: "S.S. Anne (cabine B1F-1)",
+  MAP_SSANNE_B1F_ROOM2: "S.S. Anne (cabine B1F-2)",
+  MAP_SSANNE_B1F_ROOM3: "S.S. Anne (cabine B1F-3)",
+  MAP_SSANNE_B1F_ROOM4: "S.S. Anne (cabine B1F-4)",
+  MAP_SSANNE_B1F_ROOM5: "S.S. Anne (cabine B1F-5)",
+  MAP_SSANNE_DECK: "S.S. Anne (convés)",
+  MAP_SSANNE_KITCHEN: "S.S. Anne (cozinha)",
+  MAP_SSANNE_CAPTAINS_OFFICE: "S.S. Anne (cabine do Capitão)",
+  MAP_ROUTE11: "Route 11",
+  MAP_ROUTE11_EAST_ENTRANCE_1F: "Portão da Route 11",
+  MAP_ROUTE11_EAST_ENTRANCE_2F: "Portão da Route 11 (2º andar)",
+  MAP_DIGLETTS_CAVE_B1F: "Diglett's Cave (túnel)",
+  MAP_DIGLETTS_CAVE_SOUTH_ENTRANCE: "Diglett's Cave (lado da Route 11)",
+  MAP_ROUTE12: "Route 12",
+  MAP_ROUTE7: "Route 7",
+  MAP_ROUTE8: "Route 8",
+  MAP_SAFFRON_CITY: "Saffron City",
+  MAP_UNDERGROUND_PATH_EAST_WEST_TUNNEL: "Underground Path (leste-oeste)",
 };
 
 /** Escada de caverna entre andares (Mt. Moon 1F, B1F, B2F): para cima ou para baixo, pelo nome do mapa (1F = 1, B1F = -1). */

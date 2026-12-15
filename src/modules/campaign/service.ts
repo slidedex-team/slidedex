@@ -10,12 +10,14 @@ import type { Container } from "../../core/container.js";
 import { customId } from "../../core/interactions/types.js";
 import type { TrainerRow } from "../../db/schema.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
+import { gainExperience } from "../../domain/pokemon/experience.js";
+import { healed, maxPp, PARTY_SIZE } from "../trainers/TrainerService.js";
 import { RIVAL_NAME } from "../battle/npcBattle.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
 import { mapEntry, menuRoutes, settle, stepMs, type Route } from "./engine.js";
 import { cameraFor, composeOverworld, onScreen, renderOverworld, type MapLabel } from "./render.js";
 import { isHmMove } from "../../domain/evolution/index.js";
-import { formatText, snapshot, type ScriptHost } from "./script.js";
+import { formatText, moveId, snapshot, type ScriptHost } from "./script.js";
 import { newGame, upgradeState, type CampaignState, type SceneFrame } from "./state.js";
 import { needsForget, tutorCheck } from "./tutor.js";
 import { loadWorld, mapLabel } from "./world.js";
@@ -108,13 +110,41 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
     },
     spendMoney: (amount) => container.trainers.spend(userId, amount),
     async party() {
-      return (await container.pokemon.party(userId)).map((owned) => ({ id: owned.id, dex: owned.data.species, level: owned.data.level }));
+      return (await container.pokemon.party(userId)).map((owned) => ({ id: owned.id, dex: owned.data.species, level: owned.data.level, name: pokemonName(container, owned.data), moves: owned.data.moves.map((slot) => slot.move), fainted: owned.data.hp === 0 }));
     },
+    moveName: (constant) => data.move(moveId(constant))?.displayName ?? moveId(constant),
     async tradeMon(pokemonId, dex, nickname) {
       const owned = await container.pokemon.findById(pokemonId);
       if (!owned) return;
       const pokemon = createPokemon(data, { species: dex, level: owned.data.level, versionGroup: "firered-leafgreen", otId: 0x0f0f0f0f, shiny: "roll", ball: "poke-ball", metLocation: "Troca", heldItem: null });
       await container.pokemon.update(pokemonId, { ...pokemon, nickname });
+    },
+    daycare: {
+      async deposit(pokemonId) {
+        const party = await container.pokemon.party(userId);
+        if (party.length > 1 && party.some((owned) => owned.id === pokemonId)) await container.pokemon.setPartyOrder(userId, party.map((owned) => owned.id).filter((id) => id !== pokemonId));
+      },
+      async growth(pokemonId, experience) {
+        const owned = await container.pokemon.findById(pokemonId);
+        if (!owned || owned.ownerId !== userId) return undefined;
+        return { dex: owned.data.species, name: pokemonName(container, owned.data), levels: gainExperience(data, owned.data, experience).levelsGained };
+      },
+      async withdraw(pokemonId, experience) {
+        const owned = await container.pokemon.findById(pokemonId);
+        if (!owned || owned.ownerId !== userId) return undefined;
+        const gain = gainExperience(data, owned.data, experience);
+        // daycare.c: cada golpe novo entra no lugar do mais antigo quando já tem quatro
+        const moves = [...gain.pokemon.moves];
+        for (const move of gain.newMoves) {
+          if (moves.length >= 4) moves.shift();
+          moves.push({ move, pp: maxPp(data, move, 0), ppUps: 0 });
+        }
+        // no PC o Pokémon não guarda HP nem status: volta curado
+        await container.pokemon.update(pokemonId, healed(data, { ...gain.pokemon, moves }));
+        const party = await container.pokemon.party(userId);
+        if (party.length < PARTY_SIZE) await container.pokemon.setPartyOrder(userId, [...party.map((member) => member.id), pokemonId]);
+        return owned.data.species;
+      },
     },
     log: (message) => container.logger?.warn(message),
   };
@@ -426,6 +456,9 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
       case "tutor":
         await tutorControls(session, card, pause.move, pause.pokemonId);
         break;
+      case "party":
+        await partyPickControls(session, card);
+        break;
     }
     return v2(card, files);
   }
@@ -515,7 +548,7 @@ async function pcState(session: Session, view: PcView = {}) {
   const { container, userId } = session;
   const party = await container.game.party(userId);
   const all = await container.pokemon.page(userId, 0, 1000);
-  const boxed = all.items.filter((owned) => owned.partySlot === null);
+  const boxed = all.items.filter((owned) => owned.partySlot === null && owned.id !== session.state.daycare?.pokemonId);
   const boxes = Math.max(1, Math.ceil(boxed.length / PC_BOX_SIZE));
   const inParty = view.pick === undefined ? -1 : party.findIndex((owned) => owned.id === view.pick);
   const inBox = view.pick === undefined ? -1 : boxed.findIndex((owned) => owned.id === view.pick);
@@ -902,6 +935,32 @@ async function tutorControls(session: Session, card: ContainerBuilder, move: str
     ),
   );
   card.addActionRowComponents(row(button(userId, "Desistir", ["tutno"])));
+}
+
+/** ChooseSendDaycareMon: a tela da equipe para escolher quem fica na Day-Care. */
+async function partyPickControls(session: Session, card: ContainerBuilder): Promise<void> {
+  const { container, userId } = session;
+  const party = await container.game.party(userId);
+  card.addTextDisplayComponents(text("Qual Pokémon vai ficar na **Day-Care**?"));
+  card.addActionRowComponents(
+    row(
+      new StringSelectMenuBuilder()
+        .setCustomId(customId(PREFIX, userId, "pick"))
+        .setPlaceholder("Escolha um Pokémon da equipe")
+        .addOptions(
+          party.map((owned, index) => {
+            const emoji = componentEmoji(container.emojis.pokemon(owned.data.species));
+            return {
+              label: (pokemonName(container, owned.data) + " Nv. " + owned.data.level).slice(0, 100),
+              value: String(index),
+              ...(owned.data.hp === 0 ? { description: "Desmaiado" } : {}),
+              ...(emoji ? { emoji } : {}),
+            };
+          }),
+        ),
+    ),
+  );
+  card.addActionRowComponents(row(button(userId, "Desistir", ["pick", PARTY_SIZE])));
 }
 
 export { formatText };

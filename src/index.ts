@@ -61,6 +61,8 @@ async function main() {
     spriteRenderer: new SpriteRenderer({ scale: 3 }),
   };
 
+  container.game.daycare = async (userId) => (await container.campaigns.get(userId))?.state.daycare?.pokemonId;
+
   // o perfil para o site (nome e servidores) precisa do bot conectado
   let markReady: (client: SlideDexClient) => void = () => {};
   const ready = new Promise<SlideDexClient>((resolve) => (markReady = resolve));

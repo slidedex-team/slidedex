@@ -47,7 +47,7 @@ test("site: páginas, imagens, mapa, situações dos personagens e progresso de 
 
   const region = site.maps.views.find((view) => view.id === "kanto")!;
   const playable = region.areas.filter((area) => !area.soon).map((area) => area.label);
-  assert.deepEqual(playable.sort(), ["Cerulean City", "Pallet Town", "Pewter City", "Route 1", "Route 2", "Route 22", "Route 24", "Route 25", "Route 3", "Route 4", "Viridian City"]);
+  assert.deepEqual(playable.sort(), ["Cerulean City", "Pallet Town", "Pewter City", "Route 1", "Route 11", "Route 2", "Route 22", "Route 24", "Route 25", "Route 3", "Route 4", "Route 5", "Route 6", "Vermilion City", "Viridian City"]);
   const lab = region.markers.find((marker) => marker.title === "Entrada: Laboratório do Prof. Oak");
   assert.equal(lab?.go?.view, "MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB");
   assert.ok(region.markers.some((marker) => marker.title === "Entrada: Ginásio de Viridian" && marker.soon));

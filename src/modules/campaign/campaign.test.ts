@@ -36,7 +36,7 @@ function fakeHost() {
     female: false,
     itemName: (constant) => constant.replace(/^ITEM_/, ""),
     speciesDex: (constant) => ({ SPECIES_BULBASAUR: 1, SPECIES_CHARMANDER: 4, SPECIES_SQUIRTLE: 7, SPECIES_PIDGEY: 16, SPECIES_RATTATA: 19 })[constant],
-    speciesName: (dex) => ({ 1: "Bulbasaur", 4: "Charmander", 7: "Squirtle" })[dex] ?? "?",
+    speciesName: (dex) => ({ 1: "Bulbasaur", 4: "Charmander", 7: "Squirtle", 16: "Pidgey" })[dex] ?? "?",
     async addItem(constant, quantity) {
       bag.set(constant, (bag.get(constant) ?? 0) + quantity);
       return true;
@@ -475,4 +475,110 @@ test("campanha: Misty dá a Cascade Badge e a TM03, e o Centro de Cerulean vira 
   assert.equal(host.state.respawn, "HEAL_LOCATION_CERULEAN_CITY");
   assert.equal(bag.get("ITEM_TM03"), 1);
   assert.match(texts(host), /Cascade Badge/);
+});
+
+test("campanha: da Route 5 pelo Underground Path até a Route 6 e Vermilion City", async () => {
+  const { host } = await start();
+  await mapEntry.enterMap(host, "MAP_ROUTE5", 27, 0, "down");
+  await settle(host);
+  await travel(host, /Entrar: Underground Path/, () => host.state.map === "MAP_UNDERGROUND_PATH_NORTH_ENTRANCE");
+  await go(host, /Sair para Underground Path/);
+  assert.equal(host.state.map, "MAP_UNDERGROUND_PATH_NORTH_SOUTH_TUNNEL");
+  await go(host, /entrada sul/);
+  assert.equal(host.state.map, "MAP_UNDERGROUND_PATH_SOUTH_ENTRANCE");
+  await go(host, /Route 6/);
+  assert.equal(host.state.map, "MAP_ROUTE6");
+  await travel(host, /Vermilion City/, () => host.state.map === "MAP_VERMILION_CITY");
+  texts(host);
+  const labels = reachable(host).map((route) => route.destination.label);
+  assert.ok(labels.includes("Entrar: Centro Pokémon de Vermilion") && labels.includes("Entrar: S.S. Anne"));
+  // o ginásio fica atrás da árvore do Cut
+  assert.ok(labels.includes("Ver: Arvorezinha") && !labels.some((label) => /Ginásio de Vermilion/.test(label)));
+});
+
+test("campanha: a Day-Care da Route 5 guarda o Pokémon, conta os passos e cobra para devolver", async () => {
+  const { host, party } = await start();
+  party.push({ dex: 4, level: 30 }, { dex: 16, level: 10 });
+  let money = 3000;
+  const deposited: number[] = [];
+  const withdrawn: [number, number][] = [];
+  host.money = async () => money;
+  host.spendMoney = async (amount) => {
+    money -= amount;
+    return true;
+  };
+  host.daycare = {
+    async deposit(id) {
+      deposited.push(id);
+    },
+    growth: async (_id, experience) => ({ dex: 16, name: "Pidgey", levels: Math.floor(experience / 100) }),
+    async withdraw(id, experience) {
+      withdrawn.push([id, experience]);
+      return 16;
+    },
+  };
+  await mapEntry.enterMap(host, "MAP_ROUTE5_POKEMON_DAY_CARE", 4, 6, "up");
+  await settle(host);
+  await go(host, /Falar com/);
+  assert.match(texts(host), /Day-Care/);
+  await answerScript(host, 1, mapEntry);
+  assert.deepEqual(pauseOf(host), { kind: "party", purpose: "daycare" });
+  host.state.vars.VAR_0x8004 = 1;
+  await resumeScript(host);
+  assert.match(texts(host), /cuidar do seu Pidgey/);
+  assert.deepEqual(deposited, [2]);
+  assert.deepEqual(host.state.daycare, { pokemonId: 2, steps: 0 });
+
+  await go(host, /Sair para Route 5/);
+  assert.ok(host.state.daycare!.steps > 0, "cada passo conta");
+  await mapEntry.enterMap(host, "MAP_ROUTE5_POKEMON_DAY_CARE", 4, 6, "up");
+  await settle(host);
+  host.state.daycare!.steps = 250;
+  await go(host, /Falar com/);
+  const owe = texts(host);
+  assert.match(owe, /cresceu 2/);
+  assert.match(owe, /₽300/);
+  await answerScript(host, 1, mapEntry);
+  // o passo até o balcão também conta
+  assert.deepEqual(withdrawn.map(([id]) => id), [2]);
+  assert.ok(withdrawn[0]![1] >= 250);
+  assert.equal(money, 2700);
+  assert.equal(host.state.daycare, undefined);
+  assert.match(texts(host), /de volta/);
+});
+
+test("campanha: no Ginásio de Vermilion as lixeiras abrem as travas e o Lt. Surge dá a Thunder Badge e o TM34", async () => {
+  const { host, bag } = await start();
+  await mapEntry.enterMap(host, "MAP_VERMILION_CITY_GYM", 5, 18, "up");
+  await settle(host);
+  assert.ok(!reachable(host).some((route) => /Lt\. Surge/.test(route.destination.label)), "as travas elétricas fecham o caminho");
+  const can = (variable: string) => new RegExp("^Lixeira " + host.state.vars[variable] + "$");
+  await travel(host, can("VAR_TEMP_0"), () => Object.keys(host.state.session.tiles ?? {}).length > 0);
+  assert.match(texts(host), /primeira trava/);
+  await travel(host, can("VAR_TEMP_1"), () => host.state.flags.includes("FLAG_FOUND_BOTH_VERMILION_GYM_SWITCHES"));
+  assert.match(texts(host), /porta automática abriu/);
+  await travel(host, /Lt\. Surge/, () => pauseOf(host)?.kind === "battle" && (pauseOf(host) as { trainer: string }).trainer === "TRAINER_LEADER_LT_SURGE");
+  texts(host);
+  await resumeScript(host);
+  assert.ok(host.state.flags.includes("FLAG_BADGE03_GET"));
+  assert.equal(bag.get("ITEM_TM34"), 1);
+  assert.match(texts(host), /Thunder Badge/);
+});
+
+test("campanha: o Capitão do S.S. Anne dá o HM01 e o navio zarpa quando o jogador desce", async () => {
+  const { host, bag } = await start();
+  host.state.flags.push("FLAG_GOT_SS_TICKET");
+  await mapEntry.enterMap(host, "MAP_SSANNE_2F_CORRIDOR", 2, 3, "down");
+  await settle(host);
+  await travel(host, /Cabine do Capitão/, () => host.state.map === "MAP_SSANNE_CAPTAINS_OFFICE");
+  assert.ok(host.state.flags.includes("FLAG_TRAINER_RIVAL_SS_ANNE_CHARMANDER") || host.state.flags.some((flag) => /RIVAL_SS_ANNE/.test(flag)));
+  texts(host);
+  await go(host, /Capitão/);
+  assert.equal(bag.get("ITEM_HM01"), 1);
+  assert.match(texts(host), /HM01/);
+  await go(host, /Sair para o corredor/);
+  await go(host, /Descer/);
+  await go(host, /Sair do navio/);
+  assert.equal(host.state.map, "MAP_VERMILION_CITY");
+  assert.match(texts(host), /zarpou/);
 });

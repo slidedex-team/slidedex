@@ -17,6 +17,7 @@ import { currentHour, startBattleEvolution } from "../../modules/items/itemFlow.
 import { giveHeldItem, heldChangeNotice } from "../../modules/items/heldItems.js";
 import { cryptoRng } from "../../domain/pokemon/rng.js";
 import { pokemonName } from "../../modules/pokemon/presentPokemon.js";
+import { PARTY_SIZE } from "../../modules/trainers/TrainerService.js";
 
 const ephemeral = (payload: V2Payload) => ({ ...payload, flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral }) as const;
 const money = (value: number) => "₽" + value.toLocaleString("pt-BR");
@@ -301,6 +302,14 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         await startScript(session.host, "SlideDex_EventScript_OaksPC", mapEntry);
         await settle(session.host);
         return present(session, interaction);
+      case "pick": {
+        if (state.script?.pause?.kind !== "party") return present(session, interaction);
+        const picked = interaction.isStringSelectMenu() ? Number(interaction.values[0]) : Number(rest[0]);
+        state.vars.VAR_0x8004 = Number.isInteger(picked) && picked >= 0 && picked < PARTY_SIZE ? picked : PARTY_SIZE;
+        state.frames = [];
+        await resumeScript(session.host);
+        return present(session, interaction);
+      }
       case "tutsel":
       case "tutf":
       case "tutno":
@@ -436,7 +445,7 @@ async function pc(session: Session, interaction: ComponentInteraction, action: "
     return present(session, interaction, { notice: notices[result], pc: result === "deposited" ? { pick: owned.id } : { party: true } });
   }
   const result = await container.game.withdraw(userId, owned);
-  const notices = { added: "📤 " + name + " entrou na equipe.", "party-full": "Sua equipe já tem 6 Pokémon.", already: name + " já está na equipe." };
+  const notices = { added: "📤 " + name + " entrou na equipe.", "party-full": "Sua equipe já tem 6 Pokémon.", already: name + " já está na equipe.", daycare: name + " está na Day-Care da Route 5." };
   return present(session, interaction, { notice: notices[result], pc: result === "added" ? { party: true, pick: owned.id } : {} });
 }
 

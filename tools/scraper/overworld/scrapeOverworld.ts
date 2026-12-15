@@ -54,6 +54,54 @@ export const CAMPAIGN_MAPS = [
   "Route24",
   "Route25",
   "Route25_SeaCottage",
+  "Route5",
+  "Route5_SouthEntrance",
+  "Route5_PokemonDayCare",
+  "UndergroundPath_NorthEntrance",
+  "UndergroundPath_NorthSouthTunnel",
+  "UndergroundPath_SouthEntrance",
+  "Route6",
+  "Route6_NorthEntrance",
+  "VermilionCity",
+  "VermilionCity_PokemonCenter_1F",
+  "VermilionCity_Mart",
+  "VermilionCity_PokemonFanClub",
+  "VermilionCity_House1",
+  "VermilionCity_House2",
+  "VermilionCity_House3",
+  "VermilionCity_Gym",
+  "SSAnne_Exterior",
+  "SSAnne_1F_Corridor",
+  "SSAnne_1F_Room1",
+  "SSAnne_1F_Room2",
+  "SSAnne_1F_Room3",
+  "SSAnne_1F_Room4",
+  "SSAnne_1F_Room5",
+  "SSAnne_1F_Room6",
+  "SSAnne_1F_Room7",
+  "SSAnne_2F_Corridor",
+  "SSAnne_2F_Room1",
+  "SSAnne_2F_Room2",
+  "SSAnne_2F_Room3",
+  "SSAnne_2F_Room4",
+  "SSAnne_2F_Room5",
+  "SSAnne_2F_Room6",
+  "SSAnne_3F_Corridor",
+  "SSAnne_B1F_Corridor",
+  "SSAnne_B1F_Room1",
+  "SSAnne_B1F_Room2",
+  "SSAnne_B1F_Room3",
+  "SSAnne_B1F_Room4",
+  "SSAnne_B1F_Room5",
+  "SSAnne_Deck",
+  "SSAnne_Kitchen",
+  "SSAnne_CaptainsOffice",
+  "Route11",
+  "Route11_EastEntrance_1F",
+  "Route11_EastEntrance_2F",
+  "DiglettsCave_NorthEntrance",
+  "DiglettsCave_B1F",
+  "DiglettsCave_SouthEntrance",
 ];
 
 /** Gráficos de personagem que o bot desenha além dos NPCs dos mapas (o jogador). */
@@ -101,6 +149,8 @@ export interface OverworldMap {
    */
   cells: number[];
   encounters: OverworldEncounters | null;
+  /** Blocos que os scripts trocam com setmetatile (as barreiras do Ginásio de Vermilion): imagens 16x16 e o bloco sem colisão. */
+  metatiles?: Record<string, { below: string; above: string; cell: number }>;
 }
 
 export interface OverworldEncounters {
@@ -196,10 +246,10 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
   };
 
   /** Desenha uma grade de metatiles (o mapa ou o bloco de borda) nas camadas de baixo e de cima. */
-  const drawLayout = async (layout: (typeof layouts)[number], file: string, blocksWide: number, blocksHigh: number) => {
+  const drawLayout = async (layout: (typeof layouts)[number], file: string | Uint8Array, blocksWide: number, blocksHigh: number) => {
     const primary = await tileset(layout.primary_tileset);
     const secondary = await tileset(layout.secondary_tileset);
-    const blocks = await source.readBinary(file);
+    const blocks = typeof file === "string" ? await source.readBinary(file) : file;
     const blockView = new DataView(blocks.buffer, blocks.byteOffset, blocks.byteLength);
     const width = blocksWide * 16;
     const height = blocksHigh * 16;
@@ -371,7 +421,34 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
   }
   const compiled = await compileCampaignScripts(source, CAMPAIGN_MAPS, [...roots]);
   await writeCampaignScripts({ scripts: compiled.scripts, texts: compiled.texts, next: compiled.next });
-  console.log("Scripts: " + Object.keys(compiled.scripts).length + " rótulos, " + Object.keys(compiled.texts).length + " textos; sem definição: " + compiled.missing.join(", "));
+  console.log("Scripts: " + Object.keys(compiled.scripts).length + " rótulos, " + Object.keys(compiled.texts).length + " textos; sem definição: " + compiled.missing.filter((name) => !name.startsWith("METATILE_")).join(", "));
+
+  // setmetatile: cada bloco trocado pelos scripts do mapa, desenhado com o tileset do mapa
+  const metatileLabels = await source.read("include/constants/metatile_labels.h");
+  const metatileId = (name: string) => {
+    const match = new RegExp("#define " + name + "\\s+(0x[0-9a-fA-F]+|\\d+)").exec(metatileLabels);
+    return match ? Number(match[1]) : undefined;
+  };
+  for (const map of Object.values(maps)) {
+    const names = new Set<string>();
+    for (const [label, commands] of Object.entries(compiled.scripts)) {
+      if (!label.startsWith(map.name + "_")) continue;
+      for (const [op, , , metatile] of commands) if (op === "setmetatile" && metatile) names.add(metatile);
+    }
+    if (!names.size) continue;
+    const json = JSON.parse(await source.read("data/maps/" + map.name + "/map.json"));
+    const layout = layoutOf(json);
+    map.metatiles = {};
+    for (const name of names) {
+      const id = metatileId(name);
+      if (id === undefined) throw new Error("Metatile sem valor: " + name);
+      const block = new Uint8Array(2);
+      new DataView(block.buffer).setUint16(0, id, true);
+      const drawn = await drawLayout(layout, block, 1, 1);
+      const file = "maps/" + map.name + "-mt-" + name.replace(/^METATILE_/, "").toLowerCase();
+      map.metatiles[name] = { below: await writer.write(file + "-below.png", drawn.below), above: await writer.write(file + "-above.png", drawn.above), cell: drawn.cells[0]! };
+    }
+  }
 
   // Mapas vizinhos que ainda não são jogáveis: só a imagem, para a tela não ficar preta na divisa
   const scenery: Record<string, OverworldScenery> = {};

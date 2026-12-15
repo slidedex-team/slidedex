@@ -22,6 +22,9 @@ export function healed(data: GameData, pokemon: PokemonInstance): PokemonInstanc
 }
 
 export class TrainerService {
+  /** Pokémon que está na Day-Care da campanha (não pode voltar para a equipe pelo PC nem pelo .equipe). */
+  daycare: (userId: string) => Promise<number | undefined> = async () => undefined;
+
   constructor(
     private readonly data: GameData,
     private readonly trainers: TrainerRepository,
@@ -66,7 +69,8 @@ export class TrainerService {
     return party.length;
   }
 
-  async makeLead(userId: string, owned: OwnedPokemon): Promise<"moved" | "party-full"> {
+  async makeLead(userId: string, owned: OwnedPokemon): Promise<"moved" | "party-full" | "daycare"> {
+    if (owned.partySlot === null && (await this.daycare(userId)) === owned.id) return "daycare";
     const party = await this.pokemon.party(userId);
     const ids = party.map((member) => member.id).filter((id) => id !== owned.id);
     if (owned.partySlot === null && party.length >= PARTY_SIZE) return "party-full";
@@ -74,8 +78,9 @@ export class TrainerService {
     return "moved";
   }
 
-  async withdraw(userId: string, owned: OwnedPokemon): Promise<"added" | "party-full" | "already"> {
+  async withdraw(userId: string, owned: OwnedPokemon): Promise<"added" | "party-full" | "already" | "daycare"> {
     if (owned.partySlot !== null) return "already";
+    if ((await this.daycare(userId)) === owned.id) return "daycare";
     const party = await this.pokemon.party(userId);
     if (party.length >= PARTY_SIZE) return "party-full";
     await this.pokemon.setPartyOrder(userId, [...party.map((member) => member.id), owned.id]);

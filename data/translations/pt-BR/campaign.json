@@ -2554,5 +2554,1189 @@
   "CeruleanCity_Text_PeopleHereWereRobbed": {
     "en": "The people here were robbed.\\pIt's obvious that TEAM ROCKET is\\nbehind this most heinous crime!\\pEven our POLICE FORCE has\\ntrouble with the ROCKETS!",
     "pt": "As pessoas daqui foram roubadas.\\pÉ óbvio que a Team Rocket está por trás desse crime terrível!\\pAté a nossa polícia tem problemas com os Rockets!"
+  },
+  "DiglettsCave_SouthEntrance_Text_DiglettDugThisTunnel": {
+    "en": "Well, isn't this a surprise!\\nDIGLETT dug this long tunnel!\\pIt goes right to VIRIDIAN CITY,\\nthey tell me.",
+    "pt": "Ora, que surpresa! Um Diglett cavou este túnel enorme!\\pDizem que ele vai direto até Viridian City."
+  },
+  "DiglettsCave_NorthEntrance_RockTunnelPitchBlack": {
+    "en": "I went inside ROCK TUNNEL, but it's\\npitch-black and scary in there.\\pIf I could get a POKéMON to use\\nFLASH and light it up…",
+    "pt": "Eu entrei no Rock Tunnel, mas lá dentro é um breu e dá medo.\\pSe eu tivesse um Pokémon que usasse Flash para iluminar…"
+  },
+  "Route11_EastEntrance_2F_Text_RockTunnelGoodRouteToLavender": {
+    "en": "Let's see what the binoculars have\\nto show…\\pTo get to LAVENDER TOWN from\\nCERULEAN CITY…\\pROCK TUNNEL appears to be a good\\nroute to take.",
+    "pt": "Vamos ver o que dá para ver pelo binóculo…\\pPara chegar a Lavender Town saindo de Cerulean City…\\pO Rock Tunnel parece um bom caminho."
+  },
+  "Route11_EastEntrance_2F_Text_BigMonAsleepOnRoad": {
+    "en": "Let's see what the binoculars have\\nto show…\\pA big POKéMON is asleep on a road!",
+    "pt": "Vamos ver o que dá para ver pelo binóculo…\\pTem um Pokémon enorme dormindo no meio da estrada!"
+  },
+  "Route11_EastEntrance_2F_Text_WhatABreathtakingView": {
+    "en": "Let's see what the binoculars have\\nto show…\\pWhat a breathtaking view!",
+    "pt": "Vamos ver o que dá para ver pelo binóculo…\\pQue vista de tirar o fôlego!"
+  },
+  "Route11_EastEntrance_2F_Text_ExplainItemfinder": {
+    "en": "There are items on the ground that\\nmay be hidden from view.\\pUse the ITEMFINDER to detect any\\nhidden items close to you.\\pThe machine is a bit limited.\\nIt can't pinpoint item locations.\\pWhat it does is show the direction\\nwhere the item is.\\pUse it to get your bearings, then\\nsearch the suspect area by hand.",
+    "pt": "Tem itens no chão que podem estar escondidos.\\pUse o Itemfinder para detectar itens escondidos perto de você.\\pA máquina é meio limitada. Ela não mostra o lugar exato do item.\\pO que ela faz é mostrar a direção em que o item está.\\pUse para se orientar e depois procure na área com as próprias mãos."
+  },
+  "Route11_EastEntrance_2F_Text_ReceivedItemfinderFromAide": {
+    "en": "{PLAYER} received the {STR_VAR_2}\\nfrom the AIDE.",
+    "pt": "{PLAYER} recebeu o {STR_VAR_2} do Assistente."
+  },
+  "Route11_EastEntrance_2F_Text_GreatHereYouGo": {
+    "en": "Great! You have caught or owned\\n{STR_VAR_3} kinds of POKéMON!\\pCongratulations!\\nHere you go!",
+    "pt": "Ótimo! Você já pegou ou tem {STR_VAR_3} tipos de Pokémon!\\pParabéns! Aqui está!"
+  },
+  "Route11_EastEntrance_2F_Text_GiveItemfinderIfCaught30": {
+    "en": "Hi! Remember me?\\nI'm one of PROF. OAK's AIDES.\\pIf your POKéDEX has complete data\\non {STR_VAR_1} species, I'm supposed to\\lgive you a reward.\\pPROF. OAK entrusted me with the\\n{STR_VAR_2} for you.\\pSo, {PLAYER}, let me ask you.\\pHave you gathered data on at least\\n{STR_VAR_1} kinds of POKéMON?",
+    "pt": "Oi! Lembra de mim? Sou um dos assistentes do Prof. Oak.\\pSe a sua Pokédex tiver dados completos de {STR_VAR_1} espécies, eu devo te dar uma recompensa.\\pO Prof. Oak me confiou o {STR_VAR_2} para você.\\pEntão, {PLAYER}, deixa eu perguntar.\\pVocê já reuniu dados de pelo menos {STR_VAR_1} tipos de Pokémon?"
+  },
+  "Route11_EastEntrance_1F_Text_RockTunnelToReachLavender": {
+    "en": "If you're aiming to reach LAVENDER\\nTOWN, take ROCK TUNNEL.\\pYou can get to ROCK TUNNEL from\\nCERULEAN CITY.",
+    "pt": "Se você quer chegar a Lavender Town, vá pelo Rock Tunnel.\\pDá para chegar ao Rock Tunnel saindo de Cerulean City."
+  },
+  "Route11_EastEntrance_1F_Text_ManInLavenderRatesNames": {
+    "en": "Don't you think it's hard to think\\nup good names for POKéMON?\\pEspecially if you've caught a\\nwhole bunch?\\pIn LAVENDER TOWN, there's a man\\nwho rates POKéMON nicknames.\\pHe can even help you rename your\\nPOKéMON, too.",
+    "pt": "Não acha difícil pensar em bons nomes para Pokémon?\\pAinda mais quando você pegou um monte?\\pEm Lavender Town tem um homem que avalia apelidos de Pokémon.\\pEle até te ajuda a renomear os seus Pokémon."
+  },
+  "Route11_Text_DiglettsCave": {
+    "en": "DIGLETT'S CAVE",
+    "pt": "Diglett's Cave"
+  },
+  "Route11_Text_BerniePostBattle": {
+    "en": "Well, better get back to work.",
+    "pt": "Bom, melhor voltar ao trabalho."
+  },
+  "Route11_Text_BernieDefeat": {
+    "en": "Whoa!\\nYou spark plug!",
+    "pt": "Uau! Você é uma faísca!"
+  },
+  "Route11_Text_BernieRematchIntro": {
+    "en": "Keep your eyes out for live wires!",
+    "pt": "Fique de olho nos fios desencapados!"
+  },
+  "Route11_Text_BernieIntro": {
+    "en": "Watch out for live wires!",
+    "pt": "Cuidado com os fios desencapados!"
+  },
+  "Route11_Text_DirkPostBattle": {
+    "en": "You were just lucky, that's all.",
+    "pt": "Você só teve sorte, mais nada."
+  },
+  "Route11_Text_DirkDefeat": {
+    "en": "My first loss!",
+    "pt": "Minha primeira derrota!"
+  },
+  "Route11_Text_DirkRematchIntro": {
+    "en": "Fwahaha!\\nI have never lost!\\p…And if I did, I've forgotten all\\nabout it!",
+    "pt": "Fuahaha! Eu nunca perdi!\\p…E se perdi, já esqueci!"
+  },
+  "Route11_Text_DirkIntro": {
+    "en": "Fwahaha!\\nI have never lost!",
+    "pt": "Fuahaha! Eu nunca perdi!"
+  },
+  "Route11_Text_YasuPostBattle": {
+    "en": "There's a fat POKéMON that comes\\ndown from the mountains.\\pI bet it'd be strong if you can\\ncatch it.",
+    "pt": "Tem um Pokémon gordão que desce das montanhas.\\pAposto que ele seria forte se você conseguisse pegá-lo."
+  },
+  "Route11_Text_YasuDefeat": {
+    "en": "Darn!\\nMy POKéMON need to be stronger!",
+    "pt": "Droga! Meus Pokémon precisam ficar mais fortes!"
+  },
+  "Route11_Text_YasuRematchIntro": {
+    "en": "I'm the best in my class.\\nI train every morning and night!",
+    "pt": "Sou o melhor da minha turma. Treino toda manhã e toda noite!"
+  },
+  "Route11_Text_YasuIntro": {
+    "en": "I'm the best in my class.\\nI train every morning.",
+    "pt": "Sou o melhor da minha turma. Treino toda manhã."
+  },
+  "Route11_Text_BraxtonPostBattle": {
+    "en": "Spread the word to save energy!",
+    "pt": "Espalhe a ideia: economize energia!"
+  },
+  "Route11_Text_BraxtonDefeat": {
+    "en": "That was electric!",
+    "pt": "Essa foi eletrizante!"
+  },
+  "Route11_Text_BraxtonRematchIntro": {
+    "en": "Hi, there!\\pBut be careful!\\nI'm still laying down some cables!",
+    "pt": "Oi!\\pMas cuidado! Ainda estou passando uns cabos!"
+  },
+  "Route11_Text_BraxtonIntro": {
+    "en": "Careful!\\nI'm laying down some cables!",
+    "pt": "Cuidado! Estou passando uns cabos!"
+  },
+  "Route11_Text_DarianPostBattle": {
+    "en": "I was unlucky, as always.",
+    "pt": "Fui azarado, como sempre."
+  },
+  "Route11_Text_DarianDefeat": {
+    "en": "I saw this coming…",
+    "pt": "Eu já esperava por isso…"
+  },
+  "Route11_Text_DarianRematchIntro": {
+    "en": "I have never won before…\\pPerhaps I am destined to remain\\nthat way…",
+    "pt": "Eu nunca ganhei antes…\\pTalvez eu esteja destinado a continuar assim…"
+  },
+  "Route11_Text_DarianIntro": {
+    "en": "I have never won before…",
+    "pt": "Eu nunca ganhei antes…"
+  },
+  "Route11_Text_JasperPostBattle": {
+    "en": "You can't be a coward in the world\\nof POKéMON!",
+    "pt": "Não dá para ser covarde no mundo dos Pokémon!"
+  },
+  "Route11_Text_JasperDefeat": {
+    "en": "I had a chance!",
+    "pt": "Eu tinha uma chance!"
+  },
+  "Route11_Text_JasperRematchIntro": {
+    "en": "Competing is the ultimate thrill.\\nI still can't get enough!",
+    "pt": "Competir é a maior emoção que existe. Ainda não me cansei!"
+  },
+  "Route11_Text_JasperIntro": {
+    "en": "Competition!\\nI can't get enough!",
+    "pt": "Competição! Não me canso disso!"
+  },
+  "Route11_Text_DavePostBattle": {
+    "en": "Tch…\\nI better go find stronger ones!",
+    "pt": "Tsc… Melhor eu ir atrás de Pokémon mais fortes!"
+  },
+  "Route11_Text_DaveDefeat": {
+    "en": "Bye-bye!\\nThank you, and good-bye!",
+    "pt": "Tchau, tchau! Obrigado e até logo!"
+  },
+  "Route11_Text_DaveRematchIntro": {
+    "en": "I raised my POKéMON carefully.\\nThey should be ready by now.\\lThis time, they should win, too.",
+    "pt": "Criei meus Pokémon com cuidado. Eles já devem estar prontos.\\lDesta vez eles também devem ganhar."
+  },
+  "Route11_Text_DaveIntro": {
+    "en": "I raised my POKéMON carefully.\\nThey should be ready by now!",
+    "pt": "Criei meus Pokémon com cuidado. Eles já devem estar prontos!"
+  },
+  "Route11_Text_DillonPostBattle": {
+    "en": "What now?\\nLeave me alone!",
+    "pt": "E agora? Me deixe em paz!"
+  },
+  "Route11_Text_DillonDefeat": {
+    "en": "My POKéMON couldn't win…\\nHaven't they grown enough?",
+    "pt": "Meus Pokémon não conseguiram ganhar… Será que ainda não cresceram o bastante?"
+  },
+  "Route11_Text_DillonRematchIntro": {
+    "en": "I became a TRAINER a while ago.\\nBut, I think I can win.",
+    "pt": "Virei Treinador faz um tempo. Mas acho que consigo ganhar."
+  },
+  "Route11_Text_DillonIntro": {
+    "en": "I just became a TRAINER.\\nBut, I think I can win.",
+    "pt": "Acabei de virar Treinador. Mas acho que consigo ganhar."
+  },
+  "Route11_Text_HugoPostBattle": {
+    "en": "POKéMON is life!\\nAnd to live is to play games!",
+    "pt": "Pokémon é vida! E viver é jogar!"
+  },
+  "Route11_Text_HugoDefeat": {
+    "en": "Atcha!\\nDidn't go my way!",
+    "pt": "Ai! Não saiu como eu queria!"
+  },
+  "Route11_Text_HugoRematchIntro": {
+    "en": "Win, lose, or draw!\\nNow for our rematch!",
+    "pt": "Ganhar, perder ou empatar! Agora é a revanche!"
+  },
+  "Route11_Text_HugoIntro": {
+    "en": "Win, lose, or draw!",
+    "pt": "Ganhar, perder ou empatar!"
+  },
+  "Route11_Text_EddiePostBattle": {
+    "en": "I did my best.\\nI have no regrets.",
+    "pt": "Fiz o meu melhor. Não me arrependo de nada."
+  },
+  "Route11_Text_EddieDefeat": {
+    "en": "Huh?\\nThat's not right!",
+    "pt": "Hã? Isso não está certo!"
+  },
+  "Route11_Text_EddieRematchIntro": {
+    "en": "You know, right?\\nLet's go, but don't cheat!",
+    "pt": "Você sabe, né? Vamos lá, mas sem trapacear!"
+  },
+  "Route11_Text_EddieIntro": {
+    "en": "Let's go, but don't cheat!",
+    "pt": "Vamos lá, mas sem trapacear!"
+  },
+  "SSAnne_CaptainsOffice_Text_YuckShouldntHaveLooked": {
+    "en": "Yuck!\\nShouldn't have looked!",
+    "pt": "Eca! Não devia ter olhado!"
+  },
+  "SSAnne_CaptainsOffice_Text_HowToConquerSeasickness": {
+    "en": "How to Conquer Seasickness…\\nThe CAPTAIN's reading this!",
+    "pt": "Como Vencer o Enjoo no Mar… O Capitão está lendo isto!"
+  },
+  "SSAnne_CaptainsOffice_Text_ExplainCut": {
+    "en": "Using CUT, you can chop down\\nsmall trees.\\pWhy not try it with the trees\\naround VERMILION CITY?",
+    "pt": "Com o Cut você consegue cortar árvores pequenas.\\pPor que não testa nas árvores em volta de Vermilion City?"
+  },
+  "SSAnne_CaptainsOffice_Text_ObtainedHM01FromCaptain": {
+    "en": "{PLAYER} obtained HM01\\nfrom the CAPTAIN!",
+    "pt": "{PLAYER} recebeu o HM01 do Capitão!"
+  },
+  "SSAnne_CaptainsOffice_Text_ThankYouHaveHMForCut": {
+    "en": "CAPTAIN: Whew! Thank you!\\nI'm feeling much better now.\\pYou want to see my hidden CUT\\ntechnique?\\pI could show you my prized CUT\\ntechnique if I weren't so ill…\\pI know! You can have this!\\nThis HIDDEN MACHINE!\\pTeach CUT to your POKéMON, and\\nyou can see it CUT anytime!",
+    "pt": "Capitão: Ufa! Obrigado! Já estou me sentindo bem melhor.\\pQuer ver a minha técnica secreta de Cut?\\pEu te mostraria a minha preciosa técnica de Cut se não estivesse tão mal…\\pJá sei! Fique com isto! Esta HIDDEN MACHINE!\\pEnsine Cut ao seu Pokémon e você vai poder vê-lo usar Cut quando quiser!"
+  },
+  "SSAnne_CaptainsOffice_Text_RubbedCaptainsBack": {
+    "en": "{PLAYER} rubbed the CAPTAIN's\\nback!\\pRub-rub…\\nRub-rub…",
+    "pt": "{PLAYER} esfregou as costas do Capitão!\\pEsfrega, esfrega… Esfrega, esfrega…"
+  },
+  "SSAnne_CaptainsOffice_Text_CaptainIFeelSeasick": {
+    "en": "CAPTAIN: Ooargh…\\nI feel hideous…\\lUrrp! Seasick…",
+    "pt": "Capitão: Uuurgh… Estou péssimo…\\lUrp! Enjoo…"
+  },
+  "SSAnne_CaptainsOffice_Text_SSAnneWillSetSailSoon": {
+    "en": "CAPTAIN: …Whew!\\pNow that I'm not sick anymore,\\nI guess it's time.\\pThe S.S. ANNE will set sail soon!\\pFarewell, until our return to\\nVERMILION CITY!",
+    "pt": "Capitão: …Ufa!\\pAgora que não estou mais enjoado, acho que chegou a hora.\\pO S.S. Anne vai zarpar em breve!\\pAdeus, até a nossa volta a Vermilion City!"
+  },
+  "SSAnne_Kitchen_Text_OnlyGetToPeelOnions": {
+    "en": "Snivel… Sniff…\\pI only get to peel onions…\\nSnivel…",
+    "pt": "Snif… Snif…\\pSó me deixam descascar cebola… Snif…"
+  },
+  "SSAnne_Kitchen_Text_HearAboutSnorlaxItsAGlutton": {
+    "en": "Did you hear about SNORLAX?\\nIt's a glutton.\\pNo other POKéMON eats and sleeps\\nthe way SNORLAX can and does!",
+    "pt": "Já ouviu falar do Snorlax? Ele é um comilão.\\pNenhum outro Pokémon come e dorme como o Snorlax!"
+  },
+  "SSAnne_Kitchen_Text_PeelSpudsEveryDay": {
+    "en": "Hum-de-hum-de-ho…\\pI peel spuds every day!\\nHum-hum…",
+    "pt": "Lá-rá-rá-lá-ri…\\pDescasco batata todo dia! Hum-hum…"
+  },
+  "SSAnne_Kitchen_Text_PrimeBeefsteak": {
+    "en": "Prime Beefsteak!\\pBut, have I enough fillets du\\nbeef?",
+    "pt": "Bife de primeira!\\pMas será que tenho filés de bœuf suficientes?"
+  },
+  "SSAnne_Kitchen_Text_EelsAuBarbecue": {
+    "en": "Eels au Barbecue!\\pLes guests will mutiny, I fear.",
+    "pt": "Enguias au Barbecue!\\pLes convidados vão se rebelar, receio."
+  },
+  "SSAnne_Kitchen_Text_SalmonDuSalad": {
+    "en": "Salmon du Salad!\\pLes guests may gripe it's fish\\nagain, however!",
+    "pt": "Salmão du Salada!\\pMas les convidados podem reclamar que é peixe de novo!"
+  },
+  "SSAnne_Kitchen_Text_IAmLeChefMainCourseIs": {
+    "en": "Er-hem!\\nIndeed I am le CHEF!\\pLe main course is",
+    "pt": "Ahã! Sim, eu sou le Chef!\\pLe prato principal é"
+  },
+  "SSAnne_Kitchen_Text_SoBusyImDizzy": {
+    "en": "I'm so busy I'm getting dizzy!\\nYou have to give me room here!",
+    "pt": "Estou tão ocupado que estou ficando tonto! Me dê espaço aqui!"
+  },
+  "SSAnne_Kitchen_Text_SawOddBerryInTrash": {
+    "en": "I saw an odd BERRY in the trash.\\nI wonder what that was?",
+    "pt": "Vi uma Berry esquisita no lixo. O que será que era?"
+  },
+  "SSAnne_Kitchen_Text_BusyOutOfTheWay": {
+    "en": "You, mon petit!\\nWe're busy here!\\lOut of the way!",
+    "pt": "Você, mon petit! Estamos ocupados aqui!\\lSai da frente!"
+  },
+  "SSAnne_Deck_Text_ShipDepartingSoon": {
+    "en": "The party's over.\\nThe ship will be departing soon.",
+    "pt": "A festa acabou. O navio vai partir em breve."
+  },
+  "SSAnne_Deck_Text_EdmondPostBattle": {
+    "en": "How many kinds of POKéMON do you\\nthink there are in this big world?",
+    "pt": "Quantos tipos de Pokémon você acha que existem neste mundão?"
+  },
+  "SSAnne_Deck_Text_EdmondDefeat": {
+    "en": "You're impressive!",
+    "pt": "Você é impressionante!"
+  },
+  "SSAnne_Deck_Text_EdmondIntro": {
+    "en": "Hey, matey!\\pLet's do a little jig!",
+    "pt": "Ei, marujo!\\pVamos dançar uma jiga!"
+  },
+  "SSAnne_Deck_Text_ScrubbingDecksHardWork": {
+    "en": "Whew!\\nScrubbing decks is hard work!",
+    "pt": "Ufa! Esfregar o convés dá um trabalhão!"
+  },
+  "SSAnne_Deck_Text_FeelSeasick": {
+    "en": "Urf… I feel ill…\\pI got seasick, so I stepped out to\\nget some air…",
+    "pt": "Urf… Estou passando mal…\\pFiquei enjoado e saí para tomar um ar…"
+  },
+  "SSAnne_Deck_Text_TrevorPostBattle": {
+    "en": "My pa said there are 100 kinds of\\nPOKéMON. I think there are more.",
+    "pt": "Meu pai disse que existem 100 tipos de Pokémon. Acho que tem mais."
+  },
+  "SSAnne_Deck_Text_TrevorDefeat": {
+    "en": "I was just careless!",
+    "pt": "Eu só me descuidei!"
+  },
+  "SSAnne_Deck_Text_TrevorIntro": {
+    "en": "Ahoy, there!\\nAre you seasick?",
+    "pt": "Ahoy! Está enjoado?"
+  },
+  "SSAnne_B1F_Room5_Text_Machoke": {
+    "en": "MACHOKE: Gwoh! Goggoh!",
+    "pt": "Machoke: Guoh! Gogoh!"
+  },
+  "SSAnne_B1F_Room5_Text_MachokeHasStrengthToMoveRocks": {
+    "en": "My buddy MACHOKE is super strong!\\pHe has enough STRENGTH to move\\nbig rocks!",
+    "pt": "Meu parceiro Machoke é superforte!\\pEle tem força para usar Strength e mover pedras grandes!"
+  },
+  "SSAnne_B1F_Room4_Text_LeonardPostBattle": {
+    "en": "Hahaha!\\nWant to be a sailor, mate?",
+    "pt": "Hahaha! Quer ser marinheiro, camarada?"
+  },
+  "SSAnne_B1F_Room4_Text_LeonardDefeat": {
+    "en": "Right!\\nGood battle, mate!",
+    "pt": "Isso aí! Boa batalha, camarada!"
+  },
+  "SSAnne_B1F_Room4_Text_LeonardIntro": {
+    "en": "You know what they say about\\nsailors and battling!",
+    "pt": "Você sabe o que dizem sobre marinheiros e batalhas!"
+  },
+  "SSAnne_B1F_Room4_Text_DuncanPostBattle": {
+    "en": "Did you see the FISHING GURU in\\nVERMILION CITY?",
+    "pt": "Você viu o Fishing Guru em Vermilion City?"
+  },
+  "SSAnne_B1F_Room4_Text_DuncanDefeat": {
+    "en": "Your spirit sank me!",
+    "pt": "A sua garra me afundou!"
+  },
+  "SSAnne_B1F_Room4_Text_DuncanIntro": {
+    "en": "Come on, then!\\nMy sailor's pride is at stake!",
+    "pt": "Pode vir! O meu orgulho de marinheiro está em jogo!"
+  },
+  "SSAnne_B1F_Room3_Text_DylanPostBattle": {
+    "en": "Sea POKéMON live in deep water.\\nYou'll need a ROD to fish them up!",
+    "pt": "Pokémon do mar vivem em águas fundas. Você vai precisar de uma vara para pescá-los!"
+  },
+  "SSAnne_B1F_Room3_Text_DylanDefeat": {
+    "en": "Argh!\\nLost it!",
+    "pt": "Argh! Perdi!"
+  },
+  "SSAnne_B1F_Room3_Text_DylanIntro": {
+    "en": "I like feisty kids like you!",
+    "pt": "Gosto de crianças valentes como você!"
+  },
+  "SSAnne_B1F_Room2_Text_HueyPostBattle": {
+    "en": "We caught all our POKéMON while\\nwe were out at sea.",
+    "pt": "Pegamos todos os nossos Pokémon enquanto estávamos no mar."
+  },
+  "SSAnne_B1F_Room2_Text_HueyDefeat": {
+    "en": "Okay, you're not bad.",
+    "pt": "Tá bom, você não é ruim."
+  },
+  "SSAnne_B1F_Room2_Text_HueyIntro": {
+    "en": "Even us sailors have POKéMON, too!",
+    "pt": "Até nós, marinheiros, temos Pokémon!"
+  },
+  "SSAnne_B1F_Room1_Text_PhillipPostBattle": {
+    "en": "When we're out at sea, jellyfish\\nPOKéMON sometimes drift by.",
+    "pt": "Quando estamos no mar, às vezes passam Pokémon água-viva boiando."
+  },
+  "SSAnne_B1F_Room1_Text_PhillipDefeat": {
+    "en": "Argh!\\nBeaten by a kid!",
+    "pt": "Argh! Derrotado por uma criança!"
+  },
+  "SSAnne_B1F_Room1_Text_PhillipIntro": {
+    "en": "Matey, you're walking the plank if\\nyou lose!",
+    "pt": "Camarada, se perder vai andar na prancha!"
+  },
+  "SSAnne_B1F_Room1_Text_BarnyPostBattle": {
+    "en": "I was going to make you my\\nassistant, too!",
+    "pt": "Eu ia te fazer meu ajudante, ainda por cima!"
+  },
+  "SSAnne_B1F_Room1_Text_BarnyDefeat": {
+    "en": "Darn!\\nI let that one get away!",
+    "pt": "Droga! Deixei essa escapar!"
+  },
+  "SSAnne_B1F_Room1_Text_BarnyIntro": {
+    "en": "Hello, stranger!\\pI can't tell if you're from the seas\\nor mountains, but stop and chat.\\pAll my POKéMON are from the sea.",
+    "pt": "Olá, forasteiro!\\pNão sei se você é do mar ou das montanhas, mas pare para conversar.\\pTodos os meus Pokémon são do mar."
+  },
+  "SSAnne_3F_Corridor_Text_CaptainTeachesCutToMons": {
+    "en": "Our CAPTAIN is a sword master.\\nHe's awesome at using CUT.\\pThey say he even teaches CUT\\nto POKéMON!",
+    "pt": "O nosso Capitão é um mestre da espada. Ele é incrível usando Cut.\\pDizem que ele até ensina Cut aos Pokémon!"
+  },
+  "SSAnne_2F_Room6_Text_CaptainIsAwfullySick": {
+    "en": "The CAPTAIN said he's awfully sick.\\nHe was all pale.",
+    "pt": "O Capitão disse que está muito mal. Ele estava todo pálido."
+  },
+  "SSAnne_2F_Room6_Text_ManyPeopleGetSeasick": {
+    "en": "I hear many people get seasick.",
+    "pt": "Ouvi dizer que muita gente fica enjoada."
+  },
+  "SSAnne_2F_Room5_Text_WeThinkSafariZoneIsAwesome": {
+    "en": "Me and my daddy think the SAFARI\\nZONE is awesome!\\lI wish we could go there again.",
+    "pt": "Eu e o meu pai achamos a Safari Zone incrível!\\lQueria poder ir lá de novo."
+  },
+  "SSAnne_2F_Room5_Text_HaveYouGoneToSafariZone": {
+    "en": "Have you gone to the SAFARI ZONE\\nin FUCHSIA CITY?\\pThere are many kinds of rare\\nPOKéMON.",
+    "pt": "Você já foi à Safari Zone em Fuchsia City?\\pLá tem muitos tipos de Pokémon raros."
+  },
+  "SSAnne_2F_Room4_Text_DawnPostBattle": {
+    "en": "Oh, I adore your strong POKéMON!\\nOh, how I envy you for them!",
+    "pt": "Ah, eu adoro os seus Pokémon fortes! Que inveja que eu tenho!"
+  },
+  "SSAnne_2F_Room4_Text_DawnDefeat": {
+    "en": "Take it easy!",
+    "pt": "Vai com calma!"
+  },
+  "SSAnne_2F_Room4_Text_DawnIntro": {
+    "en": "I don't believe I saw you at the\\nparty?",
+    "pt": "Acho que não te vi na festa, vi?"
+  },
+  "SSAnne_2F_Room4_Text_LamarPostBattle": {
+    "en": "Personally, I prefer strong and\\nrare POKéMON.",
+    "pt": "Pessoalmente, prefiro Pokémon fortes e raros."
+  },
+  "SSAnne_2F_Room4_Text_LamarDefeat": {
+    "en": "I must salute you!",
+    "pt": "Preciso te saudar!"
+  },
+  "SSAnne_2F_Room4_Text_LamarIntro": {
+    "en": "Which do you find more worthy,\\na strong or a rare POKéMON?",
+    "pt": "O que você acha que vale mais, um Pokémon forte ou um raro?"
+  },
+  "SSAnne_2F_Room3_Text_SomeTreesCanBeCutDown": {
+    "en": "Small trees can be chopped down\\nusing the move CUT.\\pBut remember this!\\nCUT is an HM technique.\\pOnce learned, it is not so easily\\ndiscarded.",
+    "pt": "Árvores pequenas podem ser cortadas com o golpe Cut.\\pMas lembre-se! Cut é uma técnica de HM.\\pDepois de aprendida, não é tão fácil de esquecer."
+  },
+  "SSAnne_2F_Room3_Text_SeenMonsFerryPeople": {
+    "en": "Ah, yes, I have seen some POKéMON\\nferry people across the water!",
+    "pt": "Ah, sim, já vi Pokémon levando pessoas pela água!"
+  },
+  "SSAnne_2F_Room2_Text_BrooksPostBattle": {
+    "en": "Fifteen years ago, I would\\nhave won!",
+    "pt": "Quinze anos atrás, eu teria ganhado!"
+  },
+  "SSAnne_2F_Room2_Text_BrooksDefeat": {
+    "en": "Good match!\\nAh, I feel young again!",
+    "pt": "Boa partida! Ah, me sinto jovem de novo!"
+  },
+  "SSAnne_2F_Room2_Text_BrooksIntro": {
+    "en": "Competing against the young keeps\\nme youthful.",
+    "pt": "Competir contra os jovens me mantém jovem."
+  },
+  "SSAnne_2F_Room2_Text_DalePostBattle": {
+    "en": "Party?\\pThe cruise ship's party should be\\nover by now.",
+    "pt": "Festa?\\pA festa do cruzeiro já deve ter acabado."
+  },
+  "SSAnne_2F_Room2_Text_DaleDefeat": {
+    "en": "I'm all out!",
+    "pt": "Acabou pra mim!"
+  },
+  "SSAnne_2F_Room2_Text_DaleIntro": {
+    "en": "Check out what I fished up!",
+    "pt": "Olha só o que eu pesquei!"
+  },
+  "SSAnne_2F_Room1_Text_SleepingMonLookedLikeThis": {
+    "en": "I've journeyed far and wide, but in\\nall my travels I've never seen\\lany POKéMON sleep like this one!\\pIt was something like this!",
+    "pt": "Já viajei por todo canto, mas em todas as minhas viagens nunca vi\\lnenhum Pokémon dormir como este!\\pEra mais ou menos assim!"
+  },
+  "SSAnne_2F_Corridor_Text_RivalPostBattle": {
+    "en": "{RIVAL}: I heard there was a CUT\\nmaster on board.\\pBut he was just a seasick old man!\\pCUT itself is really useful.\\nYup, it'll be handy.\\pYou should go see him, too.\\nSmell ya!",
+    "pt": "{RIVAL}: Ouvi dizer que tinha um mestre do Cut a bordo.\\pMas era só um velho enjoado!\\pMas o Cut em si é muito útil. É, vai ser útil.\\pVocê devia ir falar com ele também. Até mais!"
+  },
+  "SSAnne_2F_Corridor_Text_RivalDefeat": {
+    "en": "Humph!\\pAt least you're raising your\\nPOKéMON!",
+    "pt": "Hunf!\\pPelo menos você está treinando os seus Pokémon!"
+  },
+  "SSAnne_2F_Corridor_Text_RivalIntro": {
+    "en": "{RIVAL}: Bonjour!\\n{PLAYER}!\\pImagine seeing you here!\\n{PLAYER}, were you really invited?\\pSo how's your POKéDEX coming?\\pI already caught 40 kinds, pal.\\nDifferent kinds are everywhere.\\pCrawl around in grassy areas, and\\nlook hard for them.",
+    "pt": "{RIVAL}: Bonjour! {PLAYER}!\\pQuem diria te ver aqui! {PLAYER}, você foi convidado mesmo?\\pE como está a sua Pokédex?\\pEu já peguei 40 tipos, amigo. Tem tipos diferentes em todo lugar.\\pAnde pelo mato e procure bem."
+  },
+  "SSAnne_2F_Corridor_Text_ThisShipIsLuxuryLiner": {
+    "en": "This ship, she is a luxury liner for\\nTRAINERS of the world!\\pAt every port, we hold parties with\\ninvited TRAINERS.",
+    "pt": "Este navio é um transatlântico de luxo para os Treinadores do mundo!\\pEm cada porto fazemos festas com Treinadores convidados."
+  },
+  "SSAnne_1F_Room7_Text_ThomasPostBattle": {
+    "en": "You should be nice to friends!",
+    "pt": "Você devia ser gentil com os amigos!"
+  },
+  "SSAnne_1F_Room7_Text_ThomasDefeat": {
+    "en": "My, my friends…",
+    "pt": "Meus, meus amigos…"
+  },
+  "SSAnne_1F_Room7_Text_ThomasIntro": {
+    "en": "I am but a solitary traveler…\\pMy sole companions and friends are\\nPOKéMON I caught on my journeys…",
+    "pt": "Sou apenas um viajante solitário…\\pMeus únicos companheiros e amigos são os Pokémon que peguei nas minhas jornadas…"
+  },
+  "SSAnne_1F_Room6_Text_GladEveryoneIsRefreshed": {
+    "en": "I'm glad to see that everyone is\\nlooking refreshed and chipper.",
+    "pt": "Que bom ver todo mundo descansado e animado."
+  },
+  "SSAnne_1F_Room6_Text_SorryYouLookLikeMySister": {
+    "en": "Oh, I'm sorry for fussing over you.\\nYou look like my little sister…",
+    "pt": "Ah, desculpe pelo cuidado todo. Você parece a minha irmãzinha…"
+  },
+  "SSAnne_1F_Room6_Text_SorryYouLookLikeMyBrother": {
+    "en": "Oh, I'm sorry for fussing over you.\\nYou look like my little brother…",
+    "pt": "Ah, desculpe pelo cuidado todo. Você parece o meu irmãozinho…"
+  },
+  "SSAnne_1F_Room6_Text_TakeAShortRest": {
+    "en": "You look tired. Would you like to\\ntake a short rest?",
+    "pt": "Você parece cansado. Quer descansar um pouco?"
+  },
+  "SSAnne_1F_Room5_Text_ArthurPostBattle": {
+    "en": "I wish to be left alone!\\nGet out!",
+    "pt": "Quero ficar sozinho! Saia!"
+  },
+  "SSAnne_1F_Room5_Text_ArthurDefeat": {
+    "en": "Humph! You rude child!\\nYou have no sense of courtesy!",
+    "pt": "Hunf! Criança mal-educada! Você não tem modos!"
+  },
+  "SSAnne_1F_Room5_Text_ArthurIntro": {
+    "en": "You insolent pup!\\nHow dare you barge in!",
+    "pt": "Pirralho insolente! Como ousa entrar assim?"
+  },
+  "SSAnne_1F_Room4_Text_WaitressCherryPiePlease": {
+    "en": "Waitress, I would like a cherry\\npie, please!",
+    "pt": "Garçonete, eu queria uma torta de cereja, por favor!"
+  },
+  "SSAnne_1F_Room4_Text_WaiterCherryPiePlease": {
+    "en": "Waiter, I would like a cherry pie,\\nplease!",
+    "pt": "Garçom, eu queria uma torta de cereja, por favor!"
+  },
+  "SSAnne_1F_Room3_Text_CruiseIsElegantAndCozy": {
+    "en": "A world cruise is so elegant yet\\ncozy!",
+    "pt": "Um cruzeiro pelo mundo é tão elegante e tão aconchegante!"
+  },
+  "SSAnne_1F_Room3_Text_Wigglytuff": {
+    "en": "WIGGLYTUFF: Puup pupuu!",
+    "pt": "Wigglytuff: Puup pupuu!"
+  },
+  "SSAnne_1F_Room3_Text_AlwaysTravelWithWigglytuff": {
+    "en": "I always travel with WIGGLYTUFF.\\nI never leave home without it.",
+    "pt": "Eu sempre viajo com o Wigglytuff. Nunca saio de casa sem ele."
+  },
+  "SSAnne_1F_Room2_Text_CruisingAroundWorld": {
+    "en": "We are cruising around the world,\\nmy children and I.",
+    "pt": "Estamos fazendo um cruzeiro pelo mundo, eu e meus filhos."
+  },
+  "SSAnne_1F_Room2_Text_TylerPostBattle": {
+    "en": "Listen, listen!\\nLet me be your friend, okay?\\pThen we can trade POKéMON and\\ndo stuff.",
+    "pt": "Escuta, escuta! Quer ser meu amigo?\\pAí a gente pode trocar Pokémon e fazer coisas juntos."
+  },
+  "SSAnne_1F_Room2_Text_TylerDefeat": {
+    "en": "Wow! \\nYou're great!",
+    "pt": "Uau! Você é demais!"
+  },
+  "SSAnne_1F_Room2_Text_TylerIntro": {
+    "en": "I love POKéMON!\\nDo you?",
+    "pt": "Eu amo Pokémon! E você?"
+  },
+  "SSAnne_1F_Room2_Text_AnnPostBattle": {
+    "en": "You hurt my poor POKéMON!\\pI demand that you heal them at a\\nPOKéMON CENTER!",
+    "pt": "Você machucou os meus pobres Pokémon!\\pExijo que você os cure num Centro Pokémon!"
+  },
+  "SSAnne_1F_Room2_Text_AnnDefeat": {
+    "en": "Oh, no!\\nI went around the world for these!",
+    "pt": "Ah, não! Dei a volta ao mundo por eles!"
+  },
+  "SSAnne_1F_Room2_Text_AnnIntro": {
+    "en": "I collected these POKéMON\\nfrom all around the world!",
+    "pt": "Juntei estes Pokémon do mundo inteiro!"
+  },
+  "SSAnne_1F_Room1_Text_ImAGlobalPoliceAgent": {
+    "en": "Ssh…!\\nI'm a GLOBAL POLICE agent.\\pI'm on the trail of TEAM ROCKET.\\nThey're up to nothing good!",
+    "pt": "Psiu…! Sou agente da Polícia Global.\\pEstou na pista da Equipe Rocket. Eles estão tramando alguma coisa!"
+  },
+  "SSAnne_1F_Corridor_Text_LeStrongSilentType": {
+    "en": "Bonjour!\\nI am le waiter on this ship!\\pI will be happy to serve you\\nanything you please!\\p… … …\\nAh! Le strong silent type!",
+    "pt": "Bonjour! Eu sou le garçom deste navio!\\pFicarei feliz em servir o que você quiser!\\p… … … Ah! Le tipo forte e calado!"
+  },
+  "SSAnne_1F_Corridor_Text_PassengersAreRestless": {
+    "en": "The passengers are restless from\\nthis long voyage.\\pYou might be challenged by the\\nmore bored ones!",
+    "pt": "Os passageiros estão inquietos com esta viagem longa.\\pOs mais entediados podem te desafiar!"
+  },
+  "VermilionCity_Gym_Text_NopeOnlyTrashHere": {
+    "en": "Nope!\\nThere's only trash here.",
+    "pt": "Nada! Só tem lixo aqui."
+  },
+  "VermilionCity_Gym_Text_SwitchUnderTrashFirstLockOpened": {
+    "en": "Hey! There's a switch under the\\ntrash! Turn it on!\\pThe first electric lock opened!",
+    "pt": "Ei! Tem um interruptor embaixo do lixo! Ligue!\\pA primeira trava elétrica abriu!"
+  },
+  "VermilionCity_Gym_Text_OnlyTrashLocksWereReset": {
+    "en": "Nope!\\nThere's only trash here.\\pHey!\\nThe electric locks were reset!",
+    "pt": "Nada! Só tem lixo aqui.\\pEi! As travas elétricas foram reiniciadas!"
+  },
+  "VermilionCity_Gym_Text_SecondLockOpened": {
+    "en": "The second electric lock opened!\\nThe motorized door opened!",
+    "pt": "A segunda trava elétrica abriu! A porta automática abriu!"
+  },
+  "VermilionCity_Gym_Text_GymStatue": {
+    "en": "VERMILION POKéMON GYM\\nLEADER: LT. SURGE\\pWINNING TRAINERS:\\n{RIVAL}",
+    "pt": "Ginásio Pokémon de Vermilion. Líder: Lt. Surge\\pTreinadores vitoriosos: {RIVAL}"
+  },
+  "VermilionCity_Gym_Text_GymStatuePlayerWon": {
+    "en": "VERMILION POKéMON GYM\\nLEADER: LT. SURGE\\pWINNING TRAINERS:\\n{RIVAL}, {PLAYER}",
+    "pt": "Ginásio Pokémon de Vermilion. Líder: Lt. Surge\\pTreinadores vitoriosos: {RIVAL}, {PLAYER}"
+  },
+  "VermilionCity_Gym_Text_TuckerPostBattle": {
+    "en": "It's not easy opening that door.\\pLT. SURGE was always famous for\\nhis cautious nature in the Army.",
+    "pt": "Não é fácil abrir aquela porta.\\pO Lt. Surge sempre foi famoso no Exército por ser muito cauteloso."
+  },
+  "VermilionCity_Gym_Text_TuckerDefeat": {
+    "en": "Stop!\\nYou're very good!",
+    "pt": "Pare! Você é muito bom!"
+  },
+  "VermilionCity_Gym_Text_TuckerIntro": {
+    "en": "When I was in the Army, LT. SURGE\\nwas my strict CO.\\pHe was a hard taskmaster.",
+    "pt": "Quando eu estava no Exército, o Lt. Surge era o meu comandante, e muito rigoroso.\\pEle era um chefe durão."
+  },
+  "VermilionCity_Gym_Text_GymGuyAdvice": {
+    "en": "Yo!\\nChamp in the making!\\pLT. SURGE has a nickname.\\pPeople refer to him as the\\nLightning American!\\pHe's an expert on electric\\nPOKéMON.\\pBIRD/WATER-type POKéMON match\\npoorly against the ELECTRIC type.\\pBeware of paralysis, too.\\pLT. SURGE is very cautious.\\pHe's locked himself in, so it won't\\nbe easy getting to him.",
+    "pt": "E aí! Futuro campeão!\\pO Lt. Surge tem um apelido.\\pO pessoal chama ele de Americano Relâmpago!\\pEle é especialista em Pokémon elétricos.\\pPokémon dos tipos Voador e Água se dão mal contra o tipo Elétrico.\\pCuidado com a paralisia também.\\pO Lt. Surge é muito cauteloso.\\pEle se trancou lá dentro, então não vai ser fácil chegar até ele."
+  },
+  "VermilionCity_Gym_Text_GymGuyPostVictory": {
+    "en": "Whew!\\nThat match was electric!",
+    "pt": "Ufa! Essa partida foi eletrizante!"
+  },
+  "VermilionCity_Gym_Text_DwaynePostBattle": {
+    "en": "LT. SURGE installed the traps in\\nthe GYM himself.\\pHe set up double locks everywhere.\\nLet me give you a hint.\\pWhen you open the first lock, the\\nsecond lock is right next to it.",
+    "pt": "Foi o próprio Lt. Surge que instalou as armadilhas do Ginásio.\\pEle pôs travas duplas em todo lugar. Vou te dar uma dica.\\pQuando você abre a primeira trava, a segunda fica bem do lado."
+  },
+  "VermilionCity_Gym_Text_DwayneDefeat": {
+    "en": "Wow!\\nSurprised me!",
+    "pt": "Uau! Você me surpreendeu!"
+  },
+  "VermilionCity_Gym_Text_DwayneIntro": {
+    "en": "This is no place for kids!\\nNot even if you're good!",
+    "pt": "Aqui não é lugar de criança! Nem se você for bom!"
+  },
+  "VermilionCity_Gym_Text_BailyPostBattle": {
+    "en": "Okay, I'll talk!\\pLT. SURGE said he hid door\\nswitches inside something.",
+    "pt": "Tá bom, eu falo!\\pO Lt. Surge disse que escondeu os interruptores da porta dentro de alguma coisa."
+  },
+  "VermilionCity_Gym_Text_BailyDefeat": {
+    "en": "Fried!",
+    "pt": "Fritei!"
+  },
+  "VermilionCity_Gym_Text_BailyIntro": {
+    "en": "I'm a lightweight, but I'm good\\nwith electricity!\\pThat's why I joined this GYM.",
+    "pt": "Sou peso-leve, mas sou bom com eletricidade!\\pFoi por isso que entrei neste Ginásio."
+  },
+  "VermilionCity_Gym_Text_LtSurgePostBattle": {
+    "en": "A little word of advice, kid!\\pElectricity is sure powerful!\\pBut, it's useless against GROUND-\\ntype POKéMON!",
+    "pt": "Um conselhinho, garoto!\\pA eletricidade é poderosa, com certeza!\\pMas não adianta nada contra Pokémon do tipo Terra!"
+  },
+  "VermilionCity_Gym_Text_ExplainTM34": {
+    "en": "TM34 contains SHOCK WAVE!\\pTeach it to an ELECTRIC POKéMON!",
+    "pt": "O TM34 contém Shock Wave!\\pEnsine a um Pokémon elétrico!"
+  },
+  "VermilionCity_Gym_Text_ReceivedTM34FromLtSurge": {
+    "en": "{PLAYER} received TM34\\nfrom LT. SURGE.",
+    "pt": "{PLAYER} recebeu o TM34 do Lt. Surge."
+  },
+  "VermilionCity_Gym_Text_MakeRoomInYourBag": {
+    "en": "Yo, kid, make room in your BAG!",
+    "pt": "Ei, garoto, abra espaço na sua mochila!"
+  },
+  "VermilionCity_Gym_Text_ExplainThunderBadgeTakeThis": {
+    "en": "The THUNDERBADGE cranks up your\\nPOKéMON's SPEED!\\pIt also lets your POKéMON FLY\\nlightning-quick anytime, kid!\\pYou're special, kid!\\nTake this!",
+    "pt": "A Thunder Badge aumenta a velocidade dos seus Pokémon!\\pEla também deixa seus Pokémon usarem Fly rápido como um raio, quando quiser, garoto!\\pVocê é especial, garoto! Tome isto!"
+  },
+  "VermilionCity_Gym_Text_LtSurgeDefeat": {
+    "en": "Now that's a shocker!\\pYou're the real deal, kid!\\pFine, then, take the THUNDERBADGE!",
+    "pt": "Agora sim, que choque!\\pVocê é dos bons, garoto!\\pTudo bem, então, leve a Thunder Badge!"
+  },
+  "VermilionCity_Gym_Text_LtSurgeIntro": {
+    "en": "Hey, kid! What do you think you're\\ndoing here?\\pYou won't live long in combat!\\nNot with your puny power!\\pI tell you, kid, electric POKéMON\\nsaved me during the war!\\pThey zapped my enemies into\\nparalysis!\\pThe same as I'll do to you!{PLAY_BGM}{MUS_ENCOUNTER_GYM_LEADER}",
+    "pt": "Ei, garoto! O que você pensa que está fazendo aqui?\\pVocê não ia durar nada em combate! Não com essa força de nada!\\pVou te contar, garoto, os Pokémon elétricos me salvaram na guerra!\\pEles deixaram os meus inimigos paralisados com choques!\\pIgualzinho ao que vou fazer com você!{PLAY_BGM}{MUS_ENCOUNTER_GYM_LEADER}"
+  },
+  "VermilionCity_House3_Text_DearPippiLetter": {
+    "en": "Dear PIPPI,\\nI hope to see you soon.\\pI heard SAFFRON has problems with\\nTEAM ROCKET.\\pVERMILION appears to be safe.",
+    "pt": "Querida Pippi, espero te ver em breve.\\pOuvi dizer que Saffron está com problemas com a Equipe Rocket.\\pVermilion parece estar segura."
+  },
+  "VermilionCity_House3_Text_SendMyPidgeyToUnionRoom": {
+    "en": "I want to exchange MAIL with all\\nsorts of people.\\pI send my PIDGEY to a UNION ROOM\\nto exchange MAIL for me.",
+    "pt": "Quero trocar cartas com todo tipo de gente.\\pEu mando o meu Pidgey para uma Union Room trocar cartas por mim."
+  },
+  "VermilionCity_House3_Text_Pidgey": {
+    "en": "PIDGEY: Kurukkoo!",
+    "pt": "Pidgey: Kurukkoo!"
+  },
+  "VermilionCity_House3_Text_PidgeyFlyLetterToSaffron": {
+    "en": "I'm getting my PIDGEY to fly a\\nletter to SAFFRON in the north.",
+    "pt": "Vou mandar o meu Pidgey levar uma carta voando até Saffron, lá no norte."
+  },
+  "VermilionCity_House2_Text_ThankYou": {
+    "en": "Thank you!",
+    "pt": "Obrigado!"
+  },
+  "VermilionCity_House2_Text_ThisIsNoMon": {
+    "en": "…This is no {STR_VAR_1}.\\pIf you get one, please trade it\\nto me!",
+    "pt": "…Isto não é um {STR_VAR_1}.\\pSe você conseguir um, por favor troque comigo!"
+  },
+  "VermilionCity_House2_Text_ThatsTooBad": {
+    "en": "That's too bad.",
+    "pt": "Que pena."
+  },
+  "VermilionCity_House2_Text_DoYouHaveMonWantToTradeForMyMon": {
+    "en": "Hi!\\nDo you have a {STR_VAR_1}?\\pWant to trade it for my\\n{STR_VAR_2}?",
+    "pt": "Oi! Você tem um {STR_VAR_1}?\\pQuer trocar pelo meu {STR_VAR_2}?"
+  },
+  "VermilionCity_House2_Text_HowIsMyOldMon": {
+    "en": "How is my old {STR_VAR_2}?\\pMy {STR_VAR_1} is doing great!",
+    "pt": "Como está o meu antigo {STR_VAR_2}?\\pO meu {STR_VAR_1} está ótimo!"
+  },
+  "VermilionCity_House1_Text_OhThatsSoDisappointing": {
+    "en": "Oh…\\nThat's so disappointing…",
+    "pt": "Ah… Que decepção…"
+  },
+  "VermilionCity_House1_Text_FishingIsAWayOfLife": {
+    "en": "Fishing is a way of life!\\nIt is like the finest poetry.\\pFrom the seas to rivers, go out\\nand land the big one, my friend.",
+    "pt": "Pescar é um estilo de vida! É como a mais fina poesia.\\pDos mares aos rios, vá lá e fisgue o grandão, meu amigo."
+  },
+  "VermilionCity_House1_Text_ReceivedOldRodFromFishingGuru": {
+    "en": "{PLAYER} received an OLD ROD from\\nthe FISHING GURU.",
+    "pt": "{PLAYER} recebeu uma Old Rod do Fishing Guru."
+  },
+  "VermilionCity_House1_Text_TakeThisAndFish": {
+    "en": "Grand! I like your style.\\nI think we can be friends.\\pTake this and fish, young friend!",
+    "pt": "Excelente! Gostei do seu estilo. Acho que podemos ser amigos.\\pPegue isto e vá pescar, jovem amigo!"
+  },
+  "VermilionCity_House1_Text_NoRoomForNiceGift": {
+    "en": "Oh, no!\\pI had a nice gift for you, but you\\nhave no room for it!",
+    "pt": "Ah, não!\\pEu tinha um belo presente para você, mas você não tem espaço!"
+  },
+  "VermilionCity_House1_Text_ImFishingGuruDoYouLikeToFish": {
+    "en": "I'm the FISHING GURU!\\pI simply looove fishing!\\nI can't bear to go without.\\pTell me, do you like to fish?",
+    "pt": "Eu sou o Fishing Guru!\\pEu simplesmente amooo pescar! Não consigo ficar sem.\\pMe diga, você gosta de pescar?"
+  },
+  "VermilionCity_House1_Text_HowAreTheFishBiting": {
+    "en": "Hello there, {PLAYER}!\\pHow are the fish biting?",
+    "pt": "Olá, {PLAYER}!\\pOs peixes estão mordendo?"
+  },
+  "VermilionCity_PokemonFanClub_Text_SomeoneBragsBragBack": {
+    "en": "If someone brags, brag right back!",
+    "pt": "Se alguém se gabar, gabe-se de volta!"
+  },
+  "VermilionCity_PokemonFanClub_Text_ListenPolitelyToOtherTrainers": {
+    "en": "Let's all listen politely to other\\nTRAINERS!",
+    "pt": "Vamos todos ouvir os outros Treinadores com educação!"
+  },
+  "VermilionCity_PokemonFanClub_Text_AdmirePikachusTail": {
+    "en": "Won't you admire my PIKACHU's\\nadorable tail?",
+    "pt": "Não quer admirar o rabinho lindo do meu Pikachu?"
+  },
+  "VermilionCity_PokemonFanClub_Text_PikachuTwiceAsCute": {
+    "en": "Humph!\\pMy PIKACHU is twice as cute as\\nthat one!",
+    "pt": "Hunf!\\pO meu Pikachu é duas vezes mais fofo que esse aí!"
+  },
+  "VermilionCity_PokemonFanClub_Text_AdoreMySeel": {
+    "en": "I just adore my SEEL!\\nIt's so lovable!\\pIt squeals, “Kyuuuh,” when I\\nhug it!",
+    "pt": "Eu simplesmente adoro o meu Seel! Ele é tão amável!\\pEle faz “Kyuuuh” quando eu abraço!"
+  },
+  "VermilionCity_PokemonFanClub_Text_SeelFarMoreAttractive": {
+    "en": "Oh, dear!\\pMy SEEL is far more attractive.\\nBy double, I would say.",
+    "pt": "Ah, querida!\\pO meu Seel é muito mais bonito. O dobro, eu diria."
+  },
+  "VermilionCity_PokemonFanClub_Text_Seel": {
+    "en": "SEEL: Kyuoo!",
+    "pt": "Seel: Kyuoo!"
+  },
+  "VermilionCity_PokemonFanClub_Text_Pikachu": {
+    "en": "PIKACHU: Chu! Pikachu!",
+    "pt": "Pikachu: Chu! Pikachu!"
+  },
+  "VermilionCity_PokemonFanClub_Text_ChairmanVeryVocalAboutPokemon": {
+    "en": "Our CHAIRMAN is very vocal about\\nPOKéMON.",
+    "pt": "O nosso Presidente fala muito sobre Pokémon."
+  },
+  "VermilionCity_PokemonFanClub_Text_ChairmanReallyAdoresHisMons": {
+    "en": "Our CHAIRMAN really does adore his\\nPOKéMON.\\pBut the person who is most liked by\\nPOKéMON is DAISY, I think.",
+    "pt": "O nosso Presidente adora mesmo os Pokémon dele.\\pMas acho que quem os Pokémon mais gostam é a Daisy."
+  },
+  "VermilionCity_PokemonFanClub_Text_ComeBackToHearStory": {
+    "en": "Oh. Come back when you want to\\nhear my story!",
+    "pt": "Ah. Volte quando quiser ouvir a minha história!"
+  },
+  "VermilionCity_PokemonFanClub_Text_ExplainBikeVoucher": {
+    "en": "Take that BIKE VOUCHER to the\\nBIKE SHOP in CERULEAN CITY.\\pExchange that for a BICYCLE\\nfree of charge!\\pDon't worry, my favorite FEAROW\\nwill FLY me anywhere I need to go.\\pSo, I have no need for a BICYCLE.\\pI hope you like cycling!",
+    "pt": "Leve esse Bike Voucher à loja de bicicletas em Cerulean City.\\pTroque por uma Bicycle de graça!\\pNão se preocupe, o meu Fearow favorito me leva voando aonde eu precisar.\\pEntão eu não preciso de bicicleta.\\pEspero que você goste de pedalar!"
+  },
+  "VermilionCity_PokemonFanClub_Text_ReceivedBikeVoucherFromChairman": {
+    "en": "{PLAYER} received a BIKE VOUCHER\\nfrom the CHAIRMAN.",
+    "pt": "{PLAYER} recebeu um Bike Voucher do Presidente."
+  },
+  "VermilionCity_PokemonFanClub_Text_MakeRoomForThis": {
+    "en": "Make room for this!",
+    "pt": "Abra espaço para isto!"
+  },
+  "VermilionCity_PokemonFanClub_Text_ChairmansStory": {
+    "en": "Good!\\nThen listen up!\\pMy favorite RAPIDASH…\\pIt's…cute…lovely…smart… \\nplus…amazing…you think so?…\\loh yes…it's…stunning…\\lkindly…love it!\\pHug it…when…sleeping…warm\\nand cuddly…spectacular…\\lravishing…\\l…Oops! Look at the time!\\lI kept you too long!\\pThanks for hearing me out!\\nI want you to have this!",
+    "pt": "Ótimo! Então escute!\\pO meu Rapidash favorito…\\pEle é… fofo… lindo… esperto… e mais… incrível… não acha?…\\l… ah, sim… ele é… deslumbrante…\\lgentil… eu amo!\\pAbraço ele… quando… está dormindo… quentinho e fofinho… espetacular…\\lencantador…\\l…Opa! Olha a hora! Te segurei demais!\\pObrigado por me ouvir! Quero que você fique com isto!"
+  },
+  "VermilionCity_PokemonFanClub_Text_DidYouComeToHearAboutMyMons": {
+    "en": "I chair the POKéMON Fan Club!\\pI raise more than a hundred\\nPOKéMON!\\pI'm very fussy when it comes to\\nPOKéMON! I surely am!\\pSo…\\pDid you come visit to hear about\\nmy POKéMON?",
+    "pt": "Eu presido o Fã-Clube Pokémon!\\pCrio mais de cem Pokémon!\\pSou muito exigente quando o assunto é Pokémon! Sou mesmo!\\pEntão…\\pVocê veio me visitar para ouvir sobre os meus Pokémon?"
+  },
+  "VermilionCity_PokemonFanClub_Text_DidntComeToSeeAboutMonsAgain": {
+    "en": "Hello, {PLAYER}!\\pDid you come see me about my\\nPOKéMON again?\\pNo?\\nToo bad!",
+    "pt": "Olá, {PLAYER}!\\pVeio me ver para falar dos meus Pokémon de novo?\\pNão? Que pena!"
+  },
+  "VermilionCity_Mart_Text_TeamRocketAreWickedPeople": {
+    "en": "There are wicked people who will\\nuse POKéMON for criminal acts.\\pTEAM ROCKET traffics in rare\\nPOKéMON, for example.\\pThey also abandon POKéMON that\\nthey consider unpopular or useless.\\pThat's the sort of horrid people\\nthey are, TEAM ROCKET.",
+    "pt": "Tem gente malvada que usa Pokémon para cometer crimes.\\pA Equipe Rocket trafica Pokémon raros, por exemplo.\\pEles também abandonam Pokémon que acham impopulares ou inúteis.\\pÉ esse tipo de gente horrível que a Equipe Rocket é."
+  },
+  "VermilionCity_Mart_Text_MonsGoodOrBadDependingOnTrainer": {
+    "en": "I think POKéMON can be good or\\nbad. It depends on the TRAINER.",
+    "pt": "Acho que os Pokémon podem ser bons ou maus. Depende do Treinador."
+  },
+  "PokemonJournal_Text_SpecialFeatureLtSurge": {
+    "en": "POKéMON JOURNAL\\pSpecial Feature: VERMILION GYM\\nLEADER LT. SURGE!\\pLT. SURGE is rumored to have been\\na pilot while home in America.\\pHe used the electricity generated\\nby POKéMON to power his plane.",
+    "pt": "Revista Pokémon\\pEspecial: o Líder do Ginásio de Vermilion, Lt. Surge!\\pDizem que o Lt. Surge era piloto quando morava nos Estados Unidos.\\pEle usava a eletricidade gerada por Pokémon para mover o avião."
+  },
+  "VermilionCity_PokemonCenter_1F_Text_UseDeviceForRematches": {
+    "en": "Use that device and you'll find\\nTRAINERS looking for a rematch.\\pYou have to charge its battery to\\nuse it, though.",
+    "pt": "Use esse aparelho e você vai achar Treinadores querendo revanche.\\pMas precisa carregar a bateria para usar."
+  },
+  "VermilionCity_PokemonCenter_1F_Text_UrgeToBattleSomeoneAgain": {
+    "en": "The urge to battle with someone\\nyou've tangled with before…\\pHave you ever had that urge?\\nI'm sure you have.\\pI wanted to battle certain people\\nagain over and over, too.\\pSo, I've been giving these away.\\nPlease, take one!",
+    "pt": "A vontade de batalhar de novo com alguém que você já enfrentou…\\pVocê já sentiu isso? Tenho certeza que sim.\\pEu também queria batalhar com certas pessoas de novo e de novo.\\pEntão estou dando estes. Por favor, pegue um!"
+  },
+  "VermilionCity_PokemonCenter_1F_Text_ExplainVSSeeker": {
+    "en": "How do you use the VS SEEKER?\\nThere's nothing to it.\\pUse it like beep-beep-beep, and\\nTRAINERS around you will notice.\\pIf any TRAINER wants a rematch,\\nit will let you know immediately.\\pCharge its battery and use it\\nwhile you're on a road.",
+    "pt": "Como se usa o VS Seeker? Não tem segredo.\\pUse fazendo bip-bip-bip e os Treinadores em volta vão perceber.\\pSe algum Treinador quiser revanche, ele avisa na hora.\\pCarregue a bateria e use quando estiver numa rota."
+  },
+  "VermilionCity_PokemonCenter_1F_Text_AllMonWeakToSpecificTypes": {
+    "en": "It is true that a higher-level\\nPOKéMON will be more powerful…\\pBut, all POKéMON will have weak\\npoints against specific types.\\pSo, there appears to be no\\nuniversally strong POKéMON.",
+    "pt": "É verdade que um Pokémon de nível mais alto é mais poderoso…\\pMas todo Pokémon tem pontos fracos contra certos tipos.\\pEntão parece que não existe um Pokémon forte contra tudo."
+  },
+  "VermilionCity_PokemonCenter_1F_Text_TrainerMonsStrongerThanWild": {
+    "en": "Even if they are the same level,\\nPOKéMON can have very different\\lstats and abilities.\\pA POKéMON raised by a TRAINER is\\nstronger than one in the wild.",
+    "pt": "Mesmo no mesmo nível, os Pokémon podem ter atributos e habilidades bem diferentes.\\pUm Pokémon criado por um Treinador é mais forte que um selvagem."
+  },
+  "VermilionCity_PokemonCenter_1F_Text_PoisonedMonFaintedWhileWalking": {
+    "en": "My POKéMON was poisoned!\\nIt fainted while we were walking!",
+    "pt": "O meu Pokémon foi envenenado! Ele desmaiou enquanto a gente andava!"
+  },
+  "VermilionCity_Text_FlashedSSTicket": {
+    "en": "{FONT_NORMAL}{PLAYER} flashed the S.S. TICKET!\\p{FONT_MALE}Great!\\nWelcome to the S.S. ANNE!",
+    "pt": "{FONT_NORMAL}{PLAYER} mostrou o S.S. Ticket!\\p{FONT_MALE}Ótimo! Bem-vindo ao S.S. Anne!"
+  },
+  "VermilionCity_Text_DontHaveNeededSSTicket": {
+    "en": "{FONT_NORMAL}{PLAYER} doesn't have the needed\\nS.S. TICKET.\\p{FONT_MALE}Sorry!\\pYou need a ticket to get aboard.",
+    "pt": "{FONT_NORMAL}{PLAYER} não tem o S.S. Ticket.\\p{FONT_MALE}Desculpe!\\pVocê precisa de um bilhete para embarcar."
+  },
+  "VermilionCity_Text_DoYouHaveATicket": {
+    "en": "Welcome to the S.S. ANNE!\\pExcuse me, do you have a ticket?",
+    "pt": "Bem-vindo ao S.S. Anne!\\pCom licença, você tem um bilhete?"
+  },
+  "VermilionCity_Text_TheShipSetSail": {
+    "en": "The ship set sail.",
+    "pt": "O navio zarpou."
+  },
+  "Text_AllAboardSeagallopNum": {
+    "en": "All right!\\nAll aboard SEAGALLOP HI-SPEED {STR_VAR_1}!",
+    "pt": "Muito bem! Todos a bordo do Seagallop Hi-Speed {STR_VAR_1}!"
+  },
+  "VermilionCity_Text_Seagallop7Departing": {
+    "en": "Okay, everything's in order.\\pSEAGALLOP HI-SPEED 7 will be\\ndeparting immediately.",
+    "pt": "Certo, está tudo em ordem.\\pO Seagallop Hi-Speed 7 vai partir agora mesmo."
+  },
+  "VermilionCity_Text_BoardSeagallopTriPass": {
+    "en": "Ah, you have a TRI-PASS.\\pWould you like to board\\na SEAGALLOP ferry?",
+    "pt": "Ah, você tem um Tri-Pass.\\pQuer embarcar numa balsa Seagallop?"
+  },
+  "VermilionCity_Text_BoardSeagallopRainbowPass": {
+    "en": "Ah, you have a RAINBOW PASS.\\pWould you like to board\\na SEAGALLOP ferry?",
+    "pt": "Ah, você tem um Rainbow Pass.\\pQuer embarcar numa balsa Seagallop?"
+  },
+  "VermilionCity_Text_Seagallop12Departing": {
+    "en": "Okay, everything's in order for you\\nto board a special ferry.\\pSEAGALLOP HI-SPEED 12 will be\\ndeparting immediately.",
+    "pt": "Certo, está tudo em ordem para você embarcar numa balsa especial.\\pO Seagallop Hi-Speed 12 vai partir agora mesmo."
+  },
+  "VermilionCity_Text_BoardSeagallopFerry": {
+    "en": "Would you like to board\\na SEAGALLOP ferry?",
+    "pt": "Quer embarcar numa balsa Seagallop?"
+  },
+  "VermilionCity_Text_OhAuroraTicketTakeYouToBirthIsland": {
+    "en": "Oh! That's an AURORATICKET!\\nNow that is rare.\\pWe'll be happy to take you to\\nBIRTH ISLAND anytime.",
+    "pt": "Ah! Isso é um AuroraTicket! Que raridade.\\pTeremos prazer em te levar à Birth Island quando quiser."
+  },
+  "VermilionCity_Text_Seagallop10Departing": {
+    "en": "Okay, everything's in order for you\\nto board a special ferry.\\pSEAGALLOP HI-SPEED 10 will be\\ndeparting immediately.",
+    "pt": "Certo, está tudo em ordem para você embarcar numa balsa especial.\\pO Seagallop Hi-Speed 10 vai partir agora mesmo."
+  },
+  "VermilionCity_Text_OhMysticTicketTakeYouToNavelRock": {
+    "en": "Oh! That's a MYSTICTICKET!\\nNow that is rare.\\pWe'll be happy to take you to\\nNAVEL ROCK anytime.",
+    "pt": "Ah! Isso é um MysticTicket! Que raridade.\\pTeremos prazer em te levar à Navel Rock quando quiser."
+  },
+  "VermilionCity_Text_SnorlaxBlockingRoute12": {
+    "en": "NOTICE!\\pROUTE 12 may be blocked off by a\\nsleeping POKéMON.\\pDetour through ROCK TUNNEL to\\nLAVENDER TOWN.\\pVERMILION POLICE",
+    "pt": "Aviso!\\pA Route 12 pode estar bloqueada por um Pokémon dormindo.\\pDesvie pelo Rock Tunnel até Lavender Town.\\pPolícia de Vermilion"
+  },
+  "VermilionCity_Text_VermilionHarbor": {
+    "en": "VERMILION HARBOR",
+    "pt": "Porto de Vermilion"
+  },
+  "VermilionCity_Text_GymSign": {
+    "en": "VERMILION CITY POKéMON GYM\\nLEADER: LT. SURGE\\lThe Lightning American!",
+    "pt": "Ginásio Pokémon de Vermilion City. Líder: Lt. Surge\\lO Americano Relâmpago!"
+  },
+  "VermilionCity_Text_PokemonFanClubSign": {
+    "en": "POKéMON FAN CLUB\\nAll POKéMON fans welcome!",
+    "pt": "Fã-Clube Pokémon. Todos os fãs de Pokémon são bem-vindos!"
+  },
+  "VermilionCity_Text_CitySign": {
+    "en": "VERMILION CITY\\nThe Port of Exquisite Sunsets",
+    "pt": "Vermilion City: o porto dos pores do sol esplêndidos"
+  },
+  "VermilionCity_Text_Route2AideHasPackageForYou": {
+    "en": "Oh, hello, {PLAYER}!\\nHow are you doing?\\pIt's me, one of PROF. OAK's AIDES.\\pDid you meet the other AIDE?\\pHe had a package from PROF. OAK\\nfor you, {PLAYER}.\\pHe said he'd look for you around\\nROUTE 2, {PLAYER}.\\pIf you're in the ROUTE 2 area,\\nplease look for him.",
+    "pt": "Ah, olá, {PLAYER}! Como vai?\\pSou eu, um dos assistentes do Prof. Oak.\\pVocê encontrou o outro assistente?\\pEle tinha um pacote do Prof. Oak para você, {PLAYER}.\\pEle disse que ia te procurar pela Route 2, {PLAYER}.\\pSe estiver pela Route 2, procure por ele."
+  },
+  "VermilionCity_Text_WelcomeToTheSSAnne": {
+    "en": "Welcome to the S.S. ANNE!",
+    "pt": "Bem-vindo ao S.S. Anne!"
+  },
+  "VermilionCity_Text_SSAnneVisitsOnceAYear": {
+    "en": "The S.S. ANNE is a famous luxury\\ncruise ship.\\pIt visits VERMILION once a year.",
+    "pt": "O S.S. Anne é um famoso navio de cruzeiro de luxo.\\pEle visita Vermilion uma vez por ano."
+  },
+  "VermilionCity_Text_MachopStompingLandFlat": {
+    "en": "A MACHOP is stomping the land flat.",
+    "pt": "Um Machop está pisoteando o terreno para aplainar."
+  },
+  "VermilionCity_Text_Machop": {
+    "en": "MACHOP: Guoh! Gogogoh!",
+    "pt": "Machop: Guoh! Gogogoh!"
+  },
+  "VermilionCity_Text_BuildingOnThisLand": {
+    "en": "I'm putting up a building on this\\nplot of land. I own it all.\\pMy POKéMON is tamping the land\\nto lay the foundation.",
+    "pt": "Vou construir um prédio neste terreno. Ele é todo meu.\\pO meu Pokémon está compactando o chão para fazer a fundação."
+  },
+  "VermilionCity_Text_DidYouSeeSSAnneInHarbor": {
+    "en": "Did you see the S.S. ANNE moored\\nin the harbor?",
+    "pt": "Você viu o S.S. Anne atracado no porto?"
+  },
+  "VermilionCity_Text_SSAnneHasDepartedForYear": {
+    "en": "So, the S.S. ANNE has departed?\\pShe'll be back in VERMILION about\\nthis time next year.",
+    "pt": "Então o S.S. Anne já partiu?\\pEle volta a Vermilion mais ou menos nesta época do ano que vem."
+  },
+  "VermilionCity_Text_GrimerMultipliesInSludge": {
+    "en": "We're careful about pollution here.\\pWe've heard GRIMER multiplies in\\ntoxic sludge.",
+    "pt": "Aqui tomamos cuidado com a poluição.\\pOuvimos dizer que o Grimer se multiplica na lama tóxica."
+  },
+  "Route6_NorthEntrance_Text_ThirstyOnGuardDuty": {
+    "en": "I'm on guard duty.\\nGee, I'm thirsty, though!\\pOh, wait there, the road's closed.",
+    "pt": "Estou de guarda. Nossa, mas que sede!\\pOpa, espere aí, a estrada está fechada."
+  },
+  "Route6_NorthEntrance_Text_ThanksIllShareTeaWithGuards": {
+    "en": "Huh? I can have this drink?\\nGee, thanks!\\l… …\\lGlug, glug…\\l… …\\lGulp…\\lIf you want to go to SAFFRON\\lCITY…\\l… …\\lYou can go on through.\\pI'll share this TEA with the other\\nguards!",
+    "pt": "Hã? Posso ficar com essa bebida? Nossa, obrigado!\\l… …\\lGlub, glub…\\l… …\\lGlup…\\lSe você quer ir a Saffron City…\\l… …\\lPode passar.\\pVou dividir este Tea com os outros guardas!"
+  },
+  "Route6_NorthEntrance_Text_ThatTeaLooksTasty": {
+    "en": "Oh, that TEA…\\nIt looks awfully tasty…",
+    "pt": "Ah, esse Tea… Parece delicioso…"
+  },
+  "Route6_NorthEntrance_Text_HiHowsItGoing": {
+    "en": "Hi, how's it going?",
+    "pt": "Oi, tudo bem?"
+  },
+  "Route6_Text_UndergroundPathSign": {
+    "en": "UNDERGROUND PATH\\nCERULEAN CITY - VERMILION CITY",
+    "pt": "Underground Path: Cerulean City - Vermilion City"
+  },
+  "Route6_Text_JeffPostBattle": {
+    "en": "I should bring more POKéMON with\\nme. I'll feel safer that way.",
+    "pt": "Devia trazer mais Pokémon comigo. Assim me sentiria mais seguro."
+  },
+  "Route6_Text_JeffDefeat": {
+    "en": "This stinks…\\nI couldn't beat your challenge…",
+    "pt": "Que droga… Não consegui vencer o seu desafio…"
+  },
+  "Route6_Text_JeffRematchIntro": {
+    "en": "Huh?\\nYou want to go with me again?",
+    "pt": "Hã? Quer batalhar comigo de novo?"
+  },
+  "Route6_Text_JeffIntro": {
+    "en": "Huh?\\nYou want to talk to me?",
+    "pt": "Hã? Quer falar comigo?"
+  },
+  "Route6_Text_IsabellePostBattle": {
+    "en": "I want to get stronger.\\nWhat's your secret?",
+    "pt": "Quero ficar mais forte. Qual é o seu segredo?"
+  },
+  "Route6_Text_IsabelleDefeat": {
+    "en": "Things just didn't work…",
+    "pt": "As coisas simplesmente não deram certo…"
+  },
+  "Route6_Text_IsabelleRematchIntro": {
+    "en": "Me?\\nWell, okay. I'll play this once.",
+    "pt": "Eu? Bom, tá. Jogo só esta vez."
+  },
+  "Route6_Text_IsabelleIntro": {
+    "en": "Me?\\nWell, okay. I'll play!",
+    "pt": "Eu? Bom, tá. Vamos jogar!"
+  },
+  "Route6_Text_ElijahPostBattle": {
+    "en": "Are my POKéMON weak?\\nOr, am I just bad?\\lWhich do you think?",
+    "pt": "Os meus Pokémon são fracos? Ou eu que sou ruim?\\lO que você acha?"
+  },
+  "Route6_Text_ElijahDefeat": {
+    "en": "You're too good!",
+    "pt": "Você é bom demais!"
+  },
+  "Route6_Text_ElijahRematchIntro": {
+    "en": "Hey, long time!\\nHave you gotten better?",
+    "pt": "Ei, quanto tempo! Você melhorou?"
+  },
+  "Route6_Text_ElijahIntro": {
+    "en": "I've never seen you around.\\nAre you good?",
+    "pt": "Nunca te vi por aqui. Você é bom?"
+  },
+  "Route6_Text_NancyPostBattle": {
+    "en": "Whisper…\\nWhisper…",
+    "pt": "Cochicha… Cochicha…"
+  },
+  "Route6_Text_NancyDefeat": {
+    "en": "Ugh!\\nI hate losing.",
+    "pt": "Argh! Odeio perder."
+  },
+  "Route6_Text_NancyRematchIntro": {
+    "en": "Excuse me! Didn't I tell you that\\nthis is a private conversation?\\pYou shouldn't be listening in,\\nyou uncouth person!",
+    "pt": "Com licença! Eu não te disse que esta é uma conversa particular?\\pVocê não devia ficar escutando, seu mal-educado!"
+  },
+  "Route6_Text_NancyIntro": {
+    "en": "Excuse me!\\nThis is a private conversation!",
+    "pt": "Com licença! Esta é uma conversa particular!"
+  },
+  "Route6_Text_RickyPostBattle": {
+    "en": "Whisper…\\nWhisper…",
+    "pt": "Cochicha… Cochicha…"
+  },
+  "Route6_Text_RickyDefeat": {
+    "en": "I just can't win!",
+    "pt": "Eu simplesmente não consigo ganhar!"
+  },
+  "Route6_Text_RickyRematchIntro": {
+    "en": "Oh! You're that nosy kid who\\neavesdropped on us!",
+    "pt": "Ah! Você é aquela criança enxerida que ficou escutando a gente!"
+  },
+  "Route6_Text_RickyIntro": {
+    "en": "Who's there?\\nQuit listening in on us!",
+    "pt": "Quem está aí? Pare de escutar a nossa conversa!"
+  },
+  "Route6_Text_KeigoPostBattle": {
+    "en": "I like bugs, so I'm going back to\\nVIRIDIAN FOREST.",
+    "pt": "Eu gosto de insetos, então vou voltar para a Viridian Forest."
+  },
+  "Route6_Text_KeigoDefeat": {
+    "en": "No!\\nYou're kidding!",
+    "pt": "Não! Você está brincando!"
+  },
+  "Route6_Text_KeigoRematchIntro": {
+    "en": "I'm trying to find something good\\nthat's not a BUG POKéMON, but…",
+    "pt": "Estou tentando achar algo bom que não seja Pokémon inseto, mas…"
+  },
+  "Route6_Text_KeigoIntro": {
+    "en": "There aren't many bugs out here.",
+    "pt": "Não tem muitos insetos por aqui."
+  },
+  "UndergroundPath_SouthEntrance_Text_PeopleLoseThingsInTheDarkness": {
+    "en": "People often lose things in the\\ndarkness of the UNDERGROUND PATH.",
+    "pt": "As pessoas vivem perdendo coisas na escuridão do Underground Path."
+  },
+  "Trade_Text_ThanksYoureAPal": {
+    "en": "Thanks, you're a pal!",
+    "pt": "Valeu, você é dos bons!"
+  },
+  "Trade_Text_ThisIsNoMon": {
+    "en": "…This is no {STR_VAR_1}.\\pIf you get one, trade it with me.",
+    "pt": "…Isto não é um {STR_VAR_1}.\\pSe você conseguir um, troque comigo."
+  },
+  "Trade_Text_ThatsTooBad": {
+    "en": "That's too bad.",
+    "pt": "Que pena."
+  },
+  "Trade_Text_DoYouHaveMonWantToTradeForMon": {
+    "en": "Hi!\\nDo you have a {STR_VAR_1}?\\pWant to trade it for my\\n{STR_VAR_2}?",
+    "pt": "Oi! Você tem um {STR_VAR_1}?\\pQuer trocar pelo meu {STR_VAR_2}?"
+  },
+  "Trade_Text_HowIsMyOldMon": {
+    "en": "How is my old {STR_VAR_2}?\\nMy {STR_VAR_1} is doing great!",
+    "pt": "Como está o meu antigo {STR_VAR_2}? O meu {STR_VAR_1} está ótimo!"
+  },
+  "Route5_PokemonDayCare_Text_ComeAgain": {
+    "en": "Come again.",
+    "pt": "Volte sempre."
+  },
+  "Route5_PokemonDayCare_Text_ComeSeeMeInAWhile": {
+    "en": "Come see me in a while.",
+    "pt": "Venha me ver daqui a um tempo."
+  },
+  "Route5_PokemonDayCare_Text_LookAfterMonForAWhile": {
+    "en": "Fine, I'll look after your\\n{STR_VAR_1} for a while.",
+    "pt": "Certo, vou cuidar do seu {STR_VAR_1} por um tempo."
+  },
+  "Route5_PokemonDayCare_Text_WhatWillYouBattleWith": {
+    "en": "If you leave me that POKéMON,\\nwhat will you battle with?",
+    "pt": "Se você me deixar esse Pokémon, vai batalhar com o quê?"
+  },
+  "Route5_PokemonDayCare_Text_ComeAnytimeYouLike": {
+    "en": "Fine.\\nCome anytime you like.",
+    "pt": "Tudo bem. Venha quando quiser."
+  },
+  "Route5_PokemonDayCare_Text_WhichMonShouldIRaise": {
+    "en": "Which POKéMON should I raise?",
+    "pt": "Qual Pokémon eu devo criar?"
+  },
+  "Route5_PokemonDayCare_Text_OnlyHaveOneMonWithYou": {
+    "en": "Oh? You only have one POKéMON\\nwith you.",
+    "pt": "Ué? Você só tem um Pokémon com você."
+  },
+  "Route5_PokemonDayCare_Text_WantMeToRaiseMon": {
+    "en": "I run the DAY-CARE service.\\pWould you like me to raise one of\\nyour POKéMON?",
+    "pt": "Eu cuido da Day-Care.\\pQuer que eu crie um dos seus Pokémon?"
+  },
+  "Route5_PokemonDayCare_Text_DontHaveEnoughMoney": {
+    "en": "You don't have enough money.",
+    "pt": "Você não tem dinheiro suficiente."
+  },
+  "Route5_PokemonDayCare_Text_PlayerGotMonBack": {
+    "en": "{PLAYER} got {STR_VAR_1} back\\nfrom the DAY-CARE MAN.",
+    "pt": "{PLAYER} pegou {STR_VAR_1} de volta com o homem da Day-Care."
+  },
+  "Route5_PokemonDayCare_Text_ThankYouHeresMon": {
+    "en": "Thank you!\\nHere's your POKéMON.",
+    "pt": "Obrigado! Aqui está o seu Pokémon."
+  },
+  "Route5_PokemonDayCare_Text_YouveGotNoRoomForIt": {
+    "en": "You can't take this POKéMON back\\nif you've got no room for it.",
+    "pt": "Você não pode pegar este Pokémon de volta se não tem espaço para ele."
+  },
+  "Route5_PokemonDayCare_Text_OweMeXForMonsReturn": {
+    "en": "You owe me ¥{STR_VAR_2} for the return\\nof this POKéMON.",
+    "pt": "Você me deve ₽{STR_VAR_2} pela devolução deste Pokémon."
+  },
+  "Route5_PokemonDayCare_Text_MonNeedsToSpendMoreTime": {
+    "en": "You're back already?\\pYour {STR_VAR_1} needs to spend\\nsome more time with me.",
+    "pt": "Já voltou?\\pO seu {STR_VAR_1} precisa passar mais um tempo comigo."
+  },
+  "Route5_PokemonDayCare_Text_MonHasGrownByXLevels": {
+    "en": "Your {STR_VAR_1} has grown a lot.\\nYes, quite a lot, I'd say.\\pLet me see…\\nBy level, it's grown by {STR_VAR_2}.\\pAren't I great?",
+    "pt": "O seu {STR_VAR_1} cresceu bastante. Sim, bastante mesmo, eu diria.\\pDeixa eu ver… Em nível, ele cresceu {STR_VAR_2}.\\pNão sou demais?"
+  },
+  "Route5_SouthEntrance_Text_ThirstyOnGuardDuty": {
+    "en": "I'm on guard duty.\\nGee, I'm thirsty, though!\\pOh, wait there, the road's closed.",
+    "pt": "Estou de guarda. Nossa, mas que sede!\\pOpa, espere aí, a estrada está fechada."
+  },
+  "Route5_SouthEntrance_Text_ThanksIllShareTeaWithGuards": {
+    "en": "Huh? I can have this drink?\\nGee, thanks!\\l… …\\lGlug, glug…\\l… …\\lGulp…\\lIf you want to go to SAFFRON\\lCITY…\\l… …\\lYou can go on through.\\pI'll share this TEA with the other\\nguards!",
+    "pt": "Hã? Posso ficar com essa bebida? Nossa, obrigado!\\l… …\\lGlub, glub…\\l… …\\lGlup…\\lSe você quer ir a Saffron City…\\l… …\\lPode passar.\\pVou dividir este Tea com os outros guardas!"
+  },
+  "Route5_SouthEntrance_Text_ThatTeaLooksTasty": {
+    "en": "Oh, that TEA…\\nIt looks awfully tasty…",
+    "pt": "Ah, esse Tea… Parece delicioso…"
+  },
+  "Route5_SouthEntrance_Text_HiHowsItGoing": {
+    "en": "Hi, how's it going?",
+    "pt": "Oi, tudo bem?"
+  },
+  "Route5_Text_UndergroundPathSign": {
+    "en": "UNDERGROUND PATH\\nCERULEAN CITY - VERMILION CITY",
+    "pt": "Underground Path: Cerulean City - Vermilion City"
   }
 }

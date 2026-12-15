@@ -142,7 +142,11 @@ export default defineCommand({
         case "líder":
         case "lead": {
           const result = await container.game.makeLead(trainer.userId, owned);
-          await message.reply(result === "moved" ? notice(`${name} agora é o primeiro da equipe.`, COLORS.success) : errorNotice(`Sua equipe já tem ${PARTY_SIZE} Pokémon. Mande um para o PC antes.`));
+          await message.reply(
+            result === "moved"
+              ? notice(`${name} agora é o primeiro da equipe.`, COLORS.success)
+              : errorNotice(result === "daycare" ? `${name} está na Day-Care da Route 5. Busque ele lá no jogo.` : `Sua equipe já tem ${PARTY_SIZE} Pokémon. Mande um para o PC antes.`),
+          );
           return;
         }
         default:

@@ -20,11 +20,39 @@ export interface ScriptHost {
   pokedex(): Promise<{ seen: number; caught: number }>;
   money(): Promise<number>;
   spendMoney(amount: number): Promise<boolean>;
-  /** Equipe na ordem (para as trocas com NPCs). */
-  party(): Promise<{ id: number; dex: number; level: number }[]>;
+  /** Equipe na ordem (trocas com NPCs, Day-Care, golpes de campo como o Cut). */
+  party(): Promise<PartyMember[]>;
+  /** Nome do golpe (MOVE_CUT -> "Cut"). */
+  moveName?(constant: string): string;
   /** Troca com NPC: o Pokémon da equipe vira o que o NPC dá (mesmo nível, apelido e treinador original dele). */
   tradeMon(pokemonId: number, dex: number, nickname: string, otName: string): Promise<void>;
+  /** Day-Care da Route 5: o Pokémon sai da equipe, ganha 1 de experiência por passo e volta. */
+  daycare?: DaycareHost;
   log?(message: string): void;
+}
+
+export interface PartyMember {
+  id: number;
+  dex: number;
+  level: number;
+  /** Apelido ou nome da espécie. */
+  name?: string;
+  /** Golpes no formato dos dados ("cut", "fly"). */
+  moves?: string[];
+  fainted?: boolean;
+}
+
+export interface DaycareHost {
+  deposit(pokemonId: number): Promise<void>;
+  /** Como ele ficaria com essa experiência a mais (sem gravar nada). */
+  growth(pokemonId: number, experience: number): Promise<{ dex: number; name: string; levels: number } | undefined>;
+  /** Aplica a experiência (e os golpes aprendidos) e devolve o Pokémon para a equipe; responde a espécie. */
+  withdraw(pokemonId: number, experience: number): Promise<number | undefined>;
+}
+
+/** MOVE_CUT -> "cut" (nome nos dados de golpes). */
+export function moveId(constant: string): string {
+  return constant.replace(/^MOVE_/, "").toLowerCase().replace(/_/g, "-");
 }
 
 /** Treinador derrotado (o jogo usa uma flag por treinador; aqui o nome vem do id). */
@@ -42,6 +70,13 @@ const GYM_TRAINERS: Record<string, string[]> = {
 const INGAME_TRADES: Record<string, { wanted: string; given: string; nickname: string; ot: string }> = {
   INGAME_TRADE_MR_MIME: { wanted: "SPECIES_ABRA", given: "SPECIES_MR_MIME", nickname: "MIMIEN", ot: "REYLEY" },
   INGAME_TRADE_JYNX: { wanted: "SPECIES_POLIWHIRL", given: "SPECIES_JYNX", nickname: "ZYNX", ot: "DONTAE" },
+  INGAME_TRADE_NIDORAN: { wanted: "SPECIES_NIDORAN_M", given: "SPECIES_NIDORAN_F", nickname: "MS. NIDO", ot: "SAIGE" },
+  INGAME_TRADE_FARFETCHD: { wanted: "SPECIES_SPEAROW", given: "SPECIES_FARFETCHD", nickname: "CH'DING", ot: "ELYSSA" },
+  INGAME_TRADE_NIDORINOA: { wanted: "SPECIES_NIDORINO", given: "SPECIES_NIDORINA", nickname: "NINA", ot: "TURNER" },
+  INGAME_TRADE_LICKITUNG: { wanted: "SPECIES_GOLDUCK", given: "SPECIES_LICKITUNG", nickname: "MARC", ot: "HADEN" },
+  INGAME_TRADE_ELECTRODE: { wanted: "SPECIES_RAICHU", given: "SPECIES_ELECTRODE", nickname: "ESPHERE", ot: "CLIFTON" },
+  INGAME_TRADE_TANGELA: { wanted: "SPECIES_VENONAT", given: "SPECIES_TANGELA", nickname: "TANGENY", ot: "NORMA" },
+  INGAME_TRADE_SEEL: { wanted: "SPECIES_PONYTA", given: "SPECIES_SEEL", nickname: "SEELOR", ot: "GARETT" },
 };
 
 /** Treinador do script do personagem (trainerbattle_*), para a visão e o painel. */
@@ -172,8 +207,8 @@ export function formatText(host: Pick<ScriptHost, "playerName" | "rivalName" | "
 
 export function snapshot(host: { world: World; state: CampaignState }, textValue: string): SceneFrame {
   const { state } = host;
-  const monPic = state.session.monPic;
-  return { text: textValue, map: state.map, player: { x: state.player.x, y: state.player.y, facing: state.player.facing }, objects: sceneObjects(host.world, state), ...(monPic ? { monPic } : {}) };
+  const { monPic, tiles } = state.session;
+  return { text: textValue, map: state.map, player: { x: state.player.x, y: state.player.y, facing: state.player.facing }, objects: sceneObjects(host.world, state), ...(monPic ? { monPic } : {}), ...(tiles && Object.keys(tiles).length ? { tiles: { ...tiles } } : {}) };
 }
 
 function pushText(host: ScriptHost, raw: string): void {
@@ -541,8 +576,27 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
     case "checkitemspace":
       state.vars.VAR_RESULT = 1;
       return "next";
-    case "checkpartymove":
-      state.vars.VAR_RESULT = 6;
+    case "checkpartymove": {
+      const move = moveId(args[0]!);
+      const index = (await host.party()).findIndex((member) => member.moves?.includes(move));
+      state.vars.VAR_RESULT = index >= 0 ? index : 6;
+      return "next";
+    }
+    case "bufferpartymonnick": {
+      const member = (await host.party())[Number(value(host, args[1]))];
+      state.strVars[args[0]!] = member ? (member.name ?? host.speciesName(member.dex)) : "";
+      return "next";
+    }
+    case "buffermovename":
+      state.strVars[args[0]!] = host.moveName?.(args[1]!) ?? moveId(args[1]!).replace(/(^|-)(\w)/g, (_, dash: string, letter: string) => (dash ? " " : "") + letter.toUpperCase());
+      return "next";
+    case "setmetatile": {
+      const tiles = (state.session.tiles ??= {});
+      tiles[Number(value(host, args[0])) + "," + Number(value(host, args[1]))] = { metatile: args[2]!, collision: Number(value(host, args[3] ?? "0")) || 0 };
+      return "next";
+    }
+    case "getpartysize":
+      state.vars.VAR_RESULT = (await host.party()).length;
       return "next";
     case "trainerbattle_earlyrival":
     case "trainerbattle_no_intro":
@@ -649,6 +703,75 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       if (!move) return "next";
       return pause(host, run, { kind: "tutor", move });
     }
+    case "SetVermilionTrashCans": {
+      // field_specials.c: a primeira chave numa das 15 lixeiras (5 x 3) e a segunda numa vizinha
+      const first = 1 + Math.floor(Math.random() * 15);
+      const column = (first - 1) % 5;
+      const row = Math.floor((first - 1) / 5);
+      const around = [column < 4 ? first + 1 : 0, row < 2 ? first + 5 : 0, column > 0 ? first - 1 : 0, row > 0 ? first - 5 : 0].filter(Boolean);
+      state.vars.VAR_0x8004 = first;
+      state.vars.VAR_0x8005 = around[Math.floor(Math.random() * around.length)]!;
+      return "next";
+    }
+    case "IsThereMonInRoute5Daycare":
+      result(state.daycare ? 1 : 0);
+      return "next";
+    case "CountPartyNonEggMons":
+    case "CalculatePlayerPartyCount":
+      result((await host.party()).length);
+      return "next";
+    case "ChooseSendDaycareMon":
+      return pause(host, run, { kind: "party", purpose: "daycare" });
+    case "CountPartyAliveNonEggMons_IgnoreVar0x8004Slot": {
+      const skip = Number(getVar(state, "VAR_0x8004"));
+      result((await host.party()).filter((member, index) => index !== skip && !member.fainted).length);
+      return "next";
+    }
+    case "GetSelectedMonNicknameAndSpecies": {
+      const member = (await host.party())[Number(getVar(state, "VAR_0x8004"))];
+      if (member) state.strVars.STR_VAR_1 = member.name ?? host.speciesName(member.dex);
+      result(member?.dex ?? 0);
+      return "next";
+    }
+    case "PutMonInRoute5Daycare": {
+      const member = (await host.party())[Number(getVar(state, "VAR_0x8004"))];
+      if (!member || !host.daycare) return "next";
+      await host.daycare.deposit(member.id);
+      state.daycare = { pokemonId: member.id, steps: 0 };
+      return "next";
+    }
+    case "GetNumLevelsGainedForRoute5DaycareMon":
+    case "GetCostToWithdrawRoute5DaycareMon": {
+      const growth = state.daycare ? await host.daycare?.growth(state.daycare.pokemonId, state.daycare.steps) : undefined;
+      const levels = growth?.levels ?? 0;
+      if (growth) state.strVars.STR_VAR_1 = growth.name;
+      if (name === "GetNumLevelsGainedForRoute5DaycareMon") {
+        state.strVars.STR_VAR_2 = String(levels);
+        result(levels);
+        return "next";
+      }
+      // daycare.c: 100 + 100 por nível ganho
+      const cost = 100 + 100 * levels;
+      state.vars.VAR_0x8005 = cost;
+      state.strVars.STR_VAR_2 = String(cost);
+      return "next";
+    }
+    case "IsEnoughForCostInVar0x8005":
+      result((await host.money()) >= Number(getVar(state, "VAR_0x8005")) ? 1 : 0);
+      return "next";
+    case "SubtractMoneyFromVar0x8005":
+      await host.spendMoney(Number(getVar(state, "VAR_0x8005")));
+      return "next";
+    case "TakePokemonFromRoute5Daycare": {
+      const stored = state.daycare;
+      const dex = stored && host.daycare ? await host.daycare.withdraw(stored.pokemonId, stored.steps) : undefined;
+      state.daycare = undefined;
+      result(dex ?? 0);
+      return "next";
+    }
+    case "DoSSAnneDepartureCutscene":
+      if (collectText) pushText(host, "🚢 O S.S. Anne apitou e zarpou do porto de Vermilion!");
+      return "next";
     case "ShowBerryCrushRankings":
       if (collectText) pushText(host, "Ranking do Berry Crush: ainda não há recordes.");
       return "next";

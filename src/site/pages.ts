@@ -79,7 +79,7 @@ function sourceIcon(source: Source): IconName {
 }
 
 function sourceList(sources: Source[] | undefined): Html {
-  if (!sources?.length) return html`<p class="muted">Ainda não aparece no trecho jogável do bot (Pallet Town até Cerulean City).</p>`;
+  if (!sources?.length) return html`<p class="muted">Ainda não aparece no trecho jogável do bot (Pallet Town até Vermilion City).</p>`;
   return html`<ul class="sources">${sources.map(
     (source) => html`<li><span class="src-ic">${icon(sourceIcon(source))}</span><div><a href="/mapa?local=${source.map}">${source.label}</a><span>${source.detail}</span></div></li>`,
   )}</ul>`;
@@ -534,7 +534,7 @@ export function mapPage(views: MapView[]): string {
     title: "Mapa",
     active: "/mapa",
     wide: true,
-    description: "Mapa de Pallet Town até Cerulean City no SlideDex: pessoas, placas, lojas e os Pokémon de cada rota.",
+    description: "Mapa de Pallet Town até Vermilion City no SlideDex: pessoas, placas, lojas e os Pokémon de cada rota.",
     scripts: ["map.js"],
     body: html`
 <div class="map-app">

@@ -22,7 +22,7 @@ import {
   type ScriptHost,
 } from "./script.js";
 import { DIR_VALUES, type Arrival, type CampaignState, type Facing, type Speaker } from "./state.js";
-import { caveLadder, cellAt, cellBehavior, cellCollision, cellElevation, cellEncounter, mapLabel, type World, type WorldMap } from "./world.js";
+import { caveLadder, cellAt, cellBehavior, cellCollision, cellElevation, cellEncounter, liveCell, mapLabel, type World, type WorldMap } from "./world.js";
 
 const FACINGS: Facing[] = ["down", "up", "left", "right"];
 const JUMPS: Record<string, Facing> = { MB_JUMP_SOUTH: "down", MB_JUMP_NORTH: "up", MB_JUMP_WEST: "left", MB_JUMP_EAST: "right" };
@@ -31,6 +31,8 @@ const JUMPS: Record<string, Facing> = { MB_JUMP_SOUTH: "down", MB_JUMP_NORTH: "u
 export function stepMs(map: WorldMap, state?: CampaignState): number {
   if (map.type === "MAP_TYPE_INDOOR") return 400;
   const base = map.type === "MAP_TYPE_ROUTE" ? 1000 : 700;
+  // de Bicycle ao ar livre é mais rápido que correndo (em cavernas e túneis o jogador segue a pé)
+  if (state && hasFlag(state, "FLAG_GOT_BICYCLE") && map.type !== "MAP_TYPE_UNDERGROUND") return base / 4;
   return state && hasFlag(state, "FLAG_SYS_B_DASH") ? base / 2 : base;
 }
 
@@ -86,6 +88,8 @@ export const mapEntry: MapEntry = {
     state.pendingFrameScript = true;
     const transition = mapScript(world, map, "MAP_SCRIPT_ON_TRANSITION");
     if (transition) await runSilently(host, transition, mapEntry);
+    const load = mapScript(world, map, "MAP_SCRIPT_ON_LOAD");
+    if (load) await runSilently(host, load, mapEntry);
     const onWarp = tableScript(host, mapScript(world, map, "MAP_SCRIPT_ON_WARP_INTO_MAP_TABLE"));
     if (onWarp) await runSilently(host, onWarp, mapEntry);
   },
@@ -116,6 +120,8 @@ interface Goal {
   y: number;
   facing: Facing;
   arrival: Arrival;
+  /** Passagem para outro mapa: quantos blocos dá para alcançar chegando por aqui (entre as entradas, vale a que leva mais longe). */
+  reach?: number;
 }
 
 export interface Destination {
@@ -157,7 +163,8 @@ function isWarp(map: WorldMap, x: number, y: number): boolean {
 /** Próximo bloco andando nessa direção (pula o degrau na direção certa), ou null se não dá. */
 function move(host: { world: World; state: CampaignState }, map: WorldMap, from: Node, facing: Facing): { node: Node; cost: number } | null {
   const target = step(from, facing);
-  const cell = cellAt(map, target.x, target.y);
+  const tiles = host.state.map === map.id ? host.state.session.tiles : undefined;
+  const cell = liveCell(map, tiles, target.x, target.y);
   if (cell === undefined) return null;
   const jump = JUMPS[Object.entries(host.world.behaviors).find(([, value]) => value === cellBehavior(cell))?.[0] ?? ""];
   if (jump) {
@@ -173,6 +180,37 @@ function move(host: { world: World; state: CampaignState }, map: WorldMap, from:
   if (!elevationOk(from.z, z)) return null;
   if (blockedByObject(host, target.x, target.y)) return null;
   return { node: { ...target, z: z === 0 || z === 15 ? from.z : z }, cost: 1 };
+}
+
+const reachCache = new Map<string, Map<string, number>>();
+
+/**
+ * Quantos blocos do mapa vizinho dá para alcançar entrando por (x, y): na Route 5, a faixa do meio (com o Day-Care)
+ * só é alcançada vindo de Cerulean por cima, porque os degraus só descem.
+ */
+function connectionReach(host: { world: World; state: CampaignState }, target: WorldMap, x: number, y: number): number {
+  let cache = reachCache.get(target.id);
+  if (!cache) reachCache.set(target.id, (cache = new Map()));
+  const key = x + "," + y;
+  const known = cache.get(key);
+  if (known !== undefined) return known;
+  const cell = cellAt(target, x, y);
+  const there = { world: host.world, state: { ...host.state, map: target.id, player: { ...host.state.player, x, y } } };
+  const start: Node = { x, y, z: cell === undefined ? 0 : cellElevation(cell) };
+  const seen = new Set([keyOf(start)]);
+  const queue = [start];
+  while (queue.length) {
+    const current = queue.pop()!;
+    if (current !== start && isWarp(target, current.x, current.y)) continue;
+    for (const facing of FACINGS) {
+      const next = move(there, target, current, facing);
+      if (!next || seen.has(keyOf(next.node))) continue;
+      seen.add(keyOf(next.node));
+      queue.push(next.node);
+    }
+  }
+  cache.set(key, seen.size);
+  return seen.size;
 }
 
 interface Search {
@@ -243,7 +281,7 @@ const GFX_LABELS: Record<string, [string, string]> = {
   OBJ_EVENT_GFX_GBA_KID: ["Garoto com videogame", "👦"],
   OBJ_EVENT_GFX_ROCKER: ["Roqueiro", "🎸"],
   OBJ_EVENT_GFX_MAN: ["Homem", "👨"],
-  OBJ_EVENT_GFX_WORKER_M: ["Funcionário do museu", "🧑‍🔬"],
+  OBJ_EVENT_GFX_WORKER_M: ["Funcionário", "🧑‍🔬"],
   OBJ_EVENT_GFX_OLD_AMBER: ["Old Amber", "item:old-amber"],
   OBJ_EVENT_GFX_OLD_MAN_2: ["Velhinho", "👴"],
   OBJ_EVENT_GFX_LITTLE_BOY: ["Menino", "👦"],
@@ -264,6 +302,17 @@ const GFX_LABELS: Record<string, [string, string]> = {
   OBJ_EVENT_GFX_BEAUTY: ["Moça elegante", "💃"],
   OBJ_EVENT_GFX_BILL: ["Bill", "🧑‍💻"],
   OBJ_EVENT_GFX_CLEFAIRY: ["Clefairy", "pokemon:35"],
+  OBJ_EVENT_GFX_MACHOP: ["Machop", "pokemon:66"],
+  OBJ_EVENT_GFX_SAILOR: ["Marinheiro", "⚓"],
+  OBJ_EVENT_GFX_PIKACHU: ["Pikachu", "pokemon:25"],
+  OBJ_EVENT_GFX_SEEL: ["Seel", "pokemon:86"],
+  OBJ_EVENT_GFX_FISHER: ["Pescador", "🎣"],
+  OBJ_EVENT_GFX_PIDGEY: ["Pidgey", "pokemon:16"],
+  OBJ_EVENT_GFX_LT_SURGE: ["Lt. Surge", "⚡"],
+  OBJ_EVENT_GFX_WIGGLYTUFF: ["Wigglytuff", "pokemon:40"],
+  OBJ_EVENT_GFX_MACHOKE: ["Machoke", "pokemon:67"],
+  OBJ_EVENT_GFX_CHEF: ["Cozinheiro", "👨‍🍳"],
+  OBJ_EVENT_GFX_CAPTAIN: ["Capitão", "🧑‍✈️"],
 };
 
 /** Objetos com o mesmo gráfico que o jogador precisa distinguir (os dois fósseis do Mt. Moon). */
@@ -271,6 +320,15 @@ const OBJECT_LABELS: Record<string, [string, string]> = {
   LOCALID_DOME_FOSSIL: ["Dome Fossil", "item:dome-fossil"],
   LOCALID_HELIX_FOSSIL: ["Helix Fossil", "item:helix-fossil"],
 };
+
+/** Nome de uma placa ou coisa do cenário pelo script ("$1" vira o número do script, como nas lixeiras do Ginásio de Vermilion). */
+function bgLabel(script: string): [RegExp | null, string, string] {
+  for (const [pattern, label, emoji] of BG_LABELS) {
+    const match = pattern.exec(script);
+    if (match) return [pattern, label.replace("$1", match[1] ?? ""), emoji];
+  }
+  return [null, "Examinar", "🔍"];
+}
 
 const BG_LABELS: [RegExp, string, string][] = [
   [/PalletTown_EventScript_OaksLabSign/, "Placa do laboratório", "🪧"],
@@ -295,6 +353,19 @@ const BG_LABELS: [RegExp, string, string][] = [
   [/Route4_EventScript_MtMoonSign/, "Placa do Mt. Moon", "🪧"],
   [/MtMoon_1F_EventScript_ZubatSign/, "Placa sobre Zubat", "🪧"],
   [/DiglettsCaveSign/, "Placa da Diglett's Cave", "🪧"],
+  [/UndergroundPathSign/, "Placa do Underground Path", "🪧"],
+  [/VermilionCity_EventScript_CitySign/, "Placa de Vermilion City", "🪧"],
+  [/PokemonFanClubSign/, "Placa do Fã-Clube", "🪧"],
+  [/HarborSign/, "Placa do porto", "🪧"],
+  [/SnorlaxNotice/, "Aviso da polícia", "🪧"],
+  [/RulesSign1/, "Regras do Fã-Clube", "📜"],
+  [/RulesSign2/, "Regras do Fã-Clube (2)", "📜"],
+  [/House3_EventScript_Letter/, "Carta", "✉️"],
+  [/TrashCan(\d+)/, "Lixeira $1", "🗑️"],
+  [/TrashCan$/, "Lixeira", "🗑️"],
+  [/CaptainsOffice_EventScript_Book/, "Livro", "📕"],
+  [/LeftBinoculars/, "Binóculo da esquerda", "🔭"],
+  [/RightBinoculars/, "Binóculo da direita", "🔭"],
   [/ViridianForest_EventScript_ExitSign/, "Placa da saída", "🪧"],
   [/GymStatue/, "Estátua do Ginásio", "🗿"],
   [/AerodactylFossil/, "Fóssil de Aerodactyl", "🦴"],
@@ -330,7 +401,7 @@ export function speakerOf(gfx: string, rivalName: string): Speaker | undefined {
 }
 
 export function signOf(script: string): Speaker {
-  const [, name, emoji] = BG_LABELS.find(([pattern]) => pattern.test(script)) ?? [null, "Examinar", "🔍"];
+  const [, name, emoji] = bgLabel(script);
   return { name, emoji, sign: true };
 }
 
@@ -380,7 +451,7 @@ export function destinations(host: { world: World; state: CampaignState; rivalNa
       same.targets.push({ x: bg.x, y: bg.y });
       return;
     }
-    const [, label, emoji] = BG_LABELS.find(([pattern]) => pattern.test(bg.script!)) ?? [null, "Examinar", "🔍"];
+    const [, label, emoji] = bgLabel(bg.script!);
     const destination: Destination = { key: "b:" + index, label, emoji, goals, x: bg.x, targets: [{ x: bg.x, y: bg.y }] };
     signs.set(bg.script, destination);
     result.push(destination);
@@ -397,7 +468,9 @@ export function destinations(host: { world: World; state: CampaignState; rivalNa
   if (pcGoals.length) result.push({ key: "pc", label: "Usar o PC", emoji: "💻", goals: pcGoals, targets: pcGoals.map((goal) => ({ x: goal.x, y: goal.y - 1 })) });
   const warpGroups = new Map<string, Goal[]>();
   map.warps.forEach((warp) => {
-    const key = warp.dest + "#" + warp.destWarp;
+    // passagens lado a lado para o mesmo mapa (a prancha do S.S. Anne) viram um destino só
+    const near = [...warpGroups.entries()].find(([other, goals]) => other.split("#")[0] === warp.dest && goals.some((goal) => Math.abs(goal.x - warp.x) + Math.abs(goal.y - warp.y) <= 2));
+    const key = near?.[0] ?? warp.dest + "#" + warp.destWarp;
     const goals = warpGroups.get(key) ?? [];
     goals.push({ x: warp.x, y: warp.y, facing: state.player.facing, arrival: { kind: "warp", map: warp.dest, warp: warp.destWarp } });
     warpGroups.set(key, goals);
@@ -410,8 +483,9 @@ export function destinations(host: { world: World; state: CampaignState; rivalNa
     // escadas de caverna entre andares (Mt. Moon 1F, B1F, B2F)
     const ladder = caveLadder(world, map, dest);
     const back = !ladder && !stairs && isBackWay(world, map, key, [...warpGroups.keys()]);
-    const label = ladder ? (ladder === "up" ? "Subir a escada" : "Descer a escada") : stairs ? (/_2F$/.test(dest) ? "Subir a escada" : "Descer a escada") : indoor || map.type === "MAP_TYPE_UNDERGROUND" ? (back ? "Sair pelos fundos para " : "Sair para ") + mapLabel(dest) : (back ? "Entrar pelos fundos: " : "Entrar: ") + mapLabel(dest);
-    result.push({ key: "w:" + key, label, emoji: stairs || ladder ? "🪜" : "🚪", goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(target ? {} : { soon: true }) });
+    const ship = shipWarp(map.id, dest);
+    const label = ship ? ship.label : ladder ? (ladder === "up" ? "Subir a escada" : "Descer a escada") : stairs ? (/_2F$/.test(dest) ? "Subir a escada" : "Descer a escada") : indoor || map.type === "MAP_TYPE_UNDERGROUND" ? (back ? "Sair pelos fundos para " : "Sair para ") + mapLabel(dest) : (back ? "Entrar pelos fundos: " : "Entrar: ") + mapLabel(dest);
+    result.push({ key: "w:" + key, label, emoji: ship?.emoji ?? (stairs || ladder ? "🪜" : "🚪"), goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(target ? {} : { soon: true }) });
   }
   for (const connection of map.connections) {
     const target = world.maps[connection.map];
@@ -425,13 +499,34 @@ export function destinations(host: { world: World; state: CampaignState; rivalNa
         const cell = cellAt(target, nx, ny);
         if (cell === undefined || cellCollision(cell)) return;
       }
-      goals.push({ x, y, facing, arrival: { kind: "connection", map: connection.map, x: nx, y: ny, facing } });
+      goals.push({ x, y, facing, arrival: { kind: "connection", map: connection.map, x: nx, y: ny, facing }, ...(target ? { reach: connectionReach(host, target, nx, ny) } : {}) });
     };
     if (facing === "up" || facing === "down") for (let x = 0; x < map.width; x++) edge(x, facing === "up" ? 0 : map.height - 1);
     else for (let y = 0; y < map.height; y++) edge(facing === "left" ? 0 : map.width - 1, y);
     result.push({ key: "c:" + connection.map, label: "Ir para " + mapLabel(connection.map) + " (" + DIRECTION_LABELS[facing] + ")", emoji: "🧭", goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(target ? {} : { soon: true }) });
   }
   return result;
+}
+
+const SHIP_FLOORS: Record<string, number> = { EXTERIOR: 1, KITCHEN: 1, CAPTAINS_OFFICE: 2, DECK: 3 };
+const SHIP_ROOMS: Record<string, string> = { KITCHEN: "Cozinha", CAPTAINS_OFFICE: "Cabine do Capitão", DECK: "Convés" };
+
+/** Dentro do S.S. Anne: escadas entre os andares, cabines a partir do corredor e a saída pela prancha. */
+function shipWarp(from: string, dest: string): { label: string; emoji: string } | undefined {
+  const part = (id: string) => (id.startsWith("MAP_SSANNE_") ? id.slice("MAP_SSANNE_".length) : undefined);
+  const here = part(from);
+  const there = part(dest);
+  if (!here) return undefined;
+  if (!there) return { label: "Sair para " + mapLabel(dest), emoji: "🚪" };
+  const floor = (name: string) => SHIP_FLOORS[name] ?? (/^(B?)(\d)F_/.exec(name) ? (/^B/.test(name) ? -1 : 1) * Number(/^(B?)(\d)F_/.exec(name)![2]) : 1);
+  if (there === "EXTERIOR") return { label: "Sair do navio", emoji: "🚪" };
+  if (here === "EXTERIOR") return { label: "Entrar no navio", emoji: "🚢" };
+  if (here === "DECK") return { label: "Voltar para dentro do navio", emoji: "🚪" };
+  if (there === "DECK") return { label: "Sair para o convés", emoji: "🌊" };
+  if (floor(here) !== floor(there) && here.endsWith("CORRIDOR") && there.endsWith("CORRIDOR")) return { label: floor(there) > floor(here) ? "Subir a escada" : "Descer a escada", emoji: "🪜" };
+  if (there.endsWith("CORRIDOR")) return { label: "Sair para o corredor", emoji: "🚪" };
+  const room = /ROOM(\d)$/.exec(there);
+  return { label: "Entrar: " + (room ? "Cabine " + room[1] : SHIP_ROOMS[there] ?? mapLabel(dest)), emoji: "🚪" };
 }
 
 /**
@@ -473,7 +568,7 @@ export function routeTo(host: { world: World; state: CampaignState }, destinatio
   for (const goal of destination.goals) {
     const dist = found.dist.get(keyOf(goal));
     if (dist === undefined) continue;
-    if (!best || dist < best.dist) best = { goal, dist };
+    if (!best || (goal.reach ?? 0) > (best.goal.reach ?? 0) || ((goal.reach ?? 0) === (best.goal.reach ?? 0) && dist < best.dist)) best = { goal, dist };
   }
   if (!best) return null;
   const path: Node[] = [];
@@ -586,6 +681,20 @@ export interface WalkResult {
   label: string;
 }
 
+const QUIET_OPS = new Set(["lockall", "releaseall", "lock", "release", "end", "setvar", "setflag", "clearflag"]);
+
+/** Gatilho que só mexe em variáveis (o de sair da fila do bilhete em Vermilion): roda na hora e o jogador segue andando. */
+function quietTrigger(host: ScriptHost, label: string): boolean {
+  const lines = host.world.scripts.scripts[label];
+  if (!lines?.length || !lines.every((line) => QUIET_OPS.has(line[0] ?? "") && (line[0] !== "setvar" || /^\d+$/.test(line[2] ?? "")))) return false;
+  for (const [op, name, amount] of lines) {
+    if (op === "setvar" && name) host.state.vars[name] = Number(amount);
+    if (op === "setflag" && name && !hasFlag(host.state, name)) host.state.flags.push(name);
+    if (op === "clearflag" && name) host.state.flags = host.state.flags.filter((flag) => flag !== name);
+  }
+  return true;
+}
+
 /**
  * Anda pelo caminho bloco a bloco: um gatilho do mapa (coord_event) ou um encontro selvagem
  * param o jogador no meio. Atualiza a posição e devolve o que acontece ao chegar.
@@ -597,11 +706,13 @@ export function walk(host: ScriptHost, route: Route, rng: Rng): WalkResult {
   for (let index = 1; index < route.path.length; index++) {
     const node = route.path[index]!;
     const before = route.path[index - 1]!;
-    steps += Math.abs(node.x - before.x) + Math.abs(node.y - before.y);
+    const delta = Math.abs(node.x - before.x) + Math.abs(node.y - before.y);
+    steps += delta;
+    if (state.daycare) state.daycare.steps += delta;
     const facing: Facing = node.x > before.x ? "right" : node.x < before.x ? "left" : node.y > before.y ? "down" : "up";
     state.player = { x: node.x, y: node.y, facing, elevation: node.z };
     const trigger = map.coords.find((coord) => coord.x === node.x && coord.y === node.y && coord.var !== "0" && String(getVar(state, coord.var)) === String(Number(coord.value)));
-    if (trigger) return { steps, arrival: { kind: "script", label: trigger.script }, label: route.destination.label };
+    if (trigger && !quietTrigger(host, trigger.script)) return { steps, arrival: { kind: "script", label: trigger.script }, label: route.destination.label };
     const trainer = spottedBy(host);
     if (trainer) return { steps, arrival: { kind: "trainer", object: trainer }, label: route.destination.label };
     const cell = cellAt(map, node.x, node.y);
@@ -692,6 +803,7 @@ const RESPAWNS: Record<string, string> = {
   HEAL_LOCATION_PEWTER_CITY: "MAP_PEWTER_CITY_POKEMON_CENTER_1F",
   HEAL_LOCATION_ROUTE4: "MAP_ROUTE4_POKEMON_CENTER_1F",
   HEAL_LOCATION_CERULEAN_CITY: "MAP_CERULEAN_CITY_POKEMON_CENTER_1F",
+  HEAL_LOCATION_VERMILION_CITY: "MAP_VERMILION_CITY_POKEMON_CENTER_1F",
 };
 
 /** Desmaiou todo mundo: volta para a casa (Mamãe) ou para o último Centro Pokémon. */
