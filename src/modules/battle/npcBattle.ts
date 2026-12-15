@@ -4,7 +4,7 @@ import { BattleError, NpcBattle, type TrainerBattleView, type TrainerTurnResult 
 import type { BattleView, BattlerId, BattlerView, FieldEvent } from "../../domain/battle/types.js";
 import type { SpriteVersionGroup } from "../../domain/games.js";
 import type { PokemonInstance } from "../../domain/pokemon/types.js";
-import { cryptoRng } from "../../domain/pokemon/rng.js";
+import { cryptoRng, lcgRng } from "../../domain/pokemon/rng.js";
 import {
   createTrainerParty,
   loadTrainerCatalog,
@@ -59,6 +59,12 @@ export function isNpcState(state: string): boolean {
 
 export function npcMeta(state: string): NpcMeta {
   return (JSON.parse(state) as Record<string, NpcMeta>)[META_KEY]!;
+}
+
+/** O gRngValue em que a batalha terminou, para a campanha continuar dele. */
+export function battleRng(state: string): { rng?: number } {
+  const value = (JSON.parse(state) as { rng?: unknown }).rng;
+  return typeof value === "number" ? { rng: value } : {};
 }
 
 export function serializeNpc(battle: NpcBattle, meta: NpcMeta): string {
@@ -287,7 +293,7 @@ export type NpcCommand =
 /** Começa a batalha contra um treinador do jogo. */
 export async function startNpcBattle(
   container: Container,
-  input: { userId: string; playerName: string; guildId: string; channelId: string; versionGroup: SpriteVersionGroup; trainer: TrainerData; title?: string; early?: boolean },
+  input: { userId: string; playerName: string; guildId: string; channelId: string; versionGroup: SpriteVersionGroup; trainer: TrainerData; title?: string; early?: boolean; /** gRngValue do jogador: a equipe e a batalha saem dele */ seed?: number },
 ): Promise<{ error: string } | { row: BattleRow }> {
   const vg = trainerVersionGroup(input.versionGroup);
   const { trainer } = input;
@@ -301,7 +307,8 @@ export async function startNpcBattle(
   const bag = await container.bag.get(input.userId);
   const cat = await trainerCatalog();
   const title = input.title ?? (await trainerTitle(vg, trainer));
-  const party = createTrainerParty(container.gameData, trainer, vg, {}, cryptoRng);
+  const rng = input.seed === undefined ? undefined : lcgRng(input.seed);
+  const party = createTrainerParty(container.gameData, trainer, vg, {}, rng ?? cryptoRng);
   const background = backgroundFor(vg, trainer);
   const { battle, result } = NpcBattle.create(container.gameData, {
     format: trainer.doubleBattle ? "double" : "single",
@@ -310,6 +317,7 @@ export async function startNpcBattle(
     versionGroup: vg,
     environment: environmentFor(background),
     prizeMoney: prizeMoney(trainer, trainerLastMonLevel(trainer), vg, { doubleBattle: trainer.doubleBattle }),
+    ...(rng ? { seed: rng.state } : {}),
   });
   const meta: NpcMeta = { trainerId: trainer.id, versionGroup: vg, name: title, pic: trainer.picFile, background, startBag: bag, intro: true, playerName: input.playerName, introEvents: result.events as FieldEvent[], ...(input.early ? { early: true } : {}) };
   const intro = trainerSpeech(cat.text(vg, trainer, "intro"), input.playerName);
@@ -450,6 +458,6 @@ export async function finalizeNpc(container: Container, row: BattleRow, battle: 
     );
   }
   await container.battles.delete(row.userId);
-  await container.campaigns?.noteBattle(row.userId, { victory: Boolean(result?.victory), blackout: !result?.victory && !meta.early });
+  await container.campaigns?.noteBattle(row.userId, { victory: Boolean(result?.victory), blackout: !result?.victory && !meta.early, ...battleRng(row.state) });
   return [...log, ...extra];
 }

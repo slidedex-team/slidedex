@@ -47,6 +47,8 @@ export interface PokemonDataSource {
 
 export interface Rng {
   next32(): number;
+  /** Random() do jogo: um passo do LCG, os 16 bits de cima. Quem tem isso é o LCG da Gen 3. */
+  next16?(): number;
 }
 
 export const MAX_LEVEL = 100;

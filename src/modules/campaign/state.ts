@@ -92,7 +92,7 @@ export type ScriptPause =
    * StartLegendaryBattle: os pássaros e o Mewtwo. StartMarowakBattle: o Fantasma da Pokémon Tower (sem a Silph Scope
    * ninguém consegue lutar; com ela é o Marowak).
    */
-  | { kind: "wild"; species: number; level: number; item?: string; legendary?: boolean; marowak?: boolean }
+  | { kind: "wild"; species: number; level: number; item?: string; legendary?: boolean; marowak?: boolean; /** setwildbattle: CreateMon sem o sorteio de natureza do encontro aleatório */ scripted?: boolean }
   /** playslotmachine: a slot machine do Game Corner aberta até o jogador sair. */
   | { kind: "slots"; machine: SlotMachine; /** A tabela de combinações (◀▶ COMBOS) aberta. */ help?: boolean }
   /** Batalha que o jogador só assiste (StartOldManTutorialBattle): o GIF e "Continuar" segue o script. */
@@ -189,6 +189,8 @@ export interface CampaignState {
   /** Batalha em andamento iniciada pela campanha (para continuar o script ao terminar). */
   battle?: { kind: "wild" | "trainer"; early: boolean };
   /** Resultado da última batalha, gravado pelo fim da batalha. */
+  /** gRngValue: o LCG do jogador e o último quadro em que ele foi sincronizado (gameRng.ts). */
+  rng?: { value: number; frame: number };
   battleResult?: { victory: boolean; blackout: boolean; /** Pokémon capturado na batalha (para o apelido). */ caught?: number; /** B_OUTCOME_*: 1 venceu, 2 perdeu, 4 fugiu, 6 o selvagem fugiu, 7 capturou, 8 acabaram as Safari Balls. */ outcome?: number; /** Safari Balls que sobraram */ safariBalls?: number };
   /** Último Pokémon recebido por givemon (para o apelido). */
   lastGiven?: number;

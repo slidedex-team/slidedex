@@ -1,4 +1,5 @@
 import type { Rng } from "../../domain/pokemon/types.js";
+import { random16 } from "../../domain/pokemon/rng.js";
 
 /**
  * Slot machines do Game Corner (src/slot_machine.c do pokefirered): os 3 rolos de 21 símbolos, a tendência (bias) que
@@ -114,7 +115,7 @@ export function newSlotMachine(machine: number): SlotMachine {
 }
 
 function random(rng: Rng): number {
-  return (rng.next32() >>> 16) & 0xffff;
+  return random16(rng);
 }
 
 function icon(reel: number, pos: number): number {

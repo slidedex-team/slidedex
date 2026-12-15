@@ -18,7 +18,10 @@ import { errorNotice, type V2Payload } from "../../modules/ui/v2.js";
 import { nextBattleEvolution } from "../../modules/evolution/afterBattle.js";
 import { currentHour, startBattleEvolution } from "../../modules/items/itemFlow.js";
 import { giveHeldItem, heldChangeNotice } from "../../modules/items/heldItems.js";
-import { cryptoRng } from "../../domain/pokemon/rng.js";
+import { cryptoRng, random16 } from "../../domain/pokemon/rng.js";
+import { SPECIES_UNOWN, type Rng } from "../../domain/pokemon/types.js";
+import { NATURES } from "../../domain/stats.js";
+import { gameRngState } from "../../modules/campaign/gameRng.js";
 import { addCoins, placeBet, startSpin, stopReel } from "../../modules/campaign/slots.js";
 import { scheduleSwap } from "../../modules/ui/stillSwaps.js";
 import { pokemonName } from "../../modules/pokemon/presentPokemon.js";
@@ -38,8 +41,18 @@ async function finishTravel(session: Session): Promise<{ encounter?: { species: 
   return { ...(result.encounter ? { encounter: result.encounter } : {}), ...(result.soon ? { notice: "🚧 **" + result.soon + "** chega em breve!" } : {}) };
 }
 
+/** O gRngValue do jogador (gameRng.ts). */
+function rngOf(session: Session): Rng {
+  return session.host.rng ?? cryptoRng;
+}
+
+function seedOf(session: Session): { seed?: number } {
+  const seed = gameRngState(session.host.rng);
+  return seed === undefined ? {} : { seed };
+}
+
 /** Começa a batalha selvagem na própria mensagem do jogo. */
-async function startWild(session: Session, interaction: { channelId: string; guildId: string | null }, encounter: { species: number; level: number; marowak?: boolean }, respond: Respond): Promise<boolean> {
+async function startWild(session: Session, interaction: { channelId: string; guildId: string | null }, encounter: { species: number; level: number; marowak?: boolean; legendary?: boolean; scripted?: boolean }, respond: Respond): Promise<boolean> {
   const { container, userId } = session;
   // StartWildBattle/StartMarowakBattle: na Pokémon Tower sem a Silph Scope o selvagem é um Fantasma
   const scope = await session.host.hasItem("ITEM_SILPH_SCOPE", 1);
@@ -54,8 +67,13 @@ async function startWild(session: Session, interaction: { channelId: string; gui
   const otId = trainer ? container.game.otId(trainer) : 0;
   // CreateMonWithGenderNatureLetter(SPECIES_MAROWAK, 30, 31, MON_FEMALE, NATURE_SERIOUS): a mãe do Cubone
   const mother = encounter.marowak && ghost === "unveiled" ? { gender: "female" as const, nature: "serious" as const, fixedIv: 31 } : {};
-  const pokemon = createPokemon(container.gameData, { species: species.dex, level: encounter.level, versionGroup: "firered-leafgreen", otId, shiny: "personality", heldItem: "wild", metLocation: mapLabel(session.state.map), ...mother }, cryptoRng);
-  const started = await startBattle(container, userId, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, region: "kanto", versionGroup: "firered-leafgreen", species, pokemon, spawnedAt: Date.now() }, interaction.channelId, { ...(ghost ? { ghost } : {}), ...(safari ? { safari } : {}) });
+  const rng = rngOf(session);
+  // GenerateWildMon: o encontro aleatório sorteia a natureza (Random() % 25) e chama CreateMonWithNature; setwildbattle e lendários são um CreateMon direto
+  const wildNature = !encounter.marowak && !encounter.legendary && !encounter.scripted && species.dex !== SPECIES_UNOWN ? { nature: NATURES[random16(rng) % NATURES.length]! } : {};
+  const pokemon = createPokemon(container.gameData, { species: species.dex, level: encounter.level, versionGroup: "firered-leafgreen", otId, shiny: "personality", heldItem: "wild", metLocation: mapLabel(session.state.map), ...wildNature, ...mother }, rng);
+  // a batalha continua do gRngValue do jogador (o jogo não troca de gerador ao entrar na batalha)
+  const seed = gameRngState(session.host.rng);
+  const started = await startBattle(container, userId, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, region: "kanto", versionGroup: "firered-leafgreen", species, pokemon, spawnedAt: Date.now() }, interaction.channelId, { ...(ghost ? { ghost } : {}), ...(safari ? { safari } : {}), ...(seed !== undefined ? { seed } : {}) });
   if ("error" in started) return false;
   session.state.battle = { kind: "wild", early: false };
   session.state.battleResult = undefined;
@@ -78,7 +96,7 @@ async function startTrainer(session: Session, interaction: { channelId: string; 
     await resumeScript(session.host);
     return undefined;
   }
-  const started = await startNpcBattle(container, { userId, playerName: session.playerName, guildId: interaction.guildId ?? "", channelId: interaction.channelId, versionGroup: "firered-leafgreen", trainer, early: pause.early });
+  const started = await startNpcBattle(container, { userId, playerName: session.playerName, guildId: interaction.guildId ?? "", channelId: interaction.channelId, versionGroup: "firered-leafgreen", trainer, early: pause.early, ...seedOf(session) });
   if ("error" in started) return started.error;
   state.battle = { kind: "trainer", early: pause.early };
   state.battleResult = undefined;
@@ -160,11 +178,11 @@ async function handleField(session: Session, interaction: StringSelectMenuIntera
   session.host.abilities = await fieldAbilities(session);
   if (key === "f:" + VS_SEEKER_KEY) {
     if (!((await session.container.bag.get(session.userId))[VS_SEEKER_ITEM] ?? 0)) return present(session, interaction, { notice: "Você não tem o VS Seeker." });
-    session.state.frames.push(snapshot(session.host, vsSeekerText(useVsSeeker(session.host, cryptoRng))));
+    session.state.frames.push(snapshot(session.host, vsSeekerText(useVsSeeker(session.host, rngOf(session)))));
     await saveSession(session);
     return present(session, interaction);
   }
-  const used = await useFieldAction(session.host, key, cryptoRng);
+  const used = await useFieldAction(session.host, key, rngOf(session));
   if (used.fly) return present(session, interaction, { fly: true });
   if (used.encounter) {
     await interaction.deferUpdate();
@@ -189,8 +207,8 @@ async function handleGo(session: Session, interaction: StringSelectMenuInteracti
   }
   const scene = snapshot(session.host, "");
   const field = await fieldParty(session);
-  const walked = walk(session.host, route, cryptoRng, field);
-  await saveFieldParty(session, field, cryptoRng);
+  const walked = walk(session.host, route, rngOf(session), field);
+  await saveFieldParty(session, field, rngOf(session));
   const map = session.host.world.maps[session.state.map]!;
   if (walked.steps === 0) {
     const result = await arrive(session.host, walked.arrival);
@@ -448,14 +466,14 @@ async function slot(session: Session, interaction: ComponentInteraction, op: str
     case "max": {
       const { taken, spin } = placeBet(machine, coins, op === "bet" ? "one" : "max");
       state.vars.SLIDEDEX_COINS = coins - taken;
-      if (spin) startSpin(machine, cryptoRng);
+      if (spin) startSpin(machine, rngOf(session));
       break;
     }
     case "spin":
-      startSpin(machine, cryptoRng);
+      startSpin(machine, rngOf(session));
       break;
     case "stop": {
-      const result = stopReel(machine, cryptoRng);
+      const result = stopReel(machine, rngOf(session));
       if (result?.payout) state.vars.SLIDEDEX_COINS = addCoins(coins, result.payout);
       break;
     }

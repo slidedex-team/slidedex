@@ -41,9 +41,12 @@ export class CampaignRepository {
   }
 
   /** Fim de batalha (BattleService/npcBattle): o script da campanha continua a partir disso. */
-  async noteBattle(userId: string, result: { victory: boolean; blackout: boolean; caught?: number; outcome?: number; safariBalls?: number }): Promise<void> {
+  async noteBattle(userId: string, result: { victory: boolean; blackout: boolean; caught?: number; outcome?: number; safariBalls?: number; rng?: number }): Promise<void> {
     const row = await this.get(userId);
     if (!row) return;
-    await this.save(userId, { ...row.state, battleResult: result });
+    const { rng, ...battleResult } = result;
+    // o gRngValue segue de onde a batalha parou; os quadros desde o começo dela entram na próxima sincronização
+    const state = rng !== undefined && row.state.rng ? { ...row.state, rng: { ...row.state.rng, value: rng } } : row.state;
+    await this.save(userId, { ...state, battleResult });
   }
 }

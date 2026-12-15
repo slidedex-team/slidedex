@@ -1,4 +1,5 @@
 import type { Rng } from "../../domain/pokemon/types.js";
+import { randomCall } from "../../domain/pokemon/rng.js";
 import { REMATCHES } from "./rematches.js";
 import { currentMap, hasFlag, objectPosition, objectVisible, scriptTrainer, trainerFlag, type ScriptHost } from "./script.js";
 import type { CampaignState } from "./state.js";
@@ -115,7 +116,7 @@ export function useVsSeeker(host: Pick<ScriptHost, "world" | "state">, rng: Rng)
       return;
     }
     if (nextRematchTier(state, entry.trainer) === 0) return;
-    let roll = rng.next32() % 100;
+    let roll = randomCall(rng) % 100;
     // GetCurVsSeekerResponse: outro personagem com o mesmo treinador já respondeu antes
     const earlier = near.slice(0, index).find((other) => other.trainer === entry.trainer);
     if (earlier) roll = wanting.some((other) => other.trainer === entry.trainer) ? 100 : 0;

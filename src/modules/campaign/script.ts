@@ -1,5 +1,7 @@
 import type { CampaignState, HallOfFameTeam, Facing, FieldAbilities, Position, ScriptPause, ScriptRun, SceneFrame, Speaker } from "./state.js";
 import { DIR_VALUES } from "./state.js";
+import type { Rng } from "../../domain/pokemon/types.js";
+import { randomCall } from "../../domain/pokemon/rng.js";
 import { cellElevation, isOutdoors, liveCell, type World, type WorldMap, type WorldObject } from "./world.js";
 import { hasRematches, rematchTrainer, wantsRematch } from "./vsSeeker.js";
 import { addCoins, MAX_COINS, newSlotMachine, randomMachineId } from "./slots.js";
@@ -55,8 +57,8 @@ export interface ScriptHost {
   fieldWhiteOut?(): Promise<number>;
   /** Golpes de campo, varas e Itemfinder que o jogador pode usar agora (o menu e o caminho dependem disso). */
   abilities?: FieldAbilities;
-  /** Sorteios do campo (pesca); sem ele vale o aleatório do sistema. */
-  rng?: { next32(): number };
+  /** O LCG do jogador (gameRng.ts); sem ele vale o aleatório do sistema. */
+  rng?: Rng;
   log?(message: string): void;
 }
 
@@ -384,6 +386,11 @@ function templateFacing(object: WorldObject): Facing {
   if (/FACE_LEFT|_LEFT$/.test(object.movement)) return "left";
   if (/FACE_RIGHT|_RIGHT$/.test(object.movement)) return "right";
   return "down";
+}
+
+/** Random() % n com o LCG do jogador. */
+function random(host: Pick<ScriptHost, "rng">, n: number): number {
+  return host.rng ? randomCall(host.rng) % n : Math.floor(Math.random() * n);
 }
 
 export function currentMap(host: { world: World; state: CampaignState }): WorldMap {
@@ -969,7 +976,7 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
       return "next";
     }
     case "random":
-      state.vars.VAR_RESULT = Math.floor(Math.random() * Math.max(1, Number(value(host, args[0])) || 1));
+      state.vars.VAR_RESULT = random(host, Math.max(1, Number(value(host, args[0])) || 1));
       return "next";
     case "showmonpic": {
       const species = value(host, args[0]);
@@ -1089,7 +1096,7 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
       const species = Number(getVar(state, "SLIDEDEX_WILD_SPECIES"));
       if (!species) return "next";
       const item = state.strVars.SLIDEDEX_WILD_ITEM;
-      return pause(host, run, { kind: "wild", species, level: Number(getVar(state, "SLIDEDEX_WILD_LEVEL")) || 5, ...(item ? { item } : {}) });
+      return pause(host, run, { kind: "wild", species, level: Number(getVar(state, "SLIDEDEX_WILD_LEVEL")) || 5, scripted: true, ...(item ? { item } : {}) });
     }
     case "set_gym_trainers":
       for (const trainer of GYM_TRAINERS[args[0]!] ?? []) setFlag(state, trainerFlag(trainer));
@@ -1126,7 +1133,7 @@ async function trainerFanClub(host: ScriptHost, name: string): Promise<number> {
   const isFan = (member: number) => ((counter >> (8 + member)) & 1) === 1;
   const count = () => [0, 1, 2, 3, 4, 5, 6, 7].filter(isFan).length;
   const flip = (member: number) => (counter ^= 1 << (8 + member));
-  const coin = () => (host.rng ? host.rng.next32() : Math.floor(Math.random() * 0x100000000)) % 2 === 1;
+  const coin = () => random(host, 2) === 1;
   const hours = async () => Math.min(999, Math.floor((await host.playHours?.()) ?? 0));
   const save = () => (state.vars.VAR_FANCLUB_FAN_COUNTER = counter);
   const scene = Number(state.vars.VAR_MAP_SCENE_SAFFRON_CITY_POKEMON_TRAINER_FAN_CLUB ?? 0);
@@ -1321,15 +1328,15 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
     case "RockSmashWildEncounter": {
       // RockSmashWildEncounter: WildEncounterCheck (taxa × 16 em 1600) e os espaços da pedra (60/30/5/4/1)
       const table = currentMap(host).encounters?.rockSmash;
-      const hit = table && Math.floor(Math.random() * 1600) < Math.min(1600, table.rate * 16);
+      const hit = table && random(host, 1600) < Math.min(1600, table.rate * 16);
       state.vars.VAR_RESULT = 0;
       if (!table || !hit) return "next";
-      const roll = Math.floor(Math.random() * 100);
+      const roll = random(host, 100);
       const slot = table.mons[[60, 90, 95, 99, 100].findIndex((limit) => roll < limit)] ?? table.mons[0]!;
       const species = host.speciesDex(slot.species);
       if (!species) return "next";
       state.vars.VAR_RESULT = 1;
-      return pause(host, run, { kind: "wild", species, level: slot.min + Math.floor(Math.random() * (slot.max - slot.min + 1)) });
+      return pause(host, run, { kind: "wild", species, level: slot.min + random(host, slot.max - slot.min + 1) });
     }
     case "ChangePokemonNickname": {
       // o Pokémon que acabou de chegar ou o escolhido na equipe (gSpecialVar_0x8004, o Name Rater)
@@ -1552,12 +1559,13 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
     }
     case "SetVermilionTrashCans": {
       // field_specials.c: a primeira chave numa das 15 lixeiras (5 x 3) e a segunda numa vizinha
-      const first = 1 + Math.floor(Math.random() * 15);
+      const first = 1 + random(host, 15);
       const column = (first - 1) % 5;
       const row = Math.floor((first - 1) / 5);
-      const around = [column < 4 ? first + 1 : 0, row < 2 ? first + 5 : 0, column > 0 ? first - 1 : 0, row > 0 ? first - 5 : 0].filter(Boolean);
+      // os casos do switch seguem sempre a ordem cima, direita, baixo, esquerda
+      const around = [row > 0 ? first - 5 : 0, column < 4 ? first + 1 : 0, row < 2 ? first + 5 : 0, column > 0 ? first - 1 : 0].filter(Boolean);
       state.vars.VAR_0x8004 = first;
-      state.vars.VAR_0x8005 = around[Math.floor(Math.random() * around.length)]!;
+      state.vars.VAR_0x8005 = around[random(host, around.length)]!;
       return "next";
     }
     case "IsThereMonInRoute5Daycare":

@@ -1,5 +1,5 @@
 import type { Rng } from "../../domain/pokemon/types.js";
-import { cryptoRng, random16 } from "../../domain/pokemon/rng.js";
+import { cryptoRng, random16, randomCall } from "../../domain/pokemon/rng.js";
 import { rollOffspringPersonality } from "../../domain/pokemon/egg.js";
 import {
   biking,
@@ -856,7 +856,7 @@ const ROD_SLOTS: Record<Rod, { first: number; limits: number[] }> = {
 };
 
 function rollSlot(table: EncounterTable, limits: number[], first: number, rng: Rng): { species: string; level: number } {
-  const random = (n: number) => rng.next32() % n;
+  const random = (n: number) => randomCall(rng) % n;
   const roll = random(100);
   const slot = table.mons[first + Math.max(0, limits.findIndex((limit) => roll < limit))] ?? table.mons[first] ?? table.mons[0]!;
   return { species: slot.species, level: slot.min + random(slot.max - slot.min + 1) };
@@ -865,7 +865,7 @@ function rollSlot(table: EncounterTable, limits: number[], first: number, rng: R
 /** Pescar (Task_Fishing): metade das vezes nem belisca; senão o Pokémon da tabela da vara. */
 export function fishBite(map: WorldMap, rod: Rod, rng: Rng): { species: string; level: number } | null {
   const table = map.encounters?.fishing;
-  if (!table || rng.next32() & 1) return null;
+  if (!table || randomCall(rng) & 1) return null;
   const { first, limits } = ROD_SLOTS[rod];
   return rollSlot(table, limits, first, rng);
 }
@@ -902,7 +902,7 @@ function abilityMod(mods?: EncounterMods): 0 | 1 | 2 {
  */
 export function encounterStep(map: WorldMap, cell: number, state: CampaignState, rng: Rng, mods?: EncounterMods): { species: string; level: number } | null {
   const behavior = cellBehavior(cell);
-  const random = (n: number) => rng.next32() % n;
+  const random = (n: number) => randomCall(rng) % n;
   // surfando valem os encontros da água (blocos com tipo de encontro 2), andando os do mato
   const surfing = Boolean(state.surfing);
   const land = surfing ? map.encounters?.water : map.encounters?.land;

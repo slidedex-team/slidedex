@@ -24,7 +24,7 @@ import {
   type DoubleBattleScene,
   type SceneTextbox,
 } from "../battle-render/index.js";
-import { dismissIntro, isNpcState, npcAction, npcMeta, npcBattleView, npcTextContext, restoreNpc, whiteOutLoss, type NpcCardInfo, type NpcCommand, type NpcDoubleInfo } from "./npcBattle.js";
+import { battleRng, dismissIntro, isNpcState, npcAction, npcMeta, npcBattleView, npcTextContext, restoreNpc, whiteOutLoss, type NpcCardInfo, type NpcCommand, type NpcDoubleInfo } from "./npcBattle.js";
 import { leveledUp, rememberLevelUps } from "../evolution/afterBattle.js";
 import { scheduleSwap } from "../ui/stillSwaps.js";
 import { gifEnding, playbackStartDelay, renderTrainerIntroAnimation, renderTurnAnimation, type TurnAnimationInput } from "./turnAnimation.js";
@@ -440,7 +440,7 @@ function versionGroupOf(state: string): PokemonInstance["versionGroup"] {
   return (JSON.parse(state) as { versionGroup?: PokemonInstance["versionGroup"] }).versionGroup ?? "firered-leafgreen";
 }
 
-async function finalize(container: Container, row: BattleRow, outcome: BattleOutcome, party: PokemonInstance[], consumed: Record<string, number>, log: string[], safari?: { balls: number }): Promise<string[]> {
+async function finalize(container: Container, row: BattleRow, outcome: BattleOutcome, party: PokemonInstance[], consumed: Record<string, number>, log: string[], safari?: { balls: number }, finalState = row.state): Promise<string[]> {
   const extra: string[] = [];
   let caught: number | undefined;
   const levelsBefore = await Promise.all(row.partyIds.map(async (id) => (await container.pokemon.findById(id))?.data.level));
@@ -470,7 +470,7 @@ async function finalize(container: Container, row: BattleRow, outcome: BattleOut
   await container.battles.delete(row.userId);
   // B_OUTCOME_*: o script (dowildbattle) pergunta como a batalha acabou com GetBattleOutcome
   const code = outcome.type === "caught" ? 7 : outcome.type === "blackout" ? 2 : outcome.type === "foe-fainted" ? 1 : outcome.type === "foe-fled" ? 6 : outcome.type === "no-safari-balls" ? 8 : 4;
-  await container.campaigns?.noteBattle(row.userId, { victory: outcome.type !== "blackout", blackout: outcome.type === "blackout", outcome: code, ...(caught !== undefined ? { caught } : {}), ...(safari ? { safariBalls: safari.balls } : {}) });
+  await container.campaigns?.noteBattle(row.userId, { victory: outcome.type !== "blackout", blackout: outcome.type === "blackout", outcome: code, ...(caught !== undefined ? { caught } : {}), ...(safari ? { safariBalls: safari.balls } : {}), ...battleRng(finalState) });
   return [...log, ...extra];
 }
 
@@ -493,7 +493,7 @@ export async function inBattle(container: Container, userId: string): Promise<bo
 
 export const IN_BATTLE_MESSAGE = "Você está numa batalha agora. Termine ela primeiro (`batalha` mostra de novo).";
 
-export async function startBattle(container: Container, userId: string, spawn: ActiveSpawn, messageChannelId: string, options: { ghost?: Ghost; safari?: { balls: number } } = {}): Promise<{ error: string } | { payload: V2Payload; row: BattleRow }> {
+export async function startBattle(container: Container, userId: string, spawn: ActiveSpawn, messageChannelId: string, options: { ghost?: Ghost; safari?: { balls: number }; seed?: number } = {}): Promise<{ error: string } | { payload: V2Payload; row: BattleRow }> {
   // ovos não entram na batalha
   const party = (await container.game.party(userId)).filter((member) => !member.data.isEgg);
   if (!party.length) return { error: "Você não tem Pokémon na equipe." };
@@ -511,6 +511,7 @@ export async function startBattle(container: Container, userId: string, spawn: A
     ...(container.campaigns ? { playerBadges: await container.campaigns.badges(userId) } : {}),
     ...(options.ghost ? { ghost: options.ghost } : {}),
     ...(options.safari ? { safari: options.safari } : {}),
+    ...(options.seed !== undefined ? { seed: options.seed } : {}),
   });
   const log = battleLines(container, result.events, context(result.view));
   const row: BattleRow = {
@@ -769,7 +770,7 @@ export async function battleAction(container: Container, userId: string, command
   const played = { turn: { before: row.state, events } };
   if (result.outcome && result.view.awaiting === "finished") {
     const options = await cardOptions(container, userId, battle.serialize(), result.view);
-    const final = await finalize(container, row, result.outcome, result.party, result.consumedItems, log, result.view.safari);
+    const final = await finalize(container, row, result.outcome, result.party, result.consumedItems, log, result.view.safari, battle.serialize());
     return battleCard(container, userId, result.view, final, { ...options, ...played });
   }
   await container.battles.save({ ...row, state: battle.serialize(), log, updatedAt: new Date() });

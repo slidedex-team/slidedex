@@ -12,7 +12,8 @@ import { customId } from "../../core/interactions/types.js";
 import type { TrainerRow } from "../../db/schema.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
 import { createDaycareEgg, createGiftEgg, daycareCompatibility, hatchEgg } from "../../domain/pokemon/egg.js";
-import { cryptoRng } from "../../domain/pokemon/rng.js";
+import { randomCall } from "../../domain/pokemon/rng.js";
+import { syncGameRng } from "./gameRng.js";
 import { renderHatchClip } from "../egg/hatchScene.js";
 import { genderFromPersonality, isShiny } from "../../domain/personality.js";
 import { natureFromPersonality } from "../../domain/stats.js";
@@ -128,7 +129,7 @@ export async function saveFieldParty(session: Session, field: FieldParty, rng: R
     // AdjustFriendship: quem está no lugar onde foi encontrado ganha +1 a mais
     const home = instance.metLocation === here;
     for (let tick = 0; tick < field.friendshipTicks; tick++) {
-      if (rng.next32() & 1) continue;
+      if (randomCall(rng) & 1) continue;
       applyFriendshipChange(data, instance, 1);
       if (home) instance.friendship = Math.min(MAX_FRIENDSHIP, instance.friendship + 1);
     }
@@ -180,9 +181,11 @@ export function itemNameOf(constant: string): string {
 function makeHost(container: Container, trainer: TrainerRow, playerName: string, state: CampaignState, guildId: string | null): ScriptHost {
   const data = container.gameData;
   const userId = trainer.userId;
+  const rng = syncGameRng(state);
   return {
     world: loadWorld(),
     state,
+    rng,
     playerName,
     rivalName: RIVAL_NAME,
     female: trainer.gender === "female",
@@ -214,7 +217,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
         ball: "poke-ball",
         metLocation: mapLabel(state.map === "MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB" ? "MAP_PALLET_TOWN" : state.map),
         heldItem: null,
-      });
+      }, rng);
       const { owned } = await container.game.addPokemon(userId, pokemon, guildId);
       if (!trainer.selectedPokemonId) await container.trainers.select(userId, owned.id);
       return owned.id;
@@ -359,11 +362,11 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
       async giveDaycareEgg([first, second], offspring) {
         const [a, b] = await Promise.all([container.pokemon.findById(first), container.pokemon.findById(second)]);
         if (!a || !b) return;
-        const egg = createDaycareEgg(data, [a.data, b.data], offspring, container.game.otId(trainer), cryptoRng);
+        const egg = createDaycareEgg(data, [a.data, b.data], offspring, container.game.otId(trainer), rng);
         await container.game.addPokemon(userId, egg, guildId);
       },
       async giveEgg(dex) {
-        const egg = createGiftEgg(data, dex, container.game.otId(trainer), cryptoRng);
+        const egg = createGiftEgg(data, dex, container.game.otId(trainer), rng);
         await container.game.addPokemon(userId, egg, guildId);
         return true;
       },
