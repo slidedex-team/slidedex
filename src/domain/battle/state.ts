@@ -1,5 +1,5 @@
 import type { PokemonInstance } from "../pokemon/types.js";
-import type { BattleEnvironment, BattleOutcome, BattleStat, BattlerId, BattleView, Side } from "./types.js";
+import type { BattleEnvironment, BattleOutcome, BattleStat, BattlerId, BattleView, Ghost, Side } from "./types.js";
 import type { SpriteVersionGroup } from "../games.js";
 import type { PokemonType } from "../types.js";
 import type { TransformState } from "./battlemon.js";
@@ -135,6 +135,8 @@ export interface BattleState extends FieldState {
   /** insígnias do jogador (obediência dos Pokémon de outro treinador); ausente = não checa */
   playerBadges?: boolean[];
   wildAlreadyCaught: boolean;
+  /** BATTLE_TYPE_GHOST (e GHOST_UNVEILED com a Silph Scope) */
+  ghost?: Ghost;
   party: PokemonInstance[];
   active: number;
   wild: PokemonInstance;

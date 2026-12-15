@@ -37,6 +37,8 @@ export interface MachineBattler {
   shiny?: boolean;
   /** atrás do Substitute (battlerData.behindSubstitute): o sprite mostra o boneco */
   substitute?: boolean;
+  /** Fantasma da Pokémon Tower (DecompressGhostFrontPic): a pic já é a do Fantasma, na altura de GetGhostSpriteDefault_Y */
+  ghost?: boolean;
   /**
    * Castform: as pics das 4 formas (normal, sol, chuva, neve) viram os 4 quadros do sprite, como na pic do jogo
    * (64x256), e as paletas vão para gBattleStruct->castformPalette; castformForm = gBattleMonForms.
@@ -416,6 +418,7 @@ export class BattleAnimMachine {
       S.BattleLoadSubstituteOrMonSpriteGfx(b.battler, 0);
       sprite.y = S.GetSubstituteSpriteDefault_Y(b.battler);
     }
+    if (b.ghost && S.GetGhostSpriteDefault_Y) sprite.y = S.GetGhostSpriteDefault_Y(b.battler);
     if (!b.pic) sprite.invisible = 1;
   }
 

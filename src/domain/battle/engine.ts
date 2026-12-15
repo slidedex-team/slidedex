@@ -136,6 +136,11 @@ export class WildBattle {
     const core = this.core();
     const state = this.state;
     core.emit({ type: "battle-start", foe: battlerView(this.data, state, "foe") });
+    // BattleIntroPrintWildMonAttacked: com a Silph Scope o Fantasma é revelado (BattleScript_SilphScopeUnveiled)
+    if (state.ghost === "unveiled") {
+      core.message("silph-scope-unveiled");
+      core.message("ghost-was", { species: state.wild.species });
+    }
     core.emit({ type: "send-out", side: "player", partyIndex: state.active, name: displayName(this.data, core.instance("player")) });
     state.party.forEach((instance, index) => {
       if (instance.status === "sleep") state.sleepTurns.party[index] = (core.random() & 3) + 2;
@@ -327,6 +332,11 @@ export class WildBattle {
   private runAction(core: BattleCore, action: QueuedAction): void {
     switch (action.kind) {
       case "move":
+        // CANCELLER_GHOST: sem a Silph Scope ninguém consegue atacar
+        if (this.state.ghost === "hidden") {
+          core.message(action.side === "player" ? "ghost-too-scared" : "ghost-get-out", { side: action.side });
+          return;
+        }
         executeMove(core, action.side, { slot: action.slot, move: requireMove(this.data, action.move) });
         return;
       case "switch":
@@ -424,6 +434,11 @@ export class WildBattle {
 
     const kind = itemKind(action.item);
     if (kind === "ball") {
+      // Cmd_handleballthrow: o Fantasma (com ou sem a Silph Scope) desvia da bola
+      if (state.ghost) {
+        core.message("ghost-dodged-ball");
+        return;
+      }
       const result = throwBall(core, action.item);
       if (!result.caught) return;
       const pokemon = state.wild;
@@ -450,6 +465,9 @@ export class WildBattle {
       success = true;
     } else if (check.ability === "run-away") {
       core.emit({ type: "ability", side: "player", ability: "run-away" });
+      success = true;
+    } else if (state.ghost === "hidden") {
+      // TryRunFromBattle: do Fantasma sem identificação sempre dá para fugir
       success = true;
     } else {
       const speed = core.combatant("player").stats.speed;
@@ -502,6 +520,7 @@ function createState(data: BattleDataSource, input: WildBattleInput): BattleStat
     playerOtId: input.playerOtId ?? null,
     ...(input.playerBadges ? { playerBadges: [...input.playerBadges] } : {}),
     wildAlreadyCaught: input.alreadyCaught(wild.species),
+    ...(input.ghost ? { ghost: input.ghost } : {}),
     party,
     active,
     wild,

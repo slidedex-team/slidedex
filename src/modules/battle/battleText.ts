@@ -97,6 +97,11 @@ const MESSAGES: Record<string, string> = {
   "coins-scattered": "Moedas se espalharam por todo lado!",
   "payday-money": "Você pegou ₽{amount}!",
   "npc-battle-start": "**{trainer}** quer batalhar!",
+  "silph-scope-unveiled": "A Silph Scope revelou a identidade do Fantasma!",
+  "ghost-was": "O Fantasma era {species}!",
+  "ghost-too-scared": "{who} está com medo demais para se mover!",
+  "ghost-get-out": "Fantasma: Saia daqui…… Saia daqui……",
+  "ghost-dodged-ball": "Desviou da bola! Não dá para capturar este Pokémon!",
   "no-running-from-trainer": "Não! Não dá para fugir de uma batalha contra treinador!",
   "trainer-blocked-ball": "O treinador bloqueou a Poké Ball! Não seja ladrão!",
   "enemy-about-to-switch": "{trainer} vai mandar **{name}**. Você vai trocar de Pokémon?",
@@ -305,7 +310,10 @@ export function battleLines(container: Container, events: BattleEvent[] | FieldE
   for (const event of events) {
     switch (event.type) {
       case "battle-start":
-        lines.push(`Um ${event.foe.name} selvagem apareceu!`);
+        // sText_GhostAppearedCantId / sText_TheGhostAppeared
+        if (event.foe.ghost === "hidden") lines.push("O Fantasma apareceu!", "Droga! Não dá para identificar o Fantasma!");
+        else if (event.foe.ghost) lines.push("O Fantasma apareceu!");
+        else lines.push(`Um ${event.foe.name} selvagem apareceu!`);
         break;
       case "send-out":
         if (field) {

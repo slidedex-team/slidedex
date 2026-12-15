@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T16:45:45.168Z",
+  "generatedAt": "2026-12-15T16:44:46.752Z",
   "versionGroups": {
     "firered-leafgreen": {
       "source": {
@@ -199,6 +199,7 @@
         "front": "assets/battle/firered-leafgreen/ui/substitute-front.png",
         "back": "assets/battle/firered-leafgreen/ui/substitute-back.png"
       },
+      "ghost": "assets/battle/firered-leafgreen/ui/ghost-front.png",
       "doubles": {
         "healthbox": {
           "player": {

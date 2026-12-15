@@ -6,7 +6,7 @@ import type { BattleRow } from "../../db/schema.js";
 import { itemKind, WildBattle, BattleError, type BattleState } from "../../domain/battle/index.js";
 import { lockedMoveOf } from "../../domain/battle/effects/multiturn-state.js";
 import { itemNeedsMove } from "../../domain/battle/items.js";
-import type { BattleOutcome, BattlerId, BattleView, BattlerView, FieldEvent, TurnResult } from "../../domain/battle/types.js";
+import type { BattleOutcome, BattlerId, BattleView, BattlerView, FieldEvent, Ghost, TurnResult } from "../../domain/battle/types.js";
 import type { PokemonInstance } from "../../domain/pokemon/types.js";
 import { applyLeadEncounterAbility } from "../../domain/pokemon/encounter.js";
 import { cryptoRng } from "../../domain/pokemon/rng.js";
@@ -59,13 +59,18 @@ export function withBattleLock<T>(userId: string, task: () => Promise<T>): Promi
 }
 
 function context(view: BattleView): TextContext {
-  return { playerName: view.player.name, foeName: `${view.foe.name} selvagem`, partyNames: view.party.map((member) => member.name) };
+  return { playerName: view.player.name, foeName: wildLabel(view.foe), partyNames: view.party.map((member) => member.name) };
+}
+
+/** "Pidgey selvagem"; o Fantasma da Pokémon Tower (e o Marowak revelado) não é um selvagem comum. */
+function wildLabel(foe: BattlerView): string {
+  return foe.ghost ? foe.name : `${foe.name} selvagem`;
 }
 
 function battlerBlock(container: Container, battler: BattlerView, showNumbers: boolean): string {
   const status = battler.hp <= 0 ? " `FNT`" : battler.status ? ` \`${STATUS_LABELS[battler.status]}\`` : "";
   return [
-    `${container.emojis.pokemon(battler.species)} **${battler.name}**${battler.shiny ? " ✨" : ""}${GENDER[battler.gender]} · Nv. ${battler.level}${status}`,
+    `${battler.ghost === "hidden" ? "👻" : container.emojis.pokemon(battler.species)} **${battler.name}**${battler.shiny ? " ✨" : ""}${GENDER[battler.gender]} · Nv. ${battler.level}${status}`,
     `${hpBar(container.emojis, battler.hp, battler.maxHp)}${showNumbers ? ` \`${battler.hp}/${battler.maxHp}\`` : ""}`,
   ].join("\n");
 }
@@ -376,7 +381,7 @@ function assembleBattleCard(
   const card = new ContainerBuilder()
     .setAccentColor(view.foe.shiny ? COLORS.shiny : view.awaiting === "finished" ? COLORS.neutral : COLORS.brand)
     .addTextDisplayComponents(text(npc ? `### ⚔️ <@${userId}> contra ${npc.meta.name}` : `### ⚔️ Batalha de <@${userId}>`));
-  const foeLabel = npc ? `${view.foe.name} inimigo` : `${view.foe.name} selvagem`;
+  const foeLabel = npc ? `${view.foe.name} inimigo` : wildLabel(view.foe);
   if (image) card.addMediaGalleryComponents(gallery({ url: image.url, description: `${view.player.name} contra ${foeLabel}` }));
   else {
     card
@@ -412,7 +417,7 @@ export async function cardOptions(container: Container, userId: string, state: s
     return { versionGroup: versionGroupOf(state), foeCaught: false, npc, ...(party ? { party } : {}) };
   }
   const party = (JSON.parse(state) as { party?: PokemonInstance[] }).party;
-  return { versionGroup: versionGroupOf(state), foeCaught: (await container.pokemon.ownedSpecies(userId)).has(view.foe.species), ...(party ? { party } : {}) };
+  return { versionGroup: versionGroupOf(state), foeCaught: view.foe.ghost !== "hidden" && (await container.pokemon.ownedSpecies(userId)).has(view.foe.species), ...(party ? { party } : {}) };
 }
 
 function versionGroupOf(state: string): PokemonInstance["versionGroup"] {
@@ -472,7 +477,7 @@ export async function inBattle(container: Container, userId: string): Promise<bo
 
 export const IN_BATTLE_MESSAGE = "Você está numa batalha agora. Termine ela primeiro (`batalha` mostra de novo).";
 
-export async function startBattle(container: Container, userId: string, spawn: ActiveSpawn, messageChannelId: string): Promise<{ error: string } | { payload: V2Payload; row: BattleRow }> {
+export async function startBattle(container: Container, userId: string, spawn: ActiveSpawn, messageChannelId: string, options: { ghost?: Ghost } = {}): Promise<{ error: string } | { payload: V2Payload; row: BattleRow }> {
   const party = await container.game.party(userId);
   if (!party.length) return { error: "Você não tem Pokémon na equipe." };
   const bag = await container.bag.get(userId);
@@ -487,6 +492,7 @@ export async function startBattle(container: Container, userId: string, spawn: A
     alreadyCaught: (species) => owned.has(species),
     playerOtId: container.game.otId(trainer),
     ...(container.campaigns ? { playerBadges: await container.campaigns.badges(userId) } : {}),
+    ...(options.ghost ? { ghost: options.ghost } : {}),
   });
   const log = battleLines(container, result.events, context(result.view));
   const row: BattleRow = {
@@ -502,7 +508,7 @@ export async function startBattle(container: Container, userId: string, spawn: A
   await container.battles.save(row);
   // abertura animada: a healthbox do selvagem entra e o jogador joga a bola do primeiro Pokémon
   const turn = { before: row.state, events: result.events, intro: { back: playerBack(spawn.versionGroup, trainer.gender === "female") } };
-  return { payload: await battleCard(container, userId, result.view, log, { versionGroup: spawn.versionGroup, foeCaught: owned.has(spawn.pokemon.species), turn }), row };
+  return { payload: await battleCard(container, userId, result.view, log, { versionGroup: spawn.versionGroup, foeCaught: !options.ghost && owned.has(spawn.pokemon.species), turn }), row };
 }
 
 export type BattleCommand =

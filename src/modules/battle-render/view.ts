@@ -48,6 +48,7 @@ function sceneMon(battler: BattlerViewOf<string>): SceneMon {
     ...(battler.ball ? { ball: battler.ball } : {}),
     partyIndex: battler.partyIndex,
     ...(battler.substitute ? { substitute: true } : {}),
+    ...(battler.ghost === "hidden" ? { ghost: true } : {}),
   };
 }
 

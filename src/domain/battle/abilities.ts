@@ -91,10 +91,13 @@ function switchInAbilityEffect(core: BattleCore, side: BattlerId): void {
   }
 }
 
+/** AbilityBattleEffects: contra o Fantasma sem identificação Intimidate e Trace não fazem nada. */
+const hiddenGhost = (core: BattleCore) => core.state.kind === undefined && core.state.ghost === "hidden";
+
 /** BattleScript_IntimidateActivates: trygetintimidatetarget percorre todos os oponentes presentes por índice. */
 function intimidate(core: BattleCore, side: BattlerId): void {
   const mon = core.combatant(side);
-  if (mon.hp === 0 || mon.ability !== "intimidate") return;
+  if (mon.hp === 0 || mon.ability !== "intimidate" || hiddenGhost(core)) return;
   const targets = core.isDouble ? core.foesOf(side) : [opposite(side)];
   if (!core.isDouble && (core.isFainted(targets[0]!) || hasSubstitute(core.state, targets[0]!))) return;
   core.emit({ type: "ability", side, ability: "intimidate" });
@@ -107,7 +110,7 @@ function intimidate(core: BattleCore, side: BattlerId): void {
 /** ABILITYEFFECT_TRACE: na dupla sorteia entre os dois oponentes com habilidade e HP. */
 function trace(core: BattleCore, side: BattlerId): void {
   const mon = core.combatant(side);
-  if (mon.hp === 0 || mon.ability !== "trace") return;
+  if (mon.hp === 0 || mon.ability !== "trace" || hiddenGhost(core)) return;
   const front = opposite(side);
   let source: BattlerId | null = null;
   if (core.isDouble) {

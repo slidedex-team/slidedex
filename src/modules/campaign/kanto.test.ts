@@ -2,12 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Rng } from "../../domain/pokemon/types.js";
 import { arrive, mapEntry, reachable, walk } from "./engine.js";
-import { answerScript, startScript, type ScriptHost } from "./script.js";
+import { answerScript, continueScript, startScript, type ScriptHost } from "./script.js";
 import { newGame, upgradeState } from "./state.js";
 import { cellCollision, liveCell, loadWorld, MAP_LABELS } from "./world.js";
 
 const never: Rng = { next32: () => 0xffffffff - 1 } as Rng;
 const world = loadWorld();
+const pauseOf = (player: ScriptHost) => player.state.script?.pause;
 
 function host(): ScriptHost {
   return {
@@ -17,7 +18,7 @@ function host(): ScriptHost {
     rivalName: "Blue",
     female: false,
     itemName: (constant) => constant,
-    speciesDex: () => undefined,
+    speciesDex: (constant) => ({ SPECIES_SNORLAX: 143, SPECIES_MAROWAK: 105 })[constant],
     speciesName: () => "?",
     addItem: async () => true,
     removeItem: async () => true,
@@ -49,16 +50,14 @@ test("elevador da Celadon Dept. Store: entra pelo 1º andar, escolhe o 5º e sai
   const exit = route(player, (key) => key.startsWith("w:MAP_DYNAMIC#"));
   assert.equal(exit.destination.label, "Sair do elevador para " + MAP_LABELS.MAP_CELADON_CITY_DEPARTMENT_STORE_1F);
   assert.ok(!exit.destination.soon);
-
   await go(player, (key) => key.startsWith("b:"));
   assert.equal(player.state.vars.VAR_ELEVATOR_FLOOR, 4, "GetElevatorFloor: 1º andar");
-  assert.equal(player.state.script?.pause?.kind, "choice");
+  assert.equal(pauseOf(player)?.kind, "choice");
   await answerScript(player, 0, mapEntry);
   assert.equal(player.state.script, undefined);
   assert.deepEqual(player.state.dynamicWarp, { map: "MAP_CELADON_CITY_DEPARTMENT_STORE_5F", x: 6, y: 1 });
   assert.equal(player.state.vars.VAR_ELEVATOR_FLOOR, 8);
   assert.ok(player.state.flags.includes("FLAG_TEMP_2"), "o elevador andou");
-
   await go(player, (key) => key.startsWith("w:MAP_DYNAMIC#"));
   assert.equal(player.state.map, "MAP_CELADON_CITY_DEPARTMENT_STORE_5F");
   // a porta do elevador fica em 6,1: saindo por ela o jogador dá um passo para baixo
@@ -88,7 +87,6 @@ test("portas da Card Key na Silph Co.: sem o cartão não abre; com ele a barrei
   while (player.state.script) await answerScript(player, 0, mapEntry);
   assert.ok(!player.state.flags.includes("FLAG_SILPH_2F_DOOR_1"));
   assert.ok(blocked());
-
   player.state.flags.push("FLAG_HIDE_SILPH_CO_5F_CARD_KEY");
   await startScript(player, "SilphCo_2F_EventScript_Door1", mapEntry);
   while (player.state.script) await answerScript(player, 0, mapEntry);
@@ -131,4 +129,50 @@ test("saves de antes de Kanto inteiro ganham as flags do resto de Kanto uma vez 
   state.flags = state.flags.filter((flag) => flag !== "FLAG_HIDE_LIFT_KEY");
   upgradeState(state);
   assert.ok(!state.flags.includes("FLAG_HIDE_LIFT_KEY"));
+});
+
+const texts = (player: ScriptHost) => {
+  const all = player.state.frames.map((frame) => frame.text).join("\n");
+  player.state.frames = [];
+  return all;
+};
+
+test("Snorlax da Route 12: sem a Poké Flute só dorme; com ela acorda, luta e volta para as montanhas se o jogador fugir", async () => {
+  const player = host();
+  await mapEntry.enterMap(player, "MAP_ROUTE12", 14, 70, "up");
+  texts(player);
+  await startScript(player, "Route12_EventScript_Snorlax", mapEntry);
+  assert.equal(player.state.script, undefined);
+  assert.ok(texts(player).includes(world.texts.Route12_Text_MonSprawledOutInSlumber!.slice(0, 12)));
+  player.state.flags.push("FLAG_GOT_POKE_FLUTE");
+  await startScript(player, "Route12_EventScript_Snorlax", mapEntry);
+  assert.equal(pauseOf(player)?.kind, "yesno");
+  await answerScript(player, 1, mapEntry);
+  const pause = pauseOf(player);
+  assert.equal(pause?.kind, "wild");
+  assert.equal(pause?.kind === "wild" && pause.level, 30);
+  assert.ok(player.state.flags.includes("FLAG_HIDE_ROUTE_12_SNORLAX"));
+  assert.ok(player.state.flags.includes("FLAG_WOKE_UP_ROUTE_12_SNORLAX"));
+  texts(player);
+  player.state.vars.SLIDEDEX_BATTLE_OUTCOME = 4;
+  await continueScript(player, mapEntry);
+  assert.ok(texts(player).includes(world.texts.Text_SnorlaxReturnedToMountains!.slice(0, 12)));
+});
+
+test("Marowak da Pokémon Tower 6F: fugindo, o jogador é empurrado escada acima; vencendo, o espírito descansa", async () => {
+  const player = host();
+  await mapEntry.enterMap(player, "MAP_POKEMON_TOWER_6F", 10, 16, "up");
+  await startScript(player, "PokemonTower_6F_EventScript_MarowakGhost", mapEntry);
+  const pause = pauseOf(player);
+  assert.deepEqual(pause?.kind === "wild" && [pause.level, pause.marowak], [30, true]);
+  player.state.vars.SLIDEDEX_BATTLE_OUTCOME = 4;
+  await continueScript(player, mapEntry);
+  assert.equal(player.state.player.y, 15, "ForcePlayerUp");
+  assert.notEqual(player.state.vars.VAR_MAP_SCENE_POKEMON_TOWER_6F, 1);
+  await startScript(player, "PokemonTower_6F_EventScript_MarowakGhost", mapEntry);
+  player.state.vars.SLIDEDEX_BATTLE_OUTCOME = 1;
+  texts(player);
+  await continueScript(player, mapEntry);
+  assert.equal(player.state.vars.VAR_MAP_SCENE_POKEMON_TOWER_6F, 1);
+  assert.ok(texts(player).includes(world.texts.PokemonTower_6F_Text_MothersSpiritWasCalmed!.slice(0, 12)));
 });

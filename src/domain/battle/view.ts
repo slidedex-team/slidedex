@@ -43,8 +43,19 @@ export function battlerView(data: BattleDataSource, state: AnyBattleState, side:
       maxPp: slot.maxPp,
       disabled: moveDisabled(data, state, side, index),
     })),
+    ...ghostView(state, side),
   };
 }
+
+/** DoGhostBattle: o apelido vira GHOST e o pic é o do Fantasma até a Silph Scope revelar quem é. */
+function ghostView(state: AnyBattleState, side: BattlerId): Partial<BattlerViewOf<BattlerId>> {
+  const ghost = state.kind === undefined && side === "foe" ? state.ghost : undefined;
+  if (!ghost) return {};
+  // UpdateNickInHealthbox: o Fantasma não mostra gênero
+  return ghost === "hidden" ? { ghost, name: GHOST_NAME, gender: "genderless" } : { ghost };
+}
+
+export const GHOST_NAME = "Fantasma";
 
 function moveDisabled(data: BattleDataSource, state: AnyBattleState, side: BattlerId, index: number): boolean {
   const locked = lockedMoveOf(state, side);

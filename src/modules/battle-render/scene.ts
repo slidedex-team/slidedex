@@ -29,6 +29,8 @@ export interface SceneMon extends HealthboxMon {
   partyIndex?: number;
   /** atrás do Substitute: no lugar dele aparece o boneco */
   substitute?: boolean;
+  /** Fantasma da Pokémon Tower sem a Silph Scope: o pic do Fantasma no lugar do Pokémon */
+  ghost?: boolean;
 }
 
 export interface ScenePlayerMon extends SceneMon {
@@ -232,6 +234,7 @@ export function coord(table: Record<string, number>, species: number, form: stri
 }
 
 export async function monSprite(ctx: RenderContext, sprites: SpriteRepository, mon: SceneMon, facing: "front" | "back"): Promise<RgbaImage | undefined> {
+  if (mon.ghost && facing === "front" && ctx.set.ghost) return ctx.assets.image(ctx.set.ghost);
   const pokemon = sprites.getPokemon(mon.species);
   if (!pokemon) return undefined;
   const form = sprites.findForm(pokemon, mon.form) ?? sprites.findForm(pokemon);
@@ -299,7 +302,8 @@ export async function composeBattleScene(scene: BattleScene, options: RenderBatt
     const pic = await monSprite(ctx, sprites, scene.foe, "front");
     if (pic) {
       const { front, elevation } = set.picCoords;
-      const y = BATTLER_COORDS.foe.y + coord(front, scene.foe.species, scene.foe.form) - coord(elevation, scene.foe.species, scene.foe.form);
+      // GetGhostSpriteDefault_Y: o Fantasma fica na coordenada do batalhador, sem o deslocamento da espécie
+      const y = scene.foe.ghost && set.ghost ? BATTLER_COORDS.foe.y : BATTLER_COORDS.foe.y + coord(front, scene.foe.species, scene.foe.form) - coord(elevation, scene.foe.species, scene.foe.form);
       blit(screen, pic, BATTLER_COORDS.foe.x - MON_PIC_SIZE / 2, y - MON_PIC_SIZE / 2);
     }
   }

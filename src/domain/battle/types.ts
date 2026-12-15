@@ -35,7 +35,11 @@ export interface WildBattleInput {
   playerOtId?: number;
   /** insígnias do jogador: Pokémon de outro treinador acima do nível permitido podem desobedecer */
   playerBadges?: boolean[];
+  /** BATTLE_TYPE_GHOST da Pokémon Tower: "hidden" sem a Silph Scope (não dá para identificar), "unveiled" com ela (o Marowak) */
+  ghost?: Ghost;
 }
+
+export type Ghost = "hidden" | "unveiled";
 
 export interface BattlerViewOf<B extends string> {
   side: B;
@@ -58,6 +62,8 @@ export interface BattlerViewOf<B extends string> {
   substitute?: boolean;
   experience: number;
   moves: { move: string; pp: number; maxPp: number; disabled: boolean }[];
+  /** o selvagem é um Fantasma da Pokémon Tower (hidden: aparece como Fantasma) */
+  ghost?: Ghost;
 }
 
 export type BattlerView = BattlerViewOf<Side>;

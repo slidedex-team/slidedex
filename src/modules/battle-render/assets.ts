@@ -44,6 +44,8 @@ export interface BattleAssetSetRef {
   ballCaught: string;
   /** boneco do Substitute (64x64), de frente e de costas */
   substitute?: { front: string; back: string };
+  /** Fantasma da Pokémon Tower (só FRLG), 64x64 de frente */
+  ghost?: string;
   doubles: {
     // Canto do healthbox de dupla (128x32) de cada posição de batalhador (InitBattlerHealthboxCoords).
     healthbox: Record<DoublesHealthboxPosition, { file: string; x: number; y: number }>;

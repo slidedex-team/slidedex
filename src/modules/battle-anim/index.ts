@@ -177,7 +177,7 @@ async function buildMachineScene(scene: BattleScene | DoubleBattleScene, packs: 
     if (scene.foe) {
       const caught = (scene.wild ?? true) && !!scene.foeCaught;
       const box = boxes.foe ?? true ? { image: await renderOpponentHealthbox(ctx, named(scene.foe), caught), ...ctx.set.healthbox.opponent } : null;
-      battlers.push({ battler: 1, species: toSpecies(scene.foe.species), pic: (await pic(scene.foe, "foe")) ?? null, healthbox: box && { image: box.image, x: box.x, y: box.y }, level: scene.foe.level, hpPercent: hpPercent(scene.foe), ball: ballItemId(scene.foe.ball), shiny: scene.foe.shiny, ...(await battlerExtras(scene.foe, (form) => monSprite(ctx, sprites, { ...scene.foe!, form }, "front"))) });
+      battlers.push({ battler: 1, species: toSpecies(scene.foe.species), ...(scene.foe.ghost ? { ghost: true } : {}), pic: (await pic(scene.foe, "foe")) ?? null, healthbox: box && { image: box.image, x: box.x, y: box.y }, level: scene.foe.level, hpPercent: hpPercent(scene.foe), ball: ballItemId(scene.foe.ball), shiny: scene.foe.shiny, ...(await battlerExtras(scene.foe, (form) => monSprite(ctx, sprites, { ...scene.foe!, form }, "front"))) });
     }
   }
   // Transform carrega a pic do alvo do lado do atacante: cada Pokémon em campo também com a outra face.

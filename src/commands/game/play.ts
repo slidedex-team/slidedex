@@ -37,16 +37,21 @@ async function finishTravel(session: Session): Promise<{ encounter?: { species: 
 }
 
 /** Começa a batalha selvagem na própria mensagem do jogo. */
-async function startWild(session: Session, interaction: { channelId: string; guildId: string | null }, encounter: { species: number; level: number }, respond: Respond): Promise<boolean> {
+async function startWild(session: Session, interaction: { channelId: string; guildId: string | null }, encounter: { species: number; level: number; marowak?: boolean }, respond: Respond): Promise<boolean> {
   const { container, userId } = session;
+  // StartWildBattle/StartMarowakBattle: na Pokémon Tower sem a Silph Scope o selvagem é um Fantasma
+  const scope = await session.host.hasItem("ITEM_SILPH_SCOPE", 1);
+  const ghost = encounter.marowak ? (scope ? "unveiled" : "hidden") : /^MAP_POKEMON_TOWER_[1-7]F$/.test(session.state.map) && !scope ? "hidden" : undefined;
   const species = container.gameData.species(encounter.species);
   const party = await container.game.party(userId);
   if (!species || !party.some((owned) => (owned.data.hp ?? 1) > 0)) return false;
   // CreateWildMon: o selvagem nasce com o ID/SID do jogador, e é isso que decide se ele é shiny
   const trainer = await container.trainers.find(userId);
   const otId = trainer ? container.game.otId(trainer) : 0;
-  const pokemon = createPokemon(container.gameData, { species: species.dex, level: encounter.level, versionGroup: "firered-leafgreen", otId, shiny: "personality", heldItem: "wild", metLocation: mapLabel(session.state.map) }, cryptoRng);
-  const started = await startBattle(container, userId, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, region: "kanto", versionGroup: "firered-leafgreen", species, pokemon, spawnedAt: Date.now() }, interaction.channelId);
+  // CreateMonWithGenderNatureLetter(SPECIES_MAROWAK, 30, 31, MON_FEMALE, NATURE_SERIOUS): a mãe do Cubone
+  const mother = encounter.marowak && ghost === "unveiled" ? { gender: "female" as const, nature: "serious" as const, fixedIv: 31 } : {};
+  const pokemon = createPokemon(container.gameData, { species: species.dex, level: encounter.level, versionGroup: "firered-leafgreen", otId, shiny: "personality", heldItem: "wild", metLocation: mapLabel(session.state.map), ...mother }, cryptoRng);
+  const started = await startBattle(container, userId, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, region: "kanto", versionGroup: "firered-leafgreen", species, pokemon, spawnedAt: Date.now() }, interaction.channelId, ghost ? { ghost } : {});
   if ("error" in started) return false;
   session.state.battle = { kind: "wild", early: false };
   session.state.battleResult = undefined;

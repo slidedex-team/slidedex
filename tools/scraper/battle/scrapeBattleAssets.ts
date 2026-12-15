@@ -58,6 +58,8 @@ export interface BattleAssetSet {
   ballCaught: string;
   // gSubstituteDollFrontGfx/BackGfx com gSubstituteDollPal (a paleta da frente vale para os dois)
   substitute: { front: string; back: string };
+  // FRLG gGhostFrontPic/gGhostPalette: o Fantasma da Pokémon Tower sem a Silph Scope (DecompressGhostFrontPic)
+  ghost?: string;
   doubles: DoublesAssets;
   balls: Record<string, SpriteSheet>;
   trainerBacks: Record<string, SpriteSheet>;
@@ -145,6 +147,7 @@ interface GameConfig {
   ppPalette: string;
   // gBattleInterface_PartySummaryBar_Gfx (FRLG) / gBattleInterface_BallStatusBarGfx (Emerald)
   partySummaryBar: string;
+  ghostPic?: string;
 }
 
 type PaletteRef = { pal: string } | { png: string };
@@ -308,6 +311,7 @@ const GAMES: GameConfig[] = [
     menuPalette: { overrides: { 12: [9, 9, 9], 13: [9, 9, 9], 14: [31, 31, 31], 15: [26, 26, 25] } },
     ppPalette: "graphics/interface/text_pp.pal",
     partySummaryBar: "graphics/battle_interface/party_summary_bar.png",
+    ghostPic: "graphics/pokemon/ghost/front.png",
   },
   {
     versionGroup: "emerald",
@@ -509,6 +513,8 @@ async function scrapeGame(game: GameConfig): Promise<{ set: BattleAssetSet; file
     front: await out.write("ui/substitute-front.png", renderSprite(doll, dollPalette)),
     back: await out.write("ui/substitute-back.png", renderSprite(await png("graphics/battle_anims/sprites/substitute_back.png"), dollPalette)),
   };
+  const ghostPic = game.ghostPic ? await png(game.ghostPic) : undefined;
+  const ghost = ghostPic ? await out.write("ui/ghost-front.png", renderSprite(ghostPic, ghostPic.palette.slice(0, 16))) : undefined;
 
   // battle_interface.c CreatePartyStatusSummarySprites: a barra usa a paleta do healthbox (FRLG
   // gBattleInterface_Healthbox_Pal; Emerald gBattleInterface_BallStatusBarPal) e as bolas a da barra de HP
@@ -623,6 +629,7 @@ async function scrapeGame(game: GameConfig): Promise<{ set: BattleAssetSet; file
       status,
       ballCaught,
       substitute,
+      ...(ghost ? { ghost } : {}),
       doubles: { healthbox: doublesHealthbox, status: doublesStatus },
       balls,
       trainerBacks,

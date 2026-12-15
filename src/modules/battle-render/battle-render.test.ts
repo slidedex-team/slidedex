@@ -97,3 +97,20 @@ test("renderBattleScene amplia com vizinho mais próximo (3x = 720x480)", async 
   const at = (x: number, y: number) => Array.from(data.subarray((y * 720 + x) * meta.channels!, (y * 720 + x) * meta.channels! + 3));
   assert.deepEqual(at(300, 420), at(302, 422));
 });
+
+test("Fantasma da Pokémon Tower: o pic do Fantasma na coordenada do batalhador, sem o deslocamento do Gastly", async () => {
+  const assets = await assetsPromise;
+  const ghostFile = assets.set("firered-leafgreen").ghost;
+  assert.ok(ghostFile, "o FRLG tem o gGhostFrontPic");
+  const gastly = { species: 92, name: "Fantasma", level: 18, gender: "genderless" as const, shiny: false, hp: 40, maxHp: 40, status: null };
+  const scene: BattleScene = { versionGroup: "firered-leafgreen", environment: "building", foe: { ...gastly, ghost: true }, healthboxes: { foe: false } };
+  const withGhost = await composeBattleScene(scene, { assets });
+  const plain = await composeBattleScene({ ...scene, foe: gastly }, { assets });
+  assert.notDeepEqual(Buffer.from(withGhost.data), Buffer.from(plain.data));
+  // a pic (64x64) centrada em (176, 40): o primeiro pixel opaco do Fantasma aparece igual na cena
+  const pic = await assets.image(ghostFile);
+  const at = pic.data.findIndex((_, i) => i % 4 === 3 && pic.data[i]! > 0);
+  const x = ((at - 3) / 4) % 64;
+  const y = Math.floor((at - 3) / 4 / 64);
+  assert.deepEqual(pixel(withGhost, 176 - 32 + x, 40 - 32 + y), [pic.data[at - 3]!, pic.data[at - 2]!, pic.data[at - 1]!]);
+});
