@@ -91,7 +91,17 @@ export function trackBusy(
   let final = false;
   let shown: Promise<unknown> | null = null;
   let target: Promise<Target | undefined> | undefined;
-  const load = () => (target ??= attachment ? download(attachment.url).then((data) => ({ attachment, data }), () => undefined) : Promise.resolve(undefined));
+  let reason = attachment ? "" : "a mensagem não tem imagem (anexos: " + [...interaction.message.attachments.values()].map((other) => other.name).join(", ") + ")";
+  const load = () =>
+    (target ??= attachment
+      ? download(attachment.url).then(
+          (data) => ({ attachment, data }),
+          (error: unknown) => {
+            reason = "não baixou a imagem: " + String(error);
+            return undefined;
+          },
+        )
+      : Promise.resolve(undefined));
   if (attachment) void load();
   const original = {
     update: interaction.update.bind(interaction),
@@ -108,12 +118,17 @@ export function trackBusy(
     const loaded = await load();
     if (!loaded || final || shown) return Boolean(shown);
     const name = "carregando-" + loaded.attachment.name.replace(IMAGE, "") + ".png";
-    const png = await busyImage(loaded.data).catch(() => undefined);
+    const png = await busyImage(loaded.data).catch((error: unknown) => {
+      reason = "não desenhou a ampulheta: " + String(error);
+      return undefined;
+    });
+    if (final && !shown) reason = "a tela nova chegou antes";
     if (!png || final || shown) return Boolean(shown);
     const components = interaction.message.components.map((component) => rewrite(component.toJSON() as RawComponent, loaded.attachment.name, "attachment://" + name, true));
     let failed = false;
     shown = send({ components, files: [new AttachmentBuilder(png, { name })], attachments: others() }).catch((error: unknown) => {
       failed = true;
+      reason = "o Discord recusou a edição";
       onError(error);
     });
     await shown;
@@ -167,7 +182,14 @@ export function trackBusy(
   const timer = attachment ? setTimeout(() => void show().catch(() => undefined), delayMs) : undefined;
   timer?.unref?.();
   const controller: BusyController = {
-    now: () => show().catch(() => false),
+    async now() {
+      const ok = await show().catch((error: unknown) => {
+        reason = String(error);
+        return false;
+      });
+      if (!ok) onError(new Error("Ampulheta não apareceu: " + (reason || "motivo desconhecido")));
+      return ok;
+    },
     restore,
     async finish() {
       clearTimeout(timer);

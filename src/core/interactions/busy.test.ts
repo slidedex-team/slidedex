@@ -90,7 +90,8 @@ test("ampulheta: a mídia vai só com a url nova (sem o id e o tamanho do anexo 
   };
   const failing = trackBusy(broken.interaction, 60_000, download, (error) => errors.push(error));
   assert.equal(await failing.now(), false);
-  assert.equal(errors.length, 1);
+  assert.equal(errors.length, 2);
+  assert.match(String(errors[1]), /recusou a edição/);
 });
 
 test("ampulheta: sem resposta no fim (ou resposta em mensagem nova), a imagem original volta", async () => {
