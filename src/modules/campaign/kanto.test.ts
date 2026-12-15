@@ -176,3 +176,22 @@ test("Marowak da Pokémon Tower 6F: fugindo, o jogador é empurrado escada acima
   assert.equal(player.state.vars.VAR_MAP_SCENE_POKEMON_TOWER_6F, 1);
   assert.ok(texts(player).includes(world.texts.PokemonTower_6F_Text_MothersSpiritWasCalmed!.slice(0, 12)));
 });
+
+test("Cycling Road: sem a Bicycle o guarda da portaria barra; com ela a Route 16 vira Cycling Road (FLAG_SYS_ON_CYCLING_ROAD)", async () => {
+  const player = host();
+  await mapEntry.enterMap(player, "MAP_ROUTE16_NORTH_ENTRANCE_1F", 10, 12, "left");
+  texts(player);
+  await go(player, (key) => key === "w:MAP_ROUTE16#3");
+  assert.equal(player.state.map, "MAP_ROUTE16_NORTH_ENTRANCE_1F", "barrado na portaria");
+  assert.ok(texts(player).includes(world.texts.Route16_NorthEntrance_1F_Text_ExcuseMeWaitUp!.slice(0, 12)));
+  while (player.state.script) await answerScript(player, 0, mapEntry);
+  assert.ok(player.state.player.x > 6, "volta para o lado leste");
+
+  const rider = host();
+  rider.state.flags.push("FLAG_GOT_BICYCLE");
+  await mapEntry.enterMap(rider, "MAP_ROUTE16_NORTH_ENTRANCE_1F", 10, 12, "left");
+  await go(rider, (key) => key === "w:MAP_ROUTE16#3");
+  assert.equal(rider.state.map, "MAP_ROUTE16");
+  assert.equal(rider.state.vars.VAR_MAP_SCENE_ROUTE16, 1);
+  assert.ok(rider.state.flags.includes("FLAG_SYS_ON_CYCLING_ROAD"));
+});
