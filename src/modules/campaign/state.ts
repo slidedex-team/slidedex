@@ -82,7 +82,9 @@ export type ScriptPause =
   /** Tutor de golpes (ChooseMonForMoveTutor): escolhe o Pokémon e, se ele já sabe 4 golpes, qual esquecer. */
   | { kind: "tutor"; move: string; pokemonId?: number }
   /** Escolher um Pokémon da equipe (VAR_0x8004 = posição, PARTY_SIZE = desistiu). */
-  | { kind: "party"; purpose: "daycare" | "choose" }
+  | { kind: "party"; purpose: "daycare" | "choose" | "relearn" }
+  /** TeachMoveRelearnerMove: a lista dos golpes de nível que ele já passou; com 4 golpes, qual esquecer (move escolhido). */
+  | { kind: "relearn"; pokemonId: number; move?: string }
   /** SelectMoveDeleterMove: o resumo na página de golpes para escolher qual esquecer (VAR_0x8005, MAX_MON_MOVES = desistiu). */
   | { kind: "forget-move"; pokemonId: number }
   /**

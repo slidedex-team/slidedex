@@ -14,6 +14,20 @@ export function tutorCheck(container: Container, owned: OwnedPokemon, move: stri
   return learnset?.tutor.includes(move) ? "ok" : "cannot";
 }
 
+/** GetMoveRelearnerMoves: golpes de nível até o nível atual que ele não sabe, sem repetir, na ordem do learnset. */
+export function relearnableMoves(container: Container, owned: OwnedPokemon): string[] {
+  if (owned.data.isEgg) return [];
+  const species = container.gameData.species(owned.data.species);
+  const learnset = species ? container.gameData.learnset(species.name, "firered-leafgreen") : undefined;
+  const known = new Set(owned.data.moves.map((slot) => slot.move));
+  const moves: string[] = [];
+  for (const entry of learnset?.levelUp ?? []) {
+    if (entry.level > owned.data.level || known.has(entry.move) || moves.includes(entry.move)) continue;
+    moves.push(entry.move);
+  }
+  return moves;
+}
+
 export function needsForget(owned: OwnedPokemon): boolean {
   return owned.data.moves.length >= MAX_MON_MOVES;
 }

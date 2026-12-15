@@ -11,7 +11,7 @@ import { answerScript, hasFlag, SAFARI_FLAG, snapshot, startScript } from "../..
 import { useVsSeeker, vsSeekerText } from "../../modules/campaign/vsSeeker.js";
 import { flyTo, useFieldAction } from "../../modules/campaign/field.js";
 import { buildScreen, fieldAbilities, fieldParty, VS_SEEKER_ITEM, VS_SEEKER_KEY, frameGroup, itemNameOf, openSession, saveFieldParty, PC_ITEM_MAX, PC_ITEM_SLOTS, pcItems, PREFIX, saveSession, visibleRoutes, withCampaignLock, type PcScreenName, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
-import { needsForget, teachTutorMove, tutorCheck } from "../../modules/campaign/tutor.js";
+import { needsForget, relearnableMoves, teachTutorMove, tutorCheck } from "../../modules/campaign/tutor.js";
 import { mapLabel } from "../../modules/campaign/world.js";
 import { premierBallBonus } from "../../modules/shop/catalog.js";
 import { errorNotice, type V2Payload } from "../../modules/ui/v2.js";
@@ -414,6 +414,13 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         await resumeScript(session.host);
         return present(session, interaction);
       }
+      case "rlcur":
+        if (state.script?.pause?.kind !== "relearn") return present(session, interaction);
+        return present(session, interaction, { move: Number(rest[0]) || 0 });
+      case "rlsel":
+      case "rlf":
+      case "rlno":
+        return relearn(session, interaction, action, interaction.isStringSelectMenu() ? interaction.values[0] : rest[0]);
       case "tutsel":
       case "tutf":
       case "tutno":
@@ -534,6 +541,52 @@ async function tutor(session: Session, interaction: ComponentInteraction, action
   state.vars.VAR_RESULT = 1;
   await resumeScript(session.host);
   return present(session, interaction);
+}
+
+/** TeachMoveRelearnerMove: ensina o golpe escolhido (VAR_0x8004 = TRUE) ou volta para a escolha do Pokémon (FALSE). */
+async function relearn(session: Session, interaction: ComponentInteraction, action: "rlsel" | "rlf" | "rlno", arg: string | undefined): Promise<void> {
+  const { container, userId, state } = session;
+  const pause = state.script?.pause;
+  if (pause?.kind !== "relearn") return present(session, interaction);
+  if (action === "rlno") {
+    state.vars.VAR_0x8004 = 0;
+    await resumeScript(session.host);
+    return present(session, interaction);
+  }
+  const owned = await container.pokemon.findById(pause.pokemonId);
+  if (!owned || owned.ownerId !== userId || owned.partySlot === null) {
+    state.vars.VAR_0x8004 = 0;
+    await resumeScript(session.host);
+    return present(session, interaction, { notice: "Esse Pokémon não está mais na equipe." });
+  }
+  const name = pokemonName(container, owned.data);
+  const label = (move: string) => container.gameData.move(move)?.displayName ?? move;
+  const finish = async (line: string) => {
+    state.frames.push(snapshot(session.host, line));
+    state.vars.VAR_0x8004 = 1;
+    await resumeScript(session.host);
+    return present(session, interaction);
+  };
+  if (action === "rlsel") {
+    const move = relearnableMoves(container, owned)[Number(arg)];
+    if (!move) return present(session, interaction);
+    if (needsForget(owned)) {
+      pause.move = move;
+      return present(session, interaction);
+    }
+    await teachTutorMove(container, owned, move, null);
+    return finish(name + " aprendeu " + label(move) + "!");
+  }
+  const slot = Number(arg);
+  if (!pause.move || slot < 0) {
+    pause.move = undefined;
+    return present(session, interaction);
+  }
+  const taught = await teachTutorMove(container, owned, pause.move, slot);
+  if (!taught.ok) return present(session, interaction, { notice: taught.reason === "hm-move" ? "Golpes de HM não podem ser esquecidos agora." : "Escolha inválida." });
+  const move = pause.move;
+  pause.move = undefined;
+  return finish("1, 2 e… Pronto! " + name + " esqueceu " + label(taught.forgotten ?? "") + " e aprendeu " + label(move) + "!");
 }
 
 const PC_SCREENS: PcScreenName[] = ["main", "bill", "player", "mail", "items", "withdraw", "deposit"];

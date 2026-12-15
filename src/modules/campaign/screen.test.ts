@@ -379,3 +379,59 @@ test("ovo: o resumo, o PC e a equipe mostram o ovo, e ele não luta nem segura i
   const fainted = (await session.host.party()).map((member) => member.egg ?? false);
   assert.deepEqual(fainted, [false, true]);
 });
+
+
+test("Two Island: o Move Maniac relembra um golpe de nível em troca do Big Mushroom", async () => {
+  const { container, session } = await setup();
+  const { answerScript, startScript } = await import("./script.js");
+  const { mapEntry, resumeScript } = await import("./engine.js");
+  const { relearnableMoves, teachTutorMove } = await import("./tutor.js");
+  const host = session.host;
+  const pauseOf = () => host.state.script?.pause;
+  const pidgey = createPokemon(data, { species: 16, level: 20, versionGroup: "firered-leafgreen", otId: 1, shiny: false, heldItem: null });
+  const { owned } = await container.game.addPokemon("u1", { ...pidgey, moves: [{ move: "tackle", pp: 35, ppUps: 0 }] }, null);
+  await container.bag.add("u1", "big-mushroom", 1);
+  assert.deepEqual(relearnableMoves(container, owned), ["sand-attack", "gust", "quick-attack", "whirlwind"]);
+  host.state.map = "MAP_TWO_ISLAND_HOUSE";
+  await startScript(host, "TwoIsland_House_EventScript_MoveManiac", mapEntry);
+  assert.equal(pauseOf()?.kind, "yesno");
+  await answerScript(host, 1, mapEntry);
+  assert.deepEqual(pauseOf(), { kind: "party", purpose: "relearn" });
+  host.state.vars.VAR_0x8004 = 0;
+  await resumeScript(host);
+  assert.equal(host.state.vars.VAR_0x8005, 4);
+  assert.deepEqual(pauseOf(), { kind: "relearn", pokemonId: owned.id });
+  host.state.frames = [];
+  assert.match(json(await buildScreen(session)), /Ensinar qual golpe/);
+  await teachTutorMove(container, owned, "gust", null);
+  host.state.vars.VAR_0x8004 = 1;
+  await resumeScript(host);
+  assert.equal((await container.bag.get("u1"))["big-mushroom"] ?? 0, 0);
+  assert.deepEqual((await container.pokemon.findById(owned.id))!.data.moves.map((slot) => slot.move), ["tackle", "gust"]);
+});
+
+test("Cape Brink: o golpe definitivo só para o inicial final com amizade máxima, uma vez", async () => {
+  const { container, session } = await setup();
+  const { answerScript, startScript } = await import("./script.js");
+  const { mapEntry, resumeScript } = await import("./engine.js");
+  const host = session.host;
+  const pauseOf = () => host.state.script?.pause;
+  const charizard = createPokemon(data, { species: 6, level: 50, versionGroup: "firered-leafgreen", otId: 1, shiny: false, heldItem: null });
+  await container.game.addPokemon("u1", { ...charizard, friendship: 200 }, null);
+  host.state.map = "MAP_TWO_ISLAND_CAPE_BRINK_HOUSE";
+  await startScript(host, "TwoIsland_CapeBrink_House_EventScript_StarterTutor", mapEntry);
+  assert.equal(pauseOf(), undefined, "sem amizade máxima ele acha que se enganou");
+  const party = await container.game.party("u1");
+  await container.pokemon.update(party[0]!.id, { friendship: 255 });
+  host.state.frames = [];
+  await startScript(host, "TwoIsland_CapeBrink_House_EventScript_StarterTutor", mapEntry);
+  assert.equal(pauseOf()?.kind, "yesno");
+  await answerScript(host, 1, mapEntry);
+  assert.equal(pauseOf()?.kind, "yesno", "só pode aprender uma vez");
+  await answerScript(host, 1, mapEntry);
+  assert.deepEqual(pauseOf(), { kind: "tutor", move: "blast-burn" });
+  host.state.vars.VAR_RESULT = 1;
+  await resumeScript(host);
+  assert.ok(host.state.flags.includes("FLAG_TUTOR_BLAST_BURN"));
+  assert.ok(host.state.flags.includes("FLAG_TEMP_2"));
+});

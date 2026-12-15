@@ -32,7 +32,8 @@ import { isHmMove } from "../../domain/evolution/index.js";
 import { formatText, hasFlag, isDark, moveId, SAFARI_FLAG, snapshot, type FieldParty, type ScriptHost } from "./script.js";
 import { daycareIds, newGame, upgradeState, type CampaignState, type FieldAbilities, type FieldMove, type SceneFrame, type ScriptPause } from "./state.js";
 import { FIELD_MOVE_BADGES, fieldActions, flyDestinations } from "./field.js";
-import { needsForget, tutorCheck } from "./tutor.js";
+import { needsForget, relearnableMoves, tutorCheck } from "./tutor.js";
+import { TYPE_LABELS } from "../presentation/labels.js";
 import { loadWorld, mapLabel } from "./world.js";
 import { renderShopScreen } from "../shop-render/index.js";
 import { renderSlotScreen, type SlotPhase } from "../slots-render/index.js";
@@ -345,6 +346,10 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
         if (party.length < PARTY_SIZE) await container.pokemon.setPartyOrder(userId, [...party.map((member) => member.id), pokemonId]);
         return owned.data.species;
       },
+    },
+    async relearnableMoves(pokemonId) {
+      const owned = await container.pokemon.findById(pokemonId);
+      return owned && owned.ownerId === userId ? relearnableMoves(container, owned) : [];
     },
     eggs: {
       async compatibility([first, second]) {
@@ -786,6 +791,9 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
         break;
       case "forget-move":
         await forgetMoveControls(session, card, pause.pokemonId, options.move ?? 0);
+        break;
+      case "relearn":
+        await relearnControls(session, card, pause, options.move ?? 0);
         break;
       case "slots":
         slotControls(session, card, pause);
@@ -1496,11 +1504,11 @@ async function tutorControls(session: Session, card: ContainerBuilder, move: str
 }
 
 /** ChooseSendDaycareMon: a tela da equipe para escolher quem fica na Day-Care. */
-async function partyPickControls(session: Session, card: ContainerBuilder, purpose: "daycare" | "choose", cursor: number): Promise<void> {
+async function partyPickControls(session: Session, card: ContainerBuilder, purpose: "daycare" | "choose" | "relearn", cursor: number): Promise<void> {
   const { container, userId } = session;
   const party = await container.game.party(userId);
   const at = party.length ? ((cursor % party.length) + party.length) % party.length : 0;
-  card.addTextDisplayComponents(text(purpose === "daycare" ? "Qual Pokémon vai ficar na **Day-Care**?" : "Escolha um Pokémon da equipe."));
+  card.addTextDisplayComponents(text(purpose === "daycare" ? "Qual Pokémon vai ficar na **Day-Care**?" : purpose === "relearn" ? "Qual Pokémon vai relembrar um golpe?" : "Escolha um Pokémon da equipe."));
   card.addActionRowComponents(
     row(
       new StringSelectMenuBuilder()
@@ -1528,6 +1536,49 @@ async function partyPickControls(session: Session, card: ContainerBuilder, purpo
       // ACTIONS_SUMMARY_ONLY: na Day-Care o ovo só abre o resumo
       button(userId, "OK", ["pick", at], ButtonStyle.Primary, "🅰️").setDisabled(purpose === "daycare" && Boolean(party[at]?.data.isEgg)),
       button(userId, "Desistir", ["pick", PARTY_SIZE]),
+    ),
+  );
+}
+
+/** TeachMoveRelearnerMove: a lista dos golpes para relembrar (▲ ▼, select e OK) ou, com 4 golpes, qual esquecer. */
+async function relearnControls(session: Session, card: ContainerBuilder, pause: Extract<ScriptPause, { kind: "relearn" }>, cursor: number): Promise<void> {
+  const { container, userId } = session;
+  const owned = await container.pokemon.findById(pause.pokemonId);
+  if (!owned) return;
+  const name = pokemonName(container, owned.data);
+  const label = (move: string) => container.gameData.move(move)?.displayName ?? move;
+  if (pause.move) {
+    card.addTextDisplayComponents(text("**" + name + "** quer aprender **" + label(pause.move) + "**, mas já conhece quatro golpes. Esquecer qual?"));
+    card.addActionRowComponents(row(...owned.data.moves.map((slot, index) => button(userId, label(slot.move).slice(0, 80), ["rlf", index]).setDisabled(isHmMove(slot.move)))));
+    card.addActionRowComponents(row(button(userId, "Não esquecer nenhum", ["rlf", -1])));
+    return;
+  }
+  const moves = relearnableMoves(container, owned);
+  const at = moves.length ? Math.max(0, Math.min(moves.length - 1, cursor)) : 0;
+  card.addTextDisplayComponents(text("Ensinar qual golpe a **" + name + "**?"));
+  if (moves.length) {
+    const info = (move: string) => {
+      const data = container.gameData.move(move);
+      if (!data) return "";
+      return (TYPE_LABELS[data.type] ?? data.type) + " · Poder " + (data.power > 1 ? data.power : "---") + " · Precisão " + (data.accuracy || "---") + " · PP " + data.pp;
+    };
+    const current = container.gameData.move(moves[at]!);
+    if (current) card.addTextDisplayComponents(text("-# " + info(moves[at]!) + (current.flavorText["firered-leafgreen"] ? "\n-# " + current.flavorText["firered-leafgreen"].replace(/\s+/g, " ") : "")));
+    card.addActionRowComponents(
+      row(
+        new StringSelectMenuBuilder()
+          .setCustomId(customId(PREFIX, userId, "rlsel"))
+          .setPlaceholder("Escolha o golpe")
+          .addOptions(moves.slice(0, 25).map((move, index) => ({ label: label(move).slice(0, 100), value: String(index), description: info(move).slice(0, 100), default: index === at }))),
+      ),
+    );
+  }
+  card.addActionRowComponents(
+    row(
+      button(userId, "▲", ["rlcur", at - 1]).setDisabled(at <= 0),
+      button(userId, "▼", ["rlcur", at + 1]).setDisabled(at >= moves.length - 1),
+      button(userId, "Ensinar", ["rlsel", at], ButtonStyle.Primary, "🅰️").setDisabled(!moves.length),
+      button(userId, "Cancelar", ["rlno"]),
     ),
   );
 }

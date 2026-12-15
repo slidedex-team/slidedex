@@ -49,6 +49,8 @@ export interface ScriptHost {
   daycare?: DaycareHost;
   /** Ovos: a Day-Care de Four Island, o ovo do Togepi e chocar. */
   eggs?: EggHost;
+  /** GetMoveRelearnerMoves: os golpes que o Move Maniac de Two Island pode relembrar. */
+  relearnableMoves?(pokemonId: number): Promise<string[]>;
   /** Apagou fora de batalha (veneno): perde o dinheiro do FRLG e a equipe é curada. Devolve quanto perdeu. */
   fieldWhiteOut?(): Promise<number>;
   /** Golpes de campo, varas e Itemfinder que o jogador pode usar agora (o menu e o caminho dependem disso). */
@@ -201,6 +203,9 @@ const CONSTANTS: Record<string, number> = {
   SPECIES_EGG: 412,
   SEAGALLOP_VERMILION_CITY: 0,
 };
+
+/** sCapeBrinkCompatibleSpecies: Venusaur, Charizard e Blastoise e o golpe definitivo de cada um. */
+const CAPE_BRINK_MOVES: Record<number, string> = { 3: "FRENZY_PLANT", 6: "BLAST_BURN", 9: "HYDRO_CANNON" };
 
 /** MON_DATA_SPECIES_OR_EGG de um ovo (include/constants/species.h). */
 const SPECIES_EGG = 412;
@@ -925,6 +930,12 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
     case "bufferitemname":
       state.strVars[args[0]!] = host.itemName(itemArg(host, args[1]!));
       return "next";
+    case "bufferleadmonspeciesname": {
+      // GetLeadMonIndex: o primeiro que não é ovo
+      const lead = (await host.party()).find((member) => !member.egg);
+      state.strVars[args[0]!] = lead ? host.speciesName(lead.dex) : "";
+      return "next";
+    }
     case "buffernumberstring":
       state.strVars[args[0]!] = String(value(host, args[1]));
       return "next";
@@ -1560,6 +1571,38 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       return "next";
     case "ChooseSendDaycareMon":
       return pause(host, run, { kind: "party", purpose: "daycare" });
+    case "ChooseMonForMoveRelearner":
+      // party_menu.c: VAR_0x8004 = quem, VAR_0x8005 = GetNumberOfRelearnableMoves (na volta do menu)
+      return pause(host, run, { kind: "party", purpose: "relearn" });
+    case "TeachMoveRelearnerMove": {
+      const member = (await host.party())[Number(getVar(state, "VAR_0x8004"))];
+      state.vars.VAR_0x8004 = 0;
+      if (!member) return "next";
+      return pause(host, run, { kind: "relearn", pokemonId: member.id });
+    }
+    case "CapeBrinkGetMoveToTeachLeadPokemon": {
+      // o inicial final na frente (GetLeadMonIndex) com amizade 255 e o golpe dele ainda não ensinado
+      const party = await host.party();
+      const lead = Math.max(0, party.findIndex((member) => !member.egg));
+      const member = party[lead];
+      state.vars.VAR_0x8007 = lead;
+      const tutor = member && !member.egg ? CAPE_BRINK_MOVES[member.dex] : undefined;
+      if (!tutor || member!.friendship !== 255) {
+        result(0);
+        return "next";
+      }
+      state.strVars.STR_VAR_2 = host.moveName?.("MOVE_" + tutor) ?? tutor;
+      state.vars.VAR_0x8005 = "MOVETUTOR_" + tutor;
+      state.vars.VAR_0x8006 = member!.moves?.length ?? 0;
+      result(hasFlag(state, "FLAG_TUTOR_" + tutor) ? 0 : 1);
+      return "next";
+    }
+    case "HasLearnedAllMovesFromCapeBrinkTutor": {
+      const tutor = /^MOVETUTOR_(\w+)$/.exec(String(getVar(state, "VAR_0x8005")))?.[1] ?? "HYDRO_CANNON";
+      setFlag(state, "FLAG_TUTOR_" + tutor);
+      result(Object.values(CAPE_BRINK_MOVES).every((move) => hasFlag(state, "FLAG_TUTOR_" + move)) ? 1 : 0);
+      return "next";
+    }
     case "CountPartyAliveNonEggMons_IgnoreVar0x8004Slot": {
       const skip = Number(getVar(state, "VAR_0x8004"));
       result((await host.party()).filter((member, index) => index !== skip && !member.fainted && !member.egg).length);
@@ -1726,6 +1769,11 @@ export async function continueScript(host: ScriptHost, entry: MapEntry): Promise
   const paused = run.pause;
   run.pause = undefined;
   // CB2_EndMarowakBattle: VAR_RESULT = FALSE só se venceu o Marowak (senão o jogador é empurrado de volta da escada)
+  // ChooseMonForMoveRelearner: na volta do menu, quantos golpes ele pode relembrar
+  if (paused?.kind === "party" && paused.purpose === "relearn") {
+    const member = (await host.party())[Number(getVar(host.state, "VAR_0x8004"))];
+    host.state.vars.VAR_0x8005 = member && !member.egg ? ((await host.relearnableMoves?.(member.id))?.length ?? 0) : 0;
+  }
   if (paused?.kind === "wild" && paused.marowak) host.state.vars.VAR_RESULT = Number(getVar(host.state, "SLIDEDEX_BATTLE_OUTCOME")) === 1 ? 0 : 1;
   // trainerbattle_no_intro (Miguel no Mt. Moon): venceu, o treinador fica derrotado e o script segue
   if (paused?.kind === "battle" && !paused.single && !paused.early) setFlag(host.state, trainerFlag(paused.trainer));
