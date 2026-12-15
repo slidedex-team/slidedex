@@ -29,7 +29,8 @@ export interface WorldMap {
   /** Bloco repetido fora do mapa (border.bin), como o GBA desenha além da borda. */
   border: { width: number; height: number; below: string; above: string };
   connections: { map: string; offset: number; direction: "up" | "down" | "left" | "right" }[];
-  warps: { x: number; y: number; elevation: number; dest: string; destWarp: number }[];
+  /** landing: onde se cai de um buraco; o bloco não leva a lugar nenhum. */
+  warps: { x: number; y: number; elevation: number; dest: string; destWarp: number; landing?: true }[];
   objects: WorldObject[];
   coords: { x: number; y: number; elevation: number; script: string; var: string; value: string }[];
   bgs: { type: string; x: number; y: number; script: string | null; item?: string; flag?: string; facing?: string; quantity?: number; underfoot?: boolean }[];
@@ -43,6 +44,8 @@ export interface WorldMap {
   allowRunning?: boolean;
   /** Blocos trocados por setmetatile: imagens 16x16 e o bloco (sem colisão). */
   metatiles?: Record<string, { below: string; above: string; cell: number }>;
+  /** setmaplayoutindex: os blocos que mudam em cada layout alternativo. */
+  layouts?: Record<string, { x: number; y: number; metatile: string; collision: number }[]>;
 }
 
 export interface EncounterTable {

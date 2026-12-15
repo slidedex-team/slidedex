@@ -1,6 +1,6 @@
 import type { CampaignState, HallOfFameTeam, Facing, FieldAbilities, Position, ScriptPause, ScriptRun, SceneFrame, Speaker } from "./state.js";
 import { DIR_VALUES } from "./state.js";
-import { isOutdoors, type World, type WorldMap, type WorldObject } from "./world.js";
+import { cellElevation, isOutdoors, liveCell, type World, type WorldMap, type WorldObject } from "./world.js";
 import { hasRematches, rematchTrainer, wantsRematch } from "./vsSeeker.js";
 import { addCoins, MAX_COINS, newSlotMachine, randomMachineId } from "./slots.js";
 import { formatInches, monSize } from "./sizeRecord.js";
@@ -907,6 +907,12 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
       tiles[Number(value(host, args[0])) + "," + Number(value(host, args[1]))] = { metatile: args[2]!, collision: Number(value(host, args[3] ?? "0")) || 0 };
       return "next";
     }
+    case "setmaplayoutindex": {
+      // as correntezas paradas das Seafoam Islands: os blocos do layout novo por cima do mapa
+      const tiles = (state.session.tiles ??= {});
+      for (const change of currentMap(host).layouts?.[args[0]!] ?? []) tiles[change.x + "," + change.y] = { metatile: change.metatile, collision: change.collision };
+      return "next";
+    }
     case "getpartysize":
       state.vars.VAR_RESULT = (await host.party()).length;
       return "next";
@@ -1117,6 +1123,18 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
     case "ShouldShowBoxWasFullMessage":
       result(0);
       return "next";
+    case "ForcePlayerToStartSurfing":
+      state.surfing = true;
+      return "next";
+    case "SeafoamIslandsB4F_CurrentDumpsPlayerOnLand": {
+      // CreateStopSurfingTask(DIR_NORTH): a correnteza joga o jogador na margem de cima
+      const y = state.player.y - 1;
+      const cell = liveCell(currentMap(host), state.session.tiles, state.player.x, y);
+      const z = cell === undefined ? 3 : cellElevation(cell);
+      state.player = { ...state.player, y, facing: "up", elevation: z === 0 || z === 15 ? 3 : z };
+      delete state.surfing;
+      return "next";
+    }
     case "GetPCBoxToSendMon":
       result(Number(state.vars.VAR_PC_BOX_TO_SEND_MON ?? 0));
       return "next";

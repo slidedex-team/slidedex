@@ -120,6 +120,8 @@ export const mapEntry: MapEntry = {
   },
 };
 
+const SEAFOAM_CURRENT_MAPS = new Set(["MAP_SEAFOAM_ISLANDS_B3F", "MAP_SEAFOAM_ISLANDS_B4F"]);
+
 /** Scripts ON_FRAME do mapa (cenas que começam sozinhas ao entrar), depois que nada mais está rodando. */
 export async function settle(host: ScriptHost): Promise<void> {
   for (let guard = 0; guard < 4 && !host.state.script && host.state.pendingFrameScript; guard++) {
@@ -127,6 +129,7 @@ export async function settle(host: ScriptHost): Promise<void> {
     const label = tableScript(host, mapScript(host.world, currentMap(host), "MAP_SCRIPT_ON_FRAME_TABLE"));
     if (label) await startScript(host, label, mapEntry);
   }
+  drift(host);
   // CB2_EndSafariBattle: capturou com a última Safari Ball (depois do apelido) e o jogo Safari acaba
   if (!host.state.script && hasFlag(host.state, SAFARI_FLAG) && Number(host.state.vars.SLIDEDEX_SAFARI_BALLS ?? 0) <= 0) await startScript(host, "SafariZone_EventScript_OutOfBalls", mapEntry);
 }
@@ -142,6 +145,8 @@ export interface Node {
   z: number;
   /** Em cima da água (surfando) neste bloco. */
   water?: boolean;
+  /** Blocos por onde a correnteza levou o jogador antes de parar aqui. */
+  via?: Node[];
 }
 
 /** O que o caminho precisa saber além do mapa: o que o jogador pode usar (Surf, Waterfall). */
@@ -189,7 +194,7 @@ function elevationOk(from: number, to: number): boolean {
 }
 
 function isWarp(map: WorldMap, x: number, y: number): boolean {
-  return map.warps.some((warp) => warp.x === x && warp.y === y);
+  return map.warps.some((warp) => warp.x === x && warp.y === y && !warp.landing);
 }
 
 /**
@@ -198,6 +203,51 @@ function isWarp(map: WorldMap, x: number, y: number): boolean {
  * e a cachoeira só se sobe com Waterfall.
  */
 function move(host: Walker, map: WorldMap, from: Node, facing: Facing): { node: Node; cost: number } | null {
+  const moved = stepOnce(host, map, from, facing);
+  return moved?.node.water ? ride(host, map, moved) : moved;
+}
+
+const CURRENTS: Record<string, Facing> = { MB_NORTHWARD_CURRENT: "up", MB_SOUTHWARD_CURRENT: "down", MB_EASTWARD_CURRENT: "right", MB_WESTWARD_CURRENT: "left" };
+
+function currentAt(host: Walker, map: WorldMap, x: number, y: number): Facing | undefined {
+  const cell = liveCell(map, host.state.map === map.id ? host.state.session.tiles : undefined, x, y);
+  if (cell === undefined) return undefined;
+  const name = Object.entries(host.world.behaviors).find(([, value]) => value === cellBehavior(cell))?.[0];
+  return name ? CURRENTS[name] : undefined;
+}
+
+/**
+ * ForcedMovement_Pushed*ByCurrent: na correnteza o jogador é levado bloco a bloco até sair dela, bater em algo
+ * (aí volta a se mexer sozinho) ou ser jogado na margem (CanStopSurfing).
+ */
+function ride(host: Walker, map: WorldMap, start: { node: Node; cost: number }): { node: Node; cost: number } {
+  let { node, cost } = start;
+  const via: Node[] = [];
+  for (let guard = 0; guard < map.width * map.height && node.water; guard++) {
+    const push = currentAt(host, map, node.x, node.y);
+    if (!push) break;
+    const next = stepOnce(host, map, node, push);
+    if (!next || via.some((seen) => seen.x === next.node.x && seen.y === next.node.y)) break;
+    via.push(node);
+    node = next.node;
+    cost += next.cost;
+  }
+  return via.length ? { node: { ...node, via: [...(start.node.via ?? []), ...via.map(({ via: _, ...rest }) => rest)] }, cost } : start;
+}
+
+/** Correnteza debaixo do jogador parado (depois de um script ou de uma luta no meio dela): ele continua sendo levado. */
+export function drift(host: ScriptHost): void {
+  const { state } = host;
+  if (!state.surfing || state.script) return;
+  const map = currentMap(host);
+  const here: Node = { x: state.player.x, y: state.player.y, z: state.player.elevation, water: true };
+  const { node } = ride(host, map, { node: here, cost: 0 });
+  if (node === here) return;
+  state.player = { ...state.player, x: node.x, y: node.y, elevation: node.z };
+  if (!node.water) delete state.surfing;
+}
+
+function stepOnce(host: Walker, map: WorldMap, from: Node, facing: Facing): { node: Node; cost: number } | null {
   const target = step(from, facing);
   const tiles = host.state.map === map.id ? host.state.session.tiles : undefined;
   const cell = liveCell(map, tiles, target.x, target.y);
@@ -539,6 +589,7 @@ export function destinations(host: Walker & { rivalName: string }): Destination[
   result.push(...hiddenItemDestinations(host, map), ...fishingDestinations(host, map), ...boulderDestinations(host, map, objects));
   const warpGroups = new Map<string, Goal[]>();
   map.warps.forEach((warp) => {
+    if (warp.landing) return;
     // passagens lado a lado para o mesmo mapa (a prancha do S.S. Anne) viram um destino só
     const near = [...warpGroups.entries()].find(([other, goals]) => other.split("#")[0] === warp.dest && goals.some((goal) => Math.abs(goal.x - warp.x) + Math.abs(goal.y - warp.y) <= 2));
     const key = near?.[0] ?? warp.dest + "#" + warp.destWarp;
@@ -560,6 +611,12 @@ export function destinations(host: Walker & { rivalName: string }): Destination[
     const ladder = caveLadder(world, map, dest);
     const back = !ladder && !stairs && isBackWay(world, map, key, [...warpGroups.keys()]);
     const ship = shipWarp(map.id, dest);
+    // MB_FALL_WARP: o buraco no chão leva para o andar de baixo
+    const hole = goals.every((goal) => cellBehavior(cellAt(map, goal.x, goal.y) ?? 0) === world.behaviors.MB_FALL_WARP);
+    if (hole) {
+      result.push({ key: "w:" + key, label: "Pular no buraco", emoji: "🕳️", goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(target ? {} : { soon: true }) });
+      continue;
+    }
     const label = ship ? ship.label : ladder ? (ladder === "up" ? "Subir a escada" : "Descer a escada") : stairs ? (/_2F$/.test(dest) ? "Subir a escada" : "Descer a escada") : indoor || map.type === "MAP_TYPE_UNDERGROUND" ? (back ? "Sair pelos fundos para " : "Sair para ") + mapLabel(dest) : (back ? "Entrar pelos fundos: " : "Entrar: ") + mapLabel(dest);
     result.push({ key: "w:" + key, label, emoji: ship?.emoji ?? (stairs || ladder ? "🪜" : "🚪"), goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(target ? {} : { soon: true }) });
   }
@@ -721,7 +778,9 @@ export function routeTo(host: { world: World; state: CampaignState }, destinatio
   const path: Node[] = [];
   let key: string | undefined = keyOf(best.goal);
   while (key) {
-    path.unshift(found.nodes.get(key)!);
+    const node = found.nodes.get(key)!;
+    path.unshift(node);
+    if (node.via) path.unshift(...node.via);
     key = found.prev.get(key);
   }
   return { destination, goal: best.goal, path, steps: best.dist };
@@ -1010,7 +1069,7 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
     }
     if (repelStep(state, delta)) return { steps, arrival: { kind: "repel" }, label: route.destination.label };
     if (safariStep(state, delta)) return { steps, arrival: { kind: "script", label: "SafariZone_EventScript_TimesUp" }, label: route.destination.label };
-    const cell = cellAt(map, node.x, node.y);
+    const cell = liveCell(map, state.session.tiles, node.x, node.y);
     if (cell !== undefined && index < route.path.length) {
       const repelLevel = field?.mons.find((mon) => mon.hp > 0)?.level;
       const wild = encounterStep(map, cell, state, rng, { ...(field?.lead ? { lead: field.lead } : {}), ...(repelLevel !== undefined ? { repelLevel } : {}), biking: biking(map, state) });
@@ -1161,7 +1220,15 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
       }
       // UpdateEscapeWarp: saindo de fora (menos da Viridian Forest) para dentro, o Escape Rope volta para cá
       if (isOutdoors(map) && !isOutdoors(target) && map.id !== "MAP_VIRIDIAN_FOREST") state.escapeWarp = { map: map.id, x: state.player.x, y: state.player.y + (state.player.facing === "down" ? 0 : 1) };
+      const fell = cellBehavior(liveCell(map, state.session.tiles, state.player.x, state.player.y) ?? 0) === world.behaviors.MB_FALL_WARP;
       await mapEntry.enterMap(host, arrival.map, warp.x, warp.y, state.player.facing);
+      // FallWarpEffect_7: caindo na água das Seafoam Islands B3F/B4F o jogador já sai surfando e a correnteza o leva
+      const landed = liveCell(target, state.session.tiles, state.player.x, state.player.y);
+      if (fell && SEAFOAM_CURRENT_MAPS.has(arrival.map) && landed !== undefined && isSurfable(world, landed)) {
+        state.surfing = true;
+        state.player.elevation = cellElevation(landed) || state.player.elevation;
+        state.vars.VAR_TEMP_1 = 1;
+      }
       break;
     }
     case "connection":

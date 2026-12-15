@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { arrive, finishCredits, finishHallOfFame, mapEntry, resumeScript, settle } from "./engine.js";
+import { arrive, finishCredits, finishHallOfFame, mapEntry, resumeScript, routeTo, search, settle } from "./engine.js";
 import { answerScript, startScript, type PartyMember, type ScriptHost } from "./script.js";
 import { formatInches, monSize, monSizeHash } from "./sizeRecord.js";
 import { newGame } from "./state.js";
@@ -285,4 +285,71 @@ test("Seafoam 1F: a pedra empurrada para o buraco some daqui e aparece no B1F", 
   await arrive(host, { kind: "push", object: boulder.id });
   assert.ok(host.state.flags.includes("FLAG_HIDE_SEAFOAM_1F_BOULDER_1"));
   assert.ok(!host.state.flags.includes("FLAG_HIDE_SEAFOAM_B1F_BOULDER_1"));
+});
+
+const SEAFOAM_BOULDERS = ["FLAG_HIDE_SEAFOAM_B3F_BOULDER_1", "FLAG_HIDE_SEAFOAM_B3F_BOULDER_2", "FLAG_HIDE_SEAFOAM_B4F_BOULDER_1", "FLAG_HIDE_SEAFOAM_B4F_BOULDER_2"];
+
+test("Seafoam B2F -> B3F: caindo na correnteza o jogador sai surfando, é levado até a cachoeira e chega no B4F", async () => {
+  const { host } = serviceHost([]);
+  host.state.flags.push(...SEAFOAM_BOULDERS);
+  await mapEntry.enterMap(host, "MAP_SEAFOAM_ISLANDS_B2F", 24, 8, "down");
+  await settle(host);
+  await arrive(host, { kind: "warp", map: "MAP_SEAFOAM_ISLANDS_B3F", warp: 5 });
+  assert.equal(host.state.map, "MAP_SEAFOAM_ISLANDS_B4F");
+  assert.deepEqual([host.state.player.x, host.state.player.y], [27, 18]);
+  assert.equal(host.state.surfing, true);
+  assert.equal(Number(host.state.vars.VAR_MAP_SCENE_SEAFOAM_ISLANDS_B4F), 0);
+  assert.equal(host.state.script, undefined);
+});
+
+test("Seafoam B3F: com as duas pedras lá a correnteza para (layout novo) e o jogador fica surfando onde caiu", async () => {
+  const { host } = serviceHost([]);
+  host.state.flags.push("FLAG_HIDE_SEAFOAM_B4F_BOULDER_1", "FLAG_HIDE_SEAFOAM_B4F_BOULDER_2");
+  host.state.flags = host.state.flags.filter((flag) => flag !== "FLAG_HIDE_SEAFOAM_B3F_BOULDER_1" && flag !== "FLAG_HIDE_SEAFOAM_B3F_BOULDER_2");
+  await mapEntry.enterMap(host, "MAP_SEAFOAM_ISLANDS_B2F", 24, 8, "down");
+  await settle(host);
+  await arrive(host, { kind: "warp", map: "MAP_SEAFOAM_ISLANDS_B3F", warp: 5 });
+  assert.equal(host.state.map, "MAP_SEAFOAM_ISLANDS_B3F");
+  assert.deepEqual([host.state.player.x, host.state.player.y], [23, 9]);
+  assert.equal(host.state.surfing, true);
+  assert.ok(host.state.flags.includes("FLAG_STOPPED_SEAFOAM_B3F_CURRENT"));
+  assert.equal(Object.keys(host.state.session.tiles ?? {}).length, host.world.maps.MAP_SEAFOAM_ISLANDS_B3F!.layouts!.LAYOUT_SEAFOAM_ISLANDS_B3F_CURRENT_STOPPED!.length);
+  assert.equal(host.state.vars.VAR_TEMP_1, 0);
+  // sem correnteza, descer a partir dali não leva mais o jogador embora
+  const found = search({ world: host.world, state: host.state });
+  assert.equal(found.nodes.get("23,10")?.via, undefined);
+});
+
+test("Seafoam B3F -> B4F: pelo buraco, a correnteza leva o jogador e o joga na margem de cima", async () => {
+  const { host } = serviceHost([]);
+  host.state.flags.push(...SEAFOAM_BOULDERS);
+  await mapEntry.enterMap(host, "MAP_SEAFOAM_ISLANDS_B3F", 6, 18, "down");
+  await settle(host);
+  await arrive(host, { kind: "warp", map: "MAP_SEAFOAM_ISLANDS_B4F", warp: 2 });
+  assert.equal(host.state.map, "MAP_SEAFOAM_ISLANDS_B4F");
+  assert.deepEqual([host.state.player.x, host.state.player.y], [12, 12]);
+  assert.equal(host.state.surfing, undefined);
+  assert.equal(host.state.player.elevation, 3);
+});
+
+test("Seafoam B4F: surfando, a correnteza arrasta o jogador bloco a bloco e um passo contra ela não sai do lugar", async () => {
+  const { host } = serviceHost([]);
+  host.state.flags.push(...SEAFOAM_BOULDERS);
+  await mapEntry.enterMap(host, "MAP_SEAFOAM_ISLANDS_B4F", 9, 13, "up");
+  host.state.surfing = true;
+  host.state.player = { ...host.state.player, x: 9, y: 13, elevation: 1 };
+  const found = search({ world: host.world, state: host.state });
+  assert.deepEqual(found.nodes.get("11,13")?.via?.map(({ x, y }) => [x, y]), [[10, 13]]);
+  // para cima: sobe a correnteza, vira para leste na de cima e sobe até a parede
+  const top = found.nodes.get("17,1");
+  assert.ok(top?.via && top.via.length > 10);
+  const route = routeTo({ world: host.world, state: host.state }, { key: "t", label: "t", emoji: "", goals: [{ x: 17, y: 1, facing: "up", arrival: { kind: "none" } }], targets: [] });
+  assert.ok(route && route.path.every((node, index) => index === 0 || Math.abs(node.x - route.path[index - 1]!.x) + Math.abs(node.y - route.path[index - 1]!.y) === 1));
+  // a correnteza para cima no canal do sul devolve o jogador
+  host.state.player = { ...host.state.player, x: 27, y: 18 };
+  assert.equal(search({ world: host.world, state: host.state }).nodes.get("27,19"), undefined);
+  // parado em cima da correnteza (depois de uma luta), ele continua sendo levado
+  host.state.player = { ...host.state.player, x: 10, y: 13 };
+  await settle(host);
+  assert.deepEqual([host.state.player.x, host.state.player.y], [11, 13]);
 });

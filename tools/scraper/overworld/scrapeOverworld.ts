@@ -75,7 +75,7 @@ export interface OverworldMap {
   /** Bloco de borda repetido fora do mapa (em metatiles). */
   border: { width: number; height: number; below: string; above: string };
   connections: { map: string; offset: number; direction: "up" | "down" | "left" | "right" }[];
-  warps: { x: number; y: number; elevation: number; dest: string; destWarp: number }[];
+  warps: { x: number; y: number; elevation: number; dest: string; destWarp: number; landing?: true }[];
   objects: OverworldObject[];
   coords: { x: number; y: number; elevation: number; script: string; var: string; value: string }[];
   bgs: { type: string; x: number; y: number; script: string | null; item?: string; flag?: string; facing?: string; quantity?: number; underfoot?: boolean }[];
@@ -92,6 +92,8 @@ export interface OverworldMap {
   encounters: OverworldEncounters | null;
   /** Blocos que os scripts trocam com setmetatile (as barreiras do Ginásio de Vermilion): imagens 16x16 e o bloco sem colisão. */
   metatiles?: Record<string, { below: string; above: string; cell: number }>;
+  /** setmaplayoutindex: os blocos que mudam em cada layout alternativo. */
+  layouts?: Record<string, { x: number; y: number; metatile: string; collision: number }[]>;
 }
 
 export interface OverworldEncounters {
@@ -377,6 +379,14 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
   const behaviorSource = await source.read("include/constants/metatile_behaviors.h");
   const behaviors: Record<string, number> = {};
   for (const match of behaviorSource.matchAll(/#define (MB_\w+) (0x[0-9a-fA-F]+|\d+)/g)) behaviors[match[1]!] = Number(match[2]);
+  // onde se cai de um buraco (MB_FALL_WARP): o bloco de chegada não é uma passagem de volta
+  for (const map of Object.values(maps)) {
+    for (const warp of map.warps) {
+      if (((map.cells[warp.y * map.width + warp.x] ?? 0) & 0x1ff) !== behaviors.MB_FALL_WARP) continue;
+      const landing = maps[warp.dest]?.warps[warp.destWarp];
+      if (landing) landing.landing = true;
+    }
+  }
 
   const roots = new Set<string>();
   for (const map of Object.values(maps)) {
@@ -434,6 +444,7 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
     // METATILE_SilphCo_Floor só vale nos mapas com o tileset SilphCo (as portas da Card Key são scripts comuns)
     const tilesets = new Set(["General", String(layout.primary_tileset).replace(/^gTileset_/, ""), String(layout.secondary_tileset).replace(/^gTileset_/, "")]);
     const names = new Set<string>();
+    const altLayouts = new Set<string>();
     const queue = [map.name + "_MapScripts", ...map.objects.map((object) => object.script), ...map.bgs.flatMap((bg) => (bg.script ? [bg.script] : [])), ...map.coords.map((coord) => coord.script)];
     const seen = new Set<string>();
     while (queue.length) {
@@ -443,13 +454,40 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
       for (const [op, ...args] of compiled.scripts[label] ?? []) {
         const metatile = args[2];
         if (op === "setmetatile" && metatile && tilesets.has(metatile.replace(/^METATILE_/, "").split("_")[0]!)) names.add(metatile);
+        if (op === "setmaplayoutindex" && args[0]) altLayouts.add(args[0]);
         for (const arg of args) if (compiled.scripts[arg]) queue.push(arg);
       }
       const next = compiled.next[label];
       if (next) queue.push(next);
     }
-    if (!names.size) continue;
+    if (!names.size && !altLayouts.size) continue;
     map.metatiles = {};
+    // setmaplayoutindex (as correntezas paradas das Seafoam Islands): os blocos que mudam viram trocas de metatile
+    for (const id of altLayouts) {
+      const alt = layouts.find((entry) => entry.id === id);
+      if (!alt || alt.width !== layout.width || alt.height !== layout.height) throw new Error("Layout alternativo inválido: " + id);
+      const base = await source.readBinary(layout.blockdata_filepath);
+      const other = await source.readBinary(alt.blockdata_filepath);
+      const baseView = new DataView(base.buffer, base.byteOffset, base.byteLength);
+      const otherView = new DataView(other.buffer, other.byteOffset, other.byteLength);
+      const changes: { x: number; y: number; metatile: string; collision: number }[] = [];
+      for (let i = 0; i < layout.width * layout.height; i++) {
+        const before = baseView.getUint16(i * 2, true);
+        const after = otherView.getUint16(i * 2, true);
+        if (before === after) continue;
+        // o bloco inteiro (metatile, colisão e elevação), para liveCell devolver a célula como no layout novo
+        const name = "LAYOUT_BLOCK_0x" + after.toString(16);
+        if (!map.metatiles[name]) {
+          const block = new Uint8Array(2);
+          new DataView(block.buffer).setUint16(0, after, true);
+          const drawn = await drawLayout(alt, block, 1, 1);
+          const file = "maps/" + map.name + "-mt-" + name.toLowerCase();
+          map.metatiles[name] = { below: await writer.write(file + "-below.png", drawn.below), above: await writer.write(file + "-above.png", drawn.above), cell: drawn.cells[0]! };
+        }
+        changes.push({ x: i % layout.width, y: Math.floor(i / layout.width), metatile: name, collision: (after >> 10) & 0x3 });
+      }
+      map.layouts = { ...map.layouts, [id]: changes };
+    }
     for (const name of names) {
       const id = metatileId(name);
       if (id === undefined) throw new Error("Metatile sem valor: " + name);

@@ -43,7 +43,7 @@ Junto com o bot há o site [slidedex.squareweb.app](https://slidedex.squareweb.a
 
 - **Campanha do FireRed no Discord.** Os mapas de Kanto (cidades, rotas, cavernas, prédios e a Liga) com os scripts originais: diálogos, eventos, itens no chão e escondidos, treinadores que veem você de longe, ginásios, rival e a Team Rocket. A caminhada leva tempo conforme a distância e o mapa é desenhado a partir dos tiles do jogo.
 - **Golpes e itens de campo:** Cut, Flash, Surf, Strength, Rock Smash, Waterfall e Fly, varas de pescar, Bicycle e Cycling Road, Escape Rope, Repel, Itemfinder, VS Seeker, Poké Flute, Silph Scope, Card Key e elevadores.
-- **Lugares especiais:** Safari Zone (passos, Safari Balls, isca e pedra), Game Corner com os caça-níqueis e o Prize Room, Day Care, fósseis de Cinnabar, trocas com NPCs, tutores de golpes e o PC de Bill e o do jogador.
+- **Lugares especiais:** Safari Zone (passos, Safari Balls, isca e pedra), Game Corner com os caça-níqueis e o Prize Room, Day Care, fósseis de Cinnabar, trocas com NPCs, tutores de golpes, Move Deleter, Name Rater, a massagem da Daisy, o recorde do Magikarp, o PC de Bill e o do jogador, a avaliação da Pokédex com o diploma, o Hall of Fame e os créditos. Nas cavernas, as pedras do Strength caem pelos buracos e abrem barreiras, e nas Seafoam Islands o jogador cai surfando e é levado pelas correntezas até as pedras pararem a água.
 - **Pokédex do jogo.** Índice com vistos e capturados, ordem numérica, A a Z, por tipo, mais leves e menores, os 9 habitats do FireRed em páginas e a página de cada espécie com foto, categoria, altura, peso, pegada e o texto da Pokédex. A espécie fica vista ao aparecer na batalha e capturada ao entrar no time.
 - **Batalhas por turnos com o motor da Gen 3:** ordem de turno, dano, críticos, status, clima, habilidades, itens segurados, golpes de vários turnos, EXP, EVs, evolução e golpes novos. Selvagens, treinadores, batalhas duplas e a Batalha Multi 2v2 entre jogadores. A batalha fica salva no banco e sobrevive a reinícios.
 - **Captura de verdade:** a fórmula da Gen 3, os balanços da Poké Ball e as bolas especiais.
@@ -253,10 +253,11 @@ Os textos que o jogador lê ficam em `data/translations/pt-BR/`. Cada entrada gu
 - [x] Golpes e itens de campo, Safari Zone, Game Corner, Teachy TV e PC
 - [x] Trocas entre jogadores e animações de batalha
 - [x] Pokédex do jogo com vistos, capturados, listas e habitats
-- [ ] Move Deleter, Name Rater, avaliação da Pokédex do Prof. Oak e diploma
-- [ ] Ovos, Pokérus e item registrado (SELECT)
-- [ ] Hall of Fame e créditos
-- [ ] Sevii Islands e National Dex
+- [x] Move Deleter, Name Rater, avaliação da Pokédex do Prof. Oak e diploma
+- [x] Hall of Fame e créditos
+- [x] Victory Road com os botões de pedra e Seafoam Islands com as correntezas e os buracos
+- [ ] Trainer Fan Club
+- [ ] Sevii Islands (com os ovos de Four Island), Cerulean Cave e National Dex
 
 ## Aviso legal
 
