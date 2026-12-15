@@ -11,6 +11,8 @@ import type { Container } from "../../core/container.js";
 import { customId } from "../../core/interactions/types.js";
 import type { TrainerRow } from "../../db/schema.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
+import { genderFromPersonality, isShiny } from "../../domain/personality.js";
+import { natureFromPersonality } from "../../domain/stats.js";
 import { busyImage } from "../../core/interactions/busy.js";
 import { gainExperience } from "../../domain/pokemon/experience.js";
 import { healed, maxPp, PARTY_SIZE } from "../trainers/TrainerService.js";
@@ -258,11 +260,24 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
       if (!owned || owned.ownerId !== userId || owned.data.moves.length <= 1) return;
       await container.pokemon.update(pokemonId, { ...owned.data, moves: owned.data.moves.filter((_, i) => i !== index) });
     },
-    async tradeMon(pokemonId, dex, nickname) {
+    async tradeMon(pokemonId, dex, trade) {
       const owned = await container.pokemon.findById(pokemonId);
-      if (!owned) return;
-      const pokemon = createPokemon(data, { species: dex, level: owned.data.level, versionGroup: "firered-leafgreen", otId: 0x0f0f0f0f, shiny: false, ball: "poke-ball", metLocation: "Troca", heldItem: null });
-      await container.pokemon.update(pokemonId, { ...pokemon, nickname });
+      const species = data.species(dex);
+      if (!owned || owned.ownerId !== userId || !species) return;
+      // CreateInGameTradePokemonInternal: CreateMon com a personalidade e o OT ID do NPC, IVs, habilidade e item fixos
+      const base = createPokemon(data, { species: dex, level: owned.data.level, versionGroup: "firered-leafgreen", otId: trade.otId, shiny: false, ball: "poke-ball", metLocation: "Troca", heldItem: trade.heldItem });
+      const [hp, attack, defense, speed, spAttack, spDefense] = trade.ivs;
+      const { personality } = trade;
+      await container.pokemon.update(pokemonId, {
+        ...base,
+        personality,
+        nature: natureFromPersonality(personality),
+        gender: genderFromPersonality(species.genderRate, personality),
+        abilitySlot: species.abilities.length > 1 ? trade.abilityNum : 0,
+        shiny: isShiny(trade.otId, personality),
+        ivs: { hp, attack, defense, speed, spAttack, spDefense },
+        nickname: trade.nickname,
+      });
     },
     daycare: {
       async deposit(pokemonId) {

@@ -37,7 +37,8 @@ export interface ScriptHost {
   /** Nome do golpe (MOVE_CUT -> "Cut"). */
   moveName?(constant: string): string;
   /** Troca com NPC: o Pokémon da equipe vira o que o NPC dá (mesmo nível, apelido e treinador original dele). */
-  tradeMon(pokemonId: number, dex: number, nickname: string, otName: string): Promise<void>;
+  /** CreateInGameTradePokemon: o Pokémon da equipe vira o do NPC (mesmo nível, IVs, personalidade e item fixos). */
+  tradeMon(pokemonId: number, dex: number, trade: InGameTrade): Promise<void>;
   /** Day-Care da Route 5: o Pokémon sai da equipe, ganha 1 de experiência por passo e volta. */
   daycare?: DaycareHost;
   /** Apagou fora de batalha (veneno): perde o dinheiro do FRLG e a equipe é curada. Devolve quanto perdeu. */
@@ -112,16 +113,30 @@ const GYM_TRAINERS: Record<string, string[]> = {
 };
 
 /** sIngameTrades (trade.c): quem pede o quê e o que dá. */
-const INGAME_TRADES: Record<string, { wanted: string; given: string; nickname: string; ot: string }> = {
-  INGAME_TRADE_MR_MIME: { wanted: "SPECIES_ABRA", given: "SPECIES_MR_MIME", nickname: "MIMIEN", ot: "REYLEY" },
-  INGAME_TRADE_JYNX: { wanted: "SPECIES_POLIWHIRL", given: "SPECIES_JYNX", nickname: "ZYNX", ot: "DONTAE" },
-  INGAME_TRADE_NIDORAN: { wanted: "SPECIES_NIDORAN_M", given: "SPECIES_NIDORAN_F", nickname: "MS. NIDO", ot: "SAIGE" },
-  INGAME_TRADE_FARFETCHD: { wanted: "SPECIES_SPEAROW", given: "SPECIES_FARFETCHD", nickname: "CH'DING", ot: "ELYSSA" },
-  INGAME_TRADE_NIDORINOA: { wanted: "SPECIES_NIDORINO", given: "SPECIES_NIDORINA", nickname: "NINA", ot: "TURNER" },
-  INGAME_TRADE_LICKITUNG: { wanted: "SPECIES_GOLDUCK", given: "SPECIES_LICKITUNG", nickname: "MARC", ot: "HADEN" },
-  INGAME_TRADE_ELECTRODE: { wanted: "SPECIES_RAICHU", given: "SPECIES_ELECTRODE", nickname: "ESPHERE", ot: "CLIFTON" },
-  INGAME_TRADE_TANGELA: { wanted: "SPECIES_VENONAT", given: "SPECIES_TANGELA", nickname: "TANGENY", ot: "NORMA" },
-  INGAME_TRADE_SEEL: { wanted: "SPECIES_PONYTA", given: "SPECIES_SEEL", nickname: "SEELOR", ot: "GARETT" },
+/** O Pokémon que o NPC entrega (sInGameTrades, src/data/ingame_trades.h, versão FireRed). */
+export interface InGameTrade {
+  wanted: string;
+  given: string;
+  nickname: string;
+  ot: string;
+  /** HP, Ataque, Defesa, Velocidade, Sp. Atk, Sp. Def (a ordem do jogo). */
+  ivs: [number, number, number, number, number, number];
+  abilityNum: 0 | 1;
+  otId: number;
+  personality: number;
+  heldItem: string | null;
+}
+
+const INGAME_TRADES: Record<string, InGameTrade> = {
+  INGAME_TRADE_MR_MIME: { wanted: "SPECIES_ABRA", given: "SPECIES_MR_MIME", nickname: "MIMIEN", ot: "REYLEY", ivs: [20, 15, 17, 24, 23, 22], abilityNum: 0, otId: 1985, personality: 0x00009cae, heldItem: null },
+  INGAME_TRADE_JYNX: { wanted: "SPECIES_POLIWHIRL", given: "SPECIES_JYNX", nickname: "ZYNX", ot: "DONTAE", ivs: [18, 17, 18, 22, 25, 21], abilityNum: 0, otId: 36728, personality: 0x498a2e1d, heldItem: "fab-mail" },
+  INGAME_TRADE_NIDORAN: { wanted: "SPECIES_NIDORAN_M", given: "SPECIES_NIDORAN_F", nickname: "MS. NIDO", ot: "SAIGE", ivs: [22, 18, 25, 19, 15, 22], abilityNum: 0, otId: 63184, personality: 0x4c970b89, heldItem: "tiny-mushroom" },
+  INGAME_TRADE_FARFETCHD: { wanted: "SPECIES_SPEAROW", given: "SPECIES_FARFETCHD", nickname: "CH'DING", ot: "ELYSSA", ivs: [20, 25, 21, 24, 15, 20], abilityNum: 0, otId: 8810, personality: 0x151943d7, heldItem: "stick" },
+  INGAME_TRADE_NIDORINOA: { wanted: "SPECIES_NIDORINO", given: "SPECIES_NIDORINA", nickname: "NINA", ot: "TURNER", ivs: [22, 25, 18, 19, 22, 15], abilityNum: 0, otId: 13637, personality: 0x00eeca15, heldItem: null },
+  INGAME_TRADE_LICKITUNG: { wanted: "SPECIES_GOLDUCK", given: "SPECIES_LICKITUNG", nickname: "MARC", ot: "HADEN", ivs: [24, 19, 21, 15, 23, 21], abilityNum: 0, otId: 1239, personality: 0x451308ab, heldItem: null },
+  INGAME_TRADE_ELECTRODE: { wanted: "SPECIES_RAICHU", given: "SPECIES_ELECTRODE", nickname: "ESPHERE", ot: "CLIFTON", ivs: [19, 16, 18, 25, 25, 19], abilityNum: 1, otId: 50298, personality: 0x06341016, heldItem: null },
+  INGAME_TRADE_TANGELA: { wanted: "SPECIES_VENONAT", given: "SPECIES_TANGELA", nickname: "TANGENY", ot: "NORMA", ivs: [22, 17, 25, 16, 23, 20], abilityNum: 0, otId: 60042, personality: 0x5c77ecfa, heldItem: "stardust" },
+  INGAME_TRADE_SEEL: { wanted: "SPECIES_PONYTA", given: "SPECIES_SEEL", nickname: "SEELOR", ot: "GARETT", ivs: [24, 15, 22, 16, 23, 22], abilityNum: 0, otId: 9853, personality: 0x482cac89, heldItem: null },
 };
 
 /** Treinador do script do personagem (trainerbattle_*), para a visão e o painel. */
@@ -1210,7 +1225,7 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       const member = (await host.party())[Number(getVar(state, "VAR_0x800A"))];
       const given = trade ? host.speciesDex(trade.given) : undefined;
       if (!trade || !member || !given) return "next";
-      await host.tradeMon(member.id, given, trade.nickname, trade.ot);
+      await host.tradeMon(member.id, given, trade);
       if (collectText) pushText(host, host.speciesName(member.dex) + " foi trocado por " + host.speciesName(given) + " (" + trade.nickname + ").");
       return "next";
     }

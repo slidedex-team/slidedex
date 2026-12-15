@@ -9,6 +9,7 @@ import { loadWorld } from "./world.js";
 function serviceHost(party: PartyMember[]) {
   const forgotten: [number, number][] = [];
   const massaged: number[] = [];
+  const traded: { pokemonId: number; dex: number; nickname: string; item: string | null; ivs: number[] }[] = [];
   const host: ScriptHost = {
     world: loadWorld(),
     state: newGame(),
@@ -16,7 +17,7 @@ function serviceHost(party: PartyMember[]) {
     rivalName: "Blue",
     female: false,
     itemName: (constant) => constant,
-    speciesDex: (constant) => ({ SPECIES_EGG: 412, SPECIES_MAGIKARP: 129 })[constant],
+    speciesDex: (constant) => ({ SPECIES_EGG: 412, SPECIES_MAGIKARP: 129, SPECIES_VENONAT: 48, SPECIES_TANGELA: 114 })[constant],
     speciesName: (dex) => ({ 4: "Charmander", 16: "Pidgey", 129: "Magikarp" })[dex] ?? "?",
     speciesHeight: (dex) => ({ 129: 9 })[dex],
     addItem: async () => true,
@@ -28,7 +29,9 @@ function serviceHost(party: PartyMember[]) {
     money: async () => 3000,
     spendMoney: async () => true,
     party: async () => party.map((member) => ({ ...member, moves: member.moves && [...member.moves] })),
-    tradeMon: async () => {},
+    tradeMon: async (pokemonId, dex, trade) => {
+      traded.push({ pokemonId, dex, nickname: trade.nickname, item: trade.heldItem, ivs: trade.ivs });
+    },
     moveName: (constant) => ({ scratch: "Scratch", growl: "Growl", ember: "Ember" })[constant] ?? constant,
     async massage(pokemonId) {
       massaged.push(pokemonId);
@@ -39,7 +42,7 @@ function serviceHost(party: PartyMember[]) {
       member.moves = member.moves!.filter((_, i) => i !== index);
     },
   };
-  return { host, forgotten, massaged };
+  return { host, forgotten, massaged, traded };
 }
 
 const pauseOf = (host: ScriptHost) => host.state.script?.pause;
@@ -193,3 +196,24 @@ test("designer de Celadon: com os 150 de Kanto mostra o diploma, e Continuar vol
   await resumeScript(host);
   assert.equal(host.state.script, undefined);
 });
+
+test("troca da Norma (Cinnabar): escolhe o Venonat na equipe e recebe a Tangela TANGENY com a Stardust e os IVs do jogo", async () => {
+  const party: PartyMember[] = [
+    { id: 1, dex: 16, level: 9, name: "Pidgey" },
+    { id: 2, dex: 48, level: 20, name: "Venonat" },
+  ];
+  const { host, traded } = serviceHost(party);
+  const talk = async (index: number) => {
+    await startScript(host, "CinnabarIsland_PokemonLab_Lounge_EventScript_Norma", mapEntry);
+    await answerScript(host, 1, mapEntry);
+    assert.deepEqual(pauseOf(host), { kind: "party", purpose: "choose" });
+    host.state.vars.VAR_0x8004 = index;
+    await resumeScript(host);
+  };
+  await talk(0);
+  assert.deepEqual(traded, [], "o Pidgey não é o Venonat pedido");
+  await talk(1);
+  assert.deepEqual(traded, [{ pokemonId: 2, dex: 114, nickname: "TANGENY", item: "stardust", ivs: [22, 17, 25, 16, 23, 20] }]);
+  assert.ok(host.state.flags.includes("FLAG_DID_TANGENY_TRADE"));
+});
+
