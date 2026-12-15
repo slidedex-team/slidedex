@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 import sharp from "sharp";
 import { Collection } from "discord.js";
-import { busyImage, busyOnReply, trackBusy } from "./busy.js";
+import { busyImage, trackBusy } from "./busy.js";
 import type { ComponentInteraction } from "./types.js";
 
 const png = await sharp({ create: { width: 60, height: 40, channels: 4, background: "#3a7" } }).png().toBuffer();
@@ -120,18 +120,6 @@ test("ampulheta: mensagem sem imagem fica como está", async () => {
   await sleep(20);
   await busy.finish();
   assert.deepEqual(calls, []);
-});
-
-test("ampulheta na chegada da caminhada: usa a imagem que está na mensagem agora", async () => {
-  const { interaction, calls } = fakeInteraction();
-  const current = { ...interaction.message };
-  (interaction as unknown as { fetchReply(): Promise<unknown> }).fetchReply = async () => current;
-  assert.equal(await busyOnReply(interaction, download), true);
-  assert.deepEqual(calls.map((call) => call.kind), ["editReply"]);
-  assert.deepEqual(calls[0]!.files, ["carregando-batalha.png"]);
-  const empty = fakeInteraction(false);
-  (empty.interaction as unknown as { fetchReply(): Promise<unknown> }).fetchReply = async () => empty.interaction.message;
-  assert.equal(await busyOnReply(empty.interaction, download), false);
 });
 
 test("ampulheta: o clique traz a mensagem sem a lista de anexos e a imagem é achada pela mídia dos componentes", async () => {

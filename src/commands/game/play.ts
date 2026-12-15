@@ -2,7 +2,7 @@ import { ActionRowBuilder, MessageFlags, ModalBuilder, TextInputBuilder, TextInp
 import { defineCommand } from "../../core/commands/types.js";
 import type { Container } from "../../core/container.js";
 import { customId, defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
-import { busyOf, busyOnReply } from "../../core/interactions/busy.js";
+import { busyOf } from "../../core/interactions/busy.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
 import { battleCard, cardOptions, currentBattleView, expireIfIdle, scheduleStillSwap, startBattle } from "../../modules/battle/BattleService.js";
 import { startNpcBattle, trainerCatalog } from "../../modules/battle/npcBattle.js";
@@ -111,13 +111,9 @@ function scheduleArrival(session: Session, interaction: ComponentInteraction, de
     void withCampaignLock(userId, async () => {
       const fresh = await openSession(container, userId, playerName, interaction.guildId, interaction.guild);
       if ("error" in fresh || !fresh.state.travel || Date.now() < fresh.state.travel.until - 50) return;
-      // chegando: a tela da caminhada escurece com a ampulheta enquanto o destino (mapa novo, batalha) é desenhado
-      const waiting = busyOnReply(interaction).catch((error: unknown) => container.logger?.warn("Ampulheta da chegada falhou", error));
+      // a tela da caminhada já tem a ampulheta: a chegada só troca pela tela do destino
       const arrived = await finishTravel(fresh);
-      const respond: Respond = async (payload) => {
-        await waiting;
-        return interaction.editReply({ ...payload, attachments: [] });
-      };
+      const respond: Respond = (payload) => interaction.editReply({ ...payload, attachments: [] });
       if (arrived.encounter && (await startWild(fresh, { channelId: interaction.channelId, guildId: interaction.guildId }, arrived.encounter, respond))) return;
       const pause = fresh.state.script?.pause;
       if (!fresh.state.frames.length && pause?.kind === "battle") {

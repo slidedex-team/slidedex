@@ -11,6 +11,7 @@ import type { Container } from "../../core/container.js";
 import { customId } from "../../core/interactions/types.js";
 import type { TrainerRow } from "../../db/schema.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
+import { busyImage } from "../../core/interactions/busy.js";
 import { gainExperience } from "../../domain/pokemon/experience.js";
 import { healed, maxPp, PARTY_SIZE } from "../trainers/TrainerService.js";
 import { RIVAL_NAME } from "../battle/npcBattle.js";
@@ -352,7 +353,7 @@ async function otherPlayers(session: Session, scene: Omit<SceneFrame, "text">): 
   return found;
 }
 
-async function sceneImage(session: Session, base: Omit<SceneFrame, "text">, routeTags?: MapLabel[]) {
+async function sceneImage(session: Session, base: Omit<SceneFrame, "text">, routeTags?: MapLabel[], busy = false) {
   const others = await otherPlayers(session, base);
   const scene = others.objects.length ? { ...base, objects: [...base.objects, ...others.objects] } : base;
   const labels = [...(routeTags ?? []), ...others.labels];
@@ -360,7 +361,9 @@ async function sceneImage(session: Session, base: Omit<SceneFrame, "text">, rout
     session.container.logger?.warn("Falha ao desenhar o mapa", error);
     return undefined;
   });
-  return png ? attachment(png, "mapa.png") : undefined;
+  if (!png) return undefined;
+  // andando: a tela vai mudar quando o jogador chegar, então já mostra a ampulheta por cima
+  return attachment(busy ? await busyImage(png).catch(() => png) : png, "mapa.png");
 }
 
 /** A tela de compra do Poké Mart (shop.c): o balcão, a caixa de dinheiro, a lista com preços e a descrição. */
@@ -410,7 +413,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const files = [];
   const header = "### 📍 " + mapLabel((state.frames[0]?.map ?? state.map));
   if (state.travel && Date.now() < state.travel.until) {
-    const image = await sceneImage(session, state.travel.scene);
+    const image = await sceneImage(session, state.travel.scene, undefined, true);
     card.addTextDisplayComponents(text(header));
     if (image) {
       card.addMediaGalleryComponents(gallery({ url: image.url, description: mapLabel(state.map) }));

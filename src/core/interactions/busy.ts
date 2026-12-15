@@ -231,22 +231,6 @@ export function trackBusy(
   return controller;
 }
 
-/**
- * Para trocas de tela que não vêm de um clique (a chegada da caminhada): escurece com a ampulheta a imagem que está
- * na mensagem agora. Responde se mostrou.
- */
-export async function busyOnReply(interaction: ComponentInteraction, download: (url: string) => Promise<Buffer> = fetchBuffer): Promise<boolean> {
-  const message = (await interaction.fetchReply().catch(() => undefined)) as unknown as ImageMessage | undefined;
-  const images = message && imagesOf(message);
-  const attachment = images?.target;
-  if (!message || !images || !attachment) return false;
-  const png = await busyImage(await download(attachment.url));
-  const name = "carregando-" + attachment.name.replace(IMAGE, "") + ".png";
-  const components = message.components.map((component) => rewrite(component.toJSON() as RawComponent, attachment.name, "attachment://" + name, true));
-  await interaction.editReply({ components, files: [new AttachmentBuilder(png, { name })], attachments: images.keep } as never);
-  return true;
-}
-
 export function busyOf(interaction: ComponentInteraction): BusyController | undefined {
   return controllers.get(interaction);
 }
