@@ -15,6 +15,7 @@ import {
   runSilently,
   sceneObjects,
   scriptTrainer,
+  isDoubleTrainerScript,
   snapshot,
   startScript,
   step,
@@ -60,7 +61,7 @@ function sightDirections(movement: string, facing: Facing): Facing[] {
 }
 
 /** trainer_see.c: um treinador ainda não derrotado que vê o jogador em linha reta, sem nada no meio. */
-export function spottedBy(host: { world: World; state: CampaignState }): string | undefined {
+export function spottedBy(host: { world: World; state: CampaignState }, usable = 6): string | undefined {
   const { world, state } = host;
   const map = currentMap(host);
   const others = sceneObjects(world, state);
@@ -69,6 +70,8 @@ export function spottedBy(host: { world: World; state: CampaignState }): string 
     if (object.trainerType !== "TRAINER_TYPE_NORMAL" || range <= 0 || !objectVisible(state, object)) continue;
     const trainer = scriptTrainer(world, object.script);
     if (!trainer || hasFlag(state, trainerFlag(trainer))) continue;
+    // CheckTrainer: o treinador de dupla não vem atrás de quem tem menos de dois Pokémon de pé
+    if (usable < 2 && isDoubleTrainerScript(world, object.script)) continue;
     const position = objectPosition(state, object);
     for (const facing of sightDirections(object.movement, position.facing)) {
       for (let distance = 1; distance <= range; distance++) {
@@ -957,7 +960,7 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
     else delete state.surfing;
     const trigger = map.coords.find((coord) => coord.x === node.x && coord.y === node.y && coord.var !== "0" && String(getVar(state, coord.var)) === String(Number(coord.value)));
     if (trigger && !quietTrigger(host, trigger.script)) return { steps, arrival: { kind: "script", label: trigger.script }, label: route.destination.label };
-    const trainer = spottedBy(host);
+    const trainer = spottedBy(host, field ? field.mons.filter((mon) => mon.hp > 0).length : 6);
     if (trainer) return { steps, arrival: { kind: "trainer", object: trainer }, label: route.destination.label };
     if (field) {
       const fainted: FieldMon[] = [];

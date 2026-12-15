@@ -109,7 +109,17 @@ const INGAME_TRADES: Record<string, { wanted: string; given: string; nickname: s
 
 /** Treinador do script do personagem (trainerbattle_*), para a visão e o painel. */
 export function scriptTrainer(world: World, label: string): string | undefined {
-  return world.scripts.scripts[label]?.find(([op]) => op === "trainerbattle_single" || op === "trainerbattle_no_intro")?.[1];
+  return world.scripts.scripts[label]?.find(([op]) => op === "trainerbattle_single" || op === "trainerbattle_double" || op === "trainerbattle_no_intro")?.[1];
+}
+
+/** trainerbattle_double: o treinador do script pede dois Pokémon em condição de lutar (GetMonsStateToDoubles). */
+export function isDoubleTrainerScript(world: World, label: string): boolean {
+  return Boolean(world.scripts.scripts[label]?.some(([op]) => op === "trainerbattle_double"));
+}
+
+/** GetMonsStateToDoubles: pelo menos dois Pokémon da equipe em condição de lutar. */
+async function canBattleDouble(host: ScriptHost): Promise<boolean> {
+  return (await host.party()).filter((member) => !member.fainted).length >= 2;
 }
 
 const DIRS: Record<Facing, [number, number]> = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] };
@@ -650,11 +660,16 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
     case "trainerbattle_earlyrival":
     case "trainerbattle_no_intro":
       return pause(host, run, { kind: "battle", trainer: args[0]!, early: op === "trainerbattle_earlyrival" });
-    case "trainerbattle_rematch": {
+    case "trainerbattle_rematch":
+    case "trainerbattle_rematch_double": {
       // EventScript_TryDoRematchBattle: sem o VS Seeker ter marcado este personagem, segue para a fala de depois
       const base = args[0]!;
       const trainer = hasRematches(base) && wantsRematch(state, state.vars.VAR_LAST_TALKED) ? rematchTrainer(state, base) : undefined;
       if (!trainer) return "next";
+      if (op === "trainerbattle_rematch_double" && !(await canBattleDouble(host))) {
+        if (collectText && args[3]) pushText(host, textOf(host, args[3]));
+        return "end";
+      }
       if (collectText && args[1]) pushText(host, textOf(host, args[1]));
       return pause(host, run, { kind: "battle", trainer, early: false, single: true });
     }
@@ -664,6 +679,19 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
       if (hasFlag(state, trainerFlag(args[0]!))) return "next";
       if (collectText && args[1]) pushText(host, textOf(host, args[1]));
       const after = args[3] && args[3] !== "NO_MUSIC" ? args[3] : undefined;
+      return pause(host, run, { kind: "battle", trainer: args[0]!, early: false, single: true, ...(after ? { after } : {}) });
+    }
+    case "trainerbattle_double": {
+      // trainerbattle_double TRAINER, intro, derrota, sem Pokémon suficientes[, script de depois]
+      state.vars.TRAINER_BATTLE_OPPONENT_A = args[0]!;
+      if (hasFlag(state, trainerFlag(args[0]!))) return "next";
+      // EventScript_NotEnoughMonsForDoubleBattle: o treinador explica e o script termina
+      if (!(await canBattleDouble(host))) {
+        if (collectText && args[3]) pushText(host, textOf(host, args[3]));
+        return "end";
+      }
+      if (collectText && args[1]) pushText(host, textOf(host, args[1]));
+      const after = args[4] && args[4] !== "FALSE" ? args[4] : undefined;
       return pause(host, run, { kind: "battle", trainer: args[0]!, early: false, single: true, ...(after ? { after } : {}) });
     }
     case "setwildbattle": {
