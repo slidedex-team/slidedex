@@ -36,6 +36,8 @@ export interface ScriptHost {
   pcBoxOf?(pokemonId: number): Promise<number | undefined>;
   /** Task_Hof_InitMonData: o time de agora como fica guardado no Hall of Fame. */
   hallOfFameTeam?(): Promise<Omit<HallOfFameTeam, "at">>;
+  /** gSaveBlock2Ptr->playTimeHours: horas de jogo (o Trainer Fan Club perde fãs com o tempo). */
+  playHours?(): Promise<number>;
   /** DaisyMassageServices: AdjustFriendship(FRIENDSHIP_EVENT_MASSAGE). */
   massage?(pokemonId: number): Promise<void>;
   /** Nome do golpe (MOVE_CUT -> "Cut"). */
@@ -180,6 +182,7 @@ const CONSTANTS: Record<string, number> = {
   NEWS_REWARD_NONE: 0,
   MAX_COINS: 9999,
   NUM_TRAINER_FAN_CLUB_MEMBERS: 8,
+  FANCLUB_MEMBER1: 0,
 };
 
 /** Opções dos multichoice usados até Viridian (data/text/multichoice). */
@@ -988,6 +991,100 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
   }
 }
 
+const FAN_GAIN_ORDER = [1, 3, 5, 0, 7, 6, 4, 2];
+const FAN_LOSE_ORDER = [5, 6, 3, 7, 4, 1, 0, 2];
+const FAN_COUNTER_STEPS = [2, 1, 2, 1];
+
+/**
+ * trainer_fan_club.c: VAR_FANCLUB_FAN_COUNTER guarda o contador (7 bits), se já ganhou os primeiros fãs (bit 7)
+ * e quais dos 8 membros são fãs (bits 8 a 15). Sem batalhas link, os nomes são do rival, Lt. Surge e Koga.
+ */
+async function trainerFanClub(host: ScriptHost, name: string): Promise<number> {
+  const { state } = host;
+  let counter = Number(state.vars.VAR_FANCLUB_FAN_COUNTER ?? 0) & 0xffff;
+  const isFan = (member: number) => ((counter >> (8 + member)) & 1) === 1;
+  const count = () => [0, 1, 2, 3, 4, 5, 6, 7].filter(isFan).length;
+  const flip = (member: number) => (counter ^= 1 << (8 + member));
+  const coin = () => (host.rng ? host.rng.next32() : Math.floor(Math.random() * 0x100000000)) % 2 === 1;
+  const hours = async () => Math.min(999, Math.floor((await host.playHours?.()) ?? 0));
+  const save = () => (state.vars.VAR_FANCLUB_FAN_COUNTER = counter);
+  const scene = Number(state.vars.VAR_MAP_SCENE_SAFFRON_CITY_POKEMON_TRAINER_FAN_CLUB ?? 0);
+  const member = Number(getVar(state, "VAR_0x8004")) & 7;
+  switch (name) {
+    case "Script_UpdateTrainerFanClubGameClear":
+      if (counter & 0x80) return 0;
+      counter |= 0x80 | (0b111 << 8);
+      save();
+      state.vars.VAR_FANCLUB_LOSE_FAN_TIMER = await hours();
+      state.flags = state.flags.filter((flag) => !["FLAG_HIDE_SAFFRON_FAN_CLUB_BLACK_BELT", "FLAG_HIDE_SAFFRON_FAN_CLUB_ROCKER", "FLAG_HIDE_SAFFRON_FAN_CLUB_WOMAN", "FLAG_HIDE_SAFFRON_FAN_CLUB_BEAUTY"].includes(flag));
+      state.vars.VAR_MAP_SCENE_SAFFRON_CITY_POKEMON_TRAINER_FAN_CLUB = 1;
+      return 0;
+    case "Script_TryGainNewFanFromCounter": {
+      let timer = counter & 0x7f;
+      if (scene === 2) {
+        const stepUp = FAN_COUNTER_STEPS[Number(getVar(state, "VAR_0x8004")) & 3]!;
+        if (timer + stepUp >= 20) {
+          if (count() < 3) {
+            // PlayerGainRandomTrainerFan: cada um que ainda não é fã tem 50% na ordem; senão fica o último
+            let last = FAN_GAIN_ORDER[0]!;
+            let gained = false;
+            for (const id of FAN_GAIN_ORDER) {
+              if (isFan(id)) continue;
+              last = id;
+              if (coin()) {
+                flip(id);
+                gained = true;
+                break;
+              }
+            }
+            if (!gained && !isFan(last)) flip(last);
+            timer = 0;
+          } else timer = 20;
+        } else timer += stepUp;
+        counter = (counter & ~0x7f) | timer;
+        save();
+      }
+      return timer;
+    }
+    case "Script_GetNumFansOfPlayerInTrainerFanClub":
+      return count();
+    case "Script_IsFanClubMemberFanOfPlayer":
+      return isFan(member) ? 1 : 0;
+    case "Script_TryLoseFansFromPlayTime": {
+      const now = await hours();
+      if (now >= 999) return 0;
+      for (let lost = 0; ; lost++) {
+        if (count() < 5) {
+          state.vars.VAR_FANCLUB_LOSE_FAN_TIMER = now;
+          break;
+        }
+        const timer = Number(state.vars.VAR_FANCLUB_LOSE_FAN_TIMER ?? 0);
+        if (lost === 8 || now - timer < 12) break;
+        // PlayerLoseRandomTrainerFan (com 5 ou mais fãs nunca fica com só um)
+        let last = FAN_LOSE_ORDER[0]!;
+        let dropped = false;
+        for (const id of FAN_LOSE_ORDER) {
+          if (!isFan(id)) continue;
+          last = id;
+          if (coin()) {
+            flip(id);
+            dropped = true;
+            break;
+          }
+        }
+        if (!dropped && isFan(last)) flip(last);
+        save();
+        state.vars.VAR_FANCLUB_LOSE_FAN_TIMER = timer + 12;
+      }
+      return 0;
+    }
+    case "Script_BufferFanClubTrainerName":
+      state.strVars.STR_VAR_1 = member === 4 ? "Lt. Surge" : member === 6 ? "Koga" : host.rivalName;
+      return 0;
+  }
+  return 0;
+}
+
 async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar: string | undefined, collectText: boolean): Promise<Outcome> {
   const { state } = host;
   const result = (value: number) => {
@@ -1122,6 +1219,14 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       return "next";
     case "ShouldShowBoxWasFullMessage":
       result(0);
+      return "next";
+    case "Script_UpdateTrainerFanClubGameClear":
+    case "Script_TryGainNewFanFromCounter":
+    case "Script_GetNumFansOfPlayerInTrainerFanClub":
+    case "Script_IsFanClubMemberFanOfPlayer":
+    case "Script_TryLoseFansFromPlayTime":
+    case "Script_BufferFanClubTrainerName":
+      result(await trainerFanClub(host, name));
       return "next";
     case "ForcePlayerToStartSurfing":
       state.surfing = true;

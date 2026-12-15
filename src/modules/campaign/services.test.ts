@@ -353,3 +353,50 @@ test("Seafoam B4F: surfando, a correnteza arrasta o jogador bloco a bloco e um p
   await settle(host);
   assert.deepEqual([host.state.player.x, host.state.player.y], [11, 13]);
 });
+
+test("Trainer Fan Club (Saffron): virando Campeão ganha 3 fãs, a cena de boas-vindas roda e quem não é fã fica na mesa do fundo", async () => {
+  const { host } = serviceHost([]);
+  host.playHours = async () => 10;
+  host.state.vars.VAR_0x8004 = 0;
+  await startScript(host, "EventScript_SetDefeatedEliteFourFlagsVars", mapEntry);
+  assert.equal(Number(host.state.vars.VAR_FANCLUB_FAN_COUNTER) >> 8, 0b111);
+  assert.equal(host.state.vars.VAR_FANCLUB_LOSE_FAN_TIMER, 10);
+  assert.ok(!host.state.flags.includes("FLAG_HIDE_SAFFRON_FAN_CLUB_BLACK_BELT"));
+  await mapEntry.enterMap(host, "MAP_SAFFRON_CITY_POKEMON_TRAINER_FAN_CLUB", 6, 15, "up");
+  await settle(host);
+  const text = () => host.state.frames.map((frame) => frame.text).join(" ");
+  assert.match(text(), /fã-clube|FÃ-CLUBE|fãs/i);
+  assert.equal(Number(host.state.vars.VAR_MAP_SCENE_SAFFRON_CITY_POKEMON_TRAINER_FAN_CLUB), 2);
+  assert.deepEqual(host.state.objectPerm.MAP_SAFFRON_CITY_POKEMON_TRAINER_FAN_CLUB?.LOCALID_TRAINER_FAN_CLUB_BLACK_BELT && "moved", "moved");
+  host.state.frames = [];
+  host.state.vars.VAR_LAST_TALKED = "LOCALID_TRAINER_FAN_CLUB_BATTLE_GIRL";
+  await startScript(host, "SaffronCity_PokemonTrainerFanClub_EventScript_CrushGirl", mapEntry);
+  assert.match(text(), /torcer por você/);
+  host.state.frames = [];
+  host.state.vars.VAR_LAST_TALKED = "LOCALID_TRAINER_FAN_CLUB_BLACK_BELT";
+  await startScript(host, "SaffronCity_PokemonTrainerFanClub_EventScript_BlackBelt", mapEntry);
+  assert.match(text(), /Mestre do Dojo/);
+});
+
+test("Trainer Fan Club: vencer o Lance enche o contador e traz fã novo; a cada 12 horas sem jogar link, com 5 ou mais fãs, um vai embora", async () => {
+  const { host } = serviceHost([]);
+  host.state.vars.VAR_MAP_SCENE_SAFFRON_CITY_POKEMON_TRAINER_FAN_CLUB = 2;
+  host.state.vars.VAR_FANCLUB_FAN_COUNTER = 0x80 | (0b111 << 8) | 19;
+  host.state.vars.VAR_0x8004 = 0;
+  await startScript(host, "PokemonLeague_LancesRoom_EventScript_DefeatedLance", mapEntry);
+  const counter = Number(host.state.vars.VAR_FANCLUB_FAN_COUNTER);
+  assert.equal(counter & 0x7f, 20, "com 3 fãs o contador trava em 20");
+  host.state.vars.VAR_FANCLUB_FAN_COUNTER = 0x80 | (0b11 << 8) | 19;
+  host.state.vars.VAR_0x8004 = 0;
+  await startScript(host, "PokemonLeague_LancesRoom_EventScript_DefeatedLance", mapEntry);
+  const fans = (value: number) => [...Array(8).keys()].filter((bit) => (value >> (8 + bit)) & 1).length;
+  assert.equal(fans(Number(host.state.vars.VAR_FANCLUB_FAN_COUNTER)), 3);
+  assert.equal(Number(host.state.vars.VAR_FANCLUB_FAN_COUNTER) & 0x7f, 0);
+  // 7 fãs, 40 horas desde a última vez: perde até ficar com 4 (um a cada 12 horas)
+  host.playHours = async () => 40;
+  host.state.vars.VAR_FANCLUB_FAN_COUNTER = 0x80 | (0b1111111 << 8);
+  host.state.vars.VAR_FANCLUB_LOSE_FAN_TIMER = 0;
+  await mapEntry.enterMap(host, "MAP_SAFFRON_CITY_POKEMON_TRAINER_FAN_CLUB", 6, 15, "up");
+  assert.equal(fans(Number(host.state.vars.VAR_FANCLUB_FAN_COUNTER)), 4);
+  assert.equal(host.state.vars.VAR_FANCLUB_LOSE_FAN_TIMER, 40);
+});
