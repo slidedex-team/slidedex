@@ -2,7 +2,7 @@ import { ActionRowBuilder, MessageFlags, ModalBuilder, TextInputBuilder, TextInp
 import { defineCommand } from "../../core/commands/types.js";
 import type { Container } from "../../core/container.js";
 import { customId, defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
-import { BUSY_MS, busyOnReply } from "../../core/interactions/busy.js";
+import { busyOf, busyOnReply } from "../../core/interactions/busy.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
 import { battleCard, cardOptions, currentBattleView, expireIfIdle, scheduleStillSwap, startBattle } from "../../modules/battle/BattleService.js";
 import { startNpcBattle, trainerCatalog } from "../../modules/battle/npcBattle.js";
@@ -111,12 +111,10 @@ function scheduleArrival(session: Session, interaction: ComponentInteraction, de
     void withCampaignLock(userId, async () => {
       const fresh = await openSession(container, userId, playerName, interaction.guildId, interaction.guild);
       if ("error" in fresh || !fresh.state.travel || Date.now() < fresh.state.travel.until - 50) return;
-      // chegando: se a próxima tela demorar (batalha, mapa novo), a tela da caminhada escurece com a ampulheta
-      let waiting: Promise<unknown> | undefined;
-      const timer = setTimeout(() => (waiting = busyOnReply(interaction).catch(() => false)), BUSY_MS);
+      // chegando: a tela da caminhada escurece com a ampulheta enquanto o destino (mapa novo, batalha) é desenhado
+      const waiting = busyOnReply(interaction).catch((error: unknown) => container.logger?.warn("Ampulheta da chegada falhou", error));
       const arrived = await finishTravel(fresh);
       const respond: Respond = async (payload) => {
-        clearTimeout(timer);
         await waiting;
         return interaction.editReply({ ...payload, attachments: [] });
       };
@@ -133,6 +131,8 @@ function scheduleArrival(session: Session, interaction: ComponentInteraction, de
 }
 
 async function handleGo(session: Session, interaction: StringSelectMenuInteraction): Promise<void> {
+  // ir para outro lugar sempre troca a imagem: a ampulheta aparece na hora (a tela nova espera ela entrar)
+  void busyOf(interaction)?.now();
   const key = interaction.values[0];
   const route = (await visibleRoutes(session)).find((entry) => entry.destination.key === key) ?? null;
   const destination = route?.destination;
