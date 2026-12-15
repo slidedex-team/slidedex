@@ -16,6 +16,7 @@ import { loadCatalog, type Catalog } from "./catalog.js";
 import { STATIC_VERSIONS } from "./html.js";
 import { interaction } from "./interact.js";
 import { buildMapViews, type MapSet } from "./map.js";
+import { parseTilePath, type TileSet } from "./tiles.js";
 import { commandsPage, homePage, itemPage, itemsPage, loginErrorPage, mapPage, movePage, movesPage, notFoundPage, pokedexPage, pokemonPage } from "./pages.js";
 import { parsePlayers, PlayerStore, type PlayerRecord } from "./players.js";
 
@@ -94,6 +95,8 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
   const pages = new Map<string, Reply>();
   const files = new Map<string, Promise<Reply | undefined>>();
   const personal = new Map<string, Promise<Buffer | undefined>>();
+  /** Blocos da região no momento da história de cada um (os mais recentes; cada jogo tem uns 25 MB de blocos). */
+  const personalTiles = new Map<string, Promise<TileSet>>();
 
   const cachedPage = (key: string, build: () => string | undefined): Reply | undefined => {
     const hit = pages.get(key);
@@ -254,6 +257,29 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
     if (section === "img" && slug === "personagem" && extra?.endsWith(".png") && parts.length === 3) {
       const body = await character(extra.slice(0, -4));
       return body ? { status: 200, type: "image/png", body, cache: ASSET_CACHE } : notFound();
+    }
+    if (section === "img" && (slug === "map" || slug === "meu-mapa") && parts[3] === "t" && parts.length === 6) {
+      const view = extra ? viewById.get(extra) : undefined;
+      const where = parseTilePath(parts[4], parts[5]);
+      if (!view?.tiles || !where) return notFound();
+      let set = view.tiles;
+      if (slug === "meu-mapa") {
+        const record = user ? players.get(user.id) : undefined;
+        if (!user || !record) return notFound();
+        const key = user.id + "/" + stateVersion(record);
+        let pending = personalTiles.get(key);
+        if (!pending) {
+          pending = maps.renderTiles(players.stateOf(record), record.female);
+          personalTiles.set(key, pending);
+          pending.catch(() => personalTiles.delete(key));
+          if (personalTiles.size > 6) personalTiles.delete(personalTiles.keys().next().value!);
+        }
+        const ready = await pending.catch(() => undefined);
+        if (!ready) return notFound();
+        set = ready;
+      }
+      const body = set.tile(where.level, where.x, where.y);
+      return body ? { status: 200, type: "image/png", body, cache: slug === "map" ? "public, max-age=31536000, immutable" : "private, max-age=86400" } : notFound();
     }
     if (section === "img" && slug === "meu-mapa" && extra?.endsWith(".png") && parts.length === 3) {
       const viewId = extra.slice(0, -4);

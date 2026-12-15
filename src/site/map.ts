@@ -5,6 +5,7 @@ import { formatText, objectGfx, objectPosition, objectVisible, sceneObjects } fr
 import { newGame, type CampaignState, type Facing } from "../modules/campaign/state.js";
 import { caveLadder, mapLabel, type World, type WorldMap } from "../modules/campaign/world.js";
 import type { Catalog } from "./catalog.js";
+import { cutTiles, type TileSet } from "./tiles.js";
 import type { IconName } from "./icons.js";
 import { interaction, type Interaction } from "./interact.js";
 
@@ -53,6 +54,8 @@ export interface MapView {
   width: number;
   height: number;
   png: Buffer;
+  /** A região inteira passa de 29 megapixels: o navegador recebe ela em blocos. */
+  tiles?: TileSet;
   markers: Marker[];
   areas: Area[];
 }
@@ -70,6 +73,8 @@ export interface MapSet {
   place(mapId: string): Placed | undefined;
   /** A imagem de um mapa no momento da história de alguém, com o personagem dele. */
   render(viewId: string, state: CampaignState, female: boolean): Promise<Buffer | undefined>;
+  /** A região no momento da história de alguém, já cortada em blocos. */
+  renderTiles(state: CampaignState, female: boolean): Promise<TileSet>;
 }
 
 export const REGION = "kanto";
@@ -406,7 +411,8 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
     blit(canvas, await image(file), (layer.dx + layer.clip.x - minX) * 16, (layer.dy + layer.clip.y - minY) * 16, { sx: layer.clip.x * 16, sy: layer.clip.y * 16, width: layer.clip.w * 16, height: layer.clip.h * 16 });
   for (const layer of layers) await drawLayer(ground, layer, layer.map.below);
 
-  const drawRegion = async (state: CampaignState | undefined, female: boolean | undefined): Promise<Buffer> => {
+  const drawRegion = async (state: CampaignState | undefined, female: boolean | undefined): Promise<Buffer> => encodePng(await paintRegion(state, female));
+  const paintRegion = async (state: CampaignState | undefined, female: boolean | undefined): Promise<RgbaImage> => {
     const canvas = createImage(width, height);
     canvas.data.set(ground.data);
     const actors = playable.flatMap((layer) =>
@@ -415,7 +421,7 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
     await drawActors(world, canvas, actors, 0, 0);
     for (const layer of layers) await drawLayer(canvas, layer, layer.map.above);
     for (const tile of outside) blit(canvas, await image(tile.above), tile.x, tile.y, { sx: tile.sx, sy: tile.sy, width: 16, height: 16 });
-    return encodePng(canvas);
+    return canvas;
   };
 
   const drawRoom = async (mapId: string, state: CampaignState | undefined, female: boolean | undefined): Promise<Buffer | undefined> => {
@@ -435,7 +441,8 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
     const box = { x: (layer.dx + layer.clip.x - minX) * 16, y: (layer.dy + layer.clip.y - minY) * 16, w: layer.clip.w * 16, h: layer.clip.h * 16 };
     return layer.playable ? areaFor(catalog, layer.playable, box, placed) : { map: layer.id, label: mapLabel(layer.id), ...box, soon: true, encounters: [], places: [] };
   });
-  const views: MapView[] = [{ id: REGION, label: "Kanto: de Pallet Town a Vermilion City", width, height, png: await drawRegion(undefined, undefined), markers: regionMarkers, areas: regionAreas }];
+  const regionCanvas = await paintRegion(undefined, undefined);
+  const views: MapView[] = [{ id: REGION, label: "Kanto: de Pallet Town a Vermilion City", width, height, png: await encodePng(regionCanvas), tiles: await cutTiles(regionCanvas), markers: regionMarkers, areas: regionAreas }];
   for (const { map, box } of interiors.values()) {
     views.push({
       id: map.id,
@@ -452,5 +459,6 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
     views,
     place: locate,
     render: (viewId, state, female) => (viewId === REGION ? drawRegion(state, female) : drawRoom(viewId, state, female)),
+    renderTiles: async (state, female) => cutTiles(await paintRegion(state, female)),
   };
 }

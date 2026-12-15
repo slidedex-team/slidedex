@@ -528,7 +528,7 @@ export function mapPage(views: MapView[]): string {
   const payload = {
     region: REGION,
     icons: ICONS,
-    views: Object.fromEntries(views.map((view) => [view.id, { id: view.id, label: view.label, width: view.width, height: view.height, v: createHash("sha1").update(view.png).digest("hex").slice(0, 10), markers: view.markers, areas: view.areas }])),
+    views: Object.fromEntries(views.map((view) => [view.id, { id: view.id, label: view.label, width: view.width, height: view.height, v: createHash("sha1").update(view.png).digest("hex").slice(0, 10), ...(view.tiles ? { tiles: { size: view.tiles.size, levels: view.tiles.levels } } : {}), markers: view.markers, areas: view.areas }])),
   };
   return page({
     title: "Mapa",
@@ -541,6 +541,7 @@ export function mapPage(views: MapView[]): string {
   <div class="map-bar">
     <div class="crumbs" id="crumbs"></div>
     <select id="jump" aria-label="Ir para um lugar"></select>
+    <button type="button" class="chip layers-toggle" id="layers-toggle" aria-expanded="false" aria-controls="layers">${icon("layers")}<span>Camadas</span></button>
     <div class="layers" id="layers">
       <label class="chip"><input type="checkbox" data-kind="person" checked>${icon("user-round")}<span>Pessoas</span></label>
       <label class="chip"><input type="checkbox" data-kind="sign" checked>${icon("signpost")}<span>Placas</span></label>
@@ -548,11 +549,18 @@ export function mapPage(views: MapView[]): string {
       <label class="chip"><input type="checkbox" data-kind="item" checked>${icon("circle-dot")}<span>Itens</span></label>
       <label class="chip"><input type="checkbox" data-kind="players" checked>${icon("users")}<span>Jogadores</span></label>
     </div>
-    <div class="zoom"><button type="button" id="zoom-out" aria-label="Diminuir o zoom" title="Diminuir o zoom">${icon("minus")}</button><button type="button" id="zoom-in" aria-label="Aumentar o zoom" title="Aumentar o zoom">${icon("plus")}</button></div>
   </div>
   <div class="map-body">
-    <div class="viewport" id="viewport"><div class="stage" id="stage"><img id="map-img" alt="" draggable="false"></div></div>
-    <aside class="panel" id="panel"></aside>
+    <div class="viewport" id="viewport">
+      <div class="stage" id="stage"><div class="map-tiles" id="tiles"></div><img id="map-img" alt="" draggable="false"></div>
+      <div class="map-status" id="map-status" hidden></div>
+      <div class="map-tools">
+        <button type="button" id="back" class="tool" aria-label="Voltar" title="Voltar" hidden>${icon("arrow-left")}</button>
+        <button type="button" id="refresh" class="tool" aria-label="Atualizar o mapa" title="Atualizar o mapa">${icon("refresh-cw")}</button>
+        <div class="zoom"><button type="button" id="zoom-in" class="tool" aria-label="Aumentar o zoom" title="Aumentar o zoom">${icon("plus")}</button><button type="button" id="zoom-out" class="tool" aria-label="Diminuir o zoom" title="Diminuir o zoom">${icon("minus")}</button></div>
+      </div>
+    </div>
+    <aside class="panel" id="panel-wrap"><button type="button" class="sheet-handle" id="sheet-handle" aria-label="Abrir ou fechar o painel"><span></span></button><div id="panel"></div></aside>
   </div>
 </div>
 <script type="application/json" id="map-data">${raw(JSON.stringify(payload).replace(/</g, "\\u003c"))}</script>`,

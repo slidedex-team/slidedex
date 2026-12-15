@@ -3,7 +3,14 @@
   const viewport = document.getElementById("viewport");
   const stage = document.getElementById("stage");
   const img = document.getElementById("map-img");
+  const tileLayer = document.getElementById("tiles");
+  const status = document.getElementById("map-status");
   const panel = document.getElementById("panel");
+  const panelWrap = document.getElementById("panel-wrap");
+  const backButton = document.getElementById("back");
+  const refreshButton = document.getElementById("refresh");
+  const mobile = window.matchMedia("(max-width: 860px)");
+  const touch = window.matchMedia("(pointer: coarse)").matches;
   const crumbs = document.getElementById("crumbs");
   const jump = document.getElementById("jump");
   const KIND_LABELS = { person: "Pessoa", sign: "Placa ou objeto", door: "Entrada", item: "Item", pc: "Computador" };
@@ -56,6 +63,117 @@
     stage.style.transform = "translate(" + devicePx(tx) + "px," + devicePx(ty) + "px) scale(" + zoom + ")";
     stage.style.setProperty("--inv", String(1 / zoom));
     if (zoom !== tagZoom) scheduleTags();
+    scheduleTiles();
+  }
+
+  // Blocos da região: só os que estão na tela, no nível de detalhe do zoom. O nível mais grosso (o mapa inteiro em
+  // poucos blocos pequenos) fica sempre por baixo, então nunca aparece preto enquanto os detalhados carregam.
+  const tileNodes = new Map();
+  let tileFrame = 0;
+  let tileErrors = 0;
+  function scheduleTiles() {
+    if (!tileFrame) tileFrame = requestAnimationFrame(() => {
+      tileFrame = 0;
+      updateTiles();
+    });
+  }
+  function tileUrl(level, x, y) {
+    const base = personal() ? "/img/meu-mapa/" : "/img/map/";
+    return base + view.id + "/t/" + level + "/" + x + "_" + y + ".png?v=" + (personal() ? me.versao + "-" : "") + (view.v || "") + (bust ? "-" + bust : "");
+  }
+  function updateTiles() {
+    if (!view || !view.tiles) {
+      tileLayer.replaceChildren();
+      tileNodes.clear();
+      return;
+    }
+    const tiles = view.tiles;
+    const coarsest = tiles.levels.length - 1;
+    const density = zoom * dpr();
+    const level = Math.max(0, Math.min(coarsest, Math.floor(Math.log2(1 / density) + 1e-6)));
+    const want = new Set();
+    const vw = viewport.clientWidth;
+    const vh = viewport.clientHeight;
+    const add = (lv, visibleOnly) => {
+      const size = tiles.size;
+      const { w, h } = tiles.levels[lv];
+      const sx = view.width / w;
+      const sy = view.height / h;
+      const cols = Math.ceil(w / size);
+      const rows = Math.ceil(h / size);
+      let [x0, x1, y0, y1] = [0, cols - 1, 0, rows - 1];
+      if (visibleOnly) {
+        const margin = size * sx * 0.5;
+        x0 = Math.max(0, Math.floor((-tx / zoom - margin) / (size * sx)));
+        x1 = Math.min(cols - 1, Math.floor(((vw - tx) / zoom + margin) / (size * sx)));
+        y0 = Math.max(0, Math.floor((-ty / zoom - margin) / (size * sy)));
+        y1 = Math.min(rows - 1, Math.floor(((vh - ty) / zoom + margin) / (size * sy)));
+      }
+      for (let y = y0; y <= y1; y++) {
+        for (let x = x0; x <= x1; x++) {
+          const key = lv + "/" + x + "_" + y;
+          want.add(key);
+          const src = tileUrl(lv, x, y);
+          const known = tileNodes.get(key);
+          if (known) {
+            if (known.getAttribute("src") !== src) known.src = src;
+            continue;
+          }
+          const node = el("img", { class: "mt" + (lv === 0 ? " full" : ""), alt: "", draggable: "false", decoding: "async" });
+          node.style.cssText = "left:" + x * size * sx + "px;top:" + y * size * sy + "px;width:" + Math.min(size, w - x * size) * sx + "px;height:" + Math.min(size, h - y * size) * sy + "px;z-index:" + (lv === coarsest ? 0 : 1);
+          node.addEventListener("error", () => {
+            tileErrors++;
+            showStatus("Parte do mapa não carregou.", true);
+          });
+          node.src = src;
+          tileLayer.append(node);
+          tileNodes.set(key, node);
+        }
+      }
+    };
+    add(coarsest, false);
+    if (level !== coarsest) add(level, true);
+    for (const [key, node] of tileNodes) {
+      if (want.has(key)) continue;
+      node.remove();
+      tileNodes.delete(key);
+    }
+  }
+
+  /** Aviso em cima do mapa (carregando, erro) com o botão de tentar de novo. */
+  let statusTimer = 0;
+  function showStatus(text, retry) {
+    clearTimeout(statusTimer);
+    status.replaceChildren(el("span", {}, text), retry ? el("button", { type: "button", class: "btn", onclick: () => refresh(true) }, icon("refresh-cw"), el("span", {}, "Tentar de novo")) : null);
+    status.hidden = false;
+  }
+  function hideStatus() {
+    clearTimeout(statusTimer);
+    status.hidden = true;
+  }
+  // a imagem de um cômodo: escondida até carregar (sem mostrar a anterior esticada no tamanho novo)
+  let bust = 0;
+  function loadRoomImage(id, keepVisible = false) {
+    if (data.views[id].tiles) {
+      img.hidden = true;
+      img.removeAttribute("src");
+      return;
+    }
+    const src = mapSrc(id) + (bust ? "-" + bust : "");
+    if (img.getAttribute("src") === src && !img.hidden) return;
+    img.hidden = false;
+    if (!keepVisible) img.style.visibility = "hidden";
+    statusTimer = setTimeout(() => showStatus("Carregando o mapa…"), 400);
+    img.onload = () => {
+      if (img.getAttribute("src") !== src) return;
+      img.style.visibility = "";
+      hideStatus();
+    };
+    img.onerror = () => {
+      if (img.getAttribute("src") !== src) return;
+      showStatus("O mapa não carregou.", true);
+    };
+    img.src = src;
   }
 
   /** Etiquetas como as do bot: só com zoom suficiente e sem uma cobrir a outra (as de cima do mapa ganham). */
@@ -130,35 +248,76 @@
   }
 
   function centerOn(x, y) {
+    // no celular a gaveta fechada cobre o pé do mapa: centraliza no pedaço que aparece
+    const visible = viewport.clientHeight - (mobile.matches ? 64 : 0);
     tx = viewport.clientWidth / 2 - x * zoom;
-    ty = viewport.clientHeight / 2 - y * zoom;
+    ty = visible / 2 - y * zoom;
     clampPan();
     apply();
   }
 
-  function areaAt(x, y) {
-    return view.areas.find((area) => x >= area.x && x < area.x + area.w && y >= area.y && y < area.y + area.h);
+  function areaAt(x, y, where = view) {
+    return where.areas.find((area) => x >= area.x && x < area.x + area.w && y >= area.y && y < area.y + area.h);
   }
 
-  function setUrl(local) {
+  function urlFor(local) {
     const url = local ? "?local=" + encodeURIComponent(local) : location.pathname;
-    history.replaceState(null, "", url + (local && wantsMe ? "&eu=1" : !local && wantsMe ? "?eu=1" : ""));
+    return url + (local && wantsMe ? "&eu=1" : !local && wantsMe ? "?eu=1" : "");
+  }
+  function setUrl(local) {
+    history.replaceState({ ...(history.state || {}), view: view.id }, "", urlFor(local));
+  }
+
+  // De onde se entra em cada cômodo (a porta no mapa de fora): a trilha "Kanto › Cerulean City › Centro › 2º andar"
+  // e o voltar sobem por aqui, até de um andar de cima que não tem saída direta para a região.
+  const parents = {};
+  (() => {
+    const queue = [data.region];
+    const seen = new Set(queue);
+    while (queue.length) {
+      const id = queue.shift();
+      for (const marker of data.views[id].markers) {
+        const child = marker.go && marker.go.view;
+        if (!child || seen.has(child) || !data.views[child]) continue;
+        seen.add(child);
+        parents[child] = { view: id, x: marker.x + 8, y: marker.y + 8 };
+        queue.push(child);
+      }
+    }
+  })();
+  function chainOf(id) {
+    const chain = [id];
+    while (parents[chain[0]]) chain.unshift(parents[chain[0]].view);
+    return chain;
+  }
+  /** Abre o lugar de fora com a porta que leva para dentro (child) no centro. */
+  function openParent(child) {
+    const parent = parents[child];
+    if (!parent) return openView(data.region);
+    openView(parent.view, { x: parent.x, y: parent.y, flash: true, area: parent.view === data.region });
   }
 
   function renderCrumbs() {
     crumbs.replaceChildren();
-    if (view.id === data.region) crumbs.append(el("span", {}, "Kanto"));
-    else crumbs.append(el("button", { type: "button", onclick: () => leaveTo(view.id) }, "Kanto"), icon("chevron-right"), el("span", {}, view.label));
-  }
-
-  function leaveTo(fromId) {
-    const exit = view.markers.find((marker) => marker.go && marker.go.view === data.region);
-    if (exit) openView(data.region, { x: exit.go.x, y: exit.go.y, area: true });
-    else openView(data.region);
+    const chain = chainOf(view.id);
+    chain.forEach((id, index) => {
+      const last = index === chain.length - 1;
+      if (index > 0) crumbs.append(icon("chevron-right"));
+      const label = id === data.region ? "Kanto" : data.views[id].label;
+      if (last) crumbs.append(el("span", {}, label));
+      else crumbs.append(el("button", { type: "button", onclick: () => openParent(chain[index + 1]) }, label));
+      // a cidade ou rota onde fica a porta do prédio
+      if (id === data.region && chain.length > 1) {
+        const door = parents[chain[1]];
+        const area = door && areaAt(door.x, door.y, data.views[data.region]);
+        if (area) crumbs.append(icon("chevron-right"), el("button", { type: "button", onclick: () => openView(data.region, { ...centerOf(area), area: true }) }, area.label));
+      }
+    });
+    backButton.hidden = view.id === data.region;
   }
 
   function renderStage() {
-    for (const node of [...stage.children]) if (node !== img) node.remove();
+    for (const node of [...stage.children]) if (node !== img && node !== tileLayer) node.remove();
     for (const area of view.areas) {
       if (view.id !== data.region) continue;
       if (area.soon) stage.append(el("div", { class: "soon-veil", style: box(area) }, el("span", { style: "font-size:calc(12px*var(--inv))" }, area.label + ": em breve")));
@@ -266,6 +425,7 @@
   function showMe() {
     selected = null;
     markSelected();
+    openSheet();
     const parts = [head("navigation", "you", "Você está aqui", me.lugar)];
     parts.push(el("p", { class: "muted" }, "Progresso salvo pelo bot " + ago(me.atualizado) + ". O mapa mostra as pessoas onde elas estão neste momento da sua história, e o painel de cada uma destaca o que vale agora para você."));
     const live = [];
@@ -280,7 +440,7 @@
       parts.push(el("div", { class: "places" }, live.map(([viewId, marker]) => el("button", { type: "button", onclick: () => openMarker(viewId, marker) }, icon(marker.icon), marker.title + (viewId === data.region ? "" : " (" + data.views[viewId].label + ")")))));
     }
     panel.replaceChildren(...parts);
-    panel.scrollTop = 0;
+    panelWrap.scrollTop = 0;
   }
 
   function openMarker(viewId, marker) {
@@ -331,29 +491,69 @@
     return "left:" + rect.x + "px;top:" + rect.y + "px;width:" + rect.w + "px;height:" + rect.h + "px";
   }
 
-  function openView(id, focus) {
-    view = data.views[id];
-    if (!view) return;
+  /**
+   * Troca de lugar. how: "push" entra no histórico (o voltar do navegador e do celular volta para cá), "replace" só
+   * troca o endereço, "pop" veio do próprio voltar (com o zoom e a posição de quando saiu).
+   */
+  function openView(id, focus, how = "push") {
+    const next = data.views[id];
+    if (!next) return;
+    if (how === "push" && view) {
+      // guarda onde a câmera estava para o voltar trazer de volta igual
+      history.replaceState({ ...(history.state || {}), view: view.id, cam: { tx, ty, zoom } }, "");
+    }
+    const changed = !view || view.id !== id;
+    const from = view && view.id;
+    if (changed && view) panelWrap.classList.remove("open");
+    view = next;
     selected = null;
-    img.src = mapSrc(id);
     img.width = view.width;
     img.height = view.height;
     stage.style.width = view.width + "px";
     stage.style.height = view.height + "px";
+    if (changed) {
+      tileLayer.replaceChildren();
+      tileNodes.clear();
+      hideStatus();
+      loadRoomImage(id);
+    }
     renderStage();
     renderCrumbs();
     const indoor = id !== data.region;
     const fit = Math.min(viewport.clientWidth / view.width, viewport.clientHeight / view.height);
     const screen = Math.min(viewport.clientWidth, viewport.clientHeight) * dpr();
-    zoom = (indoor ? Math.max(1, Math.min(4, Math.floor(fit * dpr() * 0.92))) : Math.max(1, Math.min(2, Math.floor(screen / 320)))) / dpr();
-    const target = focus || (indoor ? { x: view.width / 2, y: view.height / 2 } : centerOf(view.areas.find((area) => area.map === "MAP_PALLET_TOWN")));
-    centerOn(target.x, target.y);
-    const area = focus && focus.area ? areaAt(focus.x, focus.y) : indoor ? view.areas[0] : focus ? areaAt(focus.x, focus.y) : view.areas.find((entry) => entry.map === "MAP_PALLET_TOWN");
+    if (focus && focus.cam) {
+      ({ tx, ty, zoom } = focus.cam);
+      clampPan();
+      apply();
+    } else {
+      zoom = (indoor ? Math.max(1, Math.min(4, Math.floor(fit * dpr() * 0.92))) : Math.max(1, Math.min(2, Math.floor(screen / 320)))) / dpr();
+      const target = focus || (indoor ? { x: view.width / 2, y: view.height / 2 } : centerOf(view.areas.find((area) => area.map === "MAP_PALLET_TOWN")));
+      centerOn(target.x, target.y);
+    }
+    const middle = { x: (viewport.clientWidth / 2 - tx) / zoom, y: (viewport.clientHeight / 2 - ty) / zoom };
+    const area = focus && (focus.area || focus.cam) ? areaAt(focus.cam ? middle.x : focus.x, focus.cam ? middle.y : focus.y) : indoor ? view.areas[0] : focus ? areaAt(focus.x, focus.y) : view.areas.find((entry) => entry.map === "MAP_PALLET_TOWN");
     if (focus && focus.flash) flashAt(focus.x, focus.y);
     if (area) showArea(area, true);
-    setUrl(indoor ? id : area && area.map !== "MAP_PALLET_TOWN" ? area.map : "");
+    const local = indoor ? id : area && area.map !== "MAP_PALLET_TOWN" ? area.map : "";
+    if (how === "push" && changed) history.pushState({ view: id, from, depth: ((history.state && history.state.depth) || 0) + 1 }, "", urlFor(local));
+    else history.replaceState({ ...(history.state || {}), view: id }, "", urlFor(local));
     jump.value = indoor ? id : area ? "a:" + area.map : "";
   }
+
+  window.addEventListener("popstate", (event) => {
+    const state = event.state;
+    if (!state || !state.view || !data.views[state.view]) return;
+    openView(state.view, state.cam ? { cam: state.cam } : undefined, "pop");
+  });
+  backButton.addEventListener("click", () => {
+    // sempre sobe um nível (do 2º andar para o térreo, do prédio para a cidade); se veio de lá, volta no histórico
+    // para trazer o zoom e a posição de antes
+    const parent = parents[view.id];
+    const state = history.state;
+    if (state && state.depth > 0 && state.from === (parent ? parent.view : data.region)) history.back();
+    else openParent(view.id);
+  });
 
   function centerOf(area) {
     return { x: area.x + area.w / 2, y: area.y + area.h / 2 };
@@ -379,6 +579,7 @@
   function selectMarker(marker) {
     selected = marker;
     markSelected();
+    openSheet();
     const later = marker.hidden && !personal();
     const parts = [head(marker.icon, kindOf(marker), marker.title, marker.shop ? "Loja" : marker.soon ? "Em breve" : later ? KIND_LABELS[marker.kind] + " · aparece mais tarde" : KIND_LABELS[marker.kind] || "")];
     if (marker.info) parts.push(...interactionParts(marker, view.markers.indexOf(marker)));
@@ -399,13 +600,14 @@
     const area = areaAt(marker.x + 1, marker.y + 1);
     if (area && view.id === data.region) parts.push(el("p", {}, el("button", { type: "button", class: "linkish", onclick: () => showArea(area) }, icon("map-pin"), area.label)));
     panel.replaceChildren(...parts);
-    panel.scrollTop = 0;
+    panelWrap.scrollTop = 0;
   }
 
   function showArea(area, quiet) {
     if (!quiet) {
       selected = null;
       markSelected();
+      openSheet();
     }
     const parts = [head(area.indoor ? "house" : "map", "area", area.label, area.soon ? "Ainda não está no jogo" : area.indoor ? "Lugar fechado" : "Cidade ou rota")];
     if (area.soon) {
@@ -454,9 +656,9 @@
         ),
       );
     }
-    parts.push(el("p", { class: "hint" }, icon("info"), el("span", {}, "Clique nas pessoas, placas e portas para ver o que cada uma diz. Arraste para mover o mapa e use a roda do mouse ou os botões para o zoom.")));
+    parts.push(el("p", { class: "hint" }, icon("info"), el("span", {}, touch ? "Toque nas pessoas, placas e portas para ver o que cada uma diz. Arraste para mover o mapa e use dois dedos ou os botões para o zoom." : "Clique nas pessoas, placas e portas para ver o que cada uma diz. Arraste para mover o mapa e use a roda do mouse ou os botões para o zoom.")));
     panel.replaceChildren(...parts);
-    panel.scrollTop = 0;
+    panelWrap.scrollTop = 0;
   }
 
   function fillJump() {
@@ -482,7 +684,9 @@
   let moved = false;
   let start = null;
   let pinch = null;
+  const onControls = (event) => Boolean(event.target.closest(".map-tools, .map-status"));
   viewport.addEventListener("pointerdown", (event) => {
+    if (onControls(event)) return;
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (pointers.size === 1) {
       moved = false;
@@ -531,7 +735,7 @@
   viewport.addEventListener("pointerup", end);
   viewport.addEventListener("pointercancel", end);
   viewport.addEventListener("click", (event) => {
-    if (moved || event.target.closest(".mk")) return;
+    if (moved || event.target.closest(".mk") || onControls(event)) return;
     const rect = viewport.getBoundingClientRect();
     const x = (event.clientX - rect.left - tx) / zoom;
     const y = (event.clientY - rect.top - ty) / zoom;
@@ -553,7 +757,6 @@
   }, { passive: false });
   document.getElementById("zoom-in").addEventListener("click", () => stepZoom(1, viewport.clientWidth / 2, viewport.clientHeight / 2));
   document.getElementById("zoom-out").addEventListener("click", () => stepZoom(-1, viewport.clientWidth / 2, viewport.clientHeight / 2));
-  window.addEventListener("resize", () => { clampPan(); apply(); });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && selected) {
       const area = areaAt(selected.x + 1, selected.y + 1);
@@ -578,7 +781,7 @@
       mine = event.target.checked;
       syncMarkers();
       const keep = { tx, ty, zoom };
-      img.src = mapSrc(view.id);
+      reloadImage();
       renderStage();
       ({ tx, ty, zoom } = keep);
       apply();
@@ -597,7 +800,7 @@
         loadPlayers();
         syncMarkers();
         setupMine();
-        img.src = mapSrc(view.id);
+        reloadImage();
         renderStage();
         if (wantsMe) goToMe();
         else if (selected) selectMarker(selected);
@@ -605,14 +808,89 @@
       .catch(() => {});
   });
 
+  /** A imagem do lugar atual de novo (outro momento da história, ou depois de um erro). */
+  function reloadImage(keepVisible = false) {
+    if (view.tiles) scheduleTiles();
+    else loadRoomImage(view.id, keepVisible);
+  }
+
+  /** Atualizar: o progresso salvo pelo bot, quem está onde e a imagem, sem recarregar a página. */
+  let refreshing = false;
+  function refresh(retry = false) {
+    if (refreshing) return;
+    refreshing = true;
+    refreshButton.classList.add("spin");
+    // depois de um erro, pede as imagens de novo de verdade (sem o cache do navegador)
+    if (retry || tileErrors) bust = Date.now() % 1e6;
+    tileErrors = 0;
+    hideStatus();
+    const done = () => {
+      refreshing = false;
+      refreshButton.classList.remove("spin");
+    };
+    loadPlayers();
+    const mineReady = me
+      ? fetch("/api/eu/mapa", { credentials: "same-origin", cache: "no-store" })
+          .then((response) => (response.ok ? response.json() : null))
+          .then((reply) => {
+            if (!reply || !reply.jogo) return;
+            me = reply.jogo;
+            syncMarkers();
+            const locate = document.querySelector(".chip.locate span");
+            if (locate) locate.textContent = me.lugar;
+          })
+          .catch(() => {})
+      : Promise.resolve();
+    mineReady.then(() => {
+      const keep = { tx, ty, zoom };
+      reloadImage(true);
+      renderStage();
+      ({ tx, ty, zoom } = keep);
+      apply();
+      if (selected) selectMarker(selected);
+      setTimeout(done, 600);
+    });
+  }
+  refreshButton.addEventListener("click", () => refresh());
+
+  // celular: o painel é uma gaveta por cima do mapa (puxa pela alça); as camadas ficam num menu
+  const handle = document.getElementById("sheet-handle");
+  function openSheet() {
+    if (mobile.matches) panelWrap.classList.add("open");
+  }
+  handle.addEventListener("click", () => panelWrap.classList.toggle("open"));
+  const layersToggle = document.getElementById("layers-toggle");
+  const layersBox = document.getElementById("layers");
+  layersToggle.addEventListener("click", (event) => {
+    event.stopPropagation();
+    const open = layersBox.classList.toggle("open");
+    layersToggle.setAttribute("aria-expanded", String(open));
+  });
+  document.addEventListener("click", (event) => {
+    if (!layersBox.classList.contains("open") || event.target.closest("#layers")) return;
+    layersBox.classList.remove("open");
+    layersToggle.setAttribute("aria-expanded", "false");
+  });
+  // o mapa ocupa o resto da tela abaixo do topo do site (que no celular quebra em duas linhas)
+  const app = document.querySelector(".map-app");
+  function fitApp() {
+    app.style.setProperty("--map-top", Math.max(0, app.getBoundingClientRect().top + window.scrollY) + "px");
+  }
+  fitApp();
+  window.addEventListener("resize", () => {
+    fitApp();
+    clampPan();
+    apply();
+  });
+
   loadPlayers();
   setInterval(loadPlayers, 30000);
   document.addEventListener("visibilitychange", loadPlayers);
   fillJump();
   const local = new URLSearchParams(location.search).get("local");
-  if (local && data.views[local] && local !== data.region) openView(local);
+  if (local && data.views[local] && local !== data.region) openView(local, undefined, "replace");
   else {
     const area = local && data.views[data.region].areas.find((entry) => entry.map === local);
-    openView(data.region, area ? { ...centerOf(area), area: true } : undefined);
+    openView(data.region, area ? { ...centerOf(area), area: true } : undefined, "replace");
   }
 })();
