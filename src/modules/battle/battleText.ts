@@ -232,6 +232,8 @@ export interface TextContext {
   playerName: string;
   foeName: string;
   partyNames: string[];
+  /** Quem usa itens do lado do jogador ("O Poké Dude" na Teachy TV); sem isso, "Você". */
+  itemUser?: string;
   /** Batalha entre treinadores (dupla/multi): nome em campo e dono de cada posição. */
   field?: FieldTextContext;
 }
@@ -407,7 +409,7 @@ export function battleLines(container: Container, events: BattleEvent[] | FieldE
         break;
       case "item-used":
         if (event.side === "foe" || event.side === "foe2") lines.push(`${field?.trainers[event.side] ?? "O treinador"} usou **${item(event.item)}**!`);
-        else lines.push(`Você usou **${item(event.item)}**!`);
+        else lines.push(`${context.itemUser ?? "Você"} usou **${item(event.item)}**!`);
         break;
       case "ball-thrown":
         lines.push(`Você jogou uma **${item(event.ball)}**!`);

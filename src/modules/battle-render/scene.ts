@@ -1,6 +1,7 @@
 import type { PokemonType } from "../../domain/types.js";
 import { SpriteRepository } from "../sprites/SpriteRepository.js";
 import { BattleAssets, type BattleRenderVersionGroup } from "./assets.js";
+import { drawMessageWindow, fadeToBlack } from "./dialogue.js";
 import { drawText, encodeText, measureText, type FontFace } from "./font.js";
 import { renderOpponentHealthbox, renderPlayerHealthbox, rightAlign, type ExpProgress, type HealthboxMon, type RenderContext } from "./healthbox.js";
 import { blit, createImage, encodePng, fillRect, rotateImage, type Rgb, type RgbaImage } from "./image.js";
@@ -83,6 +84,12 @@ export interface BattleScene {
   textbox?: SceneTextbox;
   // nomes de Pokémon e golpes em maiúsculas como no jogo (padrão: true)
   gameCase?: boolean;
+  /**
+   * Voz do Poké Dude na Teachy TV (B_WIN_OAK_OLD_MAN): a tela escurece pela metade (BeginNormalPaletteFade 0 a 8) e a
+   * mensagem aparece na moldura do campo; highlightPlayer deixa a healthbox do jogador acesa
+   * (PokedudeAction_PrintMessageWithHealthboxPals).
+   */
+  voiceover?: { text: string; highlightPlayer?: boolean } | null;
 }
 
 export interface RenderBattleOptions {
@@ -345,12 +352,18 @@ export async function composeBattleScene(scene: BattleScene, options: RenderBatt
     const box = await renderOpponentHealthbox(ctx, { ...scene.foe, name: displayName(scene.foe.name, gameCase) }, caught);
     blit(screen, box, set.healthbox.opponent.x, set.healthbox.opponent.y);
   }
+  let playerBox: RgbaImage | undefined;
   if (scene.player && !scene.playerTrainer && (boxes.player ?? true)) {
-    const box = await renderPlayerHealthbox(ctx, { ...scene.player, name: displayName(scene.player.name, gameCase) }, scene.player.exp);
-    blit(screen, box, set.healthbox.player.x, set.healthbox.player.y);
+    playerBox = await renderPlayerHealthbox(ctx, { ...scene.player, name: displayName(scene.player.name, gameCase) }, scene.player.exp);
+    blit(screen, playerBox, set.healthbox.player.x, set.healthbox.player.y);
   }
 
   await drawTextbox(screen, ctx, scene.textbox ?? { mode: "empty" }, scene.player?.name ?? "", gameCase);
+  if (scene.voiceover) {
+    fadeToBlack(screen, 8);
+    if (scene.voiceover.highlightPlayer && playerBox) blit(screen, playerBox, set.healthbox.player.x, set.healthbox.player.y);
+    await drawMessageWindow(screen, assets, ctx.fonts, scene.voiceover.text);
+  }
   return screen;
 }
 

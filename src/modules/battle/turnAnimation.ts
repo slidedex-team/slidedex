@@ -120,8 +120,8 @@ export interface TurnAnimationInput {
   container: Container;
   /** Cena no começo do turno (os mesmos Pokémon e HP de antes das ações). */
   before: AnyScene;
-  /** Cena parada do fim do turno (a mesma da imagem estática). */
-  after: AnyScene;
+  /** Cena parada do fim do turno (a mesma da imagem estática); sem ela, o GIF para em como a cena ficou depois dos eventos. */
+  after?: AnyScene;
   /**
    * Os Pokémon em campo no fim do turno, inclusive os desmaiados (a cena parada esconde esses): de onde vem quem
    * entra numa troca.
@@ -162,7 +162,7 @@ export function turnAnimationSteps({ container, before, after, roster, events, c
     if (!intro.fronts || intro.slide) steps.push({ kind: "intro-slide", scene, back: intro.back, ...(intro.partner ? { partnerBack: intro.partner } : {}), ...(intro.fronts ? { fronts: intro.fronts } : {}) });
     if (intro.fronts && intro.slide && scene.partyStatus) steps.push({ kind: "party-summary", scene: { ...scene, partyStatus: null }, summaries: summariesOf(scene, intro.fronts, !!intro.partner) });
   }
-  let final = after;
+  let final: AnyScene | undefined = after;
   let animated = 0;
   const live = structuredClone(context);
   const lines = (event: FieldEvent) => battleLines(container, [event], live).filter((line) => !line.startsWith("-# ")).map(plain).filter((line): line is string => !!line);
@@ -416,7 +416,7 @@ export function turnAnimationSteps({ container, before, after, roster, events, c
           // a bola fica parada no chão no lugar do Pokémon (a healthbox continua) enquanto a mensagem aparece
           const landed = (target: AnyScene): AnyScene => (isDouble(target) ? withMon(target, "foe", null) : { ...target, ball: { item: event.ball, state: "landed" } });
           scene = landed(scene);
-          final = landed(final);
+          if (final) final = landed(final);
         }
         message(said.at(-1));
         break;
@@ -547,7 +547,7 @@ export function turnAnimationSteps({ container, before, after, roster, events, c
     }
   }
   if (!steps.length) return [];
-  return [...steps, { kind: "still", scene: final, frames: FINAL_HOLD_FRAMES }];
+  return [...steps, { kind: "still", scene: final ?? scene, frames: FINAL_HOLD_FRAMES }];
 }
 
 /**

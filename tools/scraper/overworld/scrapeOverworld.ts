@@ -39,6 +39,8 @@ const EXTRA_GRAPHICS = [
   "OBJ_EVENT_GFX_GREEN_BIKE",
   "OBJ_EVENT_GFX_PUSHABLE_BOULDER",
   "OBJ_EVENT_GFX_ROCK_SMASH_ROCK",
+  // o Poké Dude da Teachy TV
+  "OBJ_EVENT_GFX_TEACHY_TV_HOST",
 ];
 
 // include/fieldmap.h

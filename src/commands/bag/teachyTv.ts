@@ -1,9 +1,13 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, MessageFlags, StringSelectMenuBuilder, type MessageActionRowComponentBuilder } from "discord.js";
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, MessageFlags, type MessageActionRowComponentBuilder } from "discord.js";
 import type { Container } from "../../core/container.js";
 import { customId, defineButton } from "../../core/interactions/types.js";
-import { teachyTvPrograms, TEACHY_TV_PROGRAMS } from "../../modules/items/teachyTv.js";
+import { loadWorld } from "../../modules/campaign/world.js";
+import { TEACHY_TV_CANCEL, teachyTvPrograms, type TeachyTvProgram } from "../../modules/items/teachyTv.js";
+import { programFrame, programLength } from "../../modules/items/teachyTvShow.js";
+import { renderTvScreen } from "../../modules/teachy-tv-render/index.js";
 import { bagCard } from "../../modules/trainers/presentBag.js";
-import { COLORS, errorNotice, separator, text, v2, type V2Payload } from "../../modules/ui/v2.js";
+import { attachment, COLORS, errorNotice, gallery, text, v2, type V2Payload } from "../../modules/ui/v2.js";
+import { scheduleSwap } from "../../modules/ui/stillSwaps.js";
 
 export const TEACHY_TV = "teachy-tv";
 
@@ -13,52 +17,77 @@ async function hasTmCase(container: Container, userId: string): Promise<boolean>
   return Object.entries(bag).some(([name, quantity]) => quantity > 0 && (name === "tm-case" || /^(tm|hm)\d+$/.test(name)));
 }
 
-/** A lista de programas da Teachy TV, ou uma página do programa escolhido (o Poké Dude falando). */
-export async function teachyTvCard(container: Container, userId: string, programId?: string, page = 0): Promise<V2Payload> {
-  const programs = teachyTvPrograms(await hasTmCase(container, userId));
-  const tv = container.emojis.item(TEACHY_TV, "📺");
-  const program = programs.find((entry) => entry.id === programId);
-  const card = new ContainerBuilder().setAccentColor(COLORS.brand);
-  const rows: ActionRowBuilder<MessageActionRowComponentBuilder>[] = [];
-  if (!program) {
-    card.addTextDisplayComponents(text("### " + tv + " Teachy TV", "Liga a TV e o **Poké Dude** aparece com o programa de dicas. Qual programa você quer ver?"));
-    rows.push(
-      new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
-        new StringSelectMenuBuilder()
-          .setCustomId(customId("ttv", userId, "pick"))
-          .setPlaceholder("Escolha um programa")
-          .addOptions(programs.map((entry) => ({ label: entry.label, value: entry.id }))),
-      ),
-    );
-  } else {
-    const last = program.pages.length - 1;
-    const current = Math.max(0, Math.min(last, page));
-    const lines = program.pages[current]!;
-    card.addTextDisplayComponents(text("### " + tv + " Teachy TV · " + program.label, "-# Parte " + (current + 1) + " de " + program.pages.length));
-    card.addSeparatorComponents(separator());
-    card.addTextDisplayComponents(text(lines.map((line) => (line.startsWith("🎬") ? "**" + line + "**" : line)).join("\n\n")));
-    const nav = new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
-      new ButtonBuilder().setCustomId(customId("ttv", userId, "show", program.id, current - 1)).setLabel("◀").setStyle(ButtonStyle.Secondary).setDisabled(current === 0),
-      current < last
-        ? new ButtonBuilder().setCustomId(customId("ttv", userId, "show", program.id, current + 1)).setLabel("Continuar").setEmoji("▶️").setStyle(ButtonStyle.Primary)
-        : new ButtonBuilder().setCustomId(customId("ttv", userId, "menu")).setLabel("Outro programa").setEmoji("📺").setStyle(ButtonStyle.Primary),
-    );
-    rows.push(nav);
-  }
-  rows.push(
-    new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
-      ...(program && program.pages.length - 1 > page ? [new ButtonBuilder().setCustomId(customId("ttv", userId, "menu")).setLabel("Outro programa").setStyle(ButtonStyle.Secondary)] : []),
-      new ButtonBuilder().setCustomId(customId("ttv", userId, "off")).setLabel("Desligar").setEmoji("✖️").setStyle(ButtonStyle.Secondary),
-    ),
-  );
-  for (const row of rows) card.addActionRowComponents(row);
-  return v2(card);
+function button(userId: string, label: string, args: (string | number)[], style = ButtonStyle.Secondary, emoji?: string, disabled = false): ButtonBuilder {
+  const built = new ButtonBuilder().setCustomId(customId("ttv", userId, ...args)).setLabel(label).setStyle(style).setDisabled(disabled);
+  return emoji ? built.setEmoji(emoji) : built;
 }
 
-/** ttv:<userId>:menu | pick (menu) | show:<programa>:<página> | off (volta para a mochila, nos Itens-chave). */
+function row(...buttons: ButtonBuilder[]): ActionRowBuilder<MessageActionRowComponentBuilder> {
+  return new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(...buttons);
+}
+
+/** A lista de programas na tela da TV (o chiado escurecido atrás), com o cursor na opção escolhida. */
+export async function teachyTvCard(container: Container, userId: string, cursor = 0): Promise<V2Payload> {
+  const programs = teachyTvPrograms(await hasTmCase(container, userId));
+  const items = [...programs.map((entry) => entry.label), TEACHY_TV_CANCEL];
+  const at = Math.max(0, Math.min(items.length - 1, Math.trunc(cursor) || 0));
+  const tv = container.emojis.item(TEACHY_TV, "📺");
+  const image = attachment(await renderTvScreen(loadWorld(), { mode: "menu", items, cursor: at, noiseSeed: at + 1 }), "teachy-tv.png");
+  const chosen = programs[at];
+  const card = new ContainerBuilder()
+    .setAccentColor(COLORS.brand)
+    .addTextDisplayComponents(text("### " + tv + " Teachy TV", "Liga a TV e o **Poké Dude** aparece com o programa de dicas. Qual programa você quer ver?"))
+    .addMediaGalleryComponents(gallery({ url: image.url, description: "Teachy TV" }))
+    .addActionRowComponents(
+      row(
+        button(userId, "▲", ["menu", at - 1], ButtonStyle.Secondary, undefined, at === 0),
+        button(userId, "▼", ["menu", at + 1], ButtonStyle.Secondary, undefined, at === items.length - 1),
+        chosen ? button(userId, "Assistir", ["show", chosen.id, 0], ButtonStyle.Primary, "▶️") : button(userId, "Desligar", ["off"], ButtonStyle.Primary, "✖️"),
+        ...(chosen ? [button(userId, "Desligar", ["off"], ButtonStyle.Secondary, "✖️")] : []),
+      ),
+    );
+  return v2(card, [image.file]);
+}
+
+interface ShowCard {
+  payload: V2Payload;
+  /** A mesma tela com a imagem parada, para trocar quando o GIF acabar. */
+  still?: V2Payload;
+  swapAfterMs?: number;
+}
+
+/** Uma tela do programa: as falas do Poké Dude na TV ou a batalha de exemplo; cada "Continuar" é um A. */
+async function teachyTvShowCard(container: Container, userId: string, programs: TeachyTvProgram[], program: TeachyTvProgram, index: number): Promise<ShowCard> {
+  const total = await programLength(container, program);
+  const at = Math.max(0, Math.min(total - 1, index));
+  const frame = (await programFrame(container, program, at))!;
+  const tv = container.emojis.item(TEACHY_TV, "📺");
+  const menuCursor = programs.indexOf(program);
+  const last = at === total - 1;
+  const build = (data: Buffer, name: string) => {
+    const image = attachment(data, name);
+    const card = new ContainerBuilder()
+      .setAccentColor(COLORS.brand)
+      .addTextDisplayComponents(text("### " + tv + " Teachy TV · " + program.label))
+      .addMediaGalleryComponents(gallery({ url: image.url, description: program.label }))
+      .addTextDisplayComponents(text("-# Tela " + (at + 1) + " de " + total))
+      .addActionRowComponents(
+        row(
+          last ? button(userId, "Voltar à lista", ["menu", menuCursor], ButtonStyle.Primary, "📺") : button(userId, "Continuar", ["show", program.id, at + 1], ButtonStyle.Primary, "▶️"),
+          ...(last ? [] : [button(userId, "Outro programa", ["menu", menuCursor])]),
+          button(userId, "Desligar", ["off"], ButtonStyle.Secondary, "✖️"),
+        ),
+      );
+    return v2(card, [image.file]);
+  };
+  if (!frame.gif) return { payload: build(frame.png, "teachy-tv.png") };
+  return { payload: build(frame.gif, "teachy-tv.gif"), still: build(frame.png, "teachy-tv.png"), swapAfterMs: frame.swapAfterMs ?? 0 };
+}
+
+/** ttv:<userId>:menu:<cursor> | show:<programa>:<tela> | off (volta para a mochila, nos Itens-chave). */
 export const teachyTvButton = defineButton({
   prefix: "ttv",
-  async execute(interaction, [userId, action, programId, page], container) {
+  async execute(interaction, [userId, action, first, second], container) {
     if (interaction.user.id !== userId) {
       await interaction.reply({ ...errorNotice("Essa Teachy TV não é sua."), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
       return;
@@ -71,8 +100,16 @@ export const teachyTvButton = defineButton({
       await interaction.update({ ...(await bagCard(container, userId, interaction.user.username, interaction.guildId ?? "", "key-items")), attachments: [] });
       return;
     }
-    const chosen = action === "pick" && interaction.isStringSelectMenu() ? interaction.values[0] : action === "show" ? programId : undefined;
-    const valid = TEACHY_TV_PROGRAMS.some((entry) => entry.id === chosen) ? chosen : undefined;
-    await interaction.update({ ...(await teachyTvCard(container, userId!, valid, Number(page) || 0)), attachments: [] });
+    await interaction.deferUpdate();
+    const programs = teachyTvPrograms(await hasTmCase(container, userId));
+    const program = action === "show" ? programs.find((entry) => entry.id === first) : undefined;
+    if (!program) {
+      await interaction.editReply({ ...(await teachyTvCard(container, userId, Number(first) || 0)), attachments: [] });
+      return;
+    }
+    const shown = await teachyTvShowCard(container, userId, programs, program, Number(second) || 0);
+    await interaction.editReply({ ...shown.payload, attachments: [] });
+    const still = shown.still;
+    if (still) scheduleSwap(() => interaction.editReply({ ...still, attachments: [] }).catch(() => undefined), shown.swapAfterMs ?? 0);
   },
 });

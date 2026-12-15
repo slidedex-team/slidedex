@@ -3,6 +3,7 @@ import { blit, createImage, cropImage, encodePng, fillRect, type Rgb, type RgbaI
 import { loadDefaultBattleAssets, wrapBattleText } from "../battle-render/scene.js";
 import { loadDefaultBagAssets } from "../bag-render/index.js";
 import { flip } from "../bag-render/draw.js";
+import { drawMessageWindow, MESSAGE_WINDOW } from "../battle-render/dialogue.js";
 
 /**
  * Telas do PC fora da caixa de Pokémon, como no FRLG:
@@ -118,37 +119,8 @@ async function drawMenu(target: RgbaImage, ctx: Awaited<ReturnType<typeof contex
 
 /** WindowFunc_DrawDialogueFrame: a caixa de mensagem do campo (miolo em 2,15 com 26x4 tiles). */
 async function drawDialogue(target: RgbaImage, ctx: Awaited<ReturnType<typeof context>>, message: string): Promise<void> {
-  const tiles = await ctx.image("message.png");
-  const left = 2;
-  const top = 15;
-  const width = 26;
-  const tile = (index: number, x: number, y: number, vflip = false) => {
-    const piece = cropImage(tiles, index * 8, 0, 8, 8);
-    blit(target, vflip ? flip(piece, false, true) : piece, x * 8, y * 8);
-  };
-  const edge = (row: number, ids: [number, number, number, number, number], vflip: boolean) => {
-    tile(ids[0], left - 2, row, vflip);
-    tile(ids[1], left - 1, row, vflip);
-    for (let x = left; x < left + width; x++) tile(ids[2], x, row, vflip);
-    tile(ids[3], left + width, row, vflip);
-    tile(ids[4], left + width + 1, row, vflip);
-  };
-  const side = (row: number, ids: [number, number, number, number], vflip: boolean) => {
-    tile(ids[0], left - 2, row, vflip);
-    tile(ids[1], left - 1, row, vflip);
-    tile(ids[2], left + width, row, vflip);
-    tile(ids[3], left + width + 1, row, vflip);
-  };
-  edge(top - 1, [0, 1, 2, 3, 4], false);
-  side(top, [5, 6, 8, 9], false);
-  side(top + 1, [10, 11, 12, 13], false);
-  side(top + 2, [10, 11, 12, 13], true);
-  side(top + 3, [5, 6, 8, 9], true);
-  edge(top + 4, [0, 1, 2, 3, 4], true);
-  fillRect(target, left * 8, top * 8, width * 8, 32, WHITE);
-  const face = ctx.fonts.faces.normal!;
-  const wrapped = wrapBattleText(message.replace(/\s+/g, " ").trim(), (line) => textWidth(ctx.fonts, "normal", line) <= width * 8, 2);
-  printer(target, ctx.fonts)("normal", wrapped, left * 8, top * 8 + 1, MENU_COLORS, ROW - face.maxLetterHeight);
+  const wrapped = wrapBattleText(message.replace(/\s+/g, " ").trim(), (line) => textWidth(ctx.fonts, "normal", line) <= MESSAGE_WINDOW.width * 8, 2);
+  await drawMessageWindow(target, ctx.battle, ctx.fonts, wrapped);
 }
 
 /** O PC no campo: o mapa, a janela de opções e a mensagem de baixo. */
