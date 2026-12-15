@@ -1,4 +1,5 @@
-import { blit, createImage, encodePng, type RgbaImage } from "../modules/battle-render/image.js";
+import pLimit from "p-limit";
+import { blit, createImage, decodeRgba, encodePng, type RgbaImage } from "../modules/battle-render/image.js";
 import { signOf, speakerOf } from "../modules/campaign/engine.js";
 import { image, roomBox, shortLabel, sprite } from "../modules/campaign/render.js";
 import { formatText, objectGfx, objectPosition, objectVisible, sceneObjects } from "../modules/campaign/script.js";
@@ -386,35 +387,39 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
   const width = (maxX - minX) * 16;
   const height = (maxY - minY) * 16;
 
-  // fundo da região (borda e chão), igual para todo mundo: desenhado uma vez só
-  const ground = createImage(width, height);
-  for (let i = 3; i < ground.data.length; i += 4) ground.data[i] = 255;
-  const outside: { x: number; y: number; sx: number; sy: number; above: string }[] = [];
-  for (let ty = minY; ty < maxY; ty++) {
-    for (let tx = minX; tx < maxX; tx++) {
-      if (layers.some((layer) => inside(layer, tx, ty))) continue;
-      // perto de um mapa, a borda dele (pedra na Route 22); longe de tudo, as árvores de Pallet
-      const closest = playable.reduce((best, layer) => {
-        const cx = Math.max(layer.dx, Math.min(tx, layer.dx + layer.clip.w - 1));
-        const cy = Math.max(layer.dy, Math.min(ty, layer.dy + layer.clip.h - 1));
-        const distance = Math.abs(cx - tx) + Math.abs(cy - ty);
-        return distance < best.distance ? { layer, distance } : best;
-      }, { layer: playable[0]!, distance: Infinity });
-      const near = (closest.distance <= 4 ? closest.layer : playable[0]!).playable!;
-      const sx = (((tx % near.border.width) + near.border.width) % near.border.width) * 16;
-      const sy = (((ty % near.border.height) + near.border.height) % near.border.height) * 16;
-      blit(ground, await image(near.border.below), (tx - minX) * 16, (ty - minY) * 16, { sx, sy, width: 16, height: 16 });
-      outside.push({ x: (tx - minX) * 16, y: (ty - minY) * 16, sx, sy, above: near.border.above });
-    }
-  }
   const drawLayer = async (canvas: RgbaImage, layer: Layer, file: string) =>
     blit(canvas, await image(file), (layer.dx + layer.clip.x - minX) * 16, (layer.dy + layer.clip.y - minY) * 16, { sx: layer.clip.x * 16, sy: layer.clip.y * 16, width: layer.clip.w * 16, height: layer.clip.h * 16 });
-  for (const layer of layers) await drawLayer(ground, layer, layer.map.below);
+
+  // fundo da região (borda e chão), igual para todo mundo: desenhado uma vez só e guardado comprimido (cru são mais
+  // de 100 MB, e o servidor tem pouca memória)
+  const outside: { x: number; y: number; sx: number; sy: number; above: string }[] = [];
+  const groundPng = await (async () => {
+    const ground = createImage(width, height);
+    for (let i = 3; i < ground.data.length; i += 4) ground.data[i] = 255;
+    for (let ty = minY; ty < maxY; ty++) {
+      for (let tx = minX; tx < maxX; tx++) {
+        if (layers.some((layer) => inside(layer, tx, ty))) continue;
+        // perto de um mapa, a borda dele (pedra na Route 22); longe de tudo, as árvores de Pallet
+        const closest = playable.reduce((best, layer) => {
+          const cx = Math.max(layer.dx, Math.min(tx, layer.dx + layer.clip.w - 1));
+          const cy = Math.max(layer.dy, Math.min(ty, layer.dy + layer.clip.h - 1));
+          const distance = Math.abs(cx - tx) + Math.abs(cy - ty);
+          return distance < best.distance ? { layer, distance } : best;
+        }, { layer: playable[0]!, distance: Infinity });
+        const near = (closest.distance <= 4 ? closest.layer : playable[0]!).playable!;
+        const sx = (((tx % near.border.width) + near.border.width) % near.border.width) * 16;
+        const sy = (((ty % near.border.height) + near.border.height) % near.border.height) * 16;
+        blit(ground, await image(near.border.below), (tx - minX) * 16, (ty - minY) * 16, { sx, sy, width: 16, height: 16 });
+        outside.push({ x: (tx - minX) * 16, y: (ty - minY) * 16, sx, sy, above: near.border.above });
+      }
+    }
+    for (const layer of layers) await drawLayer(ground, layer, layer.map.below);
+    return encodePng(ground);
+  })();
 
   const drawRegion = async (state: CampaignState | undefined, female: boolean | undefined): Promise<Buffer> => encodePng(await paintRegion(state, female));
   const paintRegion = async (state: CampaignState | undefined, female: boolean | undefined): Promise<RgbaImage> => {
-    const canvas = createImage(width, height);
-    canvas.data.set(ground.data);
+    const canvas = await decodeRgba(groundPng);
     const actors = playable.flatMap((layer) =>
       actorsOf(world, layer.id, state ?? startState(layer.id), state ? female : undefined).map((actor) => ({ ...actor, x: actor.x + layer.dx - minX, y: actor.y + layer.dy - minY })),
     );
@@ -441,8 +446,12 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
     const box = { x: (layer.dx + layer.clip.x - minX) * 16, y: (layer.dy + layer.clip.y - minY) * 16, w: layer.clip.w * 16, h: layer.clip.h * 16 };
     return layer.playable ? areaFor(catalog, layer.playable, box, placed) : { map: layer.id, label: mapLabel(layer.id), ...box, soon: true, encounters: [], places: [] };
   });
-  const regionCanvas = await paintRegion(undefined, undefined);
-  const views: MapView[] = [{ id: REGION, label: "Kanto: de Pallet Town a Vermilion City", width, height, png: await encodePng(regionCanvas), tiles: await cutTiles(regionCanvas), markers: regionMarkers, areas: regionAreas }];
+  const oneAtATime = pLimit(1);
+  let regionCanvas: RgbaImage | undefined = await paintRegion(undefined, undefined);
+  const regionPng = await encodePng(regionCanvas);
+  const regionTiles = await cutTiles(regionCanvas);
+  regionCanvas = undefined;
+  const views: MapView[] = [{ id: REGION, label: "Kanto: de Pallet Town a Vermilion City", width, height, png: regionPng, tiles: regionTiles, markers: regionMarkers, areas: regionAreas }];
   for (const { map, box } of interiors.values()) {
     views.push({
       id: map.id,
@@ -459,6 +468,7 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
     views,
     place: locate,
     render: (viewId, state, female) => (viewId === REGION ? drawRegion(state, female) : drawRoom(viewId, state, female)),
-    renderTiles: async (state, female) => cutTiles(await paintRegion(state, female)),
+    // um mapa pessoal por vez: cada um usa uns 120 MB enquanto é desenhado
+    renderTiles: (state, female) => oneAtATime(async () => cutTiles(await paintRegion(state, female))),
   };
 }

@@ -272,7 +272,7 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
           pending = maps.renderTiles(players.stateOf(record), record.female);
           personalTiles.set(key, pending);
           pending.catch(() => personalTiles.delete(key));
-          if (personalTiles.size > 6) personalTiles.delete(personalTiles.keys().next().value!);
+          if (personalTiles.size > 3) personalTiles.delete(personalTiles.keys().next().value!);
         }
         const ready = await pending.catch(() => undefined);
         if (!ready) return notFound();
