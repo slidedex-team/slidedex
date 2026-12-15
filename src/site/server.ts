@@ -278,7 +278,7 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
         if (!ready) return notFound();
         set = ready;
       }
-      const body = set.tile(where.level, where.x, where.y);
+      const body = await set.tile(where.level, where.x, where.y);
       return body ? { status: 200, type: "image/png", body, cache: slug === "map" ? "public, max-age=31536000, immutable" : "private, max-age=86400" } : notFound();
     }
     if (section === "img" && slug === "meu-mapa" && extra?.endsWith(".png") && parts.length === 3) {
@@ -334,7 +334,7 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
       }
       if (slug === "map") {
         const view = viewById.get(name);
-        if (view) return { status: 200, type: "image/png", body: view.png, cache: ASSET_CACHE };
+        if (view?.png) return { status: 200, type: "image/png", body: view.png, cache: ASSET_CACHE };
       }
     }
     if (section === "img" && slug === "pokemon" && parts.length === 4 && parts[3]?.endsWith(".png")) {

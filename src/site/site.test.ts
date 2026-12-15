@@ -38,7 +38,7 @@ test("site: páginas, imagens, mapa, situações dos personagens e progresso de 
   }
   assert.equal((await get("/nada")).status, 404);
   assert.equal((await get("/img/pokemon/..%2f..%2fpackage.json/front.png")).status, 404);
-  for (const url of ["/img/map/kanto.png", "/img/pokemon/bulbasaur/front.png", "/img/pokemon/bulbasaur/icon.png", "/img/item/poke-ball.png", "/img/item/tm24.png"]) {
+  for (const url of ["/img/map/kanto/t/3/0_0.png", "/img/map/kanto/t/0/0_0.png", "/img/pokemon/bulbasaur/front.png", "/img/pokemon/bulbasaur/icon.png", "/img/item/poke-ball.png", "/img/item/tm24.png"]) {
     const reply = await get(url);
     assert.equal(reply.status, 200, url);
     assert.equal(reply.type, "image/png");
@@ -47,10 +47,14 @@ test("site: páginas, imagens, mapa, situações dos personagens e progresso de 
 
   const region = site.maps.views.find((view) => view.id === "kanto")!;
   const playable = region.areas.filter((area) => !area.soon).map((area) => area.label);
-  assert.deepEqual(playable.sort(), ["Cerulean City", "Pallet Town", "Pewter City", "Route 1", "Route 11", "Route 2", "Route 22", "Route 24", "Route 25", "Route 3", "Route 4", "Route 5", "Route 6", "Vermilion City", "Viridian City"]);
+  const cities = ["Celadon City", "Cerulean City", "Cinnabar Island", "Fuchsia City", "Indigo Plateau", "Lavender Town", "Pallet Town", "Pewter City", "Saffron City", "Vermilion City", "Viridian City"];
+  assert.deepEqual(playable.filter((label) => !label.startsWith("Route")).sort(), cities);
+  // Route 1 a 25, com a Route 21 em duas partes (norte e sul)
+  assert.deepEqual([...new Set(playable.filter((label) => label.startsWith("Route")).map((label) => Number(/\d+/.exec(label)![0])))].sort((a, b) => a - b), Array.from({ length: 25 }, (_, index) => index + 1));
+  assert.ok(region.areas.every((area) => !area.soon), "Kanto inteiro é jogável");
   const lab = region.markers.find((marker) => marker.title === "Entrada: Laboratório do Prof. Oak");
   assert.equal(lab?.go?.view, "MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB");
-  assert.ok(region.markers.some((marker) => marker.title === "Entrada: Ginásio de Viridian" && marker.soon));
+  assert.ok(region.markers.some((marker) => marker.title === "Entrada: Ginásio de Viridian" && !marker.soon));
   const route1 = region.areas.find((area) => area.map === "MAP_ROUTE1")!;
   assert.deepEqual(route1.encounters[0]?.rows.map((row) => [row.name, row.chance]), [["pidgey", 50], ["rattata", 50]]);
   const mart = site.maps.views.find((view) => view.id === "MAP_VIRIDIAN_CITY_MART")!;
@@ -98,9 +102,12 @@ test("site: páginas, imagens, mapa, situações dos personagens e progresso de 
   const clerkIndex = region.markers.findIndex((marker) => marker.script === "Route1_EventScript_MartClerk");
   const clerkMarker = region.markers[clerkIndex]!;
   assert.deepEqual(me.jogo.agora.kanto[clerkIndex].map((index: number) => clerkMarker.info!.cases[index]!.when), [["Depois da primeira vez"]]);
-  const image = await get("/img/meu-mapa/kanto.png", { cookies });
-  assert.equal(image.status, 200);
-  assert.notDeepEqual(image.body, region.png);
+  // a região vai só em blocos; o bloco pessoal onde o jogador está tem ele desenhado
+  assert.equal((await get("/img/map/kanto.png")).status, 404);
+  const tile = "/t/0/" + Math.floor(me.jogo.voce.x / 256) + "_" + Math.floor(me.jogo.voce.y / 256) + ".png";
+  const mine = await get("/img/meu-mapa/kanto" + tile, { cookies });
+  assert.equal(mine.status, 200);
+  assert.notDeepEqual(mine.body, (await get("/img/map/kanto" + tile)).body);
 });
 
 test("site: outros jogadores no mapa, com nome só para quem divide um servidor", async () => {

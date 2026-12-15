@@ -12,16 +12,45 @@ import type { World, WorldMap } from "./world.js";
 const SCREEN_W = 240;
 const SCREEN_H = 160;
 
-const images = new Map<string, Promise<RgbaImage>>();
+/**
+ * Imagens já abertas, das usadas há mais tempo para as mais recentes. Kanto inteiro aberto passa de 300 MB, então
+ * guarda só até IMAGE_BUDGET bytes e fecha as mais antigas (o site tem 512 MB).
+ */
+const images = new Map<string, { image: Promise<RgbaImage>; bytes: number }>();
+const IMAGE_BUDGET = 64 * 1024 * 1024;
+let imageBytes = 0;
+
+function forget(file: string): void {
+  const entry = images.get(file);
+  if (!entry) return;
+  imageBytes -= entry.bytes;
+  images.delete(file);
+}
 
 export function image(file: string): Promise<RgbaImage> {
-  let cached = images.get(file);
-  if (!cached) {
-    cached = readFile(paths.resolve(file)).then((buffer) => decodeRgba(buffer));
-    cached.catch(() => images.delete(file));
+  const cached = images.get(file);
+  if (cached) {
+    images.delete(file);
     images.set(file, cached);
+    return cached.image;
   }
-  return cached;
+  const entry = { image: readFile(paths.resolve(file)).then((buffer) => decodeRgba(buffer)), bytes: 0 };
+  images.set(file, entry);
+  entry.image.then(
+    (decoded) => {
+      if (images.get(file) !== entry) return;
+      entry.bytes = decoded.data.byteLength;
+      imageBytes += entry.bytes;
+      for (const [oldest] of images) {
+        if (imageBytes <= IMAGE_BUDGET || oldest === file) break;
+        forget(oldest);
+      }
+    },
+    () => {
+      if (images.get(file) === entry) images.delete(file);
+    },
+  );
+  return entry.image;
 }
 
 /** Quadro do sprite: 0 = de frente, 1 = de costas, 2 = de lado (a direita é o lado espelhado). */

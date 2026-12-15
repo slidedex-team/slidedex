@@ -528,7 +528,7 @@ export function mapPage(views: MapView[]): string {
   const payload = {
     region: REGION,
     icons: ICONS,
-    views: Object.fromEntries(views.map((view) => [view.id, { id: view.id, label: view.label, width: view.width, height: view.height, v: createHash("sha1").update(view.png).digest("hex").slice(0, 10), ...(view.tiles ? { tiles: { size: view.tiles.size, levels: view.tiles.levels } } : {}), markers: view.markers, areas: view.areas }])),
+    views: Object.fromEntries(views.map((view) => [view.id, { id: view.id, label: view.label, width: view.width, height: view.height, v: view.version ?? createHash("sha1").update(view.png ?? view.id).digest("hex").slice(0, 10), ...(view.tiles ? { tiles: { size: view.tiles.size, levels: view.tiles.levels } } : {}), markers: view.markers, areas: view.areas }])),
   };
   return page({
     title: "Mapa",

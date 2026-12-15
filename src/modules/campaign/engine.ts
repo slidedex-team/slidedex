@@ -555,6 +555,8 @@ export function destinations(host: Walker & { rivalName: string }): Destination[
   }
   for (const connection of map.connections) {
     const target = world.maps[connection.map];
+    // SaffronCity_Connection: a cidade murada só aparece na divisa; entra-se pelos portões
+    if (!target && world.scenery[connection.map]) continue;
     const goals: Goal[] = [];
     const facing = connection.direction;
     const edge = (x: number, y: number) => {

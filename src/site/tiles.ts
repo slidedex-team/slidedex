@@ -42,43 +42,47 @@ export interface TileSet {
   height: number;
   size: number;
   levels: { w: number; h: number }[];
-  tile(level: number, x: number, y: number): Buffer | undefined;
+  tile(level: number, x: number, y: number): Promise<Buffer | undefined>;
 }
 
+/** Um bloco desenhado por vez no servidor inteiro: cada um usa até 16 MB enquanto é pintado (nível 3 = 2048 px). */
+const painting = pLimit(1);
+
 /**
- * Corta o mapa em blocos (como o Google Maps): o navegador baixa e desenha só o que está na tela, no nível de
- * detalhe do zoom. Uma imagem única de Kanto passa de 29 megapixels, e o navegador do celular desiste e mostra preto.
+ * Blocos do mapa (como o Google Maps), desenhados só quando alguém pede: o navegador baixa e desenha só o que está na
+ * tela, no nível de detalhe do zoom. Kanto inteiro passa de 40 megapixels (170 MB crus), então o servidor nunca monta
+ * a imagem inteira: pinta a janela do bloco em tamanho real e reduz até o nível pedido.
  */
-export async function cutTiles(canvas: RgbaImage): Promise<TileSet> {
-  const { width, height } = canvas;
-  const tiles = new Map<string, Buffer>();
+export function lazyTiles(width: number, height: number, paint: (left: number, top: number, w: number, h: number) => Promise<RgbaImage>, keep = 600): TileSet {
   const levels: { w: number; h: number }[] = [];
-  const limit = pLimit(2);
-  let image = canvas;
-  for (let level = 0; level < TILE_LEVELS; level++) {
-    if (level > 0) image = half(image);
-    const { width: w, height: h } = image;
-    levels.push({ w, h });
-    const jobs: Promise<void>[] = [];
-    for (let ty = 0; ty * TILE_SIZE < h; ty++) {
-      for (let tx = 0; tx * TILE_SIZE < w; tx++) {
-        const left = tx * TILE_SIZE;
-        const top = ty * TILE_SIZE;
-        const tw = Math.min(TILE_SIZE, w - left);
-        const th = Math.min(TILE_SIZE, h - top);
-        const source = image;
-        jobs.push(
-          limit(async () => {
-            const raw = crop(source, left, top, tw, th);
-            const png = await sharp(raw, { raw: { width: tw, height: th, channels: 4 } }).png({ compressionLevel: 9 }).toBuffer();
-            tiles.set(level + "/" + tx + "_" + ty, png);
-          }),
-        );
-      }
+  for (let level = 0, w = width, h = height; level < TILE_LEVELS; level++, w = Math.ceil(w / 2), h = Math.ceil(h / 2)) levels.push({ w, h });
+  const tiles = new Map<string, Promise<Buffer | undefined>>();
+  const tile = (level: number, x: number, y: number): Promise<Buffer | undefined> => {
+    const size = levels[level];
+    if (!size || x < 0 || y < 0 || x * TILE_SIZE >= size.w || y * TILE_SIZE >= size.h) return Promise.resolve(undefined);
+    const key = level + "/" + x + "_" + y;
+    const cached = tiles.get(key);
+    if (cached) {
+      tiles.delete(key);
+      tiles.set(key, cached);
+      return cached;
     }
-    await Promise.all(jobs);
-  }
-  return { width, height, size: TILE_SIZE, levels, tile: (level, x, y) => tiles.get(level + "/" + x + "_" + y) };
+    const scale = 2 ** level;
+    const left = x * TILE_SIZE * scale;
+    const top = y * TILE_SIZE * scale;
+    const job = painting(async () => {
+      let image = await paint(left, top, Math.min(TILE_SIZE * scale, width - left), Math.min(TILE_SIZE * scale, height - top));
+      for (let step = 0; step < level; step++) image = half(image);
+      const tw = Math.min(TILE_SIZE, size.w - x * TILE_SIZE);
+      const th = Math.min(TILE_SIZE, size.h - y * TILE_SIZE);
+      return sharp(crop(image, 0, 0, Math.min(tw, image.width), Math.min(th, image.height)), { raw: { width: Math.min(tw, image.width), height: Math.min(th, image.height), channels: 4 } }).png({ compressionLevel: 9 }).toBuffer();
+    });
+    tiles.set(key, job);
+    job.catch(() => tiles.delete(key));
+    if (tiles.size > keep) tiles.delete(tiles.keys().next().value!);
+    return job;
+  };
+  return { width, height, size: TILE_SIZE, levels, tile };
 }
 
 /** "/t/2/3_4.png" -> nível 2, coluna 3, linha 4. */

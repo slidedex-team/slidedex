@@ -7,102 +7,24 @@ import { AssetWriter } from "../battle/assetWriter.js";
 import { compileCampaignScripts, writeCampaignScripts } from "./scripts.js";
 import { decodeIndexedPng, parseJascPalette, sliceTiles, type Palette, type RgbaImage } from "../battle/gba.js";
 
-/** Mapas da campanha (FireRed) por enquanto: de Pallet Town até Pewter City (Route 22, Route 2 e Viridian Forest). */
-export const CAMPAIGN_MAPS = [
-  "PalletTown",
-  "PalletTown_PlayersHouse_1F",
-  "PalletTown_PlayersHouse_2F",
-  "PalletTown_RivalsHouse",
-  "PalletTown_ProfessorOaksLab",
-  "Route1",
-  "ViridianCity",
-  "ViridianCity_House",
-  "ViridianCity_Mart",
-  "ViridianCity_PokemonCenter_1F",
-  "ViridianCity_School",
-  "Route22",
-  "Route2",
-  "Route2_ViridianForest_SouthEntrance",
-  "ViridianForest",
-  "Route2_ViridianForest_NorthEntrance",
-  "Route2_House",
-  "Route2_EastBuilding",
-  "PewterCity",
-  "PewterCity_Museum_1F",
-  "PewterCity_Museum_2F",
-  "PewterCity_Gym",
-  "PewterCity_Mart",
-  "PewterCity_House1",
-  "PewterCity_House2",
-  "PewterCity_PokemonCenter_1F",
-  "Route3",
-  "Route4",
-  "Route4_PokemonCenter_1F",
-  "MtMoon_1F",
-  "MtMoon_B1F",
-  "MtMoon_B2F",
-  "CeruleanCity",
-  "CeruleanCity_PokemonCenter_1F",
-  "CeruleanCity_Mart",
-  "CeruleanCity_Gym",
-  "CeruleanCity_BikeShop",
-  "CeruleanCity_House1",
-  "CeruleanCity_House2",
-  "CeruleanCity_House3",
-  "CeruleanCity_House4",
-  "CeruleanCity_House5",
-  "Route24",
-  "Route25",
-  "Route25_SeaCottage",
-  "Route5",
-  "Route5_SouthEntrance",
-  "Route5_PokemonDayCare",
-  "UndergroundPath_NorthEntrance",
-  "UndergroundPath_NorthSouthTunnel",
-  "UndergroundPath_SouthEntrance",
-  "Route6",
-  "Route6_NorthEntrance",
-  "VermilionCity",
-  "VermilionCity_PokemonCenter_1F",
-  "VermilionCity_Mart",
-  "VermilionCity_PokemonFanClub",
-  "VermilionCity_House1",
-  "VermilionCity_House2",
-  "VermilionCity_House3",
-  "VermilionCity_Gym",
-  "SSAnne_Exterior",
-  "SSAnne_1F_Corridor",
-  "SSAnne_1F_Room1",
-  "SSAnne_1F_Room2",
-  "SSAnne_1F_Room3",
-  "SSAnne_1F_Room4",
-  "SSAnne_1F_Room5",
-  "SSAnne_1F_Room6",
-  "SSAnne_1F_Room7",
-  "SSAnne_2F_Corridor",
-  "SSAnne_2F_Room1",
-  "SSAnne_2F_Room2",
-  "SSAnne_2F_Room3",
-  "SSAnne_2F_Room4",
-  "SSAnne_2F_Room5",
-  "SSAnne_2F_Room6",
-  "SSAnne_3F_Corridor",
-  "SSAnne_B1F_Corridor",
-  "SSAnne_B1F_Room1",
-  "SSAnne_B1F_Room2",
-  "SSAnne_B1F_Room3",
-  "SSAnne_B1F_Room4",
-  "SSAnne_B1F_Room5",
-  "SSAnne_Deck",
-  "SSAnne_Kitchen",
-  "SSAnne_CaptainsOffice",
-  "Route11",
-  "Route11_EastEntrance_1F",
-  "Route11_EastEntrance_2F",
-  "DiglettsCave_NorthEntrance",
-  "DiglettsCave_B1F",
-  "DiglettsCave_SouthEntrance",
-];
+/** Seções de Kanto (as Sevii Islands ficam de fora por enquanto). */
+const KANTO_SECTIONS = /^MAPSEC_(PALLET|VIRIDIAN|PEWTER|CERULEAN|LAVENDER|VERMILION|CELADON|FUCHSIA|CINNABAR|INDIGO|SAFFRON|ROUTE_\d+$|MT_MOON|S_S_ANNE|UNDERGROUND_PATH|DIGLETTS|KANTO_|ROCKET_HIDEOUT|SILPH|POKEMON_MANSION|POKEMON_LEAGUE|ROCK_TUNNEL|SEAFOAM|POKEMON_TOWER|POWER_PLANT)/;
+
+/** Mapas da campanha: todo o Kanto do FireRed, menos o 2º andar dos Centros (salas de link) e as casas sem uso. */
+export async function campaignMaps(source: DecompSource): Promise<string[]> {
+  const groups = JSON.parse(await source.read("data/maps/map_groups.json")) as Record<string, string[]> & { group_order: string[] };
+  const names: string[] = [];
+  for (const group of groups.group_order) {
+    if (group === "gMapGroup_Link") continue;
+    for (const name of groups[group] ?? []) {
+      // SaffronCity_Connection: a Saffron murada que as rotas 5 a 8 mostram na divisa (só cenário)
+      if (/PokemonCenter_2F$|Unused|SaffronCity_Connection/.test(name)) continue;
+      const json = JSON.parse(await source.read("data/maps/" + name + "/map.json")) as { region_map_section?: string };
+      if (KANTO_SECTIONS.test(json.region_map_section ?? "")) names.push(name);
+    }
+  }
+  return names;
+}
 
 /** Gráficos de personagem que o bot desenha além dos NPCs dos mapas (o jogador). */
 const EXTRA_GRAPHICS = [
@@ -348,6 +270,7 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
 
   const maps: Record<string, OverworldMap> = {};
   const usedGraphics = new Set<string>(EXTRA_GRAPHICS);
+  const CAMPAIGN_MAPS = await campaignMaps(source);
   for (const name of CAMPAIGN_MAPS) {
     const json = JSON.parse(await source.read("data/maps/" + name + "/map.json"));
     const layout = layoutOf(json);
@@ -469,14 +392,26 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
     return match ? Number(match[1]) : undefined;
   };
   for (const map of Object.values(maps)) {
-    const names = new Set<string>();
-    for (const [label, commands] of Object.entries(compiled.scripts)) {
-      if (!label.startsWith(map.name + "_")) continue;
-      for (const [op, , , metatile] of commands) if (op === "setmetatile" && metatile) names.add(metatile);
-    }
-    if (!names.size) continue;
     const json = JSON.parse(await source.read("data/maps/" + map.name + "/map.json"));
     const layout = layoutOf(json);
+    // METATILE_SilphCo_Floor só vale nos mapas com o tileset SilphCo (as portas da Card Key são scripts comuns)
+    const tilesets = new Set(["General", String(layout.primary_tileset).replace(/^gTileset_/, ""), String(layout.secondary_tileset).replace(/^gTileset_/, "")]);
+    const names = new Set<string>();
+    const queue = [map.name + "_MapScripts", ...map.objects.map((object) => object.script), ...map.bgs.flatMap((bg) => (bg.script ? [bg.script] : [])), ...map.coords.map((coord) => coord.script)];
+    const seen = new Set<string>();
+    while (queue.length) {
+      const label = queue.pop()!;
+      if (seen.has(label)) continue;
+      seen.add(label);
+      for (const [op, ...args] of compiled.scripts[label] ?? []) {
+        const metatile = args[2];
+        if (op === "setmetatile" && metatile && tilesets.has(metatile.replace(/^METATILE_/, "").split("_")[0]!)) names.add(metatile);
+        for (const arg of args) if (compiled.scripts[arg]) queue.push(arg);
+      }
+      const next = compiled.next[label];
+      if (next) queue.push(next);
+    }
+    if (!names.size) continue;
     map.metatiles = {};
     for (const name of names) {
       const id = metatileId(name);

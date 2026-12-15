@@ -1,12 +1,12 @@
-import pLimit from "p-limit";
-import { blit, createImage, decodeRgba, encodePng, type RgbaImage } from "../modules/battle-render/image.js";
+import { createHash } from "node:crypto";
+import { blit, createImage, encodePng, type RgbaImage } from "../modules/battle-render/image.js";
 import { signOf, speakerOf } from "../modules/campaign/engine.js";
 import { image, roomBox, shortLabel, sprite } from "../modules/campaign/render.js";
 import { formatText, objectGfx, objectPosition, objectVisible, sceneObjects } from "../modules/campaign/script.js";
 import { newGame, type CampaignState, type Facing } from "../modules/campaign/state.js";
 import { caveLadder, mapLabel, type World, type WorldMap } from "../modules/campaign/world.js";
 import type { Catalog } from "./catalog.js";
-import { cutTiles, type TileSet } from "./tiles.js";
+import { lazyTiles, TILE_LEVELS, type TileSet } from "./tiles.js";
 import type { IconName } from "./icons.js";
 import { interaction, type Interaction } from "./interact.js";
 
@@ -54,7 +54,10 @@ export interface MapView {
   label: string;
   width: number;
   height: number;
-  png: Buffer;
+  /** Cômodos: a imagem inteira. A região só vai em blocos. */
+  png?: Buffer;
+  /** Versão da imagem na URL (a região não tem png: vem do conteúdo dos blocos). */
+  version?: string;
   /** A região inteira passa de 29 megapixels: o navegador recebe ela em blocos. */
   tiles?: TileSet;
   markers: Marker[];
@@ -89,6 +92,8 @@ interface Layer {
   dy: number;
   clip: { x: number; y: number; w: number; h: number };
   playable?: WorldMap;
+  /** Entrou no lugar de um mapa de conexão (CONNECTION_VIEWS): não espalha pelas conexões próprias. */
+  viaConnection?: boolean;
 }
 
 
@@ -96,14 +101,35 @@ function inside(layer: Layer, x: number, y: number): boolean {
   return x >= layer.dx + layer.clip.x && x < layer.dx + layer.clip.x + layer.clip.w && y >= layer.dy + layer.clip.y && y < layer.dy + layer.clip.y + layer.clip.h;
 }
 
+/**
+ * Mapas de conexão: as rotas 5 a 8 ligam numa Saffron só de cenário (SaffronCity_Connection, 48x40); a cidade de verdade
+ * (66x55) é a mesma coisa com uma borda de muro, deslocada em (10, 7).
+ */
+const CONNECTION_VIEWS: Record<string, { map: string; x: number; y: number }> = {
+  MAP_SAFFRON_CITY_CONNECTION: { map: "MAP_SAFFRON_CITY", x: 10, y: 7 },
+};
+
 /** Pallet Town e tudo ligado a ela por conexões; os vizinhos ainda não jogáveis entram só como uma faixa. */
 function regionLayers(world: World): Layer[] {
   const start = world.maps.MAP_PALLET_TOWN!;
   const layers: Layer[] = [{ id: start.id, map: start, dx: 0, dy: 0, clip: { x: 0, y: 0, w: start.width, h: start.height }, playable: start }];
   for (let index = 0; index < layers.length; index++) {
     const from = layers[index]!;
+    // a Saffron de verdade entra pela vista de conexão; as rotas em volta já vêm pelos outros lados
+    if (from.viaConnection) continue;
     for (const connection of from.playable?.connections ?? []) {
       if (layers.some((layer) => layer.id === connection.map)) continue;
+      const view = CONNECTION_VIEWS[connection.map];
+      const real = view && world.maps[view.map];
+      const scenery = world.scenery[connection.map];
+      if (view && real && scenery) {
+        if (layers.some((layer) => layer.id === real.id)) continue;
+        const a = from.playable!;
+        const dx = connection.direction === "left" ? from.dx - scenery.width : connection.direction === "right" ? from.dx + a.width : from.dx + connection.offset;
+        const dy = connection.direction === "up" ? from.dy - scenery.height : connection.direction === "down" ? from.dy + a.height : from.dy + connection.offset;
+        layers.push({ id: real.id, map: real, dx: dx - view.x, dy: dy - view.y, clip: { x: view.x, y: view.y, w: scenery.width, h: scenery.height }, playable: real, viaConnection: true });
+        continue;
+      }
       const playable = world.maps[connection.map];
       const other = playable ?? world.scenery[connection.map];
       if (!other) continue;
@@ -387,46 +413,68 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
   const width = (maxX - minX) * 16;
   const height = (maxY - minY) * 16;
 
-  const drawLayer = async (canvas: RgbaImage, layer: Layer, file: string) =>
-    blit(canvas, await image(file), (layer.dx + layer.clip.x - minX) * 16, (layer.dy + layer.clip.y - minY) * 16, { sx: layer.clip.x * 16, sy: layer.clip.y * 16, width: layer.clip.w * 16, height: layer.clip.h * 16 });
-
-  // fundo da região (borda e chão), igual para todo mundo: desenhado uma vez só e guardado comprimido (cru são mais
-  // de 100 MB, e o servidor tem pouca memória)
-  const outside: { x: number; y: number; sx: number; sy: number; above: string }[] = [];
-  const groundPng = await (async () => {
-    const ground = createImage(width, height);
-    for (let i = 3; i < ground.data.length; i += 4) ground.data[i] = 255;
-    for (let ty = minY; ty < maxY; ty++) {
-      for (let tx = minX; tx < maxX; tx++) {
-        if (layers.some((layer) => inside(layer, tx, ty))) continue;
-        // perto de um mapa, a borda dele (pedra na Route 22); longe de tudo, as árvores de Pallet
-        const closest = playable.reduce((best, layer) => {
+  const cols = maxX - minX;
+  const rows = maxY - minY;
+  // fora dos mapas, cada bloco de 16 px mostra a borda do mapa mais perto (pedra na Route 22); longe de tudo, as
+  // árvores de Pallet. -1 = dentro de um mapa.
+  const nearGrid = new Int16Array(cols * rows);
+  for (let ty = minY; ty < maxY; ty++) {
+    for (let tx = minX; tx < maxX; tx++) {
+      let near = -1;
+      if (!layers.some((layer) => inside(layer, tx, ty))) {
+        let best = { index: 0, distance: Infinity };
+        playable.forEach((layer, index) => {
           const cx = Math.max(layer.dx, Math.min(tx, layer.dx + layer.clip.w - 1));
           const cy = Math.max(layer.dy, Math.min(ty, layer.dy + layer.clip.h - 1));
           const distance = Math.abs(cx - tx) + Math.abs(cy - ty);
-          return distance < best.distance ? { layer, distance } : best;
-        }, { layer: playable[0]!, distance: Infinity });
-        const near = (closest.distance <= 4 ? closest.layer : playable[0]!).playable!;
-        const sx = (((tx % near.border.width) + near.border.width) % near.border.width) * 16;
-        const sy = (((ty % near.border.height) + near.border.height) % near.border.height) * 16;
-        blit(ground, await image(near.border.below), (tx - minX) * 16, (ty - minY) * 16, { sx, sy, width: 16, height: 16 });
-        outside.push({ x: (tx - minX) * 16, y: (ty - minY) * 16, sx, sy, above: near.border.above });
+          if (distance < best.distance) best = { index, distance };
+        });
+        near = best.distance <= 4 ? best.index : 0;
       }
+      nearGrid[(ty - minY) * cols + (tx - minX)] = near;
     }
-    for (const layer of layers) await drawLayer(ground, layer, layer.map.below);
-    return encodePng(ground);
-  })();
+  }
 
-  const drawRegion = async (state: CampaignState | undefined, female: boolean | undefined): Promise<Buffer> => encodePng(await paintRegion(state, female));
-  const paintRegion = async (state: CampaignState | undefined, female: boolean | undefined): Promise<RgbaImage> => {
-    const canvas = await decodeRgba(groundPng);
-    const actors = playable.flatMap((layer) =>
+  /** Pinta só a janela pedida da região (em pixels), com quem está nela: a imagem inteira tem mais de 170 MB crua. */
+  const paintWindow = async (actors: Actor[], left: number, top: number, w: number, h: number): Promise<RgbaImage> => {
+    const canvas = createImage(w, h);
+    for (let i = 3; i < canvas.data.length; i += 4) canvas.data[i] = 255;
+    const c0 = Math.floor(left / 16), c1 = Math.min(cols, Math.ceil((left + w) / 16));
+    const r0 = Math.floor(top / 16), r1 = Math.min(rows, Math.ceil((top + h) / 16));
+    const borders = async (which: "below" | "above") => {
+      for (let cy = r0; cy < r1; cy++) {
+        for (let cx = c0; cx < c1; cx++) {
+          const index = nearGrid[cy * cols + cx]!;
+          if (index < 0) continue;
+          const near = playable[index]!.playable!;
+          const tx = cx + minX, ty = cy + minY;
+          const sx = (((tx % near.border.width) + near.border.width) % near.border.width) * 16;
+          const sy = (((ty % near.border.height) + near.border.height) % near.border.height) * 16;
+          blit(canvas, await image(near.border[which]), cx * 16 - left, cy * 16 - top, { sx, sy, width: 16, height: 16 });
+        }
+      }
+    };
+    const visible = layers.filter((layer) => {
+      const x = (layer.dx + layer.clip.x - minX) * 16, y = (layer.dy + layer.clip.y - minY) * 16;
+      return x < left + w && x + layer.clip.w * 16 > left && y < top + h && y + layer.clip.h * 16 > top;
+    });
+    const drawLayer = async (layer: Layer, file: string) =>
+      blit(canvas, await image(file), (layer.dx + layer.clip.x - minX) * 16 - left, (layer.dy + layer.clip.y - minY) * 16 - top, { sx: layer.clip.x * 16, sy: layer.clip.y * 16, width: layer.clip.w * 16, height: layer.clip.h * 16 });
+    await borders("below");
+    for (const layer of visible) await drawLayer(layer, layer.map.below);
+    const near = actors.filter((actor) => actor.x * 16 + 32 > left && actor.x * 16 - 16 < left + w && actor.y * 16 + 16 > top && actor.y * 16 - 32 < top + h);
+    await drawActors(world, canvas, near, -left, -top);
+    for (const layer of visible) await drawLayer(layer, layer.map.above);
+    await borders("above");
+    return canvas;
+  };
+  const regionActors = (state: CampaignState | undefined, female: boolean | undefined): Actor[] =>
+    playable.flatMap((layer) =>
       actorsOf(world, layer.id, state ?? startState(layer.id), state ? female : undefined).map((actor) => ({ ...actor, x: actor.x + layer.dx - minX, y: actor.y + layer.dy - minY })),
     );
-    await drawActors(world, canvas, actors, 0, 0);
-    for (const layer of layers) await drawLayer(canvas, layer, layer.map.above);
-    for (const tile of outside) blit(canvas, await image(tile.above), tile.x, tile.y, { sx: tile.sx, sy: tile.sy, width: 16, height: 16 });
-    return canvas;
+  const regionTilesFor = (state: CampaignState | undefined, female: boolean | undefined, keep?: number): TileSet => {
+    const actors = regionActors(state, female);
+    return lazyTiles(width, height, (left, top, w, h) => paintWindow(actors, left, top, w, h), keep);
   };
 
   const drawRoom = async (mapId: string, state: CampaignState | undefined, female: boolean | undefined): Promise<Buffer | undefined> => {
@@ -446,12 +494,15 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
     const box = { x: (layer.dx + layer.clip.x - minX) * 16, y: (layer.dy + layer.clip.y - minY) * 16, w: layer.clip.w * 16, h: layer.clip.h * 16 };
     return layer.playable ? areaFor(catalog, layer.playable, box, placed) : { map: layer.id, label: mapLabel(layer.id), ...box, soon: true, encounters: [], places: [] };
   });
-  const oneAtATime = pLimit(1);
-  let regionCanvas: RgbaImage | undefined = await paintRegion(undefined, undefined);
-  const regionPng = await encodePng(regionCanvas);
-  const regionTiles = await cutTiles(regionCanvas);
-  regionCanvas = undefined;
-  const views: MapView[] = [{ id: REGION, label: "Kanto: de Pallet Town a Vermilion City", width, height, png: regionPng, tiles: regionTiles, markers: regionMarkers, areas: regionAreas }];
+  const regionTiles = regionTilesFor(undefined, undefined, 2000);
+  // os blocos mais afastados já ficam prontos (são poucos e são os primeiros que o navegador pede)
+  // a versão na URL dos blocos (guardados por um ano no navegador) vem do conteúdo desses blocos
+  const hash = createHash("sha1").update(width + "x" + height);
+  for (let level = TILE_LEVELS - 1; level >= TILE_LEVELS - 2; level--) {
+    const { w, h } = regionTiles.levels[level]!;
+    for (let y = 0; y * regionTiles.size < h; y++) for (let x = 0; x * regionTiles.size < w; x++) hash.update((await regionTiles.tile(level, x, y)) ?? "");
+  }
+  const views: MapView[] = [{ id: REGION, label: "Kanto", width, height, version: hash.digest("hex").slice(0, 10), tiles: regionTiles, markers: regionMarkers, areas: regionAreas }];
   for (const { map, box } of interiors.values()) {
     views.push({
       id: map.id,
@@ -467,8 +518,7 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
   return {
     views,
     place: locate,
-    render: (viewId, state, female) => (viewId === REGION ? drawRegion(state, female) : drawRoom(viewId, state, female)),
-    // um mapa pessoal por vez: cada um usa uns 120 MB enquanto é desenhado
-    renderTiles: (state, female) => oneAtATime(async () => cutTiles(await paintRegion(state, female))),
+    render: (viewId, state, female) => (viewId === REGION ? Promise.resolve(undefined) : drawRoom(viewId, state, female)),
+    renderTiles: async (state, female) => regionTilesFor(state, female, 300),
   };
 }
