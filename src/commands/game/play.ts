@@ -6,7 +6,7 @@ import { busyOf } from "../../core/interactions/busy.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
 import { battleCard, cardOptions, currentBattleView, expireIfIdle, scheduleStillSwap, startBattle } from "../../modules/battle/BattleService.js";
 import { startNpcBattle, trainerCatalog } from "../../modules/battle/npcBattle.js";
-import { arrive, mapEntry, resumeScript, settle, stepMs, walk, whiteOut } from "../../modules/campaign/engine.js";
+import { arrive, mapEntry, resumeScript, settle, travelMs, walk, whiteOut } from "../../modules/campaign/engine.js";
 import { answerScript, snapshot, startScript } from "../../modules/campaign/script.js";
 import { buildScreen, frameGroup, itemNameOf, openSession, PC_ITEM_MAX, PC_ITEM_SLOTS, pcItems, PREFIX, saveSession, visibleRoutes, withCampaignLock, type PcScreenName, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
 import { needsForget, teachTutorMove, tutorCheck } from "../../modules/campaign/tutor.js";
@@ -148,7 +148,7 @@ async function handleGo(session: Session, interaction: StringSelectMenuInteracti
     await present(session, interaction, result.soon ? { notice: "🚧 **" + result.soon + "** chega em breve!" } : {});
     return;
   }
-  const delay = walked.steps * stepMs(map, session.state);
+  const delay = travelMs(walked.steps, map, session.state);
   const { map: _map, text: _text, ...rest } = scene;
   session.state.travel = { until: Date.now() + delay, label: destination.key.startsWith("e:") ? walked.label.replace(/^Andar/, "Andando") : "Indo até **" + walked.label.replace(/^(Falar com |Ver: |Entrar: |Ir para |Sair para )/, "") + "**", arrival: walked.arrival, scene: { map: scene.map, ...rest } };
   await saveSession(session);

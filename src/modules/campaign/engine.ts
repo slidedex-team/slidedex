@@ -29,11 +29,19 @@ const JUMPS: Record<string, Facing> = { MB_JUMP_SOUTH: "down", MB_JUMP_NORTH: "u
 
 /** Tempo de cada passo: rota a pé leva mais que andar dentro de casa (com os Running Shoes, metade fora de casa). */
 export function stepMs(map: WorldMap, state?: CampaignState): number {
-  if (map.type === "MAP_TYPE_INDOOR") return 400;
-  const base = map.type === "MAP_TYPE_ROUTE" ? 1000 : 700;
+  if (map.type === "MAP_TYPE_INDOOR") return 200;
+  const base = map.type === "MAP_TYPE_ROUTE" ? 400 : 300;
   // de Bicycle ao ar livre é mais rápido que correndo (em cavernas e túneis o jogador segue a pé)
   if (state && hasFlag(state, "FLAG_GOT_BICYCLE") && map.type !== "MAP_TYPE_UNDERGROUND") return base / 4;
   return state && hasFlag(state, "FLAG_SYS_B_DASH") ? base / 2 : base;
+}
+
+/** Nenhuma caminhada passa disso, por mais longa que seja a rota. */
+export const MAX_TRAVEL_MS = 15_000;
+
+/** Quanto tempo a caminhada leva até o destino. */
+export function travelMs(steps: number, map: WorldMap, state?: CampaignState): number {
+  return Math.min(steps * stepMs(map, state), MAX_TRAVEL_MS);
 }
 
 /** Para onde o treinador olha (os que giram olham para todo lado). */

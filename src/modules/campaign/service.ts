@@ -16,7 +16,7 @@ import { gainExperience } from "../../domain/pokemon/experience.js";
 import { healed, maxPp, PARTY_SIZE } from "../trainers/TrainerService.js";
 import { RIVAL_NAME } from "../battle/npcBattle.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
-import { mapEntry, menuRoutes, settle, stepMs, type Route } from "./engine.js";
+import { mapEntry, menuRoutes, settle, travelMs, type Route } from "./engine.js";
 import { cameraFor, composeOverworld, onScreen, renderOverworld, shortLabel, type MapLabel } from "./render.js";
 import { isHmMove } from "../../domain/evolution/index.js";
 import { formatText, moveId, snapshot, type ScriptHost } from "./script.js";
@@ -498,7 +498,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
     return v2(card, files);
   }
   const routes = idleRoutes ?? (await visibleRoutes(session));
-  const ms = stepMs(session.host.world.maps[state.map]!, state);
+  const here = session.host.world.maps[state.map]!;
   if (routes.length) {
     card.addActionRowComponents(
       row(
@@ -509,7 +509,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
             routes.map((route) => ({
               label: route.destination.label.slice(0, 100),
               value: route.destination.key.slice(0, 100),
-              description: route.destination.soon ? "Em breve" : route.steps === 0 ? "Aqui do lado" : route.steps + (route.steps === 1 ? " passo" : " passos") + " · ~" + Math.max(1, Math.round((route.steps * ms) / 1000)) + " s",
+              description: route.destination.soon ? "Em breve" : route.steps === 0 ? "Aqui do lado" : route.steps + (route.steps === 1 ? " passo" : " passos") + " · ~" + Math.max(1, Math.round(travelMs(route.steps, here, state) / 1000)) + " s",
               ...(componentEmoji(resolveEmoji(container, route.destination.emoji, "🔴")) ? { emoji: componentEmoji(resolveEmoji(container, route.destination.emoji, "🔴"))! } : {}),
             })),
           ),
