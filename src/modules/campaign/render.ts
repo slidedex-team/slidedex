@@ -140,7 +140,8 @@ export interface MapLabel {
 }
 
 const LABEL_TEXT_SCALE = 2;
-const LABEL_ALPHA = 0.6;
+const LABEL_ALPHA = 0.45;
+const NO_SHADOW: [number, number, number] = [1, 2, 3];
 
 /** Etiquetas com fundo preto meio transparente e texto branco (fonte pequena do jogo), sem uma cobrir a outra. */
 async function drawMapLabels(target: RgbaImage, labels: MapLabel[], camera: Camera, scale: number, player: { x: number; y: number }): Promise<void> {
@@ -159,10 +160,12 @@ async function drawMapLabels(target: RgbaImage, labels: MapLabel[], camera: Came
     const textWidth = measureText(tokens, fonts.faces, "small");
     if (!textWidth) continue;
     const glyphs = createImage(textWidth + 1, face.maxLetterHeight + 2);
-    drawText(glyphs, tokens, { fonts: fonts.faces, font: "small", x: 0, y: 0, colors: { fg: [255, 255, 255], shadow: [255, 255, 255], bg: null } });
+    drawText(glyphs, tokens, { fonts: fonts.faces, font: "small", x: 0, y: 0, colors: { fg: [255, 255, 255], shadow: NO_SHADOW, bg: null } });
+    // só o traço do texto, sem a sombra da fonte (fica mais leve)
+    for (let i = 0; i < glyphs.data.length; i += 4) if (glyphs.data[i] === NO_SHADOW[0] && glyphs.data[i + 1] === NO_SHADOW[1] && glyphs.data[i + 2] === NO_SHADOW[2]) glyphs.data[i + 3] = 0;
     const text = upscale(cropToInk(glyphs), LABEL_TEXT_SCALE);
-    const width = text.width + 8;
-    const height = text.height + 6;
+    const width = text.width + 6;
+    const height = text.height + 4;
     const centerX = (label.x * 16 + 8 - camera.originX) * scale;
     const top = (label.y * 16 - (label.tall ? 11 : 1) - camera.originY) * scale - height;
     const below = (label.y * 16 + 16 - camera.originY) * scale + 2;
@@ -172,7 +175,7 @@ async function drawMapLabels(target: RgbaImage, labels: MapLabel[], camera: Came
     if (!box) continue;
     placed.push(box);
     shade(target, box);
-    blit(target, text, box.x + 4, box.y + 3);
+    blit(target, text, box.x + 3, box.y + 2);
   }
 }
 
