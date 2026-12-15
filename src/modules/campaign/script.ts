@@ -1475,8 +1475,8 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       setFlag(state, "FLAG_SYS_NATIONAL_DEX");
       return "next";
     case "HasEnoughMonsForDoubleBattle":
-      // PLAYER_HAS_TWO_USABLE_MONS = 0
-      result((await canBattleDouble(host)) ? 0 : 1);
+      // PLAYER_HAS_TWO_USABLE_MONS = 0, em gSpecialVar_Result (o script chama com special, sem specialvar)
+      state.vars[resultVar ?? "VAR_RESULT"] = (await canBattleDouble(host)) ? 0 : 1;
       return "next";
     case "IsBadEggInParty":
     case "DoesPartyHaveEnigmaBerry":
@@ -1989,11 +1989,11 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
     case "TryTradeLinkup":
       // o cabo do Cable Club: o jogador escolhe no Discord com quem trocar
       return pause(host, run, { kind: "link", mode: "trade" });
-    case "TryBattleLinkup":
-      if (collectText) pushText(host, "O Colosseum ainda está sendo preparado para batalhas entre jogadores. Volte em breve!");
-      // LINKUP_FAILED
-      state.vars.VAR_RESULT = 5;
-      return "next";
+    case "TryBattleLinkup": {
+      // VAR_0x8004: USING_SINGLE_BATTLE (1), USING_DOUBLE_BATTLE (2), USING_MULTI_BATTLE (5)
+      const mode = state.vars.VAR_0x8004 ?? 1;
+      return pause(host, run, { kind: "link", mode: "battle", format: mode === 5 ? "multi" : mode === 2 ? "double" : "single" });
+    }
     case "CallTrainerTowerFunc":
       return trainerTowerFunc(host, run, collectText);
     case "IsPlayerNotInTrainerTowerLobby":

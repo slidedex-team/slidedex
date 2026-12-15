@@ -8,6 +8,9 @@ import { roamerAfterBattle } from "../../modules/campaign/roamer.js";
 import { battleCard, cardOptions, currentBattleView, expireIfIdle, scheduleStillSwap, startBattle } from "../../modules/battle/BattleService.js";
 import { startNpcBattle, startTowerBattle, trainerCatalog } from "../../modules/battle/npcBattle.js";
 import { openTradeInvite } from "../trade/trade.js";
+import { createLobby, lobbyCard } from "../../modules/multibattle/MultiBattleService.js";
+import type { ScriptPause } from "../../modules/campaign/state.js";
+import type { UserSelectMenuInteraction } from "discord.js";
 import { towerBattle } from "../../modules/campaign/trainerTower.js";
 import { arrive, finishCredits, finishHallOfFame, mapEntry, resumeScript, safariOutOfBallsMidBattle, settle, travelMs, walk, whiteOut } from "../../modules/campaign/engine.js";
 import { answerScript, hasFlag, SAFARI_FLAG, snapshot, startScript } from "../../modules/campaign/script.js";
@@ -36,6 +39,37 @@ const money = (value: number) => "₽" + value.toLocaleString("pt-BR");
 type Respond = (payload: V2Payload) => Promise<unknown>;
 
 /** A caminhada terminou: aplica a chegada (cena, porta, encontro). */
+/**
+ * TryBattleLinkup: o Colosseum abre a sala da batalha no canal com o adversário escolhido (na multi, o parceiro e
+ * depois os 2 adversários). Quando todos confirmam, a batalha começa lá; o script termina na porta, como na troca.
+ */
+async function linkBattle(session: Session, interaction: UserSelectMenuInteraction, pause: Extract<ScriptPause, { kind: "link"; mode: "battle" }>): Promise<void> {
+  const { container, state, userId } = session;
+  const picked = [...interaction.users.values()];
+  if (!picked.length) return present(session, interaction);
+  if (picked.some((user) => user.bot || user.id === userId || user.id === pause.partner)) return present(session, interaction, { notice: "⚠️ Escolha outros treinadores (nem você, nem bots, nem quem já está no seu time)." });
+  if (pause.format === "multi" && !pause.partner) {
+    state.script!.pause = { ...pause, partner: picked[0]!.id };
+    return present(session, interaction);
+  }
+  const ids = pause.format === "multi" ? [pause.partner!, ...picked.map((user) => user.id)] : [picked[0]!.id];
+  const players = [{ userId, name: session.playerName }];
+  for (const id of ids) {
+    const member = interaction.guild?.members.cache.get(id) ?? (await interaction.guild?.members.fetch(id).catch(() => undefined));
+    players.push({ userId: id, name: member?.displayName ?? interaction.users.get(id)?.displayName ?? "Treinador" });
+  }
+  const created = await createLobby(container, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, versionGroup: "firered-leafgreen", players, format: pause.format });
+  if ("error" in created) return present(session, interaction, { notice: "⚠️ " + created.error });
+  state.script = undefined;
+  state.frames = [snapshot(session.host, "Pode entrar.\nA sala da batalha está no canal: quando todos estiverem prontos, ela começa lá.")];
+  await present(session, interaction);
+  const sent = await interaction.followUp({ ...lobbyCard(container, created.row), allowedMentions: { users: ids } }).catch((error: unknown) => {
+    container.logger?.warn("Sala do Colosseum falhou", error);
+    return undefined;
+  });
+  if (sent) await container.teamBattles.save({ ...created.row, messageId: sent.id });
+}
+
 async function finishTravel(session: Session): Promise<{ encounter?: { species: number; level: number }; notice?: string }> {
   const travel = session.state.travel;
   if (!travel) return {};
@@ -364,6 +398,7 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         // TryTradeLinkup: o outro treinador escolhido abre o convite de troca no canal e o script termina na porta
         const pause = state.script?.pause;
         if (pause?.kind !== "link" || !interaction.isUserSelectMenu()) return present(session, interaction);
+        if (pause.mode === "battle") return linkBattle(session, interaction, pause);
         const target = interaction.users.first();
         if (!target) return present(session, interaction);
         const member = interaction.guild?.members.cache.get(target.id) ?? (await interaction.guild?.members.fetch(target.id).catch(() => undefined));

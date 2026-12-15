@@ -123,6 +123,31 @@ export function doubleScenePosition(battler: BattlerId, perspectiveSide: Side = 
   return perspectiveSide === "player" ? battler : SWAPPED[battler];
 }
 
+/** Batalha simples entre treinadores (Colosseum): o lado de quem vê embaixo, de costas, e o outro de frente. */
+export function singleSceneFromTrainerView(view: TrainerBattleView, options: DoubleViewSceneOptions): BattleScene {
+  const perspective = options.perspectiveSide ?? "player";
+  const own: BattlerId = perspective === "player" ? "player" : "foe";
+  const other: BattlerId = perspective === "player" ? "foe" : "player";
+  const mine = view.positions[own];
+  const theirs = view.positions[other];
+  let textbox: SceneTextbox | undefined;
+  if (options.textbox?.mode === "moves" && "position" in options.textbox) {
+    const battler = view.positions[options.textbox.position];
+    textbox = { mode: "moves", cursor: options.textbox.cursor, moves: battler ? sceneMoves(options.data, battler) : [] };
+  } else {
+    textbox = options.textbox as SceneTextbox | undefined;
+  }
+  return {
+    versionGroup: battleRenderVersionGroup(options.versionGroup),
+    environment: options.environment,
+    player: mine ? sceneMon(mine) : null,
+    foe: theirs ? sceneMon(theirs) : null,
+    wild: false,
+    textbox,
+    gameCase: options.gameCase,
+  };
+}
+
 export function doubleSceneFromTrainerView(view: TrainerBattleView, options: DoubleViewSceneOptions): DoubleBattleScene {
   const perspective = options.perspectiveSide ?? "player";
   const mons: DoubleBattleScene["mons"] = {};

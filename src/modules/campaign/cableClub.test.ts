@@ -4,6 +4,7 @@ import { mapEntry, settle } from "./engine.js";
 import { answerScript, startScript, type ScriptHost } from "./script.js";
 import { newGame } from "./state.js";
 import { loadWorld } from "./world.js";
+import { linkStep } from "./service.js";
 
 const world = loadWorld();
 
@@ -62,7 +63,7 @@ test("Cable Club: Trade Center pede com quem trocar; cancelar faz a atendente se
   assert.match(texts(player), /Volte sempre/);
 });
 
-test("Cable Club: com um Pokémon só não dá para trocar, e o Colosseum ainda não abre", async () => {
+test("Cable Club: com um Pokémon só não dá para trocar; o Colosseum pede o adversário de cada modo", async () => {
   const alone = host(1);
   await atCounter(alone);
   await startScript(alone, "Common_EventScript_DirectCornerAttendant", mapEntry);
@@ -76,10 +77,39 @@ test("Cable Club: com um Pokémon só não dá para trocar, e o Colosseum ainda 
   await answerScript(player, 1, mapEntry);
   const modes = player.state.script?.pause;
   assert.deepEqual(modes?.kind === "choice" && modes.options, ["Batalha Simples", "Batalha Dupla", "Batalha Multi", "Informações", "Sair"]);
-  player.state.frames = [];
   await answerScript(player, 0, mapEntry);
+  assert.deepEqual(player.state.script?.pause, { kind: "link", mode: "battle", format: "single" });
+  // B: LINKUP_FAILED e a atendente se despede
+  player.state.frames = [];
+  await answerScript(player, 5, mapEntry);
   assert.equal(player.state.script, undefined);
-  assert.match(texts(player), /Colosseum ainda está sendo preparado/);
+  assert.match(texts(player), /Volte sempre/);
+
+  for (const [choice, format] of [[1, "double"], [2, "multi"]] as const) {
+    const other = host();
+    await atCounter(other);
+    await startScript(other, "Common_EventScript_DirectCornerAttendant", mapEntry);
+    await answerScript(other, 1, mapEntry);
+    await answerScript(other, choice, mapEntry);
+    assert.deepEqual(other.state.script?.pause, { kind: "link", mode: "battle", format });
+  }
+
+  // CableClub_Text_NeedTwoMonsForDoubleBattle
+  const solo = host(1);
+  await atCounter(solo);
+  await startScript(solo, "Common_EventScript_DirectCornerAttendant", mapEntry);
+  await answerScript(solo, 1, mapEntry);
+  await answerScript(solo, 1, mapEntry);
+  assert.notEqual(solo.state.script?.pause?.kind, "link");
+});
+
+test("Cable Club: o select do Colosseum pede o adversário, ou o parceiro e depois os 2 adversários", () => {
+  assert.equal(linkStep({ kind: "link", mode: "trade" }).count, 1);
+  assert.match(linkStep({ kind: "link", mode: "battle", format: "double" }).prompt, /Batalha Dupla/);
+  assert.match(linkStep({ kind: "link", mode: "battle", format: "multi" }).placeholder, /parceiro/);
+  const second = linkStep({ kind: "link", mode: "battle", format: "multi", partner: "42" });
+  assert.equal(second.count, 2);
+  assert.match(second.prompt, /<@42>/);
 });
 
 test("Cable Club: depois da Pokédex, a Teala mostra o andar na primeira visita", async () => {

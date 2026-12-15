@@ -98,6 +98,8 @@ export interface TeamBattlePlayer {
   picks: number[];
   /** Espécies dos escolhidos (só para mostrar na sala). */
   species?: number[];
+  /** Colosseum com 2 jogadores: batalha simples ou dupla (com 4 é sempre multi). */
+  format?: "single" | "double";
 }
 
 // Batalha multi (2v2) entre jogadores: sala de espera (lobby) e depois o estado do TrainerBattle.

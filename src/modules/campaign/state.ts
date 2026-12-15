@@ -75,6 +75,8 @@ export type ScriptPause =
   | { kind: "mart"; items: string[] }
   /** TryTradeLinkup: o Cable Club espera o jogador escolher o outro treinador. */
   | { kind: "link"; mode: "trade" }
+  /** TryBattleLinkup: no Colosseum, o adversário (ou, na multi, o parceiro e depois os 2 adversários). */
+  | { kind: "link"; mode: "battle"; format: "single" | "double" | "multi"; partner?: string }
   | {
       kind: "nickname";
       pokemonId: number;

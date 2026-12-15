@@ -482,6 +482,17 @@ export function resolveEmoji(container: Container, spec: string, fallback = "▫
   return spec;
 }
 
+/** O que o Cable Club pede no select de treinadores: com quem trocar, o adversário ou (multi) o parceiro e os 2 adversários. */
+export function linkStep(pause: Extract<ScriptPause, { kind: "link" }>): { prompt: string; placeholder: string; count: number } {
+  if (pause.mode === "trade") return { prompt: "🔌 Com quem você quer trocar? Escolha o outro treinador; o convite da troca aparece no canal para ele aceitar.", placeholder: "Escolha o treinador…", count: 1 };
+  if (pause.format !== "multi") {
+    const label = pause.format === "double" ? "Batalha Dupla" : "Batalha Simples";
+    return { prompt: "⚔️ " + label + " no Colosseum: escolha o adversário. O convite aparece no canal para ele aceitar.", placeholder: "Escolha o adversário…", count: 1 };
+  }
+  if (!pause.partner) return { prompt: "⚔️ Batalha Multi no Colosseum (2 contra 2): primeiro escolha o seu parceiro.", placeholder: "Escolha o parceiro…", count: 1 };
+  return { prompt: "⚔️ Batalha Multi com <@" + pause.partner + ">: agora escolha os 2 adversários.", placeholder: "Escolha os 2 adversários…", count: 2 };
+}
+
 /** Nomes que aparecem como "Nome: fala" nos textos do jogo. */
 const TAGGED: Record<string, { name: string; emoji: string }> = {
   Oak: { name: "Prof. Oak", emoji: npcEmoji("OBJ_EVENT_GFX_PROF_OAK", "👴") },
@@ -842,12 +853,14 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
       case "mart":
         await martControls(session, card, pause.items, trainer.money, options.mart);
         break;
-      case "link":
-        // o cabo do Game Link: em vez do outro Game Boy, o outro treinador do servidor
-        card.addTextDisplayComponents(text("🔌 Com quem você quer trocar? Escolha o outro treinador; o convite da troca aparece no canal para ele aceitar."));
-        card.addActionRowComponents(row(new UserSelectMenuBuilder().setCustomId(customId(PREFIX, userId, "link")).setPlaceholder("Escolha o treinador…").setMinValues(1).setMaxValues(1)));
+      case "link": {
+        // o cabo do Game Link: em vez do outro Game Boy, os outros treinadores do servidor
+        const step = linkStep(pause);
+        card.addTextDisplayComponents(text(step.prompt));
+        card.addActionRowComponents(row(new UserSelectMenuBuilder().setCustomId(customId(PREFIX, userId, "link")).setPlaceholder(step.placeholder).setMinValues(step.count).setMaxValues(step.count)));
         card.addActionRowComponents(row(button(userId, "Cancelar", ["linkcancel"], ButtonStyle.Danger)));
         break;
+      }
       case "pc":
         await pcControls(session, card, options.pc);
         break;
