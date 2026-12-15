@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 import sharp from "sharp";
 import { Collection } from "discord.js";
-import { busyImage, trackBusy } from "./busy.js";
+import { busyImage, busyOnReply, trackBusy } from "./busy.js";
 import type { ComponentInteraction } from "./types.js";
 
 const png = await sharp({ create: { width: 60, height: 40, channels: 4, background: "#3a7" } }).png().toBuffer();
@@ -57,9 +57,9 @@ test("ampulheta: resposta rápida não mostra nada", async () => {
 
 test("ampulheta: handler lento mostra a imagem de espera e a tela nova chega depois dela", async () => {
   const { interaction, calls } = fakeInteraction();
-  const busy = trackBusy(interaction, 10, download);
+  const busy = trackBusy(interaction, 60_000, download);
   await interaction.deferUpdate();
-  await sleep(40);
+  assert.equal(await busy.now(), true);
   await interaction.editReply({ components: [] });
   await busy.finish();
   assert.deepEqual(calls.map((call) => call.kind), ["deferUpdate", "editReply", "editReply"]);
@@ -67,10 +67,36 @@ test("ampulheta: handler lento mostra a imagem de espera e a tela nova chega dep
   assert.deepEqual(calls[1]!.urls, ["attachment://carregando-batalha.png"]);
 });
 
+test("ampulheta: a mídia vai só com a url nova (sem o id e o tamanho do anexo antigo) e edição recusada não trava", async () => {
+  const { interaction, calls } = fakeInteraction();
+  const card = (interaction.message.components[0] as unknown as { toJSON(): { components: { items?: { media: Record<string, unknown> }[] }[] } }).toJSON();
+  card.components[0]!.items![0]!.media = { url: "https://cdn.test/attachments/9/1/batalha.png?ex=2", proxy_url: "https://media.test/x", width: 60, height: 40, attachment_id: "1" };
+  const sent: unknown[] = [];
+  const original = interaction.editReply.bind(interaction);
+  (interaction as unknown as { editReply(payload: unknown): Promise<unknown> }).editReply = async (payload: unknown) => {
+    sent.push(payload);
+    return original(payload as never);
+  };
+  await interaction.deferUpdate();
+  const busy = trackBusy(interaction, 60_000, download);
+  assert.equal(await busy.now(), true);
+  assert.deepEqual(JSON.parse(JSON.stringify((sent[0] as { components: { components: { items?: { media: unknown }[] }[] }[] }).components[0]!.components[0]!.items![0]!.media)), { url: "attachment://carregando-batalha.png" });
+  assert.equal(calls.length, 2);
+
+  const broken = fakeInteraction();
+  const errors: unknown[] = [];
+  (broken.interaction as unknown as { update(): Promise<unknown> }).update = async () => {
+    throw new Error("Invalid Form Body");
+  };
+  const failing = trackBusy(broken.interaction, 60_000, download, (error) => errors.push(error));
+  assert.equal(await failing.now(), false);
+  assert.equal(errors.length, 1);
+});
+
 test("ampulheta: sem resposta no fim (ou resposta em mensagem nova), a imagem original volta", async () => {
   const { interaction, calls } = fakeInteraction();
-  const busy = trackBusy(interaction, 5, download);
-  await sleep(30);
+  const busy = trackBusy(interaction, 60_000, download);
+  assert.equal(await busy.now(), true);
   await interaction.reply({ components: [] });
   await busy.finish();
   assert.deepEqual(calls.map((call) => call.kind), ["update", "followUp", "editReply"]);
@@ -91,4 +117,16 @@ test("ampulheta: mensagem sem imagem fica como está", async () => {
   await sleep(20);
   await busy.finish();
   assert.deepEqual(calls, []);
+});
+
+test("ampulheta na chegada da caminhada: usa a imagem que está na mensagem agora", async () => {
+  const { interaction, calls } = fakeInteraction();
+  const current = { ...interaction.message };
+  (interaction as unknown as { fetchReply(): Promise<unknown> }).fetchReply = async () => current;
+  assert.equal(await busyOnReply(interaction, download), true);
+  assert.deepEqual(calls.map((call) => call.kind), ["editReply"]);
+  assert.deepEqual(calls[0]!.files, ["carregando-batalha.png"]);
+  const empty = fakeInteraction(false);
+  (empty.interaction as unknown as { fetchReply(): Promise<unknown> }).fetchReply = async () => empty.interaction.message;
+  assert.equal(await busyOnReply(empty.interaction, download), false);
 });

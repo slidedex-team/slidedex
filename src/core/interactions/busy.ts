@@ -16,8 +16,9 @@ function rewrite(component: RawComponent, from: string, to: string, disable: boo
   if (disable && INTERACTIVE_TYPES.has(copy.type)) copy.disabled = true;
   if (copy.components) copy.components = copy.components.map((child) => rewrite(child, from, to, disable));
   if (copy.accessory) copy.accessory = rewrite(copy.accessory, from, to, disable);
-  if (copy.items) copy.items = copy.items.map((item) => (item.media?.url && sameFile(item.media.url, from) ? { ...item, media: { ...item.media, url: to } } : item));
-  if (copy.media?.url && sameFile(copy.media.url, from)) copy.media = { ...copy.media, url: to };
+  // a mídia recebida traz o id, o tamanho e o proxy do anexo antigo; mandar isso de volta com outro arquivo é recusado
+  if (copy.items) copy.items = copy.items.map((item) => (item.media?.url && sameFile(item.media.url, from) ? { ...item, media: { url: to } } : item));
+  if (copy.media?.url && sameFile(copy.media.url, from)) copy.media = { url: to };
   return copy;
 }
 
@@ -56,9 +57,10 @@ interface Target {
   data: Buffer;
 }
 
-/** A imagem da mensagem do botão (a primeira que aparece numa galeria ou miniatura). */
-function targetAttachment(interaction: ComponentInteraction): Attachment | undefined {
-  const message = interaction.message;
+type ImageMessage = { attachments: { find(fn: (attachment: Attachment) => boolean): Attachment | undefined; values(): IterableIterator<Attachment> }; components: { toJSON(): unknown }[] };
+
+/** A imagem da mensagem (a primeira que aparece numa galeria ou miniatura). */
+function targetAttachment(message: ImageMessage): Attachment | undefined {
   const json = JSON.stringify(message.components.map((component) => component.toJSON()));
   return message.attachments.find((attachment) => IMAGE.test(attachment.name) && json.includes(attachment.name));
 }
@@ -79,8 +81,13 @@ export interface BusyController {
  * botões ficam desativados, até a próxima tela chegar. As respostas do handler esperam essa edição terminar, para a
  * tela de espera nunca chegar depois da tela nova.
  */
-export function trackBusy(interaction: ComponentInteraction, delayMs = BUSY_MS, download: (url: string) => Promise<Buffer> = fetchBuffer): BusyController {
-  const attachment = targetAttachment(interaction);
+export function trackBusy(
+  interaction: ComponentInteraction,
+  delayMs = BUSY_MS,
+  download: (url: string) => Promise<Buffer> = fetchBuffer,
+  onError: (error: unknown) => void = () => undefined,
+): BusyController {
+  const attachment = targetAttachment(interaction.message);
   let final = false;
   let shown: Promise<unknown> | null = null;
   let target: Promise<Target | undefined> | undefined;
@@ -104,9 +111,15 @@ export function trackBusy(interaction: ComponentInteraction, delayMs = BUSY_MS, 
     const png = await busyImage(loaded.data).catch(() => undefined);
     if (!png || final || shown) return Boolean(shown);
     const components = interaction.message.components.map((component) => rewrite(component.toJSON() as RawComponent, loaded.attachment.name, "attachment://" + name, true));
-    shown = send({ components, files: [new AttachmentBuilder(png, { name })], attachments: others() }).catch(() => undefined);
+    let failed = false;
+    shown = send({ components, files: [new AttachmentBuilder(png, { name })], attachments: others() }).catch((error: unknown) => {
+      failed = true;
+      onError(error);
+    });
     await shown;
-    return true;
+    // a edição foi recusada: segue sem a ampulheta (quem chamou pode mostrar o aviso de texto)
+    if (failed) shown = null;
+    return !failed;
   };
   const restore = async (): Promise<boolean> => {
     if (!shown) return false;
@@ -115,7 +128,7 @@ export function trackBusy(interaction: ComponentInteraction, delayMs = BUSY_MS, 
     if (!loaded) return false;
     const { name } = loaded.attachment;
     const components = interaction.message.components.map((component) => rewrite(component.toJSON() as RawComponent, name, "attachment://" + name, false));
-    await original.editReply({ components, files: [new AttachmentBuilder(loaded.data, { name })], attachments: others() } as never).catch(() => undefined);
+    await original.editReply({ components, files: [new AttachmentBuilder(loaded.data, { name })], attachments: others() } as never).catch(onError);
     shown = null;
     return true;
   };
@@ -164,6 +177,22 @@ export function trackBusy(interaction: ComponentInteraction, delayMs = BUSY_MS, 
   };
   controllers.set(interaction, controller);
   return controller;
+}
+
+/**
+ * Para trocas de tela que não vêm de um clique (a chegada da caminhada): escurece com a ampulheta a imagem que está
+ * na mensagem agora. Responde se mostrou.
+ */
+export async function busyOnReply(interaction: ComponentInteraction, download: (url: string) => Promise<Buffer> = fetchBuffer): Promise<boolean> {
+  const message = (await interaction.fetchReply().catch(() => undefined)) as unknown as ImageMessage | undefined;
+  const attachment = message && targetAttachment(message);
+  if (!message || !attachment) return false;
+  const png = await busyImage(await download(attachment.url));
+  const name = "carregando-" + attachment.name.replace(IMAGE, "") + ".png";
+  const components = message.components.map((component) => rewrite(component.toJSON() as RawComponent, attachment.name, "attachment://" + name, true));
+  const others = [...message.attachments.values()].filter((other) => other.id !== attachment.id);
+  await interaction.editReply({ components, files: [new AttachmentBuilder(png, { name })], attachments: others } as never);
+  return true;
 }
 
 export function busyOf(interaction: ComponentInteraction): BusyController | undefined {

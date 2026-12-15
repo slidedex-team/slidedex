@@ -16,7 +16,7 @@ export default defineEvent({
       ? () => undefined
       : autoAcknowledge(interaction, () => client.container.logger.warn(`Botão ${prefix} demorou mais de 2 s para responder; resposta reservada automaticamente`));
     // tela com imagem: se a próxima demorar, a imagem atual escurece com a ampulheta
-    const busy = interaction.isModalSubmit() ? undefined : trackBusy(interaction);
+    const busy = interaction.isModalSubmit() ? undefined : trackBusy(interaction, undefined, undefined, (error) => client.container.logger.warn(`Ampulheta do botão ${prefix} falhou`, error));
     try {
       if (interaction.isModalSubmit()) await handler.modal?.(interaction, args, client.container);
       else await handler.execute(interaction, args, client.container);
