@@ -1,4 +1,4 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, MessageFlags, type MessageActionRowComponentBuilder } from "discord.js";
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, MessageFlags, StringSelectMenuBuilder, type MessageActionRowComponentBuilder } from "discord.js";
 import type { Container } from "../../core/container.js";
 import { customId, defineButton } from "../../core/interactions/types.js";
 import { loadWorld } from "../../modules/campaign/world.js";
@@ -45,6 +45,14 @@ export async function teachyTvCard(container: Container, userId: string, cursor 
         chosen ? button(userId, "Assistir", ["show", chosen.id, 0], ButtonStyle.Primary, "▶️") : button(userId, "Desligar", ["off"], ButtonStyle.Primary, "✖️"),
         ...(chosen ? [button(userId, "Desligar", ["off"], ButtonStyle.Secondary, "✖️")] : []),
       ),
+    )
+    .addActionRowComponents(
+      new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
+        new StringSelectMenuBuilder()
+          .setCustomId(customId("ttv", userId, "pick"))
+          .setPlaceholder("Escolha um programa")
+          .addOptions(programs.map((entry, index) => ({ label: entry.label, value: entry.id, default: index === at }))),
+      ),
     );
   return v2(card, [image.file]);
 }
@@ -84,7 +92,7 @@ async function teachyTvShowCard(container: Container, userId: string, programs: 
   return { payload: build(frame.gif, "teachy-tv.gif"), still: build(frame.png, "teachy-tv.png"), swapAfterMs: frame.swapAfterMs ?? 0 };
 }
 
-/** ttv:<userId>:menu:<cursor> | show:<programa>:<tela> | off (volta para a mochila, nos Itens-chave). */
+/** ttv:<userId>:menu:<cursor> | pick (lista de programas) | show:<programa>:<tela> | off (volta para a mochila, nos Itens-chave). */
 export const teachyTvButton = defineButton({
   prefix: "ttv",
   async execute(interaction, [userId, action, first, second], container) {
@@ -102,12 +110,13 @@ export const teachyTvButton = defineButton({
     }
     await interaction.deferUpdate();
     const programs = teachyTvPrograms(await hasTmCase(container, userId));
-    const program = action === "show" ? programs.find((entry) => entry.id === first) : undefined;
+    const picked = action === "pick" && interaction.isStringSelectMenu() ? interaction.values[0] : action === "show" ? first : undefined;
+    const program = programs.find((entry) => entry.id === picked);
     if (!program) {
       await interaction.editReply({ ...(await teachyTvCard(container, userId, Number(first) || 0)), attachments: [] });
       return;
     }
-    const shown = await teachyTvShowCard(container, userId, programs, program, Number(second) || 0);
+    const shown = await teachyTvShowCard(container, userId, programs, program, action === "show" ? Number(second) || 0 : 0);
     await interaction.editReply({ ...shown.payload, attachments: [] });
     const still = shown.still;
     if (still) scheduleSwap(() => interaction.editReply({ ...still, attachments: [] }).catch(() => undefined), shown.swapAfterMs ?? 0);

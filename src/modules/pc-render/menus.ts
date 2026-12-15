@@ -123,6 +123,50 @@ async function drawDialogue(target: RgbaImage, ctx: Awaited<ReturnType<typeof co
   await drawMessageWindow(target, ctx.battle, ctx.fonts, wrapped);
 }
 
+/** Janela de um multichoice dos scripts (script_menu.c): onde ela fica (x, y em tiles), as opções e o cursor. */
+export interface MultichoiceWindow {
+  x: number;
+  y: number;
+  options: string[];
+  cursor: number;
+  /** multichoicegrid: as opções em colunas (2 tiles por linha). */
+  columns?: number;
+}
+
+/**
+ * DrawMultichoiceMenu: a largura sai do texto mais largo ((largura + 9) / 8 + 1 tiles) e encosta em 28 tiles; as linhas
+ * têm 14 pixels (GetMCWindowHeight) e o cursor fica na coluna 0. No multichoicegrid (MultichoiceGrid_PrintItems) cada
+ * coluna tem a largura da opção mais larga + 1 tile e as linhas têm 16 pixels.
+ */
+export async function drawMultichoice(target: RgbaImage, menu: MultichoiceWindow): Promise<void> {
+  const ctx = await context();
+  const print = printer(target, ctx.fonts);
+  const widest = Math.max(0, ...menu.options.map((option) => textWidth(ctx.fonts, "normal", option)));
+  const cursor = Math.max(0, Math.min(menu.cursor, menu.options.length - 1));
+  const frame = await ctx.image("window.png");
+  if (menu.columns && menu.columns > 1) {
+    const columnWidth = Math.ceil(widest / 8) + 1;
+    const rows = Math.ceil(menu.options.length / menu.columns);
+    const left = Math.max(0, Math.min(menu.x, 28 - columnWidth * menu.columns)) + 1;
+    const top = menu.y + 1;
+    drawFrame(target, frame, left, top, columnWidth * menu.columns, rows * 2);
+    menu.options.forEach((option, index) => {
+      const x = left * 8 + (index % menu.columns!) * columnWidth * 8;
+      const y = top * 8 + 1 + Math.floor(index / menu.columns!) * ROW;
+      print("normal", option, x + CURSOR_WIDTH, y, MENU_COLORS);
+      if (index === cursor) print("normal", "▶", x, y, MENU_COLORS);
+    });
+    return;
+  }
+  const width = Math.floor((widest + 9) / 8) + 1;
+  const left = Math.max(0, Math.min(menu.x, 28 - width)) + 1;
+  const top = menu.y + 1;
+  const line = 14;
+  drawFrame(target, frame, left, top, width, Math.ceil((menu.options.length * line) / 8));
+  menu.options.forEach((option, index) => print("normal", option, left * 8 + CURSOR_WIDTH, top * 8 + 2 + index * line, MENU_COLORS));
+  print("normal", "▶", left * 8, top * 8 + 2 + cursor * line, MENU_COLORS);
+}
+
 /** O PC no campo: o mapa, a janela de opções e a mensagem de baixo. */
 export async function composePcFieldScreen(screen: PcFieldScreen): Promise<RgbaImage> {
   const ctx = await context();

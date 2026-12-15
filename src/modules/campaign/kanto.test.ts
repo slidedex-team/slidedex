@@ -53,7 +53,9 @@ test("elevador da Celadon Dept. Store: entra pelo 1º andar, escolhe o 5º e sai
   assert.ok(!exit.destination.soon);
   await go(player, (key) => key.startsWith("b:"));
   assert.equal(player.state.vars.VAR_ELEVATOR_FLOOR, 4, "GetElevatorFloor: 1º andar");
-  assert.equal(pauseOf(player)?.kind, "choice");
+  const elevator = pauseOf(player);
+  assert.equal(elevator?.kind, "choice");
+  assert.equal(elevator?.kind === "choice" && elevator.cursor, 4, "multichoicedefault: o cursor começa no 1º andar");
   await answerScript(player, 0, mapEntry);
   assert.equal(player.state.script, undefined);
   assert.deepEqual(player.state.dynamicWarp, { map: "MAP_CELADON_CITY_DEPARTMENT_STORE_5F", x: 6, y: 1 });
@@ -290,7 +292,7 @@ test("Game Corner: o balconista vende 50 fichas por ₽1.000 com as caixas de di
   const { player, wallet } = gameCorner(0);
   await mapEntry.enterMap(player, "MAP_CELADON_CITY_GAME_CORNER", 2, 6, "up");
   await startScript(player, "CeladonCity_GameCorner_EventScript_CoinsClerk", mapEntry);
-  assert.deepEqual(pauseOf(player), { kind: "choice", options: ["50 fichas (₽1.000)", "500 fichas (₽10.000)", "Sair"] });
+  assert.deepEqual(pauseOf(player), { kind: "choice", options: ["50 fichas (₽1.000)", "500 fichas (₽10.000)", "Sair"], x: 13, y: 0 });
   assert.deepEqual(player.state.frames.at(-1)?.boxes, { money: 3000, moneyAt: { x: 0, y: 0 }, coins: 0, coinsAt: { x: 0, y: 5 } });
   player.state.frames = [];
   await answerScript(player, 0, mapEntry);

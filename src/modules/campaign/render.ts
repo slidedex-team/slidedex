@@ -5,6 +5,7 @@ import { loadDefaultBagAssets } from "../bag-render/index.js";
 import { loadDefaultBattleAssets, loadDefaultSprites } from "../battle-render/scene.js";
 import { cropImage, fillRect, upscale } from "../battle-render/image.js";
 import { drawText, encodeText, measureText } from "../battle-render/font.js";
+import { drawMultichoice, type MultichoiceWindow } from "../pc-render/menus.js";
 import type { Facing, SceneFrame } from "./state.js";
 import type { World, WorldMap } from "./world.js";
 
@@ -148,11 +149,13 @@ export function onScreen(camera: Camera, x: number, y: number): boolean {
   return cx >= camera.originX && cx < camera.originX + camera.viewW && cy >= camera.originY && cy < camera.originY + camera.viewH;
 }
 
-export async function renderOverworld(world: World, scene: Omit<SceneFrame, "text">, options: { female: boolean; scale?: number; labels?: MapLabel[] }): Promise<Buffer> {
-  const camera = await cameraFor(world, scene);
+export async function renderOverworld(world: World, scene: Omit<SceneFrame, "text">, options: { female: boolean; scale?: number; labels?: MapLabel[]; menu?: MultichoiceWindow }): Promise<Buffer> {
+  // com um multichoice aberto a tela é a do GBA inteira (a janela fica em tiles da tela), mesmo num cômodo pequeno
+  const camera = options.menu ? { originX: scene.player.x * 16 + 8 - SCREEN_W / 2, originY: scene.player.y * 16 + 16 - SCREEN_H / 2, viewW: SCREEN_W, viewH: SCREEN_H } : await cameraFor(world, scene);
   const canvas = await composeOverworld(world, scene, camera, options);
   if (scene.monPic) await drawMonPic(canvas, scene, camera, scene.monPic);
   if (scene.boxes) await drawBoxes(canvas, scene.boxes);
+  if (options.menu) await drawMultichoice(canvas, options.menu);
   const scale = options.scale ?? 3;
   if (!options.labels?.length) return encodePng(canvas, scale);
   const big = upscale(canvas, scale);

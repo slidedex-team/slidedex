@@ -301,6 +301,9 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         if (!state.frames.length && state.script && !state.script.pause) await resumeScript(session.host);
         return present(session, interaction);
       }
+      case "chc":
+        if (state.script?.pause?.kind !== "choice") return present(session, interaction);
+        return present(session, interaction, { choice: Number(rest[0]) || 0 });
       case "ans":
       case "choice": {
         const pause = state.script?.pause;

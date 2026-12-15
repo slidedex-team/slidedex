@@ -446,7 +446,7 @@ test("campanha: em Cerulean, o rival, a Nugget Bridge, o Bill com o S.S. Ticket 
   await go(host, /Entrar: Sea Cottage/);
   texts(host);
   await go(host, /Computador/);
-  assert.deepEqual(pauseOf(host), { kind: "choice", options: ["Eevee", "Flareon", "Jolteon", "Vaporeon", "Sair"] });
+  assert.deepEqual(pauseOf(host), { kind: "choice", options: ["Eevee", "Flareon", "Jolteon", "Vaporeon", "Sair"], x: 0, y: 0 });
   await answerScript(host, 4, mapEntry);
   assert.equal(host.state.script, undefined);
 

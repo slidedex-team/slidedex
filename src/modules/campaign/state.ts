@@ -48,7 +48,17 @@ export interface Boxes {
 
 export type ScriptPause =
   | { kind: "yesno"; /** msgbox: YES = 1 / NO = 0; multichoice: 0 = sim, 1 = não */ multichoice: boolean }
-  | { kind: "choice"; options: string[] }
+  | {
+      kind: "choice";
+      options: string[];
+      /** multichoice X Y: onde a janela fica (em tiles; o miolo começa em x + 1, y + 1). */
+      x?: number;
+      y?: number;
+      /** multichoicedefault: a opção em que o cursor começa. */
+      cursor?: number;
+      /** multichoicegrid: as opções em colunas. */
+      columns?: number;
+    }
   | {
       kind: "battle";
       trainer: string;

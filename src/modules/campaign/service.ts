@@ -24,7 +24,7 @@ import { mapEntry, menuRoutes, settle, travelMs, type Route } from "./engine.js"
 import { cameraFor, composeOverworld, onScreen, renderOverworld, shortLabel, type MapLabel } from "./render.js";
 import { isHmMove } from "../../domain/evolution/index.js";
 import { formatText, hasFlag, isDark, moveId, SAFARI_FLAG, snapshot, type FieldParty, type ScriptHost } from "./script.js";
-import { newGame, upgradeState, type CampaignState, type FieldAbilities, type FieldMove, type SceneFrame } from "./state.js";
+import { newGame, upgradeState, type CampaignState, type FieldAbilities, type FieldMove, type SceneFrame, type ScriptPause } from "./state.js";
 import { FIELD_MOVE_BADGES, fieldActions, flyDestinations } from "./field.js";
 import { needsForget, tutorCheck } from "./tutor.js";
 import { loadWorld, mapLabel } from "./world.js";
@@ -33,7 +33,7 @@ import { renderSlotScreen, type SlotPhase } from "../slots-render/index.js";
 import { Icon, ICON_NAMES, LINES, MAX_BET, Payout, PAYOUTS, visibleIcons, type SlotMachine } from "./slots.js";
 import { pcDefaultWallpaper, PC_BOX_SIZE, PC_TEXT, renderPcScreen, type PcCursor, type PcMon } from "../pc-render/index.js";
 import { partyScreenMon } from "../trainers/presentParty.js";
-import { renderItemPcScreen, renderPcFieldScreen } from "../pc-render/menus.js";
+import { renderItemPcScreen, renderPcFieldScreen, type MultichoiceWindow } from "../pc-render/menus.js";
 import { renderBagScreen } from "../bag-render/index.js";
 import { canHold } from "../items/heldItems.js";
 import { pokemonName } from "../pokemon/presentPokemon.js";
@@ -466,11 +466,11 @@ async function otherPlayers(session: Session, scene: Omit<SceneFrame, "text">): 
   return found;
 }
 
-async function sceneImage(session: Session, base: Omit<SceneFrame, "text">, routeTags?: MapLabel[], busy = false) {
+async function sceneImage(session: Session, base: Omit<SceneFrame, "text">, routeTags?: MapLabel[], busy = false, menu?: MultichoiceWindow) {
   const others = await otherPlayers(session, base);
   const scene = others.objects.length ? { ...base, objects: [...base.objects, ...others.objects] } : base;
   const labels = [...(routeTags ?? []), ...others.labels];
-  const png = await renderOverworld(session.host.world, scene, { female: session.host.female, ...(labels.length ? { labels } : {}) }).catch((error: unknown) => {
+  const png = await renderOverworld(session.host.world, scene, { female: session.host.female, ...(labels.length ? { labels } : {}), ...(menu ? { menu } : {}) }).catch((error: unknown) => {
     session.container.logger?.warn("Falha ao desenhar o mapa", error);
     return undefined;
   });
@@ -506,6 +506,36 @@ export interface ScreenOptions {
   pc?: PcView;
   /** Fly escolhido: a lista de cidades para onde voar. */
   fly?: boolean;
+  /** Multichoice: a opção em que o cursor está (▲ ▼). */
+  choice?: number;
+}
+
+type ChoicePause = Extract<ScriptPause, { kind: "choice" }>;
+
+/** A janela do multichoice na tela, com o cursor onde o jogador deixou (ou no multichoicedefault). */
+function choiceWindow(pause: ChoicePause, cursor: number | undefined): MultichoiceWindow {
+  const count = pause.options.length;
+  const at = (((Math.trunc(cursor ?? pause.cursor ?? 0) || 0) % count) + count) % count;
+  return { x: pause.x ?? 0, y: pause.y ?? 0, options: pause.options, cursor: at, ...(pause.columns ? { columns: pause.columns } : {}) };
+}
+
+/** ▲ ▼ movem o cursor (dando a volta, como Menu_ProcessInput) e o botão escolhe a opção marcada; o select escolhe direto. */
+function choiceRows(userId: string, menu: MultichoiceWindow) {
+  const count = menu.options.length;
+  const at = menu.cursor;
+  return [
+    row(
+      button(userId, "▲", ["chc", (at + count - 1) % count, "u"]),
+      button(userId, "▼", ["chc", (at + 1) % count, "d"]),
+      button(userId, menu.options[at]!.slice(0, 80), ["ans", at], ButtonStyle.Primary, "✅"),
+    ),
+    row(
+      new StringSelectMenuBuilder()
+        .setCustomId(customId(PREFIX, userId, "choice"))
+        .setPlaceholder("Escolha…")
+        .addOptions(menu.options.map((label, index) => ({ label: label.slice(0, 100), value: String(index), default: index === at }))),
+    ),
+  ];
 }
 
 export interface PcView {
@@ -541,26 +571,20 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   if (frames.length) {
     const count = frameGroup(frames);
     const group = frames.slice(0, count);
-    const image = await sceneImage(session, group[0]!);
+    const pause = state.script?.pause;
+    const last = count === frames.length;
+    const menu = last && pause?.kind === "choice" ? choiceWindow(pause, options.choice) : undefined;
+    const image = await sceneImage(session, group[0]!, undefined, false, menu);
     card.addTextDisplayComponents(text(header));
     if (image) {
       card.addMediaGalleryComponents(gallery({ url: image.url, description: mapLabel(group[0]!.map) }));
       files.push(image.file);
     }
     card.addTextDisplayComponents(text(renderDialogue(container, group, { player: session.playerName, rival: session.host.rivalName })));
-    const pause = state.script?.pause;
-    const last = count === frames.length;
     if (last && pause?.kind === "yesno") {
       card.addActionRowComponents(row(button(userId, "Sim", ["ans", 1], ButtonStyle.Success), button(userId, "Não", ["ans", 0], ButtonStyle.Danger)));
-    } else if (last && pause?.kind === "choice") {
-      card.addActionRowComponents(
-        row(
-          new StringSelectMenuBuilder()
-            .setCustomId(customId(PREFIX, userId, "choice"))
-            .setPlaceholder("Escolha…")
-            .addOptions(pause.options.map((label, index) => ({ label, value: String(index) }))),
-        ),
-      );
+    } else if (menu) {
+      card.addActionRowComponents(...choiceRows(userId, menu));
     } else {
       card.addActionRowComponents(row(button(userId, "Continuar", ["next", count, frames.length], ButtonStyle.Primary, "▶️")));
     }
@@ -570,7 +594,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const trainer = (await container.trainers.find(userId)) ?? session.trainer;
   const buying = pause?.kind === "mart" && options.mart?.mode !== "sell";
   const idleRoutes = pause ? undefined : await visibleRoutes(session);
-  const image = buying ? await shopImage(session, pause.items, trainer.money, options.mart?.item) : pause?.kind === "pc" ? await pcScreenImage(session, options.pc ?? {}) : pause?.kind === "slots" ? await slotImage(session, pause) : await sceneImage(session, snapshot(session.host, ""), idleRoutes && routeLabels(idleRoutes));
+  const image = buying ? await shopImage(session, pause.items, trainer.money, options.mart?.item) : pause?.kind === "pc" ? await pcScreenImage(session, options.pc ?? {}) : pause?.kind === "slots" ? await slotImage(session, pause) : await sceneImage(session, snapshot(session.host, ""), idleRoutes && routeLabels(idleRoutes), false, pause?.kind === "choice" ? choiceWindow(pause, options.choice) : undefined);
   card.addTextDisplayComponents(text(header));
   if (image) {
     card.addMediaGalleryComponents(gallery({ url: image.url, description: buying ? "Poké Mart" : pause?.kind === "pc" ? "PC" : pause?.kind === "slots" ? "Slot machine" : mapLabel(state.map) }));
@@ -583,9 +607,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
         card.addActionRowComponents(row(button(userId, "Sim", ["ans", 1], ButtonStyle.Success), button(userId, "Não", ["ans", 0], ButtonStyle.Danger)));
         break;
       case "choice":
-        card.addActionRowComponents(
-          row(new StringSelectMenuBuilder().setCustomId(customId(PREFIX, userId, "choice")).setPlaceholder("Escolha…").addOptions(pause.options.map((label, index) => ({ label, value: String(index) })))),
-        );
+        card.addActionRowComponents(...choiceRows(userId, choiceWindow(pause, options.choice)));
         break;
       case "battle":
       case "wild":

@@ -155,7 +155,7 @@ const CONSTANTS: Record<string, number> = {
 
 /** Opções dos multichoice usados até Viridian (data/text/multichoice). */
 const MULTICHOICES: Record<string, string[]> = {
-  MULTICHOICE_TRAINER_SCHOOL_WHITEBOARD: ["Sono", "Veneno", "Paralisia", "Queimadura", "Congelamento", "Sair"],
+  MULTICHOICE_TRAINER_SCHOOL_WHITEBOARD: ["Sono", "Veneno", "Paralisia", "Queimadura", "Congelado", "Sair"],
   MULTICHOICE_EEVEELUTIONS: ["Eevee", "Flareon", "Jolteon", "Vaporeon", "Sair"],
   MULTICHOICE_BIKE_SHOP: ["Bicycle (₽1.000.000)", "Sair"],
   MULTICHOICE_YES_NO_INFO: ["Sim", "Não", "Informações"],
@@ -175,6 +175,11 @@ const MULTICHOICES: Record<string, string[]> = {
   MULTICHOICE_GAME_CORNER_BATTLE_ITEM_PRIZES: ["Smoke Ball (800 fichas)", "Miracle Seed (1.000 fichas)", "Charcoal (1.000 fichas)", "Mystic Water (1.000 fichas)", "Yellow Flute (1.600 fichas)", "Não, obrigado"],
   MULTICHOICE_GAME_CORNER_POKEMON_PRIZES: ["Abra (180 fichas)", "Clefairy (500 fichas)", "Dratini (2.800 fichas)", "Scyther (5.500 fichas)", "Porygon (9.999 fichas)", "Não, obrigado"],
   MULTICHOICE_TRAINER_CARD_ICON_TINT: ["Normal", "Preto", "Rosa", "Sépia"],
+  MULTICHOICE_HELIX: ["Helix Fossil", "Sair"],
+  MULTICHOICE_DOME: ["Dome Fossil", "Sair"],
+  MULTICHOICE_AMBER: ["Old Amber", "Sair"],
+  MULTICHOICE_HELIX_AMBER: ["Helix Fossil", "Old Amber", "Sair"],
+  MULTICHOICE_DOME_AMBER: ["Dome Fossil", "Old Amber", "Sair"],
 };
 
 /** bufferstdstring: os nomes das insígnias (gStdStrings). */
@@ -607,7 +612,12 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
     case "multichoicegrid": {
       const id = args.find((arg) => arg.startsWith("MULTICHOICE_")) ?? "";
       if (id === "MULTICHOICE_YES_NO") return pause(host, run, { kind: "yesno", multichoice: true });
-      return pause(host, run, { kind: "choice", options: MULTICHOICES[id] ?? ["Sim", "Não"] });
+      const number = (arg: string | undefined) => {
+        const value = arg === undefined ? NaN : Number(arg.startsWith("VAR_") ? getVar(state, arg) : arg);
+        return Number.isFinite(value) ? value : 0;
+      };
+      const extra = op === "multichoicedefault" ? { cursor: number(args[3]) } : op === "multichoicegrid" ? { columns: Math.max(1, number(args[3])) } : {};
+      return pause(host, run, { kind: "choice", options: MULTICHOICES[id] ?? ["Sim", "Não"], x: number(args[0]), y: number(args[1]), ...extra });
     }
     case "applymovement":
       applyMovement(host, args[0]!, args[1]!);
