@@ -4,6 +4,7 @@ import type { BattleRepository } from "../db/repositories/BattleRepository.js";
 import type { CampaignRepository } from "../db/repositories/CampaignRepository.js";
 import type { TeamBattleRepository } from "../db/repositories/TeamBattleRepository.js";
 import type { GuildSettingsRepository } from "../db/repositories/GuildSettingsRepository.js";
+import type { PokedexRepository } from "../db/repositories/PokedexRepository.js";
 import type { PokemonRepository } from "../db/repositories/PokemonRepository.js";
 import type { TrainerRepository } from "../db/repositories/TrainerRepository.js";
 import type { EmojiRegistry } from "../modules/emojis/EmojiRegistry.js";
@@ -31,6 +32,7 @@ export interface Container {
   battles: BattleRepository;
   teamBattles: TeamBattleRepository;
   campaigns: CampaignRepository;
+  pokedex?: PokedexRepository;
   game: TrainerService;
   spawns: SpawnService;
   permissions: Permissions;

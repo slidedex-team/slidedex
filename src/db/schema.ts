@@ -131,3 +131,17 @@ export const campaigns = sqliteTable("campaigns", {
 });
 
 export type CampaignRow = typeof campaigns.$inferSelect;
+
+// Pokédex (pokedex.seen/owned do save): a espécie fica vista ao aparecer na batalha e capturada ao entrar no time,
+// mesmo que depois o Pokémon seja trocado.
+export const pokedex = sqliteTable(
+  "pokedex",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => trainers.userId),
+    species: integer("species").notNull(),
+    caught: integer("caught", { mode: "boolean" }).notNull().default(false),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.species] })],
+);

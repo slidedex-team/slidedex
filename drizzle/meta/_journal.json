@@ -71,6 +71,13 @@
       "when": 1797308227058,
       "tag": "0009_play_time",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1797361390078,
+      "tag": "0010_pokedex",
+      "breakpoints": true
     }
   ]
 }

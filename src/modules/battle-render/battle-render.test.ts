@@ -45,7 +45,7 @@ test("números alinhados à direita: FRLG usa espaço e Emerald CHAR_SPACER", ()
   assert.equal(rightAlign(7, 3, "emerald"), "{SPACER}{SPACER}7");
 });
 
-test("acentos do português: os do charset vão direto, ã/õ perdem o til", async () => {
+test("acentos do português: os do charset vão direto, ã/õ usam a letra com o til do ñ", async () => {
   const { charmap } = await (await assetsPromise).fontSet("firered-leafgreen");
   const ids = (text: string) => encodeText(text, charmap).map((token) => (token.type === "glyph" ? token.id : -1));
   assert.deepEqual(ids("é"), [charmap["é"]]);
@@ -54,6 +54,8 @@ test("acentos do português: os do charset vão direto, ã/õ perdem o til", asy
   assert.deepEqual(ids("Õ"), [charmap["O"]]);
   assert.deepEqual(ids("{LV_2}5"), [0x105, charmap["5"]]);
   assert.deepEqual(ids("₽"), [0xb7]);
+  const [tilde] = encodeText("ã", charmap);
+  assert.deepEqual(tilde, { type: "glyph", id: charmap["a"], mark: { glyph: charmap["ñ"], plain: charmap["n"] } });
 });
 
 test("wrapBattleText quebra em até duas linhas", () => {

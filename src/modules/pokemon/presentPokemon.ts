@@ -1,10 +1,9 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder } from "discord.js";
+import { ContainerBuilder } from "discord.js";
 import { VERSION_GROUP_LABELS } from "../../domain/games.js";
 import { abilityOf, pokemonStats } from "../../domain/pokemon/stats.js";
 import type { PokemonInstance } from "../../domain/pokemon/types.js";
 import { STAT_KEYS, natureModifiers, type StatBlock } from "../../domain/stats.js";
 import type { Container } from "../../core/container.js";
-import { customId } from "../../core/interactions/types.js";
 import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
 import { hpBar } from "../emojis/hpBarEmojis.js";
 import { STAT_LABELS, TYPE_COLORS } from "../presentation/labels.js";
@@ -23,10 +22,6 @@ export function pokemonName(container: Container, data: PokemonInstance): string
   return data.nickname ?? species?.displayName ?? `#${data.species}`;
 }
 
-export function pokemonLine(container: Container, owned: OwnedPokemon): string {
-  const { data } = owned;
-  return `\`#${String(owned.index).padStart(3, " ")}\` ${container.emojis.pokemon(data.species)} **${pokemonName(container, data)}**${data.shiny ? " ✨" : ""} ${GENDER_SYMBOL[data.gender]} · Nv. ${data.level} · IV ${ivPercent(data.ivs)}%`;
-}
 
 export async function spriteFor(container: Container, data: PokemonInstance, scale = 3) {
   const ref = container.sprites.find(String(data.species), data.form === "default" ? undefined : data.form) ?? container.sprites.find(String(data.species));
@@ -105,33 +100,3 @@ export async function pokemonInfoCard(container: Container, owned: OwnedPokemon,
   return v2(card, image ? [image.file] : []);
 }
 
-export const POKEMON_PAGE_SIZE = 15;
-
-export async function pokemonListCard(container: Container, userId: string, ownerName: string, page: number): Promise<V2Payload> {
-  const { items, total } = await container.pokemon.page(userId, page, POKEMON_PAGE_SIZE);
-  const pages = Math.max(1, Math.ceil(total / POKEMON_PAGE_SIZE));
-  const card = new ContainerBuilder()
-    .setAccentColor(COLORS.brand)
-    .addTextDisplayComponents(text(`## Pokémon de ${ownerName}`, `-# ${total} no total`))
-    .addSeparatorComponents(separator())
-    .addTextDisplayComponents(text(items.length ? items.map((owned) => pokemonLine(container, owned)).join("\n") : "Nenhum Pokémon nesta página."))
-    .addSeparatorComponents(separator())
-    .addTextDisplayComponents(text(`-# Página ${page + 1} de ${pages}`));
-  if (pages > 1) {
-    card.addActionRowComponents(
-      new ActionRowBuilder<ButtonBuilder>().addComponents(
-        new ButtonBuilder()
-          .setCustomId(customId("plist", userId, page - 1))
-          .setLabel("Anterior")
-          .setStyle(ButtonStyle.Secondary)
-          .setDisabled(page <= 0),
-        new ButtonBuilder()
-          .setCustomId(customId("plist", userId, page + 1))
-          .setLabel("Próxima")
-          .setStyle(ButtonStyle.Secondary)
-          .setDisabled(page >= pages - 1),
-      ),
-    );
-  }
-  return v2(card);
-}

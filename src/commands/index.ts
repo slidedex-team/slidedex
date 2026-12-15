@@ -5,7 +5,7 @@ import { teachyTvButton } from "./bag/teachyTv.js";
 import battle, { battleButton, battleItemSelect } from "./battle/battle.js";
 import play, { playButton } from "./game/play.js";
 import info, { summaryButton } from "./pokemon/info.js";
-import pokemon, { pokemonListButton } from "./pokemon/pokemon.js";
+import pokedex, { pokedexButton } from "./pokemon/pokedex.js";
 import party, { heldItemButton, partyActionButton, partyButton } from "./pokemon/party.js";
 import use, { bagSelectMenu, evolutionReplayButton, evolveButton, learnButton, useButton, useCursorButton, useSelectMenu } from "./bag/use.js";
 import profile, { trainerCardButton } from "./trainer/profile.js";
@@ -21,7 +21,7 @@ export function buildCommandSections(): CommandSection[] {
   const sections: CommandSection[] = [
     { title: "Jogo", commands: [play] },
     { title: "Treinador", commands: [register, profile, clock] },
-    { title: "Pokémon", commands: [pokemon, info, party, trade] },
+    { title: "Pokémon", commands: [pokedex, info, party, trade] },
     { title: "Batalha", commands: [battle] },
     { title: "Mochila", commands: [bag, use] },
   ];
@@ -35,5 +35,5 @@ export function buildCommands(): Command[] {
 }
 
 export function buildButtons(): ButtonHandler[] {
-  return [registerGenderButton, clockButton, trainerCardButton, summaryButton, partyButton, partyActionButton, heldItemButton, pokemonListButton, bagButton, bagCloseButton, bagGiveButton, playButton, battleButton, battleItemSelect, bagSelectMenu, useButton, useCursorButton, useSelectMenu, learnButton, evolveButton, evolutionReplayButton, tradeButton, teachyTvButton];
+  return [registerGenderButton, clockButton, trainerCardButton, summaryButton, partyButton, partyActionButton, heldItemButton, pokedexButton, bagButton, bagCloseButton, bagGiveButton, playButton, battleButton, battleItemSelect, bagSelectMenu, useButton, useCursorButton, useSelectMenu, learnButton, evolveButton, evolutionReplayButton, tradeButton, teachyTvButton];
 }

@@ -423,6 +423,9 @@ function assembleBattleCard(
 }
 
 export async function cardOptions(container: Container, userId: string, state: string, view: BattleView, npc?: NpcCardInfo): Promise<BattleCardOptions> {
+  // FLAG_SET_SEEN: o Pokémon do outro lado entrou na Pokédex ao aparecer (o Fantasma sem a Silph Scope não conta)
+  const shown = [view.foe.ghost === "hidden" || npc?.foeAbsent ? 0 : view.foe.species, npc?.double?.view.positions.foe2?.species ?? 0];
+  await container.pokedex?.markSeen(userId, shown.filter((species) => species > 0));
   if (npc) {
     const parsed = JSON.parse(state) as { trainers?: { side: string; party: PokemonInstance[] }[] };
     const party = parsed.trainers?.find((trainer) => trainer.side === "player")?.party;

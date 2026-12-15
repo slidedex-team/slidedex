@@ -18,14 +18,28 @@ export interface TextColors {
 }
 
 export type TextToken =
-  | { type: "glyph"; id: number }
+  | { type: "glyph"; id: number; mark?: GlyphMark }
   | { type: "newline" }
   | { type: "clear-to"; x: number }
   | { type: "clear"; width: number }
   | { type: "font"; font: string }
   | { type: "color"; color: string };
 
-// Caracteres do português que não existem no charset da Gen 3 (charmap.txt): ã/õ perdem o til.
+/** Acento montado por cima do glifo: as linhas do "glyph" acima do topo do "plain" (o til do ñ é ñ menos n). */
+export interface GlyphMark {
+  glyph: number;
+  plain: number;
+}
+
+// ã/õ não existem no charset da Gen 3: a letra ganha o til do ñ (ou do Ñ nas maiúsculas).
+const TILDE_LETTERS: Record<string, [base: string, marked: string, plain: string]> = {
+  ã: ["a", "ñ", "n"],
+  õ: ["o", "ñ", "n"],
+  Ã: ["A", "Ñ", "N"],
+  Õ: ["O", "Ñ", "N"],
+};
+
+// Caracteres do português que não existem no charset da Gen 3 (charmap.txt): ã/õ caem na letra sem til se faltar o ñ.
 // Aspas retas viram as tipográficas do jogo, travessões viram hífen. O resto cai na forma sem acento (NFD)
 // e, se ainda faltar, vira espaço.
 export const CHAR_FALLBACKS: Record<string, string> = {
@@ -80,6 +94,11 @@ export function encodeText(text: string, charmap: Record<string, number>): TextT
       tokens.push({ type: "newline" });
       continue;
     }
+    const tilde = TILDE_LETTERS[char];
+    if (tilde && !(char in charmap) && tilde.every((part) => part in charmap)) {
+      tokens.push({ type: "glyph", id: charmap[tilde[0]]!, mark: { glyph: charmap[tilde[1]]!, plain: charmap[tilde[2]]! } });
+      continue;
+    }
     tokens.push({ type: "glyph", id: resolveChar(char, charmap) ?? charmap[" "] ?? 0 });
   }
   return tokens;
@@ -114,6 +133,30 @@ function drawGlyph(target: RgbaImage, face: FontFace, id: number, x: number, y: 
   return width;
 }
 
+function glyphPixel(face: FontFace, id: number, gx: number, gy: number): number {
+  const cellX = (id % face.columns) * face.cellWidth;
+  const cellY = Math.floor(id / face.columns) * face.cellHeight;
+  return face.image.indices[(cellY + gy) * face.image.width + cellX + gx]!;
+}
+
+function drawMark(target: RgbaImage, face: FontFace, mark: GlyphMark, baseWidth: number, x: number, y: number, colors: TextColors, clip: DrawTextOptions["clip"]): void {
+  const plainWidth = face.widths[mark.plain] ?? 0;
+  let top = 0;
+  while (top < face.glyphHeight && !Array.from({ length: plainWidth }, (_, gx) => glyphPixel(face, mark.plain, gx, top)).some((value) => value === 1 || value === 2)) top++;
+  const width = face.widths[mark.glyph] ?? 0;
+  const offset = Math.round((baseWidth - width) / 2);
+  for (let gy = 0; gy < top; gy++) {
+    for (let gx = 0; gx < width; gx++) {
+      const value = glyphPixel(face, mark.glyph, gx, gy);
+      const color = value === 1 ? colors.fg : value === 2 ? colors.shadow : null;
+      const px = x + offset + gx;
+      const py = y + gy;
+      if (!color || (clip && (px < clip.x || py < clip.y || px >= clip.x + clip.width || py >= clip.y + clip.height))) continue;
+      setPixel(target, px, py, color);
+    }
+  }
+}
+
 // ClearTextSpan: pinta o fundo do trecho pulado (nada quando o fundo é transparente).
 function fillSpan(target: RgbaImage, from: number, to: number, y: number, height: number, bg: Rgb | null, clip: DrawTextOptions["clip"]): void {
   if (!bg) return;
@@ -136,7 +179,11 @@ export function drawText(target: RgbaImage, tokens: TextToken[], options: DrawTe
   for (const token of tokens) {
     switch (token.type) {
       case "glyph":
-        x += drawGlyph(target, face, token.id, x, y, colors, options.clip);
+        {
+          const width = drawGlyph(target, face, token.id, x, y, colors, options.clip);
+          if (token.mark) drawMark(target, face, token.mark, width, x, y, colors, options.clip);
+          x += width;
+        }
         break;
       case "newline":
         x = options.x;

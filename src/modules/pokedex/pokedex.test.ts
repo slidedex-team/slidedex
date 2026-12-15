@@ -1,0 +1,101 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { Container } from "../../core/container.js";
+import { openDatabase } from "../../db/client.js";
+import { BagRepository } from "../../db/repositories/BagRepository.js";
+import { PokedexRepository } from "../../db/repositories/PokedexRepository.js";
+import { PokemonRepository } from "../../db/repositories/PokemonRepository.js";
+import { TrainerRepository } from "../../db/repositories/TrainerRepository.js";
+import { createPokemon } from "../../domain/pokemon/create.js";
+import { seededRng } from "../../domain/pokemon/rng.js";
+import { GameData } from "../gamedata/GameData.js";
+import { composeDexScreen, dexListTop, wrapFlavor } from "../pokedex-render/index.js";
+import { TrainerService } from "../trainers/TrainerService.js";
+import { dexCategory, formatHeight, formatWeight, habitatPages, kantoCount, orderedRows, pokedexFlags } from "./dex.js";
+import { decodeView, dexMenu, encodeView, menuStep } from "./present.js";
+
+const data = await GameData.load();
+const species = (dex: number) => data.species(dex);
+const flags = (seen: number[], caught: number[]) => ({ seen: new Set([...seen, ...caught]), caught: new Set(caught) });
+
+test("Pokédex: visto na batalha, capturado ao entrar no time e continua capturado depois de evoluir", async () => {
+  const db = await openDatabase("file::memory:");
+  const trainers = new TrainerRepository(db);
+  const pokemon = new PokemonRepository(db);
+  const pokedex = new PokedexRepository(db);
+  const game = new TrainerService(data, trainers, pokemon, new BagRepository(db));
+  await game.register("a", { trainerId: 1, secretId: 2 }, { gender: "male", clockOffset: 0 });
+  const { owned } = await game.addPokemon("a", createPokemon(data, { species: 10, level: 5, versionGroup: "firered-leafgreen", otId: 1, shiny: false }, seededRng(1)), null);
+  const container = { pokemon, pokedex } as unknown as Container;
+  await pokedex.markSeen("a", [16, 19, 16, 0]);
+  let dex = await pokedexFlags(container, "a");
+  assert.deepEqual([...dex.seen].sort((x, y) => x - y), [10, 16, 19]);
+  assert.deepEqual([...dex.caught], [10]);
+  assert.deepEqual([...(await pokedex.get("a")).caught], [10], "o capturado fica gravado na tabela");
+  await pokemon.update(owned.id, { ...owned.data, species: 11 });
+  dex = await pokedexFlags(container, "a");
+  assert.deepEqual([...dex.caught].sort((x, y) => x - y), [10, 11]);
+  await pokedex.markSeen("a", [11]);
+  assert.equal((await pokedex.get("a")).caught.has(11), true, "ver de novo não apaga o capturado");
+  assert.equal(kantoCount(new Set([1, 151, 152, 386])), 2);
+});
+
+test("listas: numérica até o último visto, A a Z dos vistos, tipo/leves/menores só capturados", () => {
+  const f = flags([4, 16, 25], [1, 129]);
+  const numerical = orderedRows("numerical", f, species);
+  assert.equal(numerical.length, 129);
+  assert.deepEqual(numerical.slice(0, 4).map((row) => [row.dex, row.seen, row.caught]), [[1, true, true], [2, false, false], [3, false, false], [4, true, false]]);
+  assert.deepEqual(orderedRows("atoz", f, species).map((row) => row.dex), [1, 4, 129, 16, 25]);
+  assert.deepEqual(orderedRows("type", f, species).map((row) => row.dex), [129, 1]);
+  assert.deepEqual(orderedRows("lightest", f, species).map((row) => row.dex), [1, 129]);
+  assert.deepEqual(orderedRows("smallest", f, species).map((row) => row.dex), [1, 129]);
+  assert.deepEqual(orderedRows("numerical", flags([], []), species), []);
+});
+
+test("habitats: só as páginas com algum visto e só os de Kanto", () => {
+  const forest = habitatPages(1, flags([10, 12], []));
+  assert.deepEqual(forest.map((page) => page.mons), [[10, 12]]);
+  assert.deepEqual(habitatPages(0, flags([], [])), []);
+  const menu = dexMenu(flags([10], []));
+  assert.equal(menu.find((item) => item.label === "Florestas")?.locked, false);
+  assert.equal(menu.find((item) => item.label === "Campos")?.locked, true);
+});
+
+test("página da espécie: metros e quilos, categoria e ????? sem capturar", () => {
+  assert.equal(formatHeight(7, true), "0,7 m");
+  assert.equal(formatWeight(69, true), "6,9 kg");
+  assert.equal(formatHeight(7, false), "??,? m");
+  assert.equal(formatWeight(69, false), "???,? kg");
+  assert.equal(dexCategory("Pokémon Semente", true), "POKéMON SEMENTE");
+  assert.equal(dexCategory("Pokémon Semente", false), "POKéMON ?????");
+  assert.deepEqual(wrapFlavor("um dois tres quatro", (line) => line.length <= 8), ["um dois", "tres", "quatro"]);
+});
+
+test("índice: o cursor pula cabeçalhos e a tela volta igual pelo customId", () => {
+  const menu = dexMenu(flags([], []));
+  assert.equal(menuStep(menu, 1, -1), 1);
+  assert.equal(menuStep(menu, 1, 1), 3);
+  assert.equal(dexListTop(0, 151), 0);
+  assert.equal(dexListTop(150, 151), 142);
+  for (const view of [
+    { screen: "menu", cursor: 5 },
+    { screen: "list", order: "type", cursor: 12 },
+    { screen: "habitat", habitat: 3, page: 4, slot: 2 },
+    { screen: "entry", dex: 25, from: { screen: "list", order: "numerical", cursor: 24 } },
+    { screen: "entry", dex: 10, from: { screen: "habitat", habitat: 1, page: 0, slot: 0 } },
+    { screen: "entry", dex: 7, from: null },
+  ] as const) {
+    assert.deepEqual(decodeView(encodeView(view).map(String)), view);
+  }
+});
+
+test("tela da Pokédex: 240x160 com a página da espécie", async () => {
+  const image = await composeDexScreen({
+    mode: "entry",
+    controls: "{UPDOWN}ANTERIOR/PRÓXIMO {B}VOLTAR",
+    labels: { height: "ALT.", weight: "PESO" },
+    mon: { dex: 25, name: "PIKACHU", caught: true, category: "POKéMON RATO", height: "0,4 m", weight: "6,0 kg", flavor: "Tem pequenas bolsas elétricas nas duas bochechas." },
+  });
+  assert.equal(image.width, 240);
+  assert.equal(image.height, 160);
+});

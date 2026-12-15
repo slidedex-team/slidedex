@@ -6,7 +6,7 @@
 
 **Pokémon da Gen 3 dentro do Discord, fiel aos jogos originais.**
 
-Capture, treine e batalhe com as regras de FireRed/LeafGreen e Emerald, com a tela do jogo desenhada a partir dos gráficos dos decomps.
+Jogue a campanha do FireRed pelo Discord: mapas, história, treinadores, ginásios, Pokédex e batalhas com as regras da Gen 3, com a tela do jogo desenhada a partir dos gráficos dos decomps.
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A5%2022.12-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
@@ -33,23 +33,24 @@ Capture, treine e batalhe com as regras de FireRed/LeafGreen e Emerald, com a te
 
 ## Sobre
 
-O SlideDex é um bot de Pokémon para Discord no estilo PokéCord/PokéTwo, mas com outro objetivo: jogar **como na Gen 3**, 1 para 1. Os números de batalha, as fórmulas, as tabelas de itens, as lojas, os textos e os gráficos saem dos decomps [pret/pokefirered](https://github.com/pret/pokefirered) e [pret/pokeemerald](https://github.com/pret/pokeemerald). Servidores em Kanto jogam com as regras e a interface de FireRed/LeafGreen; servidores em Hoenn, com Emerald.
+O SlideDex é um bot de Pokémon para Discord feito para jogar **o FireRed de verdade**, 1 para 1, dentro do servidor. O comando `.jogar` abre o mapa de Kanto onde você está: dá para andar, falar com as pessoas, entrar nos lugares, batalhar contra treinadores e líderes de ginásio e seguir a história do jogo de Pallet Town até a Liga. Os números de batalha, as fórmulas, os scripts dos mapas, as lojas, os textos e os gráficos saem dos decomps [pret/pokefirered](https://github.com/pret/pokefirered) e [pret/pokeemerald](https://github.com/pret/pokeemerald).
 
-Tudo é em português do Brasil, com os nomes próprios (Pokémon, golpes, itens, habilidades) em inglês, como nos jogos da época. Os comandos usam prefixo (padrão `.`) e as respostas usam só **Components V2** do Discord: containers, galerias e botões, sem embeds.
+Tudo é em português do Brasil, com os nomes próprios (Pokémon, golpes, itens, habilidades, lugares) em inglês, como nos jogos da época. Os comandos usam prefixo (padrão `.`) e as respostas usam só **Components V2** do Discord: containers, galerias, botões e menus de seleção, sem embeds. Toda lista de opções do jogo tem setas ▲▼ e um select para escolher direto.
+
+Junto com o bot há o site [slidedex.squareweb.app](https://slidedex.squareweb.app): mapa de Kanto com os jogadores, Pokédex, golpes, itens e um guia de como jogar.
 
 ## Recursos
 
-- **Spawns no chat.** A conversa no servidor faz Pokémon selvagens aparecerem, sorteados da Pokédex regional com peso pela taxa de captura. Lendários são raros, shiny sai em 1/8192 e o item selvagem segue o jogo.
-- **Batalha selvagem por turnos**, com o motor da Gen 3: ordem de turno, dano, críticos, status, clima, habilidades, itens segurados, golpes de vários turnos, EXP, EVs, evolução e golpes novos. A batalha fica salva no banco e sobrevive a reinícios.
+- **Campanha do FireRed no Discord.** Os mapas de Kanto (cidades, rotas, cavernas, prédios e a Liga) com os scripts originais: diálogos, eventos, itens no chão e escondidos, treinadores que veem você de longe, ginásios, rival e a Team Rocket. A caminhada leva tempo conforme a distância e o mapa é desenhado a partir dos tiles do jogo.
+- **Golpes e itens de campo:** Cut, Flash, Surf, Strength, Rock Smash, Waterfall e Fly, varas de pescar, Bicycle e Cycling Road, Escape Rope, Repel, Itemfinder, VS Seeker, Poké Flute, Silph Scope, Card Key e elevadores.
+- **Lugares especiais:** Safari Zone (passos, Safari Balls, isca e pedra), Game Corner com os caça-níqueis e o Prize Room, Day Care, fósseis de Cinnabar, trocas com NPCs, tutores de golpes e o PC de Bill e o do jogador.
+- **Pokédex do jogo.** Índice com vistos e capturados, ordem numérica, A a Z, por tipo, mais leves e menores, os 9 habitats do FireRed em páginas e a página de cada espécie com foto, categoria, altura, peso, pegada e o texto da Pokédex. A espécie fica vista ao aparecer na batalha e capturada ao entrar no time.
+- **Batalhas por turnos com o motor da Gen 3:** ordem de turno, dano, críticos, status, clima, habilidades, itens segurados, golpes de vários turnos, EXP, EVs, evolução e golpes novos. Selvagens, treinadores, batalhas duplas e a Batalha Multi 2v2 entre jogadores. A batalha fica salva no banco e sobrevive a reinícios.
 - **Captura de verdade:** a fórmula da Gen 3, os balanços da Poké Ball e as bolas especiais.
-- **Tela do jogo desenhada a cada turno:** cenário, caixas de HP, barras de EXP, menu de ação e de golpes, montados a partir dos tiles, paletas e tilemaps dos decomps.
-- **Batalha Multi 2v2 entre jogadores**, como no Cable Club: cada um leva 3 Pokémon com o nível real, controla 1 em campo e escolhe a ação por um painel privado. Sem itens, EXP ou dinheiro, e a equipe volta como estava.
-- **Mochila, TM Case e Berry Pouch** com as telas do FRLG e do Emerald, bolsos como no jogo e o menu "Usar um item...".
-- **Tela de equipe** do jogo, com ícones, HP, status e item.
-- **Poké Mart** com o estoque das lojas reais. Ao comprar 10 Poké Balls, você ganha 1 Premier Ball.
+- **Telas do jogo desenhadas a cada passo:** batalha com animações dos golpes, mochila, TM Case e Berry Pouch, equipe, resumo, PC, Poké Mart, cartão de treinador, Teachy TV, caça-níqueis e Pokédex, montadas a partir dos tiles, paletas e tilemaps dos decomps, com a fonte do jogo (incluindo o til de "ã" e "õ", montado a partir do "ñ").
+- **Trocas entre jogadores** como no Trade Center do Centro Pokémon.
 - **Cadastro como no jogo:** menino ou menina e o relógio de parede do Emerald para acertar a hora, que conta como o RTC do cartucho.
-- **Pay Day, Amulet Coin, Pickup, Synchronize e Cute Charm** com as regras de cada versão.
-- **Pokédex completa da Gen 3:** 386 espécies, 354 golpes e todos os itens, com dados conferidos contra os decomps.
+- **Dados completos da Gen 3:** 386 espécies, 354 golpes e todos os itens, com dados conferidos contra os decomps.
 
 ## Capturas de tela
 
@@ -76,57 +77,44 @@ Tudo é em português do Brasil, com os nomes próprios (Pokémon, golpes, itens
 
 O prefixo padrão é `.` e pode ser trocado em `DISCORD_BOT_PREFIX`. Os nomes entre parênteses são atalhos.
 
+### Jogo
+
+| Comando | O que faz |
+|:--|:--|
+| `.jogar` (`play`, `jogo`, `mapa`) | Abre o jogo no mapa onde você está, com o menu para andar, falar, examinar e usar itens e golpes de campo. |
+| `.batalha` (`battle`, `b`) | Mostra de novo a batalha em andamento. |
+
 ### Treinador
 
 | Comando | O que faz |
 |:--|:--|
-| `.cadastro` (`iniciar`, `start`) | Cria o treinador como no jogo: menino ou menina, acerto do relógio de parede do Emerald e escolha do inicial da região. |
-| `.perfil [@usuário]` (`treinador`, `card`) | Cartão de treinador com ID, dinheiro, Pokédex, hora do jogo e data de início. |
-| `.relogio` (`hora`, `clock`) | Mostra o relógio do jogo e permite acertá-lo de novo. |
+| `.cadastro` (`iniciar`, `start`) | Cria o treinador como no jogo: menino ou menina e o acerto do relógio. |
+| `.perfil [@usuário]` (`treinador`, `card`) | Cartão de treinador com ID, dinheiro, Pokédex, tempo de jogo, insígnias e estrelas. |
+| `.relogio` (`hora`, `clock`) | Mostra o relógio do jogo. |
 
 ### Pokémon
 
 | Comando | O que faz |
 |:--|:--|
-| `.pokemon [página]` (`p`, `lista`) | Lista os seus Pokémon com paginação. |
-| `.info [número\|ultimo]` (`i`) | Ficha completa: atributos, IV/EV, natureza, habilidade, golpes, HP e onde está (equipe ou PC). |
-| `.equipe` (`party`, `time`) | Tela de equipe do jogo. `.equipe adicionar\|remover\|lider <número>` move Pokémon entre equipe e PC. |
-| `.selecionar <número>` (`sel`) | Escolhe o Pokémon que anda com você. |
+| `.pokedex [número ou nome]` (`dex`, `pokemon`, `p`, `lista`) | Abre a Pokédex na tela do jogo: índice com vistos e capturados, listas, habitats e a página de cada espécie (com os números dos seus Pokémon daquela espécie). `.dex pikachu` abre direto a página. |
+| `.info [número\|ultimo]` (`i`) | Resumo do jogo: dados, atributos, golpes e o resto das páginas. |
+| `.equipe [lider <número>]` (`party`, `time`) | Tela de equipe do jogo. Para guardar ou tirar do PC, use o PC do Centro Pokémon no jogo. |
+| `.troca @treinador` (`trocar`, `trade`) | Troca um Pokémon da equipe com outro treinador. |
 
-### Batalha
-
-| Comando | O que faz |
-|:--|:--|
-| Botão **Batalhar** no spawn | Enfrenta o Pokémon selvagem com Lutar, Mochila, Pokémon e Fugir. A captura é feita jogando uma Poké Ball pela Mochila. |
-| `.batalha` (`b`) | Mostra de novo a batalha em andamento. |
-| `.multi @parceiro @rival1 @rival2` (`dupla`, `2v2`) | Batalha Multi 2v2 entre jogadores. Cada um escolhe 3 Pokémon e age pelo botão **Escolher ação**. |
-
-### Mochila e cidade
+### Mochila
 
 | Comando | O que faz |
 |:--|:--|
 | `.mochila [itens\|bolas\|tm\|berries\|chave]` (`bag`) | Mochila do jogo, separada em bolsos, com o menu "Usar um item...". |
-| `.usar <item> [posição]` | Usa um item num Pokémon da equipe: curas, vitaminas, Rare Candy, pedras de evolução. |
-| `.centro` (`curar`) | Centro Pokémon: recupera HP, PP e status. |
-| `.loja` (`mart`) · `.comprar <item> [qtd]` · `.vender <item> [qtd]` | Poké Mart da região, com venda pela metade do preço. |
+| `.usar <item> [posição]` (`use`) | Usa um item num Pokémon da equipe: curas, vitaminas, Rare Candy, pedras de evolução, TMs. |
 
-### Pokédex
+### Geral
 
 | Comando | O que faz |
 |:--|:--|
-| `.dex <pokémon> [shiny] [frlg\|rs\|emerald]` (`pd`) | Entrada da Pokédex com os dados da Gen 3. |
-| `.sprite <pokémon> [shiny] [costas] [animado]` (`sp`) | Sprite de FRLG, RS ou Emerald, ampliado sem perder os pixels. |
-| `.move <golpe>` (`golpe`) · `.item <item>` (`it`) | Dados de golpes e itens como na Gen 3. |
-
-### Administração
-
-| Comando | O que faz |
-|:--|:--|
-| `.config` | Define a região do servidor (`regiao kanto\|hoenn`) e os canais de spawn (`spawn add\|remove\|limpar\|on\|off`). Exige **Gerenciar Servidor**. |
-| `.spawn [pokémon] [nível] [shiny]` | Força um spawn no canal. |
-| `.dar pokemon\|item\|dinheiro @usuário ...` | Dá Pokémon, itens ou dinheiro (só o dono do bot). |
-
-`.ajuda [comando]` lista tudo e `.ping` mostra a latência.
+| `.site` (`website`, `link`) | Link do site com o mapa, a Pokédex e o guia. |
+| `.ajuda [comando]` (`help`, `comandos`) | Lista os comandos ou explica um. |
+| `.adm ver\|item\|dinheiro\|pokemon\|curar ...` | Ferramentas do dono do bot (fora da ajuda). |
 
 ## Como rodar
 
@@ -157,6 +145,8 @@ O banco SQLite é criado em `storage/` e as migrações rodam sozinhas ao inicia
 | `DATABASE_URL` | Banco libSQL/SQLite (padrão `file:storage/slidedex.db`). |
 | `BOT_OWNER_IDS` | IDs extras com permissão de dono, separados por vírgula. O dono do app no Developer Portal já entra sozinho. |
 | `LOG_LEVEL` | `debug`, `info`, `warn` ou `error`. |
+| `SITE_URL` / `SITE_SYNC_TOKEN` | Endereço do site e o token que o bot usa para mandar as posições dos jogadores (opcional). |
+| `DISCORD_CLIENT_SECRET` / `SITE_SESSION_SECRET` | Login com Discord no site (só no processo do site). |
 
 ### Scripts
 
@@ -164,14 +154,15 @@ O banco SQLite é criado em `storage/` e as migrações rodam sozinhas ao inicia
 |:--|:--|
 | `npm run dev` | Sobe o bot com reload a cada arquivo salvo. |
 | `npm run bot` | Sobe o bot sem reload. |
+| `npm run site` | Sobe o site (mapa, Pokédex e guia). |
 | `npm run build` / `npm start` | Compila para `dist/` e roda. |
 | `npm run typecheck` | Checa os tipos de `src/` e `tools/`. |
 | `npm test` | Roda os testes (`node:test`). |
-| `npm run assets` | Gera a pasta `assets/` (sprites, batalha, mochila, equipe e relógio) a partir dos decomps e da PokeAPI. |
+| `npm run assets` | Gera a pasta `assets/` (sprites, batalha, mochila, equipe, resumo e relógio) a partir dos decomps e da PokeAPI. Os gráficos do mapa, PC, loja, troca, caça-níqueis, Teachy TV e Pokédex saem com `tsx tools/scraper/cli.ts <overworld\|pc\|shop\|trade\|slots\|teachy-tv\|pokedex>`. |
 | `npm run scrape` | Regera os dados de jogo e todos os gráficos. |
 | `npm run scrape:data` | Dados da Gen 3 (PokéAPI + decomps). `--decomp-ref <sha>` fixa a versão dos decomps. |
 | `npm run scrape:sprites` | Sprites da Gen 3 (`--range 1-151`, `--force`, `--no-animated`). |
-| `npm run scrape:battle` | Gráficos de batalha extraídos dos decomps para `assets/battle/`. |
+| `npm run scrape:battle` / `scrape:battle-anim` | Gráficos de batalha e as animações dos golpes extraídos dos decomps. |
 | `npm run emojis:sync` | Gera `data/generated/emojis.json` a partir dos emojis no Discord. |
 | `npm run emojis:upload-items` / `emojis:upload-hp` | Cria os emojis de itens e da barra de HP. |
 | `npm run translations:check` | Mostra a cobertura das traduções pt-BR. |
@@ -190,9 +181,9 @@ flowchart LR
     INT[Roteador de interações]
   end
   subgraph Modules["src/modules"]
-    SVC[Serviços: batalha, multi, spawns, loja, cadastro]
+    SVC[Serviços: campanha, batalha, multi, Pokédex, loja, cadastro]
     UI[Components V2]
-    RENDER[Renderizadores: batalha, mochila, equipe, relógio]
+    RENDER[Renderizadores: mapa, batalha, mochila, equipe, PC, Pokédex]
   end
   subgraph Domain["src/domain (regras puras da Gen 3)"]
     ENGINE[Motor de batalha]
@@ -214,13 +205,14 @@ flowchart LR
 | Pasta | Conteúdo |
 |:--|:--|
 | `src/core` | Cliente, logger, registro de comandos, eventos e roteamento de botões e modais. |
-| `src/commands` | Comandos por prefixo, agrupados por tema (treinador, pokémon, batalha, mochila, cidade, pokédex, admin). |
+| `src/commands` | Comandos por prefixo, agrupados por tema (jogo, treinador, pokémon, batalha, mochila, troca, geral, admin). |
 | `src/domain` | Regras puras da Gen 3, sem Discord: personality value, stats, naturezas, captura, evolução, itens e o motor de batalha (simples, dupla e multi). |
-| `src/db` | Schema Drizzle, cliente libSQL e repositórios. As migrações ficam em `drizzle/`. |
-| `src/modules` | Serviços e apresentação: batalhas, spawns, mochila, equipe, loja, cadastro, emojis, i18n e os renderizadores de imagem. |
+| `src/db` | Schema Drizzle, cliente libSQL e repositórios (treinadores, Pokémon, mochila, batalhas, campanha e Pokédex). As migrações ficam em `drizzle/`. |
+| `src/modules` | Serviços e apresentação: campanha (mapas, scripts e campo), batalhas, Pokédex, mochila, equipe, loja, cadastro, emojis, i18n e os renderizadores de imagem. |
+| `src/site` | O site: mapa de Kanto em blocos, Pokédex, golpes, itens, guia e login com Discord. |
 | `tools/scraper` | Pipeline de dados e gráficos (PokéAPI com cache e decomps). |
 | `tools/discord` | Scripts que falam com a API do Discord (emojis). |
-| `data/generated` | Dados da Gen 3 em JSON e manifestos de assets. |
+| `data/generated` | Dados da Gen 3 em JSON, os scripts e mapas da campanha, a ordem por tipo e os habitats da Pokédex e os manifestos de assets. |
 | `data/translations/pt-BR` | Textos traduzidos (Pokédex, golpes, itens, habilidades, efeitos). |
 | `assets` | Sprites e gráficos do jogo, gerados por `npm run assets` (fora do git). |
 
@@ -245,7 +237,7 @@ A regra do projeto é simples: se o jogo faz de um jeito, o bot faz igual. Cada 
 | `evolutions.json` | Métodos de evolução da Gen 3, incluindo Shedinja e a Beleza do Feebas. |
 | `type-chart.json` | Tabela de tipos na ordem do jogo. |
 
-Os sprites vêm de [PokeAPI/sprites](https://github.com/PokeAPI/sprites) (`generation-iii`), com as versões FRLG, RS e Emerald (incluindo os animados do Emerald, convertidos para GIF). Os gráficos de batalha (simples e dupla), mochila, equipe e relógio são extraídos dos decomps pelos scripts de `tools/scraper`. Nada disso fica no repositório: tudo é gerado localmente pelo `npm run assets`.
+Os sprites vêm de [PokeAPI/sprites](https://github.com/PokeAPI/sprites) (`generation-iii`), com as versões FRLG, RS e Emerald (incluindo os animados do Emerald, convertidos para GIF). Os gráficos de batalha (simples e dupla), mapa, mochila, equipe, resumo, PC, Teachy TV, Pokédex e relógio são extraídos dos decomps pelos scripts de `tools/scraper`. Nada disso fica no repositório: tudo é gerado localmente pelo `npm run assets`.
 
 ## Traduções (pt-BR)
 
@@ -253,16 +245,18 @@ Os textos que o jogador lê ficam em `data/translations/pt-BR/`. Cada entrada gu
 
 ## Roadmap
 
-- [x] Spawns, captura e batalha selvagem com o motor da Gen 3
-- [x] Telas de batalha, mochila, TM Case, Berry Pouch, equipe e relógio desenhadas a partir dos decomps
+- [x] Captura e batalha selvagem com o motor da Gen 3
+- [x] Telas de batalha, mochila, TM Case, Berry Pouch, equipe, resumo e relógio desenhadas a partir dos decomps
 - [x] Cadastro com gênero e relógio do Emerald
-- [x] Poké Mart, Centro Pokémon e uso de itens
-- [x] Motor de batalha dupla e multi
-- [x] Batalha Multi 2v2 entre jogadores no Discord
-- [x] Cena de batalha dupla desenhada como no jogo
-- [ ] Batalhas contra treinadores e líderes de ginásio
-- [ ] Trocas entre jogadores
-- [ ] Animações de batalha
+- [x] Motor de batalha dupla e multi, Batalha Multi 2v2 entre jogadores
+- [x] Campanha do FireRed: mapas de Kanto, scripts, treinadores, ginásios e Liga
+- [x] Golpes e itens de campo, Safari Zone, Game Corner, Teachy TV e PC
+- [x] Trocas entre jogadores e animações de batalha
+- [x] Pokédex do jogo com vistos, capturados, listas e habitats
+- [ ] Move Deleter, Name Rater, avaliação da Pokédex do Prof. Oak e diploma
+- [ ] Ovos, Pokérus e item registrado (SELECT)
+- [ ] Hall of Fame e créditos
+- [ ] Sevii Islands e National Dex
 
 ## Aviso legal
 

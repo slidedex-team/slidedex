@@ -38,6 +38,7 @@ import { renderItemPcScreen, renderPcFieldScreen, type MultichoiceWindow } from 
 import { renderBagScreen } from "../bag-render/index.js";
 import { canHold } from "../items/heldItems.js";
 import { pokemonName } from "../pokemon/presentPokemon.js";
+import { kantoCount, pokedexFlags } from "../pokedex/dex.js";
 
 export const PREFIX = "jg";
 
@@ -206,8 +207,9 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
       return loss;
     },
     async pokedex() {
-      const caught = (await container.pokemon.ownedSpecies(userId)).size;
-      return { seen: caught, caught };
+      // GetPokedexCount: GetKantoPokedexCount(FLAG_GET_SEEN) e (FLAG_GET_CAUGHT)
+      const flags = await pokedexFlags(container, userId);
+      return { seen: kantoCount(flags.seen), caught: kantoCount(flags.caught) };
     },
     async money() {
       return (await container.trainers.find(userId))?.money ?? 0;

@@ -9,6 +9,7 @@ import { battleRenderVersionGroup } from "../../modules/battle-render/index.js";
 import { GENDER_LABELS, trainerGender } from "../../modules/registration/flow.js";
 import { hasAllHoennMons, hasAllKantoMons, renderTrainerCard, trainerCardStars } from "../../modules/trainer-card-render/index.js";
 import { attachment, COLORS, errorNotice, gallery, separator, text, v2, type V2Payload } from "../../modules/ui/v2.js";
+import { pokedexFlags } from "../../modules/pokedex/dex.js";
 
 type Side = "front" | "back";
 
@@ -17,7 +18,7 @@ async function profileCard(container: Container, trainer: TrainerRow, name: stri
   const gender = trainerGender(trainer.gender);
   const settings = guildId ? await container.guildSettings.get(guildId) : undefined;
   const versionGroup = battleRenderVersionGroup(REGIONS[settings?.region ?? DEFAULT_REGION].spritePriority[0]);
-  const caught = await container.pokemon.ownedSpecies(trainer.userId);
+  const caught = (await pokedexFlags(container, trainer.userId)).caught;
   const regional = new Set<number>();
   for (const species of caught) {
     const dex = container.gameData.species(species)?.pokedex.hoenn;

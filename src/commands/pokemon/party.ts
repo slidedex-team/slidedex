@@ -125,7 +125,7 @@ export default defineCommand({
       }
       const owned = await container.pokemon.findByIndex(trainer.userId, Number(rawIndex));
       if (!owned) {
-        await message.reply(errorNotice(`Uso: \`${prefix}equipe lider <número>\` com um número da sua lista (\`${prefix}pokemon\`).`));
+        await message.reply(errorNotice(`Uso: \`${prefix}equipe lider <número>\` com o número do Pokémon (aparece no \`${prefix}info\` e na página da espécie na \`${prefix}pokedex\`).`));
         return;
       }
       const name = `${container.emojis.pokemon(owned.data.species)} **${pokemonName(container, owned.data)}** (#${owned.index})`;

@@ -17,6 +17,7 @@ import { scrapeShopAssets } from "./shop/scrapeShop.js";
 import { scrapePcAssets } from "./pc/scrapePc.js";
 import { scrapeSlotMachineAssets } from "./slots/scrapeSlots.js";
 import { scrapeTeachyTvAssets } from "./teachy/scrapeTeachyTv.js";
+import { scrapePokedexAssets } from "./pokedex/scrapePokedex.js";
 import { syncTrainerTranslations } from "./trainers/translations.js";
 
 const GEN3_NATIONAL_DEX: [number, number] = [1, 386];
@@ -114,6 +115,9 @@ async function main() {
     case "teachy-tv":
       await scrapeTeachyTvAssets();
       break;
+    case "pokedex":
+      await scrapePokedexAssets();
+      break;
     case "overworld":
       await scrapeOverworld();
       break;
@@ -142,11 +146,12 @@ async function main() {
       await scrapeShopAssets();
       await scrapeSlotMachineAssets();
       await scrapeTeachyTvAssets();
+      await scrapePokedexAssets();
       await syncTrainerTranslations(await scrapeTrainers());
       break;
     default:
       console.error(
-        "Uso: tsx tools/scraper/cli.ts <assets|sprites|data|battle|battle-anim|battle-scene|bag|party|clock|trainer-card|summary|evolution|trade|shop|pc|slots|teachy-tv|trainers|all> [--range 1-151] [--force] [--concurrency 16] [--no-animated] [--decomp-ref master] [--merge traducoes.json]",
+        "Uso: tsx tools/scraper/cli.ts <assets|sprites|data|battle|battle-anim|battle-scene|bag|party|clock|trainer-card|summary|evolution|trade|shop|pc|slots|teachy-tv|pokedex|trainers|all> [--range 1-151] [--force] [--concurrency 16] [--no-animated] [--decomp-ref master] [--merge traducoes.json]",
       );
       process.exitCode = 1;
   }
