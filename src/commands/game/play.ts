@@ -105,15 +105,24 @@ async function present(session: Session, interaction: ComponentInteraction | Mod
   await respond(await buildScreen(session, options));
 }
 
-function scheduleArrival(session: Session, interaction: ComponentInteraction, delay: number): void {
+/** A tela do destino começa a ser montada antes da hora, para trocar bem quando o "chega em" zera. */
+const ARRIVAL_LEAD_MS = 1500;
+/** Tempo médio para o Discord mostrar a edição. */
+const EDIT_LATENCY_MS = 250;
+
+function scheduleArrival(session: Session, interaction: ComponentInteraction, until: number): void {
   const { container, userId, playerName } = session;
   setTimeout(() => {
     void withCampaignLock(userId, async () => {
       const fresh = await openSession(container, userId, playerName, interaction.guildId, interaction.guild);
-      if ("error" in fresh || !fresh.state.travel || Date.now() < fresh.state.travel.until - 50) return;
-      // a tela da caminhada já tem a ampulheta: a chegada só troca pela tela do destino
+      if ("error" in fresh || !fresh.state.travel || fresh.state.travel.until !== until) return;
+      // a tela da caminhada já tem a ampulheta: a chegada só troca pela tela do destino, na hora marcada
       const arrived = await finishTravel(fresh);
-      const respond: Respond = (payload) => interaction.editReply({ ...payload, attachments: [] });
+      const respond: Respond = async (payload) => {
+        const wait = until - EDIT_LATENCY_MS - Date.now();
+        if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+        return interaction.editReply({ ...payload, attachments: [] });
+      };
       if (arrived.encounter && (await startWild(fresh, { channelId: interaction.channelId, guildId: interaction.guildId }, arrived.encounter, respond))) return;
       const pause = fresh.state.script?.pause;
       if (!fresh.state.frames.length && pause?.kind === "battle") {
@@ -123,7 +132,7 @@ function scheduleArrival(session: Session, interaction: ComponentInteraction, de
       await saveSession(fresh);
       await respond(await buildScreen(fresh, arrived.notice ? { notice: arrived.notice } : {}));
     }).catch((error: unknown) => container.logger?.warn("Falha ao terminar a caminhada", error));
-  }, delay);
+  }, Math.max(0, until - ARRIVAL_LEAD_MS - Date.now()));
 }
 
 async function handleGo(session: Session, interaction: StringSelectMenuInteraction): Promise<void> {
@@ -150,10 +159,12 @@ async function handleGo(session: Session, interaction: StringSelectMenuInteracti
   }
   const delay = travelMs(walked.steps, map, session.state);
   const { map: _map, text: _text, ...rest } = scene;
-  session.state.travel = { until: Date.now() + delay, label: destination.key.startsWith("e:") ? walked.label.replace(/^Andar/, "Andando") : "Indo até **" + walked.label.replace(/^(Falar com |Ver: |Entrar: |Ir para |Sair para )/, "") + "**", arrival: walked.arrival, scene: { map: scene.map, ...rest } };
+  // o "chega em" do Discord conta em segundos inteiros: a chegada cai num segundo cheio para bater com ele
+  const until = Math.ceil((Date.now() + delay) / 1000) * 1000;
+  session.state.travel = { until, label: destination.key.startsWith("e:") ? walked.label.replace(/^Andar/, "Andando") : "Indo até **" + walked.label.replace(/^(Falar com |Ver: |Entrar: |Ir para |Sair para )/, "") + "**", arrival: walked.arrival, scene: { map: scene.map, ...rest } };
   await saveSession(session);
   await interaction.update({ ...(await buildScreen(session)), attachments: [] });
-  scheduleArrival(session, interaction, delay);
+  scheduleArrival(session, interaction, until);
 }
 
 async function handleAfterBattle(session: Session, interaction: ComponentInteraction): Promise<void> {

@@ -419,7 +419,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
       card.addMediaGalleryComponents(gallery({ url: image.url, description: mapLabel(state.map) }));
       files.push(image.file);
     }
-    card.addTextDisplayComponents(text("🚶 " + state.travel.label + "… chega <t:" + Math.ceil(state.travel.until / 1000) + ":R>."));
+    card.addTextDisplayComponents(text("🚶 " + state.travel.label + "… chega <t:" + Math.round(state.travel.until / 1000) + ":R>."));
     return v2(card, files);
   }
   const frames = state.frames;
