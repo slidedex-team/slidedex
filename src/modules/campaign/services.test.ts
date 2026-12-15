@@ -400,3 +400,40 @@ test("Trainer Fan Club: vencer o Lance enche o contador e traz fã novo; a cada 
   assert.equal(fans(Number(host.state.vars.VAR_FANCLUB_FAN_COUNTER)), 4);
   assert.equal(host.state.vars.VAR_FANCLUB_LOSE_FAN_TIMER, 40);
 });
+
+test("Seagallop: com o Rainbow Pass, o menu de Vermilion lista as ilhas (página 2 com Five a Seven) e o barco leva ao porto", async () => {
+  const { host } = serviceHost([]);
+  host.state.vars.VAR_MAP_SCENE_ONE_ISLAND_POKEMON_CENTER_1F = 5;
+  await mapEntry.enterMap(host, "MAP_VERMILION_CITY", 23, 31, "down");
+  await settle(host);
+  await startScript(host, "VermilionCity_EventScript_ChooseSeagallopDestRainbowPass", mapEntry);
+  const choice = () => {
+    const pause = pauseOf(host);
+    return pause?.kind === "choice" ? pause.options : undefined;
+  };
+  assert.deepEqual(choice(), ["One Island", "Two Island", "Three Island", "Four Island", "Mais", "Sair"]);
+  await answerScript(host, 4, mapEntry);
+  assert.deepEqual(choice(), ["Five Island", "Six Island", "Seven Island", "Mais", "Sair"]);
+  await answerScript(host, 1, mapEntry);
+  await resumeScript(host);
+  assert.equal(host.state.map, "MAP_SIX_ISLAND_HARBOR");
+  assert.deepEqual([host.state.player.x, host.state.player.y], [8, 5]);
+  assert.equal(host.state.strVars.STR_VAR_1, "7");
+  assert.equal(host.state.script, undefined);
+});
+
+test("Sevii: depois da Volcano Badge o Bill leva o jogador de Cinnabar para One Island na Seagallop", async () => {
+  const { host } = serviceHost([]);
+  host.state.flags.push("FLAG_BADGE07_GET", "FLAG_DEFEATED_BLAINE");
+  host.state.flags = host.state.flags.filter((flag) => flag !== "FLAG_HIDE_CINNABAR_BILL");
+  host.state.vars.VAR_MAP_SCENE_CINNABAR_ISLAND = 1;
+  await mapEntry.enterMap(host, "MAP_CINNABAR_ISLAND", 18, 4, "down");
+  await settle(host);
+  for (let guard = 0; guard < 20 && host.state.script; guard++) {
+    const pause = pauseOf(host);
+    if (pause?.kind === "yesno") await answerScript(host, 1, mapEntry);
+    else await resumeScript(host);
+  }
+  assert.equal(host.state.map, "MAP_ONE_ISLAND_HARBOR");
+  assert.equal(host.state.script, undefined);
+});

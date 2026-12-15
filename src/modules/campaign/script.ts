@@ -183,6 +183,7 @@ const CONSTANTS: Record<string, number> = {
   MAX_COINS: 9999,
   NUM_TRAINER_FAN_CLUB_MEMBERS: 8,
   FANCLUB_MEMBER1: 0,
+  SEAGALLOP_VERMILION_CITY: 0,
 };
 
 /** Opções dos multichoice usados até Viridian (data/text/multichoice). */
@@ -212,7 +213,83 @@ const MULTICHOICES: Record<string, string[]> = {
   MULTICHOICE_AMBER: ["Old Amber", "Sair"],
   MULTICHOICE_HELIX_AMBER: ["Helix Fossil", "Old Amber", "Sair"],
   MULTICHOICE_DOME_AMBER: ["Dome Fossil", "Old Amber", "Sair"],
+  MULTICHOICE_YES_NO: ["Sim", "Não"],
+  MULTICHOICE_SEAGALLOP_123: ["One Island", "Two Island", "Three Island", "Sair"],
+  MULTICHOICE_SEAGALLOP_V23: ["Vermilion", "Two Island", "Three Island", "Sair"],
+  MULTICHOICE_SEAGALLOP_V13: ["Vermilion", "One Island", "Three Island", "Sair"],
+  MULTICHOICE_SEAGALLOP_V12: ["Vermilion", "One Island", "Two Island", "Sair"],
+  MULTICHOICE_ISLAND_23: ["Two Island", "Three Island", "Sair"],
+  MULTICHOICE_ISLAND_13: ["One Island", "Three Island", "Sair"],
+  MULTICHOICE_ISLAND_12: ["One Island", "Two Island", "Sair"],
+  MULTICHOICE_MUSHROOMS: ["2 Tinymushrooms", "1 Big Mushroom"],
+  MULTICHOICE_HOF_EGGS_VICTORIES_QUIT: ["Hall of Fame", "Ovos", "Vitórias", "Sair"],
+  MULTICHOICE_EGGS_VICTORIES_QUIT: ["Ovos", "Vitórias", "Sair"],
+  MULTICHOICE_HOF_VICTORIES_QUIT: ["Hall of Fame", "Vitórias", "Sair"],
+  MULTICHOICE_HOF_EGGS_QUIT: ["Hall of Fame", "Ovos", "Sair"],
+  MULTICHOICE_VICTORIES_QUIT: ["Vitórias", "Sair"],
+  MULTICHOICE_EGGS_QUIT: ["Ovos", "Sair"],
+  MULTICHOICE_HOF_QUIT: ["Hall of Fame", "Sair"],
+  MULTICHOICE_LINKED_DIRECT_UNION: ["Jogo em link", "Direct Corner", "Union Room", "Sair"],
+  MULTICHOICE_ROOFTOP_B1F: ["Terraço", "B1F", "Sair"],
+  MULTICHOICE_TRAINER_TOWER_MODE: ["Simples", "Dupla", "Eliminatória", "Mista", "Sair"],
 };
+
+/** script_menu.c sSeagallopDestStrings e seagallop.c sSeag: nome e chegada de cada porto (mapa, x, y). */
+const SEAGALLOP_PORTS: { label: string; map: string; x: number; y: number }[] = [
+  { label: "Vermilion City", map: "MAP_VERMILION_CITY", x: 0x17, y: 0x20 },
+  { label: "One Island", map: "MAP_ONE_ISLAND_HARBOR", x: 8, y: 5 },
+  { label: "Two Island", map: "MAP_TWO_ISLAND_HARBOR", x: 8, y: 5 },
+  { label: "Three Island", map: "MAP_THREE_ISLAND_HARBOR", x: 8, y: 5 },
+  { label: "Four Island", map: "MAP_FOUR_ISLAND_HARBOR", x: 8, y: 5 },
+  { label: "Five Island", map: "MAP_FIVE_ISLAND_HARBOR", x: 8, y: 5 },
+  { label: "Six Island", map: "MAP_SIX_ISLAND_HARBOR", x: 8, y: 5 },
+  { label: "Seven Island", map: "MAP_SEVEN_ISLAND_HARBOR", x: 8, y: 5 },
+  { label: "Cinnabar Island", map: "MAP_CINNABAR_ISLAND", x: 0x15, y: 7 },
+  { label: "Navel Rock", map: "MAP_NAVEL_ROCK_HARBOR", x: 8, y: 5 },
+  { label: "Birth Island", map: "MAP_BIRTH_ISLAND_HARBOR", x: 8, y: 5 },
+];
+
+/** GetSeagallopNumber: o número do barco pela rota. */
+function seagallopNumber(origin: number, dest: number): number {
+  const either = (...ids: number[]) => ids.includes(origin) || ids.includes(dest);
+  const both = (...ids: number[]) => ids.includes(origin) && ids.includes(dest);
+  if (either(8)) return 1;
+  if (either(0)) return 7;
+  if (either(9)) return 10;
+  if (either(10)) return 12;
+  if (both(1, 2, 3)) return 2;
+  if (both(4, 5)) return 3;
+  if (both(6, 7)) return 5;
+  return 6;
+}
+
+/** DrawSeagallopDestinationMenu: página 0 (Vermilion a Four Island, sem o porto de saída) ou 1 (Four/Five a Seven), mais "Mais" e "Sair". */
+function seagallopMenu(origin: number, page: number): string[] {
+  const options: string[] = [];
+  let id = page === 1 ? (origin < 5 ? 5 : 4) : 0;
+  const count = page === 1 ? 3 : 4;
+  while (options.length < count) {
+    if (id !== origin) options.push(SEAGALLOP_PORTS[id]!.label);
+    id = id === 7 ? 0 : id + 1;
+  }
+  return [...options, "Mais", "Sair"];
+}
+
+/** GetSelectedSeagallopDestination: a opção escolhida vira o porto (ou SEAGALLOP_MORE / cancelar). */
+function seagallopChoice(origin: number, page: number, result: number): number {
+  if (result === 127) return 127;
+  if (page === 1) {
+    if (result === 3) return 254;
+    if (result === 4) return 127;
+    if (result === 0) return origin > 4 ? 4 : 5;
+    if (result === 1) return origin > 5 ? 5 : 6;
+    if (result === 2) return origin > 6 ? 6 : 7;
+    return 0;
+  }
+  if (result === 4) return 254;
+  if (result === 5) return 127;
+  return result >= origin ? result + 1 : result;
+}
 
 /** bufferstdstring: os nomes das insígnias (gStdStrings). */
 const STD_STRINGS: Record<string, string> = {
@@ -985,7 +1062,7 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
     }
     case "special":
     case "specialvar":
-      return special(host, run, op === "specialvar" ? args[1]! : args[0]!, op === "specialvar" ? args[0] : undefined, collectText);
+      return special(host, run, op === "specialvar" ? args[1]! : args[0]!, op === "specialvar" ? args[0] : undefined, collectText, entry);
     default:
       return "next";
   }
@@ -1085,7 +1162,7 @@ async function trainerFanClub(host: ScriptHost, name: string): Promise<number> {
   return 0;
 }
 
-async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar: string | undefined, collectText: boolean): Promise<Outcome> {
+async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar: string | undefined, collectText: boolean, entry: MapEntry): Promise<Outcome> {
   const { state } = host;
   const result = (value: number) => {
     if (resultVar) state.vars[resultVar] = value;
@@ -1180,7 +1257,7 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
     case "HasAtLeastOneBerry":
     case "IsWirelessAdapterConnected":
     case "IsPlayerLeftOfVermilionSailor":
-      result(0);
+      result(state.map === "MAP_VERMILION_CITY" && state.player.x < 24 ? 1 : 0);
       return "next";
     case "IsMonOTIDNotPlayers":
     case "IsMonOTNameNotPlayers": {
@@ -1228,6 +1305,23 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
     case "Script_BufferFanClubTrainerName":
       result(await trainerFanClub(host, name));
       return "next";
+    case "DrawSeagallopDestinationMenu":
+      return pause(host, run, { kind: "choice", options: seagallopMenu(Number(getVar(state, "VAR_0x8004")), Number(getVar(state, "VAR_0x8005"))) });
+    case "GetSelectedSeagallopDestination":
+      result(seagallopChoice(Number(getVar(state, "VAR_0x8004")), Number(getVar(state, "VAR_0x8005")), Number(state.vars.VAR_RESULT ?? 127)));
+      return "next";
+    case "GetSeagallopNumber":
+      result(seagallopNumber(Number(getVar(state, "VAR_0x8004")), Number(getVar(state, "VAR_0x8006"))));
+      return "next";
+    case "DoSeagallopFerryScene": {
+      // seagallop.c: o barco cruza o mar e o jogador desembarca no porto de destino (VAR_0x8006)
+      const port = SEAGALLOP_PORTS[Number(getVar(state, "VAR_0x8006"))] ?? SEAGALLOP_PORTS[0]!;
+      if (!host.world.maps[port.map]) return "end";
+      if (collectText) pushText(host, "🚢 A Seagallop navega rumo a " + port.label + "…");
+      run.stack = [];
+      await entry.enterMap(host, port.map, port.x, port.y, "down");
+      return "end";
+    }
     case "ForcePlayerToStartSurfing":
       state.surfing = true;
       return "next";
