@@ -172,7 +172,8 @@ export function formatText(host: Pick<ScriptHost, "playerName" | "rivalName" | "
 
 export function snapshot(host: { world: World; state: CampaignState }, textValue: string): SceneFrame {
   const { state } = host;
-  return { text: textValue, map: state.map, player: { x: state.player.x, y: state.player.y, facing: state.player.facing }, objects: sceneObjects(host.world, state) };
+  const monPic = state.session.monPic;
+  return { text: textValue, map: state.map, player: { x: state.player.x, y: state.player.y, facing: state.player.facing }, objects: sceneObjects(host.world, state), ...(monPic ? { monPic } : {}) };
 }
 
 function pushText(host: ScriptHost, raw: string): void {
@@ -501,9 +502,12 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
       return "next";
     case "showmonpic": {
       const species = value(host, args[0]);
-      if (collectText && typeof species === "number") pushText(host, "Na tela aparece um " + host.speciesName(species) + ".");
+      if (typeof species === "number") state.session.monPic = { species, x: Number(args[1]) || 0, y: Number(args[2]) || 0 };
       return "next";
     }
+    case "hidemonpic":
+      delete state.session.monPic;
+      return "next";
     case "msgreceiveditem":
       // o item é dado pelo additem que vem depois; aqui só a mensagem
       if (collectText) pushText(host, textOf(host, args[0]!));

@@ -86,7 +86,7 @@ function nicknameModal(userId: string): ModalBuilder {
 async function present(session: Session, interaction: ComponentInteraction | ModalSubmitInteraction, options: ScreenOptions = {}): Promise<void> {
   const pause = session.state.script?.pause;
   const idle = !session.state.frames.length;
-  if (idle && pause?.kind === "nickname" && !interaction.isModalSubmit() && !interaction.deferred && !interaction.replied) {
+  if (idle && pause?.kind === "nickname" && !pause.ask && !interaction.isModalSubmit() && !interaction.deferred && !interaction.replied) {
     await saveSession(session);
     await interaction.showModal(nicknameModal(session.userId));
     return;
@@ -164,13 +164,20 @@ async function handleAfterBattle(session: Session, interaction: ComponentInterac
     await interaction.editReply({ ...(await startBattleEvolution(container, userId, evolution.owned, evolution.evolution)), attachments: [] });
     return;
   }
+  await settleBattle(session);
+  await present(session, interaction);
+}
+
+/** Fim da batalha: desmaio, o script do treinador continua e o Pokémon capturado pode ganhar apelido (como no jogo). */
+async function settleBattle(session: Session): Promise<void> {
+  const { state } = session;
   const result = state.battleResult;
   const battle = state.battle;
   state.battle = undefined;
   state.battleResult = undefined;
   if (result?.blackout) await whiteOut(session.host);
   else if (battle?.kind === "trainer" && state.script?.pause?.kind === "battle") await resumeScript(session.host);
-  await present(session, interaction);
+  if (result?.caught !== undefined && !state.script) state.script = { stack: [], pause: { kind: "nickname", pokemonId: result.caught, ask: true } };
 }
 
 async function handle(interaction: ComponentInteraction, args: string[], container: Container): Promise<void> {
@@ -377,9 +384,12 @@ export const playButton = defineButton({
         return;
       }
       const nickname = interaction.fields.getTextInputValue("name").trim().slice(0, 10);
+      const owned = await container.pokemon.findById(pause.pokemonId);
       if (nickname) await container.pokemon.update(pause.pokemonId, { nickname });
       await resumeScript(opened.host);
-      await present(opened, interaction);
+      const species = owned ? container.gameData.species(owned.data.species) : undefined;
+      const notice = nickname && owned ? ("✏️ " + container.emojis.pokemon(owned.data.species) + " " + (species?.displayName ?? "Pokémon") + " agora se chama **" + nickname + "**.").replace("  ", " ") : undefined;
+      await present(opened, interaction, notice ? { notice } : {});
     });
   },
 });
@@ -401,14 +411,7 @@ export default defineCommand({
         await message.reply(errorNotice("Você está numa batalha. Use `" + container.config.discord.prefix + "batalha` para voltar a ela."));
         return;
       }
-      if (opened.state.battle) {
-        const result = opened.state.battleResult;
-        const battle = opened.state.battle;
-        opened.state.battle = undefined;
-        opened.state.battleResult = undefined;
-        if (result?.blackout) await whiteOut(opened.host);
-        else if (battle.kind === "trainer" && opened.state.script?.pause?.kind === "battle") await resumeScript(opened.host);
-      }
+      if (opened.state.battle || opened.state.battleResult) await settleBattle(opened);
       let notice: string | undefined;
       if (opened.state.travel && Date.now() >= opened.state.travel.until) {
         const travel = opened.state.travel;

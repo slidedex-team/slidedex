@@ -189,6 +189,29 @@ const INFO = /\b(recebeu|obteve|encontrou|guardou|retirou|entregou|ligou o PC|Ac
  * Os quadros viram blocos por quem fala: nome com emoji e a fala citada embaixo;
  * placas aparecem como placa e avisos de item em itálico.
  */
+const NAME_PATTERNS = new WeakMap<object, { regex: RegExp; emojis: Map<string, string> }>();
+
+/** Nomes de Pokémon e itens nas falas ficam em negrito com o emoji ao lado ("<:potion:…> **Potion**"). */
+export function highlightNames(container: Container, line: string): string {
+  const data = container.gameData as Container["gameData"] | undefined;
+  if (!data?.allSpecies) return line;
+  let pattern = NAME_PATTERNS.get(container);
+  if (!pattern) {
+    const emojis = new Map<string, string>();
+    for (const species of data.allSpecies) emojis.set(species.displayName, container.emojis.pokemon(species.dex));
+    for (const item of data.allItems) if (!emojis.has(item.displayName)) emojis.set(item.displayName, container.emojis.item(item.name, ""));
+    const names = [...emojis.keys()].filter((name) => name.length > 2).sort((a, b) => b.length - a.length);
+    const escaped = names.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    pattern = { regex: new RegExp("(?<![\\p{L}\\p{N}*])(" + escaped.join("|") + ")(?![\\p{L}\\p{N}*])", "gu"), emojis };
+    NAME_PATTERNS.set(container, pattern);
+  }
+  const { regex, emojis } = pattern;
+  return line.replace(regex, (name) => {
+    const emoji = emojis.get(name);
+    return (emoji ? emoji + " " : "") + "**" + name + "**";
+  });
+}
+
 export function renderDialogue(container: Container, frames: SceneFrame[], names: { player: string; rival: string }): string {
   const blocks: { key: string; header: string | null; lines: string[]; style: "speech" | "sign" | "info" | "plain" }[] = [];
   for (const frame of frames) {
@@ -219,8 +242,9 @@ export function renderDialogue(container: Container, frames: SceneFrame[], names
   }
   return blocks
     .map((block) => {
-      if (block.style === "info") return block.lines.map((line) => "✨ *" + line + "*").join("\n");
-      const body = block.lines.map((line) => (block.style === "sign" ? "> *" + line + "*" : "> " + line)).join("\n");
+      const lines = block.lines.map((line) => highlightNames(container, line));
+      if (block.style === "info") return lines.map((line) => "✨ *" + line + "*").join("\n");
+      const body = lines.map((line) => (block.style === "sign" ? "> *" + line + "*" : "> " + line)).join("\n");
       return (block.header ? block.header + "\n" : "") + body;
     })
     .join("\n\n");
@@ -344,10 +368,13 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
       case "battle":
         card.addActionRowComponents(row(button(userId, "Batalhar", ["fight"], ButtonStyle.Danger, "⚔️")));
         break;
-      case "nickname":
-        card.addTextDisplayComponents(text("Quer dar um apelido ao seu Pokémon?"));
-        card.addActionRowComponents(row(button(userId, "Escolher apelido", ["nick"], ButtonStyle.Primary, "✏️"), button(userId, "Não precisa", ["nickskip"])));
+      case "nickname": {
+        const owned = await container.pokemon.findById(pause.pokemonId);
+        const name = owned ? (container.emojis.pokemon(owned.data.species) + " **" + pokemonName(container, owned.data) + "**").trim() : "seu Pokémon";
+        card.addTextDisplayComponents(text(pause.ask ? "Quer dar um apelido ao " + name + " capturado?" : "Quer dar um apelido ao " + name + "?"));
+        card.addActionRowComponents(row(button(userId, pause.ask ? "Sim" : "Escolher apelido", ["nick"], ButtonStyle.Primary, "✏️"), button(userId, pause.ask ? "Não" : "Não precisa", ["nickskip"])));
         break;
+      }
       case "mart":
         await martControls(session, card, pause.items, trainer.money, options.mart);
         break;

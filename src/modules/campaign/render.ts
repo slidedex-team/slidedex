@@ -1,6 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { paths } from "../../shared/paths.js";
 import { blit, createImage, decodeRgba, encodePng, flipHorizontal, type RgbaImage } from "../battle-render/image.js";
+import { loadDefaultBagAssets } from "../bag-render/index.js";
+import { loadDefaultBattleAssets, loadDefaultSprites } from "../battle-render/scene.js";
+import { fillRect } from "../battle-render/image.js";
 import type { Facing, SceneFrame } from "./state.js";
 import type { World, WorldMap } from "./world.js";
 
@@ -116,7 +119,40 @@ export function onScreen(camera: Camera, x: number, y: number): boolean {
 }
 
 export async function renderOverworld(world: World, scene: Omit<SceneFrame, "text">, options: { female: boolean; scale?: number }): Promise<Buffer> {
-  return encodePng(await composeOverworld(world, scene, await cameraFor(world, scene), options), options.scale ?? 3);
+  const camera = await cameraFor(world, scene);
+  const canvas = await composeOverworld(world, scene, camera, options);
+  if (scene.monPic) await drawMonPic(canvas, scene, camera, scene.monPic);
+  return encodePng(canvas, options.scale ?? 3);
+}
+
+/**
+ * ScriptMenu_ShowPokemonPic: janela padrão de 8x8 tiles em (x, y) da tela e o sprite de frente no meio
+ * (CreateMonSprite_PicBox em 8x + 40, 8y + 40). A tela do GBA tem o jogador no bloco (7, 4).
+ */
+async function drawMonPic(canvas: RgbaImage, scene: Omit<SceneFrame, "text">, camera: Camera, pic: NonNullable<SceneFrame["monPic"]>): Promise<void> {
+  const [battle, bag, sprites] = await Promise.all([loadDefaultBattleAssets(), loadDefaultBagAssets(), loadDefaultSprites()]);
+  const screenX = scene.player.x * 16 - 112 - camera.originX;
+  const screenY = scene.player.y * 16 - 64 - camera.originY;
+  const left = Math.max(8, Math.min(canvas.width - 72, screenX + pic.x * 8));
+  const top = Math.max(8, Math.min(canvas.height - 72, screenY + pic.y * 8));
+  const set = bag.set("firered-leafgreen");
+  const frame = await battle.image(set.moneyBox.frame);
+  const tile = (index: number, x: number, y: number) => blit(canvas, frame, x, y, { sx: (index % 3) * 8, sy: Math.floor(index / 3) * 8, width: 8, height: 8 });
+  for (let i = 0; i < 8; i++) {
+    tile(1, left + i * 8, top - 8);
+    tile(7, left + i * 8, top + 64);
+    tile(3, left - 8, top + i * 8);
+    tile(5, left + 64, top + i * 8);
+  }
+  tile(0, left - 8, top - 8);
+  tile(2, left + 64, top - 8);
+  tile(6, left - 8, top + 64);
+  tile(8, left + 64, top + 64);
+  fillRect(canvas, left, top, 64, 64, set.moneyBox.palette[1]!);
+  const pokemon = sprites.getPokemon(pic.species);
+  const form = pokemon ? sprites.findForm(pokemon) : undefined;
+  const resolved = pokemon && form ? sprites.resolve({ pokemon, form }, { facing: "front", shiny: false, gender: "male", animated: false, versionGroup: "firered-leafgreen" }) : undefined;
+  if (resolved) blit(canvas, await battle.image(resolved.path), left, top);
 }
 
 /** O mapa, os personagens e o jogador vistos por uma câmera (a tela do campo ou o pedaço do mapa na loja). */

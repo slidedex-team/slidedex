@@ -23,6 +23,8 @@ export interface SceneFrame {
   map: string;
   player: Position;
   objects: (Position & { id: string; gfx: string })[];
+  /** showmonpic: foto do Pokémon numa janela na tela (posição em tiles da tela do GBA). */
+  monPic?: { species: number; x: number; y: number };
 }
 
 export type ScriptPause =
@@ -37,7 +39,7 @@ export type ScriptPause =
       after?: string;
     }
   | { kind: "mart"; items: string[] }
-  | { kind: "nickname"; pokemonId: number }
+  | { kind: "nickname"; pokemonId: number; /** Pokémon capturado: pergunta antes de abrir a janela do apelido. */ ask?: boolean }
   | { kind: "pc" }
   /** Tutor de golpes (ChooseMonForMoveTutor): escolhe o Pokémon e, se ele já sabe 4 golpes, qual esquecer. */
   | { kind: "tutor"; move: string; pokemonId?: number };
@@ -82,7 +84,7 @@ export interface CampaignState {
   /** setobjectxyperm / setobjectmovementtype: posições guardadas por mapa. */
   objectPerm: Record<string, Record<string, Position>>;
   /** Estado só do mapa atual (some ao trocar de mapa). */
-  session: { objects: Record<string, Position>; hidden: string[]; shown: string[] };
+  session: { objects: Record<string, Position>; hidden: string[]; shown: string[]; monPic?: { species: number; x: number; y: number } };
   respawn: string;
   /** Contadores do wild_encounter.c */
   encounter: { steps: number; buff: number; prevBehavior: number };
@@ -92,7 +94,7 @@ export interface CampaignState {
   /** Batalha em andamento iniciada pela campanha (para continuar o script ao terminar). */
   battle?: { kind: "wild" | "trainer"; early: boolean };
   /** Resultado da última batalha, gravado pelo fim da batalha. */
-  battleResult?: { victory: boolean; blackout: boolean };
+  battleResult?: { victory: boolean; blackout: boolean; /** Pokémon capturado na batalha (para o apelido). */ caught?: number };
   /** Último Pokémon recebido por givemon (para o apelido). */
   lastGiven?: number;
   strVars: Record<string, string>;

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Rng } from "../../domain/pokemon/types.js";
 import { arrive, encounterStep, mapEntry, reachable, resumeScript, settle, walk, whiteOut } from "./engine.js";
-import { answerScript, type ScriptHost } from "./script.js";
+import { answerScript, snapshot, type ScriptHost } from "./script.js";
 import { newGame } from "./state.js";
 import { loadWorld } from "./world.js";
 
@@ -117,7 +117,11 @@ test("campanha: escolhe o inicial, o rival pega o mais forte e desafia na saída
   texts(host);
   await go(host, /Ver: Poké Ball na mesa \(da esquerda\)/);
   assert.equal(host.state.script?.pause?.kind, "yesno");
+  // showmonpic PLAYER_STARTER_SPECIES, 10, 3: a foto do Pokémon fica na tela até o hidemonpic
+  assert.deepEqual(host.state.frames.at(-1)?.monPic, { species: 1, x: 10, y: 3 });
+  assert.equal(snapshot(host, "").monPic?.x, 10);
   await answerScript(host, 1, mapEntry);
+  assert.equal(snapshot(host, "").monPic, undefined);
   // apelido? não
   assert.equal(host.state.script?.pause?.kind, "yesno");
   await answerScript(host, 0, mapEntry);

@@ -17,7 +17,7 @@ import { SpriteRepository } from "../sprites/SpriteRepository.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
 import { TrainerService } from "../trainers/TrainerService.js";
 import { reachable, walk, arrive } from "./engine.js";
-import { buildScreen, openSession, renderDialogue, saveSession, type Session } from "./service.js";
+import { buildScreen, highlightNames, openSession, renderDialogue, saveSession, type Session } from "./service.js";
 
 const data = await GameData.load();
 const translations = await Translations.load();
@@ -107,6 +107,15 @@ test("tela do jogo: o PC mostra a caixa, escolhe um Pokémon e leva para a equip
   const team = json(await buildScreen(session, { pc: { party: true } }));
   assert.match(team, /Escolher um Pokémon da equipe/);
   assert.match(json(await buildScreen(session, { pc: { pick: party[1]!.id } })), /Guardar no PC/);
+});
+
+test("diálogo: nomes de Pokémon e itens em negrito com o emoji ao lado", async () => {
+  const { container } = await setup();
+  const emojis = { pokemon: (dex: number) => (dex === 4 ? "<:p4:1>" : ""), item: (name: string) => (name === "potion" ? "<:potion:2>" : "") };
+  const withEmojis = { ...container, emojis } as unknown as Container;
+  assert.equal(highlightNames(withEmojis, "Você recebeu Potion e Super Potion!"), "Você recebeu <:potion:2> **Potion** e **Super Potion**!");
+  assert.equal(highlightNames(withEmojis, "Então você quer o Charmander? Mewtwo não, Mew sim."), "Então você quer o <:p4:1> **Charmander**? **Mewtwo** não, **Mew** sim.");
+  assert.equal(highlightNames(withEmojis, "Ele potionou o charmander."), "Ele potionou o charmander.");
 });
 
 test("diálogo: cada fala com o nome de quem fala, placas e avisos de item com estilo próprio", () => {

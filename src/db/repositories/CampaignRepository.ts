@@ -34,7 +34,7 @@ export class CampaignRepository {
   }
 
   /** Fim de batalha (BattleService/npcBattle): o script da campanha continua a partir disso. */
-  async noteBattle(userId: string, result: { victory: boolean; blackout: boolean }): Promise<void> {
+  async noteBattle(userId: string, result: { victory: boolean; blackout: boolean; caught?: number }): Promise<void> {
     const row = await this.get(userId);
     if (!row) return;
     await this.save(userId, { ...row.state, battleResult: result });

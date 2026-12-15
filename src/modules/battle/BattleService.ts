@@ -418,6 +418,7 @@ function versionGroupOf(state: string): PokemonInstance["versionGroup"] {
 
 async function finalize(container: Container, row: BattleRow, outcome: BattleOutcome, party: PokemonInstance[], consumed: Record<string, number>, log: string[]): Promise<string[]> {
   const extra: string[] = [];
+  let caught: number | undefined;
   const levelsBefore = await Promise.all(row.partyIds.map(async (id) => (await container.pokemon.findById(id))?.data.level));
   rememberLevelUps(row.userId, outcome.type === "foe-fainted" ? leveledUp(levelsBefore, party).map((index) => row.partyIds[index]!) : []);
   for (const [index, id] of row.partyIds.entries()) {
@@ -427,6 +428,7 @@ async function finalize(container: Container, row: BattleRow, outcome: BattleOut
   await container.bag.consume(row.userId, consumed);
   if (outcome.type === "caught") {
     const { owned, location } = await container.game.addPokemon(row.userId, outcome.pokemon, row.guildId);
+    caught = owned.id;
     const name = container.gameData.species(outcome.pokemon.species)?.displayName ?? "";
     if (location === "party") extra.push(`-# 📥 **${name}** entrou na sua equipe (#${owned.index}).`);
     else extra.push(`**${name}** foi transferido para o PC de alguém.`, `-# 📥 #${owned.index} no PC.`);
@@ -442,7 +444,7 @@ async function finalize(container: Container, row: BattleRow, outcome: BattleOut
     extra.push(`Você não tem mais Pokémon em condição de lutar! Você perdeu ₽${loss.toLocaleString("pt-BR")} e correu para o Centro Pokémon.`);
   }
   await container.battles.delete(row.userId);
-  await container.campaigns?.noteBattle(row.userId, { victory: outcome.type !== "blackout", blackout: outcome.type === "blackout" });
+  await container.campaigns?.noteBattle(row.userId, { victory: outcome.type !== "blackout", blackout: outcome.type === "blackout", ...(caught !== undefined ? { caught } : {}) });
   return [...log, ...extra];
 }
 
