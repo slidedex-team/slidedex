@@ -15,8 +15,9 @@ import { busyImage } from "../../core/interactions/busy.js";
 import { gainExperience } from "../../domain/pokemon/experience.js";
 import { healed, maxPp, PARTY_SIZE } from "../trainers/TrainerService.js";
 import { RIVAL_NAME, whiteOutLoss } from "../battle/npcBattle.js";
-import { adjustFriendship, applyFriendshipChange } from "../../domain/battle/friendship.js";
+import { adjustFriendship, applyFriendshipChange, MAX_FRIENDSHIP } from "../../domain/battle/friendship.js";
 import { currentHpOf } from "../../domain/evolution/stats.js";
+import { abilityOf } from "../../domain/pokemon/stats.js";
 import type { Rng } from "../../domain/pokemon/types.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
 import { mapEntry, menuRoutes, settle, travelMs, type Route } from "./engine.js";
@@ -64,9 +65,12 @@ export interface Session {
 export async function fieldParty(session: Session): Promise<FieldParty> {
   const { container, userId } = session;
   const party = await container.pokemon.party(userId);
+  const first = party[0]?.data;
+  const species = first ? container.gameData.species(first.species) : undefined;
   return {
-    mons: party.map((owned) => ({ id: owned.id, name: pokemonName(container, owned.data), hp: currentHpOf(container.gameData, owned.data), poisoned: owned.data.status === "poison" || owned.data.status === "toxic" })),
+    mons: party.map((owned) => ({ id: owned.id, name: pokemonName(container, owned.data), level: owned.data.level, hp: currentHpOf(container.gameData, owned.data), poisoned: owned.data.status === "poison" || owned.data.status === "toxic" })),
     friendshipTicks: 0,
+    ...(first ? { lead: { ...(species ? { ability: abilityOf(first, species) } : {}), heldItem: first.heldItem } } : {}),
   };
 }
 
@@ -79,6 +83,7 @@ export async function saveFieldParty(session: Session, field: FieldParty, rng: R
   const { container, userId } = session;
   const data = container.gameData;
   const party = await container.pokemon.party(userId);
+  const here = mapLabel(session.state.map);
   for (const owned of party) {
     const mon = field.mons.find((entry) => entry.id === owned.id);
     const before = { hp: currentHpOf(data, owned.data), status: owned.data.status, friendship: owned.data.friendship };
@@ -88,11 +93,34 @@ export async function saveFieldParty(session: Session, field: FieldParty, rng: R
       instance.status = null;
       adjustFriendship(data, instance, "faint-large");
     }
-    for (let tick = 0; tick < field.friendshipTicks; tick++) if (rng.next32() & 1) applyFriendshipChange(data, instance, 1);
+    // AdjustFriendship: quem está no lugar onde foi encontrado ganha +1 a mais
+    const home = instance.metLocation === here;
+    for (let tick = 0; tick < field.friendshipTicks; tick++) {
+      if (rng.next32() & 1) continue;
+      applyFriendshipChange(data, instance, 1);
+      if (home) instance.friendship = Math.min(MAX_FRIENDSHIP, instance.friendship + 1);
+    }
     if (instance.hp !== owned.data.hp || instance.status !== before.status || instance.friendship !== before.friendship) {
       await container.pokemon.update(owned.id, { hp: instance.hp, status: instance.status, friendship: instance.friendship });
     }
   }
+}
+
+export const REPELS = new Set(["repel", "super-repel", "max-repel"]);
+
+/** FieldUseFunc_Repel: só funciona se o anterior já acabou; os passos vêm do holdEffectParam (100, 200, 250). */
+export async function useRepel(container: Container, userId: string, item: string): Promise<string> {
+  return withCampaignLock(userId, async () => {
+    const data = container.gameData.item(item);
+    const row = await container.campaigns.get(userId);
+    if (!data || !row) return "O Professor Oak avisa: não é hora de usar isso!";
+    const state = row.state;
+    if (Number(state.vars.VAR_REPEL_STEP_COUNT ?? 0) > 0) return "Mas o efeito de um Repel usado antes ainda continua.";
+    if (!(await container.bag.take(userId, item, 1))) return "Você não tem **" + data.displayName + "**.";
+    state.vars.VAR_REPEL_STEP_COUNT = data.holdEffectParam;
+    await container.campaigns.save(userId, state);
+    return "Você usou **" + data.displayName + "**. Pokémon selvagens mais fracos que o primeiro da sua equipe vão fugir por " + data.holdEffectParam + " passos.";
+  });
 }
 
 export function itemNameOf(constant: string): string {

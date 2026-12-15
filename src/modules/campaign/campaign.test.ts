@@ -591,7 +591,7 @@ test("campo: o veneno tira 1 de HP a cada 5 passos e a amizade conta 128 passos 
   host.state.stepCounters = { poison: 0, happiness: 120 };
   const route = reachable(host).find((entry) => /Viridian City/.test(entry.destination.label));
   assert.ok(route && route.steps >= 10, "a Route 1 até Viridian tem mais de 10 passos");
-  const field = { mons: [{ id: 1, name: "Pidgey", hp: 2, poisoned: true }, { id: 2, name: "Rattata", hp: 20, poisoned: false }], friendshipTicks: 0 };
+  const field = { mons: [{ id: 1, name: "Pidgey", level: 5, hp: 2, poisoned: true }, { id: 2, name: "Rattata", level: 5, hp: 20, poisoned: false }], friendshipTicks: 0 };
   const walked = walk(host, route, noEncounters, field);
   assert.equal(walked.steps, 10, "desmaia no décimo passo");
   assert.deepEqual(walked.arrival, { kind: "poison", fainted: ["Pidgey"], blackout: false });
@@ -613,7 +613,7 @@ test("campo: a equipe toda desmaiando com o veneno faz o jogador apagar e perder
   await settle(host);
   host.state.frames = [];
   const route = reachable(host).find((entry) => /Viridian City/.test(entry.destination.label))!;
-  const field = { mons: [{ id: 1, name: "Pidgey", hp: 1, poisoned: true }, { id: 2, name: "Rattata", hp: 1, poisoned: true }], friendshipTicks: 0 };
+  const field = { mons: [{ id: 1, name: "Pidgey", level: 5, hp: 1, poisoned: true }, { id: 2, name: "Rattata", level: 5, hp: 1, poisoned: true }], friendshipTicks: 0 };
   const walked = walk(host, route, noEncounters, field);
   assert.equal(walked.steps, 5);
   assert.deepEqual(walked.arrival, { kind: "poison", fainted: ["Pidgey", "Rattata"], blackout: true });
@@ -622,4 +622,43 @@ test("campo: a equipe toda desmaiando com o veneno faz o jogador apagar e perder
   const all = texts(host);
   assert.match(all, /Pidgey desmaiou!\nRattata desmaiou!\nAsh não tem mais Pokémon em condição de lutar! Ash entrou em pânico e perdeu ₽120…/);
   assert.equal(host.state.map, "MAP_PALLET_TOWN_PLAYERS_HOUSE_1F", "sem Centro Pokémon marcado, volta para casa");
+});
+
+test("encontros: Bicycle, Cleanse Tag, Stench/Illuminate e Repel mudam a chance como no wild_encounter.c", () => {
+  const world = loadWorld();
+  const route = world.maps.MAP_ROUTE1!;
+  const grass = route.cells.find((cell) => ((cell >> 9) & 7) === 1)!;
+  const fresh = () => ({ ...newGame(), encounter: { steps: 50, buff: 0, prevBehavior: grass & 0x1ff } });
+  // dado 300 de 1600: a Route 1 tem taxa 21 (336 de 1600), então passa só sem nada que diminua a chance
+  const dice: Rng = { next32: () => 300 } as Rng;
+  assert.ok(encounterStep(route, grass, fresh(), dice));
+  assert.equal(encounterStep(route, grass, fresh(), dice, { biking: true }), null, "de Bicycle: 80% (268)");
+  assert.equal(encounterStep(route, grass, fresh(), dice, { lead: { heldItem: "cleanse-tag" } }), null, "Cleanse Tag: 2/3 (224)");
+  assert.equal(encounterStep(route, grass, fresh(), dice, { lead: { ability: "stench" } }), null, "Stench: metade (168)");
+  const high: Rng = { next32: () => 500 } as Rng;
+  assert.equal(encounterStep(route, grass, fresh(), high), null);
+  assert.ok(encounterStep(route, grass, fresh(), high, { lead: { ability: "illuminate" } }), "Illuminate: dobra (672)");
+
+  const repelled = fresh();
+  repelled.vars.VAR_REPEL_STEP_COUNT = 100;
+  repelled.encounter.buff = 40;
+  assert.equal(encounterStep(route, grass, repelled, dice, { repelLevel: 10 }), null, "mais fraco que o primeiro da equipe foge do Repel");
+  assert.equal(repelled.encounter.buff, 0, "com Repel o acúmulo zera");
+  const wild = encounterStep(route, grass, repelled, dice, { repelLevel: 2 });
+  assert.ok(wild && wild.level >= 2, "do mesmo nível ou mais forte passa");
+});
+
+test("campo: o Repel gasta um por passo e avisa quando acaba", async () => {
+  const { host } = await start();
+  await mapEntry.enterMap(host, "MAP_ROUTE1", 12, 38, "up");
+  await settle(host);
+  host.state.frames = [];
+  host.state.vars.VAR_REPEL_STEP_COUNT = 3;
+  const route = reachable(host).find((entry) => /Viridian City/.test(entry.destination.label))!;
+  const walked = walk(host, route, noEncounters);
+  assert.equal(walked.steps, 3);
+  assert.deepEqual(walked.arrival, { kind: "repel" });
+  assert.equal(host.state.vars.VAR_REPEL_STEP_COUNT, 0);
+  await arrive(host, walked.arrival);
+  assert.match(texts(host), /efeito do Repel acabou/);
 });

@@ -37,6 +37,7 @@ export interface ScriptHost {
 export interface FieldMon {
   id: number;
   name: string;
+  level: number;
   hp: number;
   poisoned: boolean;
   /** Desmaiou com o veneno nesta caminhada. */
@@ -47,6 +48,8 @@ export interface FieldMon {
 export interface FieldParty {
   mons: FieldMon[];
   friendshipTicks: number;
+  /** Primeiro da equipe: a habilidade (Stench/Illuminate) e o item (Cleanse Tag) mudam os encontros. */
+  lead?: { ability?: string; heldItem?: string | null };
 }
 
 export interface PartyMember {

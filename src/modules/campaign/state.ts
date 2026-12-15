@@ -80,6 +80,8 @@ export type Arrival =
   | { kind: "pc" }
   /** field_poison.c: alguém desmaiou com o veneno no meio do caminho (e, se foi a equipe toda, o jogador apaga). */
   | { kind: "poison"; fainted: string[]; blackout: boolean }
+  /** UpdateRepelCounter: o Repel acabou no meio do caminho. */
+  | { kind: "repel" }
   | { kind: "warp"; map: string; warp: number }
   | { kind: "connection"; map: string; x: number; y: number; facing: Facing };
 

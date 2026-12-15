@@ -649,8 +649,28 @@ export function reachable(host: { world: World; state: CampaignState; rivalName:
 
 const LAND_SLOTS = [20, 40, 50, 60, 70, 80, 85, 90, 94, 98, 99, 100];
 
-/** wild_encounter.c: cooldown de passos, dado global de 60% ao trocar de bloco e chance da rota (×16 de 1600). */
-export function encounterStep(map: WorldMap, cell: number, state: CampaignState, rng: Rng): { species: string; level: number } | null {
+/** O que a equipe muda nos encontros: o primeiro da equipe (habilidade e item) e o nível que o Repel usa. */
+export interface EncounterMods {
+  /** gPlayerParty[0]: Stench/Illuminate e Cleanse Tag. */
+  lead?: { ability?: string; heldItem?: string | null };
+  /** IsWildLevelAllowedByRepel: o nível do primeiro Pokémon da equipe que ainda tem HP. */
+  repelLevel?: number;
+  /** Andando de Bicycle (PLAYER_AVATAR_FLAG_MACH_BIKE): a chance cai para 80%. */
+  biking?: boolean;
+}
+
+/** GetAbilityEncounterRateModType: Stench corta pela metade, Illuminate dobra. */
+function abilityMod(mods?: EncounterMods): 0 | 1 | 2 {
+  if (mods?.lead?.ability === "stench") return 1;
+  if (mods?.lead?.ability === "illuminate") return 2;
+  return 0;
+}
+
+/**
+ * wild_encounter.c: cooldown de passos (HandleWildEncounterCooldown), dado global de 60% ao trocar de bloco
+ * e chance da rota (DoWildEncounterRateTest, ×16 de 1600), com Bicycle, Cleanse Tag, Stench/Illuminate e Repel.
+ */
+export function encounterStep(map: WorldMap, cell: number, state: CampaignState, rng: Rng, mods?: EncounterMods): { species: string; level: number } | null {
   const behavior = cellBehavior(cell);
   const random = (n: number) => rng.next32() % n;
   const land = map.encounters?.land;
@@ -659,10 +679,24 @@ export function encounterStep(map: WorldMap, cell: number, state: CampaignState,
     counters.prevBehavior = behavior;
     return null;
   }
-  const cooldown = land.rate >= 80 ? 0 : land.rate < 10 ? 8 : 8 - Math.floor(land.rate / 10);
-  if (counters.steps < cooldown) {
+  const cleanseTag = mods?.lead?.heldItem === "cleanse-tag";
+  const ability = abilityMod(mods);
+  let minSteps = (land.rate >= 80 ? 0 : land.rate < 10 ? 8 : 8 - Math.floor(land.rate / 10)) * 256;
+  let stepChance = 5 * 256;
+  if (cleanseTag) {
+    minSteps += Math.floor(minSteps / 3);
+    stepChance -= Math.floor(stepChance / 3);
+  }
+  if (ability === 1) {
+    minSteps *= 2;
+    stepChance = Math.floor(stepChance / 2);
+  } else if (ability === 2) {
+    minSteps = Math.floor(minSteps / 2);
+    stepChance *= 2;
+  }
+  if (counters.steps < Math.floor(minSteps / 256)) {
     counters.steps++;
-    if (random(100) >= 5) {
+    if (random(100) >= Math.floor(stepChance / 256)) {
       counters.prevBehavior = behavior;
       return null;
     }
@@ -672,16 +706,27 @@ export function encounterStep(map: WorldMap, cell: number, state: CampaignState,
     return null;
   }
   counters.prevBehavior = behavior;
-  const rate = Math.min(1600, land.rate * 16 + Math.floor((counters.buff * 16) / 200));
-  if (random(1600) >= rate) {
-    counters.buff += land.rate;
+  const repel = Number(state.vars.VAR_REPEL_STEP_COUNT ?? 0) > 0;
+  // AddToWildEncounterRateBuff: com Repel ativo o acúmulo zera em vez de crescer
+  const missed = () => {
+    counters.buff = repel ? 0 : counters.buff + land.rate;
     return null;
-  }
+  };
+  let rate = land.rate * 16;
+  if (mods?.biking) rate = Math.floor((rate * 80) / 100);
+  rate += Math.floor((counters.buff * 16) / 200);
+  if (cleanseTag) rate = Math.floor((rate * 2) / 3);
+  if (ability === 1) rate = Math.floor(rate / 2);
+  else if (ability === 2) rate *= 2;
+  if (random(1600) >= Math.min(1600, rate)) return missed();
   const roll = random(100);
   const slot = land.mons[LAND_SLOTS.findIndex((limit) => roll < limit)] ?? land.mons[0]!;
+  const level = slot.min + random(slot.max - slot.min + 1);
+  // IsWildLevelAllowedByRepel: o Repel só deixa passar quem tem nível igual ou maior que o primeiro da equipe
+  if (repel && mods?.repelLevel !== undefined && level < mods.repelLevel) return missed();
   counters.buff = 0;
   counters.steps = 0;
-  return { species: slot.species, level: slot.min + random(slot.max - slot.min + 1) };
+  return { species: slot.species, level };
 }
 
 export interface WalkResult {
@@ -702,6 +747,14 @@ function quietTrigger(host: ScriptHost, label: string): boolean {
     if (op === "clearflag" && name) host.state.flags = host.state.flags.filter((flag) => flag !== name);
   }
   return true;
+}
+
+/** UpdateRepelCounter: cada passo gasta um do Repel; avisa quando acaba. */
+function repelStep(state: CampaignState, steps: number): boolean {
+  const left = Number(state.vars.VAR_REPEL_STEP_COUNT ?? 0);
+  if (left <= 0) return false;
+  state.vars.VAR_REPEL_STEP_COUNT = Math.max(0, left - steps);
+  return state.vars.VAR_REPEL_STEP_COUNT === 0;
 }
 
 /**
@@ -754,9 +807,12 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
         return { steps, arrival: { kind: "poison", fainted: fainted.map((mon) => mon.name), blackout }, label: route.destination.label };
       }
     }
+    if (repelStep(state, delta)) return { steps, arrival: { kind: "repel" }, label: route.destination.label };
     const cell = cellAt(map, node.x, node.y);
     if (cell !== undefined && index < route.path.length) {
-      const wild = encounterStep(map, cell, state, rng);
+      const repelLevel = field?.mons.find((mon) => mon.hp > 0)?.level;
+      const biking = hasFlag(state, "FLAG_GOT_BICYCLE") && map.type !== "MAP_TYPE_INDOOR" && map.type !== "MAP_TYPE_UNDERGROUND";
+      const wild = encounterStep(map, cell, state, rng, { ...(field?.lead ? { lead: field.lead } : {}), ...(repelLevel !== undefined ? { repelLevel } : {}), biking });
       if (wild) {
         const species = host.speciesDex(wild.species);
         if (species) return { steps, arrival: { kind: "encounter", species, level: wild.level }, label: route.destination.label };
@@ -819,6 +875,9 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
     case "pc":
       state.script = { stack: [], pause: { kind: "pc" } };
       state.frames.push(snapshot(host, formatText(host, world.texts.Text_PlayerBootedUpPC ?? "{PLAYER} ligou o PC.")));
+      return {};
+    case "repel":
+      state.frames.push(snapshot(host, "O efeito do Repel acabou…"));
       return {};
     case "poison": {
       for (const name of arrival.fainted) state.frames.push(snapshot(host, name + " desmaiou!"));
