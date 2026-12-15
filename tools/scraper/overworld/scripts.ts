@@ -45,32 +45,45 @@ function splitArgs(text: string): string[] {
   return args;
 }
 
+/** Símbolos do build do FireRed (make firered): sem LEAFGREEN nem BUGFIX. */
+const DEFINED = new Set(["FIRERED"]);
+const BUILD_VALUES: Record<string, number> = { REVISION: 0, FIRERED: 1, LEAFGREEN: 0, BUGFIX: 0 };
+
+function evaluateCondition(expression: string): boolean {
+  const code = expression.replace(/[A-Za-z_]\w*/g, (name) => String(BUILD_VALUES[name] ?? 0));
+  if (!/^[\d\s<>=!&|()+-]+$/.test(code)) throw new Error("Condição de script desconhecida: " + expression);
+  return Boolean(Function('"use strict"; return (' + code + ");")());
+}
+
 /** Lê um .inc/.s de script: rótulos, comandos, .string e .2byte. */
 export function parseScriptFile(source: string, into: CampaignScripts): void {
   const equ = new Map<string, string>();
   const macros = new Map<string, string[]>();
   let macro: { name: string; body: string[] } | null = null;
-  // #ifdef BUGFIX ... #else ... #endif: o jogo original usa o ramo #else
-  let skipping = false;
+  // #ifdef BUGFIX / .ifdef FIRERED / .if REVISION < 1 ... .else ... .endif: o FireRed original (sem BUGFIX, revisão 0)
+  const conditions: { value: boolean }[] = [];
+  const active = () => conditions.every((frame) => frame.value);
   let label: string | null = null;
   let textLabel: string | null = null;
   const lines = source.split(/\r?\n/);
   for (let index = 0; index < lines.length; index++) {
     const line = stripComment(lines[index]!).trim();
     if (!line) continue;
-    if (line.startsWith("#ifdef") || line.startsWith("#ifndef")) {
-      skipping = line.startsWith("#ifdef");
+    const condition = /^[.#](ifdef|ifndef|if|else|endif)\b\s*(.*)$/.exec(line);
+    if (condition) {
+      const [, kind, rest] = condition;
+      if (kind === "endif") conditions.pop();
+      else if (kind === "else") {
+        const top = conditions.at(-1);
+        if (top) top.value = !top.value;
+      } else {
+        const expression = rest!.replace(/@.*$/, "").trim();
+        const value = kind === "if" ? evaluateCondition(expression) : DEFINED.has(expression.split(/\s+/)[0]!) === (kind === "ifdef");
+        conditions.push({ value });
+      }
       continue;
     }
-    if (line.startsWith("#else")) {
-      skipping = !skipping;
-      continue;
-    }
-    if (line.startsWith("#endif")) {
-      skipping = false;
-      continue;
-    }
-    if (skipping) continue;
+    if (!active()) continue;
     const macroStart = /^\.macro\s+(\w+)\s*$/.exec(line);
     if (macroStart) {
       macro = { name: macroStart[1]!, body: [] };
