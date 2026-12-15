@@ -14,6 +14,7 @@ import { scrapeOverworld } from "./overworld/scrapeOverworld.js";
 import { scrapeEvolutionAssets } from "./evolution/scrapeEvolution.js";
 import { scrapeTradeAssets } from "./trade/scrapeTrade.js";
 import { scrapeShopAssets } from "./shop/scrapeShop.js";
+import { scrapePcAssets } from "./pc/scrapePc.js";
 import { syncTrainerTranslations } from "./trainers/translations.js";
 
 const GEN3_NATIONAL_DEX: [number, number] = [1, 386];
@@ -100,6 +101,10 @@ async function main() {
       break;
     case "shop":
       await scrapeShopAssets();
+      await scrapePcAssets();
+      break;
+    case "pc":
+      await scrapePcAssets();
       break;
     case "overworld":
       await scrapeOverworld();
@@ -131,7 +136,7 @@ async function main() {
       break;
     default:
       console.error(
-        "Uso: tsx tools/scraper/cli.ts <assets|sprites|data|battle|battle-anim|battle-scene|bag|party|clock|trainer-card|summary|evolution|trade|shop|trainers|all> [--range 1-151] [--force] [--concurrency 16] [--no-animated] [--decomp-ref master] [--merge traducoes.json]",
+        "Uso: tsx tools/scraper/cli.ts <assets|sprites|data|battle|battle-anim|battle-scene|bag|party|clock|trainer-card|summary|evolution|trade|shop|pc|trainers|all> [--range 1-151] [--force] [--concurrency 16] [--no-animated] [--decomp-ref master] [--merge traducoes.json]",
       );
       process.exitCode = 1;
   }

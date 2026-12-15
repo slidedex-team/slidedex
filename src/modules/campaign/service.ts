@@ -20,6 +20,9 @@ import { newGame, upgradeState, type CampaignState, type SceneFrame } from "./st
 import { needsForget, tutorCheck } from "./tutor.js";
 import { loadWorld, mapLabel } from "./world.js";
 import { renderShopScreen } from "../shop-render/index.js";
+import { pcDefaultWallpaper, PC_BOX_SIZE, PC_TEXT, renderPcScreen, type PcCursor, type PcMon } from "../pc-render/index.js";
+import { partyScreenMon } from "../trainers/presentParty.js";
+import { pokemonName } from "../pokemon/presentPokemon.js";
 
 export const PREFIX = "jg";
 
@@ -263,6 +266,14 @@ export interface ScreenOptions {
   notice?: string;
   /** Tela da loja: item escolhido para comprar/vender. */
   mart?: { mode: "buy" | "sell"; item?: string };
+  /** Tela do PC: caixa à mostra, painel da equipe aberto e o Pokémon escolhido. */
+  pc?: PcView;
+}
+
+export interface PcView {
+  box?: number;
+  party?: boolean;
+  pick?: number;
 }
 
 /** A tela do jogo: o mapa como no GBA e o que dá para fazer agora. */
@@ -313,10 +324,10 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const pause = state.script?.pause;
   const trainer = (await container.trainers.find(userId)) ?? session.trainer;
   const buying = pause?.kind === "mart" && options.mart?.mode !== "sell";
-  const image = buying ? await shopImage(session, pause.items, trainer.money, options.mart?.item) : await sceneImage(session, snapshot(session.host, ""));
+  const image = buying ? await shopImage(session, pause.items, trainer.money, options.mart?.item) : pause?.kind === "pc" ? await pcImage(session, options.pc ?? {}) : await sceneImage(session, snapshot(session.host, ""));
   card.addTextDisplayComponents(text(header));
   if (image) {
-    card.addMediaGalleryComponents(gallery({ url: image.url, description: buying ? "Poké Mart" : mapLabel(state.map) }));
+    card.addMediaGalleryComponents(gallery({ url: image.url, description: buying ? "Poké Mart" : pause?.kind === "pc" ? "PC" : mapLabel(state.map) }));
     files.push(image.file);
   }
   if (options.notice) card.addTextDisplayComponents(text(options.notice));
@@ -341,7 +352,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
         await martControls(session, card, pause.items, trainer.money, options.mart);
         break;
       case "pc":
-        await pcControls(session, card);
+        await pcControls(session, card, options.pc);
         break;
       case "tutor":
         await tutorControls(session, card, pause.move, pause.pokemonId);
@@ -428,34 +439,92 @@ async function martControls(session: Session, card: ContainerBuilder, items: str
   card.addActionRowComponents(row(button(userId, "Vender", ["sell"], ButtonStyle.Secondary, "💰"), button(userId, "Sair", ["leave"])));
 }
 
-async function pcControls(session: Session, card: ContainerBuilder): Promise<void> {
+type OwnedMon = Awaited<ReturnType<Container["game"]["party"]>>[number];
+
+/** O PC como no jogo: caixas de 30 (na ordem em que os Pokémon chegaram) e a equipe. */
+async function pcState(session: Session, view: PcView = {}) {
   const { container, userId } = session;
   const party = await container.game.party(userId);
-  const all = await container.pokemon.page(userId, 0, 500);
-  const boxed = all.items.filter((owned) => owned.partySlot === null).slice(-25);
-  const name = (owned: (typeof party)[number]) => owned.data.nickname ?? container.gameData.species(owned.data.species)?.displayName ?? "???";
-  card.addTextDisplayComponents(text("**Sistema de armazenamento de Pokémon** · equipe " + party.length + "/6, " + (all.total - party.length) + " no PC."));
-  if (party.length > 1) {
-    card.addActionRowComponents(
-      row(
-        new StringSelectMenuBuilder()
-          .setCustomId(customId(PREFIX, userId, "dep"))
-          .setPlaceholder("Guardar um Pokémon da equipe no PC")
-          .addOptions(party.map((owned) => ({ label: name(owned) + " Nv. " + owned.data.level, value: String(owned.id), ...(componentEmoji(container.emojis.pokemon(owned.data.species)) ? { emoji: componentEmoji(container.emojis.pokemon(owned.data.species))! } : {}) }))),
-      ),
-    );
+  const all = await container.pokemon.page(userId, 0, 1000);
+  const boxed = all.items.filter((owned) => owned.partySlot === null);
+  const boxes = Math.max(1, Math.ceil(boxed.length / PC_BOX_SIZE));
+  const inParty = view.pick === undefined ? -1 : party.findIndex((owned) => owned.id === view.pick);
+  const inBox = view.pick === undefined ? -1 : boxed.findIndex((owned) => owned.id === view.pick);
+  const box = inBox >= 0 ? Math.floor(inBox / PC_BOX_SIZE) : Math.max(0, Math.min(boxes - 1, view.box ?? 0));
+  const showParty = inParty >= 0 || (inBox < 0 && !!view.party);
+  const picked = inParty >= 0 ? party[inParty] : inBox >= 0 ? boxed[inBox] : undefined;
+  const cursor: PcCursor = showParty ? { area: "party", index: Math.max(0, inParty) } : { area: "box", index: inBox >= 0 ? inBox % PC_BOX_SIZE : 0 };
+  return { party, boxed, boxes, box, showParty, picked, cursor, inBox: boxed.slice(box * PC_BOX_SIZE, (box + 1) * PC_BOX_SIZE) };
+}
+
+function pcMon(container: Container, owned: OwnedMon): PcMon {
+  const { name, level, gender, icon } = partyScreenMon(container, owned.data);
+  const { sprites } = container;
+  const ref = sprites.find(String(owned.data.species), owned.data.form === "default" ? undefined : owned.data.form) ?? sprites.find(String(owned.data.species));
+  const pic = ref ? sprites.resolve(ref, { facing: "front", shiny: owned.data.shiny, gender, animated: false, versionGroup: "firered-leafgreen" })?.path : undefined;
+  const item = owned.data.heldItem ? container.gameData.item(owned.data.heldItem)?.displayName ?? owned.data.heldItem : null;
+  return { name, speciesName: container.gameData.species(owned.data.species)?.displayName ?? name, level, gender, heldItem: item, ...(icon ? { icon } : {}), ...(pic ? { pic } : {}) };
+}
+
+async function pcImage(session: Session, view: PcView) {
+  const { container } = session;
+  const pc = await pcState(session, view);
+  const mons = Array.from({ length: PC_BOX_SIZE }, (_, index) => (pc.inBox[index] ? pcMon(container, pc.inBox[index]) : null));
+  const png = await renderPcScreen({
+    box: { name: PC_TEXT.box(pc.box + 1), wallpaper: pcDefaultWallpaper(pc.box), mons },
+    party: pc.party.map((owned) => pcMon(container, owned)),
+    showParty: pc.showParty,
+    cursor: pc.cursor,
+  }).catch((error: unknown) => {
+    container.logger?.warn("Falha ao desenhar o PC", error);
+    return undefined;
+  });
+  return png ? attachment(png, "pc.png") : undefined;
+}
+
+async function pcControls(session: Session, card: ContainerBuilder, view: PcView = {}): Promise<void> {
+  const { container, userId } = session;
+  const pc = await pcState(session, view);
+  const label = (owned: OwnedMon) => pokemonName(container, owned.data) + " Nv. " + owned.data.level;
+  const mention = (owned: OwnedMon) => (container.emojis.pokemon(owned.data.species) + " **" + pokemonName(container, owned.data) + "**").trim();
+  const option = (owned: OwnedMon) => {
+    const emoji = componentEmoji(container.emojis.pokemon(owned.data.species));
+    return { label: label(owned).slice(0, 100), value: String(owned.id), ...(emoji ? { emoji } : {}) };
+  };
+  card.addTextDisplayComponents(text("**Sistema de armazenamento de Pokémon** · equipe " + pc.party.length + "/6, " + pc.boxed.length + " no PC."));
+  if (pc.picked) {
+    const inParty = pc.party.some((owned) => owned.id === pc.picked!.id);
+    if (inParty) {
+      card.addTextDisplayComponents(text(mention(pc.picked) + " está na equipe." + (pc.party.length <= 1 ? " Você não pode ficar sem nenhum Pokémon na equipe." : "")));
+      card.addActionRowComponents(row(button(userId, "Guardar no PC", ["dep", pc.picked.id], ButtonStyle.Primary, "📥").setDisabled(pc.party.length <= 1), button(userId, "Voltar", ["pcparty"])));
+    } else {
+      card.addTextDisplayComponents(text(mention(pc.picked) + " está na " + PC_TEXT.box(pc.box + 1) + "." + (pc.party.length >= 6 ? " Sua equipe já tem 6 Pokémon." : "")));
+      card.addActionRowComponents(row(button(userId, "Levar para a equipe", ["wd", pc.picked.id], ButtonStyle.Primary, "📤").setDisabled(pc.party.length >= 6), button(userId, "Voltar", ["pcbox", pc.box, "v"])));
+    }
+    return;
   }
-  if (boxed.length && party.length < 6) {
-    card.addActionRowComponents(
-      row(
-        new StringSelectMenuBuilder()
-          .setCustomId(customId(PREFIX, userId, "wd"))
-          .setPlaceholder("Tirar um Pokémon do PC")
-          .addOptions(boxed.map((owned) => ({ label: name(owned) + " Nv. " + owned.data.level, value: String(owned.id), description: "#" + owned.index, ...(componentEmoji(container.emojis.pokemon(owned.data.species)) ? { emoji: componentEmoji(container.emojis.pokemon(owned.data.species))! } : {}) }))),
-      ),
-    );
+  if (pc.showParty) {
+    card.addActionRowComponents(row(new StringSelectMenuBuilder().setCustomId(customId(PREFIX, userId, "pcsel", "p")).setPlaceholder("Escolher um Pokémon da equipe").addOptions(pc.party.map(option))));
+    card.addActionRowComponents(row(button(userId, "Ver as caixas", ["pcbox", pc.box, "v"], ButtonStyle.Secondary, "🗃️"), button(userId, "Desligar", ["off"])));
+    return;
   }
-  card.addActionRowComponents(row(button(userId, "Desligar", ["off"])));
+  for (let start = 0; start < pc.inBox.length; start += 25) {
+    const chunk = pc.inBox.slice(start, start + 25);
+    const rows = start ? " (6ª fileira)" : pc.inBox.length > 25 ? " (fileiras 1 a 5)" : "";
+    card.addActionRowComponents(row(new StringSelectMenuBuilder().setCustomId(customId(PREFIX, userId, "pcsel", start)).setPlaceholder(("Escolher um Pokémon da " + PC_TEXT.box(pc.box + 1) + rows).slice(0, 150)).addOptions(chunk.map(option))));
+  }
+  if (!pc.inBox.length) card.addTextDisplayComponents(text("-# A " + PC_TEXT.box(pc.box + 1) + " está vazia."));
+  const previous = (pc.box + pc.boxes - 1) % pc.boxes;
+  const next = (pc.box + 1) % pc.boxes;
+  card.addActionRowComponents(
+    row(
+      button(userId, "◀", ["pcbox", previous, "l"]).setDisabled(pc.boxes < 2),
+      button(userId, PC_TEXT.box(pc.box + 1) + " de " + pc.boxes, ["pcbox", pc.box, "n"]).setDisabled(true),
+      button(userId, "▶", ["pcbox", next, "r"]).setDisabled(pc.boxes < 2),
+      button(userId, "Equipe", ["pcparty"], ButtonStyle.Secondary, "👥"),
+      button(userId, "Desligar", ["off"]),
+    ),
+  );
 }
 
 /** Tutor de golpes: quem aprende e, com 4 golpes, qual esquecer (como no menu de equipe do jogo). */

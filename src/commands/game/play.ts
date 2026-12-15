@@ -15,6 +15,7 @@ import { errorNotice, type V2Payload } from "../../modules/ui/v2.js";
 import { nextBattleEvolution } from "../../modules/evolution/afterBattle.js";
 import { currentHour, startBattleEvolution } from "../../modules/items/itemFlow.js";
 import { cryptoRng } from "../../domain/pokemon/rng.js";
+import { pokemonName } from "../../modules/pokemon/presentPokemon.js";
 
 const ephemeral = (payload: V2Payload) => ({ ...payload, flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral }) as const;
 const money = (value: number) => "₽" + value.toLocaleString("pt-BR");
@@ -257,7 +258,14 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         return present(session, interaction);
       case "dep":
       case "wd":
-        return pc(session, interaction, action);
+        return pc(session, interaction, action, Number(rest[0]));
+      case "pcsel":
+        if (state.script?.pause?.kind !== "pc" || !interaction.isStringSelectMenu()) return present(session, interaction);
+        return present(session, interaction, { pc: { pick: Number(interaction.values[0]) } });
+      case "pcbox":
+        return present(session, interaction, { pc: { box: Number(rest[0]) || 0 } });
+      case "pcparty":
+        return present(session, interaction, { pc: { party: true } });
       case "tutsel":
       case "tutf":
       case "tutno":
@@ -339,20 +347,20 @@ async function tutor(session: Session, interaction: ComponentInteraction, action
   return present(session, interaction);
 }
 
-async function pc(session: Session, interaction: ComponentInteraction, action: "dep" | "wd"): Promise<void> {
+async function pc(session: Session, interaction: ComponentInteraction, action: "dep" | "wd", pokemonId: number): Promise<void> {
   const { container, userId } = session;
-  if (session.state.script?.pause?.kind !== "pc" || !interaction.isStringSelectMenu()) return present(session, interaction);
-  const owned = await container.pokemon.findById(Number(interaction.values[0]));
+  if (session.state.script?.pause?.kind !== "pc") return present(session, interaction);
+  const owned = await container.pokemon.findById(pokemonId);
   if (!owned || owned.ownerId !== userId) return present(session, interaction);
-  const name = owned.data.nickname ?? container.gameData.species(owned.data.species)?.displayName ?? "???";
+  const name = (container.emojis.pokemon(owned.data.species) + " **" + pokemonName(container, owned.data) + "**").trim();
   if (action === "dep") {
     const result = await container.game.deposit(userId, owned);
-    const notices = { deposited: "📥 **" + name + "** foi guardado no PC.", last: "Você não pode ficar sem nenhum Pokémon na equipe.", "not-in-party": name + " já está no PC." };
-    return present(session, interaction, { notice: notices[result] });
+    const notices = { deposited: "📥 " + name + " foi guardado no PC.", last: "Você não pode ficar sem nenhum Pokémon na equipe.", "not-in-party": name + " já está no PC." };
+    return present(session, interaction, { notice: notices[result], pc: result === "deposited" ? { pick: owned.id } : { party: true } });
   }
   const result = await container.game.withdraw(userId, owned);
-  const notices = { added: "📤 **" + name + "** entrou na equipe.", "party-full": "Sua equipe já tem 6 Pokémon.", already: name + " já está na equipe." };
-  return present(session, interaction, { notice: notices[result] });
+  const notices = { added: "📤 " + name + " entrou na equipe.", "party-full": "Sua equipe já tem 6 Pokémon.", already: name + " já está na equipe." };
+  return present(session, interaction, { notice: notices[result], pc: result === "added" ? { party: true, pick: owned.id } : {} });
 }
 
 export const playButton = defineButton({

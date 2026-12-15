@@ -13,12 +13,15 @@ import { paths } from "../../shared/paths.js";
 import { EmojiRegistry } from "../emojis/EmojiRegistry.js";
 import { GameData } from "../gamedata/GameData.js";
 import { Translations } from "../i18n/Translations.js";
+import { SpriteRepository } from "../sprites/SpriteRepository.js";
+import { createPokemon } from "../../domain/pokemon/create.js";
 import { TrainerService } from "../trainers/TrainerService.js";
 import { reachable, walk, arrive } from "./engine.js";
 import { buildScreen, openSession, renderDialogue, saveSession, type Session } from "./service.js";
 
 const data = await GameData.load();
 const translations = await Translations.load();
+const sprites = await SpriteRepository.load();
 const json = (payload: { components: unknown[] }) => JSON.stringify(payload.components.map((component) => (component as { toJSON(): unknown }).toJSON()));
 const hasAssets = existsSync(path.join(paths.assets, "overworld"));
 
@@ -28,7 +31,7 @@ async function setup() {
   const pokemon = new PokemonRepository(db);
   const bag = new BagRepository(db);
   const game = new TrainerService(data, trainers, pokemon, bag);
-  const container = { gameData: data, text: translations, trainers, pokemon, bag, game, battles: new BattleRepository(db), campaigns: new CampaignRepository(db), emojis: new EmojiRegistry(), config: { discord: { prefix: "." } } } as unknown as Container;
+  const container = { gameData: data, text: translations, sprites, trainers, pokemon, bag, game, battles: new BattleRepository(db), campaigns: new CampaignRepository(db), emojis: new EmojiRegistry(), config: { discord: { prefix: "." } } } as unknown as Container;
   await game.register("u1", { trainerId: 1, secretId: 2 }, { gender: "female", clockOffset: 0 });
   const session = (await openSession(container, "u1", "Leaf", null)) as Session;
   return { container, session };
@@ -83,6 +86,27 @@ test("tela do jogo: no Mart dá para ver preços, escolher a quantidade e vender
   assert.match(json(await buildScreen(session, { mart: { mode: "buy", item: "potion" } })), /×10/);
   await container.bag.add("u1", "potion", 3);
   assert.match(json(await buildScreen(session, { mart: { mode: "sell" } })), /Potion ×3/);
+});
+
+test("tela do jogo: o PC mostra a caixa, escolhe um Pokémon e leva para a equipe", async () => {
+  const { container, session } = await setup();
+  const give = (species: number) => container.game.addPokemon("u1", createPokemon(data, { species, level: 5, versionGroup: "firered-leafgreen", otId: 1 }), null);
+  for (const species of [4, 16, 19, 10, 13, 21, 25]) await give(species);
+  const party = await container.game.party("u1");
+  assert.equal(party.length, 6);
+  const boxed = (await container.pokemon.page("u1", 0, 50)).items.filter((owned) => owned.partySlot === null);
+  assert.equal(boxed.length, 1);
+  session.state.script = { stack: [], pause: { kind: "pc" } };
+  const box = json(await buildScreen(session));
+  assert.match(box, /CAIXA 1/);
+  assert.match(box, /Pikachu Nv\. 5/);
+  assert.match(box, /pcparty/);
+  const picked = json(await buildScreen(session, { pc: { pick: boxed[0]!.id } }));
+  assert.match(picked, /Levar para a equipe/);
+  assert.match(picked, /Sua equipe já tem 6 Pokémon/);
+  const team = json(await buildScreen(session, { pc: { party: true } }));
+  assert.match(team, /Escolher um Pokémon da equipe/);
+  assert.match(json(await buildScreen(session, { pc: { pick: party[1]!.id } })), /Guardar no PC/);
 });
 
 test("diálogo: cada fala com o nome de quem fala, placas e avisos de item com estilo próprio", () => {
