@@ -13,6 +13,7 @@ import { clockButton, registerGenderButton } from "../modules/registration/flow.
 import clock from "./trainer/clock.js";
 import trade, { tradeButton } from "./trade/trade.js";
 import { createHelpCommand, type CommandSection } from "./general/help.js";
+import site from "./general/site.js";
 
 export function buildCommandSections(): CommandSection[] {
   const sections: CommandSection[] = [
@@ -22,7 +23,7 @@ export function buildCommandSections(): CommandSection[] {
     { title: "Batalha", commands: [battle] },
     { title: "Mochila", commands: [bag, use] },
   ];
-  sections.push({ title: "Geral", commands: [createHelpCommand(() => sections)] });
+  sections.push({ title: "Geral", commands: [site, createHelpCommand(() => sections)] });
   return sections;
 }
 

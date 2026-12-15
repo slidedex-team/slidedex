@@ -497,8 +497,10 @@ const COMMANDS: [string, string, string, string][] = [
   ["mochila", "[itens|bolas|tm|berries|chave]", "bag, inventario", "Abre a mochila, separada em bolsos como no jogo."],
   ["usar", "<item> [posição 1-6]", "use", "Usa um item da mochila num Pokémon da equipe (fora de batalha)."],
   ["batalha", "", "b, battle", "Mostra de novo a sua batalha em andamento."],
+  ["troca", "<@treinador>", "trocar, trade", "Troca um Pokémon da sua equipe com outro treinador, na tela do Trade Center."],
   ["perfil", "[@usuário]", "treinador, card", "Mostra o seu cartão de treinador ou o de outra pessoa."],
   ["relogio", "", "hora, clock", "Mostra o relógio do jogo."],
+  ["site", "", "website, link", "Manda o link deste site."],
   ["ajuda", "[comando]", "help, comandos", "Lista os comandos ou explica um deles."],
 ];
 
