@@ -33,6 +33,7 @@ import {
 import { DIR_VALUES, type Arrival, type CampaignState, type Facing, type Speaker } from "./state.js";
 import type { FieldMon, FieldParty } from "./script.js";
 import { vsSeekerStep } from "./vsSeeker.js";
+import { npcEmoji, placeEmoji, placeOf } from "./overworldEmojis.js";
 import { roamerOnMapChange, tryRoamerEncounter } from "./roamer.js";
 import { caveLadder, cellAt, cellBehavior, cellCollision, cellElevation, cellEncounter, isOutdoors, isSurfable, liveCell, mapLabel, type EncounterTable, type World, type WorldMap } from "./world.js";
 import type { FieldAbilities, Rod } from "./state.js";
@@ -492,7 +493,65 @@ const GFX_LABELS: Record<string, [string, string]> = {
   OBJ_EVENT_GFX_MACHOKE: ["Machoke", "pokemon:67"],
   OBJ_EVENT_GFX_CHEF: ["Cozinheiro", "👨‍🍳"],
   OBJ_EVENT_GFX_CAPTAIN: ["Capitão", "🧑‍✈️"],
+  OBJ_EVENT_GFX_POKE_MANIAC: ["Maníaco Pokémon", "🧑"],
+  OBJ_EVENT_GFX_GIOVANNI: ["Giovanni", "🕴️"],
+  OBJ_EVENT_GFX_LORELEI: ["Lorelei", "❄️"],
+  OBJ_EVENT_GFX_BRUNO: ["Bruno", "🥋"],
+  OBJ_EVENT_GFX_AGATHA: ["Agatha", "👵"],
+  OBJ_EVENT_GFX_LANCE: ["Lance", "🐉"],
+  OBJ_EVENT_GFX_ERIKA: ["Erika", "🌸"],
+  OBJ_EVENT_GFX_KOGA: ["Koga", "🥷"],
+  OBJ_EVENT_GFX_SABRINA: ["Sabrina", "🔮"],
+  OBJ_EVENT_GFX_BLAINE: ["Blaine", "🔥"],
+  OBJ_EVENT_GFX_CHANNELER: ["Médium", "🔮"],
+  OBJ_EVENT_GFX_MR_FUJI: ["Mr. Fuji", "👴"],
+  OBJ_EVENT_GFX_CRUSH_GIRL: ["Lutadora", "🥋"],
+  OBJ_EVENT_GFX_ROCKET_F: ["Recruta da Team Rocket", "🚀"],
+  OBJ_EVENT_GFX_BIKER: ["Motoqueiro", "🏍️"],
+  OBJ_EVENT_GFX_SWIMMER_M_LAND: ["Nadador", "🏊"],
+  OBJ_EVENT_GFX_SWIMMER_F_LAND: ["Nadadora", "🏊‍♀️"],
+  OBJ_EVENT_GFX_SWIMMER_F_WATER: ["Nadadora", "🏊‍♀️"],
+  OBJ_EVENT_GFX_TUBER_M_WATER: ["Menino de boia", "🛟"],
+  OBJ_EVENT_GFX_TUBER_F: ["Menina de boia", "🛟"],
+  OBJ_EVENT_GFX_CABLE_CLUB_RECEPTIONIST: ["Atendente", "🧑‍💼"],
+  OBJ_EVENT_GFX_UNION_ROOM_RECEPTIONIST: ["Atendente", "🧑‍💼"],
+  OBJ_EVENT_GFX_TRAINER_TOWER_DUDE: ["Atendente", "🧑‍💼"],
+  OBJ_EVENT_GFX_MG_DELIVERYMAN: ["Entregador", "📦"],
+  OBJ_EVENT_GFX_CELIO: ["Celio", "🧑‍💻"],
+  OBJ_EVENT_GFX_RUBY: ["Ruby", "item:ruby"],
+  OBJ_EVENT_GFX_SAPPHIRE: ["Sapphire", "item:sapphire"],
+  OBJ_EVENT_GFX_LAPRAS_DOLL: ["Boneco de Lapras", "🧸"],
+  OBJ_EVENT_GFX_SS_ANNE: ["S.S. Anne", "🚢"],
+  OBJ_EVENT_GFX_SEAGALLOP: ["Seagallop", "⛴️"],
+  OBJ_EVENT_GFX_MEWTWO: ["Mewtwo", "pokemon:150"],
+  OBJ_EVENT_GFX_ARTICUNO: ["Articuno", "pokemon:144"],
+  OBJ_EVENT_GFX_ZAPDOS: ["Zapdos", "pokemon:145"],
+  OBJ_EVENT_GFX_MOLTRES: ["Moltres", "pokemon:146"],
+  OBJ_EVENT_GFX_POLIWRATH: ["Poliwrath", "pokemon:62"],
+  OBJ_EVENT_GFX_SLOWPOKE: ["Slowpoke", "pokemon:79"],
+  OBJ_EVENT_GFX_VOLTORB: ["Voltorb", "pokemon:100"],
+  OBJ_EVENT_GFX_CHANSEY: ["Chansey", "pokemon:113"],
+  OBJ_EVENT_GFX_LAPRAS: ["Lapras", "pokemon:131"],
+  OBJ_EVENT_GFX_KANGASKHAN: ["Kangaskhan", "pokemon:115"],
+  OBJ_EVENT_GFX_PIDGEOT: ["Pidgeot", "pokemon:18"],
+  OBJ_EVENT_GFX_DODUO: ["Doduo", "pokemon:84"],
+  OBJ_EVENT_GFX_NIDORAN_F: ["Nidoran♀", "pokemon:29"],
+  OBJ_EVENT_GFX_NIDORINO: ["Nidorino", "pokemon:33"],
+  OBJ_EVENT_GFX_PSYDUCK: ["Psyduck", "pokemon:54"],
+  OBJ_EVENT_GFX_SNORLAX: ["Snorlax", "pokemon:143"],
+  OBJ_EVENT_GFX_CUBONE: ["Cubone", "pokemon:104"],
+  OBJ_EVENT_GFX_MEOWTH: ["Meowth", "pokemon:52"],
+  OBJ_EVENT_GFX_FEAROW: ["Fearow", "pokemon:22"],
 };
+
+/** Nome e emoji de um personagem do mapa: o sprite dele como app emoji quando existe. */
+export function gfxLabel(gfx: string): [string, string] {
+  const [name, emoji] = GFX_LABELS[gfx] ?? ["Pessoa", "🧑"];
+  return [name, npcEmoji(gfx, emoji)];
+}
+
+/** O rival (o sprite do Blue). */
+export const RIVAL_EMOJI = npcEmoji("OBJ_EVENT_GFX_BLUE", "🧑");
 
 /** Objetos com o mesmo gráfico que o jogador precisa distinguir (os dois fósseis do Mt. Moon). */
 const OBJECT_LABELS: Record<string, [string, string]> = {
@@ -573,9 +632,9 @@ const BG_LABELS: [RegExp, string, string][] = [
 
 /** Quem fala quando o jogador conversa com esse personagem (as falas sem "Nome:" no texto). */
 export function speakerOf(gfx: string, rivalName: string): Speaker | undefined {
-  if (gfx === "OBJ_EVENT_GFX_BLUE") return { name: rivalName, emoji: "🧑" };
+  if (gfx === "OBJ_EVENT_GFX_BLUE") return { name: rivalName, emoji: RIVAL_EMOJI };
   if (/ITEM_BALL|POKEDEX|TOWN_MAP|CUT_TREE/.test(gfx)) return undefined;
-  const [name, emoji] = GFX_LABELS[gfx] ?? ["Pessoa", "🧑"];
+  const [name, emoji] = gfxLabel(gfx);
   return { name, emoji };
 }
 
@@ -610,7 +669,7 @@ export function destinations(host: Walker & { rivalName: string }): Destination[
       same.targets.push({ x: object.x, y: object.y });
       continue;
     }
-    const [label, emoji] = object.gfx === "OBJ_EVENT_GFX_BLUE" ? [host.rivalName, "🧑"] : /_BALL$/.test(object.id) && map.id === "MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB" ? ["Poké Ball na mesa", "item:poke-ball"] : (OBJECT_LABELS[object.id] ?? GFX_LABELS[object.gfx] ?? ["Pessoa", "🧑"]);
+    const [label, emoji] = object.gfx === "OBJ_EVENT_GFX_BLUE" ? [host.rivalName, RIVAL_EMOJI] : /_BALL$/.test(object.id) && map.id === "MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB" ? ["Poké Ball na mesa", "item:poke-ball"] : (OBJECT_LABELS[object.id] ?? gfxLabel(object.gfx));
     const verb = /ITEM_BALL|POKEDEX|TOWN_MAP|CUT_TREE|FOSSIL|CLIPBOARD|BOULDER|ROCK_SMASH/.test(object.gfx) ? "Ver: " : "Falar com ";
     const rematch = state.session.rematches?.[object.id] ? " ‼️" : "";
     const destination: Destination = { key: "o:" + object.id, label: verb + label + rematch, emoji, goals, x: object.x, targets: [{ x: object.x, y: object.y }] };
@@ -678,7 +737,8 @@ export function destinations(host: Walker & { rivalName: string }): Destination[
       continue;
     }
     const label = ship ? ship.label : ladder ? (ladder === "up" ? "Subir a escada" : "Descer a escada") : stairs ? (/_2F$/.test(dest) ? "Subir a escada" : "Descer a escada") : indoor || map.type === "MAP_TYPE_UNDERGROUND" ? (back ? "Sair pelos fundos para " : "Sair para ") + mapLabel(dest) : (back ? "Entrar pelos fundos: " : "Entrar: ") + mapLabel(dest);
-    result.push({ key: "w:" + key, label, emoji: ship?.emoji ?? (stairs || ladder ? "🪜" : "🚪"), goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(target ? {} : { soon: true }) });
+    const place = !indoor && !back && !ship && !stairs && !ladder ? placeOf(dest, target?.type) : undefined;
+    result.push({ key: "w:" + key, label, emoji: ship?.emoji ?? (stairs || ladder ? "🪜" : place ? placeEmoji(place) : "🚪"), goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(target ? {} : { soon: true }) });
   }
   for (const connection of map.connections) {
     const target = world.maps[connection.map];
@@ -1416,10 +1476,10 @@ export async function whiteOut(host: ScriptHost): Promise<void> {
   const center = respawnPoint(host.world, state.respawn);
   if (center) {
     await mapEntry.enterMap(host, center.map, center.x, center.y, "up");
-    state.frames.push({ ...snapshot(host, "Seus Pokémon foram curados e estão em plena forma."), speaker: { name: "Enfermeira", emoji: "👩‍⚕️" } });
+    state.frames.push({ ...snapshot(host, "Seus Pokémon foram curados e estão em plena forma."), speaker: { name: "Enfermeira", emoji: npcEmoji("OBJ_EVENT_GFX_NURSE", "👩‍⚕️") } });
   } else {
     await mapEntry.enterMap(host, "MAP_PALLET_TOWN_PLAYERS_HOUSE_1F", 8, 5, "up");
-    state.frames.push({ ...snapshot(host, host.playerName + "! Você precisa descansar um pouco… Pronto, seus Pokémon estão ótimos! Cuide-se!"), speaker: { name: "Mamãe", emoji: "👩" } });
+    state.frames.push({ ...snapshot(host, host.playerName + "! Você precisa descansar um pouco… Pronto, seus Pokémon estão ótimos! Cuide-se!"), speaker: { name: "Mamãe", emoji: npcEmoji("OBJ_EVENT_GFX_MOM", "👩") } });
   }
   state.pendingFrameScript = false;
 }

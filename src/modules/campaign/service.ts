@@ -28,7 +28,8 @@ import { currentHpOf } from "../../domain/evolution/stats.js";
 import { abilityOf } from "../../domain/pokemon/stats.js";
 import type { Rng } from "../../domain/pokemon/types.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
-import { mapEntry, menuRoutes, settle, travelMs, type Route } from "./engine.js";
+import { mapEntry, menuRoutes, RIVAL_EMOJI, settle, travelMs, type Route } from "./engine.js";
+import { npcEmoji, placeEmoji, placeOf } from "./overworldEmojis.js";
 import { cameraFor, composeOverworld, onScreen, renderOverworld, shortLabel, type MapLabel } from "./render.js";
 import { isHmMove } from "../../domain/evolution/index.js";
 import { formatText, hasFlag, isDark, moveId, SAFARI_FLAG, snapshot, type FieldParty, type ScriptHost } from "./script.js";
@@ -469,22 +470,26 @@ export function frameGroup(frames: SceneFrame[]): number {
   return Math.max(1, count);
 }
 
-/** "item:poke-ball" e "pokemon:21" viram o emoji do servidor; o resto já é emoji. */
+/**
+ * "item:poke-ball" e "pokemon:21" viram o emoji do servidor; "npc:prof_oak:👴" e "place:pokecenter:🏥" viram o app emoji
+ * do sprite (ou o emoji depois do segundo ":" se o app ainda não tiver); o resto já é emoji.
+ */
 export function resolveEmoji(container: Container, spec: string, fallback = "▫️"): string {
-  const [kind, value] = spec.split(":");
+  const [kind, value, alt] = spec.split(":");
   if (kind === "item" && value) return container.emojis.item(value, fallback);
   if (kind === "pokemon" && value) return container.emojis.pokemon(Number(value), fallback);
+  if ((kind === "npc" || kind === "place") && value) return container.emojis?.ui?.(kind + "_" + value, alt || fallback) ?? (alt || fallback);
   return spec;
 }
 
 /** Nomes que aparecem como "Nome: fala" nos textos do jogo. */
 const TAGGED: Record<string, { name: string; emoji: string }> = {
-  Oak: { name: "Prof. Oak", emoji: "👴" },
-  "Prof. Oak": { name: "Prof. Oak", emoji: "👴" },
-  Mãe: { name: "Mamãe", emoji: "👩" },
-  Mamãe: { name: "Mamãe", emoji: "👩" },
-  Daisy: { name: "Daisy", emoji: "👩" },
-  Garota: { name: "Garota", emoji: "👧" },
+  Oak: { name: "Prof. Oak", emoji: npcEmoji("OBJ_EVENT_GFX_PROF_OAK", "👴") },
+  "Prof. Oak": { name: "Prof. Oak", emoji: npcEmoji("OBJ_EVENT_GFX_PROF_OAK", "👴") },
+  Mãe: { name: "Mamãe", emoji: npcEmoji("OBJ_EVENT_GFX_MOM", "👩") },
+  Mamãe: { name: "Mamãe", emoji: npcEmoji("OBJ_EVENT_GFX_MOM", "👩") },
+  Daisy: { name: "Daisy", emoji: npcEmoji("OBJ_EVENT_GFX_DAISY", "👩") },
+  Garota: { name: "Garota", emoji: npcEmoji("OBJ_EVENT_GFX_LASS", "👧") },
 };
 
 /** Avisos do jogo (item recebido, PC ligado) em vez de fala de alguém. */
@@ -527,7 +532,7 @@ export function renderDialogue(container: Container, frames: SceneFrame[], names
       let header: string | null = null;
       let style: (typeof blocks)[number]["style"] = "plain";
       const tag = /^([^:]{1,20}):\s*(.*)$/.exec(raw);
-      const tagged = tag ? (tag[1] === names.rival ? { name: names.rival, emoji: "🧑" } : TAGGED[tag[1]!]) : undefined;
+      const tagged = tag ? (tag[1] === names.rival ? { name: names.rival, emoji: RIVAL_EMOJI } : TAGGED[tag[1]!]) : undefined;
       if (tag && tagged) {
         current = { header: resolveEmoji(container, tagged.emoji) + " **" + tagged.name + "**", style: "speech" };
         line = tag[2]!;
@@ -750,7 +755,9 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const { state, userId, container } = session;
   const card = new ContainerBuilder().setAccentColor(COLORS.brand);
   const files = [];
-  const header = "### 📍 " + mapLabel((state.frames[0]?.map ?? state.map));
+  const shownMap = state.frames[0]?.map ?? state.map;
+  const place = placeOf(shownMap, session.host.world.maps[shownMap]?.type);
+  const header = "### " + (place ? resolveEmoji(container, placeEmoji(place)) : "📍") + " " + mapLabel(shownMap);
   if (state.travel && Date.now() < state.travel.until) {
     const image = await sceneImage(session, state.travel.scene, undefined, true);
     card.addTextDisplayComponents(text(header));

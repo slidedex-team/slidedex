@@ -35,7 +35,7 @@ Jogue a campanha do FireRed pelo Discord: mapas, história, treinadores, ginási
 
 O SlideDex é um bot de Pokémon para Discord feito para jogar **o FireRed de verdade**, 1 para 1, dentro do servidor. O comando `.jogar` abre o mapa de Kanto onde você está: dá para andar, falar com as pessoas, entrar nos lugares, batalhar contra treinadores e líderes de ginásio e seguir a história do jogo de Pallet Town até a Liga. Os números de batalha, as fórmulas, os scripts dos mapas, as lojas, os textos e os gráficos saem dos decomps [pret/pokefirered](https://github.com/pret/pokefirered) e [pret/pokeemerald](https://github.com/pret/pokeemerald).
 
-Tudo é em português do Brasil, com os nomes próprios (Pokémon, golpes, itens, habilidades, lugares) em inglês, como nos jogos da época. Os comandos usam prefixo (padrão `.`) e as respostas usam só **Components V2** do Discord: containers, galerias, botões e menus de seleção, sem embeds. Toda lista de opções do jogo tem setas ▲▼ e um select para escolher direto. Todo nome de Pokémon em negrito vem com o emoji dele, inclusive no registro das batalhas e nas evoluções (o antes e o depois).
+Tudo é em português do Brasil, com os nomes próprios (Pokémon, golpes, itens, habilidades, lugares) em inglês, como nos jogos da época. Os comandos usam prefixo (padrão `.`) e as respostas usam só **Components V2** do Discord: containers, galerias, botões e menus de seleção, sem embeds. Toda lista de opções do jogo tem setas ▲▼ e um select para escolher direto. Todo nome de Pokémon em negrito vem com o emoji dele, inclusive no registro das batalhas e nas evoluções (o antes e o depois). Quem fala nos diálogos aparece com o próprio sprite do mapa como emoji (Prof. Oak, Mamãe, Enfermeira, atendentes, líderes, Elite Four, recrutas Rocket e os outros 75 personagens), e as portas e o título do lugar mostram o prédio recortado do mapa (Centro Pokémon, Poké Mart, Ginásio, casas e o laboratório).
 
 Junto com o bot há o site [slidedex.squareweb.app](https://slidedex.squareweb.app): mapa de Kanto com os jogadores, Pokédex, golpes, itens e um guia de como jogar.
 
@@ -171,6 +171,7 @@ O banco SQLite é criado em `storage/` e as migrações rodam sozinhas ao inicia
 | `npm run scrape:battle` / `scrape:battle-anim` | Gráficos de batalha e as animações dos golpes extraídos dos decomps. |
 | `npm run emojis:sync` | Gera `data/generated/emojis.json` a partir dos emojis no Discord. |
 | `npm run emojis:upload-items` / `emojis:upload-hp` | Cria os emojis de itens e da barra de HP. |
+| `npm run emojis:upload-overworld` | Cria os app emojis dos personagens (sprite de frente) e dos prédios (recortados do mapa); `--preview <pasta>` salva os PNGs e `--dry-run` não envia. |
 | `npm run translations:check` | Mostra a cobertura das traduções pt-BR. |
 | `npm run db:generate` | Gera a migração SQL depois de mudar `src/db/schema.ts`. |
 

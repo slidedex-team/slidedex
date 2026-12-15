@@ -25,7 +25,8 @@
     "emojis:upload-items": "tsx tools/discord/upload-item-emojis.ts",
     "translations:check": "tsx tools/translations/check.ts",
     "db:generate": "drizzle-kit generate",
-    "emojis:upload-hp": "tsx tools/discord/upload-hp-emojis.ts"
+    "emojis:upload-hp": "tsx tools/discord/upload-hp-emojis.ts",
+    "emojis:upload-overworld": "tsx tools/discord/upload-overworld-emojis.ts"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
