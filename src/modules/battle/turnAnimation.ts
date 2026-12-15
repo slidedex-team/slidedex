@@ -113,7 +113,7 @@ function playerSide(side: BattlerId): boolean {
 }
 
 function plain(line: string | undefined): string | undefined {
-  return line?.replace(/\*\*/g, "").replace(/<@!?\d+>/g, "").trim() || undefined;
+  return line?.replace(/\*\*/g, "").replace(/<@!?\d+>/g, "").replace(/<a?:\w+:\d+>\s?/g, "").trim() || undefined;
 }
 
 export interface TurnAnimationInput {

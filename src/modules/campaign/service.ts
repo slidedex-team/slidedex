@@ -31,7 +31,7 @@ import { mapEntry, menuRoutes, settle, travelMs, type Route } from "./engine.js"
 import { cameraFor, composeOverworld, onScreen, renderOverworld, shortLabel, type MapLabel } from "./render.js";
 import { isHmMove } from "../../domain/evolution/index.js";
 import { formatText, hasFlag, isDark, moveId, SAFARI_FLAG, snapshot, type FieldParty, type ScriptHost } from "./script.js";
-import { daycareIds, newGame, upgradeState, type CampaignState, type FieldAbilities, type FieldMove, type SceneFrame, type ScriptPause } from "./state.js";
+import { daycareIds, newGame, upgradeState, type CampaignState, type Facing, type FieldAbilities, type FieldMove, type SceneFrame, type ScriptPause } from "./state.js";
 import { FIELD_MOVE_BADGES, fieldActions, flyDestinations } from "./field.js";
 import { needsForget, relearnableMoves, tutorCheck } from "./tutor.js";
 import { TYPE_LABELS } from "../presentation/labels.js";
@@ -53,6 +53,7 @@ import { renderItemPcScreen, renderPcFieldScreen, type MultichoiceWindow } from 
 import { renderBagScreen } from "../bag-render/index.js";
 import { canHold } from "../items/heldItems.js";
 import { pokemonName } from "../pokemon/presentPokemon.js";
+import { monMention } from "../pokemon/monEmoji.js";
 import { kantoCount, nationalCount, pokedexFlags } from "../pokedex/dex.js";
 
 export const PREFIX = "jg";
@@ -557,6 +558,14 @@ function row(...components: (ButtonBuilder | StringSelectMenuBuilder)[]) {
   return new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(...components);
 }
 
+/** As setas do mapa (andar meia tela para cada lado, como o exploreDestinations). */
+const WALK_BUTTONS: { facing: Facing; label: string; emoji: string }[] = [
+  { facing: "left", label: "Oeste", emoji: "⬅️" },
+  { facing: "up", label: "Norte", emoji: "⬆️" },
+  { facing: "down", label: "Sul", emoji: "⬇️" },
+  { facing: "right", label: "Leste", emoji: "➡️" },
+];
+
 function button(userId: string, label: string, args: (string | number)[], style = ButtonStyle.Secondary, emoji?: string) {
   const built = new ButtonBuilder().setCustomId(customId(PREFIX, userId, ...args)).setLabel(label).setStyle(style);
   return emoji ? built.setEmoji(emoji) : built;
@@ -844,14 +853,25 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
     card.addActionRowComponents(row(button(userId, "Cancelar", ["stay"])));
     return v2(card, files);
   }
-  if (routes.length) {
+  const walks = routes.filter((route) => route.destination.key.startsWith("e:"));
+  const places = routes.filter((route) => !route.destination.key.startsWith("e:"));
+  // as setas ficam sempre no mesmo lugar: sem caminho para aquele lado, o botão fica desativado
+  card.addActionRowComponents(
+    row(
+      ...WALK_BUTTONS.map(({ facing, label, emoji }) => {
+        const walk = walks.find((route) => route.destination.key === "e:" + facing);
+        return button(userId, label, ["walk", facing], ButtonStyle.Secondary, emoji).setDisabled(!walk);
+      }),
+    ),
+  );
+  if (places.length) {
     card.addActionRowComponents(
       row(
         new StringSelectMenuBuilder()
           .setCustomId(customId(PREFIX, userId, "go"))
           .setPlaceholder("Para onde ir? O que fazer?")
           .addOptions(
-            ...routes.slice(0, 25).map((route) => ({
+            ...places.slice(0, 25).map((route) => ({
               label: route.destination.label.slice(0, 100),
               value: route.destination.key.slice(0, 100),
               description: route.destination.soon ? "Em breve" : route.steps === 0 ? "Aqui do lado" : route.steps + (route.steps === 1 ? " passo" : " passos") + " · ~" + Math.max(1, Math.round(travelMs(route.steps, here, state) / 1000)) + " s",
@@ -881,7 +901,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const surfer = state.surfing ? session.host.abilities?.moves.surf : undefined;
   // DrawSafariZoneStatsWindow: passos que faltam e Safari Balls
   const safari = hasFlag(state, SAFARI_FLAG) ? " · 🎯 Safari Balls: " + Number(state.vars.SLIDEDEX_SAFARI_BALLS ?? 0) + " · 👣 " + Number(state.vars.SLIDEDEX_SAFARI_STEPS ?? 0) + "/600 passos" : "";
-  card.addSeparatorComponents(separator()).addTextDisplayComponents(text("-# " + money(trainer.money) + (surfer ? " · 🌊 Surfando com " + surfer : "") + safari + " · Escolha no menu para andar, falar ou examinar. A caminhada leva tempo conforme a distância."));
+  card.addSeparatorComponents(separator()).addTextDisplayComponents(text("-# " + money(trainer.money) + (surfer ? " · 🌊 Surfando com " + surfer : "") + safari + " · Use as setas para andar ou o menu para ir, falar ou examinar. A caminhada leva tempo conforme a distância."));
   return v2(card, files);
 }
 
@@ -1506,7 +1526,7 @@ async function tutorControls(session: Session, card: ContainerBuilder, move: str
   const name = (owned: (typeof party)[number]) => owned.data.nickname ?? container.gameData.species(owned.data.species)?.displayName ?? "???";
   const chosen = pokemonId === undefined ? undefined : party.find((owned) => owned.id === pokemonId);
   if (chosen) {
-    card.addTextDisplayComponents(text("**" + name(chosen) + "** quer aprender **" + moveLabel + "**, mas já conhece quatro golpes. Esquecer qual?"));
+    card.addTextDisplayComponents(text(monMention(container, chosen.data.species, name(chosen)) + " quer aprender **" + moveLabel + "**, mas já conhece quatro golpes. Esquecer qual?"));
     card.addActionRowComponents(
       row(...chosen.data.moves.map((slot, index) => button(userId, (container.gameData.move(slot.move)?.displayName ?? slot.move).slice(0, 80), ["tutf", index]).setDisabled(isHmMove(slot.move)))),
     );
@@ -1582,7 +1602,7 @@ async function relearnControls(session: Session, card: ContainerBuilder, pause: 
   const name = pokemonName(container, owned.data);
   const label = (move: string) => container.gameData.move(move)?.displayName ?? move;
   if (pause.move) {
-    card.addTextDisplayComponents(text("**" + name + "** quer aprender **" + label(pause.move) + "**, mas já conhece quatro golpes. Esquecer qual?"));
+    card.addTextDisplayComponents(text(monMention(container, owned.data.species, name) + " quer aprender **" + label(pause.move) + "**, mas já conhece quatro golpes. Esquecer qual?"));
     card.addActionRowComponents(row(...owned.data.moves.map((slot, index) => button(userId, label(slot.move).slice(0, 80), ["rlf", index]).setDisabled(isHmMove(slot.move)))));
     card.addActionRowComponents(row(button(userId, "Não esquecer nenhum", ["rlf", -1])));
     return;

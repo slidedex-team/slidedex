@@ -6,7 +6,7 @@ import type { TeamBattlePlayer, TeamBattleRow } from "../../db/schema.js";
 import { BattleError, TrainerBattle, type BattleRequest, type PositionView, type TrainerBattleView, type TrainerTurnResult } from "../../domain/battle/index.js";
 import type { BattlerId, FieldEvent } from "../../domain/battle/types.js";
 import { DEFAULT_REGION, REGIONS, type SpriteVersionGroup } from "../../domain/games.js";
-import { battleLines, formatBattleLog, type TextContext } from "../battle/battleText.js";
+import { battleLines, formatBattleLog, viewSpecies, type TextContext } from "../battle/battleText.js";
 import { gifEnding, renderTurnAnimation, type TurnAnimationInput } from "../battle/turnAnimation.js";
 import { partyBallStatus, type BallStatus } from "../battle-render/trainer.js";
 import { hpBar, hpOf, partyScreenMon, STATUS_LABELS } from "../trainers/presentParty.js";
@@ -219,7 +219,7 @@ export function textContext(battle: TeamBattleRow, view: TrainerBattleView): Tex
     const clash = POSITIONS.some((other) => other !== position && view.positions[other]?.name === mon.name);
     names[position] = clash && owner ? mon.name + " de " + trainerNames[owner] : mon.name;
   }
-  return { playerName: "", foeName: "", partyNames: [], field: { names, trainers, trainerNames } };
+  return { playerName: "", foeName: "", partyNames: [], field: { names, trainers, trainerNames }, species: viewSpecies(view) };
 }
 
 export async function startTeamBattle(container: Container, battle: TeamBattleRow): Promise<{ error: string } | { row: TeamBattleRow; battle: TrainerBattle; turn: TeamTurn }> {

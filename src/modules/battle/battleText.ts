@@ -1,8 +1,10 @@
 import type { Container } from "../../core/container.js";
 import type { BattleEvent, BattlerId, BattleStat, BattleView, FieldEvent } from "../../domain/battle/types.js";
 import type { MajorStatus } from "../../domain/pokemon/types.js";
+import type { TrainerBattleView } from "../../domain/battle/index.js";
 import type { PokemonType } from "../../domain/types.js";
 import { TYPE_LABELS } from "../presentation/labels.js";
+import { withMonEmojis } from "../pokemon/monEmoji.js";
 
 const STAT_NAMES: Record<BattleStat, string> = {
   attack: "O Ataque",
@@ -237,6 +239,8 @@ export interface TextContext {
   itemUser?: string;
   /** Batalha entre treinadores (dupla/multi): nome em campo e dono de cada posição. */
   field?: FieldTextContext;
+  /** Espécie de cada nome (apelidos inclusos), para o emoji ao lado do nome em negrito. */
+  species?: Record<string, number>;
 }
 
 export interface FieldTextContext {
@@ -246,6 +250,14 @@ export interface FieldTextContext {
   trainerNames?: Record<string, string>;
   /** Sufixo do nome em campo por posição (ex.: " inimigo" contra treinador NPC). */
   suffix?: Partial<Record<BattlerId, string>>;
+}
+
+/** O nome de cada Pokémon em campo e nas equipes, com a espécie (para o emoji no registro). */
+export function viewSpecies(view: Pick<TrainerBattleView, "trainers" | "positions">): Record<string, number> {
+  const species: Record<string, number> = {};
+  for (const trainer of view.trainers) for (const member of trainer.party) if (member.name && member.species) species[member.name] = member.species;
+  for (const mon of Object.values(view.positions)) if (mon && !mon.ghost) species[mon.name] = mon.species;
+  return species;
 }
 
 function isBattlerId(value: unknown): value is BattlerId {
@@ -275,7 +287,7 @@ function fill(container: Container, template: string, context: TextContext, side
 }
 
 const ACTION_LINE = [/ usou \*\*/, /^Você jogou uma /, /^Você fugiu sem problemas!$/, /^Não conseguiu fugir!$/, / recolheu .+!$/, /, volte!$/, / desistiu da batalha!$/];
-const SEND_OUT_LINE = [/^Vai! \*\*/, / enviou \*\*/];
+const SEND_OUT_LINE = [/^Vai! (<a?:\w+:\d+> )?\*\*/, / enviou (<a?:\w+:\d+> )?\*\*/];
 const INTRO_LINE = [/ (quer|querem) batalhar!$/, / selvagem apareceu!$/];
 const REWARD_LINE = [/ pontos de EXP!$/, / subiu para o nível /, / aprendeu \*\*/, / quer aprender \*\*/];
 const matches = (patterns: RegExp[], line: string | undefined) => line !== undefined && patterns.some((pattern) => pattern.test(line));
@@ -322,7 +334,7 @@ export function battleLines(container: Container, events: BattleEvent[] | FieldE
         // sText_GhostAppearedCantId / sText_TheGhostAppeared
         if (event.foe.ghost === "hidden") lines.push("O Fantasma apareceu!", "Droga! Não dá para identificar o Fantasma!");
         else if (event.foe.ghost) lines.push("O Fantasma apareceu!");
-        else lines.push(`Um ${event.foe.name} selvagem apareceu!`);
+        else lines.push(`Um **${event.foe.name}** selvagem apareceu!`);
         break;
       case "send-out":
         if (field) {
@@ -453,5 +465,5 @@ export function battleLines(container: Container, events: BattleEvent[] | FieldE
         break;
     }
   }
-  return lines;
+  return lines.map((line) => withMonEmojis(container, line, context.species));
 }

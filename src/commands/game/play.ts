@@ -221,10 +221,9 @@ async function handleField(session: Session, interaction: StringSelectMenuIntera
   return present(session, interaction, used.notice ? { notice: used.notice } : {});
 }
 
-async function handleGo(session: Session, interaction: StringSelectMenuInteraction): Promise<void> {
+async function handleGo(session: Session, interaction: ComponentInteraction, key: string | undefined): Promise<void> {
   // ir para outro lugar sempre troca a imagem: a ampulheta aparece na hora (a tela nova espera ela entrar)
   void busyOf(interaction)?.now();
-  const key = interaction.values[0];
   const route = (await visibleRoutes(session)).find((entry) => entry.destination.key === key) ?? null;
   const destination = route?.destination;
   if (!destination || !route) {
@@ -334,7 +333,11 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
     switch (action) {
       case "go":
         if (!interaction.isStringSelectMenu() || state.script || state.frames.length) return present(session, interaction);
-        return handleGo(session, interaction);
+        return handleGo(session, interaction, interaction.values[0]);
+      case "walk":
+        // as setas: andar meia tela para um lado (o mesmo destino "e:" do menu)
+        if (state.script || state.frames.length) return present(session, interaction);
+        return handleGo(session, interaction, "e:" + (rest[0] ?? ""));
       case "field":
         if (!interaction.isStringSelectMenu() || state.script || state.frames.length) return present(session, interaction);
         return handleField(session, interaction);

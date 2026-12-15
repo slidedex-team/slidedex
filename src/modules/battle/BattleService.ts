@@ -32,6 +32,7 @@ import { bagNavRows, bagTextFallback, bagView, type Pocket } from "../trainers/p
 import { renderPartyScreen } from "../party-render/index.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
 import { battleLines, formatBattleLog, type TextContext } from "./battleText.js";
+import { monMention, withMonEmojis } from "../pokemon/monEmoji.js";
 
 export const BATTLE_IDLE_MS = 30 * 60_000;
 const LOG_LIMIT = 14;
@@ -59,7 +60,10 @@ export function withBattleLock<T>(userId: string, task: () => Promise<T>): Promi
 }
 
 function context(view: BattleView): TextContext {
-  return { playerName: view.player.name, foeName: wildLabel(view.foe), partyNames: view.party.map((member) => member.name) };
+  const species: Record<string, number> = Object.fromEntries(view.party.map((member) => [member.name, member.species]));
+  if (!view.foe.ghost) species[view.foe.name] = view.foe.species;
+  species[view.player.name] = view.player.species;
+  return { playerName: view.player.name, foeName: wildLabel(view.foe), partyNames: view.party.map((member) => member.name), species };
 }
 
 /** "Pidgey selvagem"; o Fantasma da Pokémon Tower (e o Marowak revelado) não é um selvagem comum. */
@@ -199,7 +203,7 @@ async function battleBagCard(container: Container, userId: string, view: BattleV
   const card = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text(`### 🎒 Mochila · batalha de <@${userId}>`));
   if (bag.image) card.addMediaGalleryComponents(gallery({ url: bag.image.url, description: bag.caption }));
   else card.addTextDisplayComponents(text(...bagTextFallback(container, bag)));
-  card.addSeparatorComponents(separator()).addTextDisplayComponents(text(log.slice(-1).join(""), `\nQual item **${view.player.name}** vai usar?`));
+  card.addSeparatorComponents(separator()).addTextDisplayComponents(text(log.slice(-1).join(""), `\nQual item ${monMention(container, view.player.species, view.player.name)} vai usar?`));
   for (const navRow of bagNavRows(bag, (pocket, cursor, label) => customId("bt", userId, "bag", pocket, cursor, label), ["berries"])) card.addActionRowComponents(navRow);
   const usable = bag.entries.filter(({ name }) => itemKind(name) !== "unusable");
   const selected = bag.entries[bag.row];
@@ -249,7 +253,7 @@ async function battlePartyCard(container: Container, userId: string, view: Battl
   });
   const image = png ? attachment(png, "equipe.png") : undefined;
   const shift = options.npc?.shift;
-  const title = shift ? `${options.npc!.meta.name} vai mandar **${shift.name}**. Você vai trocar de Pokémon?` : mode === "send" ? "Escolha o próximo Pokémon." : mode === "use" ? `Usar **${container.gameData.item(item)?.displayName ?? item}** em qual Pokémon?` : `Trocar **${view.player.name}** por qual Pokémon?`;
+  const title = shift ? withMonEmojis(container, `${options.npc!.meta.name} vai mandar **${shift.name}**. Você vai trocar de Pokémon?`) : mode === "send" ? "Escolha o próximo Pokémon." : mode === "use" ? `Usar **${container.gameData.item(item)?.displayName ?? item}** em qual Pokémon?` : `Trocar ${monMention(container, view.player.species, view.player.name)} por qual Pokémon?`;
   const card = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text(`### 🔄 Pokémon · batalha de <@${userId}>`));
   if (image) card.addMediaGalleryComponents(gallery({ url: image.url, description: "Equipe" }));
   else card.addTextDisplayComponents(text(...members.map((member) => `${member.partyIndex === cursor ? "▶ " : ""}${battlerBlock(container, { ...view.player, ...member, shiny: false, gender: "genderless" } as BattlerView, true)}`)));
@@ -407,9 +411,9 @@ function assembleBattleCard(
     view.awaiting !== "action"
       ? null
       : menu.kind === "main"
-        ? `O que **${view.player.name}** vai fazer?`
+        ? `O que ${monMention(container, view.player.species, view.player.name)} vai fazer?`
         : targetMove
-          ? `Em quem **${view.player.name}** vai usar **${container.gameData.move(targetMove)?.displayName ?? targetMove}**?`
+          ? `Em quem ${monMention(container, view.player.species, view.player.name)} vai usar **${container.gameData.move(targetMove)?.displayName ?? targetMove}**?`
           : null;
   const turnLog = formatBattleLog(log, LOG_LIMIT);
   if (turnLog) card.addTextDisplayComponents(text(turnLog));
@@ -460,8 +464,8 @@ async function finalize(container: Container, row: BattleRow, outcome: BattleOut
     const { owned, location } = await container.game.addPokemon(row.userId, outcome.pokemon, row.guildId);
     caught = owned.id;
     const name = container.gameData.species(outcome.pokemon.species)?.displayName ?? "";
-    if (location === "party") extra.push(`-# 📥 **${name}** entrou na sua equipe (#${owned.index}).`);
-    else extra.push(`**${name}** foi transferido para o PC de alguém.`, `-# 📥 #${owned.index} no PC.`);
+    if (location === "party") extra.push(`-# 📥 ${monMention(container, outcome.pokemon.species, name)} entrou na sua equipe (#${owned.index}).`);
+    else extra.push(`${monMention(container, outcome.pokemon.species, name)} foi transferido para o PC de alguém.`, `-# 📥 #${owned.index} no PC.`);
   }
   if (outcome.type === "foe-fainted" && outcome.money) await container.trainers.earn(row.userId, outcome.money);
   if (outcome.type === "blackout") {

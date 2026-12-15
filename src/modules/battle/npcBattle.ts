@@ -16,7 +16,7 @@ import {
   type TrainerData,
   type TrainerVersionGroup,
 } from "../../domain/trainers/index.js";
-import { battleLines, type TextContext } from "./battleText.js";
+import { battleLines, viewSpecies, type TextContext } from "./battleText.js";
 import { leveledUp, rememberLevelUps } from "../evolution/afterBattle.js";
 
 /** Dados do bot guardados junto do estado do motor (o JSON do motor preserva campos extras). */
@@ -280,6 +280,7 @@ export function npcTextContext(view: TrainerBattleView, meta: NpcMeta): TextCont
     foeName: names.foe ?? "",
     partyNames: (me?.party ?? []).map((member) => member.name ?? ""),
     field: { names, trainers: { foe: meta.name, foe2: meta.name }, trainerNames: {}, suffix },
+    species: viewSpecies(view),
   };
 }
 

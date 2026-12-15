@@ -7,6 +7,7 @@ import { fieldItem, useItem, type ItemMessage, type ItemUseFailure, type Pending
 import type { PokemonInstance } from "../../domain/pokemon/types.js";
 import { IN_BATTLE_MESSAGE, inBattle } from "../battle/BattleService.js";
 import { pokemonName } from "../pokemon/presentPokemon.js";
+import { monMention } from "../pokemon/monEmoji.js";
 import { STAT_LABELS } from "../presentation/labels.js";
 import { hpBar, hpOf, partyScreenMon, STATUS_LABELS } from "../trainers/presentParty.js";
 import { DEFAULT_REGION, REGIONS } from "../../domain/games.js";
@@ -186,7 +187,7 @@ function movePicker(container: Container, userId: string, item: string, slot: nu
         .setEmoji(componentEmoji(moveTypeEmoji(container, move.move))!),
     ),
   );
-  return card([`Em qual golpe de **${pokemonName(container, owned.data)}** usar **${container.gameData.item(item)?.displayName ?? item}**?`], COLORS.neutral, [row]);
+  return card([`Em qual golpe de ${monMention(container, owned.data.species, pokemonName(container, owned.data))} usar **${container.gameData.item(item)?.displayName ?? item}**?`], COLORS.neutral, [row]);
 }
 
 export async function useItemFromBag(container: Container, userId: string, item: string, slot: number, moveIndex?: number): Promise<V2Payload> {
@@ -205,7 +206,7 @@ export async function useItemFromBag(container: Container, userId: string, item:
   await container.pokemon.update(owned.id, result.pokemon);
 
   const name = pokemonName(container, owned.data);
-  const lines = [`Você usou ${container.emojis.item(itemData.name, "")} **${itemData.displayName}** em **${name}**.`, ...result.messages.map((message) => itemMessage(container, name, message))];
+  const lines = [`Você usou ${container.emojis.item(itemData.name, "")} **${itemData.displayName}** em ${monMention(container, owned.data.species, name)}.`, ...result.messages.map((message) => itemMessage(container, name, message))];
   const flow: PendingFlow = { userId, moves: result.pendingMoves, evolution: result.evolution, shedinjaFrom: null, expiresAt: Date.now() + FLOW_TTL_MS };
   return continueFlow(container, owned.id, lines, flow);
 }
@@ -216,7 +217,7 @@ async function applyEvolution(container: Container, owned: OwnedPokemon, evoluti
   await container.pokemon.update(owned.id, result.pokemon);
   flow.evolved = { before: owned.data, after: result.pokemon };
   const target = container.gameData.species(result.to)!;
-  lines.push(`🎉 Parabéns! Seu **${before}** evoluiu para ${container.emojis.pokemon(result.to)} **${target.displayName}**!`);
+  lines.push(`🎉 Parabéns! Seu ${monMention(container, owned.data.species, before)} evoluiu para ${monMention(container, result.to, target.displayName)}!`);
   const after = pokemonName(container, result.pokemon);
   for (const move of result.learnedMoves) lines.push(`${after} aprendeu ${moveName(container, move)}!`);
   flow.moves = result.pendingMoves;
@@ -252,7 +253,7 @@ async function continueFlow(container: Container, pokemonId: number, lines: stri
       return present(
         container,
         flow,
-        [...lines, "", `**${name}** está tentando aprender **${moveName(container, move)}**, mas já conhece quatro golpes. Esquecer qual golpe?`],
+        [...lines, "", `${monMention(container, owned.data.species, name)} está tentando aprender **${moveName(container, move)}**, mas já conhece quatro golpes. Esquecer qual golpe?`],
         COLORS.warning,
         [row, skip],
       );
@@ -268,7 +269,7 @@ async function continueFlow(container: Container, pokemonId: number, lines: stri
         new ButtonBuilder().setCustomId(customId("evo", flow.userId, pokemonId, "yes")).setLabel("Evoluir").setStyle(ButtonStyle.Success),
         new ButtonBuilder().setCustomId(customId("evo", flow.userId, pokemonId, "no")).setLabel("Parar (B)").setStyle(ButtonStyle.Secondary),
       );
-      return present(container, flow, [...lines, ...(lines.length ? [""] : []), `O quê? **${name}** está evoluindo!`], COLORS.shiny, [row]);
+      return present(container, flow, [...lines, ...(lines.length ? [""] : []), `O quê? ${monMention(container, owned.data.species, name)} está evoluindo!`], COLORS.shiny, [row]);
     }
 
     if (flow.shedinjaFrom !== null) {
@@ -313,8 +314,8 @@ export async function decideMove(container: Container, userId: string, pokemonId
   if (!decision.ok) return card([decision.reason === "hm-move" ? "Golpes de HM não podem ser esquecidos agora." : "Escolha inválida."], COLORS.error);
   await container.pokemon.update(pokemonId, decision.pokemon);
   const lines = decision.forgotten
-    ? [`1, 2 e... Pronto! **${name}** esqueceu **${moveName(container, decision.forgotten)}** e aprendeu **${moveName(container, move)}**!`]
-    : [`**${name}** não aprendeu **${moveName(container, move)}**.`];
+    ? [`1, 2 e... Pronto! ${monMention(container, owned.data.species, name)} esqueceu **${moveName(container, decision.forgotten)}** e aprendeu **${moveName(container, move)}**!`]
+    : [`${monMention(container, owned.data.species, name)} não aprendeu **${moveName(container, move)}**.`];
   for (const learned of decision.learned.filter((learned) => learned !== move)) lines.push(`${name} aprendeu ${moveName(container, learned)}!`);
   flow.moves = decision.pending;
   return continueFlow(container, pokemonId, lines, flow);
@@ -327,7 +328,7 @@ export async function decideEvolution(container: Container, userId: string, poke
   const lines: string[] = [];
   if (evolve) await applyEvolution(container, owned, flow.evolution, flow, lines);
   else {
-    lines.push(`Hã? **${pokemonName(container, owned.data)}** parou de evoluir!`);
+    lines.push(`Hã? ${monMention(container, owned.data.species, pokemonName(container, owned.data))} parou de evoluir!`);
     flow.evolution = null;
   }
   return continueFlow(container, pokemonId, lines, flow);

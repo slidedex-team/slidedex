@@ -16,6 +16,7 @@ import { canOffer, receiveTraded, type TradeCheck } from "../../domain/trade/tra
 import { inBattle } from "../../modules/battle/BattleService.js";
 import { nationalDexEnabled } from "../../modules/pokedex/dex.js";
 import { pokemonName, spriteFor } from "../../modules/pokemon/presentPokemon.js";
+import { monMention } from "../../modules/pokemon/monEmoji.js";
 import { renderTradeScreen, TRADE_TEXT, type TradeMon, type TradeSideScreen } from "../../modules/trade-render/index.js";
 import { partyScreenMon } from "../../modules/trainers/presentParty.js";
 import { attachment, COLORS, componentEmoji, errorNotice, gallery, section, text, v2, type V2Payload } from "../../modules/ui/v2.js";
@@ -222,7 +223,7 @@ async function execute(container: Container, session: TradeSession): Promise<V2P
     const parts = ["**" + sender.name + "** enviou " + container.emojis.pokemon(sent.data.species) + " **" + before + "**. Cuide bem dele, **" + receiver.name + "**!"];
     if (result.evolvedFrom !== undefined) {
       const target = container.gameData.species(result.pokemon.species);
-      parts.push("🎉 " + before + " evoluiu para " + container.emojis.pokemon(result.pokemon.species) + " **" + (target?.displayName ?? "") + "**!");
+      parts.push("🎉 " + monMention(container, sent.data.species, before) + " evoluiu para " + monMention(container, result.pokemon.species, target?.displayName ?? "") + "!");
       for (const move of result.learnedMoves) parts.push(pokemonName(container, result.pokemon) + " aprendeu " + (container.gameData.move(move)?.displayName ?? move) + "!");
       for (const move of result.pendingMoves) parts.push("-# " + pokemonName(container, result.pokemon) + " não aprendeu " + (container.gameData.move(move)?.displayName ?? move) + " porque já sabe quatro golpes.");
     }
