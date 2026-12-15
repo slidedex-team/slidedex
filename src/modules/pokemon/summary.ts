@@ -5,6 +5,7 @@ import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
 import { DEFAULT_REGION, REGIONS } from "../../domain/games.js";
 import { abilityOf, pokemonStats } from "../../domain/pokemon/stats.js";
 import { battleRenderVersionGroup } from "../battle-render/index.js";
+import { KANTO_DEX_COUNT, nationalDexEnabled } from "../pokedex/dex.js";
 import { TYPE_COLORS } from "../presentation/labels.js";
 import { renderSummaryScreen, type SummaryMon, type SummaryMove, type SummaryPage, type SummaryVersionGroup } from "../summary-render/index.js";
 import { attachment, COLORS, gallery, text, v2, type V2Payload } from "../ui/v2.js";
@@ -118,6 +119,7 @@ export async function pokemonSummaryCard(container: Container, owned: OwnedPokem
   const moveCount = owned.data.moves.length;
   const moveCursor = Math.min(Math.max(0, view.moveCursor ?? 0), Math.max(0, moveCount - 1));
   const mon = summaryMon(container, owned, versionGroup, view.ownerName, view.ownerGender);
+  if (versionGroup === "firered-leafgreen" && mon.species > KANTO_DEX_COUNT && !(await nationalDexEnabled(container, owned.ownerId))) mon.dexUnknown = true;
   const png = await renderSummaryScreen({ versionGroup, page, moveCursor, mon }, { scale: 3, sprites: container.sprites }).catch((error: unknown) => {
     container.logger?.warn("Falha ao desenhar a tela de resumo", error);
     return undefined;

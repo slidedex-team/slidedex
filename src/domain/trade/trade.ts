@@ -7,15 +7,30 @@ export const TRADE_FRIENDSHIP = 70;
 /** CableClub_EventScript_CheckPartyTradeRequirements: só troca quem tem pelo menos dois Pokémon na equipe. */
 export const MIN_PARTY_TO_TRADE = 2;
 
-export type TradeCheck = "ok" | "party-too-small" | "not-in-party" | "last-healthy";
+/** KANTO_SPECIES_END: sem a National Dex só os 151 de Kanto passam pela troca. */
+const KANTO_SPECIES_END = 151;
+
+export type TradeCheck = "ok" | "party-too-small" | "not-in-party" | "last-healthy" | "cant-trade" | "egg-cant-trade";
+
+/** Quem tem a National Dex de cada lado (undefined = tem). */
+export interface TradeDex {
+  nationalDex?: boolean;
+  partnerNationalDex?: boolean;
+}
 
 /**
- * CheckValidityOfTradeMons (trade.c): o Pokémon tem que estar na equipe e não pode ser o último
- * que ainda aguenta batalhar.
+ * CanTradeSelectedMon (trade.c): o Pokémon tem que estar na equipe; sem a National Dex não sai Ovo nem Pokémon de fora
+ * de Kanto (o FireRed testa o Ovo no lugar errado, então o Ovo cai no mesmo "não pode ser trocado"); se o outro lado
+ * não tem a National Dex, ele não recebe Ovo nem Pokémon de fora de Kanto; e não pode ser o último que aguenta batalhar.
  */
-export function canOffer(party: { id: number; data: PokemonInstance }[], id: number): TradeCheck {
+export function canOffer(party: { id: number; data: PokemonInstance }[], id: number, dex: TradeDex = {}): TradeCheck {
   if (party.length < MIN_PARTY_TO_TRADE) return "party-too-small";
-  if (!party.some((member) => member.id === id)) return "not-in-party";
+  const offered = party.find((member) => member.id === id);
+  if (!offered) return "not-in-party";
+  const outsideKanto = offered.data.isEgg || offered.data.species > KANTO_SPECIES_END;
+  if (dex.nationalDex === false && outsideKanto) return "cant-trade";
+  if (dex.partnerNationalDex === false && offered.data.isEgg) return "egg-cant-trade";
+  if (dex.partnerNationalDex === false && outsideKanto) return "cant-trade";
   return party.some((member) => member.id !== id && (member.data.hp ?? 1) > 0) ? "ok" : "last-healthy";
 }
 
@@ -28,12 +43,15 @@ export interface ReceivedMon {
   pendingMoves: string[];
 }
 
-/** O que acontece com quem chega: amizade 70 e a evolução por troca (EVO_MODE_TRADE, com ou sem item). */
-export function receiveTraded(data: EvolutionDataSource, pokemon: PokemonInstance): ReceivedMon {
+/**
+ * O que acontece com quem chega: amizade 70 e a evolução por troca (EVO_MODE_TRADE, com ou sem item). Sem a National Dex
+ * de quem recebe, a evolução para fora de Kanto (Steelix, Scizor, Kingdra…) é cancelada e o item fica.
+ */
+export function receiveTraded(data: EvolutionDataSource, pokemon: PokemonInstance, nationalDex = true): ReceivedMon {
   // um ovo chega igual: a amizade dele são os ciclos para chocar
   if (pokemon.isEgg) return { pokemon, learnedMoves: [], pendingMoves: [] };
   const arrived: PokemonInstance = { ...pokemon, friendship: TRADE_FRIENDSHIP };
-  const check = evolutionTarget(data, arrived, { kind: "trade" });
+  const check = evolutionTarget(data, arrived, { kind: "trade", nationalDex });
   if (!check.evolves) return { pokemon: arrived, learnedMoves: [], pendingMoves: [] };
   const result = evolvePokemon(data, arrived, { species: check.species, consumesHeldItem: check.consumesHeldItem });
   return { pokemon: result.pokemon, evolvedFrom: result.from, learnedMoves: result.learnedMoves, pendingMoves: result.pendingMoves };

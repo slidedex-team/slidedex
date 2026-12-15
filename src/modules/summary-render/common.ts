@@ -37,6 +37,8 @@ export interface SummaryMove {
 export interface SummaryMon {
   /** Nº nacional da espécie. */
   species: number;
+  /** SpeciesToPokedexNum = 0xFFFF (FireRed sem a National Dex e espécie de fora de Kanto): o número vira "???". */
+  dexUnknown?: boolean;
   form?: string;
   shiny?: boolean;
   gender?: Gender | null;

@@ -239,7 +239,7 @@ async function infoWindows(f: FrlgContext): Promise<TextWindow[]> {
 
   // PrintInfoPage + BufferMonInfo: espécie, nº da Pokédex (3 dígitos), OT, ID (16 bits baixos, 5 dígitos) e item.
   print(pane, ctx, mon.speciesName, 47, 19, { palette, colors });
-  print(pane, ctx, mon.species > 0 ? leadingZeros(mon.species, 3) : "???", 47, 5, { palette, colors });
+  print(pane, ctx, mon.species > 0 && !mon.dexUnknown ? leadingZeros(mon.species, 3) : "???", 47, 5, { palette, colors });
   print(pane, ctx, mon.otName, 47, 49, { palette, colors });
   print(pane, ctx, leadingZeros(mon.otId & 0xffff, 5), 47, 64, { palette, colors });
   print(pane, ctx, mon.heldItem?.name ?? text.noItem, 47, 79, { palette, colors });

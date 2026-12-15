@@ -11,7 +11,7 @@ import { seededRng } from "../../domain/pokemon/rng.js";
 import { GameData } from "../gamedata/GameData.js";
 import { composeDexScreen, dexListTop, wrapFlavor } from "../pokedex-render/index.js";
 import { TrainerService } from "../trainers/TrainerService.js";
-import { dexCategory, formatHeight, formatWeight, habitatPages, kantoCount, orderedRows, pokedexFlags } from "./dex.js";
+import { dexCategory, formatHeight, formatWeight, habitatPages, kantoCount, nationalCount, orderedRows, pokedexFlags } from "./dex.js";
 import { Translations } from "../i18n/Translations.js";
 import { SpriteRepository } from "../sprites/SpriteRepository.js";
 import { decodeView, dexMenu, encodeView, menuStep, pokedexCard, type DexView } from "./present.js";
@@ -134,4 +134,21 @@ test("cartão da Pokédex: nenhum customId repetido em nenhuma tela (o Discord r
       if (args[0] !== "s" && args[0] !== "noop") assert.ok(decodeView(args), id);
     }
   }
+});
+
+test("National Dex: a ordem nacional vai até o 386, as buscas incluem Johto e Hoenn e sem ela tudo para no 151", () => {
+  const kanto = flags([1, 152, 250], [1, 152, 250]);
+  const national = { ...kanto, national: true };
+  assert.deepEqual(orderedRows("numerical", kanto, species).length, 1);
+  assert.deepEqual(orderedRows("national", national, species).length, 250);
+  assert.deepEqual(orderedRows("numerical", national, species).length, 1, "a ordem de Kanto continua nos 151");
+  assert.deepEqual(orderedRows("type", kanto, species).map((row) => row.dex), [1]);
+  assert.deepEqual(orderedRows("type", national, species).map((row) => row.dex).sort((a, b) => a - b), [1, 152, 250]);
+  assert.deepEqual(orderedRows("atoz", national, species).map((row) => row.dex), [1, 152, 250]);
+  assert.equal(nationalCount(new Set([1, 151, 152, 386, 387])), 4);
+  const habitat = (set: typeof kanto) => dexMenu(set).filter((item) => item.action?.kind === "habitat" && !item.locked).length;
+  assert.ok(habitat(national) >= habitat(kanto));
+  assert.ok(habitatPages(8, { ...flags([250], []), national: true }).some((page) => page.mons.includes(250)), "Ho-Oh nos raros");
+  assert.equal(habitatPages(8, flags([250], [])).length, 0);
+  assert.deepEqual(dexMenu(national).filter((item) => item.action?.kind === "order").map((item) => item.label).slice(0, 2), ["NUMÉRICA: KANTO", "NUMÉRICA: NACIONAL"]);
 });

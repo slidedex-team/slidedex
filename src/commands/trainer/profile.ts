@@ -7,9 +7,9 @@ import { formatClock, gameTime } from "../../domain/clock.js";
 import { DEFAULT_REGION, REGIONS } from "../../domain/games.js";
 import { battleRenderVersionGroup } from "../../modules/battle-render/index.js";
 import { GENDER_LABELS, trainerGender } from "../../modules/registration/flow.js";
-import { hasAllHoennMons, hasAllKantoMons, renderTrainerCard, trainerCardStars } from "../../modules/trainer-card-render/index.js";
+import { hasAllHoennMons, hasAllKantoMons, hasAllMons, renderTrainerCard, trainerCardStars } from "../../modules/trainer-card-render/index.js";
 import { attachment, COLORS, errorNotice, gallery, separator, text, v2, type V2Payload } from "../../modules/ui/v2.js";
-import { pokedexFlags } from "../../modules/pokedex/dex.js";
+import { kantoCount, nationalCount, pokedexFlags } from "../../modules/pokedex/dex.js";
 
 type Side = "front" | "back";
 
@@ -18,7 +18,8 @@ async function profileCard(container: Container, trainer: TrainerRow, name: stri
   const gender = trainerGender(trainer.gender);
   const settings = guildId ? await container.guildSettings.get(guildId) : undefined;
   const versionGroup = battleRenderVersionGroup(REGIONS[settings?.region ?? DEFAULT_REGION].spritePriority[0]);
-  const caught = (await pokedexFlags(container, trainer.userId)).caught;
+  const dexFlags = await pokedexFlags(container, trainer.userId);
+  const caught = dexFlags.caught;
   const regional = new Set<number>();
   for (const species of caught) {
     const dex = container.gameData.species(species)?.pokedex.hoenn;
@@ -32,7 +33,7 @@ async function profileCard(container: Container, trainer: TrainerRow, name: stri
   const debutSeconds = debutMs === undefined ? undefined : Math.min(999 * 3600 + 59 * 60 + 59, Math.floor(debutMs / 1000));
   const stars =
     versionGroup === "firered-leafgreen"
-      ? trainerCardStars({ versionGroup, hallOfFame, pokedexComplete: hasAllKantoMons(caught), nationalDexComplete: false })
+      ? trainerCardStars({ versionGroup, hallOfFame, pokedexComplete: hasAllKantoMons(caught), nationalDexComplete: hasAllMons(caught) })
       : trainerCardStars({ versionGroup, hallOfFame, pokedexComplete: hasAllHoennMons(regional) });
   // Tempo de jogo: só o tempo jogando (pausas longas não contam); o limite do jogo é 999:59
   const minutes = Math.min(999 * 60 + 59, Math.max(0, Math.floor(trainer.playMs / 60_000)));
@@ -44,7 +45,8 @@ async function profileCard(container: Container, trainer: TrainerRow, name: stri
       name,
       trainerId: trainer.trainerId,
       money: trainer.money,
-      pokedex: caught.size,
+      // GetCaughtMonsCount (FireRed): a contagem nacional só com a National Dex
+      pokedex: versionGroup !== "firered-leafgreen" ? caught.size : dexFlags.national ? nationalCount(caught) : kantoCount(caught),
       playTime: { hours: Math.floor(minutes / 60), minutes: minutes % 60 },
       stars,
       badges: (await container.campaigns?.badges(trainer.userId)) ?? Array<boolean>(8).fill(false),

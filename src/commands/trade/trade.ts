@@ -14,6 +14,7 @@ import { customId, defineButton, type ComponentInteraction } from "../../core/in
 import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
 import { canOffer, receiveTraded, type TradeCheck } from "../../domain/trade/trade.js";
 import { inBattle } from "../../modules/battle/BattleService.js";
+import { nationalDexEnabled } from "../../modules/pokedex/dex.js";
 import { pokemonName, spriteFor } from "../../modules/pokemon/presentPokemon.js";
 import { renderTradeScreen, TRADE_TEXT, type TradeMon, type TradeSideScreen } from "../../modules/trade-render/index.js";
 import { partyScreenMon } from "../../modules/trainers/presentParty.js";
@@ -44,7 +45,14 @@ const CHECK_TEXT: Record<Exclude<TradeCheck, "ok">, string> = {
   "party-too-small": "Para trocar, é preciso ter pelo menos dois Pokémon com você.",
   "not-in-party": "Esse Pokémon não está mais na sua equipe.",
   "last-healthy": "Se você trocar esse Pokémon, não vai sobrar nenhum que aguente batalhar.",
+  "cant-trade": "Esse Pokémon não pode ser trocado agora (sem a National Dex só passam Pokémon de Kanto).",
+  "egg-cant-trade": "Um Ovo não pode ser trocado agora (o outro treinador ainda não tem a National Dex).",
 };
+
+/** A National Dex de quem oferece e de quem recebe (CanTradeSelectedMon). */
+async function tradeDex(container: Container, userId: string, partnerId: string) {
+  return { nationalDex: await nationalDexEnabled(container, userId), partnerNationalDex: await nationalDexEnabled(container, partnerId) };
+}
 
 function prune(): void {
   const now = Date.now();
@@ -182,8 +190,8 @@ async function execute(container: Container, session: TradeSession): Promise<V2P
   const [a, b] = session.sides;
   const partyA = await partyOf(container, a.userId);
   const partyB = await partyOf(container, b.userId);
-  for (const [side, party] of [[a, partyA], [b, partyB]] as const) {
-    const check = canOffer(party, side.offer!);
+  for (const [side, party, partner] of [[a, partyA, b], [b, partyB, a]] as const) {
+    const check = canOffer(party, side.offer!, await tradeDex(container, side.userId, partner.userId));
     if (check !== "ok") {
       side.ready = false;
       return boardCard(container, session, side.name + ": " + CHECK_TEXT[check]);
@@ -191,8 +199,8 @@ async function execute(container: Container, session: TradeSession): Promise<V2P
   }
   const sentA = partyA.find((owned) => owned.id === a.offer)!;
   const sentB = partyB.find((owned) => owned.id === b.offer)!;
-  const toB = receiveTraded(container.gameData, sentA.data);
-  const toA = receiveTraded(container.gameData, sentB.data);
+  const toB = receiveTraded(container.gameData, sentA.data, await nationalDexEnabled(container, b.userId));
+  const toA = receiveTraded(container.gameData, sentB.data, await nationalDexEnabled(container, a.userId));
   const ok = await container.pokemon.trade(
     { id: sentA.id, ownerId: a.userId, newIndex: await container.trainers.reserveIndex(b.userId), data: toB.pokemon },
     { id: sentB.id, ownerId: b.userId, newIndex: await container.trainers.reserveIndex(a.userId), data: toA.pokemon },
@@ -294,7 +302,8 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         return;
       }
       const chosen = Number(interaction.values[0]);
-      const check = canOffer(await partyOf(container, me.userId), chosen);
+      const partner = session.sides[1 - userIndex]!;
+      const check = canOffer(await partyOf(container, me.userId), chosen, await tradeDex(container, me.userId, partner.userId));
       if (check !== "ok") {
         await interaction.reply(ephemeral(errorNotice(CHECK_TEXT[check])));
         return;

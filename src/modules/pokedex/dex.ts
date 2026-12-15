@@ -7,9 +7,17 @@ import { paths } from "../../shared/paths.js";
 
 /** KANTO_DEX_COUNT (include/constants/pokedex.h): sem a National Dex a Pokédex só mostra 001 a 151. */
 export const KANTO_DEX_COUNT = 151;
+/** NATIONAL_DEX_COUNT: com a National Dex (EnableNationalPokedex) vai até 386. */
+export const NATIONAL_DEX_COUNT = 386;
 
-export type DexOrder = "numerical" | "atoz" | "type" | "lightest" | "smallest";
-export const DEX_ORDERS: DexOrder[] = ["numerical", "atoz", "type", "lightest", "smallest"];
+/** "numerical" é a ordem numérica de Kanto e "national" a nacional (DEX_ORDER_NUMERICAL_NATIONAL). */
+export type DexOrder = "numerical" | "atoz" | "type" | "lightest" | "smallest" | "national";
+export const DEX_ORDERS: DexOrder[] = ["numerical", "atoz", "type", "lightest", "smallest", "national"];
+
+/** Vistos e capturados (número nacional) e se o jogador já tem a National Dex (IsNationalPokedexEnabled). */
+export interface DexFlags extends PokedexFlags {
+  national?: boolean;
+}
 
 export interface DexRow {
   dex: number;
@@ -29,14 +37,24 @@ export function dexData(): DexData {
   return data;
 }
 
+/** IsNationalPokedexEnabled: FLAG_SYS_NATIONAL_DEX da campanha (o Oak liga depois do Hall of Fame com 60 vistos). */
+export async function nationalDexEnabled(container: Container, userId: string): Promise<boolean> {
+  return Boolean((await container.campaigns?.get(userId))?.state.flags.includes("FLAG_SYS_NATIONAL_DEX"));
+}
+
+/** O último número que a Pokédex mostra (max_n de DexScreen_CountMonsInOrderedList). */
+export function dexLimit(flags: DexFlags): number {
+  return flags.national ? NATIONAL_DEX_COUNT : KANTO_DEX_COUNT;
+}
+
 /** Vistos e capturados: a tabela pokedex mais o que o jogador tem agora (que fica registrado na hora). */
-export async function pokedexFlags(container: Container, userId: string): Promise<PokedexFlags> {
+export async function pokedexFlags(container: Container, userId: string): Promise<DexFlags> {
   const stored = (await container.pokedex?.get(userId)) ?? { seen: new Set<number>(), caught: new Set<number>() };
   const owned = await container.pokemon.ownedSpecies(userId);
   const missing = [...owned].filter((dex) => !stored.caught.has(dex));
   if (missing.length) await container.pokedex?.markCaught(userId, missing);
   const caught = new Set([...stored.caught, ...owned]);
-  return { seen: new Set([...stored.seen, ...caught]), caught };
+  return { seen: new Set([...stored.seen, ...caught]), caught, national: await nationalDexEnabled(container, userId) };
 }
 
 /** DexScreen_GetDexCount(…, 0): só os 151 de Kanto. */
@@ -46,29 +64,40 @@ export function kantoCount(set: Set<number>): number {
   return count;
 }
 
+/** DexScreen_GetDexCount(…, 1): os 386. */
+export function nationalCount(set: Set<number>): number {
+  let count = 0;
+  for (const dex of set) if (dex >= 1 && dex <= NATIONAL_DEX_COUNT) count++;
+  return count;
+}
+
 /**
  * DexScreen_CountMonsInOrderedList: a ordem numérica vai até o último visto (os não vistos ficam "-----"), A a Z mostra
- * os vistos e tipo, mais leves e menores só os capturados.
+ * os vistos e tipo, mais leves e menores só os capturados. Com a National Dex as buscas vão até o 386 e aparece a ordem
+ * numérica nacional; a de Kanto continua nos 151.
  */
-export function orderedRows(order: DexOrder, flags: PokedexFlags, species: (dex: number) => SpeciesData | undefined): DexRow[] {
+export function orderedRows(order: DexOrder, flags: DexFlags, species: (dex: number) => SpeciesData | undefined): DexRow[] {
   const row = (dex: number): DexRow => ({ dex, seen: flags.seen.has(dex), caught: flags.caught.has(dex) });
-  const kanto = Array.from({ length: KANTO_DEX_COUNT }, (_, i) => i + 1);
+  const max = dexLimit(flags);
+  const all = Array.from({ length: max }, (_, i) => i + 1);
   switch (order) {
-    case "numerical": {
-      const last = Math.max(0, ...kanto.filter((dex) => flags.seen.has(dex)));
-      return kanto.slice(0, last).map(row);
+    case "numerical":
+    case "national": {
+      const numbers = order === "national" ? all : all.slice(0, KANTO_DEX_COUNT);
+      const last = Math.max(0, ...numbers.filter((dex) => flags.seen.has(dex)));
+      return numbers.slice(0, last).map(row);
     }
     case "atoz":
-      return kanto
+      return all
         .filter((dex) => flags.seen.has(dex))
         .sort((a, b) => (species(a)?.displayName ?? "").localeCompare(species(b)?.displayName ?? "", "en") || a - b)
         .map(row);
     case "type":
-      return dexData().typeOrder.filter((dex) => dex <= KANTO_DEX_COUNT && flags.caught.has(dex)).map(row);
+      return dexData().typeOrder.filter((dex) => dex <= max && flags.caught.has(dex)).map(row);
     case "lightest":
     case "smallest": {
       const size = (dex: number) => (order === "lightest" ? species(dex)?.weightHg : species(dex)?.heightDm) ?? 0;
-      return kanto.filter((dex) => flags.caught.has(dex)).sort((a, b) => size(a) - size(b) || a - b).map(row);
+      return all.filter((dex) => flags.caught.has(dex)).sort((a, b) => size(a) - size(b) || a - b).map(row);
     }
   }
 }
@@ -79,11 +108,12 @@ export interface HabitatPage {
   mons: number[];
 }
 
-/** DexScreen_IsPageUnlocked / CreateCategoryPageSpeciesList: só as páginas com algum visto, e só os vistos de Kanto. */
-export function habitatPages(habitat: number, flags: PokedexFlags): HabitatPage[] {
+/** DexScreen_IsPageUnlocked / CreateCategoryPageSpeciesList: só as páginas com algum visto (DexScreen_CanShowMonInDex: sem a National Dex, só Kanto). */
+export function habitatPages(habitat: number, flags: DexFlags): HabitatPage[] {
   const pages = dexData().habitats[habitat]?.pages ?? [];
+  const max = dexLimit(flags);
   return pages
-    .map((mons, index) => ({ index, mons: mons.filter((dex) => dex >= 1 && dex <= KANTO_DEX_COUNT && flags.seen.has(dex)) }))
+    .map((mons, index) => ({ index, mons: mons.filter((dex) => dex >= 1 && dex <= max && flags.seen.has(dex)) }))
     .filter((page) => page.mons.length > 0);
 }
 

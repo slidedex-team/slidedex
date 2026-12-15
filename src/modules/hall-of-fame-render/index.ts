@@ -37,6 +37,8 @@ const PLAYER_WINDOW = { left: 2, top: 2, width: 17, height: 6 };
 
 export interface HofMon {
   species: number;
+  /** SpeciesToPokedexNum = 0xFFFF (sem a National Dex e de fora de Kanto): o número vira "???". */
+  dexUnknown?: boolean;
   nickname: string;
   speciesName: string;
   gender: Gender;
@@ -132,7 +134,7 @@ export async function composeHofFrames(screen: HofScreen, sprites?: SpriteReposi
       y = y < dy ? Math.min(dy, y + 10) : Math.max(dy, y - 10);
     }
     const target = base(index + 1, index);
-    print(target, HOF_TEXT.number + String(mon.species).padStart(3, "0"), TEXT.x + 16, TEXT.y + 1);
+    print(target, HOF_TEXT.number + (mon.dexUnknown ? "???" : String(mon.species).padStart(3, "0")), TEXT.x + 16, TEXT.y + 1);
     print(target, mon.nickname, TEXT.x + 0x80 - width(mon.nickname), TEXT.y + 1);
     const sign = mon.species === 29 || mon.species === 32 ? " " : mon.gender === "male" ? "♂" : mon.gender === "female" ? "♀" : " ";
     print(target, "/" + mon.speciesName + sign, TEXT.x + 0x80, TEXT.y + 1);

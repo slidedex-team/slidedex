@@ -42,3 +42,17 @@ test("obediência: nível 10 sem insígnias, 30/50/70 com a 2ª/4ª/6ª e sempre
   assert.equal(obedienceLevel(badges(6)), 70);
   assert.equal(obedienceLevel(badges(8)), null);
 });
+
+test("troca sem a National Dex: Ovo e Pokémon de fora de Kanto não saem nem entram, e a evolução para fora de Kanto não acontece", () => {
+  const party = [{ id: 1, data: mon(25) }, { id: 2, data: mon(152) }, { id: 3, data: mon(25, { isEgg: true }) }];
+  assert.equal(canOffer(party, 2, { nationalDex: false }), "cant-trade");
+  assert.equal(canOffer(party, 3, { nationalDex: false }), "cant-trade");
+  assert.equal(canOffer(party, 2, { nationalDex: true, partnerNationalDex: false }), "cant-trade");
+  assert.equal(canOffer(party, 3, { nationalDex: true, partnerNationalDex: false }), "egg-cant-trade");
+  assert.equal(canOffer(party, 1, { nationalDex: false, partnerNationalDex: false }), "ok");
+  assert.equal(canOffer(party, 2, { nationalDex: true, partnerNationalDex: true }), "ok");
+  const onix = receiveTraded(data, mon(95, { heldItem: "metal-coat" }), false);
+  assert.equal(onix.pokemon.species, 95);
+  assert.equal(onix.pokemon.heldItem, "metal-coat");
+  assert.equal(receiveTraded(data, mon(64), false).pokemon.species, 65, "Alakazam é de Kanto");
+});

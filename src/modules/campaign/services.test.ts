@@ -524,9 +524,34 @@ test("Resort Gorgeous: a Selphy pede um Pokémon visto, guarda a recompensa e ca
   await mapEntry.enterMap(host, "MAP_FIVE_ISLAND", 10, 10, "down");
   const found = search({ world: host.world, state: host.state });
   const far = [...found.nodes.values()].find((node) => Math.abs(node.x - 10) + Math.abs(node.y - 10) >= 3)!;
-  for (let i = 0; i < 130 && host.state.vars.VAR_RESORT_GORGEOUS_REQUESTED_MON !== 0xffff; i++) {
+  for (let i = 0; i < 130 && Number(host.state.vars.VAR_RESORT_GORGEOUS_REQUESTED_MON) !== 0xffff; i++) {
     const target = host.state.player.x === 10 && host.state.player.y === 10 ? far : { x: 10, y: 10 };
     goTo(host, target.x, target.y);
   }
   assert.equal(host.state.vars.VAR_RESORT_GORGEOUS_REQUESTED_MON, 0xffff);
+});
+
+test("National Dex: depois do Hall of Fame, com 60 capturados de Kanto e One Island no mapa, o Oak liga a National Dex", async () => {
+  const { host } = serviceHost([]);
+  host.pokedex = async () => ({ seen: 70, caught: 60, nationalSeen: 72, nationalCaught: 61 });
+  host.state.flags.push("FLAG_SYS_GAME_CLEAR", "FLAG_WORLD_MAP_ONE_ISLAND");
+  await mapEntry.enterMap(host, "MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB", 6, 6, "up");
+  await startScript(host, "PalletTown_ProfessorOaksLab_EventScript_ProfOak", mapEntry);
+  for (let i = 0; i < 80 && host.state.script; i++) await resumeScript(host);
+  assert.ok(host.state.flags.includes("FLAG_SYS_NATIONAL_DEX"));
+  assert.equal(host.state.vars.VAR_MAP_SCENE_PALLET_TOWN_PROFESSOR_OAKS_LAB, 8);
+  // com a National Dex o Oak dá as duas notas: GetPokedexCount com VAR_0x8004 = 1 conta a nacional
+  await startScript(host, "PokedexRating_EventScript_RateInPerson", mapEntry);
+  for (let i = 0; i < 40 && host.state.script; i++) await resumeScript(host);
+  assert.equal(host.state.vars.VAR_0x8009, 61);
+});
+
+test("National Dex: com menos de 60 capturados o Oak só dá a nota", async () => {
+  const { host } = serviceHost([]);
+  host.pokedex = async () => ({ seen: 70, caught: 59 });
+  host.state.flags.push("FLAG_SYS_GAME_CLEAR", "FLAG_WORLD_MAP_ONE_ISLAND");
+  await mapEntry.enterMap(host, "MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB", 6, 6, "up");
+  await startScript(host, "PalletTown_ProfessorOaksLab_EventScript_ProfOak", mapEntry);
+  for (let i = 0; i < 80 && host.state.script; i++) await resumeScript(host);
+  assert.ok(!host.state.flags.includes("FLAG_SYS_NATIONAL_DEX"));
 });

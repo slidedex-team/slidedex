@@ -14,6 +14,7 @@ import { battleRenderVersionGroup } from "../battle-render/index.js";
 import { renderPartyScreen } from "../party-render/index.js";
 import { attachment, COLORS, componentEmoji, gallery, text, v2, type V2Payload } from "../ui/v2.js";
 import { bumpEvolutionCard, newReplayId, renderEvolutionClip, replayButton, storeEvolutionReplay } from "../evolution/evolutionClip.js";
+import { nationalDexEnabled } from "../pokedex/dex.js";
 
 interface PendingFlow {
   userId: string;
@@ -197,7 +198,7 @@ export async function useItemFromBag(container: Container, userId: string, item:
   const itemData = container.gameData.item(item);
   if (!itemData || !bag[itemData.name]) return card([`Você não tem **${itemData?.displayName ?? item}**.`], COLORS.error);
 
-  const result = useItem(container.gameData, owned.data, itemData.name, { moveIndex, evolution: { hour: currentHour(), nationalDex: true } });
+  const result = useItem(container.gameData, owned.data, itemData.name, { moveIndex, evolution: { hour: currentHour(), nationalDex: await nationalDexEnabled(container, userId) } });
   if (result.reason === "needs-move") return movePicker(container, userId, itemData.name, slot, owned);
   if (!result.ok) return card([FAILURES[result.reason ?? "no-effect"]], COLORS.error);
   if (result.consumed && !(await container.bag.take(userId, itemData.name, 1))) return card([`Você não tem **${itemData.displayName}**.`], COLORS.error);

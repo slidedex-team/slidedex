@@ -53,7 +53,7 @@ import { renderItemPcScreen, renderPcFieldScreen, type MultichoiceWindow } from 
 import { renderBagScreen } from "../bag-render/index.js";
 import { canHold } from "../items/heldItems.js";
 import { pokemonName } from "../pokemon/presentPokemon.js";
-import { kantoCount, pokedexFlags } from "../pokedex/dex.js";
+import { kantoCount, nationalCount, pokedexFlags } from "../pokedex/dex.js";
 
 export const PREFIX = "jg";
 
@@ -245,15 +245,23 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
       return gen3IndexToDex(data).get(index);
     },
     async pokedex() {
-      // GetPokedexCount: GetKantoPokedexCount(FLAG_GET_SEEN) e (FLAG_GET_CAUGHT)
+      // GetPokedexCount: GetKantoPokedexCount e GetNationalPokedexCount (FLAG_GET_SEEN e FLAG_GET_CAUGHT)
       const flags = await pokedexFlags(container, userId);
-      // HasAllKantoMons: os 150 sem o Mew; HasAllMons: e os 251 de Johto sem Lugia, Ho-Oh e Celebi
+      // HasAllKantoMons: os 150 sem o Mew; HasAllMons: e Johto sem Lugia, Ho-Oh e Celebi e Hoenn sem Jirachi e Deoxys
       const has = (from: number, to: number) => {
         for (let dex = from; dex <= to; dex++) if (!flags.caught.has(dex)) return false;
         return true;
       };
       const kanto = has(1, 150);
-      return { seen: kantoCount(flags.seen), caught: kantoCount(flags.caught), mew: flags.caught.has(151), kanto, all: kanto && has(152, 248) };
+      return {
+        seen: kantoCount(flags.seen),
+        caught: kantoCount(flags.caught),
+        nationalSeen: nationalCount(flags.seen),
+        nationalCaught: nationalCount(flags.caught),
+        mew: flags.caught.has(151),
+        kanto,
+        all: kanto && has(152, 248) && has(252, 384),
+      };
     },
     async money() {
       return (await container.trainers.find(userId))?.money ?? 0;
@@ -971,7 +979,7 @@ async function hallOfFameScreen(session: Session, header: string): Promise<V2Pay
   const trainer = (await container.trainers.find(session.userId)) ?? session.trainer;
   const rendered = await renderHofAnimation(
     {
-      team: team.map((mon) => ({ species: mon.species, nickname: mon.nickname, speciesName: (container.gameData.species(mon.species)?.displayName ?? "???").toUpperCase(), gender: mon.gender, level: mon.level, otId: mon.otId, ...(mon.shiny ? { shiny: true } : {}) })),
+      team: team.map((mon) => ({ species: mon.species, ...(mon.species > 151 && !state.flags.includes("FLAG_SYS_NATIONAL_DEX") ? { dexUnknown: true } : {}), nickname: mon.nickname, speciesName: (container.gameData.species(mon.species)?.displayName ?? "???").toUpperCase(), gender: mon.gender, level: mon.level, otId: mon.otId, ...(mon.shiny ? { shiny: true } : {}) })),
       player: { name: session.playerName, female: session.host.female, trainerId: trainer.trainerId, playMinutes: Math.floor(trainer.playMs / 60_000) },
     },
     { sprites: container.sprites },

@@ -56,7 +56,18 @@ export interface DexEntryMon {
 }
 
 export type DexScreen =
-  | { mode: "menu"; title: string; controls: string; items: DexMenuItem[]; cursor: number; seen: number; owned: number; labels: { seen: string; owned: string } }
+  | {
+      mode: "menu";
+      title: string;
+      controls: string;
+      items: DexMenuItem[];
+      cursor: number;
+      seen: number;
+      owned: number;
+      /** Com a National Dex o contador mostra Kanto e Nacional (DexScreen_InitGfxForTopMenu). */
+      national?: { seen: number; owned: number };
+      labels: { seen: string; owned: string; kanto?: string; national?: string };
+    }
   | { mode: "list"; title: string; controls: string; rows: DexListRow[]; cursor: number }
   | { mode: "habitat"; title: string; pageLabel: string; controls: string; mons: DexHabitatMon[]; cursor: number; previous: boolean; next: boolean }
   | { mode: "entry"; controls: string; mon: DexEntryMon; labels: { height: string; weight: string } };
@@ -155,10 +166,26 @@ export async function composeDexScreen(screen: DexScreen): Promise<RgbaImage> {
     if (top > 0) arrow("up", 200, 19);
     if (top + DEX_ROWS < screen.items.length) arrow("down", 200, 141);
     // sWindowTemplate_DexCounts (9x9 em 21,2): "Vistos:" e "Capturados:" com os números em vermelho
-    print(screen.labels.seen, 168, 16 + 9, "normal-copy-1");
-    print(String(screen.seen).padStart(3, " "), 168 + 32, 16 + 21, "normal-copy-1", red);
-    print(screen.labels.owned, 168, 16 + 37, "normal-copy-1");
-    print(String(screen.owned).padStart(3, " "), 168 + 32, 16 + 49, "normal-copy-1", red);
+    if (screen.national) {
+      // a versão da National Dex: fonte pequena, "Vistos:" e "Pegos:" com uma linha de Kanto e outra Nacional
+      const lines: [string, number, number][] = [
+        [screen.labels.kanto ?? "KANTO", screen.seen, 13],
+        [screen.labels.national ?? "NATIONAL", screen.national.seen, 24],
+        [screen.labels.kanto ?? "KANTO", screen.owned, 48],
+        [screen.labels.national ?? "NATIONAL", screen.national.owned, 59],
+      ];
+      print(screen.labels.seen, 168, 16 + 2, "small");
+      print(screen.labels.owned, 168, 16 + 37, "small");
+      for (const [label, count, y] of lines) {
+        print(label, 168 + 8, 16 + y, "small");
+        print(String(count).padStart(3, " "), 168 + 52, 16 + y, "small", red);
+      }
+    } else {
+      print(screen.labels.seen, 168, 16 + 9, "normal-copy-1");
+      print(String(screen.seen).padStart(3, " "), 168 + 32, 16 + 21, "normal-copy-1", red);
+      print(screen.labels.owned, 168, 16 + 37, "normal-copy-1");
+      print(String(screen.owned).padStart(3, " "), 168 + 32, 16 + 49, "normal-copy-1", red);
+    }
     const icon = screen.items[screen.cursor]?.icon;
     if (icon) blit(target, await image(DIR + "cat-" + icon + ".png"), 168, 88);
   }

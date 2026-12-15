@@ -19,7 +19,7 @@ import { DecompSource } from "../decomp/source.js";
  * - arrows.png: as setas vermelhas de rolagem (red_arrow_other.png, quadro 0 = esquerda e 4 = cima);
  * - outline.png: os 8 tiles do cursor vermelho em volta da plaquinha (selector_outline.png);
  * - keypad-*.png: os botões da barra de baixo (keypad_icons.png na paleta 15 da janela);
- * - footprints.png: as pegadas 16x16 (gMonFootprintTable, 1bpp na cor 1) uma embaixo da outra pelo número nacional;
+ * - footprints.png: as pegadas 16x16 (gMonFootprintTable, 1bpp na cor 1) uma embaixo da outra pelo número nacional (1 a 386);
  * - colors.json: as paletas 0 (texto das janelas) e 15 (barras de cima e de baixo).
  * E em data/generated/pokedex.json (número nacional): gPokedexOrder_Type (pokedex_orders.h) e as páginas de cada
  * habitat (gDexCategories de pokedex_categories.h, até 4 por página).
@@ -35,7 +35,7 @@ const KEYPAD: Record<string, { tile: number; width: number }> = {
   updown: { tile: 0x20, width: 8 },
   leftright: { tile: 0x21, width: 8 },
 };
-const KANTO_DEX_COUNT = 151;
+const NATIONAL_DEX_COUNT = 386;
 const rgb5 = (r: number, g: number, b: number): Rgb => [r << 3, g << 3, b << 3];
 
 export async function scrapePokedexAssets(): Promise<number> {
@@ -115,25 +115,32 @@ export async function scrapePokedexAssets(): Promise<number> {
     await write(`keypad-${name}.png`, renderSprite(keypad, banks[15], { x: (key.tile % 16) * 8, y: Math.floor(key.tile / 16) * 8, width: key.width, height: 12 }));
   }
 
-  // pegadas: [SPECIES_X] = gMonFootprint_X (footprint_table.h) -> INCBIN do footprint.1bpp (data/graphics/pokemon.h)
-  const table = await source.read("src/data/pokemon_graphics/footprint_table.h");
-  const incbins = await source.read("src/data/graphics/pokemon.h");
-  const files = new Map([...incbins.matchAll(/(gMonFootprint_\w+)\[\]\s*=\s*INCBIN_U8\("([^"]+)\.1bpp"\)/g)].map((m) => [m[1]!, m[2]! + ".png"]));
-  const order = [...table.matchAll(/\[SPECIES_(\w+)\]\s*=\s*(gMonFootprint_\w+)/g)].filter((m) => m[1] !== "NONE").slice(0, KANTO_DEX_COUNT);
-  const sheet = new Uint8Array(16 * 16 * KANTO_DEX_COUNT * 4);
-  for (const [i, match] of order.entries()) {
-    const file = files.get(match[2]!);
-    if (!file) throw new Error(`Pegada sem arquivo: ${match[2]}`);
-    const foot = await png(file);
-    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (foot.indices[y * foot.width + x]) sheet.set([...banks[0]![1]!, 255], ((i * 16 + y) * 16 + x) * 4);
-  }
-  await write("footprints.png", { width: 16, height: 16 * KANTO_DEX_COUNT, data: sheet });
-
-  await writeFileAtomic(path.join(OUT, "colors.json"), JSON.stringify({ window: banks[0], bar: banks[15] }) + "\n");
-
   const species = JSON.parse(await readFile(path.join(paths.gen3Data, "species.json"), "utf8")) as { dex: number; name: string }[];
   const dexOf = new Map(species.map((entry) => [entry.name, entry.dex]));
   const toDex = (constant: string) => dexOf.get(constant.toLowerCase().replace(/_/g, "-"));
+
+  // pegadas: [SPECIES_X] = gMonFootprint_X (footprint_table.h) -> INCBIN do footprint.1bpp (data/graphics/pokemon.h);
+  // a ordem interna de Hoenn não é a nacional, então cada uma vai para a linha do seu número nacional
+  const table = await source.read("src/data/pokemon_graphics/footprint_table.h");
+  const incbins = await source.read("src/data/graphics/pokemon.h");
+  const files = new Map([...incbins.matchAll(/(gMonFootprint_\w+)\[\]\s*=\s*INCBIN_U8\("([^"]+)\.1bpp"\)/g)].map((m) => [m[1]!, m[2]! + ".png"]));
+  const order = [...table.matchAll(/\[SPECIES_(\w+)\]\s*=\s*(gMonFootprint_\w+)/g)].flatMap((m) => {
+    const dex = toDex(m[1]!);
+    return dex && dex <= NATIONAL_DEX_COUNT ? [{ dex, footprint: m[2]! }] : [];
+  });
+  if (new Set(order.map((entry) => entry.dex)).size !== NATIONAL_DEX_COUNT) throw new Error(`Pegadas: ${order.length} de ${NATIONAL_DEX_COUNT}`);
+  const sheet = new Uint8Array(16 * 16 * NATIONAL_DEX_COUNT * 4);
+  for (const { dex, footprint } of order) {
+    const i = dex - 1;
+    const file = files.get(footprint);
+    if (!file) throw new Error(`Pegada sem arquivo: ${footprint}`);
+    const foot = await png(file);
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (foot.indices[y * foot.width + x]) sheet.set([...banks[0]![1]!, 255], ((i * 16 + y) * 16 + x) * 4);
+  }
+  await write("footprints.png", { width: 16, height: 16 * NATIONAL_DEX_COUNT, data: sheet });
+
+  await writeFileAtomic(path.join(OUT, "colors.json"), JSON.stringify({ window: banks[0], bar: banks[15] }) + "\n");
+
   const orders = await source.read("src/data/pokemon/pokedex_orders.h");
   const typeBlock = orders.slice(orders.indexOf("gPokedexOrder_Type[]"));
   const typeOrder = [...typeBlock.slice(0, typeBlock.indexOf("};")).matchAll(/SPECIES_(\w+)/g)].map((m) => toDex(m[1]!)).filter((dex): dex is number => dex !== undefined);

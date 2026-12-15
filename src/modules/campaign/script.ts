@@ -28,7 +28,8 @@ export interface ScriptHost {
   createMon?(dex: number, level: number): PokemonInstance | undefined;
   heal(): Promise<void>;
   /** Kanto vistos e capturados; mew: o Mew capturado; kanto: HasAllKantoMons; all: HasAllMons. */
-  pokedex(): Promise<{ seen: number; caught: number; mew?: boolean; kanto?: boolean; all?: boolean }>;
+  /** Contagem de Kanto (seen, caught) e nacional (nationalSeen, nationalCaught), Mew, HasAllKantoMons e HasAllMons. */
+  pokedex(): Promise<{ seen: number; caught: number; nationalSeen?: number; nationalCaught?: number; mew?: boolean; kanto?: boolean; all?: boolean }>;
   /** Números nacionais já vistos (GetSetPokedexFlag FLAG_GET_SEEN). */
   seenSpecies?(): Promise<Set<number>>;
   /** Número nacional do índice interno da Gen 3 (SPECIES_*); os 25 "?" depois do Celebi não têm. */
@@ -1521,10 +1522,12 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       // a demonstração de captura do velhinho: a cena da batalha aparece antes de ele dar a Teachy TV
       return collectText ? pause(host, run, { kind: "cutscene", scene: "old-man-catch" }) : "next";
     case "GetPokedexCount": {
+      // prof_pc.c: VAR_0x8004 = 0 conta Kanto, senão a nacional; o resultado diz se a National Dex está ligada
       const dex = await host.pokedex();
-      state.vars.VAR_0x8005 = dex.seen;
-      state.vars.VAR_0x8006 = dex.caught;
-      result(0);
+      const kanto = Number(getVar(state, "VAR_0x8004")) === 0;
+      state.vars.VAR_0x8005 = kanto ? dex.seen : (dex.nationalSeen ?? dex.seen);
+      state.vars.VAR_0x8006 = kanto ? dex.caught : (dex.nationalCaught ?? dex.caught);
+      result(hasFlag(state, "FLAG_SYS_NATIONAL_DEX") ? 1 : 0);
       return "next";
     }
     case "GetProfOaksRatingMessage": {

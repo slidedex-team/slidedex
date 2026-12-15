@@ -1,10 +1,9 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, StringSelectMenuBuilder, type MessageActionRowComponentBuilder } from "discord.js";
 import type { Container } from "../../core/container.js";
 import { customId } from "../../core/interactions/types.js";
-import type { PokedexFlags } from "../../db/repositories/PokedexRepository.js";
 import { DEX_ROWS, dexListTop, renderDexScreen, type DexMenuItem, type DexScreen } from "../pokedex-render/index.js";
 import { attachment, COLORS, gallery, text, v2, type V2Payload } from "../ui/v2.js";
-import { DEX_ORDERS, dexCategory, dexData, dexName, formatHeight, formatWeight, habitatPages, kantoCount, KANTO_DEX_COUNT, orderedRows, pokedexFlags, type DexOrder, type DexRow } from "./dex.js";
+import { DEX_ORDERS, dexCategory, dexData, dexLimit, dexName, formatHeight, formatWeight, habitatPages, kantoCount, KANTO_DEX_COUNT, nationalCount, NATIONAL_DEX_COUNT, orderedRows, pokedexFlags, type DexFlags, type DexOrder, type DexRow } from "./dex.js";
 
 export const DEX_PREFIX = "dex";
 
@@ -34,6 +33,7 @@ const ORDER_LABELS: Record<DexOrder, { menu: string; icon: string }> = {
   type: { menu: "ORDEM POR TIPO", icon: "type" },
   lightest: { menu: "MAIS LEVES", icon: "lightest" },
   smallest: { menu: "MENORES", icon: "smallest" },
+  national: { menu: "NUMÉRICA: NACIONAL", icon: "numerical" },
 };
 
 export const DEX_TEXT = {
@@ -41,6 +41,9 @@ export const DEX_TEXT = {
   list: "LISTA DE POKéMON",
   seen: "Vistos:",
   owned: "Pegos:",
+  kanto: "KANTO",
+  national: "NACIONAL",
+  numericalKanto: "NUMÉRICA: KANTO",
   height: "ALT.",
   weight: "PESO",
   page: (page: number, pages: number) => "PÁG. " + page + "/" + pages,
@@ -52,8 +55,8 @@ export const DEX_TEXT = {
   },
 } as const;
 
-/** sListMenuItems_KantoDexModeSelect: cabeçalhos em vermelho, habitats sem nada visto apagados. */
-export function dexMenu(flags: PokedexFlags): MenuEntry[] {
+/** sListMenuItems_KantoDexModeSelect (ou NatDexModeSelect, com as duas ordens numéricas): cabeçalhos em vermelho, habitats sem nada visto apagados. */
+export function dexMenu(flags: DexFlags): MenuEntry[] {
   const habitats = dexData().habitats.map((habitat, index): MenuEntry => {
     const label = HABITAT_LABELS[habitat.key]?.menu ?? habitat.key;
     return { label, icon: habitat.key, locked: habitatPages(index, flags).length === 0, action: { kind: "habitat", habitat: index } };
@@ -61,7 +64,7 @@ export function dexMenu(flags: PokedexFlags): MenuEntry[] {
   const order = (key: DexOrder): MenuEntry => ({ label: ORDER_LABELS[key].menu, icon: ORDER_LABELS[key].icon, action: { kind: "order", order: key } });
   return [
     { label: "LISTA DE POKéMON", header: true },
-    order("numerical"),
+    ...(flags.national ? [{ ...order("numerical"), label: DEX_TEXT.numericalKanto }, order("national")] : [order("numerical")]),
     { label: "HABITATS DOS POKéMON", header: true },
     ...habitats,
     { label: "BUSCA", header: true },
@@ -138,14 +141,14 @@ function picPath(container: Container, dex: number): string | undefined {
 }
 
 /** A sequência de Pokémon da página de origem: os vistos da lista ou os de todas as páginas do habitat. */
-function sequence(container: Container, flags: PokedexFlags, from: DexBack | null): number[] {
-  if (!from) return Array.from({ length: KANTO_DEX_COUNT }, (_, i) => i + 1).filter((dex) => flags.seen.has(dex));
+function sequence(container: Container, flags: DexFlags, from: DexBack | null): number[] {
+  if (!from) return Array.from({ length: dexLimit(flags) }, (_, i) => i + 1).filter((dex) => flags.seen.has(dex));
   if (from.screen === "list") return orderedRows(from.order, flags, (dex) => container.gameData.species(dex)).filter((entry) => entry.seen).map((entry) => entry.dex);
   return habitatPages(from.habitat, flags).flatMap((page) => page.mons);
 }
 
 /** Volta para a lista ou o habitat com o cursor no Pokémon que estava aberto. */
-function backTo(container: Container, flags: PokedexFlags, from: DexBack, dex: number): DexBack {
+function backTo(container: Container, flags: DexFlags, from: DexBack, dex: number): DexBack {
   if (from.screen === "list") {
     const rows = orderedRows(from.order, flags, (n) => container.gameData.species(n));
     const at = rows.findIndex((entry) => entry.dex === dex);
@@ -161,7 +164,9 @@ export async function pokedexCard(container: Container, userId: string, ownerNam
   const seen = kantoCount(flags.seen);
   const owned = kantoCount(flags.caught);
   const card = new ContainerBuilder().setAccentColor(COLORS.brand);
-  card.addTextDisplayComponents(text("### 📕 Pokédex de " + ownerName, "-# Vistos: **" + seen + "** · Capturados: **" + owned + "** de " + KANTO_DEX_COUNT));
+  const national = flags.national ? { seen: nationalCount(flags.seen), owned: nationalCount(flags.caught) } : undefined;
+  const counts = "-# Vistos: **" + seen + "** · Capturados: **" + owned + "** de " + KANTO_DEX_COUNT + (national ? " · Nacional: **" + national.seen + "** vistos, **" + national.owned + "** de " + NATIONAL_DEX_COUNT : "");
+  card.addTextDisplayComponents(text("### 📕 Pokédex de " + ownerName, counts));
   if (view.screen === "closed") {
     card.addTextDisplayComponents(text("Pokédex fechada."));
     return v2(card);
@@ -175,7 +180,7 @@ export async function pokedexCard(container: Container, userId: string, ownerNam
     const items = dexMenu(flags);
     const cursor = Math.max(1, Math.min(items.length - 1, items[view.cursor]?.header ? menuStep(items, view.cursor, 1) : view.cursor));
     const chosen = items[cursor]!;
-    screen = { mode: "menu", title: DEX_TEXT.title, controls: DEX_TEXT.controls.menu, items, cursor, seen, owned, labels: { seen: DEX_TEXT.seen, owned: DEX_TEXT.owned } };
+    screen = { mode: "menu", title: DEX_TEXT.title, controls: DEX_TEXT.controls.menu, items, cursor, seen, owned, labels: { seen: DEX_TEXT.seen, owned: DEX_TEXT.owned, kanto: DEX_TEXT.kanto, national: DEX_TEXT.national }, ...(national ? { national } : {}) };
     const open = openAction(container, flags, chosen.action);
     const options = items.flatMap((item, index) => (item.action && item.action.kind !== "close" && !item.locked && openAction(container, flags, item.action) ? [{ label: item.label, value: String(index), default: index === cursor }] : []));
     if (options.length) rowsOf.push(row(select(userId, "menu", "Escolha um modo ou habitat", options)));
@@ -191,7 +196,8 @@ export async function pokedexCard(container: Container, userId: string, ownerNam
     const rows = orderedRows(view.order, flags, species);
     const cursor = Math.max(0, Math.min(rows.length - 1, view.cursor));
     const top = dexListTop(cursor, rows.length);
-    const title = view.order === "numerical" ? DEX_TEXT.list : ORDER_LABELS[view.order].menu;
+    const numeric = view.order === "numerical" || view.order === "national";
+    const title = numeric ? DEX_TEXT.list : ORDER_LABELS[view.order].menu;
     screen = {
       mode: "list",
       title,
@@ -204,9 +210,11 @@ export async function pokedexCard(container: Container, userId: string, ownerNam
     if (visible.length) rowsOf.push(row(select(userId, "row:" + DEX_ORDERS.indexOf(view.order), "Abrir um Pokémon desta página", visible.map((entry) => ({ label: "Nº " + String(entry.dex).padStart(3, "0") + " " + (species(entry.dex)?.displayName ?? ""), value: String(entry.dex), description: entry.caught ? "Capturado" : "Visto" })))));
     if (rows.length > DEX_ROWS) {
       const pages = [];
-      for (let start = 0; start < rows.length; start += DEX_ROWS) pages.push(start);
-      const label = (entry: DexRow) => (view.order === "numerical" ? String(entry.dex).padStart(3, "0") : (species(entry.dex)?.displayName ?? ""));
-      rowsOf.push(row(select(userId, "page:" + DEX_ORDERS.indexOf(view.order), "Pular para…", pages.slice(0, 25).map((start) => ({ label: label(rows[start]!) + " a " + label(rows[Math.min(rows.length, start + DEX_ROWS) - 1]!), value: String(start), default: cursor >= start && cursor < start + DEX_ROWS })))));
+      // o select aceita 25 opções: na lista nacional cada opção pula mais de uma página
+      const step = DEX_ROWS * Math.ceil(rows.length / (DEX_ROWS * 25));
+      for (let start = 0; start < rows.length; start += step) pages.push(start);
+      const label = (entry: DexRow) => (numeric ? String(entry.dex).padStart(3, "0") : (species(entry.dex)?.displayName ?? ""));
+      rowsOf.push(row(select(userId, "page:" + DEX_ORDERS.indexOf(view.order), "Pular para…", pages.slice(0, 25).map((start) => ({ label: label(rows[start]!) + " a " + label(rows[Math.min(rows.length, start + step) - 1]!), value: String(start), default: cursor >= start && cursor < start + step })))));
     }
     const current = rows[cursor];
     rowsOf.push(
@@ -275,7 +283,7 @@ export async function pokedexCard(container: Container, userId: string, ownerNam
       row(
         button(userId, "▲", at > 0 ? go(at - 1) : ["noop"], ButtonStyle.Secondary, at <= 0),
         button(userId, "▼", at >= 0 && at < list.length - 1 ? go(at + 1) : ["noop"], ButtonStyle.Secondary, at < 0 || at >= list.length - 1),
-        button(userId, "Voltar", view.from ? backTo(container, flags, view.from, dex) : { screen: "list", order: "numerical", cursor: dex - 1 }, ButtonStyle.Secondary, false, "↩️"),
+        button(userId, "Voltar", view.from ? backTo(container, flags, view.from, dex) : { screen: "list", order: dex > KANTO_DEX_COUNT ? "national" : "numerical", cursor: dex - 1 }, ButtonStyle.Secondary, false, "↩️"),
       ),
     );
     const mine = (await container.pokemon.page(userId, 0, 1000)).items.filter((entry) => entry.data.species === dex);
@@ -308,14 +316,14 @@ function uniqueIds(rows: ActionRowBuilder<MessageActionRowComponentBuilder>[]): 
 }
 
 /** O que o OK do índice abre (nada se a lista ou o habitat estiver vazio). */
-function openAction(container: Container, flags: PokedexFlags, action: MenuAction | undefined): DexView | undefined {
+function openAction(container: Container, flags: DexFlags, action: MenuAction | undefined): DexView | undefined {
   if (!action || action.kind === "close") return undefined;
   if (action.kind === "order") return orderedRows(action.order, flags, (dex) => container.gameData.species(dex)).length ? { screen: "list", order: action.order, cursor: 0 } : undefined;
   const page = habitatPages(action.habitat, flags)[0];
   return page ? { screen: "habitat", habitat: action.habitat, page: page.index, slot: 0 } : undefined;
 }
 
-function menuIndex(flags: PokedexFlags, action: MenuAction): number {
+function menuIndex(flags: DexFlags, action: MenuAction): number {
   const items = dexMenu(flags);
   const at = items.findIndex((item) => item.action?.kind === action.kind && (action.kind === "order" ? item.action.kind === "order" && item.action.order === action.order : action.kind === "habitat" && item.action?.kind === "habitat" && item.action.habitat === action.habitat));
   return at >= 0 ? at : 1;
