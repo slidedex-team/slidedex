@@ -26,7 +26,14 @@ function sameFile(url: string, name: string): boolean {
   return url === "attachment://" + name || new URL(url, "https://x").pathname.endsWith("/" + name);
 }
 
-const HOURGLASS = '<path d="M5 2h14M5 22h14" stroke-width="2.4"/><path d="M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4a2 2 0 0 0 .6-1.4V2M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22"/><path d="M8.6 19.2 12 15.6l3.4 3.6v1.4H8.6z" fill="#fff" stroke="none"/><path d="M9.4 6.4h5.2L12 9.2z" fill="#fff" stroke="none"/>';
+/** A ampulheta do modelo enviado pelo dono do bot (caixa de 106 x 145): barras, paredes que quase se tocam e a areia. */
+const HOURGLASS_W = 106;
+const HOURGLASS_H = 145;
+const HOURGLASS =
+  '<rect x="0" y="1" width="106" height="9" rx="4.5"/><rect x="0" y="135" width="106" height="9" rx="4.5"/>' +
+  '<g fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">' +
+  '<path d="M14.5 10V38C14.5 52 42.5 60 42.5 72C42.5 84 14.5 92 14.5 106V135"/><path d="M91.5 10V38C91.5 52 63.5 60 63.5 72C63.5 84 91.5 92 91.5 106V135"/></g>' +
+  '<g stroke="#fff" stroke-width="3" stroke-linejoin="round"><path d="M30.5 31.5H75.5V37.5L53 57L30.5 37.5Z"/><path d="M53 92.5C57 92.5 75.5 105 75.5 112V125.5H30.5V112C30.5 105 49 92.5 53 92.5Z"/></g>';
 
 /** A imagem escurecida com um círculo e a ampulheta no meio (o último quadro, se for GIF). */
 export async function busyImage(source: Buffer): Promise<Buffer> {
@@ -34,12 +41,13 @@ export async function busyImage(source: Buffer): Promise<Buffer> {
   const frame = sharp(source, { page: Math.max(0, (meta.pages ?? 1) - 1) });
   const { width = 1, height = 1 } = await frame.metadata();
   const radius = Math.max(16, Math.round(Math.min(width, height) * 0.14));
-  const icon = radius * 1.05;
+  const iconH = radius * 1.05;
+  const scale = iconH / HOURGLASS_H;
   const svg =
     '<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + height + '">' +
     '<rect width="100%" height="100%" fill="#000" fill-opacity="0.55"/>' +
     '<circle cx="' + width / 2 + '" cy="' + height / 2 + '" r="' + radius + '" fill="#141414" fill-opacity="0.92"/>' +
-    '<g transform="translate(' + (width / 2 - icon / 2) + " " + (height / 2 - icon / 2) + ") scale(" + icon / 24 + ')" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + HOURGLASS + "</g></svg>";
+    '<g transform="translate(' + (width / 2 - (HOURGLASS_W * scale) / 2) + " " + (height / 2 - iconH / 2) + ") scale(" + scale + ')" fill="#fff">' + HOURGLASS + "</g></svg>";
   return frame.composite([{ input: Buffer.from(svg) }]).png().toBuffer();
 }
 
