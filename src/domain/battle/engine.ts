@@ -89,11 +89,12 @@ export class WildBattle {
   }
 
   private runTurn(core: BattleCore, queued: QueuedAction): void {
-    const foe = chooseWildMove(core);
-    const foeAction: QueuedAction = { side: "foe", kind: "move", slot: foe.slot, move: foe.move.name };
+    // AI_Roaming: o cão lendário escolhe fugir (B_ACTION_RUN), que entra na ordem como um golpe de prioridade 0
+    const foe = this.state.roamer && roamingFlees(core) ? null : chooseWildMove(core);
+    const foeAction: QueuedAction = foe ? { side: "foe", kind: "move", slot: foe.slot, move: foe.move.name } : { side: "foe", kind: "run" };
     const priorities = {
       player: queued.kind === "move" ? requireMove(this.data, queued.move).priority : 0,
-      foe: foe.move.priority,
+      foe: foe ? foe.move.priority : 0,
     };
     let order: QueuedAction[] = [queued, foeAction];
     if (queued.kind === "move" && whoStrikesFirst(core, this.state.randomTurnNumber, priorities) !== 0) order = [foeAction, queued];
@@ -444,7 +445,8 @@ export class WildBattle {
         this.useItem(core, action);
         return;
       case "run":
-        this.tryRun(core);
+        if (action.side === "foe") this.foeRun(core);
+        else this.tryRun(core);
         return;
     }
   }
@@ -578,12 +580,33 @@ export class WildBattle {
     if (success) state.outcome = { type: "fled" };
   }
 
+  /** HandleAction_Run do lado do oponente: preso (Wrap, Mean Look) ele não sai; senão B_OUTCOME_MON_FLED. */
+  private foeRun(core: BattleCore): void {
+    const volatile = this.state.volatile.foe;
+    if (volatile.wrap || volatile.trappedBy) {
+      core.message("attacker-cant-escape", { side: "foe" });
+      return;
+    }
+    core.message("foe-fled", { side: "foe" });
+    this.state.outcome = { type: "foe-fled" };
+  }
+
   private endTurn(core: BattleCore): void {
     const progress = this.state.progress!;
     const priorities = { player: progress.priorities.player ?? 0, foe: progress.priorities.foe ?? 0 };
     const order: Side[] = whoStrikesFirst(core, this.state.randomTurnNumber, priorities) ? ["foe", "player"] : ["player", "foe"];
     runEndTurn(core, order);
   }
+}
+
+/** AI_Roaming: foge, a não ser que esteja preso, o jogador tenha Shadow Tag ou Arena Trap (e ele não levite). */
+function roamingFlees(core: BattleCore): boolean {
+  const foe = core.combatant("foe");
+  const player = core.combatant("player");
+  if (foe.volatile.wrap || foe.volatile.trappedBy) return false;
+  if (player.ability === "shadow-tag") return false;
+  if (foe.ability === "levitate") return true;
+  return player.ability !== "arena-trap";
 }
 
 /** BattleStartClearSetData: safariCatchFactor e safariEscapeFactor saem da espécie (catchRate e safariZoneFleeRate * 100 / 1275). */
@@ -622,6 +645,7 @@ function createState(data: BattleDataSource, input: WildBattleInput): BattleStat
     wildAlreadyCaught: input.alreadyCaught(wild.species),
     ...(input.ghost ? { ghost: input.ghost } : {}),
     ...(input.safari ? { safari: safariState(data, wild, input) } : {}),
+    ...(input.roamer ? { roamer: true as const } : {}),
     party,
     active,
     wild,

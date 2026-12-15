@@ -147,6 +147,8 @@ export interface BattleState extends FieldState {
   ghost?: Ghost;
   /** BATTLE_TYPE_SAFARI: gNumSafariBalls e os contadores do gBattleStruct (safariCatchFactor, safariEscapeFactor, pedra e isca) */
   safari?: SafariState;
+  /** BATTLE_TYPE_ROAMER: o cão lendário (AI_SCRIPT_ROAMING) tenta fugir todo turno. */
+  roamer?: true;
   party: PokemonInstance[];
   active: number;
   wild: PokemonInstance;

@@ -33,6 +33,7 @@ import {
 import { DIR_VALUES, type Arrival, type CampaignState, type Facing, type Speaker } from "./state.js";
 import type { FieldMon, FieldParty } from "./script.js";
 import { vsSeekerStep } from "./vsSeeker.js";
+import { roamerOnMapChange, tryRoamerEncounter } from "./roamer.js";
 import { caveLadder, cellAt, cellBehavior, cellCollision, cellElevation, cellEncounter, isOutdoors, isSurfable, liveCell, mapLabel, type EncounterTable, type World, type WorldMap } from "./world.js";
 import type { FieldAbilities, Rod } from "./state.js";
 
@@ -92,11 +93,12 @@ export function spottedBy(host: { world: World; state: CampaignState }, usable =
 }
 
 export const mapEntry: MapEntry = {
-  async enterMap(host, mapId, x, y, facing) {
+  async enterMap(host, mapId, x, y, facing, connection) {
     const { state, world } = host;
     const map = world.maps[mapId];
     if (!map) return;
     state.map = mapId;
+    roamerOnMapChange(state, connection === true, host.rng ?? cryptoRng);
     for (const name of Object.keys(state.vars)) if (/^VAR_TEMP_/.test(name)) delete state.vars[name];
     // ClearTempFieldEventData: Strength e Flash valem só no mapa em que foram usados
     state.flags = state.flags.filter((flag) => !/^FLAG_TEMP_/.test(flag) && flag !== "FLAG_SYS_USE_STRENGTH" && flag !== "FLAG_SYS_FLASH_ACTIVE");
@@ -928,9 +930,12 @@ export function fishBite(map: WorldMap, rod: Rod, rng: Rng): { species: string; 
 }
 
 /** SweetScentWildEncounter: no mato (ou na água, surfando) o encontro vem na hora, sem a chance do passo. */
-export function sweetScentEncounter(map: WorldMap, state: CampaignState, rng: Rng): { species: string; level: number } | null {
+export function sweetScentEncounter(map: WorldMap, state: CampaignState, rng: Rng): WildRoll | null {
   const cell = cellAt(map, state.player.x, state.player.y);
   if (cell === undefined) return null;
+  // SweetScentWildEncounter: no mato ou na água o cão lendário vem antes da tabela
+  const kind = cellEncounter(cell);
+  if ((kind === 1 || kind === 2) && tryRoamerEncounter(state, rng)) return { species: "", level: state.roamer!.pokemon.level, roamer: true };
   if (state.surfing && cellEncounter(cell) === 2 && map.encounters?.water) return rollSlot(map.encounters.water, WATER_SLOTS, 0, rng);
   if (!state.surfing && cellEncounter(cell) === 1 && map.encounters?.land) return rollSlot(map.encounters.land, LAND_SLOTS, 0, rng);
   return null;
@@ -957,7 +962,14 @@ function abilityMod(mods?: EncounterMods): 0 | 1 | 2 {
  * wild_encounter.c: cooldown de passos (HandleWildEncounterCooldown), dado global de 60% ao trocar de bloco
  * e chance da rota (DoWildEncounterRateTest, ×16 de 1600), com Bicycle, Cleanse Tag, Stench/Illuminate e Repel.
  */
-export function encounterStep(map: WorldMap, cell: number, state: CampaignState, rng: Rng, mods?: EncounterMods): { species: string; level: number } | null {
+/** Um encontro sorteado: a espécie da tabela, ou o cão lendário (roamer). */
+export interface WildRoll {
+  species: string;
+  level: number;
+  roamer?: boolean;
+}
+
+export function encounterStep(map: WorldMap, cell: number, state: CampaignState, rng: Rng, mods?: EncounterMods): WildRoll | null {
   const behavior = cellBehavior(cell);
   const random = (n: number) => randomCall(rng) % n;
   // surfando valem os encontros da água (blocos com tipo de encontro 2), andando os do mato
@@ -1008,6 +1020,14 @@ export function encounterStep(map: WorldMap, cell: number, state: CampaignState,
   if (ability === 1) rate = Math.floor(rate / 2);
   else if (ability === 2) rate *= 2;
   if (random(1600) >= Math.min(1600, rate)) return missed();
+  // StandardWildEncounter: passou na taxa, o cão lendário tem 1 em 4 se estiver neste mapa (e o Repel também vale para ele)
+  if (tryRoamerEncounter(state, rng)) {
+    const level = state.roamer!.pokemon.level;
+    if (repel && mods?.repelLevel !== undefined && level < mods.repelLevel) return null;
+    counters.buff = 0;
+    counters.steps = 0;
+    return { species: "", level, roamer: true };
+  }
   const roll = random(100);
   const slots = surfing ? WATER_SLOTS : LAND_SLOTS;
   const slot = land.mons[slots.findIndex((limit) => roll < limit)] ?? land.mons[0]!;
@@ -1175,8 +1195,8 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
       const repelLevel = field?.mons.find((mon) => mon.hp > 0)?.level;
       const wild = encounterStep(map, cell, state, rng, { ...(field?.lead ? { lead: field.lead } : {}), ...(repelLevel !== undefined ? { repelLevel } : {}), biking: biking(map, state) });
       if (wild) {
-        const species = host.speciesDex(wild.species);
-        if (species) return { steps, arrival: { kind: "encounter", species, level: wild.level }, label: route.destination.label };
+        const species = wild.roamer ? state.roamer?.pokemon.species : host.speciesDex(wild.species);
+        if (species) return { steps, arrival: { kind: "encounter", species, level: wild.level, ...(wild.roamer ? { roamer: true } : {}) }, label: route.destination.label };
       }
     }
   }
@@ -1185,7 +1205,7 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
 }
 
 /** Chegou: fala com quem estava indo, entra na porta, troca de mapa ou começa a cena do gatilho. */
-export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ encounter?: { species: number; level: number }; soon?: string }> {
+export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ encounter?: { species: number; level: number; roamer?: boolean }; soon?: string }> {
   const { state, world } = host;
   const map = currentMap(host);
   state.vars.VAR_FACING = DIR_VALUES[state.player.facing];
@@ -1193,7 +1213,7 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
     case "none":
       break;
     case "encounter":
-      return { encounter: { species: arrival.species, level: arrival.level } };
+      return { encounter: { species: arrival.species, level: arrival.level, ...(arrival.roamer ? { roamer: true } : {}) } };
     case "script":
       await startScript(host, arrival.label, mapEntry);
       break;
@@ -1334,7 +1354,7 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
     }
     case "connection":
       if (!world.maps[arrival.map]) return { soon: mapLabel(arrival.map) };
-      await mapEntry.enterMap(host, arrival.map, arrival.x, arrival.y, arrival.facing);
+      await mapEntry.enterMap(host, arrival.map, arrival.x, arrival.y, arrival.facing, true);
       break;
   }
   await settle(host);

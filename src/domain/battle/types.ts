@@ -43,6 +43,8 @@ export interface WildBattleInput {
   ghost?: Ghost;
   /** BATTLE_TYPE_SAFARI: sem Pokémon em campo, só Safari Balls (gNumSafariBalls), isca, pedra e fugir */
   safari?: { balls: number };
+  /** BATTLE_TYPE_ROAMER: Raikou, Entei ou Suicune, que foge sempre que pode */
+  roamer?: boolean;
 }
 
 export type Ghost = "hidden" | "unveiled";

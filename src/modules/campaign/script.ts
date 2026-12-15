@@ -1,7 +1,8 @@
 import type { CampaignState, HallOfFameTeam, Facing, FieldAbilities, Position, ScriptPause, ScriptRun, SceneFrame, Speaker } from "./state.js";
 import { DIR_VALUES } from "./state.js";
-import type { Rng } from "../../domain/pokemon/types.js";
-import { randomCall } from "../../domain/pokemon/rng.js";
+import type { PokemonInstance, Rng } from "../../domain/pokemon/types.js";
+import { cryptoRng, randomCall } from "../../domain/pokemon/rng.js";
+import { initRoamer, ROAMER_LEVEL, roamerSpeciesName } from "./roamer.js";
 import { cellElevation, isOutdoors, liveCell, type World, type WorldMap, type WorldObject } from "./world.js";
 import { hasRematches, rematchTrainer, wantsRematch } from "./vsSeeker.js";
 import { addCoins, MAX_COINS, newSlotMachine, randomMachineId } from "./slots.js";
@@ -23,6 +24,8 @@ export interface ScriptHost {
   removeItem(constant: string, quantity: number): Promise<boolean>;
   hasItem(constant: string, quantity: number): Promise<boolean>;
   giveMon(dex: number, level: number): Promise<number | undefined>;
+  /** CreateMon com o ID do jogador, sem ir para a equipe (o cão lendário do InitRoamer). */
+  createMon?(dex: number, level: number): PokemonInstance | undefined;
   heal(): Promise<void>;
   /** Kanto vistos e capturados; mew: o Mew capturado; kanto: HasAllKantoMons; all: HasAllMons. */
   pokedex(): Promise<{ seen: number; caught: number; mew?: boolean; kanto?: boolean; all?: boolean }>;
@@ -620,7 +623,8 @@ function pause(host: ScriptHost, run: ScriptRun, value: ScriptPause): "pause" {
 
 /** Mapa trocado no meio do script (warp): os scripts de entrada do novo mapa rodam depois. */
 export interface MapEntry {
-  enterMap(host: ScriptHost, map: string, x: number, y: number, facing: Facing): Promise<void>;
+  /** connection: entrou andando pela divisa (LoadMapFromCameraTransition); senão é warp. */
+  enterMap(host: ScriptHost, map: string, x: number, y: number, facing: Facing, connection?: boolean): Promise<void>;
 }
 
 type Outcome = "next" | "pause" | "end";
@@ -1624,6 +1628,13 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
     case "CountPartyAliveNonEggMons_IgnoreVar0x8004Slot": {
       const skip = Number(getVar(state, "VAR_0x8004"));
       result((await host.party()).filter((member, index) => index !== skip && !member.fainted && !member.egg).length);
+      return "next";
+    }
+    case "InitRoamer": {
+      // GetRoamerSpecies pelo inicial (VAR_STARTER_MON) e CreateInitialRoamerMon no nível 50
+      const dex = host.speciesDex(roamerSpeciesName(Number(getVar(state, "VAR_STARTER_MON"))));
+      const pokemon = dex ? host.createMon?.(dex, ROAMER_LEVEL) : undefined;
+      if (pokemon) initRoamer(state, pokemon, host.rng ?? cryptoRng);
       return "next";
     }
     case "SetIcefallCaveCrackedIceMetatiles": {

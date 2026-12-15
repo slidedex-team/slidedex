@@ -3,7 +3,8 @@ import { defineCommand } from "../../core/commands/types.js";
 import type { Container } from "../../core/container.js";
 import { customId, defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
 import { busyOf } from "../../core/interactions/busy.js";
-import { createPokemon } from "../../domain/pokemon/create.js";
+import { createPokemon, wildHeldItem } from "../../domain/pokemon/create.js";
+import { roamerAfterBattle } from "../../modules/campaign/roamer.js";
 import { battleCard, cardOptions, currentBattleView, expireIfIdle, scheduleStillSwap, startBattle } from "../../modules/battle/BattleService.js";
 import { startNpcBattle, trainerCatalog } from "../../modules/battle/npcBattle.js";
 import { arrive, finishCredits, finishHallOfFame, mapEntry, resumeScript, safariOutOfBallsMidBattle, settle, travelMs, walk, whiteOut } from "../../modules/campaign/engine.js";
@@ -52,7 +53,7 @@ function seedOf(session: Session): { seed?: number } {
 }
 
 /** Começa a batalha selvagem na própria mensagem do jogo. */
-async function startWild(session: Session, interaction: { channelId: string; guildId: string | null }, encounter: { species: number; level: number; marowak?: boolean; legendary?: boolean; scripted?: boolean }, respond: Respond): Promise<boolean> {
+async function startWild(session: Session, interaction: { channelId: string; guildId: string | null }, encounter: { species: number; level: number; marowak?: boolean; legendary?: boolean; scripted?: boolean; roamer?: boolean }, respond: Respond): Promise<boolean> {
   const { container, userId } = session;
   // StartWildBattle/StartMarowakBattle: na Pokémon Tower sem a Silph Scope o selvagem é um Fantasma
   const scope = await session.host.hasItem("ITEM_SILPH_SCOPE", 1);
@@ -70,12 +71,16 @@ async function startWild(session: Session, interaction: { channelId: string; gui
   const rng = rngOf(session);
   // GenerateWildMon: o encontro aleatório sorteia a natureza (Random() % 25) e chama CreateMonWithNature; setwildbattle e lendários são um CreateMon direto
   const wildNature = !encounter.marowak && !encounter.legendary && !encounter.scripted && species.dex !== SPECIES_UNOWN ? { nature: NATURES[random16(rng) % NATURES.length]! } : {};
-  const pokemon = createPokemon(container.gameData, { species: species.dex, level: encounter.level, versionGroup: "firered-leafgreen", otId, shiny: "personality", heldItem: "wild", metLocation: mapLabel(session.state.map), ...wildNature, ...mother }, rng);
+  // CreateRoamerMonInstance: o cão lendário volta com o HP e o status de quando fugiu; SetWildMonHeldItem vale para ele também
+  const roamer = encounter.roamer ? session.state.roamer : undefined;
+  const pokemon = roamer
+    ? { ...roamer.pokemon, metLocation: mapLabel(session.state.map), heldItem: wildHeldItem(species, "firered-leafgreen", rng) }
+    : createPokemon(container.gameData, { species: species.dex, level: encounter.level, versionGroup: "firered-leafgreen", otId, shiny: "personality", heldItem: "wild", metLocation: mapLabel(session.state.map), ...wildNature, ...mother }, rng);
   // a batalha continua do gRngValue do jogador (o jogo não troca de gerador ao entrar na batalha)
   const seed = gameRngState(session.host.rng);
-  const started = await startBattle(container, userId, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, region: "kanto", versionGroup: "firered-leafgreen", species, pokemon, spawnedAt: Date.now() }, interaction.channelId, { ...(ghost ? { ghost } : {}), ...(safari ? { safari } : {}), ...(seed !== undefined ? { seed } : {}) });
+  const started = await startBattle(container, userId, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, region: "kanto", versionGroup: "firered-leafgreen", species, pokemon, spawnedAt: Date.now() }, interaction.channelId, { ...(ghost ? { ghost } : {}), ...(safari ? { safari } : {}), ...(seed !== undefined ? { seed } : {}), ...(roamer ? { roamer: true } : {}) });
   if ("error" in started) return false;
-  session.state.battle = { kind: "wild", early: false };
+  session.state.battle = { kind: "wild", early: false, ...(roamer ? { roamer: true } : {}) };
   session.state.battleResult = undefined;
   await saveSession(session);
   const sent = (await respond(started.payload)) as { id?: string } | undefined;
@@ -257,6 +262,7 @@ async function settleBattle(session: Session): Promise<void> {
   state.battle = undefined;
   state.battleResult = undefined;
   if (result?.outcome !== undefined) state.vars.SLIDEDEX_BATTLE_OUTCOME = result.outcome;
+  if (battle?.roamer && result?.outcome !== undefined) roamerAfterBattle(state, result.outcome, result.foe, rngOf(session));
   if (result?.safariBalls !== undefined) state.vars.SLIDEDEX_SAFARI_BALLS = result.safariBalls;
   // B_OUTCOME_NO_SAFARI_BALLS: a última Safari Ball errou e o jogo Safari acaba na hora
   if (result?.outcome === 8) await safariOutOfBallsMidBattle(session.host);

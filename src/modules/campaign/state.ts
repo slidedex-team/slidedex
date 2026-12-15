@@ -1,5 +1,7 @@
 import type { TileOverrides } from './world.js';
 import type { SlotMachine } from './slots.js';
+import type { RoamerState } from './roamer.js';
+import type { PokemonInstance } from '../../domain/pokemon/types.js';
 
 /** Direções como no jogo (DIR_SOUTH = 1, DIR_NORTH = 2, DIR_WEST = 3, DIR_EAST = 4). */
 export type Facing = "down" | "up" | "left" | "right";
@@ -134,7 +136,7 @@ export interface Travel {
 
 export type Arrival =
   | { kind: "none" }
-  | { kind: "encounter"; species: number; level: number }
+  | { kind: "encounter"; species: number; level: number; /** o cão lendário (TryStartRoamerEncounter) */ roamer?: boolean }
   | { kind: "script"; label: string }
   | { kind: "talk"; object: string }
   /** Um treinador viu o jogador: ele vem até o jogador e a batalha começa. */
@@ -187,11 +189,13 @@ export interface CampaignState {
   frames: SceneFrame[];
   travel?: Travel;
   /** Batalha em andamento iniciada pela campanha (para continuar o script ao terminar). */
-  battle?: { kind: "wild" | "trainer"; early: boolean };
+  battle?: { kind: "wild" | "trainer"; early: boolean; /** BATTLE_TYPE_ROAMER */ roamer?: boolean };
+  /** O cão lendário que anda por Kanto (roamer.c). */
+  roamer?: RoamerState;
   /** Resultado da última batalha, gravado pelo fim da batalha. */
   /** gRngValue: o LCG do jogador e o último quadro em que ele foi sincronizado (gameRng.ts). */
   rng?: { value: number; frame: number };
-  battleResult?: { victory: boolean; blackout: boolean; /** Pokémon capturado na batalha (para o apelido). */ caught?: number; /** B_OUTCOME_*: 1 venceu, 2 perdeu, 4 fugiu, 6 o selvagem fugiu, 7 capturou, 8 acabaram as Safari Balls. */ outcome?: number; /** Safari Balls que sobraram */ safariBalls?: number };
+  battleResult?: { victory: boolean; blackout: boolean; /** Pokémon capturado na batalha (para o apelido). */ caught?: number; /** B_OUTCOME_*: 1 venceu, 2 perdeu, 4 fugiu, 6 o selvagem fugiu, 7 capturou, 8 acabaram as Safari Balls. */ outcome?: number; /** Safari Balls que sobraram */ safariBalls?: number; /** HP e status do cão lendário no fim */ foe?: { hp: number; status: PokemonInstance["status"] } };
   /** Último Pokémon recebido por givemon (para o apelido). */
   lastGiven?: number;
   /** Itens guardados no PC do jogador (gSaveBlock1Ptr->pcItems). */

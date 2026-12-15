@@ -116,6 +116,7 @@ const MESSAGES: Record<string, string> = {
   "npc-battle-lost": "Você não tem mais Pokémon em condição de lutar!",
   "watching-carefully": "{who} está observando com atenção!",
   "foe-fled": "{who} fugiu!",
+  "attacker-cant-escape": "{who} não consegue fugir!",
   "items-not-allowed": "Não dá para usar itens agora.",
   "picked-up": "{target} encontrou {item} com Pickup!",
   "loafing-around": "{who} está enrolando!",

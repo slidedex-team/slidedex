@@ -1,5 +1,6 @@
 import { eq, or, sql } from "drizzle-orm";
 import type { CampaignState } from "../../modules/campaign/state.js";
+import type { PokemonInstance } from "../../domain/pokemon/types.js";
 import type { Database } from "../client.js";
 import { campaigns, type CampaignRow } from "../schema.js";
 
@@ -41,7 +42,7 @@ export class CampaignRepository {
   }
 
   /** Fim de batalha (BattleService/npcBattle): o script da campanha continua a partir disso. */
-  async noteBattle(userId: string, result: { victory: boolean; blackout: boolean; caught?: number; outcome?: number; safariBalls?: number; rng?: number }): Promise<void> {
+  async noteBattle(userId: string, result: { victory: boolean; blackout: boolean; caught?: number; outcome?: number; safariBalls?: number; rng?: number; foe?: { hp: number; status: PokemonInstance["status"] } }): Promise<void> {
     const row = await this.get(userId);
     if (!row) return;
     const { rng, ...battleResult } = result;

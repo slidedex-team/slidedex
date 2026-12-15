@@ -207,6 +207,10 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
       const item = data.item(itemNameOf(constant));
       return item ? ((await container.bag.get(userId))[item.name] ?? 0) >= quantity : false;
     },
+    createMon(dex, level) {
+      // CreateMon(mon, species, level, USE_RANDOM_IVS, FALSE, 0, OT_ID_PLAYER_ID, 0): Random32 para o PID e os IVs
+      return createPokemon(data, { species: dex, level, versionGroup: "firered-leafgreen", otId: container.game.otId(trainer), shiny: "personality", heldItem: null }, rng);
+    },
     async giveMon(dex, level) {
       const pokemon = createPokemon(data, {
         species: dex,
