@@ -435,3 +435,30 @@ test("Cape Brink: o golpe definitivo só para o inicial final com amizade máxim
   assert.ok(host.state.flags.includes("FLAG_TUTOR_BLAST_BURN"));
   assert.ok(host.state.flags.includes("FLAG_TEMP_2"));
 });
+
+test("tela do jogo: as setas ficam fixas (desativadas sem caminho) e, andando, os controles continuam na tela desativados", async () => {
+  const { session } = await setup();
+  const buttons = (payload: { components: unknown[] }) => {
+    const found: { custom_id?: string; disabled?: boolean; type: number }[] = [];
+    const visit = (node: { type: number; components?: unknown[]; custom_id?: string; disabled?: boolean }) => {
+      if (node.type === 2 || node.type === 3) found.push(node);
+      for (const child of node.components ?? []) visit(child as typeof node);
+    };
+    for (const component of payload.components) visit((component as { toJSON(): never }).toJSON());
+    return found;
+  };
+  const idle = buttons(await buildScreen(session));
+  const arrows = idle.filter((entry) => entry.custom_id?.includes(":walk:"));
+  assert.deepEqual(arrows.map((entry) => entry.custom_id?.split(":").pop()), ["left", "up", "down", "right"]);
+  const enabled = new Set(reachable(session.host).filter((entry) => entry.destination.key.startsWith("e:")).map((entry) => entry.destination.key.slice(2)));
+  for (const arrow of arrows) assert.equal(Boolean(arrow.disabled), !enabled.has(arrow.custom_id!.split(":").pop()!), arrow.custom_id);
+  assert.ok(!JSON.stringify(idle).includes('"value":"e:'), "as direções saíram do menu");
+
+  const route = reachable(session.host).find((entry) => /Descer a escada/.test(entry.destination.label))!;
+  const from = { ...session.state.player };
+  walk(session.host, route, noEncounters);
+  session.state.travel = { until: Date.now() + 60_000, label: "Indo até **Descer a escada**", arrival: { kind: "none" }, scene: { map: session.state.map, player: from, objects: [] } };
+  const walking = buttons(await buildScreen(session));
+  assert.equal(walking.filter((entry) => entry.custom_id?.includes(":walk:")).length, 4, "as setas continuam");
+  assert.ok(walking.length > 4 && walking.every((entry) => entry.disabled), "tudo desativado enquanto anda");
+});

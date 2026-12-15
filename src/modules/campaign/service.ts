@@ -760,6 +760,17 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
     // o tempo fixo vale mesmo com o relógio do aparelho atrasado; o <t:R> do Discord conta sozinho
     const seconds = Math.max(1, Math.round((state.travel.until - Date.now()) / 1000));
     card.addTextDisplayComponents(text("🚶 " + state.travel.label + "… chega em ~" + seconds + " s (<t:" + Math.round(state.travel.until / 1000) + ":R>)."));
+    // os controles de onde ele saiu continuam na tela, desativados, até chegar
+    const saved = state.player;
+    const origin = state.travel.scene.player;
+    state.player = { ...saved, x: origin.x, y: origin.y, facing: origin.facing };
+    let routes: Route[] = [];
+    try {
+      routes = await visibleRoutes(session);
+    } finally {
+      state.player = saved;
+    }
+    mapControls(session, card, routes, true);
     return v2(card, files);
   }
   const frames = state.frames;
@@ -845,7 +856,6 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
     return v2(card, files);
   }
   const routes = idleRoutes ?? (await visibleRoutes(session));
-  const here = session.host.world.maps[state.map]!;
   if (options.fly) {
     const places = flyDestinations(session.host);
     card.addTextDisplayComponents(text("🕊️ Voar para onde?"));
@@ -853,6 +863,21 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
     card.addActionRowComponents(row(button(userId, "Cancelar", ["stay"])));
     return v2(card, files);
   }
+  mapControls(session, card, routes);
+  const surfer = state.surfing ? session.host.abilities?.moves.surf : undefined;
+  // DrawSafariZoneStatsWindow: passos que faltam e Safari Balls
+  const safari = hasFlag(state, SAFARI_FLAG) ? " · 🎯 Safari Balls: " + Number(state.vars.SLIDEDEX_SAFARI_BALLS ?? 0) + " · 👣 " + Number(state.vars.SLIDEDEX_SAFARI_STEPS ?? 0) + "/600 passos" : "";
+  card.addSeparatorComponents(separator()).addTextDisplayComponents(text("-# " + money(trainer.money) + (surfer ? " · 🌊 Surfando com " + surfer : "") + safari + " · Use as setas para andar ou o menu para ir, falar ou examinar. A caminhada leva tempo conforme a distância."));
+  return v2(card, files);
+}
+
+/**
+ * Os controles do mapa: as setas fixas, o menu de destinos e o de itens e golpes de campo. Andando (disabled),
+ * ficam os mesmos de antes, todos desativados, até a tela da chegada trazer só os que dá para usar.
+ */
+function mapControls(session: Session, card: ContainerBuilder, routes: Route[], disabled = false): void {
+  const { state, userId, container } = session;
+  const here = session.host.world.maps[state.map]!;
   const walks = routes.filter((route) => route.destination.key.startsWith("e:"));
   const places = routes.filter((route) => !route.destination.key.startsWith("e:"));
   // as setas ficam sempre no mesmo lugar: sem caminho para aquele lado, o botão fica desativado
@@ -860,7 +885,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
     row(
       ...WALK_BUTTONS.map(({ facing, label, emoji }) => {
         const walk = walks.find((route) => route.destination.key === "e:" + facing);
-        return button(userId, label, ["walk", facing], ButtonStyle.Secondary, emoji).setDisabled(!walk);
+        return button(userId, label, ["walk", facing], ButtonStyle.Secondary, emoji).setDisabled(disabled || !walk);
       }),
     ),
   );
@@ -870,6 +895,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
         new StringSelectMenuBuilder()
           .setCustomId(customId(PREFIX, userId, "go"))
           .setPlaceholder("Para onde ir? O que fazer?")
+          .setDisabled(disabled)
           .addOptions(
             ...places.slice(0, 25).map((route) => ({
               label: route.destination.label.slice(0, 100),
@@ -889,6 +915,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
         new StringSelectMenuBuilder()
           .setCustomId(customId(PREFIX, userId, "field"))
           .setPlaceholder("Usar um item ou golpe de campo…")
+          .setDisabled(disabled)
           .addOptions(
             actions.slice(0, 25).map((action) => {
               const emoji = componentEmoji(resolveEmoji(container, action.emoji, "💿"));
@@ -898,11 +925,6 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
       ),
     );
   }
-  const surfer = state.surfing ? session.host.abilities?.moves.surf : undefined;
-  // DrawSafariZoneStatsWindow: passos que faltam e Safari Balls
-  const safari = hasFlag(state, SAFARI_FLAG) ? " · 🎯 Safari Balls: " + Number(state.vars.SLIDEDEX_SAFARI_BALLS ?? 0) + " · 👣 " + Number(state.vars.SLIDEDEX_SAFARI_STEPS ?? 0) + "/600 passos" : "";
-  card.addSeparatorComponents(separator()).addTextDisplayComponents(text("-# " + money(trainer.money) + (surfer ? " · 🌊 Surfando com " + surfer : "") + safari + " · Use as setas para andar ou o menu para ir, falar ou examinar. A caminhada leva tempo conforme a distância."));
-  return v2(card, files);
 }
 
 /** Fichas no Coin Case (SLIDEDEX_COINS). */
