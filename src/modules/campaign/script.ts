@@ -29,6 +29,10 @@ export interface ScriptHost {
   heal(): Promise<void>;
   /** Kanto vistos e capturados; mew: o Mew capturado; kanto: HasAllKantoMons; all: HasAllMons. */
   pokedex(): Promise<{ seen: number; caught: number; mew?: boolean; kanto?: boolean; all?: boolean }>;
+  /** Números nacionais já vistos (GetSetPokedexFlag FLAG_GET_SEEN). */
+  seenSpecies?(): Promise<Set<number>>;
+  /** Número nacional do índice interno da Gen 3 (SPECIES_*); os 25 "?" depois do Celebi não têm. */
+  speciesByGen3Index?(index: number): number | undefined;
   money(): Promise<number>;
   spendMoney(amount: number): Promise<boolean>;
   /** Equipe na ordem (trocas com NPCs, Day-Care, golpes de campo como o Cut). */
@@ -1129,6 +1133,34 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
   }
 }
 
+/** GAME_STAT_ENTERED_HOF: o contador (ou, em saves antigos, quantos times o Hall of Fame guardou). */
+export function enteredHallOfFame(state: CampaignState): number {
+  return Math.max(Number(state.vars.SLIDEDEX_STAT_ENTERED_HOF ?? 0), state.hallOfFame?.length ?? 0);
+}
+
+/** sResortGorgeousDeluxeRewards */
+const RESORT_GORGEOUS_DELUXE_REWARDS = ["ITEM_BIG_PEARL", "ITEM_PEARL", "ITEM_STARDUST", "ITEM_STAR_PIECE", "ITEM_NUGGET", "ITEM_RARE_CANDY"];
+/** NUM_SPECIES: os índices internos vão de 1 a 411. */
+const NUM_SPECIES = 412;
+
+/** SampleResortGorgeousMon: até 100 sorteios de índice interno visto na Pokédex; senão desce a partir do último até achar um. */
+async function sampleResortGorgeousMon(host: ScriptHost): Promise<number> {
+  const seen = (await host.seenSpecies?.()) ?? new Set<number>();
+  const dexOf = (index: number) => host.speciesByGen3Index?.(index);
+  let index = 1;
+  for (let i = 0; i < 100; i++) {
+    index = random(host, NUM_SPECIES - 1) + 1;
+    const dex = dexOf(index);
+    if (dex !== undefined && seen.has(dex)) return dex;
+  }
+  if (!seen.size) return 1;
+  for (;;) {
+    const dex = dexOf(index);
+    if (dex !== undefined && seen.has(dex)) return dex;
+    index = index === 1 ? NUM_SPECIES - 1 : index - 1;
+  }
+}
+
 /** field_tasks.c: sIcefallCaveIceCoords, o gelo fino da Icefall Cave (a flag i + 1 marca o que já rachou). */
 export const ICEFALL_CAVE_ICE_MAP = "MAP_FOUR_ISLAND_ICEFALL_CAVE_1F";
 export const ICEFALL_CAVE_ICE_COORDS: readonly (readonly [number, number])[] = [[8, 3], [10, 5], [15, 5], [8, 9], [9, 9], [16, 9], [8, 10], [9, 10], [8, 14]];
@@ -1516,6 +1548,8 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       if (!state.flags.includes("FLAG_SYS_GAME_CLEAR")) state.flags.push("FLAG_SYS_GAME_CLEAR");
       const team = await host.hallOfFameTeam?.();
       if (team?.mons.length) state.hallOfFame = [...(state.hallOfFame ?? []), { at: new Date().toISOString(), ...team }].slice(-50);
+      // GAME_STAT_ENTERED_HOF (o Hall of Fame guarda só os últimos 50 times)
+      state.vars.SLIDEDEX_STAT_ENTERED_HOF = enteredHallOfFame(state) + 1;
       return collectText ? pause(host, run, { kind: "hall-of-fame" }) : "next";
     }
     case "DoCredits":
@@ -1630,6 +1664,46 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       result((await host.party()).filter((member, index) => index !== skip && !member.fainted && !member.egg).length);
       return "next";
     }
+    case "StickerManGetBragFlags": {
+      // GAME_STAT_ENTERED_HOF, GAME_STAT_HATCHED_EGGS e GAME_STAT_LINK_BATTLE_WINS (sem batalhas link aqui)
+      const hof = enteredHallOfFame(state);
+      const eggs = Math.min(0xffff, Number(state.vars.SLIDEDEX_STAT_HATCHED_EGGS ?? 0));
+      state.vars.VAR_0x8004 = hof;
+      state.vars.VAR_0x8005 = eggs;
+      state.vars.VAR_0x8006 = 0;
+      result((hof ? 1 : 0) | (eggs ? 2 : 0));
+      return "next";
+    }
+    case "UpdateLoreleiDollCollection": {
+      // a cada 25 entradas no Hall of Fame aparece mais um boneco na casa da Lorelei
+      const hof = enteredHallOfFame(state);
+      const dolls = ["FLAG_HIDE_LORELEI_HOUSE_MEOWTH_DOLL", "FLAG_HIDE_LORELEI_HOUSE_CHANSEY_DOLL", "FLAG_HIDE_LORELEIS_HOUSE_NIDORAN_F_DOLL", "FLAG_HIDE_LORELEI_HOUSE_JIGGLYPUFF_DOLL", "FLAG_HIDE_LORELEIS_HOUSE_NIDORAN_M_DOLL", "FLAG_HIDE_LORELEIS_HOUSE_FEAROW_DOLL", "FLAG_HIDE_LORELEIS_HOUSE_PIDGEOT_DOLL", "FLAG_HIDE_LORELEIS_HOUSE_LAPRAS_DOLL"];
+      if (hof >= 25) dolls.forEach((flag, index) => {
+        if (hof >= (index + 1) * 25) setFlag(state, flag, false);
+      });
+      return "next";
+    }
+    case "BufferBigGuyOrBigGirlString":
+      state.strVars.STR_VAR_1 = host.female ? "mocinha" : "rapazinho";
+      return "next";
+    case "SampleResortGorgeousMonAndReward": {
+      // a Selphy pede um Pokémon já visto e escolhe a recompensa (Luxury Ball ou, 30%, um dos itens de luxo)
+      const requested = Number(getVar(state, "VAR_RESORT_GORGEOUS_REQUESTED_MON"));
+      if (requested === 0 || requested === 0xffff) {
+        state.vars.VAR_RESORT_GORGEOUS_REQUESTED_MON = await sampleResortGorgeousMon(host);
+        state.vars.VAR_RESORT_GORGEOUS_REWARD = random(host, 100) >= 30 ? "ITEM_LUXURY_BALL" : RESORT_GORGEOUS_DELUXE_REWARDS[random(host, RESORT_GORGEOUS_DELUXE_REWARDS.length)]!;
+        state.vars.VAR_RESORT_GOREGEOUS_STEP_COUNTER = 0;
+      }
+      state.strVars.STR_VAR_1 = host.speciesName(Number(getVar(state, "VAR_RESORT_GORGEOUS_REQUESTED_MON")));
+      return "next";
+    }
+    case "SetPostgameFlags":
+      // CHAMPION_SAVEWARP e as flags de link com o GameCube: nada que mude o jogo aqui
+      return "next";
+    case "ValidateEReaderTrainer":
+      // sem e-Reader não há treinador gravado: VAR_RESULT = 1 (inválido), como num save sem cartão
+      result(1);
+      return "next";
     case "InitRoamer": {
       // GetRoamerSpecies pelo inicial (VAR_STARTER_MON) e CreateInitialRoamerMon no nível 50
       const dex = host.speciesDex(roamerSpeciesName(Number(getVar(state, "VAR_STARTER_MON"))));
@@ -1733,6 +1807,8 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       // CB2_EggHatch: o ovo da posição VAR_0x8004 choca e a cena pergunta o apelido
       const hatched = await host.eggs?.hatch(Number(getVar(state, "VAR_0x8004")));
       if (!hatched) return "next";
+      // GAME_STAT_HATCHED_EGGS
+      state.vars.SLIDEDEX_STAT_HATCHED_EGGS = Number(state.vars.SLIDEDEX_STAT_HATCHED_EGGS ?? 0) + 1;
       state.strVars.STR_VAR_1 = hatched.name;
       return pause(host, run, { kind: "nickname", pokemonId: hatched.id, ask: true, hatched: true });
     }

@@ -491,3 +491,42 @@ test("Icefall Cave B1F: no gelo o jogador escorrega até bater em algo e não pa
   const below = search({ world: host.world, state: host.state });
   assert.equal(below.prev.get("17,10"), "17,14");
 });
+
+test("Sticker Man (Four Island): a bandeira de cada coisa para se gabar e os números em VAR_0x8004 e 0x8005", async () => {
+  const { host } = serviceHost([]);
+  await mapEntry.enterMap(host, "MAP_FOUR_ISLAND_HOUSE2", 4, 6, "up");
+  host.state.vars.SLIDEDEX_STAT_ENTERED_HOF = 3;
+  host.state.vars.SLIDEDEX_STAT_HATCHED_EGGS = 120;
+  await startScript(host, "FourIsland_House2_EventScript_StickerMan", mapEntry);
+  assert.equal(host.state.vars.VAR_0x8008, 3);
+  assert.equal(host.state.vars.VAR_0x8004, 3);
+  assert.equal(host.state.vars.VAR_0x8005, 120);
+  assert.equal(host.state.vars.VAR_0x8006, 0);
+});
+
+test("casa da Lorelei: um boneco a mais a cada 25 entradas no Hall of Fame", async () => {
+  const { host } = serviceHost([]);
+  const dolls = ["FLAG_HIDE_LORELEI_HOUSE_MEOWTH_DOLL", "FLAG_HIDE_LORELEI_HOUSE_CHANSEY_DOLL", "FLAG_HIDE_LORELEIS_HOUSE_NIDORAN_F_DOLL"];
+  host.state.flags.push(...dolls);
+  host.state.vars.SLIDEDEX_STAT_ENTERED_HOF = 50;
+  await startScript(host, "FourIsland_LoreleisHouse_OnTransition", mapEntry);
+  assert.deepEqual(dolls.map((flag) => host.state.flags.includes(flag)), [false, false, true]);
+});
+
+test("Resort Gorgeous: a Selphy pede um Pokémon visto, guarda a recompensa e cansa depois de 250 passos", async () => {
+  const { host } = serviceHost([]);
+  host.seenSpecies = async () => new Set([25]);
+  host.speciesByGen3Index = (index) => (index <= 251 ? index : undefined);
+  host.rng = lcgRng(42);
+  await startScript(host, "FiveIsland_ResortGorgeous_House_EventScript_RequestMon", mapEntry);
+  assert.equal(host.state.vars.VAR_RESORT_GORGEOUS_REQUESTED_MON, 25);
+  assert.match(String(host.state.vars.VAR_RESORT_GORGEOUS_REWARD), /^ITEM_(LUXURY_BALL|BIG_PEARL|PEARL|STARDUST|STAR_PIECE|NUGGET|RARE_CANDY)$/);
+  await mapEntry.enterMap(host, "MAP_FIVE_ISLAND", 10, 10, "down");
+  const found = search({ world: host.world, state: host.state });
+  const far = [...found.nodes.values()].find((node) => Math.abs(node.x - 10) + Math.abs(node.y - 10) >= 3)!;
+  for (let i = 0; i < 130 && host.state.vars.VAR_RESORT_GORGEOUS_REQUESTED_MON !== 0xffff; i++) {
+    const target = host.state.player.x === 10 && host.state.player.y === 10 ? far : { x: 10, y: 10 };
+    goTo(host, target.x, target.y);
+  }
+  assert.equal(host.state.vars.VAR_RESORT_GORGEOUS_REQUESTED_MON, 0xffff);
+});

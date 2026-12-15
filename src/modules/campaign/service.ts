@@ -238,6 +238,12 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
       await container.game.healParty(userId);
       return loss;
     },
+    async seenSpecies() {
+      return (await pokedexFlags(container, userId)).seen;
+    },
+    speciesByGen3Index(index) {
+      return gen3IndexToDex(data).get(index);
+    },
     async pokedex() {
       // GetPokedexCount: GetKantoPokedexCount(FLAG_GET_SEEN) e (FLAG_GET_CAUGHT)
       const flags = await pokedexFlags(container, userId);
@@ -387,6 +393,19 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
     },
     log: (message) => container.logger?.warn(message),
   };
+}
+
+let gen3Indexes: Map<number, number> | undefined;
+
+/** gen3Index (SPECIES_* interno) para o número nacional, montado uma vez. */
+function gen3IndexToDex(data: Container["gameData"]): Map<number, number> {
+  if (gen3Indexes) return gen3Indexes;
+  gen3Indexes = new Map();
+  for (let dex = 1; dex <= 386; dex++) {
+    const species = data.species(dex);
+    if (species) gen3Indexes.set(species.gen3Index, dex);
+  }
+  return gen3Indexes;
 }
 
 /** Carrega o save (ou começa o jogo: acordando no quarto). */
