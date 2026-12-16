@@ -923,7 +923,8 @@ const EXPLORE: { facing: Facing; label: string; emoji: string; reach: number }[]
 
 /**
  * Andar meia tela numa direção (para ver o resto do mapa), pelo caminho que der. Seguindo em frente até uma porta,
- * escada ou saída do mapa, o jogador passa direto por ela, como no jogo (sem precisar escolher "Entrar: ..." no menu).
+ * escada ou saída do mapa, o jogador para na frente dela e a tela pergunta se é para passar (ele pode só querer
+ * pegar um item ou falar com alguém daquele lado).
  */
 function exploreDestinations(host: { world: World; state: CampaignState }, found: Search, passages: Destination[] = []): Destination[] {
   const map = currentMap(host);
@@ -944,7 +945,10 @@ function exploreDestinations(host: { world: World; state: CampaignState }, found
     const through = forwardPassage(found, passages, option, progressOf, sideOf, best ? { progress: best.progress, side: sideOf(best.node) } : null);
     if (through) {
       const name = through.destination.label.replace(/^Ir para /, "").replace(/ \((norte|sul|leste|oeste)\)$/i, "");
-      result.push({ key: "e:" + option.facing, label: option.label + " → " + name, emoji: option.emoji, goals: [{ ...through.goal, facing: option.facing }], targets: [] });
+      const ask: Arrival = { kind: "ask", key: through.destination.key, label: through.destination.label };
+      // na porta o jogador fica no bloco de antes; na divisa, no último bloco do mapa
+      const stop = through.goal.arrival.kind === "warp" ? step(through.goal, opposite(option.facing)) : through.goal;
+      result.push({ key: "e:" + option.facing, label: option.label + " → " + name, emoji: option.emoji, goals: [{ x: stop.x, y: stop.y, facing: option.facing, arrival: ask }], targets: [] });
     } else if (best) result.push({ key: "e:" + option.facing, label: option.label, emoji: option.emoji, goals: [{ x: best.node.x, y: best.node.y, facing: option.facing, arrival: { kind: "none" } }], targets: [] });
   }
   return result;
@@ -1478,6 +1482,9 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
       }
       break;
     }
+    case "ask":
+      state.session.passage = { key: arrival.key, label: arrival.label, x: state.player.x, y: state.player.y };
+      break;
     case "connection":
       if (!world.maps[arrival.map]) return { soon: mapLabel(arrival.map) };
       await mapEntry.enterMap(host, arrival.map, arrival.x, arrival.y, arrival.facing, true);

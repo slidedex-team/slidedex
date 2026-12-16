@@ -468,3 +468,22 @@ test("tela do jogo: as setas ficam fixas (desativadas sem caminho) e, andando, o
   assert.equal(walking.filter((entry) => entry.custom_id?.includes(":walk:")).length, 4, "as setas continuam");
   assert.ok(walking.length > 4 && walking.every((entry) => entry.disabled), "tudo desativado enquanto anda");
 });
+
+test("tela do jogo: a seta que para na frente da escada pergunta se é para passar, com Sim e Não", async () => {
+  const { session } = await setup();
+  const ids = (payload: { components: unknown[] }) => JSON.stringify(payload.components.map((component) => (component as { toJSON(): unknown }).toJSON()));
+  // o jogador logo antes da escada, virado para ela
+  const stairs = reachable(session.host).find((entry) => /Descer a escada/.test(entry.destination.label))!;
+  const [before, last] = stairs.path.slice(-2);
+  const facing = last!.x > before!.x ? "right" : last!.x < before!.x ? "left" : last!.y > before!.y ? "down" : "up";
+  session.state.player = { ...session.state.player, x: before!.x, y: before!.y, facing };
+  const toStairs = menuRoutes(session.host, () => true).find((entry) => entry.destination.key === "e:" + facing)!;
+  assert.equal(toStairs.goal.arrival.kind, "ask", "a seta para a escada pergunta");
+  await arrive(session.host, walk(session.host, toStairs, noEncounters).arrival);
+  const asking = ids(await buildScreen(session));
+  assert.match(asking, /Descer a escada\?/);
+  assert.match(asking, /:pass"/);
+  assert.match(asking, /:nopass"/);
+  delete session.state.session.passage;
+  assert.doesNotMatch(ids(await buildScreen(session)), /:pass"/, "com o Não a pergunta some");
+});

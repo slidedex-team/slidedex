@@ -723,29 +723,44 @@ test("VS Seeker: as revanches param de valer depois de 100 passos e ninguém ace
   assert.deepEqual(useVsSeeker(host, { next32: () => 99 } as Rng), { kind: "no-one" }, "longe de todo mundo");
 });
 
-test("setas: seguindo em frente o jogador passa direto pela porta, pelo tapete de saída e pela divisa do mapa", async () => {
+test("setas: seguindo em frente até a porta, o tapete de saída ou a divisa do mapa, o jogador para e o jogo pergunta se é para passar", async () => {
   const { host } = await start();
   const arrow = (facing: string) => menuRoutes(host, () => false).find((route) => route.destination.key === "e:" + facing)!;
+  // "Sim" na pergunta: o destino do menu da passagem que ficou bem à frente
+  const pass = async () => {
+    const passage = host.state.session.passage;
+    assert.ok(passage, "a seta deixou a pergunta da passagem");
+    assert.deepEqual([passage.x, passage.y], [host.state.player.x, host.state.player.y]);
+    const route = menuRoutes(host, () => true).find((entry) => entry.destination.key === passage.key)!;
+    await arrive(host, walk(host, route, noEncounters).arrival);
+  };
   await mapEntry.enterMap(host, "MAP_ROUTE1", 12, 3, "up");
   await settle(host);
   const north = arrow("up");
   assert.equal(north.destination.label, "Andar para o norte → Viridian City");
   const walked = walk(host, north, noEncounters);
-  assert.equal(walked.arrival.kind, "connection");
+  assert.equal(walked.arrival.kind, "ask");
   await arrive(host, walked.arrival);
-  assert.equal(host.state.map, "MAP_VIRIDIAN_CITY", "a seta para o norte no fim da Route 1 já chega em Viridian");
+  assert.equal(host.state.map, "MAP_ROUTE1", "a seta para o norte para na divisa sem passar");
+  assert.match(host.state.session.passage!.label, /Viridian City/);
+  await pass();
+  assert.equal(host.state.map, "MAP_VIRIDIAN_CITY", "com o Sim chega em Viridian");
   await mapEntry.enterMap(host, "MAP_VIRIDIAN_CITY", 26, 27, "up");
   await settle(host);
   const door = arrow("up");
-  assert.equal(door.goal.arrival.kind, "warp", "bem de frente para a porta, andar para cima entra");
+  assert.equal(door.goal.arrival.kind, "ask", "bem de frente para a porta, andar para cima pergunta antes de entrar");
   await arrive(host, walk(host, door, noEncounters).arrival);
+  assert.equal(host.state.map, "MAP_VIRIDIAN_CITY", "parou na frente da porta");
+  await pass();
   assert.equal(host.state.map, "MAP_VIRIDIAN_CITY_POKEMON_CENTER_1F");
   await mapEntry.enterMap(host, "MAP_VIRIDIAN_CITY_POKEMON_CENTER_1F", 7, 6, "down");
   await settle(host);
   const out = arrow("down");
   assert.match(out.destination.label, /→ Sair para Viridian City$/);
   await arrive(host, walk(host, out, noEncounters).arrival);
-  assert.equal(host.state.map, "MAP_VIRIDIAN_CITY", "andar para o sul sai pelo tapete");
+  assert.equal(host.state.map, "MAP_VIRIDIAN_CITY_POKEMON_CENTER_1F", "parou antes de sair pelo tapete");
+  await pass();
+  assert.equal(host.state.map, "MAP_VIRIDIAN_CITY", "com o Sim sai pelo tapete");
   await mapEntry.enterMap(host, "MAP_VIRIDIAN_CITY", 26, 31, "left");
   await settle(host);
   assert.equal(arrow("left").goal.arrival.kind, "none", "andando para o lado, a porta não puxa o jogador");

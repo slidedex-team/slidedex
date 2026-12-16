@@ -2,7 +2,7 @@ import { MessageFlags } from "discord.js";
 import { defineCommand } from "../../core/commands/types.js";
 import { defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
 import { decideEvolution, decideMove, isFieldUsable, partyPicker, useItemFromBag } from "../../modules/items/itemFlow.js";
-import { errorNotice, notice, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
+import { errorNotice, notice, noticeCard, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
 import { TEACHY_TV, teachyTvCard } from "./teachyTv.js";
 import { FAME_CHECKER_ITEM, fameCheckerCard } from "./fameChecker.js";
 import { REPELS, useRepel } from "../../modules/campaign/service.js";
@@ -52,6 +52,16 @@ export const useCursorButton = defineButton({
     if (!(await ownerOnly(interaction, userId))) return;
     await interaction.deferUpdate();
     await interaction.editReply({ ...(await partyPicker(container, userId!, item!, Number(cursor), interaction.guildId)), attachments: [] });
+  },
+});
+
+/** O CANCELAR da tela de Pokémon do item: a mensagem vira um aviso e o item fica na mochila. */
+export const useCancelButton = defineButton({
+  prefix: "usex",
+  async execute(interaction, [userId, item], container) {
+    if (!(await ownerOnly(interaction, userId))) return;
+    const data = container.gameData.item(item ?? "");
+    await interaction.update({ ...noticeCard("↩️ " + container.emojis.item(item ?? "", "🎒") + " **" + (data?.displayName ?? item) + "** continua na mochila."), attachments: [] });
   },
 });
 

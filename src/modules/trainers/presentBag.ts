@@ -194,7 +194,13 @@ export async function bagCard(container: Container, userId: string, ownerName: s
   }
   if (selected?.name === "teachy-tv") actions.addComponents(new ButtonBuilder().setCustomId(customId("ttv", userId, "menu")).setLabel("Ligar a Teachy TV").setStyle(ButtonStyle.Primary).setEmoji("📺"));
   if (selected?.name === "fame-checker") actions.addComponents(new ButtonBuilder().setCustomId(customId("fc", userId, "p", 0, "main")).setLabel("Abrir o Fame Checker").setStyle(ButtonStyle.Primary).setEmoji(componentEmoji(container.emojis.item("fame-checker")) ?? "📇"));
-  actions.addComponents(new ButtonBuilder().setCustomId(customId("bagclose", userId)).setLabel("Fechar mochila").setStyle(selected ? ButtonStyle.Secondary : ButtonStyle.Primary).setEmoji("✖️"));
+  // o FECHAR da TM Case e da Berry Pouch guarda o estojo e volta para a mochila; o CANCELAR da mochila fecha tudo
+  const inCase = versionGroup === "firered-leafgreen" && (pocket === "tm-hm" || pocket === "berries");
+  actions.addComponents(
+    inCase
+      ? new ButtonBuilder().setCustomId(customId("bag", userId, "items", 0, "fechar")).setLabel("Fechar").setStyle(selected ? ButtonStyle.Secondary : ButtonStyle.Primary).setEmoji("✖️")
+      : new ButtonBuilder().setCustomId(customId("bagclose", userId)).setLabel("Fechar mochila").setStyle(selected ? ButtonStyle.Secondary : ButtonStyle.Primary).setEmoji("✖️"),
+  );
   card.addActionRowComponents(actions);
 
   const usable = view.entries.filter(({ name }) => party.some((owned) => isFieldUsable(name, owned.data.versionGroup))).slice(0, 25);

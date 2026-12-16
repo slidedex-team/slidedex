@@ -266,9 +266,10 @@ async function battlePartyCard(container: Container, userId: string, view: Battl
   const actionLabel = mode === "use" ? "Usar" : mode === "send" ? "Enviar" : "Trocar";
   const action = withEmoji(button(userId, `${actionLabel} ${selected?.name ?? ""}`.trim(), actionArgs, ButtonStyle.Primary, !selected || blocked(selected)), selected ? container.emojis.pokemon(selected.species) : "");
   const controls = [nav("▲", cursor <= 0 ? last : cursor - 1), nav("▼", cursor >= last ? 0 : cursor + 1), action];
-  if (mode === "switch") controls.push(button(userId, "Voltar", ["menu", "main"]));
+  // o CANCELAR da tela (na troca obrigatória não tem como cancelar, como no jogo)
+  if (mode === "switch") controls.push(button(userId, "Cancelar", ["menu", "main"]));
   if (shift) controls.push(button(userId, "Não trocar", ["noshift"], ButtonStyle.Danger));
-  if (mode === "use") controls.push(button(userId, "Voltar", ["bag", "items", 0, "voltar"]));
+  if (mode === "use") controls.push(button(userId, "Cancelar", ["bag", "items", 0, "voltar"]));
   card.addActionRowComponents(row(...controls));
   if (replay) card.addActionRowComponents(row(button(userId, "Rever o turno", ["replay"]).setEmoji("▶️")));
   const choices = members.filter((member) => !blocked(member));

@@ -957,6 +957,13 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
     card.addActionRowComponents(row(button(userId, "Cancelar", ["stay"])));
     return v2(card, files);
   }
+  // a seta parou na frente da passagem: entrar ou ficar (as setas e o menu continuam valendo embaixo)
+  const passage = state.session.passage;
+  if (passage && passage.x === state.player.x && passage.y === state.player.y) {
+    const through = routes.find((route) => route.destination.key === passage.key);
+    card.addTextDisplayComponents(text("**" + passage.label + "?**"));
+    card.addActionRowComponents(row(button(userId, "Sim", ["pass"], ButtonStyle.Primary, through?.destination.emoji ?? "🚪"), button(userId, "Não", ["nopass"])));
+  }
   mapControls(session, card, routes);
   if (state.map === UNION_ROOM) await unionControls(session, card, options.union);
   const surfer = state.surfing ? session.host.abilities?.moves.surf : undefined;
@@ -1320,7 +1327,8 @@ async function martControls(session: Session, card: ContainerBuilder, items: str
         .addOptions(goods.map((item) => ({ label: item.displayName, value: item.name, description: money(item.price), ...(componentEmoji(container.emojis.item(item.name, "")) ? { emoji: componentEmoji(container.emojis.item(item.name, ""))! } : {}) }))),
     ),
   );
-  card.addActionRowComponents(row(button(userId, "Vender", ["sell"], ButtonStyle.Secondary, "💰"), button(userId, "Sair", ["leave"])));
+  // a linha CANCELAR da lista ("Sair da loja.")
+  card.addActionRowComponents(row(button(userId, "Vender", ["sell"], ButtonStyle.Secondary, "💰"), button(userId, "Cancelar", ["leave"])));
 }
 
 type OwnedMon = Awaited<ReturnType<Container["game"]["party"]>>[number];
@@ -1677,7 +1685,8 @@ async function storageControls(session: Session, card: ContainerBuilder, view: P
       button(userId, PC_TEXT.box(pc.box + 1) + " de " + pc.boxes, ["pcbox", pc.box, "n"]).setDisabled(true),
       button(userId, "▶", ["pcbox", next, "r"]).setDisabled(pc.boxes < 2),
       button(userId, "Equipe", ["pcparty"], ButtonStyle.Secondary, "👥"),
-      button(userId, "Voltar", ["pcgo", "bill"]),
+      // o FECHAR (CLOSE BOX) do alto da tela
+      button(userId, "Fechar", ["pcgo", "bill"]),
     ),
   );
 }
@@ -1748,7 +1757,7 @@ async function halfPartyControls(session: Session, card: ContainerBuilder): Prom
       ),
     );
   }
-  card.addActionRowComponents(row(button(userId, "Desistir", ["half", "no"])));
+  card.addActionRowComponents(row(button(userId, "Cancelar", ["half", "no"])));
 }
 
 /** ChooseSendDaycareMon: a tela da equipe para escolher quem fica na Day-Care. */
@@ -1783,7 +1792,7 @@ async function partyPickControls(session: Session, card: ContainerBuilder, purpo
       button(userId, "▼", ["pcur", at + 1]).setDisabled(party.length < 2),
       // ACTIONS_SUMMARY_ONLY: na Day-Care o ovo só abre o resumo
       button(userId, "OK", ["pick", at], ButtonStyle.Primary, "🅰️").setDisabled(purpose === "daycare" && Boolean(party[at]?.data.isEgg)),
-      button(userId, "Desistir", ["pick", PARTY_SIZE]),
+      button(userId, "Cancelar", ["pick", PARTY_SIZE]),
     ),
   );
 }

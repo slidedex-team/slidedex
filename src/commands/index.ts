@@ -10,7 +10,7 @@ import play, { playButton } from "./game/play.js";
 import info, { summaryButton } from "./pokemon/info.js";
 import pokedex, { pokedexButton } from "./pokemon/pokedex.js";
 import party, { heldItemButton, partyActionButton, partyButton } from "./pokemon/party.js";
-import use, { bagSelectMenu, evolutionReplayButton, evolveButton, learnButton, useButton, useCursorButton, useSelectMenu } from "./bag/use.js";
+import use, { bagSelectMenu, evolutionReplayButton, evolveButton, learnButton, useButton, useCancelButton, useCursorButton, useSelectMenu } from "./bag/use.js";
 import profile, { trainerCardButton } from "./trainer/profile.js";
 import register from "./trainer/register.js";
 import ranking, { rankingButton } from "./trainer/ranking.js";
@@ -39,5 +39,5 @@ export function buildCommands(): Command[] {
 }
 
 export function buildButtons(): ButtonHandler[] {
-  return [registerGenderButton, clockButton, trainerCardButton, summaryButton, partyButton, partyActionButton, heldItemButton, pokedexButton, bagButton, bagCloseButton, bagGiveButton, playButton, battleButton, battleItemSelect, bagSelectMenu, useButton, useCursorButton, useSelectMenu, learnButton, evolveButton, evolutionReplayButton, tradeButton, teachyTvButton, fameCheckerButton, rankingButton, multiBattleButton, minigameButton];
+  return [registerGenderButton, clockButton, trainerCardButton, summaryButton, partyButton, partyActionButton, heldItemButton, pokedexButton, bagButton, bagCloseButton, bagGiveButton, playButton, battleButton, battleItemSelect, bagSelectMenu, useButton, useCursorButton, useCancelButton, useSelectMenu, learnButton, evolveButton, evolutionReplayButton, tradeButton, teachyTvButton, fameCheckerButton, rankingButton, multiBattleButton, minigameButton];
 }

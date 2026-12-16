@@ -153,7 +153,9 @@ export async function partyPicker(container: Container, userId: string, item: st
       .setLabel(("Usar em " + pokemonName(container, selected.data)).slice(0, 80))
       .setStyle(ButtonStyle.Primary)
       .setEmoji(componentEmoji(container.emojis.pokemon(selected.data.species, "❔"))!);
-    box.addActionRowComponents(new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(nav("▲", slot <= 0 ? last : slot - 1, "u"), nav("▼", slot >= last ? 0 : slot + 1, "d"), use));
+    // o CANCELAR da tela: o item continua na mochila
+    const cancel = new ButtonBuilder().setCustomId(customId("usex", userId, item)).setLabel("Cancelar").setStyle(ButtonStyle.Secondary).setEmoji("✖️");
+    box.addActionRowComponents(new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(nav("▲", slot <= 0 ? last : slot - 1, "u"), nav("▼", slot >= last ? 0 : slot + 1, "d"), use, cancel));
     box.addActionRowComponents(
       new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
         new StringSelectMenuBuilder()

@@ -117,7 +117,7 @@ export async function partyCard(container: Container, userId: string, ownerName:
       new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
         ...(party.length > 1 ? [nav("▲", (slot + party.length - 1) % party.length), nav("▼", (slot + 1) % party.length)] : []),
         new ButtonBuilder().setCustomId(customId("baggive", userId, give.item, "to", selected.id)).setLabel(("Dar a " + pokemonName(container, selected.data)).slice(0, 80)).setStyle(ButtonStyle.Primary).setEmoji("🤲"),
-        new ButtonBuilder().setCustomId(customId("bag", userId, giveItem?.pocket ?? "items", 0, "voltar")).setLabel("Voltar à mochila").setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId(customId("bag", userId, giveItem?.pocket ?? "items", 0, "voltar")).setLabel("Cancelar").setStyle(ButtonStyle.Secondary),
       ),
     );
     card.addActionRowComponents(new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(partySelect(container, party, customId("baggive", userId, give.item, "to"), "Dar a qual Pokémon?")));
@@ -130,7 +130,7 @@ export async function partyCard(container: Container, userId: string, ownerName:
       new ButtonBuilder().setCustomId(customId("partyact", userId, selected.id, "info")).setLabel(("Resumo de " + name).slice(0, 80)).setStyle(ButtonStyle.Primary).setEmoji("📋"),
       new ButtonBuilder().setCustomId(customId("partyact", userId, selected.id, "item")).setLabel("Item").setStyle(ButtonStyle.Secondary).setEmoji("🎒"),
       // o CANCELAR da tela do jogo
-      new ButtonBuilder().setCustomId(customId("partyact", userId, selected.id, "close")).setLabel("Fechar").setStyle(ButtonStyle.Secondary).setEmoji("✖️"),
+      new ButtonBuilder().setCustomId(customId("partyact", userId, selected.id, "close")).setLabel("Cancelar").setStyle(ButtonStyle.Secondary).setEmoji("✖️"),
     ];
     card.addActionRowComponents(new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(...buttons));
     card.addActionRowComponents(new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(partySelect(container, party, customId("partyact", userId, 0, "pick"), "Ver um Pokémon da equipe…")));

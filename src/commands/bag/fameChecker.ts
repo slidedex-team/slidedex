@@ -112,7 +112,8 @@ export async function fameCheckerCard(container: Container, userId: string, play
         button(userId, "▲", ["p", cursor - 1, mode], ButtonStyle.Secondary, undefined, cursor === 0),
         button(userId, "▼", ["p", cursor + 1, mode], ButtonStyle.Secondary, undefined, cursor === list.length - 1),
         mode === "pick" ? button(userId, "Fatos", ["p", cursor, "main"], ButtonStyle.Primary, "📋") : button(userId, "Ver pessoa", ["p", cursor, "pick"], ButtonStyle.Primary, "👤"),
-        button(userId, "Fechar", ["off"], ButtonStyle.Secondary, "✖️"),
+        // o "Cancelar" do fim da lista
+        button(userId, "Cancelar", ["off"], ButtonStyle.Secondary, "✖️"),
       ),
     );
   }
