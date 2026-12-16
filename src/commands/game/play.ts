@@ -25,6 +25,9 @@ import { mapLabel } from "../../modules/campaign/world.js";
 import { cancelJourney, catchUpJourney, clearJourneyQueue, continueJourney, journeyRepel, markJourneySeen, queueJourney, startJourney } from "../../modules/campaign/journeyService.js";
 import { premierBallBonus } from "../../modules/shop/catalog.js";
 import { errorNotice, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
+import { bagCard } from "../../modules/trainers/presentBag.js";
+import { cleanNickname } from "../../domain/pokemon/nickname.js";
+import { partyCard } from "../../modules/trainers/presentParty.js";
 import { nextBattleEvolution } from "../../modules/evolution/afterBattle.js";
 import { currentHour, startBattleEvolution } from "../../modules/items/itemFlow.js";
 import { giveHeldItem, heldChangeNotice } from "../../modules/items/heldItems.js";
@@ -310,8 +313,15 @@ function scheduleArrival(session: Session, interaction: ComponentInteraction, un
 
 /** Menu de campo: VS Seeker, Itemfinder, Escape Rope e os golpes de campo da equipe (Flash, Dig, Fly...). */
 async function handleField(session: Session, interaction: StringSelectMenuInteraction): Promise<void> {
-  void busyOf(interaction)?.now();
   const key = interaction.values[0] ?? "";
+  // Pokémon e Mochila abrem numa mensagem só sua, e a tela do jogo fica como está
+  if (key === "f:party" || key === "f:bag") {
+    const { container, userId } = session;
+    const payload = key === "f:bag" ? await bagCard(container, userId, interaction.user.username, interaction.guildId ?? "", "items") : await partyCard(container, userId, interaction.user.username, interaction.guildId);
+    await interaction.reply(ephemeral(payload));
+    return;
+  }
+  void busyOf(interaction)?.now();
   session.host.abilities = await fieldAbilities(session);
   if (key === "f:travel") return present(session, interaction, { journey: {} });
   if (key === "f:options") return present(session, interaction, { settings: true });
@@ -1093,12 +1103,15 @@ export const playButton = defineButton({
         await interaction.deferUpdate();
         return;
       }
-      const nickname = interaction.fields.getTextInputValue("name").trim().slice(0, 10);
+      // só o que o teclado de nomes do jogo tem (sem * _ ` ~ | #, que viram formatação no Discord)
+      const typed = interaction.fields.getTextInputValue("name");
+      const nickname = cleanNickname(typed);
       const owned = await container.pokemon.findById(pause.pokemonId);
       if (nickname) await container.pokemon.update(pause.pokemonId, { nickname });
       await resumeScript(opened.host);
       const species = owned ? container.gameData.species(owned.data.species) : undefined;
-      const notice = nickname && owned ? ("✏️ " + container.emojis.pokemon(owned.data.species) + " " + (species?.displayName ?? "Pokémon") + " agora se chama **" + nickname + "**.").replace("  ", " ") : undefined;
+      const dropped = typed.trim() && nickname !== typed.trim().slice(0, 10) ? " Os símbolos que o jogo não tem (como * _ ` ~ | #) ficaram de fora." : "";
+      const notice = nickname && owned ? ("✏️ " + container.emojis.pokemon(owned.data.species) + " " + (species?.displayName ?? "Pokémon") + " agora se chama **" + nickname + "**." + dropped).replace("  ", " ") : typed.trim() ? "✏️ O apelido só tinha símbolos que o jogo não tem: o Pokémon ficou com o nome da espécie." : undefined;
       await present(opened, interaction, notice ? { notice } : {});
     });
   },

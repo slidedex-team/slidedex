@@ -45,6 +45,15 @@ test("trade troca os donos e cada Pokémon fica na vaga da equipe do que foi env
   assert.equal(partyA[0]!.id, charmander);
 });
 
+test("apelido salvo com formatação do Discord (de antes do filtro) volta limpo", async () => {
+  const { pokemon, ids } = await setup();
+  const [charmander, pidgey] = ids.a!;
+  await pokemon.update(charmander!, { nickname: "**chu" });
+  await pokemon.update(pidgey!, { nickname: "***" });
+  assert.equal((await pokemon.findById(charmander!))!.data.nickname, "chu");
+  assert.equal((await pokemon.findById(pidgey!))!.data.nickname, null, "só símbolos: fica o nome da espécie");
+});
+
 test("trade não faz nada se um dos Pokémon já mudou de dono", async () => {
   const { trainers, pokemon, ids } = await setup();
   const fromA = (await pokemon.findById(ids.a![1]!))!;

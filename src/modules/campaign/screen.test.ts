@@ -765,6 +765,10 @@ test("Opções: o menu de campo tem Opções e o estilo de batalha troca entre T
   const screen = json(await buildScreen(session));
   assert.match(screen, /"value":"f:options"/);
   assert.match(screen, /Estilo de batalha: TROCAR \(Shift\)/);
+  // o menu do jogo, como o START: Pokémon e Mochila primeiro, com nome claro
+  assert.match(screen, /"placeholder":"📋 Menu: Pokémon, Mochila, Viajar, Opções…"/);
+  assert.ok(screen.indexOf('"value":"f:party"') < screen.indexOf('"value":"f:bag"') && screen.indexOf('"value":"f:bag"') < screen.indexOf('"value":"f:options"'));
+  const replies: { flags?: number }[] = [];
   const edits: string[] = [];
   const interaction = (values?: string[]) => ({
     user: { id: "u1", username: "Leaf" },
@@ -785,7 +789,17 @@ test("Opções: o menu de campo tem Opções e o estilo de batalha troca entre T
       edits.push(json(payload));
       return { id: "m1" };
     },
+    async reply(payload: { flags?: number }) {
+      replies.push(payload);
+    },
   });
+  // a Mochila abre numa mensagem só de quem clicou; a tela do jogo não muda
+  Object.assign(container, { guildSettings: { get: async () => ({ region: "kanto" }) } });
+  await playButton.execute(interaction(["f:bag"]) as never, ["u1", "field"], container);
+  assert.equal(replies.length, 1);
+  assert.ok((replies[0]!.flags ?? 0) & 64, "efêmera");
+  assert.match(json(replies[0] as never), /bag:u1|bagclose:u1/);
+  assert.equal(edits.length, 0);
   await playButton.execute(interaction(["f:options"]) as never, ["u1", "field"], container);
   assert.match(edits.at(-1)!, /OPÇÕES/);
   assert.match(edits.at(-1)!, /jg:u1:opt:set/);

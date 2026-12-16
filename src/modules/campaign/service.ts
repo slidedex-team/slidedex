@@ -1094,10 +1094,14 @@ function mapControls(session: Session, card: ContainerBuilder, routes: Route[], 
       ),
     );
   }
-  // itens registrados e golpes de campo (o menu de equipe do jogo): VS Seeker, Itemfinder, Escape Rope, Flash, Fly...
+  // o menu do jogo (como o START): Pokémon, Mochila, Viajar, os golpes de campo e itens registrados e as Opções
   const actions = fieldActions(session.host);
   // a viagem a pé até um lugar já visitado (o menu Viajar)
   if (canJourney(session.host) && journeyPlaces(session.host).some((place) => place.map !== state.map)) actions.unshift({ key: "f:travel", label: "Viajar", description: "Ir a pé até um lugar onde você já esteve", emoji: "🧭" });
+  actions.unshift(
+    { key: "f:party", label: "Pokémon", description: "Ver a sua equipe, os golpes e o estado de cada um", emoji: "🐾" },
+    { key: "f:bag", label: "Mochila", description: "Usar Potion, Rare Candy e outros itens nos seus Pokémon", emoji: "🎒" },
+  );
   // OPTION do menu START (o estilo de batalha)
   if (!state.script) actions.push({ key: "f:options", label: "Opções", description: "Estilo de batalha: " + (state.options?.battleStyle === "set" ? "FIXO (Set)" : "TROCAR (Shift)"), emoji: "⚙️" });
   if (actions.length) {
@@ -1105,7 +1109,7 @@ function mapControls(session: Session, card: ContainerBuilder, routes: Route[], 
       row(
         new StringSelectMenuBuilder()
           .setCustomId(customId(PREFIX, userId, "field"))
-          .setPlaceholder("Usar um item ou golpe de campo…")
+          .setPlaceholder("📋 Menu: Pokémon, Mochila, Viajar, Opções…")
           .setDisabled(disabled)
           .addOptions(
             actions.slice(0, 25).map((action) => {
