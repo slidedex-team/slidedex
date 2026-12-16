@@ -3,7 +3,11 @@ import { test } from "node:test";
 import * as crush from "./berryCrush.js";
 import * as jump from "./pokemonJump.js";
 import * as dodrio from "./dodrio.js";
-import { applyResults, choose, createRoom, joinOptions, press, startIfReady, tickRoom } from "./MinigameService.js";
+import { applyResults, choose, createRoom, joinOptions, press, roomCard, sceneOf, startIfReady, tickRoom, type MinigameRoom } from "./MinigameService.js";
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { paths } from "../../shared/paths.js";
+import { renderPokemonJump } from "../minigame-render/pokemonJump.js";
 import type { Container } from "../../core/container.js";
 import type { CampaignState } from "../campaign/state.js";
 import { newGame } from "../campaign/state.js";
@@ -86,6 +90,36 @@ test("Pokémon Jump: pular dentro da janela vale 10 + bônus de quem pula junto;
   assert.equal(late.phase, "over");
   assert.equal(late.players[1]!.hit, true, "o rápido tem a janela menor");
   assert.ok(jump.windowMs(late, { ...late.players[0]!, jumpType: "slow" }) > jump.windowMs(late, late.players[0]!));
+});
+
+test("Pokémon Jump: a tela do GBA segue o jogo (cipó no alto, embaixo na hora do pulo, quem pulou no ar, o tropeço e a faixa de bônus)", async () => {
+  const game = jump.newJumpGame([{ userId: "a", name: "Ash", species: 25, jumpType: "normal" }, { userId: "b", name: "Misty", species: 39, jumpType: "slow" }], 0, fixed(0));
+  const room = { id: "r", kind: "pokemon-jump", guildId: "g", channelId: "c", players: [], status: "playing", createdAt: 0, jump: game, dirty: false, urgent: false, lastEdit: 0 } as unknown as MinigameRoom;
+  assert.equal(sceneOf(room, 0)!.vine, 0, "subindo: VINE_HIGHEST");
+  assert.equal(sceneOf(room, 0)!.names, false, "no meio do jogo os nomes somem");
+  jump.tickJump(game, game.opensAt, fixed(0));
+  jump.pressJump(game, 0, game.opensAt + 10);
+  const window = sceneOf(room, game.opensAt + 20)!;
+  assert.equal(window.vine, 5, "a janela do pulo: VINE_LOWEST");
+  assert.deepEqual(window.players.map((player) => player.jumping), [true, false]);
+  jump.pressJump(game, 1, game.opensAt + 30);
+  jump.tickJump(game, game.opensAt + 40, fixed(0));
+  const bonus = sceneOf(room, game.opensAt + 50)!;
+  assert.equal(bonus.bonus, 2, "os dois pularam juntos: a faixa de +50");
+  assert.ok(bonus.players.every((player) => player.star));
+  jump.pressJump(game, 0, game.opensAt - 100);
+  room.status = "over";
+  const over = sceneOf(room)!;
+  assert.deepEqual(over.players.map((player) => player.hit), [true, false]);
+  assert.equal(over.names, true);
+  assert.equal(sceneOf({ ...room, jump: undefined } as MinigameRoom), undefined);
+  const container = { emojis: { pokemon: () => "", item: () => "" } } as unknown as Container;
+  const withImage = JSON.stringify(roomCard(container, room, Date.now(), { url: "attachment://pokemon-jump.png", file: {} as never }).components);
+  assert.match(withImage, /attachment:\/\/pokemon-jump\.png/);
+  if (existsSync(path.join(paths.assets, "pokemon-jump", "scenery.png"))) {
+    const png = await renderPokemonJump(over);
+    assert.equal(png.subarray(1, 4).toString(), "PNG");
+  }
 });
 
 test("Pokémon Jump: o prêmio sai com 5000 pontos e a quantidade sobe com a pontuação", () => {

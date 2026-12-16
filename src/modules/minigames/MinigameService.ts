@@ -6,7 +6,8 @@ import type { MinigameKind, MinigameRecords } from "../campaign/state.js";
 import { withCampaignLock } from "../campaign/service.js";
 import { giveBerryPowder, berryPowderOf } from "../campaign/script.js";
 import { pokemonName } from "../pokemon/presentPokemon.js";
-import { COLORS, componentEmoji, separator, text, v2, type V2Payload } from "../ui/v2.js";
+import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
+import { renderPokemonJump, VINE_HIGHEST, VINE_LOWEST, type JumpScreen } from "../minigame-render/pokemonJump.js";
 import * as crush from "./berryCrush.js";
 import * as jump from "./pokemonJump.js";
 import * as dodrio from "./dodrio.js";
@@ -411,7 +412,37 @@ export async function applyResults(container: Container, room: MinigameRoom, ran
 const BERRY_ICONS = ["🔵", "🟢", "🟡"];
 const NUMBERS = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"];
 
-export function roomCard(container: Container, room: MinigameRoom, now = Date.now()): V2Payload {
+/** A tela do GBA do jogo em andamento (por enquanto, o Pokémon Jump). */
+export function sceneOf(room: MinigameRoom, now = Date.now()): JumpScreen | undefined {
+  const game = room.jump;
+  if (!game || (room.status !== "playing" && room.status !== "over")) return undefined;
+  const bonus = game.phase === "swing" ? game.lastBonus : undefined;
+  return {
+    // o cipó no alto enquanto sobe e passa por cima; embaixo (na frente dos Pokémon) quando é hora de pular
+    vine: game.phase === "swing" ? (game.opensAt - now > 900 ? VINE_HIGHEST : 2) : VINE_LOWEST,
+    players: game.players.map((player) => ({
+      name: player.name,
+      species: player.species,
+      jumping: game.phase === "window" && player.pressedAt !== undefined,
+      hit: Boolean(player.hit),
+      star: bonus !== undefined && bonus === game.players.length,
+    })),
+    score: game.score,
+    jumpsInRow: game.jumpsInRow,
+    ...(bonus ? { bonus } : {}),
+    names: room.status === "over",
+  };
+}
+
+/** A mensagem da sala com a imagem do jogo, quando ele tem tela. */
+export async function roomMessage(container: Container, room: MinigameRoom, now = Date.now()): Promise<V2Payload> {
+  const scene = sceneOf(room, now);
+  if (!scene) return roomCard(container, room, now);
+  const image = attachment(await renderPokemonJump(scene), "pokemon-jump.png");
+  return roomCard(container, room, now, image);
+}
+
+export function roomCard(container: Container, room: MinigameRoom, now = Date.now(), scene?: ReturnType<typeof attachment>): V2Payload {
   const card = new ContainerBuilder().setAccentColor(room.status === "closed" ? COLORS.neutral : COLORS.brand).addTextDisplayComponents(text("### " + ICONS[room.kind] + " " + TITLES[room.kind]));
   if (room.status === "closed") {
     card.addTextDisplayComponents(text(room.notice ?? "A sala fechou."));
@@ -424,12 +455,12 @@ export function roomCard(container: Container, room: MinigameRoom, now = Date.no
     return v2(card);
   }
   if (room.crush) crushCard(container, room, room.crush, card, now);
-  else if (room.jump) jumpCard(container, room, room.jump, card);
+  else if (room.jump) jumpCard(container, room, room.jump, card, scene);
   else if (room.dodrio) dodrioCard(room, room.dodrio, card);
   if (room.status === "over") {
     card.addSeparatorComponents(separator()).addTextDisplayComponents(text("**Resultado**", ...(room.results ?? ["Gravando os resultados…"])));
   }
-  return v2(card);
+  return v2(card, scene ? [scene.file] : []);
 }
 
 function playerLine(container: Container, room: MinigameRoom): string {
@@ -478,17 +509,17 @@ function crushCard(container: Container, room: MinigameRoom, game: crush.CrushGa
   if (room.status === "playing") card.addActionRowComponents(row(button(room.id, "Esmagar!", ["crush"], ButtonStyle.Primary, "💥")));
 }
 
-function jumpCard(container: Container, room: MinigameRoom, game: jump.JumpGame, card: ContainerBuilder): void {
+function jumpCard(container: Container, room: MinigameRoom, game: jump.JumpGame, card: ContainerBuilder, scene?: ReturnType<typeof attachment>): void {
   const status = game.phase === "window" ? "## ⬇️ PULE AGORA!" : game.phase === "swing" ? "### 🌿 O cipó está subindo… espere" : "### 💥 Tropeçou!";
-  card.addTextDisplayComponents(
-    text(
-      "**Pontos:** " + game.score + " · **Pulos seguidos:** " + game.jumpsInRow + (game.lastBonus ? " · ✨ " + game.lastBonus + " juntos!" : ""),
-      "",
-      status,
-      "",
-      game.players.map((player) => container.emojis.pokemon(player.species) + " " + player.name + (player.hit ? " 💥" : game.phase === "window" && player.pressedAt !== undefined ? " ⤴️" : "")).join(" · "),
-    ),
-  );
+  const players = game.players.map((player) => container.emojis.pokemon(player.species) + " " + player.name + (player.hit ? " 💥" : game.phase === "window" && player.pressedAt !== undefined ? " ⤴️" : "")).join(" · ");
+  if (scene) {
+    // a tela do GBA já mostra os pontos e os pulos; embaixo, quem é quem (da esquerda para a direita)
+    card.addTextDisplayComponents(text(status)).addMediaGalleryComponents(gallery({ url: scene.url, description: "Pokémon Jump" })).addTextDisplayComponents(text("-# " + players));
+  } else {
+    card.addTextDisplayComponents(
+      text("**Pontos:** " + game.score + " · **Pulos seguidos:** " + game.jumpsInRow + (game.lastBonus ? " · ✨ " + game.lastBonus + " juntos!" : ""), "", status, "", players),
+    );
+  }
   if (room.status === "playing") card.addActionRowComponents(row(button(room.id, "Pular!", ["jump"], ButtonStyle.Primary, "⤴️")));
 }
 

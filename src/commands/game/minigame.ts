@@ -2,7 +2,7 @@ import { MessageFlags, type Client } from "discord.js";
 import type { Container } from "../../core/container.js";
 import { defineButton } from "../../core/interactions/types.js";
 import type { MinigameKind } from "../../modules/campaign/state.js";
-import { applyResults, closeRoom, choose, createRoom, EDIT_MS, forgetRoom, getRoom, joinMenu, leave, persistRoom, press, restoreRooms, roomCard, startIfReady, tickRoom, type MinigameRoom } from "../../modules/minigames/MinigameService.js";
+import { applyResults, closeRoom, choose, createRoom, EDIT_MS, forgetRoom, getRoom, joinMenu, leave, persistRoom, press, restoreRooms, roomCard, roomMessage, startIfReady, tickRoom, type MinigameRoom } from "../../modules/minigames/MinigameService.js";
 import { errorNotice, notice, type V2Payload, ephemeral, noticeCard, errorCard } from "../../modules/ui/v2.js";
 
 /** O relógio das salas: anda o jogo e edita a mensagem no canal quando muda. */
@@ -16,7 +16,7 @@ async function editRoom(client: Client, container: Container, room: MinigameRoom
   room.lastEdit = Date.now();
   const channel = client.channels.cache.get(room.channelId) ?? (await client.channels.fetch(room.channelId).catch(() => null));
   if (!channel?.isTextBased()) return;
-  await channel.messages.edit(room.messageId, roomCard(container, room)).catch((error: unknown) => container.logger?.warn("Falha ao atualizar o minijogo", error));
+  await channel.messages.edit(room.messageId, { ...(await roomMessage(container, room)), attachments: [] }).catch((error: unknown) => container.logger?.warn("Falha ao atualizar o minijogo", error));
 }
 
 function startLoop(client: Client, container: Container, room: MinigameRoom): void {
