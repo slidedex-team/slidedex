@@ -22,6 +22,8 @@ export interface PartyInfoRects {
   hp: PartyPoint;
   maxHp: PartyPoint;
   hpBar: PartyPoint & { width: number };
+  // descTextLeft/descTextTop: o texto que troca o HP (APTO, NÃO APTO, APRENDIDO, Sem uso.)
+  description: PartyPoint;
 }
 
 // sPartyMenuSpriteCoords[PARTY_LAYOUT_SINGLE]: centro dos sprites (ícone, item segurado, status, Poké Ball).
@@ -60,8 +62,8 @@ export const PARTY_LAYOUT: Record<BattleRenderVersionGroup, PartyLayout> = {
   "firered-leafgreen": {
     slots: SLOTS,
     infoRects: {
-      left: { nickname: { x: 24, y: 11 }, level: { x: 32, y: 20 }, gender: { x: 64, y: 20 }, hp: { x: 38, y: 36 }, maxHp: { x: 53, y: 36 }, hpBar: { x: 24, y: 35, width: 48 } },
-      right: { nickname: { x: 22, y: 3 }, level: { x: 32, y: 12 }, gender: { x: 64, y: 12 }, hp: { x: 102, y: 12 }, maxHp: { x: 117, y: 12 }, hpBar: { x: 88, y: 10, width: 48 } },
+      left: { nickname: { x: 24, y: 11 }, level: { x: 32, y: 20 }, gender: { x: 64, y: 20 }, hp: { x: 38, y: 36 }, maxHp: { x: 53, y: 36 }, hpBar: { x: 24, y: 35, width: 48 }, description: { x: 12, y: 34 } },
+      right: { nickname: { x: 22, y: 3 }, level: { x: 32, y: 12 }, gender: { x: 64, y: 12 }, hp: { x: 102, y: 12 }, maxHp: { x: 117, y: 12 }, hpBar: { x: 88, y: 10, width: 48 }, description: { x: 77, y: 4 } },
     },
     sprites: sprites([
       [16, 40, 20, 50, 56, 52, 16, 34],
@@ -78,8 +80,8 @@ export const PARTY_LAYOUT: Record<BattleRenderVersionGroup, PartyLayout> = {
   emerald: {
     slots: SLOTS,
     infoRects: {
-      left: { nickname: { x: 24, y: 11 }, level: { x: 32, y: 20 }, gender: { x: 64, y: 20 }, hp: { x: 38, y: 37 }, maxHp: { x: 53, y: 37 }, hpBar: { x: 24, y: 35, width: 48 } },
-      right: { nickname: { x: 22, y: 3 }, level: { x: 30, y: 12 }, gender: { x: 62, y: 12 }, hp: { x: 102, y: 12 }, maxHp: { x: 117, y: 12 }, hpBar: { x: 88, y: 10, width: 48 } },
+      left: { nickname: { x: 24, y: 11 }, level: { x: 32, y: 20 }, gender: { x: 64, y: 20 }, hp: { x: 38, y: 37 }, maxHp: { x: 53, y: 37 }, hpBar: { x: 24, y: 35, width: 48 }, description: { x: 12, y: 34 } },
+      right: { nickname: { x: 22, y: 3 }, level: { x: 30, y: 12 }, gender: { x: 62, y: 12 }, hp: { x: 102, y: 12 }, maxHp: { x: 117, y: 12 }, hpBar: { x: 88, y: 10, width: 48 }, description: { x: 77, y: 4 } },
     },
     sprites: sprites([
       [16, 40, 20, 50, 50, 52, 16, 34],

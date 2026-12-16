@@ -113,6 +113,24 @@ test("CANCEL selecionado troca a paleta do botão; a mensagem some com message: 
   assert.equal(countColor(silent, palette[1]!, window.x, window.y, window.width, window.height), 0);
 });
 
+test("Tutor e pedras: a descrição (APTO!, Sem uso.) troca o HP e a barra, na caixa sem HP como a do ovo", async () => {
+  const assets = await assetsPromise;
+  const set = assets.set("firered-leafgreen");
+  const base: PartyScreen = { versionGroup: "firered-leafgreen", party: [mon(), mon()], cursor: 0, message: null };
+  const normal = await composePartyScreen(base, { assets });
+  const able = await composePartyScreen({ ...base, party: [mon({ description: "APTO!" }), mon({ description: "NÃO APTO!" })] }, { assets });
+  const layout = PARTY_LAYOUT["firered-leafgreen"];
+  for (const [slot, rects] of [[0, layout.infoRects.left], [1, layout.infoRects.right]] as const) {
+    const window = layout.slots[slot]!;
+    const bar = rects.hpBar;
+    // sem a barra de HP (nem verde nem a parte vazia) e com o texto no lugar
+    const green = set.hpBar.green[0]!;
+    assert.ok(countColor(normal, green, window.x + bar.x, window.y + bar.y, bar.width, 3) > 0);
+    assert.equal(countColor(able, green, window.x + bar.x, window.y + bar.y, bar.width, 3), 0);
+    assert.ok(!sameRegion(normal, able, window.x + rects.description.x, window.y + rects.description.y, 40, 12));
+  }
+});
+
 test("renderPartyScreen gera PNG 720x480 (escala 3) para FRLG e Emerald", async () => {
   const assets = await assetsPromise;
   for (const versionGroup of ["firered-leafgreen", "emerald"] as const) {

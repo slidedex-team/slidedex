@@ -213,7 +213,7 @@ test("diálogo: cada fala com o nome de quem fala, placas e avisos de item com e
   );
 });
 
-test("tela do jogo: tutor de golpes lista quem pode aprender e pede o golpe a esquecer", async () => {
+test("tela do jogo: tutor de golpes mostra a equipe do jogo (APTO!/NÃO APTO!), lista quem pode aprender e pede o golpe a esquecer", async () => {
   const { container, session } = await setup();
   const { createPokemon } = await import("../../domain/pokemon/create.js");
   const { teachTutorMove, tutorCheck } = await import("./tutor.js");
@@ -225,16 +225,33 @@ test("tela do jogo: tutor de golpes lista quem pode aprender e pede o golpe a es
   assert.match(list, /Ensinar \*\*Mega Punch\*\* a qual Pokémon/);
   assert.match(list, /Pode aprender \(vai esquecer um golpe\)/);
   assert.match(list, /Não pode aprender/);
+  // a tela de equipe: ▲▼, Ensinar (só para quem pode) e Cancelar
+  if (hasAssets) assert.match(list, /"description":"Equipe"/);
+  assert.match(list, /:pcur:1"/);
+  assert.match(list, new RegExp('"custom_id":"[^"]*:tutsel:' + charmander.id + '"'));
+  assert.match(list, /"label":"Cancelar"[^}]*"custom_id":"[^"]*:tutno"|"custom_id":"[^"]*:tutno"[^}]*"label":"Cancelar"/);
   assert.equal(tutorCheck(container, pidgey, "mega-punch"), "cannot");
   assert.equal(charmander.data.moves.length, 4);
   session.state.script = { stack: [], pause: { kind: "tutor", move: "mega-punch", pokemonId: charmander.id } };
   const forget = json(await buildScreen(session));
   assert.match(forget, /já conhece quatro golpes/);
-  assert.match(forget, /Não esquecer nenhum/);
+  assert.match(forget, /:tutf:-1"/);
+  if (hasAssets) assert.match(forget, /"description":"Golpes"/);
   const taught = await teachTutorMove(container, charmander, "mega-punch", 0);
   assert.deepEqual(taught, { ok: true, forgotten: charmander.data.moves[0]!.move });
   const after = await container.pokemon.findById(charmander.id);
   assert.equal(after!.data.moves[0]!.move, "mega-punch");
+});
+
+test("rodapé do mapa: sem o dinheiro e as instruções; o Pokémon envenenado mostra o HP e quando o veneno tira o próximo", async () => {
+  const { container, session } = await setup();
+  assert.doesNotMatch(json(await buildScreen(session)), /Use as setas|₽/);
+  const { owned } = await container.game.addPokemon("u1", createPokemon(data, { species: 4, level: 20, versionGroup: "firered-leafgreen", otId: 1 }), null);
+  await container.pokemon.update(owned.id, { status: "poison" });
+  session.state.stepCounters = { poison: 3, happiness: 0 };
+  session.state.poisonLog = [{ id: owned.id, lost: 2 }];
+  const footer = json(await buildScreen(session));
+  assert.match(footer, /está envenenado · \d+\/\d+ HP · perdeu 2 HP no caminho · perde 1 HP a cada 5 passos \(o próximo em 2 passos\)/);
 });
 
 test("outros jogadores: o repositório acha quem está no mesmo mapa e a tela desenha sem erro", async () => {

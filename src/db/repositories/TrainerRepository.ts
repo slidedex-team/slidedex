@@ -2,8 +2,8 @@ import { and, eq, gte, sql } from "drizzle-orm";
 import type { Database } from "../client.js";
 import { trainers, type TrainerRow } from "../schema.js";
 
-/** Pausa maior que isso não conta como tempo de jogo (o jogador saiu). */
-export const PLAY_GAP_MS = 120_000;
+/** Pausa maior que isso não conta como tempo de jogo (o jogador saiu); até ela, lendo, andando ou pensando, conta. */
+export const PLAY_GAP_MS = 5 * 60_000;
 
 export class TrainerRepository {
   constructor(private readonly db: Database) {}
@@ -29,6 +29,14 @@ export class TrainerRepository {
         playMs: sql`${trainers.playMs} + CASE WHEN ${trainers.lastActiveAt} IS NOT NULL AND ${now} - ${trainers.lastActiveAt} BETWEEN 0 AND ${PLAY_GAP_MS} THEN ${now} - ${trainers.lastActiveAt} ELSE 0 END`,
         lastActiveAt: now,
       })
+      .where(eq(trainers.userId, userId));
+  }
+
+  /** Garante pelo menos esse tempo de jogo (a estimativa de quem jogou antes do relógio novo). */
+  async raisePlayMs(userId: string, atLeast: number): Promise<void> {
+    await this.db
+      .update(trainers)
+      .set({ playMs: sql`MAX(${trainers.playMs}, ${Math.max(0, Math.round(atLeast))})` })
       .where(eq(trainers.userId, userId));
   }
 

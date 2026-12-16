@@ -214,6 +214,10 @@ export interface CampaignState {
   encounter: { steps: number; buff: number; prevBehavior: number };
   /** VAR_POISON_STEP_COUNTER e VAR_HAPPINESS_STEP_COUNTER do field_control_avatar.c. */
   stepCounters?: { poison: number; happiness: number };
+  /** O tempo de jogo já é o do relógio novo (quem jogou antes dele ganhou a estimativa pelo progresso uma vez). */
+  playClock?: boolean;
+  /** O HP que o veneno tirou de cada um na última caminhada (o rodapé do mapa mostra). */
+  poisonLog?: { id: number; lost: number }[];
   /** Passos com o VS Seeker na mochila (a bateria carrega com 100). */
   vsSeekerSteps?: number;
   script?: ScriptRun;
@@ -303,6 +307,7 @@ export function newGame(): CampaignState {
     strVars: {},
     // NewGameInitData: o PC começa com uma Potion
     pcItems: { potion: 1 },
+    playClock: true,
   };
 }
 

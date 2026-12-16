@@ -27,6 +27,11 @@ export class CampaignRepository {
     });
   }
 
+  /** Marca no save que o tempo de jogo já passou pela estimativa (só esse campo, sem mexer no resto do estado). */
+  async markPlayClock(userId: string): Promise<void> {
+    await this.db.update(campaigns).set({ state: sql`json_set(${campaigns.state}, '$.playClock', json('true'))` }).where(eq(campaigns.userId, userId));
+  }
+
   async get(userId: string): Promise<CampaignRow | undefined> {
     return this.db.query.campaigns.findFirst({ where: eq(campaigns.userId, userId) });
   }

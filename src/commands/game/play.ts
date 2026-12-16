@@ -629,7 +629,7 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         await settle(session.host);
         return present(session, interaction);
       case "pcur":
-        if (state.script?.pause?.kind !== "party") return present(session, interaction);
+        if (state.script?.pause?.kind !== "party" && state.script?.pause?.kind !== "tutor") return present(session, interaction);
         return present(session, interaction, { party: Number(rest[0]) || 0 });
       case "fmc":
         if (state.script?.pause?.kind !== "forget-move") return present(session, interaction);
@@ -758,7 +758,7 @@ async function tutor(session: Session, interaction: ComponentInteraction, action
     return present(session, interaction);
   }
   const moveLabel = container.gameData.move(pause.move)?.displayName ?? pause.move;
-  const pokemonId = action === "tutsel" ? (interaction.isStringSelectMenu() ? Number(interaction.values[0]) : NaN) : pause.pokemonId;
+  const pokemonId = action === "tutsel" ? Number(interaction.isStringSelectMenu() ? interaction.values[0] : arg) : pause.pokemonId;
   const owned = pokemonId === undefined || Number.isNaN(pokemonId) ? undefined : await container.pokemon.findById(pokemonId);
   if (!owned || owned.ownerId !== userId || owned.partySlot === null) {
     pause.pokemonId = undefined;

@@ -2,7 +2,7 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, StringS
 import type { Container } from "../../core/container.js";
 import { customId } from "../../core/interactions/types.js";
 import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
-import { createShedinja, decidePendingMove, evolvePokemon, isHmMove } from "../../domain/evolution/index.js";
+import { createShedinja, decidePendingMove, evolutionTarget, evolvePokemon, isHmMove } from "../../domain/evolution/index.js";
 import { fieldItem, useItem, type ItemMessage, type ItemUseFailure, type PendingEvolution } from "../../domain/items/index.js";
 import type { PokemonInstance } from "../../domain/pokemon/types.js";
 import { IN_BATTLE_MESSAGE, inBattle } from "../battle/BattleService.js";
@@ -12,7 +12,7 @@ import { STAT_LABELS } from "../presentation/labels.js";
 import { hpBar, hpOf, partyScreenMon, STATUS_LABELS } from "../trainers/presentParty.js";
 import { DEFAULT_REGION, REGIONS } from "../../domain/games.js";
 import { battleRenderVersionGroup } from "../battle-render/index.js";
-import { renderPartyScreen } from "../party-render/index.js";
+import { PARTY_DESCRIPTIONS, renderPartyScreen } from "../party-render/index.js";
 import { attachment, COLORS, componentEmoji, gallery, text, v2, type V2Payload } from "../ui/v2.js";
 import { bumpEvolutionCard, newReplayId, renderEvolutionClip, replayButton, storeEvolutionReplay } from "../evolution/evolutionClip.js";
 import { nationalDexEnabled } from "../pokedex/dex.js";
@@ -125,6 +125,14 @@ function moveTypeEmoji(container: Container, move: string): string {
   return (type && container.emojis.type(type, "")) || "⚔️";
 }
 
+/** DisplayPartyPokemonDataForMoveTutorOrEvolutionItem: com a pedra de evolução, quem não evolui com ela mostra "Sem uso." no lugar do HP. */
+function pickerMon(container: Container, data: PokemonInstance, item: string) {
+  const mon = partyScreenMon(container, data);
+  if (fieldItem(item, data.versionGroup)?.use !== "evolution-stone") return mon;
+  const check = evolutionTarget(container.gameData, data, { kind: "item", item });
+  return check.evolves || check.reason === "national-dex-required" ? mon : { ...mon, description: PARTY_DESCRIPTIONS.noUse };
+}
+
 /**
  * Escolha do Pokémon para um item fora da batalha: a tela de Pokémon do jogo (como no comando de equipe) com
  * "Usar em qual POKéMON?"; ▲▼ movem o cursor e o botão usa no Pokémon marcado.
@@ -135,7 +143,7 @@ export async function partyPicker(container: Container, userId: string, item: st
   const slot = party.length ? ((Math.trunc(cursor) % party.length) + party.length) % party.length : 0;
   const versionGroup = battleRenderVersionGroup(REGIONS[settings?.region ?? DEFAULT_REGION].spritePriority[0]);
   const png = party.length
-    ? await renderPartyScreen({ versionGroup, party: party.map((owned) => partyScreenMon(container, owned.data)), cursor: slot, message: "Usar em qual POKéMON?" }, { scale: 3 }).catch((error: unknown) => {
+    ? await renderPartyScreen({ versionGroup, party: party.map((owned) => pickerMon(container, owned.data, item)), cursor: slot, message: "Usar em qual POKéMON?" }, { scale: 3 }).catch((error: unknown) => {
         container.logger?.warn("Falha ao desenhar a tela de Pokémon", error);
         return undefined;
       })

@@ -25,6 +25,8 @@ export interface PartyScreenMon {
   icon?: string;
   // ovo: só o nome, na caixa sem a barra de HP (DisplayPartyPokemonData com MON_DATA_IS_EGG)
   egg?: boolean;
+  // DisplayPartyPokemonDescriptionData: no lugar do HP, o texto do tutor e dos itens (APTO!, NÃO APTO!, Sem uso.)
+  description?: string;
 }
 
 // índice do slot (0..5) ou o botão CANCEL
@@ -113,13 +115,15 @@ async function drawSlot(target: RgbaImage, ctx: PartyContext, slot: number, mon:
   }
   const state = partySlotState(mon, selected);
   const palette = ctx.set.slotPalettes[state];
-  const noHp = mon.egg ? ctx.set.slots[column === "main" ? "mainNoHp" : "wideNoHp"]?.[selected ? "selected" : "default"] : undefined;
+  const noHp = mon.egg || mon.description !== undefined ? ctx.set.slots[column === "main" ? "mainNoHp" : "wideNoHp"]?.[selected ? "selected" : "default"] : undefined;
   blit(target, await ctx.assets.battle.image(noHp ?? ctx.set.slots[column][state]), window.x, window.y);
   const rects = ctx.layout.infoRects[slot === 0 ? "left" : "right"];
   // sFontColorTable[0]: {TRANSPARENT, LIGHT_GRAY (3), DARK_GRAY (2)}
   const colors = { fg: palette[3]!, shadow: palette[2]! };
   const name = gameCase ? mon.name.toUpperCase() : mon.name;
   print(target, ctx, window, "small", name, rects.nickname.x, rects.nickname.y, colors);
+  // FONT_NORMAL_COPY_1 em descTextLeft/descTextTop com as cores do apelido
+  if (mon.description !== undefined) print(target, ctx, window, "normal-copy-1", mon.description, rects.description.x, rects.description.y, colors);
   if (mon.egg) return;
   if (ailmentFrame(mon) === undefined) print(target, ctx, window, "small", ctx.layout.levelPrefix + String(Math.max(1, Math.trunc(mon.level))), rects.level.x, rects.level.y, colors);
   const gender = genderSymbol(mon);
@@ -128,6 +132,7 @@ async function drawSlot(target: RgbaImage, ctx: PartyContext, slot: number, mon:
     const [fg, shadow] = ctx.set.gender[gender];
     print(target, ctx, window, "small", gender === "male" ? "♂" : "♀", rects.gender.x, rects.gender.y, { fg, shadow });
   }
+  if (mon.description !== undefined) return;
   const hp = Math.max(0, Math.min(Math.trunc(mon.hp), Math.trunc(mon.maxHp)));
   print(target, ctx, window, "small", rightAlign(hp, 3, ctx.versionGroup) + "/", rects.hp.x, rects.hp.y, colors);
   print(target, ctx, window, "small", "/" + rightAlign(mon.maxHp, 3, ctx.versionGroup), rects.maxHp.x, rects.maxHp.y, colors);
