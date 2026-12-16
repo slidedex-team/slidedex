@@ -262,6 +262,33 @@ export function markJourneySeen(state: CampaignState): void {
   if (state.journey && state.journey.until === undefined) state.journey.seen = true;
 }
 
+/** Uma viagem andando agora (o bot tem a hora da próxima parada marcada). */
+export function isJourneyMoving(userId: string): boolean {
+  return timers.has(userId);
+}
+
+/**
+ * A conversa adiantou a viagem: tudo o que falta acontece `ms` antes (como se ela tivesse saído antes). Não passa da
+ * próxima parada: se chegar nela, a parada acontece agora. Devolve quanto adiantou de fato.
+ */
+export async function hurryJourney(container: Container, userId: string, ms: number, now = Date.now()): Promise<number> {
+  if (ms <= 0 || !timers.has(userId)) return 0;
+  return withCampaignLock(userId, async () => {
+    const row = await container.campaigns.get(userId);
+    const journey = row?.state.journey;
+    if (!row || !journey || journey.until === undefined) return 0;
+    const applied = Math.min(ms, Math.max(0, journey.until - now));
+    if (applied <= 0) return 0;
+    journey.clock -= applied;
+    journey.until -= applied;
+    if (journey.eta !== undefined) journey.eta -= applied;
+    journey.chat = (journey.chat ?? 0) + applied;
+    await container.campaigns.save(userId, row.state);
+    scheduleJourney(container, userId, journey.until);
+    return applied;
+  });
+}
+
 export function scheduleJourney(container: Container, userId: string, at: number): void {
   later(timers, userId, at, () => void wake(container, userId));
 }

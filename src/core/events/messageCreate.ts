@@ -1,5 +1,6 @@
 import { Events } from "discord.js";
 import { errorNotice } from "../../modules/ui/v2.js";
+import { chatTravel } from "../../modules/campaign/chatTravel.js";
 import { defineEvent } from "./types.js";
 
 export function tokenize(input: string): string[] {
@@ -12,7 +13,11 @@ export default defineEvent({
     if (message.author.bot || !message.inGuild()) return;
     const { prefix } = client.container.config.discord;
 
-    if (!message.content.toLowerCase().startsWith(prefix.toLowerCase())) return;
+    if (!message.content.toLowerCase().startsWith(prefix.toLowerCase())) {
+      // conversa comum: adianta a viagem de quem está viajando
+      void chatTravel(client.container, message).catch((error: unknown) => client.container.logger.warn("Falha ao adiantar a viagem pela conversa", error));
+      return;
+    }
 
     const [name, ...args] = tokenize(message.content.slice(prefix.length).trim());
     if (!name) return;

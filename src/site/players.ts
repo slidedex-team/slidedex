@@ -38,6 +38,7 @@ function parseJourney(value: unknown): Journey | undefined {
     ...at("until"),
     ...at("eta"),
     ...at("stoppedAt"),
+    ...at("chat"),
     ...(typeof journey.repel === "string" ? { repel: journey.repel } : {}),
     ...(Array.isArray(journey.blocked) ? { blocked: strings(journey.blocked, 50) } : {}),
   } as Journey;

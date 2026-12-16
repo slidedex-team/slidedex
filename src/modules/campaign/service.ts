@@ -1147,6 +1147,11 @@ function repelStatus(session: Session): string {
 
 const JOURNEY_RULES =
   "-# Durante a viagem dá para ver a equipe, a mochila, a Pokédex e o ranking e usar itens como Potion. Andar, batalhar com outros jogadores e trocar ficam para quando ela acabar. Quando algo acontecer no caminho, você é marcado aqui no canal.";
+/** A dica de que conversar adianta a viagem (e quanto já adiantou). */
+function chatLine(journey: { chat?: number }): string {
+  const done = journey.chat ? "💬 A conversa já adiantou **" + durationLabel(journey.chat) + "** desta viagem. " : "💬 ";
+  return "-# " + done + "Cada mensagem sua no chat adianta a viagem em 1 min, e responder ou mencionar alguém vale 2 min (no máximo uma mensagem a cada 30 s).";
+}
 
 /** A tela da viagem em andamento: onde o jogador está agora, a chegada prevista, o Repel e o Cancelar. */
 async function journeyScreen(session: Session, header: string, notice?: string): Promise<V2Payload> {
@@ -1167,6 +1172,7 @@ async function journeyScreen(session: Session, header: string, notice?: string):
       "🧭 **Viajando até " + journey.label + "** · agora em **" + mapLabel(state.map) + "**",
       "⏱️ Chegada " + eta + ", se nada aparecer no caminho · 👣 " + journey.steps.toLocaleString("pt-BR") + (journey.steps === 1 ? " passo andado" : " passos andados"),
       repelStatus(session),
+      chatLine(journey),
       JOURNEY_RULES,
     ),
   );
@@ -1228,7 +1234,7 @@ async function journeyControls(session: Session, card: ContainerBuilder, view: {
   card.addTextDisplayComponents(
     text(
       "🧭 **Viajar a pé** até um lugar onde você já esteve (" + options.length + (options.length === 1 ? " lugar)" : " lugares)") + ".",
-      "-# Cada passo leva 4 s a pé, 2 s correndo ou surfando e 1 s de Bicycle. A viagem anda sozinha e para quando algo acontecer no caminho.",
+      "-# Cada passo leva 4 s a pé, 2 s correndo ou surfando e 1 s de Bicycle. A viagem anda sozinha e para quando algo acontecer no caminho. Conversar no chat adianta: 1 min por mensagem, 2 min respondendo ou mencionando alguém.",
     ),
   );
   card.addActionRowComponents(

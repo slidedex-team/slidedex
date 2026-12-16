@@ -782,6 +782,7 @@
       parts.push(el("p", {}, "Viajando até ", el("strong", {}, trip.destino), "."));
       parts.push(el("p", { class: "muted", id: "travel-eta" }, trip.chegada ? "Chegada prevista às " + clockAt(trip.chegada) + " (em " + duration(Math.max(0, trip.chegada - Date.now())) + "), se nada aparecer no caminho." : "Chegando…"));
       parts.push(el("p", { class: "muted small" }, (trip.passos ? trip.passos.toLocaleString("pt-BR") + " passos andados até agora. " : "") + repelLine(travel)));
+      parts.push(el("p", { class: "travel-note" }, icon("message-square-quote"), el("span", {}, (trip.conversa ? "A conversa já adiantou " + duration(trip.conversa) + " desta viagem. " : "") + "Cada mensagem sua no chat do Discord adianta a viagem em 1 min, e responder ou mencionar alguém vale 2 min (uma a cada 30 s).")));
       parts.push(el("div", { class: "travel-actions" }, el("button", { type: "button", class: "btn", onclick: () => send("cancelar") }, icon("x"), el("span", {}, "Cancelar viagem")), repelPicker("Usar Repel…", { acao: "repel" })));
       parts.push(el("p", { class: "hint" }, icon("info"), el("span", {}, "Quando algo acontecer no caminho (Pokémon selvagem, treinador, cena), o bot te marca no Discord.")));
       return parts;

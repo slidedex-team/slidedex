@@ -200,6 +200,8 @@ export interface Journey {
   repel?: string;
   /** Quando a viagem parou e avisou (o lembrete sai uma vez, horas depois, se ninguém apareceu). */
   stoppedAt?: number;
+  /** Quanto a conversa no chat já adiantou esta viagem (ms). */
+  chat?: number;
   reminded?: true;
   /** O jogador já viu a parada (não precisa de lembrete). */
   seen?: true;
