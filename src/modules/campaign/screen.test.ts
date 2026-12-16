@@ -696,6 +696,47 @@ test("viagem: a equipe fraca passa no Centro Pokémon do caminho, a fila segue s
   assert.ok(Number(session.state.vars.SLIDEDEX_STAT_STEPS) > 60, "os passos da viagem toda contam para o ranking");
 });
 
+test("viagem: o Partir do Discord (customId separado por \":\") começa a viagem até o lugar escolhido", async () => {
+  const { container, session } = await setup();
+  const { playButton } = await import("../../commands/game/play.js");
+  await container.game.addPokemon("u1", createPokemon(data, { species: 151, level: 100, versionGroup: "firered-leafgreen", otId: 1 }), null);
+  session.state.map = "MAP_ROUTE1";
+  session.state.player = { x: 10, y: 20, facing: "down", elevation: 3 };
+  session.state.session = { objects: {}, hidden: [], shown: [] };
+  session.state.vars.VAR_MAP_SCENE_PALLET_TOWN_OAK = 3;
+  session.state.flags.push("FLAG_SYS_B_DASH", "FLAG_WORLD_MAP_PALLET_TOWN", "FLAG_WORLD_MAP_VIRIDIAN_CITY");
+  session.state.visited = ["MAP_ROUTE1", "MAP_VIRIDIAN_CITY"];
+  await saveSession(session);
+  const confirm = json(await buildScreen(session, { journey: { pick: "h:VIRIDIAN_CITY" } }));
+  const go = /"custom_id":"(jg:u1:jgo:[^"]+)"/.exec(confirm)![1]!;
+  const edits: string[] = [];
+  const interaction = {
+    user: { id: "u1", username: "Leaf" },
+    guildId: null,
+    guild: null,
+    channelId: "c",
+    message: { id: "m1" },
+    deferred: false,
+    replied: false,
+    isStringSelectMenu: () => false,
+    isButton: () => true,
+    isModalSubmit: () => false,
+    async deferUpdate() {
+      this.deferred = true;
+    },
+    async editReply(payload: { components: unknown[] }) {
+      edits.push(json(payload));
+      return { id: "m1" };
+    },
+  };
+  // como o interactionCreate: tudo depois do prefixo, separado por ":"
+  const [, ...args] = go.split(":");
+  await playButton.execute(interaction as never, args, container);
+  assert.doesNotMatch(edits.at(-1) ?? "", /Não dá para chegar/);
+  assert.match(edits.at(-1) ?? "", /Viajando até Viridian City/);
+  assert.equal((await container.campaigns.get("u1"))!.state.journey?.label, "Viridian City");
+});
+
 test("viagem: o ponto marcado no mapa do site leva até o bloco exato, só em lugar já visitado", async () => {
   const { container, session } = await setup();
   const { catchUpJourney, startJourney } = await import("./journeyService.js");

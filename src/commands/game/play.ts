@@ -586,7 +586,8 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
       case "jrepel":
       case "jcont":
         if (state.script || state.frames.length) return present(session, interaction);
-        return journeyStart(session, interaction, action, rest[0]);
+        // a chave do lugar tem ":" ("h:PALLET_TOWN") e o customId é separado por ":": junta de volta
+        return journeyStart(session, interaction, action, rest.length ? rest.join(":") : undefined);
       case "jnext":
       case "jqclear":
         if (!state.journey) return present(session, interaction);
