@@ -30,7 +30,7 @@ export interface SceneFrame {
   player: Position;
   objects: (Position & { id: string; gfx: string })[];
   /** showmonpic: foto do Pokémon numa janela na tela (posição em tiles da tela do GBA). */
-  monPic?: { species: number; x: number; y: number };
+  monPic?: { species: number; x: number; y: number; fossil?: "kabutops" | "aerodactyl" };
   /** Blocos trocados por setmetatile no mapa atual. */
   tiles?: TileOverrides;
   /** Como o jogador aparece: surfando na prancha ou de Bicycle. */
@@ -73,6 +73,8 @@ export type ScriptPause =
       tower?: boolean;
     }
   | { kind: "mart"; items: string[] }
+  /** ShowEasyChatScreen (EASY_CHAT_TYPE_PROFILE): o jogador escreve as 4 palavras do perfil ou desiste. */
+  | { kind: "easychat" }
   /** TryTradeLinkup: o Cable Club espera o jogador escolher o outro treinador. */
   | { kind: "link"; mode: "trade" }
   /** TryBattleLinkup: no Colosseum, o adversário (ou, na multi, o parceiro e depois os 2 adversários). */
@@ -184,7 +186,7 @@ export interface CampaignState {
   /** setobjectxyperm / setobjectmovementtype: posições guardadas por mapa. */
   objectPerm: Record<string, Record<string, Position>>;
   /** Estado só do mapa atual (some ao trocar de mapa). */
-  session: { objects: Record<string, Position>; hidden: string[]; shown: string[]; monPic?: { species: number; x: number; y: number }; /** setmetatile: só até sair do mapa, como no jogo. */ tiles?: TileOverrides; /** gSaveBlock1Ptr->trainerRematches: quem levantou a mão para o VS Seeker (fase da revanche). */ rematches?: Record<string, number>; /** Caixas de dinheiro e fichas abertas pelo script. */ boxes?: Boxes; /** FLAG_SYS_VS_SEEKER_CHARGING: passos desde que o VS Seeker achou revanches. */ vsCharge?: number; /** Itens escondidos (índice do bg) que o Itemfinder já mostrou neste mapa. */ revealed?: number[] };
+  session: { objects: Record<string, Position>; hidden: string[]; shown: string[]; monPic?: { species: number; x: number; y: number; fossil?: "kabutops" | "aerodactyl" }; /** setmetatile: só até sair do mapa, como no jogo. */ tiles?: TileOverrides; /** gSaveBlock1Ptr->trainerRematches: quem levantou a mão para o VS Seeker (fase da revanche). */ rematches?: Record<string, number>; /** Caixas de dinheiro e fichas abertas pelo script. */ boxes?: Boxes; /** FLAG_SYS_VS_SEEKER_CHARGING: passos desde que o VS Seeker achou revanches. */ vsCharge?: number; /** Itens escondidos (índice do bg) que o Itemfinder já mostrou neste mapa. */ revealed?: number[] };
   respawn: string;
   /** Contadores do wild_encounter.c */
   encounter: { steps: number; buff: number; prevBehavior: number };
@@ -207,6 +209,8 @@ export interface CampaignState {
   battleResult?: { victory: boolean; blackout: boolean; /** Pokémon capturado na batalha (para o apelido). */ caught?: number; /** B_OUTCOME_*: 1 venceu, 2 perdeu, 4 fugiu, 6 o selvagem fugiu, 7 capturou, 8 acabaram as Safari Balls. */ outcome?: number; /** Safari Balls que sobraram */ safariBalls?: number; /** HP e status do cão lendário no fim */ foe?: { hp: number; status: PokemonInstance["status"] } };
   /** Último Pokémon recebido por givemon (para o apelido). */
   lastGiven?: number;
+  /** gSaveBlock1Ptr->easyChatProfile: as 4 palavras do perfil (Easy Chat), sem nada é o padrão do jogo. */
+  profile?: [string, string, string, string];
   /** Itens guardados no PC do jogador (gSaveBlock1Ptr->pcItems). */
   pcItems?: Record<string, number>;
   strVars: Record<string, string>;

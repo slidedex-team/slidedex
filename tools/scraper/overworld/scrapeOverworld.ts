@@ -555,6 +555,19 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
     graphicsManifest[key] = { file: await writer.write("objects/" + key.toLowerCase() + ".png", rgba), width: 32, height: 32, frames: Math.max(1, Math.round(image.width / 32) * Math.round(image.height / 32)) };
   }
 
+  // OpenMuseumFossilPic: os fósseis do Museu de Pewter (64x64, a paleta vem no próprio PNG)
+  for (const fossil of ["kabutops", "aerodactyl"]) {
+    const image = decodeIndexedPng(await source.readBinary("graphics/script_menu/" + fossil + "_fossil.png"));
+    const rgba: RgbaImage = { width: image.width, height: image.height, data: new Uint8Array(image.width * image.height * 4) };
+    for (let i = 0; i < image.indices.length; i++) {
+      const index = image.indices[i]! & 0xf;
+      if (index === 0) continue;
+      const color = image.palette[index]!;
+      rgba.data.set([color[0], color[1], color[2], 255], i * 4);
+    }
+    await writer.write("fossils/" + fossil + ".png", rgba);
+  }
+
   const manifest: OverworldManifest = { generatedAt: new Date().toISOString(), maps, scenery, graphics: graphicsManifest, behaviors, healLocations };
   await writeFileAtomic(path.join(paths.generatedData, "overworld.json"), JSON.stringify(manifest));
   console.log("Overworld: " + Object.keys(maps).length + " mapas, " + Object.keys(graphicsManifest).length + " gráficos -> data/generated/overworld.json");

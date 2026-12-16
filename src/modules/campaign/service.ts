@@ -32,7 +32,7 @@ import { mapEntry, menuRoutes, RIVAL_EMOJI, settle, travelMs, type Route } from 
 import { npcEmoji, placeEmoji, placeOf } from "./overworldEmojis.js";
 import { cameraFor, composeOverworld, onScreen, renderOverworld, shortLabel, type MapLabel } from "./render.js";
 import { isHmMove } from "../../domain/evolution/index.js";
-import { formatText, hasFlag, isDark, moveId, SAFARI_FLAG, snapshot, type FieldParty, type ScriptHost } from "./script.js";
+import { formatText, hasFlag, isDark, moveId, profileOf, SAFARI_FLAG, snapshot, type FieldParty, type ScriptHost } from "./script.js";
 import { daycareIds, newGame, upgradeState, type CampaignState, type Facing, type FieldAbilities, type FieldMove, type SceneFrame, type ScriptPause } from "./state.js";
 import { FIELD_MOVE_BADGES, fieldActions, flyDestinations } from "./field.js";
 import { needsForget, relearnableMoves, tutorCheck } from "./tutor.js";
@@ -855,6 +855,13 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
       case "mart":
         await martControls(session, card, pause.items, trainer.money, options.mart);
         break;
+      case "easychat": {
+        // a tela do Easy Chat: as 4 palavras do perfil numa janela (2 linhas de 2, como no cartão de treinador)
+        const [a, b, c, d] = profileOf(state);
+        card.addTextDisplayComponents(text("💬 **Perfil (Easy Chat):** escreva 4 palavras curtas que digam quem você é. Ele aparece na Union Room para os outros treinadores.\n> " + a + " " + b + "\n> " + c + " " + d));
+        card.addActionRowComponents(row(button(userId, "Escrever o perfil", ["ecwrite"], ButtonStyle.Primary, "✏️"), button(userId, "Desistir", ["eccancel"])));
+        break;
+      }
       case "link": {
         // o cabo do Game Link: em vez do outro Game Boy, os outros treinadores do servidor
         const step = linkStep(pause);
@@ -960,13 +967,13 @@ function mapControls(session: Session, card: ContainerBuilder, routes: Route[], 
 export const UNION_ROOM = "MAP_UNION_ROOM";
 
 /** Os outros jogadores na Union Room que são deste servidor (os de fora não aparecem no menu, como no mapa). */
-export async function unionRoomPlayers(session: Session): Promise<{ userId: string; name: string }[]> {
+export async function unionRoomPlayers(session: Session): Promise<{ userId: string; name: string; profile: string }[]> {
   const rows = await session.container.campaigns.onMap(UNION_ROOM).catch(() => []);
-  const found: { userId: string; name: string }[] = [];
+  const found: { userId: string; name: string; profile: string }[] = [];
   for (const row of rows) {
     if (row.userId === session.userId || row.state.map !== UNION_ROOM) continue;
     const name = await memberName(session.guild, row.userId);
-    if (name) found.push({ userId: row.userId, name });
+    if (name) found.push({ userId: row.userId, name, profile: profileOf(row.state).filter(Boolean).join(" ") });
   }
   return found;
 }
@@ -978,7 +985,7 @@ async function unionControls(session: Session, card: ContainerBuilder, chosen: s
   const other = chosen ? players.find((player) => player.userId === chosen) : undefined;
   card.addSeparatorComponents(separator());
   if (other) {
-    card.addTextDisplayComponents(text("💬 O que você quer fazer com **" + other.name + "**? O convite aparece no canal para ele aceitar."));
+    card.addTextDisplayComponents(text("💬 O que você quer fazer com **" + other.name + "**? O convite aparece no canal para ele aceitar." + (other.profile ? "\n-# Perfil: " + other.profile : "")));
     card.addActionRowComponents(
       row(
         button(userId, "Trocar", ["utrade", other.userId], ButtonStyle.Primary, "🔁"),
@@ -999,7 +1006,7 @@ async function unionControls(session: Session, card: ContainerBuilder, chosen: s
       new StringSelectMenuBuilder()
         .setCustomId(customId(PREFIX, userId, "union"))
         .setPlaceholder("Falar com um treinador da sala…")
-        .addOptions(players.slice(0, 25).map((player) => ({ label: player.name.slice(0, 100), value: player.userId, emoji: { name: "🧑" } }))),
+        .addOptions(players.slice(0, 25).map((player) => ({ label: player.name.slice(0, 100), value: player.userId, emoji: { name: "🧑" }, ...(player.profile ? { description: ("💬 " + player.profile).slice(0, 100) } : {}) }))),
     ),
   );
 }

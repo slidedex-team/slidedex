@@ -13,7 +13,7 @@ import type { ScriptPause } from "../../modules/campaign/state.js";
 import type { UserSelectMenuInteraction } from "discord.js";
 import { towerBattle } from "../../modules/campaign/trainerTower.js";
 import { arrive, finishCredits, finishHallOfFame, mapEntry, resumeScript, safariOutOfBallsMidBattle, settle, travelMs, walk, whiteOut } from "../../modules/campaign/engine.js";
-import { answerScript, hasFlag, SAFARI_FLAG, snapshot, startScript } from "../../modules/campaign/script.js";
+import { answerScript, hasFlag, profileOf, SAFARI_FLAG, snapshot, startScript, submitEasyChat } from "../../modules/campaign/script.js";
 import { useVsSeeker, vsSeekerText } from "../../modules/campaign/vsSeeker.js";
 import { flyTo, useFieldAction } from "../../modules/campaign/field.js";
 import { buildScreen, fieldAbilities, fieldParty, VS_SEEKER_ITEM, VS_SEEKER_KEY, frameGroup, itemNameOf, openSession, saveFieldParty, PC_ITEM_MAX, PC_ITEM_SLOTS, pcItems, PREFIX, saveSession, visibleRoutes, withCampaignLock, UNION_ROOM, unionRoomPlayers, type PcScreenName, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
@@ -206,6 +206,16 @@ async function startTower(session: Session, interaction: { channelId: string; gu
 function nicknameModal(userId: string): ModalBuilder {
   const input = new TextInputBuilder().setCustomId("name").setLabel("Apelido (até 10 letras)").setStyle(TextInputStyle.Short).setMinLength(1).setMaxLength(10).setRequired(true);
   return new ModalBuilder().setCustomId(customId(PREFIX, userId, "nickset")).setTitle("Apelido").addComponents(new ActionRowBuilder<TextInputBuilder>().addComponents(input));
+}
+
+/** ShowEasyChatScreen: as 4 palavras do perfil, cada uma num campo (até 12 letras, como as do Easy Chat). */
+function easyChatModal(userId: string, words: string[]): ModalBuilder {
+  const modal = new ModalBuilder().setCustomId(customId(PREFIX, userId, "ecset")).setTitle("Perfil");
+  ["1ª palavra", "2ª palavra", "3ª palavra", "4ª palavra"].forEach((label, index) => {
+    const input = new TextInputBuilder().setCustomId("w" + index).setLabel(label).setStyle(TextInputStyle.Short).setMaxLength(12).setRequired(index === 0).setValue(words[index] ?? "");
+    modal.addComponents(new ActionRowBuilder<TextInputBuilder>().addComponents(input));
+  });
+  return modal;
 }
 
 /**
@@ -483,6 +493,16 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         return present(session, interaction);
       case "nickskip":
         if (state.script?.pause?.kind === "nickname") await resumeScript(session.host);
+        return present(session, interaction);
+      case "ecwrite":
+        if (state.script?.pause?.kind !== "easychat") return present(session, interaction);
+        await interaction.showModal(easyChatModal(userId, profileOf(state)));
+        return;
+      case "eccancel":
+        if (state.script?.pause?.kind === "easychat") {
+          submitEasyChat(state, undefined);
+          await resumeScript(session.host);
+        }
         return present(session, interaction);
       case "buysel":
         if (!interaction.isStringSelectMenu()) return;
@@ -797,11 +817,27 @@ async function pc(session: Session, interaction: ComponentInteraction, action: "
   return present(session, interaction, { notice: notices[result], pc: result === "added" ? { party: true, pick: owned.id } : {} });
 }
 
+/** Confirmou a janela do perfil: as palavras ficam salvas e o script da moça do Centro Pokémon continua. */
+async function easyChatSubmit(interaction: ModalSubmitInteraction, userId: string, container: Container): Promise<void> {
+  await withCampaignLock(userId, async () => {
+    const opened = await openSession(container, userId, interaction.user.username, interaction.guildId, interaction.guild);
+    if ("error" in opened) return;
+    if (opened.state.script?.pause?.kind !== "easychat") {
+      await interaction.deferUpdate();
+      return;
+    }
+    submitEasyChat(opened.state, [0, 1, 2, 3].map((index) => interaction.fields.getTextInputValue("w" + index)));
+    await resumeScript(opened.host);
+    await present(opened, interaction);
+  });
+}
+
 export const playButton = defineButton({
   prefix: PREFIX,
   execute: (interaction, args, container) => handle(interaction, args, container),
   async modal(interaction, [userId, action], container) {
-    if (interaction.user.id !== userId || action !== "nickset" || !userId) return;
+    if (interaction.user.id !== userId || (action !== "nickset" && action !== "ecset") || !userId) return;
+    if (action === "ecset") return easyChatSubmit(interaction, userId, container);
     await withCampaignLock(userId, async () => {
       const opened = await openSession(container, userId, interaction.user.username, interaction.guildId, interaction.guild);
       if ("error" in opened) return;

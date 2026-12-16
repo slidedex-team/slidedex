@@ -3,7 +3,7 @@ import { test } from "node:test";
 import type { Rng } from "../../domain/pokemon/types.js";
 import { arrive, mapEntry, reachable, safariOutOfBallsMidBattle, settle, walk } from "./engine.js";
 import { fieldActions, useFieldAction } from "./field.js";
-import { answerScript, continueScript, startScript, type ScriptHost } from "./script.js";
+import { answerScript, biking, continueScript, DEFAULT_PROFILE, snapshot, startScript, submitEasyChat, type ScriptHost } from "./script.js";
 import { newGame, upgradeState } from "./state.js";
 import { cellCollision, liveCell, loadWorld, MAP_LABELS } from "./world.js";
 
@@ -201,6 +201,77 @@ test("Cycling Road: sem a Bicycle o guarda da portaria barra; com ela a Route 16
   assert.equal(rider.state.map, "MAP_ROUTE16");
   assert.equal(rider.state.vars.VAR_MAP_SCENE_ROUTE16, 1);
   assert.ok(rider.state.flags.includes("FLAG_SYS_ON_CYCLING_ROAD"));
+  assert.equal(snapshot(rider, "").avatar, "bike", "ForcePlayerOntoBike: chega montado");
+});
+
+test("Museu de Pewter: OpenMuseumFossilPic mostra o desenho do fóssil e CloseMuseumFossilPic fecha", async () => {
+  for (const [label, species, fossil] of [["PewterCity_Museum_1F_EventScript_KabutopsFossil", 141, "kabutops"], ["PewterCity_Museum_1F_EventScript_AerodactylFossil", 142, "aerodactyl"]] as const) {
+    const player = host();
+    player.speciesDex = (constant) => ({ SPECIES_KABUTOPS: 141, SPECIES_AERODACTYL: 142 })[constant];
+    await mapEntry.enterMap(player, "MAP_PEWTER_CITY_MUSEUM_1F", 4, 6, "up");
+    await settle(player);
+    player.state.frames = [];
+    await startScript(player, label, mapEntry);
+    assert.deepEqual(player.state.frames.at(-1)?.monPic, { species, x: 10, y: 3, fossil });
+    while (player.state.script) await answerScript(player, 0, mapEntry);
+    assert.equal(player.state.session.monPic, undefined);
+  }
+});
+
+test("perfil do Easy Chat: a moça do Centro Pokémon de Pewter pede o perfil, ele fica salvo e ela comenta", async () => {
+  const talk = async (player: ScriptHost) => {
+    await startScript(player, "MysteryEventClub_EventScript_Woman", mapEntry);
+    for (let guard = 0; guard < 10 && player.state.script && pauseOf(player)?.kind !== "easychat"; guard++) await answerScript(player, 0, mapEntry);
+  };
+  const player = host();
+  await mapEntry.enterMap(player, "MAP_PEWTER_CITY_POKEMON_CENTER_1F", 13, 4, "up");
+  await settle(player);
+  texts(player);
+  await talk(player);
+  assert.equal(pauseOf(player)?.kind, "easychat");
+  texts(player);
+  submitEasyChat(player.state, ["  treinador ", "de", "PEDRA", "forte demais aqui"]);
+  assert.deepEqual(player.state.profile, ["treinador", "de", "PEDRA", "forte demais"]);
+  assert.equal(player.state.vars.VAR_RESULT, 1, "HasECMessageChanged");
+  await continueScript(player, mapEntry);
+  while (player.state.script) await answerScript(player, 0, mapEntry);
+  const said = texts(player);
+  assert.ok(said.includes("treinador de") && said.includes("PEDRA forte demais"), said);
+  assert.ok(said.includes(world.texts.Text_ProfileSaysSomethingAboutYou!.slice(0, 6)), said);
+  assert.ok(player.state.flags.includes("FLAG_SYS_SET_TRAINER_CARD_PROFILE"));
+  assert.equal(player.state.vars.VAR_TEMP_1, 1, "só fala de novo depois de sair do mapa");
+
+  const mystery = host();
+  await mapEntry.enterMap(mystery, "MAP_PEWTER_CITY_POKEMON_CENTER_1F", 13, 4, "up");
+  await settle(mystery);
+  await talk(mystery);
+  submitEasyChat(mystery.state, ["mystery", "event", "is", "exciting"]);
+  assert.equal(mystery.state.vars.VAR_0x8004, 0, "sECPhrase_MysteryEventIsExciting");
+  await continueScript(mystery, mapEntry);
+  while (mystery.state.script) await answerScript(mystery, 0, mapEntry);
+  assert.ok(texts(mystery).includes(world.texts.Text_HeardThatBefore!.slice(0, 6)));
+
+  const quitter = host();
+  await mapEntry.enterMap(quitter, "MAP_PEWTER_CITY_POKEMON_CENTER_1F", 13, 4, "up");
+  await settle(quitter);
+  await talk(quitter);
+  texts(quitter);
+  submitEasyChat(quitter.state, undefined);
+  assert.equal(quitter.state.vars.VAR_RESULT, 0);
+  assert.equal(quitter.state.profile, undefined);
+  assert.deepEqual(DEFAULT_PROFILE.length, 4);
+  await continueScript(quitter, mapEntry);
+  while (quitter.state.script) await answerScript(quitter, 0, mapEntry);
+  assert.ok(texts(quitter).includes(world.texts.Text_DecidedNotTo!.slice(0, 6)));
+});
+
+test("Cycling Road: ForcePlayerOntoBike deixa o jogador de bicicleta nas Routes 16, 17 e 18 e só nelas", () => {
+  const rider = host();
+  rider.state.flags.push("FLAG_SYS_ON_CYCLING_ROAD");
+  for (const id of ["MAP_ROUTE16", "MAP_ROUTE17", "MAP_ROUTE18"]) assert.equal(biking(world.maps[id]!, rider.state), true, id);
+  assert.equal(biking(world.maps.MAP_ROUTE1!, rider.state), false, "fora da Cycling Road só com a Bicycle");
+  rider.state.surfing = true;
+  assert.equal(biking(world.maps.MAP_ROUTE17!, rider.state), false, "surfando não pedala");
 });
 
 async function untilIdle(player: ScriptHost, answer = 1) {

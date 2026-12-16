@@ -479,8 +479,42 @@ export function formatText(host: Pick<ScriptHost, "playerName" | "rivalName" | "
     .join("\n");
 }
 
-/** De Bicycle: fora de casa e de cavernas, num mapa que deixa pedalar, sem estar surfando. */
+/** sDefaultProfileWords: I AM / A / POKéMON / FRIEND. */
+export const DEFAULT_PROFILE: [string, string, string, string] = ["EU SOU", "UM", "AMIGO", "POKéMON"];
+/** sECPhrase_MysteryEventIsExciting: o perfil que a moça do Centro Pokémon "já ouviu antes". */
+const MYSTERY_EVENT_PHRASES = [["MYSTERY", "EVENT", "IS", "EXCITING"], ["EVENTO", "MISTERIOSO", "É", "EMOCIONANTE"]];
+
+export function profileOf(state: CampaignState): [string, string, string, string] {
+  return state.profile ?? DEFAULT_PROFILE;
+}
+
+/** Uma palavra do perfil: sem espaços sobrando e no máximo 12 letras, como as do Easy Chat. */
+export function profileWord(raw: string): string {
+  return raw.replace(/\s+/g, " ").trim().slice(0, 12);
+}
+
+/**
+ * Saída da tela do Easy Chat (Task_EasyChatScreen, estado 3): FLAG_SYS_SET_TRAINER_CARD_PROFILE sempre; confirmando,
+ * VAR_RESULT diz se o perfil mudou (HasECMessageChanged) e as palavras ficam salvas; desistindo, VAR_RESULT = 0.
+ * CompareProfileResponseWithPassphrase: VAR_0x8004 = 0 só se o perfil for a frase do Mystery Event.
+ */
+export function submitEasyChat(state: CampaignState, words: string[] | undefined): void {
+  if (!state.flags.includes("FLAG_SYS_SET_TRAINER_CARD_PROFILE")) state.flags.push("FLAG_SYS_SET_TRAINER_CARD_PROFILE");
+  const before = profileOf(state);
+  const next = words?.map(profileWord);
+  if (next && next.length === 4 && next.some(Boolean)) {
+    state.vars.VAR_RESULT = next.some((word, index) => word !== before[index]) ? 1 : 0;
+    state.profile = next as [string, string, string, string];
+  } else state.vars.VAR_RESULT = 0;
+  const current = profileOf(state).map((word) => word.toUpperCase());
+  state.vars.VAR_0x8004 = MYSTERY_EVENT_PHRASES.some((phrase) => phrase.every((word, index) => current[index] === word)) ? 0 : 1;
+}
+
+const CYCLING_ROAD = new Set(["MAP_ROUTE16", "MAP_ROUTE17", "MAP_ROUTE18"]);
+
+/** De Bicycle: fora de casa e de cavernas, num mapa que deixa pedalar, sem estar surfando. Na Cycling Road (FLAG_SYS_ON_CYCLING_ROAD, ForcePlayerOntoBike) é sempre de bicicleta. */
 export function biking(map: WorldMap, state: CampaignState): boolean {
+  if (hasFlag(state, "FLAG_SYS_ON_CYCLING_ROAD") && !state.surfing && CYCLING_ROAD.has(map.id)) return true;
   return hasFlag(state, "FLAG_GOT_BICYCLE") && !state.surfing && map.allowCycling !== false && map.type !== "MAP_TYPE_INDOOR" && map.type !== "MAP_TYPE_UNDERGROUND" && (isOutdoors(map) || map.type === "MAP_TYPE_NONE");
 }
 
@@ -1480,6 +1514,16 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       // PLAYER_HAS_TWO_USABLE_MONS = 0, em gSpecialVar_Result (o script chama com special, sem specialvar)
       state.vars[resultVar ?? "VAR_RESULT"] = (await canBattleDouble(host)) ? 0 : 1;
       return "next";
+    case "OpenMuseumFossilPic": {
+      // a janela do fóssil em (VAR_0x8005, VAR_0x8006), como o showmonpic
+      const species = Number(getVar(state, "VAR_0x8004"));
+      const fossil = species === host.speciesDex("SPECIES_KABUTOPS") ? "kabutops" : species === host.speciesDex("SPECIES_AERODACTYL") ? "aerodactyl" : undefined;
+      if (fossil) state.session.monPic = { species, x: Number(getVar(state, "VAR_0x8005")), y: Number(getVar(state, "VAR_0x8006")), fossil };
+      return "next";
+    }
+    case "CloseMuseumFossilPic":
+      delete state.session.monPic;
+      return "next";
     case "IsWirelessAdapterConnected":
       // o "adaptador" é o próprio Discord, por enquanto só na Union Room; o Direct Corner continua sendo o cabo (Trade Center e Colosseum)
       result(/UnionRoom/.test(state.script?.stack[0]?.label ?? "") ? 1 : 0);
@@ -1490,6 +1534,19 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       return "next";
     case "RunUnionRoom":
       // a Union Room do bot é o próprio mapa: os outros jogadores dela aparecem na tela e no menu
+      return "next";
+    case "ShowEasyChatScreen":
+      // a tela do Easy Chat vira a janela do Discord com as 4 palavras (submitEasyChat devolve VAR_RESULT e VAR_0x8004)
+      return pause(host, run, { kind: "easychat" });
+    case "ShowEasyChatMessage":
+      // ShowEasyChatMessage com VAR_0x8004 = 0: o perfil em 2 colunas e 2 linhas
+      if (collectText && Number(getVar(state, "VAR_0x8004")) === 0) {
+        const [a, b, c, d] = profileOf(state);
+        pushText(host, a + " " + b + "\\n" + c + " " + d);
+      }
+      return "next";
+    case "ForcePlayerOntoBike":
+      // Route16/18_OnWarpCyclingRoad: na Cycling Road o jogador já chega montado (biking olha FLAG_SYS_ON_CYCLING_ROAD)
       return "next";
     case "IsBadEggInParty":
     case "DoesPartyHaveEnigmaBerry":

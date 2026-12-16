@@ -326,6 +326,12 @@ async function drawMonPic(canvas: RgbaImage, scene: Omit<SceneFrame, "text">, ca
   tile(6, left - 8, top + 64);
   tile(8, left + 64, top + 64);
   fillRect(canvas, left, top, 64, 64, set.moneyBox.palette[1]!);
+  // OpenMuseumFossilPic: no lugar do Pokémon, o desenho do fóssil do Museu
+  if (pic.fossil) {
+    const fossil = await image("assets/overworld/fossils/" + pic.fossil + ".png").catch(() => undefined);
+    if (fossil) blit(canvas, fossil, left, top);
+    return;
+  }
   const pokemon = sprites.getPokemon(pic.species);
   const form = pokemon ? sprites.findForm(pokemon) : undefined;
   const resolved = pokemon && form ? sprites.resolve({ pokemon, form }, { facing: "front", shiny: false, gender: "male", animated: false, versionGroup: "firered-leafgreen" }) : undefined;
