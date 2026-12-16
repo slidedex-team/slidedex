@@ -46,7 +46,8 @@ async function profileCard(container: Container, trainer: TrainerRow, name: stri
       trainerId: trainer.trainerId,
       money: trainer.money,
       // GetCaughtMonsCount (FireRed): a contagem nacional só com a National Dex
-      pokedex: versionGroup !== "firered-leafgreen" ? caught.size : dexFlags.national ? nationalCount(caught) : kantoCount(caught),
+      // PrintPokedexOnCard: no FireRed a linha da Pokédex só aparece depois do FLAG_SYS_POKEDEX_GET
+      pokedex: versionGroup !== "firered-leafgreen" ? caught.size : !campaign?.flags.includes("FLAG_SYS_POKEDEX_GET") ? null : dexFlags.national ? nationalCount(caught) : kantoCount(caught),
       playTime: { hours: Math.floor(minutes / 60), minutes: minutes % 60 },
       stars,
       badges: (await container.campaigns?.badges(trainer.userId)) ?? Array<boolean>(8).fill(false),

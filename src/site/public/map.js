@@ -13,6 +13,10 @@
   const touch = window.matchMedia("(pointer: coarse)").matches;
   const crumbs = document.getElementById("crumbs");
   const jump = document.getElementById("jump");
+  const jumpLabel = document.getElementById("jump-label");
+  const jumpPop = document.getElementById("jump-pop");
+  const jumpQuery = document.getElementById("jump-q");
+  const jumpList = document.getElementById("jump-list");
   const KIND_LABELS = { person: "Pessoa", sign: "Placa ou objeto", door: "Entrada", item: "Item", pc: "Computador" };
   const LAYER_OF = { person: "person", sign: "sign", pc: "sign", door: "door", item: "item" };
   const METHOD_LABELS = { land: "No mato", cave: "Na caverna", water: "Na água (precisa de Surf)" };
@@ -300,6 +304,10 @@
   function renderCrumbs() {
     crumbs.replaceChildren();
     const chain = chainOf(view.id);
+    // Sevii Islands: fora do mapa de Kanto, a trilha começa pela ilha
+    const island = chain[0] !== data.region && ISLANDS.find(([, pattern]) => pattern.test(view.id));
+    if (island) crumbs.append(el("span", { class: "muted" }, "Sevii Islands"), icon("chevron-right"));
+    if (island && view.label !== island[0]) crumbs.append(el("span", { class: "muted" }, island[0]), icon("chevron-right"));
     chain.forEach((id, index) => {
       const last = index === chain.length - 1;
       if (index > 0) crumbs.append(icon("chevron-right"));
@@ -538,7 +546,8 @@
     const local = indoor ? id : area && area.map !== "MAP_PALLET_TOWN" ? area.map : "";
     if (how === "push" && changed) history.pushState({ view: id, from, depth: ((history.state && history.state.depth) || 0) + 1 }, "", urlFor(local));
     else history.replaceState({ ...(history.state || {}), view: id }, "", urlFor(local));
-    jump.value = indoor ? id : area ? "a:" + area.map : "";
+    current = indoor ? id : area ? "a:" + area.map : "";
+    jumpLabel.textContent = indoor ? view.label : area ? area.label : "Ir para…";
   }
 
   window.addEventListener("popstate", (event) => {
@@ -611,7 +620,7 @@
     }
     const parts = [head(area.indoor ? "house" : "map", "area", area.label, area.soon ? "Ainda não está no jogo" : area.indoor ? "Lugar fechado" : "Cidade ou rota")];
     if (area.soon) {
-      parts.push(el("p", {}, "Por enquanto a aventura do SlideDex vai de Pallet Town até Vermilion City. Este lugar aparece no mapa só como paisagem."));
+      parts.push(el("p", {}, "Este lugar ainda não está no jogo do SlideDex e aparece no mapa só como paisagem."));
       panel.replaceChildren(...parts);
       return;
     }
@@ -661,21 +670,188 @@
     panelWrap.scrollTop = 0;
   }
 
-  function fillJump() {
+  // O seletor de lugar: as cidades e as rotas de Kanto (cada uma com os prédios e andares de dentro), e as
+  // Sevii Islands, cada ilha com os seus lugares. Dá para buscar digitando e andar com as setas do teclado.
+  const CITY_ORDER = ["PALLET_TOWN", "VIRIDIAN_CITY", "PEWTER_CITY", "CERULEAN_CITY", "VERMILION_CITY", "LAVENDER_TOWN", "CELADON_CITY", "SAFFRON_CITY", "FUCHSIA_CITY", "CINNABAR_ISLAND", "INDIGO_PLATEAU"];
+  const ISLANDS = [
+    ["One Island", /^MAP_(ONE_ISLAND|MT_EMBER)/],
+    ["Two Island", /^MAP_TWO_ISLAND/],
+    ["Three Island", /^MAP_THREE_ISLAND/],
+    ["Four Island", /^MAP_FOUR_ISLAND/],
+    ["Five Island", /^MAP_FIVE_ISLAND/],
+    ["Six Island", /^MAP_SIX_ISLAND/],
+    ["Seven Island", /^MAP_(SEVEN_ISLAND|TRAINER_TOWER)/],
+  ];
+  let current = "";
+  let pickerGroups = [];
+  let active = -1;
+  const fold = (text) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+  function buildPicker() {
     const region = data.views[data.region];
-    const towns = el("optgroup", { label: "Cidades e rotas" }, region.areas.filter((area) => !area.soon).map((area) => el("option", { value: "a:" + area.map }, area.label)));
-    const places = el("optgroup", { label: "Lugares" }, Object.values(data.views).filter((entry) => entry.id !== data.region).map((entry) => el("option", { value: entry.id }, entry.label)));
-    jump.replaceChildren(el("option", { value: "" }, "Ir para…"), towns, places);
-    jump.addEventListener("change", () => {
-      const value = jump.value;
-      if (!value) return;
-      if (value.startsWith("a:")) {
-        const area = region.areas.find((entry) => entry.map === value.slice(2));
-        if (view.id !== data.region) openView(data.region, centerOf(area));
-        else centerOn(...Object.values(centerOf(area)));
+    const children = {};
+    for (const [child, parent] of Object.entries(parents)) (children[parent.view] = children[parent.view] || []).push(child);
+    const tree = (id, depth, into, seen) => {
+      for (const child of children[id] || []) {
+        if (seen.has(child)) continue;
+        seen.add(child);
+        into.push({ value: child, label: data.views[child].label, depth });
+        tree(child, depth + 1, into, seen);
+      }
+    };
+    // cada prédio de Kanto vai para a cidade ou rota onde fica a porta dele
+    const byArea = new Map();
+    const placed = new Set();
+    for (const child of children[data.region] || []) {
+      const door = parents[child];
+      const area = areaAt(door.x, door.y, region);
+      if (!area) continue;
+      const list = byArea.get(area.label) || [];
+      list.push({ value: child, label: data.views[child].label, depth: 1 });
+      placed.add(child);
+      tree(child, 2, list, placed);
+      byArea.set(area.label, list);
+    }
+    const seenAreas = new Set();
+    const areas = region.areas.filter((area) => !area.soon && !seenAreas.has(area.label) && seenAreas.add(area.label));
+    const route = (area) => Number((/ROUTE(\d+)/.exec(area.map) || [])[1]);
+    const cityIndex = (area) => {
+      const index = CITY_ORDER.findIndex((key) => area.map.includes(key));
+      return index < 0 ? CITY_ORDER.length : index;
+    };
+    const entriesOf = (area) => [{ value: "a:" + area.map, label: area.label, depth: 0, area: true }, ...(byArea.get(area.label) || [])];
+    const cities = areas.filter((area) => !route(area)).sort((a, b) => cityIndex(a) - cityIndex(b));
+    const routes = areas.filter((area) => route(area)).sort((a, b) => route(a) - route(b));
+    const groups = [
+      { title: "Cidades", icon: "house", entries: cities.flatMap(entriesOf) },
+      { title: "Rotas", icon: "footprints", entries: routes.flatMap(entriesOf) },
+    ];
+    // Sevii Islands: não estão no mapa de Kanto; cada ilha abre como um mapa próprio
+    const rest = Object.keys(data.views).filter((id) => id !== data.region && !placed.has(id) && !parents[id] && !/PROTOTYPE/.test(id));
+    for (const [title, pattern] of ISLANDS) {
+      const ids = rest.filter((id) => pattern.test(id));
+      if (!ids.length) continue;
+      const list = [];
+      const seen = new Set();
+      // a cidade da ilha com os prédios dela (e o 2º andar de cada um); depois o resto da ilha em ordem alfabética
+      const add = (id, depth, levels) => {
+        if (seen.has(id)) return;
+        seen.add(id);
+        list.push({ value: id, label: data.views[id].label, depth });
+        if (!levels) return;
+        for (const marker of data.views[id].markers) {
+          const next = marker.go && marker.go.view;
+          if (next && ids.includes(next)) add(next, depth + 1, levels - 1);
+        }
+      };
+      const town = ids.find((id) => id === "MAP_" + title.toUpperCase().replace(" ", "_"));
+      if (town) add(town, 0, 2);
+      const byName = (a, b) => data.views[a].label.localeCompare(data.views[b].label, "pt-BR", { numeric: true });
+      for (const id of [...ids].sort(byName)) add(id, town ? 1 : 0, 0);
+      groups.push({ title, subtitle: "Sevii Islands", icon: "waves", entries: list });
+    }
+    pickerGroups = groups;
+  }
+
+  function renderPicker() {
+    const query = fold(jumpQuery.value.trim());
+    const parts = [];
+    for (const group of pickerGroups) {
+      const whole = query && fold(group.title + " " + (group.subtitle || "")).includes(query);
+      // buscando, uma cidade que bate traz junto os lugares de dentro dela
+      let keepArea = false;
+      const entries = group.entries.filter((entry) => {
+        if (!query || whole) return true;
+        if (entry.depth === 0) keepArea = fold(entry.label).includes(query);
+        return keepArea || fold(entry.label).includes(query);
+      });
+      if (!entries.length) continue;
+      parts.push(el("div", { class: "pick-head" }, icon(group.icon), el("span", {}, group.title), group.subtitle ? el("small", {}, group.subtitle) : null));
+      for (const entry of entries) {
+        parts.push(
+          el(
+            "button",
+            { type: "button", role: "option", class: "pick-item" + (entry.area ? " area" : "") + (entry.value === current ? " here" : ""), style: "--depth:" + entry.depth, "data-value": entry.value, "aria-selected": entry.value === current ? "true" : "false", onclick: () => choose(entry.value) },
+            icon(entry.area ? "map-pin" : entry.depth ? "door-open" : "map"),
+            el("span", {}, entry.label),
+          ),
+        );
+      }
+    }
+    if (!parts.length) parts.push(el("p", { class: "pick-empty" }, "Nenhum lugar com esse nome."));
+    jumpList.replaceChildren(...parts);
+    active = -1;
+  }
+
+  function items() {
+    return [...jumpList.querySelectorAll(".pick-item")];
+  }
+  function highlight(index) {
+    const list = items();
+    if (!list.length) return;
+    active = (index + list.length) % list.length;
+    list.forEach((node, at) => node.classList.toggle("active", at === active));
+    list[active].scrollIntoView({ block: "nearest" });
+  }
+
+  function openPicker() {
+    jumpPop.hidden = false;
+    jump.setAttribute("aria-expanded", "true");
+    jumpQuery.value = "";
+    renderPicker();
+    const here = jumpList.querySelector(".pick-item.here");
+    if (here) {
+      here.scrollIntoView({ block: "center" });
+      highlight(items().indexOf(here));
+    }
+    if (!touch) jumpQuery.focus();
+  }
+  function closePicker() {
+    jumpPop.hidden = true;
+    jump.setAttribute("aria-expanded", "false");
+  }
+
+  function choose(value) {
+    closePicker();
+    if (!value) return;
+    if (value.startsWith("a:")) {
+      const region = data.views[data.region];
+      const area = region.areas.find((entry) => entry.map === value.slice(2));
+      if (view.id !== data.region) openView(data.region, { ...centerOf(area), area: true }, "push");
+      else {
+        centerOn(...Object.values(centerOf(area)));
         showArea(area);
         setUrl(area.map);
-      } else openView(value);
+        current = value;
+        jumpLabel.textContent = area.label;
+      }
+    } else openView(value, undefined, "push");
+  }
+
+  function fillJump() {
+    buildPicker();
+    jump.addEventListener("click", () => (jumpPop.hidden ? openPicker() : closePicker()));
+    jumpQuery.addEventListener("input", () => {
+      renderPicker();
+      if (jumpQuery.value.trim()) highlight(0);
+    });
+    jumpPop.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        highlight(active + (event.key === "ArrowDown" ? 1 : -1));
+      } else if (event.key === "Enter") {
+        const node = items()[active];
+        if (node) {
+          event.preventDefault();
+          choose(node.dataset.value);
+        }
+      } else if (event.key === "Escape") {
+        closePicker();
+        jump.focus();
+      }
+    });
+    document.addEventListener("pointerdown", (event) => {
+      if (!jumpPop.hidden && !event.target.closest("#picker")) closePicker();
     });
   }
 

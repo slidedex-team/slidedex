@@ -921,25 +921,73 @@ const EXPLORE: { facing: Facing; label: string; emoji: string; reach: number }[]
   { facing: "right", label: "Andar para o leste", emoji: "➡️", reach: 7 },
 ];
 
-/** Andar meia tela numa direção (para ver o resto do mapa), pelo caminho que der. */
-function exploreDestinations(host: { world: World; state: CampaignState }, found: Search): Destination[] {
+/**
+ * Andar meia tela numa direção (para ver o resto do mapa), pelo caminho que der. Seguindo em frente até uma porta,
+ * escada ou saída do mapa, o jogador passa direto por ela, como no jogo (sem precisar escolher "Entrar: ..." no menu).
+ */
+function exploreDestinations(host: { world: World; state: CampaignState }, found: Search, passages: Destination[] = []): Destination[] {
   const map = currentMap(host);
   const { x: px, y: py } = host.state.player;
   const result: Destination[] = [];
   for (const option of EXPLORE) {
+    const progressOf = (node: { x: number; y: number }) => (option.facing === "up" ? py - node.y : option.facing === "down" ? node.y - py : option.facing === "left" ? px - node.x : node.x - px);
+    const sideOf = (node: { x: number; y: number }) => (option.facing === "up" || option.facing === "down" ? Math.abs(node.x - px) : Math.abs(node.y - py));
     let best: { node: Node; progress: number; dist: number } | null = null;
     for (const [key, node] of found.nodes) {
       if (isWarp(map, node.x, node.y)) continue;
-      const progress = option.facing === "up" ? py - node.y : option.facing === "down" ? node.y - py : option.facing === "left" ? px - node.x : node.x - px;
-      const side = option.facing === "up" || option.facing === "down" ? Math.abs(node.x - px) : Math.abs(node.y - py);
-      if (progress < 2 || progress > option.reach || side > 3) continue;
+      const progress = progressOf(node);
+      if (progress < 2 || progress > option.reach || sideOf(node) > 3) continue;
       const dist = found.dist.get(key)!;
       if (dist > option.reach * 3) continue;
       if (!best || progress > best.progress || (progress === best.progress && dist < best.dist)) best = { node, progress, dist };
     }
-    if (best) result.push({ key: "e:" + option.facing, label: option.label, emoji: option.emoji, goals: [{ x: best.node.x, y: best.node.y, facing: option.facing, arrival: { kind: "none" } }], targets: [] });
+    const through = forwardPassage(found, passages, option, progressOf, sideOf, best ? { progress: best.progress, side: sideOf(best.node) } : null);
+    if (through) {
+      const name = through.destination.label.replace(/^Ir para /, "").replace(/ \((norte|sul|leste|oeste)\)$/i, "");
+      result.push({ key: "e:" + option.facing, label: option.label + " → " + name, emoji: option.emoji, goals: [{ ...through.goal, facing: option.facing }], targets: [] });
+    } else if (best) result.push({ key: "e:" + option.facing, label: option.label, emoji: option.emoji, goals: [{ x: best.node.x, y: best.node.y, facing: option.facing, arrival: { kind: "none" } }], targets: [] });
   }
   return result;
+}
+
+/**
+ * A passagem (porta, escada, tapete de saída ou divisa com o mapa vizinho) em que o jogador entra andando nessa
+ * direção (o último passo até ela é nessa direção): a que está bem à frente em linha reta, ou a que fica mais longe
+ * (ou mais no caminho) do que dá para chegar só andando.
+ */
+function forwardPassage(
+  found: Search,
+  passages: Destination[],
+  option: { facing: Facing; reach: number },
+  progressOf: (node: { x: number; y: number }) => number,
+  sideOf: (node: { x: number; y: number }) => number,
+  walk: { progress: number; side: number } | null,
+): { destination: Destination; goal: Goal } | null {
+  let best: { destination: Destination; goal: Goal; side: number; dist: number } | null = null;
+  for (const destination of passages) {
+    if (destination.soon) continue;
+    for (const goal of destination.goals) {
+      const dist = found.dist.get(keyOf(goal));
+      if (dist === undefined || dist > option.reach * 3) continue;
+      if (goal.arrival.kind === "connection") {
+        if (goal.arrival.facing !== option.facing) continue;
+      } else if (goal.arrival.kind === "warp") {
+        const from = step(goal, opposite(option.facing));
+        if (found.prev.get(keyOf(goal)) !== keyOf(from)) continue;
+      } else continue;
+      // na divisa o passo que atravessa conta como mais um bloco à frente
+      const progress = progressOf(goal) + (goal.arrival.kind === "connection" ? 1 : 0);
+      const side = sideOf(goal);
+      if (progress < 1 || progress > option.reach + 1 || side > 3) continue;
+      const straight = side === 0 && dist === progress - (goal.arrival.kind === "connection" ? 1 : 0);
+      if (walk && !straight && progress < walk.progress) continue;
+      if (walk && !straight && progress === walk.progress && side >= walk.side) continue;
+      const reach = goal.reach ?? 0;
+      const bestReach = best?.goal.reach ?? 0;
+      if (!best || reach > bestReach || (reach === bestReach && (side < best.side || (side === best.side && dist < best.dist)))) best = { destination, goal, side, dist };
+    }
+  }
+  return best;
 }
 
 /**
@@ -948,16 +996,13 @@ function exploreDestinations(host: { world: World; state: CampaignState }, found
  */
 export function menuRoutes(host: { world: World; state: CampaignState; rivalName: string }, visible: (x: number, y: number) => boolean): Route[] {
   const found = search(host);
-  const all = labelDuplicates(
-    destinations(host)
-      .map((destination) => routeTo(host, destination, found))
-      .filter((route): route is Route => route !== null),
-  );
+  const places = destinations(host);
+  const all = labelDuplicates(places.map((destination) => routeTo(host, destination, found)).filter((route): route is Route => route !== null));
   const isSeen = (route: Route) => route.destination.targets.some((target) => visible(target.x, target.y));
   const seen = all.filter(isSeen).sort((a, b) => a.steps - b.steps);
-  // tudo o que dá para alcançar já está na tela (cômodo pequeno): não precisa andar para ver mais
-  if (seen.length === all.length) return seen.slice(0, 25);
-  const explore = exploreDestinations(host, found)
+  // as portas, escadas e saídas: andando para o lado delas o jogador passa direto (buraco no chão só pelo menu)
+  const passages = places.filter((destination) => (destination.key.startsWith("w:") || destination.key.startsWith("c:")) && destination.emoji !== "🕳️");
+  const explore = exploreDestinations(host, found, passages)
     .map((destination) => routeTo(host, destination, found))
     .filter((route): route is Route => route !== null);
   return [...seen.slice(0, 25 - explore.length), ...explore];

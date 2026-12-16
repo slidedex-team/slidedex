@@ -79,7 +79,7 @@ function sourceIcon(source: Source): IconName {
 }
 
 function sourceList(sources: Source[] | undefined): Html {
-  if (!sources?.length) return html`<p class="muted">Ainda não aparece no trecho jogável do bot (Pallet Town até Vermilion City).</p>`;
+  if (!sources?.length) return html`<p class="muted">Não aparece em nenhum lugar do mapa do jogo.</p>`;
   return html`<ul class="sources">${sources.map(
     (source) => html`<li><span class="src-ic">${icon(sourceIcon(source))}</span><div><a href="/mapa?local=${source.map}">${source.label}</a><span>${source.detail}</span></div></li>`,
   )}</ul>`;
@@ -166,10 +166,11 @@ function weaknesses(catalog: Catalog, types: PokemonType[]): Html {
 export function homePage(catalog: Catalog): string {
   const starters = ["bulbasaur", "charmander", "squirtle"].map((name) => catalog.speciesBySlug.get(name)!).filter(Boolean);
   const tiles: [string, IconName, string, string][] = [
-    ["/mapa", "map", "Mapa", "Pallet Town, Route 1 e Viridian City: quem está em cada lugar, o que cada placa diz e os Pokémon de cada rota."],
+    ["/mapa", "map", "Mapa", "Kanto inteiro e as Sevii Islands: quem está em cada lugar, o que cada placa diz, os Pokémon de cada rota e onde os jogadores estão."],
     ["/pokedex", "book-open", "Pokédex", catalog.species.length + " Pokémon com atributos, fraquezas, evoluções, golpes e onde encontrar no jogo."],
     ["/golpes", "swords", "Golpes", catalog.moves.length + " golpes com poder, precisão, PP, efeito e quem aprende."],
     ["/itens", "backpack", "Itens", catalog.items.length + " itens com descrição, preço e onde conseguir."],
+    ["/comandos", "gamepad-2", "Como jogar", "Do cadastro ao primeiro Pokémon, como andar pelo mapa e todos os comandos do bot."],
   ];
   return page({
     title: "SlideDex",
@@ -179,7 +180,7 @@ export function homePage(catalog: Catalog): string {
   <div>
     <p class="eyebrow">Bot de Discord · Gen 3</p>
     <h1>Pokémon FireRed, jogado no Discord.</h1>
-    <p class="lead">Saia de casa em Pallet Town, escolha seu primeiro Pokémon no laboratório do Prof. Oak e siga pela Route 1 e pela Viridian Forest até enfrentar o Brock em Pewter City, tudo em português, direto no seu servidor.</p>
+    <p class="lead">Saia de casa em Pallet Town, escolha seu primeiro Pokémon no laboratório do Prof. Oak, vença os 8 ginásios e a Liga Pokémon e depois explore as Sevii Islands, tudo em português, direto no seu servidor.</p>
     <div class="cta">
       <a class="btn primary" href="/mapa">${icon("map")}<span>Ver o mapa</span></a>
       <a class="btn" href="/comandos">${icon("gamepad-2")}<span>Como jogar</span></a>
@@ -488,20 +489,44 @@ ${move ? html`<section class="card">
   });
 }
 
-const COMMANDS: [string, string, string, string][] = [
-  ["cadastro", "", "iniciar, start", "Cria o seu treinador: menino ou menina e o relógio do jogo."],
-  ["jogar", "", "jogo, mapa, play", "Abre o jogo no ponto onde você parou: o mapa, as pessoas e os lugares que estão na tela."],
-  ["equipe", "[lider <número>]", "party, time", "Mostra a sua equipe (até 6) e troca o líder."],
-  ["pokemon", "[página]", "p, lista", "Lista todos os seus Pokémon."],
-  ["info", "[número|ultimo]", "i", "Mostra o resumo de um Pokémon seu."],
-  ["mochila", "[itens|bolas|tm|berries|chave]", "bag, inventario", "Abre a mochila, separada em bolsos como no jogo."],
-  ["usar", "<item> [posição 1-6]", "use", "Usa um item da mochila num Pokémon da equipe (fora de batalha)."],
-  ["batalha", "", "b, battle", "Mostra de novo a sua batalha em andamento."],
-  ["troca", "<@treinador>", "trocar, trade", "Troca um Pokémon da sua equipe com outro treinador, na tela do Trade Center."],
-  ["perfil", "[@usuário]", "treinador, card", "Mostra o seu cartão de treinador ou o de outra pessoa."],
-  ["relogio", "", "hora, clock", "Mostra o relógio do jogo."],
-  ["site", "", "website, link", "Manda o link deste site."],
-  ["ajuda", "[comando]", "help, comandos", "Lista os comandos ou explica um deles."],
+const COMMAND_GROUPS: [string, IconName, [string, string, string, string][]][] = [
+  [
+    "Começar",
+    "sparkles",
+    [
+      ["cadastro", "", "iniciar, start, registrar", "Cria o seu treinador: menino ou menina e o relógio do jogo."],
+      ["jogar", "", "jogo, mapa, play", "Abre o jogo no ponto onde você parou: o mapa, as setas para andar e o menu com o que está na tela."],
+    ],
+  ],
+  [
+    "Seus Pokémon",
+    "heart-pulse",
+    [
+      ["equipe", "[lider <número>]", "party, time", "Mostra a sua equipe (até 6) e troca o líder. Para guardar ou tirar Pokémon, use o PC do Centro Pokémon."],
+      ["info", "[número|ultimo]", "i", "Mostra o resumo de um Pokémon seu."],
+      ["pokedex", "[nome ou número]", "dex, pokemon, p, lista", "Abre a sua Pokédex: vistos, capturados, listas, habitats e a página de cada Pokémon. Funciona depois que o Prof. Oak te entrega a Pokédex."],
+      ["troca", "<@treinador>", "trocar, trade", "Troca um Pokémon da sua equipe com outro treinador, na tela do Trade Center."],
+    ],
+  ],
+  [
+    "Itens e batalha",
+    "backpack",
+    [
+      ["mochila", "[itens|bolas|tm|berries|chave]", "bag, itens, inventario", "Abre a mochila, separada em bolsos como no jogo."],
+      ["usar", "<item> [posição 1-6]", "use", "Usa um item da mochila num Pokémon da equipe (fora de batalha)."],
+      ["batalha", "", "b, battle", "Mostra de novo a sua batalha em andamento."],
+    ],
+  ],
+  [
+    "Treinador e outros",
+    "user-round",
+    [
+      ["perfil", "[@usuário]", "treinador, card", "Mostra o seu cartão de treinador ou o de outra pessoa."],
+      ["relogio", "", "hora, clock", "Mostra o relógio do jogo."],
+      ["site", "", "website, link", "Manda o link deste site."],
+      ["ajuda", "[comando]", "help, comandos", "Lista os comandos ou explica um deles."],
+    ],
+  ],
 ];
 
 export function commandsPage(): string {
@@ -513,14 +538,14 @@ export function commandsPage(): string {
 <header class="page-head"><h1>Como jogar</h1><p class="muted">Do cadastro ao primeiro Pokémon em poucos minutos.</p></header>
 <ol class="steps">
   <li><b>Crie o seu treinador.</b> Mande <code>.cadastro</code> num canal onde o SlideDex está, escolha menino ou menina e acerte o relógio do jogo.</li>
-  <li><b>Abra o jogo.</b> Mande <code>.jogar</code>. Aparece a tela do jogo com a imagem do mapa e um menu com o que está na tela: pessoas para conversar, placas, portas e saídas.</li>
-  <li><b>Ande pelo mapa.</b> Escolha um destino no menu e o personagem vai andando até lá. Nas rotas, a caminhada pode ser interrompida por um Pokémon selvagem no mato.</li>
-  <li><b>Siga a história.</b> Desça a escada, tente sair de Pallet Town pela Route 1 e o Prof. Oak vai te levar ao laboratório para escolher o seu primeiro Pokémon.</li>
+  <li><b>Abra o jogo.</b> Mande <code>.jogar</code>. Aparece a tela do jogo com a imagem do mapa, as setas e um menu com o que está na tela: pessoas para conversar, placas, portas e saídas.</li>
+  <li><b>Ande pelo mapa.</b> As setas andam meia tela para cada lado; seguindo em frente até uma porta, escada ou saída da cidade, você passa direto por ela. No menu, escolha um destino e o personagem vai andando até lá. No mato, a caminhada pode ser interrompida por um Pokémon selvagem.</li>
+  <li><b>Siga a história.</b> Tente sair de Pallet Town pela Route 1 e o Prof. Oak te leva ao laboratório para escolher o seu primeiro Pokémon. Leve a encomenda do Poké Mart de Viridian City para ele e ganhe a Pokédex. Depois vêm os 8 ginásios, a Liga Pokémon e as Sevii Islands.</li>
 </ol>
 <p>Dúvida sobre um lugar? Veja o <a href="/mapa">mapa</a> com o que cada pessoa fala e os Pokémon de cada rota.</p>
 ${heading("gamepad-2", "Comandos")}
 <p class="muted">O prefixo é o ponto: <code>.jogar</code>, <code>.equipe</code> e assim por diante.</p>
-<div class="commands">${COMMANDS.map(([name, usage, aliases, description]) => html`<div class="command"><code>.${name}${usage ? " " + usage : ""}</code><p>${description}</p><span class="small muted">Também: ${aliases.split(", ").map((alias) => "." + alias).join(", ")}</span></div>`)}</div>`,
+${COMMAND_GROUPS.map(([title, name, rows]) => html`<h3 class="command-group">${icon(name)}<span>${title}</span></h3><div class="commands">${rows.map(([command, usage, aliases, description]) => html`<div class="command"><code>.${command}${usage ? " " + usage : ""}</code><p>${description}</p><span class="small muted">Também: ${aliases.split(", ").map((alias) => "." + alias).join(", ")}</span></div>`)}</div>`)}`,
   });
 }
 
@@ -534,13 +559,19 @@ export function mapPage(views: MapView[]): string {
     title: "Mapa",
     active: "/mapa",
     wide: true,
-    description: "Mapa de Pallet Town até Vermilion City no SlideDex: pessoas, placas, lojas e os Pokémon de cada rota.",
+    description: "Mapa de Kanto e das Sevii Islands no SlideDex: pessoas, placas, lojas e os Pokémon de cada rota.",
     scripts: ["map.js"],
     body: html`
 <div class="map-app">
   <div class="map-bar">
     <div class="crumbs" id="crumbs"></div>
-    <select id="jump" aria-label="Ir para um lugar"></select>
+    <div class="picker" id="picker">
+      <button type="button" class="pick-btn" id="jump" aria-haspopup="listbox" aria-expanded="false" aria-controls="jump-pop">${icon("map-pin")}<span id="jump-label">Ir para…</span>${icon("chevrons-up-down")}</button>
+      <div class="pick-pop" id="jump-pop" hidden>
+        <label class="pick-search">${icon("search")}<input type="search" id="jump-q" placeholder="Buscar cidade, rota ou lugar" autocomplete="off" aria-label="Buscar lugar"></label>
+        <div class="pick-list" id="jump-list" role="listbox" aria-label="Lugares"></div>
+      </div>
+    </div>
     <button type="button" class="chip layers-toggle" id="layers-toggle" aria-expanded="false" aria-controls="layers">${icon("layers")}<span>Camadas</span></button>
     <div class="layers" id="layers">
       <label class="chip"><input type="checkbox" data-kind="person" checked>${icon("user-round")}<span>Pessoas</span></label>

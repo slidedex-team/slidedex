@@ -256,7 +256,30 @@ table.list a { font-weight: 650; }
 .crumbs { font-weight: 700; display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
 .crumbs .i { color: var(--muted); width: 16px; height: 16px; }
 .crumbs button { font: inherit; background: none; border: 0; color: var(--link); cursor: pointer; padding: 0; }
-.map-bar select { font: inherit; font-size: 0.92rem; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); max-width: 260px; }
+.command-group { display: flex; align-items: center; gap: 8px; margin: 22px 0 10px; font-size: 1.02rem; }
+.command-group .i { width: 18px; height: 18px; color: var(--red); }
+.picker { position: relative; }
+.pick-btn { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 0.92rem; font-weight: 600; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; max-width: 300px; }
+.pick-btn:hover, .pick-btn[aria-expanded="true"] { border-color: var(--muted); }
+.pick-btn > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick-btn .i { width: 16px; height: 16px; color: var(--muted); flex: none; }
+.pick-btn .i:first-child { color: var(--red); }
+.pick-pop { position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; width: min(360px, calc(100vw - 20px)); background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18); overflow: hidden; }
+.pick-search { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.pick-search .i { width: 16px; height: 16px; color: var(--muted); flex: none; }
+.pick-search input { flex: 1; min-width: 0; font: inherit; font-size: 0.95rem; border: 0; outline: 0; background: none; color: var(--ink); }
+.pick-list { max-height: min(60vh, 460px); overflow-y: auto; padding: 4px 0 8px; overscroll-behavior: contain; }
+.pick-head { position: sticky; top: -4px; display: flex; align-items: center; gap: 6px; padding: 10px 12px 4px; background: var(--card); font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.pick-head .i { width: 14px; height: 14px; }
+.pick-head small { font-weight: 600; text-transform: none; letter-spacing: 0; margin-left: auto; }
+.pick-item { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; font: inherit; font-size: 0.9rem; color: var(--ink); background: none; border: 0; cursor: pointer; padding: 6px 12px 6px calc(12px + var(--depth, 0) * 16px); }
+.pick-item .i { width: 15px; height: 15px; color: var(--muted); flex: none; }
+.pick-item.area { font-weight: 700; }
+.pick-item.area .i { color: var(--red); }
+.pick-item:hover, .pick-item.active { background: var(--bg); }
+.pick-item.here { color: var(--link); }
+.pick-item.here::after { content: "você está vendo"; margin-left: auto; font-size: 0.72rem; font-weight: 600; color: var(--muted); }
+.pick-empty { padding: 12px; color: var(--muted); margin: 0; }
 .layers { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
 .layers .chip { cursor: pointer; user-select: none; position: relative; font-size: 0.84rem; padding: 4px 10px; color: var(--muted); }
 .layers .chip input { position: absolute; opacity: 0; pointer-events: none; }
@@ -384,7 +407,9 @@ table.list a { font-weight: 650; }
   .map-app { width: 100%; overflow: hidden; }
   .map-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px 8px; padding: 8px 10px; }
   .crumbs { grid-column: 1 / -1; min-width: 0; font-size: 0.92rem; overflow-x: auto; flex-wrap: nowrap; white-space: nowrap; scrollbar-width: none; }
-  .map-bar select { width: 100%; max-width: none; min-width: 0; }
+  .picker { min-width: 0; }
+  .pick-btn { width: 100%; max-width: none; min-width: 0; }
+  .pick-btn > span { flex: 1; text-align: left; }
   .layers-toggle { display: inline-flex; flex: none; }
   .layers-toggle span { display: none; }
   .layers { display: none; position: absolute; right: 10px; top: 100%; z-index: 20; flex-direction: column; align-items: stretch; margin: 4px 0 0; padding: 8px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); }

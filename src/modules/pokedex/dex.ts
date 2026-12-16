@@ -37,6 +37,13 @@ export function dexData(): DexData {
   return data;
 }
 
+/** FLAG_SYS_POKEDEX_GET: a Pokédex só existe depois que o Prof. Oak entrega (na volta do Oak's Parcel). */
+export async function hasPokedex(container: Container, userId: string): Promise<boolean> {
+  return Boolean((await container.campaigns?.get(userId))?.state.flags.includes("FLAG_SYS_POKEDEX_GET"));
+}
+
+export const NO_POKEDEX = "Você ainda não tem uma Pokédex. Leve o Oak's Parcel do Poké Mart de Viridian City ao Prof. Oak e ele te entrega uma.";
+
 /** IsNationalPokedexEnabled: FLAG_SYS_NATIONAL_DEX da campanha (o Oak liga depois do Hall of Fame com 60 vistos). */
 export async function nationalDexEnabled(container: Container, userId: string): Promise<boolean> {
   return Boolean((await container.campaigns?.get(userId))?.state.flags.includes("FLAG_SYS_NATIONAL_DEX"));

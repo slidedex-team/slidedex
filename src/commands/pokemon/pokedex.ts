@@ -1,7 +1,7 @@
 import { MessageFlags } from "discord.js";
 import { defineCommand } from "../../core/commands/types.js";
 import { defineButton } from "../../core/interactions/types.js";
-import { pokedexFlags } from "../../modules/pokedex/dex.js";
+import { dexLimit, hasPokedex, NO_POKEDEX, pokedexFlags } from "../../modules/pokedex/dex.js";
 import { decodeView, DEX_PREFIX, dexSelection, pokedexCard, type DexView } from "../../modules/pokedex/present.js";
 import { errorNotice } from "../../modules/ui/v2.js";
 
@@ -15,6 +15,10 @@ export const pokedexButton = defineButton({
     }
     if (args[0] === "noop") {
       await interaction.deferUpdate();
+      return;
+    }
+    if (!(await hasPokedex(container, userId!))) {
+      await interaction.reply({ ...errorNotice(NO_POKEDEX), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
       return;
     }
     await interaction.deferUpdate();
@@ -33,15 +37,20 @@ export default defineCommand({
       await message.reply(errorNotice(`Você ainda não começou! Use \`${prefix}cadastro\`.`));
       return;
     }
+    if (!(await hasPokedex(container, message.author.id))) {
+      await message.reply(errorNotice(NO_POKEDEX));
+      return;
+    }
     const query = args.join(" ").trim();
     let view: DexView = { screen: "menu", cursor: 1 };
     if (query) {
       const species = container.gameData.species(/^\d+$/.test(query) ? Number(query) : query.toLowerCase().replace(/\s+/g, "-").replace(/[.’']/g, ""));
-      if (!species || species.dex > 151) {
-        await message.reply(errorNotice(`Não achei o Pokémon "${query}" na Pokédex de Kanto.`));
+      const flags = await pokedexFlags(container, message.author.id);
+      if (!species || species.dex > dexLimit(flags)) {
+        await message.reply(errorNotice(`Não achei o Pokémon "${query}" na Pokédex ${flags.national ? "Nacional" : "de Kanto"}.`));
         return;
       }
-      if (!(await pokedexFlags(container, message.author.id)).seen.has(species.dex)) {
+      if (!flags.seen.has(species.dex)) {
         await message.reply(errorNotice(`Você ainda não viu nenhum ${species.displayName}.`));
         return;
       }

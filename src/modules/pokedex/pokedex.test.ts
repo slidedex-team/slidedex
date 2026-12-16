@@ -11,7 +11,7 @@ import { seededRng } from "../../domain/pokemon/rng.js";
 import { GameData } from "../gamedata/GameData.js";
 import { composeDexScreen, dexListTop, wrapFlavor } from "../pokedex-render/index.js";
 import { TrainerService } from "../trainers/TrainerService.js";
-import { dexCategory, formatHeight, formatWeight, habitatPages, kantoCount, nationalCount, orderedRows, pokedexFlags } from "./dex.js";
+import { dexCategory, formatHeight, formatWeight, habitatPages, hasPokedex, kantoCount, nationalCount, orderedRows, pokedexFlags } from "./dex.js";
 import { Translations } from "../i18n/Translations.js";
 import { SpriteRepository } from "../sprites/SpriteRepository.js";
 import { decodeView, dexMenu, encodeView, menuStep, pokedexCard, type DexView } from "./present.js";
@@ -151,4 +151,13 @@ test("National Dex: a ordem nacional vai até o 386, as buscas incluem Johto e H
   assert.ok(habitatPages(8, { ...flags([250], []), national: true }).some((page) => page.mons.includes(250)), "Ho-Oh nos raros");
   assert.equal(habitatPages(8, flags([250], [])).length, 0);
   assert.deepEqual(dexMenu(national).filter((item) => item.action?.kind === "order").map((item) => item.label).slice(0, 2), ["NUMÉRICA: KANTO", "NUMÉRICA: NACIONAL"]);
+});
+
+test("Pokédex trancada: só abre depois que o Prof. Oak entrega (FLAG_SYS_POKEDEX_GET)", async () => {
+  const flags: string[] = [];
+  const container = { campaigns: { get: async (userId: string) => (userId === "ash" ? { state: { flags } } : undefined) } } as unknown as Container;
+  assert.equal(await hasPokedex(container, "ash"), false, "começou a campanha mas ainda não levou o Oak's Parcel");
+  assert.equal(await hasPokedex(container, "misty"), false, "sem campanha também não tem");
+  flags.push("FLAG_SYS_POKEDEX_GET");
+  assert.equal(await hasPokedex(container, "ash"), true);
 });

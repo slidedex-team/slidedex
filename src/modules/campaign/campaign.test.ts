@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Rng } from "../../domain/pokemon/types.js";
-import { arrive, encounterStep, mapEntry, reachable, resumeScript, settle, walk, whiteOut } from "./engine.js";
+import { arrive, encounterStep, mapEntry, menuRoutes, reachable, resumeScript, settle, walk, whiteOut } from "./engine.js";
 import { answerScript, snapshot, startScript, type ScriptHost } from "./script.js";
 import { nextRematchTier, rematchTrainer, useVsSeeker, vsSeekerStep } from "./vsSeeker.js";
 import { newGame } from "./state.js";
@@ -721,4 +721,32 @@ test("VS Seeker: as revanches param de valer depois de 100 passos e ninguém ace
   await mapEntry.enterMap(host, "MAP_ROUTE3", 17, 30, "up");
   host.state.vsSeekerSteps = 100;
   assert.deepEqual(useVsSeeker(host, { next32: () => 99 } as Rng), { kind: "no-one" }, "longe de todo mundo");
+});
+
+test("setas: seguindo em frente o jogador passa direto pela porta, pelo tapete de saída e pela divisa do mapa", async () => {
+  const { host } = await start();
+  const arrow = (facing: string) => menuRoutes(host, () => false).find((route) => route.destination.key === "e:" + facing)!;
+  await mapEntry.enterMap(host, "MAP_ROUTE1", 12, 3, "up");
+  await settle(host);
+  const north = arrow("up");
+  assert.equal(north.destination.label, "Andar para o norte → Viridian City");
+  const walked = walk(host, north, noEncounters);
+  assert.equal(walked.arrival.kind, "connection");
+  await arrive(host, walked.arrival);
+  assert.equal(host.state.map, "MAP_VIRIDIAN_CITY", "a seta para o norte no fim da Route 1 já chega em Viridian");
+  await mapEntry.enterMap(host, "MAP_VIRIDIAN_CITY", 26, 27, "up");
+  await settle(host);
+  const door = arrow("up");
+  assert.equal(door.goal.arrival.kind, "warp", "bem de frente para a porta, andar para cima entra");
+  await arrive(host, walk(host, door, noEncounters).arrival);
+  assert.equal(host.state.map, "MAP_VIRIDIAN_CITY_POKEMON_CENTER_1F");
+  await mapEntry.enterMap(host, "MAP_VIRIDIAN_CITY_POKEMON_CENTER_1F", 7, 6, "down");
+  await settle(host);
+  const out = arrow("down");
+  assert.match(out.destination.label, /→ Sair para Viridian City$/);
+  await arrive(host, walk(host, out, noEncounters).arrival);
+  assert.equal(host.state.map, "MAP_VIRIDIAN_CITY", "andar para o sul sai pelo tapete");
+  await mapEntry.enterMap(host, "MAP_VIRIDIAN_CITY", 26, 31, "left");
+  await settle(host);
+  assert.equal(arrow("left").goal.arrival.kind, "none", "andando para o lado, a porta não puxa o jogador");
 });

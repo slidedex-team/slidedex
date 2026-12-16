@@ -16,7 +16,7 @@ import { Translations } from "../i18n/Translations.js";
 import { SpriteRepository } from "../sprites/SpriteRepository.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
 import { TrainerService } from "../trainers/TrainerService.js";
-import { reachable, walk, arrive } from "./engine.js";
+import { menuRoutes, reachable, walk, arrive } from "./engine.js";
 import { daycareIds } from "./state.js";
 import { buildScreen, highlightNames, openSession, renderDialogue, routeLabels, saveSession, shortLabel, type Session } from "./service.js";
 
@@ -454,7 +454,9 @@ test("tela do jogo: as setas ficam fixas (desativadas sem caminho) e, andando, o
   const idle = buttons(await buildScreen(session));
   const arrows = idle.filter((entry) => entry.custom_id?.includes(":walk:"));
   assert.deepEqual(arrows.map((entry) => entry.custom_id?.split(":").pop()), ["left", "up", "down", "right"]);
-  const enabled = new Set(reachable(session.host).filter((entry) => entry.destination.key.startsWith("e:")).map((entry) => entry.destination.key.slice(2)));
+  // as setas valem até em cômodo pequeno (seguindo em frente até a porta, o jogador sai)
+  const enabled = new Set(menuRoutes(session.host, () => true).filter((entry) => entry.destination.key.startsWith("e:")).map((entry) => entry.destination.key.slice(2)));
+  assert.ok(enabled.size > 0, "no quarto as setas também andam");
   for (const arrow of arrows) assert.equal(Boolean(arrow.disabled), !enabled.has(arrow.custom_id!.split(":").pop()!), arrow.custom_id);
   assert.ok(!JSON.stringify(idle).includes('"value":"e:'), "as direções saíram do menu");
 
