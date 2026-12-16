@@ -8,6 +8,7 @@ import { hasRematches, rematchTrainer, wantsRematch } from "./vsSeeker.js";
 import { addCoins, MAX_COINS, newSlotMachine, randomMachineId } from "./slots.js";
 import { formatInches, monSize } from "./sizeRecord.js";
 import * as tower from "./trainerTower.js";
+import { fameCheckerPersonIndex, setFameCheckerPick, unlockFameCheckerFact } from "./fameChecker.js";
 import { POKEMON_JUMP_SPECIES } from "../minigames/pokemonJump.js";
 import { pressingSpeedText } from "../minigames/berryCrush.js";
 
@@ -1297,6 +1298,14 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
       const items = (host.world.scripts.scripts[args[0]!] ?? []).filter(([kind, item]) => kind === ".2byte" && item && item !== "ITEM_NONE").map(([, item]) => item!);
       return pause(host, run, { kind: "mart", items });
     }
+    case "famechecker": {
+      // asm/macros/event.inc: VAR_0x8004 = pessoa, VAR_0x8005 = fato (ou o pickState) e a função (SetFlavorTextFlagFromSpecialVars)
+      const person = fameCheckerPersonIndex(args[0]!);
+      if (person === undefined) return "next";
+      if (args[2] === "UpdatePickStateFromSpecialVar8005") setFameCheckerPick(state, person, args[1]!);
+      else unlockFameCheckerFact(state, person, Number(value(host, args[1])));
+      return "next";
+    }
     case "special":
     case "specialvar":
       return special(host, run, op === "specialvar" ? args[1]! : args[0]!, op === "specialvar" ? args[0] : undefined, collectText, entry);
@@ -2118,6 +2127,12 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
     case "SetEReaderTrainerGfxId":
       // SetBattleTowerTrainerGfxId: o personagem do treinador na sala de baixo (aqui, o do jogador visitante)
       state.vars.VAR_OBJ_GFX_ID_0 = visitingTrainerOf(state)?.female ? "OBJ_EVENT_GFX_GREEN_NORMAL" : "OBJ_EVENT_GFX_RED_NORMAL";
+      return "next";
+    case "SetFlavorTextFlagFromSpecialVars":
+      unlockFameCheckerFact(state, Number(getVar(state, "VAR_0x8004")), Number(getVar(state, "VAR_0x8005")));
+      return "next";
+    case "UpdatePickStateFromSpecialVar8005":
+      setFameCheckerPick(state, Number(getVar(state, "VAR_0x8004")), Number(getVar(state, "VAR_0x8005")));
       return "next";
     case "ChooseHalfPartyForBattle":
       delete state.strVars.SLIDEDEX_HALF_PARTY;

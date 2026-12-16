@@ -1,0 +1,882 @@
+[
+  {
+    "key": "ProfOak",
+    "name": "PROF. OAK",
+    "quote": "From: PROF. OAK\\nTo: {PLAYER}\\pWhy do POKéMON compete and battle\\nso hard for you?\\pThey do so because they can see\\nthe love and trust you have\\ltowards POKéMON.\\pNever forget that.",
+    "facts": [
+      {
+        "label": "gFameCheckerFlavorText_ProfOak0",
+        "question": "What does this person do?",
+        "text": "OAK POKéMON RESEARCH LAB",
+        "location": "PALLET TOWN",
+        "object": "SIGN",
+        "icon": "OBJ_EVENT_GFX_SIGN"
+      },
+      {
+        "label": "gFameCheckerFlavorText_ProfOak1",
+        "question": "What is this person like?",
+        "text": "To make a complete guide on all\\nthe POKéMON in the world…\\pThat was my dream!",
+        "location": "RESEARCH LAB",
+        "object": "PROF. OAK",
+        "icon": "OBJ_EVENT_GFX_PROF_OAK"
+      },
+      {
+        "label": "gFameCheckerFlavorText_ProfOak2",
+        "question": "What is this person like?",
+        "text": "PROF. OAK may not look like much,\\nbut he's the authority on POKéMON.\\pMany POKéMON TRAINERS hold him in\\nhigh regard.",
+        "location": "RESEARCH LAB",
+        "object": "AIDE",
+        "icon": "OBJ_EVENT_GFX_WORKER_F"
+      },
+      {
+        "label": "gFameCheckerFlavorText_ProfOak3",
+        "question": "Family and friends?",
+        "text": "PROF. OAK reportedly lives with his\\ngrandchildren, DAISY and {RIVAL}.",
+        "location": "VIRIDIAN CITY",
+        "object": "POKéMON JOURNAL",
+        "icon": "OBJ_EVENT_GFX_CLIPBOARD"
+      },
+      {
+        "label": "gFameCheckerFlavorText_ProfOak4",
+        "question": "Family and friends?",
+        "text": "I hear OAK's taken a lot of\\ninterest in you, child.\\pThat old duff was once tough and\\nhandsome.\\pBut that was decades ago.\\nHe's a shadow of his former self.",
+        "location": "POKéMON LEAGUE",
+        "object": "AGATHA",
+        "icon": "OBJ_EVENT_GFX_AGATHA"
+      },
+      {
+        "label": "gFameCheckerFlavorText_ProfOak5",
+        "question": "What does this person do?",
+        "text": "PROF. OAK is going to have his own\\nradio show soon.\\pThe program will be called PROF.\\nOAK'S POKéMON SEMINAR.",
+        "location": "RESEARCH LAB",
+        "object": "AIDE",
+        "icon": "OBJ_EVENT_GFX_SCIENTIST"
+      }
+    ]
+  },
+  {
+    "key": "Daisy",
+    "name": "DAISY",
+    "quote": "From: DAISY\\nTo: {PLAYER}\\pWhile I was comfortably enjoying\\nmy tea breaks, you've grown very\\lskilled and powerful.\\pI hope you'll remain a good rival\\nto my little brother.",
+    "facts": [
+      {
+        "label": "gFameCheckerFlavorText_Daisy0",
+        "question": "What does this person do?",
+        "text": "If you show DAISY your POKéMON,\\nshe can tell how much it likes you.\\pOccasionally, she will even groom\\na POKéMON for you.",
+        "location": "RESEARCH LAB",
+        "object": "AIDE",
+        "icon": "OBJ_EVENT_GFX_SCIENTIST"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Daisy1",
+        "question": "What is this person like?",
+        "text": "But the person who is most liked by\\nPOKéMON is DAISY, I think.",
+        "location": "VERMILION CITY",
+        "object": "WOMAN",
+        "icon": "OBJ_EVENT_GFX_WORKER_F"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Daisy2",
+        "question": "What is this person like?",
+        "text": "She was gently grooming POKéMON…\\nShe was a little angel.\\pThat little girl's name…\\nI think it was DAISY.",
+        "location": "WATER LABYRINTH",
+        "object": "MAN",
+        "icon": "OBJ_EVENT_GFX_GENTLEMAN"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Daisy3",
+        "question": "Family and friends?",
+        "text": "PROF. OAK reportedly lives with his\\ngrandchildren, DAISY and {RIVAL}.",
+        "location": "VIRIDIAN CITY",
+        "object": "POKéMON JOURNAL",
+        "icon": "OBJ_EVENT_GFX_CLIPBOARD"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Daisy4",
+        "question": "What is this person like?",
+        "text": "A girl from PALLET TOWN, DAISY,\\nshe enjoys TEA every day.\\pShe visits the CELADON DEPT. STORE\\nto buy some TEA.",
+        "location": "CELADON MANSION",
+        "object": "OLD LADY",
+        "icon": "OBJ_EVENT_GFX_OLD_WOMAN"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Daisy5",
+        "question": "There's a rumor…",
+        "text": "The Spring POKéMON CONTEST's\\nGrand Champion is DAISY OAK of\\lPALLET TOWN!",
+        "location": "FOUR ISLAND",
+        "object": "POKéMON JOURNAL",
+        "icon": "OBJ_EVENT_GFX_CLIPBOARD"
+      }
+    ]
+  },
+  {
+    "key": "Brock",
+    "name": "BROCK",
+    "quote": "From: BROCK\\nTo: {PLAYER}\\pIn this big world of ours, there\\nmust be many tough TRAINERS.\\pLet's both keep training and\\nmaking ourselves stronger!",
+    "facts": [
+      {
+        "label": "gFameCheckerFlavorText_Brock0",
+        "question": "What does this person do?",
+        "text": "PEWTER CITY POKéMON GYM\\nLEADER: BROCK\\lThe Rock-Solid POKéMON TRAINER!",
+        "location": "PEWTER CITY",
+        "object": "SIGN",
+        "icon": "OBJ_EVENT_GFX_GYM_SIGN"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Brock1",
+        "question": "Favorite kind of POKéMON?",
+        "text": "My rock-hard willpower is evident\\nin even my POKéMON.\\pMy POKéMON are all rock hard and\\nhave true-grit determination.\\pThat's right - my POKéMON are all\\nthe ROCK type!",
+        "location": "PEWTER GYM",
+        "object": "BROCK",
+        "icon": "OBJ_EVENT_GFX_BROCK"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Brock2",
+        "question": "What is this person like?",
+        "text": "There aren't many serious POKéMON\\nTRAINERS here.\\pThey're all like BUG CATCHERS,\\nyou know, just hobbyists.\\pBut PEWTER GYM's BROCK isn't like\\nthat, not one bit.",
+        "location": "PEWTER CITY",
+        "object": "YOUNG MAN",
+        "icon": "OBJ_EVENT_GFX_FAT_MAN"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Brock3",
+        "question": "What is this person like?",
+        "text": "BROCK is cool. He's not just tough.\\nPeople like and respect him.\\pI want to become a GYM LEADER\\nlike him.",
+        "location": "ROUTE 4",
+        "object": "BOY",
+        "icon": "OBJ_EVENT_GFX_BOY"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Brock4",
+        "question": "What does this person do?",
+        "text": "Hi, I'm excavating for fossils here\\nunder MT. MOON.\\pSometimes, BROCK of PEWTER GYM\\nlends me a hand.",
+        "location": "MT. MOON",
+        "object": "MAN",
+        "icon": "OBJ_EVENT_GFX_BALDING_MAN"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Brock5",
+        "question": "What is this person like?",
+        "text": "BROCK rarely laughs, but is said to\\nbe unable to stop if he starts.",
+        "location": "PEWTER MUSEUM",
+        "object": "POKéMON JOURNAL",
+        "icon": "OBJ_EVENT_GFX_CLIPBOARD"
+      }
+    ]
+  },
+  {
+    "key": "Misty",
+    "name": "MISTY",
+    "quote": "From: MISTY\\nTo: {PLAYER}\\pI'm going to keep training here at\\nthis GYM.\\pWhen I get better, I'd love to hit\\nthe road and travel.",
+    "facts": [
+      {
+        "label": "gFameCheckerFlavorText_Misty0",
+        "question": "What does this person do?",
+        "text": "CERULEAN CITY POKéMON GYM\\nLEADER: MISTY\\lThe Tomboyish Mermaid!",
+        "location": "CERULEAN CITY",
+        "object": "SIGN",
+        "icon": "OBJ_EVENT_GFX_GYM_SIGN"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Misty1",
+        "question": "Favorite kind of POKéMON?",
+        "text": "My policy is an all-out offensive\\nwith WATER-type POKéMON!",
+        "location": "CERULEAN GYM",
+        "object": "MISTY",
+        "icon": "OBJ_EVENT_GFX_MISTY"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Misty2",
+        "question": "What is this person like?",
+        "text": "MISTY is a TRAINER who's going to\\nkeep improving.\\pShe won't lose to someone like you!",
+        "location": "CERULEAN GYM",
+        "object": "LUIS",
+        "icon": "OBJ_EVENT_GFX_SWIMMER_M_WATER"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Misty3",
+        "question": "There's a rumor…",
+        "text": "Strong TRAINERS and WATER POKéMON\\nare common sights in these parts.\\pThey say that MISTY of the\\nCERULEAN GYM trains here.",
+        "location": "SEAFOAM ISLANDS",
+        "object": "YOUNG MAN",
+        "icon": "OBJ_EVENT_GFX_CAMPER"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Misty4",
+        "question": "There's a rumor…",
+        "text": "This cape is a famous date spot.\\pMISTY, the GYM LEADER, has high\\nhopes about this place.",
+        "location": "CERULEAN CAPE",
+        "object": "DAME",
+        "icon": "OBJ_EVENT_GFX_BEAUTY"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Misty5",
+        "question": "There's a rumor…",
+        "text": "MISTY is said to worship LORELEI\\nof the ELITE FOUR.",
+        "location": "CERULEAN CITY",
+        "object": "POKéMON JOURNAL",
+        "icon": "OBJ_EVENT_GFX_CLIPBOARD"
+      }
+    ]
+  },
+  {
+    "key": "LtSurge",
+    "name": "LT. SURGE",
+    "quote": "From: LT. SURGE\\nTo: {PLAYER}\\pHey, kid!\\nYou electrified me in our battle!\\pI didn't know that there were\\ngutsy TRAINERS like you.\\pIt made me change my mind about\\nyou!",
+    "facts": [
+      {
+        "label": "gFameCheckerFlavorText_LtSurge0",
+        "question": "What does this person do?",
+        "text": "VERMILION CITY POKéMON GYM\\nLEADER: LT. SURGE\\lThe Lightning American!",
+        "location": "VERMILION CITY",
+        "object": "SIGN",
+        "icon": "OBJ_EVENT_GFX_GYM_SIGN"
+      },
+      {
+        "label": "gFameCheckerFlavorText_LtSurge1",
+        "question": "Favorite kind of POKéMON?",
+        "text": "I tell you, kid, electric POKéMON\\nsaved me during the war!",
+        "location": "VERMILION GYM",
+        "object": "LT. SURGE",
+        "icon": "OBJ_EVENT_GFX_LT_SURGE"
+      },
+      {
+        "label": "gFameCheckerFlavorText_LtSurge2",
+        "question": "What is this person like?",
+        "text": "When I was in the Army, LT. SURGE\\nwas my strict CO.\\pHe was a hard taskmaster.",
+        "location": "VERMILION GYM",
+        "object": "TUCKER",
+        "icon": "OBJ_EVENT_GFX_GENTLEMAN"
+      },
+      {
+        "label": "gFameCheckerFlavorText_LtSurge3",
+        "question": "What is this person like?",
+        "text": "LT. SURGE was always famous for\\nhis cautious nature in the Army.",
+        "location": "VERMILION GYM",
+        "object": "TUCKER",
+        "icon": "OBJ_EVENT_GFX_GENTLEMAN"
+      },
+      {
+        "label": "gFameCheckerFlavorText_LtSurge4",
+        "question": "What is this person like?",
+        "text": "LT. SURGE installed the traps in\\nthe GYM himself.\\pHe set up double locks everywhere.",
+        "location": "VERMILION GYM",
+        "object": "DWAYNE",
+        "icon": "OBJ_EVENT_GFX_SAILOR"
+      },
+      {
+        "label": "gFameCheckerFlavorText_LtSurge5",
+        "question": "There's a rumor…",
+        "text": "LT. SURGE is rumored to have been\\na pilot while home in America.\\pHe used the electricity generated\\nby POKéMON to power his plane.",
+        "location": "VERMILION CITY",
+        "object": "POKéMON JOURNAL",
+        "icon": "OBJ_EVENT_GFX_CLIPBOARD"
+      }
+    ]
+  },
+  {
+    "key": "Erika",
+    "name": "ERIKA",
+    "quote": "From: ERIKA\\nTo: {PLAYER}\\pI am so glad that there are strong\\nTRAINERS like you.\\pThat awareness alone inspires and\\nmotivates me to try harder.\\pPlease visit me again.\\nZzz…",
+    "facts": [
+      {
+        "label": "gFameCheckerFlavorText_Erika0",
+        "question": "What does this person do?",
+        "text": "CELADON CITY POKéMON GYM\\nLEADER: ERIKA\\lThe Nature-Loving Princess!",
+        "location": "CELADON CITY",
+        "object": "SIGN",
+        "icon": "OBJ_EVENT_GFX_GYM_SIGN"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Erika1",
+        "question": "Favorite kind of POKéMON?",
+        "text": "I am a student of the art of\\nflower arranging.\\pMy POKéMON are solely of the\\nGRASS type.",
+        "location": "CELADON GYM",
+        "object": "ERIKA",
+        "icon": "OBJ_EVENT_GFX_ERIKA"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Erika2",
+        "question": "What is this person like?",
+        "text": "Our LEADER ERIKA might be quiet,\\nbut she's famous around here.",
+        "location": "CELADON GYM",
+        "object": "LOLA",
+        "icon": "OBJ_EVENT_GFX_LASS"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Erika3",
+        "question": "What is this person like?",
+        "text": "We only use GRASS-type POKéMON at\\nour GYM.\\pWhy? We also use them for making\\nflower arrangements!",
+        "location": "CELADON GYM",
+        "object": "TAMIA",
+        "icon": "OBJ_EVENT_GFX_BEAUTY"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Erika4",
+        "question": "Favorite kind of POKéMON?",
+        "text": "I would never collect POKéMON if\\nthey were unattractive.",
+        "location": "CELADON GYM",
+        "object": "ERIKA",
+        "icon": "OBJ_EVENT_GFX_ERIKA"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Erika5",
+        "question": "There's a rumor…",
+        "text": "Rumor has it that if you peek into\\nCELADON GYM, you can often\\lsee ERIKA snoozing.",
+        "location": "CELADON MANSION",
+        "object": "POKéMON JOURNAL",
+        "icon": "OBJ_EVENT_GFX_CLIPBOARD"
+      }
+    ]
+  },
+  {
+    "key": "Koga",
+    "name": "KOGA",
+    "quote": "From: KOGA\\nTo: {PLAYER}\\pYou and I, we must both set our\\nsights higher and work towards\\lmeeting our challenges.\\pNow, I must go train my daughter.",
+    "facts": [
+      {
+        "label": "gFameCheckerFlavorText_Koga0",
+        "question": "What does this person do?",
+        "text": "FUCHSIA CITY POKéMON GYM\\nLEADER: KOGA\\lThe Poisonous Ninja Master",
+        "location": "FUCHSIA CITY",
+        "object": "SIGN",
+        "icon": "OBJ_EVENT_GFX_GYM_SIGN"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Koga1",
+        "question": "Favorite kind of POKéMON?",
+        "text": "Despair to the creeping horror of\\nPOISON-type POKéMON!",
+        "location": "FUCHSIA GYM",
+        "object": "KOGA",
+        "icon": "OBJ_EVENT_GFX_KOGA"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Koga2",
+        "question": "What is this person like?",
+        "text": "Even though I've lost, I will keep\\ntraining according to the teachings\\lof KOGA, my ninja master.",
+        "location": "FUCHSIA GYM",
+        "object": "KIRK",
+        "icon": "OBJ_EVENT_GFX_ROCKER"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Koga3",
+        "question": "Family and friends?",
+        "text": "My father is the GYM LEADER of\\nthis town.\\pI'm training to use POISON POKéMON\\nas well as my father.",
+        "location": "FUCHSIA CITY",
+        "object": "CHARINE",
+        "icon": "OBJ_EVENT_GFX_LASS"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Koga4",
+        "question": "There's a rumor…",
+        "text": "KOGA is said to have a thorough\\nknowledge of medicine.\\pHe even concocts medicine to nurse\\nhis POKéMON to health.",
+        "location": "FUCHSIA CITY",
+        "object": "POKéMON JOURNAL",
+        "icon": "OBJ_EVENT_GFX_CLIPBOARD"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Koga5",
+        "question": "What does this person do?",
+        "text": "The SAFARI ZONE's huge, wouldn't\\nyou say?\\pFUCHSIA's GYM LEADER, KOGA, \\npatrols the grounds every so often.\\pThanks to him, we can play here\\nknowing that we're safe.",
+        "location": "SAFARI ZONE",
+        "object": "MAN",
+        "icon": "OBJ_EVENT_GFX_BALDING_MAN"
+      }
+    ]
+  },
+  {
+    "key": "Sabrina",
+    "name": "SABRINA",
+    "quote": "From: SABRINA\\nTo: {PLAYER}\\pThe love you have towards your\\nPOKéMON…\\pIt was a power that was never\\nbested by my psychic power.",
+    "facts": [
+      {
+        "label": "gFameCheckerFlavorText_Sabrina0",
+        "question": "What does this person do?",
+        "text": "SAFFRON CITY POKéMON GYM\\nLEADER: SABRINA\\lThe Master of PSYCHIC POKéMON!",
+        "location": "SAFFRON CITY",
+        "object": "SIGN",
+        "icon": "OBJ_EVENT_GFX_GYM_SIGN"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Sabrina1",
+        "question": "Favorite kind of POKéMON?",
+        "text": "You know about a girl GYM LEADER\\nin SAFFRON CITY?\\pShe uses PSYCHIC-type POKéMON,\\nright?",
+        "location": "THREE ISLAND",
+        "object": "YOUNG MAN",
+        "icon": "OBJ_EVENT_GFX_MAN"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Sabrina2",
+        "question": "What is this person like?",
+        "text": "I have had psychic powers since\\nI was a child.\\pIt started when a spoon I\\ncarelessly tossed, bent.",
+        "location": "SAFFRON GYM",
+        "object": "SABRINA",
+        "icon": "OBJ_EVENT_GFX_SABRINA"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Sabrina3",
+        "question": "What is this person like?",
+        "text": "I dislike battling, but if you wish,\\nI will show you my powers!",
+        "location": "SAFFRON GYM",
+        "object": "SABRINA",
+        "icon": "OBJ_EVENT_GFX_SABRINA"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Sabrina4",
+        "question": "There's a rumor…",
+        "text": "People say that SABRINA can\\ncommunicate with her POKéMON\\lduring battle without speaking.",
+        "location": "SAFFRON CITY",
+        "object": "POKéMON JOURNAL",
+        "icon": "OBJ_EVENT_GFX_CLIPBOARD"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Sabrina5",
+        "question": "What is this person like?",
+        "text": "SABRINA just wiped out the KARATE\\nMASTER next door.",
+        "location": "SAFFRON GYM",
+        "object": "TYRON",
+        "icon": "OBJ_EVENT_GFX_COOLTRAINER_M"
+      }
+    ]
+  },
+  {
+    "key": "Blaine",
+    "name": "BLAINE",
+    "quote": "From: BLAINE\\nTo: {PLAYER}\\pMy fire POKéMON!\\nThey'll become even more powerful!\\pAnd now, a quiz. How many kinds of\\nFIRE-type POKéMON are there?",
+    "facts": [
+      {
+        "label": "gFameCheckerFlavorText_Blaine0",
+        "question": "What does this person do?",
+        "text": "CINNABAR ISLAND POKéMON GYM\\nLEADER: BLAINE\\lThe Hotheaded Quiz Master!",
+        "location": "CINNABAR ISLAND",
+        "object": "SIGN",
+        "icon": "OBJ_EVENT_GFX_GYM_SIGN"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Blaine1",
+        "question": "Favorite kind of POKéMON?",
+        "text": "My fiery POKéMON are all rough\\nand ready with intense heat!\\pThey incinerate all challengers!",
+        "location": "CINNABAR GYM",
+        "object": "BLAINE",
+        "icon": "OBJ_EVENT_GFX_BLAINE"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Blaine2",
+        "question": "Favorite kind of POKéMON?",
+        "text": "Our LEADER, BLAINE, became lost\\nin the mountains but good.\\pNight fell when a fiery bird\\nPOKéMON appeared.\\pIts light allowed BLAINE to find\\nhis way down safely.",
+        "location": "CINNABAR GYM",
+        "object": "DEREK",
+        "icon": "OBJ_EVENT_GFX_SCIENTIST"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Blaine3",
+        "question": "What is this person like?",
+        "text": "CINNABAR GYM's BLAINE is quite the\\nodd fellow.\\pHe's lived on the island since way\\nbefore the LAB was built.",
+        "location": "CINNABAR ISLAND",
+        "object": "WOMAN",
+        "icon": "OBJ_EVENT_GFX_WOMAN_2"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Blaine4",
+        "question": "Family and friends?",
+        "text": "It's a photo of BLAINE and\\nMR. FUJI.\\pThey're standing shoulder to\\nshoulder with big grins.",
+        "location": "CINNABAR GYM",
+        "object": "PHOTO",
+        "icon": "OBJ_EVENT_GFX_CLIPBOARD"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Blaine5",
+        "question": "There's a rumor…",
+        "text": "BLAINE is said to remove his dark\\nshades only when he is thinking up\\lnew quiz questions.",
+        "location": "RESORT GORGEOUS",
+        "object": "POKéMON JOURNAL",
+        "icon": "OBJ_EVENT_GFX_CLIPBOARD"
+      }
+    ]
+  },
+  {
+    "key": "Lorelei",
+    "name": "LORELEI",
+    "quote": "From: LORELEI\\nTo: {PLAYER}\\pI needed to thank you for your\\nhelp.\\pBut that has nothing to do with our\\nbattles.\\pYou'd better watch out next time!",
+    "facts": [
+      {
+        "label": "gFameCheckerFlavorText_Lorelei0",
+        "question": "What does this person do?",
+        "text": "I am LORELEI of the ELITE FOUR.",
+        "location": "POKéMON LEAGUE",
+        "object": "LORELEI",
+        "icon": "OBJ_EVENT_GFX_LORELEI"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Lorelei1",
+        "question": "Favorite kind of POKéMON?",
+        "text": "No one can best me when it comes\\nto icy POKéMON.",
+        "location": "POKéMON LEAGUE",
+        "object": "LORELEI",
+        "icon": "OBJ_EVENT_GFX_LORELEI"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Lorelei2",
+        "question": "Where was this person born?",
+        "text": "We've had a great and powerful\\nTRAINER grow up on this island.\\pI bet even you'd know her.\\nIt's LORELEI of the ELITE FOUR!",
+        "location": "FOUR ISLAND",
+        "object": "OLD MAN",
+        "icon": "OBJ_EVENT_GFX_OLD_MAN_1"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Lorelei3",
+        "question": "What is this person like?",
+        "text": "Known for her logical, calculated,\\nand cool battling style, LORELEI\\lhas a surprising secret!",
+        "location": "FIVE ISLAND",
+        "object": "POKéMON JOURNAL",
+        "icon": "OBJ_EVENT_GFX_CLIPBOARD"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Lorelei4",
+        "question": "What is this person like?",
+        "text": "Did you know that LORELEI has lots\\nand lots of stuffed dolls?\\pEvery time she comes back to\\nFOUR ISLAND, her collection grows!",
+        "location": "FOUR ISLAND",
+        "object": "LITTLE GIRL",
+        "icon": "OBJ_EVENT_GFX_LITTLE_GIRL"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Lorelei5",
+        "question": "Favorite kind of POKéMON?",
+        "text": "The LAPRAS she has, I imagine it\\nto be the one she met as a child.\\pI believe it was in ICEFALL CAVE\\nthat she caught it.\\pPerhaps that POKéMON has been with\\nher ever since.",
+        "location": "FOUR ISLAND",
+        "object": "OLD LADY",
+        "icon": "OBJ_EVENT_GFX_OLD_WOMAN"
+      }
+    ]
+  },
+  {
+    "key": "Bruno",
+    "name": "BRUNO",
+    "quote": "From: BRUNO\\nTo: {PLAYER}\\pThe super power of your POKéMON\\nand you I've experienced myself.\\pNext time, maybe I should show you\\nhow to train yourself.",
+    "facts": [
+      {
+        "label": "gFameCheckerFlavorText_Bruno0",
+        "question": "What does this person do?",
+        "text": "I am BRUNO of the ELITE FOUR!",
+        "location": "POKéMON LEAGUE",
+        "object": "BRUNO",
+        "icon": "OBJ_EVENT_GFX_BRUNO"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Bruno1",
+        "question": "Favorite kind of POKéMON?",
+        "text": "I've lived and trained with my\\nfighting POKéMON!",
+        "location": "POKéMON LEAGUE",
+        "object": "BRUNO",
+        "icon": "OBJ_EVENT_GFX_BRUNO"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Bruno2",
+        "question": "What is this person like?",
+        "text": "BRUNO apparently joined the ELITE\\nFOUR out of his burning ambition to\\lbattle the best TRAINERS.",
+        "location": "SAFFRON CITY",
+        "object": "POKéMON JOURNAL",
+        "icon": "OBJ_EVENT_GFX_CLIPBOARD"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Bruno3",
+        "question": "What is this person like?",
+        "text": "BRUNO, who's a senior ahead of me,\\nvisits the SPA on occasion.\\pHe comes to rehab injuries, both\\nhis own and his POKéMON's.",
+        "location": "EMBER SPA",
+        "object": "CRUSHER",
+        "icon": "OBJ_EVENT_GFX_BLACK_BELT"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Bruno4",
+        "question": "There's a rumor…",
+        "text": "He's one of the ELITE FOUR.\\nHis name is BRUNO.\\pHe went away disappointed when he\\nfound out that they were all sold\\lout of Rage Candybars.",
+        "location": "TWO ISLAND",
+        "object": "WOMAN",
+        "icon": "OBJ_EVENT_GFX_BEAUTY"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Bruno5",
+        "question": "Family and friends?",
+        "text": "Even BRUNO…\\nHe trained with a fellow by the\\lname of BRAWLY before.",
+        "location": "SEVAULT CANYON",
+        "object": "CRUSHER",
+        "icon": "OBJ_EVENT_GFX_BLACK_BELT"
+      }
+    ]
+  },
+  {
+    "key": "Agatha",
+    "name": "AGATHA",
+    "quote": "From: AGATHA\\nTo: {PLAYER}\\pWhen you grow older, don't you\\ndare go soft like that coot OAK!\\pBe like me and keep battling on!",
+    "facts": [
+      {
+        "label": "gFameCheckerFlavorText_Agatha0",
+        "question": "What does this person do?",
+        "text": "I am AGATHA of the ELITE FOUR.",
+        "location": "POKéMON LEAGUE",
+        "object": "AGATHA",
+        "icon": "OBJ_EVENT_GFX_AGATHA"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Agatha1",
+        "question": "Favorite kind of POKéMON?",
+        "text": "AGATHA's GHOST-type POKéMON are\\nhorrifically terrifying in toughness.",
+        "location": "INDIGO PLATEAU",
+        "object": "CRUSHER",
+        "icon": "OBJ_EVENT_GFX_BLACK_BELT"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Agatha2",
+        "question": "What is this person like?",
+        "text": "That old lady's also got a really\\nshort fuse, too.\\pIt doesn't take anything to get\\nthat scary lady hollering.",
+        "location": "INDIGO PLATEAU",
+        "object": "CRUSHER",
+        "icon": "OBJ_EVENT_GFX_BLACK_BELT"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Agatha3",
+        "question": "There's a rumor…",
+        "text": "In her youth, AGATHA and PROF.\\nOAK were rivals who vied for\\lsupremacy as TRAINERS.",
+        "location": "SEVEN ISLAND",
+        "object": "POKéMON JOURNAL",
+        "icon": "OBJ_EVENT_GFX_CLIPBOARD"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Agatha4",
+        "question": "Family and friends?",
+        "text": "I hear OAK's taken a lot of\\ninterest in you, child.\\pThat old duff was once tough and\\nhandsome.\\pBut that was decades ago.\\nHe's a shadow of his former self.",
+        "location": "POKéMON LEAGUE",
+        "object": "AGATHA",
+        "icon": "OBJ_EVENT_GFX_AGATHA"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Agatha5",
+        "question": "What is this person like?",
+        "text": "Take AGATHA, for example.\\pShe set a record for being the\\noldest-ever ELITE FOUR member.",
+        "location": "SIX ISLAND",
+        "object": "OLD LADY",
+        "icon": "OBJ_EVENT_GFX_OLD_WOMAN"
+      }
+    ]
+  },
+  {
+    "key": "Lance",
+    "name": "LANCE",
+    "quote": "From: LANCE\\nTo: {PLAYER}\\pI'm considering going back to my\\nhometown.\\pI want to retrain my DRAGON-type\\nPOKéMON and strengthen them.\\pI'd like to invite you to my\\nhometown one day.",
+    "facts": [
+      {
+        "label": "gFameCheckerFlavorText_Lance0",
+        "question": "What does this person do?",
+        "text": "I lead the ELITE FOUR.\\pYou can call me LANCE the dragon\\nTRAINER.",
+        "location": "POKéMON LEAGUE",
+        "object": "LANCE",
+        "icon": "OBJ_EVENT_GFX_LANCE"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Lance1",
+        "question": "Favorite kind of POKéMON?",
+        "text": "You know that dragons are\\nmythical POKéMON.\\pThey're hard to catch and raise,\\nbut their powers are superior.\\pThey're virtually indestructible.\\nThere's no being clever with them.",
+        "location": "POKéMON LEAGUE",
+        "object": "LANCE",
+        "icon": "OBJ_EVENT_GFX_LANCE"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Lance2",
+        "question": "What is this person like?",
+        "text": "He stands for justice!\\nHe's cool, and yet passionate!\\lHe's the greatest, LANCE!",
+        "location": "SAFFRON CITY",
+        "object": "WOMAN",
+        "icon": "OBJ_EVENT_GFX_CRUSH_GIRL"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Lance3",
+        "question": "There's a rumor…",
+        "text": "We have a customer, LANCE, who\\noccasionally comes.\\pHe always buys capes.\\pI wonder… Does he have many\\nidentical capes at home?",
+        "location": "CELADON DEPT.",
+        "object": "LITTLE GIRL",
+        "icon": "OBJ_EVENT_GFX_WOMAN_1"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Lance4",
+        "question": "Family and friends?",
+        "text": "LANCE's grandfather is thought to\\nbe the elder of a famous clan of\\ldragon masters.",
+        "location": "INDIGO PLATEAU",
+        "object": "POKéMON JOURNAL",
+        "icon": "OBJ_EVENT_GFX_CLIPBOARD"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Lance5",
+        "question": "Family and friends?",
+        "text": "From what I've heard, LANCE has\\na cousin who's a GYM LEADER\\lsomewhere far away.",
+        "location": "INDIGO PLATEAU",
+        "object": "YOUNG MAN",
+        "icon": "OBJ_EVENT_GFX_COOLTRAINER_M"
+      }
+    ]
+  },
+  {
+    "key": "Bill",
+    "name": "BILL",
+    "quote": "From: BILL\\nTo: {PLAYER}\\pHey, there! CELIO had nothing but\\npraise for you.\\pHearing that makes me happy.\\pWhen you catch some rare POKéMON,\\ncome show me, okay? Promise!",
+    "facts": [
+      {
+        "label": "gFameCheckerFlavorText_Bill0",
+        "question": "What does this person do?",
+        "text": "After all, BILL's world-famous as a\\nPOKéMANIAC.\\pHe invented the POKéMON Storage\\nSystem on PC, too.",
+        "location": "CERULEAN CITY",
+        "object": "{RIVAL}",
+        "icon": "OBJ_EVENT_GFX_BLUE"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Bill1",
+        "question": "Favorite kind of POKéMON?",
+        "text": "BILL has lots of POKéMON!\\nHe collects rare ones, too!",
+        "location": "CERULEAN CITY",
+        "object": "LITTLE BOY",
+        "icon": "OBJ_EVENT_GFX_YOUNGSTER"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Bill2",
+        "question": "What is this person like?",
+        "text": "He's my grandson!\\pHe always liked collecting things,\\neven as a child!",
+        "location": "FUCHSIA CITY",
+        "object": "OLD MAN",
+        "icon": "OBJ_EVENT_GFX_OLD_MAN_1"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Bill3",
+        "question": "Favorite kind of POKéMON?",
+        "text": "BILL is a POKéMANIAC, so he loves\\nevery kind.\\pApparently, the first one he caught\\nwas an ABRA.",
+        "location": "ONE ISLAND",
+        "object": "CELIO",
+        "icon": "OBJ_EVENT_GFX_CELIO"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Bill4",
+        "question": "Family and friends?",
+        "text": "BILL's hometown is GOLDENROD CITY,\\nwhere his folks still live.\\pI've heard that it's quite the\\nfestive, bustling city.",
+        "location": "ONE ISLAND",
+        "object": "CELIO",
+        "icon": "OBJ_EVENT_GFX_CELIO"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Bill5",
+        "question": "There's a rumor…",
+        "text": "Apparently, BILL simply can't\\nstomach milk at all.",
+        "location": "ONE ISLAND",
+        "object": "CELIO",
+        "icon": "OBJ_EVENT_GFX_CELIO"
+      }
+    ]
+  },
+  {
+    "key": "MrFuji",
+    "name": "MR. FUJI",
+    "quote": "From: MR. FUJI\\nTo: {PLAYER}\\pInstead of hoping for the happiness\\nof just your POKéMON…\\p…Can I get you to wish for the\\nhappiness of all POKéMON?",
+    "facts": [
+      {
+        "label": "gFameCheckerFlavorText_MrFuji0",
+        "question": "What does this person do?",
+        "text": "He's really kind.\\pHe looks after abandoned and\\norphaned POKéMON.",
+        "location": "LAVENDER TOWN",
+        "object": "LITTLE GIRL",
+        "icon": "OBJ_EVENT_GFX_LITTLE_GIRL"
+      },
+      {
+        "label": "gFameCheckerFlavorText_MrFuji1",
+        "question": "What is this person like?",
+        "text": "This old guy marched right up to\\nour HIDEOUT.\\pThen, he starts ranting about how\\nTEAM ROCKET's abusing POKéMON.\\pSo, we're just talking it over as\\nadults.",
+        "location": "POKéMON TOWER",
+        "object": "TEAM ROCKET",
+        "icon": "OBJ_EVENT_GFX_ROCKET_M"
+      },
+      {
+        "label": "gFameCheckerFlavorText_MrFuji2",
+        "question": "What is this person like?",
+        "text": "POKéMON FAN MAGAZINE\\nMonthly Grand Prize Drawing!\\pThe application form is…\\pGone! It's been clipped out.\\nSomeone must have applied already.",
+        "location": "LAVENDER TOWN",
+        "object": "MAGAZINE",
+        "icon": "OBJ_EVENT_GFX_CLIPBOARD"
+      },
+      {
+        "label": "gFameCheckerFlavorText_MrFuji3",
+        "question": "There's a rumor…",
+        "text": "I hear that MR. FUJI's not from\\nthese parts originally, either.",
+        "location": "LAVENDER TOWN",
+        "object": "MAN",
+        "icon": "OBJ_EVENT_GFX_BALDING_MAN"
+      },
+      {
+        "label": "gFameCheckerFlavorText_MrFuji4",
+        "question": "Family and friends?",
+        "text": "It's a photo of BLAINE and\\nMR. FUJI.\\pThey're standing shoulder to\\nshoulder with big grins.",
+        "location": "CINNABAR GYM",
+        "object": "PHOTO",
+        "icon": "OBJ_EVENT_GFX_CLIPBOARD"
+      },
+      {
+        "label": "gFameCheckerFlavorText_MrFuji5",
+        "question": "What is this person like?",
+        "text": "Editor: The shy MR. FUJI turned\\ndown our interview requests.\\pHe is a kindly man who is adored\\nand respected in LAVENDER TOWN.",
+        "location": "CINNABAR ISLAND",
+        "object": "POKéMON JOURNAL",
+        "icon": "OBJ_EVENT_GFX_CLIPBOARD"
+      }
+    ]
+  },
+  {
+    "key": "Giovanni",
+    "name": "GIOVANNI",
+    "quote": "From: GIOVANNI\\nTo: {PLAYER}\\pThere is nothing that I wish to say\\nto you.\\pI will concentrate solely on\\nbettering myself, and none other.",
+    "facts": [
+      {
+        "label": "gFameCheckerFlavorText_Giovanni0",
+        "question": "What does this person do?",
+        "text": "TEAM ROCKET captures POKéMON from\\naround the world.\\pThey're important tools for keeping\\nour criminal enterprise going.\\pI am the leader, GIOVANNI!",
+        "location": "ROCKET HIDEOUT",
+        "object": "GIOVANNI",
+        "icon": "OBJ_EVENT_GFX_GIOVANNI"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Giovanni1",
+        "question": "Favorite kind of POKéMON?",
+        "text": "Those thugs that took over our\\nbuilding…\\pTheir BOSS said he was looking for\\nstrong POKéMON.",
+        "location": "SILPH CO.",
+        "object": "SCIENTIST",
+        "icon": "OBJ_EVENT_GFX_SCIENTIST"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Giovanni2",
+        "question": "What is this person like?",
+        "text": "TEAM ROCKET's BOSS is terribly\\ncruel!\\pTo him, POKéMON are just tools to\\nbe used.",
+        "location": "SILPH CO.",
+        "object": "SCIENTIST",
+        "icon": "OBJ_EVENT_GFX_SCIENTIST"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Giovanni3",
+        "question": "What does this person do?",
+        "text": "Welcome to my hideout!\\pIt shall be so until I can restore\\nTEAM ROCKET to its former glory.",
+        "location": "VIRIDIAN GYM",
+        "object": "GIOVANNI",
+        "icon": "OBJ_EVENT_GFX_GIOVANNI"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Giovanni4",
+        "question": "What does this person do?",
+        "text": "Blow me away! GIOVANNI was the\\nGYM LEADER of VIRIDIAN?",
+        "location": "VIRIDIAN GYM",
+        "object": "MAN",
+        "icon": "OBJ_EVENT_GFX_GYM_GUY"
+      },
+      {
+        "label": "gFameCheckerFlavorText_Giovanni5",
+        "question": "Family and friends?",
+        "text": "You… You're not GIOVANNI's kid,\\nare you?\\pNo, that can't be right.\\nGIOVANNI's kid has red hair.",
+        "location": "ROCKET WAREHOUSE",
+        "object": "GIDEON",
+        "icon": "OBJ_EVENT_GFX_SCIENTIST"
+      }
+    ]
+  }
+]

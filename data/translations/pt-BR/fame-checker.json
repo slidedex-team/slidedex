@@ -1,0 +1,1242 @@
+{
+  "ProfOak.name": {
+    "en": "PROF. OAK",
+    "pt": "Prof. Oak"
+  },
+  "ProfOak.quote": {
+    "en": "From: PROF. OAK\\nTo: {PLAYER}\\pWhy do POKéMON compete and battle\\nso hard for you?\\pThey do so because they can see\\nthe love and trust you have\\ltowards POKéMON.\\pNever forget that.",
+    "pt": "De: Prof. Oak\\nPara: {PLAYER}\\pPor que os Pokémon lutam e se esforçam tanto por você?\\pÉ porque eles enxergam o amor e a confiança que você tem neles.\\pNunca se esqueça disso."
+  },
+  "ProfOak.0.question": {
+    "en": "What does this person do?",
+    "pt": "O que essa pessoa faz?"
+  },
+  "ProfOak.0.text": {
+    "en": "OAK POKéMON RESEARCH LAB",
+    "pt": "Laboratório de Pesquisa Pokémon do Oak"
+  },
+  "location.PALLET TOWN": {
+    "en": "PALLET TOWN",
+    "pt": "Pallet Town"
+  },
+  "object.SIGN": {
+    "en": "SIGN",
+    "pt": "Placa"
+  },
+  "ProfOak.1.question": {
+    "en": "What is this person like?",
+    "pt": "Como é essa pessoa?"
+  },
+  "ProfOak.1.text": {
+    "en": "To make a complete guide on all\\nthe POKéMON in the world…\\pThat was my dream!",
+    "pt": "Fazer um guia completo de todos os Pokémon do mundo…\\pEsse era o meu sonho!"
+  },
+  "location.RESEARCH LAB": {
+    "en": "RESEARCH LAB",
+    "pt": "Laboratório"
+  },
+  "object.PROF. OAK": {
+    "en": "PROF. OAK",
+    "pt": "Prof. Oak"
+  },
+  "ProfOak.2.question": {
+    "en": "What is this person like?",
+    "pt": "Como é essa pessoa?"
+  },
+  "ProfOak.2.text": {
+    "en": "PROF. OAK may not look like much,\\nbut he's the authority on POKéMON.\\pMany POKéMON TRAINERS hold him in\\nhigh regard.",
+    "pt": "O Prof. Oak pode não parecer grande coisa, mas é a maior autoridade em Pokémon.\\pMuitos Treinadores Pokémon têm muito respeito por ele."
+  },
+  "object.AIDE": {
+    "en": "AIDE",
+    "pt": "Assistente"
+  },
+  "ProfOak.3.question": {
+    "en": "Family and friends?",
+    "pt": "Família e amigos?"
+  },
+  "ProfOak.3.text": {
+    "en": "PROF. OAK reportedly lives with his\\ngrandchildren, DAISY and {RIVAL}.",
+    "pt": "Dizem que o Prof. Oak mora com os netos, a Daisy e o {RIVAL}."
+  },
+  "location.VIRIDIAN CITY": {
+    "en": "VIRIDIAN CITY",
+    "pt": "Viridian City"
+  },
+  "object.POKéMON JOURNAL": {
+    "en": "POKéMON JOURNAL",
+    "pt": "Revista Pokémon"
+  },
+  "ProfOak.4.question": {
+    "en": "Family and friends?",
+    "pt": "Família e amigos?"
+  },
+  "ProfOak.4.text": {
+    "en": "I hear OAK's taken a lot of\\ninterest in you, child.\\pThat old duff was once tough and\\nhandsome.\\pBut that was decades ago.\\nHe's a shadow of his former self.",
+    "pt": "Ouvi dizer que o Oak se interessou muito por você, criança.\\pAquele velho caduco já foi forte e bonitão.\\pMas isso foi há décadas.\\nHoje ele é só uma sombra do que era."
+  },
+  "location.POKéMON LEAGUE": {
+    "en": "POKéMON LEAGUE",
+    "pt": "Liga Pokémon"
+  },
+  "object.AGATHA": {
+    "en": "AGATHA",
+    "pt": "Agatha"
+  },
+  "ProfOak.5.question": {
+    "en": "What does this person do?",
+    "pt": "O que essa pessoa faz?"
+  },
+  "ProfOak.5.text": {
+    "en": "PROF. OAK is going to have his own\\nradio show soon.\\pThe program will be called PROF.\\nOAK'S POKéMON SEMINAR.",
+    "pt": "O Prof. Oak vai ter o próprio programa de rádio em breve.\\pO programa vai se chamar Seminário Pokémon do Prof. Oak."
+  },
+  "Daisy.name": {
+    "en": "DAISY",
+    "pt": "Daisy"
+  },
+  "Daisy.quote": {
+    "en": "From: DAISY\\nTo: {PLAYER}\\pWhile I was comfortably enjoying\\nmy tea breaks, you've grown very\\lskilled and powerful.\\pI hope you'll remain a good rival\\nto my little brother.",
+    "pt": "De: Daisy\\nPara: {PLAYER}\\pEnquanto eu aproveitava tranquila os meus intervalos para o chá, você ficou muito habilidoso e forte.\\pEspero que continue sendo um bom rival para o meu irmãozinho."
+  },
+  "Daisy.0.question": {
+    "en": "What does this person do?",
+    "pt": "O que essa pessoa faz?"
+  },
+  "Daisy.0.text": {
+    "en": "If you show DAISY your POKéMON,\\nshe can tell how much it likes you.\\pOccasionally, she will even groom\\na POKéMON for you.",
+    "pt": "Se você mostrar seus Pokémon para a Daisy, ela consegue dizer o quanto eles gostam de você.\\pDe vez em quando, ela até faz uma massagem em um Pokémon para você."
+  },
+  "Daisy.1.question": {
+    "en": "What is this person like?",
+    "pt": "Como é essa pessoa?"
+  },
+  "Daisy.1.text": {
+    "en": "But the person who is most liked by\\nPOKéMON is DAISY, I think.",
+    "pt": "Mas quem os Pokémon mais adoram é a Daisy, eu acho."
+  },
+  "location.VERMILION CITY": {
+    "en": "VERMILION CITY",
+    "pt": "Vermilion City"
+  },
+  "object.WOMAN": {
+    "en": "WOMAN",
+    "pt": "Mulher"
+  },
+  "Daisy.2.question": {
+    "en": "What is this person like?",
+    "pt": "Como é essa pessoa?"
+  },
+  "Daisy.2.text": {
+    "en": "She was gently grooming POKéMON…\\nShe was a little angel.\\pThat little girl's name…\\nI think it was DAISY.",
+    "pt": "Ela cuidava dos Pokémon com tanto carinho…\\nEra um anjinho.\\pO nome daquela menina…\\nAcho que era Daisy."
+  },
+  "location.WATER LABYRINTH": {
+    "en": "WATER LABYRINTH",
+    "pt": "Water Labyrinth"
+  },
+  "object.MAN": {
+    "en": "MAN",
+    "pt": "Homem"
+  },
+  "Daisy.3.question": {
+    "en": "Family and friends?",
+    "pt": "Família e amigos?"
+  },
+  "Daisy.3.text": {
+    "en": "PROF. OAK reportedly lives with his\\ngrandchildren, DAISY and {RIVAL}.",
+    "pt": "Dizem que o Prof. Oak mora com os netos, a Daisy e o {RIVAL}."
+  },
+  "Daisy.4.question": {
+    "en": "What is this person like?",
+    "pt": "Como é essa pessoa?"
+  },
+  "Daisy.4.text": {
+    "en": "A girl from PALLET TOWN, DAISY,\\nshe enjoys TEA every day.\\pShe visits the CELADON DEPT. STORE\\nto buy some TEA.",
+    "pt": "Uma moça de Pallet Town, a Daisy, toma chá todos os dias.\\pEla vem à Celadon Dept. Store para comprar chá."
+  },
+  "location.CELADON MANSION": {
+    "en": "CELADON MANSION",
+    "pt": "Celadon Mansion"
+  },
+  "object.OLD LADY": {
+    "en": "OLD LADY",
+    "pt": "Senhora"
+  },
+  "Daisy.5.question": {
+    "en": "There's a rumor…",
+    "pt": "Dizem por aí…"
+  },
+  "Daisy.5.text": {
+    "en": "The Spring POKéMON CONTEST's\\nGrand Champion is DAISY OAK of\\lPALLET TOWN!",
+    "pt": "A grande campeã do Concurso Pokémon da Primavera é Daisy Oak, de Pallet Town!"
+  },
+  "location.FOUR ISLAND": {
+    "en": "FOUR ISLAND",
+    "pt": "Four Island"
+  },
+  "Brock.name": {
+    "en": "BROCK",
+    "pt": "Brock"
+  },
+  "Brock.quote": {
+    "en": "From: BROCK\\nTo: {PLAYER}\\pIn this big world of ours, there\\nmust be many tough TRAINERS.\\pLet's both keep training and\\nmaking ourselves stronger!",
+    "pt": "De: Brock\\nPara: {PLAYER}\\pNeste mundo enorme, deve haver muitos Treinadores fortes.\\pVamos os dois continuar treinando e ficando mais fortes!"
+  },
+  "Brock.0.question": {
+    "en": "What does this person do?",
+    "pt": "O que essa pessoa faz?"
+  },
+  "Brock.0.text": {
+    "en": "PEWTER CITY POKéMON GYM\\nLEADER: BROCK\\lThe Rock-Solid POKéMON TRAINER!",
+    "pt": "Ginásio Pokémon de Pewter City\\nLíder: Brock\\pO Treinador Pokémon duro como pedra!"
+  },
+  "location.PEWTER CITY": {
+    "en": "PEWTER CITY",
+    "pt": "Pewter City"
+  },
+  "Brock.1.question": {
+    "en": "Favorite kind of POKéMON?",
+    "pt": "Tipo de Pokémon favorito?"
+  },
+  "Brock.1.text": {
+    "en": "My rock-hard willpower is evident\\nin even my POKéMON.\\pMy POKéMON are all rock hard and\\nhave true-grit determination.\\pThat's right - my POKéMON are all\\nthe ROCK type!",
+    "pt": "Minha força de vontade dura como pedra aparece até nos meus Pokémon.\\pMeus Pokémon são todos duros como pedra e têm uma garra de verdade.\\pIsso mesmo: meus Pokémon são todos do tipo Pedra!"
+  },
+  "location.PEWTER GYM": {
+    "en": "PEWTER GYM",
+    "pt": "Ginásio Pewter"
+  },
+  "object.BROCK": {
+    "en": "BROCK",
+    "pt": "Brock"
+  },
+  "Brock.2.question": {
+    "en": "What is this person like?",
+    "pt": "Como é essa pessoa?"
+  },
+  "Brock.2.text": {
+    "en": "There aren't many serious POKéMON\\nTRAINERS here.\\pThey're all like BUG CATCHERS,\\nyou know, just hobbyists.\\pBut PEWTER GYM's BROCK isn't like\\nthat, not one bit.",
+    "pt": "Não há muitos Treinadores Pokémon sérios por aqui.\\pSão todos como os Bug Catchers, sabe, só amadores.\\pMas o Brock, do Ginásio de Pewter, não é assim, nem um pouco."
+  },
+  "object.YOUNG MAN": {
+    "en": "YOUNG MAN",
+    "pt": "Rapaz"
+  },
+  "Brock.3.question": {
+    "en": "What is this person like?",
+    "pt": "Como é essa pessoa?"
+  },
+  "Brock.3.text": {
+    "en": "BROCK is cool. He's not just tough.\\nPeople like and respect him.\\pI want to become a GYM LEADER\\nlike him.",
+    "pt": "O Brock é demais. Ele não é só forte.\\nAs pessoas gostam dele e o respeitam.\\pQuero virar Líder de Ginásio como ele."
+  },
+  "location.ROUTE 4": {
+    "en": "ROUTE 4",
+    "pt": "Route 4"
+  },
+  "object.BOY": {
+    "en": "BOY",
+    "pt": "Garoto"
+  },
+  "Brock.4.question": {
+    "en": "What does this person do?",
+    "pt": "O que essa pessoa faz?"
+  },
+  "Brock.4.text": {
+    "en": "Hi, I'm excavating for fossils here\\nunder MT. MOON.\\pSometimes, BROCK of PEWTER GYM\\nlends me a hand.",
+    "pt": "Oi, estou escavando fósseis aqui embaixo do Mt. Moon.\\pÀs vezes, o Brock, do Ginásio de Pewter, me dá uma mão."
+  },
+  "location.MT. MOON": {
+    "en": "MT. MOON",
+    "pt": "Mt. Moon"
+  },
+  "Brock.5.question": {
+    "en": "What is this person like?",
+    "pt": "Como é essa pessoa?"
+  },
+  "Brock.5.text": {
+    "en": "BROCK rarely laughs, but is said to\\nbe unable to stop if he starts.",
+    "pt": "Dizem que o Brock quase nunca ri, mas que, quando começa, não consegue parar."
+  },
+  "location.PEWTER MUSEUM": {
+    "en": "PEWTER MUSEUM",
+    "pt": "Museu de Pewter"
+  },
+  "Misty.name": {
+    "en": "MISTY",
+    "pt": "Misty"
+  },
+  "Misty.quote": {
+    "en": "From: MISTY\\nTo: {PLAYER}\\pI'm going to keep training here at\\nthis GYM.\\pWhen I get better, I'd love to hit\\nthe road and travel.",
+    "pt": "De: Misty\\nPara: {PLAYER}\\pVou continuar treinando aqui neste Ginásio.\\pQuando eu ficar melhor, quero cair na estrada e viajar."
+  },
+  "Misty.0.question": {
+    "en": "What does this person do?",
+    "pt": "O que essa pessoa faz?"
+  },
+  "Misty.0.text": {
+    "en": "CERULEAN CITY POKéMON GYM\\nLEADER: MISTY\\lThe Tomboyish Mermaid!",
+    "pt": "Ginásio Pokémon de Cerulean City\\nLíder: Misty\\pA sereia moleca!"
+  },
+  "location.CERULEAN CITY": {
+    "en": "CERULEAN CITY",
+    "pt": "Cerulean City"
+  },
+  "Misty.1.question": {
+    "en": "Favorite kind of POKéMON?",
+    "pt": "Tipo de Pokémon favorito?"
+  },
+  "Misty.1.text": {
+    "en": "My policy is an all-out offensive\\nwith WATER-type POKéMON!",
+    "pt": "Minha estratégia é atacar com tudo usando Pokémon do tipo Água!"
+  },
+  "location.CERULEAN GYM": {
+    "en": "CERULEAN GYM",
+    "pt": "Ginásio Cerulean"
+  },
+  "object.MISTY": {
+    "en": "MISTY",
+    "pt": "Misty"
+  },
+  "Misty.2.question": {
+    "en": "What is this person like?",
+    "pt": "Como é essa pessoa?"
+  },
+  "Misty.2.text": {
+    "en": "MISTY is a TRAINER who's going to\\nkeep improving.\\pShe won't lose to someone like you!",
+    "pt": "A Misty é uma Treinadora que vai continuar melhorando.\\pEla não vai perder para alguém como você!"
+  },
+  "object.LUIS": {
+    "en": "LUIS",
+    "pt": "Luis"
+  },
+  "Misty.3.question": {
+    "en": "There's a rumor…",
+    "pt": "Dizem por aí…"
+  },
+  "Misty.3.text": {
+    "en": "Strong TRAINERS and WATER POKéMON\\nare common sights in these parts.\\pThey say that MISTY of the\\nCERULEAN GYM trains here.",
+    "pt": "Treinadores fortes e Pokémon de Água são comuns por estas bandas.\\pDizem que a Misty, do Ginásio de Cerulean, treina aqui."
+  },
+  "location.SEAFOAM ISLANDS": {
+    "en": "SEAFOAM ISLANDS",
+    "pt": "Seafoam Islands"
+  },
+  "Misty.4.question": {
+    "en": "There's a rumor…",
+    "pt": "Dizem por aí…"
+  },
+  "Misty.4.text": {
+    "en": "This cape is a famous date spot.\\pMISTY, the GYM LEADER, has high\\nhopes about this place.",
+    "pt": "Este cabo é um ponto de encontro de casais famoso.\\pA Misty, a Líder de Ginásio, tem grandes esperanças com este lugar."
+  },
+  "location.CERULEAN CAPE": {
+    "en": "CERULEAN CAPE",
+    "pt": "Cerulean Cape"
+  },
+  "object.DAME": {
+    "en": "DAME",
+    "pt": "Dama"
+  },
+  "Misty.5.question": {
+    "en": "There's a rumor…",
+    "pt": "Dizem por aí…"
+  },
+  "Misty.5.text": {
+    "en": "MISTY is said to worship LORELEI\\nof the ELITE FOUR.",
+    "pt": "Dizem que a Misty idolatra a Lorelei, da Elite dos Quatro."
+  },
+  "LtSurge.name": {
+    "en": "LT. SURGE",
+    "pt": "Lt. Surge"
+  },
+  "LtSurge.quote": {
+    "en": "From: LT. SURGE\\nTo: {PLAYER}\\pHey, kid!\\nYou electrified me in our battle!\\pI didn't know that there were\\ngutsy TRAINERS like you.\\pIt made me change my mind about\\nyou!",
+    "pt": "De: Lt. Surge\\nPara: {PLAYER}\\pEi, garoto!\\nVocê me eletrizou na nossa batalha!\\pEu não sabia que existiam Treinadores corajosos como você.\\pIsso me fez mudar de ideia sobre você!"
+  },
+  "LtSurge.0.question": {
+    "en": "What does this person do?",
+    "pt": "O que essa pessoa faz?"
+  },
+  "LtSurge.0.text": {
+    "en": "VERMILION CITY POKéMON GYM\\nLEADER: LT. SURGE\\lThe Lightning American!",
+    "pt": "Ginásio Pokémon de Vermilion City\\nLíder: Lt. Surge\\pO americano relâmpago!"
+  },
+  "LtSurge.1.question": {
+    "en": "Favorite kind of POKéMON?",
+    "pt": "Tipo de Pokémon favorito?"
+  },
+  "LtSurge.1.text": {
+    "en": "I tell you, kid, electric POKéMON\\nsaved me during the war!",
+    "pt": "Pode acreditar, garoto: os Pokémon elétricos salvaram a minha vida na guerra!"
+  },
+  "location.VERMILION GYM": {
+    "en": "VERMILION GYM",
+    "pt": "Ginásio Vermilion"
+  },
+  "object.LT. SURGE": {
+    "en": "LT. SURGE",
+    "pt": "Lt. Surge"
+  },
+  "LtSurge.2.question": {
+    "en": "What is this person like?",
+    "pt": "Como é essa pessoa?"
+  },
+  "LtSurge.2.text": {
+    "en": "When I was in the Army, LT. SURGE\\nwas my strict CO.\\pHe was a hard taskmaster.",
+    "pt": "Quando eu estava no Exército, o Lt. Surge era o meu comandante, bem rigoroso.\\pEle era um chefe durão."
+  },
+  "object.TUCKER": {
+    "en": "TUCKER",
+    "pt": "Tucker"
+  },
+  "LtSurge.3.question": {
+    "en": "What is this person like?",
+    "pt": "Como é essa pessoa?"
+  },
+  "LtSurge.3.text": {
+    "en": "LT. SURGE was always famous for\\nhis cautious nature in the Army.",
+    "pt": "O Lt. Surge sempre foi famoso no Exército por ser cauteloso."
+  },
+  "LtSurge.4.question": {
+    "en": "What is this person like?",
+    "pt": "Como é essa pessoa?"
+  },
+  "LtSurge.4.text": {
+    "en": "LT. SURGE installed the traps in\\nthe GYM himself.\\pHe set up double locks everywhere.",
+    "pt": "O Lt. Surge instalou as armadilhas do Ginásio ele mesmo.\\pEle pôs travas duplas em todo canto."
+  },
+  "object.DWAYNE": {
+    "en": "DWAYNE",
+    "pt": "Dwayne"
+  },
+  "LtSurge.5.question": {
+    "en": "There's a rumor…",
+    "pt": "Dizem por aí…"
+  },
+  "LtSurge.5.text": {
+    "en": "LT. SURGE is rumored to have been\\na pilot while home in America.\\pHe used the electricity generated\\nby POKéMON to power his plane.",
+    "pt": "Dizem que o Lt. Surge era piloto quando morava nos Estados Unidos.\\pEle usava a eletricidade gerada por Pokémon para mover o avião."
+  },
+  "Erika.name": {
+    "en": "ERIKA",
+    "pt": "Erika"
+  },
+  "Erika.quote": {
+    "en": "From: ERIKA\\nTo: {PLAYER}\\pI am so glad that there are strong\\nTRAINERS like you.\\pThat awareness alone inspires and\\nmotivates me to try harder.\\pPlease visit me again.\\nZzz…",
+    "pt": "De: Erika\\nPara: {PLAYER}\\pFico muito feliz que existam Treinadores fortes como você.\\pSó saber disso já me inspira e me motiva a me esforçar mais.\\pVenha me visitar de novo.\\nZzz…"
+  },
+  "Erika.0.question": {
+    "en": "What does this person do?",
+    "pt": "O que essa pessoa faz?"
+  },
+  "Erika.0.text": {
+    "en": "CELADON CITY POKéMON GYM\\nLEADER: ERIKA\\lThe Nature-Loving Princess!",
+    "pt": "Ginásio Pokémon de Celadon City\\nLíder: Erika\\pA princesa amante da natureza!"
+  },
+  "location.CELADON CITY": {
+    "en": "CELADON CITY",
+    "pt": "Celadon City"
+  },
+  "Erika.1.question": {
+    "en": "Favorite kind of POKéMON?",
+    "pt": "Tipo de Pokémon favorito?"
+  },
+  "Erika.1.text": {
+    "en": "I am a student of the art of\\nflower arranging.\\pMy POKéMON are solely of the\\nGRASS type.",
+    "pt": "Eu estudo a arte do arranjo de flores.\\pMeus Pokémon são todos do tipo Planta."
+  },
+  "location.CELADON GYM": {
+    "en": "CELADON GYM",
+    "pt": "Ginásio Celadon"
+  },
+  "object.ERIKA": {
+    "en": "ERIKA",
+    "pt": "Erika"
+  },
+  "Erika.2.question": {
+    "en": "What is this person like?",
+    "pt": "Como é essa pessoa?"
+  },
+  "Erika.2.text": {
+    "en": "Our LEADER ERIKA might be quiet,\\nbut she's famous around here.",
+    "pt": "A nossa Líder, a Erika, pode ser quietinha, mas é famosa por aqui."
+  },
+  "object.LOLA": {
+    "en": "LOLA",
+    "pt": "Lola"
+  },
+  "Erika.3.question": {
+    "en": "What is this person like?",
+    "pt": "Como é essa pessoa?"
+  },
+  "Erika.3.text": {
+    "en": "We only use GRASS-type POKéMON at\\nour GYM.\\pWhy? We also use them for making\\nflower arrangements!",
+    "pt": "Aqui no Ginásio só usamos Pokémon do tipo Planta.\\pPor quê? Porque também usamos eles para fazer arranjos de flores!"
+  },
+  "object.TAMIA": {
+    "en": "TAMIA",
+    "pt": "Tamia"
+  },
+  "Erika.4.question": {
+    "en": "Favorite kind of POKéMON?",
+    "pt": "Tipo de Pokémon favorito?"
+  },
+  "Erika.4.text": {
+    "en": "I would never collect POKéMON if\\nthey were unattractive.",
+    "pt": "Eu nunca colecionaria Pokémon que não fossem bonitos."
+  },
+  "Erika.5.question": {
+    "en": "There's a rumor…",
+    "pt": "Dizem por aí…"
+  },
+  "Erika.5.text": {
+    "en": "Rumor has it that if you peek into\\nCELADON GYM, you can often\\lsee ERIKA snoozing.",
+    "pt": "Dizem que, se você espiar o Ginásio de Celadon, vai ver a Erika cochilando muitas vezes."
+  },
+  "Koga.name": {
+    "en": "KOGA",
+    "pt": "Koga"
+  },
+  "Koga.quote": {
+    "en": "From: KOGA\\nTo: {PLAYER}\\pYou and I, we must both set our\\nsights higher and work towards\\lmeeting our challenges.\\pNow, I must go train my daughter.",
+    "pt": "De: Koga\\nPara: {PLAYER}\\pVocê e eu devemos mirar mais alto e trabalhar para vencer os nossos desafios.\\pAgora preciso ir treinar a minha filha."
+  },
+  "Koga.0.question": {
+    "en": "What does this person do?",
+    "pt": "O que essa pessoa faz?"
+  },
+  "Koga.0.text": {
+    "en": "FUCHSIA CITY POKéMON GYM\\nLEADER: KOGA\\lThe Poisonous Ninja Master",
+    "pt": "Ginásio Pokémon de Fuchsia City\\nLíder: Koga\\pO mestre ninja venenoso"
+  },
+  "location.FUCHSIA CITY": {
+    "en": "FUCHSIA CITY",
+    "pt": "Fuchsia City"
+  },
+  "Koga.1.question": {
+    "en": "Favorite kind of POKéMON?",
+    "pt": "Tipo de Pokémon favorito?"
+  },
+  "Koga.1.text": {
+    "en": "Despair to the creeping horror of\\nPOISON-type POKéMON!",
+    "pt": "Desespere-se diante do horror rastejante dos Pokémon do tipo Veneno!"
+  },
+  "location.FUCHSIA GYM": {
+    "en": "FUCHSIA GYM",
+    "pt": "Ginásio Fuchsia"
+  },
+  "object.KOGA": {
+    "en": "KOGA",
+    "pt": "Koga"
+  },
+  "Koga.2.question": {
+    "en": "What is this person like?",
+    "pt": "Como é essa pessoa?"
+  },
+  "Koga.2.text": {
+    "en": "Even though I've lost, I will keep\\ntraining according to the teachings\\lof KOGA, my ninja master.",
+    "pt": "Mesmo tendo perdido, vou continuar treinando segundo os ensinamentos do Koga, meu mestre ninja."
+  },
+  "object.KIRK": {
+    "en": "KIRK",
+    "pt": "Kirk"
+  },
+  "Koga.3.question": {
+    "en": "Family and friends?",
+    "pt": "Família e amigos?"
+  },
+  "Koga.3.text": {
+    "en": "My father is the GYM LEADER of\\nthis town.\\pI'm training to use POISON POKéMON\\nas well as my father.",
+    "pt": "Meu pai é o Líder do Ginásio desta cidade.\\pEstou treinando para usar Pokémon Venenosos tão bem quanto ele."
+  },
+  "object.CHARINE": {
+    "en": "CHARINE",
+    "pt": "Charine"
+  },
+  "Koga.4.question": {
+    "en": "There's a rumor…",
+    "pt": "Dizem por aí…"
+  },
+  "Koga.4.text": {
+    "en": "KOGA is said to have a thorough\\nknowledge of medicine.\\pHe even concocts medicine to nurse\\nhis POKéMON to health.",
+    "pt": "Dizem que o Koga conhece remédios como ninguém.\\pEle até prepara remédios para cuidar da saúde dos Pokémon dele."
+  },
+  "Koga.5.question": {
+    "en": "What does this person do?",
+    "pt": "O que essa pessoa faz?"
+  },
+  "Koga.5.text": {
+    "en": "The SAFARI ZONE's huge, wouldn't\\nyou say?\\pFUCHSIA's GYM LEADER, KOGA, \\npatrols the grounds every so often.\\pThanks to him, we can play here\\nknowing that we're safe.",
+    "pt": "A Safari Zone é enorme, não acha?\\pO Líder do Ginásio de Fuchsia, o Koga, faz a ronda por aqui de vez em quando.\\pGraças a ele, a gente pode brincar aqui sabendo que está seguro."
+  },
+  "location.SAFARI ZONE": {
+    "en": "SAFARI ZONE",
+    "pt": "Safari Zone"
+  },
+  "Sabrina.name": {
+    "en": "SABRINA",
+    "pt": "Sabrina"
+  },
+  "Sabrina.quote": {
+    "en": "From: SABRINA\\nTo: {PLAYER}\\pThe love you have towards your\\nPOKéMON…\\pIt was a power that was never\\nbested by my psychic power.",
+    "pt": "De: Sabrina\\nPara: {PLAYER}\\pO amor que você tem pelos seus Pokémon…\\pFoi um poder que meus poderes psíquicos nunca conseguiram superar."
+  },
+  "Sabrina.0.question": {
+    "en": "What does this person do?",
+    "pt": "O que essa pessoa faz?"
+  },
+  "Sabrina.0.text": {
+    "en": "SAFFRON CITY POKéMON GYM\\nLEADER: SABRINA\\lThe Master of PSYCHIC POKéMON!",
+    "pt": "Ginásio Pokémon de Saffron City\\nLíder: Sabrina\\pA mestra dos Pokémon Psíquicos!"
+  },
+  "location.SAFFRON CITY": {
+    "en": "SAFFRON CITY",
+    "pt": "Saffron City"
+  },
+  "Sabrina.1.question": {
+    "en": "Favorite kind of POKéMON?",
+    "pt": "Tipo de Pokémon favorito?"
+  },
+  "Sabrina.1.text": {
+    "en": "You know about a girl GYM LEADER\\nin SAFFRON CITY?\\pShe uses PSYCHIC-type POKéMON,\\nright?",
+    "pt": "Sabe aquela Líder de Ginásio de Saffron City?\\pEla usa Pokémon do tipo Psíquico, né?"
+  },
+  "location.THREE ISLAND": {
+    "en": "THREE ISLAND",
+    "pt": "Three Island"
+  },
+  "Sabrina.2.question": {
+    "en": "What is this person like?",
+    "pt": "Como é essa pessoa?"
+  },
+  "Sabrina.2.text": {
+    "en": "I have had psychic powers since\\nI was a child.\\pIt started when a spoon I\\ncarelessly tossed, bent.",
+    "pt": "Tenho poderes psíquicos desde criança.\\pTudo começou quando uma colher que joguei sem cuidado entortou."
+  },
+  "location.SAFFRON GYM": {
+    "en": "SAFFRON GYM",
+    "pt": "Ginásio Saffron"
+  },
+  "object.SABRINA": {
+    "en": "SABRINA",
+    "pt": "Sabrina"
+  },
+  "Sabrina.3.question": {
+    "en": "What is this person like?",
+    "pt": "Como é essa pessoa?"
+  },
+  "Sabrina.3.text": {
+    "en": "I dislike battling, but if you wish,\\nI will show you my powers!",
+    "pt": "Não gosto de batalhar, mas, se você quiser, vou te mostrar os meus poderes!"
+  },
+  "Sabrina.4.question": {
+    "en": "There's a rumor…",
+    "pt": "Dizem por aí…"
+  },
+  "Sabrina.4.text": {
+    "en": "People say that SABRINA can\\ncommunicate with her POKéMON\\lduring battle without speaking.",
+    "pt": "Dizem que a Sabrina consegue se comunicar com os Pokémon dela na batalha sem dizer nada."
+  },
+  "Sabrina.5.question": {
+    "en": "What is this person like?",
+    "pt": "Como é essa pessoa?"
+  },
+  "Sabrina.5.text": {
+    "en": "SABRINA just wiped out the KARATE\\nMASTER next door.",
+    "pt": "A Sabrina acabou de derrotar o Mestre do Karatê aqui do lado."
+  },
+  "object.TYRON": {
+    "en": "TYRON",
+    "pt": "Tyron"
+  },
+  "Blaine.name": {
+    "en": "BLAINE",
+    "pt": "Blaine"
+  },
+  "Blaine.quote": {
+    "en": "From: BLAINE\\nTo: {PLAYER}\\pMy fire POKéMON!\\nThey'll become even more powerful!\\pAnd now, a quiz. How many kinds of\\nFIRE-type POKéMON are there?",
+    "pt": "De: Blaine\\nPara: {PLAYER}\\pMeus Pokémon de fogo!\\nEles vão ficar ainda mais poderosos!\\pE agora, uma pergunta. Quantas espécies de Pokémon do tipo Fogo existem?"
+  },
+  "Blaine.0.question": {
+    "en": "What does this person do?",
+    "pt": "O que essa pessoa faz?"
+  },
+  "Blaine.0.text": {
+    "en": "CINNABAR ISLAND POKéMON GYM\\nLEADER: BLAINE\\lThe Hotheaded Quiz Master!",
+    "pt": "Ginásio Pokémon de Cinnabar Island\\nLíder: Blaine\\pO mestre esquentado das perguntas!"
+  },
+  "location.CINNABAR ISLAND": {
+    "en": "CINNABAR ISLAND",
+    "pt": "Cinnabar Island"
+  },
+  "Blaine.1.question": {
+    "en": "Favorite kind of POKéMON?",
+    "pt": "Tipo de Pokémon favorito?"
+  },
+  "Blaine.1.text": {
+    "en": "My fiery POKéMON are all rough\\nand ready with intense heat!\\pThey incinerate all challengers!",
+    "pt": "Meus Pokémon flamejantes são durões e estão prontos, com um calor intenso!\\pEles incineram todos os desafiantes!"
+  },
+  "location.CINNABAR GYM": {
+    "en": "CINNABAR GYM",
+    "pt": "Ginásio Cinnabar"
+  },
+  "object.BLAINE": {
+    "en": "BLAINE",
+    "pt": "Blaine"
+  },
+  "Blaine.2.question": {
+    "en": "Favorite kind of POKéMON?",
+    "pt": "Tipo de Pokémon favorito?"
+  },
+  "Blaine.2.text": {
+    "en": "Our LEADER, BLAINE, became lost\\nin the mountains but good.\\pNight fell when a fiery bird\\nPOKéMON appeared.\\pIts light allowed BLAINE to find\\nhis way down safely.",
+    "pt": "O nosso Líder, o Blaine, se perdeu feio nas montanhas.\\pA noite caiu e apareceu um Pokémon pássaro de fogo.\\pA luz dele ajudou o Blaine a descer em segurança."
+  },
+  "object.DEREK": {
+    "en": "DEREK",
+    "pt": "Derek"
+  },
+  "Blaine.3.question": {
+    "en": "What is this person like?",
+    "pt": "Como é essa pessoa?"
+  },
+  "Blaine.3.text": {
+    "en": "CINNABAR GYM's BLAINE is quite the\\nodd fellow.\\pHe's lived on the island since way\\nbefore the LAB was built.",
+    "pt": "O Blaine, do Ginásio de Cinnabar, é um sujeito bem esquisito.\\pEle mora na ilha desde muito antes de construírem o Laboratório."
+  },
+  "Blaine.4.question": {
+    "en": "Family and friends?",
+    "pt": "Família e amigos?"
+  },
+  "Blaine.4.text": {
+    "en": "It's a photo of BLAINE and\\nMR. FUJI.\\pThey're standing shoulder to\\nshoulder with big grins.",
+    "pt": "É uma foto do Blaine com o Mr. Fuji.\\pOs dois estão lado a lado, com sorrisos enormes."
+  },
+  "object.PHOTO": {
+    "en": "PHOTO",
+    "pt": "Foto"
+  },
+  "Blaine.5.question": {
+    "en": "There's a rumor…",
+    "pt": "Dizem por aí…"
+  },
+  "Blaine.5.text": {
+    "en": "BLAINE is said to remove his dark\\nshades only when he is thinking up\\lnew quiz questions.",
+    "pt": "Dizem que o Blaine só tira os óculos escuros quando está inventando perguntas novas."
+  },
+  "location.RESORT GORGEOUS": {
+    "en": "RESORT GORGEOUS",
+    "pt": "Resort Gorgeous"
+  },
+  "Lorelei.name": {
+    "en": "LORELEI",
+    "pt": "Lorelei"
+  },
+  "Lorelei.quote": {
+    "en": "From: LORELEI\\nTo: {PLAYER}\\pI needed to thank you for your\\nhelp.\\pBut that has nothing to do with our\\nbattles.\\pYou'd better watch out next time!",
+    "pt": "De: Lorelei\\nPara: {PLAYER}\\pEu precisava agradecer pela sua ajuda.\\pMas isso não tem nada a ver com as nossas batalhas.\\pÉ melhor tomar cuidado na próxima vez!"
+  },
+  "Lorelei.0.question": {
+    "en": "What does this person do?",
+    "pt": "O que essa pessoa faz?"
+  },
+  "Lorelei.0.text": {
+    "en": "I am LORELEI of the ELITE FOUR.",
+    "pt": "Eu sou a Lorelei, da Elite dos Quatro."
+  },
+  "object.LORELEI": {
+    "en": "LORELEI",
+    "pt": "Lorelei"
+  },
+  "Lorelei.1.question": {
+    "en": "Favorite kind of POKéMON?",
+    "pt": "Tipo de Pokémon favorito?"
+  },
+  "Lorelei.1.text": {
+    "en": "No one can best me when it comes\\nto icy POKéMON.",
+    "pt": "Ninguém me supera quando o assunto é Pokémon de gelo."
+  },
+  "Lorelei.2.question": {
+    "en": "Where was this person born?",
+    "pt": "Onde essa pessoa nasceu?"
+  },
+  "Lorelei.2.text": {
+    "en": "We've had a great and powerful\\nTRAINER grow up on this island.\\pI bet even you'd know her.\\nIt's LORELEI of the ELITE FOUR!",
+    "pt": "Uma Treinadora grande e poderosa cresceu nesta ilha.\\pAposto que até você conhece.\\nÉ a Lorelei, da Elite dos Quatro!"
+  },
+  "object.OLD MAN": {
+    "en": "OLD MAN",
+    "pt": "Velho"
+  },
+  "Lorelei.3.question": {
+    "en": "What is this person like?",
+    "pt": "Como é essa pessoa?"
+  },
+  "Lorelei.3.text": {
+    "en": "Known for her logical, calculated,\\nand cool battling style, LORELEI\\lhas a surprising secret!",
+    "pt": "Conhecida pelo estilo de batalha lógico, calculado e frio, a Lorelei tem um segredo surpreendente!"
+  },
+  "location.FIVE ISLAND": {
+    "en": "FIVE ISLAND",
+    "pt": "Five Island"
+  },
+  "Lorelei.4.question": {
+    "en": "What is this person like?",
+    "pt": "Como é essa pessoa?"
+  },
+  "Lorelei.4.text": {
+    "en": "Did you know that LORELEI has lots\\nand lots of stuffed dolls?\\pEvery time she comes back to\\nFOUR ISLAND, her collection grows!",
+    "pt": "Sabia que a Lorelei tem montes e montes de bichinhos de pelúcia?\\pToda vez que ela volta para Four Island, a coleção cresce!"
+  },
+  "object.LITTLE GIRL": {
+    "en": "LITTLE GIRL",
+    "pt": "Menina"
+  },
+  "Lorelei.5.question": {
+    "en": "Favorite kind of POKéMON?",
+    "pt": "Tipo de Pokémon favorito?"
+  },
+  "Lorelei.5.text": {
+    "en": "The LAPRAS she has, I imagine it\\nto be the one she met as a child.\\pI believe it was in ICEFALL CAVE\\nthat she caught it.\\pPerhaps that POKéMON has been with\\nher ever since.",
+    "pt": "O Lapras que ela tem, imagino que seja o que ela conheceu quando era criança.\\pAcho que foi na Icefall Cave que ela o pegou.\\pTalvez aquele Pokémon esteja com ela desde então."
+  },
+  "Bruno.name": {
+    "en": "BRUNO",
+    "pt": "Bruno"
+  },
+  "Bruno.quote": {
+    "en": "From: BRUNO\\nTo: {PLAYER}\\pThe super power of your POKéMON\\nand you I've experienced myself.\\pNext time, maybe I should show you\\nhow to train yourself.",
+    "pt": "De: Bruno\\nPara: {PLAYER}\\pSenti na pele a força enorme sua e dos seus Pokémon.\\pNa próxima vez, talvez eu deva te mostrar como treinar o próprio corpo."
+  },
+  "Bruno.0.question": {
+    "en": "What does this person do?",
+    "pt": "O que essa pessoa faz?"
+  },
+  "Bruno.0.text": {
+    "en": "I am BRUNO of the ELITE FOUR!",
+    "pt": "Eu sou o Bruno, da Elite dos Quatro!"
+  },
+  "object.BRUNO": {
+    "en": "BRUNO",
+    "pt": "Bruno"
+  },
+  "Bruno.1.question": {
+    "en": "Favorite kind of POKéMON?",
+    "pt": "Tipo de Pokémon favorito?"
+  },
+  "Bruno.1.text": {
+    "en": "I've lived and trained with my\\nfighting POKéMON!",
+    "pt": "Eu vivi e treinei com os meus Pokémon lutadores!"
+  },
+  "Bruno.2.question": {
+    "en": "What is this person like?",
+    "pt": "Como é essa pessoa?"
+  },
+  "Bruno.2.text": {
+    "en": "BRUNO apparently joined the ELITE\\nFOUR out of his burning ambition to\\lbattle the best TRAINERS.",
+    "pt": "Parece que o Bruno entrou para a Elite dos Quatro pela vontade ardente de enfrentar os melhores Treinadores."
+  },
+  "Bruno.3.question": {
+    "en": "What is this person like?",
+    "pt": "Como é essa pessoa?"
+  },
+  "Bruno.3.text": {
+    "en": "BRUNO, who's a senior ahead of me,\\nvisits the SPA on occasion.\\pHe comes to rehab injuries, both\\nhis own and his POKéMON's.",
+    "pt": "O Bruno, que é meu veterano, vem às termas de vez em quando.\\pEle vem tratar as lesões, dele e dos Pokémon dele."
+  },
+  "location.EMBER SPA": {
+    "en": "EMBER SPA",
+    "pt": "Ember Spa"
+  },
+  "object.CRUSHER": {
+    "en": "CRUSHER",
+    "pt": "Lutador"
+  },
+  "Bruno.4.question": {
+    "en": "There's a rumor…",
+    "pt": "Dizem por aí…"
+  },
+  "Bruno.4.text": {
+    "en": "He's one of the ELITE FOUR.\\nHis name is BRUNO.\\pHe went away disappointed when he\\nfound out that they were all sold\\lout of Rage Candybars.",
+    "pt": "Ele é da Elite dos Quatro.\\nO nome dele é Bruno.\\pEle foi embora decepcionado quando descobriu que os Rage Candybars tinham esgotado."
+  },
+  "location.TWO ISLAND": {
+    "en": "TWO ISLAND",
+    "pt": "Two Island"
+  },
+  "Bruno.5.question": {
+    "en": "Family and friends?",
+    "pt": "Família e amigos?"
+  },
+  "Bruno.5.text": {
+    "en": "Even BRUNO…\\nHe trained with a fellow by the\\lname of BRAWLY before.",
+    "pt": "Até o Bruno…\\nEle já treinou com um sujeito chamado Brawly."
+  },
+  "location.SEVAULT CANYON": {
+    "en": "SEVAULT CANYON",
+    "pt": "Sevault Canyon"
+  },
+  "Agatha.name": {
+    "en": "AGATHA",
+    "pt": "Agatha"
+  },
+  "Agatha.quote": {
+    "en": "From: AGATHA\\nTo: {PLAYER}\\pWhen you grow older, don't you\\ndare go soft like that coot OAK!\\pBe like me and keep battling on!",
+    "pt": "De: Agatha\\nPara: {PLAYER}\\pQuando você envelhecer, nem pense em amolecer como aquele velho caduco do Oak!\\pSeja como eu e continue lutando!"
+  },
+  "Agatha.0.question": {
+    "en": "What does this person do?",
+    "pt": "O que essa pessoa faz?"
+  },
+  "Agatha.0.text": {
+    "en": "I am AGATHA of the ELITE FOUR.",
+    "pt": "Eu sou a Agatha, da Elite dos Quatro."
+  },
+  "Agatha.1.question": {
+    "en": "Favorite kind of POKéMON?",
+    "pt": "Tipo de Pokémon favorito?"
+  },
+  "Agatha.1.text": {
+    "en": "AGATHA's GHOST-type POKéMON are\\nhorrifically terrifying in toughness.",
+    "pt": "Os Pokémon do tipo Fantasma da Agatha são assustadoramente fortes."
+  },
+  "location.INDIGO PLATEAU": {
+    "en": "INDIGO PLATEAU",
+    "pt": "Indigo Plateau"
+  },
+  "Agatha.2.question": {
+    "en": "What is this person like?",
+    "pt": "Como é essa pessoa?"
+  },
+  "Agatha.2.text": {
+    "en": "That old lady's also got a really\\nshort fuse, too.\\pIt doesn't take anything to get\\nthat scary lady hollering.",
+    "pt": "E aquela velha ainda tem um pavio bem curto.\\pNão precisa de nada para aquela senhora assustadora começar a gritar."
+  },
+  "Agatha.3.question": {
+    "en": "There's a rumor…",
+    "pt": "Dizem por aí…"
+  },
+  "Agatha.3.text": {
+    "en": "In her youth, AGATHA and PROF.\\nOAK were rivals who vied for\\lsupremacy as TRAINERS.",
+    "pt": "Na juventude, a Agatha e o Prof. Oak eram rivais que disputavam quem era o melhor Treinador."
+  },
+  "location.SEVEN ISLAND": {
+    "en": "SEVEN ISLAND",
+    "pt": "Seven Island"
+  },
+  "Agatha.4.question": {
+    "en": "Family and friends?",
+    "pt": "Família e amigos?"
+  },
+  "Agatha.4.text": {
+    "en": "I hear OAK's taken a lot of\\ninterest in you, child.\\pThat old duff was once tough and\\nhandsome.\\pBut that was decades ago.\\nHe's a shadow of his former self.",
+    "pt": "Ouvi dizer que o Oak se interessou muito por você, criança.\\pAquele velho caduco já foi forte e bonitão.\\pMas isso foi há décadas.\\nHoje ele é só uma sombra do que era."
+  },
+  "Agatha.5.question": {
+    "en": "What is this person like?",
+    "pt": "Como é essa pessoa?"
+  },
+  "Agatha.5.text": {
+    "en": "Take AGATHA, for example.\\pShe set a record for being the\\noldest-ever ELITE FOUR member.",
+    "pt": "Veja a Agatha, por exemplo.\\pEla bateu o recorde de membro mais velho da Elite dos Quatro."
+  },
+  "location.SIX ISLAND": {
+    "en": "SIX ISLAND",
+    "pt": "Six Island"
+  },
+  "Lance.name": {
+    "en": "LANCE",
+    "pt": "Lance"
+  },
+  "Lance.quote": {
+    "en": "From: LANCE\\nTo: {PLAYER}\\pI'm considering going back to my\\nhometown.\\pI want to retrain my DRAGON-type\\nPOKéMON and strengthen them.\\pI'd like to invite you to my\\nhometown one day.",
+    "pt": "De: Lance\\nPara: {PLAYER}\\pEstou pensando em voltar para a minha cidade natal.\\pQuero treinar de novo meus Pokémon do tipo Dragão e deixá-los mais fortes.\\pGostaria de te convidar para conhecer a minha cidade um dia."
+  },
+  "Lance.0.question": {
+    "en": "What does this person do?",
+    "pt": "O que essa pessoa faz?"
+  },
+  "Lance.0.text": {
+    "en": "I lead the ELITE FOUR.\\pYou can call me LANCE the dragon\\nTRAINER.",
+    "pt": "Eu lidero a Elite dos Quatro.\\pPode me chamar de Lance, o Treinador de dragões."
+  },
+  "object.LANCE": {
+    "en": "LANCE",
+    "pt": "Lance"
+  },
+  "Lance.1.question": {
+    "en": "Favorite kind of POKéMON?",
+    "pt": "Tipo de Pokémon favorito?"
+  },
+  "Lance.1.text": {
+    "en": "You know that dragons are\\nmythical POKéMON.\\pThey're hard to catch and raise,\\nbut their powers are superior.\\pThey're virtually indestructible.\\nThere's no being clever with them.",
+    "pt": "Você sabe que dragões são Pokémon míticos.\\pSão difíceis de pegar e de criar, mas os poderes deles são superiores.\\pSão praticamente indestrutíveis.\\nCom eles não tem truque."
+  },
+  "Lance.2.question": {
+    "en": "What is this person like?",
+    "pt": "Como é essa pessoa?"
+  },
+  "Lance.2.text": {
+    "en": "He stands for justice!\\nHe's cool, and yet passionate!\\lHe's the greatest, LANCE!",
+    "pt": "Ele defende a justiça!\\nÉ frio e, ao mesmo tempo, apaixonado!\\pÉ o maior de todos, o Lance!"
+  },
+  "Lance.3.question": {
+    "en": "There's a rumor…",
+    "pt": "Dizem por aí…"
+  },
+  "Lance.3.text": {
+    "en": "We have a customer, LANCE, who\\noccasionally comes.\\pHe always buys capes.\\pI wonder… Does he have many\\nidentical capes at home?",
+    "pt": "Temos um cliente, o Lance, que aparece de vez em quando.\\pEle sempre compra capas.\\pSerá… Será que ele tem um monte de capas iguais em casa?"
+  },
+  "location.CELADON DEPT.": {
+    "en": "CELADON DEPT.",
+    "pt": "Celadon Dept."
+  },
+  "Lance.4.question": {
+    "en": "Family and friends?",
+    "pt": "Família e amigos?"
+  },
+  "Lance.4.text": {
+    "en": "LANCE's grandfather is thought to\\nbe the elder of a famous clan of\\ldragon masters.",
+    "pt": "Acredita-se que o avô do Lance seja o ancião de um famoso clã de mestres de dragões."
+  },
+  "Lance.5.question": {
+    "en": "Family and friends?",
+    "pt": "Família e amigos?"
+  },
+  "Lance.5.text": {
+    "en": "From what I've heard, LANCE has\\na cousin who's a GYM LEADER\\lsomewhere far away.",
+    "pt": "Pelo que ouvi, o Lance tem uma prima que é Líder de Ginásio em algum lugar bem longe."
+  },
+  "Bill.name": {
+    "en": "BILL",
+    "pt": "Bill"
+  },
+  "Bill.quote": {
+    "en": "From: BILL\\nTo: {PLAYER}\\pHey, there! CELIO had nothing but\\npraise for you.\\pHearing that makes me happy.\\pWhen you catch some rare POKéMON,\\ncome show me, okay? Promise!",
+    "pt": "De: Bill\\nPara: {PLAYER}\\pE aí! O Celio só fez elogios a você.\\pOuvir isso me deixa feliz.\\pQuando pegar algum Pokémon raro, venha me mostrar, combinado? Promete!"
+  },
+  "Bill.0.question": {
+    "en": "What does this person do?",
+    "pt": "O que essa pessoa faz?"
+  },
+  "Bill.0.text": {
+    "en": "After all, BILL's world-famous as a\\nPOKéMANIAC.\\pHe invented the POKéMON Storage\\nSystem on PC, too.",
+    "pt": "Afinal, o Bill é famoso no mundo todo como Pokémaníaco.\\pEle também inventou o Sistema de Armazenamento de Pokémon no PC."
+  },
+  "object.{RIVAL}": {
+    "en": "{RIVAL}",
+    "pt": "{RIVAL}"
+  },
+  "Bill.1.question": {
+    "en": "Favorite kind of POKéMON?",
+    "pt": "Tipo de Pokémon favorito?"
+  },
+  "Bill.1.text": {
+    "en": "BILL has lots of POKéMON!\\nHe collects rare ones, too!",
+    "pt": "O Bill tem um monte de Pokémon!\\nEle coleciona os raros também!"
+  },
+  "object.LITTLE BOY": {
+    "en": "LITTLE BOY",
+    "pt": "Menino"
+  },
+  "Bill.2.question": {
+    "en": "What is this person like?",
+    "pt": "Como é essa pessoa?"
+  },
+  "Bill.2.text": {
+    "en": "He's my grandson!\\pHe always liked collecting things,\\neven as a child!",
+    "pt": "Ele é o meu neto!\\pDesde criança ele sempre gostou de colecionar coisas!"
+  },
+  "Bill.3.question": {
+    "en": "Favorite kind of POKéMON?",
+    "pt": "Tipo de Pokémon favorito?"
+  },
+  "Bill.3.text": {
+    "en": "BILL is a POKéMANIAC, so he loves\\nevery kind.\\pApparently, the first one he caught\\nwas an ABRA.",
+    "pt": "O Bill é Pokémaníaco, então ele adora todos os tipos.\\pParece que o primeiro que ele pegou foi um Abra."
+  },
+  "location.ONE ISLAND": {
+    "en": "ONE ISLAND",
+    "pt": "One Island"
+  },
+  "object.CELIO": {
+    "en": "CELIO",
+    "pt": "Celio"
+  },
+  "Bill.4.question": {
+    "en": "Family and friends?",
+    "pt": "Família e amigos?"
+  },
+  "Bill.4.text": {
+    "en": "BILL's hometown is GOLDENROD CITY,\\nwhere his folks still live.\\pI've heard that it's quite the\\nfestive, bustling city.",
+    "pt": "A cidade natal do Bill é Goldenrod City, onde a família dele ainda mora.\\pOuvi dizer que é uma cidade bem animada e movimentada."
+  },
+  "Bill.5.question": {
+    "en": "There's a rumor…",
+    "pt": "Dizem por aí…"
+  },
+  "Bill.5.text": {
+    "en": "Apparently, BILL simply can't\\nstomach milk at all.",
+    "pt": "Parece que o Bill simplesmente não suporta leite."
+  },
+  "MrFuji.name": {
+    "en": "MR. FUJI",
+    "pt": "Mr. Fuji"
+  },
+  "MrFuji.quote": {
+    "en": "From: MR. FUJI\\nTo: {PLAYER}\\pInstead of hoping for the happiness\\nof just your POKéMON…\\p…Can I get you to wish for the\\nhappiness of all POKéMON?",
+    "pt": "De: Mr. Fuji\\nPara: {PLAYER}\\pEm vez de desejar a felicidade só dos seus Pokémon…\\p…Será que posso te pedir para desejar a felicidade de todos os Pokémon?"
+  },
+  "MrFuji.0.question": {
+    "en": "What does this person do?",
+    "pt": "O que essa pessoa faz?"
+  },
+  "MrFuji.0.text": {
+    "en": "He's really kind.\\pHe looks after abandoned and\\norphaned POKéMON.",
+    "pt": "Ele é muito bondoso.\\pEle cuida de Pokémon abandonados e órfãos."
+  },
+  "location.LAVENDER TOWN": {
+    "en": "LAVENDER TOWN",
+    "pt": "Lavender Town"
+  },
+  "MrFuji.1.question": {
+    "en": "What is this person like?",
+    "pt": "Como é essa pessoa?"
+  },
+  "MrFuji.1.text": {
+    "en": "This old guy marched right up to\\nour HIDEOUT.\\pThen, he starts ranting about how\\nTEAM ROCKET's abusing POKéMON.\\pSo, we're just talking it over as\\nadults.",
+    "pt": "Esse velho veio marchando direto até o nosso esconderijo.\\pAí começou a reclamar que a Equipe Rocket maltrata os Pokémon.\\pEntão a gente está só conversando sobre isso como adultos."
+  },
+  "location.POKéMON TOWER": {
+    "en": "POKéMON TOWER",
+    "pt": "Pokémon Tower"
+  },
+  "object.TEAM ROCKET": {
+    "en": "TEAM ROCKET",
+    "pt": "Equipe Rocket"
+  },
+  "MrFuji.2.question": {
+    "en": "What is this person like?",
+    "pt": "Como é essa pessoa?"
+  },
+  "MrFuji.2.text": {
+    "en": "POKéMON FAN MAGAZINE\\nMonthly Grand Prize Drawing!\\pThe application form is…\\pGone! It's been clipped out.\\nSomeone must have applied already.",
+    "pt": "Revista Fã de Pokémon\\nSorteio mensal do grande prêmio!\\pO cupom de inscrição está…\\pSumiu! Foi recortado.\\nAlguém já deve ter se inscrito."
+  },
+  "object.MAGAZINE": {
+    "en": "MAGAZINE",
+    "pt": "Revista"
+  },
+  "MrFuji.3.question": {
+    "en": "There's a rumor…",
+    "pt": "Dizem por aí…"
+  },
+  "MrFuji.3.text": {
+    "en": "I hear that MR. FUJI's not from\\nthese parts originally, either.",
+    "pt": "Ouvi dizer que o Mr. Fuji também não é daqui originalmente."
+  },
+  "MrFuji.4.question": {
+    "en": "Family and friends?",
+    "pt": "Família e amigos?"
+  },
+  "MrFuji.4.text": {
+    "en": "It's a photo of BLAINE and\\nMR. FUJI.\\pThey're standing shoulder to\\nshoulder with big grins.",
+    "pt": "É uma foto do Blaine com o Mr. Fuji.\\pOs dois estão lado a lado, com sorrisos enormes."
+  },
+  "MrFuji.5.question": {
+    "en": "What is this person like?",
+    "pt": "Como é essa pessoa?"
+  },
+  "MrFuji.5.text": {
+    "en": "Editor: The shy MR. FUJI turned\\ndown our interview requests.\\pHe is a kindly man who is adored\\nand respected in LAVENDER TOWN.",
+    "pt": "Editor: o tímido Mr. Fuji recusou os nossos pedidos de entrevista.\\pEle é um homem bondoso, adorado e respeitado em Lavender Town."
+  },
+  "Giovanni.name": {
+    "en": "GIOVANNI",
+    "pt": "Giovanni"
+  },
+  "Giovanni.quote": {
+    "en": "From: GIOVANNI\\nTo: {PLAYER}\\pThere is nothing that I wish to say\\nto you.\\pI will concentrate solely on\\nbettering myself, and none other.",
+    "pt": "De: Giovanni\\nPara: {PLAYER}\\pNão há nada que eu queira dizer a você.\\pVou me concentrar apenas em melhorar a mim mesmo, e em mais nada."
+  },
+  "Giovanni.0.question": {
+    "en": "What does this person do?",
+    "pt": "O que essa pessoa faz?"
+  },
+  "Giovanni.0.text": {
+    "en": "TEAM ROCKET captures POKéMON from\\naround the world.\\pThey're important tools for keeping\\nour criminal enterprise going.\\pI am the leader, GIOVANNI!",
+    "pt": "A Equipe Rocket captura Pokémon do mundo inteiro.\\pEles são ferramentas importantes para manter a nossa organização criminosa funcionando.\\pEu sou o líder, Giovanni!"
+  },
+  "location.ROCKET HIDEOUT": {
+    "en": "ROCKET HIDEOUT",
+    "pt": "Rocket Hideout"
+  },
+  "object.GIOVANNI": {
+    "en": "GIOVANNI",
+    "pt": "Giovanni"
+  },
+  "Giovanni.1.question": {
+    "en": "Favorite kind of POKéMON?",
+    "pt": "Tipo de Pokémon favorito?"
+  },
+  "Giovanni.1.text": {
+    "en": "Those thugs that took over our\\nbuilding…\\pTheir BOSS said he was looking for\\nstrong POKéMON.",
+    "pt": "Aqueles bandidos que tomaram o nosso prédio…\\pO chefe deles disse que estava procurando Pokémon fortes."
+  },
+  "location.SILPH CO.": {
+    "en": "SILPH CO.",
+    "pt": "Silph Co."
+  },
+  "object.SCIENTIST": {
+    "en": "SCIENTIST",
+    "pt": "Cientista"
+  },
+  "Giovanni.2.question": {
+    "en": "What is this person like?",
+    "pt": "Como é essa pessoa?"
+  },
+  "Giovanni.2.text": {
+    "en": "TEAM ROCKET's BOSS is terribly\\ncruel!\\pTo him, POKéMON are just tools to\\nbe used.",
+    "pt": "O chefe da Equipe Rocket é terrivelmente cruel!\\pPara ele, Pokémon são só ferramentas para usar."
+  },
+  "Giovanni.3.question": {
+    "en": "What does this person do?",
+    "pt": "O que essa pessoa faz?"
+  },
+  "Giovanni.3.text": {
+    "en": "Welcome to my hideout!\\pIt shall be so until I can restore\\nTEAM ROCKET to its former glory.",
+    "pt": "Bem-vindo ao meu esconderijo!\\pAssim será até eu devolver à Equipe Rocket a glória de antes."
+  },
+  "location.VIRIDIAN GYM": {
+    "en": "VIRIDIAN GYM",
+    "pt": "Ginásio Viridian"
+  },
+  "Giovanni.4.question": {
+    "en": "What does this person do?",
+    "pt": "O que essa pessoa faz?"
+  },
+  "Giovanni.4.text": {
+    "en": "Blow me away! GIOVANNI was the\\nGYM LEADER of VIRIDIAN?",
+    "pt": "Que susto! O Giovanni era o Líder do Ginásio de Viridian?"
+  },
+  "Giovanni.5.question": {
+    "en": "Family and friends?",
+    "pt": "Família e amigos?"
+  },
+  "Giovanni.5.text": {
+    "en": "You… You're not GIOVANNI's kid,\\nare you?\\pNo, that can't be right.\\nGIOVANNI's kid has red hair.",
+    "pt": "Você… Você não é filho do Giovanni, é?\\pNão, não pode ser.\\nO filho do Giovanni tem cabelo vermelho."
+  },
+  "location.ROCKET WAREHOUSE": {
+    "en": "ROCKET WAREHOUSE",
+    "pt": "Rocket Warehouse"
+  },
+  "object.GIDEON": {
+    "en": "GIDEON",
+    "pt": "Gideon"
+  }
+}

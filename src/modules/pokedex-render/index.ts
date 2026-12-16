@@ -287,8 +287,8 @@ async function drawOutline(target: RgbaImage, tiles: RgbaImage, x: number, y: nu
   blit(target, tile(7), x + width - 8, y + height - 8);
 }
 
-/** Os controles com os botões do keypad_icons ({A}, {B}, {START}, {UPDOWN}, {LEFTRIGHT}), alinhados à direita em 236. */
-async function drawControls(target: RgbaImage, controls: string, fonts: Awaited<ReturnType<Awaited<ReturnType<typeof loadDefaultBattleAssets>>["fontSet"]>>, textColors: { fg: Rgb; shadow: Rgb; bg: null }, image: (file: string) => Promise<RgbaImage>): Promise<void> {
+/** Os controles com os botões do keypad_icons ({A}, {B}, {START}, {UPDOWN}, {LEFTRIGHT}), alinhados à direita (236 na Pokédex). */
+export async function drawControls(target: RgbaImage, controls: string, fonts: Awaited<ReturnType<Awaited<ReturnType<typeof loadDefaultBattleAssets>>["fontSet"]>>, textColors: { fg: Rgb; shadow: Rgb; bg: null }, image: (file: string) => Promise<RgbaImage>, at = { right: 236, y: 144 + 2 }): Promise<void> {
   const parts = controls.split(/(\{(?:A|B|START|UPDOWN|LEFTRIGHT)\})/).filter(Boolean);
   const pieces: ({ text: string; width: number } | { icon: RgbaImage; width: number })[] = [];
   for (const part of parts) {
@@ -298,10 +298,10 @@ async function drawControls(target: RgbaImage, controls: string, fonts: Awaited<
       pieces.push({ icon, width: icon.width });
     } else pieces.push({ text: part, width: measureText(encodeText(part, fonts.charmap), fonts.faces, "small") });
   }
-  let x = 236 - pieces.reduce((sum, piece) => sum + piece.width, 0);
+  let x = at.right - pieces.reduce((sum, piece) => sum + piece.width, 0);
   for (const piece of pieces) {
-    if ("icon" in piece) blit(target, piece.icon, x, 144 + 2);
-    else drawText(target, encodeText(piece.text, fonts.charmap), { fonts: fonts.faces, font: "small", x, y: 144 + 2, colors: textColors });
+    if ("icon" in piece) blit(target, piece.icon, x, at.y);
+    else drawText(target, encodeText(piece.text, fonts.charmap), { fonts: fonts.faces, font: "small", x, y: at.y, colors: textColors });
     x += piece.width;
   }
 }

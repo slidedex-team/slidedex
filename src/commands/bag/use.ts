@@ -4,6 +4,7 @@ import { defineButton, type ComponentInteraction } from "../../core/interactions
 import { decideEvolution, decideMove, isFieldUsable, partyPicker, useItemFromBag } from "../../modules/items/itemFlow.js";
 import { errorNotice, notice, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
 import { TEACHY_TV, teachyTvCard } from "./teachyTv.js";
+import { FAME_CHECKER_ITEM, fameCheckerCard } from "./fameChecker.js";
 import { REPELS, useRepel } from "../../modules/campaign/service.js";
 import { bumpEvolutionCard, evolutionReplay, replayIdOf, scheduleEvolutionStill } from "../../modules/evolution/evolutionClip.js";
 
@@ -125,6 +126,10 @@ export default defineCommand({
     }
     if (item.name === TEACHY_TV) {
       await message.reply(await teachyTvCard(container, trainer.userId));
+      return;
+    }
+    if (item.name === FAME_CHECKER_ITEM) {
+      await message.reply(await fameCheckerCard(container, trainer.userId, message.author.username));
       return;
     }
     if (REPELS.has(item.name)) {

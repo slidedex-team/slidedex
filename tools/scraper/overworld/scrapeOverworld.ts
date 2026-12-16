@@ -43,6 +43,9 @@ const EXTRA_GRAPHICS = [
   "OBJ_EVENT_GFX_TEACHY_TV_HOST",
   // o Deoxys da Birth Island (OBJ_EVENT_GFX_VAR_0, que o script do mapa troca)
   "OBJ_EVENT_GFX_DEOXYS_N",
+  // ícones dos fatos do Fame Checker (sFameCheckerArrayNpcGraphicsIds) que não aparecem como NPC nos mapas
+  "OBJ_EVENT_GFX_SIGN",
+  "OBJ_EVENT_GFX_GYM_SIGN",
 ];
 
 // include/fieldmap.h

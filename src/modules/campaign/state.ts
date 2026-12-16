@@ -256,6 +256,14 @@ export interface CampaignState {
   dynamicWarp?: { map: string; warp?: number; x?: number; y?: number };
   /** Os times do Hall of Fame (HALL_OF_FAME_MAX_TEAMS = 50, o mais antigo sai). */
   hallOfFame?: HallOfFameTeam[];
+  /** gSaveBlock1Ptr->fameChecker: por pessoa (FAMECHECKER_*), o pickState e os bits dos 6 fatos. Vazio = ResetFameChecker. */
+  fameChecker?: FameCheckerEntry[];
+}
+
+/** FCPICKSTATE_NO_DRAW (0, fora da lista), SILHOUETTE (1, só a sombra) e COLORED (2, conhecido). */
+export interface FameCheckerEntry {
+  pick: 0 | 1 | 2;
+  facts: number;
 }
 
 /** Escondidos desde o começo do jogo em Cerulean: o Bill humano (até ajudar o Clefairy), o rival e os fofoqueiros do pós-jogo. */
