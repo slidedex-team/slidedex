@@ -1,5 +1,6 @@
 import type { Container } from "../../core/container.js";
 import type { PokemonInstance } from "../../domain/pokemon/types.js";
+import { badgeEmojiName } from "../campaign/overworldEmojis.js";
 import { monMention } from "../pokemon/monEmoji.js";
 
 /** O que os jogadores fazem e vale contar no canal de atividade (o logdex). */
@@ -95,7 +96,7 @@ export async function describeActivity(deps: Deps, event: Activity, name: (userI
       return "🎉 O " + mon(deps, event.from, false) + " de " + (await who(event.userId)) + " evoluiu para " + monMention(deps as Container, event.to.species, speciesName(deps, event.to.species)) + "!";
     case "badge": {
       const [badge, leader, emoji] = BADGES[event.badge - 1] ?? ["insígnia " + event.badge, "o líder", undefined];
-      return "🏅 " + (await who(event.userId)) + " venceu " + withUi(deps, emoji, leader) + " e ganhou a **" + badge + "** (" + event.badge + "ª insígnia).";
+      return "🏅 " + (await who(event.userId)) + " venceu " + withUi(deps, emoji, leader) + " e ganhou a " + withUi(deps, badgeEmojiName(event.badge), "**" + badge + "**") + " (" + event.badge + "ª insígnia).";
     }
     case "hall-of-fame": {
       const team = event.species.map((species) => monMention(deps as Container, species, speciesName(deps, species))).join(", ");

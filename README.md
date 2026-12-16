@@ -158,7 +158,7 @@ O banco SQLite é criado em `storage/` e as migrações rodam sozinhas ao inicia
 | `BOT_OWNER_IDS` | IDs extras com permissão de dono, separados por vírgula. O dono do app no Developer Portal já entra sozinho. |
 | `LOG_LEVEL` | `debug`, `info`, `warn` ou `error`. |
 | `MEMORY_LIMIT_MB` | Limite de RAM do plano (padrão 1024, o `MEMORY` do `squarecloud.app`), usado no aviso de memória. |
-| `LOG_CHANNEL_ID` | Canal do Discord da atividade dos jogadores (padrão: o logdex do servidor oficial): novo treinador, capturas (shiny e lendários em destaque), Pokémon recebidos, ovos chocados, evoluções, insígnias, Hall of Fame, trocas, minijogos, vitórias contra o rival, a Elite Four, o Campeão, a Team Rocket e o treinador do e-Reader, toda derrota para treinador (inclusive na Trainer Tower), quem apagou contra Pokémon selvagem, shiny e lendários selvagens (quando aparecem e como acabou se não foram capturados), o resultado das batalhas entre jogadores e os itens-chave e HMs recebidos pela primeira vez, com o emoji de cada coisa (o Pokémon, o item, o sprite do treinador ou do líder, o do jogador no cadastro e o Centro Pokémon), em lotes a cada 5 segundos e sem pingar ninguém. Vazio desliga. |
+| `LOG_CHANNEL_ID` | Canal do Discord da atividade dos jogadores (padrão: o logdex do servidor oficial): novo treinador, capturas (shiny e lendários em destaque), Pokémon recebidos, ovos chocados, evoluções, insígnias, Hall of Fame, trocas, minijogos, vitórias contra o rival, a Elite Four, o Campeão, a Team Rocket e o treinador do e-Reader, toda derrota para treinador (inclusive na Trainer Tower), quem apagou contra Pokémon selvagem, shiny e lendários selvagens (quando aparecem e como acabou se não foram capturados), o resultado das batalhas entre jogadores e os itens-chave e HMs recebidos pela primeira vez, com o emoji de cada coisa (o Pokémon, o item, a insígnia, o sprite do treinador ou do líder, o do jogador no cadastro e o Centro Pokémon), em lotes a cada 5 segundos e sem pingar ninguém. Vazio desliga. |
 | `SITE_URL` / `SITE_SYNC_TOKEN` | Endereço do site e o token que o bot usa para mandar as posições dos jogadores (opcional). |
 | `DISCORD_CLIENT_SECRET` / `SITE_SESSION_SECRET` | Login com Discord no site (só no processo do site). |
 
@@ -179,7 +179,7 @@ O banco SQLite é criado em `storage/` e as migrações rodam sozinhas ao inicia
 | `npm run scrape:battle` / `scrape:battle-anim` | Gráficos de batalha e as animações dos golpes extraídos dos decomps. |
 | `npm run emojis:sync` | Gera `data/generated/emojis.json` a partir dos emojis no Discord. |
 | `npm run emojis:upload-items` / `emojis:upload-hp` | Cria os emojis de itens e da barra de HP. |
-| `npm run emojis:upload-overworld` | Cria os app emojis dos personagens (sprite de frente) e dos prédios (recortados do mapa); `--preview <pasta>` salva os PNGs e `--dry-run` não envia. |
+| `npm run emojis:upload-overworld` | Cria os app emojis dos personagens (sprite de frente), dos prédios (recortados do mapa) e das 8 insígnias de Kanto (as coloridas do PokeAPI/sprites, já que no cartão de treinador do FRLG elas são cinza); `--preview <pasta>` salva os PNGs e `--dry-run` não envia. |
 | `npm run translations:check` | Mostra a cobertura das traduções pt-BR. |
 | `npm run db:generate` | Gera a migração SQL depois de mudar `src/db/schema.ts`. |
 

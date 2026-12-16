@@ -42,6 +42,10 @@ export function trainerEmojiName(pic: string | null | undefined): string | undef
   return NPC_SET.has(gfx) ? npcEmojiName(gfx) : undefined;
 }
 
+/** As 8 insígnias de Kanto viram app emoji ("badge_1" é a Boulder Badge). */
+export const BADGE_COUNT = 8;
+export const badgeEmojiName = (badge: number) => "badge_" + badge;
+
 /** Prédios recortados do mapa: mapa de exemplo, a porta e a caixa em blocos [esquerda, topo, direita, base] em volta dela. */
 export const PLACE_EMOJIS = {
   pokecenter: { fallback: "🏥", sprite: { map: "MAP_VIRIDIAN_CITY", door: "MAP_VIRIDIAN_CITY_POKEMON_CENTER_1F", box: [-3, -4, 3, 1] } },

@@ -4,7 +4,7 @@ import { parseArgs } from "node:util";
 import { REST, Routes } from "discord.js";
 import sharp from "sharp";
 import { loadConfig } from "../../src/config/env.js";
-import { NPC_EMOJI_GFX, PLACE_EMOJIS, npcEmojiName, placeEmojiName } from "../../src/modules/campaign/overworldEmojis.js";
+import { BADGE_COUNT, NPC_EMOJI_GFX, PLACE_EMOJIS, badgeEmojiName, npcEmojiName, placeEmojiName } from "../../src/modules/campaign/overworldEmojis.js";
 import { paths } from "../../src/shared/paths.js";
 import { writeFileAtomic } from "../scraper/lib/fs.js";
 
@@ -146,6 +146,16 @@ async function square(image: Raw, anchor: "center" | "bottom"): Promise<Buffer> 
     .toBuffer();
 }
 
+/** As insígnias de Kanto coloridas do PokeAPI/sprites (no cartão de treinador do FRLG elas são cinza). */
+const badgeUrl = (badge: number) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/badges/${badge}.png`;
+
+async function badgeImage(badge: number): Promise<Buffer> {
+  const response = await fetch(badgeUrl(badge));
+  if (!response.ok) throw new Error(`Insígnia ${badge}: HTTP ${response.status}`);
+  const { data, info } = await sharp(Buffer.from(await response.arrayBuffer())).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  return square(trim({ width: info.width, height: info.height, data: new Uint8Array(data) }), "center");
+}
+
 async function npcImage(graphic: Graphic): Promise<Buffer> {
   const frame = await load(graphic.file, { left: 0, top: 0, width: graphic.width, height: graphic.height });
   return square(trim(frame), "bottom");
@@ -189,8 +199,9 @@ async function main() {
     }
     images.set(placeEmojiName(place), await placeImage(map, door, spec.box));
   }
+  for (let badge = 1; badge <= BADGE_COUNT; badge++) images.set(badgeEmojiName(badge), await badgeImage(badge));
   if (values.preview) for (const [name, png] of images) await writeFileAtomic(path.join(values.preview, `${name}.png`), png);
-  console.log(`${images.size} emojis de personagens e lugares gerados.`);
+  console.log(`${images.size} emojis de personagens, lugares e insígnias gerados.`);
   if (values["dry-run"]) return;
 
   const config = loadConfig();
