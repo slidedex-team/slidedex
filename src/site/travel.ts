@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { canJourney, journeyOptions, journeyTrail, placeByKey, planJourney, routeNames, type JourneyPlan } from "../modules/campaign/journey.js";
+import { canJourney, JOURNEY_QUEUE, journeyOptions, journeyPlaces, journeyTrail, placeByKey, planJourney, pointKey, reachedJourney, routeNames, type JourneyPlan } from "../modules/campaign/journey.js";
 import type { Walker } from "../modules/campaign/engine.js";
 import { mapLabel, type World } from "../modules/campaign/world.js";
 import type { SiteRequest, SiteResult } from "../modules/site/SiteRequests.js";
@@ -23,6 +23,18 @@ function trail(host: Walker, plan: JourneyPlan, maps: MapSet): TrailPoint[] {
   return points;
 }
 
+/** O bloco onde a pessoa clicou no mapa do site ("vista,x,y" em pixels da imagem) vira a chave do ponto marcado. */
+export function clickedPoint(maps: MapSet, click: string): string | undefined {
+  const [viewId = "", px = NaN, py = NaN] = click.split(",").map((part, index) => (index ? Number(part) : part)) as [string, number, number];
+  if (!Number.isFinite(px) || !Number.isFinite(py)) return undefined;
+  const area = maps.views.find((entry) => entry.id === viewId)?.areas.find((entry) => !entry.soon && px >= entry.x && px < entry.x + entry.w && py >= entry.y && py < entry.y + entry.h);
+  const placed = area && maps.place(area.map);
+  if (!placed || placed.view !== viewId) return undefined;
+  const x = Math.floor((px - placed.ox) / 16);
+  const y = Math.floor((py - placed.oy) / 16);
+  return x >= 0 && y >= 0 && x < placed.map.width && y < placed.map.height ? pointKey(placed.map.id, x, y) : undefined;
+}
+
 function hostOf(world: World, players: PlayerStore, record: PlayerRecord): Walker {
   return { world, state: players.stateOf(record), abilities: record.travel?.abilities ?? { moves: {}, rods: [], items: [] } };
 }
@@ -31,7 +43,7 @@ function hostOf(world: World, players: PlayerStore, record: PlayerRecord): Walke
  * A viagem de quem entrou, para o painel do mapa: para onde dá para ir (com o tempo), a viagem em andamento com o
  * caminho para animar o boneco, o plano do lugar escolhido, os Repels e o pedido que ainda espera o bot.
  */
-export function travelInfo(world: World, maps: MapSet, players: PlayerStore, requests: TravelRequests, record: PlayerRecord, options: { lugar?: string; leve?: boolean } = {}) {
+export function travelInfo(world: World, maps: MapSet, players: PlayerStore, requests: TravelRequests, record: PlayerRecord, options: { lugar?: string; ponto?: string; leve?: boolean } = {}) {
   const host = hostOf(world, players, record);
   const state = host.state;
   const journey = state.journey;
@@ -47,10 +59,21 @@ export function travelInfo(world: World, maps: MapSet, players: PlayerStore, req
       ? []
       : journeyOptions(host).map(({ place, steps, ms }) => ({ chave: place.key, nome: place.label, mapa: place.map, passos: steps, ms }));
   let plano;
-  if (options.lugar && ready) {
-    const place = placeByKey(host, options.lugar);
-    const plan = place && place.map !== state.map ? planJourney(host, place) : null;
-    if (place && plan) plano = { chave: place.key, nome: place.label, mapa: place.map, passos: plan.steps, ms: plan.ms, nomes: routeNames(plan.maps, world), caminho: trail(host, plan, maps) };
+  let planoErro: string | undefined;
+  const key = options.ponto ? clickedPoint(maps, options.ponto) : options.lugar;
+  if (options.ponto && !key) planoErro = "Esse ponto fica fora dos mapas do jogo.";
+  else if (key) {
+    const place = placeByKey(host, key);
+    if (!place) planoErro = key.startsWith("p:") ? "Você ainda não visitou esse lugar no jogo (ou ele é fechado). Só dá para viajar até onde você já esteve." : "Esse lugar não está no menu Viajar.";
+    // viajando: o ponto entra na fila (a viagem segue para ele depois)
+    else if (journey) plano = { chave: place.key, nome: place.label, mapa: place.map, fila: true, cheia: (journey.next?.length ?? 0) >= JOURNEY_QUEUE };
+    else if (!ready) planoErro = "Daqui não dá para começar uma viagem. Saia para uma rua, rota ou caverna no jogo.";
+    else if (reachedJourney(state, place)) planoErro = "Você já está aí.";
+    else {
+      const plan = planJourney(host, place);
+      if (plan) plano = { chave: place.key, nome: place.label, mapa: place.map, passos: plan.steps, ms: plan.ms, nomes: routeNames(plan.maps, world), caminho: trail(host, plan, maps) };
+      else planoErro = "Não dá para chegar a pé nesse ponto daqui (é parede, água sem Surf ou um caminho ainda fechado).";
+    }
   }
   return {
     lugar: mapLabel(state.map),
@@ -71,17 +94,27 @@ export function travelInfo(world: World, maps: MapSet, players: PlayerStore, req
           ...(journey.chat ? { conversa: journey.chat } : {}),
           ...(journey.repel ? { repel: journey.repel } : {}),
           ...(caminho ? { caminho } : {}),
+          ...(journey.healing ? { cura: journey.healing.label } : {}),
+          fila: (journey.next ?? []).map((entry) => entry.label),
+          // as cidades que dá para pôr na fila (não repete o destino logo antes)
+          cidades:
+            (journey.next?.length ?? 0) >= JOURNEY_QUEUE
+              ? []
+              : journeyPlaces(host)
+                  .filter((place) => place.key.startsWith("h:") && place.key !== (journey.next?.at(-1)?.key ?? journey.key))
+                  .map((place) => ({ chave: place.key, nome: place.label })),
         }
       : null,
     lugares,
     ...(plano ? { plano } : {}),
+    ...(planoErro ? { planoErro } : {}),
     bot: requests.online(),
     pedido: requests.pendingOf(record.userId) ?? null,
     resultado: requests.resultOf(record.userId) ?? null,
   };
 }
 
-const ACTIONS = new Set<SiteRequest["acao"]>(["partir", "cancelar", "continuar", "repel"]);
+const ACTIONS = new Set<SiteRequest["acao"]>(["partir", "cancelar", "continuar", "repel", "fila", "limparfila"]);
 const BOT_SILENCE_MS = 20_000;
 const REQUEST_TTL_MS = 30_000;
 
@@ -104,7 +137,7 @@ export class TravelRequests {
     if (!ACTIONS.has(acao)) return { erro: "Pedido desconhecido." };
     const lugar = typeof input.lugar === "string" ? input.lugar.slice(0, 60) : undefined;
     const item = typeof input.item === "string" && /^(super-|max-)?repel$/.test(input.item) ? input.item : undefined;
-    if (acao === "partir" && !lugar) return { erro: "Escolha para onde viajar." };
+    if ((acao === "partir" || acao === "fila") && !lugar) return { erro: "Escolha para onde viajar." };
     if (!this.online()) return { erro: "O bot não está respondendo agora (pode estar reiniciando). Tente de novo em instantes." };
     if (acao === "repel" && !item) return { erro: "Escolha o Repel." };
     const pedido: SiteRequest = { id: randomUUID().slice(0, 8), userId, acao, ...(lugar ? { lugar } : {}), ...(item ? { item } : {}), at: Date.now() };

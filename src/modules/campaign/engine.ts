@@ -1286,6 +1286,8 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
     const before = route.path[index - 1]!;
     const delta = Math.abs(node.x - before.x) + Math.abs(node.y - before.y);
     steps += delta;
+    // GAME_STAT_STEPS: os passos de toda a aventura (o ranking de passos)
+    state.vars.SLIDEDEX_STAT_STEPS = Number(state.vars.SLIDEDEX_STAT_STEPS ?? 0) + delta;
     if (state.daycare) state.daycare.steps += delta;
     // RunMassageCooldownStepCounter: a Daisy volta a fazer massagem depois de 500 passos
     // IncrementResortGorgeousStepCounter: depois de 250 passos a Selphy cansa de esperar (0xFFFF)

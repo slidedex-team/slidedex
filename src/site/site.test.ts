@@ -156,6 +156,15 @@ test("site: viagem pelo site, só a própria, com os pedidos indo para o bot pel
   assert.equal(plan.nome, "Viridian City");
   assert.ok(plan.caminho.length > 2 && plan.caminho.every((point: { v: string; t: number }) => point.v === "kanto" && point.t >= 0));
   assert.equal(plan.caminho.at(-1).t, plan.ms);
+  // o ponto clicado no mapa: o bloco exato (o fim do caminho, na frente do Centro de Viridian)
+  const end = plan.caminho.at(-1);
+  const point = await read("/api/eu/viagem", { cookies, search: new URLSearchParams({ ponto: "kanto," + end.x + "," + end.y }) });
+  assert.match(point.plano.chave, /^p:VIRIDIAN_CITY:\d+:\d+$/);
+  assert.equal(point.plano.nome, "Viridian City (ponto marcado)");
+  assert.equal(point.plano.passos, plan.passos, "o mesmo bloco do Centro, o mesmo caminho");
+  const outside = await read("/api/eu/viagem", { cookies, search: new URLSearchParams({ ponto: "kanto,-50,-50" }) });
+  assert.equal(outside.plano, undefined);
+  assert.match(outside.planoErro, /fora dos mapas/);
 
   // pedidos: só com login, só ações conhecidas, Repel só da lista
   assert.equal((await get("/api/eu/viagem", { method: "POST", body: { acao: "partir", lugar: viridian.chave } })).status, 401);
@@ -196,6 +205,10 @@ test("site: viagem pelo site, só a própria, com os pedidos indo para o bot pel
   assert.equal(moving.destino, "Viridian City");
   assert.equal(moving.chegada, now + plan.ms);
   assert.ok(moving.caminho.length > 2);
+  assert.deepEqual(moving.fila, []);
+  assert.ok(moving.cidades.some((town: { nome: string }) => town.nome === "Pallet Town"), "as cidades que dá para pôr na fila");
+  const queued = (await read("/api/eu/viagem", { cookies, search: new URLSearchParams({ ponto: "kanto," + end.x + "," + end.y }) })).plano;
+  assert.equal(queued.fila, true, "viajando, o ponto clicado vai para a fila");
   // a outra pessoa só vê a dela (sem canal: não dá para começar)
   const misty = parseCookies(sessionCookie(authConfig(ENV)!, { id: other.userId, name: "Misty", avatar: null }).split(";")[0]);
   const hers = await read("/api/eu/viagem", { cookies: misty });

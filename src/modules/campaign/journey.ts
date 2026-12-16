@@ -89,7 +89,31 @@ export function journeyPlaces(host: { world: World; state: CampaignState; abilit
   return places;
 }
 
+/** Quantos destinos cabem na fila da viagem. */
+export const JOURNEY_QUEUE = 3;
+
+/** A chave de um bloco exato do mapa (o ponto marcado no mapa do site): "p:ROUTE2:12:30". */
+export function pointKey(map: string, x: number, y: number): string {
+  return "p:" + map.replace(/^MAP_/, "") + ":" + x + ":" + y;
+}
+
+/** O ponto marcado vira um lugar da viagem se o mapa já foi visitado (rota, cidade, caverna) e dá para viajar nele. */
+function pointPlace(host: { world: World; state: CampaignState; abilities?: FieldAbilities }, key: string): JourneyPlace | undefined {
+  const match = /^p:([A-Z0-9_]+):(\d{1,3}):(\d{1,3})$/.exec(key);
+  if (!match) return undefined;
+  const { world, state } = host;
+  const id = "MAP_" + match[1];
+  const map = world.maps[id];
+  const x = Number(match[2]);
+  const y = Number(match[3]);
+  if (!map || x >= map.width || y >= map.height) return undefined;
+  const known = state.visited?.includes(id) || flyDestinations(host).some((entry) => world.healLocations.find((location) => location.id === entry.id)?.map === id);
+  if (!known || !journeyMap(world, state, host.abilities, id)) return undefined;
+  return { key, label: mapLabel(id) + " (ponto marcado)", map: id, x, y, emoji: "📍" };
+}
+
 export function placeByKey(host: { world: World; state: CampaignState; abilities?: FieldAbilities }, key: string): JourneyPlace | undefined {
+  if (key.startsWith("p:")) return pointPlace(host, key);
   return journeyPlaces(host).find((place) => place.key === key);
 }
 
@@ -372,7 +396,7 @@ export function canJourney(host: Walker): boolean {
   return !host.state.script && journeyMap(host.world, host.state, host.abilities, host.state.map) && !hasFlag(host.state, "FLAG_SYS_SAFARI_MODE");
 }
 
-export function reachedJourney(state: CampaignState, journey: Journey): boolean {
+export function reachedJourney(state: CampaignState, journey: JourneyTarget): boolean {
   return state.map === journey.map && (journey.x === undefined || (state.player.x === journey.x && state.player.y === journey.y));
 }
 

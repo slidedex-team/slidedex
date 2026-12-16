@@ -33,13 +33,13 @@ import { npcEmoji, placeEmoji, placeOf } from "./overworldEmojis.js";
 import { cameraFor, composeOverworld, onScreen, renderOverworld, shortLabel, type MapLabel } from "./render.js";
 import { isHmMove } from "../../domain/evolution/index.js";
 import { formatText, giveEventTickets, hasFlag, type VisitingTrainer, isDark, moveId, profileOf, SAFARI_FLAG, snapshot, type FieldParty, type ScriptHost } from "./script.js";
-import { daycareIds, newGame, upgradeState, type CampaignState, type Facing, type FieldAbilities, type FieldMove, type SceneFrame, type ScriptPause } from "./state.js";
+import { daycareIds, newGame, upgradeState, type CampaignState, type Facing, type FieldAbilities, type FieldMove, type Journey, type SceneFrame, type ScriptPause } from "./state.js";
 import { FIELD_MOVE_BADGES, fieldActions, flyDestinations } from "./field.js";
 import { needsForget, relearnableMoves, tutorCheck } from "./tutor.js";
 import { LIMITS as MINIGAME_LIMITS, TITLES as MINIGAME_TITLES } from "../minigames/info.js";
 import { TYPE_LABELS } from "../presentation/labels.js";
 import { isOutdoors, loadWorld, mapLabel } from "./world.js";
-import { canJourney, journeyOptions, journeyPlaces, placeByKey, planJourney, routeNames } from "./journey.js";
+import { canJourney, JOURNEY_QUEUE, journeyOptions, journeyPlaces, placeByKey, planJourney, reachedJourney, routeNames } from "./journey.js";
 import { renderShopScreen } from "../shop-render/index.js";
 import { renderSlotScreen, type SlotPhase } from "../slots-render/index.js";
 import { cutsceneFrame, type CutsceneId } from "./cutscenes.js";
@@ -1174,11 +1174,9 @@ export function journeyProgress(journey: { steps: number; total?: number }): str
   return "▰".repeat(filled) + "▱".repeat(12 - filled) + " **" + Math.floor(share * 100) + "%** do caminho";
 }
 
-/** Uma linha sobre a equipe para a viagem (quantos de pé e o HP somado), com aviso se ela estiver fraca. */
-async function partyHealth(session: Session): Promise<string | undefined> {
-  const { container, userId } = session;
+/** Quantos da equipe estão de pé e quanto do HP somado sobrou (sem os ovos); weak: alguém desmaiado ou menos de 35% do HP. */
+export async function teamHealth(container: Container, userId: string): Promise<{ standing: number; total: number; share: number; weak: boolean }> {
   const party = (await container.pokemon.party(userId)).filter((owned) => !owned.data.isEgg);
-  if (!party.length) return undefined;
   let hp = 0;
   let max = 0;
   let standing = 0;
@@ -1189,9 +1187,49 @@ async function partyHealth(session: Session): Promise<string | undefined> {
     if (status.hp > 0) standing++;
   }
   const share = max ? hp / max : 0;
-  const line = "❤️ Equipe: " + standing + "/" + party.length + " de pé · " + Math.round(share * 100) + "% do HP";
+  return { standing, total: party.length, share, weak: party.length > 0 && (share < 0.35 || standing < party.length) };
+}
+
+/** Uma linha sobre a equipe para a viagem (quantos de pé e o HP somado), com aviso se ela estiver fraca. */
+async function partyHealth(session: Session): Promise<string | undefined> {
+  const { standing, total, share, weak } = await teamHealth(session.container, session.userId);
+  if (!total) return undefined;
+  const line = "❤️ Equipe: " + standing + "/" + total + " de pé · " + Math.round(share * 100) + "% do HP";
   if (!standing) return line + ". ⚠️ **Todos desmaiados:** o primeiro selvagem do caminho leva você de volta ao Centro Pokémon.";
-  return share < 0.35 || standing < party.length ? line + ". ⚠️ Equipe fraca: uma passada no Centro Pokémon antes pode salvar a viagem." : line + ".";
+  return weak ? line + ". ⚠️ Equipe fraca: se houver um Centro Pokémon no caminho, a viagem para nele antes e cura a equipe." : line + ".";
+}
+
+/** O desvio até o Centro Pokémon e a fila de destinos, numa linha cada (null se não houver). */
+function journeyPlanLines(journey: Journey): (string | null)[] {
+  return [
+    journey.healing ? "🏥 Equipe fraca: antes, uma parada em **" + journey.healing.label + "** para curar todo mundo." : null,
+    journey.next?.length ? "➡️ Depois: " + journey.next.map((entry) => "**" + entry.label + "**").join(" → ") : null,
+  ];
+}
+
+/** O select para pôr uma cidade na fila (e o Limpar fila), junto dos outros botões da viagem. */
+function queueRow(session: Session, card: ContainerBuilder): ButtonBuilder[] {
+  const { container, userId, state, host } = session;
+  const journey = state.journey!;
+  const queue = journey.next ?? [];
+  const last = queue.at(-1)?.key ?? journey.key;
+  const towns = journeyPlaces(host).filter((place) => place.key.startsWith("h:") && place.key !== last).slice(0, 25);
+  if (queue.length < JOURNEY_QUEUE && towns.length) {
+    card.addActionRowComponents(
+      row(
+        new StringSelectMenuBuilder()
+          .setCustomId(customId(PREFIX, userId, "jnext"))
+          .setPlaceholder(queue.length ? "Depois, seguir ainda para… (" + queue.length + "/" + JOURNEY_QUEUE + " na fila)" : "Ao chegar, seguir para… (fila de até " + JOURNEY_QUEUE + ")")
+          .addOptions(
+            towns.map((place) => {
+              const emoji = componentEmoji(resolveEmoji(container, place.emoji, "🧭"));
+              return { label: place.label.slice(0, 100), value: place.key, ...(emoji ? { emoji } : {}) };
+            }),
+          ),
+      ),
+    );
+  }
+  return queue.length ? [button(userId, "Limpar fila", ["jqclear"], ButtonStyle.Secondary, "🧹")] : [];
 }
 
 /** A tela da viagem em andamento: onde o jogador está agora, a chegada prevista, o Repel e o Cancelar. */
@@ -1213,6 +1251,7 @@ async function journeyScreen(session: Session, header: string, notice?: string):
       "🧭 **Viajando até " + journey.label + "** · agora em **" + mapLabel(state.map) + "**",
       "⏱️ Chegada " + eta + ", se nada aparecer no caminho · 👣 " + journey.steps.toLocaleString("pt-BR") + (journey.steps === 1 ? " passo andado" : " passos andados"),
       journeyProgress(journey),
+      ...journeyPlanLines(journey),
       repelStatus(session),
       journeyDiary(journey),
       chatLine(journey),
@@ -1221,7 +1260,8 @@ async function journeyScreen(session: Session, header: string, notice?: string):
   );
   const repels = await repelOptions(session);
   if (repels.length) card.addActionRowComponents(row(repelSelect(session, repels, ["jrepel"], "Usar um Repel (e outro quando acabar)…")));
-  card.addActionRowComponents(row(button(userId, "Atualizar", ["stay"], ButtonStyle.Secondary, "🔄"), button(userId, "Cancelar viagem", ["jcancel"], ButtonStyle.Danger, "✖️")));
+  const clear = queueRow(session, card);
+  card.addActionRowComponents(row(button(userId, "Atualizar", ["stay"], ButtonStyle.Secondary, "🔄"), ...clear, button(userId, "Cancelar viagem", ["jcancel"], ButtonStyle.Danger, "✖️")));
   return v2(card, files);
 }
 
@@ -1258,8 +1298,9 @@ async function journeyPanel(session: Session, card: ContainerBuilder): Promise<v
   card.addSeparatorComponents(separator());
   card.addTextDisplayComponents(
     text(
-      "🧭 **Viagem até " + journey.label + "** parada aqui" + (plan ? " · faltam " + plan.steps.toLocaleString("pt-BR") + " passos (~" + durationLabel(plan.ms) + ")" : " · daqui não há caminho até lá agora"),
-      plan ? journeyProgress({ steps: journey.steps, total: journey.steps + plan.steps }) : null,
+      "🧭 **Viagem até " + journey.label + "** parada aqui" + (plan ? " · faltam " + (plan.steps + (journey.healing?.steps ?? 0)).toLocaleString("pt-BR") + " passos (~" + durationLabel(plan.ms + (journey.healing?.ms ?? 0)) + ")" : " · daqui não há caminho até lá agora"),
+      plan ? journeyProgress({ steps: journey.steps, total: journey.steps + plan.steps + (journey.healing?.steps ?? 0) }) : null,
+      ...journeyPlanLines(journey),
       repelStatus(session),
       await partyHealth(session),
       journeyDiary(journey),
@@ -1267,7 +1308,8 @@ async function journeyPanel(session: Session, card: ContainerBuilder): Promise<v
   );
   const repels = Number(state.vars.VAR_REPEL_STEP_COUNT ?? 0) > 0 ? [] : await repelOptions(session);
   if (plan && repels.length) card.addActionRowComponents(row(repelSelect(session, repels, ["jrepel"], "Usar um Repel e continuar…")));
-  card.addActionRowComponents(row(button(session.userId, "Continuar viagem", ["jcont"], ButtonStyle.Success, "🧭").setDisabled(!plan), button(session.userId, "Cancelar viagem", ["jcancel"], ButtonStyle.Danger, "✖️")));
+  const clear = queueRow(session, card);
+  card.addActionRowComponents(row(button(session.userId, "Continuar viagem", ["jcont"], ButtonStyle.Success, "🧭").setDisabled(!plan), ...clear, button(session.userId, "Cancelar viagem", ["jcancel"], ButtonStyle.Danger, "✖️")));
 }
 
 const JOURNEY_PAGE = 25;
@@ -1316,6 +1358,11 @@ async function journeyControls(session: Session, card: ContainerBuilder, view: {
 async function journeyConfirm(session: Session, card: ContainerBuilder, key: string): Promise<void> {
   const { userId, state, host } = session;
   const place = placeByKey(host, key);
+  if (place && reachedJourney(state, place)) {
+    card.addTextDisplayComponents(text("📍 Você já está em **" + place.label + "**. Escolha outro destino."));
+    card.addActionRowComponents(row(button(userId, "Voltar", ["jmenu", 0])));
+    return;
+  }
   const plan = place && canJourney(host) ? planJourney(host, place) : null;
   if (!place || !plan) {
     card.addTextDisplayComponents(text("🧭 Não dá para chegar lá daqui agora."));

@@ -22,7 +22,7 @@ import { playTime, rankEntries, rankingCategory, RANKING_CATEGORIES } from "./ra
 const data = await GameData.load();
 
 function stats(userId: string, extra: Partial<RankingStats>): RankingStats {
-  return { userId, female: false, money: 0, playMs: 0, caught: 0, seen: 0, shinies: 0, badges: 0, hallOfFame: 0, firstHallOfFameMs: null, firstHallOfFameAt: null, pokemonJump: 0, dodrio: 0, berryCrush: 0, ...extra };
+  return { userId, female: false, money: 0, playMs: 0, caught: 0, seen: 0, shinies: 0, badges: 0, hallOfFame: 0, firstHallOfFameMs: null, firstHallOfFameAt: null, pokemonJump: 0, dodrio: 0, berryCrush: 0, steps: 0, ...extra };
 }
 
 test("Ranking: ordem com desempate, empate de verdade divide a posição e quem não pontua fica de fora", () => {
@@ -59,6 +59,7 @@ async function setup() {
   state.flags.push("FLAG_BADGE01_GET", "FLAG_BADGE02_GET", "FLAG_SYS_GAME_CLEAR");
   state.hallOfFame = [{ at: "2026-12-01T00:00:00.000Z", playMs: 7_200_000, mons: [] }];
   state.minigames = { pokemonJump: { jumpsInRow: 3, bestScore: 1234, excellentsInRow: 1 }, berryCrush: [0, 300, 700, 0] };
+  state.vars.SLIDEDEX_STAT_STEPS = 4321;
   await campaigns.save("b", state);
   return { trainers, pokemon, pokedex, campaigns };
 }
@@ -76,6 +77,8 @@ test("Ranking: rankingStats lê o save pelo SQLite (insígnias, Hall of Fame, mi
   assert.equal(rows.b!.firstHallOfFameMs, 7_200_000);
   assert.equal(rows.b!.pokemonJump, 1234);
   assert.equal(rows.b!.berryCrush, 700);
+  assert.equal(rows.b!.steps, 4321);
+  assert.equal(rows.a!.steps, 0, "sem campanha, nenhum passo");
   assert.equal(rows.c!.caught, 0);
   assert.equal(rows.c!.badges, 0, "sem campanha");
   assert.equal(rows.c!.money, 3000);

@@ -42,6 +42,10 @@ function parseJourney(value: unknown): Journey | undefined {
     ...at("total"),
     ...(typeof journey.repel === "string" ? { repel: journey.repel } : {}),
     ...(Array.isArray(journey.blocked) ? { blocked: strings(journey.blocked, 50) } : {}),
+    ...(Array.isArray(journey.next) ? { next: journey.next.slice(0, 3).flatMap((entry) => (typeof entry?.key === "string" && typeof entry.label === "string" ? [{ key: entry.key.slice(0, 60), label: entry.label.slice(0, 80) }] : [])) } : {}),
+    ...(journey.healing && typeof journey.healing.label === "string" && typeof journey.healing.map === "string"
+      ? { healing: { id: String(journey.healing.id ?? "").slice(0, 60), label: journey.healing.label.slice(0, 80), map: journey.healing.map, ...(num(journey.healing.x) !== undefined && num(journey.healing.y) !== undefined ? { x: num(journey.healing.x), y: num(journey.healing.y) } : {}), steps: num(journey.healing.steps) ?? 0, ms: num(journey.healing.ms) ?? 0 } }
+      : {}),
   } as Journey;
 }
 

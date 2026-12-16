@@ -115,6 +115,16 @@ export const RANKING_CATEGORIES: RankingCategory[] = [
     short: (stats) => playTime(stats.playMs),
   },
   {
+    id: "steps",
+    label: "Passos andados",
+    icon: { kind: "item", name: "bicycle", fallback: "👣" },
+    description: "Quem mais andou pelo mundo (a pé, de Bicycle, surfando e nas viagens).",
+    include: (stats) => stats.steps > 0,
+    compare: desc((stats) => stats.steps),
+    value: (stats) => plural(stats.steps, "passo", "passos"),
+    short: (stats) => thousands(stats.steps),
+  },
+  {
     id: "pokemon-jump",
     label: "Pokémon Jump",
     icon: { kind: "pokemon", dex: 3, fallback: "🌿" },

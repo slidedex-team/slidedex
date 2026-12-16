@@ -22,7 +22,7 @@ import { flyTo, useFieldAction } from "../../modules/campaign/field.js";
 import { buildScreen, fieldAbilities, fieldParty, VS_SEEKER_ITEM, VS_SEEKER_KEY, frameGroup, itemNameOf, openSession, saveFieldParty, PC_ITEM_MAX, PC_ITEM_SLOTS, pcItems, PREFIX, saveSession, visibleRoutes, withCampaignLock, UNION_ROOM, unionRoomPlayers, type PcScreenName, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
 import { needsForget, relearnableMoves, teachTutorMove, tutorCheck } from "../../modules/campaign/tutor.js";
 import { mapLabel } from "../../modules/campaign/world.js";
-import { cancelJourney, catchUpJourney, continueJourney, journeyRepel, markJourneySeen, startJourney } from "../../modules/campaign/journeyService.js";
+import { cancelJourney, catchUpJourney, clearJourneyQueue, continueJourney, journeyRepel, markJourneySeen, queueJourney, startJourney } from "../../modules/campaign/journeyService.js";
 import { premierBallBonus } from "../../modules/shop/catalog.js";
 import { errorNotice, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
 import { nextBattleEvolution } from "../../modules/evolution/afterBattle.js";
@@ -396,9 +396,22 @@ async function journeyStart(session: Session, interaction: ComponentInteraction,
   return present(session, interaction);
 }
 
-/** Viajando: só dá para usar Repel, cancelar e atualizar a tela (andar e o resto ficam para quando ela parar). */
+/** A fila de destinos da viagem: pôr uma cidade no fim (jnext) ou limpar (jqclear). */
+function queueAction(session: Session, interaction: ComponentInteraction, action: string): Promise<void> {
+  if (action === "jqclear") {
+    clearJourneyQueue(session);
+    return present(session, interaction, { notice: "🧹 Fila de destinos limpa: a viagem acaba em **" + (session.state.journey?.label ?? "") + "**." });
+  }
+  const key = interaction.isStringSelectMenu() ? (interaction.values[0] ?? "") : "";
+  const error = queueJourney(session, key);
+  const queue = session.state.journey?.next ?? [];
+  return present(session, interaction, { notice: error ? "⚠️ " + error : "➡️ **" + (queue.at(-1)?.label ?? "") + "** entrou na fila: ao chegar, a viagem segue sozinha para lá." });
+}
+
+/** Viajando: só dá para usar Repel, mexer na fila, cancelar e atualizar a tela (andar e o resto ficam para quando ela parar). */
 async function travelingAction(session: Session, interaction: ComponentInteraction, action: string | undefined): Promise<void> {
   const { state } = session;
+  if (action === "jnext" || action === "jqclear") return queueAction(session, interaction, action);
   if (action === "jcancel") {
     const label = state.journey?.label;
     cancelJourney(session);
@@ -574,6 +587,10 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
       case "jcont":
         if (state.script || state.frames.length) return present(session, interaction);
         return journeyStart(session, interaction, action, rest[0]);
+      case "jnext":
+      case "jqclear":
+        if (!state.journey) return present(session, interaction);
+        return queueAction(session, interaction, action);
       case "jcancel": {
         const label = state.journey?.label;
         cancelJourney(session);

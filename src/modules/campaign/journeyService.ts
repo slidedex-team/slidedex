@@ -4,10 +4,11 @@ import { cryptoRng } from "../../domain/pokemon/rng.js";
 import { monMention } from "../pokemon/monEmoji.js";
 import { COLORS, text } from "../ui/v2.js";
 import { arrive, gfxLabel, settle } from "./engine.js";
-import { advanceJourney, canJourney, placeByKey, planJourney, predictJourney, type JourneyStop } from "./journey.js";
+import { flyDestinations } from "./field.js";
+import { advanceJourney, canJourney, JOURNEY_QUEUE, placeByKey, planJourney, predictJourney, reachedJourney, type JourneyStop } from "./journey.js";
 import { currentMap, snapshot } from "./script.js";
-import { buildScreen, durationLabel, fieldAbilities, fieldParty, journeyDiary, openSession, REPELS, resolveEmoji, saveFieldParty, saveSession, withCampaignLock, type Session } from "./service.js";
-import type { Arrival, CampaignState } from "./state.js";
+import { buildScreen, durationLabel, fieldAbilities, fieldParty, journeyDiary, openSession, REPELS, resolveEmoji, saveFieldParty, saveSession, teamHealth, withCampaignLock, type Session } from "./service.js";
+import type { Arrival, CampaignState, Journey } from "./state.js";
 import type { SiteRequest } from "../site/SiteRequests.js";
 import { mapLabel } from "./world.js";
 
@@ -69,9 +70,95 @@ export async function refreshJourney(session: Session): Promise<void> {
   const { at } = await predictJourney(host, journey, field, repels, (item) => repelSteps(container, item));
   const plan = planJourney(host, journey);
   journey.until = Math.max(at, Date.now());
-  journey.eta = journey.clock + (plan?.ms ?? 0);
-  journey.total = journey.steps + (plan?.steps ?? 0);
+  journey.eta = journey.clock + (plan?.ms ?? 0) + (journey.healing?.ms ?? 0);
+  journey.total = journey.steps + (plan?.steps ?? 0) + (journey.healing?.steps ?? 0);
   scheduleJourney(container, userId, journey.until);
+}
+
+/** O desvio até o Centro Pokémon não pode deixar a viagem mais longa que isto (passos). */
+export const HEAL_DETOUR = 80;
+
+/**
+ * Equipe fraca (alguém desmaiado ou menos de 35% do HP): a viagem passa antes no primeiro Centro Pokémon do caminho
+ * (das cidades já visitadas, as mesmas do Fly), se o desvio for curto, e cura a equipe lá. Devolve onde vai curar.
+ */
+export async function planHealing(session: Session): Promise<string | undefined> {
+  const { state, host, container, userId } = session;
+  const journey = state.journey;
+  if (!journey || journey.healing || !(await teamHealth(container, userId)).weak) return undefined;
+  const plan = planJourney(host, journey);
+  if (!plan) return undefined;
+  const centers = flyDestinations(host);
+  for (const map of plan.maps) {
+    for (const { id, label } of centers) {
+      const location = host.world.healLocations.find((entry) => entry.id === id);
+      if (location?.map !== map) continue;
+      const center = { map: location.map, x: location.x, y: location.y, ...(journey.blocked ? { blocked: journey.blocked } : {}) };
+      const there = reachedJourney(state, center) ? { steps: 0 } : planJourney(host, center);
+      if (!there) continue;
+      // de lá até o destino, como se o jogador estivesse na frente do Centro
+      const standing: CampaignState = { ...state, map: location.map, player: { ...state.player, x: location.x, y: location.y, elevation: 3 }, surfing: false, session: { objects: {}, hidden: [], shown: [] } };
+      const rest = reachedJourney(standing, journey) ? { steps: 0, ms: 0 } : planJourney({ ...host, state: standing }, journey);
+      if (!rest || there.steps + rest.steps - plan.steps > HEAL_DETOUR) continue;
+      journey.healing = { id, label, map: journey.map, ...(journey.x !== undefined && journey.y !== undefined ? { x: journey.x, y: journey.y } : {}), steps: rest.steps, ms: rest.ms };
+      journey.map = location.map;
+      journey.x = location.x;
+      journey.y = location.y;
+      return label;
+    }
+  }
+  return undefined;
+}
+
+/** Põe um destino na fila: quando a viagem chega (no destino ou no último da fila), segue sozinha para ele. */
+export function queueJourney(session: Session, key: string): string | undefined {
+  const journey = session.state.journey;
+  if (!journey) return "Você não está viajando.";
+  const place = placeByKey(session.host, key);
+  if (!place) return "Esse lugar não está no menu Viajar.";
+  const queue = journey.next ?? [];
+  if (queue.length >= JOURNEY_QUEUE) return "A fila já tem " + JOURNEY_QUEUE + " destinos. Limpe a fila para trocar.";
+  if ((queue.at(-1)?.key ?? journey.key) === key) return "**" + place.label + "** já é o destino logo antes.";
+  journey.next = [...queue, { key, label: place.label }];
+  return undefined;
+}
+
+export function clearJourneyQueue(session: Session): void {
+  if (session.state.journey) delete session.state.journey.next;
+}
+
+/** Chegou e há fila: a viagem vira a do próximo destino (o que não dá mais para alcançar sai da fila). */
+async function nextLeg(session: Session): Promise<{ label?: string; skipped: string[]; healing?: string }> {
+  const { state, host } = session;
+  const journey = state.journey!;
+  const skipped: string[] = [];
+  while (journey.next?.length) {
+    const { key, label } = journey.next.shift()!;
+    const place = placeByKey(host, key);
+    if (!place || reachedJourney(state, place) || !planJourney(host, place)) {
+      skipped.push(label);
+      continue;
+    }
+    if (!journey.next.length) delete journey.next;
+    journey.key = key;
+    journey.label = place.label;
+    journey.map = place.map;
+    if (place.x !== undefined && place.y !== undefined) {
+      journey.x = place.x;
+      journey.y = place.y;
+    } else {
+      delete journey.x;
+      delete journey.y;
+    }
+    journey.steps = 0;
+    journey.startedAt = journey.clock;
+    for (const field of ["log", "chat", "total", "eta", "blocked", "trigger", "resume"] as const satisfies readonly (keyof Journey)[]) delete journey[field];
+    const healing = await planHealing(session);
+    await refreshJourney(session);
+    return { label: place.label, skipped, ...(healing ? { healing } : {}) };
+  }
+  delete journey.next;
+  return { skipped };
 }
 
 /** O texto da parada que espera o jogador (o encontro, o treinador, a cena). */
@@ -91,7 +178,7 @@ function holdLabel(session: Session, arrival: Arrival): string {
 }
 
 /** A viagem parou: grava a parada e devolve a linha do aviso (e se ela vai também dentro da tela). */
-async function applyStop(session: Session, stop: JourneyStop, now: number): Promise<{ line: string; notice?: string }> {
+async function applyStop(session: Session, stop: JourneyStop, now: number): Promise<{ line: string; notice?: string; chained?: true }> {
   const { state, container, userId, host } = session;
   const journey = state.journey!;
   const where = "**" + mapLabel(state.map) + "**";
@@ -114,9 +201,33 @@ async function applyStop(session: Session, stop: JourneyStop, now: number): Prom
   };
   switch (stop.kind) {
     case "arrived": {
-      end();
+      let healed: string | undefined;
+      if (journey.healing) {
+        const { id, label, steps: _steps, ms: _ms, ...target } = journey.healing;
+        delete journey.healing;
+        delete journey.x;
+        delete journey.y;
+        Object.assign(journey, target);
+        await host.heal();
+        // entrar no Centro marca ele como o lugar para onde o jogador volta se a equipe desmaiar
+        state.respawn = id;
+        healed = "🏥 A equipe estava fraca: a viagem parou em **" + label + "** e todos foram curados.";
+        if (!reachedJourney(state, journey)) {
+          await refreshJourney(session);
+          const line = healed + " Agora ela segue para " + to + ".";
+          return { line, notice: line, chained: true };
+        }
+      }
       const missions = (await container.progress?.({ kind: "journey", userId })) ?? [];
-      const line = ["🏁 Chegou em " + to + "! " + journey.steps.toLocaleString("pt-BR") + (journey.steps === 1 ? " passo" : " passos") + " em " + durationLabel(now - journey.startedAt) + " desde a saída.", journeyDiary(journey), ...missions].filter(Boolean).join("\n");
+      const arrived = [healed, "🏁 Chegou em " + to + "! " + journey.steps.toLocaleString("pt-BR") + (journey.steps === 1 ? " passo" : " passos") + " em " + durationLabel(journey.clock - journey.startedAt) + " desde a saída.", journeyDiary(journey), ...missions];
+      const next = journey.next?.length ? await nextLeg(session) : { skipped: [] };
+      const skipped = next.skipped.length ? "🚧 Daqui não dá para chegar em " + next.skipped.map((label) => "**" + label + "**").join(", ") + ": " + (next.skipped.length === 1 ? "saiu" : "saíram") + " da fila." : undefined;
+      if (next.label) {
+        const line = [...arrived, skipped, "➡️ Próximo destino da fila: **" + next.label + "**. A viagem segue sozinha.", next.healing ? "🏥 Antes, uma passada em **" + next.healing + "** para curar a equipe." : undefined].filter(Boolean).join("\n");
+        return { line, notice: line, chained: true };
+      }
+      end();
+      const line = [...arrived, skipped].filter(Boolean).join("\n");
       return { line, notice: line };
     }
     case "lost": {
@@ -182,7 +293,13 @@ export async function catchUpJourney(session: Session, now = Date.now()): Promis
     if (journey.until <= now) await refreshJourney(session);
     return undefined;
   }
-  return applyStop(session, stop, now);
+  const { chained, ...result } = await applyStop(session, stop, now);
+  if (!chained) return result;
+  // curou no Centro ou chegou num destino da fila: a viagem segue, e anda até agora
+  const more = await catchUpJourney(session, now);
+  if (!more) return result;
+  const notice = [result.notice, more.notice].filter(Boolean).join("\n");
+  return { line: result.line + "\n" + more.line, ...(notice ? { notice } : {}) };
 }
 
 /** Começa a viagem até o lugar do menu (com o Repel escolhido, que passa a ser usado de novo quando acabar). */
@@ -191,7 +308,8 @@ export async function startJourney(session: Session, key: string, where: { chann
   host.abilities = await fieldAbilities(session);
   if (!canJourney(host)) return "Daqui não dá para começar uma viagem.";
   const place = placeByKey(host, key);
-  if (!place || place.map === state.map || !planJourney(host, place)) return "Não dá para chegar lá daqui agora.";
+  if (place && reachedJourney(state, place)) return "Você já está em **" + place.label + "**.";
+  if (!place || !planJourney(host, place)) return "Não dá para chegar lá daqui agora.";
   if (repel) {
     const error = await applyRepel(container, userId, state, repel);
     if (error) return error;
@@ -211,6 +329,7 @@ export async function startJourney(session: Session, key: string, where: { chann
     startedAt: now,
     ...(repel ? { repel } : {}),
   };
+  await planHealing(session);
   await refreshJourney(session);
   return undefined;
 }
@@ -241,6 +360,7 @@ export async function continueJourney(session: Session, where: { channelId: stri
   delete journey.reminded;
   delete state.session.passage;
   clearTimeout(reminders.get(userId));
+  await planHealing(session);
   await refreshJourney(session);
   return undefined;
 }
@@ -436,6 +556,16 @@ export async function siteJourney(container: Container, request: SiteRequest): P
         if (busy) return { erro: busy };
         error = await continueJourney(session, where, request.item);
         line = "🧭 A viagem até **" + state.journey.label + "** continuou pelo site.";
+        break;
+      case "fila":
+        if (!state.journey) return { erro: "Você não está viajando." };
+        error = queueJourney(session, request.lugar ?? "");
+        line = "➡️ **" + (state.journey.next?.at(-1)?.label ?? "") + "** entrou na fila pelo site: depois de **" + (state.journey.next?.at(-2)?.label ?? state.journey.label) + "**, a viagem segue sozinha para lá.";
+        break;
+      case "limparfila":
+        if (!state.journey) return { erro: "Você não está viajando." };
+        clearJourneyQueue(session);
+        line = "🧹 Fila de destinos limpa pelo site: a viagem acaba em **" + state.journey.label + "**.";
         break;
       case "cancelar": {
         const label = state.journey?.label;

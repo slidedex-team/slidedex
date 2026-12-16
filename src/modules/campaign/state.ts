@@ -208,6 +208,13 @@ export interface Journey {
   log?: { wild: number; trainers: number; scenes: number };
   /** A batalha contra o selvagem da parada: quando ela acaba, a viagem continua sozinha. */
   resume?: true;
+  /** Os próximos destinos: ao chegar, a viagem segue sozinha para o primeiro. */
+  next?: { key: string; label: string }[];
+  /**
+   * Desvio para curar a equipe fraca: map/x/y apontam para o Centro Pokémon (id, label) e aqui fica o destino de verdade,
+   * com os passos e o tempo do Centro até ele (para a chegada prevista e a barra de progresso).
+   */
+  healing?: { id: string; label: string; map: string; x?: number; y?: number; steps: number; ms: number };
   reminded?: true;
   /** O jogador já viu a parada (não precisa de lembrete). */
   seen?: true;

@@ -4,7 +4,7 @@ import type { Logger } from "../../core/logger.js";
 export interface SiteRequest {
   id: string;
   userId: string;
-  acao: "partir" | "cancelar" | "continuar" | "repel";
+  acao: "partir" | "cancelar" | "continuar" | "repel" | "fila" | "limparfila";
   lugar?: string;
   item?: string;
   at: number;
@@ -17,7 +17,7 @@ export interface SiteResult {
   aviso?: string;
 }
 
-const ACTIONS = new Set(["partir", "cancelar", "continuar", "repel"]);
+const ACTIONS = new Set(["partir", "cancelar", "continuar", "repel", "fila", "limparfila"]);
 
 /** Confere o que veio do site (o bot não confia em nada além do formato). */
 export function parseRequests(body: unknown): SiteRequest[] {

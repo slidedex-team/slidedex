@@ -276,7 +276,8 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
       const record = players.get(user.id);
       if (!record) return json({ logado: true, jogo: false });
       const lugar = request.search.get("lugar") ?? undefined;
-      return json({ logado: true, jogo: true, ...travelInfo(catalog.world, maps, players, requests, record, { ...(lugar ? { lugar } : {}), leve: request.search.get("leve") === "1" }) });
+      const ponto = request.search.get("ponto")?.slice(0, 80) ?? undefined;
+      return json({ logado: true, jogo: true, ...travelInfo(catalog.world, maps, players, requests, record, { ...(lugar ? { lugar } : {}), ...(ponto ? { ponto } : {}), leve: request.search.get("leve") === "1" }) });
     }
     if (section === "api" && slug === "bot" && extra === "pedidos" && parts.length === 3) {
       if (!fromBot(request)) return json({ erro: "sem permissão" }, 401);

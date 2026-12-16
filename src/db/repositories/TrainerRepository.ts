@@ -116,7 +116,8 @@ export class TrainerRepository {
         json_extract(c.state, '$.hallOfFame[0].at') AS firstHallOfFameAt,
         json_extract(c.state, '$.minigames.pokemonJump.bestScore') AS pokemonJump,
         json_extract(c.state, '$.minigames.dodrio.bestScore') AS dodrio,
-        json_extract(c.state, '$.minigames.berryCrush') AS berryCrush
+        json_extract(c.state, '$.minigames.berryCrush') AS berryCrush,
+        json_extract(c.state, '$.vars.SLIDEDEX_STAT_STEPS') AS steps
       FROM trainers t LEFT JOIN campaigns c ON c.user_id = t.user_id
       ${userId === undefined ? sql`` : sql`WHERE t.user_id = ${userId}`}`);
     const num = (value: unknown) => (typeof value === "number" ? value : typeof value === "bigint" ? Number(value) : Number(value ?? 0) || 0);
@@ -143,6 +144,7 @@ export class TrainerRepository {
         pokemonJump: num(row.pokemonJump),
         dodrio: num(row.dodrio),
         berryCrush: crush,
+        steps: num(row.steps),
       };
     });
   }
@@ -165,6 +167,8 @@ export interface RankingStats {
   dodrio: number;
   /** O melhor aperto por segundo do Berry Crush (Q24.8). */
   berryCrush: number;
+  /** Passos andados no jogo (a pé, correndo, de Bicycle e surfando, na viagem também). */
+  steps: number;
   /** Pontos de conversa nesta semana no servidor do ranking (vem do ChatRepository). */
   chatWeek?: number;
 }

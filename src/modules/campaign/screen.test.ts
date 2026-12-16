@@ -15,6 +15,7 @@ import { GameData } from "../gamedata/GameData.js";
 import { Translations } from "../i18n/Translations.js";
 import { SpriteRepository } from "../sprites/SpriteRepository.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
+import { hpOf } from "../trainers/presentParty.js";
 import { TrainerService } from "../trainers/TrainerService.js";
 import { menuRoutes, reachable, walk, arrive } from "./engine.js";
 import { daycareIds } from "./state.js";
@@ -641,5 +642,81 @@ test("viagem: o selvagem da parada tem Fugir, a fuga segue a viagem na hora e o 
   assert.match(shown, /Fugiu do .*Pidgey.* selvagem sem problemas!/);
   assert.match(shown, /continuou sozinha/);
   assert.match(shown, /Viajando até Viridian City/);
+});
+
+test("viagem: a equipe fraca passa no Centro Pokémon do caminho, a fila segue sozinha e os passos contam para o ranking", async () => {
+  const { container, session } = await setup();
+  const { catchUpJourney, queueJourney, startJourney } = await import("./journeyService.js");
+  const mew = createPokemon(data, { species: 151, level: 100, versionGroup: "firered-leafgreen", otId: 1 });
+  mew.hp = 10;
+  await container.game.addPokemon("u1", mew, null);
+  session.state.map = "MAP_ROUTE1";
+  session.state.player = { x: 10, y: 20, facing: "down", elevation: 3 };
+  session.state.session = { objects: {}, hidden: [], shown: [] };
+  session.state.vars.VAR_MAP_SCENE_PALLET_TOWN_OAK = 3;
+  session.state.vars.VAR_MAP_SCENE_VIRIDIAN_CITY_OLD_MAN = 2;
+  session.state.vars.VAR_REPEL_STEP_COUNT = 2000;
+  session.state.flags.push("FLAG_SYS_B_DASH", "FLAG_WORLD_MAP_PALLET_TOWN", "FLAG_WORLD_MAP_VIRIDIAN_CITY");
+  session.state.visited = ["MAP_ROUTE1", "MAP_VIRIDIAN_CITY", "MAP_ROUTE2"];
+  const where = { channelId: "c", guildId: null };
+  assert.equal(await startJourney(session, "m:ROUTE2", where), undefined);
+  const journey = session.state.journey!;
+  assert.equal(journey.healing?.label, "Viridian City", "o Centro de Viridian fica no caminho até a Route 2");
+  assert.equal(journey.healing?.map, "MAP_ROUTE2");
+  assert.equal(journey.map, "MAP_VIRIDIAN_CITY");
+  assert.equal(journey.label, "Route 2", "a tela continua mostrando o destino de verdade");
+  assert.ok((journey.total ?? 0) > journey.steps + 10, "a barra conta o caminho até a Route 2");
+  const moving = json(await buildScreen(session));
+  assert.match(moving, /🏥 Equipe fraca: antes, uma parada em \*\*Viridian City\*\*/);
+  assert.match(moving, /:jnext"/, "o select da fila");
+  assert.equal(queueJourney(session, "h:PALLET_TOWN"), undefined);
+  assert.match(queueJourney(session, "h:PALLET_TOWN") ?? "", /já é o destino logo antes/);
+  assert.match(json(await buildScreen(session)), /➡️ Depois: \*\*Pallet Town\*\*/);
+
+  const healed = await catchUpJourney(session, journey.until!);
+  assert.match(healed?.line ?? "", /🏥 A equipe estava fraca: a viagem parou em \*\*Viridian City\*\* e todos foram curados\. Agora ela segue para \*\*Route 2\*\*/);
+  const party = await container.pokemon.party("u1");
+  const status = hpOf(container, party[0]!.data);
+  assert.equal(status.hp, status.maxHp, "curado no Centro");
+  assert.equal(session.state.respawn, "HEAL_LOCATION_VIRIDIAN_CITY");
+  assert.equal(session.state.journey?.healing, undefined);
+  assert.equal(session.state.journey?.map, "MAP_ROUTE2");
+
+  const arrived = await catchUpJourney(session, session.state.journey!.until!);
+  assert.match(arrived?.line ?? "", /🏁 Chegou em \*\*Route 2\*\*!/);
+  assert.match(arrived?.line ?? "", /Próximo destino da fila: \*\*Pallet Town\*\*/);
+  assert.equal(session.state.map, "MAP_ROUTE2");
+  assert.equal(session.state.journey?.label, "Pallet Town");
+  assert.equal(session.state.journey?.next, undefined);
+  assert.equal(session.state.journey?.steps, 0, "o próximo trecho conta do zero");
+
+  const home = await catchUpJourney(session, session.state.journey!.until!);
+  assert.match(home?.line ?? "", /🏁 Chegou em \*\*Pallet Town\*\*!/);
+  assert.equal(session.state.journey, undefined);
+  assert.ok(Number(session.state.vars.SLIDEDEX_STAT_STEPS) > 60, "os passos da viagem toda contam para o ranking");
+});
+
+test("viagem: o ponto marcado no mapa do site leva até o bloco exato, só em lugar já visitado", async () => {
+  const { container, session } = await setup();
+  const { catchUpJourney, startJourney } = await import("./journeyService.js");
+  const { placeByKey, planJourney, pointKey } = await import("./journey.js");
+  await container.game.addPokemon("u1", createPokemon(data, { species: 151, level: 100, versionGroup: "firered-leafgreen", otId: 1 }), null);
+  session.state.map = "MAP_ROUTE1";
+  session.state.player = { x: 10, y: 20, facing: "down", elevation: 3 };
+  session.state.session = { objects: {}, hidden: [], shown: [] };
+  session.state.vars.VAR_MAP_SCENE_PALLET_TOWN_OAK = 3;
+  session.state.vars.VAR_REPEL_STEP_COUNT = 2000;
+  session.state.flags.push("FLAG_SYS_B_DASH");
+  session.state.visited = ["MAP_ROUTE1", "MAP_VIRIDIAN_CITY"];
+  assert.equal(placeByKey(session.host, pointKey("MAP_ROUTE22", 5, 5)), undefined, "a Route 22 ainda não foi visitada");
+  assert.equal(placeByKey(session.host, "p:ROUTE1:999:5"), undefined, "fora do mapa");
+  const leg = planJourney(session.host, { map: "MAP_VIRIDIAN_CITY" })!.legs[0]!;
+  const spot = leg.path[Math.min(6, leg.path.length - 1)]!;
+  const key = pointKey(leg.map, spot.x, spot.y);
+  assert.equal(placeByKey(session.host, key)?.label, "Route 1 (ponto marcado)");
+  assert.equal(await startJourney(session, key, { channelId: "c", guildId: null }), undefined, "dá para marcar um ponto no mesmo mapa");
+  const arrived = await catchUpJourney(session, session.state.journey!.until!);
+  assert.match(arrived?.line ?? "", /🏁 Chegou em \*\*Route 1 \(ponto marcado\)\*\*!/);
+  assert.deepEqual([session.state.map, session.state.player.x, session.state.player.y], [leg.map, spot.x, spot.y]);
 });
 

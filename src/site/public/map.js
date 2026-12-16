@@ -717,6 +717,8 @@
   let travel = null;
   let route = null;
   let waiting = null;
+  /** O último ponto clicado no mapa (a viagem vai até o bloco exato). */
+  let clicked = null;
   function duration(ms) {
     const minutes = Math.round(ms / 60000);
     if (minutes < 1) return "menos de 1 min";
@@ -738,7 +740,7 @@
         route = travel.viagem && travel.viagem.caminho ? travel.viagem.caminho : route && travel.viagem ? route : null;
         drawTravel();
         const box = document.getElementById("travel-box");
-        if (box && !query.includes("lugar")) box.replaceChildren(...travelParts());
+        if (box && !/lugar|ponto/.test(query)) box.replaceChildren(...travelParts());
         const slot = document.getElementById("area-trip");
         if (slot) slot.replaceChildren(...[areaTrip(slot.dataset.map)].filter(Boolean));
         return reply;
@@ -747,9 +749,13 @@
   }
   /** O "Viajar até aqui" do painel de um lugar (some quando já há viagem ou pedido esperando o bot). */
   function areaTrip(map) {
-    if (!personal() || !travel || travel.viagem || travel.pedido || waiting || !travel.lugares) return null;
-    const trip = travel.lugares.filter((place) => place.mapa === map).sort((a, b) => a.chave.localeCompare(b.chave))[0];
-    return trip ? el("p", {}, el("button", { type: "button", class: "btn primary", onclick: () => showPlan(trip.chave) }, icon("footprints"), el("span", {}, "Viajar até aqui (~" + duration(trip.ms) + ")"))) : null;
+    if (!personal() || !travel || travel.pedido || waiting) return null;
+    const point = clicked && clicked.map === map && clicked.view === view.id ? clicked : null;
+    const buttons = [];
+    if (point && (travel.viagem || travel.podeViajar)) buttons.push(el("button", { type: "button", class: "btn primary", onclick: () => showPoint(point) }, icon("map-pin"), el("span", {}, travel.viagem ? "Depois, ir até o ponto clicado" : "Viajar até o ponto clicado")));
+    const trip = !travel.viagem && travel.lugares ? travel.lugares.filter((place) => place.mapa === map).sort((a, b) => a.chave.localeCompare(b.chave))[0] : null;
+    if (trip) buttons.push(el("button", { type: "button", class: point ? "btn" : "btn primary", onclick: () => showPlan(trip.chave) }, icon("footprints"), el("span", {}, "Viajar até " + trip.nome + " (~" + duration(trip.ms) + ")")));
+    return buttons.length ? el("div", { class: "travel-actions" }, buttons) : null;
   }
   function repelLine(info) {
     if (info.repelAtivo > 0) return "Repel ativo: mais " + info.repelAtivo + " passos" + (info.viagem && info.viagem.repel ? " (quando acabar, usa outro)" : "") + ".";
@@ -769,6 +775,27 @@
     if (!result || Date.now() - result.at > 120000) return null;
     return el("p", { class: "travel-note" + (result.erro ? " bad" : "") }, icon(result.erro ? "ban" : "check"), el("span", {}, result.erro || result.aviso || "Feito."));
   }
+  /** A parada para curar a equipe, a fila de destinos e o select para pôr mais uma cidade nela. */
+  function queueParts(trip) {
+    const parts = [];
+    if (trip.cura) parts.push(el("p", { class: "travel-note" }, icon("heart-pulse"), el("span", {}, "Equipe fraca: antes, uma parada em " + trip.cura + " para curar todo mundo.")));
+    const queue = trip.fila || [];
+    if (queue.length) parts.push(el("p", { class: "muted small" }, "Depois: " + queue.join(" → ") + "."));
+    const towns = trip.cidades || [];
+    const controls = [];
+    if (towns.length) {
+      const label = queue.length ? "Depois, seguir ainda para…" : "Ao chegar, seguir para…";
+      const select = el("select", { class: "pick-repel", "aria-label": label }, el("option", { value: "" }, label), towns.map((town) => el("option", { value: town.chave }, town.nome)));
+      select.addEventListener("change", () => {
+        if (select.value) send("fila", { lugar: select.value });
+      });
+      controls.push(select);
+    }
+    if (queue.length) controls.push(el("button", { type: "button", class: "btn", onclick: () => send("limparfila") }, icon("x"), el("span", {}, "Limpar fila")));
+    if (controls.length) parts.push(el("div", { class: "travel-actions" }, controls));
+    if (queue.length < 3) parts.push(el("p", { class: "muted small" }, "Dá para pôr um ponto exato na fila também: clique nele no mapa e escolha \"Depois, ir até o ponto clicado\"."));
+    return parts;
+  }
   /** O pedaço do painel "Você está aqui" com a viagem: em andamento, parada, ou a lista de lugares. */
   function travelParts() {
     const parts = [el("h3", {}, icon("footprints"), "Viajar a pé")];
@@ -786,6 +813,7 @@
         parts.push(el("div", { class: "travel-progress", role: "progressbar", "aria-valuenow": String(share), "aria-valuemin": "0", "aria-valuemax": "100" }, el("span", { style: "width:" + share + "%" })), el("p", { class: "muted small" }, share + "% do caminho"));
       }
       parts.push(el("p", { class: "muted small" }, (trip.passos ? trip.passos.toLocaleString("pt-BR") + " passos andados até agora. " : "") + repelLine(travel)));
+      parts.push(...queueParts(trip));
       parts.push(el("p", { class: "travel-note" }, icon("message-square-quote"), el("span", {}, (trip.conversa ? "A conversa já adiantou " + duration(trip.conversa) + " desta viagem. " : "") + "Cada mensagem sua no chat do Discord adianta a viagem em 1 min, e responder ou mencionar alguém vale 2 min (uma a cada 30 s).")));
       parts.push(el("div", { class: "travel-actions" }, el("button", { type: "button", class: "btn", onclick: () => send("cancelar") }, icon("x"), el("span", {}, "Cancelar viagem")), repelPicker("Usar Repel…", { acao: "repel" })));
       parts.push(el("p", { class: "hint" }, icon("info"), el("span", {}, "Quando algo acontecer no caminho (Pokémon selvagem, treinador, cena), o bot te marca no Discord.")));
@@ -794,6 +822,7 @@
     if (trip) {
       parts.push(el("p", {}, "A viagem até ", el("strong", {}, trip.destino), " está parada. Se algo aconteceu no caminho, resolva no Discord e continue."));
       parts.push(el("p", { class: "muted small" }, repelLine(travel)));
+      parts.push(...queueParts(trip));
       parts.push(el("div", { class: "travel-actions" }, el("button", { type: "button", class: "btn primary", onclick: () => send("continuar") }, icon("footprints"), el("span", {}, "Continuar viagem")), el("button", { type: "button", class: "btn", onclick: () => send("cancelar") }, icon("x"), el("span", {}, "Cancelar")), travel.repelAtivo > 0 ? null : repelPicker("Continuar com Repel…", { acao: "continuar" })));
       return parts;
     }
@@ -801,19 +830,38 @@
     if (!travel.podeViajar) return [...parts, el("p", { class: "muted" }, "Daqui não dá para começar uma viagem. Saia para uma rua, rota ou caverna no jogo.")];
     if (!travel.lugares.length) return [...parts, el("p", { class: "muted" }, "Ainda não há lugar visitado aonde dê para chegar a pé daqui.")];
     parts.push(el("p", { class: "muted small" }, "Cada passo leva 4 s a pé, 2 s correndo ou surfando e 1 s de Bicycle. A viagem anda sozinha no bot."));
+    parts.push(el("p", { class: "hint" }, icon("map-pin"), el("span", {}, "Clique em qualquer ponto do mapa num lugar onde você já esteve para viajar até aquele bloco exato.")));
     parts.push(el("div", { class: "places" }, travel.lugares.map((place) => el("button", { type: "button", onclick: () => showPlan(place.chave) }, icon("map-pin"), place.nome + " · " + duration(place.ms)))));
     return parts;
   }
   /** Antes de partir: o caminho desenhado, o tempo, os passos e o Repel. */
   function showPlan(key) {
+    planFor("?lugar=" + encodeURIComponent(key));
+  }
+  /** O ponto exato clicado no mapa (a vista e os pixels): o bot leva até aquele bloco. */
+  function showPoint(point) {
+    planFor("?ponto=" + encodeURIComponent(point.view + "," + Math.floor(point.x) + "," + Math.floor(point.y)));
+  }
+  function planFor(query) {
     selected = null;
     markSelected();
     openSheet();
     panel.replaceChildren(head("footprints", "you", "Viagem", "Calculando o caminho…"));
-    loadTravel("?lugar=" + encodeURIComponent(key)).then(() => {
+    loadTravel(query).then(() => {
       const plan = travel && travel.plano;
+      const back = el("button", { type: "button", class: "btn", onclick: () => { if (!(travel && travel.viagem)) route = null; drawTravel(); showMe(); } }, icon("arrow-left"), el("span", {}, "Voltar"));
       if (!plan) {
-        panel.replaceChildren(head("footprints", "you", "Viagem", "Não dá para chegar lá daqui agora."), el("p", {}, el("button", { type: "button", class: "btn", onclick: showMe }, icon("arrow-left"), el("span", {}, "Voltar"))));
+        panel.replaceChildren(head("footprints", "you", "Viagem", (travel && travel.planoErro) || "Não dá para chegar lá daqui agora."), el("p", {}, back));
+        return;
+      }
+      if (plan.fila) {
+        const parts = [head("footprints", "you", "Depois: " + plan.nome, "Fila de destinos da viagem")];
+        const note = resultNode();
+        if (note) parts.push(note);
+        if (plan.cheia) parts.push(el("p", { class: "muted" }, "A fila já está cheia (3 destinos). Limpe a fila no painel da viagem para trocar."));
+        else parts.push(el("p", {}, "Você está viajando agora. Este ponto entra na fila: quando a viagem chegar (no destino atual e nos que já estão na fila), ela segue sozinha até aqui."));
+        parts.push(el("div", { class: "travel-actions" }, plan.cheia ? null : el("button", { type: "button", class: "btn primary", onclick: () => send("fila", { lugar: plan.chave }) }, icon("plus"), el("span", {}, "Pôr na fila")), back));
+        panel.replaceChildren(...parts);
         return;
       }
       route = plan.caminho;
@@ -825,7 +873,7 @@
       parts.push(el("p", { class: "muted small" }, repelLine(travel)));
       const note = resultNode();
       if (note) parts.push(note);
-      parts.push(el("div", { class: "travel-actions" }, el("button", { type: "button", class: "btn primary", onclick: () => send("partir", { lugar: plan.chave }) }, icon("footprints"), el("span", {}, "Partir")), repelPicker("Partir com Repel…", { acao: "partir", lugar: plan.chave }), el("button", { type: "button", class: "btn", onclick: () => { route = null; drawTravel(); showMe(); } }, icon("arrow-left"), el("span", {}, "Voltar"))));
+      parts.push(el("div", { class: "travel-actions" }, el("button", { type: "button", class: "btn primary", onclick: () => send("partir", { lugar: plan.chave }) }, icon("footprints"), el("span", {}, "Partir")), repelPicker("Partir com Repel…", { acao: "partir", lugar: plan.chave }), back));
       parts.push(el("p", { class: "hint" }, icon("info"), el("span", {}, "A viagem para no que pararia você no jogo: Pokémon selvagem, treinador, cenas da história, veneno e o Repel acabando. O bot te marca no Discord quando isso acontecer. Durante a viagem não dá para andar, trocar nem batalhar com outros jogadores.")));
       panel.replaceChildren(...parts);
     });
@@ -1214,6 +1262,7 @@
     const x = (event.clientX - rect.left - tx) / zoom;
     const y = (event.clientY - rect.top - ty) / zoom;
     const area = areaAt(x, y);
+    clicked = area && !area.soon ? { view: view.id, x, y, map: area.map } : null;
     if (area) {
       showArea(area);
       if (view.id === data.region && !area.soon) setUrl(area.map);
