@@ -27,6 +27,8 @@ test("selos de status do FRLG e do Emerald: redesenhados em português sem mudar
       const localized = localizeImage(file, await raw(file));
       assert.notDeepEqual(localized.data, original.data, file + " mudou");
       assert.deepEqual(alphas(localized), alphas(original), file + " mantém o recorte");
+      // a imagem é opaca depois da borda direita do selo (x 20 a 23): essas colunas não podem ganhar a cor do selo
+      for (let y = 0; y < original.height; y++) assert.deepEqual(cropImage(localized, 20, y, 4, 1).data, cropImage(original, 20, y, 4, 1).data, file + ": fora do selo, linha " + y);
     }
 });
 

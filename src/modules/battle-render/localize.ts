@@ -49,6 +49,13 @@ function repaintBadge(image: RgbaImage, top: number, word: string): void {
       right = Math.max(right, x);
     }
   if (right < 0) return;
+  // a imagem pode ser opaca além do selo (a cor 0 da paleta): o selo vai até a última quina da borda na linha de cima
+  const corner = pixel(image, left, top + 1);
+  for (let x = right; x > left; x--)
+    if (same(pixel(image, x, top + 1), corner)) {
+      right = x;
+      break;
+    }
   // o fundo do selo é a cor mais comum na linha do meio, de ponta a ponta
   for (let x = left; x <= right; x++) {
     const color = pixel(image, x, top + 3);
