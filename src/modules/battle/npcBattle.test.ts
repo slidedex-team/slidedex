@@ -16,6 +16,8 @@ import { battleAction, battleMenu, continueIntro, currentBattleView } from "./Ba
 import { findTrainers, startNpcBattle } from "./npcBattle.js";
 
 const data = await GameData.load();
+// batalhas com semente fixa: o resultado não depende da sorte (sem ela, de vez em quando o teste perdia por um crítico)
+const SEED = 0x5eed;
 const textOf = (payload: { components: unknown[] }) => JSON.stringify(payload.components.map((component) => (component as { toJSON(): unknown }).toJSON()));
 
 async function setup(species: number, level: number) {
@@ -57,7 +59,7 @@ test("batalha contra o Brock: abertura, vitória e prêmio", async () => {
   const [brock] = await findTrainers("firered-leafgreen", "brock");
   assert.equal(brock?.id, "TRAINER_LEADER_BROCK");
   const before = (await trainers.find("u1"))!.money;
-  const started = await startNpcBattle(container, { userId: "u1", playerName: "Ash", guildId: "g", channelId: "c", versionGroup: "firered-leafgreen", trainer: brock! });
+  const started = await startNpcBattle(container, { userId: "u1", playerName: "Ash", guildId: "g", channelId: "c", versionGroup: "firered-leafgreen", trainer: brock!, seed: SEED });
   assert.ok("row" in started);
   assert.match(started.row.log.join("\n"), /quer batalhar/);
   const final = await play(container);
@@ -70,7 +72,7 @@ test("batalha contra o Brock: derrota perde dinheiro e cura a equipe", async () 
   const { container, trainers } = await setup(10, 3);
   const [brock] = await findTrainers("firered-leafgreen", "TRAINER_LEADER_BROCK");
   const before = (await trainers.find("u1"))!.money;
-  await startNpcBattle(container, { userId: "u1", playerName: "Ash", guildId: "g", channelId: "c", versionGroup: "firered-leafgreen", trainer: brock! });
+  await startNpcBattle(container, { userId: "u1", playerName: "Ash", guildId: "g", channelId: "c", versionGroup: "firered-leafgreen", trainer: brock!, seed: SEED });
   const final = await play(container);
   assert.match(final, /pagou/);
   assert.ok((await trainers.find("u1"))!.money < before);
@@ -81,7 +83,7 @@ test("batalha contra o Brock: derrota perde dinheiro e cura a equipe", async () 
 test("fugir de treinador não vale e não gasta o turno", async () => {
   const { container } = await setup(9, 50);
   const [brock] = await findTrainers("firered-leafgreen", "brock");
-  await startNpcBattle(container, { userId: "u1", playerName: "Ash", guildId: "g", channelId: "c", versionGroup: "firered-leafgreen", trainer: brock! });
+  await startNpcBattle(container, { userId: "u1", playerName: "Ash", guildId: "g", channelId: "c", versionGroup: "firered-leafgreen", trainer: brock!, seed: SEED });
   await continueIntro(container, "u1");
   const payload = await battleAction(container, "u1", { kind: "run" });
   assert.match(textOf(payload!), /Não dá para fugir/);
@@ -130,7 +132,7 @@ test("batalha dupla contra Tate & Liza: alvo, voltar, vitória e prêmio em dobr
   const [tate] = await findTrainers("emerald", "TRAINER_TATE_AND_LIZA_1");
   assert.ok(tate?.doubleBattle);
   const before = (await trainers.find("u1"))!.money;
-  const started = await startNpcBattle(container, { userId: "u1", playerName: "Ash", guildId: "g", channelId: "c", versionGroup: "emerald", trainer: tate! });
+  const started = await startNpcBattle(container, { userId: "u1", playerName: "Ash", guildId: "g", channelId: "c", versionGroup: "emerald", trainer: tate!, seed: SEED });
   assert.ok("row" in started);
   const { final, targets, undo } = await playDouble(container);
   assert.match(final, /Você derrotou/);
@@ -142,7 +144,7 @@ test("batalha dupla contra Tate & Liza: alvo, voltar, vitória e prêmio em dobr
 test("batalha dupla recusa quem só tem um Pokémon", async () => {
   const { container } = await setup(260, 70);
   const [tate] = await findTrainers("emerald", "TRAINER_TATE_AND_LIZA_1");
-  const started = await startNpcBattle(container, { userId: "u1", playerName: "Ash", guildId: "g", channelId: "c", versionGroup: "emerald", trainer: tate! });
+  const started = await startNpcBattle(container, { userId: "u1", playerName: "Ash", guildId: "g", channelId: "c", versionGroup: "emerald", trainer: tate!, seed: SEED });
   assert.ok("error" in started);
   assert.match(started.error, /2 Pokémon/);
 });
@@ -152,7 +154,7 @@ test("registro: depois do Continuar e da troca obrigatória não repete o que j�
   Object.assign(container, { sprites: await SpriteRepository.load() });
   await container.game.addPokemon("u1", createPokemon(data, { species: 13, level: 3, versionGroup: "firered-leafgreen", otId: (2 << 16) | 1, shiny: false }, seededRng(8)), null);
   const [misty] = await findTrainers("firered-leafgreen", "TRAINER_LEADER_MISTY");
-  await startNpcBattle(container, { userId: "u1", playerName: "Ash", guildId: "g", channelId: "c", versionGroup: "firered-leafgreen", trainer: misty! });
+  await startNpcBattle(container, { userId: "u1", playerName: "Ash", guildId: "g", channelId: "c", versionGroup: "firered-leafgreen", trainer: misty!, seed: SEED });
   await continueIntro(container, "u1");
   const opened = (await container.battles.get("u1"))!.log;
   assert.ok(opened.some((line) => line.includes("enviou")));
@@ -183,7 +185,7 @@ test("Shift: a pergunta “vai mandar” aparece uma vez só na tela de Pokémon
   Object.assign(container, { sprites: await SpriteRepository.load() });
   await container.game.addPokemon("u1", createPokemon(data, { species: 16, level: 45, versionGroup: "firered-leafgreen", otId: (2 << 16) | 1, shiny: false }, seededRng(8)), null);
   const [misty] = await findTrainers("firered-leafgreen", "TRAINER_LEADER_MISTY");
-  await startNpcBattle(container, { userId: "u1", playerName: "Ash", guildId: "g", channelId: "c", versionGroup: "firered-leafgreen", trainer: misty! });
+  await startNpcBattle(container, { userId: "u1", playerName: "Ash", guildId: "g", channelId: "c", versionGroup: "firered-leafgreen", trainer: misty!, seed: SEED });
   await continueIntro(container, "u1");
   for (let step = 0; step < 30; step++) {
     const row = (await container.battles.get("u1"))!;
@@ -204,7 +206,7 @@ test("canal de atividade: perder para o Brock vira uma linha; vencer treinador c
   const events: unknown[] = [];
   Object.assign(container, { activity: (event: unknown) => events.push(event) });
   const [brock] = await findTrainers("firered-leafgreen", "TRAINER_LEADER_BROCK");
-  await startNpcBattle(container, { userId: "u1", playerName: "Ash", guildId: "g", channelId: "c", versionGroup: "firered-leafgreen", trainer: brock! });
+  await startNpcBattle(container, { userId: "u1", playerName: "Ash", guildId: "g", channelId: "c", versionGroup: "firered-leafgreen", trainer: brock!, seed: SEED });
   await play(container);
   assert.deepEqual(events, [{ kind: "trainer-battle", userId: "u1", trainer: "Líder Brock", victory: false, emoji: "npc_brock" }]);
   const later: unknown[] = [];

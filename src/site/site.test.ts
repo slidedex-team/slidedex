@@ -161,6 +161,12 @@ test("site: viagem pelo site, só a própria, com os pedidos indo para o bot pel
   assert.equal((await get("/api/eu/viagem", { method: "POST", body: { acao: "partir", lugar: viridian.chave } })).status, 401);
   assert.equal((await get("/api/eu/viagem", { method: "POST", cookies, body: { acao: "voar" } })).status, 400);
   assert.equal((await get("/api/eu/viagem", { method: "POST", cookies, body: { acao: "repel", item: "master-ball" } })).status, 400);
+  // o bot ainda não buscou nada: o site avisa na hora em vez de deixar o pedido esperando
+  assert.equal(info.bot, false);
+  const offline = await read("/api/eu/viagem", { method: "POST", cookies, body: { acao: "partir", lugar: viridian.chave } });
+  assert.match(offline.erro, /não está respondendo/);
+  assert.deepEqual((await read("/api/bot/pedidos", { authorization: "Bearer token-de-teste" })).pedidos, []);
+  assert.equal((await read("/api/eu/viagem", { cookies })).bot, true);
   const sent = await read("/api/eu/viagem", { method: "POST", cookies, body: { acao: "partir", lugar: viridian.chave, item: "repel", userId: "223456789012345678" } });
   assert.equal(sent.ok, true);
   assert.equal(sent.pedido.userId, player.userId, "o pedido é sempre de quem entrou");

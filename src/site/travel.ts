@@ -73,17 +73,27 @@ export function travelInfo(world: World, maps: MapSet, players: PlayerStore, req
       : null,
     lugares,
     ...(plano ? { plano } : {}),
+    bot: requests.online(),
     pedido: requests.pendingOf(record.userId) ?? null,
     resultado: requests.resultOf(record.userId) ?? null,
   };
 }
 
 const ACTIONS = new Set<SiteRequest["acao"]>(["partir", "cancelar", "continuar", "repel"]);
+const BOT_SILENCE_MS = 20_000;
+const REQUEST_TTL_MS = 30_000;
 
 /** Os pedidos do site esperando o bot buscar (um por jogador: o último vale) e a última resposta de cada um. */
 export class TravelRequests {
   private readonly pending = new Map<string, SiteRequest>();
   private readonly results = new Map<string, SiteResult & { at: number }>();
+  /** Quando o bot buscou pela última vez (ele busca a cada 3 s). */
+  private polledAt = 0;
+
+  /** O bot buscou nos últimos 20 s. */
+  online(now = Date.now()): boolean {
+    return now - this.polledAt <= BOT_SILENCE_MS;
+  }
 
   /** Guarda o pedido de quem entrou; devolve o erro se o pedido não faz sentido. */
   add(userId: string, body: unknown): { pedido: SiteRequest } | { erro: string } {
@@ -93,6 +103,7 @@ export class TravelRequests {
     const lugar = typeof input.lugar === "string" ? input.lugar.slice(0, 60) : undefined;
     const item = typeof input.item === "string" && /^(super-|max-)?repel$/.test(input.item) ? input.item : undefined;
     if (acao === "partir" && !lugar) return { erro: "Escolha para onde viajar." };
+    if (!this.online()) return { erro: "O bot não está respondendo agora (pode estar reiniciando). Tente de novo em instantes." };
     if (acao === "repel" && !item) return { erro: "Escolha o Repel." };
     const pedido: SiteRequest = { id: randomUUID().slice(0, 8), userId, acao, ...(lugar ? { lugar } : {}), ...(item ? { item } : {}), at: Date.now() };
     this.pending.set(userId, pedido);
@@ -102,8 +113,8 @@ export class TravelRequests {
 
   pendingOf(userId: string): SiteRequest | undefined {
     const request = this.pending.get(userId);
-    // pedido que o bot não buscou em 2 minutos (bot desligado) não fica pendurado
-    if (request && Date.now() - request.at > 120_000) {
+    // pedido que o bot não buscou (bot caiu logo depois) não fica pendurado
+    if (request && Date.now() - request.at > REQUEST_TTL_MS) {
       this.pending.delete(userId);
       this.results.set(userId, { id: request.id, userId, erro: "O bot não respondeu. Ele pode estar reiniciando: tente de novo em instantes.", at: Date.now() });
       return undefined;
@@ -117,8 +128,9 @@ export class TravelRequests {
 
   /** O bot buscou: os pedidos saem da fila (cada um é feito uma vez). */
   take(): SiteRequest[] {
-    const list = [...this.pending.values()].filter((request) => Date.now() - request.at <= 120_000);
-    this.pending.clear();
+    this.polledAt = Date.now();
+    const list = [...this.pending.values()].filter((request) => Date.now() - request.at <= REQUEST_TTL_MS);
+    for (const request of list) this.pending.delete(request.userId);
     return list;
   }
 

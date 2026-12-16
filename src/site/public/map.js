@@ -62,10 +62,30 @@
   const devicePx = (value) => Math.round(value * dpr()) / dpr();
 
   /** animate: zoom pelos botões/roda desliza em vez de pular; arrastar e pinça seguem o dedo sem atraso */
+  // durante a pinça: um desenho por quadro, o tamanho dos marcadores no máximo a cada 120 ms e os blocos de outro
+  // nível de detalhe só no fim (trocar blocos no meio do gesto é o que travava no celular)
+  let frame = 0;
+  let pinching = false;
+  let invAt = 0;
   function apply(animate = false) {
-    stage.style.transition = animate ? "transform 0.16s ease-out" : "none";
+    if (pinching && !animate) {
+      if (!frame) frame = requestAnimationFrame(paint);
+      return;
+    }
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    paint(animate);
+  }
+  function paint(animate = false) {
+    frame = 0;
+    stage.style.transition = animate === true ? "transform 0.16s ease-out" : "none";
     stage.style.transform = "translate(" + devicePx(tx) + "px," + devicePx(ty) + "px) scale(" + zoom + ")";
-    stage.style.setProperty("--inv", String(1 / zoom));
+    const now = performance.now();
+    if (!pinching || now - invAt > 120) {
+      invAt = now;
+      stage.style.setProperty("--inv", String(1 / zoom));
+    }
+    if (pinching) return;
     if (zoom !== tagZoom) scheduleTags();
     scheduleTiles();
   }
@@ -251,9 +271,14 @@
     apply(animate);
   }
 
+  /** A altura do mapa que aparece: no celular a gaveta cobre o pé (64 px fechada, ou o painel aberto inteiro). */
+  function visibleHeight() {
+    if (!mobile.matches) return viewport.clientHeight;
+    const cover = panelWrap.classList.contains("open") ? Math.min(panelWrap.offsetHeight, viewport.clientHeight * 0.72) : 64;
+    return Math.max(120, viewport.clientHeight - cover);
+  }
   function centerOn(x, y) {
-    // no celular a gaveta fechada cobre o pé do mapa: centraliza no pedaço que aparece
-    const visible = viewport.clientHeight - (mobile.matches ? 64 : 0);
+    const visible = visibleHeight();
     tx = viewport.clientWidth / 2 - x * zoom;
     ty = visible / 2 - y * zoom;
     clampPan();
@@ -424,11 +449,24 @@
     return "há " + days + (days === 1 ? " dia" : " dias");
   }
 
+  /** Vai até o jogador (ou até o boneco, se ele está viajando) já com zoom de perto: umas 13 casas na menor medida. */
   function goToMe() {
     if (!me || !me.voce) return;
-    if (view.id !== me.voce.view) openView(me.voce.view, { x: me.voce.x + 8, y: me.voce.y + 8, area: me.voce.view === data.region });
-    else centerOn(me.voce.x + 8, me.voce.y + 8);
+    // a viagem ainda não chegou: quando chegar, se ele está andando, vai até o boneco
+    if (!travel) loadTravel().then(() => walkerSpot() && goToMe());
+    const spot = walkerSpot();
+    const where = spot && data.views[spot.v] ? { view: spot.v, x: spot.x, y: spot.y } : { view: me.voce.view, x: me.voce.x + 8, y: me.voce.y + 8 };
+    if (view.id !== where.view) openView(where.view, { x: where.x, y: where.y, area: where.view === data.region });
     showMe();
+    const close = snap(Math.min(viewport.clientWidth, viewport.clientHeight) / (16 * 13));
+    if (close > zoom) zoom = close;
+    centerOn(where.x, where.y);
+    const area = view.id === data.region ? areaAt(where.x, where.y) : null;
+    if (area) {
+      current = "a:" + area.map;
+      jumpLabel.textContent = area.label;
+      setUrl(area.map);
+    }
   }
 
   function showMe() {
@@ -650,8 +688,7 @@
         ),
       );
     }
-    const trip = personal() && travel && !travel.viagem && travel.lugares ? travel.lugares.filter((place) => place.mapa === area.map).sort((a, b) => a.chave.localeCompare(b.chave))[0] : null;
-    if (trip) parts.push(el("p", {}, el("button", { type: "button", class: "btn primary", onclick: () => showPlan(trip.chave) }, icon("footprints"), el("span", {}, "Viajar até aqui (~" + duration(trip.ms) + ")"))));
+    if (personal()) parts.push(el("div", { id: "area-trip", "data-map": area.map }, areaTrip(area.map)));
     if (!area.encounters.length && !area.indoor) parts.push(el("p", { class: "muted" }, "Nenhum Pokémon selvagem aparece aqui."));
     if (area.places.length) {
       parts.push(el("h3", {}, icon("door-open"), "Lugares"));
@@ -696,15 +733,23 @@
       .then((reply) => {
         if (!reply || !reply.jogo) return null;
         if (!query.includes("leve")) travel = reply;
-        else if (travel) Object.assign(travel, { pedido: reply.pedido, resultado: reply.resultado, viagem: reply.viagem, repels: reply.repels, repelAtivo: reply.repelAtivo });
+        else if (travel) Object.assign(travel, { pedido: reply.pedido, resultado: reply.resultado, viagem: reply.viagem, repels: reply.repels, repelAtivo: reply.repelAtivo, bot: reply.bot });
         else travel = reply;
         route = travel.viagem && travel.viagem.caminho ? travel.viagem.caminho : route && travel.viagem ? route : null;
         drawTravel();
         const box = document.getElementById("travel-box");
         if (box && !query.includes("lugar")) box.replaceChildren(...travelParts());
+        const slot = document.getElementById("area-trip");
+        if (slot) slot.replaceChildren(...[areaTrip(slot.dataset.map)].filter(Boolean));
         return reply;
       })
       .catch(() => null);
+  }
+  /** O "Viajar até aqui" do painel de um lugar (some quando já há viagem ou pedido esperando o bot). */
+  function areaTrip(map) {
+    if (!personal() || !travel || travel.viagem || travel.pedido || waiting || !travel.lugares) return null;
+    const trip = travel.lugares.filter((place) => place.mapa === map).sort((a, b) => a.chave.localeCompare(b.chave))[0];
+    return trip ? el("p", {}, el("button", { type: "button", class: "btn primary", onclick: () => showPlan(trip.chave) }, icon("footprints"), el("span", {}, "Viajar até aqui (~" + duration(trip.ms) + ")"))) : null;
   }
   function repelLine(info) {
     if (info.repelAtivo > 0) return "Repel ativo: mais " + info.repelAtivo + " passos" + (info.viagem && info.viagem.repel ? " (quando acabar, usa outro)" : "") + ".";
@@ -728,6 +773,7 @@
   function travelParts() {
     const parts = [el("h3", {}, icon("footprints"), "Viajar a pé")];
     if (!travel) return [...parts, el("p", { class: "muted small" }, "Carregando…")];
+    if (!travel.bot && !waiting) parts.push(el("p", { class: "travel-note bad" }, icon("ban"), el("span", {}, "O bot não está respondendo agora (pode estar reiniciando). A viagem que já estava andando continua quando ele voltar.")));
     const note = resultNode();
     if (note) parts.push(note);
     if (waiting) return parts;
@@ -796,7 +842,7 @@
         const tick = () => {
           loadTravel("?leve=1").then(() => {
             const done = travel && travel.resultado && travel.resultado.id === waiting.id;
-            if (!done && Date.now() - waiting.since < 130000) {
+            if (!done && Date.now() - waiting.since < 45000) {
               setTimeout(tick, 2500);
               return;
             }
@@ -1101,17 +1147,27 @@
       start = { x: event.clientX, y: event.clientY, tx, ty };
     } else if (pointers.size === 2) {
       const [a, b] = [...pointers.values()];
-      pinch = { distance: Math.hypot(a.x - b.x, a.y - b.y), zoom };
+      const rect = viewport.getBoundingClientRect();
+      const mid = { x: (a.x + b.x) / 2 - rect.left, y: (a.y + b.y) / 2 - rect.top };
+      pinch = { distance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), zoom, ix: (mid.x - tx) / zoom, iy: (mid.y - ty) / zoom, mid };
+      pinching = true;
+      moved = true;
+      start = null;
+      viewport.classList.add("dragging");
     }
   });
   viewport.addEventListener("pointermove", (event) => {
     if (!pointers.has(event.pointerId)) return;
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     const rect = viewport.getBoundingClientRect();
-    if (pointers.size === 2 && pinch) {
+    if (pointers.size >= 2 && pinch) {
       const [a, b] = [...pointers.values()];
-      moved = true;
-      zoomAt(pinch.zoom * (Math.hypot(a.x - b.x, a.y - b.y) / pinch.distance), (a.x + b.x) / 2 - rect.left, (a.y + b.y) / 2 - rect.top);
+      const { min, max } = limits();
+      pinch.mid = { x: (a.x + b.x) / 2 - rect.left, y: (a.y + b.y) / 2 - rect.top };
+      zoom = Math.min(max * 1.15, Math.max(min * 0.85, pinch.zoom * (Math.hypot(a.x - b.x, a.y - b.y) / pinch.distance)));
+      tx = pinch.mid.x - pinch.ix * zoom;
+      ty = pinch.mid.y - pinch.iy * zoom;
+      apply();
       return;
     }
     if (!start) return;
@@ -1131,8 +1187,13 @@
   const end = (event) => {
     pointers.delete(event.pointerId);
     if (pointers.size < 2 && pinch) {
+      const { mid } = pinch;
       pinch = null;
-      zoomAt(snap(zoom), viewport.clientWidth / 2, viewport.clientHeight / 2, true);
+      pinching = false;
+      zoomAt(snap(zoom), mid.x, mid.y, true);
+      // o dedo que ficou continua arrastando dali, sem pular
+      const rest = [...pointers.values()][0];
+      if (rest) start = { x: rest.x, y: rest.y, tx, ty };
     }
     if (pointers.size === 0) {
       start = null;
