@@ -19,7 +19,7 @@ import { pokemonName, spriteFor } from "../../modules/pokemon/presentPokemon.js"
 import { monMention } from "../../modules/pokemon/monEmoji.js";
 import { renderTradeScreen, TRADE_TEXT, type TradeMon, type TradeSideScreen } from "../../modules/trade-render/index.js";
 import { partyScreenMon } from "../../modules/trainers/presentParty.js";
-import { attachment, COLORS, componentEmoji, errorNotice, gallery, section, text, v2, type V2Payload } from "../../modules/ui/v2.js";
+import { attachment, COLORS, componentEmoji, errorNotice, gallery, section, text, v2, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
 import { newReplayId, renderEvolutionClip, replayButton, replayIdOf, scheduleEvolutionStill, storeEvolutionReplay } from "../../modules/evolution/evolutionClip.js";
 
 const PREFIX = "troca";
@@ -83,7 +83,6 @@ function prune(container: Container): void {
   void container.rooms?.prune(now).catch(() => undefined);
 }
 
-const ephemeral = (payload: V2Payload) => ({ ...payload, flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral }) as const;
 
 function row(...components: (ButtonBuilder | StringSelectMenuBuilder)[]): ActionRowBuilder<MessageActionRowComponentBuilder> {
   return new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(...components);

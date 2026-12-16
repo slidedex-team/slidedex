@@ -16,6 +16,8 @@ const EnvSchema = z.object({
   SITE_SYNC_TOKEN: z.preprocess((value) => (value === "" ? undefined : value), z.string().min(16).optional()),
   // limite de RAM do plano (MEMORY do squarecloud.app): o bot avisa os donos perto de 80%
   MEMORY_LIMIT_MB: z.coerce.number().int().positive().default(1024),
+  // canal do Discord que recebe os logs do bot (o logdex); vazio desliga
+  LOG_CHANNEL_ID: z.preprocess((value) => (value === "" ? undefined : value), snowflake.optional()).default("1346988489400651858"),
 });
 
 export interface AppConfig {
@@ -30,6 +32,7 @@ export interface AppConfig {
   ownerIds: string[];
   site: { url: string; syncToken: string | undefined };
   memoryLimitMb: number;
+  logChannelId: string | undefined;
 }
 
 export function loadConfig(): AppConfig {
@@ -57,5 +60,6 @@ export function loadConfig(): AppConfig {
     ownerIds: env.BOT_OWNER_IDS.split(",").map((id) => id.trim()).filter(Boolean),
     site: { url: env.SITE_URL, syncToken: env.SITE_SYNC_TOKEN },
     memoryLimitMb: env.MEMORY_LIMIT_MB,
+    logChannelId: env.LOG_CHANNEL_ID,
   };
 }

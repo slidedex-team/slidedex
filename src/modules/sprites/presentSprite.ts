@@ -1,7 +1,7 @@
 import { ContainerBuilder } from "discord.js";
 import { DEFAULT_REGION, REGIONS, VERSION_GROUP_LABELS } from "../../domain/games.js";
 import type { Container } from "../../core/container.js";
-import { attachment, COLORS, errorNotice, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
+import { attachment, COLORS, errorNotice, gallery, separator, text, v2, type V2Payload, type Payload } from "../ui/v2.js";
 import type { PokemonFormRef, SpriteRequest } from "./SpriteRepository.js";
 
 const UNOWN_SYMBOLS: Record<string, string> = { exclamation: "!", question: "?" };
@@ -19,7 +19,7 @@ export function pokemonTitle(ref: PokemonFormRef): string {
   return `#${String(ref.pokemon.dex).padStart(3, "0")} ${ref.pokemon.displayName}${label ? ` (${label})` : ""}`;
 }
 
-export async function presentSprite(container: Container, ref: PokemonFormRef, request: SpriteRequest): Promise<V2Payload> {
+export async function presentSprite(container: Container, ref: PokemonFormRef, request: SpriteRequest): Promise<Payload> {
   const sprite = container.sprites.resolve(ref, request);
   if (!sprite) return errorNotice(`Não encontrei sprite de **${pokemonTitle(ref)}** nas versões da Gen 3.`);
 

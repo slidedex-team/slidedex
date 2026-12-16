@@ -4,7 +4,7 @@ import { defineButton } from "../../core/interactions/types.js";
 import { giveHeldItem, heldChangeNotice } from "../../modules/items/heldItems.js";
 import { bagCard, isPocket } from "../../modules/trainers/presentBag.js";
 import { partyCard } from "../../modules/trainers/presentParty.js";
-import { errorNotice, notice } from "../../modules/ui/v2.js";
+import { errorNotice, notice, ephemeral, noticeCard } from "../../modules/ui/v2.js";
 
 const POCKET_ALIASES: Record<string, string> = {
   itens: "items",
@@ -25,7 +25,7 @@ export const bagButton = defineButton({
   prefix: "bag",
   async execute(interaction, [userId, pocket, cursor], container) {
     if (interaction.user.id !== userId) {
-      await interaction.reply({ ...errorNotice("Essa mochila não é sua."), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+      await interaction.reply(ephemeral(errorNotice("Essa mochila não é sua.")));
       return;
     }
     if (!isPocket(pocket) || !interaction.guildId) return;
@@ -39,10 +39,10 @@ export const bagCloseButton = defineButton({
   prefix: "bagclose",
   async execute(interaction, [userId]) {
     if (interaction.user.id !== userId) {
-      await interaction.reply({ ...errorNotice("Essa mochila não é sua."), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+      await interaction.reply(ephemeral(errorNotice("Essa mochila não é sua.")));
       return;
     }
-    await interaction.update({ ...notice("🎒 Mochila fechada."), attachments: [] });
+    await interaction.update({ ...noticeCard("🎒 Mochila fechada."), attachments: [] });
   },
 });
 
@@ -54,7 +54,7 @@ export const bagGiveButton = defineButton({
   prefix: "baggive",
   async execute(interaction, [userId, item, step, arg], container) {
     if (interaction.user.id !== userId || !item) {
-      await interaction.reply({ ...errorNotice("Essa mochila não é sua."), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+      await interaction.reply(ephemeral(errorNotice("Essa mochila não é sua.")));
       return;
     }
     await interaction.deferUpdate();

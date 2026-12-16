@@ -4,7 +4,7 @@ import { defineButton } from "../../core/interactions/types.js";
 import type { SummaryPage } from "../../modules/summary-render/index.js";
 import { pokemonSummaryCard, SUMMARY_BUTTON } from "../../modules/pokemon/summary.js";
 import { trainerGender } from "../../modules/registration/flow.js";
-import { errorNotice } from "../../modules/ui/v2.js";
+import { errorNotice, ephemeral } from "../../modules/ui/v2.js";
 
 export default defineCommand({
   name: "info",
@@ -46,12 +46,12 @@ export const summaryButton = defineButton({
   async execute(interaction, [viewerId, pokemonId, page, cursor], container) {
     if (!interaction.isButton() || !viewerId) return;
     if (interaction.user.id !== viewerId) {
-      await interaction.reply({ ...errorNotice("Esse resumo não é seu. Use `.info` para ver os seus Pokémon."), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+      await interaction.reply(ephemeral(errorNotice("Esse resumo não é seu. Use `.info` para ver os seus Pokémon.")));
       return;
     }
     const [trainer, owned] = await Promise.all([container.trainers.find(viewerId), container.pokemon.findById(Number(pokemonId))]);
     if (!trainer || !owned || owned.ownerId !== viewerId) {
-      await interaction.reply({ ...errorNotice("Esse Pokémon não está mais com você."), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+      await interaction.reply(ephemeral(errorNotice("Esse Pokémon não está mais com você.")));
       return;
     }
     await interaction.deferUpdate();

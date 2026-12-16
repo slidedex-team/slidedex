@@ -24,9 +24,8 @@ import {
   type TeamAction,
   type TeamTurnCards,
 } from "../../modules/multibattle/MultiBattleService.js";
-import { errorNotice, notice, type V2Payload } from "../../modules/ui/v2.js";
+import { errorNotice, notice, type V2Payload, ephemeral, type Payload, asCard } from "../../modules/ui/v2.js";
 
-const ephemeral = (payload: V2Payload) => ({ ...payload, flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral }) as const;
 const lockKey = (id: string) => "team:" + id;
 const MENUS = new Set(["main", "fight", "party", "run"]);
 const POSITIONS = new Set<string>(["player", "foe", "player2", "foe2"]);
@@ -43,8 +42,8 @@ async function editPublic(interaction: ComponentInteraction, container: Containe
   await channel.messages.edit(battle.messageId, { ...payload, attachments: [] }).catch((error: unknown) => container.logger?.warn("Falha ao atualizar a batalha multi", error));
 }
 
-async function reply(interaction: ComponentInteraction, payload: V2Payload): Promise<void> {
-  if (interaction.message.flags.has(MessageFlags.Ephemeral)) await interaction.update({ ...payload, attachments: [] });
+async function reply(interaction: ComponentInteraction, payload: Payload): Promise<void> {
+  if (interaction.message.flags.has(MessageFlags.Ephemeral)) await interaction.update({ ...asCard(payload), attachments: [] });
   else await interaction.reply(ephemeral(payload));
 }
 
@@ -84,7 +83,7 @@ async function lobbyInteraction(interaction: ComponentInteraction, container: Co
     // falls through
     case "picks": {
       if (verb === "picks" && !interaction.isStringSelectMenu()) return;
-      const ready = async (payload: V2Payload) => (verb === "picks" ? interaction.update({ ...payload, attachments: [] }) : interaction.reply(ephemeral(payload)));
+      const ready = async (payload: Payload) => (verb === "picks" ? interaction.update({ ...asCard(payload), attachments: [] }) : interaction.reply(ephemeral(payload)));
       const picked = await setPicks(container, battle, userId, interaction.isStringSelectMenu() ? interaction.values.map(Number) : []);
       if ("error" in picked) {
         await ready(errorNotice(picked.error));

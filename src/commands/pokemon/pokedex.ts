@@ -3,14 +3,14 @@ import { defineCommand } from "../../core/commands/types.js";
 import { defineButton } from "../../core/interactions/types.js";
 import { dexLimit, hasPokedex, NO_POKEDEX, pokedexFlags } from "../../modules/pokedex/dex.js";
 import { decodeView, DEX_PREFIX, dexSelection, pokedexCard, type DexView } from "../../modules/pokedex/present.js";
-import { errorNotice } from "../../modules/ui/v2.js";
+import { errorNotice, ephemeral } from "../../modules/ui/v2.js";
 
 export const pokedexButton = defineButton({
   prefix: DEX_PREFIX,
   async execute(interaction, [userId, ...raw], container) {
     const args = raw.filter((arg) => !arg.startsWith("~"));
     if (interaction.user.id !== userId) {
-      await interaction.reply({ ...errorNotice("Essa Pokédex não é sua. Abra a sua com `" + container.config.discord.prefix + "pokedex`."), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+      await interaction.reply(ephemeral(errorNotice("Essa Pokédex não é sua. Abra a sua com `" + container.config.discord.prefix + "pokedex`.")));
       return;
     }
     if (args[0] === "noop") {
@@ -18,7 +18,7 @@ export const pokedexButton = defineButton({
       return;
     }
     if (!(await hasPokedex(container, userId!))) {
-      await interaction.reply({ ...errorNotice(NO_POKEDEX), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+      await interaction.reply(ephemeral(errorNotice(NO_POKEDEX)));
       return;
     }
     await interaction.deferUpdate();

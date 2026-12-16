@@ -22,7 +22,7 @@ import { buildScreen, fieldAbilities, fieldParty, VS_SEEKER_ITEM, VS_SEEKER_KEY,
 import { needsForget, relearnableMoves, teachTutorMove, tutorCheck } from "../../modules/campaign/tutor.js";
 import { mapLabel } from "../../modules/campaign/world.js";
 import { premierBallBonus } from "../../modules/shop/catalog.js";
-import { errorNotice, type V2Payload } from "../../modules/ui/v2.js";
+import { errorNotice, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
 import { nextBattleEvolution } from "../../modules/evolution/afterBattle.js";
 import { currentHour, startBattleEvolution } from "../../modules/items/itemFlow.js";
 import { giveHeldItem, heldChangeNotice } from "../../modules/items/heldItems.js";
@@ -35,7 +35,6 @@ import { scheduleSwap } from "../../modules/ui/stillSwaps.js";
 import { pokemonName } from "../../modules/pokemon/presentPokemon.js";
 import { PARTY_SIZE } from "../../modules/trainers/TrainerService.js";
 
-const ephemeral = (payload: V2Payload) => ({ ...payload, flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral }) as const;
 const money = (value: number) => "₽" + value.toLocaleString("pt-BR");
 
 type Respond = (payload: V2Payload) => Promise<unknown>;

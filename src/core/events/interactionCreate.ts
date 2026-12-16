@@ -1,5 +1,5 @@
 import { Events, MessageFlags } from "discord.js";
-import { errorNotice } from "../../modules/ui/v2.js";
+import { errorNotice, ephemeral } from "../../modules/ui/v2.js";
 import { autoAcknowledge } from "../interactions/autoAck.js";
 import { trackBusy } from "../interactions/busy.js";
 import { bumpScreen, onScreen } from "../../modules/ui/stillSwaps.js";
@@ -36,7 +36,7 @@ export default defineEvent({
       if (!touched) undoBump?.();
     } catch (error) {
       client.container.logger.error(`Erro no botão ${interaction.customId}`, error);
-      const payload = { ...errorNotice("Algo deu errado com esse botão."), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral } as const;
+      const payload = ephemeral(errorNotice("Algo deu errado com esse botão."));
       if (interaction.deferred || interaction.replied) await interaction.followUp(payload).catch(() => undefined);
       else await interaction.reply(payload).catch(() => undefined);
     } finally {

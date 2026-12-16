@@ -2,14 +2,14 @@ import { MessageFlags } from "discord.js";
 import { defineCommand } from "../../core/commands/types.js";
 import { defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
 import { decideEvolution, decideMove, isFieldUsable, partyPicker, useItemFromBag } from "../../modules/items/itemFlow.js";
-import { errorNotice, notice, type V2Payload } from "../../modules/ui/v2.js";
+import { errorNotice, notice, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
 import { TEACHY_TV, teachyTvCard } from "./teachyTv.js";
 import { REPELS, useRepel } from "../../modules/campaign/service.js";
 import { bumpEvolutionCard, evolutionReplay, replayIdOf, scheduleEvolutionStill } from "../../modules/evolution/evolutionClip.js";
 
 async function ownerOnly(interaction: ComponentInteraction, userId: string | undefined): Promise<boolean> {
   if (interaction.user.id === userId) return true;
-  await interaction.reply({ ...errorNotice("Isso não é seu."), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+  await interaction.reply(ephemeral(errorNotice("Isso não é seu.")));
   return false;
 }
 
@@ -86,11 +86,11 @@ export const evolutionReplayButton = defineButton({
   async execute(interaction, [replayId]) {
     const replay = evolutionReplay(replayId!);
     if (replay && !replay.users.includes(interaction.user.id)) {
-      await interaction.reply({ ...errorNotice("Essa evolução não é sua."), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+      await interaction.reply(ephemeral(errorNotice("Essa evolução não é sua.")));
       return;
     }
     if (!replay) {
-      await interaction.reply({ ...errorNotice("Essa animação não está mais disponível."), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+      await interaction.reply(ephemeral(errorNotice("Essa animação não está mais disponível.")));
       return;
     }
     replay.version = bumpEvolutionCard(replay.key);

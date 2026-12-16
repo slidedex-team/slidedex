@@ -3,9 +3,8 @@ import type { Container } from "../../core/container.js";
 import { defineButton } from "../../core/interactions/types.js";
 import type { MinigameKind } from "../../modules/campaign/state.js";
 import { applyResults, closeRoom, choose, createRoom, EDIT_MS, forgetRoom, getRoom, joinMenu, leave, persistRoom, press, restoreRooms, roomCard, startIfReady, tickRoom, type MinigameRoom } from "../../modules/minigames/MinigameService.js";
-import { errorNotice, notice, type V2Payload } from "../../modules/ui/v2.js";
+import { errorNotice, notice, type V2Payload, ephemeral, noticeCard, errorCard } from "../../modules/ui/v2.js";
 
-const ephemeral = (payload: V2Payload) => ({ ...payload, flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral }) as const;
 /** O relógio das salas: anda o jogo e edita a mensagem no canal quando muda. */
 const TICK_MS = 100;
 const loops = new Map<string, ReturnType<typeof setInterval>>();
@@ -100,7 +99,7 @@ export const minigameButton = defineButton({
       case "pick": {
         if (!interaction.isStringSelectMenu()) return;
         const error = await choose(container, room, userId, interaction.values[0] ?? "");
-        await interaction.update({ ...(error ? errorNotice(error) : notice("✅ Pronto! O jogo começa quando todos entrarem.")), attachments: [] });
+        await interaction.update({ ...(error ? errorCard(error) : noticeCard("✅ Pronto! O jogo começa quando todos entrarem.")), attachments: [] });
         await startIfReady(container, room);
         return;
       }

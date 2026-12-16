@@ -6,7 +6,7 @@ import { TEACHY_TV_CANCEL, teachyTvPrograms, type TeachyTvProgram } from "../../
 import { programFrame, programLength } from "../../modules/items/teachyTvShow.js";
 import { renderTvScreen } from "../../modules/teachy-tv-render/index.js";
 import { bagCard } from "../../modules/trainers/presentBag.js";
-import { attachment, COLORS, errorNotice, gallery, text, v2, type V2Payload } from "../../modules/ui/v2.js";
+import { attachment, COLORS, errorNotice, gallery, text, v2, type V2Payload, ephemeral, errorCard } from "../../modules/ui/v2.js";
 import { scheduleSwap } from "../../modules/ui/stillSwaps.js";
 
 export const TEACHY_TV = "teachy-tv";
@@ -97,11 +97,11 @@ export const teachyTvButton = defineButton({
   prefix: "ttv",
   async execute(interaction, [userId, action, first, second], container) {
     if (interaction.user.id !== userId) {
-      await interaction.reply({ ...errorNotice("Essa Teachy TV não é sua."), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+      await interaction.reply(ephemeral(errorNotice("Essa Teachy TV não é sua.")));
       return;
     }
     if (!(await container.bag.get(userId))[TEACHY_TV]) {
-      await interaction.update({ ...errorNotice("Você não tem mais a Teachy TV."), attachments: [] });
+      await interaction.update({ ...errorCard("Você não tem mais a Teachy TV."), attachments: [] });
       return;
     }
     if (action === "off") {

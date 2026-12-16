@@ -8,7 +8,7 @@ import { DEFAULT_REGION, REGIONS } from "../../domain/games.js";
 import { battleRenderVersionGroup } from "../../modules/battle-render/index.js";
 import { GENDER_LABELS, trainerGender } from "../../modules/registration/flow.js";
 import { hasAllHoennMons, hasAllKantoMons, hasAllMons, renderTrainerCard, trainerCardStars } from "../../modules/trainer-card-render/index.js";
-import { attachment, COLORS, errorNotice, gallery, separator, text, v2, type V2Payload } from "../../modules/ui/v2.js";
+import { attachment, COLORS, errorNotice, gallery, separator, text, v2, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
 import { kantoCount, nationalCount, pokedexFlags } from "../../modules/pokedex/dex.js";
 
 type Side = "front" | "back";
@@ -93,7 +93,7 @@ export const trainerCardButton = defineButton({
     if (!interaction.isButton() || !userId) return;
     const trainer = await container.trainers.find(userId);
     if (!trainer) {
-      await interaction.reply({ ...errorNotice("Esse treinador não existe mais."), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+      await interaction.reply(ephemeral(errorNotice("Esse treinador não existe mais.")));
       return;
     }
     const user = await interaction.client.users.fetch(userId).catch(() => undefined);

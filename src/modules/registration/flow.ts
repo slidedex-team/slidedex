@@ -16,7 +16,7 @@ import { REGIONS, type RegionId } from "../../domain/games.js";
 import { battleRenderVersionGroup } from "../battle-render/index.js";
 import { renderWallClock, type ClockMode } from "../clock-render/index.js";
 import { cryptoRng } from "../../domain/pokemon/rng.js";
-import { attachment, COLORS, errorNotice, gallery, notice, text, v2, type V2Payload } from "../ui/v2.js";
+import { attachment, COLORS, errorNotice, gallery, notice, text, v2, type V2Payload, ephemeral, noticeCard, errorCard } from "../ui/v2.js";
 import { renderGenderChoice, type TrainerGender } from "./render.js";
 
 export const GENDER_LABELS: Record<TrainerGender, string> = { male: "Menino", female: "Menina" };
@@ -24,7 +24,6 @@ export const GENDER_LABELS: Record<TrainerGender, string> = { male: "Menino", fe
 type ClockPurpose = "reg" | "set";
 type ClockPhase = "adjust" | "confirm";
 
-const ephemeral = (payload: V2Payload) => ({ ...payload, flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral }) as const;
 const STEPS: readonly [string, number][] = [
   ["−10 min", -10],
   ["−1 min", -1],
@@ -137,14 +136,14 @@ async function finishClock(interaction: ComponentInteraction, container: Contain
   const clockOffset = clockOffsetFor(time);
   const trainer = await container.trainers.find(userId);
   if (purpose === "set") {
-    await interaction.update({ ...errorNotice("O relógio só pode ser acertado uma vez, no cadastro."), attachments: [] });
+    await interaction.update({ ...errorCard("O relógio só pode ser acertado uma vez, no cadastro."), attachments: [] });
     return;
   }
   if (trainer) await container.trainers.setProfile(userId, { gender, clockOffset });
   else await container.game.register(userId, { trainerId: cryptoRng.next32() & 0xffff, secretId: cryptoRng.next32() & 0xffff }, { gender, clockOffset });
   const prefix = container.config.discord.prefix;
   await interaction.update({
-    ...notice(
+    ...noticeCard(
       `Cadastro completo! **${interaction.user.username}** · ${GENDER_LABELS[gender]} · relógio em **${formatClock(time)}**.\nUse \`${prefix}jogar\` para começar: você acorda no seu quarto em Pallet Town.`,
       COLORS.success,
     ),

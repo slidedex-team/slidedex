@@ -10,7 +10,7 @@ import { pokemonName } from "../../modules/pokemon/presentPokemon.js";
 import { heldBagCard, isPocket } from "../../modules/trainers/presentBag.js";
 import { partyCard } from "../../modules/trainers/presentParty.js";
 import { PARTY_SIZE } from "../../modules/trainers/TrainerService.js";
-import { COLORS, errorNotice, notice } from "../../modules/ui/v2.js";
+import { COLORS, errorNotice, notice, ephemeral, noticeCard } from "../../modules/ui/v2.js";
 
 // ▲▼ da tela de Pokémon: party:<userId>:<cursor>:<rótulo>
 export const partyButton = defineButton({
@@ -18,7 +18,7 @@ export const partyButton = defineButton({
   async execute(interaction, [userId, cursor], container) {
     if (!interaction.isButton()) return;
     if (interaction.user.id !== userId) {
-      await interaction.reply({ ...errorNotice("Essa equipe não é sua."), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+      await interaction.reply(ephemeral(errorNotice("Essa equipe não é sua.")));
       return;
     }
     const payload = await partyCard(container, userId, interaction.user.username, interaction.guildId, Number(cursor) || 0);
@@ -29,12 +29,12 @@ export const partyButton = defineButton({
 /** O Pokémon do dono (na equipe ou no PC), ou um aviso só para quem clicou. */
 async function ownedBy(interaction: ComponentInteraction, container: Container, userId: string | undefined, pokemonId: string | undefined) {
   if (!userId || interaction.user.id !== userId) {
-    await interaction.reply({ ...errorNotice("Essa equipe não é sua."), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+    await interaction.reply(ephemeral(errorNotice("Essa equipe não é sua.")));
     return undefined;
   }
   const owned = await container.pokemon.findById(Number(pokemonId));
   if (!owned || owned.ownerId !== userId) {
-    await interaction.reply({ ...errorNotice("Esse Pokémon não está mais com você."), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+    await interaction.reply(ephemeral(errorNotice("Esse Pokémon não está mais com você.")));
     return undefined;
   }
   return owned;
@@ -51,10 +51,10 @@ export const partyActionButton = defineButton({
   async execute(interaction, [userId, pokemonId, action], container) {
     if (action === "close") {
       if (interaction.user.id !== userId) {
-        await interaction.reply({ ...errorNotice("Essa equipe não é sua."), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+        await interaction.reply(ephemeral(errorNotice("Essa equipe não é sua.")));
         return;
       }
-      await interaction.update({ ...notice("Equipe fechada."), attachments: [] });
+      await interaction.update({ ...noticeCard("Equipe fechada."), attachments: [] });
       return;
     }
     const picked = action === "pick" && interaction.isStringSelectMenu() ? interaction.values[0] : pokemonId;

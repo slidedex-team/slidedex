@@ -17,7 +17,8 @@ import { RoomRepository } from "./db/repositories/RoomRepository.js";
 import { TrainerRepository } from "./db/repositories/TrainerRepository.js";
 import type { Container } from "./core/container.js";
 import { registerEvents } from "./core/events/index.js";
-import { createLogger } from "./core/logger.js";
+import { ChannelLog } from "./core/channelLog.js";
+import { addLogSink, createLogger } from "./core/logger.js";
 import { SlideDexClient } from "./core/SlideDexClient.js";
 import { EmojiRegistry } from "./modules/emojis/EmojiRegistry.js";
 import { GameData } from "./modules/gamedata/GameData.js";
@@ -37,6 +38,9 @@ import { resumeMinigameRooms } from "./commands/game/minigame.js";
 async function main() {
   const config = loadConfig();
   const logger = createLogger(config.logLevel);
+  // os logs também vão para o canal do Discord (o logdex), em lotes, assim que o bot conectar
+  const channelLog = config.logChannelId ? new ChannelLog() : undefined;
+  if (channelLog) addLogSink((level, line, meta) => channelLog.push(level, line, meta));
 
   if (!existsSync(path.join(paths.assets, "pokemon")) || !existsSync(path.join(paths.assets, "battle"))) {
     logger.warn("Os gráficos do jogo ainda não foram gerados (pasta assets/). Rode `npm run assets` uma vez; até lá o bot responde só com texto.");
@@ -109,6 +113,15 @@ async function main() {
   registerEvents(client);
   client.once(Events.ClientReady, () => {
     markReady(client);
+    if (channelLog && config.logChannelId) {
+      client.channels.fetch(config.logChannelId).then(
+        (channel) => {
+          if (channel?.isSendable()) channelLog.attach(channel);
+          else logger.warn(`O canal de logs ${config.logChannelId} não aceita mensagens do bot.`);
+        },
+        (error: unknown) => console.warn(`Não consegui abrir o canal de logs ${config.logChannelId}`, error),
+      );
+    }
     // salas de minijogo que estavam abertas antes do reinício (as trocas voltam sozinhas no primeiro clique)
     resumeMinigameRooms(client, container).then(
       (count) => count && logger.info(`${count} sala(s) de minijogo restaurada(s) do banco.`),
@@ -138,6 +151,7 @@ async function main() {
     // GIFs ainda tocando viram a imagem parada antes de sair (senão ficariam tocando para sempre)
     const swapped = await flushSwaps();
     if (swapped) logger.info(`${swapped} animação(ões) trocada(s) pela imagem parada antes de desligar.`);
+    await channelLog?.flush(true).catch(() => undefined);
     await client.destroy();
     process.exit(0);
   };

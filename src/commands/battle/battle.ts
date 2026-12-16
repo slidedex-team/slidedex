@@ -23,9 +23,8 @@ import {
 } from "../../modules/battle/BattleService.js";
 import { isPocket } from "../../modules/trainers/presentBag.js";
 import { hpOf } from "../../modules/trainers/presentParty.js";
-import { errorNotice, type V2Payload } from "../../modules/ui/v2.js";
+import { errorNotice, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
 
-const ephemeral = (payload: V2Payload) => ({ ...payload, flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral }) as const;
 
 async function ownerOnly(interaction: ComponentInteraction, userId: string | undefined): Promise<boolean> {
   if (interaction.user.id === userId) return true;

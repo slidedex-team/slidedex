@@ -34,7 +34,7 @@ async function setup() {
   await game.register(PLAYER, { trainerId: 1, secretId: 2 }, { gender: "male", clockOffset: 0 });
   const run = async (author: string, line: string) => {
     const replies: string[] = [];
-    const message = { author: { id: author }, guildId: null, reply: async (payload: { components: { toJSON(): unknown }[] }) => replies.push(JSON.stringify(payload.components.map((part) => part.toJSON()))) };
+    const message = { author: { id: author }, guildId: null, reply: async (payload: { content?: string; components: { toJSON(): unknown }[] }) => replies.push((payload.content ?? "") + JSON.stringify(payload.components.map((part) => part.toJSON()))) };
     await admin.execute({ message, args: line.split(/\s+/).filter(Boolean), prefix: ".", container } as never);
     return replies.join("\n");
   };

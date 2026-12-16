@@ -84,8 +84,39 @@ export function attachment(buffer: Buffer, name: string): { file: AttachmentBuil
   return { file: new AttachmentBuilder(buffer, { name }), url: `attachment://${name}` };
 }
 
-export function notice(message: string, color: number = COLORS.neutral): V2Payload {
+/** Mensagem só de texto (avisos e erros): sem container, como uma mensagem normal do Discord. */
+export type TextPayload = {
+  content: string;
+  components: [];
+  files: [];
+  allowedMentions: { parse: []; repliedUser: false };
+};
+
+/** Qualquer resposta do bot: o cartão (Components V2, com imagem e botões) ou texto puro. */
+export type Payload = V2Payload | TextPayload;
+
+export function notice(message: string, _color?: number): TextPayload {
+  return { content: message.slice(0, 2000), components: [], files: [], allowedMentions: { parse: [], repliedUser: false } };
+}
+
+export const errorNotice = (message: string): TextPayload => notice(message);
+
+/**
+ * O aviso dentro de um cartão: só para trocar o conteúdo de uma mensagem que já é Components V2 (interaction.update,
+ * edit), porque o Discord não deixa uma mensagem V2 voltar a ser texto.
+ */
+export function noticeCard(message: string, color: number = COLORS.neutral): V2Payload {
   return v2(new ContainerBuilder().setAccentColor(color).addTextDisplayComponents(text(message)));
 }
 
-export const errorNotice = (message: string) => notice(message, COLORS.error);
+export const errorCard = (message: string) => noticeCard(message, COLORS.error);
+
+/** O aviso em texto virando cartão, para quando a resposta edita uma mensagem que já é Components V2. */
+export function asCard(payload: Payload): V2Payload {
+  return "content" in payload ? noticeCard(payload.content) : payload;
+}
+
+/** Resposta efêmera: com a flag de Components V2 só quando a mensagem tem componentes. */
+export function ephemeral<T extends { components: unknown[] }>(payload: T): T & { flags: number } {
+  return { ...payload, flags: payload.components.length ? MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral : MessageFlags.Ephemeral };
+}
