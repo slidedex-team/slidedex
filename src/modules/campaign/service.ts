@@ -2090,7 +2090,7 @@ async function relearnControls(session: Session, card: ContainerBuilder, pause: 
       return (TYPE_LABELS[data.type] ?? data.type) + " · Poder " + (data.power > 1 ? data.power : "---") + " · Precisão " + (data.accuracy || "---") + " · PP " + data.pp;
     };
     const current = container.gameData.move(moves[at]!);
-    if (current) card.addTextDisplayComponents(text("-# " + info(moves[at]!) + (current.flavorText["firered-leafgreen"] ? "\n-# " + current.flavorText["firered-leafgreen"].replace(/\s+/g, " ") : "")));
+    if (current) card.addTextDisplayComponents(text("-# " + (container.emojis.type(current.type, "") + " ").trimStart() + info(moves[at]!) + (current.flavorText["firered-leafgreen"] ? "\n-# " + current.flavorText["firered-leafgreen"].replace(/\s+/g, " ") : "")));
     card.addActionRowComponents(
       row(
         new StringSelectMenuBuilder()

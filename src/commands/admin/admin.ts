@@ -19,6 +19,7 @@ function usage(prefix: string): string {
     p + "pokemon dar @jogador <espécie> [nível] [shiny]`",
     p + "curar @jogador` cura a equipe",
     p + "memoria` mostra quanto de RAM o bot está usando",
+    p + "backup` faz um backup dos saves agora e manda na sua DM",
   ].join("\n");
 }
 
@@ -41,7 +42,7 @@ export default defineCommand({
   name: "adm",
   description: "Comandos do dono do bot (itens, dinheiro e Pokémon dos jogadores).",
   aliases: ["admin", "dono"],
-  usage: "<ver|item|dinheiro|pokemon|curar|memoria> ...",
+  usage: "<ver|item|dinheiro|pokemon|curar|memoria|backup> ...",
   async execute({ message, args, prefix, container }) {
     if (!container.permissions.isOwner(message.author.id)) {
       await message.reply(errorNotice("Só o dono do bot pode usar esse comando."));
@@ -51,6 +52,20 @@ export default defineCommand({
     if (group && ["memoria", "memória", "ram"].includes(group.toLowerCase())) {
       const uptime = Math.floor(process.uptime() / 60);
       await message.reply(notice("### 🧠 Memória do bot\n" + memoryReport(memorySnapshot(), container.config.memoryLimitMb) + "\n**Ligado há:** " + Math.floor(uptime / 60) + " h " + (uptime % 60) + " min", COLORS.brand));
+      return;
+    }
+    if (group && group.toLowerCase() === "backup") {
+      if (!container.backups) {
+        await message.reply(errorNotice("O backup só funciona com o banco em arquivo (DATABASE_URL file:)."));
+        return;
+      }
+      const result = await container.backups.run();
+      container.logger.info("[adm] " + message.author.id + " pediu um backup dos saves (" + Math.round(result.bytes / 1024) + " KB)");
+      // os saves de todo mundo: só na DM de quem pediu, nunca no canal
+      const sent = await message.author
+        .send({ content: "💾 **Backup dos saves** (pedido agora): " + Math.round(result.bytes / 1024) + " KB.", files: [{ attachment: result.gzip, name: result.name }] })
+        .then(() => true, () => false);
+      await message.reply(sent ? notice("💾 Backup feito e enviado na sua DM (" + Math.round(result.bytes / 1024) + " KB).", COLORS.success) : errorNotice("Fiz o backup, mas não consegui mandar na sua DM. Libere as mensagens diretas e tente de novo."));
       return;
     }
     const action = group === "ver" || group === "curar" ? undefined : rest.shift()?.toLowerCase();

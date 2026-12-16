@@ -126,7 +126,7 @@ O prefixo padrão é `.` e pode ser trocado em `DISCORD_BOT_PREFIX`. Os nomes en
 |:--|:--|
 | `.site` (`website`, `link`) | Link do site com o mapa, a Pokédex e o guia. |
 | `.ajuda [comando]` (`help`, `comandos`) | Lista os comandos ou explica um. |
-| `.adm ver\|item\|dinheiro\|pokemon\|curar\|memoria ...` | Ferramentas do dono do bot (fora da ajuda). `.adm memoria` mostra a RAM em uso; perto de 80% do limite o bot avisa os donos por mensagem direta (no máximo 1 vez por hora). |
+| `.adm ver\|item\|dinheiro\|pokemon\|curar\|memoria\|backup ...` | Ferramentas do dono do bot (fora da ajuda). `.adm memoria` mostra a RAM em uso; perto de 80% do limite o bot avisa os donos por mensagem direta (no máximo 1 vez por hora). `.adm backup` faz um backup dos saves na hora e manda na DM de quem pediu. |
 
 ## Como rodar
 
@@ -141,7 +141,7 @@ cp .env.example .env.local   # preencha DISCORD_BOT_TOKEN e DISCORD_CLIENT_ID
 npm run dev
 ```
 
-O banco SQLite é criado em `storage/` e as migrações rodam sozinhas ao iniciar. Os emojis ficam todos nos **app emojis** do próprio bot (nada de servidor de emojis): num bot novo, rode `npm run assets` e depois `npm run emojis:setup`. Ao ligar, o bot lê os app emojis dele pelo nome, então funciona mesmo com o `emojis.json` vindo de outro app. Os dados de jogo (`data/generated`) já vêm no repositório.
+O banco SQLite é criado em `storage/` e as migrações rodam sozinhas ao iniciar. Todo dia às 4h de Brasília (e ao ligar, se o último tiver mais de um dia) o bot copia o banco inteiro para `storage/backups` (ficam os 7 últimos) e manda a cópia compactada por DM aos donos, fora da hospedagem. Para restaurar: desligue o bot, descompacte o `.db.gz` no lugar de `storage/slidedex.db` e apague os arquivos `-wal` e `-shm`. Os emojis ficam todos nos **app emojis** do próprio bot (nada de servidor de emojis): num bot novo, rode `npm run assets` e depois `npm run emojis:setup`. Ao ligar, o bot lê os app emojis dele pelo nome, então funciona mesmo com o `emojis.json` vindo de outro app. Os dados de jogo (`data/generated`) já vêm no repositório.
 
 > [!NOTE]
 > **Por que os gráficos não estão no repositório?** Sprites, cenários, mochila, tela de equipe e relógio são arte da Nintendo/Game Freak, então o repositório não redistribui esses arquivos. O `npm run assets` baixa tudo direto das fontes públicas ([pret](https://github.com/pret), em commits fixos, e [PokeAPI/sprites](https://github.com/PokeAPI/sprites)) e monta a pasta `assets/` na sua máquina. Leva alguns minutos na primeira vez; depois fica em cache. Sem essa pasta o bot ainda funciona, mas responde só com texto.

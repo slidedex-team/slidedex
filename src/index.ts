@@ -1,4 +1,4 @@
-import { Events } from "discord.js";
+import { Events, type MessageCreateOptions } from "discord.js";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { loadConfig } from "./config/env.js";
@@ -37,6 +37,7 @@ import { abilitiesOf, REPELS } from "./modules/campaign/service.js";
 import { siteJourney } from "./modules/campaign/journeyService.js";
 import { flushSwaps } from "./modules/ui/stillSwaps.js";
 import { startMemoryWatch } from "./modules/ops/memory.js";
+import { Backups, nextBackupAt } from "./modules/ops/backup.js";
 import { resumeMinigameRooms } from "./commands/game/minigame.js";
 
 async function main() {
@@ -48,6 +49,9 @@ async function main() {
   }
 
   const db = await openDatabase(config.databaseUrl);
+  // só dá para copiar banco em arquivo (o libSQL remoto tem o backup dele)
+  const dbFile = config.databaseUrl.startsWith("file:") && !config.databaseUrl.includes(":memory:") ? path.resolve(paths.root, config.databaseUrl.slice(5)) : undefined;
+  const backups = dbFile ? new Backups({ db, dir: path.join(path.dirname(dbFile), "backups") }) : undefined;
   const gameData = await GameData.load();
   const trainers = new TrainerRepository(db);
   const pokemon = new PokemonRepository(db);
@@ -72,6 +76,7 @@ async function main() {
     text: await Translations.load(),
     sprites: await SpriteRepository.load(),
     spriteRenderer: new SpriteRenderer({ scale: 3 }),
+    ...(backups ? { backups } : {}),
   };
 
   // o que os jogadores fazem vai para o canal de atividade (o logdex), em lotes, assim que o bot conectar
@@ -158,12 +163,43 @@ async function main() {
     );
   });
 
+  // os donos: o dono do app no Developer Portal (lido ao ligar) e os de BOT_OWNER_IDS
+  const dmOwners = async (message: string | MessageCreateOptions) => {
+    for (const ownerId of container.permissions.ownerIds) await (await client.users.fetch(ownerId).catch(() => undefined))?.send(message).catch(() => undefined);
+  };
+
+  // backup dos saves: todo dia às 4h de Brasília vai para storage/backups e, compactado, por DM aos donos (fora da
+  // Square Cloud); na hora em que liga, se o último tem mais de um dia
+  if (backups) {
+    const sendBackup = async (why: string) => {
+      try {
+        const result = await backups.run();
+        logger.info(`Backup dos saves: ${path.relative(paths.root, result.file)} (${Math.round(result.bytes / 1024)} KB).`);
+        if (result.gzip.length <= 8 * 1024 * 1024) {
+          await dmOwners({ content: "💾 **Backup dos saves** (" + why + "): " + Math.round(result.bytes / 1024) + " KB. Para restaurar: desligue o bot, descompacte e ponha no lugar de `storage/slidedex.db` (apagando os `-wal` e `-shm`).", files: [{ attachment: result.gzip, name: result.name }] });
+        }
+      } catch (error) {
+        logger.warn("Não consegui fazer o backup dos saves", error);
+        await dmOwners("⚠️ O backup dos saves falhou: " + (error instanceof Error ? error.message : String(error)));
+      }
+    };
+    const schedule = () => {
+      setTimeout(() => void sendBackup("diário").finally(schedule), nextBackupAt(new Date()).getTime() - Date.now()).unref();
+    };
+    client.once(Events.ClientReady, () => {
+      schedule();
+      void backups.lastAt().then((last) => {
+        if (!last || Date.now() - last.getTime() > 24 * 60 * 60_000) void sendBackup("o último tinha mais de um dia");
+      });
+    });
+  }
+
   // memória perto do limite do plano: aviso no log e por mensagem direta para os donos (no máximo 1 por hora)
   startMemoryWatch({
     limitMb: config.memoryLimitMb,
     warn: async (text) => {
       logger.warn(text.replace(/\*\*/g, ""));
-      for (const ownerId of config.ownerIds) await (await client.users.fetch(ownerId).catch(() => undefined))?.send(text).catch(() => undefined);
+      await dmOwners(text);
     },
   });
 
@@ -189,7 +225,7 @@ async function main() {
     logger.error(kind, error);
     const detail = error instanceof Error ? (error.stack ?? error.message) : String(error);
     const text = "⚠️ **" + kind + "** no bot:\n```\n" + detail.slice(0, 1800) + "\n```";
-    for (const ownerId of config.ownerIds) void client.users.fetch(ownerId).then((user) => user.send(text)).catch(() => undefined);
+    void dmOwners(text);
   };
   process.on("unhandledRejection", (error) => crashed("Promessa rejeitada sem tratamento", error));
   process.on("uncaughtException", (error) => crashed("Exceção sem tratamento", error));
