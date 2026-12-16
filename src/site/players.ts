@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { newGame, type CampaignState } from "../modules/campaign/state.js";
+import { newGame, type CampaignState, type Journey } from "../modules/campaign/state.js";
+import type { SiteState, SiteTravel } from "../modules/site/SiteSync.js";
 
 /** O progresso de um jogador como o bot manda para o site (só o que o mapa precisa). */
 export interface PlayerRecord {
@@ -9,8 +10,48 @@ export interface PlayerRecord {
   female: boolean;
   /** Servidores do Discord em que o bot vê o jogador: o nome dele só aparece no mapa para quem divide algum. Nunca sai do site. */
   guilds?: string[];
-  state: Pick<CampaignState, "map" | "player" | "flags" | "vars" | "objectPerm">;
+  state: SiteState;
+  /** Golpes de campo e Repels (a viagem pelo site). */
+  travel?: SiteTravel;
   updatedAt: number;
+}
+
+const strings = (value: unknown, limit: number) => (Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === "string").slice(0, limit) : []);
+
+/** A viagem como veio do bot (só os campos que o site usa). */
+function parseJourney(value: unknown): Journey | undefined {
+  const journey = value as Partial<Journey> | undefined;
+  if (!journey || typeof journey.key !== "string" || typeof journey.map !== "string" || typeof journey.label !== "string") return undefined;
+  const num = (field: unknown) => (typeof field === "number" && Number.isFinite(field) ? field : undefined);
+  const at = (field: keyof Journey) => (num(journey[field]) !== undefined ? { [field]: num(journey[field]) } : {});
+  return {
+    key: journey.key.slice(0, 60),
+    label: journey.label.slice(0, 80),
+    map: journey.map,
+    ...at("x"),
+    ...at("y"),
+    channelId: String(journey.channelId ?? ""),
+    guildId: typeof journey.guildId === "string" ? journey.guildId : null,
+    clock: num(journey.clock) ?? 0,
+    steps: num(journey.steps) ?? 0,
+    startedAt: num(journey.startedAt) ?? 0,
+    ...at("until"),
+    ...at("eta"),
+    ...at("stoppedAt"),
+    ...(typeof journey.repel === "string" ? { repel: journey.repel } : {}),
+    ...(Array.isArray(journey.blocked) ? { blocked: strings(journey.blocked, 50) } : {}),
+  } as Journey;
+}
+
+function parseTravel(value: unknown): SiteTravel | undefined {
+  const travel = value as Partial<SiteTravel> | undefined;
+  if (!travel || typeof travel !== "object" || !travel.abilities) return undefined;
+  const moves = Object.fromEntries(Object.entries(travel.abilities.moves ?? {}).filter(([, name]) => typeof name === "string").map(([move, name]) => [move, String(name).slice(0, 40)]));
+  return {
+    abilities: { moves, rods: strings(travel.abilities.rods, 3) as SiteTravel["abilities"]["rods"], items: strings(travel.abilities.items, 10) },
+    repels: (Array.isArray(travel.repels) ? travel.repels : []).slice(0, 3).flatMap((entry) => (typeof entry?.item === "string" ? [{ item: entry.item, label: String(entry.label ?? entry.item).slice(0, 40), count: Number(entry.count) || 0 }] : [])),
+    channel: Boolean(travel.channel),
+  };
 }
 
 /** Guarda o último progresso de cada jogador (em memória e num arquivo, para sobreviver a um reinício do site). */
@@ -55,7 +96,7 @@ export class PlayerStore {
 
   /** Estado completo da campanha (o que não vem do bot fica como no começo do jogo). */
   stateOf(record: PlayerRecord): CampaignState {
-    return { ...newGame(), ...record.state, session: { objects: {}, hidden: [], shown: [] } };
+    return { ...newGame(), ...record.state, session: { objects: {}, hidden: [], shown: [] } } as CampaignState;
   }
 
   private persist(): void {
@@ -77,6 +118,8 @@ export function parsePlayers(body: unknown): PlayerRecord[] {
   return list.slice(0, 5000).flatMap((entry): PlayerRecord[] => {
     const record = entry as Partial<PlayerRecord>;
     const state = record.state as Partial<CampaignState> | undefined;
+    const journey = parseJourney(state?.journey);
+    const travel = parseTravel(record.travel);
     if (typeof record.userId !== "string" || !/^\d{5,25}$/.test(record.userId) || !state || typeof state.map !== "string" || !state.player) return [];
     return [
       {
@@ -91,7 +134,11 @@ export function parsePlayers(body: unknown): PlayerRecord[] {
           flags: Array.isArray(state.flags) ? state.flags.filter((flag): flag is string => typeof flag === "string").slice(0, 2000) : [],
           vars: typeof state.vars === "object" && state.vars ? state.vars : {},
           objectPerm: typeof state.objectPerm === "object" && state.objectPerm ? state.objectPerm : {},
+          ...(Array.isArray(state.visited) ? { visited: strings(state.visited, 500) } : {}),
+          ...(state.surfing ? { surfing: true } : {}),
+          ...(journey ? { journey } : {}),
         },
+        ...(travel ? { travel } : {}),
       },
     ];
   });

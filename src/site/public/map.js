@@ -360,6 +360,7 @@
       stage.append(you);
     }
     renderPlayers();
+    drawTravel();
     tagZoom = 0;
     scheduleTags();
   }
@@ -436,6 +437,7 @@
     openSheet();
     const parts = [head("navigation", "you", "Você está aqui", me.lugar)];
     parts.push(el("p", { class: "muted" }, "Progresso salvo pelo bot " + ago(me.atualizado) + ". O mapa mostra as pessoas onde elas estão neste momento da sua história, e o painel de cada uma destaca o que vale agora para você."));
+    parts.push(el("div", { class: "travel", id: "travel-box" }, travelParts()));
     const live = [];
     for (const [viewId, indexes] of Object.entries(me.agora)) {
       for (const index of Object.keys(indexes)) {
@@ -448,6 +450,7 @@
       parts.push(el("div", { class: "places" }, live.map(([viewId, marker]) => el("button", { type: "button", onclick: () => openMarker(viewId, marker) }, icon(marker.icon), marker.title + (viewId === data.region ? "" : " (" + data.views[viewId].label + ")")))));
     }
     panel.replaceChildren(...parts);
+    loadTravel();
     panelWrap.scrollTop = 0;
   }
 
@@ -647,6 +650,8 @@
         ),
       );
     }
+    const trip = personal() && travel && !travel.viagem && travel.lugares ? travel.lugares.filter((place) => place.mapa === area.map).sort((a, b) => a.chave.localeCompare(b.chave))[0] : null;
+    if (trip) parts.push(el("p", {}, el("button", { type: "button", class: "btn primary", onclick: () => showPlan(trip.chave) }, icon("footprints"), el("span", {}, "Viajar até aqui (~" + duration(trip.ms) + ")"))));
     if (!area.encounters.length && !area.indoor) parts.push(el("p", { class: "muted" }, "Nenhum Pokémon selvagem aparece aqui."));
     if (area.places.length) {
       parts.push(el("h3", {}, icon("door-open"), "Lugares"));
@@ -669,6 +674,233 @@
     panel.replaceChildren(...parts);
     panelWrap.scrollTop = 0;
   }
+
+  // A viagem a pé pelo site: o bot é quem anda (ele busca o pedido a cada poucos segundos). Aqui fica a lista de lugares,
+  // o caminho desenhado no mapa e o boneco andando por ele até a próxima parada.
+  let travel = null;
+  let route = null;
+  let waiting = null;
+  function duration(ms) {
+    const minutes = Math.round(ms / 60000);
+    if (minutes < 1) return "menos de 1 min";
+    if (minutes < 60) return minutes + " min";
+    return Math.floor(minutes / 60) + " h" + (minutes % 60 ? " " + String(minutes % 60).padStart(2, "0") + " min" : "");
+  }
+  function clockAt(time) {
+    return new Date(time).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  }
+  function loadTravel(query = "") {
+    if (!me) return Promise.resolve(null);
+    return fetch("/api/eu/viagem" + query, { credentials: "same-origin", cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((reply) => {
+        if (!reply || !reply.jogo) return null;
+        if (!query.includes("leve")) travel = reply;
+        else if (travel) Object.assign(travel, { pedido: reply.pedido, resultado: reply.resultado, viagem: reply.viagem, repels: reply.repels, repelAtivo: reply.repelAtivo });
+        else travel = reply;
+        route = travel.viagem && travel.viagem.caminho ? travel.viagem.caminho : route && travel.viagem ? route : null;
+        drawTravel();
+        const box = document.getElementById("travel-box");
+        if (box && !query.includes("lugar")) box.replaceChildren(...travelParts());
+        return reply;
+      })
+      .catch(() => null);
+  }
+  function repelLine(info) {
+    if (info.repelAtivo > 0) return "Repel ativo: mais " + info.repelAtivo + " passos" + (info.viagem && info.viagem.repel ? " (quando acabar, usa outro)" : "") + ".";
+    return info.viagem && info.viagem.repel ? "Sem Repel agora; quando precisar, usa outro." : "Sem Repel: os Pokémon selvagens podem parar a viagem no mato.";
+  }
+  function repelPicker(label, extra) {
+    if (!travel.repels.length) return null;
+    const select = el("select", { class: "pick-repel", "aria-label": label }, el("option", { value: "" }, label), travel.repels.map((repel) => el("option", { value: repel.item }, repel.label + " (" + repel.count + "×)")));
+    select.addEventListener("change", () => {
+      if (select.value) send(extra.acao, { ...extra, item: select.value });
+    });
+    return select;
+  }
+  function resultNode() {
+    if (waiting) return el("p", { class: "travel-note" }, icon("hourglass"), el("span", {}, "Pedido enviado. O bot faz em alguns segundos…"));
+    const result = travel && travel.resultado;
+    if (!result || Date.now() - result.at > 120000) return null;
+    return el("p", { class: "travel-note" + (result.erro ? " bad" : "") }, icon(result.erro ? "ban" : "check"), el("span", {}, result.erro || result.aviso || "Feito."));
+  }
+  /** O pedaço do painel "Você está aqui" com a viagem: em andamento, parada, ou a lista de lugares. */
+  function travelParts() {
+    const parts = [el("h3", {}, icon("footprints"), "Viajar a pé")];
+    if (!travel) return [...parts, el("p", { class: "muted small" }, "Carregando…")];
+    const note = resultNode();
+    if (note) parts.push(note);
+    if (waiting) return parts;
+    const trip = travel.viagem;
+    if (trip && trip.andando) {
+      parts.push(el("p", {}, "Viajando até ", el("strong", {}, trip.destino), "."));
+      parts.push(el("p", { class: "muted", id: "travel-eta" }, trip.chegada ? "Chegada prevista às " + clockAt(trip.chegada) + " (em " + duration(Math.max(0, trip.chegada - Date.now())) + "), se nada aparecer no caminho." : "Chegando…"));
+      parts.push(el("p", { class: "muted small" }, (trip.passos ? trip.passos.toLocaleString("pt-BR") + " passos andados até agora. " : "") + repelLine(travel)));
+      parts.push(el("div", { class: "travel-actions" }, el("button", { type: "button", class: "btn", onclick: () => send("cancelar") }, icon("x"), el("span", {}, "Cancelar viagem")), repelPicker("Usar Repel…", { acao: "repel" })));
+      parts.push(el("p", { class: "hint" }, icon("info"), el("span", {}, "Quando algo acontecer no caminho (Pokémon selvagem, treinador, cena), o bot te marca no Discord.")));
+      return parts;
+    }
+    if (trip) {
+      parts.push(el("p", {}, "A viagem até ", el("strong", {}, trip.destino), " está parada. Se algo aconteceu no caminho, resolva no Discord e continue."));
+      parts.push(el("p", { class: "muted small" }, repelLine(travel)));
+      parts.push(el("div", { class: "travel-actions" }, el("button", { type: "button", class: "btn primary", onclick: () => send("continuar") }, icon("footprints"), el("span", {}, "Continuar viagem")), el("button", { type: "button", class: "btn", onclick: () => send("cancelar") }, icon("x"), el("span", {}, "Cancelar")), travel.repelAtivo > 0 ? null : repelPicker("Continuar com Repel…", { acao: "continuar" })));
+      return parts;
+    }
+    if (!travel.canal) return [...parts, el("p", { class: "muted" }, "Abra o jogo com .jogar num canal do Discord primeiro: os avisos da viagem vão para lá.")];
+    if (!travel.podeViajar) return [...parts, el("p", { class: "muted" }, "Daqui não dá para começar uma viagem. Saia para uma rua, rota ou caverna no jogo.")];
+    if (!travel.lugares.length) return [...parts, el("p", { class: "muted" }, "Ainda não há lugar visitado aonde dê para chegar a pé daqui.")];
+    parts.push(el("p", { class: "muted small" }, "Cada passo leva 4 s a pé, 2 s correndo ou surfando e 1 s de Bicycle. A viagem anda sozinha no bot."));
+    parts.push(el("div", { class: "places" }, travel.lugares.map((place) => el("button", { type: "button", onclick: () => showPlan(place.chave) }, icon("map-pin"), place.nome + " · " + duration(place.ms)))));
+    return parts;
+  }
+  /** Antes de partir: o caminho desenhado, o tempo, os passos e o Repel. */
+  function showPlan(key) {
+    selected = null;
+    markSelected();
+    openSheet();
+    panel.replaceChildren(head("footprints", "you", "Viagem", "Calculando o caminho…"));
+    loadTravel("?lugar=" + encodeURIComponent(key)).then(() => {
+      const plan = travel && travel.plano;
+      if (!plan) {
+        panel.replaceChildren(head("footprints", "you", "Viagem", "Não dá para chegar lá daqui agora."), el("p", {}, el("button", { type: "button", class: "btn", onclick: showMe }, icon("arrow-left"), el("span", {}, "Voltar"))));
+        return;
+      }
+      route = plan.caminho;
+      drawTravel();
+      const start = route[0];
+      if (start && start.v === view.id) centerOn(start.x, start.y);
+      const parts = [head("footprints", "you", "Viagem até " + plan.nome, plan.nomes.join(" → "))];
+      parts.push(el("p", {}, el("strong", {}, "~" + duration(plan.ms)), " · " + plan.passos.toLocaleString("pt-BR") + " passos, sem contar as paradas."));
+      parts.push(el("p", { class: "muted small" }, repelLine(travel)));
+      const note = resultNode();
+      if (note) parts.push(note);
+      parts.push(el("div", { class: "travel-actions" }, el("button", { type: "button", class: "btn primary", onclick: () => send("partir", { lugar: plan.chave }) }, icon("footprints"), el("span", {}, "Partir")), repelPicker("Partir com Repel…", { acao: "partir", lugar: plan.chave }), el("button", { type: "button", class: "btn", onclick: () => { route = null; drawTravel(); showMe(); } }, icon("arrow-left"), el("span", {}, "Voltar"))));
+      parts.push(el("p", { class: "hint" }, icon("info"), el("span", {}, "A viagem para no que pararia você no jogo: Pokémon selvagem, treinador, cenas da história, veneno e o Repel acabando. O bot te marca no Discord quando isso acontecer. Durante a viagem não dá para andar, trocar nem batalhar com outros jogadores.")));
+      panel.replaceChildren(...parts);
+    });
+  }
+  /** Manda o pedido e espera o bot responder (ele busca a cada 3 s). */
+  function send(acao, extra = {}) {
+    const body = { acao, ...extra };
+    delete body.acao;
+    fetch("/api/eu/viagem", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ acao, ...body }) })
+      .then((response) => response.json().catch(() => ({})))
+      .then((reply) => {
+        if (!reply.ok) {
+          travel = { ...(travel || {}), resultado: { id: "", erro: reply.erro || "Não deu para enviar o pedido.", at: Date.now() } };
+          showMe();
+          return;
+        }
+        waiting = { id: reply.pedido.id, since: Date.now() };
+        showMe();
+        const tick = () => {
+          loadTravel("?leve=1").then(() => {
+            const done = travel && travel.resultado && travel.resultado.id === waiting.id;
+            if (!done && Date.now() - waiting.since < 130000) {
+              setTimeout(tick, 2500);
+              return;
+            }
+            waiting = null;
+            // a posição e o mapa novos chegam pelo progresso salvo do bot
+            setTimeout(() => {
+              refresh();
+              loadTravel().then(() => showMe());
+            }, 5000);
+            showMe();
+          });
+        };
+        setTimeout(tick, 2500);
+      })
+      .catch(() => {});
+  }
+  /** O caminho por cima do mapa (só o trecho deste lugar) e o boneco onde ele está agora na viagem. */
+  function drawTravel() {
+    if (!view) return;
+    for (const node of stage.querySelectorAll(".trail, .walker")) node.remove();
+    if (!route || !route.length) return;
+    const runs = [];
+    let current = null;
+    for (const point of route) {
+      if (point.v !== view.id) {
+        current = null;
+        continue;
+      }
+      if (!current) runs.push((current = []));
+      current.push(point.x + "," + point.y);
+    }
+    if (runs.length) {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", "trail");
+      svg.setAttribute("width", String(view.width));
+      svg.setAttribute("height", String(view.height));
+      svg.setAttribute("viewBox", "0 0 " + view.width + " " + view.height);
+      for (const run of runs) {
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+        line.setAttribute("points", run.join(" "));
+        svg.append(line);
+      }
+      stage.append(svg);
+    }
+    placeWalker();
+  }
+  /** Onde o jogador está agora na viagem: entre dois pontos do caminho, pela hora (o bot anda no mesmo ritmo). */
+  function walkerSpot() {
+    const trip = travel && travel.viagem;
+    if (!trip || !trip.andando || !trip.caminho || !trip.caminho.length) return null;
+    const path = trip.caminho;
+    const elapsed = Math.max(0, Math.min(Date.now(), trip.ate || Date.now()) - trip.saida);
+    let index = 0;
+    while (index + 1 < path.length && path[index + 1].t <= elapsed) index++;
+    const from = path[index];
+    const to = path[index + 1];
+    const spot = { v: from.v, x: from.x, y: from.y, lado: "down" };
+    if (to && to.v === from.v && to.t > from.t) {
+      const k = Math.min(1, Math.max(0, (elapsed - from.t) / (to.t - from.t)));
+      spot.x = from.x + (to.x - from.x) * k;
+      spot.y = from.y + (to.y - from.y) * k;
+      spot.lado = Math.abs(to.x - from.x) > Math.abs(to.y - from.y) ? (to.x > from.x ? "right" : "left") : to.y < from.y ? "up" : "down";
+    }
+    return spot;
+  }
+  let walker = null;
+  /** O boneco andando (e o alfinete "Você está aqui" junto com ele). */
+  function placeWalker() {
+    const spot = view ? walkerSpot() : null;
+    if (!spot || spot.v !== view.id) {
+      if (walker) walker.remove();
+      walker = null;
+      return;
+    }
+    const src = "/img/personagem/" + (me && me.menina ? "green" : "red") + "-" + spot.lado + ".png";
+    if (!walker || !walker.isConnected) {
+      if (walker) walker.remove();
+      walker = el("div", { class: "walker", title: "Você, viajando" }, el("img", { src, alt: "Você", width: "16", height: "32" }));
+      stage.append(walker);
+    }
+    const img = walker.querySelector("img");
+    if (!img.src.endsWith(src)) img.src = src;
+    walker.style.left = Math.round(spot.x - 8) + "px";
+    walker.style.top = Math.round(spot.y - 24) + "px";
+    const you = stage.querySelector(".mk.you");
+    if (you) {
+      you.style.left = Math.round(spot.x - 8) + "px";
+      you.style.top = Math.round(spot.y - 8) + "px";
+    }
+  }
+  let etaTick = 0;
+  let nextCheck = 0;
+  setInterval(() => {
+    if (!travel || !travel.viagem || !travel.viagem.andando) return;
+    placeWalker();
+    if (++etaTick % 4) return;
+    const eta = document.getElementById("travel-eta");
+    if (eta && travel.viagem.chegada) eta.textContent = "Chegada prevista às " + clockAt(travel.viagem.chegada) + " (em " + duration(Math.max(0, travel.viagem.chegada - Date.now())) + "), se nada aparecer no caminho.";
+    // passou da hora da parada ou da chegada: o bot já andou, busca de novo
+    if (travel.viagem.ate && Date.now() > travel.viagem.ate + 5000 && Date.now() > nextCheck && !waiting) {
+      nextCheck = Date.now() + 60000;
+      refresh();
+    }
+  }, 500);
 
   // O seletor de lugar: as cidades e as rotas de Kanto (cada uma com os prédios e andares de dentro), e as
   // Sevii Islands, cada ilha com os seus lugares. Dá para buscar digitando e andar com as setas do teclado.
@@ -974,6 +1206,7 @@
         if (!reply || !reply.jogo) return;
         me = reply.jogo;
         loadPlayers();
+        loadTravel();
         syncMarkers();
         setupMine();
         reloadImage();
@@ -1005,6 +1238,7 @@
       refreshButton.classList.remove("spin");
     };
     loadPlayers();
+    if (me) loadTravel();
     const mineReady = me
       ? fetch("/api/eu/mapa", { credentials: "same-origin", cache: "no-store" })
           .then((response) => (response.ok ? response.json() : null))

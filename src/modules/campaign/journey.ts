@@ -511,6 +511,23 @@ export async function predictJourney(host: ScriptHost, journey: Journey, field: 
   return { at: copy.clock, stop: stop ?? { kind: "lost" } };
 }
 
+/** O caminho bloco a bloco com o mapa e quando o jogador chega em cada um (ms desde a saída), para desenhar e animar. */
+export function journeyTrail(host: Walker, plan: JourneyPlan): { map: string; x: number; y: number; t: number }[] {
+  const points: { map: string; x: number; y: number; t: number }[] = [];
+  let time = 0;
+  for (const leg of plan.legs) {
+    const map = host.world.maps[leg.map]!;
+    const state = leg.map === host.state.map ? host.state : { ...host.state, map: leg.map };
+    leg.path.forEach((node, index) => {
+      const before = leg.path[index - 1];
+      if (before) time += (Math.abs(node.x - before.x) + Math.abs(node.y - before.y)) * journeyStepMs(map, state, Boolean(node.water));
+      points.push({ map: leg.map, x: node.x, y: node.y, t: time });
+    });
+    if (leg.goal.arrival.kind === "connection") time += journeyStepMs(map, state);
+  }
+  return points;
+}
+
 /** Os nomes do caminho para mostrar (as portarias e os andares repetidos ficam de fora). */
 export function routeNames(maps: string[], world: World): string[] {
   const names: string[] = [];

@@ -133,3 +133,67 @@ test("site: outros jogadores no mapa, com nome só para quem divide um servidor"
     assert.equal((await get("/img/personagem/blue-left.png")).status, 404);
   }
 });
+
+test("site: viagem pelo site, só a própria, com os pedidos indo para o bot pelo token", { skip: !hasAssets && "sem assets (npm run assets)" }, async () => {
+  const site = await createSite({ env: ENV });
+  const get = (pathname: string, extra: Partial<SiteRequest> = {}) => site.handle(request(pathname, extra));
+  const read = async (pathname: string, extra: Partial<SiteRequest> = {}) => JSON.parse((await get(pathname, extra)).body.toString());
+  const travel = { abilities: { moves: {}, rods: [], items: [] }, repels: [{ item: "repel", label: "Repel", count: 2 }], channel: true };
+  const player = { userId: "123456789012345678", name: "Ash", female: false, updatedAt: Date.now(), travel, state: { map: "MAP_ROUTE1", player: { x: 12, y: 30, facing: "up", elevation: 3 }, flags: ["FLAG_WORLD_MAP_PALLET_TOWN", "FLAG_WORLD_MAP_VIRIDIAN_CITY"], vars: {}, objectPerm: {}, visited: ["MAP_PALLET_TOWN", "MAP_ROUTE1", "MAP_VIRIDIAN_CITY"] } };
+  const other = { ...player, userId: "223456789012345678", name: "Misty", travel: { ...travel, channel: false } };
+  assert.equal((await get("/api/sincronizar", { method: "POST", authorization: "Bearer token-de-teste", body: { players: [player, other] } })).status, 200);
+  const cookies = parseCookies(sessionCookie(authConfig(ENV)!, { id: player.userId, name: "Ash", avatar: null }).split(";")[0]);
+
+  assert.equal((await get("/api/eu/viagem")).status, 401);
+  const info = await read("/api/eu/viagem", { cookies });
+  assert.equal(info.podeViajar, true);
+  assert.equal(info.canal, true);
+  assert.equal(info.viagem, null);
+  assert.deepEqual(info.repels, travel.repels);
+  const viridian = info.lugares.find((place: { mapa: string }) => place.mapa === "MAP_VIRIDIAN_CITY");
+  assert.ok(viridian && viridian.ms > 0 && viridian.passos > 0, "Viridian City está na lista com o tempo");
+  const plan = (await read("/api/eu/viagem", { cookies, search: new URLSearchParams({ lugar: viridian.chave }) })).plano;
+  assert.equal(plan.nome, "Viridian City");
+  assert.ok(plan.caminho.length > 2 && plan.caminho.every((point: { v: string; t: number }) => point.v === "kanto" && point.t >= 0));
+  assert.equal(plan.caminho.at(-1).t, plan.ms);
+
+  // pedidos: só com login, só ações conhecidas, Repel só da lista
+  assert.equal((await get("/api/eu/viagem", { method: "POST", body: { acao: "partir", lugar: viridian.chave } })).status, 401);
+  assert.equal((await get("/api/eu/viagem", { method: "POST", cookies, body: { acao: "voar" } })).status, 400);
+  assert.equal((await get("/api/eu/viagem", { method: "POST", cookies, body: { acao: "repel", item: "master-ball" } })).status, 400);
+  const sent = await read("/api/eu/viagem", { method: "POST", cookies, body: { acao: "partir", lugar: viridian.chave, item: "repel", userId: "223456789012345678" } });
+  assert.equal(sent.ok, true);
+  assert.equal(sent.pedido.userId, player.userId, "o pedido é sempre de quem entrou");
+  assert.equal((await read("/api/eu/viagem", { cookies })).pedido.id, sent.pedido.id);
+
+  // o bot busca com o token (cada pedido sai uma vez) e devolve a resposta
+  assert.equal((await get("/api/bot/pedidos")).status, 401);
+  assert.equal((await get("/api/bot/pedidos", { authorization: "Bearer errado-de-teste" })).status, 401);
+  const taken = (await read("/api/bot/pedidos", { authorization: "Bearer token-de-teste" })).pedidos;
+  assert.deepEqual(taken.map((entry: { userId: string; acao: string; lugar: string; item: string }) => [entry.userId, entry.acao, entry.lugar, entry.item]), [[player.userId, "partir", viridian.chave, "repel"]]);
+  assert.deepEqual((await read("/api/bot/pedidos", { authorization: "Bearer token-de-teste" })).pedidos, []);
+  const results = { resultados: [null, { id: "x", userId: 5 }, { id: sent.pedido.id, userId: player.userId, aviso: "Viagem começou." }] };
+  assert.equal((await get("/api/bot/resultados", { method: "POST", body: results })).status, 401);
+  assert.equal((await read("/api/bot/resultados", { method: "POST", authorization: "Bearer token-de-teste", body: results })).recebidos, 1);
+  const after = await read("/api/eu/viagem", { cookies, search: new URLSearchParams({ leve: "1" }) });
+  assert.equal(after.pedido, null);
+  assert.equal(after.resultado.id, sent.pedido.id);
+  assert.equal(after.resultado.aviso, "Viagem começou.");
+  assert.deepEqual(after.lugares, []);
+
+  // a viagem em andamento (como o bot manda): o caminho para o boneco andar
+  const now = Date.now();
+  const journey = { key: viridian.chave, label: "Viridian City", map: "MAP_VIRIDIAN_CITY", channelId: "1", guildId: null, clock: now, until: now + 60_000, eta: now + plan.ms, steps: 0, startedAt: now };
+  await get("/api/sincronizar", { method: "POST", authorization: "Bearer token-de-teste", body: { players: [{ ...player, updatedAt: now + 1, state: { ...player.state, journey } }] } });
+  const moving = (await read("/api/eu/viagem", { cookies })).viagem;
+  assert.equal(moving.andando, true);
+  assert.equal(moving.destino, "Viridian City");
+  assert.equal(moving.chegada, now + plan.ms);
+  assert.ok(moving.caminho.length > 2);
+  // a outra pessoa só vê a dela (sem canal: não dá para começar)
+  const misty = parseCookies(sessionCookie(authConfig(ENV)!, { id: other.userId, name: "Misty", avatar: null }).split(";")[0]);
+  const hers = await read("/api/eu/viagem", { cookies: misty });
+  assert.equal(hers.canal, false);
+  assert.equal(hers.viagem, null);
+  assert.equal(hers.resultado, null);
+});

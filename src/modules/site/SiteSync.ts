@@ -1,6 +1,17 @@
 import type { Logger } from "../../core/logger.js";
 import type { CampaignRow } from "../../db/schema.js";
-import type { CampaignState } from "../campaign/state.js";
+import type { CampaignState, FieldAbilities } from "../campaign/state.js";
+
+/** O que o site precisa para montar a viagem: golpes de campo e Repels da mochila, e se já há canal do jogo. */
+export interface SiteTravel {
+  abilities: FieldAbilities;
+  repels: { item: string; label: string; count: number }[];
+  /** O jogador já abriu o jogo num canal (os avisos da viagem vão para lá). */
+  channel: boolean;
+}
+
+/** Os campos do save que o site recebe. */
+export type SiteState = Pick<CampaignState, "map" | "player" | "flags" | "vars" | "objectPerm" | "visited" | "surfing" | "journey">;
 
 /** O que o site precisa de cada jogador para desenhar o mapa no ponto da história dele. */
 export interface SitePlayer {
@@ -10,7 +21,8 @@ export interface SitePlayer {
   /** Servidores em que o bot vê o jogador (o site só mostra o nome para quem divide algum). */
   guilds: string[];
   updatedAt: number;
-  state: Pick<CampaignState, "map" | "player" | "flags" | "vars" | "objectPerm">;
+  state: SiteState;
+  travel?: SiteTravel;
 }
 
 export interface SiteSyncSource {
@@ -19,11 +31,21 @@ export interface SiteSyncSource {
   female(userId: string): Promise<boolean>;
   /** Nome no Discord e servidores em comum com o bot. */
   profile?(userId: string): Promise<{ name: string; guilds: string[] }>;
+  /** Golpes de campo e Repels (a viagem pelo site). */
+  travel?(row: CampaignRow): Promise<SiteTravel>;
 }
 
-export function sitePlayer(row: CampaignRow, female: boolean, profile: { name: string; guilds: string[] } = { name: "", guilds: [] }): SitePlayer {
-  const { map, player, flags, vars, objectPerm } = row.state;
-  return { userId: row.userId, name: profile.name, female, guilds: profile.guilds, updatedAt: row.updatedAt.getTime(), state: { map, player, flags, vars, objectPerm } };
+export function sitePlayer(row: CampaignRow, female: boolean, profile: { name: string; guilds: string[] } = { name: "", guilds: [] }, travel?: SiteTravel): SitePlayer {
+  const { map, player, flags, vars, objectPerm, visited, surfing, journey } = row.state;
+  return {
+    userId: row.userId,
+    name: profile.name,
+    female,
+    guilds: profile.guilds,
+    updatedAt: row.updatedAt.getTime(),
+    state: { map, player, flags, vars, objectPerm, ...(visited ? { visited } : {}), ...(surfing ? { surfing } : {}), ...(journey ? { journey } : {}) },
+    ...(travel ? { travel } : {}),
+  };
 }
 
 /** Manda o progresso da campanha para o site (protegido por um token que só o bot e o site conhecem). */
@@ -67,7 +89,7 @@ export class SiteSync {
 
   private players(rows: CampaignRow[]): Promise<SitePlayer[]> {
     const { source } = this.options;
-    return Promise.all(rows.map(async (row) => sitePlayer(row, await source.female(row.userId), await source.profile?.(row.userId).catch(() => undefined))));
+    return Promise.all(rows.map(async (row) => sitePlayer(row, await source.female(row.userId), await source.profile?.(row.userId).catch(() => undefined), await source.travel?.(row).catch(() => undefined))));
   }
 
   private async send(players: SitePlayer[]): Promise<void> {

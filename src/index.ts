@@ -32,6 +32,9 @@ import { TrainerService } from "./modules/trainers/TrainerService.js";
 import { daycareIds } from "./modules/campaign/state.js";
 import { warmBattleAnimations } from "./modules/battle-anim/pool.js";
 import { SiteSync } from "./modules/site/SiteSync.js";
+import { SiteRequests } from "./modules/site/SiteRequests.js";
+import { abilitiesOf, REPELS } from "./modules/campaign/service.js";
+import { siteJourney } from "./modules/campaign/journeyService.js";
 import { flushSwaps } from "./modules/ui/stillSwaps.js";
 import { startMemoryWatch } from "./modules/ops/memory.js";
 import { resumeMinigameRooms } from "./commands/game/minigame.js";
@@ -88,6 +91,7 @@ async function main() {
   // o perfil para o site (nome e servidores) precisa do bot conectado
   let markReady: (client: SlideDexClient) => void = () => {};
   const ready = new Promise<SlideDexClient>((resolve) => (markReady = resolve));
+  let siteRequests: SiteRequests | undefined;
   if (config.site.syncToken) {
     const campaigns = container.campaigns;
     const profiles = new Map<string, { at: number; value: { name: string; guilds: string[] } }>();
@@ -110,8 +114,21 @@ async function main() {
       url: config.site.url,
       token: config.site.syncToken,
       logger,
-      source: { campaign: (id) => campaigns.get(id), campaigns: () => campaigns.all(), female: async (id) => (await trainers.find(id))?.gender === "female", profile },
+      source: {
+        campaign: (id) => campaigns.get(id),
+        campaigns: () => campaigns.all(),
+        female: async (id) => (await trainers.find(id))?.gender === "female",
+        profile,
+        // a viagem pelo site: os golpes de campo e os Repels da mochila (o caminho depende disso)
+        async travel(row) {
+          const bag = await container.bag.get(row.userId);
+          const repels = [...REPELS].filter((item) => (bag[item] ?? 0) > 0).map((item) => ({ item, label: container.gameData.item(item)?.displayName ?? item, count: bag[item]! }));
+          return { abilities: await abilitiesOf(container, row.userId, row.state), repels, channel: Boolean(row.channelId) };
+        },
+      },
     });
+    // os pedidos feitos no site (partir, continuar, Repel, cancelar a viagem): o bot busca a cada 3 s
+    siteRequests = new SiteRequests({ url: config.site.url, token: config.site.syncToken, logger, handle: (request) => siteJourney(container, request) });
     campaigns.onSave = (userId) => sync.notify(userId);
     sync.pushAll().then(
       (count) => logger.info(`Progresso de ${count} jogador(es) enviado ao site.`),
@@ -123,6 +140,7 @@ async function main() {
   registerEvents(client);
   client.once(Events.ClientReady, () => {
     markReady(client);
+    siteRequests?.start();
     if (feed && config.logChannelId) {
       names = async (userId) => (await client.users.fetch(userId).catch(() => undefined))?.username ?? "treinador " + userId.slice(-4);
       client.channels.fetch(config.logChannelId).then(

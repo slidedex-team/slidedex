@@ -180,7 +180,11 @@ async function fieldNotes(session: Session): Promise<string[]> {
 
 /** Golpes de campo que a equipe sabe (com a insígnia que libera), as varas e os itens de campo da mochila. */
 export async function fieldAbilities(session: Session): Promise<FieldAbilities> {
-  const { container, userId, state } = session;
+  return abilitiesOf(session.container, session.userId, session.state);
+}
+
+/** O mesmo, sem a sessão aberta (o site recebe isso para montar a viagem). */
+export async function abilitiesOf(container: Container, userId: string, state: CampaignState): Promise<FieldAbilities> {
   const party = await container.pokemon.party(userId);
   const bag = await container.bag.get(userId);
   const moves: FieldAbilities["moves"] = {};

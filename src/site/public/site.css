@@ -395,6 +395,17 @@ table.list a { font-weight: 650; }
 .panel .say li.do .i { color: #15803d; }
 .panel .hint { display: flex; gap: 8px; color: var(--muted); font-size: 0.85rem; margin-top: 18px; }
 .panel .hint .i { margin-top: 2px; }
+.panel .travel { margin: 14px 0 18px; padding: 2px 14px 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); }
+.panel .travel .places button { background: var(--card); }
+.panel .travel-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+.panel .pick-repel { font: inherit; font-size: 0.9rem; font-weight: 600; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+.panel .travel-note { display: flex; gap: 8px; align-items: flex-start; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 0.9rem; }
+.panel .travel-note.bad { background: var(--red-soft); border-color: var(--red); }
+.panel .travel-note .i { width: 16px; height: 16px; flex: none; margin-top: 2px; }
+.trail { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 1; overflow: visible; }
+.trail polyline { fill: none; stroke: #e11d48; stroke-width: calc(3px * var(--inv)); stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: calc(7px * var(--inv)) calc(5px * var(--inv)); opacity: 0.9; }
+.walker { position: absolute; width: 16px; height: 32px; pointer-events: none; z-index: 2; }
+.walker img { image-rendering: pixelated; }
 
 @media (max-width: 860px) {
   .hero { grid-template-columns: 1fr; }

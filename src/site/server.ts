@@ -19,6 +19,7 @@ import { buildMapViews, type MapSet } from "./map.js";
 import { parseTilePath, type TileSet } from "./tiles.js";
 import { commandsPage, homePage, itemPage, itemsPage, loginErrorPage, mapPage, movePage, movesPage, notFoundPage, pokedexPage, pokemonPage } from "./pages.js";
 import { parsePlayers, PlayerStore, type PlayerRecord } from "./players.js";
+import { travelInfo, TravelRequests } from "./travel.js";
 
 const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), "public");
 
@@ -92,6 +93,13 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
   const auth: AuthConfig | undefined = authConfig(env);
   const syncToken = env.SITE_SYNC_TOKEN;
   const players = new PlayerStore(options.playersFile);
+  const requests = new TravelRequests();
+  /** O token do bot (o mesmo do envio do progresso). */
+  const fromBot = (request: SiteRequest) => {
+    const given = Buffer.from(request.authorization?.replace(/^Bearer /, "") ?? "");
+    const expected = Buffer.from(syncToken ?? "");
+    return Boolean(syncToken) && given.length === expected.length && timingSafeEqual(given, expected);
+  };
   const pages = new Map<string, Reply>();
   const files = new Map<string, Promise<Reply | undefined>>();
   const personal = new Map<string, Promise<Buffer | undefined>>();
@@ -207,11 +215,20 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
     const [section, slug, extra] = parts;
     const user = readSession(auth, request.cookies);
 
+    if (request.method === "POST" && request.pathname === "/api/eu/viagem") {
+      if (!user) return json({ erro: "Entre com o Discord para viajar." }, 401);
+      const record = players.get(user.id);
+      if (!record) return json({ erro: "Você ainda não começou o jogo no Discord." }, 404);
+      const added = requests.add(user.id, request.body);
+      return "erro" in added ? json(added, 400) : json({ ok: true, pedido: added.pedido });
+    }
+    if (request.method === "POST" && request.pathname === "/api/bot/resultados") {
+      if (!fromBot(request)) return json({ erro: "sem permissão" }, 401);
+      return json({ ok: true, recebidos: requests.answer(request.body) });
+    }
     if (request.method === "POST") {
       if (request.pathname !== "/api/sincronizar") return json({ erro: "não encontrado" }, 404);
-      const given = Buffer.from(request.authorization?.replace(/^Bearer /, "") ?? "");
-      const expected = Buffer.from(syncToken ?? "");
-      if (!syncToken || given.length !== expected.length || !timingSafeEqual(given, expected)) return json({ erro: "sem permissão" }, 401);
+      if (!fromBot(request)) return json({ erro: "sem permissão" }, 401);
       try {
         return json({ ok: true, recebidos: players.put(parsePlayers(request.body)) });
       } catch (error) {
@@ -254,6 +271,17 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
       return json(personalMap(user, players.get(user.id)));
     }
     if (section === "api" && slug === "jogadores" && parts.length === 2) return json({ jogadores: playersOnMap(user) });
+    if (section === "api" && slug === "eu" && extra === "viagem" && parts.length === 3) {
+      if (!user) return json({ logado: false }, 401);
+      const record = players.get(user.id);
+      if (!record) return json({ logado: true, jogo: false });
+      const lugar = request.search.get("lugar") ?? undefined;
+      return json({ logado: true, jogo: true, ...travelInfo(catalog.world, maps, players, requests, record, { ...(lugar ? { lugar } : {}), leve: request.search.get("leve") === "1" }) });
+    }
+    if (section === "api" && slug === "bot" && extra === "pedidos" && parts.length === 3) {
+      if (!fromBot(request)) return json({ erro: "sem permissão" }, 401);
+      return json({ pedidos: requests.take() });
+    }
     if (section === "img" && slug === "personagem" && extra?.endsWith(".png") && parts.length === 3) {
       const body = await character(extra.slice(0, -4));
       return body ? { status: 200, type: "image/png", body, cache: ASSET_CACHE } : notFound();

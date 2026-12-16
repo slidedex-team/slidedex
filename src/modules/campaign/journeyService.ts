@@ -8,6 +8,7 @@ import { advanceJourney, canJourney, placeByKey, planJourney, predictJourney, ty
 import { currentMap, snapshot } from "./script.js";
 import { buildScreen, fieldAbilities, fieldParty, openSession, REPELS, resolveEmoji, saveFieldParty, saveSession, withCampaignLock, type Session } from "./service.js";
 import type { Arrival, CampaignState } from "./state.js";
+import type { SiteRequest } from "../site/SiteRequests.js";
 import { mapLabel } from "./world.js";
 
 /** Parada sem ninguém aparecer: um lembrete (uma vez) depois de 3 horas. */
@@ -287,12 +288,12 @@ async function wake(container: Container, userId: string): Promise<void> {
       await saveSession(session);
       return;
     }
-    await notify(client, session, journey.channelId, stopped);
+    await post(client, session, journey.channelId, stopped);
   }).catch((error: unknown) => container.logger?.warn("Falha ao andar a viagem de " + userId, error));
 }
 
-/** A tela da parada numa mensagem nova no canal, com a menção (o jogador recebe a notificação). */
-async function notify(client: Client, session: Session, channelId: string, stopped: { line: string; notice?: string }): Promise<void> {
+/** A tela do jogo numa mensagem nova no canal, com a linha do que houve (ping: a menção notifica o jogador). */
+async function post(client: Client, session: Session, channelId: string, stopped: { line: string; notice?: string }, ping = true): Promise<void> {
   const { container, userId } = session;
   const channel = await client.channels.fetch(channelId).catch(() => null);
   if (!channel?.isSendable()) {
@@ -301,7 +302,7 @@ async function notify(client: Client, session: Session, channelId: string, stopp
   }
   const screen = await buildScreen(session, stopped.notice ? { notice: stopped.notice } : {});
   const mention = new TextDisplayBuilder().setContent("<@" + userId + "> " + stopped.line);
-  const sent = await channel.send({ components: [mention, ...screen.components], files: screen.files, flags: screen.flags, allowedMentions: { users: [userId] } }).catch((error: unknown) => {
+  const sent = await channel.send({ components: [mention, ...screen.components], files: screen.files, flags: screen.flags, allowedMentions: { users: ping ? [userId] : [] } }).catch((error: unknown) => {
     container.logger?.warn("Não consegui avisar a parada da viagem", error);
     return undefined;
   });
@@ -328,6 +329,78 @@ async function remind(container: Container, userId: string): Promise<void> {
     row.state.journey = { ...journey, reminded: true };
     await container.campaigns.save(userId, row.state);
   }).catch((error: unknown) => container.logger?.warn("Falha no lembrete da viagem de " + userId, error));
+}
+
+const plain = (text: string) => text.replace(/\*\*/g, "").replace(/<a?:\w+:\d+>\s?/g, "");
+
+/**
+ * Pedido feito no site por quem entrou com o Discord: partir, continuar, usar Repel ou cancelar. A tela nova do jogo vai
+ * para o canal da última mensagem do .jogar (sem notificar: foi o próprio jogador que pediu).
+ */
+export async function siteJourney(container: Container, request: SiteRequest): Promise<{ erro?: string; aviso?: string }> {
+  const client = discord;
+  if (!client) return { erro: "O bot ainda está ligando. Tente de novo em instantes." };
+  const { userId } = request;
+  const prefix = container.config.discord.prefix;
+  return withCampaignLock(userId, async () => {
+    const row = await container.campaigns.get(userId);
+    if (!row) return { erro: "Você ainda não começou o jogo. Use " + prefix + "jogar no Discord." };
+    if (await container.battles.get(userId)) return { erro: "Você está numa batalha agora. Termine ela no Discord antes." };
+    const channel = row.channelId ? await client.channels.fetch(row.channelId).catch(() => null) : null;
+    if (!channel?.isSendable()) return { erro: "Abra o jogo com " + prefix + "jogar num canal do Discord antes: os avisos da viagem vão para lá." };
+    const guildId = "guildId" in channel && channel.guildId ? channel.guildId : null;
+    const guild = guildId ? (client.guilds.cache.get(guildId) ?? null) : null;
+    const user = await client.users.fetch(userId).catch(() => undefined);
+    const session = await openSession(container, userId, user?.username ?? "Treinador", guildId, guild);
+    if ("error" in session) return { erro: session.error };
+    const { state } = session;
+    markJourneySeen(state);
+    const stopped = await catchUpJourney(session);
+    if (stopped) {
+      await post(client, session, channel.id, stopped, false);
+      return { aviso: plain(stopped.line) };
+    }
+    const where = { channelId: channel.id, guildId };
+    const busy = state.battle || state.script || state.frames.length || state.travel ? "Termine o que está acontecendo no jogo do Discord antes." : undefined;
+    const moving = state.journey?.until !== undefined;
+    let error: string | undefined;
+    let line = "";
+    switch (request.acao) {
+      case "partir":
+        if (busy) return { erro: busy };
+        if (moving) return { erro: "Você já está viajando." };
+        error = await startJourney(session, request.lugar ?? "", where, request.item);
+        line = "🧭 Viagem até **" + (state.journey?.label ?? "") + "** começou pelo site.";
+        break;
+      case "continuar":
+      case "repel":
+        if (!state.journey) return { erro: "Você não está viajando." };
+        if (request.acao === "repel" && !request.item) return { erro: "Escolha o Repel." };
+        if (moving) {
+          if (request.acao === "continuar") return { erro: "A viagem já está andando." };
+          error = await journeyRepel(session, request.item!);
+          line = "🧴 Repel usado pelo site: vale até o fim da viagem até **" + state.journey.label + "**.";
+          break;
+        }
+        if (busy) return { erro: busy };
+        error = await continueJourney(session, where, request.item);
+        line = "🧭 A viagem até **" + state.journey.label + "** continuou pelo site.";
+        break;
+      case "cancelar": {
+        const label = state.journey?.label;
+        if (!label) return { erro: "Você não está viajando." };
+        cancelJourney(session);
+        line = "🧭 Viagem até **" + label + "** cancelada pelo site. Você ficou em **" + mapLabel(state.map) + "**.";
+        break;
+      }
+    }
+    if (error) {
+      await saveSession(session);
+      return { erro: plain(error) };
+    }
+    await post(client, session, channel.id, { line }, false);
+    return { aviso: plain(line) };
+  });
 }
 
 /** Depois do reinício: as viagens andando voltam a ter hora marcada, e as paradas sem resposta, o lembrete. */
