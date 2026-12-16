@@ -275,6 +275,11 @@ const MULTICHOICES: Record<string, string[]> = {
   MULTICHOICE_SEAGALLOP_V23: ["Vermilion", "Two Island", "Three Island", "Sair"],
   MULTICHOICE_SEAGALLOP_V13: ["Vermilion", "One Island", "Three Island", "Sair"],
   MULTICHOICE_SEAGALLOP_V12: ["Vermilion", "One Island", "Two Island", "Sair"],
+  // o porto de Vermilion com os bilhetes (MysticTicket e AuroraTicket) e a volta de Navel Rock e da Birth Island
+  MULTICHOICE_SEVII_NAVEL: ["Sevii Islands", "Navel Rock", "Sair"],
+  MULTICHOICE_SEVII_BIRTH: ["Sevii Islands", "Birth Island", "Sair"],
+  MULTICHOICE_SEVII_NAVEL_BIRTH: ["Sevii Islands", "Navel Rock", "Birth Island", "Sair"],
+  MULTICHOICE_SEAGALLOP_VERMILION: ["Vermilion", "Sair"],
   MULTICHOICE_ISLAND_23: ["Two Island", "Three Island", "Sair"],
   MULTICHOICE_ISLAND_13: ["One Island", "Three Island", "Sair"],
   MULTICHOICE_ISLAND_12: ["One Island", "Two Island", "Sair"],
@@ -365,6 +370,21 @@ const STD_STRINGS: Record<string, string> = {
   STDSTRING_VOLCANO_BADGE: "Volcano Badge",
   STDSTRING_EARTH_BADGE: "Earth Badge",
 };
+
+/** sDeoxysCoords (field_specials.c): onde o triângulo da Birth Island aparece a cada toque. */
+const DEOXYS_COORDS: [number, number][] = [[15, 12], [11, 14], [15, 8], [19, 14], [12, 11], [18, 11], [15, 14], [11, 14], [19, 14], [15, 15], [15, 10]];
+/** sDeoxysStepCaps: quantos passos o jogador pode dar até o próximo toque. */
+const DEOXYS_STEP_CAPS = [4, 8, 8, 8, 4, 4, 4, 6, 3, 3];
+
+/** MoveDeoxysObject: o triângulo (LOCALID_BIRTH_ISLAND_EXTERIOR_ROCK) vai para a posição da vez (SetObjEventTemplateCoords). */
+function moveDeoxysTriangle(host: ScriptHost, num: number): void {
+  const object = findObject(host, "LOCALID_BIRTH_ISLAND_EXTERIOR_ROCK");
+  const [x, y] = DEOXYS_COORDS[num]!;
+  if (!object) return;
+  const position = { x, y, facing: templateFacing(object) };
+  (host.state.objectPerm[host.state.map] ??= {})[object.id] = position;
+  setObjectPosition(host, object, position);
+}
 
 /** GetElevatorFloor: o andar (VAR_ELEVATOR_FLOOR) do mapa de onde o jogador entrou no elevador. */
 const ELEVATOR_FLOORS: Record<string, number> = {
@@ -567,6 +587,23 @@ export function snapshot(host: { world: World; state: CampaignState }, textValue
     ...(map && isDark(map, state) ? { dark: true } : {}),
   };
 }
+
+/**
+ * Versão de Switch do FireRed: depois do Hall of Fame, a MysticTicket e a AuroraTicket aparecem sozinhas na mochila
+ * (no GBA só vinham por Mystery Gift) e o Seagallop de Vermilion passa a ir a Navel Rock e à Birth Island.
+ */
+export async function giveEventTickets(host: ScriptHost): Promise<boolean> {
+  const { state } = host;
+  if (!state.flags.includes("FLAG_SYS_GAME_CLEAR") || state.flags.includes(EVENT_TICKETS_FLAG) || state.script) return false;
+  await host.addItem("ITEM_MYSTIC_TICKET", 1);
+  await host.addItem("ITEM_AURORA_TICKET", 1);
+  for (const flag of ["FLAG_ENABLE_SHIP_NAVEL_ROCK", "FLAG_ENABLE_SHIP_BIRTH_ISLAND", EVENT_TICKETS_FLAG]) setFlag(state, flag);
+  pushText(host, "A MysticTicket e a AuroraTicket foram guardadas no bolso de Itens-chave!");
+  pushText(host, "Mostre os bilhetes ao marinheiro do Seagallop no porto de Vermilion City.");
+  return true;
+}
+
+const EVENT_TICKETS_FLAG = "FLAG_SLIDEDEX_EVENT_TICKETS";
 
 function pushText(host: ScriptHost, raw: string): void {
   const formatted = formatText(host, raw);
@@ -1182,7 +1219,9 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
       const after = args[4] && args[4] !== "FALSE" ? args[4] : undefined;
       return pause(host, run, { kind: "battle", trainer: args[0]!, early: false, single: true, ...(after ? { after } : {}) });
     }
-    case "setwildbattle": {
+    case "setwildbattle":
+    // seteventmon (Deoxys, Lugia e Ho-Oh): o mesmo, com o Pokémon de evento que o StartLegendaryBattle usa
+    case "seteventmon": {
       // setwildbattle SPECIES, nível, item: a batalha começa no dowildbattle
       const species = value(host, args[0]);
       state.vars.SLIDEDEX_WILD_SPECIES = typeof species === "number" ? species : 0;
@@ -1462,6 +1501,31 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       return "next";
     case "GetBattleOutcome":
       result(Number(getVar(state, "SLIDEDEX_BATTLE_OUTCOME")) || 0);
+      return "next";
+    case "DoDeoxysTriangleInteraction": {
+      // field_specials.c (gSpecialVar_Result): o triângulo anda pela ilha; tocar nele em até sDeoxysStepCaps passos 10 vezes acorda o Deoxys
+      if (state.flags.includes("FLAG_SYS_DEOXYS_AWAKENED")) {
+        state.vars.VAR_RESULT = 3;
+        return "next";
+      }
+      const step = Number(getVar(state, "VAR_DEOXYS_INTERACTION_NUM"));
+      const walked = Number(getVar(state, "VAR_DEOXYS_INTERACTION_STEP_COUNTER"));
+      state.vars.VAR_DEOXYS_INTERACTION_STEP_COUNTER = 0;
+      if (step !== 0 && DEOXYS_STEP_CAPS[step - 1]! < walked) {
+        moveDeoxysTriangle(host, 0);
+        state.vars.VAR_DEOXYS_INTERACTION_NUM = 0;
+        state.vars.VAR_RESULT = 0;
+      } else if (step === 10) {
+        setFlag(state, "FLAG_SYS_DEOXYS_AWAKENED");
+        state.vars.VAR_RESULT = 2;
+      } else {
+        moveDeoxysTriangle(host, step + 1);
+        state.vars.VAR_DEOXYS_INTERACTION_NUM = step + 1;
+        state.vars.VAR_RESULT = 1;
+      }
+      return "next";
+    }
+    case "SetDeoxysTrianglePalette":
       return "next";
     case "StartLegendaryBattle":
     case "StartMarowakBattle": {

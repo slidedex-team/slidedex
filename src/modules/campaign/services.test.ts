@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { arrive, finishCredits, finishHallOfFame, mapEntry, resumeScript, routeTo, search, settle, walk, type Destination } from "./engine.js";
 import { lcgRng } from "../../domain/pokemon/rng.js";
-import { answerScript, startScript, type PartyMember, type ScriptHost } from "./script.js";
+import { answerScript, giveEventTickets, startScript, type PartyMember, type ScriptHost } from "./script.js";
 import { formatInches, monSize, monSizeHash } from "./sizeRecord.js";
 import { newGame } from "./state.js";
 import { loadWorld } from "./world.js";
@@ -554,4 +554,71 @@ test("National Dex: com menos de 60 capturados o Oak só dá a nota", async () =
   await startScript(host, "PalletTown_ProfessorOaksLab_EventScript_ProfOak", mapEntry);
   for (let i = 0; i < 80 && host.state.script; i++) await resumeScript(host);
   assert.ok(!host.state.flags.includes("FLAG_SYS_NATIONAL_DEX"));
+});
+
+test("Bilhetes da versão de Switch: depois do Hall of Fame vêm a MysticTicket e a AuroraTicket, e o Seagallop leva a Navel Rock e à Birth Island", async () => {
+  const { host } = serviceHost([]);
+  const bag = new Map<string, number>();
+  host.addItem = async (constant, quantity) => (bag.set(constant, (bag.get(constant) ?? 0) + quantity), true);
+  host.hasItem = async (constant) => (bag.get(constant) ?? 0) > 0;
+  assert.equal(await giveEventTickets(host), false, "antes do Hall of Fame não tem bilhete");
+  host.state.flags.push("FLAG_SYS_GAME_CLEAR");
+  assert.equal(await giveEventTickets(host), true);
+  assert.equal(await giveEventTickets(host), false, "só uma vez");
+  assert.deepEqual([...bag], [["ITEM_MYSTIC_TICKET", 1], ["ITEM_AURORA_TICKET", 1]]);
+  assert.match(host.state.frames.map((frame) => frame.text).join(" "), /MysticTicket e a AuroraTicket/);
+  host.state.frames = [];
+  host.state.vars.VAR_MAP_SCENE_ONE_ISLAND_POKEMON_CENTER_1F = 5;
+  await mapEntry.enterMap(host, "MAP_VERMILION_CITY", 23, 31, "down");
+  await settle(host);
+  await startScript(host, "VermilionCity_EventScript_ChooseSeagallopDestRainbowPass", mapEntry);
+  const pause = pauseOf(host);
+  assert.deepEqual(pause?.kind === "choice" ? pause.options : undefined, ["Sevii Islands", "Navel Rock", "Birth Island", "Sair"]);
+  await answerScript(host, 2, mapEntry);
+  await resumeScript(host);
+  assert.equal(host.state.map, "MAP_BIRTH_ISLAND_HARBOR");
+  assert.equal(host.state.script, undefined);
+});
+
+test("Birth Island: o triângulo anda a cada toque; com os passos certos 10 vezes o Deoxys acorda, e passos demais voltam ao começo", async () => {
+  const { host } = serviceHost([]);
+  host.speciesDex = (constant) => (constant === "SPECIES_DEOXYS" ? 386 : undefined);
+  await mapEntry.enterMap(host, "MAP_BIRTH_ISLAND_EXTERIOR", 15, 20, "up");
+  await settle(host);
+  const triangle = () => {
+    const live = host.state.session.objects.LOCALID_BIRTH_ISLAND_EXTERIOR_ROCK;
+    const perm = host.state.objectPerm.MAP_BIRTH_ISLAND_EXTERIOR?.LOCALID_BIRTH_ISLAND_EXTERIOR_ROCK;
+    assert.deepEqual(live, perm);
+    return perm ? [perm.x, perm.y] : undefined;
+  };
+  const touch = async (steps: number) => {
+    host.state.vars.VAR_DEOXYS_INTERACTION_STEP_COUNTER = steps;
+    await startScript(host, "BirthIsland_Exterior_EventScript_Triangle", mapEntry);
+    while (host.state.script) await resumeScript(host);
+  };
+  await touch(0);
+  assert.deepEqual(triangle(), [11, 14]);
+  assert.equal(host.state.vars.VAR_DEOXYS_INTERACTION_NUM, 1);
+  await touch(9);
+  assert.equal(host.state.vars.VAR_DEOXYS_INTERACTION_NUM, 0, "9 passos passam do limite de 4");
+  assert.deepEqual(triangle(), [15, 12]);
+  for (let count = 0; count < 10; count++) await touch(3);
+  assert.equal(host.state.vars.VAR_DEOXYS_INTERACTION_NUM, 10);
+  assert.deepEqual(triangle(), [15, 10]);
+  await startScript(host, "BirthIsland_Exterior_EventScript_Triangle", mapEntry);
+  for (let guard = 0; guard < 20 && host.state.script && pauseOf(host)?.kind !== "wild"; guard++) await resumeScript(host);
+  assert.ok(host.state.flags.includes("FLAG_SYS_DEOXYS_AWAKENED"));
+  assert.deepEqual(pauseOf(host) && { kind: pauseOf(host)!.kind, species: (pauseOf(host) as { species?: number }).species }, { kind: "wild", species: 386 });
+});
+
+test("Atividade: a insígnia nova e o Hall of Fame avisam o canal uma vez só", async () => {
+  const { host } = serviceHost([{ id: 1, dex: 6, level: 60, name: "Charizard" }]);
+  const events: unknown[] = [];
+  host.activity = (event) => events.push(event);
+  host.hallOfFameTeam = async () => ({ mons: [{ species: 6, nickname: "Charizard", level: 60, personality: 0, otId: 0, gender: "male" }] });
+  for (let round = 0; round < 2; round++) {
+    await startScript(host, "PewterCity_Gym_EventScript_DefeatedBrock", mapEntry);
+    for (let guard = 0; guard < 30 && host.state.script; guard++) await resumeScript(host);
+  }
+  assert.deepEqual(events, [{ kind: "badge", badge: 1 }]);
 });

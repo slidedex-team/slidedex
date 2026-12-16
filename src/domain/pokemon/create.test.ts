@@ -124,3 +124,7 @@ test("shiny: 'personality' segue IsShinyOtIdPersonality (ID ^ SID ^ metades da p
   assert.equal(createPokemon(data, { ...opts, otId: (0x0007 << 16) | match }, fixedRng(values)).shiny, true, "o SID entra na conta");
   assert.equal(createPokemon(data, { ...opts, otId: match ^ 8 }, fixedRng(values)).shiny, false);
 });
+
+test("o Deoxys do FireRed (Birth Island) nasce na forma Attack", () => {
+  assert.equal(createPokemon(data, { ...base, species: 386, level: 30, versionGroup: "firered-leafgreen" }, seededRng(6)).form, "attack");
+});

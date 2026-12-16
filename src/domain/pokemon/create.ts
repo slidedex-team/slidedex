@@ -47,7 +47,7 @@ export function createPokemon(data: PokemonDataSource, options: CreatePokemonOpt
   if (!learnset) throw new Error(`${species.displayName} não tem learnset em ${options.versionGroup}.`);
 
   const personality = rollPersonality(species.genderRate, options, rng);
-  const form = resolveForm(species, personality, options.form);
+  const form = resolveForm(species, personality, options.form, options.versionGroup);
   const shiny = typeof options.shiny === "boolean" ? options.shiny : options.shiny === "personality" ? isShiny(options.otId >>> 0, personality) : chance(rng, SHINY_ODDS, 0x10000);
   const ivs = options.fixedIv === undefined ? randomIvs(rng) : { hp: options.fixedIv, attack: options.fixedIv, defense: options.fixedIv, spAttack: options.fixedIv, spDefense: options.fixedIv, speed: options.fixedIv };
   const heldItem = options.heldItem === "wild" ? wildHeldItem(species, options.versionGroup, rng) : (options.heldItem ?? null);
@@ -126,13 +126,15 @@ export function wildHeldItem(species: SpeciesData, versionGroup: SpriteVersionGr
   return roll < WILD_ITEM_CHANCE_NOT_RARE ? items.common : items.rare;
 }
 
-export function defaultForm(species: SpeciesData): string {
-  return species.dex === SPECIES_DEOXYS ? "normal" : "default";
+/** O Deoxys do FireRed nasce na forma Attack (a da Birth Island); nos outros jogos fica a Normal. */
+export function defaultForm(species: SpeciesData, versionGroup?: SpriteVersionGroup): string {
+  if (species.dex !== SPECIES_DEOXYS) return "default";
+  return versionGroup === "firered-leafgreen" ? "attack" : "normal";
 }
 
-function resolveForm(species: SpeciesData, personality: number, requested: string | undefined): string {
+function resolveForm(species: SpeciesData, personality: number, requested: string | undefined, versionGroup?: SpriteVersionGroup): string {
   if (species.dex === SPECIES_UNOWN) return unownFormFromPersonality(personality);
-  const fallback = defaultForm(species);
+  const fallback = defaultForm(species, versionGroup);
   if (requested === undefined || requested === fallback) return fallback;
   if (species.forms.some((form) => form.key === requested)) return requested;
   throw new RangeError(`${species.displayName} não tem a forma "${requested}".`);

@@ -1270,6 +1270,11 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
         state.vars.VAR_RESORT_GOREGEOUS_STEP_COUNTER = 0;
       } else state.vars.VAR_RESORT_GOREGEOUS_STEP_COUNTER = waited;
     }
+    // IncrementBirthIslandRockStepCount: os passos desde o último toque no triângulo (volta a 0 depois de 99)
+    if (map.id === "MAP_BIRTH_ISLAND_EXTERIOR") {
+      const counted = Number(state.vars.VAR_DEOXYS_INTERACTION_STEP_COUNTER ?? 0) + delta;
+      state.vars.VAR_DEOXYS_INTERACTION_STEP_COUNTER = counted > 99 ? 0 : counted;
+    }
     const massage = Number(state.vars.VAR_MASSAGE_COOLDOWN_STEP_COUNTER ?? 500);
     if (massage < 500) state.vars.VAR_MASSAGE_COOLDOWN_STEP_COUNTER = Math.min(500, massage + delta);
     const facing: Facing = node.x > before.x ? "right" : node.x < before.x ? "left" : node.y > before.y ? "down" : "up";

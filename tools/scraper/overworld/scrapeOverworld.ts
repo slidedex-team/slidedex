@@ -7,11 +7,10 @@ import { AssetWriter } from "../battle/assetWriter.js";
 import { compileCampaignScripts, writeCampaignScripts } from "./scripts.js";
 import { decodeIndexedPng, parseJascPalette, sliceTiles, type Palette, type RgbaImage } from "../battle/gba.js";
 
-/** Seções de Kanto (as Sevii Islands ficam de fora por enquanto). */
-// Navel Rock e Birth Island só abrem com os bilhetes do Mystery Gift (eventos que não existem mais)
-const EVENT_ONLY_SECTIONS = /^MAPSEC_(NAVEL_ROCK|BIRTH_ISLAND)$/;
-
-/** Mapas da campanha: Kanto e as Sevii Islands (com o 2º andar dos Centros, o Cable Club), menos as salas de link, as casas sem uso e as ilhas de evento. */
+/**
+ * Mapas da campanha: Kanto, as Sevii Islands (com o 2º andar dos Centros, o Cable Club) e as ilhas dos bilhetes
+ * (Navel Rock e Birth Island, que a versão de Switch abre depois do Hall of Fame), menos as salas de link e as casas sem uso.
+ */
 export async function campaignMaps(source: DecompSource): Promise<string[]> {
   const groups = JSON.parse(await source.read("data/maps/map_groups.json")) as Record<string, string[]> & { group_order: string[] };
   const names: string[] = [];
@@ -21,8 +20,7 @@ export async function campaignMaps(source: DecompSource): Promise<string[]> {
       if (group === "gMapGroup_Link" && name !== "UnionRoom") continue;
       // SaffronCity_Connection: a Saffron murada que as rotas 5 a 8 mostram na divisa (só cenário)
       if (/Unused|SaffronCity_Connection/.test(name)) continue;
-      const json = JSON.parse(await source.read("data/maps/" + name + "/map.json")) as { region_map_section?: string };
-      if (!EVENT_ONLY_SECTIONS.test(json.region_map_section ?? "")) names.push(name);
+      names.push(name);
     }
   }
   return names;
@@ -43,6 +41,8 @@ const EXTRA_GRAPHICS = [
   "OBJ_EVENT_GFX_ROCK_SMASH_ROCK",
   // o Poké Dude da Teachy TV
   "OBJ_EVENT_GFX_TEACHY_TV_HOST",
+  // o Deoxys da Birth Island (OBJ_EVENT_GFX_VAR_0, que o script do mapa troca)
+  "OBJ_EVENT_GFX_DEOXYS_N",
 ];
 
 // include/fieldmap.h

@@ -32,7 +32,7 @@ import { mapEntry, menuRoutes, RIVAL_EMOJI, settle, travelMs, type Route } from 
 import { npcEmoji, placeEmoji, placeOf } from "./overworldEmojis.js";
 import { cameraFor, composeOverworld, onScreen, renderOverworld, shortLabel, type MapLabel } from "./render.js";
 import { isHmMove } from "../../domain/evolution/index.js";
-import { formatText, hasFlag, isDark, moveId, profileOf, SAFARI_FLAG, snapshot, type FieldParty, type ScriptHost } from "./script.js";
+import { formatText, giveEventTickets, hasFlag, isDark, moveId, profileOf, SAFARI_FLAG, snapshot, type FieldParty, type ScriptHost } from "./script.js";
 import { daycareIds, newGame, upgradeState, type CampaignState, type Facing, type FieldAbilities, type FieldMove, type SceneFrame, type ScriptPause } from "./state.js";
 import { FIELD_MOVE_BADGES, fieldActions, flyDestinations } from "./field.js";
 import { needsForget, relearnableMoves, tutorCheck } from "./tutor.js";
@@ -437,6 +437,7 @@ export async function openSession(container: Container, userId: string, playerNa
   state.frames ??= [];
   upgradeState(state);
   const host = makeHost(container, trainer, playerName, state, guildId);
+  await giveEventTickets(host);
   if (!row) {
     await mapEntry.enterMap(host, state.map, state.player.x, state.player.y, "up");
     await settle(host);
