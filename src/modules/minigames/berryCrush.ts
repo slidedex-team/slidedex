@@ -61,6 +61,13 @@ export const MAX_PLAYERS = 5;
 const SYNC_PRESS_BONUS = [0, 1, 2, 3, 5];
 /** sBigSparkleThresholds: apertos (sem bônus) por checagem para o brilho grande, de 2 a 5 jogadores. */
 const BIG_SPARKLE_THRESHOLDS = [5, 7, 9, 12];
+/** sSparkleThresholds: apertos na checagem para 1 a 4 de sparkleAmount (com o BUGFIX: no jogo só saem 0, 1 e 4). */
+const SPARKLE_THRESHOLDS = [
+  [2, 4, 6, 7],
+  [3, 5, 8, 11],
+  [3, 7, 11, 15],
+  [4, 8, 12, 17],
+];
 export const SYNC_MS = 250;
 export const SPARKLE_MS = 1500;
 /** MAX_TIME (10 * 60 * 60 quadros): passou disso, "Time's up". */
@@ -87,7 +94,9 @@ export interface CrushGame {
   /** totalAPresses, com os bônus */
   total: number;
   bucket: { index: number; pressers: number[]; presses: number };
-  sparkle: { window: number; counter: number; big: number; checks: number };
+  sparkle: { window: number; counter: number; big: number; checks: number; amount?: number; bigNow?: boolean };
+  /** O último intervalo fechado (os impactos na tela): quem apertou e quantos apertos. */
+  last?: { pressers: number[]; presses: number; at: number };
   endedAt?: number;
   timeUp?: boolean;
 }
@@ -117,7 +126,10 @@ export function newCrushGame(players: { userId: string; name: string; berry: str
 
 function closeSparkleWindow(game: CrushGame): void {
   const { sparkle } = game;
-  if (sparkle.counter > BIG_SPARKLE_THRESHOLDS[game.players.length - 2]!) sparkle.big++;
+  const big = sparkle.counter > BIG_SPARKLE_THRESHOLDS[game.players.length - 2]!;
+  if (big) sparkle.big++;
+  sparkle.amount = SPARKLE_THRESHOLDS[game.players.length - 2]!.filter((threshold) => sparkle.counter >= threshold).length;
+  sparkle.bigNow = big;
   sparkle.checks++;
   sparkle.counter = 0;
   sparkle.window++;
@@ -133,6 +145,7 @@ function flush(game: CrushGame): void {
   if (together > 1) for (const index of bucket.pressers) game.players[index]!.synced++;
   game.sparkle.counter += bucket.presses;
   game.total += bucket.presses + SYNC_PRESS_BONUS[together - 1]!;
+  game.last = { pressers: [...bucket.pressers], presses: bucket.presses, at: game.startedAt + (bucket.index + 1) * SYNC_MS };
   game.bucket = { index: bucket.index, pressers: [], presses: 0 };
   if (game.total >= game.target) finish(game, game.startedAt + (bucket.index + 1) * SYNC_MS);
 }

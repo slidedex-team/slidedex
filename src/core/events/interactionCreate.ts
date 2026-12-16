@@ -18,7 +18,7 @@ export default defineEvent({
       ? () => undefined
       : autoAcknowledge(interaction, () => client.container.logger.warn(`Botão ${prefix} demorou mais de 2 s para responder; resposta reservada automaticamente`));
     // tela com imagem: se a próxima demorar, a imagem atual escurece com a ampulheta
-    const busy = interaction.isModalSubmit() ? undefined : trackBusy(interaction, undefined, undefined, (error) => client.container.logger.warn(`Ampulheta do botão ${prefix} falhou`, error));
+    const busy = interaction.isModalSubmit() || handler.busy === false ? undefined : trackBusy(interaction, undefined, undefined, (error) => client.container.logger.warn(`Ampulheta do botão ${prefix} falhou`, error));
     // clicou: a tela da mensagem avança e o que estava agendado para a tela anterior (troca do GIF) não acontece mais
     const messageId = interaction.isModalSubmit() ? undefined : interaction.message.id;
     const undoBump = messageId ? bumpScreen(messageId) : undefined;

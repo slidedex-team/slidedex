@@ -3,7 +3,8 @@ import { test } from "node:test";
 import * as crush from "./berryCrush.js";
 import * as jump from "./pokemonJump.js";
 import * as dodrio from "./dodrio.js";
-import { applyResults, choose, createRoom, joinOptions, press, roomCard, sceneOf, startIfReady, tickRoom, type MinigameRoom } from "./MinigameService.js";
+import { applyResults, choose, createRoom, crushSceneOf, joinOptions, press, roomCard, sceneOf, startIfReady, tickRoom, type MinigameRoom } from "./MinigameService.js";
+import { renderBerryCrush } from "../minigame-render/berryCrush.js";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { paths } from "../../shared/paths.js";
@@ -57,6 +58,31 @@ test("Berry Crush: passou do MAX_TIME, o tempo acaba e não sai pó", () => {
   crush.tickCrush(game, crush.MAX_TIME_MS);
   assert.equal(game.timeUp, true);
   assert.equal(crush.crushResults(game).powder, 0);
+});
+
+test("Berry Crush: a tela do GBA mostra o esmagador descendo, os impactos de quem apertou, o pó e o cronômetro", async () => {
+  const game = crush.newCrushGame([{ userId: "a", name: "Ash", berry: "oran-berry" }, { userId: "b", name: "Misty", berry: "oran-berry" }, { userId: "c", name: "Brock", berry: "oran-berry" }], 0);
+  const room = { id: "r", kind: "berry-crush", guildId: "g", channelId: "c", players: [], status: "playing", createdAt: 0, crush: game, dirty: false, urgent: false, lastEdit: 0 } as unknown as MinigameRoom;
+  const start = crushSceneOf(room, 100)!;
+  assert.deepEqual([start.depth, start.pressed, start.sparkle, start.elapsedMs], [0, [], undefined, 100]);
+  crush.pressCrush(game, 0, 10);
+  crush.pressCrush(game, 2, 20);
+  crush.tickCrush(game, crush.SYNC_MS);
+  const hit = crushSceneOf(room, crush.SYNC_MS + 100)!;
+  assert.deepEqual(hit.pressed, [0, 2]);
+  assert.equal(hit.synced, true, "dois juntos: o impacto grande");
+  assert.equal(hit.sparkle, 0);
+  assert.equal(hit.depth, crush.crushDepth(game));
+  assert.deepEqual(crushSceneOf(room, crush.SYNC_MS + 5000)!.pressed, [], "o impacto some depois de um tempo");
+  room.status = "over";
+  game.endedAt = 30_000;
+  const over = crushSceneOf(room, 99_999)!;
+  assert.deepEqual([over.depth, over.pressed, over.elapsedMs], [crush.MAX_DEPTH, [], 30_000]);
+  assert.equal(crushSceneOf({ ...room, crush: undefined } as MinigameRoom), undefined);
+  if (existsSync(path.join(paths.assets, "berry-crush", "bg.png"))) {
+    const png = await renderBerryCrush(hit);
+    assert.equal(png.subarray(1, 4).toString(), "PNG");
+  }
 });
 
 test("Pokémon Jump: pular dentro da janela vale 10 + bônus de quem pula junto; cedo ou tarde tropeça", () => {

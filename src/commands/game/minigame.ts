@@ -78,6 +78,7 @@ export async function resumeMinigameRooms(client: Client, container: Container):
 
 export const minigameButton = defineButton({
   prefix: "mg",
+  busy: false,
   async execute(interaction, [id, verb, ...args], container) {
     const room = id ? getRoom(id) : undefined;
     if (!room || room.status === "closed" || room.status === "over") {

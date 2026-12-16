@@ -9,6 +9,8 @@ export interface ButtonHandler {
   execute(interaction: ComponentInteraction, args: string[], container: Container): Promise<void>;
   /** Envio de um modal aberto por este handler (mesmo prefixo no customId). */
   modal?(interaction: ModalSubmitInteraction, args: string[], container: Container): Promise<void>;
+  /** false: tela em tempo real (minijogos) que se atualiza sozinha, sem a ampulheta nem o download da imagem a cada clique. */
+  busy?: false;
 }
 
 export function defineButton(handler: ButtonHandler): ButtonHandler {

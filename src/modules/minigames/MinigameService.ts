@@ -8,6 +8,7 @@ import { giveBerryPowder, berryPowderOf } from "../campaign/script.js";
 import { pokemonName } from "../pokemon/presentPokemon.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
 import { renderPokemonJump, VINE_HIGHEST, VINE_LOWEST, type JumpScreen } from "../minigame-render/pokemonJump.js";
+import { renderBerryCrush, type CrushScreen } from "../minigame-render/berryCrush.js";
 import * as crush from "./berryCrush.js";
 import * as jump from "./pokemonJump.js";
 import * as dodrio from "./dodrio.js";
@@ -412,7 +413,25 @@ export async function applyResults(container: Container, room: MinigameRoom, ran
 const BERRY_ICONS = ["🔵", "🟢", "🟡"];
 const NUMBERS = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"];
 
-/** A tela do GBA do jogo em andamento (por enquanto, o Pokémon Jump). */
+/** Quanto tempo os impactos e o pó do último aperto ficam na tela do Berry Crush. */
+const CRUSH_EFFECT_MS = 1500;
+
+/** A tela do GBA do Berry Crush em andamento: o esmagador descendo, quem apertou, o pó e o cronômetro. */
+export function crushSceneOf(room: MinigameRoom, now = Date.now()): CrushScreen | undefined {
+  const game = room.crush;
+  if (!game || (room.status !== "playing" && room.status !== "over")) return undefined;
+  const last = room.status === "playing" && game.last && now - game.last.at < CRUSH_EFFECT_MS ? game.last : undefined;
+  return {
+    players: game.players.map((player) => ({ name: player.name })),
+    depth: crush.crushDepth(game),
+    pressed: last?.pressers ?? [],
+    synced: (last?.pressers.length ?? 0) > 1,
+    ...(last ? { sparkle: game.sparkle.amount ?? 0, bigSparkle: Boolean(game.sparkle.bigNow) } : {}),
+    elapsedMs: Math.max(0, (game.endedAt ?? now) - game.startedAt),
+  };
+}
+
+/** A tela do GBA do Pokémon Jump em andamento. */
 export function sceneOf(room: MinigameRoom, now = Date.now()): JumpScreen | undefined {
   const game = room.jump;
   if (!game || (room.status !== "playing" && room.status !== "over")) return undefined;
@@ -434,12 +453,13 @@ export function sceneOf(room: MinigameRoom, now = Date.now()): JumpScreen | unde
   };
 }
 
-/** A mensagem da sala com a imagem do jogo, quando ele tem tela. */
+/** A mensagem da sala com a imagem do jogo (Pokémon Jump e Berry Crush). */
 export async function roomMessage(container: Container, room: MinigameRoom, now = Date.now()): Promise<V2Payload> {
-  const scene = sceneOf(room, now);
-  if (!scene) return roomCard(container, room, now);
-  const image = attachment(await renderPokemonJump(scene), "pokemon-jump.png");
-  return roomCard(container, room, now, image);
+  const jumpScene = sceneOf(room, now);
+  if (jumpScene) return roomCard(container, room, now, attachment(await renderPokemonJump(jumpScene), "pokemon-jump.png"));
+  const crushScene = crushSceneOf(room, now);
+  if (crushScene) return roomCard(container, room, now, attachment(await renderBerryCrush(crushScene), "berry-crush.png"));
+  return roomCard(container, room, now);
 }
 
 export function roomCard(container: Container, room: MinigameRoom, now = Date.now(), scene?: ReturnType<typeof attachment>): V2Payload {
@@ -454,7 +474,7 @@ export function roomCard(container: Container, room: MinigameRoom, now = Date.no
     card.addTextDisplayComponents(text(playerLine(container, room), "", "## " + ["", "1…", "2…", "3…"][Math.min(3, left)]));
     return v2(card);
   }
-  if (room.crush) crushCard(container, room, room.crush, card, now);
+  if (room.crush) crushCard(container, room, room.crush, card, now, scene);
   else if (room.jump) jumpCard(container, room, room.jump, card, scene);
   else if (room.dodrio) dodrioCard(room, room.dodrio, card);
   if (room.status === "over") {
@@ -496,8 +516,15 @@ function bar(value: number, max: number, size = 16): string {
   return "▰".repeat(filled) + "▱".repeat(size - filled);
 }
 
-function crushCard(container: Container, room: MinigameRoom, game: crush.CrushGame, card: ContainerBuilder, now: number): void {
+function crushCard(container: Container, room: MinigameRoom, game: crush.CrushGame, card: ContainerBuilder, now: number, scene?: ReturnType<typeof attachment>): void {
   const elapsed = (game.endedAt ?? now) - game.startedAt;
+  if (scene) {
+    // a tela do GBA mostra o esmagador, o pó e o cronômetro; embaixo, a Berry e os apertos de cada um
+    const players = game.players.map((player) => container.emojis.item(player.berry) + " " + player.name + " **" + player.presses + "**").join(" · ");
+    card.addMediaGalleryComponents(gallery({ url: scene.url, description: "Berry Crush" })).addTextDisplayComponents(text("-# " + players));
+    if (room.status === "playing") card.addActionRowComponents(row(button(room.id, "Esmagar!", ["crush"], ButtonStyle.Primary, "💥")));
+    return;
+  }
   card.addTextDisplayComponents(
     text(
       game.players.map((player) => container.emojis.item(player.berry) + " " + player.name + " **" + player.presses + "**").join(" · "),
