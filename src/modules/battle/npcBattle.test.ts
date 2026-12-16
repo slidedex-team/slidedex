@@ -206,12 +206,12 @@ test("canal de atividade: perder para o Brock vira uma linha; vencer treinador c
   const [brock] = await findTrainers("firered-leafgreen", "TRAINER_LEADER_BROCK");
   await startNpcBattle(container, { userId: "u1", playerName: "Ash", guildId: "g", channelId: "c", versionGroup: "firered-leafgreen", trainer: brock! });
   await play(container);
-  assert.deepEqual(events, [{ kind: "trainer-battle", userId: "u1", trainer: "Líder Brock", victory: false }]);
-  events.length = 0;
+  assert.deepEqual(events, [{ kind: "trainer-battle", userId: "u1", trainer: "Líder Brock", victory: false, emoji: "npc_brock" }]);
+  const later: unknown[] = [];
   const { container: strong } = await setup(9, 50);
-  Object.assign(strong, { activity: (event: unknown) => events.push(event) });
+  Object.assign(strong, { activity: (event: unknown) => later.push(event) });
   const [youngster] = await findTrainers("firered-leafgreen", "TRAINER_YOUNGSTER_BEN");
   await startNpcBattle(strong, { userId: "u1", playerName: "Ash", guildId: "g", channelId: "c", versionGroup: "firered-leafgreen", trainer: youngster! });
   await play(strong);
-  assert.deepEqual(events, []);
+  assert.deepEqual(later, []);
 });

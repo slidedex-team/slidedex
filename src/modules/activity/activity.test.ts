@@ -28,6 +28,17 @@ test("atividade: evolução, ovo, insígnia, Hall of Fame, troca e minijogo", as
   assert.equal(await line({ kind: "registered", userId: "2", female: true }), "🆕 **misty** começou a jornada em Pallet Town como menina.");
 });
 
+test("atividade: o sprite do treinador, do líder, do jogador e do Centro Pokémon como emoji", async () => {
+  const ui: Record<string, string> = { npc_misty: "<:npc_misty:2>", npc_brock: "<:npc_brock:3>", npc_green_normal: "<:npc_green_normal:4>", place_pokecenter: "<:place_pokecenter:5>" };
+  const withUi = { gameData, emojis: { pokemon: (species: number) => "<:p" + species + ":1>", item: (name: string) => (name === "bicycle" ? "<:bicycle:6>" : ""), ui: (name: string) => ui[name] ?? "" } } as never;
+  const text = (event: Activity) => describeActivity(withUi, event, names);
+  assert.equal(await text({ kind: "trainer-battle", userId: "1", trainer: "Líder Brock", victory: false, emoji: "npc_brock" }), "💀 **ash** perdeu para <:npc_brock:3> **Líder Brock**.");
+  assert.equal(await text({ kind: "badge", userId: "1", badge: 2 }), "🏅 **ash** venceu <:npc_misty:2> Misty e ganhou a **Cascade Badge** (2ª insígnia).");
+  assert.equal(await text({ kind: "registered", userId: "2", female: true }), "🆕 **misty** começou a jornada em Pallet Town como <:npc_green_normal:4> menina.");
+  assert.match(await text({ kind: "blackout", userId: "2", foe: mon(74) }), /correu para o <:place_pokecenter:5> Centro Pokémon\.$/);
+  assert.equal(await text({ kind: "key-item", userId: "1", item: "bicycle" }), "🔑 **ash** recebeu <:bicycle:6> **Bicycle**.");
+});
+
 test("atividade: batalhas contra treinador, derrota no mato, shiny e lendário, batalha entre jogadores e item-chave", async () => {
   assert.equal(await line({ kind: "trainer-battle", userId: "1", trainer: "Elite Four Lorelei", victory: true }), "⚔️ **ash** venceu **Elite Four Lorelei**!");
   assert.equal(await line({ kind: "trainer-battle", userId: "1", trainer: "Líder Brock", victory: false }), "💀 **ash** perdeu para **Líder Brock**.");

@@ -585,7 +585,7 @@ export async function finalizeNpc(container: Container, row: BattleRow, battle: 
   }
   await container.battles.delete(row.userId);
   if (result && !result.drew && (!result.victory || NOTABLE_TRAINER.test(meta.trainerId))) {
-    container.activity?.({ kind: "trainer-battle", userId: row.userId, trainer: meta.name, victory: result.victory, ...(meta.tower ? { tower: true } : {}) });
+    container.activity?.({ kind: "trainer-battle", userId: row.userId, trainer: meta.name, victory: result.victory, ...(meta.tower ? { tower: true } : {}), ...(trainerEmojiName(meta.pic) ? { emoji: trainerEmojiName(meta.pic)! } : {}) });
   }
   // B_OUTCOME_WON (1), B_OUTCOME_LOST (2) ou B_OUTCOME_DREW (3): o script da Trainer Tower decide pelo resultado
   const outcome = result?.victory ? 1 : result?.drew ? 3 : 2;

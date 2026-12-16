@@ -14,7 +14,7 @@ export type Activity =
   | { kind: "traded"; a: { userId: string; pokemon: PokemonInstance }; b: { userId: string; pokemon: PokemonInstance } }
   | { kind: "minigame"; game: string; userIds: string[]; summary: string[] }
   /** Batalha contra treinador do jogo: as vitórias contra o rival, a Elite Four, o Campeão e a Team Rocket, e toda derrota. */
-  | { kind: "trainer-battle"; userId: string; trainer: string; victory: boolean; tower?: boolean }
+  | { kind: "trainer-battle"; userId: string; trainer: string; victory: boolean; tower?: boolean; /** app emoji do sprite do treinador (npc_*) */ emoji?: string }
   /** Apagou numa batalha contra Pokémon selvagem. */
   | { kind: "blackout"; userId: string; foe: PokemonInstance }
   /** Shiny ou lendário selvagem: quando aparece e como acabou se não foi capturado. */
@@ -36,17 +36,24 @@ export function isRareWild(pokemon: Pick<PokemonInstance, "species" | "shiny">):
 const LEGENDARIES = new Set([144, 145, 146, 150, 151, 243, 244, 245, 249, 250, 251, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386]);
 
 const BADGES = [
-  ["Boulder Badge", "Brock"],
-  ["Cascade Badge", "Misty"],
-  ["Thunder Badge", "Lt. Surge"],
-  ["Rainbow Badge", "Erika"],
-  ["Soul Badge", "Koga"],
-  ["Marsh Badge", "Sabrina"],
-  ["Volcano Badge", "Blaine"],
-  ["Earth Badge", "Giovanni"],
+  ["Boulder Badge", "Brock", "npc_brock"],
+  ["Cascade Badge", "Misty", "npc_misty"],
+  ["Thunder Badge", "Lt. Surge", "npc_lt_surge"],
+  ["Rainbow Badge", "Erika", "npc_erika"],
+  ["Soul Badge", "Koga", "npc_koga"],
+  ["Marsh Badge", "Sabrina", "npc_sabrina"],
+  ["Volcano Badge", "Blaine", "npc_blaine"],
+  ["Earth Badge", "Giovanni", "npc_giovanni"],
 ] as const;
 
 type Deps = Pick<Container, "gameData" | "emojis">;
+
+/** O emoji do sprite (npc_*, place_*) antes do texto, quando o app tem. */
+function withUi(deps: Deps, emoji: string | undefined, label: string): string {
+  return ((emoji ? (deps.emojis.ui?.(emoji, "") ?? "") : "") + " " + label).trim();
+}
+
+const POKEMON_CENTER = (deps: Deps) => withUi(deps, "place_pokecenter", "Centro Pokémon");
 
 function wild(deps: Deps, pokemon: PokemonInstance): string {
   const legendary = LEGENDARIES.has(pokemon.species);
@@ -73,7 +80,7 @@ export async function describeActivity(deps: Deps, event: Activity, name: (userI
   const who = async (userId: string) => "**" + (await name(userId)) + "**";
   switch (event.kind) {
     case "registered":
-      return "🆕 " + (await who(event.userId)) + " começou a jornada em Pallet Town como " + (event.female ? "menina" : "menino") + ".";
+      return "🆕 " + (await who(event.userId)) + " começou a jornada em Pallet Town como " + withUi(deps, event.female ? "npc_green_normal" : "npc_red_normal", event.female ? "menina" : "menino") + ".";
     case "caught": {
       const legendary = LEGENDARIES.has(event.pokemon.species);
       const icon = event.pokemon.shiny ? "✨" : legendary ? "🌟" : "🔴";
@@ -87,8 +94,8 @@ export async function describeActivity(deps: Deps, event: Activity, name: (userI
     case "evolved":
       return "🎉 O " + mon(deps, event.from, false) + " de " + (await who(event.userId)) + " evoluiu para " + monMention(deps as Container, event.to.species, speciesName(deps, event.to.species)) + "!";
     case "badge": {
-      const [badge, leader] = BADGES[event.badge - 1] ?? ["insígnia " + event.badge, "o líder"];
-      return "🏅 " + (await who(event.userId)) + " venceu " + leader + " e ganhou a **" + badge + "** (" + event.badge + "ª insígnia).";
+      const [badge, leader, emoji] = BADGES[event.badge - 1] ?? ["insígnia " + event.badge, "o líder", undefined];
+      return "🏅 " + (await who(event.userId)) + " venceu " + withUi(deps, emoji, leader) + " e ganhou a **" + badge + "** (" + event.badge + "ª insígnia).";
     }
     case "hall-of-fame": {
       const team = event.species.map((species) => monMention(deps as Container, species, speciesName(deps, species))).join(", ");
@@ -103,10 +110,11 @@ export async function describeActivity(deps: Deps, event: Activity, name: (userI
     }
     case "trainer-battle": {
       const place = event.tower ? " na Trainer Tower" : "";
-      return event.victory ? "⚔️ " + (await who(event.userId)) + " venceu **" + event.trainer + "**" + place + "!" : "💀 " + (await who(event.userId)) + " perdeu para **" + event.trainer + "**" + place + ".";
+      const trainer = withUi(deps, event.emoji, "**" + event.trainer + "**");
+      return event.victory ? "⚔️ " + (await who(event.userId)) + " venceu " + trainer + place + "!" : "💀 " + (await who(event.userId)) + " perdeu para " + trainer + place + ".";
     }
     case "blackout":
-      return "💀 " + (await who(event.userId)) + " ficou sem Pokémon de pé contra " + mon(deps, event.foe) + " selvagem" + where(event.foe) + " e correu para o Centro Pokémon.";
+      return "💀 " + (await who(event.userId)) + " ficou sem Pokémon de pé contra " + mon(deps, event.foe) + " selvagem" + where(event.foe) + " e correu para o " + POKEMON_CENTER(deps) + ".";
     case "rare-wild": {
       const icon = event.pokemon.shiny ? "✨" : "🌟";
       const player = await who(event.userId);
