@@ -5,7 +5,8 @@ import { customId, defineButton, type ComponentInteraction } from "../../core/in
 import { busyOf } from "../../core/interactions/busy.js";
 import { createPokemon, wildHeldItem } from "../../domain/pokemon/create.js";
 import { roamerAfterBattle } from "../../modules/campaign/roamer.js";
-import { battleCard, cardOptions, currentBattleView, expireIfIdle, scheduleStillSwap, startBattle } from "../../modules/battle/BattleService.js";
+import { battleAction, battleCard, cardOptions, currentBattleView, expireIfIdle, scheduleStillSwap, startBattle, withBattleLock } from "../../modules/battle/BattleService.js";
+import { monMention } from "../../modules/pokemon/monEmoji.js";
 import { startEReaderBattle, startNpcBattle, startTowerBattle, trainerCatalog } from "../../modules/battle/npcBattle.js";
 import { openTradeInvite } from "../trade/trade.js";
 import { openMinigameRoom } from "./minigame.js";
@@ -105,6 +106,8 @@ async function finishTravel(session: Session): Promise<{ encounter?: { species: 
   const travel = session.state.travel;
   if (!travel) return {};
   session.state.travel = undefined;
+  // o selvagem da parada da viagem: quando a batalha acabar, a viagem continua sozinha
+  if (travel.hold && travel.arrival.kind === "encounter" && session.state.journey) session.state.journey.resume = true;
   const result = await arrive(session.host, travel.arrival);
   // a rodada no mato acabou sem nada: os passos andados (com Repel, só passa quem tem nível para isso)
   const quiet = travel.search && travel.arrival.kind === "none" && !result.encounter;
@@ -411,7 +414,7 @@ async function travelingAction(session: Session, interaction: ComponentInteracti
   return present(session, interaction, moving ? { notice: "🧭 Você está viajando. Para andar por conta própria, cancele a viagem." } : {});
 }
 
-async function handleAfterBattle(session: Session, interaction: ComponentInteraction): Promise<void> {
+async function handleAfterBattle(session: Session, interaction: ComponentInteraction, before?: string): Promise<void> {
   const { state, container, userId } = session;
   await expireIfIdle(container, userId);
   if (await container.battles.get(userId)) {
@@ -421,12 +424,54 @@ async function handleAfterBattle(session: Session, interaction: ComponentInterac
   // TryEvolvePokemon: quem subiu de nível numa vitória evolui antes de voltar para o mapa
   const evolution = await nextBattleEvolution(container, userId, currentHour());
   if (evolution) {
-    await interaction.deferUpdate();
+    if (!interaction.deferred && !interaction.replied) await interaction.deferUpdate();
     await interaction.editReply({ ...(await startBattleEvolution(container, userId, evolution.owned, evolution.evolution)), attachments: [] });
     return;
   }
   await settleBattle(session);
-  await present(session, interaction);
+  const resumed = await resumeJourney(session, interaction);
+  const notice = [before, resumed].filter(Boolean).join("\n");
+  await present(session, interaction, notice ? { notice } : {});
+}
+
+/**
+ * Depois da batalha contra o selvagem da parada, a viagem continua sozinha (se nada mais estiver acontecendo: apelido,
+ * cena, desmaio). Devolve o aviso.
+ */
+async function resumeJourney(session: Session, interaction: ComponentInteraction): Promise<string | undefined> {
+  const { state } = session;
+  const journey = state.journey;
+  if (!journey?.resume) return undefined;
+  delete journey.resume;
+  if (journey.until !== undefined || state.script || state.frames.length || state.travel || state.battle) return undefined;
+  const error = await continueJourney(session, { channelId: interaction.channelId, guildId: interaction.guildId });
+  return error ? "⚠️ " + error : "🧭 A viagem até **" + journey.label + "** continuou sozinha. Para ficar aqui, é só cancelar.";
+}
+
+/**
+ * Fugir direto da parada: a batalha começa e a fuga é tentada na hora, com a chance do jogo. Deu certo, a viagem segue
+ * sem passar pela tela da batalha; não deu, a batalha aparece com o que o selvagem fez.
+ */
+async function quickFlee(session: Session, interaction: ComponentInteraction): Promise<void> {
+  const { container, userId } = session;
+  if (!interaction.deferred && !interaction.replied) await interaction.deferUpdate();
+  void busyOf(interaction)?.now();
+  const arrived = await finishTravel(session);
+  if (!arrived.encounter || !(await startWild(session, interaction, arrived.encounter, async () => undefined))) return present(session, interaction, arrived.notice ? { notice: arrived.notice } : {});
+  const payload = await withBattleLock(userId, () => battleAction(container, userId, { kind: "run" }));
+  const row = await container.battles.get(userId);
+  if (row && payload) {
+    const sent = await interaction.editReply({ ...payload, attachments: [] });
+    await container.battles.save({ ...row, messageId: sent.id });
+    scheduleStillSwap(userId, payload, (still) => interaction.editReply(still));
+    return;
+  }
+  // a batalha acabou (fugiu, ou o selvagem derrubou a equipe): volta como no Continuar do fim da batalha
+  const fresh = await openSession(container, userId, interaction.user.username, interaction.guildId, interaction.guild);
+  if ("error" in fresh) return;
+  const name = container.gameData.species(arrived.encounter.species)?.displayName ?? "Pokémon";
+  const fled = fresh.state.battleResult?.outcome === 4;
+  return handleAfterBattle(fresh, interaction, fled ? "🏃 Fugiu do " + monMention(container, arrived.encounter.species, name) + " selvagem sem problemas!" : undefined);
 }
 
 /** Fim da batalha: desmaio, o script do treinador continua e o Pokémon capturado pode ganhar apelido (como no jogo). */
@@ -485,6 +530,7 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         await interaction.reply(ephemeral(errorNotice("Você ainda está andando. Espere chegar!")));
         return;
       }
+      if (action === "hflee" && state.travel.hold && state.travel.arrival.kind === "encounter" && state.journey) return quickFlee(session, interaction);
       const arrived = await finishTravel(session);
       if (arrived.encounter) {
         await interaction.deferUpdate();

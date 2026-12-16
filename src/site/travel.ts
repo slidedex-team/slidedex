@@ -67,6 +67,7 @@ export function travelInfo(world: World, maps: MapSet, players: PlayerStore, req
           ...(journey.until !== undefined ? { ate: journey.until } : {}),
           ...(journey.eta !== undefined ? { chegada: journey.eta } : {}),
           passos: journey.steps,
+          ...(journey.total ? { total: journey.total } : {}),
           ...(journey.chat ? { conversa: journey.chat } : {}),
           ...(journey.repel ? { repel: journey.repel } : {}),
           ...(caminho ? { caminho } : {}),

@@ -781,6 +781,10 @@
     if (trip && trip.andando) {
       parts.push(el("p", {}, "Viajando até ", el("strong", {}, trip.destino), "."));
       parts.push(el("p", { class: "muted", id: "travel-eta" }, trip.chegada ? "Chegada prevista às " + clockAt(trip.chegada) + " (em " + duration(Math.max(0, trip.chegada - Date.now())) + "), se nada aparecer no caminho." : "Chegando…"));
+      if (trip.total) {
+        const share = Math.min(100, Math.floor((trip.passos / trip.total) * 100));
+        parts.push(el("div", { class: "travel-progress", role: "progressbar", "aria-valuenow": String(share), "aria-valuemin": "0", "aria-valuemax": "100" }, el("span", { style: "width:" + share + "%" })), el("p", { class: "muted small" }, share + "% do caminho"));
+      }
       parts.push(el("p", { class: "muted small" }, (trip.passos ? trip.passos.toLocaleString("pt-BR") + " passos andados até agora. " : "") + repelLine(travel)));
       parts.push(el("p", { class: "travel-note" }, icon("message-square-quote"), el("span", {}, (trip.conversa ? "A conversa já adiantou " + duration(trip.conversa) + " desta viagem. " : "") + "Cada mensagem sua no chat do Discord adianta a viagem em 1 min, e responder ou mencionar alguém vale 2 min (uma a cada 30 s).")));
       parts.push(el("div", { class: "travel-actions" }, el("button", { type: "button", class: "btn", onclick: () => send("cancelar") }, icon("x"), el("span", {}, "Cancelar viagem")), repelPicker("Usar Repel…", { acao: "repel" })));

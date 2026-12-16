@@ -402,6 +402,8 @@ table.list a { font-weight: 650; }
 .panel .travel-note { display: flex; gap: 8px; align-items: flex-start; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 0.9rem; }
 .panel .travel-note.bad { background: var(--red-soft); border-color: var(--red); }
 .panel .travel-note .i { width: 16px; height: 16px; flex: none; margin-top: 2px; }
+.panel .travel-progress { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 6px 0 2px; }
+.panel .travel-progress span { display: block; height: 100%; background: var(--red); border-radius: inherit; transition: width 0.6s ease; }
 .trail { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 1; overflow: visible; }
 .trail polyline { fill: none; stroke: #e11d48; stroke-width: calc(3px * var(--inv)); stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: calc(7px * var(--inv)) calc(5px * var(--inv)); opacity: 0.9; }
 .walker { position: absolute; width: 16px; height: 32px; pointer-events: none; z-index: 2; }

@@ -202,6 +202,12 @@ export interface Journey {
   stoppedAt?: number;
   /** Quanto a conversa no chat já adiantou esta viagem (ms). */
   chat?: number;
+  /** Passos da viagem inteira (os andados e os que faltavam na última previsão), para a barra de progresso. */
+  total?: number;
+  /** O diário: quantos selvagens, treinadores e cenas pararam a viagem. */
+  log?: { wild: number; trainers: number; scenes: number };
+  /** A batalha contra o selvagem da parada: quando ela acaba, a viagem continua sozinha. */
+  resume?: true;
   reminded?: true;
   /** O jogador já viu a parada (não precisa de lembrete). */
   seen?: true;

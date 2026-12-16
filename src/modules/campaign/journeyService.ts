@@ -6,7 +6,7 @@ import { COLORS, text } from "../ui/v2.js";
 import { arrive, gfxLabel, settle } from "./engine.js";
 import { advanceJourney, canJourney, placeByKey, planJourney, predictJourney, type JourneyStop } from "./journey.js";
 import { currentMap, snapshot } from "./script.js";
-import { buildScreen, fieldAbilities, fieldParty, openSession, REPELS, resolveEmoji, saveFieldParty, saveSession, withCampaignLock, type Session } from "./service.js";
+import { buildScreen, durationLabel, fieldAbilities, fieldParty, journeyDiary, openSession, REPELS, resolveEmoji, saveFieldParty, saveSession, withCampaignLock, type Session } from "./service.js";
 import type { Arrival, CampaignState } from "./state.js";
 import type { SiteRequest } from "../site/SiteRequests.js";
 import { mapLabel } from "./world.js";
@@ -70,6 +70,7 @@ export async function refreshJourney(session: Session): Promise<void> {
   const plan = planJourney(host, journey);
   journey.until = Math.max(at, Date.now());
   journey.eta = journey.clock + (plan?.ms ?? 0);
+  journey.total = journey.steps + (plan?.steps ?? 0);
   scheduleJourney(container, userId, journey.until);
 }
 
@@ -95,6 +96,10 @@ async function applyStop(session: Session, stop: JourneyStop, now: number): Prom
   const journey = state.journey!;
   const where = "**" + mapLabel(state.map) + "**";
   const to = "**" + journey.label + "**";
+  const log = (journey.log ??= { wild: 0, trainers: 0, scenes: 0 });
+  if (stop.kind === "scene" || (stop.kind === "event" && stop.arrival.kind === "script")) log.scenes++;
+  if (stop.kind === "event" && stop.arrival.kind === "encounter") log.wild++;
+  if (stop.kind === "event" && stop.arrival.kind === "trainer") log.trainers++;
   const pause = () => {
     delete journey.until;
     delete journey.eta;
@@ -111,7 +116,7 @@ async function applyStop(session: Session, stop: JourneyStop, now: number): Prom
     case "arrived": {
       end();
       const missions = (await container.progress?.({ kind: "journey", userId })) ?? [];
-      const line = ["🏁 Chegou em " + to + "! " + journey.steps.toLocaleString("pt-BR") + (journey.steps === 1 ? " passo" : " passos") + " desde a saída.", ...missions].join("\n");
+      const line = ["🏁 Chegou em " + to + "! " + journey.steps.toLocaleString("pt-BR") + (journey.steps === 1 ? " passo" : " passos") + " em " + durationLabel(now - journey.startedAt) + " desde a saída.", journeyDiary(journey), ...missions].filter(Boolean).join("\n");
       return { line, notice: line };
     }
     case "lost": {

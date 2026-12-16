@@ -552,6 +552,7 @@ test("tela do jogo: Viajar lista os lugares visitados, mostra o caminho antes de
   assert.match(confirm, /Viagem até Pallet Town/);
   assert.match(confirm, /Route 1 → Pallet Town/);
   assert.match(confirm, /:jgo:h:PALLET_TOWN"/);
+  assert.match(confirm, /❤️ Equipe: 1\/1 de pé · 100% do HP\./, "o estado da equipe antes de partir");
   // Repel de nível 100 na frente: nenhum selvagem para a viagem
   session.state.vars.VAR_REPEL_STEP_COUNT = 250;
   assert.equal(await startJourney(session, "h:PALLET_TOWN", { channelId: "c", guildId: null }), undefined);
@@ -561,8 +562,10 @@ test("tela do jogo: Viajar lista os lugares visitados, mostra o caminho antes de
   assert.match(moving, /Viajando até Pallet Town/);
   assert.match(moving, /:jcancel"/);
   assert.doesNotMatch(moving, /:walk:/, "sem setas viajando");
+  assert.ok(journey.total && journey.total > 0, "o total de passos para a barra");
+  assert.match(moving, /▱+ \*\*0%\*\* do caminho/);
   const stopped = await catchUpJourney(session, journey.until!);
-  assert.match(stopped?.line ?? "", /Chegou em \*\*Pallet Town\*\*/);
+  assert.match(stopped?.line ?? "", /Chegou em \*\*Pallet Town\*\*! \d+ passos em .+ desde a saída\./);
   assert.equal(session.state.journey, undefined);
   assert.equal(session.state.map, "MAP_PALLET_TOWN");
   assert.ok(((await container.trainers.find("u1"))?.playMs ?? 0) > 0, "o tempo andando conta no tempo de jogo");
@@ -574,3 +577,69 @@ test("tela do jogo: Viajar lista os lugares visitados, mostra o caminho antes de
   assert.equal(session.state.journey, undefined);
   assert.deepEqual(session.state.player, where);
 });
+
+test("viagem: o selvagem da parada tem Fugir, a fuga segue a viagem na hora e o diário conta a parada", { skip: !hasAssets }, async () => {
+  const { container, session } = await setup();
+  const { SpriteRenderer } = await import("../sprites/SpriteRenderer.js");
+  const { playButton } = await import("../../commands/game/play.js");
+  const { journeyDiary } = await import("./service.js");
+  Object.assign(container, { spriteRenderer: new SpriteRenderer({ scale: 3 }) });
+  const mew = createPokemon(data, { species: 151, level: 100, versionGroup: "firered-leafgreen", otId: 1 });
+  await container.game.addPokemon("u1", mew, null);
+  session.state.map = "MAP_ROUTE1";
+  session.state.player = { x: 10, y: 20, facing: "down", elevation: 3 };
+  session.state.session = { objects: {}, hidden: [], shown: [] };
+  session.state.vars.VAR_MAP_SCENE_PALLET_TOWN_OAK = 3;
+  session.state.flags.push("FLAG_SYS_B_DASH", "FLAG_WORLD_MAP_VIRIDIAN_CITY");
+  session.state.visited = ["MAP_ROUTE1", "MAP_VIRIDIAN_CITY"];
+  const now = Date.now();
+  // a viagem parou num Pidgey do mato (como a parada da viagem deixa)
+  session.state.journey = { key: "h:VIRIDIAN_CITY", label: "Viridian City", map: "MAP_VIRIDIAN_CITY", channelId: "c", guildId: null, clock: now, steps: 12, startedAt: now - 60_000, stoppedAt: now, log: { wild: 1, trainers: 0, scenes: 0 }, chat: 120_000 };
+  const { snapshot } = await import("./script.js");
+  const { text: _text, ...scene } = snapshot(session.host, "");
+  session.state.travel = { until: now, label: "🌿 Um Pidgey selvagem (Nv. 2) apareceu!", arrival: { kind: "encounter", species: 16, level: 2 }, scene, hold: true };
+  await saveSession(session);
+  const hold = json(await buildScreen(session));
+  assert.match(hold, /:hflee"/, "o Fugir aparece na parada do selvagem");
+  assert.match(journeyDiary(session.state.journey), /🌿 1 selvagem · 💬 a conversa adiantou 2 min/);
+
+  const edits: { components: unknown[] }[] = [];
+  const interaction = {
+    user: { id: "u1", username: "Leaf" },
+    guildId: null,
+    guild: null,
+    channelId: "c",
+    message: { id: "m1" },
+    deferred: false,
+    replied: false,
+    isStringSelectMenu: () => false,
+    isButton: () => true,
+    isModalSubmit: () => false,
+    async deferUpdate() {
+      this.deferred = true;
+    },
+    async editReply(payload: { components: unknown[] }) {
+      edits.push(payload);
+      return { id: "m1" };
+    },
+    async reply(payload: { components: unknown[] }) {
+      edits.push(payload);
+    },
+    async followUp(payload: { components: unknown[] }) {
+      edits.push(payload);
+    },
+  };
+  // Mew Nv. 100 é mais rápido: a fuga sempre dá certo (IsRunningFromBattleImpossible / a velocidade)
+  await playButton.execute(interaction as never, ["u1", "hflee"], container);
+  assert.equal(await container.battles.get("u1"), undefined, "a batalha já acabou");
+  const saved = (await container.campaigns.get("u1"))!.state;
+  assert.equal(saved.travel, undefined);
+  assert.equal(saved.battle, undefined);
+  assert.ok(saved.journey?.until !== undefined, "a viagem voltou a andar sozinha");
+  assert.equal(saved.journey?.resume, undefined);
+  const shown = json(edits.at(-1)!);
+  assert.match(shown, /Fugiu do .*Pidgey.* selvagem sem problemas!/);
+  assert.match(shown, /continuou sozinha/);
+  assert.match(shown, /Viajando até Viridian City/);
+});
+

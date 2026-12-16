@@ -1153,6 +1153,47 @@ function chatLine(journey: { chat?: number }): string {
   return "-# " + done + "Cada mensagem sua no chat adianta a viagem em 1 min, e responder ou mencionar alguém vale 2 min (no máximo uma mensagem a cada 30 s).";
 }
 
+const counted = (value: number, one: string, many: string) => value + " " + (value === 1 ? one : many);
+
+/** O diário da viagem: o que parou no caminho e quanto a conversa adiantou (vazio se nada aconteceu). */
+export function journeyDiary(journey: { log?: { wild: number; trainers: number; scenes: number }; chat?: number }): string {
+  const parts = [
+    journey.log?.wild ? "🌿 " + counted(journey.log.wild, "selvagem", "selvagens") : "",
+    journey.log?.trainers ? "❗ " + counted(journey.log.trainers, "treinador", "treinadores") : "",
+    journey.log?.scenes ? "📜 " + counted(journey.log.scenes, "cena", "cenas") : "",
+    journey.chat ? "💬 a conversa adiantou " + durationLabel(journey.chat) : "",
+  ].filter(Boolean);
+  return parts.length ? "-# No caminho: " + parts.join(" · ") : "";
+}
+
+/** A barra de progresso da viagem (passos andados de todos os passos do caminho). */
+export function journeyProgress(journey: { steps: number; total?: number }): string | undefined {
+  if (!journey.total) return undefined;
+  const share = Math.min(1, journey.steps / journey.total);
+  const filled = Math.round(share * 12);
+  return "▰".repeat(filled) + "▱".repeat(12 - filled) + " **" + Math.floor(share * 100) + "%** do caminho";
+}
+
+/** Uma linha sobre a equipe para a viagem (quantos de pé e o HP somado), com aviso se ela estiver fraca. */
+async function partyHealth(session: Session): Promise<string | undefined> {
+  const { container, userId } = session;
+  const party = (await container.pokemon.party(userId)).filter((owned) => !owned.data.isEgg);
+  if (!party.length) return undefined;
+  let hp = 0;
+  let max = 0;
+  let standing = 0;
+  for (const owned of party) {
+    const status = hpOf(container, owned.data);
+    hp += Math.max(0, status.hp);
+    max += status.maxHp;
+    if (status.hp > 0) standing++;
+  }
+  const share = max ? hp / max : 0;
+  const line = "❤️ Equipe: " + standing + "/" + party.length + " de pé · " + Math.round(share * 100) + "% do HP";
+  if (!standing) return line + ". ⚠️ **Todos desmaiados:** o primeiro selvagem do caminho leva você de volta ao Centro Pokémon.";
+  return share < 0.35 || standing < party.length ? line + ". ⚠️ Equipe fraca: uma passada no Centro Pokémon antes pode salvar a viagem." : line + ".";
+}
+
 /** A tela da viagem em andamento: onde o jogador está agora, a chegada prevista, o Repel e o Cancelar. */
 async function journeyScreen(session: Session, header: string, notice?: string): Promise<V2Payload> {
   const { state, userId } = session;
@@ -1171,7 +1212,9 @@ async function journeyScreen(session: Session, header: string, notice?: string):
     text(
       "🧭 **Viajando até " + journey.label + "** · agora em **" + mapLabel(state.map) + "**",
       "⏱️ Chegada " + eta + ", se nada aparecer no caminho · 👣 " + journey.steps.toLocaleString("pt-BR") + (journey.steps === 1 ? " passo andado" : " passos andados"),
+      journeyProgress(journey),
       repelStatus(session),
+      journeyDiary(journey),
       chatLine(journey),
       JOURNEY_RULES,
     ),
@@ -1196,7 +1239,14 @@ async function holdScreen(session: Session, header: string): Promise<V2Payload> 
   }
   card.addTextDisplayComponents(text(travel.label, state.journey ? "-# A viagem até **" + state.journey.label + "** espera aqui. Depois disso, é só continuar." : null));
   const fight = travel.arrival.kind === "encounter" || travel.arrival.kind === "trainer";
-  card.addActionRowComponents(row(button(userId, fight ? "Batalhar" : "Continuar", ["hold"], fight ? ButtonStyle.Danger : ButtonStyle.Primary, fight ? "⚔️" : "▶️")));
+  const wild = travel.arrival.kind === "encounter";
+  if (wild && state.journey) card.addTextDisplayComponents(text("-# **Fugir** tenta escapar com a chance do jogo (pela velocidade): dando certo, a viagem segue na hora. Se a batalha acontecer, a viagem continua sozinha quando ela acabar."));
+  card.addActionRowComponents(
+    row(
+      button(userId, fight ? "Batalhar" : "Continuar", ["hold"], fight ? ButtonStyle.Danger : ButtonStyle.Primary, fight ? "⚔️" : "▶️"),
+      ...(wild && state.journey ? [button(userId, "Fugir", ["hflee"], ButtonStyle.Secondary, "🏃")] : []),
+    ),
+  );
   return v2(card, files);
 }
 
@@ -1209,7 +1259,10 @@ async function journeyPanel(session: Session, card: ContainerBuilder): Promise<v
   card.addTextDisplayComponents(
     text(
       "🧭 **Viagem até " + journey.label + "** parada aqui" + (plan ? " · faltam " + plan.steps.toLocaleString("pt-BR") + " passos (~" + durationLabel(plan.ms) + ")" : " · daqui não há caminho até lá agora"),
+      plan ? journeyProgress({ steps: journey.steps, total: journey.steps + plan.steps }) : null,
       repelStatus(session),
+      await partyHealth(session),
+      journeyDiary(journey),
     ),
   );
   const repels = Number(state.vars.VAR_REPEL_STEP_COUNT ?? 0) > 0 ? [] : await repelOptions(session);
@@ -1279,6 +1332,7 @@ async function journeyConfirm(session: Session, card: ContainerBuilder, key: str
       "🗺️ " + (routeNames(plan.maps, host.world).slice(1).join(" → ") || place.label),
       "⏱️ ~" + durationLabel(plan.ms) + " (" + plan.steps.toLocaleString("pt-BR") + " passos, " + mode + "), sem contar as paradas",
       repelStatus(session),
+      await partyHealth(session),
       fly ? "🕊️ Com **Fly** (" + flyer + ") você chega lá na hora." : null,
       "-# A viagem para no que pararia você no jogo: Pokémon selvagem, treinador que te vê, cenas da história, veneno e o Repel acabando. Não pega itens do chão.",
       JOURNEY_RULES,
