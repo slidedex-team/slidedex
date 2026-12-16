@@ -10,8 +10,9 @@ import { createPokemon } from "../../domain/pokemon/create.js";
 import { seededRng } from "../../domain/pokemon/rng.js";
 import { EmojiRegistry } from "../emojis/EmojiRegistry.js";
 import { GameData } from "../gamedata/GameData.js";
+import { SpriteRepository } from "../sprites/SpriteRepository.js";
 import { TrainerService } from "../trainers/TrainerService.js";
-import { battleAction, continueIntro, currentBattleView } from "./BattleService.js";
+import { battleAction, battleMenu, continueIntro, currentBattleView } from "./BattleService.js";
 import { findTrainers, startNpcBattle } from "./npcBattle.js";
 
 const data = await GameData.load();
@@ -144,4 +145,35 @@ test("batalha dupla recusa quem só tem um Pokémon", async () => {
   const started = await startNpcBattle(container, { userId: "u1", playerName: "Ash", guildId: "g", channelId: "c", versionGroup: "emerald", trainer: tate! });
   assert.ok("error" in started);
   assert.match(started.error, /2 Pokémon/);
+});
+
+test("registro: depois do Continuar e da troca obrigatória não repete o que já foi mostrado; a troca obrigatória não tem Cancelar", async () => {
+  const { container } = await setup(10, 3);
+  Object.assign(container, { sprites: await SpriteRepository.load() });
+  await container.game.addPokemon("u1", createPokemon(data, { species: 13, level: 3, versionGroup: "firered-leafgreen", otId: (2 << 16) | 1, shiny: false }, seededRng(8)), null);
+  const [misty] = await findTrainers("firered-leafgreen", "TRAINER_LEADER_MISTY");
+  await startNpcBattle(container, { userId: "u1", playerName: "Ash", guildId: "g", channelId: "c", versionGroup: "firered-leafgreen", trainer: misty! });
+  await continueIntro(container, "u1");
+  const opened = (await container.battles.get("u1"))!.log;
+  assert.ok(opened.some((line) => line.includes("enviou")));
+  assert.ok(!opened.some((line) => line.startsWith("*“") || line.includes("quer batalhar")));
+  // a troca voluntária tem o Cancelar
+  assert.match(textOf((await battleMenu(container, "u1", { kind: "party" }))!), /"label":"Cancelar"/);
+  for (let step = 0; step < 50; step++) {
+    const row = (await container.battles.get("u1"))!;
+    const { view } = currentBattleView(container, row);
+    if (view.awaiting === "switch") {
+      const party = textOf((await battleMenu(container, "u1", { kind: "main" }))!);
+      assert.match(party, /Escolha o próximo Pokémon/);
+      assert.doesNotMatch(party, /"label":"Cancelar"/);
+      const next = view.party.find((member) => !member.fainted && !member.active)!;
+      await battleAction(container, "u1", { kind: "send", partyIndex: next.partyIndex });
+      const log = (await container.battles.get("u1"))!.log;
+      assert.ok(!log.some((line) => line.includes("desmaiou")), log.join("\n"));
+      assert.match(log.join("\n"), /Vai! \*\*Weedle\*\*!/);
+      return;
+    }
+    await battleAction(container, "u1", { kind: "move", index: 0 });
+  }
+  assert.fail("o primeiro Pokémon não desmaiou");
 });

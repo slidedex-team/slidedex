@@ -241,6 +241,8 @@ export interface TextContext {
   field?: FieldTextContext;
   /** Espécie de cada nome (apelidos inclusos), para o emoji ao lado do nome em negrito. */
   species?: Record<string, number>;
+  /** Nome de cada treinador -> app emoji do sprite dele no mapa (npc_*), ao lado do nome no registro. */
+  trainerEmojis?: Record<string, string>;
 }
 
 export interface FieldTextContext {
@@ -281,12 +283,37 @@ function fill(container: Container, template: string, context: TextContext, side
     if (key === "type") return TYPE_LABELS[params.type as PokemonType] ?? String(params.type ?? "");
     if (key === "target") return params.partyIndex !== undefined ? (context.partyNames[Number(params.partyIndex)] ?? context.playerName) : context.playerName;
     if (key === "move") return container.gameData.move(String(params.move ?? ""))?.displayName ?? String(params.move ?? "");
-    if (key === "item") return container.gameData.item(String(params.item ?? ""))?.displayName ?? String(params.item ?? "");
+    if (key === "item") return itemLabel(container, String(params.item ?? ""));
     return String(params[key] ?? "");
   });
 }
 
-const ACTION_LINE = [/ usou \*\*/, /^Você jogou uma /, /^Você fugiu sem problemas!$/, /^Não conseguiu fugir!$/, / recolheu .+!$/, /, volte!$/, / desistiu da batalha!$/];
+/** Item no registro: o ícone e o nome em negrito. */
+function itemLabel(container: Container, name: string): string {
+  const emoji = container.emojis?.item?.(name, "") ?? "";
+  return (emoji + " **" + (container.gameData.item(name)?.displayName ?? name) + "**").trim();
+}
+
+const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** O emoji do treinador antes do nome dele no começo da linha e em negrito (quando ainda não tem um emoji ali). */
+export function withTrainerEmojis(container: Container, line: string, trainers: Record<string, string> | undefined): string {
+  for (const [name, emojiName] of Object.entries(trainers ?? {})) {
+    const emoji = name ? (container.emojis?.ui?.(emojiName, "") ?? "") : "";
+    if (!emoji) continue;
+    const escaped = escapeRegExp(name);
+    line = line.replace(new RegExp("(?<!> )\\*\\*" + escaped + "\\*\\*", "g"), emoji + " **" + name + "**");
+    line = line.replace(new RegExp("^(-# )?" + escaped + "(?= )"), (_, small: string | undefined) => (small ?? "") + emoji + " " + name);
+  }
+  return line;
+}
+
+/** Linhas que a abertura do treinador já mostrou (a fala e o desafio): depois do Continuar, o registro segue sem elas. */
+export function afterIntro(lines: string[]): string[] {
+  return lines.filter((line) => !line.startsWith("*“") && !matches(INTRO_LINE, line));
+}
+
+const ACTION_LINE = [/ usou (<a?:\w+:\d+> )?\*\*/, /^Você jogou uma /, /^Você fugiu sem problemas!$/, /^Não conseguiu fugir!$/, / recolheu .+!$/, /, volte!$/, / desistiu da batalha!$/];
 const SEND_OUT_LINE = [/^Vai! (<a?:\w+:\d+> )?\*\*/, / enviou (<a?:\w+:\d+> )?\*\*/];
 const INTRO_LINE = [/ (quer|querem) batalhar!$/, / selvagem apareceu!$/];
 const REWARD_LINE = [/ pontos de EXP!$/, / subiu para o nível /, / aprendeu \*\*/, / quer aprender \*\*/];
@@ -326,7 +353,18 @@ export function battleLines(container: Container, events: BattleEvent[] | FieldE
   const who = (side: BattlerId) => nameAt(context, side);
   const field = context.field;
   const move = (name: string) => container.gameData.move(name)?.displayName ?? name;
-  const item = (name: string) => container.gameData.item(name)?.displayName ?? name;
+  const item = (name: string) => itemLabel(container, name);
+  // sText_Trainer1SentOutTwoPkmn / sText_GoTwoPkmn: os dois Pokémon do mesmo treinador saem na mesma frase
+  let sent: { index: number; trainer: string | undefined; names: string[] } | undefined;
+  const sendOut = (trainer: string | undefined, name: string) => {
+    if (sent && sent.index === lines.length - 1 && sent.trainer === trainer) sent.names.push(name);
+    else {
+      sent = { index: lines.length, trainer, names: [name] };
+      lines.push("");
+    }
+    const names = sent.names.map((entry) => "**" + entry + "**").join(" e ");
+    lines[sent.index] = trainer ? `${trainer} enviou ${names}!` : `Vai! ${names}!`;
+  };
   const ability = (name: string) => container.gameData.ability(name)?.displayName ?? name;
   for (const event of events) {
     switch (event.type) {
@@ -341,10 +379,10 @@ export function battleLines(container: Container, events: BattleEvent[] | FieldE
           const trainer = field.trainers[event.side];
           const taken = Object.entries(field.names).some(([at, name]) => at !== event.side && name === event.name);
           field.names[event.side] = (taken && trainer ? `${event.name} de ${trainer}` : event.name) + (field.suffix?.[event.side] ?? "");
-          lines.push(trainer ? `${trainer} enviou **${event.name}**!` : `Vai! **${event.name}**!`);
+          sendOut(trainer, event.name);
         } else if (event.side === "player") {
           context.playerName = event.name;
-          lines.push(`Vai! **${event.name}**!`);
+          sendOut(undefined, event.name);
         }
         break;
       case "withdraw":
@@ -421,11 +459,11 @@ export function battleLines(container: Container, events: BattleEvent[] | FieldE
         lines.push(`**${field ? who(event.side) : event.side === "foe" ? context.foeName : (context.partyNames[event.partyIndex] ?? context.playerName)}** desmaiou!`);
         break;
       case "item-used":
-        if (event.side === "foe" || event.side === "foe2") lines.push(`${field?.trainers[event.side] ?? "O treinador"} usou **${item(event.item)}**!`);
-        else lines.push(`${context.itemUser ?? "Você"} usou **${item(event.item)}**!`);
+        if (event.side === "foe" || event.side === "foe2") lines.push(`${field?.trainers[event.side] ?? "O treinador"} usou ${item(event.item)}!`);
+        else lines.push(`${context.itemUser ?? "Você"} usou ${item(event.item)}!`);
         break;
       case "ball-thrown":
-        lines.push(`Você jogou uma **${item(event.ball)}**!`);
+        lines.push(`Você jogou uma ${item(event.ball)}!`);
         if (event.shakes > 0) lines.push("...".repeat(event.shakes));
         lines.push(event.caught ? `Peguei! **${context.foeName.replace(/ selvagem$/, "")}** foi capturado!` : BALL_SHAKES[event.shakes]!);
         break;
@@ -451,10 +489,11 @@ export function battleLines(container: Container, events: BattleEvent[] | FieldE
       case "message": {
         if (event.key === "trainer-battle-start") {
           const foes = String(event.params?.foe ?? "");
-          lines.push(`**${foes}** ${event.params?.format === "multi" ? "querem" : "quer"} batalhar!`);
+          lines.push(`**${foes}** ${event.params?.format === "multi" || foes.includes(" & ") ? "querem" : "quer"} batalhar!`);
           break;
         }
-        const template = MESSAGES[event.key];
+        // "Gêmeas Eli & Anne querem batalhar!" (dois treinadores no nome)
+        const template = event.key === "npc-battle-start" && String(event.params?.trainer ?? "").includes(" & ") ? "**{trainer}** querem batalhar!" : MESSAGES[event.key];
         if (template) lines.push(fill(container, template, context, isBattlerId(event.params?.side) ? event.params.side : undefined, event.params));
         break;
       }
@@ -465,5 +504,5 @@ export function battleLines(container: Container, events: BattleEvent[] | FieldE
         break;
     }
   }
-  return lines.map((line) => withMonEmojis(container, line, context.species));
+  return lines.map((line) => withMonEmojis(container, withTrainerEmojis(container, line, context.trainerEmojis), context.species));
 }

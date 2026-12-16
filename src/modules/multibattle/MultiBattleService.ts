@@ -426,7 +426,7 @@ function ownPosition(view: TrainerBattleView, userId: string): BattlerId | undef
 }
 
 /** Tela de Pokémon (party menu) do jogador com o cursor em quem pode entrar. */
-async function partyScreenPng(container: Container, battle: TeamBattleRow, userId: string, own: TrainerBattleView["trainers"][number], first: number | undefined): Promise<Buffer> {
+async function partyScreenPng(container: Container, battle: TeamBattleRow, userId: string, own: TrainerBattleView["trainers"][number], first: number | undefined, cancel: boolean): Promise<Buffer> {
   const real = await container.game.party(userId);
   const mons = own.party.map((member) => {
     const owned = real[member.partyIndex];
@@ -434,7 +434,7 @@ async function partyScreenPng(container: Container, battle: TeamBattleRow, userI
     return { ...base, name: member.name ?? base.name, hp: member.hp ?? base.hp, maxHp: member.maxHp ?? base.maxHp, status: member.status };
   });
   const cursor = Math.max(0, own.party.findIndex((member) => member.partyIndex === first));
-  return renderPartyScreen({ versionGroup: battleRenderVersionGroup(battle.versionGroup as SpriteVersionGroup), party: mons, cursor }, { scale: 3 });
+  return renderPartyScreen({ versionGroup: battleRenderVersionGroup(battle.versionGroup as SpriteVersionGroup), party: mons, cursor, cancel }, { scale: 3 });
 }
 
 /** Controle (efêmero) de um jogador: Lutar / Mochila / Pokémon / Fugir, golpes, alvos e trocas. */
@@ -457,7 +457,7 @@ export async function controllerCard(container: Container, battle: TeamBattleRow
   // escolher quem entra: a tela de Pokémon do jogo no lugar da cena
   const choosing = !!own?.party.length && (request?.kind === "switch" || (request?.kind === "action" && menu.kind === "party" && request.canSwitch));
   const png = await (choosing
-    ? partyScreenPng(container, battle, userId, own!, request && "switchTo" in request ? request.switchTo[0] : undefined)
+    ? partyScreenPng(container, battle, userId, own!, request && "switchTo" in request ? request.switchTo[0] : undefined, request?.kind !== "switch")
     : renderTeamScene(container, battle, view, { perspectiveSide: own?.side ?? "player", active: acting, textbox })
   ).catch((error: unknown) => {
     container.logger?.warn("Falha ao desenhar a batalha multi", error);

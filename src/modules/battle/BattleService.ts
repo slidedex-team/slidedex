@@ -24,14 +24,14 @@ import {
   type DoubleBattleScene,
   type SceneTextbox,
 } from "../battle-render/index.js";
-import { battleRng, dismissIntro, isNpcState, npcAction, npcMeta, npcBattleView, npcTextContext, restoreNpc, whiteOutLoss, type NpcCardInfo, type NpcCommand, type NpcDoubleInfo } from "./npcBattle.js";
+import { battleRng, dismissIntro, isNpcState, npcAction, npcMeta, npcBattleView, npcTextContext, npcTrainerEmojis, restoreNpc, whiteOutLoss, type NpcCardInfo, type NpcCommand, type NpcDoubleInfo } from "./npcBattle.js";
 import { leveledUp, rememberLevelUps } from "../evolution/afterBattle.js";
 import { scheduleSwap } from "../ui/stillSwaps.js";
 import { gifEnding, playbackStartDelay, renderTrainerIntroAnimation, renderTurnAnimation, type TurnAnimationInput } from "./turnAnimation.js";
 import { bagNavRows, bagTextFallback, bagView, type Pocket } from "../trainers/presentBag.js";
 import { renderPartyScreen } from "../party-render/index.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
-import { battleLines, formatBattleLog, type TextContext } from "./battleText.js";
+import { battleLines, formatBattleLog, withTrainerEmojis, type TextContext } from "./battleText.js";
 import { monMention, withMonEmojis } from "../pokemon/monEmoji.js";
 
 export const BATTLE_IDLE_MS = 30 * 60_000;
@@ -247,13 +247,18 @@ async function battlePartyCard(container: Container, userId: string, view: Battl
     return { ...base, name: member.name, level: member.level, hp: member.hp, maxHp: member.maxHp, status: member.status };
   });
   const message = mode === "use" ? "Usar em qual POKéMON?" : undefined;
-  const png = await renderPartyScreen({ versionGroup: battleRenderVersionGroup(options.versionGroup), party: mons, cursor, ...(message ? { message } : {}) }, { scale: 3 }).catch((error: unknown) => {
+  const png = await renderPartyScreen({ versionGroup: battleRenderVersionGroup(options.versionGroup), party: mons, cursor, cancel: mode !== "send", ...(message ? { message } : {}) }, { scale: 3 }).catch((error: unknown) => {
     container.logger?.warn("Falha ao desenhar a tela de Pokémon", error);
     return undefined;
   });
   const image = png ? attachment(png, "equipe.png") : undefined;
   const shift = options.npc?.shift;
-  const title = shift ? withMonEmojis(container, `${options.npc!.meta.name} vai mandar **${shift.name}**. Você vai trocar de Pokémon?`) : mode === "send" ? "Escolha o próximo Pokémon." : mode === "use" ? `Usar **${container.gameData.item(item)?.displayName ?? item}** em qual Pokémon?` : `Trocar ${monMention(container, view.player.species, view.player.name)} por qual Pokémon?`;
+  const title = shift
+    ? withMonEmojis(container, withTrainerEmojis(container, `${options.npc!.meta.name} vai mandar **${shift.name}**. Você vai trocar de Pokémon?`, npcTrainerEmojis(options.npc!.meta)))
+    : mode === "send"
+      ? "Escolha o próximo Pokémon."
+      : mode === "use"
+        ? `Usar ${(container.emojis.item(item, "") + " **" + (container.gameData.item(item)?.displayName ?? item) + "**").trim()} em qual Pokémon?` : `Trocar ${monMention(container, view.player.species, view.player.name)} por qual Pokémon?`;
   const card = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text(`### 🔄 Pokémon · batalha de <@${userId}>`));
   if (image) card.addMediaGalleryComponents(gallery({ url: image.url, description: "Equipe" }));
   else card.addTextDisplayComponents(text(...members.map((member) => `${member.partyIndex === cursor ? "▶ " : ""}${battlerBlock(container, { ...view.player, ...member, shiny: false, gender: "genderless" } as BattlerView, true)}`)));
@@ -645,7 +650,7 @@ async function npcIntroCard(container: Container, userId: string, view: BattleVi
     const built = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text("### ⚔️ <@" + userId + "> contra " + npc.meta.name));
     if (image) built.addMediaGalleryComponents(gallery({ url: image.url, description: challenge }));
     const speech = log.find((line) => line.startsWith("*“"));
-    built.addSeparatorComponents(separator()).addTextDisplayComponents(text(speech ?? null, "**" + npc.meta.name + "** " + challenge.slice(npc.meta.name.length + 1)));
+    built.addSeparatorComponents(separator()).addTextDisplayComponents(text(speech ?? null, withTrainerEmojis(container, "**" + npc.meta.name + "** " + challenge.slice(npc.meta.name.length + 1), npcTrainerEmojis(npc.meta))));
     built.addActionRowComponents(row(button(userId, "Continuar", ["go"], ButtonStyle.Primary).setEmoji("▶️")));
     return v2(built, image ? [image.file] : []);
   };
@@ -779,7 +784,8 @@ export async function battleAction(container: Container, userId: string, command
     turn.push(...battleLines(container, result.events, context(view)));
     events.push(...result.events);
   }
-  const log = command.kind === "learn" || command.kind === "send" ? [...row.log, ...turn] : turn;
+  // depois da troca obrigatória ou do golpe novo, só o que aconteceu agora (o turno anterior já foi mostrado)
+  const log = turn.length ? turn : row.log;
   const played = { turn: { before: row.state, events } };
   if (result.outcome && result.view.awaiting === "finished") {
     const options = await cardOptions(container, userId, battle.serialize(), result.view);

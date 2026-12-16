@@ -21,6 +21,27 @@ export function npcEmoji(gfx: string, fallback: string): string {
   return "npc:" + gfx.replace(/^OBJ_EVENT_GFX_/, "").toLowerCase() + ":" + fallback;
 }
 
+/**
+ * Sprite do mapa de cada imagem de treinador (o gráfico que os objetos do pokefirered usam para essa classe), para o emoji
+ * do treinador no registro da batalha. As que não estão aqui usam o próprio nome ("leader-brock" -> BROCK).
+ */
+const TRAINER_PIC_GFX: Record<string, string> = {
+  "aroma-lady": "WOMAN_2", "bird-keeper": "ROCKER", burglar: "POKE_MANIAC", "cool-couple": "COOLTRAINER_M", "cool-trainer-f": "COOLTRAINER_F",
+  "cool-trainer-m": "COOLTRAINER_M", "crush-kin": "BLACK_BELT", "cue-ball": "BIKER", engineer: "BALDING_MAN", fisherman: "FISHER", gamer: "OLD_MAN_1",
+  juggler: "ROCKER", lady: "WOMAN_2", painter: "LASS", "pokemon-breeder": "WOMAN_2", "pokemon-ranger-f": "PICNICKER", "pokemon-ranger-m": "CAMPER",
+  "psychic-f": "WOMAN_1", "psychic-m": "BOY", "rocket-grunt-f": "ROCKET_F", "rocket-grunt-m": "ROCKET_M", "ruin-maniac": "HIKER",
+  "sis-and-bro": "SWIMMER_F_WATER", "super-nerd": "SCIENTIST", "swimmer-f": "SWIMMER_F_WATER", "swimmer-m": "SWIMMER_M_WATER", tamer: "MAN",
+  "tuber-m": "TUBER_M_WATER", twins: "LITTLE_GIRL", "young-couple": "BEAUTY", "rival-early": "BLUE", "rival-late": "BLUE", "champion-rival": "BLUE",
+  "professor-oak": "PROF_OAK", pokemaniac: "POKE_MANIAC", red: "RED_NORMAL", leaf: "GREEN_NORMAL",
+};
+
+/** Nome do app emoji do treinador pela imagem de batalha ("leader-brock" -> "npc_brock"), se o sprite dele virou emoji. */
+export function trainerEmojiName(pic: string | null | undefined): string | undefined {
+  if (!pic) return undefined;
+  const gfx = "OBJ_EVENT_GFX_" + (TRAINER_PIC_GFX[pic] ?? pic.replace(/^(leader|elite-four)-/, "").toUpperCase().replace(/-/g, "_"));
+  return NPC_SET.has(gfx) ? npcEmojiName(gfx) : undefined;
+}
+
 /** Prédios recortados do mapa: mapa de exemplo, a porta e a caixa em blocos [esquerda, topo, direita, base] em volta dela. */
 export const PLACE_EMOJIS = {
   pokecenter: { fallback: "🏥", sprite: { map: "MAP_VIRIDIAN_CITY", door: "MAP_VIRIDIAN_CITY_POKEMON_CENTER_1F", box: [-3, -4, 3, 1] } },

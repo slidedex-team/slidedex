@@ -113,6 +113,26 @@ test("CANCEL selecionado troca a paleta do botão; a mensagem some com message: 
   assert.equal(countColor(silent, palette[1]!, window.x, window.y, window.width, window.height), 0);
 });
 
+test("Troca obrigatória (cancel: false): sem o botão CANCELAR, só o fundo listrado no lugar", async () => {
+  const assets = await assetsPromise;
+  for (const versionGroup of ["firered-leafgreen", "emerald"] as const) {
+    const set = assets.set(versionGroup);
+    const base: PartyScreen = { versionGroup, party: [mon(), mon()], cursor: 0, message: null };
+    const normal = await composePartyScreen(base, { assets });
+    const forced = await composePartyScreen({ ...base, cancel: false, cursor: "cancel" }, { assets });
+    const { x, y } = set.cancelSelected;
+    const width = forced.width - x;
+    assert.ok(!sameRegion(normal, forced, x, y, width, 16));
+    const background = await assets.battle.image(set.background);
+    for (let row = y; row < y + 16; row++) {
+      for (let column = x; column < forced.width; column++) assert.deepEqual(pixel(forced, column, row), pixel(background, column, row - 16), `${versionGroup} ${column},${row}`);
+    }
+    // cursor "cancel" sem o botão fica no primeiro slot
+    const slot0 = PARTY_LAYOUT[versionGroup].slots[0]!;
+    assert.ok(countColor(forced, set.slotPalettes.selected[4]!, slot0.x, slot0.y, slot0.width, slot0.height) > 0);
+  }
+});
+
 test("Tutor e pedras: a descrição (APTO!, Sem uso.) troca o HP e a barra, na caixa sem HP como a do ovo", async () => {
   const assets = await assetsPromise;
   const set = assets.set("firered-leafgreen");

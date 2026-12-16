@@ -40,6 +40,8 @@ export interface PartyScreen {
   message?: string | null;
   // nomes em maiúsculas como no jogo (padrão true)
   gameCase?: boolean;
+  // false = sem o botão CANCELAR (troca obrigatória depois de um desmaio, em que só dá para escolher)
+  cancel?: boolean;
 }
 
 export interface RenderPartyOptions {
@@ -179,7 +181,7 @@ function defaultMessage(screen: PartyScreen): string {
   const text = PARTY_TEXT[screen.versionGroup];
   // ShouldUseChooseMonText: mais de um Pokémon de pé
   const alive = screen.party.filter((mon) => mon.hp > 0).length;
-  return alive > 1 ? text.chooseMon : text.chooseMonOrCancel;
+  return alive > 1 || screen.cancel === false ? text.chooseMon : text.chooseMonOrCancel;
 }
 
 export async function composePartyScreen(screen: PartyScreen, options: RenderPartyOptions = {}): Promise<RgbaImage> {
@@ -193,7 +195,8 @@ export async function composePartyScreen(screen: PartyScreen, options: RenderPar
   };
   const { set, layout } = ctx;
   const party = screen.party.slice(0, PARTY_SIZE);
-  const cancelSelected = screen.cursor === "cancel" || party.length === 0;
+  const withCancel = screen.cancel !== false;
+  const cancelSelected = withCancel && (screen.cursor === "cancel" || party.length === 0);
   const cursor = cancelSelected ? -1 : Math.max(0, Math.min(Math.trunc(Number(screen.cursor)) || 0, party.length - 1));
   const gameCase = screen.gameCase ?? true;
   const target = cloneImage(await assets.battle.image(set.background));
@@ -203,15 +206,20 @@ export async function composePartyScreen(screen: PartyScreen, options: RenderPar
   const ballClosed = await frame(ctx, set.pokeball, 0);
   const ballOpen = await frame(ctx, set.pokeball, 1);
   const half = set.pokeball.frameWidth / 2;
-  blit(target, cancelSelected ? ballOpen : ballClosed, layout.cancel.ball.x - half, layout.cancel.ball.y - half);
+  const { x: cancelLeft, y: cancelTop } = set.cancelSelected;
+  // sem CANCELAR: o fundo listrado (período de 2 linhas) das 16 linhas de cima cobre o botão
+  if (withCancel) blit(target, cancelSelected ? ballOpen : ballClosed, layout.cancel.ball.x - half, layout.cancel.ball.y - half);
+  else blit(target, cropImage(target, cancelLeft, cancelTop - 16, target.width - cancelLeft, 16), cancelLeft, cancelTop);
 
   // BG0: janelas dos slots e do botão CANCEL.
   for (let slot = 0; slot < PARTY_SIZE; slot++) await drawSlot(target, ctx, slot, party[slot], slot === cursor, gameCase);
-  const cancelText = PARTY_TEXT[screen.versionGroup].cancel;
-  const cancelPalette = set.slotPalettes.default;
-  const cancelWidth = width(ctx, "small", cancelText);
-  const cancelX = Math.max(0, Math.min(layout.cancel.offset + Math.floor(Math.max(0, layout.cancel.centerWidth - cancelWidth) / 2), layout.cancel.maxRight - cancelWidth));
-  print(target, ctx, layout.cancel.window, "small", cancelText, cancelX, layout.cancel.textY, { fg: cancelPalette[3]!, shadow: cancelPalette[2]! });
+  if (withCancel) {
+    const cancelText = PARTY_TEXT[screen.versionGroup].cancel;
+    const cancelPalette = set.slotPalettes.default;
+    const cancelWidth = width(ctx, "small", cancelText);
+    const cancelX = Math.max(0, Math.min(layout.cancel.offset + Math.floor(Math.max(0, layout.cancel.centerWidth - cancelWidth) / 2), layout.cancel.maxRight - cancelWidth));
+    print(target, ctx, layout.cancel.window, "small", cancelText, cancelX, layout.cancel.textY, { fg: cancelPalette[3]!, shadow: cancelPalette[2]! });
+  }
 
   // Sprites (prioridade 1): Poké Ball (subprioridade 8), ícone (4), item segurado e status (0).
   for (let slot = 0; slot < party.length; slot++) {

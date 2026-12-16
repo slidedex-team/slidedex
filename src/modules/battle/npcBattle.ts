@@ -7,6 +7,7 @@ import type { PokemonInstance } from "../../domain/pokemon/types.js";
 import { cryptoRng, lcgRng } from "../../domain/pokemon/rng.js";
 import { createPokemon, movePp, withPersonality } from "../../domain/pokemon/create.js";
 import { maxPp } from "../trainers/TrainerService.js";
+import { trainerEmojiName } from "../campaign/overworldEmojis.js";
 import type { VisitingTrainer } from "../campaign/script.js";
 import type { TowerBattle, TowerMon } from "../campaign/trainerTower.js";
 import {
@@ -18,7 +19,7 @@ import {
   type TrainerData,
   type TrainerVersionGroup,
 } from "../../domain/trainers/index.js";
-import { battleLines, viewSpecies, type TextContext } from "./battleText.js";
+import { afterIntro, battleLines, viewSpecies, type TextContext } from "./battleText.js";
 import { leveledUp, rememberLevelUps } from "../evolution/afterBattle.js";
 
 /** Dados do bot guardados junto do estado do motor (o JSON do motor preserva campos extras). */
@@ -283,7 +284,14 @@ export function npcTextContext(view: TrainerBattleView, meta: NpcMeta): TextCont
     partyNames: (me?.party ?? []).map((member) => member.name ?? ""),
     field: { names, trainers: { foe: meta.name, foe2: meta.name }, trainerNames: {}, suffix },
     species: viewSpecies(view),
+    trainerEmojis: npcTrainerEmojis(meta),
   };
+}
+
+/** O emoji do treinador (o sprite dele no mapa) pelo nome, para o registro e os textos da batalha. */
+export function npcTrainerEmojis(meta: Pick<NpcMeta, "name" | "pic">): Record<string, string> {
+  const emoji = trainerEmojiName(meta.pic);
+  return emoji ? { [meta.name]: emoji } : {};
 }
 
 export type NpcCommand =
@@ -453,7 +461,7 @@ export async function dismissIntro(container: Container, row: BattleRow): Promis
   const meta = npcMeta(row.state);
   if (!meta.intro) return row;
   const { introEvents: _, ...rest } = meta;
-  const updated = { ...row, state: serializeNpc(restoreNpc(container, row.state), { ...rest, intro: false }), updatedAt: new Date() };
+  const updated = { ...row, state: serializeNpc(restoreNpc(container, row.state), { ...rest, intro: false }), log: afterIntro(row.log), updatedAt: new Date() };
   await container.battles.save(updated);
   return updated;
 }
@@ -522,8 +530,8 @@ export async function npcAction(container: Container, row: BattleRow, command: N
     lines.splice(defeated + 1, lines.length - defeated - 1, ...lines.slice(defeated + 1).map((line) => "-# 💰 " + line), ...[]);
     if (speech) lines.splice(defeated + 1, 0, "*“" + speech + "”*");
   }
-  const continuing = before.awaiting === "switch" || before.awaiting === "shift" || before.awaiting === "move-learn";
-  const log = continuing ? [...row.log, ...lines] : lines.length ? lines : row.log;
+  // depois da troca obrigatória, da troca do Shift ou do golpe novo, só o que aconteceu agora (o turno anterior já foi mostrado)
+  const log = lines.length ? lines : row.log;
   const state = serializeNpc(battle, meta);
   const finished = battle.awaiting === "finished";
   const events = result.events as FieldEvent[];
