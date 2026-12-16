@@ -13,6 +13,8 @@ export const trainers = sqliteTable("trainers", {
   nextIndex: integer("next_index").notNull().default(1),
   /** Tempo de jogo de verdade: soma o tempo entre ações seguidas, sem contar pausas longas. */
   playMs: integer("play_ms").notNull().default(0),
+  /** A conquista escolhida como título no cartão de treinador. */
+  title: text("title"),
   lastActiveAt: integer("last_active_at"),
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
 });
@@ -203,3 +205,26 @@ export const chatAwards = sqliteTable(
 );
 
 export type ChatPlayerRow = typeof chatPlayers.$inferSelect;
+
+// Missões: o progresso de cada jogador por período ("d:AAAA-MM-DD" ou "w:AAAA-MM-DD"), com as já cumpridas.
+export const missions = sqliteTable(
+  "missions",
+  {
+    userId: text("user_id").notNull(),
+    period: text("period").notNull(),
+    progress: text("progress", { mode: "json" }).$type<Record<string, number>>().notNull(),
+    done: text("done", { mode: "json" }).$type<string[]>().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.period] })],
+);
+
+// Conquistas desbloqueadas (nunca voltam a trancar) e quando.
+export const achievements = sqliteTable(
+  "achievements",
+  {
+    userId: text("user_id").notNull(),
+    id: text("id").notNull(),
+    at: integer("at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.id] })],
+);

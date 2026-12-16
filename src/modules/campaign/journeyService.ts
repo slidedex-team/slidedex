@@ -110,7 +110,8 @@ async function applyStop(session: Session, stop: JourneyStop, now: number): Prom
   switch (stop.kind) {
     case "arrived": {
       end();
-      const line = "🏁 Chegou em " + to + "! " + journey.steps.toLocaleString("pt-BR") + (journey.steps === 1 ? " passo" : " passos") + " desde a saída.";
+      const missions = (await container.progress?.({ kind: "journey", userId })) ?? [];
+      const line = ["🏁 Chegou em " + to + "! " + journey.steps.toLocaleString("pt-BR") + (journey.steps === 1 ? " passo" : " passos") + " desde a saída.", ...missions].join("\n");
       return { line, notice: line };
     }
     case "lost": {

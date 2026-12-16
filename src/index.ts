@@ -15,6 +15,8 @@ import { PokedexRepository } from "./db/repositories/PokedexRepository.js";
 import { PokemonRepository } from "./db/repositories/PokemonRepository.js";
 import { RoomRepository } from "./db/repositories/RoomRepository.js";
 import { ChatRepository } from "./db/repositories/ChatRepository.js";
+import { MissionRepository } from "./db/repositories/MissionRepository.js";
+import { recordProgress } from "./modules/missions/service.js";
 import { TrainerRepository } from "./db/repositories/TrainerRepository.js";
 import type { Container } from "./core/container.js";
 import { registerEvents } from "./core/events/index.js";
@@ -70,6 +72,7 @@ async function main() {
     pokedex: new PokedexRepository(db),
     rooms: new RoomRepository(db),
     chat: new ChatRepository(db),
+    missions: new MissionRepository(db),
     game: new TrainerService(gameData, trainers, pokemon, bag),
     guildSettings: new GuildSettingsRepository(db),
     spawns: new SpawnService(gameData),
@@ -84,14 +87,21 @@ async function main() {
   // o que os jogadores fazem vai para o canal de atividade (o logdex), em lotes, assim que o bot conectar
   const feed = config.logChannelId ? new ChannelFeed() : undefined;
   let names: (userId: string) => Promise<string> = async (userId) => userId;
-  if (feed) {
-    container.activity = (event) => {
-      describeActivity(container, event, names).then(
-        (line) => feed.push(line),
-        (error: unknown) => logger.warn("Não consegui descrever a atividade " + event.kind, error),
-      );
-    };
-  }
+  // as missões e conquistas: o fim da batalha, o chat e a viagem mostram o que foi cumprido
+  container.progress = (event) =>
+    recordProgress(container, event).catch((error: unknown) => {
+      logger.warn("Falha nas missões (" + event.kind + ")", error);
+      return [];
+    });
+  container.activity = (event) => {
+    // chocar e evoluir também contam para as missões e conquistas (sem linha para mostrar: elas aparecem no .missoes)
+    if (event.kind === "hatched" || event.kind === "evolved") void container.progress?.({ kind: event.kind, userId: event.userId });
+    if (!feed) return;
+    describeActivity(container, event, names).then(
+      (line) => feed.push(line),
+      (error: unknown) => logger.warn("Não consegui descrever a atividade " + event.kind, error),
+    );
+  };
 
   container.game.daycare = async (userId) => daycareIds((await container.campaigns.get(userId))?.state);
 

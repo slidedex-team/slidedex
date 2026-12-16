@@ -1,4 +1,4 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, type SendableChannels } from "discord.js";
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, type Client, type SendableChannels } from "discord.js";
 import type { Container } from "../../core/container.js";
 import { customId, defineButton } from "../../core/interactions/types.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
@@ -10,9 +10,10 @@ import { loadWorld } from "../campaign/world.js";
 import { monMention } from "../pokemon/monEmoji.js";
 import { spriteFor } from "../pokemon/presentPokemon.js";
 import { COLORS, ephemeral, errorNotice, gallery, noticeCard, separator, text, v2, type V2Payload } from "../ui/v2.js";
-import { pickWild, WILD_TTL_MS, wildLevel, wildPool, type WildEntry } from "./rules.js";
+import { FEATURED_WEIGHT, featuredSpecies } from "../missions/rules.js";
+import { pickWild, weekKey, WILD_TTL_MS, wildLevel, wildPool, type WildEntry } from "./rules.js";
 
-/** O Pokémon selvagem que apareceu no canal porque o papo estava animado (um por canal, em memória). */
+/** O Pokémon selvagem que apareceu no canal porque o papo estava animado (um por canal, guardado no banco até ir embora). */
 interface ChatWild {
   id: string;
   guildId: string;
@@ -21,15 +22,26 @@ interface ChatWild {
   min: number;
   expiresAt: number;
   messageId?: string;
+  /** O Pokémon da semana. */
+  featured?: boolean;
   /** Quem clicou primeiro e está sendo levado para a batalha. */
   claimedBy?: string;
   timer?: ReturnType<typeof setTimeout>;
 }
 
+type SavedWild = Omit<ChatWild, "claimedBy" | "timer">;
+
+const saveWild = (container: Container, wild: ChatWild) => {
+  const { claimedBy: _claimed, timer: _timer, ...saved } = wild;
+  return container.rooms?.save("chat-wild", wild.channelId, saved, wild.expiresAt).catch(() => undefined);
+};
+const dropWild = (container: Container, wild: ChatWild) => container.rooms?.delete("chat-wild", wild.channelId).catch(() => undefined);
+
 const wilds = new Map<string, ChatWild>();
 let pool: WildEntry[] | undefined;
 
-function poolOf(container: Container): WildEntry[] {
+/** Os selvagens do FireRed que o chat sorteia (o Pokémon da semana sai daqui também). */
+export function chatWildPool(container: Container): WildEntry[] {
   pool ??= wildPool(Object.values(loadWorld().maps), (constant) => container.gameData.species(constant.replace(/^SPECIES_/, "").toLowerCase().replace(/_/g, "-"))?.dex);
   return pool;
 }
@@ -44,10 +56,11 @@ async function wildCard(container: Container, wild: ChatWild): Promise<V2Payload
   const preview = createPokemon(container.gameData, { species: wild.dex, level: Math.max(1, wild.min), versionGroup: "firered-leafgreen", otId: 0, shiny: false }, cryptoRng);
   const image = await spriteFor(container, preview, 4);
   const card = new ContainerBuilder()
-    .setAccentColor(COLORS.brand)
+    .setAccentColor(wild.featured ? COLORS.shiny : COLORS.brand)
     .addTextDisplayComponents(
       text(
-        "## 💬 Um " + species.displayName + " selvagem apareceu no chat!",
+        "## 💬 Um " + species.displayName + " selvagem apareceu no chat!" + (wild.featured ? " ⭐" : ""),
+        wild.featured ? "**É o Pokémon da semana!** Capturar ele cumpre a missão da semana (`" + container.config.discord.prefix + "missoes`)." : null,
         "O papo aqui está animado e chamou atenção. Quem clicar primeiro em **Batalhar** enfrenta ele no próprio jogo, com a sua equipe: o nível acompanha o seu time (no mínimo Nv. " + wild.min + "), e dá para capturar.",
       ),
     );
@@ -68,10 +81,12 @@ export async function spawnChatWild(container: Container, channel: SendableChann
   if (chatWildIn(channel.id)) return false;
   const settings = await container.guildSettings.get(guildId);
   if (!settings.spawnsEnabled || (settings.spawnChannelIds.length && !settings.spawnChannelIds.includes(channel.id))) return false;
-  const entries = poolOf(container);
-  if (!entries.length) return false;
-  const picked = pickWild(entries, cryptoRng);
-  const wild: ChatWild = { id: now.toString(36), guildId, channelId: channel.id, dex: picked.dex, min: picked.min, expiresAt: now + WILD_TTL_MS };
+  const pool = chatWildPool(container);
+  if (!pool.length) return false;
+  // o Pokémon da semana aparece mais
+  const featured = featuredSpecies(weekKey(now), pool);
+  const picked = pickWild(pool.map((entry) => (entry.dex === featured ? { ...entry, weight: entry.weight * FEATURED_WEIGHT } : entry)), cryptoRng);
+  const wild: ChatWild = { id: now.toString(36), guildId, channelId: channel.id, dex: picked.dex, min: picked.min, expiresAt: now + WILD_TTL_MS, ...(picked.dex === featured ? { featured: true } : {}) };
   wilds.set(channel.id, wild);
   const sent = await channel.send(await wildCard(container, wild)).catch((error: unknown) => {
     wilds.delete(channel.id);
@@ -80,14 +95,35 @@ export async function spawnChatWild(container: Container, channel: SendableChann
   });
   if (!sent) return false;
   wild.messageId = sent.id;
+  await saveWild(container, wild);
+  scheduleLeave(container, wild, (payload) => sent.edit(payload));
+  return true;
+}
+
+/** Na hora, o selvagem vai embora e o cartão diz isso. */
+function scheduleLeave(container: Container, wild: ChatWild, edit: (payload: V2Payload & { attachments: [] }) => Promise<unknown>): void {
   wild.timer = setTimeout(() => {
-    if (wilds.get(channel.id) !== wild || wild.claimedBy) return;
-    wilds.delete(channel.id);
+    if (wilds.get(wild.channelId) !== wild || wild.claimedBy) return;
+    wilds.delete(wild.channelId);
+    void dropWild(container, wild);
     const name = container.gameData.species(wild.dex)?.displayName ?? "Pokémon";
-    void sent.edit({ ...noticeCard("🍃 O " + monMention(container, wild.dex, name) + " selvagem foi embora."), attachments: [] }).catch(() => undefined);
+    void edit({ ...noticeCard("🍃 O " + monMention(container, wild.dex, name) + " selvagem foi embora."), attachments: [] }).catch(() => undefined);
   }, Math.max(0, wild.expiresAt - Date.now()));
   wild.timer.unref?.();
-  return true;
+}
+
+/** Depois de reiniciar: os selvagens que ainda estavam esperando voltam (e vão embora na hora certa). */
+export async function resumeChatWilds(client: Client, container: Container): Promise<number> {
+  const saved = (await container.rooms?.list<SavedWild>("chat-wild")) ?? [];
+  for (const entry of saved) {
+    const wild: ChatWild = { ...entry };
+    wilds.set(wild.channelId, wild);
+    scheduleLeave(container, wild, async (payload) => {
+      const channel = await client.channels.fetch(wild.channelId).catch(() => null);
+      if (channel?.isTextBased() && wild.messageId) await channel.messages.edit(wild.messageId, payload);
+    });
+  }
+  return saved.length;
 }
 
 /**
@@ -127,6 +163,7 @@ async function claim(container: Container, interaction: Parameters<typeof chatWi
   };
   wilds.delete(wild.channelId);
   clearTimeout(wild.timer);
+  await dropWild(container, wild);
   await saveSession(session, { channelId: interaction.channelId!, messageId: interaction.message.id });
   const payload = await buildScreen(session);
   await interaction.update({ ...payload, attachments: [] });

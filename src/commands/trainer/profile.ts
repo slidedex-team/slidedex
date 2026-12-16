@@ -10,6 +10,7 @@ import { GENDER_LABELS, trainerGender } from "../../modules/registration/flow.js
 import { hasAllHoennMons, hasAllKantoMons, hasAllMons, renderTrainerCard, trainerCardStars } from "../../modules/trainer-card-render/index.js";
 import { attachment, COLORS, errorNotice, gallery, separator, text, v2, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
 import { kantoCount, nationalCount, pokedexFlags } from "../../modules/pokedex/dex.js";
+import { achievement } from "../../modules/missions/rules.js";
 
 type Side = "front" | "back";
 
@@ -60,6 +61,8 @@ async function profileCard(container: Container, trainer: TrainerRow, name: stri
   });
   const card = new ContainerBuilder().setAccentColor(COLORS.brand);
   const files = [];
+  const title = achievement(trainer.title);
+  if (title) card.addTextDisplayComponents(text("### " + title.emoji + " " + title.title));
   if (png) {
     const image = attachment(png, "cartao.png");
     files.push(image.file);

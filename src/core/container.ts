@@ -20,6 +20,8 @@ import type { Activity } from "../modules/activity/activity.js";
 import type { Logger } from "./logger.js";
 import type { Backups } from "../modules/ops/backup.js";
 import type { ChatRepository } from "../db/repositories/ChatRepository.js";
+import type { MissionRepository } from "../db/repositories/MissionRepository.js";
+import type { ProgressEvent } from "../modules/missions/rules.js";
 
 export interface Container {
   config: AppConfig;
@@ -41,6 +43,10 @@ export interface Container {
   rooms?: RoomRepository;
   /** A conversa como motor: a sequência de dias e os pontos da semana. */
   chat?: ChatRepository;
+  /** Missões e conquistas. */
+  missions?: MissionRepository;
+  /** Um acontecimento que conta para as missões e conquistas: devolve as linhas para mostrar a quem jogou. */
+  progress?: (event: ProgressEvent) => Promise<string[]>;
   game: TrainerService;
   spawns: SpawnService;
   permissions: Permissions;

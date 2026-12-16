@@ -23,7 +23,9 @@ export type Activity =
   /** Batalha entre jogadores (simples, dupla ou multi); format é o título ("Batalha Simples"). */
   | { kind: "link-battle"; format: string; winners: string[]; losers: string[]; draw: boolean }
   /** Item-chave ou HM recebido pela primeira vez (Bicycle, Silph Scope, HM01…). */
-  | { kind: "key-item"; userId: string; item: string };
+  | { kind: "key-item"; userId: string; item: string }
+  /** Conquista desbloqueada (vira título no cartão). */
+  | { kind: "achievement"; userId: string; title: string; emoji: string };
 
 /** Vitórias que valem aviso no canal (os líderes já aparecem pela insígnia). */
 export const NOTABLE_TRAINER = /^TRAINER_(RIVAL_|CHAMPION_|ELITE_FOUR_|BOSS_|TEAM_ROCKET_ADMIN)|^EREADER$/;
@@ -136,5 +138,7 @@ export async function describeActivity(deps: Deps, event: Activity, name: (userI
       const item = deps.gameData.item(event.item);
       return "🔑 " + (await who(event.userId)) + " recebeu " + (deps.emojis.item(event.item, "") + " **" + (item?.displayName ?? event.item) + "**").trim() + ".";
     }
+    case "achievement":
+      return "🏅 " + (await who(event.userId)) + " desbloqueou a conquista " + event.emoji + " **" + event.title + "**.";
   }
 }

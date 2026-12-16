@@ -1,0 +1,112 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { Container } from "../../core/container.js";
+import { openDatabase } from "../../db/client.js";
+import { ChatRepository } from "../../db/repositories/ChatRepository.js";
+import { MissionRepository } from "../../db/repositories/MissionRepository.js";
+import { GameData } from "../gamedata/GameData.js";
+import { dayKey, weekKey, type WildEntry } from "../chat/rules.js";
+import { ACHIEVEMENTS, applyProgress, dailyMissions, featuredSpecies, newAchievements, weeklyMissions, type AchievementStats, type ProgressEvent } from "./rules.js";
+import { recordProgress } from "./service.js";
+
+const NOW = Date.UTC(2026, 11, 15, 15);
+
+test("missões: o sorteio é fixo por jogador e período, e cada uma conta o seu acontecimento", () => {
+  const day = dayKey(NOW);
+  const a = dailyMissions("u1", day);
+  assert.equal(a.length, 3);
+  assert.deepEqual(dailyMissions("u1", day), a, "o mesmo jogador vê as mesmas o dia todo");
+  assert.equal(new Set(a.map((mission) => mission.kind)).size, 3, "sem repetir o tipo");
+  const variety = new Set(Array.from({ length: 30 }, (_, index) => dailyMissions("u" + index, day).map((mission) => mission.kind).join()));
+  assert.ok(variety.size > 5, "cada jogador tem as suas");
+  const weekly = weeklyMissions("u1", weekKey(NOW), 16);
+  assert.equal(weekly[0]!.kind, "featured");
+  assert.equal(weekly.length, 3);
+
+  const missions = [
+    { id: "d-catch", kind: "catch" as const, target: 2, reward: { money: 600, items: [] } },
+    { id: "d-catch-type", kind: "catch-type" as const, target: 1, type: "water" as const, reward: { money: 800, items: [] } },
+    { id: "w-featured", kind: "featured" as const, target: 1, species: 16, reward: { money: 3000, items: [] } },
+  ];
+  let saved = { progress: {}, done: [] as string[] };
+  let step = applyProgress(missions, saved, { kind: "caught", userId: "u1", species: 16, types: ["normal", "flying"] });
+  assert.deepEqual(step.completed.map((mission) => mission.id), ["w-featured"]);
+  saved = step.next;
+  step = applyProgress(missions, saved, { kind: "wild-defeated", userId: "u1" });
+  assert.deepEqual(step.completed, []);
+  step = applyProgress(missions, step.next, { kind: "caught", userId: "u1", species: 7, types: ["water"] });
+  assert.deepEqual(step.completed.map((mission) => mission.id), ["d-catch", "d-catch-type"]);
+  assert.equal(step.all, true, "fechou as três");
+  assert.deepEqual(applyProgress(missions, step.next, { kind: "caught", userId: "u1", species: 7, types: ["water"] }).completed, [], "cumprida não conta de novo");
+});
+
+test("Pokémon da semana: o mesmo para todos, muda com a semana e não é dos raros", () => {
+  const pool: WildEntry[] = [
+    { dex: 16, min: 2, weight: 40 },
+    { dex: 19, min: 2, weight: 35 },
+    { dex: 147, min: 15, weight: 1 },
+    { dex: 41, min: 7, weight: 20 },
+  ];
+  const weeks = Array.from({ length: 12 }, (_, index) => featuredSpecies("2026-W" + index, pool));
+  assert.ok(!weeks.includes(147));
+  assert.ok(new Set(weeks).size > 1);
+  assert.equal(featuredSpecies("2026-12-14", pool), featuredSpecies("2026-12-14", pool));
+});
+
+test("conquistas: saem dos números e não repetem", () => {
+  const stats: AchievementStats = { caught: 30, shinies: 0, badges: 8, hallOfFame: 1, playMs: 0, hatched: 0, bestStreak: 7, chatMessages: 0, missions: 0 };
+  const ids = newAchievements(stats, []).map((entry) => entry.id);
+  assert.deepEqual(ids, ["caught-1", "caught-25", "badge-1", "badge-4", "badge-8", "champion", "streak-7"]);
+  assert.deepEqual(newAchievements(stats, ids), []);
+  assert.equal(new Set(ACHIEVEMENTS.map((entry) => entry.id)).size, ACHIEVEMENTS.length);
+  assert.ok(ACHIEVEMENTS.length <= 24, "cabem no menu de título (com o Sem título)");
+});
+
+test("missões no jogo: paga a cumprida, o bônus de fechar todas e desbloqueia a conquista", async () => {
+  const db = await openDatabase("file::memory:");
+  const missions = new MissionRepository(db);
+  const gameData = await GameData.load();
+  const money = new Map<string, number>();
+  const bag: [string, number][] = [];
+  const activity: string[] = [];
+  const container = {
+    missions,
+    chat: new ChatRepository(db),
+    gameData,
+    config: { discord: { prefix: "." } },
+    emojis: { item: () => "", type: () => "" },
+    activity: (event: { kind: string; title?: string }) => void activity.push(event.kind + ":" + event.title),
+    trainers: {
+      find: async () => ({ userId: "u1" }),
+      earn: async (id: string, amount: number) => void money.set(id, (money.get(id) ?? 0) + amount),
+      rankingStats: async () => [{ caught: 1, shinies: 0, badges: 0, hallOfFame: 0, playMs: 0 }],
+    },
+    bag: { add: async (_id: string, item: string, quantity: number) => void bag.push([item, quantity]) },
+    campaigns: { get: async () => undefined },
+  } as unknown as Container;
+  const daily = dailyMissions("u1", dayKey(NOW));
+  // manda o acontecimento de cada missão do dia até cumprir todas
+  const eventOf = (kind: string): ProgressEvent =>
+    kind === "catch" || kind === "catch-type"
+      ? ({ kind: "caught", userId: "u1", species: 7, types: [daily.find((mission) => mission.kind === "catch-type")?.type ?? "water"] })
+      : kind === "wild"
+        ? ({ kind: "wild-defeated", userId: "u1" })
+        : kind === "trainer"
+          ? ({ kind: "trainer-win", userId: "u1" })
+          : kind === "chat"
+            ? ({ kind: "chat", userId: "u1", weight: 1 })
+            : ({ kind: "journey", userId: "u1" });
+  const lines: string[] = [];
+  for (const mission of daily) for (let index = 0; index < mission.target; index++) lines.push(...(await recordProgress(container, eventOf(mission.kind), NOW)));
+  const saved = await missions.get("u1", "d:" + dayKey(NOW));
+  assert.deepEqual([...saved.done].sort(), daily.map((mission) => mission.id).sort());
+  assert.equal(lines.filter((line) => line.startsWith("📋 Missão do dia")).length, 3);
+  assert.ok(lines.some((line) => line.startsWith("🎉 Todas as missões do dia")));
+  assert.ok(bag.some(([item, quantity]) => item === "ultra-ball" && quantity === 3), "bônus do dia");
+  assert.ok((money.get("u1") ?? 0) >= daily.reduce((sum, mission) => sum + mission.reward.money, 0));
+  assert.ok(lines.some((line) => line.includes("**Novato**")), "a conquista da primeira captura");
+  assert.ok(activity.includes("achievement:Novato"));
+  assert.ok((await missions.completed("u1")) >= 3);
+  const again = await recordProgress(container, { kind: "wild-defeated", userId: "u1" }, NOW);
+  assert.ok(!again.some((line) => line.includes("Novato")), "a conquista não sai duas vezes");
+});

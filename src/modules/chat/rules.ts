@@ -176,6 +176,20 @@ export class ChatHeat {
     return now < until ? until : undefined;
   }
 
+  /** A Hora do Rush do servidor para guardar (até quando vale e quando pode começar outra). */
+  rushState(guildId: string): { rushUntil: number; nextRush: number } {
+    const guild = this.guilds.get(guildId);
+    return { rushUntil: guild?.rushUntil ?? 0, nextRush: guild?.nextRush ?? 0 };
+  }
+
+  /** Depois de reiniciar: volta a Hora do Rush guardada. */
+  restoreRush(guildId: string, state: { rushUntil: number; nextRush: number }): void {
+    const guild = this.guilds.get(guildId) ?? { recent: [], rushUntil: 0, nextRush: 0, lastWild: 0 };
+    guild.rushUntil = Math.max(guild.rushUntil, state.rushUntil);
+    guild.nextRush = Math.max(guild.nextRush, state.nextRush);
+    this.guilds.set(guildId, guild);
+  }
+
   /** Mensagens que contaram no servidor na última meia hora e de quantas pessoas (para mostrar quanto falta para o Rush). */
   warmth(guildId: string, now: number): { messages: number; people: number } {
     const recent = (this.guilds.get(guildId)?.recent ?? []).filter((entry) => now - entry.at < RUSH_WINDOW_MS);

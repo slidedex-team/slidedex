@@ -12,7 +12,7 @@ import { allHpBarEmojis } from "../../src/modules/emojis/hpBarEmojis.js";
 import { translateTypeIcon } from "../../src/modules/summary-render/ptLabels.js";
 import { paths } from "../../src/shared/paths.js";
 import { DECOMP_COMMITS } from "../scraper/battle/scrapeBattleAssets.js";
-import { decodeIndexedPng, parseJascPalette, renderSprite } from "../scraper/battle/gba.js";
+import { decodeIndexedPng, parseJascPalette, renderSprite, type IndexedImage } from "../scraper/battle/gba.js";
 import { DecompSource } from "../scraper/decomp/source.js";
 
 /** Imagem crua (RGBA). */
@@ -109,6 +109,40 @@ export function sharedItemEmojiName(palette: string): string | undefined {
   return match ? "i_tm_" + match[1] : undefined;
 }
 
+/**
+ * O disco de TM/HM tem o contorno de fora com cantos em cinza claro (cores 11 e 15 da paleta), que viram um halo no
+ * fundo escuro do Discord: no contorno de fora, o cinza claro some e o cinza médio vira o escuro (cor 1). O furo do
+ * meio fica como está.
+ */
+export function cleanDiscOutline(image: IndexedImage): IndexedImage {
+  const { width, height, indices } = image;
+  const outside = new Uint8Array(width * height);
+  const queue: number[] = [];
+  for (let x = 0; x < width; x++) queue.push(x, (height - 1) * width + x);
+  for (let y = 0; y < height; y++) queue.push(y * width, y * width + width - 1);
+  while (queue.length) {
+    const at = queue.pop()!;
+    if (outside[at] || indices[at] !== 0) continue;
+    outside[at] = 1;
+    const x = at % width;
+    if (x > 0) queue.push(at - 1);
+    if (x < width - 1) queue.push(at + 1);
+    if (at >= width) queue.push(at - width);
+    if (at < width * (height - 1)) queue.push(at + width);
+  }
+  const next = Uint8Array.from(indices);
+  const touchesOutside = (at: number) => {
+    const x = at % width;
+    return (x > 0 && outside[at - 1]) || (x < width - 1 && outside[at + 1]) || (at >= width && outside[at - width]) || (at < width * (height - 1) && outside[at + width]);
+  };
+  for (let at = 0; at < indices.length; at++) {
+    if (!touchesOutside(at)) continue;
+    if (indices[at] === 11) next[at] = 0;
+    else if (indices[at] === 15) next[at] = 1;
+  }
+  return { ...image, indices: next };
+}
+
 async function itemImages(images: Map<string, Buffer>, layout: EmojiLayout, log: (line: string) => void): Promise<void> {
   const items = JSON.parse(await readFile(path.join(paths.gen3Data, "items.json"), "utf8")) as ItemData[];
   const sources = await Promise.all(
@@ -126,7 +160,8 @@ async function itemImages(images: Map<string, Buffer>, layout: EmojiLayout, log:
     const name = sharedItemEmojiName(found.entry.palette) ?? itemEmojiName(item.name);
     layout.items[item.name] = name;
     if (images.has(name)) continue;
-    const png = decodeIndexedPng(await found.source.readBinary(found.entry.icon));
+    const decoded = decodeIndexedPng(await found.source.readBinary(found.entry.icon));
+    const png = sharedItemEmojiName(found.entry.palette) ? cleanDiscOutline(decoded) : decoded;
     const palette = parseJascPalette(await found.source.read(found.entry.palette))[0]!;
     images.set(name, await squarePng(trim(renderSprite(png, palette))));
   }

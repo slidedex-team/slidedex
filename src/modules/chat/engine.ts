@@ -7,7 +7,7 @@ import { hurryJourney, isJourneyMoving } from "../campaign/journeyService.js";
 import { withCampaignLock } from "../campaign/service.js";
 import { COLORS, text, v2 } from "../ui/v2.js";
 import { CHAT_EGG_STEPS, ChatHeat, countDay, friendshipGain, hatchSteps, streakReward, weekKey, weekWinners, type ChatDay, type ChatReward } from "./rules.js";
-import { spawnChatWild } from "./wild.js";
+import { resumeChatWilds, spawnChatWild } from "./wild.js";
 
 /** Amizade das evoluções por amizade (Golbat, Eevee, Pichu, Togepi…). */
 const FRIENDSHIP_EVOLVES = 220;
@@ -120,6 +120,10 @@ export async function chatMessage(container: Container, message: Message<true>):
   const trainer = await container.trainers.find(userId);
   if (!trainer) return;
   const postable = canPost(message);
+  if (rush) {
+    const state = heat.rushState(guildId);
+    void container.rooms?.save("chat-rush", guildId, { guildId, ...state }, state.nextRush).catch(() => undefined);
+  }
   if (rush && postable) void announceRush(message, heat.rushUntil(guildId, now) ?? now).catch((error: unknown) => container.logger.warn("Não consegui avisar a Hora do Rush", error));
   if (wild && postable && message.channel.isSendable()) void spawnChatWild(container, message.channel, guildId, now).catch((error: unknown) => container.logger.warn("Falha no Pokémon selvagem do chat", error));
 
@@ -132,16 +136,19 @@ export async function chatMessage(container: Container, message: Message<true>):
   await chat.addPoints(guildId, weekKey(now), userId, weight * multiplier, message.channelId);
   if (effects.eggReady) void message.react("🥚").catch(() => undefined);
   if (effects.beloved) void message.react("💖").catch(() => undefined);
+  const lines: string[] = [];
   if (completed) {
     const reward = streakReward(next.streak);
     await pay(container, userId, reward);
     const prefix = container.config.discord.prefix;
-    const line =
+    lines.push(
       next.streak === 1
         ? "🔥 Meta de conversa de hoje cumprida! Ganhou " + rewardText(container, reward) + ". Volte amanhã para a sequência crescer (`" + prefix + "conversa`)."
-        : "🔥 **" + next.streak + " dias seguidos** conversando! Ganhou " + rewardText(container, reward) + ". Veja tudo em `" + prefix + "conversa`.";
-    await message.reply({ content: line, allowedMentions: { parse: [], repliedUser: false }, flags: MessageFlags.SuppressNotifications }).catch(() => undefined);
+        : "🔥 **" + next.streak + " dias seguidos** conversando! Ganhou " + rewardText(container, reward) + ". Veja tudo em `" + prefix + "conversa`.",
+    );
   }
+  lines.push(...((await container.progress?.({ kind: "chat", userId, weight })) ?? []));
+  if (lines.length) await message.reply({ content: lines.join("\n").slice(0, 2000), allowedMentions: { parse: [], repliedUser: false }, flags: MessageFlags.SuppressNotifications }).catch(() => undefined);
 }
 
 /** Paga as semanas que acabaram em cada servidor (o pódio ganha dinheiro e Rare Candy) e avisa no canal do 1º lugar. */
@@ -172,8 +179,19 @@ export async function payChatWeeks(client: Client, container: Container, now = D
   return paid;
 }
 
-/** Ao ligar e de hora em hora: paga as semanas que terminaram (inclusive com o bot desligado na virada). */
-export function startChatWeeks(client: Client, container: Container): void {
+/**
+ * Ao ligar: a Hora do Rush e os selvagens que estavam valendo voltam, e as semanas que terminaram (inclusive com o bot
+ * desligado na virada) são pagas, depois de hora em hora.
+ */
+export async function startChat(client: Client, container: Container): Promise<{ rushes: number; wilds: number }> {
+  const rushes = (await container.rooms?.list<{ guildId: string; rushUntil: number; nextRush: number }>("chat-rush")) ?? [];
+  for (const rush of rushes) heat.restoreRush(rush.guildId, rush);
+  const wilds = await resumeChatWilds(client, container);
+  startChatWeeks(client, container);
+  return { rushes: rushes.length, wilds };
+}
+
+function startChatWeeks(client: Client, container: Container): void {
   const run = () =>
     void payChatWeeks(client, container).then(
       (paid) => paid && container.logger.info("Prêmio da semana da conversa pago em " + paid + " servidor(es)."),

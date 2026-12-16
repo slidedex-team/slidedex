@@ -3,6 +3,7 @@ import type { Container } from "../../core/container.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
 import { MAX_LEVEL } from "../../domain/pokemon/types.js";
 import { memoryReport, memorySnapshot } from "../../modules/ops/memory.js";
+import { setErrorChannel } from "../../modules/ops/errorChannel.js";
 import { COLORS, errorNotice, notice } from "../../modules/ui/v2.js";
 
 const money = (value: number) => "₽" + value.toLocaleString("pt-BR");
@@ -20,6 +21,7 @@ function usage(prefix: string): string {
     p + "curar @jogador` cura a equipe",
     p + "memoria` mostra quanto de RAM o bot está usando",
     p + "backup` faz um backup dos saves agora e manda na sua DM",
+    p + "erros` faz este canal receber os avisos e erros do bot; " + p + "erros off` desliga",
   ].join("\n");
 }
 
@@ -42,7 +44,7 @@ export default defineCommand({
   name: "adm",
   description: "Comandos do dono do bot (itens, dinheiro e Pokémon dos jogadores).",
   aliases: ["admin", "dono"],
-  usage: "<ver|item|dinheiro|pokemon|curar|memoria|backup> ...",
+  usage: "<ver|item|dinheiro|pokemon|curar|memoria|backup|erros> ...",
   async execute({ message, args, prefix, container }) {
     if (!container.permissions.isOwner(message.author.id)) {
       await message.reply(errorNotice("Só o dono do bot pode usar esse comando."));
@@ -66,6 +68,13 @@ export default defineCommand({
         .send({ content: "💾 **Backup dos saves** (pedido agora): " + Math.round(result.bytes / 1024) + " KB.", files: [{ attachment: result.gzip, name: result.name }] })
         .then(() => true, () => false);
       await message.reply(sent ? notice("💾 Backup feito e enviado na sua DM (" + Math.round(result.bytes / 1024) + " KB).", COLORS.success) : errorNotice("Fiz o backup, mas não consegui mandar na sua DM. Libere as mensagens diretas e tente de novo."));
+      return;
+    }
+    if (group && group.toLowerCase() === "erros") {
+      const off = rest[0]?.toLowerCase() === "off";
+      await setErrorChannel(container, off ? undefined : message.channelId);
+      container.logger.info("[adm] " + message.author.id + (off ? " desligou o canal de erros" : " escolheu o canal de erros " + message.channelId));
+      await message.reply(notice(off ? "🔕 O bot não manda mais os erros para um canal (continuam no log)." : "🚨 Este canal passa a receber os avisos e erros do bot, juntos a cada 15 segundos.", COLORS.success));
       return;
     }
     const action = group === "ver" || group === "curar" ? undefined : rest.shift()?.toLowerCase();

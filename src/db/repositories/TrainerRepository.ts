@@ -99,7 +99,12 @@ export class TrainerRepository {
   }
 
   /** Os números do ranking de todos os treinadores numa consulta só (o save da campanha é lido pelo SQLite, sem carregar o JSON). */
-  async rankingStats(): Promise<RankingStats[]> {
+  async setTitle(userId: string, title: string | null): Promise<void> {
+    await this.db.update(trainers).set({ title }).where(eq(trainers.userId, userId));
+  }
+
+  /** Os números do ranking de todos (ou só de um treinador). */
+  async rankingStats(userId?: string): Promise<RankingStats[]> {
     const rows = await this.db.all<Record<string, unknown>>(sql`
       SELECT t.user_id AS userId, t.gender AS gender, t.money AS money, t.play_ms AS playMs,
         (SELECT COUNT(*) FROM (SELECT p.species FROM pokedex p WHERE p.user_id = t.user_id AND p.caught = 1 UNION SELECT m.species FROM pokemon m WHERE m.owner_id = t.user_id AND m.is_egg = 0)) AS caught,
@@ -112,7 +117,8 @@ export class TrainerRepository {
         json_extract(c.state, '$.minigames.pokemonJump.bestScore') AS pokemonJump,
         json_extract(c.state, '$.minigames.dodrio.bestScore') AS dodrio,
         json_extract(c.state, '$.minigames.berryCrush') AS berryCrush
-      FROM trainers t LEFT JOIN campaigns c ON c.user_id = t.user_id`);
+      FROM trainers t LEFT JOIN campaigns c ON c.user_id = t.user_id
+      ${userId === undefined ? sql`` : sql`WHERE t.user_id = ${userId}`}`);
     const num = (value: unknown) => (typeof value === "number" ? value : typeof value === "bigint" ? Number(value) : Number(value ?? 0) || 0);
     return rows.map((row) => {
       let crush = 0;

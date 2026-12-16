@@ -2,13 +2,16 @@ import { Events } from "discord.js";
 import { defineEvent } from "./types.js";
 import { estimateOldPlayTimes } from "../../modules/campaign/playTime.js";
 import { resumeJourneys } from "../../modules/campaign/journeyService.js";
-import { startChatWeeks } from "../../modules/chat/engine.js";
+import { startChat } from "../../modules/chat/engine.js";
+import { startErrorChannel } from "../../modules/ops/errorChannel.js";
 
 export default defineEvent({
   event: Events.ClientReady,
   once: true,
   async execute(client) {
     const { logger, config, sprites, gameData, emojis, permissions } = client.container;
+    // o canal de erros (.adm erros) primeiro: o que der errado daqui em diante já chega lá
+    await startErrorChannel(client, client.container).catch((error: unknown) => logger.warn("Não consegui ligar o canal de erros", error));
     await permissions.loadApplicationOwners(client).catch((error) => logger.warn("Não consegui buscar o dono do app", error));
     // o tempo de jogo de quem jogou antes do relógio novo vem do progresso na campanha (uma vez)
     const estimated = await estimateOldPlayTimes(client.container).catch((error: unknown) => {
@@ -22,8 +25,12 @@ export default defineEvent({
       return 0;
     });
     if (journeys) logger.info(`${journeys} viagem(ns) retomada(s).`);
-    // o pódio da conversa de cada semana que acabou (de hora em hora)
-    startChatWeeks(client, client.container);
+    // a Hora do Rush e os selvagens do chat que estavam valendo, e o pódio de cada semana que acabou (de hora em hora)
+    const chat = await startChat(client, client.container).catch((error: unknown) => {
+      logger.warn("Não consegui retomar a conversa", error);
+      return undefined;
+    });
+    if (chat && (chat.rushes || chat.wilds)) logger.info(`Conversa retomada: ${chat.rushes} Hora(s) do Rush e ${chat.wilds} selvagem(ns) no chat.`);
     // os app emojis deste bot: o manifesto passa a usar os ids dele (funciona em outro app depois do npm run emojis:setup)
     const appEmojis = await client.application?.emojis.fetch().catch((error: unknown) => {
       logger.warn("Não consegui buscar os app emojis", error);

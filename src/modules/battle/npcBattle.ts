@@ -584,6 +584,7 @@ export async function finalizeNpc(container: Container, row: BattleRow, battle: 
     );
   }
   await container.battles.delete(row.userId);
+  if (result?.victory) extra.push(...((await container.progress?.({ kind: "trainer-win", userId: row.userId })) ?? []));
   if (result && !result.drew && (!result.victory || NOTABLE_TRAINER.test(meta.trainerId))) {
     container.activity?.({ kind: "trainer-battle", userId: row.userId, trainer: meta.name, victory: result.victory, ...(meta.tower ? { tower: true } : {}), ...(trainerEmojiName(meta.pic) ? { emoji: trainerEmojiName(meta.pic)! } : {}) });
   }

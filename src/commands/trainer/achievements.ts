@@ -1,0 +1,77 @@
+import { ActionRowBuilder, ContainerBuilder, StringSelectMenuBuilder, type MessageActionRowComponentBuilder } from "discord.js";
+import { defineCommand } from "../../core/commands/types.js";
+import type { Container } from "../../core/container.js";
+import { customId, defineButton } from "../../core/interactions/types.js";
+import { ACHIEVEMENTS, achievement } from "../../modules/missions/rules.js";
+import { checkAchievements } from "../../modules/missions/service.js";
+import { COLORS, ephemeral, errorNotice, separator, text, v2, type V2Payload } from "../../modules/ui/v2.js";
+
+const NONE = "none";
+
+/** As conquistas do jogador (as trancadas aparecem com o que falta) e o menu para escolher o título do cartão. */
+export async function achievementsCard(container: Container, userId: string): Promise<V2Payload> {
+  await checkAchievements(container, userId);
+  const unlocked = new Map(((await container.missions?.achievements(userId)) ?? []).map((entry) => [entry.id, entry.at]));
+  const title = achievement((await container.trainers.find(userId))?.title);
+  const date = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeZone: "America/Sao_Paulo" });
+  const lines = ACHIEVEMENTS.map((entry) => {
+    const at = unlocked.get(entry.id);
+    return at ? entry.emoji + " **" + entry.title + "** · " + entry.description + " _(" + date.format(at) + ")_" : "🔒 ~~" + entry.title + "~~ · " + entry.description;
+  });
+  const card = new ContainerBuilder()
+    .setAccentColor(COLORS.shiny)
+    .addTextDisplayComponents(
+      text(
+        "## 🏅 Conquistas · " + unlocked.size + "/" + ACHIEVEMENTS.length,
+        title ? "Título no cartão: " + title.emoji + " **" + title.title + "**" : "Escolha uma conquista abaixo para virar o seu título no cartão de treinador.",
+      ),
+    )
+    .addSeparatorComponents(separator())
+    .addTextDisplayComponents(text(...lines));
+  const owned = ACHIEVEMENTS.filter((entry) => unlocked.has(entry.id));
+  if (owned.length) {
+    card.addActionRowComponents(
+      new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
+        new StringSelectMenuBuilder()
+          .setCustomId(customId("ach", userId, "title"))
+          .setPlaceholder("Escolher o título do cartão…")
+          .addOptions([
+            { label: "Sem título", value: NONE, default: !title },
+            ...owned.slice(0, 24).map((entry) => ({ label: entry.title, value: entry.id, description: entry.description.slice(0, 100), emoji: entry.emoji, default: entry.id === title?.id })),
+          ]),
+      ),
+    );
+  }
+  return v2(card);
+}
+
+export const achievementsButton = defineButton({
+  prefix: "ach",
+  async execute(interaction, [userId], container) {
+    if (interaction.user.id !== userId || !interaction.isStringSelectMenu()) {
+      await interaction.reply(ephemeral(errorNotice("Essas conquistas não são suas. Use `" + container.config.discord.prefix + "conquistas` para ver as suas.")));
+      return;
+    }
+    const value = interaction.values[0];
+    const unlocked = new Set(((await container.missions?.achievements(userId)) ?? []).map((entry) => entry.id));
+    if (value !== NONE && !unlocked.has(value ?? "")) {
+      await interaction.reply(ephemeral(errorNotice("Essa conquista ainda está trancada.")));
+      return;
+    }
+    await container.trainers.setTitle(userId, value === NONE ? null : (value ?? null));
+    await interaction.update(await achievementsCard(container, userId));
+  },
+});
+
+export default defineCommand({
+  name: "conquistas",
+  description: "Mostra as suas conquistas e deixa escolher uma como título no cartão de treinador.",
+  aliases: ["conquista", "titulo", "título", "titulos", "títulos", "achievements"],
+  async execute({ message, prefix, container }) {
+    if (!(await container.trainers.find(message.author.id))) {
+      await message.reply(errorNotice(`Você ainda não começou! Use \`${prefix}cadastro\`.`));
+      return;
+    }
+    await message.reply(await achievementsCard(container, message.author.id));
+  },
+});
