@@ -1,0 +1,477 @@
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, StringSelectMenuBuilder, type MessageActionRowComponentBuilder } from "discord.js";
+import { randomBytes } from "node:crypto";
+import type { Container } from "../../core/container.js";
+import { customId } from "../../core/interactions/types.js";
+import type { MinigameKind, MinigameRecords } from "../campaign/state.js";
+import { withCampaignLock } from "../campaign/service.js";
+import { giveBerryPowder, berryPowderOf } from "../campaign/script.js";
+import { pokemonName } from "../pokemon/presentPokemon.js";
+import { COLORS, componentEmoji, separator, text, v2, type V2Payload } from "../ui/v2.js";
+import * as crush from "./berryCrush.js";
+import * as jump from "./pokemonJump.js";
+import * as dodrio from "./dodrio.js";
+import { LIMITS, TITLES } from "./info.js";
+
+export { LIMITS, TITLES };
+
+export const PREFIX = "mg";
+/** A sala some se ninguém começar em 10 minutos (como a do Colosseum). */
+export const LOBBY_IDLE_MS = 10 * 60_000;
+/** A contagem 3, 2, 1 do minigame_countdown.c. */
+export const COUNTDOWN_MS = 3000;
+/** Intervalo mínimo entre edições da mensagem do jogo (o Discord limita as edições). */
+export const EDIT_MS = 1200;
+
+const ICONS: Record<MinigameKind, string> = { "berry-crush": "🫐", "pokemon-jump": "🌿", dodrio: "🐦" };
+
+export interface RoomPlayer {
+  userId: string;
+  name: string;
+  ready: boolean;
+  /** Berry Crush: a Berry escolhida. */
+  berry?: string;
+  /** Pokémon Jump e Dodrio: o Pokémon que entra. */
+  pokemonId?: number;
+  species?: number;
+  jumpType?: jump.JumpType;
+}
+
+export interface MinigameRoom {
+  id: string;
+  kind: MinigameKind;
+  guildId: string;
+  channelId: string;
+  messageId?: string;
+  players: RoomPlayer[];
+  status: "lobby" | "countdown" | "playing" | "over" | "closed";
+  createdAt: number;
+  startsAt?: number;
+  crush?: crush.CrushGame;
+  jump?: jump.JumpGame;
+  dodrio?: dodrio.DodrioGame;
+  /** A tela mudou desde a última edição. */
+  dirty: boolean;
+  /** Mudou de fase (a janela do pulo abriu, por exemplo): edita na hora. */
+  urgent: boolean;
+  lastEdit: number;
+  results?: string[];
+  notice?: string;
+  /** Dodrio: quando a árvore deu o último passo. */
+  lastTick?: number;
+}
+
+const rooms = new Map<string, MinigameRoom>();
+
+export function getRoom(id: string): MinigameRoom | undefined {
+  return rooms.get(id);
+}
+
+const mention = (userId: string) => "<@" + userId + ">";
+
+function button(id: string, label: string, args: (string | number)[], style = ButtonStyle.Secondary, emoji?: string, disabled = false): ButtonBuilder {
+  const builder = new ButtonBuilder().setCustomId(customId(PREFIX, id, ...args)).setLabel(label.slice(0, 80)).setStyle(style).setDisabled(disabled);
+  const parsed = componentEmoji(emoji);
+  return parsed ? builder.setEmoji(parsed) : builder;
+}
+
+function row(...components: MessageActionRowComponentBuilder[]): ActionRowBuilder<MessageActionRowComponentBuilder> {
+  return new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(...components);
+}
+
+/** O líder chamou os outros treinadores: a sala abre no canal e cada um entra escolhendo a Berry ou o Pokémon. */
+export async function createRoom(
+  container: Container,
+  input: { kind: MinigameKind; guildId: string; channelId: string; players: { userId: string; name: string }[] },
+  now = Date.now(),
+): Promise<{ error: string } | { room: MinigameRoom }> {
+  const prefix = container.config.discord.prefix;
+  const { min, max } = LIMITS[input.kind];
+  if (new Set(input.players.map((player) => player.userId)).size !== input.players.length) return { error: "Escolha treinadores diferentes." };
+  if (input.players.length < min || input.players.length > max) return { error: TITLES[input.kind] + " é de " + min + " a " + max + " treinadores, contando com você." };
+  for (const player of input.players) {
+    if (!(await container.trainers.find(player.userId))) return { error: mention(player.userId) + " ainda não tem cadastro (`" + prefix + "cadastro`)." };
+    if (activeRoomOf(player.userId)) return { error: mention(player.userId) + " já está em outra sala de minijogo." };
+  }
+  const room: MinigameRoom = {
+    id: randomBytes(5).toString("hex"),
+    kind: input.kind,
+    guildId: input.guildId,
+    channelId: input.channelId,
+    players: input.players.map((player) => ({ ...player, ready: false })),
+    status: "lobby",
+    createdAt: now,
+    dirty: false,
+    urgent: false,
+    lastEdit: 0,
+  };
+  rooms.set(room.id, room);
+  return { room };
+}
+
+export function activeRoomOf(userId: string): MinigameRoom | undefined {
+  for (const room of rooms.values()) if (room.status !== "over" && room.status !== "closed" && room.players.some((player) => player.userId === userId)) return room;
+  return undefined;
+}
+
+export function closeRoom(room: MinigameRoom, notice: string): void {
+  room.status = "closed";
+  room.notice = notice;
+  room.dirty = true;
+  room.urgent = true;
+}
+
+export function forgetRoom(room: MinigameRoom): void {
+  rooms.delete(room.id);
+}
+
+export function playerIndex(room: MinigameRoom, userId: string): number {
+  return room.players.findIndex((player) => player.userId === userId);
+}
+
+// ---------------------------------------------------------------------------
+// Entrar: a Berry do Berry Crush, o Pokémon do Pokémon Jump, o Dodrio
+
+/** O que cada um pode levar: as Berries da mochila, os Pokémon pequenos da equipe ou o Dodrio. */
+export async function joinOptions(container: Container, room: MinigameRoom, userId: string): Promise<{ label: string; value: string; emoji?: string; description?: string }[]> {
+  if (room.kind === "berry-crush") {
+    const bag = await container.bag.get(userId);
+    return Object.entries(bag)
+      .filter(([item, quantity]) => quantity > 0 && crush.BERRY_CRUSH_DATA[item])
+      .slice(0, 25)
+      .map(([item, quantity]) => ({ label: ((container.gameData.item(item)?.displayName ?? item) + " ×" + quantity).slice(0, 100), value: item, emoji: container.emojis.item(item), description: "Dificuldade " + crush.BERRY_CRUSH_DATA[item]!.difficulty + " · rende " + crush.BERRY_CRUSH_DATA[item]!.powder + " de pó" }));
+  }
+  const party = await container.game.party(userId);
+  return party
+    .filter((owned) => !owned.data.isEgg && (room.kind === "dodrio" ? container.gameData.species(owned.data.species)?.name === "dodrio" : jumpTypeOf(container, owned.data.species) !== undefined))
+    .map((owned) => ({ label: (pokemonName(container, owned.data) + " Nv. " + owned.data.level).slice(0, 100), value: String(owned.id), emoji: container.emojis.pokemon(owned.data.species) }));
+}
+
+export function jumpTypeOf(container: Container, species: number): jump.JumpType | undefined {
+  const name = container.gameData.species(species)?.name;
+  return name ? jump.POKEMON_JUMP_SPECIES[name] : undefined;
+}
+
+/** Escolheu: a Berry ou o Pokémon ficam marcados e o jogador está pronto. */
+export async function choose(container: Container, room: MinigameRoom, userId: string, value: string): Promise<string | undefined> {
+  const player = room.players[playerIndex(room, userId)];
+  if (!player || room.status !== "lobby") return "A sala já começou.";
+  const options = await joinOptions(container, room, userId);
+  if (!options.some((option) => option.value === value)) return room.kind === "berry-crush" ? "Você não tem essa Berry." : "Esse Pokémon não pode entrar.";
+  if (room.kind === "berry-crush") player.berry = value;
+  else {
+    const owned = (await container.game.party(userId)).find((mon) => String(mon.id) === value);
+    if (!owned) return "Esse Pokémon não está na equipe.";
+    player.pokemonId = owned.id;
+    player.species = owned.data.species;
+    const type = jumpTypeOf(container, owned.data.species);
+    if (type) player.jumpType = type;
+  }
+  player.ready = true;
+  room.dirty = true;
+  room.urgent = true;
+  return undefined;
+}
+
+export function leave(room: MinigameRoom, userId: string): void {
+  const player = room.players[playerIndex(room, userId)];
+  if (!player) return;
+  // "A member dropped out. The game will be canceled."
+  closeRoom(room, (room.status === "lobby" ? "**" + player.name + "** saiu da sala." : "**" + player.name + "** saiu do jogo.") + " O jogo foi cancelado.");
+}
+
+/** Todos prontos: o Berry Crush tira a Berry de cada um da mochila e começa a contagem. */
+export async function startIfReady(container: Container, room: MinigameRoom, now = Date.now()): Promise<void> {
+  if (room.status !== "lobby" || room.players.some((player) => !player.ready)) return;
+  if (room.kind === "berry-crush") {
+    const taken: RoomPlayer[] = [];
+    for (const player of room.players) {
+      if (await container.bag.take(player.userId, player.berry!, 1)) {
+        taken.push(player);
+        continue;
+      }
+      for (const back of taken) await container.bag.add(back.userId, back.berry!, 1);
+      player.ready = false;
+      delete player.berry;
+      room.notice = "**" + player.name + "** não tem mais essa Berry. Escolha outra.";
+      room.dirty = true;
+      return;
+    }
+  }
+  room.status = "countdown";
+  room.startsAt = now + COUNTDOWN_MS;
+  room.notice = undefined;
+  room.dirty = true;
+  room.urgent = true;
+}
+
+// ---------------------------------------------------------------------------
+// O relógio de cada sala
+
+/** Anda o jogo; quando acaba devolve true para aplicar os resultados (uma vez). */
+export function tickRoom(room: MinigameRoom, now: number, random: () => number = Math.random): boolean {
+  if (room.status === "lobby" && now - room.createdAt > LOBBY_IDLE_MS) {
+    closeRoom(room, "Ninguém começou em 10 minutos e a sala fechou.");
+    return false;
+  }
+  if (room.status === "countdown" && now >= (room.startsAt ?? now)) {
+    room.status = "playing";
+    if (room.kind === "berry-crush") room.crush = crush.newCrushGame(room.players.map((player) => ({ userId: player.userId, name: player.name, berry: player.berry! })), now);
+    else if (room.kind === "pokemon-jump") room.jump = jump.newJumpGame(room.players.map((player) => ({ userId: player.userId, name: player.name, species: player.species ?? 0, jumpType: player.jumpType ?? "normal" })), now, random);
+    else room.dodrio = dodrio.newDodrioGame(room.players.map((player) => ({ userId: player.userId, name: player.name })), random);
+    room.lastTick = now;
+    room.dirty = true;
+    room.urgent = true;
+    return false;
+  }
+  if (room.status !== "playing") return false;
+  if (room.crush) {
+    const before = room.crush.total;
+    crush.tickCrush(room.crush, now);
+    if (room.crush.total !== before) room.dirty = true;
+    if (room.crush.endedAt !== undefined) return finishPlaying(room);
+  } else if (room.jump) {
+    const phase = room.jump.phase;
+    const score = room.jump.score;
+    jump.tickJump(room.jump, now, random);
+    if (room.jump.phase !== phase || room.jump.score !== score) {
+      room.dirty = true;
+      room.urgent = true;
+    }
+    if (room.jump.phase === "over") return finishPlaying(room);
+  } else if (room.dodrio) {
+    while (now - (room.lastTick ?? now) >= dodrio.TICK_MS && !room.dodrio.over) {
+      room.lastTick = (room.lastTick ?? now) + dodrio.TICK_MS;
+      dodrio.tickDodrio(room.dodrio, random);
+      room.dirty = true;
+      room.urgent = true;
+    }
+    if (room.dodrio.over) return finishPlaying(room);
+  }
+  return false;
+}
+
+function finishPlaying(room: MinigameRoom): boolean {
+  room.status = "over";
+  room.dirty = true;
+  room.urgent = true;
+  return true;
+}
+
+/** Um aperto: Esmagar, Pular ou virar a cabeça do Dodrio. */
+export function press(room: MinigameRoom, userId: string, verb: string, args: string[], now = Date.now()): void {
+  const index = playerIndex(room, userId);
+  if (index < 0 || room.status !== "playing") return;
+  if (verb === "crush" && room.crush) {
+    crush.pressCrush(room.crush, index, now);
+    room.dirty = true;
+  } else if (verb === "jump" && room.jump) {
+    jump.pressJump(room.jump, index, now);
+    room.dirty = true;
+    if (room.jump.phase === "over") room.urgent = true;
+  } else if (verb === "head" && room.dodrio) {
+    const head = Number(args[0]);
+    if (head === 0 || head === 1 || head === 2) dodrio.setHead(room.dodrio, index, head);
+    room.dirty = true;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Resultados: pó, recordes e prêmios na campanha de cada um
+
+async function updateCampaign(container: Container, userId: string, change: (records: MinigameRecords, state: Parameters<typeof giveBerryPowder>[0]) => void): Promise<void> {
+  await withCampaignLock(userId, async () => {
+    const row = await container.campaigns.get(userId);
+    if (!row) return;
+    const state = row.state;
+    state.minigames ??= {};
+    change(state.minigames, state);
+    await container.campaigns.save(userId, state);
+  });
+}
+
+function seconds(ms: number): string {
+  const minutes = Math.floor(ms / 60000);
+  const rest = ((ms % 60000) / 1000).toFixed(2);
+  return (minutes ? minutes + " min " : "") + rest + " s";
+}
+
+/** Fim do jogo: grava o que cada um ganhou e monta as linhas da tela de resultados. */
+export async function applyResults(container: Container, room: MinigameRoom, random: () => number = Math.random): Promise<void> {
+  const lines: string[] = [];
+  if (room.crush) {
+    const results = crush.crushResults(room.crush);
+    const count = room.players.length;
+    if (room.crush.timeUp) lines.push("⏱️ O tempo acabou. Não deu para fazer um bom Berry Powder…");
+    lines.push("**Tempo:** " + seconds(results.timeMs) + " · **Velocidade:** " + crush.pressingSpeedText(results.pressingSpeed) + " vezes/s · **Maciez:** " + results.silkiness + "%");
+    lines.push("**Apertos:** " + results.ranking.map((entry, place) => place + 1 + ". " + entry.name + " " + entry.presses).join(" · "));
+    for (const player of room.players) {
+      let total = 0;
+      await updateCampaign(container, player.userId, (records, state) => {
+        if (results.powder) giveBerryPowder(state, results.powder);
+        total = berryPowderOf(state);
+        const speeds = records.berryCrush ?? [0, 0, 0, 0];
+        speeds[count - 2] = Math.max(speeds[count - 2] ?? 0, results.pressingSpeed);
+        records.berryCrush = speeds;
+      });
+      if (results.powder) lines.push("🫙 " + player.name + " ganhou **" + results.powder + "** de Berry Powder bem macio (total: " + total + ").");
+    }
+  } else if (room.jump) {
+    const game = room.jump;
+    const tripped = game.players.filter((player) => player.hit).map((player) => player.name);
+    if (tripped.length) lines.push("💥 " + tripped.join(", ") + (tripped.length > 1 ? " tropeçaram" : " tropeçou") + " no cipó.");
+    lines.push("**Pontos:** " + game.score + " · **Pulos seguidos:** " + game.jumpsInRow + " · **Excelentes seguidos:** " + game.excellentsRecord);
+    const prize = jump.jumpPrize(game.score, random);
+    for (const player of room.players) {
+      await updateCampaign(container, player.userId, (records) => {
+        const best = records.pokemonJump ?? { jumpsInRow: 0, bestScore: 0, excellentsInRow: 0 };
+        records.pokemonJump = { jumpsInRow: Math.max(best.jumpsInRow, game.jumpsInRow), bestScore: Math.max(best.bestScore, game.score), excellentsInRow: Math.max(best.excellentsInRow, game.excellentsRecord) };
+      });
+      if (prize) await container.bag.add(player.userId, prize.item, prize.quantity);
+    }
+    if (prize) lines.push("🎁 Todos ganharam " + prize.quantity + " " + container.emojis.item(prize.item) + " **" + (container.gameData.item(prize.item)?.displayName ?? prize.item) + "**.");
+    else lines.push("-# Com 5000 pontos ou mais cada um ganha Berries.");
+  } else if (room.dodrio) {
+    const game = room.dodrio;
+    const ranked = game.players.map((player, index) => ({ player, index, score: dodrio.dodrioScore(player) })).sort((a, b) => b.score - a.score);
+    for (const [place, entry] of ranked.entries()) lines.push(place + 1 + ". **" + entry.player.name + "** " + entry.score + " pts · 🔵" + entry.player.picked[0] + " 🟢" + entry.player.picked[1] + " 🟡" + entry.player.picked[2] + " · perdidas " + entry.player.missed);
+    const prize = dodrio.dodrioPrize(game, random);
+    for (const [index, player] of game.players.entries()) {
+      await updateCampaign(container, player.userId, (records) => {
+        const best = records.dodrio ?? { berriesPicked: 0, bestScore: 0, berriesPickedInRow: 0 };
+        records.dodrio = { berriesPicked: Math.max(best.berriesPicked, dodrio.berriesPicked(player)), bestScore: Math.max(best.bestScore, dodrio.dodrioScore(player)), berriesPickedInRow: Math.max(best.berriesPickedInRow, player.maxInRow) };
+      });
+      if (prize?.winners.includes(index)) await container.bag.add(player.userId, prize.item, 1);
+    }
+    if (prize) lines.push("🎁 " + prize.winners.map((index) => game.players[index]!.name).join(", ") + " ganhou 1 " + container.emojis.item(prize.item) + " **" + (container.gameData.item(prize.item)?.displayName ?? prize.item) + "**.");
+    else lines.push("-# Quem fizer mais pontos, com 3000 ou mais, ganha uma Berry.");
+  }
+  room.results = lines;
+  room.dirty = true;
+  room.urgent = true;
+}
+
+// ---------------------------------------------------------------------------
+// A mensagem da sala
+
+const BERRY_ICONS = ["🔵", "🟢", "🟡"];
+const NUMBERS = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"];
+
+export function roomCard(container: Container, room: MinigameRoom, now = Date.now()): V2Payload {
+  const card = new ContainerBuilder().setAccentColor(room.status === "closed" ? COLORS.neutral : COLORS.brand).addTextDisplayComponents(text("### " + ICONS[room.kind] + " " + TITLES[room.kind]));
+  if (room.status === "closed") {
+    card.addTextDisplayComponents(text(room.notice ?? "A sala fechou."));
+    return v2(card);
+  }
+  if (room.status === "lobby") return lobbyCard(container, room, card);
+  if (room.status === "countdown") {
+    const left = Math.max(1, Math.ceil(((room.startsAt ?? now) - now) / 1000));
+    card.addTextDisplayComponents(text(playerLine(container, room), "", "## " + ["", "1…", "2…", "3…"][Math.min(3, left)]));
+    return v2(card);
+  }
+  if (room.crush) crushCard(container, room, room.crush, card, now);
+  else if (room.jump) jumpCard(container, room, room.jump, card);
+  else if (room.dodrio) dodrioCard(room, room.dodrio, card);
+  if (room.status === "over") {
+    card.addSeparatorComponents(separator()).addTextDisplayComponents(text("**Resultado**", ...(room.results ?? ["Gravando os resultados…"])));
+  }
+  return v2(card);
+}
+
+function playerLine(container: Container, room: MinigameRoom): string {
+  return room.players.map((player) => (room.kind === "berry-crush" ? container.emojis.item(player.berry ?? "") : container.emojis.pokemon(player.species ?? 0)) + " " + player.name).join(" · ");
+}
+
+const RULES: Record<MinigameKind, string> = {
+  "berry-crush": "Cada um escolhe uma Berry da mochila para esmagar (ela é gasta). Quando começar, todos apertam **Esmagar!** o mais rápido que der: apertar junto com os outros dá bônus e deixa o pó mais macio. Todos ganham Berry Powder para trocar com o homem de Cerulean.",
+  "pokemon-jump": "Cada um leva um Pokémon pequeno que sabe pular. Quando a mensagem disser **PULE AGORA!**, aperte **Pular!**: cedo demais ou tarde demais, o Pokémon tropeça e o jogo acaba. Pular junto dá bônus. Com 5000 pontos todos ganham Berries.",
+  dodrio: "Cada um leva um Dodrio, que alcança 3 colunas com as 3 cabeças. Escolha a cabeça que fica pronta (**Esquerda**, **Meio** ou **Direita**) e pegue as Berries que chegam embaixo: 🔵 10, 🟢 30 e 🟡 50 pontos. Cada Berry que cai no chão pinta um quadrado e tira 50 pontos; com 10 quadrados o jogo acaba.",
+};
+
+function lobbyCard(container: Container, room: MinigameRoom, card: ContainerBuilder): V2Payload {
+  const what = (player: RoomPlayer) =>
+    room.kind === "berry-crush"
+      ? container.emojis.item(player.berry ?? "") + " " + (container.gameData.item(player.berry ?? "")?.displayName ?? "")
+      : container.emojis.pokemon(player.species ?? 0);
+  card.addTextDisplayComponents(
+    text(
+      mention(room.players[0]!.userId) + " chamou " + room.players.slice(1).map((player) => mention(player.userId)).join(", ") + " para jogar!",
+      "",
+      ...room.players.map((player) => (player.ready ? "✅ " + mention(player.userId) + " " + what(player) : "⏳ " + mention(player.userId) + " · escolhendo...")),
+    ),
+  );
+  if (room.notice) card.addTextDisplayComponents(text("⚠️ " + room.notice));
+  card.addSeparatorComponents(separator()).addTextDisplayComponents(text("-# " + RULES[room.kind], "-# Todos clicam em **Entrar**; quando todos estiverem prontos o jogo começa. A sala some em 10 min."));
+  card.addActionRowComponents(row(button(room.id, "Entrar", ["join"], ButtonStyle.Success, "✅"), button(room.id, "Sair", ["leave"], ButtonStyle.Danger, "✖️")));
+  return v2(card);
+}
+
+function bar(value: number, max: number, size = 16): string {
+  const filled = Math.round((Math.min(value, max) / Math.max(1, max)) * size);
+  return "▰".repeat(filled) + "▱".repeat(size - filled);
+}
+
+function crushCard(container: Container, room: MinigameRoom, game: crush.CrushGame, card: ContainerBuilder, now: number): void {
+  const elapsed = (game.endedAt ?? now) - game.startedAt;
+  card.addTextDisplayComponents(
+    text(
+      game.players.map((player) => container.emojis.item(player.berry) + " " + player.name + " **" + player.presses + "**").join(" · "),
+      "",
+      "Esmagador " + bar(crush.crushDepth(game), crush.MAX_DEPTH) + " " + Math.floor((crush.crushDepth(game) * 100) / crush.MAX_DEPTH) + "%",
+      "⏱️ " + seconds(elapsed),
+    ),
+  );
+  if (room.status === "playing") card.addActionRowComponents(row(button(room.id, "Esmagar!", ["crush"], ButtonStyle.Primary, "💥")));
+}
+
+function jumpCard(container: Container, room: MinigameRoom, game: jump.JumpGame, card: ContainerBuilder): void {
+  const status = game.phase === "window" ? "## ⬇️ PULE AGORA!" : game.phase === "swing" ? "### 🌿 O cipó está subindo… espere" : "### 💥 Tropeçou!";
+  card.addTextDisplayComponents(
+    text(
+      "**Pontos:** " + game.score + " · **Pulos seguidos:** " + game.jumpsInRow + (game.lastBonus ? " · ✨ " + game.lastBonus + " juntos!" : ""),
+      "",
+      status,
+      "",
+      game.players.map((player) => container.emojis.pokemon(player.species) + " " + player.name + (player.hit ? " 💥" : game.phase === "window" && player.pressedAt !== undefined ? " ⤴️" : "")).join(" · "),
+    ),
+  );
+  if (room.status === "playing") card.addActionRowComponents(row(button(room.id, "Pular!", ["jump"], ButtonStyle.Primary, "⤴️")));
+}
+
+function dodrioCard(room: MinigameRoom, game: dodrio.DodrioGame, card: ContainerBuilder): void {
+  const columns = dodrio.ACTIVE_COLUMNS[game.players.length] ?? [];
+  const lines: string[] = [];
+  for (let level = 0; level < dodrio.LEVELS; level++) {
+    lines.push(columns.map((column) => { const cell = game.columns[column]; return cell?.berry !== undefined && cell.level === level ? BERRY_ICONS[cell.berry] : "⬛"; }).join(""));
+  }
+  lines.push(columns.map((column) => { const aimer = game.players.findIndex((_, index) => dodrio.aimedColumn(game, index) === column); return aimer >= 0 ? NUMBERS[aimer] : "▪️"; }).join(""));
+  const status = "🟩".repeat(dodrio.STATUS_SQUARES - game.gray) + "⬜".repeat(game.gray);
+  card.addTextDisplayComponents(
+    text(
+      status,
+      "",
+      ...lines,
+      "",
+      // as 3 colunas que o Dodrio de cada um alcança (🟪 a cabeça pronta)
+      ...game.players.map((player, index) => NUMBERS[index] + " " + columns.map((column) => (dodrio.aimedColumn(game, index) === column ? "🟪" : dodrio.headColumns(game, index).includes(column) ? "🟦" : "▫️")).join("") + " " + player.name + " · **" + dodrio.dodrioScore(player) + "** pts (🔵" + player.picked[0] + " 🟢" + player.picked[1] + " 🟡" + player.picked[2] + ")"),
+    ),
+  );
+  if (room.status === "playing") {
+    card.addActionRowComponents(row(button(room.id, "Esquerda", ["head", 0], ButtonStyle.Secondary, "◀️"), button(room.id, "Meio", ["head", 1], ButtonStyle.Primary, "⏺️"), button(room.id, "Direita", ["head", 2], ButtonStyle.Secondary, "▶️")));
+  }
+}
+
+/** O menu (efêmero) de quem clicou Entrar. */
+export async function joinMenu(container: Container, room: MinigameRoom, userId: string): Promise<V2Payload | string> {
+  const options = await joinOptions(container, room, userId);
+  if (!options.length) return room.kind === "berry-crush" ? "Você não tem nenhuma Berry para esmagar." : room.kind === "dodrio" ? "Você precisa de um Dodrio na equipe." : "Nenhum Pokémon da sua equipe pode pular a corda (só os pequenos que sabem pular).";
+  const card = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text(room.kind === "berry-crush" ? "🫐 Qual Berry você vai esmagar? Ela é gasta quando o jogo começar." : "Quem vai entrar?"));
+  card.addActionRowComponents(
+    row(
+      new StringSelectMenuBuilder()
+        .setCustomId(customId(PREFIX, room.id, "pick"))
+        .setPlaceholder(room.kind === "berry-crush" ? "Escolha a Berry" : "Escolha o Pokémon")
+        .addOptions(options.map((option) => ({ label: option.label, value: option.value, ...(option.description ? { description: option.description.slice(0, 100) } : {}), ...(componentEmoji(option.emoji) ? { emoji: componentEmoji(option.emoji)! } : {}) }))),
+    ),
+  );
+  return v2(card);
+}

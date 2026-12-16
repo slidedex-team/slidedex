@@ -323,7 +323,7 @@ function battlerBlock(container: Container, mon: PositionView | null, owner: str
 }
 
 function plain(line: string): string {
-  return line.replace(/\*\*/g, "").replace(/<@!?\d+>/g, "").trim();
+  return line.replace(/\*\*/g, "").replace(/<@!?\d+>/g, "").replace(/<a?:\w+:\d+>\s?/g, "").trim();
 }
 
 function lastMessage(log: string[]): string | undefined {

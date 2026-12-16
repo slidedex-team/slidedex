@@ -36,6 +36,7 @@ import { formatText, hasFlag, isDark, moveId, profileOf, SAFARI_FLAG, snapshot, 
 import { daycareIds, newGame, upgradeState, type CampaignState, type Facing, type FieldAbilities, type FieldMove, type SceneFrame, type ScriptPause } from "./state.js";
 import { FIELD_MOVE_BADGES, fieldActions, flyDestinations } from "./field.js";
 import { needsForget, relearnableMoves, tutorCheck } from "./tutor.js";
+import { LIMITS as MINIGAME_LIMITS, TITLES as MINIGAME_TITLES } from "../minigames/info.js";
 import { TYPE_LABELS } from "../presentation/labels.js";
 import { loadWorld, mapLabel } from "./world.js";
 import { renderShopScreen } from "../shop-render/index.js";
@@ -210,6 +211,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
       const item = data.item(itemNameOf(constant));
       return item ? ((await container.bag.get(userId))[item.name] ?? 0) >= quantity : false;
     },
+    bagItems: () => container.bag.get(userId),
     createMon(dex, level) {
       // CreateMon(mon, species, level, USE_RANDOM_IVS, FALSE, 0, OT_ID_PLAYER_ID, 0): Random32 para o PID e os IVs
       return createPokemon(data, { species: dex, level, versionGroup: "firered-leafgreen", otId: container.game.otId(trainer), shiny: "personality", heldItem: null }, rng);
@@ -855,6 +857,14 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
       case "mart":
         await martControls(session, card, pause.items, trainer.money, options.mart);
         break;
+      case "minigame": {
+        // TryBecomeLinkLeader: em vez de procurar o grupo pelo adaptador sem fio, os outros treinadores do servidor
+        const limits = MINIGAME_LIMITS[pause.game];
+        card.addTextDisplayComponents(text("📡 **" + MINIGAME_TITLES[pause.game] + "** é de " + limits.min + " a " + limits.max + " treinadores. Escolha quem você vai chamar: a sala abre no canal e cada um entra por lá."));
+        card.addActionRowComponents(row(new UserSelectMenuBuilder().setCustomId(customId(PREFIX, userId, "mgsel")).setPlaceholder("Chamar treinadores…").setMinValues(limits.min - 1).setMaxValues(limits.max - 1)));
+        card.addActionRowComponents(row(button(userId, "Cancelar", ["linkcancel"], ButtonStyle.Danger)));
+        break;
+      }
       case "easychat": {
         // a tela do Easy Chat: as 4 palavras do perfil numa janela (2 linhas de 2, como no cartão de treinador)
         const [a, b, c, d] = profileOf(state);

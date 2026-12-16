@@ -174,6 +174,11 @@ export function wrapBattleText(text: string, fits: (line: string) => boolean, ma
 }
 
 // defaultName: Pokémon que escolhe ("O que X vai fazer?") quando o textbox de ação não traz name.
+/** Tira do texto o que é só do Discord: negrito, menções e emojis personalizados. */
+export function plainBattleText(text: string): string {
+  return text.replace(/\*\*/g, "").replace(/<@!?\d+>/g, "").replace(/<a?:\w+:\d+>\s?/g, "").replace(/ {2,}/g, " ").trim();
+}
+
 export async function drawTextbox(target: RgbaImage, ctx: RenderContext, textbox: SceneTextbox, defaultName: string, gameCase: boolean): Promise<void> {
   const { set, fonts } = ctx;
   const windows = TEXT_WINDOWS[ctx.versionGroup];
@@ -181,7 +186,8 @@ export async function drawTextbox(target: RgbaImage, ctx: RenderContext, textbox
   if (textbox.mode === "message" || textbox.mode === "empty") {
     blit(target, await ctx.assets.image(set.textbox.message), 0, y);
     const window = windows.message;
-    const text = textbox.mode === "message" ? textbox.text : "";
+    // a caixa do jogo só tem a fonte do GBA: emojis do Discord (<:p_1:123>) e menções não entram
+    const text = textbox.mode === "message" ? plainBattleText(textbox.text) : "";
     const fits = (line: string) => textWidth(fonts.faces, fonts.charmap, window.font, line) <= window.width - window.textX;
     putTextOnWindow(target, ctx, window, wrapBattleText(text, fits));
     return;

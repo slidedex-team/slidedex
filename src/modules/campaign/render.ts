@@ -255,7 +255,7 @@ function shade(target: RgbaImage, box: { x: number; y: number; width: number; he
  * ScriptMenu_ShowPokemonPic: janela padrão de 8x8 tiles em (x, y) da tela e o sprite de frente no meio
  * (CreateMonSprite_PicBox em 8x + 40, 8y + 40). A tela do GBA tem o jogador no bloco (7, 4).
  */
-export const BOX_TEXT = { money: "DINHEIRO", coins: "FICHAS" } as const;
+export const BOX_TEXT = { money: "DINHEIRO", coins: "FICHAS", powder: "PÓ" } as const;
 
 /**
  * A caixa de dinheiro ou de fichas (DrawMoneyBox / ShowCoinsWindow): janela 8x3 tiles em (x + 1, y + 1) com moldura
@@ -304,6 +304,8 @@ export function coinsBoxValue(coins: number): string {
 async function drawBoxes(canvas: RgbaImage, boxes: NonNullable<SceneFrame["boxes"]>): Promise<void> {
   if (boxes.money !== undefined) await drawInfoBox(canvas, boxes.moneyAt ?? { x: 0, y: 0 }, BOX_TEXT.money, moneyBoxValue(boxes.money));
   if (boxes.coins !== undefined) await drawInfoBox(canvas, boxes.coinsAt ?? { x: 0, y: 0 }, BOX_TEXT.coins, coinsBoxValue(boxes.coins));
+  // DisplayBerryPowderVendorMenu: janela 8x3 em (1, 1) com "POWDER" e a quantidade em 5 casas
+  if (boxes.powder !== undefined) await drawInfoBox(canvas, { x: 0, y: 0 }, BOX_TEXT.powder, String(Math.min(99999, Math.max(0, Math.trunc(boxes.powder)))).padStart(5, " "));
 }
 
 async function drawMonPic(canvas: RgbaImage, scene: Omit<SceneFrame, "text">, camera: Camera, pic: NonNullable<SceneFrame["monPic"]>): Promise<void> {

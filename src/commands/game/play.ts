@@ -8,6 +8,8 @@ import { roamerAfterBattle } from "../../modules/campaign/roamer.js";
 import { battleCard, cardOptions, currentBattleView, expireIfIdle, scheduleStillSwap, startBattle } from "../../modules/battle/BattleService.js";
 import { startNpcBattle, startTowerBattle, trainerCatalog } from "../../modules/battle/npcBattle.js";
 import { openTradeInvite } from "../trade/trade.js";
+import { openMinigameRoom } from "./minigame.js";
+import { TITLES as MINIGAME_TITLES } from "../../modules/minigames/info.js";
 import { createLobby, lobbyCard } from "../../modules/multibattle/MultiBattleService.js";
 import type { ScriptPause } from "../../modules/campaign/state.js";
 import type { UserSelectMenuInteraction } from "discord.js";
@@ -454,6 +456,39 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         await interaction.followUp(opened.payload).catch((error: unknown) => container.logger?.warn("Convite de troca do Cable Club falhou", error));
         return;
       }
+      case "mgsel": {
+        // os minijogos sem fio: a sala com os treinadores escolhidos abre no canal e o script termina com a atendente
+        const pause = state.script?.pause;
+        if (pause?.kind !== "minigame" || !interaction.isUserSelectMenu()) return present(session, interaction);
+        const picked = [...interaction.users.values()];
+        if (picked.some((user) => user.bot || user.id === userId)) return present(session, interaction, { notice: "⚠️ Escolha outros treinadores (nem você, nem bots)." });
+        const players = [{ userId, name: session.playerName }];
+        for (const user of picked) {
+          const member = interaction.guild?.members.cache.get(user.id) ?? (await interaction.guild?.members.fetch(user.id).catch(() => undefined));
+          players.push({ userId: user.id, name: member?.displayName ?? user.displayName });
+        }
+        let sentId: string | undefined;
+        const error = await openMinigameRoom(
+          container,
+          { kind: pause.game, guildId: interaction.guildId ?? "", channelId: interaction.channelId, players },
+          async (payload) => {
+            await present(session, interaction);
+            const sent = await interaction.followUp({ ...payload, allowedMentions: { users: picked.map((user) => user.id) } }).catch((failure: unknown) => {
+              container.logger?.warn("Sala do minijogo falhou", failure);
+              return undefined;
+            });
+            sentId = sent?.id;
+            return sent ? { id: sent.id } : undefined;
+          },
+          interaction.client,
+          () => {
+            state.script = undefined;
+            state.frames = [snapshot(session.host, "Pode ir.\nA sala do " + MINIGAME_TITLES[pause.game] + " está no canal: quando todos entrarem, o jogo começa lá.")];
+          },
+        );
+        if (error && !sentId) return present(session, interaction, { notice: "⚠️ " + error });
+        return;
+      }
       case "union":
         if (!interaction.isStringSelectMenu() || state.map !== UNION_ROOM) return present(session, interaction);
         return present(session, interaction, { union: interaction.values[0] });
@@ -462,7 +497,7 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         return unionAction(session, interaction, action, rest);
       case "linkcancel": {
         // B: cancela a conexão (LINKUP_FAILED) e a atendente se despede
-        if (state.script?.pause?.kind !== "link") return present(session, interaction);
+        if (state.script?.pause?.kind !== "link" && state.script?.pause?.kind !== "minigame") return present(session, interaction);
         state.frames = [];
         await answerScript(session.host, 5, mapEntry);
         return present(session, interaction);

@@ -10,6 +10,7 @@ import { canHold, HELD_PREFIX } from "../items/heldItems.js";
 import { pokemonName } from "../pokemon/presentPokemon.js";
 import { isFieldUsable } from "../items/itemFlow.js";
 import { POCKET_LABELS } from "../presentation/labels.js";
+import { berryPowderOf } from "../campaign/script.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
 
 export const POCKETS = ["items", "poke-balls", "tm-hm", "berries", "key-items"] as const;
@@ -185,6 +186,11 @@ export async function bagCard(container: Container, userId: string, ownerName: s
   const actions = new ActionRowBuilder<MessageActionRowComponentBuilder>();
   if (selected && canHold(selected.item) && party.length) {
     actions.addComponents(new ButtonBuilder().setCustomId(customId("baggive", userId, selected.name)).setLabel(("Dar " + (selected.item?.displayName ?? selected.name) + " a um Pokémon").slice(0, 80)).setStyle(ButtonStyle.Secondary).setEmoji("🤲"));
+  }
+  // FieldUseFunc_PowderJar: "POWDER QTY: {quantidade}"
+  if (selected?.name === "powder-jar") {
+    const campaign = await container.campaigns?.get(userId).catch(() => undefined);
+    card.addTextDisplayComponents(text("🫙 **Berry Powder:** " + (campaign ? berryPowderOf(campaign.state) : 0) + " · troque com o homem da casa de Cerulean ao lado da loja de bicicletas."));
   }
   if (selected?.name === "teachy-tv") actions.addComponents(new ButtonBuilder().setCustomId(customId("ttv", userId, "menu")).setLabel("Ligar a Teachy TV").setStyle(ButtonStyle.Primary).setEmoji("📺"));
   actions.addComponents(new ButtonBuilder().setCustomId(customId("bagclose", userId)).setLabel("Fechar mochila").setStyle(selected ? ButtonStyle.Secondary : ButtonStyle.Primary).setEmoji("✖️"));

@@ -1,0 +1,197 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import * as crush from "./berryCrush.js";
+import * as jump from "./pokemonJump.js";
+import * as dodrio from "./dodrio.js";
+import { applyResults, choose, createRoom, joinOptions, press, startIfReady, tickRoom } from "./MinigameService.js";
+import type { Container } from "../../core/container.js";
+import type { CampaignState } from "../campaign/state.js";
+import { newGame } from "../campaign/state.js";
+
+const fixed = (value: number) => () => value;
+
+test("Berry Crush: o alvo é a soma da dificuldade das Berries e apertar junto dá o bônus do sSyncPressBonus", () => {
+  const game = crush.newCrushGame([{ userId: "a", name: "A", berry: "oran-berry" }, { userId: "b", name: "B", berry: "razz-berry" }], 0);
+  assert.equal(game.target, 50 + 80);
+  assert.equal(game.powderSum, 30 + 70);
+  crush.pressCrush(game, 0, 10);
+  crush.pressCrush(game, 1, 100);
+  crush.tickCrush(game, 300);
+  assert.equal(game.total, 2 + 1, "2 apertos juntos + 1 de bônus");
+  assert.deepEqual(game.players.map((player) => player.synced), [1, 1]);
+  crush.pressCrush(game, 0, 400);
+  crush.tickCrush(game, 600);
+  assert.equal(game.total, 4, "sozinho não tem bônus");
+});
+
+test("Berry Crush: acaba ao chegar no alvo; pó = soma do pó x jogadores x maciez, velocidade em Q24.8", () => {
+  const game = crush.newCrushGame([{ userId: "a", name: "A", berry: "cheri-berry" }, { userId: "b", name: "B", berry: "cheri-berry" }], 0);
+  let now = 0;
+  while (game.endedAt === undefined && now < 60_000) {
+    crush.pressCrush(game, 0, now);
+    crush.pressCrush(game, 1, now + 20);
+    crush.pressCrush(game, 0, now + 120);
+    crush.pressCrush(game, 1, now + 140);
+    now += crush.SYNC_MS;
+    crush.tickCrush(game, now);
+  }
+  assert.ok(game.endedAt !== undefined && !game.timeUp);
+  assert.ok(game.total >= game.target);
+  assert.equal(crush.crushDepth(game), crush.MAX_DEPTH);
+  const results = crush.crushResults(game);
+  assert.ok(results.silkiness >= 50 && results.silkiness <= 100, String(results.silkiness));
+  const fraction = Math.floor((results.silkiness * 256) / 100);
+  assert.equal(results.powder, Math.floor((40 * 2 * 256 * fraction) / 256) >> 8);
+  assert.ok(results.powder > 0);
+  assert.equal(crush.pressingSpeedText(0x0c80), "12.50");
+  assert.equal(crush.pressingSpeedText(0x0340), "3.25");
+});
+
+test("Berry Crush: passou do MAX_TIME, o tempo acaba e não sai pó", () => {
+  const game = crush.newCrushGame([{ userId: "a", name: "A", berry: "starf-berry" }, { userId: "b", name: "B", berry: "starf-berry" }], 0);
+  crush.pressCrush(game, 0, 10);
+  crush.tickCrush(game, crush.MAX_TIME_MS);
+  assert.equal(game.timeUp, true);
+  assert.equal(crush.crushResults(game).powder, 0);
+});
+
+test("Pokémon Jump: pular dentro da janela vale 10 + bônus de quem pula junto; cedo ou tarde tropeça", () => {
+  const players = [{ userId: "a", name: "A", species: 25, jumpType: "normal" as const }, { userId: "b", name: "B", species: 4, jumpType: "fast" as const }];
+  const game = jump.newJumpGame(players, 0, fixed(0));
+  assert.equal(game.phase, "swing");
+  jump.tickJump(game, game.opensAt, fixed(0));
+  assert.equal(game.phase, "window");
+  jump.pressJump(game, 0, game.opensAt + 100);
+  jump.pressJump(game, 1, game.opensAt + 200);
+  jump.tickJump(game, game.opensAt + 250, fixed(0));
+  assert.equal(game.score, 10 + 50, "2 juntos: sScoreBonuses[2] = 50");
+  assert.equal(game.jumpsInRow, 1);
+  assert.equal(game.phase, "swing");
+
+  jump.tickJump(game, game.opensAt, fixed(0));
+  jump.pressJump(game, 0, game.opensAt + 10);
+  jump.pressJump(game, 1, game.opensAt + 1000);
+  jump.tickJump(game, game.opensAt + 1001, fixed(0));
+  assert.equal(game.score, 60 + 10, "longe um do outro: sem bônus");
+
+  const early = jump.newJumpGame(players, 0, fixed(0));
+  jump.pressJump(early, 0, early.opensAt - 1);
+  assert.equal(early.phase, "over");
+  assert.equal(early.players[0]!.hit, true);
+
+  const late = jump.newJumpGame(players, 0, fixed(0));
+  jump.tickJump(late, late.opensAt, fixed(0));
+  jump.pressJump(late, 0, late.opensAt + 10);
+  jump.tickJump(late, late.opensAt + jump.windowMs(late, late.players[1]!) + 1, fixed(0));
+  assert.equal(late.phase, "over");
+  assert.equal(late.players[1]!.hit, true, "o rápido tem a janela menor");
+  assert.ok(jump.windowMs(late, { ...late.players[0]!, jumpType: "slow" }) > jump.windowMs(late, late.players[0]!));
+});
+
+test("Pokémon Jump: o prêmio sai com 5000 pontos e a quantidade sobe com a pontuação", () => {
+  assert.equal(jump.jumpPrize(4990, fixed(0)), undefined);
+  assert.deepEqual(jump.jumpPrize(5000, fixed(0)), { item: "leppa-berry", quantity: 1 });
+  assert.deepEqual(jump.jumpPrize(12500, fixed(0.99)), { item: "iapapa-berry", quantity: 3 });
+  assert.equal(jump.jumpPrize(30000, fixed(0))!.quantity, 5);
+  assert.ok(jump.POKEMON_JUMP_SPECIES.pikachu && jump.POKEMON_JUMP_SPECIES["nidoran-f"] && !jump.POKEMON_JUMP_SPECIES.dodrio);
+  assert.equal(Object.keys(jump.POKEMON_JUMP_SPECIES).length, 100);
+});
+
+test("Dodrio Berry Picking: a cabeça virada para a coluna come a Berry; ninguém virado, ela cai e pinta um quadrado", () => {
+  const game = dodrio.newDodrioGame([{ userId: "a", name: "A" }, { userId: "b", name: "B" }, { userId: "c", name: "C" }], fixed(0));
+  assert.deepEqual(Object.keys(game.columns).map(Number), [2, 3, 4, 5, 6, 7]);
+  assert.deepEqual(dodrio.headColumns(game, 1), [6, 7, 2]);
+  assert.equal(dodrio.aimedColumn(game, 0), 5);
+  let guard = 0;
+  while (!game.events.length && guard++ < 50) dodrio.tickDodrio(game, fixed(0));
+  const eaten = game.events.filter((event) => event.player !== undefined);
+  const missed = game.events.filter((event) => event.player === undefined);
+  assert.deepEqual(eaten.map((event) => event.column).sort(), [3, 5, 7], "as cabeças do meio: 5 (A), 7 (B) e 3 (C)");
+  assert.equal(missed.length, 3);
+  assert.equal(game.gray, 3);
+  assert.equal(game.players[0]!.picked[dodrio.BERRY_BLUE], 1);
+  assert.equal(game.players[0]!.missed, 2, "as colunas 4 e 6 ele também alcançava");
+  assert.equal(dodrio.dodrioScore(game.players[0]!), 0, "10 - 2 x 50 não fica negativo");
+  while (!game.over && guard++ < 500) dodrio.tickDodrio(game, fixed(0));
+  assert.equal(game.over, true);
+  assert.equal(game.gray, dodrio.STATUS_SQUARES);
+});
+
+test("Dodrio Berry Picking: depois de 5 Berries a dificuldade sobe e vêm as verdes; o prêmio vai para o maior placar com 3000+", () => {
+  const game = dodrio.newDodrioGame([{ userId: "a", name: "A" }, { userId: "b", name: "B" }, { userId: "c", name: "C" }, { userId: "d", name: "D" }], fixed(0));
+  game.players[0]!.eaten = 4;
+  game.players[0]!.picked = [4, 0, 0];
+  const column = dodrio.aimedColumn(game, 0);
+  game.columns[column] = { berry: dodrio.BERRY_BLUE, level: dodrio.LEVELS - 1, wait: 1 };
+  dodrio.tickDodrio(game, fixed(0));
+  assert.equal(game.players[0]!.difficulty, 1);
+  game.players[0]!.picked = [100, 50, 20];
+  assert.equal(dodrio.dodrioScore(game.players[0]!), 1000 + 1500 + 1000);
+  const prize = dodrio.dodrioPrize(game, fixed(0));
+  assert.deepEqual(prize, { item: "pomeg-berry", winners: [0] });
+});
+
+function fakeContainer(bags: Record<string, Record<string, number>>, states: Record<string, CampaignState>): Container {
+  return {
+    config: { discord: { prefix: "." } },
+    trainers: { find: async (userId: string) => (bags[userId] ? { userId } : undefined) },
+    bag: {
+      get: async (userId: string) => ({ ...(bags[userId] ?? {}) }),
+      take: async (userId: string, item: string, quantity: number) => {
+        const bag = bags[userId] ?? {};
+        if ((bag[item] ?? 0) < quantity) return false;
+        bag[item] = bag[item]! - quantity;
+        return true;
+      },
+      add: async (userId: string, item: string, quantity: number) => {
+        const bag = (bags[userId] ??= {});
+        bag[item] = (bag[item] ?? 0) + quantity;
+      },
+    },
+    campaigns: {
+      get: async (userId: string) => (states[userId] ? { userId, state: states[userId] } : undefined),
+      save: async (userId: string, state: CampaignState) => {
+        states[userId] = state;
+      },
+    },
+    game: { party: async () => [] },
+    gameData: { item: (name: string) => ({ name, displayName: name }), species: () => undefined },
+    emojis: { item: () => "", pokemon: () => "" },
+  } as unknown as Container;
+}
+
+test("sala do Berry Crush: cada um escolhe a Berry, ela sai da mochila no começo e todos ganham o pó e o recorde", async () => {
+  const bags = { a: { "oran-berry": 2 }, b: { "pecha-berry": 1 } };
+  const states = { a: newGame(), b: newGame() };
+  const container = fakeContainer(bags, states);
+  assert.ok("error" in (await createRoom(container, { kind: "berry-crush", guildId: "g", channelId: "c", players: [{ userId: "a", name: "A" }] })));
+  const created = await createRoom(container, { kind: "berry-crush", guildId: "g", channelId: "c", players: [{ userId: "a", name: "A" }, { userId: "b", name: "B" }] }, 0);
+  assert.ok("room" in created);
+  const room = created.room;
+  assert.deepEqual((await joinOptions(container, room, "a")).map((option) => option.value), ["oran-berry"]);
+  assert.equal(await choose(container, room, "a", "lum-berry"), "Você não tem essa Berry.");
+  assert.equal(await choose(container, room, "a", "oran-berry"), undefined);
+  await startIfReady(container, room, 0);
+  assert.equal(room.status, "lobby", "falta o B");
+  assert.equal(await choose(container, room, "b", "pecha-berry"), undefined);
+  await startIfReady(container, room, 0);
+  assert.equal(room.status, "countdown");
+  assert.deepEqual([bags.a["oran-berry"], bags.b["pecha-berry"]], [1, 0], "as Berries foram esmagadas");
+  tickRoom(room, 3000);
+  assert.equal(room.status, "playing");
+  let now = 3000;
+  let done = false;
+  while (!done && now < 60_000) {
+    press(room, "a", "crush", [], now);
+    press(room, "b", "crush", [], now + 30);
+    now += 250;
+    done = tickRoom(room, now);
+  }
+  assert.equal(room.status, "over");
+  await applyResults(container, room);
+  const powder = Number(states.a.vars.SLIDEDEX_BERRY_POWDER);
+  assert.ok(powder > 0);
+  assert.equal(Number(states.b.vars.SLIDEDEX_BERRY_POWDER), powder, "o mesmo pó para todos");
+  assert.ok((states.a.minigames?.berryCrush?.[0] ?? 0) > 0, "recorde com 2 jogadores");
+  assert.ok(room.results?.some((line) => line.includes("Berry Powder")));
+});

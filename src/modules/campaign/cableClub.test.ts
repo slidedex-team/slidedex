@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { arrive, destinations, mapEntry, settle } from "./engine.js";
 import { answerScript, sceneObjects, startScript, type ScriptHost } from "./script.js";
-import { newGame } from "./state.js";
+import { newGame, type ScriptPause } from "./state.js";
 import { loadWorld } from "./world.js";
 import { linkStep } from "./service.js";
 
@@ -30,6 +30,9 @@ function host(partySize = 2): ScriptHost {
     pokedex: async () => ({ seen: 0, caught: 0 }),
   };
 }
+
+/** A pausa de agora sem o estreitamento de tipo de um assert anterior. */
+const pauseOf = (player: ScriptHost): ScriptPause | undefined => player.state.script?.pause;
 
 const texts = (player: ScriptHost) => player.state.frames.map((frame) => frame.text).join("\n");
 
@@ -158,4 +161,108 @@ test("Union Room: com um Pokémon só a atendente não deixa entrar", async () =
   await startScript(alone, "Common_EventScript_UnionRoomAttendant", mapEntry);
   for (let i = 0; i < 6 && alone.state.script; i++) await answerScript(alone, 0, mapEntry);
   assert.equal(alone.state.map, "MAP_VIRIDIAN_CITY_POKEMON_CENTER_2F");
+});
+
+test("Berry Crush: com o Powder Jar o Direct Corner vira sem fio e oferece o Berry Crush; sem Berry a atendente avisa", async () => {
+  const player = host();
+  player.state.flags.push("FLAG_GOT_POWDER_JAR");
+  player.bagItems = async () => ({ "oran-berry": 1 });
+  await atCounter(player);
+  await startScript(player, "Common_EventScript_DirectCornerAttendant", mapEntry);
+  const menu = player.state.script?.pause;
+  assert.deepEqual(menu?.kind === "choice" && menu.options, ["Trade Center", "Colosseum", "Berry Crush", "Sair"]);
+  await answerScript(player, 2, mapEntry);
+  assert.equal(player.state.script?.pause?.kind, "yesno");
+  await answerScript(player, 1, mapEntry);
+  const role = pauseOf(player);
+  assert.deepEqual(role?.kind === "choice" && role.options, ["Entrar no grupo", "Ser o líder", "Sair"]);
+  await answerScript(player, 1, mapEntry);
+  assert.deepEqual(player.state.script?.pause, { kind: "minigame", game: "berry-crush" });
+  // B: LINKUP_FAILED volta para a escolha de líder, como no GBA
+  await answerScript(player, 5, mapEntry);
+  assert.equal(player.state.script?.pause?.kind, "choice");
+
+  const broke = host();
+  broke.state.flags.push("FLAG_GOT_POWDER_JAR");
+  broke.bagItems = async () => ({ potion: 3 });
+  await atCounter(broke);
+  await startScript(broke, "Common_EventScript_DirectCornerAttendant", mapEntry);
+  await answerScript(broke, 2, mapEntry);
+  await answerScript(broke, 1, mapEntry);
+  assert.match(texts(broke), /pelo menos uma Berry/);
+});
+
+test("Joyful Game Corner: o pai da Lostelle leva ao Pokémon Jump com um Pokémon que pula e ao Dodrio Berry Picking com um Dodrio", async () => {
+  const player = host();
+  player.speciesDex = (constant) => ({ SPECIES_PIKACHU: 25, SPECIES_DODRIO: 85 })[constant];
+  player.state.vars.VAR_MAP_SCENE_TWO_ISLAND_JOYFUL_GAME_CORNER = 4;
+  await mapEntry.enterMap(player, "MAP_TWO_ISLAND_JOYFUL_GAME_CORNER", 5, 7, "up");
+  await settle(player);
+  await startScript(player, "TwoIsland_JoyfulGameCorner_EventScript_LostellesDaddy", mapEntry);
+  const games = player.state.script?.pause;
+  assert.deepEqual(games?.kind === "choice" && games.options, ["Pokémon Jump", "Dodrio Berry Picking", "Sair"]);
+  await answerScript(player, 0, mapEntry);
+  await answerScript(player, 1, mapEntry);
+  assert.deepEqual(player.state.script?.pause, { kind: "minigame", game: "pokemon-jump" });
+
+  const noDodrio = host();
+  noDodrio.speciesDex = (constant) => ({ SPECIES_PIKACHU: 25, SPECIES_DODRIO: 85 })[constant];
+  noDodrio.state.vars.VAR_MAP_SCENE_TWO_ISLAND_JOYFUL_GAME_CORNER = 4;
+  await mapEntry.enterMap(noDodrio, "MAP_TWO_ISLAND_JOYFUL_GAME_CORNER", 5, 7, "up");
+  await settle(noDodrio);
+  await startScript(noDodrio, "TwoIsland_JoyfulGameCorner_EventScript_LostellesDaddy", mapEntry);
+  await answerScript(noDodrio, 1, mapEntry);
+  assert.notEqual(noDodrio.state.script?.pause?.kind, "minigame", "só Pikachu na equipe");
+});
+
+test("Berry Powder: o homem de Cerulean dá o Powder Jar e troca o pó por itens, mostrando a janela do pó", async () => {
+  const player = host();
+  const given: string[] = [];
+  player.addItem = async (constant) => {
+    given.push(constant);
+    return true;
+  };
+  player.state.flags.push("FLAG_SYS_GOT_BERRY_POUCH");
+  await mapEntry.enterMap(player, "MAP_CERULEAN_CITY_HOUSE5", 3, 5, "up");
+  await settle(player);
+  await startScript(player, "CeruleanCity_House5_EventScript_BerryPowderMan", mapEntry);
+  await answerScript(player, 1, mapEntry);
+  while (player.state.script) await answerScript(player, 0, mapEntry);
+  assert.deepEqual(given, ["ITEM_POWDER_JAR"]);
+  assert.ok(player.state.flags.includes("FLAG_GOT_POWDER_JAR"));
+
+  player.state.vars.SLIDEDEX_BERRY_POWDER = 120;
+  player.state.frames = [];
+  await startScript(player, "CeruleanCity_House5_EventScript_BerryPowderMan", mapEntry);
+  assert.equal(player.state.session.boxes?.powder, 120);
+  const list = pauseOf(player);
+  assert.equal(list?.kind === "choice" && list.options[3], "Revival Herb 300");
+  await answerScript(player, 3, mapEntry);
+  await answerScript(player, 1, mapEntry);
+  assert.match(texts(player), /Berry Powder suficiente/);
+  assert.equal(player.state.vars.SLIDEDEX_BERRY_POWDER, 120);
+  await answerScript(player, 1, mapEntry);
+  await answerScript(player, 1, mapEntry);
+  assert.equal(player.state.vars.SLIDEDEX_BERRY_POWDER, 40, "Energy Root custa 80");
+  assert.equal(given.at(-1), "ITEM_ENERGY_ROOT");
+  assert.equal(player.state.session.boxes?.powder, 40, "PrintPlayerBerryPowderAmount");
+  while (player.state.script) await answerScript(player, 0, mapEntry);
+  assert.equal(player.state.session.boxes?.powder, undefined);
+});
+
+test("recordes: o quadro do Berry Crush e os do Joyful Game Corner mostram o que ficou salvo", async () => {
+  const player = host();
+  player.state.minigames = { berryCrush: [0x0c80, 0, 0, 0], pokemonJump: { jumpsInRow: 42, bestScore: 5300, excellentsInRow: 0 }, dodrio: { berriesPicked: 31, bestScore: 1200, berriesPickedInRow: 9 } };
+  await mapEntry.enterMap(player, "MAP_CERULEAN_CITY_HOUSE5", 3, 5, "up");
+  await settle(player);
+  player.state.frames = [];
+  await startScript(player, "CeruleanCity_House5_EventScript_BerryCrushRankings", mapEntry);
+  assert.match(texts(player), /2 jogadores: 12\.50 vezes\/s/);
+  player.state.frames = [];
+  await startScript(player, "TwoIsland_JoyfulGameCorner_EventScript_ShowPokemonJumpRecords", mapEntry);
+  assert.match(texts(player), /Pulos seguidos: 42/);
+  assert.match(texts(player), /5300/);
+  player.state.frames = [];
+  await startScript(player, "TwoIsland_JoyfulGameCorner_EventScript_ShowDodrioBerryPickingRecords", mapEntry);
+  assert.match(texts(player), /Berries seguidas: 9/);
 });

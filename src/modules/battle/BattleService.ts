@@ -159,7 +159,7 @@ function menuRows(container: Container, userId: string, view: BattleView, menu: 
 }
 
 function plain(line: string): string {
-  return line.replace(/^-# /, "").replace(/\*\*/g, "").replace(/<@!?\d+>/g, "").trim();
+  return line.replace(/^-# /, "").replace(/\*\*/g, "").replace(/<@!?\d+>/g, "").replace(/<a?:\w+:\d+>\s?/g, "").trim();
 }
 
 function sceneTextbox(view: BattleView, log: string[], menu: BattleMenu): SceneTextbox | { mode: "moves"; cursor?: number } {

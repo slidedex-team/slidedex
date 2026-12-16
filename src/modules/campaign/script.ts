@@ -8,6 +8,8 @@ import { hasRematches, rematchTrainer, wantsRematch } from "./vsSeeker.js";
 import { addCoins, MAX_COINS, newSlotMachine, randomMachineId } from "./slots.js";
 import { formatInches, monSize } from "./sizeRecord.js";
 import * as tower from "./trainerTower.js";
+import { POKEMON_JUMP_SPECIES } from "../minigames/pokemonJump.js";
+import { pressingSpeedText } from "../minigames/berryCrush.js";
 
 /** O que o interpretador precisa do resto do bot (mochila, equipe, nomes). */
 export interface ScriptHost {
@@ -24,6 +26,8 @@ export interface ScriptHost {
   addItem(constant: string, quantity: number): Promise<boolean>;
   removeItem(constant: string, quantity: number): Promise<boolean>;
   hasItem(constant: string, quantity: number): Promise<boolean>;
+  /** A mochila inteira (nome do item -> quantidade), para perguntas como "tem alguma Berry?". */
+  bagItems?(): Promise<Record<string, number>>;
   giveMon(dex: number, level: number): Promise<number | undefined>;
   /** CreateMon com o ID do jogador, sem ir para a equipe (o cão lendário do InitRoamer). */
   createMon?(dex: number, level: number): PokemonInstance | undefined;
@@ -288,6 +292,7 @@ const MULTICHOICES: Record<string, string[]> = {
   MULTICHOICE_TRADE_COLOSSEUM_CRUSH: ["Trade Center", "Colosseum", "Berry Crush", "Sair"],
   MULTICHOICE_SINGLE_DOUBLE_MULTI_INFO_EXIT: ["Batalha Simples", "Batalha Dupla", "Batalha Multi", "Informações", "Sair"],
   MULTICHOICE_JOIN_OR_LEAD: ["Entrar no grupo", "Ser o líder", "Sair"],
+  MULTICHOICE_POKEJUMP_DODRIO: ["Pokémon Jump", "Dodrio Berry Picking", "Sair"],
 };
 
 /** script_menu.c sSeagallopDestStrings e seagallop.c sSeag: nome e chegada de cada porto (mapa, x, y). */
@@ -384,6 +389,8 @@ const STARTERS = ["SPECIES_BULBASAUR", "SPECIES_SQUIRTLE", "SPECIES_CHARMANDER"]
 /** ListMenu (list_menu.c / script_menu.c): as listas que aparecem até Cerulean. */
 const LIST_MENUS: Record<string, string[]> = {
   LISTMENU_BADGES: ["Boulder Badge", "Cascade Badge", "Thunder Badge", "Rainbow Badge", "Soul Badge", "Marsh Badge", "Volcano Badge", "Earth Badge", "Sair"],
+  // sListMenuItems[LISTMENU_BERRY_POWDER]: o item e quanto pó ele custa
+  LISTMENU_BERRY_POWDER: ["Energy Powder 50", "Energy Root 80", "Heal Powder 50", "Revival Herb 300", "Protein 1000", "Iron 1000", "Carbos 1000", "Calcium 1000", "Zinc 1000", "HP Up 1000", "PP Up 3000", "Sair"],
   LISTMENU_SILPHCO_FLOORS: ["11º andar", "10º andar", "9º andar", "8º andar", "7º andar", "6º andar", "5º andar", "4º andar", "3º andar", "2º andar", "1º andar", "Sair"],
 };
 
@@ -510,6 +517,24 @@ export function submitEasyChat(state: CampaignState, words: string[] | undefined
   state.vars.VAR_0x8004 = MYSTERY_EVENT_PHRASES.some((phrase) => phrase.every((word, index) => current[index] === word)) ? 0 : 1;
 }
 
+/** gSaveBlock1Ptr->berryPowder (MAX_BERRY_POWDER 99999). */
+export const BERRY_POWDER_VAR = "SLIDEDEX_BERRY_POWDER";
+export const MAX_BERRY_POWDER = 99999;
+
+export function berryPowderOf(state: CampaignState): number {
+  return Number(state.vars[BERRY_POWDER_VAR] ?? 0);
+}
+
+/** GiveBerryPowder: soma até MAX_BERRY_POWDER. */
+export function giveBerryPowder(state: CampaignState, amount: number): void {
+  state.vars[BERRY_POWDER_VAR] = Math.min(MAX_BERRY_POWDER, berryPowderOf(state) + Math.max(0, Math.trunc(amount)));
+}
+
+/** IsSpeciesAllowedInPokemonJump (sPokeJumpMons). */
+function isPokemonJumpSpecies(host: ScriptHost, dex: number): boolean {
+  return Object.keys(POKEMON_JUMP_SPECIES).some((name) => host.speciesDex("SPECIES_" + name.toUpperCase().replace(/-/g, "_")) === dex);
+}
+
 const CYCLING_ROAD = new Set(["MAP_ROUTE16", "MAP_ROUTE17", "MAP_ROUTE18"]);
 
 /** De Bicycle: fora de casa e de cavernas, num mapa que deixa pedalar, sem estar surfando. Na Cycling Road (FLAG_SYS_ON_CYCLING_ROAD, ForcePlayerOntoBike) é sempre de bicicleta. */
@@ -534,7 +559,7 @@ export function snapshot(host: { world: World; state: CampaignState }, textValue
     player: { x: state.player.x, y: state.player.y, facing: state.player.facing },
     objects: sceneObjects(host.world, state),
     ...(monPic ? { monPic } : {}),
-    ...(boxes && (boxes.money !== undefined || boxes.coins !== undefined) ? { boxes: { ...boxes } } : {}),
+    ...(boxes && (boxes.money !== undefined || boxes.coins !== undefined || boxes.powder !== undefined) ? { boxes: { ...boxes } } : {}),
     ...(tiles && Object.keys(tiles).length ? { tiles: { ...tiles } } : {}),
     ...(avatar ? { avatar } : {}),
     ...(map && isDark(map, state) ? { dark: true } : {}),
@@ -1524,10 +1549,68 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
     case "CloseMuseumFossilPic":
       delete state.session.monPic;
       return "next";
-    case "IsWirelessAdapterConnected":
-      // o "adaptador" é o próprio Discord, por enquanto só na Union Room; o Direct Corner continua sendo o cabo (Trade Center e Colosseum)
-      result(/UnionRoom/.test(state.script?.stack[0]?.label ?? "") ? 1 : 0);
+    case "IsWirelessAdapterConnected": {
+      // o "adaptador" é o próprio Discord: Union Room, os minijogos do Joyful Game Corner e, com o Powder Jar, o Direct
+      // Corner (o Berry Crush é só sem fio). Sem o Powder Jar o Direct Corner continua sendo o cabo (Trade Center e Colosseum).
+      const label = state.script?.stack[0]?.label ?? "";
+      result(/UnionRoom|JoyfulGameCorner/.test(label) || (/DirectCorner/.test(label) && hasFlag(state, "FLAG_GOT_POWDER_JAR")) ? 1 : 0);
       return "next";
+    }
+    case "TryBecomeLinkLeader":
+    case "TryJoinLinkGroup": {
+      // VAR_0x8004 = LINK_GROUP_*: em vez de procurar o grupo pelo adaptador, o jogador escolhe os treinadores no Discord
+      const group = Number(getVar(state, "VAR_0x8004"));
+      if (group === 3) return pause(host, run, { kind: "link", mode: "trade" });
+      if (group <= 2) return pause(host, run, { kind: "link", mode: "battle", format: group === 2 ? "multi" : group === 1 ? "double" : "single" });
+      const game = ({ 4: "pokemon-jump", 5: "berry-crush", 6: "dodrio" } as const)[group as 4 | 5 | 6];
+      if (!game) {
+        state.vars.VAR_RESULT = 5;
+        return "next";
+      }
+      return pause(host, run, { kind: "minigame", game });
+    }
+    case "IsPokemonJumpSpeciesInParty":
+      // special (sem variável) que escreve em gSpecialVar_Result
+      state.vars.VAR_RESULT = (await host.party()).some((member) => !member.egg && isPokemonJumpSpecies(host, member.dex)) ? 1 : 0;
+      return "next";
+    case "IsDodrioInParty":
+      state.vars.VAR_RESULT = (await host.party()).some((member) => !member.egg && member.dex === host.speciesDex("SPECIES_DODRIO")) ? 1 : 0;
+      return "next";
+    case "ChooseMonForWirelessMinigame": {
+      // VAR_0x8005: 0 = Pokémon Jump, 1 = Dodrio Berry Picking. Quem entra se escolhe na sala do minijogo, no canal;
+      // aqui o script só precisa saber que há alguém que pode (senão VAR_0x8004 = PARTY_SIZE, "desistiu")
+      const party = await host.party();
+      const dodrio = Number(getVar(state, "VAR_0x8005")) === 1;
+      const index = party.findIndex((member) => !member.egg && (dodrio ? member.dex === host.speciesDex("SPECIES_DODRIO") : isPokemonJumpSpecies(host, member.dex)));
+      state.vars.VAR_0x8004 = index < 0 ? 6 : index;
+      return "next";
+    }
+    case "ShowPokemonJumpRecords": {
+      const records = state.minigames?.pokemonJump;
+      if (collectText) pushText(host, "RECORDES DO POKéMON JUMP\\nPulos seguidos: " + (records?.jumpsInRow ?? 0) + "\\pMelhor pontuação: " + (records?.bestScore ?? 0) + "\\nExcelentes seguidos: " + (records?.excellentsInRow ?? 0));
+      return "next";
+    }
+    case "ShowDodrioBerryPickingRecords": {
+      const records = state.minigames?.dodrio;
+      if (collectText) pushText(host, "RECORDES DO DODRIO BERRY PICKING\\nBerries pegas: " + (records?.berriesPicked ?? 0) + "\\pMelhor pontuação: " + (records?.bestScore ?? 0) + "\\nBerries seguidas: " + (records?.berriesPickedInRow ?? 0));
+      return "next";
+    }
+    case "DisplayBerryPowderVendorMenu":
+    case "PrintPlayerBerryPowderAmount":
+      state.session.boxes = { ...state.session.boxes, powder: berryPowderOf(state) };
+      return "next";
+    case "RemoveBerryPowderVendorMenu":
+      if (state.session.boxes) delete state.session.boxes.powder;
+      return "next";
+    case "Script_HasEnoughBerryPowder":
+      // VAR_0x8004 = o preço em pó
+      result(berryPowderOf(state) >= Number(getVar(state, "VAR_0x8004")) ? 1 : 0);
+      return "next";
+    case "Script_TakeBerryPowder": {
+      const cost = Number(getVar(state, "VAR_0x8004"));
+      if (berryPowderOf(state) >= cost) state.vars[BERRY_POWDER_VAR] = berryPowderOf(state) - cost;
+      return "next";
+    }
     case "SetCableClubWarp":
       // SetCableClubWarp: a volta da sala de link é onde o jogador está agora (a porta atrás da atendente)
       state.dynamicWarp = { map: state.map, x: state.player.x, y: state.player.y };
@@ -1550,7 +1633,14 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       return "next";
     case "IsBadEggInParty":
     case "DoesPartyHaveEnigmaBerry":
-    case "HasAtLeastOneBerry":
+      result(0);
+      return "next";
+    case "HasAtLeastOneBerry": {
+      // HasAtLeastOneBerry: alguma Berry no Berry Pouch (o Berry Crush precisa de uma)
+      const bag = (await host.bagItems?.()) ?? {};
+      state.vars.VAR_RESULT = Object.entries(bag).some(([item, quantity]) => item.endsWith("-berry") && quantity > 0) ? 1 : 0;
+      return "next";
+    }
     case "IsPlayerLeftOfVermilionSailor":
       result(state.map === "MAP_VERMILION_CITY" && state.player.x < 24 ? 1 : 0);
       return "next";
@@ -2048,9 +2138,12 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
     case "DoSSAnneDepartureCutscene":
       if (collectText) pushText(host, "🚢 O S.S. Anne apitou e zarpou do porto de Vermilion!");
       return "next";
-    case "ShowBerryCrushRankings":
-      if (collectText) pushText(host, "Ranking do Berry Crush: ainda não há recordes.");
+    case "ShowBerryCrushRankings": {
+      // Task_ShowBerryCrushRankings: o recorde de apertos por segundo com 2, 3, 4 e 5 jogadores
+      const speeds = state.minigames?.berryCrush ?? [0, 0, 0, 0];
+      if (collectText) pushText(host, "BERRY CRUSH\\nRecordes de velocidade\\p" + speeds.map((speed, index) => index + 2 + " jogadores: " + pressingSpeedText(speed) + " vezes/s").join("\\n").replace(/^(.*\\n.*)\\n/, "$1\\p"));
       return "next";
+    }
     case "Field_AskSaveTheGame":
       // EventScript_AskSaveGame: o jogo do bot salva sozinho a cada passo, então "salvou" sempre (gSpecialVar_Result)
       state.vars.VAR_RESULT = 1;

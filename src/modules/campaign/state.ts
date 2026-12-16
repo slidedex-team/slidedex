@@ -47,6 +47,19 @@ export interface Boxes {
   moneyAt?: { x: number; y: number };
   coins?: number;
   coinsAt?: { x: number; y: number };
+  /** DisplayBerryPowderVendorMenu: a janela do Berry Powder do homem de Cerulean. */
+  powder?: number;
+}
+
+/** Os minijogos sem fio: Berry Crush (Direct Corner), Pokémon Jump e Dodrio Berry Picking (Joyful Game Corner). */
+export type MinigameKind = "berry-crush" | "pokemon-jump" | "dodrio";
+
+/** gSaveBlock2Ptr->berryCrush, pokeJump e berryPick: os recordes de cada minijogo. */
+export interface MinigameRecords {
+  /** pressingSpeeds: o melhor aperto por segundo (Q24.8) com 2, 3, 4 e 5 jogadores. */
+  berryCrush?: [number, number, number, number];
+  pokemonJump?: { jumpsInRow: number; bestScore: number; excellentsInRow: number };
+  dodrio?: { berriesPicked: number; bestScore: number; berriesPickedInRow: number };
 }
 
 export type ScriptPause =
@@ -73,6 +86,8 @@ export type ScriptPause =
       tower?: boolean;
     }
   | { kind: "mart"; items: string[] }
+  /** TryBecomeLinkLeader / TryJoinLinkGroup nos minijogos sem fio: o jogador chama os outros treinadores do servidor. */
+  | { kind: "minigame"; game: MinigameKind }
   /** ShowEasyChatScreen (EASY_CHAT_TYPE_PROFILE): o jogador escreve as 4 palavras do perfil ou desiste. */
   | { kind: "easychat" }
   /** TryTradeLinkup: o Cable Club espera o jogador escolher o outro treinador. */
@@ -209,6 +224,8 @@ export interface CampaignState {
   battleResult?: { victory: boolean; blackout: boolean; /** Pokémon capturado na batalha (para o apelido). */ caught?: number; /** B_OUTCOME_*: 1 venceu, 2 perdeu, 4 fugiu, 6 o selvagem fugiu, 7 capturou, 8 acabaram as Safari Balls. */ outcome?: number; /** Safari Balls que sobraram */ safariBalls?: number; /** HP e status do cão lendário no fim */ foe?: { hp: number; status: PokemonInstance["status"] } };
   /** Último Pokémon recebido por givemon (para o apelido). */
   lastGiven?: number;
+  /** Os recordes do Berry Crush, do Pokémon Jump e do Dodrio Berry Picking. */
+  minigames?: MinigameRecords;
   /** gSaveBlock1Ptr->easyChatProfile: as 4 palavras do perfil (Easy Chat), sem nada é o padrão do jogo. */
   profile?: [string, string, string, string];
   /** Itens guardados no PC do jogador (gSaveBlock1Ptr->pcItems). */

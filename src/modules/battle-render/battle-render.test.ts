@@ -5,7 +5,12 @@ import { BattleAssets } from "./assets.js";
 import { encodeText } from "./font.js";
 import { rightAlign } from "./healthbox.js";
 import { barFilledPixels, hpBarColor, ppState } from "./layout.js";
-import { composeBattleScene, renderBattleScene, wrapBattleText, type BattleScene } from "./scene.js";
+import { composeBattleScene, plainBattleText, renderBattleScene, wrapBattleText, type BattleScene } from "./scene.js";
+
+test("caixa de texto da batalha: emojis do Discord, menções e negrito não aparecem na fonte do GBA", () => {
+  assert.equal(plainBattleText("<:p_1:1420588382571991100> marijuana subiu para o nível 6!"), "marijuana subiu para o nível 6!");
+  assert.equal(plainBattleText("**<@123>** usou <a:x_2:99> **Potion**"), "usou Potion");
+});
 
 const assetsPromise = BattleAssets.load();
 
