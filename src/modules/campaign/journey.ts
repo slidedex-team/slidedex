@@ -89,6 +89,44 @@ export function journeyPlaces(host: { world: World; state: CampaignState; abilit
   return places;
 }
 
+/**
+ * Saves de antes da lista de lugares visitados: as cidades que o jogador já conhece (FLAG_WORLD_MAP_*, a mesma marca do
+ * Fly e do Town Map), o mapa onde ele está e as rotas curtas (até 2 seguidas) que ligam duas dessas cidades, por onde
+ * ele com certeza passou. Não tira nada; rodar de novo não muda nada.
+ */
+export function seedVisited(world: World, state: CampaignState): void {
+  const visited = new Set(state.visited ?? []);
+  const before = visited.size;
+  const known = (id: string) => world.maps[id]?.type === "MAP_TYPE_TOWN" && hasFlag(state, "FLAG_WORLD_MAP_" + id.replace(/^MAP_/, ""));
+  for (const id of Object.keys(world.maps)) if (known(id)) visited.add(id);
+  const here = world.maps[state.map];
+  if (here && here.type !== "MAP_TYPE_INDOOR") visited.add(here.id);
+  const seen = new Set<string>();
+  for (const start of Object.values(world.maps)) {
+    if (start.type !== "MAP_TYPE_ROUTE" || seen.has(start.id)) continue;
+    // as rotas grudadas umas nas outras (sem passar por cidade) e as cidades nas pontas
+    const routes: string[] = [];
+    const towns = new Set<string>();
+    const queue = [start.id];
+    seen.add(start.id);
+    while (queue.length) {
+      const id = queue.shift()!;
+      routes.push(id);
+      for (const { map } of world.maps[id]!.connections) {
+        const next = world.maps[map];
+        if (!next) continue;
+        if (next.type === "MAP_TYPE_TOWN") towns.add(map);
+        else if (next.type === "MAP_TYPE_ROUTE" && !seen.has(map)) {
+          seen.add(map);
+          queue.push(map);
+        }
+      }
+    }
+    if (routes.length <= 2 && [...towns].filter(known).length >= 2) for (const id of routes) visited.add(id);
+  }
+  if (visited.size !== before) state.visited = [...visited];
+}
+
 /** Quantos destinos cabem na fila da viagem. */
 export const JOURNEY_QUEUE = 3;
 

@@ -96,6 +96,7 @@ function imagesOf(message: ImageMessage): { target?: ImageRef; keep: { id: strin
 
 const controllers = new WeakMap<ComponentInteraction, BusyController>();
 const LATE = "a tela nova chegou antes";
+const REFUSED = "o Discord recusou a edição";
 
 export interface BusyController {
   /** Mostra a ampulheta agora (sem esperar o tempo). Responde se mostrou. */
@@ -142,7 +143,12 @@ export function trackBusy(
     showModal: interaction.showModal.bind(interaction),
   };
   const others = () => images.keep;
-  const send = (payload: Record<string, unknown>) => (interaction.deferred || interaction.replied ? original.editReply(payload as never) : original.update(payload as never));
+  /** O deferUpdate do handler ainda a caminho: a ampulheta espera ele e vai como edição (senão o Discord recusa o update). */
+  let deferring: Promise<unknown> | undefined;
+  const send = async (payload: Record<string, unknown>) => {
+    if (deferring) await deferring.catch(() => undefined);
+    return interaction.deferred || interaction.replied || deferring ? original.editReply(payload as never) : original.update(payload as never);
+  };
 
   const show = async (): Promise<boolean> => {
     if (final && !shown) reason = LATE;
@@ -161,7 +167,12 @@ export function trackBusy(
     let failed = false;
     shown = send({ components, files: [new AttachmentBuilder(png, { name })], attachments: others() }).catch((error: unknown) => {
       failed = true;
-      reason = "o Discord recusou a edição";
+      // 40060: a tela nova já respondeu o clique (a ação foi rápida): não é erro
+      if ((error as { code?: unknown })?.code === 40060) {
+        reason = LATE;
+        return;
+      }
+      reason = REFUSED;
       onError(error);
     });
     await shown;
@@ -195,7 +206,8 @@ export function trackBusy(
   };
   patched.deferUpdate = async (options?: unknown) => {
     if (shown) return shown;
-    return original.deferUpdate(options as never);
+    deferring = original.deferUpdate(options as never);
+    return deferring;
   };
   patched.reply = async (options: unknown) => {
     if (!shown) {
@@ -220,8 +232,8 @@ export function trackBusy(
         reason = String(error);
         return false;
       });
-      // a tela nova chegar antes da ampulheta é o caso bom (a ação foi rápida): não é erro
-      if (!ok && reason !== LATE) onError(new Error("Ampulheta não apareceu: " + (reason || "motivo desconhecido")));
+      // a tela nova chegar antes da ampulheta é o caso bom (a ação foi rápida): não é erro; a edição recusada já avisou
+      if (!ok && reason !== LATE && reason !== REFUSED) onError(new Error("Ampulheta não apareceu: " + (reason || "motivo desconhecido")));
       return ok;
     },
     restore,

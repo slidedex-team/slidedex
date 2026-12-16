@@ -92,8 +92,27 @@ test("ampulheta: a mídia vai só com a url nova (sem o id e o tamanho do anexo 
   };
   const failing = trackBusy(broken.interaction, 60_000, download, (error) => errors.push(error));
   assert.equal(await failing.now(), false);
-  assert.equal(errors.length, 2);
-  assert.match(String(errors[1]), /recusou a edição/);
+  assert.equal(errors.length, 1, "um aviso só por edição recusada");
+  assert.match(String(errors[0]), /Invalid Form Body/);
+});
+
+test("ampulheta: com o deferUpdate do handler a caminho ela vai como edição, e o clique já respondido não é erro", async () => {
+  const { interaction, calls } = fakeInteraction();
+  const errors: unknown[] = [];
+  const busy = trackBusy(interaction, 60_000, download, (error) => errors.push(error));
+  const deferred = interaction.deferUpdate();
+  assert.equal(await busy.now(), true);
+  await deferred;
+  assert.deepEqual(calls.map((call) => call.kind), ["deferUpdate", "editReply"]);
+  assert.equal(errors.length, 0);
+
+  const raced = fakeInteraction();
+  (raced.interaction as unknown as { update(): Promise<unknown> }).update = async () => {
+    throw Object.assign(new Error("Interaction has already been acknowledged."), { code: 40060 });
+  };
+  const quiet = trackBusy(raced.interaction, 60_000, download, (error) => errors.push(error));
+  assert.equal(await quiet.now(), false);
+  assert.equal(errors.length, 0, "a tela nova chegou antes: nada no log");
 });
 
 test("ampulheta: sem resposta no fim (ou resposta em mensagem nova), a imagem original volta", async () => {

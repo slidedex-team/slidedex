@@ -39,7 +39,7 @@ import { needsForget, relearnableMoves, tutorCheck } from "./tutor.js";
 import { LIMITS as MINIGAME_LIMITS, TITLES as MINIGAME_TITLES } from "../minigames/info.js";
 import { TYPE_LABELS } from "../presentation/labels.js";
 import { isOutdoors, loadWorld, mapLabel } from "./world.js";
-import { canJourney, JOURNEY_QUEUE, journeyOptions, journeyPlaces, placeByKey, planJourney, reachedJourney, routeNames } from "./journey.js";
+import { canJourney, JOURNEY_QUEUE, journeyOptions, journeyPlaces, placeByKey, planJourney, reachedJourney, routeNames, seedVisited } from "./journey.js";
 import { renderShopScreen } from "../shop-render/index.js";
 import { renderSlotScreen, type SlotPhase } from "../slots-render/index.js";
 import { cutsceneFrame, type CutsceneId } from "./cutscenes.js";
@@ -478,6 +478,7 @@ export async function openSession(container: Container, userId: string, playerNa
   state.frames ??= [];
   upgradeState(state);
   const host = makeHost(container, trainer, playerName, state, guildId);
+  seedVisited(host.world, state);
   await giveEventTickets(host);
   host.visitingTrainer = () => visitingTrainer(container, userId, guild);
   if (!row) {
@@ -1319,6 +1320,7 @@ async function journeyControls(session: Session, card: ContainerBuilder, view: {
   const { container, userId } = session;
   if (view.pick) return journeyConfirm(session, card, view.pick);
   const options = canJourney(session.host) ? journeyOptions(session.host) : [];
+  const shortcuts = canJourney(session.host) ? journeyShortcuts(session) : [];
   if (!options.length) {
     card.addTextDisplayComponents(text("🧭 Daqui não dá para chegar a pé em nenhum lugar que você já visitou."));
     card.addActionRowComponents(row(button(userId, "Voltar", ["stay"])));
@@ -1345,6 +1347,7 @@ async function journeyControls(session: Session, card: ContainerBuilder, view: {
         ),
     ),
   );
+  if (shortcuts.length) card.addActionRowComponents(row(...shortcuts));
   card.addActionRowComponents(
     row(
       button(userId, "Anterior", ["jmenu", page - 1], ButtonStyle.Secondary, "◀️").setDisabled(page === 0),
@@ -1353,6 +1356,18 @@ async function journeyControls(session: Session, card: ContainerBuilder, view: {
       button(userId, "Voltar", ["stay"]),
     ),
   );
+}
+
+/** Os atalhos do menu Viajar: o último Centro Pokémon (onde o jogador volta se apagar) e voltar para onde a última viagem saiu. */
+function journeyShortcuts(session: Session): ButtonBuilder[] {
+  const { host, state, userId } = session;
+  const buttons: ButtonBuilder[] = [];
+  const center = "h:" + state.respawn.replace(/^HEAL_LOCATION_/, "");
+  const home = placeByKey(host, center);
+  if (home && !reachedJourney(state, home)) buttons.push(button(userId, ("Último Centro: " + home.label).slice(0, 80), ["jquick", center], ButtonStyle.Primary, "🏥"));
+  const back = state.lastTrip && state.lastTrip.key !== center ? placeByKey(host, state.lastTrip.key) : undefined;
+  if (back && !reachedJourney(state, back)) buttons.push(button(userId, ("Voltar para " + state.lastTrip!.label).slice(0, 80), ["jquick", back.key], ButtonStyle.Secondary, "↩️"));
+  return buttons;
 }
 
 async function journeyConfirm(session: Session, card: ContainerBuilder, key: string): Promise<void> {

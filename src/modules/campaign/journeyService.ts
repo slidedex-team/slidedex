@@ -5,7 +5,7 @@ import { monMention } from "../pokemon/monEmoji.js";
 import { COLORS, text } from "../ui/v2.js";
 import { arrive, gfxLabel, settle } from "./engine.js";
 import { flyDestinations } from "./field.js";
-import { advanceJourney, canJourney, JOURNEY_QUEUE, placeByKey, planJourney, predictJourney, reachedJourney, type JourneyStop } from "./journey.js";
+import { advanceJourney, canJourney, JOURNEY_QUEUE, placeByKey, planJourney, pointKey, predictJourney, reachedJourney, type JourneyStop } from "./journey.js";
 import { currentMap, snapshot } from "./script.js";
 import { buildScreen, durationLabel, fieldAbilities, fieldParty, journeyDiary, openSession, REPELS, resolveEmoji, saveFieldParty, saveSession, teamHealth, withCampaignLock, type Session } from "./service.js";
 import type { Arrival, CampaignState, Journey } from "./state.js";
@@ -226,6 +226,7 @@ async function applyStop(session: Session, stop: JourneyStop, now: number): Prom
         const line = [...arrived, skipped, "➡️ Próximo destino da fila: **" + next.label + "**. A viagem segue sozinha.", next.healing ? "🏥 Antes, uma passada em **" + next.healing + "** para curar a equipe." : undefined].filter(Boolean).join("\n");
         return { line, notice: line, chained: true };
       }
+      if (journey.from) state.lastTrip = journey.from;
       end();
       const line = [...arrived, skipped].filter(Boolean).join("\n");
       return { line, notice: line };
@@ -328,6 +329,7 @@ export async function startJourney(session: Session, key: string, where: { chann
     steps: 0,
     startedAt: now,
     ...(repel ? { repel } : {}),
+    from: { key: pointKey(state.map, state.player.x, state.player.y), label: mapLabel(state.map) },
   };
   await planHealing(session);
   await refreshJourney(session);

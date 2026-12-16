@@ -735,6 +735,39 @@ test("viagem: o Partir do Discord (customId separado por \":\") começa a viagem
   assert.doesNotMatch(edits.at(-1) ?? "", /Não dá para chegar/);
   assert.match(edits.at(-1) ?? "", /Viajando até Viridian City/);
   assert.equal((await container.campaigns.get("u1"))!.state.journey?.label, "Viridian City");
+
+  // chegou: o menu Viajar ganha os atalhos (último Centro e voltar para onde saiu), também pelo customId
+  const { catchUpJourney } = await import("./journeyService.js");
+  const live = (await openSession(container, "u1", "Leaf", null)) as Session;
+  live.state.vars.VAR_REPEL_STEP_COUNT = 2000;
+  for (let guard = 0; guard < 5 && live.state.journey?.until !== undefined; guard++) await catchUpJourney(live, live.state.journey.until);
+  assert.equal(live.state.map, "MAP_VIRIDIAN_CITY");
+  assert.equal(live.state.lastTrip?.label, "Route 1");
+  live.state.respawn = "HEAL_LOCATION_PALLET_TOWN";
+  await saveSession(live);
+  const menu = json(await buildScreen(live, { journey: {} }));
+  assert.match(menu, /"label":"Último Centro: Pallet Town"/);
+  assert.match(menu, /"label":"Voltar para Route 1"/);
+  const quick = /"custom_id":"(jg:u1:jquick:p:ROUTE1:[^"]+)"/.exec(menu)![1]!;
+  await playButton.execute(interaction as never, quick.split(":").slice(1), container);
+  assert.match(edits.at(-1) ?? "", /Viagem até Route 1 \(ponto marcado\)/);
+  assert.match(edits.at(-1) ?? "", /:jgo:p:ROUTE1:10:20"/, "volta para o bloco exato de onde saiu");
+});
+
+test("viagem: save antigo ganha as cidades conhecidas e as rotas curtas entre elas na lista de visitados", async () => {
+  const { seedVisited } = await import("./journey.js");
+  const { session } = await setup();
+  const state = session.state;
+  state.map = "MAP_ROUTE25";
+  state.visited = ["MAP_ROUTE24", "MAP_CERULEAN_CITY", "MAP_ROUTE25"];
+  state.flags.push("FLAG_WORLD_MAP_PALLET_TOWN", "FLAG_WORLD_MAP_VIRIDIAN_CITY", "FLAG_WORLD_MAP_PEWTER_CITY", "FLAG_WORLD_MAP_CERULEAN_CITY");
+  seedVisited(session.host.world, state);
+  for (const id of ["MAP_PALLET_TOWN", "MAP_ROUTE1", "MAP_VIRIDIAN_CITY", "MAP_ROUTE2", "MAP_PEWTER_CITY", "MAP_ROUTE3", "MAP_ROUTE4"]) assert.ok(state.visited.includes(id), id);
+  assert.ok(!state.visited.includes("MAP_ROUTE22"), "a Route 22 vai para a Indigo Plateau, que ele não conhece");
+  assert.ok(!state.visited.includes("MAP_ROUTE5"), "Saffron ainda não");
+  const again = [...state.visited];
+  seedVisited(session.host.world, state);
+  assert.deepEqual(state.visited, again);
 });
 
 test("viagem: o ponto marcado no mapa do site leva até o bloco exato, só em lugar já visitado", async () => {

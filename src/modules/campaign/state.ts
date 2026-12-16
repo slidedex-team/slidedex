@@ -215,6 +215,8 @@ export interface Journey {
    * com os passos e o tempo do Centro até ele (para a chegada prevista e a barra de progresso).
    */
   healing?: { id: string; label: string; map: string; x?: number; y?: number; steps: number; ms: number };
+  /** De onde a viagem saiu (o bloco exato), para o "Voltar para…" depois da chegada. */
+  from?: { key: string; label: string };
   reminded?: true;
   /** O jogador já viu a parada (não precisa de lembrete). */
   seen?: true;
@@ -267,6 +269,8 @@ export interface CampaignState {
   /** Estado só do mapa atual (some ao trocar de mapa). */
   session: { objects: Record<string, Position>; hidden: string[]; shown: string[]; monPic?: { species: number; x: number; y: number; fossil?: "kabutops" | "aerodactyl" }; /** setmetatile: só até sair do mapa, como no jogo. */ tiles?: TileOverrides; /** gSaveBlock1Ptr->trainerRematches: quem levantou a mão para o VS Seeker (fase da revanche). */ rematches?: Record<string, number>; /** Caixas de dinheiro e fichas abertas pelo script. */ boxes?: Boxes; /** FLAG_SYS_VS_SEEKER_CHARGING: passos desde que o VS Seeker achou revanches. */ vsCharge?: number; /** Itens escondidos (índice do bg) que o Itemfinder já mostrou neste mapa. */ revealed?: number[]; /** A passagem à frente que a seta perguntou se é para atravessar. */ passage?: { key: string; label: string; x: number; y: number } };
   respawn: string;
+  /** De onde saiu a última viagem que chegou: o atalho "Voltar para…" do menu Viajar. */
+  lastTrip?: { key: string; label: string };
   /** Contadores do wild_encounter.c */
   encounter: { steps: number; buff: number; prevBehavior: number };
   /** VAR_POISON_STEP_COUNTER e VAR_HAPPINESS_STEP_COUNTER do field_control_avatar.c. */

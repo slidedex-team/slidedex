@@ -423,7 +423,7 @@ async function travelingAction(session: Session, interaction: ComponentInteracti
     const name = session.container.gameData.item(item)?.displayName ?? item;
     return present(session, interaction, { notice: error ? "⚠️ " + error : "🧴 **" + name + "** vale até o fim da viagem: quando o efeito acabar, outro é usado sozinho." });
   }
-  const moving = ["go", "walk", "grass", "field", "fly", "pass", "jgo", "jcont", "jmenu", "jpick"].includes(action ?? "");
+  const moving = ["go", "walk", "grass", "field", "fly", "pass", "jgo", "jcont", "jmenu", "jpick", "jquick"].includes(action ?? "");
   return present(session, interaction, moving ? { notice: "🧭 Você está viajando. Para andar por conta própria, cancele a viagem." } : {});
 }
 
@@ -582,6 +582,11 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         if (!interaction.isStringSelectMenu() || state.script || state.frames.length) return present(session, interaction);
         void busyOf(interaction)?.now();
         return present(session, interaction, { journey: { pick: interaction.values[0] ?? "" } });
+      case "jquick":
+        // os atalhos (último Centro, voltar): a chave tem ":" e o customId é separado por ":"
+        if (state.script || state.frames.length) return present(session, interaction);
+        void busyOf(interaction)?.now();
+        return present(session, interaction, { journey: { pick: rest.join(":") } });
       case "jgo":
       case "jrepel":
       case "jcont":
