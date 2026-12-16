@@ -1,0 +1,157 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { advanceJourney, journeyOptions, journeyPlaces, journeyStepMs, planJourney, predictJourney, routeNames } from "./journey.js";
+import { mapEntry } from "./engine.js";
+import type { FieldParty, ScriptHost } from "./script.js";
+import { newGame, type FieldAbilities, type Journey } from "./state.js";
+import { loadWorld } from "./world.js";
+
+const world = loadWorld();
+
+function fakeHost(abilities: FieldAbilities = { moves: {}, rods: [], items: [] }): ScriptHost {
+  const state = newGame();
+  // a história já passou do Oak em Pallet e do velhinho de Viridian
+  state.vars.VAR_MAP_SCENE_PALLET_TOWN_OAK = 3;
+  state.vars.VAR_MAP_SCENE_VIRIDIAN_CITY_OLD_MAN = 2;
+  state.flags.push("FLAG_SYS_B_DASH");
+  return {
+    world,
+    state,
+    playerName: "Ash",
+    rivalName: "Blue",
+    female: false,
+    abilities,
+    itemName: (constant) => constant,
+    speciesDex: (constant) => ({ SPECIES_PIDGEY: 16, SPECIES_RATTATA: 19 })[constant],
+    speciesName: () => "?",
+    addItem: async () => true,
+    removeItem: async () => true,
+    hasItem: async () => false,
+    money: async () => 3000,
+    spendMoney: async () => true,
+    party: async () => [],
+    async tradeMon() {},
+    giveMon: async () => 1,
+    async heal() {},
+    pokedex: async () => ({ seen: 0, caught: 0 }),
+  };
+}
+
+function atViridian(host: ScriptHost): void {
+  const heal = world.healLocations.find((entry) => entry.id === "HEAL_LOCATION_VIRIDIAN_CITY")!;
+  host.state.map = "MAP_VIRIDIAN_CITY";
+  host.state.player = { x: heal.x, y: heal.y, facing: "down", elevation: 3 };
+  host.state.session = { objects: {}, hidden: [], shown: [] };
+}
+
+function party(level = 100): FieldParty {
+  return { mons: [{ id: 1, name: "Mew", level, hp: 300, poisoned: false }], friendshipTicks: 0 };
+}
+
+function toPallet(clock = 0): Journey {
+  return { key: "h:PALLET_TOWN", label: "Pallet Town", map: "MAP_PALLET_TOWN", x: 6, y: 8, channelId: "c", guildId: null, clock, steps: 0, startedAt: clock };
+}
+
+test("Viagem: 4 s por passo a pé, metade correndo ou surfando, um quarto de Bicycle", () => {
+  const route = world.maps.MAP_ROUTE1!;
+  const state = newGame();
+  assert.equal(journeyStepMs(route, state), 4000);
+  state.flags.push("FLAG_SYS_B_DASH");
+  assert.equal(journeyStepMs(route, state), 2000);
+  assert.equal(journeyStepMs(route, state, true), 2000);
+  state.flags.push("FLAG_GOT_BICYCLE");
+  assert.equal(journeyStepMs(route, state), 1000);
+  // na caverna a Bicycle não anda: o jogador vai correndo
+  assert.equal(journeyStepMs(world.maps.MAP_MT_MOON_1F!, state), 2000);
+});
+
+test("Viagem: o caminho cruza mapas pelas divisas e pelas portarias (Viridian Forest até Pewter)", () => {
+  const host = fakeHost();
+  atViridian(host);
+  const plan = planJourney(host, { map: "MAP_PEWTER_CITY" })!;
+  assert.ok(plan, "dá para chegar em Pewter");
+  assert.deepEqual(routeNames(plan.maps, world), ["Viridian City", "Route 2", "Viridian Forest", "Route 2", "Pewter City"]);
+  assert.ok(plan.maps.includes("MAP_ROUTE2_VIRIDIAN_FOREST_SOUTH_ENTRANCE"), "passa pela portaria");
+  // cada trecho começa onde o anterior termina e só o último não troca de mapa
+  assert.deepEqual(plan.legs.map((leg) => leg.goal.arrival.kind).slice(-1), ["none"]);
+  assert.ok(plan.legs.slice(0, -1).every((leg) => leg.goal.arrival.kind === "warp" || leg.goal.arrival.kind === "connection"));
+  // atravessar a divisa é mais um passo
+  const crossings = plan.legs.filter((leg) => leg.goal.arrival.kind === "connection").length;
+  assert.equal(plan.steps, plan.legs.reduce((total, leg) => total + leg.steps, 0) + crossings);
+  assert.equal(plan.ms, plan.steps * 2000, "correndo, 2 s por passo");
+});
+
+test("Viagem: o menu lista os lugares visitados que dá para alcançar, do mais perto ao mais longe", () => {
+  const host = fakeHost();
+  atViridian(host);
+  host.state.flags.push("FLAG_WORLD_MAP_PALLET_TOWN", "FLAG_WORLD_MAP_VIRIDIAN_CITY");
+  host.state.visited = ["MAP_ROUTE1", "MAP_ROUTE22", "MAP_VIRIDIAN_CITY"];
+  const places = journeyPlaces(host).map((place) => place.key);
+  assert.deepEqual(places.sort(), ["h:PALLET_TOWN", "h:VIRIDIAN_CITY", "m:ROUTE1", "m:ROUTE22"]);
+  const options = journeyOptions(host);
+  // a cidade onde o jogador já está fica de fora
+  assert.deepEqual(options.map((option) => option.place.key), ["m:ROUTE1", "m:ROUTE22", "h:PALLET_TOWN"]);
+  assert.ok(options.every((option, index) => index === 0 || option.ms >= options[index - 1]!.ms));
+});
+
+test("Viagem: anda só os passos que o relógio deixa e chega no destino, marcando os mapas visitados", async () => {
+  const host = fakeHost();
+  atViridian(host);
+  // Repel com o primeiro da equipe no nível 100: nenhum selvagem passa
+  host.state.vars.VAR_REPEL_STEP_COUNT = 250;
+  const field = party();
+  const journey = toPallet();
+  const plan = planJourney(host, journey)!;
+  assert.equal(await advanceJourney(host, journey, 20 * 2000 + 500, field), undefined, "ainda andando");
+  assert.equal(journey.steps, 20);
+  assert.equal(journey.clock, 40_000);
+  const stop = await advanceJourney(host, journey, Infinity, field);
+  assert.deepEqual(stop, { kind: "arrived" });
+  assert.equal(host.state.map, "MAP_PALLET_TOWN");
+  assert.deepEqual([host.state.player.x, host.state.player.y], [6, 8]);
+  assert.equal(journey.steps, plan.steps);
+  assert.equal(journey.clock, plan.ms);
+  const walked = plan.legs.reduce((total, leg) => total + leg.steps, 0);
+  assert.equal(host.state.vars.VAR_REPEL_STEP_COUNT, 250 - walked, "o Repel gasta um por passo dentro dos mapas");
+  assert.ok(host.state.visited?.includes("MAP_ROUTE1"));
+});
+
+test("Viagem: sem Repel o mato da Route 1 para a viagem num encontro, e a previsão acerta a hora sem mexer no jogo", async () => {
+  const host = fakeHost();
+  atViridian(host);
+  host.state.rng = { value: 0x1234, frame: 0 };
+  const journey = toPallet(1_000_000);
+  const before = JSON.stringify(host.state);
+  const predicted = await predictJourney(host, journey, party(5), {}, () => undefined);
+  assert.equal(JSON.stringify(host.state), before, "a previsão roda numa cópia");
+  assert.equal(journey.steps, 0);
+  const stop = await advanceJourney(host, journey, Infinity, party(5));
+  assert.equal(stop?.kind, "event");
+  assert.equal(stop?.kind === "event" && stop.arrival.kind, "encounter");
+  assert.equal(host.state.map, "MAP_ROUTE1");
+  assert.deepEqual(predicted.stop, stop);
+  assert.equal(predicted.at, journey.clock, "a parada de verdade sai na hora prevista");
+});
+
+test("Viagem: o Repel que acaba no caminho para a viagem, ou é usado de novo se o jogador pediu", async () => {
+  const host = fakeHost();
+  atViridian(host);
+  host.state.vars.VAR_REPEL_STEP_COUNT = 10;
+  const stop = await advanceJourney(host, toPallet(), Infinity, party());
+  assert.deepEqual(stop, { kind: "event", arrival: { kind: "repel" } });
+  const again = fakeHost();
+  atViridian(again);
+  again.state.vars.VAR_REPEL_STEP_COUNT = 10;
+  let used = 0;
+  const journey = { ...toPallet(), repel: "repel" };
+  const arrived = await advanceJourney(again, journey, Infinity, party(), { reuseRepel: async () => (++used, 100) });
+  assert.deepEqual(arrived, { kind: "arrived" });
+  assert.equal(used, 1);
+});
+
+test("Viagem: entrar num mapa conta como visitado (rotas e cidades, não os prédios)", async () => {
+  const host = fakeHost();
+  await mapEntry.enterMap(host, "MAP_ROUTE1", 10, 10, "up");
+  await mapEntry.enterMap(host, "MAP_VIRIDIAN_CITY_POKEMON_CENTER_1F", 7, 8, "up");
+  assert.deepEqual(host.state.visited, ["MAP_ROUTE1"]);
+});

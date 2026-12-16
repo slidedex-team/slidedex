@@ -21,6 +21,7 @@ import { flyTo, useFieldAction } from "../../modules/campaign/field.js";
 import { buildScreen, fieldAbilities, fieldParty, VS_SEEKER_ITEM, VS_SEEKER_KEY, frameGroup, itemNameOf, openSession, saveFieldParty, PC_ITEM_MAX, PC_ITEM_SLOTS, pcItems, PREFIX, saveSession, visibleRoutes, withCampaignLock, UNION_ROOM, unionRoomPlayers, type PcScreenName, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
 import { needsForget, relearnableMoves, teachTutorMove, tutorCheck } from "../../modules/campaign/tutor.js";
 import { mapLabel } from "../../modules/campaign/world.js";
+import { cancelJourney, catchUpJourney, continueJourney, journeyRepel, markJourneySeen, startJourney } from "../../modules/campaign/journeyService.js";
 import { premierBallBonus } from "../../modules/shop/catalog.js";
 import { errorNotice, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
 import { nextBattleEvolution } from "../../modules/evolution/afterBattle.js";
@@ -309,6 +310,7 @@ async function handleField(session: Session, interaction: StringSelectMenuIntera
   void busyOf(interaction)?.now();
   const key = interaction.values[0] ?? "";
   session.host.abilities = await fieldAbilities(session);
+  if (key === "f:travel") return present(session, interaction, { journey: {} });
   if (key === "f:" + VS_SEEKER_KEY) {
     if (!((await session.container.bag.get(session.userId))[VS_SEEKER_ITEM] ?? 0)) return present(session, interaction, { notice: "Você não tem o VS Seeker." });
     session.state.frames.push(snapshot(session.host, vsSeekerText(useVsSeeker(session.host, rngOf(session)))));
@@ -380,6 +382,35 @@ async function walkRoute(session: Session, interaction: ComponentInteraction, ro
   scheduleArrival(session, interaction, until);
 }
 
+/** Partir (do menu Viajar), partir com Repel, ou continuar a viagem parada (com ou sem Repel). */
+async function journeyStart(session: Session, interaction: ComponentInteraction, action: string, key: string | undefined): Promise<void> {
+  void busyOf(interaction)?.now();
+  const where = { channelId: interaction.channelId, guildId: interaction.guildId };
+  const repel = action === "jrepel" && interaction.isStringSelectMenu() ? interaction.values[0] : undefined;
+  if (action === "jrepel" && !repel) return present(session, interaction);
+  const error = action === "jgo" || (action === "jrepel" && key) ? await startJourney(session, key ?? "", where, repel) : await continueJourney(session, where, repel);
+  if (error) return present(session, interaction, { notice: "⚠️ " + error, ...(key ? { journey: { pick: key } } : {}) });
+  return present(session, interaction);
+}
+
+/** Viajando: só dá para usar Repel, cancelar e atualizar a tela (andar e o resto ficam para quando ela parar). */
+async function travelingAction(session: Session, interaction: ComponentInteraction, action: string | undefined): Promise<void> {
+  const { state } = session;
+  if (action === "jcancel") {
+    const label = state.journey?.label;
+    cancelJourney(session);
+    return present(session, interaction, { notice: "🧭 Viagem até **" + label + "** cancelada. Você ficou em **" + mapLabel(state.map) + "**." });
+  }
+  if (action === "jrepel" && interaction.isStringSelectMenu()) {
+    const item = interaction.values[0] ?? "";
+    const error = await journeyRepel(session, item);
+    const name = session.container.gameData.item(item)?.displayName ?? item;
+    return present(session, interaction, { notice: error ? "⚠️ " + error : "🧴 **" + name + "** vale até o fim da viagem: quando o efeito acabar, outro é usado sozinho." });
+  }
+  const moving = ["go", "walk", "grass", "field", "fly", "pass", "jgo", "jcont", "jmenu", "jpick"].includes(action ?? "");
+  return present(session, interaction, moving ? { notice: "🧭 Você está viajando. Para andar por conta própria, cancele a viagem." } : {});
+}
+
 async function handleAfterBattle(session: Session, interaction: ComponentInteraction): Promise<void> {
   const { state, container, userId } = session;
   await expireIfIdle(container, userId);
@@ -410,7 +441,11 @@ async function settleBattle(session: Session): Promise<void> {
   if (result?.safariBalls !== undefined) state.vars.SLIDEDEX_SAFARI_BALLS = result.safariBalls;
   // B_OUTCOME_NO_SAFARI_BALLS: a última Safari Ball errou e o jogo Safari acaba na hora
   if (result?.outcome === 8) await safariOutOfBallsMidBattle(session.host);
-  else if (result?.blackout) await whiteOut(session.host);
+  else if (result?.blackout) {
+    await whiteOut(session.host);
+    // apagou no meio da viagem: ela acaba (o jogador acorda no Centro Pokémon)
+    cancelJourney(session);
+  }
   else if (battle?.kind === "trainer" && state.script?.pause?.kind === "battle") await resumeScript(session.host);
   else if (battle?.kind === "wild" && state.script?.pause?.kind === "wild") await resumeScript(session.host);
   if (result?.caught !== undefined && !state.script) state.script = { stack: [], pause: { kind: "nickname", pokemonId: result.caught, ask: true } };
@@ -437,6 +472,13 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         return;
       }
       return handleAfterBattle(session, interaction);
+    }
+    markJourneySeen(state);
+    if (state.journey?.until !== undefined) {
+      // a viagem anda até agora antes de qualquer coisa (a parada pode ter acabado de acontecer)
+      const stopped = await catchUpJourney(session);
+      if (stopped) return present(session, interaction, stopped.notice ? { notice: stopped.notice } : {});
+      if (state.journey?.until !== undefined) return travelingAction(session, interaction, action);
     }
     if (state.travel) {
       if (Date.now() < state.travel.until) {
@@ -473,6 +515,32 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
       }
       case "stay":
         return present(session, interaction);
+      case "jmenu":
+        if (state.script || state.frames.length) return present(session, interaction);
+        void busyOf(interaction)?.now();
+        return present(session, interaction, { journey: { page: Number(rest[0]) || 0 } });
+      case "jpick":
+        if (!interaction.isStringSelectMenu() || state.script || state.frames.length) return present(session, interaction);
+        void busyOf(interaction)?.now();
+        return present(session, interaction, { journey: { pick: interaction.values[0] ?? "" } });
+      case "jgo":
+      case "jrepel":
+      case "jcont":
+        if (state.script || state.frames.length) return present(session, interaction);
+        return journeyStart(session, interaction, action, rest[0]);
+      case "jcancel": {
+        const label = state.journey?.label;
+        cancelJourney(session);
+        return present(session, interaction, label ? { notice: "🧭 Viagem até **" + label + "** cancelada. Você ficou em **" + mapLabel(state.map) + "**." } : {});
+      }
+      case "jfly": {
+        if (state.script || state.frames.length) return present(session, interaction);
+        void busyOf(interaction)?.now();
+        session.host.abilities = await fieldAbilities(session);
+        const error = await flyTo(session.host, "HEAL_LOCATION_" + (rest[0] ?? ""));
+        if (!error) cancelJourney(session);
+        return present(session, interaction, error ? { notice: error } : {});
+      }
       case "pass": {
         // "Sim" na pergunta da passagem: atravessa pelo destino do menu (a porta, escada ou saída bem à frente)
         const passage = state.session.passage;
@@ -978,8 +1046,9 @@ export default defineCommand({
         return;
       }
       if (opened.state.battle || opened.state.battleResult) await settleBattle(opened);
-      let notice: string | undefined;
-      if (opened.state.travel && Date.now() >= opened.state.travel.until) {
+      markJourneySeen(opened.state);
+      let notice = (await catchUpJourney(opened))?.notice;
+      if (opened.state.travel && !opened.state.travel.hold && Date.now() >= opened.state.travel.until) {
         const travel = opened.state.travel;
         opened.state.travel = undefined;
         // encontro que ficou para trás (o bot reiniciou no meio da caminhada) não volta

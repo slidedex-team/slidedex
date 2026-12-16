@@ -529,3 +529,48 @@ test("tela do jogo: o botão Procurar só aparece em mapa com encontro e só fic
   session.state.player = { x: 6, y: 8, facing: "down", elevation: 3 };
   assert.doesNotMatch(json(await buildScreen(session)), /:grass"/);
 });
+
+test("tela do jogo: Viajar lista os lugares visitados, mostra o caminho antes de partir e a viagem anda até parar", async () => {
+  const { container, session } = await setup();
+  const { cancelJourney, catchUpJourney, startJourney } = await import("./journeyService.js");
+  const mew = createPokemon(data, { species: 151, level: 100, versionGroup: "firered-leafgreen", otId: 1 });
+  await container.game.addPokemon("u1", mew, null);
+  const heal = session.host.world.healLocations.find((entry) => entry.id === "HEAL_LOCATION_VIRIDIAN_CITY")!;
+  session.state.map = "MAP_VIRIDIAN_CITY";
+  session.state.player = { x: heal.x, y: heal.y, facing: "down", elevation: 3 };
+  session.state.session = { objects: {}, hidden: [], shown: [] };
+  session.state.vars.VAR_MAP_SCENE_PALLET_TOWN_OAK = 3;
+  session.state.vars.VAR_MAP_SCENE_VIRIDIAN_CITY_OLD_MAN = 2;
+  session.state.flags.push("FLAG_SYS_B_DASH", "FLAG_WORLD_MAP_PALLET_TOWN", "FLAG_WORLD_MAP_VIRIDIAN_CITY");
+  session.state.visited = ["MAP_ROUTE1", "MAP_VIRIDIAN_CITY"];
+  assert.match(json(await buildScreen(session)), /"value":"f:travel"/);
+  const menu = json(await buildScreen(session, { journey: {} }));
+  assert.match(menu, /:jpick"/);
+  assert.match(menu, /"value":"h:PALLET_TOWN"/);
+  assert.match(menu, /"value":"m:ROUTE1"/);
+  const confirm = json(await buildScreen(session, { journey: { pick: "h:PALLET_TOWN" } }));
+  assert.match(confirm, /Viagem até Pallet Town/);
+  assert.match(confirm, /Route 1 → Pallet Town/);
+  assert.match(confirm, /:jgo:h:PALLET_TOWN"/);
+  // Repel de nível 100 na frente: nenhum selvagem para a viagem
+  session.state.vars.VAR_REPEL_STEP_COUNT = 250;
+  assert.equal(await startJourney(session, "h:PALLET_TOWN", { channelId: "c", guildId: null }), undefined);
+  const journey = session.state.journey!;
+  assert.ok(journey.until !== undefined && journey.eta !== undefined && journey.until >= journey.eta - 1000, "a previsão é a chegada");
+  const moving = json(await buildScreen(session));
+  assert.match(moving, /Viajando até Pallet Town/);
+  assert.match(moving, /:jcancel"/);
+  assert.doesNotMatch(moving, /:walk:/, "sem setas viajando");
+  const stopped = await catchUpJourney(session, journey.until!);
+  assert.match(stopped?.line ?? "", /Chegou em \*\*Pallet Town\*\*/);
+  assert.equal(session.state.journey, undefined);
+  assert.equal(session.state.map, "MAP_PALLET_TOWN");
+  assert.ok(((await container.trainers.find("u1"))?.playMs ?? 0) > 0, "o tempo andando conta no tempo de jogo");
+  // cancelar no meio: o jogador fica onde estava
+  assert.equal(await startJourney(session, "m:ROUTE1", { channelId: "c", guildId: null }), undefined);
+  await catchUpJourney(session, session.state.journey!.clock + 5 * 2000);
+  const where = { ...session.state.player };
+  cancelJourney(session);
+  assert.equal(session.state.journey, undefined);
+  assert.deepEqual(session.state.player, where);
+});

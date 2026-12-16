@@ -203,6 +203,7 @@ function closedCard(message: string, color: number = COLORS.neutral): V2Payload 
 async function blocker(container: Container, session: TradeSession): Promise<string | undefined> {
   for (const side of session.sides) {
     if (await inBattle(container, side.userId)) return "**" + side.name + "** está numa batalha agora.";
+    if (await container.campaigns?.isTraveling(side.userId)) return "**" + side.name + "** está viajando agora.";
     const party = await partyOf(container, side.userId);
     if (party.length < 2) return "**" + side.name + "**: " + CHECK_TEXT["party-too-small"];
   }
@@ -396,6 +397,7 @@ export async function openTradeInvite(
   const [mine, theirs] = await Promise.all([container.trainers.find(from.userId), container.trainers.find(to.userId)]);
   if (!mine) return { error: "Você ainda não começou! Use `" + prefix + "cadastro`." };
   if (!theirs) return { error: "**" + to.name + "** ainda não começou a jogar." };
+  if (await container.campaigns?.isTraveling(to.userId)) return { error: "**" + to.name + "** está viajando agora. A troca fica para quando a viagem parar." };
   const open = new Map<string, TradeSession>([...((await container.rooms?.list<TradeSession>("trade").catch(() => [])) ?? []).map((stored) => [stored.id, stored] as const), ...sessions]);
   if ([...open.values()].some((session) => session.expiresAt > Date.now() && session.sides.some((side) => side.userId === from.userId || side.userId === to.userId))) {
     return { error: "Um de vocês já está numa troca. Termine ou cancele ela antes." };

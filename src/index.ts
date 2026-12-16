@@ -166,6 +166,15 @@ async function main() {
     await client.destroy();
     process.exit(0);
   };
+  // erro que escapou de todo try: fica no log e chega por DM aos donos (o log da Square some quando o processo reinicia)
+  const crashed = (kind: string, error: unknown) => {
+    logger.error(kind, error);
+    const detail = error instanceof Error ? (error.stack ?? error.message) : String(error);
+    const text = "⚠️ **" + kind + "** no bot:\n```\n" + detail.slice(0, 1800) + "\n```";
+    for (const ownerId of config.ownerIds) void client.users.fetch(ownerId).then((user) => user.send(text)).catch(() => undefined);
+  };
+  process.on("unhandledRejection", (error) => crashed("Promessa rejeitada sem tratamento", error));
+  process.on("uncaughtException", (error) => crashed("Exceção sem tratamento", error));
   process.once("SIGINT", () => void shutdown("SIGINT"));
   process.once("SIGTERM", () => void shutdown("SIGTERM"));
 

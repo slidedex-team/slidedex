@@ -38,7 +38,8 @@ import { FIELD_MOVE_BADGES, fieldActions, flyDestinations } from "./field.js";
 import { needsForget, relearnableMoves, tutorCheck } from "./tutor.js";
 import { LIMITS as MINIGAME_LIMITS, TITLES as MINIGAME_TITLES } from "../minigames/info.js";
 import { TYPE_LABELS } from "../presentation/labels.js";
-import { loadWorld, mapLabel } from "./world.js";
+import { isOutdoors, loadWorld, mapLabel } from "./world.js";
+import { canJourney, journeyOptions, journeyPlaces, placeByKey, planJourney, routeNames } from "./journey.js";
 import { renderShopScreen } from "../shop-render/index.js";
 import { renderSlotScreen, type SlotPhase } from "../slots-render/index.js";
 import { cutsceneFrame, type CutsceneId } from "./cutscenes.js";
@@ -832,6 +833,8 @@ export interface ScreenOptions {
   move?: number;
   /** Union Room: o outro jogador escolhido (o menu de trocar e batalhar com ele). */
   union?: string;
+  /** Menu Viajar: a página da lista e o lugar escolhido (a tela antes de partir). */
+  journey?: { page?: number; pick?: string };
 }
 
 type ChoicePause = Extract<ScriptPause, { kind: "choice" }>;
@@ -883,6 +886,8 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const shownMap = state.frames[0]?.map ?? state.map;
   const place = placeOf(shownMap, session.host.world.maps[shownMap]?.type);
   const header = "### " + (place ? resolveEmoji(container, placeEmoji(place)) : "📍") + " " + mapLabel(shownMap);
+  if (state.journey?.until !== undefined && !state.frames.length && !state.script) return journeyScreen(session, header, options.notice);
+  if (state.travel?.hold && !state.frames.length) return holdScreen(session, header);
   if (state.travel && Date.now() < state.travel.until) {
     const image = await sceneImage(session, state.travel.scene, undefined, true);
     card.addTextDisplayComponents(text(header));
@@ -1016,6 +1021,10 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
     return v2(card, files);
   }
   const routes = idleRoutes ?? (await visibleRoutes(session));
+  if (options.journey) {
+    await journeyControls(session, card, options.journey);
+    return v2(card, files);
+  }
   if (options.fly) {
     const places = flyDestinations(session.host);
     card.addTextDisplayComponents(text("🕊️ Voar para onde?"));
@@ -1028,8 +1037,9 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   if (passage && passage.x === state.player.x && passage.y === state.player.y) {
     const through = routes.find((route) => route.destination.key === passage.key);
     card.addTextDisplayComponents(text("**" + passage.label + "?**"));
-    card.addActionRowComponents(row(button(userId, "Sim", ["pass"], ButtonStyle.Primary, through?.destination.emoji ?? "🚪"), button(userId, "Não", ["nopass"])));
+    card.addActionRowComponents(row(button(userId, "Sim", ["pass"], ButtonStyle.Primary, resolveEmoji(container, through?.destination.emoji ?? "🚪", "🚪")), button(userId, "Não", ["nopass"])));
   }
+  if (state.journey && state.journey.until === undefined) await journeyPanel(session, card);
   mapControls(session, card, routes);
   if (state.map === UNION_ROOM) await unionControls(session, card, options.union);
   const notes = await fieldNotes(session);
@@ -1075,6 +1085,8 @@ function mapControls(session: Session, card: ContainerBuilder, routes: Route[], 
   }
   // itens registrados e golpes de campo (o menu de equipe do jogo): VS Seeker, Itemfinder, Escape Rope, Flash, Fly...
   const actions = fieldActions(session.host);
+  // a viagem a pé até um lugar já visitado (o menu Viajar)
+  if (canJourney(session.host) && journeyPlaces(session.host).some((place) => place.map !== state.map)) actions.unshift({ key: "f:travel", label: "Viajar", description: "Ir a pé até um lugar onde você já esteve", emoji: "🧭" });
   if (actions.length) {
     card.addActionRowComponents(
       row(
@@ -1091,6 +1103,186 @@ function mapControls(session: Session, card: ContainerBuilder, routes: Route[], 
       ),
     );
   }
+}
+
+/** Duração da viagem em texto: "menos de 1 min", "12 min", "2 h 05 min". */
+export function durationLabel(ms: number): string {
+  const minutes = Math.round(ms / 60_000);
+  if (minutes < 1) return "menos de 1 min";
+  if (minutes < 60) return minutes + " min";
+  return Math.floor(minutes / 60) + " h" + (minutes % 60 ? " " + String(minutes % 60).padStart(2, "0") + " min" : "");
+}
+
+/** Os Repels da mochila (do mais fraco ao mais forte), para usar na viagem. */
+async function repelOptions(session: Session): Promise<{ item: string; count: number; steps: number }[]> {
+  const bag = await session.container.bag.get(session.userId);
+  return [...REPELS].flatMap((item) => ((bag[item] ?? 0) > 0 ? [{ item, count: bag[item]!, steps: Number(session.container.gameData.item(item)?.holdEffectParam ?? 0) }] : []));
+}
+
+function repelSelect(session: Session, repels: { item: string; count: number; steps: number }[], args: (string | number)[], placeholder: string): StringSelectMenuBuilder {
+  const { container, userId } = session;
+  return new StringSelectMenuBuilder()
+    .setCustomId(customId(PREFIX, userId, ...args))
+    .setPlaceholder(placeholder)
+    .addOptions(
+      repels.map((repel) => {
+        const emoji = componentEmoji(container.emojis.item(repel.item, ""));
+        return { label: (container.gameData.item(repel.item)?.displayName ?? repel.item) + " (" + repel.count + "×)", value: repel.item, description: "Pokémon mais fracos que o primeiro da equipe fogem por " + repel.steps + " passos", ...(emoji ? { emoji } : {}) };
+      }),
+    );
+}
+
+/** A linha do Repel na viagem: quantos passos faltam e se outro vai ser usado quando acabar. */
+function repelStatus(session: Session): string {
+  const { state, container } = session;
+  const left = Number(state.vars.VAR_REPEL_STEP_COUNT ?? 0);
+  const again = state.journey?.repel ? " · quando acabar, usa outro " + itemMention(container, state.journey.repel) : "";
+  if (left > 0) return "🧴 Repel ativo: mais " + left + (left === 1 ? " passo" : " passos") + again;
+  return again ? "🧴 Sem Repel agora" + again : "🌿 Sem Repel: os Pokémon selvagens podem parar a viagem no mato.";
+}
+
+const JOURNEY_RULES =
+  "-# Durante a viagem dá para ver a equipe, a mochila, a Pokédex e o ranking e usar itens como Potion. Andar, batalhar com outros jogadores e trocar ficam para quando ela acabar. Quando algo acontecer no caminho, você é marcado aqui no canal.";
+
+/** A tela da viagem em andamento: onde o jogador está agora, a chegada prevista, o Repel e o Cancelar. */
+async function journeyScreen(session: Session, header: string, notice?: string): Promise<V2Payload> {
+  const { state, userId } = session;
+  const journey = state.journey!;
+  const card = new ContainerBuilder().setAccentColor(COLORS.brand);
+  const files = [];
+  card.addTextDisplayComponents(text(header));
+  const image = await sceneImage(session, snapshot(session.host, ""));
+  if (image) {
+    card.addMediaGalleryComponents(gallery({ url: image.url, description: mapLabel(state.map) }));
+    files.push(image.file);
+  }
+  if (notice) card.addTextDisplayComponents(text(notice));
+  const eta = journey.eta && journey.eta > Date.now() ? "<t:" + Math.round(journey.eta / 1000) + ":R>" : "em instantes";
+  card.addTextDisplayComponents(
+    text(
+      "🧭 **Viajando até " + journey.label + "** · agora em **" + mapLabel(state.map) + "**",
+      "⏱️ Chegada " + eta + ", se nada aparecer no caminho · 👣 " + journey.steps.toLocaleString("pt-BR") + (journey.steps === 1 ? " passo andado" : " passos andados"),
+      repelStatus(session),
+      JOURNEY_RULES,
+    ),
+  );
+  const repels = await repelOptions(session);
+  if (repels.length) card.addActionRowComponents(row(repelSelect(session, repels, ["jrepel"], "Usar um Repel (e outro quando acabar)…")));
+  card.addActionRowComponents(row(button(userId, "Atualizar", ["stay"], ButtonStyle.Secondary, "🔄"), button(userId, "Cancelar viagem", ["jcancel"], ButtonStyle.Danger, "✖️")));
+  return v2(card, files);
+}
+
+/** A parada da viagem: o encontro, o treinador ou a cena esperando o jogador. */
+async function holdScreen(session: Session, header: string): Promise<V2Payload> {
+  const { state, userId } = session;
+  const travel = state.travel!;
+  const card = new ContainerBuilder().setAccentColor(COLORS.brand);
+  const files = [];
+  card.addTextDisplayComponents(text(header));
+  const image = await sceneImage(session, travel.scene);
+  if (image) {
+    card.addMediaGalleryComponents(gallery({ url: image.url, description: mapLabel(state.map) }));
+    files.push(image.file);
+  }
+  card.addTextDisplayComponents(text(travel.label, state.journey ? "-# A viagem até **" + state.journey.label + "** espera aqui. Depois disso, é só continuar." : null));
+  const fight = travel.arrival.kind === "encounter" || travel.arrival.kind === "trainer";
+  card.addActionRowComponents(row(button(userId, fight ? "Batalhar" : "Continuar", ["hold"], fight ? ButtonStyle.Danger : ButtonStyle.Primary, fight ? "⚔️" : "▶️")));
+  return v2(card, files);
+}
+
+/** A viagem parada (depois do encontro, da cena, do Repel): quanto falta, Continuar e Cancelar. */
+async function journeyPanel(session: Session, card: ContainerBuilder): Promise<void> {
+  const { state } = session;
+  const journey = state.journey!;
+  const plan = canJourney(session.host) ? planJourney(session.host, journey) : null;
+  card.addSeparatorComponents(separator());
+  card.addTextDisplayComponents(
+    text(
+      "🧭 **Viagem até " + journey.label + "** parada aqui" + (plan ? " · faltam " + plan.steps.toLocaleString("pt-BR") + " passos (~" + durationLabel(plan.ms) + ")" : " · daqui não há caminho até lá agora"),
+      repelStatus(session),
+    ),
+  );
+  const repels = Number(state.vars.VAR_REPEL_STEP_COUNT ?? 0) > 0 ? [] : await repelOptions(session);
+  if (plan && repels.length) card.addActionRowComponents(row(repelSelect(session, repels, ["jrepel"], "Usar um Repel e continuar…")));
+  card.addActionRowComponents(row(button(session.userId, "Continuar viagem", ["jcont"], ButtonStyle.Success, "🧭").setDisabled(!plan), button(session.userId, "Cancelar viagem", ["jcancel"], ButtonStyle.Danger, "✖️")));
+}
+
+const JOURNEY_PAGE = 25;
+
+/** O menu Viajar (os lugares visitados, do mais perto ao mais longe) e a tela antes de partir. */
+async function journeyControls(session: Session, card: ContainerBuilder, view: { page?: number; pick?: string }): Promise<void> {
+  const { container, userId } = session;
+  if (view.pick) return journeyConfirm(session, card, view.pick);
+  const options = canJourney(session.host) ? journeyOptions(session.host) : [];
+  if (!options.length) {
+    card.addTextDisplayComponents(text("🧭 Daqui não dá para chegar a pé em nenhum lugar que você já visitou."));
+    card.addActionRowComponents(row(button(userId, "Voltar", ["stay"])));
+    return;
+  }
+  const pages = Math.ceil(options.length / JOURNEY_PAGE);
+  const page = Math.min(Math.max(0, Math.trunc(view.page ?? 0) || 0), pages - 1);
+  card.addTextDisplayComponents(
+    text(
+      "🧭 **Viajar a pé** até um lugar onde você já esteve (" + options.length + (options.length === 1 ? " lugar)" : " lugares)") + ".",
+      "-# Cada passo leva 4 s a pé, 2 s correndo ou surfando e 1 s de Bicycle. A viagem anda sozinha e para quando algo acontecer no caminho.",
+    ),
+  );
+  card.addActionRowComponents(
+    row(
+      new StringSelectMenuBuilder()
+        .setCustomId(customId(PREFIX, userId, "jpick"))
+        .setPlaceholder("Para onde viajar?")
+        .addOptions(
+          options.slice(page * JOURNEY_PAGE, (page + 1) * JOURNEY_PAGE).map(({ place, steps, ms }) => {
+            const emoji = componentEmoji(resolveEmoji(container, place.emoji, "🧭"));
+            return { label: place.label.slice(0, 100), value: place.key, description: "~" + durationLabel(ms) + " · " + steps.toLocaleString("pt-BR") + (steps === 1 ? " passo" : " passos"), ...(emoji ? { emoji } : {}) };
+          }),
+        ),
+    ),
+  );
+  card.addActionRowComponents(
+    row(
+      button(userId, "Anterior", ["jmenu", page - 1], ButtonStyle.Secondary, "◀️").setDisabled(page === 0),
+      button(userId, "Página " + (page + 1) + "/" + pages, ["jmenu", page, "p"]).setDisabled(true),
+      button(userId, "Próxima", ["jmenu", page + 1], ButtonStyle.Secondary, "▶️").setDisabled(page >= pages - 1),
+      button(userId, "Voltar", ["stay"]),
+    ),
+  );
+}
+
+async function journeyConfirm(session: Session, card: ContainerBuilder, key: string): Promise<void> {
+  const { userId, state, host } = session;
+  const place = placeByKey(host, key);
+  const plan = place && canJourney(host) ? planJourney(host, place) : null;
+  if (!place || !plan) {
+    card.addTextDisplayComponents(text("🧭 Não dá para chegar lá daqui agora."));
+    card.addActionRowComponents(row(button(userId, "Voltar", ["jmenu", 0])));
+    return;
+  }
+  const mode = hasFlag(state, "FLAG_GOT_BICYCLE") ? "de Bicycle onde dá" : hasFlag(state, "FLAG_SYS_B_DASH") ? "correndo" : "a pé";
+  const healId = key.startsWith("h:") ? "HEAL_LOCATION_" + key.slice(2) : undefined;
+  const flyer = host.abilities?.moves.fly;
+  const fly = flyer && healId && isOutdoors(host.world.maps[state.map]!) && !state.surfing && flyDestinations(host).some((entry) => entry.id === healId);
+  card.addTextDisplayComponents(
+    text(
+      "🧭 **Viagem até " + place.label + "**",
+      "🗺️ " + (routeNames(plan.maps, host.world).slice(1).join(" → ") || place.label),
+      "⏱️ ~" + durationLabel(plan.ms) + " (" + plan.steps.toLocaleString("pt-BR") + " passos, " + mode + "), sem contar as paradas",
+      repelStatus(session),
+      fly ? "🕊️ Com **Fly** (" + flyer + ") você chega lá na hora." : null,
+      "-# A viagem para no que pararia você no jogo: Pokémon selvagem, treinador que te vê, cenas da história, veneno e o Repel acabando. Não pega itens do chão.",
+      JOURNEY_RULES,
+    ),
+  );
+  card.addActionRowComponents(
+    row(
+      button(userId, "Partir", ["jgo", key], ButtonStyle.Success, "🧭"),
+      ...(fly ? [button(userId, "Voar", ["jfly", key.slice(2)], ButtonStyle.Primary, "🕊️")] : []),
+      button(userId, "Voltar", ["jmenu", 0]),
+    ),
+  );
+  const repels = await repelOptions(session);
+  if (repels.length) card.addActionRowComponents(row(repelSelect(session, repels, ["jrepel", key], "Partir usando um Repel (e outro quando acabar)…")));
 }
 
 export const UNION_ROOM = "MAP_UNION_ROOM";

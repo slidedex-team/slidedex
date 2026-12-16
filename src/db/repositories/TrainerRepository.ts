@@ -32,6 +32,21 @@ export class TrainerRepository {
       .where(eq(trainers.userId, userId));
   }
 
+  /**
+   * Tempo andando na viagem (de from a to): entra no tempo de jogo sem contar duas vezes o que o touch já contou
+   * (só o que passou depois da última ação), e o relógio de atividade vai até o último passo.
+   */
+  async creditTravel(userId: string, from: number, to: number): Promise<void> {
+    if (!(to > from)) return;
+    await this.db
+      .update(trainers)
+      .set({
+        playMs: sql`${trainers.playMs} + MAX(0, ${Math.round(to)} - MAX(${Math.round(from)}, COALESCE(${trainers.lastActiveAt}, 0)))`,
+        lastActiveAt: sql`MAX(COALESCE(${trainers.lastActiveAt}, 0), ${Math.round(to)})`,
+      })
+      .where(eq(trainers.userId, userId));
+  }
+
   /** Garante pelo menos esse tempo de jogo (a estimativa de quem jogou antes do relógio novo). */
   async raisePlayMs(userId: string, atLeast: number): Promise<void> {
     await this.db

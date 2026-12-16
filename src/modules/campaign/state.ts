@@ -164,6 +164,45 @@ export interface Travel {
   /** A rodada no mato (procurar Pokémon): os passos andados, para dizer quantos foram se nada aparecer. */
   search?: true;
   steps?: number;
+  /** Parada da viagem: o encontro (ou o treinador, a cena) espera o jogador voltar, sem prazo. */
+  hold?: true;
+}
+
+/**
+ * Viagem a pé até um lugar já visitado: anda sozinha em segundo plano, passo a passo como no jogo, e para no que
+ * pararia o jogador (encontro, treinador, cena, Repel acabando, veneno) até ele voltar.
+ */
+export interface Journey {
+  /** Para onde (o valor do menu Viajar) e o nome. */
+  key: string;
+  label: string;
+  map: string;
+  /** O bloco de chegada (na frente do Centro Pokémon); sem ele, basta entrar no mapa. */
+  x?: number;
+  y?: number;
+  /** O canal onde a viagem começou: as paradas avisam lá, marcando o jogador. */
+  channelId: string;
+  guildId: string | null;
+  /** Quando o último passo terminou (ms): o próximo conta dali. */
+  clock: number;
+  /** Quando acontece a próxima parada (ou a chegada). Sem ela, a viagem está parada esperando o jogador. */
+  until?: number;
+  /** Chegada prevista se nada aparecer no caminho (o que a tela mostra). */
+  eta?: number;
+  /** O gatilho do mapa que parou a viagem: se ele empurrou o jogador de volta, o caminho passa a evitá-lo. */
+  trigger?: { map: string; x: number; y: number };
+  /** Blocos ("MAP:x,y") que o caminho evita (gatilhos que não deixam passar). */
+  blocked?: string[];
+  /** Passos andados desde a saída. */
+  steps: number;
+  startedAt: number;
+  /** Repel que o jogador mandou usar: quando o efeito acaba, outro igual é usado sozinho (se tiver). */
+  repel?: string;
+  /** Quando a viagem parou e avisou (o lembrete sai uma vez, horas depois, se ninguém apareceu). */
+  stoppedAt?: number;
+  reminded?: true;
+  /** O jogador já viu a parada (não precisa de lembrete). */
+  seen?: true;
 }
 
 export type Arrival =
@@ -226,6 +265,9 @@ export interface CampaignState {
   script?: ScriptRun;
   frames: SceneFrame[];
   travel?: Travel;
+  journey?: Journey;
+  /** Rotas, cidades e cavernas onde o jogador já pisou (o menu Viajar só leva para elas). */
+  visited?: string[];
   /** Batalha em andamento iniciada pela campanha (para continuar o script ao terminar). */
   battle?: { kind: "wild" | "trainer"; early: boolean; /** BATTLE_TYPE_ROAMER */ roamer?: boolean };
   /** O cão lendário que anda por Kanto (roamer.c). */

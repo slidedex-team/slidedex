@@ -539,7 +539,8 @@ export function commandsPage(): string {
 <ol class="steps">
   <li><b>Crie o seu treinador.</b> Mande <code>.cadastro</code> num canal onde o SlideDex está, escolha menino ou menina e acerte o relógio do jogo.</li>
   <li><b>Abra o jogo.</b> Mande <code>.jogar</code>. Aparece a tela do jogo com a imagem do mapa, as setas e um menu com o que está na tela: pessoas para conversar, placas, portas e saídas.</li>
-  <li><b>Ande pelo mapa.</b> As setas andam meia tela para cada lado; seguindo em frente até uma porta, escada ou saída da cidade, você passa direto por ela. No menu, escolha um destino e o personagem vai andando até lá. No mato, a caminhada pode ser interrompida por um Pokémon selvagem.</li>
+  <li><b>Ande pelo mapa.</b> As setas andam meia tela para cada lado; seguindo em frente até uma porta, escada ou saída da cidade, você passa direto por ela. No menu, escolha um destino e o personagem vai andando até lá. No mato, a caminhada pode ser interrompida por um Pokémon selvagem, e o botão <b>Procurar</b> faz a rodada no mato (vai e volta até aparecer um Pokémon, por até 30 segundos).</li>
+  <li><b>Viaje a pé.</b> No menu de itens e golpes de campo, <b>Viajar</b> leva até uma cidade, rota ou caverna onde você já esteve. A viagem anda sozinha (4 segundos por passo a pé, 2 correndo ou surfando, 1 de Bicycle) e, quando aparece um Pokémon selvagem, um treinador ou uma cena da história, o bot te marca no canal. Dá para usar Repel no caminho, continuar depois da parada ou cancelar.</li>
   <li><b>Siga a história.</b> Tente sair de Pallet Town pela Route 1 e o Prof. Oak te leva ao laboratório para escolher o seu primeiro Pokémon. Leve a encomenda do Poké Mart de Viridian City para ele e ganhe a Pokédex. Depois vêm os 8 ginásios, a Liga Pokémon e as Sevii Islands.</li>
 </ol>
 <p>Dúvida sobre um lugar? Veja o <a href="/mapa">mapa</a> com o que cada pessoa fala e os Pokémon de cada rota.</p>

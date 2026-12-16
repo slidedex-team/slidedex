@@ -1,0 +1,523 @@
+import { arrive, behaviorName, isForcedMovementTile, isQuietTrigger, isWarp, move, walk, type Node, type Route, type Walker } from "./engine.js";
+import { flyDestinations } from "./field.js";
+import { syncGameRng } from "./gameRng.js";
+import { placeEmoji, placeOf } from "./overworldEmojis.js";
+import { biking, currentMap, getVar, hasFlag, isDark, sceneObjects, setFlag, step, type FieldParty, type ScriptHost } from "./script.js";
+import type { Arrival, CampaignState, Facing, FieldAbilities, Journey } from "./state.js";
+import { cellAt, cellCollision, cellElevation, isSurfable, liveCell, mapLabel, type World, type WorldMap } from "./world.js";
+
+/** A pé, cada passo da viagem leva 4 s; correndo (Running Shoes) ou surfando, a metade; de Bicycle, um quarto. */
+export const JOURNEY_STEP_MS = 4000;
+
+function dry(state: CampaignState): CampaignState {
+  const { surfing: _surfing, ...rest } = state;
+  return rest;
+}
+
+/** Quanto leva cada passo da viagem nesse mapa (na água, nadando com o Pokémon do Surf). */
+export function journeyStepMs(map: WorldMap, state: CampaignState, water = Boolean(state.surfing)): number {
+  if (water) return JOURNEY_STEP_MS / 2;
+  if (biking(map, dry(state))) return JOURNEY_STEP_MS / 4;
+  return hasFlag(state, "FLAG_SYS_B_DASH") && map.allowRunning !== false ? JOURNEY_STEP_MS / 2 : JOURNEY_STEP_MS;
+}
+
+/** Portarias das rotas e a Underground Path: são prédios, mas ficam no caminho entre dois lugares. */
+const GATE = /^MAP_ROUTE\d+_[A-Z0-9_]*(ENTRANCE|BUILDING)(_1F)?$|^MAP_UNDERGROUND_PATH_/;
+/** Onde a viagem não entra: a Safari Zone (passos contados), a Trainer Tower e as ilhas do navio. */
+const CLOSED = /SAFARI_ZONE|TRAINER_TOWER|NAVEL_ROCK|BIRTH_ISLAND/;
+
+/** Casa com porta na frente e nos fundos (a casa assaltada de Cerulean): atalho entre dois pontos da cidade. */
+function throughHouse(world: World, map: WorldMap): boolean {
+  if (!/_HOUSE\d*$/.test(map.id)) return false;
+  const doors = map.warps.flatMap((warp) => {
+    const target = world.maps[warp.dest]?.warps[warp.destWarp];
+    return target && world.maps[warp.dest]!.type !== "MAP_TYPE_INDOOR" ? [{ map: warp.dest, ...target }] : [];
+  });
+  return doors.some((a) => doors.some((b) => a.map === b.map && Math.abs(a.x - b.x) + Math.abs(a.y - b.y) > 2));
+}
+
+/** A viagem passa por esse mapa: rotas, cidades, cavernas (as escuras só com Flash) e as portarias entre elas. */
+export function journeyMap(world: World, state: CampaignState, abilities: FieldAbilities | undefined, id: string): boolean {
+  const map = world.maps[id];
+  if (!map || CLOSED.test(id)) return false;
+  const dark = map.requiresFlash && !(id === state.map && hasFlag(state, "FLAG_SYS_FLASH_ACTIVE"));
+  if (dark && !abilities?.moves.flash) return false;
+  if (map.type === "MAP_TYPE_INDOOR") return GATE.test(id) || throughHouse(world, map);
+  return true;
+}
+
+export interface JourneyTarget {
+  map: string;
+  x?: number;
+  y?: number;
+}
+
+/** Um lugar do menu Viajar. */
+export interface JourneyPlace extends JourneyTarget {
+  key: string;
+  label: string;
+  emoji: string;
+}
+
+/** Caverna com saída para fora (a entrada do Mt. Moon, não os andares de baixo). */
+function caveEntrance(world: World, map: WorldMap): boolean {
+  return map.type === "MAP_TYPE_UNDERGROUND" && map.warps.some((warp) => {
+    const type = world.maps[warp.dest]?.type;
+    return type === "MAP_TYPE_ROUTE" || type === "MAP_TYPE_TOWN";
+  });
+}
+
+/** Para onde dá para viajar: as cidades (e Centros de rota) já visitadas, as rotas e as entradas de caverna onde o jogador já pisou. */
+export function journeyPlaces(host: { world: World; state: CampaignState; abilities?: FieldAbilities }): JourneyPlace[] {
+  const { world, state } = host;
+  const places: JourneyPlace[] = [];
+  const towns = new Set<string>();
+  for (const { id, label } of flyDestinations(host)) {
+    const location = world.healLocations.find((entry) => entry.id === id)!;
+    const map = world.maps[location.map]!;
+    if (map.type === "MAP_TYPE_TOWN") towns.add(map.id);
+    const place = placeOf(map.id, map.type);
+    places.push({ key: "h:" + id.replace(/^HEAL_LOCATION_/, ""), label, map: location.map, x: location.x, y: location.y, emoji: place ? placeEmoji(place) : "🏙️" });
+  }
+  for (const id of state.visited ?? []) {
+    const map = world.maps[id];
+    if (!map || towns.has(id) || CLOSED.test(id)) continue;
+    if (map.type !== "MAP_TYPE_ROUTE" && map.type !== "MAP_TYPE_TOWN" && !caveEntrance(world, map)) continue;
+    const place = placeOf(map.id, map.type);
+    places.push({ key: "m:" + id.replace(/^MAP_/, ""), label: mapLabel(id), map: id, emoji: place ? placeEmoji(place) : map.type === "MAP_TYPE_UNDERGROUND" ? "🕳️" : "🛤️" });
+  }
+  return places;
+}
+
+export function placeByKey(host: { world: World; state: CampaignState; abilities?: FieldAbilities }, key: string): JourneyPlace | undefined {
+  return journeyPlaces(host).find((place) => place.key === key);
+}
+
+const FACINGS: Facing[] = ["down", "up", "left", "right"];
+/** Gatilho do roteiro no caminho (o guarda com sede, o rival): só se não houver outro jeito. */
+const TRIGGER_COST = 10_000_000;
+
+interface MapContext {
+  index: number;
+  map: WorldMap;
+  walker: Walker;
+  land: number;
+  water: number;
+  triggers: Set<number>;
+}
+
+interface Edge {
+  from: number;
+  kind: "move" | "warp" | "connection";
+  arrival?: Arrival;
+  facing?: Facing;
+}
+
+interface Explored {
+  contexts: MapContext[];
+  nodes: Map<number, Node>;
+  prev: Map<number, Edge>;
+  steps: Map<number, number>;
+  ms: Map<number, number>;
+  /** O primeiro bloco alcançado em cada mapa (a chegada de quem vai só até o mapa). */
+  first: Map<string, number>;
+  goal?: number;
+}
+
+const keyOf = (context: number, x: number, y: number) => context * 65536 + y * 256 + x;
+const contextOf = (key: number) => Math.floor(key / 65536);
+
+/** Fila de prioridade (heap binário) por custo. */
+class Queue {
+  private readonly items: [number, number][] = [];
+  get size(): number {
+    return this.items.length;
+  }
+  push(cost: number, key: number): void {
+    const items = this.items;
+    items.push([cost, key]);
+    let index = items.length - 1;
+    while (index > 0) {
+      const parent = (index - 1) >> 1;
+      if (items[parent]![0] <= cost) break;
+      items[index] = items[parent]!;
+      index = parent;
+    }
+    items[index] = [cost, key];
+  }
+  pop(): [number, number] {
+    const items = this.items;
+    const top = items[0]!;
+    const last = items.pop()!;
+    if (items.length) {
+      let index = 0;
+      for (;;) {
+        const left = index * 2 + 1;
+        if (left >= items.length) break;
+        const right = left + 1;
+        const child = right < items.length && items[right]![0] < items[left]![0] ? right : left;
+        if (items[child]![0] >= last[0]) break;
+        items[index] = items[child]!;
+        index = child;
+      }
+      items[index] = last;
+    }
+    return top;
+  }
+}
+
+/**
+ * Dijkstra por Kanto inteiro, bloco a bloco: os mesmos passos do caminho do mapa (degraus, água com Surf, gelo,
+ * pessoas no caminho) e, entre mapas, as portas e as divisas. O custo é o tempo da viagem; gatilhos do roteiro ativos
+ * custam muito (o caminho só passa por eles se não houver outro).
+ */
+function explore(host: Walker, target?: JourneyTarget, avoid?: ReadonlySet<string>): Explored {
+  const { world, state } = host;
+  const contexts: MapContext[] = [];
+  const byId = new Map<string, MapContext | null>();
+  const temp = Object.fromEntries(Object.entries(state.vars).filter(([name]) => !/^VAR_TEMP_/.test(name)));
+  const contextFor = (id: string, force = false): MapContext | null => {
+    const known = byId.get(id);
+    if (known !== undefined) return known;
+    if (!force && !journeyMap(world, state, host.abilities, id)) {
+      byId.set(id, null);
+      return null;
+    }
+    const map = world.maps[id]!;
+    const here = id === state.map;
+    const mapState: CampaignState = here ? state : { ...state, map: id, vars: temp, session: { objects: {}, hidden: [], shown: [] } };
+    const walker: Walker = { world, state: mapState, objects: sceneObjects(world, mapState), ...(host.abilities ? { abilities: host.abilities } : {}) };
+    const triggers = new Set<number>();
+    for (const coord of map.coords) {
+      if (coord.var === "0" || String(getVar(mapState, coord.var)) !== String(Number(coord.value)) || isQuietTrigger(world, coord.script)) continue;
+      triggers.add(coord.y * 256 + coord.x);
+    }
+    const context: MapContext = { index: contexts.length, map, walker, land: journeyStepMs(map, mapState, false), water: JOURNEY_STEP_MS / 2, triggers };
+    contexts.push(context);
+    byId.set(id, context);
+    return context;
+  };
+  const start = contextFor(state.map, true)!;
+  const startNode: Node = { x: state.player.x, y: state.player.y, z: state.player.elevation, ...(state.surfing ? { water: true } : {}) };
+  const startKey = keyOf(start.index, startNode.x, startNode.y);
+  const nodes = new Map<number, Node>([[startKey, startNode]]);
+  const prev = new Map<number, Edge>();
+  const cost = new Map<number, number>([[startKey, 0]]);
+  const steps = new Map<number, number>([[startKey, 0]]);
+  const ms = new Map<number, number>([[startKey, 0]]);
+  const first = new Map<string, number>();
+  const entered = new Set<number>([startKey]);
+  const done = new Set<number>();
+  const queue = new Queue();
+  queue.push(0, startKey);
+  const relax = (key: number, total: number, walked: number, time: number, node: Node, edge: Edge, landed = false) => {
+    if (total >= (cost.get(key) ?? Infinity)) return;
+    cost.set(key, total);
+    steps.set(key, walked);
+    ms.set(key, time);
+    nodes.set(key, node);
+    prev.set(key, edge);
+    if (landed) entered.add(key);
+    else entered.delete(key);
+    queue.push(total, key);
+  };
+  while (queue.size) {
+    const [total, key] = queue.pop();
+    if (done.has(key) || total > (cost.get(key) ?? Infinity)) continue;
+    done.add(key);
+    const context = contexts[contextOf(key)]!;
+    const { map, walker } = context;
+    const node = nodes.get(key)!;
+    if (!first.has(map.id)) first.set(map.id, key);
+    if (target && map.id === target.map && (target.x === undefined || (node.x === target.x && node.y === target.y))) return { contexts, nodes, prev, steps, ms, first, goal: key };
+    const walked = steps.get(key)!;
+    const time = ms.get(key)!;
+    if (key !== startKey && !entered.has(key) && isWarp(map, node.x, node.y)) {
+      for (const warp of map.warps) {
+        if (warp.x !== node.x || warp.y !== node.y || warp.landing || warp.dest === "MAP_DYNAMIC") continue;
+        const next = contextFor(warp.dest);
+        const landing = next?.map.warps[warp.destWarp];
+        if (!next || !landing) continue;
+        const door = cellAt(next.map, landing.x, landing.y);
+        const y = door !== undefined && behaviorName(world, door) === "MB_WARP_DOOR" ? landing.y + 1 : landing.y;
+        const cell = cellAt(next.map, landing.x, y);
+        const z = cell === undefined ? 3 : cellElevation(cell);
+        relax(keyOf(next.index, landing.x, y), total, walked, time, { x: landing.x, y, z: z === 0 || z === 15 ? 3 : z }, { from: key, kind: "warp", arrival: { kind: "warp", map: warp.dest, warp: warp.destWarp } }, true);
+      }
+      continue;
+    }
+    for (const facing of FACINGS) {
+      const moved = move(walker, map, node, facing);
+      if (moved) {
+        if (avoid?.has(map.id + ":" + moved.node.x + "," + moved.node.y)) continue;
+        const tile = moved.node.y * 256 + moved.node.x;
+        const speed = moved.node.water ? context.water : context.land;
+        relax(keyOf(context.index, moved.node.x, moved.node.y), total + moved.cost * speed + (context.triggers.has(tile) ? TRIGGER_COST : 0), walked + moved.cost, time + moved.cost * speed, moved.node, { from: key, kind: "move", facing });
+        continue;
+      }
+      const out = step(node, facing);
+      if (out.x >= 0 && out.y >= 0 && out.x < map.width && out.y < map.height) continue;
+      for (const connection of map.connections) {
+        if (connection.direction !== facing) continue;
+        const next = contextFor(connection.map);
+        if (!next) continue;
+        const x = facing === "up" || facing === "down" ? out.x - connection.offset : facing === "left" ? next.map.width - 1 : 0;
+        const y = facing === "left" || facing === "right" ? out.y - connection.offset : facing === "up" ? next.map.height - 1 : 0;
+        const cell = cellAt(next.map, x, y);
+        if (cell === undefined) continue;
+        const water = isSurfable(world, cell);
+        if (water ? !node.water : cellCollision(cell)) continue;
+        if (next.walker.objects?.some((object) => object.x === x && object.y === y)) continue;
+        const z = cellElevation(cell);
+        const speed = node.water ? context.water : context.land;
+        relax(keyOf(next.index, x, y), total + speed, walked + 1, time + speed, { x, y, z: z === 0 || z === 15 ? 3 : z, ...(water ? { water: true } : {}) }, { from: key, kind: "connection", facing, arrival: { kind: "connection", map: connection.map, x, y, facing } });
+      }
+    }
+  }
+  return { contexts, nodes, prev, steps, ms, first };
+}
+
+/** Um trecho da viagem dentro de um mapa: o caminho até a porta (ou a divisa, ou o destino) e o que acontece lá. */
+export interface JourneyLeg {
+  map: string;
+  path: Node[];
+  goal: Route["goal"];
+  steps: number;
+}
+
+export interface JourneyPlan {
+  steps: number;
+  ms: number;
+  /** Os mapas do caminho, na ordem (sem repetir). */
+  maps: string[];
+  legs: JourneyLeg[];
+}
+
+function facingBetween(from: { x: number; y: number }, to: { x: number; y: number }, fallback: Facing): Facing {
+  if (to.x > from.x) return "right";
+  if (to.x < from.x) return "left";
+  if (to.y > from.y) return "down";
+  if (to.y < from.y) return "up";
+  return fallback;
+}
+
+function stepsOf(path: Node[]): number {
+  let total = 0;
+  for (let index = 1; index < path.length; index++) total += Math.abs(path[index]!.x - path[index - 1]!.x) + Math.abs(path[index]!.y - path[index - 1]!.y);
+  return total;
+}
+
+function planTo(found: Explored, goal: number, facing: Facing): JourneyPlan {
+  const chain: number[] = [];
+  for (let key: number | undefined = goal; key !== undefined; key = found.prev.get(key)?.from) chain.unshift(key);
+  const legs: JourneyLeg[] = [];
+  const mapOf = (key: number) => found.contexts[contextOf(key)]!.map.id;
+  let path: Node[] = [found.nodes.get(chain[0]!)!];
+  let current = mapOf(chain[0]!);
+  const close = (arrival: Arrival, edgeFacing?: Facing) => {
+    const last = path[path.length - 1]!;
+    const before = path[path.length - 2];
+    const lastFacing = edgeFacing ?? (before ? facingBetween(before, last, facing) : facing);
+    legs.push({ map: current, path, goal: { x: last.x, y: last.y, facing: lastFacing, arrival }, steps: stepsOf(path) });
+  };
+  for (let index = 1; index < chain.length; index++) {
+    const key = chain[index]!;
+    const edge = found.prev.get(key)!;
+    const node = found.nodes.get(key)!;
+    if (edge.kind === "move") {
+      if (node.via) path.push(...node.via);
+      path.push(node);
+      continue;
+    }
+    close(edge.arrival!, edge.kind === "connection" ? edge.facing : undefined);
+    path = [node];
+    current = mapOf(key);
+  }
+  close({ kind: "none" });
+  const maps: string[] = [];
+  for (const key of chain) {
+    const id = mapOf(key);
+    if (maps[maps.length - 1] !== id) maps.push(id);
+  }
+  return { steps: found.steps.get(goal)!, ms: found.ms.get(goal)!, maps, legs };
+}
+
+/** O caminho mais rápido daqui até o lugar, ou null se não dá para chegar. */
+export function planJourney(host: Walker, target: JourneyTarget & { blocked?: string[] }): JourneyPlan | null {
+  const found = explore(host, target, target.blocked ? new Set(target.blocked) : undefined);
+  return found.goal === undefined ? null : planTo(found, found.goal, host.state.player.facing);
+}
+
+/** Todos os lugares do menu Viajar que dá para alcançar daqui, com os passos e o tempo, do mais perto ao mais longe. */
+export function journeyOptions(host: Walker): { place: JourneyPlace; steps: number; ms: number }[] {
+  const found = explore(host);
+  const result: { place: JourneyPlace; steps: number; ms: number }[] = [];
+  for (const place of journeyPlaces(host)) {
+    if (place.map === host.state.map) continue;
+    let goal: number | undefined;
+    if (place.x === undefined) goal = found.first.get(place.map);
+    else {
+      const context = found.contexts.find((entry) => entry.map.id === place.map);
+      const key = context ? keyOf(context.index, place.x, place.y!) : undefined;
+      goal = key !== undefined && found.ms.has(key) ? key : undefined;
+    }
+    if (goal === undefined) continue;
+    result.push({ place, steps: found.steps.get(goal)!, ms: found.ms.get(goal)! });
+  }
+  return result.sort((a, b) => a.ms - b.ms);
+}
+
+/** Dá para começar uma viagem daqui (rota, cidade, caverna ou portaria, sem cena rodando). */
+export function canJourney(host: Walker): boolean {
+  return !host.state.script && journeyMap(host.world, host.state, host.abilities, host.state.map) && !hasFlag(host.state, "FLAG_SYS_SAFARI_MODE");
+}
+
+export function reachedJourney(state: CampaignState, journey: Journey): boolean {
+  return state.map === journey.map && (journey.x === undefined || (state.player.x === journey.x && state.player.y === journey.y));
+}
+
+/** O que parou a viagem. */
+export type JourneyStop =
+  | { kind: "arrived" }
+  /** Encontro, treinador que viu, gatilho do mapa, veneno ou o Repel acabando no meio do caminho. */
+  | { kind: "event"; arrival: Arrival }
+  /** Entrou num mapa e uma cena começou (o ON_FRAME do mapa). */
+  | { kind: "scene" }
+  /** Não há mais caminho até lá. */
+  | { kind: "lost" };
+
+export interface JourneyHooks {
+  /** O Repel acabou e o jogador pediu para continuar usando: gasta outro igual (os passos dele) ou undefined se acabou. */
+  reuseRepel?(item: string): Promise<number | undefined>;
+}
+
+const DESTINATION: Route["destination"] = { key: "journey", label: "Viagem", emoji: "🧭", goals: [], targets: [] };
+
+/** O trecho ainda vale: começa onde o jogador está e ninguém parou no caminho. */
+function legFits(host: ScriptHost, leg: JourneyLeg): boolean {
+  const { state } = host;
+  if (leg.map !== state.map || leg.path[0]!.x !== state.player.x || leg.path[0]!.y !== state.player.y) return false;
+  const objects = sceneObjects(host.world, state);
+  return !leg.path.some((node, index) => index > 0 && objects.some((object) => object.x === node.x && object.y === node.y));
+}
+
+function forcedAt(host: ScriptHost, map: WorldMap, node: Node): boolean {
+  const cell = liveCell(map, host.state.session.tiles, node.x, node.y);
+  return cell !== undefined && isForcedMovementTile(host.world, cell);
+}
+
+/** Anda um trecho até onde o relógio deixa. "pending": o próximo passo ainda não aconteceu; "replan": recalcular daqui. */
+async function runLeg(host: ScriptHost, journey: Journey, leg: JourneyLeg, now: number, field: FieldParty | undefined, hooks: JourneyHooks): Promise<JourneyStop | "pending" | "replan" | undefined> {
+  const { state } = host;
+  const map = currentMap(host);
+  const path = leg.path;
+  for (let index = 0; index < path.length - 1; ) {
+    // no gelo, nas setas e na correnteza o jogador não dá passo: o trecho vai até onde ele para
+    let end = index + 1;
+    while (end < path.length - 1 && forcedAt(host, map, path[end]!)) end++;
+    const chunk = path.slice(index, end + 1);
+    const count = stepsOf(chunk);
+    const speed = journeyStepMs(map, state, Boolean(chunk[1]!.water));
+    const at = journey.clock + count * speed;
+    if (at > now) return "pending";
+    // o gRngValue anda com o relógio: o passo usa o quadro em que ele termina (a parada sai sempre igual)
+    const rng = syncGameRng(state, () => at);
+    host.rng = rng;
+    const last = end === path.length - 1;
+    const stop = chunk[chunk.length - 1]!;
+    const goal: Route["goal"] = last ? leg.goal : { x: stop.x, y: stop.y, facing: facingBetween(chunk[chunk.length - 2]!, stop, state.player.facing), arrival: { kind: "none" } };
+    const walked = walk(host, { destination: DESTINATION, goal, path: chunk, steps: count }, rng, field);
+    journey.clock += walked.steps * speed;
+    journey.steps += walked.steps;
+    const there = state.player.x === stop.x && state.player.y === stop.y;
+    if (walked.arrival.kind === "repel") {
+      const again = journey.repel ? await hooks.reuseRepel?.(journey.repel) : undefined;
+      if (!again) return { kind: "event", arrival: walked.arrival };
+      state.vars.VAR_REPEL_STEP_COUNT = again;
+      if (!there) return "replan";
+    } else if (walked.arrival !== goal.arrival || !there) return { kind: "event", arrival: walked.arrival };
+    index = end;
+  }
+  if (leg.goal.arrival.kind === "none") return undefined;
+  // atravessar a divisa é mais um passo (até o primeiro bloco do mapa vizinho)
+  const crossing = leg.goal.arrival.kind === "connection" ? journeyStepMs(map, state) : 0;
+  const at = journey.clock + crossing;
+  if (at > now) return "pending";
+  state.player.facing = leg.goal.facing;
+  journey.clock = at;
+  if (crossing) journey.steps++;
+  host.rng = syncGameRng(state, () => at);
+  await arrive(host, leg.goal.arrival);
+  if (state.script || state.frames.length) return { kind: "scene" };
+  // caverna escura: quem sabe Flash ilumina ao entrar
+  if (isDark(currentMap(host), state) && host.abilities?.moves.flash) setFlag(state, "FLAG_SYS_FLASH_ACTIVE");
+  return undefined;
+}
+
+/**
+ * Anda a viagem até o instante now: cada passo como no jogo (encontros, Repel, veneno, treinadores, gatilhos, ovos),
+ * com o relógio de 4 s por passo. Para no que pararia o jogador; undefined se ainda está andando.
+ */
+export async function advanceJourney(host: ScriptHost, journey: Journey, now: number, field: FieldParty | undefined, hooks: JourneyHooks = {}): Promise<JourneyStop | undefined> {
+  const saved = host.rng;
+  let legs: JourneyLeg[] = [];
+  try {
+    for (let guard = 0; guard < 1000; guard++) {
+      if (reachedJourney(host.state, journey)) return { kind: "arrived" };
+      if (!legs[0] || !legFits(host, legs[0])) legs = planJourney(host, journey)?.legs ?? [];
+      const leg = legs.shift();
+      if (!leg) return { kind: "lost" };
+      const outcome = await runLeg(host, journey, leg, now, field, hooks);
+      if (outcome === "pending") return undefined;
+      if (outcome === "replan") legs = [];
+      else if (outcome) return outcome;
+    }
+    return { kind: "lost" };
+  } finally {
+    if (saved) host.rng = saved;
+    else delete host.rng;
+  }
+}
+
+/** Cópia do jogo para prever a viagem sem mexer em nada (mochila, equipe e dinheiro ficam como estão). */
+function sandbox(host: ScriptHost): ScriptHost {
+  const { activity: _activity, log: _log, daycare: _daycare, eggs: _eggs, markSeen: _markSeen, massage: _massage, forgetMove: _forget, fieldWhiteOut: _whiteOut, ...rest } = host;
+  return {
+    ...rest,
+    state: structuredClone(host.state),
+    addItem: async () => true,
+    removeItem: async () => true,
+    giveMon: async () => undefined,
+    heal: async () => undefined,
+    spendMoney: async () => true,
+    tradeMon: async () => undefined,
+  };
+}
+
+/**
+ * Quando a viagem vai parar (o encontro, o treinador, a chegada): roda tudo numa cópia, com o mesmo gerador
+ * (o quadro de cada passo), então a parada de verdade sai igual se nada mudar até lá.
+ */
+export async function predictJourney(host: ScriptHost, journey: Journey, field: FieldParty | undefined, repels: Record<string, number>, repelSteps: (item: string) => number | undefined): Promise<{ at: number; stop: JourneyStop }> {
+  const copy = structuredClone(journey);
+  const stock = { ...repels };
+  const stop = await advanceJourney(sandbox(host), copy, Infinity, field && structuredClone(field), {
+    async reuseRepel(item) {
+      if (!((stock[item] ?? 0) > 0)) return undefined;
+      stock[item]!--;
+      return repelSteps(item);
+    },
+  });
+  return { at: copy.clock, stop: stop ?? { kind: "lost" } };
+}
+
+/** Os nomes do caminho para mostrar (as portarias e os andares repetidos ficam de fora). */
+export function routeNames(maps: string[], world: World): string[] {
+  const names: string[] = [];
+  for (const id of maps) {
+    if (world.maps[id]?.type === "MAP_TYPE_INDOOR") continue;
+    const name = mapLabel(id).replace(/ (B?\d+F|Térreo)$/, "");
+    if (names[names.length - 1] !== name) names.push(name);
+  }
+  return names;
+}

@@ -99,6 +99,7 @@ export const mapEntry: MapEntry = {
     const map = world.maps[mapId];
     if (!map) return;
     state.map = mapId;
+    if (map.type !== "MAP_TYPE_INDOOR" && !(state.visited ??= []).includes(mapId)) state.visited.push(mapId);
     roamerOnMapChange(state, connection === true, host.rng ?? cryptoRng);
     for (const name of Object.keys(state.vars)) if (/^VAR_TEMP_/.test(name)) delete state.vars[name];
     // ClearTempFieldEventData: Strength e Flash valem só no mapa em que foram usados
@@ -165,8 +166,11 @@ export interface Node {
   via?: Node[];
 }
 
-/** O que o caminho precisa saber além do mapa: o que o jogador pode usar (Surf, Waterfall). */
-type Walker = { world: World; state: CampaignState; abilities?: FieldAbilities };
+/**
+ * O que o caminho precisa saber além do mapa: o que o jogador pode usar (Surf, Waterfall). objects guarda as pessoas
+ * do mapa já calculadas (a viagem olha muitos mapas de uma vez e não pode recalcular a cada passo).
+ */
+export type Walker = { world: World; state: CampaignState; abilities?: FieldAbilities; objects?: ReturnType<typeof sceneObjects> };
 
 interface Goal {
   x: number;
@@ -198,7 +202,7 @@ export interface Route {
 }
 
 function blockedByObject(host: Walker, x: number, y: number): boolean {
-  return sceneObjects(host.world, host.state).some((object) => {
+  return (host.objects ?? sceneObjects(host.world, host.state)).some((object) => {
     if (object.x === x && object.y === y) return true;
     // o velhinho deitado ocupa dois blocos
     return object.gfx === "OBJ_EVENT_GFX_OLD_MAN_LYING_DOWN" && object.x + 1 === x && object.y === y;
@@ -209,7 +213,7 @@ function elevationOk(from: number, to: number): boolean {
   return from === 0 || to === 0 || to === 15 || from === to;
 }
 
-function isWarp(map: WorldMap, x: number, y: number): boolean {
+export function isWarp(map: WorldMap, x: number, y: number): boolean {
   return map.warps.some((warp) => warp.x === x && warp.y === y && !warp.landing);
 }
 
@@ -218,7 +222,7 @@ function isWarp(map: WorldMap, x: number, y: number): boolean {
  * (CheckForPlayerAvatarCollision): da margem para a água o Pokémon entra surfando, da água para a terra o jogador desce,
  * e a cachoeira só se sobe com Waterfall.
  */
-function move(host: Walker, map: WorldMap, from: Node, facing: Facing): { node: Node; cost: number } | null {
+export function move(host: Walker, map: WorldMap, from: Node, facing: Facing): { node: Node; cost: number } | null {
   const moved = stepOnce(host, map, from, facing);
   if (!moved) return null;
   if (moved.node.water) return ride(host, map, moved);
@@ -229,10 +233,22 @@ function move(host: Walker, map: WorldMap, from: Node, facing: Facing): { node: 
 
 const SPINS: Record<string, Facing> = { MB_SPIN_RIGHT: "right", MB_SPIN_LEFT: "left", MB_SPIN_UP: "up", MB_SPIN_DOWN: "down" };
 
+const behaviorNames = new WeakMap<World["behaviors"], Map<number, string>>();
+
+/** MB_* do valor do bloco (a tabela invertida fica guardada: o caminho pergunta isso a cada passo). */
+export function behaviorName(world: Pick<World, "behaviors">, cell: number): string | undefined {
+  let names = behaviorNames.get(world.behaviors);
+  if (!names) {
+    names = new Map();
+    for (const [name, value] of Object.entries(world.behaviors)) if (!names.has(value)) names.set(value, name);
+    behaviorNames.set(world.behaviors, names);
+  }
+  return names.get(cellBehavior(cell));
+}
+
 function behaviorNameAt(host: Walker, map: WorldMap, x: number, y: number): string | undefined {
   const cell = liveCell(map, host.state.map === map.id ? host.state.session.tiles : undefined, x, y);
-  if (cell === undefined) return undefined;
-  return Object.entries(host.world.behaviors).find(([, value]) => value === cellBehavior(cell))?.[0];
+  return cell === undefined ? undefined : behaviorName(host.world, cell);
 }
 
 /**
@@ -240,7 +256,7 @@ function behaviorNameAt(host: Walker, map: WorldMap, x: number, y: number): stri
  * não marca tookStep), então não há encontro, treinador, gatilho nem contagem de passos.
  */
 export function isForcedMovementTile(world: World, cell: number): boolean {
-  const name = Object.entries(world.behaviors).find(([, value]) => value === cellBehavior(cell))?.[0];
+  const name = behaviorName(world, cell);
   return name !== undefined && (name === "MB_ICE" || name === "MB_WATERFALL" || name in SPINS || name in CURRENTS);
 }
 
@@ -276,7 +292,7 @@ const CURRENTS: Record<string, Facing> = { MB_NORTHWARD_CURRENT: "up", MB_SOUTHW
 function currentAt(host: Walker, map: WorldMap, x: number, y: number): Facing | undefined {
   const cell = liveCell(map, host.state.map === map.id ? host.state.session.tiles : undefined, x, y);
   if (cell === undefined) return undefined;
-  const name = Object.entries(host.world.behaviors).find(([, value]) => value === cellBehavior(cell))?.[0];
+  const name = behaviorName(host.world, cell);
   return name ? CURRENTS[name] : undefined;
 }
 
@@ -347,7 +363,7 @@ function stepOnce(host: Walker, map: WorldMap, from: Node, facing: Facing): { no
     const z = cellElevation(cell);
     return { node: { ...target, z: z === 0 || z === 15 ? 3 : z }, cost: 1 };
   }
-  const jump = JUMPS[Object.entries(host.world.behaviors).find(([, value]) => value === cellBehavior(cell))?.[0] ?? ""];
+  const jump = JUMPS[behaviorName(host.world, cell) ?? ""];
   if (jump) {
     if (jump !== facing) return null;
     const land = step(target, facing);
@@ -1164,10 +1180,16 @@ export interface WalkResult {
 
 const QUIET_OPS = new Set(["lockall", "releaseall", "lock", "release", "end", "setvar", "setflag", "clearflag"]);
 
-/** Gatilho que só mexe em variáveis (o de sair da fila do bilhete em Vermilion): roda na hora e o jogador segue andando. */
+/** O gatilho só mexe em variáveis (o de sair da fila do bilhete em Vermilion): não para o jogador. */
+export function isQuietTrigger(world: World, label: string): boolean {
+  const lines = world.scripts.scripts[label];
+  return Boolean(lines?.length) && lines!.every((line) => QUIET_OPS.has(line[0] ?? "") && (line[0] !== "setvar" || /^\d+$/.test(line[2] ?? "")));
+}
+
+/** Gatilho que só mexe em variáveis: roda na hora e o jogador segue andando. */
 function quietTrigger(host: ScriptHost, label: string): boolean {
-  const lines = host.world.scripts.scripts[label];
-  if (!lines?.length || !lines.every((line) => QUIET_OPS.has(line[0] ?? "") && (line[0] !== "setvar" || /^\d+$/.test(line[2] ?? "")))) return false;
+  if (!isQuietTrigger(host.world, label)) return false;
+  const lines = host.world.scripts.scripts[label]!;
   for (const [op, name, amount] of lines) {
     if (op === "setvar" && name) host.state.vars[name] = Number(amount);
     if (op === "setflag" && name && !hasFlag(host.state, name)) host.state.flags.push(name);

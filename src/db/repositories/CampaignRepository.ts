@@ -20,6 +20,16 @@ export class CampaignRepository {
     return this.db.query.campaigns.findMany();
   }
 
+  /** Quem está viajando (andando ou parado no meio da viagem): o bot retoma depois de reiniciar. */
+  async traveling(): Promise<CampaignRow[]> {
+    return this.db.query.campaigns.findMany({ where: sql`json_extract(${campaigns.state}, '$.journey.key') IS NOT NULL` });
+  }
+
+  /** Está andando numa viagem agora (sem andar, batalhar com outros jogadores nem trocar até ela parar). */
+  async isTraveling(userId: string): Promise<boolean> {
+    return (await this.get(userId))?.state.journey?.until !== undefined;
+  }
+
   /** Quem está neste mapa (ou saiu dele andando e ainda não chegou), para desenhar os outros jogadores na tela. */
   async onMap(map: string): Promise<CampaignRow[]> {
     return this.db.query.campaigns.findMany({

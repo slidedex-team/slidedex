@@ -117,6 +117,7 @@ export async function createLobby(
   for (const player of input.players) {
     if (!(await container.trainers.find(player.userId))) return { error: mention(player.userId) + " ainda não tem cadastro (" + "\`" + prefix + "cadastro\`)." };
     if (await activeTeamBattle(container, player.userId)) return { error: mention(player.userId) + " já está em outra batalha no Colosseum." };
+    if (await container.campaigns?.isTraveling(player.userId)) return { error: mention(player.userId) + " está viajando agora. A batalha fica para quando a viagem parar." };
     const usable = eligibleOf(await container.game.party(player.userId)).length;
     if (!usable) return { error: mention(player.userId) + " não tem nenhum Pokémon para lutar." };
     // CableClub_Text_NeedTwoMonsForDoubleBattle
