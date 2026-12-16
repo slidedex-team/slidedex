@@ -1,9 +1,8 @@
 import type { SummaryVersionGroup } from "./assets.js";
 
-// Textos impressos da tela de resumo em pt-BR (src/strings.c dos decomps). O que já vem desenhado nos tiles do
-// fundo fica como no jogo: no FRLG "No", "NAME", "TYPE", "OT", "IDNo", "ITEM", "TRAINER MEMO", "HP"…"SPEED", "EXP.",
-// "ABILITY", "POWER", "ACCURACY" e "EFFECT"; no Emerald "PROFILE", "ABILITY", "TRAINER MEMO", "ITEM", "RIBBON",
-// "STATS", "EXP.", "MOVES", "EFFECT" e "DESCRIPTION". Os ícones de tipo também são gráficos do jogo (em inglês).
+// Textos impressos da tela de resumo em pt-BR (src/strings.c dos decomps). O que vem desenhado em inglês nos tiles
+// do fundo (no FRLG "NAME", "TYPE", "OT", "ATTACK"…, no Emerald "PROFILE", "ABILITY", "RIBBON", "STATS", "MOVES"…) e
+// os ícones de tipo e de concurso são apagados e escritos de novo em português em ptLabels.ts.
 // Naturezas, golpes, itens e lugares chegam prontos na entrada. ã/õ perdem o til na fonte do jogo (CHAR_FALLBACKS).
 // Marcação extra além da de battle-render/font.ts: {PP} e {ID} (glifos F9 06 / F9 07) e, nos controles do FRLG,
 // os ícones do teclado {A_BUTTON}, {DPAD_LEFT}, {DPAD_RIGHT}, {DPAD_UPDOWN} e {DPAD_LEFTRIGHT}.
@@ -141,4 +140,57 @@ function emeraldMemo({ nature, level, location, origin }: SummaryMemoInput): Sum
 export const SUMMARY_TEXT: Record<SummaryVersionGroup, SummaryText> = {
   "firered-leafgreen": { ...COMMON, memo: frlgMemo },
   emerald: { ...COMMON, memo: emeraldMemo },
+};
+
+// Descrições dos efeitos de concurso (gContestEffectDescriptionPointers do pokeemerald) em pt-BR; o texto quebra em
+// duas linhas sozinho (wrapText).
+export const CONTEST_EFFECT_TEXT: Record<string, string> = {
+  CONTEST_EFFECT_HIGHLY_APPEALING: "Um golpe de grande apelo.",
+  CONTEST_EFFECT_USER_MORE_EASILY_STARTLED: "Depois deste golpe, o usuário se assusta mais fácil.",
+  CONTEST_EFFECT_GREAT_APPEAL_BUT_NO_MORE_MOVES: "Grande apelo, mas não deixa fazer outros até o fim.",
+  CONTEST_EFFECT_REPETITION_NOT_BORING: "Pode ser repetido sem entediar o JUIZ.",
+  CONTEST_EFFECT_AVOID_STARTLE_ONCE: "Evita uma vez ser assustado pelos outros.",
+  CONTEST_EFFECT_AVOID_STARTLE: "Evita ser assustado pelos outros.",
+  CONTEST_EFFECT_AVOID_STARTLE_SLIGHTLY: "Evita um pouco ser assustado pelos outros.",
+  CONTEST_EFFECT_USER_LESS_EASILY_STARTLED: "Depois deste golpe, o usuário se assusta menos.",
+  CONTEST_EFFECT_STARTLE_FRONT_MON: "Assusta um pouco o POKéMON da frente.",
+  CONTEST_EFFECT_SLIGHTLY_STARTLE_PREV_MONS: "Assusta um pouco quem já fez seu apelo.",
+  CONTEST_EFFECT_STARTLE_PREV_MON: "Assusta o POKéMON que se apresentou antes.",
+  CONTEST_EFFECT_STARTLE_PREV_MONS: "Assusta todos os POKéMON que já se apresentaram.",
+  CONTEST_EFFECT_BADLY_STARTLE_FRONT_MON: "Assusta muito o POKéMON da frente.",
+  CONTEST_EFFECT_BADLY_STARTLE_PREV_MONS: "Assusta muito quem já fez seu apelo.",
+  CONTEST_EFFECT_STARTLE_PREV_MON_2: "Assusta o POKéMON que se apresentou antes.",
+  CONTEST_EFFECT_STARTLE_PREV_MONS_2: "Assusta todos os POKéMON que já se apresentaram.",
+  CONTEST_EFFECT_SHIFT_JUDGE_ATTENTION: "Tira dos outros a atenção do JUIZ.",
+  CONTEST_EFFECT_STARTLE_MON_WITH_JUDGES_ATTENTION: "Assusta o POKéMON que tem a atenção do JUIZ.",
+  CONTEST_EFFECT_JAMS_OTHERS_BUT_MISS_ONE_TURN: "Atrapalha os outros, mas perde um turno de apelos.",
+  CONTEST_EFFECT_STARTLE_MONS_SAME_TYPE_APPEAL: "Assusta quem fez um apelo do mesmo tipo.",
+  CONTEST_EFFECT_STARTLE_MONS_COOL_APPEAL: "Assusta muito quem fez apelos de ESTILO.",
+  CONTEST_EFFECT_STARTLE_MONS_BEAUTY_APPEAL: "Assusta muito quem fez apelos de BELEZA.",
+  CONTEST_EFFECT_STARTLE_MONS_CUTE_APPEAL: "Assusta muito quem fez apelos de FOFURA.",
+  CONTEST_EFFECT_STARTLE_MONS_SMART_APPEAL: "Assusta muito quem fez apelos de ESPERTEZA.",
+  CONTEST_EFFECT_STARTLE_MONS_TOUGH_APPEAL: "Assusta muito quem fez apelos de FORÇA.",
+  CONTEST_EFFECT_MAKE_FOLLOWING_MON_NERVOUS: "Deixa nervoso um POKéMON que vem depois.",
+  CONTEST_EFFECT_MAKE_FOLLOWING_MONS_NERVOUS: "Deixa nervosos todos os POKéMON que vêm depois.",
+  CONTEST_EFFECT_WORSEN_CONDITION_OF_PREV_MONS: "Piora a condição de quem já fez seu apelo.",
+  CONTEST_EFFECT_BADLY_STARTLES_MONS_IN_GOOD_CONDITION: "Assusta muito os POKéMON em boa condição.",
+  CONTEST_EFFECT_BETTER_IF_FIRST: "O apelo funciona muito bem se for o primeiro.",
+  CONTEST_EFFECT_BETTER_IF_LAST: "O apelo funciona muito bem se for o último.",
+  CONTEST_EFFECT_APPEAL_AS_GOOD_AS_PREV_ONES: "Faz um apelo tão bom quanto os anteriores.",
+  CONTEST_EFFECT_APPEAL_AS_GOOD_AS_PREV_ONE: "Faz um apelo tão bom quanto o anterior.",
+  CONTEST_EFFECT_BETTER_WHEN_LATER: "O apelo fica melhor quanto mais tarde for feito.",
+  CONTEST_EFFECT_QUALITY_DEPENDS_ON_TIMING: "A qualidade do apelo depende do momento.",
+  CONTEST_EFFECT_BETTER_IF_SAME_TYPE: "Funciona bem se for do mesmo tipo do anterior.",
+  CONTEST_EFFECT_BETTER_IF_DIFF_TYPE: "Funciona bem se o tipo for diferente do anterior.",
+  CONTEST_EFFECT_AFFECTED_BY_PREV_APPEAL: "Depende de como foi o apelo da frente.",
+  CONTEST_EFFECT_IMPROVE_CONDITION_PREVENT_NERVOUSNESS: "Melhora a condição do usuário e evita o nervosismo.",
+  CONTEST_EFFECT_BETTER_WITH_GOOD_CONDITION: "Funciona bem se o usuário estiver em boa condição.",
+  CONTEST_EFFECT_NEXT_APPEAL_EARLIER: "O próximo apelo pode vir mais cedo no turno seguinte.",
+  CONTEST_EFFECT_NEXT_APPEAL_LATER: "O próximo apelo pode vir mais tarde no turno seguinte.",
+  CONTEST_EFFECT_MAKE_SCRAMBLING_TURN_ORDER_EASIER: "Facilita embaralhar a ordem do próximo turno.",
+  CONTEST_EFFECT_SCRAMBLE_NEXT_TURN_ORDER: "Embaralha a ordem dos apelos no próximo turno.",
+  CONTEST_EFFECT_EXCITE_AUDIENCE_IN_ANY_CONTEST: "Um apelo que anima a plateia em qualquer CONTEST.",
+  CONTEST_EFFECT_BADLY_STARTLE_MONS_WITH_GOOD_APPEALS: "Assusta muito todos que fizeram bons apelos.",
+  CONTEST_EFFECT_BETTER_WHEN_AUDIENCE_EXCITED: "Funciona melhor quanto mais animada a plateia.",
+  CONTEST_EFFECT_DONT_EXCITE_AUDIENCE: "Impede a plateia de se animar por um tempo.",
 };

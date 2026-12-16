@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { paths } from "../../shared/paths.js";
 import { blit, createImage, decodeRgba, encodePng, flipHorizontal, type RgbaImage } from "../battle-render/image.js";
+import { localizeImage } from "../battle-render/localize.js";
 import { loadDefaultBagAssets } from "../bag-render/index.js";
 import { loadDefaultBattleAssets, loadDefaultSprites } from "../battle-render/scene.js";
 import { cropImage, fillRect, upscale } from "../battle-render/image.js";
@@ -35,7 +36,7 @@ export function image(file: string): Promise<RgbaImage> {
     images.set(file, cached);
     return cached.image;
   }
-  const entry = { image: readFile(paths.resolve(file)).then((buffer) => decodeRgba(buffer)), bytes: 0 };
+  const entry = { image: readFile(paths.resolve(file)).then(async (buffer) => localizeImage(file, await decodeRgba(buffer))), bytes: 0 };
   images.set(file, entry);
   entry.image.then(
     (decoded) => {

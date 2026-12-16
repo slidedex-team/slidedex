@@ -14,12 +14,12 @@ import { hpBar } from "../emojis/hpBarEmojis.js";
 export { hpBar };
 
 export const STATUS_LABELS: Record<MajorStatus, string> = {
-  sleep: "SLP",
-  freeze: "FRZ",
+  sleep: "DOR",
+  freeze: "CON",
   paralysis: "PAR",
-  poison: "PSN",
-  toxic: "PSN",
-  burn: "BRN",
+  poison: "ENV",
+  toxic: "ENV",
+  burn: "QUE",
 };
 
 export function hpOf(container: Container, data: PokemonInstance): { hp: number; maxHp: number } {
@@ -54,7 +54,7 @@ export function partyScreenMon(container: Container, data: PokemonInstance): Par
 }
 
 function statusTag(hp: number, data: PokemonInstance): string {
-  return hp <= 0 ? " `FNT`" : data.status ? ` \`${STATUS_LABELS[data.status]}\`` : "";
+  return hp <= 0 ? " `DES`" : data.status ? ` \`${STATUS_LABELS[data.status]}\`` : "";
 }
 
 export interface PartyCardOptions {

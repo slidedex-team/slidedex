@@ -1,5 +1,6 @@
 import { drawText, encodeText } from "../battle-render/font.js";
 import { createImage, setPixel, type Rgb, type RgbaImage } from "../battle-render/image.js";
+import { relabel, type Relabel } from "../battle-render/relabel.js";
 import type { SummaryContext } from "./common.js";
 
 // Os rótulos que o FRLG traz desenhados nos tiles do fundo (NAME, TYPE, OT, ATTACK, POWER…) e os ícones de tipo
@@ -57,7 +58,7 @@ const pixel = (image: RgbaImage, x: number, y: number): Rgb => {
 };
 
 /** Primeira linha das maiúsculas na fonte pequena (os acentos ficam acima dela). */
-function capTop(ctx: SummaryContext): number {
+function capTop(ctx: Pick<SummaryContext, "fonts">): number {
   const face = ctx.fonts.faces.small!;
   const id = encodeText("A", ctx.fonts.charmap).find((token) => token.type === "glyph");
   if (!id || id.type !== "glyph") return 0;
@@ -68,7 +69,7 @@ function capTop(ctx: SummaryContext): number {
 }
 
 /** Texto da fonte pequena num bitmap à parte: 1 = letra, 2 = sombra (como os glifos do jogo). */
-function rasterize(ctx: SummaryContext, text: string): { mask: Uint8Array; width: number; height: number; top: number } {
+function rasterize(ctx: Pick<SummaryContext, "fonts">, text: string): { mask: Uint8Array; width: number; height: number; top: number } {
   const tokens = encodeText(text, ctx.fonts.charmap);
   const face = ctx.fonts.faces.small!;
   const canvas = createImage(text.length * face.cellWidth + 8, face.glyphHeight);
@@ -138,23 +139,30 @@ const TYPE_NAMES: Record<string, string> = {
   dragon: "DRAGÃO",
   steel: "AÇO",
   dark: "SOMBR",
+  cool: "ESTILO",
+  beauty: "BELEZA",
+  cute: "FOFURA",
+  smart: "ESPERT",
+  tough: "FORÇA",
 };
 
-const typeCache = new Map<string, RgbaImage>();
+// cache por ícone de origem (FRLG e Emerald têm ícones do mesmo tamanho com desenhos diferentes)
+const typeCache = new WeakMap<RgbaImage, RgbaImage>();
+/** Sombra das letras dos ícones do Emerald (cinza claro, fora do teste de cor escura do FRLG). */
+const EMERALD_TYPE_SHADOW: Rgb = [131, 123, 115];
 
 /**
  * Ícone de tipo em português: o fundo colorido do ícone do jogo com o nome escrito de novo (letra branca e sombra
  * escura, como no original).
  */
-export function translateTypeIcon(ctx: SummaryContext, type: string, icon: RgbaImage): RgbaImage {
+export function translateTypeIcon(ctx: Pick<SummaryContext, "fonts">, type: string, icon: RgbaImage): RgbaImage {
   const name = TYPE_NAMES[type];
   if (!name) return icon;
-  const key = type + ":" + icon.width + "x" + icon.height;
-  const cached = typeCache.get(key);
+  const cached = typeCache.get(icon);
   if (cached) return cached;
   const out: RgbaImage = { width: icon.width, height: icon.height, data: new Uint8Array(icon.data) };
   let shadow: Rgb = [65, 65, 65];
-  const isText = (color: Rgb) => same(color, WHITE) || (color[0] < 90 && color[1] < 90 && color[2] < 90);
+  const isText = (color: Rgb) => same(color, WHITE) || same(color, EMERALD_TYPE_SHADOW) || (color[0] < 90 && color[1] < 90 && color[2] < 90);
   for (let y = 1; y < icon.height - 1; y++) {
     // os ícones de duas cores (TERRA, VOADOR, AÇO…) têm uma cor em cima e outra embaixo: cada linha usa a cor de
     // fundo dela mesma
@@ -187,6 +195,23 @@ export function translateTypeIcon(ctx: SummaryContext, type: string, icon: RgbaI
       if (px < 1 || py < 0 || px >= icon.width - 1 || py >= icon.height - 1 || !value) continue;
       setPixel(out, px, py, value === 1 ? WHITE : shadow);
     }
-  typeCache.set(key, out);
+  typeCache.set(icon, out);
   return out;
+}
+
+// Emerald: os títulos das faixas (letra branca de sombra marrom, alinhados em x 98, linhas 24 a 31 da faixa). A
+// referência de fundo é a última coluna da faixa, sempre sem texto.
+const EMERALD_HEADER = { fg: [255, 255, 255] as Rgb, shadow: [115, 106, 98] as Rgb };
+const emeraldHeader = (x: number, y: number, end: number, text: string): Relabel => ({ box: [x, y, end - x, 8], ref: end, text, top: y, ...EMERALD_HEADER });
+const EMERALD_HEADERS: Record<string, Relabel[]> = {
+  info: [emeraldHeader(98, 24, 177, "PERFIL"), emeraldHeader(98, 64, 177, "HABILIDADE"), emeraldHeader(98, 104, 177, "ANOTAÇÕES")],
+  skills: [emeraldHeader(178, 24, 227, "FITA"), emeraldHeader(98, 48, 149, "ATRIBUTOS")],
+  moves: [emeraldHeader(98, 24, 177, "GOLPES"), emeraldHeader(98, 112, 177, "DESCRIÇÃO")],
+  detail: [emeraldHeader(98, 24, 177, "GOLPES"), emeraldHeader(18, 112, 65, "EFEITO"), emeraldHeader(98, 112, 177, "DESCRIÇÃO")],
+};
+
+/** Troca os títulos em inglês das faixas do resumo do Emerald (PROFILE, ABILITY, TRAINER MEMO, RIBBON, STATS…). */
+export function relabelEmerald(ctx: Pick<SummaryContext, "fonts">, image: RgbaImage, page: string): void {
+  const key = page === "info" || page === "skills" ? page : page.endsWith("-detail") ? "detail" : "moves";
+  relabel(image, ctx.fonts, EMERALD_HEADERS[key]!);
 }

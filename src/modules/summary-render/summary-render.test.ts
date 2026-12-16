@@ -89,7 +89,7 @@ test("contestData usa gContestMoves/gContestEffects do manifesto e aceita sobres
   assert.equal(data.category, "tough");
   assert.equal(data.appeal, 10);
   assert.equal(data.jam, 30);
-  assert.match(data.description, /startles/);
+  assert.match(data.description, /Assusta/);
   assert.equal(contestData(assets.emerald(), { ...move, contest: { description: "Assusta muito." } }).description, "Assusta muito.");
 });
 

@@ -104,7 +104,7 @@ O prefixo padrão é `.` e pode ser trocado em `DISCORD_BOT_PREFIX`. Os nomes en
 | Comando | O que faz |
 |:--|:--|
 | `.pokedex [número ou nome]` (`dex`, `pokemon`, `p`, `lista`) | Depois que o Prof. Oak entrega a Pokédex, abre ela na tela do jogo: índice com vistos e capturados, listas, habitats e a página de cada espécie (com os números dos seus Pokémon daquela espécie). `.dex pikachu` abre direto a página. |
-| `.info [número\|ultimo]` (`i`) | Resumo do jogo: dados, atributos, golpes e o resto das páginas, todo em português: os rótulos que o FireRed traz desenhados em inglês (NAME, TYPE, ATTACK, POWER…) e os ícones de tipo são redesenhados com a fonte do jogo (NOME, TIPO, ATAQUE, PODER, FOGO, ÁGUA…), e natureza, habilidade e descrição dos golpes vêm traduzidas. |
+| `.info [número\|ultimo]` (`i`) | Resumo do jogo: dados, atributos, golpes e o resto das páginas, todo em português: os rótulos que o FireRed e o Emerald trazem desenhados em inglês (NAME, TYPE, ATTACK, PROFILE, STATS…) e os ícones de tipo e de concurso são redesenhados com a fonte do jogo (NOME, TIPO, ATAQUE, PERFIL, ATRIBUTOS, FOGO, BELEZA…), e natureza, habilidade e descrição dos golpes vêm traduzidas. |
 | `.equipe [lider <número>]` (`party`, `time`) | Tela de equipe do jogo. Para guardar ou tirar do PC, use o PC do Centro Pokémon no jogo. |
 | `.troca @treinador` (`trocar`, `trade`) | Troca um Pokémon da equipe com outro treinador. |
 
@@ -250,6 +250,13 @@ Os sprites vêm de [PokeAPI/sprites](https://github.com/PokeAPI/sprites) (`gener
 ## Traduções (pt-BR)
 
 Os textos que o jogador lê ficam em `data/translations/pt-BR/`. Cada entrada guarda o `en` original e o `pt`. Se o texto em inglês mudar numa raspagem nova, o bot volta a mostrar o inglês até a tradução ser atualizada. O padrão de termos está em [`GLOSSARY.md`](data/translations/pt-BR/GLOSSARY.md).
+
+As telas desenhadas também saem em português. O texto em inglês que vem pintado nos gráficos do FireRed e do Emerald é apagado e escrito de novo na hora de carregar, com a fonte e as cores do jogo (`src/modules/battle-render/localize.ts` e `relabel.ts`):
+
+- **Batalha e equipe:** "Lv" vira "Nv", a etiqueta "HP" vira "PS" e os selos de status viram ENV, PAR, DOR, CON, QUE e DES.
+- **Cartão de treinador:** CARTÃO DE TREINADOR, INSÍGNIAS e TREINADOR: nas duas versões.
+- **Resumo:** as pílulas e faixas (NOME, TIPO, ATAQUE, PERFIL, HABILIDADE, ATRIBUTOS, GOLPES, EFEITO, DESCRIÇÃO…), os ícones de tipo (FOGO, ÁGUA…) e de concurso (ESTILO, BELEZA, FOFURA, ESPERT, FORÇA) e as descrições dos efeitos de concurso.
+- **PC:** DADOS, EQUIPE, FECHAR e VOLTAR. **Troca:** Nv. **Caça-níqueis:** FICHAS e GANHO. **Pokédex:** os ícones de tipo da lista. **Créditos e Teachy TV:** FIM.
 
 ## Roadmap
 

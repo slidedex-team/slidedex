@@ -3,6 +3,7 @@ import path from "node:path";
 import { paths } from "../../shared/paths.js";
 import type { FontFace } from "./font.js";
 import { decodeIndexed, decodeRgba, type Rgb, type RgbaImage } from "./image.js";
+import { localizeFontFace, localizeImage } from "./localize.js";
 
 export type BattleRenderVersionGroup = "firered-leafgreen" | "emerald";
 
@@ -101,7 +102,7 @@ export class BattleAssets {
     let cached = this.images.get(file);
     if (!cached) {
       const absolute = path.isAbsolute(file) ? file : paths.resolve(file);
-      cached = readFile(absolute).then((buffer) => decodeRgba(new Uint8Array(buffer)));
+      cached = readFile(absolute).then(async (buffer) => localizeImage(file, await decodeRgba(new Uint8Array(buffer))));
       cached.catch(() => this.images.delete(file));
       this.images.set(file, cached);
     }
@@ -130,6 +131,7 @@ export class BattleAssets {
       }
       const { widths } = JSON.parse(await readFile(paths.resolve(face.widths), "utf8")) as { widths: number[] };
       faces[id] = { ...face, image, widths };
+      localizeFontFace(faces[id]!);
     }
     return { charmap, faces };
   }

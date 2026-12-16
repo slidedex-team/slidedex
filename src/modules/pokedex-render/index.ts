@@ -3,6 +3,7 @@ import { loadDefaultBattleAssets } from "../battle-render/scene.js";
 import { drawText, encodeText, measureText } from "../battle-render/font.js";
 import { blit, createImage, cropImage, encodePng, fillRect, flipHorizontal, type Rgb, type RgbaImage } from "../battle-render/image.js";
 import { paths } from "../../shared/paths.js";
+import { translateTypeIcon } from "../summary-render/ptLabels.js";
 
 /**
  * A Pokédex do FireRed (pokedex_screen.c): barra de título e barra de controles (janelas 0 e 1, 30x2, paleta 15),
@@ -201,7 +202,7 @@ export async function composeDexScreen(screen: DexScreen): Promise<RgbaImage> {
       print("{NO}" + String(row.dex).padStart(3, "0"), x0 + 12, y, "small");
       if (row.caught) {
         blit(target, ball, x0 + 0x28, y);
-        for (const [n, type] of row.types.slice(0, 2).entries()) blit(target, await image(SUMMARY + "type-" + type + ".png"), x0 + (n ? 0x98 : 0x78), y);
+        for (const [n, type] of row.types.slice(0, 2).entries()) blit(target, translateTypeIcon({ fonts }, type, await image(SUMMARY + "type-" + type + ".png")), x0 + (n ? 0x98 : 0x78), y);
       }
       print(row.name, x0 + 56, y);
       if (top + i === screen.cursor) print("▶", x0 + 4, y);

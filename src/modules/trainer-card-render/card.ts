@@ -1,4 +1,5 @@
 import type { LoadedFonts } from "../battle-render/assets.js";
+import { paintBold, relabel, type Relabel } from "../battle-render/relabel.js";
 import { drawText, encodeText, measureText, type TextColors } from "../battle-render/font.js";
 import { rightAlign } from "../battle-render/healthbox.js";
 import { blit, cloneImage, cropImage, encodePng, type Rgb, type RgbaImage } from "../battle-render/image.js";
@@ -250,6 +251,32 @@ function printFrontEmerald(target: RgbaImage, ctx: CardContext): void {
   }
 }
 
+// Os rótulos que o cartão do FRLG traz desenhados em inglês: o título, "BADGES" e "TRAINER:" do verso.
+const FRLG_FRONT_LABELS: Relabel[] = [
+  { box: [16, 19, 98, 11], ref: 14, text: "CARTÃO DE TREINADOR", center: [16, 128], top: 21, font: "normal", fg: "auto", shadow: "auto" },
+  { box: [19, 121, 30, 7], ref: 17, text: "INSÍGNIAS", top: 121, fg: "auto" },
+];
+const FRLG_BACK_LABELS: Relabel[] = [{ box: [84, 23, 50, 8], ref: 82, text: "TREINADOR:", top: 24, bold: true, fg: "auto" }];
+// Emerald: "TRAINER CARD" (letra preta na pílula azul) e "BADGES" (letra grossa branca com contorno, sobre as listras)
+const EMERALD_FRONT_LABELS: Relabel[] = [{ box: [21, 20, 94, 8], ref: 20, text: "CARTÃO DE TREINADOR", center: [20, 115], top: 21, fg: [0, 0, 0], shadow: [65, 139, 197] }];
+
+function relabelEmeraldBadges(target: RgbaImage): void {
+  const at = (x: number, y: number): Rgb => {
+    const i = (y * target.width + x) * 4;
+    return [target.data[i]!, target.data[i + 1]!, target.data[i + 2]!];
+  };
+  const ink = at(25, 113);
+  const outline = at(24, 113);
+  for (let y = 113; y <= 118; y++) {
+    const fill = at(21, y);
+    for (let x = 22; x <= 72; x++) {
+      const i = (y * target.width + x) * 4;
+      [target.data[i], target.data[i + 1], target.data[i + 2]] = fill;
+    }
+  }
+  paintBold(target, "INSÍGNIAS", 25, 113, ink, outline);
+}
+
 async function drawFront(target: RgbaImage, ctx: CardContext): Promise<void> {
   const { input, set, layout, assets } = ctx;
   // BG3: FillBgTilemapBufferRect(3, 143, 15, y, stars, 1, 4).
@@ -278,7 +305,8 @@ async function drawFront(target: RgbaImage, ctx: CardContext): Promise<void> {
 function printBackFrlg(target: RgbaImage, ctx: CardContext): void {
   const { input, text } = ctx;
   const back = input.back;
-  print(target, ctx, input.name, 0x8a, 0x0b);
+  // o nome anda 8 pixels para a direita: "TREINADOR:" é mais comprido que "TRAINER:"
+  print(target, ctx, input.name, 0x8a + 8, 0x0b);
   if (hasHofResult(back)) {
     print(target, ctx, text.hallOfFameDebut, 10, 35);
     print(target, ctx, hofTime(ctx, back.hallOfFameDebut), 164, 35, "stat");
@@ -420,6 +448,11 @@ export async function composeTrainerCard(input: TrainerCardInput, assets?: Train
   const target = cloneImage(await loaded.battle.image(set.background[input.gender][stars]!));
   const side = input.side === "back" ? "back" : input.link ? "frontLink" : "front";
   blit(target, await loaded.battle.image(set.card[side][stars]!), 0, 0);
+  if (input.versionGroup === "firered-leafgreen") relabel(target, ctx.fonts, input.side === "back" ? FRLG_BACK_LABELS : FRLG_FRONT_LABELS);
+  else if (side === "front") {
+    relabel(target, ctx.fonts, EMERALD_FRONT_LABELS);
+    relabelEmeraldBadges(target);
+  }
   if (input.side === "back") await drawBack(target, ctx);
   else await drawFront(target, ctx);
   return target;

@@ -1,7 +1,7 @@
 import type { TrainerCardVersionGroup } from "./assets.js";
 
-// Textos do Cartão de Treinador em pt-BR (src/strings.c dos decomps). "TRAINER CARD", "BADGES" e "TRAINER" do FRLG
-// e "TRAINER CARD"/"BADGES" do Emerald fazem parte dos tiles do cartão (tiles.png) e ficam como no jogo.
+// Textos do Cartão de Treinador em pt-BR (src/strings.c dos decomps). "TRAINER CARD", "BADGES" e "TRAINER" fazem
+// parte dos tiles do cartão (tiles.png) e são redesenhados em português em card.ts (relabel).
 // A marcação segue battle-render/font.ts ({CLEAR_TO n}); ã/õ perdem o til na fonte do jogo (CHAR_FALLBACKS).
 export interface TrainerCardText {
   /** gText_TrainerCardName ("NAME: "), seguido do nome do jogador. */

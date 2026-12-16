@@ -3,6 +3,7 @@ import type { Gender } from "../../domain/personality.js";
 import { loadDefaultBattleAssets } from "../battle-render/scene.js";
 import { drawText, encodeText, measureText } from "../battle-render/font.js";
 import { blit, createImage, cropImage, encodePng, fillRect, type Rgb, type RgbaImage } from "../battle-render/image.js";
+import { relabel, type Relabel } from "../battle-render/relabel.js";
 import { paths } from "../../shared/paths.js";
 
 /** Um Pokémon no PC: ícone na caixa ou na equipe e, com o cursor em cima, a foto e os dados à esquerda. */
@@ -49,6 +50,20 @@ const CLOSE_X = 168;
 // sBoxTitleColors: sombra RGB(7, 7, 7) e texto branco; o título fica centrado em DISPLAY_WIDTH - 64 (GetBoxTitleBaseX)
 const TITLE_COLORS = { fg: [255, 255, 255] as Rgb, shadow: [57, 57, 57] as Rgb };
 
+// Os botões desenhados em inglês: CLOSE BOX (normal e apagado), PARTY POKéMON (painel fechado) e CANCEL (aberto)
+const WHITE: Rgb = [255, 255, 255];
+const LABELS: Record<string, Relabel[]> = {
+  "close.png": [
+    { box: [4, 4, 64, 9], ref: 5, text: "FECHAR", center: [4, 67], top: 5, fg: WHITE, shadow: [123, 180, 213] },
+    { box: [4, 20, 64, 9], ref: 5, text: "FECHAR", center: [4, 67], top: 21, fg: [123, 180, 213] },
+  ],
+  "party.png": [
+    { box: [5, 163, 63, 9], ref: 5, text: "EQUIPE", center: [4, 67], top: 164, fg: WHITE, shadow: [115, 189, 98] },
+    { box: [57, 139, 31, 9], ref: 56, text: "VOLTAR", center: [56, 87], top: 140, fg: WHITE, shadow: [115, 189, 98] },
+  ],
+};
+const relabeled = new WeakSet<RgbaImage>();
+
 interface Palette {
   window: Rgb[];
 }
@@ -65,7 +80,15 @@ export async function composePcScreen(screen: PcScreen): Promise<RgbaImage> {
   const battle = await loadDefaultBattleAssets();
   const fonts = await battle.fontSet("firered-leafgreen");
   const colors = await (palette ??= readFile(paths.resolve(DIR + "text.json"), "utf8").then((text) => JSON.parse(text) as Palette));
-  const image = (file: string) => battle.image(file);
+  const image = async (file: string) => {
+    const loaded = await battle.image(file);
+    const labels = LABELS[file.slice(DIR.length)];
+    if (file.startsWith(DIR) && labels && !relabeled.has(loaded)) {
+      relabel(loaded, fonts, labels);
+      relabeled.add(loaded);
+    }
+    return loaded;
+  };
   const target = createImage(240, 160);
   const print = (font: string, text: string, x: number, y: number, textColors: { fg: Rgb; shadow: Rgb }) =>
     drawText(target, encodeText(text, fonts.charmap), { fonts: fonts.faces, font, x, y, colors: { ...textColors, bg: null } });

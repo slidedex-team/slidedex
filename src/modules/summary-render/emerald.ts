@@ -24,7 +24,8 @@ import {
   type SummaryContext,
   type SummaryMove,
 } from "./common.js";
-import type { SummaryMemoPart } from "./labels.js";
+import { CONTEST_EFFECT_TEXT, type SummaryMemoPart } from "./labels.js";
+import { relabelEmerald, translateTypeIcon } from "./ptLabels.js";
 import { composeScreen, copyToMap, createWindow, fillMapRect, readTilemap, setMapPalette, type Bg, type Obj, type TextWindow } from "./vram.js";
 
 // pokeemerald src/pokemon_summary_screen.c. Páginas PSS_PAGE_INFO, SKILLS, BATTLE_MOVES e CONTEST_MOVES; os
@@ -141,7 +142,7 @@ export function contestData(set: SummaryEmeraldAssetsRef, move: SummaryMove): { 
     category: move.contest?.category ?? ((base?.category as SummaryContestCategory | undefined) ?? null),
     appeal: move.contest?.appeal ?? effect?.appeal ?? 0,
     jam: move.contest?.jam ?? effect?.jam ?? 0,
-    description: move.contest?.description ?? effect?.description ?? "",
+    description: move.contest?.description ?? (base ? CONTEST_EFFECT_TEXT[base.effect] : undefined) ?? effect?.description ?? "",
   };
 }
 
@@ -367,7 +368,7 @@ async function sprites(e: EmeraldContext): Promise<Obj[]> {
   // SetTypeSpritePosAndPal: sprite 32x16 com x = posição + 16 e y = posição + 8 (canto = posição).
   const type = async (key: string | null | undefined, x: number, y: number) => {
     const file = key ? set.typeIcons[key] : undefined;
-    if (file) objs.push({ image: await image(ctx, file), x, y, priority: 1 });
+    if (file) objs.push({ image: translateTypeIcon(ctx, key!, await image(ctx, file)), x, y, priority: 1 });
   };
   if (page === "info") {
     const [first, second] = mon.types;
@@ -411,5 +412,7 @@ export async function composeEmerald(ctx: SummaryContext): Promise<RgbaImage> {
   else movesPage(e);
 
   const tiles = await ctx.assets.tileset(set.tiles);
-  return composeScreen(tiles, e.palettes[0]![0]!, await buildBgs(e), await sprites(e));
+  const screen = composeScreen(tiles, e.palettes[0]![0]!, await buildBgs(e), await sprites(e));
+  relabelEmerald(ctx, screen, page);
+  return screen;
 }
