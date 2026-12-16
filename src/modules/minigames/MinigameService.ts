@@ -9,6 +9,7 @@ import { pokemonName } from "../pokemon/presentPokemon.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
 import { renderPokemonJump, VINE_HIGHEST, VINE_LOWEST, type JumpScreen } from "../minigame-render/pokemonJump.js";
 import { renderBerryCrush, type CrushScreen } from "../minigame-render/berryCrush.js";
+import { dodrioX, EAT_FALL_DIST, renderDodrio, type DodrioScreen } from "../minigame-render/dodrio.js";
 import * as crush from "./berryCrush.js";
 import * as jump from "./pokemonJump.js";
 import * as dodrio from "./dodrio.js";
@@ -24,6 +25,8 @@ export const COUNTDOWN_MS = 3000;
 /** Intervalo mínimo entre edições da mensagem do jogo (o Discord limita as edições). */
 export const EDIT_MS = 1200;
 
+/** A cabeça pronta de cada Dodrio. */
+const HEADS = ["◀️ esquerda", "⏺️ meio", "▶️ direita"];
 const ICONS: Record<MinigameKind, string> = { "berry-crush": "🫐", "pokemon-jump": "🌿", dodrio: "🐦" };
 
 export interface RoomPlayer {
@@ -36,6 +39,8 @@ export interface RoomPlayer {
   pokemonId?: number;
   species?: number;
   jumpType?: jump.JumpType;
+  /** Dodrio: o escolhido é shiny (a paleta shiny.pal na tela). */
+  shiny?: boolean;
 }
 
 export interface MinigameRoom {
@@ -215,6 +220,8 @@ export async function choose(container: Container, room: MinigameRoom, userId: s
     if (!owned) return "Esse Pokémon não está na equipe.";
     player.pokemonId = owned.id;
     player.species = owned.data.species;
+    if (owned.data.shiny) player.shiny = true;
+    else delete player.shiny;
     const type = jumpTypeOf(container, owned.data.species);
     if (type) player.jumpType = type;
   }
@@ -431,6 +438,24 @@ export function crushSceneOf(room: MinigameRoom, now = Date.now()): CrushScreen 
   };
 }
 
+/** A tela do GBA do Dodrio Berry Picking: as Berries caindo, as comidas e amassadas do último passo, os Dodrios e a barra. */
+export function dodrioSceneOf(room: MinigameRoom): DodrioScreen | undefined {
+  const game = room.dodrio;
+  if (!game || (room.status !== "playing" && room.status !== "over")) return undefined;
+  const berries: DodrioScreen["berries"] = [];
+  for (const [key, column] of Object.entries(game.columns)) {
+    // fileira 0 no alto, LEVELS - 1 na altura das cabeças (EAT_FALL_DIST)
+    if (column.berry !== undefined) berries.push({ column: Number(key), kind: column.berry, fall: 1 + Math.round((column.level * (EAT_FALL_DIST - 1)) / Math.max(1, dodrio.LEVELS - 1)) });
+  }
+  for (const event of game.events) berries.push({ column: event.column, kind: event.berry, fall: EAT_FALL_DIST, result: event.player === undefined ? "missed" : "eaten" });
+  return {
+    players: game.players.map((player, index) => ({ name: player.name, head: player.head, ...(room.players[index]?.shiny ? { shiny: true } : {}), ...(game.over ? { down: true } : {}) })),
+    berries,
+    gray: game.gray,
+    names: true,
+  };
+}
+
 /** A tela do GBA do Pokémon Jump em andamento. */
 export function sceneOf(room: MinigameRoom, now = Date.now()): JumpScreen | undefined {
   const game = room.jump;
@@ -453,12 +478,14 @@ export function sceneOf(room: MinigameRoom, now = Date.now()): JumpScreen | unde
   };
 }
 
-/** A mensagem da sala com a imagem do jogo (Pokémon Jump e Berry Crush). */
+/** A mensagem da sala com a imagem do jogo (Pokémon Jump, Berry Crush e Dodrio Berry Picking). */
 export async function roomMessage(container: Container, room: MinigameRoom, now = Date.now()): Promise<V2Payload> {
   const jumpScene = sceneOf(room, now);
   if (jumpScene) return roomCard(container, room, now, attachment(await renderPokemonJump(jumpScene), "pokemon-jump.png"));
   const crushScene = crushSceneOf(room, now);
   if (crushScene) return roomCard(container, room, now, attachment(await renderBerryCrush(crushScene), "berry-crush.png"));
+  const dodrioScene = dodrioSceneOf(room);
+  if (dodrioScene) return roomCard(container, room, now, attachment(await renderDodrio(dodrioScene), "dodrio.png"));
   return roomCard(container, room, now);
 }
 
@@ -476,7 +503,7 @@ export function roomCard(container: Container, room: MinigameRoom, now = Date.no
   }
   if (room.crush) crushCard(container, room, room.crush, card, now, scene);
   else if (room.jump) jumpCard(container, room, room.jump, card, scene);
-  else if (room.dodrio) dodrioCard(room, room.dodrio, card);
+  else if (room.dodrio) dodrioCard(room, room.dodrio, card, scene);
   if (room.status === "over") {
     card.addSeparatorComponents(separator()).addTextDisplayComponents(text("**Resultado**", ...(room.results ?? ["Gravando os resultados…"])));
   }
@@ -550,8 +577,19 @@ function jumpCard(container: Container, room: MinigameRoom, game: jump.JumpGame,
   if (room.status === "playing") card.addActionRowComponents(row(button(room.id, "Pular!", ["jump"], ButtonStyle.Primary, "⤴️")));
 }
 
-function dodrioCard(room: MinigameRoom, game: dodrio.DodrioGame, card: ContainerBuilder): void {
+function dodrioCard(room: MinigameRoom, game: dodrio.DodrioGame, card: ContainerBuilder, scene?: ReturnType<typeof attachment>): void {
   const columns = dodrio.ACTIVE_COLUMNS[game.players.length] ?? [];
+  if (scene) {
+    // a tela do GBA mostra a árvore, os Dodrios e a barra; embaixo, os pontos (da esquerda para a direita na tela)
+    const order = game.players.map((player, index) => ({ player, index })).sort((a, b) => dodrioX(a.index, game.players.length) - dodrioX(b.index, game.players.length));
+    card
+      .addMediaGalleryComponents(gallery({ url: scene.url, description: "Dodrio Berry Picking" }))
+      .addTextDisplayComponents(text(...order.map(({ player }) => "**" + player.name + "** · " + HEADS[player.head] + " · **" + dodrio.dodrioScore(player) + "** pts (🔵" + player.picked[0] + " 🟢" + player.picked[1] + " 🟡" + player.picked[2] + ")")));
+    if (room.status === "playing") {
+      card.addActionRowComponents(row(button(room.id, "Esquerda", ["head", 0], ButtonStyle.Secondary, "◀️"), button(room.id, "Meio", ["head", 1], ButtonStyle.Primary, "⏺️"), button(room.id, "Direita", ["head", 2], ButtonStyle.Secondary, "▶️")));
+    }
+    return;
+  }
   const lines: string[] = [];
   for (let level = 0; level < dodrio.LEVELS; level++) {
     lines.push(columns.map((column) => { const cell = game.columns[column]; return cell?.berry !== undefined && cell.level === level ? BERRY_ICONS[cell.berry] : "⬛"; }).join(""));

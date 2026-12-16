@@ -3,8 +3,9 @@ import { test } from "node:test";
 import * as crush from "./berryCrush.js";
 import * as jump from "./pokemonJump.js";
 import * as dodrio from "./dodrio.js";
-import { applyResults, choose, createRoom, crushSceneOf, joinOptions, press, roomCard, sceneOf, startIfReady, tickRoom, type MinigameRoom } from "./MinigameService.js";
+import { applyResults, choose, createRoom, crushSceneOf, dodrioSceneOf, joinOptions, press, roomCard, sceneOf, startIfReady, tickRoom, type MinigameRoom } from "./MinigameService.js";
 import { renderBerryCrush } from "../minigame-render/berryCrush.js";
+import { EAT_FALL_DIST, renderDodrio } from "../minigame-render/dodrio.js";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { paths } from "../../shared/paths.js";
@@ -175,6 +176,30 @@ test("Dodrio Berry Picking: a cabeça virada para a coluna come a Berry; ningué
   while (!game.over && guard++ < 500) dodrio.tickDodrio(game, fixed(0));
   assert.equal(game.over, true);
   assert.equal(game.gray, dodrio.STATUS_SQUARES);
+});
+
+test("Dodrio Berry Picking: a tela do GBA mostra as Berries caindo, as comidas e amassadas do passo, os Dodrios e a barra", async () => {
+  const game = dodrio.newDodrioGame([{ userId: "a", name: "A" }, { userId: "b", name: "B" }, { userId: "c", name: "C" }], fixed(0));
+  const room = { id: "r", kind: "dodrio", guildId: "g", channelId: "c", players: [{ userId: "a", shiny: true }, { userId: "b" }, { userId: "c" }], status: "playing", createdAt: 0, dodrio: game, dirty: false, urgent: false, lastEdit: 0 } as unknown as MinigameRoom;
+  dodrio.setHead(game, 1, 0);
+  dodrio.tickDodrio(game, fixed(0));
+  const falling = dodrioSceneOf(room)!;
+  assert.ok(falling.berries.length > 0 && falling.berries.every((berry) => berry.fall === 1 && !berry.result), "as Berries nascem no alto");
+  assert.deepEqual(falling.players.map((player) => [player.head, Boolean(player.shiny)]), [[1, true], [0, false], [1, false]]);
+  let guard = 0;
+  while (!game.events.length && guard++ < 50) dodrio.tickDodrio(game, fixed(0));
+  const step = dodrioSceneOf(room)!;
+  assert.deepEqual(step.berries.filter((berry) => berry.result === "eaten").map((berry) => berry.column).sort(), game.events.filter((event) => event.player !== undefined).map((event) => event.column).sort());
+  assert.ok(step.berries.filter((berry) => berry.result).every((berry) => berry.fall === EAT_FALL_DIST));
+  assert.equal(step.gray, game.gray);
+  while (!game.over && guard++ < 500) dodrio.tickDodrio(game, fixed(0));
+  room.status = "over";
+  assert.ok(dodrioSceneOf(room)!.players.every((player) => player.down), "no fim os Dodrios abaixam");
+  assert.equal(dodrioSceneOf({ ...room, dodrio: undefined } as MinigameRoom), undefined);
+  if (existsSync(path.join(paths.assets, "dodrio", "scenery.png"))) {
+    const png = await renderDodrio(step);
+    assert.equal(png.subarray(1, 4).toString(), "PNG");
+  }
 });
 
 test("Dodrio Berry Picking: depois de 5 Berries a dificuldade sobe e vêm as verdes; o prêmio vai para o maior placar com 3000+", () => {
