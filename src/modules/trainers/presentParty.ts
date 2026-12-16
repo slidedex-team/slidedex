@@ -53,8 +53,16 @@ export function partyScreenMon(container: Container, data: PokemonInstance): Par
   };
 }
 
-function statusTag(hp: number, data: PokemonInstance): string {
-  return hp <= 0 ? " `DES`" : data.status ? ` \`${STATUS_LABELS[data.status]}\`` : "";
+const STATUS_EMOJI: Record<MajorStatus, string> = { sleep: "slp", freeze: "frz", paralysis: "par", poison: "psn", toxic: "psn", burn: "brn" };
+
+/** O problema de status depois do nível: a etiqueta do jogo em português (app emoji) ou o texto dela (" `ENV`"). */
+export function statusBadge(emojis: { status(status: string, fallback?: string): string }, hp: number, status: MajorStatus | null | undefined): string {
+  if (hp <= 0) return " " + emojis.status("fnt", "`DES`");
+  return status ? " " + emojis.status(STATUS_EMOJI[status], "`" + STATUS_LABELS[status] + "`") : "";
+}
+
+function statusTag(container: Container, hp: number, data: PokemonInstance): string {
+  return statusBadge(container.emojis, hp, data.status);
 }
 
 export interface PartyCardOptions {
@@ -94,7 +102,7 @@ export async function partyCard(container: Container, userId: string, ownerName:
       const { data } = owned;
       const { hp, maxHp } = hpOf(container, data);
       return [
-        `${index === slot ? "▶ " : ""}**${index + 1}.** ${container.emojis.pokemon(data.species)} **${pokemonName(container, data)}**${data.shiny ? " ✨" : ""}${GENDER_SUFFIX[data.gender]} · Nv. ${data.level}${statusTag(hp, data)} · \`#${owned.index}\``,
+        `${index === slot ? "▶ " : ""}**${index + 1}.** ${container.emojis.pokemon(data.species)} **${pokemonName(container, data)}**${data.shiny ? " ✨" : ""}${GENDER_SUFFIX[data.gender]} · Nv. ${data.level}${statusTag(container, hp, data)} · \`#${owned.index}\``,
         `${hpBar(container.emojis, hp, maxHp)} \`${hp}/${maxHp}\``,
       ].join("\n");
     });

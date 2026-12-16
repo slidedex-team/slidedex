@@ -21,12 +21,9 @@
     "scrape:battle": "tsx tools/scraper/cli.ts battle",
     "scrape:battle-anim": "tsx tools/scraper/cli.ts battle-anim",
     "scrape": "tsx tools/scraper/cli.ts all",
-    "emojis:sync": "tsx tools/discord/sync-emojis.ts",
-    "emojis:upload-items": "tsx tools/discord/upload-item-emojis.ts",
+    "emojis:setup": "tsx tools/discord/setup-emojis.ts",
     "translations:check": "tsx tools/translations/check.ts",
-    "db:generate": "drizzle-kit generate",
-    "emojis:upload-hp": "tsx tools/discord/upload-hp-emojis.ts",
-    "emojis:upload-overworld": "tsx tools/discord/upload-overworld-emojis.ts"
+    "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",

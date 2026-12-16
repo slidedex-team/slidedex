@@ -7,7 +7,7 @@ import type { Container } from "../../core/container.js";
 import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
 import { hpBar } from "../emojis/hpBarEmojis.js";
 import { STAT_LABELS, TYPE_COLORS } from "../presentation/labels.js";
-import { STATUS_LABELS } from "../trainers/presentParty.js";
+import { statusBadge } from "../trainers/presentParty.js";
 import { attachment, COLORS, section, separator, text, v2, type V2Payload } from "../ui/v2.js";
 
 const GENDER_SYMBOL = { male: "♂", female: "♀", genderless: "" } as const;
@@ -44,7 +44,7 @@ export async function pokemonInfoCard(container: Container, owned: OwnedPokemon,
   const species = container.gameData.species(data.species)!;
   const stats = pokemonStats(data, species);
   const hp = data.hp ?? stats.hp;
-  const status = hp <= 0 ? " `FNT`" : data.status ? ` \`${STATUS_LABELS[data.status]}\`` : "";
+  const status = statusBadge(container.emojis, hp, data.status);
   const ability = container.gameData.ability(abilityOf(data, species));
   const { increased, decreased } = natureModifiers(data.nature);
   const natureName = NATURE_NAMES[data.nature] ?? data.nature;

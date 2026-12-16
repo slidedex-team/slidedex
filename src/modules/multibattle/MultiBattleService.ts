@@ -9,7 +9,7 @@ import { DEFAULT_REGION, REGIONS, type SpriteVersionGroup } from "../../domain/g
 import { battleLines, formatBattleLog, viewSpecies, type TextContext } from "../battle/battleText.js";
 import { gifEnding, renderTurnAnimation, type TurnAnimationInput } from "../battle/turnAnimation.js";
 import { partyBallStatus, type BallStatus } from "../battle-render/trainer.js";
-import { hpBar, hpOf, partyScreenMon, STATUS_LABELS } from "../trainers/presentParty.js";
+import { hpBar, hpOf, partyScreenMon, STATUS_LABELS, statusBadge } from "../trainers/presentParty.js";
 import { healed } from "../trainers/TrainerService.js";
 import { renderPartyScreen } from "../party-render/index.js";
 import { battleRenderVersionGroup } from "../battle-render/index.js";
@@ -316,7 +316,7 @@ export function restoreTeamBattle(container: Container, battle: TeamBattleRow): 
 
 function battlerBlock(container: Container, mon: PositionView | null, owner: string | undefined, showNumbers: boolean): string {
   if (!mon) return "-# (posição vazia)" + (owner ? " · " + mention(owner) : "");
-  const status = mon.hp <= 0 ? " \`FNT\`" : mon.status ? " \`" + STATUS_LABELS[mon.status] + "\`" : "";
+  const status = statusBadge(container.emojis, mon.hp, mon.status);
   return [
     container.emojis.pokemon(mon.species) + " **" + mon.name + "**" + (mon.shiny ? " ✨" : "") + GENDER[mon.gender] + " · Nv. " + mon.level + status + (owner ? " · " + mention(owner) : ""),
     hpBar(container.emojis, mon.hp, mon.maxHp) + (showNumbers ? " \`" + mon.hp + "/" + mon.maxHp + "\`" : ""),

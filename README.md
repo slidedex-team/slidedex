@@ -141,7 +141,7 @@ cp .env.example .env.local   # preencha DISCORD_BOT_TOKEN e DISCORD_CLIENT_ID
 npm run dev
 ```
 
-O banco SQLite é criado em `storage/` e as migrações rodam sozinhas ao iniciar. Os dados de jogo (`data/generated`) já vêm no repositório.
+O banco SQLite é criado em `storage/` e as migrações rodam sozinhas ao iniciar. Os emojis ficam todos nos **app emojis** do próprio bot (nada de servidor de emojis): num bot novo, rode `npm run assets` e depois `npm run emojis:setup`. Ao ligar, o bot lê os app emojis dele pelo nome, então funciona mesmo com o `emojis.json` vindo de outro app. Os dados de jogo (`data/generated`) já vêm no repositório.
 
 > [!NOTE]
 > **Por que os gráficos não estão no repositório?** Sprites, cenários, mochila, tela de equipe e relógio são arte da Nintendo/Game Freak, então o repositório não redistribui esses arquivos. O `npm run assets` baixa tudo direto das fontes públicas ([pret](https://github.com/pret), em commits fixos, e [PokeAPI/sprites](https://github.com/PokeAPI/sprites)) e monta a pasta `assets/` na sua máquina. Leva alguns minutos na primeira vez; depois fica em cache. Sem essa pasta o bot ainda funciona, mas responde só com texto.
@@ -177,9 +177,7 @@ O banco SQLite é criado em `storage/` e as migrações rodam sozinhas ao inicia
 | `npm run scrape:data` | Dados da Gen 3 (PokéAPI + decomps). `--decomp-ref <sha>` fixa a versão dos decomps. |
 | `npm run scrape:sprites` | Sprites da Gen 3 (`--range 1-151`, `--force`, `--no-animated`). |
 | `npm run scrape:battle` / `scrape:battle-anim` | Gráficos de batalha e as animações dos golpes extraídos dos decomps. |
-| `npm run emojis:sync` | Gera `data/generated/emojis.json` a partir dos emojis no Discord. |
-| `npm run emojis:upload-items` / `emojis:upload-hp` | Cria os emojis de itens e da barra de HP. |
-| `npm run emojis:upload-overworld` | Cria os app emojis dos personagens (sprite de frente), dos prédios (recortados do mapa) e das 8 insígnias de Kanto (as coloridas do PokeAPI/sprites, já que no cartão de treinador do FRLG elas são cinza); `--preview <pasta>` salva os PNGs e `--dry-run` não envia. |
+| `npm run emojis:setup` | Gera todos os emojis do bot a partir dos gráficos do jogo e deixa os **app emojis** do bot iguais a eles: Pokémon (ícone do menu), itens (ícone da mochila do FireRed, um disco por tipo para as TMs e HMs), tipos, categorias de concurso e problemas de status (as etiquetas do jogo escritas em português), barra de HP, personagens, prédios e as 8 insígnias de Kanto. Cria os que faltam, troca só os que mudaram (compara os pixels com os do Discord) e escreve `data/generated/emojis.json`. `--only pokemon,items,labels,hp,overworld` faz só esses grupos, `--dry-run` mostra o que mudaria sem enviar, `--preview <pasta>` salva os PNGs e `--prune` apaga app emojis que não são mais usados. Precisa da pasta `assets/` (`npm run assets`) e do token no `.env.local`. |
 | `npm run translations:check` | Mostra a cobertura das traduções pt-BR. |
 | `npm run db:generate` | Gera a migração SQL depois de mudar `src/db/schema.ts`. |
 

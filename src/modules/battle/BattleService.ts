@@ -12,7 +12,7 @@ import type { PokemonInstance } from "../../domain/pokemon/types.js";
 import { applyLeadEncounterAbility } from "../../domain/pokemon/encounter.js";
 import { cryptoRng } from "../../domain/pokemon/rng.js";
 import type { ActiveSpawn } from "../spawns/SpawnService.js";
-import { hpBar, partyScreenMon, STATUS_LABELS } from "../trainers/presentParty.js";
+import { hpBar, partyScreenMon, STATUS_LABELS, statusBadge } from "../trainers/presentParty.js";
 import type { SpriteVersionGroup } from "../../domain/games.js";
 import {
   battleRenderVersionGroup,
@@ -73,7 +73,7 @@ function wildLabel(foe: BattlerView): string {
 }
 
 function battlerBlock(container: Container, battler: BattlerView, showNumbers: boolean): string {
-  const status = battler.hp <= 0 ? " `FNT`" : battler.status ? ` \`${STATUS_LABELS[battler.status]}\`` : "";
+  const status = statusBadge(container.emojis, battler.hp, battler.status);
   return [
     `${battler.ghost === "hidden" ? "👻" : container.emojis.pokemon(battler.species)} **${battler.name}**${battler.shiny ? " ✨" : ""}${GENDER[battler.gender]} · Nv. ${battler.level}${status}`,
     `${hpBar(container.emojis, battler.hp, battler.maxHp)}${showNumbers ? ` \`${battler.hp}/${battler.maxHp}\`` : ""}`,

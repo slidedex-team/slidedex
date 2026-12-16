@@ -9,7 +9,7 @@ import { IN_BATTLE_MESSAGE, inBattle } from "../battle/BattleService.js";
 import { pokemonName } from "../pokemon/presentPokemon.js";
 import { monMention } from "../pokemon/monEmoji.js";
 import { STAT_LABELS } from "../presentation/labels.js";
-import { hpBar, hpOf, partyScreenMon, STATUS_LABELS } from "../trainers/presentParty.js";
+import { hpBar, hpOf, partyScreenMon, STATUS_LABELS, statusBadge } from "../trainers/presentParty.js";
 import { DEFAULT_REGION, REGIONS } from "../../domain/games.js";
 import { battleRenderVersionGroup } from "../battle-render/index.js";
 import { PARTY_DESCRIPTIONS, renderPartyScreen } from "../party-render/index.js";
@@ -112,7 +112,7 @@ async function present(container: Container, flow: PendingFlow, lines: string[],
 
 function partyMemberLine(container: Container, data: PokemonInstance): string {
   const { hp, maxHp } = hpOf(container, data);
-  const status = hp <= 0 ? " `FNT`" : data.status ? ` \`${STATUS_LABELS[data.status]}\`` : "";
+  const status = statusBadge(container.emojis, hp, data.status);
   return `${container.emojis.pokemon(data.species)} **${pokemonName(container, data)}** Nv. ${data.level}${status} ${hpBar(container.emojis, hp, maxHp, 6)} \`${hp}/${maxHp}\``;
 }
 
