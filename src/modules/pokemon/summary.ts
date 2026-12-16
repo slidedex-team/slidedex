@@ -4,6 +4,7 @@ import { customId } from "../../core/interactions/types.js";
 import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
 import { DEFAULT_REGION, REGIONS } from "../../domain/games.js";
 import { abilityOf, pokemonStats } from "../../domain/pokemon/stats.js";
+import { NATURE_NAMES } from "../../domain/stats.js";
 import { battleRenderVersionGroup } from "../battle-render/index.js";
 import { KANTO_DEX_COUNT, nationalDexEnabled } from "../pokedex/dex.js";
 import { TYPE_COLORS } from "../presentation/labels.js";
@@ -66,7 +67,7 @@ export function summaryMon(container: Container, owned: OwnedPokemon, versionGro
       maxPp: Math.floor((move.pp * (5 + slot.ppUps)) / 5),
       power: move.power || null,
       accuracy: move.accuracy || null,
-      description: gameText,
+      description: container.text?.moveDescription(move) ?? gameText,
     };
   });
   return {
@@ -77,10 +78,10 @@ export function summaryMon(container: Container, owned: OwnedPokemon, versionGro
     speciesName: species.displayName.toUpperCase(),
     ...(data.nickname ? { nickname: data.nickname } : {}),
     level: data.level,
-    nature: data.nature.toUpperCase(),
+    nature: (NATURE_NAMES[data.nature] ?? data.nature).toUpperCase(),
     ability: {
       name: (ability?.displayName ?? "-").toUpperCase(),
-      description: ability?.description ?? "",
+      description: (ability && container.text?.abilityDescription(ability)) ?? ability?.description ?? "",
     },
     heldItem: heldItem ? { name: heldItem.displayName.toUpperCase() } : null,
     ball: data.ball,

@@ -2,7 +2,7 @@ import { ContainerBuilder } from "discord.js";
 import { VERSION_GROUP_LABELS } from "../../domain/games.js";
 import { abilityOf, pokemonStats } from "../../domain/pokemon/stats.js";
 import type { PokemonInstance } from "../../domain/pokemon/types.js";
-import { STAT_KEYS, natureModifiers, type StatBlock } from "../../domain/stats.js";
+import { NATURE_NAMES, STAT_KEYS, natureModifiers, type StatBlock } from "../../domain/stats.js";
 import type { Container } from "../../core/container.js";
 import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
 import { hpBar } from "../emojis/hpBarEmojis.js";
@@ -47,7 +47,7 @@ export async function pokemonInfoCard(container: Container, owned: OwnedPokemon,
   const status = hp <= 0 ? " `FNT`" : data.status ? ` \`${STATUS_LABELS[data.status]}\`` : "";
   const ability = container.gameData.ability(abilityOf(data, species));
   const { increased, decreased } = natureModifiers(data.nature);
-  const natureName = data.nature.charAt(0).toUpperCase() + data.nature.slice(1);
+  const natureName = NATURE_NAMES[data.nature] ?? data.nature;
   const natureEffect = increased && decreased ? ` (+${SHORT_STAT[increased]} −${SHORT_STAT[decreased]})` : " (neutra)";
   const nextLevelExp = data.level < 100 ? container.gameData.experienceForLevel(species.growthRate, data.level + 1) : data.experience;
   const types = species.forms.find((form) => form.key === data.form)?.types ?? species.types;

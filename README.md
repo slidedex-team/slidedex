@@ -104,7 +104,7 @@ O prefixo padrão é `.` e pode ser trocado em `DISCORD_BOT_PREFIX`. Os nomes en
 | Comando | O que faz |
 |:--|:--|
 | `.pokedex [número ou nome]` (`dex`, `pokemon`, `p`, `lista`) | Depois que o Prof. Oak entrega a Pokédex, abre ela na tela do jogo: índice com vistos e capturados, listas, habitats e a página de cada espécie (com os números dos seus Pokémon daquela espécie). `.dex pikachu` abre direto a página. |
-| `.info [número\|ultimo]` (`i`) | Resumo do jogo: dados, atributos, golpes e o resto das páginas. |
+| `.info [número\|ultimo]` (`i`) | Resumo do jogo: dados, atributos, golpes e o resto das páginas, todo em português: os rótulos que o FireRed traz desenhados em inglês (NAME, TYPE, ATTACK, POWER…) e os ícones de tipo são redesenhados com a fonte do jogo (NOME, TIPO, ATAQUE, PODER, FOGO, ÁGUA…), e natureza, habilidade e descrição dos golpes vêm traduzidas. |
 | `.equipe [lider <número>]` (`party`, `time`) | Tela de equipe do jogo. Para guardar ou tirar do PC, use o PC do Centro Pokémon no jogo. |
 | `.troca @treinador` (`trocar`, `trade`) | Troca um Pokémon da equipe com outro treinador. |
 

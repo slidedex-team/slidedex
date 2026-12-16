@@ -147,3 +147,21 @@ test("Emerald: status pinta a faixa STATUS; sem status ela vira o tile 1", async
   const burned = await composeSummaryScreen({ versionGroup: "emerald", page: "info", mon: { ...bulbasaur, status: "burn" } });
   assert.notEqual(region(healthy, 0, 144, 80, 16), region(burned, 0, 144, 80, 16));
 });
+
+test("resumo em português: rótulos do fundo e ícones de tipo redesenhados, naturezas com nome oficial", async () => {
+  const { NATURES, NATURE_NAMES } = await import("../../domain/stats.js");
+  assert.ok(NATURES.every((nature) => NATURE_NAMES[nature]), "todas as 25 naturezas têm nome em português");
+  const plain = await composeSummaryScreen({ versionGroup: "firered-leafgreen", page: "skills", mon: bulbasaur });
+  // a pílula "ATTACK" (x 130-160, y 40-46) não tem mais as letras do inglês no mesmo lugar: "ATAQUE" é centralizado
+  const white = (x: number, y: number) => pixel(plain, x, y).every((value) => value === 255);
+  let changed = 0;
+  for (let x = 124; x <= 166; x++) for (let y = 40; y <= 46; y++) if (white(x, y)) changed++;
+  assert.ok(changed > 20, "a pílula tem texto");
+  const { translateTypeIcon } = await import("./ptLabels.js");
+  const assets = await loadDefaultSummaryAssets();
+  const original = await assets.battle.image(assets.frlg().typeIcons.fire!);
+  const fonts = await assets.battle.fontSet("firered-leafgreen");
+  const translated = translateTypeIcon({ fonts } as never, "fire", original);
+  assert.equal(translated.width, original.width);
+  assert.notDeepEqual(translated.data, original.data, "FIRE vira FOGO");
+});

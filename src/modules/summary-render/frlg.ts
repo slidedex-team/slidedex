@@ -18,11 +18,13 @@ import {
   monPic,
   print,
   sheetFrame,
+  fitText,
   tokens,
   wrapText,
   type SummaryContext,
   type SummaryMove,
 } from "./common.js";
+import { relabelFrlg, translateTypeIcon } from "./ptLabels.js";
 import { composeScreen, createWindow, fillMapRect, readTilemap, type Bg, type Obj, type TextWindow } from "./vram.js";
 
 // pokefirered src/pokemon_summary_screen.c. Páginas: PSS_PAGE_INFO, PSS_PAGE_SKILLS, PSS_PAGE_MOVES e
@@ -196,7 +198,8 @@ async function headerWindows(f: FrlgContext): Promise<TextWindow[]> {
 
   // PrintMonLevelNickOnWindow2: nível (fora da PSS_PAGE_MOVES_INFO), apelido em 40 e gênero em 105; nada para um ovo.
   if (mon.egg) return [pageName, controls, levelNick];
-  if (page !== "move-detail") print(levelNick, ctx, "{LV_2}" + leftAlign(mon.level, 3), 4, 2, { palette, colors: LEVEL_NICK_COLORS[1] });
+  // {LV_2} é o "Lv" do jogo: em português, "Nv"
+  if (page !== "move-detail") print(levelNick, ctx, "Nv" + leftAlign(mon.level, 3), 4, 2, { palette, colors: LEVEL_NICK_COLORS[1] });
   print(levelNick, ctx, mon.nickname ?? mon.speciesName, 40, 2, { palette, colors: LEVEL_NICK_COLORS[1] });
   const symbol = genderSymbol(mon);
   if (symbol) print(levelNick, ctx, symbol, 105, 2, { palette, colors: symbol === "♀" ? LEVEL_NICK_COLORS[3] : LEVEL_NICK_COLORS[2] });
@@ -207,7 +210,7 @@ async function headerWindows(f: FrlgContext): Promise<TextWindow[]> {
 
 async function typeIcon(f: FrlgContext, type: string): Promise<RgbaImage | undefined> {
   const file = f.set.typeIcons[type];
-  return file ? image(f.ctx, file) : undefined;
+  return file ? translateTypeIcon(f.ctx, type, await image(f.ctx, file)) : undefined;
 }
 
 /** PokeSum_PrintMonTypeIcons: tipo 1 e, se diferente, tipo 2 (BlitMenuInfoIcon). */
@@ -280,7 +283,8 @@ function skillsWindows(f: FrlgContext): TextWindow[] {
   print(expLabels, ctx, text.expPoints, 26, 7, { palette, colors });
   print(expLabels, ctx, text.nextLv, 26, 20, { palette, colors });
   print(ability, ctx, mon.ability.name, 66, 1, { palette, colors });
-  print(ability, ctx, wrapText(ctx, mon.ability.description, ability.width * 8 - 2, 1), 2, 15, { palette, colors });
+  const description = fitText(ctx, mon.ability.description, ability.width * 8 - 2, 1);
+  print(ability, ctx, description.text, 2, 15, { palette, colors, font: description.font });
   return [pane, expLabels, ability];
 }
 
@@ -334,7 +338,8 @@ async function movesWindows(f: FrlgContext): Promise<TextWindow[]> {
       const accuracy = !move.accuracy ? "---" : rightAlign(move.accuracy, 3, "firered-leafgreen");
       print(bottom, ctx, power, 57, 1, { palette: pane6, colors: LEVEL_NICK_COLORS[0] });
       print(bottom, ctx, accuracy, 57, 15, { palette: pane6, colors: LEVEL_NICK_COLORS[0] });
-      print(bottom, ctx, wrapText(ctx, move.description, bottom.width * 8 - 7, 4), 7, 42, { palette: pane6, colors: LEVEL_NICK_COLORS[0] });
+      const description = fitText(ctx, move.description, bottom.width * 8 - 7, 4);
+      print(bottom, ctx, description.text, 7, 42, { palette: pane6, colors: LEVEL_NICK_COLORS[0], font: description.font });
     } else if (cursor < 4) {
       print(bottom, ctx, "---", 57, 1, { palette: pane6, colors: LEVEL_NICK_COLORS[0] });
       print(bottom, ctx, "---", 57, 15, { palette: pane6, colors: LEVEL_NICK_COLORS[0] });
@@ -430,5 +435,7 @@ export async function composeFrlg(ctx: SummaryContext): Promise<RgbaImage> {
     { map: bg3, priority: 3, palettes, windows: [] },
   ];
   const tiles = await ctx.assets.tileset(set.tiles);
-  return composeScreen(tiles, palettes[0]![0]!, bgs, await sprites(f));
+  const screen = composeScreen(tiles, palettes[0]![0]!, bgs, await sprites(f));
+  relabelFrlg(ctx, screen, ctx.mon.egg ? "egg" : page);
+  return screen;
 }

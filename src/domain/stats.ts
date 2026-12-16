@@ -11,6 +11,35 @@ export const NATURES = [
 ] as const;
 export type Nature = (typeof NATURES)[number];
 
+/** Os nomes oficiais das naturezas nos jogos em português do Brasil. */
+export const NATURE_NAMES: Record<Nature, string> = {
+  hardy: "Esforçada",
+  lonely: "Carente",
+  brave: "Valente",
+  adamant: "Firme",
+  naughty: "Sapeca",
+  bold: "Audaciosa",
+  docile: "Dócil",
+  relaxed: "Tranquila",
+  impish: "Rebelde",
+  lax: "Negligente",
+  timid: "Tímida",
+  hasty: "Agitada",
+  serious: "Séria",
+  jolly: "Alegre",
+  naive: "Ingênua",
+  modest: "Modesta",
+  mild: "Tranquila",
+  quiet: "Quieta",
+  bashful: "Tímida",
+  rash: "Rabugenta",
+  calm: "Calma",
+  gentle: "Gentil",
+  sassy: "Atrevida",
+  careful: "Cuidadosa",
+  quirky: "Peculiar",
+};
+
 const NATURE_STATS: Exclude<StatKey, "hp">[] = ["attack", "defense", "speed", "spAttack", "spDefense"];
 
 export function natureFromPersonality(personality: number): Nature {

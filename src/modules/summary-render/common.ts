@@ -149,6 +149,15 @@ export function wrapText(ctx: SummaryContext, text: string, width: number, maxLi
   return lines.slice(0, maxLines).join("\n");
 }
 
+/**
+ * O texto em português costuma ser mais comprido que o do jogo: se não couber em maxLines linhas na fonte normal,
+ * vai na pequena (mais estreita), cortado nas linhas que couberem.
+ */
+export function fitText(ctx: SummaryContext, text: string, width: number, maxLines: number): { text: string; font: string } {
+  if (text.includes("\n") || wrapText(ctx, text, width, maxLines + 1).split("\n").length <= maxLines) return { text: wrapText(ctx, text, width, maxLines), font: "normal" };
+  return { text: wrapText(ctx, text, width, maxLines, "small"), font: "small" };
+}
+
 export interface PrintOptions {
   palette: Rgb[];
   /** Cores {fundo, texto, sombra}; o fundo é sempre TEXT_COLOR_TRANSPARENT (FillWindowPixelBuffer(0)). */
