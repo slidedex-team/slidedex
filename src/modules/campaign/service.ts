@@ -514,6 +514,10 @@ const INFO = /\b(recebeu|obteve|encontrou|guardou|retirou|entregou|ligou o PC|Ac
  */
 const NAME_PATTERNS = new WeakMap<object, { regex: RegExp; emojis: Map<string, string> }>();
 
+function apostrophes(name: string): string {
+  return name.replace(/’/g, "'");
+}
+
 /** Nomes de Pokémon e itens nas falas ficam em negrito com o emoji ao lado ("<:potion:…> **Potion**"). */
 export function highlightNames(container: Container, line: string): string {
   const data = container.gameData as Container["gameData"] | undefined;
@@ -521,16 +525,17 @@ export function highlightNames(container: Container, line: string): string {
   let pattern = NAME_PATTERNS.get(container);
   if (!pattern) {
     const emojis = new Map<string, string>();
-    for (const species of data.allSpecies) emojis.set(species.displayName, container.emojis.pokemon(species.dex));
-    for (const item of data.allItems) if (!emojis.has(item.displayName)) emojis.set(item.displayName, container.emojis.item(item.name, ""));
+    for (const species of data.allSpecies) emojis.set(apostrophes(species.displayName), container.emojis.pokemon(species.dex));
+    for (const item of data.allItems) if (!emojis.has(apostrophes(item.displayName))) emojis.set(apostrophes(item.displayName), container.emojis.item(item.name, ""));
     const names = [...emojis.keys()].filter((name) => name.length > 2).sort((a, b) => b.length - a.length);
-    const escaped = names.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    // os dados escrevem "Oak’s Parcel" e "King’s Rock" com o apóstrofo curvo; os textos do jogo, com o reto
+    const escaped = names.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/'/g, "['’]"));
     pattern = { regex: new RegExp("(?<![\\p{L}\\p{N}*])(" + escaped.join("|") + ")(?![\\p{L}\\p{N}*])", "gu"), emojis };
     NAME_PATTERNS.set(container, pattern);
   }
   const { regex, emojis } = pattern;
   return line.replace(regex, (name) => {
-    const emoji = emojis.get(name);
+    const emoji = emojis.get(apostrophes(name));
     return (emoji ? emoji + " " : "") + "**" + name + "**";
   });
 }

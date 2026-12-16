@@ -181,6 +181,10 @@ test("diálogo: nomes de Pokémon e itens em negrito com o emoji ao lado", async
   assert.equal(highlightNames(withEmojis, "Você recebeu Potion e Super Potion!"), "Você recebeu <:potion:2> **Potion** e **Super Potion**!");
   assert.equal(highlightNames(withEmojis, "Então você quer o Charmander? Mewtwo não, Mew sim."), "Então você quer o <:p4:1> **Charmander**? **Mewtwo** não, **Mew** sim.");
   assert.equal(highlightNames(withEmojis, "Ele potionou o charmander."), "Ele potionou o charmander.");
+  // os dados escrevem "Oak’s Parcel" com o apóstrofo curvo e o texto do jogo com o reto: os dois ganham o emoji
+  const parcel = { ...container, emojis: { pokemon: () => "", item: (name: string) => (name === "oaks-parcel" ? "<:oaks_parcel:3>" : "") } } as unknown as Container;
+  assert.equal(highlightNames(parcel, "Ash recebeu o Oak's Parcel do atendente do Poké Mart."), "Ash recebeu o <:oaks_parcel:3> **Oak's Parcel** do atendente do Poké Mart.");
+  assert.equal(highlightNames(parcel, "Ash entregou o Oak’s Parcel."), "Ash entregou o <:oaks_parcel:3> **Oak’s Parcel**.");
 });
 
 test("diálogo: cada fala com o nome de quem fala, placas e avisos de item com estilo próprio", () => {
