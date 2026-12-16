@@ -144,6 +144,16 @@ export const RANKING_CATEGORIES: RankingCategory[] = [
     value: (stats) => pressingSpeedText(stats.berryCrush) + "/s",
     short: (stats) => pressingSpeedText(stats.berryCrush) + "/s",
   },
+  {
+    id: "chat-week",
+    label: "Conversa da semana",
+    icon: { kind: "item", name: "orange-mail", fallback: "💬" },
+    description: "Mais pontos de conversa no chat deste servidor nesta semana (o pódio ganha prêmio na segunda).",
+    include: (stats) => (stats.chatWeek ?? 0) > 0,
+    compare: desc((stats) => stats.chatWeek ?? 0),
+    value: (stats) => plural(stats.chatWeek ?? 0, "ponto", "pontos"),
+    short: (stats) => thousands(stats.chatWeek ?? 0),
+  },
 ];
 
 export function rankingCategory(id: string | undefined): RankingCategory {

@@ -160,3 +160,46 @@ export const pokedex = sqliteTable(
   },
   (table) => [primaryKey({ columns: [table.userId, table.species] })],
 );
+
+// A conversa como motor do jogo: a sequência de dias conversando de cada jogador (com a amizade já dada hoje e os passos
+// de ovo guardados) e os pontos da semana em cada servidor, com o canal da última mensagem (onde sai o resultado).
+export const chatPlayers = sqliteTable("chat_players", {
+  userId: text("user_id").primaryKey(),
+  /** Dia (horário de Brasília, AAAA-MM-DD) da última mensagem que contou. */
+  day: text("day").notNull(),
+  dayMessages: integer("day_messages").notNull().default(0),
+  friendshipDay: integer("friendship_day").notNull().default(0),
+  streak: integer("streak").notNull().default(0),
+  /** Último dia em que a meta foi cumprida (a sequência continua se for ontem ou hoje). */
+  streakDay: text("streak_day"),
+  bestStreak: integer("best_streak").notNull().default(0),
+  /** Passos de ovo que ainda não fecharam um ciclo (256). */
+  eggSteps: integer("egg_steps").notNull().default(0),
+  messages: integer("messages").notNull().default(0),
+});
+
+export const chatWeeks = sqliteTable(
+  "chat_weeks",
+  {
+    guildId: text("guild_id").notNull(),
+    /** Segunda-feira que abre a semana (AAAA-MM-DD, horário de Brasília). */
+    week: text("week").notNull(),
+    userId: text("user_id").notNull(),
+    points: integer("points").notNull().default(0),
+    channelId: text("channel_id").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.guildId, table.week, table.userId] }), index("chat_weeks_week").on(table.week)],
+);
+
+/** Semanas já premiadas em cada servidor. */
+export const chatAwards = sqliteTable(
+  "chat_awards",
+  {
+    guildId: text("guild_id").notNull(),
+    week: text("week").notNull(),
+    awardedAt: integer("awarded_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.guildId, table.week] })],
+);
+
+export type ChatPlayerRow = typeof chatPlayers.$inferSelect;

@@ -19,6 +19,7 @@ import type { TrainerService } from "../modules/trainers/TrainerService.js";
 import type { Activity } from "../modules/activity/activity.js";
 import type { Logger } from "./logger.js";
 import type { Backups } from "../modules/ops/backup.js";
+import type { ChatRepository } from "../db/repositories/ChatRepository.js";
 
 export interface Container {
   config: AppConfig;
@@ -38,6 +39,8 @@ export interface Container {
   pokedex?: PokedexRepository;
   /** Trocas e salas de minijogo guardadas no banco (sobrevivem ao reinício). */
   rooms?: RoomRepository;
+  /** A conversa como motor: a sequência de dias e os pontos da semana. */
+  chat?: ChatRepository;
   game: TrainerService;
   spawns: SpawnService;
   permissions: Permissions;

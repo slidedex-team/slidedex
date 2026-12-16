@@ -14,6 +14,7 @@ import { GuildSettingsRepository } from "./db/repositories/GuildSettingsReposito
 import { PokedexRepository } from "./db/repositories/PokedexRepository.js";
 import { PokemonRepository } from "./db/repositories/PokemonRepository.js";
 import { RoomRepository } from "./db/repositories/RoomRepository.js";
+import { ChatRepository } from "./db/repositories/ChatRepository.js";
 import { TrainerRepository } from "./db/repositories/TrainerRepository.js";
 import type { Container } from "./core/container.js";
 import { registerEvents } from "./core/events/index.js";
@@ -68,6 +69,7 @@ async function main() {
     campaigns: new CampaignRepository(db),
     pokedex: new PokedexRepository(db),
     rooms: new RoomRepository(db),
+    chat: new ChatRepository(db),
     game: new TrainerService(gameData, trainers, pokemon, bag),
     guildSettings: new GuildSettingsRepository(db),
     spawns: new SpawnService(gameData),

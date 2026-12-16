@@ -1,7 +1,7 @@
 /**
- * A conversa no chat adianta a viagem a pé: cada mensagem de verdade do jogador num servidor encurta o tempo que falta.
- * Conversar com alguém (responder ou mencionar outra pessoa) vale o dobro. Para não virar flood: mensagem curta, repetida
- * ou logo depois da anterior não conta.
+ * A conversa no chat move o jogo (a viagem, os ovos, a amizade, a sequência, o ranking da semana, a Hora do Rush e os
+ * Pokémon selvagens do chat): cada mensagem de verdade conta, e conversar com alguém (responder ou mencionar outra
+ * pessoa) vale o dobro. Para não virar flood: mensagem curta, repetida ou logo depois da anterior não conta.
  */
 
 /** Quanto uma mensagem adianta. */
@@ -34,12 +34,18 @@ export function chatText(content: string): string {
     .trim();
 }
 
-/** Quanto a mensagem adianta a viagem (0 se não conta) e o novo ritmo do jogador. */
-export function chatBoost(previous: ChatPace | undefined, message: ChatMessage): { ms: number; pace: ChatPace | undefined } {
+/** Quanto a mensagem conta (0: não conta, 1: mensagem, 2: conversando com alguém) e o novo ritmo do jogador. */
+export function chatCount(previous: ChatPace | undefined, message: ChatMessage): { weight: 0 | 1 | 2; pace: ChatPace | undefined } {
   const text = chatText(message.content);
   const letters = text.replace(/[^\p{L}\p{N}]/gu, "").length;
-  if (letters < CHAT_MIN_LETTERS) return { ms: 0, pace: previous };
-  if (previous && message.at - previous.at < CHAT_COOLDOWN_MS) return { ms: 0, pace: previous };
-  if (previous && previous.text === text) return { ms: 0, pace: previous };
-  return { ms: message.dialog ? CHAT_DIALOG_BOOST_MS : CHAT_BOOST_MS, pace: { at: message.at, text } };
+  if (letters < CHAT_MIN_LETTERS) return { weight: 0, pace: previous };
+  if (previous && message.at - previous.at < CHAT_COOLDOWN_MS) return { weight: 0, pace: previous };
+  if (previous && previous.text === text) return { weight: 0, pace: previous };
+  return { weight: message.dialog ? 2 : 1, pace: { at: message.at, text } };
+}
+
+/** Quanto a mensagem adianta a viagem (0 se não conta) e o novo ritmo do jogador. */
+export function chatBoost(previous: ChatPace | undefined, message: ChatMessage): { ms: number; pace: ChatPace | undefined } {
+  const { weight, pace } = chatCount(previous, message);
+  return { ms: weight === 2 ? CHAT_DIALOG_BOOST_MS : weight ? CHAT_BOOST_MS : 0, pace };
 }

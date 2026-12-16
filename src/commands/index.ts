@@ -14,6 +14,8 @@ import use, { bagSelectMenu, evolutionReplayButton, evolveButton, learnButton, u
 import profile, { trainerCardButton } from "./trainer/profile.js";
 import register from "./trainer/register.js";
 import ranking, { rankingButton } from "./trainer/ranking.js";
+import chat from "./trainer/chat.js";
+import { chatWildButton } from "../modules/chat/wild.js";
 import { clockButton, registerGenderButton } from "../modules/registration/flow.js";
 import clock from "./trainer/clock.js";
 import trade, { tradeButton } from "./trade/trade.js";
@@ -24,7 +26,7 @@ import admin from "./admin/admin.js";
 export function buildCommandSections(): CommandSection[] {
   const sections: CommandSection[] = [
     { title: "Jogo", commands: [play] },
-    { title: "Treinador", commands: [register, profile, clock, ranking] },
+    { title: "Treinador", commands: [register, profile, clock, ranking, chat] },
     { title: "Pokémon", commands: [pokedex, info, party, trade] },
     { title: "Batalha", commands: [battle] },
     { title: "Mochila", commands: [bag, use] },
@@ -39,5 +41,5 @@ export function buildCommands(): Command[] {
 }
 
 export function buildButtons(): ButtonHandler[] {
-  return [registerGenderButton, clockButton, trainerCardButton, summaryButton, partyButton, partyActionButton, heldItemButton, pokedexButton, bagButton, bagCloseButton, bagGiveButton, playButton, battleButton, battleItemSelect, bagSelectMenu, useButton, useCursorButton, useCancelButton, useSelectMenu, learnButton, evolveButton, evolutionReplayButton, tradeButton, teachyTvButton, fameCheckerButton, rankingButton, multiBattleButton, minigameButton];
+  return [registerGenderButton, clockButton, trainerCardButton, summaryButton, partyButton, partyActionButton, heldItemButton, pokedexButton, bagButton, bagCloseButton, bagGiveButton, playButton, battleButton, battleItemSelect, bagSelectMenu, useButton, useCursorButton, useCancelButton, useSelectMenu, learnButton, evolveButton, evolutionReplayButton, tradeButton, teachyTvButton, fameCheckerButton, rankingButton, multiBattleButton, minigameButton, chatWildButton];
 }

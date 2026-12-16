@@ -289,6 +289,24 @@ export async function hurryJourney(container: Container, userId: string, ms: num
   });
 }
 
+/**
+ * Um Pokémon selvagem do chat chamou o jogador no meio da viagem: ela anda até agora e fica parada ali (o Continuar
+ * segue depois da batalha). Se ela mesma parou no caminho, devolve o aviso dessa parada.
+ */
+export async function pauseJourney(session: Session, now = Date.now()): Promise<{ line: string; notice?: string } | undefined> {
+  const stopped = await catchUpJourney(session, now);
+  if (stopped) return stopped;
+  const journey = session.state.journey;
+  if (!journey || journey.until === undefined) return undefined;
+  delete journey.until;
+  delete journey.eta;
+  delete journey.seen;
+  delete journey.reminded;
+  journey.stoppedAt = now;
+  forget(session.userId);
+  return undefined;
+}
+
 export function scheduleJourney(container: Container, userId: string, at: number): void {
   later(timers, userId, at, () => void wake(container, userId));
 }

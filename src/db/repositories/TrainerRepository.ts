@@ -159,6 +159,8 @@ export interface RankingStats {
   dodrio: number;
   /** O melhor aperto por segundo do Berry Crush (Q24.8). */
   berryCrush: number;
+  /** Pontos de conversa nesta semana no servidor do ranking (vem do ChatRepository). */
+  chatWeek?: number;
 }
 
 export interface TrainerProfile {

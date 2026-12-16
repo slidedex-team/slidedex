@@ -1,0 +1,157 @@
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, type SendableChannels } from "discord.js";
+import type { Container } from "../../core/container.js";
+import { customId, defineButton } from "../../core/interactions/types.js";
+import { createPokemon } from "../../domain/pokemon/create.js";
+import { cryptoRng } from "../../domain/pokemon/rng.js";
+import { pauseJourney } from "../campaign/journeyService.js";
+import { hasFlag, SAFARI_FLAG, snapshot } from "../campaign/script.js";
+import { buildScreen, openSession, saveSession, withCampaignLock } from "../campaign/service.js";
+import { loadWorld } from "../campaign/world.js";
+import { monMention } from "../pokemon/monEmoji.js";
+import { spriteFor } from "../pokemon/presentPokemon.js";
+import { COLORS, ephemeral, errorNotice, gallery, noticeCard, separator, text, v2, type V2Payload } from "../ui/v2.js";
+import { pickWild, WILD_TTL_MS, wildLevel, wildPool, type WildEntry } from "./rules.js";
+
+/** O Pokémon selvagem que apareceu no canal porque o papo estava animado (um por canal, em memória). */
+interface ChatWild {
+  id: string;
+  guildId: string;
+  channelId: string;
+  dex: number;
+  min: number;
+  expiresAt: number;
+  messageId?: string;
+  /** Quem clicou primeiro e está sendo levado para a batalha. */
+  claimedBy?: string;
+  timer?: ReturnType<typeof setTimeout>;
+}
+
+const wilds = new Map<string, ChatWild>();
+let pool: WildEntry[] | undefined;
+
+function poolOf(container: Container): WildEntry[] {
+  pool ??= wildPool(Object.values(loadWorld().maps), (constant) => container.gameData.species(constant.replace(/^SPECIES_/, "").toLowerCase().replace(/_/g, "-"))?.dex);
+  return pool;
+}
+
+export function chatWildIn(channelId: string): boolean {
+  const wild = wilds.get(channelId);
+  return Boolean(wild && Date.now() < wild.expiresAt);
+}
+
+async function wildCard(container: Container, wild: ChatWild): Promise<V2Payload> {
+  const species = container.gameData.species(wild.dex)!;
+  const preview = createPokemon(container.gameData, { species: wild.dex, level: Math.max(1, wild.min), versionGroup: "firered-leafgreen", otId: 0, shiny: false }, cryptoRng);
+  const image = await spriteFor(container, preview, 4);
+  const card = new ContainerBuilder()
+    .setAccentColor(COLORS.brand)
+    .addTextDisplayComponents(
+      text(
+        "## 💬 Um " + species.displayName + " selvagem apareceu no chat!",
+        "O papo aqui está animado e chamou atenção. Quem clicar primeiro em **Batalhar** enfrenta ele no próprio jogo, com a sua equipe: o nível acompanha o seu time (no mínimo Nv. " + wild.min + "), e dá para capturar.",
+      ),
+    );
+  if (image) card.addMediaGalleryComponents(gallery({ url: image.url, description: species.displayName + " selvagem" }));
+  card
+    .addTextDisplayComponents(text("-# Ele vai embora <t:" + Math.floor(wild.expiresAt / 1000) + ":R>."))
+    .addSeparatorComponents(separator())
+    .addActionRowComponents(
+      new ActionRowBuilder<ButtonBuilder>().addComponents(
+        new ButtonBuilder().setCustomId(customId("cw", wild.channelId, wild.id)).setLabel("Batalhar").setEmoji("⚔️").setStyle(ButtonStyle.Danger),
+      ),
+    );
+  return v2(card, image ? [image.file] : []);
+}
+
+/** Um Pokémon selvagem aparece no canal (se o servidor deixa e se não há outro esperando ali). */
+export async function spawnChatWild(container: Container, channel: SendableChannels, guildId: string, now = Date.now()): Promise<boolean> {
+  if (chatWildIn(channel.id)) return false;
+  const settings = await container.guildSettings.get(guildId);
+  if (!settings.spawnsEnabled || (settings.spawnChannelIds.length && !settings.spawnChannelIds.includes(channel.id))) return false;
+  const entries = poolOf(container);
+  if (!entries.length) return false;
+  const picked = pickWild(entries, cryptoRng);
+  const wild: ChatWild = { id: now.toString(36), guildId, channelId: channel.id, dex: picked.dex, min: picked.min, expiresAt: now + WILD_TTL_MS };
+  wilds.set(channel.id, wild);
+  const sent = await channel.send(await wildCard(container, wild)).catch((error: unknown) => {
+    wilds.delete(channel.id);
+    container.logger.warn("Não consegui mostrar o Pokémon selvagem do chat", error);
+    return undefined;
+  });
+  if (!sent) return false;
+  wild.messageId = sent.id;
+  wild.timer = setTimeout(() => {
+    if (wilds.get(channel.id) !== wild || wild.claimedBy) return;
+    wilds.delete(channel.id);
+    const name = container.gameData.species(wild.dex)?.displayName ?? "Pokémon";
+    void sent.edit({ ...noticeCard("🍃 O " + monMention(container, wild.dex, name) + " selvagem foi embora."), attachments: [] }).catch(() => undefined);
+  }, Math.max(0, wild.expiresAt - Date.now()));
+  wild.timer.unref?.();
+  return true;
+}
+
+/**
+ * Quem clicou primeiro leva o selvagem para o próprio jogo: ele aparece como uma parada (como o encontro da viagem) e a
+ * mensagem do chat vira a tela do jogo dele, com o Batalhar. Devolve o motivo se não deu (o Pokémon continua lá).
+ */
+async function claim(container: Container, interaction: Parameters<typeof chatWildButton.execute>[0], wild: ChatWild): Promise<string | undefined> {
+  const userId = interaction.user.id;
+  const prefix = container.config.discord.prefix;
+  const opened = await openSession(container, userId, interaction.user.username, interaction.guildId, interaction.guild);
+  if ("error" in opened) return opened.error;
+  const session = opened;
+  const { state } = session;
+  if (state.battle || (await container.battles.get(userId))) return "Você está numa batalha. Termine ela primeiro.";
+  if (state.script || state.frames.length || state.travel) return "Termine o que está acontecendo no seu jogo primeiro (`" + prefix + "jogar`).";
+  if (hasFlag(state, SAFARI_FLAG)) return "Na Safari Zone só dá para enfrentar os Pokémon de lá.";
+  if (/^MAP_(POKEMON_TOWER|TRAINER_TOWER)/.test(state.map)) return "Daqui não dá para sair para batalhar.";
+  const party = (await container.pokemon.party(userId)).filter((owned) => !owned.data.isEgg);
+  if (!party.length) return "Você ainda não tem Pokémon. Comece a aventura com `" + prefix + "jogar`.";
+  if (!party.some((owned) => (owned.data.hp ?? 1) > 0)) return "A sua equipe está toda desmaiada. Passe num Centro Pokémon antes.";
+  if (state.journey?.until !== undefined) {
+    const stopped = await pauseJourney(session);
+    if (stopped) {
+      await saveSession(session);
+      return "A sua viagem acabou de parar: " + stopped.line + " Abra o jogo com `" + prefix + "jogar`.";
+    }
+  }
+  const level = wildLevel(wild.min, Math.max(...party.map((owned) => owned.data.level)), cryptoRng);
+  const name = container.gameData.species(wild.dex)?.displayName ?? "Pokémon";
+  const { text: _text, ...scene } = snapshot(session.host, "");
+  state.travel = {
+    until: Date.now(),
+    label: "💬 O " + monMention(container, wild.dex, name) + " selvagem (Nv. " + level + ") do chat veio atrás de você!",
+    arrival: { kind: "encounter", species: wild.dex, level },
+    scene,
+    hold: true,
+  };
+  wilds.delete(wild.channelId);
+  clearTimeout(wild.timer);
+  await saveSession(session, { channelId: interaction.channelId!, messageId: interaction.message.id });
+  const payload = await buildScreen(session);
+  await interaction.update({ ...payload, attachments: [] });
+  return undefined;
+}
+
+export const chatWildButton = defineButton({
+  prefix: "cw",
+  async execute(interaction, [channelId, id], container) {
+    const wild = wilds.get(channelId ?? "");
+    if (!wild || wild.id !== id || Date.now() >= wild.expiresAt) {
+      await interaction.reply(ephemeral(errorNotice("Esse Pokémon já foi embora.")));
+      return;
+    }
+    if (wild.claimedBy) {
+      await interaction.reply(ephemeral(errorNotice(wild.claimedBy === interaction.user.id ? "Calma, ele já está indo até você!" : "<@" + wild.claimedBy + "> chegou primeiro!")));
+      return;
+    }
+    wild.claimedBy = interaction.user.id;
+    let error: string | undefined;
+    try {
+      error = await withCampaignLock(interaction.user.id, () => claim(container, interaction, wild));
+    } finally {
+      if (error !== undefined || wilds.get(wild.channelId) === wild) wild.claimedBy = undefined;
+    }
+    if (error) await interaction.reply(ephemeral(errorNotice(error)));
+  },
+});

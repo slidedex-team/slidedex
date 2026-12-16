@@ -1,6 +1,6 @@
 import { Events } from "discord.js";
 import { errorNotice } from "../../modules/ui/v2.js";
-import { chatTravel } from "../../modules/campaign/chatTravel.js";
+import { chatMessage } from "../../modules/chat/engine.js";
 import { defineEvent } from "./types.js";
 
 export function tokenize(input: string): string[] {
@@ -14,8 +14,8 @@ export default defineEvent({
     const { prefix } = client.container.config.discord;
 
     if (!message.content.toLowerCase().startsWith(prefix.toLowerCase())) {
-      // conversa comum: adianta a viagem de quem está viajando
-      void chatTravel(client.container, message).catch((error: unknown) => client.container.logger.warn("Falha ao adiantar a viagem pela conversa", error));
+      // conversa comum: move o jogo (viagem, ovos, amizade, sequência, semana, Hora do Rush e o selvagem do chat)
+      void chatMessage(client.container, message).catch((error: unknown) => client.container.logger.warn("Falha na conversa como motor", error));
       return;
     }
 

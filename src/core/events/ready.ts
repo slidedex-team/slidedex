@@ -2,6 +2,7 @@ import { Events } from "discord.js";
 import { defineEvent } from "./types.js";
 import { estimateOldPlayTimes } from "../../modules/campaign/playTime.js";
 import { resumeJourneys } from "../../modules/campaign/journeyService.js";
+import { startChatWeeks } from "../../modules/chat/engine.js";
 
 export default defineEvent({
   event: Events.ClientReady,
@@ -21,6 +22,8 @@ export default defineEvent({
       return 0;
     });
     if (journeys) logger.info(`${journeys} viagem(ns) retomada(s).`);
+    // o pódio da conversa de cada semana que acabou (de hora em hora)
+    startChatWeeks(client, client.container);
     // os app emojis deste bot: o manifesto passa a usar os ids dele (funciona em outro app depois do npm run emojis:setup)
     const appEmojis = await client.application?.emojis.fetch().catch((error: unknown) => {
       logger.warn("Não consegui buscar os app emojis", error);

@@ -3,6 +3,7 @@ import { defineCommand } from "../../core/commands/types.js";
 import { customId, defineButton } from "../../core/interactions/types.js";
 import type { Container } from "../../core/container.js";
 import { loadWorld } from "../../modules/campaign/world.js";
+import { weekKey } from "../../modules/chat/rules.js";
 import { RANKING_CATEGORIES, rankEntries, rankingCategory, rankingEmoji, type RankingEntry } from "../../modules/ranking/ranking.js";
 import { RANKING_LIST_ROWS, renderRanking, type RankingRow } from "../../modules/ranking-render/index.js";
 import { attachment, COLORS, componentEmoji, ephemeral, errorNotice, gallery, text, v2, type V2Payload } from "../../modules/ui/v2.js";
@@ -41,7 +42,9 @@ function button(userId: string, label: string, args: (string | number)[], disabl
 /** O ranking de uma categoria neste servidor; sem página, abre na página de quem pediu. */
 export async function rankingCard(container: Container, guild: Guild, userId: string, categoryId?: string, page?: number): Promise<V2Payload> {
   const category = rankingCategory(categoryId);
-  const stats = await container.trainers.rankingStats();
+  const week = await container.chat?.week(guild.id, weekKey(Date.now()));
+  const points = new Map((week ?? []).map((entry) => [entry.userId, entry.points]));
+  const stats = (await container.trainers.rankingStats()).map((entry) => ({ ...entry, chatWeek: points.get(entry.userId) ?? 0 }));
   const names = await guildNames(guild, stats.map((entry) => entry.userId));
   const ranked = rankEntries(category, stats.filter((entry) => names.has(entry.userId)));
   const rest = ranked.slice(PODIUM);
