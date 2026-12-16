@@ -74,6 +74,68 @@ export class TrainerRepository {
     if (!row) throw new Error(`Treinador ${userId} não existe`);
     return row.next - 1;
   }
+
+  /** Os números do ranking de todos os treinadores numa consulta só (o save da campanha é lido pelo SQLite, sem carregar o JSON). */
+  async rankingStats(): Promise<RankingStats[]> {
+    const rows = await this.db.all<Record<string, unknown>>(sql`
+      SELECT t.user_id AS userId, t.gender AS gender, t.money AS money, t.play_ms AS playMs,
+        (SELECT COUNT(*) FROM (SELECT p.species FROM pokedex p WHERE p.user_id = t.user_id AND p.caught = 1 UNION SELECT m.species FROM pokemon m WHERE m.owner_id = t.user_id AND m.is_egg = 0)) AS caught,
+        (SELECT COUNT(*) FROM (SELECT p.species FROM pokedex p WHERE p.user_id = t.user_id UNION SELECT m.species FROM pokemon m WHERE m.owner_id = t.user_id AND m.is_egg = 0)) AS seen,
+        (SELECT COUNT(*) FROM pokemon m WHERE m.owner_id = t.user_id AND m.shiny = 1 AND m.is_egg = 0) AS shinies,
+        (SELECT COUNT(*) FROM json_each(c.state, '$.flags') WHERE value IN ('FLAG_BADGE01_GET', 'FLAG_BADGE02_GET', 'FLAG_BADGE03_GET', 'FLAG_BADGE04_GET', 'FLAG_BADGE05_GET', 'FLAG_BADGE06_GET', 'FLAG_BADGE07_GET', 'FLAG_BADGE08_GET')) AS badges,
+        COALESCE(json_array_length(c.state, '$.hallOfFame'), 0) AS hallOfFame,
+        json_extract(c.state, '$.hallOfFame[0].playMs') AS firstHallOfFameMs,
+        json_extract(c.state, '$.hallOfFame[0].at') AS firstHallOfFameAt,
+        json_extract(c.state, '$.minigames.pokemonJump.bestScore') AS pokemonJump,
+        json_extract(c.state, '$.minigames.dodrio.bestScore') AS dodrio,
+        json_extract(c.state, '$.minigames.berryCrush') AS berryCrush
+      FROM trainers t LEFT JOIN campaigns c ON c.user_id = t.user_id`);
+    const num = (value: unknown) => (typeof value === "number" ? value : typeof value === "bigint" ? Number(value) : Number(value ?? 0) || 0);
+    return rows.map((row) => {
+      let crush = 0;
+      try {
+        const speeds = typeof row.berryCrush === "string" ? (JSON.parse(row.berryCrush) as unknown[]) : [];
+        crush = Math.max(0, ...speeds.map(num));
+      } catch {
+        crush = 0;
+      }
+      return {
+        userId: String(row.userId),
+        female: row.gender === "female",
+        money: num(row.money),
+        playMs: num(row.playMs),
+        caught: num(row.caught),
+        seen: num(row.seen),
+        shinies: num(row.shinies),
+        badges: num(row.badges),
+        hallOfFame: num(row.hallOfFame),
+        firstHallOfFameMs: row.firstHallOfFameMs == null ? null : num(row.firstHallOfFameMs),
+        firstHallOfFameAt: row.firstHallOfFameAt == null ? null : String(row.firstHallOfFameAt),
+        pokemonJump: num(row.pokemonJump),
+        dodrio: num(row.dodrio),
+        berryCrush: crush,
+      };
+    });
+  }
+}
+
+export interface RankingStats {
+  userId: string;
+  female: boolean;
+  money: number;
+  playMs: number;
+  caught: number;
+  seen: number;
+  shinies: number;
+  badges: number;
+  hallOfFame: number;
+  /** Tempo de jogo na primeira entrada no Hall of Fame (null em saves antigos sem esse dado). */
+  firstHallOfFameMs: number | null;
+  firstHallOfFameAt: string | null;
+  pokemonJump: number;
+  dodrio: number;
+  /** O melhor aperto por segundo do Berry Crush (Q24.8). */
+  berryCrush: number;
 }
 
 export interface TrainerProfile {

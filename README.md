@@ -102,6 +102,7 @@ O prefixo padrão é `.` e pode ser trocado em `DISCORD_BOT_PREFIX`. Os nomes en
 | `.cadastro` (`iniciar`, `start`) | Cria o treinador como no jogo: menino ou menina e o acerto do relógio. |
 | `.perfil [@usuário]` (`treinador`, `card`) | Cartão de treinador com ID, dinheiro, Pokédex, tempo de jogo, insígnias e estrelas. |
 | `.relogio` (`hora`, `clock`) | Mostra o relógio do jogo. |
+| `.ranking [categoria]` (`rank`, `top`) | Ranking dos treinadores do servidor em uma tela no estilo do FireRed: os três primeiros no palco do Hall of Fame, em pedestais de ouro, prata e bronze, a lista com as outras posições e uma faixa com a sua colocação. As categorias são Pokédex, Insígnias, Hall of Fame (quem virou Campeão com menos tempo de jogo), Shinies, Dinheiro, Tempo de jogo, Pokémon Jump, Dodrio Berry Picking e Berry Crush, e você troca de categoria e de página pelas setas ou pelo menu. |
 
 ### Pokémon
 
