@@ -930,6 +930,8 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
       if (state.session.boxes?.coins !== undefined) state.session.boxes.coins = Number(state.vars.SLIDEDEX_COINS);
       return "next";
     }
+    // warpspinenter: a Union Room entra girando, mas é um warp igual
+    case "warpspinenter":
     case "warp": {
       const map = args[0]!;
       if (map === "MAP_DYNAMIC") {
@@ -1478,10 +1480,20 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       // PLAYER_HAS_TWO_USABLE_MONS = 0, em gSpecialVar_Result (o script chama com special, sem specialvar)
       state.vars[resultVar ?? "VAR_RESULT"] = (await canBattleDouble(host)) ? 0 : 1;
       return "next";
+    case "IsWirelessAdapterConnected":
+      // o "adaptador" é o próprio Discord, por enquanto só na Union Room; o Direct Corner continua sendo o cabo (Trade Center e Colosseum)
+      result(/UnionRoom/.test(state.script?.stack[0]?.label ?? "") ? 1 : 0);
+      return "next";
+    case "SetCableClubWarp":
+      // SetCableClubWarp: a volta da sala de link é onde o jogador está agora (a porta atrás da atendente)
+      state.dynamicWarp = { map: state.map, x: state.player.x, y: state.player.y };
+      return "next";
+    case "RunUnionRoom":
+      // a Union Room do bot é o próprio mapa: os outros jogadores dela aparecem na tela e no menu
+      return "next";
     case "IsBadEggInParty":
     case "DoesPartyHaveEnigmaBerry":
     case "HasAtLeastOneBerry":
-    case "IsWirelessAdapterConnected":
     case "IsPlayerLeftOfVermilionSailor":
       result(state.map === "MAP_VERMILION_CITY" && state.player.x < 24 ? 1 : 0);
       return "next";
@@ -2073,7 +2085,8 @@ export function tableScript(host: { world: World; state: CampaignState }, label:
   for (const [kind, variable, expected, script] of host.world.scripts.scripts[label] ?? []) {
     if (kind !== "map_script_2" || !variable || !script) continue;
     const current = getVar(host.state, variable);
-    const wanted = /^\d+$/.test(expected ?? "") ? Number(expected) : expected;
+    // o valor pode ser uma constante (map_script_2 VAR_CABLE_CLUB_STATE, USING_UNION_ROOM, ...)
+    const wanted = /^\d+$/.test(expected ?? "") ? Number(expected) : (CONSTANTS[expected ?? ""] ?? host.world.scripts.constants?.[expected ?? ""] ?? expected);
     if (String(current) === String(wanted)) return script;
   }
   return undefined;

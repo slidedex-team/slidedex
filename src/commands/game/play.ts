@@ -16,7 +16,7 @@ import { arrive, finishCredits, finishHallOfFame, mapEntry, resumeScript, safari
 import { answerScript, hasFlag, SAFARI_FLAG, snapshot, startScript } from "../../modules/campaign/script.js";
 import { useVsSeeker, vsSeekerText } from "../../modules/campaign/vsSeeker.js";
 import { flyTo, useFieldAction } from "../../modules/campaign/field.js";
-import { buildScreen, fieldAbilities, fieldParty, VS_SEEKER_ITEM, VS_SEEKER_KEY, frameGroup, itemNameOf, openSession, saveFieldParty, PC_ITEM_MAX, PC_ITEM_SLOTS, pcItems, PREFIX, saveSession, visibleRoutes, withCampaignLock, type PcScreenName, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
+import { buildScreen, fieldAbilities, fieldParty, VS_SEEKER_ITEM, VS_SEEKER_KEY, frameGroup, itemNameOf, openSession, saveFieldParty, PC_ITEM_MAX, PC_ITEM_SLOTS, pcItems, PREFIX, saveSession, visibleRoutes, withCampaignLock, UNION_ROOM, unionRoomPlayers, type PcScreenName, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
 import { needsForget, relearnableMoves, teachTutorMove, tutorCheck } from "../../modules/campaign/tutor.js";
 import { mapLabel } from "../../modules/campaign/world.js";
 import { premierBallBonus } from "../../modules/shop/catalog.js";
@@ -39,6 +39,35 @@ const money = (value: number) => "₽" + value.toLocaleString("pt-BR");
 type Respond = (payload: V2Payload) => Promise<unknown>;
 
 /** A caminhada terminou: aplica a chegada (cena, porta, encontro). */
+/** Union Room: o convite de troca ou de batalha para o outro jogador da sala vai para o canal. */
+async function unionAction(session: Session, interaction: ComponentInteraction, action: string, [otherId, format]: string[]): Promise<void> {
+  const { container, state, userId } = session;
+  if (state.map !== UNION_ROOM || !otherId) return present(session, interaction);
+  const other = (await unionRoomPlayers(session)).find((player) => player.userId === otherId);
+  if (!other) return present(session, interaction, { notice: "⚠️ Esse treinador já saiu da Union Room." });
+  if (action === "utrade") {
+    const opened = await openTradeInvite(container, container.config.discord.prefix, { userId, name: session.playerName }, { userId: other.userId, name: other.name });
+    if ("error" in opened) return present(session, interaction, { notice: "⚠️ " + opened.error });
+    await present(session, interaction, { notice: "🔁 O convite de troca para **" + other.name + "** está no canal." });
+    await interaction.followUp(opened.payload).catch((error: unknown) => container.logger?.warn("Convite de troca da Union Room falhou", error));
+    return;
+  }
+  const created = await createLobby(container, {
+    guildId: interaction.guildId ?? "",
+    channelId: interaction.channelId,
+    versionGroup: "firered-leafgreen",
+    players: [{ userId, name: session.playerName }, { userId: other.userId, name: other.name }],
+    format: format === "double" ? "double" : "single",
+  });
+  if ("error" in created) return present(session, interaction, { notice: "⚠️ " + created.error });
+  await present(session, interaction, { notice: "⚔️ A sala da batalha com **" + other.name + "** está no canal." });
+  const sent = await interaction.followUp({ ...lobbyCard(container, created.row), allowedMentions: { users: [other.userId] } }).catch((error: unknown) => {
+    container.logger?.warn("Sala de batalha da Union Room falhou", error);
+    return undefined;
+  });
+  if (sent) await container.teamBattles.save({ ...created.row, messageId: sent.id });
+}
+
 /**
  * TryBattleLinkup: o Colosseum abre a sala da batalha no canal com o adversário escolhido (na multi, o parceiro e
  * depois os 2 adversários). Quando todos confirmam, a batalha começa lá; o script termina na porta, como na troca.
@@ -415,6 +444,12 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         await interaction.followUp(opened.payload).catch((error: unknown) => container.logger?.warn("Convite de troca do Cable Club falhou", error));
         return;
       }
+      case "union":
+        if (!interaction.isStringSelectMenu() || state.map !== UNION_ROOM) return present(session, interaction);
+        return present(session, interaction, { union: interaction.values[0] });
+      case "utrade":
+      case "ubattle":
+        return unionAction(session, interaction, action, rest);
       case "linkcancel": {
         // B: cancela a conexão (LINKUP_FAILED) e a atendente se despede
         if (state.script?.pause?.kind !== "link") return present(session, interaction);

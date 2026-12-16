@@ -16,8 +16,9 @@ export async function campaignMaps(source: DecompSource): Promise<string[]> {
   const groups = JSON.parse(await source.read("data/maps/map_groups.json")) as Record<string, string[]> & { group_order: string[] };
   const names: string[] = [];
   for (const group of groups.group_order) {
-    if (group === "gMapGroup_Link") continue;
     for (const name of groups[group] ?? []) {
+      // salas de link: só a Union Room é um mapa de verdade no bot (Trade Center e Colosseum acontecem no canal)
+      if (group === "gMapGroup_Link" && name !== "UnionRoom") continue;
       // SaffronCity_Connection: a Saffron murada que as rotas 5 a 8 mostram na divisa (só cenário)
       if (/Unused|SaffronCity_Connection/.test(name)) continue;
       const json = JSON.parse(await source.read("data/maps/" + name + "/map.json")) as { region_map_section?: string };

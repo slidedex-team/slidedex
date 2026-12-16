@@ -718,6 +718,8 @@ export interface ScreenOptions {
   party?: number;
   /** Move Deleter: o golpe em que o cursor está no resumo. */
   move?: number;
+  /** Union Room: o outro jogador escolhido (o menu de trocar e batalhar com ele). */
+  union?: string;
 }
 
 type ChoicePause = Extract<ScriptPause, { kind: "choice" }>;
@@ -891,6 +893,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
     return v2(card, files);
   }
   mapControls(session, card, routes);
+  if (state.map === UNION_ROOM) await unionControls(session, card, options.union);
   const surfer = state.surfing ? session.host.abilities?.moves.surf : undefined;
   // DrawSafariZoneStatsWindow: passos que faltam e Safari Balls
   const safari = hasFlag(state, SAFARI_FLAG) ? " · 🎯 Safari Balls: " + Number(state.vars.SLIDEDEX_SAFARI_BALLS ?? 0) + " · 👣 " + Number(state.vars.SLIDEDEX_SAFARI_STEPS ?? 0) + "/600 passos" : "";
@@ -952,6 +955,53 @@ function mapControls(session: Session, card: ContainerBuilder, routes: Route[], 
       ),
     );
   }
+}
+
+export const UNION_ROOM = "MAP_UNION_ROOM";
+
+/** Os outros jogadores na Union Room que são deste servidor (os de fora não aparecem no menu, como no mapa). */
+export async function unionRoomPlayers(session: Session): Promise<{ userId: string; name: string }[]> {
+  const rows = await session.container.campaigns.onMap(UNION_ROOM).catch(() => []);
+  const found: { userId: string; name: string }[] = [];
+  for (const row of rows) {
+    if (row.userId === session.userId || row.state.map !== UNION_ROOM) continue;
+    const name = await memberName(session.guild, row.userId);
+    if (name) found.push({ userId: row.userId, name });
+  }
+  return found;
+}
+
+/** Union Room: falar com outro jogador da sala abre o que dá para fazer com ele (no GBA: Trocar, Batalhar, Cartão). */
+async function unionControls(session: Session, card: ContainerBuilder, chosen: string | undefined): Promise<void> {
+  const { userId } = session;
+  const players = await unionRoomPlayers(session);
+  const other = chosen ? players.find((player) => player.userId === chosen) : undefined;
+  card.addSeparatorComponents(separator());
+  if (other) {
+    card.addTextDisplayComponents(text("💬 O que você quer fazer com **" + other.name + "**? O convite aparece no canal para ele aceitar."));
+    card.addActionRowComponents(
+      row(
+        button(userId, "Trocar", ["utrade", other.userId], ButtonStyle.Primary, "🔁"),
+        button(userId, "Batalha Simples", ["ubattle", other.userId, "single"], ButtonStyle.Danger, "⚔️"),
+        button(userId, "Batalha Dupla", ["ubattle", other.userId, "double"], ButtonStyle.Danger, "⚔️"),
+        button(userId, "Voltar", ["stay"]),
+      ),
+    );
+    return;
+  }
+  if (!players.length) {
+    card.addTextDisplayComponents(text("-# 📡 Ninguém mais do servidor está na Union Room agora. Quem entrar pelo 2º andar de um Centro Pokémon aparece aqui."));
+    return;
+  }
+  card.addTextDisplayComponents(text("📡 **Union Room:** " + players.length + (players.length === 1 ? " treinador na sala." : " treinadores na sala.")));
+  card.addActionRowComponents(
+    row(
+      new StringSelectMenuBuilder()
+        .setCustomId(customId(PREFIX, userId, "union"))
+        .setPlaceholder("Falar com um treinador da sala…")
+        .addOptions(players.slice(0, 25).map((player) => ({ label: player.name.slice(0, 100), value: player.userId, emoji: { name: "🧑" } }))),
+    ),
+  );
 }
 
 /** Fichas no Coin Case (SLIDEDEX_COINS). */

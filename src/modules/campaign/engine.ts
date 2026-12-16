@@ -121,6 +121,9 @@ export const mapEntry: MapEntry = {
     if (transition) await runSilently(host, transition, mapEntry);
     const load = mapScript(world, map, "MAP_SCRIPT_ON_LOAD");
     if (load) await runSilently(host, load, mapEntry);
+    // UnionRoom_OnResume: esconde as 8 vagas de jogador do GBA (os jogadores do bot são desenhados à parte)
+    const resume = map.id === "MAP_UNION_ROOM" ? mapScript(world, map, "MAP_SCRIPT_ON_RESUME") : undefined;
+    if (resume) await runSilently(host, resume, mapEntry);
     const onWarp = tableScript(host, mapScript(world, map, "MAP_SCRIPT_ON_WARP_INTO_MAP_TABLE"));
     if (onWarp) await runSilently(host, onWarp, mapEntry);
   },
@@ -655,7 +658,8 @@ export function destinations(host: Walker & { rivalName: string }): Destination[
   const scripted = new Map<string, Destination>();
   for (const object of objects) {
     const template = map.objects.find((entry) => entry.id === object.id);
-    if (!template || template.script === "0x0") continue;
+    // a atendente de dentro da Union Room só serve ao RunUnionRoom do GBA; aqui a saída é a porta
+    if (!template || template.script === "0x0" || template.script === "UnionRoom_EventScript_Attendant") continue;
     const same = scripted.get(template.script);
     const goals: Goal[] = same?.goals ?? [];
     for (const facing of FACINGS) {
@@ -719,6 +723,10 @@ export function destinations(host: Walker & { rivalName: string }): Destination[
   for (const [key, goals] of warpGroups) {
     if (key.startsWith("MAP_DYNAMIC#")) {
       const floor = state.dynamicWarp?.map;
+      if (map.id === "MAP_UNION_ROOM") {
+        result.push({ key: "w:" + key, label: "Sair da Union Room", emoji: "🚪", goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(floor && world.maps[floor] ? {} : { soon: true }) });
+        continue;
+      }
       result.push({ key: "w:" + key, label: floor ? "Sair do elevador para " + mapLabel(floor) : "Sair do elevador", emoji: "🛗", goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(floor && world.maps[floor] ? {} : { soon: true }) });
       continue;
     }

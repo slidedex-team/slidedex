@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { mapEntry, settle } from "./engine.js";
-import { answerScript, startScript, type ScriptHost } from "./script.js";
+import { arrive, destinations, mapEntry, settle } from "./engine.js";
+import { answerScript, sceneObjects, startScript, type ScriptHost } from "./script.js";
 import { newGame } from "./state.js";
 import { loadWorld } from "./world.js";
 import { linkStep } from "./service.js";
@@ -121,4 +121,41 @@ test("Cable Club: depois da Pokédex, a Teala mostra o andar na primeira visita"
   while (player.state.script) await answerScript(player, 0, mapEntry);
   assert.match(texts(player), /Teala/);
   assert.equal(player.state.vars.VAR_MAP_SCENE_POKEMON_CENTER_TEALA, 2);
+});
+
+test("Union Room: a atendente leva para a sala, as vagas do GBA ficam vazias e a saída volta para o 2º andar", async () => {
+  const player = host();
+  player.state.flags.push("FLAG_SYS_POKEDEX_GET");
+  player.state.vars.VAR_MAP_SCENE_POKEMON_CENTER_TEALA = 2;
+  await mapEntry.enterMap(player, "MAP_VIRIDIAN_CITY_POKEMON_CENTER_2F", 6, 3, "up");
+  await settle(player);
+  player.state.frames = [];
+  await startScript(player, "Common_EventScript_UnionRoomAttendant", mapEntry);
+  const ask = player.state.script?.pause;
+  assert.deepEqual(ask?.kind === "choice" && ask.options, ["Sim", "Não", "Informações"]);
+  while (player.state.script) await answerScript(player, 0, mapEntry);
+  await settle(player);
+  assert.equal(player.state.map, "MAP_UNION_ROOM");
+  assert.deepEqual([player.state.player.x, player.state.player.y], [7, 11]);
+  assert.equal(player.state.dynamicWarp?.map, "MAP_VIRIDIAN_CITY_POKEMON_CENTER_2F");
+  assert.deepEqual(sceneObjects(world, player.state).map((object) => object.gfx), ["OBJ_EVENT_GFX_UNION_ROOM_RECEPTIONIST"]);
+  const exit = destinations(player).find((destination) => destination.label === "Sair da Union Room");
+  assert.ok(exit && !exit.soon);
+  await arrive(player, exit.goals[0]!.arrival);
+  await settle(player);
+  while (player.state.script) await answerScript(player, 0, mapEntry);
+  assert.equal(player.state.map, "MAP_VIRIDIAN_CITY_POKEMON_CENTER_2F");
+  assert.equal(player.state.vars.VAR_CABLE_CLUB_STATE, 0);
+  assert.deepEqual([player.state.player.x, player.state.player.y], [5, 2]);
+});
+
+test("Union Room: com um Pokémon só a atendente não deixa entrar", async () => {
+  const alone = host(1);
+  alone.state.flags.push("FLAG_SYS_POKEDEX_GET");
+  alone.state.vars.VAR_MAP_SCENE_POKEMON_CENTER_TEALA = 2;
+  await mapEntry.enterMap(alone, "MAP_VIRIDIAN_CITY_POKEMON_CENTER_2F", 6, 3, "up");
+  await settle(alone);
+  await startScript(alone, "Common_EventScript_UnionRoomAttendant", mapEntry);
+  for (let i = 0; i < 6 && alone.state.script; i++) await answerScript(alone, 0, mapEntry);
+  assert.equal(alone.state.map, "MAP_VIRIDIAN_CITY_POKEMON_CENTER_2F");
 });
