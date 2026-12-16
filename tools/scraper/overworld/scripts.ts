@@ -137,6 +137,8 @@ export async function compileCampaignScripts(source: DecompSource, mapNames: str
   parseScriptFile(events, all);
   const includes = [...events.matchAll(/\.include "(data\/(?:scripts|text)\/[^"]+)"/g)].map((match) => match[1]!);
   for (const file of new Set(includes)) parseScriptFile(await source.read(file), all);
+  // data/text/braille.inc: as mensagens em braille (braillemessage) do Dotted Hole, de Ruin Valley e das câmaras de Tanoby
+  for (const match of (await source.read("data/text/braille.inc")).matchAll(/^(\w+)::\s*\.braille "([^"]*)"/gm)) all.texts[match[1]!] = match[2]!.replace(/\$$/, "");
   for (const name of mapNames) {
     parseScriptFile(await source.read("data/maps/" + name + "/scripts.inc"), all);
     // mapas sem fala nenhuma (MtMoon_B1F) não têm text.inc

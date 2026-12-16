@@ -84,6 +84,8 @@ export type ScriptPause =
       after?: string;
       /** ttower_dobattle: a equipe vem do andar da Trainer Tower e o script recebe o resultado em VAR_RESULT. */
       tower?: boolean;
+      /** StartSpecialBattle (VAR_0x8004 = 2): o treinador do e-Reader de Seven Island, 3 contra 3. */
+      ereader?: boolean;
     }
   | { kind: "mart"; items: string[] }
   /** TryBecomeLinkLeader / TryJoinLinkGroup nos minijogos sem fio: o jogador chama os outros treinadores do servidor. */
@@ -107,8 +109,11 @@ export type ScriptPause =
   | { kind: "pc"; /** PC do quarto: abre direto o PC do jogador. */ where?: "center" | "bedroom" }
   /** Tutor de golpes (ChooseMonForMoveTutor): escolhe o Pokémon e, se ele já sabe 4 golpes, qual esquecer. */
   | { kind: "tutor"; move: string; pokemonId?: number }
-  /** Escolher um Pokémon da equipe (VAR_0x8004 = posição, PARTY_SIZE = desistiu). */
-  | { kind: "party"; purpose: "daycare" | "choose" | "relearn" }
+  /**
+   * Escolher um Pokémon da equipe (VAR_0x8004 = posição, PARTY_SIZE = desistiu).
+   * half: ChooseHalfPartyForBattle, os 3 que lutam com o treinador do e-Reader (VAR_RESULT = 0 se desistiu).
+   */
+  | { kind: "party"; purpose: "daycare" | "choose" | "relearn" | "half" }
   /** TeachMoveRelearnerMove: a lista dos golpes de nível que ele já passou; com 4 golpes, qual esquecer (move escolhido). */
   | { kind: "relearn"; pokemonId: number; move?: string }
   /** SelectMoveDeleterMove: o resumo na página de golpes para escolher qual esquecer (VAR_0x8005, MAX_MON_MOVES = desistiu). */

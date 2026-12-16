@@ -6,6 +6,8 @@ import type { SpriteVersionGroup } from "../../domain/games.js";
 import type { PokemonInstance } from "../../domain/pokemon/types.js";
 import { cryptoRng, lcgRng } from "../../domain/pokemon/rng.js";
 import { createPokemon, movePp, withPersonality } from "../../domain/pokemon/create.js";
+import { maxPp } from "../trainers/TrainerService.js";
+import type { VisitingTrainer } from "../campaign/script.js";
 import type { TowerBattle, TowerMon } from "../campaign/trainerTower.js";
 import {
   createTrainerParty,
@@ -400,6 +402,48 @@ export async function startTowerBattle(
   const meta: NpcMeta = { trainerId: "TRAINER_TOWER", versionGroup: "firered-leafgreen", name: title, pic: tower.trainer.pic, background, startBag: bag, intro: true, playerName: input.playerName, introEvents: result.events as FieldEvent[], tower: { playerWon: tower.playerWon, playerLost: tower.playerLost } };
   const log = battleLines(container, result.events as FieldEvent[], npcTextContext(result.view, meta));
   const row: BattleRow = { userId: input.userId, guildId: input.guildId, channelId: input.channelId, messageId: null, partyIds: owned.map((member) => member.id), state: serializeNpc(battle, meta), log, updatedAt: new Date() };
+  await container.battles.save(row);
+  return { row };
+}
+
+/**
+ * StartSpecialBattle (VAR_0x8004 = 2): o treinador do e-Reader de Seven Island. Ele traz os 3 primeiros Pokémon da
+ * equipe (CreateBattleTowerMon: cheios de PS e PP, sem status) e o jogador luta com os 3 que escolheu; nada de EXP,
+ * dinheiro nem item gasto, como na Trainer Tower.
+ */
+export async function startEReaderBattle(
+  container: Container,
+  input: { userId: string; playerName: string; guildId: string; channelId: string; visitor: VisitingTrainer; partyIds: number[]; seed?: number },
+): Promise<{ error: string } | { row: BattleRow }> {
+  const { visitor } = input;
+  const party = await container.game.party(input.userId);
+  const chosen = input.partyIds.map((id) => party.find((owned) => owned.id === id && !owned.data.isEgg)).filter((owned) => owned !== undefined);
+  if (!chosen.length) return { error: "Escolha os Pokémon da batalha de novo." };
+  const foes = (await container.game.party(visitor.userId)).filter((owned) => !owned.data.isEgg).slice(0, 3);
+  if (!foes.length) return { error: visitor.name + " não está mais com a equipe aqui." };
+  const player = (await container.trainers.find(input.userId))!;
+  const bag = await container.bag.get(input.userId);
+  const foeParty = foes.map((owned) => ({
+    ...owned.data,
+    hp: null,
+    status: null,
+    moves: owned.data.moves.map((slot) => ({ ...slot, pp: maxPp(container.gameData, slot.move, slot.ppUps ?? 0) })),
+  }));
+  const rng = input.seed === undefined ? undefined : lcgRng(input.seed);
+  const background = "link";
+  const { battle, result } = NpcBattle.create(container.gameData, {
+    format: "single",
+    player: { id: input.userId, name: input.playerName, party: chosen.map((owned) => owned.data), bag, otId: container.game.otId(player), ...(container.campaigns ? { badges: await container.campaigns.badges(input.userId) } : {}) },
+    trainer: { id: "EREADER", name: visitor.name, party: foeParty, aiFlags: ["AI_SCRIPT_CHECK_BAD_MOVE", "AI_SCRIPT_TRY_TO_FAINT", "AI_SCRIPT_CHECK_VIABILITY"], items: [] },
+    versionGroup: "firered-leafgreen",
+    environment: environmentFor(background),
+    prizeMoney: 0,
+    trainerTower: true,
+    ...(rng ? { seed: rng.state } : {}),
+  });
+  const meta: NpcMeta = { trainerId: "EREADER", versionGroup: "firered-leafgreen", name: visitor.name, pic: visitor.female ? "leaf" : "red", background, startBag: bag, intro: true, playerName: input.playerName, introEvents: result.events as FieldEvent[], tower: { playerWon: [visitor.won.replace(/\\n/g, " ")], playerLost: [visitor.lost.replace(/\\n/g, " ")] } };
+  const log = battleLines(container, result.events as FieldEvent[], npcTextContext(result.view, meta));
+  const row: BattleRow = { userId: input.userId, guildId: input.guildId, channelId: input.channelId, messageId: null, partyIds: chosen.map((owned) => owned.id), state: serializeNpc(battle, meta), log, updatedAt: new Date() };
   await container.battles.save(row);
   return { row };
 }

@@ -13974,5 +13974,161 @@
   "CableClub_Text_UnionRoomAdapterNotConnected": {
     "en": "This is the POKéMON WIRELESS CLUB\\nUNION ROOM.\\pUnfortunately, your Wireless\\nAdapter is not connected properly.\\pPlease do come again.",
     "pt": "Esta é a Union Room do\\nPokémon Wireless Club.\\pInfelizmente, o seu Adaptador\\nWireless não está bem conectado.\\pVolte outra hora."
+  },
+  "Braille_Text_Up": {
+    "en": "UP",
+    "pt": "CIMA"
+  },
+  "Braille_Text_Down": {
+    "en": "DOWN",
+    "pt": "BAIXO"
+  },
+  "Braille_Text_Right": {
+    "en": "RIGHT",
+    "pt": "DIREITA"
+  },
+  "Braille_Text_Left": {
+    "en": "LEFT",
+    "pt": "ESQUERDA"
+  },
+  "Braille_Text_Cut": {
+    "en": "CUT",
+    "pt": "CUT"
+  },
+  "Braille_Text_ABC": {
+    "en": "ABC",
+    "pt": "ABC"
+  },
+  "Braille_Text_GHI": {
+    "en": "GHI",
+    "pt": "GHI"
+  },
+  "Braille_Text_MNO": {
+    "en": "MNO",
+    "pt": "MNO"
+  },
+  "Braille_Text_TUV": {
+    "en": "TUV",
+    "pt": "TUV"
+  },
+  "Braille_Text_DEF": {
+    "en": "DEF",
+    "pt": "DEF"
+  },
+  "Braille_Text_JKL": {
+    "en": "JKL",
+    "pt": "JKL"
+  },
+  "Braille_Text_PQRS": {
+    "en": "PQRS",
+    "pt": "PQRS"
+  },
+  "Braille_Text_WXYZ": {
+    "en": "WXYZ",
+    "pt": "WXYZ"
+  },
+  "Braille_Text_Period": {
+    "en": ".",
+    "pt": "."
+  },
+  "Braille_Text_Comma": {
+    "en": ",",
+    "pt": ","
+  },
+  "Braille_Text_Everything": {
+    "en": "EVERYTHING",
+    "pt": "TUDO"
+  },
+  "Braille_Text_HasMeaning1": {
+    "en": "HAS MEANING",
+    "pt": "TEM SENTIDO."
+  },
+  "Braille_Text_Existence": {
+    "en": "EXISTENCE",
+    "pt": "A EXISTÊNCIA"
+  },
+  "Braille_Text_HasMeaning2": {
+    "en": "HAS MEANING",
+    "pt": "TEM SENTIDO."
+  },
+  "Braille_Text_BeingAlive": {
+    "en": "BEING ALIVE",
+    "pt": "ESTAR VIVO"
+  },
+  "Braille_Text_HasMeaning3": {
+    "en": "HAS MEANING",
+    "pt": "TEM SENTIDO."
+  },
+  "Braille_Text_HaveDreams": {
+    "en": "HAVE DREAMS",
+    "pt": "TENHA SONHOS."
+  },
+  "Braille_Text_UsePower": {
+    "en": "USE POWER.",
+    "pt": "USE O PODER."
+  },
+  "Braille_Text_LetTheTwo": {
+    "en": "LET THE TWO",
+    "pt": "QUE AS DUAS"
+  },
+  "Braille_Text_Glittering": {
+    "en": "GLITTERING",
+    "pt": "PEDRAS"
+  },
+  "Braille_Text_Stones": {
+    "en": "STONES",
+    "pt": "BRILHANTES,"
+  },
+  "Braille_Text_OneInRed": {
+    "en": "ONE IN RED",
+    "pt": "UMA VERMELHA,"
+  },
+  "Braille_Text_OneInBlue": {
+    "en": "ONE IN BLUE",
+    "pt": "UMA AZUL,"
+  },
+  "Braille_Text_ConnectThe": {
+    "en": "CONNECT THE",
+    "pt": "LIGUEM O"
+  },
+  "Braille_Text_Past": {
+    "en": "PAST.",
+    "pt": "PASSADO."
+  },
+  "Braille_Text_TwoFriends": {
+    "en": "TWO FRIENDS",
+    "pt": "DOIS AMIGOS"
+  },
+  "Braille_Text_Sharing": {
+    "en": "SHARING",
+    "pt": "DIVIDINDO"
+  },
+  "Braille_Text_PowerOpen": {
+    "en": "POWER OPEN",
+    "pt": "O PODER ABREM"
+  },
+  "Braille_Text_AWindowTo": {
+    "en": "A WINDOW TO",
+    "pt": "UMA JANELA PARA"
+  },
+  "Braille_Text_ANewWorld": {
+    "en": "A NEW WORLD",
+    "pt": "UM NOVO MUNDO"
+  },
+  "Braille_Text_ThatGlows": {
+    "en": "THAT GLOWS.",
+    "pt": "QUE BRILHA."
+  },
+  "Braille_Text_TheNext": {
+    "en": "THE NEXT",
+    "pt": "O PRÓXIMO"
+  },
+  "Braille_Text_WorldWaits": {
+    "en": "WORLD WAITS",
+    "pt": "MUNDO ESPERA"
+  },
+  "Braille_Text_ForYou": {
+    "en": "FOR YOU.",
+    "pt": "POR VOCÊ."
   }
 }

@@ -6,7 +6,7 @@ import { busyOf } from "../../core/interactions/busy.js";
 import { createPokemon, wildHeldItem } from "../../domain/pokemon/create.js";
 import { roamerAfterBattle } from "../../modules/campaign/roamer.js";
 import { battleCard, cardOptions, currentBattleView, expireIfIdle, scheduleStillSwap, startBattle } from "../../modules/battle/BattleService.js";
-import { startNpcBattle, startTowerBattle, trainerCatalog } from "../../modules/battle/npcBattle.js";
+import { startEReaderBattle, startNpcBattle, startTowerBattle, trainerCatalog } from "../../modules/battle/npcBattle.js";
 import { openTradeInvite } from "../trade/trade.js";
 import { openMinigameRoom } from "./minigame.js";
 import { TITLES as MINIGAME_TITLES } from "../../modules/minigames/info.js";
@@ -15,7 +15,7 @@ import type { ScriptPause } from "../../modules/campaign/state.js";
 import type { UserSelectMenuInteraction } from "discord.js";
 import { towerBattle } from "../../modules/campaign/trainerTower.js";
 import { arrive, finishCredits, finishHallOfFame, mapEntry, resumeScript, safariOutOfBallsMidBattle, settle, travelMs, walk, whiteOut } from "../../modules/campaign/engine.js";
-import { answerScript, hasFlag, profileOf, SAFARI_FLAG, snapshot, startScript, submitEasyChat } from "../../modules/campaign/script.js";
+import { answerScript, halfPartyOf, hasFlag, profileOf, SAFARI_FLAG, snapshot, startScript, submitEasyChat, visitingTrainerOf } from "../../modules/campaign/script.js";
 import { useVsSeeker, vsSeekerText } from "../../modules/campaign/vsSeeker.js";
 import { flyTo, useFieldAction } from "../../modules/campaign/field.js";
 import { buildScreen, fieldAbilities, fieldParty, VS_SEEKER_ITEM, VS_SEEKER_KEY, frameGroup, itemNameOf, openSession, saveFieldParty, PC_ITEM_MAX, PC_ITEM_SLOTS, pcItems, PREFIX, saveSession, visibleRoutes, withCampaignLock, UNION_ROOM, unionRoomPlayers, type PcScreenName, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
@@ -160,6 +160,7 @@ async function startTrainer(session: Session, interaction: { channelId: string; 
   const { container, userId, state } = session;
   const pause = state.script?.pause;
   if (pause?.kind !== "battle") return undefined;
+  if (pause.ereader) return startEReader(session, interaction, respond);
   if (pause.tower) return startTower(session, interaction, respond);
   const cat = await trainerCatalog();
   const trainer = cat.trainer("firered-leafgreen", pause.trainer);
@@ -171,6 +172,30 @@ async function startTrainer(session: Session, interaction: { channelId: string; 
   const started = await startNpcBattle(container, { userId, playerName: session.playerName, guildId: interaction.guildId ?? "", channelId: interaction.channelId, versionGroup: "firered-leafgreen", trainer, early: pause.early, ...seedOf(session) });
   if ("error" in started) return started.error;
   state.battle = { kind: "trainer", early: pause.early };
+  state.battleResult = undefined;
+  await saveSession(session);
+  const { view, npc } = currentBattleView(container, started.row);
+  const payload = await battleCard(container, userId, view, started.row.log, await cardOptions(container, userId, started.row.state, view, npc));
+  const sent = (await respond(payload)) as { id?: string } | undefined;
+  await container.battles.save({ ...started.row, messageId: sent?.id ?? null });
+  scheduleStillSwap(userId, payload, (still) => respond(still));
+  return undefined;
+}
+
+/** StartSpecialBattle: o treinador do e-Reader de Seven Island contra os 3 que o jogador escolheu. */
+async function startEReader(session: Session, interaction: { channelId: string; guildId: string | null }, respond: Respond): Promise<string | undefined> {
+  const { container, userId, state } = session;
+  const visitor = visitingTrainerOf(state);
+  const started = visitor
+    ? await startEReaderBattle(container, { userId, playerName: session.playerName, guildId: interaction.guildId ?? "", channelId: interaction.channelId, visitor, partyIds: halfPartyOf(state), ...seedOf(session) })
+    : { error: "O treinador visitante já foi embora." };
+  if ("error" in started) {
+    // sem batalha: conta como empate e o script segue (a velha comenta e o jogador sobe)
+    state.vars.SLIDEDEX_BATTLE_OUTCOME = 3;
+    await resumeScript(session.host);
+    return started.error;
+  }
+  state.battle = { kind: "trainer", early: false };
   state.battleResult = undefined;
   await saveSession(session);
   const { view, npc } = currentBattleView(container, started.row);
@@ -605,6 +630,18 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         const picked = interaction.isStringSelectMenu() ? Number(interaction.values[0]) : Number(rest[0]);
         const moves = (await container.pokemon.findById(pause.pokemonId))?.data.moves.length ?? 0;
         state.vars.VAR_0x8005 = Number.isInteger(picked) && picked >= 0 && picked < moves ? picked : 4;
+        state.frames = [];
+        await resumeScript(session.host);
+        return present(session, interaction);
+      }
+      case "half": {
+        // ChooseHalfPartyForBattle: os 3 escolhidos (na ordem do menu) ou desistiu (VAR_RESULT = 0)
+        const pause = state.script?.pause;
+        if (pause?.kind !== "party" || pause.purpose !== "half") return present(session, interaction);
+        const party = await container.game.party(session.userId);
+        const ids = interaction.isStringSelectMenu() ? interaction.values.map(Number).filter((id) => party.some((owned) => owned.id === id && !owned.data.isEgg)) : [];
+        if (ids.length) state.strVars.SLIDEDEX_HALF_PARTY = ids.join(",");
+        state.vars.VAR_RESULT = ids.length ? 1 : 0;
         state.frames = [];
         await resumeScript(session.host);
         return present(session, interaction);

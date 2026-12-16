@@ -622,3 +622,60 @@ test("Atividade: a insígnia nova e o Hall of Fame avisam o canal uma vez só", 
   }
   assert.deepEqual(events, [{ kind: "badge", badge: 1 }]);
 });
+
+test("Seven Island: o treinador do e-Reader é outro jogador; o jogador escolhe 3 Pokémon, desce para a sala e luta, e ouve a despedida", async () => {
+  const { host } = serviceHost([{ id: 1, dex: 4, level: 50, name: "Charmander" }]);
+  const visitor = { userId: "2", name: "misty", female: true, greeting: "Vamos lá amiga", won: "Você venceu!", lost: "Eu venci!" };
+  host.visitingTrainer = async () => visitor;
+  await mapEntry.enterMap(host, "MAP_SEVEN_ISLAND_HOUSE_ROOM1", 4, 6, "up");
+  await settle(host);
+  assert.equal(host.state.vars.VAR_TEMP_1, 1, "com visitante a velha sai da frente da porta");
+  host.state.vars.VAR_FACING = 2;
+  await startScript(host, "SevenIsland_House_Room1_EventScript_OldWoman", mapEntry);
+  const step = async () => {
+    for (let guard = 0; guard < 30 && host.state.script; guard++) {
+      const pause = pauseOf(host);
+      if (pause) return pause;
+      await resumeScript(host);
+    }
+    return pauseOf(host);
+  };
+  assert.match(host.state.frames.map((frame) => frame.text).join(" "), /misty/);
+  assert.equal((await step())?.kind, "yesno");
+  await answerScript(host, 1, mapEntry);
+  assert.deepEqual(await step(), { kind: "party", purpose: "half" });
+  host.state.strVars.SLIDEDEX_HALF_PARTY = "1";
+  await answerScript(host, 1, mapEntry);
+  assert.equal((await step())?.kind, "yesno", "quer salvar antes?");
+  await answerScript(host, 1, mapEntry);
+  for (let guard = 0; guard < 10 && pauseOf(host)?.kind !== "battle"; guard++) {
+    const pause = await step();
+    if (pause?.kind === "yesno") await answerScript(host, 1, mapEntry);
+    else if (!host.state.script) await settle(host);
+  }
+  assert.equal(host.state.map, "MAP_SEVEN_ISLAND_HOUSE_ROOM2");
+  assert.equal(host.state.vars.VAR_OBJ_GFX_ID_0, "OBJ_EVENT_GFX_GREEN_NORMAL");
+  assert.deepEqual(pauseOf(host), { kind: "battle", trainer: "EREADER", early: false, tower: true, ereader: true });
+  assert.match(host.state.frames.map((frame) => frame.text).join(" "), /Vamos lá amiga/);
+  host.state.vars.SLIDEDEX_BATTLE_OUTCOME = 1;
+  host.state.frames = [];
+  await resumeScript(host);
+  assert.match(host.state.frames.map((frame) => frame.text).join(" "), /Você venceu!/);
+});
+
+test("Braille: o poema da Sapphire Room vira uma fala só e as direções do Dotted Hole aparecem em português", async () => {
+  const { host } = serviceHost([]);
+  await mapEntry.enterMap(host, "MAP_SIX_ISLAND_DOTTED_HOLE_SAPPHIRE_ROOM", 6, 9, "up");
+  await settle(host);
+  host.state.frames = [];
+  await startScript(host, "SixIsland_DottedHole_SapphireRoom_EventScript_BrailleMessage", mapEntry);
+  const poem = host.state.frames.map((frame) => frame.text);
+  assert.equal(poem.length, 1);
+  assert.match(poem[0]!, /^Os pontinhos em braille dizem:\n“QUE AS DUAS PEDRAS BRILHANTES, UMA VERMELHA, UMA AZUL, LIGUEM O PASSADO\. .* POR VOCÊ\.”$/);
+  host.state.frames = [];
+  await mapEntry.enterMap(host, "MAP_SIX_ISLAND_DOTTED_HOLE_B1F", 5, 5, "up");
+  await settle(host);
+  host.state.frames = [];
+  await startScript(host, "SixIsland_DottedHole_B1F_EventScript_BrailleUp", mapEntry);
+  assert.match(host.state.frames.map((frame) => frame.text).join(" "), /“CIMA”/);
+});

@@ -12,6 +12,37 @@ import { POKEMON_JUMP_SPECIES } from "../minigames/pokemonJump.js";
 import { pressingSpeedText } from "../minigames/berryCrush.js";
 
 /** O que o interpretador precisa do resto do bot (mochila, equipe, nomes). */
+/**
+ * O cartão do e-Reader (BattleTowerEReaderTrainer): nome, sexo, a fala de abertura e as de despedida.
+ * Os 3 Pokémon vêm da equipe do jogador na hora da batalha.
+ */
+export interface VisitingTrainer {
+  userId: string;
+  name: string;
+  female: boolean;
+  greeting: string;
+  /** farewellPlayerWon: o que ele diz quando o jogador vence. */
+  won: string;
+  /** farewellPlayerLost: o que ele diz quando o jogador perde. */
+  lost: string;
+}
+
+/** O treinador do e-Reader guardado pelo ValidateEReaderTrainer. */
+export function visitingTrainerOf(state: CampaignState): VisitingTrainer | undefined {
+  const raw = state.strVars.SLIDEDEX_EREADER;
+  if (!raw) return undefined;
+  try {
+    return JSON.parse(raw) as VisitingTrainer;
+  } catch {
+    return undefined;
+  }
+}
+
+/** ChooseHalfPartyForBattle: os ids dos 3 Pokémon escolhidos. */
+export function halfPartyOf(state: CampaignState): number[] {
+  return (state.strVars.SLIDEDEX_HALF_PARTY ?? "").split(",").map(Number).filter((id) => Number.isInteger(id) && id > 0);
+}
+
 export interface ScriptHost {
   world: World;
   state: CampaignState;
@@ -51,6 +82,8 @@ export interface ScriptHost {
   pcBoxOf?(pokemonId: number): Promise<number | undefined>;
   /** Task_Hof_InitMonData: o time de agora como fica guardado no Hall of Fame. */
   hallOfFameTeam?(): Promise<Omit<HallOfFameTeam, "at">>;
+  /** O treinador do e-Reader de Seven Island: outro jogador do SlideDex deste servidor (um por dia). */
+  visitingTrainer?(): Promise<VisitingTrainer | undefined>;
   /** Conta no canal de atividade: insígnia nova e entrada no Hall of Fame. */
   activity?(event: { kind: "badge"; badge: number } | { kind: "hall-of-fame"; species: number[]; count: number }): void;
   /** gSaveBlock2Ptr->playTimeHours: horas de jogo (o Trainer Fan Club perde fãs com o tempo). */
@@ -881,6 +914,22 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
     case "message":
       if (collectText) pushText(host, textOf(host, args[0]!));
       return "next";
+    case "braillemessage":
+    case "braillemessage_wait": {
+      // a janela em braille (Dotted Hole, Ruin Valley, câmaras de Tanoby): o que os pontinhos dizem; as linhas seguidas
+      // (o poema da Sapphire Room) viram uma fala só
+      const line = textOf(host, args[0]!);
+      const buffer = state.strVars.SLIDEDEX_BRAILLE ? state.strVars.SLIDEDEX_BRAILLE + " " + line : line;
+      const top = run.stack.at(-1);
+      const following = top ? host.world.scripts.scripts[top.label]?.[top.pc]?.[0] : undefined;
+      if (op === "braillemessage_wait" && following?.startsWith("braillemessage")) {
+        state.strVars.SLIDEDEX_BRAILLE = buffer;
+        return "next";
+      }
+      delete state.strVars.SLIDEDEX_BRAILLE;
+      if (collectText) pushText(host, "Os pontinhos em braille dizem:\\p“" + buffer + "”");
+      return "next";
+    }
     case "multichoice":
     case "multichoicedefault":
     case "multichoicegrid": {
@@ -2051,9 +2100,36 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
     case "SetPostgameFlags":
       // CHAMPION_SAVEWARP e as flags de link com o GameCube: nada que mude o jogo aqui
       return "next";
-    case "ValidateEReaderTrainer":
-      // sem e-Reader não há treinador gravado: VAR_RESULT = 1 (inválido), como num save sem cartão
-      result(1);
+    case "ValidateEReaderTrainer": {
+      // battle_tower.c: sem cartão o treinador é inválido (gSpecialVar_Result = 1). No SlideDex o "cartão" é outro
+      // jogador do servidor, como o Debug_FillEReaderTrainerWithPlayerData: nome, a fala do Easy Chat e os 3 primeiros da equipe
+      const visitor = await host.visitingTrainer?.();
+      if (visitor) state.strVars.SLIDEDEX_EREADER = JSON.stringify(visitor);
+      else delete state.strVars.SLIDEDEX_EREADER;
+      state.vars.VAR_RESULT = visitor ? 0 : 1;
+      return "next";
+    }
+    case "BufferEReaderTrainerName":
+      state.strVars.STR_VAR_1 = visitingTrainerOf(state)?.name ?? "";
+      return "next";
+    case "BufferEReaderTrainerGreeting":
+      state.strVars.gStringVar4 = visitingTrainerOf(state)?.greeting ?? "";
+      return "next";
+    case "SetEReaderTrainerGfxId":
+      // SetBattleTowerTrainerGfxId: o personagem do treinador na sala de baixo (aqui, o do jogador visitante)
+      state.vars.VAR_OBJ_GFX_ID_0 = visitingTrainerOf(state)?.female ? "OBJ_EVENT_GFX_GREEN_NORMAL" : "OBJ_EVENT_GFX_RED_NORMAL";
+      return "next";
+    case "ChooseHalfPartyForBattle":
+      delete state.strVars.SLIDEDEX_HALF_PARTY;
+      return pause(host, run, { kind: "party", purpose: "half" });
+    case "SavePlayerParty":
+    case "LoadPlayerParty":
+    case "ReducePlayerPartyToThree":
+      // a equipe guardada e reduzida a 3: a batalha do bot já usa só os escolhidos e não mexe na equipe
+      return "next";
+    case "StartSpecialBattle":
+      if (Number(getVar(state, "VAR_0x8004")) === 2 && visitingTrainerOf(state)) return pause(host, run, { kind: "battle", trainer: "EREADER", early: false, tower: true, ereader: true });
+      state.vars.VAR_RESULT = 3;
       return "next";
     case "InitRoamer": {
       // GetRoamerSpecies pelo inicial (VAR_STARTER_MON) e CreateInitialRoamerMon no nível 50
@@ -2133,7 +2209,7 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
     }
     case "SetDaycareCompatibilityString": {
       const score = state.eggDaycare?.compatibility ?? 0;
-      state.strVars.STR_VAR_4 = DAYCARE_COMPATIBILITY_TEXT[score] ?? DAYCARE_COMPATIBILITY_TEXT[0]!;
+      state.strVars.gStringVar4 = DAYCARE_COMPATIBILITY_TEXT[score] ?? DAYCARE_COMPATIBILITY_TEXT[0]!;
       return "next";
     }
     case "GiveEggFromDaycare": {
@@ -2146,7 +2222,7 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       return "next";
     }
     case "ShowFieldMessageStringVar4":
-      if (collectText) pushText(host, state.strVars.STR_VAR_4 ?? "");
+      if (collectText) pushText(host, state.strVars.gStringVar4 ?? "");
       return "next";
     case "RejectEggFromDayCare":
       if (state.eggDaycare) {
@@ -2265,6 +2341,12 @@ export async function continueScript(host: ScriptHost, entry: MapEntry): Promise
   // trainerbattle_no_intro (Miguel no Mt. Moon): venceu, o treinador fica derrotado e o script segue
   // CB2_EndTrainerTowerBattle: o script segue com o resultado (vitória, derrota ou empate) em VAR_RESULT
   if (paused?.kind === "battle" && paused.tower) host.state.vars.VAR_RESULT = Number(getVar(host.state, "SLIDEDEX_BATTLE_OUTCOME")) || 0;
+  // PrintEReaderTrainerFarewellMessage: a despedida do visitante (nada no empate) para o ShowFieldMessageStringVar4
+  if (paused?.kind === "battle" && paused.ereader) {
+    const visitor = visitingTrainerOf(host.state);
+    const outcome = Number(host.state.vars.VAR_RESULT);
+    host.state.strVars.gStringVar4 = outcome === 1 ? (visitor?.won ?? "") : outcome === 2 ? (visitor?.lost ?? "") : "";
+  }
   else if (paused?.kind === "battle" && !paused.single && !paused.early) setFlag(host.state, trainerFlag(paused.trainer));
   if (paused?.kind === "battle" && paused.single) {
     // trainerbattle_single: venceu; segue no script de depois da batalha ou volta para o mapa

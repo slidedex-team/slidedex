@@ -32,7 +32,7 @@ import { mapEntry, menuRoutes, RIVAL_EMOJI, settle, travelMs, type Route } from 
 import { npcEmoji, placeEmoji, placeOf } from "./overworldEmojis.js";
 import { cameraFor, composeOverworld, onScreen, renderOverworld, shortLabel, type MapLabel } from "./render.js";
 import { isHmMove } from "../../domain/evolution/index.js";
-import { formatText, giveEventTickets, hasFlag, isDark, moveId, profileOf, SAFARI_FLAG, snapshot, type FieldParty, type ScriptHost } from "./script.js";
+import { formatText, giveEventTickets, hasFlag, type VisitingTrainer, isDark, moveId, profileOf, SAFARI_FLAG, snapshot, type FieldParty, type ScriptHost } from "./script.js";
 import { daycareIds, newGame, upgradeState, type CampaignState, type Facing, type FieldAbilities, type FieldMove, type SceneFrame, type ScriptPause } from "./state.js";
 import { FIELD_MOVE_BADGES, fieldActions, flyDestinations } from "./field.js";
 import { needsForget, relearnableMoves, tutorCheck } from "./tutor.js";
@@ -438,6 +438,7 @@ export async function openSession(container: Container, userId: string, playerNa
   upgradeState(state);
   const host = makeHost(container, trainer, playerName, state, guildId);
   await giveEventTickets(host);
+  host.visitingTrainer = () => visitingTrainer(container, userId, guild);
   if (!row) {
     await mapEntry.enterMap(host, state.map, state.player.x, state.player.y, "up");
     await settle(host);
@@ -620,6 +621,39 @@ export function routeLabels(routes: Route[]): MapLabel[] {
     } else merged.push({ ...label, from: label.x, to: label.x });
     return merged;
   }, []).map(({ from: _from, to: _to, ...label }) => label);
+}
+
+/** Dia (UTC) para o visitante de Seven Island trocar uma vez por dia. */
+const dayNumber = (now = Date.now()) => Math.floor(now / 86_400_000);
+
+/**
+ * O treinador do e-Reader de Seven Island: outro jogador deste servidor com pelo menos 3 Pokémon na equipe,
+ * um por dia (como um cartão novo). O nome é o do Discord e a fala é o perfil do Easy Chat dele.
+ */
+export async function visitingTrainer(container: Container, userId: string, guild: Guild | null | undefined, now = Date.now()): Promise<VisitingTrainer | undefined> {
+  if (!guild) return undefined;
+  const rows = (await container.campaigns.all().catch(() => [])).filter((row) => row.userId !== userId).sort((a, b) => (a.userId < b.userId ? -1 : 1));
+  if (!rows.length) return undefined;
+  const seed = [...userId].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) >>> 0, dayNumber(now));
+  const start = seed % rows.length;
+  for (let step = 0; step < rows.length; step++) {
+    const row = rows[(start + step) % rows.length]!;
+    const party = (await container.pokemon.party(row.userId)).filter((owned) => !owned.data.isEgg);
+    if (party.length < HALF_PARTY_SIZE) continue;
+    const name = await memberName(guild, row.userId);
+    if (!name) continue;
+    const female = (await container.trainers.find(row.userId))?.gender === "female";
+    const words = profileOf(row.state).filter(Boolean);
+    return {
+      userId: row.userId,
+      name,
+      female,
+      greeting: words.length ? words.join(" ") : "Vamos batalhar! Não vou pegar leve!",
+      won: "Você é forte mesmo!\\nVou treinar mais e voltar.",
+      lost: "Que batalha boa!\\nVolte quando quiser uma revanche.",
+    };
+  }
+  return undefined;
 }
 
 /** O quarto e a sala do jogador são de cada um: lá não aparece mais ninguém. */
@@ -900,7 +934,8 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
         await tutorControls(session, card, pause.move, pause.pokemonId);
         break;
       case "party":
-        await partyPickControls(session, card, pause.purpose, options.party ?? 0);
+        if (pause.purpose === "half") await halfPartyControls(session, card);
+        else await partyPickControls(session, card, pause.purpose, options.party ?? 0);
         break;
       case "forget-move":
         await forgetMoveControls(session, card, pause.pokemonId, options.move ?? 0);
@@ -1684,6 +1719,36 @@ async function tutorControls(session: Session, card: ContainerBuilder, move: str
     ),
   );
   card.addActionRowComponents(row(button(userId, "Desistir", ["tutno"])));
+}
+
+/** Quantos Pokémon lutam com o treinador do e-Reader ("batalhas de três Pokémon de cada lado"). */
+export const HALF_PARTY_SIZE = 3;
+
+/** ChooseHalfPartyForBattle: os 3 da equipe que descem para a sala escondida (ovos e desmaiados não lutam). */
+async function halfPartyControls(session: Session, card: ContainerBuilder): Promise<void> {
+  const { container, userId } = session;
+  const party = await container.game.party(userId);
+  const able = party.filter((owned) => !owned.data.isEgg && owned.data.hp !== 0);
+  const count = Math.min(HALF_PARTY_SIZE, able.length);
+  card.addTextDisplayComponents(text("Escolha **" + count + "** Pokémon para a batalha (na ordem em que vão entrar)."));
+  if (count) {
+    card.addActionRowComponents(
+      row(
+        new StringSelectMenuBuilder()
+          .setCustomId(customId(PREFIX, userId, "half"))
+          .setPlaceholder("Escolha " + count + " Pokémon da equipe")
+          .setMinValues(count)
+          .setMaxValues(count)
+          .addOptions(
+            able.map((owned) => {
+              const emoji = componentEmoji(container.emojis.pokemon(owned.data.species));
+              return { label: (pokemonName(container, owned.data) + " Nv. " + owned.data.level).slice(0, 100), value: String(owned.id), ...(emoji ? { emoji } : {}) };
+            }),
+          ),
+      ),
+    );
+  }
+  card.addActionRowComponents(row(button(userId, "Desistir", ["half", "no"])));
 }
 
 /** ChooseSendDaycareMon: a tela da equipe para escolher quem fica na Day-Care. */
