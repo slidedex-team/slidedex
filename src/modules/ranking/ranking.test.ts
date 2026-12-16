@@ -85,15 +85,16 @@ const skip = existsSync(path.join(paths.assets, "hall-of-fame", "bg.png")) ? fal
 
 test("Ranking: o cartão mostra só quem é do servidor, abre na página de quem pediu e tem setas e select", { skip }, async () => {
   const { trainers } = await setup();
-  const container = { trainers } as unknown as Container;
+  const container = { trainers, emojis: { item: (_: string, fallback = "") => fallback, ui: (name: string) => (name === "place_gym" ? "<:gym:1346988489400651858>" : ""), pokemon: (_: number, fallback = "") => fallback } } as unknown as Container;
   const members = new Map([
-    ["a", { displayName: "Ash" }],
-    ["b", { displayName: "Misty" }],
+    ["a", { displayName: "Apelido", user: { username: "ash" } }],
+    ["b", { displayName: "Outro", user: { username: "misty" } }],
   ]);
   const guild = { id: "g", members: { cache: new Map(), fetch: async ({ user }: { user: string[] }) => new Map(user.filter((id) => members.has(id)).map((id) => [id, members.get(id)!])) } } as unknown as Guild;
   const card = await rankingCard(container, guild, "a", "pokedex");
   const json = JSON.stringify(card.components);
-  assert.match(json, /Ranking do servidor · 📕 Pokédex/);
+  assert.match(json, /📕 Ranking do servidor · Pokédex/);
+  assert.match(json, /"emoji":\{"id":"1346988489400651858","name":"gym"\}/, "o emoji do bot no select (o do Ginásio nas Insígnias)");
   assert.match(json, /2 treinadores neste ranking/, "o c não é do servidor (e nem pontua)");
   assert.match(json, /rk:a:pick/);
   assert.match(json, /"label":"Insígnias ▶"/);

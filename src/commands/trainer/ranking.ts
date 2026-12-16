@@ -3,15 +3,15 @@ import { defineCommand } from "../../core/commands/types.js";
 import { customId, defineButton } from "../../core/interactions/types.js";
 import type { Container } from "../../core/container.js";
 import { loadWorld } from "../../modules/campaign/world.js";
-import { RANKING_CATEGORIES, rankEntries, rankingCategory, type RankingEntry } from "../../modules/ranking/ranking.js";
+import { RANKING_CATEGORIES, rankEntries, rankingCategory, rankingEmoji, type RankingEntry } from "../../modules/ranking/ranking.js";
 import { RANKING_LIST_ROWS, renderRanking, type RankingRow } from "../../modules/ranking-render/index.js";
-import { attachment, COLORS, ephemeral, errorNotice, gallery, text, v2, type V2Payload } from "../../modules/ui/v2.js";
+import { attachment, COLORS, componentEmoji, ephemeral, errorNotice, gallery, text, v2, type V2Payload } from "../../modules/ui/v2.js";
 
 const PODIUM = 3;
 const MEMBER_TTL_MS = 10 * 60_000;
 const memberCache = new Map<string, { at: number; checked: Set<string>; names: Map<string, string> }>();
 
-/** Quem destes treinadores está no servidor, com o nome que aparece lá (o fetch por id não precisa do intent de membros). */
+/** Quem destes treinadores está no servidor, pelo nome de usuário do Discord (o fetch por id não precisa do intent de membros). */
 async function guildNames(guild: Guild, userIds: string[]): Promise<Map<string, string>> {
   const cached = memberCache.get(guild.id);
   const known = cached && Date.now() - cached.at < MEMBER_TTL_MS ? cached : { at: Date.now(), checked: new Set<string>(), names: new Map<string, string>() };
@@ -24,7 +24,7 @@ async function guildNames(guild: Guild, userIds: string[]): Promise<Map<string, 
       const member = members?.get(id) ?? guild.members.cache.get(id);
       if (!members && !member) continue;
       known.checked.add(id);
-      if (member) known.names.set(id, member.displayName);
+      if (member) known.names.set(id, member.user.username);
     }
   }
   return known.names;
@@ -70,7 +70,7 @@ export async function rankingCard(container: Container, guild: Guild, userId: st
   const card = new ContainerBuilder()
     .setAccentColor(COLORS.brand)
     .addTextDisplayComponents(
-      text("### 🏆 Ranking do servidor · " + category.emoji + " " + category.label, "-# " + category.description + " " + (ranked.length === 1 ? "1 treinador" : ranked.length + " treinadores") + " neste ranking."),
+      text("### " + rankingEmoji(container.emojis, category.icon) + " Ranking do servidor · " + category.label, "-# " + category.description + " " + (ranked.length === 1 ? "1 treinador" : ranked.length + " treinadores") + " neste ranking."),
     )
     .addMediaGalleryComponents(gallery({ url: image.url, description: "Ranking: " + category.label }))
     .addActionRowComponents(
@@ -86,7 +86,7 @@ export async function rankingCard(container: Container, guild: Guild, userId: st
         new StringSelectMenuBuilder()
           .setCustomId(customId("rk", userId, "pick"))
           .setPlaceholder("Escolha uma categoria")
-          .addOptions(RANKING_CATEGORIES.map((entry) => ({ label: entry.label, value: entry.id, description: entry.description.slice(0, 100), emoji: entry.emoji, default: entry.id === category.id }))),
+          .addOptions(RANKING_CATEGORIES.map((entry) => ({ label: entry.label, value: entry.id, description: entry.description.slice(0, 100), emoji: componentEmoji(rankingEmoji(container.emojis, entry.icon)), default: entry.id === category.id }))),
       ),
     );
   return v2(card, [image.file]);

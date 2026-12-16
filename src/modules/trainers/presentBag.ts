@@ -193,7 +193,7 @@ export async function bagCard(container: Container, userId: string, ownerName: s
     card.addTextDisplayComponents(text("🫙 **Berry Powder:** " + (campaign ? berryPowderOf(campaign.state) : 0) + " · troque com o homem da casa de Cerulean ao lado da loja de bicicletas."));
   }
   if (selected?.name === "teachy-tv") actions.addComponents(new ButtonBuilder().setCustomId(customId("ttv", userId, "menu")).setLabel("Ligar a Teachy TV").setStyle(ButtonStyle.Primary).setEmoji("📺"));
-  if (selected?.name === "fame-checker") actions.addComponents(new ButtonBuilder().setCustomId(customId("fc", userId, "p", 0, "main")).setLabel("Abrir o Fame Checker").setStyle(ButtonStyle.Primary).setEmoji("📇"));
+  if (selected?.name === "fame-checker") actions.addComponents(new ButtonBuilder().setCustomId(customId("fc", userId, "p", 0, "main")).setLabel("Abrir o Fame Checker").setStyle(ButtonStyle.Primary).setEmoji(componentEmoji(container.emojis.item("fame-checker")) ?? "📇"));
   actions.addComponents(new ButtonBuilder().setCustomId(customId("bagclose", userId)).setLabel("Fechar mochila").setStyle(selected ? ButtonStyle.Secondary : ButtonStyle.Primary).setEmoji("✖️"));
   card.addActionRowComponents(actions);
 

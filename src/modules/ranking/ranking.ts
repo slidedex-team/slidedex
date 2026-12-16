@@ -5,7 +5,8 @@ import { pressingSpeedText } from "../minigames/berryCrush.js";
 export interface RankingCategory {
   id: string;
   label: string;
-  emoji: string;
+  /** O emoji do bot (o mesmo dos itens, NPCs e Pokémon) e o de reserva se ele faltar. */
+  icon: RankingIcon;
   /** Uma linha explicando o critério (vai no select e embaixo do título). */
   description: string;
   include(stats: RankingStats): boolean;
@@ -13,6 +14,14 @@ export interface RankingCategory {
   value(stats: RankingStats): string;
   /** O número curto da plaquinha do pódio. */
   short(stats: RankingStats): string;
+}
+
+export type RankingIcon = { kind: "item" | "ui"; name: string; fallback: string } | { kind: "pokemon"; dex: number; fallback: string };
+
+/** O emoji da categoria pelo registro de emojis do bot. */
+export function rankingEmoji(emojis: { item(name: string, fallback?: string): string; ui(name: string, fallback?: string): string; pokemon(dex: number, fallback?: string): string }, icon: RankingIcon): string {
+  if (icon.kind === "pokemon") return emojis.pokemon(icon.dex, icon.fallback);
+  return icon.kind === "item" ? emojis.item(icon.name, icon.fallback) : emojis.ui(icon.name, icon.fallback);
 }
 
 export interface RankingEntry {
@@ -48,7 +57,7 @@ export const RANKING_CATEGORIES: RankingCategory[] = [
   {
     id: "pokedex",
     label: "Pokédex",
-    emoji: "📕",
+    icon: { kind: "item", name: "poke-ball", fallback: "📕" },
     description: "Mais espécies capturadas (empate: mais vistas).",
     include: (stats) => stats.caught > 0,
     compare: chain(desc((stats) => stats.caught), desc((stats) => stats.seen)),
@@ -58,7 +67,7 @@ export const RANKING_CATEGORIES: RankingCategory[] = [
   {
     id: "badges",
     label: "Insígnias",
-    emoji: "🏅",
+    icon: { kind: "ui", name: "place_gym", fallback: "🏅" },
     description: "Mais insígnias de Kanto (empate: menos tempo de jogo).",
     include: (stats) => stats.badges > 0,
     compare: chain(desc((stats) => stats.badges), asc((stats) => stats.playMs)),
@@ -68,7 +77,7 @@ export const RANKING_CATEGORIES: RankingCategory[] = [
   {
     id: "hall-of-fame",
     label: "Hall of Fame",
-    emoji: "👑",
+    icon: { kind: "ui", name: "npc_lance", fallback: "👑" },
     description: "Quem virou Campeão com menos tempo de jogo.",
     include: (stats) => stats.hallOfFame > 0,
     compare: chain(asc(firstChampion), asc(firstChampionDate)),
@@ -78,7 +87,7 @@ export const RANKING_CATEGORIES: RankingCategory[] = [
   {
     id: "shiny",
     label: "Shinies",
-    emoji: "✨",
+    icon: { kind: "item", name: "star-piece", fallback: "✨" },
     description: "Mais Pokémon shiny guardados.",
     include: (stats) => stats.shinies > 0,
     compare: desc((stats) => stats.shinies),
@@ -88,7 +97,7 @@ export const RANKING_CATEGORIES: RankingCategory[] = [
   {
     id: "money",
     label: "Dinheiro",
-    emoji: "💰",
+    icon: { kind: "item", name: "nugget", fallback: "💰" },
     description: "Mais dinheiro no bolso.",
     include: (stats) => stats.money > 0,
     compare: desc((stats) => stats.money),
@@ -98,7 +107,7 @@ export const RANKING_CATEGORIES: RankingCategory[] = [
   {
     id: "play-time",
     label: "Tempo de jogo",
-    emoji: "⏱️",
+    icon: { kind: "item", name: "town-map", fallback: "⏱️" },
     description: "Mais horas de aventura.",
     include: (stats) => stats.playMs >= 60_000,
     compare: desc((stats) => stats.playMs),
@@ -108,7 +117,7 @@ export const RANKING_CATEGORIES: RankingCategory[] = [
   {
     id: "pokemon-jump",
     label: "Pokémon Jump",
-    emoji: "🦘",
+    icon: { kind: "pokemon", dex: 3, fallback: "🌿" },
     description: "Maior pontuação no Pokémon Jump.",
     include: (stats) => stats.pokemonJump > 0,
     compare: desc((stats) => stats.pokemonJump),
@@ -118,7 +127,7 @@ export const RANKING_CATEGORIES: RankingCategory[] = [
   {
     id: "dodrio",
     label: "Dodrio Berry Picking",
-    emoji: "🫐",
+    icon: { kind: "pokemon", dex: 85, fallback: "🐦" },
     description: "Maior pontuação no Dodrio Berry Picking.",
     include: (stats) => stats.dodrio > 0,
     compare: desc((stats) => stats.dodrio),
@@ -128,7 +137,7 @@ export const RANKING_CATEGORIES: RankingCategory[] = [
   {
     id: "berry-crush",
     label: "Berry Crush",
-    emoji: "🍓",
+    icon: { kind: "item", name: "oran-berry", fallback: "🫐" },
     description: "Apertos por segundo mais rápidos no Berry Crush.",
     include: (stats) => stats.berryCrush > 0,
     compare: desc((stats) => stats.berryCrush),
