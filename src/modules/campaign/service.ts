@@ -234,7 +234,9 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
     async addItem(constant, quantity) {
       const item = data.item(itemNameOf(constant));
       if (!item) return false;
+      const first = (item.pocket === "key-items" || /^hm\d/.test(item.name)) && !(await container.bag.get(userId))[item.name];
       await container.bag.add(userId, item.name, quantity);
+      if (first) container.activity?.({ kind: "key-item", userId, item: item.name });
       return true;
     },
     async removeItem(constant, quantity) {

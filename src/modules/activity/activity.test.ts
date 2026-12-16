@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { PokemonInstance } from "../../domain/pokemon/types.js";
 import { GameData } from "../gamedata/GameData.js";
-import { describeActivity, type Activity } from "./activity.js";
+import { NOTABLE_TRAINER, describeActivity, isRareWild, type Activity } from "./activity.js";
 
 const gameData = await GameData.load();
 const deps = { gameData, emojis: { pokemon: (species: number) => "<:p" + species + ":1>", item: () => "" } } as never;
@@ -26,4 +26,19 @@ test("atividade: evolução, ovo, insígnia, Hall of Fame, troca e minijogo", as
   assert.equal(await line({ kind: "traded", a: { userId: "1", pokemon: mon(64) }, b: { userId: "2", pokemon: mon(75) } }), "🔁 **ash** trocou <:p64:1> **Kadabra** Nv. 12 com **misty** por <:p75:1> **Graveler** Nv. 12.");
   assert.equal(await line({ kind: "minigame", game: "Pokémon Jump", userIds: ["1", "2"], summary: ["**Pontos:** 5200", "-# Com 5000 pontos"] }), "🎮 **Pokémon Jump** com **ash**, **misty**: **Pontos:** 5200 · Com 5000 pontos");
   assert.equal(await line({ kind: "registered", userId: "2", female: true }), "🆕 **misty** começou a jornada em Pallet Town como menina.");
+});
+
+test("atividade: batalhas contra treinador, derrota no mato, shiny e lendário, batalha entre jogadores e item-chave", async () => {
+  assert.equal(await line({ kind: "trainer-battle", userId: "1", trainer: "Elite Four Lorelei", victory: true }), "⚔️ **ash** venceu **Elite Four Lorelei**!");
+  assert.equal(await line({ kind: "trainer-battle", userId: "1", trainer: "Líder Brock", victory: false }), "💀 **ash** perdeu para **Líder Brock**.");
+  assert.equal(await line({ kind: "trainer-battle", userId: "1", trainer: "Caçador Tom", victory: false, tower: true }), "💀 **ash** perdeu para **Caçador Tom** na Trainer Tower.");
+  assert.equal(await line({ kind: "blackout", userId: "2", foe: mon(74, { metLocation: "Mt. Moon" }) }), "💀 **misty** ficou sem Pokémon de pé contra <:p74:1> **Geodude** Nv. 12 selvagem em Mt. Moon e correu para o Centro Pokémon.");
+  assert.equal(await line({ kind: "rare-wild", userId: "1", pokemon: mon(16, { shiny: true }) }), "✨ **ash** encontrou um <:p16:1> **Pidgey** Nv. 12 **shiny** em Route 1!");
+  assert.equal(await line({ kind: "rare-wild", userId: "1", pokemon: mon(16, { shiny: true }), end: "foe-fled" }), "✨ Um <:p16:1> **Pidgey** Nv. 12 **shiny** fugiu de **ash**.");
+  assert.equal(await line({ kind: "rare-wild", userId: "1", pokemon: mon(144, { level: 50 }), end: "fled" }), "🌟 **ash** fugiu do lendário <:p144:1> **Articuno** Nv. 50.");
+  assert.equal(await line({ kind: "rare-wild", userId: "1", pokemon: mon(144, { level: 50 }), end: "fainted" }), "🌟 **ash** derrotou o lendário <:p144:1> **Articuno** Nv. 50 sem capturar.");
+  assert.equal(await line({ kind: "link-battle", format: "Batalha Simples", winners: ["1"], losers: ["2"], draw: false }), "🏆 **ash** venceu **misty** na Batalha Simples.");
+  assert.equal(await line({ kind: "key-item", userId: "1", item: "bicycle" }), "🔑 **ash** recebeu **Bicycle**.");
+  assert.ok(isRareWild(mon(16, { shiny: true })) && isRareWild(mon(150)) && !isRareWild(mon(16)));
+  assert.ok(NOTABLE_TRAINER.test("TRAINER_RIVAL_ROUTE22_EARLY_SQUIRTLE") && NOTABLE_TRAINER.test("TRAINER_ELITE_FOUR_LANCE") && !NOTABLE_TRAINER.test("TRAINER_LEADER_BROCK") && !NOTABLE_TRAINER.test("TRAINER_YOUNGSTER_BEN"));
 });

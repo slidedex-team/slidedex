@@ -7,6 +7,7 @@ import type { PokemonInstance } from "../../domain/pokemon/types.js";
 import { cryptoRng, lcgRng } from "../../domain/pokemon/rng.js";
 import { createPokemon, movePp, withPersonality } from "../../domain/pokemon/create.js";
 import { maxPp } from "../trainers/TrainerService.js";
+import { NOTABLE_TRAINER } from "../activity/activity.js";
 import { trainerEmojiName } from "../campaign/overworldEmojis.js";
 import type { VisitingTrainer } from "../campaign/script.js";
 import type { TowerBattle, TowerMon } from "../campaign/trainerTower.js";
@@ -583,6 +584,9 @@ export async function finalizeNpc(container: Container, row: BattleRow, battle: 
     );
   }
   await container.battles.delete(row.userId);
+  if (result && !result.drew && (!result.victory || NOTABLE_TRAINER.test(meta.trainerId))) {
+    container.activity?.({ kind: "trainer-battle", userId: row.userId, trainer: meta.name, victory: result.victory, ...(meta.tower ? { tower: true } : {}) });
+  }
   // B_OUTCOME_WON (1), B_OUTCOME_LOST (2) ou B_OUTCOME_DREW (3): o script da Trainer Tower decide pelo resultado
   const outcome = result?.victory ? 1 : result?.drew ? 3 : 2;
   await container.campaigns?.noteBattle(row.userId, { victory: Boolean(result?.victory), blackout: !result?.victory && !meta.early && !meta.tower, outcome, ...battleRng(row.state) });

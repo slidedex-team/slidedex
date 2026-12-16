@@ -1,5 +1,6 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, StringSelectMenuBuilder, type MessageActionRowComponentBuilder } from "discord.js";
 import type { Container } from "../../core/container.js";
+import { isRareWild } from "../activity/activity.js";
 import { customId } from "../../core/interactions/types.js";
 import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
 import type { BattleRow } from "../../db/schema.js";
@@ -262,7 +263,9 @@ async function battlePartyCard(container: Container, userId: string, view: Battl
   const card = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text(`### 🔄 Pokémon · batalha de <@${userId}>`));
   if (image) card.addMediaGalleryComponents(gallery({ url: image.url, description: "Equipe" }));
   else card.addTextDisplayComponents(text(...members.map((member) => `${member.partyIndex === cursor ? "▶ " : ""}${battlerBlock(container, { ...view.player, ...member, shiny: false, gender: "genderless" } as BattlerView, true)}`)));
-  card.addSeparatorComponents(separator()).addTextDisplayComponents(text(...log.slice(-2), `\n${title}`));
+  // a pergunta do Shift já está no registro: ela aparece uma vez só, embaixo
+  const recent = log.filter((line) => plain(line) !== plain(title)).slice(-2);
+  card.addSeparatorComponents(separator()).addTextDisplayComponents(text(...recent, `\n${title}`));
 
   const selected = members[cursor];
   const last = members.length - 1;
@@ -485,6 +488,10 @@ async function finalize(container: Container, row: BattleRow, outcome: BattleOut
     extra.push(`Você não tem mais Pokémon em condição de lutar! Você perdeu ₽${loss.toLocaleString("pt-BR")} e correu para o Centro Pokémon.`);
   }
   await container.battles.delete(row.userId);
+  const foe = (JSON.parse(finalState) as { wild?: PokemonInstance }).wild;
+  if (foe && outcome.type === "blackout") container.activity?.({ kind: "blackout", userId: row.userId, foe });
+  const end = outcome.type === "foe-fainted" ? "fainted" : outcome.type === "foe-fled" ? "foe-fled" : outcome.type === "fled" || outcome.type === "no-safari-balls" ? "fled" : undefined;
+  if (foe && end && isRareWild(foe)) container.activity?.({ kind: "rare-wild", userId: row.userId, pokemon: foe, end });
   // B_OUTCOME_*: o script (dowildbattle) pergunta como a batalha acabou com GetBattleOutcome
   const code = outcome.type === "caught" ? 7 : outcome.type === "blackout" ? 2 : outcome.type === "foe-fainted" ? 1 : outcome.type === "foe-fled" ? 6 : outcome.type === "no-safari-balls" ? 8 : 4;
   await container.campaigns?.noteBattle(row.userId, { victory: outcome.type !== "blackout", blackout: outcome.type === "blackout", outcome: code, ...(caught !== undefined ? { caught } : {}), ...(safari ? { safariBalls: safari.balls } : {}), ...battleRng(finalState), ...roamerFoe(finalState) });
@@ -543,6 +550,8 @@ export async function startBattle(container: Container, userId: string, spawn: A
     updatedAt: new Date(),
   };
   await container.battles.save(row);
+  const wild = (JSON.parse(row.state) as { wild?: PokemonInstance }).wild;
+  if (wild && !options.ghost && isRareWild(wild)) container.activity?.({ kind: "rare-wild", userId, pokemon: wild });
   // abertura animada: a healthbox do selvagem entra e o jogador joga a bola do primeiro Pokémon
   const back = playerBack(spawn.versionGroup, trainer.gender === "female");
   const turn = { before: row.state, events: result.events, intro: { back } };

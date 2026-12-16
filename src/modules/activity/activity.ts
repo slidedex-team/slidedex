@@ -12,7 +12,25 @@ export type Activity =
   | { kind: "badge"; userId: string; badge: number }
   | { kind: "hall-of-fame"; userId: string; species: number[]; count: number }
   | { kind: "traded"; a: { userId: string; pokemon: PokemonInstance }; b: { userId: string; pokemon: PokemonInstance } }
-  | { kind: "minigame"; game: string; userIds: string[]; summary: string[] };
+  | { kind: "minigame"; game: string; userIds: string[]; summary: string[] }
+  /** Batalha contra treinador do jogo: as vitórias contra o rival, a Elite Four, o Campeão e a Team Rocket, e toda derrota. */
+  | { kind: "trainer-battle"; userId: string; trainer: string; victory: boolean; tower?: boolean }
+  /** Apagou numa batalha contra Pokémon selvagem. */
+  | { kind: "blackout"; userId: string; foe: PokemonInstance }
+  /** Shiny ou lendário selvagem: quando aparece e como acabou se não foi capturado. */
+  | { kind: "rare-wild"; userId: string; pokemon: PokemonInstance; end?: "fainted" | "fled" | "foe-fled" }
+  /** Batalha entre jogadores (simples, dupla ou multi); format é o título ("Batalha Simples"). */
+  | { kind: "link-battle"; format: string; winners: string[]; losers: string[]; draw: boolean }
+  /** Item-chave ou HM recebido pela primeira vez (Bicycle, Silph Scope, HM01…). */
+  | { kind: "key-item"; userId: string; item: string };
+
+/** Vitórias que valem aviso no canal (os líderes já aparecem pela insígnia). */
+export const NOTABLE_TRAINER = /^TRAINER_(RIVAL_|CHAMPION_|ELITE_FOUR_|BOSS_|TEAM_ROCKET_ADMIN)|^EREADER$/;
+
+/** Shiny ou lendário: o encontro vale aviso. */
+export function isRareWild(pokemon: Pick<PokemonInstance, "species" | "shiny">): boolean {
+  return Boolean(pokemon.shiny) || LEGENDARIES.has(pokemon.species);
+}
 
 /** Lendários e míticos da Gen 3 (os pássaros, Mewtwo, Mew, os cães, Lugia, Ho-Oh, Celebi e os de Hoenn). */
 const LEGENDARIES = new Set([144, 145, 146, 150, 151, 243, 244, 245, 249, 250, 251, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386]);
@@ -29,6 +47,11 @@ const BADGES = [
 ] as const;
 
 type Deps = Pick<Container, "gameData" | "emojis">;
+
+function wild(deps: Deps, pokemon: PokemonInstance): string {
+  const legendary = LEGENDARIES.has(pokemon.species);
+  return (legendary ? "o lendário " : "um ") + mon(deps, { ...pokemon, shiny: false }) + (pokemon.shiny ? " **shiny**" : "");
+}
 
 function speciesName(deps: Deps, species: number): string {
   return deps.gameData.species(species)?.displayName ?? "#" + species;
@@ -77,6 +100,32 @@ export async function describeActivity(deps: Deps, event: Activity, name: (userI
       const players = (await Promise.all(event.userIds.map(who))).join(", ");
       const summary = event.summary.map((line) => line.replace(/^-# /, "")).join(" · ");
       return "🎮 **" + event.game + "** com " + players + ": " + summary;
+    }
+    case "trainer-battle": {
+      const place = event.tower ? " na Trainer Tower" : "";
+      return event.victory ? "⚔️ " + (await who(event.userId)) + " venceu **" + event.trainer + "**" + place + "!" : "💀 " + (await who(event.userId)) + " perdeu para **" + event.trainer + "**" + place + ".";
+    }
+    case "blackout":
+      return "💀 " + (await who(event.userId)) + " ficou sem Pokémon de pé contra " + mon(deps, event.foe) + " selvagem" + where(event.foe) + " e correu para o Centro Pokémon.";
+    case "rare-wild": {
+      const icon = event.pokemon.shiny ? "✨" : "🌟";
+      const player = await who(event.userId);
+      if (!event.end) return icon + " " + player + " encontrou " + wild(deps, event.pokemon) + where(event.pokemon) + "!";
+      if (event.end === "fainted") return icon + " " + player + " derrotou " + wild(deps, event.pokemon) + " sem capturar.";
+      const legendary = LEGENDARIES.has(event.pokemon.species);
+      const named = wild(deps, event.pokemon).replace(/^(um|o lendário) /, "");
+      if (event.end === "fled") return icon + " " + player + " fugiu " + (legendary ? "do lendário " : "de um ") + named + ".";
+      return icon + " " + (legendary ? "O lendário " : "Um ") + named + " fugiu de " + player + ".";
+    }
+    case "link-battle": {
+      const winners = (await Promise.all(event.winners.map(who))).join(" e ");
+      const losers = (await Promise.all(event.losers.map(who))).join(" e ");
+      if (event.draw) return "🤝 " + winners + " e " + losers + " empataram na " + event.format + ".";
+      return "🏆 " + winners + (event.winners.length > 1 ? " venceram " : " venceu ") + losers + " na " + event.format + ".";
+    }
+    case "key-item": {
+      const item = deps.gameData.item(event.item);
+      return "🔑 " + (await who(event.userId)) + " recebeu " + (deps.emojis.item(event.item, "") + " **" + (item?.displayName ?? event.item) + "**").trim() + ".";
     }
   }
 }

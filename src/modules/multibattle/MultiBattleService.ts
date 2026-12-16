@@ -601,6 +601,12 @@ export async function teamAction(container: Container, battle: TeamBattleRow, us
   const updated: TeamBattleRow = { ...battle, state: engine.serialize(), log, updatedAt: new Date() };
   const finished = after.awaiting === "finished";
   if (finished) await container.teamBattles.delete(battle.id);
+  if (finished && after.outcome) {
+    const draw = after.outcome.type === "draw";
+    const winner = after.outcome.type === "draw" ? "player" : after.outcome.winner;
+    const ids = (side: "player" | "foe") => teamOf(battle.players, side).map((player) => player.userId);
+    container.activity?.({ kind: "link-battle", format: FORMAT_TITLES[teamFormat(battle)], winners: ids(winner), losers: ids(winner === "player" ? "foe" : "player"), draw });
+  }
   else await container.teamBattles.save(updated);
   return { row: updated, battle: engine, changed: true, finished, ...(progressed && battle.state ? { turn: { before: battle.state, events: result.events } } : {}) };
 }

@@ -177,3 +177,41 @@ test("registro: depois do Continuar e da troca obrigatória não repete o que j�
   }
   assert.fail("o primeiro Pokémon não desmaiou");
 });
+
+test("Shift: a pergunta “vai mandar” aparece uma vez só na tela de Pokémon", async () => {
+  const { container } = await setup(25, 45);
+  Object.assign(container, { sprites: await SpriteRepository.load() });
+  await container.game.addPokemon("u1", createPokemon(data, { species: 16, level: 45, versionGroup: "firered-leafgreen", otId: (2 << 16) | 1, shiny: false }, seededRng(8)), null);
+  const [misty] = await findTrainers("firered-leafgreen", "TRAINER_LEADER_MISTY");
+  await startNpcBattle(container, { userId: "u1", playerName: "Ash", guildId: "g", channelId: "c", versionGroup: "firered-leafgreen", trainer: misty! });
+  await continueIntro(container, "u1");
+  for (let step = 0; step < 30; step++) {
+    const row = (await container.battles.get("u1"))!;
+    const { view, npc } = currentBattleView(container, row);
+    if (npc?.shift) {
+      const card = textOf((await battleMenu(container, "u1", { kind: "main" }))!);
+      assert.equal(card.split("vai mandar").length - 1, 1, card);
+      return;
+    }
+    if (view.awaiting === "move-learn") await battleAction(container, "u1", { kind: "learn", slot: null });
+    else await battleAction(container, "u1", { kind: "move", index: 0 });
+  }
+  assert.fail("a Misty não chegou a mandar o segundo Pokémon");
+});
+
+test("canal de atividade: perder para o Brock vira uma linha; vencer treinador comum não", async () => {
+  const { container } = await setup(10, 3);
+  const events: unknown[] = [];
+  Object.assign(container, { activity: (event: unknown) => events.push(event) });
+  const [brock] = await findTrainers("firered-leafgreen", "TRAINER_LEADER_BROCK");
+  await startNpcBattle(container, { userId: "u1", playerName: "Ash", guildId: "g", channelId: "c", versionGroup: "firered-leafgreen", trainer: brock! });
+  await play(container);
+  assert.deepEqual(events, [{ kind: "trainer-battle", userId: "u1", trainer: "Líder Brock", victory: false }]);
+  events.length = 0;
+  const { container: strong } = await setup(9, 50);
+  Object.assign(strong, { activity: (event: unknown) => events.push(event) });
+  const [youngster] = await findTrainers("firered-leafgreen", "TRAINER_YOUNGSTER_BEN");
+  await startNpcBattle(strong, { userId: "u1", playerName: "Ash", guildId: "g", channelId: "c", versionGroup: "firered-leafgreen", trainer: youngster! });
+  await play(strong);
+  assert.deepEqual(events, []);
+});
