@@ -2,7 +2,7 @@ import { MessageFlags, type Client } from "discord.js";
 import type { Container } from "../../core/container.js";
 import { defineButton } from "../../core/interactions/types.js";
 import type { MinigameKind } from "../../modules/campaign/state.js";
-import { applyResults, closeRoom, choose, createRoom, EDIT_MS, forgetRoom, getRoom, joinMenu, leave, press, roomCard, startIfReady, tickRoom, type MinigameRoom } from "../../modules/minigames/MinigameService.js";
+import { applyResults, closeRoom, choose, createRoom, EDIT_MS, forgetRoom, getRoom, joinMenu, leave, persistRoom, press, restoreRooms, roomCard, startIfReady, tickRoom, type MinigameRoom } from "../../modules/minigames/MinigameService.js";
 import { errorNotice, notice, type V2Payload } from "../../modules/ui/v2.js";
 
 const ephemeral = (payload: V2Payload) => ({ ...payload, flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral }) as const;
@@ -36,7 +36,7 @@ function startLoop(client: Client, container: Container, room: MinigameRoom): vo
         if (room.dirty) await editRoom(client, container, room);
         clearInterval(loop);
         loops.delete(room.id);
-        forgetRoom(room);
+        forgetRoom(room, container);
       }
     })()
       .catch((error: unknown) => container.logger?.warn("Erro no relógio do minijogo", error))
@@ -61,12 +61,20 @@ export async function openMinigameRoom(
   const sent = await send(roomCard(container, created.room));
   if (!sent) {
     closeRoom(created.room, "A sala não abriu.");
-    forgetRoom(created.room);
+    forgetRoom(created.room, container);
     return "Não deu para abrir a sala no canal.";
   }
   created.room.messageId = sent.id;
+  persistRoom(container, created.room);
   startLoop(client, container, created.room);
   return undefined;
+}
+
+/** Na volta do bot: as salas guardadas no banco voltam, com a mensagem do canal atualizada e o relógio andando. */
+export async function resumeMinigameRooms(client: Client, container: Container): Promise<number> {
+  const restored = await restoreRooms(container);
+  for (const room of restored) startLoop(client, container, room);
+  return restored.length;
 }
 
 export const minigameButton = defineButton({

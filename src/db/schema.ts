@@ -116,6 +116,18 @@ export const teamBattles = sqliteTable("team_battles", {
   updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
 });
 
+// Salas que precisam sobreviver a um reinício do bot (trocas e minijogos): o estado em JSON e quando expira.
+export const rooms = sqliteTable(
+  "rooms",
+  {
+    id: text("id").notNull(),
+    kind: text("kind").notNull(),
+    data: text("data", { mode: "json" }).$type<unknown>().notNull(),
+    expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.kind, table.id] })],
+);
+
 export type TrainerRow = typeof trainers.$inferSelect;
 export type TeamBattleRow = typeof teamBattles.$inferSelect;
 export type BattleRow = typeof battles.$inferSelect;

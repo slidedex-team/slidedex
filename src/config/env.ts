@@ -14,6 +14,8 @@ const EnvSchema = z.object({
   BOT_OWNER_IDS: z.string().default(""),
   SITE_URL: z.string().url().default("https://slidedex.squareweb.app"),
   SITE_SYNC_TOKEN: z.preprocess((value) => (value === "" ? undefined : value), z.string().min(16).optional()),
+  // limite de RAM do plano (MEMORY do squarecloud.app): o bot avisa os donos perto de 80%
+  MEMORY_LIMIT_MB: z.coerce.number().int().positive().default(1024),
 });
 
 export interface AppConfig {
@@ -27,6 +29,7 @@ export interface AppConfig {
   databaseUrl: string;
   ownerIds: string[];
   site: { url: string; syncToken: string | undefined };
+  memoryLimitMb: number;
 }
 
 export function loadConfig(): AppConfig {
@@ -53,5 +56,6 @@ export function loadConfig(): AppConfig {
     databaseUrl: env.DATABASE_URL,
     ownerIds: env.BOT_OWNER_IDS.split(",").map((id) => id.trim()).filter(Boolean),
     site: { url: env.SITE_URL, syncToken: env.SITE_SYNC_TOKEN },
+    memoryLimitMb: env.MEMORY_LIMIT_MB,
   };
 }

@@ -13,6 +13,7 @@ import { TeamBattleRepository } from "./db/repositories/TeamBattleRepository.js"
 import { GuildSettingsRepository } from "./db/repositories/GuildSettingsRepository.js";
 import { PokedexRepository } from "./db/repositories/PokedexRepository.js";
 import { PokemonRepository } from "./db/repositories/PokemonRepository.js";
+import { RoomRepository } from "./db/repositories/RoomRepository.js";
 import { TrainerRepository } from "./db/repositories/TrainerRepository.js";
 import type { Container } from "./core/container.js";
 import { registerEvents } from "./core/events/index.js";
@@ -30,6 +31,8 @@ import { daycareIds } from "./modules/campaign/state.js";
 import { warmBattleAnimations } from "./modules/battle-anim/pool.js";
 import { SiteSync } from "./modules/site/SiteSync.js";
 import { flushSwaps } from "./modules/ui/stillSwaps.js";
+import { startMemoryWatch } from "./modules/ops/memory.js";
+import { resumeMinigameRooms } from "./commands/game/minigame.js";
 
 async function main() {
   const config = loadConfig();
@@ -55,6 +58,7 @@ async function main() {
     teamBattles: new TeamBattleRepository(db),
     campaigns: new CampaignRepository(db),
     pokedex: new PokedexRepository(db),
+    rooms: new RoomRepository(db),
     game: new TrainerService(gameData, trainers, pokemon, bag),
     guildSettings: new GuildSettingsRepository(db),
     spawns: new SpawnService(gameData),
@@ -103,7 +107,23 @@ async function main() {
 
   const client = new SlideDexClient(container, new CommandRegistry(buildCommands()), buildButtons());
   registerEvents(client);
-  client.once(Events.ClientReady, () => markReady(client));
+  client.once(Events.ClientReady, () => {
+    markReady(client);
+    // salas de minijogo que estavam abertas antes do reinício (as trocas voltam sozinhas no primeiro clique)
+    resumeMinigameRooms(client, container).then(
+      (count) => count && logger.info(`${count} sala(s) de minijogo restaurada(s) do banco.`),
+      (error: unknown) => logger.warn("Não consegui restaurar as salas de minijogo", error),
+    );
+  });
+
+  // memória perto do limite do plano: aviso no log e por mensagem direta para os donos (no máximo 1 por hora)
+  startMemoryWatch({
+    limitMb: config.memoryLimitMb,
+    warn: async (text) => {
+      logger.warn(text.replace(/\*\*/g, ""));
+      for (const ownerId of config.ownerIds) await (await client.users.fetch(ownerId).catch(() => undefined))?.send(text).catch(() => undefined);
+    },
+  });
 
   if (existsSync(path.join(paths.assets, "battle-anim"))) {
     const started = Date.now();

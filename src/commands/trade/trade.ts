@@ -42,6 +42,28 @@ interface TradeSession {
 
 const sessions = new Map<string, TradeSession>();
 
+// A troca fica também no banco (container.rooms): se o bot reiniciar no meio, os botões continuam valendo.
+async function loadTrade(container: Container, id: string): Promise<TradeSession | undefined> {
+  const cached = sessions.get(id);
+  if (cached) return cached;
+  const stored = await container.rooms?.get<TradeSession>("trade", id).catch(() => undefined);
+  if (!stored) return undefined;
+  const session = { ...stored, busy: false };
+  sessions.set(id, session);
+  return session;
+}
+
+function saveTrade(container: Container, session: TradeSession): void {
+  sessions.set(session.id, session);
+  const { busy: _busy, ...data } = session;
+  void container.rooms?.save("trade", session.id, data, session.expiresAt).catch((error: unknown) => container.logger?.warn("Não consegui guardar a troca", error));
+}
+
+function dropTrade(container: Container, id: string): void {
+  sessions.delete(id);
+  void container.rooms?.delete("trade", id).catch(() => undefined);
+}
+
 const CHECK_TEXT: Record<Exclude<TradeCheck, "ok">, string> = {
   "party-too-small": "Para trocar, é preciso ter pelo menos dois Pokémon com você.",
   "not-in-party": "Esse Pokémon não está mais na sua equipe.",
@@ -55,9 +77,10 @@ async function tradeDex(container: Container, userId: string, partnerId: string)
   return { nationalDex: await nationalDexEnabled(container, userId), partnerNationalDex: await nationalDexEnabled(container, partnerId) };
 }
 
-function prune(): void {
+function prune(container: Container): void {
   const now = Date.now();
   for (const [id, session] of sessions) if (session.expiresAt < now) sessions.delete(id);
+  void container.rooms?.prune(now).catch(() => undefined);
 }
 
 const ephemeral = (payload: V2Payload) => ({ ...payload, flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral }) as const;
@@ -214,7 +237,7 @@ async function execute(container: Container, session: TradeSession): Promise<V2P
     const trainer = await container.trainers.find(side.userId);
     if (trainer?.selectedPokemonId === sent.id) await container.trainers.select(side.userId, received.id);
   }
-  sessions.delete(session.id);
+  dropTrade(container, session.id);
   const lines = ["## 🔁 Troca feita!"];
   const files = [];
   const card = new ContainerBuilder().setAccentColor(COLORS.success);
@@ -258,9 +281,9 @@ async function execute(container: Container, session: TradeSession): Promise<V2P
 }
 
 async function handle(interaction: ComponentInteraction, args: string[], container: Container): Promise<void> {
-  prune();
+  prune(container);
   const [id, action, extra] = args;
-  const session = sessions.get(id ?? "");
+  const session = await loadTrade(container, id ?? "");
   if (!session) {
     await interaction.reply(ephemeral(errorNotice("Essa troca já acabou ou expirou. Use o comando de troca de novo.")));
     return;
@@ -276,9 +299,17 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
   }
   const me = session.sides[userIndex]!;
   session.expiresAt = Date.now() + TTL_MS;
+  try {
+    await handleAction(interaction, container, session, userIndex, me, action, extra);
+  } finally {
+    if (sessions.get(session.id) === session) saveTrade(container, session);
+  }
+}
+
+async function handleAction(interaction: ComponentInteraction, container: Container, session: TradeSession, userIndex: number, me: Side, action: string | undefined, extra: string | undefined): Promise<void> {
   switch (action) {
     case "cancel":
-      sessions.delete(session.id);
+      dropTrade(container, session.id);
       await interaction.update({ ...closedCard("🔁 **" + me.name + "** cancelou a troca."), attachments: [] });
       return;
     case "accept": {
@@ -288,7 +319,7 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
       }
       const problem = await blocker(container, session);
       if (problem) {
-        sessions.delete(session.id);
+        dropTrade(container, session.id);
         await interaction.update({ ...closedCard("🔁 A troca não pode começar: " + problem, COLORS.error), attachments: [] });
         return;
       }
@@ -357,12 +388,13 @@ export async function openTradeInvite(
   from: { userId: string; name: string },
   to: { userId: string; name: string; bot?: boolean },
 ): Promise<{ error: string } | { payload: V2Payload }> {
-  prune();
+  prune(container);
   if (to.bot || to.userId === from.userId) return { error: "Escolha outro treinador para trocar." };
   const [mine, theirs] = await Promise.all([container.trainers.find(from.userId), container.trainers.find(to.userId)]);
   if (!mine) return { error: "Você ainda não começou! Use `" + prefix + "cadastro`." };
   if (!theirs) return { error: "**" + to.name + "** ainda não começou a jogar." };
-  if ([...sessions.values()].some((session) => session.sides.some((side) => side.userId === from.userId || side.userId === to.userId))) {
+  const open = new Map<string, TradeSession>([...((await container.rooms?.list<TradeSession>("trade").catch(() => [])) ?? []).map((stored) => [stored.id, stored] as const), ...sessions]);
+  if ([...open.values()].some((session) => session.expiresAt > Date.now() && session.sides.some((side) => side.userId === from.userId || side.userId === to.userId))) {
     return { error: "Um de vocês já está numa troca. Termine ou cancele ela antes." };
   }
   const session: TradeSession = {
@@ -377,7 +409,7 @@ export async function openTradeInvite(
   };
   const problem = await blocker(container, session);
   if (problem) return { error: problem };
-  sessions.set(session.id, session);
+  saveTrade(container, session);
   return { payload: inviteCard(session) };
 }
 

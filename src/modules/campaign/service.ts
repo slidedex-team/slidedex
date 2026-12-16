@@ -822,6 +822,8 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
     } else {
       card.addActionRowComponents(row(button(userId, "Continuar", ["next", count, frames.length], ButtonStyle.Primary, "▶️")));
     }
+    // as setas e os menus do mapa continuam embaixo da fala, desativados (a tela não pula quando o diálogo acaba)
+    if (!menu) mapControls(session, card, await visibleRoutes(session).catch(() => []), true);
     return v2(card, files);
   }
   const pause = state.script?.pause;

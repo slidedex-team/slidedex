@@ -195,3 +195,34 @@ test("sala do Berry Crush: cada um escolhe a Berry, ela sai da mochila no começ
   assert.ok((states.a.minigames?.berryCrush?.[0] ?? 0) > 0, "recorde com 2 jogadores");
   assert.ok(room.results?.some((line) => line.includes("Berry Powder")));
 });
+
+test("reinício do bot: a sala volta do banco para a espera e a Berry usada volta para a mochila", async () => {
+  const { openDatabase } = await import("../../db/client.js");
+  const { RoomRepository } = await import("../../db/repositories/RoomRepository.js");
+  const { restoreRooms, getRoom } = await import("./MinigameService.js");
+  const store = new RoomRepository(await openDatabase("file::memory:"));
+  const bags = { r1: { "oran-berry": 1 }, r2: { "pecha-berry": 1 } };
+  const container = { ...fakeContainer(bags, { r1: newGame(), r2: newGame() }), rooms: store } as Container;
+  const created = await createRoom(container, { kind: "berry-crush", guildId: "g", channelId: "c", players: [{ userId: "r1", name: "R1" }, { userId: "r2", name: "R2" }] });
+  assert.ok("room" in created);
+  const room = created.room;
+  room.messageId = "m1";
+  await choose(container, room, "r1", "oran-berry");
+  await choose(container, room, "r2", "pecha-berry");
+  await startIfReady(container, room);
+  assert.equal(room.status, "countdown");
+  assert.deepEqual([bags.r1["oran-berry"], bags.r2["pecha-berry"]], [0, 0]);
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  // o processo morreu: a memória some, o banco fica
+  const { forgetRoom } = await import("./MinigameService.js");
+  forgetRoom(room);
+  assert.equal(getRoom(room.id), undefined);
+  const restored = await restoreRooms(container);
+  assert.deepEqual(restored.map((back) => back.id), [room.id]);
+  const back = getRoom(room.id)!;
+  assert.equal(back.status, "lobby");
+  assert.equal(back.messageId, "m1");
+  assert.ok(back.players.every((player) => !player.ready && !player.berry));
+  assert.match(back.notice ?? "", /reiniciou/);
+  assert.deepEqual([bags.r1["oran-berry"], bags.r2["pecha-berry"]], [1, 1], "as Berries voltaram");
+});

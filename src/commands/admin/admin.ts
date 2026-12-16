@@ -2,6 +2,7 @@ import { defineCommand } from "../../core/commands/types.js";
 import type { Container } from "../../core/container.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
 import { MAX_LEVEL } from "../../domain/pokemon/types.js";
+import { memoryReport, memorySnapshot } from "../../modules/ops/memory.js";
 import { COLORS, errorNotice, notice } from "../../modules/ui/v2.js";
 
 const money = (value: number) => "₽" + value.toLocaleString("pt-BR");
@@ -17,6 +18,7 @@ function usage(prefix: string): string {
     p + "dinheiro dar|tirar|definir @jogador <valor>`",
     p + "pokemon dar @jogador <espécie> [nível] [shiny]`",
     p + "curar @jogador` cura a equipe",
+    p + "memoria` mostra quanto de RAM o bot está usando",
   ].join("\n");
 }
 
@@ -39,13 +41,18 @@ export default defineCommand({
   name: "adm",
   description: "Comandos do dono do bot (itens, dinheiro e Pokémon dos jogadores).",
   aliases: ["admin", "dono"],
-  usage: "<ver|item|dinheiro|pokemon|curar> ...",
+  usage: "<ver|item|dinheiro|pokemon|curar|memoria> ...",
   async execute({ message, args, prefix, container }) {
     if (!container.permissions.isOwner(message.author.id)) {
       await message.reply(errorNotice("Só o dono do bot pode usar esse comando."));
       return;
     }
     const [group, ...rest] = args.map((arg) => arg.trim()).filter(Boolean);
+    if (group && ["memoria", "memória", "ram"].includes(group.toLowerCase())) {
+      const uptime = Math.floor(process.uptime() / 60);
+      await message.reply(notice("### 🧠 Memória do bot\n" + memoryReport(memorySnapshot(), container.config.memoryLimitMb) + "\n**Ligado há:** " + Math.floor(uptime / 60) + " h " + (uptime % 60) + " min", COLORS.brand));
+      return;
+    }
     const action = group === "ver" || group === "curar" ? undefined : rest.shift()?.toLowerCase();
     const targetId = userIdOf(rest.shift());
     if (!group || !targetId) {

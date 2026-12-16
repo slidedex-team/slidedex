@@ -66,6 +66,54 @@ export function getRoom(id: string): MinigameRoom | undefined {
   return rooms.get(id);
 }
 
+// ---------------------------------------------------------------------------
+// A sala no banco (container.rooms): a espera, quem entrou e o que escolheu. O jogo em si (a cada 100 ms) não é
+// guardado: se o bot reiniciar no meio, a sala volta para a espera e as Berries do Berry Crush voltam para a mochila.
+
+/** Quanto tempo uma sala guardada vale no banco (a espera fecha em 10 minutos e uma partida dura poucos minutos). */
+const STORED_ROOM_MS = 30 * 60_000;
+
+type StoredRoom = Pick<MinigameRoom, "id" | "kind" | "guildId" | "channelId" | "messageId" | "players" | "status" | "createdAt">;
+
+export function persistRoom(container: Container, room: MinigameRoom, now = Date.now()): void {
+  const store = container.rooms;
+  if (!store) return;
+  if (room.status === "over" || room.status === "closed") {
+    void store.delete("minigame", room.id).catch(() => undefined);
+    return;
+  }
+  const { id, kind, guildId, channelId, messageId, players, status, createdAt } = room;
+  const data: StoredRoom = { id, kind, guildId, channelId, ...(messageId ? { messageId } : {}), players, status, createdAt };
+  void store.save("minigame", room.id, data, now + STORED_ROOM_MS).catch((error: unknown) => container.logger?.warn("Não consegui guardar a sala do minijogo", error));
+}
+
+/**
+ * Depois de um reinício: as salas do banco voltam para a memória. Quem estava jogando volta para a espera (todos
+ * escolhem de novo) e, no Berry Crush, recebe de volta a Berry que tinha sido usada.
+ */
+export async function restoreRooms(container: Container, now = Date.now()): Promise<MinigameRoom[]> {
+  const stored = (await container.rooms?.list<StoredRoom>("minigame", now).catch(() => [])) ?? [];
+  const restored: MinigameRoom[] = [];
+  for (const data of stored) {
+    if (rooms.has(data.id) || data.players.some((player) => activeRoomOf(player.userId))) continue;
+    const room: MinigameRoom = { ...data, players: data.players.map((player) => ({ ...player })), dirty: true, urgent: true, lastEdit: 0 };
+    if (room.status === "countdown" || room.status === "playing") {
+      for (const player of room.players) {
+        if (room.kind === "berry-crush" && player.berry) await container.bag.add(player.userId, player.berry, 1);
+        player.ready = false;
+        delete player.berry;
+      }
+      room.status = "lobby";
+      room.createdAt = now;
+      room.notice = "⚠️ O bot reiniciou no meio da partida" + (room.kind === "berry-crush" ? " e as Berries voltaram para a mochila" : "") + ". Entrem de novo para recomeçar.";
+    }
+    rooms.set(room.id, room);
+    persistRoom(container, room, now);
+    restored.push(room);
+  }
+  return restored;
+}
+
 const mention = (userId: string) => "<@" + userId + ">";
 
 function button(id: string, label: string, args: (string | number)[], style = ButtonStyle.Secondary, emoji?: string, disabled = false): ButtonBuilder {
@@ -105,6 +153,7 @@ export async function createRoom(
     lastEdit: 0,
   };
   rooms.set(room.id, room);
+  persistRoom(container, room, now);
   return { room };
 }
 
@@ -120,8 +169,9 @@ export function closeRoom(room: MinigameRoom, notice: string): void {
   room.urgent = true;
 }
 
-export function forgetRoom(room: MinigameRoom): void {
+export function forgetRoom(room: MinigameRoom, container?: Container): void {
   rooms.delete(room.id);
+  void container?.rooms?.delete("minigame", room.id).catch(() => undefined);
 }
 
 export function playerIndex(room: MinigameRoom, userId: string): number {
@@ -169,6 +219,7 @@ export async function choose(container: Container, room: MinigameRoom, userId: s
   player.ready = true;
   room.dirty = true;
   room.urgent = true;
+  persistRoom(container, room);
   return undefined;
 }
 
@@ -194,6 +245,7 @@ export async function startIfReady(container: Container, room: MinigameRoom, now
       delete player.berry;
       room.notice = "**" + player.name + "** não tem mais essa Berry. Escolha outra.";
       room.dirty = true;
+      persistRoom(container, room, now);
       return;
     }
   }
@@ -202,6 +254,7 @@ export async function startIfReady(container: Container, room: MinigameRoom, now
   room.notice = undefined;
   room.dirty = true;
   room.urgent = true;
+  persistRoom(container, room, now);
 }
 
 // ---------------------------------------------------------------------------

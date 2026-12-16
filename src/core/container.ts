@@ -6,6 +6,7 @@ import type { TeamBattleRepository } from "../db/repositories/TeamBattleReposito
 import type { GuildSettingsRepository } from "../db/repositories/GuildSettingsRepository.js";
 import type { PokedexRepository } from "../db/repositories/PokedexRepository.js";
 import type { PokemonRepository } from "../db/repositories/PokemonRepository.js";
+import type { RoomRepository } from "../db/repositories/RoomRepository.js";
 import type { TrainerRepository } from "../db/repositories/TrainerRepository.js";
 import type { EmojiRegistry } from "../modules/emojis/EmojiRegistry.js";
 import type { GameData } from "../modules/gamedata/GameData.js";
@@ -33,6 +34,8 @@ export interface Container {
   teamBattles: TeamBattleRepository;
   campaigns: CampaignRepository;
   pokedex?: PokedexRepository;
+  /** Trocas e salas de minijogo guardadas no banco (sobrevivem ao reinício). */
+  rooms?: RoomRepository;
   game: TrainerService;
   spawns: SpawnService;
   permissions: Permissions;
