@@ -237,6 +237,10 @@ async function execute(container: Container, session: TradeSession): Promise<V2P
     if (trainer?.selectedPokemonId === sent.id) await container.trainers.select(side.userId, received.id);
   }
   dropTrade(container, session.id);
+  container.activity?.({ kind: "traded", a: { userId: a.userId, pokemon: sentA.data }, b: { userId: b.userId, pokemon: sentB.data } });
+  for (const [receiver, sent, result] of [[b, sentA, toB], [a, sentB, toA]] as const) {
+    if (result.evolvedFrom !== undefined) container.activity?.({ kind: "evolved", userId: receiver.userId, from: sent.data, to: result.pokemon });
+  }
   const lines = ["## 🔁 Troca feita!"];
   const files = [];
   const card = new ContainerBuilder().setAccentColor(COLORS.success);

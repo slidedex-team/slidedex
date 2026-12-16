@@ -153,7 +153,7 @@ O banco SQLite é criado em `storage/` e as migrações rodam sozinhas ao inicia
 | `BOT_OWNER_IDS` | IDs extras com permissão de dono, separados por vírgula. O dono do app no Developer Portal já entra sozinho. |
 | `LOG_LEVEL` | `debug`, `info`, `warn` ou `error`. |
 | `MEMORY_LIMIT_MB` | Limite de RAM do plano (padrão 1024, o `MEMORY` do `squarecloud.app`), usado no aviso de memória. |
-| `LOG_CHANNEL_ID` | Canal do Discord que recebe os logs do bot em lotes a cada 5 segundos (padrão: o logdex do servidor oficial). Vazio desliga. |
+| `LOG_CHANNEL_ID` | Canal do Discord da atividade dos jogadores (padrão: o logdex do servidor oficial): novo treinador, capturas (shiny e lendários em destaque), Pokémon recebidos, ovos chocados, evoluções, insígnias, Hall of Fame, trocas e minijogos, em lotes a cada 5 segundos e sem pingar ninguém. Vazio desliga. |
 | `SITE_URL` / `SITE_SYNC_TOKEN` | Endereço do site e o token que o bot usa para mandar as posições dos jogadores (opcional). |
 | `DISCORD_CLIENT_SECRET` / `SITE_SESSION_SECRET` | Login com Discord no site (só no processo do site). |
 

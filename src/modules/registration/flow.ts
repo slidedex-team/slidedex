@@ -140,7 +140,10 @@ async function finishClock(interaction: ComponentInteraction, container: Contain
     return;
   }
   if (trainer) await container.trainers.setProfile(userId, { gender, clockOffset });
-  else await container.game.register(userId, { trainerId: cryptoRng.next32() & 0xffff, secretId: cryptoRng.next32() & 0xffff }, { gender, clockOffset });
+  else {
+    await container.game.register(userId, { trainerId: cryptoRng.next32() & 0xffff, secretId: cryptoRng.next32() & 0xffff }, { gender, clockOffset });
+    container.activity?.({ kind: "registered", userId, female: gender === "female" });
+  }
   const prefix = container.config.discord.prefix;
   await interaction.update({
     ...noticeCard(

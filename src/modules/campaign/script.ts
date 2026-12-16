@@ -51,6 +51,8 @@ export interface ScriptHost {
   pcBoxOf?(pokemonId: number): Promise<number | undefined>;
   /** Task_Hof_InitMonData: o time de agora como fica guardado no Hall of Fame. */
   hallOfFameTeam?(): Promise<Omit<HallOfFameTeam, "at">>;
+  /** Conta no canal de atividade: insígnia nova e entrada no Hall of Fame. */
+  activity?(event: { kind: "badge"; badge: number } | { kind: "hall-of-fame"; species: number[]; count: number }): void;
   /** gSaveBlock2Ptr->playTimeHours: horas de jogo (o Trainer Fan Club perde fãs com o tempo). */
   playHours?(): Promise<number>;
   /** DaisyMassageServices: AdjustFriendship(FRIENDSHIP_EVENT_MASSAGE). */
@@ -822,9 +824,12 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
       state.vars[args[0]!] = Number(getVar(state, args[0]!)) - Number(value(host, args[1]));
       return "next";
     case "setflag":
-    case "setworldmapflag":
+    case "setworldmapflag": {
+      const badge = /^FLAG_BADGE0([1-8])_GET$/.exec(args[0]!);
+      if (badge && !state.flags.includes(args[0]!)) host.activity?.({ kind: "badge", badge: Number(badge[1]) });
       setFlag(state, args[0]!);
       return "next";
+    }
     case "clearflag":
       setFlag(state, args[0]!, false);
       return "next";
@@ -1831,6 +1836,7 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       if (team?.mons.length) state.hallOfFame = [...(state.hallOfFame ?? []), { at: new Date().toISOString(), ...team }].slice(-50);
       // GAME_STAT_ENTERED_HOF (o Hall of Fame guarda só os últimos 50 times)
       state.vars.SLIDEDEX_STAT_ENTERED_HOF = enteredHallOfFame(state) + 1;
+      if (team?.mons.length) host.activity?.({ kind: "hall-of-fame", species: team.mons.map((mon) => mon.species), count: enteredHallOfFame(state) });
       return collectText ? pause(host, run, { kind: "hall-of-fame" }) : "next";
     }
     case "DoCredits":

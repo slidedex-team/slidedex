@@ -228,6 +228,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
         heldItem: null,
       }, rng);
       const { owned } = await container.game.addPokemon(userId, pokemon, guildId);
+      container.activity?.({ kind: "received", userId, pokemon });
       if (!trainer.selectedPokemonId) await container.trainers.select(userId, owned.id);
       return owned.id;
     },
@@ -387,10 +388,12 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
         if (!a || !b) return;
         const egg = createDaycareEgg(data, [a.data, b.data], offspring, container.game.otId(trainer), rng);
         await container.game.addPokemon(userId, egg, guildId);
+        container.activity?.({ kind: "received", userId, pokemon: egg });
       },
       async giveEgg(dex) {
         const egg = createGiftEgg(data, dex, container.game.otId(trainer), rng);
         await container.game.addPokemon(userId, egg, guildId);
+        container.activity?.({ kind: "received", userId, pokemon: egg });
         return true;
       },
       async hatch(index) {
@@ -398,6 +401,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
         if (!owned?.data.isEgg) return undefined;
         const hatched = hatchEgg(data, owned.data, container.game.otId(trainer), mapLabel(state.map));
         await container.pokemon.update(owned.id, { ...hatched, isEgg: false });
+        container.activity?.({ kind: "hatched", userId, pokemon: { ...hatched, isEgg: false } });
         // AddHatchedMonToParty: vista e capturada na Pokédex
         await container.pokedex?.markSeen(userId, [hatched.species]);
         await container.pokedex?.markCaught(userId, [hatched.species]);
@@ -405,6 +409,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
       },
     },
     log: (message) => container.logger?.warn(message),
+    activity: (event) => container.activity?.({ ...event, userId }),
   };
 }
 

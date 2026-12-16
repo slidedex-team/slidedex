@@ -216,6 +216,7 @@ async function applyEvolution(container: Container, owned: OwnedPokemon, evoluti
   const result = evolvePokemon(container.gameData, owned.data, { species: evolution.species });
   await container.pokemon.update(owned.id, result.pokemon);
   flow.evolved = { before: owned.data, after: result.pokemon };
+  container.activity?.({ kind: "evolved", userId: owned.ownerId, from: owned.data, to: result.pokemon });
   const target = container.gameData.species(result.to)!;
   lines.push(`🎉 Parabéns! Seu ${monMention(container, owned.data.species, before)} evoluiu para ${monMention(container, result.to, target.displayName)}!`);
   const after = pokemonName(container, result.pokemon);

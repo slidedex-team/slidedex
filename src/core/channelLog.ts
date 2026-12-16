@@ -1,63 +1,43 @@
-import { inspect } from "node:util";
-import type { LogLevel } from "./logger.js";
-
-const ICONS: Record<LogLevel, string> = { debug: "⚪", info: "🔵", warn: "🟡", error: "🔴" };
-const MESSAGE_LIMIT = 1900;
-const LINE_LIMIT = 1500;
-
-export interface LogTarget {
+/** Destino das mensagens (um canal de texto do Discord). */
+export interface FeedTarget {
   send(options: { content: string; allowedMentions: { parse: [] } }): Promise<unknown>;
 }
 
-/** O que vem junto da linha (erro, objeto): a pilha do erro só com as primeiras linhas. */
-export function describeMeta(meta: unknown[]): string {
-  return meta
-    .map((item) => {
-      if (item instanceof Error) return (item.stack ?? item.name + ": " + item.message).split("\n").slice(0, 6).join("\n");
-      if (typeof item === "string") return item;
-      return inspect(item, { depth: 2, breakLength: 120 });
-    })
-    .join("\n");
-}
+const MESSAGE_LIMIT = 2000;
+const LINE_LIMIT = 1000;
 
-export function formatEntry(level: LogLevel, line: string, meta: unknown[]): string {
-  const extra = meta.length ? "\n" + describeMeta(meta) : "";
-  const body = (line + extra).replace(/```/g, "ˋˋˋ");
-  const text = ICONS[level] + " " + body;
-  return text.length > LINE_LIMIT ? text.slice(0, LINE_LIMIT) + "…" : text;
-}
-
-/** Junta as linhas em mensagens de até ~1900 caracteres, cada uma num bloco de código. */
-export function chunkEntries(entries: string[], limit = MESSAGE_LIMIT): string[] {
+/** Junta as linhas em mensagens de até 2000 caracteres. */
+export function chunkLines(lines: string[], limit = MESSAGE_LIMIT): string[] {
   const messages: string[] = [];
   let current = "";
-  for (const entry of entries) {
-    if (current && current.length + entry.length + 1 > limit - 8) {
+  for (const raw of lines) {
+    const line = raw.length > LINE_LIMIT ? raw.slice(0, LINE_LIMIT) + "…" : raw;
+    if (current && current.length + line.length + 1 > limit) {
       messages.push(current);
       current = "";
     }
-    current += (current ? "\n" : "") + entry;
+    current += (current ? "\n" : "") + line;
   }
   if (current) messages.push(current);
-  return messages.map((body) => "```\n" + body + "\n```");
+  return messages;
 }
 
 /**
- * Os logs do bot num canal do Discord (o logdex): as linhas são guardadas e enviadas em lotes a cada poucos
- * segundos, para não esbarrar no limite de mensagens. Antes do bot conectar, elas esperam na fila.
+ * Um canal do Discord que recebe linhas em lotes a cada poucos segundos (o feed de atividade do logdex),
+ * para não esbarrar no limite de mensagens. Antes do bot conectar, as linhas esperam na fila.
  */
-export class ChannelLog {
+export class ChannelFeed {
   private queue: string[] = [];
   private dropped = 0;
   private timer: NodeJS.Timeout | undefined;
-  private target: LogTarget | undefined;
+  private target: FeedTarget | undefined;
   private sending = false;
   private failed = false;
 
   constructor(private readonly options: { intervalMs?: number; maxQueue?: number; perFlush?: number } = {}) {}
 
-  push(level: LogLevel, line: string, meta: unknown[]): void {
-    this.queue.push(formatEntry(level, line, meta));
+  push(line: string): void {
+    this.queue.push(line);
     const max = this.options.maxQueue ?? 300;
     if (this.queue.length > max) {
       this.dropped += this.queue.length - max;
@@ -66,7 +46,7 @@ export class ChannelLog {
     this.schedule();
   }
 
-  attach(target: LogTarget): void {
+  attach(target: FeedTarget): void {
     this.target = target;
     this.schedule();
   }
@@ -77,27 +57,26 @@ export class ChannelLog {
     this.timer.unref?.();
   }
 
-  /** Manda o que está na fila (até alguns lotes por vez; o resto vai no próximo). */
+  /** Manda o que está na fila (alguns lotes por vez; o resto vai no próximo). */
   async flush(all = false): Promise<void> {
     clearTimeout(this.timer);
     this.timer = undefined;
     if (!this.target || this.sending || !this.queue.length) return;
     this.sending = true;
     try {
-      const entries = this.queue.splice(0, this.queue.length);
+      const lines = this.queue.splice(0, this.queue.length);
       if (this.dropped) {
-        entries.unshift(formatEntry("warn", `${this.dropped} linha(s) de log descartada(s) (fila cheia).`, []));
+        lines.unshift(`-# ${this.dropped} acontecimento(s) ficaram de fora (fila cheia).`);
         this.dropped = 0;
       }
-      const messages = chunkEntries(entries);
+      const messages = chunkLines(lines);
       const now = all ? messages.length : (this.options.perFlush ?? 3);
-      this.queue.unshift(...messages.slice(now).flatMap((content) => content.slice(4, -4).split("\n")));
+      this.queue.unshift(...messages.slice(now).flatMap((content) => content.split("\n")));
       for (const content of messages.slice(0, now)) {
         await this.target.send({ content, allowedMentions: { parse: [] } }).then(
           () => (this.failed = false),
           (error: unknown) => {
-            // só no console: logar pelo logger voltaria para esta mesma fila
-            if (!this.failed) console.warn("Não consegui mandar o log para o canal do Discord", error);
+            if (!this.failed) console.warn("Não consegui mandar a mensagem para o canal de atividade", error);
             this.failed = true;
           },
         );

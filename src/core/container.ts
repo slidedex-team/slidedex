@@ -16,6 +16,7 @@ import type { SpawnService } from "../modules/spawns/SpawnService.js";
 import type { SpriteRenderer } from "../modules/sprites/SpriteRenderer.js";
 import type { SpriteRepository } from "../modules/sprites/SpriteRepository.js";
 import type { TrainerService } from "../modules/trainers/TrainerService.js";
+import type { Activity } from "../modules/activity/activity.js";
 import type { Logger } from "./logger.js";
 
 export interface Container {
@@ -39,4 +40,6 @@ export interface Container {
   game: TrainerService;
   spawns: SpawnService;
   permissions: Permissions;
+  /** Conta no canal de atividade (o logdex) o que os jogadores fazem: capturas, evoluções, insígnias, trocas… */
+  activity?: (event: Activity) => void;
 }

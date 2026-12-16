@@ -463,6 +463,7 @@ async function finalize(container: Container, row: BattleRow, outcome: BattleOut
   if (outcome.type === "caught") {
     const { owned, location } = await container.game.addPokemon(row.userId, outcome.pokemon, row.guildId);
     caught = owned.id;
+    container.activity?.({ kind: "caught", userId: row.userId, pokemon: outcome.pokemon });
     const name = container.gameData.species(outcome.pokemon.species)?.displayName ?? "";
     if (location === "party") extra.push(`-# 📥 ${monMention(container, outcome.pokemon.species, name)} entrou na sua equipe (#${owned.index}).`);
     else extra.push(`${monMention(container, outcome.pokemon.species, name)} foi transferido para o PC de alguém.`, `-# 📥 #${owned.index} no PC.`);

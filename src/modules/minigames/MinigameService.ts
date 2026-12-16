@@ -398,6 +398,8 @@ export async function applyResults(container: Container, room: MinigameRoom, ran
     if (prize) lines.push("🎁 " + prize.winners.map((index) => game.players[index]!.name).join(", ") + " ganhou 1 " + container.emojis.item(prize.item) + " **" + (container.gameData.item(prize.item)?.displayName ?? prize.item) + "**.");
     else lines.push("-# Quem fizer mais pontos, com 3000 ou mais, ganha uma Berry.");
   }
+  const game = room.crush ? "Berry Crush" : room.jump ? "Pokémon Jump" : "Dodrio Berry Picking";
+  container.activity?.({ kind: "minigame", game, userIds: room.players.map((player) => player.userId), summary: lines });
   room.results = lines;
   room.dirty = true;
   room.urgent = true;
