@@ -67,7 +67,7 @@ export const RANKING_CATEGORIES: RankingCategory[] = [
   {
     id: "badges",
     label: "Insígnias",
-    icon: { kind: "ui", name: "place_gym", fallback: "🏅" },
+    icon: { kind: "ui", name: "badge_1", fallback: "🏅" },
     description: "Mais insígnias de Kanto (empate: menos tempo de jogo).",
     include: (stats) => stats.badges > 0,
     compare: chain(desc((stats) => stats.badges), asc((stats) => stats.playMs)),
