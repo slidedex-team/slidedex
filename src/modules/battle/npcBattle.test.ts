@@ -68,6 +68,15 @@ test("batalha contra o Brock: abertura, vitória e prêmio", async () => {
   assert.equal((await trainers.find("u1"))!.money, before + 1400);
 });
 
+test("batalha contra treinador: o estilo de batalha das Opções vai para a batalha (FIXO não pergunta se quer trocar)", async () => {
+  const { container } = await setup(9, 50);
+  const [brock] = await findTrainers("firered-leafgreen", "TRAINER_LEADER_BROCK");
+  const set = await startNpcBattle(container, { userId: "u1", playerName: "Ash", guildId: "g", channelId: "c", versionGroup: "firered-leafgreen", trainer: brock!, seed: SEED, battleStyle: "set" });
+  assert.ok("row" in set);
+  const saved = typeof set.row.state === "string" ? set.row.state : JSON.stringify(set.row.state);
+  assert.match(saved, /"battleStyle":"set"/);
+});
+
 test("batalha contra o Brock: derrota perde dinheiro e cura a equipe", async () => {
   const { container, trainers } = await setup(10, 3);
   const [brock] = await findTrainers("firered-leafgreen", "TRAINER_LEADER_BROCK");

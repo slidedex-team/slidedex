@@ -176,7 +176,7 @@ async function startTrainer(session: Session, interaction: { channelId: string; 
     await resumeScript(session.host);
     return undefined;
   }
-  const started = await startNpcBattle(container, { userId, playerName: session.playerName, guildId: interaction.guildId ?? "", channelId: interaction.channelId, versionGroup: "firered-leafgreen", trainer, early: pause.early, ...seedOf(session) });
+  const started = await startNpcBattle(container, { userId, playerName: session.playerName, guildId: interaction.guildId ?? "", channelId: interaction.channelId, versionGroup: "firered-leafgreen", trainer, early: pause.early, battleStyle: state.options?.battleStyle ?? "shift", ...seedOf(session) });
   if ("error" in started) return started.error;
   state.battle = { kind: "trainer", early: pause.early };
   state.battleResult = undefined;
@@ -194,7 +194,7 @@ async function startEReader(session: Session, interaction: { channelId: string; 
   const { container, userId, state } = session;
   const visitor = visitingTrainerOf(state);
   const started = visitor
-    ? await startEReaderBattle(container, { userId, playerName: session.playerName, guildId: interaction.guildId ?? "", channelId: interaction.channelId, visitor, partyIds: halfPartyOf(state), ...seedOf(session) })
+    ? await startEReaderBattle(container, { userId, playerName: session.playerName, guildId: interaction.guildId ?? "", channelId: interaction.channelId, visitor, partyIds: halfPartyOf(state), battleStyle: state.options?.battleStyle ?? "shift", ...seedOf(session) })
     : { error: "O treinador visitante já foi embora." };
   if ("error" in started) {
     // sem batalha: conta como empate e o script segue (a velha comenta e o jogador sobe)
@@ -223,7 +223,7 @@ async function startTower(session: Session, interaction: { channelId: string; gu
     await resumeScript(session.host);
     return undefined;
   }
-  const started = await startTowerBattle(container, { userId, playerName: session.playerName, guildId: interaction.guildId ?? "", channelId: interaction.channelId, battle, ...seedOf(session) });
+  const started = await startTowerBattle(container, { userId, playerName: session.playerName, guildId: interaction.guildId ?? "", channelId: interaction.channelId, battle, battleStyle: state.options?.battleStyle ?? "shift", ...seedOf(session) });
   if ("error" in started) return started.error;
   state.battle = { kind: "trainer", early: false };
   state.battleResult = undefined;
@@ -314,6 +314,7 @@ async function handleField(session: Session, interaction: StringSelectMenuIntera
   const key = interaction.values[0] ?? "";
   session.host.abilities = await fieldAbilities(session);
   if (key === "f:travel") return present(session, interaction, { journey: {} });
+  if (key === "f:options") return present(session, interaction, { settings: true });
   if (key === "f:" + VS_SEEKER_KEY) {
     if (!((await session.container.bag.get(session.userId))[VS_SEEKER_ITEM] ?? 0)) return present(session, interaction, { notice: "Você não tem o VS Seeker." });
     session.state.frames.push(snapshot(session.host, vsSeekerText(useVsSeeker(session.host, rngOf(session)))));
@@ -582,6 +583,12 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         if (!interaction.isStringSelectMenu() || state.script || state.frames.length) return present(session, interaction);
         void busyOf(interaction)?.now();
         return present(session, interaction, { journey: { pick: interaction.values[0] ?? "" } });
+      case "opt": {
+        // OPTION: o estilo de batalha (vale nas próximas batalhas contra treinador)
+        const style = rest[0] === "set" ? "set" : "shift";
+        state.options = { ...state.options, battleStyle: style };
+        return present(session, interaction, { settings: true, notice: style === "set" ? "📌 Estilo de batalha: **FIXO (Set)**. O jogo não pergunta mais se você quer trocar quando o treinador manda o próximo Pokémon." : "🔄 Estilo de batalha: **TROCAR (Shift)**. O jogo pergunta se você quer trocar quando o treinador manda o próximo Pokémon." });
+      }
       case "jquick":
         // os atalhos (último Centro, voltar): a chave tem ":" e o customId é separado por ":"
         if (state.script || state.frames.length) return present(session, interaction);

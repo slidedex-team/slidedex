@@ -309,7 +309,7 @@ export type NpcCommand =
 /** Começa a batalha contra um treinador do jogo. */
 export async function startNpcBattle(
   container: Container,
-  input: { userId: string; playerName: string; guildId: string; channelId: string; versionGroup: SpriteVersionGroup; trainer: TrainerData; title?: string; early?: boolean; /** gRngValue do jogador: a equipe e a batalha saem dele */ seed?: number },
+  input: { userId: string; playerName: string; guildId: string; channelId: string; versionGroup: SpriteVersionGroup; trainer: TrainerData; title?: string; early?: boolean; /** gRngValue do jogador: a equipe e a batalha saem dele */ seed?: number; /** OPTION: "set" não pergunta se quer trocar */ battleStyle?: "shift" | "set" },
 ): Promise<{ error: string } | { row: BattleRow }> {
   const vg = trainerVersionGroup(input.versionGroup);
   const { trainer } = input;
@@ -333,6 +333,7 @@ export async function startNpcBattle(
     versionGroup: vg,
     environment: environmentFor(background),
     prizeMoney: prizeMoney(trainer, trainerLastMonLevel(trainer), vg, { doubleBattle: trainer.doubleBattle }),
+    ...(input.battleStyle ? { battleStyle: input.battleStyle } : {}),
     ...(rng ? { seed: rng.state } : {}),
   });
   const meta: NpcMeta = { trainerId: trainer.id, versionGroup: vg, name: title, pic: trainer.picFile, background, startBag: bag, intro: true, playerName: input.playerName, introEvents: result.events as FieldEvent[], ...(input.early ? { early: true } : {}) };
@@ -383,7 +384,7 @@ function towerName(name: string): string {
 /** DoTrainerTowerBattle: a batalha do andar, com a equipe no nível mais alto da equipe do jogador e o fundo de link. */
 export async function startTowerBattle(
   container: Container,
-  input: { userId: string; playerName: string; guildId: string; channelId: string; battle: TowerBattle; seed?: number },
+  input: { userId: string; playerName: string; guildId: string; channelId: string; battle: TowerBattle; seed?: number; battleStyle?: "shift" | "set" },
 ): Promise<{ error: string } | { row: BattleRow }> {
   const { battle: tower } = input;
   const owned = (await container.game.party(input.userId)).filter((member) => !member.data.isEgg);
@@ -406,6 +407,7 @@ export async function startTowerBattle(
     environment: environmentFor(background),
     prizeMoney: 0,
     trainerTower: true,
+    ...(input.battleStyle ? { battleStyle: input.battleStyle } : {}),
     ...(rng ? { seed: rng.state } : {}),
   });
   const meta: NpcMeta = { trainerId: "TRAINER_TOWER", versionGroup: "firered-leafgreen", name: title, pic: tower.trainer.pic, background, startBag: bag, intro: true, playerName: input.playerName, introEvents: result.events as FieldEvent[], tower: { playerWon: tower.playerWon, playerLost: tower.playerLost } };
@@ -422,7 +424,7 @@ export async function startTowerBattle(
  */
 export async function startEReaderBattle(
   container: Container,
-  input: { userId: string; playerName: string; guildId: string; channelId: string; visitor: VisitingTrainer; partyIds: number[]; seed?: number },
+  input: { userId: string; playerName: string; guildId: string; channelId: string; visitor: VisitingTrainer; partyIds: number[]; seed?: number; battleStyle?: "shift" | "set" },
 ): Promise<{ error: string } | { row: BattleRow }> {
   const { visitor } = input;
   const party = await container.game.party(input.userId);
@@ -448,6 +450,7 @@ export async function startEReaderBattle(
     environment: environmentFor(background),
     prizeMoney: 0,
     trainerTower: true,
+    ...(input.battleStyle ? { battleStyle: input.battleStyle } : {}),
     ...(rng ? { seed: rng.state } : {}),
   });
   const meta: NpcMeta = { trainerId: "EREADER", versionGroup: "firered-leafgreen", name: visitor.name, pic: visitor.female ? "leaf" : "red", background, startBag: bag, intro: true, playerName: input.playerName, introEvents: result.events as FieldEvent[], tower: { playerWon: [visitor.won.replace(/\\n/g, " ")], playerLost: [visitor.lost.replace(/\\n/g, " ")] } };

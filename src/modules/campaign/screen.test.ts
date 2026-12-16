@@ -754,6 +754,48 @@ test("viagem: o Partir do Discord (customId separado por \":\") começa a viagem
   assert.match(edits.at(-1) ?? "", /:jgo:p:ROUTE1:10:20"/, "volta para o bloco exato de onde saiu");
 });
 
+test("Opções: o menu de campo tem Opções e o estilo de batalha troca entre TROCAR (Shift) e FIXO (Set) como no jogo", async () => {
+  const { container, session } = await setup();
+  const { playButton } = await import("../../commands/game/play.js");
+  session.state.map = "MAP_PALLET_TOWN";
+  session.state.player = { x: 6, y: 8, facing: "down", elevation: 3 };
+  session.state.session = { objects: {}, hidden: [], shown: [] };
+  session.state.vars.VAR_MAP_SCENE_PALLET_TOWN_OAK = 3;
+  await saveSession(session);
+  const screen = json(await buildScreen(session));
+  assert.match(screen, /"value":"f:options"/);
+  assert.match(screen, /Estilo de batalha: TROCAR \(Shift\)/);
+  const edits: string[] = [];
+  const interaction = (values?: string[]) => ({
+    user: { id: "u1", username: "Leaf" },
+    guildId: null,
+    guild: null,
+    channelId: "c",
+    message: { id: "m1" },
+    deferred: false,
+    replied: false,
+    values,
+    isStringSelectMenu: () => Boolean(values),
+    isButton: () => !values,
+    isModalSubmit: () => false,
+    async deferUpdate() {
+      this.deferred = true;
+    },
+    async editReply(payload: { components: unknown[] }) {
+      edits.push(json(payload));
+      return { id: "m1" };
+    },
+  });
+  await playButton.execute(interaction(["f:options"]) as never, ["u1", "field"], container);
+  assert.match(edits.at(-1)!, /OPÇÕES/);
+  assert.match(edits.at(-1)!, /jg:u1:opt:set/);
+  await playButton.execute(interaction() as never, ["u1", "opt", "set"], container);
+  assert.match(edits.at(-1)!, /Estilo de batalha:\*\* FIXO \(Set\)/);
+  assert.equal((await container.campaigns.get("u1"))!.state.options?.battleStyle, "set");
+  await playButton.execute(interaction() as never, ["u1", "opt", "shift"], container);
+  assert.equal((await container.campaigns.get("u1"))!.state.options?.battleStyle, "shift");
+});
+
 test("viagem: save antigo ganha as cidades conhecidas e as rotas curtas entre elas na lista de visitados", async () => {
   const { seedVisited } = await import("./journey.js");
   const { session } = await setup();

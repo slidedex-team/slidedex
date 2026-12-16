@@ -840,6 +840,8 @@ export interface ScreenOptions {
   union?: string;
   /** Menu Viajar: a página da lista e o lugar escolhido (a tela antes de partir). */
   journey?: { page?: number; pick?: string };
+  /** A janela OPTION do jogo. */
+  settings?: true;
 }
 
 type ChoicePause = Extract<ScriptPause, { kind: "choice" }>;
@@ -1030,6 +1032,10 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
     await journeyControls(session, card, options.journey);
     return v2(card, files);
   }
+  if (options.settings) {
+    optionControls(session, card);
+    return v2(card, files);
+  }
   if (options.fly) {
     const places = flyDestinations(session.host);
     card.addTextDisplayComponents(text("🕊️ Voar para onde?"));
@@ -1092,6 +1098,8 @@ function mapControls(session: Session, card: ContainerBuilder, routes: Route[], 
   const actions = fieldActions(session.host);
   // a viagem a pé até um lugar já visitado (o menu Viajar)
   if (canJourney(session.host) && journeyPlaces(session.host).some((place) => place.map !== state.map)) actions.unshift({ key: "f:travel", label: "Viajar", description: "Ir a pé até um lugar onde você já esteve", emoji: "🧭" });
+  // OPTION do menu START (o estilo de batalha)
+  if (!state.script) actions.push({ key: "f:options", label: "Opções", description: "Estilo de batalha: " + (state.options?.battleStyle === "set" ? "FIXO (Set)" : "TROCAR (Shift)"), emoji: "⚙️" });
   if (actions.length) {
     card.addActionRowComponents(
       row(
@@ -1353,6 +1361,27 @@ async function journeyControls(session: Session, card: ContainerBuilder, view: {
       button(userId, "Anterior", ["jmenu", page - 1], ButtonStyle.Secondary, "◀️").setDisabled(page === 0),
       button(userId, "Página " + (page + 1) + "/" + pages, ["jmenu", page, "p"]).setDisabled(true),
       button(userId, "Próxima", ["jmenu", page + 1], ButtonStyle.Secondary, "▶️").setDisabled(page >= pages - 1),
+      button(userId, "Voltar", ["stay"]),
+    ),
+  );
+}
+
+/** A janela OPTION do jogo (só o que vale no Discord: o estilo de batalha). */
+function optionControls(session: Session, card: ContainerBuilder): void {
+  const { userId, state } = session;
+  const set = state.options?.battleStyle === "set";
+  card.addTextDisplayComponents(
+    text(
+      "⚙️ **OPÇÕES**",
+      "**Estilo de batalha:** " + (set ? "FIXO (Set)" : "TROCAR (Shift)"),
+      "-# **TROCAR (Shift):** quando o Pokémon do treinador desmaia, o jogo pergunta se você quer trocar o seu antes de ele mandar o próximo.",
+      "-# **FIXO (Set):** não pergunta; o seu continua na batalha. Como no jogo, nas batalhas duplas nunca há essa pergunta.",
+    ),
+  );
+  card.addActionRowComponents(
+    row(
+      button(userId, "TROCAR (Shift)", ["opt", "shift"], set ? ButtonStyle.Secondary : ButtonStyle.Primary, "🔄").setDisabled(!set),
+      button(userId, "FIXO (Set)", ["opt", "set"], set ? ButtonStyle.Primary : ButtonStyle.Secondary, "📌").setDisabled(set),
       button(userId, "Voltar", ["stay"]),
     ),
   );
