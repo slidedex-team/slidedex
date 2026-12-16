@@ -14,7 +14,7 @@ import { createLobby, lobbyCard } from "../../modules/multibattle/MultiBattleSer
 import type { ScriptPause } from "../../modules/campaign/state.js";
 import type { UserSelectMenuInteraction } from "discord.js";
 import { towerBattle } from "../../modules/campaign/trainerTower.js";
-import { arrive, finishCredits, finishHallOfFame, mapEntry, resumeScript, safariOutOfBallsMidBattle, settle, travelMs, walk, whiteOut } from "../../modules/campaign/engine.js";
+import { arrive, finishCredits, finishHallOfFame, GRASS_SEARCH_MS, grassRoute, mapEntry, resumeScript, safariOutOfBallsMidBattle, settle, stepMs, travelMs, walk, whiteOut, type Route } from "../../modules/campaign/engine.js";
 import { answerScript, halfPartyOf, hasFlag, profileOf, SAFARI_FLAG, snapshot, startScript, submitEasyChat, visitingTrainerOf } from "../../modules/campaign/script.js";
 import { useVsSeeker, vsSeekerText } from "../../modules/campaign/vsSeeker.js";
 import { flyTo, useFieldAction } from "../../modules/campaign/field.js";
@@ -105,7 +105,10 @@ async function finishTravel(session: Session): Promise<{ encounter?: { species: 
   if (!travel) return {};
   session.state.travel = undefined;
   const result = await arrive(session.host, travel.arrival);
-  return { ...(result.encounter ? { encounter: result.encounter } : {}), ...(result.soon ? { notice: "🚧 **" + result.soon + "** chega em breve!" } : {}) };
+  // a rodada no mato acabou sem nada: os passos andados (com Repel, só passa quem tem nível para isso)
+  const quiet = travel.search && travel.arrival.kind === "none" && !result.encounter;
+  const notice = quiet ? "🌿 Nenhum Pokémon apareceu em " + (travel.steps ?? 0) + " passos." : result.soon ? "🚧 **" + result.soon + "** chega em breve!" : undefined;
+  return { ...(result.encounter ? { encounter: result.encounter } : {}), ...(notice ? { notice } : {}) };
 }
 
 /** O gRngValue do jogador (gameRng.ts). */
@@ -335,6 +338,22 @@ async function handleGo(session: Session, interaction: ComponentInteraction, key
     await present(session, interaction, { notice: "🚧 Essa área chega em breve!" });
     return;
   }
+  await walkRoute(session, interaction, route);
+}
+
+/** A rodada no mato: vai e volta entre dois blocos com encontro por até 30 segundos de caminhada. */
+async function handleGrass(session: Session, interaction: ComponentInteraction): Promise<void> {
+  void busyOf(interaction)?.now();
+  delete session.state.session.passage;
+  session.host.abilities = await fieldAbilities(session);
+  const map = session.host.world.maps[session.state.map]!;
+  const route = grassRoute(session.host, Math.max(1, Math.floor(GRASS_SEARCH_MS / stepMs(map, session.state))));
+  if (!route) return present(session, interaction, { notice: "Não tem mato (nem onde aparecer Pokémon) do seu lado." });
+  await walkRoute(session, interaction, route, true);
+}
+
+async function walkRoute(session: Session, interaction: ComponentInteraction, route: Route, search = false): Promise<void> {
+  const destination = route.destination;
   const scene = snapshot(session.host, "");
   const field = await fieldParty(session);
   const walked = walk(session.host, route, rngOf(session), field);
@@ -351,11 +370,11 @@ async function handleGo(session: Session, interaction: ComponentInteraction, key
     await present(session, interaction, result.soon ? { notice: "🚧 **" + result.soon + "** chega em breve!" } : {});
     return;
   }
-  const delay = travelMs(walked.steps, map, session.state);
+  const delay = search ? Math.min(walked.steps * stepMs(map, session.state), GRASS_SEARCH_MS) : travelMs(walked.steps, map, session.state);
   const { map: _map, text: _text, ...rest } = scene;
   // o "chega em" do Discord conta em segundos inteiros: a chegada cai num segundo cheio para bater com ele
   const until = Math.ceil((Date.now() + delay) / 1000) * 1000;
-  session.state.travel = { until, label: destination.key.startsWith("e:") ? walked.label.replace(/^Andar/, "Andando") : "Indo até **" + walked.label.replace(/^(Falar com |Ver: |Entrar: |Ir para |Sair para )/, "") + "**", arrival: walked.arrival, scene: { map: scene.map, ...rest } };
+  session.state.travel = { until, ...(search ? { search: true, steps: walked.steps } : {}), label: search ? "Procurando Pokémon" : destination.key.startsWith("e:") ? walked.label.replace(/^Andar/, "Andando") : "Indo até **" + walked.label.replace(/^(Falar com |Ver: |Entrar: |Ir para |Sair para )/, "") + "**", arrival: walked.arrival, scene: { map: scene.map, ...rest } };
   await saveSession(session);
   await interaction.update({ ...(await buildScreen(session)), attachments: [] });
   scheduleArrival(session, interaction, until);
@@ -435,6 +454,9 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
       case "go":
         if (!interaction.isStringSelectMenu() || state.script || state.frames.length) return present(session, interaction);
         return handleGo(session, interaction, interaction.values[0]);
+      case "grass":
+        if (state.script || state.frames.length) return present(session, interaction);
+        return handleGrass(session, interaction);
       case "walk":
         // as setas: andar meia tela para um lado (o mesmo destino "e:" do menu)
         if (state.script || state.frames.length) return present(session, interaction);

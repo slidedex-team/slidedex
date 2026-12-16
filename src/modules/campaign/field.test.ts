@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Rng } from "../../domain/pokemon/types.js";
-import { arrive, encounterStep, fishBite, mapEntry, reachable, search, walk } from "./engine.js";
+import { arrive, encounterStep, fishBite, grassRoute, mapEntry, reachable, search, walk } from "./engine.js";
 import { fieldActions, flyDestinations, flyTo, useFieldAction } from "./field.js";
 import { snapshot, type ScriptHost } from "./script.js";
 import { newGame, type FieldAbilities } from "./state.js";
-import { cellAt, cellCollision, isSurfable, loadWorld, type World } from "./world.js";
+import { cellAt, cellCollision, cellEncounter, isSurfable, loadWorld, type World } from "./world.js";
 
 const never: Rng = { next32: () => 0xffffffff - 1 } as Rng;
 const zero: Rng = { next32: () => 0 } as Rng;
@@ -159,4 +159,41 @@ test("Strength: depois de usar, a pedra grande anda um bloco para onde o jogador
   assert.deepEqual([host.state.session.objects.boulder?.x, host.state.session.objects.boulder?.y], [spot.x + 1, spot.y]);
   await mapEntry.enterMap(host, "MAP_ROUTE1", spot.x - 1, spot.y, "right");
   assert.ok(!host.state.flags.includes("FLAG_SYS_USE_STRENGTH"), "o Strength acaba ao trocar de mapa");
+});
+
+test("Procurar no mato: vai e volta entre blocos de mato, para no encontro e sem mato do lado não dá", () => {
+  const { host } = fakeHost();
+  const map = host.world.maps.MAP_ROUTE1!;
+  const grass = (x: number, y: number) => {
+    const cell = cellAt(map, x, y);
+    return cell !== undefined && cellEncounter(cell) === 1 && !cellCollision(cell);
+  };
+  // um bloco fora do mato com dois blocos de mato em linha do lado
+  let edge: { x: number; y: number } | undefined;
+  for (let y = 1; y < map.height - 2 && !edge; y++) {
+    for (let x = 0; x < map.width && !edge; x++) {
+      const cell = cellAt(map, x, y);
+      if (cell !== undefined && !cellCollision(cell) && cellEncounter(cell) === 0 && grass(x, y + 1) && grass(x, y + 2)) edge = { x, y };
+    }
+  }
+  assert.ok(edge, "a Route 1 tem beira de mato");
+  place(host, "MAP_ROUTE1", edge.x, edge.y);
+  const route = grassRoute(host, 10)!;
+  assert.ok(route);
+  assert.equal(route.path.length, 11);
+  assert.ok(route.path.slice(1).every((node) => grass(node.x, node.y)), "depois do primeiro passo só pisa no mato");
+  assert.notDeepEqual(route.path[1], route.path[2], "vai e volta entre dois blocos");
+  assert.deepEqual(route.path[1], route.path[3]);
+  // sem encontro (dado sempre alto): anda tudo e chega sem nada
+  const quiet = walk(host, route, never);
+  assert.equal(quiet.steps, 10);
+  assert.equal(quiet.arrival.kind, "none");
+  // com o dado baixo o Pokémon aparece no meio da rodada
+  place(host, "MAP_ROUTE1", edge.x, edge.y);
+  const found = walk(host, grassRoute(host, 10)!, zero);
+  assert.equal(found.arrival.kind, "encounter");
+  assert.ok(found.steps < 10);
+  // Pallet Town não tem mato
+  place(host, "MAP_PALLET_TOWN", 6, 8);
+  assert.equal(grassRoute(host, 10), null);
 });

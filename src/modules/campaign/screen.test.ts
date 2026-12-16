@@ -504,3 +504,28 @@ test("tela do jogo: a seta que para na frente da escada pergunta se é para pass
   delete session.state.session.passage;
   assert.doesNotMatch(ids(await buildScreen(session)), /:pass"/, "com o Não a pergunta some");
 });
+
+test("tela do jogo: o botão Procurar só aparece em mapa com encontro e só fica ativo com mato do lado", async () => {
+  const { session } = await setup();
+  const map = session.host.world.maps.MAP_ROUTE1!;
+  const at = (want: (x: number, y: number) => boolean) => {
+    for (let y = 1; y < map.height - 1; y++) for (let x = 1; x < map.width - 1; x++) if (want(x, y)) return { x, y };
+    return undefined;
+  };
+  const cell = (x: number, y: number) => map.cells[y * map.width + x]!;
+  const encounter = (x: number, y: number) => ((cell(x, y) >> 9) & 7) === 1 && ((cell(x, y) >> 12) & 3) === 0;
+  const grass = at((x, y) => encounter(x, y) && encounter(x, y + 1))!;
+  const search = (body: string) => /"custom_id":"[^"]*:grass"[^}]*"disabled":(true|false)/.exec(body)?.[1];
+  session.state.map = "MAP_ROUTE1";
+  session.state.player = { x: grass.x, y: grass.y, facing: "down", elevation: 3 };
+  session.state.session = { objects: {}, hidden: [], shown: [] };
+  const inGrass = json(await buildScreen(session));
+  assert.match(inGrass, /:grass"/);
+  assert.equal(search(inGrass), "false");
+  const far = at((x, y) => ((cell(x, y) >> 12) & 3) === 0 && [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dy]) => !encounter(x + dx!, y + dy!)))!;
+  session.state.player = { x: far.x, y: far.y, facing: "down", elevation: 3 };
+  assert.equal(search(json(await buildScreen(session))), "true");
+  session.state.map = "MAP_PALLET_TOWN";
+  session.state.player = { x: 6, y: 8, facing: "down", elevation: 3 };
+  assert.doesNotMatch(json(await buildScreen(session)), /:grass"/);
+});

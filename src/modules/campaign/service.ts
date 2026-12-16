@@ -28,7 +28,7 @@ import { currentHpOf } from "../../domain/evolution/stats.js";
 import { abilityOf } from "../../domain/pokemon/stats.js";
 import type { Rng } from "../../domain/pokemon/types.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
-import { mapEntry, menuRoutes, RIVAL_EMOJI, settle, travelMs, type Route } from "./engine.js";
+import { grassRoute, mapEntry, menuRoutes, RIVAL_EMOJI, settle, travelMs, type Route } from "./engine.js";
 import { npcEmoji, placeEmoji, placeOf } from "./overworldEmojis.js";
 import { cameraFor, composeOverworld, onScreen, renderOverworld, shortLabel, type MapLabel } from "./render.js";
 import { isHmMove } from "../../domain/evolution/index.js";
@@ -892,7 +892,8 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
     }
     // o tempo fixo vale mesmo com o relógio do aparelho atrasado; o <t:R> do Discord conta sozinho
     const seconds = Math.max(1, Math.round((state.travel.until - Date.now()) / 1000));
-    card.addTextDisplayComponents(text("🚶 " + state.travel.label + "… chega em ~" + seconds + " s (<t:" + Math.round(state.travel.until / 1000) + ":R>)."));
+    const until = "<t:" + Math.round(state.travel.until / 1000) + ":R>";
+    card.addTextDisplayComponents(text(state.travel.search ? "🌿 Procurando Pokémon no mato… até ~" + seconds + " s (" + until + ")." : "🚶 " + state.travel.label + "… chega em ~" + seconds + " s (" + until + ")."));
     // os controles de onde ele saiu continuam na tela, desativados, até chegar
     const saved = state.player;
     const origin = state.travel.scene.player;
@@ -1046,14 +1047,14 @@ function mapControls(session: Session, card: ContainerBuilder, routes: Route[], 
   const walks = routes.filter((route) => route.destination.key.startsWith("e:"));
   const places = routes.filter((route) => !route.destination.key.startsWith("e:"));
   // as setas ficam sempre no mesmo lugar: sem caminho para aquele lado, o botão fica desativado
-  card.addActionRowComponents(
-    row(
-      ...WALK_BUTTONS.map(({ facing, label, emoji }) => {
-        const walk = walks.find((route) => route.destination.key === "e:" + facing);
-        return button(userId, label, ["walk", facing], ButtonStyle.Secondary, emoji).setDisabled(disabled || !walk);
-      }),
-    ),
-  );
+  const arrows = WALK_BUTTONS.map(({ facing, label, emoji }) => {
+    const walk = walks.find((route) => route.destination.key === "e:" + facing);
+    return button(userId, label, ["walk", facing], ButtonStyle.Secondary, emoji).setDisabled(disabled || !walk);
+  });
+  // a rodada no mato: só nos mapas com encontro, ativa quando há mato (ou água, surfando) do lado
+  const wild = state.surfing ? here.encounters?.water : here.encounters?.land;
+  if (wild) arrows.push(button(userId, "Procurar", ["grass"], ButtonStyle.Success, "🌿").setDisabled(disabled || Boolean(state.script) || !grassRoute(session.host, 1)));
+  card.addActionRowComponents(row(...arrows));
   if (places.length) {
     card.addActionRowComponents(
       row(

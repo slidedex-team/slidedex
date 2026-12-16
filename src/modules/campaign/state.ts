@@ -161,6 +161,9 @@ export interface Travel {
   arrival: Arrival;
   /** Onde o jogador estava ao sair (a tela mostra isso enquanto ele anda). */
   scene: Omit<SceneFrame, "text">;
+  /** A rodada no mato (procurar Pokémon): os passos andados, para dizer quantos foram se nada aparecer. */
+  search?: true;
+  steps?: number;
 }
 
 export type Arrival =

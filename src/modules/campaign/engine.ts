@@ -1334,6 +1334,61 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
   return { steps, arrival: route.goal.arrival, label: route.destination.label };
 }
 
+/** A rodada no mato procura por até 30 segundos de caminhada. */
+export const GRASS_SEARCH_MS = 30_000;
+
+/** O bloco tem encontro do jeito que o jogador está: mato (ou chão de caverna) andando, água surfando. */
+function encounterCell(host: Walker, map: WorldMap, node: Node): boolean {
+  const cell = liveCell(map, host.state.session.tiles, node.x, node.y);
+  const table = host.state.surfing ? map.encounters?.water : map.encounters?.land;
+  return cell !== undefined && Boolean(table) && cellEncounter(cell) === (host.state.surfing ? 2 : 1) && !isForcedMovementTile(host.world, cell);
+}
+
+/**
+ * A rodada clássica para achar Pokémon: andar para lá e para cá entre o bloco do jogador e um vizinho com encontro
+ * (girar parado não conta no jogo; só o passo para um bloco novo chama o encontro). Prefere o vizinho em que os dois
+ * blocos têm encontro (sem a troca de tipo de bloco, que corta 40% no dado de 60%). null se não há mato do lado.
+ */
+export function grassRoute(host: Walker, maxSteps: number): Route | null {
+  if (host.state.script) return null;
+  const map = currentMap(host);
+  const here: Node = { x: host.state.player.x, y: host.state.player.y, z: host.state.player.elevation, ...(host.state.surfing ? { water: true } : {}) };
+  const candidates: { node: Node; facing: Facing }[] = [];
+  for (const facing of FACINGS) {
+    const moved = stepOnce(host, map, here, facing);
+    if (!moved || moved.cost !== 1 || isWarp(map, moved.node.x, moved.node.y) || Boolean(moved.node.water) !== Boolean(here.water)) continue;
+    const back = stepOnce(host, map, moved.node, opposite(facing));
+    if (!back || back.node.x !== here.x || back.node.y !== here.y) continue;
+    if (encounterCell(host, map, moved.node)) candidates.push({ node: moved.node, facing });
+  }
+  if (!candidates.length || maxSteps < 1) return null;
+  // na beira do mato: entra e vai e volta entre dois blocos de mato
+  let first = candidates[0]!;
+  let second: { node: Node; facing: Facing } = { node: here, facing: opposite(first.facing) };
+  if (!encounterCell(host, map, here)) {
+    for (const candidate of candidates) {
+      const inner = FACINGS.map((facing) => ({ moved: stepOnce(host, map, candidate.node, facing), facing })).find(
+        ({ moved, facing }) => moved && moved.cost === 1 && !isWarp(map, moved.node.x, moved.node.y) && (moved.node.x !== here.x || moved.node.y !== here.y) && encounterCell(host, map, moved.node) && stepOnce(host, map, moved.node, opposite(facing))?.node.x === candidate.node.x,
+      );
+      if (inner?.moved) {
+        first = candidate;
+        second = { node: inner.moved.node, facing: inner.facing };
+        break;
+      }
+    }
+  }
+  const path: Node[] = [here];
+  const facings: Facing[] = [];
+  for (let index = 1; index <= maxSteps; index++) {
+    const toFirst = index % 2 === 1;
+    path.push(toFirst ? first.node : second.node);
+    facings.push(index === 1 ? first.facing : toFirst ? opposite(second.facing) : second.facing);
+  }
+  const last = path[path.length - 1]!;
+  const goal: Goal = { x: last.x, y: last.y, facing: facings[facings.length - 1]!, arrival: { kind: "none" } };
+  return { destination: { key: "grass", label: "Procurando Pokémon", emoji: "🌿", goals: [goal], targets: [] }, goal, path, steps: maxSteps };
+}
+
 /** Chegou: fala com quem estava indo, entra na porta, troca de mapa ou começa a cena do gatilho. */
 export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ encounter?: { species: number; level: number; roamer?: boolean }; soon?: string }> {
   const { state, world } = host;
