@@ -52,17 +52,18 @@ function toPallet(clock = 0): Journey {
   return { key: "h:PALLET_TOWN", label: "Pallet Town", map: "MAP_PALLET_TOWN", x: 6, y: 8, channelId: "c", guildId: null, clock, steps: 0, startedAt: clock };
 }
 
-test("Viagem: 4 s por passo a pé, metade correndo ou surfando, um quarto de Bicycle", () => {
+test("Viagem: cada passo leva o mesmo que andar pelos botões (metade correndo ou surfando, um quarto de Bicycle)", () => {
   const route = world.maps.MAP_ROUTE1!;
   const state = newGame();
-  assert.equal(journeyStepMs(route, state), 4000);
+  assert.equal(journeyStepMs(route, state), 400);
+  assert.equal(journeyStepMs(world.maps.MAP_PALLET_TOWN!, state), 300);
   state.flags.push("FLAG_SYS_B_DASH");
-  assert.equal(journeyStepMs(route, state), 2000);
-  assert.equal(journeyStepMs(route, state, true), 2000);
+  assert.equal(journeyStepMs(route, state), 200);
+  assert.equal(journeyStepMs(route, state, true), 200);
   state.flags.push("FLAG_GOT_BICYCLE");
-  assert.equal(journeyStepMs(route, state), 1000);
+  assert.equal(journeyStepMs(route, state), 100);
   // na caverna a Bicycle não anda: o jogador vai correndo
-  assert.equal(journeyStepMs(world.maps.MAP_MT_MOON_1F!, state), 2000);
+  assert.equal(journeyStepMs(world.maps.MAP_MT_MOON_1F!, state), 150);
 });
 
 test("Viagem: o caminho cruza mapas pelas divisas e pelas portarias (Viridian Forest até Pewter)", () => {
@@ -78,7 +79,7 @@ test("Viagem: o caminho cruza mapas pelas divisas e pelas portarias (Viridian Fo
   // atravessar a divisa é mais um passo
   const crossings = plan.legs.filter((leg) => leg.goal.arrival.kind === "connection").length;
   assert.equal(plan.steps, plan.legs.reduce((total, leg) => total + leg.steps, 0) + crossings);
-  assert.equal(plan.ms, plan.steps * 2000, "correndo, 2 s por passo");
+  assert.ok(plan.ms >= plan.steps * 100 && plan.ms <= plan.steps * 200, "correndo, como andando pelos botões: 0,1 a 0,2 s por passo");
 });
 
 test("Viagem: o menu lista os lugares visitados que dá para alcançar, do mais perto ao mais longe", () => {
@@ -102,9 +103,9 @@ test("Viagem: anda só os passos que o relógio deixa e chega no destino, marcan
   const field = party();
   const journey = toPallet();
   const plan = planJourney(host, journey)!;
-  assert.equal(await advanceJourney(host, journey, 20 * 2000 + 500, field), undefined, "ainda andando");
-  assert.equal(journey.steps, 20);
-  assert.equal(journey.clock, 40_000);
+  assert.equal(await advanceJourney(host, journey, 3000, field), undefined, "ainda andando");
+  assert.ok(journey.steps > 5 && journey.steps < plan.steps, "só os passos que couberam em 3 s");
+  assert.ok(journey.clock <= 3000 && journey.clock > 2500);
   const stop = await advanceJourney(host, journey, Infinity, field);
   assert.deepEqual(stop, { kind: "arrived" });
   assert.equal(host.state.map, "MAP_PALLET_TOWN");
@@ -120,7 +121,7 @@ test("Viagem: sem Repel o mato da Route 1 para a viagem num encontro, e a previs
   const host = fakeHost();
   atViridian(host);
   host.state.rng = { value: 0x1234, frame: 0 };
-  const journey = toPallet(1_000_000);
+  const journey = toPallet(1_000_997);
   const before = JSON.stringify(host.state);
   const predicted = await predictJourney(host, journey, party(5), {}, () => undefined);
   assert.equal(JSON.stringify(host.state), before, "a previsão roda numa cópia");

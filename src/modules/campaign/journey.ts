@@ -1,4 +1,4 @@
-import { arrive, behaviorName, isForcedMovementTile, isQuietTrigger, isWarp, move, walk, type Node, type Route, type Walker } from "./engine.js";
+import { arrive, behaviorName, isForcedMovementTile, isQuietTrigger, isWarp, move, stepMs, walk, type Node, type Route, type Walker } from "./engine.js";
 import { flyDestinations } from "./field.js";
 import { syncGameRng } from "./gameRng.js";
 import { placeEmoji, placeOf } from "./overworldEmojis.js";
@@ -6,19 +6,17 @@ import { biking, currentMap, getVar, hasFlag, isDark, sceneObjects, setFlag, ste
 import type { Arrival, CampaignState, Facing, FieldAbilities, Journey } from "./state.js";
 import { cellAt, cellCollision, cellElevation, isSurfable, liveCell, mapLabel, type World, type WorldMap } from "./world.js";
 
-/** A pé, cada passo da viagem leva 4 s; correndo (Running Shoes) ou surfando, a metade; de Bicycle, um quarto. */
-export const JOURNEY_STEP_MS = 4000;
-
 function dry(state: CampaignState): CampaignState {
   const { surfing: _surfing, ...rest } = state;
   return rest;
 }
 
-/** Quanto leva cada passo da viagem nesse mapa (na água, nadando com o Pokémon do Surf). */
+/**
+ * Quanto leva cada passo da viagem nesse mapa: o mesmo que andar pelos botões (a viagem nunca é mais lenta que ir
+ * clicando; ela só anda sozinha). Na água, nadando com o Pokémon do Surf.
+ */
 export function journeyStepMs(map: WorldMap, state: CampaignState, water = Boolean(state.surfing)): number {
-  if (water) return JOURNEY_STEP_MS / 2;
-  if (biking(map, dry(state))) return JOURNEY_STEP_MS / 4;
-  return hasFlag(state, "FLAG_SYS_B_DASH") && map.allowRunning !== false ? JOURNEY_STEP_MS / 2 : JOURNEY_STEP_MS;
+  return water ? stepMs(map) / 2 : stepMs(map, dry(state));
 }
 
 /** Portarias das rotas e a Underground Path: são prédios, mas ficam no caminho entre dois lugares. */
@@ -254,7 +252,7 @@ function explore(host: Walker, target?: JourneyTarget, avoid?: ReadonlySet<strin
       if (coord.var === "0" || String(getVar(mapState, coord.var)) !== String(Number(coord.value)) || isQuietTrigger(world, coord.script)) continue;
       triggers.add(coord.y * 256 + coord.x);
     }
-    const context: MapContext = { index: contexts.length, map, walker, land: journeyStepMs(map, mapState, false), water: JOURNEY_STEP_MS / 2, triggers };
+    const context: MapContext = { index: contexts.length, map, walker, land: journeyStepMs(map, mapState, false), water: journeyStepMs(map, mapState, true), triggers };
     contexts.push(context);
     byId.set(id, context);
     return context;

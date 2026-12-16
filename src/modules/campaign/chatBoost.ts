@@ -4,10 +4,10 @@
  * pessoa) vale o dobro. Para não virar flood: mensagem curta, repetida ou logo depois da anterior não conta.
  */
 
-/** Quanto uma mensagem adianta. */
-export const CHAT_BOOST_MS = 60_000;
+/** Quanto uma mensagem adianta (a viagem anda na velocidade de andar: 15 s são umas 40 passadas correndo numa rota). */
+export const CHAT_BOOST_MS = 15_000;
 /** Responder ou mencionar outra pessoa: conversa de verdade. */
-export const CHAT_DIALOG_BOOST_MS = 120_000;
+export const CHAT_DIALOG_BOOST_MS = 30_000;
 /** Uma mensagem conta a cada 30 s, no máximo. */
 export const CHAT_COOLDOWN_MS = 30_000;
 /** Letras e números, sem menções, links e emojis. */

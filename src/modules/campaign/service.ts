@@ -1110,10 +1110,10 @@ function mapControls(session: Session, card: ContainerBuilder, routes: Route[], 
   }
 }
 
-/** Duração da viagem em texto: "menos de 1 min", "12 min", "2 h 05 min". */
+/** Duração da viagem em texto: "40 s", "12 min", "2 h 05 min". */
 export function durationLabel(ms: number): string {
+  if (ms < 59_500) return Math.max(1, Math.round(ms / 1000)) + " s";
   const minutes = Math.round(ms / 60_000);
-  if (minutes < 1) return "menos de 1 min";
   if (minutes < 60) return minutes + " min";
   return Math.floor(minutes / 60) + " h" + (minutes % 60 ? " " + String(minutes % 60).padStart(2, "0") + " min" : "");
 }
@@ -1151,7 +1151,7 @@ const JOURNEY_RULES =
 /** A dica de que conversar adianta a viagem (e quanto já adiantou). */
 function chatLine(journey: { chat?: number }): string {
   const done = journey.chat ? "💬 A conversa já adiantou **" + durationLabel(journey.chat) + "** desta viagem. " : "💬 ";
-  return "-# " + done + "Cada mensagem sua no chat adianta a viagem em 1 min, e responder ou mencionar alguém vale 2 min (no máximo uma mensagem a cada 30 s).";
+  return "-# " + done + "Cada mensagem sua no chat adianta a viagem em 15 s, e responder ou mencionar alguém vale 30 s (no máximo uma mensagem a cada 30 s).";
 }
 
 const counted = (value: number, one: string, many: string) => value + " " + (value === 1 ? one : many);
@@ -1331,7 +1331,7 @@ async function journeyControls(session: Session, card: ContainerBuilder, view: {
   card.addTextDisplayComponents(
     text(
       "🧭 **Viajar a pé** até um lugar onde você já esteve (" + options.length + (options.length === 1 ? " lugar)" : " lugares)") + ".",
-      "-# Cada passo leva 4 s a pé, 2 s correndo ou surfando e 1 s de Bicycle. A viagem anda sozinha e para quando algo acontecer no caminho. Conversar no chat adianta: 1 min por mensagem, 2 min respondendo ou mencionando alguém.",
+      "-# A viagem anda na mesma velocidade de andar pelos botões (correndo, surfando ou de Bicycle quando dá), só que sozinha. A viagem anda sozinha e para quando algo acontecer no caminho. Conversar no chat adianta: 15 s por mensagem, 30 s respondendo ou mencionando alguém.",
     ),
   );
   card.addActionRowComponents(

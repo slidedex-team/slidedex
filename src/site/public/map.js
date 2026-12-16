@@ -720,8 +720,8 @@
   /** O último ponto clicado no mapa (a viagem vai até o bloco exato). */
   let clicked = null;
   function duration(ms) {
+    if (ms < 59500) return Math.max(1, Math.round(ms / 1000)) + " s";
     const minutes = Math.round(ms / 60000);
-    if (minutes < 1) return "menos de 1 min";
     if (minutes < 60) return minutes + " min";
     return Math.floor(minutes / 60) + " h" + (minutes % 60 ? " " + String(minutes % 60).padStart(2, "0") + " min" : "");
   }
@@ -814,7 +814,7 @@
       }
       parts.push(el("p", { class: "muted small" }, (trip.passos ? trip.passos.toLocaleString("pt-BR") + " passos andados até agora. " : "") + repelLine(travel)));
       parts.push(...queueParts(trip));
-      parts.push(el("p", { class: "travel-note" }, icon("message-square-quote"), el("span", {}, (trip.conversa ? "A conversa já adiantou " + duration(trip.conversa) + " desta viagem. " : "") + "Cada mensagem sua no chat do Discord adianta a viagem em 1 min, e responder ou mencionar alguém vale 2 min (uma a cada 30 s).")));
+      parts.push(el("p", { class: "travel-note" }, icon("message-square-quote"), el("span", {}, (trip.conversa ? "A conversa já adiantou " + duration(trip.conversa) + " desta viagem. " : "") + "Cada mensagem sua no chat do Discord adianta a viagem em 15 s, e responder ou mencionar alguém vale 30 s (uma a cada 30 s).")));
       parts.push(el("div", { class: "travel-actions" }, el("button", { type: "button", class: "btn", onclick: () => send("cancelar") }, icon("x"), el("span", {}, "Cancelar viagem")), repelPicker("Usar Repel…", { acao: "repel" })));
       parts.push(el("p", { class: "hint" }, icon("info"), el("span", {}, "Quando algo acontecer no caminho (Pokémon selvagem, treinador, cena), o bot te marca no Discord.")));
       return parts;
@@ -829,7 +829,7 @@
     if (!travel.canal) return [...parts, el("p", { class: "muted" }, "Abra o jogo com .jogar num canal do Discord primeiro: os avisos da viagem vão para lá.")];
     if (!travel.podeViajar) return [...parts, el("p", { class: "muted" }, "Daqui não dá para começar uma viagem. Saia para uma rua, rota ou caverna no jogo.")];
     if (!travel.lugares.length) return [...parts, el("p", { class: "muted" }, "Ainda não há lugar visitado aonde dê para chegar a pé daqui.")];
-    parts.push(el("p", { class: "muted small" }, "Cada passo leva 4 s a pé, 2 s correndo ou surfando e 1 s de Bicycle. A viagem anda sozinha no bot."));
+    parts.push(el("p", { class: "muted small" }, "A viagem anda na mesma velocidade de andar pelo jogo (correndo, surfando ou de Bicycle quando dá). A viagem anda sozinha no bot."));
     parts.push(el("p", { class: "hint" }, icon("map-pin"), el("span", {}, "Clique em qualquer ponto do mapa num lugar onde você já esteve para viajar até aquele bloco exato.")));
     parts.push(el("div", { class: "places" }, travel.lugares.map((place) => el("button", { type: "button", onclick: () => showPlan(place.chave) }, icon("map-pin"), place.nome + " · " + duration(place.ms)))));
     return parts;

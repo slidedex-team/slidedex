@@ -25,7 +25,7 @@ test("conversa: a viagem andando adianta até a próxima parada, e o total fica 
   // horas reais: o bot marca a próxima parada num setTimeout
   const now = Date.now();
   const state: CampaignState = { ...newGame(), map: "MAP_ROUTE1" };
-  state.journey = { key: "h:VIRIDIAN_CITY", label: "Viridian City", map: "MAP_VIRIDIAN_CITY", channelId: "1", guildId: null, clock: now - 60_000, until: now + 150_000, eta: now + 600_000, steps: 10, startedAt: now - 60_000 };
+  state.journey = { key: "h:VIRIDIAN_CITY", label: "Viridian City", map: "MAP_VIRIDIAN_CITY", channelId: "1", guildId: null, clock: now - 60_000, until: now + 40_000, eta: now + 600_000, steps: 10, startedAt: now - 60_000 };
   const saved: CampaignState[] = [];
   const container = {
     campaigns: {
@@ -38,10 +38,10 @@ test("conversa: a viagem andando adianta até a próxima parada, e o total fica 
   assert.ok(isJourneyMoving("u-chat"));
   assert.equal(await hurryJourney(container, "u-chat", CHAT_BOOST_MS, now), CHAT_BOOST_MS);
   let journey = saved.at(-1)!.journey!;
-  assert.deepEqual([journey.clock, journey.until, journey.eta, journey.chat], [now - 120_000, now + 90_000, now + 540_000, CHAT_BOOST_MS]);
-  // faltam 90 s para a parada: 2 min de conversa só adiantam até ela (a parada acontece agora)
-  assert.equal(await hurryJourney(container, "u-chat", CHAT_DIALOG_BOOST_MS, now), 90_000);
+  assert.deepEqual([journey.clock, journey.until, journey.eta, journey.chat], [now - 75_000, now + 25_000, now + 585_000, CHAT_BOOST_MS]);
+  // faltam 25 s para a parada: 30 s de conversa só adiantam até ela (a parada acontece agora)
+  assert.equal(await hurryJourney(container, "u-chat", CHAT_DIALOG_BOOST_MS, now), 25_000);
   journey = saved.at(-1)!.journey!;
-  assert.deepEqual([journey.until, journey.chat], [now, CHAT_BOOST_MS + 90_000]);
+  assert.deepEqual([journey.until, journey.chat], [now, CHAT_BOOST_MS + 25_000]);
   assert.equal(await hurryJourney(container, "u-chat", CHAT_BOOST_MS, now), 0, "já está na parada");
 });
