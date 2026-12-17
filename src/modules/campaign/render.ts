@@ -7,7 +7,7 @@ import { loadDefaultBattleAssets, loadDefaultSprites } from "../battle-render/sc
 import { cropImage, fillRect, upscale } from "../battle-render/image.js";
 import { drawText, encodeText, measureText } from "../battle-render/font.js";
 import { drawMultichoice, type MultichoiceWindow } from "../pc-render/menus.js";
-import { applyLook, applyLookSheet, decodeLook, lookTarget } from "./look.js";
+import { applyLook, applyLookSheet, decodeLook, lookTarget, overworldSheet } from "./look.js";
 import type { Facing, SceneFrame } from "./state.js";
 import type { World, WorldMap } from "./world.js";
 
@@ -81,7 +81,8 @@ export async function sprite(world: World, gfx: string, facing: Facing, step: 0 
   let frame = createImage(info.width, info.height);
   blit(frame, sheet, 0, 0, { sx: index * info.width, sy: 0, width: info.width, height: info.height });
   const look = code ? decodeLook(code) : undefined;
-  if (look && /^OBJ_EVENT_GFX_(RED|GREEN)_/.test(name)) frame = applyLook(frame, name.startsWith("OBJ_EVENT_GFX_GREEN_"), look);
+  const lookSheet = overworldSheet(name);
+  if (look && lookSheet) frame = applyLook(frame, lookSheet, look, index);
   return flip ? flipHorizontal(frame) : frame;
 }
 
