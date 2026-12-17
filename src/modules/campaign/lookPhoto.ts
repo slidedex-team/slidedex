@@ -117,10 +117,66 @@ const PHOTO_HAIR: Record<string, PhotoHair> = {
     recolor: { 0xff625a: 0xf6f6ff, 0xc54141: 0xc5c5d5, 0x6a5a52: 0x6a6a7b },
   },
   COOLTRAINER_F: { pic: "cool-trainer-f", box: [2, 21, 22, 50], seed: [34, 9], fabric: [0xcda4ff, 0x9c73cd, 0x734aa4], keep: [], outline: [0x000000], center: 29, eye: 14, free: true },
+  // o Red sem o boné: o cabelo curto e repicado, rente à cabeça, com a franja até os olhos
+  RED_BARE: {
+    pic: "", box: [0, 0, 0, 0], seed: [0, 0], fabric: [0x31416a, 0x182952, 0x081020], keep: [], outline: [0x000000], center: 9, eye: 11,
+    drawn: [
+      ".......o..o..o.....",
+      "......oLooWooLo....",
+      "....ooLWWWWWLLLo...",
+      "...oLWWWWWWLLLSo...",
+      "..oLWWWLLLLLLLLSo..",
+      "..oLWWLLLLSLLLLSo..",
+      ".oLLWLLLSLLLLSLLSo.",
+      ".oLLLLLSLLLLSLLLSo.",
+      ".oSLLLSoLLLSoLLLSo.",
+      "..oSLSoLLSSoLLSoSo.",
+      "..o.SoSLSo.SLSo.o..",
+    ],
+  },
+  // o cabelo comprido no Red: o mesmo alto da cabeça, com as mechas caindo dos dois lados até os ombros
+  RED_LONG: {
+    pic: "", box: [0, 0, 0, 0], seed: [0, 0], fabric: [0x31416a, 0x182952, 0x081020], keep: [], outline: [0x000000], center: 9, eye: 11,
+    drawn: [
+      ".......o..o..o.....",
+      "......oLooWooLo....",
+      "....ooLWWWWWLLLo...",
+      "...oLWWWWWWLLLSo...",
+      "..oLWWWLLLLLLLLSo..",
+      "..oLWWLLLLSLLLLSo..",
+      ".oLLWLLLSLLLLSLLSo.",
+      ".oLLLLLSLLLLSLLLSo.",
+      ".oSLLLSoLLLSoLLLSo.",
+      ".oLSLSoLLSSoLLSoLSo",
+      "oLLSoSLSo.SLSo.oLSo",
+      "oLSo...........oLSo",
+      "oLSo...........oLSo",
+      "oLLSo..........oLSo",
+      "oLSSo..........oSLo",
+      "oLSo...........oSo.",
+      ".oSo...........oSo.",
+      ".oo.............o..",
+    ],
+  },
+  // a Leaf sem o chapéu: o alto da cabeça rente ao crânio, com a franja até os olhos (as mechas compridas dos lados são as dela)
+  LEAF_BARE: {
+    pic: "", box: [0, 0, 0, 0], seed: [0, 0], fabric: [0xcd9473, 0x7b5a52, 0x5a3929], keep: [], outline: [0x000000], center: 8, eye: 9,
+    drawn: [
+      "......ooooooo......",
+      "....ooLWWWWWLoo....",
+      "...oLWWWWWWLLLSo...",
+      "..oLWWWLLLLSLLLSo..",
+      ".oLLWLLLSLLLLSLLSo.",
+      ".oLLLLLSLLLLSLLLSo.",
+      ".oSLLLSoLLLSoLLSSo.",
+      ".oSLSSoLLSSoLLSoSo.",
+      "..oSSoSLSSoSLSoSo..",
+    ],
+  },
 };
 
 /** Os cabelos sem foto de frente que usam a forma de outro parecido (o Bill tem o cabelo espetado como o do Blue). */
-const HAIR_LIKE: Record<string, string> = { BILL: "BLUE", PROF_OAK: "BLUE", SWIMMER_F_LAND: "BLUE" };
+const HAIR_LIKE: Record<string, string> = { BILL: "BLUE", PROF_OAK: "BLUE" };
 
 /**
  * Os enfeites do cabelo, na cor deles (como no boneco do mapa): a tiara verde da Daisy no alto da cabeça, a faixa branca
@@ -134,9 +190,9 @@ const HAIR_BUN: Record<string, [number, number]> = { CRUSH_GIRL: [0xff6a5a, 0xc5
 const BUN = [".oooo.", "oRRRRo", "oRrrRo", ".oooo."];
 
 /** O chapéu do próprio jogador em cada foto (o que sai) e o cabelo dele (o que entra onde o novo não cobre). */
-const PLAYER: Partial<Record<LookSheet, { hat: string; hair: number[]; eye: number; center: number; bare: string }>> = {
-  red_front: { hat: "RED_NORMAL", hair: [0x31416a, 0x182952, 0x081020], eye: 19, center: 31, bare: "COOLTRAINER_M" },
-  leaf_front: { hat: "GREEN_NORMAL", hair: [0xcd9473, 0x7b5a52, 0x5a3929], eye: 19, center: 30, bare: "BEAUTY" },
+const PLAYER: Partial<Record<LookSheet, { hat: string; hair: number[]; eye: number; center: number; bare: string; long: string }>> = {
+  red_front: { hat: "RED_NORMAL", hair: [0x31416a, 0x182952, 0x081020], eye: 19, center: 31, bare: "RED_BARE", long: "RED_LONG" },
+  leaf_front: { hat: "GREEN_NORMAL", hair: [0xcd9473, 0x7b5a52, 0x5a3929], eye: 19, center: 30, bare: "LEAF_BARE", long: "LEAF_BARE" },
 };
 
 const pictures = new Map<string, RgbaImage | null>();
@@ -250,7 +306,7 @@ function dressPhotoHead(image: RgbaImage, sheet: LookSheet, look: Look, hatRamp:
   const newHat = hatKey && hatKey !== player?.hat && PHOTO_HATS[hatKey] ? hatKey : undefined;
   // sem chapéu (Nenhum ou outro chapéu), o cabelo aparece: o escolhido ou, no Original, um parecido com o do jogador
   // os cabelos sem foto de frente parecida: um comprido (o da Beauty) ou um curto (o do Cooltrainer ♂) nas cores dele
-  const generic = styleKey ? (LONG_HAIR.has("OBJ_EVENT_GFX_" + styleKey) ? "BEAUTY" : "COOLTRAINER_M") : player?.bare;
+  const generic = styleKey && styleKey !== player?.hat && LONG_HAIR.has("OBJ_EVENT_GFX_" + styleKey) ? player?.long : player?.bare;
   const hairKey = styleKey && PHOTO_HAIR[styleKey] ? styleKey : styleKey || look.cap === 1 || newHat ? generic : undefined;
   if (!player || image.width !== 64 || image.height < 64 || (!newHat && look.cap !== 1 && !styleKey)) return image;
   const own = extractHat(player.hat);
@@ -304,6 +360,7 @@ function dressPhotoHead(image: RgbaImage, sheet: LookSheet, look: Look, hatRamp:
       const x = pixel.x + dx, y = pixel.y + dy;
       if (y >= player.eye - 1 && alpha(x, y) && !ownHat.has(x + "," + y)) continue;
       if (keepOwnHat && ownHat.has(x + "," + y)) continue;
+      if (source.drawn && pixel.tone === undefined && alpha(x, y) && !ownHat.has(x + "," + y)) continue;
       put(x, y, pixel.tone !== undefined && hairColors ? hairColors[pixel.tone] ?? hairColors[hairColors.length - 1]! : pixel.color);
       covered.add(x + "," + y);
       if (pixel.tone !== undefined) toned.add(x + "," + y);

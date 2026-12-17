@@ -372,6 +372,20 @@ test("Visual: na foto de frente todo chapéu e cabelo fecha com contorno, sem bu
           }
       }
   }
+  // sem chapéu, o cabelo fica rente à cabeça do jogador: não sobe acima de onde ia o chapéu nem passa dos ombros
+  const top = (picture: Awaited<ReturnType<typeof image>>) => {
+    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) if (picture.data[(y * 64 + x) * 4 + 3]) return y;
+    return 64;
+  };
+  const width = (picture: Awaited<ReturnType<typeof image>>, y: number) => {
+    const xs = [...Array(64).keys()].filter((x) => picture.data[(y * 64 + x) * 4 + 3]);
+    return xs.length ? Math.max(...xs) - Math.min(...xs) + 1 : 0;
+  };
+  for (const [who, head] of [["leaf", 0], ["leaf", styleOf("Lass")], ["leaf", styleOf("Bug Catcher")], ["red", 0], ["red", styleOf("Lass")], ["red", styleOf("Bug Catcher")]] as const) {
+    const bare = await front(who, { cap: hatOf("Nenhum"), head });
+    assert.ok(top(bare) >= 8, who + " head " + head + ": o cabelo começa em " + top(bare));
+    assert.ok(width(bare, 14) <= 17, who + " head " + head + ": o cabelo tem " + width(bare, 14) + " de largura");
+  }
 });
 
 test("Mapa: no mato alto a folhagem cobre as pernas de quem está parado nele, como no FireRed", { skip: !hasAssets && "sem assets" }, async () => {
