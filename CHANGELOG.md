@@ -58,6 +58,7 @@ Da tarde de 16/12 até a tarde de 17/12 (a partir do commit ec6af169).
 - Boneco do mapa (a pé, de Bicycle e no Surf): o tom mais escuro de cada peça, que na beira do boneco faz as vezes de contorno, fica no tom mais escuro da cor nova. Com roupa clara, a beira da calça e das botas ficava cinza-claro e sem contorno (a calça branca do Chef no Surf, as botas brancas da Team Rocket ♂ de Bicycle, o maiô da Swimmer ♀ surfando).
 - Com uma cor escolhida (de cabelo, chapéu, roupa, pele ou sapato), a beira do boneco do mapa e das fotos de frente e de costas continua escura onde era escura nas cores do jogo. Antes, um cabelo loiro ou rosa, um chapéu branco ou um sapato claro deixavam a beira clara e sem contorno contra o fundo. Isso acontecia em 447 de 1.500 combinações sorteadas do boneco e em 263 de 600 das fotos; agora não acontece em nenhuma.
 - De Bicycle, pedalando, as rodas do Red não pegam mais a cor da roupa: de lado, os raios vermelhos ficavam da cor da jaqueta (cinza e sem contorno com a roupa do Chef), e de costas o pneu de trás ficava da cor da calça.
+- Foto de frente: quatro chapéus ficam nas mesmas cores do boneco do mapa e da foto de costas. O Bug Catcher era de palha amarela com faixa azul e agora é cor de pêssego com a faixa verde, o boné do Youngster era bege e agora é amarelo, os lados do boné do Fisherman eram laranja e agora são vermelhos, e a touca do Swimmer perdeu o contorno azul (as listras azuis continuam).
 
 ### 🧭 Viagem
 - **Viajar a pé** até lugares já visitados, em segundo plano, com paradas, menção no canal, Repel e Cancelar.

@@ -52,13 +52,17 @@ const PHOTO_HATS: Record<string, PhotoHat> = {
     pic: "leaf", box: [7, 19, 22, 46], seed: [30, 10], fabric: [0xffffff, 0xd5d5de], keep: [0x528bb4, 0x7bbdde, 0x316a8b, 0xc54141, 0x182952, 0xff625a], outline: [0x000000], center: 30,
     add: [[28, 13, 0xcd9473], [27, 14, 0xcd9473], [34, 14, 0xcd9473], [37, 14, 0xcd9473], [35, 15, 0xcd9473], [25, 13, 0x7b5a52], [25, 14, 0x7b5a52]],
   },
-  YOUNGSTER: { pic: "youngster", box: [14, 23, 26, 46], seed: [35, 18], fabric: [0xf6cd7b, 0xcdac52, 0xb4945a], keep: [0xd5d5de], outline: [0x7b5a52, 0x000000], center: 33 },
+  YOUNGSTER: { pic: "youngster", box: [14, 23, 26, 46], seed: [35, 18], fabric: [0xf6cd7b, 0xcdac52, 0xb4945a], keep: [0xd5d5de], outline: [0x7b5a52, 0x000000], center: 33, recolor: { 0xf6cd7b: 0xffde4a, 0xcdac52: 0xd5ac20, 0xb4945a: 0xac8318 } },
   CAMPER: { pic: "camper", box: [12, 21, 25, 44], seed: [33, 16], fabric: [0x8bcd6a, 0x6aa441], keep: [0xffffff, 0xcdcdd5], outline: [0x205220, 0x000000], center: 33 },
   PICNICKER: { pic: "picnicker", box: [9, 19, 26, 45], seed: [36, 12], fabric: [0x8bcd6a, 0x6aa441], keep: [0xffffff, 0xcdcdd5], outline: [0x205220, 0x000000], center: 34 },
-  SWIMMER_M_LAND: { pic: "swimmer-m", box: [14, 22, 17, 33], seed: [25, 18], fabric: [0xeeeef6, 0xdedee6, 0xb4cdff], keep: [0x8b9cac, 0x62a4de], outline: [0x3173ac, 0x000000], center: 25 },
+  SWIMMER_M_LAND: { pic: "swimmer-m", box: [14, 22, 17, 33], seed: [25, 18], fabric: [0xeeeef6, 0xdedee6, 0xb4cdff], keep: [0x8b9cac, 0x62a4de], outline: [0x3173ac, 0x000000], center: 25, recolor: { 0xeeeef6: 0xffffff, 0xdedee6: 0xe6e6ee, 0xb4cdff: 0xc5c5d5, 0x3173ac: 0x8b8b94 } },
   ROCKET_M: { pic: "rocket-grunt-m", box: [3, 14, 19, 37], seed: [26, 7], fabric: [0x7b7b94, 0x52526a, 0x39394a], keep: [], outline: [0x000000], center: 28 },
   ROCKET_F: { pic: "rocket-grunt-f", box: [3, 14, 25, 43], seed: [32, 7], fabric: [0x7b7b94, 0x52526a, 0x39394a], keep: [], outline: [0x000000], center: 34 },
-  BUG_CATCHER: { pic: "bug-catcher", box: [14, 27, 21, 47], seed: [33, 16], fabric: [0xffdecd, 0xeede94, 0xbdac73, 0xc58b6a], tones: [0, 0, 1, 2], keep: [0x317b9c, 0x62a4de], outline: [0x6a4a4a, 0x000000], center: 33, low: { from: 22, colors: [0xeede94, 0xbdac73] } },
+  // o chapéu de palha do Bug Catcher nas cores do boneco do mapa dele (o mesmo de costas): cor de pêssego com a faixa verde
+  BUG_CATCHER: {
+    pic: "bug-catcher", box: [14, 27, 21, 47], seed: [33, 16], fabric: [0xffdecd, 0xeede94, 0xbdac73, 0xc58b6a], tones: [0, 0, 1, 2], keep: [0x317b9c, 0x62a4de], outline: [0x6a4a4a, 0x000000], center: 33, low: { from: 22, colors: [0xeede94, 0xbdac73] },
+    recolor: { 0xffdecd: 0xffd5b4, 0xeede94: 0xf6bd94, 0xbdac73: 0xde9473, 0xc58b6a: 0xa4624a, 0x62a4de: 0x398b00, 0x317b9c: 0x204110, 0x6a4a4a: 0x525220 },
+  },
   HIKER: { pic: "hiker", box: [0, 10, 24, 46], seed: [32, 4], fabric: [0xcdbd7b, 0xaca473, 0x837b52], keep: [], outline: [0x000018], center: 35 },
   // o chapéu de marinheiro, desenhado na largura da cabeça do jogador (o da foto do Sailor é estreito e com a mão na frente):
   // a copa branca redonda e a aba enrolada embaixo, mais larga que a copa
@@ -112,7 +116,8 @@ const PHOTO_HATS: Record<string, PhotoHat> = {
     recolor: { 0x7b7b94: 0x7b6ade, 0x52526a: 0x5241ac, 0x39394a: 0x20184a },
     add: [[26, 9, 0xf6d55a], [27, 9, 0xc59c31], [26, 10, 0xc59c31], [27, 10, 0x8b7318]],
   },
-  FISHER: { pic: "fisherman", box: [3, 14, 26, 48], seed: [36, 7], fabric: [0xeeeeff, 0xcdcdde, 0xa4a4bd], keep: [0xf67b31, 0xbd6a31], outline: [0x000018, 0x626283, 0x6a4a4a], center: 37 },
+  // o boné do Fisherman: a frente branca e os lados vermelhos, como no boneco do mapa dele (na foto os lados são laranja)
+  FISHER: { pic: "fisherman", box: [3, 14, 26, 48], seed: [36, 7], fabric: [0xeeeeff, 0xcdcdde, 0xa4a4bd], keep: [0xf67b31, 0xbd6a31], outline: [0x000018, 0x626283, 0x6a4a4a], center: 37, recolor: { 0xf67b31: 0xff9473, 0xbd6a31: 0xe66a4a } },
 };
 
 /**

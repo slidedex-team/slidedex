@@ -286,7 +286,7 @@ test("Visual: as fotos do jogador na batalha (de costas, com o arremesso), no ca
   // de frente, o chapéu e o cabelo mudam de forma: o boné do Youngster (da foto dele) no lugar do boné do Red, e sem
   // chapéu o cabelo aparece (nada do vermelho do boné em cima da cabeça)
   const youngster = capArea(await assets.image(front + "@" + code({ cap: LOOK_HATS.findIndex((hat) => hat.name === "Youngster") })));
-  assert.ok(youngster.has("246,205,123") && !youngster.has("255,98,90"), "o boné amarelo do Youngster");
+  assert.ok(youngster.has("255,222,74") && !youngster.has("246,205,123") && !youngster.has("255,98,90"), "o boné amarelo do Youngster, no amarelo do mapa");
   const bare = await assets.image(front + "@" + code({ cap: LOOK_HATS.findIndex((hat) => hat.name === "Nenhum") }));
   assert.ok(!capArea(bare).has("255,98,90") && !capArea(bare).has("197,65,65"), "sem o boné do Red");
   assert.ok([...Array(64).keys()].some((x) => bare.data[(10 * 64 + x) * 4 + 3]), "com o cabelo em cima da cabeça");
@@ -296,9 +296,15 @@ test("Visual: as fotos do jogador na batalha (de costas, com o arremesso), no ca
   const styleOf = (name: string) => LOOK_STYLES.findIndex((entry) => entry.name === name);
   assert.equal(shoulder(await assets.image(leafFront + "@" + code({ cap: 1, head: styleOf("Blue") }))), 0, "sem mecha no ombro com o cabelo do Blue");
   assert.ok(shoulder(await assets.image(leafFront + "@" + code({ cap: 1, head: styleOf("Beauty") }))) > 20, "com a mecha no ombro com o cabelo da Beauty");
-  // o chapéu de palha do Bug Catcher (com a faixa azul) e o do Sailor (desenhado inteiro, a mão dele fica de fora)
+  // o chapéu de palha do Bug Catcher (cor de pêssego com a faixa verde, como no mapa e de costas) e o do Sailor (desenhado
+  // inteiro, a mão dele fica de fora)
   const straw = capArea(await assets.image(front + "@" + code({ cap: LOOK_HATS.findIndex((hat) => hat.name === "Bug Catcher") })));
-  assert.ok(straw.has("238,222,148") && straw.has("98,164,222") && !straw.has("255,98,90"), "o chapéu de palha do Bug Catcher");
+  assert.ok(straw.has("246,189,148") && straw.has("57,139,0") && !straw.has("238,222,148") && !straw.has("98,164,222") && !straw.has("255,98,90"), "o chapéu de palha do Bug Catcher");
+  // o boné do Fisherman com os lados vermelhos e a touca do Swimmer com o contorno cinza, como no mapa
+  const fisher = capArea(await assets.image(front + "@" + code({ cap: LOOK_HATS.findIndex((hat) => hat.name === "Fisherman") })));
+  assert.ok(fisher.has("230,106,74") && !fisher.has("246,123,49"), "os lados vermelhos do boné do Fisherman");
+  const swim = capArea(await assets.image(front + "@" + code({ cap: LOOK_HATS.findIndex((hat) => hat.name === "Swimmer") })));
+  assert.ok(swim.has("139,139,148") && !swim.has("49,115,172") && !swim.has("180,205,255"), "a touca do Swimmer sem o azul da foto dele");
   const sailor = capArea(await assets.image(front + "@" + code({ cap: LOOK_HATS.findIndex((hat) => hat.name === "Sailor") })));
   assert.ok(sailor.has("246,246,255") && !sailor.has("189,139,106"), "o chapéu do Sailor sem a mão dele");
   // os chapéus sem foto de frente: o quepe do Policial com o distintivo dourado, e o do Chef nas cores escolhidas
