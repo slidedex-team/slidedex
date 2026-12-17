@@ -114,6 +114,27 @@ test("Viagem: sem caminho, diz o golpe de campo que falta", () => {
   assert.match(journeyBlocker(host, { map: "MAP_ROUTE21_NORTH" }), /Falta Surf/);
 });
 
+test("Viagem: com Cut a viagem corta a árvore do caminho (o Ginásio de Vermilion), e sem caminho cita todos os golpes que abrem", async () => {
+  const heal = world.healLocations.find((entry) => entry.id === "HEAL_LOCATION_VERMILION_CITY")!;
+  const at = (host: ScriptHost) => {
+    host.state.map = "MAP_VERMILION_CITY";
+    host.state.player = { x: heal.x, y: heal.y, facing: "down", elevation: 3 };
+    host.state.session = { objects: {}, hidden: [], shown: [] };
+    return host;
+  };
+  const gym = { key: "p:VERMILION_CITY:14:26", label: "Ginásio", map: "MAP_VERMILION_CITY", x: 14, y: 26 };
+  const plain = at(fakeHost());
+  assert.equal(planJourney(plain, gym), null);
+  assert.match(journeyBlocker(plain, gym), /^Falta Cut ou Surf na equipe \(qualquer um abre o caminho/);
+  const cutter = at(fakeHost({ moves: { cut: "Bulbasaur" }, rods: [], items: [] }));
+  assert.ok(planJourney(cutter, gym), "com Cut dá para chegar");
+  cutter.state.vars.VAR_REPEL_STEP_COUNT = 250;
+  const journey = { ...gym, channelId: "c", guildId: null, clock: 0, steps: 0, startedAt: 0 } as Journey;
+  assert.deepEqual(await advanceJourney(cutter, journey, Infinity, party()), { kind: "arrived" });
+  const tree = world.maps.MAP_VERMILION_CITY!.objects.find((object) => object.gfx === "OBJ_EVENT_GFX_CUT_TREE")!;
+  assert.ok(cutter.state.session.hidden.includes(tree.id), "a árvore foi cortada no caminho");
+});
+
 test("Viagem: o menu lista os lugares visitados que dá para alcançar, do mais perto ao mais longe", () => {
   const host = fakeHost();
   atViridian(host);

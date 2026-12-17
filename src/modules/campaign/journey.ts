@@ -245,6 +245,13 @@ class Queue {
  * pessoas no caminho) e, entre mapas, as portas e as divisas. O custo é o tempo da viagem; gatilhos do roteiro ativos
  * custam muito (o caminho só passa por eles se não houver outro).
  */
+/** Arvorezinha (com Cut na equipe) e pedra rachada (com Rock Smash): a viagem corta ou quebra no caminho, como o jogador faria. */
+function clearable(host: { abilities?: FieldAbilities }, gfx: string): boolean {
+  if (gfx === "OBJ_EVENT_GFX_CUT_TREE") return Boolean(host.abilities?.moves.cut);
+  if (gfx === "OBJ_EVENT_GFX_ROCK_SMASH_ROCK") return Boolean(host.abilities?.moves["rock-smash"]);
+  return false;
+}
+
 function explore(host: Walker, target?: JourneyTarget, avoid?: ReadonlySet<string>, via?: JourneyVia): Explored {
   const { world, state } = host;
   const contexts: MapContext[] = [];
@@ -260,7 +267,7 @@ function explore(host: Walker, target?: JourneyTarget, avoid?: ReadonlySet<strin
     const map = world.maps[id]!;
     const here = id === state.map;
     const mapState: CampaignState = here ? state : { ...state, map: id, vars: temp, session: { objects: {}, hidden: [], shown: [] } };
-    const walker: Walker = { world, state: mapState, objects: sceneObjects(world, mapState), ...(host.abilities ? { abilities: host.abilities } : {}) };
+    const walker: Walker = { world, state: mapState, objects: sceneObjects(world, mapState).filter((object) => !clearable(host, object.gfx)), ...(host.abilities ? { abilities: host.abilities } : {}) };
     const triggers = new Set<number>();
     for (const coord of map.coords) {
       if (coord.var === "0" || String(getVar(mapState, coord.var)) !== String(Number(coord.value)) || isQuietTrigger(world, coord.script)) continue;
@@ -518,9 +525,9 @@ const BLOCKERS: [FieldMove, string][] = [["cut", "Cut"], ["surf", "Surf"], ["str
 export function journeyBlocker(host: Walker, target: JourneyTarget): string {
   const abilities: FieldAbilities = host.abilities ?? { moves: {}, rods: [], items: [] };
   const missing = BLOCKERS.filter(([move]) => !abilities.moves[move]);
-  for (const [move, label] of missing) {
-    if (planJourney({ ...host, abilities: { ...abilities, moves: { ...abilities.moves, [move]: "?" } } }, target)) return "Falta " + label + " na equipe (com a insígnia que libera o golpe fora da batalha).";
-  }
+  // cada golpe que sozinho já abre o caminho (na frente do Ginásio de Vermilion: Cut na árvore ou Surf pela água)
+  const enough = missing.filter(([move]) => planJourney({ ...host, abilities: { ...abilities, moves: { ...abilities.moves, [move]: "?" } } }, target)).map(([, label]) => label);
+  if (enough.length) return "Falta " + enough.join(" ou ").replace(/ ou (?=.* ou )/g, ", ") + " na equipe (" + (enough.length > 1 ? "qualquer um abre o caminho, " : "") + "com a insígnia que libera o golpe fora da batalha).";
   const all = { ...abilities, moves: { ...abilities.moves, ...Object.fromEntries(missing.map(([move]) => [move, "?"])) } };
   if (missing.length > 1 && planJourney({ ...host, abilities: all }, target)) return "Faltam golpes de campo na equipe: " + missing.map(([, label]) => label).join(", ") + " (algum deles abre o caminho).";
   return "O caminho até lá ainda está fechado pela história (um obstáculo, um guarda ou uma insígnia que falta), ou o ponto é parede.";
@@ -556,7 +563,7 @@ const DESTINATION: Route["destination"] = { key: "journey", label: "Viagem", emo
 function legFits(host: ScriptHost, leg: JourneyLeg): boolean {
   const { state } = host;
   if (leg.map !== state.map || leg.path[0]!.x !== state.player.x || leg.path[0]!.y !== state.player.y) return false;
-  const objects = sceneObjects(host.world, state);
+  const objects = sceneObjects(host.world, state).filter((object) => !clearable(host, object.gfx));
   return !leg.path.some((node, index) => index > 0 && objects.some((object) => object.x === node.x && object.y === node.y));
 }
 
@@ -585,6 +592,12 @@ async function runLeg(host: ScriptHost, journey: Journey, leg: JourneyLeg, now: 
     const last = end === path.length - 1;
     const stop = chunk[chunk.length - 1]!;
     const goal: Route["goal"] = last ? leg.goal : { x: stop.x, y: stop.y, facing: facingBetween(chunk[chunk.length - 2]!, stop, state.player.facing), arrival: { kind: "none" } };
+    // a árvore ou a pedra do caminho: cortada ou quebrada ao chegar nela (volta quando o jogador sai do mapa, como no jogo)
+    const objects = sceneObjects(host.world, state);
+    for (const node of chunk.slice(1)) {
+      const object = objects.find((entry) => entry.x === node.x && entry.y === node.y && clearable(host, entry.gfx));
+      if (object && !state.session.hidden.includes(object.id)) state.session.hidden.push(object.id);
+    }
     const walked = walk(host, { destination: DESTINATION, goal, path: chunk, steps: count }, rng, field);
     journey.clock += walked.steps * speed;
     journey.steps += walked.steps;
