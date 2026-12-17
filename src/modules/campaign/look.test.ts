@@ -355,6 +355,14 @@ test("Visual: na foto de frente todo chapéu e cabelo fecha com contorno, sem bu
   // a aba do Hiker passa da cabeça: sem cabelo embaixo, fecha com o contorno do chapéu
   const hiker = await front("red", { cap: hatOf("Hiker"), head: styleOf("Blue") });
   for (const x of [21, 22]) assert.equal(color(hiker, x, 16), "0,0,24", "embaixo da aba do Hiker em " + x);
+  // o chapéu de marinheiro cobre a largura da cabeça (a aba enrolada passa dos lados), em branco
+  const sailor = await front("red", { cap: hatOf("Sailor") });
+  for (const x of [24, 36]) assert.equal(color(sailor, x, 14), "246,246,255", "a aba do Sailor em " + x);
+  // o próprio chapéu escolhido de volta é o da foto, igual ao original (a aba azul do chapéu da Leaf continua azul)
+  for (const [who, cap] of [["red", "Boné do Red"], ["leaf", "Chapéu da Leaf"]] as const) {
+    const raw = await image("assets/battle/firered-leafgreen/trainers/front/" + who + ".png");
+    assert.deepEqual([...(await front(who, { cap: hatOf(cap) })).data], [...raw.data], who + " com o " + cap);
+  }
   // e nenhum chapéu, com cabelo do jogador ou de outro, deixa buraco cercado ou pixel solto em volta da cabeça
   for (const who of ["red", "leaf"] as const) {
     const raw = await image("assets/battle/firered-leafgreen/trainers/front/" + who + ".png");

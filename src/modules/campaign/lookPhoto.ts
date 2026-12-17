@@ -47,7 +47,11 @@ interface PhotoHat {
 
 const PHOTO_HATS: Record<string, PhotoHat> = {
   RED_NORMAL: { pic: "red", box: [7, 18, 23, 43], seed: [30, 10], fabric: [0xff625a, 0xc54141], keep: [0xffffff, 0xd5d5de, 0xe6bd9c, 0xcd9473, 0x528bb4], outline: [0x7b5a52, 0x000000], center: 31 },
-  GREEN_NORMAL: { pic: "leaf", box: [7, 19, 22, 46], seed: [30, 10], fabric: [0xffffff, 0xd5d5de], keep: [0x528bb4, 0x7bbdde, 0x316a8b, 0xc54141, 0x182952, 0xff625a], outline: [0x000000], center: 30 },
+  // a sombra marrom nas pontas da faixa vermelha e do lado esquerdo é do chapéu (é o tom do cabelo, que fica de fora da busca)
+  GREEN_NORMAL: {
+    pic: "leaf", box: [7, 19, 22, 46], seed: [30, 10], fabric: [0xffffff, 0xd5d5de], keep: [0x528bb4, 0x7bbdde, 0x316a8b, 0xc54141, 0x182952, 0xff625a], outline: [0x000000], center: 30,
+    add: [[28, 13, 0xcd9473], [27, 14, 0xcd9473], [34, 14, 0xcd9473], [37, 14, 0xcd9473], [35, 15, 0xcd9473], [25, 13, 0x7b5a52], [25, 14, 0x7b5a52]],
+  },
   YOUNGSTER: { pic: "youngster", box: [14, 23, 26, 46], seed: [35, 18], fabric: [0xf6cd7b, 0xcdac52, 0xb4945a], keep: [0xd5d5de], outline: [0x7b5a52, 0x000000], center: 33 },
   CAMPER: { pic: "camper", box: [12, 21, 25, 44], seed: [33, 16], fabric: [0x8bcd6a, 0x6aa441], keep: [0xffffff, 0xcdcdd5], outline: [0x205220, 0x000000], center: 33 },
   PICNICKER: { pic: "picnicker", box: [9, 19, 26, 45], seed: [36, 12], fabric: [0x8bcd6a, 0x6aa441], keep: [0xffffff, 0xcdcdd5], outline: [0x205220, 0x000000], center: 34 },
@@ -56,7 +60,23 @@ const PHOTO_HATS: Record<string, PhotoHat> = {
   ROCKET_F: { pic: "rocket-grunt-f", box: [3, 14, 25, 43], seed: [32, 7], fabric: [0x7b7b94, 0x52526a, 0x39394a], keep: [], outline: [0x000000], center: 34 },
   BUG_CATCHER: { pic: "bug-catcher", box: [14, 27, 21, 47], seed: [33, 16], fabric: [0xffdecd, 0xeede94, 0xbdac73, 0xc58b6a], tones: [0, 0, 1, 2], keep: [0x317b9c, 0x62a4de], outline: [0x6a4a4a, 0x000000], center: 33, low: { from: 22, colors: [0xeede94, 0xbdac73] } },
   HIKER: { pic: "hiker", box: [0, 10, 24, 46], seed: [32, 4], fabric: [0xcdbd7b, 0xaca473, 0x837b52], keep: [], outline: [0x000018], center: 35 },
-  SAILOR: { pic: "sailor", box: [0, 9, 26, 46], seed: [38, 2], fabric: [0xf6f6ff, 0xe6e6ff, 0xc5c5e6], tones: [0, 0, 1], keep: [0x6a7bac, 0x293952, 0x41527b], outline: [0x7b7b9c, 0x000000], center: 37, mirror: 73 },
+  // o chapéu de marinheiro, desenhado na largura da cabeça do jogador (o da foto do Sailor é estreito e com a mão na frente):
+  // a copa branca redonda e a aba enrolada embaixo, mais larga que a copa
+  SAILOR: {
+    pic: "", box: [0, 0, 0, 0], seed: [0, 0], fabric: [0xf6f6ff, 0xe6e6ff, 0xc5c5e6], keep: [], outline: [0x000000], center: 8,
+    drawn: [
+      "....oooooooo....",
+      "..ooWWWWWWWWoo..",
+      ".oWWWWWWWWWWWLo.",
+      ".oWWWWWWWWWWWLo.",
+      ".oLWWWWWWWWWLSo.",
+      "oooLLLLLLLLLSooo",
+      "oWWWWWWWWWWWWWLo",
+      "oLLWWWWWWWWWWLSo",
+      "oSSLLLLLLLLLLSSo",
+      ".oooooooooooooo.",
+    ],
+  },
   // o chapéu do Gentleman no mapa: cáqui com a faixa vermelha (o de palha do Bug Catcher, nessas cores)
   GENTLEMAN: {
     pic: "bug-catcher", box: [14, 27, 21, 47], seed: [33, 16], fabric: [0xffdecd, 0xeede94, 0xbdac73, 0xc58b6a], tones: [0, 0, 1, 2], keep: [0x317b9c, 0x62a4de], outline: [0x6a4a4a, 0x000000], center: 33, low: { from: 22, colors: [0xeede94, 0xbdac73] },
@@ -290,7 +310,8 @@ function extractHat(key: string): Extracted | undefined {
         if (at >= 0) found.splice(at, 1);
         found.push({ x, y, color });
       }
-      result = { pixels: found, bottom, under };
+      const added = new Set((hat.add ?? []).map(([x, y]) => x + "," + y));
+      result = { pixels: found, bottom, under: under.filter(([x, y]) => !added.has(x + "," + y)) };
     }
     extracted.set(key, result);
   }
@@ -583,18 +604,21 @@ function dressPhotoHead(image: RgbaImage, sheet: LookSheet, look: Look, hatRamp:
  * contorno, e o contorno que era só da mecha sai.
  */
 /** De onde as mechas começam a cair: 2 linhas abaixo dos olhos, ou já na altura dos olhos à direita do rosto. */
-const LEAF_LOCK = { below: 21, side: { from: 17, x: 36 } };
+const LEAF_LOCK = { below: 21, side: { from: 17, x: 36 }, top: [[39, 16], [40, 16], [41, 16]] as [number, number][] };
 function cutLocks(raw: RgbaImage, painted: RgbaImage): void {
   const data = painted.data;
   const at = (x: number, y: number) => (y * raw.width + x) * 4;
   const opaque = (x: number, y: number) => x >= 0 && y >= 0 && x < raw.width && y < 64 && data[at(x, y) + 3]! > 0;
   const dark = (x: number, y: number) => data[at(x, y)]! + data[at(x, y) + 1]! + data[at(x, y) + 2]! < 90;
   const lock = new Set<string>();
+  const hat = new Set(extractHat(PLAYER.leaf_front!.hat)?.pixels.map((pixel) => pixel.x + "," + pixel.y));
   lookMask("leaf_front")?.rows.forEach((row, y) => {
     [...row].forEach((letter, x) => {
       if (letter === "a" && (y >= LEAF_LOCK.below || (y >= LEAF_LOCK.side.from && x >= LEAF_LOCK.side.x))) lock.add(x + "," + y);
     });
   });
+  // o alto da mecha, logo abaixo da aba do chapéu
+  for (const [x, y] of LEAF_LOCK.top) lock.add(x + "," + y);
   for (const key of lock) {
     const [x, y] = key.split(",").map(Number) as [number, number];
     data[at(x, y) + 3] = 0;
@@ -607,10 +631,10 @@ function cutLocks(raw: RgbaImage, painted: RgbaImage): void {
       for (let x = 20; x < raw.width; x++)
         if (opaque(x, y) && dark(x, y) && around.some(([dx, dy]) => lock.has(x + dx + "," + (y + dy))) && !sides.some(([dx, dy]) => opaque(x + dx, y + dy) && !dark(x + dx, y + dy)))
           data[at(x, y) + 3] = 0;
-  // onde o corpo ficou exposto, contorno
+  // onde o corpo ficou exposto, contorno (o chapéu não conta: ele pode sair e deixar o contorno solto)
   for (const key of lock) {
     const [x, y] = key.split(",").map(Number) as [number, number];
-    if (sides.some(([dx, dy]) => opaque(x + dx, y + dy) && !dark(x + dx, y + dy)) && !sides.every(([dx, dy]) => opaque(x + dx, y + dy)))
+    if (sides.some(([dx, dy]) => opaque(x + dx, y + dy) && !dark(x + dx, y + dy) && !hat.has(x + dx + "," + (y + dy))) && !sides.every(([dx, dy]) => opaque(x + dx, y + dy)))
       data.set([0, 0, 0, 255], at(x, y));
   }
   // os pedacinhos do contorno da mecha que ficaram soltos saem
@@ -645,6 +669,8 @@ export function dressPicture(image: RgbaImage, target: { sheet: LookSheet; frame
   const photoHair = { OBJ_EVENT_GFX_RED_NORMAL: PLAYER.red_front, OBJ_EVENT_GFX_GREEN_NORMAL: PLAYER.leaf_front }[styleGfx(look, "head") ?? ""]?.hair;
   const ramps = styleRamps(look);
   if (front && photoHair && !SWATCHES.hair[look.hair]?.ramp) ramps.hair = photoHair;
+  // o próprio chapéu escolhido de volta fica nas cores da foto (a aba azul do chapéu da Leaf não vira cinza)
+  if (front && !SWATCHES.hat[look.hat]?.ramp && LOOK_HATS[look.cap]?.gfx === "OBJ_EVENT_GFX_" + PLAYER[target.sheet]?.hat) delete ramps.hat;
   const colored = applyLookSheet(image, target, look, ramps);
   if (target.sheet === "red_back" || target.sheet === "leaf_back") return dressBack(image, colored, target.sheet, look, file);
   if (!front) return colored;
