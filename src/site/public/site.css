@@ -1,30 +1,23 @@
+/* Tema do FireRed: as cores das janelas do jogo (texto cinza-escuro com sombra cinza-clara no branco), a moldura do menu
+   e a fonte do jogo (gerada pelo site em /fonte/frlg.otf). Como no GBA, não há tema escuro. */
+@font-face { font-family: "SlideDex GBA"; src: url("/fonte/frlg.otf") format("opentype"); font-display: swap; }
 :root {
-  --red: #d4402f;
-  --red-dark: #a8291b;
-  --red-soft: #fbe9e6;
-  --bg: #f6f4f0;
+  --red: #d83820;
+  --red-dark: #a02010;
+  --red-soft: #fde4dc;
+  --bg: #f8f4e8;
   --card: #ffffff;
-  --ink: #1b1e23;
-  --muted: #676d76;
-  --line: #e6e1d8;
-  --soft: #f9f7f3;
-  --link: #b8321f;
-  --shadow: 0 1px 2px rgb(20 20 20 / 5%);
-  --radius: 14px;
-  color-scheme: light dark;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #111317;
-    --card: #191c21;
-    --ink: #e9e7e3;
-    --muted: #9aa0a9;
-    --line: #2a2e35;
-    --soft: #15181c;
-    --link: #ff8f7a;
-    --red-soft: #3a1d19;
-    --shadow: none;
-  }
+  --ink: #383840;
+  --muted: #707078;
+  --line: #d8d0c0;
+  --soft: #f4f0e4;
+  --link: #2850c8;
+  --shadow: none;
+  --radius: 0px;
+  --gba: "SlideDex GBA", system-ui, sans-serif;
+  --frame: url("/img/ui/janela.png");
+  --shc: #d5d5cd;
+  color-scheme: light;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -480,10 +473,15 @@ table.list a { font-weight: 650; }
 
 .gba-screen { max-width: 780px; margin: 8px auto 0; padding: 0 14px 14px; background: repeating-linear-gradient(0deg, #9cd5f6 0 4px, #8bc5ee 4px 8px); border: 4px solid #39394a; outline: none; }
 .gba-title { margin: 0 -14px 14px; padding: 8px 14px; background: #d4402f; border-bottom: 4px solid #39394a; }
-.look-grid { display: grid; grid-template-columns: 230px 1fr; gap: 12px; }
-.look-stage { height: 216px; display: grid; place-items: center; background: conic-gradient(#73bd4a 25%, #83cd5a 0 50%, #73bd4a 0 75%, #83cd5a 0) 0 0 / 32px 32px; border: 2px solid #4a8b31; }
-#look-sprite { width: 96px; height: 192px; }
-.look-turn { display: flex; justify-content: space-between; padding: 8px 40px 0; }
+.look-grid { display: grid; grid-template-columns: 290px 1fr; gap: 12px; }
+.look-photo { display: grid; place-items: center; height: 212px; background: linear-gradient(#f8f8f8 0 62%, #e0e8f0 62%); border: 2px solid #626262; }
+#look-photo { width: 192px; height: 192px; }
+.look-small { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.look-stage { height: 140px; display: grid; place-items: center; background: conic-gradient(#73bd4a 25%, #83cd5a 0 50%, #73bd4a 0 75%, #83cd5a 0) 0 0 / 32px 32px; border: 2px solid #4a8b31; }
+#look-sprite { width: 64px; height: 128px; }
+.look-back { display: grid; place-items: end center; height: 140px; background: linear-gradient(#f8f8d8 0 70%, #d8e8a0 70%); border: 2px solid #626262; overflow: hidden; }
+#look-back { width: 128px; height: 128px; }
+.look-turn { display: flex; justify-content: space-between; padding: 6px 10px 0; }
 .look-parts { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 0 2px; }
 .look-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 0 2px 20px; cursor: pointer; }
 .look-row.on::before { visibility: visible; }
@@ -502,4 +500,151 @@ table.list a { font-weight: 650; }
   .cname { width: 110px; }
   .look-row { display: grid; grid-template-columns: 1fr; gap: 0; }
   .pick { justify-self: end; }
+}
+
+/* ===== Tema GBA: tudo o que é título, menu, botão e etiqueta usa a fonte do jogo em pixels inteiros (16, 32 ou 48 px),
+   com a sombra do jogo (um pixel à direita, embaixo e na diagonal); as caixas usam a moldura do menu. ===== */
+body { background: var(--bg) repeating-linear-gradient(0deg, transparent 0 4px, rgb(216 208 176 / 22%) 4px 8px); }
+h1, h2, h3, .brand, .top nav a, .me .who span, .btn, .chip, .type, .pill, .count, .tabs button, .toggle, .eyebrow, .foot p,
+.dex-card .no, .dex-card b, .evo-mon, .evo-how, table.moves th, .stats th, .stats td.num, .facts dt, .eff dt, .st-label, .stat-tile b,
+.mf-name, .mf-stats small, .mf-stats span, .mf-go, .tile b, .item-name, .item-sub, .price, .ingame, .pager a, .crumb a, .command-group, .crumbs,
+.pick-btn, .pick-head, .pick-item, .p-head h2, .panel h3, .panel th, .cond, .panel .now, .mini, .mini-items a, .sources a, .command b, .command code,
+.h1-sub, .mon-head .no, .genus, blockquote cite, .layers .chip, .map-status, .gba-text {
+  font-family: var(--gba);
+  font-weight: 400;
+  letter-spacing: 0;
+  --p: 1px;
+  font-size: 16px;
+  line-height: 1.25;
+  text-shadow: var(--p) 0 0 var(--shc), 0 var(--p) 0 var(--shc), var(--p) var(--p) 0 var(--shc);
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+h1 { font-size: 48px; --p: 3px; color: var(--ink); line-height: 1.1; margin-bottom: 0.25em; }
+h2, .p-head h2 { font-size: 32px; --p: 2px; color: var(--ink); }
+h3, .panel h3 { font-size: 16px; color: var(--muted); text-transform: none; letter-spacing: 0; }
+.hd .i { display: none; }
+.hd::before { content: "▶"; font-family: var(--gba); color: var(--ink); font-size: inherit; text-shadow: inherit; margin-right: 2px; }
+.eyebrow { color: var(--red); --shc: #f8c8b8; text-transform: none; }
+.lead, .genus { color: var(--muted); }
+.genus { font-size: 32px; --p: 2px; }
+.h1-sub { font-size: 32px; --p: 2px; }
+.mon-head .no { font-size: 16px; }
+.muted { color: var(--muted); }
+a { color: var(--link); }
+
+/* o topo: a faixa vermelha do jogo com a borda escura; letras brancas com sombra vermelho-escura */
+.top { background: var(--red); border-bottom: 4px solid #383840; box-shadow: inset 0 -4px 0 #f87850; }
+.brand { font-size: 32px; --p: 2px; --shc: #802010; color: #fff; gap: 12px; }
+.top nav a { font-size: 32px; --p: 2px; --shc: #802010; color: #fff; border-radius: 0; padding: 8px 10px 6px; opacity: 1; }
+.top nav a .i { display: none; }
+.top nav a:hover { background: rgb(0 0 0 / 16%); }
+.top nav a[aria-current="page"] { background: #fff; color: var(--ink); --shc: #d5d5cd; }
+.top nav a[aria-current="page"]::before { content: "▶"; margin-right: 2px; }
+.me .who { border-radius: 0; background: rgb(0 0 0 / 22%); box-shadow: inset 0 0 0 2px rgb(255 255 255 / 35%); }
+.me .who img { border-radius: 0; }
+.me .who span { font-size: 16px; --shc: #802010; color: #fff; }
+.me .login { border-radius: 0; font-family: var(--gba); font-size: 16px; }
+
+/* as caixas: a moldura do menu do jogo, sem cantos arredondados nem sombra borrada */
+.card, .tile, .dex-card, .item-card, .stat-tile, .command, table.list, .item-art, .move-feature, blockquote, .sprites figure, .gba-box {
+  background: none;
+  border: 16px solid transparent;
+  border-image: var(--frame) 8 fill stretch;
+  border-radius: 0;
+  box-shadow: none;
+  image-rendering: pixelated;
+}
+.card { padding: 2px 6px; }
+.tile { padding: 2px 6px 4px; }
+.dex-card { padding: 0 2px 4px; }
+.item-card { padding: 0 4px; }
+.stat-tile { padding: 0 4px; }
+.command { padding: 0 6px 2px; }
+.move-feature { padding: 2px 6px; }
+.sprites figure { padding: 0 4px; }
+blockquote { padding: 0 6px 2px; }
+table.list { border-spacing: 0; }
+.tile:hover, .dex-card:hover, .item-card:hover, .move-feature:hover, .evo-mon:hover, .mini-items a:hover { transform: translate(-2px, -2px); filter: drop-shadow(4px 4px 0 rgb(56 56 64 / 28%)); border-color: transparent; text-decoration: none; }
+.tile-ic, .src-ic, .st-ic, .item-ic, .act-ic, .p-ic { border-radius: 0; }
+.tile-go { display: none; }
+.tile b { font-size: 32px; --p: 2px; color: var(--ink); }
+.tile b::before { content: "▶"; visibility: hidden; margin-right: 2px; }
+.tile:hover b::before { visibility: visible; }
+
+/* botões: janelinha com o cursor ▶ ao passar o mouse, como nos menus */
+.btn { border: 16px solid transparent; border-image: var(--frame) 8 fill stretch; background: none; border-radius: 0; padding: 0 8px 0 22px; font-size: 32px; --p: 2px; color: var(--ink); position: relative; image-rendering: pixelated; }
+.btn .i { display: none; }
+.btn::before { content: "▶"; position: absolute; left: 2px; visibility: hidden; }
+.btn:hover::before, .btn:focus-visible::before { visibility: visible; }
+.btn:hover { border-color: transparent; }
+.btn.primary { background: none; border-color: transparent; color: var(--red); --shc: #f8c8b8; }
+.btn.primary:hover { background: none; }
+.panel .btn, .map-status .btn { font-size: 16px; --p: 1px; padding: 0 6px 0 16px; border-width: 12px; border-image: var(--frame) 8 fill stretch; }
+
+/* tipos: a etiqueta retangular do jogo, letra branca com sombra escura */
+.type { border-radius: 0; border: 2px solid rgb(0 0 0 / 30%); box-shadow: inset 0 2px 0 rgb(255 255 255 / 30%); color: #fff; --shc: rgb(0 0 0 / 45%); padding: 1px 8px 0; font-size: 16px; text-transform: uppercase; }
+.type.small { padding: 0 5px; font-size: 16px; }
+.pill, .chip, .count, .cond, .ingame, .panel .now, .layers .chip, .tabs button, .toggle, .mini-items a, .panel .places button, .panel .linkish {
+  border-radius: 0;
+  border: 2px solid #383840;
+  box-shadow: inset -2px -2px 0 var(--line);
+}
+.count { border-width: 0; box-shadow: none; }
+.tabs button[aria-pressed="true"], .toggle:has(input:checked), .layers .chip:has(input:checked) { background: #383840; color: #fff; --shc: #707078; box-shadow: none; }
+.filters { background: none; }
+.filters input[type="search"], .filters select, .pick-btn, .panel .pick-repel, .pick-pop { border-radius: 0; border: 2px solid #383840; box-shadow: inset 2px 2px 0 var(--line); background: #fff; }
+.filters input[type="search"]:focus, .filters select:focus { border-color: var(--link); box-shadow: inset 2px 2px 0 #c8d8ff; }
+
+/* Pokédex */
+.dex-card { align-items: center; }
+.dex-card .types { justify-content: center; flex-wrap: wrap; }
+.dex-card b { font-size: 16px; color: var(--ink); }
+.dex-card .no { position: static; align-self: flex-start; color: var(--muted); }
+.dex-card img { margin: 0 0 4px; }
+.mon-art { border-radius: 0; background: #fff; border: 16px solid transparent; border-image: var(--frame) 8 fill stretch; aspect-ratio: auto; padding: 8px; }
+.stats th { color: var(--muted); }
+.stats .bar span { border-radius: 0; height: 10px; border: 2px solid #383840; box-shadow: inset 0 -3px 0 rgb(0 0 0 / 18%); }
+.stats .total th, .stats .total td { border-top: 2px solid var(--line); }
+.facts dt { color: var(--muted); }
+.eff dt { color: var(--ink); }
+blockquote { margin: 10px 0 0; }
+blockquote cite { color: var(--muted); }
+.evo-mon { border-radius: 0; }
+.evo-mon.current { background: none; border: 16px solid transparent; border-image: var(--frame) 8 fill stretch; padding: 0 2px; }
+.sprites figure { background: none; }
+.item-ic { background: #fff; border: 2px solid var(--line); }
+.item-art { width: 140px; height: 140px; }
+table.moves th { color: var(--muted); text-transform: none; letter-spacing: 0; border-bottom: 2px solid var(--line); }
+table.moves td { border-bottom: 2px solid var(--soft); }
+table.moves tbody tr:hover { background: #eef4ff; }
+.mini { border-radius: 0; color: var(--ink); }
+.mini:hover { background: #eef4ff; }
+.st-ic, .src-ic, .tile-ic { background: var(--red-soft); }
+.foot { border-top: 4px solid #383840; background: #fff; }
+.foot p { color: var(--muted); }
+.hero-art { border-radius: 0; background: none; }
+.hero h1 { font-size: 48px; }
+
+/* mapa */
+.map-bar { background: #fff; border-bottom: 4px solid #383840; }
+.panel { border-left: 4px solid #383840; }
+.p-head h2 { font-size: 32px; }
+.panel .say li { border-radius: 0; border: 2px solid #383840; box-shadow: inset -2px -2px 0 var(--line); background: #fff; }
+.panel .say.sign li { border-radius: 0; }
+.panel .case, .panel .acts li, .panel .travel, .panel .travel-note, .panel .shop a { border-radius: 0; border: 2px solid #383840; }
+.panel .travel-progress { border-radius: 0; border: 2px solid #383840; height: 12px; }
+.panel .travel-progress span { border-radius: 0; }
+.tool, .map-tools .zoom .tool:first-child, .map-tools .zoom .tool:last-child { border-radius: 0; border: 2px solid #383840; }
+.map-status { border-radius: 0; }
+.pick-pop { border-radius: 0; }
+
+@media (max-width: 860px) {
+  .top nav a { font-size: 16px; --p: 1px; padding: 6px 2px; }
+  .top nav a[aria-current="page"]::before { content: none; }
+  .brand { font-size: 32px; }
+  h1, .hero h1 { font-size: 32px; --p: 2px; }
+  .btn { font-size: 16px; --p: 1px; padding-left: 16px; }
+  .tile b { font-size: 16px; --p: 1px; }
+  .genus, .h1-sub { font-size: 16px; --p: 1px; }
 }

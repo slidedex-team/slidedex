@@ -52,7 +52,11 @@
   function draw() {
     const who = info.menina ? "green" : "red";
     const current = code();
-    sprite.src = "/img/personagem/" + who + "-" + FACINGS[facing] + (/^0+$/.test(current) ? "" : "-" + current) + ".png";
+    const suffix = /^0+$/.test(current) ? "" : "-" + current;
+    sprite.src = "/img/personagem/" + who + "-" + FACINGS[facing] + suffix + ".png";
+    const person = info.menina ? "leaf" : "red";
+    document.getElementById("look-photo").src = "/img/foto/" + person + "-frente" + suffix + ".png";
+    document.getElementById("look-back").src = "/img/foto/" + person + "-costas" + suffix + ".png";
     partsBox.querySelectorAll(".look-row").forEach((node, index) => {
       const part = info.partes[index];
       const swatch = part.cores[look[index]];

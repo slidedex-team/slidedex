@@ -155,7 +155,20 @@ test("site: Personagem, o visual vai para o bot e já vale no mapa do site", asy
   assert.equal((await get("/img/personagem/red-down-600000-1.png")).status, 404);
   assert.equal((await get("/img/ui/texto.png", { search: new URLSearchParams({ t: "x".repeat(61) }) })).status, 404);
   assert.equal((await get("/img/ui/texto.png", { search: new URLSearchParams({ t: "OK", c: "roxo" }) })).status, 404);
+  assert.equal((await get("/img/foto/blue-frente.png")).status, 404);
+  assert.equal((await get("/img/foto/red-lado.png")).status, 404);
+  assert.equal((await get("/img/foto/leaf-costas-zzzzzz.png")).status, 404);
   if (hasAssets) {
+    // a foto de corpo inteiro (a do cartão de treinador) e a de costas da batalha, com as cores
+    const front = await get("/img/foto/red-frente-600000.png");
+    assert.equal(front.type, "image/png");
+    assert.notDeepEqual(front.body, (await get("/img/foto/red-frente.png")).body);
+    const back = await get("/img/foto/leaf-costas-600000.png");
+    assert.equal(back.type, "image/png");
+    assert.equal((back.body as Buffer).readUInt32BE(20), 64, "só o primeiro quadro de costas, 64×64");
+    const font = await get("/fonte/frlg.otf");
+    assert.equal(font.type, "font/otf");
+    assert.equal((font.body as Buffer).subarray(0, 4).toString("latin1"), "OTTO", "é uma OpenType");
     const dressed = await get("/img/personagem/red-down-600000.png");
     assert.equal(dressed.type, "image/png");
     assert.notDeepEqual(dressed.body, (await get("/img/personagem/red-down.png")).body);

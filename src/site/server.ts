@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { mapLabel } from "../modules/campaign/world.js";
 import { objectPosition, objectVisible } from "../modules/campaign/script.js";
-import { sprite } from "../modules/campaign/render.js";
+import { image, sprite } from "../modules/campaign/render.js";
 import { encodePng } from "../modules/battle-render/image.js";
 import type { Facing } from "../modules/campaign/state.js";
 import { paths } from "../shared/paths.js";
@@ -21,6 +21,7 @@ import { characterPage, commandsPage, homePage, itemPage, itemsPage, loginErrorP
 import { parsePlayers, PlayerStore, type PlayerRecord } from "./players.js";
 import { travelInfo, TravelRequests } from "./travel.js";
 import { uiFrame, uiText } from "./ui.js";
+import { gameFont } from "./font.js";
 import { decodeLook, encodeLook, lookCode, LOOK_PARTS, partLabel, SWATCHES } from "../modules/campaign/look.js";
 
 const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), "public");
@@ -216,6 +217,23 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
     return hit;
   };
 
+  const photos = new Map<string, Promise<Buffer | undefined>>();
+  /** A foto de corpo inteiro (a do cartão de treinador) ou a de costas da batalha: red-frente.png, leaf-costas-<visual>.png. */
+  const photo = (key: string) => {
+    const [who, side, code, ...rest] = key.split("-");
+    if (!["red", "leaf"].includes(who!) || !["frente", "costas"].includes(side!) || rest.length || (code !== undefined && !decodeLook(code))) return undefined;
+    let hit = photos.get(key);
+    if (!hit) {
+      const file = "assets/battle/firered-leafgreen/trainers/" + (side === "frente" ? "front/" + who : who + "-back") + ".png";
+      hit = image(file + (code ? "@" + code : ""))
+        .then((picture) => encodePng(side === "costas" ? { width: picture.width, height: picture.width, data: picture.data.slice(0, picture.width * picture.width * 4) } : picture))
+        .catch(() => undefined);
+      photos.set(key, hit);
+      if (photos.size > 2000) photos.delete(photos.keys().next().value!);
+    }
+    return hit;
+  };
+
   /** O que a tela Personagem precisa: as partes, as cores de cada uma e o visual de agora. */
   const lookInfo = (record: PlayerRecord) => ({
     logado: true,
@@ -304,6 +322,10 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
       if (!record) return json({ logado: true, jogo: false });
       return json({ ...lookInfo(record), pedido: requests.pendingOf(user.id) ?? null, resultado: requests.resultOf(user.id) ?? null });
     }
+    if (section === "fonte" && slug === "frlg.otf" && parts.length === 2) {
+      const body = await gameFont();
+      return body ? { status: 200, type: "font/otf", body, gzip: gzipSync(body), cache: ASSET_CACHE } : notFound();
+    }
     if (section === "img" && slug === "ui" && extra === "janela.png" && parts.length === 3) {
       const body = await uiFrame();
       return body ? { status: 200, type: "image/png", body, cache: ASSET_CACHE } : notFound();
@@ -326,6 +348,10 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
     }
     if (section === "img" && slug === "personagem" && extra?.endsWith(".png") && parts.length === 3) {
       const body = await character(extra.slice(0, -4));
+      return body ? { status: 200, type: "image/png", body, cache: ASSET_CACHE } : notFound();
+    }
+    if (section === "img" && slug === "foto" && extra?.endsWith(".png") && parts.length === 3) {
+      const body = await photo(extra.slice(0, -4));
       return body ? { status: 200, type: "image/png", body, cache: ASSET_CACHE } : notFound();
     }
     if (section === "img" && (slug === "map" || slug === "meu-mapa") && parts[3] === "t" && parts.length === 6) {
