@@ -4,7 +4,9 @@ import path from "node:path";
 import { test } from "node:test";
 import { paths } from "../../shared/paths.js";
 import { applyLook, decodeLook, DEFAULT_LOOK, encodeLook, lookCode, LOOK_PARTS, SWATCHES } from "./look.js";
-import { sprite } from "./render.js";
+import { image, sprite } from "./render.js";
+import { trainerBackSheet } from "../battle-render/assets.js";
+import { loadDefaultBattleAssets } from "../battle-render/scene.js";
 import { loadWorld } from "./world.js";
 
 const hasAssets = existsSync(path.join(paths.assets, "overworld"));
@@ -46,3 +48,36 @@ test("Visual: troca só as cores da parte escolhida (o boné do Red, sem mexer n
   assert.ok(colors(leaf, 0, 20).has("57,115,222"));
   assert.equal(applyLook(plain, false, DEFAULT_LOOK), plain, "tudo original devolve o mesmo quadro");
 });
+
+test("Visual: as fotos do jogador na batalha (de costas, com o arremesso), no cartão e no ranking ganham as mesmas cores", { skip: !hasAssets && "sem assets" }, async () => {
+  const assets = await loadDefaultBattleAssets();
+  const set = assets.set("firered-leafgreen");
+  const sheet = trainerBackSheet(set, "red@600000")!;
+  assert.equal(sheet.file, set.trainerBacks.red!.file + "@600000");
+  assert.equal(trainerBackSheet(set, "red"), set.trainerBacks.red);
+  assert.equal(trainerBackSheet(set, "ninguem@600000"), undefined);
+  const plain = await assets.image(set.trainerBacks.red!.file);
+  const dressed = await assets.image(sheet.file);
+  assert.equal(dressed.height, plain.height, "os 5 quadros do arremesso");
+  const has = (picture: typeof plain, top: number, color: string) => {
+    for (let y = top; y < top + 64; y++) for (let x = 0; x < picture.width; x++) {
+      const i = (y * picture.width + x) * 4;
+      if (picture.data[i + 3] && [picture.data[i], picture.data[i + 1], picture.data[i + 2]].join(",") === color) return true;
+    }
+    return false;
+  };
+  for (const frame of [0, 64, 128, 192, 256]) {
+    assert.ok(has(dressed, frame, "57,115,222"), "boné azul no quadro " + frame / 64);
+    assert.ok(!has(plain, frame, "57,115,222"));
+  }
+  // de frente: a foto da batalha, do Hall of Fame e do cartão (o mesmo desenho)
+  for (const file of ["assets/battle/firered-leafgreen/trainers/front/red.png", "assets/trainer-card/firered-leafgreen/trainer-male.png"]) {
+    const front = await assets.image(file + "@600000");
+    assert.ok(has(front, 0, "57,115,222"), file);
+    assert.ok(has(await image(file + "@600000"), 0, "57,115,222"), "o ranking abre pela render do mapa: " + file);
+  }
+  // outra foto não muda
+  const brock = set.trainerFronts["leader-brock"]!;
+  assert.deepEqual((await assets.image(brock + "@600000")).data, (await assets.image(brock)).data);
+});
+

@@ -98,7 +98,13 @@ interface Rule {
   tone: 0 | 1 | 2;
   from?: number;
   to?: number;
+  /** Só nas colunas [left, right) do quadro (o cabelo da Leaf de frente divide a cor com o rosto). */
+  left?: number;
+  right?: number;
 }
+
+/** Onde o sprite aparece: no mapa (16×32), a foto de frente (cartão de treinador, 64×64) e de costas na batalha (64×64 por quadro). */
+export type LookKind = "overworld" | "front" | "back";
 
 const RED_RULES: Rule[] = [
   { color: 0xff6a4a, part: "hat", tone: 0, to: 9 },
@@ -132,9 +138,105 @@ const GREEN_RULES: Rule[] = [
   { color: 0xbd9c39, part: "bag", tone: 1 },
 ];
 
-/** Pinta um quadro do sprite do jogador (andando, de Bicycle ou surfando) com o visual. Devolve uma cópia. */
-export function applyLook(frame: RgbaImage, female: boolean, look: Look): RgbaImage {
-  const rules = (female ? GREEN_RULES : RED_RULES).filter((rule) => SWATCHES[rule.part][look[rule.part]]?.ramp);
+// trainer_pics/red_front_pic e leaf_front_pic: a paleta da foto é outra (mais tons), e o topo do boneco fica na linha 8
+const RED_FRONT_RULES: Rule[] = [
+  { color: 0xff625a, part: "hat", tone: 0, to: 9 },
+  { color: 0xc54141, part: "hat", tone: 1, to: 9 },
+  { color: 0xff625a, part: "top", tone: 0, from: 9 },
+  { color: 0xc54141, part: "top", tone: 1, from: 9 },
+  { color: 0x182952, part: "hair", tone: 1, from: 7, to: 16 },
+  { color: 0x7bbdde, part: "bottom", tone: 0, from: 32 },
+  { color: 0x528bb4, part: "bottom", tone: 1, from: 32 },
+  { color: 0x316a8b, part: "bottom", tone: 2, from: 32 },
+  { color: 0xffe6b4, part: "skin", tone: 0, from: 8 },
+  { color: 0xe6bd9c, part: "skin", tone: 1, from: 8 },
+  { color: 0xcd9473, part: "skin", tone: 2, from: 8 },
+  { color: 0xffc55a, part: "bag", tone: 0 },
+  { color: 0xbd9c5a, part: "bag", tone: 1 },
+];
+
+const GREEN_FRONT_RULES: Rule[] = [
+  { color: 0xffffff, part: "hat", tone: 0, to: 10 },
+  { color: 0xd5d5de, part: "hat", tone: 1, to: 10 },
+  { color: 0x7b5a52, part: "hair", tone: 1, to: 12 },
+  { color: 0x7b5a52, part: "hair", tone: 1, from: 12, to: 34, left: 36 },
+  { color: 0xcd9473, part: "hair", tone: 0, from: 8, to: 34, left: 36 },
+  { color: 0x7bbdde, part: "top", tone: 0, from: 12, to: 28 },
+  { color: 0x528bb4, part: "top", tone: 1, from: 12, to: 28 },
+  { color: 0x316a8b, part: "top", tone: 2, from: 12, to: 28 },
+  { color: 0xff625a, part: "bottom", tone: 0, from: 28 },
+  { color: 0xc54141, part: "bottom", tone: 1, from: 28 },
+  { color: 0xffe6b4, part: "skin", tone: 0 },
+  { color: 0xe6bd9c, part: "skin", tone: 1 },
+  { color: 0xcd9473, part: "skin", tone: 2 },
+  { color: 0xffc55a, part: "bag", tone: 1 },
+];
+
+// trainer_back_pics: 5 quadros de 64×64 (parado e o arremesso da Poké Ball); a mochila do Red ocupa as costas
+const RED_BACK_RULES: Rule[] = [
+  { color: 0xff735a, part: "hat", tone: 0, to: 13 },
+  { color: 0xcd624a, part: "hat", tone: 1, to: 13 },
+  { color: 0x5a4129, part: "hat", tone: 2, to: 13 },
+  { color: 0xff735a, part: "top", tone: 0, from: 13 },
+  { color: 0xcd624a, part: "top", tone: 1, from: 13 },
+  { color: 0x8b624a, part: "hair", tone: 1, from: 12, to: 22 },
+  { color: 0x5a4129, part: "hair", tone: 2, from: 13, to: 22 },
+  { color: 0xffe6b4, part: "skin", tone: 0 },
+  { color: 0xdebd9c, part: "skin", tone: 1 },
+  { color: 0xffde6a, part: "bag", tone: 0 },
+  { color: 0xdeb46a, part: "bag", tone: 1 },
+  { color: 0x8b624a, part: "bag", tone: 2, from: 22 },
+];
+
+const GREEN_BACK_RULES: Rule[] = [
+  { color: 0xeeeeff, part: "hat", tone: 0, to: 16 },
+  { color: 0xc5c5de, part: "hat", tone: 1, to: 16 },
+  { color: 0xb48341, part: "hair", tone: 0, from: 14 },
+  { color: 0x8b624a, part: "hair", tone: 1, from: 14 },
+  { color: 0x5a4129, part: "hair", tone: 2, from: 14 },
+  { color: 0x73a4c5, part: "top", tone: 0, from: 20 },
+  { color: 0x39397b, part: "top", tone: 1, from: 20 },
+  { color: 0xffe6b4, part: "skin", tone: 0 },
+  { color: 0xdebd9c, part: "skin", tone: 1 },
+  { color: 0xffde6a, part: "bag", tone: 0 },
+  { color: 0xdeb46a, part: "bag", tone: 1 },
+];
+
+const RULES: Record<LookKind, [Rule[], Rule[]]> = {
+  overworld: [RED_RULES, GREEN_RULES],
+  front: [RED_FRONT_RULES, GREEN_FRONT_RULES],
+  back: [RED_BACK_RULES, GREEN_BACK_RULES],
+};
+
+/**
+ * As fotos do jogador que aceitam o visual: o arquivo diz qual é (de costas na batalha ou de frente) e se é a Leaf.
+ * "arquivo.png@código" é como os renderizadores pedem a foto com as cores trocadas.
+ */
+export function lookTarget(file: string): { kind: LookKind; female: boolean; frameHeight?: number } | undefined {
+  const name = file.replace(/\\/g, "/");
+  if (/trainers\/(red|leaf)-back\.png$/.test(name)) return { kind: "back", female: name.endsWith("leaf-back.png"), frameHeight: 64 };
+  if (/trainers\/front\/(red|leaf)\.png$/.test(name)) return { kind: "front", female: name.endsWith("leaf.png") };
+  // a foto do cartão de treinador é a mesma de frente
+  if (/trainer-card\/firered-leafgreen\/trainer-(male|female)\.png$/.test(name)) return { kind: "front", female: name.endsWith("female.png") };
+  return undefined;
+}
+
+/** Pinta a foto inteira (cada quadro de costas por conta própria). */
+export function applyLookSheet(image: RgbaImage, target: { kind: LookKind; female: boolean; frameHeight?: number }, look: Look): RgbaImage {
+  const height = target.frameHeight ?? image.height;
+  if (height >= image.height) return applyLook(image, target.female, look, target.kind);
+  const data = new Uint8Array(image.data);
+  for (let top = 0; top < image.height; top += height) {
+    const rows = Math.min(height, image.height - top);
+    const frame = { width: image.width, height: rows, data: image.data.slice(top * image.width * 4, (top + rows) * image.width * 4) };
+    data.set(applyLook(frame, target.female, look, target.kind).data, top * image.width * 4);
+  }
+  return { width: image.width, height: image.height, data };
+}
+
+/** Pinta um quadro do sprite do jogador (no mapa, de frente ou de costas) com o visual. Devolve uma cópia. */
+export function applyLook(frame: RgbaImage, female: boolean, look: Look, kind: LookKind = "overworld"): RgbaImage {
+  const rules = RULES[kind][female ? 1 : 0].filter((rule) => SWATCHES[rule.part][look[rule.part]]?.ramp);
   if (!rules.length) return frame;
   const data = new Uint8Array(frame.data);
   let top = 0;
@@ -145,7 +247,7 @@ export function applyLook(frame: RgbaImage, female: boolean, look: Look): RgbaIm
       const i = (y * frame.width + x) * 4;
       if (data[i + 3] === 0) continue;
       const color = (data[i]! << 16) | (data[i + 1]! << 8) | data[i + 2]!;
-      const rule = rules.find((entry) => entry.color === color && row >= (entry.from ?? -Infinity) && row < (entry.to ?? Infinity));
+      const rule = rules.find((entry) => entry.color === color && row >= (entry.from ?? -Infinity) && row < (entry.to ?? Infinity) && x >= (entry.left ?? 0) && x < (entry.right ?? Infinity));
       if (!rule) continue;
       const value = SWATCHES[rule.part][look[rule.part]]!.ramp![rule.tone];
       data[i] = (value >> 16) & 0xff;

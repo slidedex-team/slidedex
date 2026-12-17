@@ -32,7 +32,7 @@ async function guildNames(guild: Guild, userIds: string[]): Promise<Map<string, 
 }
 
 function row(entry: RankingEntry, names: Map<string, string>, value: (entry: RankingEntry) => string, short: (entry: RankingEntry) => string, userId: string): RankingRow {
-  return { position: entry.position, name: names.get(entry.stats.userId) ?? "???", female: entry.stats.female, value: value(entry), short: short(entry), you: entry.stats.userId === userId };
+  return { position: entry.position, name: names.get(entry.stats.userId) ?? "???", female: entry.stats.female, ...(entry.stats.look ? { look: entry.stats.look } : {}), value: value(entry), short: short(entry), you: entry.stats.userId === userId };
 }
 
 function button(userId: string, label: string, args: (string | number)[], disabled = false, style = ButtonStyle.Secondary): ButtonBuilder {

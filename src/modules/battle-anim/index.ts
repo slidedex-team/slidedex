@@ -9,7 +9,7 @@
  */
 import { readFile } from "node:fs/promises";
 import { paths } from "../../shared/paths.js";
-import type { BattleRenderVersionGroup } from "../battle-render/assets.js";
+import { trainerBackSheet, type BattleRenderVersionGroup } from "../battle-render/assets.js";
 import type { DoubleBattleScene, DoubleScenePosition } from "../battle-render/double.js";
 import { renderDoublesHealthbox, renderOpponentHealthbox, renderPlayerHealthbox, type RenderContext } from "../battle-render/healthbox.js";
 import { blit, createImage, flipHorizontal, type RgbaImage } from "../battle-render/image.js";
@@ -690,7 +690,7 @@ async function introSlideAnimation(step: IntroSlideAnimationInput, options: Rend
       ]
     : [[step.back, TRAINER_BACK_CENTER.x]];
   for (const [id, x] of backs) {
-    const sheet = ctx.set.trainerBacks[id];
+    const sheet = trainerBackSheet(ctx.set, id);
     if (!sheet) continue;
     // PlayerHandleDrawTrainerPic / LinkPartnerHandleDrawTrainerPic: x2 = DISPLAY_WIDTH, data[0] = -2
     const image = await sheetFrame(ctx, sheet.file, sheet.frameWidth, sheet.frameHeight, 0);
@@ -1008,7 +1008,7 @@ const THROW_ANIM_HOENN: [number, number][] = [[1, 24], [2, 9], [3, 24], [0, 9]];
 const THROW_ANIM_RS: [number, number][] = [[0, 24], [1, 9], [2, 24], [0, 9], [3, 50]];
 
 function throwAnim(id: string, versionGroup: BattleRenderVersionGroup): [number, number][] {
-  if (id === "red" || id === "leaf") return THROW_ANIM_KANTO;
+  if (/^(red|leaf)(@|$)/.test(id)) return THROW_ANIM_KANTO;
   if (versionGroup === "emerald") return THROW_ANIM_RS;
   return THROW_ANIM_HOENN;
 }
@@ -1045,7 +1045,7 @@ async function sendOutAnimation(step: SendOutAnimationInput, options: RenderAnim
         ]
       : [[step.trainer.back, TRAINER_BACK_CENTER.x, true]];
     for (const [id, x, player] of backs) {
-      const sheet = ctx.set.trainerBacks[id];
+      const sheet = trainerBackSheet(ctx.set, id);
       if (!sheet) continue;
       const count = Math.max(1, Math.round((await ctx.assets.image(sheet.file)).height / sheet.frameHeight));
       const frames = await Promise.all(Array.from({ length: count }, (_, i) => sheetFrame(ctx, sheet.file, sheet.frameWidth, sheet.frameHeight, i)));

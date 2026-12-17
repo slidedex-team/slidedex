@@ -291,7 +291,12 @@ export async function teamIntro(container: Container, battle: TeamBattleRow, vie
   const kanto = battle.versionGroup === "firered-leafgreen";
   const female = async (id: string | undefined) => !!id && (await container.trainers.find(id))?.gender === "female";
   const at = (position: BattlerId) => view.trainers.find((trainer) => trainer.positions.includes(position));
-  const back = async (position: BattlerId) => ((await female(at(position)?.id)) ? (kanto ? "leaf" : "may") : kanto ? "red" : "brendan");
+  const back = async (position: BattlerId) => {
+    const id = at(position)?.id;
+    const base = (await female(id)) ? (kanto ? "leaf" : "may") : kanto ? "red" : "brendan";
+    const look = kanto && id ? (await container.campaigns?.get(id).catch(() => undefined))?.state.look : undefined;
+    return look ? base + "@" + look : base;
+  };
   const balls = (position: BattlerId): BallStatus[] => {
     const party = (at(position)?.party ?? []).map((member) => partyBallStatus({ hp: member.fainted ? 0 : (member.hp ?? 1), status: member.status }));
     return Array.from({ length: pickCount(battle) }, (_, i) => party[i] ?? "empty");

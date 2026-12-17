@@ -1,5 +1,5 @@
 import type { SpriteRepository } from "../sprites/SpriteRepository.js";
-import type { BattleRenderVersionGroup, DoublesHealthboxPosition } from "./assets.js";
+import { trainerBackSheet, type BattleRenderVersionGroup, type DoublesHealthboxPosition } from "./assets.js";
 import { renderDoublesHealthbox, type RenderContext } from "./healthbox.js";
 import { blit, createImage, encodePng, type RgbaImage } from "./image.js";
 import { ACTIVE_BOUNCE, DOUBLE_BATTLER_COORDS, DOUBLE_SPRITE_SUBPRIORITY, MON_PIC_SIZE, PARTY_SUMMARY, SCREEN, TRAINER_BACK_CENTER, TRAINER_BACK_MULTI_X } from "./layout.js";
@@ -120,7 +120,7 @@ export async function composeDoubleBattleScene(scene: DoubleBattleScene, options
       : [[playerTrainer, TRAINER_BACK_CENTER.x, DOUBLE_SPRITE_SUBPRIORITY.player]]
     : [];
   for (const [id, x, subpriority] of backs) {
-    const sheet = ctx.set.trainerBacks[id];
+    const sheet = trainerBackSheet(ctx.set, id);
     if (!sheet) throw new Error("Treinador de costas desconhecido: " + id);
     draws.push({
       subpriority,

@@ -52,6 +52,8 @@ async function profileCard(container: Container, trainer: TrainerRow, name: stri
       playTime: { hours: Math.floor(minutes / 60), minutes: minutes % 60 },
       stars,
       badges: (await container.campaigns?.badges(trainer.userId)) ?? Array<boolean>(8).fill(false),
+      // o visual escolhido no site (só a foto do FRLG tem as cores mapeadas)
+      ...(campaign?.look && versionGroup === "firered-leafgreen" ? { trainerPic: "assets/trainer-card/firered-leafgreen/trainer-" + gender + ".png@" + campaign.look } : {}),
       ...(debutSeconds !== undefined ? { back: { hallOfFameDebut: { hours: Math.floor(debutSeconds / 3600), minutes: Math.floor(debutSeconds / 60) % 60, seconds: debutSeconds % 60 } } } : {}),
     },
     { scale: 3 },

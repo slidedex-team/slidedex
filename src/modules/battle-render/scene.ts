@@ -1,6 +1,6 @@
 import type { PokemonType } from "../../domain/types.js";
 import { SpriteRepository } from "../sprites/SpriteRepository.js";
-import { BattleAssets, type BattleRenderVersionGroup } from "./assets.js";
+import { BattleAssets, trainerBackSheet, type BattleRenderVersionGroup } from "./assets.js";
 import { drawMessageWindow, fadeToBlack } from "./dialogue.js";
 import { drawText, encodeText, measureText, type FontFace } from "./font.js";
 import { renderOpponentHealthbox, renderPlayerHealthbox, rightAlign, type ExpProgress, type HealthboxMon, type RenderContext } from "./healthbox.js";
@@ -326,7 +326,7 @@ export async function composeBattleScene(scene: BattleScene, options: RenderBatt
   }
 
   if (scene.playerTrainer) {
-    const sheet = set.trainerBacks[scene.playerTrainer];
+    const sheet = trainerBackSheet(set, scene.playerTrainer);
     if (!sheet) throw new Error("Treinador de costas desconhecido: " + scene.playerTrainer);
     const frame = await sheetFrame(ctx, sheet.file, sheet.frameWidth, sheet.frameHeight, 0);
     blit(screen, frame, TRAINER_BACK_CENTER.x - sheet.frameWidth / 2, TRAINER_BACK_CENTER.y - sheet.frameHeight / 2);

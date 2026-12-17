@@ -7,7 +7,7 @@ import { loadDefaultBattleAssets, loadDefaultSprites } from "../battle-render/sc
 import { cropImage, fillRect, upscale } from "../battle-render/image.js";
 import { drawText, encodeText, measureText } from "../battle-render/font.js";
 import { drawMultichoice, type MultichoiceWindow } from "../pc-render/menus.js";
-import { applyLook, decodeLook } from "./look.js";
+import { applyLook, applyLookSheet, decodeLook, lookTarget } from "./look.js";
 import type { Facing, SceneFrame } from "./state.js";
 import type { World, WorldMap } from "./world.js";
 
@@ -37,7 +37,12 @@ export function image(file: string): Promise<RgbaImage> {
     images.set(file, cached);
     return cached.image;
   }
-  const entry = { image: readFile(paths.resolve(file)).then(async (buffer) => localizeImage(file, await decodeRgba(buffer))), bytes: 0 };
+  const [base, code] = file.split("@") as [string, string | undefined];
+  const target = code !== undefined ? lookTarget(base) : undefined;
+  const look = code !== undefined ? decodeLook(code) : undefined;
+  // "foto.png@código": a foto do jogador com o visual do site
+  const loaded = code !== undefined ? image(base).then((picture) => (target && look ? applyLookSheet(picture, target, look) : picture)) : readFile(paths.resolve(file)).then(async (buffer) => localizeImage(file, await decodeRgba(buffer)));
+  const entry = { image: loaded, bytes: 0 };
   images.set(file, entry);
   entry.image.then(
     (decoded) => {

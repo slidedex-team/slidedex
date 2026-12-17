@@ -50,7 +50,7 @@ export interface HofMon {
 
 export interface HofScreen {
   team: HofMon[];
-  player: { name: string; female: boolean; trainerId: number; playMinutes: number };
+  player: { name: string; female: boolean; trainerId: number; playMinutes: number; /** o visual do site */ look?: string };
 }
 
 export const HOF_TEXT = {
@@ -152,7 +152,7 @@ export async function composeHofFrames(screen: HofScreen, sprites?: SpriteReposi
   print(welcome, HOF_TEXT.welcome, TEXT.x + Math.floor((0xd0 - width(HOF_TEXT.welcome)) / 2), TEXT.y + 1);
   frames.push({ image: welcome, duration: 400 });
   // Task_Hof_SpawnPlayerPic / Task_Hof_WaitAndPrintPlayerInfo: o jogador no meio, que anda até x 192
-  const trainer = await assets.image("assets/battle/firered-leafgreen/trainers/front/" + (screen.player.female ? "leaf" : "red") + ".png");
+  const trainer = await assets.image("assets/battle/firered-leafgreen/trainers/front/" + (screen.player.female ? "leaf" : "red") + ".png" + (screen.player.look ? "@" + screen.player.look : ""));
   for (let px = 120; px < 192; px += 8) {
     const target = base(team.length);
     blit(target, trainer, px - 32, 72 - 32);

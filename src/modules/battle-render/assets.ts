@@ -4,6 +4,7 @@ import { paths } from "../../shared/paths.js";
 import type { FontFace } from "./font.js";
 import { decodeIndexed, decodeRgba, type Rgb, type RgbaImage } from "./image.js";
 import { localizeFontFace, localizeImage } from "./localize.js";
+import { applyLookSheet, decodeLook, lookTarget } from "../campaign/look.js";
 
 export type BattleRenderVersionGroup = "firered-leafgreen" | "emerald";
 
@@ -21,6 +22,13 @@ export interface SpriteSheetAsset {
   frameWidth: number;
   frameHeight: number;
   frames: number;
+}
+
+/** O treinador de costas: "red@código" é o Red com o visual do site (a mesma folha, com as cores trocadas). */
+export function trainerBackSheet(set: Pick<BattleAssetSetRef, "trainerBacks">, id: string): SpriteSheetAsset | undefined {
+  const [base, code] = id.split("@") as [string, string | undefined];
+  const sheet = set.trainerBacks[base];
+  return sheet && code ? { ...sheet, file: sheet.file + "@" + code } : sheet;
 }
 
 export interface FontFaceAsset {
@@ -97,12 +105,19 @@ export class BattleAssets {
     return set;
   }
 
-  // Caminho relativo à raiz do projeto ou absoluto (sprites de Pokémon).
+  // Caminho relativo à raiz do projeto ou absoluto (sprites de Pokémon). "foto.png@código": a foto do jogador com o visual do site.
   image(file: string): Promise<RgbaImage> {
     let cached = this.images.get(file);
     if (!cached) {
-      const absolute = path.isAbsolute(file) ? file : paths.resolve(file);
-      cached = readFile(absolute).then(async (buffer) => localizeImage(file, await decodeRgba(new Uint8Array(buffer))));
+      const [base, code] = file.split("@") as [string, string | undefined];
+      if (code !== undefined) {
+        const target = lookTarget(base);
+        const look = decodeLook(code);
+        cached = this.image(base).then((image) => (target && look ? applyLookSheet(image, target, look) : image));
+      } else {
+        const absolute = path.isAbsolute(file) ? file : paths.resolve(file);
+        cached = readFile(absolute).then(async (buffer) => localizeImage(file, await decodeRgba(new Uint8Array(buffer))));
+      }
       cached.catch(() => this.images.delete(file));
       this.images.set(file, cached);
     }

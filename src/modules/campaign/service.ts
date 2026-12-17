@@ -1601,7 +1601,7 @@ async function hallOfFameScreen(session: Session, header: string): Promise<V2Pay
   const rendered = await renderHofAnimation(
     {
       team: team.map((mon) => ({ species: mon.species, ...(mon.species > 151 && !state.flags.includes("FLAG_SYS_NATIONAL_DEX") ? { dexUnknown: true } : {}), nickname: mon.nickname, speciesName: (container.gameData.species(mon.species)?.displayName ?? "???").toUpperCase(), gender: mon.gender, level: mon.level, otId: mon.otId, ...(mon.shiny ? { shiny: true } : {}) })),
-      player: { name: session.playerName, female: session.host.female, trainerId: trainer.trainerId, playMinutes: Math.floor(trainer.playMs / 60_000) },
+      player: { name: session.playerName, female: session.host.female, trainerId: trainer.trainerId, playMinutes: Math.floor(trainer.playMs / 60_000), ...(session.state.look ? { look: session.state.look } : {}) },
     },
     { sprites: container.sprites },
   ).catch((error: unknown) => {

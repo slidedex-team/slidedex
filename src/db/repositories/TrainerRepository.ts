@@ -117,7 +117,8 @@ export class TrainerRepository {
         json_extract(c.state, '$.minigames.pokemonJump.bestScore') AS pokemonJump,
         json_extract(c.state, '$.minigames.dodrio.bestScore') AS dodrio,
         json_extract(c.state, '$.minigames.berryCrush') AS berryCrush,
-        json_extract(c.state, '$.vars.SLIDEDEX_STAT_STEPS') AS steps
+        json_extract(c.state, '$.vars.SLIDEDEX_STAT_STEPS') AS steps,
+        json_extract(c.state, '$.look') AS look
       FROM trainers t LEFT JOIN campaigns c ON c.user_id = t.user_id
       ${userId === undefined ? sql`` : sql`WHERE t.user_id = ${userId}`}`);
     const num = (value: unknown) => (typeof value === "number" ? value : typeof value === "bigint" ? Number(value) : Number(value ?? 0) || 0);
@@ -145,6 +146,7 @@ export class TrainerRepository {
         dodrio: num(row.dodrio),
         berryCrush: crush,
         steps: num(row.steps),
+        ...(typeof row.look === "string" ? { look: row.look } : {}),
       };
     });
   }
@@ -153,6 +155,8 @@ export class TrainerRepository {
 export interface RankingStats {
   userId: string;
   female: boolean;
+  /** O visual do personagem escolhido no site. */
+  look?: string;
   money: number;
   playMs: number;
   caught: number;

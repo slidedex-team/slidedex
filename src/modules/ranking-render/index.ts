@@ -15,6 +15,8 @@ export interface RankingRow {
   position: number;
   name: string;
   female: boolean;
+  /** o visual escolhido no site */
+  look?: string;
   value: string;
   /** O número curto da plaquinha (só no pódio). */
   short?: string;
@@ -124,8 +126,8 @@ async function drawWindow(target: RgbaImage, x: number, y: number, width: number
 }
 
 /** A cabeça do personagem do jogador no campo (o quadro de frente), para a lista. */
-async function head(world: World, female: boolean): Promise<RgbaImage | undefined> {
-  const drawn = await sprite(world, female ? "OBJ_EVENT_GFX_GREEN_NORMAL" : "OBJ_EVENT_GFX_RED_NORMAL", "down");
+async function head(world: World, female: boolean, look?: string): Promise<RgbaImage | undefined> {
+  const drawn = await sprite(world, (female ? "OBJ_EVENT_GFX_GREEN_NORMAL" : "OBJ_EVENT_GFX_RED_NORMAL") + (look ? "@" + look : ""), "down");
   if (!drawn) return undefined;
   let top = 0;
   while (top < drawn.height - 1 && !Array.from({ length: drawn.width }, (_, x) => drawn.data[(top * drawn.width + x) * 4 + 3]).some(Boolean)) top++;
@@ -162,7 +164,7 @@ export async function composeRanking(world: World, screen: RankingScreen): Promi
       centered("---", spot.x, 116, LIGHT_GRAY, DARK_GRAY);
       continue;
     }
-    const pic = await image("assets/battle/firered-leafgreen/trainers/front/" + (row.female ? "leaf" : "red") + ".png");
+    const pic = await image("assets/battle/firered-leafgreen/trainers/front/" + (row.female ? "leaf" : "red") + ".png" + (row.look ? "@" + row.look : ""));
     blit(target, pic, spot.x - 32, STAGE_BOTTOM - spot.height - 64 + 6);
     if (row.position === 1) {
       for (const [dx, dy] of [[-34, 30], [30, 22], [-24, 18], [26, 44], [-36, 54]] as const) blit(target, star, spot.x + dx, dy);
@@ -182,7 +184,7 @@ export async function composeRanking(world: World, screen: RankingScreen): Promi
     const shade = row.you ? LIGHT_BLUE : LIGHT_GRAY;
     const position = row.position + "º";
     print(position, LIST.x + 22 - width(position), y, ink, shade);
-    const avatar = await head(world, row.female);
+    const avatar = await head(world, row.female, row.look);
     if (avatar) blit(target, avatar, LIST.x + 26, y);
     const value = fit(row.value, 92, (text) => width(text));
     print(value, LIST.x + LIST.width - 2 - width(value), y, ink, shade);
