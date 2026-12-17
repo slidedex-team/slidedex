@@ -1,4 +1,4 @@
-import { arrive, behaviorName, isForcedMovementTile, isQuietTrigger, isWarp, move, stepMs, walk, type Node, type Route, type Walker } from "./engine.js";
+import { arrive, behaviorName, isForcedMovementTile, isQuietTrigger, isWarp, move, sightLines, stepMs, walk, type Node, type Route, type Walker } from "./engine.js";
 import { flyDestinations } from "./field.js";
 import { syncGameRng } from "./gameRng.js";
 import { placeEmoji, placeOf } from "./overworldEmojis.js";
@@ -156,6 +156,8 @@ export function placeByKey(host: { world: World; state: CampaignState; abilities
 const FACINGS: Facing[] = ["down", "up", "left", "right"];
 /** Gatilho do roteiro no caminho (o guarda com sede, o rival): só se não houver outro jeito. */
 const TRIGGER_COST = 10_000_000;
+/** Evitar treinadores (Opções): cada bloco na visão de um treinador ainda não enfrentado vale ~16 min de desvio. */
+const SIGHT_COST = 1_000_000;
 
 interface MapContext {
   index: number;
@@ -164,6 +166,8 @@ interface MapContext {
   land: number;
   water: number;
   triggers: Set<number>;
+  /** Os blocos que os treinadores ainda não enfrentados enxergam (só com Evitar treinadores). */
+  watched: Set<number>;
 }
 
 interface Edge {
@@ -252,7 +256,9 @@ function explore(host: Walker, target?: JourneyTarget, avoid?: ReadonlySet<strin
       if (coord.var === "0" || String(getVar(mapState, coord.var)) !== String(Number(coord.value)) || isQuietTrigger(world, coord.script)) continue;
       triggers.add(coord.y * 256 + coord.x);
     }
-    const context: MapContext = { index: contexts.length, map, walker, land: journeyStepMs(map, mapState, false), water: journeyStepMs(map, mapState, true), triggers };
+    const watched = new Set<number>();
+    if (state.options?.dodgeTrainers) for (const seen of sightLines({ world, state: mapState })) watched.add(seen.y * 256 + seen.x);
+    const context: MapContext = { index: contexts.length, map, walker, land: journeyStepMs(map, mapState, false), water: journeyStepMs(map, mapState, true), triggers, watched };
     contexts.push(context);
     byId.set(id, context);
     return context;
@@ -312,7 +318,8 @@ function explore(host: Walker, target?: JourneyTarget, avoid?: ReadonlySet<strin
         if (avoid?.has(map.id + ":" + moved.node.x + "," + moved.node.y)) continue;
         const tile = moved.node.y * 256 + moved.node.x;
         const speed = moved.node.water ? context.water : context.land;
-        relax(keyOf(context.index, moved.node.x, moved.node.y), total + moved.cost * speed + (context.triggers.has(tile) ? TRIGGER_COST : 0), walked + moved.cost, time + moved.cost * speed, moved.node, { from: key, kind: "move", facing });
+        const seen = context.watched.size ? [...(moved.node.via ?? []), moved.node].filter((node) => context.watched.has(node.y * 256 + node.x)).length * SIGHT_COST : 0;
+        relax(keyOf(context.index, moved.node.x, moved.node.y), total + moved.cost * speed + (context.triggers.has(tile) ? TRIGGER_COST : 0) + seen, walked + moved.cost, time + moved.cost * speed, moved.node, { from: key, kind: "move", facing });
         continue;
       }
       const out = step(node, facing);
@@ -330,7 +337,7 @@ function explore(host: Walker, target?: JourneyTarget, avoid?: ReadonlySet<strin
         if (next.walker.objects?.some((object) => object.x === x && object.y === y)) continue;
         const z = cellElevation(cell);
         const speed = node.water ? context.water : context.land;
-        relax(keyOf(next.index, x, y), total + speed, walked + 1, time + speed, { x, y, z: z === 0 || z === 15 ? 3 : z, ...(water ? { water: true } : {}) }, { from: key, kind: "connection", facing, arrival: { kind: "connection", map: connection.map, x, y, facing } });
+        relax(keyOf(next.index, x, y), total + speed + (next.watched.has(y * 256 + x) ? SIGHT_COST : 0), walked + 1, time + speed, { x, y, z: z === 0 || z === 15 ? 3 : z, ...(water ? { water: true } : {}) }, { from: key, kind: "connection", facing, arrival: { kind: "connection", map: connection.map, x, y, facing } });
       }
     }
   }
@@ -491,7 +498,8 @@ async function runLeg(host: ScriptHost, journey: Journey, leg: JourneyLeg, now: 
     journey.steps += walked.steps;
     const there = state.player.x === stop.x && state.player.y === stop.y;
     if (walked.arrival.kind === "repel") {
-      const again = journey.repel ? await hooks.reuseRepel?.(journey.repel) : undefined;
+      const item = journey.repel ?? (state.options?.autoRepel ? state.lastRepel?.item : undefined);
+      const again = item ? await hooks.reuseRepel?.(item) : undefined;
       if (!again) return { kind: "event", arrival: walked.arrival };
       state.vars.VAR_REPEL_STEP_COUNT = again;
       if (!there) return "replan";

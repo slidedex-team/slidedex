@@ -270,7 +270,15 @@ export interface CampaignState {
   session: { objects: Record<string, Position>; hidden: string[]; shown: string[]; monPic?: { species: number; x: number; y: number; fossil?: "kabutops" | "aerodactyl" }; /** setmetatile: só até sair do mapa, como no jogo. */ tiles?: TileOverrides; /** gSaveBlock1Ptr->trainerRematches: quem levantou a mão para o VS Seeker (fase da revanche). */ rematches?: Record<string, number>; /** Caixas de dinheiro e fichas abertas pelo script. */ boxes?: Boxes; /** FLAG_SYS_VS_SEEKER_CHARGING: passos desde que o VS Seeker achou revanches. */ vsCharge?: number; /** Itens escondidos (índice do bg) que o Itemfinder já mostrou neste mapa. */ revealed?: number[]; /** A passagem à frente que a seta perguntou se é para atravessar. */ passage?: { key: string; label: string; x: number; y: number } };
   respawn: string;
   /** OPTION do menu do jogo (gSaveBlock2Ptr->optionsBattleStyle): "set" não pergunta se quer trocar quando o treinador manda o próximo. */
-  options?: { battleStyle?: "shift" | "set" };
+  options?: {
+    battleStyle?: "shift" | "set";
+    /** Quando o Repel acaba, usa outro igual ao último sozinho (andando e viajando), se tiver na mochila. */
+    autoRepel?: boolean;
+    /** O caminho da viagem desvia da visão dos treinadores ainda não enfrentados (só passa na frente quando não há outro jeito). */
+    dodgeTrainers?: boolean;
+  };
+  /** O último Repel usado (e os passos dele): o que o Repel automático usa de novo. */
+  lastRepel?: { item: string; steps: number };
   /** De onde saiu a última viagem que chegou: o atalho "Voltar para…" do menu Viajar. */
   lastTrip?: { key: string; label: string };
   /** Contadores do wild_encounter.c */

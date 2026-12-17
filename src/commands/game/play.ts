@@ -22,7 +22,7 @@ import { flyTo, useFieldAction } from "../../modules/campaign/field.js";
 import { buildScreen, fieldAbilities, fieldParty, VS_SEEKER_ITEM, VS_SEEKER_KEY, frameGroup, itemNameOf, openSession, saveFieldParty, PC_ITEM_MAX, PC_ITEM_SLOTS, pcItems, PREFIX, saveSession, visibleRoutes, withCampaignLock, UNION_ROOM, unionRoomPlayers, type PcScreenName, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
 import { needsForget, relearnableMoves, teachTutorMove, tutorCheck } from "../../modules/campaign/tutor.js";
 import { mapLabel } from "../../modules/campaign/world.js";
-import { cancelJourney, catchUpJourney, clearJourneyQueue, continueJourney, journeyRepel, markJourneySeen, queueJourney, startJourney } from "../../modules/campaign/journeyService.js";
+import { cancelJourney, catchUpJourney, clearJourneyQueue, continueJourney, journeyRepel, markJourneySeen, queueJourney, refreshJourney, startJourney } from "../../modules/campaign/journeyService.js";
 import { premierBallBonus } from "../../modules/shop/catalog.js";
 import { errorNotice, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
 import { bagCard } from "../../modules/trainers/presentBag.js";
@@ -602,10 +602,28 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         void busyOf(interaction)?.now();
         return present(session, interaction, { journey: { pick: interaction.values[0] ?? "" } });
       case "opt": {
+        if (rest[0] === "repel") {
+          const on = !state.options?.autoRepel;
+          state.options = { ...state.options, autoRepel: on };
+          return present(session, interaction, { settings: true, notice: on ? "🧴 Repel automático **ligado**: quando o efeito acabar, outro igual ao último é usado sozinho, enquanto tiver na mochila." : "🧴 Repel automático **desligado**." });
+        }
+        if (rest[0] === "dodge") {
+          const on = !state.options?.dodgeTrainers;
+          state.options = { ...state.options, dodgeTrainers: on };
+          if (state.journey) await refreshJourney(session);
+          return present(session, interaction, { settings: true, notice: on ? "🙈 Evitar treinadores **ligado**: a viagem desvia da visão dos treinadores que você ainda não enfrentou e só passa na frente quando não há outro caminho." : "🙈 Evitar treinadores **desligado**: a viagem vai pelo caminho mais rápido." });
+        }
         // OPTION: o estilo de batalha (vale nas próximas batalhas contra treinador)
         const style = rest[0] === "set" ? "set" : "shift";
         state.options = { ...state.options, battleStyle: style };
         return present(session, interaction, { settings: true, notice: style === "set" ? "📌 Estilo de batalha: **FIXO (Set)**. O jogo não pergunta mais se você quer trocar quando o treinador manda o próximo Pokémon." : "🔄 Estilo de batalha: **TROCAR (Shift)**. O jogo pergunta se você quer trocar quando o treinador manda o próximo Pokémon." });
+      }
+      case "jdodge": {
+        // o botão da confirmação da viagem: liga ou desliga e mostra o caminho novo
+        if (state.script || state.frames.length) return present(session, interaction);
+        state.options = { ...state.options, dodgeTrainers: !state.options?.dodgeTrainers };
+        void busyOf(interaction)?.now();
+        return present(session, interaction, { journey: { pick: rest.join(":") } });
       }
       case "jquick":
         // os atalhos (último Centro, voltar): a chave tem ":" e o customId é separado por ":"

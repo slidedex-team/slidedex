@@ -70,6 +70,13 @@ function sightDirections(movement: string, facing: Facing): Facing[] {
 
 /** trainer_see.c: um treinador ainda não derrotado que vê o jogador em linha reta, sem nada no meio. */
 export function spottedBy(host: { world: World; state: CampaignState }, usable = 6): string | undefined {
+  const { state } = host;
+  for (const seen of sightLines(host, usable)) if (seen.x === state.player.x && seen.y === state.player.y) return seen.object;
+  return undefined;
+}
+
+/** Os blocos que cada treinador ainda não enfrentado enxerga (até a parede ou alguém no meio), na ordem do CheckTrainer. */
+export function* sightLines(host: { world: World; state: CampaignState }, usable = 6): Generator<{ object: string; x: number; y: number }> {
   const { world, state } = host;
   const map = currentMap(host);
   const others = sceneObjects(world, state);
@@ -84,13 +91,12 @@ export function spottedBy(host: { world: World; state: CampaignState }, usable =
     for (const facing of sightDirections(object.movement, position.facing)) {
       for (let distance = 1; distance <= range; distance++) {
         const tile = step(position, facing, distance);
-        if (tile.x === state.player.x && tile.y === state.player.y) return object.id;
+        yield { object: object.id, x: tile.x, y: tile.y };
         const cell = cellAt(map, tile.x, tile.y);
         if (cell === undefined || cellCollision(cell) || others.some((other) => other.x === tile.x && other.y === tile.y)) break;
       }
     }
   }
-  return undefined;
 }
 
 export const mapEntry: MapEntry = {
@@ -1466,9 +1472,18 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
       state.script = { stack: [], pause: { kind: "pc" } };
       state.frames.push(snapshot(host, formatText(host, world.texts.Text_PlayerBootedUpPC ?? "{PLAYER} ligou o PC.")));
       return {};
-    case "repel":
-      state.frames.push(snapshot(host, "O efeito do Repel acabou…"));
+    case "repel": {
+      // Repel automático (Opções): usa outro igual ao último, se ainda tiver
+      const again = state.options?.autoRepel ? state.lastRepel : undefined;
+      const constant = again ? "ITEM_" + again.item.toUpperCase().replace(/-/g, "_") : undefined;
+      if (again && constant && (await host.removeItem(constant, 1))) {
+        state.vars.VAR_REPEL_STEP_COUNT = again.steps;
+        state.frames.push(snapshot(host, "O efeito do Repel acabou… " + host.playerName + " usou outro " + host.itemName(constant) + "!"));
+        return {};
+      }
+      state.frames.push(snapshot(host, "O efeito do Repel acabou…" + (again && constant ? " Não há mais " + host.itemName(constant) + " na mochila." : "")));
       return {};
+    }
     case "hidden": {
       // EventScript_HiddenItemScript: pega o item e a flag faz ele sumir para sempre
       const bg = map.bgs[arrival.index];

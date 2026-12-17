@@ -763,6 +763,8 @@ test("viagem: o Partir do Discord (customId separado por \":\") começa a viagem
   session.state.visited = ["MAP_ROUTE1", "MAP_VIRIDIAN_CITY"];
   await saveSession(session);
   const confirm = json(await buildScreen(session, { journey: { pick: "h:VIRIDIAN_CITY" } }));
+  assert.match(confirm, /"custom_id":"jg:u1:jdodge:h:VIRIDIAN_CITY"/, "o botão Evitar treinadores na confirmação");
+  assert.doesNotMatch(confirm, /Evitando treinadores/);
   const go = /"custom_id":"(jg:u1:jgo:[^"]+)"/.exec(confirm)![1]!;
   const edits: string[] = [];
   const interaction = {
@@ -784,6 +786,11 @@ test("viagem: o Partir do Discord (customId separado por \":\") começa a viagem
       return { id: "m1" };
     },
   };
+  // o Evitar treinadores da confirmação liga a opção e volta para a mesma confirmação (a chave tem ":")
+  await playButton.execute(interaction as never, "jg:u1:jdodge:h:VIRIDIAN_CITY".split(":").slice(1), container);
+  assert.match(edits.at(-1) ?? "", /Evitando treinadores/);
+  assert.match(edits.at(-1) ?? "", /jg:u1:jgo:h:VIRIDIAN_CITY/);
+  assert.equal((await container.campaigns.get("u1"))!.state.options?.dodgeTrainers, true);
   // como o interactionCreate: tudo depois do prefixo, separado por ":"
   const [, ...args] = go.split(":");
   await playButton.execute(interaction as never, args, container);
@@ -863,6 +870,16 @@ test("Opções: o menu de campo tem Opções e o estilo de batalha troca entre T
   assert.equal((await container.campaigns.get("u1"))!.state.options?.battleStyle, "set");
   await playButton.execute(interaction() as never, ["u1", "opt", "shift"], container);
   assert.equal((await container.campaigns.get("u1"))!.state.options?.battleStyle, "shift");
+  // Repel automático e evitar treinadores: liga e desliga, e ficam salvos
+  await playButton.execute(interaction() as never, ["u1", "opt", "repel"], container);
+  assert.match(edits.at(-1)!, /Repel automático:\*\* LIGADO/);
+  assert.equal((await container.campaigns.get("u1"))!.state.options?.autoRepel, true);
+  await playButton.execute(interaction() as never, ["u1", "opt", "dodge"], container);
+  assert.match(edits.at(-1)!, /Evitar treinadores na viagem:\*\* LIGADO/);
+  assert.equal((await container.campaigns.get("u1"))!.state.options?.dodgeTrainers, true);
+  await playButton.execute(interaction() as never, ["u1", "opt", "repel"], container);
+  assert.equal((await container.campaigns.get("u1"))!.state.options?.autoRepel, false);
+  assert.equal((await container.campaigns.get("u1"))!.state.options?.battleStyle, "shift", "uma opção não mexe nas outras");
 });
 
 test("viagem: save antigo ganha as cidades conhecidas e as rotas curtas entre elas na lista de visitados", async () => {

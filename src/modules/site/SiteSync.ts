@@ -11,7 +11,7 @@ export interface SiteTravel {
 }
 
 /** Os campos do save que o site recebe. */
-export type SiteState = Pick<CampaignState, "map" | "player" | "flags" | "vars" | "objectPerm" | "visited" | "surfing" | "journey">;
+export type SiteState = Pick<CampaignState, "map" | "player" | "flags" | "vars" | "objectPerm" | "visited" | "surfing" | "journey" | "options">;
 
 /** O que o site precisa de cada jogador para desenhar o mapa no ponto da história dele. */
 export interface SitePlayer {
@@ -36,14 +36,14 @@ export interface SiteSyncSource {
 }
 
 export function sitePlayer(row: CampaignRow, female: boolean, profile: { name: string; guilds: string[] } = { name: "", guilds: [] }, travel?: SiteTravel): SitePlayer {
-  const { map, player, flags, vars, objectPerm, visited, surfing, journey } = row.state;
+  const { map, player, flags, vars, objectPerm, visited, surfing, journey, options } = row.state;
   return {
     userId: row.userId,
     name: profile.name,
     female,
     guilds: profile.guilds,
     updatedAt: row.updatedAt.getTime(),
-    state: { map, player, flags, vars, objectPerm, ...(visited ? { visited } : {}), ...(surfing ? { surfing } : {}), ...(journey ? { journey } : {}) },
+    state: { map, player, flags, vars, objectPerm, ...(visited ? { visited } : {}), ...(surfing ? { surfing } : {}), ...(journey ? { journey } : {}), ...(options?.dodgeTrainers ? { options: { dodgeTrainers: true } } : {}) },
     ...(travel ? { travel } : {}),
   };
 }

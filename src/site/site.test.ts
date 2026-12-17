@@ -6,6 +6,7 @@ import { paths } from "../shared/paths.js";
 import { authConfig, parseCookies, readSession, sessionCookie } from "./auth.js";
 import { esc, html } from "./html.js";
 import { interaction } from "./interact.js";
+import { parsePlayers } from "./players.js";
 import { createSite, type SiteRequest } from "./server.js";
 
 const hasAssets = existsSync(path.join(paths.assets, "overworld"));
@@ -108,6 +109,14 @@ test("site: páginas, imagens, mapa, situações dos personagens e progresso de 
   const mine = await get("/img/meu-mapa/kanto" + tile, { cookies });
   assert.equal(mine.status, 200);
   assert.notDeepEqual(mine.body, (await get("/img/map/kanto" + tile)).body);
+});
+
+test("site: o Evitar treinadores chega do bot (o caminho desenhado é o mesmo da viagem), e só ele das opções", () => {
+  const base = { userId: "123456789012345678", name: "Ash", updatedAt: 1, state: { map: "MAP_ROUTE1", player: { x: 1, y: 1, facing: "up", elevation: 3 }, flags: [], vars: {}, objectPerm: {} } };
+  const [on] = parsePlayers({ players: [{ ...base, state: { ...base.state, options: { dodgeTrainers: true, battleStyle: "set", autoRepel: true } } }] });
+  assert.deepEqual(on!.state.options, { dodgeTrainers: true });
+  const [off] = parsePlayers({ players: [{ ...base, state: { ...base.state, options: { dodgeTrainers: "sim" } } }] });
+  assert.equal(off!.state.options, undefined);
 });
 
 test("site: outros jogadores no mapa, com nome só para quem divide um servidor", async () => {

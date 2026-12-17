@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { advanceJourney, journeyOptions, journeyPlaces, journeyStepMs, planJourney, predictJourney, routeNames } from "./journey.js";
-import { mapEntry } from "./engine.js";
+import { arrive, mapEntry, sightLines } from "./engine.js";
 import type { FieldParty, ScriptHost } from "./script.js";
 import { newGame, type FieldAbilities, type Journey } from "./state.js";
 import { loadWorld } from "./world.js";
@@ -148,6 +148,69 @@ test("Viagem: o Repel que acaba no caminho para a viagem, ou é usado de novo se
   const arrived = await advanceJourney(again, journey, Infinity, party(), { reuseRepel: async () => (++used, 100) });
   assert.deepEqual(arrived, { kind: "arrived" });
   assert.equal(used, 1);
+});
+
+test("Repel automático: sem pedir na viagem, o último Repel usado é usado de novo quando acaba (andando e viajando)", async () => {
+  const host = fakeHost();
+  atViridian(host);
+  host.state.vars.VAR_REPEL_STEP_COUNT = 10;
+  host.state.lastRepel = { item: "super-repel", steps: 200 };
+  host.state.options = { autoRepel: true };
+  const used: string[] = [];
+  const arrived = await advanceJourney(host, toPallet(), Infinity, party(), { reuseRepel: async (item) => (used.push(item), 200) });
+  assert.deepEqual(arrived, { kind: "arrived" });
+  assert.deepEqual(used, ["super-repel"]);
+  // andando pelos botões: o aviso do fim do Repel já usa outro
+  const walking = fakeHost();
+  const removed: string[] = [];
+  walking.removeItem = async (constant) => (removed.push(constant), true);
+  walking.state.lastRepel = { item: "super-repel", steps: 200 };
+  walking.state.options = { autoRepel: true };
+  await arrive(walking, { kind: "repel" });
+  assert.deepEqual(removed, ["ITEM_SUPER_REPEL"]);
+  assert.equal(walking.state.vars.VAR_REPEL_STEP_COUNT, 200);
+  assert.match(walking.state.frames.at(-1)!.text, /usou outro ITEM_SUPER_REPEL/);
+  // acabou o estoque: só avisa
+  walking.removeItem = async () => false;
+  walking.state.vars.VAR_REPEL_STEP_COUNT = 0;
+  await arrive(walking, { kind: "repel" });
+  assert.equal(walking.state.vars.VAR_REPEL_STEP_COUNT, 0);
+  assert.match(walking.state.frames.at(-1)!.text, /Não há mais/);
+  // desligado: nada é gasto
+  const off = fakeHost();
+  let spent = 0;
+  off.removeItem = async () => (++spent, true);
+  off.state.lastRepel = { item: "repel", steps: 100 };
+  await arrive(off, { kind: "repel" });
+  assert.equal(spent, 0);
+});
+
+test("Evitar treinadores: o caminho desvia da visão dos treinadores ainda não enfrentados e só passa pelos que não dá para evitar", () => {
+  const seen = (host: ScriptHost, plan: NonNullable<ReturnType<typeof planJourney>>) => {
+    const trainers = new Set<string>();
+    for (const leg of plan.legs) {
+      const state = leg.map === host.state.map ? host.state : { ...host.state, map: leg.map, session: { objects: {}, hidden: [], shown: [] } };
+      const lines = [...sightLines({ world, state })];
+      for (const node of leg.path.slice(1)) for (const tile of lines) if (tile.x === node.x && tile.y === node.y) trainers.add(leg.map + ":" + tile.object);
+    }
+    return [...trainers].sort();
+  };
+  const host = fakeHost();
+  const pewter = world.healLocations.find((entry) => entry.id === "HEAL_LOCATION_PEWTER_CITY")!;
+  host.state.map = "MAP_PEWTER_CITY";
+  host.state.player = { x: pewter.x, y: pewter.y, facing: "down", elevation: 3 };
+  const fast = planJourney(host, { map: "MAP_ROUTE4" })!;
+  host.state.options = { dodgeTrainers: true };
+  const dodging = planJourney(host, { map: "MAP_ROUTE4" })!;
+  // Route 3: o caminho mais rápido passa na frente de 5 treinadores; desviando, só dos 3 que fecham a passagem
+  assert.equal(seen(host, fast).length, 5);
+  assert.deepEqual(seen(host, dodging), ["MAP_ROUTE3:obj3", "MAP_ROUTE3:obj5", "MAP_ROUTE3:obj8"]);
+  assert.ok(dodging.steps > fast.steps && dodging.ms > fast.ms, "o desvio é mais longo, e o tempo mostrado é o de andar");
+  // Viridian Forest: o Sammy vigia o único corredor, então continua no caminho
+  const forest = fakeHost();
+  atViridian(forest);
+  forest.state.options = { dodgeTrainers: true };
+  assert.deepEqual(seen(forest, planJourney(forest, { map: "MAP_PEWTER_CITY" })!), ["MAP_VIRIDIAN_FOREST:obj5"]);
 });
 
 test("Viagem: entrar num mapa conta como visitado (rotas e cidades, não os prédios)", async () => {

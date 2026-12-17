@@ -55,6 +55,7 @@ export async function applyRepel(container: Container, userId: string, state: Ca
   if (Number(state.vars.VAR_REPEL_STEP_COUNT ?? 0) > 0) return undefined;
   if (!(await container.bag.take(userId, item, 1))) return "Você não tem **" + data.displayName + "**.";
   state.vars.VAR_REPEL_STEP_COUNT = data.holdEffectParam;
+  state.lastRepel = { item, steps: data.holdEffectParam };
   return undefined;
 }
 

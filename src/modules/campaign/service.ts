@@ -212,8 +212,9 @@ export async function useRepel(container: Container, userId: string, item: strin
     if (Number(state.vars.VAR_REPEL_STEP_COUNT ?? 0) > 0) return "Mas o efeito de um Repel usado antes ainda continua.";
     if (!(await container.bag.take(userId, item, 1))) return "Você não tem **" + data.displayName + "**.";
     state.vars.VAR_REPEL_STEP_COUNT = data.holdEffectParam;
+    state.lastRepel = { item, steps: data.holdEffectParam };
     await container.campaigns.save(userId, state);
-    return "Você usou **" + data.displayName + "**. Pokémon selvagens mais fracos que o primeiro da sua equipe vão fugir por " + data.holdEffectParam + " passos.";
+    return "Você usou **" + data.displayName + "**. Pokémon selvagens mais fracos que o primeiro da sua equipe vão fugir por " + data.holdEffectParam + " passos." + (state.options?.autoRepel ? " Quando acabar, outro é usado sozinho (Repel automático)." : "");
   });
 }
 
@@ -1103,7 +1104,7 @@ function mapControls(session: Session, card: ContainerBuilder, routes: Route[], 
     { key: "f:bag", label: "Mochila", description: "Usar Potion, Rare Candy e outros itens nos seus Pokémon", emoji: "🎒" },
   );
   // OPTION do menu START (o estilo de batalha)
-  if (!state.script) actions.push({ key: "f:options", label: "Opções", description: "Estilo de batalha: " + (state.options?.battleStyle === "set" ? "FIXO (Set)" : "TROCAR (Shift)"), emoji: "⚙️" });
+  if (!state.script) actions.push({ key: "f:options", label: "Opções", description: "Estilo de batalha: " + (state.options?.battleStyle === "set" ? "FIXO (Set)" : "TROCAR (Shift)") + " · Repel automático · Evitar treinadores", emoji: "⚙️" });
   if (actions.length) {
     card.addActionRowComponents(
       row(
@@ -1153,7 +1154,8 @@ function repelSelect(session: Session, repels: { item: string; count: number; st
 function repelStatus(session: Session): string {
   const { state, container } = session;
   const left = Number(state.vars.VAR_REPEL_STEP_COUNT ?? 0);
-  const again = state.journey?.repel ? " · quando acabar, usa outro " + itemMention(container, state.journey.repel) : "";
+  const reuse = state.journey?.repel ?? (state.options?.autoRepel ? state.lastRepel?.item : undefined);
+  const again = reuse ? " · quando acabar, usa outro " + itemMention(container, reuse) : "";
   if (left > 0) return "🧴 Repel ativo: mais " + left + (left === 1 ? " passo" : " passos") + again;
   return again ? "🧴 Sem Repel agora" + again : "🌿 Sem Repel: os Pokémon selvagens podem parar a viagem no mato.";
 }
@@ -1370,22 +1372,32 @@ async function journeyControls(session: Session, card: ContainerBuilder, view: {
   );
 }
 
-/** A janela OPTION do jogo (só o que vale no Discord: o estilo de batalha). */
+/** A janela OPTION do jogo (o estilo de batalha) e as opções do bot: Repel automático e evitar treinadores na viagem. */
 function optionControls(session: Session, card: ContainerBuilder): void {
-  const { userId, state } = session;
+  const { userId, state, container } = session;
   const set = state.options?.battleStyle === "set";
+  const auto = Boolean(state.options?.autoRepel);
+  const dodge = Boolean(state.options?.dodgeTrainers);
   card.addTextDisplayComponents(
     text(
       "⚙️ **OPÇÕES**",
       "**Estilo de batalha:** " + (set ? "FIXO (Set)" : "TROCAR (Shift)"),
       "-# **TROCAR (Shift):** quando o Pokémon do treinador desmaia, o jogo pergunta se você quer trocar o seu antes de ele mandar o próximo.",
       "-# **FIXO (Set):** não pergunta; o seu continua na batalha. Como no jogo, nas batalhas duplas nunca há essa pergunta.",
+      "**🧴 Repel automático:** " + (auto ? "LIGADO" : "DESLIGADO"),
+      "-# Quando o efeito do Repel acaba, andando ou viajando, usa outro igual ao último" + (state.lastRepel ? " (" + itemMention(container, state.lastRepel.item) + ")" : "") + " sozinho, enquanto tiver na mochila.",
+      "**🙈 Evitar treinadores na viagem:** " + (dodge ? "LIGADO" : "DESLIGADO"),
+      "-# O caminho do Viajar desvia da visão dos treinadores que você ainda não enfrentou, mesmo ficando mais longo. Só passa na frente de um quando não há outro jeito de chegar.",
     ),
   );
   card.addActionRowComponents(
     row(
       button(userId, "TROCAR (Shift)", ["opt", "shift"], set ? ButtonStyle.Secondary : ButtonStyle.Primary, "🔄").setDisabled(!set),
       button(userId, "FIXO (Set)", ["opt", "set"], set ? ButtonStyle.Primary : ButtonStyle.Secondary, "📌").setDisabled(set),
+    ),
+    row(
+      button(userId, "Repel automático: " + (auto ? "ligado" : "desligado"), ["opt", "repel"], auto ? ButtonStyle.Success : ButtonStyle.Secondary, "🧴"),
+      button(userId, "Evitar treinadores: " + (dodge ? "ligado" : "desligado"), ["opt", "dodge"], dodge ? ButtonStyle.Success : ButtonStyle.Secondary, "🙈"),
       button(userId, "Voltar", ["stay"]),
     ),
   );
@@ -1429,6 +1441,7 @@ async function journeyConfirm(session: Session, card: ContainerBuilder, key: str
       repelStatus(session),
       await partyHealth(session),
       fly ? "🕊️ Com **Fly** (" + flyer + ") você chega lá na hora." : null,
+      state.options?.dodgeTrainers ? "🙈 Evitando treinadores: o caminho desvia da visão dos que você ainda não enfrentou (só passa na frente quando não há outro jeito)." : null,
       "-# A viagem para no que pararia você no jogo: Pokémon selvagem, treinador que te vê, cenas da história, veneno e o Repel acabando. Não pega itens do chão.",
       JOURNEY_RULES,
     ),
@@ -1437,6 +1450,7 @@ async function journeyConfirm(session: Session, card: ContainerBuilder, key: str
     row(
       button(userId, "Partir", ["jgo", key], ButtonStyle.Success, "🧭"),
       ...(fly ? [button(userId, "Voar", ["jfly", key.slice(2)], ButtonStyle.Primary, "🕊️")] : []),
+      button(userId, state.options?.dodgeTrainers ? "Evitar treinadores: ligado" : "Evitar treinadores", ["jdodge", key], state.options?.dodgeTrainers ? ButtonStyle.Primary : ButtonStyle.Secondary, "🙈"),
       button(userId, "Voltar", ["jmenu", 0]),
     ),
   );

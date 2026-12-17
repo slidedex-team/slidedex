@@ -143,6 +143,7 @@ export function parsePlayers(body: unknown): PlayerRecord[] {
           ...(Array.isArray(state.visited) ? { visited: strings(state.visited, 500) } : {}),
           ...(state.surfing ? { surfing: true } : {}),
           ...(journey ? { journey } : {}),
+          ...(state.options?.dodgeTrainers === true ? { options: { dodgeTrainers: true } } : {}),
         },
         ...(travel ? { travel } : {}),
       },
