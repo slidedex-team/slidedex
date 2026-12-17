@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import UPNG from "upng-js";
 import { paths } from "../../shared/paths.js";
 import type { RgbaImage } from "../battle-render/image.js";
-import { applyLookSheet, LOOK_HATS, lookMask, styleGfx, SWATCHES, type Look, type LookSheet } from "./look.js";
+import { applyLookSheet, COLOR_PARTS, keepEdges, LOOK_HATS, lookMask, styleGfx, SWATCHES, UNCOLORED, type Look, type LookSheet } from "./look.js";
 import { dressBack, sleeves } from "./lookBack.js";
 import { LONG_HAIR, styleRamps } from "./lookStyles.js";
 
@@ -664,6 +664,11 @@ function cutLocks(raw: RgbaImage, painted: RgbaImage): void {
 
 /** Uma foto do jogador com o visual inteiro: as cores (as escolhidas e as dos estilos) e, de frente, o chapéu escolhido. */
 export function dressPicture(image: RgbaImage, target: { sheet: LookSheet; frameHeight?: number }, look: Look, file?: string): RgbaImage {
+  const dressed = dressColors(image, target, look, file);
+  return COLOR_PARTS.some((part) => look[part]) ? keepEdges(dressed, dressColors(image, target, { ...look, ...UNCOLORED }, file)) : dressed;
+}
+
+function dressColors(image: RgbaImage, target: { sheet: LookSheet; frameHeight?: number }, look: Look, file?: string): RgbaImage {
   const front = target.sheet === "red_front" || target.sheet === "leaf_front";
   // na foto de frente, o cabelo do Red e o da Leaf ficam nas cores da foto deles (as do boneco do mapa são outras)
   const photoHair = { OBJ_EVENT_GFX_RED_NORMAL: PLAYER.red_front, OBJ_EVENT_GFX_GREEN_NORMAL: PLAYER.leaf_front }[styleGfx(look, "head") ?? ""]?.hair;

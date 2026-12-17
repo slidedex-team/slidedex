@@ -7,7 +7,7 @@ import { loadDefaultBattleAssets, loadDefaultSprites } from "../battle-render/sc
 import { cropImage, fillRect, upscale } from "../battle-render/image.js";
 import { drawText, encodeText, measureText } from "../battle-render/font.js";
 import { drawMultichoice, type MultichoiceWindow } from "../pc-render/menus.js";
-import { applyLook, decodeLook, encodeLook, LOOK_HATS, lookMask, lookTarget, overworldSheet, styleGfx, SWATCHES } from "./look.js";
+import { applyLook, COLOR_PARTS, decodeLook, encodeLook, keepEdges, LOOK_HATS, lookMask, lookTarget, overworldSheet, styleGfx, SWATCHES, UNCOLORED } from "./look.js";
 import { dressPicture } from "./lookPhoto.js";
 import { DOME, DOME_FEMALE, dressBody, dressHead, LONG_HAIR, playerNeck, styleRamps, transplantHead, type StyleSource } from "./lookStyles.js";
 import type { Facing, SceneFrame } from "./state.js";
@@ -147,8 +147,10 @@ export async function sprite(world: World, gfx: string, facing: Facing, step: 0 
       : ride;
     frame = transplantHead(frame, sides, playerNeck(0) - 1, ownMask?.rows, index, below);
   }
+  if (look && COLOR_PARTS.some((part) => look[part])) frame = keepEdges(frame, (await sprite(world, name + "@" + encodeLook({ ...look, ...UNCOLORED }), facing === "right" ? "left" : facing, step))!);
   return flip ? flipHorizontal(frame) : frame;
 }
+
 
 interface Layer {
   map: { width: number; height: number; below: string; above: string };

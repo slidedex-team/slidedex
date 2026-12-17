@@ -332,6 +332,32 @@ export function applyLookSheet(image: RgbaImage, target: { sheet: LookSheet; fra
  * Pinta um quadro do jogador (no mapa, de frente ou de costas) com o visual, pela máscara da folha. Devolve uma cópia.
  * extra: os tons de cada parte que ficou com a cor original (as cores do cabelo, chapéu e roupa de outro personagem).
  */
+export const COLOR_PARTS = ["hat", "hair", "top", "bottom", "skin", "bag", "shoes"] as const;
+/** O visual sem as cores escolhidas (só o cabelo, o chapéu e a roupa). */
+export const UNCOLORED = Object.fromEntries(COLOR_PARTS.map((part) => [part, 0])) as Pick<Look, (typeof COLOR_PARTS)[number]>;
+const lightness = (data: Uint8Array, i: number) => data[i]! * 0.3 + data[i + 1]! * 0.59 + data[i + 2]! * 0.11;
+
+/**
+ * Com uma cor escolhida, a beira do boneco (e das fotos) continua escura onde era escura nas cores do jogo: o tom do
+ * cabelo, do chapéu ou do sapato que fazia as vezes de contorno não vira um pixel claro sem contorno no fundo (o cabelo
+ * loiro, o chapéu branco). `plain` é o mesmo desenho sem as cores escolhidas.
+ */
+export function keepEdges(frame: RgbaImage, plain: RgbaImage): RgbaImage {
+  if (plain.width !== frame.width || plain.height !== frame.height) return frame;
+  const data = new Uint8Array(frame.data);
+  const opaque = (x: number, y: number) => x >= 0 && y >= 0 && x < frame.width && y < frame.height && frame.data[(y * frame.width + x) * 4 + 3]! > 0;
+  for (let y = 0; y < frame.height; y++)
+    for (let x = 0; x < frame.width; x++) {
+      const i = (y * frame.width + x) * 4;
+      if (!frame.data[i + 3] || !plain.data[i + 3] || [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dy]) => opaque(x + dx!, y + dy!))) continue;
+      const now = lightness(frame.data, i), before = lightness(plain.data, i);
+      if (now <= 110 || before > 110) continue;
+      const scale = Math.max(before, 40) / now;
+      for (let k = 0; k < 3; k++) data[i + k] = Math.round(frame.data[i + k]! * scale);
+    }
+  return { width: frame.width, height: frame.height, data };
+}
+
 export function applyLook(frame: RgbaImage, sheet: LookSheet, look: Look, frameIndex = 0, extra?: Partial<Record<LookPart, readonly number[]>>): RgbaImage {
   const rampOf = (part: LookPart) => SWATCHES[part][look[part]]?.ramp ?? extra?.[part];
   if (!LOOK_PARTS.some(rampOf)) return frame;
@@ -351,9 +377,20 @@ export function applyLook(frame: RgbaImage, sheet: LookSheet, look: Look, frameI
       if (!part || data[i + 3] === 0) continue;
       const ramp = rampOf(part);
       if (!ramp) continue;
-      const tone = mask.tones.get(row[ox + x]!)?.get((data[i]! << 16) | (data[i + 1]! << 8) | data[i + 2]!);
+      const tones = mask.tones.get(row[ox + x]!);
+      const tone = tones?.get((data[i]! << 16) | (data[i + 1]! << 8) | data[i + 2]!);
       if (tone === undefined) continue;
-      const value = ramp[tone] ?? ramp[ramp.length - 1]!;
+      // o tom mais escuro da peça na beira do boneco faz as vezes de contorno: fica no tom mais escuro da cor nova (a calça
+      // branca não deixa um pixel cinza-claro sem contorno na beira)
+      const edge = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => {
+        const nx = x + dx!, ny = y + dy!;
+        return nx < 0 || ny < 0 || nx >= frame.width || ny >= frame.height || frame.data[(ny * frame.width + nx) * 4 + 3] === 0;
+      });
+      const darkest = tone === Math.max(...tones!.values());
+      let value = edge && darkest ? ramp[ramp.length - 1]! : (ramp[tone] ?? ramp[ramp.length - 1]!);
+      // se até o tom mais escuro da cor nova for claro (as botas brancas da Team Rocket), a beira escurece
+      const light = (((value >> 16) & 0xff) * 30 + ((value >> 8) & 0xff) * 59 + (value & 0xff) * 11) / 100;
+      if (edge && darkest && light > 110) value = [16, 8, 0].reduce((color, shift) => color | (Math.round(((value >> shift) & 0xff) * 0.55) << shift), 0);
       data[i] = (value >> 16) & 0xff;
       data[i + 1] = (value >> 8) & 0xff;
       data[i + 2] = value & 0xff;

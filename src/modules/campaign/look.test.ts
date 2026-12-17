@@ -120,6 +120,31 @@ test("Visual: cabelo e chapéu de outro personagem por cima do rosto do jogador,
       assert.ok(colors(plain, 0, plain.height).has(0xff6a4a) && !all.has(0xff6a4a), mode + " " + facing + ": sem o boné do Red");
       assert.ok(all.has(0xffffff), mode + " " + facing + ": com o chapéu do Chef");
     }
+  // com uma cor escolhida, a beira que era escura continua escura (o cabelo loiro da Beauty, o chapéu branco do Hiker)
+  const lightEdges = (picture: { width: number; height: number; data: Uint8Array }) => {
+    const on = (x: number, y: number) => x >= 0 && y >= 0 && x < picture.width && y < picture.height && picture.data[(y * picture.width + x) * 4 + 3]! > 0;
+    const found = new Set<string>();
+    for (let y = 0; y < picture.height; y++)
+      for (let x = 0; x < picture.width; x++) {
+        const i = (y * picture.width + x) * 4;
+        if (on(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => !on(x + dx!, y + dy!)) && picture.data[i]! * 0.3 + picture.data[i + 1]! * 0.59 + picture.data[i + 2]! * 0.11 > 110) found.add(x + "," + y);
+      }
+    return found;
+  };
+  for (const [mode, look] of [["NORMAL", { head: style("Beauty"), cap: hatOf("Nenhum"), hair: 4 }], ["BIKE", { cap: hatOf("Hiker"), hat: 13 }], ["SURF", { cap: hatOf("Team Rocket ♀"), hat: 9 }]] as const) {
+    const shape = { ...look, hair: 0, hat: 0 };
+    for (const facing of ["down", "up", "left"] as const) {
+      const before = lightEdges((await sprite(world, "OBJ_EVENT_GFX_RED_" + mode + "@" + code(shape), facing))!);
+      const after = [...lightEdges((await sprite(world, "OBJ_EVENT_GFX_RED_" + mode + "@" + code(look), facing))!)].filter((key) => !before.has(key));
+      assert.deepEqual(after, [], mode + " " + facing + ": beira clara nova");
+    }
+  }
+  // a calça branca (e as botas brancas da Team Rocket) na beira do boneco fica escura, no lugar do contorno
+  for (const [mode, name, facing, step, x, y] of [["SURF", "Chef", "left", 2, 4, 27], ["BIKE", "Team Rocket ♂", "up", 1, 11, 25]] as const) {
+    const pic = (await sprite(world, "OBJ_EVENT_GFX_RED_" + mode + "@" + code({ body: style(name) }), facing, step))!;
+    const i = (y * pic.width + x) * 4;
+    assert.ok(pic.data[i]! * 0.3 + pic.data[i + 1]! * 0.59 + pic.data[i + 2]! * 0.11 < 110, mode + " " + name + ": a beira em " + x + "," + y);
+  }
   // de Bicycle de lado, pedalando: as rodas são da bicicleta e não pegam a cor da roupa
   for (const step of [1, 2] as const) {
     const plain = (await sprite(world, "OBJ_EVENT_GFX_RED_BIKE", "left", step))!;
