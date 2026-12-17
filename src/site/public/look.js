@@ -53,10 +53,11 @@
     const who = info.menina ? "green" : "red";
     const current = code();
     const suffix = /^0+$/.test(current) ? "" : "-" + current;
-    sprite.src = "/img/personagem/" + who + "-" + FACINGS[facing] + suffix + ".png";
+    const version = (document.body.dataset.look ? "?v=" + document.body.dataset.look : "");
+    sprite.src = "/img/personagem/" + who + "-" + FACINGS[facing] + suffix + ".png" + version;
     const person = info.menina ? "leaf" : "red";
-    document.getElementById("look-photo").src = "/img/foto/" + person + "-frente" + suffix + ".png";
-    document.getElementById("look-back").src = "/img/foto/" + person + "-costas" + suffix + ".png";
+    document.getElementById("look-photo").src = "/img/foto/" + person + "-frente" + suffix + ".png" + version;
+    document.getElementById("look-back").src = "/img/foto/" + person + "-costas" + suffix + ".png" + version;
     partsBox.querySelectorAll(".look-row").forEach((node, index) => {
       const part = info.partes[index];
       const swatch = part.cores[look[index]];

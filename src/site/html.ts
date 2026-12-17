@@ -65,6 +65,9 @@ export const dexNo = (dex: number) => "#" + String(dex).padStart(3, "0");
 /** Versão de cada arquivo de /static (o servidor preenche ao iniciar) para o navegador não usar um script velho. */
 export const STATIC_VERSIONS: Record<string, string> = {};
 
+/** Versão do desenho do personagem (as máscaras e o código que veste o boneco): vai no ?v= das imagens do personagem para o cache não mostrar o desenho velho. */
+export const LOOK_RENDER = { version: "" };
+
 export const asset = (name: string) => "/static/" + name + (STATIC_VERSIONS[name] ? "?v=" + STATIC_VERSIONS[name] : "");
 
 export interface PageOptions {
@@ -98,7 +101,7 @@ export function page(options: PageOptions): string {
 <link rel="icon" href="/img/item/poke-ball.png">
 <link rel="stylesheet" href="${asset("site.css")}">
 </head>
-<body>
+<body data-look="${LOOK_RENDER.version}">
 <header class="top">
   <div class="top-in">
     <a class="brand" href="/"><span class="ball" aria-hidden="true"></span>SlideDex</a>

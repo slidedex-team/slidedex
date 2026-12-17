@@ -13,7 +13,7 @@ import type { Facing } from "../modules/campaign/state.js";
 import { paths } from "../shared/paths.js";
 import { authConfig, authorizeUrl, avatarUrl, cookie, exchangeCode, newState, parseCookies, readSession, sessionCookie, SESSION_COOKIE, STATE_COOKIE, type AuthConfig, type SiteUser } from "./auth.js";
 import { loadCatalog, type Catalog } from "./catalog.js";
-import { STATIC_VERSIONS } from "./html.js";
+import { LOOK_RENDER, STATIC_VERSIONS } from "./html.js";
 import { interaction } from "./interact.js";
 import { buildMapViews, type MapSet } from "./map.js";
 import { parseTilePath, type TileSet } from "./tiles.js";
@@ -83,6 +83,25 @@ export interface SiteOptions {
 }
 
 /** Hash curto do progresso (muda quando algo no mapa da pessoa muda). */
+/** Muda quando muda o desenho do personagem: as máscaras de data/look e o código que pinta e veste o boneco e as fotos. */
+function lookRenderVersion(): string {
+  const hash = createHash("sha1");
+  const lookDir = paths.resolve("data/look");
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const files = [
+    ...readdirSync(lookDir).sort().map((name) => path.join(lookDir, name)),
+    ...["look", "lookStyles", "render"].map((name) => path.join(here, "../modules/campaign", name + path.extname(fileURLToPath(import.meta.url)))),
+  ];
+  for (const file of files) {
+    try {
+      hash.update(readFileSync(file));
+    } catch {
+      hash.update(file);
+    }
+  }
+  return hash.digest("hex").slice(0, 10);
+}
+
 function stateVersion(record: PlayerRecord): string {
   return createHash("sha1").update(JSON.stringify(record.state) + (record.female ? "f" : "m")).digest("hex").slice(0, 12);
 }
@@ -90,6 +109,7 @@ function stateVersion(record: PlayerRecord): string {
 export async function createSite(options: SiteOptions = {}): Promise<Site> {
   const env = options.env ?? process.env;
   for (const name of readdirSync(PUBLIC)) STATIC_VERSIONS[name] = createHash("sha1").update(readFileSync(path.join(PUBLIC, name))).digest("hex").slice(0, 10);
+  LOOK_RENDER.version = lookRenderVersion();
   const catalog = await loadCatalog();
   const maps = await buildMapViews(catalog);
   const views = maps.views;

@@ -45,6 +45,8 @@ test("site: páginas, imagens, mapa, situações dos personagens e progresso de 
     assert.equal(reply.type, "image/png");
   }
   assert.match((await get("/")).body.toString(), /\/static\/site\.css\?v=[0-9a-f]{10}/);
+  // a versão do desenho do personagem vai no ?v= das imagens dele, para o cache não mostrar o desenho velho
+  assert.match((await get("/")).body.toString(), /<body data-look="[0-9a-f]{10}">/);
 
   const region = site.maps.views.find((view) => view.id === "kanto")!;
   const playable = region.areas.filter((area) => !area.soon).map((area) => area.label);

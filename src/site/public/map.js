@@ -401,7 +401,7 @@
         "div",
         { class: "pl" + (other.voce ? " me" : ""), style: "left:" + other.x + "px;top:" + (other.y - 16) + "px", "data-layer": "players" },
         name ? el("span", { class: "pl-name", style: "font-size:calc(11px*var(--inv));padding:calc(1px*var(--inv)) calc(5px*var(--inv));margin-bottom:calc(2px*var(--inv))" }, name) : null,
-        el("img", { src: "/img/personagem/" + (other.menina ? "green" : "red") + "-" + other.lado + (other.visual ? "-" + other.visual : "") + ".png", alt: name || "Jogador", width: "16", height: "32" }),
+        el("img", { src: "/img/personagem/" + (other.menina ? "green" : "red") + "-" + other.lado + (other.visual ? "-" + other.visual : "") + ".png" + (document.body.dataset.look ? "?v=" + document.body.dataset.look : ""), alt: name || "Jogador", width: "16", height: "32" }),
       );
       node.hidden = hidden.has("players");
       stage.append(node);
@@ -1188,7 +1188,7 @@
       walker = null;
       return;
     }
-    const src = "/img/personagem/" + (me && me.menina ? "green" : "red") + "-" + spot.lado + (me && me.visual ? "-" + me.visual : "") + "-andando.png";
+    const src = "/img/personagem/" + (me && me.menina ? "green" : "red") + "-" + spot.lado + (me && me.visual ? "-" + me.visual : "") + "-andando.png" + (document.body.dataset.look ? "?v=" + document.body.dataset.look : "");
     if (!walker || !walker.isConnected) {
       if (walker) walker.remove();
       walker = el("div", { class: "walker", title: "Você, viajando", role: "img", "aria-label": "Você" }, el("span", { class: "walker-sprite" }));

@@ -41,7 +41,7 @@
       head.className = "acct-head";
       if (me.jogo) {
         const who = me.jogo.menina ? "green" : "red";
-        const sprite = img("/img/personagem/" + who + "-down" + (me.jogo.visual ? "-" + me.jogo.visual : "") + ".png", "", "px acct-sprite");
+        const sprite = img("/img/personagem/" + who + "-down" + (me.jogo.visual ? "-" + me.jogo.visual : "") + ".png" + (document.body.dataset.look ? "?v=" + document.body.dataset.look : ""), "", "px acct-sprite");
         sprite.width = 32;
         sprite.height = 64;
         head.append(sprite);
