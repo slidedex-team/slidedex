@@ -310,7 +310,7 @@ table.list a { font-weight: 650; }
 .pl.me .pl-name { background: #e11d48; }
 .mk::before { content: ""; position: absolute; inset: 0; border-radius: 3px; transition: background 0.15s; }
 .mk:hover::before, .mk.on::before { background: rgb(255 255 255 / 25%); box-shadow: 0 0 0 1px #fff; }
-.ctx-pin { position: absolute; left: 50%; bottom: 100%; width: calc(17px * var(--inv)); height: calc(17px * var(--inv)); transform: translate(-50%, calc(3px * var(--inv))); border-radius: 50%; display: grid; place-items: center; background: var(--k, #555); color: #fff; box-shadow: 0 0 0 calc(1.5px * var(--inv)) #fff, 0 calc(1px * var(--inv)) calc(3px * var(--inv)) rgb(0 0 0 / 40%); pointer-events: none; transition: transform 0.15s; }
+.pin { position: absolute; left: 50%; bottom: 100%; width: calc(17px * var(--inv)); height: calc(17px * var(--inv)); transform: translate(-50%, calc(3px * var(--inv))); border-radius: 50%; display: grid; place-items: center; background: var(--k, #555); color: #fff; box-shadow: 0 0 0 calc(1.5px * var(--inv)) #fff, 0 calc(1px * var(--inv)) calc(3px * var(--inv)) rgb(0 0 0 / 40%); pointer-events: none; transition: transform 0.15s; }
 .pin .i { width: 64%; height: 64%; }
 .mk.person { --k: #2f6fdb; }
 .mk.sign { --k: #a86b12; }

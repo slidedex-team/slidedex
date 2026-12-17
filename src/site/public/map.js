@@ -1335,7 +1335,7 @@
     else if (!travel.canal) note = "Abra o .jogar num canal do Discord primeiro.";
     else if (!travel.podeViajar) note = "Daqui não dá para começar uma viagem.";
     else option("Viajar até aqui", () => showPoint(point), true);
-    option("Ver " + area.label, () => showArea(area));
+    option("Ver este lugar", () => showArea(area));
     option("Fechar", () => {});
     pointMenu = el("div", { class: "ctx", role: "menu", style: "left:" + px + "px;top:" + py + "px" }, el("p", { class: "ctx-title" }, area.label), note ? el("p", { class: "ctx-note" }, note) : null, options);
     pointMenu.addEventListener("click", (event) => event.stopPropagation());
