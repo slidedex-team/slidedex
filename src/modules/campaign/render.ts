@@ -61,22 +61,23 @@ export function image(file: string): Promise<RgbaImage> {
   return entry.image;
 }
 
-/** Quadro do sprite: 0 = de frente, 1 = de costas, 2 = de lado (a direita é o lado espelhado). */
-function frameFor(facing: Facing, frames: number): { index: number; flip: boolean } {
+/**
+ * Quadro do sprite: 0 = de frente, 1 = de costas, 2 = de lado (a direita é o lado espelhado). Com 9 quadros, os passos
+ * 1 e 2 da caminhada ficam depois: 3-4 de frente, 5-6 de costas, 7-8 de lado.
+ */
+function frameFor(facing: Facing, frames: number, step: 0 | 1 | 2 = 0): { index: number; flip: boolean } {
   if (frames < 3) return { index: 0, flip: false };
-  if (facing === "up") return { index: 1, flip: false };
-  if (facing === "left") return { index: 2, flip: false };
-  if (facing === "right") return { index: 2, flip: true };
-  return { index: 0, flip: false };
+  const base = facing === "up" ? 1 : facing === "left" || facing === "right" ? 2 : 0;
+  return { index: step && frames >= 9 ? 3 + base * 2 + step - 1 : base, flip: facing === "right" };
 }
 
-/** O sprite virado para o lado. "GFX@código" é o jogador com o visual do site (as cores trocadas). */
-export async function sprite(world: World, gfx: string, facing: Facing): Promise<RgbaImage | undefined> {
+/** O sprite virado para o lado (parado, ou num dos dois passos da caminhada). "GFX@código" é o jogador com o visual do site (as cores trocadas). */
+export async function sprite(world: World, gfx: string, facing: Facing, step: 0 | 1 | 2 = 0): Promise<RgbaImage | undefined> {
   const [name, code] = gfx.split("@") as [string, string | undefined];
   const info = world.graphics[name];
   if (!info) return undefined;
   const sheet = await image(info.file);
-  const { index, flip } = frameFor(facing, info.frames);
+  const { index, flip } = frameFor(facing, info.frames, step);
   let frame = createImage(info.width, info.height);
   blit(frame, sheet, 0, 0, { sx: index * info.width, sy: 0, width: info.width, height: info.height });
   const look = code ? decodeLook(code) : undefined;

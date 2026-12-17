@@ -1160,6 +1160,8 @@
       spot.x = from.x + (to.x - from.x) * k;
       spot.y = from.y + (to.y - from.y) * k;
       spot.lado = Math.abs(to.x - from.x) > Math.abs(to.y - from.y) ? (to.x > from.x ? "right" : "left") : to.y < from.y ? "up" : "down";
+      // o tempo de um bloco: a caminhada do boneco anda no mesmo ritmo (um passo de cada pé a cada dois blocos)
+      spot.passo = (to.t - from.t) / Math.max(1, (to.s ?? index + 1) - (from.s ?? index));
     }
     const part = to && to.t > from.t ? Math.min(1, Math.max(0, (elapsed - from.t) / (to.t - from.t))) : 0;
     const walked = (from.s ?? index) + (to ? ((to.s ?? index + 1) - (from.s ?? index)) * part : 0);
@@ -1186,14 +1188,22 @@
       walker = null;
       return;
     }
-    const src = "/img/personagem/" + (me && me.menina ? "green" : "red") + "-" + spot.lado + (me && me.visual ? "-" + me.visual : "") + ".png";
+    const src = "/img/personagem/" + (me && me.menina ? "green" : "red") + "-" + spot.lado + (me && me.visual ? "-" + me.visual : "") + "-andando.png";
     if (!walker || !walker.isConnected) {
       if (walker) walker.remove();
-      walker = el("div", { class: "walker", title: "Você, viajando" }, el("img", { src, alt: "Você", width: "16", height: "32" }));
+      walker = el("div", { class: "walker", title: "Você, viajando", role: "img", "aria-label": "Você" }, el("span", { class: "walker-sprite" }));
       stage.append(walker);
     }
-    const img = walker.querySelector("img");
-    if (!img.src.endsWith(src)) img.src = src;
+    // a tira da caminhada do jogo (passo, parado, outro passo, parado): parado na parada ou na chegada
+    const body = walker.firstChild;
+    const url = 'url("' + src + '")';
+    if (body.style.backgroundImage !== url) body.style.backgroundImage = url;
+    const moving = Boolean(spot.passo) && !now.stopped;
+    walker.classList.toggle("moving", moving);
+    if (moving) {
+      const cycle = Math.round(Math.min(1600, Math.max(240, spot.passo * 2))) + "ms";
+      if (body.style.animationDuration !== cycle) body.style.animationDuration = cycle;
+    }
     walker.style.transform = "translate(" + (spot.x - 8).toFixed(2) + "px," + (spot.y - 24).toFixed(2) + "px)";
     const you = stage.querySelector(".mk.you");
     if (you) {

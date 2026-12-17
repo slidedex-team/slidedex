@@ -446,7 +446,10 @@ table.list a { font-weight: 650; }
 }
 .trip-card .btn { padding: 0 6px 0 20px; font-size: 16px; }
 .trip-card .btn[disabled] { opacity: 0.5; cursor: wait; }
-.walker img { image-rendering: pixelated; }
+.walker-sprite { display: block; width: 16px; height: 32px; background: no-repeat -16px 0 / 64px 32px; image-rendering: pixelated; }
+.walker.moving .walker-sprite { animation: walk 600ms steps(4) infinite; }
+@keyframes walk { from { background-position-x: 0; } to { background-position-x: -64px; } }
+@media (prefers-reduced-motion: reduce) { .walker.moving .walker-sprite { animation: none; } }
 
 @media (max-width: 860px) {
   .hero { grid-template-columns: 1fr; }

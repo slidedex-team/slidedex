@@ -205,13 +205,28 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
   }
 
   const characters = new Map<string, Promise<Buffer | undefined>>();
-  /** red-left.png, ou red-left-<visual>.png com as cores escolhidas no site. */
+  /**
+   * red-left.png, ou red-left-<visual>.png com as cores escolhidas no site. Com -andando no fim, a tira da caminhada
+   * na ordem do jogo (passo, parado, outro passo, parado), para o boneco da viagem andar no mapa do site.
+   */
   const character = (key: string) => {
-    const [who, facing, code, ...rest] = key.split("-") as [string, Facing, string | undefined];
+    const walking = key.endsWith("-andando");
+    const [who, facing, code, ...rest] = (walking ? key.slice(0, -8) : key).split("-") as [string, Facing, string | undefined];
     if (!["red", "green"].includes(who) || !FACINGS.includes(facing) || rest.length || (code !== undefined && !decodeLook(code))) return undefined;
     let hit = characters.get(key);
     if (!hit) {
-      hit = sprite(catalog.world, (who === "green" ? "OBJ_EVENT_GFX_GREEN_NORMAL" : "OBJ_EVENT_GFX_RED_NORMAL") + (code ? "@" + code : ""), facing).then((picture) => (picture ? encodePng(picture) : undefined));
+      const gfx = (who === "green" ? "OBJ_EVENT_GFX_GREEN_NORMAL" : "OBJ_EVENT_GFX_RED_NORMAL") + (code ? "@" + code : "");
+      hit = walking
+        ? Promise.all(([1, 0, 2, 0] as const).map((step) => sprite(catalog.world, gfx, facing, step))).then((frames) => {
+            if (frames.some((frame) => !frame)) return undefined;
+            const { width, height } = frames[0]!;
+            const data = new Uint8Array(width * 4 * height * 4);
+            frames.forEach((frame, n) => {
+              for (let y = 0; y < height; y++) data.set(frame!.data.subarray(y * width * 4, (y + 1) * width * 4), (y * width * 4 + n * width) * 4);
+            });
+            return encodePng({ width: width * 4, height, data });
+          })
+        : sprite(catalog.world, gfx, facing).then((picture) => (picture ? encodePng(picture) : undefined));
       characters.set(key, hit);
       if (characters.size > 2000) characters.delete(characters.keys().next().value!);
     }

@@ -199,6 +199,10 @@ test("site: outros jogadores no mapa, com nome só para quem divide um servidor"
     const sprite = await get("/img/personagem/green-left.png");
     assert.equal(sprite.type, "image/png");
     assert.equal((await get("/img/personagem/blue-left.png")).status, 404);
+    // a caminhada do boneco da viagem: passo, parado, outro passo, parado (4 quadros de 16×32)
+    const walk = (await get("/img/personagem/green-left-andando.png")).body as Buffer;
+    assert.deepEqual([walk.readUInt32BE(16), walk.readUInt32BE(20)], [64, 32]);
+    assert.equal((await get("/img/personagem/green-left-zz-andando.png")).status, 404);
   }
 });
 
