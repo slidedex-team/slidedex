@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { canJourney, JOURNEY_QUEUE, journeyBlocker, journeyOptions, journeyPlaces, journeyPreview, journeyTrail, placeByKey, planJourney, pointKey, reachedJourney, routeNames, type JourneyPlan } from "../modules/campaign/journey.js";
+import { canJourney, JOURNEY_QUEUE, JOURNEY_VIAS, type JourneyVia, journeyBlocker, journeyOptions, journeyPlaces, journeyPreview, journeyTrail, placeByKey, planJourney, pointKey, reachedJourney, routeNames, type JourneyPlan } from "../modules/campaign/journey.js";
 import type { Walker } from "../modules/campaign/engine.js";
 import { decodeLook } from "../modules/campaign/look.js";
 import { mapLabel, type World } from "../modules/campaign/world.js";
@@ -44,7 +44,10 @@ export function hostOf(world: World, players: PlayerStore, record: PlayerRecord)
  * A viagem de quem entrou, para o painel do mapa: para onde dá para ir (com o tempo), a viagem em andamento com o
  * caminho para animar o boneco, o plano do lugar escolhido, os Repels e o pedido que ainda espera o bot.
  */
-export function travelInfo(world: World, maps: MapSet, players: PlayerStore, requests: TravelRequests, record: PlayerRecord, options: { lugar?: string; ponto?: string; leve?: boolean } = {}) {
+/** O nome de cada trajeto alternativo (como no Google Maps). */
+const VIA_NAMES: Record<"" | JourneyVia, string> = { "": "Mais rápido", mato: "Menos mato", treinadores: "Sem treinadores" };
+
+export function travelInfo(world: World, maps: MapSet, players: PlayerStore, requests: TravelRequests, record: PlayerRecord, options: { lugar?: string; ponto?: string; leve?: boolean; via?: string } = {}) {
   const host = hostOf(world, players, record);
   const state = host.state;
   const journey = state.journey;
@@ -71,31 +74,50 @@ export function travelInfo(world: World, maps: MapSet, players: PlayerStore, req
     else if (!ready) planoErro = "Daqui não dá para começar uma viagem. Saia para uma rua, rota ou caverna no jogo.";
     else if (reachedJourney(state, place)) planoErro = "Você já está aí.";
     else {
-      const plan = planJourney(host, place);
-      if (plan) {
+      const spot = (map: string, x: number, y: number) => {
+        const where = maps.place(map);
+        return where ? { v: where.view, x: where.ox + x * 16 + 8, y: where.oy + y * 16 + 8 } : null;
+      };
+      // o mais rápido e as alternativas (menos mato, sem treinadores); as que dão no mesmo caminho saem
+      const seen = new Set<string>();
+      const rotas = (["", ...JOURNEY_VIAS] as ("" | JourneyVia)[]).flatMap((via) => {
+        const plan = planJourney(host, via ? { ...place, via } : place);
+        if (!plan) return [];
+        const shape = plan.legs.map((leg) => leg.map + ":" + leg.path.map((node) => node.x + "," + node.y).join(";")).join("|");
+        if (seen.has(shape)) return [];
+        seen.add(shape);
         const preview = journeyPreview(host, plan);
-        const spot = (map: string, x: number, y: number) => {
-          const where = maps.place(map);
-          return where ? { v: where.view, x: where.ox + x * 16 + 8, y: where.oy + y * 16 + 8 } : null;
-        };
-        plano = {
-          chave: place.key,
-          nome: place.label,
-          mapa: place.map,
-          passos: plan.steps,
-          ms: plan.ms,
-          nomes: routeNames(plan.maps, world),
-          caminho: trail(host, plan, maps),
-          previa: {
-            treinadores: preview.trainers.map((trainer) => ({ nome: trainer.label, lugar: mapLabel(trainer.map), ponto: spot(trainer.map, trainer.x, trainer.y) })),
-            cenas: preview.scenes.map((scene) => ({ lugar: mapLabel(scene.map), ponto: spot(scene.map, scene.x, scene.y) })),
-            mato: preview.wildSteps,
-            selvagens: preview.wildMaps.map((map) => mapLabel(map)),
-            centros: preview.centers,
-            cavernas: preview.caves,
+        return [
+          {
+            via,
+            rotulo: VIA_NAMES[via],
+            passos: plan.steps,
+            ms: plan.ms,
+            nomes: routeNames(plan.maps, world),
+            caminho: trail(host, plan, maps),
+            previa: {
+              treinadores: preview.trainers.map((trainer) => ({ nome: trainer.label, lugar: mapLabel(trainer.map), ponto: spot(trainer.map, trainer.x, trainer.y) })),
+              cenas: preview.scenes.map((scene) => ({ lugar: mapLabel(scene.map), ponto: spot(scene.map, scene.x, scene.y) })),
+              mato: preview.wildSteps,
+              selvagens: preview.wildMaps.map((map) => mapLabel(map)),
+              centros: preview.centers,
+              cavernas: preview.caves,
+            },
           },
-        };
-      } else planoErro = "Não dá para chegar a pé nesse ponto daqui. " + journeyBlocker(host, place);
+        ];
+      });
+      // a alternativa só aparece se ela for melhor no que promete (menos mato, menos treinadores) que o mais rápido
+      const fastest = rotas.find((rota) => rota.via === "");
+      if (fastest) {
+        for (let index = rotas.length - 1; index > 0; index--) {
+          const rota = rotas[index]!;
+          const better = rota.via === "mato" ? rota.previa.mato < fastest.previa.mato : rota.previa.treinadores.length < fastest.previa.treinadores.length;
+          if (!better) rotas.splice(index, 1);
+        }
+      }
+      const chosen = rotas.find((rota) => rota.via === options.via) ?? rotas[0];
+      if (chosen) plano = { ...chosen, chave: place.key, nome: place.label, mapa: place.map, rotas };
+      else planoErro = "Não dá para chegar a pé nesse ponto daqui. " + journeyBlocker(host, place);
     }
   }
   return {
@@ -132,6 +154,8 @@ export function travelInfo(world: World, maps: MapSet, players: PlayerStore, req
     ...(plano ? { plano } : {}),
     ...(planoErro ? { planoErro } : {}),
     bot: requests.online(),
+    // o relógio do servidor: o site acerta o tempo da viagem por ele (o relógio do computador da pessoa pode estar errado)
+    agora: Date.now(),
     pedido: requests.pendingOf(record.userId) ?? null,
     resultado: requests.resultOf(record.userId) ?? null,
   };
@@ -155,8 +179,9 @@ export class TravelRequests {
 
   /** Guarda o pedido de quem entrou; devolve o erro se o pedido não faz sentido. */
   add(userId: string, body: unknown): { pedido: SiteRequest } | { erro: string } {
-    const input = (body ?? {}) as { acao?: unknown; lugar?: unknown; item?: unknown };
+    const input = (body ?? {}) as { acao?: unknown; lugar?: unknown; item?: unknown; via?: unknown };
     const acao = String(input.acao) as SiteRequest["acao"];
+    const via = acao === "partir" && (input.via === "mato" || input.via === "treinadores") ? (input.via as JourneyVia) : undefined;
     if (!ACTIONS.has(acao)) return { erro: "Pedido desconhecido." };
     const lugar = typeof input.lugar === "string" ? input.lugar.slice(0, 60) : undefined;
     const item = acao === "visual" ? (decodeLook(input.item) ? String(input.item) : undefined) : typeof input.item === "string" && /^(super-|max-)?repel$/.test(input.item) ? input.item : undefined;
@@ -164,7 +189,13 @@ export class TravelRequests {
     if ((acao === "partir" || acao === "fila") && !lugar) return { erro: "Escolha para onde viajar." };
     if (!this.online()) return { erro: "O bot não está respondendo agora (pode estar reiniciando). Tente de novo em instantes." };
     if (acao === "repel" && !item) return { erro: "Escolha o Repel." };
-    const pedido: SiteRequest = { id: randomUUID().slice(0, 8), userId, acao, ...(lugar ? { lugar } : {}), ...(item ? { item } : {}), at: Date.now() };
+    const pedido: SiteRequest = { id: randomUUID().slice(0, 8), userId, acao, ...(lugar ? { lugar } : {}), ...(item ? { item } : {}), ...(via ? { via } : {}), at: Date.now() };
+    // escolheu o lugar errado e cancelou antes de o bot buscar: a viagem nem sai (não precisa do bot)
+    if (acao === "cancelar" && this.pending.get(userId)?.acao === "partir") {
+      this.pending.delete(userId);
+      this.results.set(userId, { id: pedido.id, userId, aviso: "Viagem cancelada antes de sair. Você continua onde estava.", at: Date.now() });
+      return { pedido };
+    }
     this.pending.set(userId, pedido);
     this.results.delete(userId);
     return { pedido };

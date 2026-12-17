@@ -244,6 +244,18 @@ test("site: viagem pelo site, só a própria, com os pedidos indo para o bot pel
   assert.match(offline.erro, /não está respondendo/);
   assert.deepEqual((await read("/api/bot/pedidos", { authorization: "Bearer token-de-teste" })).pedidos, []);
   assert.equal((await read("/api/eu/viagem", { cookies })).bot, true);
+  // escolheu errado e cancelou antes de o bot buscar: a viagem nem sai
+  const wrong = await read("/api/eu/viagem", { method: "POST", cookies, body: { acao: "partir", lugar: viridian.chave, via: "mato" } });
+  assert.equal(wrong.pedido.via, "mato", "o trajeto escolhido vai junto");
+  await read("/api/eu/viagem", { method: "POST", cookies, body: { acao: "cancelar" } });
+  const undone = await read("/api/eu/viagem", { cookies });
+  assert.equal(undone.pedido, null);
+  assert.match(undone.resultado.aviso, /cancelada antes de sair/);
+  assert.deepEqual((await read("/api/bot/pedidos", { authorization: "Bearer token-de-teste" })).pedidos, [], "o bot nem recebe");
+  assert.equal((await read("/api/eu/viagem", { method: "POST", cookies, body: { acao: "partir", lugar: viridian.chave, via: "voar" } })).pedido.via, undefined, "trajeto desconhecido vira o mais rápido");
+  await read("/api/eu/viagem", { method: "POST", cookies, body: { acao: "cancelar" } });
+  assert.equal(plan.rotas[0].rotulo, "Mais rápido");
+  assert.equal(typeof (await read("/api/eu/viagem", { cookies })).agora, "number", "o relógio do servidor para a contagem");
   const sent = await read("/api/eu/viagem", { method: "POST", cookies, body: { acao: "partir", lugar: viridian.chave, item: "repel", userId: "223456789012345678" } });
   assert.equal(sent.ok, true);
   assert.equal(sent.pedido.userId, player.userId, "o pedido é sempre de quem entrou");

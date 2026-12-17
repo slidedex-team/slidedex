@@ -95,6 +95,17 @@ test("Viagem: antes de partir, a prévia mostra o que tem no caminho (treinadore
   assert.deepEqual(preview.caves, []);
 });
 
+test("Viagem: trajeto alternativo, o Menos mato pisa menos no mato (um pouco mais longo) e a viagem guardada segue por ele", () => {
+  const host = fakeHost();
+  atViridian(host);
+  const fast = planJourney(host, { map: "MAP_PEWTER_CITY" })!;
+  const grassless = planJourney(host, { map: "MAP_PEWTER_CITY", via: "mato" })!;
+  assert.ok(journeyPreview(host, grassless).wildSteps < journeyPreview(host, fast).wildSteps, "menos passos no mato");
+  assert.ok(grassless.steps >= fast.steps, "o mais rápido continua o mais curto");
+  const journey = { key: "MAP_PEWTER_CITY", label: "Pewter City", map: "MAP_PEWTER_CITY", channelId: "1", guildId: null, clock: 0, steps: 0, startedAt: 0, via: "mato" } as Journey;
+  assert.equal(planJourney(host, journey)!.steps, grassless.steps, "a viagem guardada com o trajeto anda por ele");
+});
+
 test("Viagem: sem caminho, diz o golpe de campo que falta", () => {
   const host = fakeHost();
   host.state.map = "MAP_PALLET_TOWN";

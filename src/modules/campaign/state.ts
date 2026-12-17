@@ -196,6 +196,8 @@ export interface Journey {
   /** Passos andados desde a saída. */
   steps: number;
   startedAt: number;
+  /** O trajeto escolhido no site (menos mato ou sem treinadores); sem ele, o mais rápido. */
+  via?: "mato" | "treinadores";
   /** Repel que o jogador mandou usar: quando o efeito acaba, outro igual é usado sozinho (se tiver). */
   repel?: string;
   /** Quando a viagem parou e avisou (o lembrete sai uma vez, horas depois, se ninguém apareceu). */

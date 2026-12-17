@@ -160,6 +160,12 @@ const FACINGS: Facing[] = ["down", "up", "left", "right"];
 const TRIGGER_COST = 10_000_000;
 /** Evitar treinadores (Opções): cada bloco na visão de um treinador ainda não enfrentado vale ~16 min de desvio. */
 const SIGHT_COST = 1_000_000;
+/** Trajeto com menos mato: cada passo no mato, no chão de caverna ou na água com Pokémon selvagem pesa como 6 passos. */
+const WILD_COST = 6;
+
+/** O jeito de ir (como as alternativas de um trajeto): sem nada, o mais rápido. */
+export type JourneyVia = "mato" | "treinadores";
+export const JOURNEY_VIAS: readonly JourneyVia[] = ["mato", "treinadores"];
 
 interface MapContext {
   index: number;
@@ -170,6 +176,8 @@ interface MapContext {
   triggers: Set<number>;
   /** Os blocos que os treinadores ainda não enfrentados enxergam (só com Evitar treinadores). */
   watched: Set<number>;
+  /** Com o trajeto de menos mato: o peso a mais de um passo com Pokémon selvagem nesse bloco (0 sem). */
+  wild: (x: number, y: number, water: boolean) => number;
 }
 
 interface Edge {
@@ -237,7 +245,7 @@ class Queue {
  * pessoas no caminho) e, entre mapas, as portas e as divisas. O custo é o tempo da viagem; gatilhos do roteiro ativos
  * custam muito (o caminho só passa por eles se não houver outro).
  */
-function explore(host: Walker, target?: JourneyTarget, avoid?: ReadonlySet<string>): Explored {
+function explore(host: Walker, target?: JourneyTarget, avoid?: ReadonlySet<string>, via?: JourneyVia): Explored {
   const { world, state } = host;
   const contexts: MapContext[] = [];
   const byId = new Map<string, MapContext | null>();
@@ -259,8 +267,17 @@ function explore(host: Walker, target?: JourneyTarget, avoid?: ReadonlySet<strin
       triggers.add(coord.y * 256 + coord.x);
     }
     const watched = new Set<number>();
-    if (state.options?.dodgeTrainers) for (const seen of sightLines({ world, state: mapState })) watched.add(seen.y * 256 + seen.x);
-    const context: MapContext = { index: contexts.length, map, walker, land: journeyStepMs(map, mapState, false), water: journeyStepMs(map, mapState, true), triggers, watched };
+    if (state.options?.dodgeTrainers || via === "treinadores") for (const seen of sightLines({ world, state: mapState })) watched.add(seen.y * 256 + seen.x);
+    const land = journeyStepMs(map, mapState, false);
+    const water = journeyStepMs(map, mapState, true);
+    const wild = (x: number, y: number, onWater: boolean): number => {
+      if (via !== "mato") return 0;
+      const cell = liveCell(map, here ? state.session.tiles : undefined, x, y);
+      if (cell === undefined) return 0;
+      const encounter = onWater ? map.encounters?.water && cellEncounter(cell) === 2 : map.encounters?.land && cellEncounter(cell) === 1;
+      return encounter ? (onWater ? water : land) * WILD_COST : 0;
+    };
+    const context: MapContext = { index: contexts.length, map, walker, land, water, triggers, watched, wild };
     contexts.push(context);
     byId.set(id, context);
     return context;
@@ -321,7 +338,7 @@ function explore(host: Walker, target?: JourneyTarget, avoid?: ReadonlySet<strin
         const tile = moved.node.y * 256 + moved.node.x;
         const speed = moved.node.water ? context.water : context.land;
         const seen = context.watched.size ? [...(moved.node.via ?? []), moved.node].filter((node) => context.watched.has(node.y * 256 + node.x)).length * SIGHT_COST : 0;
-        relax(keyOf(context.index, moved.node.x, moved.node.y), total + moved.cost * speed + (context.triggers.has(tile) ? TRIGGER_COST : 0) + seen, walked + moved.cost, time + moved.cost * speed, moved.node, { from: key, kind: "move", facing });
+        relax(keyOf(context.index, moved.node.x, moved.node.y), total + moved.cost * speed + (context.triggers.has(tile) ? TRIGGER_COST : 0) + seen + context.wild(moved.node.x, moved.node.y, Boolean(moved.node.water)), walked + moved.cost, time + moved.cost * speed, moved.node, { from: key, kind: "move", facing });
         continue;
       }
       const out = step(node, facing);
@@ -411,9 +428,9 @@ function planTo(found: Explored, goal: number, facing: Facing): JourneyPlan {
   return { steps: found.steps.get(goal)!, ms: found.ms.get(goal)!, maps, legs };
 }
 
-/** O caminho mais rápido daqui até o lugar, ou null se não dá para chegar. */
-export function planJourney(host: Walker, target: JourneyTarget & { blocked?: string[] }): JourneyPlan | null {
-  const found = explore(host, target, target.blocked ? new Set(target.blocked) : undefined);
+/** O caminho daqui até o lugar (o mais rápido, ou o jeito escolhido em `via`), ou null se não dá para chegar. */
+export function planJourney(host: Walker, target: JourneyTarget & { blocked?: string[]; via?: JourneyVia }): JourneyPlan | null {
+  const found = explore(host, target, target.blocked ? new Set(target.blocked) : undefined, target.via);
   return found.goal === undefined ? null : planTo(found, found.goal, host.state.player.facing);
 }
 

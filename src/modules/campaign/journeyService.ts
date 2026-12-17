@@ -5,7 +5,7 @@ import { monMention } from "../pokemon/monEmoji.js";
 import { COLORS, text } from "../ui/v2.js";
 import { arrive, gfxLabel, settle } from "./engine.js";
 import { flyDestinations } from "./field.js";
-import { advanceJourney, canJourney, JOURNEY_QUEUE, placeByKey, planJourney, pointKey, predictJourney, reachedJourney, type JourneyStop } from "./journey.js";
+import { advanceJourney, canJourney, JOURNEY_QUEUE, placeByKey, planJourney, pointKey, predictJourney, reachedJourney, type JourneyStop, type JourneyVia } from "./journey.js";
 import { decodeLook, lookCode } from "./look.js";
 import { currentMap, snapshot } from "./script.js";
 import { buildScreen, durationLabel, fieldAbilities, fieldParty, journeyDiary, openSession, REPELS, resolveEmoji, saveFieldParty, saveSession, teamHealth, withCampaignLock, type Session } from "./service.js";
@@ -306,13 +306,13 @@ export async function catchUpJourney(session: Session, now = Date.now()): Promis
 }
 
 /** Começa a viagem até o lugar do menu (com o Repel escolhido, que passa a ser usado de novo quando acabar). */
-export async function startJourney(session: Session, key: string, where: { channelId: string; guildId: string | null }, repel?: string): Promise<string | undefined> {
+export async function startJourney(session: Session, key: string, where: { channelId: string; guildId: string | null }, repel?: string, via?: JourneyVia): Promise<string | undefined> {
   const { state, container, userId, host } = session;
   host.abilities = await fieldAbilities(session);
   if (!canJourney(host)) return "Daqui não dá para começar uma viagem.";
   const place = placeByKey(host, key);
   if (place && reachedJourney(state, place)) return "Você já está em **" + place.label + "**.";
-  if (!place || !planJourney(host, place)) return "Não dá para chegar lá daqui agora.";
+  if (!place || !planJourney(host, { ...place, ...(via ? { via } : {}) })) return "Não dá para chegar lá daqui agora.";
   if (repel) {
     const error = await applyRepel(container, userId, state, repel);
     if (error) return error;
@@ -331,6 +331,7 @@ export async function startJourney(session: Session, key: string, where: { chann
     steps: 0,
     startedAt: now,
     ...(repel ? { repel } : {}),
+    ...(via ? { via } : {}),
     from: { key: pointKey(state.map, state.player.x, state.player.y), label: mapLabel(state.map) },
   };
   await planHealing(session);
@@ -545,7 +546,7 @@ export async function siteJourney(container: Container, request: SiteRequest): P
       case "partir":
         if (busy) return { erro: busy };
         if (moving) return { erro: "Você já está viajando." };
-        error = await startJourney(session, request.lugar ?? "", where, request.item);
+        error = await startJourney(session, request.lugar ?? "", where, request.item, request.via);
         line = "🧭 Viagem até **" + (state.journey?.label ?? "") + "** começou pelo site.";
         break;
       case "continuar":
