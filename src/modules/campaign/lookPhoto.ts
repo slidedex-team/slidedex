@@ -264,13 +264,24 @@ function dressPhotoHead(image: RgbaImage, sheet: LookSheet, look: Look, hatRamp:
   const toned = new Set<string>();
   if (keepOwnHat) for (const key of ownHat) hatCovered.add(key);
   const hatTop = new Map<number, number>();
+  const hatBottom = new Map<number, number>();
   // a linha de cima do chapéu; fora dele, desce em diagonal a partir do alto da copa (o cabelo cai dos lados do chapéu)
   const limit = (x: number) => {
     if (!hatTop.size) return -1;
     const columns = [...hatTop.keys()];
     const first = Math.min(...columns), last = Math.max(...columns);
     const top = Math.min(...hatTop.values());
-    return hatTop.get(x) ?? (hairKey && PHOTO_HAIR[hairKey]?.free ? -1 : top + (x < first ? first - x : x - last));
+    // dos lados do chapéu, o cabelo só começa perto da beira de baixo dele (não sobe como um chifre do lado de um boné pequeno)
+    const side = (hatBottom.get(x < first ? first : last) ?? top) + 1;
+    return hatTop.get(x) ?? (hairKey && PHOTO_HAIR[hairKey]?.free ? -1 : Math.max(top + (x < first ? first - x : x - last), side));
+  };
+  // cabelo curto debaixo de um chapéu novo fica rente a ele: nada mais que um pixel para fora dos lados do chapéu e
+  // nada abaixo dos olhos (sem mecha solta do lado do rosto, no ombro ou no meio da bochecha)
+  const shortHair = newHat !== undefined && hairKey !== undefined && hairKey !== "BEAUTY" && !PHOTO_HAIR[hairKey]?.free && !(styleKey && LONG_HAIR.has("OBJ_EVENT_GFX_" + styleKey));
+  const tooLow = (x: number, y: number) => {
+    if (!shortHair || !hatTop.size) return false;
+    const columns = [...hatTop.keys()];
+    return y > player.eye || x < Math.min(...columns) - 1 || x > Math.max(...columns) + 1;
   };
   // o cabelo, pelos olhos: na testa e em volta da cabeça (o rosto do jogador fica)
   if (hair && hairKey) {
@@ -319,11 +330,14 @@ function dressPhotoHead(image: RgbaImage, sheet: LookSheet, look: Look, hatRamp:
   const dy = next && newHat ? own.bottom - next.bottom : 0;
   const onHead = next && newHat ? next.pixels : keepOwnHat && hair ? own.pixels : [];
   if (onHead.length) {
-    for (const pixel of onHead) hatTop.set(pixel.x + dx, Math.min(hatTop.get(pixel.x + dx) ?? 99, pixel.y + dy));
+    for (const pixel of onHead) {
+      hatTop.set(pixel.x + dx, Math.min(hatTop.get(pixel.x + dx) ?? 99, pixel.y + dy));
+      hatBottom.set(pixel.x + dx, Math.max(hatBottom.get(pixel.x + dx) ?? -1, pixel.y + dy));
+    }
     const cleared = new Set<string>();
     for (const key of [...covered]) {
       const [x, y] = key.split(",").map(Number) as [number, number];
-      if (y < limit(x)) {
+      if (y < limit(x) || tooLow(x, y)) {
         cleared.add(key);
         // volta o que a foto tinha ali (o cabelo do próprio jogador), ou vazio onde era o chapéu dele
         if (ownHat.has(key)) data[at(x, y) + 3] = 0;
@@ -341,6 +355,13 @@ function dressPhotoHead(image: RgbaImage, sheet: LookSheet, look: Look, hatRamp:
       put(x, y, 0x000000);
       drawnOutline.add(key);
     }
+    // e o cabelo curto que parou na altura dos olhos fecha por baixo
+    const below = [...covered].map((key) => key.split(",").map(Number) as [number, number]).filter(([x, y]) => tooLow(x, y + 1) && cleared.has(x + "," + (y + 1)) && !alpha(x, y + 1));
+    for (const [x, y] of below) {
+      put(x, y + 1, 0x000000);
+      drawnOutline.add(x + "," + (y + 1));
+      covered.add(x + "," + (y + 1));
+    }
   }
   if (next && newHat) {
     for (const pixel of next.pixels) {
@@ -357,7 +378,7 @@ function dressPhotoHead(image: RgbaImage, sheet: LookSheet, look: Look, hatRamp:
     const left = own.pixels.filter((pixel) => !covered.has(pixel.x + "," + pixel.y));
     const inHead = (x: number, y: number) =>
       [...Array(8).keys()].some((k) => alpha(x, y + 1 + k)) && [...Array(x).keys()].some((k) => alpha(k, y)) && [...Array(image.width - x - 1).keys()].some((k) => alpha(x + 1 + k, y));
-    for (const pixel of [...left].sort((a, b) => b.y - a.y)) if (!above(pixel) && !alpha(pixel.x, pixel.y) && inHead(pixel.x, pixel.y)) put(pixel.x, pixel.y, fill[1]!);
+    for (const pixel of [...left].sort((a, b) => b.y - a.y)) if (!above(pixel) && !alpha(pixel.x, pixel.y) && inHead(pixel.x, pixel.y)) put(pixel.x, pixel.y, pixel.y > player.eye ? fill[fill.length - 1]! : fill[1]!);
     const solid = (x: number, y: number) => {
       if (!alpha(x, y) || hatCovered.has(x + "," + y)) return false;
       const i = at(x, y);
@@ -511,6 +532,11 @@ function cutLocks(raw: RgbaImage, painted: RgbaImage): void {
       }
     }
     if (piece.length <= 10) for (const index of piece) data[index * 4 + 3] = 0;
+  }
+  // um pixel vazio cercado pelos quatro lados (onde a mecha passava entre dois contornos) vira contorno
+  for (const key of lock) {
+    const [x, y] = key.split(",").map(Number) as [number, number];
+    if (!opaque(x, y) && sides.every(([dx, dy]) => opaque(x + dx, y + dy))) data.set([0, 0, 0, 255], at(x, y));
   }
 }
 

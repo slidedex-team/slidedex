@@ -22,7 +22,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 15.5px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); font: 15.5px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
 a { color: var(--link); text-decoration: none; }
 a:hover { text-decoration: underline; }
 img { image-rendering: pixelated; }
@@ -70,7 +70,7 @@ code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; bac
 .panel .case summary .now { margin-left: auto; }
 .panel .case summary:has(.now)::after { margin-left: 8px; }
 
-main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 56px; }
+main { width: 100%; flex: 1 0 auto; max-width: 1180px; margin: 0 auto; padding: 24px 20px 56px; }
 main.wide { max-width: none; padding: 0; }
 .foot { border-top: 1px solid var(--line); color: var(--muted); font-size: 0.8rem; }
 .foot p { max-width: 1180px; margin: 0 auto; padding: 18px 20px 28px; }
@@ -136,7 +136,7 @@ a.type-icon:hover { filter: brightness(1.12); }
 .dex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
 .dex-card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--ink); box-shadow: var(--shadow); transition: border-color 0.15s, transform 0.15s; }
 .dex-card:hover { text-decoration: none; border-color: var(--red); transform: translateY(-2px); }
-.dex-card img { width: 64px; height: 64px; margin: 8px 0; }
+.dex-card > img { width: 64px; height: 64px; margin: 8px 0; }
 .dex-card .no { position: absolute; top: 8px; left: 10px; color: var(--muted); font-size: 0.72rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .dex-card .types { min-height: 22px; margin-top: 2px; }
 
@@ -522,7 +522,7 @@ table.list a { font-weight: 650; }
 .gba-btn:disabled::before { visibility: hidden; }
 .gba-btn.inline { margin-top: 6px; }
 
-.gba-screen { max-width: 780px; margin: 8px auto 0; padding: 0 14px 14px; background: repeating-linear-gradient(0deg, #9cd5f6 0 4px, #8bc5ee 4px 8px); border: 4px solid #39394a; outline: none; }
+.gba-screen { max-width: 812px; margin: 8px auto 0; padding: 0 14px 14px; background: repeating-linear-gradient(0deg, #9cd5f6 0 4px, #8bc5ee 4px 8px); border: 4px solid #39394a; outline: none; }
 .gba-title { margin: 0 -14px 14px; padding: 8px 14px; background: #d4402f; border-bottom: 4px solid #39394a; }
 .look-grid { display: grid; grid-template-columns: 290px 1fr; gap: 12px; }
 .look-photo { display: grid; place-items: center; height: 212px; background: linear-gradient(#f8f8f8 0 62%, #e0e8f0 62%); border: 2px solid #626262; }
@@ -566,8 +566,10 @@ button.swatch:focus-visible, button.cname:focus-visible { outline: 2px solid #31
 .swatch.big i { width: 14px; height: 30px; }
 .look-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 .gba-msg { margin-top: 12px; min-height: 100px; padding: 2px 6px; }
-@media (max-width: 640px) {
+@media (max-width: 860px) {
   .look-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
   .cname { width: 110px; }
   .look-row { display: grid; grid-template-columns: 1fr; gap: 0; }
   .pick { justify-self: end; }
@@ -669,10 +671,10 @@ table.list { border-spacing: 0; }
 
 /* Pokédex */
 .dex-card { align-items: center; }
-.dex-card .types { justify-content: center; flex-wrap: wrap; }
+.dex-card .types { display: flex; justify-content: center; flex-wrap: wrap; }
 .dex-card b { font-size: 16px; color: var(--ink); }
 .dex-card .no { position: static; align-self: flex-start; color: var(--muted); }
-.dex-card img { margin: 0 0 4px; }
+.dex-card > img { margin: 0 0 4px; }
 .mon-art { border-radius: 0; background: #fff; border: 16px solid transparent; border-image: var(--frame) 8 fill stretch; aspect-ratio: auto; padding: 8px; }
 .stats th { color: var(--muted); }
 .stats .bar span { border-radius: 0; height: 10px; border: 2px solid #383840; box-shadow: inset 0 -3px 0 rgb(0 0 0 / 18%); }

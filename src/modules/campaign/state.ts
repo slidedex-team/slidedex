@@ -281,6 +281,8 @@ export interface CampaignState {
   };
   /** O visual do personagem escolhido no site (código de look.ts): as cores do Red ou da Leaf no mapa. */
   look?: string;
+  /** As caixas do PC do Bill que o jogador mudou (NAME e WALLPAPER do jogo): o nome e o papel de parede de cada uma. */
+  pcBoxes?: Record<number, { name?: string; wallpaper?: number }>;
   /** O último Repel usado (e os passos dele): o que o Repel automático usa de novo. */
   lastRepel?: { item: string; steps: number };
   /** De onde saiu a última viagem que chegou: o atalho "Voltar para…" do menu Viajar. */

@@ -23,6 +23,8 @@ Da tarde de 16/12 até a tarde de 17/12 (a partir do commit ec6af169).
 - O cabelo e a roupa do Velho saíram da lista: a careca dele não encaixava na cabeça do Red e da Leaf. Quem estava com ele volta ao original, sem perder o resto do visual. Na Leaf de cabelo curto, de lado, a nuca e as costas seguem o tamanho do Red, sem volume sobrando atrás nem vão entre a cabeça e o corpo.
 - Foto de costas da batalha, nos 5 quadros do arremesso da Poké Ball: o chapéu agora muda de forma. Os bonés (Youngster, Camper, Picnicker, Fisherman, Team Rocket, Capitão, Policial) usam o boné do Red visto de costas, os chapéus de aba (Leaf, Bug Catcher com a faixa oliva, Hiker, Gentleman) usam o chapéu da Leaf de costas, e o Swimmer, o Sailor e o Chef ganham uma touca no formato da cabeça (mais alta no Sailor e no Chef), cada um nas cores dele. Sem chapéu, aparece o cabelo no formato da cabeça, na cor do cabelo escolhido.
 - Foto de costas da batalha: o cabelo comprido também acompanha o cabelo escolhido. A Leaf com um cabelo curto (Red, Blue, Hiker...) fica com a nuca curta, e no lugar do cabelo comprido aparecem os ombros, a blusa e a alça da bolsa, desenhados à mão nos 5 quadros. O Red com um cabelo comprido (Leaf, Beauty, Lass...) ganha o cabelo comprido da Leaf nas costas, quadro a quadro, por cima da mochila e atrás do rosto. Sem a aba do chapéu, o braço e o rosto que ficavam embaixo dela ganham contorno.
+- Foto de frente com um chapéu diferente do original: o cabelo curto agora fica rente ao chapéu, sem a mecha solta que caía no ombro, sem o pixel azul no rosto e sem o cabelo subindo como um chifre do lado de um boné pequeno. O buraco de um pixel na mecha da Leaf de cabelo curto também foi fechado.
+- A tela **Personagem** sem conta (ou antes de começar o jogo) virou um provador: dá para montar o visual do Red ou da Leaf e ver as prévias, só não dá para salvar. Antes ela ficava com a janela das partes vazia.
 - O contorno escuro do cabelo novo não desce mais como um bloco atrás do rosto (o Blue na Leaf), e cabelo curto com a roupa de outro personagem não deixa vão transparente entre a cabeça e o corpo.
 
 ### 🧭 Viagem
@@ -42,6 +44,8 @@ Da tarde de 16/12 até a tarde de 17/12 (a partir do commit ec6af169).
 - O mapa abre em você e ganha o botão **Ir até mim**, também junto do zoom. No celular, a pinça agora segue os dedos.
 - Site inteiro no visual do FireRed: a fonte do jogo (gerada pelo próprio site, sem depender de nada), as janelas com a moldura do jogo e o cursor ▶. Os tipos usam os ícones do bot.
 - Os ícones dos pontos e o marcador do menu voltaram ao estilo anterior.
+- Pokédex do site: os ícones de tipo nos cartões voltaram ao tamanho certo (estavam gigantes e esticados, ocupando o cartão).
+- O rodapé fica no pé da página mesmo nas páginas curtas (antes ficava no meio da tela), e a janela das partes da tela Personagem não passa mais da borda azul no computador.
 
 ### 🎮 .jogar e menus
 - Botão **🌿 Procurar**, que faz a rodada no mato com os encontros do jogo.
@@ -52,6 +56,7 @@ Da tarde de 16/12 até a tarde de 17/12 (a partir do commit ec6af169).
 - Insígnias com emoji nas falas.
 - Nomes repetidos no menu do mapa ganham "da esquerda"/"da direita" pela posição real. As portas com seta (as cabines do S.S. Anne) não param mais o jogador que passa de lado.
 - Apelido só com os caracteres do teclado do jogo.
+- **Caixas do PC com nome e papel de parede**, como no FireRed: **✏️ Nomear caixa** (até 8 letras) e **🖼️ Papel de parede** (os 16 do jogo, escolhendo no select para ver e confirmando com **Usar este**). O nome aparece no topo da caixa, no select e nas frases do PC.
 
 ### ⚙️ Opções
 - Estilo de batalha **TROCAR (Shift)** ou **FIXO (Set)**, salvo no jogo.

@@ -19,7 +19,8 @@ import { arrive, finishCredits, finishHallOfFame, GRASS_SEARCH_MS, grassRoute, m
 import { answerScript, halfPartyOf, hasFlag, profileOf, SAFARI_FLAG, snapshot, startScript, submitEasyChat, visitingTrainerOf } from "../../modules/campaign/script.js";
 import { useVsSeeker, vsSeekerText } from "../../modules/campaign/vsSeeker.js";
 import { flyTo, useFieldAction } from "../../modules/campaign/field.js";
-import { buildScreen, journeyStatus, fieldAbilities, fieldParty, VS_SEEKER_ITEM, VS_SEEKER_KEY, frameGroup, itemNameOf, openSession, saveFieldParty, PC_ITEM_MAX, PC_ITEM_SLOTS, pcItems, PREFIX, saveSession, visibleRoutes, withCampaignLock, UNION_ROOM, unionRoomPlayers, type PcScreenName, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
+import { buildScreen, journeyStatus, fieldAbilities, fieldParty, VS_SEEKER_ITEM, VS_SEEKER_KEY, frameGroup, itemNameOf, openSession, saveFieldParty, PC_ITEM_MAX, PC_ITEM_SLOTS, pcBoxName, pcBoxWallpaper, pcItems, PREFIX, setPcBox, saveSession, visibleRoutes, withCampaignLock, UNION_ROOM, unionRoomPlayers, type PcScreenName, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
+import { PC_BOX_NAME_LENGTH, PC_TEXT } from "../../modules/pc-render/index.js";
 import { needsForget, relearnableMoves, teachTutorMove, tutorCheck } from "../../modules/campaign/tutor.js";
 import { mapLabel } from "../../modules/campaign/world.js";
 import { cancelJourney, catchUpJourney, clearJourneyQueue, continueJourney, journeyRepel, markJourneySeen, queueJourney, refreshJourney, startJourney } from "../../modules/campaign/journeyService.js";
@@ -824,6 +825,19 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         return present(session, interaction, { pc: { box: Number(rest[0]) || 0, page: Number(rest[1]) || 0 } });
       case "pcparty":
         return present(session, interaction, { pc: { party: true } });
+      // NAME e WALLPAPER do menu da caixa
+      case "pcname":
+        if (state.script?.pause?.kind !== "pc") return present(session, interaction);
+        await interaction.showModal(boxNameModal(userId, Number(rest[0]) || 0, pcBoxName(state, Number(rest[0]) || 0)));
+        return;
+      case "pcwp":
+        return present(session, interaction, { pc: { box: Number(rest[0]) || 0, wallpaper: pcBoxWallpaper(state, Number(rest[0]) || 0) } });
+      case "pcwpsel":
+        if (!interaction.isStringSelectMenu()) return present(session, interaction);
+        return present(session, interaction, { pc: { box: Number(rest[0]) || 0, wallpaper: Number(interaction.values[0]) || 0 } });
+      case "pcwpset":
+        if (state.script?.pause?.kind === "pc") setPcBox(state, Number(rest[0]) || 0, { wallpaper: Number(rest[1]) || 0 });
+        return present(session, interaction, { pc: { box: Number(rest[0]) || 0 } });
       case "pcgo": {
         const screen = rest[0] as PcScreenName | undefined;
         if (state.script?.pause?.kind !== "pc" || !screen || !PC_SCREENS.includes(screen)) return present(session, interaction);
@@ -969,6 +983,18 @@ async function martLimit(session: Session, mode: "buy" | "sell", name: string): 
   }
   const have = (await container.bag.get(userId))[item.name] ?? 0;
   return have > 0 && item.price > 0 && item.pocket !== "key-items" ? { max: have, name: item.displayName } : undefined;
+}
+
+function boxNameModal(userId: string, box: number, name: string): ModalBuilder {
+  const input = new TextInputBuilder()
+    .setCustomId("name")
+    .setLabel("Nome da caixa (até " + PC_BOX_NAME_LENGTH + " letras)")
+    .setStyle(TextInputStyle.Short)
+    .setMaxLength(PC_BOX_NAME_LENGTH)
+    .setRequired(false)
+    .setPlaceholder("Vazio volta para " + PC_TEXT.box(box + 1))
+    .setValue(name);
+  return new ModalBuilder().setCustomId(customId(PREFIX, userId, "pcnameset", box)).setTitle(("Nomear a " + name).slice(0, 45)).addComponents(new ActionRowBuilder<TextInputBuilder>().addComponents(input));
 }
 
 function quantityModal(userId: string, mode: "buy" | "sell", item: string, max: number, name: string): ModalBuilder {
@@ -1193,12 +1219,29 @@ async function easyChatSubmit(interaction: ModalSubmitInteraction, userId: strin
   });
 }
 
+async function boxNameSubmit(interaction: ModalSubmitInteraction, userId: string, box: number, container: Container): Promise<void> {
+  await withCampaignLock(userId, async () => {
+    const opened = await openSession(container, userId, interaction.user.username, interaction.guildId, interaction.guild);
+    if ("error" in opened) return;
+    if (opened.state.script?.pause?.kind !== "pc") {
+      await interaction.deferUpdate();
+      return;
+    }
+    const typed = interaction.fields.getTextInputValue("name");
+    setPcBox(opened.state, box, { name: typed });
+    const name = pcBoxName(opened.state, box);
+    const dropped = cleanNickname(typed).slice(0, PC_BOX_NAME_LENGTH).trim() !== typed.trim().slice(0, PC_BOX_NAME_LENGTH).trim() ? " Os símbolos que o jogo não tem ficaram de fora." : "";
+    await present(opened, interaction, { pc: { box }, notice: "✏️ A caixa agora se chama **" + name + "**." + dropped });
+  });
+}
+
 export const playButton = defineButton({
   prefix: PREFIX,
   execute: (interaction, args, container) => handle(interaction, args, container),
   async modal(interaction, [userId, action, item], container) {
-    if (interaction.user.id !== userId || !userId || !["nickset", "ecset", "buyset", "sellset"].includes(action ?? "")) return;
+    if (interaction.user.id !== userId || !userId || !["nickset", "ecset", "buyset", "sellset", "pcnameset"].includes(action ?? "")) return;
     if (action === "ecset") return easyChatSubmit(interaction, userId, container);
+    if (action === "pcnameset") return boxNameSubmit(interaction, userId, Number(item) || 0, container);
     if (action === "buyset" || action === "sellset") return quantitySubmit(interaction, userId, action === "buyset" ? "buy" : "sell", item ?? "", container);
     await withCampaignLock(userId, async () => {
       const opened = await openSession(container, userId, interaction.user.username, interaction.guildId, interaction.guild);

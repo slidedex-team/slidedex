@@ -23,7 +23,7 @@ import { travelInfo, TravelRequests } from "./travel.js";
 import { uiFrame, uiText } from "./ui.js";
 import { gameFont } from "./font.js";
 import { routeImage } from "./routeImage.js";
-import { decodeLook, encodeLook, lookCode, LOOK_PARTS, partLabel, SWATCHES } from "../modules/campaign/look.js";
+import { decodeLook, DEFAULT_LOOK, encodeLook, lookCode, LOOK_PARTS, partLabel, SWATCHES } from "../modules/campaign/look.js";
 
 const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), "public");
 
@@ -270,15 +270,20 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
     return hit;
   };
 
+  /** As partes do visual e as cores de cada uma (os nomes mudam para a Leaf: chapéu, blusa, saia, bolsa). */
+  const lookParts = (female: boolean) =>
+    LOOK_PARTS.map((part) => ({ id: part, nome: partLabel(part, female), cores: SWATCHES[part].map((swatch) => ({ nome: swatch.name, tons: swatch.ramp?.map((value) => "#" + value.toString(16).padStart(6, "0")) ?? null })) }));
   /** O que a tela Personagem precisa: as partes, as cores de cada uma e o visual de agora. */
   const lookInfo = (record: PlayerRecord) => ({
     logado: true,
     jogo: true,
     menina: record.female,
     visual: encodeLook(decodeLook(record.state.look) ?? decodeLook("000000")!),
-    partes: LOOK_PARTS.map((part) => ({ id: part, nome: partLabel(part, record.female), cores: SWATCHES[part].map((swatch) => ({ nome: swatch.name, tons: swatch.ramp?.map((value) => "#" + value.toString(16).padStart(6, "0")) ?? null })) })),
+    partes: lookParts(record.female),
     bot: requests.online(),
   });
+  /** Sem conta (ou sem jogo), a tela Personagem fica de provador: dá para montar o visual, só não dá para salvar. */
+  const lookPreview = () => ({ menina: false, visual: encodeLook(DEFAULT_LOOK), partes: lookParts(false), partesMenina: lookParts(true) });
 
   async function handle(request: SiteRequest): Promise<Reply> {
     const parts = request.pathname.split("/").filter(Boolean).map((part) => decodeURIComponent(part));
@@ -353,9 +358,9 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
     }
     if (section === "api" && slug === "jogadores" && parts.length === 2) return json({ jogadores: playersOnMap(user) });
     if (section === "api" && slug === "eu" && extra === "visual" && parts.length === 3) {
-      if (!user) return json({ logado: false }, 401);
+      if (!user) return json({ logado: false, ...lookPreview() }, 401);
       const record = players.get(user.id);
-      if (!record) return json({ logado: true, jogo: false });
+      if (!record) return json({ logado: true, jogo: false, ...lookPreview() });
       return json({ ...lookInfo(record), pedido: requests.pendingOf(user.id) ?? null, resultado: requests.resultOf(user.id) ?? null });
     }
     if (section === "fonte" && slug === "frlg.ttf" && parts.length === 2) {

@@ -502,7 +502,7 @@ const COMMAND_GROUPS: [string, IconName, [string, string, string, string][]][] =
     "Seus Pokémon",
     "heart-pulse",
     [
-      ["pokemon", "[lider <número>]", "equipe, party, time", "Mostra a sua equipe (até 6), como o POKéMON do menu do jogo: escolha o Pokémon no menu e veja o resumo ou o item dele. Também troca o líder. Para guardar ou tirar Pokémon, use o PC do Centro Pokémon."],
+      ["pokemon", "[lider <número>]", "equipe, party, time", "Mostra a sua equipe (até 6), como o POKéMON do menu do jogo: escolha o Pokémon no menu e veja o resumo ou o item dele. Também troca o líder. Para guardar ou tirar Pokémon, use o PC do Centro Pokémon, onde também dá para dar nome e papel de parede a cada caixa, como no jogo."],
       ["info", "[número|ultimo]", "i", "Mostra o resumo de um Pokémon seu."],
       ["pokedex", "[nome ou número]", "dex", "Abre a sua Pokédex: vistos, capturados, listas, habitats e a página de cada Pokémon. Funciona depois que o Prof. Oak te entrega a Pokédex."],
       ["troca", "<@treinador>", "trocar, trade", "Troca um Pokémon da sua equipe com outro treinador, na tela do Trade Center."],
@@ -637,6 +637,7 @@ export function characterPage(): string {
     <button type="button" class="gba-btn" id="look-save"><img src="/img/ui/texto.png?t=SALVAR" alt="Salvar" class="px"></button>
     <button type="button" class="gba-btn" id="look-random"><img src="/img/ui/texto.png?t=SORTEAR" alt="Sortear" class="px"></button>
     <button type="button" class="gba-btn" id="look-reset"><img src="/img/ui/texto.png?t=ORIGINAL" alt="Original" class="px"></button>
+    <button type="button" class="gba-btn" id="look-who" aria-label="Ver a Leaf" hidden><img src="/img/ui/texto.png?t=LEAF" alt="Leaf" class="px"></button>
   </div>
   <div class="gba-win gba-msg" id="look-msg" role="status" aria-live="polite"><img src="/img/ui/texto.png?t=Carregando…" alt="Carregando…" class="px"></div>
 </section>`,

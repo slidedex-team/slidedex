@@ -49,7 +49,7 @@
       } else line = (line + " " + word).trim();
     }
     if (line) lines.push(line);
-    msg.replaceChildren(...lines.slice(0, width < 34 ? 5 : 3).map((entry) => {
+    msg.replaceChildren(...lines.map((entry) => {
       const div = document.createElement("div");
       div.append(img(entry));
       return div;
@@ -245,7 +245,7 @@
 
   async function save() {
     const current = code();
-    if (current === saved || waiting) return;
+    if (current === saved || waiting || !info.jogo) return;
     say("Salvando…");
     const response = await fetch("/api/eu/visual", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ visual: current }) }).catch(() => null);
     const data = response ? await response.json().catch(() => ({})) : { erro: "Sem conexão com o site." };
@@ -312,6 +312,30 @@
   fetch("/api/eu/visual", { credentials: "same-origin" })
     .then((response) => response.json())
     .then((data) => {
+      if ((!data.logado || !data.jogo) && data.partes) {
+        // o provador: monta o visual do Red ou da Leaf, mas só salva quem entrou e já tem o jogo
+        info = data;
+        look = [...data.visual].map((char) => parseInt(char, 36));
+        saved = code();
+        build();
+        actions.hidden = false;
+        document.getElementById("look-save").hidden = true;
+        const who = document.getElementById("look-who");
+        who.hidden = false;
+        who.addEventListener("click", () => {
+          if (gallery) close();
+          info.menina = !info.menina;
+          info.partes = info.menina ? data.partesMenina : data.partes;
+          who.replaceChildren(img(info.menina ? "RED" : "LEAF"));
+          who.setAttribute("aria-label", info.menina ? "Ver o Red" : "Ver a Leaf");
+          build();
+          draw();
+        });
+        draw();
+        if (!data.logado) say("Experimente à vontade! Para salvar o visual, entre com o Discord.", { href: "/entrar", label: "ENTRAR" });
+        else say("Experimente à vontade! Para salvar, comece o jogo com .jogar no Discord e volte aqui.");
+        return;
+      }
       if (!data.logado) {
         say("Entre com o Discord para escolher o visual do seu personagem.", { href: "/entrar", label: "ENTRAR" });
         return;

@@ -38,6 +38,10 @@ export const PC_BOX_SIZE = 30;
 export const PC_BOX_COUNT = 14;
 export const PC_TEXT = { box: (n: number) => "CAIXA " + n } as const;
 export const pcDefaultWallpaper = (box: number) => box % 4;
+/** BOX_NAME_LENGTH: o nome de uma caixa tem até 8 letras. */
+export const PC_BOX_NAME_LENGTH = 8;
+/** Os 16 papéis de parede do FRLG, na ordem dos arquivos (gWallpaperTable). */
+export const PC_WALLPAPERS = ["Floresta", "Cidade", "Deserto", "Savana", "Rochedo", "Vulcão", "Neve", "Caverna", "Praia", "Fundo do mar", "Rio", "Céu", "Bolinhas", "Centro Pokémon", "Máquina", "Simples"] as const;
 
 const DIR = "assets/pc/";
 // sBgTemplates/sWindowTemplates[0]: janela dos dados em (0, 88), 72x56

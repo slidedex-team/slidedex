@@ -198,6 +198,69 @@ test("tela do jogo: o PC mostra a caixa, escolhe um Pokémon e leva para a equip
   assert.match(json(await buildScreen(session, { pc: { pick: party[1]!.id } })), /Guardar no PC/);
 });
 
+test("PC: dá para dar nome à caixa e trocar o papel de parede, como no menu da caixa do FireRed", async () => {
+  const { container, session } = await setup();
+  const { playButton } = await import("../../commands/game/play.js");
+  for (const species of [4, 16, 19, 10, 13, 21, 25]) await container.game.addPokemon("u1", createPokemon(data, { species, level: 5, versionGroup: "firered-leafgreen", otId: 1 }), null);
+  session.state.script = { stack: [], pause: { kind: "pc" } };
+  await saveSession(session);
+  const box = json(await buildScreen(session, { pc: { box: 0 } }));
+  assert.match(box, /"custom_id":"jg:u1:pcname:0"/);
+  assert.match(box, /"custom_id":"jg:u1:pcwp:0"/);
+  assert.doesNotMatch(json(await buildScreen(session, { pc: { party: true } })), /pcname/, "na equipe não tem caixa para nomear");
+  const modals: { toJSON(): { custom_id: string; title: string; components: { components: { value?: string; max_length?: number }[] }[] } }[] = [];
+  const edits: string[] = [];
+  const base = {
+    user: { id: "u1", username: "Leaf" },
+    guildId: null,
+    guild: null,
+    channelId: "c",
+    message: { id: "m1" },
+    deferred: false,
+    replied: false,
+    isStringSelectMenu: () => false,
+    isButton: () => true,
+    isModalSubmit: () => false,
+    async showModal(modal: (typeof modals)[number]) {
+      modals.push(modal);
+    },
+    async deferUpdate() {
+      this.deferred = true;
+    },
+    async editReply(payload: { components: unknown[] }) {
+      edits.push(json(payload));
+      return { id: "m1" };
+    },
+  };
+  await playButton.execute({ ...base } as never, ["u1", "pcname", "0"], container);
+  const modal = modals[0]!.toJSON();
+  assert.equal(modal.custom_id, "jg:u1:pcnameset:0");
+  assert.equal(modal.components[0]!.components[0]!.value, "CAIXA 1");
+  assert.equal(modal.components[0]!.components[0]!.max_length, 8);
+  const submit = (value: string) => ({ ...base, isModalSubmit: () => true, fields: { getTextInputValue: () => value } });
+  await playButton.modal!(submit("Fogo*_ e Água!!") as never, ["u1", "pcnameset", "0"], container);
+  assert.match(edits.at(-1)!, /A caixa agora se chama \*\*Fogo e Á\*\*/);
+  let saved = (await openSession(container, "u1", "Leaf", null)) as Session;
+  assert.deepEqual(saved.state.pcBoxes, { 0: { name: "Fogo e Á" } });
+  assert.match(edits.at(-1)!, /"label":"Fogo e Á \(1\)"/, "o nome aparece no select das caixas");
+  assert.match(edits.at(-1)!, /está na caixa \*\*Fogo e Á\*\*/);
+  // o papel de parede: o select só mostra, o Usar troca
+  await playButton.execute({ ...base } as never, ["u1", "pcwp", "0"], container);
+  assert.match(edits.at(-1)!, /"custom_id":"jg:u1:pcwpsel:0".*"label":"Floresta \(atual\)","value":"0","default":true/);
+  await playButton.execute({ ...base, isStringSelectMenu: () => true, values: ["11"] } as never, ["u1", "pcwpsel", "0"], container);
+  assert.match(edits.at(-1)!, /"label":"Céu","value":"11","default":true/);
+  assert.match(edits.at(-1)!, /"custom_id":"jg:u1:pcwpset:0:11"/);
+  assert.equal(((await openSession(container, "u1", "Leaf", null)) as Session).state.pcBoxes?.[0]?.wallpaper, undefined, "escolher no select não troca");
+  await playButton.execute({ ...base } as never, ["u1", "pcwpset", "0", "11"], container);
+  saved = (await openSession(container, "u1", "Leaf", null)) as Session;
+  assert.deepEqual(saved.state.pcBoxes, { 0: { name: "Fogo e Á", wallpaper: 11 } });
+  // nome vazio volta para CAIXA 1
+  await playButton.modal!(submit("  ") as never, ["u1", "pcnameset", "0"], container);
+  saved = (await openSession(container, "u1", "Leaf", null)) as Session;
+  assert.deepEqual(saved.state.pcBoxes, { 0: { wallpaper: 11 } });
+  assert.match(edits.at(-1)!, /A caixa agora se chama \*\*CAIXA 1\*\*/);
+});
+
 test("tela do jogo: o PC do quarto abre direto o PC do jogador, com a Potion guardada", async () => {
   const { container, session } = await setup();
   assert.deepEqual(session.state.pcItems, { potion: 1 });

@@ -35,6 +35,7 @@ import { cameraFor, composeOverworld, onScreen, renderOverworld, shortLabel, typ
 import { isHmMove } from "../../domain/evolution/index.js";
 import { formatText, giveEventTickets, hasFlag, type VisitingTrainer, isDark, moveId, profileOf, SAFARI_FLAG, snapshot, type FieldParty, type ScriptHost } from "./script.js";
 import { daycareIds, newGame, upgradeState, type CampaignState, type Facing, type FieldAbilities, type FieldMove, type Journey, type SceneFrame, type ScriptPause } from "./state.js";
+import { cleanNickname } from "../../domain/pokemon/nickname.js";
 import { FIELD_MOVE_BADGES, fieldActions, flyDestinations } from "./field.js";
 import { needsForget, relearnableMoves, tutorCheck } from "./tutor.js";
 import { LIMITS as MINIGAME_LIMITS, TITLES as MINIGAME_TITLES } from "../minigames/info.js";
@@ -49,7 +50,7 @@ import { renderHofAnimation } from "../hall-of-fame-render/index.js";
 import { renderCredits } from "../credits-render/index.js";
 import { gifEnding } from "../battle/turnAnimation.js";
 import { Icon, ICON_NAMES, LINES, MAX_BET, Payout, PAYOUTS, visibleIcons, type SlotMachine } from "./slots.js";
-import { pcDefaultWallpaper, PC_BOX_SIZE, PC_TEXT, renderPcScreen, type PcCursor, type PcMon } from "../pc-render/index.js";
+import { pcDefaultWallpaper, PC_BOX_NAME_LENGTH, PC_BOX_SIZE, PC_TEXT, PC_WALLPAPERS, renderPcScreen, type PcCursor, type PcMon } from "../pc-render/index.js";
 import { EGG_FRONT, EGG_ICON, hpOf, partyScreenMon } from "../trainers/presentParty.js";
 import { PARTY_DESCRIPTIONS, renderPartyScreen } from "../party-render/index.js";
 import { renderSummaryScreen } from "../summary-render/index.js";
@@ -887,6 +888,8 @@ export interface PcView {
   box?: number;
   party?: boolean;
   pick?: number;
+  /** O papel de parede escolhido no select (só aparece na caixa; o botão Usar é que troca). */
+  wallpaper?: number;
 }
 
 /** A tela do jogo: o mapa como no GBA e o que dá para fazer agora. */
@@ -1862,7 +1865,7 @@ async function pcImage(session: Session, view: PcView) {
   const pc = await pcState(session, view);
   const mons = Array.from({ length: PC_BOX_SIZE }, (_, index) => (pc.inBox[index] ? pcMon(container, pc.inBox[index]) : null));
   const png = await renderPcScreen({
-    box: { name: PC_TEXT.box(pc.box + 1), wallpaper: pcDefaultWallpaper(pc.box), mons },
+    box: { name: pcBoxName(session.state, pc.box), wallpaper: view.wallpaper ?? pcBoxWallpaper(session.state, pc.box), mons },
     party: pc.party.map((owned) => pcMon(container, owned)),
     showParty: pc.showParty,
     cursor: pc.cursor,
@@ -1878,6 +1881,39 @@ export type PcScreenName = "main" | "bill" | "storage" | "player" | "mail" | "it
 /** PC_ITEMS_COUNT do FRLG: 30 espaços, até 999 de cada item. */
 export const PC_ITEM_SLOTS = 30;
 export const PC_ITEM_MAX = 999;
+
+/** O nome da caixa: o que o jogador deu (NAME no menu da caixa) ou CAIXA n. */
+export function pcBoxName(state: CampaignState, box: number): string {
+  return state.pcBoxes?.[box]?.name || PC_TEXT.box(box + 1);
+}
+
+/** A caixa no meio de uma frase: "na CAIXA 2" ou, com nome dado, "na caixa FOGO". */
+function pcBoxPhrase(state: CampaignState, box: number): string {
+  return state.pcBoxes?.[box]?.name ? "caixa **" + state.pcBoxes[box]!.name + "**" : PC_TEXT.box(box + 1);
+}
+
+export function pcBoxWallpaper(state: CampaignState, box: number): number {
+  return state.pcBoxes?.[box]?.wallpaper ?? pcDefaultWallpaper(box);
+}
+
+/** Troca o nome (vazio volta para CAIXA n) ou o papel de parede de uma caixa. */
+export function setPcBox(state: CampaignState, box: number, change: { name?: string; wallpaper?: number }): void {
+  if (!Number.isInteger(box) || box < 0 || box > 999) return;
+  const boxes = (state.pcBoxes ??= {});
+  const next = { ...boxes[box] };
+  if (change.name !== undefined) {
+    const name = cleanNickname(change.name).slice(0, PC_BOX_NAME_LENGTH).trim();
+    if (name && name.toUpperCase() !== PC_TEXT.box(box + 1)) next.name = name;
+    else delete next.name;
+  }
+  if (change.wallpaper !== undefined && Number.isInteger(change.wallpaper) && change.wallpaper >= 0 && change.wallpaper < PC_WALLPAPERS.length) {
+    if (change.wallpaper === pcDefaultWallpaper(box)) delete next.wallpaper;
+    else next.wallpaper = change.wallpaper;
+  }
+  if (next.name === undefined && next.wallpaper === undefined) delete boxes[box];
+  else boxes[box] = next;
+  if (!Object.keys(boxes).length) delete state.pcBoxes;
+}
 
 export function pcScreen(session: Session, view: PcView = {}): PcScreenName {
   if (view.pick !== undefined || view.box !== undefined || view.party) return "storage";
@@ -2132,6 +2168,16 @@ async function storageControls(session: Session, card: ContainerBuilder, view: P
   const mention = (owned: OwnedMon) => (container.emojis.pokemon(owned.data.species) + " **" + pokemonName(container, owned.data) + "**").trim();
   const option = (owned: OwnedMon): PickOption => ({ label: pokemonName(container, owned.data) + " Nv. " + owned.data.level, value: String(owned.id), emoji: componentEmoji(container.emojis.pokemon(owned.data.species)) });
   card.addTextDisplayComponents(text("**Sistema de armazenamento de Pokémon** · equipe " + pc.party.length + "/6, " + pc.boxed.length + " no PC."));
+  // WALLPAPER do menu da caixa: escolher no select mostra na caixa, o botão Usar troca
+  if (!pc.showParty && view.wallpaper !== undefined) {
+    const current = pcBoxWallpaper(session.state, pc.box);
+    card.addTextDisplayComponents(text("🖼️ Papel de parede da " + pcBoxPhrase(session.state, pc.box) + ": escolha um para ver na caixa e aperte **Usar este**."));
+    card.addActionRowComponents(
+      row(selectMenu(customId(PREFIX, userId, "pcwpsel", pc.box), "Papel de parede", PC_WALLPAPERS.map((name, index) => ({ label: name + (index === current ? " (atual)" : ""), value: String(index) })), String(view.wallpaper))),
+    );
+    card.addActionRowComponents(row(button(userId, "Usar este", ["pcwpset", pc.box, view.wallpaper], ButtonStyle.Primary, "🖼️").setDisabled(view.wallpaper === current), button(userId, "Voltar para a caixa", ["pcbox", pc.box], ButtonStyle.Secondary, "🗃️")));
+    return;
+  }
   // onde olhar (a equipe ou uma caixa) e o Pokémon nos selects; escolher só mostra, e o botão leva ou guarda
   const where = pc.showParty ? "p" : String(pc.box);
   card.addActionRowComponents(
@@ -2141,7 +2187,7 @@ async function storageControls(session: Session, card: ContainerBuilder, view: P
         "Equipe ou caixa",
         [
           { label: "Equipe (" + pc.party.length + "/6)", value: "p", emoji: componentEmoji("👥") },
-          ...Array.from({ length: Math.min(24, pc.boxes) }, (_, box) => ({ label: PC_TEXT.box(box + 1) + " (" + pc.boxed.slice(box * PC_BOX_SIZE, (box + 1) * PC_BOX_SIZE).length + ")", value: String(box), emoji: componentEmoji("🗃️") })),
+          ...Array.from({ length: Math.min(24, pc.boxes) }, (_, box) => ({ label: pcBoxName(session.state, box) + " (" + pc.boxed.slice(box * PC_BOX_SIZE, (box + 1) * PC_BOX_SIZE).length + ")", value: String(box), emoji: componentEmoji("🗃️") })),
         ],
         where,
       ),
@@ -2153,10 +2199,10 @@ async function storageControls(session: Session, card: ContainerBuilder, view: P
   const at = chosen ? list.findIndex((owned) => owned.id === chosen.id) : -1;
   let pages: ButtonBuilder[] = [];
   if (list.length) {
-    const picked = pagedSelect(customId(PREFIX, userId, "pcsel", pc.showParty ? "p" : pc.box), pc.showParty ? "Escolher um Pokémon da equipe" : "Escolher um Pokémon da " + PC_TEXT.box(pc.box + 1), list.map(option), at >= 0 ? at : (view.page ?? 0));
+    const picked = pagedSelect(customId(PREFIX, userId, "pcsel", pc.showParty ? "p" : pc.box), pc.showParty ? "Escolher um Pokémon da equipe" : "Escolher um Pokémon da " + pcBoxPhrase(session.state, pc.box).replace(/\*/g, ""), list.map(option), at >= 0 ? at : (view.page ?? 0));
     card.addActionRowComponents(row(picked.menu));
     if (!pc.showParty) pages = pageButtons(picked, (start, label) => customId(PREFIX, userId, "pcboxpg", pc.box, start, label));
-  } else card.addTextDisplayComponents(text("-# A " + PC_TEXT.box(pc.box + 1) + " está vazia."));
+  } else card.addTextDisplayComponents(text("-# A " + pcBoxPhrase(session.state, pc.box) + " está vazia."));
   const actions: ButtonBuilder[] = [];
   if (chosen) {
     const inParty = pc.party.some((owned) => owned.id === chosen.id);
@@ -2164,12 +2210,15 @@ async function storageControls(session: Session, card: ContainerBuilder, view: P
       card.addTextDisplayComponents(text(mention(chosen) + " está na equipe." + (pc.party.length <= 1 ? " Você não pode ficar sem nenhum Pokémon na equipe." : "")));
       actions.push(button(userId, "Guardar no PC", ["dep", chosen.id], ButtonStyle.Primary, "📥").setDisabled(pc.party.length <= 1));
     } else {
-      card.addTextDisplayComponents(text(mention(chosen) + " está na " + PC_TEXT.box(pc.box + 1) + "." + (pc.party.length >= 6 ? " Sua equipe já tem 6 Pokémon." : "")));
+      card.addTextDisplayComponents(text(mention(chosen) + " está na " + pcBoxPhrase(session.state, pc.box) + "." + (pc.party.length >= 6 ? " Sua equipe já tem 6 Pokémon." : "")));
       actions.push(button(userId, "Levar para a equipe", ["wd", chosen.id], ButtonStyle.Primary, "📤").setDisabled(pc.party.length >= 6));
     }
   }
   // o FECHAR (CLOSE BOX) volta para o menu do PC do Bill
   card.addActionRowComponents(row(...actions, ...pages, button(userId, "Menu do PC", ["pcgo", "bill"], ButtonStyle.Secondary, "💻")));
+  // NAME e WALLPAPER do menu da caixa
+  if (!pc.showParty)
+    card.addActionRowComponents(row(button(userId, "Nomear caixa", ["pcname", pc.box], ButtonStyle.Secondary, "✏️"), button(userId, "Papel de parede", ["pcwp", pc.box], ButtonStyle.Secondary, "🖼️")));
 }
 
 
