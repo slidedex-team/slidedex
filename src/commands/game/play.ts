@@ -798,7 +798,11 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
       case "sellq":
         return sell(session, interaction, rest[0]!, Number(rest[1]));
       case "mpage":
-        return present(session, interaction, { mart: { mode: rest[0] === "sell" ? "sell" : "buy", page: Number(rest[1]) || 0 } });
+        return present(session, interaction, { mart: { mode: rest[0] === "sell" ? "sell" : "buy", page: Number(rest[1]) || 0, ...(rest[3] ? { pocket: rest[3] } : {}) } });
+      // o bolso da mochila na venda
+      case "sellpocket":
+        if (!interaction.isStringSelectMenu()) return;
+        return present(session, interaction, { mart: { mode: "sell", pocket: interaction.values[0]! } });
       case "leave":
       case "off":
         if (state.script?.pause?.kind === "mart" || state.script?.pause?.kind === "pc") await resumeScript(session.host);

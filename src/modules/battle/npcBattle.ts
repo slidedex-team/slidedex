@@ -22,6 +22,7 @@ import {
 } from "../../domain/trainers/index.js";
 import { afterIntro, battleLines, viewSpecies, type TextContext } from "./battleText.js";
 import { leveledUp, rememberLevelUps } from "../evolution/afterBattle.js";
+import { highlightNames } from "../presentation/highlightNames.js";
 
 /** Dados do bot guardados junto do estado do motor (o JSON do motor preserva campos extras). */
 export interface NpcMeta {
@@ -338,7 +339,7 @@ export async function startNpcBattle(
   });
   const meta: NpcMeta = { trainerId: trainer.id, versionGroup: vg, name: title, pic: trainer.picFile, background, startBag: bag, intro: true, playerName: input.playerName, introEvents: result.events as FieldEvent[], ...(input.early ? { early: true } : {}) };
   const intro = trainerSpeech(cat.text(vg, trainer, "intro"), input.playerName);
-  const log = [...(intro ? ["*“" + intro + "”*"] : []), ...battleLines(container, result.events as FieldEvent[], npcTextContext(result.view, meta))];
+  const log = [...(intro ? ["*“" + highlightNames(container, intro) + "”*"] : []), ...battleLines(container, result.events as FieldEvent[], npcTextContext(result.view, meta))];
   const row: BattleRow = {
     userId: input.userId,
     guildId: input.guildId,
@@ -532,7 +533,7 @@ export async function npcAction(container: Container, row: BattleRow, command: N
     // GetTrainerTowerOpponentLoseText: na dupla, as falas dos dois treinadores
     const speech = meta.tower ? meta.tower.playerWon.filter(Boolean).join(" ") || null : trainerSpeech(cat.text(meta.versionGroup, trainer!, "defeat"), meta.playerName);
     lines.splice(defeated + 1, lines.length - defeated - 1, ...lines.slice(defeated + 1).map((line) => "-# 💰 " + line), ...[]);
-    if (speech) lines.splice(defeated + 1, 0, "*“" + speech + "”*");
+    if (speech) lines.splice(defeated + 1, 0, "*“" + highlightNames(container, speech) + "”*");
   }
   // depois da troca obrigatória, da troca do Shift ou do golpe novo, só o que aconteceu agora (o turno anterior já foi mostrado)
   const log = lines.length ? lines : row.log;
@@ -571,7 +572,7 @@ export async function finalizeNpc(container: Container, row: BattleRow, battle: 
   } else if (meta.tower) {
     // a Trainer Tower não tira dinheiro: o script cura a equipe e leva de volta à recepção
     const speech = meta.tower.playerLost.filter(Boolean).join(" ");
-    if (speech) extra.push("*“" + speech + "”*");
+    if (speech) extra.push("*“" + highlightNames(container, speech) + "”*");
   } else if (meta.early) {
     await container.game.healParty(row.userId);
   } else {

@@ -42,7 +42,18 @@ export const none = () => new Html('<span class="none" aria-label="nenhum">–</
 export const heading = (name: IconName, text: string, level: "h2" | "h3" = "h2") => html`<${raw(level)} class="hd">${icon(name)}<span>${text}</span></${raw(level)}>`;
 
 /** Etiqueta do tipo; dentro de outro link (cartões) não pode ser link também. */
+/** O emoji de cada tipo no Discord (o mesmo ícone do bot, 32×12 do jogo ×4); o catálogo preenche ao carregar. */
+export const TYPE_ICONS: Partial<Record<PokemonType, string>> = {};
+
 export function typeBadge(type: PokemonType, small = false, link = true): Html {
+  const id = TYPE_ICONS[type];
+  // o ícone do bot (FOGO, ÁGUA…) no lugar da etiqueta em CSS; sem o emoji, a etiqueta de antes
+  if (id) {
+    const [width, height] = small ? [48, 18] : [64, 24];
+    const image = html`<img class="px" src="https://cdn.discordapp.com/emojis/${id}.png?size=128" alt="${TYPE_LABELS[type]}" title="${TYPE_LABELS[type]}" width="${width}" height="${height}" loading="lazy">`;
+    const className = "type-icon" + (small ? " small" : "");
+    return link ? html`<a class="${className}" href="/golpes?tipo=${type}">${image}</a>` : html`<span class="${className}">${image}</span>`;
+  }
   const color = "#" + TYPE_COLORS[type].toString(16).padStart(6, "0");
   const className = "type" + (small ? " small" : "");
   return link ? html`<a class="${className}" style="--c:${color}" href="/golpes?tipo=${type}">${TYPE_LABELS[type]}</a>` : html`<span class="${className}" style="--c:${color}">${TYPE_LABELS[type]}</span>`;

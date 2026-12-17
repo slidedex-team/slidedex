@@ -5,6 +5,20 @@ import { GameData } from "../modules/gamedata/GameData.js";
 import { Translations } from "../modules/i18n/Translations.js";
 import { loadWorld, mapLabel, type World } from "../modules/campaign/world.js";
 import { paths } from "../shared/paths.js";
+import { TYPE_ICONS } from "./html.js";
+
+/** Os ícones de tipo do bot (emojis do app no Discord), para o site usar os mesmos. */
+function loadTypeIcons(): void {
+  try {
+    const manifest = JSON.parse(readFileSync(path.join(paths.generatedData, "emojis.json"), "utf8")) as { types?: Record<string, string> };
+    for (const [type, emoji] of Object.entries(manifest.types ?? {})) {
+      const id = /:(\d+)>$/.exec(emoji)?.[1];
+      if (id) TYPE_ICONS[type as keyof typeof TYPE_ICONS] = id;
+    }
+  } catch {
+    // sem o manifesto de emojis, as etiquetas de tipo continuam em texto
+  }
+}
 
 /** Um jeito de conseguir um Pokémon ou item no trecho jogável do bot (Pallet Town até Vermilion City). */
 export interface Source {
@@ -81,6 +95,7 @@ export async function loadCatalog(): Promise<Catalog> {
   const slugs = new Map(sprites.pokemon.map((entry) => [entry.dex, entry.slug]));
   const bag = JSON.parse(readFileSync(path.join(paths.generatedData, "bag-assets.json"), "utf8")) as BagManifestLite;
   const icons = bag.versionGroups["firered-leafgreen"]?.icons ?? {};
+  loadTypeIcons();
 
   const machineMove = new Map<string, string>();
   for (const machine of data.machines("firered-leafgreen")) machineMove.set(machine.item, machine.move);

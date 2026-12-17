@@ -97,6 +97,15 @@ test("tela do jogo: no Mart dá para ver preços, escolher a quantidade e vender
   const sellList = json(await buildScreen(session, { mart: { mode: "sell" } }));
   assert.match(sellList, /Potion ×3/);
   assert.match(sellList, /"custom_id":"jg:u1:sellq:potion:3"/);
+  // vender como no jogo: a mochila (com a caixa de dinheiro) e os bolsos num select
+  const sellScreen = await buildScreen(session, { mart: { mode: "sell" } });
+  assert.ok(sellScreen.files?.some((file) => /vender\.png/.test(String((file as { name?: string }).name ?? ""))), "a imagem é a mochila da venda");
+  assert.doesNotMatch(sellList, /sellpocket/, "um bolso só: sem o select de bolso");
+  await container.bag.add("u1", "poke-ball", 2);
+  const pockets = json(await buildScreen(session, { mart: { mode: "sell", pocket: "poke-balls" } }));
+  assert.match(pockets, /"custom_id":"jg:u1:sellpocket"/);
+  assert.match(pockets, /"custom_id":"jg:u1:sellq:poke-ball:2"/);
+  assert.doesNotMatch(pockets, /Potion ×3/);
   const selling = json(await buildScreen(session, { mart: { mode: "sell", item: "potion" } }));
   assert.match(selling, /"custom_id":"jg:u1:sellq:potion:3"/);
   assert.match(selling, /"label":"Comprar"/);
@@ -264,6 +273,9 @@ test("diálogo: nomes de Pokémon e itens em negrito com o emoji ao lado", async
   const parcel = { ...container, emojis: { pokemon: () => "", item: (name: string) => (name === "oaks-parcel" ? "<:oaks_parcel:3>" : "") } } as unknown as Container;
   assert.equal(highlightNames(parcel, "Ash recebeu o Oak's Parcel do atendente do Poké Mart."), "Ash recebeu o <:oaks_parcel:3> **Oak's Parcel** do atendente do Poké Mart.");
   assert.equal(highlightNames(parcel, "Ash entregou o Oak’s Parcel."), "Ash entregou o <:oaks_parcel:3> **Oak’s Parcel**.");
+  // as insígnias também (com o emoji do estojo)
+  const badges = { ...container, emojis: { pokemon: () => "", item: () => "", ui: (name: string, fallback = "") => (name === "badge_3" ? "<:badge_3:4>" : fallback) } } as unknown as Container;
+  assert.equal(highlightNames(badges, "Pois bem, pegue a Thunder Badge!"), "Pois bem, pegue a <:badge_3:4> **Thunder Badge**!");
 });
 
 test("diálogo: cada fala com o nome de quem fala, placas e avisos de item com estilo próprio", () => {

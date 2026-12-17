@@ -60,6 +60,9 @@ import { canHold } from "../items/heldItems.js";
 import { pokemonName } from "../pokemon/presentPokemon.js";
 import { monMention } from "../pokemon/monEmoji.js";
 import { kantoCount, nationalCount, pokedexFlags } from "../pokedex/dex.js";
+import { highlightNames } from "../presentation/highlightNames.js";
+
+export { highlightNames };
 
 export const PREFIX = "jg";
 
@@ -563,33 +566,6 @@ const INFO = /\b(recebeu|obteve|encontrou|guardou|retirou|entregou|ligou o PC|Ac
  * Os quadros viram blocos por quem fala: nome com emoji e a fala citada embaixo;
  * placas aparecem como placa e avisos de item em itálico.
  */
-const NAME_PATTERNS = new WeakMap<object, { regex: RegExp; emojis: Map<string, string> }>();
-
-function apostrophes(name: string): string {
-  return name.replace(/’/g, "'");
-}
-
-/** Nomes de Pokémon e itens nas falas ficam em negrito com o emoji ao lado ("<:potion:…> **Potion**"). */
-export function highlightNames(container: Container, line: string): string {
-  const data = container.gameData as Container["gameData"] | undefined;
-  if (!data?.allSpecies) return line;
-  let pattern = NAME_PATTERNS.get(container);
-  if (!pattern) {
-    const emojis = new Map<string, string>();
-    for (const species of data.allSpecies) emojis.set(apostrophes(species.displayName), container.emojis.pokemon(species.dex));
-    for (const item of data.allItems) if (!emojis.has(apostrophes(item.displayName))) emojis.set(apostrophes(item.displayName), container.emojis.item(item.name, ""));
-    const names = [...emojis.keys()].filter((name) => name.length > 2).sort((a, b) => b.length - a.length);
-    // os dados escrevem "Oak’s Parcel" e "King’s Rock" com o apóstrofo curvo; os textos do jogo, com o reto
-    const escaped = names.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/'/g, "['’]"));
-    pattern = { regex: new RegExp("(?<![\\p{L}\\p{N}*])(" + escaped.join("|") + ")(?![\\p{L}\\p{N}*])", "gu"), emojis };
-    NAME_PATTERNS.set(container, pattern);
-  }
-  const { regex, emojis } = pattern;
-  return line.replace(regex, (name) => {
-    const emoji = emojis.get(apostrophes(name));
-    return (emoji ? emoji + " " : "") + "**" + name + "**";
-  });
-}
 
 export function renderDialogue(container: Container, frames: SceneFrame[], names: { player: string; rival: string }): string {
   const blocks: { key: string; header: string | null; lines: string[]; style: "speech" | "sign" | "info" | "plain" }[] = [];
@@ -825,10 +801,46 @@ async function shopImage(session: Session, items: string[], wallet: number, sele
   return png ? attachment(png, "loja.png") : undefined;
 }
 
+/** O que se vende, como no jogo: os bolsos da mochila (sem os Itens-chave) e, no bolso, o que tem preço. */
+async function sellView(session: Session, mart: ScreenOptions["mart"]) {
+  const { container, userId } = session;
+  const bag = await container.bag.get(userId);
+  const sellable = (pocket: string) => depositItems(container, bag, pocket).filter((entry) => entry.item.price > 0);
+  const pockets = DEPOSIT_POCKETS.filter((pocket) => sellable(pocket).length);
+  const wanted = (mart?.item ? container.gameData.item(mart.item)?.pocket : undefined) ?? mart?.pocket;
+  const pocket = wanted && (pockets as string[]).includes(wanted) ? wanted : (pockets[0] ?? "items");
+  const entries = sellable(pocket);
+  // sem nada escolhido, o primeiro da página já vem escolhido (com os botões), como na mochila
+  const chosen = entries.find((entry) => entry.name === mart?.item) ?? entries[mart?.page ?? 0] ?? entries[0];
+  return { bag, pockets, pocket, entries, chosen };
+}
+
+/** SELL do Poké Mart (Task_HandleShopMenuSell): a mochila do jogo com a caixa de dinheiro e a descrição do item. */
+async function sellImage(session: Session, wallet: number, mart: ScreenOptions["mart"]) {
+  const { container } = session;
+  const { pocket, entries, chosen } = await sellView(session, mart);
+  const row = Math.max(0, entries.findIndex((entry) => entry === chosen));
+  const png = await renderBagScreen({
+    versionGroup: "firered-leafgreen",
+    gender: session.host.female ? "female" : "male",
+    pocket: pocket as "items" | "poke-balls" | "tm-hm" | "berries",
+    items: entries.map((entry) => ({ name: entry.name, displayName: entry.item.displayName, quantity: entry.quantity })),
+    cursor: row,
+    scroll: Math.max(0, row - 3),
+    money: wallet,
+    selected: false,
+    ...(chosen ? { description: container.text.itemDescription(chosen.item) ?? chosen.item.shortEffect ?? "" } : {}),
+  }).catch((error: unknown) => {
+    container.logger?.warn("Falha ao desenhar a mochila da venda", error);
+    return undefined;
+  });
+  return png ? attachment(png, "vender.png") : undefined;
+}
+
 export interface ScreenOptions {
   notice?: string;
   /** Tela da loja: item escolhido para comprar/vender. */
-  mart?: { mode: "buy" | "sell"; item?: string; /** Primeiro item da página do select (vender, quando passa de 25). */ page?: number };
+  mart?: { mode: "buy" | "sell"; item?: string; /** Primeiro item da página do select (vender, quando passa de 25). */ page?: number; /** Bolso da mochila na venda. */ pocket?: string };
   /** Tela do PC: caixa à mostra, painel da equipe aberto e o Pokémon escolhido. */
   pc?: PcView;
   /** Fly escolhido: a lista de cidades para onde voar. */
@@ -944,8 +956,9 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   if (pause?.kind === "nickname" && pause.hatched) return hatchScreen(session, header, pause.pokemonId);
   const trainer = (await container.trainers.find(userId)) ?? session.trainer;
   const buying = pause?.kind === "mart" && options.mart?.mode !== "sell";
+  const selling = pause?.kind === "mart" && options.mart?.mode === "sell";
   const idleRoutes = pause ? undefined : await visibleRoutes(session);
-  const image = buying ? await shopImage(session, pause.items, trainer.money, options.mart?.item) : pause?.kind === "party" ? await partyPickImage(session, options.party ?? 0, pause.purpose === "half") : pause?.kind === "tutor" ? (pause.pokemonId === undefined ? await tutorPartyImage(session, pause.move, options.party ?? 0) : await forgetMoveImage(session, pause.pokemonId, options.move ?? 0)) : pause?.kind === "forget-move" ? await forgetMoveImage(session, pause.pokemonId, options.move ?? 0) : pause?.kind === "pc" ? await pcScreenImage(session, options.pc ?? {}) : pause?.kind === "slots" ? await slotImage(session, pause) : await sceneImage(session, snapshot(session.host, ""), idleRoutes && routeLabels(idleRoutes), false, pause?.kind === "choice" ? choiceWindow(pause, options.choice) : undefined);
+  const image = buying ? await shopImage(session, pause.items, trainer.money, options.mart?.item) : selling ? await sellImage(session, trainer.money, options.mart) : pause?.kind === "party" ? await partyPickImage(session, options.party ?? 0, pause.purpose === "half") : pause?.kind === "tutor" ? (pause.pokemonId === undefined ? await tutorPartyImage(session, pause.move, options.party ?? 0) : await forgetMoveImage(session, pause.pokemonId, options.move ?? 0)) : pause?.kind === "forget-move" ? await forgetMoveImage(session, pause.pokemonId, options.move ?? 0) : pause?.kind === "pc" ? await pcScreenImage(session, options.pc ?? {}) : pause?.kind === "slots" ? await slotImage(session, pause) : await sceneImage(session, snapshot(session.host, ""), idleRoutes && routeLabels(idleRoutes), false, pause?.kind === "choice" ? choiceWindow(pause, options.choice) : undefined);
   card.addTextDisplayComponents(text(header));
   if (image) {
     card.addMediaGalleryComponents(gallery({ url: image.url, description: buying ? "Poké Mart" : pause?.kind === "party" || (pause?.kind === "tutor" && pause.pokemonId === undefined) ? "Equipe" : pause?.kind === "tutor" ? "Golpes" : pause?.kind === "forget-move" ? "Golpes" : pause?.kind === "pc" ? "PC" : pause?.kind === "slots" ? "Slot machine" : mapLabel(state.map) }));
@@ -1769,27 +1782,24 @@ async function martControls(session: Session, card: ContainerBuilder, items: str
   // o item no select (escolher só mostra o preço e a descrição), a quantidade nos botões, e Comprar/Vender e Sair embaixo
   const footer = (mode: "buy" | "sell") => [mode === "buy" ? button(userId, "Vender", ["sell"], ButtonStyle.Secondary, "💰") : button(userId, "Comprar", ["buy"], ButtonStyle.Secondary, "🛒"), button(userId, "Sair da loja", ["leave"])];
   if (mart?.mode === "sell") {
-    const bag = await container.bag.get(userId);
-    const sellable = Object.entries(bag)
-      .map(([name, quantity]) => ({ item: data.item(name)!, quantity }))
-      .filter((entry) => entry.item && entry.quantity > 0 && entry.item.price > 0 && entry.item.pocket !== "key-items");
-    // sem nada escolhido, o primeiro da página já vem escolhido (com os botões), como na mochila
-    const chosenName = mart.item && sellable.some((entry) => entry.item.name === mart.item) ? mart.item : (sellable[mart.page ?? 0] ?? sellable[0])?.item.name;
-    const item = chosenName ? data.item(chosenName) : undefined;
-    const have = chosenName ? (bag[chosenName] ?? 0) : 0;
+    // como no jogo: a mochila abre no bolso, o item no select mostra a descrição, e a quantidade nos botões
+    const { bag, pockets, pocket, entries, chosen } = await sellView(session, mart);
+    const item = chosen?.item;
+    const have = chosen ? (bag[chosen.name] ?? 0) : 0;
     card.addTextDisplayComponents(
-      text(item && have ? "Vender **" + item.displayName + "** (você tem " + have + ") por " + money(Math.floor(item.price / 2)) + " cada? Você tem " + money(wallet) + "." : "**Vender** · você tem " + money(wallet) + ". O Mart paga metade do preço."),
+      text(item && have ? "Vender **" + item.displayName + "** (você tem " + have + ")? Posso pagar " + money(Math.floor(item.price / 2)) + " cada. Você tem " + money(wallet) + "." : "**Vender** · você tem " + money(wallet) + ". O Mart paga metade do preço."),
     );
-    if (!sellable.length) {
+    if (!entries.length) {
       card.addTextDisplayComponents(text("-# Você não tem nada para vender."));
       card.addActionRowComponents(row(...footer("sell")));
       return;
     }
-    const options: PickOption[] = sellable.map(({ item: entry, quantity }) => ({ label: entry.displayName + " ×" + quantity, value: entry.name, description: money(Math.floor(entry.price / 2)) + " cada · " + describe(entry), emoji: emoji(entry.name) }));
-    const at = Math.max(0, sellable.findIndex((entry) => entry.item.name === chosenName));
+    if (pockets.length > 1) card.addActionRowComponents(row(selectMenu(customId(PREFIX, userId, "sellpocket"), "Bolso", pockets.map((name) => ({ label: DEPOSIT_POCKET_LABELS[name] ?? name, value: name })), pocket)));
+    const options: PickOption[] = entries.map(({ item: entry, quantity }) => ({ label: entry.displayName + " ×" + quantity, value: entry.name, description: money(Math.floor(entry.price / 2)) + " cada · " + describe(entry), emoji: emoji(entry.name) }));
+    const at = Math.max(0, entries.findIndex((entry) => entry === chosen));
     const picked = pagedSelect(customId(PREFIX, userId, "sellsel"), "O que vender?", options, at);
     card.addActionRowComponents(row(picked.menu));
-    const pages = pageButtons(picked, (start, label) => customId(PREFIX, userId, "mpage", "sell", start, label));
+    const pages = pageButtons(picked, (start, label) => customId(PREFIX, userId, "mpage", "sell", start, label, pocket));
     if (item && have) {
       const amounts = [1, 5, 10].filter((amount) => amount < have);
       card.addActionRowComponents(
