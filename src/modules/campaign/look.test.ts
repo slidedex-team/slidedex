@@ -5,10 +5,10 @@ import { test } from "node:test";
 import { paths } from "../../shared/paths.js";
 import { applyLook, decodeLook, DEFAULT_LOOK, encodeLook, lookCode, LOOK_HATS, lookMask, LOOK_PARTS, LOOK_SHEETS, LOOK_STYLES, STYLE_NECK, SWATCHES, type Look, type LookSheet } from "./look.js";
 import { styleMask } from "./lookStyles.js";
-import { image, sprite } from "./render.js";
+import { composeOverworld, image, sprite } from "./render.js";
 import { trainerBackSheet } from "../battle-render/assets.js";
 import { loadDefaultBattleAssets } from "../battle-render/scene.js";
-import { loadWorld } from "./world.js";
+import { cellAt, cellBehavior, loadWorld } from "./world.js";
 
 const hasAssets = existsSync(path.join(paths.assets, "overworld"));
 
@@ -322,3 +322,57 @@ test("Visual: as fotos do jogador na batalha (de costas, com o arremesso), no ca
   assert.deepEqual((await assets.image(brock + "@600000")).data, (await assets.image(brock)).data);
 });
 
+
+test("Visual: na foto de frente todo chapéu e cabelo fecha com contorno, sem buraco nem pixel solto", { skip: !hasAssets && "sem assets" }, async () => {
+  const code = (look: Partial<Look>) => encodeLook({ ...DEFAULT_LOOK, ...look });
+  const hatOf = (name: string) => LOOK_HATS.findIndex((hat) => hat.name === name);
+  const styleOf = (name: string) => LOOK_STYLES.findIndex((entry) => entry.name === name);
+  const color = (picture: Awaited<ReturnType<typeof image>>, x: number, y: number) => {
+    const i = (y * 64 + x) * 4;
+    return picture.data[i + 3] ? [picture.data[i], picture.data[i + 1], picture.data[i + 2]].join(",") : "";
+  };
+  const front = (who: "red" | "leaf", look: Partial<Look>) => image("assets/battle/firered-leafgreen/trainers/front/" + who + ".png@" + code(look));
+  // o boné do Fisherman vem com o contorno marrom da foto dele em volta da parte laranja
+  const fisher = await front("red", { cap: hatOf("Fisherman") });
+  assert.equal(color(fisher, 37, 10), "106,74,74", "o contorno do lado direito do boné do Fisherman");
+  assert.equal(color(fisher, 22, 15), "98,98,131", "a ponta esquerda da aba do Fisherman");
+  // a aba do Hiker passa da cabeça: sem cabelo embaixo, fecha com o contorno do chapéu
+  const hiker = await front("red", { cap: hatOf("Hiker"), head: styleOf("Blue") });
+  for (const x of [21, 22]) assert.equal(color(hiker, x, 16), "0,0,24", "embaixo da aba do Hiker em " + x);
+  // e nenhum chapéu, com cabelo do jogador ou de outro, deixa buraco cercado ou pixel solto em volta da cabeça
+  for (const who of ["red", "leaf"] as const) {
+    const raw = await image("assets/battle/firered-leafgreen/trainers/front/" + who + ".png");
+    for (let cap = 0; cap < LOOK_HATS.length; cap++)
+      for (const head of [0, styleOf("Blue"), styleOf("Beauty"), styleOf("Leaf")]) {
+        const picture = await front(who, { cap, head, hair: 6 });
+        const on = (target: typeof picture, x: number, y: number) => x >= 0 && y >= 0 && x < 64 && y < 64 && target.data[(y * 64 + x) * 4 + 3]! > 0;
+        const sides = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
+        for (let y = 0; y < 40; y++)
+          for (let x = 0; x < 64; x++) {
+            const around = sides.filter(([dx, dy]) => on(picture, x + dx, y + dy)).length;
+            const where = who + " cap " + cap + " head " + head + " em " + x + "," + y;
+            if (on(picture, x, y)) assert.ok(around > 0, "pixel solto: " + where);
+            else if (around === 4) assert.ok(!on(raw, x, y) && sides.every(([dx, dy]) => on(raw, x + dx, y + dy)), "buraco: " + where);
+          }
+      }
+  }
+});
+
+test("Mapa: no mato alto a folhagem cobre as pernas de quem está parado nele, como no FireRed", { skip: !hasAssets && "sem assets" }, async () => {
+  const world = loadWorld();
+  const map = world.maps.MAP_ROUTE1!;
+  const grass = world.behaviors.MB_TALL_GRASS;
+  assert.equal(cellBehavior(cellAt(map, 12, 7)!), grass);
+  assert.notEqual(cellBehavior(cellAt(map, 12, 5)!), grass);
+  const feet = async (x: number, y: number, hidePlayer: boolean) => {
+    const camera = { originX: x * 16 - 112, originY: y * 16 - 72, viewW: 240, viewH: 160 };
+    const canvas = await composeOverworld(world, { map: "MAP_ROUTE1", player: { x, y, facing: "down", elevation: 3 } as never, objects: [] }, camera, { female: false, hidePlayer });
+    const rows = (from: number, to: number) => [...Array(to - from).keys()].flatMap((k) => [...canvas.data.subarray(((88 - 16 + from + k) * 240 + 112) * 4, ((88 - 16 + from + k) * 240 + 128) * 4)]);
+    return { legs: rows(13, 15), body: rows(4, 9) };
+  };
+  const [inGrass, emptyGrass, onPath, emptyPath] = await Promise.all([feet(12, 7, false), feet(12, 7, true), feet(12, 5, false), feet(12, 5, true)]);
+  const leaves = await image(world.graphics.TALL_GRASS!.file);
+  assert.deepEqual(inGrass.legs, [...leaves.data.subarray(13 * 16 * 4, 15 * 16 * 4)], "as pernas ficam atrás da folhagem (o quadro parado do mato alto)");
+  assert.notDeepEqual(inGrass.body, emptyGrass.body, "o corpo aparece acima do mato");
+  assert.notDeepEqual(onPath.legs, emptyPath.legs, "fora do mato, as pernas aparecem");
+});

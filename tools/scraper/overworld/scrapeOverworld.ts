@@ -558,6 +558,21 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
     graphicsManifest[key] = { file: await writer.write("objects/" + key.toLowerCase() + ".png", rgba), width: 32, height: 32, frames: Math.max(1, Math.round(image.width / 32) * Math.round(image.height / 32)) };
   }
 
+  // o mato alto (gFieldEffectObjectPic_TallGrass, 16x16, 5 quadros, paleta general_1): a folhagem que cobre as pernas de
+  // quem está parado num bloco de mato alto
+  {
+    const image = decodeIndexedPng(await source.readBinary("graphics/field_effects/pics/tall_grass.png"));
+    const colors = parseJascPalette(await source.read("graphics/field_effects/palettes/general_1.pal"))[0]!;
+    const rgba: RgbaImage = { width: image.width, height: image.height, data: new Uint8Array(image.width * image.height * 4) };
+    for (let i = 0; i < image.indices.length; i++) {
+      const index = image.indices[i]! & 0xf;
+      if (index === 0) continue;
+      const color = colors[index]!;
+      rgba.data.set([color[0], color[1], color[2], 255], i * 4);
+    }
+    graphicsManifest.TALL_GRASS = { file: await writer.write("objects/tall_grass.png", rgba), width: 16, height: 16, frames: Math.max(1, Math.round(image.width / 16) * Math.round(image.height / 16)) };
+  }
+
   // OpenMuseumFossilPic: os fósseis do Museu de Pewter (64x64, a paleta vem no próprio PNG)
   for (const fossil of ["kabutops", "aerodactyl"]) {
     const image = decodeIndexedPng(await source.readBinary("graphics/script_menu/" + fossil + "_fossil.png"));

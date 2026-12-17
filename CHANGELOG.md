@@ -34,6 +34,14 @@ Da tarde de 16/12 até a tarde de 17/12 (a partir do commit ec6af169).
   - De Bicycle e surfando, o cabelo comprido que passava da beira do quadro ou abaixo do pescoço (Crush Girl, Lass, Beauty, Lorelei) fecha com contorno, e não sobra pixel solto nem furo da cabeça de antes.
   - Sem chapéu, o alto da cabeça de costas não passa mais do tamanho da cabeça do jogador (antes sobrava um pixel de contorno no ombro).
   - As bordas claras que continuam sem contorno são as do próprio jogo: o quepe branco do Sailor, do Capitão e do Chef, o chapéu de palha do Hiker e do Gentleman e o cabelo branco do Prof. Oak e da Channeler já são assim no FireRed.
+- Foto de frente (cartão de treinador, ranking e Hall of Fame), conferida em todos os chapéus e cabelos do Red e da Leaf contra as fotos do FireRed:
+  - O boné do Fisherman voltou a ter o contorno marrom em volta da parte laranja e a ponta esquerda da aba.
+  - A aba que passa da cabeça (o chapéu do Hiker com um cabelo curto) fecha por baixo com o contorno do chapéu, em vez de ficar aberta.
+  - O cabelo comprido (o da Beauty, usado pela Leaf e pelos outros cabelos compridos) traz o contorno de cima da mecha, e a mecha cortada pela silhueta do cabelo novo fecha com contorno.
+  - Os vãos de um pixel entre o cabelo e a aba (a Leaf com o boné do Red, o do Youngster ou o do Swimmer) e ao lado do quepe do Sailor fecham com contorno, sem cabelo aberto por cima.
+  - O que continua claro na beira segue o desenho do jogo: o contorno cinza do gorro do Chef (como o do quepe do Sailor), a aba de palha do Gentleman e o tom escuro do cabelo grisalho do Capitão, que é o mesmo da Beauty no FireRed.
+- Boneco do mapa no **mato alto**: como no FireRed, a folhagem cobre as pernas de quem está parado no mato (o jogador e as pessoas do mapa), nas telas do mapa no `.jogar`. Antes o boneco aparecia inteiro por cima da grama.
+- A Arvorezinha do Cut e a pedra rachada do Rock Smash não giram mais no mapa: os outros quadros delas são a animação de cortar e de quebrar, e não um lado.
 
 ### 🧭 Viagem
 - **Viajar a pé** até lugares já visitados, em segundo plano, com paradas, menção no canal, Repel e Cancelar.

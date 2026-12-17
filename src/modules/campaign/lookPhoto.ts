@@ -92,7 +92,7 @@ const PHOTO_HATS: Record<string, PhotoHat> = {
     recolor: { 0x7b7b94: 0x7b6ade, 0x52526a: 0x5241ac, 0x39394a: 0x20184a },
     add: [[26, 9, 0xf6d55a], [27, 9, 0xc59c31], [26, 10, 0xc59c31], [27, 10, 0x8b7318]],
   },
-  FISHER: { pic: "fisherman", box: [3, 14, 29, 48], seed: [36, 7], fabric: [0xeeeeff, 0xcdcdde, 0xa4a4bd], keep: [0xf67b31, 0xbd6a31], outline: [0x000018, 0x626283], center: 37 },
+  FISHER: { pic: "fisherman", box: [3, 14, 26, 48], seed: [36, 7], fabric: [0xeeeeff, 0xcdcdde, 0xa4a4bd], keep: [0xf67b31, 0xbd6a31], outline: [0x000018, 0x626283, 0x6a4a4a], center: 37 },
 };
 
 /**
@@ -109,7 +109,7 @@ interface PhotoHair extends PhotoHat {
 const PHOTO_HAIR: Record<string, PhotoHair> = {
   BLUE: { pic: "rival-early", box: [5, 20, 22, 46], seed: [30, 12], fabric: [0xdea44a, 0xc57b08], keep: [], outline: [0x6a4a4a, 0x000000], center: 32, eye: 18 },
   COOLTRAINER_M: { pic: "cool-trainer-m", box: [2, 18, 18, 38], seed: [24, 6], fabric: [0xcda4ff, 0x9c73cd, 0x734aa4], keep: [], outline: [0x000000], center: 30, eye: 12 },
-  BEAUTY: { pic: "beauty", box: [1, 30, 21, 47], seed: [34, 5], fabric: [0xe6de94, 0xc5b462, 0x8b7b39], keep: [], outline: [0x000000], center: 32, eye: 13 },
+  BEAUTY: { pic: "beauty", box: [1, 30, 21, 47], seed: [34, 5], fabric: [0xe6de94, 0xc5b462, 0x8b7b39], keep: [], outline: [0x000000, 0x6a4a4a], center: 32, eye: 13 },
   ROCKER: { pic: "rocker", box: [6, 18, 22, 42], seed: [28, 10], fabric: [0x7ba4bd, 0x527b94, 0x41525a], keep: [], outline: [0x000000], center: 31, eye: 18 },
   // a faixa do Black Belt fica branca, como no boneco do mapa (na foto ela é vermelha)
   BLACK_BELT: {
@@ -162,14 +162,15 @@ const colorAt = (image: RgbaImage, x: number, y: number) => {
 const brightness = (color: number) => ((color >> 16) & 0xff) + ((color >> 8) & 0xff) + (color & 0xff);
 
 type HatPixel = { x: number; y: number; color: number; tone?: number };
-const extracted = new Map<string, { pixels: HatPixel[]; bottom: number } | null>();
+type Extracted = { pixels: HatPixel[]; bottom: number; under?: [number, number][] };
+const extracted = new Map<string, Extracted | null>();
 
 /** Os pixels do chapéu numa foto: as cores dele ligadas ao seed dentro da caixa, mais o contorno encostado nelas. */
-function extractHat(key: string): { pixels: HatPixel[]; bottom: number } | undefined {
+function extractHat(key: string): Extracted | undefined {
   if (!extracted.has(key)) {
     const hat = key.startsWith("hair:") ? PHOTO_HAIR[key.slice(5)] : PHOTO_HATS[key];
     const image = hat ? picture(hat.pic) : undefined;
-    let result: { pixels: HatPixel[]; bottom: number } | null = null;
+    let result: Extracted | null = null;
     if (hat?.drawn) {
       const tone: Record<string, number> = { W: 0, L: 1, S: 2 };
       const pixels = hat.drawn.flatMap((row, y) =>
@@ -218,13 +219,22 @@ function extractHat(key: string): { pixels: HatPixel[]; bottom: number } | undef
       const tones = new Map(hat.fabric.map((color, index) => [color, hat.tones?.[index] ?? (hat.fabric.length === 1 ? 1 : Math.round((index * 2) / (hat.fabric.length - 1)))]));
       for (const pixel of found) if (tones.has(pixel.color)) pixel.tone = tones.get(pixel.color);
       const bottom = Math.max(...found.filter((pixel) => body.has(pixel.color)).map((pixel) => pixel.y));
+      // onde o tecido encostava em outra coisa da foto (o cabelo debaixo da aba), sem contorno: se ali ficar vazio, entra contorno
+      const taken = new Set(found.map((pixel) => pixel.x + "," + pixel.y));
+      const under = hat.mirror === undefined && !hat.stretch
+        ? found.filter((pixel) => body.has(pixel.color)).flatMap((pixel) =>
+            ([[1, 0], [-1, 0], [0, 1], [0, -1]] as const)
+              .map(([dx, dy]) => [pixel.x + dx, pixel.y + dy] as [number, number])
+              .filter(([x, y]) => !taken.has(x + "," + y) && x >= 0 && y >= 0 && x < image.width && y < 64 && image.data[(y * image.width + x) * 4 + 3]! > 0),
+          )
+        : [];
       for (const pixel of found) pixel.color = hat.recolor?.[pixel.color] ?? pixel.color;
       for (const [x, y, color] of hat.add ?? []) {
         const at = found.findIndex((pixel) => pixel.x === x && pixel.y === y);
         if (at >= 0) found.splice(at, 1);
         found.push({ x, y, color });
       }
-      result = { pixels: found, bottom };
+      result = { pixels: found, bottom, under };
     }
     extracted.set(key, result);
   }
@@ -392,12 +402,24 @@ function dressPhotoHead(image: RgbaImage, sheet: LookSheet, look: Look, hatRamp:
   }
   // sem chapéu, o cabelo novo é a silhueta da cabeça: o que sobrou da foto (o chapéu ou o cabelo de antes) fora dele,
   // linha por linha, sai
-  if (hair && !newHat && !keepOwnHat)
+  if (hair && !newHat && !keepOwnHat) {
+    const cut: [number, number][] = [];
     for (let y = 0; y < player.eye - 1; y++) {
       const xs = [...Array(image.width).keys()].filter((x) => covered.has(x + "," + y));
       const [from, to] = xs.length ? [Math.min(...xs), Math.max(...xs)] : [player.center, player.center - 1];
-      for (let x = player.center - 14; x <= player.center + 14; x++) if ((x < from || x > to) && alpha(x, y)) data[at(x, y) + 3] = 0;
+      for (let x = player.center - 14; x <= player.center + 14; x++)
+        if ((x < from || x > to) && alpha(x, y)) {
+          data[at(x, y) + 3] = 0;
+          cut.push([x, y]);
+        }
     }
+    // o que ficou embaixo do corte (a mecha da foto) fecha por cima com contorno
+    for (const [x, y] of cut)
+      if (!alpha(x, y) && alpha(x, y + 1) && brightness(colorAt({ width: image.width, height: 64, data }, x, y + 1)) >= 90) {
+        put(x, y, 0x000000);
+        drawnOutline.add(x + "," + y);
+      }
+  }
   if (hair) {
     // o cabelo novo sempre fecha com contorno preto onde encosta no fundo (algumas fotos usam um tom do cabelo na beira)
     const rim: string[] = [];
@@ -414,6 +436,15 @@ function dressPhotoHead(image: RgbaImage, sheet: LookSheet, look: Look, hatRamp:
       covered.add(key);
     }
   }
+  // a aba que na foto do treinador ficava sobre o cabelo dele e aqui ficou na beira fecha com o contorno do chapéu
+  if (next && newHat)
+    for (const [ux, uy] of next.under ?? []) {
+      const x = ux + dx, y = uy + dy;
+      if (alpha(x, y) || x < 0 || y < 0 || x >= image.width) continue;
+      const hat = PHOTO_HATS[newHat]!;
+      put(x, y, hat.recolor?.[hat.outline[0]!] ?? hat.outline[0]!);
+      hatCovered.add(x + "," + y);
+    }
   // acabamento em volta do chapéu: os buracos de um pixel no cabelo viram cabelo, e o contorno que ficou por dentro
   // (cercado dos 4 lados) também
   const hairFill = (hairRamp ?? player.hair)[1]!;
@@ -423,7 +454,12 @@ function dressPhotoHead(image: RgbaImage, sheet: LookSheet, look: Look, hatRamp:
         const key = x + "," + y;
         if (hatCovered.has(key)) continue;
         if (!alpha(x, y) && alpha(x - 1, y) && alpha(x + 1, y) && alpha(x, y + 1) && (ownHat.has(key) || covered.has(key))) {
-          put(x, y, hairFill);
+          // aberto por cima, é a beira da cabeça: fecha com contorno
+          if (alpha(x, y - 1)) put(x, y, hairFill);
+          else {
+            put(x, y, 0x000000);
+            drawnOutline.add(key);
+          }
           continue;
         }
         if (drawnOutline.has(key) && [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([ox, oy]) => alpha(x + ox!, y + oy!))) {
@@ -449,6 +485,11 @@ function dressPhotoHead(image: RgbaImage, sheet: LookSheet, look: Look, hatRamp:
     for (let x = 1; x < image.width - 1; x++) {
       if (alpha(x, y) || image.data[at(x, y) + 3]) continue;
       const around = ([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).map(([ox, oy]) => (alpha(x + ox, y + oy) ? colorAt({ width: image.width, height: 64, data }, x + ox, y + oy) : -1));
+      // um vão de um pixel aberto só por cima (entre o cabelo e a aba) fecha com contorno
+      if (around.indexOf(-1) === 3 && around.lastIndexOf(-1) === 3) {
+        put(x, y, 0x000000);
+        continue;
+      }
       if (around.includes(-1)) continue;
       const tally = new Map<number, number>();
       for (const color of around) tally.set(color, (tally.get(color) ?? 0) + 1);

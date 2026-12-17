@@ -11,7 +11,7 @@ import { applyLook, decodeLook, encodeLook, LOOK_HATS, lookMask, lookTarget, ove
 import { dressPicture } from "./lookPhoto.js";
 import { DOME, DOME_FEMALE, dressBody, dressHead, LONG_HAIR, playerNeck, styleRamps, transplantHead, type StyleSource } from "./lookStyles.js";
 import type { Facing, SceneFrame } from "./state.js";
-import type { World, WorldMap } from "./world.js";
+import { cellBehavior, liveCell, type World, type WorldMap } from "./world.js";
 
 /** Tela do GBA: 15 × 10 blocos de 16 px. */
 const SCREEN_W = 240;
@@ -67,6 +67,8 @@ export function image(file: string): Promise<RgbaImage> {
  * Quadro do sprite: 0 = de frente, 1 = de costas, 2 = de lado (a direita é o lado espelhado). Com 9 quadros, os passos
  * 1 e 2 da caminhada ficam depois: 3-4 de frente, 5-6 de costas, 7-8 de lado.
  */
+const STILL = new Set(["OBJ_EVENT_GFX_CUT_TREE", "OBJ_EVENT_GFX_ROCK_SMASH_ROCK"]);
+
 function frameFor(facing: Facing, frames: number, step: 0 | 1 | 2 = 0): { index: number; flip: boolean } {
   if (frames < 3) return { index: 0, flip: false };
   const base = facing === "up" ? 1 : facing === "left" || facing === "right" ? 2 : 0;
@@ -79,7 +81,8 @@ export async function sprite(world: World, gfx: string, facing: Facing, step: 0 
   const info = world.graphics[name];
   if (!info) return undefined;
   const sheet = await image(info.file);
-  const { index, flip } = frameFor(facing, info.frames, step);
+  // a Arvorezinha e a pedra rachada não viram: os outros quadros são a animação do Cut e do Rock Smash
+  const { index, flip } = STILL.has(name) ? { index: 0, flip: false } : frameFor(facing, info.frames, step);
   let frame = createImage(info.width, info.height);
   blit(frame, sheet, 0, 0, { sx: index * info.width, sy: 0, width: info.width, height: info.height });
   const look = code ? decodeLook(code) : undefined;
@@ -470,6 +473,7 @@ export async function composeOverworld(world: World, scene: Omit<SceneFrame, "te
     ...scene.objects.map((object) => ({ gfx: object.gfx, x: object.x, y: object.y, facing: object.facing, player: false })),
     ...(options.hidePlayer ? [] : [{ gfx: (world.graphics[playerGfx] ? playerGfx : "OBJ_EVENT_GFX_" + who + "_NORMAL") + (options.look ? "@" + options.look : ""), x: scene.player.x, y: scene.player.y, facing: scene.player.facing, player: true }]),
   ].sort((a, b) => a.y - b.y);
+  const grass = world.graphics.TALL_GRASS ? await image(world.graphics.TALL_GRASS.file) : undefined;
   for (const actor of actors) {
     // surfando: a prancha azul embaixo (sSurfBlobAnim: 0 de frente, 2 de costas, 4 de lado) e o jogador sentado nela
     const surfing = actor.player && scene.avatar === "surf";
@@ -483,6 +487,9 @@ export async function composeOverworld(world: World, scene: Omit<SceneFrame, "te
     const x = actor.x * 16 + (picture.width > 16 && !actor.player ? 0 : 8 - picture.width / 2) - originX;
     const y = actor.y * 16 + 16 - picture.height - originY - (surfing ? 4 : 0);
     blit(canvas, picture, x, y);
+    // no mato alto, a folhagem (FLDEFF_TALL_GRASS parado: o quadro 0) cobre as pernas
+    const cell = liveCell(map, scene.tiles, actor.x, actor.y);
+    if (!surfing && grass && cell !== undefined && cellBehavior(cell) === world.behaviors.MB_TALL_GRASS) blit(canvas, grass, actor.x * 16 - originX, actor.y * 16 - originY, { sx: 0, sy: 0, width: 16, height: 16 });
   }
   for (const layer of layers) blit(canvas, layer.map === map ? own.above : await image(layer.map.above), layer.dx * 16 - originX, layer.dy * 16 - originY);
   for (const tile of outside) blit(canvas, borderAbove, tile.x, tile.y, { sx: tile.sx, sy: tile.sy, width: 16, height: 16 });
