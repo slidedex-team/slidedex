@@ -90,7 +90,7 @@ function lookRenderVersion(): string {
   const here = path.dirname(fileURLToPath(import.meta.url));
   const files = [
     ...readdirSync(lookDir).sort().map((name) => path.join(lookDir, name)),
-    ...["look", "lookStyles", "render"].map((name) => path.join(here, "../modules/campaign", name + path.extname(fileURLToPath(import.meta.url)))),
+    ...["look", "lookStyles", "lookPhoto", "lookBack", "render"].map((name) => path.join(here, "../modules/campaign", name + path.extname(fileURLToPath(import.meta.url)))),
   ];
   for (const file of files) {
     try {

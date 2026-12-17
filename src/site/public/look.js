@@ -14,8 +14,23 @@
     node.alt = value;
     return node;
   };
+  const STYLES = ["head", "body", "cap"];
+  const version = () => (document.body.dataset.look ? "?v=" + document.body.dataset.look : "");
+  /** O boneco do mapa com um visual (de frente, a não ser que diga outro lado). */
+  const spriteUrl = (values, side) => {
+    const current = values.map((value) => value.toString(36)).join("");
+    return "/img/personagem/" + (info.menina ? "green" : "red") + "-" + (side || "down") + (/^0+$/.test(current) ? "" : "-" + current) + ".png" + version();
+  };
+  /** A miniatura de uma opção: o boneco com ela (o cabelo sem chapéu por cima, o chapéu e a roupa como ficam). */
+  const thumbLook = (index, value) => {
+    const values = [...look];
+    values[index] = value;
+    if (info.partes[index].id === "head") values[info.partes.findIndex((part) => part.id === "cap")] = 1;
+    return values;
+  };
   let info = null;
   let look = [];
+  let gallery = null;
   let saved = "";
   let row = 0;
   let facing = 0;
@@ -25,14 +40,16 @@
   function say(message, link) {
     const lines = [];
     let line = "";
+    // a fonte do jogo tem uns 12 px por letra: a linha cabe na caixa (34 letras no computador, menos no celular)
+    const width = Math.min(34, Math.max(16, Math.floor((msg.clientWidth - 24) / 12)));
     for (const word of message.split(" ")) {
-      if ((line + " " + word).trim().length > 34 && line) {
+      if ((line + " " + word).trim().length > width && line) {
         lines.push(line);
         line = word;
       } else line = (line + " " + word).trim();
     }
     if (line) lines.push(line);
-    msg.replaceChildren(...lines.slice(0, 3).map((entry) => {
+    msg.replaceChildren(...lines.slice(0, width < 34 ? 5 : 3).map((entry) => {
       const div = document.createElement("div");
       div.append(img(entry));
       return div;
@@ -50,22 +67,29 @@
   const code = () => look.map((value) => value.toString(36)).join("");
 
   function draw() {
-    const who = info.menina ? "green" : "red";
     const current = code();
     const suffix = /^0+$/.test(current) ? "" : "-" + current;
-    const version = (document.body.dataset.look ? "?v=" + document.body.dataset.look : "");
-    sprite.src = "/img/personagem/" + who + "-" + FACINGS[facing] + suffix + ".png" + version;
+    sprite.src = spriteUrl(look, FACINGS[facing]);
     const person = info.menina ? "leaf" : "red";
-    document.getElementById("look-photo").src = "/img/foto/" + person + "-frente" + suffix + ".png" + version;
-    document.getElementById("look-back").src = "/img/foto/" + person + "-costas" + suffix + ".png" + version;
+    document.getElementById("look-photo").src = "/img/foto/" + person + "-frente" + suffix + ".png" + version();
+    document.getElementById("look-back").src = "/img/foto/" + person + "-costas" + suffix + ".png" + version();
+    if (gallery) {
+      gallery.querySelectorAll(".look-cell").forEach((cell, value) => cell.setAttribute("aria-checked", value === look[gallery.part] ? "true" : "false"));
+      if (STYLES.includes(info.partes[gallery.part].id)) gallery.querySelectorAll(".look-cell .thumb").forEach((thumb, value) => (thumb.style.backgroundImage = "url(" + spriteUrl(thumbLook(gallery.part, value)) + ")"));
+      document.getElementById("look-save").disabled = current === saved;
+      return;
+    }
     partsBox.querySelectorAll(".look-row").forEach((node, index) => {
       const part = info.partes[index];
       const swatch = part.cores[look[index]];
       node.classList.toggle("on", index === row);
       node.setAttribute("aria-selected", index === row ? "true" : "false");
       const chip = node.querySelector(".swatch");
-      chip.querySelectorAll("i").forEach((cell, tone) => (cell.style.background = swatch.tons ? swatch.tons[tone] : ""));
-      chip.classList.toggle("orig", !swatch.tons);
+      if (STYLES.includes(part.id)) chip.style.backgroundImage = "url(" + spriteUrl(thumbLook(index, look[index])) + ")";
+      else {
+        chip.querySelectorAll("i").forEach((cell, tone) => (cell.style.background = swatch.tons ? swatch.tons[tone] : ""));
+        chip.classList.toggle("orig", !swatch.tons);
+      }
       const name = node.querySelector(".cname");
       name.replaceChildren(img(swatch.nome.toUpperCase()));
       node.setAttribute("aria-label", part.nome + ": " + swatch.nome);
@@ -78,7 +102,7 @@
     look[index] = (look[index] + step + size) % size;
     row = index;
     draw();
-    if (["head", "body", "cap"].includes(info.partes[index].id)) say("Cabelo e chapéu vão no boneco do mapa e do .jogar (a pé, de Bicycle e surfando); a roupa, no boneco a pé. Nas fotos ficam só as cores.");
+    hint(index);
   }
 
   function build() {
@@ -101,11 +125,18 @@
         next.className = "gba-arrow";
         next.setAttribute("aria-label", part.nome + ": próxima cor");
         next.addEventListener("click", () => change(index, 1));
-        const chip = document.createElement("span");
-        chip.className = "swatch";
-        chip.append(document.createElement("i"), document.createElement("i"), document.createElement("i"));
-        const name = document.createElement("span");
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "swatch" + (STYLES.includes(part.id) ? " thumb " + part.id : "");
+        chip.setAttribute("aria-label", part.nome + ": ver todas as opções");
+        chip.title = "Ver todas as opções";
+        if (!STYLES.includes(part.id)) chip.append(document.createElement("i"), document.createElement("i"), document.createElement("i"));
+        chip.addEventListener("click", () => open(index));
+        const name = document.createElement("button");
+        name.type = "button";
         name.className = "cname";
+        name.title = "Ver todas as opções";
+        name.addEventListener("click", () => open(index));
         const pick = document.createElement("span");
         pick.className = "pick";
         pick.append(prev, chip, name, next);
@@ -118,6 +149,81 @@
         return node;
       }),
     );
+  }
+
+  /** O guarda-roupa de uma parte: todas as opções lado a lado (o boneco com cada estilo, ou os 3 tons de cada cor). */
+  function open(index) {
+    row = index;
+    const part = info.partes[index];
+    const style = STYLES.includes(part.id);
+    const box = document.createElement("div");
+    box.className = "look-gallery";
+    box.part = index;
+    const opened = Date.now();
+    const head = document.createElement("div");
+    head.className = "look-ghead";
+    const title = document.createElement("span");
+    title.className = "gtitle";
+    const back = document.createElement("button");
+    back.type = "button";
+    back.className = "gba-btn";
+    back.append(img("VOLTAR"));
+    back.addEventListener("click", close);
+    head.append(title, back);
+    const grid = document.createElement("div");
+    grid.className = "look-cells " + (style ? part.id : "colors");
+    grid.setAttribute("role", "radiogroup");
+    grid.setAttribute("aria-label", part.nome);
+    const caption = (value) => title.replaceChildren(img((part.nome + ": " + part.cores[value].nome).toUpperCase()));
+    part.cores.forEach((option, value) => {
+      const cell = document.createElement("button");
+      cell.type = "button";
+      cell.className = "look-cell";
+      cell.setAttribute("role", "radio");
+      cell.setAttribute("aria-label", option.nome);
+      cell.title = option.nome;
+      const face = document.createElement("span");
+      if (style) face.className = "thumb " + part.id;
+      else {
+        face.className = "swatch big" + (option.tons ? "" : " orig");
+        for (let tone = 0; tone < 3; tone++) {
+          const stripe = document.createElement("i");
+          if (option.tons) stripe.style.background = option.tons[tone];
+          face.append(stripe);
+        }
+      }
+      cell.append(face);
+      cell.addEventListener("click", () => {
+        // o mesmo clique que abriu o guarda-roupa não escolhe nada
+        if (Date.now() - opened < 350) return;
+        look[index] = value;
+        caption(value);
+        draw();
+        hint(index);
+      });
+      cell.addEventListener("mouseenter", () => caption(value));
+      cell.addEventListener("focus", () => caption(value));
+      cell.addEventListener("mouseleave", () => caption(look[index]));
+      grid.append(cell);
+    });
+    box.append(head, grid);
+    gallery = box;
+    partsBox.replaceChildren(box);
+    caption(look[index]);
+    draw();
+    grid.children[look[index]]?.focus({ preventScroll: false });
+  }
+
+  function close() {
+    if (!gallery) return;
+    gallery = null;
+    build();
+    draw();
+    partsBox.querySelectorAll(".look-row")[row]?.querySelector(".cname")?.focus();
+  }
+
+  function hint(index) {
+    if (STYLES.includes(info.partes[index].id)) say("Cabelo e chapéu vão no boneco do mapa e na foto de frente; na de costas, o chapéu muda de forma e o cabelo, de cor. A roupa vai no boneco a pé; nas fotos e de Bicycle, só as cores dela.");
   }
 
   async function poll(id) {
@@ -164,15 +270,36 @@
   });
   document.getElementById("look-save").addEventListener("click", save);
   document.getElementById("look-random").addEventListener("click", () => {
+    if (gallery) close();
     look = info.partes.map((part) => Math.floor(Math.random() * part.cores.length));
     draw();
   });
   document.getElementById("look-reset").addEventListener("click", () => {
+    if (gallery) close();
     look = info.partes.map(() => 0);
     draw();
   });
   root.addEventListener("keydown", (event) => {
     if (!info || event.target.closest("input, textarea")) return;
+    if (gallery) {
+      const cells = [...gallery.querySelectorAll(".look-cell")];
+      const at = cells.indexOf(document.activeElement);
+      const columns = Math.max(1, Math.round(gallery.querySelector(".look-cells").clientWidth / (cells[0].offsetWidth + 6)));
+      const move = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -columns, ArrowDown: columns }[event.key];
+      if (event.key === "Escape" || event.key === "Backspace") {
+        event.preventDefault();
+        close();
+      } else if (move && at >= 0) {
+        event.preventDefault();
+        cells[Math.min(cells.length - 1, Math.max(0, at + move))].focus();
+      }
+      return;
+    }
+    if (event.key === " " && !event.target.closest("button, a")) {
+      event.preventDefault();
+      open(row);
+      return;
+    }
     const keys = { ArrowUp: () => (row = (row + info.partes.length - 1) % info.partes.length), ArrowDown: () => (row = (row + 1) % info.partes.length), ArrowLeft: () => change(row, -1), ArrowRight: () => change(row, 1), Enter: () => void save() };
     const run = keys[event.key];
     if (!run || (event.key === "Enter" && event.target.closest("button, a"))) return;

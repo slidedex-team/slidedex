@@ -102,7 +102,6 @@ export const LOOK_STYLES: { name: string; gfx: string | null }[] = [
       ["Chef", "CHEF"],
       ["Capitão", "CAPTAIN"],
       ["Policial", "POLICEMAN"],
-      ["Velho", "OLD_MAN_1"],
     ] as const
   ).map(([name, gfx]) => ({ name, gfx: "OBJ_EVENT_GFX_" + gfx })),
 ];
@@ -246,7 +245,9 @@ export function decodeLook(code: unknown): Look | undefined {
   if (typeof code !== "string" || ![6, 7, 9, LOOK_PARTS.length].includes(code.length) || !/^[0-9a-z]+$/.test(code)) return undefined;
   const look = { ...DEFAULT_LOOK };
   for (const [index, part] of LOOK_PARTS.entries()) {
-    const value = parseInt(code[index] ?? "0", 36);
+    let value = parseInt(code[index] ?? "0", 36);
+    // um cabelo ou roupa que saiu da lista (o Velho) volta ao original, sem perder o resto do visual
+    if ((part === "head" || part === "body") && value >= SWATCHES[part].length) value = 0;
     if (!(value < SWATCHES[part].length)) return undefined;
     look[part] = value;
   }
@@ -315,21 +316,25 @@ export function lookTarget(file: string): { sheet: LookSheet; frameHeight?: numb
 }
 
 /** Pinta a foto inteira (cada quadro de costas por conta própria). */
-export function applyLookSheet(image: RgbaImage, target: { sheet: LookSheet; frameHeight?: number }, look: Look): RgbaImage {
+export function applyLookSheet(image: RgbaImage, target: { sheet: LookSheet; frameHeight?: number }, look: Look, extra?: Partial<Record<LookPart, readonly number[]>>): RgbaImage {
   const height = target.frameHeight ?? image.height;
-  if (height >= image.height) return applyLook(image, target.sheet, look);
+  if (height >= image.height) return applyLook(image, target.sheet, look, 0, extra);
   const data = new Uint8Array(image.data);
   for (let top = 0; top < image.height; top += height) {
     const rows = Math.min(height, image.height - top);
     const frame = { width: image.width, height: rows, data: image.data.slice(top * image.width * 4, (top + rows) * image.width * 4) };
-    data.set(applyLook(frame, target.sheet, look, top / height).data, top * image.width * 4);
+    data.set(applyLook(frame, target.sheet, look, top / height, extra).data, top * image.width * 4);
   }
   return { width: image.width, height: image.height, data };
 }
 
-/** Pinta um quadro do jogador (no mapa, de frente ou de costas) com o visual, pela máscara da folha. Devolve uma cópia. */
-export function applyLook(frame: RgbaImage, sheet: LookSheet, look: Look, frameIndex = 0): RgbaImage {
-  if (!LOOK_PARTS.some((part) => SWATCHES[part][look[part]]?.ramp)) return frame;
+/**
+ * Pinta um quadro do jogador (no mapa, de frente ou de costas) com o visual, pela máscara da folha. Devolve uma cópia.
+ * extra: os tons de cada parte que ficou com a cor original (as cores do cabelo, chapéu e roupa de outro personagem).
+ */
+export function applyLook(frame: RgbaImage, sheet: LookSheet, look: Look, frameIndex = 0, extra?: Partial<Record<LookPart, readonly number[]>>): RgbaImage {
+  const rampOf = (part: LookPart) => SWATCHES[part][look[part]]?.ramp ?? extra?.[part];
+  if (!LOOK_PARTS.some(rampOf)) return frame;
   const mask = lookMask(sheet);
   if (!mask) return frame;
   // os quadros do mapa ficam lado a lado na máscara; os de costas, um embaixo do outro
@@ -344,11 +349,11 @@ export function applyLook(frame: RgbaImage, sheet: LookSheet, look: Look, frameI
       const part = LETTERS[row[ox + x] ?? ""];
       const i = (y * frame.width + x) * 4;
       if (!part || data[i + 3] === 0) continue;
-      const ramp = SWATCHES[part][look[part]]?.ramp;
+      const ramp = rampOf(part);
       if (!ramp) continue;
       const tone = mask.tones.get(row[ox + x]!)?.get((data[i]! << 16) | (data[i + 1]! << 8) | data[i + 2]!);
       if (tone === undefined) continue;
-      const value = ramp[tone];
+      const value = ramp[tone] ?? ramp[ramp.length - 1]!;
       data[i] = (value >> 16) & 0xff;
       data[i + 1] = (value >> 8) & 0xff;
       data[i + 2] = value & 0xff;

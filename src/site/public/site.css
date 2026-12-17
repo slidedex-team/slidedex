@@ -542,6 +542,28 @@ table.list a { font-weight: 650; }
 .swatch { display: inline-flex; border: 2px solid #626262; background: #fff; }
 .swatch i { display: block; width: 10px; height: 18px; }
 .swatch.orig i { background: conic-gradient(#d5d5cd 25%, #fff 0 50%, #d5d5cd 0 75%, #fff 0) 0 0 / 6px 6px !important; }
+button.swatch, button.cname { padding: 0; font: inherit; cursor: pointer; }
+button.cname { border: 0; background: none; }
+button.swatch:hover, button.cname:hover { filter: brightness(0.9); }
+button.swatch:focus-visible, button.cname:focus-visible { outline: 2px solid #3152cd; outline-offset: 1px; }
+/* as miniaturas: o boneco do mapa (16×32) em pixels inteiros, recortado na cabeça (cabelo e chapéu) ou no corpo (roupa) */
+.thumb { display: block; background-repeat: no-repeat; image-rendering: pixelated; }
+.swatch.thumb { width: 34px; height: 30px; margin: -6px 0; background-color: #e8f0e0; }
+.swatch.thumb.head, .swatch.thumb.cap { background-size: 32px 64px; background-position: 0 -16px; }
+.swatch.thumb.body { background-size: 32px 64px; background-position: 0 -34px; }
+.look-gallery { display: flex; flex-direction: column; gap: 8px; height: 100%; min-height: 380px; }
+.look-ghead { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 46px; }
+.gtitle { overflow: hidden; }
+.look-cells { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; max-height: 340px; overflow-y: auto; padding: 4px; }
+.look-cell { position: relative; padding: 3px; border: 2px solid #d5d5cd; background: #f8f8f8; cursor: pointer; }
+.look-cell:hover { border-color: #8b8b94; }
+.look-cell:focus-visible { outline: none; border-color: #3152cd; }
+.look-cell[aria-checked="true"] { border-color: #d4402f; background: #fff0e8; }
+.look-cell[aria-checked="true"]::after { content: ""; position: absolute; right: -2px; top: -2px; width: 10px; height: 10px; background: #d4402f; }
+.look-cell .thumb { background-color: #e8f0e0; }
+.look-cells.head .thumb, .look-cells.cap .thumb { width: 48px; height: 48px; background-size: 48px 96px; background-position: 0 -24px; }
+.look-cells.body .thumb { width: 48px; height: 33px; background-size: 48px 96px; background-position: 0 -63px; }
+.swatch.big i { width: 14px; height: 30px; }
 .look-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 .gba-msg { margin-top: 12px; min-height: 100px; padding: 2px 6px; }
 @media (max-width: 640px) {

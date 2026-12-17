@@ -4,7 +4,8 @@ import { paths } from "../../shared/paths.js";
 import type { FontFace } from "./font.js";
 import { decodeIndexed, decodeRgba, type Rgb, type RgbaImage } from "./image.js";
 import { localizeFontFace, localizeImage } from "./localize.js";
-import { applyLookSheet, decodeLook, lookTarget } from "../campaign/look.js";
+import { decodeLook, lookTarget } from "../campaign/look.js";
+import { dressPicture } from "../campaign/lookPhoto.js";
 
 export type BattleRenderVersionGroup = "firered-leafgreen" | "emerald";
 
@@ -113,7 +114,7 @@ export class BattleAssets {
       if (code !== undefined) {
         const target = lookTarget(base);
         const look = decodeLook(code);
-        cached = this.image(base).then((image) => (target && look ? applyLookSheet(image, target, look) : image));
+        cached = this.image(base).then((image) => (target && look ? dressPicture(image, target, look, base) : image));
       } else {
         const absolute = path.isAbsolute(file) ? file : paths.resolve(file);
         cached = readFile(absolute).then(async (buffer) => localizeImage(file, await decodeRgba(new Uint8Array(buffer))));

@@ -25,6 +25,8 @@ test("Visual: o código tem um caractere por parte e recusa cor que não existe"
   for (const bad of ["", "00000000", "00000000000", "00000", "ABCDEF", "00-000", "000000z", "000000z00", "000000000z", 123456, null]) assert.equal(decodeLook(bad), undefined, String(bad));
   assert.equal(LOOK_PARTS.length, 10);
   assert.ok(LOOK_STYLES.length <= 36 && LOOK_HATS.length <= 36, "cada estilo cabe num caractere");
+  // o Velho (o último cabelo e a última roupa, "z") saiu: quem tinha ele fica com o original e o resto do visual
+  assert.deepEqual(decodeLook("6000000zz7"), { ...DEFAULT_LOOK, hat: 6, head: 0, body: 0, cap: 7 });
 });
 
 test("Visual: troca só as cores da parte escolhida (o boné do Red, sem mexer na jaqueta)", { skip: !hasAssets && "sem assets" }, async () => {
@@ -118,6 +120,22 @@ test("Visual: cabelo e chapéu de outro personagem por cima do rosto do jogador,
       assert.ok(colors(plain, 0, plain.height).has(0xff6a4a) && !all.has(0xff6a4a), mode + " " + facing + ": sem o boné do Red");
       assert.ok(all.has(0xffffff), mode + " " + facing + ": com o chapéu do Chef");
     }
+  // a Leaf de Bicycle e surfando sem o chapéu: o cabelo comprido nas costas continua (sem buraco); com o cabelo curto do
+  // Hiker, ali vai a jaqueta, também a pé
+  const opaqueBelow = (picture: NonNullable<Awaited<ReturnType<typeof sprite>>>, from: number) => {
+    let count = 0;
+    for (let y = from; y < picture.height; y++) for (let x = 0; x < picture.width; x++) if (picture.data[(y * picture.width + x) * 4 + 3]) count++;
+    return count;
+  };
+  for (const mode of ["BIKE", "SURF", "NORMAL"])
+    for (const facing of ["down", "up", "left"] as const) {
+      const plain = (await sprite(world, "OBJ_EVENT_GFX_GREEN_" + mode, facing))!;
+      for (const look of [{ cap: 1 }, { head: style("Hiker"), cap: 1 }]) {
+        const dressed = (await sprite(world, "OBJ_EVENT_GFX_GREEN_" + mode + "@" + code(look), facing))!;
+        if (mode !== "NORMAL") assert.equal(opaqueBelow(dressed, 24), opaqueBelow(plain, 24), mode + " " + facing + " " + JSON.stringify(look) + ": sem buraco nas costas");
+        if (look.head) assert.ok(!colors(dressed, 0, dressed.height).has(0xac7b41), mode + " " + facing + ": sem o cabelo comprido da Leaf");
+      }
+    }
   // todo estilo é um boneco de 9 quadros com cabelo (ou chapéu, que vira o cabelo de baixo) em cada quadro, e todo chapéu tem chapéu em cada quadro
   for (const entry of LOOK_STYLES.slice(1)) {
     const info = world.graphics[entry.gfx!];
@@ -208,6 +226,78 @@ test("Visual: as fotos do jogador na batalha (de costas, com o arremesso), no ca
     assert.ok(has(front, 0, "57,115,222"), file);
     assert.ok(has(await image(file + "@600000"), 0, "57,115,222"), "o ranking abre pela render do mapa: " + file);
   }
+  // o chapéu, o cabelo e a roupa de outro personagem chegam às fotos nas cores dele: o chapéu do Chef deixa o boné branco
+  // (só onde a cor do chapéu ficou original: escolhida, vale a escolhida)
+  const code = (look: Partial<Look>) => encodeLook({ ...DEFAULT_LOOK, ...look });
+  const chef = code({ cap: LOOK_HATS.findIndex((hat) => hat.name === "Chef") });
+  const capArea = (picture: typeof plain) => {
+    const found = new Set<string>();
+    for (let y = 0; y < 20; y++) for (let x = 0; x < picture.width; x++) {
+      const i = (y * picture.width + x) * 4;
+      if (picture.data[i + 3]) found.add([picture.data[i], picture.data[i + 1], picture.data[i + 2]].join(","));
+    }
+    return found;
+  };
+  const front = "assets/battle/firered-leafgreen/trainers/front/red.png";
+  assert.ok(capArea(await assets.image(front)).has("197,65,65"), "o boné vermelho do Red");
+  assert.ok(!capArea(await assets.image(front + "@" + chef)).has("197,65,65"), "sem o vermelho do boné do Red");
+  assert.ok(capArea(await assets.image(front + "@" + code({ cap: LOOK_HATS.findIndex((hat) => hat.name === "Chef"), hat: 6 }))).has("57,115,222"), "a cor escolhida vale mais");
+  // de frente, o chapéu e o cabelo mudam de forma: o boné do Youngster (da foto dele) no lugar do boné do Red, e sem
+  // chapéu o cabelo aparece (nada do vermelho do boné em cima da cabeça)
+  const youngster = capArea(await assets.image(front + "@" + code({ cap: LOOK_HATS.findIndex((hat) => hat.name === "Youngster") })));
+  assert.ok(youngster.has("246,205,123") && !youngster.has("255,98,90"), "o boné amarelo do Youngster");
+  const bare = await assets.image(front + "@" + code({ cap: LOOK_HATS.findIndex((hat) => hat.name === "Nenhum") }));
+  assert.ok(!capArea(bare).has("255,98,90") && !capArea(bare).has("197,65,65"), "sem o boné do Red");
+  assert.ok([...Array(64).keys()].some((x) => bare.data[(10 * 64 + x) * 4 + 3]), "com o cabelo em cima da cabeça");
+  // a Leaf com um cabelo curto (o do Blue) perde as mechas compridas do ombro; com um comprido (o da Beauty), não
+  const leafFront = "assets/battle/firered-leafgreen/trainers/front/leaf.png";
+  const shoulder = (picture: typeof plain) => [...Array(7).keys()].flatMap((dy) => [...Array(7).keys()].filter((dx) => picture.data[((22 + dy) * 64 + 40 + dx) * 4 + 3])).length;
+  const styleOf = (name: string) => LOOK_STYLES.findIndex((entry) => entry.name === name);
+  assert.equal(shoulder(await assets.image(leafFront + "@" + code({ cap: 1, head: styleOf("Blue") }))), 0, "sem mecha no ombro com o cabelo do Blue");
+  assert.ok(shoulder(await assets.image(leafFront + "@" + code({ cap: 1, head: styleOf("Beauty") }))) > 20, "com a mecha no ombro com o cabelo da Beauty");
+  // o chapéu de palha do Bug Catcher (com a faixa azul) e o do Sailor (desenhado inteiro, a mão dele fica de fora)
+  const straw = capArea(await assets.image(front + "@" + code({ cap: LOOK_HATS.findIndex((hat) => hat.name === "Bug Catcher") })));
+  assert.ok(straw.has("238,222,148") && straw.has("98,164,222") && !straw.has("255,98,90"), "o chapéu de palha do Bug Catcher");
+  const sailor = capArea(await assets.image(front + "@" + code({ cap: LOOK_HATS.findIndex((hat) => hat.name === "Sailor") })));
+  assert.ok(sailor.has("246,246,255") && !sailor.has("189,139,106"), "o chapéu do Sailor sem a mão dele");
+  // os chapéus sem foto de frente: o quepe do Policial com o distintivo dourado, e o do Chef nas cores escolhidas
+  const police = capArea(await assets.image(front + "@" + code({ cap: LOOK_HATS.findIndex((hat) => hat.name === "Policial") })));
+  assert.ok(police.has("246,213,90") && police.has("123,106,222") && !police.has("255,98,90"), "o quepe azul do Policial");
+  const chefDyed = capArea(await assets.image(front + "@" + code({ cap: LOOK_HATS.findIndex((hat) => hat.name === "Chef"), hat: 5 })));
+  assert.ok(chefDyed.has("106,230,213") && !chefDyed.has("246,246,255"), "o gorro do Chef verde-água");
+  // de costas, nos 5 quadros: o chapéu da Leaf no Red, o boné do Red na Leaf e, sem chapéu, cabelo no alto da cabeça
+  const back = (who: "red" | "leaf", look: Partial<Look>) => assets.image(set.trainerBacks[who]!.file + "@" + code(look));
+  const count = (picture: typeof plain, frame: number, color: string) => {
+    let total = 0;
+    for (let y = frame * 64; y < frame * 64 + 28; y++) for (let x = 0; x < 64; x++) {
+      const i = (y * 64 + x) * 4;
+      if (picture.data[i + 3] && [picture.data[i], picture.data[i + 1], picture.data[i + 2]].join(",") === color) total++;
+    }
+    return total;
+  };
+  const top = (picture: typeof plain, frame: number) => ({ has: (color: string) => count(picture, frame, color) > 0 });
+  const hatOf = (name: string) => LOOK_HATS.findIndex((hat) => hat.name === name);
+  const [redLeafHat, leafRedCap, redBare, leafBare] = await Promise.all([
+    back("red", { cap: hatOf("Chapéu da Leaf") }),
+    back("leaf", { cap: hatOf("Boné do Red") }),
+    back("red", { cap: hatOf("Nenhum") }),
+    back("leaf", { cap: hatOf("Nenhum") }),
+  ]);
+  for (let frame = 0; frame < 5; frame++) {
+    assert.ok(top(redLeafHat, frame).has("238,238,255") && top(redLeafHat, frame).has("57,57,123"), "o chapéu da Leaf no Red, quadro " + frame);
+    // da Leaf sobra só o branco da aba do boné, nada do chapéu
+    assert.ok(top(leafRedCap, frame).has("255,115,90") && count(leafRedCap, frame, "238,238,255") < 12, "o boné do Red na Leaf, quadro " + frame);
+    for (const [picture, name] of [[redBare, "Red"], [leafBare, "Leaf"]] as const) {
+      const colors = top(picture, frame);
+      assert.ok(!colors.has("255,115,90") && !colors.has("238,238,255") && !colors.has("197,197,222"), "sem chapéu (" + name + "), quadro " + frame);
+      assert.ok(colors.has("139,98,74"), "com cabelo (" + name + "), quadro " + frame);
+    }
+  }
+  // de Bicycle, a roupa do Hiker muda as cores do corpo e a cabeça fica igual
+  const world = loadWorld();
+  const bike = (await sprite(world, "OBJ_EVENT_GFX_RED_BIKE", "left"))!;
+  const hiker = (await sprite(world, "OBJ_EVENT_GFX_RED_BIKE@" + code({ body: LOOK_STYLES.findIndex((style) => style.name === "Hiker") }), "left"))!;
+  assert.notDeepEqual(hiker.data, bike.data);
   // outra foto não muda
   const brock = set.trainerFronts["leader-brock"]!;
   assert.deepEqual((await assets.image(brock + "@600000")).data, (await assets.image(brock)).data);

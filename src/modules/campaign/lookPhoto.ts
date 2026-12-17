@@ -1,0 +1,531 @@
+import { existsSync, readFileSync } from "node:fs";
+import UPNG from "upng-js";
+import { paths } from "../../shared/paths.js";
+import type { RgbaImage } from "../battle-render/image.js";
+import { applyLookSheet, LOOK_HATS, lookMask, styleGfx, SWATCHES, type Look, type LookSheet } from "./look.js";
+import { dressBack } from "./lookBack.js";
+import { LONG_HAIR, styleRamps } from "./lookStyles.js";
+
+/**
+ * O chapéu na foto de frente (64×64: o cartão de treinador, o ranking, o Hall of Fame). A foto é outro desenho, então o
+ * chapéu vem da foto do próprio treinador no FireRed: as cores dele ligadas a um ponto do chapéu (seed), dentro de uma
+ * caixa, com o contorno em volta; ele entra pela aba (a linha de baixo) e pelo meio do rosto no lugar do boné do Red ou
+ * do chapéu da Leaf. Onde o chapéu de antes saiu e o novo não cobre, entra o cabelo. Os chapéus sem foto de frente
+ * parecida usam a forma de outro, nas cores do boneco do mapa deles, ou são desenhados (o gorro do Chef).
+ */
+interface PhotoHat {
+  pic: string;
+  /** linhas [de, até) e colunas [de, até) onde procurar o chapéu */
+  box: [number, number, number, number];
+  /** um pixel do chapéu */
+  seed: [number, number];
+  /** o tecido, do claro ao escuro (a cor escolhida pinta só ele) */
+  fabric: number[];
+  /** o tom de cada cor do tecido na cor escolhida (0 claro, 1 médio, 2 escuro); sem isso, do claro ao escuro em ordem */
+  tones?: number[];
+  /** as outras cores do chapéu (aba, emblema, faixa) */
+  keep: number[];
+  /** o contorno */
+  outline: number[];
+  /** o meio do rosto (onde o chapéu fica centrado) */
+  center: number;
+  /** a partir desta linha, só estas cores contam (o chapéu de palha divide cores com o rosto) */
+  low?: { from: number; colors: number[] };
+  /** o chapéu é simétrico e um lado está coberto (a mão do Sailor): o lado de x ≥ mirror/2 é espelhado (x → mirror - x) */
+  mirror?: number;
+  /**
+   * Os chapéus sem foto de frente no FireRed (Gentleman, Chef, Capitão, Policial) são o chapéu de outra foto com outra
+   * forma e outras cores, tiradas do boneco do mapa deles: cada cor trocada por outra, a copa esticada (as linhas acima
+   * de `row` sobem `by` e a linha `row` se repete) e os enfeites desenhados por cima.
+   */
+  recolor?: Record<number, number>;
+  stretch?: { row: number; by: number };
+  add?: [number, number, number][];
+  /** um chapéu desenhado à mão: o = contorno, W/L/S = o tecido do claro ao escuro */
+  drawn?: string[];
+}
+
+const PHOTO_HATS: Record<string, PhotoHat> = {
+  RED_NORMAL: { pic: "red", box: [7, 18, 23, 43], seed: [30, 10], fabric: [0xff625a, 0xc54141], keep: [0xffffff, 0xd5d5de, 0xe6bd9c, 0xcd9473, 0x528bb4], outline: [0x7b5a52, 0x000000], center: 31 },
+  GREEN_NORMAL: { pic: "leaf", box: [7, 19, 22, 46], seed: [30, 10], fabric: [0xffffff, 0xd5d5de], keep: [0x528bb4, 0x7bbdde, 0x316a8b, 0xc54141, 0x182952, 0xff625a], outline: [0x000000], center: 30 },
+  YOUNGSTER: { pic: "youngster", box: [14, 23, 26, 46], seed: [35, 18], fabric: [0xf6cd7b, 0xcdac52, 0xb4945a], keep: [0xd5d5de], outline: [0x7b5a52, 0x000000], center: 33 },
+  CAMPER: { pic: "camper", box: [12, 21, 25, 44], seed: [33, 16], fabric: [0x8bcd6a, 0x6aa441], keep: [0xffffff, 0xcdcdd5], outline: [0x205220, 0x000000], center: 33 },
+  PICNICKER: { pic: "picnicker", box: [9, 19, 26, 45], seed: [36, 12], fabric: [0x8bcd6a, 0x6aa441], keep: [0xffffff, 0xcdcdd5], outline: [0x205220, 0x000000], center: 34 },
+  SWIMMER_M_LAND: { pic: "swimmer-m", box: [14, 22, 17, 33], seed: [25, 18], fabric: [0xeeeef6, 0xdedee6, 0xb4cdff], keep: [0x8b9cac, 0x62a4de], outline: [0x3173ac, 0x000000], center: 25 },
+  ROCKET_M: { pic: "rocket-grunt-m", box: [3, 14, 19, 37], seed: [26, 7], fabric: [0x7b7b94, 0x52526a, 0x39394a], keep: [], outline: [0x000000], center: 28 },
+  ROCKET_F: { pic: "rocket-grunt-f", box: [3, 14, 25, 43], seed: [32, 7], fabric: [0x7b7b94, 0x52526a, 0x39394a], keep: [], outline: [0x000000], center: 34 },
+  BUG_CATCHER: { pic: "bug-catcher", box: [14, 27, 21, 47], seed: [33, 16], fabric: [0xffdecd, 0xeede94, 0xbdac73, 0xc58b6a], tones: [0, 0, 1, 2], keep: [0x317b9c, 0x62a4de], outline: [0x6a4a4a, 0x000000], center: 33, low: { from: 22, colors: [0xeede94, 0xbdac73] } },
+  HIKER: { pic: "hiker", box: [0, 10, 24, 46], seed: [32, 4], fabric: [0xcdbd7b, 0xaca473, 0x837b52], keep: [], outline: [0x000018], center: 35 },
+  SAILOR: { pic: "sailor", box: [0, 9, 26, 46], seed: [38, 2], fabric: [0xf6f6ff, 0xe6e6ff, 0xc5c5e6], tones: [0, 0, 1], keep: [0x6a7bac, 0x293952, 0x41527b], outline: [0x7b7b9c, 0x000000], center: 37, mirror: 73 },
+  // o chapéu do Gentleman no mapa: cáqui com a faixa vermelha (o de palha do Bug Catcher, nessas cores)
+  GENTLEMAN: {
+    pic: "bug-catcher", box: [14, 27, 21, 47], seed: [33, 16], fabric: [0xffdecd, 0xeede94, 0xbdac73, 0xc58b6a], tones: [0, 0, 1, 2], keep: [0x317b9c, 0x62a4de], outline: [0x6a4a4a, 0x000000], center: 33, low: { from: 22, colors: [0xeede94, 0xbdac73] },
+    recolor: { 0xeede94: 0xbdac6a, 0xbdac73: 0x8b7b41, 0xffdecd: 0xd5c583, 0xc58b6a: 0x6a5a31, 0x317b9c: 0x9c2929, 0x62a4de: 0xde5a41, 0x6a4a4a: 0x413118 },
+  },
+  // o gorro branco do Chef, desenhado (nenhuma foto do FireRed tem um parecido): a copa fofa mais larga que a faixa
+  CHEF: {
+    pic: "", box: [0, 0, 0, 0], seed: [0, 0], fabric: [0xf6f6ff, 0xe6e6ff, 0xc5c5e6], keep: [], outline: [0x6a6a7b], center: 8,
+    drawn: [
+      "....oooooooo....",
+      "..ooWWWWWWWWoo..",
+      ".oWWWWWWWWLWWSo.",
+      "oWWWWWLWWWWWWLSo",
+      "oWWLWWWWWWWWWWSo",
+      "oWWWWWWWWWWWLSSo",
+      ".oSWWWWWWWWWSSo.",
+      "..oSSWWWWWWSSo..",
+      "..oWWWWWWWWWSo..",
+      "..oLLLLLLLLLSo..",
+      "..oSSSSSSSSSSo..",
+      "..oooooooooooo..",
+    ],
+  },
+  // o quepe do Capitão: branco com a aba escura e o emblema dourado (o boné da Team Rocket, nessas cores)
+  CAPTAIN: {
+    pic: "rocket-grunt-m", box: [3, 14, 19, 37], seed: [26, 7], fabric: [0x7b7b94, 0x52526a, 0x39394a], keep: [], outline: [0x000000], center: 28,
+    recolor: { 0x7b7b94: 0xf6f6ff, 0x52526a: 0xcdcdde, 0x39394a: 0x293141 },
+    add: [[26, 9, 0xf6d55a], [27, 9, 0xc59c31], [26, 10, 0xc59c31], [27, 10, 0x8b7318]],
+  },
+  // o quepe do Policial: azul-escuro com o distintivo dourado
+  POLICEMAN: {
+    pic: "rocket-grunt-m", box: [3, 14, 19, 37], seed: [26, 7], fabric: [0x7b7b94, 0x52526a, 0x39394a], keep: [], outline: [0x000000], center: 28,
+    recolor: { 0x7b7b94: 0x7b6ade, 0x52526a: 0x5241ac, 0x39394a: 0x20184a },
+    add: [[26, 9, 0xf6d55a], [27, 9, 0xc59c31], [26, 10, 0xc59c31], [27, 10, 0x8b7318]],
+  },
+  FISHER: { pic: "fisherman", box: [3, 14, 29, 48], seed: [36, 7], fabric: [0xeeeeff, 0xcdcdde, 0xa4a4bd], keep: [0xf67b31, 0xbd6a31], outline: [0x000018, 0x626283], center: 37 },
+};
+
+/**
+ * O cabelo de outro personagem na foto de frente: as cores do cabelo ligadas ao seed, com o contorno, encaixadas pelos
+ * olhos (a linha dos olhos e o meio entre eles). As fotos sem cabelo de frente parecido ficam só com as cores.
+ */
+interface PhotoHair extends PhotoHat {
+  /** a linha dos olhos */
+  eye: number;
+  /** o cabelo sobe dos lados do chapéu (o rabo de cavalo da Cooltrainer ♀) */
+  free?: boolean;
+}
+
+const PHOTO_HAIR: Record<string, PhotoHair> = {
+  BLUE: { pic: "rival-early", box: [5, 20, 22, 46], seed: [30, 12], fabric: [0xdea44a, 0xc57b08], keep: [], outline: [0x6a4a4a, 0x000000], center: 32, eye: 18 },
+  COOLTRAINER_M: { pic: "cool-trainer-m", box: [2, 18, 18, 38], seed: [24, 6], fabric: [0xcda4ff, 0x9c73cd, 0x734aa4], keep: [], outline: [0x000000], center: 30, eye: 12 },
+  BEAUTY: { pic: "beauty", box: [1, 30, 21, 47], seed: [34, 5], fabric: [0xe6de94, 0xc5b462, 0x8b7b39], keep: [], outline: [0x000000], center: 32, eye: 13 },
+  ROCKER: { pic: "rocker", box: [6, 18, 22, 42], seed: [28, 10], fabric: [0x7ba4bd, 0x527b94, 0x41525a], keep: [], outline: [0x000000], center: 31, eye: 18 },
+  // a faixa do Black Belt fica branca, como no boneco do mapa (na foto ela é vermelha)
+  BLACK_BELT: {
+    pic: "black-belt", box: [2, 19, 18, 50], seed: [27, 12], fabric: [0x525a73, 0x313952], keep: [0xc54141, 0xff625a, 0x6a5a52], outline: [0x000000], center: 28, eye: 20,
+    recolor: { 0xff625a: 0xf6f6ff, 0xc54141: 0xc5c5d5, 0x6a5a52: 0x6a6a7b },
+  },
+  COOLTRAINER_F: { pic: "cool-trainer-f", box: [2, 21, 22, 50], seed: [34, 9], fabric: [0xcda4ff, 0x9c73cd, 0x734aa4], keep: [], outline: [0x000000], center: 29, eye: 14, free: true },
+};
+
+/** Os cabelos sem foto de frente que usam a forma de outro parecido (o Bill tem o cabelo espetado como o do Blue). */
+const HAIR_LIKE: Record<string, string> = { BILL: "BLUE", PROF_OAK: "BLUE", SWIMMER_F_LAND: "BLUE" };
+
+/**
+ * Os enfeites do cabelo, na cor deles (como no boneco do mapa): a tiara verde da Daisy no alto da cabeça, a faixa branca
+ * da Channeler na testa (2 linhas acima de `from` linhas antes do rosto) e o coque com laço vermelho da Crush Girl.
+ */
+const HAIR_BAND: Record<string, { colors: [number, number]; from: number }> = {
+  DAISY: { colors: [0x8bcd6a, 0x4a8b31], from: 6 },
+  CHANNELER: { colors: [0xf6f6ff, 0xc5c5d5], from: 3 },
+};
+const HAIR_BUN: Record<string, [number, number]> = { CRUSH_GIRL: [0xff6a5a, 0xc53939] };
+const BUN = [".oooo.", "oRRRRo", "oRrrRo", ".oooo."];
+
+/** O chapéu do próprio jogador em cada foto (o que sai) e o cabelo dele (o que entra onde o novo não cobre). */
+const PLAYER: Partial<Record<LookSheet, { hat: string; hair: number[]; eye: number; center: number; bare: string }>> = {
+  red_front: { hat: "RED_NORMAL", hair: [0x31416a, 0x182952, 0x081020], eye: 19, center: 31, bare: "COOLTRAINER_M" },
+  leaf_front: { hat: "GREEN_NORMAL", hair: [0xcd9473, 0x7b5a52, 0x5a3929], eye: 19, center: 30, bare: "BEAUTY" },
+};
+
+const pictures = new Map<string, RgbaImage | null>();
+function picture(name: string): RgbaImage | undefined {
+  if (!pictures.has(name)) {
+    const file = paths.resolve("assets/battle/firered-leafgreen/trainers/front/" + name + ".png");
+    let image: RgbaImage | null = null;
+    if (existsSync(file)) {
+      const buffer = readFileSync(file);
+      const png = UPNG.decode(buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength) as ArrayBuffer);
+      image = { width: png.width, height: png.height, data: new Uint8Array(UPNG.toRGBA8(png)[0]!) };
+    }
+    pictures.set(name, image);
+  }
+  return pictures.get(name) ?? undefined;
+}
+
+const colorAt = (image: RgbaImage, x: number, y: number) => {
+  const i = (y * image.width + x) * 4;
+  return x < 0 || y < 0 || x >= image.width || y >= image.height || !image.data[i + 3] ? -1 : (image.data[i]! << 16) | (image.data[i + 1]! << 8) | image.data[i + 2]!;
+};
+
+const brightness = (color: number) => ((color >> 16) & 0xff) + ((color >> 8) & 0xff) + (color & 0xff);
+
+type HatPixel = { x: number; y: number; color: number; tone?: number };
+const extracted = new Map<string, { pixels: HatPixel[]; bottom: number } | null>();
+
+/** Os pixels do chapéu numa foto: as cores dele ligadas ao seed dentro da caixa, mais o contorno encostado nelas. */
+function extractHat(key: string): { pixels: HatPixel[]; bottom: number } | undefined {
+  if (!extracted.has(key)) {
+    const hat = key.startsWith("hair:") ? PHOTO_HAIR[key.slice(5)] : PHOTO_HATS[key];
+    const image = hat ? picture(hat.pic) : undefined;
+    let result: { pixels: HatPixel[]; bottom: number } | null = null;
+    if (hat?.drawn) {
+      const tone: Record<string, number> = { W: 0, L: 1, S: 2 };
+      const pixels = hat.drawn.flatMap((row, y) =>
+        [...row].flatMap((letter, x) =>
+          letter === "." ? [] : [{ x, y, color: letter === "o" ? hat.outline[0]! : hat.fabric[tone[letter]!]!, tone: letter === "o" ? undefined : tone[letter] }],
+        ),
+      );
+      result = { pixels, bottom: hat.drawn.length - 1 };
+    }
+    if (hat && image && !hat.drawn) {
+      const [y0, y1, x0, x1] = hat.box;
+      const inside = (x: number, y: number) => x >= x0 && x < x1 && y >= y0 && y < y1;
+      const body = new Set([...hat.fabric, ...hat.keep]);
+      const allowed = (x: number, y: number) => hat.low && y >= hat.low.from ? hat.low.colors.includes(colorAt(image, x, y)) : body.has(colorAt(image, x, y));
+      const seen = new Set<string>();
+      const stack: [number, number][] = [hat.seed];
+      const found: HatPixel[] = [];
+      while (stack.length) {
+        const [x, y] = stack.pop()!;
+        const key = x + "," + y;
+        if (seen.has(key) || !inside(x, y) || !allowed(x, y)) continue;
+        seen.add(key);
+        found.push({ x, y, color: colorAt(image, x, y) });
+        stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+      }
+      const outline = new Set(hat.outline);
+      for (const pixel of [...found])
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]] as const) {
+          const x = pixel.x + dx, y = pixel.y + dy;
+          if (seen.has(x + "," + y) || !inside(x, y) || !outline.has(colorAt(image, x, y))) continue;
+          seen.add(x + "," + y);
+          found.push({ x, y, color: colorAt(image, x, y) });
+        }
+      if (hat.mirror !== undefined) {
+        const mirror = hat.mirror;
+        const half = found.filter((pixel) => pixel.x * 2 >= mirror);
+        found.length = 0;
+        found.push(...half, ...half.filter((pixel) => pixel.x * 2 > mirror).map((pixel) => ({ ...pixel, x: mirror - pixel.x })));
+      }
+      if (hat.stretch) {
+        const { row, by } = hat.stretch;
+        const band = found.filter((pixel) => pixel.y === row);
+        for (const pixel of found) if (pixel.y < row) pixel.y -= by;
+        for (let k = 1; k <= by; k++) found.push(...band.map((pixel) => ({ ...pixel, y: row - k })));
+      }
+      const tones = new Map(hat.fabric.map((color, index) => [color, hat.tones?.[index] ?? (hat.fabric.length === 1 ? 1 : Math.round((index * 2) / (hat.fabric.length - 1)))]));
+      for (const pixel of found) if (tones.has(pixel.color)) pixel.tone = tones.get(pixel.color);
+      const bottom = Math.max(...found.filter((pixel) => body.has(pixel.color)).map((pixel) => pixel.y));
+      for (const pixel of found) pixel.color = hat.recolor?.[pixel.color] ?? pixel.color;
+      for (const [x, y, color] of hat.add ?? []) {
+        const at = found.findIndex((pixel) => pixel.x === x && pixel.y === y);
+        if (at >= 0) found.splice(at, 1);
+        found.push({ x, y, color });
+      }
+      result = { pixels: found, bottom };
+    }
+    extracted.set(key, result);
+  }
+  return extracted.get(key) ?? undefined;
+}
+
+/** Troca o cabelo e o boné (ou o chapéu) da foto de frente pelos escolhidos, nas cores escolhidas. */
+function dressPhotoHead(image: RgbaImage, sheet: LookSheet, look: Look, hatRamp: readonly number[] | undefined, hairRamp: readonly number[] | undefined): RgbaImage {
+  const player = PLAYER[sheet];
+  const hatKey = look.cap >= 2 ? LOOK_HATS[look.cap]?.gfx?.replace("OBJ_EVENT_GFX_", "") : undefined;
+  const ownStyle = styleGfx(look, "head")?.replace("OBJ_EVENT_GFX_", "");
+  const styleKey = ownStyle && (HAIR_LIKE[ownStyle] ?? ownStyle);
+  const newHat = hatKey && hatKey !== player?.hat && PHOTO_HATS[hatKey] ? hatKey : undefined;
+  // sem chapéu (Nenhum ou outro chapéu), o cabelo aparece: o escolhido ou, no Original, um parecido com o do jogador
+  // os cabelos sem foto de frente parecida: um comprido (o da Beauty) ou um curto (o do Cooltrainer ♂) nas cores dele
+  const generic = styleKey ? (LONG_HAIR.has("OBJ_EVENT_GFX_" + styleKey) ? "BEAUTY" : "COOLTRAINER_M") : player?.bare;
+  const hairKey = styleKey && PHOTO_HAIR[styleKey] ? styleKey : styleKey || look.cap === 1 || newHat ? generic : undefined;
+  if (!player || image.width !== 64 || image.height < 64 || (!newHat && look.cap !== 1 && !styleKey)) return image;
+  const own = extractHat(player.hat);
+  const next = newHat ? extractHat(newHat) : undefined;
+  const hair = hairKey ? extractHat("hair:" + hairKey) : undefined;
+  if (!own) return image;
+  const keepOwnHat = !newHat && look.cap !== 1;
+  const data = new Uint8Array(image.data);
+  const at = (x: number, y: number) => (y * image.width + x) * 4;
+  const alpha = (x: number, y: number) => x >= 0 && y >= 0 && x < image.width && y < 64 && data[at(x, y) + 3]! > 0;
+  const put = (x: number, y: number, color: number) => {
+    if (x < 0 || y < 0 || x >= image.width || y >= 64) return;
+    data.set([(color >> 16) & 0xff, (color >> 8) & 0xff, color & 0xff, 255], at(x, y));
+  };
+  const ownHat = new Set(own.pixels.map((pixel) => pixel.x + "," + pixel.y));
+  // sai o chapéu do jogador
+  if (!keepOwnHat) for (const pixel of own.pixels) data[at(pixel.x, pixel.y) + 3] = 0;
+  const covered = new Set<string>();
+  const hatCovered = new Set<string>();
+  const drawnOutline = new Set<string>();
+  const toned = new Set<string>();
+  if (keepOwnHat) for (const key of ownHat) hatCovered.add(key);
+  const hatTop = new Map<number, number>();
+  // a linha de cima do chapéu; fora dele, desce em diagonal a partir do alto da copa (o cabelo cai dos lados do chapéu)
+  const limit = (x: number) => {
+    if (!hatTop.size) return -1;
+    const columns = [...hatTop.keys()];
+    const first = Math.min(...columns), last = Math.max(...columns);
+    const top = Math.min(...hatTop.values());
+    return hatTop.get(x) ?? (hairKey && PHOTO_HAIR[hairKey]?.free ? -1 : top + (x < first ? first - x : x - last));
+  };
+  // o cabelo, pelos olhos: na testa e em volta da cabeça (o rosto do jogador fica)
+  if (hair && hairKey) {
+    const source = PHOTO_HAIR[hairKey]!;
+    const dx = player.center - source.center;
+    const dy = player.eye - source.eye;
+    // o cabelo do jogador (no Original) fica na cor dele; o de outro personagem, na cor do estilo ou na escolhida
+    const hairColors = hairRamp ?? (styleKey ? undefined : player.hair);
+    for (const pixel of hair.pixels) {
+      const x = pixel.x + dx, y = pixel.y + dy;
+      if (y >= player.eye - 1 && alpha(x, y) && !ownHat.has(x + "," + y)) continue;
+      if (keepOwnHat && ownHat.has(x + "," + y)) continue;
+      put(x, y, pixel.tone !== undefined && hairColors ? hairColors[pixel.tone] ?? hairColors[hairColors.length - 1]! : pixel.color);
+      covered.add(x + "," + y);
+      if (pixel.tone !== undefined) toned.add(x + "," + y);
+    }
+    // a faixa (sem chapéu): 2 linhas no alto da cabeça, acima da franja, na largura da cabeça
+    const bare = ownStyle && !newHat && !keepOwnHat;
+    const band = bare ? HAIR_BAND[ownStyle] : undefined;
+    if (band) {
+      let face = 0;
+      while (face < player.eye && (!alpha(player.center, face) || covered.has(player.center + "," + face))) face++;
+      // na largura da cabeça: do rosto, 3 pixels para cada lado
+      const skin = [...Array(image.width).keys()].filter((x) => alpha(x, player.eye + 1) && !covered.has(x + "," + (player.eye + 1)) && Math.abs(x - player.center) < 12);
+      const [left, right] = [Math.min(...skin) - 3, Math.max(...skin) + 3];
+      for (const [row, color] of [[face - band.from, band.colors[0]], [face - band.from + 1, band.colors[1]]] as const)
+        for (let x = left; x <= right; x++) if (toned.has(x + "," + row)) put(x, row, color);
+    }
+    // o coque: em cima do cabelo, no meio da cabeça
+    const bun = bare ? HAIR_BUN[ownStyle] : undefined;
+    if (bun) {
+      let top = 0;
+      while (top < player.eye && !covered.has(player.center + "," + top)) top++;
+      BUN.forEach((row, y) =>
+        [...row].forEach((letter, x) => {
+          if (letter === ".") return;
+          const px = player.center - 3 + x, py = top - BUN.length + 1 + y;
+          put(px, py, letter === "o" ? 0x000000 : letter === "R" ? bun[0] : bun[1]);
+          covered.add(px + "," + py);
+        }),
+      );
+    }
+  }
+  // o chapéu novo, pela aba e pelo meio do rosto; o cabelo que passava acima dele (e acima da diagonal dos lados) some
+  const dx = next && newHat ? PHOTO_HATS[player.hat]!.center - PHOTO_HATS[newHat]!.center : 0;
+  const dy = next && newHat ? own.bottom - next.bottom : 0;
+  const onHead = next && newHat ? next.pixels : keepOwnHat && hair ? own.pixels : [];
+  if (onHead.length) {
+    for (const pixel of onHead) hatTop.set(pixel.x + dx, Math.min(hatTop.get(pixel.x + dx) ?? 99, pixel.y + dy));
+    const cleared = new Set<string>();
+    for (const key of [...covered]) {
+      const [x, y] = key.split(",").map(Number) as [number, number];
+      if (y < limit(x)) {
+        cleared.add(key);
+        // volta o que a foto tinha ali (o cabelo do próprio jogador), ou vazio onde era o chapéu dele
+        if (ownHat.has(key)) data[at(x, y) + 3] = 0;
+        else data.set(image.data.subarray(at(x, y), at(x, y) + 4), at(x, y));
+        covered.delete(key);
+      }
+    }
+    // o cabelo cortado ganha contorno onde ficou exposto
+    const exposed = [...covered].filter((key) => {
+      const [x, y] = key.split(",").map(Number) as [number, number];
+      return [[0, -1], [-1, 0], [1, 0]].some(([ox, oy]) => cleared.has(x + ox! + "," + (y + oy!)) && !alpha(x + ox!, y + oy!));
+    });
+    for (const key of exposed) {
+      const [x, y] = key.split(",").map(Number) as [number, number];
+      put(x, y, 0x000000);
+      drawnOutline.add(key);
+    }
+  }
+  if (next && newHat) {
+    for (const pixel of next.pixels) {
+      put(pixel.x + dx, pixel.y + dy, pixel.tone !== undefined && hatRamp ? hatRamp[pixel.tone]! : pixel.color);
+      covered.add(pixel.x + dx + "," + (pixel.y + dy));
+      hatCovered.add(pixel.x + dx + "," + (pixel.y + dy));
+    }
+  }
+  // onde o chapéu de antes estava e nada novo cobre: dentro da cabeça, cabelo; na beira, contorno
+  if (!keepOwnHat) {
+    const fill = hairRamp ?? player.hair;
+    // com chapéu novo, o que sobra do antigo acima da aba e fora dele fica vazio (não vira um calombo de cabelo)
+    const above = (pixel: HatPixel) => newHat !== undefined && pixel.y < limit(pixel.x);
+    const left = own.pixels.filter((pixel) => !covered.has(pixel.x + "," + pixel.y));
+    const inHead = (x: number, y: number) =>
+      [...Array(8).keys()].some((k) => alpha(x, y + 1 + k)) && [...Array(x).keys()].some((k) => alpha(k, y)) && [...Array(image.width - x - 1).keys()].some((k) => alpha(x + 1 + k, y));
+    for (const pixel of [...left].sort((a, b) => b.y - a.y)) if (!above(pixel) && !alpha(pixel.x, pixel.y) && inHead(pixel.x, pixel.y)) put(pixel.x, pixel.y, fill[1]!);
+    const solid = (x: number, y: number) => {
+      if (!alpha(x, y) || hatCovered.has(x + "," + y)) return false;
+      const i = at(x, y);
+      return data[i]! + data[i + 1]! + data[i + 2]! > 120;
+    };
+    const edge = left.filter((pixel) => !alpha(pixel.x, pixel.y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => solid(pixel.x + dx!, pixel.y + dy!)));
+    for (const pixel of edge) {
+      put(pixel.x, pixel.y, 0x000000);
+      drawnOutline.add(pixel.x + "," + pixel.y);
+    }
+  }
+  // sem chapéu, o cabelo novo é a silhueta da cabeça: o que sobrou da foto (o chapéu ou o cabelo de antes) fora dele,
+  // linha por linha, sai
+  if (hair && !newHat && !keepOwnHat)
+    for (let y = 0; y < player.eye - 1; y++) {
+      const xs = [...Array(image.width).keys()].filter((x) => covered.has(x + "," + y));
+      const [from, to] = xs.length ? [Math.min(...xs), Math.max(...xs)] : [player.center, player.center - 1];
+      for (let x = player.center - 14; x <= player.center + 14; x++) if ((x < from || x > to) && alpha(x, y)) data[at(x, y) + 3] = 0;
+    }
+  if (hair) {
+    // o cabelo novo sempre fecha com contorno preto onde encosta no fundo (algumas fotos usam um tom do cabelo na beira)
+    const rim: string[] = [];
+    for (const key of covered) {
+      if (hatCovered.has(key)) continue;
+      const [x, y] = key.split(",").map(Number) as [number, number];
+      if (brightness(colorAt({ width: image.width, height: 64, data }, x, y)) < 90) continue;
+      for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const)
+        if (y + oy < player.eye && !alpha(x + ox, y + oy) && x + ox >= 0 && x + ox < image.width && y + oy >= 0) rim.push(x + ox + "," + (y + oy));
+    }
+    for (const key of rim) {
+      const [x, y] = key.split(",").map(Number) as [number, number];
+      put(x, y, 0x000000);
+      covered.add(key);
+    }
+  }
+  // acabamento em volta do chapéu: os buracos de um pixel no cabelo viram cabelo, e o contorno que ficou por dentro
+  // (cercado dos 4 lados) também
+  const hairFill = (hairRamp ?? player.hair)[1]!;
+  for (let pass = 0; pass < 2; pass++)
+    for (let y = 0; y < player.eye - 1; y++)
+      for (let x = 1; x < image.width - 1; x++) {
+        const key = x + "," + y;
+        if (hatCovered.has(key)) continue;
+        if (!alpha(x, y) && alpha(x - 1, y) && alpha(x + 1, y) && alpha(x, y + 1) && (ownHat.has(key) || covered.has(key))) {
+          put(x, y, hairFill);
+          continue;
+        }
+        if (drawnOutline.has(key) && [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([ox, oy]) => alpha(x + ox!, y + oy!))) {
+          put(x, y, hairFill);
+          drawnOutline.delete(key);
+        }
+      }
+  // os pixels soltos que sobraram em volta da cabeça (presos por um lado só) saem
+  for (let changed = true; changed; ) {
+    changed = false;
+    for (let y = 0; y <= own.bottom + 2; y++)
+      for (let x = 0; x < image.width; x++) {
+        const key = x + "," + y;
+        const same = data.subarray(at(x, y), at(x, y) + 4).every((value, index) => value === image.data[at(x, y) + index]);
+        if (!alpha(x, y) || hatCovered.has(key) || (same && !ownHat.has(key))) continue;
+        if ([[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([ox, oy]) => alpha(x + ox!, y + oy!)).length > 1) continue;
+        data[at(x, y) + 3] = 0;
+        changed = true;
+      }
+  }
+  // os buracos de um pixel que o cabelo novo deixou (cercado dos 4 lados) ganham a cor que mais aparece em volta
+  for (let y = 1; y < player.eye + 8; y++)
+    for (let x = 1; x < image.width - 1; x++) {
+      if (alpha(x, y) || image.data[at(x, y) + 3]) continue;
+      const around = ([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).map(([ox, oy]) => (alpha(x + ox, y + oy) ? colorAt({ width: image.width, height: 64, data }, x + ox, y + oy) : -1));
+      if (around.includes(-1)) continue;
+      const tally = new Map<number, number>();
+      for (const color of around) tally.set(color, (tally.get(color) ?? 0) + 1);
+      const best = [...tally].sort((a, b) => b[1] - a[1] || brightness(a[0]) - brightness(b[0]))[0]![0];
+      put(x, y, best);
+    }
+  // os pedaços soltos (cabelo novo que ficou separado da cabeça) saem; o que a foto já tinha solto fica
+  const seen = new Set<number>();
+  for (let start = 0; start < image.width * 64; start++) {
+    if (seen.has(start) || !data[start * 4 + 3]) continue;
+    const piece: number[] = [];
+    const stack = [start];
+    seen.add(start);
+    while (stack.length) {
+      const index = stack.pop()!;
+      piece.push(index);
+      const x = index % image.width, y = Math.floor(index / image.width);
+      for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]] as const) {
+        const next = ny * image.width + nx;
+        if (nx < 0 || ny < 0 || nx >= image.width || ny >= 64 || seen.has(next) || !alpha(nx, ny)) continue;
+        seen.add(next);
+        stack.push(next);
+      }
+    }
+    const drawnHere = piece.some((index) => [0, 1, 2, 3].some((k) => data[index * 4 + k] !== image.data[index * 4 + k]));
+    if (piece.length <= 8 && drawnHere) for (const index of piece) data[index * 4 + 3] = 0;
+  }
+  return { width: image.width, height: image.height, data };
+}
+
+/**
+ * Com um cabelo curto, a Leaf perde as mechas compridas que caem atrás do ombro direito e do lado do rosto (o braço e o
+ * pescoço dela já estão desenhados por baixo): o cabelo da máscara de `data/look/leaf_front.txt` abaixo da cabeça. Onde a mecha encostava no corpo entra
+ * contorno, e o contorno que era só da mecha sai.
+ */
+/** De onde as mechas começam a cair: 2 linhas abaixo dos olhos, ou já na altura dos olhos à direita do rosto. */
+const LEAF_LOCK = { below: 21, side: { from: 17, x: 36 } };
+function cutLocks(raw: RgbaImage, painted: RgbaImage): void {
+  const data = painted.data;
+  const at = (x: number, y: number) => (y * raw.width + x) * 4;
+  const opaque = (x: number, y: number) => x >= 0 && y >= 0 && x < raw.width && y < 64 && data[at(x, y) + 3]! > 0;
+  const dark = (x: number, y: number) => data[at(x, y)]! + data[at(x, y) + 1]! + data[at(x, y) + 2]! < 90;
+  const lock = new Set<string>();
+  lookMask("leaf_front")?.rows.forEach((row, y) => {
+    [...row].forEach((letter, x) => {
+      if (letter === "a" && (y >= LEAF_LOCK.below || (y >= LEAF_LOCK.side.from && x >= LEAF_LOCK.side.x))) lock.add(x + "," + y);
+    });
+  });
+  for (const key of lock) {
+    const [x, y] = key.split(",").map(Number) as [number, number];
+    data[at(x, y) + 3] = 0;
+  }
+  const sides = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
+  const around = [...sides, [1, 1], [-1, 1], [1, -1], [-1, -1]] as const;
+  // o contorno que só separava a mecha do fundo sai
+  for (let pass = 0; pass < 2; pass++)
+    for (let y = 16; y <= 37; y++)
+      for (let x = 20; x < raw.width; x++)
+        if (opaque(x, y) && dark(x, y) && around.some(([dx, dy]) => lock.has(x + dx + "," + (y + dy))) && !sides.some(([dx, dy]) => opaque(x + dx, y + dy) && !dark(x + dx, y + dy)))
+          data[at(x, y) + 3] = 0;
+  // onde o corpo ficou exposto, contorno
+  for (const key of lock) {
+    const [x, y] = key.split(",").map(Number) as [number, number];
+    if (sides.some(([dx, dy]) => opaque(x + dx, y + dy) && !dark(x + dx, y + dy)) && !sides.every(([dx, dy]) => opaque(x + dx, y + dy)))
+      data.set([0, 0, 0, 255], at(x, y));
+  }
+  // os pedacinhos do contorno da mecha que ficaram soltos saem
+  const seen = new Set<number>();
+  for (let start = 16 * raw.width; start < 40 * raw.width; start++) {
+    if (seen.has(start) || !data[start * 4 + 3]) continue;
+    const piece = [start];
+    seen.add(start);
+    for (let i = 0; i < piece.length; i++) {
+      const x = piece[i]! % raw.width, y = Math.floor(piece[i]! / raw.width);
+      for (const [dx, dy] of sides) {
+        const next = (y + dy) * raw.width + x + dx;
+        if (opaque(x + dx, y + dy) && !seen.has(next)) {
+          seen.add(next);
+          piece.push(next);
+        }
+      }
+    }
+    if (piece.length <= 10) for (const index of piece) data[index * 4 + 3] = 0;
+  }
+}
+
+/** Uma foto do jogador com o visual inteiro: as cores (as escolhidas e as dos estilos) e, de frente, o chapéu escolhido. */
+export function dressPicture(image: RgbaImage, target: { sheet: LookSheet; frameHeight?: number }, look: Look, file?: string): RgbaImage {
+  const front = target.sheet === "red_front" || target.sheet === "leaf_front";
+  // na foto de frente, o cabelo do Red e o da Leaf ficam nas cores da foto deles (as do boneco do mapa são outras)
+  const photoHair = { OBJ_EVENT_GFX_RED_NORMAL: PLAYER.red_front, OBJ_EVENT_GFX_GREEN_NORMAL: PLAYER.leaf_front }[styleGfx(look, "head") ?? ""]?.hair;
+  const ramps = styleRamps(look);
+  if (front && photoHair && !SWATCHES.hair[look.hair]?.ramp) ramps.hair = photoHair;
+  const painted = applyLookSheet(image, target, look, ramps);
+  if (target.sheet === "red_back" || target.sheet === "leaf_back") return dressBack(image, painted, target.sheet, look, file);
+  if (!front) return painted;
+  const head = styleGfx(look, "head");
+  if (target.sheet === "leaf_front" && head && !LONG_HAIR.has(head) && image.width === 64) cutLocks(image, painted);
+  // o chapéu de outra foto fica nas cores dela, a menos que a cor tenha sido escolhida
+  return dressPhotoHead(painted, target.sheet, look, SWATCHES.hat[look.hat]?.ramp ?? undefined, SWATCHES.hair[look.hair]?.ramp ?? ramps.hair);
+}

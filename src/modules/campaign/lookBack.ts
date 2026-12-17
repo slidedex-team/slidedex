@@ -1,0 +1,306 @@
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import UPNG from "upng-js";
+import { paths } from "../../shared/paths.js";
+import type { RgbaImage } from "../battle-render/image.js";
+import { LOOK_HATS, lookMask, SWATCHES, type Look, type LookSheet } from "./look.js";
+import { styleRamps } from "./lookStyles.js";
+
+/**
+ * A foto de costas da batalha (5 quadros de 64×64: parado e o arremesso da Poké Ball). O FireRed só tem foto de costas do
+ * Red, da Leaf, do Poké Dude e do Velho, então o chapéu de costas é um destes três formatos, nas cores do chapéu escolhido:
+ * o boné do Red (os bonés, o do Fisherman também), o chapéu de aba da Leaf (os chapéus de aba) e uma touca no formato da cabeça (a touca do
+ * Swimmer e, mais altos, o chapéu do Sailor e o gorro do Chef). Sem chapéu, o chapéu vira cabelo no formato da cabeça.
+ * Cada quadro é tratado sozinho: o chapéu do outro personagem entra no mesmo quadro dele, encaixado pela nuca e pelo alto
+ * da cabeça.
+ */
+const BRIM = new Set(["GREEN_NORMAL", "BUG_CATCHER", "HIKER", "GENTLEMAN"]);
+const DOME: Record<string, number> = { SWIMMER_M_LAND: 0, SAILOR: 2, CHEF: 4 };
+/** As cores que acompanham o chapéu sem ser o tecido: a aba branca do boné do Red e a faixa vermelha do chapéu da Leaf. */
+const TRIM = new Set([0xc5c5de, 0xeeeeff, 0x39397b, 0xb4b4d5, 0xff735a, 0xcd624a, 0xff6a4a, 0xc53939]);
+/** O cabelo de costas quando nenhum foi escolhido: o castanho da foto. */
+const BACK_HAIR = [0xb48341, 0x8b624a, 0x5a4129];
+const OUTLINE = 0x000000;
+
+type Shape = { kind: "own" } | { kind: "bare" } | { kind: "dome"; stretch: number } | { kind: "donor" };
+
+interface Head {
+  /** o tecido do chapéu: posição (y * 64 + x, no quadro) → tom 0, 1 ou 2 */
+  crown: Map<number, number>;
+  /** a aba e a faixa, nas cores delas */
+  trim: Map<number, number>;
+  /** o contorno escuro em volta */
+  edge: Set<number>;
+  /** a abertura de trás do boné do Red (preta) */
+  hole: Set<number>;
+  top: number;
+  bottom: number;
+  /** a largura da cabeça (sem a aba) */
+  left: number;
+  right: number;
+  /** a nuca: o x mais à esquerda da copa, 6 linhas abaixo do alto */
+  nape: number;
+}
+
+const images = new Map<string, RgbaImage | null>();
+function load(file: string): RgbaImage | undefined {
+  if (!images.has(file)) {
+    const absolute = path.isAbsolute(file) ? file : paths.resolve(file);
+    let image: RgbaImage | null = null;
+    if (existsSync(absolute)) {
+      const buffer = readFileSync(absolute);
+      const png = UPNG.decode(buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength) as ArrayBuffer);
+      image = { width: png.width, height: png.height, data: new Uint8Array(UPNG.toRGBA8(png)[0]!) };
+    }
+    images.set(file, image);
+  }
+  return images.get(file) ?? undefined;
+}
+
+const brightness = (color: number) => ((color >> 16) & 0xff) + ((color >> 8) & 0xff) + (color & 0xff);
+const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
+const AROUND = [...SIDES, [1, 1], [-1, 1], [1, -1], [-1, -1]] as const;
+
+/** O chapéu de um quadro: o tecido pela máscara (h), a aba e a faixa ligadas a ele e o contorno escuro em volta. */
+function headOf(image: RgbaImage, sheet: LookSheet, frame: number): Head | undefined {
+  const mask = lookMask(sheet);
+  if (!mask) return undefined;
+  const tones = mask.tones.get("h") ?? new Map();
+  const base = frame * 64;
+  const color = (x: number, y: number) => {
+    if (x < 0 || y < 0 || x >= 64 || y >= 64) return -1;
+    const i = ((base + y) * image.width + x) * 4;
+    return image.data[i + 3] ? (image.data[i]! << 16) | (image.data[i + 1]! << 8) | image.data[i + 2]! : -1;
+  };
+  const crown = new Map<number, number>();
+  for (let y = 0; y < 64; y++) {
+    const row = mask.rows[base + y] ?? "";
+    for (let x = 0; x < 64; x++) if (row[x] === "h" && color(x, y) >= 0) crown.set(y * 64 + x, tones.get(color(x, y)) ?? 1);
+  }
+  if (!crown.size) return undefined;
+  const ys = [...crown.keys()].map((key) => Math.floor(key / 64));
+  const top = Math.min(...ys), bottom = Math.max(...ys);
+  const hole = new Set<number>();
+  // os buracos pretos dentro da copa (a abertura de trás do boné) são tecido escuro
+  for (let y = top; y <= bottom; y++)
+    for (let x = 0; x < 64; x++) {
+      const key = y * 64 + x;
+      if (crown.has(key) || color(x, y) < 0 || brightness(color(x, y)) > 60) continue;
+      const enclosed = SIDES.every(([dx, dy]) => {
+        for (let k = 1; k < 5; k++) if (crown.has((y + dy * k) * 64 + x + dx * k)) return true;
+        return false;
+      });
+      if (enclosed) {
+        crown.set(key, 2);
+        hole.add(key);
+      }
+    }
+  const trim = new Map<number, number>();
+  const stack = [...crown.keys()];
+  while (stack.length) {
+    const key = stack.pop()!;
+    const x = key % 64, y = Math.floor(key / 64);
+    for (const [dx, dy] of AROUND) {
+      const nx = x + dx, ny = y + dy, next = ny * 64 + nx;
+      if (ny < top - 2 || ny > bottom + 2 || crown.has(next) || trim.has(next) || !TRIM.has(color(nx, ny))) continue;
+      trim.set(next, color(nx, ny));
+      stack.push(next);
+    }
+  }
+  const edge = new Set<number>();
+  for (const key of [...crown.keys(), ...trim.keys()]) {
+    const x = key % 64, y = Math.floor(key / 64);
+    for (const [dx, dy] of AROUND) {
+      const next = (y + dy) * 64 + x + dx;
+      const around = color(x + dx, y + dy);
+      // na Leaf, a aba é contornada pelo castanho escuro do cabelo
+      if (!crown.has(next) && !trim.has(next) && around >= 0 && (brightness(around) < 60 || (sheet === "leaf_back" && around === 0x5a4129))) edge.add(next);
+    }
+  }
+  const upper = [...crown.keys()].filter((key) => Math.floor(key / 64) <= bottom - 4).map((key) => key % 64);
+  const napeRow = [...crown.keys()].filter((key) => Math.floor(key / 64) === top + 6).map((key) => key % 64);
+  return { crown, trim, edge, hole, top, bottom, left: Math.min(...upper), right: Math.max(...upper), nape: napeRow.length ? Math.min(...napeRow) : Math.min(...upper) };
+}
+
+/** O formato do chapéu escolhido de costas. */
+function shapeOf(look: Look, sheet: LookSheet): Shape {
+  if (look.cap === 0) return { kind: "own" };
+  if (look.cap === 1) return { kind: "bare" };
+  const key = LOOK_HATS[look.cap]?.gfx?.replace("OBJ_EVENT_GFX_", "");
+  if (!key) return { kind: "own" };
+  if (key in DOME) return { kind: "dome", stretch: DOME[key]! };
+  const brim = BRIM.has(key);
+  return brim === (sheet === "leaf_back") ? { kind: "own" } : { kind: "donor" };
+}
+
+/**
+ * Veste a foto de costas: `painted` já tem as cores (a máscara pinta o chapéu, o cabelo e a roupa); aqui muda a forma do
+ * chapéu. `file` é a foto (para achar a do outro personagem na mesma pasta).
+ */
+export function dressBack(raw: RgbaImage, painted: RgbaImage, sheet: LookSheet, look: Look, file?: string): RgbaImage {
+  const shape = shapeOf(look, sheet);
+  if (raw.width !== 64) return painted;
+  const ramps = styleRamps(look);
+  const hairRamp = SWATCHES.hair[look.hair]?.ramp ?? ramps.hair ?? BACK_HAIR;
+  const hatKey = LOOK_HATS[look.cap]?.gfx?.replace("OBJ_EVENT_GFX_", "");
+  // o chapéu do outro personagem fica nas cores dele quando é o dele mesmo e nenhuma cor foi escolhida
+  const ownDonor = hatKey === (sheet === "red_back" ? "GREEN_NORMAL" : "RED_NORMAL");
+  const hatRamp = SWATCHES.hat[look.hat]?.ramp ?? (ownDonor ? undefined : ramps.hat);
+  const tone = (ramp: readonly number[], value: number) => ramp[value] ?? ramp[ramp.length - 1]!;
+  // a faixa vermelha é da Leaf (e do Gentleman); a do Bug Catcher é oliva e a do Hiker, do tecido
+  const band = hatKey === "BUG_CATCHER" ? [0xa48320, 0x525220] : hatKey === "HIKER" && hatRamp ? [tone(hatRamp, 1), tone(hatRamp, 2)] : undefined;
+  const banded = (color: number) => (band && color === 0xff735a ? band[0]! : band && color === 0xcd624a ? band[1]! : color);
+  if (shape.kind === "own") {
+    if (!band || sheet !== "leaf_back") return painted;
+    const data = new Uint8Array(painted.data);
+    for (let frame = 0; frame * 64 < raw.height; frame++)
+      for (const [key, color] of headOf(raw, sheet, frame)?.trim ?? []) {
+        const value = banded(color);
+        data.set([(value >> 16) & 0xff, (value >> 8) & 0xff, value & 0xff], ((frame * 64 + Math.floor(key / 64)) * 64 + (key % 64)) * 4);
+      }
+    return { width: painted.width, height: painted.height, data };
+  }
+  const other = (who: string) => file?.replace(/(red|leaf)-back\.png$/, who + "-back.png") ?? "assets/battle/firered-leafgreen/trainers/" + who + "-back.png";
+  // o formato da cabeça (sem chapéu e com touca) vem sempre do boné do Red, que é redondo; o chapéu da Leaf é um balde
+  const domeSource = sheet === "red_back" ? raw : load(other("red"));
+  const donor = shape.kind === "donor" ? load(other(sheet === "red_back" ? "leaf" : "red")) : domeSource;
+  const donorSheet: LookSheet = shape.kind === "donor" && sheet === "red_back" ? "leaf_back" : "red_back";
+  const data = new Uint8Array(painted.data);
+  for (let frame = 0; frame * 64 < raw.height; frame++) {
+    const own = headOf(raw, sheet, frame);
+    if (!own) continue;
+    const base = frame * 64;
+    const at = (key: number) => ((base + Math.floor(key / 64)) * 64 + (key % 64)) * 4;
+    const alpha = (x: number, y: number) => x >= 0 && y >= 0 && x < 64 && y < 64 && data[at(y * 64 + x) + 3]! > 0;
+    const put = (key: number, color: number) => data.set([(color >> 16) & 0xff, (color >> 8) & 0xff, color & 0xff, 255], at(key));
+    const clear = (key: number) => (data[at(key) + 3] = 0);
+    // 1. o chapéu de agora sai e o que ficava embaixo dele vira cabelo: a copa sem a aba, no formato da cabeça
+    const old = new Set([...own.crown.keys(), ...own.trim.keys(), ...own.edge]);
+    for (const key of old) clear(key);
+    const hair = new Set<number>();
+    const inside = (key: number, head: Head) => key % 64 >= head.left && key % 64 <= head.right + 1;
+    for (const [key, value] of own.crown)
+      if (inside(key, own)) {
+        put(key, tone(hairRamp, own.hole.has(key) ? 1 : value));
+        hair.add(key);
+      }
+    for (const key of own.trim.keys())
+      if (inside(key, own) && Math.floor(key / 64) <= own.bottom) {
+        put(key, tone(hairRamp, 1));
+        hair.add(key);
+      }
+    // 2. a peça nova, no mesmo quadro, pela nuca e pelo alto da cabeça
+    const piece = new Set<number>();
+    const lined = new Set<number>();
+    const theirs = donor ? headOf(donor, donorSheet, frame) : undefined;
+    if (donor && theirs) {
+      const dx = own.nape - theirs.nape, dy = own.top - theirs.top;
+      const move = (key: number, lift = 0) => {
+        const x = (key % 64) + dx, y = Math.floor(key / 64) + dy - lift;
+        return x >= 0 && y >= 0 && x < 64 && y < 64 ? y * 64 + x : -1;
+      };
+      if (shape.kind === "donor") {
+        for (const [key, value] of theirs.crown) {
+          const target = move(key);
+          if (target < 0) continue;
+          const i = ((base + Math.floor(key / 64)) * 64 + (key % 64)) * 4;
+          // a abertura de trás do boné fica preta, como no boné do próprio Red
+          put(target, hatRamp && !theirs.hole.has(key) ? tone(hatRamp, value) : (donor.data[i]! << 16) | (donor.data[i + 1]! << 8) | donor.data[i + 2]!);
+          piece.add(target);
+          lined.add(target);
+        }
+        for (const [key, color] of theirs.trim) {
+          const target = move(key);
+          if (target >= 0 && !piece.has(target)) {
+            put(target, banded(color));
+            piece.add(target);
+            lined.add(target);
+          }
+        }
+        for (const key of theirs.edge) {
+          const target = move(key);
+          if (target >= 0 && !piece.has(target)) {
+            put(target, OUTLINE);
+            piece.add(target);
+            lined.add(target);
+          }
+        }
+      } else {
+        // sem chapéu (cabelo) ou touca: a copa do boné do Red sem a aba; o Sailor e o Chef sobem a copa
+        const stretch = shape.kind === "dome" ? shape.stretch : 0;
+        const ramp = shape.kind === "dome" ? (hatRamp ?? hairRamp) : hairRamp;
+        const middle = theirs.top + 3;
+        for (const [key, value] of theirs.crown) {
+          if (!inside(key, theirs)) continue;
+          const y = Math.floor(key / 64);
+          // sem chapéu, a copa vira cabelo um tom mais escuro (o tom do cabelo da nuca), com brilho só no alto
+          const shine = y < theirs.top + (theirs.bottom - theirs.top) * 0.3;
+          const nape = y >= theirs.bottom - 2;
+          const value2 = shape.kind !== "bare" ? (theirs.hole.has(key) ? 1 : value) : theirs.hole.has(key) ? 2 : shine ? value : nape ? 1 : Math.min(2, value + 1);
+          const targets = y < middle ? [move(key, stretch)] : y === middle ? [...Array(stretch + 1).keys()].map((k) => move(key, k)) : [move(key)];
+          for (const target of targets) {
+            if (target < 0) continue;
+            put(target, tone(ramp, value2));
+            piece.add(target);
+            if (shape.kind === "bare") hair.add(target);
+          }
+        }
+      }
+      // o cabelo que passaria por cima ou para fora da peça nova sai
+      const columns = new Map<number, number>();
+      for (const key of piece) columns.set(key % 64, Math.min(columns.get(key % 64) ?? 99, Math.floor(key / 64)));
+      const lowest = Math.max(...[...piece].map((key) => Math.floor(key / 64)));
+      for (const key of [...hair]) {
+        if (piece.has(key)) continue;
+        const x = key % 64, y = Math.floor(key / 64);
+        const columnTop = columns.get(x);
+        if ((columnTop !== undefined && y < columnTop) || (columnTop === undefined && y < lowest - 3)) {
+          clear(key);
+          hair.delete(key);
+        }
+      }
+      // a touca separada do cabelo por uma linha escura
+      if (shape.kind === "dome")
+        for (const key of hair)
+          if (!piece.has(key) && piece.has(key - 64) && !piece.has(key + 64)) put(key, OUTLINE);
+    }
+    // 3. contorno onde o desenho novo encosta no fundo (o chapéu do outro já vem contornado)
+    const drawn = new Set([...hair, ...piece]);
+    const rim = new Set<number>();
+    for (const key of drawn) {
+      if (!data[at(key) + 3] || lined.has(key)) continue;
+      const x = key % 64, y = Math.floor(key / 64);
+      for (const [ox, oy] of SIDES) {
+        const nx = x + ox, ny = y + oy;
+        if (nx >= 0 && ny >= 0 && nx < 64 && ny < 64 && !alpha(nx, ny) && ny <= own.bottom + 1) rim.add(ny * 64 + nx);
+      }
+    }
+    for (const key of rim) put(key, OUTLINE);
+    // os buracos que o chapéu de antes deixou embaixo da aba
+    const rows = lookMask(sheet)?.rows ?? [];
+    for (let pass = 0; pass < 2; pass++)
+      for (const key of old) {
+        if (data[at(key) + 3]) continue;
+        const x = key % 64, y = Math.floor(key / 64);
+        if (SIDES.filter(([ox, oy]) => alpha(x + ox, y + oy)).length < 3) continue;
+        const nearHair = SIDES.some(([ox, oy]) => hair.has((y + oy) * 64 + x + ox) || (rows[base + y + oy]?.[x + ox] === "a" && alpha(x + ox, y + oy)));
+        put(key, nearHair ? tone(hairRamp, 2) : OUTLINE);
+        if (nearHair) hair.add(key);
+      }
+    // a linha entre o chapéu de antes e o cabelo de baixo, agora entre cabelo e cabelo, vira cabelo escuro
+    const isHair = (x: number, y: number) => rows[base + y]?.[x] === "a" && !drawn.has(y * 64 + x) && alpha(x, y);
+    for (const key of new Set([...rim, ...own.edge])) {
+      if (!data[at(key) + 3] || piece.has(key) && !hair.has(key)) continue;
+      const x = key % 64, y = Math.floor(key / 64);
+      if (SIDES.every(([ox, oy]) => alpha(x + ox, y + oy)) && SIDES.some(([ox, oy]) => hair.has((y + oy) * 64 + x + ox)) && SIDES.some(([ox, oy]) => isHair(x + ox, y + oy)))
+        put(key, tone(hairRamp, 2));
+    }
+    // os pixels soltos (presos por um lado só) saem
+    const touched = new Set([...old, ...rim, ...drawn].filter((key) => !lined.has(key)));
+    for (let pass = 0; pass < 2; pass++)
+      for (let y = 0; y <= own.bottom + 2; y++)
+        for (let x = 0; x < 64; x++)
+          if (alpha(x, y) && touched.has(y * 64 + x) && SIDES.filter(([ox, oy]) => alpha(x + ox, y + oy)).length <= (pass ? 0 : 1)) clear(y * 64 + x);
+  }
+  return { width: painted.width, height: painted.height, data };
+}

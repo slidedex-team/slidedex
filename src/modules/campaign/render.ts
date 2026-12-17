@@ -7,8 +7,9 @@ import { loadDefaultBattleAssets, loadDefaultSprites } from "../battle-render/sc
 import { cropImage, fillRect, upscale } from "../battle-render/image.js";
 import { drawText, encodeText, measureText } from "../battle-render/font.js";
 import { drawMultichoice, type MultichoiceWindow } from "../pc-render/menus.js";
-import { applyLook, applyLookSheet, decodeLook, encodeLook, LOOK_HATS, lookMask, lookTarget, overworldSheet, styleGfx } from "./look.js";
-import { DOME, DOME_FEMALE, dressBody, dressHead, playerNeck, transplantHead, type StyleSource } from "./lookStyles.js";
+import { applyLook, decodeLook, encodeLook, LOOK_HATS, lookMask, lookTarget, overworldSheet, styleGfx, SWATCHES } from "./look.js";
+import { dressPicture } from "./lookPhoto.js";
+import { DOME, DOME_FEMALE, dressBody, dressHead, LONG_HAIR, playerNeck, styleRamps, transplantHead, type StyleSource } from "./lookStyles.js";
 import type { Facing, SceneFrame } from "./state.js";
 import type { World, WorldMap } from "./world.js";
 
@@ -42,7 +43,7 @@ export function image(file: string): Promise<RgbaImage> {
   const target = code !== undefined ? lookTarget(base) : undefined;
   const look = code !== undefined ? decodeLook(code) : undefined;
   // "foto.png@código": a foto do jogador com o visual do site
-  const loaded = code !== undefined ? image(base).then((picture) => (target && look ? applyLookSheet(picture, target, look) : picture)) : readFile(paths.resolve(file)).then(async (buffer) => localizeImage(file, await decodeRgba(buffer)));
+  const loaded = code !== undefined ? image(base).then((picture) => (target && look ? dressPicture(picture, target, look, base) : picture)) : readFile(paths.resolve(file)).then(async (buffer) => localizeImage(file, await decodeRgba(buffer)));
   const entry = { image: loaded, bytes: 0 };
   images.set(file, entry);
   entry.image.then(
@@ -83,7 +84,24 @@ export async function sprite(world: World, gfx: string, facing: Facing, step: 0 
   blit(frame, sheet, 0, 0, { sx: index * info.width, sy: 0, width: info.width, height: info.height });
   const look = code ? decodeLook(code) : undefined;
   const lookSheet = overworldSheet(name);
-  if (look && lookSheet) frame = applyLook(frame, lookSheet, look, index);
+  // as sombras do cabelo da Leaf no desenho do jogo: o comprido nas costas vai na cor do cabelo novo ou, se ele é curto, da jaqueta
+  const raw = frame;
+  const ownMask = lookSheet ? lookMask(lookSheet) : undefined;
+  const hairGfx = look ? styleGfx(look, "head") : undefined;
+  const shortHair = !!look && !!lookSheet?.startsWith("green") && !!hairGfx && !LONG_HAIR.has(hairGfx);
+  const shade = (ramp: readonly number[] | null | undefined, from = 0) =>
+    ramp && ownMask
+      ? (x: number, y: number) => {
+          const i = (y * raw.width + x) * 4;
+          const tone = ownMask.tones.get("a")?.get((raw.data[i]! << 16) | (raw.data[i + 1]! << 8) | raw.data[i + 2]!);
+          return tone === undefined ? undefined : (ramp[Math.max(from, tone)] ?? ramp[ramp.length - 1]);
+        }
+      : undefined;
+  const ownTop = [...(ownMask?.tones.get("t") ?? new Map<number, number>())].sort((a, b) => a[1] - b[1]).map(([color]) => color);
+  const hairRamp = look ? (SWATCHES.hair[look.hair]?.ramp ?? styleRamps(look).hair) : undefined;
+  const topRamp = look ? (SWATCHES.top[look.top]?.ramp ?? (lookSheet?.endsWith("_normal") ? undefined : styleRamps(look, true).top) ?? ownTop) : undefined;
+  // de Bicycle e surfando o boneco é outro desenho: a roupa escolhida vem nas cores dela
+  if (look && lookSheet) frame = applyLook(frame, lookSheet, look, index, lookSheet.endsWith("_normal") ? undefined : styleRamps(look, true));
   // a roupa de outro personagem (andando a pé): as linhas de baixo do boneco dele no mesmo quadro, com as cores por cima
   if (look && (lookSheet === "red_normal" || lookSheet === "green_normal")) {
     const source = async (gfx: string | null | undefined): Promise<StyleSource | undefined> => {
@@ -95,12 +113,12 @@ export async function sprite(world: World, gfx: string, facing: Facing, step: 0 
     if (body) frame = dressBody(frame, index, lookSheet, look, body);
     // o cabelo e o chapéu: camadas por cima do rosto do jogador
     if (look.head || look.cap) {
-      const hairGfx = styleGfx(look, "head") ?? (lookSheet === "green_normal" ? "OBJ_EVENT_GFX_GREEN_NORMAL" : "OBJ_EVENT_GFX_RED_NORMAL");
-      const hair = await source(hairGfx);
+      const headGfx = hairGfx ?? (lookSheet === "green_normal" ? "OBJ_EVENT_GFX_GREEN_NORMAL" : "OBJ_EVENT_GFX_RED_NORMAL");
+      const hair = await source(headGfx);
       const hat = look.cap === 1 ? null : await source(LOOK_HATS[look.cap]?.gfx);
-      const female = DOME_FEMALE.has(hairGfx);
+      const female = DOME_FEMALE.has(headGfx);
       const dome = await source(female ? DOME.female : DOME.male);
-      frame = dressHead(frame, index, lookSheet, look, hair, hat, dome, body ? playerNeck(index) : info.height);
+      frame = dressHead(frame, index, lookSheet, look, hair, hat, dome, body ? playerNeck(index) : info.height, body || !lookSheet.startsWith("green") ? undefined : { color: (shortHair ? shade(topRamp, 1) : shade(hairRamp)) ?? (() => undefined), short: shortHair });
     }
   }
   // de Bicycle e surfando: a cabeça vestida (cabelo e chapéu) no lugar da cabeça do boneco
@@ -112,7 +130,18 @@ export async function sprite(world: World, gfx: string, facing: Facing, step: 0 
         dressed: (await sprite(world, walker + "@" + encodeLook({ ...look, body: 0 }), side))!,
       })),
     );
-    frame = transplantHead(frame, sides, playerNeck(0) - 1, lookMask(lookSheet)?.rows, index);
+    const ride = shortHair ? shade(topRamp, 1) : shade(hairRamp);
+    // de lado, o cabelo curto não deixa nada pendurado atrás: a jaqueta fica só onde estão as costas do Red no mesmo quadro
+    const redInfo = shortHair && (index === 2 || index === 7 || index === 8) ? world.graphics[name.replace("GREEN", "RED")] : undefined;
+    const red = redInfo && redInfo.width === info.width ? await image(redInfo.file) : undefined;
+    const below = red
+      ? (x: number, y: number) => {
+          const i = (y * red.width + index * info.width + x) * 4;
+          if (!red.data[i + 3]) return null;
+          return red.data[i] || red.data[i + 1] || red.data[i + 2] ? ride?.(x, y) : 0;
+        }
+      : ride;
+    frame = transplantHead(frame, sides, playerNeck(0) - 1, ownMask?.rows, index, below);
   }
   return flip ? flipHorizontal(frame) : frame;
 }
