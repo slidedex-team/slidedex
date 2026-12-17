@@ -223,7 +223,7 @@
   }
 
   function hint(index) {
-    if (STYLES.includes(info.partes[index].id)) say("Cabelo e chapéu vão no boneco do mapa e na foto de frente; na de costas, o chapéu muda de forma e o cabelo, de cor. A roupa vai no boneco a pé; nas fotos e de Bicycle, só as cores dela.");
+    if (STYLES.includes(info.partes[index].id)) say("Cabelo e chapéu vão no boneco do mapa e na foto de frente; na de costas, o chapéu e o cabelo comprido também. A roupa vai no boneco a pé; nas fotos e de Bicycle, só as cores dela.");
   }
 
   async function poll(id) {

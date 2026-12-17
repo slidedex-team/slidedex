@@ -293,6 +293,25 @@ test("Visual: as fotos do jogador na batalha (de costas, com o arremesso), no ca
       assert.ok(colors.has("139,98,74"), "com cabelo (" + name + "), quadro " + frame);
     }
   }
+  // de costas, o cabelo comprido vai junto do cabelo: a Leaf de cabelo curto fica sem ele nas costas e o Red de cabelo
+  // comprido ganha o da Leaf, nos 5 quadros (contando os tons do cabelo roxo da cintura para baixo da cabeça)
+  const purple = new Set(SWATCHES.hair[9]!.ramp!.map((value) => [(value >> 16) & 0xff, (value >> 8) & 0xff, value & 0xff].join(",")));
+  const longHair = async (who: "red" | "leaf", look: Partial<Look>) => {
+    const picture = await back(who, { hair: 9, ...look });
+    return [0, 1, 2, 3, 4].map((frame) => {
+      let total = 0;
+      for (let y = frame * 64 + 40; y < frame * 64 + 64; y++) for (let x = 0; x < 64; x++) {
+        const i = (y * 64 + x) * 4;
+        if (picture.data[i + 3] && purple.has([picture.data[i], picture.data[i + 1], picture.data[i + 2]].join(","))) total++;
+      }
+      return total;
+    });
+  };
+  const [leafLong, leafShort, redShort, redLong] = await Promise.all([longHair("leaf", {}), longHair("leaf", { head: styleOf("Red") }), longHair("red", {}), longHair("red", { head: styleOf("Beauty") })]);
+  for (let frame = 0; frame < 5; frame++) {
+    assert.ok(leafLong[frame]! > 120 && leafShort[frame]! < 80, "a Leaf de cabelo curto sem o cabelo comprido nas costas, quadro " + frame);
+    assert.ok(redShort[frame]! < 40 && redLong[frame]! > 120, "o Red de cabelo comprido com ele nas costas, quadro " + frame);
+  }
   // de Bicycle, a roupa do Hiker muda as cores do corpo e a cabeça fica igual
   const world = loadWorld();
   const bike = (await sprite(world, "OBJ_EVENT_GFX_RED_BIKE", "left"))!;

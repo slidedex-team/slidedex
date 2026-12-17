@@ -2,7 +2,7 @@
 
 ## 16 e 17 de dezembro de 2026
 
-Da tarde de 16/12 até a madrugada de 17/12 (commits de ec6af169 a 7f89c63d).
+Da tarde de 16/12 até a tarde de 17/12 (a partir do commit ec6af169).
 
 ### 👤 Personagem (site)
 - Novo menu da conta no estilo do jogo (Ver no mapa, Personagem, Sair) e a tela **Personagem**, com prévia de corpo inteiro, o boneco do mapa virando para os 4 lados, a foto de costas da batalha e os botões **Sortear** e **Original**.
@@ -22,6 +22,7 @@ Da tarde de 16/12 até a madrugada de 17/12 (commits de ec6af169 a 7f89c63d).
 - Foto de corpo inteiro (cartão de treinador, ranking e Hall of Fame): o chapéu e o cabelo agora mudam de forma. O chapéu vem da foto do próprio treinador no FireRed (Youngster, Bug Catcher, Camper, Picnicker, Hiker, Sailor, Swimmer, Fisherman, Team Rocket ♂ e ♀, e o boné do Red e o chapéu da Leaf trocados entre os dois), encaixado pela aba, e o cabelo em volta é cortado rente ao chapéu; o cabelo do Blue, do Rocker, do Black Belt (com a faixa branca), da Beauty e dos Cooltrainers vem da foto deles, encaixado pelos olhos e com contorno preto, o do Bill, o do Prof. Oak e o da Swimmer ♀ usam o espetado do Blue, a Daisy ganha a tiara verde, a Channeler a faixa branca e a Crush Girl o coque com laço, com um cabelo curto a Leaf perde as mechas compridas do ombro, e os outros cabelos usam um curto ou um comprido nas cores do personagem. Sem chapéu, aparece o cabelo. Os chapéus sem foto de frente no FireRed ganham a forma de um parecido nas cores do boneco do mapa deles (o Gentleman de palha em cáqui com faixa vermelha, o quepe branco do Capitão e o azul-escuro do Policial com emblema dourado, e o gorro do Chef desenhado à mão).
 - O cabelo e a roupa do Velho saíram da lista: a careca dele não encaixava na cabeça do Red e da Leaf. Quem estava com ele volta ao original, sem perder o resto do visual. Na Leaf de cabelo curto, de lado, a nuca e as costas seguem o tamanho do Red, sem volume sobrando atrás nem vão entre a cabeça e o corpo.
 - Foto de costas da batalha, nos 5 quadros do arremesso da Poké Ball: o chapéu agora muda de forma. Os bonés (Youngster, Camper, Picnicker, Fisherman, Team Rocket, Capitão, Policial) usam o boné do Red visto de costas, os chapéus de aba (Leaf, Bug Catcher com a faixa oliva, Hiker, Gentleman) usam o chapéu da Leaf de costas, e o Swimmer, o Sailor e o Chef ganham uma touca no formato da cabeça (mais alta no Sailor e no Chef), cada um nas cores dele. Sem chapéu, aparece o cabelo no formato da cabeça, na cor do cabelo escolhido.
+- Foto de costas da batalha: o cabelo comprido também acompanha o cabelo escolhido. A Leaf com um cabelo curto (Red, Blue, Hiker...) fica com a nuca curta, e no lugar do cabelo comprido aparecem os ombros, a blusa e a alça da bolsa, desenhados à mão nos 5 quadros. O Red com um cabelo comprido (Leaf, Beauty, Lass...) ganha o cabelo comprido da Leaf nas costas, quadro a quadro, por cima da mochila e atrás do rosto. Sem a aba do chapéu, o braço e o rosto que ficavam embaixo dela ganham contorno.
 - O contorno escuro do cabelo novo não desce mais como um bloco atrás do rosto (o Blue na Leaf), e cabelo curto com a roupa de outro personagem não deixa vão transparente entre a cabeça e o corpo.
 
 ### 🧭 Viagem

@@ -3,8 +3,8 @@ import path from "node:path";
 import UPNG from "upng-js";
 import { paths } from "../../shared/paths.js";
 import type { RgbaImage } from "../battle-render/image.js";
-import { LOOK_HATS, lookMask, SWATCHES, type Look, type LookSheet } from "./look.js";
-import { styleRamps } from "./lookStyles.js";
+import { LOOK_HATS, lookMask, styleGfx, SWATCHES, type Look, type LookSheet } from "./look.js";
+import { LONG_HAIR, styleRamps } from "./lookStyles.js";
 
 /**
  * A foto de costas da batalha (5 quadros de 64×64: parado e o arremesso da Poké Ball). O FireRed só tem foto de costas do
@@ -138,6 +138,248 @@ function shapeOf(look: Look, sheet: LookSheet): Shape {
  * chapéu. `file` é a foto (para achar a do outro personagem na mesma pasta).
  */
 export function dressBack(raw: RgbaImage, painted: RgbaImage, sheet: LookSheet, look: Look, file?: string): RgbaImage {
+  const hatted = dressBackHat(raw, painted, sheet, look, file);
+  const head = styleGfx(look, "head");
+  if (sheet === "leaf_back" && head && !LONG_HAIR.has(head) && raw.width === 64) return cutBackHair(hatted, look);
+  if (sheet === "red_back" && head && LONG_HAIR.has(head) && raw.width === 64) return growBackHair(hatted, raw, look, file);
+  return hatted;
+}
+
+/** O primeiro pedaço de pele embaixo do chapéu (a orelha e a bochecha): o ponto que encaixa a cabeça do Red na da Leaf. */
+function faceAnchor(image: RgbaImage, sheet: LookSheet, frame: number, head: Head): { x: number; y: number } | undefined {
+  const rows = lookMask(sheet)?.rows ?? [];
+  // só a pele embaixo do chapéu (a mão levantada do arremesso fica de fora)
+  const skin = (x: number, y: number) => x >= head.left && x <= head.right + 8 && rows[frame * 64 + y]?.[x] === "s" && image.data[((frame * 64 + y) * 64 + x) * 4 + 3]! > 0;
+  for (let y = head.top; y < 64; y++) {
+    if (![...Array(64).keys()].some((x) => skin(x, y))) continue;
+    const xs = [0, 1, 2].flatMap((dy) => [...Array(64).keys()].filter((x) => skin(x, y + dy)));
+    return { x: Math.min(...xs), y };
+  }
+  return undefined;
+}
+
+/**
+ * O Red de cabelo comprido, de costas: o cabelo comprido da Leaf do mesmo quadro (o que fica embaixo do chapéu dela),
+ * encaixado pela orelha, por cima das costas e da mochila e atrás da pele, na cor do cabelo escolhido, com o contorno dela.
+ */
+function growBackHair(image: RgbaImage, raw: RgbaImage, look: Look, file?: string): RgbaImage {
+  const leaf = load(file?.replace(/red-back\.png$/, "leaf-back.png") ?? "assets/battle/firered-leafgreen/trainers/leaf-back.png");
+  const leafMask = lookMask("leaf_back");
+  const redMask = lookMask("red_back");
+  if (!leaf || !leafMask || !redMask) return image;
+  const ramps = styleRamps(look);
+  const hair = SWATCHES.hair[look.hair]?.ramp ?? ramps.hair ?? BACK_HAIR;
+  const tones = leafMask.tones.get("a") ?? new Map<number, number>();
+  const data = new Uint8Array(image.data);
+  for (let frame = 0; (frame + 1) * 64 <= Math.min(image.height, leaf.height); frame++) {
+    const redHead = headOf(raw, "red_back", frame), leafHead = headOf(leaf, "leaf_back", frame);
+    const mine = redHead && faceAnchor(raw, "red_back", frame, redHead), theirs = leafHead && faceAnchor(leaf, "leaf_back", frame, leafHead);
+    if (!mine || !theirs || !redHead || !leafHead) continue;
+    const dx = mine.x - theirs.x, dy = mine.y - theirs.y;
+    const color = (x: number, y: number) => {
+      const i = ((frame * 64 + y) * 64 + x) * 4;
+      return leaf.data[i + 3] ? (leaf.data[i]! << 16) | (leaf.data[i + 1]! << 8) | leaf.data[i + 2]! : -1;
+    };
+    // o rosto do Red fica por cima: em cada linha da cabeça, nada do cabelo novo da beirada do rosto para a direita
+    const faceLeft = new Map<number, number>();
+    for (let y = mine.y; y < 64; y++) {
+      const xs = [...Array(64).keys()].filter((x) => x >= mine.x - 3 && x <= redHead.right + 8 && redMask.rows[frame * 64 + y]?.[x] === "s");
+      if (!xs.length) break;
+      faceLeft.set(y, Math.min(...xs));
+    }
+    const free = (x: number, y: number) =>
+      x >= 0 && y > redHead.bottom && x < 64 && y < 64 && redMask.rows[frame * 64 + y]?.[x] !== "s" && x < (faceLeft.get(y) ?? faceLeft.get(y - 1) ?? 99) - 1;
+    const strands = new Set<number>();
+    for (let y = leafHead.bottom + 1; y < 64; y++)
+      for (let x = 0; x < 64; x++) if (leafMask.rows[frame * 64 + y]?.[x] === "a" && color(x, y) >= 0) strands.add(y * 64 + x);
+    const put = (x: number, y: number, value: number) => data.set([(value >> 16) & 0xff, (value >> 8) & 0xff, value & 0xff, 255], ((frame * 64 + y) * 64 + x) * 4);
+    for (const key of strands) {
+      const x = key % 64, y = Math.floor(key / 64);
+      for (const [ox, oy] of AROUND) {
+        const nx = x + ox, ny = y + oy;
+        if (strands.has(ny * 64 + nx) || color(nx, ny) < 0 || brightness(color(nx, ny)) >= 60) continue;
+        if (free(nx + dx, ny + dy)) put(nx + dx, ny + dy, OUTLINE);
+      }
+    }
+    const placed = new Set<number>();
+    for (const key of strands) {
+      const x = key % 64, y = Math.floor(key / 64);
+      if (!free(x + dx, y + dy)) continue;
+      put(x + dx, y + dy, hair[tones.get(color(x, y)) ?? 1] ?? hair[hair.length - 1]!);
+      placed.add((y + dy) * 64 + x + dx);
+    }
+    // contorno onde o cabelo encosta no fundo, e os buracos de um pixel entre o cabelo e o corpo
+    const opaque = (x: number, y: number) => x >= 0 && y >= 0 && x < 64 && y < 64 && data[((frame * 64 + y) * 64 + x) * 4 + 3]! > 0;
+    for (const key of placed) {
+      const x = key % 64, y = Math.floor(key / 64);
+      for (const [ox, oy] of SIDES) if (x + ox >= 0 && y + oy >= 0 && x + ox < 64 && y + oy < 64 && !opaque(x + ox, y + oy)) put(x + ox, y + oy, OUTLINE);
+    }
+    for (let y = redHead.bottom; y < 64; y++)
+      for (let x = 0; x < 64; x++)
+        if (!opaque(x, y) && SIDES.every(([ox, oy]) => opaque(x + ox, y + oy)) && SIDES.some(([ox, oy]) => placed.has((y + oy) * 64 + x + ox))) put(x, y, OUTLINE);
+  }
+  return { width: image.width, height: image.height, data };
+}
+
+/**
+ * A Leaf de cabelo curto, de costas: o cabelo comprido sai e no lugar dele entram a nuca, os ombros, a blusa e a alça da
+ * bolsa, desenhados à mão quadro a quadro (o FireRed não tem o corpo dela sem o cabelo), a partir da linha y. Letras: o contorno, a/A/B o cabelo, s/S a pele, t/T a blusa,
+ * g/G a alça; "." apaga e " " deixa o que já está.
+ */
+const LEAF_SHORT: { y: number; rows: string[] }[] = [
+  {
+    y: 36,
+    rows: [
+      ".................",
+      "................",
+      ".................oAAAABAAAAABAAAAB",
+      "..................oBAABBAABBABBSSSS",
+      "...................oBBoBBBoBBBoSSSS",
+      "....................oo.ooooSSSSSSSS    ...",
+      "........................ossSTTTTTTTToo....",
+      ".......................osssGTttttttTTo....",
+      "......................ossSGGtttTTTTTTo....",
+      ".....................osssS GTtTTTTTTTo....",
+      "....................ossS    TtTTTTTTTo....",
+      "....................oss sS   TTTTTTTTo....",
+      ".....................o    S   TTTTTTTo....",
+      ".....................          TTTTTo.....",
+      ".....................      S     TTT o....",
+      ".....................o            TT  ....",
+      "....................               TT o...",
+      "....................o    S S       T   ...",
+      "...................",
+      "...................     oo",
+      "                       S",
+    ],
+  },
+  {
+    y: 42,
+    rows: [
+      "              ..oAAAABAAAAABAAAAB",
+      "              ...oBAABBAABBABBSSSSS   o...",
+      "              ....oBBoBBBoBBBoSSSSSSSo....",
+      "              .....oo.ooooSSSSSSSSSSSo....",
+      "              ............oSSSSSSSSSSo....",
+      "              ............ossSTTTTTTTo....",
+      "              ...........ossStttTGGTTo....",
+      "              ..........osssStTTTGGTTo....",
+      "              .........osssSTTTTTGGTToooo.",
+      "              ........osssSoTTTT   T     .",
+      "              .......osssSoTTTTT  G",
+      "              ......osssSoTTTTTTGGT",
+      "              .....osssSoTTTTTTGGTT",
+      "              ....osssSoTTTTTTGGTTT S",
+      "              ..oosssSoTTTTTTGGTT",
+      "                ssssSoTTTTTTGGTTT  T",
+      "                 ssSoTTTTTTGGT T",
+      "                  SoTTTTTTGGTT",
+      "                    oTTTTTGG",
+      "                    .oTTTT G",
+    ],
+  },
+  {
+    y: 39,
+    rows: [
+      "                ......oAAAABAAAAABAAAAB",
+      "                .......oBAABBAABBABBSSSS",
+      "                ........oBBoBBBoBBBoSSSS",
+      "                 ........oo.ooooSSSSSSSS    ....",
+      "                 o.............oSSSSSSSSS  .....",
+      "                  o............oSSSSSSSSSo......",
+      "                   ooooooooooooSSSSSSSSSo.......",
+      "                  SsssSTTTTTTTTTTTTTTTTo........",
+      "                  SssStttTTTTTTTTGGTTTo.........",
+      "                  oSTTTTTTTTTTTTTGGTTo..........",
+      "                 .oTTTTTTTTTTTTTG GTooooo.......",
+      "                ..oTTTTTTTTTTTTT   os    .......",
+      "                ..oTTTTTTTTTTTTT   o    o.......",
+      "                ...oTTTTTTTTTTT   o       ......",
+      "                ...oTTTTTTTTTTG   o",
+      "                ....oTTTTTTTTG   o",
+      "                ....oTTTTTTTGG",
+      "                .....oTTTTTGG",
+      "                ......oTTTGG",
+    ],
+  },
+  {
+    y: 32,
+    rows: [
+      ".............o",
+      ".............o",
+      ".............o",
+      ".............o",
+      ".............o",
+      "..............oAAAABAAAAABAAAA",
+      "...............oBAABBAABBABBSSS",
+      "................oBBoBBBoBBBoSSS",
+      ".................oo.ooooSSSSSS      .....",
+      ".......................oSSSSSS     ......",
+      "................ooooooosSTTTTTo..........",
+      "...............oGGGsSTTTTTTTTo...........",
+      "..............       TTTTTTT   ..........",
+      ".............o     TTTTTTT",
+      "............       TTTTTT",
+      "...........        GG T",
+      ".........         TTG",
+      "                       G",
+    ],
+  },
+  {
+    y: 35,
+    rows: [
+      "..............o",
+      "...............o",
+      "...............o",
+      "...............o",
+      "...............o",
+      "...............o",
+      "................oAAAABAAAAABAAAA",
+      ".................oBAABBAABBABBSSS",
+      "..................oBBoBBBoBBBoSSS",
+      "...................oo.ooooSSSSSS      .....",
+      ".........................oSSSSSS     ......",
+      "..................ooooooosSTTTTTo",
+      ".................oGGGsSTTTTTTTTo",
+      "................       TTTTTTT",
+      "...............o     TTTTTTT",
+      "  ............       TTTTTT",
+      "  ...........        GG T",
+      "  .........         TTG",
+      "                         G",
+    ],
+  },
+];
+
+function cutBackHair(image: RgbaImage, look: Look): RgbaImage {
+  const ramps = styleRamps(look);
+  const ramp = (part: "hair" | "skin" | "top" | "bag", original: number[]) => SWATCHES[part][look[part]]?.ramp ?? ramps[part] ?? original;
+  const hair = SWATCHES.hair[look.hair]?.ramp ?? ramps.hair ?? BACK_HAIR;
+  const skin = ramp("skin", [0xffe6b4, 0xdebd9c]);
+  const top = ramp("top", [0x73a4c5, 0x39397b]);
+  const bag = ramp("bag", [0xffde6a, 0xdeb46a]);
+  const colors: Record<string, number> = { o: OUTLINE, a: hair[0]!, A: hair[1]!, B: hair[2] ?? hair[1]!, s: skin[0]!, S: skin[1]!, t: top[0]!, T: top[1]!, g: bag[0]!, G: bag[1]! };
+  const data = new Uint8Array(image.data);
+  for (const [frame, patch] of LEAF_SHORT.entries()) {
+    if ((frame + 1) * 64 > image.height) break;
+    for (const [dy, row] of patch.rows.entries()) {
+      const y = frame * 64 + patch.y + dy;
+      for (let x = 0; x < row.length; x++) {
+        const letter = row[x]!;
+        const i = (y * 64 + x) * 4;
+        if (letter === " ") continue;
+        if (letter === ".") data[i + 3] = 0;
+        else {
+          const color = colors[letter]!;
+          data.set([(color >> 16) & 0xff, (color >> 8) & 0xff, color & 0xff, 255], i);
+        }
+      }
+    }
+  }
+  return { width: image.width, height: image.height, data };
+}
+
+function dressBackHat(raw: RgbaImage, painted: RgbaImage, sheet: LookSheet, look: Look, file?: string): RgbaImage {
   const shape = shapeOf(look, sheet);
   if (raw.width !== 64) return painted;
   const ramps = styleRamps(look);
@@ -274,6 +516,16 @@ export function dressBack(raw: RgbaImage, painted: RgbaImage, sheet: LookSheet, 
         const nx = x + ox, ny = y + oy;
         if (nx >= 0 && ny >= 0 && nx < 64 && ny < 64 && !alpha(nx, ny) && ny <= own.bottom + 1) rim.add(ny * 64 + nx);
       }
+    }
+    // o que o chapéu de antes cobria e agora encosta no fundo (o braço e o rosto embaixo da aba) ganha contorno onde a aba estava
+    const lit = (x: number, y: number) => {
+      const i = at(y * 64 + x);
+      return data[i + 3]! > 0 && data[i]! + data[i + 1]! + data[i + 2]! > 60;
+    };
+    for (const key of old) {
+      if (alpha(key % 64, Math.floor(key / 64))) continue;
+      const x = key % 64, y = Math.floor(key / 64);
+      if (SIDES.some(([ox, oy]) => x + ox >= 0 && y + oy >= 0 && x + ox < 64 && y + oy < 64 && !drawn.has((y + oy) * 64 + x + ox) && !lined.has((y + oy) * 64 + x + ox) && lit(x + ox, y + oy))) rim.add(key);
     }
     for (const key of rim) put(key, OUTLINE);
     // os buracos que o chapéu de antes deixou embaixo da aba
