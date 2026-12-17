@@ -329,7 +329,7 @@ async function continueFlow(container: Container, pokemonId: number, lines: stri
       flows.set(pokemonId, flow);
       const row = new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
         new ButtonBuilder().setCustomId(customId("evo", flow.userId, pokemonId, "yes")).setLabel("Evoluir").setStyle(ButtonStyle.Success),
-        new ButtonBuilder().setCustomId(customId("evo", flow.userId, pokemonId, "no")).setLabel("Parar (B)").setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId(customId("evo", flow.userId, pokemonId, "no")).setLabel("Parar a evolução").setStyle(ButtonStyle.Secondary),
       );
       return present(container, flow, [...lines, ...(lines.length ? [""] : []), `O quê? ${monMention(container, owned.data.species, name)} está evoluindo!`], COLORS.shiny, [row]);
     }

@@ -900,17 +900,34 @@ function isBackWay(world: World, map: WorldMap, key: string, keys: string[]): bo
   return others.every((other) => indoorY(other) > y);
 }
 
+/** Onde o destino está no mapa: a pessoa ou placa, ou a porta, escada ou saída (que não têm x próprio). */
+function spotOf(destination: Destination): { x: number; y: number } {
+  const points = destination.targets.length ? destination.targets : destination.goals;
+  const middle = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / Math.max(1, values.length);
+  return { x: destination.x ?? middle(points.map((point) => point.x)), y: middle(points.map((point) => point.y)) };
+}
+
 /**
- * Nomes repetidos entre os destinos alcançáveis ganham a posição (da esquerda para a direita). Só conta o que
- * dá para alcançar: no Mt. Moon B1F cada trecho isolado tem uma escada de subir e uma de descer.
+ * Nomes repetidos ganham a posição: da esquerda para a direita ou, quando estão um em cima do outro, de cima para
+ * baixo. Só conta o que entra na lista: no menu, o que está na tela; no Mt. Moon B1F cada trecho isolado tem uma
+ * escada de subir e uma de descer.
  */
 function labelDuplicates(routes: Route[]): Route[] {
   const byLabel = new Map<string, Destination[]>();
   for (const { destination } of routes) byLabel.set(destination.label, [...(byLabel.get(destination.label) ?? []), destination]);
   for (const group of byLabel.values()) {
     if (group.length < 2) continue;
-    group.sort((a, b) => (a.x ?? 0) - (b.x ?? 0));
-    const names = group.length === 2 ? ["da esquerda", "da direita"] : group.length === 3 ? ["da esquerda", "do meio", "da direita"] : group.map((_, index) => String(index + 1));
+    const spots = new Map(group.map((destination) => [destination, spotOf(destination)]));
+    const xs = group.map((destination) => spots.get(destination)!.x);
+    const ys = group.map((destination) => spots.get(destination)!.y);
+    const vertical = Math.max(...ys) - Math.min(...ys) > Math.max(...xs) - Math.min(...xs);
+    group.sort((a, b) => {
+      const [first, second] = [spots.get(a)!, spots.get(b)!];
+      return vertical ? first.y - second.y || first.x - second.x : first.x - second.x || first.y - second.y;
+    });
+    const names = vertical
+      ? group.length === 2 ? ["de cima", "de baixo"] : group.length === 3 ? ["de cima", "do meio", "de baixo"] : group.map((_, index) => String(index + 1))
+      : group.length === 2 ? ["da esquerda", "da direita"] : group.length === 3 ? ["da esquerda", "do meio", "da direita"] : group.map((_, index) => String(index + 1));
     group.forEach((destination, index) => (destination.label += " (" + names[index] + ")"));
   }
   return routes;
@@ -1036,9 +1053,10 @@ function forwardPassage(
 export function menuRoutes(host: { world: World; state: CampaignState; rivalName: string }, visible: (x: number, y: number) => boolean): Route[] {
   const found = search(host);
   const places = destinations(host);
-  const all = labelDuplicates(places.map((destination) => routeTo(host, destination, found)).filter((route): route is Route => route !== null));
+  const all = places.map((destination) => routeTo(host, destination, found)).filter((route): route is Route => route !== null);
   const isSeen = (route: Route) => route.destination.targets.some((target) => visible(target.x, target.y));
-  const seen = all.filter(isSeen).sort((a, b) => a.steps - b.steps);
+  // "da esquerda"/"da direita" entre os que estão na tela (os de fora não contam para a posição)
+  const seen = labelDuplicates(all.filter(isSeen)).sort((a, b) => a.steps - b.steps);
   // as portas, escadas e saídas: andando para o lado delas o jogador passa direto (buraco no chão só pelo menu)
   const passages = places.filter((destination) => (destination.key.startsWith("w:") || destination.key.startsWith("c:")) && destination.emoji !== "🕳️");
   const explore = exploreDestinations(host, found, passages)

@@ -765,3 +765,32 @@ test("setas: seguindo em frente até a porta, o tapete de saída ou a divisa do 
   await settle(host);
   assert.equal(arrow("left").goal.arrival.kind, "none", "andando para o lado, a porta não puxa o jogador");
 });
+
+test("menu: nomes repetidos ganham a posição real (portas pelo lugar delas, um em cima do outro vira de cima/de baixo) e no menu só contam os que estão na tela", () => {
+  const world = loadWorld();
+  const at = (map: string) => {
+    const state = newGame();
+    const warp = world.maps[map]!.warps[0]!;
+    state.map = map;
+    state.player = { ...state.player, x: warp.x, y: warp.y };
+    return { world, state, rivalName: "Blue" };
+  };
+  const middle = (points: { x: number }[]) => points.reduce((sum, point) => sum + point.x, 0) / points.length;
+  // as duas entradas da área 3 não têm x próprio: antes saíam na ordem dos warps
+  const safari = reachable(at("MAP_SAFARI_ZONE_NORTH")).filter((route) => /^Entrar: Safari Zone \(área 3\)/.test(route.destination.label));
+  const left = safari.find((route) => /da esquerda/.test(route.destination.label))!;
+  const right = safari.find((route) => /da direita/.test(route.destination.label))!;
+  assert.ok(middle(left.destination.targets) < middle(right.destination.targets));
+  // no Mt. Moon as duas Garotas estão longe uma da outra na vertical
+  const moon = reachable(at("MAP_MT_MOON_1F")).filter((route) => /^Falar com Garota/.test(route.destination.label));
+  const top = moon.find((route) => /de cima/.test(route.destination.label))!;
+  const bottom = moon.find((route) => /de baixo/.test(route.destination.label))!;
+  assert.ok(top.destination.targets[0]!.y < bottom.destination.targets[0]!.y);
+  // na tela só um dos dois Garotos da Viridian Forest: sem "da esquerda"
+  const forest = at("MAP_VIRIDIAN_FOREST");
+  const boys = reachable(forest).filter((route) => /^Falar com Garoto/.test(route.destination.label));
+  assert.equal(boys.length, 2);
+  const cut = (boys[0]!.destination.targets[0]!.x + boys[1]!.destination.targets[0]!.x) / 2;
+  const seen = menuRoutes(at("MAP_VIRIDIAN_FOREST"), (x) => x < cut).filter((route) => /^Falar com Garoto/.test(route.destination.label));
+  assert.deepEqual(seen.map((route) => route.destination.label), ["Falar com Garoto"]);
+});
