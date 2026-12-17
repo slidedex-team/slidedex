@@ -7,7 +7,7 @@ import { loadDefaultBattleAssets, loadDefaultSprites } from "../battle-render/sc
 import { cropImage, fillRect, upscale } from "../battle-render/image.js";
 import { drawText, encodeText, measureText } from "../battle-render/font.js";
 import { drawMultichoice, type MultichoiceWindow } from "../pc-render/menus.js";
-import { applyLook, applyLookSheet, decodeLook, lookTarget, overworldSheet } from "./look.js";
+import { applyLook, applyLookSheet, decodeLook, lookTarget, overworldSheet, paintStyle, STYLE_NECK, styleGfx } from "./look.js";
 import type { Facing, SceneFrame } from "./state.js";
 import type { World, WorldMap } from "./world.js";
 
@@ -83,6 +83,17 @@ export async function sprite(world: World, gfx: string, facing: Facing, step: 0 
   const look = code ? decodeLook(code) : undefined;
   const lookSheet = overworldSheet(name);
   if (look && lookSheet) frame = applyLook(frame, lookSheet, look, index);
+  // a cabeça e a roupa de outro personagem (andando a pé): as linhas do boneco dele no mesmo quadro, com as cores por cima
+  if (look && lookSheet?.endsWith("_normal")) {
+    for (const [part, from, to] of [["head", 0, STYLE_NECK], ["body", STYLE_NECK, info.height]] as const) {
+      const other = styleGfx(look, part);
+      const style = other ? world.graphics[other] : undefined;
+      if (!style || style.width !== info.width || style.height !== info.height || style.frames < 9) continue;
+      const source = await image(style.file);
+      for (let y = from; y < to; y++) frame.data.set(source.data.subarray((y * source.width + index * style.width) * 4, (y * source.width + (index + 1) * style.width) * 4), y * info.width * 4);
+      frame = paintStyle(frame, from, to, look, part);
+    }
+  }
   return flip ? flipHorizontal(frame) : frame;
 }
 

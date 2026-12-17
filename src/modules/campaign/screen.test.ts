@@ -992,7 +992,7 @@ test("site: o visual escolhido no site fica salvo no jogo e o mapa do Discord us
   assert.deepEqual(await siteJourney(container, { ...request, item: "zz" }), { erro: "Visual inválido." });
   const saved = await siteJourney(container, { ...request, item: "600000" });
   assert.match(saved.aviso ?? "", /Visual salvo/);
-  assert.equal((await container.campaigns.get("u1"))!.state.look, "6000000", "os códigos de antes dos sapatos ganham o sapato original");
+  assert.equal((await container.campaigns.get("u1"))!.state.look, "600000000", "os códigos de antes dos sapatos e dos estilos ganham o sapato e o estilo originais");
   const live = (await openSession(container, "u1", "Leaf", null)) as Session;
   if (hasAssets) {
     const { renderOverworld } = await import("./render.js");

@@ -4,9 +4,10 @@ import { paths } from "../../shared/paths.js";
 
 /**
  * O visual do personagem (customização do site): cada parte troca as cores do sprite do Red ou da Leaf por outra
- * paleta de 3 tons no estilo do GBA. 0 é a cor original. O código tem um caractere (base 36) por parte.
+ * paleta de 3 tons no estilo do GBA, e a cabeça e a roupa podem vir de outro personagem do jogo (como os cosméticos do
+ * PokeMMO). 0 é o original. O código tem um caractere (base 36) por parte.
  */
-export const LOOK_PARTS = ["hat", "hair", "top", "bottom", "skin", "bag", "shoes"] as const;
+export const LOOK_PARTS = ["hat", "hair", "top", "bottom", "skin", "bag", "shoes", "head", "body"] as const;
 export type LookPart = (typeof LOOK_PARTS)[number];
 export type Look = Record<LookPart, number>;
 
@@ -58,22 +59,141 @@ const SKIN: Swatch[] = [
   { name: "Negra", ramp: [0x9c6a4a, 0x6a4129, 0x3a2010] },
 ];
 
-export const SWATCHES: Record<LookPart, Swatch[]> = { hat: COLORS, hair: HAIR, top: COLORS, bottom: COLORS, skin: SKIN, bag: COLORS, shoes: COLORS };
+/**
+ * Os estilos de cabeça e de roupa: personagens do FireRed com o mesmo boneco de 9 quadros do jogador (16×32, parado e
+ * os dois passos de cada lado). A cabeça vem das linhas de cima do boneco deles e a roupa, do resto.
+ */
+export const LOOK_STYLES: { name: string; gfx: string | null }[] = [
+  { name: "Original", gfx: null },
+  ...(
+    [
+      ["Red", "RED_NORMAL"],
+      ["Leaf", "GREEN_NORMAL"],
+      ["Blue", "BLUE"],
+      ["Poké Dude", "TEACHY_TV_HOST"],
+      ["Youngster", "YOUNGSTER"],
+      ["Bug Catcher", "BUG_CATCHER"],
+      ["Camper", "CAMPER"],
+      ["Picnicker", "PICNICKER"],
+      ["Lass", "LASS"],
+      ["Beauty", "BEAUTY"],
+      ["Cooltrainer ♂", "COOLTRAINER_M"],
+      ["Cooltrainer ♀", "COOLTRAINER_F"],
+      ["Hiker", "HIKER"],
+      ["Sailor", "SAILOR"],
+      ["Black Belt", "BLACK_BELT"],
+      ["Rocker", "ROCKER"],
+      ["Super Nerd", "POKE_MANIAC"],
+      ["Scientist", "SCIENTIST"],
+      ["Gentleman", "GENTLEMAN"],
+      ["Fisherman", "FISHER"],
+      ["Channeler", "CHANNELER"],
+      ["Crush Girl", "CRUSH_GIRL"],
+      ["Swimmer ♂", "SWIMMER_M_LAND"],
+      ["Swimmer ♀", "SWIMMER_F_LAND"],
+      ["Team Rocket ♂", "ROCKET_M"],
+      ["Team Rocket ♀", "ROCKET_F"],
+      ["Giovanni", "GIOVANNI"],
+      ["Lorelei", "LORELEI"],
+      ["Prof. Oak", "PROF_OAK"],
+      ["Bill", "BILL"],
+      ["Daisy", "DAISY"],
+      ["Chef", "CHEF"],
+      ["Capitão", "CAPTAIN"],
+      ["Policial", "POLICEMAN"],
+    ] as const
+  ).map(([name, gfx]) => ({ name, gfx: "OBJ_EVENT_GFX_" + gfx })),
+];
+
+const STYLES: Swatch[] = LOOK_STYLES.map((style) => ({ name: style.name, ramp: null }));
+
+export const SWATCHES: Record<LookPart, Swatch[]> = { hat: COLORS, hair: HAIR, top: COLORS, bottom: COLORS, skin: SKIN, bag: COLORS, shoes: COLORS, head: STYLES, body: STYLES };
 
 /** O nome de cada parte (o chapéu da Leaf é chapéu, o do Red é boné). */
 export function partLabel(part: LookPart, female: boolean): string {
-  return { hat: female ? "Chapéu" : "Boné", hair: "Cabelo", top: female ? "Blusa" : "Jaqueta", bottom: female ? "Saia" : "Calça", skin: "Pele", bag: female ? "Bolsa" : "Mochila", shoes: "Sapatos" }[part];
+  return { hat: female ? "Chapéu" : "Boné", hair: "Cabelo", top: female ? "Blusa" : "Jaqueta", bottom: female ? "Saia" : "Calça", skin: "Pele", bag: female ? "Bolsa" : "Mochila", shoes: "Sapatos", head: "Cabeça", body: "Roupa" }[part];
 }
 
-export const DEFAULT_LOOK: Look = { hat: 0, hair: 0, top: 0, bottom: 0, skin: 0, bag: 0, shoes: 0 };
+export const DEFAULT_LOOK: Look = { hat: 0, hair: 0, top: 0, bottom: 0, skin: 0, bag: 0, shoes: 0, head: 0, body: 0 };
+
+/** A linha do boneco do mapa onde a cabeça acaba e a roupa começa, e onde começam as pernas. */
+export const STYLE_NECK = 22;
+const STYLE_LEGS = 27;
+
+/** O personagem de onde vem a cabeça ou a roupa (undefined: a do próprio jogador). */
+export function styleGfx(look: Look, part: "head" | "body"): string | undefined {
+  return LOOK_STYLES[look[part]]?.gfx ?? undefined;
+}
+
+const OUTLINE = new Set([0x000000, 0x7b4141]);
+// as cores de pele que os personagens do FireRed usam (clara e sombra)
+const SKIN_TONES = new Map<number, 0 | 1>([
+  [0xffc594, 0],
+  [0xffd5b4, 0],
+  [0xf6bd94, 0],
+  [0xde9473, 1],
+]);
+
+/**
+ * Pinta as linhas [from, to) que vieram de outro personagem: a pele com a cor da pele, e o resto com a cor da parte
+ * (na cabeça, a do boné ou chapéu; na roupa, a jaqueta em cima, a calça nas pernas e o sapato no pé). Sem máscara: os
+ * tons saem da claridade de cada cor (a mais clara vira o tom claro, a mais escura, o escuro).
+ */
+export function paintStyle(frame: RgbaImage, from: number, to: number, look: Look, region: "head" | "body"): RgbaImage {
+  const data = new Uint8Array(frame.data);
+  const colorAt = (x: number, y: number) => {
+    const i = (y * frame.width + x) * 4;
+    return data[i + 3] === 0 ? -1 : (data[i]! << 16) | (data[i + 1]! << 8) | data[i + 2]!;
+  };
+  const lowest = (x: number) => {
+    for (let y = frame.height - 1; y >= 0; y--) {
+      const color = colorAt(x, y);
+      if (color >= 0 && !OUTLINE.has(color)) return y;
+    }
+    return -1;
+  };
+  // na cabeça vale a cor do boné ou chapéu; sem ela, a do cabelo (estilo que é só cabelo, como o da Beauty)
+  const headPart: LookPart = !look.hat && look.hair ? "hair" : "hat";
+  const partOf = (x: number, y: number): LookPart => (region === "head" ? headPart : y >= lowest(x) && y >= STYLE_LEGS ? "shoes" : y >= STYLE_LEGS ? "bottom" : "top");
+  const groups = new Map<LookPart, Set<number>>();
+  for (let y = from; y < to; y++)
+    for (let x = 0; x < frame.width; x++) {
+      const color = colorAt(x, y);
+      if (color < 0 || OUTLINE.has(color) || SKIN_TONES.has(color)) continue;
+      const part = partOf(x, y);
+      if (!groups.has(part)) groups.set(part, new Set());
+      groups.get(part)!.add(color);
+    }
+  const light = (color: number) => ((color >> 16) & 0xff) * 3 + ((color >> 8) & 0xff) * 6 + (color & 0xff);
+  const tones = new Map<LookPart, Map<number, 0 | 1 | 2>>();
+  for (const [part, colors] of groups) {
+    const sorted = [...colors].sort((a, b) => light(b) - light(a));
+    tones.set(part, new Map(sorted.map((color, index) => [color, (sorted.length === 1 ? 1 : Math.min(2, Math.floor((index * 3) / sorted.length))) as 0 | 1 | 2])));
+  }
+  for (let y = from; y < to; y++)
+    for (let x = 0; x < frame.width; x++) {
+      const color = colorAt(x, y);
+      if (color < 0 || OUTLINE.has(color)) continue;
+      const skin = SKIN_TONES.get(color);
+      const part = skin !== undefined ? "skin" : partOf(x, y);
+      const ramp = SWATCHES[part][look[part]]?.ramp;
+      const tone = skin ?? tones.get(part)?.get(color);
+      if (!ramp || tone === undefined) continue;
+      const i = (y * frame.width + x) * 4;
+      data[i] = (ramp[tone] >> 16) & 0xff;
+      data[i + 1] = (ramp[tone] >> 8) & 0xff;
+      data[i + 2] = ramp[tone] & 0xff;
+    }
+  return { width: frame.width, height: frame.height, data };
+}
 
 export function encodeLook(look: Look): string {
   return LOOK_PARTS.map((part) => look[part].toString(36)).join("");
 }
 
-/** O código do visual (7 caracteres; os de 6, de antes dos sapatos, continuam valendo), ou undefined se não vale. */
+/** O código do visual (9 caracteres; os de 6 e 7, de antes dos sapatos e dos estilos, continuam valendo), ou undefined se não vale. */
 export function decodeLook(code: unknown): Look | undefined {
-  if (typeof code !== "string" || (code.length !== LOOK_PARTS.length && code.length !== LOOK_PARTS.length - 1) || !/^[0-9a-z]+$/.test(code)) return undefined;
+  if (typeof code !== "string" || ![6, 7, LOOK_PARTS.length].includes(code.length) || !/^[0-9a-z]+$/.test(code)) return undefined;
   const look = { ...DEFAULT_LOOK };
   for (const [index, part] of LOOK_PARTS.entries()) {
     const value = parseInt(code[index] ?? "0", 36);
