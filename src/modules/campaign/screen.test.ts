@@ -85,9 +85,18 @@ test("tela do jogo: no Mart dá para ver preços, escolher a quantidade e vender
   const list = json(await buildScreen(session));
   assert.match(list, /Poké Ball/);
   assert.match(list, /Vender/);
-  assert.match(json(await buildScreen(session, { mart: { mode: "buy", item: "potion" } })), /×10/);
+  const chosen = json(await buildScreen(session, { mart: { mode: "buy", item: "potion" } }));
+  assert.match(chosen, /×10/);
+  // o item fica escolhido no select (com o preço e a descrição), sem Voltar nem Cancelar
+  assert.match(chosen, /"label":"Potion","value":"potion","description":"₽300 · [^"]+","default":true/);
+  assert.doesNotMatch(chosen + list, /"label":"(Voltar|Cancelar)"/);
+  assert.match(list, /"label":"Sair da loja"/);
   await container.bag.add("u1", "potion", 3);
   assert.match(json(await buildScreen(session, { mart: { mode: "sell" } })), /Potion ×3/);
+  const selling = json(await buildScreen(session, { mart: { mode: "sell", item: "potion" } }));
+  assert.match(selling, /"custom_id":"jg:u1:sellq:potion:3"/);
+  assert.match(selling, /"label":"Comprar"/);
+  assert.doesNotMatch(selling, /"label":"(Voltar|Cancelar)"/);
 });
 
 test("Mart: Outra quantidade… abre a janela para digitar quanto comprar ou vender, com o limite do dinheiro ou da mochila", async () => {
@@ -180,13 +189,18 @@ test("tela do jogo: o PC do quarto abre direto o PC do jogador, com a Potion gua
   assert.match(player, /Acessou o PC de Leaf/);
   assert.match(player, /Itens guardados.*Caixa de correio.*Desligar/);
   assert.match(json(await buildScreen(session, { pc: { screen: "mail" } })), /Não há cartas aqui/);
-  assert.match(json(await buildScreen(session, { pc: { screen: "items" } })), /Retirar item.*Guardar item.*Cancelar/);
+  // Itens guardados já abre a lista para retirar (com Guardar item e o menu do PC embaixo), sem Cancelar nem Voltar
+  const items = json(await buildScreen(session, { pc: { screen: "items" } }));
+  assert.match(items, /Potion ×1/);
+  assert.match(items, /Guardar item.*Menu do PC/);
+  assert.doesNotMatch(items, /"label":"(Cancelar|Voltar)"/);
   assert.match(json(await buildScreen(session, { pc: { screen: "withdraw" } })), /Potion ×1/);
+  // escolhido o item, a quantidade e o Dar nos botões, com o item marcado no select
   const picked = json(await buildScreen(session, { pc: { screen: "withdraw", item: "potion" } }));
-  assert.match(picked, /selecionado/);
-  assert.match(picked, /"Retirar".*"Dar".*"Cancelar"/);
-  assert.match(json(await buildScreen(session, { pc: { screen: "withdraw", item: "potion", step: "amount" } })), /Todos \(1\)/);
-  assert.match(json(await buildScreen(session, { pc: { screen: "withdraw", item: "potion", step: "give" } })), /Escolha quem vai segurar/);
+  assert.match(picked, /"value":"potion","description":"[^"]*","default":true/);
+  assert.match(picked, /Todos \(1\).*Dar a um Pokémon/);
+  assert.doesNotMatch(picked, /"label":"(Cancelar|Voltar)"/);
+  assert.match(json(await buildScreen(session, { pc: { screen: "withdraw", item: "potion", step: "give" } })), /Dar a qual Pokémon\?/);
   assert.match(json(await buildScreen(session, { pc: { screen: "deposit" } })), /Não há nada neste bolso para guardar/);
   await container.bag.add("u1", "antidote", 3);
   await container.bag.add("u1", "poke-ball", 2);
@@ -559,6 +573,22 @@ test("tela do jogo: a seta que para na frente da escada pergunta se é para pass
   assert.match(asking, /:nopass"/);
   delete session.state.session.passage;
   assert.doesNotMatch(ids(await buildScreen(session)), /:pass"/, "com o Não a pergunta some");
+});
+
+test("S.S. Anne: andando pelo corredor das cabines a seta segue em frente, e só para baixo entra (as portas com seta, MB_SOUTH_ARROW_WARP)", async () => {
+  const { session } = await setup();
+  session.state.map = "MAP_SSANNE_1F_CORRIDOR";
+  session.state.session = { objects: {}, hidden: [], shown: [] };
+  const arrows = (x: number, y: number) => {
+    session.state.player = { x, y, facing: "right", elevation: 3 };
+    return Object.fromEntries(menuRoutes(session.host, () => true).filter((entry) => entry.destination.key.startsWith("e:")).map((entry) => [entry.destination.key.slice(2), entry]));
+  };
+  for (let x = 4; x <= 28; x++) {
+    const here = arrows(x, 9);
+    for (const side of ["left", "right"]) if (here[side]) assert.doesNotMatch(here[side]!.destination.label, /Cabine/, "corredor em " + x + ": " + side + " não para nas cabines de lado");
+  }
+  // na frente da Cabine 6, para baixo é a porta dela
+  assert.match(arrows(20, 9).down!.destination.label, /Cabine 6/);
 });
 
 test("tela do jogo: o botão Procurar só aparece em mapa com encontro e só fica ativo com mato do lado", async () => {

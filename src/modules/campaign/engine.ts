@@ -936,6 +936,14 @@ export function routeTo(host: { world: World; state: CampaignState }, destinatio
   return { destination, goal: best.goal, path, steps: best.dist };
 }
 
+const ARROW_WARPS: Record<string, Facing> = { MB_SOUTH_ARROW_WARP: "down", MB_NORTH_ARROW_WARP: "up", MB_EAST_ARROW_WARP: "right", MB_WEST_ARROW_WARP: "left" };
+
+/** O lado da seta de um bloco de warp com seta (MB_*_ARROW_WARP): o jogo só leva quando o jogador anda para esse lado. */
+function arrowWarp(world: World, map: WorldMap, x: number, y: number): Facing | undefined {
+  const cell = cellAt(map, x, y);
+  return cell === undefined ? undefined : ARROW_WARPS[behaviorName(world, cell) ?? ""];
+}
+
 const EXPLORE: { facing: Facing; label: string; emoji: string; reach: number }[] = [
   { facing: "up", label: "Andar para o norte", emoji: "⬆️", reach: 5 },
   { facing: "down", label: "Andar para o sul", emoji: "⬇️", reach: 5 },
@@ -964,7 +972,7 @@ function exploreDestinations(host: { world: World; state: CampaignState }, found
       if (dist > option.reach * 3) continue;
       if (!best || progress > best.progress || (progress === best.progress && dist < best.dist)) best = { node, progress, dist };
     }
-    const through = forwardPassage(found, passages, option, progressOf, sideOf, best ? { progress: best.progress, side: sideOf(best.node) } : null);
+    const through = forwardPassage(found, passages, option, progressOf, sideOf, best ? { progress: best.progress, side: sideOf(best.node) } : null, (x, y) => arrowWarp(host.world, map, x, y));
     if (through) {
       const name = through.destination.label.replace(/^Ir para /, "").replace(/ \((norte|sul|leste|oeste)\)$/i, "");
       const ask: Arrival = { kind: "ask", key: through.destination.key, label: through.destination.label };
@@ -988,6 +996,7 @@ function forwardPassage(
   progressOf: (node: { x: number; y: number }) => number,
   sideOf: (node: { x: number; y: number }) => number,
   walk: { progress: number; side: number } | null,
+  arrowOf: (x: number, y: number) => Facing | undefined = () => undefined,
 ): { destination: Destination; goal: Goal } | null {
   let best: { destination: Destination; goal: Goal; side: number; dist: number } | null = null;
   for (const destination of passages) {
@@ -1000,6 +1009,10 @@ function forwardPassage(
       } else if (goal.arrival.kind === "warp") {
         const from = step(goal, opposite(option.facing));
         if (found.prev.get(keyOf(goal)) !== keyOf(from)) continue;
+        // as portas das cabines do S.S. Anne (MB_SOUTH_ARROW_WARP): só levam andando para o lado da seta; passando de
+        // lado pelo corredor o jogador segue em frente, sem a pergunta a cada porta
+        const arrow = arrowOf(goal.x, goal.y);
+        if (arrow && arrow !== option.facing) continue;
       } else continue;
       // na divisa o passo que atravessa conta como mais um bloco à frente
       const progress = progressOf(goal) + (goal.arrival.kind === "connection" ? 1 : 0);

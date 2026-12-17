@@ -797,6 +797,8 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         return present(session, interaction, { mart: { mode: "sell", item: interaction.values[0] } });
       case "sellq":
         return sell(session, interaction, rest[0]!, Number(rest[1]));
+      case "mpage":
+        return present(session, interaction, { mart: { mode: rest[0] === "sell" ? "sell" : "buy", page: Number(rest[1]) || 0 } });
       case "leave":
       case "off":
         if (state.script?.pause?.kind === "mart" || state.script?.pause?.kind === "pc") await resumeScript(session.host);
@@ -827,9 +829,14 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
       case "pcgive":
         if (!interaction.isStringSelectMenu()) return present(session, interaction);
         return pcGive(session, interaction, rest[0] ?? "", Number(interaction.values[0]));
-      case "pcpocket":
+      case "pcpocket": {
         if (state.script?.pause?.kind !== "pc") return present(session, interaction);
-        return present(session, interaction, { pc: { screen: "deposit", ...(rest[0] ? { pocket: rest[0] } : {}) } });
+        const pocket = interaction.isStringSelectMenu() ? interaction.values[0] : rest[0];
+        return present(session, interaction, { pc: { screen: "deposit", ...(pocket ? { pocket } : {}) } });
+      }
+      case "pcpage":
+        if (state.script?.pause?.kind !== "pc") return present(session, interaction);
+        return present(session, interaction, { pc: { screen: rest[0] === "deposit" ? "deposit" : "withdraw", page: Number(rest[1]) || 0, ...(rest[3] ? { pocket: rest[3] } : {}) } });
       case "pcq":
         return pcItemAction(session, interaction, rest[0] as PcScreenName, rest[1] ?? "", Number(rest[2]));
       case "pcoak":
@@ -978,7 +985,7 @@ async function buy(session: Session, interaction: ComponentInteraction | ModalSu
   const bonus = premierBallBonus(item.name, quantity);
   if (bonus) await container.bag.add(userId, "premier-ball", bonus);
   const extra = bonus ? " De brinde: 1 Premier Ball!" : "";
-  return present(session, interaction, { notice: "🛒 Você comprou " + quantity + "× **" + item.displayName + "** por " + money(total) + "." + extra, mart: { mode: "buy" } });
+  return present(session, interaction, { notice: "🛒 Você comprou " + quantity + "× **" + item.displayName + "** por " + money(total) + "." + extra, mart: { mode: "buy", item: item.name } });
 }
 
 async function sell(session: Session, interaction: ComponentInteraction | ModalSubmitInteraction, name: string, quantity: number): Promise<void> {
@@ -988,7 +995,7 @@ async function sell(session: Session, interaction: ComponentInteraction | ModalS
   if (!(await container.bag.take(userId, item.name, quantity))) return present(session, interaction, { notice: "Você não tem tudo isso.", mart: { mode: "sell" } });
   const total = Math.floor(item.price / 2) * quantity;
   await container.trainers.earn(userId, total);
-  return present(session, interaction, { notice: "💰 Você vendeu " + quantity + "× **" + item.displayName + "** por " + money(total) + ".", mart: { mode: "sell" } });
+  return present(session, interaction, { notice: "💰 Você vendeu " + quantity + "× **" + item.displayName + "** por " + money(total) + ".", mart: { mode: "sell", item: item.name } });
 }
 
 /** Tutor de golpes: escolheu o Pokémon, o golpe a esquecer, ou desistiu (VAR_RESULT = FALSE). */
