@@ -667,7 +667,7 @@ export function dressPicture(image: RgbaImage, target: { sheet: LookSheet; frame
   const front = target.sheet === "red_front" || target.sheet === "leaf_front";
   // na foto de frente, o cabelo do Red e o da Leaf ficam nas cores da foto deles (as do boneco do mapa são outras)
   const photoHair = { OBJ_EVENT_GFX_RED_NORMAL: PLAYER.red_front, OBJ_EVENT_GFX_GREEN_NORMAL: PLAYER.leaf_front }[styleGfx(look, "head") ?? ""]?.hair;
-  const ramps = styleRamps(look);
+  const ramps = styleRamps(look, false, true);
   if (front && photoHair && !SWATCHES.hair[look.hair]?.ramp) ramps.hair = photoHair;
   // o próprio chapéu escolhido de volta fica nas cores da foto (a aba azul do chapéu da Leaf não vira cinza)
   if (front && !SWATCHES.hat[look.hat]?.ramp && LOOK_HATS[look.cap]?.gfx === "OBJ_EVENT_GFX_" + PLAYER[target.sheet]?.hat) delete ramps.hat;

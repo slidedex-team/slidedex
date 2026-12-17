@@ -455,6 +455,9 @@ test("Visual: de costas, o cabelo sem chapéu é cabelo (sem a abertura e a vise
   const at = (x: number, y: number) => [0, 1, 2].map((k) => front.data[(y * 64 + x) * 4 + k]).join(",");
   assert.notEqual(at(25, 26), "24,41,82", "a manga do jaleco de frente");
   assert.equal(at(28, 40), "24,41,82", "a barra da camiseta");
+  // a calça branca do jaleco: a perna de trás fica cinza-claro (o tom médio do pano branco das fotos), não cinza-escuro
+  const shade = at(36, 45).split(",").map(Number).reduce((a, b) => a + b, 0);
+  assert.ok(shade > 500, "a perna de trás da calça branca: " + at(36, 45));
   // e a touca do Swimmer não tem o pontinho da abertura do boné: a sombra de trás é de um tom só
   assert.equal(new Set([[30, 23], [31, 24], [32, 25], [33, 26]].map(([x, y]) => color(swimmer, 0, x!, y!))).size, 1);
 });

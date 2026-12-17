@@ -849,14 +849,27 @@ const OUTFIT: [LookPart, string][] = [
  * cartão e da batalha, a Bicycle e o Surf): cada parte que ficou com a cor original ganha os 3 tons do personagem.
  * outfitOnly: só a roupa (de Bicycle e surfando, onde a cabeça já vem vestida).
  */
-export function styleRamps(look: Look, outfitOnly = false): Partial<Record<LookPart, number[]>> {
+/**
+ * Nas fotos, a roupa clara de outro personagem ganha um tom médio mais claro: o pano branco das fotos do FireRed vai do
+ * branco a um cinza-claro e só a sombra é cinza-escura (com o cinza do boneco do mapa no meio, uma perna da calça ficava
+ * branca e a outra cinza-escura).
+ */
+function photoRamp(ramp: number[]): number[] {
+  const sum = (color: number) => ((color >> 16) & 0xff) + ((color >> 8) & 0xff) + (color & 0xff);
+  const [light, middle] = ramp;
+  if (ramp.length < 3 || light === undefined || middle === undefined || sum(light) < 600 || sum(middle) / sum(light) >= 0.65) return ramp;
+  const mix = [16, 8, 0].reduce((color, shift) => color | (Math.round((((light >> shift) & 0xff) + ((middle >> shift) & 0xff)) / 2) << shift), 0);
+  return [light, mix, middle];
+}
+
+export function styleRamps(look: Look, outfitOnly = false, photo = false): Partial<Record<LookPart, number[]>> {
   const ramps: Partial<Record<LookPart, number[]>> = {};
   const free = (part: LookPart) => !SWATCHES[part][look[part]]?.ramp;
   const body = styleGfx(look, "body");
   if (body)
     for (const [part, letters] of OUTFIT) {
       const ramp = free(part) ? rampOf(lettersColors(body, letters)) : null;
-      if (ramp) ramps[part] = ramp;
+      if (ramp) ramps[part] = photo ? photoRamp(ramp) : ramp;
     }
   if (outfitOnly) return ramps;
   const head = styleGfx(look, "head");

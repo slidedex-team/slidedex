@@ -160,7 +160,7 @@ const SLEEVES: Partial<Record<LookSheet, { colors: Record<number, number>; arm: 
 export function sleeves(raw: RgbaImage, image: RgbaImage, sheet: LookSheet, look: Look): RgbaImage {
   const sleeve = SLEEVES[sheet];
   if (!sleeve || !styleGfx(look, "body") || raw.width !== 64) return image;
-  const ramp = SWATCHES.top[look.top]?.ramp ?? styleRamps(look).top;
+  const ramp = SWATCHES.top[look.top]?.ramp ?? styleRamps(look, false, true).top;
   if (!ramp) return image;
   const rows = lookMask(sheet)?.rows ?? [];
   const data = new Uint8Array(image.data);
@@ -218,7 +218,7 @@ function growBackHair(image: RgbaImage, raw: RgbaImage, look: Look, file?: strin
   const leafMask = lookMask("leaf_back");
   const redMask = lookMask("red_back");
   if (!leaf || !leafMask || !redMask) return image;
-  const ramps = styleRamps(look);
+  const ramps = styleRamps(look, false, true);
   const hair = SWATCHES.hair[look.hair]?.ramp ?? ramps.hair ?? BACK_HAIR;
   const tones = leafMask.tones.get("a") ?? new Map<number, number>();
   const data = new Uint8Array(image.data);
@@ -403,7 +403,7 @@ const LEAF_SHORT: { y: number; rows: string[] }[] = [
 ];
 
 function cutBackHair(image: RgbaImage, look: Look): RgbaImage {
-  const ramps = styleRamps(look);
+  const ramps = styleRamps(look, false, true);
   const ramp = (part: "hair" | "skin" | "top" | "bag", original: number[]) => SWATCHES[part][look[part]]?.ramp ?? ramps[part] ?? original;
   const hair = SWATCHES.hair[look.hair]?.ramp ?? ramps.hair ?? BACK_HAIR;
   const skin = ramp("skin", [0xffe6b4, 0xdebd9c]);
@@ -433,7 +433,7 @@ function cutBackHair(image: RgbaImage, look: Look): RgbaImage {
 function dressBackHat(raw: RgbaImage, painted: RgbaImage, sheet: LookSheet, look: Look, file?: string): RgbaImage {
   const shape = shapeOf(look, sheet);
   if (raw.width !== 64) return painted;
-  const ramps = styleRamps(look);
+  const ramps = styleRamps(look, false, true);
   const hairRamp = SWATCHES.hair[look.hair]?.ramp ?? ramps.hair ?? BACK_HAIR;
   const hatKey = LOOK_HATS[look.cap]?.gfx?.replace("OBJ_EVENT_GFX_", "");
   // o chapéu do outro personagem fica nas cores dele quando é o dele mesmo e nenhuma cor foi escolhida
