@@ -1,0 +1,59 @@
+# Changelog
+
+## 16 e 17 de dezembro de 2026
+
+Da tarde de 16/12 até a madrugada de 17/12 (commits de ec6af169 a 7f89c63d).
+
+### 👤 Personagem (site)
+- Novo menu da conta no estilo do jogo (Ver no mapa, Personagem, Sair) e a tela **Personagem**, com prévia de corpo inteiro, o boneco do mapa virando para os 4 lados, a foto de costas da batalha e os botões **Sortear** e **Original**.
+- Cores do Red ou da Leaf como no PokeMMO: boné ou chapéu, cabelo, jaqueta, calça, pele, mochila e **sapatos**. As paletas têm 3 tons no estilo do GBA e são pintadas pixel a pixel, inclusive nos dois passos da caminhada.
+- **Cabelo** de 35 personagens do FireRed (Blue, Lass, Beauty, Giovanni, Lorelei, Prof. Oak, Velho...). Vem só o cabelo, alinhado pelos olhos, e o rosto continua o do Red ou da Leaf. Quem usa chapéu no jogo ganha a versão sem chapéu.
+- **Chapéu** como camada separada por cima do cabelo: Original, Nenhum e mais 16 chapéus (o boné do Red, o chapéu da Leaf, Youngster, Bug Catcher, Camper, Picnicker, Hiker, Sailor, Gentleman, Fisherman, Swimmer, Team Rocket ♂ e ♀, Chef, Capitão e Policial). Os chapéus não ficam mais cortados, e a aba e a viseira vão junto.
+- **Roupa** de outros personagens, recortada pixel a pixel e peça por peça: jaqueta, calça, sapatos, pele e mochila. Cada cor escolhida cai só na peça dela, e a barba do Hiker, do Capitão e do Velho vira parte da jaqueta.
+- As cores ficam separadas: a cor do chapéu pinta só o tecido do chapéu e a cor do cabelo pinta só o cabelo. Os enfeites ficam na cor original, como a faixa do Black Belt e da Channeler, a fita da Lass, o laço da Crush Girl, a tiara da Daisy, a frente branca do boné do Red, a fita do Gentleman, o distintivo do Policial e o dourado do Capitão.
+- O visual aparece no `.jogar` (a pé, e o cabelo e o chapéu também de Bicycle e surfando), na loja, para os outros jogadores no mesmo mapa e no mapa do site. As fotos (cartão de treinador, Hall of Fame, ranking e costas na batalha com o arremesso da Poké Ball) ficam só com as cores.
+- Código do visual com 10 caracteres; os códigos antigos, de 6, 7 e 9 caracteres, continuam valendo.
+- As imagens do personagem no site levam a versão do desenho no endereço, para o cache não mostrar o desenho antigo depois de uma correção.
+
+### 🧭 Viagem
+- **Viajar a pé** até lugares já visitados, em segundo plano, com paradas, menção no canal, Repel e Cancelar.
+- **Viagem pelo site:** clicar em qualquer ponto do mapa (ou usar o botão direito) abre o menu com **Viajar até aqui**. Antes de partir aparecem a prévia do caminho, o tempo, os passos e o que tem no caminho, e o site explica quando não dá para chegar (o golpe de campo que falta ou um caminho fechado pela história).
+- **Trajetos como no Google Maps:** Mais rápido, Menos mato e Sem treinadores. Um cartão no mapa mostra o tempo ao vivo, a chegada, a barra, o **Seguir** e o **Cancelar**, que funciona até antes de sair.
+- O boneco anda no mapa do site com a animação de caminhada do jogo.
+- A viagem corta a árvore com Cut e quebra a pedra com Rock Smash quando a equipe sabe o golpe; sem caminho, a tela cita todos os golpes que abririam a passagem.
+- Ao parar num Pokémon selvagem dá para **Fugir** direto. Depois da batalha a viagem continua sozinha, e há barra de progresso (no bot e no site), diário na chegada e o estado da equipe antes de partir.
+- Equipe fraca passa no **Centro Pokémon do caminho**. Também chegaram a **fila de destinos**, o ponto exato clicado no mapa e os atalhos **Último Centro** e **Voltar para…**.
+- Mesma velocidade de andar pelos botões (antes era 10 vezes mais lenta). **A conversa adianta a viagem:** 15 s por mensagem e 30 s respondendo ou mencionando alguém, com anti-flood.
+- `.viagem` mostra o mapa do trajeto.
+- Saves antigos ganham as cidades já conhecidas e as rotas entre elas.
+- **Corrigido:** o Partir do `.jogar` dizia que não dava para chegar a lugar nenhum; partir para onde o jogador já estava ficava em loop.
+
+### 🗺️ Mapa do site
+- O mapa abre em você e ganha o botão **Ir até mim**, também junto do zoom. No celular, a pinça agora segue os dedos.
+- Site inteiro no visual do FireRed: a fonte do jogo (gerada pelo próprio site, sem depender de nada), as janelas com a moldura do jogo e o cursor ▶. Os tipos usam os ícones do bot.
+- Os ícones dos pontos e o marcador do menu voltaram ao estilo anterior.
+
+### 🎮 .jogar e menus
+- Botão **🌿 Procurar**, que faz a rodada no mato com os encontros do jogo.
+- Menu do `.jogar` como o START do jogo: Pokémon e Mochila numa mensagem só sua, Viajar, golpes de campo e Opções.
+- **Select menus** na mochila, no `.pokemon`, nas telas de usar e de dar item, no Poké Mart, no PC, na Pokédex, nos NPCs, na batalha, no Fame Checker, na Teachy TV e no ranking. O menu escolhe e mostra a descrição, e o botão é que age. Na loja e no PC, o primeiro da lista já vem escolhido.
+- **Ensinar TM e HM** pela mochila.
+- **Poké Mart:** Outra quantidade… para digitar quanto comprar ou vender, e vender agora funciona como no jogo.
+- Insígnias com emoji nas falas.
+- Nomes repetidos no menu do mapa ganham "da esquerda"/"da direita" pela posição real. As portas com seta (as cabines do S.S. Anne) não param mais o jogador que passa de lado.
+- Apelido só com os caracteres do teclado do jogo.
+
+### ⚙️ Opções
+- Estilo de batalha **TROCAR (Shift)** ou **FIXO (Set)**, salvo no jogo.
+- **Repel automático** e **Evitar treinadores** na viagem.
+
+### 💬 Conversa e comunidade
+- Conversa como motor do jogo: ovos, amizade, sequência diária, ranking semanal com pódio, Hora do Rush e Pokémon selvagem no chat.
+- Missões do dia e da semana, Pokémon da semana e conquistas com título no cartão.
+- O ranking ganhou a categoria **Passos andados**.
+
+### 🛠️ Bot e administração
+- Backup diário dos saves (7 cópias no disco e por DM aos donos) e `.adm backup`.
+- Canal de erros (`.adm erros`).
+- Todos os emojis nos app emojis do bot, com um só comando; os Pokémon ficaram mais nítidos.
+- Selo de status em português sem esticar para a direita. O disco de TM ficou sem a borda cinza, e a ampulheta não enche mais o log.
