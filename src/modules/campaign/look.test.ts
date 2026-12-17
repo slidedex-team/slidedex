@@ -460,4 +460,8 @@ test("Visual: de costas, o cabelo sem chapéu é cabelo (sem a abertura e a vise
   assert.ok(shade > 500, "a perna de trás da calça branca: " + at(36, 45));
   // e a touca do Swimmer não tem o pontinho da abertura do boné: a sombra de trás é de um tom só
   assert.equal(new Set([[30, 23], [31, 24], [32, 25], [33, 26]].map(([x, y]) => color(swimmer, 0, x!, y!))).size, 1);
+  // a boca da Leaf no arremesso é da cor da boca, não da saia
+  const leafRaw = await back("leaf", {});
+  const leafSkirt = await back("leaf", { body: LOOK_STYLES.findIndex((entry) => entry.name === "Bug Catcher") });
+  for (const [frame, x, y] of [[3, 36, 39], [2, 44, 41]] as const) assert.equal(color(leafSkirt, frame, x, y), color(leafRaw, frame, x, y), "a boca no quadro " + frame);
 });

@@ -54,6 +54,7 @@ Da tarde de 16/12 até a tarde de 17/12 (a partir do commit ec6af169).
 - Foto de frente: escolher de volta o próprio chapéu (o boné do Red no Red, o chapéu da Leaf na Leaf) dá a foto original. Antes, o chapéu da Leaf ficava cinza e perdia a aba azul.
 - Foto de frente da Leaf com outro chapéu: não sobram mais pontinhos marrons da faixa do chapéu dela, nem um pedaço de contorno solto do lado direito da cabeça, em cima de onde caía a mecha comprida, com os cabelos curtos.
 - Fotos de frente e de costas com roupa branca (Black Belt, Scientist, Chef, Capitão, Prof. Oak...): o tom médio do pano agora é cinza-claro, como nas fotos do FireRed. Antes, uma perna da calça ficava branca e a outra cinza-escura, e o colete do Red ficava com metade cinza-escura. No mapa, de Bicycle e no Surf, nada muda.
+- Foto de costas da Leaf, no arremesso: a boca não pega mais a cor da saia da roupa escolhida (com a roupa do Bug Catcher, ficava um pontinho verde no rosto).
 - De Bicycle, pedalando, as rodas do Red não pegam mais a cor da roupa: de lado, os raios vermelhos ficavam da cor da jaqueta (cinza e sem contorno com a roupa do Chef), e de costas o pneu de trás ficava da cor da calça.
 
 ### 🧭 Viagem
