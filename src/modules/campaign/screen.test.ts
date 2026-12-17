@@ -922,3 +922,26 @@ test("viagem: o ponto marcado no mapa do site leva até o bloco exato, só em lu
   assert.deepEqual([session.state.map, session.state.player.x, session.state.player.y], [leg.map, spot.x, spot.y]);
 });
 
+
+test("site: o visual escolhido no site fica salvo no jogo e o mapa do Discord usa as cores novas", async () => {
+  const { container, session } = await setup();
+  await saveSession(session);
+  const { siteJourney } = await import("./journeyService.js");
+  const request = { id: "v1", userId: "u1", acao: "visual" as const, at: 1 };
+  assert.deepEqual(await siteJourney(container, { ...request, item: "zz" }), { erro: "Visual inválido." });
+  const saved = await siteJourney(container, { ...request, item: "600000" });
+  assert.match(saved.aviso ?? "", /Visual salvo/);
+  assert.equal((await container.campaigns.get("u1"))!.state.look, "600000");
+  const live = (await openSession(container, "u1", "Leaf", null)) as Session;
+  if (hasAssets) {
+    const { renderOverworld } = await import("./render.js");
+    const scene = { map: live.state.map, player: live.state.player, objects: [] };
+    const plain = await renderOverworld(live.host.world, scene, { female: true });
+    const dressed = await renderOverworld(live.host.world, scene, { female: true, look: "600000" });
+    assert.notDeepEqual(dressed, plain, "o boneco sai com o chapéu azul");
+  }
+  // tudo original: o código sai do save
+  await siteJourney(container, { ...request, item: "000000" });
+  assert.equal((await container.campaigns.get("u1"))!.state.look, undefined);
+});
+

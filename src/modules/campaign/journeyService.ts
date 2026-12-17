@@ -6,6 +6,7 @@ import { COLORS, text } from "../ui/v2.js";
 import { arrive, gfxLabel, settle } from "./engine.js";
 import { flyDestinations } from "./field.js";
 import { advanceJourney, canJourney, JOURNEY_QUEUE, placeByKey, planJourney, pointKey, predictJourney, reachedJourney, type JourneyStop } from "./journey.js";
+import { decodeLook, lookCode } from "./look.js";
 import { currentMap, snapshot } from "./script.js";
 import { buildScreen, durationLabel, fieldAbilities, fieldParty, journeyDiary, openSession, REPELS, resolveEmoji, saveFieldParty, saveSession, teamHealth, withCampaignLock, type Session } from "./service.js";
 import type { Arrival, CampaignState, Journey } from "./state.js";
@@ -512,6 +513,7 @@ const plain = (text: string) => text.replace(/\*\*/g, "").replace(/<a?:\w+:\d+>\
  * para o canal da última mensagem do .jogar (sem notificar: foi o próprio jogador que pediu).
  */
 export async function siteJourney(container: Container, request: SiteRequest): Promise<{ erro?: string; aviso?: string }> {
+  if (request.acao === "visual") return siteLook(container, request);
   const client = discord;
   if (!client) return { erro: "O bot ainda está ligando. Tente de novo em instantes." };
   const { userId } = request;
@@ -584,6 +586,21 @@ export async function siteJourney(container: Container, request: SiteRequest): P
     }
     await post(client, session, channel.id, { line }, false);
     return { aviso: plain(line) };
+  });
+}
+
+/** O visual do personagem escolhido no site: vale no mapa do Discord e no do site. */
+async function siteLook(container: Container, request: SiteRequest): Promise<{ erro?: string; aviso?: string }> {
+  const look = decodeLook(request.item);
+  if (!look) return { erro: "Visual inválido." };
+  return withCampaignLock(request.userId, async () => {
+    const row = await container.campaigns.get(request.userId);
+    if (!row) return { erro: "Você ainda não começou o jogo. Use " + container.config.discord.prefix + "jogar no Discord." };
+    const code = lookCode(look);
+    if (code) row.state.look = code;
+    else delete row.state.look;
+    await container.campaigns.save(request.userId, row.state);
+    return { aviso: code ? "Visual salvo: o seu personagem já aparece assim no mapa do Discord e do site." : "Visual original de volta." };
   });
 }
 

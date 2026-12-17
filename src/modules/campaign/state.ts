@@ -277,6 +277,8 @@ export interface CampaignState {
     /** O caminho da viagem desvia da visão dos treinadores ainda não enfrentados (só passa na frente quando não há outro jeito). */
     dodgeTrainers?: boolean;
   };
+  /** O visual do personagem escolhido no site (código de look.ts): as cores do Red ou da Leaf no mapa. */
+  look?: string;
   /** O último Repel usado (e os passos dele): o que o Repel automático usa de novo. */
   lastRepel?: { item: string; steps: number };
   /** De onde saiu a última viagem que chegou: o atalho "Voltar para…" do menu Viajar. */

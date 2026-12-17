@@ -734,7 +734,7 @@ async function otherPlayers(session: Session, scene: Omit<SceneFrame, "text">): 
     const taken = [scene.player, ...scene.objects, ...found.objects].some((other) => other.x === x && other.y === y);
     if (taken) continue;
     const female = (await session.container.trainers.find(row.userId))?.gender === "female";
-    found.objects.push({ id: "player:" + row.userId, gfx: female ? "OBJ_EVENT_GFX_GREEN_NORMAL" : "OBJ_EVENT_GFX_RED_NORMAL", x, y, facing });
+    found.objects.push({ id: "player:" + row.userId, gfx: (female ? "OBJ_EVENT_GFX_GREEN_NORMAL" : "OBJ_EVENT_GFX_RED_NORMAL") + (row.state.look ? "@" + row.state.look : ""), x, y, facing });
     const name = await memberName(session.guild, row.userId);
     if (name) found.labels.push({ text: name, x, y, tall: true });
   }
@@ -745,7 +745,7 @@ async function sceneImage(session: Session, base: Omit<SceneFrame, "text">, rout
   const others = await otherPlayers(session, base);
   const scene = others.objects.length ? { ...base, objects: [...base.objects, ...others.objects] } : base;
   const labels = [...(routeTags ?? []), ...others.labels];
-  const png = await renderOverworld(session.host.world, scene, { female: session.host.female, ...(labels.length ? { labels } : {}), ...(menu ? { menu } : {}) }).catch((error: unknown) => {
+  const png = await renderOverworld(session.host.world, scene, { female: session.host.female, ...(session.state.look ? { look: session.state.look } : {}), ...(labels.length ? { labels } : {}), ...(menu ? { menu } : {}) }).catch((error: unknown) => {
     session.container.logger?.warn("Falha ao desenhar o mapa", error);
     return undefined;
   });
@@ -813,6 +813,7 @@ async function shopImage(session: Session, items: string[], wallet: number, sele
     world: session.host.world,
     scene: snapshot(session.host, ""),
     female: session.host.female,
+    ...(session.state.look ? { look: session.state.look } : {}),
     money: wallet,
     items: goods.map((item) => ({ name: item.name, displayName: item.displayName, price: item.price, description: container.text.itemDescription(item) ?? item.shortEffect ?? "" })),
     cursor,
@@ -2061,7 +2062,7 @@ async function pcScreenImage(session: Session, view: PcView) {
     );
   }
   const scene = snapshot(session.host, "");
-  const base = await composeOverworld(session.host.world, scene, { originX: scene.player.x * 16 + 8 - 120, originY: scene.player.y * 16 + 16 - 80, viewW: 240, viewH: 160 }, { female: session.host.female }).catch(() => undefined);
+  const base = await composeOverworld(session.host.world, scene, { originX: scene.player.x * 16 + 8 - 120, originY: scene.player.y * 16 + 16 - 80, viewW: 240, viewH: 160 }, { female: session.host.female, ...(session.state.look ? { look: session.state.look } : {}) }).catch(() => undefined);
   if (!base) return undefined;
   const field = (options: readonly string[], message: string, cursor = 0, width?: number) => draw(() => renderPcFieldScreen({ base, message, menu: { left: 1, top: 1, minWidth: 13, ...(width ? { width } : {}), options: [...options], cursor } }));
   if (screen === "main") {

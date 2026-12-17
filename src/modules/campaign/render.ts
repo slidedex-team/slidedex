@@ -7,6 +7,7 @@ import { loadDefaultBattleAssets, loadDefaultSprites } from "../battle-render/sc
 import { cropImage, fillRect, upscale } from "../battle-render/image.js";
 import { drawText, encodeText, measureText } from "../battle-render/font.js";
 import { drawMultichoice, type MultichoiceWindow } from "../pc-render/menus.js";
+import { applyLook, decodeLook } from "./look.js";
 import type { Facing, SceneFrame } from "./state.js";
 import type { World, WorldMap } from "./world.js";
 
@@ -64,13 +65,17 @@ function frameFor(facing: Facing, frames: number): { index: number; flip: boolea
   return { index: 0, flip: false };
 }
 
+/** O sprite virado para o lado. "GFX@código" é o jogador com o visual do site (as cores trocadas). */
 export async function sprite(world: World, gfx: string, facing: Facing): Promise<RgbaImage | undefined> {
-  const info = world.graphics[gfx];
+  const [name, code] = gfx.split("@") as [string, string | undefined];
+  const info = world.graphics[name];
   if (!info) return undefined;
   const sheet = await image(info.file);
   const { index, flip } = frameFor(facing, info.frames);
-  const frame = createImage(info.width, info.height);
+  let frame = createImage(info.width, info.height);
   blit(frame, sheet, 0, 0, { sx: index * info.width, sy: 0, width: info.width, height: info.height });
+  const look = code ? decodeLook(code) : undefined;
+  if (look && /^OBJ_EVENT_GFX_(RED|GREEN)_/.test(name)) frame = applyLook(frame, name.startsWith("OBJ_EVENT_GFX_GREEN_"), look);
   return flip ? flipHorizontal(frame) : frame;
 }
 
@@ -150,7 +155,7 @@ export function onScreen(camera: Camera, x: number, y: number): boolean {
   return cx >= camera.originX && cx < camera.originX + camera.viewW && cy >= camera.originY && cy < camera.originY + camera.viewH;
 }
 
-export async function renderOverworld(world: World, scene: Omit<SceneFrame, "text">, options: { female: boolean; scale?: number; labels?: MapLabel[]; menu?: MultichoiceWindow }): Promise<Buffer> {
+export async function renderOverworld(world: World, scene: Omit<SceneFrame, "text">, options: { female: boolean; look?: string; scale?: number; labels?: MapLabel[]; menu?: MultichoiceWindow }): Promise<Buffer> {
   // com um multichoice aberto a tela é a do GBA inteira (a janela fica em tiles da tela), mesmo num cômodo pequeno
   const camera = options.menu ? { originX: scene.player.x * 16 + 8 - SCREEN_W / 2, originY: scene.player.y * 16 + 16 - SCREEN_H / 2, viewW: SCREEN_W, viewH: SCREEN_H } : await cameraFor(world, scene);
   const canvas = await composeOverworld(world, scene, camera, options);
@@ -366,7 +371,7 @@ async function patchedLayers(map: WorldMap, tiles: SceneFrame["tiles"]): Promise
   return out;
 }
 
-export async function composeOverworld(world: World, scene: Omit<SceneFrame, "text">, camera: Camera, options: { female: boolean; hidePlayer?: boolean }): Promise<RgbaImage> {
+export async function composeOverworld(world: World, scene: Omit<SceneFrame, "text">, camera: Camera, options: { female: boolean; look?: string; hidePlayer?: boolean }): Promise<RgbaImage> {
   const map = world.maps[scene.map];
   if (!map) throw new Error("Mapa desconhecido: " + scene.map);
   const { originX, originY, viewW, viewH } = camera;
@@ -395,7 +400,7 @@ export async function composeOverworld(world: World, scene: Omit<SceneFrame, "te
   const playerGfx = scene.avatar === "surf" ? "OBJ_EVENT_GFX_" + who + "_SURF" : scene.avatar === "bike" ? "OBJ_EVENT_GFX_" + who + "_BIKE" : "OBJ_EVENT_GFX_" + who + "_NORMAL";
   const actors = [
     ...scene.objects.map((object) => ({ gfx: object.gfx, x: object.x, y: object.y, facing: object.facing, player: false })),
-    ...(options.hidePlayer ? [] : [{ gfx: world.graphics[playerGfx] ? playerGfx : "OBJ_EVENT_GFX_" + who + "_NORMAL", x: scene.player.x, y: scene.player.y, facing: scene.player.facing, player: true }]),
+    ...(options.hidePlayer ? [] : [{ gfx: (world.graphics[playerGfx] ? playerGfx : "OBJ_EVENT_GFX_" + who + "_NORMAL") + (options.look ? "@" + options.look : ""), x: scene.player.x, y: scene.player.y, facing: scene.player.facing, player: true }]),
   ].sort((a, b) => a.y - b.y);
   for (const actor of actors) {
     // surfando: a prancha azul embaixo (sSurfBlobAnim: 0 de frente, 2 de costas, 4 de lado) e o jogador sentado nela

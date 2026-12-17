@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { decodeLook, lookCode } from "../modules/campaign/look.js";
 import { newGame, type CampaignState, type Journey } from "../modules/campaign/state.js";
 import type { SiteState, SiteTravel } from "../modules/site/SiteSync.js";
 
@@ -100,6 +101,15 @@ export class PlayerStore {
     return changed;
   }
 
+  /** O visual escolhido no site já vale aqui (o bot confirma no próximo envio). */
+  setLook(userId: string, code: string | undefined): void {
+    const record = this.players.get(userId);
+    if (!record) return;
+    const { look: _old, ...state } = record.state;
+    this.players.set(userId, { ...record, state: code ? { ...state, look: code } : state });
+    this.persist();
+  }
+
   /** Estado completo da campanha (o que não vem do bot fica como no começo do jogo). */
   stateOf(record: PlayerRecord): CampaignState {
     return { ...newGame(), ...record.state, session: { objects: {}, hidden: [], shown: [] } } as CampaignState;
@@ -144,6 +154,7 @@ export function parsePlayers(body: unknown): PlayerRecord[] {
           ...(state.surfing ? { surfing: true } : {}),
           ...(journey ? { journey } : {}),
           ...(state.options?.dodgeTrainers === true ? { options: { dodgeTrainers: true } } : {}),
+          ...(lookCode(decodeLook(state.look)) ? { look: lookCode(decodeLook(state.look)) } : {}),
         },
         ...(travel ? { travel } : {}),
       },

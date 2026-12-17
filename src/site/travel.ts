@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { canJourney, JOURNEY_QUEUE, journeyOptions, journeyPlaces, journeyTrail, placeByKey, planJourney, pointKey, reachedJourney, routeNames, type JourneyPlan } from "../modules/campaign/journey.js";
 import type { Walker } from "../modules/campaign/engine.js";
+import { decodeLook } from "../modules/campaign/look.js";
 import { mapLabel, type World } from "../modules/campaign/world.js";
 import type { SiteRequest, SiteResult } from "../modules/site/SiteRequests.js";
 import type { MapSet } from "./map.js";
@@ -114,7 +115,7 @@ export function travelInfo(world: World, maps: MapSet, players: PlayerStore, req
   };
 }
 
-const ACTIONS = new Set<SiteRequest["acao"]>(["partir", "cancelar", "continuar", "repel", "fila", "limparfila"]);
+const ACTIONS = new Set<SiteRequest["acao"]>(["partir", "cancelar", "continuar", "repel", "fila", "limparfila", "visual"]);
 const BOT_SILENCE_MS = 20_000;
 const REQUEST_TTL_MS = 30_000;
 
@@ -136,7 +137,8 @@ export class TravelRequests {
     const acao = String(input.acao) as SiteRequest["acao"];
     if (!ACTIONS.has(acao)) return { erro: "Pedido desconhecido." };
     const lugar = typeof input.lugar === "string" ? input.lugar.slice(0, 60) : undefined;
-    const item = typeof input.item === "string" && /^(super-|max-)?repel$/.test(input.item) ? input.item : undefined;
+    const item = acao === "visual" ? (decodeLook(input.item) ? String(input.item) : undefined) : typeof input.item === "string" && /^(super-|max-)?repel$/.test(input.item) ? input.item : undefined;
+    if (acao === "visual" && !item) return { erro: "Visual inválido." };
     if ((acao === "partir" || acao === "fila") && !lugar) return { erro: "Escolha para onde viajar." };
     if (!this.online()) return { erro: "O bot não está respondendo agora (pode estar reiniciando). Tente de novo em instantes." };
     if (acao === "repel" && !item) return { erro: "Escolha o Repel." };

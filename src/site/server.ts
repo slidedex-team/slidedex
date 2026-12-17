@@ -17,9 +17,11 @@ import { STATIC_VERSIONS } from "./html.js";
 import { interaction } from "./interact.js";
 import { buildMapViews, type MapSet } from "./map.js";
 import { parseTilePath, type TileSet } from "./tiles.js";
-import { commandsPage, homePage, itemPage, itemsPage, loginErrorPage, mapPage, movePage, movesPage, notFoundPage, pokedexPage, pokemonPage } from "./pages.js";
+import { characterPage, commandsPage, homePage, itemPage, itemsPage, loginErrorPage, mapPage, movePage, movesPage, notFoundPage, pokedexPage, pokemonPage } from "./pages.js";
 import { parsePlayers, PlayerStore, type PlayerRecord } from "./players.js";
 import { travelInfo, TravelRequests } from "./travel.js";
+import { uiFrame, uiText } from "./ui.js";
+import { decodeLook, encodeLook, lookCode, LOOK_PARTS, partLabel, SWATCHES } from "../modules/campaign/look.js";
 
 const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), "public");
 
@@ -164,6 +166,7 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
         lugar: mapLabel(state.map),
         mapa: state.map,
         menina: record.female,
+        ...(record.state.look ? { visual: record.state.look } : {}),
         atualizado: record.updatedAt,
         voce: where ? { view: where.view, x: where.ox + state.player.x * 16, y: where.oy + state.player.y * 16 } : null,
         objetos: objects,
@@ -190,6 +193,7 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
           y: where.oy + record.state.player.y * 16,
           lado: FACINGS.includes(record.state.player.facing) ? record.state.player.facing : "down",
           menina: record.female,
+          ...(record.state.look ? { visual: record.state.look } : {}),
           atualizado: record.updatedAt,
           ...(self ? { voce: true } : {}),
           ...(shared && record.name ? { nome: record.name } : {}),
@@ -199,16 +203,28 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
   }
 
   const characters = new Map<string, Promise<Buffer | undefined>>();
+  /** red-left.png, ou red-left-<visual>.png com as cores escolhidas no site. */
   const character = (key: string) => {
-    const [who, facing] = key.split("-") as [string, Facing];
-    if (!["red", "green"].includes(who) || !FACINGS.includes(facing)) return undefined;
+    const [who, facing, code, ...rest] = key.split("-") as [string, Facing, string | undefined];
+    if (!["red", "green"].includes(who) || !FACINGS.includes(facing) || rest.length || (code !== undefined && !decodeLook(code))) return undefined;
     let hit = characters.get(key);
     if (!hit) {
-      hit = sprite(catalog.world, who === "green" ? "OBJ_EVENT_GFX_GREEN_NORMAL" : "OBJ_EVENT_GFX_RED_NORMAL", facing).then((picture) => (picture ? encodePng(picture) : undefined));
+      hit = sprite(catalog.world, (who === "green" ? "OBJ_EVENT_GFX_GREEN_NORMAL" : "OBJ_EVENT_GFX_RED_NORMAL") + (code ? "@" + code : ""), facing).then((picture) => (picture ? encodePng(picture) : undefined));
       characters.set(key, hit);
+      if (characters.size > 2000) characters.delete(characters.keys().next().value!);
     }
     return hit;
   };
+
+  /** O que a tela Personagem precisa: as partes, as cores de cada uma e o visual de agora. */
+  const lookInfo = (record: PlayerRecord) => ({
+    logado: true,
+    jogo: true,
+    menina: record.female,
+    visual: encodeLook(decodeLook(record.state.look) ?? decodeLook("000000")!),
+    partes: LOOK_PARTS.map((part) => ({ id: part, nome: partLabel(part, record.female), cores: SWATCHES[part].map((swatch) => ({ nome: swatch.name, tons: swatch.ramp?.map((value) => "#" + value.toString(16).padStart(6, "0")) ?? null })) })),
+    bot: requests.online(),
+  });
 
   async function handle(request: SiteRequest): Promise<Reply> {
     const parts = request.pathname.split("/").filter(Boolean).map((part) => decodeURIComponent(part));
@@ -221,6 +237,17 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
       if (!record) return json({ erro: "Você ainda não começou o jogo no Discord." }, 404);
       const added = requests.add(user.id, request.body);
       return "erro" in added ? json(added, 400) : json({ ok: true, pedido: added.pedido });
+    }
+    if (request.method === "POST" && request.pathname === "/api/eu/visual") {
+      if (!user) return json({ erro: "Entre com o Discord para mudar o visual." }, 401);
+      const record = players.get(user.id);
+      if (!record) return json({ erro: "Você ainda não começou o jogo no Discord." }, 404);
+      const look = decodeLook((request.body as { visual?: unknown } | undefined)?.visual);
+      if (!look) return json({ erro: "Visual inválido." }, 400);
+      const added = requests.add(user.id, { acao: "visual", item: encodeLook(look) });
+      if ("erro" in added) return json(added, 400);
+      players.setLook(user.id, lookCode(look));
+      return json({ ok: true, visual: encodeLook(look), pedido: added.pedido });
     }
     if (request.method === "POST" && request.pathname === "/api/bot/resultados") {
       if (!fromBot(request)) return json({ erro: "sem permissão" }, 401);
@@ -264,13 +291,27 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
       if (!auth) return json({ configurado: false, logado: false });
       if (!user) return json({ configurado: true, logado: false });
       const record = players.get(user.id);
-      return json({ configurado: true, logado: true, nome: user.name, avatar: avatarUrl(user), jogo: record ? { lugar: mapLabel(record.state.map), atualizado: record.updatedAt } : null });
+      return json({ configurado: true, logado: true, nome: user.name, avatar: avatarUrl(user), jogo: record ? { lugar: mapLabel(record.state.map), atualizado: record.updatedAt, menina: record.female, ...(record.state.look ? { visual: record.state.look } : {}) } : null });
     }
     if (section === "api" && slug === "eu" && extra === "mapa" && parts.length === 3) {
       if (!user) return json({ logado: false }, 401);
       return json(personalMap(user, players.get(user.id)));
     }
     if (section === "api" && slug === "jogadores" && parts.length === 2) return json({ jogadores: playersOnMap(user) });
+    if (section === "api" && slug === "eu" && extra === "visual" && parts.length === 3) {
+      if (!user) return json({ logado: false }, 401);
+      const record = players.get(user.id);
+      if (!record) return json({ logado: true, jogo: false });
+      return json({ ...lookInfo(record), pedido: requests.pendingOf(user.id) ?? null, resultado: requests.resultOf(user.id) ?? null });
+    }
+    if (section === "img" && slug === "ui" && extra === "janela.png" && parts.length === 3) {
+      const body = await uiFrame();
+      return body ? { status: 200, type: "image/png", body, cache: ASSET_CACHE } : notFound();
+    }
+    if (section === "img" && slug === "ui" && extra === "texto.png" && parts.length === 3) {
+      const body = await uiText(request.search.get("t") ?? "", request.search.get("c") ?? "menu");
+      return body ? { status: 200, type: "image/png", body, cache: ASSET_CACHE } : notFound();
+    }
     if (section === "api" && slug === "eu" && extra === "viagem" && parts.length === 3) {
       if (!user) return json({ logado: false }, 401);
       const record = players.get(user.id);
@@ -332,6 +373,7 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
       if (section === "itens") return cachedPage("/itens", () => itemsPage(catalog))!;
       if (section === "comandos") return cachedPage("/comandos", () => commandsPage())!;
       if (section === "mapa") return cachedPage("/mapa", () => mapPage(views))!;
+      if (section === "personagem") return cachedPage("/personagem", () => characterPage())!;
       if (section === "saude") return textReply("ok", "text/plain; charset=utf-8", 200, "no-store");
     }
     if (parts.length === 2 && slug) {

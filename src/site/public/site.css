@@ -59,12 +59,14 @@ code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; bac
 .top nav a .i { width: 17px; height: 17px; opacity: 0.9; }
 .top nav a:hover { background: rgb(255 255 255 / 14%); text-decoration: none; opacity: 1; }
 .top nav a[aria-current="page"] { background: rgb(0 0 0 / 20%); opacity: 1; }
-.me { display: flex; align-items: center; gap: 4px; flex: none; }
+.me { display: flex; align-items: center; gap: 4px; flex: none; position: relative; }
 .me a { color: #fff; display: inline-flex; align-items: center; gap: 8px; font-weight: 650; font-size: 0.93rem; border-radius: 999px; }
 .me a:hover { text-decoration: none; background: rgb(255 255 255 / 14%); }
 .me .login { padding: 6px 14px; border: 1px solid rgb(255 255 255 / 55%); }
 .me .login .i { width: 17px; height: 17px; }
-.me .who { padding: 3px 12px 3px 3px; background: rgb(0 0 0 / 18%); }
+.me .who { padding: 3px 12px 3px 3px; background: rgb(0 0 0 / 18%); color: #fff; display: inline-flex; align-items: center; gap: 8px; font: 650 0.93rem/1.55 inherit; font-family: inherit; border: 0; border-radius: 999px; cursor: pointer; }
+.me .who:hover, .me .who[aria-expanded="true"] { background: rgb(0 0 0 / 30%); }
+.me .who .caret { width: 0; height: 0; border: 5px solid transparent; border-top-color: currentColor; border-bottom: 0; opacity: 0.85; }
 .me .who img { width: 28px; height: 28px; border-radius: 50%; display: block; background: rgb(255 255 255 / 20%); }
 .me .who span { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .me .logout { width: 32px; height: 32px; justify-content: center; opacity: 0.85; }
@@ -449,4 +451,55 @@ table.list a { font-weight: 650; }
   main { padding-left: 14px; padding-right: 14px; }
   .hero { padding-top: 12px; }
   .hero-art { gap: 0; padding: 8px 0; }
+}
+
+/* As janelas do jogo: a moldura do menu do FRLG (assets/pc/window.png, 3×3 tiles de 8 px) em pixels dobrados e o texto
+   na fonte do jogo, desenhado pelo servidor (/img/ui/texto.png). Sem cantos arredondados nem sombras de site. */
+.px { image-rendering: pixelated; display: block; }
+.gba-win { background: #fff; border: 16px solid transparent; border-image: url("/img/ui/janela.png") 8 fill stretch; image-rendering: pixelated; color: #626262; }
+.gba-cursor, .gba-item::before, .gba-btn::before, .look-row::before { content: ""; position: absolute; left: 2px; top: 50%; width: 14px; height: 30px; margin-top: -15px; background: url("/img/ui/texto.png?t=%E2%96%B6") no-repeat 0 0; image-rendering: pixelated; visibility: hidden; }
+.gba-arrow { width: 22px; height: 30px; flex: none; border: 0; padding: 0; background: url("/img/ui/texto.png?t=%E2%96%B6") no-repeat 4px 0; image-rendering: pixelated; cursor: pointer; }
+.gba-arrow.left { transform: scaleX(-1); }
+.gba-arrow:hover { filter: brightness(0.55); }
+.gba-arrow:focus-visible { outline: 2px solid #3152cd; outline-offset: 1px; }
+
+.me .acct { position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; min-width: 270px; padding: 0 4px 2px; }
+.acct-head { display: flex; align-items: center; gap: 10px; padding: 0 2px 8px; margin-bottom: 4px; border-bottom: 2px solid #d5d5cd; }
+.acct-sprite { width: 32px; height: 64px; flex: none; }
+.acct-info { display: flex; flex-direction: column; gap: 0; min-width: 0; overflow: hidden; }
+.me a.gba-item { display: flex; position: relative; padding: 1px 4px 1px 20px; border-radius: 0; }
+.me a.gba-item:hover, .me a.gba-item:focus { background: none; outline: none; }
+.gba-item:hover::before, .gba-item:focus::before { visibility: visible; }
+
+.gba-btn { position: relative; display: inline-flex; align-items: center; padding: 0 6px 0 18px; border: 16px solid transparent; border-image: url("/img/ui/janela.png") 8 fill stretch; background: none; image-rendering: pixelated; cursor: pointer; font: inherit; }
+.gba-btn:hover::before, .gba-btn:focus-visible::before { visibility: visible; }
+.gba-btn:focus-visible { outline: none; }
+.gba-btn:disabled { cursor: default; opacity: 0.45; }
+.gba-btn:disabled::before { visibility: hidden; }
+.gba-btn.inline { margin-top: 6px; }
+
+.gba-screen { max-width: 780px; margin: 8px auto 0; padding: 0 14px 14px; background: repeating-linear-gradient(0deg, #9cd5f6 0 4px, #8bc5ee 4px 8px); border: 4px solid #39394a; outline: none; }
+.gba-title { margin: 0 -14px 14px; padding: 8px 14px; background: #d4402f; border-bottom: 4px solid #39394a; }
+.look-grid { display: grid; grid-template-columns: 230px 1fr; gap: 12px; }
+.look-stage { height: 216px; display: grid; place-items: center; background: conic-gradient(#73bd4a 25%, #83cd5a 0 50%, #73bd4a 0 75%, #83cd5a 0) 0 0 / 32px 32px; border: 2px solid #4a8b31; }
+#look-sprite { width: 96px; height: 192px; }
+.look-turn { display: flex; justify-content: space-between; padding: 8px 40px 0; }
+.look-parts { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 0 2px; }
+.look-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 0 2px 20px; cursor: pointer; }
+.look-row.on::before { visibility: visible; }
+.look-row.on { background: #eef6ff; }
+.pick { display: flex; align-items: center; gap: 6px; }
+.cname { width: 150px; display: flex; justify-content: center; }
+.swatch { display: inline-flex; border: 2px solid #626262; background: #fff; }
+.swatch i { display: block; width: 10px; height: 18px; }
+.swatch.orig i { background: conic-gradient(#d5d5cd 25%, #fff 0 50%, #d5d5cd 0 75%, #fff 0) 0 0 / 6px 6px !important; }
+.look-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.gba-msg { margin-top: 12px; min-height: 100px; padding: 2px 6px; }
+.look-help { margin: 10px 0 0; text-align: center; color: #1b1e23; }
+.look-help code { background: #fff; border-color: #39394a; border-radius: 0; }
+@media (max-width: 640px) {
+  .look-grid { grid-template-columns: 1fr; }
+  .cname { width: 110px; }
+  .look-row { display: grid; grid-template-columns: 1fr; gap: 0; }
+  .pick { justify-self: end; }
 }

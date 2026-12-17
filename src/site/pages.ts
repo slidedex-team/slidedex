@@ -545,6 +545,7 @@ export function commandsPage(): string {
   <li><b>Ande pelo mapa.</b> As setas andam meia tela para cada lado; seguindo em frente até uma porta, escada ou saída da cidade, você passa direto por ela. No menu, escolha um destino e o personagem vai andando até lá. No mato, a caminhada pode ser interrompida por um Pokémon selvagem, e o botão <b>Procurar</b> faz a rodada no mato (vai e volta até aparecer um Pokémon, por até 30 segundos).</li>
   <li><b>Viaje a pé.</b> No 📋 Menu do <code>.jogar</code>, <b>Viajar</b> leva até uma cidade, rota ou caverna onde você já esteve. A viagem anda sozinha, na mesma velocidade de andar pelos botões (correndo, surfando ou de Bicycle quando dá), e, quando aparece um Pokémon selvagem, um treinador ou uma cena da história, o bot te marca no canal. Dá para usar Repel no caminho, continuar depois da parada ou cancelar. <b>Conversar adianta:</b> cada mensagem sua no chat encurta a viagem em 15 segundos, e responder ou mencionar alguém vale 30 (no máximo uma a cada 30 segundos). Na parada do Pokémon selvagem dá para <b>Fugir</b> direto (com a chance do jogo) e, depois da batalha, a viagem continua sozinha; a chegada mostra o diário da viagem. Com a equipe fraca (alguém desmaiado ou menos de 35% do HP), a viagem passa antes no <b>Centro Pokémon do caminho</b> e cura todo mundo. Dá para montar uma <b>fila de destinos</b> (até 3): ao chegar, a viagem segue sozinha para o próximo. O menu também tem os atalhos <b>Último Centro</b> e <b>Voltar para…</b> (de onde a última viagem saiu). Também dá para viajar por aqui: entre com o Discord, abra o <a href="/mapa?eu=1">mapa</a>, clique em <b>qualquer ponto</b> de um lugar onde você já esteve e escolha <b>Viajar até o ponto clicado</b>: a viagem vai até aquele bloco exato. Viajando, o ponto clicado entra na fila. O caminho aparece desenhado e o seu personagem anda nele até a chegada. Cada passo conta no ranking de <b>Passos andados</b>.</li>
   <li><b>Escolha o estilo de batalha.</b> Em <b>Opções</b> (no 📋 Menu do <code>.jogar</code>), como no OPTION do jogo: <b>TROCAR (Shift)</b> pergunta se você quer trocar de Pokémon quando o treinador vai mandar o próximo, e <b>FIXO (Set)</b> não pergunta.</li>
+  <li><b>Personalize o seu personagem.</b> No site, clique no seu nome e escolha <b>Personagem</b>: troque as cores do boné, cabelo, roupa, pele e mochila. O visual aparece no mapa do site e no <code>.jogar</code>.</li>
   <li><b>Deixe o Repel e os treinadores no automático.</b> Também em <b>Opções</b>: o <b>Repel automático</b> usa outro Repel igual ao último quando o efeito acaba, e o <b>Evitar treinadores</b> faz a viagem desviar da visão de quem você ainda não enfrentou, batalhando só com os treinadores que fecham o caminho.</li>
   <li><b>Converse no chat.</b> Conversar move o jogo: cada mensagem sua num servidor com o bot conta (uma a cada 30 segundos, com pelo menos 8 letras, sem repetir), e responder ou mencionar alguém vale o dobro. Ela adianta a viagem, conta 64 passos para os ovos, dá amizade ao primeiro da equipe (até 30 por dia), cumpre a meta do dia (5 mensagens fazem a sequência andar, com dinheiro todo dia, Rare Candy a cada 7 dias e Master Ball a cada 30) e soma pontos na semana do servidor (o pódio ganha prêmio na segunda). Com 40 mensagens de 3 pessoas em meia hora começa a <b>Hora do Rush</b>: 20 minutos valendo o dobro. E quando o papo de um canal anima, aparece um <b>Pokémon selvagem</b> no chat: quem clicar primeiro em Batalhar enfrenta ele no próprio jogo, com o nível acompanhando a equipe. O <code>.conversa</code> mostra tudo.</li>
   <li><b>Cumpra missões.</b> Todo dia você tem 3 missões e toda semana mais 3 (capturar, derrotar selvagens, vencer treinadores, viajar, conversar…), com prêmio na hora e bônus por fechar todas. Uma delas é sempre o <b>Pokémon da semana</b>, que aparece mais nos selvagens do chat. As conquistas viram títulos no seu cartão de treinador. Veja em <code>.missoes</code> e <code>.conquistas</code>.</li>
@@ -603,6 +604,36 @@ export function mapPage(views: MapView[]): string {
   </div>
 </div>
 <script type="application/json" id="map-data">${raw(JSON.stringify(payload).replace(/</g, "\\u003c"))}</script>`,
+  });
+}
+
+/** A tela Personagem: as cores do Red ou da Leaf, com as janelas e a fonte do jogo (o look.js monta tudo). */
+export function characterPage(): string {
+  return page({
+    title: "Personagem",
+    description: "Escolha as cores do seu personagem no SlideDex: elas aparecem no mapa do site e no jogo do Discord.",
+    scripts: ["look.js"],
+    body: html`
+<section class="gba-screen" id="look" aria-labelledby="look-title">
+  <h1 class="gba-title" id="look-title"><img src="/img/ui/texto.png?t=PERSONAGEM&amp;c=branco" alt="Personagem" class="px"></h1>
+  <div class="look-grid">
+    <div class="gba-win look-preview">
+      <div class="look-stage"><img id="look-sprite" class="px" src="/img/personagem/red-down.png" alt="Prévia do personagem" width="96" height="192"></div>
+      <div class="look-turn">
+        <button type="button" class="gba-arrow left" id="look-left" aria-label="Virar para a esquerda"></button>
+        <button type="button" class="gba-arrow" id="look-right" aria-label="Virar para a direita"></button>
+      </div>
+    </div>
+    <div class="gba-win look-parts" id="look-parts" role="listbox" aria-label="Partes do personagem"></div>
+  </div>
+  <div class="look-actions" id="look-actions" hidden>
+    <button type="button" class="gba-btn" id="look-save"><img src="/img/ui/texto.png?t=SALVAR" alt="Salvar" class="px"></button>
+    <button type="button" class="gba-btn" id="look-random"><img src="/img/ui/texto.png?t=SORTEAR" alt="Sortear" class="px"></button>
+    <button type="button" class="gba-btn" id="look-reset"><img src="/img/ui/texto.png?t=ORIGINAL" alt="Original" class="px"></button>
+  </div>
+  <div class="gba-win gba-msg" id="look-msg" role="status" aria-live="polite"><img src="/img/ui/texto.png?t=Carregando…" alt="Carregando…" class="px"></div>
+  <p class="look-help small">Setas ↑ ↓ escolhem a parte, ← → trocam a cor, Enter salva. As cores aparecem no mapa do site e no <code>.jogar</code> do Discord.</p>
+</section>`,
   });
 }
 

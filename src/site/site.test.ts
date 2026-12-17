@@ -119,6 +119,51 @@ test("site: o Evitar treinadores chega do bot (o caminho desenhado é o mesmo da
   assert.equal(off!.state.options, undefined);
 });
 
+test("site: Personagem, o visual vai para o bot e já vale no mapa do site", async () => {
+  const site = await createSite({ env: ENV });
+  const get = (pathname: string, extra: Partial<SiteRequest> = {}) => site.handle(request(pathname, extra));
+  const read = async (pathname: string, extra: Partial<SiteRequest> = {}) => JSON.parse((await get(pathname, extra)).body.toString());
+  const player = { userId: "123456789012345678", name: "Ash", female: false, guilds: ["111111111111111111"], updatedAt: Date.now(), state: { map: "MAP_PALLET_TOWN", player: { x: 6, y: 8, facing: "down", elevation: 3 }, flags: [], vars: {}, objectPerm: {}, look: "<script>" } };
+  await get("/api/sincronizar", { method: "POST", authorization: "Bearer token-de-teste", body: { players: [player] } });
+  const cookies = parseCookies(sessionCookie(authConfig(ENV)!, { id: player.userId, name: "Ash", avatar: null }).split(";")[0]);
+  assert.equal((await get("/personagem")).status, 200);
+  assert.equal((await get("/api/eu/visual")).status, 401);
+  const info = await read("/api/eu/visual", { cookies });
+  assert.equal(info.visual, "000000", "visual inválido do bot vira o original");
+  assert.deepEqual(info.partes.map((part: { nome: string }) => part.nome), ["Boné", "Cabelo", "Jaqueta", "Calça", "Pele", "Mochila"]);
+  assert.equal(info.partes[0].cores[0].tons, null);
+  assert.deepEqual(info.partes[0].cores[6], { nome: "Azul", tons: ["#7bb4ff", "#3973de", "#203a7b"] });
+  // salvar: só com login, só código válido, e com o bot no ar
+  assert.equal((await get("/api/eu/visual", { method: "POST", body: { visual: "600000" } })).status, 401);
+  assert.equal((await get("/api/eu/visual", { method: "POST", cookies, body: { visual: "6000zz" } })).status, 400);
+  assert.match((await read("/api/eu/visual", { method: "POST", cookies, body: { visual: "600000" } })).erro, /não está respondendo/);
+  await get("/api/bot/pedidos", { authorization: "Bearer token-de-teste" });
+  const sent = await read("/api/eu/visual", { method: "POST", cookies, body: { visual: "600000" } });
+  assert.equal(sent.ok, true);
+  const taken = (await read("/api/bot/pedidos", { authorization: "Bearer token-de-teste" })).pedidos;
+  assert.deepEqual(taken.map((entry: { acao: string; item: string; userId: string }) => [entry.acao, entry.item, entry.userId]), [["visual", "600000", player.userId]]);
+  const mine = (await read("/api/jogadores", { cookies })).jogadores[0];
+  assert.equal(mine.visual, "600000", "o mapa do site já usa o visual novo");
+  assert.equal((await read("/api/eu", { cookies })).jogo.visual, "600000");
+  // o bot confirma no próximo envio; voltar ao original tira o código
+  await get("/api/sincronizar", { method: "POST", authorization: "Bearer token-de-teste", body: { players: [{ ...player, updatedAt: Date.now() + 5, state: { ...player.state, look: "600000" } }] } });
+  assert.equal((await read("/api/eu/visual", { cookies })).visual, "600000");
+  await read("/api/eu/visual", { method: "POST", cookies, body: { visual: "000000" } });
+  assert.equal((await read("/api/jogadores", { cookies })).jogadores[0].visual, undefined);
+  // as imagens: personagem com as cores, texto na fonte do jogo e a moldura
+  assert.equal((await get("/img/personagem/red-down-zzzzzz.png")).status, 404);
+  assert.equal((await get("/img/personagem/red-down-600000-1.png")).status, 404);
+  assert.equal((await get("/img/ui/texto.png", { search: new URLSearchParams({ t: "x".repeat(61) }) })).status, 404);
+  assert.equal((await get("/img/ui/texto.png", { search: new URLSearchParams({ t: "OK", c: "roxo" }) })).status, 404);
+  if (hasAssets) {
+    const dressed = await get("/img/personagem/red-down-600000.png");
+    assert.equal(dressed.type, "image/png");
+    assert.notDeepEqual(dressed.body, (await get("/img/personagem/red-down.png")).body);
+    assert.equal((await get("/img/ui/texto.png", { search: new URLSearchParams({ t: "PERSONAGEM", c: "branco" }) })).type, "image/png");
+    assert.equal((await get("/img/ui/janela.png")).type, "image/png");
+  }
+});
+
 test("site: outros jogadores no mapa, com nome só para quem divide um servidor", async () => {
   const site = await createSite({ env: ENV });
   const get = (pathname: string, extra: Partial<SiteRequest> = {}) => site.handle(request(pathname, extra));

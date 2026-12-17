@@ -381,7 +381,7 @@ async function drawActors(world: World, canvas: RgbaImage, actors: Actor[], ox: 
 function actorsOf(world: World, mapId: string, state: CampaignState, female: boolean | undefined): Actor[] {
   const actors: Actor[] = sceneObjects(world, { ...state, map: mapId, session: { objects: {}, hidden: [], shown: [] } });
   // viajando, quem aparece é o boneco que anda no site (o desenho parado no ponto de saída confundia)
-  if (female !== undefined && state.map === mapId && state.journey?.until === undefined) actors.push({ gfx: female ? "OBJ_EVENT_GFX_GREEN_NORMAL" : "OBJ_EVENT_GFX_RED_NORMAL", x: state.player.x, y: state.player.y, facing: state.player.facing });
+  if (female !== undefined && state.map === mapId && state.journey?.until === undefined) actors.push({ gfx: (female ? "OBJ_EVENT_GFX_GREEN_NORMAL" : "OBJ_EVENT_GFX_RED_NORMAL") + (state.look ? "@" + state.look : ""), x: state.player.x, y: state.player.y, facing: state.player.facing });
   return actors;
 }
 
