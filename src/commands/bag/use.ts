@@ -2,7 +2,7 @@ import { MessageFlags } from "discord.js";
 import { defineCommand, type CommandContext } from "../../core/commands/types.js";
 import type { Container } from "../../core/container.js";
 import { defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
-import { decideEvolution, decideMove, isFieldUsable, partyPicker, useItemFromBag } from "../../modules/items/itemFlow.js";
+import { decideEvolution, decideMove, isFieldUsable, machineMove, partyPicker, useItemFromBag } from "../../modules/items/itemFlow.js";
 import { errorNotice, notice, noticeCard, type Payload, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
 import { TEACHY_TV, teachyTvCard } from "./teachyTv.js";
 import { FAME_CHECKER_ITEM, fameCheckerCard } from "./fameChecker.js";
@@ -125,7 +125,7 @@ export async function useItem(container: Container, userId: string, ownerName: s
   if (item.name === FAME_CHECKER_ITEM) return fameCheckerCard(container, userId, ownerName);
   if (REPELS.has(item.name)) return notice(await useRepel(container, userId, item.name));
   const party = await container.game.party(userId);
-  if (!party.some((owned) => isFieldUsable(item.name, owned.data.versionGroup))) return errorNotice(`O Professor Oak avisa: não é hora de usar **${item.displayName}**!`);
+  if (!machineMove(container, item.name) && !party.some((owned) => isFieldUsable(item.name, owned.data.versionGroup))) return errorNotice(`O Professor Oak avisa: não é hora de usar **${item.displayName}**!`);
   return slot === undefined ? partyPicker(container, userId, item.name, 0, guildId) : useItemFromBag(container, userId, item.name, slot);
 }
 

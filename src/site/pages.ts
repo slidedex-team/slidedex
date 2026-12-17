@@ -513,7 +513,7 @@ const COMMAND_GROUPS: [string, IconName, [string, string, string, string][]][] =
     "backpack",
     [
       ["mochila", "[bolso] | usar <item> [posição]", "bolsa, bag, itens, inventario", "Abre a mochila: escolha o bolso e o item nos menus, leia a descrição e só então use ou dê a um Pokémon. Com usar, usa direto: .mochila usar potion 1, .bolsa usar, .bag use."],
-      ["usar", "<item> [posição 1-6]", "use", "O mesmo que .mochila usar: usa um item num Pokémon da equipe (fora de batalha)."],
+      ["usar", "<item> [posição 1-6]", "use", "O mesmo que .mochila usar: usa um item num Pokémon da equipe (fora de batalha). Nas TMs e HMs ensina o golpe: a equipe mostra quem é APTO! e o botão é Ensinar (a HM não se gasta)."],
       ["batalha", "", "b, battle", "Mostra de novo a sua batalha em andamento."],
     ],
   ],

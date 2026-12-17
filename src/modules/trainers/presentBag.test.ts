@@ -9,7 +9,7 @@ import { createPokemon } from "../../domain/pokemon/create.js";
 import { EmojiRegistry } from "../emojis/EmojiRegistry.js";
 import { GameData } from "../gamedata/GameData.js";
 import { Translations } from "../i18n/Translations.js";
-import { partyPicker } from "../items/itemFlow.js";
+import { decideMove, partyPicker, useItemFromBag } from "../items/itemFlow.js";
 import { SpriteRepository } from "../sprites/SpriteRepository.js";
 import { bagCard, heldBagCard } from "./presentBag.js";
 import { partyCard } from "./presentParty.js";
@@ -114,4 +114,41 @@ test("Equipe (.pokemon), usar item e dar item: o Pokémon no select e a ação n
   assert.ok(held.some((control) => control.custom_id === "held:u1:" + owned!.id + ":cat"));
   assert.ok(held.some((control) => control.custom_id === "held:u1:" + owned!.id + ":pick:items"));
   assert.ok(!held.some((control) => /^[▲▼◀▶]$/.test(control.label ?? "")));
+});
+
+test("TM Case: Usar na TM/HM, o Pokémon no select com APTO!/NÃO APTO! e Ensinar; a HM fica e a TM sai quando o golpe é aprendido", async () => {
+  const container = await setup();
+  Object.assign(container, { battles: { get: async () => undefined, delete: async () => undefined } });
+  await container.bag.add("u1", "hm01", 1);
+  await container.bag.add("u1", "tm01", 1);
+  const tms = controls(await bagCard(container, "u1", "Leaf", "g", "tm-hm"));
+  const use = tms.find((control) => control.custom_id === "baguse:u1:hm01");
+  assert.ok(use, "o botão Usar aparece na HM");
+  assert.match(use!.label!, /Cut/);
+
+  const picker = controls(await partyPicker(container, "u1", "hm01", 1));
+  const select = picker.find((control) => control.custom_id === "usecur:u1:hm01")!;
+  assert.deepEqual(select.options!.map((option) => option.description), ["APTO!", "NÃO APTO!"], "Charmander aprende Cut, Pidgey não");
+  const pidgey = picker.find((control) => control.custom_id === "use:u1:hm01:1")!;
+  assert.equal(pidgey.disabled, true);
+  assert.match(pidgey.label!, /^Ensinar a /);
+
+  const taught = JSON.stringify((await useItemFromBag(container, "u1", "hm01", 0)).components);
+  assert.match(taught, /aprendeu \*\*Cut\*\*/);
+  const [charmander] = await container.game.party("u1");
+  assert.ok(charmander!.data.moves.some((slot) => slot.move === "cut"));
+  assert.equal((await container.bag.get("u1"))["hm01"], 1, "a HM não se gasta");
+  assert.match(JSON.stringify((await useItemFromBag(container, "u1", "hm01", 0)).components), /já conhece/);
+
+  // com 4 golpes pergunta qual esquecer; a TM só sai quando aprende
+  while ((await container.game.party("u1"))[0]!.data.moves.length < 4) {
+    const owned = (await container.game.party("u1"))[0]!;
+    await container.pokemon.update(owned.id, { ...owned.data, moves: [...owned.data.moves, { move: "leer", pp: 30, ppUps: 0 }] });
+  }
+  const ask = JSON.stringify((await useItemFromBag(container, "u1", "tm01", 0)).components);
+  assert.match(ask, /já conhece quatro golpes/);
+  assert.equal((await container.bag.get("u1"))["tm01"], 1);
+  await decideMove(container, "u1", charmander!.id, 0);
+  assert.ok((await container.game.party("u1"))[0]!.data.moves.some((slot) => slot.move === "focus-punch"));
+  assert.ok(!(await container.bag.get("u1"))["tm01"], "a TM foi usada");
 });

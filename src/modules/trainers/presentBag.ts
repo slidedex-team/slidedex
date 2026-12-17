@@ -8,7 +8,7 @@ import { renderBagScreen } from "../bag-render/index.js";
 import { battleRenderVersionGroup, type BattleRenderVersionGroup } from "../battle-render/index.js";
 import { canHold, HELD_PREFIX } from "../items/heldItems.js";
 import { pokemonName } from "../pokemon/presentPokemon.js";
-import { isFieldUsable } from "../items/itemFlow.js";
+import { isFieldUsable, machineMove } from "../items/itemFlow.js";
 import { POCKET_LABELS } from "../presentation/labels.js";
 import { berryPowderOf } from "../campaign/script.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
@@ -243,9 +243,10 @@ export async function bagCard(container: Container, userId: string, ownerName: s
   });
   for (const pickerRow of picker.rows) card.addActionRowComponents(pickerRow);
   const actions: ButtonBuilder[] = [...picker.pages];
-  if (selected && canUseFromBag(selected.name, party)) {
+  const taught = selected ? machineMove(container, selected.name) : undefined;
+  if (selected && (canUseFromBag(selected.name, party) || (taught && party.length))) {
     const name = selected.item?.displayName ?? selected.name;
-    const label = selected.name === "teachy-tv" ? "Ligar a Teachy TV" : selected.name === "fame-checker" ? "Abrir o Fame Checker" : "Usar " + name;
+    const label = selected.name === "teachy-tv" ? "Ligar a Teachy TV" : selected.name === "fame-checker" ? "Abrir o Fame Checker" : taught ? "Usar " + name + " (" + (container.gameData.move(taught)?.displayName ?? taught) + ")" : "Usar " + name;
     actions.push(new ButtonBuilder().setCustomId(customId("baguse", userId, selected.name)).setLabel(label.slice(0, 80)).setStyle(ButtonStyle.Primary).setEmoji(componentEmoji(container.emojis.item(selected.name)) ?? "🎒"));
   }
   if (selected && canHold(selected.item) && party.length) {

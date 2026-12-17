@@ -2,9 +2,9 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, StringS
 import type { Container } from "../../core/container.js";
 import { customId } from "../../core/interactions/types.js";
 import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
-import { createShedinja, decidePendingMove, evolutionTarget, evolvePokemon, isHmMove } from "../../domain/evolution/index.js";
+import { createShedinja, decidePendingMove, evolutionTarget, evolvePokemon, isHmMove, learnMoves } from "../../domain/evolution/index.js";
 import { fieldItem, useItem, type ItemMessage, type ItemUseFailure, type PendingEvolution } from "../../domain/items/index.js";
-import type { PokemonInstance } from "../../domain/pokemon/types.js";
+import { MAX_MON_MOVES, type PokemonInstance } from "../../domain/pokemon/types.js";
 import { IN_BATTLE_MESSAGE, inBattle } from "../battle/BattleService.js";
 import { pokemonName } from "../pokemon/presentPokemon.js";
 import { monMention } from "../pokemon/monEmoji.js";
@@ -28,6 +28,8 @@ interface PendingFlow {
   evolved?: { before: PokemonInstance; after: PokemonInstance } | null;
   /** evolução depois de uma batalha: o card final volta para o jogo com "Continuar" */
   afterBattle?: boolean;
+  /** a TM ou HM que ensina o golpe pendente (a TM sai da mochila quando o golpe é aprendido) */
+  machine?: string;
 }
 
 const FLOW_TTL_MS = 15 * 60_000;
@@ -121,6 +123,29 @@ export function isFieldUsable(item: string, versionGroup: PokemonInstance["versi
   return fieldItem(item, versionGroup) !== undefined;
 }
 
+/** O golpe de uma TM ou HM (a tabela do FireRed), ou undefined se o item não é uma. */
+export function machineMove(container: Container, item: string): string | undefined {
+  return container.gameData.machines("firered-leafgreen").find((machine) => machine.item === item)?.move;
+}
+
+export type MachineCheck = "ok" | "cannot" | "knows";
+
+/** CanMonLearnTMHM (party_menu.c): só quem tem o golpe na lista de TM/HM da espécie; ovo não aprende; quem já sabe é APRENDIDO. */
+export function machineCheck(container: Container, data: PokemonInstance, move: string): MachineCheck {
+  if (data.isEgg) return "cannot";
+  if (data.moves.some((slot) => slot.move === move)) return "knows";
+  const species = container.gameData.species(data.species);
+  const learnset = species ? (container.gameData.learnset(species.name, "firered-leafgreen") ?? container.gameData.learnset(species.name, data.versionGroup)) : undefined;
+  return learnset?.machine.includes(move) ? "ok" : "cannot";
+}
+
+const MACHINE_DESCRIPTIONS: Record<MachineCheck, string> = { ok: PARTY_DESCRIPTIONS.able, cannot: PARTY_DESCRIPTIONS.notAble, knows: PARTY_DESCRIPTIONS.learned };
+
+/** A HM não se gasta; a TM some da mochila depois de ensinar (Gen 3). */
+function isHm(item: string): boolean {
+  return /^hm\d+$/.test(item);
+}
+
 function moveTypeEmoji(container: Container, move: string): string {
   const type = container.gameData.move(move)?.type;
   return (type && container.emojis.type(type, "")) || "⚔️";
@@ -129,6 +154,8 @@ function moveTypeEmoji(container: Container, move: string): string {
 /** DisplayPartyPokemonDataForMoveTutorOrEvolutionItem: com a pedra de evolução, quem não evolui com ela mostra "Sem uso." no lugar do HP. */
 function pickerMon(container: Container, data: PokemonInstance, item: string) {
   const mon = partyScreenMon(container, data);
+  const move = machineMove(container, item);
+  if (move) return { ...mon, description: MACHINE_DESCRIPTIONS[machineCheck(container, data, move)] };
   if (fieldItem(item, data.versionGroup)?.use !== "evolution-stone") return mon;
   const check = evolutionTarget(container.gameData, data, { kind: "item", item });
   return check.evolves || check.reason === "national-dex-required" ? mon : { ...mon, description: PARTY_DESCRIPTIONS.noUse };
@@ -143,16 +170,20 @@ export async function partyPicker(container: Container, userId: string, item: st
   const itemData = container.gameData.item(item);
   const slot = party.length ? ((Math.trunc(cursor) % party.length) + party.length) % party.length : 0;
   const versionGroup = battleRenderVersionGroup(REGIONS[settings?.region ?? DEFAULT_REGION].spritePriority[0]);
+  // TM/HM: "Ensinar a qual POKéMON?" com APTO!/NÃO APTO!/APRENDIDO no lugar do HP (DisplayPartyPokemonDataToTeachMove)
+  const move = machineMove(container, item);
+  const question = move ? "Ensinar " + moveName(container, move) + " a qual Pokémon?" : "Usar em qual Pokémon?";
   const png = party.length
-    ? await renderPartyScreen({ versionGroup, party: party.map((owned) => pickerMon(container, owned.data, item)), cursor: slot, message: "Usar em qual POKéMON?" }, { scale: 3 }).catch((error: unknown) => {
+    ? await renderPartyScreen({ versionGroup, party: party.map((owned) => pickerMon(container, owned.data, item)), cursor: slot, message: move ? PARTY_DESCRIPTIONS.teachWhich : "Usar em qual POKéMON?" }, { scale: 3 }).catch((error: unknown) => {
         container.logger?.warn("Falha ao desenhar a tela de Pokémon", error);
         return undefined;
       })
     : undefined;
   const image = png ? attachment(png, "equipe.png") : undefined;
-  const box = new ContainerBuilder().setAccentColor(COLORS.neutral).addTextDisplayComponents(text("### " + container.emojis.item(item, "🎒") + " " + (itemData?.displayName ?? item), "-# " + (itemData?.shortEffect ?? "")));
-  if (image) box.addMediaGalleryComponents(gallery({ url: image.url, description: "Usar em qual Pokémon?" }));
-  else box.addTextDisplayComponents(text("Usar em qual Pokémon?", ...party.map((owned, index) => "**" + (index + 1) + ".** " + partyMemberLine(container, owned.data))));
+  const title = (itemData?.displayName ?? item) + (move ? " · " + moveName(container, move) : "");
+  const box = new ContainerBuilder().setAccentColor(COLORS.neutral).addTextDisplayComponents(text("### " + container.emojis.item(item, "🎒") + " " + title, "-# " + (itemData?.shortEffect ?? "")));
+  if (image) box.addMediaGalleryComponents(gallery({ url: image.url, description: question }));
+  else box.addTextDisplayComponents(text(question, ...party.map((owned, index) => "**" + (index + 1) + ".** " + partyMemberLine(container, owned.data))));
   const selected = party[slot];
   // escolher no select só move o cursor da tela; o botão é que usa (dá para conferir o HP antes)
   if (selected) {
@@ -160,13 +191,13 @@ export async function partyPicker(container: Container, userId: string, item: st
       pickRow(
         selectMenu(
           customId("usecur", userId, item),
-          "Usar em qual Pokémon?",
+          question,
           party.map((owned, index) => {
             const { hp, maxHp } = hpOf(container, owned.data);
             return {
               label: pokemonName(container, owned.data) + " · Nv. " + owned.data.level + " · " + hp + "/" + maxHp + " HP",
               value: String(index),
-              description: owned.data.status ? STATUS_LABELS[owned.data.status] : undefined,
+              description: move ? MACHINE_DESCRIPTIONS[machineCheck(container, owned.data, move)] : owned.data.status ? STATUS_LABELS[owned.data.status] : undefined,
               emoji: componentEmoji(container.emojis.pokemon(owned.data.species)),
             };
           }),
@@ -176,8 +207,9 @@ export async function partyPicker(container: Container, userId: string, item: st
     );
     const use = new ButtonBuilder()
       .setCustomId(customId("use", userId, item, slot))
-      .setLabel(("Usar em " + pokemonName(container, selected.data)).slice(0, 80))
+      .setLabel(((move ? "Ensinar a " : "Usar em ") + pokemonName(container, selected.data)).slice(0, 80))
       .setStyle(ButtonStyle.Primary)
+      .setDisabled(move ? machineCheck(container, selected.data, move) !== "ok" : false)
       .setEmoji(componentEmoji(container.emojis.pokemon(selected.data.species, "❔"))!);
     // de volta para a mochila, com o cursor no item (o item continua lá)
     const pocket = itemData?.pocket ?? "items";
@@ -208,6 +240,8 @@ export async function useItemFromBag(container: Container, userId: string, item:
   const bag = await container.bag.get(userId);
   const itemData = container.gameData.item(item);
   if (!itemData || !bag[itemData.name]) return card([`Você não tem **${itemData?.displayName ?? item}**.`], COLORS.error);
+  const move = machineMove(container, itemData.name);
+  if (move) return teachMachine(container, userId, itemData.name, move, owned);
 
   const result = useItem(container.gameData, owned.data, itemData.name, { moveIndex, evolution: { hour: currentHour(), nationalDex: await nationalDexEnabled(container, userId) } });
   if (result.reason === "needs-move") return movePicker(container, userId, itemData.name, slot, owned);
@@ -218,6 +252,23 @@ export async function useItemFromBag(container: Container, userId: string, item:
   const name = pokemonName(container, owned.data);
   const lines = [`Você usou ${container.emojis.item(itemData.name, "")} **${itemData.displayName}** em ${monMention(container, owned.data.species, name)}.`, ...result.messages.map((message) => itemMessage(container, name, message))];
   const flow: PendingFlow = { userId, moves: result.pendingMoves, evolution: result.evolution, shedinjaFrom: null, expiresAt: Date.now() + FLOW_TTL_MS };
+  return continueFlow(container, owned.id, lines, flow);
+}
+
+/** A TM ou HM no Pokémon: "Ligou a TM. Ela contém CUT." e o golpe numa vaga livre ou no lugar de um esquecido. */
+async function teachMachine(container: Container, userId: string, item: string, move: string, owned: OwnedPokemon): Promise<V2Payload> {
+  const name = pokemonName(container, owned.data);
+  const label = moveName(container, move);
+  const check = machineCheck(container, owned.data, move);
+  if (check === "knows") return card([`${monMention(container, owned.data.species, name)} já conhece **${label}**.`], COLORS.error);
+  if (check === "cannot") return card([`${monMention(container, owned.data.species, name)} não é compatível com **${label}**. Não pode aprender esse golpe.`], COLORS.error);
+  const lines = [`Você ligou a ${container.emojis.item(item, "💿")} **${container.gameData.item(item)?.displayName ?? item}**. Ela contém **${label}**.`];
+  if (owned.data.moves.length < MAX_MON_MOVES) {
+    if (!isHm(item) && !(await container.bag.take(userId, item, 1))) return card([`Você não tem **${container.gameData.item(item)?.displayName ?? item}**.`], COLORS.error);
+    await container.pokemon.update(owned.id, learnMoves(container.gameData, owned.data, [move]).pokemon);
+    return card([...lines, `${monMention(container, owned.data.species, name)} aprendeu **${label}**!`]);
+  }
+  const flow: PendingFlow = { userId, moves: [move], evolution: null, shedinjaFrom: null, expiresAt: Date.now() + FLOW_TTL_MS, machine: item };
   return continueFlow(container, owned.id, lines, flow);
 }
 
@@ -323,6 +374,10 @@ export async function decideMove(container: Container, userId: string, pokemonId
   const name = pokemonName(container, owned.data);
   const decision = decidePendingMove(container.gameData, owned.data, flow.moves, slot < 0 ? null : slot);
   if (!decision.ok) return card([decision.reason === "hm-move" ? "Golpes de HM não podem ser esquecidos agora." : "Escolha inválida."], COLORS.error);
+  // a TM só sai da mochila se o golpe foi aprendido
+  const machine = flow.machine;
+  flow.machine = undefined;
+  if (machine && decision.forgotten && !isHm(machine) && !(await container.bag.take(userId, machine, 1))) return card([`Você não tem **${container.gameData.item(machine)?.displayName ?? machine}**.`], COLORS.error);
   await container.pokemon.update(pokemonId, decision.pokemon);
   const lines = decision.forgotten
     ? [`1, 2 e... Pronto! ${monMention(container, owned.data.species, name)} esqueceu **${moveName(container, decision.forgotten)}** e aprendeu **${moveName(container, move)}**!`]

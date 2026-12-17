@@ -134,7 +134,7 @@ O prefixo padrão é `.` e pode ser trocado em `DISCORD_BOT_PREFIX`. Os nomes en
 | Comando | O que faz |
 |:--|:--|
 | `.mochila [itens\|bolas\|tm\|berries\|chave]` (`bolsa`, `bag`) | Mochila do jogo: o bolso e o item nos selects, a descrição antes, e **Usar** ou **Dar a um Pokémon** nos botões. `.mochila usar <item> [posição]` (também `.bolsa usar`, `.bag use`) usa direto. |
-| `.usar <item> [posição]` (`use`) | O mesmo que `.mochila usar`: curas, vitaminas, Rare Candy, pedras de evolução, TMs, Repel, Teachy TV e Fame Checker. |
+| `.usar <item> [posição]` (`use`) | O mesmo que `.mochila usar`: curas, vitaminas, Rare Candy, pedras de evolução, TMs e HMs, Repel, Teachy TV e Fame Checker. Na TM ou HM, a tela de equipe mostra APTO!, NÃO APTO! ou APRENDIDO e o botão é **Ensinar**; com 4 golpes você escolhe qual esquecer. A HM não se gasta, e a TM sai da mochila só quando o golpe é aprendido (`.usar hm01`). |
 
 ### Geral
 
