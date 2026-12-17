@@ -376,3 +376,29 @@ test("Mapa: no mato alto a folhagem cobre as pernas de quem está parado nele, c
   assert.notDeepEqual(inGrass.body, emptyGrass.body, "o corpo aparece acima do mato");
   assert.notDeepEqual(onPath.legs, emptyPath.legs, "fora do mato, as pernas aparecem");
 });
+
+test("Visual: de costas, o cabelo sem chapéu é cabelo (sem a abertura e a viseira do boné) e o Swimmer, o Sailor e o Chef têm formatos próprios", { skip: !hasAssets && "sem assets" }, async () => {
+  const assets = await loadDefaultBattleAssets();
+  const set = assets.set("firered-leafgreen");
+  const code = (look: Partial<Look>) => encodeLook({ ...DEFAULT_LOOK, ...look });
+  const hatOf = (name: string) => LOOK_HATS.findIndex((hat) => hat.name === name);
+  const back = (who: "red" | "leaf", look: Partial<Look>) => assets.image(set.trainerBacks[who]!.file + "@" + code(look));
+  const color = (picture: Awaited<ReturnType<typeof back>>, frame: number, x: number, y: number) => {
+    const i = ((frame * 64 + y) * 64 + x) * 4;
+    return picture.data[i + 3] ? [picture.data[i], picture.data[i + 1], picture.data[i + 2]].join(",") : "";
+  };
+  const bare = await back("red", { cap: hatOf("Nenhum") });
+  // a abertura preta de trás do boné (31..33, 24..26 no quadro 0) vira cabelo, e a franja para na bochecha
+  for (const [x, y] of [[31, 24], [32, 25], [33, 26]]) assert.equal(color(bare, 0, x!, y!), color(bare, 0, 36, y!), "sem a abertura do boné em " + x + "," + y);
+  for (const x of [51, 52]) assert.ok(["", "0,0,0"].includes(color(bare, 0, x, 29)), "a franja não passa do rosto em " + x);
+  // as três toucas: o Sailor com a aba enrolada mais larga, o Chef mais alto e com a faixa mais estreita que a copa
+  const width = (picture: typeof bare, y: number) => [...Array(64).keys()].filter((x) => color(picture, 0, x, y)).length;
+  const top = (picture: typeof bare) => [...Array(64).keys()].find((y) => width(picture, y) > 0)!;
+  const [swimmer, sailor, chef] = await Promise.all([back("red", { cap: hatOf("Swimmer") }), back("red", { cap: hatOf("Sailor") }), back("red", { cap: hatOf("Chef") })]);
+  assert.ok(top(chef) < top(sailor) && top(sailor) < top(swimmer), "o Chef é o mais alto e o Swimmer o mais baixo");
+  assert.ok(width(sailor, 25) > width(swimmer, 25), "a aba enrolada do Sailor é mais larga que a touca");
+  const cloth = (picture: typeof bare, y: number) => [...Array(64).keys()].filter((x) => color(picture, 0, x, y).split(",").reduce((sum, value) => sum + Number(value || 0), 0) > 540).length;
+  assert.ok(cloth(chef, 20) > cloth(chef, 26), "a copa do Chef é mais larga que a faixa");
+  // e a touca do Swimmer não tem o pontinho da abertura do boné: a sombra de trás é de um tom só
+  assert.equal(new Set([[30, 23], [31, 24], [32, 25], [33, 26]].map(([x, y]) => color(swimmer, 0, x!, y!))).size, 1);
+});

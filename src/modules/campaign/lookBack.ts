@@ -472,20 +472,85 @@ function dressBackHat(raw: RgbaImage, painted: RgbaImage, sheet: LookSheet, look
         const stretch = shape.kind === "dome" ? shape.stretch : 0;
         const ramp = shape.kind === "dome" ? (hatRamp ?? hairRamp) : hairRamp;
         const middle = theirs.top + 3;
-        for (const [key, value] of theirs.crown) {
+        const area = new Set<number>();
+        for (const key of theirs.crown.keys()) {
           if (!inside(key, theirs)) continue;
           const y = Math.floor(key / 64);
-          // sem chapéu, a copa vira cabelo um tom mais escuro (o tom do cabelo da nuca), com brilho só no alto
-          const shine = y < theirs.top + (theirs.bottom - theirs.top) * 0.3;
-          const nape = y >= theirs.bottom - 2;
-          const value2 = shape.kind !== "bare" ? (theirs.hole.has(key) ? 1 : value) : theirs.hole.has(key) ? 2 : shine ? value : nape ? 1 : Math.min(2, value + 1);
           const targets = y < middle ? [move(key, stretch)] : y === middle ? [...Array(stretch + 1).keys()].map((k) => move(key, k)) : [move(key)];
-          for (const target of targets) {
-            if (target < 0) continue;
-            put(target, tone(ramp, value2));
-            piece.add(target);
-            if (shape.kind === "bare") hair.add(target);
+          for (const target of targets) if (target >= 0) area.add(target);
+        }
+        // sem chapéu, o cabelo não passa da frente do rosto (a frente do boné era a viseira): no máximo 1 pixel além da
+        // bochecha e, nas 2 linhas de baixo (a franja), até ela
+        if (shape.kind === "bare") {
+          const anchor = faceAnchor(raw, sheet, frame, own);
+          const skinRows = lookMask(sheet)?.rows ?? [];
+          if (anchor) {
+            // a pele das 6 primeiras linhas do rosto, sem a mão levantada do arremesso (mais à direita)
+            const face: number[] = [];
+            for (let y = anchor.y; y <= anchor.y + 5; y++) for (let x = anchor.x; x <= Math.min(63, own.right + 8); x++) if (skinRows[base + y]?.[x] === "s") face.push(x);
+            const faceRight = Math.max(...face);
+            const crownBottom = Math.max(...[...area].map((key) => Math.floor(key / 64)));
+            const beyond = (key: number) => key % 64 > faceRight + (Math.floor(key / 64) >= crownBottom - 1 ? 0 : 1);
+            for (const key of [...area]) if (beyond(key)) area.delete(key);
+            for (const key of [...hair])
+              if (beyond(key) && Math.floor(key / 64) <= own.bottom) {
+                clear(key);
+                hair.delete(key);
+              }
           }
+        }
+        const areaRows = () => [...area].map((key) => Math.floor(key / 64));
+        const [areaTop, areaBottom] = [Math.min(...areaRows()), Math.max(...areaRows())];
+        // a aba enrolada do chapéu do Sailor (as 3 linhas de baixo) e a copa fofa do gorro do Chef saem 1 pixel para
+        // cada lado
+        const widen = (from: number, to: number) => {
+          for (let y = from; y <= to; y++) {
+            const row = [...area].filter((key) => Math.floor(key / 64) === y).map((key) => key % 64);
+            if (!row.length) continue;
+            for (const x of [Math.min(...row) - 1, Math.max(...row) + 1]) if (x >= 0 && x < 64) area.add(y * 64 + x);
+          }
+        };
+        // a última linha inteira da copa (a de baixo dela é só a beira, por cima do cabelo)
+        const widths = new Map<number, number>();
+        for (const key of area) widths.set(Math.floor(key / 64), (widths.get(Math.floor(key / 64)) ?? 0) + 1);
+        const widest = Math.max(...widths.values());
+        const full = Math.max(...[...widths].filter(([, count]) => count >= widest * 0.8).map(([y]) => y));
+        const rim = shape.kind === "dome" && (hatKey === "SAILOR" || hatKey === "CHEF") ? full - 2 : 99;
+        if (rim < 99 && hatKey === "SAILOR") widen(rim, full);
+        if (rim < 99 && hatKey === "CHEF") {
+          // a faixa do gorro fica mais estreita que a copa: o cabelo aparece dos lados
+          for (let y = rim; y <= areaBottom; y++) {
+            const row = [...area].filter((key) => Math.floor(key / 64) === y).map((key) => key % 64);
+            if (row.length > 4) for (const x of [Math.min(...row), Math.max(...row)]) area.delete(y * 64 + x);
+          }
+          widen(areaTop + 1, rim - 2);
+        }
+        // sombreado liso, como o cabelo do Poké Dude de costas: uma faixa clara seguindo o alto da cabeça e o resto num tom
+        // só (sem as costuras e a abertura do boné); o cabelo continua no da nuca, e a touca escurece embaixo e atrás
+        const columnTop = new Map<number, number>(), columnBottom = new Map<number, number>();
+        for (const key of area) {
+          const x = key % 64, y = Math.floor(key / 64);
+          columnTop.set(x, Math.min(columnTop.get(x) ?? 99, y));
+          columnBottom.set(x, Math.max(columnBottom.get(x) ?? -1, y));
+        }
+        const xs = [...columnTop.keys()];
+        const first = Math.min(...xs), last = Math.max(...xs);
+        for (const key of area) {
+          const x = key % 64, y = Math.floor(key / 64);
+          const depth = y - columnTop.get(x)!;
+          // a faixa clara é mais larga no meio da cabeça e afina para a nuca e para a testa
+          const band = x - first < 3 || last - x < 2 ? 2 : 3;
+          let value: number;
+          if (shape.kind === "bare") value = depth < band ? 0 : 1;
+          else if (y >= rim) value = hatKey === "CHEF" ? (y - rim < 2 ? 1 : 2) : y - rim;
+          else if (y === rim - 1) value = 2;
+          // as pregas do gorro do Chef
+          else if (hatKey === "CHEF") value = depth >= band && y < rim - 1 && (x - first) % 4 === 2 ? 1 : 0;
+          else value = depth < band ? 0 : y >= columnBottom.get(x)! ? 2 : x - first < (last - first) / 3 ? 1 : 0;
+          // embaixo da aba do Sailor e da faixa do Chef, a beira da copa vira o contorno
+          put(key, rim < 99 && y > full ? OUTLINE : tone(ramp, value));
+          piece.add(key);
+          if (shape.kind === "bare") hair.add(key);
         }
       }
       // o cabelo que passaria por cima ou para fora da peça nova sai
@@ -514,7 +579,7 @@ function dressBackHat(raw: RgbaImage, painted: RgbaImage, sheet: LookSheet, look
       const x = key % 64, y = Math.floor(key / 64);
       for (const [ox, oy] of SIDES) {
         const nx = x + ox, ny = y + oy;
-        if (nx >= 0 && ny >= 0 && nx < 64 && ny < 64 && !alpha(nx, ny) && ny <= own.bottom + 1) rim.add(ny * 64 + nx);
+        if (nx >= 0 && ny >= 0 && nx < 64 && ny < 64 && !alpha(nx, ny) && (ny <= own.bottom + 1 || piece.has(key))) rim.add(ny * 64 + nx);
       }
     }
     // o que o chapéu de antes cobria e agora encosta no fundo (o braço e o rosto embaixo da aba) ganha contorno onde a aba estava
@@ -539,20 +604,23 @@ function dressBackHat(raw: RgbaImage, painted: RgbaImage, sheet: LookSheet, look
         put(key, nearHair ? tone(hairRamp, 2) : OUTLINE);
         if (nearHair) hair.add(key);
       }
-    // a linha entre o chapéu de antes e o cabelo de baixo, agora entre cabelo e cabelo, vira cabelo escuro
+    // a linha entre o chapéu de antes e o cabelo de baixo, agora entre cabelo e cabelo, vira cabelo escuro (sem chapéu, o
+    // cabelo de cima continua no da nuca, no tom do meio)
     const isHair = (x: number, y: number) => rows[base + y]?.[x] === "a" && !drawn.has(y * 64 + x) && alpha(x, y);
     for (const key of new Set([...rim, ...own.edge])) {
       if (!data[at(key) + 3] || piece.has(key) && !hair.has(key)) continue;
       const x = key % 64, y = Math.floor(key / 64);
       if (SIDES.every(([ox, oy]) => alpha(x + ox, y + oy)) && SIDES.some(([ox, oy]) => hair.has((y + oy) * 64 + x + ox)) && SIDES.some(([ox, oy]) => isHair(x + ox, y + oy)))
-        put(key, tone(hairRamp, 2));
+        put(key, tone(hairRamp, shape.kind === "bare" ? 1 : 2));
     }
     // os pixels soltos (presos por um lado só) saem
+    // (o contorno que fecha a ponta de uma linha da peça nova, como a aba do Sailor, fica)
+    const closing = (key: number) => rim.has(key) && SIDES.some(([ox, oy]) => piece.has(key + oy * 64 + ox) && !lined.has(key + oy * 64 + ox));
     const touched = new Set([...old, ...rim, ...drawn].filter((key) => !lined.has(key)));
     for (let pass = 0; pass < 2; pass++)
       for (let y = 0; y <= own.bottom + 2; y++)
         for (let x = 0; x < 64; x++)
-          if (alpha(x, y) && touched.has(y * 64 + x) && SIDES.filter(([ox, oy]) => alpha(x + ox, y + oy)).length <= (pass ? 0 : 1)) clear(y * 64 + x);
+          if (alpha(x, y) && touched.has(y * 64 + x) && SIDES.filter(([ox, oy]) => alpha(x + ox, y + oy)).length <= (pass || closing(y * 64 + x) ? 0 : 1)) clear(y * 64 + x);
   }
   return { width: painted.width, height: painted.height, data };
 }

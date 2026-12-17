@@ -42,6 +42,10 @@ Da tarde de 16/12 até a tarde de 17/12 (a partir do commit ec6af169).
   - O que continua claro na beira segue o desenho do jogo: o contorno cinza do gorro do Chef (como o do quepe do Sailor), a aba de palha do Gentleman e o tom escuro do cabelo grisalho do Capitão, que é o mesmo da Beauty no FireRed.
 - Boneco do mapa no **mato alto**: como no FireRed, a folhagem cobre as pernas de quem está parado no mato (o jogador e as pessoas do mapa), nas telas do mapa no `.jogar`. Antes o boneco aparecia inteiro por cima da grama.
 - A Arvorezinha do Cut e a pedra rachada do Rock Smash não giram mais no mapa: os outros quadros delas são a animação de cortar e de quebrar, e não um lado.
+- Foto de costas da batalha, nos 5 quadros do arremesso:
+  - Sem chapéu, o cabelo não é mais o boné do Red pintado de castanho (com as costuras, a abertura de trás e a viseira). Agora ele tem o sombreado liso do cabelo do Poké Dude de costas, o único treinador do FireRed sem chapéu visto por trás: a faixa clara acompanha o alto da cabeça, o cabelo emenda no da nuca sem linha escura e a franja para na frente do rosto.
+  - O Swimmer, o Sailor e o Chef ganharam formatos próprios: a touca do Swimmer fica branca com sombra só atrás (sem o pontinho cinza da abertura do boné), o chapéu do Sailor tem a aba enrolada embaixo, mais larga que a copa, e o gorro do Chef é o mais alto, com as pregas e a faixa mais estreita que a copa fofa.
+  - A ponta da aba do Sailor fecha com contorno também no quadro em que a cabeça vira.
 
 ### 🧭 Viagem
 - **Viajar a pé** até lugares já visitados, em segundo plano, com paradas, menção no canal, Repel e Cancelar.
