@@ -120,6 +120,22 @@ test("Visual: cabelo e chapéu de outro personagem por cima do rosto do jogador,
       assert.ok(colors(plain, 0, plain.height).has(0xff6a4a) && !all.has(0xff6a4a), mode + " " + facing + ": sem o boné do Red");
       assert.ok(all.has(0xffffff), mode + " " + facing + ": com o chapéu do Chef");
     }
+  // de Bicycle de lado, pedalando: as rodas são da bicicleta e não pegam a cor da roupa
+  for (const step of [1, 2] as const) {
+    const plain = (await sprite(world, "OBJ_EVENT_GFX_RED_BIKE", "left", step))!;
+    const chef = (await sprite(world, "OBJ_EVENT_GFX_RED_BIKE@" + code({ body: style("Chef") }), "left", step))!;
+    for (let y = 27; y < 30; y++)
+      for (const x of [5, 6, 7, 8, 9, 10, 11, 18, 19, 20, 21, 22, 23, 24]) {
+        const i = (y * plain.width + x) * 4;
+        assert.deepEqual([...chef.data.subarray(i, i + 4)], [...plain.data.subarray(i, i + 4)], "roda " + step + " " + x + "," + y);
+      }
+    const back = (await sprite(world, "OBJ_EVENT_GFX_RED_BIKE", "up", step))!;
+    const rocket = (await sprite(world, "OBJ_EVENT_GFX_RED_BIKE@" + code({ body: style("Team Rocket ♂") }), "up", step))!;
+    for (let y = 27; y < 31; y++) {
+      const i = (y * back.width + 15) * 4;
+      assert.deepEqual([...rocket.data.subarray(i, i + 4)], [...back.data.subarray(i, i + 4)], "pneu de trás " + step + " 15," + y);
+    }
+  }
   // a Leaf de Bicycle e surfando sem o chapéu: o cabelo comprido nas costas continua (sem buraco); com o cabelo curto do
   // Hiker, ali vai a jaqueta, também a pé
   const opaqueBelow = (picture: NonNullable<Awaited<ReturnType<typeof sprite>>>, from: number) => {
@@ -412,6 +428,11 @@ test("Visual: de costas, o cabelo sem chapéu é cabelo (sem a abertura e a vise
   const scientist = await back("red", { body: LOOK_STYLES.findIndex((entry) => entry.name === "Scientist") });
   assert.notEqual(color(scientist, 0, 45, 52), "57,57,123", "a manga do jaleco do Scientist");
   assert.equal(color(scientist, 3, 49, 28), "57,57,123", "a munhequeira continua");
+  // de frente também: a manga do braço levantado vai na cor do jaleco, e a barra da camiseta embaixo do colete fica preta
+  const front = await image("assets/battle/firered-leafgreen/trainers/front/red.png@" + code({ body: LOOK_STYLES.findIndex((entry) => entry.name === "Scientist") }));
+  const at = (x: number, y: number) => [0, 1, 2].map((k) => front.data[(y * 64 + x) * 4 + k]).join(",");
+  assert.notEqual(at(25, 26), "24,41,82", "a manga do jaleco de frente");
+  assert.equal(at(28, 40), "24,41,82", "a barra da camiseta");
   // e a touca do Swimmer não tem o pontinho da abertura do boné: a sombra de trás é de um tom só
   assert.equal(new Set([[30, 23], [31, 24], [32, 25], [33, 26]].map(([x, y]) => color(swimmer, 0, x!, y!))).size, 1);
 });

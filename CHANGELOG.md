@@ -47,8 +47,9 @@ Da tarde de 16/12 até a tarde de 17/12 (a partir do commit ec6af169).
   - O Swimmer, o Sailor e o Chef ganharam formatos próprios: a touca do Swimmer fica branca com sombra só atrás (sem o pontinho cinza da abertura do boné), o chapéu do Sailor tem a aba enrolada embaixo, mais larga que a copa, e o gorro do Chef é o mais alto, com as pregas e a faixa mais estreita que a copa fofa.
   - A ponta da aba do Sailor fecha com contorno também no quadro em que a cabeça vira.
   - Os quepes do Capitão e do Policial não são mais o boné do Red recolorido (com a abertura de trás): a copa é chata em cima, mais larga que a cabeça, por cima de uma faixa escura, como no boneco do mapa deles visto de costas.
-  - Com a roupa de outro personagem, as mangas da camiseta do Red, que ficavam sempre azul-marinho, vão na cor da roupa (o jaleco do Scientist, o quimono do Black Belt e a camisa do Hiker têm manga). A munhequeira continua azul-marinho.
+  - Com a roupa de outro personagem, as mangas da camiseta do Red, que ficavam sempre azul-marinho, vão na cor da roupa (o jaleco do Scientist, o quimono do Black Belt e a camisa do Hiker têm manga). A munhequeira continua azul-marinho. Na foto de frente (cartão, ranking e Hall of Fame), a manga preta do braço levantado também vai na cor da roupa; a barra da camiseta embaixo do colete continua preta.
 - As cores da roupa de outro personagem nas fotos, de Bicycle e surfando saem da peça principal dele: a camisa do Hiker fica vermelha, como no boneco do mapa (antes saía cinza, pela barba), e o jaleco do Chef e o uniforme do Capitão e da Channeler ficam brancos (antes o do Chef saía vermelho, pelo lenço).
+- De Bicycle, pedalando, as rodas do Red não pegam mais a cor da roupa: de lado, os raios vermelhos ficavam da cor da jaqueta (cinza e sem contorno com a roupa do Chef), e de costas o pneu de trás ficava da cor da calça.
 
 ### 🧭 Viagem
 - **Viajar a pé** até lugares já visitados, em segundo plano, com paradas, menção no canal, Repel e Cancelar.

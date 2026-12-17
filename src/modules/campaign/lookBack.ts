@@ -148,37 +148,47 @@ export function dressBack(raw: RgbaImage, painted: RgbaImage, sheet: LookSheet, 
 }
 
 /**
- * As mangas azul-marinho da camiseta do Red (por baixo do colete) vão na cor da roupa de outro personagem: o jaleco do
- * Scientist, o quimono do Black Belt e a camisa do Hiker têm manga. São os pedaços grandes de azul-marinho abaixo da cabeça
- * (os pequenos, de até 13 pixels, são a munhequeira, o contorno da gola e a beira da aba).
+ * As mangas da camiseta do Red (azul-marinho de costas, preta de frente, por baixo do colete) vão na cor da roupa de outro
+ * personagem: o jaleco do Scientist, o quimono do Black Belt e a camisa do Hiker têm manga. São os pedaços grandes dessas
+ * cores (os pequenos, de até 13 pixels, são a munhequeira, o contorno da gola e a beira da aba); de frente, só os que
+ * encostam no braço (a barra da camiseta embaixo do colete fica).
  */
-const SLEEVE: Record<number, number> = { 0x5a62bd: 0, 0x39397b: 1 };
-function sleeves(raw: RgbaImage, image: RgbaImage, sheet: LookSheet, look: Look): RgbaImage {
-  if (sheet !== "red_back" || !styleGfx(look, "body") || raw.width !== 64) return image;
+const SLEEVES: Partial<Record<LookSheet, { colors: Record<number, number>; arm: boolean }>> = {
+  red_back: { colors: { 0x5a62bd: 0, 0x39397b: 1 }, arm: false },
+  red_front: { colors: { 0x31416a: 0, 0x182952: 1, 0x081020: 2 }, arm: true },
+};
+export function sleeves(raw: RgbaImage, image: RgbaImage, sheet: LookSheet, look: Look): RgbaImage {
+  const sleeve = SLEEVES[sheet];
+  if (!sleeve || !styleGfx(look, "body") || raw.width !== 64) return image;
   const ramp = SWATCHES.top[look.top]?.ramp ?? styleRamps(look).top;
   if (!ramp) return image;
+  const rows = lookMask(sheet)?.rows ?? [];
   const data = new Uint8Array(image.data);
   for (let frame = 0; (frame + 1) * 64 <= raw.height; frame++) {
-    const head = headOf(raw, sheet, frame);
+    // abaixo da cabeça: de costas, do chapéu; de frente, dos olhos
+    const head = sheet === "red_back" ? (headOf(raw, sheet, frame)?.bottom ?? 0) + 2 : 22;
     const color = (key: number) => {
       const i = (frame * 64 * 64 + key) * 4;
       return raw.data[i + 3] ? (raw.data[i]! << 16) | (raw.data[i + 1]! << 8) | raw.data[i + 2]! : -1;
     };
+    const free = (key: number) => color(key) in sleeve.colors && rows[frame * 64 + Math.floor(key / 64)]?.[key % 64] === "-";
     const seen = new Set<number>();
-    for (let start = ((head?.bottom ?? 0) + 2) * 64; start < 64 * 64; start++) {
-      if (seen.has(start) || !(color(start) in SLEEVE)) continue;
+    for (let start = head * 64; start < 64 * 64; start++) {
+      if (seen.has(start) || !free(start)) continue;
       const piece = [start];
       seen.add(start);
       for (let k = 0; k < piece.length; k++)
         for (const [ox, oy] of SIDES) {
           const x = (piece[k]! % 64) + ox, y = Math.floor(piece[k]! / 64) + oy, next = y * 64 + x;
-          if (x < 0 || x >= 64 || y < 0 || y >= 64 || seen.has(next) || !(color(next) in SLEEVE)) continue;
+          if (x < 0 || x >= 64 || y < head || y >= 64 || seen.has(next) || !free(next)) continue;
           seen.add(next);
           piece.push(next);
         }
       if (piece.length < 14) continue;
+      const touchesArm = piece.some((key) => SIDES.some(([ox, oy]) => rows[frame * 64 + Math.floor(key / 64) + oy]?.[(key % 64) + ox] === "s"));
+      if (sleeve.arm && !touchesArm) continue;
       for (const key of piece) {
-        const value = ramp[SLEEVE[color(key)]!]!;
+        const value = ramp[sleeve.colors[color(key)]!] ?? ramp[ramp.length - 1]!;
         data.set([(value >> 16) & 0xff, (value >> 8) & 0xff, value & 0xff], (frame * 64 * 64 + key) * 4);
       }
     }

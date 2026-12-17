@@ -3,7 +3,7 @@ import UPNG from "upng-js";
 import { paths } from "../../shared/paths.js";
 import type { RgbaImage } from "../battle-render/image.js";
 import { applyLookSheet, LOOK_HATS, lookMask, styleGfx, SWATCHES, type Look, type LookSheet } from "./look.js";
-import { dressBack } from "./lookBack.js";
+import { dressBack, sleeves } from "./lookBack.js";
 import { LONG_HAIR, styleRamps } from "./lookStyles.js";
 
 /**
@@ -588,9 +588,10 @@ export function dressPicture(image: RgbaImage, target: { sheet: LookSheet; frame
   const photoHair = { OBJ_EVENT_GFX_RED_NORMAL: PLAYER.red_front, OBJ_EVENT_GFX_GREEN_NORMAL: PLAYER.leaf_front }[styleGfx(look, "head") ?? ""]?.hair;
   const ramps = styleRamps(look);
   if (front && photoHair && !SWATCHES.hair[look.hair]?.ramp) ramps.hair = photoHair;
-  const painted = applyLookSheet(image, target, look, ramps);
-  if (target.sheet === "red_back" || target.sheet === "leaf_back") return dressBack(image, painted, target.sheet, look, file);
-  if (!front) return painted;
+  const colored = applyLookSheet(image, target, look, ramps);
+  if (target.sheet === "red_back" || target.sheet === "leaf_back") return dressBack(image, colored, target.sheet, look, file);
+  if (!front) return colored;
+  const painted = sleeves(image, colored, target.sheet, look);
   const head = styleGfx(look, "head");
   if (target.sheet === "leaf_front" && head && !LONG_HAIR.has(head) && image.width === 64) cutLocks(image, painted);
   // o chapéu de outra foto fica nas cores dela, a menos que a cor tenha sido escolhida
