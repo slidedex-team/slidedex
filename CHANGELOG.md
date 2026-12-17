@@ -26,6 +26,14 @@ Da tarde de 16/12 até a tarde de 17/12 (a partir do commit ec6af169).
 - Foto de frente com um chapéu diferente do original: o cabelo curto agora fica rente ao chapéu, sem a mecha solta que caía no ombro, sem o pixel azul no rosto e sem o cabelo subindo como um chifre do lado de um boné pequeno. O buraco de um pixel na mecha da Leaf de cabelo curto também foi fechado.
 - A tela **Personagem** sem conta (ou antes de começar o jogo) virou um provador: dá para montar o visual do Red ou da Leaf e ver as prévias, só não dá para salvar. Antes ela ficava com a janela das partes vazia.
 - O contorno escuro do cabelo novo não desce mais como um bloco atrás do rosto (o Blue na Leaf), e cabelo curto com a roupa de outro personagem não deixa vão transparente entre a cabeça e o corpo.
+- Boneco do mapa (a pé, de Bicycle e surfando), conferido em todas as roupas, cabelos e chapéus do Red e da Leaf, nos 9 quadros, e em milhares de combinações sorteadas:
+  - A emenda da cabeça com a roupa de outro personagem (como o Red com a roupa do Hiker) segue o contorno do boneco dele, sem boné ou faixa quebrada nem marrom solto do lado da cabeça. A mão levantada na caminhada não sobe mais até a cabeça.
+  - Fechados os furos e os vãos de um ou dois pixels entre a cabeça e o ombro (a Leaf de frente com cabelo curto, a roupa do Blue de costas, o rabo de cavalo da Picnicker com a roupa da Lass) e o furo no cabelo da Lass de lado.
+  - A Leaf de cabelo curto, de lado, não fica mais com uma mancha preta e azul atrás da cabeça: ali aparece a mochila, como no Red.
+  - O cabelo e o chapéu novos trazem o contorno do boneco do próprio personagem: a aba do boné do Youngster de lado, as fitas do quepe do Sailor nas costas, a testa do Super Nerd, da Lorelei e do Scientist sem os óculos, o laço da Picnicker e a nuca branca do Capitão, do Gentleman e do Prof. Oak. A fita da Lass que aparecia no alto da cabeça da Picnicker sem chapéu virou cabelo.
+  - De Bicycle e surfando, o cabelo comprido que passava da beira do quadro ou abaixo do pescoço (Crush Girl, Lass, Beauty, Lorelei) fecha com contorno, e não sobra pixel solto nem furo da cabeça de antes.
+  - Sem chapéu, o alto da cabeça de costas não passa mais do tamanho da cabeça do jogador (antes sobrava um pixel de contorno no ombro).
+  - As bordas claras que continuam sem contorno são as do próprio jogo: o quepe branco do Sailor, do Capitão e do Chef, o chapéu de palha do Hiker e do Gentleman e o cabelo branco do Prof. Oak e da Channeler já são assim no FireRed.
 
 ### 🧭 Viagem
 - **Viajar a pé** até lugares já visitados, em segundo plano, com paradas, menção no canal, Repel e Cancelar.

@@ -108,8 +108,9 @@ export async function sprite(world: World, gfx: string, facing: Facing, step: 0 
       const style = gfx ? world.graphics[gfx] : undefined;
       return style && style.width === info.width && style.height === info.height && style.frames >= 9 ? { gfx: gfx!, sheet: await image(style.file) } : undefined;
     };
+    // a roupa do próprio jogador (o Red de Red, a Leaf de Leaf) é o desenho dele mesmo
     const other = styleGfx(look, "body");
-    const body = await source(other);
+    const body = other === name ? undefined : await source(other);
     if (body) frame = dressBody(frame, index, lookSheet, look, body);
     // o cabelo e o chapéu: camadas por cima do rosto do jogador
     if (look.head || look.cap) {

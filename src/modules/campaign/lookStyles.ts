@@ -100,7 +100,10 @@ function pixels(source: StyleSource, index: number, letter: "A" | "H" | "X", fro
       if (!letters.includes(found)) continue;
       const i = (y * image.width + ox + x) * 4;
       if (!image.data[i + 3]) continue;
-      out.push({ x, y: y + dy, color: found === "P" ? 0xffd5b4 : (image.data[i]! << 16) | (image.data[i + 1]! << 8) | image.data[i + 2]!, ...(found === "K" && { keep: true }) });
+      const color = (image.data[i]! << 16) | (image.data[i + 1]! << 8) | image.data[i + 2]!;
+      // a armação na beira do boneco é o contorno dele e continua contorno
+      const edge = found === "P" && OUTLINE.has(color) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const nx = x + dx!, ny = y + dy!; return nx < 0 || nx >= 16 || ny < 0 || ny >= 32 || !image.data[(ny * image.width + ox + nx) * 4 + 3]; });
+      out.push({ x, y: y + dy, color: found === "P" && !edge ? 0xffd5b4 : color, ...(found === "K" && { keep: true }) });
     }
   return out;
 }
@@ -222,6 +225,23 @@ export function dressBody(frame: RgbaImage, index: number, sheet: Extract<LookSh
       }
   const tones = new Map([...colors].map(([part, set]) => [part, tonesOf(set)]));
   const data = new Uint8Array(frame.width * frame.height * 4);
+  const paint = (part: (typeof BODY_PARTS)[string] | undefined, color: number) => {
+    if (part === "skin") return skinRamp[SKIN.get(color) ?? 0] ?? color;
+    if (!part) return color;
+    // o cabelo comprido dele que cobria as costas vira jaqueta (na cor escolhida ou na dele)
+    const piece = part === "cape" ? "top" : part;
+    const tops = [...(colors.get("top") ?? [])].sort((a, b) => light(b) - light(a));
+    const ramp = SWATCHES[piece][look[piece]]?.ramp ?? (part === "cape" && tops.length ? [tops[0]!, tops[Math.floor(tops.length / 2)]!, tops[tops.length - 1]!] : null);
+    const tone = tones.get(part)?.get(color);
+    return ramp && tone !== undefined ? ramp[tone]! : color;
+  };
+  const put = (x: number, y: number, color: number) => {
+    const i = (y * frame.width + x) * 4;
+    data[i] = (color >> 16) & 0xff;
+    data[i + 1] = (color >> 8) & 0xff;
+    data[i + 2] = color & 0xff;
+    data[i + 3] = 255;
+  };
   for (let y = neck; y < 32; y++)
     for (let x = 0; x < 16; x++) {
       const letter = letterAt(mask, index, x, y);
@@ -237,29 +257,93 @@ export function dressBody(frame: RgbaImage, index: number, sheet: Extract<LookSh
           part = "top";
         }
       }
-      if (part === "skin") color = skinRamp[SKIN.get(color) ?? 0] ?? color;
-      else if (part) {
-        // o cabelo comprido dele que cobria as costas vira jaqueta (na cor escolhida ou na dele)
-        const piece = part === "cape" ? "top" : part;
-        const tops = [...(colors.get("top") ?? [])].sort((a, b) => light(b) - light(a));
-        const ramp = SWATCHES[piece][look[piece]]?.ramp ?? (part === "cape" && tops.length ? [tops[0]!, tops[Math.floor(tops.length / 2)]!, tops[tops.length - 1]!] : null);
-        const tone = tones.get(part)?.get(color);
-        if (ramp && tone !== undefined) color = ramp[tone]!;
-      }
-      const i = (y * frame.width + x) * 4;
-      data[i] = (color >> 16) & 0xff;
-      data[i + 1] = (color >> 8) & 0xff;
-      data[i + 2] = color & 0xff;
-      data[i + 3] = 255;
+      put(x, y, paint(part, color));
     }
-  // a cabeça do jogador (rosto, cabelo, boné e o contorno) por cima, até o queixo
+  // de frente e de lado o cabelo comprido dele sai junto com a cabeça: onde ele cobria o ombro, o ombro fecha com contorno
+  if (FACING[index] !== 1)
+    for (let y = neck; y < 32; y++)
+      for (let x = 0; x < 16; x++) {
+        if (letterAt(mask, index, x, y) !== "X" || data[(y * frame.width + x) * 4 + 3]) continue;
+        const touches = ([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).some(([dx, dy]) => {
+          const j = ((y + dy) * frame.width + x + dx) * 4;
+          return x + dx >= 0 && x + dx < 16 && y + dy < 32 && y + dy >= neck && !!data[j + 3] && (data[j]! | data[j + 1]! | data[j + 2]!) !== 0;
+        });
+        if (touches) put(x, y, 0x000000);
+      }
+  // a cabeça do jogador (rosto, cabelo, boné e o contorno) por cima, até o queixo; o contorno só onde encosta na
+  // cabeça (o da mochila, atrás do pescoço, ficaria solto)
   const head = playerNeck(index);
+  const ownLetter = (x: number, y: number) => (x >= 0 && x < 16 ? own?.rows[y]?.[index * 16 + x] : undefined);
+  const opaque = (x: number, y: number) => x >= 0 && x < 16 && y >= 0 && y < 32 && !!frame.data[(y * frame.width + x) * 4 + 3];
+  // perto do pescoço só vale o que está ligado ao rosto: a mão do jogador levantada na caminhada é dele, não da roupa nova
+  const face = new Set<number>();
+  const queue: [number, number][] = [];
+  for (let y = 0; y < head - 3; y++)
+    for (let x = 0; x < 16; x++)
+      if (opaque(x, y) && "sah".includes(ownLetter(x, y) ?? ".")) {
+        face.add(y * 16 + x);
+        queue.push([x, y]);
+      }
+  while (queue.length) {
+    const [x, y] = queue.pop()!;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+      const nx = x + dx, ny = y + dy;
+      if (ny >= head || face.has(ny * 16 + nx) || !opaque(nx, ny) || !"sah".includes(ownLetter(nx, ny) ?? ".")) continue;
+      face.add(ny * 16 + nx);
+      queue.push([nx, ny]);
+    }
+  }
   for (let y = 0; y < head; y++)
     for (let x = 0; x < 16; x++) {
-      const letter = own?.rows[y]?.[index * 16 + x];
+      const letter = ownLetter(x, y);
       const i = (y * frame.width + x) * 4;
       if (!frame.data[i + 3] || !letter || !"sah-".includes(letter)) continue;
+      if (y >= head - 3 && letter !== "-" && !face.has(y * 16 + x)) continue;
+      if (letter === "-" && y >= head - 3 && ![[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]].some(([dx, dy]) => face.has((y + dy!) * 16 + x + dx!) && x + dx! >= 0 && x + dx! < 16)) continue;
       data.set(frame.data.subarray(i, i + 4), i);
+    }
+  // a emenda: nas linhas logo acima do pescoço dele, onde a cabeça do jogador não cobre, entra o que o boneco dele tem
+  // ali e que continua o corpo de baixo (o alto dos ombros com o contorno, as alças, a gola), nas cores escolhidas: sem
+  // ombro aberto nem buraco, e sem enfeite do cabelo dele solto do lado da cabeça
+  const partOf = (color: number) => (SKIN.has(color) ? "skin" : (["top", "bag", "bottom", "shoes"] as const).find((part) => colors.get(part)?.has(color)));
+  const joined = new Set<number>();
+  for (let y = neck; y < 32; y++) for (let x = 0; x < 16; x++) if (data[(y * frame.width + x) * 4 + 3]) joined.add(y * 16 + x);
+  const grow = [...joined].map((key) => [key % 16, Math.floor(key / 16)] as [number, number]);
+  while (grow.length) {
+    const [fx, fy] = grow.pop()!;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+      const x = fx + dx, y = fy + dy;
+      if (x < 0 || x > 15 || y >= neck || y < Math.max(MASK_TOP, neck - 3) || joined.has(y * 16 + x)) continue;
+      const i = (y * frame.width + x) * 4;
+      const letter = letterAt(mask, index, x, y);
+      const color = colorOf(index, x, y);
+      if (data[i + 3] || color < 0 || "HAKP".includes(letter)) continue;
+      const part = partOf(color);
+      if (!part && !OUTLINE.has(color)) continue;
+      put(x, y, paint(part, color));
+      joined.add(y * 16 + x);
+      grow.push([x, y]);
+    }
+  }
+  // e o acabamento da emenda: o vão de um pixel entre o ombro e a cabeça vira contorno, e o pixel solto sai
+  const filled = (x: number, y: number) => x >= 0 && x < 16 && y >= 0 && y < 32 && !!data[(y * frame.width + x) * 4 + 3];
+  // a roupa recortada (o cabelo dele que saiu, o rosto dele que a cabeça do jogador não cobre) fecha com contorno preto
+  const bright = (x: number, y: number) => {
+    const i = (y * frame.width + x) * 4;
+    return filled(x, y) && data[i]! * 0.3 + data[i + 1]! * 0.59 + data[i + 2]! * 0.11 > 110;
+  };
+  const rim: [number, number][] = [];
+  for (let y = Math.max(MASK_TOP, neck - 4); y < 32; y++)
+    for (let x = 0; x < 16; x++)
+      if (!filled(x, y) && ([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).some(([dx, dy]) => y + dy >= neck - 3 && bright(x + dx, y + dy))) rim.push([x, y]);
+  for (const [x, y] of rim) put(x, y, 0x000000);
+  const sides = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
+  for (let y = Math.max(MASK_TOP, neck - 4); y <= Math.min(31, neck + 1); y++)
+    for (let x = 0; x < 16; x++) {
+      const near = sides.filter(([dx, dy]) => filled(x + dx, y + dy)).length;
+      // o vão entre a cabeça (em cima) e o ombro (embaixo), mesmo com dois pixels de largura, também fecha
+      if (!filled(x, y) && (near === 4 || (y < neck && filled(x, y - 1) && filled(x, y + 1) && (filled(x - 1, y) || filled(x + 1, y) || (filled(x - 1, y - 1) && filled(x + 1, y + 1)) || (filled(x + 1, y - 1) && filled(x - 1, y + 1)))))) put(x, y, 0x000000);
+      else if (filled(x, y) && near === 0) data[(y * frame.width + x) * 4 + 3] = 0;
     }
   return { width: frame.width, height: frame.height, data };
 }
@@ -305,12 +389,17 @@ export function dressHead(
   // o cabelo: o do personagem escolhido (ou o do jogador) e, se ele usava chapéu, o alto da cabeça embaixo
   const source = hair ?? own;
   let layer = hair ? pixels(hair, index, "A") : ownHair;
+  let hairShift = 0;
+  let domeTop: Pixel[] = [];
   // de lado, a testa dele começa onde começa o rosto do jogador (uma cabeça mais larga passaria na frente do rosto)
   const hairMask = hair ? styleMask(hair.gfx) : undefined;
   if (hair && hairMask && FACING[index] === 2) {
     const front = (image: RgbaImage, ox: number, y: number) => [...Array(16).keys()].find((x) => image.data[(y * image.width + ox + x) * 4 + 3]) ?? 0;
     const shift = front(frame, 0, eye) - front(hair.sheet, index * 16, hairMask.eye + bob);
-    if (shift > 0) layer = layer.map((pixel) => ({ ...pixel, x: pixel.x + shift }));
+    if (shift > 0) {
+      hairShift = shift;
+      layer = layer.map((pixel) => ({ ...pixel, x: pixel.x + shift }));
+    }
   }
   const hadHat = (hair ? pixels(hair, index, "H") : ownHat).length > 0;
   const hairColors = SWATCHES.hair[look.hair]?.ramp ?? null;
@@ -320,8 +409,11 @@ export function dressHead(
     const ownRamp = hairColors ?? [...(playerTones?.get("a") ?? new Map())].sort((a, b) => a[1] - b[1]).map(([color]) => color);
     const all = (source: StyleSource) => Array.from({ length: 9 }, (_, frameIndex) => pixels(source, frameIndex, "A")).flat();
     const ramp = hair ? (hairColors ?? HIDDEN_HAIR[hair.gfx] ?? hairRamp(all(hair)) ?? hairRamp(all(dome))) : ownRamp;
-    // de costas, o cabelo dele inteiro; de frente e de lado, só acima dos olhos
-    const top = recolor(pixels(dome, index, "A").filter((pixel) => pixel.y < eye || FACING[index] === 1), ramp, skinRamp);
+    // de costas, o cabelo dele inteiro (só onde estava a cabeça do jogador); de frente e de lado, só acima dos olhos
+    const ownHead = new Set([...ownHat, ...ownHair].map((pixel) => pixel.x + "," + pixel.y));
+    // os enfeites do cabelo de baixo (a fita da Lass) viram cabelo: é só o alto da cabeça
+    const top = recolor(pixels(dome, index, "A").filter((pixel) => pixel.y < eye || (FACING[index] === 1 && ownHead.has(pixel.x + "," + pixel.y))).map(({ keep: _, ...pixel }) => pixel), ramp, skinRamp);
+    domeTop = top;
     const taken = new Set(visible.map((pixel) => pixel.x + "," + pixel.y));
     layer = [...top.filter((pixel) => !taken.has(pixel.x + "," + pixel.y)), ...layer];
   }
@@ -345,6 +437,9 @@ export function dressHead(
     return red!.data[i + 3] ? (red!.data[i]! << 16) | (red!.data[i + 1]! << 8) | red!.data[i + 2]! : undefined;
   };
   const cut: Pixel[] = [];
+  const redMask = red ? lookMask("red_normal") : undefined;
+  const partRamp = (part: "bag" | "bottom") => SWATCHES[part][look[part]]?.ramp ?? [...(playerTones?.get(part === "bag" ? "g" : "b") ?? new Map())].sort((a, b) => a[1] - b[1]).map(([color]) => color);
+  const topRamp = SWATCHES.top[look.top]?.ramp ?? [...(playerTones?.get("t") ?? new Map())].sort((a, b) => a[1] - b[1]).map(([color]) => color);
   if (back) {
     const rows = lookMask(sheet)?.rows ?? [];
     const below: Pixel[] = [];
@@ -363,8 +458,17 @@ export function dressHead(
         cut.push(pixel);
         continue;
       }
-      if (side && body !== undefined && OUTLINE.has(body)) {
+      // o que o Red tem ali (pele, jaqueta, mochila ou contorno) vira a mesma parte da Leaf, nas cores do visual
+      const letter = side && red ? redMask?.rows[pixel.y]?.[index * frame.width + pixel.x] : undefined;
+      const tone = letter && body !== undefined ? redMask?.tones.get(letter)?.get(body) : undefined;
+      const ramp = tone === undefined ? undefined : letter === "s" ? skinRamp : letter === "t" ? topRamp : letter === "g" ? partRamp("bag") : letter === "b" ? partRamp("bottom") : undefined;
+      if (side && body !== undefined && (letter === "-" || (!ramp && OUTLINE.has(body)))) {
         put({ ...pixel, color: 0 });
+        kept.add(pixel.x + "," + pixel.y);
+        continue;
+      }
+      if (ramp?.length) {
+        put({ ...pixel, color: ramp[Math.min(tone!, ramp.length - 1)]! });
         kept.add(pixel.x + "," + pixel.y);
         continue;
       }
@@ -388,7 +492,6 @@ export function dressHead(
   const removed = [...ownHat, ...ownHair, ...cut].filter((pixel) => pixel.y < keepBelow && !data[at(pixel.x, pixel.y) + 3]);
   const alpha = (x: number, y: number) => x >= 0 && x < frame.width && y >= 0 && y < frame.height && data[at(x, y) + 3]! > 0;
   const colorAt = (x: number, y: number) => (data[at(x, y)]! << 16) | (data[at(x, y) + 1]! << 8) | data[at(x, y) + 2]!;
-  const topRamp = SWATCHES.top[look.top]?.ramp ?? [...(playerTones?.get("t") ?? new Map())].sort((a, b) => a[1] - b[1]).map(([color]) => color);
   // atrás da cabeça (a Leaf de lado), o cabelo novo desce até a nuca onde o comprido dela estava
   const nape = hairRamp(layer.filter((pixel) => drawn.has(pixel.x + "," + pixel.y)));
   for (let y = eye; y < napeEnd && FACING[index] !== 0; y++)
@@ -396,9 +499,10 @@ export function dressHead(
       if (pixel.y === y && !alpha(pixel.x, y) && drawn.has(pixel.x + "," + (y - 1)) && (!red || redAt(pixel.x, y) !== undefined)) {
         // a cor de cima continua (cabelo vira cabelo, e careca vira pescoço)
         const above = [1, 2, 3].map((up) => (alpha(pixel.x, y - up) ? colorAt(pixel.x, y - up) : -1)).find((color) => color >= 0 && !OUTLINE.has(color));
-        // o contorno escuro do cabelo de cima não desce (vira o tom do meio)
+        // o contorno escuro do cabelo de cima não desce (vira o tom do meio); na beira do boneco, o contorno continua
         const keep = above !== undefined && (SKIN.has(above) || skinRamp.includes(above) || above === nape?.[0] || above === nape?.[1]);
-        const color = keep ? above : nape?.[1];
+        const side = !alpha(pixel.x - 1, y) || !alpha(pixel.x + 1, y);
+        const color = side && (OUTLINE.has(colorAt(pixel.x, y - 1)) || pixel.color === 0) ? 0 : keep ? above : nape?.[1];
         if (color === undefined) continue;
         put({ ...pixel, color });
         drawn.add(pixel.x + "," + y);
@@ -414,9 +518,14 @@ export function dressHead(
       const below = [1, 2, 3].map((down) => pixel.y + down).find((y) => filled(pixel.x, y));
       if (below === undefined || [...Array(below - pixel.y - 1).keys()].some((k) => alpha(pixel.x, pixel.y + 1 + k) && !OUTLINE.has(colorAt(pixel.x, pixel.y + 1 + k)))) continue;
       const color = colorAt(pixel.x, below);
+      // a mão levantada (pele) não sobe até a cabeça: ali fica o contorno
+      if (SKIN.has(color) || skinRamp.includes(color)) continue;
       // o contorno de cima do corpo, que agora fica no meio dele, vira corpo
-      for (let y = pixel.y + 1; y < below; y++) put({ ...pixel, y, color });
-      put({ ...pixel, color: filled(pixel.x, pixel.y - 1) ? 0 : color });
+      // na beira do boneco, o vão fecha com contorno
+      const rim = (y: number) => !alpha(pixel.x - 1, y) || !alpha(pixel.x + 1, y);
+      for (let y = pixel.y + 1; y < below; y++) put({ ...pixel, y, color: rim(y) ? 0 : color });
+      put({ ...pixel, color: filled(pixel.x, pixel.y - 1) || rim(pixel.y) ? 0 : color });
+      for (let y = pixel.y; y < below; y++) drawn.add(pixel.x + "," + y);
     }
   const opaque = (x: number, y: number) => (kept.has(x + "," + y) || drawn.has(x + "," + y)) && alpha(x, y) && !OUTLINE.has(colorAt(x, y));
   const edge = removed.filter((pixel) => !data[at(pixel.x, pixel.y) + 3] && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => opaque(pixel.x + dx!, pixel.y + dy!)));
@@ -431,10 +540,65 @@ export function dressHead(
     if (y < (hatTop.get(x) ?? -1)) data[at(x, y) + 3] = 0;
   }
   for (const pixel of hatLayer) put(pixel);
-  // contorno solto, sem nada desenhado em volta, é sobra do cabelo que saiu (só em volta da cabeça)
+  // a beira do cabelo e do chapéu novos: onde o boneco do personagem dele tem contorno logo do lado, o contorno vem junto
+  // (o chapéu do Youngster de lado tem o cabelo escuro dele como contorno da aba; a fita do Sailor continua nas costas)
+  const outline = (layer: Pixel[], source: StyleSource, shift: number) => {
+    const mask = styleMask(source.gfx);
+    if (!mask) return;
+    const dy = PLAYER_EYE - mask.eye;
+    const sheet = source.sheet;
+    for (const pixel of layer) {
+      if (!alpha(pixel.x, pixel.y) || OUTLINE.has(colorAt(pixel.x, pixel.y))) continue;
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        const x = pixel.x + dx, y = pixel.y + dz;
+        if (x < 0 || y < 0 || x >= frame.width || y >= frame.height || alpha(x, y)) continue;
+        const sx = x - shift, sy = y - dy;
+        if (sx < 0 || sx >= 16 || sy < 0 || sy >= sheet.height) continue;
+        const i = (sy * sheet.width + index * 16 + sx) * 4;
+        if (sheet.data[i + 3]) put({ x, y, color: 0 });
+      }
+    }
+  };
+  if (hat && hat.gfx !== ownGfx) outline(hatLayer, hat, 0);
+  if (hair && hair.gfx !== ownGfx) outline(layer, hair, hairShift);
+  if (dome) outline(domeTop, dome, 0);
+  // contorno solto, sem nada desenhado em volta, é sobra do cabelo que saiu (só em volta da cabeça); um bloco da cor do
+  // contorno (o tom mais escuro do cabelo da Leaf nas costas é o mesmo 7b4141) não é sobra e fica
+  const around = (x: number, y: number) => [-1, 0, 1].flatMap((dy) => [-1, 0, 1].map((dx) => [x + dx, y + dy] as const)).filter(([nx, ny]) => (nx !== x || ny !== y) && alpha(nx, ny));
+  const loose: [number, number][] = [];
   for (let y = 0; y < Math.min(frame.height, playerNeck(index) + 2); y++)
-    for (let x = 0; x < frame.width; x++)
-      if (alpha(x, y) && OUTLINE.has(colorAt(x, y)) && ![-1, 0, 1].some((dy) => [-1, 0, 1].some((dx) => (dx || dy) && alpha(x + dx, y + dy) && !OUTLINE.has(colorAt(x + dx, y + dy))))) data[at(x, y) + 3] = 0;
+    for (let x = 0; x < frame.width; x++) {
+      if (!alpha(x, y) || !OUTLINE.has(colorAt(x, y))) continue;
+      const near = around(x, y);
+      const touching = ([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).filter(([dx, dy]) => alpha(x + dx, y + dy)).length;
+      if ((!near.some(([nx, ny]) => !OUTLINE.has(colorAt(nx, ny))) && near.length <= 2) || !touching) loose.push([x, y]);
+    }
+  for (const [x, y] of loose) data[at(x, y) + 3] = 0;
+  // o que ficou sem vizinho nenhum depois disso sai também
+  for (let changed = true; changed; ) {
+    changed = false;
+    for (let y = 0; y < Math.min(frame.height, playerNeck(index) + 2); y++)
+      for (let x = 0; x < frame.width; x++)
+        if (alpha(x, y) && OUTLINE.has(colorAt(x, y)) && !([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).some(([dx, dy]) => alpha(x + dx, y + dy))) {
+          data[at(x, y) + 3] = 0;
+          changed = true;
+        }
+  }
+  // o furo de 1 pixel que sobrou entre a cabeça nova e o corpo: contorno (ou a cor em volta, se quase tudo em volta é cor)
+  for (let y = 1; y < Math.min(frame.height - 1, playerNeck(index) + 2); y++)
+    for (let x = 1; x < frame.width - 1; x++) {
+      if (alpha(x, y)) continue;
+      const near = ([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).map(([dx, dy]) => [x + dx, y + dy] as const);
+      // ou o vão de dois pixels com cabeça em cima e corpo embaixo
+      const slit = (dx: 1 | -1) => alpha(x - dx, y) && !alpha(x + dx, y) && alpha(x + 2 * dx, y) && alpha(x, y - 1) && alpha(x, y + 1) && alpha(x + dx, y - 1) && alpha(x + dx, y + 1);
+      if (slit(1) || slit(-1)) {
+        put({ x, y, color: 0 });
+        continue;
+      }
+      if (!near.every(([nx, ny]) => alpha(nx, ny))) continue;
+      const colors = near.map(([nx, ny]) => colorAt(nx, ny)).filter((color) => !OUTLINE.has(color));
+      put({ x, y, color: colors.length >= 3 ? colors.sort((a, b) => colors.filter((c) => c === b).length - colors.filter((c) => c === a).length)[0]! : 0 });
+    }
   return { width: frame.width, height: frame.height, data };
 }
 
@@ -517,6 +681,23 @@ export function transplantHead(
       if (!dressed.data[a + 3] || fx < 0 || fy < 0 || fx >= frame.width || fy >= frame.height) continue;
       data.set(dressed.data.subarray(a, a + 4), at(frame, fx, fy));
     }
+  // onde a cabeça vestida continuava (o cabelo comprido abaixo do pescoço, ou além da beira do quadro) e foi cortada, o
+  // corte fecha com contorno: logo depois dele ou, na beira do quadro, no próprio pixel
+  const cuts: [number, number][] = [];
+  for (let y = 0; y < neck; y++)
+    for (let x = 0; x < dressed.width; x++) {
+      const a = at(dressed, x, y);
+      const fx = x + best.dx, fy = y + best.dy;
+      if (!dressed.data[a + 3] || fx < 0 || fy < 0 || fx >= frame.width || fy >= frame.height) continue;
+      if (dressed.data[a]! * 0.3 + dressed.data[a + 1]! * 0.59 + dressed.data[a + 2]! * 0.11 <= 110) continue;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        const sx = x + dx, sy = y + dy, nx = fx + dx, ny = fy + dy;
+        if (sx < 0 || sy < 0 || sx >= dressed.width || sy >= dressed.height || !dressed.data[at(dressed, sx, sy) + 3]) continue;
+        if (nx < 0 || ny < 0 || nx >= frame.width || ny >= frame.height) cuts.push([fx, fy]);
+        else if (sy >= neck && !data[at(frame, nx, ny) + 3]) cuts.push([nx, ny]);
+      }
+    }
+  for (const [x, y] of cuts) data.set([0, 0, 0, 255], at(frame, x, y));
   // o contorno do cabelo que saiu, sem nada dentro dele, sai junto
   const black = (x: number, y: number) => !data[at(frame, x, y)] && !data[at(frame, x, y) + 1] && !data[at(frame, x, y) + 2];
   const solid = (x: number, y: number) => x >= 0 && y >= 0 && x < frame.width && y < frame.height && data[at(frame, x, y) + 3]! > 0 && !black(x, y);
@@ -527,6 +708,32 @@ export function transplantHead(
           data[at(frame, x, y) + 3] = 0;
   for (const [x, y] of cut)
     if (!data[at(frame, x, y) + 3] && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => solid(x + dx!, y + dy!))) data.set([0, 0, 0, 255], at(frame, x, y));
+  // onde a cabeça de antes era maior que a nova (dentro do desenho de antes, nunca fora): o furo, o vão de dois pixels
+  // entre a cabeça e o corpo e a beira clara que ficou exposta fecham com contorno
+  const alpha = (x: number, y: number) => x >= 0 && y >= 0 && x < frame.width && y < frame.height && data[at(frame, x, y) + 3]! > 0;
+  const bright = (x: number, y: number) => alpha(x, y) && data[at(frame, x, y)]! * 0.3 + data[at(frame, x, y) + 1]! * 0.59 + data[at(frame, x, y) + 2]! * 0.11 > 110;
+  const four = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
+  const before = (nx: number, ny: number) => nx >= 0 && ny >= 0 && nx < frame.width && ny < frame.height && frame.data[at(frame, nx, ny) + 3]! > 0;
+  // um vão de dois pixels fecha aos poucos (cada pixel que fecha pode deixar o vizinho como furo)
+  for (let pass = 0; pass < 3; pass++) {
+    const close: [number, number][] = [];
+    for (let y = 0; y < frame.height; y++)
+      for (let x = 0; x < frame.width; x++) {
+        if (alpha(x, y)) continue;
+        // fora do desenho de antes só o furo novo (o que já era furo no jogo fica)
+        if (!before(x, y)) {
+          if (four.every(([dx, dy]) => alpha(x + dx, y + dy)) && !four.every(([dx, dy]) => before(x + dx, y + dy))) close.push([x, y]);
+          continue;
+        }
+        const slit = (dx: 1 | -1) => alpha(x - dx, y) && !alpha(x + dx, y) && alpha(x + 2 * dx, y) && alpha(x, y - 1) && alpha(x, y + 1) && alpha(x + dx, y - 1) && alpha(x + dx, y + 1);
+        if (four.every(([dx, dy]) => alpha(x + dx, y + dy)) || slit(1) || slit(-1) || four.some(([dx, dy]) => bright(x + dx, y + dy))) close.push([x, y]);
+      }
+    for (const [x, y] of close) data.set([0, 0, 0, 255], at(frame, x, y));
+    if (!close.length) break;
+  }
+  // e o pixel solto que sobrou da cabeça de antes sai
+  for (let y = 0; y < frame.height; y++)
+    for (let x = 0; x < frame.width; x++) if (alpha(x, y) && !four.some(([dx, dy]) => alpha(x + dx, y + dy)) && four.some(([dx, dy]) => before(x + dx, y + dy))) data[at(frame, x, y) + 3] = 0;
   return { width: frame.width, height: frame.height, data };
 }
 
