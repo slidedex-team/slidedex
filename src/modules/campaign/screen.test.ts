@@ -599,7 +599,11 @@ test("tela do jogo: Viajar lista os lugares visitados, mostra o caminho antes de
   session.state.vars.VAR_MAP_SCENE_VIRIDIAN_CITY_OLD_MAN = 2;
   session.state.flags.push("FLAG_SYS_B_DASH", "FLAG_WORLD_MAP_PALLET_TOWN", "FLAG_WORLD_MAP_VIRIDIAN_CITY");
   session.state.visited = ["MAP_ROUTE1", "MAP_VIRIDIAN_CITY"];
-  assert.match(json(await buildScreen(session)), /"value":"f:travel"/);
+  // o .jogar tem só as setas, Procurar e um menu (destinos e o START do jogo); a viagem fica no site e no .viagem
+  const screen = json(await buildScreen(session));
+  assert.doesNotMatch(screen, /"value":"f:travel"/);
+  assert.doesNotMatch(screen, /:field"/);
+  assert.match(screen, /:go"[^]*"value":"f:party"/);
   const menu = json(await buildScreen(session, { journey: {} }));
   assert.match(menu, /:jpick"/);
   assert.match(menu, /"value":"h:PALLET_TOWN"/);
@@ -827,8 +831,8 @@ test("Opções: o menu de campo tem Opções e o estilo de batalha troca entre T
   const screen = json(await buildScreen(session));
   assert.match(screen, /"value":"f:options"/);
   assert.match(screen, /Estilo de batalha: TROCAR \(Shift\)/);
-  // o menu do jogo, como o START: Pokémon e Mochila primeiro, com nome claro
-  assert.match(screen, /"placeholder":"📋 Menu: Pokémon, Mochila, Viajar, Opções…"/);
+  // o menu do jogo, como o START, fica no mesmo menu dos destinos: Pokémon e Mochila primeiro, com nome claro
+  assert.match(screen, /"placeholder":"Para onde ir\? O que fazer\?"/);
   assert.ok(screen.indexOf('"value":"f:party"') < screen.indexOf('"value":"f:bag"') && screen.indexOf('"value":"f:bag"') < screen.indexOf('"value":"f:options"'));
   const replies: { flags?: number }[] = [];
   const edits: string[] = [];
@@ -898,7 +902,7 @@ test("viagem: save antigo ganha as cidades conhecidas e as rotas curtas entre el
   assert.deepEqual(state.visited, again);
 });
 
-test("viagem: o ponto marcado no mapa do site leva até o bloco exato, só em lugar já visitado", async () => {
+test("viagem: o ponto marcado no mapa do site leva até o bloco exato, até em lugar ainda não visitado", async () => {
   const { container, session } = await setup();
   const { catchUpJourney, startJourney } = await import("./journeyService.js");
   const { placeByKey, planJourney, pointKey } = await import("./journey.js");
@@ -910,7 +914,8 @@ test("viagem: o ponto marcado no mapa do site leva até o bloco exato, só em lu
   session.state.vars.VAR_REPEL_STEP_COUNT = 2000;
   session.state.flags.push("FLAG_SYS_B_DASH");
   session.state.visited = ["MAP_ROUTE1", "MAP_VIRIDIAN_CITY"];
-  assert.equal(placeByKey(session.host, pointKey("MAP_ROUTE22", 5, 5)), undefined, "a Route 22 ainda não foi visitada");
+  assert.equal(placeByKey(session.host, pointKey("MAP_ROUTE22", 5, 5))?.label, "Route 22 (ponto marcado)", "a Route 22 ainda não foi visitada, mas o caminho decide se dá");
+  assert.equal(placeByKey(session.host, pointKey("MAP_VIRIDIAN_CITY_POKEMON_CENTER_1F", 5, 5)), undefined, "prédio não");
   assert.equal(placeByKey(session.host, "p:ROUTE1:999:5"), undefined, "fora do mapa");
   const leg = planJourney(session.host, { map: "MAP_VIRIDIAN_CITY" })!.legs[0]!;
   const spot = leg.path[Math.min(6, leg.path.length - 1)]!;

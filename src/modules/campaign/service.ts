@@ -1078,7 +1078,15 @@ function mapControls(session: Session, card: ContainerBuilder, routes: Route[], 
   const wild = state.surfing ? here.encounters?.water : here.encounters?.land;
   if (wild) arrows.push(button(userId, "Procurar", ["grass"], ButtonStyle.Success, "🌿").setDisabled(disabled || Boolean(state.script) || !grassRoute(session.host, 1)));
   card.addActionRowComponents(row(...arrows));
-  if (places.length) {
+  // o menu do jogo (como o START) entra no mesmo menu dos destinos: Pokémon, Mochila, os golpes de campo e itens
+  // registrados e as Opções. A viagem fica no site e no .viagem.
+  const actions = fieldActions(session.host);
+  actions.unshift(
+    { key: "f:party", label: "Pokémon", description: "Ver a sua equipe, os golpes e o estado de cada um", emoji: "🐾" },
+    { key: "f:bag", label: "Mochila", description: "Usar Potion, Rare Candy e outros itens nos seus Pokémon", emoji: "🎒" },
+  );
+  if (!state.script) actions.push({ key: "f:options", label: "Opções", description: "Estilo de batalha: " + (state.options?.battleStyle === "set" ? "FIXO (Set)" : "TROCAR (Shift)") + " · Repel automático · Evitar treinadores", emoji: "⚙️" });
+  if (places.length || actions.length) {
     card.addActionRowComponents(
       row(
         new StringSelectMenuBuilder()
@@ -1086,35 +1094,13 @@ function mapControls(session: Session, card: ContainerBuilder, routes: Route[], 
           .setPlaceholder("Para onde ir? O que fazer?")
           .setDisabled(disabled)
           .addOptions(
-            ...places.slice(0, 25).map((route) => ({
+            ...places.slice(0, Math.max(0, 25 - actions.length)).map((route) => ({
               label: route.destination.label.slice(0, 100),
               value: route.destination.key.slice(0, 100),
               description: route.destination.soon ? "Em breve" : route.steps === 0 ? "Aqui do lado" : route.steps + (route.steps === 1 ? " passo" : " passos") + " · ~" + Math.max(1, Math.round(travelMs(route.steps, here, state) / 1000)) + " s",
               ...(componentEmoji(resolveEmoji(container, route.destination.emoji, "🔴")) ? { emoji: componentEmoji(resolveEmoji(container, route.destination.emoji, "🔴"))! } : {}),
             })),
-          ),
-      ),
-    );
-  }
-  // o menu do jogo (como o START): Pokémon, Mochila, Viajar, os golpes de campo e itens registrados e as Opções
-  const actions = fieldActions(session.host);
-  // a viagem a pé até um lugar já visitado (o menu Viajar)
-  if (canJourney(session.host) && journeyPlaces(session.host).some((place) => place.map !== state.map)) actions.unshift({ key: "f:travel", label: "Viajar", description: "Ir a pé até um lugar onde você já esteve", emoji: "🧭" });
-  actions.unshift(
-    { key: "f:party", label: "Pokémon", description: "Ver a sua equipe, os golpes e o estado de cada um", emoji: "🐾" },
-    { key: "f:bag", label: "Mochila", description: "Usar Potion, Rare Candy e outros itens nos seus Pokémon", emoji: "🎒" },
-  );
-  // OPTION do menu START (o estilo de batalha)
-  if (!state.script) actions.push({ key: "f:options", label: "Opções", description: "Estilo de batalha: " + (state.options?.battleStyle === "set" ? "FIXO (Set)" : "TROCAR (Shift)") + " · Repel automático · Evitar treinadores", emoji: "⚙️" });
-  if (actions.length) {
-    card.addActionRowComponents(
-      row(
-        new StringSelectMenuBuilder()
-          .setCustomId(customId(PREFIX, userId, "field"))
-          .setPlaceholder("📋 Menu: Pokémon, Mochila, Viajar, Opções…")
-          .setDisabled(disabled)
-          .addOptions(
-            actions.slice(0, 25).map((action) => {
+            ...actions.slice(0, 25).map((action) => {
               const emoji = componentEmoji(resolveEmoji(container, action.emoji, "💿"));
               return { label: action.label.slice(0, 100), value: action.key, description: action.description.slice(0, 100), ...(emoji ? { emoji } : {}) };
             }),

@@ -484,8 +484,42 @@
       }
     }
     if (live.length) {
+      // agrupado por lugar (o seu primeiro, aberto), e as pessoas iguais juntas: "Pescador ×3" vai de um em um
+      const groups = new Map();
+      for (const [viewId, marker] of live) {
+        const where = data.views[viewId];
+        const area = viewId === data.region ? areaAt(marker.x + 1, marker.y + 1, where) : null;
+        const label = area ? area.label : where.label;
+        if (!groups.has(label)) groups.set(label, { here: label === me.lugar, total: 0, items: new Map() });
+        const group = groups.get(label);
+        const key = marker.icon + "|" + marker.title;
+        if (!group.items.has(key)) group.items.set(key, []);
+        group.items.get(key).push([viewId, marker]);
+        group.total++;
+      }
+      const sorted = [...groups].sort((a, b) => Number(b[1].here) - Number(a[1].here));
       parts.push(el("h3", {}, icon("sparkles"), "O que você pode fazer agora"));
-      parts.push(el("div", { class: "places" }, live.map(([viewId, marker]) => el("button", { type: "button", onclick: () => openMarker(viewId, marker) }, icon(marker.icon), marker.title + (viewId === data.region ? "" : " (" + data.views[viewId].label + ")")))));
+      parts.push(
+        el(
+          "div",
+          { class: "todo" },
+          sorted.map(([label, group], index) =>
+            el(
+              "details",
+              { open: group.here || (index === 0 && sorted.length <= 2) ? "" : null },
+              el("summary", {}, el("span", {}, label), el("span", { class: "todo-n" }, String(group.total))),
+              el(
+                "div",
+                { class: "places" },
+                [...group.items.values()].map((list) => {
+                  let next = 0;
+                  return el("button", { type: "button", onclick: () => { const [viewId, marker] = list[next++ % list.length]; openMarker(viewId, marker); } }, icon(list[0][1].icon), list[0][1].title + (list.length > 1 ? " ×" + list.length : ""));
+                }),
+              ),
+            ),
+          ),
+        ),
+      );
     }
     panel.replaceChildren(...parts);
     loadTravel();
@@ -750,9 +784,9 @@
   /** O "Viajar até aqui" do painel de um lugar (some quando já há viagem ou pedido esperando o bot). */
   function areaTrip(map) {
     if (!personal() || !travel || travel.pedido || waiting) return null;
-    const point = clicked && clicked.map === map && clicked.view === view.id ? clicked : null;
+    // o ponto clicado tem o menu dele no mapa; aqui fica só a viagem até o lugar
+    const point = null;
     const buttons = [];
-    if (point && (travel.viagem || travel.podeViajar)) buttons.push(el("button", { type: "button", class: "btn primary", onclick: () => showPoint(point) }, icon("map-pin"), el("span", {}, travel.viagem ? "Depois, ir até o ponto clicado" : "Viajar até o ponto clicado")));
     const trip = !travel.viagem && travel.lugares ? travel.lugares.filter((place) => place.mapa === map).sort((a, b) => a.chave.localeCompare(b.chave))[0] : null;
     if (trip) buttons.push(el("button", { type: "button", class: point ? "btn" : "btn primary", onclick: () => showPlan(trip.chave) }, icon("footprints"), el("span", {}, "Viajar até " + trip.nome + " (~" + duration(trip.ms) + ")")));
     return buttons.length ? el("div", { class: "travel-actions" }, buttons) : null;
@@ -793,7 +827,7 @@
     }
     if (queue.length) controls.push(el("button", { type: "button", class: "btn", onclick: () => send("limparfila") }, icon("x"), el("span", {}, "Limpar fila")));
     if (controls.length) parts.push(el("div", { class: "travel-actions" }, controls));
-    if (queue.length < 3) parts.push(el("p", { class: "muted small" }, "Dá para pôr um ponto exato na fila também: clique nele no mapa e escolha \"Depois, ir até o ponto clicado\"."));
+    if (queue.length < 3) parts.push(el("p", { class: "muted small" }, "Dá para pôr um ponto exato na fila também: clique nele no mapa e escolha \"Depois, ir até aqui\"."));
     return parts;
   }
   /** O pedaço do painel "Você está aqui" com a viagem: em andamento, parada, ou a lista de lugares. */
@@ -828,9 +862,9 @@
     }
     if (!travel.canal) return [...parts, el("p", { class: "muted" }, "Abra o jogo com .jogar num canal do Discord primeiro: os avisos da viagem vão para lá.")];
     if (!travel.podeViajar) return [...parts, el("p", { class: "muted" }, "Daqui não dá para começar uma viagem. Saia para uma rua, rota ou caverna no jogo.")];
-    if (!travel.lugares.length) return [...parts, el("p", { class: "muted" }, "Ainda não há lugar visitado aonde dê para chegar a pé daqui.")];
+    if (!travel.lugares.length) return [...parts, el("p", { class: "hint" }, icon("map-pin"), el("span", {}, "Clique em qualquer ponto do mapa e escolha Viajar até aqui. Ainda não há lugar visitado aonde dê para chegar a pé daqui."))];
     parts.push(el("p", { class: "muted small" }, "A viagem anda na mesma velocidade de andar pelo jogo (correndo, surfando ou de Bicycle quando dá). A viagem anda sozinha no bot."));
-    parts.push(el("p", { class: "hint" }, icon("map-pin"), el("span", {}, "Clique em qualquer ponto do mapa num lugar onde você já esteve para viajar até aquele bloco exato.")));
+    parts.push(el("p", { class: "hint" }, icon("map-pin"), el("span", {}, "Clique em qualquer ponto do mapa (ou use o botão direito) e escolha Viajar até aqui. Vale até para lugares que você ainda não visitou, se o caminho já estiver aberto no seu jogo.")));
     parts.push(el("div", { class: "places" }, travel.lugares.map((place) => el("button", { type: "button", onclick: () => showPlan(place.chave) }, icon("map-pin"), place.nome + " · " + duration(place.ms)))));
     return parts;
   }
@@ -870,6 +904,7 @@
       if (start && start.v === view.id) centerOn(start.x, start.y);
       const parts = [head("footprints", "you", "Viagem até " + plan.nome, plan.nomes.join(" → "))];
       parts.push(el("p", {}, el("strong", {}, "~" + duration(plan.ms)), " · " + plan.passos.toLocaleString("pt-BR") + " passos, sem contar as paradas."));
+      if (plan.previa) parts.push(previewNode(plan.previa));
       parts.push(el("p", { class: "muted small" }, repelLine(travel)));
       const note = resultNode();
       if (note) parts.push(note);
@@ -877,6 +912,29 @@
       parts.push(el("p", { class: "hint" }, icon("info"), el("span", {}, "A viagem para no que pararia você no jogo: Pokémon selvagem, treinador, cenas da história, veneno e o Repel acabando. O bot te marca no Discord quando isso acontecer. Durante a viagem não dá para andar, trocar nem batalhar com outros jogadores.")));
       panel.replaceChildren(...parts);
     });
+  }
+  /** O que tem no caminho, como as paradas de um trajeto: treinadores, cenas, mato, cavernas e Centros. */
+  function previewNode(preview) {
+    const goTo = (point) => {
+      if (!point) return;
+      if (point.v !== view.id) openView(point.v, { x: point.x, y: point.y, flash: true });
+      else {
+        centerOn(point.x, point.y);
+        flashAt(point.x, point.y);
+      }
+    };
+    const rows = [];
+    const row = (iconName, title, detail, extra) => rows.push(el("li", {}, el("span", { class: "act-ic" }, icon(iconName)), el("div", {}, el("strong", {}, title), detail ? el("p", { class: "muted small" }, detail) : null, extra || null)));
+    if (preview.treinadores.length) {
+      const chips = el("div", { class: "places" }, preview.treinadores.map((trainer) => el("button", { type: "button", onclick: () => goTo(trainer.ponto) }, icon("swords"), trainer.nome + " · " + trainer.lugar)));
+      row("swords", preview.treinadores.length + (preview.treinadores.length === 1 ? " treinador vê o caminho" : " treinadores veem o caminho"), "Cada um para a viagem para uma batalha. Em Opções, Evitar treinadores desvia quando dá.", chips);
+    } else row("swords", "Nenhum treinador no caminho", "Os treinadores que você ainda não enfrentou não enxergam este caminho.");
+    if (preview.cenas.length) row("clapperboard", preview.cenas.length === 1 ? "Uma cena da história no caminho" : preview.cenas.length + " cenas da história no caminho", "A viagem para ali e a cena continua no Discord: " + [...new Set(preview.cenas.map((scene) => scene.lugar))].join(", ") + ".");
+    if (preview.mato) row("sprout", preview.mato.toLocaleString("pt-BR") + " passos com Pokémon selvagem", "Em " + preview.selvagens.join(", ") + ". Um Repel evita os mais fracos que o primeiro da equipe.");
+    else row("sprout", "Sem mato no caminho", "Nenhum Pokémon selvagem deve aparecer.");
+    if (preview.cavernas.length) row("mountain", preview.cavernas.length === 1 ? "Passa por uma caverna" : "Passa por " + preview.cavernas.length + " cavernas", preview.cavernas.join(", ") + ".");
+    if (preview.centros.length) row("heart-pulse", preview.centros.length === 1 ? "Um Centro Pokémon no caminho" : preview.centros.length + " Centros Pokémon no caminho", preview.centros.join(", ") + ". Com a equipe fraca, a viagem para no primeiro para curar.");
+    return el("div", { class: "route-preview" }, el("h3", {}, icon("route"), "No caminho"), el("ul", { class: "acts" }, rows));
   }
   /** Manda o pedido e espera o bot responder (ele busca a cada 3 s). */
   function send(acao, extra = {}) {
@@ -1256,17 +1314,57 @@
   };
   viewport.addEventListener("pointerup", end);
   viewport.addEventListener("pointercancel", end);
-  viewport.addEventListener("click", (event) => {
-    if (moved || event.target.closest(".mk") || onControls(event)) return;
+  /** O menu do ponto clicado (estilo janela do jogo): viajar até ali, ver o lugar ou fechar. Fica preso ao mapa. */
+  let pointMenu = null;
+  function closePointMenu() {
+    if (pointMenu) pointMenu.remove();
+    pointMenu = null;
+    for (const node of stage.querySelectorAll(".ctx-pin")) node.remove();
+  }
+  function openPointMenu(point, area) {
+    closePointMenu();
+    const px = area.x + Math.floor((point.x - area.x) / 16) * 16 + 8;
+    const py = area.y + Math.floor((point.y - area.y) / 16) * 16 + 8;
+    stage.append(el("div", { class: "ctx-pin", style: "left:" + px + "px;top:" + py + "px" }));
+    const options = [];
+    const option = (label, action, primary) => options.push(el("button", { type: "button", class: "ctx-opt" + (primary ? " primary" : ""), onclick: (event) => { event.stopPropagation(); closePointMenu(); action(); } }, label));
+    let note = null;
+    if (!travel) note = "Carregando a viagem…";
+    else if (travel.pedido || waiting) note = "Esperando o bot responder o último pedido.";
+    else if (travel.viagem) option("Depois, ir até aqui", () => showPoint(point), true);
+    else if (!travel.canal) note = "Abra o .jogar num canal do Discord primeiro.";
+    else if (!travel.podeViajar) note = "Daqui não dá para começar uma viagem.";
+    else option("Viajar até aqui", () => showPoint(point), true);
+    option("Ver " + area.label, () => showArea(area));
+    option("Fechar", () => {});
+    pointMenu = el("div", { class: "ctx", role: "menu", style: "left:" + px + "px;top:" + py + "px" }, el("p", { class: "ctx-title" }, area.label), note ? el("p", { class: "ctx-note" }, note) : null, options);
+    pointMenu.addEventListener("click", (event) => event.stopPropagation());
+    pointMenu.addEventListener("pointerdown", (event) => event.stopPropagation());
+    stage.append(pointMenu);
+    const first = pointMenu.querySelector(".ctx-opt");
+    if (first) first.focus({ preventScroll: true });
+  }
+  function clickMap(event, menu) {
+    if (moved || event.target.closest(".mk, .ctx") || onControls(event)) return;
     const rect = viewport.getBoundingClientRect();
     const x = (event.clientX - rect.left - tx) / zoom;
     const y = (event.clientY - rect.top - ty) / zoom;
     const area = areaAt(x, y);
     clicked = area && !area.soon ? { view: view.id, x, y, map: area.map } : null;
-    if (area) {
-      showArea(area);
-      if (view.id === data.region && !area.soon) setUrl(area.map);
-    }
+    closePointMenu();
+    if (!area) return;
+    // no seu jogo, o clique abre o menu do ponto (viajar até ali); o painel mostra o lugar sem cobrir o mapa no celular
+    if (clicked && personal() && travel) {
+      openPointMenu(clicked, area);
+      showArea(area, true);
+    } else if (menu !== "only") showArea(area);
+    if (view.id === data.region && !area.soon) setUrl(area.map);
+  }
+  viewport.addEventListener("click", (event) => clickMap(event));
+  viewport.addEventListener("contextmenu", (event) => {
+    if (!personal() || !travel || event.target.closest(".ctx")) return;
+    event.preventDefault();
+    clickMap(event, "only");
   });
   let wheelSum = 0;
   viewport.addEventListener("wheel", (event) => {
@@ -1281,6 +1379,10 @@
   document.getElementById("zoom-in").addEventListener("click", () => stepZoom(1, viewport.clientWidth / 2, viewport.clientHeight / 2));
   document.getElementById("zoom-out").addEventListener("click", () => stepZoom(-1, viewport.clientWidth / 2, viewport.clientHeight / 2));
   document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && pointMenu) {
+      closePointMenu();
+      return;
+    }
     if (event.key === "Escape" && selected) {
       const area = areaAt(selected.x + 1, selected.y + 1);
       if (area) showArea(area);

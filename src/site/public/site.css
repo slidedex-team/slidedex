@@ -310,7 +310,7 @@ table.list a { font-weight: 650; }
 .pl.me .pl-name { background: #e11d48; }
 .mk::before { content: ""; position: absolute; inset: 0; border-radius: 3px; transition: background 0.15s; }
 .mk:hover::before, .mk.on::before { background: rgb(255 255 255 / 25%); box-shadow: 0 0 0 1px #fff; }
-.pin { position: absolute; left: 50%; bottom: 100%; width: calc(17px * var(--inv)); height: calc(17px * var(--inv)); transform: translate(-50%, calc(3px * var(--inv))); border-radius: 50%; display: grid; place-items: center; background: var(--k, #555); color: #fff; box-shadow: 0 0 0 calc(1.5px * var(--inv)) #fff, 0 calc(1px * var(--inv)) calc(3px * var(--inv)) rgb(0 0 0 / 40%); pointer-events: none; transition: transform 0.15s; }
+.ctx-pin { position: absolute; left: 50%; bottom: 100%; width: calc(17px * var(--inv)); height: calc(17px * var(--inv)); transform: translate(-50%, calc(3px * var(--inv))); border-radius: 50%; display: grid; place-items: center; background: var(--k, #555); color: #fff; box-shadow: 0 0 0 calc(1.5px * var(--inv)) #fff, 0 calc(1px * var(--inv)) calc(3px * var(--inv)) rgb(0 0 0 / 40%); pointer-events: none; transition: transform 0.15s; }
 .pin .i { width: 64%; height: 64%; }
 .mk.person { --k: #2f6fdb; }
 .mk.sign { --k: #a86b12; }
@@ -493,8 +493,6 @@ table.list a { font-weight: 650; }
 .swatch.orig i { background: conic-gradient(#d5d5cd 25%, #fff 0 50%, #d5d5cd 0 75%, #fff 0) 0 0 / 6px 6px !important; }
 .look-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 .gba-msg { margin-top: 12px; min-height: 100px; padding: 2px 6px; }
-.look-help { margin: 10px 0 0; text-align: center; color: #1b1e23; }
-.look-help code { background: #fff; border-color: #39394a; border-radius: 0; }
 @media (max-width: 640px) {
   .look-grid { grid-template-columns: 1fr; }
   .cname { width: 110px; }
@@ -648,3 +646,27 @@ table.moves tbody tr:hover { background: #eef4ff; }
   .tile b { font-size: 16px; --p: 1px; }
   .genus, .h1-sub { font-size: 16px; --p: 1px; }
 }
+
+/* o menu do ponto clicado no mapa: janela do jogo presa ao bloco, sempre do mesmo tamanho na tela */
+.ctx-pin { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; box-shadow: inset 0 0 0 2px #fff, 0 0 0 2px #d83820; pointer-events: none; z-index: 3; animation: pin-blink 0.8s steps(2) infinite; }
+@keyframes pin-blink { 50% { box-shadow: inset 0 0 0 2px #d83820, 0 0 0 2px #fff; } }
+.ctx { position: absolute; z-index: 6; min-width: 200px; max-width: 280px; transform: translate(calc(12px * var(--inv, 1)), calc(-12px * var(--inv, 1))) scale(var(--inv, 1)); transform-origin: 0 0; padding: 0 4px 2px; border: 16px solid transparent; border-image: var(--frame) 8 fill stretch; image-rendering: pixelated; cursor: default; }
+.ctx-title, .ctx-opt, .ctx-note { font-family: var(--gba); font-size: 16px; line-height: 1.25; text-shadow: 1px 0 0 #d5d5cd, 0 1px 0 #d5d5cd, 1px 1px 0 #d5d5cd; -webkit-font-smoothing: none; }
+.ctx-title { margin: 0 0 2px; color: var(--muted); }
+.ctx-note { margin: 0 0 4px; color: #a03020; }
+.ctx-opt { position: relative; display: block; width: 100%; padding: 3px 4px 3px 18px; border: 0; background: none; color: var(--ink); text-align: left; cursor: pointer; font-size: 32px; }
+.ctx-opt.primary { color: var(--red); text-shadow: 1px 0 0 #f8c8b8, 0 1px 0 #f8c8b8, 1px 1px 0 #f8c8b8; }
+.ctx-opt::before { content: "▶"; position: absolute; left: 2px; visibility: hidden; color: var(--ink); }
+.ctx-opt:hover::before, .ctx-opt:focus-visible::before { visibility: visible; }
+.ctx-opt:focus-visible { outline: none; background: #eef6ff; }
+/* "O que você pode fazer agora": um grupo por lugar */
+.todo details { border: 2px solid #383840; background: #fff; margin: 0 0 6px; }
+.todo summary { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 8px; cursor: pointer; font-family: var(--gba); font-size: 16px; text-shadow: 1px 0 0 #d5d5cd, 0 1px 0 #d5d5cd, 1px 1px 0 #d5d5cd; list-style: none; }
+.todo summary::-webkit-details-marker { display: none; }
+.todo summary::before { content: "▶"; margin-right: 4px; }
+.todo details[open] summary::before { content: "▼"; }
+.todo summary > span:first-child { flex: 1; }
+.todo-n { min-width: 24px; padding: 0 6px; background: #383840; color: #fff; text-align: center; text-shadow: none; }
+.todo .places { padding: 4px 8px 8px; }
+.route-preview .acts p { margin: 2px 0 0; }
+.route-preview .places { margin-top: 6px; }

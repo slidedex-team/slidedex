@@ -1,10 +1,10 @@
-import { arrive, behaviorName, isForcedMovementTile, isQuietTrigger, isWarp, move, sightLines, stepMs, walk, type Node, type Route, type Walker } from "./engine.js";
+import { arrive, behaviorName, gfxLabel, isForcedMovementTile, isQuietTrigger, isWarp, move, sightLines, stepMs, walk, type Node, type Route, type Walker } from "./engine.js";
 import { flyDestinations } from "./field.js";
 import { syncGameRng } from "./gameRng.js";
 import { placeEmoji, placeOf } from "./overworldEmojis.js";
 import { biking, currentMap, getVar, hasFlag, isDark, sceneObjects, setFlag, step, type FieldParty, type ScriptHost } from "./script.js";
-import type { Arrival, CampaignState, Facing, FieldAbilities, Journey } from "./state.js";
-import { cellAt, cellCollision, cellElevation, isSurfable, liveCell, mapLabel, type World, type WorldMap } from "./world.js";
+import type { Arrival, CampaignState, Facing, FieldAbilities, FieldMove, Journey } from "./state.js";
+import { cellAt, cellCollision, cellElevation, cellEncounter, isSurfable, liveCell, mapLabel, type World, type WorldMap } from "./world.js";
 
 function dry(state: CampaignState): CampaignState {
   const { surfing: _surfing, ...rest } = state;
@@ -133,7 +133,10 @@ export function pointKey(map: string, x: number, y: number): string {
   return "p:" + map.replace(/^MAP_/, "") + ":" + x + ":" + y;
 }
 
-/** O ponto marcado vira um lugar da viagem se o mapa já foi visitado (rota, cidade, caverna) e dá para viajar nele. */
+/**
+ * O ponto marcado vira um lugar da viagem em qualquer rota, cidade ou caverna aonde a viagem vai, mesmo nunca visitada:
+ * o caminho só passa por onde o jogador já pode passar (golpes de campo, obstáculos e guardas da história).
+ */
 function pointPlace(host: { world: World; state: CampaignState; abilities?: FieldAbilities }, key: string): JourneyPlace | undefined {
   const match = /^p:([A-Z0-9_]+):(\d{1,3}):(\d{1,3})$/.exec(key);
   if (!match) return undefined;
@@ -143,8 +146,7 @@ function pointPlace(host: { world: World; state: CampaignState; abilities?: Fiel
   const x = Number(match[2]);
   const y = Number(match[3]);
   if (!map || x >= map.width || y >= map.height) return undefined;
-  const known = state.visited?.includes(id) || flyDestinations(host).some((entry) => world.healLocations.find((location) => location.id === entry.id)?.map === id);
-  if (!known || !journeyMap(world, state, host.abilities, id)) return undefined;
+  if (!journeyMap(world, state, host.abilities, id)) return undefined;
   return { key, label: mapLabel(id) + " (ponto marcado)", map: id, x, y, emoji: "📍" };
 }
 
@@ -432,6 +434,79 @@ export function journeyOptions(host: Walker): { place: JourneyPlace; steps: numb
     result.push({ place, steps: found.steps.get(goal)!, ms: found.ms.get(goal)! });
   }
   return result.sort((a, b) => a.ms - b.ms);
+}
+
+/** O que a viagem encontra no caminho, para mostrar antes de confirmar (como as paradas de um trajeto no Google Maps). */
+export interface JourneyPreview {
+  /** Treinadores ainda não enfrentados que enxergam algum bloco do caminho (podem parar a viagem). */
+  trainers: { map: string; label: string; emoji: string; x: number; y: number }[];
+  /** Gatilhos do roteiro no caminho (uma cena da história acontece ali). */
+  scenes: { map: string; x: number; y: number }[];
+  /** Passos em mato, chão de caverna ou água com Pokémon selvagem. */
+  wildSteps: number;
+  /** Os mapas do caminho com Pokémon selvagem. */
+  wildMaps: string[];
+  /** Os Centros Pokémon (cidades e rotas) por onde o caminho passa. */
+  centers: string[];
+  /** As cavernas do caminho. */
+  caves: string[];
+}
+
+export function journeyPreview(host: Walker, plan: JourneyPlan): JourneyPreview {
+  const { world, state } = host;
+  const temp = Object.fromEntries(Object.entries(state.vars).filter(([name]) => !/^VAR_TEMP_/.test(name)));
+  const preview: JourneyPreview = { trainers: [], scenes: [], wildSteps: 0, wildMaps: [], centers: [], caves: [] };
+  const seenTrainers = new Set<string>();
+  for (const leg of plan.legs) {
+    const map = world.maps[leg.map];
+    if (!map) continue;
+    const here = leg.map === state.map;
+    const mapState: CampaignState = here ? state : { ...state, map: leg.map, vars: temp, session: { objects: {}, hidden: [], shown: [] } };
+    const tiles = new Set(leg.path.slice(1).map((node) => node.y * 256 + node.x));
+    for (const seen of sightLines({ world, state: mapState })) {
+      const id = leg.map + ":" + seen.object;
+      if (seenTrainers.has(id) || !tiles.has(seen.y * 256 + seen.x)) continue;
+      seenTrainers.add(id);
+      const object = map.objects.find((entry) => entry.id === seen.object);
+      const [label, emoji] = gfxLabel(object?.gfx ?? "");
+      preview.trainers.push({ map: leg.map, label, emoji, x: object?.x ?? seen.x, y: object?.y ?? seen.y });
+    }
+    for (const coord of map.coords) {
+      if (coord.var === "0" || String(getVar(mapState, coord.var)) !== String(Number(coord.value)) || isQuietTrigger(world, coord.script)) continue;
+      if (tiles.has(coord.y * 256 + coord.x)) preview.scenes.push({ map: leg.map, x: coord.x, y: coord.y });
+    }
+    let wild = 0;
+    for (const node of leg.path.slice(1)) {
+      const cell = liveCell(map, here ? state.session.tiles : undefined, node.x, node.y);
+      if (cell === undefined || isForcedMovementTile(world, cell)) continue;
+      if (node.water ? map.encounters?.water && cellEncounter(cell) === 2 : map.encounters?.land && cellEncounter(cell) === 1) wild++;
+    }
+    preview.wildSteps += wild;
+    if (wild && !preview.wildMaps.includes(leg.map)) preview.wildMaps.push(leg.map);
+    if (map.type === "MAP_TYPE_UNDERGROUND" && !preview.caves.includes(mapLabel(leg.map))) preview.caves.push(mapLabel(leg.map));
+    if (world.healLocations.some((location) => location.map === leg.map && /POKEMON_CENTER/.test(location.respawnMap))) {
+      const label = /^MAP_ROUTE\d+$/.test(leg.map) ? mapLabel(leg.map) + " (Centro Pokémon)" : mapLabel(leg.map);
+      if (!preview.centers.includes(label)) preview.centers.push(label);
+    }
+  }
+  return preview;
+}
+
+const BLOCKERS: [FieldMove, string][] = [["cut", "Cut"], ["surf", "Surf"], ["strength", "Strength"], ["rock-smash", "Rock Smash"], ["waterfall", "Waterfall"], ["flash", "Flash"]];
+
+/**
+ * Por que não dá para chegar: o golpe de campo que falta (testando o caminho como se a equipe já soubesse cada um)
+ * ou, se nem assim, um caminho fechado pela história (o Snorlax, um guarda, uma insígnia).
+ */
+export function journeyBlocker(host: Walker, target: JourneyTarget): string {
+  const abilities: FieldAbilities = host.abilities ?? { moves: {}, rods: [], items: [] };
+  const missing = BLOCKERS.filter(([move]) => !abilities.moves[move]);
+  for (const [move, label] of missing) {
+    if (planJourney({ ...host, abilities: { ...abilities, moves: { ...abilities.moves, [move]: "?" } } }, target)) return "Falta " + label + " na equipe (com a insígnia que libera o golpe fora da batalha).";
+  }
+  const all = { ...abilities, moves: { ...abilities.moves, ...Object.fromEntries(missing.map(([move]) => [move, "?"])) } };
+  if (missing.length > 1 && planJourney({ ...host, abilities: all }, target)) return "Faltam golpes de campo na equipe: " + missing.map(([, label]) => label).join(", ") + " (algum deles abre o caminho).";
+  return "O caminho até lá ainda está fechado pela história (um obstáculo, um guarda ou uma insígnia que falta), ou o ponto é parede.";
 }
 
 /** Dá para começar uma viagem daqui (rota, cidade, caverna ou portaria, sem cena rodando). */

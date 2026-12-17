@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { canJourney, JOURNEY_QUEUE, journeyOptions, journeyPlaces, journeyTrail, placeByKey, planJourney, pointKey, reachedJourney, routeNames, type JourneyPlan } from "../modules/campaign/journey.js";
+import { canJourney, JOURNEY_QUEUE, journeyBlocker, journeyOptions, journeyPlaces, journeyPreview, journeyTrail, placeByKey, planJourney, pointKey, reachedJourney, routeNames, type JourneyPlan } from "../modules/campaign/journey.js";
 import type { Walker } from "../modules/campaign/engine.js";
 import { decodeLook } from "../modules/campaign/look.js";
 import { mapLabel, type World } from "../modules/campaign/world.js";
@@ -65,15 +65,37 @@ export function travelInfo(world: World, maps: MapSet, players: PlayerStore, req
   if (options.ponto && !key) planoErro = "Esse ponto fica fora dos mapas do jogo.";
   else if (key) {
     const place = placeByKey(host, key);
-    if (!place) planoErro = key.startsWith("p:") ? "Você ainda não visitou esse lugar no jogo (ou ele é fechado). Só dá para viajar até onde você já esteve." : "Esse lugar não está no menu Viajar.";
+    if (!place) planoErro = key.startsWith("p:") ? "A viagem não entra aí (prédio, Safari Zone, Trainer Tower ou caverna escura sem Flash)." : "Esse lugar não está no menu Viajar.";
     // viajando: o ponto entra na fila (a viagem segue para ele depois)
     else if (journey) plano = { chave: place.key, nome: place.label, mapa: place.map, fila: true, cheia: (journey.next?.length ?? 0) >= JOURNEY_QUEUE };
     else if (!ready) planoErro = "Daqui não dá para começar uma viagem. Saia para uma rua, rota ou caverna no jogo.";
     else if (reachedJourney(state, place)) planoErro = "Você já está aí.";
     else {
       const plan = planJourney(host, place);
-      if (plan) plano = { chave: place.key, nome: place.label, mapa: place.map, passos: plan.steps, ms: plan.ms, nomes: routeNames(plan.maps, world), caminho: trail(host, plan, maps) };
-      else planoErro = "Não dá para chegar a pé nesse ponto daqui (é parede, água sem Surf ou um caminho ainda fechado).";
+      if (plan) {
+        const preview = journeyPreview(host, plan);
+        const spot = (map: string, x: number, y: number) => {
+          const where = maps.place(map);
+          return where ? { v: where.view, x: where.ox + x * 16 + 8, y: where.oy + y * 16 + 8 } : null;
+        };
+        plano = {
+          chave: place.key,
+          nome: place.label,
+          mapa: place.map,
+          passos: plan.steps,
+          ms: plan.ms,
+          nomes: routeNames(plan.maps, world),
+          caminho: trail(host, plan, maps),
+          previa: {
+            treinadores: preview.trainers.map((trainer) => ({ nome: trainer.label, lugar: mapLabel(trainer.map), ponto: spot(trainer.map, trainer.x, trainer.y) })),
+            cenas: preview.scenes.map((scene) => ({ lugar: mapLabel(scene.map), ponto: spot(scene.map, scene.x, scene.y) })),
+            mato: preview.wildSteps,
+            selvagens: preview.wildMaps.map((map) => mapLabel(map)),
+            centros: preview.centers,
+            cavernas: preview.caves,
+          },
+        };
+      } else planoErro = "Não dá para chegar a pé nesse ponto daqui. " + journeyBlocker(host, place);
     }
   }
   return {

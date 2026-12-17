@@ -573,6 +573,8 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
     switch (action) {
       case "go":
         if (!interaction.isStringSelectMenu() || state.script || state.frames.length) return present(session, interaction);
+        // o mesmo menu traz o START do jogo (Pokémon, Mochila, golpes de campo, Opções)
+        if (interaction.values[0]?.startsWith("f:")) return handleField(session, interaction);
         return handleGo(session, interaction, interaction.values[0]);
       case "grass":
         if (state.script || state.frames.length) return present(session, interaction);

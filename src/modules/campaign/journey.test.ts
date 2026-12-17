@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { advanceJourney, journeyOptions, journeyPlaces, journeyStepMs, planJourney, predictJourney, routeNames } from "./journey.js";
+import { advanceJourney, journeyBlocker, journeyOptions, journeyPlaces, journeyPreview, journeyStepMs, planJourney, predictJourney, routeNames } from "./journey.js";
 import { arrive, mapEntry, sightLines } from "./engine.js";
 import type { FieldParty, ScriptHost } from "./script.js";
 import { newGame, type FieldAbilities, type Journey } from "./state.js";
@@ -80,6 +80,27 @@ test("Viagem: o caminho cruza mapas pelas divisas e pelas portarias (Viridian Fo
   const crossings = plan.legs.filter((leg) => leg.goal.arrival.kind === "connection").length;
   assert.equal(plan.steps, plan.legs.reduce((total, leg) => total + leg.steps, 0) + crossings);
   assert.ok(plan.ms >= plan.steps * 100 && plan.ms <= plan.steps * 200, "correndo, como andando pelos botões: 0,1 a 0,2 s por passo");
+});
+
+test("Viagem: antes de partir, a prévia mostra o que tem no caminho (treinadores, mato, Centros)", () => {
+  const host = fakeHost();
+  atViridian(host);
+  const plan = planJourney(host, { map: "MAP_PEWTER_CITY" })!;
+  const preview = journeyPreview(host, plan);
+  assert.ok(preview.trainers.length >= 1, "algum Bug Catcher da Viridian Forest vê o caminho");
+  assert.ok(preview.trainers.every((trainer) => trainer.map === "MAP_VIRIDIAN_FOREST"));
+  assert.ok(preview.wildSteps > 0);
+  assert.ok(preview.wildMaps.includes("MAP_VIRIDIAN_FOREST"));
+  assert.deepEqual(preview.centers, ["Viridian City", "Pewter City"]);
+  assert.deepEqual(preview.caves, []);
+});
+
+test("Viagem: sem caminho, diz o golpe de campo que falta", () => {
+  const host = fakeHost();
+  host.state.map = "MAP_PALLET_TOWN";
+  host.state.player = { x: 6, y: 8, facing: "down", elevation: 3 };
+  assert.equal(planJourney(host, { map: "MAP_ROUTE21_NORTH" }), null);
+  assert.match(journeyBlocker(host, { map: "MAP_ROUTE21_NORTH" }), /Falta Surf/);
 });
 
 test("Viagem: o menu lista os lugares visitados que dá para alcançar, do mais perto ao mais longe", () => {
