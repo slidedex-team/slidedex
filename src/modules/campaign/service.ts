@@ -1773,8 +1773,10 @@ async function martControls(session: Session, card: ContainerBuilder, items: str
     const sellable = Object.entries(bag)
       .map(([name, quantity]) => ({ item: data.item(name)!, quantity }))
       .filter((entry) => entry.item && entry.quantity > 0 && entry.item.price > 0 && entry.item.pocket !== "key-items");
-    const item = mart.item ? data.item(mart.item) : undefined;
-    const have = mart.item ? (bag[mart.item] ?? 0) : 0;
+    // sem nada escolhido, o primeiro da página já vem escolhido (com os botões), como na mochila
+    const chosenName = mart.item && sellable.some((entry) => entry.item.name === mart.item) ? mart.item : (sellable[mart.page ?? 0] ?? sellable[0])?.item.name;
+    const item = chosenName ? data.item(chosenName) : undefined;
+    const have = chosenName ? (bag[chosenName] ?? 0) : 0;
     card.addTextDisplayComponents(
       text(item && have ? "Vender **" + item.displayName + "** (você tem " + have + ") por " + money(Math.floor(item.price / 2)) + " cada? Você tem " + money(wallet) + "." : "**Vender** · você tem " + money(wallet) + ". O Mart paga metade do preço."),
     );
@@ -1784,8 +1786,8 @@ async function martControls(session: Session, card: ContainerBuilder, items: str
       return;
     }
     const options: PickOption[] = sellable.map(({ item: entry, quantity }) => ({ label: entry.displayName + " ×" + quantity, value: entry.name, description: money(Math.floor(entry.price / 2)) + " cada · " + describe(entry), emoji: emoji(entry.name) }));
-    const at = Math.max(0, sellable.findIndex((entry) => entry.item.name === mart.item));
-    const picked = pagedSelect(customId(PREFIX, userId, "sellsel"), "O que vender?", options, mart.item && at >= 0 && sellable[at]?.item.name === mart.item ? at : (mart.page ?? 0));
+    const at = Math.max(0, sellable.findIndex((entry) => entry.item.name === chosenName));
+    const picked = pagedSelect(customId(PREFIX, userId, "sellsel"), "O que vender?", options, at);
     card.addActionRowComponents(row(picked.menu));
     const pages = pageButtons(picked, (start, label) => customId(PREFIX, userId, "mpage", "sell", start, label));
     if (item && have) {
@@ -1802,11 +1804,11 @@ async function martControls(session: Session, card: ContainerBuilder, items: str
     return;
   }
   const goods = items.map((constant) => data.item(itemNameOf(constant))).filter((item) => item !== undefined);
-  const item = mart?.item ? data.item(mart.item) : undefined;
+  const item = (mart?.item ? data.item(mart.item) : undefined) ?? goods[mart?.page ?? 0] ?? goods[0];
   if (item) card.addTextDisplayComponents(text("**" + item.displayName + "** · " + money(item.price) + " cada. Você tem " + money(wallet) + ".", "-# " + describe(item), item.pocket === "poke-balls" ? "-# Comprando 10 Poké Balls de uma vez você ganha uma Premier Ball de brinde." : null));
   const options: PickOption[] = goods.map((entry) => ({ label: entry.displayName, value: entry.name, description: money(entry.price) + " · " + describe(entry), emoji: emoji(entry.name) }));
   const at = Math.max(0, goods.findIndex((entry) => entry.name === item?.name));
-  card.addActionRowComponents(row(pagedSelect(customId(PREFIX, session.userId, "buysel"), "O que comprar?", options, item ? at : (mart?.page ?? 0)).menu));
+  card.addActionRowComponents(row(pagedSelect(customId(PREFIX, session.userId, "buysel"), "O que comprar?", options, at).menu));
   if (item) {
     const amounts = [1, 5, 10].filter((amount) => amount * item.price <= wallet);
     if (amounts.length) card.addActionRowComponents(row(...amounts.map((amount) => button(userId, "×" + amount + " (" + money(amount * item.price) + ")", ["buyq", item.name, amount], ButtonStyle.Success)), button(userId, "Outra quantidade…", ["buyask", item.name, Math.min(99, Math.floor(wallet / item.price))], ButtonStyle.Secondary, "✏️")));
@@ -1946,6 +1948,8 @@ async function pcControls(session: Session, card: ContainerBuilder, view: PcView
     ];
   };
   if (screen === "items" || screen === "withdraw") {
+    // sem item escolhido, o primeiro da página já vem escolhido, com Retirar e Dar
+    if (!view.item || !pcItems(state)[view.item]) view = { ...view, item: (stored[view.page ?? 0] ?? stored[0])?.[0] };
     if (!stored.length) {
       card.addTextDisplayComponents(text("Não há nenhum item guardado no PC."));
       card.addActionRowComponents(row(...other("deposit")));
@@ -1983,6 +1987,7 @@ async function pcControls(session: Session, card: ContainerBuilder, view: PcView
   const pocket = depositPocket(container, bag, view);
   const pockets = depositPockets(container, bag);
   const source = depositItems(container, bag, pocket).map((entry) => [entry.name, entry.quantity] as [string, number]);
+  if (!view.item || !source.some(([name]) => name === view.item)) view = { ...view, item: (source[view.page ?? 0] ?? source[0])?.[0] };
   const have = view.item ? (bag[view.item] ?? 0) : 0;
   const chosen = Boolean(view.item && have > 0 && data.item(view.item)?.pocket !== "key-items");
   const room = chosen ? (pcItems(state)[view.item!] ? PC_ITEM_MAX - pcItems(state)[view.item!]! : stored.length >= PC_ITEM_SLOTS ? 0 : PC_ITEM_MAX) : 0;
@@ -2133,7 +2138,9 @@ async function storageControls(session: Session, card: ContainerBuilder, view: P
     ),
   );
   const list = pc.showParty ? pc.party : pc.inBox;
-  const at = pc.picked ? list.findIndex((owned) => owned.id === pc.picked!.id) : -1;
+  // sem Pokémon escolhido, o primeiro da página já vem escolhido (com Guardar ou Levar)
+  const chosen = pc.picked ?? list[view.page ?? 0] ?? list[0];
+  const at = chosen ? list.findIndex((owned) => owned.id === chosen.id) : -1;
   let pages: ButtonBuilder[] = [];
   if (list.length) {
     const picked = pagedSelect(customId(PREFIX, userId, "pcsel", pc.showParty ? "p" : pc.box), pc.showParty ? "Escolher um Pokémon da equipe" : "Escolher um Pokémon da " + PC_TEXT.box(pc.box + 1), list.map(option), at >= 0 ? at : (view.page ?? 0));
@@ -2141,14 +2148,14 @@ async function storageControls(session: Session, card: ContainerBuilder, view: P
     if (!pc.showParty) pages = pageButtons(picked, (start, label) => customId(PREFIX, userId, "pcboxpg", pc.box, start, label));
   } else card.addTextDisplayComponents(text("-# A " + PC_TEXT.box(pc.box + 1) + " está vazia."));
   const actions: ButtonBuilder[] = [];
-  if (pc.picked) {
-    const inParty = pc.party.some((owned) => owned.id === pc.picked!.id);
+  if (chosen) {
+    const inParty = pc.party.some((owned) => owned.id === chosen.id);
     if (inParty) {
-      card.addTextDisplayComponents(text(mention(pc.picked) + " está na equipe." + (pc.party.length <= 1 ? " Você não pode ficar sem nenhum Pokémon na equipe." : "")));
-      actions.push(button(userId, "Guardar no PC", ["dep", pc.picked.id], ButtonStyle.Primary, "📥").setDisabled(pc.party.length <= 1));
+      card.addTextDisplayComponents(text(mention(chosen) + " está na equipe." + (pc.party.length <= 1 ? " Você não pode ficar sem nenhum Pokémon na equipe." : "")));
+      actions.push(button(userId, "Guardar no PC", ["dep", chosen.id], ButtonStyle.Primary, "📥").setDisabled(pc.party.length <= 1));
     } else {
-      card.addTextDisplayComponents(text(mention(pc.picked) + " está na " + PC_TEXT.box(pc.box + 1) + "." + (pc.party.length >= 6 ? " Sua equipe já tem 6 Pokémon." : "")));
-      actions.push(button(userId, "Levar para a equipe", ["wd", pc.picked.id], ButtonStyle.Primary, "📤").setDisabled(pc.party.length >= 6));
+      card.addTextDisplayComponents(text(mention(chosen) + " está na " + PC_TEXT.box(pc.box + 1) + "." + (pc.party.length >= 6 ? " Sua equipe já tem 6 Pokémon." : "")));
+      actions.push(button(userId, "Levar para a equipe", ["wd", chosen.id], ButtonStyle.Primary, "📤").setDisabled(pc.party.length >= 6));
     }
   }
   // o FECHAR (CLOSE BOX) volta para o menu do PC do Bill

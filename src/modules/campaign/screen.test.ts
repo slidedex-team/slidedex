@@ -85,6 +85,8 @@ test("tela do jogo: no Mart dá para ver preços, escolher a quantidade e vender
   const list = json(await buildScreen(session));
   assert.match(list, /Poké Ball/);
   assert.match(list, /Vender/);
+  // ao abrir, o primeiro item já vem escolhido, com os botões de quantidade
+  assert.match(list, /"custom_id":"jg:u1:buyq:poke-ball:1"/);
   const chosen = json(await buildScreen(session, { mart: { mode: "buy", item: "potion" } }));
   assert.match(chosen, /×10/);
   // o item fica escolhido no select (com o preço e a descrição), sem Voltar nem Cancelar
@@ -92,7 +94,9 @@ test("tela do jogo: no Mart dá para ver preços, escolher a quantidade e vender
   assert.doesNotMatch(chosen + list, /"label":"(Voltar|Cancelar)"/);
   assert.match(list, /"label":"Sair da loja"/);
   await container.bag.add("u1", "potion", 3);
-  assert.match(json(await buildScreen(session, { mart: { mode: "sell" } })), /Potion ×3/);
+  const sellList = json(await buildScreen(session, { mart: { mode: "sell" } }));
+  assert.match(sellList, /Potion ×3/);
+  assert.match(sellList, /"custom_id":"jg:u1:sellq:potion:3"/);
   const selling = json(await buildScreen(session, { mart: { mode: "sell", item: "potion" } }));
   assert.match(selling, /"custom_id":"jg:u1:sellq:potion:3"/);
   assert.match(selling, /"label":"Comprar"/);
@@ -176,6 +180,7 @@ test("tela do jogo: o PC mostra a caixa, escolhe um Pokémon e leva para a equip
   assert.match(box, /"custom_id":"jg:u1:pcwhere".*"label":"Equipe \(6\/6\)"/);
   assert.match(box, /Menu do PC/);
   assert.doesNotMatch(box, /"label":"(◀|▶|Fechar|Voltar)"/);
+  assert.match(box, /Levar para a equipe/, "o primeiro da caixa já vem escolhido, com o botão");
   const picked = json(await buildScreen(session, { pc: { pick: boxed[0]!.id } }));
   assert.match(picked, /Levar para a equipe/);
   assert.match(picked, /Sua equipe já tem 6 Pokémon/);
@@ -196,6 +201,7 @@ test("tela do jogo: o PC do quarto abre direto o PC do jogador, com a Potion gua
   const items = json(await buildScreen(session, { pc: { screen: "items" } }));
   assert.match(items, /Potion ×1/);
   assert.match(items, /Guardar item.*Menu do PC/);
+  assert.match(items, /"label":"Todos \(1\)"/, "o primeiro item já vem escolhido, com Retirar");
   assert.doesNotMatch(items, /"label":"(Cancelar|Voltar)"/);
   assert.match(json(await buildScreen(session, { pc: { screen: "withdraw" } })), /Potion ×1/);
   // escolhido o item, a quantidade e o Dar nos botões, com o item marcado no select
