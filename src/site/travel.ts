@@ -15,7 +15,7 @@ export interface TrailPoint {
   t: number;
 }
 
-function trail(host: Walker, plan: JourneyPlan, maps: MapSet): TrailPoint[] {
+export function trail(host: Walker, plan: JourneyPlan, maps: MapSet): TrailPoint[] {
   const points: TrailPoint[] = [];
   for (const point of journeyTrail(host, plan)) {
     const where = maps.place(point.map);
@@ -36,7 +36,7 @@ export function clickedPoint(maps: MapSet, click: string): string | undefined {
   return x >= 0 && y >= 0 && x < placed.map.width && y < placed.map.height ? pointKey(placed.map.id, x, y) : undefined;
 }
 
-function hostOf(world: World, players: PlayerStore, record: PlayerRecord): Walker {
+export function hostOf(world: World, players: PlayerStore, record: PlayerRecord): Walker {
   return { world, state: players.stateOf(record), abilities: record.travel?.abilities ?? { moves: {}, rods: [], items: [] } };
 }
 

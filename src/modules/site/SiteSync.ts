@@ -80,6 +80,25 @@ export class SiteSync {
     }
   }
 
+  /** O mapa do trajeto que falta (desenhado pelo site), mandando antes o progresso desse jogador se ele estava na fila. */
+  async routeImage(userId: string): Promise<Buffer | undefined> {
+    try {
+      if (this.pending.has(userId)) {
+        this.pending.delete(userId);
+        const row = await this.options.source.campaign(userId);
+        if (row) await this.send(await this.players([row]));
+      }
+      const response = await (this.options.fetch ?? fetch)(this.options.url.replace(/\/$/, "") + "/img/viagem/" + userId + ".png", {
+        headers: { authorization: "Bearer " + this.options.token },
+        signal: AbortSignal.timeout(15_000),
+      });
+      return response.ok ? Buffer.from(await response.arrayBuffer()) : undefined;
+    } catch (error) {
+      this.options.logger.warn("Não consegui buscar o mapa da viagem no site", error);
+      return undefined;
+    }
+  }
+
   /** Ao ligar o bot: manda todo mundo (o site pode ter reiniciado sem os dados). */
   async pushAll(): Promise<number> {
     const players = await this.players(await this.options.source.campaigns());

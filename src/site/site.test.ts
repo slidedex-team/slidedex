@@ -156,6 +156,7 @@ test("site: Personagem, o visual vai para o bot e já vale no mapa do site", asy
   assert.equal((await get("/img/ui/texto.png", { search: new URLSearchParams({ t: "x".repeat(61) }) })).status, 404);
   assert.equal((await get("/img/ui/texto.png", { search: new URLSearchParams({ t: "OK", c: "roxo" }) })).status, 404);
   assert.equal((await get("/img/foto/blue-frente.png")).status, 404);
+  assert.equal((await get("/img/viagem/123456789012345678.png")).status, 401, "o mapa da viagem é só para o bot");
   assert.equal((await get("/img/foto/red-lado.png")).status, 404);
   assert.equal((await get("/img/foto/leaf-costas-zzzzzz.png")).status, 404);
   if (hasAssets) {

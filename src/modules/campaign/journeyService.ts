@@ -467,7 +467,7 @@ async function wake(container: Container, userId: string): Promise<void> {
   }).catch((error: unknown) => container.logger?.warn("Falha ao andar a viagem de " + userId, error));
 }
 
-/** A tela do jogo numa mensagem nova no canal, com a linha do que houve (ping: a menção notifica o jogador). */
+/** A tela do jogo numa mensagem nova no canal, com a linha do que houve e a menção que notifica o jogador. */
 async function post(client: Client, session: Session, channelId: string, stopped: { line: string; notice?: string }, ping = true): Promise<void> {
   const { container, userId } = session;
   const channel = await client.channels.fetch(channelId).catch(() => null);
@@ -533,7 +533,7 @@ export async function siteJourney(container: Container, request: SiteRequest): P
     markJourneySeen(state);
     const stopped = await catchUpJourney(session);
     if (stopped) {
-      await post(client, session, channel.id, stopped, false);
+      await post(client, session, channel.id, stopped);
       return { aviso: plain(stopped.line) };
     }
     const where = { channelId: channel.id, guildId };
@@ -584,7 +584,7 @@ export async function siteJourney(container: Container, request: SiteRequest): P
       await saveSession(session);
       return { erro: plain(error) };
     }
-    await post(client, session, channel.id, { line }, false);
+    await post(client, session, channel.id, { line });
     return { aviso: plain(line) };
   });
 }

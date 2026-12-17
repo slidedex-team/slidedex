@@ -36,7 +36,7 @@ import { daycareIds } from "./modules/campaign/state.js";
 import { warmBattleAnimations } from "./modules/battle-anim/pool.js";
 import { SiteSync } from "./modules/site/SiteSync.js";
 import { SiteRequests } from "./modules/site/SiteRequests.js";
-import { abilitiesOf, REPELS } from "./modules/campaign/service.js";
+import { abilitiesOf, REPELS, setJourneyRouteSource } from "./modules/campaign/service.js";
 import { siteJourney } from "./modules/campaign/journeyService.js";
 import { flushSwaps } from "./modules/ui/stillSwaps.js";
 import { startMemoryWatch } from "./modules/ops/memory.js";
@@ -147,6 +147,7 @@ async function main() {
     // os pedidos feitos no site (partir, continuar, Repel, cancelar a viagem): o bot busca a cada 3 s
     siteRequests = new SiteRequests({ url: config.site.url, token: config.site.syncToken, logger, handle: (request) => siteJourney(container, request) });
     campaigns.onSave = (userId) => sync.notify(userId);
+    setJourneyRouteSource((userId) => sync.routeImage(userId));
     sync.pushAll().then(
       (count) => logger.info(`Progresso de ${count} jogador(es) enviado ao site.`),
       (error: unknown) => logger.warn("Não consegui mandar o progresso para o site", error),

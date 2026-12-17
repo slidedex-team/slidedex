@@ -7,6 +7,7 @@ import battle, { battleButton, battleItemSelect } from "./battle/battle.js";
 import { multiBattleButton } from "./battle/colosseum.js";
 import { minigameButton } from "./game/minigame.js";
 import play, { playButton } from "./game/play.js";
+import journey from "./game/journey.js";
 import info, { summaryButton } from "./pokemon/info.js";
 import pokedex, { pokedexButton } from "./pokemon/pokedex.js";
 import party, { heldItemButton, partyActionButton, partyButton } from "./pokemon/party.js";
@@ -27,7 +28,7 @@ import admin from "./admin/admin.js";
 
 export function buildCommandSections(): CommandSection[] {
   const sections: CommandSection[] = [
-    { title: "Jogo", commands: [play] },
+    { title: "Jogo", commands: [play, journey] },
     { title: "Treinador", commands: [register, profile, clock, ranking, chat, missions, achievements] },
     { title: "Pokémon", commands: [pokedex, info, party, trade] },
     { title: "Batalha", commands: [battle] },

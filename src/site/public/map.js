@@ -1511,7 +1511,34 @@
   });
 
   loadPlayers();
-  setInterval(loadPlayers, 30000);
+  // ao vivo: os outros jogadores a cada 5 s e, para quem entrou, o próprio progresso (quando o bot salva algo novo, o
+  // mapa e o painel se atualizam sozinhos) e a viagem andando. Com a aba escondida, para.
+  let liveAt = 0;
+  let liveBusy = false;
+  function live() {
+    if (document.hidden || liveBusy) return;
+    loadPlayers();
+    if (!me) return;
+    liveBusy = true;
+    fetch("/api/eu", { credentials: "same-origin", cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((reply) => {
+        const at = reply && reply.jogo && reply.jogo.atualizado;
+        if (!at) return;
+        if (!liveAt) liveAt = me.atualizado || at;
+        if (at > liveAt) {
+          liveAt = at;
+          // o bot salvou: posição, mapa e viagem novos (sem mexer no que a pessoa está fazendo no painel)
+          if (!waiting && !refreshing) refresh();
+        } else if (travel && travel.viagem && travel.viagem.andando) loadTravel("?leve=1");
+      })
+      .catch(() => {})
+      .finally(() => (liveBusy = false));
+  }
+  setInterval(live, 5000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) live();
+  });
   document.addEventListener("visibilitychange", loadPlayers);
   fillJump();
   const local = new URLSearchParams(location.search).get("local");

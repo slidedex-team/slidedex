@@ -22,6 +22,7 @@ import { parsePlayers, PlayerStore, type PlayerRecord } from "./players.js";
 import { travelInfo, TravelRequests } from "./travel.js";
 import { uiFrame, uiText } from "./ui.js";
 import { gameFont } from "./font.js";
+import { routeImage } from "./routeImage.js";
 import { decodeLook, encodeLook, lookCode, LOOK_PARTS, partLabel, SWATCHES } from "../modules/campaign/look.js";
 
 const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), "public");
@@ -349,6 +350,16 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
     if (section === "img" && slug === "personagem" && extra?.endsWith(".png") && parts.length === 3) {
       const body = await character(extra.slice(0, -4));
       return body ? { status: 200, type: "image/png", body, cache: ASSET_CACHE } : notFound();
+    }
+    // o mapa do trajeto que falta, para o .viagem do Discord (só o bot pede)
+    if (section === "img" && slug === "viagem" && extra?.endsWith(".png") && parts.length === 3) {
+      if (!fromBot(request)) return json({ erro: "sem permissão" }, 401);
+      const record = players.get(extra.slice(0, -4));
+      if (!record) return notFound();
+      const look = lookCode(decodeLook(record.state.look));
+      const sprite = await character((record.female ? "green" : "red") + "-down" + (look ? "-" + look : ""));
+      const body = await routeImage(catalog.world, maps, players, record, sprite).catch(() => undefined);
+      return body ? { status: 200, type: "image/png", body, cache: "no-store" } : notFound();
     }
     if (section === "img" && slug === "foto" && extra?.endsWith(".png") && parts.length === 3) {
       const body = await photo(extra.slice(0, -4));

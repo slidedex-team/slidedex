@@ -19,7 +19,7 @@ import { hpOf } from "../trainers/presentParty.js";
 import { TrainerService } from "../trainers/TrainerService.js";
 import { menuRoutes, reachable, walk, arrive } from "./engine.js";
 import { daycareIds } from "./state.js";
-import { buildScreen, highlightNames, openSession, renderDialogue, routeLabels, saveSession, shortLabel, type Session } from "./service.js";
+import { buildScreen, journeyStatus, highlightNames, openSession, renderDialogue, routeLabels, saveSession, shortLabel, type Session } from "./service.js";
 
 const data = await GameData.load();
 const translations = await Translations.load();
@@ -599,11 +599,15 @@ test("tela do jogo: Viajar lista os lugares visitados, mostra o caminho antes de
   session.state.vars.VAR_MAP_SCENE_VIRIDIAN_CITY_OLD_MAN = 2;
   session.state.flags.push("FLAG_SYS_B_DASH", "FLAG_WORLD_MAP_PALLET_TOWN", "FLAG_WORLD_MAP_VIRIDIAN_CITY");
   session.state.visited = ["MAP_ROUTE1", "MAP_VIRIDIAN_CITY"];
-  // o .jogar tem só as setas, Procurar e um menu (destinos e o START do jogo); a viagem fica no site e no .viagem
+  // o menu do .jogar tem só Viajar, os golpes de campo da equipe e as Opções (equipe e mochila têm comando próprio)
   const screen = json(await buildScreen(session));
-  assert.doesNotMatch(screen, /"value":"f:travel"/);
-  assert.doesNotMatch(screen, /:field"/);
-  assert.match(screen, /:go"[^]*"value":"f:party"/);
+  assert.match(screen, /"value":"f:travel"/);
+  assert.doesNotMatch(screen, /"value":"f:party"|"value":"f:bag"/);
+  // o .viagem sem viagem: leva ao mapa do site e ao menu Viajar
+  const idle = json(await journeyStatus(session));
+  assert.match(idle, /Você não está viajando agora/);
+  assert.match(idle, /:jmenu:0"/);
+  assert.match(idle, /mapa\?eu=1/);
   const menu = json(await buildScreen(session, { journey: {} }));
   assert.match(menu, /:jpick"/);
   assert.match(menu, /"value":"h:PALLET_TOWN"/);
@@ -831,9 +835,9 @@ test("Opções: o menu de campo tem Opções e o estilo de batalha troca entre T
   const screen = json(await buildScreen(session));
   assert.match(screen, /"value":"f:options"/);
   assert.match(screen, /Estilo de batalha: TROCAR \(Shift\)/);
-  // o menu do jogo, como o START, fica no mesmo menu dos destinos: Pokémon e Mochila primeiro, com nome claro
-  assert.match(screen, /"placeholder":"Para onde ir\? O que fazer\?"/);
-  assert.ok(screen.indexOf('"value":"f:party"') < screen.indexOf('"value":"f:bag"') && screen.indexOf('"value":"f:bag"') < screen.indexOf('"value":"f:options"'));
+  // o menu do jogo: Viajar e Opções (equipe e mochila ficam no .equipe e no .mochila)
+  assert.match(screen, /"placeholder":"📋 Menu: Viajar, Opções…"/);
+  assert.doesNotMatch(screen, /"value":"f:party"|"value":"f:bag"/);
   const replies: { flags?: number }[] = [];
   const edits: string[] = [];
   const interaction = (values?: string[]) => ({

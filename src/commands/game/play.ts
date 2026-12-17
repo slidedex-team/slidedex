@@ -19,7 +19,7 @@ import { arrive, finishCredits, finishHallOfFame, GRASS_SEARCH_MS, grassRoute, m
 import { answerScript, halfPartyOf, hasFlag, profileOf, SAFARI_FLAG, snapshot, startScript, submitEasyChat, visitingTrainerOf } from "../../modules/campaign/script.js";
 import { useVsSeeker, vsSeekerText } from "../../modules/campaign/vsSeeker.js";
 import { flyTo, useFieldAction } from "../../modules/campaign/field.js";
-import { buildScreen, fieldAbilities, fieldParty, VS_SEEKER_ITEM, VS_SEEKER_KEY, frameGroup, itemNameOf, openSession, saveFieldParty, PC_ITEM_MAX, PC_ITEM_SLOTS, pcItems, PREFIX, saveSession, visibleRoutes, withCampaignLock, UNION_ROOM, unionRoomPlayers, type PcScreenName, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
+import { buildScreen, journeyStatus, fieldAbilities, fieldParty, VS_SEEKER_ITEM, VS_SEEKER_KEY, frameGroup, itemNameOf, openSession, saveFieldParty, PC_ITEM_MAX, PC_ITEM_SLOTS, pcItems, PREFIX, saveSession, visibleRoutes, withCampaignLock, UNION_ROOM, unionRoomPlayers, type PcScreenName, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
 import { needsForget, relearnableMoves, teachTutorMove, tutorCheck } from "../../modules/campaign/tutor.js";
 import { mapLabel } from "../../modules/campaign/world.js";
 import { cancelJourney, catchUpJourney, clearJourneyQueue, continueJourney, journeyRepel, markJourneySeen, queueJourney, refreshJourney, startJourney } from "../../modules/campaign/journeyService.js";
@@ -551,6 +551,14 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
       return handleAfterBattle(session, interaction);
     }
     markJourneySeen(state);
+    // o Atualizar do .viagem: a tela do trajeto de novo, com a viagem andada até agora
+    if (action === "vstat") {
+      await interaction.deferUpdate();
+      const stopped = state.journey?.until !== undefined ? await catchUpJourney(session) : undefined;
+      await saveSession(session);
+      await interaction.editReply({ ...(await journeyStatus(session, stopped?.notice)), attachments: [] });
+      return;
+    }
     if (state.journey?.until !== undefined) {
       // a viagem anda até agora antes de qualquer coisa (a parada pode ter acabado de acontecer)
       const stopped = await catchUpJourney(session);
@@ -573,8 +581,6 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
     switch (action) {
       case "go":
         if (!interaction.isStringSelectMenu() || state.script || state.frames.length) return present(session, interaction);
-        // o mesmo menu traz o START do jogo (Pokémon, Mochila, golpes de campo, Opções)
-        if (interaction.values[0]?.startsWith("f:")) return handleField(session, interaction);
         return handleGo(session, interaction, interaction.values[0]);
       case "grass":
         if (state.script || state.frames.length) return present(session, interaction);
