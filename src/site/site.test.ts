@@ -166,9 +166,9 @@ test("site: Personagem, o visual vai para o bot e já vale no mapa do site", asy
     const back = await get("/img/foto/leaf-costas-600000.png");
     assert.equal(back.type, "image/png");
     assert.equal((back.body as Buffer).readUInt32BE(20), 64, "só o primeiro quadro de costas, 64×64");
-    const font = await get("/fonte/frlg.otf");
-    assert.equal(font.type, "font/otf");
-    assert.equal((font.body as Buffer).subarray(0, 4).toString("latin1"), "OTTO", "é uma OpenType");
+    const font = await get("/fonte/frlg.ttf");
+    assert.equal(font.type, "font/ttf");
+    assert.equal((font.body as Buffer).readUInt32BE(0), 0x00010000, "é um TrueType");
     const dressed = await get("/img/personagem/red-down-600000.png");
     assert.equal(dressed.type, "image/png");
     assert.notDeepEqual(dressed.body, (await get("/img/personagem/red-down.png")).body);

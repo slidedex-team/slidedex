@@ -322,9 +322,9 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
       if (!record) return json({ logado: true, jogo: false });
       return json({ ...lookInfo(record), pedido: requests.pendingOf(user.id) ?? null, resultado: requests.resultOf(user.id) ?? null });
     }
-    if (section === "fonte" && slug === "frlg.otf" && parts.length === 2) {
+    if (section === "fonte" && slug === "frlg.ttf" && parts.length === 2) {
       const body = await gameFont();
-      return body ? { status: 200, type: "font/otf", body, gzip: gzipSync(body), cache: ASSET_CACHE } : notFound();
+      return body ? { status: 200, type: "font/ttf", body, gzip: gzipSync(body), cache: ASSET_CACHE } : notFound();
     }
     if (section === "img" && slug === "ui" && extra === "janela.png" && parts.length === 3) {
       const body = await uiFrame();

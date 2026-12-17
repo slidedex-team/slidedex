@@ -1,6 +1,6 @@
 /* Tema do FireRed: as cores das janelas do jogo (texto cinza-escuro com sombra cinza-clara no branco), a moldura do menu
-   e a fonte do jogo (gerada pelo site em /fonte/frlg.otf). Como no GBA, não há tema escuro. */
-@font-face { font-family: "SlideDex GBA"; src: url("/fonte/frlg.otf") format("opentype"); font-display: swap; }
+   e a fonte do jogo (gerada pelo site em /fonte/frlg.ttf). Como no GBA, não há tema escuro. */
+@font-face { font-family: "SlideDex GBA"; src: url("/fonte/frlg.ttf") format("truetype"); font-display: swap; }
 :root {
   --red: #d83820;
   --red-dark: #a02010;

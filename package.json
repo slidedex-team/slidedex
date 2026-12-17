@@ -29,7 +29,6 @@
     "@libsql/client": "^0.18.0",
     "discord.js": "^14.28.1",
     "drizzle-orm": "^0.45.4",
-    "opentype.js": "^2.0.2",
     "p-limit": "^7.3.3",
     "sharp": "^0.35.6",
     "tsx": "^4.23.16",
