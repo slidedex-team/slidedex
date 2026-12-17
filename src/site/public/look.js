@@ -77,6 +77,7 @@
     look[index] = (look[index] + step + size) % size;
     row = index;
     draw();
+    if (["head", "body", "cap"].includes(info.partes[index].id)) say("Cabelo, chapéu e roupa vão no boneco do mapa e do .jogar. Nas fotos ficam só as cores.");
   }
 
   function build() {

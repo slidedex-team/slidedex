@@ -3,7 +3,8 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { paths } from "../../shared/paths.js";
-import { applyLook, decodeLook, DEFAULT_LOOK, encodeLook, lookCode, lookMask, LOOK_PARTS, LOOK_SHEETS, LOOK_STYLES, STYLE_NECK, SWATCHES, type Look, type LookSheet } from "./look.js";
+import { applyLook, decodeLook, DEFAULT_LOOK, encodeLook, lookCode, LOOK_HATS, lookMask, LOOK_PARTS, LOOK_SHEETS, LOOK_STYLES, STYLE_NECK, SWATCHES, type Look, type LookSheet } from "./look.js";
+import { styleMask } from "./lookStyles.js";
 import { image, sprite } from "./render.js";
 import { trainerBackSheet } from "../battle-render/assets.js";
 import { loadDefaultBattleAssets } from "../battle-render/scene.js";
@@ -12,16 +13,18 @@ import { loadWorld } from "./world.js";
 const hasAssets = existsSync(path.join(paths.assets, "overworld"));
 
 test("Visual: o código tem um caractere por parte e recusa cor que não existe", () => {
-  assert.equal(encodeLook(DEFAULT_LOOK), "000000000");
+  assert.equal(encodeLook(DEFAULT_LOOK), "0000000000");
   assert.equal(lookCode(DEFAULT_LOOK), undefined, "tudo original não precisa de código");
-  const look = { hat: 6, hair: 4, top: 10, bottom: 3, skin: 1, bag: 13, shoes: 5, head: 6, body: 12 };
-  assert.equal(encodeLook(look), "64a31d56c");
-  assert.deepEqual(decodeLook("64a31d56c"), look);
-  assert.deepEqual(decodeLook("64a31d5"), { ...look, head: 0, body: 0 }, "os códigos de antes dos estilos continuam valendo");
-  assert.deepEqual(decodeLook("64a31d"), { ...look, shoes: 0, head: 0, body: 0 }, "os códigos de antes dos sapatos continuam valendo");
+  const look = { hat: 6, hair: 4, top: 10, bottom: 3, skin: 1, bag: 13, shoes: 5, head: 6, body: 12, cap: 7 };
+  assert.equal(encodeLook(look), "64a31d56c7");
+  assert.deepEqual(decodeLook("64a31d56c7"), look);
+  assert.deepEqual(decodeLook("64a31d56c"), { ...look, cap: 0 }, "os códigos de antes do chapéu continuam valendo");
+  assert.deepEqual(decodeLook("64a31d5"), { ...look, head: 0, body: 0, cap: 0 }, "os códigos de antes dos estilos continuam valendo");
+  assert.deepEqual(decodeLook("64a31d"), { ...look, shoes: 0, head: 0, body: 0, cap: 0 }, "os códigos de antes dos sapatos continuam valendo");
   assert.equal(decodeLook("000090"), undefined, "a pele só tem " + SWATCHES.skin.length + " tons");
-  for (const bad of ["", "00000000", "0000000000", "00000", "ABCDEF", "00-000", "000000z", "0000000z0", 123456, null]) assert.equal(decodeLook(bad), undefined, String(bad));
-  assert.equal(LOOK_PARTS.length, 9);
+  for (const bad of ["", "00000000", "00000000000", "00000", "ABCDEF", "00-000", "000000z", "000000z00", "000000000z", 123456, null]) assert.equal(decodeLook(bad), undefined, String(bad));
+  assert.equal(LOOK_PARTS.length, 10);
+  assert.ok(LOOK_STYLES.length <= 36 && LOOK_HATS.length <= 36, "cada estilo cabe num caractere");
 });
 
 test("Visual: troca só as cores da parte escolhida (o boné do Red, sem mexer na jaqueta)", { skip: !hasAssets && "sem assets" }, async () => {
@@ -51,34 +54,70 @@ test("Visual: troca só as cores da parte escolhida (o boné do Red, sem mexer n
   assert.equal(applyLook(plain, "red_normal", DEFAULT_LOOK), plain, "tudo original devolve o mesmo quadro");
 });
 
-test("Visual: cabeça e roupa de outro personagem em todos os quadros do mapa, com as cores por cima", { skip: !hasAssets && "sem assets" }, async () => {
+test("Visual: cabelo e chapéu de outro personagem por cima do rosto do jogador, e a roupa nas linhas de baixo", { skip: !hasAssets && "sem assets" }, async () => {
   const world = loadWorld();
-  const bug = LOOK_STYLES.findIndex((style) => style.name === "Bug Catcher");
-  const hiker = LOOK_STYLES.findIndex((style) => style.name === "Hiker");
+  const style = (name: string) => LOOK_STYLES.findIndex((entry) => entry.name === name);
+  const hatOf = (name: string) => LOOK_HATS.findIndex((entry) => entry.name === name);
   const code = (look: Partial<Look>) => encodeLook({ ...DEFAULT_LOOK, ...look });
+  const colors = (picture: { width: number; data: Uint8Array }, from: number, to: number) => {
+    const found = new Set<number>();
+    for (let y = from; y < to; y++) for (let x = 0; x < picture.width; x++) {
+      const i = (y * picture.width + x) * 4;
+      if (picture.data[i + 3]) found.add((picture.data[i]! << 16) | (picture.data[i + 1]! << 8) | picture.data[i + 2]!);
+    }
+    return found;
+  };
   for (const facing of ["down", "up", "left"] as const)
     for (const step of [0, 1, 2] as const) {
       const red = (await sprite(world, "OBJ_EVENT_GFX_RED_NORMAL", facing, step))!;
-      const catcher = (await sprite(world, "OBJ_EVENT_GFX_BUG_CATCHER", facing, step))!;
-      const mixed = (await sprite(world, "OBJ_EVENT_GFX_RED_NORMAL@" + code({ head: bug }), facing, step))!;
-      const row = (image: typeof red, y: number) => image.data.subarray(y * 16 * 4, (y + 1) * 16 * 4);
-      for (let y = 0; y < STYLE_NECK; y++) assert.deepEqual(row(mixed, y), row(catcher, y), facing + " " + step + ": a cabeça do Bug Catcher na linha " + y);
-      for (let y = STYLE_NECK; y < 32; y++) assert.deepEqual(row(mixed, y), row(red, y), facing + " " + step + ": o corpo do Red na linha " + y);
+      const mixed = (await sprite(world, "OBJ_EVENT_GFX_RED_NORMAL@" + code({ head: style("Bug Catcher"), cap: hatOf("Nenhum") }), facing, step))!;
+      const where = facing + " " + step;
+      // o corpo continua o do Red, e do chapéu de palha do Bug Catcher (a faixa verde) não sobra nada
+      const row = (picture: typeof red, y: number) => picture.data.subarray(y * 16 * 4, (y + 1) * 16 * 4);
+      for (let y = STYLE_NECK + 2 + (step ? 1 : 0); y < 32; y++) assert.deepEqual(row(mixed, y), row(red, y), where + ": o corpo do Red na linha " + y);
+      assert.ok(!colors(mixed, 0, STYLE_NECK).has(0x398b00) && !colors(mixed, 0, STYLE_NECK).has(0x204110), where + ": sem o chapéu");
+      assert.ok(!colors(mixed, 0, STYLE_NECK).has(0xc53939), where + ": sem o boné do Red");
+      // de frente, o rosto (os olhos e a boca) é o do Red
+      if (facing === "down") {
+        const eye = 21 + (step ? 1 : 0);
+        for (let y = eye; y < eye + 2; y++) assert.deepEqual(mixed.data.subarray((y * 16 + 4) * 4, (y * 16 + 12) * 4), red.data.subarray((y * 16 + 4) * 4, (y * 16 + 12) * 4), where + ": o rosto do Red na linha " + y);
+      }
     }
+  // a cor do chapéu não pinta o cabelo: com o cabelo da Lass e sem chapéu, trocar a cor do chapéu não muda nada
+  const lass = style("Lass");
+  const bare = (await sprite(world, "OBJ_EVENT_GFX_RED_NORMAL@" + code({ head: lass, cap: hatOf("Nenhum") }), "down"))!;
+  assert.deepEqual((await sprite(world, "OBJ_EVENT_GFX_RED_NORMAL@" + code({ head: lass, cap: hatOf("Nenhum"), hat: 6 }), "down"))!.data, bare.data);
+  // com o boné do Youngster, a cor do chapéu pinta o boné e o cabelo continua com as cores da Lass
+  const capped = (await sprite(world, "OBJ_EVENT_GFX_RED_NORMAL@" + code({ head: lass, cap: hatOf("Youngster"), hat: 6 }), "down"))!;
+  assert.ok(colors(capped, 0, 20).has(0x3973de), "o boné azul");
+  assert.ok(colors(capped, 0, STYLE_NECK).has(0x836200) || colors(capped, 0, STYLE_NECK).has(0xd5ac20), "o cabelo da Lass");
+  // a cor do cabelo pinta o cabelo e não o boné
+  const dyed = (await sprite(world, "OBJ_EVENT_GFX_RED_NORMAL@" + code({ head: lass, cap: hatOf("Youngster"), hair: 3 }), "down"))!;
+  assert.ok(colors(dyed, 0, 18).has(0xffde4a), "o boné amarelo do Youngster continua");
+  assert.notDeepEqual(dyed.data, (await sprite(world, "OBJ_EVENT_GFX_RED_NORMAL@" + code({ head: lass, cap: hatOf("Youngster") }), "down"))!.data);
+  // tudo original: o sprite do jogo
+  assert.deepEqual((await sprite(world, "OBJ_EVENT_GFX_RED_NORMAL@" + code({}), "down"))!.data, (await sprite(world, "OBJ_EVENT_GFX_RED_NORMAL", "down"))!.data);
   // a roupa do Hiker com a jaqueta azul: só a roupa muda de cor
+  const hiker = style("Hiker");
   const plainBody = (await sprite(world, "OBJ_EVENT_GFX_RED_NORMAL@" + code({ body: hiker }), "down"))!;
   const blueBody = (await sprite(world, "OBJ_EVENT_GFX_RED_NORMAL@" + code({ body: hiker, top: 6 }), "down"))!;
   assert.notDeepEqual(plainBody.data.subarray(STYLE_NECK * 64), blueBody.data.subarray(STYLE_NECK * 64));
   assert.deepEqual(plainBody.data.subarray(0, STYLE_NECK * 64), blueBody.data.subarray(0, STYLE_NECK * 64));
   // de Bicycle e surfando o boneco é outro: fica só com as cores
   const bike = (await sprite(world, "OBJ_EVENT_GFX_RED_BIKE", "down"))!;
-  assert.deepEqual((await sprite(world, "OBJ_EVENT_GFX_RED_BIKE@" + code({ head: bug }), "down"))!.data, bike.data);
-  // todo estilo é um boneco de 9 quadros do mesmo tamanho
-  for (const style of LOOK_STYLES.slice(1)) {
-    const info = world.graphics[style.gfx!];
-    assert.ok(info && info.width === 16 && info.height === 32 && info.frames >= 9, style.name);
+  assert.deepEqual((await sprite(world, "OBJ_EVENT_GFX_RED_BIKE@" + code({ head: style("Bug Catcher"), cap: hatOf("Chef") }), "down"))!.data, bike.data);
+  // todo estilo é um boneco de 9 quadros com cabelo (ou chapéu, que vira o cabelo de baixo) em cada quadro, e todo chapéu tem chapéu em cada quadro
+  for (const entry of LOOK_STYLES.slice(1)) {
+    const info = world.graphics[entry.gfx!];
+    assert.ok(info && info.width === 16 && info.height === 32 && info.frames >= 9, entry.name);
+    const mask = styleMask(entry.gfx!)!;
+    assert.ok(mask, entry.name);
+    for (let frame = 0; frame < 9; frame++) assert.ok(mask.rows.some((line) => /[AH]/.test(line.slice(frame * 16, frame * 16 + 16))), entry.name + " quadro " + frame);
   }
-  assert.ok(LOOK_STYLES.length <= 36, "cabe num caractere do código");
+  for (const entry of LOOK_HATS.slice(2)) {
+    const mask = styleMask(entry.gfx!)!;
+    for (let frame = 0; frame < 9; frame++) assert.ok(mask.rows.some((line) => line.slice(frame * 16, frame * 16 + 16).includes("H")), entry.name + " quadro " + frame);
+  }
 });
 
 const SHEET_FILES: Record<LookSheet, [string, number, number, number]> = {

@@ -7,7 +7,7 @@ import { paths } from "../../shared/paths.js";
  * paleta de 3 tons no estilo do GBA, e a cabeça e a roupa podem vir de outro personagem do jogo (como os cosméticos do
  * PokeMMO). 0 é o original. O código tem um caractere (base 36) por parte.
  */
-export const LOOK_PARTS = ["hat", "hair", "top", "bottom", "skin", "bag", "shoes", "head", "body"] as const;
+export const LOOK_PARTS = ["hat", "hair", "top", "bottom", "skin", "bag", "shoes", "head", "body", "cap"] as const;
 export type LookPart = (typeof LOOK_PARTS)[number];
 export type Look = Record<LookPart, number>;
 
@@ -60,8 +60,9 @@ const SKIN: Swatch[] = [
 ];
 
 /**
- * Os estilos de cabeça e de roupa: personagens do FireRed com o mesmo boneco de 9 quadros do jogador (16×32, parado e
- * os dois passos de cada lado). A cabeça vem das linhas de cima do boneco deles e a roupa, do resto.
+ * Os estilos de cabelo e de roupa: personagens do FireRed com o mesmo boneco de 9 quadros do jogador (16×32, parado e
+ * os dois passos de cada lado). Do cabelo vem só o cabelo (o rosto continua o do jogador, e quem usava chapéu fica sem
+ * ele; ver lookStyles.ts) e a roupa vem das linhas de baixo do boneco.
  */
 export const LOOK_STYLES: { name: string; gfx: string | null }[] = [
   { name: "Original", gfx: null },
@@ -101,20 +102,69 @@ export const LOOK_STYLES: { name: string; gfx: string | null }[] = [
       ["Chef", "CHEF"],
       ["Capitão", "CAPTAIN"],
       ["Policial", "POLICEMAN"],
+      ["Velho", "OLD_MAN_1"],
+    ] as const
+  ).map(([name, gfx]) => ({ name, gfx: "OBJ_EVENT_GFX_" + gfx })),
+];
+
+/** Os chapéus: o do próprio jogador (Original), nenhum, e os dos personagens que usam um. */
+export const LOOK_HATS: { name: string; gfx: string | null }[] = [
+  { name: "Original", gfx: null },
+  { name: "Nenhum", gfx: null },
+  ...(
+    [
+      ["Boné do Red", "RED_NORMAL"],
+      ["Chapéu da Leaf", "GREEN_NORMAL"],
+      ["Youngster", "YOUNGSTER"],
+      ["Bug Catcher", "BUG_CATCHER"],
+      ["Camper", "CAMPER"],
+      ["Picnicker", "PICNICKER"],
+      ["Hiker", "HIKER"],
+      ["Sailor", "SAILOR"],
+      ["Gentleman", "GENTLEMAN"],
+      ["Fisherman", "FISHER"],
+      ["Swimmer", "SWIMMER_M_LAND"],
+      ["Team Rocket ♂", "ROCKET_M"],
+      ["Team Rocket ♀", "ROCKET_F"],
+      ["Chef", "CHEF"],
+      ["Capitão", "CAPTAIN"],
+      ["Policial", "POLICEMAN"],
     ] as const
   ).map(([name, gfx]) => ({ name, gfx: "OBJ_EVENT_GFX_" + gfx })),
 ];
 
 const STYLES: Swatch[] = LOOK_STYLES.map((style) => ({ name: style.name, ramp: null }));
 
-export const SWATCHES: Record<LookPart, Swatch[]> = { hat: COLORS, hair: HAIR, top: COLORS, bottom: COLORS, skin: SKIN, bag: COLORS, shoes: COLORS, head: STYLES, body: STYLES };
+export const SWATCHES: Record<LookPart, Swatch[]> = {
+  hat: COLORS,
+  hair: HAIR,
+  top: COLORS,
+  bottom: COLORS,
+  skin: SKIN,
+  bag: COLORS,
+  shoes: COLORS,
+  head: STYLES,
+  body: STYLES,
+  cap: LOOK_HATS.map((hat) => ({ name: hat.name, ramp: null })),
+};
 
 /** O nome de cada parte (o chapéu da Leaf é chapéu, o do Red é boné). */
 export function partLabel(part: LookPart, female: boolean): string {
-  return { hat: female ? "Chapéu" : "Boné", hair: "Cabelo", top: female ? "Blusa" : "Jaqueta", bottom: female ? "Saia" : "Calça", skin: "Pele", bag: female ? "Bolsa" : "Mochila", shoes: "Sapatos", head: "Cabeça", body: "Roupa" }[part];
+  return {
+    hat: female ? "Cor do chapéu" : "Cor do boné",
+    hair: "Cor do cabelo",
+    top: female ? "Blusa" : "Jaqueta",
+    bottom: female ? "Saia" : "Calça",
+    skin: "Pele",
+    bag: female ? "Bolsa" : "Mochila",
+    shoes: "Sapatos",
+    head: "Cabelo",
+    body: "Roupa",
+    cap: "Chapéu",
+  }[part];
 }
 
-export const DEFAULT_LOOK: Look = { hat: 0, hair: 0, top: 0, bottom: 0, skin: 0, bag: 0, shoes: 0, head: 0, body: 0 };
+export const DEFAULT_LOOK: Look = { hat: 0, hair: 0, top: 0, bottom: 0, skin: 0, bag: 0, shoes: 0, head: 0, body: 0, cap: 0 };
 
 /** A linha do boneco do mapa onde a cabeça acaba e a roupa começa, e onde começam as pernas. */
 export const STYLE_NECK = 22;
@@ -191,9 +241,9 @@ export function encodeLook(look: Look): string {
   return LOOK_PARTS.map((part) => look[part].toString(36)).join("");
 }
 
-/** O código do visual (9 caracteres; os de 6 e 7, de antes dos sapatos e dos estilos, continuam valendo), ou undefined se não vale. */
+/** O código do visual (10 caracteres; os de 6, 7 e 9, de antes dos sapatos, dos estilos e do chapéu, continuam valendo), ou undefined se não vale. */
 export function decodeLook(code: unknown): Look | undefined {
-  if (typeof code !== "string" || ![6, 7, LOOK_PARTS.length].includes(code.length) || !/^[0-9a-z]+$/.test(code)) return undefined;
+  if (typeof code !== "string" || ![6, 7, 9, LOOK_PARTS.length].includes(code.length) || !/^[0-9a-z]+$/.test(code)) return undefined;
   const look = { ...DEFAULT_LOOK };
   for (const [index, part] of LOOK_PARTS.entries()) {
     const value = parseInt(code[index] ?? "0", 36);
