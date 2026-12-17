@@ -63,7 +63,8 @@ export interface StyleSource {
   sheet: RgbaImage;
 }
 
-type Pixel = { x: number; y: number; color: number };
+/** keep: um enfeite no cabelo (K em estilos.txt), que fica na cor dele quando o cabelo muda de cor */
+type Pixel = { x: number; y: number; color: number; keep?: boolean };
 
 function letterAt(mask: StyleMask, index: number, x: number, y: number): string {
   return mask.rows[y - MASK_TOP]?.[index * 16 + x] ?? ".";
@@ -71,7 +72,7 @@ function letterAt(mask: StyleMask, index: number, x: number, y: number): string 
 
 function pixels(source: StyleSource, index: number, letter: "A" | "H", fromOwn?: RgbaImage): Pixel[] {
   // P: pele por cima de algo que não é cabelo (os óculos do Super Nerd viram testa)
-  const letters = letter === "A" ? ["A", "P"] : [letter];
+  const letters = letter === "A" ? ["A", "P", "K"] : [letter];
   const mask = styleMask(source.gfx);
   if (!mask) return [];
   const image = fromOwn ?? source.sheet;
@@ -84,7 +85,7 @@ function pixels(source: StyleSource, index: number, letter: "A" | "H", fromOwn?:
       if (!letters.includes(found)) continue;
       const i = (y * image.width + ox + x) * 4;
       if (!image.data[i + 3]) continue;
-      out.push({ x, y: y + dy, color: found === "P" ? 0xffd5b4 : (image.data[i]! << 16) | (image.data[i + 1]! << 8) | image.data[i + 2]! });
+      out.push({ x, y: y + dy, color: found === "P" ? 0xffd5b4 : (image.data[i]! << 16) | (image.data[i + 1]! << 8) | image.data[i + 2]!, ...(found === "K" && { keep: true }) });
     }
   return out;
 }
@@ -99,8 +100,9 @@ function tonesOf(colors: Iterable<number>): Map<number, 0 | 1 | 2> {
 
 /** Troca as cores (fora o contorno e a pele) pelos 3 tons de ramp. */
 function recolor(layer: Pixel[], ramp: readonly number[] | null, skin: readonly number[]): Pixel[] {
-  const tones = tonesOf(layer.filter((pixel) => !OUTLINE.has(pixel.color) && !SKIN.has(pixel.color)).map((pixel) => pixel.color));
+  const tones = tonesOf(layer.filter((pixel) => !pixel.keep && !OUTLINE.has(pixel.color) && !SKIN.has(pixel.color)).map((pixel) => pixel.color));
   return layer.map((pixel) => {
+    if (pixel.keep) return pixel;
     const skinTone = SKIN.get(pixel.color);
     if (skinTone !== undefined) return { ...pixel, color: skin[skinTone]! };
     const tone = tones.get(pixel.color);
@@ -110,7 +112,7 @@ function recolor(layer: Pixel[], ramp: readonly number[] | null, skin: readonly 
 
 /** As cores de cabelo de uma camada, do claro ao escuro (para pintar o alto da cabeça de quem tinha chapéu). */
 function hairRamp(layer: Pixel[]): number[] | null {
-  const tones = tonesOf(layer.filter((pixel) => !OUTLINE.has(pixel.color) && !SKIN.has(pixel.color)).map((pixel) => pixel.color));
+  const tones = tonesOf(layer.filter((pixel) => !pixel.keep && !OUTLINE.has(pixel.color) && !SKIN.has(pixel.color)).map((pixel) => pixel.color));
   if (!tones.size) return null;
   const ramp: number[] = [];
   for (const [color, tone] of tones) if (ramp[tone] === undefined) ramp[tone] = color;
@@ -118,6 +120,42 @@ function hairRamp(layer: Pixel[]): number[] | null {
   ramp[1] ??= ramp[0]!;
   ramp[2] ??= ramp[1]!;
   return ramp;
+}
+
+/**
+ * As cores de cada chapéu que a cor escolhida pinta (o tecido); o resto (a frente branca do boné do Red, a fita do
+ * Gentleman, o distintivo do Policial, a faixa do chapéu de palha) fica na cor do jogo, como no boné do próprio jogador.
+ */
+const HAT_MAIN: Record<string, number[]> = {
+  RED_NORMAL: [0xff6a4a, 0xc53939, 0x6a2929],
+  GREEN_NORMAL: [0xeeeeff, 0xb4b4d5],
+  YOUNGSTER: [0xffde4a, 0xd5ac20, 0x836200],
+  BUG_CATCHER: [0xffd5b4, 0xf6bd94, 0xde9473, 0xa48320, 0x525220],
+  CAMPER: [0x83cd31, 0x398b00, 0x204110],
+  PICNICKER: [0x83cd31, 0x398b00, 0x204110],
+  HIKER: [0xcdac62, 0x7b7341, 0x393918],
+  SAILOR: [0xffffff, 0xc5c5d5, 0x8b8b94],
+  GENTLEMAN: [0xcdac62, 0x7b7341, 0x393918],
+  FISHER: [0xe66a4a, 0x943929, 0x521000],
+  SWIMMER_M_LAND: [0xffffff, 0xc5c5d5, 0x8b8b94],
+  ROCKET_M: [0x8b8b94, 0x4a4a5a, 0x393918],
+  ROCKET_F: [0x8b8b94, 0x4a4a5a, 0x393918],
+  CHEF: [0xffffff, 0xc5c5d5, 0x8b8b94],
+  CAPTAIN: [0xffffff, 0xc5c5d5, 0x8b8b94],
+  POLICEMAN: [0x6a52bd, 0x413962],
+};
+
+/** Pinta um chapéu: o tecido com os 3 tons escolhidos, a pele embaixo da aba com a pele do jogador e o resto como está. */
+function paintHat(layer: Pixel[], gfx: string, ramp: readonly number[] | null, skin: readonly number[]): Pixel[] {
+  const main = HAT_MAIN[gfx.replace("OBJ_EVENT_GFX_", "")];
+  if (!main) return recolor(layer, ramp, skin);
+  const tones = tonesOf(main);
+  return layer.map((pixel) => {
+    const tone = tones.get(pixel.color);
+    if (tone !== undefined) return ramp ? { ...pixel, color: ramp[tone]! } : pixel;
+    const skinTone = SKIN.get(pixel.color);
+    return skinTone !== undefined ? { ...pixel, color: skin[skinTone]! } : pixel;
+  });
 }
 
 const BODY_PARTS: Record<string, "top" | "bottom" | "shoes" | "skin" | "bag" | "cape"> = { T: "top", X: "cape", J: "cape", B: "bottom", F: "shoes", S: "skin", G: "bag" };
@@ -275,7 +313,7 @@ export function dressHead(
   for (const pixel of edge) put({ ...pixel, color: 0 });
 
   // o chapéu por cima; o cabelo que passava acima dele, na mesma coluna, some
-  const hatLayer = hat === null ? [] : hat ? recolor(pixels(hat, index, "H"), SWATCHES.hat[look.hat]?.ramp ?? null, skinRamp) : ownHat;
+  const hatLayer = hat === null ? [] : hat ? paintHat(pixels(hat, index, "H"), hat.gfx, SWATCHES.hat[look.hat]?.ramp ?? null, skinRamp) : ownHat;
   const hatTop = new Map<number, number>();
   for (const pixel of hatLayer) hatTop.set(pixel.x, Math.min(hatTop.get(pixel.x) ?? 99, pixel.y));
   for (const key of drawn) {

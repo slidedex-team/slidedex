@@ -91,6 +91,11 @@ test("Visual: cabelo e chapéu de outro personagem por cima do rosto do jogador,
   const capped = (await sprite(world, "OBJ_EVENT_GFX_RED_NORMAL@" + code({ head: lass, cap: hatOf("Youngster"), hat: 6 }), "down"))!;
   assert.ok(colors(capped, 0, 20).has(0x3973de), "o boné azul");
   assert.ok(colors(capped, 0, STYLE_NECK).has(0x836200) || colors(capped, 0, STYLE_NECK).has(0xd5ac20), "o cabelo da Lass");
+  // os enfeites não mudam com a cor: a faixa branca do Black Belt e a frente branca do boné do Red
+  const belt = (await sprite(world, "OBJ_EVENT_GFX_RED_NORMAL@" + code({ head: style("Black Belt"), cap: hatOf("Nenhum"), hair: 7 }), "down"))!;
+  assert.ok(colors(belt, 0, STYLE_NECK).has(0xffffff), "a faixa do Black Belt continua branca");
+  const redCap = (await sprite(world, "OBJ_EVENT_GFX_RED_NORMAL@" + code({ cap: hatOf("Boné do Red"), hat: 6 }), "down"))!;
+  assert.ok(colors(redCap, 0, STYLE_NECK).has(0xeeeeff) && !colors(redCap, 0, STYLE_NECK).has(0xc53939), "o boné do Red azul com a frente branca");
   // a cor do cabelo pinta o cabelo e não o boné
   const dyed = (await sprite(world, "OBJ_EVENT_GFX_RED_NORMAL@" + code({ head: lass, cap: hatOf("Youngster"), hair: 3 }), "down"))!;
   assert.ok(colors(dyed, 0, 18).has(0xffde4a), "o boné amarelo do Youngster continua");
