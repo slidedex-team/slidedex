@@ -856,23 +856,10 @@ function choiceWindow(pause: ChoicePause, cursor: number | undefined): Multichoi
   return { x: pause.x ?? 0, y: pause.y ?? 0, options: pause.options, cursor: at, ...(pause.columns ? { columns: pause.columns } : {}) };
 }
 
-/** ▲ ▼ movem o cursor (dando a volta, como Menu_ProcessInput) e o botão escolhe a opção marcada; o select escolhe direto. */
+/** As respostas do multichoice: até 5 viram um botão cada (responde num clique); mais que isso, um select que responde direto. */
 function choiceRows(userId: string, menu: MultichoiceWindow) {
-  const count = menu.options.length;
-  const at = menu.cursor;
-  return [
-    row(
-      button(userId, "▲", ["chc", (at + count - 1) % count, "u"]),
-      button(userId, "▼", ["chc", (at + 1) % count, "d"]),
-      button(userId, menu.options[at]!.slice(0, 80), ["ans", at], ButtonStyle.Primary, "✅"),
-    ),
-    row(
-      new StringSelectMenuBuilder()
-        .setCustomId(customId(PREFIX, userId, "choice"))
-        .setPlaceholder("Escolha…")
-        .addOptions(menu.options.map((label, index) => ({ label: label.slice(0, 100), value: String(index), default: index === at }))),
-    ),
-  ];
+  if (menu.options.length <= 5) return [row(...menu.options.map((label, index) => button(userId, label.slice(0, 80), ["ans", index], index === menu.cursor ? ButtonStyle.Primary : ButtonStyle.Secondary)))];
+  return [row(selectMenu(customId(PREFIX, userId, "choice"), "Escolha…", menu.options.map((label, index) => ({ label, value: String(index) }))))];
 }
 
 export interface PcView {
@@ -992,7 +979,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
         const limits = MINIGAME_LIMITS[pause.game];
         card.addTextDisplayComponents(text("📡 **" + MINIGAME_TITLES[pause.game] + "** é de " + limits.min + " a " + limits.max + " treinadores. Escolha quem você vai chamar: a sala abre no canal e cada um entra por lá."));
         card.addActionRowComponents(row(new UserSelectMenuBuilder().setCustomId(customId(PREFIX, userId, "mgsel")).setPlaceholder("Chamar treinadores…").setMinValues(limits.min - 1).setMaxValues(limits.max - 1)));
-        card.addActionRowComponents(row(button(userId, "Cancelar", ["linkcancel"], ButtonStyle.Danger)));
+        card.addActionRowComponents(row(button(userId, "Não chamar ninguém", ["linkcancel"], ButtonStyle.Danger)));
         break;
       }
       case "easychat": {
@@ -1007,7 +994,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
         const step = linkStep(pause);
         card.addTextDisplayComponents(text(step.prompt));
         card.addActionRowComponents(row(new UserSelectMenuBuilder().setCustomId(customId(PREFIX, userId, "link")).setPlaceholder(step.placeholder).setMinValues(step.count).setMaxValues(step.count)));
-        card.addActionRowComponents(row(button(userId, "Cancelar", ["linkcancel"], ButtonStyle.Danger)));
+        card.addActionRowComponents(row(button(userId, "Não conectar", ["linkcancel"], ButtonStyle.Danger)));
         break;
       }
       case "pc":
@@ -1045,7 +1032,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
     const places = flyDestinations(session.host);
     card.addTextDisplayComponents(text("🕊️ Voar para onde?"));
     card.addActionRowComponents(row(new StringSelectMenuBuilder().setCustomId(customId(PREFIX, userId, "fly")).setPlaceholder("Escolha a cidade").addOptions(places.slice(0, 25).map((place) => ({ label: place.label, value: place.id })))));
-    card.addActionRowComponents(row(button(userId, "Cancelar", ["stay"])));
+    card.addActionRowComponents(row(button(userId, "Não voar", ["stay"])));
     return v2(card, files);
   }
   // a seta parou na frente da passagem: entrar ou ficar (as setas e o menu continuam valendo embaixo)
@@ -2127,48 +2114,47 @@ async function pcScreenImage(session: Session, view: PcView) {
 async function storageControls(session: Session, card: ContainerBuilder, view: PcView = {}): Promise<void> {
   const { container, userId } = session;
   const pc = await pcState(session, view);
-  const label = (owned: OwnedMon) => pokemonName(container, owned.data) + " Nv. " + owned.data.level;
   const mention = (owned: OwnedMon) => (container.emojis.pokemon(owned.data.species) + " **" + pokemonName(container, owned.data) + "**").trim();
-  const option = (owned: OwnedMon) => {
-    const emoji = componentEmoji(container.emojis.pokemon(owned.data.species));
-    return { label: label(owned).slice(0, 100), value: String(owned.id), ...(emoji ? { emoji } : {}) };
-  };
+  const option = (owned: OwnedMon): PickOption => ({ label: pokemonName(container, owned.data) + " Nv. " + owned.data.level, value: String(owned.id), emoji: componentEmoji(container.emojis.pokemon(owned.data.species)) });
   card.addTextDisplayComponents(text("**Sistema de armazenamento de Pokémon** · equipe " + pc.party.length + "/6, " + pc.boxed.length + " no PC."));
+  // onde olhar (a equipe ou uma caixa) e o Pokémon nos selects; escolher só mostra, e o botão leva ou guarda
+  const where = pc.showParty ? "p" : String(pc.box);
+  card.addActionRowComponents(
+    row(
+      selectMenu(
+        customId(PREFIX, userId, "pcwhere"),
+        "Equipe ou caixa",
+        [
+          { label: "Equipe (" + pc.party.length + "/6)", value: "p", emoji: componentEmoji("👥") },
+          ...Array.from({ length: Math.min(24, pc.boxes) }, (_, box) => ({ label: PC_TEXT.box(box + 1) + " (" + pc.boxed.slice(box * PC_BOX_SIZE, (box + 1) * PC_BOX_SIZE).length + ")", value: String(box), emoji: componentEmoji("🗃️") })),
+        ],
+        where,
+      ),
+    ),
+  );
+  const list = pc.showParty ? pc.party : pc.inBox;
+  const at = pc.picked ? list.findIndex((owned) => owned.id === pc.picked!.id) : -1;
+  let pages: ButtonBuilder[] = [];
+  if (list.length) {
+    const picked = pagedSelect(customId(PREFIX, userId, "pcsel", pc.showParty ? "p" : pc.box), pc.showParty ? "Escolher um Pokémon da equipe" : "Escolher um Pokémon da " + PC_TEXT.box(pc.box + 1), list.map(option), at >= 0 ? at : (view.page ?? 0));
+    card.addActionRowComponents(row(picked.menu));
+    if (!pc.showParty) pages = pageButtons(picked, (start, label) => customId(PREFIX, userId, "pcboxpg", pc.box, start, label));
+  } else card.addTextDisplayComponents(text("-# A " + PC_TEXT.box(pc.box + 1) + " está vazia."));
+  const actions: ButtonBuilder[] = [];
   if (pc.picked) {
     const inParty = pc.party.some((owned) => owned.id === pc.picked!.id);
     if (inParty) {
       card.addTextDisplayComponents(text(mention(pc.picked) + " está na equipe." + (pc.party.length <= 1 ? " Você não pode ficar sem nenhum Pokémon na equipe." : "")));
-      card.addActionRowComponents(row(button(userId, "Guardar no PC", ["dep", pc.picked.id], ButtonStyle.Primary, "📥").setDisabled(pc.party.length <= 1), button(userId, "Voltar", ["pcparty"])));
+      actions.push(button(userId, "Guardar no PC", ["dep", pc.picked.id], ButtonStyle.Primary, "📥").setDisabled(pc.party.length <= 1));
     } else {
       card.addTextDisplayComponents(text(mention(pc.picked) + " está na " + PC_TEXT.box(pc.box + 1) + "." + (pc.party.length >= 6 ? " Sua equipe já tem 6 Pokémon." : "")));
-      card.addActionRowComponents(row(button(userId, "Levar para a equipe", ["wd", pc.picked.id], ButtonStyle.Primary, "📤").setDisabled(pc.party.length >= 6), button(userId, "Voltar", ["pcbox", pc.box, "v"])));
+      actions.push(button(userId, "Levar para a equipe", ["wd", pc.picked.id], ButtonStyle.Primary, "📤").setDisabled(pc.party.length >= 6));
     }
-    return;
   }
-  if (pc.showParty) {
-    card.addActionRowComponents(row(new StringSelectMenuBuilder().setCustomId(customId(PREFIX, userId, "pcsel", "p")).setPlaceholder("Escolher um Pokémon da equipe").addOptions(pc.party.map(option))));
-    card.addActionRowComponents(row(button(userId, "Ver as caixas", ["pcbox", pc.box, "v"], ButtonStyle.Secondary, "🗃️"), button(userId, "Voltar", ["pcgo", "bill"])));
-    return;
-  }
-  for (let start = 0; start < pc.inBox.length; start += 25) {
-    const chunk = pc.inBox.slice(start, start + 25);
-    const rows = start ? " (6ª fileira)" : pc.inBox.length > 25 ? " (fileiras 1 a 5)" : "";
-    card.addActionRowComponents(row(new StringSelectMenuBuilder().setCustomId(customId(PREFIX, userId, "pcsel", start)).setPlaceholder(("Escolher um Pokémon da " + PC_TEXT.box(pc.box + 1) + rows).slice(0, 150)).addOptions(chunk.map(option))));
-  }
-  if (!pc.inBox.length) card.addTextDisplayComponents(text("-# A " + PC_TEXT.box(pc.box + 1) + " está vazia."));
-  const previous = (pc.box + pc.boxes - 1) % pc.boxes;
-  const next = (pc.box + 1) % pc.boxes;
-  card.addActionRowComponents(
-    row(
-      button(userId, "◀", ["pcbox", previous, "l"]).setDisabled(pc.boxes < 2),
-      button(userId, PC_TEXT.box(pc.box + 1) + " de " + pc.boxes, ["pcbox", pc.box, "n"]).setDisabled(true),
-      button(userId, "▶", ["pcbox", next, "r"]).setDisabled(pc.boxes < 2),
-      button(userId, "Equipe", ["pcparty"], ButtonStyle.Secondary, "👥"),
-      // o FECHAR (CLOSE BOX) do alto da tela
-      button(userId, "Fechar", ["pcgo", "bill"]),
-    ),
-  );
+  // o FECHAR (CLOSE BOX) volta para o menu do PC do Bill
+  card.addActionRowComponents(row(...actions, ...pages, button(userId, "Menu do PC", ["pcgo", "bill"], ButtonStyle.Secondary, "💻")));
 }
+
 
 /** Tutor de golpes: quem aprende e, com 4 golpes, qual esquecer (como no menu de equipe do jogo). */
 async function tutorControls(session: Session, card: ContainerBuilder, move: string, pokemonId: number | undefined, cursor: number): Promise<void> {
@@ -2182,39 +2168,31 @@ async function tutorControls(session: Session, card: ContainerBuilder, move: str
     card.addActionRowComponents(
       row(...chosen.data.moves.map((slot, index) => button(userId, (container.gameData.move(slot.move)?.displayName ?? slot.move).slice(0, 80), ["tutf", index]).setDisabled(isHmMove(slot.move)))),
     );
-    card.addActionRowComponents(row(button(userId, "Cancelar", ["tutf", -1])));
+    card.addActionRowComponents(row(button(userId, "Não esquecer nenhum", ["tutf", -1])));
     return;
   }
   const labels = { ok: "Pode aprender", cannot: "Não pode aprender", knows: "Já conhece" } as const;
   const at = party.length ? ((cursor % party.length) + party.length) % party.length : 0;
   const selected = party[at];
   card.addTextDisplayComponents(text("Ensinar **" + moveLabel + "** a qual Pokémon?"));
-  // como a tela de equipe do jogo: ▲▼ movem o cursor (dando a volta), OK ensina e o CANCELAR desiste
+  // o Pokémon no select (só marca, com APTO/NÃO APTO na descrição) e o Ensinar no botão
   card.addActionRowComponents(
     row(
-      button(userId, "▲", ["pcur", at - 1]).setDisabled(party.length < 2),
-      button(userId, "▼", ["pcur", at + 1]).setDisabled(party.length < 2),
-      withEmoji(button(userId, ("Ensinar a " + (selected ? name(selected) : "")).slice(0, 80), ["tutsel", selected?.id ?? -1], ButtonStyle.Primary), selected ? container.emojis.pokemon(selected.data.species) : "").setDisabled(!selected || tutorCheck(container, selected, move) !== "ok"),
-      button(userId, "Cancelar", ["tutno"]),
+      selectMenu(
+        customId(PREFIX, userId, "pcur"),
+        "Escolha quem vai aprender",
+        party.map((owned, index) => {
+          const check = tutorCheck(container, owned, move);
+          return { label: name(owned) + " Nv. " + owned.data.level, value: String(index), description: labels[check] + (check === "ok" && needsForget(owned) ? " (vai esquecer um golpe)" : ""), emoji: componentEmoji(container.emojis.pokemon(owned.data.species)) };
+        }),
+        String(at),
+      ),
     ),
   );
   card.addActionRowComponents(
     row(
-      new StringSelectMenuBuilder()
-        .setCustomId(customId(PREFIX, userId, "tutsel"))
-        .setPlaceholder("Escolha quem vai aprender")
-        .addOptions(
-          party.map((owned) => {
-            const check = tutorCheck(container, owned, move);
-            const emoji = componentEmoji(container.emojis.pokemon(owned.data.species));
-            return {
-              label: (name(owned) + " Nv. " + owned.data.level).slice(0, 100),
-              value: String(owned.id),
-              description: labels[check] + (check === "ok" && needsForget(owned) ? " (vai esquecer um golpe)" : ""),
-              ...(emoji ? { emoji } : {}),
-            };
-          }),
-        ),
+      withEmoji(button(userId, ("Ensinar a " + (selected ? name(selected) : "")).slice(0, 80), ["tutsel", selected?.id ?? -1], ButtonStyle.Primary), selected ? container.emojis.pokemon(selected.data.species) : "").setDisabled(!selected || tutorCheck(container, selected, move) !== "ok"),
+      button(userId, "Não ensinar", ["tutno"]),
     ),
   );
 }
@@ -2246,7 +2224,7 @@ async function halfPartyControls(session: Session, card: ContainerBuilder): Prom
       ),
     );
   }
-  card.addActionRowComponents(row(button(userId, "Cancelar", ["half", "no"])));
+  card.addActionRowComponents(row(button(userId, "Desistir", ["half", "no"])));
 }
 
 /** ChooseSendDaycareMon: a tela da equipe para escolher quem fica na Day-Care. */
@@ -2255,33 +2233,30 @@ async function partyPickControls(session: Session, card: ContainerBuilder, purpo
   const party = await container.game.party(userId);
   const at = party.length ? ((cursor % party.length) + party.length) % party.length : 0;
   card.addTextDisplayComponents(text(purpose === "daycare" ? "Qual Pokémon vai ficar na **Day-Care**?" : purpose === "relearn" ? "Qual Pokémon vai relembrar um golpe?" : "Escolha um Pokémon da equipe."));
+  // o Pokémon no select (só marca na tela do jogo) e a resposta nos botões: escolher este ou nenhum
   card.addActionRowComponents(
     row(
-      new StringSelectMenuBuilder()
-        .setCustomId(customId(PREFIX, userId, "pick"))
-        .setPlaceholder("Escolha um Pokémon da equipe")
-        .addOptions(
-          party.map((owned, index) => {
-            const emoji = componentEmoji(container.emojis.pokemon(owned.data.species));
-            return {
-              label: (pokemonName(container, owned.data) + " Nv. " + owned.data.level).slice(0, 100),
-              value: String(index),
-              default: index === at,
-              ...(owned.data.isEgg ? { description: purpose === "daycare" ? "Ovo: não pode ficar na Day-Care" : "Ovo" } : owned.data.hp === 0 ? { description: "Desmaiado" } : {}),
-              ...(emoji && !owned.data.isEgg ? { emoji } : {}),
-            };
-          }),
-        ),
+      selectMenu(
+        customId(PREFIX, userId, "pcur"),
+        "Escolha um Pokémon da equipe",
+        party.map((owned, index) => ({
+          label: pokemonName(container, owned.data) + " Nv. " + owned.data.level,
+          value: String(index),
+          description: owned.data.isEgg ? (purpose === "daycare" ? "Ovo: não pode ficar na Day-Care" : "Ovo") : owned.data.hp === 0 ? "Desmaiado" : undefined,
+          emoji: owned.data.isEgg ? undefined : componentEmoji(container.emojis.pokemon(owned.data.species)),
+        })),
+        String(at),
+      ),
     ),
   );
-  // o menu da equipe dá a volta (de cima para o último e do último para o primeiro)
+  const chosen = party[at];
+  const name = chosen ? pokemonName(container, chosen.data) : "";
+  const verb = purpose === "daycare" ? "Deixar " + name + " na Day-Care" : "Escolher " + name;
   card.addActionRowComponents(
     row(
-      button(userId, "▲", ["pcur", at - 1]).setDisabled(party.length < 2),
-      button(userId, "▼", ["pcur", at + 1]).setDisabled(party.length < 2),
       // ACTIONS_SUMMARY_ONLY: na Day-Care o ovo só abre o resumo
-      button(userId, "OK", ["pick", at], ButtonStyle.Primary, "🅰️").setDisabled(purpose === "daycare" && Boolean(party[at]?.data.isEgg)),
-      button(userId, "Cancelar", ["pick", PARTY_SIZE]),
+      withEmoji(button(userId, verb.slice(0, 80), ["pick", at], ButtonStyle.Primary), chosen && !chosen.data.isEgg ? container.emojis.pokemon(chosen.data.species) : "").setDisabled(!chosen || (purpose === "daycare" && Boolean(chosen.data.isEgg))),
+      button(userId, purpose === "daycare" ? "Não deixar nenhum" : "Nenhum", ["pick", PARTY_SIZE]),
     ),
   );
 }
@@ -2310,23 +2285,13 @@ async function relearnControls(session: Session, card: ContainerBuilder, pause: 
     };
     const current = container.gameData.move(moves[at]!);
     if (current) card.addTextDisplayComponents(text("-# " + (container.emojis.type(current.type, "") + " ").trimStart() + info(moves[at]!) + (current.flavorText["firered-leafgreen"] ? "\n-# " + current.flavorText["firered-leafgreen"].replace(/\s+/g, " ") : "")));
-    card.addActionRowComponents(
-      row(
-        new StringSelectMenuBuilder()
-          .setCustomId(customId(PREFIX, userId, "rlsel"))
-          .setPlaceholder("Escolha o golpe")
-          .addOptions(moves.slice(0, 25).map((move, index) => ({ label: label(move).slice(0, 100), value: String(index), description: info(move).slice(0, 100), default: index === at }))),
-      ),
-    );
+    // o golpe no select (só mostra o tipo, o poder e o texto) e o Ensinar no botão
+    const picked = pagedSelect(customId(PREFIX, userId, "rlcur"), "Escolha o golpe", moves.map((move, index) => ({ label: label(move), value: String(index), description: info(move) })), at);
+    card.addActionRowComponents(row(picked.menu));
+    card.addActionRowComponents(row(...pageButtons(picked, (start, text) => customId(PREFIX, userId, "rlcur", start, text)), button(userId, ("Ensinar " + label(moves[at]!)).slice(0, 80), ["rlsel", at], ButtonStyle.Primary), button(userId, "Não ensinar", ["rlno"])));
+    return;
   }
-  card.addActionRowComponents(
-    row(
-      button(userId, "▲", ["rlcur", at - 1]).setDisabled(at <= 0),
-      button(userId, "▼", ["rlcur", at + 1]).setDisabled(at >= moves.length - 1),
-      button(userId, "Ensinar", ["rlsel", at], ButtonStyle.Primary, "🅰️").setDisabled(!moves.length),
-      button(userId, "Cancelar", ["rlno"]),
-    ),
-  );
+  card.addActionRowComponents(row(button(userId, "Não ensinar", ["rlno"])));
 }
 
 /** Move Deleter: qual golpe esquecer (▲ ▼ e select), ou desistir (VAR_0x8005 = MAX_MON_MOVES). */
@@ -2336,24 +2301,10 @@ async function forgetMoveControls(session: Session, card: ContainerBuilder, poke
   const moves = owned?.data.moves ?? [];
   const at = Math.max(0, Math.min(moves.length - 1, cursor));
   card.addTextDisplayComponents(text("Qual golpe deve ser esquecido?"));
-  if (moves.length) {
-    card.addActionRowComponents(
-      row(
-        new StringSelectMenuBuilder()
-          .setCustomId(customId(PREFIX, userId, "fm"))
-          .setPlaceholder("Escolha o golpe")
-          .addOptions(moves.map((slot, index) => ({ label: (container.gameData.move(slot.move)?.displayName ?? slot.move).slice(0, 100), value: String(index), description: "PP " + slot.pp, default: index === at }))),
-      ),
-    );
-  }
-  card.addActionRowComponents(
-    row(
-      button(userId, "▲", ["fmc", at - 1]).setDisabled(at <= 0),
-      button(userId, "▼", ["fmc", at + 1]).setDisabled(at >= moves.length - 1),
-      button(userId, "Esquecer", ["fm", at], ButtonStyle.Danger, "🗑️").setDisabled(!moves.length),
-      button(userId, "Cancelar", ["fm", 4]),
-    ),
-  );
+  const name = (move: string) => container.gameData.move(move)?.displayName ?? move;
+  // o golpe no select (só marca) e o Esquecer no botão
+  if (moves.length) card.addActionRowComponents(row(selectMenu(customId(PREFIX, userId, "fmc"), "Escolha o golpe", moves.map((slot, index) => ({ label: name(slot.move), value: String(index), description: "PP " + slot.pp })), String(at))));
+  card.addActionRowComponents(row(...(moves[at] ? [button(userId, ("Esquecer " + name(moves[at]!.move)).slice(0, 80), ["fm", at], ButtonStyle.Danger, "🗑️")] : []), button(userId, "Não esquecer", ["fm", 4])));
 }
 
 export { formatText, shortLabel };

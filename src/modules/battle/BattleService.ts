@@ -30,6 +30,7 @@ import { leveledUp, rememberLevelUps } from "../evolution/afterBattle.js";
 import { scheduleSwap } from "../ui/stillSwaps.js";
 import { gifEnding, playbackStartDelay, renderTrainerIntroAnimation, renderTurnAnimation, type TurnAnimationInput } from "./turnAnimation.js";
 import { bagPicker, bagTextFallback, bagView, type Pocket } from "../trainers/presentBag.js";
+import { row as pickRow, selectMenu } from "../ui/picker.js";
 import { renderPartyScreen } from "../party-render/index.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
 import { battleLines, formatBattleLog, withTrainerEmojis, type TextContext } from "./battleText.js";
@@ -258,37 +259,33 @@ async function battlePartyCard(container: Container, userId: string, view: Battl
   const recent = log.filter((line) => plain(line) !== plain(title)).slice(-2);
   card.addSeparatorComponents(separator()).addTextDisplayComponents(text(...recent, `\n${title}`));
 
+  // o Pokémon no select (só marca na tela, com o HP e o status) e a ação no botão; sem ▲▼ nem Cancelar
   const selected = members[cursor];
-  const last = members.length - 1;
-  const nav = (label: string, next: number) => button(userId, label, ["pmenu", mode, next, item || "-", label]);
+  card.addActionRowComponents(
+    pickRow(
+      selectMenu(
+        customId("bt", userId, "pmenu", mode, "sel", item || "-"),
+        "Escolha um Pokémon",
+        members.map((member, index) => ({
+          label: `${member.name} · Nv. ${member.level} · ${member.hp}/${member.maxHp} HP`,
+          value: String(index),
+          description: member.active ? "Em campo" : member.fainted ? "Desmaiado" : member.status ? STATUS_LABELS[member.status] : undefined,
+          emoji: componentEmoji(container.emojis.pokemon(member.species)),
+        })),
+        String(cursor),
+      ),
+    ),
+  );
   const actionArgs = mode === "use" ? ["use", item, cursor] : [mode, cursor];
-  const actionLabel = mode === "use" ? "Usar" : mode === "send" ? "Enviar" : "Trocar";
+  const actionLabel = mode === "use" ? "Usar em" : mode === "send" ? "Enviar" : "Trocar por";
   const action = withEmoji(button(userId, `${actionLabel} ${selected?.name ?? ""}`.trim(), actionArgs, ButtonStyle.Primary, !selected || blocked(selected)), selected ? container.emojis.pokemon(selected.species) : "");
-  const controls = [nav("▲", cursor <= 0 ? last : cursor - 1), nav("▼", cursor >= last ? 0 : cursor + 1), action];
-  // o CANCELAR da tela (na troca obrigatória não tem como cancelar, como no jogo)
-  if (mode === "switch") controls.push(button(userId, "Cancelar", ["menu", "main"]));
+  const controls = [action];
+  // de volta ao menu da batalha (na troca obrigatória não tem volta, como no jogo) ou à mochila
+  if (mode === "switch" && !shift) controls.push(button(userId, "Voltar", ["menu", "main"]));
   if (shift) controls.push(button(userId, "Não trocar", ["noshift"], ButtonStyle.Danger));
-  if (mode === "use") controls.push(button(userId, "Cancelar", ["bag", "items", 0, "voltar"]));
+  if (mode === "use") controls.push(withEmoji(button(userId, "Mochila", ["bag", "items", 0, "voltar"]), "🎒"));
   card.addActionRowComponents(row(...controls));
   if (replay) card.addActionRowComponents(row(button(userId, "Rever o turno", ["replay"]).setEmoji("▶️")));
-  const choices = members.filter((member) => !blocked(member));
-  if (choices.length) {
-    card.addActionRowComponents(
-      new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
-        new StringSelectMenuBuilder()
-          .setCustomId(customId("bt", userId, "choose", mode, item || "-"))
-          .setPlaceholder("Escolha um Pokémon")
-          .addOptions(
-            choices.map((member) => ({
-              label: `${member.name} · Nv. ${member.level} · ${member.hp}/${member.maxHp} HP`.slice(0, 100),
-              value: String(member.partyIndex),
-              description: member.status ? STATUS_LABELS[member.status] : undefined,
-              emoji: componentEmoji(container.emojis.pokemon(member.species)),
-            })),
-          ),
-      ),
-    );
-  }
   return v2(card, image ? [image.file] : []);
 }
 

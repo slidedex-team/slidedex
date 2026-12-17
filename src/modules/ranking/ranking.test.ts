@@ -100,7 +100,7 @@ test("Ranking: o cartão mostra só quem é do servidor, abre na página de quem
   assert.match(json, /"emoji":\{"id":"1346988489400651858","name":"badge_1"\}/, "o emoji do bot no select (a Boulder Badge nas Insígnias)");
   assert.match(json, /2 treinadores neste ranking/, "o c não é do servidor (e nem pontua)");
   assert.match(json, /rk:a:pick/);
-  assert.match(json, /"label":"Insígnias ▶"/);
+  assert.doesNotMatch(json, /"label":"(▲|▼|Insígnias ▶)"/, "a categoria só no select, sem setas");
   assert.equal(card.files?.length, 1);
   const ids = [...json.matchAll(/"custom_id":"([^"]+)"/g)].map((match) => match[1]);
   assert.equal(new Set(ids).size, ids.length);

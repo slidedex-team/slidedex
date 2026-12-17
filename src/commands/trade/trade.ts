@@ -172,7 +172,7 @@ async function boardCard(container: Container, session: TradeSession, notice?: s
   rows.push(
     row(
       new ButtonBuilder().setCustomId(customId(PREFIX, session.id, "ok")).setLabel("Confirmar troca").setStyle(ButtonStyle.Success).setEmoji("🔁").setDisabled(!both),
-      new ButtonBuilder().setCustomId(customId(PREFIX, session.id, "cancel")).setLabel("Cancelar").setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder().setCustomId(customId(PREFIX, session.id, "cancel")).setLabel("Desistir da troca").setStyle(ButtonStyle.Secondary),
     ),
   );
   return v2([card, ...rows], files);

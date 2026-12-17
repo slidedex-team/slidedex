@@ -183,15 +183,10 @@ export async function pokedexCard(container: Container, userId: string, ownerNam
     screen = { mode: "menu", title: DEX_TEXT.title, controls: DEX_TEXT.controls.menu, items, cursor, seen, owned, labels: { seen: DEX_TEXT.seen, owned: DEX_TEXT.owned, kanto: DEX_TEXT.kanto, national: DEX_TEXT.national }, ...(national ? { national } : {}) };
     const open = openAction(container, flags, chosen.action);
     const options = items.flatMap((item, index) => (item.action && item.action.kind !== "close" && !item.locked && openAction(container, flags, item.action) ? [{ label: item.label, value: String(index), default: index === cursor }] : []));
-    if (options.length) rowsOf.push(row(select(userId, "menu", "Escolha um modo ou habitat", options)));
-    rowsOf.push(
-      row(
-        button(userId, "▲", { screen: "menu", cursor: menuStep(items, cursor, -1) }, ButtonStyle.Secondary, menuStep(items, cursor, -1) === cursor),
-        button(userId, "▼", { screen: "menu", cursor: menuStep(items, cursor, 1) }, ButtonStyle.Secondary, menuStep(items, cursor, 1) === cursor),
-        button(userId, chosen.action?.kind === "close" ? "Fechar" : "OK", chosen.action?.kind === "close" ? { screen: "closed" } : (open ?? ["noop"]), ButtonStyle.Primary, chosen.action?.kind !== "close" && !open, "🅰️"),
-        button(userId, "Fechar", { screen: "closed" }, ButtonStyle.Secondary, false, "✖️"),
-      ),
-    );
+    // o modo ou habitat no select abre direto (é só para ver); sem ▲▼, OK nem Fechar
+    void open;
+    void chosen;
+    if (options.length) rowsOf.push(row(select(userId, "menu", "Abrir uma lista ou um habitat", options.map(({ default: _, ...option }) => option))));
   } else if (view.screen === "list") {
     const rows = orderedRows(view.order, flags, species);
     const cursor = Math.max(0, Math.min(rows.length - 1, view.cursor));
@@ -216,17 +211,15 @@ export async function pokedexCard(container: Container, userId: string, ownerNam
       const label = (entry: DexRow) => (numeric ? String(entry.dex).padStart(3, "0") : (species(entry.dex)?.displayName ?? ""));
       rowsOf.push(row(select(userId, "page:" + DEX_ORDERS.indexOf(view.order), "Pular para…", pages.slice(0, 25).map((start) => ({ label: label(rows[start]!) + " a " + label(rows[Math.min(rows.length, start + step) - 1]!), value: String(start), default: cursor >= start && cursor < start + step })))));
     }
-    const current = rows[cursor];
+    // o Pokémon da página no select (abre a página dele), as páginas nos botões e o menu da Pokédex
+    const pageStart = top;
     rowsOf.push(
       row(
-        button(userId, "⏫", at(cursor - DEX_ROWS), ButtonStyle.Secondary, cursor === 0),
-        button(userId, "▲", at(cursor - 1), ButtonStyle.Secondary, cursor === 0),
-        button(userId, "▼", at(cursor + 1), ButtonStyle.Secondary, cursor >= rows.length - 1),
-        button(userId, "⏬", at(cursor + DEX_ROWS), ButtonStyle.Secondary, cursor >= rows.length - 1),
-        button(userId, "OK", current ? { screen: "entry", dex: current.dex, from: { screen: "list", order: view.order, cursor } } : ["noop"], ButtonStyle.Primary, !current?.seen, "🅰️"),
+        button(userId, "◀ Página anterior", at(pageStart - DEX_ROWS), ButtonStyle.Secondary, pageStart === 0),
+        button(userId, "Próxima página ▶", at(pageStart + DEX_ROWS), ButtonStyle.Secondary, pageStart + DEX_ROWS >= rows.length),
+        button(userId, "Menu da Pokédex", { screen: "menu", cursor: menuIndex(flags, { kind: "order", order: view.order }) }, ButtonStyle.Secondary, false, "📕"),
       ),
     );
-    rowsOf.push(row(button(userId, "Voltar", { screen: "menu", cursor: menuIndex(flags, { kind: "order", order: view.order }) }, ButtonStyle.Secondary, false, "↩️")));
   } else if (view.screen === "habitat") {
     const pages = habitatPages(view.habitat, flags);
     const pageAt = Math.max(0, pages.findIndex((page) => page.index === view.page));
@@ -248,12 +241,16 @@ export async function pokedexCard(container: Container, userId: string, ownerNam
     const right: DexView | undefined = page && slot < page.mons.length - 1 ? { ...view, page: page.index, slot: slot + 1 } : pageAt < pages.length - 1 ? { ...view, page: pages[pageAt + 1]!.index, slot: 0 } : undefined;
     if (page) rowsOf.push(row(select(userId, "mon:" + view.habitat + ":" + page.index, "Abrir um Pokémon desta página", page.mons.map((dex) => ({ label: "Nº " + String(dex).padStart(3, "0") + " " + (species(dex)?.displayName ?? ""), value: String(dex), description: flags.caught.has(dex) ? "Capturado" : "Visto" })))));
     if (pages.length > 1) rowsOf.push(row(select(userId, "hpage:" + view.habitat, "Virar para a página…", pages.slice(0, 25).map((entry, index) => ({ label: DEX_TEXT.page(index + 1, pages.length).replace("PÁG.", "Página") + ": " + entry.mons.map((dex) => species(dex)?.displayName ?? "").join(", "), value: String(entry.index), default: index === pageAt })))));
+    // o Pokémon no select (abre a página dele), as páginas do habitat nos botões e o menu da Pokédex
+    void left;
+    void right;
+    const previous = pages[pageAt - 1];
+    const next = pages[pageAt + 1];
     rowsOf.push(
       row(
-        button(userId, "◀", left ?? ["noop"], ButtonStyle.Secondary, !left),
-        button(userId, "▶", right ?? ["noop"], ButtonStyle.Secondary, !right),
-        button(userId, "Ver", page ? { screen: "entry", dex: page.mons[slot]!, from: { screen: "habitat", habitat: view.habitat, page: page.index, slot } } : ["noop"], ButtonStyle.Primary, !page, "🅰️"),
-        button(userId, "Voltar", { screen: "menu", cursor: menuIndex(flags, { kind: "habitat", habitat: view.habitat }) }, ButtonStyle.Secondary, false, "↩️"),
+        button(userId, "◀ Página anterior", previous ? { ...view, page: previous.index, slot: 0 } : ["noop"], ButtonStyle.Secondary, !previous),
+        button(userId, "Próxima página ▶", next ? { ...view, page: next.index, slot: 0 } : ["noop"], ButtonStyle.Secondary, !next),
+        button(userId, "Menu da Pokédex", { screen: "menu", cursor: menuIndex(flags, { kind: "habitat", habitat: view.habitat }) }, ButtonStyle.Secondary, false, "📕"),
       ),
     );
   } else {
@@ -279,11 +276,12 @@ export async function pokedexCard(container: Container, userId: string, ownerNam
     const list = sequence(container, flags, view.from);
     const at = list.indexOf(dex);
     const go = (n: number): DexView => ({ screen: "entry", dex: list[n]!, from: view.from ? backTo(container, flags, view.from, list[n]!) : null });
+    // o anterior e o próximo da lista de onde ela abriu, e a lista
     rowsOf.push(
       row(
-        button(userId, "▲", at > 0 ? go(at - 1) : ["noop"], ButtonStyle.Secondary, at <= 0),
-        button(userId, "▼", at >= 0 && at < list.length - 1 ? go(at + 1) : ["noop"], ButtonStyle.Secondary, at < 0 || at >= list.length - 1),
-        button(userId, "Voltar", view.from ? backTo(container, flags, view.from, dex) : { screen: "list", order: dex > KANTO_DEX_COUNT ? "national" : "numerical", cursor: dex - 1 }, ButtonStyle.Secondary, false, "↩️"),
+        button(userId, "◀ Anterior", at > 0 ? go(at - 1) : ["noop"], ButtonStyle.Secondary, at <= 0),
+        button(userId, "Próximo ▶", at >= 0 && at < list.length - 1 ? go(at + 1) : ["noop"], ButtonStyle.Secondary, at < 0 || at >= list.length - 1),
+        button(userId, "Lista", view.from ? backTo(container, flags, view.from, dex) : { screen: "list", order: dex > KANTO_DEX_COUNT ? "national" : "numerical", cursor: dex - 1 }, ButtonStyle.Secondary, false, "📋"),
       ),
     );
     const mine = (await container.pokemon.page(userId, 0, 1000)).items.filter((entry) => entry.data.species === dex);

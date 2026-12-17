@@ -38,20 +38,19 @@ export async function teachyTvCard(container: Container, userId: string, cursor 
     .setAccentColor(COLORS.brand)
     .addTextDisplayComponents(text("### " + tv + " Teachy TV", "Liga a TV e o **Poké Dude** aparece com o programa de dicas. Qual programa você quer ver?"))
     .addMediaGalleryComponents(gallery({ url: image.url, description: "Teachy TV" }))
-    .addActionRowComponents(
-      row(
-        button(userId, "▲", ["menu", at - 1], ButtonStyle.Secondary, undefined, at === 0),
-        button(userId, "▼", ["menu", at + 1], ButtonStyle.Secondary, undefined, at === items.length - 1),
-        chosen ? button(userId, "Assistir", ["show", chosen.id, 0], ButtonStyle.Primary, "▶️") : button(userId, "Desligar", ["off"], ButtonStyle.Primary, "✖️"),
-        ...(chosen ? [button(userId, "Desligar", ["off"], ButtonStyle.Secondary, "✖️")] : []),
-      ),
-    )
+    // o programa no select (só marca na tela) e o Assistir no botão; sem ▲▼
     .addActionRowComponents(
       new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
         new StringSelectMenuBuilder()
           .setCustomId(customId("ttv", userId, "pick"))
           .setPlaceholder("Escolha um programa")
           .addOptions(programs.map((entry, index) => ({ label: entry.label, value: entry.id, default: index === at }))),
+      ),
+    )
+    .addActionRowComponents(
+      row(
+        ...(chosen ? [button(userId, ("Assistir " + chosen.label).slice(0, 80), ["show", chosen.id, 0], ButtonStyle.Primary, "▶️")] : []),
+        button(userId, "Desligar", ["off"], ButtonStyle.Secondary, "✖️"),
       ),
     );
   return v2(card, [image.file]);
@@ -92,7 +91,7 @@ async function teachyTvShowCard(container: Container, userId: string, programs: 
   return { payload: build(frame.gif, "teachy-tv.gif"), still: build(frame.png, "teachy-tv.png"), swapAfterMs: frame.swapAfterMs ?? 0 };
 }
 
-/** ttv:<userId>:menu:<cursor> | pick (lista de programas) | show:<programa>:<tela> | off (volta para a mochila, nos Itens-chave). */
+/** ttv:<userId>:menu:<cursor> | pick (escolhe na lista) | show:<programa>:<tela> | off (volta para a mochila, nos Itens-chave). */
 export const teachyTvButton = defineButton({
   prefix: "ttv",
   async execute(interaction, [userId, action, first, second], container) {
@@ -110,10 +109,11 @@ export const teachyTvButton = defineButton({
     }
     await interaction.deferUpdate();
     const programs = teachyTvPrograms(await hasTmCase(container, userId));
-    const picked = action === "pick" && interaction.isStringSelectMenu() ? interaction.values[0] : action === "show" ? first : undefined;
-    const program = programs.find((entry) => entry.id === picked);
+    // o select só escolhe o programa na lista; quem liga é o Assistir
+    const chosen = action === "pick" && interaction.isStringSelectMenu() ? programs.findIndex((entry) => entry.id === interaction.values[0]) : -1;
+    const program = action === "show" ? programs.find((entry) => entry.id === first) : undefined;
     if (!program) {
-      await interaction.editReply({ ...(await teachyTvCard(container, userId, Number(first) || 0)), attachments: [] });
+      await interaction.editReply({ ...(await teachyTvCard(container, userId, chosen >= 0 ? chosen : Number(first) || 0)), attachments: [] });
       return;
     }
     const shown = await teachyTvShowCard(container, userId, programs, program, action === "show" ? Number(second) || 0 : 0);

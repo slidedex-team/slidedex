@@ -540,7 +540,7 @@ export async function controllerCard(container: Container, battle: TeamBattleRow
       const options = request.canSwitch ? partyOptions(request.switchTo) : [];
       if (options.length) card.addActionRowComponents(row(new StringSelectMenuBuilder().setCustomId(customId("mb", battle.id, "switch")).setPlaceholder("Escolha um Pokémon").addOptions(options)));
       else if (request.canSwitch) card.addTextDisplayComponents(text("-# Não há outro Pokémon para trocar."));
-      card.addActionRowComponents(row(button(battle.id, "Cancelar", ["menu", "main"])));
+      card.addActionRowComponents(row(button(battle.id, "Voltar", ["menu", "main"])));
       return v2(card, files);
     }
     case "run":

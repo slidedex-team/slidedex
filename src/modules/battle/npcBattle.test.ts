@@ -158,7 +158,7 @@ test("batalha dupla recusa quem só tem um Pokémon", async () => {
   assert.match(started.error, /2 Pokémon/);
 });
 
-test("registro: depois do Continuar e da troca obrigatória não repete o que já foi mostrado; a troca obrigatória não tem Cancelar", async () => {
+test("registro: depois do Continuar e da troca obrigatória não repete o que já foi mostrado; a troca obrigatória não tem Voltar", async () => {
   const { container } = await setup(10, 3);
   Object.assign(container, { sprites: await SpriteRepository.load() });
   await container.game.addPokemon("u1", createPokemon(data, { species: 13, level: 3, versionGroup: "firered-leafgreen", otId: (2 << 16) | 1, shiny: false }, seededRng(8)), null);
@@ -168,15 +168,15 @@ test("registro: depois do Continuar e da troca obrigatória não repete o que j�
   const opened = (await container.battles.get("u1"))!.log;
   assert.ok(opened.some((line) => line.includes("enviou")));
   assert.ok(!opened.some((line) => line.startsWith("*“") || line.includes("quer batalhar")));
-  // a troca voluntária tem o Cancelar
-  assert.match(textOf((await battleMenu(container, "u1", { kind: "party" }))!), /"label":"Cancelar"/);
+  // a troca voluntária tem o Voltar (sem ▲▼ nem Cancelar)
+  assert.match(textOf((await battleMenu(container, "u1", { kind: "party" }))!), /"label":"Voltar"/);
   for (let step = 0; step < 50; step++) {
     const row = (await container.battles.get("u1"))!;
     const { view } = currentBattleView(container, row);
     if (view.awaiting === "switch") {
       const party = textOf((await battleMenu(container, "u1", { kind: "main" }))!);
       assert.match(party, /Escolha o próximo Pokémon/);
-      assert.doesNotMatch(party, /"label":"Cancelar"/);
+      assert.doesNotMatch(party, /"label":"(Voltar|Cancelar)"/);
       const next = view.party.find((member) => !member.fainted && !member.active)!;
       await battleAction(container, "u1", { kind: "send", partyIndex: next.partyIndex });
       const log = (await container.battles.get("u1"))!.log;

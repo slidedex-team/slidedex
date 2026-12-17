@@ -67,9 +67,6 @@ export async function rankingCard(container: Container, guild: Guild, userId: st
     }),
     "ranking.png",
   );
-  const index = RANKING_CATEGORIES.indexOf(category);
-  const previous = RANKING_CATEGORIES[(index - 1 + RANKING_CATEGORIES.length) % RANKING_CATEGORIES.length]!;
-  const next = RANKING_CATEGORIES[(index + 1) % RANKING_CATEGORIES.length]!;
   const card = new ContainerBuilder()
     .setAccentColor(COLORS.brand)
     .addTextDisplayComponents(
@@ -78,18 +75,18 @@ export async function rankingCard(container: Container, guild: Guild, userId: st
     .addMediaGalleryComponents(gallery({ url: image.url, description: "Ranking: " + category.label }))
     .addActionRowComponents(
       new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
-        button(userId, ("◀ " + previous.label).slice(0, 80), ["c", previous.id, "prev"]),
-        button(userId, (next.label + " ▶").slice(0, 80), ["c", next.id, "next"]),
-        button(userId, "▲", ["p", category.id, current - 1], current === 0),
-        button(userId, "▼", ["p", category.id, current + 1], current >= pages - 1),
-      ),
-    )
-    .addActionRowComponents(
-      new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
         new StringSelectMenuBuilder()
           .setCustomId(customId("rk", userId, "pick"))
           .setPlaceholder("Escolha uma categoria")
           .addOptions(RANKING_CATEGORIES.map((entry) => ({ label: entry.label, value: entry.id, description: entry.description.slice(0, 100), emoji: componentEmoji(rankingEmoji(container.emojis, entry.icon)), default: entry.id === category.id }))),
+      ),
+    );
+  // a categoria no select e as páginas da lista em dois botões (sem ▲▼)
+  if (pages > 1)
+    card.addActionRowComponents(
+      new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
+        button(userId, "◀ Página anterior", ["p", category.id, current - 1], current === 0),
+        button(userId, "Próxima página ▶", ["p", category.id, current + 1], current >= pages - 1),
       ),
     );
   return v2(card, [image.file]);
@@ -122,7 +119,7 @@ export default defineCommand({
   },
 });
 
-/** rk:<userId>:c:<categoria> | p:<categoria>:<página> | pick (select de categoria). */
+/** rk:<userId>:p:<categoria>:<página> | pick (select de categoria) | c:<categoria> (mensagens antigas). */
 export const rankingButton = defineButton({
   prefix: "rk",
   async execute(interaction, [userId, action, first, second], container) {

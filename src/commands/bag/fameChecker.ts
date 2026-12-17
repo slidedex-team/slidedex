@@ -96,27 +96,7 @@ export async function fameCheckerCard(container: Container, userId: string, play
     .addMediaGalleryComponents(gallery({ url: image.url, description: "Fame Checker: " + person.name }));
 
   const knownFacts = known.flatMap((isKnown, i) => (isKnown ? [i] : []));
-  if (fact !== undefined) {
-    const at = knownFacts.indexOf(fact);
-    card.addActionRowComponents(
-      row(
-        button(userId, "◀", ["f", cursor, knownFacts[at - 1] ?? fact, "prev"], ButtonStyle.Secondary, undefined, at <= 0),
-        button(userId, "▶", ["f", cursor, knownFacts[at + 1] ?? fact, "next"], ButtonStyle.Secondary, undefined, at >= knownFacts.length - 1),
-        button(userId, "Voltar", ["p", cursor, "main"], ButtonStyle.Primary, "↩️"),
-        button(userId, "Fechar", ["off"], ButtonStyle.Secondary, "✖️"),
-      ),
-    );
-  } else {
-    card.addActionRowComponents(
-      row(
-        button(userId, "▲", ["p", cursor - 1, mode], ButtonStyle.Secondary, undefined, cursor === 0),
-        button(userId, "▼", ["p", cursor + 1, mode], ButtonStyle.Secondary, undefined, cursor === list.length - 1),
-        mode === "pick" ? button(userId, "Fatos", ["p", cursor, "main"], ButtonStyle.Primary, "📋") : button(userId, "Ver pessoa", ["p", cursor, "pick"], ButtonStyle.Primary, "👤"),
-        // o "Cancelar" do fim da lista
-        button(userId, "Cancelar", ["off"], ButtonStyle.Secondary, "✖️"),
-      ),
-    );
-  }
+  // a pessoa e o fato nos selects (só mostram), e os botões embaixo; sem ▲▼ ◀▶ nem Cancelar
   card.addActionRowComponents(
     row(
       new StringSelectMenuBuilder()
@@ -135,6 +115,16 @@ export async function fameCheckerCard(container: Container, userId: string, play
       ),
     );
   }
+  card.addActionRowComponents(
+    row(
+      fact !== undefined
+        ? button(userId, "Todos os fatos", ["p", cursor, "main"], ButtonStyle.Primary, "📋")
+        : mode === "pick"
+          ? button(userId, "Ver os fatos", ["p", cursor, "main"], ButtonStyle.Primary, "📋")
+          : button(userId, ("Ver " + person.name).slice(0, 80), ["p", cursor, "pick"], ButtonStyle.Primary, "👤"),
+      button(userId, "Mochila", ["off"], ButtonStyle.Secondary, "🎒"),
+    ),
+  );
   return v2(card, [image.file]);
 }
 

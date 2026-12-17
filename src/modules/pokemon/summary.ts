@@ -162,8 +162,8 @@ export async function pokemonSummaryCard(container: Container, owned: OwnedPokem
             .setLabel(container.gameData.move(slot.move)?.displayName ?? slot.move)
             .setStyle(selected ? ButtonStyle.Primary : ButtonStyle.Secondary);
         }),
-        // o CANCELAR embaixo dos golpes: volta para a página de golpes
-        ...(detail ? [new ButtonBuilder().setCustomId(button(page === "move-detail" ? "moves" : "contest-moves", 0, "x")).setLabel("Cancelar").setStyle(ButtonStyle.Secondary).setEmoji("✖️")] : []),
+        // de volta à página de golpes (o CANCELAR do jogo)
+        ...(detail ? [new ButtonBuilder().setCustomId(button(page === "move-detail" ? "moves" : "contest-moves", 0, "x")).setLabel("Voltar aos golpes").setStyle(ButtonStyle.Secondary).setEmoji("↩️")] : []),
       ),
     );
   }

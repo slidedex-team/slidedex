@@ -172,7 +172,10 @@ test("tela do jogo: o PC mostra a caixa, escolhe um Pokémon e leva para a equip
   const box = json(await buildScreen(session, { pc: { box: 0 } }));
   assert.match(box, /CAIXA 1/);
   assert.match(box, /Pikachu Nv\. 5/);
-  assert.match(box, /pcparty/);
+  // a equipe e as caixas num select (sem ◀ ▶ nem Fechar), e o Menu do PC embaixo
+  assert.match(box, /"custom_id":"jg:u1:pcwhere".*"label":"Equipe \(6\/6\)"/);
+  assert.match(box, /Menu do PC/);
+  assert.doesNotMatch(box, /"label":"(◀|▶|Fechar|Voltar)"/);
   const picked = json(await buildScreen(session, { pc: { pick: boxed[0]!.id } }));
   assert.match(picked, /Levar para a equipe/);
   assert.match(picked, /Sua equipe já tem 6 Pokémon/);
@@ -295,11 +298,12 @@ test("tela do jogo: tutor de golpes mostra a equipe do jogo (APTO!/NÃO APTO!), 
   assert.match(list, /Ensinar \*\*Mega Punch\*\* a qual Pokémon/);
   assert.match(list, /Pode aprender \(vai esquecer um golpe\)/);
   assert.match(list, /Não pode aprender/);
-  // a tela de equipe: ▲▼, Ensinar (só para quem pode) e Cancelar
+  // a tela de equipe: o Pokémon no select (só marca), Ensinar (só para quem pode) e Não ensinar; sem ▲▼ nem Cancelar
   if (hasAssets) assert.match(list, /"description":"Equipe"/);
-  assert.match(list, /:pcur:1"/);
+  assert.match(list, /"custom_id":"jg:u1:pcur"/);
   assert.match(list, new RegExp('"custom_id":"[^"]*:tutsel:' + charmander.id + '"'));
-  assert.match(list, /"label":"Cancelar"[^}]*"custom_id":"[^"]*:tutno"|"custom_id":"[^"]*:tutno"[^}]*"label":"Cancelar"/);
+  assert.match(list, /"label":"Não ensinar"[^}]*"custom_id":"[^"]*:tutno"|"custom_id":"[^"]*:tutno"[^}]*"label":"Não ensinar"/);
+  assert.doesNotMatch(list, /"label":"(▲|▼|Cancelar)"/);
   assert.equal(tutorCheck(container, pidgey, "mega-punch"), "cannot");
   assert.equal(charmander.data.moves.length, 4);
   session.state.script = { stack: [], pause: { kind: "tutor", move: "mega-punch", pokemonId: charmander.id } };

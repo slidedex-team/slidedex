@@ -114,8 +114,9 @@ export const battleButton = defineButton({
           payload = await battleMenu(container, userId!, { kind: "bag", pocket: isPocket(args[0]) ? args[0] : "items", cursor: interaction.isStringSelectMenu() ? Number(interaction.values[0]) || 0 : 0 });
           break;
         case "pmenu": {
+          // o select (o valor é a posição) ou os ▲▼ das mensagens antigas: só move o cursor
           const [mode, cursorText, item] = args;
-          const cursor = Number(cursorText) || 0;
+          const cursor = Number(interaction.isStringSelectMenu() ? interaction.values[0] : cursorText) || 0;
           payload = await battleMenu(container, userId!, mode === "use" && item && item !== "-" ? { kind: "item-target", item, cursor } : { kind: "party", cursor });
           break;
         }

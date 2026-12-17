@@ -811,6 +811,13 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         return present(session, interaction, { pc: { pick: Number(interaction.values[0]) } });
       case "pcbox":
         return present(session, interaction, { pc: { box: Number(rest[0]) || 0 } });
+      // o select da equipe ou da caixa, e as páginas da caixa (30 por caixa, 25 por select)
+      case "pcwhere": {
+        const value = interaction.isStringSelectMenu() ? interaction.values[0] : rest[0];
+        return present(session, interaction, { pc: value === "p" ? { party: true } : { box: Number(value) || 0 } });
+      }
+      case "pcboxpg":
+        return present(session, interaction, { pc: { box: Number(rest[0]) || 0, page: Number(rest[1]) || 0 } });
       case "pcparty":
         return present(session, interaction, { pc: { party: true } });
       case "pcgo": {
@@ -845,12 +852,13 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         await startScript(session.host, "SlideDex_EventScript_OaksPC", mapEntry);
         await settle(session.host);
         return present(session, interaction);
+      // o select (o valor é a posição) ou os ▲▼ das mensagens antigas: só move o cursor
       case "pcur":
         if (state.script?.pause?.kind !== "party" && state.script?.pause?.kind !== "tutor") return present(session, interaction);
-        return present(session, interaction, { party: Number(rest[0]) || 0 });
+        return present(session, interaction, { party: Number(interaction.isStringSelectMenu() ? interaction.values[0] : rest[0]) || 0 });
       case "fmc":
         if (state.script?.pause?.kind !== "forget-move") return present(session, interaction);
-        return present(session, interaction, { move: Number(rest[0]) || 0 });
+        return present(session, interaction, { move: Number(interaction.isStringSelectMenu() ? interaction.values[0] : rest[0]) || 0 });
       case "fm": {
         const pause = state.script?.pause;
         if (pause?.kind !== "forget-move") return present(session, interaction);
@@ -884,7 +892,7 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
       }
       case "rlcur":
         if (state.script?.pause?.kind !== "relearn") return present(session, interaction);
-        return present(session, interaction, { move: Number(rest[0]) || 0 });
+        return present(session, interaction, { move: Number(interaction.isStringSelectMenu() ? interaction.values[0] : rest[0]) || 0 });
       case "rlsel":
       case "rlf":
       case "rlno":
