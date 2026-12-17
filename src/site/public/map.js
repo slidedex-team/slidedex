@@ -1401,7 +1401,13 @@
   function setupMine() {
     const bar = document.querySelector(".map-bar");
     const toggle = el("label", { class: "chip mine", title: "Mostrar o mapa no ponto da história em que você está" }, el("input", { type: "checkbox", checked: "" }), icon("navigation"), el("span", {}, "Meu jogo"));
-    const locate = el("button", { type: "button", class: "chip locate", title: "Ir até onde você está", onclick: () => { if (!mine) toggle.querySelector("input").click(); goToMe(); } }, icon("locate-fixed"), el("span", {}, me.lugar));
+    const findMe = () => {
+      if (!mine) toggle.querySelector("input").click();
+      goToMe();
+    };
+    const locate = el("button", { type: "button", class: "chip locate", title: "Ir até onde você está (" + me.lugar + ")", onclick: findMe }, icon("locate-fixed"), el("span", {}, "Ir até mim"));
+    // o mesmo botão flutuando junto do zoom (no celular a barra de cima fica escondida atrás do rolar)
+    if (!document.getElementById("find-me")) refreshButton.parentElement.insertBefore(el("button", { type: "button", class: "tool find-me", id: "find-me", title: "Ir até mim", "aria-label": "Ir até mim", onclick: findMe }, icon("locate-fixed")), refreshButton);
     toggle.querySelector("input").addEventListener("change", (event) => {
       mine = event.target.checked;
       syncMarkers();
@@ -1428,7 +1434,8 @@
         setupMine();
         reloadImage();
         renderStage();
-        if (wantsMe) goToMe();
+        // abrindo o mapa (sem um lugar na URL), ele já vai até você
+        if (wantsMe || !new URLSearchParams(location.search).get("local")) goToMe();
         else if (selected) selectMarker(selected);
       })
       .catch(() => {});
@@ -1463,8 +1470,8 @@
             if (!reply || !reply.jogo) return;
             me = reply.jogo;
             syncMarkers();
-            const locate = document.querySelector(".chip.locate span");
-            if (locate) locate.textContent = me.lugar;
+            const locate = document.querySelector(".chip.locate");
+            if (locate) locate.title = "Ir até onde você está (" + me.lugar + ")";
           })
           .catch(() => {})
       : Promise.resolve();

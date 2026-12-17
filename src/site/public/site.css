@@ -364,7 +364,7 @@ table.list a { font-weight: 650; }
 .mine-bar { display: flex; gap: 6px; align-items: center; }
 .chip.mine { cursor: pointer; border-color: #e11d48; }
 .chip.mine input { accent-color: #e11d48; }
-.chip.locate { cursor: pointer; font-family: inherit; }
+.chip.locate { cursor: pointer; }
 .chip.locate:hover { border-color: #e11d48; }
 .chip .i { width: 15px; height: 15px; }
 .panel .small { font-size: 0.82rem; margin: -4px 0 10px; }
