@@ -90,6 +90,61 @@ test("tela do jogo: no Mart dá para ver preços, escolher a quantidade e vender
   assert.match(json(await buildScreen(session, { mart: { mode: "sell" } })), /Potion ×3/);
 });
 
+test("Mart: Outra quantidade… abre a janela para digitar quanto comprar ou vender, com o limite do dinheiro ou da mochila", async () => {
+  const { container, session } = await setup();
+  const { playButton } = await import("../../commands/game/play.js");
+  session.state.script = { stack: [], pause: { kind: "mart", items: ["ITEM_POKE_BALL", "ITEM_POTION"] } };
+  await saveSession(session);
+  const money = async () => (await container.trainers.find("u1"))!.money;
+  const wallet = await money();
+  const max = Math.min(99, Math.floor(wallet / 300));
+  const screen = json(await buildScreen(session, { mart: { mode: "buy", item: "potion" } }));
+  assert.match(screen, new RegExp('"custom_id":"jg:u1:buyask:potion:' + max + '"'));
+  assert.match(screen, /Outra quantidade…/);
+  const modals: { toJSON(): { custom_id: string; title: string } }[] = [];
+  const edits: string[] = [];
+  const base = {
+    user: { id: "u1", username: "Leaf" },
+    guildId: null,
+    guild: null,
+    channelId: "c",
+    message: { id: "m1" },
+    deferred: false,
+    replied: false,
+    isStringSelectMenu: () => false,
+    isButton: () => true,
+    async showModal(modal: { toJSON(): { custom_id: string; title: string } }) {
+      modals.push(modal);
+    },
+    async deferUpdate() {
+      this.deferred = true;
+    },
+    async editReply(payload: { components: unknown[] }) {
+      edits.push(json(payload));
+      return { id: "m1" };
+    },
+  };
+  await playButton.execute({ ...base, isModalSubmit: () => false } as never, ["u1", "buyask", "potion", String(max)], container);
+  assert.equal(modals[0]!.toJSON().custom_id, "jg:u1:buyset:potion");
+  assert.equal(modals[0]!.toJSON().title, "Comprar Potion");
+  const submit = (value: string) => ({ ...base, deferred: false, isModalSubmit: () => true, fields: { getTextInputValue: () => value } });
+  await playButton.modal!(submit(String(max + 1)) as never, ["u1", "buyset", "potion"], container);
+  assert.match(edits.at(-1)!, new RegExp("Digite um número de 1 a " + max));
+  assert.equal(await money(), wallet, "nada comprado");
+  await playButton.modal!(submit("7") as never, ["u1", "buyset", "potion"], container);
+  assert.match(edits.at(-1)!, /Você comprou 7× \*\*Potion\*\*/);
+  assert.equal(await money(), wallet - 7 * 300);
+  assert.equal((await container.bag.get("u1")).potion, 7);
+  // vender: até o que tem na mochila
+  const sell = json(await buildScreen((await openSession(container, "u1", "Leaf", null)) as Session, { mart: { mode: "sell", item: "potion" } }));
+  assert.match(sell, /"custom_id":"jg:u1:sellask:potion:7"/);
+  await playButton.modal!(submit("3") as never, ["u1", "sellset", "potion"], container);
+  assert.match(edits.at(-1)!, /Você vendeu 3× \*\*Potion\*\*/);
+  assert.equal((await container.bag.get("u1")).potion, 4);
+  await playButton.modal!(submit("abc") as never, ["u1", "sellset", "potion"], container);
+  assert.match(edits.at(-1)!, /Digite um número de 1 a 4 \(é o que você tem\)/);
+});
+
 test("tela do jogo: o PC mostra a caixa, escolhe um Pokémon e leva para a equipe", async () => {
   const { container, session } = await setup();
   const give = (species: number) => container.game.addPokemon("u1", createPokemon(data, { species, level: 5, versionGroup: "firered-leafgreen", otId: 1 }), null);

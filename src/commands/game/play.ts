@@ -526,6 +526,14 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
     await interaction.reply(ephemeral(errorNotice("Esse jogo não é seu. Use `" + container.config.discord.prefix + "jogar` para abrir o seu.")));
     return;
   }
+  if (action === "buyask" || action === "sellask") {
+    // digitar a quantidade no Poké Mart (como a hora do relógio no cadastro): a janela abre na hora, o limite de
+    // verdade é conferido quando ela volta
+    const item = container.gameData.item(rest[0] ?? "");
+    if (!item) return;
+    await interaction.showModal(quantityModal(userId, action === "buyask" ? "buy" : "sell", item.name, Math.max(1, Math.trunc(Number(rest[1])) || MART_MAX), item.displayName));
+    return;
+  }
   await withCampaignLock(userId, async () => {
     const opened = await openSession(container, userId, interaction.user.username, interaction.guildId, interaction.guild);
     if ("error" in opened) {
@@ -899,7 +907,41 @@ async function slot(session: Session, interaction: ComponentInteraction, op: str
   return present(session, interaction);
 }
 
-async function buy(session: Session, interaction: ComponentInteraction, name: string, quantity: number): Promise<void> {
+/** O máximo do Poké Mart do jogo numa compra (o x99 do BuyMenu) ou tudo o que você tem, na venda. */
+const MART_MAX = 99;
+
+/** Até quanto dá para comprar (pelo dinheiro, até 99) ou vender (o que tem na mochila) desse item. */
+async function martLimit(session: Session, mode: "buy" | "sell", name: string): Promise<{ max: number; name: string } | undefined> {
+  const { container, userId, state } = session;
+  const item = container.gameData.item(name);
+  const pause = state.script?.pause;
+  if (!item || pause?.kind !== "mart") return undefined;
+  if (mode === "buy") {
+    if (!pause.items.some((constant) => itemNameOf(constant) === item.name) || item.price <= 0) return undefined;
+    const wallet = (await container.trainers.find(userId))?.money ?? 0;
+    const max = Math.min(MART_MAX, Math.floor(wallet / item.price));
+    return max > 0 ? { max, name: item.displayName } : undefined;
+  }
+  const have = (await container.bag.get(userId))[item.name] ?? 0;
+  return have > 0 && item.price > 0 && item.pocket !== "key-items" ? { max: have, name: item.displayName } : undefined;
+}
+
+function quantityModal(userId: string, mode: "buy" | "sell", item: string, max: number, name: string): ModalBuilder {
+  const input = new TextInputBuilder()
+    .setCustomId("qty")
+    .setLabel(("Quantidade (1 a " + max + ")").slice(0, 45))
+    .setStyle(TextInputStyle.Short)
+    .setPlaceholder("Ex.: " + Math.min(max, 20))
+    .setMinLength(1)
+    .setMaxLength(String(max).length)
+    .setRequired(true);
+  return new ModalBuilder()
+    .setCustomId(customId(PREFIX, userId, mode === "buy" ? "buyset" : "sellset", item))
+    .setTitle(((mode === "buy" ? "Comprar " : "Vender ") + name).slice(0, 45))
+    .addComponents(new ActionRowBuilder<TextInputBuilder>().addComponents(input));
+}
+
+async function buy(session: Session, interaction: ComponentInteraction | ModalSubmitInteraction, name: string, quantity: number): Promise<void> {
   const { container, userId } = session;
   const item = container.gameData.item(name);
   const pause = session.state.script?.pause;
@@ -913,7 +955,7 @@ async function buy(session: Session, interaction: ComponentInteraction, name: st
   return present(session, interaction, { notice: "🛒 Você comprou " + quantity + "× **" + item.displayName + "** por " + money(total) + "." + extra, mart: { mode: "buy" } });
 }
 
-async function sell(session: Session, interaction: ComponentInteraction, name: string, quantity: number): Promise<void> {
+async function sell(session: Session, interaction: ComponentInteraction | ModalSubmitInteraction, name: string, quantity: number): Promise<void> {
   const { container, userId } = session;
   const item = container.gameData.item(name);
   if (!item || session.state.script?.pause?.kind !== "mart" || item.price <= 0 || item.pocket === "key-items" || !(quantity > 0)) return present(session, interaction);
@@ -1075,6 +1117,23 @@ async function pc(session: Session, interaction: ComponentInteraction, action: "
 }
 
 /** Confirmou a janela do perfil: as palavras ficam salvas e o script da moça do Centro Pokémon continua. */
+/** A quantidade digitada no Poké Mart: compra ou vende na hora (ou explica o limite). */
+async function quantitySubmit(interaction: ModalSubmitInteraction, userId: string, mode: "buy" | "sell", item: string, container: Container): Promise<void> {
+  await withCampaignLock(userId, async () => {
+    const opened = await openSession(container, userId, interaction.user.username, interaction.guildId, interaction.guild);
+    if ("error" in opened) return;
+    const limit = await martLimit(opened, mode, item);
+    if (!limit) return present(opened, interaction, opened.state.script?.pause?.kind === "mart" ? { mart: { mode } } : {});
+    const typed = interaction.fields.getTextInputValue("qty").trim();
+    const quantity = /^\d+$/.test(typed) ? Number(typed) : NaN;
+    if (!(quantity >= 1 && quantity <= limit.max)) {
+      const why = mode === "buy" ? (limit.max < MART_MAX ? " (é o que o seu dinheiro paga)" : " (o máximo por compra, como no jogo)") : " (é o que você tem)";
+      return present(opened, interaction, { notice: "✏️ Digite um número de 1 a " + limit.max + why + ".", mart: { mode, item } });
+    }
+    return mode === "buy" ? buy(opened, interaction, item, quantity) : sell(opened, interaction, item, quantity);
+  });
+}
+
 async function easyChatSubmit(interaction: ModalSubmitInteraction, userId: string, container: Container): Promise<void> {
   await withCampaignLock(userId, async () => {
     const opened = await openSession(container, userId, interaction.user.username, interaction.guildId, interaction.guild);
@@ -1092,9 +1151,10 @@ async function easyChatSubmit(interaction: ModalSubmitInteraction, userId: strin
 export const playButton = defineButton({
   prefix: PREFIX,
   execute: (interaction, args, container) => handle(interaction, args, container),
-  async modal(interaction, [userId, action], container) {
-    if (interaction.user.id !== userId || (action !== "nickset" && action !== "ecset") || !userId) return;
+  async modal(interaction, [userId, action, item], container) {
+    if (interaction.user.id !== userId || !userId || !["nickset", "ecset", "buyset", "sellset"].includes(action ?? "")) return;
     if (action === "ecset") return easyChatSubmit(interaction, userId, container);
+    if (action === "buyset" || action === "sellset") return quantitySubmit(interaction, userId, action === "buyset" ? "buy" : "sell", item ?? "", container);
     await withCampaignLock(userId, async () => {
       const opened = await openSession(container, userId, interaction.user.username, interaction.guildId, interaction.guild);
       if ("error" in opened) return;

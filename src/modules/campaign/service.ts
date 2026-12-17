@@ -1704,7 +1704,8 @@ async function martControls(session: Session, card: ContainerBuilder, items: str
       if (item) {
         card.addTextDisplayComponents(text("Vender **" + item.displayName + "** (você tem " + have + ") por " + money(Math.floor(item.price / 2)) + " cada?"));
         const amounts = [1, 5, 10].filter((amount) => amount < have);
-        card.addActionRowComponents(row(...amounts.map((amount) => button(userId, "×" + amount, ["sellq", mart.item!, amount])), button(userId, "Todos (" + have + ")", ["sellq", mart.item!, have], ButtonStyle.Primary), button(userId, "Voltar", ["sell"])));
+        card.addActionRowComponents(row(...amounts.map((amount) => button(userId, "×" + amount, ["sellq", mart.item!, amount])), button(userId, "Todos (" + have + ")", ["sellq", mart.item!, have], ButtonStyle.Primary)));
+        card.addActionRowComponents(row(...(have > 1 ? [button(userId, "Outra quantidade…", ["sellask", mart.item!, have], ButtonStyle.Secondary, "✏️")] : []), button(userId, "Voltar", ["sell"])));
         return;
       }
     }
@@ -1728,7 +1729,7 @@ async function martControls(session: Session, card: ContainerBuilder, items: str
     if (item) {
       card.addTextDisplayComponents(text("**" + item.displayName + "** · " + money(item.price) + " cada. Você tem " + money(wallet) + ".", item.pocket === "poke-balls" ? "-# Comprando 10 Poké Balls de uma vez você ganha uma Premier Ball de brinde." : null));
       const amounts = [1, 5, 10].filter((amount) => amount * item.price <= wallet);
-      if (amounts.length) card.addActionRowComponents(row(...amounts.map((amount) => button(userId, "×" + amount + " (" + money(amount * item.price) + ")", ["buyq", item.name, amount], ButtonStyle.Success)), button(userId, "Voltar", ["buy"])));
+      if (amounts.length) card.addActionRowComponents(row(...amounts.map((amount) => button(userId, "×" + amount + " (" + money(amount * item.price) + ")", ["buyq", item.name, amount], ButtonStyle.Success)), button(userId, "Outra quantidade…", ["buyask", item.name, Math.min(99, Math.floor(wallet / item.price))], ButtonStyle.Secondary, "✏️"), button(userId, "Voltar", ["buy"])));
       else card.addActionRowComponents(row(button(userId, "Voltar", ["buy"])));
       if (!amounts.length) card.addTextDisplayComponents(text("-# Você não tem dinheiro suficiente."));
       return;
