@@ -1,8 +1,9 @@
 import { MessageFlags } from "discord.js";
-import { defineCommand } from "../../core/commands/types.js";
+import { defineCommand, type CommandContext } from "../../core/commands/types.js";
+import type { Container } from "../../core/container.js";
 import { defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
 import { decideEvolution, decideMove, isFieldUsable, partyPicker, useItemFromBag } from "../../modules/items/itemFlow.js";
-import { errorNotice, notice, noticeCard, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
+import { errorNotice, notice, noticeCard, type Payload, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
 import { TEACHY_TV, teachyTvCard } from "./teachyTv.js";
 import { FAME_CHECKER_ITEM, fameCheckerCard } from "./fameChecker.js";
 import { REPELS, useRepel } from "../../modules/campaign/service.js";
@@ -45,13 +46,14 @@ export const useButton = defineButton({
   },
 });
 
-/** ▲▼ na tela de Pokémon do item: move o cursor. */
+/** O select da tela de Pokémon do item (e os ▲▼ das mensagens antigas): move o cursor. */
 export const useCursorButton = defineButton({
   prefix: "usecur",
   async execute(interaction, [userId, item, cursor], container) {
     if (!(await ownerOnly(interaction, userId))) return;
     await interaction.deferUpdate();
-    await interaction.editReply({ ...(await partyPicker(container, userId!, item!, Number(cursor), interaction.guildId)), attachments: [] });
+    const at = interaction.isStringSelectMenu() ? Number(interaction.values[0]) : Number(cursor);
+    await interaction.editReply({ ...(await partyPicker(container, userId!, item!, at || 0, interaction.guildId)), attachments: [] });
   },
 });
 
@@ -110,50 +112,48 @@ export const evolutionReplayButton = defineButton({
   },
 });
 
+/**
+ * Usar um item (o botão Usar da mochila e o `.usar`/`.mochila usar`): a Teachy TV e o Fame Checker abrem a tela
+ * deles, o Repel vale na hora (texto) e o resto pergunta em qual Pokémon (ou usa direto, com a posição).
+ */
+export async function useItem(container: Container, userId: string, ownerName: string, guildId: string | null, itemName: string, slot?: number): Promise<Payload> {
+  const item = container.gameData.item(itemName);
+  if (!item) return errorNotice("Esse item não existe.");
+  const bag = await container.bag.get(userId);
+  if (!bag[item.name]) return errorNotice(`Você não tem **${item.displayName}**.`);
+  if (item.name === TEACHY_TV) return teachyTvCard(container, userId);
+  if (item.name === FAME_CHECKER_ITEM) return fameCheckerCard(container, userId, ownerName);
+  if (REPELS.has(item.name)) return notice(await useRepel(container, userId, item.name));
+  const party = await container.game.party(userId);
+  if (!party.some((owned) => isFieldUsable(item.name, owned.data.versionGroup))) return errorNotice(`O Professor Oak avisa: não é hora de usar **${item.displayName}**!`);
+  return slot === undefined ? partyPicker(container, userId, item.name, 0, guildId) : useItemFromBag(container, userId, item.name, slot);
+}
+
+/** `.usar <item> [posição]` (também `.mochila usar`, `.bolsa usar`, `.bag use`). */
+export async function useCommand({ message, args, prefix, container }: CommandContext): Promise<void> {
+  const trainer = await container.trainers.find(message.author.id);
+  if (!trainer) {
+    await message.reply(errorNotice(`Você ainda não começou! Use \`${prefix}cadastro\`.`));
+    return;
+  }
+  const last = Number(args.at(-1));
+  const hasSlot = args.length > 1 && Number.isInteger(last) && last >= 1 && last <= 6;
+  const query = (hasSlot ? args.slice(0, -1) : args).join(" ");
+  const item = query ? container.gameData.item(query) : undefined;
+  if (!item) {
+    await message.reply(errorNotice(`Uso: \`${prefix}mochila usar <item> [posição]\`. Veja seus itens na \`${prefix}mochila\`.`));
+    return;
+  }
+  const payload = await useItem(container, trainer.userId, message.author.username, message.guildId, item.name, hasSlot ? last - 1 : undefined);
+  const sent = await message.reply(payload);
+  const replayId = "flags" in payload ? replayIdOf(payload) : undefined;
+  if (replayId && "flags" in payload) scheduleEvolutionStill(replayId, payload, (still) => sent.edit(still));
+}
+
 export default defineCommand({
   name: "usar",
-  description: "Usa um item da mochila num Pokémon da equipe (fora da batalha).",
+  description: "Usa um item da mochila num Pokémon da equipe (fora da batalha). O mesmo que .mochila usar.",
   aliases: ["use"],
   usage: "<item> [posição na equipe 1-6]",
-  async execute({ message, args, prefix, container }) {
-    const trainer = await container.trainers.find(message.author.id);
-    if (!trainer) {
-      await message.reply(errorNotice(`Você ainda não começou! Use \`${prefix}cadastro\`.`));
-      return;
-    }
-    const last = Number(args.at(-1));
-    const hasSlot = args.length > 1 && Number.isInteger(last) && last >= 1 && last <= 6;
-    const query = (hasSlot ? args.slice(0, -1) : args).join(" ");
-    const item = query ? container.gameData.item(query) : undefined;
-    if (!item) {
-      await message.reply(errorNotice(`Uso: \`${prefix}usar <item> [posição]\`. Veja seus itens na \`${prefix}mochila\`.`));
-      return;
-    }
-    const bag = await container.bag.get(trainer.userId);
-    if (!bag[item.name]) {
-      await message.reply(errorNotice(`Você não tem **${item.displayName}**.`));
-      return;
-    }
-    if (item.name === TEACHY_TV) {
-      await message.reply(await teachyTvCard(container, trainer.userId));
-      return;
-    }
-    if (item.name === FAME_CHECKER_ITEM) {
-      await message.reply(await fameCheckerCard(container, trainer.userId, message.author.username));
-      return;
-    }
-    if (REPELS.has(item.name)) {
-      await message.reply(notice(await useRepel(container, trainer.userId, item.name)));
-      return;
-    }
-    const party = await container.game.party(trainer.userId);
-    if (!party.some((owned) => isFieldUsable(item.name, owned.data.versionGroup))) {
-      await message.reply(errorNotice(`O Professor Oak avisa: não é hora de usar **${item.displayName}**!`));
-      return;
-    }
-    const payload = hasSlot ? await useItemFromBag(container, trainer.userId, item.name, last - 1) : await partyPicker(container, trainer.userId, item.name, 0, message.guildId);
-    const sent = await message.reply(payload);
-    const replayId = replayIdOf(payload);
-    if (replayId) scheduleEvolutionStill(replayId, payload, (still) => sent.edit(still));
-  },
+  execute: useCommand,
 });

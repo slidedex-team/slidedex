@@ -868,7 +868,7 @@ test("Opções: o menu de campo tem Opções e o estilo de batalha troca entre T
   await playButton.execute(interaction(["f:bag"]) as never, ["u1", "field"], container);
   assert.equal(replies.length, 1);
   assert.ok((replies[0]!.flags ?? 0) & 64, "efêmera");
-  assert.match(json(replies[0] as never), /bag:u1|bagclose:u1/);
+  assert.match(json(replies[0] as never), /bagcat:u1/);
   assert.equal(edits.length, 0);
   await playButton.execute(interaction(["f:options"]) as never, ["u1", "field"], container);
   assert.match(edits.at(-1)!, /OPÇÕES/);

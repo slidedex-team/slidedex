@@ -12,16 +12,16 @@ import { partyCard } from "../../modules/trainers/presentParty.js";
 import { PARTY_SIZE } from "../../modules/trainers/TrainerService.js";
 import { COLORS, errorNotice, notice, ephemeral, noticeCard } from "../../modules/ui/v2.js";
 
-// ▲▼ da tela de Pokémon: party:<userId>:<cursor>:<rótulo>
+// o select da tela de Pokémon (party:<userId>, o valor é a posição) e os ▲▼ das mensagens antigas (party:<userId>:<cursor>)
 export const partyButton = defineButton({
   prefix: "party",
   async execute(interaction, [userId, cursor], container) {
-    if (!interaction.isButton()) return;
     if (interaction.user.id !== userId) {
       await interaction.reply(ephemeral(errorNotice("Essa equipe não é sua.")));
       return;
     }
-    const payload = await partyCard(container, userId, interaction.user.username, interaction.guildId, Number(cursor) || 0);
+    const at = interaction.isStringSelectMenu() ? Number(interaction.values[0]) : Number(cursor);
+    const payload = await partyCard(container, userId, interaction.user.username, interaction.guildId, at || 0);
     await interaction.update({ ...payload, attachments: [] });
   },
 });
@@ -89,6 +89,13 @@ export const heldItemButton = defineButton({
       await interaction.editReply({ ...(await partyAt(container, interaction, owned.ownerId, owned.id)), attachments: [] });
       return;
     }
+    // os selects da mochila: cat escolhe o bolso, pick o item do bolso (só mostra; o botão é que dá)
+    if (action === "cat" || action === "pick") {
+      const value = interaction.isStringSelectMenu() ? interaction.values[0] : undefined;
+      const where = action === "cat" ? (isPocket(value) ? value : "items") : isPocket(pocket) ? pocket : "items";
+      await interaction.editReply({ ...(await heldBagCard(container, owned, interaction.guildId, where, action === "pick" ? Number(value) || 0 : 0)), attachments: [] });
+      return;
+    }
     const where = isPocket(pocket) ? pocket : "items";
     if (action === "bag") {
       await interaction.editReply({ ...(await heldBagCard(container, owned, interaction.guildId, where, Number(cursor) || 0)), attachments: [] });
@@ -106,10 +113,12 @@ export const heldItemButton = defineButton({
   },
 });
 
+const PARTY_ACTIONS = new Set(["adicionar", "add", "retirar", "remover", "depositar", "pc", "lider", "líder", "lead"]);
+
 export default defineCommand({
-  name: "equipe",
-  description: "Mostra sua equipe (até 6). Para guardar ou tirar Pokémon do PC, use o PC do Centro Pokémon no jogo.",
-  aliases: ["party", "time"],
+  name: "pokemon",
+  description: "Mostra sua equipe (até 6), como o POKéMON do menu do jogo. Para guardar ou tirar Pokémon do PC, use o PC do Centro Pokémon no jogo.",
+  aliases: ["equipe", "party", "time"],
   usage: "[lider <número>]",
   async execute({ message, args, prefix, container }) {
     const trainer = await container.trainers.find(message.author.id);
@@ -118,6 +127,11 @@ export default defineCommand({
       return;
     }
     const [action, rawIndex] = args;
+    // .pokemon era um atalho da Pokédex: quem digita um nome ou número de espécie ganha a dica do .dex
+    if (action && !PARTY_ACTIONS.has(action.toLowerCase())) {
+      await message.reply(errorNotice(`O \`${prefix}pokemon\` mostra a sua equipe. Para ver uma espécie na Pokédex, use \`${prefix}dex ${args.join(" ")}\`. Para trocar o primeiro da equipe: \`${prefix}pokemon lider <número>\`.`));
+      return;
+    }
     if (action) {
       if (await inBattle(container, trainer.userId)) {
         await message.reply(errorNotice(IN_BATTLE_MESSAGE));
@@ -125,7 +139,7 @@ export default defineCommand({
       }
       const owned = await container.pokemon.findByIndex(trainer.userId, Number(rawIndex));
       if (!owned) {
-        await message.reply(errorNotice(`Uso: \`${prefix}equipe lider <número>\` com o número do Pokémon (aparece no \`${prefix}info\` e na página da espécie na \`${prefix}pokedex\`).`));
+        await message.reply(errorNotice(`Uso: \`${prefix}pokemon lider <número>\` com o número do Pokémon (aparece no \`${prefix}info\` e na página da espécie na \`${prefix}dex\`).`));
         return;
       }
       const name = `${container.emojis.pokemon(owned.data.species)} **${pokemonName(container, owned.data)}** (#${owned.index})`;
@@ -150,7 +164,7 @@ export default defineCommand({
           return;
         }
         default:
-          await message.reply(errorNotice(`Uso: \`${prefix}equipe lider <número>\``));
+          await message.reply(errorNotice(`Uso: \`${prefix}pokemon lider <número>\``));
           return;
       }
     }

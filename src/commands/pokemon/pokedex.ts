@@ -30,7 +30,7 @@ export const pokedexButton = defineButton({
 export default defineCommand({
   name: "pokedex",
   description: "Abre a sua Pokédex: vistos, capturados, listas, habitats e a página de cada Pokémon.",
-  aliases: ["dex", "pokemon", "p", "pokemons", "lista"],
+  aliases: ["dex"],
   usage: "[número ou nome do Pokémon]",
   async execute({ message, args, prefix, container }) {
     if (!(await container.trainers.find(message.author.id))) {

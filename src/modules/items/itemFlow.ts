@@ -13,6 +13,7 @@ import { hpBar, hpOf, partyScreenMon, STATUS_LABELS, statusBadge } from "../trai
 import { DEFAULT_REGION, REGIONS } from "../../domain/games.js";
 import { battleRenderVersionGroup } from "../battle-render/index.js";
 import { PARTY_DESCRIPTIONS, renderPartyScreen } from "../party-render/index.js";
+import { row as pickRow, selectMenu } from "../ui/picker.js";
 import { attachment, COLORS, componentEmoji, gallery, text, v2, type V2Payload } from "../ui/v2.js";
 import { bumpEvolutionCard, newReplayId, renderEvolutionClip, replayButton, storeEvolutionReplay } from "../evolution/evolutionClip.js";
 import { nationalDexEnabled } from "../pokedex/dex.js";
@@ -153,36 +154,35 @@ export async function partyPicker(container: Container, userId: string, item: st
   if (image) box.addMediaGalleryComponents(gallery({ url: image.url, description: "Usar em qual Pokémon?" }));
   else box.addTextDisplayComponents(text("Usar em qual Pokémon?", ...party.map((owned, index) => "**" + (index + 1) + ".** " + partyMemberLine(container, owned.data))));
   const selected = party[slot];
+  // escolher no select só move o cursor da tela; o botão é que usa (dá para conferir o HP antes)
   if (selected) {
-    const last = party.length - 1;
-    const nav = (label: string, next: number, direction: string) => new ButtonBuilder().setCustomId(customId("usecur", userId, item, next, direction)).setLabel(label).setStyle(ButtonStyle.Secondary);
+    box.addActionRowComponents(
+      pickRow(
+        selectMenu(
+          customId("usecur", userId, item),
+          "Usar em qual Pokémon?",
+          party.map((owned, index) => {
+            const { hp, maxHp } = hpOf(container, owned.data);
+            return {
+              label: pokemonName(container, owned.data) + " · Nv. " + owned.data.level + " · " + hp + "/" + maxHp + " HP",
+              value: String(index),
+              description: owned.data.status ? STATUS_LABELS[owned.data.status] : undefined,
+              emoji: componentEmoji(container.emojis.pokemon(owned.data.species)),
+            };
+          }),
+          String(slot),
+        ),
+      ),
+    );
     const use = new ButtonBuilder()
       .setCustomId(customId("use", userId, item, slot))
       .setLabel(("Usar em " + pokemonName(container, selected.data)).slice(0, 80))
       .setStyle(ButtonStyle.Primary)
       .setEmoji(componentEmoji(container.emojis.pokemon(selected.data.species, "❔"))!);
-    // o CANCELAR da tela: o item continua na mochila
-    const cancel = new ButtonBuilder().setCustomId(customId("usex", userId, item)).setLabel("Cancelar").setStyle(ButtonStyle.Secondary).setEmoji("✖️");
-    box.addActionRowComponents(new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(nav("▲", slot <= 0 ? last : slot - 1, "u"), nav("▼", slot >= last ? 0 : slot + 1, "d"), use, cancel));
-    box.addActionRowComponents(
-      new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
-        new StringSelectMenuBuilder()
-          .setCustomId(customId("usesel", userId, item))
-          .setPlaceholder("Escolha um Pokémon")
-          .addOptions(
-            party.map((owned, index) => {
-              const { hp, maxHp } = hpOf(container, owned.data);
-              const emoji = componentEmoji(container.emojis.pokemon(owned.data.species));
-              return {
-                label: (pokemonName(container, owned.data) + " · Nv. " + owned.data.level + " · " + hp + "/" + maxHp + " HP").slice(0, 100),
-                value: String(index),
-                ...(owned.data.status ? { description: STATUS_LABELS[owned.data.status] } : {}),
-                ...(emoji ? { emoji } : {}),
-              };
-            }),
-          ),
-      ),
-    );
+    // de volta para a mochila, com o cursor no item (o item continua lá)
+    const pocket = itemData?.pocket ?? "items";
+    const bag = new ButtonBuilder().setCustomId(customId("bag", userId, pocket, item, "voltar")).setLabel("Mochila").setStyle(ButtonStyle.Secondary).setEmoji("🎒");
+    box.addActionRowComponents(pickRow(use, bag));
   }
   return v2(box, image ? [image.file] : []);
 }

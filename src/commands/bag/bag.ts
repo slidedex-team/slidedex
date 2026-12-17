@@ -5,6 +5,7 @@ import { giveHeldItem, heldChangeNotice } from "../../modules/items/heldItems.js
 import { bagCard, isPocket } from "../../modules/trainers/presentBag.js";
 import { partyCard } from "../../modules/trainers/presentParty.js";
 import { errorNotice, notice, ephemeral, noticeCard } from "../../modules/ui/v2.js";
+import { useCommand, useItem } from "./use.js";
 
 const POCKET_ALIASES: Record<string, string> = {
   itens: "items",
@@ -29,8 +30,56 @@ export const bagButton = defineButton({
       return;
     }
     if (!isPocket(pocket) || !interaction.guildId) return;
-    const payload = await bagCard(container, userId, interaction.user.username, interaction.guildId, pocket, Number(cursor) || 0);
+    // a posição na lista ou o nome do item (voltando da tela de usar, o cursor fica no item)
+    const at = cursor !== undefined && /^\d+$/.test(cursor) ? Number(cursor) : (cursor ?? 0);
+    const payload = await bagCard(container, userId, interaction.user.username, interaction.guildId, pocket, at);
     await interaction.update({ ...payload, attachments: [] });
+  },
+});
+
+/** Os selects da mochila: bagcat:<userId> troca de bolso, bagitem:<userId>:<bolso> escolhe o item (só mostra a descrição). */
+export const bagPickSelect = defineButton({
+  prefix: "bagcat",
+  async execute(interaction, [userId], container) {
+    if (interaction.user.id !== userId) {
+      await interaction.reply(ephemeral(errorNotice("Essa mochila não é sua.")));
+      return;
+    }
+    const pocket = interaction.isStringSelectMenu() ? interaction.values[0] : undefined;
+    await interaction.update({ ...(await bagCard(container, userId, interaction.user.username, interaction.guildId ?? "", isPocket(pocket) ? pocket : "items")), attachments: [] });
+  },
+});
+
+export const bagItemSelect = defineButton({
+  prefix: "bagitem",
+  async execute(interaction, [userId, pocket], container) {
+    if (interaction.user.id !== userId) {
+      await interaction.reply(ephemeral(errorNotice("Essa mochila não é sua.")));
+      return;
+    }
+    const index = interaction.isStringSelectMenu() ? Number(interaction.values[0]) || 0 : 0;
+    await interaction.update({ ...(await bagCard(container, userId, interaction.user.username, interaction.guildId ?? "", isPocket(pocket) ? pocket : "items", index)), attachments: [] });
+  },
+});
+
+/** O Usar da mochila: abre a tela do item (Pokémon, Teachy TV, Fame Checker) na mesma mensagem; o Repel vale na hora. */
+export const bagUseButton = defineButton({
+  prefix: "baguse",
+  async execute(interaction, [userId, item], container) {
+    if (interaction.user.id !== userId || !item) {
+      await interaction.reply(ephemeral(errorNotice("Essa mochila não é sua.")));
+      return;
+    }
+    await interaction.deferUpdate();
+    const payload = await useItem(container, userId, interaction.user.username, interaction.guildId, item);
+    const pocket = container.gameData.item(item)?.pocket;
+    const back = isPocket(pocket) ? pocket : "items";
+    // o que não abre outra tela (Repel, erro) aparece na própria mochila, com o cursor no item
+    if ("content" in payload) {
+      await interaction.editReply({ ...(await bagCard(container, userId, interaction.user.username, interaction.guildId ?? "", back, item, payload.content)), attachments: [] });
+      return;
+    }
+    await interaction.editReply({ ...payload, attachments: [] });
   },
 });
 
@@ -60,7 +109,8 @@ export const bagGiveButton = defineButton({
     await interaction.deferUpdate();
     const choose = (cursor: number, notice?: string) => partyCard(container, userId, interaction.user.username, interaction.guildId, cursor, { give: { item }, ...(notice ? { notice } : {}) });
     if (step !== "to") {
-      await interaction.editReply({ ...(await choose(step === "nav" ? Number(arg) || 0 : 0)), attachments: [] });
+      const at = interaction.isStringSelectMenu() && step === "nav" ? Number(interaction.values[0]) : Number(arg);
+      await interaction.editReply({ ...(await choose(step === "nav" ? at || 0 : 0)), attachments: [] });
       return;
     }
     const pokemonId = interaction.isStringSelectMenu() ? interaction.values[0] : arg;
@@ -82,12 +132,19 @@ export const bagGiveButton = defineButton({
   },
 });
 
+const USE_WORDS = new Set(["usar", "use"]);
+
 export default defineCommand({
   name: "mochila",
-  description: "Abre a sua mochila, separada em bolsos como no jogo.",
-  aliases: ["bag", "itens", "inventario", "inventário"],
-  usage: "[itens|bolas|tm|berries|chave]",
-  async execute({ message, args, prefix, container }) {
+  description: "Abre a sua mochila, separada em bolsos como no jogo. Com usar <item>, usa um item direto.",
+  aliases: ["bolsa", "bag", "itens", "inventario", "inventário"],
+  usage: "[itens|bolas|tm|berries|chave] | usar <item> [posição]",
+  async execute(context) {
+    const { message, args, prefix, container } = context;
+    if (USE_WORDS.has(args[0]?.toLowerCase() ?? "")) {
+      await useCommand({ ...context, args: args.slice(1) });
+      return;
+    }
     if (!(await container.trainers.find(message.author.id))) {
       await message.reply(errorNotice(`Você ainda não começou! Use \`${prefix}iniciar\`.`));
       return;

@@ -104,6 +104,15 @@ export const battleButton = defineButton({
         case "bag":
           payload = await battleMenu(container, userId!, { kind: "bag", pocket: isPocket(args[0]) ? args[0] : "items", cursor: Number(args[1]) || 0 });
           break;
+        // os selects da mochila: o bolso e o item (só mostram; o Usar é que gasta o turno)
+        case "bagcat": {
+          const pocket = interaction.isStringSelectMenu() ? interaction.values[0] : undefined;
+          payload = await battleMenu(container, userId!, { kind: "bag", pocket: isPocket(pocket) ? pocket : "items", cursor: 0 });
+          break;
+        }
+        case "bagpick":
+          payload = await battleMenu(container, userId!, { kind: "bag", pocket: isPocket(args[0]) ? args[0] : "items", cursor: interaction.isStringSelectMenu() ? Number(interaction.values[0]) || 0 : 0 });
+          break;
         case "pmenu": {
           const [mode, cursorText, item] = args;
           const cursor = Number(cursorText) || 0;

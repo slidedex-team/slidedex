@@ -12,6 +12,7 @@ import { isFieldUsable } from "../items/itemFlow.js";
 import { POCKET_LABELS } from "../presentation/labels.js";
 import { berryPowderOf } from "../campaign/script.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
+import { pageButtons, pagedSelect, row, selectMenu, type PickOption, type Row } from "../ui/picker.js";
 
 export const POCKETS = ["items", "poke-balls", "tm-hm", "berries", "key-items"] as const;
 export type Pocket = (typeof POCKETS)[number];
@@ -32,7 +33,8 @@ export interface BagViewOptions {
   versionGroup: BattleRenderVersionGroup;
   gender: "male" | "female";
   pocket: Pocket;
-  cursor: number;
+  /** A posição na lista do bolso, ou o nome do item (voltar para a mochila com o cursor nele). */
+  cursor: number | string;
 }
 
 export interface BagView {
@@ -40,7 +42,7 @@ export interface BagView {
   current: Pocket;
   /** Bolsos navegáveis com ◀▶ (no FRLG a TM Case e a Berry Pouch ficam fora, em botões próprios). */
   main: readonly Pocket[];
-  entries: { item: ItemData | undefined; name: string; quantity: number }[];
+  entries: { item: ItemData | undefined; name: string; quantity: number; /** O golpe do TM/HM. */ move?: string }[];
   row: number;
   image?: { file: AttachmentBuilder; url: string };
   caption: string;
@@ -61,10 +63,15 @@ export async function bagView(container: Container, options: BagViewOptions): Pr
   const isHm = (name: string) => hmsFirst && /^hm\d+$/.test(name);
   const entries = Object.entries(bag)
     .filter(([, quantity]) => quantity > 0)
-    .map(([name, quantity]) => ({ item: container.gameData.item(name), name, quantity }))
+    .map(([name, quantity]) => {
+      const move = machineMoves.get(name)?.displayName;
+      return { item: container.gameData.item(name), name, quantity, ...(move ? { move } : {}) };
+    })
     .filter((entry) => (entry.item?.pocket ?? "items") === current)
     .sort((a, b) => Number(isHm(b.name)) - Number(isHm(a.name)) || (a.item?.id ?? 0) - (b.item?.id ?? 0));
-  const row = Math.min(Math.max(0, options.cursor), entries.length);
+  // sem a linha CANCELAR do jogo: o cursor fica sempre num item (o select escolhe, não há o que cancelar)
+  const at = typeof options.cursor === "string" ? Math.max(0, entries.findIndex((entry) => entry.name === options.cursor)) : options.cursor;
+  const row = Math.min(Math.max(0, at), Math.max(0, entries.length - 1));
   const selected = entries[row];
   const description = selected?.item ? (container.text.itemDescription(selected.item) ?? selected.item.shortEffect) : undefined;
   const png = await renderBagScreen({
@@ -105,30 +112,60 @@ export function bagTextFallback(container: Container, view: BagView): string[] {
   return [`**${FRLG_CASES[view.current] ?? POCKET_LABELS[view.current]}**`, lines.length ? lines.join("\n") : "-# Vazio."];
 }
 
-/** ◀ ▲ ▼ ▶ e, no FRLG, Mochila / TM Case / Berry Pouch; `id` monta o customId de cada destino. */
-export function bagNavRows(view: BagView, id: (pocket: Pocket, cursor: number, label: string) => string, cases: readonly Pocket[] = ["tm-hm", "berries"]): ActionRowBuilder<MessageActionRowComponentBuilder>[] {
-  const nav = (label: string, nextPocket: Pocket, nextCursor: number, disabled = false) =>
-    new ButtonBuilder().setCustomId(id(nextPocket, nextCursor, label)).setLabel(label).setStyle(ButtonStyle.Secondary).setDisabled(disabled);
-  const { main, current, row, entries } = view;
-  const inMain = main.includes(current);
-  const mainIndex = Math.max(0, main.indexOf(current));
-  const rows = [
-    new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
-      nav("◀", main[(mainIndex + main.length - 1) % main.length]!, 0, !inMain),
-      nav("▲", current, row - 1, row <= 0),
-      nav("▼", current, row + 1, row >= entries.length),
-      nav("▶", main[(mainIndex + 1) % main.length]!, 0, !inMain),
-    ),
-  ];
-  if (view.versionGroup === "firered-leafgreen" && cases.length) {
-    rows.push(
-      new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
-        nav("Mochila", "items", 0, inMain),
-        ...cases.map((pocket) => nav(FRLG_CASES[pocket]!, pocket, 0, current === pocket)),
-      ),
-    );
-  }
-  return rows;
+const POCKET_EMOJI: Record<Pocket, [string, string]> = {
+  items: ["potion", "🎒"],
+  "key-items": ["bicycle", "🔑"],
+  "poke-balls": ["poke-ball", "⚪"],
+  "tm-hm": ["tm-case", "💿"],
+  berries: ["berry-pouch", "🍓"],
+};
+
+/** O nome de um bolso (no FRLG, a TM Case e a Berry Pouch) e o emoji dele. */
+export function pocketLabel(container: Container, view: Pick<BagView, "versionGroup">, pocket: Pocket): { label: string; emoji: ReturnType<typeof componentEmoji> } {
+  const caseName = view.versionGroup === "firered-leafgreen" ? FRLG_CASES[pocket] : undefined;
+  const [item, fallback] = POCKET_EMOJI[pocket];
+  return { label: caseName ?? POCKET_LABELS[pocket] ?? pocket, emoji: componentEmoji(container.emojis.item(item, fallback)) ?? componentEmoji(fallback) };
+}
+
+/** A linha de um item no select: nome, quantidade (os itens-chave não têm) e o golpe do TM. */
+export function bagEntryOption(container: Container, entry: BagView["entries"][number], index: number): PickOption {
+  const name = entry.item?.displayName ?? entry.name;
+  const amount = entry.item?.pocket === "key-items" ? "" : " ×" + entry.quantity;
+  const description = entry.item ? (container.text.itemDescription(entry.item) ?? entry.item.shortEffect) : undefined;
+  return {
+    label: name + (entry.move ? " · " + entry.move : "") + amount,
+    value: String(index),
+    description: description?.replace(/\s+/g, " "),
+    emoji: componentEmoji(container.emojis.item(entry.name)),
+  };
+}
+
+export interface BagPickerIds {
+  /** Select do bolso (o valor é o bolso). */
+  pocket: string;
+  /** Select do item (o valor é a posição na lista do bolso). */
+  item: string;
+  /** Botões de página: o índice do primeiro item da página de destino. */
+  page: (start: number, label: string) => string;
+}
+
+/**
+ * Os selects da mochila: o bolso (no FRLG também a TM Case e a Berry Pouch) e o item do bolso, com a página quando
+ * passa de 25. Devolve as linhas e os botões de página (que vão junto dos botões de ação, na mesma linha).
+ */
+export function bagPicker(container: Container, view: BagView, ids: BagPickerIds, cases: readonly Pocket[] = ["tm-hm", "berries"]): { rows: Row[]; pages: ButtonBuilder[] } {
+  const pockets = [...view.main, ...(view.versionGroup === "firered-leafgreen" ? cases : [])];
+  const pocketMenu = selectMenu(
+    ids.pocket,
+    "Bolso",
+    pockets.map((pocket) => ({ value: pocket, ...pocketLabel(container, view, pocket) })),
+    view.current,
+  );
+  const rows = [row(pocketMenu)];
+  if (!view.entries.length) return { rows, pages: [] };
+  const items = pagedSelect(ids.item, "Escolha um item", view.entries.map((entry, index) => bagEntryOption(container, entry, index)), view.row);
+  rows.push(row(items.menu));
+  return { rows, pages: pageButtons(items, ids.page) };
 }
 
 /** Item de um Pokémon (o "ITEM" da tela de equipe): a mochila do jogo para escolher o que ele vai segurar. */
@@ -151,20 +188,32 @@ export async function heldBagCard(container: Container, owned: OwnedPokemon, gui
   else card.addTextDisplayComponents(text(...bagTextFallback(container, view)));
   if (notice) card.addTextDisplayComponents(text(notice));
   card.addSeparatorComponents(separator()).addTextDisplayComponents(text("-# Escolha na mochila o que " + name + " vai segurar. TMs, HMs e itens-chave não podem ser segurados."));
-  for (const navRow of bagNavRows(view, (nextPocket, nextCursor, label) => customId(HELD_PREFIX, userId, owned.id, "bag", nextPocket, nextCursor, label))) card.addActionRowComponents(navRow);
+  const picker = bagPicker(container, view, {
+    pocket: customId(HELD_PREFIX, userId, owned.id, "cat"),
+    item: customId(HELD_PREFIX, userId, owned.id, "pick", view.current),
+    page: (start, label) => customId(HELD_PREFIX, userId, owned.id, "bag", view.current, start, label),
+  });
+  for (const pickerRow of picker.rows) card.addActionRowComponents(pickerRow);
   const selected = view.entries[view.row];
-  const actions = new ActionRowBuilder<MessageActionRowComponentBuilder>();
+  const actions: ButtonBuilder[] = [...picker.pages];
   if (selected && canHold(selected.item) && selected.name !== owned.data.heldItem) {
     const label = (heldName ? "Trocar por " : "Dar ") + (selected.item?.displayName ?? selected.name) + (heldName ? "" : " a " + name);
-    actions.addComponents(new ButtonBuilder().setCustomId(customId(HELD_PREFIX, userId, owned.id, "give", view.current, view.row, selected.name)).setLabel(label.slice(0, 80)).setStyle(ButtonStyle.Primary).setEmoji("🤲"));
+    actions.push(new ButtonBuilder().setCustomId(customId(HELD_PREFIX, userId, owned.id, "give", view.current, view.row, selected.name)).setLabel(label.slice(0, 80)).setStyle(ButtonStyle.Primary).setEmoji("🤲"));
   }
-  if (owned.data.heldItem) actions.addComponents(new ButtonBuilder().setCustomId(customId(HELD_PREFIX, userId, owned.id, "take", view.current, view.row)).setLabel("Tirar o item").setStyle(ButtonStyle.Danger));
-  actions.addComponents(new ButtonBuilder().setCustomId(customId(HELD_PREFIX, userId, owned.id, "party")).setLabel("Voltar à equipe").setStyle(ButtonStyle.Secondary));
-  card.addActionRowComponents(actions);
+  if (owned.data.heldItem) actions.push(new ButtonBuilder().setCustomId(customId(HELD_PREFIX, userId, owned.id, "take", view.current, view.row)).setLabel("Tirar o item").setStyle(ButtonStyle.Danger));
+  actions.push(new ButtonBuilder().setCustomId(customId(HELD_PREFIX, userId, owned.id, "party")).setLabel("Equipe").setStyle(ButtonStyle.Secondary).setEmoji("🐾"));
+  card.addActionRowComponents(row(...actions.slice(0, 5)));
   return v2(card, view.image ? [view.image.file] : []);
 }
 
-export async function bagCard(container: Container, userId: string, ownerName: string, guildId: string, pocket: Pocket, cursor = 0, notice?: string): Promise<V2Payload> {
+/** Itens que o botão Usar da mochila resolve (os de usar num Pokémon e os que abrem a própria tela ou valem na hora). */
+const USE_FROM_BAG = new Set(["repel", "super-repel", "max-repel", "teachy-tv", "fame-checker"]);
+
+export function canUseFromBag(item: string, party: { data: { versionGroup: OwnedPokemon["data"]["versionGroup"] } }[]): boolean {
+  return USE_FROM_BAG.has(item) || party.some((owned) => isFieldUsable(item, owned.data.versionGroup));
+}
+
+export async function bagCard(container: Container, userId: string, ownerName: string, guildId: string, pocket: Pocket, cursor: number | string = 0, notice?: string): Promise<V2Payload> {
   const [bag, trainer, settings, party] = await Promise.all([
     container.bag.get(userId),
     container.trainers.find(userId),
@@ -179,40 +228,29 @@ export async function bagCard(container: Container, userId: string, ownerName: s
   if (view.image) card.addMediaGalleryComponents(gallery({ url: view.image.url, description: view.caption }));
   else card.addTextDisplayComponents(text(...bagTextFallback(container, view)));
   if (notice) card.addTextDisplayComponents(text(notice));
-  card.addSeparatorComponents(separator()).addTextDisplayComponents(text(`-# Dinheiro: ${money}`));
-  for (const navRow of bagNavRows(view, (nextPocket, nextCursor, label) => customId("bag", userId, nextPocket, nextCursor, label))) card.addActionRowComponents(navRow);
-  // o que no jogo é o menu do item (DAR) e a linha CANCELAR da lista viram botões
   const selected = view.entries[view.row];
-  const actions = new ActionRowBuilder<MessageActionRowComponentBuilder>();
-  if (selected && canHold(selected.item) && party.length) {
-    actions.addComponents(new ButtonBuilder().setCustomId(customId("baggive", userId, selected.name)).setLabel(("Dar " + (selected.item?.displayName ?? selected.name) + " a um Pokémon").slice(0, 80)).setStyle(ButtonStyle.Secondary).setEmoji("🤲"));
-  }
   // FieldUseFunc_PowderJar: "POWDER QTY: {quantidade}"
   if (selected?.name === "powder-jar") {
     const campaign = await container.campaigns?.get(userId).catch(() => undefined);
     card.addTextDisplayComponents(text("🫙 **Berry Powder:** " + (campaign ? berryPowderOf(campaign.state) : 0) + " · troque com o homem da casa de Cerulean ao lado da loja de bicicletas."));
   }
-  if (selected?.name === "teachy-tv") actions.addComponents(new ButtonBuilder().setCustomId(customId("ttv", userId, "menu")).setLabel("Ligar a Teachy TV").setStyle(ButtonStyle.Primary).setEmoji("📺"));
-  if (selected?.name === "fame-checker") actions.addComponents(new ButtonBuilder().setCustomId(customId("fc", userId, "p", 0, "main")).setLabel("Abrir o Fame Checker").setStyle(ButtonStyle.Primary).setEmoji(componentEmoji(container.emojis.item("fame-checker")) ?? "📇"));
-  // o FECHAR da TM Case e da Berry Pouch guarda o estojo e volta para a mochila; o CANCELAR da mochila fecha tudo
-  const inCase = versionGroup === "firered-leafgreen" && (pocket === "tm-hm" || pocket === "berries");
-  actions.addComponents(
-    inCase
-      ? new ButtonBuilder().setCustomId(customId("bag", userId, "items", 0, "fechar")).setLabel("Fechar").setStyle(selected ? ButtonStyle.Secondary : ButtonStyle.Primary).setEmoji("✖️")
-      : new ButtonBuilder().setCustomId(customId("bagclose", userId)).setLabel("Fechar mochila").setStyle(selected ? ButtonStyle.Secondary : ButtonStyle.Primary).setEmoji("✖️"),
-  );
-  card.addActionRowComponents(actions);
-
-  const usable = view.entries.filter(({ name }) => party.some((owned) => isFieldUsable(name, owned.data.versionGroup))).slice(0, 25);
-  if (usable.length) {
-    card.addActionRowComponents(
-      new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
-        new StringSelectMenuBuilder()
-          .setCustomId(customId("bagsel", userId, view.current))
-          .setPlaceholder("Usar um item...")
-          .addOptions(usable.map(({ item, name, quantity }) => ({ label: `${item?.displayName ?? name} ×${quantity}`.slice(0, 100), value: name, description: item?.shortEffect?.slice(0, 100) || undefined, emoji: componentEmoji(container.emojis.item(name)) }))),
-      ),
-    );
+  card.addSeparatorComponents(separator()).addTextDisplayComponents(text(`-# Dinheiro: ${money}`));
+  // o bolso e o item nos selects; escolher só mostra a descrição, e o botão faz (o menu USAR/DAR do jogo)
+  const picker = bagPicker(container, view, {
+    pocket: customId("bagcat", userId),
+    item: customId("bagitem", userId, view.current),
+    page: (start, label) => customId("bag", userId, view.current, start, label),
+  });
+  for (const pickerRow of picker.rows) card.addActionRowComponents(pickerRow);
+  const actions: ButtonBuilder[] = [...picker.pages];
+  if (selected && canUseFromBag(selected.name, party)) {
+    const name = selected.item?.displayName ?? selected.name;
+    const label = selected.name === "teachy-tv" ? "Ligar a Teachy TV" : selected.name === "fame-checker" ? "Abrir o Fame Checker" : "Usar " + name;
+    actions.push(new ButtonBuilder().setCustomId(customId("baguse", userId, selected.name)).setLabel(label.slice(0, 80)).setStyle(ButtonStyle.Primary).setEmoji(componentEmoji(container.emojis.item(selected.name)) ?? "🎒"));
   }
+  if (selected && canHold(selected.item) && party.length) {
+    actions.push(new ButtonBuilder().setCustomId(customId("baggive", userId, selected.name)).setLabel("Dar a um Pokémon").setStyle(ButtonStyle.Secondary).setEmoji("🤲"));
+  }
+  if (actions.length) card.addActionRowComponents(row(...actions));
   return v2(card, view.image ? [view.image.file] : []);
 }

@@ -29,7 +29,7 @@ import { battleRng, dismissIntro, isNpcState, npcAction, npcMeta, npcBattleView,
 import { leveledUp, rememberLevelUps } from "../evolution/afterBattle.js";
 import { scheduleSwap } from "../ui/stillSwaps.js";
 import { gifEnding, playbackStartDelay, renderTrainerIntroAnimation, renderTurnAnimation, type TurnAnimationInput } from "./turnAnimation.js";
-import { bagNavRows, bagTextFallback, bagView, type Pocket } from "../trainers/presentBag.js";
+import { bagPicker, bagTextFallback, bagView, type Pocket } from "../trainers/presentBag.js";
 import { renderPartyScreen } from "../party-render/index.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
 import { battleLines, formatBattleLog, withTrainerEmojis, type TextContext } from "./battleText.js";
@@ -208,29 +208,17 @@ async function battleBagCard(container: Container, userId: string, view: BattleV
   if (bag.image) card.addMediaGalleryComponents(gallery({ url: bag.image.url, description: bag.caption }));
   else card.addTextDisplayComponents(text(...bagTextFallback(container, bag)));
   card.addSeparatorComponents(separator()).addTextDisplayComponents(text(log.slice(-1).join(""), `\nQual item ${monMention(container, view.player.species, view.player.name)} vai usar?`));
-  for (const navRow of bagNavRows(bag, (pocket, cursor, label) => customId("bt", userId, "bag", pocket, cursor, label), ["berries"])) card.addActionRowComponents(navRow);
-  const usable = bag.entries.filter(({ name }) => itemKind(name) !== "unusable");
+  // o bolso e o item nos selects (escolher só mostra a descrição); o Usar é que gasta o turno
+  const picker = bagPicker(container, bag, {
+    pocket: customId("bt", userId, "bagcat"),
+    item: customId("bt", userId, "bagpick", bag.current),
+    page: (start, label) => customId("bt", userId, "bag", bag.current, start, label),
+  }, ["berries"]);
+  for (const pickerRow of picker.rows) card.addActionRowComponents(pickerRow);
   const selected = bag.entries[bag.row];
   const canUse = Boolean(selected && itemKind(selected.name) !== "unusable");
-  if (usable.length) {
-    card.addActionRowComponents(
-      new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
-        new StringSelectMenuBuilder()
-          .setCustomId(customId("btitem", userId))
-          .setPlaceholder("Escolha um item")
-          .addOptions(
-            usable.slice(0, 25).map(({ item, name, quantity }) => ({
-              label: `${item?.displayName ?? name} ×${quantity}`.slice(0, 100),
-              value: name,
-              description: item?.shortEffect?.slice(0, 100) || undefined,
-              emoji: componentEmoji(container.emojis.item(name)),
-            })),
-          ),
-      ),
-    );
-  }
   const use = withEmoji(button(userId, selected ? `Usar ${selected.item?.displayName ?? selected.name}` : "Usar", ["pick", selected?.name ?? "-"], ButtonStyle.Primary, !canUse), selected ? container.emojis.item(selected.name) : "");
-  card.addActionRowComponents(row(use, button(userId, "Voltar", ["menu", "main"])));
+  card.addActionRowComponents(row(...picker.pages, use, button(userId, "Voltar", ["menu", "main"])));
   return v2(card, bag.image ? [bag.image.file] : []);
 }
 

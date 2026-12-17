@@ -502,9 +502,9 @@ const COMMAND_GROUPS: [string, IconName, [string, string, string, string][]][] =
     "Seus Pokémon",
     "heart-pulse",
     [
-      ["equipe", "[lider <número>]", "party, time", "Mostra a sua equipe (até 6) e troca o líder. Para guardar ou tirar Pokémon, use o PC do Centro Pokémon."],
+      ["pokemon", "[lider <número>]", "equipe, party, time", "Mostra a sua equipe (até 6), como o POKéMON do menu do jogo: escolha o Pokémon no menu e veja o resumo ou o item dele. Também troca o líder. Para guardar ou tirar Pokémon, use o PC do Centro Pokémon."],
       ["info", "[número|ultimo]", "i", "Mostra o resumo de um Pokémon seu."],
-      ["pokedex", "[nome ou número]", "dex, pokemon, p, lista", "Abre a sua Pokédex: vistos, capturados, listas, habitats e a página de cada Pokémon. Funciona depois que o Prof. Oak te entrega a Pokédex."],
+      ["pokedex", "[nome ou número]", "dex", "Abre a sua Pokédex: vistos, capturados, listas, habitats e a página de cada Pokémon. Funciona depois que o Prof. Oak te entrega a Pokédex."],
       ["troca", "<@treinador>", "trocar, trade", "Troca um Pokémon da sua equipe com outro treinador, na tela do Trade Center."],
     ],
   ],
@@ -512,8 +512,8 @@ const COMMAND_GROUPS: [string, IconName, [string, string, string, string][]][] =
     "Itens e batalha",
     "backpack",
     [
-      ["mochila", "[itens|bolas|tm|berries|chave]", "bag, itens, inventario", "Abre a mochila, separada em bolsos como no jogo."],
-      ["usar", "<item> [posição 1-6]", "use", "Usa um item da mochila num Pokémon da equipe (fora de batalha)."],
+      ["mochila", "[bolso] | usar <item> [posição]", "bolsa, bag, itens, inventario", "Abre a mochila: escolha o bolso e o item nos menus, leia a descrição e só então use ou dê a um Pokémon. Com usar, usa direto: .mochila usar potion 1, .bolsa usar, .bag use."],
+      ["usar", "<item> [posição 1-6]", "use", "O mesmo que .mochila usar: usa um item num Pokémon da equipe (fora de batalha)."],
       ["batalha", "", "b, battle", "Mostra de novo a sua batalha em andamento."],
     ],
   ],
@@ -553,7 +553,7 @@ export function commandsPage(): string {
 </ol>
 <p>Dúvida sobre um lugar? Veja o <a href="/mapa">mapa</a> com o que cada pessoa fala e os Pokémon de cada rota.</p>
 ${heading("gamepad-2", "Comandos")}
-<p class="muted">O prefixo é o ponto: <code>.jogar</code>, <code>.equipe</code> e assim por diante.</p>
+<p class="muted">O prefixo é o ponto: <code>.jogar</code>, <code>.pokemon</code> e assim por diante.</p>
 ${COMMAND_GROUPS.map(([title, name, rows]) => html`<h3 class="command-group">${icon(name)}<span>${title}</span></h3><div class="commands">${rows.map(([command, usage, aliases, description]) => html`<div class="command"><code>.${command}${usage ? " " + usage : ""}</code><p>${description}</p><span class="small muted">Também: ${aliases.split(", ").map((alias) => "." + alias).join(", ")}</span></div>`)}</div>`)}`,
   });
 }

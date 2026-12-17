@@ -8,6 +8,7 @@ import { battleRenderVersionGroup } from "../battle-render/index.js";
 import { renderPartyScreen, type PartyScreenMon } from "../party-render/index.js";
 import { pokemonName } from "../pokemon/presentPokemon.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
+import { row, selectMenu } from "../ui/picker.js";
 import { PARTY_SIZE } from "./TrainerService.js";
 import { hpBar } from "../emojis/hpBarEmojis.js";
 
@@ -118,50 +119,44 @@ export async function partyCard(container: Container, userId: string, ownerName:
           : `-# ${party.length}/${PARTY_SIZE} na equipe · ${inPc} no PC`,
       ),
     );
+  // o Pokémon no select (só move o cursor da tela) e o que fazer com ele nos botões
   const selected = party[slot];
   if (selected && give) {
-    const nav = (label: string, next: number) => new ButtonBuilder().setCustomId(customId("baggive", userId, give.item, "nav", next, label)).setLabel(label).setStyle(ButtonStyle.Secondary);
+    card.addActionRowComponents(row(partySelect(container, party, customId("baggive", userId, give.item, "nav"), "Dar a qual Pokémon?", slot)));
     card.addActionRowComponents(
-      new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
-        ...(party.length > 1 ? [nav("▲", (slot + party.length - 1) % party.length), nav("▼", (slot + 1) % party.length)] : []),
+      row(
         new ButtonBuilder().setCustomId(customId("baggive", userId, give.item, "to", selected.id)).setLabel(("Dar a " + pokemonName(container, selected.data)).slice(0, 80)).setStyle(ButtonStyle.Primary).setEmoji("🤲"),
-        new ButtonBuilder().setCustomId(customId("bag", userId, giveItem?.pocket ?? "items", 0, "voltar")).setLabel("Cancelar").setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId(customId("bag", userId, giveItem?.pocket ?? "items", give.item, "voltar")).setLabel("Mochila").setStyle(ButtonStyle.Secondary).setEmoji("🎒"),
       ),
     );
-    card.addActionRowComponents(new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(partySelect(container, party, customId("baggive", userId, give.item, "to"), "Dar a qual Pokémon?")));
   } else if (selected) {
-    const nav = (label: string, next: number) =>
-      new ButtonBuilder().setCustomId(customId("party", userId, next, label)).setLabel(label).setStyle(ButtonStyle.Secondary);
     const name = pokemonName(container, selected.data);
-    const buttons = [
-      ...(party.length > 1 ? [nav("▲", (slot + party.length - 1) % party.length), nav("▼", (slot + 1) % party.length)] : []),
-      new ButtonBuilder().setCustomId(customId("partyact", userId, selected.id, "info")).setLabel(("Resumo de " + name).slice(0, 80)).setStyle(ButtonStyle.Primary).setEmoji("📋"),
-      new ButtonBuilder().setCustomId(customId("partyact", userId, selected.id, "item")).setLabel("Item").setStyle(ButtonStyle.Secondary).setEmoji("🎒"),
-      // o CANCELAR da tela do jogo
-      new ButtonBuilder().setCustomId(customId("partyact", userId, selected.id, "close")).setLabel("Cancelar").setStyle(ButtonStyle.Secondary).setEmoji("✖️"),
-    ];
-    card.addActionRowComponents(new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(...buttons));
-    card.addActionRowComponents(new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(partySelect(container, party, customId("partyact", userId, 0, "pick"), "Ver um Pokémon da equipe…")));
+    card.addActionRowComponents(row(partySelect(container, party, customId("party", userId), "Escolha um Pokémon", slot)));
+    card.addActionRowComponents(
+      row(
+        new ButtonBuilder().setCustomId(customId("partyact", userId, selected.id, "info")).setLabel(("Resumo de " + name).slice(0, 80)).setStyle(ButtonStyle.Primary).setEmoji("📋"),
+        new ButtonBuilder().setCustomId(customId("partyact", userId, selected.id, "item")).setLabel("Item").setStyle(ButtonStyle.Secondary).setEmoji("🎒"),
+      ),
+    );
   }
   return v2(card, files);
 }
 
-/** Menu com a equipe: nível, HP, o que segura e o status de cada um. */
-function partySelect(container: Container, party: { id: number; data: PokemonInstance }[], id: string, placeholder: string): StringSelectMenuBuilder {
-  return new StringSelectMenuBuilder()
-    .setCustomId(id)
-    .setPlaceholder(placeholder)
-    .addOptions(
-      party.map((owned) => {
-        const { hp, maxHp } = hpOf(container, owned.data);
-        const held = owned.data.heldItem ? container.gameData.item(owned.data.heldItem)?.displayName ?? owned.data.heldItem : undefined;
-        const emoji = componentEmoji(container.emojis.pokemon(owned.data.species));
-        return {
-          label: (pokemonName(container, owned.data) + " · Nv. " + owned.data.level + " · " + hp + "/" + maxHp + " HP").slice(0, 100),
-          value: String(owned.id),
-          description: (held ? "Segurando " + held : "Sem item") + (owned.data.status ? " · " + STATUS_LABELS[owned.data.status] : ""),
-          ...(emoji ? { emoji } : {}),
-        };
-      }),
-    );
+/** Select com a equipe (o valor é a posição): nível, HP, o que segura e o status de cada um. */
+function partySelect(container: Container, party: { id: number; data: PokemonInstance }[], id: string, placeholder: string, slot: number) {
+  return selectMenu(
+    id,
+    placeholder,
+    party.map((owned, index) => {
+      const { hp, maxHp } = hpOf(container, owned.data);
+      const held = owned.data.heldItem ? container.gameData.item(owned.data.heldItem)?.displayName ?? owned.data.heldItem : undefined;
+      return {
+        label: pokemonName(container, owned.data) + " · Nv. " + owned.data.level + " · " + hp + "/" + maxHp + " HP",
+        value: String(index),
+        description: (held ? "Segurando " + held : "Sem item") + (owned.data.status ? " · " + STATUS_LABELS[owned.data.status] : ""),
+        emoji: componentEmoji(container.emojis.pokemon(owned.data.species)),
+      };
+    }),
+    String(slot),
+  );
 }

@@ -1,6 +1,6 @@
 import type { Command } from "../core/commands/types.js";
 import type { ButtonHandler } from "../core/interactions/types.js";
-import bag, { bagButton, bagCloseButton, bagGiveButton } from "./bag/bag.js";
+import bag, { bagButton, bagCloseButton, bagGiveButton, bagItemSelect, bagPickSelect, bagUseButton } from "./bag/bag.js";
 import { teachyTvButton } from "./bag/teachyTv.js";
 import { fameCheckerButton } from "./bag/fameChecker.js";
 import battle, { battleButton, battleItemSelect } from "./battle/battle.js";
@@ -44,5 +44,5 @@ export function buildCommands(): Command[] {
 }
 
 export function buildButtons(): ButtonHandler[] {
-  return [registerGenderButton, clockButton, trainerCardButton, summaryButton, partyButton, partyActionButton, heldItemButton, pokedexButton, bagButton, bagCloseButton, bagGiveButton, playButton, battleButton, battleItemSelect, bagSelectMenu, useButton, useCursorButton, useCancelButton, useSelectMenu, learnButton, evolveButton, evolutionReplayButton, tradeButton, teachyTvButton, fameCheckerButton, rankingButton, multiBattleButton, minigameButton, chatWildButton, achievementsButton];
+  return [registerGenderButton, clockButton, trainerCardButton, summaryButton, partyButton, partyActionButton, heldItemButton, pokedexButton, bagButton, bagCloseButton, bagGiveButton, bagPickSelect, bagItemSelect, bagUseButton, playButton, battleButton, battleItemSelect, bagSelectMenu, useButton, useCursorButton, useCancelButton, useSelectMenu, learnButton, evolveButton, evolutionReplayButton, tradeButton, teachyTvButton, fameCheckerButton, rankingButton, multiBattleButton, minigameButton, chatWildButton, achievementsButton];
 }
