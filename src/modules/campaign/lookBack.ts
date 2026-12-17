@@ -15,7 +15,9 @@ import { LONG_HAIR, styleRamps } from "./lookStyles.js";
  * da cabeça.
  */
 const BRIM = new Set(["GREEN_NORMAL", "BUG_CATCHER", "HIKER", "GENTLEMAN"]);
-const DOME: Record<string, number> = { SWIMMER_M_LAND: 0, SAILOR: 2, CHEF: 4 };
+const DOME: Record<string, number> = { SWIMMER_M_LAND: 0, SAILOR: 2, CHEF: 4, CAPTAIN: 1, POLICEMAN: 1 };
+/** Os quepes (Capitão e Policial): a copa chata e mais larga que a cabeça, por cima de uma faixa escura. */
+const PEAKED = new Set(["CAPTAIN", "POLICEMAN"]);
 /** As cores que acompanham o chapéu sem ser o tecido: a aba branca do boné do Red e a faixa vermelha do chapéu da Leaf. */
 const TRIM = new Set([0xc5c5de, 0xeeeeff, 0x39397b, 0xb4b4d5, 0xff735a, 0xcd624a, 0xff6a4a, 0xc53939]);
 /** O cabelo de costas quando nenhum foi escolhido: o castanho da foto. */
@@ -138,11 +140,50 @@ function shapeOf(look: Look, sheet: LookSheet): Shape {
  * chapéu. `file` é a foto (para achar a do outro personagem na mesma pasta).
  */
 export function dressBack(raw: RgbaImage, painted: RgbaImage, sheet: LookSheet, look: Look, file?: string): RgbaImage {
-  const hatted = dressBackHat(raw, painted, sheet, look, file);
+  const hatted = sleeves(raw, dressBackHat(raw, painted, sheet, look, file), sheet, look);
   const head = styleGfx(look, "head");
   if (sheet === "leaf_back" && head && !LONG_HAIR.has(head) && raw.width === 64) return cutBackHair(hatted, look);
   if (sheet === "red_back" && head && LONG_HAIR.has(head) && raw.width === 64) return growBackHair(hatted, raw, look, file);
   return hatted;
+}
+
+/**
+ * As mangas azul-marinho da camiseta do Red (por baixo do colete) vão na cor da roupa de outro personagem: o jaleco do
+ * Scientist, o quimono do Black Belt e a camisa do Hiker têm manga. São os pedaços grandes de azul-marinho abaixo da cabeça
+ * (os pequenos, de até 13 pixels, são a munhequeira, o contorno da gola e a beira da aba).
+ */
+const SLEEVE: Record<number, number> = { 0x5a62bd: 0, 0x39397b: 1 };
+function sleeves(raw: RgbaImage, image: RgbaImage, sheet: LookSheet, look: Look): RgbaImage {
+  if (sheet !== "red_back" || !styleGfx(look, "body") || raw.width !== 64) return image;
+  const ramp = SWATCHES.top[look.top]?.ramp ?? styleRamps(look).top;
+  if (!ramp) return image;
+  const data = new Uint8Array(image.data);
+  for (let frame = 0; (frame + 1) * 64 <= raw.height; frame++) {
+    const head = headOf(raw, sheet, frame);
+    const color = (key: number) => {
+      const i = (frame * 64 * 64 + key) * 4;
+      return raw.data[i + 3] ? (raw.data[i]! << 16) | (raw.data[i + 1]! << 8) | raw.data[i + 2]! : -1;
+    };
+    const seen = new Set<number>();
+    for (let start = ((head?.bottom ?? 0) + 2) * 64; start < 64 * 64; start++) {
+      if (seen.has(start) || !(color(start) in SLEEVE)) continue;
+      const piece = [start];
+      seen.add(start);
+      for (let k = 0; k < piece.length; k++)
+        for (const [ox, oy] of SIDES) {
+          const x = (piece[k]! % 64) + ox, y = Math.floor(piece[k]! / 64) + oy, next = y * 64 + x;
+          if (x < 0 || x >= 64 || y < 0 || y >= 64 || seen.has(next) || !(color(next) in SLEEVE)) continue;
+          seen.add(next);
+          piece.push(next);
+        }
+      if (piece.length < 14) continue;
+      for (const key of piece) {
+        const value = ramp[SLEEVE[color(key)]!]!;
+        data.set([(value >> 16) & 0xff, (value >> 8) & 0xff, value & 0xff], (frame * 64 * 64 + key) * 4);
+      }
+    }
+  }
+  return { width: image.width, height: image.height, data };
 }
 
 /** O primeiro pedaço de pele embaixo do chapéu (a orelha e a bochecha): o ponto que encaixa a cabeça do Red na da Leaf. */
@@ -515,7 +556,8 @@ function dressBackHat(raw: RgbaImage, painted: RgbaImage, sheet: LookSheet, look
         for (const key of area) widths.set(Math.floor(key / 64), (widths.get(Math.floor(key / 64)) ?? 0) + 1);
         const widest = Math.max(...widths.values());
         const full = Math.max(...[...widths].filter(([, count]) => count >= widest * 0.8).map(([y]) => y));
-        const rim = shape.kind === "dome" && (hatKey === "SAILOR" || hatKey === "CHEF") ? full - 2 : 99;
+        const peaked = PEAKED.has(hatKey ?? "");
+        const rim = shape.kind === "dome" && (hatKey === "SAILOR" || hatKey === "CHEF" || peaked) ? full - 2 : 99;
         if (rim < 99 && hatKey === "SAILOR") widen(rim, full);
         if (rim < 99 && hatKey === "CHEF") {
           // a faixa do gorro fica mais estreita que a copa: o cabelo aparece dos lados
@@ -524,6 +566,18 @@ function dressBackHat(raw: RgbaImage, painted: RgbaImage, sheet: LookSheet, look
             if (row.length > 4) for (const x of [Math.min(...row), Math.max(...row)]) area.delete(y * 64 + x);
           }
           widen(areaTop + 1, rim - 2);
+        }
+        if (rim < 99 && peaked) {
+          // a copa do quepe: chata em cima (as 2 primeiras linhas vão quase até a largura de baixo) e 1 pixel mais larga
+          // dos lados que a faixa
+          const rowOf = (y: number) => [...area].filter((key) => Math.floor(key / 64) === y).map((key) => key % 64);
+          const wide = rowOf(areaTop + 3);
+          if (wide.length) {
+            for (const key of [...area]) if (Math.floor(key / 64) === areaTop) area.delete(key);
+            for (const [y, inset] of [[areaTop + 1, 2], [areaTop + 2, 1]] as const)
+              for (let x = Math.min(...wide) + inset; x <= Math.max(...wide) - inset; x++) area.add(y * 64 + x);
+          }
+          widen(areaTop + 2, rim - 1);
         }
         // sombreado liso, como o cabelo do Poké Dude de costas: uma faixa clara seguindo o alto da cabeça e o resto num tom
         // só (sem as costuras e a abertura do boné); o cabelo continua no da nuca, e a touca escurece embaixo e atrás
@@ -542,8 +596,8 @@ function dressBackHat(raw: RgbaImage, painted: RgbaImage, sheet: LookSheet, look
           const band = x - first < 3 || last - x < 2 ? 2 : 3;
           let value: number;
           if (shape.kind === "bare") value = depth < band ? 0 : 1;
-          else if (y >= rim) value = hatKey === "CHEF" ? (y - rim < 2 ? 1 : 2) : y - rim;
-          else if (y === rim - 1) value = 2;
+          else if (y >= rim) value = hatKey === "CHEF" ? (y - rim < 2 ? 1 : 2) : peaked ? 2 : y - rim;
+          else if (y === rim - 1) value = peaked ? 1 : 2;
           // as pregas do gorro do Chef
           else if (hatKey === "CHEF") value = depth >= band && y < rim - 1 && (x - first) % 4 === 2 ? 1 : 0;
           else value = depth < band ? 0 : y >= columnBottom.get(x)! ? 2 : x - first < (last - first) / 3 ? 1 : 0;

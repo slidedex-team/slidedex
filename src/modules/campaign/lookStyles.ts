@@ -777,7 +777,17 @@ const mix = (color: number, other: number, amount: number) =>
  * (o mesmo matiz, ou cinzas com cinzas), em cada terço da claridade a que mais aparece; faltando tom, clareia ou escurece.
  */
 function rampOf(all: Map<number, number>): number[] | null {
-  const main = [...all.keys()].sort((a, b) => (all.get(b) ?? 0) - (all.get(a) ?? 0))[0];
+  const kin = (a: number, b: number) => {
+    const first = hueOf(a), second = hueOf(b);
+    if (first.saturation < 0.18 || second.saturation < 0.18) return first.saturation < 0.18 === second.saturation < 0.18;
+    return Math.min(Math.abs(first.hue - second.hue), 360 - Math.abs(first.hue - second.hue)) < 40;
+  };
+  const total = (color: number) => [...all].reduce((sum, [other, count]) => sum + (kin(color, other) ? count : 0), 0);
+  const byCount = [...all.keys()].sort((a, b) => (all.get(b) ?? 0) - (all.get(a) ?? 0));
+  // a cor que mais aparece, a não ser que outra família, somando os tons, apareça bem mais (o jaleco branco do Chef
+  // com as sombras cinza contra o lenço vermelho)
+  const strongest = [...byCount].sort((a, b) => total(b) - total(a))[0];
+  const main = byCount[0] !== undefined && strongest !== undefined && total(strongest) >= total(byCount[0]) * 1.5 ? strongest : byCount[0];
   if (main === undefined) return null;
   const base = hueOf(main);
   const gray = base.saturation < 0.18;
@@ -796,7 +806,9 @@ function rampOf(all: Map<number, number>): number[] | null {
   }
   return [0, 1, 2].map((tone) => {
     const group = sorted.filter((_, index) => Math.min(2, Math.floor((index * 3) / sorted.length)) === tone);
-    return group.reduce((best, color) => ((counts.get(color) ?? 0) > (counts.get(best) ?? 0) ? color : best), group[0]!);
+    const best = group.reduce((top, color) => ((counts.get(color) ?? 0) > (counts.get(top) ?? 0) ? color : top), group[0]!);
+    // na roupa branca (a cor principal no tom claro), o tom claro é o branco quando ele aparece quase tanto quanto o cinza
+    return tone === 0 && gray && group.includes(main) && (counts.get(group[0]!) ?? 0) >= (counts.get(best) ?? 0) * 0.6 ? group[0]! : best;
   });
 }
 
@@ -824,8 +836,9 @@ function lettersColors(gfx: string, letters: string): Map<number, number> {
   return counts;
 }
 
+// a barba (J) é da jaqueta no desenho, mas não dá a cor dela (a do Hiker é vermelha, não o cinza da barba)
 const OUTFIT: [LookPart, string][] = [
-  ["top", "TJ"],
+  ["top", "T"],
   ["bottom", "B"],
   ["shoes", "F"],
   ["bag", "G"],

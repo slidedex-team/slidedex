@@ -4,7 +4,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { paths } from "../../shared/paths.js";
 import { applyLook, decodeLook, DEFAULT_LOOK, encodeLook, lookCode, LOOK_HATS, lookMask, LOOK_PARTS, LOOK_SHEETS, LOOK_STYLES, STYLE_NECK, SWATCHES, type Look, type LookSheet } from "./look.js";
-import { styleMask } from "./lookStyles.js";
+import { styleMask, styleRamps } from "./lookStyles.js";
 import { composeOverworld, image, sprite } from "./render.js";
 import { trainerBackSheet } from "../battle-render/assets.js";
 import { loadDefaultBattleAssets } from "../battle-render/scene.js";
@@ -399,6 +399,19 @@ test("Visual: de costas, o cabelo sem chapéu é cabelo (sem a abertura e a vise
   assert.ok(width(sailor, 25) > width(swimmer, 25), "a aba enrolada do Sailor é mais larga que a touca");
   const cloth = (picture: typeof bare, y: number) => [...Array(64).keys()].filter((x) => color(picture, 0, x, y).split(",").reduce((sum, value) => sum + Number(value || 0), 0) > 540).length;
   assert.ok(cloth(chef, 20) > cloth(chef, 26), "a copa do Chef é mais larga que a faixa");
+  // os quepes do Capitão e do Policial: a copa chata em cima (sem o calombo do boné) e a faixa escura embaixo
+  const captain = await back("red", { cap: hatOf("Capitão") });
+  assert.ok(width(captain, top(captain)) >= 10, "o alto do quepe é chato");
+  assert.equal(color(captain, 0, 40, 26), "139,139,148", "a faixa cinza do quepe do Capitão");
+  // as cores da roupa vêm da peça principal: a camisa vermelha do Hiker (não o cinza da barba) e o jaleco branco do Chef
+  // (não o lenço vermelho)
+  const topOf = (name: string) => styleRamps({ ...DEFAULT_LOOK, body: LOOK_STYLES.findIndex((entry) => entry.name === name) }).top!;
+  assert.deepEqual(topOf("Hiker"), [0xe66a4a, 0x943929, 0x521000]);
+  assert.equal(topOf("Chef")[0], 0xffffff);
+  // a roupa de outro personagem leva junto as mangas da camiseta do Red, e a munhequeira fica azul-marinho
+  const scientist = await back("red", { body: LOOK_STYLES.findIndex((entry) => entry.name === "Scientist") });
+  assert.notEqual(color(scientist, 0, 45, 52), "57,57,123", "a manga do jaleco do Scientist");
+  assert.equal(color(scientist, 3, 49, 28), "57,57,123", "a munhequeira continua");
   // e a touca do Swimmer não tem o pontinho da abertura do boné: a sombra de trás é de um tom só
   assert.equal(new Set([[30, 23], [31, 24], [32, 25], [33, 26]].map(([x, y]) => color(swimmer, 0, x!, y!))).size, 1);
 });
