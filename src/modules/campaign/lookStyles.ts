@@ -120,6 +120,75 @@ function hairRamp(layer: Pixel[]): number[] | null {
   return ramp;
 }
 
+const BODY_PARTS: Record<string, "top" | "bottom" | "shoes" | "skin" | "bag" | "cape"> = { T: "top", X: "cape", J: "cape", B: "bottom", F: "shoes", S: "skin", G: "bag" };
+
+/** O pescoço do jogador (a primeira linha abaixo do queixo) num quadro. */
+export function playerNeck(index: number): number {
+  return PLAYER_EYE + (index >= 3 ? 1 : 0) + 3;
+}
+
+/**
+ * Veste o corpo de outro personagem: do pescoço para baixo vem o boneco dele (jaqueta, calça, sapatos e pele pelas
+ * letras de estilos.txt, cada peça com a cor escolhida) e por cima fica a cabeça do jogador.
+ */
+export function dressBody(frame: RgbaImage, index: number, sheet: Extract<LookSheet, "red_normal" | "green_normal">, look: Look, body: StyleSource): RgbaImage {
+  const mask = styleMask(body.gfx);
+  if (!mask || index > 8) return frame;
+  const bob = index >= 3 ? 1 : 0;
+  const neck = mask.eye + bob + 3;
+  const own = lookMask(sheet);
+  const skinRamp = SWATCHES.skin[look.skin]?.ramp ?? [...(own?.tones.get("s") ?? new Map())].sort((a, b) => a[1] - b[1]).map(([color]) => color);
+  const colorOf = (frameIndex: number, x: number, y: number) => {
+    const i = (y * body.sheet.width + frameIndex * 16 + x) * 4;
+    return body.sheet.data[i + 3] ? (body.sheet.data[i]! << 16) | (body.sheet.data[i + 1]! << 8) | body.sheet.data[i + 2]! : -1;
+  };
+  // os tons de cada peça saem de todos os quadros (a mesma cor fica no mesmo tom andando)
+  const colors = new Map<string, Set<number>>();
+  for (let f = 0; f < 9; f++)
+    for (let y = MASK_TOP; y < 32; y++)
+      for (let x = 0; x < 16; x++) {
+        const part = BODY_PARTS[letterAt(mask, f, x, y)];
+        const color = colorOf(f, x, y);
+        if (!part || part === "skin" || color < 0) continue;
+        if (!colors.has(part)) colors.set(part, new Set());
+        colors.get(part)!.add(color);
+      }
+  const tones = new Map([...colors].map(([part, set]) => [part, tonesOf(set)]));
+  const data = new Uint8Array(frame.width * frame.height * 4);
+  for (let y = neck; y < 32; y++)
+    for (let x = 0; x < 16; x++) {
+      const letter = letterAt(mask, index, x, y);
+      let color = colorOf(index, x, y);
+      // o cabelo comprido dele só cobre as costas (de frente e de lado ele sai junto com a cabeça)
+      if (color < 0 || letter === "." || (letter === "X" && FACING[index] !== 1)) continue;
+      const part = BODY_PARTS[letter];
+      if (part === "skin") color = skinRamp[SKIN.get(color) ?? 0] ?? color;
+      else if (part) {
+        // o cabelo comprido dele que cobria as costas vira jaqueta (na cor escolhida ou na dele)
+        const piece = part === "cape" ? "top" : part;
+        const tops = [...(colors.get("top") ?? [])].sort((a, b) => light(b) - light(a));
+        const ramp = SWATCHES[piece][look[piece]]?.ramp ?? (part === "cape" && tops.length ? [tops[0]!, tops[Math.floor(tops.length / 2)]!, tops[tops.length - 1]!] : null);
+        const tone = tones.get(part)?.get(color);
+        if (ramp && tone !== undefined) color = ramp[tone]!;
+      }
+      const i = (y * frame.width + x) * 4;
+      data[i] = (color >> 16) & 0xff;
+      data[i + 1] = (color >> 8) & 0xff;
+      data[i + 2] = color & 0xff;
+      data[i + 3] = 255;
+    }
+  // a cabeça do jogador (rosto, cabelo, boné e o contorno) por cima, até o queixo
+  const head = playerNeck(index);
+  for (let y = 0; y < head; y++)
+    for (let x = 0; x < 16; x++) {
+      const letter = own?.rows[y]?.[index * 16 + x];
+      const i = (y * frame.width + x) * 4;
+      if (!frame.data[i + 3] || !letter || !"sah-".includes(letter)) continue;
+      data.set(frame.data.subarray(i, i + 4), i);
+    }
+  return { width: frame.width, height: frame.height, data };
+}
+
 /**
  * Veste a cabeça do jogador num quadro do mapa já pintado: tira o boné e o cabelo dele, põe o cabelo escolhido
  * (atrás do rosto) e o chapéu escolhido por cima. hair/hat undefined: os do próprio jogador; hat null: sem chapéu.
@@ -214,6 +283,61 @@ export function dressHead(
     if (y < (hatTop.get(x) ?? -1)) data[at(x, y) + 3] = 0;
   }
   for (const pixel of hatLayer) put(pixel);
+  return { width: frame.width, height: frame.height, data };
+}
+
+const sameAs = (frame: RgbaImage, plain: RgbaImage) => (x: number, y: number, dx: number, dy: number) => {
+  const fx = x + dx, fy = y + dy;
+  if (fx < 0 || fy < 0 || fx >= frame.width || fy >= frame.height) return false;
+  const a = (y * plain.width + x) * 4, b = (fy * frame.width + fx) * 4;
+  return frame.data[b + 3]! > 0 && plain.data[a] === frame.data[b] && plain.data[a + 1] === frame.data[b + 1] && plain.data[a + 2] === frame.data[b + 2];
+};
+
+/** Onde a cabeça do boneco a pé (as linhas acima de neck) mais bate com o quadro, e quantos pixels batem. */
+function headSpot(frame: RgbaImage, plain: RgbaImage, neck: number) {
+  const same = sameAs(frame, plain);
+  const head: [number, number][] = [];
+  for (let y = 0; y < neck; y++) for (let x = 0; x < plain.width; x++) if (plain.data[(y * plain.width + x) * 4 + 3]) head.push([x, y]);
+  let best = { dx: 0, dy: 0, score: -1, size: head.length };
+  for (let dy = -8; dy <= 8; dy++)
+    for (let dx = -4; dx <= frame.width - plain.width + 4; dx++) {
+      let score = 0;
+      for (const [x, y] of head) if (same(x, y, dx, dy)) score++;
+      if (score > best.score) best = { dx, dy, score, size: head.length };
+    }
+  return best;
+}
+
+/**
+ * De Bicycle e surfando a cabeça é o mesmo desenho do boneco a pé, em outro lugar do quadro: acha onde ela está (o
+ * deslocamento em que a cabeça a pé, com as mesmas cores, mais bate com o quadro) e troca pela cabeça vestida.
+ */
+export function transplantHead(frame: RgbaImage, sides: { plain: RgbaImage; dressed: RgbaImage }[], neck: number, ownRows: string[] | undefined, index: number): RgbaImage {
+  let found: { side: { plain: RgbaImage; dressed: RgbaImage }; dx: number; dy: number; score: number; size: number } | undefined;
+  for (const side of sides) {
+    const spot = headSpot(frame, side.plain, neck);
+    if (spot.score >= spot.size * 0.6 && (!found || spot.score / spot.size > found.score / found.size)) found = { side, ...spot };
+  }
+  if (!found) return frame;
+  const { plain, dressed } = found.side;
+  const best = found;
+  const at = (image: RgbaImage, x: number, y: number) => (y * image.width + x) * 4;
+  const same = sameAs(frame, plain);
+  const head: [number, number][] = [];
+  for (let y = 0; y < neck; y++) for (let x = 0; x < plain.width; x++) if (plain.data[at(plain, x, y) + 3]) head.push([x, y]);
+  const data = new Uint8Array(frame.data);
+  // tira a cabeça de antes (e o boné e o cabelo que a máscara da folha marca)
+  for (const [x, y] of head) if (same(x, y, best.dx, best.dy)) data[at(frame, x + best.dx, y + best.dy) + 3] = 0;
+  if (ownRows)
+    for (let y = 0; y < frame.height; y++)
+      for (let x = 0; x < frame.width; x++) if ("ha".includes(ownRows[y]?.[index * frame.width + x] ?? ".")) data[at(frame, x, y) + 3] = 0;
+  for (let y = 0; y < neck; y++)
+    for (let x = 0; x < dressed.width; x++) {
+      const a = at(dressed, x, y);
+      const fx = x + best.dx, fy = y + best.dy;
+      if (!dressed.data[a + 3] || fx < 0 || fy < 0 || fx >= frame.width || fy >= frame.height) continue;
+      data.set(dressed.data.subarray(a, a + 4), at(frame, fx, fy));
+    }
   return { width: frame.width, height: frame.height, data };
 }
 

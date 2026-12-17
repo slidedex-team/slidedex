@@ -103,9 +103,16 @@ test("Visual: cabelo e chapéu de outro personagem por cima do rosto do jogador,
   const blueBody = (await sprite(world, "OBJ_EVENT_GFX_RED_NORMAL@" + code({ body: hiker, top: 6 }), "down"))!;
   assert.notDeepEqual(plainBody.data.subarray(STYLE_NECK * 64), blueBody.data.subarray(STYLE_NECK * 64));
   assert.deepEqual(plainBody.data.subarray(0, STYLE_NECK * 64), blueBody.data.subarray(0, STYLE_NECK * 64));
-  // de Bicycle e surfando o boneco é outro: fica só com as cores
-  const bike = (await sprite(world, "OBJ_EVENT_GFX_RED_BIKE", "down"))!;
-  assert.deepEqual((await sprite(world, "OBJ_EVENT_GFX_RED_BIKE@" + code({ head: style("Bug Catcher"), cap: hatOf("Chef") }), "down"))!.data, bike.data);
+  // de Bicycle e surfando: a cabeça vestida no lugar da cabeça do boneco (sai o boné do Red, entra o chapéu do Chef)
+  for (const mode of ["BIKE", "SURF"])
+    for (const facing of ["down", "up", "left"] as const) {
+      const plain = (await sprite(world, "OBJ_EVENT_GFX_RED_" + mode, facing))!;
+      assert.deepEqual((await sprite(world, "OBJ_EVENT_GFX_RED_" + mode + "@" + code({}), facing))!.data, plain.data, mode + " " + facing + ": tudo original");
+      const chef = (await sprite(world, "OBJ_EVENT_GFX_RED_" + mode + "@" + code({ head: style("Bug Catcher"), cap: hatOf("Chef") }), facing))!;
+      const all = colors(chef, 0, chef.height);
+      assert.ok(colors(plain, 0, plain.height).has(0xff6a4a) && !all.has(0xff6a4a), mode + " " + facing + ": sem o boné do Red");
+      assert.ok(all.has(0xffffff), mode + " " + facing + ": com o chapéu do Chef");
+    }
   // todo estilo é um boneco de 9 quadros com cabelo (ou chapéu, que vira o cabelo de baixo) em cada quadro, e todo chapéu tem chapéu em cada quadro
   for (const entry of LOOK_STYLES.slice(1)) {
     const info = world.graphics[entry.gfx!];

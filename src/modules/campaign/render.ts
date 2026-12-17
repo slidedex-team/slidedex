@@ -7,8 +7,8 @@ import { loadDefaultBattleAssets, loadDefaultSprites } from "../battle-render/sc
 import { cropImage, fillRect, upscale } from "../battle-render/image.js";
 import { drawText, encodeText, measureText } from "../battle-render/font.js";
 import { drawMultichoice, type MultichoiceWindow } from "../pc-render/menus.js";
-import { applyLook, applyLookSheet, decodeLook, LOOK_HATS, lookTarget, overworldSheet, paintStyle, STYLE_NECK, styleGfx } from "./look.js";
-import { DOME, DOME_FEMALE, dressHead, type StyleSource } from "./lookStyles.js";
+import { applyLook, applyLookSheet, decodeLook, encodeLook, LOOK_HATS, lookMask, lookTarget, overworldSheet, styleGfx } from "./look.js";
+import { DOME, DOME_FEMALE, dressBody, dressHead, playerNeck, transplantHead, type StyleSource } from "./lookStyles.js";
 import type { Facing, SceneFrame } from "./state.js";
 import type { World, WorldMap } from "./world.js";
 
@@ -92,10 +92,7 @@ export async function sprite(world: World, gfx: string, facing: Facing, step: 0 
     };
     const other = styleGfx(look, "body");
     const body = await source(other);
-    if (body) {
-      for (let y = STYLE_NECK; y < info.height; y++) frame.data.set(body.sheet.data.subarray((y * body.sheet.width + index * 16) * 4, (y * body.sheet.width + (index + 1) * 16) * 4), y * info.width * 4);
-      frame = paintStyle(frame, STYLE_NECK, info.height, look, "body");
-    }
+    if (body) frame = dressBody(frame, index, lookSheet, look, body);
     // o cabelo e o chapéu: camadas por cima do rosto do jogador
     if (look.head || look.cap) {
       const hairGfx = styleGfx(look, "head") ?? (lookSheet === "green_normal" ? "OBJ_EVENT_GFX_GREEN_NORMAL" : "OBJ_EVENT_GFX_RED_NORMAL");
@@ -103,8 +100,19 @@ export async function sprite(world: World, gfx: string, facing: Facing, step: 0 
       const hat = look.cap === 1 ? null : await source(LOOK_HATS[look.cap]?.gfx);
       const female = DOME_FEMALE.has(hairGfx);
       const dome = await source(female ? DOME.female : DOME.male);
-      frame = dressHead(frame, index, lookSheet, look, hair, hat, dome, body ? STYLE_NECK : info.height);
+      frame = dressHead(frame, index, lookSheet, look, hair, hat, dome, body ? playerNeck(index) : info.height);
     }
+  }
+  // de Bicycle e surfando: a cabeça vestida (cabelo e chapéu) no lugar da cabeça do boneco
+  if (look && lookSheet && !lookSheet.endsWith("_normal") && (look.head || look.cap)) {
+    const walker = lookSheet.startsWith("green") ? "OBJ_EVENT_GFX_GREEN_NORMAL" : "OBJ_EVENT_GFX_RED_NORMAL";
+    const sides = await Promise.all(
+      (["down", "up", "left"] as const).map(async (side) => ({
+        plain: (await sprite(world, walker + "@" + encodeLook({ ...look, head: 0, body: 0, cap: 0 }), side))!,
+        dressed: (await sprite(world, walker + "@" + encodeLook({ ...look, body: 0 }), side))!,
+      })),
+    );
+    frame = transplantHead(frame, sides, playerNeck(0) - 1, lookMask(lookSheet)?.rows, index);
   }
   return flip ? flipHorizontal(frame) : frame;
 }
