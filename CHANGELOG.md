@@ -59,6 +59,29 @@ Da tarde de 16/12 até a tarde de 17/12 (a partir do commit ec6af169).
 - Com uma cor escolhida (de cabelo, chapéu, roupa, pele ou sapato), a beira do boneco do mapa e das fotos de frente e de costas continua escura onde era escura nas cores do jogo. Antes, um cabelo loiro ou rosa, um chapéu branco ou um sapato claro deixavam a beira clara e sem contorno contra o fundo. Isso acontecia em 447 de 1.500 combinações sorteadas do boneco e em 263 de 600 das fotos; agora não acontece em nenhuma.
 - De Bicycle, pedalando, as rodas do Red não pegam mais a cor da roupa: de lado, os raios vermelhos ficavam da cor da jaqueta (cinza e sem contorno com a roupa do Chef), e de costas o pneu de trás ficava da cor da calça.
 - Foto de frente: quatro chapéus ficam nas mesmas cores do boneco do mapa e da foto de costas. O Bug Catcher era de palha amarela com faixa azul e agora é cor de pêssego com a faixa verde, o boné do Youngster era bege e agora é amarelo, os lados do boné do Fisherman eram laranja e agora são vermelhos, e a touca do Swimmer perdeu o contorno azul (as listras azuis continuam).
+- Revisão do personagem inteiro em todas as vistas, com mais de 30 correções:
+  - **Roupa de outro personagem** (fotos, Bicycle e Surf): a cor principal da roupa fica no tom médio, como no boneco do mapa. O Gentleman veste cáqui (antes a jaqueta saía vermelha, da gravata), o Giovanni e a Team Rocket vestem escuro (antes saíam quase brancos), a Daisy fica toda verde e a calça da Swimmer ♀ ganha sombra. Nas fotos, as duas pernas da calça ficam da mesma cor, também com as cores escolhidas escuras (Marinho, Preto, Roxo).
+  - **A própria roupa, o próprio chapéu e o próprio cabelo** dão o desenho original, pixel a pixel, de frente, de costas, a pé, de Bicycle e no Surf.
+  - **Foto de frente:**
+    - Camper e Picnicker com cor escolhida não ficam mais com contorno verde, e o boné do Red na Leaf e o chapéu da Leaf no Red ganham os mesmos tons do original.
+    - O rabo de cavalo da Cooltrainer ♀ fica preso na cabeça com qualquer chapéu (na Leaf, sem duas mechas).
+    - O gorro do Chef cobre a cabeça toda, sem o cabelo dos lados como fone de ouvido.
+    - Saíram o furo no boné do Fisherman, as "asas" retas do cabelo da Beauty e o "chifre" da mecha da Leaf atrás de chapéus menores.
+    - O peito do Red não tem mais manchas cor de pele no zíper, a calça não aparece nos sapatos e as linhas da mochila e da saia acompanham a cor.
+    - As meias da Leaf seguem a cor da blusa e o brilho do joelho segue a pele. Com pele escura, braços e pernas não ficam quase pretos.
+    - A manga do braço levantado do Red só muda com roupa de manga.
+  - **Foto de costas:**
+    - Sem chapéu, não sobra a faixa escura da aba atravessando a cabeça.
+    - A Leaf de cabelo curto não tem mais restos pretos na blusa.
+    - A faixa do Bug Catcher é verde como de frente, e os bonés do Camper, do Picnicker e da Team Rocket têm a aba na cor do boné.
+    - As toucas na Leaf não deixam risco claro, e a munhequeira dela fica azul-marinho como a do Red.
+  - **Boneco do mapa:**
+    - O Red com a roupa da Leaf não fica com o palito preto de lado, e a Leaf de cabelo curto na Bicycle e no Surf não ganha a mochila azul do Red.
+    - De costas, a roupa da Beauty, da Channeler e da Crush Girl segue a cor da roupa.
+    - Cabelo alto não deixa risco preto em cima do chapéu, e coque e rabo não espetam atrás dele.
+    - A Leaf de lado com chapéu menor não fica com bloco preto atrás.
+    - O Red sem boné tem o cabelo castanho do jogo, e os cabelos do Youngster, do Camper e do Policial ganham luz e sombra.
+    - O Super Nerd de costas não tem mais a faixa preta na nuca, e os chapéus não trazem cabelo do dono.
 
 ### 🧭 Viagem
 - **Viajar a pé** até lugares já visitados, em segundo plano, com paradas, menção no canal, Repel e Cancelar.

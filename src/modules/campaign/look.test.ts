@@ -496,3 +496,49 @@ test("Visual: de costas, o cabelo sem chapéu é cabelo (sem a abertura e a vise
   const leafSkirt = await back("leaf", { body: LOOK_STYLES.findIndex((entry) => entry.name === "Bug Catcher") });
   for (const [frame, x, y] of [[3, 36, 39], [2, 44, 41]] as const) assert.equal(color(leafSkirt, frame, x, y), color(leafRaw, frame, x, y), "a boca no quadro " + frame);
 });
+
+test("Visual: na foto de frente cada pixel da roupa, da pele e do sapato segue a peça certa", { skip: !hasAssets && "sem assets" }, async () => {
+  const code = (look: Partial<Look>) => encodeLook({ ...DEFAULT_LOOK, ...look });
+  const front = (who: "red" | "leaf", look: Partial<Look>) => image("assets/battle/firered-leafgreen/trainers/front/" + who + ".png@" + code(look));
+  const color = (picture: Awaited<ReturnType<typeof image>>, x: number, y: number) => {
+    const i = (y * 64 + x) * 4;
+    return (picture.data[i]! << 16) | (picture.data[i + 1]! << 8) | picture.data[i + 2]!;
+  };
+  const red = await front("red", {}), leaf = await front("leaf", {});
+  // a sombra do zíper no peito do Red é da jaqueta: com a pele escura ela não vira mancha marrom, e com a jaqueta branca
+  // ela acompanha a jaqueta
+  const dark = await front("red", { skin: 4 });
+  for (const [x, y] of [[30, 27], [32, 30], [35, 37]] as const) assert.equal(color(dark, x, y), color(red, x, y), "a sombra do zíper em " + x + "," + y);
+  const scientist = await front("red", { body: LOOK_STYLES.findIndex((entry) => entry.name === "Scientist") });
+  assert.notEqual(color(scientist, 32, 30), color(red, 32, 30), "a sombra do zíper acompanha a jaqueta");
+  // a calça não aparece embaixo do sapato do Red, e a sola continua clara com sapato de outra cor
+  const yellow = await front("red", { bottom: 3 });
+  for (const [x, y] of [[22, 62], [26, 59], [43, 60]] as const) assert.equal(color(yellow, x, y), color(red, x, y), "o sapato em " + x + "," + y);
+  // nas fotos, o tom escuro da pele fica entre o médio e o escuro da cor escolhida (o braço da Pokébola não vira contorno)
+  const skin = SWATCHES.skin[4]!.ramp!;
+  assert.notEqual(color(dark, 40, 35), skin[2], "o braço da Pokébola com a pele escura");
+  // o brilho do joelho da Leaf é da pele, e as meias acompanham a blusa
+  assert.notEqual(color(await front("leaf", { skin: 4 }), 26, 44), 0xffffff, "o joelho da Leaf com a pele escura");
+  assert.notEqual(color(await front("leaf", { top: 1 }), 22, 55), color(leaf, 22, 55), "as meias da Leaf na cor da blusa");
+  // a calça Marinho escolhida fica com o tom claro perto do médio, como o jeans da foto (as duas pernas na mesma cor)
+  const shine = (value: number) => ((value >> 16) & 0xff) * 3 + ((value >> 8) & 0xff) * 6 + (value & 0xff);
+  const navy = await front("red", { bottom: 7 });
+  const pants = (raw: number) => [...Array(64 * 64).keys()].map((i) => [i % 64, Math.floor(i / 64)] as const).filter(([x, y]) => y > 40 && color(red, x, y) === raw).map(([x, y]) => color(navy, x, y));
+  const [lightLeg, middleLeg] = [pants(0x7bbdde)[0]!, pants(0x528bb4)[0]!];
+  assert.ok(shine(lightLeg) / shine(middleLeg) <= 1.5, "a perna clara da calça Marinho: " + lightLeg.toString(16) + " contra " + middleLeg.toString(16));
+});
+
+test("Visual: a própria roupa, o próprio chapéu e o próprio cabelo dão a foto original, de frente e de costas", { skip: !hasAssets && "sem assets" }, async () => {
+  const code = (look: Partial<Look>) => encodeLook({ ...DEFAULT_LOOK, ...look });
+  const styleOf = (name: string) => LOOK_STYLES.findIndex((entry) => entry.name === name);
+  const hatOf = (name: string) => LOOK_HATS.findIndex((hat) => hat.name === name);
+  const pictures = { red: ["front/red.png", "red-back.png"], leaf: ["front/leaf.png", "leaf-back.png"] };
+  const own = { red: { body: styleOf("Red"), head: styleOf("Red"), cap: hatOf("Boné do Red") }, leaf: { body: styleOf("Leaf"), head: styleOf("Leaf"), cap: hatOf("Chapéu da Leaf") } };
+  for (const who of ["red", "leaf"] as const)
+    for (const picture of pictures[who]) {
+      const file = "assets/battle/firered-leafgreen/trainers/" + picture;
+      const raw = await image(file);
+      for (const look of [{ body: own[who].body }, { cap: own[who].cap }, own[who]])
+        assert.deepEqual([...(await image(file + "@" + code(look))).data], [...raw.data], who + " " + picture + " " + JSON.stringify(look));
+    }
+});

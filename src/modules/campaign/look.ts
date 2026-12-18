@@ -335,6 +335,16 @@ export function applyLookSheet(image: RgbaImage, target: { sheet: LookSheet; fra
 export const COLOR_PARTS = ["hat", "hair", "top", "bottom", "skin", "bag", "shoes"] as const;
 /** O visual sem as cores escolhidas (só o cabelo, o chapéu e a roupa). */
 export const UNCOLORED = Object.fromEntries(COLOR_PARTS.map((part) => [part, 0])) as Pick<Look, (typeof COLOR_PARTS)[number]>;
+const blend = (color: number, other: number, amount: number) =>
+  [16, 8, 0].reduce((sum, shift) => sum | (Math.round(((color >> shift) & 0xff) * (1 - amount) + ((other >> shift) & 0xff) * amount) << shift), 0);
+const shine = (color: number) => ((color >> 16) & 0xff) * 3 + ((color >> 8) & 0xff) * 6 + (color & 0xff);
+/** Um tom puxado para perto do médio até no máximo `most` vezes mais claro (ou mais escuro) que ele. */
+function nearTone(main: number, tone: number, most: number): number {
+  const ratio = shine(tone) > shine(main) ? shine(tone) / Math.max(1, shine(main)) : shine(main) / Math.max(1, shine(tone));
+  if (ratio <= most) return tone;
+  const target = shine(tone) > shine(main) ? shine(main) * most : shine(main) / most;
+  return blend(main, tone, (target - shine(main)) / (shine(tone) - shine(main)));
+}
 const lightness = (data: Uint8Array, i: number) => data[i]! * 0.3 + data[i + 1]! * 0.59 + data[i + 2]! * 0.11;
 
 /**
@@ -368,6 +378,7 @@ export function applyLook(frame: RgbaImage, sheet: LookSheet, look: Look, frameI
   const ox = across ? frameIndex * frame.width : 0;
   const oy = across ? 0 : frameIndex * frame.height;
   const data = new Uint8Array(frame.data);
+  const photo = sheet.endsWith("_front") || sheet.endsWith("_back");
   for (let y = 0; y < frame.height; y++) {
     const row = mask.rows[oy + y];
     if (!row) continue;
@@ -388,6 +399,12 @@ export function applyLook(frame: RgbaImage, sheet: LookSheet, look: Look, frameI
       });
       const darkest = tone === Math.max(...tones!.values());
       let value = edge && darkest ? ramp[ramp.length - 1]! : (ramp[tone] ?? ramp[ramp.length - 1]!);
+      // nas fotos, o tom escuro da pele cobre braços e pernas inteiros (não só a sombra, como no mapa): fica entre o médio e
+      // o escuro da cor escolhida, e o braço da Pokébola não vira quase contorno com a pele escura
+      if (photo && part === "skin" && tone === 2 && !(edge && darkest) && ramp.length > 2) value = blend(ramp[1]!, ramp[2]!, 0.45);
+      // nas fotos, a jaqueta e a calça escolhidas ficam com os tons perto do médio, como no FireRed (cerca de 1,4× de
+      // claridade entre um tom e o outro): com o Marinho ou o Preto, uma perna não fica clara e a outra quase preta
+      if (photo && (part === "top" || part === "bottom") && tone !== 1 && !(edge && darkest) && ramp.length > 2 && SWATCHES[part][look[part]]?.ramp) value = nearTone(ramp[1]!, value, 1.45);
       // se até o tom mais escuro da cor nova for claro (as botas brancas da Team Rocket), a beira escurece
       const light = (((value >> 16) & 0xff) * 30 + ((value >> 8) & 0xff) * 59 + (value & 0xff) * 11) / 100;
       if (edge && darkest && light > 110) value = [16, 8, 0].reduce((color, shift) => color | (Math.round(((value >> shift) & 0xff) * 0.55) << shift), 0);

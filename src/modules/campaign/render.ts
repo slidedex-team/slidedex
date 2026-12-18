@@ -68,6 +68,8 @@ export function image(file: string): Promise<RgbaImage> {
  * 1 e 2 da caminhada ficam depois: 3-4 de frente, 5-6 de costas, 7-8 de lado.
  */
 const STILL = new Set(["OBJ_EVENT_GFX_CUT_TREE", "OBJ_EVENT_GFX_ROCK_SMASH_ROCK"]);
+/** Os quadros de costas (parado e os dois passos). */
+const FACING_UP = new Set([1, 5, 6]);
 
 function frameFor(facing: Facing, frames: number, step: 0 | 1 | 2 = 0): { index: number; flip: boolean } {
   if (frames < 3) return { index: 0, flip: false };
@@ -92,6 +94,10 @@ export async function sprite(world: World, gfx: string, facing: Facing, step: 0 
   const ownMask = lookSheet ? lookMask(lookSheet) : undefined;
   const hairGfx = look ? styleGfx(look, "head") : undefined;
   const shortHair = !!look && !!lookSheet?.startsWith("green") && !!hairGfx && !LONG_HAIR.has(hairGfx);
+  // o cabelo e o chapéu do próprio jogador (o Red de boné do Red, a Leaf de chapéu da Leaf) são o desenho dele mesmo
+  const walker = lookSheet?.startsWith("green") ? "OBJ_EVENT_GFX_GREEN_NORMAL" : "OBJ_EVENT_GFX_RED_NORMAL";
+  const ownGfx = (gfx: string | null | undefined) => !gfx || "OBJ_EVENT_GFX_" + gfx.replace("OBJ_EVENT_GFX_", "") === walker;
+  const dressed = !!look && (!ownGfx(hairGfx) || look.cap === 1 || (look.cap > 1 && !ownGfx(LOOK_HATS[look.cap]?.gfx)));
   const shade = (ramp: readonly number[] | null | undefined, from = 0) =>
     ramp && ownMask
       ? (x: number, y: number) => {
@@ -116,7 +122,7 @@ export async function sprite(world: World, gfx: string, facing: Facing, step: 0 
     const body = other === name ? undefined : await source(other);
     if (body) frame = dressBody(frame, index, lookSheet, look, body);
     // o cabelo e o chapéu: camadas por cima do rosto do jogador
-    if (look.head || look.cap) {
+    if (dressed) {
       const headGfx = hairGfx ?? (lookSheet === "green_normal" ? "OBJ_EVENT_GFX_GREEN_NORMAL" : "OBJ_EVENT_GFX_RED_NORMAL");
       const hair = await source(headGfx);
       const hat = look.cap === 1 ? null : await source(LOOK_HATS[look.cap]?.gfx);
@@ -126,23 +132,43 @@ export async function sprite(world: World, gfx: string, facing: Facing, step: 0 
     }
   }
   // de Bicycle e surfando: a cabeça vestida (cabelo e chapéu) no lugar da cabeça do boneco
-  if (look && lookSheet && !lookSheet.endsWith("_normal") && (look.head || look.cap)) {
-    const walker = lookSheet.startsWith("green") ? "OBJ_EVENT_GFX_GREEN_NORMAL" : "OBJ_EVENT_GFX_RED_NORMAL";
+  if (look && lookSheet && !lookSheet.endsWith("_normal") && dressed) {
     const sides = await Promise.all(
       (["down", "up", "left"] as const).map(async (side) => ({
         plain: (await sprite(world, walker + "@" + encodeLook({ ...look, head: 0, body: 0, cap: 0 }), side))!,
         dressed: (await sprite(world, walker + "@" + encodeLook({ ...look, body: 0 }), side))!,
       })),
     );
-    const ride = shortHair ? shade(topRamp, 1) : shade(hairRamp);
+    const plainRide = shortHair ? shade(topRamp, 1) : shade(hairRamp);
+    // de costas, a blusa onde estava o cabelo comprido escurece nas beiradas (como a pé)
+    const hairAt = (x: number, y: number) => {
+      const i = (y * raw.width + x) * 4;
+      return x >= 0 && x < info.width && ownMask?.rows[y]?.[index * info.width + x] === "a" && !!raw.data[i + 3] && !!(raw.data[i]! | raw.data[i + 1]! | raw.data[i + 2]!);
+    };
+    const ride =
+      shortHair && FACING_UP.has(index) && plainRide && topRamp && topRamp.length > 2
+        ? (x: number, y: number) => {
+            const color = plainRide(x, y);
+            return color !== undefined && (!hairAt(x - 1, y) || !hairAt(x + 1, y)) ? topRamp[2] : color;
+          }
+        : plainRide;
     // de lado, o cabelo curto não deixa nada pendurado atrás: a jaqueta fica só onde estão as costas do Red no mesmo quadro
     const redInfo = shortHair && (index === 2 || index === 7 || index === 8) ? world.graphics[name.replace("GREEN", "RED")] : undefined;
     const red = redInfo && redInfo.width === info.width ? await image(redInfo.file) : undefined;
+    // o que o Red tem ali (pele, blusa, mochila ou contorno, pelas letras da folha dele) vira a mesma parte da Leaf, nas cores do visual
+    const redMask = red ? lookMask(lookSheet.replace("green", "red") as typeof lookSheet) : undefined;
+    const ownRamp = (part: "skin" | "top" | "bag" | "bottom", letter: string) => SWATCHES[part][look[part]]?.ramp ?? [...(ownMask?.tones.get(letter) ?? new Map<number, number>())].sort((a, b) => a[1] - b[1]).map(([color]) => color);
     const below = red
       ? (x: number, y: number) => {
           const i = (y * red.width + index * info.width + x) * 4;
           if (!red.data[i + 3]) return null;
-          return red.data[i] || red.data[i + 1] || red.data[i + 2] ? ride?.(x, y) : 0;
+          const color = (red.data[i]! << 16) | (red.data[i + 1]! << 8) | red.data[i + 2]!;
+          const letter = redMask?.rows[y]?.[index * info.width + x];
+          if (!color || letter === "-") return 0;
+          const part = letter === "s" ? "skin" : letter === "t" ? "top" : letter === "g" ? "bag" : letter === "b" ? "bottom" : undefined;
+          const tone = part ? redMask?.tones.get(letter!)?.get(color) : undefined;
+          const ramp = part && tone !== undefined ? ownRamp(part, letter!) : undefined;
+          return ramp?.length ? ramp[Math.min(tone!, ramp.length - 1)] : ride?.(x, y);
         }
       : ride;
     frame = transplantHead(frame, sides, playerNeck(0) - 1, ownMask?.rows, index, below);
