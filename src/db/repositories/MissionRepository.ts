@@ -1,6 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
 import type { MissionProgress } from "../../modules/missions/rules.js";
-import type { Database } from "../client.js";
+import { selectRows, type Database } from "../client.js";
 import { achievements, missions } from "../schema.js";
 
 /** O progresso das missões de cada período e as conquistas desbloqueadas. */
@@ -21,7 +21,7 @@ export class MissionRepository {
 
   /** Missões cumpridas no total (todos os períodos). */
   async completed(userId: string): Promise<number> {
-    const [row] = await this.db.all<{ total: number | null }>(sql`SELECT SUM(json_array_length(${missions.done})) AS total FROM ${missions} WHERE ${missions.userId} = ${userId}`);
+    const [row] = await selectRows<{ total: string | number | null }>(this.db, sql`SELECT SUM(json_array_length(${missions.done})) AS total FROM ${missions} WHERE ${missions.userId} = ${userId}`);
     return Number(row?.total ?? 0);
   }
 

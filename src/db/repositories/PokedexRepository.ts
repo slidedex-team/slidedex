@@ -1,4 +1,4 @@
-import { eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import type { Database } from "../client.js";
 import { pokedex } from "../schema.js";
 
@@ -24,6 +24,6 @@ export class PokedexRepository {
   /** FLAG_SET_SEEN + FLAG_SET_CAUGHT: a espécie entrou no time ou no PC (captura, presente, troca, evolução). */
   async markCaught(userId: string, species: number[]): Promise<void> {
     const values = [...new Set(species)].filter((dex) => dex > 0).map((dex) => ({ userId, species: dex, caught: true }));
-    if (values.length) await this.db.insert(pokedex).values(values).onConflictDoUpdate({ target: [pokedex.userId, pokedex.species], set: { caught: sql`1` } });
+    if (values.length) await this.db.insert(pokedex).values(values).onConflictDoUpdate({ target: [pokedex.userId, pokedex.species], set: { caught: true } });
   }
 }

@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { z } from "zod";
+import { readPem, type DatabaseTls } from "../db/client.js";
 import { paths } from "../shared/paths.js";
 
 const snowflake = z.string().regex(/^\d{17,20}$/, "precisa ser um ID do Discord (snowflake)");
@@ -10,7 +11,6 @@ const EnvSchema = z.object({
   DISCORD_CLIENT_ID: snowflake,
   DISCORD_GUILD_ID: z.preprocess((value) => (value === "" ? undefined : value), snowflake.optional()),
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
-  DATABASE_URL: z.string().default("file:storage/slidedex.db"),
   BOT_OWNER_IDS: z.string().default(""),
   SITE_URL: z.string().url().default("https://slidedex.squareweb.app"),
   SITE_SYNC_TOKEN: z.preprocess((value) => (value === "" ? undefined : value), z.string().min(16).optional()),
@@ -28,18 +28,44 @@ export interface AppConfig {
     prefix: string;
   };
   logLevel: z.infer<typeof EnvSchema>["LOG_LEVEL"];
-  databaseUrl: string;
+  database: DatabaseConfig;
   ownerIds: string[];
   site: { url: string; syncToken: string | undefined };
   memoryLimitMb: number;
   logChannelId: string | undefined;
 }
 
-export function loadConfig(): AppConfig {
+export interface DatabaseConfig {
+  url: string;
+  tls: DatabaseTls | undefined;
+}
+
+const empty = (value: string | undefined) => (value?.trim() ? value : undefined);
+
+/**
+ * O banco: DATABASE_URL (postgresql://…, ou pglite:storage/pgdata para rodar localmente sem servidor) e os
+ * certificados do PostgreSQL da Square Cloud em DATABASE_CA_CERT, DATABASE_CLIENT_CERT e DATABASE_CLIENT_KEY (o PEM,
+ * base64 do PEM ou o caminho do arquivo). Os nomes SQUARE_DB_URL, SQUARE_DB_CA_CRT, SQUARE_DB_PEM e SQUARE_DB_KEY valem também.
+ */
+export function databaseFromEnv(env: NodeJS.ProcessEnv = process.env): DatabaseConfig {
+  const url = empty(env.DATABASE_URL) ?? empty(env.SQUARE_DB_URL);
+  if (!url) throw new Error("Falta DATABASE_URL (postgresql://… do banco, ou pglite:storage/pgdata para rodar localmente).");
+  const ca = readPem(empty(env.DATABASE_CA_CERT) ?? env.SQUARE_DB_CA_CRT);
+  const cert = readPem(empty(env.DATABASE_CLIENT_CERT) ?? env.SQUARE_DB_PEM);
+  const key = readPem(empty(env.DATABASE_CLIENT_KEY) ?? env.SQUARE_DB_KEY);
+  return { url, tls: ca || cert || key ? { ca, cert, key } : undefined };
+}
+
+/** Lê o .env.local e o .env (o que já está no ambiente vale mais). */
+export function loadEnvFiles(): void {
   for (const file of [".env.local", ".env"]) {
     const filePath = paths.resolve(file);
     if (existsSync(filePath)) process.loadEnvFile(filePath);
   }
+}
+
+export function loadConfig(): AppConfig {
+  loadEnvFiles();
 
   const parsed = EnvSchema.safeParse(process.env);
   if (!parsed.success) {
@@ -56,7 +82,7 @@ export function loadConfig(): AppConfig {
       prefix: env.DISCORD_BOT_PREFIX,
     },
     logLevel: env.LOG_LEVEL,
-    databaseUrl: env.DATABASE_URL,
+    database: databaseFromEnv(),
     ownerIds: env.BOT_OWNER_IDS.split(",").map((id) => id.trim()).filter(Boolean),
     site: { url: env.SITE_URL, syncToken: env.SITE_SYNC_TOKEN },
     memoryLimitMb: env.MEMORY_LIMIT_MB,

@@ -68,7 +68,7 @@ async function setup() {
 test("encontro no mapa: presença, o destino do lado dele e quem pode (Pokédex e 2 Pokémon, como a Union Room)", () => {
   const now = 1_000_000_000;
   assert.equal(isPresent(now - PRESENCE_MS, now), true);
-  assert.equal(isPresent(now - PRESENCE_MS - 1, now), false, "quem saiu há mais de 15 min não conta");
+  assert.equal(isPresent(now - PRESENCE_MS - 1, now), false, "quem saiu há mais de 30 min não conta");
   assert.equal(isPresent(null, now), false);
   const destination = meetDestination({ userId: "u2", name: "red", x: 8, y: 10 });
   assert.equal(destination.key, MEET_KEY + "u2");
@@ -122,7 +122,7 @@ test('encontro no mapa: o outro jogador na tela vira "Falar com", o jogador anda
 test("encontro no mapa: só quem jogou há pouco, tem Pokédex e 2 Pokémon, não está viajando e fora da Union Room", async () => {
   const { container, session, other } = await setup();
   assert.deepEqual((await meetPlayers(session)).map((player) => player.userId), ["u2"]);
-  // saiu do bot há mais de 15 minutos: some do menu e a lista aberta avisa
+  // saiu do bot há mais de 30 minutos: some do menu e a lista aberta avisa
   await container.trainers.touch("u2", Date.now() - PRESENCE_MS - 60_000);
   assert.deepEqual(await meetPlayers(session), []);
   assert.ok(!(await visibleRoutes(session)).some((route) => route.destination.key.startsWith(MEET_KEY)));

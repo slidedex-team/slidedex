@@ -1,5 +1,6 @@
 import { and, eq, gte, inArray, sql } from "drizzle-orm";
-import type { Database } from "../client.js";
+import { selectRows, type Database } from "../client.js";
+import { jsonArray } from "../sql.js";
 import { trainers, type TrainerRow } from "../schema.js";
 
 /** Pausa maior que isso não conta como tempo de jogo (o jogador saiu); até ela, lendo, andando ou pensando, conta. */
@@ -26,7 +27,7 @@ export class TrainerRepository {
     await this.db
       .update(trainers)
       .set({
-        playMs: sql`${trainers.playMs} + CASE WHEN ${trainers.lastActiveAt} IS NOT NULL AND ${now} - ${trainers.lastActiveAt} BETWEEN 0 AND ${PLAY_GAP_MS} THEN ${now} - ${trainers.lastActiveAt} ELSE 0 END`,
+        playMs: sql`${trainers.playMs} + CASE WHEN ${trainers.lastActiveAt} IS NOT NULL AND ${now}::bigint - ${trainers.lastActiveAt} BETWEEN 0 AND ${PLAY_GAP_MS} THEN ${now}::bigint - ${trainers.lastActiveAt} ELSE 0 END`,
         lastActiveAt: now,
       })
       .where(eq(trainers.userId, userId));
@@ -41,8 +42,8 @@ export class TrainerRepository {
     await this.db
       .update(trainers)
       .set({
-        playMs: sql`${trainers.playMs} + MAX(0, ${Math.round(to)} - MAX(${Math.round(from)}, COALESCE(${trainers.lastActiveAt}, 0)))`,
-        lastActiveAt: sql`MAX(COALESCE(${trainers.lastActiveAt}, 0), ${Math.round(to)})`,
+        playMs: sql`${trainers.playMs} + GREATEST(0, ${Math.round(to)}::bigint - GREATEST(${Math.round(from)}::bigint, COALESCE(${trainers.lastActiveAt}, 0)))`,
+        lastActiveAt: sql`GREATEST(COALESCE(${trainers.lastActiveAt}, 0), ${Math.round(to)}::bigint)`,
       })
       .where(eq(trainers.userId, userId));
   }
@@ -51,7 +52,7 @@ export class TrainerRepository {
   async raisePlayMs(userId: string, atLeast: number): Promise<void> {
     await this.db
       .update(trainers)
-      .set({ playMs: sql`MAX(${trainers.playMs}, ${Math.max(0, Math.round(atLeast))})` })
+      .set({ playMs: sql`GREATEST(${trainers.playMs}, ${Math.max(0, Math.round(atLeast))}::bigint)` })
       .where(eq(trainers.userId, userId));
   }
 
@@ -84,7 +85,7 @@ export class TrainerRepository {
   async earn(userId: string, amount: number): Promise<void> {
     await this.db
       .update(trainers)
-      .set({ money: sql`min(${trainers.money} + ${amount}, 999999)` })
+      .set({ money: sql`LEAST(${trainers.money} + ${amount}, 999999)` })
       .where(eq(trainers.userId, userId));
   }
 
@@ -108,32 +109,33 @@ export class TrainerRepository {
     const key = ({ win: "linkWins", loss: "linkLosses", draw: "linkDraws" } as const)[outcome];
     await this.db
       .update(trainers)
-      .set({ [key]: sql`MIN(${column} + 1, ${LINK_BATTLE_STAT_MAX})` })
+      .set({ [key]: sql`LEAST(${column} + 1, ${LINK_BATTLE_STAT_MAX})` })
       .where(inArray(trainers.userId, userIds));
   }
 
-  /** Os números do ranking de todos os treinadores numa consulta só (o save da campanha é lido pelo SQLite, sem carregar o JSON). */
+  /** Os números do ranking de todos os treinadores numa consulta só (o save da campanha é lido pelo banco, sem carregar o JSON). */
   async setTitle(userId: string, title: string | null): Promise<void> {
     await this.db.update(trainers).set({ title }).where(eq(trainers.userId, userId));
   }
 
   /** Os números do ranking de todos (ou só de um treinador). */
   async rankingStats(userId?: string): Promise<RankingStats[]> {
-    const rows = await this.db.all<Record<string, unknown>>(sql`
-      SELECT t.user_id AS userId, t.gender AS gender, t.money AS money, t.play_ms AS playMs,
-        t.link_wins AS linkWins, t.link_losses AS linkLosses, t.link_draws AS linkDraws,
-        (SELECT COUNT(*) FROM (SELECT p.species FROM pokedex p WHERE p.user_id = t.user_id AND p.caught = 1 UNION SELECT m.species FROM pokemon m WHERE m.owner_id = t.user_id AND m.is_egg = 0)) AS caught,
-        (SELECT COUNT(*) FROM (SELECT p.species FROM pokedex p WHERE p.user_id = t.user_id UNION SELECT m.species FROM pokemon m WHERE m.owner_id = t.user_id AND m.is_egg = 0)) AS seen,
-        (SELECT COUNT(*) FROM pokemon m WHERE m.owner_id = t.user_id AND m.shiny = 1 AND m.is_egg = 0) AS shinies,
-        (SELECT COUNT(*) FROM json_each(c.state, '$.flags') WHERE value IN ('FLAG_BADGE01_GET', 'FLAG_BADGE02_GET', 'FLAG_BADGE03_GET', 'FLAG_BADGE04_GET', 'FLAG_BADGE05_GET', 'FLAG_BADGE06_GET', 'FLAG_BADGE07_GET', 'FLAG_BADGE08_GET')) AS badges,
-        COALESCE(json_array_length(c.state, '$.hallOfFame'), 0) AS hallOfFame,
-        json_extract(c.state, '$.hallOfFame[0].playMs') AS firstHallOfFameMs,
-        json_extract(c.state, '$.hallOfFame[0].at') AS firstHallOfFameAt,
-        json_extract(c.state, '$.minigames.pokemonJump.bestScore') AS pokemonJump,
-        json_extract(c.state, '$.minigames.dodrio.bestScore') AS dodrio,
-        json_extract(c.state, '$.minigames.berryCrush') AS berryCrush,
-        json_extract(c.state, '$.vars.SLIDEDEX_STAT_STEPS') AS steps,
-        json_extract(c.state, '$.look') AS look
+    // os campos do save saem como texto (#>>), como o json_extract do SQLite dava: número, texto ou a lista em JSON
+    const rows = await selectRows<Record<string, unknown>>(this.db, sql`
+      SELECT t.user_id AS "userId", t.gender AS "gender", t.money AS "money", t.play_ms AS "playMs",
+        t.link_wins AS "linkWins", t.link_losses AS "linkLosses", t.link_draws AS "linkDraws",
+        (SELECT COUNT(*) FROM (SELECT p.species FROM pokedex p WHERE p.user_id = t.user_id AND p.caught UNION SELECT m.species FROM pokemon m WHERE m.owner_id = t.user_id AND NOT m.is_egg) AS owned) AS "caught",
+        (SELECT COUNT(*) FROM (SELECT p.species FROM pokedex p WHERE p.user_id = t.user_id UNION SELECT m.species FROM pokemon m WHERE m.owner_id = t.user_id AND NOT m.is_egg) AS known) AS "seen",
+        (SELECT COUNT(*) FROM pokemon m WHERE m.owner_id = t.user_id AND m.shiny AND NOT m.is_egg) AS "shinies",
+        (SELECT COUNT(*) FROM json_array_elements_text(${jsonArray(sql`c.state -> 'flags'`)}) AS flag(value) WHERE flag.value IN ('FLAG_BADGE01_GET', 'FLAG_BADGE02_GET', 'FLAG_BADGE03_GET', 'FLAG_BADGE04_GET', 'FLAG_BADGE05_GET', 'FLAG_BADGE06_GET', 'FLAG_BADGE07_GET', 'FLAG_BADGE08_GET')) AS "badges",
+        COALESCE(json_array_length(${jsonArray(sql`c.state -> 'hallOfFame'`)}), 0) AS "hallOfFame",
+        c.state #>> '{hallOfFame,0,playMs}' AS "firstHallOfFameMs",
+        c.state #>> '{hallOfFame,0,at}' AS "firstHallOfFameAt",
+        c.state #>> '{minigames,pokemonJump,bestScore}' AS "pokemonJump",
+        c.state #>> '{minigames,dodrio,bestScore}' AS "dodrio",
+        c.state #>> '{minigames,berryCrush}' AS "berryCrush",
+        c.state #>> '{vars,SLIDEDEX_STAT_STEPS}' AS "steps",
+        c.state ->> 'look' AS "look"
       FROM trainers t LEFT JOIN campaigns c ON c.user_id = t.user_id
       ${userId === undefined ? sql`` : sql`WHERE t.user_id = ${userId}`}`);
     const num = (value: unknown) => (typeof value === "number" ? value : typeof value === "bigint" ? Number(value) : Number(value ?? 0) || 0);

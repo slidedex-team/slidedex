@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { newGame } from "../campaign/state.js";
 import type { CampaignRow } from "../../db/schema.js";
-import { SiteSync } from "./SiteSync.js";
+import { siteActivity, SiteSync } from "./SiteSync.js";
 
 const quiet = { debug() {}, info() {}, warn() {}, error() {} } as never;
 
@@ -33,4 +33,47 @@ test("SiteSync junta os salvamentos e manda só o que o site precisa, com o toke
   assert.deepEqual(player.guilds, ["111111111111111111"]);
   assert.equal(player.updatedAt, 1000);
   assert.equal(await sync.pushAll(), 2);
+});
+
+test("SiteSync manda logo depois do save (sem esperar segundos) e tenta de novo quando o site está reiniciando", async () => {
+  const row: CampaignRow = { userId: "123456789012345678", state: { ...newGame(), map: "MAP_ROUTE1" }, channelId: null, messageId: null, updatedAt: new Date(1000) };
+  const warnings: unknown[] = [];
+  const statuses = [503, 503, 200];
+  const sent: { at: number; status: number; body: { players: { state: Record<string, unknown>; activity?: string }[] } }[] = [];
+  const sync = new SiteSync({
+    url: "https://exemplo.test",
+    token: "abc",
+    logger: { debug() {}, info() {}, warn: (...args: unknown[]) => warnings.push(args), error() {} } as never,
+    retryMs: 10,
+    source: { campaign: async () => row, campaigns: async () => [], female: async () => false },
+    fetch: (async (_url: string, init: RequestInit) => {
+      const status = statuses.shift() ?? 200;
+      sent.push({ at: Date.now(), status, body: JSON.parse(String(init.body)) });
+      return new Response("{}", { status });
+    }) as typeof fetch,
+  });
+  const saved = Date.now();
+  sync.notify(row.userId);
+  // a batalha começou no meio da espera: vai o estado mais novo
+  row.state = { ...row.state, battle: { kind: "wild", early: false } };
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  assert.ok(sent[0] && sent[0].at - saved < 300, "o primeiro envio sai em menos de 300 ms");
+  assert.deepEqual(sent.map((entry) => entry.status), [503, 503, 200], "tentou de novo até o site voltar");
+  assert.equal(sent[2]!.body.players[0]!.activity, "selvagem", "em batalha (e contra quem) vai para o site");
+  assert.equal(warnings.length, 1, "o site fora do ar avisa uma vez só");
+  // a batalha acabou (o resultado está gravado): não está mais em batalha
+  row.state = { ...row.state, battleResult: { victory: true, blackout: false } };
+  sync.notify(row.userId);
+  await sync.flush();
+  assert.equal(sent.at(-1)!.body.players[0]!.activity, undefined);
+});
+
+test("siteActivity: o balão de cada coisa que o jogador pode estar fazendo", () => {
+  const base = newGame();
+  assert.equal(siteActivity(base), undefined, "andando pelo mapa");
+  assert.equal(siteActivity({ ...base, battle: { kind: "trainer", early: false } }), "treinador");
+  assert.equal(siteActivity({ ...base, script: { stack: [], pause: { kind: "link", mode: "battle", format: "single" } } }), "jogador");
+  assert.equal(siteActivity({ ...base, script: { stack: [], pause: { kind: "link", mode: "trade" } } }), "troca");
+  assert.equal(siteActivity({ ...base, script: { stack: [], pause: { kind: "mart", items: [] } } }), "loja");
+  assert.equal(siteActivity({ ...base, script: { stack: [], pause: { kind: "yesno", multichoice: false } } }), "lendo");
 });

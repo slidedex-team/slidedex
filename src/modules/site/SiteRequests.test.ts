@@ -54,6 +54,41 @@ test("SiteRequests busca com o token, faz cada pedido e devolve as respostas", a
   assert.equal(calls.length, 3);
 });
 
+test("SiteRequests deixa a busca pendurada no site (long-poll) e faz o pedido assim que ele chega", async () => {
+  const urls: string[] = [];
+  let release: (body: unknown) => void = () => {};
+  const handled: number[] = [];
+  const requests = new SiteRequests({
+    url: "https://exemplo.test",
+    token: "abc",
+    logger,
+    waitMs: 25_000,
+    async handle() {
+      handled.push(Date.now());
+      return { aviso: "ok" };
+    },
+    fetch: (async (url: string, init: RequestInit = {}) => {
+      urls.push(url);
+      if (url.includes("/resultados")) return new Response("{}", { status: 200 });
+      // o site segura a resposta até entrar um pedido (ou o bot parar)
+      return new Promise<Response>((resolve, reject) => {
+        release = (body) => resolve(new Response(JSON.stringify(body), { status: 200 }));
+        init.signal?.addEventListener("abort", () => reject(init.signal!.reason));
+      });
+    }) as typeof fetch,
+  });
+  requests.start();
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(urls[0], "https://exemplo.test/api/bot/pedidos?espera=25000");
+  const clicked = Date.now();
+  release({ pedidos: [{ id: "a1", userId: "123456789012345678", acao: "cancelar", at: 1 }] });
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  assert.equal(handled.length, 1);
+  assert.ok(handled[0]! - clicked < 50, "o pedido é feito na hora, sem esperar a próxima rodada");
+  assert.deepEqual(urls.slice(1), ["https://exemplo.test/api/bot/resultados", "https://exemplo.test/api/bot/pedidos?espera=25000"], "e já pendura a próxima busca");
+  requests.stop();
+});
+
 test("SiteRequests com o site fora do ar avisa no log uma vez só", async () => {
   warnings.length = 0;
   const requests = new SiteRequests({ url: "https://exemplo.test", token: "abc", logger, handle: async () => ({}), fetch: (async () => new Response("", { status: 502 })) as typeof fetch });

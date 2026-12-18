@@ -77,7 +77,7 @@ export const BOT_HELP: BotHelpItem[] = [
   {
     id: "friends",
     title: "Batalhar e trocar com amigos",
-    body: "{P}desafiar @alguém abre uma batalha no Colosseum, simples ou dupla, sem perder nada. {P}troca troca Pokémon. A Union Room fica no 2º andar dos Centros Pokémon.",
+    body: "No {P}jogar, quem está perto no mapa aparece como Falar com <nome>: dá para batalhar (simples ou dupla, sem perder nada) ou trocar Pokémon ali mesmo. O Cable Club e a Union Room ficam no 2º andar dos Centros Pokémon.",
     groups: ["field", "battle"],
   },
 ];

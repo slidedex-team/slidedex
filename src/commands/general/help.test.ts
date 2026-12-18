@@ -17,13 +17,15 @@ test(".ajuda: lista os comandos, o que dá para fazer no .jogar e um select com 
   for (const feature of ["Mystery Gift", "Union Room", "Cartas", "Town Map", "Ajuda do jogo", "Outro jogador perto no mapa"]) assert.ok(card.includes(feature), feature);
   assert.ok(card.includes('"custom_id":"cmds:123"'));
   assert.ok(!card.includes("`.adm`") && !card.includes("`.evento`"), "os comandos do dono ficam de fora");
+  // troca e batalha entre jogadores são só pelo jogo (Falar com no mapa e o Cable Club)
+  assert.ok(!card.includes("`.troca") && !card.includes("`.desafiar"), "sem .troca e .desafiar");
   const owner = json(helpCard(sections, ".", "123", [{ title: "Dono do bot", commands: [admin, evento] }]));
   assert.ok(owner.includes("`.adm`") && owner.includes("`.evento`") && owner.includes("Dono do bot"));
 });
 
 test(".ajuda <comando>: mostra como usar e os atalhos", () => {
-  const challenge = buildCommandSections().flatMap((section) => section.commands).find((command) => command.name === "desafiar")!;
-  const card = json(commandCard(challenge, "."));
-  assert.ok(card.includes("`.desafiar " + challenge.usage + "`"));
-  for (const alias of challenge.aliases ?? []) assert.ok(card.includes("`." + alias + "`"), alias);
+  const profile = buildCommandSections().flatMap((section) => section.commands).find((command) => command.name === "perfil")!;
+  const card = json(commandCard(profile, "."));
+  assert.ok(card.includes("`.perfil " + profile.usage + "`"));
+  for (const alias of profile.aliases ?? []) assert.ok(card.includes("`." + alias + "`"), alias);
 });

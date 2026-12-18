@@ -505,7 +505,6 @@ const COMMAND_GROUPS: [string, IconName, [string, string, string, string][]][] =
       ["pokemon", "[lider <número>]", "equipe, party, time", "Mostra a sua equipe (até 6), como o POKéMON do menu do jogo: escolha o Pokémon no menu e veja o resumo ou o item dele. Também troca o líder. Para guardar ou tirar Pokémon, use o PC do Centro Pokémon, onde também dá para dar nome e papel de parede a cada caixa, como no jogo."],
       ["info", "[número|ultimo]", "i", "Mostra o resumo de um Pokémon seu."],
       ["pokedex", "[nome ou número]", "dex", "Abre a sua Pokédex: vistos, capturados, listas, habitats e a página de cada Pokémon. Funciona depois que o Prof. Oak te entrega a Pokédex."],
-      ["troca", "<@treinador>", "trocar, trade", "Troca um Pokémon da sua equipe com outro treinador, na tela do Trade Center."],
     ],
   ],
   [
@@ -546,7 +545,7 @@ export function commandsPage(): string {
   <li><b>Escolha nos menus, aja nos botões.</b> Mochila, equipe, loja, PC, Pokédex, Fame Checker, Teachy TV, ranking e as perguntas dos NPCs usam menus de seleção: escolher só mostra o item ou o Pokémon com a descrição, e o botão embaixo faz a ação (<b>Usar</b>, <b>Comprar</b>, <b>Levar para a equipe</b>, <b>Assistir</b>…). Listas grandes têm os botões de página anterior e próxima, e para sair de uma tela há um botão com o destino (Mochila, Menu do PC, Voltar).</li>
   <li><b>Viaje a pé pelo site.</b> Entre com o Discord, abra o <a href="/mapa?eu=1">mapa</a> e clique em qualquer ponto (ou use o botão direito): o menu do ponto tem <b>Viajar até aqui</b>, que vale até para lugares que você ainda não visitou, se o caminho já estiver aberto no seu jogo. Antes de partir aparecem o traçado, o tempo, os passos e o que tem no caminho (treinadores que veem a rota, cenas da história, passos no mato, cavernas e Centros Pokémon); se não der para chegar, o site diz o que falta (um golpe como Cut ou Surf, ou um caminho ainda fechado pela história). No Discord, <code>.viagem</code> mostra a viagem em andamento. A viagem anda sozinha, na mesma velocidade de andar pelos botões (correndo, surfando ou de Bicycle quando dá), e, quando aparece um Pokémon selvagem, um treinador ou uma cena da história, o bot te marca no canal. Dá para usar Repel no caminho, continuar depois da parada ou cancelar. <b>Conversar adianta:</b> cada mensagem sua no chat encurta a viagem em 15 segundos, e responder ou mencionar alguém vale 30 (no máximo uma a cada 30 segundos). Na parada do Pokémon selvagem dá para <b>Fugir</b> direto (com a chance do jogo) e, depois da batalha, a viagem continua sozinha; a chegada mostra o diário da viagem. Com a equipe fraca (alguém desmaiado ou menos de 35% do HP), a viagem passa antes no <b>Centro Pokémon do caminho</b> e cura todo mundo. Dá para montar uma <b>fila de destinos</b> (até 3): ao chegar, a viagem segue sozinha para o próximo. Viajando, um ponto clicado no mapa entra na fila. O caminho aparece desenhado e o seu personagem anda nele até a chegada. Cada passo conta no ranking de <b>Passos andados</b>.</li>
   <li><b>Escolha o estilo de batalha.</b> Em <b>Opções</b> (no menu "Para onde ir? O que fazer?" do <code>.jogar</code>), como no OPTION do jogo: <b>TROCAR (Shift)</b> pergunta se você quer trocar de Pokémon quando o treinador vai mandar o próximo, e <b>FIXO (Set)</b> não pergunta.</li>
-  <li><b>Personalize o seu personagem.</b> No site, clique no seu nome e escolha <b>Personagem</b>: troque as cores do boné, cabelo, roupa, pele, mochila e sapatos e escolha o <b>Cabelo</b>, o <b>Chapéu</b> e a <b>Roupa</b> de outros personagens do FireRed (o cabelo do Blue, da Lass ou da Beauty, o boné do Youngster, o chapéu do Hiker ou do Chef e muitos outros), como os cosméticos do PokeMMO: o rosto continua o seu, o chapéu fica por cima do cabelo e cada cor cai só na peça dela (a jaqueta, a calça, os sapatos e a mochila de cada roupa). Cabelo e chapéu vão junto de Bicycle e surfando. Dá para ver o personagem de corpo inteiro (na foto de frente, o chapéu e o cabelo também mudam de forma, e na de costas da batalha, o chapéu e o cabelo comprido), no mapa e de costas, e clicar em qualquer parte abre o guarda-roupa com todas as opções lado a lado, já no seu boneco. O visual aparece no mapa do site, no <code>.jogar</code>, nas batalhas, no cartão de treinador e no ranking.</li>
+  <li><b>Personagem.</b> A personalização do personagem está sendo refeita e chega em breve.</li>
   <li><b>Deixe o Repel e os treinadores no automático.</b> Também em <b>Opções</b>: o <b>Repel automático</b> usa outro Repel igual ao último quando o efeito acaba, e o <b>Evitar treinadores</b> faz a viagem desviar da visão de quem você ainda não enfrentou, batalhando só com os treinadores que fecham o caminho.</li>
   <li><b>Converse no chat.</b> Conversar move o jogo: cada mensagem sua num servidor com o bot conta (uma a cada 30 segundos, com pelo menos 8 letras, sem repetir), e responder ou mencionar alguém vale o dobro. Ela adianta a viagem, conta 64 passos para os ovos, dá amizade ao primeiro da equipe (até 30 por dia), cumpre a meta do dia (5 mensagens fazem a sequência andar, com dinheiro todo dia, Rare Candy a cada 7 dias e Master Ball a cada 30) e soma pontos na semana do servidor (o pódio ganha prêmio na segunda). Com 40 mensagens de 3 pessoas em meia hora começa a <b>Hora do Rush</b>: 20 minutos valendo o dobro. E quando o papo de um canal anima, aparece um <b>Pokémon selvagem</b> no chat: quem clicar primeiro em Batalhar enfrenta ele no próprio jogo, com o nível acompanhando a equipe. O <code>.conversa</code> mostra tudo.</li>
   <li><b>Cumpra missões.</b> Todo dia você tem 3 missões e toda semana mais 3 (capturar, derrotar selvagens, vencer treinadores, viajar, conversar…), com prêmio na hora e bônus por fechar todas. Uma delas é sempre o <b>Pokémon da semana</b>, que aparece mais nos selvagens do chat. As conquistas viram títulos no seu cartão de treinador. Veja em <code>.missoes</code> e <code>.conquistas</code>.</li>
@@ -570,7 +569,7 @@ export function mapPage(views: MapView[]): string {
     active: "/mapa",
     wide: true,
     description: "Mapa de Kanto e das Sevii Islands no SlideDex: pessoas, placas, lojas e os Pokémon de cada rota.",
-    scripts: ["map.js"],
+    scripts: ["live.js", "map.js"],
     body: html`
 <div class="map-app">
   <div class="map-bar">
@@ -608,38 +607,15 @@ export function mapPage(views: MapView[]): string {
   });
 }
 
-/** A tela Personagem: as cores do Red ou da Leaf, com as janelas e a fonte do jogo (o look.js monta tudo). */
+/** A tela Personagem: a personalização está sendo refeita e chega em breve (todo mundo aparece com o visual original). */
 export function characterPage(): string {
   return page({
     title: "Personagem",
-    description: "Escolha as cores do seu personagem no SlideDex: elas aparecem no mapa do site e no jogo do Discord.",
-    scripts: ["look.js"],
+    description: "A personalização do personagem do SlideDex chega em breve.",
     body: html`
 <section class="gba-screen" id="look" aria-labelledby="look-title">
   <h1 class="gba-title" id="look-title"><img src="/img/ui/texto.png?t=PERSONAGEM&amp;c=branco" alt="Personagem" class="px"></h1>
-  <div class="look-grid">
-    <div class="gba-win look-preview">
-      <div class="look-photo"><img id="look-photo" class="px" src="/img/foto/red-frente.png" alt="Foto do cartão de treinador" width="192" height="192"></div>
-      <div class="look-small">
-        <div>
-          <div class="look-stage"><img id="look-sprite" class="px" src="/img/personagem/red-down.png" alt="Personagem no mapa" width="64" height="128"></div>
-          <div class="look-turn">
-            <button type="button" class="gba-arrow left" id="look-left" aria-label="Virar para a esquerda"></button>
-            <button type="button" class="gba-arrow" id="look-right" aria-label="Virar para a direita"></button>
-          </div>
-        </div>
-        <div class="look-back"><img id="look-back" class="px" src="/img/foto/red-costas.png" alt="De costas na batalha" width="128" height="128"></div>
-      </div>
-    </div>
-    <div class="gba-win look-parts" id="look-parts" role="listbox" aria-label="Partes do personagem"></div>
-  </div>
-  <div class="look-actions" id="look-actions" hidden>
-    <button type="button" class="gba-btn" id="look-save"><img src="/img/ui/texto.png?t=SALVAR" alt="Salvar" class="px"></button>
-    <button type="button" class="gba-btn" id="look-random"><img src="/img/ui/texto.png?t=SORTEAR" alt="Sortear" class="px"></button>
-    <button type="button" class="gba-btn" id="look-reset"><img src="/img/ui/texto.png?t=ORIGINAL" alt="Original" class="px"></button>
-    <button type="button" class="gba-btn" id="look-who" aria-label="Ver a Leaf" hidden><img src="/img/ui/texto.png?t=LEAF" alt="Leaf" class="px"></button>
-  </div>
-  <div class="gba-win gba-msg" id="look-msg" role="status" aria-live="polite"><img src="/img/ui/texto.png?t=Carregando…" alt="Carregando…" class="px"></div>
+  <div class="gba-win gba-msg" id="look-msg" role="status"><p>A personalização do personagem está sendo refeita e chega em breve. Por enquanto, todo mundo aparece com o visual original do Red ou da Leaf.</p></div>
 </section>`,
   });
 }

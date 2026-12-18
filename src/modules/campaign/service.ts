@@ -72,7 +72,7 @@ import { mysteryGiftHost } from "../mysteryGift/host.js";
 import { mysteryGiftEnabled } from "../mysteryGift/script.js";
 import { flyMapImage } from "../region-map-render/campaignMap.js";
 import { isLinkRoom, linkedWith, linkModeOf, MODE_LABELS } from "./cableClub.js";
-import { faceToward, isPresent, MEET_KEY, MEET_NEED_TWO_MONS, meetDestination, meetGreeting, meetProblem, meetWindow, NO_MEET_MAPS, PLAYER_OBJECT, playerSpot } from "./meet.js";
+import { avatarOf, faceToward, freeSpot, isPresent, MEET_KEY, MEET_NEED_TWO_MONS, meetDestination, meetGreeting, meetProblem, meetWindow, NO_MEET_MAPS, PLAYER_OBJECT, playerSpot, travelerSpot, type PlayerSpot } from "./meet.js";
 
 export { highlightNames };
 
@@ -743,19 +743,32 @@ async function memberName(guild: Guild | null | undefined, userId: string): Prom
 
 /**
  * Quem mais está neste mapa agora: só quem jogou há pouco (meet.ts isPresent) ou está no meio de uma viagem, com o
- * personagem onde ele está na tela (andando, ainda no ponto de onde saiu).
+ * personagem onde ele está na tela (andando, ainda no ponto de onde saiu; viajando, no ponto do caminho em que está),
+ * de Bicycle, surfando ou a pé como na tela dele, e no bloco livre mais perto se o dele já tem alguém (freeSpot).
  */
-async function playersHere(session: Session, map: string): Promise<{ row: CampaignRow; player: Position; female: boolean }[]> {
-  const rows = await session.container.campaigns.onMap(map).catch(() => []);
+async function playersHere(session: Session, map: string): Promise<{ row: CampaignRow; player: Position; avatar?: PlayerSpot["avatar"]; female: boolean }[]> {
+  const { container } = session;
+  const world = session.host.world;
+  const [here, traveling] = await Promise.all([container.campaigns.onMap(map).catch(() => []), container.campaigns.traveling().catch(() => [])]);
+  const rows = new Map<string, CampaignRow>();
+  for (const row of [...here, ...traveling]) rows.set(row.userId, row);
   const now = Date.now();
-  const found: { row: CampaignRow; player: Position; female: boolean }[] = [];
-  for (const row of rows) {
+  const viewer = playerSpot(session.state, now);
+  const taken: { x: number; y: number }[] = viewer.map === map ? [viewer.player, ...sceneObjects(world, session.state)] : [];
+  const found: { row: CampaignRow; player: Position; avatar?: PlayerSpot["avatar"]; female: boolean }[] = [];
+  for (const row of [...rows.values()].sort((a, b) => (a.userId < b.userId ? -1 : 1))) {
     if (row.userId === session.userId) continue;
-    const where = playerSpot(row.state, now);
-    if (where.map !== map) continue;
-    const trainer = await session.container.trainers.find(row.userId);
-    if (!trainer || (!isPresent(trainer.lastActiveAt, now) && row.state.journey?.until === undefined)) continue;
-    found.push({ row, player: where.player, female: trainer.gender === "female" });
+    const moving = row.state.journey?.until !== undefined;
+    if (!moving && playerSpot(row.state, now).map !== map) continue;
+    const trainer = await container.trainers.find(row.userId);
+    if (!trainer || (!isPresent(trainer.lastActiveAt, now) && !moving)) continue;
+    const avatar = avatarOf(world, row.state, now);
+    const spot: PlayerSpot = moving ? travelerSpot(world, row.userId, row.state, await abilitiesOf(container, row.userId, row.state).catch(() => undefined), now) : { ...playerSpot(row.state, now), ...(avatar ? { avatar } : {}) };
+    if (spot.map !== map) continue;
+    const free = freeSpot(world, map, spot.player, taken, spot.avatar === "surf", viewer.map === map ? session.state.session.tiles : undefined);
+    if (!free) continue;
+    taken.push(free);
+    found.push({ row, player: { ...spot.player, x: free.x, y: free.y }, ...(spot.avatar ? { avatar: spot.avatar } : {}), female: trainer.gender === "female" });
   }
   return found;
 }
@@ -780,17 +793,20 @@ export async function meetPlayers(session: Session): Promise<{ userId: string; n
 }
 
 /** Os outros jogadores neste mapa: o personagem de cada um onde ele parou e o nome em cima (quem foi chamado se vira). */
-async function otherPlayers(session: Session, scene: Omit<SceneFrame, "text">, facing?: string): Promise<{ objects: SceneFrame["objects"]; labels: MapLabel[] }> {
+export async function otherPlayers(session: Session, scene: Omit<SceneFrame, "text">, facing?: string): Promise<{ objects: SceneFrame["objects"]; labels: MapLabel[] }> {
   const found: { objects: SceneFrame["objects"]; labels: MapLabel[] } = { objects: [], labels: [] };
   if (OWN_MAPS.has(scene.map)) return found;
-  for (const { row, player, female } of await playersHere(session, scene.map)) {
+  for (const { row, player, avatar, female } of await playersHere(session, scene.map)) {
     // a sala de link é só de quem está na conexão (SpawnLinkPlayers)
     if (isLinkRoom(scene.map) && !linkedWith(session.state, row.userId)) continue;
     const { x, y } = player;
     const taken = [scene.player, ...scene.objects, ...found.objects].some((other) => other.x === x && other.y === y);
     if (taken) continue;
     const turned = row.userId === facing ? faceToward(player, scene.player) : player.facing;
-    found.objects.push({ id: PLAYER_OBJECT + row.userId, gfx: (female ? "OBJ_EVENT_GFX_GREEN_NORMAL" : "OBJ_EVENT_GFX_RED_NORMAL") + (row.state.look ? "@" + row.state.look : ""), x, y, facing: turned });
+    // o mesmo boneco que a tela dele mostra: OBJ_EVENT_GFX_RED/GREEN_NORMAL, _BIKE ou _SURF (com a prancha embaixo)
+    const ride = "OBJ_EVENT_GFX_" + (female ? "GREEN" : "RED") + (avatar === "surf" ? "_SURF" : avatar === "bike" ? "_BIKE" : "_NORMAL");
+    const gfx = session.host.world.graphics[ride] ? ride : "OBJ_EVENT_GFX_" + (female ? "GREEN" : "RED") + "_NORMAL";
+    found.objects.push({ id: PLAYER_OBJECT + row.userId, gfx: gfx + (row.state.look ? "@" + row.state.look : ""), x, y, facing: turned });
     const name = await memberName(session.guild, row.userId);
     if (name) found.labels.push({ text: name, x, y, tall: true });
   }
@@ -1645,7 +1661,7 @@ export const UNION_ROOM = "MAP_UNION_ROOM";
 
 /**
  * Falar com outro jogador no mapa (meet.ts): ele se vira para quem chamou e diz oi (gTexts_UR_HiDoSomething), e a
- * lista do que fazer juntos abre na tela. Batalhar abre a sala do .desafiar e Trocar, o convite do Trade Center.
+ * lista do que fazer juntos abre na tela. Batalhar abre a sala do Colosseum e Trocar, o convite do Trade Center.
  */
 async function meetScreen(session: Session, header: string, otherId: string, notice?: string): Promise<V2Payload | undefined> {
   const { container, state, userId } = session;

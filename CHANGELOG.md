@@ -1,5 +1,27 @@
 # Changelog
 
+## 18 de dezembro de 2026 (madrugada)
+
+### 🗄️ Banco de dados no PostgreSQL
+- O banco saiu do arquivo SQLite dentro do app e foi para o PostgreSQL gerenciado da Square Cloud, com conexão criptografada por certificado, snapshots diários da Square e pool de conexões que reconecta sozinho.
+- Os saves guardam o texto e a ordem das chaves exatamente como o jogo gravou.
+- Fim de batalha, troca de Pokémon e uso de itens rodam em transação; tirar o último item da mochila não apaga mais um item que chegou ao mesmo tempo.
+- Backup diário e `.adm backup` agora exportam o banco num `.json.gz`, que também restaura o banco (`npm run db:copy -- --from <arquivo> --replace`).
+
+### 🗺️ Site em tempo real
+- O site recebe cada ação do bot na hora por WebSocket (de cerca de 4 s para cerca de 0,2 s), e as ações feitas no site chegam ao bot na hora.
+- No mapa do site, os bonecos andam bloco a bloco, de Bicycle, surfando ou a pé, e quem está viajando anda pelo caminho ao vivo.
+- Balões em cima de cada boneco mostram o que a pessoa está fazendo: batalha (selvagem, treinador ou outro jogador), troca, loja, PC, minijogo, lendo, viajando ou Centro Pokémon.
+
+### 👥 Jogadores no mapa do bot
+- O outro jogador aparece de Bicycle, surfando ou a pé como está, e quem viaja aparece no ponto do caminho em que está.
+- Dois jogadores no mesmo bloco (a mesma porta, o balcão da enfermeira) não somem mais: o outro aparece no bloco livre ao lado.
+- Quem usou o bot nos últimos 30 minutos continua no mapa (antes eram 15).
+- Saíram o `.troca`, o `.desafiar` e o botão Desafiar do cartão: troca e batalha entre jogadores são pelo **Falar com** no mapa ou pelo Cable Club.
+
+### 👤 Personagem
+- A personalização está sendo refeita: a página Personagem diz que chega em breve, e os visuais salvos voltaram ao Red e à Leaf originais.
+
 ## 17 de dezembro de 2026 (noite)
 
 ### 👥 Encontro no mapa e Cable Club

@@ -505,16 +505,18 @@ export async function composeOverworld(world: World, scene: Omit<SceneFrame, "te
   ].sort((a, b) => a.y - b.y);
   const grass = world.graphics.TALL_GRASS ? await image(world.graphics.TALL_GRASS.file) : undefined;
   for (const actor of actors) {
+    // outro jogador (service.ts otherPlayers): o boneco do jogador dele, de Bicycle ou surfando como na tela dele
+    const rider = /^OBJ_EVENT_GFX_(RED|GREEN)_(BIKE|SURF)(@|$)/.exec(actor.gfx);
     // surfando: a prancha azul embaixo (sSurfBlobAnim: 0 de frente, 2 de costas, 4 de lado) e o jogador sentado nela
-    const surfing = actor.player && scene.avatar === "surf";
+    const surfing = actor.player ? scene.avatar === "surf" : rider?.[2] === "SURF";
     if (surfing) {
-      const blob = await surfBlob(world, who, actor.facing);
+      const blob = await surfBlob(world, actor.player ? who : rider![1]!, actor.facing);
       if (blob) blit(canvas, blob, actor.x * 16 + 8 - blob.width / 2 - originX, actor.y * 16 + 16 - blob.height + 4 - originY);
     }
     const picture = await sprite(world, actor.gfx, actor.facing);
     if (!picture) continue;
     // o velhinho deitado ocupa dois blocos a partir do dele; a Bicycle (32 px) fica centrada no bloco
-    const x = actor.x * 16 + (picture.width > 16 && !actor.player ? 0 : 8 - picture.width / 2) - originX;
+    const x = actor.x * 16 + (picture.width > 16 && !actor.player && !rider ? 0 : 8 - picture.width / 2) - originX;
     const y = actor.y * 16 + 16 - picture.height - originY - (surfing ? 4 : 0);
     blit(canvas, picture, x, y);
     // no mato alto, a folhagem (FLDEFF_TALL_GRASS parado: o quadro 0) cobre as pernas

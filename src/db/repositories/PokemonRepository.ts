@@ -135,7 +135,7 @@ export class PokemonRepository {
     second: { id: number; ownerId: string; newIndex: number; data: PokemonInstance },
   ): Promise<boolean> {
     return this.db.transaction(async (tx) => {
-      const rows = await tx.query.pokemon.findMany({ where: inArray(pokemon.id, [first.id, second.id]) });
+      const rows = await tx.select().from(pokemon).where(inArray(pokemon.id, [first.id, second.id])).for("update");
       const a = rows.find((row) => row.id === first.id);
       const b = rows.find((row) => row.id === second.id);
       if (!a || !b || a.ownerId !== first.ownerId || b.ownerId !== second.ownerId || a.partySlot === null || b.partySlot === null) return false;

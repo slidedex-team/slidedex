@@ -105,12 +105,12 @@ test("site: páginas, imagens, mapa, situações dos personagens e progresso de 
   const clerkIndex = region.markers.findIndex((marker) => marker.script === "Route1_EventScript_MartClerk");
   const clerkMarker = region.markers[clerkIndex]!;
   assert.deepEqual(me.jogo.agora.kanto[clerkIndex].map((index: number) => clerkMarker.info!.cases[index]!.when), [["Depois da primeira vez"]]);
-  // a região vai só em blocos; o bloco pessoal onde o jogador está tem ele desenhado
+  // a região vai só em blocos; o jogador não vem no bloco pessoal (o site o desenha por cima, ao vivo, a cada passo)
   assert.equal((await get("/img/map/kanto.png")).status, 404);
   const tile = "/t/0/" + Math.floor(me.jogo.voce.x / 256) + "_" + Math.floor(me.jogo.voce.y / 256) + ".png";
   const mine = await get("/img/meu-mapa/kanto" + tile, { cookies });
   assert.equal(mine.status, 200);
-  assert.notDeepEqual(mine.body, (await get("/img/map/kanto" + tile)).body);
+  assert.deepEqual(mine.body, (await get("/img/map/kanto" + tile)).body);
 });
 
 test("site: o Evitar treinadores chega do bot (o caminho desenhado é o mesmo da viagem), e só ele das opções", () => {
@@ -128,31 +128,15 @@ test("site: Personagem, o visual vai para o bot e já vale no mapa do site", asy
   const player = { userId: "123456789012345678", name: "Ash", female: false, guilds: ["111111111111111111"], updatedAt: Date.now(), state: { map: "MAP_PALLET_TOWN", player: { x: 6, y: 8, facing: "down", elevation: 3 }, flags: [], vars: {}, objectPerm: {}, look: "<script>" } };
   await get("/api/sincronizar", { method: "POST", authorization: "Bearer token-de-teste", body: { players: [player] } });
   const cookies = parseCookies(sessionCookie(authConfig(ENV)!, { id: player.userId, name: "Ash", avatar: null }).split(";")[0]);
-  assert.equal((await get("/personagem")).status, 200);
-  assert.equal((await get("/api/eu/visual")).status, 401);
-  const info = await read("/api/eu/visual", { cookies });
-  assert.equal(info.visual, "0000000000", "visual inválido do bot vira o original");
-  assert.deepEqual(info.partes.map((part: { nome: string }) => part.nome), ["Cor do boné", "Cor do cabelo", "Jaqueta", "Calça", "Pele", "Mochila", "Sapatos", "Cabelo", "Roupa", "Chapéu"]);
-  assert.deepEqual(info.partes[9].cores.slice(0, 3).map((style: { nome: string }) => style.nome), ["Original", "Nenhum", "Boné do Red"]);
-  assert.equal(info.partes[0].cores[0].tons, null);
-  assert.deepEqual(info.partes[0].cores[6], { nome: "Azul", tons: ["#7bb4ff", "#3973de", "#203a7b"] });
-  // salvar: só com login, só código válido, e com o bot no ar
+  // a personalização está sendo refeita: a tela diz que chega em breve, ninguém salva visual e o do bot é ignorado
+  const character = (await get("/personagem")).body.toString();
+  assert.match(character, /chega em breve/);
   assert.equal((await get("/api/eu/visual", { method: "POST", body: { visual: "600000" } })).status, 401);
-  assert.equal((await get("/api/eu/visual", { method: "POST", cookies, body: { visual: "6000zz" } })).status, 400);
-  assert.match((await read("/api/eu/visual", { method: "POST", cookies, body: { visual: "600000" } })).erro, /não está respondendo/);
-  await get("/api/bot/pedidos", { authorization: "Bearer token-de-teste" });
-  const sent = await read("/api/eu/visual", { method: "POST", cookies, body: { visual: "600000536" } });
-  assert.equal(sent.ok, true);
-  const taken = (await read("/api/bot/pedidos", { authorization: "Bearer token-de-teste" })).pedidos;
-  assert.deepEqual(taken.map((entry: { acao: string; item: string; userId: string }) => [entry.acao, entry.item, entry.userId]), [["visual", "6000005360", player.userId]]);
-  const mine = (await read("/api/jogadores", { cookies })).jogadores[0];
-  assert.equal(mine.visual, "6000005360", "o mapa do site já usa o visual novo");
-  assert.equal((await read("/api/eu", { cookies })).jogo.visual, "6000005360");
-  // o bot confirma no próximo envio; voltar ao original tira o código
+  const blocked = await get("/api/eu/visual", { method: "POST", cookies, body: { visual: "600000536" } });
+  assert.equal(blocked.status, 403);
+  assert.match(JSON.parse(blocked.body.toString()).erro, /chega em breve/);
   await get("/api/sincronizar", { method: "POST", authorization: "Bearer token-de-teste", body: { players: [{ ...player, updatedAt: Date.now() + 5, state: { ...player.state, look: "6000005360" } }] } });
-  assert.equal((await read("/api/eu/visual", { cookies })).visual, "6000005360");
-  await read("/api/eu/visual", { method: "POST", cookies, body: { visual: "0000000000" } });
-  assert.equal((await read("/api/jogadores", { cookies })).jogadores[0].visual, undefined);
+  assert.equal((await read("/api/jogadores", { cookies })).jogadores[0].visual, undefined, "o visual salvo de antes não aparece");
   // as imagens: personagem com as cores, texto na fonte do jogo e a moldura
   assert.equal((await get("/img/personagem/red-down-zzzzzz.png")).status, 404);
   assert.equal((await get("/img/personagem/red-down-600000-1.png")).status, 404);

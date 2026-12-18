@@ -6,15 +6,17 @@ Trocas, batalhas entre jogadores e os minijogos sem fio do FireRed, com outros t
 
 ## Trocas
 
-- Como no Trade Center do Centro Pokémon: `.troca @treinador` troca um Pokémon da equipe com outro treinador.
+- Troca e batalha entre jogadores são só pelo jogo: **Falar com** outro jogador no mapa do `.jogar` ou o Cable Club do Centro Pokémon (os antigos `.troca` e `.desafiar` saíram).
 - Antes da National Dex, Ovo e Pokémon de fora de Kanto não entram nem saem nas trocas (veja [National Dex](campanha.md#national-dex)).
 - Na tela da troca, o CANCELAR do jogo tem o botão equivalente, **Desistir da troca** (veja [sem CANCELAR](telas.md#sem-cancelar-nas-imagens)).
 
 ## Encontro no mapa
 
 - Outro jogador do servidor que aparece na tela do `.jogar` vira **👥 Falar com <nome>** no menu. Seu personagem anda até ele, ele se vira e pergunta o que você quer fazer.
-- As opções são **Batalha Simples**, **Batalha Dupla** (a mesma sala do `.desafiar`), **Trocar** (o mesmo convite do Trade Center) e **Ver cartão**. O convite marca a outra pessoa no canal.
-- Só aparece quem usou o bot nos últimos 15 minutos (ou está no meio de uma viagem). Para ser chamado, é preciso ter a Pokédex e 2 Pokémon. Não vale em casa, na Union Room nem nas salas do cabo.
+- As opções são **Batalha Simples**, **Batalha Dupla** (a sala do Colosseum), **Trocar** (o mesmo convite do Trade Center) e **Ver cartão**. O convite marca a outra pessoa no canal.
+- Só aparece quem usou o bot nos últimos 30 minutos (qualquer comando ou clique) ou está no meio de uma viagem. Para ser chamado, é preciso ter a Pokédex e 2 Pokémon. Não vale em casa, na Union Room nem nas salas do cabo.
+- **Ao vivo:** quando alguém chega, anda, sai do mapa, começa ou termina uma viagem, ou abre o `.jogar`, a tela do `.jogar` de quem está no mesmo lugar se atualiza sozinha (no máximo uma vez a cada 1,5 s). Só a tela parada no mapa muda: no meio de uma fala, menu, loja, PC ou batalha ela fica como está até você agir.
+- O outro jogador aparece como na tela dele: de Bicycle, surfando ou a pé. Viajando, aparece no ponto do caminho em que está. Se dois estão no mesmo bloco (a mesma porta, o balcão da enfermeira), ele aparece no bloco livre do lado.
 
 ## Cable Club (2º andar do Centro Pokémon)
 
@@ -23,7 +25,7 @@ Trocas, batalhas entre jogadores e os minijogos sem fio do FireRed, com outros t
 - Na sala dá para ver o cartão do parceiro. **Sair da sala** pede confirmação e leva os dois de volta ao balcão.
 
 - O 2º andar dos Centros Pokémon está no jogo: depois da Pokédex, a Teala mostra o andar na primeira visita.
-- A atendente do **Direct Corner** leva ao **Trade Center**. Em vez do cabo, você escolhe outro treinador do servidor num menu e o convite de troca aparece no canal, com as mesmas regras do `.troca`.
+- A atendente do **Direct Corner** leva ao **Trade Center**. Em vez do cabo, você escolhe outro treinador do servidor num menu e o convite de troca aparece no canal.
 
 ### Colosseum
 
@@ -34,14 +36,13 @@ Trocas, batalhas entre jogadores e os minijogos sem fio do FireRed, com outros t
 - Na sala de 2 jogadores, quem desafiou escolhe **Nível: Normal** ou **Nível 50**. Com Nível 50, todos lutam no nível 50, com os atributos da Gen 3 recalculados (IVs, EVs e natureza), sem mudar os Pokémon de verdade.
 - A mensagem pública mostra o turno do lado do Time 1. Quem é do Time 2 vê o GIF do próprio lado no controle dele, e qualquer um pode clicar em **▶️ Rever do meu lado**.
 
-### Desafiar pelo chat: `.desafiar`
+### Batalha com quem está no mapa
 
-- `.desafiar @treinador` (ou `.desafiar @treinador dupla`) abre a mesma sala do Colosseum para a Simples ou a Dupla, sem precisar ir ao Centro Pokémon.
+- **Falar com** outro jogador no mapa abre a mesma sala do Colosseum para a Simples ou a Dupla, sem precisar ir ao Centro Pokémon.
 - A sala abre no canal marcando só o desafiado; os dois clicam em **Estou pronto** e a batalha começa ali.
 - Na sala, quem desafiou troca entre Simples e Dupla.
 - Na batalha, quem já escolheu pode **Cobrar W.O.** se o outro passar 3 minutos sem jogar.
 - As vitórias e derrotas vão para o verso do cartão de treinador (BATALHAS LINK) e para o ranking (categoria Batalhas link).
-- O cartão de treinador de outra pessoa (`.perfil @treinador`) também tem o botão **Desafiar**.
 - O `.batalha` de uma batalha no Colosseum responde com o link da mensagem da sala ou da batalha.
 
 ### Union Room

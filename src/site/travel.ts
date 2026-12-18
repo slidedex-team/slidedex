@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { canJourney, JOURNEY_QUEUE, JOURNEY_VIAS, type JourneyVia, journeyBlocker, journeyOptions, journeyPlaces, journeyPreview, journeyTrail, placeByKey, planJourney, pointKey, reachedJourney, routeNames, type JourneyPlan } from "../modules/campaign/journey.js";
 import type { Walker } from "../modules/campaign/engine.js";
+import { biking } from "../modules/campaign/script.js";
 import { decodeLook } from "../modules/campaign/look.js";
 import { mapLabel, type World } from "../modules/campaign/world.js";
 import type { SiteRequest, SiteResult } from "../modules/site/SiteRequests.js";
@@ -13,14 +14,23 @@ export interface TrailPoint {
   x: number;
   y: number;
   t: number;
+  /** Como o boneco passa por ali: de Bicycle (b) ou surfando (s); sem ele, a pé. */
+  a?: "b" | "s";
 }
 
 export function trail(host: Walker, plan: JourneyPlan, maps: MapSet): TrailPoint[] {
   const points: TrailPoint[] = [];
-  for (const point of journeyTrail(host, plan)) {
+  // os blocos do plano na mesma ordem do journeyTrail: a água vem do bloco, a Bicycle do mapa (biking, como na tela do bot)
+  const nodes = plan.legs.flatMap((leg) => leg.path.map((node) => ({ map: leg.map, water: Boolean(node.water) })));
+  const bike = new Map<string, boolean>();
+  journeyTrail(host, plan).forEach((point, index) => {
     const where = maps.place(point.map);
-    if (where) points.push({ v: where.view, x: where.ox + point.x * 16 + 8, y: where.oy + point.y * 16 + 8, t: point.t });
-  }
+    if (!where) return;
+    const map = host.world.maps[point.map];
+    if (!bike.has(point.map)) bike.set(point.map, Boolean(map && biking(map, { ...host.state, map: point.map, surfing: false })));
+    const avatar = nodes[index]?.water ? "s" : bike.get(point.map) ? "b" : undefined;
+    points.push({ v: where.view, x: where.ox + point.x * 16 + 8, y: where.oy + point.y * 16 + 8, t: point.t, ...(avatar ? { a: avatar } : {}) });
+  });
   return points;
 }
 
@@ -169,12 +179,44 @@ const REQUEST_TTL_MS = 30_000;
 export class TravelRequests {
   private readonly pending = new Map<string, SiteRequest>();
   private readonly results = new Map<string, SiteResult & { at: number }>();
-  /** Quando o bot buscou pela última vez (ele busca a cada 3 s). */
+  /** Quando o bot buscou pela última vez. */
   private polledAt = 0;
+  /** As buscas do bot penduradas esperando um pedido (long-poll): cada pedido novo acorda todas. */
+  private readonly waiters = new Set<() => void>();
+  /** Cada resposta do bot (o site avisa na hora o navegador de quem pediu). */
+  onResult: ((result: SiteResult & { at: number }) => void) | undefined;
 
-  /** O bot buscou nos últimos 20 s. */
+  /** O bot está com uma busca pendurada ou buscou nos últimos 20 s. */
   online(now = Date.now()): boolean {
-    return now - this.polledAt <= BOT_SILENCE_MS;
+    return this.waiters.size > 0 || now - this.polledAt <= BOT_SILENCE_MS;
+  }
+
+  /**
+   * A busca do bot: devolve os pedidos na hora ou, sem nenhum, espera até waitMs por um (o bot recebe assim que a
+   * pessoa clica). Se o bot desconectar no meio (signal), os pedidos ficam para a próxima busca.
+   */
+  async next(waitMs = 0, signal?: AbortSignal): Promise<SiteRequest[]> {
+    this.polledAt = Date.now();
+    if (waitMs > 0 && !this.pending.size && !signal?.aborted) {
+      await new Promise<void>((resolve) => {
+        const wake = () => {
+          clearTimeout(timer);
+          this.waiters.delete(wake);
+          signal?.removeEventListener("abort", wake);
+          resolve();
+        };
+        const timer = setTimeout(wake, waitMs);
+        this.waiters.add(wake);
+        signal?.addEventListener("abort", wake);
+      });
+      this.polledAt = Date.now();
+    }
+    return signal?.aborted ? [] : this.take();
+  }
+
+  private result(result: SiteResult & { at: number }): void {
+    this.results.set(result.userId, result);
+    this.onResult?.(result);
   }
 
   /** Guarda o pedido de quem entrou; devolve o erro se o pedido não faz sentido. */
@@ -193,11 +235,12 @@ export class TravelRequests {
     // escolheu o lugar errado e cancelou antes de o bot buscar: a viagem nem sai (não precisa do bot)
     if (acao === "cancelar" && this.pending.get(userId)?.acao === "partir") {
       this.pending.delete(userId);
-      this.results.set(userId, { id: pedido.id, userId, aviso: "Viagem cancelada antes de sair. Você continua onde estava.", at: Date.now() });
+      this.result({ id: pedido.id, userId, aviso: "Viagem cancelada antes de sair. Você continua onde estava.", at: Date.now() });
       return { pedido };
     }
     this.pending.set(userId, pedido);
     this.results.delete(userId);
+    for (const wake of [...this.waiters]) wake();
     return { pedido };
   }
 
@@ -206,7 +249,7 @@ export class TravelRequests {
     // pedido que o bot não buscou (bot caiu logo depois) não fica pendurado
     if (request && Date.now() - request.at > REQUEST_TTL_MS) {
       this.pending.delete(userId);
-      this.results.set(userId, { id: request.id, userId, erro: "O bot não respondeu. Ele pode estar reiniciando: tente de novo em instantes.", at: Date.now() });
+      this.result({ id: request.id, userId, erro: "O bot não respondeu. Ele pode estar reiniciando: tente de novo em instantes.", at: Date.now() });
       return undefined;
     }
     return request;
@@ -232,7 +275,7 @@ export class TravelRequests {
     for (const entry of list.slice(0, 200)) {
       const result = (entry ?? {}) as Partial<SiteResult>;
       if (typeof result.id !== "string" || typeof result.userId !== "string") continue;
-      this.results.set(result.userId, {
+      this.result({
         id: result.id,
         userId: result.userId,
         ...(typeof result.erro === "string" ? { erro: result.erro.slice(0, 300) } : {}),

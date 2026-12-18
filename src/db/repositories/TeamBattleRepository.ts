@@ -1,4 +1,4 @@
-import { eq, like } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import type { Database } from "../client.js";
 import { teamBattles, type TeamBattleRow } from "../schema.js";
 
@@ -11,7 +11,7 @@ export class TeamBattleRepository {
 
   /** Sala ou batalha de que o jogador participa (no máximo uma). */
   async findByUser(userId: string): Promise<TeamBattleRow | undefined> {
-    return this.db.query.teamBattles.findFirst({ where: like(teamBattles.players, `%"userId":"${userId}"%`) });
+    return this.db.query.teamBattles.findFirst({ where: sql`EXISTS (SELECT 1 FROM json_array_elements(${teamBattles.players}) AS player(value) WHERE player.value ->> 'userId' = ${userId})` });
   }
 
   /** As salas e batalhas entre jogadores de um servidor (a tela de comunicação sem fio conta quem está batalhando). */

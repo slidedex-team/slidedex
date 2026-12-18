@@ -1,15 +1,20 @@
-import { createHash, timingSafeEqual } from "node:crypto";
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { readFile } from "node:fs/promises";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
-import { mapLabel } from "../modules/campaign/world.js";
-import { objectPosition, objectVisible } from "../modules/campaign/script.js";
+import { mapLabel, type World } from "../modules/campaign/world.js";
+import { biking, objectPosition, objectVisible } from "../modules/campaign/script.js";
+import { planJourney } from "../modules/campaign/journey.js";
+import type { CampaignState } from "../modules/campaign/state.js";
 import { image, sprite } from "../modules/campaign/render.js";
-import { encodePng } from "../modules/battle-render/image.js";
+import { blit, createImage, encodePng, flipHorizontal, type RgbaImage } from "../modules/battle-render/image.js";
 import type { Facing } from "../modules/campaign/state.js";
+import { attachLive, EventBus, LiveServer } from "./live.js";
+import type { SiteResult } from "../modules/site/SiteRequests.js";
+import type { SiteActivity } from "../modules/site/SiteSync.js";
 import { paths } from "../shared/paths.js";
 import { authConfig, authorizeUrl, avatarUrl, cookie, exchangeCode, newState, parseCookies, readSession, sessionCookie, SESSION_COOKIE, STATE_COOKIE, type AuthConfig, type SiteUser } from "./auth.js";
 import { loadCatalog, type Catalog } from "./catalog.js";
@@ -19,7 +24,7 @@ import { buildMapViews, type MapSet } from "./map.js";
 import { parseTilePath, type TileSet } from "./tiles.js";
 import { characterPage, commandsPage, homePage, itemPage, itemsPage, loginErrorPage, mapPage, movePage, movesPage, notFoundPage, pokedexPage, pokemonPage } from "./pages.js";
 import { parsePlayers, PlayerStore, type PlayerRecord } from "./players.js";
-import { travelInfo, TravelRequests } from "./travel.js";
+import { hostOf, trail, travelInfo, TravelRequests, type TrailPoint } from "./travel.js";
 import { uiFrame, uiText } from "./ui.js";
 import { gameFont } from "./font.js";
 import { routeImage } from "./routeImage.js";
@@ -43,6 +48,8 @@ export interface SiteRequest {
   cookies: Record<string, string>;
   authorization?: string;
   body?: unknown;
+  /** Aborta quando a conexão fecha (a busca pendurada do bot não entrega pedidos para ninguém). */
+  signal?: AbortSignal;
 }
 
 const HTML_CACHE = "public, max-age=300";
@@ -74,6 +81,10 @@ export interface Site {
   maps: MapSet;
   players: PlayerStore;
   handle(request: SiteRequest): Promise<Reply>;
+  /** O barramento ao vivo: qualquer fonte publica aqui (o envio do bot, depois o LISTEN/NOTIFY do banco). */
+  bus: EventBus<PlayerRecord, SiteResult & { at: number }>;
+  /** Os WebSockets dos navegadores (/api/ao-vivo). */
+  live: LiveServer<PlayerRecord, SiteResult & { at: number }>;
 }
 
 export interface SiteOptions {
@@ -102,8 +113,51 @@ function lookRenderVersion(): string {
   return hash.digest("hex").slice(0, 10);
 }
 
+/**
+ * Muda quando muda o que a imagem do mapa de quem entrou mostra (a história). Onde o jogador está, a viagem e a batalha
+ * ficam de fora: o boneco é desenhado por cima, ao vivo, e um passo não faz o site desenhar o mapa todo de novo.
+ */
 function stateVersion(record: PlayerRecord): string {
-  return createHash("sha1").update(JSON.stringify(record.state) + (record.female ? "f" : "m")).digest("hex").slice(0, 12);
+  const { player: _player, journey: _journey, surfing: _surfing, ...story } = record.state;
+  return createHash("sha1").update(JSON.stringify(story)).digest("hex").slice(0, 12);
+}
+
+/** O que cada atividade vira no site: o texto do estado e o balão em cima do boneco. */
+const ACTIVITY_TEXT: Record<SiteActivity, string> = {
+  selvagem: "em batalha contra um Pokémon selvagem",
+  treinador: "em batalha contra um treinador",
+  jogador: "em batalha contra outro jogador",
+  troca: "numa troca",
+  loja: "fazendo compras",
+  pc: "mexendo no PC",
+  minijogo: "num minijogo",
+  lendo: "lendo",
+};
+
+/**
+ * Como o boneco aparece agora, como na tela do bot (snapshot: surfando, ou de Bicycle onde o mapa deixa), o que ele
+ * está fazendo (estado) e o balão em cima dele: a atividade, a viagem ou o Centro Pokémon.
+ */
+export function playerStatus(world: World, record: PlayerRecord): { forma?: "bike" | "surf"; estado?: string; balao?: SiteActivity | "viagem" | "parada" | "centro" } {
+  const state = record.state;
+  const map = world.maps[state.map];
+  const forma = state.surfing ? "surf" : map && biking(map, state as CampaignState) ? "bike" : undefined;
+  const journey = state.journey;
+  const center = /_POKEMON_CENTER_/.test(state.map);
+  const [estado, balao] = record.activity
+    ? [ACTIVITY_TEXT[record.activity], record.activity]
+    : journey
+      ? journey.until !== undefined
+        ? ["viajando para " + journey.label, "viagem" as const]
+        : ["viagem parada a caminho de " + journey.label, "parada" as const]
+      : center
+        ? ["no Centro Pokémon", "centro" as const]
+        : forma === "surf"
+          ? ["surfando", undefined]
+          : forma === "bike"
+            ? ["de Bicycle", undefined]
+            : [undefined, undefined];
+  return { ...(forma ? { forma } : {}), ...(estado ? { estado } : {}), ...(balao ? { balao } : {}) };
 }
 
 export async function createSite(options: SiteOptions = {}): Promise<Site> {
@@ -189,6 +243,7 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
         mapa: state.map,
         menina: record.female,
         ...(record.state.look ? { visual: record.state.look } : {}),
+        ...playerStatus(catalog.world, record),
         atualizado: record.updatedAt,
         voce: where ? { view: where.view, x: where.ox + state.player.x * 16, y: where.oy + state.player.y * 16 } : null,
         objetos: objects,
@@ -197,56 +252,148 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
     };
   }
 
+  /** Uma chave de cada jogador para o navegador (o id do Discord não sai do site; muda quando o site reinicia). */
+  const salt = randomBytes(8);
+  const publicId = (userId: string) => createHash("sha1").update(salt).update(userId).digest("hex").slice(0, 12);
+  /** O caminho da viagem andando de cada um (o mesmo do bot), guardado até o próximo envio dele. */
+  const trails = new Map<string, { at: number; caminho: TrailPoint[] | null }>();
+  const trailOf = (record: PlayerRecord): TrailPoint[] | null => {
+    const hit = trails.get(record.userId);
+    if (hit && hit.at === record.updatedAt) return hit.caminho;
+    const journey = record.state.journey;
+    const host = hostOf(catalog.world, players, record);
+    const plan = journey ? planJourney(host, journey) : null;
+    const caminho = plan ? trail(host, plan, maps) : null;
+    trails.set(record.userId, { at: record.updatedAt, caminho });
+    return caminho;
+  };
+
   /**
-   * Os outros jogadores no mapa: onde cada um está e com qual personagem (todo mundo vê). O nome só vai para quem
-   * divide algum servidor do Discord com ele; os servidores em si nunca saem do site.
+   * Um jogador no mapa: onde está, com qual personagem, como (a pé, de Bicycle, surfando) e, viajando, o caminho e os
+   * horários para o boneco andar nele (todo mundo vê). O nome só vai para quem divide algum servidor do Discord com
+   * ele; os servidores em si nunca saem do site.
    */
+  function playerEntry(record: PlayerRecord, viewer: string | undefined, mine: Set<string>) {
+    const where = maps.place(record.state.map);
+    if (!where) return undefined;
+    const self = viewer === record.userId;
+    const shared = self || (record.guilds ?? []).some((guild) => mine.has(guild));
+    const journey = record.state.journey;
+    const caminho = journey?.until !== undefined ? trailOf(record) : null;
+    return {
+      id: publicId(record.userId),
+      view: where.view,
+      x: where.ox + record.state.player.x * 16,
+      y: where.oy + record.state.player.y * 16,
+      lado: FACINGS.includes(record.state.player.facing) ? record.state.player.facing : "down",
+      menina: record.female,
+      ...(record.state.look ? { visual: record.state.look } : {}),
+      ...playerStatus(catalog.world, record),
+      atualizado: record.updatedAt,
+      ...(journey && caminho?.length ? { viagem: { destino: journey.label, saida: journey.clock, ...(journey.until !== undefined ? { ate: journey.until } : {}), ...(journey.eta !== undefined ? { chegada: journey.eta } : {}), caminho } } : {}),
+      ...(self ? { voce: true } : {}),
+      ...(shared && record.name ? { nome: record.name } : {}),
+    };
+  }
+  const guildsOf = (viewer: string | undefined) => new Set(viewer ? (players.get(viewer)?.guilds ?? []) : []);
   function playersOnMap(user: SiteUser | undefined) {
-    const mine = new Set(user ? (players.get(user.id)?.guilds ?? []) : []);
-    return players.all().flatMap((record) => {
-      const where = maps.place(record.state.map);
-      if (!where) return [];
-      const self = user?.id === record.userId;
-      const shared = self || (record.guilds ?? []).some((guild) => mine.has(guild));
-      return [
-        {
-          view: where.view,
-          x: where.ox + record.state.player.x * 16,
-          y: where.oy + record.state.player.y * 16,
-          lado: FACINGS.includes(record.state.player.facing) ? record.state.player.facing : "down",
-          menina: record.female,
-          ...(record.state.look ? { visual: record.state.look } : {}),
-          atualizado: record.updatedAt,
-          ...(self ? { voce: true } : {}),
-          ...(shared && record.name ? { nome: record.name } : {}),
-        },
-      ];
-    });
+    const mine = guildsOf(user?.id);
+    return players.all().flatMap((record) => playerEntry(record, user?.id, mine) ?? []);
   }
 
+  /** O que muda a cada passo de quem entrou (a imagem do mapa só muda com a versão). */
+  const selfUpdate = (record: PlayerRecord) => {
+    const where = maps.place(record.state.map);
+    return {
+      versao: stateVersion(record),
+      atualizado: record.updatedAt,
+      lugar: mapLabel(record.state.map),
+      mapa: record.state.map,
+      voce: where ? { view: where.view, x: where.ox + record.state.player.x * 16, y: where.oy + record.state.player.y * 16 } : null,
+      ...playerStatus(catalog.world, record),
+      viagem: record.state.journey ? [record.state.journey.key, record.state.journey.clock, record.state.journey.until ?? null, record.state.journey.steps].join("|") : null,
+    };
+  };
+
+  /** Um pedido de viagem (partir, cancelar, Repel…) de quem entrou: pelo POST /api/eu/viagem ou pelo WebSocket. */
+  const travelRequest = (userId: string | undefined, body: unknown): { status: number; body: unknown } => {
+    if (!userId) return { status: 401, body: { erro: "Entre com o Discord para viajar." } };
+    if (!players.get(userId)) return { status: 404, body: { erro: "Você ainda não começou o jogo no Discord." } };
+    const added = requests.add(userId, body);
+    return "erro" in added ? { status: 400, body: added } : { status: 200, body: { ok: true, pedido: added.pedido } };
+  };
+
+  // ao vivo: as fontes publicam no barramento (hoje o envio do bot e as respostas aos pedidos; depois o LISTEN/NOTIFY
+  // do banco) e cada navegador conectado recebe, na hora, o que mudou do jeito que ele pode ver
+  const bus = new EventBus<PlayerRecord, SiteResult & { at: number }>();
+  players.onChange = (records) => bus.publish({ type: "players", records });
+  requests.onResult = (result) => bus.publish({ type: "result", userId: result.userId, result });
+  const live = new LiveServer(bus, {
+    user: (request) => readSession(auth, parseCookies(request.headers.cookie))?.id,
+    hello: (userId) => {
+      const own = userId ? players.get(userId) : undefined;
+      return { agora: Date.now(), jogadores: players.all().flatMap((record) => playerEntry(record, userId, guildsOf(userId)) ?? []), eu: own ? selfUpdate(own) : null };
+    },
+    project(event, userId) {
+      if (event.type === "result") return event.userId === userId ? [{ type: "result", resultado: event.result }] : [];
+      if (event.type === "event") return !event.userId || event.userId === userId ? [{ type: "event", kind: event.kind, data: event.data }] : [];
+      const mine = guildsOf(userId);
+      const jogadores = event.records.flatMap((record) => playerEntry(record, userId, mine) ?? []);
+      const own = userId ? event.records.find((record) => record.userId === userId) : undefined;
+      return [...(jogadores.length ? [{ type: "players" as const, agora: Date.now(), jogadores }] : []), ...(own ? [{ type: "self" as const, eu: selfUpdate(own) }] : [])];
+    },
+    action: async (userId, action, body) => (action === "viagem" ? travelRequest(userId, body) : { status: 400, body: { erro: "Ação desconhecida." } }),
+  });
+
   const characters = new Map<string, Promise<Buffer | undefined>>();
+  /** Os quadros lado a lado, numa tira só (o navegador anda por ela com CSS). */
+  const strip = (frames: (RgbaImage | undefined)[]) => {
+    if (frames.some((frame) => !frame)) return undefined;
+    const { width, height } = frames[0]!;
+    const canvas = createImage(width * frames.length, height);
+    frames.forEach((frame, n) => blit(canvas, frame!, n * width, 0));
+    return encodePng(canvas);
+  };
   /**
-   * red-left.png, ou red-left-<visual>.png com as cores escolhidas no site. Com -andando no fim, a tira da caminhada
-   * na ordem do jogo (passo, parado, outro passo, parado), para o boneco da viagem andar no mapa do site.
+   * Surfando, como o bot desenha: a prancha (SURF_BLOB) embaixo e o jogador sentado 4 px acima, numa caixa de 32×40 com
+   * o bloco do jogador em (8, 20). Os dois quadros da prancha (sSurfBlobAnim_*: 48 quadros cada) e, no segundo, o
+   * jogador 1 px mais baixo (UpdateSurfBlobFieldEffect: playerSprite->y2++ quando animCmdIndex != 0).
+   */
+  const surfer = async (who: string, facing: Facing, frame: 0 | 1) => {
+    const info = catalog.world.graphics["SURF_BLOB_" + who.toUpperCase()];
+    const rider = await sprite(catalog.world, "OBJ_EVENT_GFX_" + who.toUpperCase() + "_SURF", facing);
+    if (!info || !rider) return undefined;
+    const sheet = await image(info.file);
+    const index = (facing === "up" ? 2 : facing === "left" || facing === "right" ? 4 : 0) + frame;
+    let blob = createImage(info.width, info.height);
+    blit(blob, sheet, 0, 0, { sx: index * info.width, sy: 0, width: info.width, height: info.height });
+    if (facing === "right") blob = flipHorizontal(blob);
+    const canvas = createImage(32, 40);
+    blit(canvas, blob, 16 - blob.width / 2, 40 - blob.height);
+    blit(canvas, rider, 16 - rider.width / 2, 36 - 4 - rider.height + frame);
+    return canvas;
+  };
+  /**
+   * red-left.png, ou red-left-<visual>.png com as cores escolhidas no site. De Bicycle, red-left-bike.png (32×32, o
+   * bloco no meio embaixo); surfando, red-left-surf.png (32×40, a prancha junto). Com -andando no fim, a tira da
+   * caminhada na ordem do jogo (passo, parado, outro passo, parado) ou, surfando, os dois quadros da prancha.
    */
   const character = (key: string) => {
     const walking = key.endsWith("-andando");
-    const [who, facing, code, ...rest] = (walking ? key.slice(0, -8) : key).split("-") as [string, Facing, string | undefined];
-    if (!["red", "green"].includes(who) || !FACINGS.includes(facing) || rest.length || (code !== undefined && !decodeLook(code))) return undefined;
+    const parts = (walking ? key.slice(0, -8) : key).split("-");
+    const [who = "", facing = "down" as Facing] = parts as [string, Facing];
+    const form = parts[2] === "bike" || parts[2] === "surf" ? parts[2] : undefined;
+    const [code, ...rest] = parts.slice(form ? 3 : 2);
+    if (parts.length < 2 || !["red", "green"].includes(who) || !FACINGS.includes(facing) || rest.length || (code !== undefined && !decodeLook(code))) return undefined;
     let hit = characters.get(key);
     if (!hit) {
-      const gfx = (who === "green" ? "OBJ_EVENT_GFX_GREEN_NORMAL" : "OBJ_EVENT_GFX_RED_NORMAL") + (code ? "@" + code : "");
-      hit = walking
-        ? Promise.all(([1, 0, 2, 0] as const).map((step) => sprite(catalog.world, gfx, facing, step))).then((frames) => {
-            if (frames.some((frame) => !frame)) return undefined;
-            const { width, height } = frames[0]!;
-            const data = new Uint8Array(width * 4 * height * 4);
-            frames.forEach((frame, n) => {
-              for (let y = 0; y < height; y++) data.set(frame!.data.subarray(y * width * 4, (y + 1) * width * 4), (y * width * 4 + n * width) * 4);
-            });
-            return encodePng({ width: width * 4, height, data });
-          })
-        : sprite(catalog.world, gfx, facing).then((picture) => (picture ? encodePng(picture) : undefined));
+      const gfx = "OBJ_EVENT_GFX_" + who.toUpperCase() + (form === "bike" ? "_BIKE" : "_NORMAL") + (code ? "@" + code : "");
+      hit =
+        form === "surf"
+          ? Promise.all(walking ? [surfer(who, facing, 0), surfer(who, facing, 1)] : [surfer(who, facing, 0)]).then(strip)
+          : walking
+            ? Promise.all(([1, 0, 2, 0] as const).map((step) => sprite(catalog.world, gfx, facing, step))).then(strip)
+            : sprite(catalog.world, gfx, facing).then((picture) => (picture ? encodePng(picture) : undefined));
       characters.set(key, hit);
       if (characters.size > 2000) characters.delete(characters.keys().next().value!);
     }
@@ -291,22 +438,12 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
     const user = readSession(auth, request.cookies);
 
     if (request.method === "POST" && request.pathname === "/api/eu/viagem") {
-      if (!user) return json({ erro: "Entre com o Discord para viajar." }, 401);
-      const record = players.get(user.id);
-      if (!record) return json({ erro: "Você ainda não começou o jogo no Discord." }, 404);
-      const added = requests.add(user.id, request.body);
-      return "erro" in added ? json(added, 400) : json({ ok: true, pedido: added.pedido });
+      const reply = travelRequest(user?.id, request.body);
+      return json(reply.body, reply.status);
     }
     if (request.method === "POST" && request.pathname === "/api/eu/visual") {
       if (!user) return json({ erro: "Entre com o Discord para mudar o visual." }, 401);
-      const record = players.get(user.id);
-      if (!record) return json({ erro: "Você ainda não começou o jogo no Discord." }, 404);
-      const look = decodeLook((request.body as { visual?: unknown } | undefined)?.visual);
-      if (!look) return json({ erro: "Visual inválido." }, 400);
-      const added = requests.add(user.id, { acao: "visual", item: encodeLook(look) });
-      if ("erro" in added) return json(added, 400);
-      players.setLook(user.id, lookCode(look));
-      return json({ ok: true, visual: encodeLook(look), pedido: added.pedido });
+      return json({ erro: "A personalização do personagem chega em breve." }, 403);
     }
     if (request.method === "POST" && request.pathname === "/api/bot/resultados") {
       if (!fromBot(request)) return json({ erro: "sem permissão" }, 401);
@@ -350,13 +487,13 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
       if (!auth) return json({ configurado: false, logado: false });
       if (!user) return json({ configurado: true, logado: false });
       const record = players.get(user.id);
-      return json({ configurado: true, logado: true, nome: user.name, avatar: avatarUrl(user), jogo: record ? { lugar: mapLabel(record.state.map), atualizado: record.updatedAt, menina: record.female, ...(record.state.look ? { visual: record.state.look } : {}) } : null });
+      return json({ configurado: true, logado: true, nome: user.name, avatar: avatarUrl(user), jogo: record ? { lugar: mapLabel(record.state.map), atualizado: record.updatedAt, menina: record.female, ...(record.state.look ? { visual: record.state.look } : {}), ...playerStatus(catalog.world, record) } : null });
     }
     if (section === "api" && slug === "eu" && extra === "mapa" && parts.length === 3) {
       if (!user) return json({ logado: false }, 401);
       return json(personalMap(user, players.get(user.id)));
     }
-    if (section === "api" && slug === "jogadores" && parts.length === 2) return json({ jogadores: playersOnMap(user) });
+    if (section === "api" && slug === "jogadores" && parts.length === 2) return json({ jogadores: playersOnMap(user), agora: Date.now() });
     if (section === "api" && slug === "eu" && extra === "visual" && parts.length === 3) {
       if (!user) return json({ logado: false, ...lookPreview() }, 401);
       const record = players.get(user.id);
@@ -385,7 +522,9 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
     }
     if (section === "api" && slug === "bot" && extra === "pedidos" && parts.length === 3) {
       if (!fromBot(request)) return json({ erro: "sem permissão" }, 401);
-      return json({ pedidos: requests.take() });
+      // long-poll: com ?espera=ms, a resposta sai assim que entra um pedido (o bot recebe o clique na hora)
+      const wait = Math.min(30_000, Math.max(0, Number(request.search.get("espera")) || 0));
+      return json({ pedidos: await requests.next(wait, request.signal) });
     }
     if (section === "img" && slug === "personagem" && extra?.endsWith(".png") && parts.length === 3) {
       const body = await character(extra.slice(0, -4));
@@ -416,7 +555,7 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
         const key = user.id + "/" + stateVersion(record);
         let pending = personalTiles.get(key);
         if (!pending) {
-          pending = maps.renderTiles(players.stateOf(record), record.female);
+          pending = maps.renderTiles(players.stateOf(record));
           personalTiles.set(key, pending);
           pending.catch(() => personalTiles.delete(key));
           if (personalTiles.size > 3) personalTiles.delete(personalTiles.keys().next().value!);
@@ -435,7 +574,7 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
       const key = user.id + "/" + viewId + "/" + stateVersion(record);
       let png = personal.get(key);
       if (!png) {
-        png = maps.render(viewId, players.stateOf(record), record.female);
+        png = maps.render(viewId, players.stateOf(record));
         personal.set(key, png);
         if (personal.size > 60) personal.delete(personal.keys().next().value!);
       }
@@ -497,7 +636,7 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
     return notFound();
   }
 
-  return { catalog, maps, players, handle };
+  return { catalog, maps, players, handle, bus, live };
 }
 
 function send(request: IncomingMessage, response: ServerResponse, reply: Reply): void {
@@ -526,17 +665,19 @@ async function readBody(request: IncomingMessage, limit = 4_000_000): Promise<un
   return JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
 }
 
-async function main(): Promise<void> {
-  const started = Date.now();
-  const site = await createSite({ playersFile: path.join(paths.root, "storage", "site", "jogadores.json") });
-  const port = Number(process.env.PORT ?? 80);
-  const server = createServer((request, response) => {
+/** O site no http nativo: as páginas e a API pelo handle. */
+export function siteListener(site: Site): (request: IncomingMessage, response: ServerResponse) => void {
+  return (request, response) => {
     const method = request.method ?? "GET";
     if (method !== "GET" && method !== "HEAD" && method !== "POST") {
       response.writeHead(405, { allow: "GET, HEAD, POST" }).end();
       return;
     }
     const url = new URL(request.url ?? "/", "http://localhost");
+    const closed = new AbortController();
+    response.on("close", () => {
+      if (!response.writableFinished) closed.abort();
+    });
     const body = method === "POST" ? readBody(request) : Promise.resolve(undefined);
     body
       .then((parsed) =>
@@ -547,6 +688,7 @@ async function main(): Promise<void> {
           cookies: parseCookies(request.headers.cookie),
           ...(request.headers.authorization ? { authorization: request.headers.authorization } : {}),
           body: parsed,
+          signal: closed.signal,
         }),
       )
       .then(
@@ -557,7 +699,22 @@ async function main(): Promise<void> {
           response.end("Erro interno.");
         },
       );
-  });
+  };
+}
+
+/** O servidor http do site: as páginas, a API e o WebSocket ao vivo (/api/ao-vivo). */
+export function createSiteServer(site: Site): Server {
+  const server = createServer(siteListener(site));
+  attachLive(server, site.live);
+  server.on("close", () => site.live.close());
+  return server;
+}
+
+async function main(): Promise<void> {
+  const started = Date.now();
+  const site = await createSite({ playersFile: path.join(paths.root, "storage", "site", "jogadores.json") });
+  const port = Number(process.env.PORT ?? 80);
+  const server = createSiteServer(site);
   server.listen(port, () =>
     console.log("[site] SlideDex no ar na porta " + port + " (" + site.maps.views.length + " mapas, " + site.players.size + " jogadores, login " + (authConfig() ? "ligado" : "desligado") + ", pronto em " + (Date.now() - started) + " ms)."),
   );

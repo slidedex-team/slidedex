@@ -8,7 +8,7 @@
 | [Viagem](viagem.md) | Viajar sozinho até um lugar, paradas, fila, e a viagem pelo site. |
 | [Conversa e comunidade](conversa.md) | O chat movendo o jogo, Hora do Rush, selvagem do chat, missões e conquistas. |
 | [Batalhas](batalha.md) | Motor da Gen 3, captura, RNG, estilo de batalha e registro. |
-| [Jogadores juntos](jogadores.md) | Trocas, Cable Club, Colosseum, `.desafiar`, Union Room, e-Reader e minijogos. |
+| [Jogadores juntos](jogadores.md) | Outros jogadores no mapa ao vivo, trocas, Cable Club, Colosseum, Union Room, e-Reader e minijogos. |
 | [Telas e menus](telas.md) | Components V2, selects, mochila, loja, PC, Opções, cartão e ranking. |
 | [Site](site.md) | Mapa de Kanto, painéis e visual do FireRed. |
 | [Personagem](personagem.md) | Cabelo, chapéu, roupa e cores do seu boneco, no bot e no site. |

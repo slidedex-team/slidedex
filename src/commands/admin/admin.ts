@@ -58,7 +58,7 @@ export default defineCommand({
     }
     if (group && group.toLowerCase() === "backup") {
       if (!container.backups) {
-        await message.reply(errorNotice("O backup só funciona com o banco em arquivo (DATABASE_URL file:)."));
+        await message.reply(errorNotice("O backup não está ligado neste bot."));
         return;
       }
       const result = await container.backups.run();

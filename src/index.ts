@@ -5,7 +5,7 @@ import { loadConfig } from "./config/env.js";
 import { paths } from "./shared/paths.js";
 import { buildButtons, buildCommands } from "./commands/index.js";
 import { CommandRegistry } from "./core/commands/CommandRegistry.js";
-import { openDatabase } from "./db/client.js";
+import { closeDatabase, openDatabase } from "./db/client.js";
 import { BagRepository } from "./db/repositories/BagRepository.js";
 import { BattleRepository } from "./db/repositories/BattleRepository.js";
 import { CampaignRepository } from "./db/repositories/CampaignRepository.js";
@@ -52,10 +52,8 @@ async function main() {
     logger.warn("Os gráficos do jogo ainda não foram gerados (pasta assets/). Rode `npm run assets` uma vez; até lá o bot responde só com texto.");
   }
 
-  const db = await openDatabase(config.databaseUrl);
-  // só dá para copiar banco em arquivo (o libSQL remoto tem o backup dele)
-  const dbFile = config.databaseUrl.startsWith("file:") && !config.databaseUrl.includes(":memory:") ? path.resolve(paths.root, config.databaseUrl.slice(5)) : undefined;
-  const backups = dbFile ? new Backups({ db, dir: path.join(path.dirname(dbFile), "backups") }) : undefined;
+  const db = await openDatabase(config.database.url, { tls: config.database.tls, onError: (error) => logger.warn("Conexão com o banco caiu (o pool reconecta na próxima consulta)", error) });
+  const backups = new Backups({ db, dir: path.join(paths.root, "storage", "backups") });
   const gameData = await GameData.load();
   const trainers = new TrainerRepository(db);
   const pokemon = new PokemonRepository(db);
@@ -146,8 +144,18 @@ async function main() {
         },
       },
     });
-    // os pedidos feitos no site (partir, continuar, Repel, cancelar a viagem): o bot busca a cada 3 s
-    siteRequests = new SiteRequests({ url: config.site.url, token: config.site.syncToken, logger, handle: (request) => siteJourney(container, request) });
+    // os pedidos feitos no site (partir, continuar, Repel, cancelar a viagem) chegam na hora (long-poll); o progresso
+    // novo vai antes da resposta, para o site já mostrar a viagem quando a resposta chegar
+    siteRequests = new SiteRequests({
+      url: config.site.url,
+      token: config.site.syncToken,
+      logger,
+      handle: async (request) => {
+        const result = await siteJourney(container, request);
+        await sync.flush();
+        return result;
+      },
+    });
     campaigns.onSave = (userId) => sync.notify(userId);
     setJourneyRouteSource((userId) => sync.routeImage(userId));
     sync.pushAll().then(
@@ -191,7 +199,7 @@ async function main() {
         const result = await backups.run();
         logger.info(`Backup dos saves: ${path.relative(paths.root, result.file)} (${Math.round(result.bytes / 1024)} KB).`);
         if (result.gzip.length <= 8 * 1024 * 1024) {
-          await dmOwners({ content: "💾 **Backup dos saves** (" + why + "): " + Math.round(result.bytes / 1024) + " KB. Para restaurar: desligue o bot, descompacte e ponha no lugar de `storage/slidedex.db` (apagando os `-wal` e `-shm`).", files: [{ attachment: result.gzip, name: result.name }] });
+          await dmOwners({ content: "💾 **Backup dos saves** (" + why + "): " + Math.round(result.bytes / 1024) + " KB. Para restaurar: desligue o bot e rode `npm run db:copy -- --from <arquivo> --replace`.", files: [{ attachment: result.gzip, name: result.name }] });
         }
       } catch (error) {
         logger.warn("Não consegui fazer o backup dos saves", error);
@@ -233,6 +241,7 @@ async function main() {
     if (swapped) logger.info(`${swapped} animação(ões) trocada(s) pela imagem parada antes de desligar.`);
     await feed?.flush(true).catch(() => undefined);
     await client.destroy();
+    await closeDatabase(db).catch(() => undefined);
     process.exit(0);
   };
   // erro que escapou de todo try: fica no log e chega por DM aos donos (o log da Square some quando o processo reinicia)

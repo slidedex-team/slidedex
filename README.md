@@ -74,8 +74,8 @@ Junto com o bot há o site [slidedex.squareweb.app](https://slidedex.squareweb.a
 
 ### Jogadores juntos · [detalhes](docs/jogadores.md)
 
-- Trocas pelo `.troca` ou pelo Trade Center do Cable Club.
-- Colosseum (Simples, Dupla e Multi) e `.desafiar @treinador` direto do chat, com W.O., placar, regra Nível 50 e o GIF do lado de cada jogador.
+- Trocas e batalhas entre jogadores pelo jogo: **Falar com** outro jogador no mapa ou o Cable Club do Centro Pokémon.
+- Colosseum (Simples, Dupla e Multi) com W.O., placar, regra Nível 50 e o GIF do lado de cada jogador.
 - Union Room com os jogadores do servidor, bate-papo, Ver cartão, perfil do Easy Chat e o treinador do e-Reader.
 - Cable Club como no jogo (salvar, entrar na sala e sentar à mesa) e **encontro no mapa**: fale com outro jogador perto de você para batalhar ou trocar ali mesmo.
 - **Cartas (Mail)** escritas com o Easy Chat, presas no Pokémon e guardadas na caixa de correio do PC.
@@ -113,9 +113,7 @@ Prefixo padrão `.`. Atalhos e detalhes em [docs/comandos.md](docs/comandos.md).
 | `.pokedex [número ou nome]` | Pokédex do jogo. |
 | `.info [número\|ultimo]` | Resumo de um Pokémon. |
 | `.pokemon` | Tela de equipe. |
-| `.troca @treinador` | Troca um Pokémon com outro treinador. |
 | `.batalha` | Mostra de novo a batalha em andamento. |
-| `.desafiar @treinador [dupla]` | Desafia para uma batalha no Colosseum. |
 | `.mochila [bolso]` | Mochila do jogo. |
 | `.usar <item> [posição]` | Usa um item direto. |
 | `.site` | Link do site. |
@@ -190,7 +188,7 @@ Os textos ficam em `data/translations/pt-BR/` (com o `en` original e o `pt`), e 
 - [x] Campanha do FireRed inteira, de Pallet Town à Liga, com as Sevii Islands e o pós-jogo
 - [x] Motor de batalha da Gen 3 (simples, dupla e multi), captura e animações
 - [x] Telas do jogo desenhadas a partir dos decomps, em português
-- [x] Cable Club: trocas, Colosseum, `.desafiar` e Union Room
+- [x] Cable Club: trocas, Colosseum e Union Room, e encontro com jogadores no mapa
 - [x] Minijogos sem fio: Berry Crush, Pokémon Jump e Dodrio Berry Picking
 - [x] Conversa movendo o jogo, missões, conquistas e ranking
 - [x] Site com mapa, viagem e Personagem

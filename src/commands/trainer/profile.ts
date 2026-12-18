@@ -20,7 +20,6 @@ type Side = "front" | "back";
  * a frase do perfil do Easy Chat no lugar das insígnias (front_link.bin).
  */
 export async function profileCard(container: Container, trainer: TrainerRow, name: string, guildId: string | null, side: Side, viewerId: string, link = false): Promise<V2Payload> {
-  const own = viewerId === trainer.userId;
   const gender = trainerGender(trainer.gender);
   const settings = guildId ? await container.guildSettings.get(guildId) : undefined;
   const versionGroup = battleRenderVersionGroup(REGIONS[settings?.region ?? DEFAULT_REGION].spritePriority[0]);
@@ -98,10 +97,7 @@ export async function profileCard(container: Container, trainer: TrainerRow, nam
     .setLabel(side === "front" ? "Ver o verso" : "Ver a frente")
     .setEmoji("🔄")
     .setStyle(ButtonStyle.Secondary);
-  const buttons = [flip];
-  // no cartão de outra pessoa, quem clicar desafia ela para uma batalha no Colosseum
-  if (!own) buttons.push(new ButtonBuilder().setCustomId(customId("duelo", trainer.userId)).setLabel("Desafiar").setEmoji("⚔️").setStyle(ButtonStyle.Primary));
-  card.addActionRowComponents(new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(...buttons));
+  card.addActionRowComponents(new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(flip));
   return v2(card, files);
 }
 

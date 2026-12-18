@@ -1,8 +1,9 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { decodeLook, lookCode } from "../modules/campaign/look.js";
 import { newGame, type CampaignState, type Journey } from "../modules/campaign/state.js";
-import type { SiteState, SiteTravel } from "../modules/site/SiteSync.js";
+import type { SiteActivity, SiteState, SiteTravel } from "../modules/site/SiteSync.js";
+
+const ACTIVITIES = new Set<SiteActivity>(["selvagem", "treinador", "jogador", "troca", "loja", "pc", "minijogo", "lendo"]);
 
 /** O progresso de um jogador como o bot manda para o site (só o que o mapa precisa). */
 export interface PlayerRecord {
@@ -12,6 +13,8 @@ export interface PlayerRecord {
   /** Servidores do Discord em que o bot vê o jogador: o nome dele só aparece no mapa para quem divide algum. Nunca sai do site. */
   guilds?: string[];
   state: SiteState;
+  /** O que está fazendo agora (o balão em cima do boneco). */
+  activity?: SiteActivity;
   /** Golpes de campo e Repels (a viagem pelo site). */
   travel?: SiteTravel;
   updatedAt: number;
@@ -65,12 +68,15 @@ function parseTravel(value: unknown): SiteTravel | undefined {
 export class PlayerStore {
   private readonly players = new Map<string, PlayerRecord>();
   private timer: NodeJS.Timeout | undefined;
+  /** Quem mudou em cada envio do bot (o site avisa na hora quem está com o mapa aberto). */
+  onChange: ((records: PlayerRecord[]) => void) | undefined;
 
   constructor(private readonly file: string | undefined) {
     if (!file) return;
     try {
       const saved = JSON.parse(readFileSync(file, "utf8")) as PlayerRecord[];
-      for (const record of saved) this.players.set(record.userId, record);
+      // a personalização está sendo refeita: o visual salvo antes não vale mais
+      for (const { state: { look: _look, ...state }, ...record } of saved) this.players.set(record.userId, { ...record, state });
     } catch {
       // primeiro uso: ainda não tem arquivo
     }
@@ -89,16 +95,20 @@ export class PlayerStore {
   }
 
   put(records: PlayerRecord[]): number {
-    let changed = 0;
+    const changed: PlayerRecord[] = [];
     for (const record of records) {
       const current = this.players.get(record.userId);
       if (current && current.updatedAt > record.updatedAt) continue;
       // um envio sem nome ou servidores (bot ainda conectando) não apaga o que já se sabia
-      this.players.set(record.userId, { ...record, name: record.name || current?.name || "", guilds: record.guilds?.length ? record.guilds : (current?.guilds ?? []) });
-      changed++;
+      const next = { ...record, name: record.name || current?.name || "", guilds: record.guilds?.length ? record.guilds : (current?.guilds ?? []) };
+      this.players.set(record.userId, next);
+      changed.push(next);
     }
-    if (changed) this.persist();
-    return changed;
+    if (changed.length) {
+      this.persist();
+      this.onChange?.(changed);
+    }
+    return changed.length;
   }
 
   /** O visual escolhido no site já vale aqui (o bot confirma no próximo envio). */
@@ -154,8 +164,8 @@ export function parsePlayers(body: unknown): PlayerRecord[] {
           ...(state.surfing ? { surfing: true } : {}),
           ...(journey ? { journey } : {}),
           ...(state.options?.dodgeTrainers === true ? { options: { dodgeTrainers: true } } : {}),
-          ...(lookCode(decodeLook(state.look)) ? { look: lookCode(decodeLook(state.look)) } : {}),
         },
+        ...(ACTIVITIES.has(record.activity as SiteActivity) ? { activity: record.activity } : {}),
         ...(travel ? { travel } : {}),
       },
     ];

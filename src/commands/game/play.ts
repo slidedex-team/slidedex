@@ -96,8 +96,8 @@ async function unionAction(session: Session, interaction: ComponentInteraction, 
 }
 
 /**
- * Outro jogador encontrado no mapa (meet.ts): a mesma sala do .desafiar (openChallenge, com os bloqueios dele), o mesmo
- * convite do .troca e o cartão da Union Room. A lista continua na tela com o aviso do que foi mandado.
+ * Outro jogador encontrado no mapa (meet.ts): a sala do Colosseum (openChallenge, com os bloqueios dele), o convite do
+ * Trade Center (openTradeInvite) e o cartão da Union Room. A lista continua na tela com o aviso do que foi mandado.
  */
 async function meetAction(session: Session, interaction: ComponentInteraction, action: string, [otherId, format]: string[]): Promise<void> {
   const { container, state, userId } = session;

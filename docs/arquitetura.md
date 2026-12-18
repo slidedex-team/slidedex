@@ -21,7 +21,7 @@ flowchart LR
     ENGINE[Motor de batalha]
     MON[Pokémon, stats, evolução, itens]
   end
-  DB[(SQLite via Drizzle)]
+  DB[(PostgreSQL via Drizzle)]
   DATA[(data/generated + assets)]
   MSG --> CMD --> SVC
   BTN --> INT --> SVC
@@ -41,7 +41,7 @@ flowchart LR
 | `src/core` | Cliente, logger, registro de comandos, eventos e roteamento de botões e modais. |
 | `src/commands` | Comandos por prefixo, agrupados por tema (jogo, treinador, pokémon, batalha, mochila, troca, geral, admin). |
 | `src/domain` | Regras puras da Gen 3, sem Discord: personality value, stats, naturezas, captura, evolução, itens e o motor de batalha (simples, dupla e multi). |
-| `src/db` | Schema Drizzle, cliente libSQL e repositórios (treinadores, Pokémon, mochila, batalhas, campanha, Pokédex e conversa). As migrações ficam em `drizzle/`. |
+| `src/db` | Schema Drizzle, cliente PostgreSQL (pg; PGlite nos testes) e repositórios (treinadores, Pokémon, mochila, batalhas, campanha, Pokédex e conversa). As migrações ficam em `drizzle/pg/`. |
 | `src/modules` | Serviços e apresentação: campanha (mapas, scripts e campo), batalhas, Pokédex, mochila, equipe, loja, cadastro, emojis, i18n e os renderizadores de imagem. |
 | `src/modules/chat` | A conversa como motor: as regras puras (dia e semana de Brasília, sequência, ovos, amizade, Hora do Rush, selvagem do chat e pódio), o motor que roda a cada mensagem e o Pokémon selvagem do chat. |
 | `src/modules/missions` | Missões do dia e da semana, o Pokémon da semana e as conquistas: as regras puras e o serviço que soma cada acontecimento do jogo. |

@@ -13,6 +13,23 @@ export interface SiteTravel {
 /** Os campos do save que o site recebe. */
 export type SiteState = Pick<CampaignState, "map" | "player" | "flags" | "vars" | "objectPerm" | "visited" | "surfing" | "journey" | "options" | "look">;
 
+/**
+ * O que o jogador está fazendo agora, para o balão em cima do boneco no mapa do site: em batalha (contra um selvagem,
+ * um treinador ou outro jogador), numa troca, na loja, no PC, num minijogo ou lendo uma mensagem do jogo.
+ */
+export type SiteActivity = "selvagem" | "treinador" | "jogador" | "troca" | "loja" | "pc" | "minijogo" | "lendo";
+
+export function siteActivity(state: CampaignState): SiteActivity | undefined {
+  if (state.battle && !state.battleResult) return state.battle.kind === "wild" ? "selvagem" : "treinador";
+  const pause = state.script?.pause;
+  const link = state.link?.mode ?? (pause?.kind === "link" ? (pause.mode === "trade" ? "trade" : pause.format) : undefined);
+  if (link) return link === "trade" ? "troca" : "jogador";
+  if (pause?.kind === "mart") return "loja";
+  if (pause?.kind === "pc") return "pc";
+  if (pause?.kind === "minigame" || pause?.kind === "slots") return "minijogo";
+  return state.script ? "lendo" : undefined;
+}
+
 /** O que o site precisa de cada jogador para desenhar o mapa no ponto da história dele. */
 export interface SitePlayer {
   userId: string;
@@ -22,6 +39,7 @@ export interface SitePlayer {
   guilds: string[];
   updatedAt: number;
   state: SiteState;
+  activity?: SiteActivity;
   travel?: SiteTravel;
 }
 
@@ -37,6 +55,7 @@ export interface SiteSyncSource {
 
 export function sitePlayer(row: CampaignRow, female: boolean, profile: { name: string; guilds: string[] } = { name: "", guilds: [] }, travel?: SiteTravel): SitePlayer {
   const { map, player, flags, vars, objectPerm, visited, surfing, journey, options, look } = row.state;
+  const activity = siteActivity(row.state);
   return {
     userId: row.userId,
     name: profile.name,
@@ -44,6 +63,7 @@ export function sitePlayer(row: CampaignRow, female: boolean, profile: { name: s
     guilds: profile.guilds,
     updatedAt: row.updatedAt.getTime(),
     state: { map, player, flags, vars, objectPerm, ...(visited ? { visited } : {}), ...(surfing ? { surfing } : {}), ...(journey ? { journey } : {}), ...(options?.dodgeTrainers ? { options: { dodgeTrainers: true } } : {}), ...(look ? { look } : {}) },
+    ...(activity ? { activity } : {}),
     ...(travel ? { travel } : {}),
   };
 }
@@ -52,42 +72,61 @@ export function sitePlayer(row: CampaignRow, female: boolean, profile: { name: s
 export class SiteSync {
   private readonly pending = new Set<string>();
   private timer: NodeJS.Timeout | undefined;
+  /** Um envio de cada vez, na ordem dos salvamentos. */
+  private chain: Promise<void> = Promise.resolve();
+  /** Espera até a próxima tentativa (dobra a cada falha seguida; o site fora do ar não leva a um envio por save). */
+  private retryMs = 0;
 
   constructor(
-    private readonly options: { url: string; token: string; source: SiteSyncSource; logger: Logger; delayMs?: number; fetch?: typeof fetch },
+    private readonly options: { url: string; token: string; source: SiteSyncSource; logger: Logger; delayMs?: number; retryMs?: number; fetch?: typeof fetch },
   ) {}
 
-  /** Chamado a cada vez que a campanha é salva: junta os jogadores por alguns segundos e manda de uma vez. */
+  /**
+   * Chamado a cada vez que a campanha é salva: manda logo (o site mostra na hora), juntando os salvamentos que chegam
+   * juntos (uma ação do jogo salva mais de uma vez) num envio só.
+   */
   notify(userId: string): void {
     this.pending.add(userId);
+    this.schedule(this.options.delayMs ?? 150);
+  }
+
+  private schedule(ms: number): void {
     if (this.timer) return;
     this.timer = setTimeout(() => {
       this.timer = undefined;
       void this.flush();
-    }, this.options.delayMs ?? 3000);
+    }, ms);
     this.timer.unref?.();
   }
 
-  async flush(): Promise<void> {
+  /** Manda agora o que está na fila (depois do envio que já está indo, se houver). */
+  flush(): Promise<void> {
+    this.chain = this.chain.then(() => this.sendPending());
+    return this.chain;
+  }
+
+  private async sendPending(): Promise<void> {
     const ids = [...this.pending];
     this.pending.clear();
     if (!ids.length) return;
     try {
       const rows = (await Promise.all(ids.map((id) => this.options.source.campaign(id)))).filter((row): row is CampaignRow => Boolean(row));
       await this.send(await this.players(rows));
+      if (this.retryMs) this.options.logger.info("O site voltou: progresso enviado de novo.");
+      this.retryMs = 0;
     } catch (error) {
-      this.options.logger.warn("Não consegui mandar o progresso para o site", error);
+      // o site reiniciando (503) ou fora do ar: tenta de novo sozinho, com o estado mais novo, e avisa uma vez só
+      for (const id of ids) this.pending.add(id);
+      if (!this.retryMs) this.options.logger.warn("Não consegui mandar o progresso para o site (tento de novo sozinho)", error);
+      this.retryMs = Math.min(30_000, this.retryMs ? this.retryMs * 2 : (this.options.retryMs ?? 1000));
+      this.schedule(this.retryMs);
     }
   }
 
   /** O mapa do trajeto que falta (desenhado pelo site), mandando antes o progresso desse jogador se ele estava na fila. */
   async routeImage(userId: string): Promise<Buffer | undefined> {
     try {
-      if (this.pending.has(userId)) {
-        this.pending.delete(userId);
-        const row = await this.options.source.campaign(userId);
-        if (row) await this.send(await this.players([row]));
-      }
+      if (this.pending.has(userId)) await this.flush();
       const response = await (this.options.fetch ?? fetch)(this.options.url.replace(/\/$/, "") + "/img/viagem/" + userId + ".png", {
         headers: { authorization: "Bearer " + this.options.token },
         signal: AbortSignal.timeout(15_000),

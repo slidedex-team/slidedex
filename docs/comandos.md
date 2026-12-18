@@ -30,14 +30,12 @@ O prefixo padrão é `.` e pode ser trocado em `DISCORD_BOT_PREFIX`. Os nomes en
 | `.pokedex [número ou nome]` (`dex`) | Depois que o Prof. Oak entrega a Pokédex, abre ela na tela do jogo: índice com vistos e capturados, listas, habitats e a página de cada espécie (com os números dos seus Pokémon daquela espécie). `.dex pikachu` abre direto a página. |
 | `.info [número\|ultimo]` (`i`) | Resumo do jogo: dados, atributos, golpes e o resto das páginas, todo em português. Veja [Traduções](traducoes.md#telas-desenhadas). |
 | `.pokemon [lider <número>]` (`equipe`, `party`, `time`) | Tela de equipe do jogo (o POKéMON do menu): o Pokémon no select e **Resumo** e **Item** nos botões. Para guardar ou tirar do PC, use o PC do Centro Pokémon no jogo. |
-| `.troca @treinador` (`trocar`, `trade`) | Troca um Pokémon da equipe com outro treinador. |
 
 ## Batalha
 
 | Comando | O que faz |
 |:--|:--|
 | `.batalha` (`battle`, `b`) | Mostra de novo a batalha em andamento. Se ela for no Colosseum, responde com o link da mensagem da sala ou da batalha. |
-| `.desafiar @treinador [dupla]` (`pvp`, `duelo`) | Desafia outro treinador para uma Batalha Simples (ou Dupla) no Colosseum, sem ir ao Centro Pokémon. Veja [Desafiar](jogadores.md#desafiar-pelo-chat-desafiar). |
 
 ## Mochila
 

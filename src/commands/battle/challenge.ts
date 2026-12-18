@@ -1,5 +1,4 @@
 import type { Message } from "discord.js";
-import { defineCommand } from "../../core/commands/types.js";
 import type { Container } from "../../core/container.js";
 import { defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
 import type { TeamBattleRow } from "../../db/schema.js";
@@ -9,8 +8,6 @@ import { errorNotice, ephemeral, type V2Payload } from "../../modules/ui/v2.js";
 
 /** Os formatos que dá para desafiar direto (a Multi precisa de 4 e fica no Colosseum do jogo). */
 export type ChallengeFormat = "single" | "double";
-
-const DOUBLE_WORDS = new Set(["dupla", "duplo", "double", "doubles"]);
 
 type Source = Message<true> | ComponentInteraction;
 type RoomPayload = Omit<V2Payload, "allowedMentions"> & { allowedMentions: { users: string[] } };
@@ -23,14 +20,14 @@ async function trainerName(source: Source, userId: string): Promise<{ name: stri
   return { name: user?.displayName ?? "Treinador", bot: user?.bot ?? false };
 }
 
-/** A troca aberta (Trade Center ou .troca) de alguém: as trocas ficam guardadas em rooms até acabar ou expirar. */
+/** A troca aberta (Trade Center ou "Falar com" no mapa) de alguém: as trocas ficam guardadas em rooms até acabar ou expirar. */
 async function inTrade(container: Container, userId: string): Promise<boolean> {
   const open = (await container.rooms?.list<{ sides?: { userId: string }[] }>("trade").catch(() => [])) ?? [];
   return open.some((session) => session.sides?.some((side) => side.userId === userId));
 }
 
 async function blocker(container: Container, prefix: string, from: { userId: string }, to: { userId: string; name: string; bot: boolean }): Promise<string | undefined> {
-  if (to.userId === from.userId) return "Você não pode desafiar a si mesmo. Marque outro treinador.";
+  if (to.userId === from.userId) return "Você não pode desafiar a si mesmo. Escolha outro treinador.";
   if (to.bot) return "Bots não batalham. Desafie outro treinador.";
   if (!(await container.trainers.find(from.userId))) return "Você ainda não começou! Use `" + prefix + "cadastro`.";
   if (!(await container.trainers.find(to.userId))) return "**" + to.name + "** ainda não começou a jogar.";
@@ -41,7 +38,7 @@ async function blocker(container: Container, prefix: string, from: { userId: str
   return undefined;
 }
 
-/** O que impede o desafio (o mesmo do .desafiar), para quem quer avisar antes de abrir a sala. */
+/** O que impede o desafio, para quem quer avisar antes de abrir a sala. */
 export { blocker as challengeBlocker };
 
 async function sendError(source: Source, message: string): Promise<void> {
@@ -61,7 +58,7 @@ async function sendPublic(source: Source, payload: RoomPayload): Promise<{ id: s
 }
 
 /**
- * Abre a sala do Colosseum entre dois treinadores direto no canal (o .desafiar e o botão Desafiar do perfil), como a
+ * Abre a sala do Colosseum entre dois treinadores direto no canal ("Falar com" outro jogador no mapa), como a
  * atendente do Colosseum e a Union Room fazem: confere quem pode batalhar, manda a sala marcando só o desafiado e
  * guarda a mensagem. Os erros já vão respondidos (efêmeros num clique).
  */
@@ -97,27 +94,15 @@ export async function openChallenge(container: Container, source: Source, fromId
   }
 }
 
-/** O botão Desafiar do cartão de treinador de outra pessoa: quem clica desafia o dono do cartão (Batalha Simples). */
+/** Batalhar e trocar com outro jogador agora é só pelo jogo: "Falar com" no mapa do .jogar ou o Cable Club. */
+export function meetElsewhere(prefix: string): string {
+  return "Batalhas e trocas entre jogadores agora são pelo jogo: no `" + prefix + "jogar`, fale com o treinador no mapa ou vá ao 2º andar do Centro Pokémon.";
+}
+
+/** O botão Desafiar dos cartões de treinador antigos (que ficaram no canal): responde onde batalhar agora. */
 export const challengeButton = defineButton({
   prefix: "duelo",
-  async execute(interaction, [targetId], container) {
-    if (!interaction.isButton() || !targetId) return;
-    await openChallenge(container, interaction, interaction.user.id, targetId);
-  },
-});
-
-export default defineCommand({
-  name: "desafiar",
-  description: "Desafia outro treinador para uma batalha no Colosseum (simples ou dupla), sem perder nada.",
-  aliases: ["pvp", "duelo"],
-  usage: "<@treinador> [dupla]",
-  async execute({ message, args, prefix, container }) {
-    const target = message.mentions.users.first();
-    if (!target) {
-      await message.reply(errorNotice("Uso: `" + prefix + "desafiar @treinador` (ou `" + prefix + "desafiar @treinador dupla` para a Batalha Dupla)."));
-      return;
-    }
-    const format: ChallengeFormat = args.some((arg) => DOUBLE_WORDS.has(arg.toLowerCase())) ? "double" : "single";
-    await openChallenge(container, message, message.author.id, target.id, format);
+  async execute(interaction, _args, container) {
+    await interaction.reply(ephemeral(errorNotice(meetElsewhere(container.config.discord.prefix))));
   },
 });

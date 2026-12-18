@@ -7,7 +7,7 @@ import { fameCheckerButton } from "./bag/fameChecker.js";
 import { townMapButton } from "../modules/region-map-render/townMap.js";
 import battle, { battleButton, battleItemSelect } from "./battle/battle.js";
 import { multiBattleButton } from "./battle/colosseum.js";
-import challenge, { challengeButton } from "./battle/challenge.js";
+import { challengeButton } from "./battle/challenge.js";
 import { minigameButton } from "./game/minigame.js";
 import { unionChatButton } from "./game/unionChat.js";
 import play, { playButton } from "./game/play.js";
@@ -26,7 +26,7 @@ import { chatWildButton } from "../modules/chat/wild.js";
 import { helpButton } from "../modules/help/index.js";
 import { clockButton, registerGenderButton } from "../modules/registration/flow.js";
 import clock from "./trainer/clock.js";
-import trade, { tradeButton } from "./trade/trade.js";
+import { tradeButton } from "./trade/trade.js";
 import { createHelpButton, createHelpCommand, type CommandSection } from "./general/help.js";
 import site from "./general/site.js";
 import admin from "./admin/admin.js";
@@ -37,8 +37,8 @@ export function buildCommandSections(): CommandSection[] {
   const sections: CommandSection[] = [
     { title: "Jogo", commands: [play, journey] },
     { title: "Treinador", commands: [register, profile, clock, ranking, chat, missions, achievements] },
-    { title: "Pokémon", commands: [pokedex, info, party, trade] },
-    { title: "Batalha", commands: [battle, challenge] },
+    { title: "Pokémon", commands: [pokedex, info, party] },
+    { title: "Batalha", commands: [battle] },
     { title: "Mochila", commands: [bag, use] },
   ];
   sections.push({ title: "Geral", commands: [site, createHelpCommand(() => sections, () => [admin, evento])] });

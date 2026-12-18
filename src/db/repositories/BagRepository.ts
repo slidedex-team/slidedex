@@ -15,7 +15,7 @@ export class BagRepository {
     await this.db
       .insert(bagItems)
       .values({ userId, item, quantity })
-      .onConflictDoUpdate({ target: [bagItems.userId, bagItems.item], set: { quantity: sql`min(${bagItems.quantity} + ${quantity}, 999)` } });
+      .onConflictDoUpdate({ target: [bagItems.userId, bagItems.item], set: { quantity: sql`LEAST(${bagItems.quantity} + ${quantity}, 999)` } });
   }
 
   async take(userId: string, item: string, quantity: number): Promise<boolean> {
@@ -25,18 +25,22 @@ export class BagRepository {
       .where(and(eq(bagItems.userId, userId), eq(bagItems.item, item), gte(bagItems.quantity, quantity)))
       .returning({ quantity: bagItems.quantity });
     if (rows.length === 0) return false;
-    if (rows[0]!.quantity === 0) await this.db.delete(bagItems).where(and(eq(bagItems.userId, userId), eq(bagItems.item, item)));
+    // só apaga se continuar zerado (um add ao mesmo tempo não some)
+    if (rows[0]!.quantity === 0) await this.db.delete(bagItems).where(and(eq(bagItems.userId, userId), eq(bagItems.item, item), eq(bagItems.quantity, 0)));
     return true;
   }
 
+  /** Tira tudo de uma vez (numa transação: ou sai tudo ou nada). */
   async consume(userId: string, consumed: Record<string, number>): Promise<void> {
-    for (const [item, quantity] of Object.entries(consumed)) {
-      if (quantity <= 0) continue;
-      await this.db
-        .update(bagItems)
-        .set({ quantity: sql`max(${bagItems.quantity} - ${quantity}, 0)` })
-        .where(and(eq(bagItems.userId, userId), eq(bagItems.item, item)));
-    }
-    await this.db.delete(bagItems).where(and(eq(bagItems.userId, userId), eq(bagItems.quantity, 0)));
+    await this.db.transaction(async (tx) => {
+      for (const [item, quantity] of Object.entries(consumed)) {
+        if (quantity <= 0) continue;
+        await tx
+          .update(bagItems)
+          .set({ quantity: sql`GREATEST(${bagItems.quantity} - ${quantity}, 0)` })
+          .where(and(eq(bagItems.userId, userId), eq(bagItems.item, item)));
+      }
+      await tx.delete(bagItems).where(and(eq(bagItems.userId, userId), eq(bagItems.quantity, 0)));
+    });
   }
 }

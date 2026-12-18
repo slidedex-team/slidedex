@@ -9,7 +9,6 @@ import {
   type MessageActionRowComponentBuilder,
 } from "discord.js";
 import type { Container } from "../../core/container.js";
-import { defineCommand } from "../../core/commands/types.js";
 import { customId, defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
 import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
 import { canOffer, receiveTraded, type TradeCheck } from "../../domain/trade/trade.js";
@@ -295,7 +294,7 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
   const [id, action, extra] = args;
   const session = await loadTrade(container, id ?? "");
   if (!session) {
-    await interaction.reply(ephemeral(errorNotice("Essa troca já acabou ou expirou. Use o comando de troca de novo.")));
+    await interaction.reply(ephemeral(errorNotice("Essa troca já acabou ou expirou. Fale com o treinador de novo no mapa do `.jogar` ou no Trade Center.")));
     return;
   }
   const userIndex = session.sides.findIndex((side) => side.userId === interaction.user.id);
@@ -389,7 +388,7 @@ async function handleAction(interaction: ComponentInteraction, container: Contai
 export const tradeButton = defineButton({ prefix: PREFIX, execute: handle });
 
 /**
- * O convite de troca entre dois treinadores (o .troca e o Trade Center do Cable Club): confere cadastro, quem já
+ * O convite de troca entre dois treinadores ("Falar com" no mapa e o Trade Center do Cable Club): confere cadastro, quem já
  * está numa troca e as regras, e devolve o cartão do convite para mandar no canal.
  */
 export async function openTradeInvite(
@@ -430,24 +429,3 @@ export async function openTradeInvite(
   saveTrade(container, session);
   return { payload: inviteCard(session) };
 }
-
-export default defineCommand({
-  name: "troca",
-  description: "Troca um Pokémon da sua equipe com outro treinador, como no Trade Center do Centro Pokémon.",
-  aliases: ["trocar", "trade"],
-  usage: "<@treinador>",
-  async execute({ message, prefix, container }) {
-    const target = message.mentions.users.first();
-    if (!target) {
-      await message.reply(errorNotice("Uso: `" + prefix + "troca @treinador`."));
-      return;
-    }
-    const opened = await openTradeInvite(
-      container,
-      prefix,
-      { userId: message.author.id, name: message.member?.displayName ?? message.author.displayName },
-      { userId: target.id, name: message.guild.members.cache.get(target.id)?.displayName ?? target.displayName, bot: target.bot },
-    );
-    await message.reply("error" in opened ? errorNotice(opened.error) : opened.payload);
-  },
-});

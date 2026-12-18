@@ -19,6 +19,19 @@ export interface SiteResult {
   aviso?: string;
 }
 
+/** Espera ms (ou até o stop). */
+function sleep(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve) => {
+    const wake = () => {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", wake);
+      resolve();
+    };
+    const timer = setTimeout(wake, ms);
+    signal.addEventListener("abort", wake);
+  });
+}
+
 const ACTIONS = new Set(["partir", "cancelar", "continuar", "repel", "fila", "limparfila", "visual"]);
 
 /** Confere o que veio do site (o bot não confia em nada além do formato). */
@@ -43,55 +56,89 @@ export function parseRequests(body: unknown): SiteRequest[] {
 }
 
 /**
- * O bot pergunta ao site, a cada poucos segundos, se há pedidos novos (o site não precisa achar o bot, e se o site
- * cair o bot segue normal). Cada pedido é feito uma vez e a resposta volta para o site mostrar.
+ * Os pedidos feitos no site chegam ao bot na hora: o bot deixa uma busca pendurada no site (long-poll), que o site
+ * responde assim que entra um pedido (ou vazia depois de uns 25 s, e o bot pendura outra). O site não precisa achar o
+ * bot, e se o site cair o bot segue normal e tenta de novo. Cada pedido é feito uma vez e a resposta volta para o site.
  */
 export class SiteRequests {
-  private timer: ReturnType<typeof setInterval> | undefined;
+  private running = false;
+  private controller: AbortController | undefined;
   private busy = false;
   private lastWarning = 0;
+  /** A última busca falhou (o site fora do ar ou reiniciando). */
+  private failed = false;
 
   constructor(
-    private readonly options: { url: string; token: string; logger: Logger; handle(request: SiteRequest): Promise<Omit<SiteResult, "id" | "userId">>; intervalMs?: number; fetch?: typeof fetch },
+    private readonly options: {
+      url: string;
+      token: string;
+      logger: Logger;
+      handle(request: SiteRequest): Promise<Omit<SiteResult, "id" | "userId">>;
+      /** Quanto a busca fica pendurada no site esperando um pedido. */
+      waitMs?: number;
+      /** Pausa entre buscas quando o site responde na hora sem esperar (um site antigo, sem o long-poll). */
+      intervalMs?: number;
+      fetch?: typeof fetch;
+    },
   ) {}
 
   start(): void {
-    if (this.timer) return;
-    this.timer = setInterval(() => void this.poll(), this.options.intervalMs ?? 3000);
-    this.timer.unref?.();
+    if (this.running) return;
+    this.running = true;
+    this.controller = new AbortController();
+    void this.loop(this.controller.signal);
   }
 
   stop(): void {
-    clearInterval(this.timer);
-    this.timer = undefined;
+    this.running = false;
+    this.controller?.abort();
+    this.controller = undefined;
+  }
+
+  private async loop(signal: AbortSignal): Promise<void> {
+    let backoff = 0;
+    while (!signal.aborted) {
+      const started = Date.now();
+      const handled = await this.poll(this.options.waitMs ?? 25_000, signal);
+      if (signal.aborted) break;
+      backoff = this.failed ? Math.min(15_000, backoff ? backoff * 2 : 1000) : 0;
+      const pause = backoff || (!handled && Date.now() - started < 500 ? (this.options.intervalMs ?? 2000) : 0);
+      if (pause) await sleep(pause, signal);
+    }
   }
 
   private endpoint(path: string): string {
     return this.options.url.replace(/\/$/, "") + path;
   }
 
-  /** Busca os pedidos, faz um por um e devolve as respostas. Quantos foram feitos. */
-  async poll(): Promise<number> {
+  /** Busca os pedidos (esperando até waitMs por um), faz cada um e devolve as respostas. Quantos foram feitos. */
+  async poll(waitMs = 0, signal?: AbortSignal): Promise<number> {
     if (this.busy) return 0;
     this.busy = true;
     try {
       const doFetch = this.options.fetch ?? fetch;
       const headers = { authorization: "Bearer " + this.options.token, "content-type": "application/json" };
-      const response = await doFetch(this.endpoint("/api/bot/pedidos"), { headers, signal: AbortSignal.timeout(10_000) });
+      const timeout = AbortSignal.timeout(waitMs + 10_000);
+      const response = await doFetch(this.endpoint("/api/bot/pedidos" + (waitMs ? "?espera=" + waitMs : "")), { headers, signal: signal ? AbortSignal.any([signal, timeout]) : timeout });
       if (!response.ok) throw new Error("O site respondeu " + response.status);
       const requests = parseRequests(await response.json());
+      this.failed = false;
       if (!requests.length) return 0;
-      const results: SiteResult[] = [];
-      for (const request of requests) {
-        const result = await this.options.handle(request).catch((error: unknown) => {
-          this.options.logger.warn("Pedido do site falhou", error);
-          return { erro: "O bot não conseguiu fazer isso agora. Tente de novo." };
-        });
-        results.push({ id: request.id, userId: request.userId, ...result });
-      }
+      // cada pedido é de um jogador diferente (o site guarda só o último de cada um): um não espera o outro
+      const results: SiteResult[] = await Promise.all(
+        requests.map(async (request) => {
+          const result = await this.options.handle(request).catch((error: unknown) => {
+            this.options.logger.warn("Pedido do site falhou", error);
+            return { erro: "O bot não conseguiu fazer isso agora. Tente de novo." };
+          });
+          return { id: request.id, userId: request.userId, ...result };
+        }),
+      );
       await doFetch(this.endpoint("/api/bot/resultados"), { method: "POST", headers, body: JSON.stringify({ resultados: results }), signal: AbortSignal.timeout(10_000) });
       return requests.length;
     } catch (error) {
+      if (signal?.aborted) return 0;
+      this.failed = true;
       // o site fora do ar não enche o log: um aviso a cada 10 minutos
       if (Date.now() - this.lastWarning > 600_000) {
         this.lastWarning = Date.now();

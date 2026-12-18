@@ -245,7 +245,7 @@ export default defineCommand({
           await message.reply(notice((team.status === "lobby" ? "⚔️ A sua sala do Colosseum está aqui: " : "⚔️ A sua batalha do Colosseum está aqui: ") + where));
           return;
         }
-        await message.reply(errorNotice("Você não está em nenhuma batalha. Pokémon selvagens aparecem no mato enquanto você anda pelo jogo (`" + prefix + "jogar`), e dá para desafiar outro treinador com `" + prefix + "desafiar @treinador`."));
+        await message.reply(errorNotice("Você não está em nenhuma batalha. Pokémon selvagens aparecem no mato enquanto você anda pelo jogo (`" + prefix + "jogar`), e outro treinador perto de você no mapa pode ser desafiado em **Falar com**."));
         return;
       }
       const { view, npc } = currentBattleView(container, row);

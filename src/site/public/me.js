@@ -39,17 +39,33 @@
       menu.hidden = true;
       const head = document.createElement("div");
       head.className = "acct-head";
-      if (me.jogo) {
-        const who = me.jogo.menina ? "green" : "red";
-        const sprite = img("/img/personagem/" + who + "-down" + (me.jogo.visual ? "-" + me.jogo.visual : "") + ".png" + (document.body.dataset.look ? "?v=" + document.body.dataset.look : ""), "", "px acct-sprite");
-        sprite.width = 32;
-        sprite.height = 64;
-        head.append(sprite);
-      }
       const info = document.createElement("div");
       info.className = "acct-info";
+      // o personagem como está agora (a pé, de Bicycle ou surfando), onde e o que está fazendo; no mapa, muda ao vivo
+      const sprite = img("", "", "px acct-sprite");
+      const place = img("", "", "px");
+      const doing = img("", "", "px");
+      const show = (game) => {
+        const who = game.menina ? "green" : "red";
+        const size = { bike: [64, 64], surf: [64, 80] }[game.forma] || [32, 64];
+        sprite.src = "/img/personagem/" + who + "-down" + (game.forma ? "-" + game.forma : "") + (game.visual ? "-" + game.visual : "") + ".png" + (document.body.dataset.look ? "?v=" + document.body.dataset.look : "");
+        [sprite.width, sprite.height] = size;
+        place.src = text(game.lugar.slice(0, 24));
+        place.alt = game.lugar;
+        doing.hidden = !game.estado;
+        if (game.estado) {
+          const label = game.estado.charAt(0).toUpperCase() + game.estado.slice(1);
+          doing.src = text(label.slice(0, 28));
+          doing.alt = label;
+        }
+      };
       info.append(img(text(me.nome.slice(0, 24), "azul"), me.nome, "px"));
-      if (me.jogo) info.append(img(text(me.jogo.lugar.slice(0, 24)), me.jogo.lugar, "px"));
+      if (me.jogo) {
+        show(me.jogo);
+        head.append(sprite);
+        info.append(place, doing);
+        window.addEventListener("slidedex:estado", (event) => show(Object.assign(me.jogo, event.detail)));
+      }
       head.append(info);
       const items = [
         ...(me.jogo ? [["/mapa?eu=1", "VER NO MAPA", "Ver no mapa"]] : []),

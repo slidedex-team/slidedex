@@ -76,9 +76,9 @@ export interface MapSet {
   views: MapView[];
   place(mapId: string): Placed | undefined;
   /** A imagem de um mapa no momento da história de alguém, com o personagem dele. */
-  render(viewId: string, state: CampaignState, female: boolean): Promise<Buffer | undefined>;
+  render(viewId: string, state: CampaignState): Promise<Buffer | undefined>;
   /** A região no momento da história de alguém, já cortada em blocos. */
-  renderTiles(state: CampaignState, female: boolean): Promise<TileSet>;
+  renderTiles(state: CampaignState): Promise<TileSet>;
 }
 
 export const REGION = "kanto";
@@ -377,12 +377,12 @@ async function drawActors(world: World, canvas: RgbaImage, actors: Actor[], ox: 
   }
 }
 
-/** Quem aparece num mapa no estado dado, mais o próprio jogador se ele estiver ali. */
-function actorsOf(world: World, mapId: string, state: CampaignState, female: boolean | undefined): Actor[] {
-  const actors: Actor[] = sceneObjects(world, { ...state, map: mapId, session: { objects: {}, hidden: [], shown: [] } });
-  // viajando, quem aparece é o boneco que anda no site (o desenho parado no ponto de saída confundia)
-  if (female !== undefined && state.map === mapId && state.journey?.until === undefined) actors.push({ gfx: (female ? "OBJ_EVENT_GFX_GREEN_NORMAL" : "OBJ_EVENT_GFX_RED_NORMAL") + (state.look ? "@" + state.look : ""), x: state.player.x, y: state.player.y, facing: state.player.facing });
-  return actors;
+/**
+ * Quem aparece num mapa no estado dado. O próprio jogador não entra na imagem: o site o desenha por cima, ao vivo (a pé,
+ * de Bicycle, surfando ou andando na viagem), e a imagem só muda quando muda a história, não a cada passo.
+ */
+function actorsOf(world: World, mapId: string, state: CampaignState): Actor[] {
+  return sceneObjects(world, { ...state, map: mapId, session: { objects: {}, hidden: [], shown: [] } });
 }
 
 /** O mesmo texto curto que o bot escreve em cima de cada coisa no mapa. */
@@ -469,23 +469,23 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
     await borders("above");
     return canvas;
   };
-  const regionActors = (state: CampaignState | undefined, female: boolean | undefined): Actor[] =>
+  const regionActors = (state: CampaignState | undefined): Actor[] =>
     playable.flatMap((layer) =>
-      actorsOf(world, layer.id, state ?? startState(layer.id), state ? female : undefined).map((actor) => ({ ...actor, x: actor.x + layer.dx - minX, y: actor.y + layer.dy - minY })),
+      actorsOf(world, layer.id, state ?? startState(layer.id)).map((actor) => ({ ...actor, x: actor.x + layer.dx - minX, y: actor.y + layer.dy - minY })),
     );
-  const regionTilesFor = (state: CampaignState | undefined, female: boolean | undefined, keep?: number): TileSet => {
-    const actors = regionActors(state, female);
+  const regionTilesFor = (state: CampaignState | undefined, keep?: number): TileSet => {
+    const actors = regionActors(state);
     return lazyTiles(width, height, (left, top, w, h) => paintWindow(actors, left, top, w, h), keep);
   };
 
-  const drawRoom = async (mapId: string, state: CampaignState | undefined, female: boolean | undefined): Promise<Buffer | undefined> => {
+  const drawRoom = async (mapId: string, state: CampaignState | undefined): Promise<Buffer | undefined> => {
     const interior = interiors.get(mapId);
     if (!interior) return undefined;
     const { map, box } = interior;
     const room = createImage(box.width, box.height);
     for (let i = 3; i < room.data.length; i += 4) room.data[i] = 255;
     blit(room, await image(map.below), 0, 0, { sx: box.x, sy: box.y, width: box.width, height: box.height });
-    await drawActors(world, room, actorsOf(world, map.id, state ?? startState(map.id), state ? female : undefined), -box.x, -box.y);
+    await drawActors(world, room, actorsOf(world, map.id, state ?? startState(map.id)), -box.x, -box.y);
     blit(room, await image(map.above), 0, 0, { sx: box.x, sy: box.y, width: box.width, height: box.height });
     return encodePng(room);
   };
@@ -495,7 +495,7 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
     const box = { x: (layer.dx + layer.clip.x - minX) * 16, y: (layer.dy + layer.clip.y - minY) * 16, w: layer.clip.w * 16, h: layer.clip.h * 16 };
     return layer.playable ? areaFor(catalog, layer.playable, box, placed) : { map: layer.id, label: mapLabel(layer.id), ...box, soon: true, encounters: [], places: [] };
   });
-  const regionTiles = regionTilesFor(undefined, undefined, 2000);
+  const regionTiles = regionTilesFor(undefined, 2000);
   // os blocos mais afastados já ficam prontos (são poucos e são os primeiros que o navegador pede)
   // a versão na URL dos blocos (guardados por um ano no navegador) vem do conteúdo desses blocos
   const hash = createHash("sha1").update(width + "x" + height);
@@ -510,7 +510,7 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
       label: mapLabel(map.id),
       width: box.width,
       height: box.height,
-      png: (await drawRoom(map.id, undefined, undefined))!,
+      png: (await drawRoom(map.id, undefined))!,
       markers: markersFor(catalog, placed.get(map.id)!, locate),
       areas: [areaFor(catalog, map, { x: 0, y: 0, w: box.width, h: box.height }, placed)],
     });
@@ -519,7 +519,7 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
   return {
     views,
     place: locate,
-    render: (viewId, state, female) => (viewId === REGION ? Promise.resolve(undefined) : drawRoom(viewId, state, female)),
-    renderTiles: async (state, female) => regionTilesFor(state, female, 300),
+    render: (viewId, state) => (viewId === REGION ? Promise.resolve(undefined) : drawRoom(viewId, state)),
+    renderTiles: async (state) => regionTilesFor(state, 300),
   };
 }

@@ -27,10 +27,10 @@ npm run dev
 
 ## Banco e backups
 
-- O banco SQLite é criado em `storage/` e as migrações (em `drizzle/`) rodam sozinhas ao iniciar.
-- Todo dia às 4h de Brasília (e ao ligar, se o último tiver mais de um dia) o bot copia o banco inteiro para `storage/backups` (ficam os 7 últimos) e manda a cópia compactada por DM aos donos, fora da hospedagem.
+- O banco é PostgreSQL (o da Square Cloud em produção) e as migrações (em `drizzle/pg/`) rodam sozinhas ao iniciar. Para rodar localmente sem servidor, use `DATABASE_URL=pglite:storage/pgdata` (um Postgres embutido numa pasta).
+- Todo dia às 4h de Brasília (e ao ligar, se o último tiver mais de um dia) o bot exporta o banco inteiro num JSON compactado em `storage/backups` (ficam os 7 últimos) e manda por DM aos donos, fora da hospedagem.
 - `.adm backup` faz um backup na hora (veja [Comandos](comandos.md#dono-do-bot)).
-- **Para restaurar:** desligue o bot, descompacte o `.db.gz` no lugar de `storage/slidedex.db` e apague os arquivos `-wal` e `-shm`.
+- **Para restaurar:** desligue o bot e rode `npm run db:copy -- --from <backup .json.gz> --replace` (o mesmo comando copia um arquivo SQLite antigo para o Postgres).
 
 ## Emojis
 
@@ -46,7 +46,8 @@ npm run dev
 | `DISCORD_CLIENT_ID` | ID da aplicação (obrigatório). |
 | `DISCORD_BOT_PREFIX` | Prefixo dos comandos: `.` no `.env.example` (sem a variável, `!`). |
 | `DISCORD_GUILD_ID` | Servidor de desenvolvimento (opcional). |
-| `DATABASE_URL` | Banco libSQL/SQLite (padrão `file:storage/slidedex.db`). |
+| `DATABASE_URL` | Banco PostgreSQL (`postgresql://…`; obrigatório) ou `pglite:<pasta>` para rodar localmente. Aceita também `SQUARE_DB_URL`. |
+| `DATABASE_CA_CERT` / `DATABASE_CLIENT_CERT` / `DATABASE_CLIENT_KEY` | Certificados do PostgreSQL da Square Cloud (o PEM, o PEM em base64 ou o caminho do arquivo). Aceita também `SQUARE_DB_CA_CRT`, `SQUARE_DB_PEM` e `SQUARE_DB_KEY`. |
 | `BOT_OWNER_IDS` | IDs extras com permissão de dono, separados por vírgula. O dono do app no Developer Portal já entra sozinho. |
 | `LOG_LEVEL` | `debug`, `info` (padrão), `warn` ou `error`. |
 | `MEMORY_LIMIT_MB` | Limite de RAM do plano (padrão 1024, o `MEMORY` do `squarecloud.app`), usado no aviso de memória. |

@@ -1,19 +1,20 @@
-import { mkdir, readdir, readFile, rm, stat } from "node:fs/promises";
+import { mkdir, readdir, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
-import { sql } from "drizzle-orm";
 import type { Database } from "../../db/client.js";
+import { exportSnapshot } from "../../db/transfer.js";
 
 export interface BackupResult {
-  /** O arquivo .db no disco (storage/backups). */
+  /** O arquivo .json.gz no disco (storage/backups). */
   file: string;
-  /** O nome do anexo (.db.gz). */
+  /** O nome do anexo (.json.gz). */
   name: string;
+  /** Tamanho do JSON (antes de compactar). */
   bytes: number;
   gzip: Buffer;
 }
 
-const PATTERN = /^slidedex-[\d-]+_[\d-]+\.db$/;
+const PATTERN = /^slidedex-[\d-]+_[\d-]+\.json\.gz$/;
 
 /** O próximo horário do backup diário: 4h da manhã de Brasília (7h UTC), quando quase ninguém joga. */
 export function nextBackupAt(now: Date, hourUtc = 7): Date {
@@ -23,8 +24,9 @@ export function nextBackupAt(now: Date, hourUtc = 7): Date {
 }
 
 /**
- * Cópia dos saves: o banco inteiro num arquivo só (VACUUM INTO: consistente mesmo com o bot jogando, já com o WAL
- * dentro), guardada em storage/backups (as últimas `keep`) e devolvida compactada para mandar para fora da Square Cloud.
+ * Cópia dos saves: o banco inteiro (PostgreSQL) num JSON lido numa transação só de leitura (consistente mesmo com o
+ * bot jogando), sem pg_dump (a Square Cloud não tem). Fica compactado em storage/backups (os últimos `keep`) e é
+ * devolvido para mandar para fora da hospedagem. Para restaurar: npm run db:copy -- --from <arquivo> --replace.
  */
 export class Backups {
   constructor(private readonly options: { db: Database; dir: string; keep?: number; now?: () => Date }) {}
@@ -34,14 +36,14 @@ export class Backups {
     const now = (this.options.now ?? (() => new Date()))();
     await mkdir(dir, { recursive: true });
     const stamp = now.toISOString().slice(0, 16).replace("T", "_").replace(":", "-");
-    const file = path.join(dir, "slidedex-" + stamp + ".db");
-    await rm(file, { force: true });
-    await db.run(sql`VACUUM INTO ${file}`);
-    const data = await readFile(file);
+    const file = path.join(dir, "slidedex-" + stamp + ".json.gz");
+    const json = Buffer.from(JSON.stringify(await exportSnapshot(db, now)));
+    const gzip = gzipSync(json, { level: 9 });
+    await writeFile(file, gzip);
     const old = (await readdir(dir)).filter((name) => PATTERN.test(name)).sort().slice(0, -keep);
     // um antigo preso (aberto por alguém) fica para a próxima vez
     for (const name of old) await rm(path.join(dir, name), { force: true }).catch(() => undefined);
-    return { file, name: path.basename(file) + ".gz", bytes: data.length, gzip: gzipSync(data, { level: 9 }) };
+    return { file, name: path.basename(file), bytes: json.length, gzip };
   }
 
   /** Quando foi o último backup guardado (undefined se nenhum). */

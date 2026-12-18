@@ -390,32 +390,185 @@
     scheduleTags();
   }
 
-  /** Os outros jogadores do bot onde estão agora; o nome só vem para quem divide um servidor do Discord com eles. */
+  /**
+   * Os jogadores do bot (você também) onde estão agora, como no jogo: a pé, de Bicycle ou surfando, andando de um ponto
+   * ao outro quando o bot salva e, viajando, pelo caminho da viagem no ritmo do bot. O nome só vem para quem divide um
+   * servidor do Discord com eles.
+   */
+  // o tamanho de cada desenho, onde fica o bloco do jogador nele e quantos quadros tem a tira (/img/personagem/…)
+  const FORMS = { "": { w: 16, h: 32, dx: 0, dy: -16, n: 4 }, bike: { w: 32, h: 32, dx: -8, dy: -16, n: 4 }, surf: { w: 32, h: 40, dx: -8, dy: -20, n: 2 } };
+  const FORM_OF = { b: "bike", s: "surf" };
+  const FORM_ICON = { bike: "bike", surf: "waves" };
+  // o balão em cima do boneco: o que o jogador está fazendo agora (as batalhas em vermelho)
+  const BALLOONS = { selvagem: "paw-print", treinador: "swords", jogador: "users", troca: "arrow-left-right", loja: "store", pc: "monitor", minijogo: "gamepad-2", lendo: "ellipsis", viagem: "navigation", parada: "hourglass", centro: "heart-pulse" };
+  const FIGHTS = new Set(["selvagem", "treinador", "jogador"]);
+  // um bloco a pé (16 quadros a 60 por segundo); de Bicycle e surfando, o dobro da velocidade
+  const STEP_MS = { "": 267, bike: 133, surf: 133 };
+  function spriteUrl(player, lado, forma, moving) {
+    return "/img/personagem/" + (player.menina ? "green" : "red") + "-" + lado + (forma ? "-" + forma : "") + (player.visual ? "-" + player.visual : "") + (moving || forma === "surf" ? "-andando" : "") + ".png" + (document.body.dataset.look ? "?v=" + document.body.dataset.look : "");
+  }
+  /** Onde está quem viaja agora (pelo relógio do servidor): o ponto do caminho, entre dois blocos, o lado e a forma. */
+  function pathSpot(trip, now) {
+    const path = trip.caminho;
+    if (!path || !path.length) return null;
+    const elapsed = Math.max(0, Math.min(now, trip.ate || now) - trip.saida);
+    let index = 0;
+    while (index + 1 < path.length && path[index + 1].t <= elapsed) index++;
+    const from = path[index];
+    const to = path[index + 1];
+    const spot = { v: from.v, x: from.x, y: from.y, lado: "down", forma: FORM_OF[from.a] || "", index };
+    if (to && to.v === from.v && to.t > from.t) {
+      const k = Math.min(1, Math.max(0, (elapsed - from.t) / (to.t - from.t)));
+      spot.x = from.x + (to.x - from.x) * k;
+      spot.y = from.y + (to.y - from.y) * k;
+      spot.lado = Math.abs(to.x - from.x) > Math.abs(to.y - from.y) ? (to.x > from.x ? "right" : "left") : to.y < from.y ? "up" : "down";
+      spot.forma = FORM_OF[to.a] || "";
+      spot.passo = (to.t - from.t) / Math.max(1, (to.s ?? index + 1) - (from.s ?? index));
+      spot.k = k;
+    }
+    spot.stopped = Boolean(trip.ate && now >= trip.ate && (!trip.chegada || trip.ate < trip.chegada - 1000));
+    return spot;
+  }
+  /** id → { data, node, anim } de cada jogador; a ordem de chegada não importa (quem está mais embaixo fica na frente). */
+  const people = new Map();
+  function setPlayers(list, all) {
+    const now = performance.now();
+    if (all) for (const id of [...people.keys()]) if (!list.some((entry) => entry.id === id)) dropPerson(id);
+    for (const entry of list) {
+      if (entry.viagem && entry.viagem.caminho) stepCounts(entry.viagem.caminho);
+      const known = people.get(entry.id);
+      if (!known) {
+        people.set(entry.id, { data: entry, node: null, anim: null });
+        continue;
+      }
+      // andou sem viajar: o boneco anda bloco a bloco do ponto de antes até o novo (na mesma vista), como no jogo
+      const shown = currentSpot(known, now);
+      known.anim = !entry.viagem && shown && shown.v === entry.view ? walkPath(shown, entry, now) : null;
+      known.data = entry;
+      // o nome, o estado e o balão podem ter mudado: o boneco é montado de novo
+      if (known.node) known.node.remove();
+      known.node = null;
+    }
+    others = [...people.values()].map((person) => person.data);
+    if (view) renderPlayers();
+  }
+  /**
+   * O caminho bloco a bloco entre dois pontos (primeiro na horizontal, depois na vertical), cada passo no tempo do jogo
+   * (mais rápido se a distância é grande, para não ficar para trás do bot). Longe demais (entrou numa porta): pula.
+   */
+  function walkPath(from, to, now) {
+    const sx = Math.round(from.x / 16) * 16;
+    const sy = Math.round(from.y / 16) * 16;
+    const steps = Math.abs(to.x - sx) / 16 + Math.abs(to.y - sy) / 16;
+    if (!steps || steps > 30) return null;
+    const points = [{ x: from.x, y: from.y }];
+    let x = sx;
+    let y = sy;
+    while (x !== to.x) points.push({ x: (x += Math.sign(to.x - x) * 16), y });
+    while (y !== to.y) points.push({ x, y: (y += Math.sign(to.y - y) * 16) });
+    return { points, start: now, step: Math.min(STEP_MS[to.forma || ""], 2500 / steps) };
+  }
+  function dropPerson(id) {
+    const person = people.get(id);
+    if (person && person.node) person.node.remove();
+    people.delete(id);
+  }
+  /** Onde o boneco aparece agora: { v, x, y } do canto do bloco, o lado, a forma e se está andando. */
+  function currentSpot(person, now) {
+    const data = person.data;
+    if (data.viagem && data.viagem.caminho) {
+      const spot = pathSpot(data.viagem, clock());
+      if (spot) return { v: spot.v, x: spot.x - 8, y: spot.y - 8, lado: spot.lado, forma: spot.forma, moving: Boolean(spot.passo) && !spot.stopped, passo: spot.passo, trip: true };
+    }
+    const anim = person.anim;
+    if (anim) {
+      const done = Math.max(0, (now - anim.start) / anim.step);
+      const index = Math.floor(done);
+      if (index < anim.points.length - 1) {
+        const a = anim.points[index];
+        const b = anim.points[index + 1];
+        const k = done - index;
+        const lado = b.x !== a.x ? (b.x > a.x ? "right" : "left") : b.y < a.y ? "up" : "down";
+        return { v: data.view, x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, lado, forma: data.forma || "", moving: true, passo: anim.step };
+      }
+      person.anim = null;
+    }
+    return { v: data.view, x: data.x, y: data.y, lado: data.lado, forma: data.forma || "", moving: false };
+  }
+  function statusText(data) {
+    return data.estado || "";
+  }
+  function personNode(data) {
+    const name = data.voce ? "Você" : data.nome;
+    const status = statusText(data);
+    const formIcon = FORM_ICON[data.forma];
+    const label = name ? el("span", { class: "pl-name", style: "font-size:calc(11px*var(--inv));padding:calc(1px*var(--inv)) calc(5px*var(--inv))" }, formIcon ? icon(formIcon) : null, name) : null;
+    const balloon = BALLOONS[data.balao] ? el("span", { class: "pl-balloon" + (FIGHTS.has(data.balao) ? " fight" : ""), title: status || null }, icon(BALLOONS[data.balao])) : null;
+    const top = label || balloon ? el("span", { class: "pl-top", style: "gap:calc(2px*var(--inv));margin-bottom:calc(2px*var(--inv))" }, balloon, label) : null;
+    const node = el("div", { class: "pl" + (data.voce ? " me" : ""), "data-layer": "players", title: [name, status].filter(Boolean).join(" · ") || null, role: "img", "aria-label": [name || "Jogador", status].filter(Boolean).join(", ") }, top, el("span", { class: "pl-sprite" }));
+    node.hidden = hidden.has("players");
+    return node;
+  }
+  /** Põe cada boneco no lugar (chamado a cada quadro enquanto alguém anda; parado, nada muda). */
+  function placePeople(now = performance.now()) {
+    if (!view) return false;
+    let busy = false;
+    for (const person of people.values()) {
+      const data = person.data;
+      // viajando, o seu boneco é o da viagem (com o caminho e o Seguir)
+      const own = data.voce && walker && walker.isConnected;
+      const spot = own ? null : currentSpot(person, now);
+      if (!spot || spot.v !== view.id) {
+        if (person.node) person.node.style.display = "none";
+        continue;
+      }
+      if (spot.moving || data.viagem) busy = true;
+      if (!person.node || !person.node.isConnected) {
+        person.node = personNode(data);
+        person.key = "";
+        stage.append(person.node);
+      }
+      const form = FORMS[spot.forma] || FORMS[""];
+      const sprite = person.node.lastChild;
+      const key = spriteUrl(data, spot.lado, spot.forma, spot.moving);
+      if (person.key !== key) {
+        person.key = key;
+        sprite.style.cssText = "width:" + form.w + "px;height:" + form.h + "px;--w:" + form.w + "px;--n:" + form.n + ";background-image:url(\"" + key + "\")";
+        person.node.style.width = form.w + "px";
+        person.node.style.height = form.h + "px";
+      }
+      const animated = spot.moving || spot.forma === "surf";
+      person.node.classList.toggle("moving", animated);
+      person.node.classList.toggle("bike", spot.forma === "bike");
+      person.node.classList.toggle("surf", spot.forma === "surf");
+      if (animated) {
+        const cycle = spot.forma === "surf" ? 1600 : Math.round(Math.min(1600, Math.max(240, (spot.passo || 267) * 2)));
+        if (sprite.style.animationDuration !== cycle + "ms") sprite.style.animationDuration = cycle + "ms";
+      }
+      person.node.style.display = "";
+      person.node.style.transform = "translate(" + (spot.x + form.dx).toFixed(2) + "px," + (spot.y + form.dy).toFixed(2) + "px)";
+    }
+    return busy;
+  }
   function renderPlayers() {
     for (const node of stage.querySelectorAll(".pl")) node.remove();
-    for (const other of [...others].sort((a, b) => a.y - b.y)) {
-      // no "Meu jogo" o próprio personagem já vem desenhado na imagem
-      if (other.view !== view.id || (other.voce && personal())) continue;
-      const name = other.voce ? "Você" : other.nome;
-      const node = el(
-        "div",
-        { class: "pl" + (other.voce ? " me" : ""), style: "left:" + other.x + "px;top:" + (other.y - 16) + "px", "data-layer": "players" },
-        name ? el("span", { class: "pl-name", style: "font-size:calc(11px*var(--inv));padding:calc(1px*var(--inv)) calc(5px*var(--inv));margin-bottom:calc(2px*var(--inv))" }, name) : null,
-        el("img", { src: "/img/personagem/" + (other.menina ? "green" : "red") + "-" + other.lado + (other.visual ? "-" + other.visual : "") + ".png" + (document.body.dataset.look ? "?v=" + document.body.dataset.look : ""), alt: name || "Jogador", width: "16", height: "32" }),
-      );
-      node.hidden = hidden.has("players");
-      stage.append(node);
-    }
+    for (const person of people.values()) person.node = null;
+    placePeople();
   }
+  function peopleFrame(time) {
+    requestAnimationFrame(peopleFrame);
+    if (!document.hidden && [...people.values()].some((person) => person.anim || person.data.viagem)) placePeople(time);
+  }
+  requestAnimationFrame(peopleFrame);
 
   function loadPlayers() {
     if (document.hidden) return;
-    fetch("/api/jogadores", { credentials: "same-origin" })
+    fetch("/api/jogadores", { credentials: "same-origin", cache: "no-store" })
       .then((response) => (response.ok ? response.json() : null))
       .then((reply) => {
         if (!reply || !Array.isArray(reply.jogadores)) return;
-        others = reply.jogadores;
-        if (view) renderPlayers();
+        if (!travel && reply.agora) skew = reply.agora - Date.now();
+        setPlayers(reply.jogadores, true);
       })
       .catch(() => {});
   }
@@ -470,11 +623,17 @@
     }
   }
 
+  /** O que o seu personagem está fazendo agora (a pé, de Bicycle, surfando, viajando, em batalha). */
+  function selfStatus() {
+    const text = me.estado || "a pé";
+    return text.charAt(0).toUpperCase() + text.slice(1) + ".";
+  }
   function showMe() {
     selected = null;
     markSelected();
     openSheet();
     const parts = [head("navigation", "you", "Você está aqui", me.lugar)];
+    parts.push(el("p", { class: "me-status" }, icon(BALLOONS[me.balao] || FORM_ICON[me.forma] || "footprints"), el("span", { id: "me-status" }, selfStatus())));
     parts.push(el("p", { class: "muted" }, "Progresso salvo pelo bot " + ago(me.atualizado) + ". O mapa mostra as pessoas onde elas estão neste momento da sua história, e o painel de cada uma destaca o que vale agora para você."));
     parts.push(el("div", { class: "travel", id: "travel-box" }, travelParts()));
     const live = [];
@@ -997,11 +1156,16 @@
     return el("div", { class: "route-preview" }, el("h3", {}, icon("route"), "No caminho"), el("ul", { class: "acts" }, rows));
   }
   /** Manda o pedido e espera o bot responder (ele busca a cada 3 s). */
+  /** O pedido vai pelo WebSocket (com resposta) e, se ele caiu, pelo POST de sempre. */
+  function postTravel(body) {
+    const store = window.SlideDexLive;
+    const viaPost = () => fetch("/api/eu/viagem", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then((response) => response.json().catch(() => ({})));
+    return store && store.open ? store.request("viagem", body).then((reply) => reply.body || {}, viaPost) : viaPost();
+  }
   function send(acao, extra = {}, name = "") {
     const body = { acao, ...extra };
     delete body.acao;
-    fetch("/api/eu/viagem", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ acao, ...body }) })
-      .then((response) => response.json().catch(() => ({})))
+    postTravel({ acao, ...body })
       .then((reply) => {
         if (!reply.ok) {
           travel = { ...(travel || {}), resultado: { id: "", erro: reply.erro || "Não deu para enviar o pedido.", at: clock() } };
@@ -1009,32 +1173,37 @@
           renderTripCard();
           return;
         }
-        waiting = { id: reply.pedido.id, since: Date.now(), acao, nome: name };
+        const id = reply.pedido.id;
+        waiting = { id, since: Date.now(), acao, nome: name };
         if (acao === "partir") follow = true;
         showMe();
         // no celular o painel desce: o mapa com o caminho e o cartão da viagem ficam à vista
         if (acao === "partir" && mobile.matches) panelWrap.classList.remove("open");
         renderTripCard();
+        // a resposta do bot chega pelos eventos ao vivo (às vezes antes desta resposta); sem eles, pergunta a cada 1,5 s
+        if (lastResult && lastResult.id === id) {
+          finishWaiting();
+          return;
+        }
         const tick = () => {
+          if (!waiting || waiting.id !== id) return;
           loadTravel("?leve=1").then(() => {
-            const done = travel && travel.resultado && travel.resultado.id === waiting.id;
-            if (!done && Date.now() - waiting.since < 45000) {
-              setTimeout(tick, 2500);
-              return;
-            }
-            if (!waiting || travel.resultado?.id === waiting.id || Date.now() - waiting.since >= 45000) waiting = null;
-            // a posição e o mapa novos chegam pelo progresso salvo do bot
-            setTimeout(() => {
-              refresh();
-              loadTravel().then(() => showMe());
-            }, 5000);
-            showMe();
-            renderTripCard();
+            if (!waiting || waiting.id !== id) return;
+            if ((travel && travel.resultado && travel.resultado.id === id) || Date.now() - waiting.since >= 45000) finishWaiting();
+            else setTimeout(tick, streamOpen ? 8000 : 1500);
           });
         };
-        setTimeout(tick, 2500);
+        setTimeout(tick, streamOpen ? 8000 : 1500);
       })
       .catch(() => {});
+  }
+  /** A resposta do bot ao pedido chegou: a viagem e o painel como ficaram (o mapa e a posição vêm pelo progresso salvo). */
+  function finishWaiting() {
+    waiting = null;
+    loadTravel().then(() => {
+      showMe();
+      renderTripCard();
+    });
   }
   /** O caminho por cima do mapa (só o trecho deste lugar) e o boneco onde ele está agora na viagem. */
   /** Os passos até cada ponto do caminho (um por bloco; trocar de mapa também é um passo). */
@@ -1149,22 +1318,12 @@
     if (!trip || !trip.andando || !trip.caminho || !trip.caminho.length) return null;
     const path = trip.caminho;
     const now = clock();
-    const elapsed = Math.max(0, Math.min(now, trip.ate || now) - trip.saida);
-    let index = 0;
-    while (index + 1 < path.length && path[index + 1].t <= elapsed) index++;
+    // o mesmo cálculo dos outros jogadores viajando: o tempo de um bloco faz a caminhada andar no mesmo ritmo
+    const spot = pathSpot(trip, now);
+    const index = spot.index;
     const from = path[index];
     const to = path[index + 1];
-    const spot = { v: from.v, x: from.x, y: from.y, lado: "down" };
-    if (to && to.v === from.v && to.t > from.t) {
-      const k = Math.min(1, Math.max(0, (elapsed - from.t) / (to.t - from.t)));
-      spot.x = from.x + (to.x - from.x) * k;
-      spot.y = from.y + (to.y - from.y) * k;
-      spot.lado = Math.abs(to.x - from.x) > Math.abs(to.y - from.y) ? (to.x > from.x ? "right" : "left") : to.y < from.y ? "up" : "down";
-      // o tempo de um bloco: a caminhada do boneco anda no mesmo ritmo (um passo de cada pé a cada dois blocos)
-      spot.passo = (to.t - from.t) / Math.max(1, (to.s ?? index + 1) - (from.s ?? index));
-    }
-    const part = to && to.t > from.t ? Math.min(1, Math.max(0, (elapsed - from.t) / (to.t - from.t))) : 0;
-    const walked = (from.s ?? index) + (to ? ((to.s ?? index + 1) - (from.s ?? index)) * part : 0);
+    const walked = (from.s ?? index) + (to ? ((to.s ?? index + 1) - (from.s ?? index)) * (spot.k || 0) : 0);
     return {
       trip,
       index,
@@ -1172,7 +1331,7 @@
       steps: Math.round((trip.passos || 0) + walked),
       left: trip.chegada ? Math.max(0, trip.chegada - now) : null,
       // passou da hora da próxima parada antes da chegada: algo apareceu no caminho (o bot avisa em instantes)
-      stopped: Boolean(trip.ate && now >= trip.ate && (!trip.chegada || trip.ate < trip.chegada - 1000)),
+      stopped: spot.stopped,
     };
   }
   function walkerSpot() {
@@ -1188,23 +1347,31 @@
       walker = null;
       return;
     }
-    const src = "/img/personagem/" + (me && me.menina ? "green" : "red") + "-" + spot.lado + (me && me.visual ? "-" + me.visual : "") + "-andando.png" + (document.body.dataset.look ? "?v=" + document.body.dataset.look : "");
+    const form = FORMS[spot.forma] || FORMS[""];
+    const src = spriteUrl({ menina: me && me.menina, visual: me && me.visual }, spot.lado, spot.forma, true);
     if (!walker || !walker.isConnected) {
       if (walker) walker.remove();
       walker = el("div", { class: "walker", title: "Você, viajando", role: "img", "aria-label": "Você" }, el("span", { class: "walker-sprite" }));
       stage.append(walker);
+      for (const person of people.values()) if (person.data.voce && person.node) person.node.style.display = "none";
     }
-    // a tira da caminhada do jogo (passo, parado, outro passo, parado): parado na parada ou na chegada
+    // a tira da caminhada do jogo (passo, parado, outro passo, parado), de Bicycle ou surfando onde a viagem vai assim
     const body = walker.firstChild;
     const url = 'url("' + src + '")';
-    if (body.style.backgroundImage !== url) body.style.backgroundImage = url;
-    const moving = Boolean(spot.passo) && !now.stopped;
+    if (body.style.backgroundImage !== url) {
+      body.style.backgroundImage = url;
+      body.style.width = walker.style.width = form.w + "px";
+      body.style.height = walker.style.height = form.h + "px";
+      body.style.setProperty("--w", form.w + "px");
+      body.style.setProperty("--n", String(form.n));
+    }
+    const moving = (Boolean(spot.passo) && !now.stopped) || spot.forma === "surf";
     walker.classList.toggle("moving", moving);
     if (moving) {
-      const cycle = Math.round(Math.min(1600, Math.max(240, spot.passo * 2))) + "ms";
+      const cycle = (spot.forma === "surf" ? 1600 : Math.round(Math.min(1600, Math.max(240, spot.passo * 2)))) + "ms";
       if (body.style.animationDuration !== cycle) body.style.animationDuration = cycle;
     }
-    walker.style.transform = "translate(" + (spot.x - 8).toFixed(2) + "px," + (spot.y - 24).toFixed(2) + "px)";
+    walker.style.transform = "translate(" + (spot.x - 8 + form.dx).toFixed(2) + "px," + (spot.y - 8 + form.dy).toFixed(2) + "px)";
     const you = stage.querySelector(".mk.you");
     if (you) {
       you.style.left = Math.round(spot.x - 8) + "px";
@@ -1307,8 +1474,8 @@
       updateTrail(now);
       updateTripTexts(now);
     }
-    // ao vivo: busca a viagem a cada 3 s (a conversa adianta, as paradas chegam), sem esperar o mapa todo
-    if (time - pollAt > 3000 && !waiting) {
+    // sem os eventos ao vivo: busca a viagem a cada 3 s (a conversa adianta, as paradas chegam)
+    if (!streamOpen && time - pollAt > 3000 && !waiting) {
       pollAt = time;
       loadTravel("?leve=1");
     }
@@ -1803,8 +1970,8 @@
   });
 
   loadPlayers();
-  // ao vivo: os outros jogadores a cada 5 s e, para quem entrou, o próprio progresso (quando o bot salva algo novo, o
-  // mapa e o painel se atualizam sozinhos) e a viagem andando. Com a aba escondida, para.
+  // de reserva (os eventos ao vivo caíram): os outros jogadores e, para quem entrou, o próprio progresso a cada 5 s;
+  // com os eventos funcionando, só uma conferida por minuto. Com a aba escondida, para.
   let liveAt = 0;
   let liveBusy = false;
   function live() {
@@ -1827,7 +1994,66 @@
       .catch(() => {})
       .finally(() => (liveBusy = false));
   }
-  setInterval(live, 5000);
+  // ao vivo: o site empurra cada mudança na hora (WebSocket): quem andou, mudou de mapa, subiu na Bicycle,
+  // começou a surfar, saiu ou parou na viagem, e a resposta do bot aos pedidos feitos aqui
+  let streamOpen = false;
+  let lastResult = null;
+  let backupTimer = 0;
+  let tripSig;
+  function backup(often) {
+    clearInterval(backupTimer);
+    backupTimer = setInterval(live, often ? 5000 : 60000);
+  }
+  function onSelf(update) {
+    if (!me) return;
+    window.dispatchEvent(new CustomEvent("slidedex:estado", { detail: update }));
+    liveAt = Math.max(liveAt, update.atualizado);
+    // a história mudou (o que a imagem do mapa mostra): tudo de novo
+    if (update.versao !== me.versao) {
+      tripSig = update.viagem;
+      if (!refreshing) refresh();
+      return;
+    }
+    const moved = JSON.stringify(update.voce) !== JSON.stringify(me.voce);
+    Object.assign(me, { lugar: update.lugar, atualizado: update.atualizado, voce: update.voce, estado: update.estado, forma: update.forma, balao: update.balao });
+    const you = stage.querySelector(".mk.you");
+    if (moved && you && update.voce && update.voce.view === view.id && !walker) {
+      you.style.left = update.voce.x + "px";
+      you.style.top = update.voce.y + "px";
+    } else if (moved && view && (!you || !update.voce || update.voce.view !== view.id)) renderStage();
+    const status = document.getElementById("me-status");
+    if (status) status.textContent = selfStatus();
+    if (update.viagem !== tripSig) {
+      tripSig = update.viagem;
+      if (!waiting) loadTravel(update.viagem ? "?leve=1" : "");
+    }
+  }
+  function onResult(result) {
+    lastResult = result;
+    if (travel) travel.resultado = result;
+    if (waiting && waiting.id === result.id) finishWaiting();
+  }
+  // a rede fica no store de public/live.js (WebSocket com reconexão); aqui o mapa só assina
+  const store = window.SlideDexLive;
+  backup(true);
+  if (store) {
+    store.on("status", ({ open }) => {
+      if (!open && streamOpen) live();
+      streamOpen = open;
+      backup(!open);
+    });
+    store.on("players", ({ all, list }) => {
+      if (!travel) skew = store.clock() - Date.now();
+      setPlayers(list, all);
+    });
+    store.on("self", onSelf);
+    store.on("result", onResult);
+    if (store.open) {
+      streamOpen = true;
+      backup(false);
+      setPlayers([...store.players.values()], true);
+    }
+  }
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) live();
   });
