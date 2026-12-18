@@ -25,7 +25,7 @@
   },
   "Help_Text_AnswerCantGetOutOfRoom": {
     "en": "On the stairs or the exits of a\\nbuilding is a red mat. Move your\\lcharacter to stand on top of the\\lred mat. Press the {PLUS} Control Pad \\ltoward the stairs or the exit to\\ladvance.",
-    "pt": "Nas escadas e saídas dos prédios há um tapete vermelho. Fique em cima dele e aperte o Direcional {PLUS} na direção da escada ou da saída para seguir."
+    "pt": "Nas escadas e saídas dos prédios há um tapete vermelho. Escolha a escada ou a saída no menu “Para onde ir?” embaixo do mapa, ou vá até ela com as setas."
   },
   "Help_Text_AnswerFoeMonsTooStrong": {
     "en": "If your foes are too strong, try\\nleveling up your POKéMON some more.\\lGo back the way you came and battle\\lwild POKéMON to level up your party.\\lYou may also battle TRAINERS whom you\\lhave not battled before.",
@@ -53,7 +53,7 @@
   },
   "Help_Text_AnswerICantGoOn": {
     "en": "Try talking to people by going up to\\nthem and pressing the A Button.\\lAlso, try checking things like odd trees\\land strange rocks with the A Button.\\lPress the {PLUS} Control Pad and try going\\lto places that look impassable, too.",
-    "pt": "Converse com as pessoas indo até elas e apertando o botão A. Examine também árvores esquisitas e pedras estranhas com o botão A. Tente ir com o Direcional {PLUS} a lugares que parecem bloqueados."
+    "pt": "Converse com as pessoas escolhendo cada uma no menu “Para onde ir?” embaixo do mapa. Examine também árvores esquisitas e pedras estranhas. Tente ir com as setas a lugares que parecem bloqueados."
   },
   "Help_Text_AnswerMyMonsAreHurt": {
     "en": "A POKéMON CENTER is like an inn for\\nPOKéMON. It will fully heal POKéMON of\\lany status problems and fully restore\\ltheir HP using a special machine.\\lThis service is free, so get in the\\lhabit of healing your POKéMON often.",
@@ -65,7 +65,7 @@
   },
   "Help_Text_AnswerOutOfThingsToDo": {
     "en": "Try going to places where you \\nhaven't visited yet.\\lAlso, check everything that looks\\lsuspicious by pressing the A Button.",
-    "pt": "Vá a lugares que você ainda não visitou. E examine tudo o que parecer suspeito com o botão A."
+    "pt": "Vá a lugares que você ainda não visitou. E examine tudo o que parecer suspeito no menu “Para onde ir?”."
   },
   "Help_Text_AnswerPlayingForFirstTime": {
     "en": "You become the main character,\\nexploring the world of POKéMON.\\lBy talking to people and solving\\lmysteries, new paths will open to you.\\lStrive for the goal together with your\\lwonderful POKéMON.",
@@ -157,7 +157,7 @@
   },
   "Help_Text_AnswerWhatShouldIBeDoing": {
     "en": "When you come across another person,\\ngo up to them and press the A Button.\\lThat will get them to talk and interact\\lwith your character. You may also\\lexamine various items and objects in\\lthe same way. Talk to people and check\\lthings often to obtain information.",
-    "pt": "Quando encontrar outra pessoa, vá até ela e aperte o botão A. Assim ela fala e interage com o seu personagem. Também dá para examinar itens e objetos do mesmo jeito. Converse e examine tudo para conseguir informações."
+    "pt": "Quando encontrar outra pessoa, escolha-a no menu “Para onde ir?” embaixo do mapa. Assim ela fala e interage com o seu personagem. Itens e objetos se examinam do mesmo jeito. Converse e examine tudo para conseguir informações."
   },
   "Help_Text_AnswerWhatsABattle": {
     "en": "In a battle, POKéMON try to reduce\\none another's vitality, expressed as\\lHP. If a POKéMON's HP falls to zero,\\lit faints, and the other POKéMON\\lwins. By winning a battle, POKéMON\\learn EXP. Points, which help them\\llevel up (grow stronger).",
@@ -321,7 +321,7 @@
   },
   "Help_Text_DefineKeyItems": {
     "en": "Important items that you find or \\nreceive from people are placed in the\\lKEY ITEMS POCKET.\\lKey items may be used, or registered\\lfor use instantly with SELECT. Once\\lregistered, the item can be used\\lwithout opening the MENU and BAG.",
-    "pt": "Os itens importantes que você acha ou ganha das pessoas vão para o bolso de Itens-Chave. Dá para usar ou registrar no SELECT: registrado, o item é usado sem abrir o menu e a Mochila."
+    "pt": "Os itens importantes que você acha ou ganha das pessoas vão para o bolso de Itens-Chave. Dá para usar ou registrar: registrado, o item fica no Menu do mapa, sem abrir a Mochila."
   },
   "Help_Text_DefineLevel": {
     "en": "Lv. (Level) indicates the growth and\\nstrength of a POKéMON.\\lIn general, when a POKéMON levels up,\\lits stats such as HP, ATTACK, and\\lDEFENSE rise, making it stronger.\\lPOKéMON may learn a new move upon\\lleveling up.",
@@ -493,7 +493,7 @@
   },
   "Help_Text_Greetings": {
     "en": "Greetings! This is the HELP System.\\nCall me up whenever and wherever you\\lneed by pressing the L or R Button.\\lThe help messages change to suit the\\lsituation, so check them often, please.",
-    "pt": "Olá! Este é o Sistema de AJUDA.\nChame quando e onde precisar apertando o botão L ou R. As mensagens mudam conforme a situação, então consulte sempre!"
+    "pt": "Olá! Este é o Sistema de AJUDA.\nChame quando e onde precisar no botão Ajuda ou no Menu do mapa. As mensagens mudam conforme a situação, então consulte sempre!"
   },
   "Help_Text_HM": {
     "en": "HM",
@@ -533,15 +533,15 @@
   },
   "Help_Text_HowToEnterName": {
     "en": "{CIRCLE_1} Move the cursor to the letter you\\n   want with the {PLUS} Control Pad, then\\n   press the A Button to enter it.\\n{CIRCLE_2} Press the B Button to back up.\\n{CIRCLE_3} Press SELECT to switch between\\n   uppercase and lowercase letters.\\n{CIRCLE_4} Press the A Button on “OK.”",
-    "pt": "{CIRCLE_1} Leve o cursor até a letra com o Direcional {PLUS} e aperte o botão A.\n{CIRCLE_2} O botão B apaga.\n{CIRCLE_3} SELECT troca entre maiúsculas e minúsculas.\n{CIRCLE_4} Aperte o botão A em “OK”."
+    "pt": "{CIRCLE_1} Quando o jogo pedir um nome, clique no botão e escreva na janela que abrir.\n{CIRCLE_2} Vale maiúscula e minúscula.\n{CIRCLE_3} Confirme em “Enviar”."
   },
   "Help_Text_HowToMoveItems": {
     "en": "{CIRCLE_1} Faintly shown POKéMON can be made\\n   to hold an item by selecting it and\\n   pressing the A Button.\\n{CIRCLE_2} Clearly shown POKéMON can be made\\n   to give the item they are holding to\\n   another POKéMON, or return the item\\n   to the BAG with the A Button.",
-    "pt": "{CIRCLE_1} Um Pokémon apagado pode receber um item: escolha-o e aperte o botão A.\n{CIRCLE_2} Um Pokémon nítido pode passar o item que segura a outro Pokémon ou devolvê-lo à Mochila com o botão A."
+    "pt": "{CIRCLE_1} Um Pokémon apagado pode receber um item: é só escolhê-lo.\n{CIRCLE_2} Um Pokémon nítido pode passar o item que segura a outro Pokémon ou devolvê-lo à Mochila."
   },
   "Help_Text_HowToOpenMenu": {
     "en": "{CIRCLE_1} Press START.\\n{CIRCLE_2} The MENU will open on the right.\\n{CIRCLE_3} Depending on the situation, the MENU\\n   may feature different headings.\\nThe MENU will not open in certain\\nsituations such as when talking, doing\\nsomething, battling, etc.",
-    "pt": "{CIRCLE_1} Aperte START.\n{CIRCLE_2} O menu abre à direita.\n{CIRCLE_3} As opções do menu mudam conforme a situação.\nO menu não abre em certas horas, como conversando, fazendo algo ou batalhando."
+    "pt": "{CIRCLE_1} Abra o “Menu” embaixo do mapa.\n{CIRCLE_2} As opções do menu mudam conforme a situação.\n{CIRCLE_3} Equipe, Mochila e Pokédex ficam em {P}equipe, {P}mochila e {P}pokedex.\nO menu não aparece em certas horas, como conversando ou batalhando."
   },
   "Help_Text_HowToReadPokedex": {
     "en": "{CIRCLE_1} POKéMON that you have caught are\\n   identified by a POKé BALL mark on\\n   the POKéDEX list.\\n{CIRCLE_2} A caught POKéMON will provide a\\n   large amount of data.\\n{CIRCLE_3} Select “AREA” to display the TOWN\\n   MAP with the POKéMON's habitat(s).${CIRCLE_3} Select “NEXT DATA” to display the\\n   TOWN MAP with its habitat(s).",
@@ -549,23 +549,23 @@
   },
   "Help_Text_HowToRegisterKeyItem": {
     "en": "You may “REGISTER” a key item for\\ninstant use by pressing SELECT!\\n{CIRCLE_1} Open the “KEY ITEMS” POCKET.\\n{CIRCLE_2} Select the key item, then select\\n   “REGISTER.”",
-    "pt": "Dá para “REGISTRAR” um item-chave e usar na hora com o SELECT!\n{CIRCLE_1} Abra o bolso de “ITENS-CHAVE”.\n{CIRCLE_2} Escolha o item-chave e depois “REGISTRAR”."
+    "pt": "Dá para “REGISTRAR” um item-chave e usar na hora pelo Menu do mapa!\n{CIRCLE_1} Abra o bolso de “ITENS-CHAVE”.\n{CIRCLE_2} Escolha o item-chave e depois “REGISTRAR”."
   },
   "Help_Text_HowToRideBicycle": {
     "en": "{CIRCLE_1} Open the MENU. Open the\\n   “KEY ITEMS” POCKET in the “BAG”\\n   and select the “BICYCLE.”\\n{CIRCLE_2} The BICYCLE can be ridden by\\n   selecting “USE.” You may also\\n   “REGISTER” it for instant use by\\n   pressing SELECT.",
-    "pt": "{CIRCLE_1} Abra o menu. No bolso de “ITENS-CHAVE” da Mochila, escolha a Bicycle.\n{CIRCLE_2} Escolha “USAR” para andar nela. Ou “REGISTRE” para usar na hora com o SELECT."
+    "pt": "{CIRCLE_1} Abra a Mochila. No bolso de “ITENS-CHAVE”, escolha a Bicycle.\n{CIRCLE_2} Escolha “USAR” para andar nela. Ou “REGISTRE” para usar na hora pelo Menu do mapa."
   },
   "Help_Text_HowToUseAnItem": {
     "en": "{CIRCLE_1} Select the “ITEMS” POCKET.\\n{CIRCLE_2} Press up or down on the {PLUS} Control\\n   Pad to select an item.\\n{CIRCLE_3} Select “USE” to use the selected\\n   item.\\nSome items may not be used depending\\non the place and/or situation.",
-    "pt": "{CIRCLE_1} Abra o bolso de “ITENS”.\n{CIRCLE_2} Escolha um item com o Direcional {PLUS} para cima e para baixo.\n{CIRCLE_3} Escolha “USAR” para usar o item.\nAlguns itens não podem ser usados em certos lugares e situações."
+    "pt": "{CIRCLE_1} Abra o bolso de “ITENS”.\n{CIRCLE_2} Escolha um item na lista.\n{CIRCLE_3} Escolha “USAR” para usar o item.\nAlguns itens não podem ser usados em certos lugares e situações."
   },
   "Help_Text_HowToUseBag": {
     "en": "{CIRCLE_1} Select “BAG” on the MENU.\\n{CIRCLE_2} Press left or right on the {PLUS} Control\\n   Pad to check the data headings:\\n   “ITEMS”\\n   “KEY ITEMS”\\n   “POKé BALLS”\\n   Press up or down to select an item.",
-    "pt": "{CIRCLE_1} Escolha “MOCHILA” no menu.\n{CIRCLE_2} Aperte para os lados no Direcional {PLUS} para ver os bolsos:\n   “ITENS” “ITENS-CHAVE” “POKé BALLS”\n   Para cima e para baixo escolhe o item."
+    "pt": "{CIRCLE_1} Abra a “MOCHILA” ({P}mochila).\n{CIRCLE_2} Escolha o bolso embaixo da tela:\n   “ITENS” “ITENS-CHAVE” “POKé BALLS”\n   Depois, escolha o item na lista."
   },
   "Help_Text_HowToUseBag2": {
     "en": "{CIRCLE_1} Select “BAG.”\\n{CIRCLE_2} Press left or right on the {PLUS} Control\\n   Pad to check the data headings:\\n   “ITEMS”\\n   “KEY ITEMS”\\n   “POKé BALLS”\\n   Press up or down to select an item.",
-    "pt": "{CIRCLE_1} Escolha “MOCHILA”.\n{CIRCLE_2} Aperte para os lados no Direcional {PLUS} para ver os bolsos:\n   “ITENS” “ITENS-CHAVE” “POKé BALLS”\n   Para cima e para baixo escolhe o item."
+    "pt": "{CIRCLE_1} Escolha “MOCHILA”.\n{CIRCLE_2} Escolha o bolso embaixo da tela:\n   “ITENS” “ITENS-CHAVE” “POKé BALLS”\n   Depois, escolha o item na lista."
   },
   "Help_Text_HowToUseBait": {
     "en": "{CIRCLE_1} Select to throw the special food\\n   used only in the SAFARI ZONE.\\nIt is POKéMON food rolled up into\\na ball for easy eating. When BAIT is\\nthrown, the wild POKéMON may get\\nattracted by it, and may not flee!",
@@ -581,15 +581,15 @@
   },
   "Help_Text_HowToUseDeposit": {
     "en": "{CIRCLE_1} Select a POKéMON in your party with\\n   the {PLUS} Control Pad.\\n{CIRCLE_2} Select “DEPOSIT.”\\n{CIRCLE_3} Select the BOX, then press the\\n   A Button to store the POKéMON.\\nIf you have only one POKéMON with you,\\nit may not be stored!",
-    "pt": "{CIRCLE_1} Escolha um Pokémon da equipe com o Direcional {PLUS}.\n{CIRCLE_2} Escolha “GUARDAR”.\n{CIRCLE_3} Escolha a caixa e aperte o botão A para guardar.\nSe você só tem um Pokémon, ele não pode ser guardado!"
+    "pt": "{CIRCLE_1} Escolha um Pokémon da equipe.\n{CIRCLE_2} Escolha “GUARDAR”.\n{CIRCLE_3} Escolha a caixa onde ele vai ficar.\nSe você só tem um Pokémon, ele não pode ser guardado!"
   },
   "Help_Text_HowToUseDepositItem": {
     "en": "{CIRCLE_1} Select “DEPOSIT ITEM.”\\n{CIRCLE_2} Select the item in the BAG to be\\n   deposited using the {PLUS} Control Pad.\\n{CIRCLE_3} If there is more than one \\n   item to be deposited, enter the\\n   quantity with the {PLUS} Control Pad,\\n   then press the A Button.",
-    "pt": "{CIRCLE_1} Escolha “GUARDAR ITEM”.\n{CIRCLE_2} Escolha o item da Mochila com o Direcional {PLUS}.\n{CIRCLE_3} Se for guardar mais de um, escolha a quantidade com o Direcional {PLUS} e aperte o botão A."
+    "pt": "{CIRCLE_1} Escolha “GUARDAR ITEM”.\n{CIRCLE_2} Escolha o item da Mochila.\n{CIRCLE_3} Se for guardar mais de um, escolha a quantidade."
   },
   "Help_Text_HowToUseDepositItem2": {
     "en": "{CIRCLE_1} Select “DEPOSIT ITEM.”\\n{CIRCLE_2} Select the item in the BAG to be\\n   deposited using the {PLUS} Control Pad.\\n{CIRCLE_3} If there is nothing in the BAG, this\\n   command can't be used!",
-    "pt": "{CIRCLE_1} Escolha “GUARDAR ITEM”.\n{CIRCLE_2} Escolha o item da Mochila com o Direcional {PLUS}.\n{CIRCLE_3} Com a Mochila vazia, esta opção não pode ser usada!"
+    "pt": "{CIRCLE_1} Escolha “GUARDAR ITEM”.\n{CIRCLE_2} Escolha o item da Mochila.\n{CIRCLE_3} Com a Mochila vazia, esta opção não pode ser usada!"
   },
   "Help_Text_HowToUseFight": {
     "en": "{CIRCLE_1} Select “FIGHT.”\\n{CIRCLE_2} Select one of the moves shown,\\nand that move will be used!",
@@ -605,7 +605,7 @@
   },
   "Help_Text_HowToUseHomePC": {
     "en": "{CIRCLE_1} Go up to the PC at home, then press\\n   the A Button.\\n{CIRCLE_2} The PC will turn on.\\n{CIRCLE_3} Select either “ITEM STORAGE” or\\n   “MAILBOX.”",
-    "pt": "{CIRCLE_1} Vá até o PC de casa e aperte o botão A.\n{CIRCLE_2} O PC liga.\n{CIRCLE_3} Escolha “GUARDAR ITENS” ou “CAIXA DE CORREIO”."
+    "pt": "{CIRCLE_1} Escolha o PC de casa no menu “Para onde ir?”.\n{CIRCLE_2} O PC liga.\n{CIRCLE_3} Escolha “GUARDAR ITENS” ou “CAIXA DE CORREIO”."
   },
   "Help_Text_HowToUseItem": {
     "en": "{CIRCLE_1} Select “ITEM.”\\n{CIRCLE_2} Select whether you want to “GIVE”\\n   an item to the POKéMON to hold,\\n   or “TAKE” an item it is holding.\\nA POKéMON can hold no more than one\\nitem!",
@@ -617,7 +617,7 @@
   },
   "Help_Text_HowToUseKeyItem": {
     "en": "{CIRCLE_1} Select the “KEY ITEMS” POCKET.\\n{CIRCLE_2} Press up or down on the {PLUS} Control\\n   Pad to select a key item.\\n{CIRCLE_3} Select “USE” to use the selected\\n   key item.",
-    "pt": "{CIRCLE_1} Abra o bolso de “ITENS-CHAVE”.\n{CIRCLE_2} Escolha um item-chave com o Direcional {PLUS} para cima e para baixo.\n{CIRCLE_3} Escolha “USAR” para usar o item-chave."
+    "pt": "{CIRCLE_1} Abra o bolso de “ITENS-CHAVE”.\n{CIRCLE_2} Escolha um item-chave na lista.\n{CIRCLE_3} Escolha “USAR” para usar o item-chave."
   },
   "Help_Text_HowToUseMailbox": {
     "en": "When MAIL is taken from a POKéMON,\\nit is moved to the MAILBOX. If it has\\nno MAIL, the MAILBOX can't be used.\\n{CIRCLE_1} Select “{PLAYER}'S PC” on the PC.\\n{CIRCLE_2} Select “MAILBOX” to read MAIL or\\n   make a POKéMON hold MAIL.",
@@ -629,7 +629,7 @@
   },
   "Help_Text_HowToUseMove": {
     "en": "{CIRCLE_1} Select a POKéMON in the open BOX.\\n{CIRCLE_2} Pick up the POKéMON by selecting\\n   “MOVE” and move it anywhere with\\n   the {PLUS} Control Pad.\\n{CIRCLE_3} Move the POKéMON to the BOX name\\n   and press left or right to move it\\n   to another BOX.",
-    "pt": "{CIRCLE_1} Escolha um Pokémon da caixa aberta.\n{CIRCLE_2} Pegue o Pokémon com “MOVER” e leve-o aonde quiser com o Direcional {PLUS}.\n{CIRCLE_3} Leve-o até o nome da caixa e aperte para os lados para passá-lo a outra caixa."
+    "pt": "{CIRCLE_1} Escolha um Pokémon da caixa aberta.\n{CIRCLE_2} Pegue o Pokémon com “MOVER” e escolha aonde ele vai.\n{CIRCLE_3} Para passá-lo a outra caixa, escolha a caixa de destino."
   },
   "Help_Text_HowToUseMoveOutsideOfBattle": {
     "en": "{CIRCLE_1} Open the MENU.\\n{CIRCLE_2} Select “POKéMON.”\\n{CIRCLE_3} Select a POKéMON that knows an\\n   HM move. The usable HM move(s)\\n   will be shown in blue. Select and\\n   use the desired move to destroy an\\n   obstacle, fly, surf, etc.",
@@ -637,15 +637,15 @@
   },
   "Help_Text_HowToUseOption": {
     "en": "{CIRCLE_1} Select “OPTION” on the MENU.\\n{CIRCLE_2} Press up or down on the {PLUS} Control\\n   Pad to select an optional item, then\\n   press left or right to alter the\\n   settings.\\n{CIRCLE_3} Select “CANCEL” or press the\\n   B Button after making changes.",
-    "pt": "{CIRCLE_1} Escolha “OPÇÕES” no menu.\n{CIRCLE_2} Escolha uma opção com o Direcional {PLUS} para cima e para baixo e mude com os lados.\n{CIRCLE_3} Depois de mudar, aperte o botão B para sair."
+    "pt": "{CIRCLE_1} Escolha “OPÇÕES” no Menu do mapa.\n{CIRCLE_2} Clique em uma opção para mudar.\n{CIRCLE_3} Depois de mudar, use o botão Voltar para sair."
   },
   "Help_Text_HowToUsePC": {
     "en": "{CIRCLE_1} Go to any POKéMON CENTER, go up\\n   to the PC, then press the A Button.",
-    "pt": "{CIRCLE_1} Vá a qualquer Centro Pokémon, chegue no PC e aperte o botão A."
+    "pt": "{CIRCLE_1} Vá a qualquer Centro Pokémon e escolha o PC no menu “Para onde ir?”."
   },
   "Help_Text_HowToUsePlayer": {
     "en": "{CIRCLE_1} Select “{PLAYER}” on the MENU.\\n{CIRCLE_2} Your TRAINER CARD is displayed face\\n   up with basic information. Press the\\n   A Button to turn the CARD over.\\n{CIRCLE_3} A variety of data can be found on\\n   the reverse side of the CARD.",
-    "pt": "{CIRCLE_1} Escolha “{PLAYER}” no menu.\n{CIRCLE_2} O Cartão de Treinador aparece de frente, com os dados básicos. Aperte o botão A para virar o cartão.\n{CIRCLE_3} No verso há vários outros dados."
+    "pt": "{CIRCLE_1} Use {P}perfil.\n{CIRCLE_2} O Cartão de Treinador aparece de frente, com os dados básicos. O botão “Ver o verso” vira o cartão.\n{CIRCLE_3} No verso há vários outros dados."
   },
   "Help_Text_HowToUsePlayersPC": {
     "en": "{CIRCLE_1} Select “{PLAYER}'s PC” on the PC.\\n{CIRCLE_2} Select either “ITEM STORAGE” or\\n   “MAILBOX.”\\nYou may store things in your own PC\\nif your BAG is full. You may also\\nwithdraw items stored in your PC.",
@@ -653,7 +653,7 @@
   },
   "Help_Text_HowToUsePokeBall": {
     "en": "{CIRCLE_1} While battling a wild POKéMON,\\n   select the BAG's “POKé BALLS”\\n   POCKET.\\n{CIRCLE_2} Press up or down on the {PLUS} Control\\n   Pad to select a POKé BALL.\\n{CIRCLE_3} Select “USE” to throw the selected\\n   POKé BALL.",
-    "pt": "{CIRCLE_1} Batalhando contra um Pokémon selvagem, abra o bolso de “POKé BALLS” da Mochila.\n{CIRCLE_2} Escolha uma Poké Ball com o Direcional {PLUS}.\n{CIRCLE_3} Escolha “USAR” para jogar a Poké Ball."
+    "pt": "{CIRCLE_1} Batalhando contra um Pokémon selvagem, abra o bolso de “POKé BALLS” da Mochila.\n{CIRCLE_2} Escolha uma Poké Ball na lista.\n{CIRCLE_3} Escolha “USAR” para jogar a Poké Ball."
   },
   "Help_Text_HowToUsePokedex": {
     "en": "{CIRCLE_1} Select “POKéDEX” on the MENU.\\n{CIRCLE_2} Choose POKéMON using commands such\\n   as “POKéMON LIST,”\\n   “HABITATS OF POKéMON,” and\\n   “SEARCH.”\\n{CIRCLE_3} Select a POKéMON to obtain detailed\\n   information.",
@@ -693,11 +693,11 @@
   },
   "Help_Text_HowToUseSummary": {
     "en": "{CIRCLE_1} Select “SUMMARY.”\\n{CIRCLE_2} Press left or right on the {PLUS} Control\\n   Pad to check the information:\\n   “POKéMON INFO”\\n   “POKéMON SKILLS”\\n   “KNOWN MOVES”",
-    "pt": "{CIRCLE_1} Escolha “RESUMO”.\n{CIRCLE_2} Aperte para os lados no Direcional {PLUS} para ver as páginas:\n   “DADOS POKéMON”\n   “ATRIBUTOS”\n   “GOLPES”"
+    "pt": "{CIRCLE_1} Escolha “RESUMO”.\n{CIRCLE_2} Troque de página nos botões embaixo da tela:\n   “DADOS POKéMON”\n   “ATRIBUTOS”\n   “GOLPES”"
   },
   "Help_Text_HowToUseSummary2": {
     "en": "{CIRCLE_1} Select “SUMMARY.”\\n{CIRCLE_2} Press left or right on the {PLUS} Control\\n   Pad to check the information:\\n   “POKéMON INFO”\\n   “POKéMON SKILLS”\\n   “KNOWN MOVES”",
-    "pt": "{CIRCLE_1} Escolha “RESUMO”.\n{CIRCLE_2} Aperte para os lados no Direcional {PLUS} para ver as páginas:\n   “DADOS POKéMON”\n   “ATRIBUTOS”\n   “GOLPES”"
+    "pt": "{CIRCLE_1} Escolha “RESUMO”.\n{CIRCLE_2} Troque de página nos botões embaixo da tela:\n   “DADOS POKéMON”\n   “ATRIBUTOS”\n   “GOLPES”"
   },
   "Help_Text_HowToUseSwitch": {
     "en": "{CIRCLE_1} Choose the POKéMON you want to\\n   switch around.\\n{CIRCLE_2} Select “SWITCH.”\\n{CIRCLE_3} Select the POKéMON to switch with\\n   the first one.\\nThe POKéMON at the left of the screen\\nwill be the first one out in a battle.",
@@ -709,7 +709,7 @@
   },
   "Help_Text_HowToUseTownMap": {
     "en": "{CIRCLE_1} Open the MENU.\\n{CIRCLE_2} Press up or down on the {PLUS} Control\\n   Pad and select “BAG.”\\n{CIRCLE_3} Press left or right to open the\\n   “KEY ITEMS” POCKET, then press\\n   up or down to select “TOWN MAP.” \\n{CIRCLE_4} Select “USE” to open the TOWN MAP.",
-    "pt": "{CIRCLE_1} Abra o menu.\n{CIRCLE_2} Escolha “MOCHILA” com o Direcional {PLUS}.\n{CIRCLE_3} Abra o bolso de “ITENS-CHAVE” com os lados e escolha o Town Map.\n{CIRCLE_4} Escolha “USAR” para abrir o Town Map."
+    "pt": "{CIRCLE_1} Abra a Mochila.\n{CIRCLE_2} No bolso de “ITENS-CHAVE”, escolha o Town Map.\n{CIRCLE_3} Escolha “USAR” para abrir o Town Map."
   },
   "Help_Text_HowToUseTypeMatchupList": {
     "en": "Depending on the matchup of the\\nmove type and the target POKéMON's\\ltype, the move's effectiveness varies:\\l{CIRCLE_DOT}: Super effective!\\l{TRIANGLE}: Not very effective\\l{BIG_MULT_X}: Not effective at all\\l(No changes for other matchups.)",
@@ -717,7 +717,7 @@
   },
   "Help_Text_HowToUseWithdraw": {
     "en": "{CIRCLE_1} Select a POKéMON in the open BOX\\n   with the {PLUS} Control Pad.\\n{CIRCLE_2} Select “WITHDRAW” to remove the\\n   POKéMON from the BOX and add it to\\n   your party.\\nYou may not withdraw a POKéMON if you\\nalready have six POKéMON with you!",
-    "pt": "{CIRCLE_1} Escolha um Pokémon da caixa aberta com o Direcional {PLUS}.\n{CIRCLE_2} Escolha “RETIRAR” para tirar o Pokémon da caixa e pôr na equipe.\nNão dá para retirar se você já tem seis Pokémon!"
+    "pt": "{CIRCLE_1} Escolha um Pokémon da caixa aberta.\n{CIRCLE_2} Escolha “RETIRAR” para tirar o Pokémon da caixa e pôr na equipe.\nNão dá para retirar se você já tem seis Pokémon!"
   },
   "Help_Text_HowToUseWithdrawItem": {
     "en": "{CIRCLE_1} Select “WITHDRAW ITEM.”\\n{CIRCLE_2} Select the item to be withdrawn.\\n{CIRCLE_3} The item can be withdrawn and\\n   placed in the BAG's ITEMS POCKET.\\n   It may also be directly given to a\\n   POKéMON to hold.",

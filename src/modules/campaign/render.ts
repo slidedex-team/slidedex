@@ -281,6 +281,8 @@ export interface MapLabel {
 export function shortLabel(label: string): string {
   if (/^(Subir|Descer) a escada/.test(label)) return "Escada";
   if (label === "Usar o PC") return "PC";
+  // as cadeiras do Trade Center (cableClub.ts seatLabel), lado a lado na mesa
+  if (/^Sentar à /.test(label)) return "Cadeira";
   if (/^Placa\b/.test(label)) return "Placa";
   return label
     .replace(/^(Falar com |Ver: |Entrar pelos fundos: |Entrar: |Sair pelos fundos para |Sair para |Ir para )/, "")

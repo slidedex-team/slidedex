@@ -9,11 +9,13 @@ import { battleAction, battleCard, cardOptions, currentBattleView, expireIfIdle,
 import { monMention } from "../../modules/pokemon/monEmoji.js";
 import { startEReaderBattle, startNpcBattle, startTowerBattle, trainerCatalog } from "../../modules/battle/npcBattle.js";
 import { openTradeInvite } from "../trade/trade.js";
+import { cableSelect, cableTick, seatLeave } from "./cableClub.js";
+import { challengeBlocker, openChallenge } from "../battle/challenge.js";
+import { meetTarget } from "../../modules/campaign/meet.js";
 import { openMinigameRoom } from "./minigame.js";
 import { TITLES as MINIGAME_TITLES } from "../../modules/minigames/info.js";
 import { createLobby, lobbyCard } from "../../modules/multibattle/MultiBattleService.js";
-import type { FieldMove, ScriptPause } from "../../modules/campaign/state.js";
-import type { UserSelectMenuInteraction } from "discord.js";
+import type { FieldMove } from "../../modules/campaign/state.js";
 import { towerBattle } from "../../modules/campaign/trainerTower.js";
 import { arrive, finishCredits, finishHallOfFame, GRASS_SEARCH_MS, grassRoute, mapEntry, resumeScript, safariOutOfBallsMidBattle, settle, stepMs, travelMs, walk, whiteOut, type Route } from "../../modules/campaign/engine.js";
 import { answerScript, halfPartyOf, hasFlag, profileOf, SAFARI_FLAG, snapshot, startScript, submitEasyChat, visitingTrainerOf } from "../../modules/campaign/script.js";
@@ -21,7 +23,7 @@ import { useVsSeeker, vsSeekerText } from "../../modules/campaign/vsSeeker.js";
 import { flyTo, useFieldAction } from "../../modules/campaign/field.js";
 import { questLogDue, questLogLeaveShop, questLogOf, questLogShop, noteQuestLogActivity } from "../../modules/campaign/questLog.js";
 import { noteQuestLogBattle, noteQuestLogFieldMove, questLogScreen, QUEST_LOG_FIELD_MOVES } from "../../modules/campaign/questLogService.js";
-import { buildScreen, journeyStatus, fieldAbilities, fieldParty, VS_SEEKER_ITEM, VS_SEEKER_KEY, frameGroup, itemNameOf, openSession, saveFieldParty, PC_ITEM_MAX, PC_ITEM_SLOTS, pcBoxName, pcBoxWallpaper, pcItems, PREFIX, setPcBox, saveSession, visibleRoutes, withCampaignLock, UNION_ROOM, unionRoomPlayers, type PcScreenName, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
+import { buildScreen, journeyStatus, fieldAbilities, fieldParty, VS_SEEKER_ITEM, VS_SEEKER_KEY, frameGroup, itemNameOf, openSession, saveFieldParty, PC_ITEM_MAX, PC_ITEM_SLOTS, pcBoxName, pcBoxWallpaper, pcItems, PREFIX, setPcBox, saveSession, visibleRoutes, withCampaignLock, UNION_ROOM, unionRoomPlayers, meetPlayers, type PcScreenName, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
 import { PC_BOX_NAME_LENGTH, PC_TEXT } from "../../modules/pc-render/index.js";
 import { needsForget, relearnableMoves, teachTutorMove, tutorCheck } from "../../modules/campaign/tutor.js";
 import { mapLabel } from "../../modules/campaign/world.js";
@@ -93,6 +95,41 @@ async function unionAction(session: Session, interaction: ComponentInteraction, 
   if (sent) await container.teamBattles.save({ ...created.row, messageId: sent.id });
 }
 
+/**
+ * Outro jogador encontrado no mapa (meet.ts): a mesma sala do .desafiar (openChallenge, com os bloqueios dele), o mesmo
+ * convite do .troca e o cartão da Union Room. A lista continua na tela com o aviso do que foi mandado.
+ */
+async function meetAction(session: Session, interaction: ComponentInteraction, action: string, [otherId, format]: string[]): Promise<void> {
+  const { container, state, userId } = session;
+  if (state.script || state.frames.length || !otherId) return present(session, interaction);
+  const other = (await meetPlayers(session)).find((player) => player.userId === otherId);
+  if (!other) return present(session, interaction, { notice: "👥 Esse treinador não está mais por aqui." });
+  const meet = other.userId;
+  if (action === "mcard") {
+    const trainer = await container.trainers.find(other.userId);
+    if (!trainer) return present(session, interaction, { meet, notice: "⚠️ " + other.name + " ainda não tem cartão de treinador." });
+    await present(session, interaction, { meet });
+    await interaction.followUp(ephemeral(await profileCard(container, trainer, other.name, interaction.guildId, "front", userId, true))).catch((error: unknown) => container.logger?.warn("Cartão do jogador do mapa falhou", error));
+    return;
+  }
+  if (action === "mtrade") {
+    const opened = await openTradeInvite(container, container.config.discord.prefix, { userId, name: session.playerName }, { userId: other.userId, name: other.name });
+    if ("error" in opened) return present(session, interaction, { meet, notice: "⚠️ " + opened.error });
+    await present(session, interaction, { meet, notice: "🔁 O convite de troca para **" + other.name + "** está no canal." });
+    await interaction.followUp(opened.payload).catch((error: unknown) => container.logger?.warn("Convite de troca do mapa falhou", error));
+    return;
+  }
+  const problem = await challengeBlocker(container, container.config.discord.prefix, { userId }, { userId: other.userId, name: other.name, bot: false });
+  if (problem) return present(session, interaction, { meet, notice: "⚠️ " + problem });
+  // a sala vai como mensagem nova no canal (followUp); a tela do jogo é editada depois, com o aviso certo
+  if (!interaction.deferred && !interaction.replied) await interaction.deferUpdate();
+  const opened = await openChallenge(container, interaction, userId, other.userId, format === "double" ? "double" : "single").catch((error: unknown) => {
+    container.logger?.warn("Sala de batalha do mapa falhou", error);
+    return { error: "Não consegui abrir a sala da batalha." };
+  });
+  return present(session, interaction, { meet, notice: "error" in opened ? "⚠️ " + opened.error : "⚔️ A sala da batalha com **" + other.name + "** está no canal." });
+}
+
 /** Union Room: o bate-papo (union_room_chat.c). Entra no que está aberto ou abre um novo no canal. */
 async function unionChat(session: Session, interaction: ComponentInteraction, other: { userId: string; name: string } | undefined): Promise<void> {
   const { container, userId } = session;
@@ -107,38 +144,7 @@ async function unionChat(session: Session, interaction: ComponentInteraction, ot
   if (sent) chatOpened(interaction.client, container, started.created, sent.id);
 }
 
-/**
- * TryBattleLinkup: o Colosseum abre a sala da batalha no canal com o adversário escolhido (na multi, o parceiro e
- * depois os 2 adversários). Quando todos confirmam, a batalha começa lá; o script termina na porta, como na troca.
- */
-async function linkBattle(session: Session, interaction: UserSelectMenuInteraction, pause: Extract<ScriptPause, { kind: "link"; mode: "battle" }>): Promise<void> {
-  const { container, state, userId } = session;
-  const picked = [...interaction.users.values()];
-  if (!picked.length) return present(session, interaction);
-  if (picked.some((user) => user.bot || user.id === userId || user.id === pause.partner)) return present(session, interaction, { notice: "⚠️ Escolha outros treinadores (nem você, nem bots, nem quem já está no seu time)." });
-  if (pause.format === "multi" && !pause.partner) {
-    state.script!.pause = { ...pause, partner: picked[0]!.id };
-    return present(session, interaction);
-  }
-  const ids = pause.format === "multi" ? [pause.partner!, ...picked.map((user) => user.id)] : [picked[0]!.id];
-  const players = [{ userId, name: session.playerName }];
-  for (const id of ids) {
-    const member = interaction.guild?.members.cache.get(id) ?? (await interaction.guild?.members.fetch(id).catch(() => undefined));
-    players.push({ userId: id, name: member?.displayName ?? interaction.users.get(id)?.displayName ?? "Treinador" });
-  }
-  const created = await createLobby(container, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, versionGroup: "firered-leafgreen", players, format: pause.format });
-  if ("error" in created) return present(session, interaction, { notice: "⚠️ " + created.error });
-  state.script = undefined;
-  state.frames = [snapshot(session.host, "Pode entrar.\nA sala da batalha está no canal: quando todos estiverem prontos, ela começa lá.")];
-  await present(session, interaction);
-  const sent = await interaction.followUp({ ...lobbyCard(container, created.row), allowedMentions: { users: ids } }).catch((error: unknown) => {
-    container.logger?.warn("Sala do Colosseum falhou", error);
-    return undefined;
-  });
-  if (sent) await container.teamBattles.save({ ...created.row, messageId: sent.id });
-}
-
-async function finishTravel(session: Session): Promise<{ encounter?: { species: number; level: number }; notice?: string }> {
+async function finishTravel(session: Session): Promise<{ encounter?: { species: number; level: number }; notice?: string; meet?: string }> {
   const travel = session.state.travel;
   if (!travel) return {};
   session.state.travel = undefined;
@@ -148,7 +154,9 @@ async function finishTravel(session: Session): Promise<{ encounter?: { species: 
   // a rodada no mato acabou sem nada: os passos andados (com Repel, só passa quem tem nível para isso)
   const quiet = travel.search && travel.arrival.kind === "none" && !result.encounter;
   const notice = quiet ? "🌿 Nenhum Pokémon apareceu em " + (travel.steps ?? 0) + " passos." : result.soon ? "🚧 **" + result.soon + "** chega em breve!" : undefined;
-  return { ...(result.encounter ? { encounter: result.encounter } : {}), ...(notice ? { notice } : {}) };
+  // chegou do lado de outro jogador: a lista do que fazer com ele
+  const meet = meetTarget(travel.arrival);
+  return { ...(result.encounter ? { encounter: result.encounter } : {}), ...(notice ? { notice } : {}), ...(meet ? { meet } : {}) };
 }
 
 /** O gRngValue do jogador (gameRng.ts). */
@@ -308,10 +316,13 @@ async function present(session: Session, interaction: ComponentInteraction | Mod
   }
   // dowildbattle (Snorlax, pedra quebrada com Rock Smash): a batalha selvagem começa e o script espera o fim
   if (idle && pause?.kind === "wild" && (await startWild(session, { channelId: interaction.channelId!, guildId: interaction.guildId }, pause, respond))) return;
+  // o cabo do Cable Club: ligar quando todos escolheram o mesmo, começar quando todos sentaram, sair todos juntos
+  const posts = await cableTick(session, interaction);
   await saveSession(session);
   await respond(await buildScreen(session, options));
   const still = session.still;
   if (still) scheduleSwap(() => respond(still.payload).catch(() => undefined), still.delayMs);
+  for (const post of posts) await post(interaction).catch((error: unknown) => session.container.logger?.warn("Cable Club: aviso no canal falhou", error));
 }
 
 /** A tela do destino começa a ser montada antes da hora, para trocar bem quando o "chega em" zera. */
@@ -338,8 +349,10 @@ function scheduleArrival(session: Session, interaction: ComponentInteraction, un
         const error = await startTrainer(fresh, { channelId: interaction.channelId, guildId: interaction.guildId }, respond);
         if (!error && fresh.state.battle) return;
       }
+      const posts = await cableTick(fresh, interaction);
       await saveSession(fresh);
-      await respond(await buildScreen(fresh, arrived.notice ? { notice: arrived.notice } : {}));
+      for (const post of posts) await post(interaction).catch(() => undefined);
+      await respond(await buildScreen(fresh, { ...(arrived.notice ? { notice: arrived.notice } : {}), ...(arrived.meet ? { meet: arrived.meet } : {}) }));
     }).catch((error: unknown) => container.logger?.warn("Falha ao terminar a caminhada", error));
   }, Math.max(0, until - ARRIVAL_LEAD_MS - Date.now()));
 }
@@ -431,7 +444,8 @@ async function walkRoute(session: Session, interaction: ComponentInteraction, ro
       await interaction.deferUpdate();
       if (await startWild(session, interaction, result.encounter, (payload) => interaction.editReply({ ...payload, attachments: [] }))) return;
     }
-    await present(session, interaction, result.soon ? { notice: "🚧 **" + result.soon + "** chega em breve!" } : {});
+    const meet = meetTarget(walked.arrival);
+    await present(session, interaction, result.soon ? { notice: "🚧 **" + result.soon + "** chega em breve!" } : meet ? { meet } : {});
     return;
   }
   const delay = search ? Math.min(walked.steps * stepMs(map, session.state), GRASS_SEARCH_MS) : travelMs(walked.steps, map, session.state);
@@ -738,24 +752,12 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         if (state.script?.pause?.kind !== "choice") return present(session, interaction);
         return present(session, interaction, { choice: Number(rest[0]) || 0 });
       case "link": {
-        // TryTradeLinkup: o outro treinador escolhido abre o convite de troca no canal e o script termina na porta
+        // TryTradeLinkup / TryBattleLinkup: com quem ligar o cabo (cableClub.ts); quem foi chamado é avisado no canal
         const pause = state.script?.pause;
         if (pause?.kind !== "link" || !interaction.isUserSelectMenu()) return present(session, interaction);
-        if (pause.mode === "battle") return linkBattle(session, interaction, pause);
-        const target = interaction.users.first();
-        if (!target) return present(session, interaction);
-        const member = interaction.guild?.members.cache.get(target.id) ?? (await interaction.guild?.members.fetch(target.id).catch(() => undefined));
-        const opened = await openTradeInvite(
-          container,
-          container.config.discord.prefix,
-          { userId, name: session.playerName },
-          { userId: target.id, name: member?.displayName ?? target.displayName, bot: target.bot },
-        );
-        if ("error" in opened) return present(session, interaction, { notice: "⚠️ " + opened.error });
-        state.script = undefined;
-        state.frames = [snapshot(session.host, "Pode entrar.\nO convite de troca para **" + (member?.displayName ?? target.displayName) + "** está no canal.")];
-        await present(session, interaction);
-        await interaction.followUp(opened.payload).catch((error: unknown) => container.logger?.warn("Convite de troca do Cable Club falhou", error));
+        const chosen = await cableSelect(session, interaction, pause);
+        await present(session, interaction, chosen.notice ? { notice: chosen.notice } : {});
+        for (const post of chosen.posts) await post(interaction).catch((error: unknown) => container.logger?.warn("Aviso do Cable Club falhou", error));
         return;
       }
       case "mgsel": {
@@ -805,6 +807,14 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
       case "uchat":
       case "ucard":
         return unionAction(session, interaction, action, rest);
+      case "mbattle":
+      case "mtrade":
+      case "mcard":
+        return meetAction(session, interaction, action, rest);
+      case "seatleave":
+        // B na cadeira da sala de link: levanta
+        await seatLeave(session);
+        return present(session, interaction);
       case "linkcancel": {
         // B: cancela a conexão (LINKUP_FAILED) e a atendente se despede
         if (state.script?.pause?.kind !== "link" && state.script?.pause?.kind !== "minigame") return present(session, interaction);

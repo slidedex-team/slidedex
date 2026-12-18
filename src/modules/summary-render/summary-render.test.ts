@@ -135,6 +135,22 @@ test("FRLG: PP baixo muda a cor da linha de PP e o cursor de golpe só aparece n
   assert.notEqual(region(cursor0, 120, 18, 120, 2), region(cursor1, 120, 18, 120, 2));
 });
 
+test("resumo sem as dicas do GBA: sem o CANCELAR como 5º golpe nos detalhes e sem os textos dos controles", async () => {
+  for (const text of Object.values(SUMMARY_TEXT)) {
+    assert.ok(!("cancel" in text) && !("controlsPage" in text) && !("promptCancel" in text));
+    assert.doesNotMatch(JSON.stringify(text), /\{(A_BUTTON|B_BUTTON|DPAD_[A-Z]+|START_BUTTON|SELECT_BUTTON)\}/);
+  }
+  // FRLG (PrintMovesPage): a 5ª linha da lista (x 150-240, y 132-150) fica só no fundo, sem a letra escura
+  const frlg = await composeSummaryScreen({ versionGroup: "firered-leafgreen", page: "move-detail", moveCursor: 0, mon: bulbasaur });
+  for (let y = 132; y < 150; y++) for (let x = 150; x < 240; x++) assert.notDeepEqual(pixel(frlg, x, y), [32, 32, 32], "CANCELAR em " + x + "," + y);
+  // Emerald: sem TilemapFiveMovesDisplay a faixa do 5º item (tiles 10-29, linhas 11-13) é a mesma da página de golpes
+  for (const [list, detail] of [["moves", "move-detail"], ["contest-moves", "contest-detail"]] as const) {
+    const plain = await composeSummaryScreen({ versionGroup: "emerald", page: list, mon: bulbasaur });
+    const open = await composeSummaryScreen({ versionGroup: "emerald", page: detail, moveCursor: 0, mon: bulbasaur });
+    assert.equal(region(open, 84, 88, 156, 24), region(plain, 84, 88, 156, 24), detail);
+  }
+});
+
 test("manifesto noFlip: Unown fica sem espelhar, Bulbasaur espelha, e a lista é a mesma nos dois jogos", async () => {
   const assets = await loadDefaultSummaryAssets();
   assert.ok(assets.manifest.noFlip.emerald.includes(201));

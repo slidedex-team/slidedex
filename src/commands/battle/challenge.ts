@@ -41,6 +41,9 @@ async function blocker(container: Container, prefix: string, from: { userId: str
   return undefined;
 }
 
+/** O que impede o desafio (o mesmo do .desafiar), para quem quer avisar antes de abrir a sala. */
+export { blocker as challengeBlocker };
+
 async function sendError(source: Source, message: string): Promise<void> {
   if ("author" in source) {
     await source.reply(errorNotice(message));

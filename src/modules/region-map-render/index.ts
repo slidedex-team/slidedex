@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { loadDefaultBattleAssets } from "../battle-render/scene.js";
-import { drawText, encodeText, measureText } from "../battle-render/font.js";
+import { drawText, encodeText } from "../battle-render/font.js";
 import { blit, createImage, cropImage, encodePng, fillRect, type Rgb, type RgbaImage } from "../battle-render/image.js";
 import { paths } from "../../shared/paths.js";
 
@@ -334,7 +334,6 @@ export interface RegionMapScreen {
   flags: readonly string[];
   /** O botão de trocar de mapa (MAPPERM_HAS_SWITCH_BUTTON: Town Map com FLAG_SYS_SEVII_MAP_123). */
   switchButton: boolean;
-  labels: { move: string; ok: string; switchMap: string };
 }
 
 interface TopBarColors {
@@ -342,14 +341,6 @@ interface TopBarColors {
 }
 let colors: TopBarColors | undefined;
 const palette = () => (colors ??= JSON.parse(readFileSync(paths.resolve(DIR + "colors.json"), "utf8")) as TopBarColors);
-
-/** O texto da direita da barra de cima: {A}TROCAR no botão de trocar, {A}OK numa cidade visitada no Fly. */
-export function topBarRight(screen: Pick<RegionMapScreen, "mode" | "region" | "cursor" | "flags" | "switchButton" | "labels">): string {
-  const { x, y } = screen.cursor;
-  if (screen.mode === "fly") return mapsecType(mapsecUnderCursor(screen.region, x, y, screen), screen, true) === "visited" ? screen.labels.ok : "";
-  if (screen.switchButton && x === SWITCH_BUTTON.x && y === SWITCH_BUTTON.y) return screen.labels.switchMap;
-  return "";
-}
 
 export async function composeRegionMap(screen: RegionMapScreen): Promise<RgbaImage> {
   const battle = await loadDefaultBattleAssets();
@@ -402,25 +393,8 @@ export async function composeRegionMap(screen: RegionMapScreen): Promise<RgbaIma
     print(mapsecName(dungeon), 24 + 12, 32 + 2, "normal", { fg: topBar[visited ? 7 : 10]!, shadow: topBar[2]!, bg: null });
   }
 
-  // a barra de cima: WIN_TOPBAR_LEFT (18,0) e WIN_TOPBAR_RIGHT (24,0), 5x2 tiles, FONT_SMALL branca com fundo da cor 15
-  const barColors = { fg: topBar[1]!, shadow: topBar[2]!, bg: topBar[15]! };
-  const keys: Record<string, RgbaImage> = { A: await image("keypad-a.png"), DPAD: await image("keypad-dpad.png") };
-  const bar = (text: string, left: number) => {
-    let px = left;
-    for (const part of text.split(/(\{(?:A|DPAD)\})/).filter(Boolean)) {
-      const key = /^\{(\w+)\}$/.exec(part)?.[1];
-      if (key && keys[key]) {
-        fillRect(target, px, 0, keys[key].width, 16, topBar[15]!);
-        blit(target, keys[key], px, 0);
-        px += keys[key].width;
-      } else {
-        print(part, px, 0, "small", barColors);
-        px += measureText(encodeText(part, fonts.charmap), fonts.faces, "small");
-      }
-    }
-  };
-  bar(screen.labels.move, 18 * 8);
-  bar(topBarRight(screen), 24 * 8);
+  // a barra de cima fica só na cor dela: WIN_TOPBAR_LEFT ({DPAD}MOVE) e WIN_TOPBAR_RIGHT ({A}OK, {A}SWITCH) são dicas
+  // dos botões do GBA, e no Discord o lugar e o mapa se escolhem nos selects da mensagem
   return target;
 }
 

@@ -397,6 +397,8 @@ export async function openTradeInvite(
   prefix: string,
   from: { userId: string; name: string },
   to: { userId: string; name: string; bot?: boolean },
+  /** Trade Center do Cable Club: os dois já sentaram à mesa, então a troca abre direto (Task_StartWiredTrade), sem convite. */
+  options: { seated?: boolean } = {},
 ): Promise<{ error: string } | { payload: V2Payload }> {
   prune(container);
   if (to.bot || to.userId === from.userId) return { error: "Escolha outro treinador para trocar." };
@@ -420,6 +422,11 @@ export async function openTradeInvite(
   };
   const problem = await blocker(container, session);
   if (problem) return { error: problem };
+  if (options.seated) {
+    session.accepted = true;
+    saveTrade(container, session);
+    return { payload: await boardCard(container, session) };
+  }
   saveTrade(container, session);
   return { payload: inviteCard(session) };
 }

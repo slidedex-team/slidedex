@@ -54,8 +54,6 @@ test("TAMANHO: escala e deslocamento de gPokedexEntries e a silhueta reduzida pe
 });
 
 const areaScreen = (extra: Partial<DexAreaScreen> = {}): DexAreaScreen => ({
-  controls: "{B}VOLTAR",
-  cry: "{START}GRITO",
   labels: { size: "TAMANHO", area: "ÁREA", unknown: "ÁREA DESCONHECIDA" },
   mon: { dex: 16, name: "PIDGEY", caught: true, types: ["normal", "flying"] },
   trainerPic: "assets/battle/firered-leafgreen/trainers/front/red.png",
@@ -76,6 +74,9 @@ test("página ÁREA: 240x160, marcadores no mapa ou a elipse do ÁREA DESCONHECI
   // a elipse em (136 + 4, 64 + 28) só aparece sem área
   const ellipse = ((64 + 36) * 240 + 136 + 8) * 4;
   assert.notDeepEqual([...marked.data.subarray(ellipse, ellipse + 3)], [...unknown.data.subarray(ellipse, ellipse + 3)]);
+  // sem o {START}GRITO nem o {B}VOLTAR: a barra de baixo fica toda na cor dela (os botões Grito e Ficha da mensagem)
+  const bar = [...unknown.data.subarray(144 * 240 * 4, 144 * 240 * 4 + 3)];
+  for (let y = 144; y < 160; y++) for (let x = 0; x < 240; x++) assert.deepEqual([...unknown.data.subarray((y * 240 + x) * 4, (y * 240 + x) * 4 + 3)], bar, "dica desenhada em " + x + "," + y);
 });
 
 test("grito: um .wav do decomp para cada um dos 386, só de quem já foi visto", async () => {

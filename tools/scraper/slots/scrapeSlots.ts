@@ -10,7 +10,7 @@ import { DecompSource } from "../decomp/source.js";
  * Slot machine do Game Corner (src/slot_machine.c, versão FireRed): o gabinete no BG2 (bg.png + bg.bin com sBg_Pal), as
  * linhas acesas (sBgPal_MatchLines na paleta 5), as luzes de prêmio (sBgPal_PayoutLight na paleta 1), os botões
  * apertados (button_pressed nos tiles 0xC0), a tabela de combinações do BG1 e os sprites: símbolos dos rolos,
- * Clefairy, dígitos e os ícones de botão (keypad_icons na paleta da janela 2, a barra de cima).
+ * Clefairy e dígitos. Os ícones de botão da barra de cima (keypad_icons) ficam de fora: no Discord os comandos são botões.
  */
 const DIR = "graphics/slot_machine";
 const OUT = path.join(paths.assets, "slot-machine");
@@ -26,9 +26,6 @@ export const SLOT_LINE_TILES: readonly (readonly number[])[] = [
 
 /** sReelIconPaletteTags (FireRed): 7, Rocket e cereja na 2; Pikachu e Psyduck na 0; Magnemite na 4; Shellder na 3. */
 const ICON_PALETTES = [2, 2, 0, 0, 2, 4, 3];
-
-/** sKeypadIcons: tile inicial e largura (todos com 12 de altura). */
-const KEYPAD = { a: [0x0, 8], b: [0x1, 8], down: [0xd, 8], leftright: [0x21, 8] } as const;
 
 function withPalette(tilemap: Uint8Array, entries: readonly number[], palette: number): Uint8Array {
   const copy = new Uint8Array(tilemap);
@@ -97,10 +94,6 @@ export async function scrapeSlotMachineAssets(): Promise<number> {
   for (let i = 0; i < clefairy.height / 32; i++) await write(`clefairy-${i}.png`, renderSprite(clefairy, clefairy.palette, { x: 0, y: i * 32, width: 32, height: 32 }));
   const digits = await png(`${DIR}/digits.png`);
   for (let i = 0; i < 10; i++) await write(`digit-${i}.png`, renderSprite(digits, digits.palette, { x: 0, y: i * 16, width: 8, height: 16 }));
-
-  const keypad = await png("graphics/fonts/keypad_icons.png");
-  const [window2] = await pal("graphics/text_window/stdpal_2.pal");
-  for (const [name, [tile, width]] of Object.entries(KEYPAD)) await write(`key-${name}.png`, renderSprite(keypad, window2, { x: (tile % 16) * 8, y: Math.floor(tile / 16) * 8, width, height: 12 }));
 
   console.log(`Slot machine: ${written} imagens -> assets/slot-machine`);
   return written;

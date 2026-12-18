@@ -18,8 +18,6 @@ const SUMMARY = "assets/summary/firered-leafgreen/";
 export const DEX_ROWS = 9;
 const ROW = 14;
 
-export type DexKey = "a" | "b" | "start" | "updown" | "leftright";
-
 export interface DexMenuItem {
   label: string;
   header?: boolean;
@@ -60,7 +58,6 @@ export type DexScreen =
   | {
       mode: "menu";
       title: string;
-      controls: string;
       items: DexMenuItem[];
       cursor: number;
       seen: number;
@@ -69,9 +66,9 @@ export type DexScreen =
       national?: { seen: number; owned: number };
       labels: { seen: string; owned: string; kanto?: string; national?: string };
     }
-  | { mode: "list"; title: string; controls: string; rows: DexListRow[]; cursor: number }
-  | { mode: "habitat"; title: string; pageLabel: string; controls: string; mons: DexHabitatMon[]; cursor: number; previous: boolean; next: boolean }
-  | { mode: "entry"; controls: string; mon: DexEntryMon; labels: { height: string; weight: string }; /** gText_Cry ({START}CRY) no canto esquerdo da barra. */ cry?: string };
+  | { mode: "list"; title: string; rows: DexListRow[]; cursor: number }
+  | { mode: "habitat"; title: string; pageLabel: string; mons: DexHabitatMon[]; cursor: number; previous: boolean; next: boolean }
+  | { mode: "entry"; mon: DexEntryMon; labels: { height: string; weight: string } };
 
 interface Colors {
   window: Rgb[];
@@ -142,13 +139,11 @@ export async function composeDexScreen(screen: DexScreen): Promise<RgbaImage> {
   blit(target, await image(DIR + (screen.mode === "entry" ? "page-bg.png" : "list-bg.png")), 0, 0);
   if (screen.mode === "habitat") fillRect(target, 0, 0, 240, 160, window[3]!);
 
-  // janelas 0 e 1 (paleta 15, cor 15): título e os controles (DexScreen_PrintControlInfo: alinhado em 236, cor 4)
+  // janelas 0 e 1 (paleta 15, cor 15): o título em cima; a de baixo fica só na cor dela, sem os controles do GBA
+  // (DexScreen_PrintControlInfo e o {START}CRY): no Discord cada ação é um botão da mensagem
   fillRect(target, 0, 0, 240, 16, bar[15]!);
   fillRect(target, 0, 144, 240, 16, bar[15]!);
   const barText = { fg: bar[1]!, shadow: bar[2]!, bg: null };
-  await drawControls(target, screen.controls, fonts, barText, image);
-  // DexScreen_DrawMonDexPage: {START}CRY em (8, 2) da janela de baixo
-  if (screen.mode === "entry" && screen.cry) await drawControls(target, screen.cry, fonts, barText, image, { right: 8 + controlsWidth(screen.cry, fonts, (await image(DIR + "keypad-start.png")).width), y: 144 + 2 });
   if (screen.mode === "habitat") {
     print(screen.title, 8, 2, "normal", barText);
     print(screen.pageLabel, 232 - width(screen.pageLabel), 2, "normal", barText);
@@ -287,30 +282,6 @@ async function drawOutline(target: RgbaImage, tiles: RgbaImage, x: number, y: nu
   blit(target, tile(1), x + width - 8, y);
   blit(target, tile(6), x, y + height - 8);
   blit(target, tile(7), x + width - 8, y + height - 8);
-}
-
-/** A largura de um texto de controle que só tem o {START} (24 px) de ícone. */
-export function controlsWidth(controls: string, fonts: Awaited<ReturnType<Awaited<ReturnType<typeof loadDefaultBattleAssets>>["fontSet"]>>, startWidth: number): number {
-  return startWidth + measureText(encodeText(controls.replace("{START}", ""), fonts.charmap), fonts.faces, "small");
-}
-
-/** Os controles com os botões do keypad_icons ({A}, {B}, {START}, {UPDOWN}, {LEFTRIGHT}), alinhados à direita (236 na Pokédex). */
-export async function drawControls(target: RgbaImage, controls: string, fonts: Awaited<ReturnType<Awaited<ReturnType<typeof loadDefaultBattleAssets>>["fontSet"]>>, textColors: { fg: Rgb; shadow: Rgb; bg: null }, image: (file: string) => Promise<RgbaImage>, at = { right: 236, y: 144 + 2 }): Promise<void> {
-  const parts = controls.split(/(\{(?:A|B|START|UPDOWN|LEFTRIGHT)\})/).filter(Boolean);
-  const pieces: ({ text: string; width: number } | { icon: RgbaImage; width: number })[] = [];
-  for (const part of parts) {
-    const key = /^\{(\w+)\}$/.exec(part)?.[1];
-    if (key) {
-      const icon = await image(DIR + "keypad-" + key.toLowerCase() + ".png");
-      pieces.push({ icon, width: icon.width });
-    } else pieces.push({ text: part, width: measureText(encodeText(part, fonts.charmap), fonts.faces, "small") });
-  }
-  let x = at.right - pieces.reduce((sum, piece) => sum + piece.width, 0);
-  for (const piece of pieces) {
-    if ("icon" in piece) blit(target, piece.icon, x, at.y);
-    else drawText(target, encodeText(piece.text, fonts.charmap), { fonts: fonts.faces, font: "small", x, y: at.y, colors: textColors });
-    x += piece.width;
-  }
 }
 
 export async function renderDexScreen(screen: DexScreen, scale = 3): Promise<Buffer> {

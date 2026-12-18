@@ -4,8 +4,9 @@ import type { SummaryVersionGroup } from "./assets.js";
 // do fundo (no FRLG "NAME", "TYPE", "OT", "ATTACK"…, no Emerald "PROFILE", "ABILITY", "RIBBON", "STATS", "MOVES"…) e
 // os ícones de tipo e de concurso são apagados e escritos de novo em português em ptLabels.ts.
 // Naturezas, golpes, itens e lugares chegam prontos na entrada. ã/õ perdem o til na fonte do jogo (CHAR_FALLBACKS).
-// Marcação extra além da de battle-render/font.ts: {PP} e {ID} (glifos F9 06 / F9 07) e, nos controles do FRLG,
-// os ícones do teclado {A_BUTTON}, {DPAD_LEFT}, {DPAD_RIGHT}, {DPAD_UPDOWN} e {DPAD_LEFTRIGHT}.
+// Marcação extra além da de battle-render/font.ts: {PP} e {ID} (glifos F9 06 / F9 07). Os controles do GBA
+// (gText_PokeSum_Controls_*, as janelas do botão A do Emerald e o CANCEL da lista de golpes) não entram: no Discord são
+// os botões da mensagem.
 
 export type SummaryMemoOrigin = "met" | "hatched" | "trade" | "fateful";
 
@@ -31,11 +32,6 @@ export interface SummaryText {
   pageSkills: string;
   pageMoves: string;
   pageContestMoves: string;
-  /** FRLG: gText_PokeSum_Controls_* (FONT_SMALL, alinhados à direita em 0x54). */
-  controlsPageCancel: string;
-  controlsPage: string;
-  controlsPageDetail: string;
-  controlsPickSwitch: string;
   /** gText_PokeSum_ExpPoints / gText_ExpPoints e gText_PokeSum_NextLv / gText_NextLv. */
   expPoints: string;
   nextLv: string;
@@ -44,12 +40,6 @@ export interface SummaryText {
   noRibbons: string;
   /** gText_RibbonsVar1 ("RIBBONS: {STR_VAR_1}"). */
   ribbons: (count: string) => string;
-  /** gFameCheckerText_Cancel (FRLG) / gText_Cancel (Emerald): 5º item da lista de golpes. */
-  cancel: string;
-  /** Emerald: gText_Cancel2, gText_Info e gText_Switch (janelas do botão A no canto). */
-  promptCancel: string;
-  promptInfo: string;
-  promptSwitch: string;
   /** Emerald: gText_TypeSlash, gText_OTSlash. */
   typeSlash: string;
   otSlash: string;
@@ -78,19 +68,11 @@ const COMMON = {
   pageSkills: "ATRIBUTOS",
   pageMoves: "GOLPES",
   pageContestMoves: "GOLPES CONTEST",
-  controlsPageCancel: "{DPAD_RIGHT}PÁG. {A_BUTTON}SAIR",
-  controlsPage: "{DPAD_LEFTRIGHT}PÁG.",
-  controlsPageDetail: "{DPAD_LEFT}PÁG. {A_BUTTON}VER",
-  controlsPickSwitch: "{DPAD_UPDOWN}ESCOLHER {A_BUTTON}TROCAR",
   expPoints: "PONTOS EXP.",
   nextLv: "PRÓX. NV.",
   noItem: "NENHUM",
   noRibbons: "NENHUMA",
   ribbons: (count: string) => "FITAS: " + count,
-  cancel: "CANCELAR",
-  promptCancel: "SAIR",
-  promptInfo: "VER",
-  promptSwitch: "TROCAR",
   typeSlash: "TIPO/",
   otSlash: "TO/",
   hp: "PS",

@@ -37,6 +37,13 @@ export class CampaignRepository {
     });
   }
 
+  /** O cabo do Cable Club: quem está na atendente esperando este jogador (TryTradeLinkup / TryBattleLinkup, cableClub.ts). */
+  async linkInvites(userId: string): Promise<CampaignRow[]> {
+    return this.db.query.campaigns.findMany({
+      where: sql`json_extract(${campaigns.state}, '$.script.pause.kind') = 'link' AND EXISTS (SELECT 1 FROM json_each(json_extract(${campaigns.state}, '$.script.pause.waiting')) WHERE json_each.value = ${userId})`,
+    });
+  }
+
   /** Marca no save que o tempo de jogo já passou pela estimativa (só esse campo, sem mexer no resto do estado). */
   async markPlayClock(userId: string): Promise<void> {
     await this.db.update(campaigns).set({ state: sql`json_set(${campaigns.state}, '$.playClock', json('true'))` }).where(eq(campaigns.userId, userId));

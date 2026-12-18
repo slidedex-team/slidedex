@@ -246,8 +246,7 @@ function movesPage(e: EmeraldContext): void {
   }
   if (!detail) return;
 
-  // PrintNewMoveDetailsOrCancelText (sem golpe novo) e PrintMoveDetails do golpe sob o cursor.
-  text(e, "moveNames", labels.cancel, 0, 65, 1);
+  // PrintMoveDetails do golpe sob o cursor; o CANCEL de PrintNewMoveDetailsOrCancelText fica de fora (é o botão Voltar).
   const move = cursor < 4 ? moves[cursor] : null;
   if (contest) {
     text(e, "appealJam", labels.appeal, 0, 1, 1);
@@ -316,14 +315,7 @@ async function buildBgs(e: EmeraldContext): Promise<Bg[]> {
     if (detail) {
       const effect = readTilemap(await ctx.assets.binary(contest ? set.tilemaps.effectContest : set.tilemaps.effectBattle));
       copyToMap(bg1, effect, 10, 0, 13, 10, 7);
-      // TilemapFiveMovesDisplay: faixa do 5º item (CANCEL) em 0x56A, paleta 3 (batalha) ou 1 (concurso).
-      const cancel = readTilemap(await ctx.assets.binary(set.tilemaps.effectCancel));
-      const palette = (contest ? 1 : 3) << 12;
-      for (let i = 0; i < 20; i++) {
-        bg1[0x16a + i] = (cancel[i]! + palette) & 0xffff;
-        bg1[0x16a + i + 0x20] = (cancel[i]! + palette) & 0xffff;
-        bg1[0x16a + i + 0x40] = (cancel[i + 20]! + palette) & 0xffff;
-      }
+      // sem TilemapFiveMovesDisplay: a faixa do 5º item (CANCEL) não aparece, a lista fica como na página de golpes
       const move = cursor < 4 ? moveSlots(e)[cursor] : null;
       if (contest && move) {
         // DrawContestMoveHearts: appeal / 10 corações cheios a partir de 0x1E6, jam a partir de 0x226 (0xFF = nenhum).
@@ -400,7 +392,7 @@ export async function composeEmerald(ctx: SummaryContext): Promise<RgbaImage> {
     page,
     detail: page === "move-detail" || page === "contest-detail",
     contest: page === "contest-moves" || page === "contest-detail",
-    cursor: clampInt(ctx.input.moveCursor ?? 0, 0, 4),
+    cursor: clampInt(ctx.input.moveCursor ?? 0, 0, 3),
     // LoadCompressedPalette(gSummaryScreen_Pal, 0, 8 bancos) + gPPTextPalette no banco 8.
     palettes: set.bgPalettes,
     windows: [],

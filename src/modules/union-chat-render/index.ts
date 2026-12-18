@@ -1,5 +1,5 @@
 import { drawText, encodeText, measureText } from "../battle-render/font.js";
-import { blit, cloneImage, createImage, cropImage, encodePng, fillRect, setPixel, type Rgb, type RgbaImage } from "../battle-render/image.js";
+import { blit, cloneImage, createImage, cropImage, encodePng, fillRect, type Rgb, type RgbaImage } from "../battle-render/image.js";
 import { createRenderContext, loadDefaultBattleAssets } from "../battle-render/scene.js";
 import { encodeGif } from "../battle-anim/gif.js";
 import { image } from "../campaign/render.js";
@@ -56,64 +56,13 @@ export interface UnionChatScreen {
   entry?: string;
 }
 
-/**
- * A faixa de cima do bg.png traz as dicas dos botões em inglês (A OK, B BACK, SELECT SWITCH, START SEND), escritas
- * numa fonte de 4 x 6 pixels nos próprios tiles. As letras que faltam nos rótulos originais (V, L, R) seguem o mesmo
- * desenho; os ícones dos botões são recortados da própria imagem.
- */
-const MINI_FONT: Record<string, string[]> = {
-  A: [".##.", "#..#", "#..#", "####", "#..#", "#..#"],
-  B: ["###.", "#..#", "###.", "#..#", "#..#", "###."],
-  C: [".##.", "#..#", "#...", "#...", "#..#", ".##."],
-  D: ["###.", "#..#", "#..#", "#..#", "#..#", "###."],
-  E: ["####", "#...", "###.", "#...", "#...", "####"],
-  I: ["###", ".#.", ".#.", ".#.", ".#.", "###"],
-  K: ["#..#", "#.#.", "##..", "#.#.", "#..#", "#..#"],
-  L: ["#...", "#...", "#...", "#...", "#...", "####"],
-  N: ["#..#", "##.#", "#.##", "#..#", "#..#", "#..#"],
-  O: [".##.", "#..#", "#..#", "#..#", "#..#", ".##."],
-  R: ["###.", "#..#", "###.", "#.#.", "#..#", "#..#"],
-  T: ["#####", "..#..", "..#..", "..#..", "..#..", "..#.."],
-  V: ["#...#", "#...#", "#...#", ".#.#.", ".#.#.", "..#.."],
-};
-const HEADER_BLUE: Rgb = [41, 131, 222];
-const HEADER_LINE: Rgb = [115, 115, 115];
-const HEADER_BOX: Rgb = [65, 65, 65];
-const WHITE: Rgb = [255, 255, 255];
-/** Os ícones na faixa de cima (x inicial e final no bg.png) e o rótulo traduzido de cada um. */
-export const CHAT_HINTS: { icon: [number, number]; label: string }[] = [
-  { icon: [56, 62], label: "OK" },
-  { icon: [86, 92], label: "VOLTAR" },
-  { icon: [126, 147], label: "TROCAR" },
-  { icon: [192, 213], label: "ENVIAR" },
-];
+/** A faixa de cima do bg.png, sem as dicas dos botões (A OK, B BACK, SELECT SWITCH, START SEND): só o azul dela. */
+export const CHAT_HEADER = { height: 8, color: [41, 131, 222] as Rgb };
 
-function miniWidth(label: string): number {
-  return [...label].reduce((sum, char) => sum + (MINI_FONT[char]?.[0]!.length ?? 3), 0) + Math.max(0, label.length - 1);
-}
-
-/** As dicas em pt-BR, alinhadas à direita até onde terminava a de START (x 236), como no original. */
-function relabelHints(bg: RgbaImage): RgbaImage {
+/** As dicas viram os botões da mensagem (Escrever, Sair e as frases prontas): a faixa fica no azul do canto esquerdo. */
+function clearHints(bg: RgbaImage): RgbaImage {
   const out = cloneImage(bg);
-  const icons = CHAT_HINTS.map((hint) => cropImage(bg, hint.icon[0], 0, hint.icon[1] - hint.icon[0] + 1, 8));
-  fillRect(out, 0, 0, 240, 7, HEADER_BLUE);
-  fillRect(out, 0, 7, 240, 1, HEADER_LINE);
-  const groups = CHAT_HINTS.map((hint, index) => ({ icon: icons[index]!, label: hint.label, width: icons[index]!.width + 1 + miniWidth(hint.label) + 2 }));
-  const gap = 6;
-  let x = 237 - groups.reduce((sum, group) => sum + group.width, 0) - gap * (groups.length - 1);
-  for (const group of groups) {
-    blit(out, group.icon, x, 0);
-    x += group.icon.width + 1;
-    const boxWidth = miniWidth(group.label) + 2;
-    fillRect(out, x, 0, boxWidth, 8, HEADER_BOX);
-    let cx = x + 1;
-    for (const char of group.label) {
-      const glyph = MINI_FONT[char];
-      if (glyph) glyph.forEach((row, gy) => [...row].forEach((pixel, gx) => pixel === "#" && setPixel(out, cx + gx, 1 + gy, WHITE)));
-      cx += (glyph?.[0]!.length ?? 3) + 1;
-    }
-    x += boxWidth + gap;
-  }
+  fillRect(out, 0, 0, 240, CHAT_HEADER.height, CHAT_HEADER.color);
   return out;
 }
 
@@ -131,7 +80,7 @@ export async function composeUnionChat(screen: UnionChatScreen): Promise<RgbaIma
     drawText(target, encodeText(line.text, fonts.charmap), { fonts: fonts.faces, font: "normal", x: MESSAGES.x, y: MESSAGES.y + row * MESSAGES.line, colors: { ...colors, bg: null }, clip });
   });
   // BG2: o fundo listrado, as molduras e a faixa das dicas
-  header ??= image(DIR + "chat-bg.png").then(relabelHints);
+  header ??= image(DIR + "chat-bg.png").then(clearHints);
   header.catch(() => (header = undefined));
   blit(target, await header, 0, 0);
   // BG1: o painel do teclado fica fora da WIN0 (64..240 x 0..144), que só mostra BG0, BG2 e BG3
@@ -146,10 +95,10 @@ export async function composeUnionChat(screen: UnionChatScreen): Promise<RgbaIma
   });
   const entry = [...(screen.entry ?? "")].slice(0, 15);
   entry.forEach((char, index) => drawText(target, encodeText(char, fonts.charmap), { fonts: fonts.faces, font: "normal", x: ENTRY.x + index * 8, y: ENTRY.y, colors: { fg: ENTRY.fg, shadow: ENTRY.shadow, bg: null } }));
-  // os sprites (union_room_chat_objects.c): o cursor do teclado no A (sAnim_CursorSmallOpen em 10,24), o botão R
-  // (8,152), a seta da linha (64,152) e o cursor do texto (76 + 8 por letra, some com as 15)
+  // os sprites (union_room_chat_objects.c): o cursor do teclado no A (sAnim_CursorSmallOpen em 10,24), a seta da linha
+  // (64,152) e o cursor do texto (76 + 8 por letra, some com as 15); sem o botão R (8,152, CreatePageSwitchUISprites):
+  // no Discord a mensagem se digita no botão Escrever
   blit(target, cropImage(await image(DIR + "chat-selector-cursor.png"), 0, 0, 64, 32), 10 - 32, 24 - 16);
-  blit(target, await image(DIR + "chat-r-button.png"), 8 - 8, 152 - 8);
   blit(target, await image(DIR + "chat-character-select-cursor.png"), 64 - 4, 152 - 8);
   if (entry.length < 15) blit(target, await image(DIR + "chat-text-entry-cursor.png"), 76 + entry.length * 8 - 4, 152 - 8);
   return target;

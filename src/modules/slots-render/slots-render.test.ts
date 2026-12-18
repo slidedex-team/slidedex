@@ -4,7 +4,7 @@ import path from "node:path";
 import { test } from "node:test";
 import sharp from "sharp";
 import { paths } from "../../shared/paths.js";
-import { composeSlotFrames, renderSlotScreen, slotFrames } from "./index.js";
+import { composeSlotFrames, renderSlotScreen, SLOT_BAR, slotFrames } from "./index.js";
 
 const hasAssets = existsSync(path.join(paths.assets, "slot-machine", "cabinet.png"));
 
@@ -29,4 +29,18 @@ test("slot machine: os rolos parados não mudam entre os quadros e os que giram 
   };
   assert.equal(column(0, 68), column(5, 68), "1º rolo parado");
   assert.notEqual(column(0, 108), column(5, 108), "2º rolo girando");
+});
+
+test("slot machine: a barra de cima fica só na cor dela, sem os comandos do GBA (◀▶ COMBOS, ▼ APOSTAR, A PARAR, B SAIR)", { skip: !hasAssets }, async () => {
+  for (const screen of [{ phase: "bet" as const }, { phase: "bet" as const, help: true }, { phase: "lose" as const }]) {
+    const [frame] = await composeSlotFrames({ reels: [0, 5, 10], stopped: 0, bet: 3, coins: 120, payout: 0, ...screen });
+    const off: string[] = [];
+    for (let y = 0; y < SLOT_BAR.height; y++)
+      for (let x = 0; x < 240; x++) {
+        const i = (y * 240 + x) * 4;
+        const pixel = [frame!.data[i], frame!.data[i + 1], frame!.data[i + 2]];
+        if (pixel.some((value, c) => value !== SLOT_BAR.color[c])) off.push(x + "," + y);
+      }
+    assert.deepEqual(off.slice(0, 5), [], JSON.stringify(screen));
+  }
 });

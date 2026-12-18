@@ -1,5 +1,5 @@
 /**
- * "Como o bot funciona": o que o SlideDex faz diferente do Game Boy (os botões no lugar do direcional, o menu, os comandos).
+ * "Como o bot funciona": o que o SlideDex faz diferente do Game Boy (as setas, os menus e os comandos do Discord).
  * Não é texto do jogo: entra só como um tópico a mais da AJUDA, escrito para o Discord. {P} é o prefixo dos comandos.
  */
 export type BotHelpGroup = "field" | "battle" | "menu";
@@ -17,19 +17,19 @@ export const BOT_HELP: BotHelpItem[] = [
   {
     id: "arrows",
     title: "As setas e o Procurar",
-    body: "As setas andam meia tela para o lado escolhido, no lugar do direcional.\nProcurar anda pelo mato (ou pela água, surfando) por até 30 segundos atrás de Pokémon selvagens.",
+    body: "As setas andam meia tela para o lado escolhido.\nProcurar anda pelo mato (ou pela água, surfando) por até 30 segundos atrás de Pokémon selvagens.",
     groups: ["field"],
   },
   {
     id: "go",
     title: "Para onde ir? O que fazer?",
-    body: "O menu embaixo do mapa lista o que dá para alcançar: portas, saídas, pessoas, placas e itens. Escolha um e você vai a pé até lá e interage, como apertar o botão A.",
+    body: "O menu embaixo do mapa lista o que dá para alcançar: portas, saídas, pessoas, placas e itens. Escolha um e você vai a pé até lá e conversa, examina ou entra.",
     groups: ["field"],
   },
   {
     id: "menu",
     title: "O Menu do mapa",
-    body: "O Menu embaixo do mapa é o START do jogo: Viajar, os golpes de campo da equipe (Cut, Surf, Fly…), os itens registrados, as Opções e esta Ajuda.",
+    body: "O Menu embaixo do mapa traz Viajar, os golpes de campo da equipe (Cut, Surf, Fly…), os itens registrados, as Opções e esta Ajuda.",
     groups: ["field"],
   },
   {

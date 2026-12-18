@@ -14,7 +14,7 @@ import { TrainerService } from "../trainers/TrainerService.js";
 import { dexCategory, formatHeight, formatWeight, habitatPages, hasPokedex, kantoCount, nationalCount, orderedRows, pokedexFlags } from "./dex.js";
 import { Translations } from "../i18n/Translations.js";
 import { SpriteRepository } from "../sprites/SpriteRepository.js";
-import { decodeView, dexMenu, encodeView, menuStep, pokedexCard, type DexView } from "./present.js";
+import { DEX_TEXT, decodeView, dexMenu, encodeView, menuStep, pokedexCard, type DexView } from "./present.js";
 
 const data = await GameData.load();
 const species = (dex: number) => data.species(dex);
@@ -94,12 +94,27 @@ test("índice: o cursor pula cabeçalhos e a tela volta igual pelo customId", ()
 test("tela da Pokédex: 240x160 com a página da espécie", async () => {
   const image = await composeDexScreen({
     mode: "entry",
-    controls: "{UPDOWN}ANTERIOR/PRÓXIMO {B}VOLTAR",
     labels: { height: "ALT.", weight: "PESO" },
     mon: { dex: 25, name: "PIKACHU", caught: true, category: "POKéMON RATO", height: "0,4 m", weight: "6,0 kg", flavor: "Tem pequenas bolsas elétricas nas duas bochechas." },
   });
   assert.equal(image.width, 240);
   assert.equal(image.height, 160);
+});
+
+test("Pokédex sem as dicas do GBA: a barra de baixo fica só na cor dela em todas as telas", async () => {
+  assert.doesNotMatch(JSON.stringify(DEX_TEXT), /\{(A|B|START|SELECT|UPDOWN|LEFTRIGHT|DPAD)\}/);
+  const mon = { dex: 25, name: "PIKACHU", caught: true };
+  const screens = await Promise.all([
+    composeDexScreen({ mode: "menu", title: DEX_TEXT.title, items: dexMenu({ seen: new Set([25]), caught: new Set([25]), national: false }), cursor: 1, seen: 1, owned: 1, labels: { seen: DEX_TEXT.seen, owned: DEX_TEXT.owned } }),
+    composeDexScreen({ mode: "list", title: DEX_TEXT.list, cursor: 0, rows: [{ dex: 25, name: "PIKACHU", caught: true, types: ["electric"] }] }),
+    composeDexScreen({ mode: "habitat", title: "POKéMON dos campos", pageLabel: DEX_TEXT.page(1, 2), cursor: 0, previous: false, next: true, mons: [mon] }),
+    composeDexScreen({ mode: "entry", labels: { height: DEX_TEXT.height, weight: DEX_TEXT.weight }, mon: { ...mon, category: "POKéMON RATO", height: "0,4 m", weight: "6,0 kg" } }),
+  ]);
+  for (const image of screens) {
+    // as dicas ficavam em y 146-158 (keypad_icons de 12 px); a seta de rolar da lista (200,141) passa um pouco da linha 144
+    const bar = [...image.data.subarray(150 * 240 * 4, 150 * 240 * 4 + 3)];
+    for (let y = 150; y < 160; y++) for (let x = 0; x < 240; x++) assert.deepEqual([...image.data.subarray((y * 240 + x) * 4, (y * 240 + x) * 4 + 3)], bar, "dica desenhada em " + x + "," + y);
+  }
 });
 
 test("cartão da Pokédex: nenhum customId repetido em nenhuma tela (o Discord recusa)", async () => {

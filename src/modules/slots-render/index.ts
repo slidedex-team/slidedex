@@ -1,6 +1,4 @@
 import { encodeGif } from "../battle-anim/gif.js";
-import { loadDefaultBattleAssets } from "../battle-render/scene.js";
-import { drawText, encodeText, measureText } from "../battle-render/font.js";
 import { blit, createImage, encodePng, fillRect, flipHorizontal, type Rgb, type RgbaImage } from "../battle-render/image.js";
 import { image } from "../campaign/render.js";
 import { lineActive, REEL_LENGTH, REELS } from "../campaign/slots.js";
@@ -8,7 +6,8 @@ import { lineActive, REEL_LENGTH, REELS } from "../campaign/slots.js";
 /**
  * A tela da slot machine (slot_machine.c): fundo branco, os 5 símbolos de cada rolo atrás do gabinete (BG2), escurecidos
  * em cima e embaixo e espremidos na horizontal linha a linha (HBlankCB_SlotMachine), as linhas da aposta acesas, os
- * botões apertados, CREDIT e PAYOUT, os dois Clefairy e a barra de comandos em cima.
+ * botões apertados, CREDIT e PAYOUT, os dois Clefairy e a barra de cima, vazia: os comandos do GBA
+ * (gString_SlotMachineControls: ◀▶ COMBOS, ▼ APOSTAR, A PARAR, B SAIR) são os botões da mensagem no Discord.
  */
 
 export type SlotPhase = "bet" | "spin" | "win" | "lose";
@@ -31,10 +30,8 @@ export interface SlotScreen {
 const DIR = "assets/slot-machine/";
 // SetBackdropColor(RGB(30, 30, 31))
 const BACKDROP: Rgb = [247, 247, 255];
-// sWindowTemplates[1]: a barra de cima, paleta da janela 2 (cor 15 de fundo, texto branco com sombra cinza-escuro)
-const BAR: Rgb = [0, 123, 197];
-const BAR_TEXT = { fg: [255, 255, 255] as Rgb, shadow: [98, 98, 98] as Rgb };
-export const SLOT_CONTROLS: readonly (string | { key: string })[] = [{ key: "leftright" }, "COMBOS ", { key: "down" }, "APOSTAR ", { key: "a" }, "PARAR ", { key: "b" }, "SAIR"];
+// sWindowTemplates[1]: a barra de cima, paleta da janela 2 (cor 15 de fundo)
+export const SLOT_BAR = { height: 16, color: [0, 123, 197] as Rgb } as const;
 
 /** sLineTiles_*: os tiles (32 por linha do tilemap) de cada linha da aposta. */
 const LINE_TILES: readonly (readonly number[])[] = [
@@ -114,7 +111,7 @@ export function slotFrames(screen: SlotScreen): number {
 
 async function assets() {
   const load = (name: string) => image(DIR + name + ".png");
-  const [cabinet, lit, match, lights, combos, button, icons, clefairy, digits, keys, battle] = await Promise.all([
+  const [cabinet, lit, match, lights, combos, button, icons, clefairy, digits] = await Promise.all([
     load("cabinet"),
     load("cabinet-lit"),
     Promise.all([0, 1, 2, 3, 4, 5, 6, 7, 8].map((k) => load("cabinet-match-" + k))),
@@ -124,10 +121,8 @@ async function assets() {
     Promise.all([0, 1, 2, 3, 4, 5, 6].map((k) => load("icon-" + k))),
     Promise.all([0, 1, 2, 3, 4, 5].map((k) => load("clefairy-" + k))),
     Promise.all([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => load("digit-" + k))),
-    Promise.all(["a", "b", "down", "leftright"].map(async (k) => [k, await load("key-" + k)] as const)),
-    loadDefaultBattleAssets(),
   ]);
-  return { cabinet, lit, match, lights, combos, button, icons, clefairy, flipped: clefairy.map(flipHorizontal), digits, keys: Object.fromEntries(keys), fonts: await battle.fontSet("firered-leafgreen") };
+  return { cabinet, lit, match, lights, combos, button, icons, clefairy, flipped: clefairy.map(flipHorizontal), digits };
 }
 
 type Assets = Awaited<ReturnType<typeof assets>>;
@@ -231,19 +226,8 @@ function composeFrame(screen: SlotScreen, a: Assets, frame: number): RgbaImage {
   overlay(target, a.clefairy[pose]!, objects, 1, 0, 120);
   overlay(target, a.flipped[pose]!, objects, 1, 208, 120);
   darkenLayer(target, objects);
-  // barra de cima (janela 1 no BG0): os comandos alinhados à direita, com os ícones dos botões
-  fillRect(target, 0, 0, 240, 16, BAR);
-  const width = SLOT_CONTROLS.reduce<number>((sum, part) => sum + (typeof part === "string" ? measureText(encodeText(part, a.fonts.charmap), a.fonts.faces, "small") : a.keys[part.key]!.width), 0);
-  let x = 240 - 4 - width;
-  for (const part of SLOT_CONTROLS) {
-    if (typeof part === "string") {
-      drawText(target, encodeText(part, a.fonts.charmap), { fonts: a.fonts.faces, font: "small", x, y: 1, colors: { bg: null, ...BAR_TEXT } });
-      x += measureText(encodeText(part, a.fonts.charmap), a.fonts.faces, "small");
-    } else {
-      blit(target, a.keys[part.key]!, x, 2);
-      x += a.keys[part.key]!.width;
-    }
-  }
+  // barra de cima (janela 1 no BG0) só com a cor dela, cobrindo as duas linhas vazias do gabinete
+  fillRect(target, 0, 0, 240, SLOT_BAR.height, SLOT_BAR.color);
   // tabela de combinações (BG1 inteiro na janela 0)
   if (screen.help) blit(target, a.combos, 0, 0);
   return target;

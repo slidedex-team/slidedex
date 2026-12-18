@@ -4,11 +4,10 @@ import { blit, createImage, cropImage, encodePng, fillRect, type Rgb, type RgbaI
 import { loadDefaultBattleAssets, wrapBattleText } from "../battle-render/scene.js";
 import { image, sprite } from "../campaign/render.js";
 import type { World } from "../campaign/world.js";
-import { drawControls } from "../pokedex-render/index.js";
 
 /**
  * O Fame Checker do FireRed (fame_checker.c): BG3 e BG2 com a lista em FCWINDOWID_LIST (8x10 tiles em 1,3: linhas de
- * 14 pixels, 5 à mostra), a ajuda em FCWINDOWID_UIHELP (24x2 em 6,0, fonte pequena alinhada em 188), os 6 ícones dos
+ * 14 pixels, 5 à mostra), os 6 ícones dos
  * fatos (CreateAllFlavorTextIcons: 114 + 47 * coluna, 47 + 27 * linha; o "?" em 31 + 27 * linha), o cursor dos ícones,
  * a caixa do lugar (FCWINDOWID_ICONDESC, 11x4 em 15,10) e a caixa de mensagem (DrawDialogueFrame em 2,15). No modo de
  * escolher (START), o aparelho do BG1 entra pela direita com o retrato em 148,66 e a Poké Ball girando em 226,66.
@@ -18,10 +17,8 @@ const DIR = "assets/fame-checker/";
 const LIST = { x: 8, y: 24, width: 64, height: 80 };
 const LIST_ROWS = 5;
 const ROW = 14;
-const HELP = { right: 48 + 188, y: 0 };
 const ICON_DESC = { x: 120, y: 80, width: 88, height: 32 };
-// GetTextWindowPalette(2) (graphics/text_window/stdpal_2.pal): 1 branco, 2 cinza-escuro, 3 cinza-claro, 6 e 7 verde
-const WHITE: Rgb = [255, 255, 255];
+// GetTextWindowPalette(2) (graphics/text_window/stdpal_2.pal): 2 cinza-escuro, 3 cinza-claro, 6 e 7 verde
 const DARK_GRAY: Rgb = [98, 98, 98];
 const LIGHT_GRAY: Rgb = [213, 213, 205];
 const GREEN: Rgb = [32, 156, 8];
@@ -52,12 +49,6 @@ export interface FameCheckerScreen {
 }
 
 const CANCEL = "Cancelar";
-
-function helpText(screen: FameCheckerScreen, hasFacts: boolean): string {
-  if (screen.mode === "reading") return "{A}LER {B}VOLTAR";
-  if (screen.mode === "pick" || !hasFacts) return "{START}VER {UPDOWN}MOVER {B}VOLTAR";
-  return "{START}VER {UPDOWN}MOVER {A}OK";
-}
 
 function flipVertical(source: RgbaImage): RgbaImage {
   const out = createImage(source.width, source.height);
@@ -101,7 +92,6 @@ export async function composeFameChecker(world: World, screen: FameCheckerScreen
   }
 
   const person = screen.persons[cursor];
-  const hasFacts = screen.icons.some(Boolean);
   if (screen.mode === "pick" && person) {
     const pic = await image(DIR + "persons/" + person.key + ".png");
     blit(target, person.silhouette ? silhouette(pic) : pic, 148 - 32, 66 - 32);
@@ -121,7 +111,7 @@ export async function composeFameChecker(world: World, screen: FameCheckerScreen
       }
     }
   }
-  await drawControls(target, helpText(screen, hasFacts), fonts, { fg: WHITE, shadow: DARK_GRAY, bg: null }, image, HELP);
+  // FCWINDOWID_UIHELP ({START}PICK {DPAD}SELECT {A}READ...) fica vazia: no Discord são os selects e botões da mensagem
   const message = screen.message ? wrapBattleText(screen.message, (line) => width(line, "normal") <= 26 * 8, 2) : "";
   await drawMessageWindow(target, assets, fonts, message);
   return target;

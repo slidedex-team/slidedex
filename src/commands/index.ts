@@ -27,7 +27,7 @@ import { helpButton } from "../modules/help/index.js";
 import { clockButton, registerGenderButton } from "../modules/registration/flow.js";
 import clock from "./trainer/clock.js";
 import trade, { tradeButton } from "./trade/trade.js";
-import { createHelpCommand, type CommandSection } from "./general/help.js";
+import { createHelpButton, createHelpCommand, type CommandSection } from "./general/help.js";
 import site from "./general/site.js";
 import admin from "./admin/admin.js";
 import evento, { eventButton } from "./admin/evento.js";
@@ -41,7 +41,7 @@ export function buildCommandSections(): CommandSection[] {
     { title: "Batalha", commands: [battle, challenge] },
     { title: "Mochila", commands: [bag, use] },
   ];
-  sections.push({ title: "Geral", commands: [site, createHelpCommand(() => sections)] });
+  sections.push({ title: "Geral", commands: [site, createHelpCommand(() => sections, () => [admin, evento])] });
   return sections;
 }
 
@@ -51,5 +51,5 @@ export function buildCommands(): Command[] {
 }
 
 export function buildButtons(): ButtonHandler[] {
-  return [registerGenderButton, clockButton, trainerCardButton, summaryButton, partyButton, partyActionButton, heldItemButton, pokedexButton, bagButton, bagCloseButton, bagGiveButton, bagPickSelect, bagItemSelect, bagUseButton, playButton, battleButton, battleItemSelect, bagSelectMenu, useButton, useCursorButton, useCancelButton, useSelectMenu, learnButton, evolveButton, evolutionReplayButton, tradeButton, teachyTvButton, fameCheckerButton, townMapButton, mailButton, rankingButton, multiBattleButton, challengeButton, minigameButton, unionChatButton, chatWildButton, achievementsButton, helpButton, eventButton, mysteryGiftButton];
+  return [registerGenderButton, clockButton, trainerCardButton, summaryButton, partyButton, partyActionButton, heldItemButton, pokedexButton, bagButton, bagCloseButton, bagGiveButton, bagPickSelect, bagItemSelect, bagUseButton, playButton, battleButton, battleItemSelect, bagSelectMenu, useButton, useCursorButton, useCancelButton, useSelectMenu, learnButton, evolveButton, evolutionReplayButton, tradeButton, teachyTvButton, fameCheckerButton, townMapButton, mailButton, rankingButton, multiBattleButton, challengeButton, minigameButton, unionChatButton, chatWildButton, achievementsButton, helpButton, eventButton, mysteryGiftButton, createHelpButton(buildCommandSections, () => [admin, evento])];
 }

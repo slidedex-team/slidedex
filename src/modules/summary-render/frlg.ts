@@ -183,7 +183,7 @@ function textPalette(f: FrlgContext, bank: "6" | "7" | "8"): Rgb[] {
   return f.set.textPalettes[bank];
 }
 
-/** PokeSum_PrintControlsString: FONT_SMALL alinhado à direita em 0x54, com os ícones do teclado (DrawKeypadIcon). */
+/** O título da página e o nível/apelido; a janela dos controles (PokeSum_PrintControlsString) fica vazia. */
 async function headerWindows(f: FrlgContext): Promise<TextWindow[]> {
   const { ctx, page } = f;
   const { text, mon } = ctx;
@@ -294,7 +294,6 @@ function moveSlots(f: FrlgContext): (SummaryMove | null)[] {
 
 async function movesWindows(f: FrlgContext): Promise<TextWindow[]> {
   const { ctx, page, cursor } = f;
-  const { text } = ctx;
   const palette = textPalette(f, "8");
   const pane = window(WINDOWS.moves.rightPane);
   const typeIcons = window(WINDOWS.moves.typeIcons);
@@ -325,8 +324,7 @@ async function movesWindows(f: FrlgContext): Promise<TextWindow[]> {
   }
 
   if (page === "move-detail") {
-    // PrintMovesPage: fora do PSS_MODE_SELECT_MOVE o 5º item é gFameCheckerText_Cancel.
-    print(pane, ctx, text.cancel, 3, moveNameY(4), { palette, colors: MOVE_TEXT_COLORS[0] });
+    // PrintMovesPage escreve gFameCheckerText_Cancel como 5º item: fica de fora (a volta é o botão da mensagem).
 
     // PokeSum_PrintSelectedMoveStats: poder e precisão (RIGHT_ALIGN 3, "---") e descrição do golpe do cursor.
     const bottom = window(WINDOWS.moves.bottom);
@@ -400,7 +398,7 @@ export async function composeFrlg(ctx: SummaryContext): Promise<RgbaImage> {
   const set = ctx.assets.frlg();
   const requested = ctx.input.page;
   const page: FrlgPage = ctx.mon.egg ? "info" : requested === "contest-moves" ? "moves" : requested === "contest-detail" ? "move-detail" : requested;
-  const f: FrlgContext = { ctx, set, page, cursor: clampInt(ctx.input.moveCursor ?? 0, 0, 4) };
+  const f: FrlgContext = { ctx, set, page, cursor: clampInt(ctx.input.moveCursor ?? 0, 0, 3) };
 
   // PokeSum_HandleLoadBgGfx: bancos 0-4 do gSummaryScreen_Bg_Pal (shiny: 6 e 5 nos slots 0 e 1) e 6-8 de texto.
   const palettes: Rgb[][] = set.bgPalettes.slice(0, 5).map((bank) => [...bank]);

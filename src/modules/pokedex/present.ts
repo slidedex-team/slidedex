@@ -50,15 +50,7 @@ export const DEX_TEXT = {
   height: "ALT.",
   weight: "PESO",
   page: (page: number, pages: number) => "PÁG. " + page + "/" + pages,
-  controls: {
-    menu: "{UPDOWN}ESCOLHER {A}OK",
-    list: "{UPDOWN}ESCOLHER {A}OK {B}VOLTAR",
-    habitat: "{LEFTRIGHT}ESCOLHER/VIRAR PÁG. {A}VER {B}VOLTAR",
-    entry: "{UPDOWN}ANTERIOR/PRÓXIMO {B}VOLTAR",
-    area: "{B}VOLTAR",
-  },
-  /** gText_Cry, gText_Size, gText_Area e gText_AreaUnknown. */
-  cry: "{START}GRITO",
+  /** gText_Size, gText_Area e gText_AreaUnknown (os controles e o {START}CRY viram os botões da mensagem). */
   size: "TAMANHO",
   area: "ÁREA",
   areaUnknown: "ÁREA DESCONHECIDA",
@@ -189,7 +181,7 @@ export async function pokedexCard(container: Container, userId: string, ownerNam
     const items = dexMenu(flags);
     const cursor = Math.max(1, Math.min(items.length - 1, items[view.cursor]?.header ? menuStep(items, view.cursor, 1) : view.cursor));
     const chosen = items[cursor]!;
-    screen = { mode: "menu", title: DEX_TEXT.title, controls: DEX_TEXT.controls.menu, items, cursor, seen, owned, labels: { seen: DEX_TEXT.seen, owned: DEX_TEXT.owned, kanto: DEX_TEXT.kanto, national: DEX_TEXT.national }, ...(national ? { national } : {}) };
+    screen = { mode: "menu", title: DEX_TEXT.title, items, cursor, seen, owned, labels: { seen: DEX_TEXT.seen, owned: DEX_TEXT.owned, kanto: DEX_TEXT.kanto, national: DEX_TEXT.national }, ...(national ? { national } : {}) };
     const open = openAction(container, flags, chosen.action);
     const options = items.flatMap((item, index) => (item.action && item.action.kind !== "close" && !item.locked && openAction(container, flags, item.action) ? [{ label: item.label, value: String(index), default: index === cursor }] : []));
     // o modo ou habitat no select abre direto (é só para ver); sem ▲▼, OK nem Fechar
@@ -205,7 +197,6 @@ export async function pokedexCard(container: Container, userId: string, ownerNam
     screen = {
       mode: "list",
       title,
-      controls: DEX_TEXT.controls.list,
       cursor,
       rows: rows.map((entry) => ({ dex: entry.dex, name: entry.seen ? dexName(species(entry.dex)) : "-----", caught: entry.caught, types: species(entry.dex)?.types ?? [] })),
     };
@@ -239,7 +230,6 @@ export async function pokedexCard(container: Container, userId: string, ownerNam
       mode: "habitat",
       title: HABITAT_LABELS[key]?.title ?? key,
       pageLabel: DEX_TEXT.page(pageAt + 1, Math.max(1, pages.length)),
-      controls: DEX_TEXT.controls.habitat,
       cursor: slot,
       previous: pageAt > 0,
       next: pageAt < pages.length - 1,
@@ -273,8 +263,6 @@ export async function pokedexCard(container: Container, userId: string, ownerNam
     const pic = flags.seen.has(dex) ? picPath(container, dex) : undefined;
     screen = {
       mode: "entry",
-      cry: DEX_TEXT.cry,
-      controls: DEX_TEXT.controls.entry,
       labels: { height: DEX_TEXT.height, weight: DEX_TEXT.weight },
       mon: {
         dex,
@@ -345,8 +333,6 @@ async function areaScreen(container: Container, userId: string, flags: DexFlags,
   const caught = flags.caught.has(dex);
   const ref = container.sprites.find(String(dex));
   return {
-    controls: DEX_TEXT.controls.area,
-    cry: DEX_TEXT.cry,
     labels: { size: DEX_TEXT.size, area: DEX_TEXT.area, unknown: DEX_TEXT.areaUnknown },
     mon: { dex, name: dexName(info), caught, types: info?.types ?? [], icon: ref ? container.sprites.iconPath(ref) : undefined, pic: picPath(container, dex) },
     trainerPic: "assets/battle/firered-leafgreen/trainers/front/" + (trainer?.gender === "female" ? "leaf" : "red") + ".png",

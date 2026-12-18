@@ -6705,7 +6705,7 @@
   },
   "Route13_Text_SelectToSwitchItems": {
     "en": "TRAINER TIPS\\pUse SELECT to switch items in the\\nITEMS window.",
-    "pt": "Dicas para Treinadores\\pUse Select para trocar itens de lugar\\nna janela de Itens."
+    "pt": "Dicas para Treinadores\\pA Mochila já guarda os itens de\\ncada bolso em ordem, sozinha."
   },
   "Route13_Text_SheilaDefeat": {
     "en": "It's over already?",
@@ -7513,7 +7513,7 @@
   },
   "Route17_Text_PressBToStayInPlace": {
     "en": "TRAINER TIPS\\pPress the B Button to stay in place\\nwhile on a slope.",
-    "pt": "Dicas para Treinadores\\pAperte o botão B para ficar parado\\nnuma ladeira."
+    "pt": "Dicas para Treinadores\\pNa ladeira, você só sai do lugar\\nquando escolhe para onde ir."
   },
   "Route17_Text_RaulDefeat": {
     "en": "Burned out!",
@@ -8625,7 +8625,7 @@
   },
   "SafariZone_Center_Text_PressStartToCheckTime": {
     "en": "TRAINER TIPS\\pPress START to check\\nremaining time.",
-    "pt": "Dicas para Treinadores\\pAperte Start para ver o\\ntempo restante."
+    "pt": "Dicas para Treinadores\\pAbra o 📋 Menu para ver o\\ntempo restante."
   },
   "SafariZone_Center_Text_RestHouse": {
     "en": "REST HOUSE",
@@ -12413,7 +12413,7 @@
   },
   "Text_PokemonJumpInfo": {
     "en": "“POKéMON JUMP”\\pMake your POKéMON skip the\\nVINE WHIP rope with the A Button.\\pOnly mini POKéMON around 28 inches\\nor less may participate.\\pPOKéMON that only swim, burrow, or\\nfly are not good at jumping.\\pAs a result, those POKéMON may not\\nparticipate.\\pGood things happen if everyone\\njumps in time.",
-    "pt": "\"Pokémon Jump\"\\pFaça seus Pokémon pularem a corda\\nde Vine Whip com o botão A.\\pSó podem participar Pokémon pequenos,\\nde cerca de 70 cm ou menos.\\pPokémon que só nadam, cavam ou\\nvoam não são bons de pulo.\\pPor isso, esses Pokémon não podem\\nparticipar.\\pCoisas boas acontecem se todos\\npularem no ritmo."
+    "pt": "\"Pokémon Jump\"\\pFaça seus Pokémon pularem a corda\\nde Vine Whip com o botão “Pular!”.\\pSó podem participar Pokémon pequenos,\\nde cerca de 70 cm ou menos.\\pPokémon que só nadam, cavam ou\\nvoam não são bons de pulo.\\pPor isso, esses Pokémon não podem\\nparticipar.\\pCoisas boas acontecem se todos\\npularem no ritmo."
   },
   "TwoIsland_PokemonCenter_1F_Text_HaveYouVisitedGameCorner": {
     "en": "Have you visited the GAME CORNER\\nalready?\\pIt's no good to go alone.\\nYou have to take a friend along.",
@@ -12437,7 +12437,7 @@
   },
   "Text_DodrioBerryPickingInfo": {
     "en": "“DODRIO BERRY-PICKING”\\pCommand DODRIO's three heads to\\ncatch falling BERRIES.\\pPress right, up, or left on the\\n{PLUS} Control Pad to move the heads.\\pTo play this game, you must have\\na DODRIO.",
-    "pt": "\"Dodrio Berry-Picking\"\\pComande as três cabeças do Dodrio para\\npegar as Berries que caem.\\pAperte direita, cima ou esquerda no\\nbotão direcional {PLUS} para mover as cabeças.\\pPara jogar, você precisa ter\\num Dodrio."
+    "pt": "\"Dodrio Berry-Picking\"\\pComande as três cabeças do Dodrio para\\npegar as Berries que caem.\\pUse os botões Esquerda, Meio e Direita\\npara mover as cabeças.\\pPara jogar, você precisa ter\\num Dodrio."
   },
   "Text_ExplosionTeach": {
     "en": "Can you imagine?\\nIf this volcano were to erupt?\\pThe explosion would be the end of\\nus. How terrifying is that?\\pWhile we're terrified, would you\\nlike me to teach EXPLOSION?",
@@ -13870,6 +13870,34 @@
   "CableClub_Text_PleaseWaitBCancel": {
     "en": "Please wait.\\n… … B Button: Cancel",
     "pt": "Aguarde, por favor.\\n… …"
+  },
+  "Text_TakeSeatStartTrade": {
+    "en": "Please take your seat and start\\nyour trade.",
+    "pt": "Sente-se, por favor, e comece\\na sua troca."
+  },
+  "Text_TakeSeatStartBattle": {
+    "en": "Please take your seat and start\\nyour battle.",
+    "pt": "Sente-se, por favor, e comece\\na sua batalha."
+  },
+  "Text_TerminateLinkIfYouLeaveRoom": {
+    "en": "The link will be terminated if you\\nleave the room. Is that okay?",
+    "pt": "A conexão será encerrada se você\\nsair da sala. Tudo bem?"
+  },
+  "Text_TerminateLinkConfirmation": {
+    "en": "Terminating link…\\nYou will be escorted out of\\lthe room. Please wait.",
+    "pt": "Encerrando a conexão…\\nVou acompanhar você até a saída\\lda sala. Aguarde, por favor."
+  },
+  "Text_LookedAtPlayersTrainerCard": {
+    "en": "Score! Got to look at {STR_VAR_1}'s\\nTRAINER CARD!",
+    "pt": "Oba! Deu para ver o Cartão de\\nTreinador de {STR_VAR_1}!"
+  },
+  "Text_LookedAtPlayersTrainerCardColored": {
+    "en": "Score! Got to look at {STR_VAR_1}'s\\nTRAINER CARD!\\pIt's a {STR_VAR_2} card!",
+    "pt": "Oba! Deu para ver o Cartão de\\nTreinador de {STR_VAR_1}!\\pÉ um cartão {STR_VAR_2}!"
+  },
+  "Text_TrainerTooBusyToNotice": {
+    "en": "This TRAINER is too busy to\\nnotice…",
+    "pt": "Esse Treinador está ocupado\\ndemais para notar…"
   },
   "CableClub_Text_NeedTwoMonsForDoubleBattle": {
     "en": "For a DOUBLE BATTLE, you must\\nhave at least two POKéMON.",

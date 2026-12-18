@@ -3,9 +3,6 @@ import { loadWorld } from "../campaign/world.js";
 import { attachment } from "../ui/v2.js";
 import { dungeonUnderCursor, mapsecName, mapsecUnderCursor, placeLabel, playerPosition, regionOfMapsec, renderRegionMap, type RegionKey, type RegionMapPlayer, type RegionMapScreen, type RegionMapWorld } from "./index.js";
 
-/** gText_RegionMap_DPadMove, gText_RegionMap_AButtonOK e gText_RegionMap_AButtonSwitch. */
-export const REGION_MAP_TEXT = { move: "{DPAD}MOVER", ok: "{A}OK", switchMap: "{A}TROCAR" } as const;
-
 /** Para onde o cursor aponta: um dos mapas e uma casa. Sem nada, o mapa e a casa do jogador (como o jogo abre). */
 export type TownMapView = { region: RegionKey; x: number; y: number } | undefined;
 
@@ -27,7 +24,7 @@ export function regionMapScreen(state: CampaignState, gender: "male" | "female",
   const here = playerOnRegionMap(state);
   const at = view ?? here;
   const switchButton = mode === "town" && state.flags.includes("FLAG_SYS_SEVII_MAP_123");
-  return { mode, region: at.region, cursor: { x: at.x, y: at.y }, ...(at.region === here.region ? { player: { x: here.x, y: here.y } } : {}), gender, flags: state.flags, switchButton, labels: REGION_MAP_TEXT };
+  return { mode, region: at.region, cursor: { x: at.x, y: at.y }, ...(at.region === here.region ? { player: { x: here.x, y: here.y } } : {}), gender, flags: state.flags, switchButton };
 }
 
 /** O nome (e a caverna) na casa do cursor, como as duas janelas de cima mostram. */

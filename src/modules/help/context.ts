@@ -203,12 +203,15 @@ export function helpItemEnabled(topic: HelpTopic, id: string, progress: HelpProg
   return true;
 }
 
+const HIDDEN_ITEMS = new Set(["HELP_TERM_CANCEL", "HELP_TERM_BUTTON_MODE"]);
+
 /** SetHelpSystemSubmenuItems: os itens do tópico neste contexto que o progresso libera, mais os termos básicos. */
 export function helpItems(context: HelpContext, topic: HelpTopic, progress: HelpProgress): string[] {
   const list = helpSystem().data.contexts["HELPCONTEXT_" + context]?.[topic];
   if (!list) return [];
-  // HELP_TERM_CANCEL explica o CANCEL da janela OPTION, que no bot não existe (a saída é o botão Voltar)
-  const items = list.filter((id) => id !== "HELP_TERM_CANCEL" && helpItemEnabled(topic, id, progress));
+  // HELP_TERM_CANCEL explica o CANCEL da janela OPTION e HELP_TERM_BUTTON_MODE o modo dos botões L e R: nada disso
+  // existe no bot (a saída é o botão Voltar e cada ação é um botão da mensagem)
+  const items = list.filter((id) => !HIDDEN_ITEMS.has(id) && helpItemEnabled(topic, id, progress));
   if (basicTerms(topic, progress.flags)) items.push(...helpSystem().data.basicTerms);
   return items;
 }

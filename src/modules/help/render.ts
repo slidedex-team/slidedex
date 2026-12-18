@@ -1,14 +1,12 @@
 import { drawText, encodeText, type FontFace, type TextToken } from "../battle-render/font.js";
 import { createImage, encodePng, fillRect, setPixel, type Rgb, type RgbaImage } from "../battle-render/image.js";
 import { loadDefaultBattleAssets } from "../battle-render/scene.js";
-import { image } from "../campaign/render.js";
-import { drawControls } from "../pokedex-render/index.js";
 
 /**
  * A tela da AJUDA do FireRed (help_system_util.c), desenhada como o BG0 dela: o fundo azul de bg_tiles.gbapal, as barras
  * pretas dos lados (HS_ShowOrHideVerticalBlackBarsAlongSides), as linhas do topo e do rodapé (tiles 0x1F7/0x1F8 claras,
- * 0x1FB/0x1FC escuras), "AJUDA" no canto (HelpSystem_PrintTextInTopLeftCorner), os controles à direita
- * (HelpSystem_PrintTextRightAlign_Row52, fonte pequena alinhada em 0x7C), a janela principal (2,3) 26x16 tiles com a
+ * 0x1FB/0x1FC escuras), "AJUDA" no canto (HelpSystem_PrintTextInTopLeftCorner; os controles do GBA à direita, de
+ * HelpSystem_PrintTextRightAlign_Row52, viram os botões da mensagem), a janela principal (2,3) 26x16 tiles com a
  * lista (8 px de margem, linhas de 15 px), a caixa branca da descrição do tópico (2,14) 26x5 e as setas vermelhas de rolar
  * (0x1FE/0x1FD na coluna 28). HelpSystemRenderText: espaço de 4 px na fonte normal, \n quebra a linha.
  */
@@ -118,13 +116,6 @@ function arrow(target: RgbaImage, x: number, y: number, up: boolean): void {
   }
 }
 
-function controls(screen: HelpScreen): string {
-  if (screen.mode === "greeting") return "{A}PRÓXIMO";
-  if (screen.mode === "topics") return "{UPDOWN}ESCOLHER {A}OK {B}SAIR";
-  if (screen.mode === "list") return "{UPDOWN}ESCOLHER {A}OK {B}VOLTAR";
-  return "{A}{B}VOLTAR";
-}
-
 export async function composeHelpScreen(screen: HelpScreen): Promise<RgbaImage> {
   const assets = await loadDefaultBattleAssets();
   const fonts = await assets.fontSet("firered-leafgreen");
@@ -141,7 +132,6 @@ export async function composeHelpScreen(screen: HelpScreen): Promise<RgbaImage> 
   fillRect(target, 0, 0, 8, 160, BLACK);
   fillRect(target, 232, 0, 8, 160, BLACK);
   print(target, fonts, "AJUDA", 8 + 6, 2, WHITE, DARK_GRAY, { x: 8, y: 0, width: 56, height: 16 });
-  await drawControls(target, controls(screen), fonts, { fg: WHITE, shadow: DARK_GRAY, bg: null }, image, { right: 104 + 0x7c, y: 2 });
 
   if (screen.mode === "greeting") {
     wrapHelpText(screen.text, fonts, HELP_WINDOW.width).forEach((line, i) => print(target, fonts, line, HELP_WINDOW.x, HELP_WINDOW.y + i * HELP_LINE, WHITE, DARK_GRAY));

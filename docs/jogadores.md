@@ -10,7 +10,17 @@ Trocas, batalhas entre jogadores e os minijogos sem fio do FireRed, com outros t
 - Antes da National Dex, Ovo e Pokémon de fora de Kanto não entram nem saem nas trocas (veja [National Dex](campanha.md#national-dex)).
 - Na tela da troca, o CANCELAR do jogo tem o botão equivalente, **Desistir da troca** (veja [sem CANCELAR](telas.md#sem-cancelar-nas-imagens)).
 
+## Encontro no mapa
+
+- Outro jogador do servidor que aparece na tela do `.jogar` vira **👥 Falar com <nome>** no menu. Seu personagem anda até ele, ele se vira e pergunta o que você quer fazer.
+- As opções são **Batalha Simples**, **Batalha Dupla** (a mesma sala do `.desafiar`), **Trocar** (o mesmo convite do Trade Center) e **Ver cartão**. O convite marca a outra pessoa no canal.
+- Só aparece quem usou o bot nos últimos 15 minutos (ou está no meio de uma viagem). Para ser chamado, é preciso ter a Pokédex e 2 Pokémon. Não vale em casa, na Union Room nem nas salas do cabo.
+
 ## Cable Club (2º andar do Centro Pokémon)
+
+- Como no FireRed: a atendente da direita pede para salvar, você escolhe o treinador (ou espera o convite) e o link conecta quando os dois escolhem a mesma atividade. Se escolherem coisas diferentes, aparece o aviso do jogo.
+- Os dois entram juntos no **Trade Center** ou no **Colosseum** (2 ou 4 jogadores), andam pela sala e sentam à mesa. A troca ou a batalha começa quando todos estão sentados.
+- Na sala dá para ver o cartão do parceiro. **Sair da sala** pede confirmação e leva os dois de volta ao balcão.
 
 - O 2º andar dos Centros Pokémon está no jogo: depois da Pokédex, a Teala mostra o andar na primeira visita.
 - A atendente do **Direct Corner** leva ao **Trade Center**. Em vez do cabo, você escolhe outro treinador do servidor num menu e o convite de troca aparece no canal, com as mesmas regras do `.troca`.

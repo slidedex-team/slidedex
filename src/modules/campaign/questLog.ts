@@ -178,11 +178,15 @@ const STORY_ITEMS = new Set([
 /** IsSpeciesFromSpecialEncounter: Snorlax, as aves, Mewtwo, Lugia, Ho-Oh e Deoxys não entram. */
 const SPECIAL_ENCOUNTERS = new Set([143, 144, 145, 146, 150, 249, 250, 386]);
 
-/** InQuestLogDisabledLocation (Trainer Tower, Fã-Clube de Treinadores, a casa do e-Reader e os elevadores) e InUnionRoom. */
+/**
+ * InQuestLogDisabledLocation (Trainer Tower, Fã-Clube de Treinadores, a casa do e-Reader e os elevadores), InUnionRoom e
+ * as salas de link (a atendente chama QuestLog_CutRecording antes do cabo).
+ */
 const DISABLED_MAPS = new Set([
   ...["1F", "2F", "3F", "4F", "5F", "6F", "7F", "8F", "ROOF", "LOBBY", "ELEVATOR"].map((floor) => "MAP_TRAINER_TOWER_" + floor),
   "MAP_SAFFRON_CITY_POKEMON_TRAINER_FAN_CLUB", "MAP_SEVEN_ISLAND_HOUSE_ROOM1", "MAP_SEVEN_ISLAND_HOUSE_ROOM2",
   "MAP_ROCKET_HIDEOUT_ELEVATOR", "MAP_SILPH_CO_ELEVATOR", "MAP_CELADON_CITY_DEPARTMENT_STORE_ELEVATOR", "MAP_UNION_ROOM",
+  "MAP_TRADE_CENTER", "MAP_BATTLE_COLOSSEUM_2P", "MAP_BATTLE_COLOSSEUM_4P",
 ]);
 
 /** ShouldRegisterEvent_HandleBeatStoryTrainer: o rival, o Campeão e o Giovanni contam mesmo antes do fim do jogo. */

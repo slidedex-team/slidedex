@@ -13,11 +13,11 @@ As telas do jogo são desenhadas a cada passo a partir dos tiles, paletas e tile
 - Listas com mais de 25 opções ganham os botões de página anterior e próxima.
 - Não há setas ▲▼ para mover cursor, nem botão B ou Cancelar: quem sai de uma tela é um botão com o destino (**Mochila**, **Menu do PC**, **Voltar**...).
 
-### Sem CANCELAR nas imagens
+### Sem botões do GBA
 
-- As imagens não desenham o **CANCELAR** do jogo: tela de Pokémon, Mochila, TM Case, Berry Pouch, loja, PC, Fame Checker, Teachy TV e menu da Pokédex.
+- As imagens não desenham o **CANCELAR** nem as dicas de botão do jogo (A, B, L, R, START, SELECT e o direcional): as barras que só tinham dicas ficam vazias na cor delas.
 - A lista termina no último item, e quem sai ou volta são os botões da mensagem (**Voltar**, **Mochila**, **Menu do PC**, **Desligar**...).
-- Só ficam o CANCELAR do resumo dos golpes e o da troca, que têm o botão equivalente: **Não esquecer nenhum** e **Desistir da troca**.
+- Os textos também: diálogos, a Ajuda do jogo, a Teachy TV e os minijogos falam dos botões e menus do Discord, nunca de apertar um botão do Game Boy.
 
 ## Emojis
 

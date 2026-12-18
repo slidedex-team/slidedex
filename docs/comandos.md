@@ -51,11 +51,11 @@ O prefixo padrão é `.` e pode ser trocado em `DISCORD_BOT_PREFIX`. Os nomes en
 | Comando | O que faz |
 |:--|:--|
 | `.site` (`website`, `link`) | Link do site com o mapa, a Pokédex e o guia. |
-| `.ajuda [comando]` (`help`, `comandos`) | Lista os comandos ou explica um. |
+| `.ajuda [comando]` (`help`, `comandos`) | Lista os comandos e o que dá para fazer dentro do `.jogar`, com um menu para ver como usar cada comando, ou explica um. |
 
 ## Dono do bot
 
-O `.adm` (`admin`, `dono`) fica fora da ajuda: só quem tem permissão de dono usa (veja `BOT_OWNER_IDS` em [Configuração](configuracao.md)).
+O `.adm` (`admin`, `dono`) e o `.evento` só aparecem na ajuda para quem tem permissão de dono (veja `BOT_OWNER_IDS` em [Configuração](configuracao.md)).
 
 | Subcomando | O que faz |
 |:--|:--|

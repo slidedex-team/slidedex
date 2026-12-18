@@ -2,6 +2,22 @@
 
 ## 17 de dezembro de 2026 (noite)
 
+### 👥 Encontro no mapa e Cable Club
+- Outro jogador do servidor visível no `.jogar` vira **👥 Falar com <nome>**: o personagem anda até ele, que se vira e oferece Batalha Simples, Batalha Dupla (a sala do `.desafiar`), Trocar (o convite do Trade Center) e Ver cartão, sem ir ao Centro Pokémon.
+- Os outros jogadores só aparecem no mapa e na Union Room se usaram o bot nos últimos 15 minutos (ou estão viajando). Para ser chamado, é preciso ter a Pokédex e 2 Pokémon.
+- Cable Club como no FireRed: a atendente pede para salvar, o link conecta quando os dois escolhem a mesma atividade, e os dois entram no Trade Center ou no Colosseum (2 ou 4 jogadores), andam pela sala e sentam à mesa. A troca ou a batalha começa quando todos estão sentados. Dá para ver o cartão do parceiro, e "Sair da sala" leva os dois de volta ao balcão.
+
+### 🎮 Sem botões do GBA
+- As imagens não mostram mais as dicas de botão do Game Boy (A, B, L, R, START, SELECT e o direcional): Pokédex, resumo, Fame Checker, Ajuda, Town Map e Voar, bate-papo da Union Room e slot machine ficam com a barra vazia na cor dela.
+- Sem o CANCELAR no detalhe dos golpes do resumo e na tela de troca (para sair, "Desistir da troca").
+- A Ajuda do jogo, os diálogos (Route 13, Route 17, Safari Zone, Pokémon Jump, Dodrio), a Teachy TV e o acerto do relógio falam dos botões e menus do Discord, não de apertar um botão do Game Boy.
+
+### ❓ `.ajuda`
+- Mostra também o que dá para fazer dentro do `.jogar` e tem um menu para ver como usar cada comando. O `.adm` e o `.evento` aparecem só para o dono.
+
+### 📖 README
+- Sem as capturas de tela do jogo: as imagens de `docs/images` saíram do repositório.
+
 ### 🗺️ Town Map, Pokédex e Voar
 - **Town Map:** o item abre o mapa da região (Kanto e as Sevii Islands liberadas) com o jogador, o cursor e o nome do lugar, e selects para trocar de mapa e apontar cidades, lugares e rotas.
 - **Voar:** a escolha do destino mostra o mapa do Voar com as cidades visitadas.

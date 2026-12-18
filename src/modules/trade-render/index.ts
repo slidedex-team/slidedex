@@ -29,7 +29,11 @@ export interface TradeScreen {
   message: string;
 }
 
-export const TRADE_TEXT = { chooseMon: "Escolha um POKéMON.", confirm: "Confirmar esta troca?", cancel: "CANCELAR" } as const;
+export const TRADE_TEXT = { chooseMon: "Escolha um POKéMON.", confirm: "Confirmar esta troca?" } as const;
+
+// bottom.png: as bordas de baixo das caixas ficam nas 8 primeiras linhas; o botão CANCEL do jogo (tiles 24-29 das linhas
+// 18-19 do gTradeMenu_Tilemap) fica abaixo delas e não entra: no Discord quem desiste aperta o botão da mensagem
+export const TRADE_BOTTOM = { y: 136, height: 8 } as const;
 
 const FILES = {
   base: "assets/trade/base.png",
@@ -145,7 +149,7 @@ async function drawSelected(ctx: Ctx, side: 0 | 1, mon: TradeMon): Promise<void>
 export async function composeTradeScreen(screen: TradeScreen, assets?: BattleAssets): Promise<RgbaImage> {
   const battle = assets ?? (await loadDefaultBattleAssets());
   const ctx: Ctx = { assets: battle, fonts: await battle.fontSet("firered-leafgreen"), target: cloneImage(await battle.image(FILES.base)) };
-  blit(ctx.target, await image(ctx, FILES.bottom), 0, 136);
+  blit(ctx.target, cropImage(await image(ctx, FILES.bottom), 0, 0, SCREEN_WIDTH, TRADE_BOTTOM.height), 0, TRADE_BOTTOM.y);
   for (const side of [0, 1] as const) {
     const view = screen.sides[side];
     const selected = view.selected === undefined ? undefined : view.party[view.selected];
@@ -155,10 +159,8 @@ export async function composeTradeScreen(screen: TradeScreen, assets?: BattleAss
     const name = fit(ctx, "normal-copy-1", view.name, 56);
     print(ctx, "normal-copy-1", name, PLAYER_NAME_X[side] + Math.floor((56 - width(ctx, "normal-copy-1", name)) / 2), 2, { fg: WHITE, shadow: SPRITE_SHADOW });
   }
-  // linha de baixo: o texto da escolha e o CANCEL no botão laranja (sprites em x 24 e 215, y 150)
+  // linha de baixo: só o texto da escolha (sprite em x 24, y 150), sem o CANCEL do botão laranja
   print(ctx, "normal-copy-1", screen.message, 8, 143, { fg: WHITE, shadow: SPRITE_SHADOW });
-  const cancelFont = width(ctx, "normal-copy-1", TRADE_TEXT.cancel) <= 38 ? "normal-copy-1" : "small";
-  print(ctx, cancelFont, TRADE_TEXT.cancel, 216 - Math.floor(width(ctx, cancelFont, TRADE_TEXT.cancel) / 2), cancelFont === "small" ? 146 : 143, { fg: WHITE, shadow: SPRITE_SHADOW });
   if (ctx.target.width !== SCREEN_WIDTH) throw new Error("Tela de troca com largura errada");
   return ctx.target;
 }

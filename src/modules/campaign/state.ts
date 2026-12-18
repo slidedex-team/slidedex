@@ -5,6 +5,7 @@ import type { RoamerState } from './roamer.js';
 import type { MailState } from '../mail/mail.js';
 import type { PokemonInstance } from '../../domain/pokemon/types.js';
 import type { QuestLogState } from './questLog.js';
+import type { CableLink } from './cableClub.js';
 
 /** Direções como no jogo (DIR_SOUTH = 1, DIR_NORTH = 2, DIR_WEST = 3, DIR_EAST = 4). */
 export type Facing = "down" | "up" | "left" | "right";
@@ -65,7 +66,7 @@ export interface MinigameRecords {
 }
 
 export type ScriptPause =
-  | { kind: "yesno"; /** msgbox: YES = 1 / NO = 0; multichoice: 0 = sim, 1 = não */ multichoice: boolean }
+  | { kind: "yesno"; /** msgbox: YES = 1 / NO = 0; multichoice: 0 = sim, 1 = não */ multichoice: boolean; /** Field_AskSaveTheGame: "Sim" mostra que o jogo foi salvo. */ save?: true }
   | {
       kind: "choice";
       options: string[];
@@ -94,10 +95,16 @@ export type ScriptPause =
   | { kind: "minigame"; game: MinigameKind }
   /** ShowEasyChatScreen (EASY_CHAT_TYPE_PROFILE): o jogador escreve as 4 palavras do perfil ou desiste. */
   | { kind: "easychat" }
-  /** TryTradeLinkup: o Cable Club espera o jogador escolher o outro treinador. */
-  | { kind: "link"; mode: "trade" }
-  /** TryBattleLinkup: no Colosseum, o adversário (ou, na multi, o parceiro e depois os 2 adversários). */
-  | { kind: "link"; mode: "battle"; format: "single" | "double" | "multi"; partner?: string }
+  /**
+   * TryTradeLinkup / TryBattleLinkup: o cabo do Cable Club. O jogador escolhe com quem ligar (no Colosseum, o adversário;
+   * na multi, o parceiro e os 2 adversários) e espera (waiting) que eles falem com a atendente e escolham o mesmo; quem
+   * chega entra no grupo de quem chamou (joined) até todos estarem lá (cableClub.ts matchLink).
+   */
+  | ({ kind: "link"; waiting?: string[]; joined?: string; /** TryJoinLinkGroup: espera o líder chamar, sem escolher ninguém. */ join?: true } & ({ mode: "trade" } | { mode: "battle"; format: "single" | "double" | "multi"; partner?: string }))
+  /** EnterTradeSeat / EnterColosseumPlayerSpot: sentado na sala de link esperando os outros sentarem (B levanta). */
+  | { kind: "seat" }
+  /** Script_ShowLinkTrainerCard: o cartão do outro jogador da sala (SLIDEDEX_LINK_CARD), só para quem olhou. */
+  | { kind: "linkcard" }
   | {
       kind: "nickname";
       pokemonId: number;
@@ -250,6 +257,8 @@ export type Arrival =
   /** Empurrar a pedra com Strength na direção em que o jogador está virado. */
   | { kind: "push"; object: string }
   | { kind: "warp"; map: string; warp: number }
+  /** TryInteractWithPlayer: falar com outro jogador na sala de link (o cartão dele, ou "ocupado demais" se está sentado). */
+  | { kind: "linkcard"; userId: string }
   /** A seta parou na frente de uma porta, escada ou saída: pergunta antes de passar (key é o destino do menu). */
   | { kind: "ask"; key: string; label: string }
   | { kind: "connection"; map: string; x: number; y: number; facing: Facing };
@@ -356,6 +365,8 @@ export interface CampaignState {
   fameChecker?: FameCheckerEntry[];
   /** gSaveBlock1Ptr->questLog: as últimas cenas que o Continuar repassa (questLog.ts). */
   questLog?: QuestLogState;
+  /** gLinkPlayers: a conexão do Cable Club em que o jogador entrou (a sala de troca ou o Colosseum). */
+  link?: CableLink;
 }
 
 /** FCPICKSTATE_NO_DRAW (0, fora da lista), SILHOUETTE (1, só a sombra) e COLORED (2, conhecido). */

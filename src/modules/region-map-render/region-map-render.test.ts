@@ -17,11 +17,10 @@ import {
   playerPosition,
   regionOfMapsec,
   regionPlaces,
-  topBarRight,
   type RegionMapScreen,
   type RegionMapWorld,
 } from "./index.js";
-import { REGION_MAP_TEXT, regionMapScreen } from "./campaignMap.js";
+import { regionMapScreen } from "./campaignMap.js";
 import { placeGroups, townMapCard, townMapView } from "./townMap.js";
 
 const world = loadWorld().maps as unknown as RegionMapWorld;
@@ -79,7 +78,7 @@ test("mapa da região: nomes escondidos, cidades visitadas e os lugares dos sele
 });
 
 const pixel = (image: { width: number; data: Uint8Array }, x: number, y: number) => [...image.data.subarray((y * image.width + x) * 4, (y * image.width + x) * 4 + 3)];
-const screen = (extra: Partial<RegionMapScreen> = {}): RegionMapScreen => ({ mode: "town", region: "kanto", cursor: { x: 4, y: 11 }, player: { x: 4, y: 11 }, gender: "male", flags: [], switchButton: false, labels: REGION_MAP_TEXT, ...extra });
+const screen = (extra: Partial<RegionMapScreen> = {}): RegionMapScreen => ({ mode: "town", region: "kanto", cursor: { x: 4, y: 11 }, player: { x: 4, y: 11 }, gender: "male", flags: [], switchButton: false, ...extra });
 
 test("Town Map: a tela 240x160, o botão de trocar só com as Sevii e nada do CANCEL", async () => {
   const plain = await composeRegionMap(screen());
@@ -92,9 +91,19 @@ test("Town Map: a tela 240x160, o botão de trocar só com as Sevii e nada do CA
   // o nome do lugar em cima: a janela escurece o mapa atrás
   const noName = await composeRegionMap(screen({ cursor: { x: 0, y: 0 } }));
   assert.notDeepEqual(pixel(plain, 140, 20), pixel(noName, 140, 20));
-  assert.equal(topBarRight(screen({ switchButton: true, cursor: { x: 21, y: 11 } })), "{A}TROCAR");
-  assert.equal(topBarRight(screen({ mode: "fly", flags: ["FLAG_WORLD_MAP_PALLET_TOWN"] })), "{A}OK");
-  assert.equal(topBarRight(screen({ mode: "fly" })), "");
+});
+
+test("Town Map e Fly sem as dicas do GBA: nada do {DPAD}MOVER, {A}TROCAR ou {A}OK na barra de cima", async () => {
+  const screens = await Promise.all([
+    composeRegionMap(screen()),
+    composeRegionMap(screen({ switchButton: true, cursor: { x: 21, y: 11 }, flags: ["FLAG_SYS_SEVII_MAP_123"] })),
+    composeRegionMap(screen({ mode: "fly", flags: ["FLAG_WORLD_MAP_PALLET_TOWN"] })),
+  ]);
+  for (const image of screens) {
+    // WIN_TOPBAR_LEFT (18,0) e WIN_TOPBAR_RIGHT (24,0): só o azul da barra, sem a letra branca nem a sombra
+    const bar = pixel(image, 18 * 8, 0);
+    for (let y = 0; y < 11; y++) for (let x = 18 * 8; x < 29 * 8; x++) assert.deepEqual(pixel(image, x, y), bar, "dica em " + x + "," + y);
+  }
 });
 
 test("Town Map: o select de mapa leva o cursor para o SWITCH e o de lugar para a casa", () => {

@@ -59,6 +59,9 @@ test("Cable Club: Trade Center pede com quem trocar; cancelar faz a atendente se
   assert.deepEqual(menu?.kind === "choice" && menu.options, ["Trade Center", "Colosseum", "Sair"]);
   assert.match(texts(player), /Cable Club/);
   await answerScript(player, 0, mapEntry);
+  // EventScript_AskSaveGame: salvar antes de ligar o cabo
+  assert.deepEqual(player.state.script?.pause, { kind: "yesno", multichoice: false, save: true });
+  await answerScript(player, 1, mapEntry);
   assert.deepEqual(player.state.script?.pause, { kind: "link", mode: "trade" });
   player.state.frames = [];
   await answerScript(player, 5, mapEntry);
@@ -81,6 +84,7 @@ test("Cable Club: com um Pokémon só não dá para trocar; o Colosseum pede o a
   const modes = player.state.script?.pause;
   assert.deepEqual(modes?.kind === "choice" && modes.options, ["Batalha Simples", "Batalha Dupla", "Batalha Multi", "Informações", "Sair"]);
   await answerScript(player, 0, mapEntry);
+  await answerScript(player, 1, mapEntry);
   assert.deepEqual(player.state.script?.pause, { kind: "link", mode: "battle", format: "single" });
   // B: LINKUP_FAILED e a atendente se despede
   player.state.frames = [];
@@ -94,6 +98,7 @@ test("Cable Club: com um Pokémon só não dá para trocar; o Colosseum pede o a
     await startScript(other, "Common_EventScript_DirectCornerAttendant", mapEntry);
     await answerScript(other, 1, mapEntry);
     await answerScript(other, choice, mapEntry);
+    await answerScript(other, 1, mapEntry);
     assert.deepEqual(other.state.script?.pause, { kind: "link", mode: "battle", format });
   }
 
@@ -136,6 +141,9 @@ test("Union Room: a atendente leva para a sala, as vagas do GBA ficam vazias e a
   await startScript(player, "Common_EventScript_UnionRoomAttendant", mapEntry);
   const ask = player.state.script?.pause;
   assert.deepEqual(ask?.kind === "choice" && ask.options, ["Sim", "Não", "Informações"]);
+  await answerScript(player, 0, mapEntry);
+  assert.equal(pauseOf(player)?.kind, "yesno", "salvar antes de entrar");
+  await answerScript(player, 1, mapEntry);
   while (player.state.script) await answerScript(player, 0, mapEntry);
   await settle(player);
   assert.equal(player.state.map, "MAP_UNION_ROOM");
@@ -174,6 +182,8 @@ test("Berry Crush: com o Powder Jar o Direct Corner vira sem fio e oferece o Ber
   await answerScript(player, 2, mapEntry);
   assert.equal(player.state.script?.pause?.kind, "yesno");
   await answerScript(player, 1, mapEntry);
+  assert.deepEqual(pauseOf(player), { kind: "yesno", multichoice: false, save: true });
+  await answerScript(player, 1, mapEntry);
   const role = pauseOf(player);
   assert.deepEqual(role?.kind === "choice" && role.options, ["Entrar no grupo", "Ser o líder", "Sair"]);
   await answerScript(player, 1, mapEntry);
@@ -202,6 +212,8 @@ test("Joyful Game Corner: o pai da Lostelle leva ao Pokémon Jump com um Pokémo
   const games = player.state.script?.pause;
   assert.deepEqual(games?.kind === "choice" && games.options, ["Pokémon Jump", "Dodrio Berry Picking", "Sair"]);
   await answerScript(player, 0, mapEntry);
+  // EventScript_AskSaveGame antes de escolher líder
+  await answerScript(player, 1, mapEntry);
   await answerScript(player, 1, mapEntry);
   assert.deepEqual(player.state.script?.pause, { kind: "minigame", game: "pokemon-jump" });
 

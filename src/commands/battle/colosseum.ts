@@ -9,6 +9,7 @@ import { playbackStartDelay } from "../../modules/battle/turnAnimation.js";
 import {
   allReady,
   claimWalkover,
+  createLobby,
   closedCard,
   controllerCard,
   isExpired,
@@ -102,6 +103,44 @@ export const multiBattleButton = defineButton({
     });
   },
 });
+
+/**
+ * Cable Club: todos sentaram no Colosseum (CABLE_SEAT_SUCCESS -> Task_StartWiredCableClubBattle). A batalha começa
+ * direto no canal, sem a sala de espera: simples e dupla com a equipe inteira, a multi com os 3 que cada um escolheu na
+ * cadeira (ChooseHalfPartyForBattle). players vem na ordem dos lados (multi: os 2 primeiros são o Time 1).
+ */
+export async function startSeatedBattle(
+  interaction: ComponentInteraction,
+  container: Container,
+  input: { guildId: string; channelId: string; players: { userId: string; name: string }[]; format: LinkFormat; picks?: Record<string, number[]> },
+): Promise<string | undefined> {
+  const created = await createLobby(container, { guildId: input.guildId, channelId: input.channelId, versionGroup: "firered-leafgreen", players: input.players, format: input.format });
+  if ("error" in created) return created.error;
+  let row = created.row;
+  for (const player of input.players) {
+    const picked = await setPicks(container, row, player.userId, input.picks?.[player.userId] ?? []);
+    if ("error" in picked) {
+      await container.teamBattles.delete(row.id);
+      return picked.error;
+    }
+    row = picked.row;
+  }
+  const started = await startTeamBattle(container, row);
+  if ("error" in started) {
+    await container.teamBattles.delete(row.id);
+    return started.error;
+  }
+  const mentions = input.players.map((player) => "<@" + player.userId + ">").join(" ");
+  const sent = await interaction.followUp({ ...notice("⚔️ " + mentions + ": todos sentaram no Colosseum. A batalha vai começar!"), allowedMentions: { users: input.players.map((player) => player.userId) } }).catch((error: unknown) => {
+    container.logger?.warn("Batalha do Colosseum falhou", error);
+    return undefined;
+  });
+  if (!sent) return "Não consegui abrir a batalha no canal.";
+  const saved = { ...started.row, messageId: sent.id };
+  await container.teamBattles.save(saved);
+  await withBattleLock(lockKey(saved.id), () => showTurn(interaction, container, saved, started.battle, teamTurnSides(container, saved, started.battle, started.turn, true), false));
+  return undefined;
+}
 
 async function lobbyInteraction(interaction: ComponentInteraction, container: Container, battle: TeamBattleRow, userId: string, verb: string | undefined, args: string[]): Promise<void> {
   switch (verb) {

@@ -18,7 +18,7 @@ import { openSession, saveSession, buildScreen, type Session } from "../campaign
 import { BOT_HELP, BOT_HELP_TOPIC } from "./bot.js";
 import { contextTopics, helpButton, helpCard, topicEntries } from "./card.js";
 import { helpItems, mapHelpContext, progressOf, screenHelpContext } from "./context.js";
-import { helpSystem } from "./data.js";
+import { helpSystem, HELP_TOPICS } from "./data.js";
 import { composeHelpScreen, helpFonts, helpWidth, wrapHelpText, HELP_ANSWER } from "./render.js";
 
 const world = loadWorld();
@@ -53,6 +53,26 @@ test("AJUDA: todos os textos do help_system.inc estão traduzidos e cabem na tel
     oneLine(item.title, item.id);
     fits(item.body, item.id, 7);
   }
+});
+
+test("AJUDA sem botões do GBA: nenhum texto mostrado fala em botão A/B/L/R, START, SELECT ou direcional", () => {
+  const { data, pt } = helpSystem();
+  const gba = /bot(ão|ões) [ABLR]\b|\b(START|SELECT|L e R)\b|[Dd]irecional|\{[A-Z_]*(BUTTON|DPAD)[A-Z_]*\}|[Aa]pert(e|ar|ando)/;
+  const progress = { flags: new Set(["FLAG_DEFEATED_BROCK", "FLAG_BADGE01_GET", "FLAG_BADGE02_GET", "FLAG_SYS_POKEDEX_GET"]), townMap: true, kantoCaught: 150 };
+  const shown = new Set<string>([data.greeting]);
+  for (const context of Object.keys(data.contexts)) {
+    for (const topic of HELP_TOPICS) {
+      for (const id of helpItems(context.replace(/^HELPCONTEXT_/, ""), topic, progress)) {
+        const item = data.items[topic][id];
+        if (item) shown.add(item.title).add(item.body);
+      }
+    }
+  }
+  assert.ok(shown.size > 100, "os textos de todos os contextos");
+  for (const label of shown) assert.doesNotMatch(pt[label]?.pt ?? "", gba, label);
+  for (const item of BOT_HELP) assert.doesNotMatch(item.body, gba, item.id);
+  // o modo dos botões L e R (HELP_TERM_BUTTON_MODE) não existe no bot: o termo não aparece
+  assert.ok(Object.keys(data.contexts).every((context) => !helpItems(context.replace(/^HELPCONTEXT_/, ""), "terms", progress).includes("HELP_TERM_BUTTON_MODE")));
 });
 
 test("AJUDA: o contexto vem do mapa como no SetHelpContextForMap", () => {
@@ -103,6 +123,19 @@ test("AJUDA: a tela do jogo muda entre tópicos, lista e resposta", async () => 
   assert.deepEqual(at(topics, 200, 140), [255, 255, 255]);
   assert.deepEqual(at(answer, 200, 140), [0, 106, 180]);
   assert.deepEqual(at(topics, 2, 80), [0, 0, 0], "barras pretas dos lados");
+});
+
+test("AJUDA sem as dicas do GBA: a barra de cima só tem o \"AJUDA\" (nada de {A}PRÓXIMO, {A}OK, {B}VOLTAR)", async () => {
+  const screens = await Promise.all([
+    composeHelpScreen({ mode: "greeting", text: "Olá!" }),
+    composeHelpScreen({ mode: "topics", items: ["Sobre este jogo"], cursor: 0, description: "Explicações." }),
+    composeHelpScreen({ mode: "list", title: "Termos", items: ["PS", "PP"], cursor: 0 }),
+    composeHelpScreen({ mode: "answer", title: "PS", body: "PS é a vitalidade do Pokémon." }),
+  ]);
+  for (const image of screens) {
+    // HelpSystem_PrintTextRightAlign_Row52 escrevia de 104 + 0x7C para a esquerda: só o azul do fundo
+    for (let y = 0; y < 16; y++) for (let x = 64; x < 232; x++) assert.deepEqual([...image.data.subarray((y * 240 + x) * 4, (y * 240 + x) * 4 + 3)], [0, 123, 197], "dica em " + x + "," + y);
+  }
 });
 
 async function setup() {

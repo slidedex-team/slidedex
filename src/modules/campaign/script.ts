@@ -13,6 +13,7 @@ import { questLogStoryItem, questLogWorldMapFlag, recordQuestLog } from "./quest
 import { POKEMON_JUMP_SPECIES } from "../minigames/pokemonJump.js";
 import { pressingSpeedText } from "../minigames/berryCrush.js";
 import { runWonderCardScript, validateSavedWonderCard, wonderNewsRewardInfo, type MysteryGiftHost } from "../mysteryGift/script.js";
+import { isLinkRoom, linkRoom, seatFacing, USING } from "./cableClub.js";
 
 /** O que o interpretador precisa do resto do bot (mochila, equipe, nomes). */
 /**
@@ -157,6 +158,8 @@ export interface PartyMember {
   traded?: boolean;
   /** GetMonSizeHash (recorde do Magikarp). */
   sizeHash?: number;
+  /** O item que ele segura ("enigma-berry"). */
+  heldItem?: string | null;
 }
 
 export interface DaycareHost {
@@ -925,6 +928,8 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
       if (args[1] === "MSGBOX_YESNO") return pause(host, run, { kind: "yesno", multichoice: false });
       return "next";
     }
+    // messageautoscroll: a fala que passa sozinha ("Pode entrar.", "Encerrando a conexão…")
+    case "messageautoscroll":
     case "message":
       if (collectText) pushText(host, textOf(host, args[0]!));
       return "next";
@@ -1114,7 +1119,9 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
         x = warp.x;
         y = warp.y;
       }
-      await entry.enterMap(host, map, x, y, state.player.facing);
+      // SpawnLinkPlayers: na sala de link cada jogador aparece ao lado do anterior (x + gLocalLinkPlayerId)
+      if (isLinkRoom(map) && state.link) x += state.link.id;
+      await entry.enterMap(host, map, x, y, isLinkRoom(map) ? "up" : state.player.facing);
       // ScrCmd_warp devolve TRUE e o mapa novo recomeça os scripts: o que vem depois (waitstate) nunca roda
       return "end";
     }
@@ -1719,8 +1726,9 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
     case "TryJoinLinkGroup": {
       // VAR_0x8004 = LINK_GROUP_*: em vez de procurar o grupo pelo adaptador, o jogador escolhe os treinadores no Discord
       const group = Number(getVar(state, "VAR_0x8004"));
-      if (group === 3) return pause(host, run, { kind: "link", mode: "trade" });
-      if (group <= 2) return pause(host, run, { kind: "link", mode: "battle", format: group === 2 ? "multi" : group === 1 ? "double" : "single" });
+      const join = name === "TryJoinLinkGroup" ? { join: true as const } : {};
+      if (group === 3) return pause(host, run, { kind: "link", mode: "trade", ...join });
+      if (group <= 2) return pause(host, run, { kind: "link", mode: "battle", format: group === 2 ? "multi" : group === 1 ? "double" : "single", ...join });
       const game = ({ 4: "pokemon-jump", 5: "berry-crush", 6: "dodrio" } as const)[group as 4 | 5 | 6];
       if (!game) {
         state.vars.VAR_RESULT = 5;
@@ -1774,6 +1782,40 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       // SetCableClubWarp: a volta da sala de link é onde o jogador está agora (a porta atrás da atendente)
       state.dynamicWarp = { map: state.map, x: state.player.x, y: state.player.y };
       return "next";
+    case "DoCableClubWarp": {
+      // setwarp MAP_TRADE_CENTER, 5, 8 + DoCableClubWarp: a sala, com cada jogador ao lado do anterior (SpawnLinkPlayers)
+      const target = state.setWarp;
+      state.setWarp = undefined;
+      if (!target || !host.world.maps[target.map]) return "next";
+      await entry.enterMap(host, target.map, target.x + (isLinkRoom(target.map) ? (state.link?.id ?? 0) : 0), target.y, "up");
+      return "end";
+    }
+    case "EnterTradeSeat":
+    case "EnterColosseumPlayerSpot": {
+      // Task_EnterCableClubSeat: VAR_0x8005 é a cadeira; o jogador vira para a mesa (GetDirectionForEventScript) e
+      // espera "Aguarde, por favor" até todos sentarem (o Discord começa a troca ou a batalha) ou apertar B
+      const seat = Number(getVar(state, "VAR_0x8005"));
+      state.player.facing = seatFacing(seat);
+      if (state.link) state.link.seat = seat;
+      if (collectText) pushText(host, textOf(host, "CableClub_Text_PleaseWaitBCancel"));
+      return pause(host, run, { kind: "seat" });
+    }
+    case "Script_ShowLinkTrainerCard":
+      // ShowTrainerCardInLink: o cartão do outro jogador abre só para quem olhou (cableClub.ts) e o script segue
+      return pause(host, run, { kind: "linkcard" });
+    case "CleanupLinkRoomState":
+      // LoadPlayerParty / SavePlayerBag: a batalha do Colosseum não mexe na equipe nem na mochila de verdade
+      return "next";
+    case "ExitLinkRoom":
+    case "ReturnFromLinkRoom": {
+      // QueueExitLinkRoomKey: quem sai leva todos da sala junto (os outros saem pelo Discord, SLIDEDEX_CABLE_LEFT);
+      // ReturnFromLinkRoom volta para o dynamicWarp do SetCableClubWarp, onde o ON_FRAME da atendente se despede
+      const link = state.link;
+      if (name === "ExitLinkRoom" && link) state.strVars.SLIDEDEX_CABLE_LEFT = link.members.filter((_, index) => index !== link.id).join(",");
+      delete state.link;
+      if (!(await dynamicWarp(host, entry))) return "next";
+      return "end";
+    }
     case "RunUnionRoom":
       // a Union Room do bot é o próprio mapa: os outros jogadores dela aparecem na tela e no menu
       return "next";
@@ -1791,9 +1833,16 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       // Route16/18_OnWarpCyclingRoad: na Cycling Road o jogador já chega montado (biking olha FLAG_SYS_ON_CYCLING_ROAD)
       return "next";
     case "IsBadEggInParty":
-    case "DoesPartyHaveEnigmaBerry":
+      // o bot não tem Bad Egg (ovo corrompido)
       result(0);
       return "next";
+    case "DoesPartyHaveEnigmaBerry": {
+      // DoesPartyHaveEnigmaBerry: a Enigma Berry do e-Reader não pode ir para outro jogo (o nome vai em gStringVar1)
+      const enigma = (await host.party()).some((member) => member.heldItem === "enigma-berry");
+      if (enigma) state.strVars.STR_VAR_1 = "Enigma";
+      result(enigma ? 1 : 0);
+      return "next";
+    }
     case "HasAtLeastOneBerry": {
       // HasAtLeastOneBerry: alguma Berry no Berry Pouch (o Berry Crush precisa de uma)
       const bag = (await host.bagItems?.()) ?? {};
@@ -2339,9 +2388,10 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       return "next";
     }
     case "Field_AskSaveTheGame":
-      // EventScript_AskSaveGame: o jogo do bot salva sozinho a cada passo, então "salvou" sempre (gSpecialVar_Result)
-      state.vars.VAR_RESULT = 1;
-      return "next";
+      // Field_AskSaveTheGame (o SAVE do menu antes de ligar o cabo): Sim = 1 e "{PLAYER} salvou o jogo."; Não = 0 e a
+      // atendente desiste (o bot já guarda o jogo a cada passo, então salvar é só confirmar)
+      if (collectText) pushText(host, "Quer salvar o jogo?");
+      return pause(host, run, { kind: "yesno", multichoice: false, save: true });
     case "TryTradeLinkup":
       // o cabo do Cable Club: o jogador escolhe no Discord com quem trocar
       return pause(host, run, { kind: "link", mode: "trade" });
@@ -2416,7 +2466,24 @@ export async function answerScript(host: ScriptHost, answer: number, entry: MapE
   const run = host.state.script;
   if (!run?.pause) return;
   host.state.vars.VAR_RESULT = answer;
+  if (run.pause.kind === "yesno" && run.pause.save && answer === 1) pushText(host, host.playerName + " salvou o jogo.");
   await continueScript(host, entry);
+}
+
+/**
+ * WarpForCableClubActivity: pelo Direct Corner sem fio o script termina na porta e o código C leva todos para a sala
+ * (VAR_CABLE_CLUB_STATE, a volta no SetCableClubWarp e a equipe curada antes das batalhas).
+ */
+export async function warpForCableClubActivity(host: ScriptHost, entry: MapEntry): Promise<void> {
+  const { state } = host;
+  const link = state.link;
+  if (!link || isLinkRoom(state.map)) return;
+  if (link.mode !== "trade") await host.heal();
+  state.vars.VAR_CABLE_CLUB_STATE = USING[link.mode];
+  state.vars.VAR_0x8004 = USING[link.mode];
+  state.dynamicWarp = { map: state.map, x: state.player.x, y: state.player.y };
+  const room = linkRoom(link.mode);
+  await entry.enterMap(host, room.map, room.x + link.id, room.y, "up");
 }
 
 /** Scripts de entrada de mapa (ON_TRANSITION, ON_WARP_INTO_MAP): sem textos nem pausas. */

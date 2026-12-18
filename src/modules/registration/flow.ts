@@ -84,7 +84,7 @@ export async function clockCard(container: Container, userId: string, purpose: C
   const title = purpose === "reg" ? "## Cadastro de treinador" : "## Relógio";
   const body =
     phase === "adjust"
-      ? `Acerte o relógio para a hora de agora: **${formatClock(time)}**\n-# Use os botões como o direcional do jogo, ou digite a hora.`
+      ? `Acerte o relógio para a hora de agora: **${formatClock(time)}**\n-# Ajuste com os botões de hora e minuto, ou digite a hora.`
       : `**${formatClock(time)}**: essa é a hora certa?`;
   const card = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text(title, body));
   if (image) card.addMediaGalleryComponents(gallery({ url: image.url, description: formatClock(time) }));

@@ -1,7 +1,5 @@
 <div align="center">
 
-<img src="docs/images/batalha-frlg.png" alt="Batalha do SlideDex no estilo FireRed" width="480">
-
 # SlideDex
 
 **Pokémon da Gen 3 dentro do Discord, fiel aos jogos originais.**
@@ -22,7 +20,6 @@ Jogue a campanha do FireRed pelo Discord: mapas, história, treinadores, ginási
 [![Testes](https://img.shields.io/badge/testes-node%3Atest-informational)](#scripts)
 
 [Recursos](#recursos) ·
-[Capturas de tela](#capturas-de-tela) ·
 [Comandos](#comandos) ·
 [Como rodar](#como-rodar) ·
 [Arquitetura](#arquitetura) ·
@@ -38,27 +35,6 @@ O SlideDex é um bot de Pokémon para Discord feito para jogar **o FireRed de ve
 Os números de batalha, as fórmulas, os scripts dos mapas, as lojas, os textos e os gráficos saem dos decomps [pret/pokefirered](https://github.com/pret/pokefirered) e [pret/pokeemerald](https://github.com/pret/pokeemerald). Tudo é em português do Brasil, com os nomes próprios em inglês, como nos jogos da época.
 
 Junto com o bot há o site [slidedex.squareweb.app](https://slidedex.squareweb.app), com o mapa de Kanto e os jogadores, Pokédex, golpes, itens e um guia.
-
-## Capturas de tela
-
-<table>
-  <tr>
-    <td align="center"><img src="docs/images/batalha-frlg.png" width="360" alt="Batalha no FireRed"><br><sub>Batalha (FireRed/LeafGreen)</sub></td>
-    <td align="center"><img src="docs/images/batalha-emerald.png" width="360" alt="Batalha no Emerald"><br><sub>Batalha (Emerald)</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/images/captura-frlg.png" width="360" alt="Poké Ball balançando"><br><sub>Captura</sub></td>
-    <td align="center"><img src="docs/images/equipe-frlg.png" width="360" alt="Tela de equipe do FireRed"><br><sub>Equipe (FireRed/LeafGreen)</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/images/tm-case-frlg.png" width="360" alt="TM Case do FireRed"><br><sub>TM Case (FireRed/LeafGreen)</sub></td>
-    <td align="center"><img src="docs/images/mochila-emerald.png" width="360" alt="Mochila do Emerald"><br><sub>Mochila (Emerald)</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/images/equipe-emerald.png" width="360" alt="Tela de equipe do Emerald"><br><sub>Equipe (Emerald)</sub></td>
-    <td align="center"><img src="docs/images/relogio-emerald.png" width="360" alt="Relógio de parede do Emerald"><br><sub>Cadastro: relógio do Emerald</sub></td>
-  </tr>
-</table>
 
 ## Recursos
 
@@ -101,13 +77,14 @@ Junto com o bot há o site [slidedex.squareweb.app](https://slidedex.squareweb.a
 - Trocas pelo `.troca` ou pelo Trade Center do Cable Club.
 - Colosseum (Simples, Dupla e Multi) e `.desafiar @treinador` direto do chat, com W.O., placar, regra Nível 50 e o GIF do lado de cada jogador.
 - Union Room com os jogadores do servidor, bate-papo, Ver cartão, perfil do Easy Chat e o treinador do e-Reader.
+- Cable Club como no jogo (salvar, entrar na sala e sentar à mesa) e **encontro no mapa**: fale com outro jogador perto de você para batalhar ou trocar ali mesmo.
 - **Cartas (Mail)** escritas com o Easy Chat, presas no Pokémon e guardadas na caixa de correio do PC.
 - Minijogos sem fio: Berry Crush, Pokémon Jump e Dodrio Berry Picking, com Berry Powder.
 
 ### Telas e menus · [detalhes](docs/telas.md)
 
 - Telas do jogo desenhadas a partir dos decomps: batalha, mochila, equipe, resumo, PC, loja, Pokédex e mais.
-- Tudo com Components V2: selects para escolher, botões para agir, sem setas nem CANCELAR.
+- Tudo com Components V2: selects para escolher, botões para agir, sem CANCELAR nem dicas de botão do GBA.
 - Poké Mart com quantidade digitada, caixas do PC com nome e papel de parede, Opções do jogo.
 - Pokédex com a página ÁREA e TAMANHO e o grito de cada Pokémon como áudio.
 - Cartão de treinador com tempo de jogo e ranking do servidor no palco do Hall of Fame.
@@ -142,7 +119,7 @@ Prefixo padrão `.`. Atalhos e detalhes em [docs/comandos.md](docs/comandos.md).
 | `.mochila [bolso]` | Mochila do jogo. |
 | `.usar <item> [posição]` | Usa um item direto. |
 | `.site` | Link do site. |
-| `.ajuda [comando]` | Lista os comandos ou explica um. |
+| `.ajuda [comando]` | Lista os comandos e o que dá para fazer no jogo, com um menu para ver cada um. |
 
 ## Como rodar
 
@@ -225,7 +202,7 @@ A lista completa está em [docs/roadmap.md](docs/roadmap.md).
 
 O SlideDex é um projeto de fãs, sem fins lucrativos e **sem nenhuma ligação** com a Nintendo, a Game Freak, a Creatures Inc. ou The Pokémon Company. Pokémon e todos os nomes, personagens e gráficos relacionados são marcas e propriedade dos seus respectivos donos.
 
-O repositório não distribui sprites nem gráficos dos jogos: eles são gerados na máquina de quem roda o bot, a partir dos projetos de decompilação da comunidade [pret](https://github.com/pret) e da [PokeAPI](https://github.com/PokeAPI/sprites). As imagens em `docs/images` são capturas de tela do bot, usadas só para ilustrar o projeto.
+O repositório não distribui sprites nem gráficos dos jogos: eles são gerados na máquina de quem roda o bot, a partir dos projetos de decompilação da comunidade [pret](https://github.com/pret) e da [PokeAPI](https://github.com/PokeAPI/sprites).
 
 ## Créditos
 

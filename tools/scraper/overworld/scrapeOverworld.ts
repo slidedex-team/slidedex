@@ -16,8 +16,8 @@ export async function campaignMaps(source: DecompSource): Promise<string[]> {
   const names: string[] = [];
   for (const group of groups.group_order) {
     for (const name of groups[group] ?? []) {
-      // salas de link: só a Union Room é um mapa de verdade no bot (Trade Center e Colosseum acontecem no canal)
-      if (group === "gMapGroup_Link" && name !== "UnionRoom") continue;
+      // salas de link: Union Room, Trade Center e os Colosseums (o Record Corner não existe no FRLG: o script é um nop)
+      if (group === "gMapGroup_Link" && name === "RecordCorner") continue;
       // SaffronCity_Connection: a Saffron murada que as rotas 5 a 8 mostram na divisa (só cenário)
       if (/Unused|SaffronCity_Connection/.test(name)) continue;
       names.push(name);
@@ -27,7 +27,20 @@ export async function campaignMaps(source: DecompSource): Promise<string[]> {
 }
 
 /** Gráficos de personagem que o bot desenha além dos NPCs dos mapas (o jogador). */
-const FIELD_SCRIPT_ROOTS = ["EventScript_EggHatch", "SafariZone_EventScript_TimesUp", "SafariZone_EventScript_OutOfBalls", "SafariZone_EventScript_OutOfBallsMidBattle", "SafariZone_EventScript_RetirePrompt"];
+const FIELD_SCRIPT_ROOTS = [
+  "EventScript_EggHatch",
+  "SafariZone_EventScript_TimesUp",
+  "SafariZone_EventScript_OutOfBalls",
+  "SafariZone_EventScript_OutOfBallsMidBattle",
+  "SafariZone_EventScript_RetirePrompt",
+  // overworld.c nas salas de link: sair pela porta (CreateConfirmLeaveTradeRoomPrompt), todos saindo
+  // (KeyInterCB_WaitForPlayersToExit) e falar com o outro jogador (TryInteractWithPlayer)
+  "TradeCenter_ConfirmLeaveRoom",
+  "CableClub_EventScript_DoLinkRoomExit",
+  "CableClub_EventScript_ReadTrainerCard",
+  "CableClub_EventScript_ReadTrainerCardColored",
+  "CableClub_EventScript_TooBusyToNotice",
+];
 
 const EXTRA_GRAPHICS = [
   "OBJ_EVENT_GFX_RED_NORMAL",

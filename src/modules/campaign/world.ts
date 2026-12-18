@@ -260,6 +260,10 @@ export const MAP_LABELS: Record<string, string> = {
   MAP_VIRIDIAN_CITY_GYM: "Ginásio de Viridian",
   MAP_ROUTE22_NORTH_ENTRANCE: "Portão da Liga Pokémon",
   MAP_VIRIDIAN_CITY_POKEMON_CENTER_2F: "Centro Pokémon (2º andar)",
+  // as salas de link do Cable Club
+  MAP_TRADE_CENTER: "Trade Center",
+  MAP_BATTLE_COLOSSEUM_2P: "Colosseum",
+  MAP_BATTLE_COLOSSEUM_4P: "Colosseum",
   MAP_ROUTE5_SOUTH_ENTRANCE: "Portão da Route 5",
   MAP_ROUTE5_POKEMON_DAY_CARE: "Day-Care Pokémon",
   MAP_UNDERGROUND_PATH_NORTH_ENTRANCE: "Underground Path (entrada norte)",

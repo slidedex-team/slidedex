@@ -4,7 +4,6 @@ import { drawText, encodeText, measureText } from "../battle-render/font.js";
 import { blit, createImage, cropImage, encodePng, fillRect, type Rgb, type RgbaImage } from "../battle-render/image.js";
 import { paths } from "../../shared/paths.js";
 import { translateTypeIcon } from "../summary-render/ptLabels.js";
-import { controlsWidth, drawControls } from "./index.js";
 
 /**
  * A página ÁREA da Pokédex do FireRed (DexScreen_DrawMonAreaPage): a moldura 28x14, o ícone (1,2), o número e o nome
@@ -29,9 +28,6 @@ export const ISLAND_WINDOWS: [number, number][] = [
 const ISLAND_FILES = ["one-island", "two-island", "three-island", "four-island", "five-island", "six-island", "seven-island"];
 
 export interface DexAreaScreen {
-  controls: string;
-  /** gText_Cry ({START}CRY) no canto esquerdo da barra de baixo. */
-  cry: string;
   labels: { size: string; area: string; unknown: string };
   mon: { dex: number; name: string; caught: boolean; types: string[]; icon?: string | undefined; pic?: string | undefined };
   /** A foto do treinador (Red ou Leaf) para a silhueta. */
@@ -90,10 +86,7 @@ export async function composeDexAreaScreen(screen: DexAreaScreen): Promise<RgbaI
   blit(target, await image(DIR + "area-bg.png"), 0, 0);
   fillRect(target, 0, 0, 240, 16, bar[15]!);
   fillRect(target, 0, 144, 240, 16, bar[15]!);
-  const barText = { fg: bar[1]!, shadow: bar[2]!, bg: null };
-  // a barra de baixo: {START}GRITO em 8 e os controles alinhados à direita (DexScreen_PrintControlInfo)
-  await drawControls(target, screen.cry, fonts, barText, image, { right: 8 + controlsWidth(screen.cry, fonts, (await image(DIR + "keypad-start.png")).width), y: 144 + 2 });
-  await drawControls(target, screen.controls, fonts, barText, image);
+  // a barra de baixo fica só na cor dela, sem o {START}CRY e os controles do GBA (os botões Grito e Ficha da mensagem)
 
   const { mon } = screen;
   // ListMenu_DrawMonIconGraphics na janela (1,2) de 4x4

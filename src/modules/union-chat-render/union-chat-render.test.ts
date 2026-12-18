@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
 import { paths } from "../../shared/paths.js";
-import { CHAT_COLORS, CHAT_HINTS, chatScreenName, composeUnionChat, composeWirelessStatus, wirelessNumber } from "./index.js";
+import { image as loadImage } from "../campaign/render.js";
+import { CHAT_COLORS, CHAT_HEADER, chatScreenName, composeUnionChat, composeWirelessStatus, wirelessNumber } from "./index.js";
 
 const ready = existsSync(paths.resolve("assets/union-room/chat-bg.png"));
 const has = (image: { width: number; data: Uint8Array }, x0: number, y0: number, x1: number, y1: number, color: readonly number[]) => {
@@ -13,10 +14,9 @@ const has = (image: { width: number; data: Uint8Array }, x0: number, y0: number,
   return false;
 };
 
-test("bate-papo: o nome cabe em PLAYER_NAME_LENGTH e as dicas da faixa de cima estão em português", () => {
+test("bate-papo: o nome cabe em PLAYER_NAME_LENGTH e os números da tela sem fio têm 2 dígitos", () => {
   assert.equal(chatScreenName("Brockzinho"), "Brockzi");
   assert.equal(chatScreenName("{x}"), "x");
-  assert.deepEqual(CHAT_HINTS.map((hint) => hint.label), ["OK", "VOLTAR", "TROCAR", "ENVIAR"]);
   assert.equal(wirelessNumber(7), " 7");
   assert.equal(wirelessNumber(120), "99");
 });
@@ -30,6 +30,19 @@ test("bate-papo: cada linha na cor de quem mandou (PrintTextOnWin0Colorized) e s
   assert.ok(has(image, 64, 8, 232, 8 + 15, CHAT_COLORS[3]!.fg));
   assert.ok(has(image, 64, 8 + 8 * 15, 232, 8 + 9 * 15, CHAT_COLORS[1]!.fg));
   assert.ok(!has(image, 64, 8, 232, 8 + 15, CHAT_COLORS[2]!.fg));
+});
+
+test("bate-papo sem as dicas do GBA: a faixa de cima só no azul dela (sem A OK, B VOLTAR, SELECT, START) e sem o botão R", { skip: !ready && "rode npm run assets" }, async () => {
+  const image = await composeUnionChat({ lines: [{ text: "RED{CLEAR_TO 42}:Oi!", color: 0 }] });
+  for (let y = 0; y < CHAT_HEADER.height; y++) for (let x = 0; x < 240; x++) assert.deepEqual([...image.data.subarray((y * 240 + x) * 4, (y * 240 + x) * 4 + 3)], CHAT_HEADER.color, "dica em " + x + "," + y);
+  // o sprite do botão R (CreatePageSwitchUISprites em 8,152): nenhum pixel dele no canto de baixo
+  const r = await loadImage("assets/union-room/chat-r-button.png");
+  const opaque = [...Array(r.width * r.height).keys()].filter((i) => r.data[i * 4 + 3]);
+  const same = opaque.filter((i) => {
+    const at = ((144 + Math.floor(i / r.width)) * 240 + (i % r.width)) * 4;
+    return image.data[at] === r.data[i * 4] && image.data[at + 1] === r.data[i * 4 + 1] && image.data[at + 2] === r.data[i * 4 + 2];
+  });
+  assert.ok(same.length < opaque.length / 4, same.length + " de " + opaque.length + " pixels do botão R");
 });
 
 test("tela sem fio: o total em vermelho e o título em verde (WCSS_AddTextPrinterParameterized)", { skip: !ready && "rode npm run assets" }, async () => {

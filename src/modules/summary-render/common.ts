@@ -85,7 +85,7 @@ export interface SummaryMon {
 export interface SummaryInput {
   versionGroup: SummaryVersionGroup;
   page: SummaryPage;
-  /** move-detail/contest-detail: posição do cursor (0-3 golpes, 4 = CANCELAR). Padrão 0. */
+  /** move-detail/contest-detail: posição do cursor (0-3, os golpes; sem o CANCEL do jogo). Padrão 0. */
   moveCursor?: number;
   mon: SummaryMon;
 }

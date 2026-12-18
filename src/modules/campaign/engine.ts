@@ -36,6 +36,7 @@ import { vsSeekerStep } from "./vsSeeker.js";
 import { npcEmoji, placeEmoji, placeOf } from "./overworldEmojis.js";
 import { roamerOnMapChange, tryRoamerEncounter } from "./roamer.js";
 import { questLogEnterMap } from "./questLog.js";
+import { CARD_COLORS, isLinkRoom, seatFacing, seatLabel, seatOfScript } from "./cableClub.js";
 import { caveLadder, cellAt, cellBehavior, cellCollision, cellElevation, cellEncounter, isOutdoors, isSurfable, liveCell, mapLabel, type EncounterTable, type World, type WorldMap } from "./world.js";
 import type { FieldAbilities, Rod } from "./state.js";
 
@@ -741,6 +742,21 @@ export function destinations(host: Walker & { rivalName: string }): Destination[
   });
   if (monitorGoals.length) result.push({ key: "wireless", label: "Ver: Monitor da comunicação sem fio", emoji: "📡", goals: monitorGoals, targets: monitorGoals.map((goal) => ({ x: goal.x, y: goal.y - 1 })) });
   result.push(...hiddenItemDestinations(host, map), ...fishingDestinations(host, map), ...boulderDestinations(host, map, objects));
+  // as cadeiras das salas de link (os gatilhos EnterTradeSeat / EnterColosseumPlayerSpot); a de quem já sentou não entra
+  if (isLinkRoom(map.id)) {
+    for (const coord of map.coords) {
+      const seat = seatOfScript(coord.script);
+      if (seat === undefined || state.link?.taken?.some((spot) => spot.x === coord.x && spot.y === coord.y)) continue;
+      const goal: Goal = { x: coord.x, y: coord.y, facing: seatFacing(seat), arrival: { kind: "script", label: coord.script } };
+      result.push({ key: "seat:" + seat, label: seatLabel(map.id, seat), emoji: map.id === "MAP_TRADE_CENTER" ? "🪑" : "⚔️", goals: [goal], targets: [{ x: coord.x, y: coord.y }] });
+    }
+    // TryInteractWithPlayer: os outros da conexão, de frente para eles
+    for (const peer of state.link?.taken ?? []) {
+      if (!peer.userId) continue;
+      const goals: Goal[] = FACINGS.map((facing) => ({ ...step(peer, opposite(facing)), facing, arrival: { kind: "linkcard", userId: peer.userId! } }));
+      result.push({ key: "lp:" + peer.userId, label: "Falar com " + (peer.name ?? "Treinador"), emoji: "🧑", goals, targets: [{ x: peer.x, y: peer.y }] });
+    }
+  }
   const warpGroups = new Map<string, Goal[]>();
   map.warps.forEach((warp) => {
     if (warp.landing) return;
@@ -754,6 +770,12 @@ export function destinations(host: Walker & { rivalName: string }): Destination[
   for (const [key, goals] of warpGroups) {
     if (key.startsWith("MAP_DYNAMIC#")) {
       const floor = state.dynamicWarp?.map;
+      if (isLinkRoom(map.id)) {
+        // CreateConfirmLeaveTradeRoomPrompt: na porta da sala de link, olhando para baixo, a atendente pergunta se encerra
+        const doors = map.warps.filter((warp) => warp.dest === "MAP_DYNAMIC").map((warp) => ({ x: warp.x, y: warp.y, facing: "down" as Facing, arrival: { kind: "script", label: "TradeCenter_ConfirmLeaveRoom" } as Arrival }));
+        result.push({ key: "w:" + key, label: "Sair da sala", emoji: "🚪", goals: doors, targets: doors.map(({ x, y }) => ({ x, y })) });
+        continue;
+      }
       if (map.id === "MAP_UNION_ROOM") {
         result.push({ key: "w:" + key, label: "Sair da Union Room", emoji: "🚪", goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(floor && world.maps[floor] ? {} : { soon: true }) });
         continue;
@@ -1472,6 +1494,17 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
     case "script":
       await startScript(host, arrival.label, mapEntry);
       break;
+    case "linkcard": {
+      // TryInteractWithPlayer + GetSeeingLinkPlayerCardMsg: o nome (e a cor do cartão pelas estrelas) em STR_VAR_1/2
+      const peer = state.link?.taken?.find((entry) => entry.userId === arrival.userId);
+      if (!peer) break;
+      state.strVars.STR_VAR_1 = peer.name ?? "Treinador";
+      state.strVars.SLIDEDEX_LINK_CARD = arrival.userId;
+      const stars = Math.min(peer.stars ?? 0, CARD_COLORS.length);
+      if (stars) state.strVars.STR_VAR_2 = CARD_COLORS[stars - 1]!;
+      await startScript(host, peer.busy ? "CableClub_EventScript_TooBusyToNotice" : stars ? "CableClub_EventScript_ReadTrainerCardColored" : "CableClub_EventScript_ReadTrainerCard", mapEntry);
+      break;
+    }
     case "talk": {
       const object = map.objects.find((entry) => entry.id === arrival.object);
       if (!object) break;
