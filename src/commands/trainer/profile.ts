@@ -12,6 +12,7 @@ import { attachment, COLORS, errorNotice, gallery, separator, text, v2, type V2P
 import { kantoCount, nationalCount, pokedexFlags } from "../../modules/pokedex/dex.js";
 import { achievement } from "../../modules/missions/rules.js";
 import { profileOf } from "../../modules/campaign/script.js";
+import { lookSuffix } from "../../modules/look/catalog.js";
 
 type Side = "front" | "back";
 
@@ -42,6 +43,7 @@ export async function profileCard(container: Container, trainer: TrainerRow, nam
       : trainerCardStars({ versionGroup, hallOfFame, pokedexComplete: hasAllHoennMons(regional) });
   // Tempo de jogo: só o tempo jogando (pausas longas não contam); o limite do jogo é 999:59
   const minutes = Math.min(999 * 60 + 59, Math.max(0, Math.floor(trainer.playMs / 60_000)));
+  const look = versionGroup === "firered-leafgreen" ? lookSuffix(gender === "female", campaign?.look) : "";
   const png = await renderTrainerCard(
     {
       versionGroup,
@@ -56,8 +58,8 @@ export async function profileCard(container: Container, trainer: TrainerRow, nam
       playTime: { hours: Math.floor(minutes / 60), minutes: minutes % 60 },
       stars,
       badges: (await container.campaigns?.badges(trainer.userId)) ?? Array<boolean>(8).fill(false),
-      // o visual escolhido no site (só a foto do FRLG tem as cores mapeadas)
-      ...(campaign?.look && versionGroup === "firered-leafgreen" ? { trainerPic: "assets/trainer-card/firered-leafgreen/trainer-" + gender + ".png@" + campaign.look } : {}),
+      // o visual da Leaf escolhido no site (a foto do cartão do FRLG)
+      ...(look ? { trainerPic: "assets/trainer-card/firered-leafgreen/trainer-female.png" + look } : {}),
       ...(link && campaign ? { link: { profile: profileOf(campaign) } } : {}),
       back: {
         ...(debutSeconds !== undefined ? { hallOfFameDebut: { hours: Math.floor(debutSeconds / 3600), minutes: Math.floor(debutSeconds / 60) % 60, seconds: debutSeconds % 60 } } : {}),

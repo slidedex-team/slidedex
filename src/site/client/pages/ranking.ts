@@ -1,10 +1,11 @@
 import { byId, el, getJson, icon, pageData } from "../dom.js";
-import { avatar } from "../shell.js";
+import { avatar, photoUrl } from "../shell.js";
 
 interface Row {
   posicao: number;
   nome: string;
   menina: boolean;
+  foto?: string;
   online: boolean;
   voce: boolean;
   valor: string;
@@ -53,7 +54,7 @@ export function startRanking(): void {
           ? el(
               "div",
               { class: "pod p" + row.posicao + (row.voce ? " you" : ""), role: "link", tabindex: 0, onclick: profile(row), onkeydown: (event: KeyboardEvent) => event.key === "Enter" && profile(row)() },
-              el("div", { class: "ph" }, el("img", { class: "px", src: "/img/foto/" + (row.menina ? "leaf" : "red") + "-frente.png", alt: "", width: 128, height: 128 })),
+              el("div", { class: "ph" }, el("img", { class: "px", src: photoUrl(row), alt: "", width: 128, height: 128 })),
               el("div", { class: "blk" }, el("span", { class: "pos" }, String(row.posicao)), el("span", { class: "nm" }, row.voce ? row.nome + " (você)" : row.nome), el("span", { class: "val" }, row.valor)),
             )
           : el("div", { class: "pod empty-pod", "aria-hidden": "true", "data-i": index }),

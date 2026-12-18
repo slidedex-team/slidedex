@@ -50,7 +50,7 @@ export interface HofMon {
 
 export interface HofScreen {
   team: HofMon[];
-  player: { name: string; female: boolean; trainerId: number; playMinutes: number; /** o visual do site */ look?: string };
+  player: { name: string; female: boolean; trainerId: number; playMinutes: number; /** o código do visual da Leaf (look/catalog.ts) */ look?: string };
 }
 
 export const HOF_TEXT = {

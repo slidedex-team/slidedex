@@ -65,7 +65,7 @@ export const dexNo = (dex: number) => "#" + String(dex).padStart(3, "0");
 /** Versão de cada arquivo de /static (o servidor preenche ao iniciar) para o navegador não usar um script velho. */
 export const STATIC_VERSIONS: Record<string, string> = {};
 
-/** Versão do desenho do personagem (as máscaras e o código que veste o boneco): vai no ?v= das imagens do personagem para o cache não mostrar o desenho velho. */
+/** Versão da foto da Leaf com visual (a folha e o código que monta a foto): vai no ?v= das fotos para o cache não mostrar a foto velha. */
 export const LOOK_RENDER = { version: "" };
 
 export const asset = (name: string) => "/static/" + name + (STATIC_VERSIONS[name] ? "?v=" + STATIC_VERSIONS[name] : "");
@@ -121,7 +121,7 @@ export function page(options: PageOptions): string {
 <div class="me" id="me"><a class="btn btn-ink btn-s" href="/entrar">Entrar</a></div>
 </div></div></header>`;
   const tabs = html`<nav class="tabs-m" aria-label="Principal">${TABS.map(([section, href, label, name]) => html`<a href="${href}"${current(options.active, section)}>${icon(name)}<span>${label}</span></a>`)}</nav>`;
-  const footer = html`<footer class="foot"><div class="wrap"><span>SlideDex é um bot de Discord feito por fãs. Pokémon e os nomes relacionados são marcas da Nintendo, Game Freak e Creatures. Gráficos e dados dos projetos pokefirered e pokeemerald.</span><span class="foot-links"><a href="/golpes">Golpes</a><a href="/itens">Itens</a></span></div></footer>`;
+  const footer = html`<footer class="foot"><div class="wrap"><span>SlideDex é um bot de Discord feito por fãs. Pokémon e os nomes relacionados são marcas da Nintendo, Game Freak e Creatures. Gráficos e dados dos projetos pokefirered e pokeemerald.</span></div></footer>`;
   return "<!doctype html>" + html`<html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -130,9 +130,10 @@ export function page(options: PageOptions): string {
 <meta name="description" content="${options.description ?? "SlideDex: Pokémon FireRed jogado no Discord. O mapa ao vivo do servidor, a Pokédex, o ranking e como jogar."}">
 <meta property="og:title" content="${title}">
 <meta property="og:site_name" content="SlideDex">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#d83820">
 <link rel="icon" href="/img/item/poke-ball.png">
 <script>${raw(THEME_BOOT)}</script>
+<link rel="preload" href="/fonte/frlg.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="${asset("fonts/rounded-800.woff2")}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${asset("fonts/inter.woff2")}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${asset("site.css")}">

@@ -5,6 +5,9 @@ import type { StaticFiles } from "../bundle.js";
 import type { SiteCommunity } from "../community.js";
 import type { SiteContext } from "../context.js";
 import { HTML_CACHE, htmlReply, IMMUTABLE, PRIVATE, redirect, textReply, type Reply, type Route } from "../http.js";
+import { loadTrainerCatalog } from "../../domain/trainers/index.js";
+import { npcPage, npcsPage } from "../npcPages.js";
+import { buildNpcs, type Npc } from "../npcs.js";
 import { characterPage, commandsPage, homePage, itemPage, itemsPage, mapPage, movePage, movesPage, notFoundPage, pokedexPage, pokemonPage, profilePage, rankingPage } from "../pages.js";
 
 /** As páginas do site (as iguais para todo mundo ficam prontas na memória) e os arquivos de /static. */
@@ -28,6 +31,17 @@ export function pageRoutes(ctx: SiteContext, community: SiteCommunity, statics: 
     return pool.length ? catalog.data.species(featuredSpecies(weekKey(Date.now()), pool)) : undefined;
   };
 
+  /** As pessoas do mapa (montadas uma vez, na primeira visita à página NPCs). */
+  let npcs: Promise<{ list: Npc[]; bySlug: Map<string, Npc> }> | undefined;
+  const npcIndex = () => {
+    npcs ??= loadTrainerCatalog().then((trainers) => {
+      const list = buildNpcs(catalog, maps, trainers);
+      return { list, bySlug: new Map(list.filter((npc) => npc.slug).map((npc) => [npc.slug!, npc])) };
+    });
+    npcs.catch(() => (npcs = undefined));
+    return npcs;
+  };
+
   const route: Route = (request, parts) => {
     const [section, slug, extra] = parts;
     if (!section) return cachedPage("/" + weekKey(Date.now()), () => homePage(catalog, views, featured()));
@@ -42,6 +56,7 @@ export function pageRoutes(ctx: SiteContext, community: SiteCommunity, statics: 
       if (section === "pokedex") return cachedPage("/pokedex", () => pokedexPage(catalog));
       if (section === "golpes") return cachedPage("/golpes", () => movesPage(catalog));
       if (section === "itens") return cachedPage("/itens", () => itemsPage(catalog));
+      if (section === "npcs") return npcIndex().then(({ list }) => cachedPage("/npcs", () => npcsPage(list)));
       if (section === "comandos") return cachedPage("/comandos", () => commandsPage());
       if (section === "mapa") return cachedPage("/mapa", () => mapPage(views));
       if (section === "personagem") return cachedPage("/personagem", () => characterPage());
@@ -72,6 +87,12 @@ export function pageRoutes(ctx: SiteContext, community: SiteCommunity, statics: 
       if (section === "golpes") {
         const move = catalog.moveByName.get(slug);
         if (move) return cachedPage("/golpes/" + move.name, () => movePage(catalog, move));
+      }
+      if (section === "npcs") {
+        return npcIndex().then(({ bySlug }) => {
+          const npc = bySlug.get(slug);
+          return npc ? cachedPage("/npcs/" + npc.slug, () => npcPage(npc)) : undefined;
+        });
       }
       if (section === "itens") {
         const item = catalog.itemByName.get(slug);

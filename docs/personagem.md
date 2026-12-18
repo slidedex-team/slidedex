@@ -2,130 +2,76 @@
 
 [← Voltar ao README](../README.md) · [Todos os documentos](README.md)
 
-No [site](site.md), clicar no seu nome abre o menu da conta, com a moldura e a fonte do jogo: **Ver no mapa**, **Personagem** e **Sair**. A tela **Personagem** muda o visual do seu boneco, como no PokeMMO, e o visual aparece no bot e no site.
+Quem joga com a **Leaf** monta a própria **foto de treinadora**: a foto de frente de 64x64 do FireRed, a mesma do cartão de treinador e do início das batalhas. A tela fica no [site](site.md), em **Personagem** (no menu da conta e no botão **Mudar visual** do perfil). O boneco do mapa e a foto de costas da batalha continuam os da Leaf do jogo. A personalização do Red chega depois: por enquanto a tela avisa isso para quem joga com ele.
 
 ## A tela Personagem
 
-- Troca as cores do Red ou da Leaf: boné ou chapéu, cabelo, jaqueta ou blusa, calça ou saia, pele, mochila ou bolsa e sapatos.
-- Acrescenta o **Cabelo**, o **Chapéu** e a **Roupa** de personagens do FireRed que usam o mesmo boneco de 9 quadros, combináveis entre si como os cosméticos do PokeMMO.
-- Cada peça tem paletas de 3 tons no estilo do GBA, pintadas pixel a pixel pelas máscaras de `data/look`, inclusive nos dois passos da caminhada de cada lado.
-- Prévias: o personagem de corpo inteiro (a foto do cartão de treinador), o boneco do mapa virando para os 4 lados e a foto de costas da batalha.
-- Botões **Sortear** e **Original**.
+- À esquerda, a prévia da foto em tamanho grande (o mesmo PNG que o bot usa), o resumo do que está vestido, **Salvar** e **Voltar ao padrão**.
+- **Vestimenta**: as abas **Roupa**, **Cabelo**, **Chapéu** e **Sapatos**, cada opção com a miniatura da Leaf já vestida com ela (os sapatos mostram só as pernas).
+- **Cores**: uma fileira de bolinhas para **Pele**, **Olhos**, **Cabelo**, **Camisa**, **Calça** e **Sapato**.
+- Escolher uma roupa ou um cabelo põe as cores daquela peça na folha; depois dá para trocar cada cor à vontade.
+- **Salvar** manda o visual para o bot (como os pedidos da [viagem](viagem.md#como-o-site-fala-com-o-bot)) e a resposta aparece na tela: "Visual salvo: a sua foto de treinadora já aparece assim no cartão, nas batalhas e no site."
+- **Voltar ao padrão** volta para a Leaf do jogo.
+- Sem entrar com o Discord, ou antes de começar o jogo, a tela é um provador: dá para montar e ver, só não dá para salvar.
 
-### Guarda-roupa
+## As peças
 
-- Cada linha tem as setas para passar uma a uma e uma miniatura (o boneco com o cabelo, o chapéu ou a roupa escolhida).
-- Clicar na miniatura ou no nome (ou apertar Espaço) abre o **guarda-roupa** daquela parte, com todas as opções lado a lado: o boneco do jogador já vestido com cada uma, ou os 3 tons de cada cor.
-- O guarda-roupa é navegável pelas setas do teclado e fecha com **VOLTAR** ou Esc.
-- A caixa de mensagem quebra as linhas pela largura da tela, sem passar da borda no celular.
+Tudo sai da folha `data/look/leaf-folha.png`, desenhada pelo dono do projeto em cima da foto da Leaf do FireRed. Cada linha da folha é uma parte, e cada opção é a Leaf inteira vestida com aquela peça:
 
-### Provador
+| Parte | Opções |
+|:--|:--|
+| Roupa (17) | Nenhuma, Leaf, Moça, Aventureiro, Vestido, Casual, Elegante, Esportivo, Banho, Empregada, Artista, Descolado, Misty, Erika, Sabrina, Lorelei, Agatha |
+| Cabelo (15) | Careca, Leaf, Moça, Aventureiro, Jovem, Descolado, Elegante, Curtinho, Psíquico, Artista, Misty, Erika, Sabrina, Lorelei, Agatha |
+| Chapéu (7) | Nenhum, Leaf, Aventureiro, Jovem, Maníaco, Elegante, Red |
+| Sapatos (4) | Descalça, Leaf, Tênis, Sapato |
 
-- Sem entrar com o Discord (ou antes de começar o jogo), a tela vira um provador: dá para montar o visual do Red ou da Leaf (o botão **LEAF**/**RED** troca) e ver as prévias, só não dá para salvar.
+O padrão é sempre a opção **Leaf** de cada parte, com as cores da Leaf: a foto fica igual à do jogo.
 
-## Cabelo
+### Como a folha é recortada
 
-- São 34 cabelos: Red, Leaf, Blue, Poké Dude, Lass, Beauty, Cooltrainer, Rocker, Giovanni, Lorelei, Prof. Oak, Bill...
-- Vem só o cabelo, alinhado pelos olhos, e o rosto continua o do Red ou da Leaf.
-- Quem usa chapéu no jogo ganha a versão sem chapéu.
-- Na foto de frente, sem chapéu, o Red e a Leaf têm cabelo desenhado no tamanho da cabeça deles, com franja até os olhos (curto ou comprido, conforme o cabelo escolhido).
+- Cada célula tem 64x64, o mesmo quadro da foto do jogo (sem realinhar nada).
+- As linhas começam em y = 4, 80, 155 e 230. A coluna 0 é o **OG** (a foto original, só para conferência: o rótulo "OG" nas linhas 4 a 7 da célula é ignorado) e a opção n começa em x = 62 + 45 · (n − 1).
+- O fundo `#e7ffdf` vira transparente.
+- A primeira opção de cada linha é a mesma base: a Leaf careca, de roupa de baixo branca, descalça e com a Poké Ball.
+- O teste `src/modules/look/look.test.ts` confere pixel a pixel que a montagem de cada opção sozinha dá exatamente a célula da folha (47 de 47: os 4 OG e as 43 peças).
 
-## Chapéu
+## Camadas
 
-- É uma camada separada por cima do cabelo: Original, Nenhum e os 16 dos personagens.
-- Os 16: o boné do Red, o chapéu da Leaf, Youngster, Bug Catcher, Camper, Picnicker, Hiker, Sailor, Gentleman, Fisherman, Swimmer, Team Rocket ♂ e ♀, Chef, Capitão e Policial.
-- O cabelo que passaria por cima do chapéu some.
+Cada peça é a diferença entre a célula dela e a base. A foto é montada em `src/modules/look/render.ts`, nesta ordem:
 
-## Cores e enfeites
+1. A base.
+2. O que cada peça descobre ou pinta de pele (roupa, chapéu, sapatos e cabelo).
+3. O cabelo, os sapatos, a roupa e o chapéu, um por cima do outro: o cabelo comprido fica atrás da roupa e o chapéu fica por cima do cabelo.
+4. Os acertos da Leaf do jogo (os poucos pixels em que a foto original não é a soma das peças), que entram só quando as peças são as da Leaf.
 
-- A cor do chapéu pinta só o tecido do chapéu, e a cor do cabelo, só o cabelo.
-- Os enfeites ficam na cor do jogo: a faixa branca do Black Belt e da Channeler, a fita da Lass, o laço da Crush Girl, a tiara da Daisy, a frente branca do boné do Red, a fita do Gentleman, a faixa do chapéu de palha, o distintivo do Policial e o dourado do Capitão.
-- Os enfeites ficam marcados com K em `estilos.txt` e na lista `HAT_MAIN` de `lookStyles.ts`.
+## Cores
 
-## Roupa
+- Cada pixel de uma peça pertence a uma cor: pele, olhos, cabelo, camisa, calça, sapato ou nenhuma. O contorno preto nunca muda.
+- A roupa se divide em **camisa** e **calça** (ou saia), cada uma com a própria cor, mesmo sendo uma opção só.
+- A sombra do cabelo no rosto e o sombreado de pele das roupas seguem a cor da pele escolhida.
+- Os chapéus têm as cores fixas do desenho; só a pele que aparece neles muda.
+- Cada peça tem uma cor principal (a mais usada). A cor escolhida troca a principal, e as outras cores da peça (sombras, brilhos e detalhes) acompanham com a mesma relação de matiz, saturação e brilho que tinham com ela (`src/modules/look/color.ts`). Com a cor da própria peça, nada muda.
+- São 8 tons de pele, 8 de olhos, 20 de cabelo, 22 de camisa, 20 de calça e 9 de sapato.
 
-- A roupa é recortada pixel a pixel do pescoço para baixo, e a cabeça do jogador fica por cima.
-- Cada peça do personagem ganha a cor escolhida para ela com os tons do próprio desenho: jaqueta, calça, sapatos, pele, mochila, o cabelo comprido nas costas (que só aparece de costas) e a barba (que vira parte da jaqueta).
-- O desenho da roupa vale só no boneco a pé; de Bicycle e surfando, a roupa entra nas cores dela.
+## Onde a foto aparece
 
-## Boneco do mapa
+- **Bot:** no cartão de treinador (`.perfil`, o Ver cartão do Cable Club e da Union Room), na foto de frente das batalhas entre jogadores e das multi, no Hall of Fame, no pódio do ranking e na comparação de tamanho da Pokédex.
+- **Site:** no perfil, no pódio do ranking, no Início (Seu jogo) e no cartão do jogador no mapa. As listas de pessoas continuam com a cabeça do boneco do mapa.
 
-### Emenda da cabeça com a roupa
+## Onde fica salvo
 
-- A emenda entre a cabeça e a roupa nova segue o contorno do boneco do personagem: o vão entre a cabeça e o ombro fecha com contorno, a mão levantada na caminhada não sobe até a cabeça e não sobra pixel solto.
-- O cabelo e o chapéu novos trazem o contorno que o boneco do próprio personagem tem em volta deles.
-- De Bicycle e surfando, o que a cabeça nova não cobre da cabeça de antes, ou o cabelo cortado na beira do quadro, também fecha com contorno.
-
-### De Bicycle e surfando
-
-- O bot acha onde está a cabeça em cada quadro (o mesmo desenho do boneco a pé, deslocado) e troca pela cabeça com o cabelo e o chapéu escolhidos.
-- O cabelo comprido da Leaf nas costas continua, na cor do cabelo novo.
-- Com um cabelo curto, como o do Hiker ou do Black Belt, ali vai a jaqueta, também a pé. De lado, a nuca e as costas seguem o tamanho do Red.
-- A testa de cada cabelo começa onde começa o rosto do jogador.
-
-## Fotos
-
-As fotos do cartão e da batalha são outro desenho, então ganham as cores: o cabelo, o chapéu e a roupa escolhidos pintam o cabelo, o boné e a roupa da foto com os 3 tons de cada um. Vale a cor principal de cada peça do personagem, tirada dos 9 quadros dele; a cor escolhida à mão vale mais, e os enfeites não entram.
-
-### Foto de frente
-
-Na foto de frente (cartão de treinador, ranking e Hall of Fame), o chapéu e o cabelo também mudam de forma, em `src/modules/campaign/lookPhoto.ts`.
-
-**Chapéu:**
-
-- Vem da foto do próprio treinador no FireRed (Youngster, Bug Catcher, Camper, Picnicker, Hiker, Sailor, Swimmer, Fisherman, Team Rocket ♂ e ♀, o boné do Red e o chapéu da Leaf), encaixado pela aba no lugar do boné.
-- O do Sailor, que está com a mão no chapéu, é completado pelo outro lado.
-- O cabelo que passaria por cima do chapéu é cortado e ganha contorno.
-- A aba que passa da cabeça e não tem cabelo embaixo fecha com o contorno do chapéu, e os vãos de um pixel abertos por cima, entre o cabelo e a aba, fecham com contorno.
-- Os chapéus sem foto de frente no FireRed ganham a forma de um parecido nas cores do boneco do mapa deles:
-  - o do Gentleman é o de palha em cáqui com a faixa vermelha;
-  - o quepe do Capitão (branco) e o do Policial (azul-escuro) são o boné da Team Rocket com o emblema dourado;
-  - o gorro do Chef é desenhado à mão.
-
-**Cabelo:**
-
-- O cabelo do Blue, do Rocker, do Black Belt (com a faixa branca, como no mapa), da Beauty e dos dois Cooltrainers vem da foto deles, encaixado pelos olhos, sempre fechado com contorno preto.
-- O do Bill, o do Prof. Oak e o da Swimmer ♀ usam o espetado do Blue.
-- A Daisy ganha a tiara verde, a Channeler a faixa branca na testa e a Crush Girl o coque com laço vermelho.
-- Os outros cabelos usam um curto ou um comprido parecido, nas cores do personagem (o do Red e o da Leaf, nas cores da foto deles).
-- Sem chapéu, o cabelo novo é a silhueta da cabeça: o que sobrou do chapéu ou do cabelo de antes fora dele sai. Sem chapéu, aparece o cabelo.
-- Com um cabelo curto, a Leaf perde as mechas compridas do ombro e do lado do rosto (o cabelo da máscara de `leaf_front.txt` abaixo dos olhos), com contorno novo no braço e no pescoço.
-- Com um chapéu diferente do original, o cabelo curto fica rente a ele: no máximo um pixel para fora dos lados do chapéu e nada abaixo dos olhos, fechado com contorno, sem mecha solta no ombro ou no rosto.
-- O pixel do lado do rosto do Red continua escuro em qualquer cor de cabelo.
-- Pedaços soltos e pixels presos por um lado só são limpos.
-
-**Roupa:** com a roupa de outro personagem, as mangas da camiseta do Red vão na cor da roupa (de costas e também na foto de frente).
-
-### Foto de costas da batalha
-
-Na foto de costas da batalha o chapéu também muda de forma, quadro a quadro nos 5 quadros do arremesso (`src/modules/campaign/lookBack.ts`). O FireRed só tem de costas o Red e a Leaf, então:
-
-- Os bonés (Youngster, Camper, Picnicker, Fisherman, Team Rocket, Capitão e Policial) usam o boné do Red.
-- Os chapéus de aba (Leaf, Bug Catcher, Hiker e Gentleman) usam o chapéu da Leaf, encaixados pela nuca e pelo alto da cabeça.
-- O Swimmer, o Sailor e o Chef viram uma touca com a copa do boné do Red sem a aba (mais alta no Sailor e no Chef).
-- Cada um fica nas cores dele: a faixa do Bug Catcher fica oliva e a do Hiker, do tecido.
-- Com a roupa do Swimmer ♂, o Red fica sem camisa de costas: o colete, as mangas e a gola viram pele, na cor de pele escolhida. Com uma cor de roupa escolhida, a camisa volta.
-- A aba do Sailor é enrolada embaixo, o gorro do Chef tem pregas e a faixa mais estreita que a copa, e os quepes do Capitão e do Policial têm a copa chata e mais larga por cima de uma faixa escura.
-- Sem chapéu, a copa do boné vira cabelo com o sombreado liso do cabelo do Poké Dude de costas: a faixa clara no alto, sem as costuras nem a abertura do boné, emendado no cabelo da nuca e sem passar da frente do rosto.
-- O que ficava embaixo do chapéu de antes vira cabelo, o que passaria por cima do novo sai, e tudo ganha contorno preto. Onde a aba do chapéu de antes cobria o braço ou o rosto, entra contorno.
-- O cabelo comprido de costas segue o cabelo escolhido:
-  - a Leaf com um cabelo curto fica com a nuca curta e, no lugar do cabelo comprido, os ombros, a blusa e a alça da bolsa desenhados à mão quadro a quadro;
-  - o Red com um cabelo comprido ganha o cabelo comprido da Leaf do mesmo quadro, encaixado pela orelha, por cima das costas e da mochila e atrás do rosto.
-
-## Onde o visual aparece
-
-- O visual vai para o bot como os pedidos da [viagem](viagem.md#como-o-site-fala-com-o-bot): `look` no save, um código de 10 caracteres em `src/modules/campaign/look.ts`. Os códigos de 6, 7 e 9 caracteres, de antes dos sapatos, dos estilos e do chapéu, continuam valendo.
-- Aparece no mapa do `.jogar` (andando, de Bicycle e surfando), na loja, para os outros jogadores no mesmo mapa e no mapa do site.
-- Aparece também nas fotos do jogador: de costas na batalha (com a animação de jogar a Poké Ball, contra selvagens, treinadores, Safari e multi), no cartão de treinador, no Hall of Fame e no pódio e na lista do ranking.
-- As regras de cada foto ficam em `look.ts`, porque cada uma usa a paleta de um jeito.
+- No save, `look` guarda `{ v: 2, roupa, cabelo, chapeu, sapato, cores: { pele, olhos, cabelo, camisa, calca, sapato } }`. Um visual inválido ou do formato antigo vale como o padrão.
+- O visual viaja como um código curto de 10 caracteres (4 peças e 6 cores); o site e o bot conferem o código antes de salvar, e só quem joga com a Leaf salva.
+- As imagens do site ficam em `/img/foto/leaf-frente-<código>.png`.
 
 ## Arquivos
 
 | Arquivo | O que guarda |
 |:--|:--|
-| `data/look/estilos.txt` | O que é chapéu, cabelo e cada peça da roupa em cada um dos 9 quadros de cada personagem: H e A na cabeça; T, B, F, S, G, X e J no corpo; K nos enfeites. Conferido à mão. |
-| `data/look/*.txt` | As máscaras que pintam cada peça (boneco a pé, de Bicycle, surfando, fotos de frente e de costas). |
-| `src/modules/campaign/look.ts` | O código do visual e as regras de cada foto. |
-| `src/modules/campaign/lookStyles.ts` | As camadas de cabelo, chapéu e roupa (e a lista `HAT_MAIN`). |
-| `src/modules/campaign/lookPhoto.ts` | A forma do chapéu e do cabelo na foto de frente. |
-| `src/modules/campaign/lookBack.ts` | A forma do chapéu e do cabelo na foto de costas da batalha. |
+| `data/look/leaf-folha.png` | A folha com o OG e todas as peças. |
+| `src/modules/look/catalog.ts` | As opções, as cores, o padrão e o código curto. |
+| `src/modules/look/render.ts` | O recorte da folha, as camadas e a foto montada. |
+| `src/modules/look/color.ts` | A relação entre a cor principal e as outras cores de cada peça. |
+| `src/modules/look/look.test.ts` | O teste pixel a pixel contra a folha. |
+| `tools/look/conferencia.ts` | Gera as folhas de conferência (a folha ao lado da montagem e combinações). |
+| `src/site/client/pages/personagem.ts` | A tela Personagem do site. |

@@ -99,13 +99,13 @@ export function grayscale(image: RgbaImage): void {
 }
 
 /** Uma cena como o jogo repassa: o mapa em cinza (QL_TINT_GRAYSCALE), "Da última vez…N" em cima e o texto embaixo. */
-export async function renderQuestLogScene(world: World, state: CampaignState, scene: QuestLogScene, number: number, description: string, options: { female: boolean; look?: string; scale?: number }): Promise<Buffer> {
+export async function renderQuestLogScene(world: World, state: CampaignState, scene: QuestLogScene, number: number, description: string, options: { female: boolean; scale?: number }): Promise<Buffer> {
   // SetPlayerInitialCoordsAtScene + QL_RecordObjects: o jogador onde a cena começou e as pessoas do mapa
   const objects = sceneObjects(world, { ...state, map: scene.map, session: { objects: {}, hidden: [], shown: [] } });
   const frame = { map: scene.map, player: { x: scene.x, y: scene.y, facing: scene.facing }, objects, ...(scene.surf ? { avatar: "surf" as const } : {}) };
   // a tela do GBA inteira com o jogador no bloco (7, 4), mesmo num cômodo pequeno (o resto é a borda do mapa)
   const camera = { originX: scene.x * 16 + 8 - SCREEN_W / 2, originY: scene.y * 16 + 16 - SCREEN_H / 2, viewW: SCREEN_W, viewH: SCREEN_H };
-  const canvas = await composeOverworld(world, frame, camera, { female: options.female, ...(options.look ? { look: options.look } : {}) });
+  const canvas = await composeOverworld(world, frame, camera, { female: options.female });
   grayscale(canvas);
   const fonts = await (await loadDefaultBattleAssets()).fontSet("firered-leafgreen");
   const print = (line: string, x: number, y: number) => drawText(canvas, encodeText(line, fonts.charmap), { fonts: fonts.faces, font: "normal", x, y, colors: TEXT_COLORS });
@@ -140,7 +140,7 @@ export async function questLogScreen(session: Session, notice?: string): Promise
   const images = [];
   for (const [index, entry] of scenes.entries()) {
     const number = scenes.length - index;
-    const png = await renderQuestLogScene(world, state, entry.scene, number, entry.texts[0]!, { female: session.host.female, ...(state.look ? { look: state.look } : {}) }).catch((error: unknown) => {
+    const png = await renderQuestLogScene(world, state, entry.scene, number, entry.texts[0]!, { female: session.host.female }).catch((error: unknown) => {
       container.logger?.warn("Falha ao desenhar a cena do Quest Log", error);
       return undefined;
     });

@@ -93,7 +93,7 @@ Junto com o bot há o site [slidedex.squareweb.app](https://slidedex.squareweb.a
 
 - Mapa de Kanto e das Sevii Islands com os jogadores, Pokédex, golpes, itens e guia, no visual do FireRed.
 - Login com Discord para viajar pelo mapa.
-- **Personagem:** cabelo, chapéu, roupa e cores do Red ou da Leaf, no bot, no site e nas fotos.
+- **Personagem:** a foto de treinadora da Leaf com roupa, cabelo, chapéu, sapatos e cores, no cartão, nas batalhas entre jogadores e no site.
 
 ## Comandos
 
@@ -111,11 +111,11 @@ Prefixo padrão `.`. Atalhos e detalhes em [docs/comandos.md](docs/comandos.md).
 | `.conversa` | O que a conversa já fez pelo seu jogo. |
 | `.ranking [categoria]` | Ranking do servidor. |
 | `.pokedex [número ou nome]` | Pokédex do jogo. |
-| `.info [número\|ultimo]` | Resumo de um Pokémon. |
-| `.pokemon` | Tela de equipe. |
+| `.equipe [info\|lider\|item <posição>]` | Tela de equipe; pela posição (1 a 6) abre o resumo, põe em primeiro ou mexe no item. |
+| `.equipe posicao <posição> <posição>` | Troca dois Pokémon da equipe de lugar. |
 | `.batalha` | Mostra de novo a batalha em andamento. |
 | `.mochila [bolso]` | Mochila do jogo. |
-| `.usar <item> [posição]` | Usa um item direto. |
+| `.mochila usar <item> [posição]` | Usa um item direto (num Pokémon da equipe, pela posição). |
 | `.site` | Link do site. |
 | `.ajuda [comando]` | Lista os comandos e o que dá para fazer no jogo, com um menu para ver cada um. |
 

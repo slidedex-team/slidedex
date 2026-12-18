@@ -51,5 +51,5 @@ flowchart LR
 | `tools/discord` | Scripts que falam com a API do Discord (emojis). |
 | `data/generated` | Dados da Gen 3 em JSON, os scripts e mapas da campanha, a ordem por tipo e os habitats da Pokédex e os manifestos de assets. |
 | `data/translations/pt-BR` | Textos traduzidos (Pokédex, golpes, itens, habilidades, efeitos). |
-| `data/look` | As máscaras e os estilos do [Personagem](personagem.md#arquivos). |
+| `data/look` | A folha com as peças da foto da Leaf do [Personagem](personagem.md#arquivos). |
 | `assets` | Sprites e gráficos do jogo, gerados por `npm run assets` (fora do git). |

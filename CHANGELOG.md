@@ -2,6 +2,16 @@
 
 ## 18 de dezembro de 2026
 
+### 🐾 Equipe pela posição
+- **`.equipe info <posição>`** substitui o `.info`: abre o resumo do Pokémon nessa posição da equipe (1 a 6), não mais pelo número de captura. Sem a posição, um menu pergunta qual. Ex.: `.equipe info 2`.
+- **`.equipe lider <posição>`** põe esse Pokémon em primeiro (os da frente descem uma posição). Antes ele usava o número de captura e puxava até Pokémon do PC; agora é só a equipe, como no jogo. Ex.: `.equipe lider 3`.
+- **`.equipe posicao <posição> <posição>`** (também `posição`) troca dois Pokémon de lugar, como o TROCAR da tela de equipe. Ex.: `.equipe posicao 1 2`.
+- **`.equipe item <posição>`** abre direto o Item do Pokémon (dar ou tirar o que ele segura). Ex.: `.equipe item 1`.
+- Mudar a ordem segue o jogo: não dá durante uma batalha, no Cable Club, no meio de uma conversa ou tela do `.jogar` (loja, PC, escolher um Pokémon) nem com a viagem andando. A ordem nova já vale no `.jogar` e vai na hora para o perfil do site.
+- Saiu o `.usar`: o uso direto fica só no **`.mochila usar <item> [posição]`** (também `.bolsa usar`, `.bag use`), que faz tudo o que ele fazia. Posição maior que a equipe agora avisa "Só tem 3 Pokémon na equipe."
+- O comando se chama `.equipe` na ajuda (`.pokemon`, `.party` e `.time` continuam funcionando).
+- A página da espécie na Pokédex mostra onde estão os seus (posição na equipe ou PC) em vez do número de captura.
+
 ### 🌐 Site novo
 - Visual novo em todas as telas: cabeçalho com Início, Mapa, Ranking, Pokédex e Como jogar, modo escuro (segue o sistema ou o botão da lua) e, no celular, abas embaixo (Início, Mapa, Ranking, Pokédex e Você).
 - **Início:** o mapa ao vivo seguindo você, o seu jogo do lado (insígnias, Pokédex, tempo), o **Acontecendo** do servidor (capturas, insígnias, batalhas, trocas, evoluções e conquistas, com filtro), quem está online e o Pokémon da semana.
@@ -13,6 +23,20 @@
 - **Entrar:** tela própria com o mapa ao vivo e avisos claros quando o login não dá certo (conta fora do servidor, Discord não confirmou, janela fechada).
 - O login pede também a lista de servidores, para conferir se a pessoa está no nosso. Quem já estava logado entra de novo uma vez.
 - Nomes continuam aparecendo só para quem divide um servidor com a pessoa; perfil e ranking pedem login.
+
+### 🔴 Site com cara de Pokédex
+- O visual volta a lembrar o FireRed, sem mudar as telas: faixa vermelha no topo, fundo creme listrado, a fonte do jogo nos títulos, no menu e nos botões grandes e a moldura das janelas do jogo nos cartões, no painel do mapa e nas janelinhas. O texto corrido continua na letra redonda, e o modo escuro tem a mesma cara em tons escuros.
+- **NPCs:** página nova com as 1.124 pessoas do mapa, separadas por lugar, com filtro por tipo (treinadores, líderes de ginásio, Elite dos Quatro e Campeão, rival, lojas e pessoas), por lugar e por classe de treinador, e busca por nome ou Pokémon. Cada treinador mostra a classe, o lugar (que leva ao marcador dele no mapa), a equipe com os níveis e o prêmio, e tem uma página com a foto, as falas e os golpes; o rival mostra uma equipe para cada inicial.
+- Golpes e Itens saíram do rodapé: ficam nas abas Pokémon, Golpes, Itens e NPCs no topo da Pokédex.
+- Corrigido: o menu de um ponto do mapa abria gigante e depois encolhia. Agora abre já no tamanho certo.
+- Corrigido: recolher o painel do mapa deixava um ícone solto ao lado do seletor de lugar. Agora fica no canto de cima o botão **Jogadores**, com quantos estão online, que traz o painel de volta; o botão de recolher tem ícone e dica próprios.
+
+### 👗 Foto de treinadora da Leaf
+- Quem joga com a Leaf monta a própria foto de treinadora no site, em **Personagem** (menu da conta ou **Mudar visual** no perfil): 17 roupas, 15 cabelos, 7 chapéus e 4 sapatos, todos recortados pixel a pixel da folha desenhada em cima da foto da Leaf do FireRed.
+- Cores de pele, olhos, cabelo, camisa, calça e sapato. A camisa e a calça da roupa têm cores separadas, a sombra do cabelo no rosto segue a pele e as sombras e detalhes de cada peça acompanham a cor escolhida.
+- A foto aparece no cartão de treinador (também no Ver cartão do Cable Club e da Union Room), na foto de frente das batalhas entre jogadores, no Hall of Fame, no pódio do ranking e na Pokédex; no site, no perfil, no pódio, no Início e no cartão do jogador no mapa.
+- Sem entrar com o Discord, a tela vira um provador. **Voltar ao padrão** devolve a Leaf do jogo.
+- O boneco do mapa e a foto de costas da batalha voltam a ser sempre os do jogo, e a personalização do Red chega depois. O visual antigo (cores do boneco do mapa e as peças de outros personagens) saiu, e quem tinha um volta para o padrão.
 
 ### 🧩 Por dentro
 - O bot manda para o site o perfil público e os números do ranking de cada jogador, e os acontecimentos do canal de atividade (`POST /api/bot/eventos`).

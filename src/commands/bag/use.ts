@@ -1,5 +1,5 @@
 import { MessageFlags } from "discord.js";
-import { defineCommand, type CommandContext } from "../../core/commands/types.js";
+import type { CommandContext } from "../../core/commands/types.js";
 import type { Container } from "../../core/container.js";
 import { defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
 import { decideEvolution, decideMove, isFieldUsable, machineMove, partyPicker, useItemFromBag } from "../../modules/items/itemFlow.js";
@@ -114,7 +114,7 @@ export const evolutionReplayButton = defineButton({
 });
 
 /**
- * Usar um item (o botão Usar da mochila e o `.usar`/`.mochila usar`): a Teachy TV e o Fame Checker abrem a tela
+ * Usar um item (o botão Usar da mochila e o `.mochila usar`): a Teachy TV e o Fame Checker abrem a tela
  * deles, o Repel vale na hora (texto) e o resto pergunta em qual Pokémon (ou usa direto, com a posição).
  */
 export async function useItem(container: Container, userId: string, ownerName: string, guildId: string | null, itemName: string, slot?: number): Promise<Payload> {
@@ -131,7 +131,7 @@ export async function useItem(container: Container, userId: string, ownerName: s
   return slot === undefined ? partyPicker(container, userId, item.name, 0, guildId) : useItemFromBag(container, userId, item.name, slot);
 }
 
-/** `.usar <item> [posição]` (também `.mochila usar`, `.bolsa usar`, `.bag use`). */
+/** `.mochila usar <item> [posição na equipe]` (também `.bolsa usar`, `.bag use`). */
 export async function useCommand({ message, args, prefix, container }: CommandContext): Promise<void> {
   const trainer = await container.trainers.find(message.author.id);
   if (!trainer) {
@@ -143,7 +143,12 @@ export async function useCommand({ message, args, prefix, container }: CommandCo
   const query = (hasSlot ? args.slice(0, -1) : args).join(" ");
   const item = query ? container.gameData.item(query) : undefined;
   if (!item) {
-    await message.reply(errorNotice(`Uso: \`${prefix}mochila usar <item> [posição]\`. Veja seus itens na \`${prefix}mochila\`.`));
+    await message.reply(errorNotice(`Use \`${prefix}mochila usar <item> [posição na equipe]\`, por exemplo \`${prefix}mochila usar potion 1\`. Veja seus itens na \`${prefix}mochila\`.`));
+    return;
+  }
+  const size = hasSlot ? (await container.game.party(trainer.userId)).length : 0;
+  if (hasSlot && last > size) {
+    await message.reply(errorNotice(size ? `Só tem ${size} Pokémon na equipe.` : "Sua equipe está vazia."));
     return;
   }
   const payload = await useItem(container, trainer.userId, message.author.username, message.guildId, item.name, hasSlot ? last - 1 : undefined);
@@ -151,11 +156,3 @@ export async function useCommand({ message, args, prefix, container }: CommandCo
   const replayId = "flags" in payload ? replayIdOf(payload) : undefined;
   if (replayId && "flags" in payload) scheduleEvolutionStill(replayId, payload, (still) => sent.edit(still));
 }
-
-export default defineCommand({
-  name: "usar",
-  description: "Usa um item da mochila num Pokémon da equipe (fora da batalha). O mesmo que .mochila usar.",
-  aliases: ["use"],
-  usage: "<item> [posição na equipe 1-6]",
-  execute: useCommand,
-});

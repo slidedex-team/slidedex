@@ -24,6 +24,8 @@ export function healed(data: GameData, pokemon: PokemonInstance): PokemonInstanc
 export class TrainerService {
   /** Pokémon que estão nas Day-Cares da campanha (não podem voltar para a equipe pelo PC nem pelo .equipe). */
   daycare: (userId: string) => Promise<number[]> = async () => [];
+  /** Avisado quando a ordem da equipe muda fora do jogo (o bot usa para mandar a equipe nova ao site). */
+  onPartyOrder: ((userId: string) => void) | undefined;
 
   constructor(
     private readonly data: GameData,
@@ -76,6 +78,24 @@ export class TrainerService {
     if (owned.partySlot === null && party.length >= PARTY_SIZE) return "party-full";
     await this.pokemon.setPartyOrder(userId, [owned.id, ...ids]);
     return "moved";
+  }
+
+  /**
+   * O TROCAR da tela de Pokémon: os das posições `a` e `b` (0 a 5) trocam de lugar. `lead` põe o de `b` na posição `a` e
+   * os do meio descem uma posição. Devolve a equipe na ordem nova, ou undefined se alguma posição estiver vazia.
+   */
+  async arrangeParty(userId: string, a: number, b: number, mode: "swap" | "lead" = "swap"): Promise<OwnedPokemon[] | undefined> {
+    const party = await this.pokemon.party(userId);
+    const first = party[a];
+    const second = party[b];
+    if (!first || !second) return undefined;
+    const next = mode === "swap" ? party.map((member, slot) => (slot === a ? second : slot === b ? first : member)) : party.filter((member) => member !== second);
+    if (mode === "lead") next.splice(a, 0, second);
+    if (a !== b) {
+      await this.pokemon.setPartyOrder(userId, next.map((member) => member.id));
+      this.onPartyOrder?.(userId);
+    }
+    return next.map((member, slot) => ({ ...member, partySlot: slot }));
   }
 
   async withdraw(userId: string, owned: OwnedPokemon): Promise<"added" | "party-full" | "already" | "daycare"> {

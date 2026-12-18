@@ -1,16 +1,19 @@
-import { MessageFlags } from "discord.js";
+import { ContainerBuilder } from "discord.js";
 import { defineCommand } from "../../core/commands/types.js";
 import type { Container } from "../../core/container.js";
-import { defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
+import { customId, defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
+import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
 import { giveHeldItem, HELD_PREFIX, heldChangeNotice, takeHeldItem } from "../../modules/items/heldItems.js";
-import { pokemonSummaryCard } from "../../modules/pokemon/summary.js";
+import type { SummaryPage } from "../../modules/summary-render/index.js";
+import { pokemonSummaryCard, SUMMARY_BUTTON } from "../../modules/pokemon/summary.js";
 import { trainerGender } from "../../modules/registration/flow.js";
 import { IN_BATTLE_MESSAGE, inBattle } from "../../modules/battle/BattleService.js";
 import { pokemonName } from "../../modules/pokemon/presentPokemon.js";
 import { heldBagCard, isPocket } from "../../modules/trainers/presentBag.js";
 import { partyCard } from "../../modules/trainers/presentParty.js";
 import { PARTY_SIZE } from "../../modules/trainers/TrainerService.js";
-import { COLORS, errorNotice, notice, ephemeral, noticeCard } from "../../modules/ui/v2.js";
+import { row, selectMenu } from "../../modules/ui/picker.js";
+import { COLORS, componentEmoji, errorNotice, ephemeral, noticeCard, text, v2, type V2Payload } from "../../modules/ui/v2.js";
 
 // o select da tela de Pokémon (party:<userId>, o valor é a posição) e os ▲▼ das mensagens antigas (party:<userId>:<cursor>)
 export const partyButton = defineButton({
@@ -113,62 +116,180 @@ export const heldItemButton = defineButton({
   },
 });
 
-const PARTY_ACTIONS = new Set(["adicionar", "add", "retirar", "remover", "depositar", "pc", "lider", "líder", "lead"]);
+/** As páginas do resumo (Dados, Atributos, Golpes): psum:<quem vê>:<pokemonId>:<página>:<cursor do golpe>. */
+export const summaryButton = defineButton({
+  prefix: SUMMARY_BUTTON,
+  async execute(interaction, [viewerId, pokemonId, page, cursor], container) {
+    if (!interaction.isButton() || !viewerId) return;
+    if (interaction.user.id !== viewerId) {
+      await interaction.reply(ephemeral(errorNotice("Esse resumo não é seu. Use `.equipe info` para ver os seus Pokémon.")));
+      return;
+    }
+    const [trainer, owned] = await Promise.all([container.trainers.find(viewerId), container.pokemon.findById(Number(pokemonId))]);
+    if (!trainer || !owned || owned.ownerId !== viewerId) {
+      await interaction.reply(ephemeral(errorNotice("Esse Pokémon não está mais com você.")));
+      return;
+    }
+    await interaction.deferUpdate();
+    const payload = await pokemonSummaryCard(container, owned, {
+      viewerId,
+      ownerName: interaction.user.username,
+      ownerGender: trainerGender(trainer.gender),
+      guildId: interaction.guildId,
+      page: page as SummaryPage,
+      moveCursor: Number(cursor) || 0,
+    });
+    await interaction.editReply({ ...payload, attachments: [] });
+  },
+});
+
+type PartyAction = "info" | "lider" | "posicao" | "item" | "pc";
+
+const PARTY_ACTIONS: Record<string, PartyAction> = {
+  info: "info",
+  resumo: "info",
+  lider: "lider",
+  líder: "lider",
+  lead: "lider",
+  primeiro: "lider",
+  posicao: "posicao",
+  posição: "posicao",
+  pos: "posicao",
+  item: "item",
+  adicionar: "pc",
+  add: "pc",
+  retirar: "pc",
+  remover: "pc",
+  depositar: "pc",
+  pc: "pc",
+};
+
+const USAGE: Record<Exclude<PartyAction, "pc">, [string, string]> = {
+  info: ["info <posição>", "info 2"],
+  lider: ["lider <posição>", "lider 3"],
+  posicao: ["posicao <posição> <posição>", "posicao 1 2"],
+  item: ["item <posição>", "item 1"],
+};
+
+/** A posição na equipe digitada (1 a 6) como índice, "usage" se não é uma posição, ou o aviso se ela está vazia. */
+function partySlot(raw: string | undefined, size: number): number | string {
+  const value = Number(raw);
+  if (!raw || !Number.isInteger(value) || value < 1 || value > PARTY_SIZE) return "usage";
+  if (value > size) return size ? "Só tem " + size + " Pokémon na equipe." : "Sua equipe está vazia.";
+  return value - 1;
+}
+
+/**
+ * Mudar a ordem da equipe é o TROCAR da tela de Pokémon, que o jogo só abre com o jogador livre no mapa: não vale
+ * na batalha, no Cable Club, no meio de uma conversa ou tela do jogo (loja, PC, escolher um Pokémon) nem andando
+ * numa viagem (o primeiro da equipe conta para os encontros e o Repel do caminho).
+ */
+export async function partyOrderBlocker(container: Container, userId: string, prefix: string): Promise<string | undefined> {
+  if (await inBattle(container, userId)) return IN_BATTLE_MESSAGE;
+  const state = (await container.campaigns?.get(userId))?.state;
+  if (!state) return undefined;
+  if (state.battle && !state.battleResult) return IN_BATTLE_MESSAGE;
+  if (state.link || state.script?.pause?.kind === "link") return "Você está no Cable Club agora. Saia da sala para mudar a ordem da equipe.";
+  if (state.journey?.until !== undefined) return "Você está viajando agora. A ordem da equipe muda quando a viagem parar (`" + prefix + "viagem`).";
+  if (state.script) return "Termine o que está aberto no `" + prefix + "jogar` (conversa, loja, PC...) antes de mudar a ordem da equipe.";
+  return undefined;
+}
+
+function monLabel(container: Container, owned: OwnedPokemon): string {
+  return container.emojis.pokemon(owned.data.species) + " **" + pokemonName(container, owned.data) + "**";
+}
+
+/** `.equipe info` sem a posição: um select com a equipe; escolher abre o resumo na mesma mensagem. */
+function summaryPicker(container: Container, userId: string, party: OwnedPokemon[]): V2Payload {
+  const card = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text("### 📋 Resumo", "Escolha o Pokémon da equipe."));
+  card.addActionRowComponents(
+    row(
+      selectMenu(
+        customId("partyact", userId, 0, "pick"),
+        "Escolha um Pokémon",
+        party.map((owned, slot) => ({
+          label: slot + 1 + ". " + pokemonName(container, owned.data) + (owned.data.isEgg ? "" : " · Nv. " + owned.data.level),
+          value: String(owned.id),
+          emoji: componentEmoji(container.emojis.pokemon(owned.data.species)),
+        })),
+      ),
+    ),
+  );
+  return v2(card);
+}
 
 export default defineCommand({
-  name: "pokemon",
-  description: "Mostra sua equipe (até 6), como o POKéMON do menu do jogo. Para guardar ou tirar Pokémon do PC, use o PC do Centro Pokémon no jogo.",
-  aliases: ["equipe", "party", "time"],
-  usage: "[lider <número>]",
+  name: "equipe",
+  description: "Mostra sua equipe (até 6), como o POKéMON do menu do jogo. Pela posição na equipe (1 a 6): info abre o resumo, lider põe em primeiro, posicao troca dois de lugar e item dá ou tira o item. Ex.: .equipe info 2, .equipe lider 3, .equipe posicao 1 2.",
+  aliases: ["pokemon", "party", "time"],
+  usage: "[info|lider|item <posição> | posicao <posição> <posição>]",
   async execute({ message, args, prefix, container }) {
     const trainer = await container.trainers.find(message.author.id);
     if (!trainer) {
-      await message.reply(errorNotice(`Você ainda não começou! Use \`${prefix}iniciar\`.`));
+      await message.reply(errorNotice("Você ainda não começou! Use `" + prefix + "iniciar`."));
       return;
     }
-    const [action, rawIndex] = args;
-    // .pokemon era um atalho da Pokédex: quem digita um nome ou número de espécie ganha a dica do .dex
-    if (action && !PARTY_ACTIONS.has(action.toLowerCase())) {
-      await message.reply(errorNotice(`O \`${prefix}pokemon\` mostra a sua equipe. Para ver uma espécie na Pokédex, use \`${prefix}dex ${args.join(" ")}\`. Para trocar o primeiro da equipe: \`${prefix}pokemon lider <número>\`.`));
+    const [word, ...rest] = args;
+    if (!word) {
+      await message.reply(await partyCard(container, trainer.userId, message.author.username, message.guildId));
       return;
     }
-    if (action) {
-      if (await inBattle(container, trainer.userId)) {
-        await message.reply(errorNotice(IN_BATTLE_MESSAGE));
-        return;
-      }
-      const owned = await container.pokemon.findByIndex(trainer.userId, Number(rawIndex));
-      if (!owned) {
-        await message.reply(errorNotice(`Uso: \`${prefix}pokemon lider <número>\` com o número do Pokémon (aparece no \`${prefix}info\` e na página da espécie na \`${prefix}dex\`).`));
-        return;
-      }
-      const name = `${container.emojis.pokemon(owned.data.species)} **${pokemonName(container, owned.data)}** (#${owned.index})`;
-      switch (action.toLowerCase()) {
-        case "adicionar":
-        case "add":
-        case "retirar":
-        case "remover":
-        case "depositar":
-        case "pc":
-          await message.reply(errorNotice(`Para guardar ou tirar Pokémon, use o PC do Centro Pokémon no jogo (\`${prefix}jogar\`).`));
-          return;
-        case "lider":
-        case "líder":
-        case "lead": {
-          const result = await container.game.makeLead(trainer.userId, owned);
-          await message.reply(
-            result === "moved"
-              ? notice(`${name} agora é o primeiro da equipe.`, COLORS.success)
-              : errorNotice(result === "daycare" ? `${name} está na Day-Care da Route 5. Busque ele lá no jogo.` : `Sua equipe já tem ${PARTY_SIZE} Pokémon. Mande um para o PC antes.`),
-          );
-          return;
-        }
-        default:
-          await message.reply(errorNotice(`Uso: \`${prefix}pokemon lider <número>\``));
-          return;
-      }
+    const action = PARTY_ACTIONS[word.toLowerCase()];
+    const code = (line: string) => "`" + prefix + line + "`";
+    // o .pokemon era um atalho da Pokédex: quem digita um nome ou número de espécie ganha a dica do .dex
+    if (!action) {
+      await message.reply(errorNotice("O " + code("equipe") + " mostra a sua equipe. Para ver uma espécie na Pokédex, use " + code("dex " + args.join(" ")) + ". Com a posição na equipe: " + code("equipe info 2") + ", " + code("equipe lider 3") + ", " + code("equipe posicao 1 2") + "."));
+      return;
     }
-
-    await message.reply(await partyCard(container, trainer.userId, message.author.username, message.guildId));
+    if (action === "pc") {
+      await message.reply(errorNotice("Para guardar ou tirar Pokémon, use o PC do Centro Pokémon no jogo (" + code("jogar") + ")."));
+      return;
+    }
+    const party = await container.game.party(trainer.userId);
+    const usage = "Use " + code("equipe " + USAGE[action][0]) + ", por exemplo " + code("equipe " + USAGE[action][1]) + ".";
+    if (action === "info" && !rest[0]) {
+      await message.reply(party.length ? summaryPicker(container, trainer.userId, party) : errorNotice("Sua equipe está vazia."));
+      return;
+    }
+    const slots = rest.slice(0, action === "posicao" ? 2 : 1).map((raw) => partySlot(raw, party.length));
+    if (slots.length < (action === "posicao" ? 2 : 1) || slots.includes("usage")) {
+      await message.reply(errorNotice(usage));
+      return;
+    }
+    const problem = slots.find((slot): slot is string => typeof slot === "string");
+    if (problem) {
+      await message.reply(errorNotice(problem));
+      return;
+    }
+    const [a = 0, b = 0] = slots as number[];
+    const owned = party[a]!;
+    if (action === "info") {
+      await message.reply(await pokemonSummaryCard(container, owned, { viewerId: trainer.userId, ownerName: message.author.username, ownerGender: trainerGender(trainer.gender), guildId: message.guildId }));
+      return;
+    }
+    if (action === "item") {
+      await message.reply(await heldBagCard(container, owned, message.guildId));
+      return;
+    }
+    if (action === "lider" && a === 0) {
+      await message.reply(errorNotice(monLabel(container, owned) + " já é o primeiro da equipe."));
+      return;
+    }
+    if (action === "posicao" && a === b) {
+      await message.reply(errorNotice("Escolha duas posições diferentes. " + usage));
+      return;
+    }
+    const blocker = await partyOrderBlocker(container, trainer.userId, prefix);
+    if (blocker) {
+      await message.reply(errorNotice(blocker));
+      return;
+    }
+    const next = action === "lider" ? await container.game.arrangeParty(trainer.userId, 0, a, "lead") : await container.game.arrangeParty(trainer.userId, a, b);
+    if (!next) {
+      await message.reply(errorNotice("A equipe mudou enquanto isso. Veja de novo no " + code("equipe") + "."));
+      return;
+    }
+    const done = action === "lider" ? "⭐ " + monLabel(container, owned) + " agora é o primeiro da equipe." : "🔄 " + monLabel(container, owned) + " e " + monLabel(container, party[b]!) + " trocaram de lugar (posições " + (a + 1) + " e " + (b + 1) + ").";
+    await message.reply(await partyCard(container, trainer.userId, message.author.username, message.guildId, action === "lider" ? 0 : b, { notice: done }));
   },
 });

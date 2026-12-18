@@ -193,11 +193,9 @@ export interface BattleCardOptions {
 }
 
 /** Treinador de costas do jogador (PlayerHandleDrawTrainerPic): Red/Leaf no FRLG, Brendan/May no Emerald. */
-/** O jogador de costas na batalha; no FRLG com o visual escolhido no site ("red@código"). */
-async function playerBack(container: Container, userId: string, versionGroup: SpriteVersionGroup, female: boolean): Promise<string> {
+function playerBack(versionGroup: SpriteVersionGroup, female: boolean): string {
   if (versionGroup !== "firered-leafgreen") return female ? "may" : "brendan";
-  const look = (await container.campaigns?.get(userId).catch(() => undefined))?.state.look;
-  return (female ? "leaf" : "red") + (look ? "@" + look : "");
+  return female ? "leaf" : "red";
 }
 
 /** Mochila aberta na batalha: a mesma tela do `.mochila`, com Usar/Voltar (FRLG: Berry Pouch sim, TM Case não). */
@@ -439,7 +437,7 @@ export async function cardOptions(container: Container, userId: string, state: s
     return { versionGroup: versionGroupOf(state), foeCaught: false, npc, ...(party ? { party } : {}), ...sceneOff };
   }
   const party = (JSON.parse(state) as { party?: PokemonInstance[] }).party;
-  const trainerBack = view.safari ? await playerBack(container, userId, versionGroupOf(state), (await container.trainers.find(userId))?.gender === "female") : undefined;
+  const trainerBack = view.safari ? playerBack(versionGroupOf(state), (await container.trainers.find(userId))?.gender === "female") : undefined;
   return { versionGroup: versionGroupOf(state), ...(trainerBack ? { trainerBack } : {}), foeCaught: view.foe.ghost !== "hidden" && (await container.pokemon.ownedSpecies(userId)).has(view.foe.species), ...(party ? { party } : {}), ...sceneOff };
 }
 
@@ -559,7 +557,7 @@ export async function startBattle(container: Container, userId: string, spawn: A
   const wild = (JSON.parse(row.state) as { wild?: PokemonInstance }).wild;
   if (wild && !options.ghost && isRareWild(wild)) container.activity?.({ kind: "rare-wild", userId, pokemon: wild });
   // abertura animada: a healthbox do selvagem entra e o jogador joga a bola do primeiro Pokémon
-  const back = await playerBack(container, userId, spawn.versionGroup, trainer.gender === "female");
+  const back = playerBack(spawn.versionGroup, trainer.gender === "female");
   const turn = { before: row.state, events: result.events, intro: { back } };
   return { payload: await battleCard(container, userId, result.view, log, { versionGroup: spawn.versionGroup, foeCaught: !options.ghost && owned.has(spawn.pokemon.species), turn, ...(options.safari ? { trainerBack: back } : {}) }), row };
 }
@@ -604,7 +602,7 @@ export async function continueIntro(container: Container, userId: string): Promi
   // o treinador sai de cena mandando o Pokémon dele e o jogador joga a bola do primeiro
   const female = (await container.trainers.find(userId))?.gender === "female";
   const partyStatus = npc ? { player: npc.playerBalls.map(partyBallStatus), foe: npc.foeBalls.map(partyBallStatus) } : undefined;
-  const intro = { back: await playerBack(container, userId, versionGroup as SpriteVersionGroup, female), fronts: pic ? [{ pic }] : [], ...(partyStatus ? { partyStatus } : {}) };
+  const intro = { back: playerBack(versionGroup as SpriteVersionGroup, female), fronts: pic ? [{ pic }] : [], ...(partyStatus ? { partyStatus } : {}) };
   return battleCard(container, userId, view, updated.log, { ...options, turn: { before: updated.state, events: introEvents, intro } });
 }
 
@@ -634,7 +632,7 @@ async function npcIntroCard(container: Container, userId: string, view: BattleVi
   const trainer = await container.trainers.find(userId);
   const female = trainer?.gender === "female";
   const challenge = npc.meta.name + (npc.meta.name.includes("&") ? " querem batalhar!" : " quer batalhar!");
-  const back = await playerBack(container, userId, options.versionGroup, female);
+  const back = playerBack(options.versionGroup, female);
   const scene = battleSceneFromView(view, { versionGroup: options.versionGroup, environment: npc.meta.background, data: container.gameData, wild: false });
   const fronts = npc.meta.pic ? [{ pic: npc.meta.pic }] : [];
   const single = (textbox: SceneTextbox, partyStatus: boolean): BattleScene => ({

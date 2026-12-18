@@ -1,7 +1,7 @@
 import { byId, el, fold, icon, mobile, pageData } from "../dom.js";
 import { ago, clockAt, countdown, duration } from "../format.js";
 import * as live from "../live.js";
-import { account, avatar } from "../shell.js";
+import { account, avatar, photoUrl } from "../shell.js";
 import type { Player } from "../types.js";
 import { currentSpot, FORM_ICON, FORMS, BALLOONS, nameOf, pathSpot, spriteUrl, statusIcon, statusLine, stepCounts, walkPath } from "./people.js";
 import { personNode, placePerson, type Person } from "./sprites.js";
@@ -429,6 +429,7 @@ export function startMap(): void {
       );
     const parts: Node[] = [];
     parts.push(el("h4", null, "Jogando agora · " + on.length));
+    byId("panel-open-n").textContent = String(on.length);
     parts.push(...(on.length ? on.map(row) : [el("p", { class: "muted p-empty" }, "Ninguém jogando neste momento.")]));
     if (off.length) parts.push(el("h4", null, "Jogaram há pouco"), ...off.map(row));
     playersPanel.replaceChildren(...parts);
@@ -475,7 +476,7 @@ export function startMap(): void {
       "div",
       { class: "pop player-pop", role: "dialog", "aria-label": nameOf(p) },
       el("button", { type: "button", class: "icon-btn x", "aria-label": "Fechar", onclick: closePlayerCard }, icon("x")),
-      el("div", { class: "pop-h" }, avatar(p, 52), el("div", null, el("h3", null, nameOf(p)), el("p", null, p.online ? (p.estado ? p.estado.charAt(0).toUpperCase() + p.estado.slice(1) : "Jogando agora") : "Fora do jogo"))),
+      el("div", { class: "pop-h" }, el("img", { class: "px pop-photo", src: photoUrl(p), alt: "", width: 64, height: 64 }), el("div", null, el("h3", null, nameOf(p)), el("p", null, p.online ? (p.estado ? p.estado.charAt(0).toUpperCase() + p.estado.slice(1) : "Jogando agora") : "Fora do jogo"))),
       el("div", { class: "rows" }, rows),
       team,
       el(
@@ -1270,7 +1271,7 @@ export function startMap(): void {
       return;
     }
     const form = FORMS[spot.forma] || FORMS[""];
-    const src = spriteUrl({ menina: me && me.menina, visual: me && me.visual }, spot.lado, spot.forma, true);
+    const src = spriteUrl({ menina: me && me.menina }, spot.lado, spot.forma, true);
     if (!walker || !walker.isConnected) {
       if (walker) walker.remove();
       walker = el("div", { class: "walker", title: "Você, viajando", role: "img", "aria-label": "Você" }, el("span", { class: "walker-sprite" }));
@@ -1877,14 +1878,18 @@ export function startMap(): void {
     if (mobile.matches) panelWrap.classList.add("open");
   }
   const panelOpen = byId("panel-open");
-  function setPanel(open: boolean) {
+  const panelHide = byId("panel-x");
+  function setPanel(open: boolean, focus = false) {
     if (mobile.matches) return;
     panelWrap.classList.toggle("closed", !open);
     mapx.classList.toggle("nopanel", !open);
     panelOpen.hidden = open;
+    panelHide.setAttribute("aria-expanded", String(open));
+    panelOpen.setAttribute("aria-expanded", String(open));
+    if (focus) (open ? panelHide : panelOpen).focus({ preventScroll: true });
   }
-  byId("panel-x").addEventListener("click", () => setPanel(false));
-  panelOpen.addEventListener("click", () => setPanel(true));
+  panelHide.addEventListener("click", () => setPanel(false, true));
+  panelOpen.addEventListener("click", () => setPanel(true, true));
   byId("sheet-handle").addEventListener("click", () => panelWrap.classList.toggle("open"));
   const layersToggle = byId("layers-toggle");
   const layersBox = byId("layers");
@@ -1992,7 +1997,14 @@ export function startMap(): void {
   document.addEventListener("visibilitychange", loadPlayers);
   fillJump();
   const local = new URLSearchParams(location.search).get("local");
-  if (local && data.views[local] && local !== data.region) openView(local, undefined, "replace");
+  // vindo da página NPCs: abre o lugar com a pessoa no meio e o painel dela aberto
+  const npc = new URLSearchParams(location.search).get("npc");
+  const npcView = npc && local ? (data.views[local] && local !== data.region ? local : data.region) : "";
+  const npcMarker = npcView ? data.views[npcView].markers.find((marker) => marker.oid === npc) : undefined;
+  if (npcMarker) {
+    openView(npcView, { x: npcMarker.x + 8, y: npcMarker.y + 8, flash: true, area: npcView === data.region }, "replace");
+    selectMarker(npcMarker);
+  } else if (local && data.views[local] && local !== data.region) openView(local, undefined, "replace");
   else {
     const area = local && data.views[data.region].areas.find((entry) => entry.map === local);
     openView(data.region, area ? { ...centerOf(area), area: true } : undefined, "replace");

@@ -38,14 +38,15 @@ As telas do jogo são desenhadas a cada passo a partir dos tiles, paletas e tile
 - Vale para a mochila do `.mochila`, a da batalha e a do Item de um Pokémon, e para as telas de usar e de dar item.
 - Um select escolhe o bolso (Itens, Itens-chave, Poké Balls, TM Case e Berry Pouch) e outro o item, com dois botões de página quando o bolso passa de 25 itens.
 - Quem faz são os botões: **Usar**, **Dar a um Pokémon**, **Resumo** e **Item**.
-- `.usar <item> [posição]` (ou `.mochila usar`) usa direto: curas, vitaminas, Rare Candy, pedras de evolução, TMs e HMs, Repel, Teachy TV e Fame Checker.
-- Na TM ou HM, a tela de equipe mostra APTO!, NÃO APTO! ou APRENDIDO e o botão é **Ensinar**; com 4 golpes você escolhe qual esquecer. A HM não se gasta, e a TM sai da mochila só quando o golpe é aprendido (`.usar hm01`).
+- `.mochila usar <item> [posição na equipe]` usa direto: curas, vitaminas, Rare Candy, pedras de evolução, TMs e HMs, Repel, Teachy TV e Fame Checker.
+- Na TM ou HM, a tela de equipe mostra APTO!, NÃO APTO! ou APRENDIDO e o botão é **Ensinar**; com 4 golpes você escolhe qual esquecer. A HM não se gasta, e a TM sai da mochila só quando o golpe é aprendido (`.mochila usar hm01`).
 
 ## Equipe e resumo
 
-- O `.pokemon` é a tela de equipe do jogo (o POKéMON do menu): o Pokémon no select e **Resumo** e **Item** nos botões.
+- O `.equipe` é a tela de equipe do jogo (o POKéMON do menu): o Pokémon no select e **Resumo** e **Item** nos botões.
+- Pela posição na equipe (1 a 6): `.equipe info 2` abre o resumo, `.equipe lider 3` põe em primeiro, `.equipe posicao 1 2` troca dois de lugar e `.equipe item 1` abre o Item. Mudar a ordem não vale na batalha, no Cable Club, no meio de algo no `.jogar` nem com a viagem andando.
 - Para guardar ou tirar do PC, use o PC do Centro Pokémon no jogo.
-- O `.info` mostra o resumo do jogo (dados, atributos, golpes e o resto das páginas), todo em português; natureza, habilidade e descrição dos golpes vêm traduzidas.
+- O `.equipe info <posição>` mostra o resumo do jogo (dados, atributos, golpes e o resto das páginas), todo em português; natureza, habilidade e descrição dos golpes vêm traduzidas.
 
 ## Poké Mart
 

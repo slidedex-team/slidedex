@@ -1,5 +1,5 @@
 import { mapLabel } from "../../modules/campaign/world.js";
-import { decodeLook, DEFAULT_LOOK, encodeLook, LOOK_PARTS, partLabel, SWATCHES } from "../../modules/campaign/look.js";
+import { COLOR_LABELS, COLOR_PARTS, COLORS, decodeLook, DEFAULT_LOOK, encodeLook, lookOf, PART_LABELS, PIECE_PARTS, PIECES } from "../../modules/look/catalog.js";
 import { avatarUrl } from "../auth.js";
 import type { SiteCommunity } from "../community.js";
 import type { SiteContext } from "../context.js";
@@ -15,12 +15,18 @@ import type { SiteViews } from "../views.js";
 export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCommunity): Route {
   const { catalog, maps, players, requests, feed } = ctx;
 
-  /** As partes do visual e as cores de cada uma (os nomes mudam para a Leaf: chapéu, blusa, saia, bolsa). */
-  const lookParts = (female: boolean) =>
-    LOOK_PARTS.map((part) => ({ id: part, nome: partLabel(part, female), cores: SWATCHES[part].map((swatch) => ({ nome: swatch.name, tons: swatch.ramp?.map((value) => "#" + value.toString(16).padStart(6, "0")) ?? null })) }));
-  const lookInfo = (record: PlayerRecord) => ({ logado: true, jogo: true, menina: record.female, visual: encodeLook(decodeLook(record.state.look) ?? decodeLook("000000")!), partes: lookParts(record.female), bot: requests.online() });
+  /**
+   * As opções do visual da Leaf, na ordem do código curto (o navegador monta o código igual ao do servidor): as peças
+   * (com as cores em que cada uma foi desenhada) e as cores de cada parte.
+   */
+  const lookOptions = {
+    padrao: encodeLook(DEFAULT_LOOK),
+    pecas: PIECE_PARTS.map((part) => ({ parte: part, nome: PART_LABELS[part], itens: PIECES[part].map((piece) => ({ id: piece.id, nome: piece.nome, ...(piece.cores ? { cores: piece.cores } : {}) })) })),
+    cores: COLOR_PARTS.map((part) => ({ parte: part, nome: COLOR_LABELS[part], itens: COLORS[part].map((color) => ({ id: color.id, nome: color.nome, cor: "#" + color.cor.toString(16).padStart(6, "0") })) })),
+  };
+  const lookInfo = (record: PlayerRecord) => ({ logado: true, jogo: true, menina: record.female, visual: encodeLook(lookOf(record.state.look)), ...lookOptions, bot: requests.online() });
   /** Sem conta (ou sem jogo), a tela Personagem fica de provador: dá para montar o visual, só não dá para salvar. */
-  const lookPreview = () => ({ menina: false, visual: encodeLook(DEFAULT_LOOK), partes: lookParts(false), partesMenina: lookParts(true) });
+  const lookPreview = () => ({ menina: true, visual: lookOptions.padrao, ...lookOptions });
 
   /** O nome de quem quem está vendo pode ver (o link do perfil no "Acontecendo"). */
   const namesFor = (viewer: string | undefined) => {
@@ -42,7 +48,13 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
       }
       if (request.pathname === "/api/eu/visual") {
         if (!user) return json({ erro: "Entre com o Discord para mudar o visual." }, 401);
-        return json({ erro: "A personalização do personagem chega em breve." }, 403);
+        const record = players.get(user.id);
+        if (!record) return json({ erro: "Você ainda não começou o jogo no Discord." }, 404);
+        if (!record.female) return json({ erro: "A personalização do Red chega depois. Por enquanto, só quem joga com a Leaf muda o visual." }, 403);
+        const code = (request.body as { visual?: unknown } | undefined)?.visual;
+        if (!decodeLook(code)) return json({ erro: "Visual inválido." }, 400);
+        const added = requests.add(user.id, { acao: "visual", item: code });
+        return "erro" in added ? json(added, 400) : json({ ok: true, pedido: added.pedido });
       }
       if (request.pathname === "/api/bot/resultados") {
         if (!ctx.fromBot(request)) return json({ erro: "sem permissão" }, 401);
@@ -78,7 +90,7 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
     }
     if (slug === "jogadores" && parts.length === 2) return json({ jogadores: views.playersFor(user?.id), agora: Date.now() });
     if (slug === "eu" && extra === "visual" && parts.length === 3) {
-      if (!user) return json({ logado: false, ...lookPreview() }, 401);
+      if (!user) return json({ logado: false, ...lookPreview() });
       const record = players.get(user.id);
       if (!record) return json({ logado: true, jogo: false, ...lookPreview() });
       return json({ ...lookInfo(record), pedido: requests.pendingOf(user.id) ?? null, resultado: requests.resultOf(user.id) ?? null });

@@ -165,6 +165,8 @@ async function main() {
       },
     });
     campaigns.onSave = (userId) => sync.notify(userId);
+    // o .equipe lider/posicao muda a ordem sem salvar o jogo: a equipe do perfil do site acompanha
+    container.game.onPartyOrder = (userId) => sync.notify(userId);
     // os pontos do chat da semana mudam sem salvar o jogo: o placar do site acompanha
     if (container.chat) container.chat.onPoints = (userId) => sync.notify(userId);
     setJourneyRouteSource((userId) => sync.routeImage(userId));

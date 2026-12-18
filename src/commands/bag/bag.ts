@@ -136,9 +136,9 @@ const USE_WORDS = new Set(["usar", "use"]);
 
 export default defineCommand({
   name: "mochila",
-  description: "Abre a sua mochila, separada em bolsos como no jogo. Com usar <item>, usa um item direto.",
+  description: "Abre a sua mochila, separada em bolsos como no jogo. Com usar <item>, usa um item direto; com a posição na equipe (1 a 6), já usa nesse Pokémon. Ex.: .mochila usar potion 1.",
   aliases: ["bolsa", "bag", "itens", "inventario", "inventário"],
-  usage: "[itens|bolas|tm|berries|chave] | usar <item> [posição]",
+  usage: "[itens|bolas|tm|berries|chave] | usar <item> [posição na equipe]",
   async execute(context) {
     const { message, args, prefix, container } = context;
     if (USE_WORDS.has(args[0]?.toLowerCase() ?? "")) {

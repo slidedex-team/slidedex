@@ -52,14 +52,14 @@ export interface SiteOptions {
   feedFile?: string;
 }
 
-/** Muda quando muda o desenho do personagem: as máscaras de data/look e o código que pinta e veste o boneco e as fotos. */
+/** Muda quando muda a foto da Leaf com visual: a folha de data/look e o código que recorta e monta a foto. */
 function lookRenderVersion(): string {
   const hash = createHash("sha1");
   const lookDir = paths.resolve("data/look");
   const here = path.dirname(fileURLToPath(import.meta.url));
   const files = [
     ...readdirSync(lookDir).sort().map((name) => path.join(lookDir, name)),
-    ...["look", "lookStyles", "lookPhoto", "lookBack", "render"].map((name) => path.join(here, "../modules/campaign", name + path.extname(fileURLToPath(import.meta.url)))),
+    ...["catalog", "color", "render"].map((name) => path.join(here, "../modules/look", name + path.extname(fileURLToPath(import.meta.url)))),
   ];
   for (const file of files) {
     try {

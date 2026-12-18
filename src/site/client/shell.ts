@@ -11,6 +11,9 @@ export const account = () => (mePromise ??= getJson<Me>("/api/eu"));
 /** O personagem de cada um: a cabeça do boneco do jogo (o mesmo do mapa). */
 export const spriteOf = (menina: boolean, lado = "down") => "/img/personagem/" + (menina ? "green" : "red") + "-" + lado + ".png" + (document.body.dataset.look ? "?v=" + document.body.dataset.look : "");
 
+/** A foto de frente de cada um (a do cartão de treinador): a da Leaf vem com o visual escolhido no site. */
+export const photoUrl = (player: { menina: boolean; foto?: string }) => (player.foto ?? "/img/foto/" + (player.menina ? "leaf" : "red") + "-frente.png") + (document.body.dataset.look ? "?v=" + document.body.dataset.look : "");
+
 export function avatarHtml(player: { menina: boolean; online?: boolean }, size?: number, extra = ""): string {
   return '<span class="av' + (player.online ? " on" : "") + (extra ? " " + extra : "") + '" style="background-image:url(' + spriteOf(player.menina) + ")" + (size ? ";--s:" + size + "px" : "") + '" aria-hidden="true"></span>';
 }
@@ -90,6 +93,7 @@ function menu(me: Me): void {
   const items: HTMLElement[] = [];
   if (me.perfil) items.push(el("a", { href: "/perfil/" + encodeURIComponent(me.perfil), role: "menuitem" }, icon("user-round"), "Meu perfil"));
   if (me.jogo) items.push(el("a", { href: "/mapa?eu=1", role: "menuitem" }, icon("locate-fixed"), el("span", null, "Ir até mim", el("small", null, me.jogo.lugar))));
+  if (me.jogo) items.push(el("a", { href: "/personagem", role: "menuitem" }, icon("shirt"), el("span", null, "Personagem", el("small", null, me.jogo.menina ? "Mudar o visual da Leaf" : "O do Red chega depois"))));
   else items.push(el("a", { href: "/comandos", role: "menuitem" }, icon("sparkles"), el("span", null, "Começar a jogar", el("small", null, "Mande .cadastro no Discord"))));
   items.push(el("a", { href: "/sair", role: "menuitem" }, icon("log-out"), "Sair"));
   const pop = el("div", { class: "me-pop", role: "menu", hidden: true }, el("p", { class: "me-h" }, el("b", null, me.nome ?? ""), el("span", null, "Entrou com o Discord")), items);

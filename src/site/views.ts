@@ -6,7 +6,7 @@ import { achievement } from "../modules/missions/rules.js";
 import { avatarUrl, type SiteUser } from "./auth.js";
 import type { SiteContext } from "./context.js";
 import { interaction } from "./interact.js";
-import type { PlayerRecord } from "./players.js";
+import { photoOf, type PlayerRecord } from "./players.js";
 import { isOnline, playerStatus, stateVersion } from "./status.js";
 import { hostOf, trail, type TrailPoint } from "./travel.js";
 
@@ -108,6 +108,7 @@ export function createViews(ctx: SiteContext) {
       y: where.oy + record.state.player.y * 16,
       lado: FACINGS.includes(record.state.player.facing) ? record.state.player.facing : "down",
       menina: record.female,
+      foto: photoOf(record),
       ...playerStatus(catalog.world, record),
       lugar: mapLabel(record.state.map),
       online: isOnline(record, now),

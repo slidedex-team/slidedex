@@ -7,6 +7,7 @@ import { authConfig, parseCookies, readSession, sessionCookie } from "./auth.js"
 import { esc, html } from "./html.js";
 import { interaction } from "./interact.js";
 import { parsePlayers } from "./players.js";
+import { DEFAULT_LOOK, encodeLook, withPiece } from "../modules/look/catalog.js";
 import { createSite, type SiteRequest } from "./server.js";
 
 const hasAssets = existsSync(path.join(paths.assets, "overworld"));
@@ -145,45 +146,69 @@ test("site: o Evitar treinadores chega do bot (o caminho desenhado é o mesmo da
   assert.equal(off!.state.options, undefined);
 });
 
-test("site: Personagem, o visual vai para o bot e já vale no mapa do site", async () => {
+test("site: Personagem, o visual da Leaf vai para o bot e a foto de frente sai com ele", async () => {
   const site = await createSite({ env: ENV });
   const get = (pathname: string, extra: Partial<SiteRequest> = {}) => site.handle(request(pathname, extra));
   const read = async (pathname: string, extra: Partial<SiteRequest> = {}) => JSON.parse((await get(pathname, extra)).body.toString());
-  const player = { userId: "123456789012345678", name: "Ash", female: false, guilds: ["111111111111111111"], updatedAt: Date.now(), state: { map: "MAP_PALLET_TOWN", player: { x: 6, y: 8, facing: "down", elevation: 3 }, flags: [], vars: {}, objectPerm: {}, look: "<script>" } };
-  await get("/api/sincronizar", { method: "POST", authorization: "Bearer token-de-teste", body: { players: [player] } });
-  const cookies = parseCookies(sessionCookie(authConfig(ENV)!, { id: player.userId, name: "Ash", avatar: null }).split(";")[0]);
-  // a personalização está sendo refeita: a tela diz que chega em breve, ninguém salva visual e o do bot é ignorado
-  const character = (await get("/personagem")).body.toString();
-  assert.match(character, /chega em breve/);
-  assert.equal((await get("/api/eu/visual", { method: "POST", body: { visual: "600000" } })).status, 401);
-  const blocked = await get("/api/eu/visual", { method: "POST", cookies, body: { visual: "600000536" } });
-  assert.equal(blocked.status, 403);
-  assert.match(JSON.parse(blocked.body.toString()).erro, /chega em breve/);
-  await get("/api/sincronizar", { method: "POST", authorization: "Bearer token-de-teste", body: { players: [{ ...player, updatedAt: Date.now() + 5, state: { ...player.state, look: "6000005360" } }] } });
-  assert.equal((await read("/api/jogadores", { cookies })).jogadores[0].visual, undefined, "o visual salvo de antes não aparece");
-  // as imagens: personagem com as cores, texto na fonte do jogo e a moldura
-  assert.equal((await get("/img/personagem/red-down-zzzzzz.png")).status, 404);
-  assert.equal((await get("/img/personagem/red-down-600000-1.png")).status, 404);
+  const bot = { authorization: "Bearer token-de-teste" };
+  const state = { map: "MAP_PALLET_TOWN", player: { x: 6, y: 8, facing: "down", elevation: 3 }, flags: [], vars: {}, objectPerm: {} };
+  const leaf = { userId: "123456789012345678", name: "Leaf", female: true, guilds: ["111111111111111111"], updatedAt: Date.now(), state: { ...state, look: "<script>" } };
+  const red = { userId: "223456789012345678", name: "Red", female: false, guilds: ["111111111111111111"], updatedAt: Date.now(), state: { ...state, look: withPiece(DEFAULT_LOOK, "roupa", "misty") } };
+  await get("/api/sincronizar", { method: "POST", ...bot, body: { players: [leaf, red] } });
+  const login = (id: string, name: string) => parseCookies(sessionCookie(authConfig(ENV)!, { id, name, avatar: null }).split(";")[0]);
+  const cookies = login(leaf.userId, "Leaf");
+  const page = (await get("/personagem")).body.toString();
+  assert.match(page, /data-page="personagem"/);
+  assert.doesNotMatch(page, /chega em breve/);
+  // sem login: as opções para experimentar (sem salvar)
+  const anonymous = await get("/api/eu/visual");
+  assert.equal(anonymous.status, 200);
+  const options = JSON.parse(anonymous.body.toString());
+  assert.deepEqual(options.pecas.map((part: { parte: string }) => part.parte), ["roupa", "cabelo", "chapeu", "sapato"]);
+  assert.deepEqual(options.cores.map((part: { parte: string }) => part.parte), ["pele", "olhos", "cabelo", "camisa", "calca", "sapato"]);
+  assert.equal(options.padrao, encodeLook(DEFAULT_LOOK));
+  // o visual inválido que veio do bot não vale: a Leaf aparece com o padrão
+  assert.equal((await read("/api/eu/visual", { cookies })).visual, encodeLook(DEFAULT_LOOK));
+  const look = withPiece(withPiece(withPiece(DEFAULT_LOOK, "roupa", "misty"), "cabelo", "erika"), "chapeu", "red");
+  const code = encodeLook(look);
+  assert.equal((await get("/api/eu/visual", { method: "POST", body: { visual: code } })).status, 401);
+  const redTry = await get("/api/eu/visual", { method: "POST", cookies: login(red.userId, "Red"), body: { visual: code } });
+  assert.equal(redTry.status, 403);
+  assert.match(JSON.parse(redTry.body.toString()).erro, /Red chega depois/);
+  assert.equal((await get("/api/eu/visual", { method: "POST", cookies, body: { visual: "600000536" } })).status, 400, "o código de antes não vale");
+  assert.match((await read("/api/eu/visual", { method: "POST", cookies, body: { visual: code } })).erro, /bot não está respondendo/);
+  await read("/api/bot/pedidos", bot);
+  const sent = await read("/api/eu/visual", { method: "POST", cookies, body: { visual: code } });
+  assert.equal(sent.ok, true);
+  const [asked] = (await read("/api/bot/pedidos", bot)).pedidos;
+  assert.deepEqual([asked.acao, asked.item, asked.userId], ["visual", code, leaf.userId]);
+  // o bot guardou e sincronizou: a foto da Leaf vem com o código; a do Red não tem visual
+  await get("/api/sincronizar", { method: "POST", ...bot, body: { players: [{ ...leaf, updatedAt: Date.now() + 5, state: { ...state, look } }] } });
+  const list = (await read("/api/jogadores", { cookies })).jogadores as { nome: string; foto: string }[];
+  assert.deepEqual(list.map((entry) => [entry.nome, entry.foto]), [["Leaf", "/img/foto/leaf-frente-" + code + ".png"], ["Red", "/img/foto/red-frente.png"]]);
+  assert.equal((await read("/api/eu/visual", { cookies })).visual, code);
+  assert.equal((await read("/api/perfil/Leaf", { cookies })).foto, "/img/foto/leaf-frente-" + code + ".png");
+  // as imagens: a foto com o visual (o servidor monta e guarda), e o que não existe
+  const photo = await get("/img/foto/leaf-frente-" + code + ".png");
+  assert.equal(photo.type, "image/png");
+  assert.deepEqual([(photo.body as Buffer).readUInt32BE(16), (photo.body as Buffer).readUInt32BE(20)], [64, 64]);
+  assert.equal((await get("/img/foto/leaf-frente-zzzzzzzzzz.png")).status, 404);
+  assert.equal((await get("/img/foto/red-frente-" + code + ".png")).status, 404, "o Red não tem visual");
+  assert.equal((await get("/img/foto/leaf-costas-" + code + ".png")).status, 404, "de costas fica o desenho do jogo");
+  assert.equal((await get("/img/personagem/green-down-" + code + ".png")).status, 404, "o boneco do mapa fica o do jogo");
   assert.equal((await get("/img/ui/texto.png", { search: new URLSearchParams({ t: "x".repeat(61) }) })).status, 404);
   assert.equal((await get("/img/ui/texto.png", { search: new URLSearchParams({ t: "OK", c: "roxo" }) })).status, 404);
   assert.equal((await get("/img/foto/blue-frente.png")).status, 404);
   assert.equal((await get("/img/viagem/123456789012345678.png")).status, 401, "o mapa da viagem é só para o bot");
   assert.equal((await get("/img/foto/red-lado.png")).status, 404);
-  assert.equal((await get("/img/foto/leaf-costas-zzzzzz.png")).status, 404);
   if (hasAssets) {
-    // a foto de corpo inteiro (a do cartão de treinador) e a de costas da batalha, com as cores
-    const front = await get("/img/foto/red-frente-600000.png");
-    assert.equal(front.type, "image/png");
-    assert.notDeepEqual(front.body, (await get("/img/foto/red-frente.png")).body);
-    const back = await get("/img/foto/leaf-costas-600000.png");
+    assert.notDeepEqual(photo.body, (await get("/img/foto/leaf-frente.png")).body);
+    const back = await get("/img/foto/leaf-costas.png");
     assert.equal(back.type, "image/png");
     assert.equal((back.body as Buffer).readUInt32BE(20), 64, "só o primeiro quadro de costas, 64×64");
     const font = await get("/fonte/frlg.ttf");
     assert.equal(font.type, "font/ttf");
     assert.equal((font.body as Buffer).readUInt32BE(0), 0x00010000, "é um TrueType");
-    const dressed = await get("/img/personagem/red-down-600000.png");
-    assert.equal(dressed.type, "image/png");
-    assert.notDeepEqual(dressed.body, (await get("/img/personagem/red-down.png")).body);
     assert.equal((await get("/img/ui/texto.png", { search: new URLSearchParams({ t: "PERSONAGEM", c: "branco" }) })).type, "image/png");
     assert.equal((await get("/img/ui/janela.png")).type, "image/png");
   }

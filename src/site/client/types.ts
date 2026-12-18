@@ -33,7 +33,8 @@ export interface Player {
   voce?: true;
   nome?: string;
   cartao?: { insignias: number; titulo?: string; equipe: string[] };
-  visual?: string;
+  /** A foto de frente (a do cartão de treinador), com o visual da Leaf escolhido no site. */
+  foto?: string;
 }
 
 /** O seu jogo como o ao vivo manda a cada passo. */

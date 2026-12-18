@@ -4,7 +4,8 @@ import { gzipSync } from "node:zlib";
 import { image, sprite } from "../../modules/campaign/render.js";
 import type { Facing } from "../../modules/campaign/state.js";
 import { blit, createImage, encodePng, flipHorizontal, type RgbaImage } from "../../modules/battle-render/image.js";
-import { decodeLook, lookCode } from "../../modules/campaign/look.js";
+import { decodeLook } from "../../modules/look/catalog.js";
+import { leafPhoto } from "../../modules/look/render.js";
 import { paths } from "../../shared/paths.js";
 import type { SiteContext } from "../context.js";
 import { gameFont } from "../font.js";
@@ -79,7 +80,7 @@ export function imageRoutes(ctx: SiteContext): Route {
   };
   const characters = memo<Buffer | undefined>(2000);
   /**
-   * red-left.png, ou red-left-<visual>.png com as cores escolhidas no site. De Bicycle, red-left-bike.png (32×32, o
+   * red-left.png (o boneco do mapa, sempre o do jogo). De Bicycle, red-left-bike.png (32×32, o
    * bloco no meio embaixo); surfando, red-left-surf.png (32×40, a prancha junto). Com -andando no fim, a tira da
    * caminhada na ordem do jogo (passo, parado, outro passo, parado) ou, surfando, os dois quadros da prancha.
    */
@@ -88,9 +89,8 @@ export function imageRoutes(ctx: SiteContext): Route {
     const parts = (walking ? key.slice(0, -8) : key).split("-");
     const [who = "", facing = "down" as Facing] = parts as [string, Facing];
     const form = parts[2] === "bike" || parts[2] === "surf" ? parts[2] : undefined;
-    const [code, ...rest] = parts.slice(form ? 3 : 2);
-    if (parts.length < 2 || !["red", "green"].includes(who) || !FACINGS.includes(facing) || rest.length || (code !== undefined && !decodeLook(code))) return undefined;
-    const gfx = "OBJ_EVENT_GFX_" + who.toUpperCase() + (form === "bike" ? "_BIKE" : "_NORMAL") + (code ? "@" + code : "");
+    if (parts.length !== (form ? 3 : 2) || !["red", "green"].includes(who) || !FACINGS.includes(facing)) return undefined;
+    const gfx = "OBJ_EVENT_GFX_" + who.toUpperCase() + (form === "bike" ? "_BIKE" : "_NORMAL");
     return characters(key, () =>
       form === "surf"
         ? Promise.all(walking ? [surfer(who, facing, 0), surfer(who, facing, 1)] : [surfer(who, facing, 0)]).then(strip)
@@ -100,13 +100,21 @@ export function imageRoutes(ctx: SiteContext): Route {
     );
   };
   const photos = memo<Buffer | undefined>(2000);
-  /** A foto de corpo inteiro (a do cartão de treinador) ou a de costas da batalha: red-frente.png, leaf-costas-<visual>.png. */
+  const people = memo<Buffer | undefined>(300);
+  /**
+   * A foto de corpo inteiro (a do cartão de treinador) ou a de costas da batalha: red-frente.png, leaf-costas.png e,
+   * com o visual da Leaf, leaf-frente-<código>.png (o servidor monta a foto e guarda).
+   */
   const photo = (key: string) => {
     const [who, side, code, ...rest] = key.split("-");
-    if (!["red", "leaf"].includes(who!) || !["frente", "costas"].includes(side!) || rest.length || (code !== undefined && !decodeLook(code))) return undefined;
+    if (!["red", "leaf"].includes(who!) || !["frente", "costas"].includes(side!) || rest.length) return undefined;
+    if (code !== undefined) {
+      const look = who === "leaf" && side === "frente" ? decodeLook(code) : undefined;
+      return look ? photos(key, () => encodePng(leafPhoto(look))) : undefined;
+    }
     const source = "assets/battle/firered-leafgreen/trainers/" + (side === "frente" ? "front/" + who : who + "-back") + ".png";
     return photos(key, () =>
-      image(source + (code ? "@" + code : ""))
+      image(source)
         .then((picture) => encodePng(side === "costas" ? { width: picture.width, height: picture.width, data: picture.data.slice(0, picture.width * picture.width * 4) } : picture))
         .catch(() => undefined),
     );
@@ -141,10 +149,19 @@ export function imageRoutes(ctx: SiteContext): Route {
       if (!ctx.fromBot(request)) return json({ erro: "sem permissão" }, 401);
       const record = players.get(extra.slice(0, -4));
       if (!record) return undefined;
-      const look = lookCode(decodeLook(record.state.look));
-      const playerSprite = await character((record.female ? "green" : "red") + "-down" + (look ? "-" + look : ""));
+      const playerSprite = await character((record.female ? "green" : "red") + "-down");
       const body = await routeImage(catalog.world, maps, players, record, playerSprite).catch(() => undefined);
       return body ? png(body, "no-store") : undefined;
+    }
+    // as pessoas do mapa de frente (o boneco do jogo) e a foto de batalha dos treinadores, para a página NPCs
+    if (slug === "npc" && extra?.endsWith(".png") && parts.length === 3) {
+      const gfx = "OBJ_EVENT_GFX_" + extra.slice(0, -4).toUpperCase().replace(/-/g, "_");
+      if (!/^OBJ_EVENT_GFX_[A-Z0-9_]+$/.test(gfx) || !catalog.world.graphics[gfx]) return undefined;
+      const body = await people(gfx, () => sprite(catalog.world, gfx, "down").then((picture) => (picture ? encodePng(picture) : undefined)));
+      return body ? png(body) : undefined;
+    }
+    if (slug === "treinador" && extra && /^[a-z0-9-]+\.png$/.test(extra) && parts.length === 3) {
+      return file("treinador/" + extra, path.join(paths.assets, "battle", "firered-leafgreen", "trainers", "front", extra), "image/png");
     }
     if (slug === "foto" && extra?.endsWith(".png") && parts.length === 3) {
       const body = await photo(extra.slice(0, -4));

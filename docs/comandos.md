@@ -27,9 +27,14 @@ O prefixo padrão é `.` e pode ser trocado em `DISCORD_BOT_PREFIX`. Os nomes en
 
 | Comando | O que faz |
 |:--|:--|
-| `.pokedex [número ou nome]` (`dex`) | Depois que o Prof. Oak entrega a Pokédex, abre ela na tela do jogo: índice com vistos e capturados, listas, habitats e a página de cada espécie (com os números dos seus Pokémon daquela espécie). `.dex pikachu` abre direto a página. |
-| `.info [número\|ultimo]` (`i`) | Resumo do jogo: dados, atributos, golpes e o resto das páginas, todo em português. Veja [Traduções](traducoes.md#telas-desenhadas). |
-| `.pokemon [lider <número>]` (`equipe`, `party`, `time`) | Tela de equipe do jogo (o POKéMON do menu): o Pokémon no select e **Resumo** e **Item** nos botões. Para guardar ou tirar do PC, use o PC do Centro Pokémon no jogo. |
+| `.pokedex [número ou nome]` (`dex`) | Depois que o Prof. Oak entrega a Pokédex, abre ela na tela do jogo: índice com vistos e capturados, listas, habitats e a página de cada espécie (com o nível dos seus Pokémon daquela espécie e onde estão: a posição na equipe ou o PC). `.dex pikachu` abre direto a página. |
+| `.equipe` (`pokemon`, `party`, `time`) | Tela de equipe do jogo (o POKéMON do menu): o Pokémon no select e **Resumo** e **Item** nos botões. Para guardar ou tirar do PC, use o PC do Centro Pokémon no jogo. |
+| `.equipe info [posição]` (`resumo`) | Resumo do jogo do Pokémon nessa posição da equipe (1 a 6): dados, atributos, golpes e o resto das páginas, todo em português. Sem a posição, um select pergunta qual. Ex.: `.equipe info 2`. Veja [Traduções](traducoes.md#telas-desenhadas). |
+| `.equipe lider <posição>` (`líder`, `lead`, `primeiro`) | Põe esse Pokémon em primeiro; os que estavam na frente descem uma posição. Ex.: `.equipe lider 3`. |
+| `.equipe posicao <posição> <posição>` (`posição`, `pos`) | Troca os dois de lugar, como o TROCAR da tela de equipe do jogo. Ex.: `.equipe posicao 1 2`. |
+| `.equipe item <posição>` | Abre o Item desse Pokémon: dar um item da mochila para ele segurar ou tirar o que ele segura. Ex.: `.equipe item 1`. |
+
+Mudar a ordem da equipe vale como no jogo, com você livre no mapa: não dá durante uma batalha, no Cable Club, no meio de uma conversa ou tela do `.jogar` (loja, PC, escolher um Pokémon) nem com uma viagem andando. A ordem nova já vale no `.jogar` e aparece no perfil do site.
 
 ## Batalha
 
@@ -41,8 +46,8 @@ O prefixo padrão é `.` e pode ser trocado em `DISCORD_BOT_PREFIX`. Os nomes en
 
 | Comando | O que faz |
 |:--|:--|
-| `.mochila [itens\|bolas\|tm\|berries\|chave]` (`bolsa`, `bag`, `itens`, `inventario`, `inventário`) | Mochila do jogo: o bolso e o item nos selects, a descrição antes, e **Usar** ou **Dar a um Pokémon** nos botões. `.mochila usar <item> [posição]` (também `.bolsa usar`, `.bag use`) usa direto. |
-| `.usar <item> [posição]` (`use`) | O mesmo que `.mochila usar`: curas, vitaminas, Rare Candy, pedras de evolução, TMs e HMs, Repel, Teachy TV e Fame Checker. Veja [Mochila](telas.md#mochila). |
+| `.mochila [itens\|bolas\|tm\|berries\|chave]` (`bolsa`, `bag`, `itens`, `inventario`, `inventário`) | Mochila do jogo: o bolso e o item nos selects, a descrição antes, e **Usar** ou **Dar a um Pokémon** nos botões. |
+| `.mochila usar <item> [posição]` (`.bolsa usar`, `.bag use`) | Usa direto: curas, vitaminas, Rare Candy, pedras de evolução, TMs e HMs, Repel, Teachy TV e Fame Checker. A posição é a do Pokémon na equipe (1 a 6); sem ela, a tela de equipe pergunta em qual. Ex.: `.mochila usar potion 1`. Veja [Mochila](telas.md#mochila). |
 
 ## Geral
 

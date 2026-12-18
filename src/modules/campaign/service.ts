@@ -38,6 +38,7 @@ import { daycareIds, newGame, upgradeState, type CampaignState, type Facing, typ
 import { cleanNickname } from "../../domain/pokemon/nickname.js";
 import { FIELD_MOVE_BADGES, fieldActions, flyDestinations } from "./field.js";
 import { needsForget, relearnableMoves, tutorCheck } from "./tutor.js";
+import { lookCode } from "../look/catalog.js";
 import { LIMITS as MINIGAME_LIMITS, TITLES as MINIGAME_TITLES } from "../minigames/info.js";
 import { TYPE_LABELS } from "../presentation/labels.js";
 import { isOutdoors, loadWorld, mapLabel } from "./world.js";
@@ -806,7 +807,7 @@ export async function otherPlayers(session: Session, scene: Omit<SceneFrame, "te
     // o mesmo boneco que a tela dele mostra: OBJ_EVENT_GFX_RED/GREEN_NORMAL, _BIKE ou _SURF (com a prancha embaixo)
     const ride = "OBJ_EVENT_GFX_" + (female ? "GREEN" : "RED") + (avatar === "surf" ? "_SURF" : avatar === "bike" ? "_BIKE" : "_NORMAL");
     const gfx = session.host.world.graphics[ride] ? ride : "OBJ_EVENT_GFX_" + (female ? "GREEN" : "RED") + "_NORMAL";
-    found.objects.push({ id: PLAYER_OBJECT + row.userId, gfx: gfx + (row.state.look ? "@" + row.state.look : ""), x, y, facing: turned });
+    found.objects.push({ id: PLAYER_OBJECT + row.userId, gfx, x, y, facing: turned });
     const name = await memberName(session.guild, row.userId);
     if (name) found.labels.push({ text: name, x, y, tall: true });
   }
@@ -817,7 +818,7 @@ async function sceneImage(session: Session, base: Omit<SceneFrame, "text">, rout
   const others = await otherPlayers(session, base, facing);
   const scene = others.objects.length ? { ...base, objects: [...base.objects, ...others.objects] } : base;
   const labels = [...(routeTags ?? []), ...others.labels];
-  const png = await renderOverworld(session.host.world, scene, { female: session.host.female, ...(session.state.look ? { look: session.state.look } : {}), ...(labels.length ? { labels } : {}), ...(menu ? { menu } : {}) }).catch((error: unknown) => {
+  const png = await renderOverworld(session.host.world, scene, { female: session.host.female, ...(labels.length ? { labels } : {}), ...(menu ? { menu } : {}) }).catch((error: unknown) => {
     session.container.logger?.warn("Falha ao desenhar o mapa", error);
     return undefined;
   });
@@ -885,7 +886,6 @@ async function shopImage(session: Session, items: string[], wallet: number, sele
     world: session.host.world,
     scene: snapshot(session.host, ""),
     female: session.host.female,
-    ...(session.state.look ? { look: session.state.look } : {}),
     money: wallet,
     items: goods.map((item) => ({ name: item.name, displayName: item.displayName, price: item.price, description: container.text.itemDescription(item) ?? item.shortEffect ?? "" })),
     cursor,
@@ -1842,10 +1842,11 @@ async function hallOfFameScreen(session: Session, header: string): Promise<V2Pay
   const { container, state } = session;
   const team = state.hallOfFame?.at(-1)?.mons ?? [];
   const trainer = (await container.trainers.find(session.userId)) ?? session.trainer;
+  const look = lookCode(session.host.female, state.look);
   const rendered = await renderHofAnimation(
     {
       team: team.map((mon) => ({ species: mon.species, ...(mon.species > 151 && !state.flags.includes("FLAG_SYS_NATIONAL_DEX") ? { dexUnknown: true } : {}), nickname: mon.nickname, speciesName: (container.gameData.species(mon.species)?.displayName ?? "???").toUpperCase(), gender: mon.gender, level: mon.level, otId: mon.otId, ...(mon.shiny ? { shiny: true } : {}) })),
-      player: { name: session.playerName, female: session.host.female, trainerId: trainer.trainerId, playMinutes: Math.floor(trainer.playMs / 60_000), ...(session.state.look ? { look: session.state.look } : {}) },
+      player: { name: session.playerName, female: session.host.female, trainerId: trainer.trainerId, playMinutes: Math.floor(trainer.playMs / 60_000), ...(look ? { look } : {}) },
     },
     { sprites: container.sprites },
   ).catch((error: unknown) => {
@@ -2394,7 +2395,7 @@ async function pcScreenImage(session: Session, view: PcView) {
     return draw(() => renderPartyScreen({ versionGroup: "firered-leafgreen", party: party.map((owned) => partyScreenMon(container, owned.data)), cursor: 0, message: "Dar a qual POKéMON?" }, { scale: 3 }));
   }
   const scene = snapshot(session.host, "");
-  const base = await composeOverworld(session.host.world, scene, { originX: scene.player.x * 16 + 8 - 120, originY: scene.player.y * 16 + 16 - 80, viewW: 240, viewH: 160 }, { female: session.host.female, ...(session.state.look ? { look: session.state.look } : {}) }).catch(() => undefined);
+  const base = await composeOverworld(session.host.world, scene, { originX: scene.player.x * 16 + 8 - 120, originY: scene.player.y * 16 + 16 - 80, viewW: 240, viewH: 160 }, { female: session.host.female }).catch(() => undefined);
   if (!base) return undefined;
   const field = (options: readonly string[], message: string, cursor = 0, width?: number) => draw(() => renderPcFieldScreen({ base, message, menu: { left: 1, top: 1, minWidth: 13, ...(width ? { width } : {}), options: [...options], cursor } }));
   if (screen === "main") {

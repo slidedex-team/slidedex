@@ -2,6 +2,7 @@ import { and, eq, gte, inArray, sql } from "drizzle-orm";
 import { selectRows, type Database } from "../client.js";
 import { jsonArray } from "../sql.js";
 import { trainers, type TrainerRow } from "../schema.js";
+import { lookCode } from "../../modules/look/catalog.js";
 
 /** Pausa maior que isso não conta como tempo de jogo (o jogador saiu); até ela, lendo, andando ou pensando, conta. */
 export const PLAY_GAP_MS = 5 * 60_000;
@@ -166,16 +167,28 @@ export class TrainerRepository {
         linkWins: num(row.linkWins),
         linkLosses: num(row.linkLosses),
         linkDraws: num(row.linkDraws),
-        ...(typeof row.look === "string" ? { look: row.look } : {}),
+        ...withLook(savedLook(row.gender === "female", row.look)),
       };
     });
   }
 }
 
+/** O visual guardado no save (o ->> do PostgreSQL dá o JSON como texto) como código curto. */
+function savedLook(female: boolean, value: unknown): string | undefined {
+  if (typeof value !== "string" || !value.startsWith("{")) return undefined;
+  try {
+    return lookCode(female, JSON.parse(value));
+  } catch {
+    return undefined;
+  }
+}
+
+const withLook = (look: string | undefined) => (look ? { look } : {});
+
 export interface RankingStats {
   userId: string;
   female: boolean;
-  /** O visual do personagem escolhido no site. */
+  /** O código do visual da Leaf escolhido no site (look/catalog.ts), se não for o padrão. */
   look?: string;
   money: number;
   playMs: number;

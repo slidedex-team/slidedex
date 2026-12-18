@@ -6,7 +6,8 @@ import sharp from "sharp";
 import { paths } from "../../shared/paths.js";
 import { gifContainer } from "../battle-anim/gif.js";
 import { renderSequenceBody, type SequenceStep } from "../battle-anim/index.js";
-import { DEFAULT_LOOK, encodeLook, LOOK_HATS, type Look } from "../campaign/look.js";
+import { DEFAULT_LOOK, encodeLook, withPiece } from "../look/catalog.js";
+import { leafPhoto } from "../look/render.js";
 import { BattleAssets } from "./assets.js";
 import type { RgbaImage } from "./image.js";
 import { composeBattleScene, type BattleScene } from "./scene.js";
@@ -14,10 +15,9 @@ import { placeFoeTrainers, trainerFrontCorner, trainerFrontFile } from "./traine
 
 const assetsPromise = BattleAssets.load();
 const animSkip = existsSync(path.join(paths.assets, "battle-anim", "firered-leafgreen", "graphics.bin")) ? false : "rode npm run scrape:battle-anim (assets/battle-anim ausente)";
-const code = (look: Partial<Look>) => encodeLook({ ...DEFAULT_LOOK, ...look });
-// boné do Youngster azul com cabelo e blusa coloridos; e cabelo, blusa e calça amarelos
-const capped = code({ cap: LOOK_HATS.findIndex((hat) => hat.name === "Youngster"), hat: 6, hair: 1, top: 1 });
-const yellow = code({ hair: 3, top: 3, bottom: 3 });
+// a Leaf de roupa da Misty, cabelo da Erika e boné do Red; e a de roupa da Agatha
+const misty = withPiece(withPiece(withPiece(DEFAULT_LOOK, "roupa", "misty"), "cabelo", "erika"), "chapeu", "red");
+const agatha = withPiece(DEFAULT_LOOK, "roupa", "agatha");
 const charmander = { species: 4, name: "Charmander", level: 12, gender: "male" as const, shiny: false, hp: 31, maxHp: 35, status: null };
 
 type Rect = { x: number; y: number; width: number; height: number };
@@ -30,12 +30,6 @@ function region(image: RgbaImage, rect: Rect): string[] {
       out.push(image.data[o] + "," + image.data[o + 1] + "," + image.data[o + 2]);
     }
   return out;
-}
-
-function colors(image: RgbaImage): Set<string> {
-  const found = new Set<string>();
-  for (let i = 0; i < image.data.length; i += 4) if (image.data[i + 3]) found.add(image.data[i] + "," + image.data[i + 1] + "," + image.data[i + 2]);
-  return found;
 }
 
 async function photoRect(pic: string): Promise<Rect> {
@@ -55,47 +49,39 @@ async function stepFrames(step: SequenceStep): Promise<RgbaImage[]> {
   return Array.from({ length: meta.pages! }, (_, i) => ({ width: info.width, height: meta.pageHeight!, data: new Uint8Array(data.subarray(i * size, (i + 1) * size)) }));
 }
 
-test("trainerFrontFile: <pic>@<código> é a foto base com o visual; pic desconhecido dá undefined", async () => {
-  const set = (await assetsPromise).set("firered-leafgreen");
-  assert.equal(trainerFrontFile(set, "red"), set.trainerFronts.red);
-  assert.equal(trainerFrontFile(set, "red@" + capped), set.trainerFronts.red + "@" + capped);
-  assert.equal(trainerFrontFile(set, "leaf@" + yellow), set.trainerFronts.leaf + "@" + yellow);
-  assert.equal(trainerFrontFile(set, "ninguem@" + capped), undefined);
-  assert.deepEqual(trainerFrontCorner({ set }, "red@" + capped, 176, { width: 64, height: 64 }), trainerFrontCorner({ set }, "red", 176, { width: 64, height: 64 }));
-});
-
-test("cena: a foto de frente do adversário com visual (red@/leaf@) sai com as cores do visual", async () => {
+test("trainerFrontFile: leaf@<código> é a foto da Leaf com o visual; o Red e as costas ficam com o desenho do jogo", async () => {
   const assets = await assetsPromise;
-  for (const versionGroup of ["firered-leafgreen", "emerald"] as const) {
-    const set = assets.set(versionGroup);
-    for (const [pic, look] of [["red", capped], ["leaf", yellow]] as const) {
-      const scene = (trainer: string): BattleScene => ({ versionGroup, playerTrainer: "red", foeTrainer: { pic: trainer }, partyStatus: { player: ["healthy"], foe: ["healthy"] } });
-      const plain = await composeBattleScene(scene(pic), { assets });
-      const dressed = await composeBattleScene(scene(pic + "@" + look), { assets });
-      const photo = await assets.image(set.trainerFronts[pic]! + "@" + look);
-      const rect = { ...trainerFrontCorner({ set }, pic, placeFoeTrainers([{ pic }])[0]!.x, photo), width: photo.width, height: photo.height };
-      const label = versionGroup + " " + pic + "@" + look;
-      assert.notDeepEqual(region(dressed, rect), region(plain, rect), label + ": a foto mudou com o visual");
-      const original = colors(await assets.image(set.trainerFronts[pic]!));
-      const novel = [...colors(photo)].filter((color) => !original.has(color));
-      assert.ok(novel.length > 0, label + ": o visual traz cores novas");
-      const shown = new Set(region(dressed, rect));
-      for (const color of novel) assert.ok(shown.has(color), label + ": cor " + color + " do visual na foto");
-    }
-  }
+  const set = assets.set("firered-leafgreen");
+  const code = encodeLook(misty);
+  assert.equal(trainerFrontFile(set, "leaf@" + code), set.trainerFronts.leaf + "@" + code);
+  assert.equal(trainerFrontFile(set, "ninguem@" + code), undefined);
+  assert.deepEqual(trainerFrontCorner({ set }, "leaf@" + code, 176, { width: 64, height: 64 }), trainerFrontCorner({ set }, "leaf", 176, { width: 64, height: 64 }));
+  assert.deepEqual(await assets.image(set.trainerFronts.leaf + "@" + code), leafPhoto(misty));
+  assert.deepEqual((await assets.image(set.trainerFronts.red! + "@" + code)).data, (await assets.image(set.trainerFronts.red!)).data, "o Red não tem visual");
+  assert.deepEqual((await assets.image(set.trainerFronts.leaf + "@zzz")).data, (await assets.image(set.trainerFronts.leaf!)).data, "código inválido: a foto do jogo");
+  assert.deepEqual((await assets.image(set.trainerFronts.leaf + "@" + encodeLook(DEFAULT_LOOK))).data, (await assets.image(set.trainerFronts.leaf!)).data, "o padrão é a foto do jogo, pixel por pixel");
 });
 
-test("abertura (intro-slide e o arremesso): a foto do adversário com visual aparece pintada", { skip: animSkip }, async () => {
+test("cena: a foto de frente da adversária com visual (leaf@) sai com o visual", async () => {
+  const assets = await assetsPromise;
+  const set = assets.set("firered-leafgreen");
+  const scene = (trainer: string): BattleScene => ({ versionGroup: "firered-leafgreen", playerTrainer: "red", foeTrainer: { pic: trainer }, partyStatus: { player: ["healthy"], foe: ["healthy"] } });
+  const plain = await composeBattleScene(scene("leaf"), { assets });
+  const dressed = await composeBattleScene(scene("leaf@" + encodeLook(misty)), { assets });
+  const photo = leafPhoto(misty);
+  const rect = { ...trainerFrontCorner({ set }, "leaf", placeFoeTrainers([{ pic: "leaf" }])[0]!.x, photo), width: photo.width, height: photo.height };
+  assert.notDeepEqual(region(dressed, rect), region(plain, rect), "a foto mudou com o visual");
+});
+
+test("abertura (intro-slide e o arremesso): a foto da adversária com visual aparece", { skip: animSkip }, async () => {
   const scene: BattleScene = { versionGroup: "firered-leafgreen", environment: "link", player: null, foe: null };
-  const rect = await photoRect("red");
+  const rect = await photoRect("leaf");
   const slide = async (pic: string) => (await stepFrames({ kind: "intro-slide", scene, back: "red", fronts: [{ pic }] })).at(-1)!;
-  const [plain, dressed, other] = await Promise.all([slide("red"), slide("red@" + capped), slide("red@" + yellow)]);
+  const [plain, dressed, other] = await Promise.all([slide("leaf"), slide("leaf@" + encodeLook(misty)), slide("leaf@" + encodeLook(agatha))]);
   assert.notDeepEqual(region(dressed, rect), region(plain, rect), "o visual muda a foto no fim do intro-slide");
-  assert.notDeepEqual(region(dressed, rect), region(other, rect), "cada visual pinta de um jeito");
-  const leaf = (await stepFrames({ kind: "intro-slide", scene, back: "red", fronts: [{ pic: "leaf@" + yellow }] })).at(-1)!;
-  assert.notDeepEqual(region(leaf, rect), region(await slide("leaf"), rect), "leaf@ também");
+  assert.notDeepEqual(region(dressed, rect), region(other, rect), "cada visual sai de um jeito");
   const throwing = async (pic: string) =>
     (await stepFrames({ kind: "send-out", scene: { versionGroup: "firered-leafgreen", environment: "link", foe: charmander, player: null }, side: "foe", trainer: { fronts: [{ pic }] } }))[0]!;
-  const [plainThrow, dressedThrow] = await Promise.all([throwing("red"), throwing("red@" + capped)]);
-  assert.notDeepEqual(region(dressedThrow, rect), region(plainThrow, rect), "o treinador com visual sai de cena mandando o Pokémon");
+  const [plainThrow, dressedThrow] = await Promise.all([throwing("leaf"), throwing("leaf@" + encodeLook(misty))]);
+  assert.notDeepEqual(region(dressedThrow, rect), region(plainThrow, rect), "a treinadora com visual sai de cena mandando o Pokémon");
 });

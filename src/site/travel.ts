@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { canJourney, JOURNEY_QUEUE, JOURNEY_VIAS, type JourneyVia, journeyBlocker, journeyOptions, journeyPlaces, journeyPreview, journeyTrail, placeByKey, planJourney, pointKey, reachedJourney, routeNames, type JourneyPlan } from "../modules/campaign/journey.js";
 import type { Walker } from "../modules/campaign/engine.js";
 import { biking } from "../modules/campaign/script.js";
-import { decodeLook } from "../modules/campaign/look.js";
+import { decodeLook } from "../modules/look/catalog.js";
 import { mapLabel, type World } from "../modules/campaign/world.js";
 import type { SiteRequest, SiteResult } from "../modules/site/SiteRequests.js";
 import type { MapSet } from "./map.js";

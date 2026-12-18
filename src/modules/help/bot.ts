@@ -45,6 +45,12 @@ export const BOT_HELP: BotHelpItem[] = [
     groups: ["field", "menu"],
   },
   {
+    id: "party",
+    title: "A equipe pela posição",
+    body: "Os comandos usam a posição na equipe (1 a 6): {P}equipe info 2 abre o resumo, {P}equipe lider 3 põe em primeiro, {P}equipe posicao 1 2 troca dois de lugar e {P}mochila usar potion 1 usa um item no primeiro.",
+    groups: ["field", "menu"],
+  },
+  {
     id: "save",
     title: "Salvar o jogo",
     body: "Não precisa salvar: o bot guarda o seu progresso sozinho a cada passo. É só usar {P}jogar para continuar de onde parou.",

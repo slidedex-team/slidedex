@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { newGame, type CampaignState, type Journey } from "../modules/campaign/state.js";
+import { lookCode, parseLook, type LeafLook } from "../modules/look/catalog.js";
 import type { SiteActivity, SiteMon, SiteProfile, SiteState, SiteTravel } from "../modules/site/SiteSync.js";
 
 const ACTIVITIES = new Set<SiteActivity>(["selvagem", "treinador", "jogador", "troca", "loja", "pc", "minijogo", "lendo"]);
@@ -20,6 +21,18 @@ export interface PlayerRecord {
   /** O perfil público e os números do ranking. */
   profile?: SiteProfile;
   updatedAt: number;
+}
+
+/** A foto de frente de quem joga (a do cartão de treinador): a da Leaf vem com o visual escolhido no site. */
+export function photoOf(record: Pick<PlayerRecord, "female" | "state">): string {
+  const code = lookCode(record.female, record.state.look);
+  return "/img/foto/" + (record.female ? "leaf" : "red") + "-frente" + (code ? "-" + code : "") + ".png";
+}
+
+/** O visual da Leaf (só o que confere com as listas; o Red não tem visual por enquanto). */
+function savedLook(female: boolean, value: unknown): { look?: LeafLook } {
+  const look = female ? parseLook(value) : undefined;
+  return look ? { look } : {};
 }
 
 const strings = (value: unknown, limit: number) => (Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === "string").slice(0, limit) : []);
@@ -139,8 +152,8 @@ export class PlayerStore {
     if (!file) return;
     try {
       const saved = JSON.parse(readFileSync(file, "utf8")) as PlayerRecord[];
-      // a personalização está sendo refeita: o visual salvo antes não vale mais
-      for (const { state: { look: _look, ...state }, ...record } of saved) this.players.set(record.userId, { ...record, state });
+      // o visual de antes (o código do Red e da Leaf no mapa) não vale mais: só fica o visual da Leaf conferido
+      for (const { state: { look, ...state }, ...record } of saved) this.players.set(record.userId, { ...record, state: { ...state, ...savedLook(record.female, look) } });
     } catch {
       // primeiro uso: ainda não tem arquivo
     }
@@ -174,15 +187,6 @@ export class PlayerStore {
       this.onChange?.(changed);
     }
     return changed.length;
-  }
-
-  /** O visual escolhido no site já vale aqui (o bot confirma no próximo envio). */
-  setLook(userId: string, code: string | undefined): void {
-    const record = this.players.get(userId);
-    if (!record) return;
-    const { look: _old, ...state } = record.state;
-    this.players.set(userId, { ...record, state: code ? { ...state, look: code } : state });
-    this.persist();
   }
 
   /** Estado completo da campanha (o que não vem do bot fica como no começo do jogo). */
@@ -230,6 +234,7 @@ export function parsePlayers(body: unknown): PlayerRecord[] {
           ...(state.surfing ? { surfing: true } : {}),
           ...(journey ? { journey } : {}),
           ...(state.options?.dodgeTrainers === true ? { options: { dodgeTrainers: true } } : {}),
+          ...savedLook(Boolean(record.female), state.look),
         },
         ...(ACTIVITIES.has(record.activity as SiteActivity) ? { activity: record.activity } : {}),
         ...(travel ? { travel } : {}),

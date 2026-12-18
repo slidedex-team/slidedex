@@ -4,8 +4,7 @@ import { paths } from "../../shared/paths.js";
 import type { FontFace } from "./font.js";
 import { decodeIndexed, decodeRgba, type Rgb, type RgbaImage } from "./image.js";
 import { localizeFontFace, localizeImage } from "./localize.js";
-import { decodeLook, lookTarget } from "../campaign/look.js";
-import { dressPicture } from "../campaign/lookPhoto.js";
+import { dressedPhoto } from "../look/render.js";
 
 export type BattleRenderVersionGroup = "firered-leafgreen" | "emerald";
 
@@ -25,11 +24,9 @@ export interface SpriteSheetAsset {
   frames: number;
 }
 
-/** O treinador de costas: "red@código" é o Red com o visual do site (a mesma folha, com as cores trocadas). */
+/** O treinador de costas (o visual do site é só da foto de frente: de costas fica o desenho do jogo). */
 export function trainerBackSheet(set: Pick<BattleAssetSetRef, "trainerBacks">, id: string): SpriteSheetAsset | undefined {
-  const [base, code] = id.split("@") as [string, string | undefined];
-  const sheet = set.trainerBacks[base];
-  return sheet && code ? { ...sheet, file: sheet.file + "@" + code } : sheet;
+  return set.trainerBacks[id.split("@")[0]!];
 }
 
 export interface FontFaceAsset {
@@ -106,15 +103,14 @@ export class BattleAssets {
     return set;
   }
 
-  // Caminho relativo à raiz do projeto ou absoluto (sprites de Pokémon). "foto.png@código": a foto do jogador com o visual do site.
+  // Caminho relativo à raiz do projeto ou absoluto (sprites de Pokémon). "foto.png@código": a foto de frente da Leaf com o visual do site.
   image(file: string): Promise<RgbaImage> {
     let cached = this.images.get(file);
     if (!cached) {
       const [base, code] = file.split("@") as [string, string | undefined];
       if (code !== undefined) {
-        const target = lookTarget(base);
-        const look = decodeLook(code);
-        cached = this.image(base).then((image) => (target && look ? dressPicture(image, target, look, base) : image));
+        const dressed = dressedPhoto(file);
+        cached = dressed ? Promise.resolve(dressed) : this.image(base);
       } else {
         const absolute = path.isAbsolute(file) ? file : paths.resolve(file);
         cached = readFile(absolute).then(async (buffer) => localizeImage(file, await decodeRgba(new Uint8Array(buffer))));

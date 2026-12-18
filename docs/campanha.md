@@ -108,7 +108,7 @@ Como na versão de Switch:
 - Cada placa, revista ou NPC que fala de alguém libera um dos 6 fatos daquela pessoa; quem você ainda não conheceu aparece como sombra.
 - A tela é a do FireRed, com a lista, os ícones de quem contou cada fato, o lugar e o retrato.
 - Com os 6 fatos descobertos, a pessoa deixa uma mensagem para você.
-- Abra pela mochila ou com `.usar fame checker`: a pessoa e o fato ficam nos selects, com os botões **Ver a pessoa**, **Todos os fatos** e **Mochila**.
+- Abra pela mochila ou com `.mochila usar fame checker`: a pessoa e o fato ficam nos selects, com os botões **Ver a pessoa**, **Todos os fatos** e **Mochila**.
 
 ## Pokédex
 

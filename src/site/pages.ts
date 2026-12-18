@@ -212,9 +212,9 @@ export function homePage(catalog: Catalog, views: MapView[], featured: SpeciesDa
   });
 }
 
-/** As abas do catálogo (Pokémon, Golpes, Itens) no topo das três listas. */
-const catalogTabs = (active: "pokedex" | "golpes" | "itens") =>
-  html`<nav class="seg" aria-label="Catálogo">${([["pokedex", "Pokémon"], ["golpes", "Golpes"], ["itens", "Itens"]] as const).map(([slug, label]) => html`<a href="/${slug}" aria-selected="${slug === active ? "true" : "false"}"${slug === active ? raw(' aria-current="page"') : ""}>${label}</a>`)}</nav>`;
+/** As abas do catálogo (Pokémon, Golpes, Itens, NPCs) no topo das quatro listas: a central de consulta. */
+export const catalogTabs = (active: "pokedex" | "golpes" | "itens" | "npcs") =>
+  html`<nav class="seg cat-tabs" aria-label="Catálogo">${([["pokedex", "Pokémon"], ["golpes", "Golpes"], ["itens", "Itens"], ["npcs", "NPCs"]] as const).map(([slug, label]) => html`<a href="/${slug}" aria-selected="${slug === active ? "true" : "false"}"${slug === active ? raw(' aria-current="page"') : ""}>${label}</a>`)}</nav>`;
 
 const TYPE_CHIPS = TYPES;
 export const typeColor = (type: PokemonType) => "#" + TYPE_COLORS[type].toString(16).padStart(6, "0");
@@ -536,8 +536,11 @@ const COMMAND_GROUPS: [string, IconName, [string, string, string, string][]][] =
     "Seus Pokémon",
     "heart-pulse",
     [
-      ["pokemon", "[lider <número>]", "equipe, party, time", "Mostra a sua equipe (até 6), como o POKéMON do menu do jogo: escolha o Pokémon no menu e veja o resumo ou o item dele. Também troca o líder. Para guardar ou tirar Pokémon, use o PC do Centro Pokémon, onde também dá para dar nome e papel de parede a cada caixa, como no jogo."],
-      ["info", "[número|ultimo]", "i", "Mostra o resumo de um Pokémon seu."],
+      ["equipe", "", "pokemon, party, time", "Mostra a sua equipe (até 6), como o POKéMON do menu do jogo: escolha o Pokémon no menu e veja o resumo ou o item dele. Para guardar ou tirar Pokémon, use o PC do Centro Pokémon, onde também dá para dar nome e papel de parede a cada caixa, como no jogo."],
+      ["equipe info", "[posição]", "equipe resumo", "Mostra o resumo do Pokémon nessa posição da equipe (1 a 6). Sem a posição, um menu pergunta qual. Ex.: .equipe info 2."],
+      ["equipe lider", "<posição>", "equipe primeiro", "Põe esse Pokémon em primeiro na equipe. Ex.: .equipe lider 3."],
+      ["equipe posicao", "<posição> <posição>", "equipe posição, equipe pos", "Troca dois Pokémon da equipe de lugar. Ex.: .equipe posicao 1 2. Não vale no meio de uma batalha, troca, conversa ou viagem andando."],
+      ["equipe item", "<posição>", "pokemon item", "Dá um item da mochila para esse Pokémon segurar ou tira o que ele segura. Ex.: .equipe item 1."],
       ["pokedex", "[nome ou número]", "dex", "Abre a sua Pokédex: vistos, capturados, listas, habitats e a página de cada Pokémon. Funciona depois que o Prof. Oak te entrega a Pokédex."],
     ],
   ],
@@ -545,8 +548,8 @@ const COMMAND_GROUPS: [string, IconName, [string, string, string, string][]][] =
     "Itens e batalha",
     "backpack",
     [
-      ["mochila", "[bolso] | usar <item> [posição]", "bolsa, bag, itens, inventario", "Abre a mochila: escolha o bolso e o item nos menus, leia a descrição e só então use ou dê a um Pokémon. Com usar, usa direto: .mochila usar potion 1, .bolsa usar, .bag use."],
-      ["usar", "<item> [posição 1-6]", "use", "O mesmo que .mochila usar: usa um item num Pokémon da equipe (fora de batalha). Nas TMs e HMs ensina o golpe: a equipe mostra quem é APTO! e o botão é Ensinar (a HM não se gasta)."],
+      ["mochila", "[bolso]", "bolsa, bag, itens, inventario", "Abre a mochila: escolha o bolso e o item nos menus, leia a descrição e só então use ou dê a um Pokémon."],
+      ["mochila usar", "<item> [posição 1-6]", "bolsa usar, bag use", "Usa um item direto num Pokémon da equipe (fora de batalha), pela posição dele na equipe: .mochila usar potion 1. Sem a posição, a equipe pergunta em qual. Nas TMs e HMs ensina o golpe: a equipe mostra quem é APTO! e o botão é Ensinar (a HM não se gasta)."],
       ["batalha", "", "b, battle", "Mostra de novo a sua batalha em andamento."],
     ],
   ],
@@ -582,7 +585,7 @@ export function commandsPage(): string {
   <li><div><h3>Escolha nos menus, aja nos botões</h3><p>Mochila, equipe, loja, PC, Pokédex, Fame Checker, Teachy TV, ranking e as perguntas dos NPCs usam menus de seleção: escolher só mostra o item ou o Pokémon com a descrição, e o botão embaixo faz a ação (<b>Usar</b>, <b>Comprar</b>, <b>Levar para a equipe</b>, <b>Assistir</b>…). Listas grandes têm os botões de página anterior e próxima, e para sair de uma tela há um botão com o destino (Mochila, Menu do PC, Voltar).</p></div></li>
   <li><div><h3>Viaje a pé pelo site</h3><p>Entre com o Discord, abra o <a href="/mapa?eu=1">mapa</a> e clique em qualquer ponto (ou use o botão direito): o menu do ponto tem <b>Viajar até aqui</b>, que vale até para lugares que você ainda não visitou, se o caminho já estiver aberto no seu jogo. Antes de partir aparecem o traçado, o tempo, os passos e o que tem no caminho (treinadores que veem a rota, cenas da história, passos no mato, cavernas e Centros Pokémon); se não der para chegar, o site diz o que falta (um golpe como Cut ou Surf, ou um caminho ainda fechado pela história). No Discord, <code>.viagem</code> mostra a viagem em andamento. A viagem anda sozinha, na mesma velocidade de andar pelos botões (correndo, surfando ou de Bicycle quando dá), e, quando aparece um Pokémon selvagem, um treinador ou uma cena da história, o bot te marca no canal. Dá para usar Repel no caminho, continuar depois da parada ou cancelar. <b>Conversar adianta:</b> cada mensagem sua no chat encurta a viagem em 15 segundos, e responder ou mencionar alguém vale 30 (no máximo uma a cada 30 segundos). Na parada do Pokémon selvagem dá para <b>Fugir</b> direto (com a chance do jogo) e, depois da batalha, a viagem continua sozinha; a chegada mostra o diário da viagem. Com a equipe fraca (alguém desmaiado ou menos de 35% do HP), a viagem passa antes no <b>Centro Pokémon do caminho</b> e cura todo mundo. Dá para montar uma <b>fila de destinos</b> (até 3): ao chegar, a viagem segue sozinha para o próximo. Viajando, um ponto clicado no mapa entra na fila. O caminho aparece desenhado e o seu personagem anda nele até a chegada. Cada passo conta no ranking de <b>Passos andados</b>.</p></div></li>
   <li><div><h3>Escolha o estilo de batalha</h3><p>Em <b>Opções</b> (no menu "Para onde ir? O que fazer?" do <code>.jogar</code>), como no OPTION do jogo: <b>TROCAR (Shift)</b> pergunta se você quer trocar de Pokémon quando o treinador vai mandar o próximo, e <b>FIXO (Set)</b> não pergunta.</p></div></li>
-  <li><div><h3>Personagem</h3><p>A personalização do personagem está sendo refeita e chega em breve.</p></div></li>
+  <li><div><h3>Personagem</h3><p>Quem joga com a Leaf monta a própria foto de treinadora em <a href="/personagem">Personagem</a> (no menu da sua conta ou no seu perfil): roupa, cabelo, chapéu e sapatos, cada um com as cores que quiser (pele, olhos, cabelo, a parte de cima e a de baixo da roupa e o sapato). Ao salvar, a foto nova aparece no cartão de treinador, nas batalhas entre jogadores, no Hall of Fame e no site. As costas na batalha e o boneco do mapa continuam com o desenho do jogo. A personalização do Red chega depois.</p></div></li>
   <li><div><h3>Deixe o Repel e os treinadores no automático</h3><p>Também em <b>Opções</b>: o <b>Repel automático</b> usa outro Repel igual ao último quando o efeito acaba, e o <b>Evitar treinadores</b> faz a viagem desviar da visão de quem você ainda não enfrentou, batalhando só com os treinadores que fecham o caminho.</p></div></li>
   <li><div><h3>Converse no chat</h3><p>Conversar move o jogo: cada mensagem sua num servidor com o bot conta (uma a cada 30 segundos, com pelo menos 8 letras, sem repetir), e responder ou mencionar alguém vale o dobro. Ela adianta a viagem, conta 64 passos para os ovos, dá amizade ao primeiro da equipe (até 30 por dia), cumpre a meta do dia (5 mensagens fazem a sequência andar, com dinheiro todo dia, Rare Candy a cada 7 dias e Master Ball a cada 30) e soma pontos na semana do servidor (o pódio ganha prêmio na segunda). Com 40 mensagens de 3 pessoas em meia hora começa a <b>Hora do Rush</b>: 20 minutos valendo o dobro. E quando o papo de um canal anima, aparece um <b>Pokémon selvagem</b> no chat: quem clicar primeiro em Batalhar enfrenta ele no próprio jogo, com o nível acompanhando a equipe. O <code>.conversa</code> mostra tudo.</p></div></li>
   <li><div><h3>Cumpra missões</h3><p>Todo dia você tem 3 missões e toda semana mais 3 (capturar, derrotar selvagens, vencer treinadores, viajar, conversar…), com prêmio na hora e bônus por fechar todas. Uma delas é sempre o <b>Pokémon da semana</b>, que aparece mais nos selvagens do chat. As conquistas viram títulos no seu cartão de treinador. Veja em <code>.missoes</code> e <code>.conquistas</code>.</p></div></li>
@@ -622,10 +625,10 @@ export function mapPage(views: MapView[]): string {
     </div>
   </div>
   <div class="follow-slot" id="follow-slot"></div>
-  <button type="button" class="pill panel-toggle" id="panel-open" hidden>${icon("users")}<span>Jogadores</span></button>
+  <button type="button" class="pill panel-toggle" id="panel-open" hidden aria-controls="panel-wrap" aria-expanded="false" title="Mostrar o painel">${icon("users")}<span>Jogadores</span><span class="panel-n" id="panel-open-n">0</span>${icon("panel-right-open")}</button>
   <aside class="panel" id="panel-wrap" aria-label="Jogadores e lugares">
     <button type="button" class="sheet-handle" id="sheet-handle" aria-label="Abrir ou fechar o painel"></button>
-    <div class="panel-h"><div class="seg" role="tablist"><button type="button" role="tab" data-ptab="jogadores" aria-selected="true">Jogadores</button><button type="button" role="tab" data-ptab="lugar" aria-selected="false">Lugar</button></div><button type="button" class="icon-btn" id="panel-x" aria-label="Esconder o painel">${icon("panel-right")}</button></div>
+    <div class="panel-h"><div class="seg" role="tablist"><button type="button" role="tab" data-ptab="jogadores" aria-selected="true">Jogadores</button><button type="button" role="tab" data-ptab="lugar" aria-selected="false">Lugar</button></div><button type="button" class="icon-btn panel-hide" id="panel-x" aria-label="Recolher o painel" aria-controls="panel-wrap" aria-expanded="true" data-tip="Recolher">${icon("panel-right-close")}</button></div>
     <div class="panel-b" id="panel-players" role="tabpanel"></div>
     <div class="panel-b panel-place" id="panel" role="tabpanel" hidden></div>
   </aside>
@@ -696,12 +699,14 @@ export function rankingPage(data: unknown): string {
   });
 }
 
-/** A tela Personagem: a personalização está sendo refeita e chega em breve (todo mundo aparece com o visual original). */
+/** A tela Personagem: a foto de frente da Leaf montada no site (client/pages/personagem.ts). */
 export function characterPage(): string {
   return page({
     title: "Personagem",
-    description: "A personalização do personagem do SlideDex chega em breve.",
-    body: html`<div class="screen"><div class="wrap"><div class="empty"><img class="px" src="/img/foto/red-frente.png" alt="" width="96" height="96"><b>Personagem</b><span>A personalização do personagem está sendo refeita e chega em breve. Por enquanto, todo mundo aparece com o visual original do Red ou da Leaf.</span></div></div></div>`,
+    description: "Monte a foto de treinadora da sua Leaf no SlideDex: roupa, cabelo, chapéu, sapatos e cores.",
+    active: "voce",
+    page: "personagem",
+    body: html`<div class="screen"><div class="wrap" id="personagem"><p class="muted">Carregando…</p></div></div>`,
   });
 }
 

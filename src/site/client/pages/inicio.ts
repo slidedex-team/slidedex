@@ -4,7 +4,7 @@ import { capital } from "../format.js";
 import * as live from "../live.js";
 import { createMini } from "../map/mini.js";
 import { nameOf, statusIcon, statusLine } from "../map/people.js";
-import { account, avatar, onlineCount } from "../shell.js";
+import { account, avatar, onlineCount, photoUrl } from "../shell.js";
 import type { FeedEntry, MapMeta, Me, Player } from "../types.js";
 
 /** Início: a saudação, o mapa ao vivo com o seu jogo do lado, o "Acontecendo" e quem está online. */
@@ -58,7 +58,7 @@ export function startHome(): void {
     );
   }
 
-  const photo = (menina: boolean) => el("span", { class: "art" }, el("img", { class: "px", src: "/img/foto/" + (menina ? "leaf" : "red") + "-frente.png", alt: "", width: 96, height: 96 }));
+  const photo = (player: { menina: boolean; foto?: string }) => el("span", { class: "art" }, el("img", { class: "px", src: photoUrl(player), alt: "", width: 96, height: 96 }));
 
   /** Do lado do mapa: o seu jogo (entrou e joga), o convite para começar, ou o convite para entrar. */
   async function heroPanel(): Promise<void> {
@@ -71,7 +71,7 @@ export function startHome(): void {
       const doing = profile?.online && profile?.estado ? capital(profile.estado) : profile?.online ? "Em " + profile.lugar : "Fora do jogo";
       box.replaceChildren(
         kicker("Seu jogo agora"),
-        el("div", { class: "ev-mon" }, photo(Boolean(profile?.menina)), el("div", null, el("h2", null, me.perfil), el("p", null, doing + (profile?.estado || !profile?.online ? " · " + (profile?.lugar ?? "") : "")))),
+        el("div", { class: "ev-mon" }, photo({ menina: Boolean(profile?.menina), foto: profile?.foto }), el("div", null, el("h2", null, me.perfil), el("p", null, doing + (profile?.estado || !profile?.online ? " · " + (profile?.lugar ?? "") : "")))),
         el(
           "div",
           { class: "ev-meta" },
@@ -87,14 +87,14 @@ export function startHome(): void {
     if (me?.logado) {
       box.replaceChildren(
         kicker("Ao vivo"),
-        el("div", { class: "ev-mon" }, photo(false), el("div", null, el("h2", null, "Comece o seu jogo"), el("p", null, "Mande .cadastro num canal com o SlideDex e escolha o seu personagem."))),
+        el("div", { class: "ev-mon" }, photo({ menina: false }), el("div", null, el("h2", null, "Comece o seu jogo"), el("p", null, "Mande .cadastro num canal com o SlideDex e escolha o seu personagem."))),
         el("div", { class: "ev-go" }, el("a", { class: "btn btn-red", href: "/comandos" }, "Como jogar"), el("a", { class: "btn btn-ghost", href: "/mapa" }, "Ver o mapa")),
       );
       return;
     }
     box.replaceChildren(
       kicker("Ao vivo"),
-      el("div", { class: "ev-mon" }, photo(false), el("div", null, el("h2", null, "Kanto está rolando"), el("p", null, "Entre com o Discord para ver quem é quem, o seu jogo e o ranking do servidor."))),
+      el("div", { class: "ev-mon" }, photo({ menina: false }), el("div", null, el("h2", null, "Kanto está rolando"), el("p", null, "Entre com o Discord para ver quem é quem, o seu jogo e o ranking do servidor."))),
       el("div", { class: "ev-go" }, me?.configurado === false ? null : el("a", { class: "btn btn-ink", href: "/entrar" }, icon("log-in"), "Entrar"), el("a", { class: "btn btn-ghost", href: "/pokedex" }, "Ver a Pokédex")),
     );
   }

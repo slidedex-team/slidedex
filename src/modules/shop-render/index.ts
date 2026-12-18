@@ -19,7 +19,6 @@ export interface ShopScreen {
   /** O campo na hora da compra: o pedaço em volta do balcão aparece à esquerda (BuyMenuDrawMapView). */
   scene: Omit<SceneFrame, "text">;
   female: boolean;
-  look?: string;
   money: number;
   items: ShopItem[];
   /** Linha do cursor; com cancel, items.length é o CANCELAR. */
@@ -68,7 +67,7 @@ export async function composeShopScreen(screen: ShopScreen): Promise<RgbaImage> 
   // BuyMenuDrawMapBg: 5 x 10 blocos a partir de (frente - 2, frente - 3), desenhados a partir da 3ª linha de tiles
   const { player } = screen.scene;
   const front = { x: player.x + (player.facing === "left" ? -1 : player.facing === "right" ? 1 : 0), y: player.y + (player.facing === "up" ? -1 : player.facing === "down" ? 1 : 0) };
-  const field = await composeOverworld(screen.world, screen.scene, { originX: (front.x - 2) * 16, originY: (front.y - 3) * 16 - 16, viewW: 80, viewH: 160 }, { female: screen.female, ...(screen.look ? { look: screen.look } : {}) });
+  const field = await composeOverworld(screen.world, screen.scene, { originX: (front.x - 2) * 16, originY: (front.y - 3) * 16 - 16, viewW: 80, viewH: 160 }, { female: screen.female });
   blit(target, field, 0, 0);
   fillRect(target, 0, 0, 80, 16, BLACK);
   blit(target, await battle.image(FRAME), 0, 0);

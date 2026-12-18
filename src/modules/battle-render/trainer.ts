@@ -120,7 +120,7 @@ export function placeFoeTrainers(trainers: readonly SceneTrainer[]): PlacedTrain
   return trainers.map((trainer) => ({ trainer, x: TRAINER_FRONT.x, subpriority: DOUBLE_SPRITE_SUBPRIORITY.foe }));
 }
 
-/** Arquivo da foto de frente: "red@código" é a foto do Red com o visual do site (como trainerBackSheet no verso). */
+/** Arquivo da foto de frente: "leaf@código" é a foto da Leaf com o visual do site. */
 export function trainerFrontFile(set: Pick<RenderContext["set"], "trainerFronts">, pic: string): string | undefined {
   const [base, code] = pic.split("@") as [string, string | undefined];
   const file = set.trainerFronts[base];

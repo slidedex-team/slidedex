@@ -1047,12 +1047,22 @@ test("viagem: o ponto marcado no mapa do site leva até o bloco exato, até em l
 });
 
 
-test("site: a personalização está desligada (chega em breve) e o pedido de visual não muda o jogo", async () => {
+test("site: o visual da Leaf vai para o save, conferido; o código velho e o Red não mudam o jogo", async () => {
   const { container, session } = await setup();
   await saveSession(session);
   const { siteJourney } = await import("./journeyService.js");
+  const { DEFAULT_LOOK, encodeLook, withPiece } = await import("../look/catalog.js");
   const request = { id: "v1", userId: "u1", acao: "visual" as const, at: 1 };
-  assert.deepEqual(await siteJourney(container, { ...request, item: "600000" }), { erro: "A personalização do personagem chega em breve." });
-  assert.equal((await container.campaigns.get("u1"))!.state.look, undefined);
+  const saved = async () => (await container.campaigns.get("u1"))!.state.look;
+  assert.deepEqual(await siteJourney(container, { ...request, item: "600000" }), { erro: "Visual inválido." });
+  assert.deepEqual(await siteJourney(container, { ...request, item: "zzzzzzzzzz" }), { erro: "Visual inválido." });
+  assert.equal(await saved(), undefined);
+  const look = withPiece(withPiece(DEFAULT_LOOK, "roupa", "misty"), "chapeu", "red");
+  assert.match((await siteJourney(container, { ...request, item: encodeLook(look) })).aviso ?? "", /Visual salvo/);
+  assert.deepEqual(await saved(), look, "o save guarda o visual no formato novo (v: 2)");
+  assert.match((await siteJourney(container, { ...request, item: encodeLook(DEFAULT_LOOK) })).aviso ?? "", /padrão/);
+  assert.equal(await saved(), undefined, "o padrão não fica guardado");
+  await container.game.register("u2", { trainerId: 3, secretId: 4 }, { gender: "male", clockOffset: 0 });
+  assert.match((await siteJourney(container, { ...request, userId: "u2", item: encodeLook(look) })).erro ?? "", /Red chega depois/);
 });
 

@@ -7,9 +7,7 @@ import { loadDefaultBattleAssets, loadDefaultSprites } from "../battle-render/sc
 import { cropImage, fillRect, upscale } from "../battle-render/image.js";
 import { drawText, encodeText, measureText } from "../battle-render/font.js";
 import { drawMultichoice, type MultichoiceWindow } from "../pc-render/menus.js";
-import { applyLook, COLOR_PARTS, decodeLook, encodeLook, keepEdges, LOOK_HATS, lookMask, lookTarget, overworldSheet, styleGfx, SWATCHES, UNCOLORED } from "./look.js";
-import { dressPicture } from "./lookPhoto.js";
-import { DOME, DOME_FEMALE, dressBody, dressHead, LONG_HAIR, playerNeck, styleRamps, transplantHead, type StyleSource } from "./lookStyles.js";
+import { dressedPhoto } from "../look/render.js";
 import type { Facing, SceneFrame } from "./state.js";
 import { cellBehavior, liveCell, type World, type WorldMap } from "./world.js";
 
@@ -40,10 +38,9 @@ export function image(file: string): Promise<RgbaImage> {
     return cached.image;
   }
   const [base, code] = file.split("@") as [string, string | undefined];
-  const target = code !== undefined ? lookTarget(base) : undefined;
-  const look = code !== undefined ? decodeLook(code) : undefined;
-  // "foto.png@código": a foto do jogador com o visual do site
-  const loaded = code !== undefined ? image(base).then((picture) => (target && look ? dressPicture(picture, target, look, base) : picture)) : readFile(paths.resolve(file)).then(async (buffer) => localizeImage(file, await decodeRgba(buffer)));
+  // "foto.png@código": a foto de frente da Leaf com o visual do site
+  const dressed = code !== undefined ? dressedPhoto(file) : undefined;
+  const loaded = code !== undefined ? (dressed ? Promise.resolve(dressed) : image(base)) : readFile(paths.resolve(file)).then(async (buffer) => localizeImage(file, await decodeRgba(buffer)));
   const entry = { image: loaded, bytes: 0 };
   images.set(file, entry);
   entry.image.then(
@@ -68,8 +65,6 @@ export function image(file: string): Promise<RgbaImage> {
  * 1 e 2 da caminhada ficam depois: 3-4 de frente, 5-6 de costas, 7-8 de lado.
  */
 const STILL = new Set(["OBJ_EVENT_GFX_CUT_TREE", "OBJ_EVENT_GFX_ROCK_SMASH_ROCK"]);
-/** Os quadros de costas (parado e os dois passos). */
-const FACING_UP = new Set([1, 5, 6]);
 
 function frameFor(facing: Facing, frames: number, step: 0 | 1 | 2 = 0): { index: number; flip: boolean } {
   if (frames < 3) return { index: 0, flip: false };
@@ -77,103 +72,15 @@ function frameFor(facing: Facing, frames: number, step: 0 | 1 | 2 = 0): { index:
   return { index: step && frames >= 9 ? 3 + base * 2 + step - 1 : base, flip: facing === "right" };
 }
 
-/** O sprite virado para o lado (parado, ou num dos dois passos da caminhada). "GFX@código" é o jogador com o visual do site (as cores trocadas). */
+/** O sprite virado para o lado (parado, ou num dos dois passos da caminhada). */
 export async function sprite(world: World, gfx: string, facing: Facing, step: 0 | 1 | 2 = 0): Promise<RgbaImage | undefined> {
-  const [name, code] = gfx.split("@") as [string, string | undefined];
-  const info = world.graphics[name];
+  const info = world.graphics[gfx];
   if (!info) return undefined;
   const sheet = await image(info.file);
   // a Arvorezinha e a pedra rachada não viram: os outros quadros são a animação do Cut e do Rock Smash
-  const { index, flip } = STILL.has(name) ? { index: 0, flip: false } : frameFor(facing, info.frames, step);
-  let frame = createImage(info.width, info.height);
+  const { index, flip } = STILL.has(gfx) ? { index: 0, flip: false } : frameFor(facing, info.frames, step);
+  const frame = createImage(info.width, info.height);
   blit(frame, sheet, 0, 0, { sx: index * info.width, sy: 0, width: info.width, height: info.height });
-  const look = code ? decodeLook(code) : undefined;
-  const lookSheet = overworldSheet(name);
-  // as sombras do cabelo da Leaf no desenho do jogo: o comprido nas costas vai na cor do cabelo novo ou, se ele é curto, da jaqueta
-  const raw = frame;
-  const ownMask = lookSheet ? lookMask(lookSheet) : undefined;
-  const hairGfx = look ? styleGfx(look, "head") : undefined;
-  const shortHair = !!look && !!lookSheet?.startsWith("green") && !!hairGfx && !LONG_HAIR.has(hairGfx);
-  // o cabelo e o chapéu do próprio jogador (o Red de boné do Red, a Leaf de chapéu da Leaf) são o desenho dele mesmo
-  const walker = lookSheet?.startsWith("green") ? "OBJ_EVENT_GFX_GREEN_NORMAL" : "OBJ_EVENT_GFX_RED_NORMAL";
-  const ownGfx = (gfx: string | null | undefined) => !gfx || "OBJ_EVENT_GFX_" + gfx.replace("OBJ_EVENT_GFX_", "") === walker;
-  const dressed = !!look && (!ownGfx(hairGfx) || look.cap === 1 || (look.cap > 1 && !ownGfx(LOOK_HATS[look.cap]?.gfx)));
-  const shade = (ramp: readonly number[] | null | undefined, from = 0) =>
-    ramp && ownMask
-      ? (x: number, y: number) => {
-          const i = (y * raw.width + x) * 4;
-          const tone = ownMask.tones.get("a")?.get((raw.data[i]! << 16) | (raw.data[i + 1]! << 8) | raw.data[i + 2]!);
-          return tone === undefined ? undefined : (ramp[Math.max(from, tone)] ?? ramp[ramp.length - 1]);
-        }
-      : undefined;
-  const ownTop = [...(ownMask?.tones.get("t") ?? new Map<number, number>())].sort((a, b) => a[1] - b[1]).map(([color]) => color);
-  const hairRamp = look ? (SWATCHES.hair[look.hair]?.ramp ?? styleRamps(look).hair) : undefined;
-  const topRamp = look ? (SWATCHES.top[look.top]?.ramp ?? (lookSheet?.endsWith("_normal") ? undefined : styleRamps(look, true).top) ?? ownTop) : undefined;
-  // de Bicycle e surfando o boneco é outro desenho: a roupa escolhida vem nas cores dela
-  if (look && lookSheet) frame = applyLook(frame, lookSheet, look, index, lookSheet.endsWith("_normal") ? undefined : styleRamps(look, true));
-  // a roupa de outro personagem (andando a pé): as linhas de baixo do boneco dele no mesmo quadro, com as cores por cima
-  if (look && (lookSheet === "red_normal" || lookSheet === "green_normal")) {
-    const source = async (gfx: string | null | undefined): Promise<StyleSource | undefined> => {
-      const style = gfx ? world.graphics[gfx] : undefined;
-      return style && style.width === info.width && style.height === info.height && style.frames >= 9 ? { gfx: gfx!, sheet: await image(style.file) } : undefined;
-    };
-    // a roupa do próprio jogador (o Red de Red, a Leaf de Leaf) é o desenho dele mesmo
-    const other = styleGfx(look, "body");
-    const body = other === name ? undefined : await source(other);
-    if (body) frame = dressBody(frame, index, lookSheet, look, body);
-    // o cabelo e o chapéu: camadas por cima do rosto do jogador
-    if (dressed) {
-      const headGfx = hairGfx ?? (lookSheet === "green_normal" ? "OBJ_EVENT_GFX_GREEN_NORMAL" : "OBJ_EVENT_GFX_RED_NORMAL");
-      const hair = await source(headGfx);
-      const hat = look.cap === 1 ? null : await source(LOOK_HATS[look.cap]?.gfx);
-      const female = DOME_FEMALE.has(headGfx);
-      const dome = await source(female ? DOME.female : DOME.male);
-      frame = dressHead(frame, index, lookSheet, look, hair, hat, dome, body ? playerNeck(index) : info.height, body || !lookSheet.startsWith("green") ? undefined : { color: (shortHair ? shade(topRamp, 1) : shade(hairRamp)) ?? (() => undefined), short: shortHair });
-    }
-  }
-  // de Bicycle e surfando: a cabeça vestida (cabelo e chapéu) no lugar da cabeça do boneco
-  if (look && lookSheet && !lookSheet.endsWith("_normal") && dressed) {
-    const sides = await Promise.all(
-      (["down", "up", "left"] as const).map(async (side) => ({
-        plain: (await sprite(world, walker + "@" + encodeLook({ ...look, head: 0, body: 0, cap: 0 }), side))!,
-        dressed: (await sprite(world, walker + "@" + encodeLook({ ...look, body: 0 }), side))!,
-      })),
-    );
-    const plainRide = shortHair ? shade(topRamp, 1) : shade(hairRamp);
-    // de costas, a blusa onde estava o cabelo comprido escurece nas beiradas (como a pé)
-    const hairAt = (x: number, y: number) => {
-      const i = (y * raw.width + x) * 4;
-      return x >= 0 && x < info.width && ownMask?.rows[y]?.[index * info.width + x] === "a" && !!raw.data[i + 3] && !!(raw.data[i]! | raw.data[i + 1]! | raw.data[i + 2]!);
-    };
-    const ride =
-      shortHair && FACING_UP.has(index) && plainRide && topRamp && topRamp.length > 2
-        ? (x: number, y: number) => {
-            const color = plainRide(x, y);
-            return color !== undefined && (!hairAt(x - 1, y) || !hairAt(x + 1, y)) ? topRamp[2] : color;
-          }
-        : plainRide;
-    // de lado, o cabelo curto não deixa nada pendurado atrás: a jaqueta fica só onde estão as costas do Red no mesmo quadro
-    const redInfo = shortHair && (index === 2 || index === 7 || index === 8) ? world.graphics[name.replace("GREEN", "RED")] : undefined;
-    const red = redInfo && redInfo.width === info.width ? await image(redInfo.file) : undefined;
-    // o que o Red tem ali (pele, blusa, mochila ou contorno, pelas letras da folha dele) vira a mesma parte da Leaf, nas cores do visual
-    const redMask = red ? lookMask(lookSheet.replace("green", "red") as typeof lookSheet) : undefined;
-    const ownRamp = (part: "skin" | "top" | "bag" | "bottom", letter: string) => SWATCHES[part][look[part]]?.ramp ?? [...(ownMask?.tones.get(letter) ?? new Map<number, number>())].sort((a, b) => a[1] - b[1]).map(([color]) => color);
-    const below = red
-      ? (x: number, y: number) => {
-          const i = (y * red.width + index * info.width + x) * 4;
-          if (!red.data[i + 3]) return null;
-          const color = (red.data[i]! << 16) | (red.data[i + 1]! << 8) | red.data[i + 2]!;
-          const letter = redMask?.rows[y]?.[index * info.width + x];
-          if (!color || letter === "-") return 0;
-          const part = letter === "s" ? "skin" : letter === "t" ? "top" : letter === "g" ? "bag" : letter === "b" ? "bottom" : undefined;
-          const tone = part ? redMask?.tones.get(letter!)?.get(color) : undefined;
-          const ramp = part && tone !== undefined ? ownRamp(part, letter!) : undefined;
-          return ramp?.length ? ramp[Math.min(tone!, ramp.length - 1)] : ride?.(x, y);
-        }
-      : ride;
-    frame = transplantHead(frame, sides, playerNeck(0) - 1, ownMask?.rows, index, below);
-  }
-  if (look && COLOR_PARTS.some((part) => look[part])) frame = keepEdges(frame, (await sprite(world, name + "@" + encodeLook({ ...look, ...UNCOLORED }), facing === "right" ? "left" : facing, step))!);
   return flip ? flipHorizontal(frame) : frame;
 }
 
@@ -254,7 +161,7 @@ export function onScreen(camera: Camera, x: number, y: number): boolean {
   return cx >= camera.originX && cx < camera.originX + camera.viewW && cy >= camera.originY && cy < camera.originY + camera.viewH;
 }
 
-export async function renderOverworld(world: World, scene: Omit<SceneFrame, "text">, options: { female: boolean; look?: string; scale?: number; labels?: MapLabel[]; menu?: MultichoiceWindow }): Promise<Buffer> {
+export async function renderOverworld(world: World, scene: Omit<SceneFrame, "text">, options: { female: boolean; scale?: number; labels?: MapLabel[]; menu?: MultichoiceWindow }): Promise<Buffer> {
   // com um multichoice aberto a tela é a do GBA inteira (a janela fica em tiles da tela), mesmo num cômodo pequeno
   const camera = options.menu ? { originX: scene.player.x * 16 + 8 - SCREEN_W / 2, originY: scene.player.y * 16 + 16 - SCREEN_H / 2, viewW: SCREEN_W, viewH: SCREEN_H } : await cameraFor(world, scene);
   const canvas = await composeOverworld(world, scene, camera, options);
@@ -472,7 +379,7 @@ async function patchedLayers(map: WorldMap, tiles: SceneFrame["tiles"]): Promise
   return out;
 }
 
-export async function composeOverworld(world: World, scene: Omit<SceneFrame, "text">, camera: Camera, options: { female: boolean; look?: string; hidePlayer?: boolean }): Promise<RgbaImage> {
+export async function composeOverworld(world: World, scene: Omit<SceneFrame, "text">, camera: Camera, options: { female: boolean; hidePlayer?: boolean }): Promise<RgbaImage> {
   const map = world.maps[scene.map];
   if (!map) throw new Error("Mapa desconhecido: " + scene.map);
   const { originX, originY, viewW, viewH } = camera;
@@ -501,12 +408,12 @@ export async function composeOverworld(world: World, scene: Omit<SceneFrame, "te
   const playerGfx = scene.avatar === "surf" ? "OBJ_EVENT_GFX_" + who + "_SURF" : scene.avatar === "bike" ? "OBJ_EVENT_GFX_" + who + "_BIKE" : "OBJ_EVENT_GFX_" + who + "_NORMAL";
   const actors = [
     ...scene.objects.map((object) => ({ gfx: object.gfx, x: object.x, y: object.y, facing: object.facing, player: false })),
-    ...(options.hidePlayer ? [] : [{ gfx: (world.graphics[playerGfx] ? playerGfx : "OBJ_EVENT_GFX_" + who + "_NORMAL") + (options.look ? "@" + options.look : ""), x: scene.player.x, y: scene.player.y, facing: scene.player.facing, player: true }]),
+    ...(options.hidePlayer ? [] : [{ gfx: world.graphics[playerGfx] ? playerGfx : "OBJ_EVENT_GFX_" + who + "_NORMAL", x: scene.player.x, y: scene.player.y, facing: scene.player.facing, player: true }]),
   ].sort((a, b) => a.y - b.y);
   const grass = world.graphics.TALL_GRASS ? await image(world.graphics.TALL_GRASS.file) : undefined;
   for (const actor of actors) {
     // outro jogador (service.ts otherPlayers): o boneco do jogador dele, de Bicycle ou surfando como na tela dele
-    const rider = /^OBJ_EVENT_GFX_(RED|GREEN)_(BIKE|SURF)(@|$)/.exec(actor.gfx);
+    const rider = /^OBJ_EVENT_GFX_(RED|GREEN)_(BIKE|SURF)$/.exec(actor.gfx);
     // surfando: a prancha azul embaixo (sSurfBlobAnim: 0 de frente, 2 de costas, 4 de lado) e o jogador sentado nela
     const surfing = actor.player ? scene.avatar === "surf" : rider?.[2] === "SURF";
     if (surfing) {

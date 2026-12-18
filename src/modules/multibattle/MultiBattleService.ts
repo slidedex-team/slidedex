@@ -19,6 +19,7 @@ import type { SceneTextbox } from "../battle-render/index.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
 import { recordLinkBattle } from "./records.js";
 import { renderTeamScene, teamScene } from "./scene.js";
+import { lookSuffix } from "../look/catalog.js";
 
 export const LOBBY_IDLE_MS = 10 * 60_000;
 export const TEAM_BATTLE_IDLE_MS = 30 * 60_000;
@@ -391,11 +392,13 @@ export async function teamIntro(container: Container, battle: TeamBattleRow, vie
   const kanto = battle.versionGroup === "firered-leafgreen";
   const female = async (id: string | undefined) => !!id && (await container.trainers.find(id))?.gender === "female";
   const at = (position: BattlerId) => view.trainers.find((trainer) => trainer.positions.includes(position));
-  const back = async (position: BattlerId) => {
+  const back = async (position: BattlerId) => ((await female(at(position)?.id)) ? (kanto ? "leaf" : "may") : kanto ? "red" : "brendan");
+  // de frente, a foto da Leaf vem com o visual escolhido no site ("leaf@código"); de costas fica o desenho do jogo
+  const front = async (position: BattlerId) => {
     const id = at(position)?.id;
-    const base = (await female(id)) ? (kanto ? "leaf" : "may") : kanto ? "red" : "brendan";
-    const look = kanto && id ? (await container.campaigns?.get(id).catch(() => undefined))?.state.look : undefined;
-    return look ? base + "@" + look : base;
+    const girl = await female(id);
+    const look = kanto && girl && id ? lookSuffix(true, (await container.campaigns?.get(id).catch(() => undefined))?.state.look) : "";
+    return (await back(position)) + look;
   };
   const balls = (position: BattlerId): BallStatus[] => {
     const party = (at(position)?.party ?? []).map((member) => partyBallStatus({ hp: member.fainted ? 0 : (member.hp ?? 1), status: member.status }));
@@ -404,13 +407,13 @@ export async function teamIntro(container: Container, battle: TeamBattleRow, vie
   const [own, own2, other, other2]: [BattlerId, BattlerId, BattlerId, BattlerId] = perspective === "player" ? ["player", "player2", "foe", "foe2"] : ["foe", "foe2", "player", "player2"];
   if (teamFormat(battle) !== "multi") {
     // simples e dupla: um treinador de cada lado, a barra com as 6 bolas
-    return { back: await back(own), fronts: [{ pic: await back(other) }], partyStatus: { player: balls(own), foe: balls(other) }, slide: true };
+    return { back: await back(own), fronts: [{ pic: await front(other) }], partyStatus: { player: balls(own), foe: balls(other) }, slide: true };
   }
   return {
     back: await back(own),
     partner: await back(own2),
     // B_POSITION_OPPONENT_LEFT (x 200) e B_POSITION_OPPONENT_RIGHT (x 152), na ordem de placeFoeTrainers
-    fronts: [{ pic: await back(other) }, { pic: await back(other2) }],
+    fronts: [{ pic: await front(other) }, { pic: await front(other2) }],
     partyStatus: { player: [...balls(own), ...balls(own2)], foe: [...balls(other), ...balls(other2)] },
     slide: true,
   };

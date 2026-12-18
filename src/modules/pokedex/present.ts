@@ -6,6 +6,7 @@ import { renderDexAreaScreen, type DexAreaScreen } from "../pokedex-render/area.
 import { loadWorld } from "../campaign/world.js";
 import { attachment, COLORS, gallery, text, v2, type V2Payload } from "../ui/v2.js";
 import { paths } from "../../shared/paths.js";
+import { lookSuffix } from "../look/catalog.js";
 import { areaMarkers, DEX_ORDERS, dexCategory, dexData, dexLimit, dexName, formatHeight, formatWeight, habitatPages, kantoCount, KANTO_DEX_COUNT, nationalCount, NATIONAL_DEX_COUNT, orderedRows, pokedexFlags, sizeComparison, speciesAreas, unlockedSeviiAreas, type AreaContext, type DexFlags, type DexOrder, type DexRow } from "./dex.js";
 
 export const DEX_PREFIX = "dex";
@@ -287,9 +288,16 @@ export async function pokedexCard(container: Container, userId: string, ownerNam
       ),
     );
     rowsOf.push(pageRow(userId, view));
-    const mine = (await container.pokemon.page(userId, 0, 1000)).items.filter((entry) => entry.data.species === dex);
+    const mine = (await container.pokemon.page(userId, 0, 1000)).items.filter((entry) => entry.data.species === dex && !entry.data.isEgg);
+    const party = mine.some((entry) => entry.partySlot !== null) ? await container.pokemon.party(userId) : [];
     const prefix = container.config?.discord?.prefix ?? ".";
-    if (mine.length) footer = "-# Seus: " + mine.slice(0, 12).map((entry) => "#" + entry.index + " Nv. " + entry.data.level).join(" · ") + (mine.length > 12 ? " …" : "") + " · veja com `" + prefix + "info <número>`";
+    // a posição na equipe (a que o .equipe info usa) ou PC; o número de captura não aparece mais para o jogador
+    const where = (entry: (typeof mine)[number]) => {
+      const slot = party.findIndex((member) => member.id === entry.id);
+      return slot >= 0 ? "equipe " + (slot + 1) : "PC";
+    };
+    const inParty = mine.some((entry) => party.some((member) => member.id === entry.id));
+    if (mine.length) footer = "-# Seus: " + mine.slice(0, 12).map((entry) => "Nv. " + entry.data.level + " (" + where(entry) + ")").join(" · ") + (mine.length > 12 ? " …" : "") + (inParty ? " · veja com `" + prefix + "equipe info <posição>`" : "");
   }
 
   const image = attachment(await ("mode" in screen ? renderDexScreen(screen) : renderDexAreaScreen(screen)), "pokedex.png");
@@ -335,7 +343,7 @@ async function areaScreen(container: Container, userId: string, flags: DexFlags,
   return {
     labels: { size: DEX_TEXT.size, area: DEX_TEXT.area, unknown: DEX_TEXT.areaUnknown },
     mon: { dex, name: dexName(info), caught, types: info?.types ?? [], icon: ref ? container.sprites.iconPath(ref) : undefined, pic: picPath(container, dex) },
-    trainerPic: "assets/battle/firered-leafgreen/trainers/front/" + (trainer?.gender === "female" ? "leaf" : "red") + ".png",
+    trainerPic: "assets/battle/firered-leafgreen/trainers/front/" + (trainer?.gender === "female" ? "leaf" : "red") + ".png" + lookSuffix(trainer?.gender === "female", state?.look),
     size: sizeComparison(dex),
     islands: unlockedSeviiAreas(context.flags),
     markers: areaMarkers(speciesAreas(dex, context)),

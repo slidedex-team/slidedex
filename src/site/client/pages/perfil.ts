@@ -3,6 +3,7 @@ import { badgeIcon } from "../feed.js";
 import { ago, capital, dateOf, fmt } from "../format.js";
 import * as live from "../live.js";
 import { createMini } from "../map/mini.js";
+import { photoUrl } from "../shell.js";
 import type { MapMeta, Player } from "../types.js";
 
 interface Mon {
@@ -21,6 +22,7 @@ interface Profile {
   nome: string;
   voce: boolean;
   menina: boolean;
+  foto?: string;
   online: boolean;
   atualizado: number;
   lugar: string;
@@ -50,13 +52,14 @@ export function startProfile(): void {
   if (trainer?.titulo) tags.push(el("span", { class: "tag red" }, icon("star"), trainer.titulo));
   if (trainer?.campeao) tags.push(el("span", { class: "tag amber" }, icon("crown"), "Hall of Fame"));
   tags.push(p.online ? el("span", { class: "tag green" }, el("span", { class: "pulse" }), "Jogando agora") : el("span", { class: "tag" }, icon("clock"), "Visto " + ago(p.atualizado)));
+  if (p.voce) tags.push(el("a", { class: "btn btn-xs btn-ghost", href: "/personagem" }, icon("shirt"), "Mudar visual"));
   const card = el(
     "section",
     { class: "tcard", "aria-label": "Cartão de treinador" },
     el("div", { class: "lab" }, el("span", { class: "redbar" }), el("span", null, "Cartão de treinador"), trainer ? el("span", null, "ID " + trainer.id) : null),
     el("h1", null, p.nome),
     el("div", { class: "title" }, tags),
-    el("div", { class: "photo" }, el("img", { class: "px", src: "/img/foto/" + (p.menina ? "leaf" : "red") + "-frente.png", alt: "", width: 160, height: 160 })),
+    el("div", { class: "photo" }, el("img", { class: "px", src: photoUrl(p), alt: "", width: 160, height: 160 })),
     trainer
       ? el(
           "div",

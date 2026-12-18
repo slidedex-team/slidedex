@@ -12,10 +12,9 @@ import { minigameButton } from "./game/minigame.js";
 import { unionChatButton } from "./game/unionChat.js";
 import play, { playButton } from "./game/play.js";
 import journey from "./game/journey.js";
-import info, { summaryButton } from "./pokemon/info.js";
 import pokedex, { pokedexButton } from "./pokemon/pokedex.js";
-import party, { heldItemButton, partyActionButton, partyButton } from "./pokemon/party.js";
-import use, { bagSelectMenu, evolutionReplayButton, evolveButton, learnButton, useButton, useCancelButton, useCursorButton, useSelectMenu } from "./bag/use.js";
+import party, { heldItemButton, partyActionButton, partyButton, summaryButton } from "./pokemon/party.js";
+import { bagSelectMenu, evolutionReplayButton, evolveButton, learnButton, useButton, useCancelButton, useCursorButton, useSelectMenu } from "./bag/use.js";
 import profile, { trainerCardButton } from "./trainer/profile.js";
 import register from "./trainer/register.js";
 import ranking, { rankingButton } from "./trainer/ranking.js";
@@ -37,9 +36,9 @@ export function buildCommandSections(): CommandSection[] {
   const sections: CommandSection[] = [
     { title: "Jogo", commands: [play, journey] },
     { title: "Treinador", commands: [register, profile, clock, ranking, chat, missions, achievements] },
-    { title: "Pokémon", commands: [pokedex, info, party] },
+    { title: "Pokémon", commands: [pokedex, party] },
     { title: "Batalha", commands: [battle] },
-    { title: "Mochila", commands: [bag, use] },
+    { title: "Mochila", commands: [bag] },
   ];
   sections.push({ title: "Geral", commands: [site, createHelpCommand(() => sections, () => [admin, evento])] });
   return sections;
