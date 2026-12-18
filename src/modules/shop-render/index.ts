@@ -22,8 +22,10 @@ export interface ShopScreen {
   look?: string;
   money: number;
   items: ShopItem[];
-  /** Linha do cursor; items.length é o CANCELAR. */
+  /** Linha do cursor; com cancel, items.length é o CANCELAR. */
   cursor: number;
+  /** true = a linha CANCELAR do jogo no fim da lista ("Sair da loja."); padrão sem ela (no Discord não há botão de cancelar). */
+  cancel?: boolean;
 }
 
 export const SHOP_TEXT = { cancel: "CANCELAR", quit: "Sair da loja.", money: "DINHEIRO" } as const;
@@ -74,8 +76,8 @@ export async function composeShopScreen(screen: ShopScreen): Promise<RgbaImage> 
   // caixa do dinheiro (PrintMoneyAmountInMoneyBoxWithBorder): moldura padrão, "DINHEIRO" e o valor alinhado à direita
   await drawInfoBox(target, { x: MONEY.x / 8 - 1, y: MONEY.y / 8 - 1 }, SHOP_TEXT.money, moneyBoxValue(screen.money));
 
-  // lista: nomes em FONT_NORMAL, preços em FONT_SMALL e o CANCELAR por último
-  const rows = [...screen.items.map((item) => ({ label: item.displayName.toUpperCase(), price: item.price as number | undefined })), { label: SHOP_TEXT.cancel, price: undefined }];
+  // lista: nomes em FONT_NORMAL, preços em FONT_SMALL e (com cancel) o CANCELAR por último
+  const rows = [...screen.items.map((item) => ({ label: item.displayName.toUpperCase(), price: item.price as number | undefined })), ...(screen.cancel ? [{ label: SHOP_TEXT.cancel, price: undefined }] : [])];
   const cursor = Math.max(0, Math.min(screen.cursor, rows.length - 1));
   const top = shopListTop(cursor, rows.length);
   const rowHeight = fonts.faces.normal!.maxLetterHeight + LIST_PADDING;
@@ -92,9 +94,9 @@ export async function composeShopScreen(screen: ShopScreen): Promise<RgbaImage> 
 
   // ícone e descrição do item do cursor (BuyMenuPrintItemDescriptionAndShowItemIcon)
   const selected = screen.items[cursor];
-  const icon = selected ? (bagSet.icons[selected.name] ?? bagSet.icons.none) : bagSet.returnIcon;
+  const icon = selected ? (bagSet.icons[selected.name] ?? bagSet.icons.none) : screen.cancel ? bagSet.returnIcon : undefined;
   if (icon) blit(target, await battle.image(icon), ICON.x, ICON.y);
-  const description = selected ? selected.description : SHOP_TEXT.quit;
+  const description = selected ? selected.description : screen.cancel ? SHOP_TEXT.quit : "";
   const wrapped = wrapBattleText(description.replace(/\s+/g, " "), (line) => width("normal", line) <= DESCRIPTION.width, 3);
   print("normal", wrapped, 0, 3, { fg: WHITE, shadow: DARK_GRAY }, DESCRIPTION, 1);
   return target;

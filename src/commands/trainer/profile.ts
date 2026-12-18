@@ -54,7 +54,11 @@ async function profileCard(container: Container, trainer: TrainerRow, name: stri
       badges: (await container.campaigns?.badges(trainer.userId)) ?? Array<boolean>(8).fill(false),
       // o visual escolhido no site (só a foto do FRLG tem as cores mapeadas)
       ...(campaign?.look && versionGroup === "firered-leafgreen" ? { trainerPic: "assets/trainer-card/firered-leafgreen/trainer-" + gender + ".png@" + campaign.look } : {}),
-      ...(debutSeconds !== undefined ? { back: { hallOfFameDebut: { hours: Math.floor(debutSeconds / 3600), minutes: Math.floor(debutSeconds / 60) % 60, seconds: debutSeconds % 60 } } } : {}),
+      back: {
+        ...(debutSeconds !== undefined ? { hallOfFameDebut: { hours: Math.floor(debutSeconds / 3600), minutes: Math.floor(debutSeconds / 60) % 60, seconds: debutSeconds % 60 } } : {}),
+        // GAME_STAT_LINK_BATTLE_WINS e _LOSSES: as batalhas no Colosseum contra outros jogadores
+        linkBattles: { wins: trainer.linkWins, losses: trainer.linkLosses },
+      },
     },
     { scale: 3 },
   ).catch((error: unknown) => {
@@ -88,7 +92,10 @@ async function profileCard(container: Container, trainer: TrainerRow, name: stri
     .setLabel(side === "front" ? "Ver o verso" : "Ver a frente")
     .setEmoji("🔄")
     .setStyle(ButtonStyle.Secondary);
-  card.addActionRowComponents(new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(flip));
+  const buttons = [flip];
+  // no cartão de outra pessoa, quem clicar desafia ela para uma batalha no Colosseum
+  if (!own) buttons.push(new ButtonBuilder().setCustomId(customId("duelo", trainer.userId)).setLabel("Desafiar").setEmoji("⚔️").setStyle(ButtonStyle.Primary));
+  card.addActionRowComponents(new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(...buttons));
   return v2(card, files);
 }
 

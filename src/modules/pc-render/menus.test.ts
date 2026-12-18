@@ -33,6 +33,26 @@ test("PC de itens: com o item escolhido abre a janela RETIRAR/DAR/CANCELAR sem s
   assert.notDeepEqual(pixel(plain, 200, 130), [255, 255, 255]);
 });
 
+test("PC de itens sem o CANCELAR (padrão): cursor do fim no último item, lista vazia sem \"Voltar ao PC.\" e a janela RETIRAR/DAR embaixo", async () => {
+  const same = (a: RgbaImage, b: RgbaImage, x: number, y: number, width: number, height: number) => {
+    for (let py = y; py < y + height; py++) for (let px = x; px < x + width; px++) if (pixel(a, px, py).join() !== pixel(b, px, py).join()) return false;
+    return true;
+  };
+  const [end, last, cancel] = await Promise.all([composeItemPcScreen({ items, cursor: items.length }), composeItemPcScreen({ items, cursor: items.length - 1 }), composeItemPcScreen({ items, cursor: items.length, cancel: true })]);
+  assert.ok(same(end, last, 0, 0, 240, 160), "cursor além da lista = último item");
+  assert.ok(!same(end, cancel, 56, 8, 152, 96), "com cancel: true a linha CANCELAR volta");
+  const [empty, emptyCancel, blank] = await Promise.all([
+    composeItemPcScreen({ items: [], cursor: 0 }),
+    composeItemPcScreen({ items: [], cursor: 0, cancel: true }),
+    composeItemPcScreen({ items: [{ ...items[0]!, description: "" }], cursor: 0 }),
+  ]);
+  assert.ok(same(empty, blank, 40, 112, 200, 48), "descrição vazia");
+  assert.ok(!same(empty, emptyCancel, 56, 8, 152, 96), "lista vazia sem a linha CANCELAR");
+  // RETIRAR/DAR (2 opções): a janela fica encostada embaixo (miolo até a linha 19 de tiles), alinhada com a mensagem
+  const picked = await composeItemPcScreen({ items, cursor: 1, submenu: { options: ["RETIRAR", "DAR"], cursor: 0 }, message: "ANTIDOTE\nselecionado." });
+  assert.deepEqual(pixel(picked, 224, 150), [255, 255, 255]);
+});
+
 test("multichoice: a janela encosta em 28 tiles e as linhas têm 14 pixels (DrawMultichoiceMenu)", async () => {
   const screen = createImage(240, 160);
   fillRect(screen, 0, 0, 240, 160, [10, 20, 30]);

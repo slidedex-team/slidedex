@@ -120,14 +120,21 @@ export function placeFoeTrainers(trainers: readonly SceneTrainer[]): PlacedTrain
   return trainers.map((trainer) => ({ trainer, x: TRAINER_FRONT.x, subpriority: DOUBLE_SPRITE_SUBPRIORITY.foe }));
 }
 
+/** Arquivo da foto de frente: "red@código" é a foto do Red com o visual do site (como trainerBackSheet no verso). */
+export function trainerFrontFile(set: Pick<RenderContext["set"], "trainerFronts">, pic: string): string | undefined {
+  const [base, code] = pic.split("@") as [string, string | undefined];
+  const file = set.trainerFronts[base];
+  return file && code ? file + "@" + code : file;
+}
+
 /** Canto superior esquerdo do pic do treinador com centro em x (e y do gTrainerFrontPicCoords). */
 export function trainerFrontCorner(ctx: Pick<RenderContext, "set">, pic: string, centerX: number, image: { width: number; height: number }): { x: number; y: number } {
-  const size = ctx.set.trainerFrontCoords?.[pic]?.size ?? 8;
+  const size = ctx.set.trainerFrontCoords?.[pic.split("@")[0]!]?.size ?? 8;
   return { x: centerX - image.width / 2, y: trainerFrontCenterY(size) - image.height / 2 };
 }
 
 export async function drawTrainerFront(screen: RgbaImage, ctx: RenderContext, pic: string, centerX: number): Promise<void> {
-  const file = ctx.set.trainerFronts[pic];
+  const file = trainerFrontFile(ctx.set, pic);
   if (!file) throw new Error("Treinador de frente desconhecido: " + pic);
   const image = await ctx.assets.image(file);
   const at = trainerFrontCorner(ctx, pic, centerX, image);

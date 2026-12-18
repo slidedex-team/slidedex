@@ -15,6 +15,10 @@ export const trainers = sqliteTable("trainers", {
   playMs: integer("play_ms").notNull().default(0),
   /** A conquista escolhida como título no cartão de treinador. */
   title: text("title"),
+  /** Placar das batalhas link contra outros jogadores (GAME_STAT_LINK_BATTLE_WINS, _LOSSES e _DRAWS). */
+  linkWins: integer("link_wins").notNull().default(0),
+  linkLosses: integer("link_losses").notNull().default(0),
+  linkDraws: integer("link_draws").notNull().default(0),
   lastActiveAt: integer("last_active_at"),
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
 });

@@ -348,6 +348,9 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
     async playHours() {
       return Math.floor(((await container.trainers.find(userId))?.playMs ?? 0) / 3_600_000);
     },
+    async linkBattleWins() {
+      return (await container.trainers.find(userId))?.linkWins ?? 0;
+    },
     async hallOfFameTeam() {
       const playMs = (await container.trainers.find(userId))?.playMs ?? 0;
       // Task_Hof_InitMonData: os ovos não entram
@@ -2056,7 +2059,7 @@ async function pcControls(session: Session, card: ContainerBuilder, view: PcView
 }
 
 
-/** Retirar no PC de itens: escolhido o item, a janela RETIRAR/DAR/CANCELAR; depois a quantidade ou o Pokémon. */
+/** Retirar no PC de itens: escolhido o item, a janela RETIRAR/DAR (sem o CANCELAR do jogo); depois a quantidade ou o Pokémon. */
 function pcItemStep(view: PcView): "menu" | "amount" | "give" {
   return view.step ?? "menu";
 }
@@ -2089,10 +2092,10 @@ const PC_FIELD_MENUS = {
     ["ATÉ MAIS!", "Até mais!"],
   ],
   player: ["ITENS GUARDADOS", "CAIXA DE CORREIO", "DESLIGAR"],
+  // sem o CANCELAR do jogo: volta-se no botão Menu do PC
   items: [
     ["RETIRAR ITEM", "Retirar itens do PC."],
     ["GUARDAR ITEM", "Guardar itens no PC."],
-    ["CANCELAR", "Voltar ao menu anterior."],
   ],
 } as const;
 
@@ -2120,7 +2123,7 @@ async function pcScreenImage(session: Session, view: PcView) {
       renderItemPcScreen({
         items,
         cursor,
-        ...(picked && step === "menu" ? { submenu: { options: ["RETIRAR", "DAR", "CANCELAR"], cursor: 0 }, message: name(picked) + "\nselecionado." } : {}),
+        ...(picked && step === "menu" ? { submenu: { options: ["RETIRAR", "DAR"], cursor: 0 }, message: name(picked) + "\nselecionado." } : {}),
         ...(picked && step === "amount" ? { message: "Retirar quantos " + name(picked) + "?" } : {}),
         ...(picked && step === "give" ? { message: "Dar a qual Pokémon?" } : {}),
       }),

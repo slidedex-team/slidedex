@@ -42,6 +42,20 @@ test("loja: 240x160 ampliada 3x", async () => {
   assert.deepEqual([meta.width, meta.height], [720, 480]);
 });
 
+test("loja: sem o CANCELAR (padrão) o cursor do fim fica no último item e a loja vazia não tem \"Sair da loja.\"", async () => {
+  const [end, last, cancel] = await Promise.all([composeShopScreen(screen(items.length)), composeShopScreen(screen(items.length - 1)), composeShopScreen({ ...screen(items.length), cancel: true })]);
+  assert.ok(sameRegion(end, last, 0, 0, 240, 160), "cursor além da lista = último item");
+  assert.ok(!sameRegion(end, cancel, 88, 8, 136, 96), "com cancel: true a linha CANCELAR volta");
+  const [empty, emptyCancel, blank] = await Promise.all([
+    composeShopScreen({ ...screen(0), items: [] }),
+    composeShopScreen({ ...screen(0), items: [], cancel: true }),
+    composeShopScreen({ ...screen(0), items: [{ ...items[0]!, description: "" }] }),
+  ]);
+  assert.ok(sameRegion(empty, blank, 40, 112, 200, 48), "descrição vazia, sem o \"Sair da loja.\"");
+  assert.ok(!sameRegion(empty, emptyCancel, 0, 112, 240, 48));
+  assert.ok(!sameRegion(empty, emptyCancel, 88, 8, 136, 96), "lista vazia sem a linha CANCELAR");
+});
+
 test("loja: mover o cursor muda a lista e a descrição, mas não o balcão nem o dinheiro", async () => {
   const [first, second] = await Promise.all([composeShopScreen(screen(0)), composeShopScreen(screen(1))]);
   assert.ok(sameRegion(first, second, 0, 0, 80, 104), "o pedaço do mapa e a caixa de dinheiro ficam iguais");

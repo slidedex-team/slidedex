@@ -54,18 +54,18 @@ const CLOSE_X = 168;
 // sBoxTitleColors: sombra RGB(7, 7, 7) e texto branco; o título fica centrado em DISPLAY_WIDTH - 64 (GetBoxTitleBaseX)
 const TITLE_COLORS = { fg: [255, 255, 255] as Rgb, shadow: [57, 57, 57] as Rgb };
 
-// Os botões desenhados em inglês: CLOSE BOX (normal e apagado), PARTY POKéMON (painel fechado) e CANCEL (aberto)
+// Os botões desenhados em inglês: CLOSE BOX (normal e apagado) e PARTY POKéMON (painel fechado)
 const WHITE: Rgb = [255, 255, 255];
 const LABELS: Record<string, Relabel[]> = {
   "close.png": [
     { box: [4, 4, 64, 9], ref: 5, text: "FECHAR", center: [4, 67], top: 5, fg: WHITE, shadow: [123, 180, 213] },
     { box: [4, 20, 64, 9], ref: 5, text: "FECHAR", center: [4, 67], top: 21, fg: [123, 180, 213] },
   ],
-  "party.png": [
-    { box: [5, 163, 63, 9], ref: 5, text: "EQUIPE", center: [4, 67], top: 164, fg: WHITE, shadow: [115, 189, 98] },
-    { box: [57, 139, 31, 9], ref: 56, text: "VOLTAR", center: [56, 87], top: 140, fg: WHITE, shadow: [115, 189, 98] },
-  ],
+  "party.png": [{ box: [5, 163, 63, 9], ref: 5, text: "EQUIPE", center: [4, 67], top: 164, fg: WHITE, shadow: [115, 189, 98] }],
 };
+// O botão CANCEL do painel da equipe (32x12 em 56,138 do painel) não tem botão no Discord (fecha-se o painel no select):
+// fica coberto pelo fundo listrado do próprio painel, das mesmas linhas mais à esquerda.
+const PARTY_CANCEL = { x: 56, y: 138, width: 32, height: 12, fillX: 16 };
 const relabeled = new WeakSet<RgbaImage>();
 
 interface Palette {
@@ -124,6 +124,7 @@ export async function composePcScreen(screen: PcScreen): Promise<RgbaImage> {
   const party = await image(DIR + "party.png");
   if (screen.showParty) {
     blit(target, cropImage(party, 0, 0, 96, 160), PARTY_X, 0);
+    blit(target, cropImage(party, PARTY_CANCEL.fillX, PARTY_CANCEL.y, PARTY_CANCEL.width, PARTY_CANCEL.height), PARTY_X + PARTY_CANCEL.x, PARTY_CANCEL.y);
     const [filled, empty] = await Promise.all([image(DIR + "slot-filled.png"), image(DIR + "slot-empty.png")]);
     // SetPartySlotTilemap: slots 1-5 em (7, 3 * (pos - 1) + 1) do painel
     for (let slot = 1; slot < 6; slot++) blit(target, screen.party[slot] ? filled : empty, PARTY_X + 56, 8 + (slot - 1) * 24);

@@ -240,7 +240,7 @@ async function battlePartyCard(container: Container, userId: string, view: Battl
     return { ...base, name: member.name, level: member.level, hp: member.hp, maxHp: member.maxHp, status: member.status };
   });
   const message = mode === "use" ? "Usar em qual POKéMON?" : undefined;
-  const png = await renderPartyScreen({ versionGroup: battleRenderVersionGroup(options.versionGroup), party: mons, cursor, cancel: mode !== "send", ...(message ? { message } : {}) }, { scale: 3 }).catch((error: unknown) => {
+  const png = await renderPartyScreen({ versionGroup: battleRenderVersionGroup(options.versionGroup), party: mons, cursor, ...(message ? { message } : {}) }, { scale: 3 }).catch((error: unknown) => {
     container.logger?.warn("Falha ao desenhar a tela de Pokémon", error);
     return undefined;
   });

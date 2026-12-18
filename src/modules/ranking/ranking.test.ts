@@ -22,7 +22,7 @@ import { playTime, rankEntries, rankingCategory, RANKING_CATEGORIES } from "./ra
 const data = await GameData.load();
 
 function stats(userId: string, extra: Partial<RankingStats>): RankingStats {
-  return { userId, female: false, money: 0, playMs: 0, caught: 0, seen: 0, shinies: 0, badges: 0, hallOfFame: 0, firstHallOfFameMs: null, firstHallOfFameAt: null, pokemonJump: 0, dodrio: 0, berryCrush: 0, steps: 0, ...extra };
+  return { userId, female: false, money: 0, playMs: 0, caught: 0, seen: 0, shinies: 0, badges: 0, hallOfFame: 0, firstHallOfFameMs: null, firstHallOfFameAt: null, pokemonJump: 0, dodrio: 0, berryCrush: 0, steps: 0, linkWins: 0, linkLosses: 0, linkDraws: 0, ...extra };
 }
 
 test("Ranking: ordem com desempate, empate de verdade divide a posição e quem não pontua fica de fora", () => {
@@ -43,6 +43,17 @@ test("Ranking: ordem com desempate, empate de verdade divide a posição e quem 
   assert.equal(new Set(RANKING_CATEGORIES.map((category) => category.id)).size, RANKING_CATEGORIES.length);
 });
 
+test("Ranking: Batalhas link pelas vitórias (empate: menos derrotas) e quem nunca venceu fica de fora", () => {
+  const link = rankingCategory("link-battles");
+  assert.equal(link.label, "Batalhas link");
+  const ranked = rankEntries(link, [stats("a", { linkWins: 5, linkLosses: 4 }), stats("b", { linkWins: 5, linkLosses: 1 }), stats("c", { linkWins: 9, linkLosses: 9 }), stats("d", { linkLosses: 3, linkDraws: 2 })]);
+  assert.deepEqual(ranked.map((entry) => [entry.stats.userId, entry.position]), [["c", 1], ["b", 2], ["a", 3]]);
+  assert.equal(link.value(ranked[0]!.stats), "9 vitórias");
+  assert.equal(link.value(stats("x", { linkWins: 1 })), "1 vitória");
+  assert.equal(link.short(stats("x", { linkWins: 1234 })), "1.234");
+  assert.ok(RANKING_CATEGORIES.length <= 25, "cabe no select");
+});
+
 async function setup() {
   const db = await openDatabase("file::memory:");
   const trainers = new TrainerRepository(db);
@@ -61,6 +72,10 @@ async function setup() {
   state.minigames = { pokemonJump: { jumpsInRow: 3, bestScore: 1234, excellentsInRow: 1 }, berryCrush: [0, 300, 700, 0] };
   state.vars.SLIDEDEX_STAT_STEPS = 4321;
   await campaigns.save("b", state);
+  await trainers.addLinkBattle(["a"], "win");
+  await trainers.addLinkBattle(["a"], "win");
+  await trainers.addLinkBattle(["b"], "loss");
+  await trainers.addLinkBattle(["a", "b"], "draw");
   return { trainers, pokemon, pokedex, campaigns };
 }
 
@@ -82,6 +97,9 @@ test("Ranking: rankingStats lê o save pelo SQLite (insígnias, Hall of Fame, mi
   assert.equal(rows.c!.caught, 0);
   assert.equal(rows.c!.badges, 0, "sem campanha");
   assert.equal(rows.c!.money, 3000);
+  assert.deepEqual([rows.a!.linkWins, rows.a!.linkLosses, rows.a!.linkDraws], [2, 0, 1], "o placar das batalhas link");
+  assert.deepEqual([rows.b!.linkWins, rows.b!.linkLosses, rows.b!.linkDraws], [0, 1, 1]);
+  assert.deepEqual([rows.c!.linkWins, rows.c!.linkLosses, rows.c!.linkDraws], [0, 0, 0]);
 });
 
 const skip = existsSync(path.join(paths.assets, "hall-of-fame", "bg.png")) ? false : "assets do Hall of Fame ausentes";

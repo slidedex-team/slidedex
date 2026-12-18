@@ -1,4 +1,4 @@
-import { and, eq, gte, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, sql } from "drizzle-orm";
 import type { Database } from "../client.js";
 import { trainers, type TrainerRow } from "../schema.js";
 
@@ -98,6 +98,20 @@ export class TrainerRepository {
     return row.next - 1;
   }
 
+  /**
+   * Fim de uma batalha link: +1 no placar de cada um, direto no banco (sem ler antes, duas batalhas ao mesmo tempo não se perdem).
+   * Como UpdateLinkBattleGameStats (battle_records.c): cada número para em 9999.
+   */
+  async addLinkBattle(userIds: string[], outcome: LinkBattleOutcome): Promise<void> {
+    if (userIds.length === 0) return;
+    const column = { win: trainers.linkWins, loss: trainers.linkLosses, draw: trainers.linkDraws }[outcome];
+    const key = ({ win: "linkWins", loss: "linkLosses", draw: "linkDraws" } as const)[outcome];
+    await this.db
+      .update(trainers)
+      .set({ [key]: sql`MIN(${column} + 1, ${LINK_BATTLE_STAT_MAX})` })
+      .where(inArray(trainers.userId, userIds));
+  }
+
   /** Os números do ranking de todos os treinadores numa consulta só (o save da campanha é lido pelo SQLite, sem carregar o JSON). */
   async setTitle(userId: string, title: string | null): Promise<void> {
     await this.db.update(trainers).set({ title }).where(eq(trainers.userId, userId));
@@ -107,6 +121,7 @@ export class TrainerRepository {
   async rankingStats(userId?: string): Promise<RankingStats[]> {
     const rows = await this.db.all<Record<string, unknown>>(sql`
       SELECT t.user_id AS userId, t.gender AS gender, t.money AS money, t.play_ms AS playMs,
+        t.link_wins AS linkWins, t.link_losses AS linkLosses, t.link_draws AS linkDraws,
         (SELECT COUNT(*) FROM (SELECT p.species FROM pokedex p WHERE p.user_id = t.user_id AND p.caught = 1 UNION SELECT m.species FROM pokemon m WHERE m.owner_id = t.user_id AND m.is_egg = 0)) AS caught,
         (SELECT COUNT(*) FROM (SELECT p.species FROM pokedex p WHERE p.user_id = t.user_id UNION SELECT m.species FROM pokemon m WHERE m.owner_id = t.user_id AND m.is_egg = 0)) AS seen,
         (SELECT COUNT(*) FROM pokemon m WHERE m.owner_id = t.user_id AND m.shiny = 1 AND m.is_egg = 0) AS shinies,
@@ -146,6 +161,9 @@ export class TrainerRepository {
         dodrio: num(row.dodrio),
         berryCrush: crush,
         steps: num(row.steps),
+        linkWins: num(row.linkWins),
+        linkLosses: num(row.linkLosses),
+        linkDraws: num(row.linkDraws),
         ...(typeof row.look === "string" ? { look: row.look } : {}),
       };
     });
@@ -173,9 +191,18 @@ export interface RankingStats {
   berryCrush: number;
   /** Passos andados no jogo (a pé, correndo, de Bicycle e surfando, na viagem também). */
   steps: number;
+  /** Placar das batalhas link contra outros jogadores. */
+  linkWins: number;
+  linkLosses: number;
+  linkDraws: number;
   /** Pontos de conversa nesta semana no servidor do ranking (vem do ChatRepository). */
   chatWeek?: number;
 }
+
+export type LinkBattleOutcome = "win" | "loss" | "draw";
+
+/** GetGameStat(...) < 9999 em UpdateLinkBattleGameStats: o placar das batalhas link para aí. */
+export const LINK_BATTLE_STAT_MAX = 9999;
 
 export interface TrainerProfile {
   gender: "male" | "female";

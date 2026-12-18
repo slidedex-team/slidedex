@@ -38,6 +38,15 @@ test("PC: com o cursor num Pokémon os dados aparecem à esquerda; num espaço v
   assert.ok(!sameRegion(filled, empty, 0, 88, 72, 56), "nome e nível só com um Pokémon");
 });
 
+test("PC: o painel da equipe aberto não tem o botão CANCEL (só o fundo listrado do painel)", async () => {
+  const open = await composePcScreen(box({ area: "party", index: 0 }, true));
+  // listras horizontais: cada linha onde ficava o botão (x 136-167, y 138-149) tem a mesma cor do painel mais à esquerda
+  for (let y = 138; y < 150; y++) {
+    const stripe = open.data.subarray((y * open.width + 100) * 4, (y * open.width + 100) * 4 + 3).join();
+    for (let x = 136; x < 168; x++) assert.equal(open.data.subarray((y * open.width + x) * 4, (y * open.width + x) * 4 + 3).join(), stripe, `${x},${y}`);
+  }
+});
+
 test("PC: o painel da equipe cobre o começo da caixa", async () => {
   const [closed, open] = await Promise.all([composePcScreen(box({ area: "box", index: 2 })), composePcScreen(box({ area: "party", index: 0 }, true))]);
   assert.ok(!sameRegion(closed, open, 80, 40, 96, 100));

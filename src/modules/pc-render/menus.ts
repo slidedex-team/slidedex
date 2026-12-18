@@ -50,9 +50,11 @@ export interface PcStoredItem {
 
 export interface ItemPcScreen {
   items: PcStoredItem[];
-  /** Linha do cursor; items.length é o CANCELAR. */
+  /** Linha do cursor; com cancel, items.length é o CANCELAR. */
   cursor: number;
-  /** Item escolhido: o cursor fica cinza e abre a janela RETIRAR/DAR/CANCELAR (Task_ItemPcSubmenuInit). */
+  /** true = a linha CANCELAR do jogo no fim da lista ("Voltar ao PC."); padrão sem ela (no Discord não há botão de cancelar). */
+  cancel?: boolean;
+  /** Item escolhido: o cursor fica cinza e abre a janela de opções (RETIRAR/DAR/CANCELAR no jogo; Task_ItemPcSubmenuInit). */
   submenu?: { options: string[]; cursor: number };
   /** Mensagem na janelinha de baixo ("X selecionado.", "Retirar quantos?"). */
   message?: string;
@@ -207,7 +209,7 @@ export async function composeItemPcScreen(screen: ItemPcScreen): Promise<RgbaIma
   const print = printer(target, ctx.fonts);
   print("small", PC_MENU_TEXT.title, TITLE.x, TITLE.y + 1, LIGHT_COLORS, 1);
 
-  const rows = [...screen.items.map((item) => ({ label: item.displayName.toUpperCase(), quantity: item.quantity as number | undefined })), { label: PC_MENU_TEXT.cancel, quantity: undefined }];
+  const rows = [...screen.items.map((item) => ({ label: item.displayName.toUpperCase(), quantity: item.quantity as number | undefined })), ...(screen.cancel ? [{ label: PC_MENU_TEXT.cancel, quantity: undefined }] : [])];
   const cursor = Math.max(0, Math.min(screen.cursor, rows.length - 1));
   const top = itemPcListTop(cursor, rows.length);
   const shown = Math.min(LIST_ROWS, rows.length);
@@ -220,7 +222,7 @@ export async function composeItemPcScreen(screen: ItemPcScreen): Promise<RgbaIma
       print("small", "×" + " ".repeat(3 - amount.length) + amount, LIST.x + QUANTITY_X, y, MENU_COLORS);
     }
   });
-  print("normal", "▶", LIST.x + LIST_CURSOR_X, LIST.y + LIST_UP_Y + (cursor - top) * rowHeight, screen.submenu || screen.message ? CURSOR_SELECTED : MENU_COLORS);
+  if (rows.length) print("normal", "▶", LIST.x + LIST_CURSOR_X, LIST.y + LIST_UP_Y + (cursor - top) * rowHeight, screen.submenu || screen.message ? CURSOR_SELECTED : MENU_COLORS);
 
   if (!screen.submenu && !screen.message) {
     const arrow = cropImage(await ctx.battle.image(bag.scrollArrow.file), 0, bag.scrollArrow.frameHeight, bag.scrollArrow.frameHeight, bag.scrollArrow.frameHeight);
@@ -230,7 +232,7 @@ export async function composeItemPcScreen(screen: ItemPcScreen): Promise<RgbaIma
   }
 
   const selected = screen.items[cursor];
-  const icon = selected ? (bag.icons[selected.name] ?? bag.icons.none) : bag.returnIcon;
+  const icon = selected ? (bag.icons[selected.name] ?? bag.icons.none) : screen.cancel ? bag.returnIcon : undefined;
   if (icon) blit(target, await ctx.battle.image(icon), ICON.x, ICON.y);
   if (screen.message) {
     // ItemPc_GetOrCreateSubwindow: moldura padrão em 6,15 (até 23x4) por cima da descrição
@@ -240,14 +242,15 @@ export async function composeItemPcScreen(screen: ItemPcScreen): Promise<RgbaIma
     const wrapped = wrapBattleText(screen.message.replace(/[ \t]+/g, " ").trim(), (line) => textWidth(ctx.fonts, "normal", line) <= width * 8, 2);
     print("normal", wrapped, 48, 120 + 2, MENU_COLORS, ROW - ctx.fonts.faces.normal!.maxLetterHeight);
   } else {
-    const description = selected ? selected.description : PC_MENU_TEXT.returnToPc;
+    const description = selected ? selected.description : screen.cancel ? PC_MENU_TEXT.returnToPc : "";
     const wrapped = wrapBattleText(description.replace(/\s+/g, " ").trim(), (line) => textWidth(ctx.fonts, "normal", line) <= DESCRIPTION.width, 3);
     print("normal", wrapped, DESCRIPTION.x, DESCRIPTION.y + 3, LIGHT_COLORS);
   }
-  // sWindowTemplates[4]: RETIRAR/DAR/CANCELAR em 22,13 (7x6) com a moldura do usuário
+  // sWindowTemplates[4]: RETIRAR/DAR/CANCELAR em 22,13 (7x6) com a moldura do usuário; com menos opções (sem o CANCELAR)
+  // a janela continua encostada embaixo, alinhada com a moldura da mensagem
   if (screen.submenu) {
-    const menu = { left: 22, top: 13, minWidth: 7, options: screen.submenu.options, cursor: screen.submenu.cursor };
-    await drawMenu(target, ctx, { ...menu, left: Math.min(menu.left, 29 - pcMenuWidth(ctx.fonts, menu)), top: Math.min(menu.top, 19 - menu.options.length * 2) });
+    const menu = { left: 22, top: 19 - screen.submenu.options.length * 2, minWidth: 7, options: screen.submenu.options, cursor: screen.submenu.cursor };
+    await drawMenu(target, ctx, { ...menu, left: Math.min(menu.left, 29 - pcMenuWidth(ctx.fonts, menu)) });
   }
   return target;
 }

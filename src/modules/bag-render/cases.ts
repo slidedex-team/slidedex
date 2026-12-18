@@ -66,7 +66,7 @@ async function drawList(
     const item = screen.items[view.scroll + n];
     print(ctx, list, palette, "normal", item ? await row(item, y) : cancel, list.itemX, y, list.colors);
   }
-  print(ctx, list, palette, "normal", "▶", list.cursorX, (view.cursor - view.scroll) * list.rowHeight + list.upTextY, cursorColors);
+  if (view.rows > 0) print(ctx, list, palette, "normal", "▶", list.cursorX, (view.cursor - view.scroll) * list.rowHeight + list.upTextY, cursorColors);
 }
 
 function quantity(ctx: CaseContext, layout: CaseLayout, palette: Rgb[], value: number, y: number): void {
@@ -78,7 +78,7 @@ async function composeTmCase(screen: BagScreen, assets: BagAssets, set: BagAsset
   const layout = TM_CASE_LAYOUT;
   const ctx: CaseContext = { fonts: await assets.battle.fontSet("firered-leafgreen"), target: cloneImage(await assets.battle.image(tm.background[screen.gender])) };
   const gameCase = screen.gameCase ?? true;
-  const view = bagListView(screen.items.length, screen.cursor, screen.scroll, layout.maxShowed);
+  const view = bagListView(screen.items.length, screen.cursor, screen.scroll, layout.maxShowed, screen.cancel);
   const selected = screen.items[view.cursor];
   const isHm = (item: BagScreenItem) => set.hms.includes(item.name);
 
@@ -105,7 +105,7 @@ async function composeTmCase(screen: BagScreen, assets: BagAssets, set: BagAsset
     return `{FONT small}{NO}{CLEAR 1}${pad(value, 2)} {FONT normal}${move}`;
   }, screen.selected ? layout.selectedCursor : layout.list.colors);
 
-  drawDescription(ctx, layout, tm.descriptionPalette, selected ? (screen.description ?? "") : (screen.description ?? CASE_TEXT["tm-hm"].cancelDescription));
+  drawDescription(ctx, layout, tm.descriptionPalette, screen.description ?? (selected || !screen.cancel ? "" : CASE_TEXT["tm-hm"].cancelDescription));
 
   // DrawMoveInfoLabels + PrintMoveInfo
   blit(ctx.target, await assets.battle.image(tm.moveInfoLabels), layout.moveInfoLabels.x, layout.moveInfoLabels.y);
@@ -132,7 +132,7 @@ async function composeBerryPouch(screen: BagScreen, assets: BagAssets, set: BagA
   const ctx: CaseContext = { fonts: await assets.battle.fontSet("firered-leafgreen"), target: cloneImage(await assets.battle.image(pouch.background[screen.gender])) };
   const gameCase = screen.gameCase ?? true;
   const palette = pouch.windowPalette;
-  const view = bagListView(screen.items.length, screen.cursor, screen.scroll, layout.maxShowed);
+  const view = bagListView(screen.items.length, screen.cursor, screen.scroll, layout.maxShowed, screen.cancel);
   const selected = screen.items[view.cursor];
 
   drawTitle(ctx, layout, palette, CASE_TEXT.berries.title);
@@ -143,11 +143,11 @@ async function composeBerryPouch(screen: BagScreen, assets: BagAssets, set: BagA
     const name = gameName(item.displayName, gameCase);
     return value === undefined ? name : `{FONT small}{NO}{CLEAR 1}${pad(value, 2)} {FONT normal}${name}`;
   }, screen.selected ? layout.selectedCursor : layout.list.colors);
-  drawDescription(ctx, layout, palette, selected ? (screen.description ?? "") : (screen.description ?? CASE_TEXT.berries.cancelDescription));
+  drawDescription(ctx, layout, palette, screen.description ?? (selected || !screen.cancel ? "" : CASE_TEXT.berries.cancelDescription));
 
   const sprite = await assets.battle.image(pouch.pouch);
   blit(ctx.target, sprite, layout.pouch.x - layout.pouch.oam / 2, layout.pouch.y - layout.pouch.oam / 2);
-  const iconFile = selected ? (set.icons[selected.name] ?? set.icons.none) : set.returnIcon;
+  const iconFile = selected ? (set.icons[selected.name] ?? set.icons.none) : screen.cancel ? set.returnIcon : undefined;
   if (iconFile) blit(ctx.target, await assets.battle.image(iconFile), layout.itemIcon.x - layout.itemIcon.oam / 2, layout.itemIcon.y - layout.itemIcon.oam / 2);
   if (!screen.selected) await drawScrollArrows(ctx.target, assets, set, view, layout.scrollArrows);
   return ctx.target;

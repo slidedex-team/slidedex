@@ -36,11 +36,12 @@ export interface PartyScreen {
   versionGroup: BattleRenderVersionGroup;
   party: PartyScreenMon[];
   cursor: PartyCursor;
-  // padrão: "Escolha um POKéMON." (ou "...ou CANCELAR." com um só Pokémon de pé); null = sem caixa de mensagem
+  // padrão: "Escolha um POKéMON." (com cancel e um só Pokémon de pé, "...ou CANCELAR."); null = sem caixa de mensagem
   message?: string | null;
   // nomes em maiúsculas como no jogo (padrão true)
   gameCase?: boolean;
-  // false = sem o botão CANCELAR (troca obrigatória depois de um desmaio, em que só dá para escolher)
+  // true = o botão CANCELAR do jogo; padrão sem ele, só o fundo listrado no lugar (como na troca obrigatória depois
+  // de um desmaio), porque no Discord não há botão de cancelar
   cancel?: boolean;
 }
 
@@ -181,7 +182,7 @@ function defaultMessage(screen: PartyScreen): string {
   const text = PARTY_TEXT[screen.versionGroup];
   // ShouldUseChooseMonText: mais de um Pokémon de pé
   const alive = screen.party.filter((mon) => mon.hp > 0).length;
-  return alive > 1 || screen.cancel === false ? text.chooseMon : text.chooseMonOrCancel;
+  return alive > 1 || !screen.cancel ? text.chooseMon : text.chooseMonOrCancel;
 }
 
 export async function composePartyScreen(screen: PartyScreen, options: RenderPartyOptions = {}): Promise<RgbaImage> {
@@ -195,7 +196,7 @@ export async function composePartyScreen(screen: PartyScreen, options: RenderPar
   };
   const { set, layout } = ctx;
   const party = screen.party.slice(0, PARTY_SIZE);
-  const withCancel = screen.cancel !== false;
+  const withCancel = screen.cancel === true;
   const cancelSelected = withCancel && (screen.cursor === "cancel" || party.length === 0);
   const cursor = cancelSelected ? -1 : Math.max(0, Math.min(Math.trunc(Number(screen.cursor)) || 0, party.length - 1));
   const gameCase = screen.gameCase ?? true;

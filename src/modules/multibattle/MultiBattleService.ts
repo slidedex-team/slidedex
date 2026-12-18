@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 import type { Container } from "../../core/container.js";
 import { customId } from "../../core/interactions/types.js";
 import type { TeamBattlePlayer, TeamBattleRow } from "../../db/schema.js";
-import { BattleError, TrainerBattle, type BattleRequest, type PositionView, type TrainerBattleView, type TrainerTurnResult } from "../../domain/battle/index.js";
+import { BattleError, TrainerBattle, type BattleRequest, type PositionView, type TrainerBattleOutcome, type TrainerBattleView, type TrainerTurnResult } from "../../domain/battle/index.js";
 import type { BattlerId, FieldEvent } from "../../domain/battle/types.js";
 import { DEFAULT_REGION, REGIONS, type SpriteVersionGroup } from "../../domain/games.js";
 import { battleLines, formatBattleLog, viewSpecies, type TextContext } from "../battle/battleText.js";
@@ -15,10 +15,13 @@ import { renderPartyScreen } from "../party-render/index.js";
 import { battleRenderVersionGroup } from "../battle-render/index.js";
 import type { SceneTextbox } from "../battle-render/index.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
+import { recordLinkBattle } from "./records.js";
 import { renderTeamScene, teamScene } from "./scene.js";
 
 export const LOBBY_IDLE_MS = 10 * 60_000;
 export const TEAM_BATTLE_IDLE_MS = 30 * 60_000;
+/** W.O.: quem já jogou pode cobrar depois de 3 min sem o outro lado escolher. */
+export const TURN_IDLE_MS = 3 * 60_000;
 /** Cable Club (Multi Battle): cada jogador leva 3 Pokémon. */
 export const PICKS = 3;
 
@@ -75,6 +78,18 @@ function button(id: string, label: string, args: (string | number)[], style = Bu
 }
 
 const mention = (userId: string) => "<@" + userId + ">";
+
+/** O relógio do W.O. e quem perdeu por ele ficam no JSON dos jogadores, para sobreviver a um reinício. */
+type LinkPlayer = TeamBattlePlayer & { waitingSince?: number; walkover?: boolean };
+
+/** Desde quando o jogador deve a escolha atual: o começo do turno ou a última coisa que ele fez. */
+function waitingSince(battle: TeamBattleRow, player: TeamBattlePlayer): number {
+  return (player as LinkPlayer).waitingSince ?? battle.updatedAt.getTime();
+}
+
+function stampWaiting(players: TeamBattlePlayer[], now: number, only?: string): LinkPlayer[] {
+  return players.map((player) => (only === undefined || player.userId === only ? { ...player, waitingSince: now } : player));
+}
 
 function teamOf(players: TeamBattlePlayer[], side: "player" | "foe"): TeamBattlePlayer[] {
   return players.filter((player) => player.side === side);
@@ -165,16 +180,51 @@ export function lobbyCard(container: Container, battle: TeamBattleRow, footer?: 
     .addTextDisplayComponents(
       text(
         "-# " + RULES[teamFormat(battle)] + " Sem itens da mochila, sem EXP e sem dinheiro; a equipe entra curada e volta como estava no fim.",
-        footer ? "-# " + footer : teamFormat(battle) === "multi" ? "-# Todos clicam em **Escolher Pokémon**. A sala some em 10 min." : "-# Os dois clicam em **Estou pronto**. A sala some em 10 min.",
+        footer ? "-# " + footer : teamFormat(battle) === "multi" ? "-# Todos clicam em **Escolher Pokémon**. A sala some em 10 min." : "-# " + mention(battle.players[0]!.userId) + " escolhe o formato. Os dois clicam em **Estou pronto**. A sala some em 10 min.",
       ),
-    )
-    .addActionRowComponents(
+    );
+  if (teamFormat(battle) !== "multi") {
+    card.addActionRowComponents(
+      row(
+        new StringSelectMenuBuilder()
+          .setCustomId(customId("mb", battle.id, "format"))
+          .setPlaceholder("Formato da batalha")
+          .addOptions(
+            (["single", "double"] as const).map((format) => ({
+              label: FORMAT_TITLES[format],
+              description: format === "single" ? "1 Pokémon em campo de cada lado" : "2 Pokémon em campo de cada lado",
+              value: format,
+              default: teamFormat(battle) === format,
+            })),
+          ),
+      ),
+    );
+  }
+  card.addActionRowComponents(
       row(
         teamFormat(battle) === "multi" ? button(battle.id, "Escolher Pokémon", ["pick"], ButtonStyle.Primary, "🎯") : button(battle.id, "Estou pronto", ["pick"], ButtonStyle.Success, "✅"),
         button(battle.id, "Sair", ["leave"], ButtonStyle.Danger, "✖️"),
       ),
     );
   return v2(card);
+}
+
+/** Simples ou dupla: só quem desafiou escolhe, antes de começar; quem já estava pronto confirma de novo. */
+export async function setLobbyFormat(container: Container, battle: TeamBattleRow, userId: string, format: LinkFormat): Promise<{ error: string } | { row: TeamBattleRow }> {
+  const current = teamFormat(battle);
+  if (current === "multi" || format === "multi" || battle.status !== "lobby") return { error: "O formato dessa batalha não muda." };
+  if (battle.players[0]?.userId !== userId) return { error: "Só quem fez o desafio escolhe o formato." };
+  if (format === current) return { row: battle };
+  if (format === "double") {
+    for (const player of battle.players) {
+      // CableClub_Text_NeedTwoMonsForDoubleBattle
+      if (eligibleOf(await container.game.party(player.userId)).length < 2) return { error: mention(player.userId) + " precisa de pelo menos 2 Pokémon para a Batalha Dupla." };
+    }
+  }
+  const players = battle.players.map((player) => ({ ...player, format, picks: [], species: [] }));
+  const updated: TeamBattleRow = { ...battle, players, updatedAt: new Date() };
+  await container.teamBattles.save(updated);
+  return { row: updated };
 }
 
 const RULES: Record<LinkFormat, string> = {
@@ -223,6 +273,7 @@ export async function pickMenu(container: Container, battle: TeamBattleRow, user
 export async function setPicks(container: Container, battle: TeamBattleRow, userId: string, ids: number[]): Promise<{ error: string } | { row: TeamBattleRow }> {
   const party = await container.game.party(userId);
   const eligible = eligibleOf(party);
+  if (teamFormat(battle) === "double" && eligible.length < 2) return { error: "Você precisa de pelo menos 2 Pokémon para a Batalha Dupla." };
   // simples e dupla: a equipe inteira, na ordem dela
   const chosen = pickCount(battle) >= eligible.length ? eligible.slice(0, pickCount(battle)) : eligible.filter((owned) => ids.includes(owned.id));
   if (chosen.length !== Math.min(pickCount(battle), eligible.length)) return { error: "Escolha de novo: algum desses Pokémon não pode mais lutar." };
@@ -260,11 +311,16 @@ export function textContext(battle: TeamBattleRow, view: TrainerBattleView): Tex
   return { playerName: "", foeName: "", partyNames: [], field: { names, trainers, trainerNames }, species: viewSpecies(view) };
 }
 
+/** Os Pokémon do jogador na batalha, na ordem do motor (o índice é o partyIndex da visão, sem ovos). */
+export async function battleParty(container: Container, battle: TeamBattleRow, userId: string) {
+  const player = battle.players.find((entry) => entry.userId === userId);
+  return eligibleOf(await container.game.party(userId)).filter((owned) => !!player?.picks.includes(owned.id));
+}
+
 export async function startTeamBattle(container: Container, battle: TeamBattleRow): Promise<{ error: string } | { row: TeamBattleRow; battle: TrainerBattle; turn: TeamTurn }> {
   const inputs = [];
   for (const player of battle.players) {
-    const party = await container.game.party(player.userId);
-    const picked = eligibleOf(party).filter((owned) => player.picks.includes(owned.id));
+    const picked = await battleParty(container, battle, player.userId);
     if (!picked.length) return { error: mention(player.userId) + " não tem mais os Pokémon escolhidos." };
     inputs.push({ id: player.userId, name: player.name, side: player.side, party: picked.map((owned) => healed(container.gameData, structuredClone(owned.data))) });
   }
@@ -277,7 +333,8 @@ export async function startTeamBattle(container: Container, battle: TeamBattleRo
     environment: "building",
   });
   const log = battleLines(container, result.events, textContext(battle, result.view));
-  const updated: TeamBattleRow = { ...battle, status: "active", state: engine.serialize(), log, updatedAt: new Date() };
+  const now = Date.now();
+  const updated: TeamBattleRow = { ...battle, status: "active", players: stampWaiting(battle.players, now), state: engine.serialize(), log, updatedAt: new Date(now) };
   await container.teamBattles.save(updated);
   return { row: updated, battle: engine, turn: { before: updated.state!, events: result.events } };
 }
@@ -340,7 +397,8 @@ function outcomeText(battle: TeamBattleRow, view: TrainerBattleView): string | n
   const outcome = view.outcome;
   if (!outcome) return null;
   if (outcome.type === "draw") return "🤝 A batalha terminou empatada!";
-  return "🏆 " + teamNames(battle.players, outcome.winner) + (teamOf(battle.players, outcome.winner).length > 1 ? " venceram" : " venceu") + " a batalha!";
+  const walkover = teamOf(battle.players, outcome.winner === "player" ? "foe" : "player").some((player) => (player as LinkPlayer).walkover);
+  return "🏆 " + teamNames(battle.players, outcome.winner) + (teamOf(battle.players, outcome.winner).length > 1 ? " venceram" : " venceu") + (walkover ? " por W.O.!" : " a batalha!");
 }
 
 function waitingFor(view: TrainerBattleView): string[] {
@@ -423,7 +481,7 @@ export async function teamBattleCard(container: Container, battle: TeamBattleRow
       footer ? "-# " + footer : null,
     ),
   );
-  if (!finished) card.addActionRowComponents(row(button(battle.id, "Escolher ação", ["act"], ButtonStyle.Primary, "🎮")));
+  if (!finished) card.addActionRowComponents(row(button(battle.id, "Escolher ação", ["act"], ButtonStyle.Primary, "🎮"), button(battle.id, "Cobrar W.O.", ["wo"], ButtonStyle.Secondary, "⏱️")));
   return v2(card, files);
 }
 
@@ -432,15 +490,15 @@ function ownPosition(view: TrainerBattleView, userId: string): BattlerId | undef
 }
 
 /** Tela de Pokémon (party menu) do jogador com o cursor em quem pode entrar. */
-async function partyScreenPng(container: Container, battle: TeamBattleRow, userId: string, own: TrainerBattleView["trainers"][number], first: number | undefined, cancel: boolean): Promise<Buffer> {
-  const real = await container.game.party(userId);
+async function partyScreenPng(container: Container, battle: TeamBattleRow, userId: string, own: TrainerBattleView["trainers"][number], first: number | undefined): Promise<Buffer> {
+  const real = await battleParty(container, battle, userId);
   const mons = own.party.map((member) => {
     const owned = real[member.partyIndex];
     const base = owned && owned.data.species === member.species ? partyScreenMon(container, owned.data) : { species: member.species ?? 0, name: member.name ?? "?", level: member.level ?? 1, gender: "genderless" as const, hp: 0, maxHp: 1, status: null };
     return { ...base, name: member.name ?? base.name, hp: member.hp ?? base.hp, maxHp: member.maxHp ?? base.maxHp, status: member.status };
   });
   const cursor = Math.max(0, own.party.findIndex((member) => member.partyIndex === first));
-  return renderPartyScreen({ versionGroup: battleRenderVersionGroup(battle.versionGroup as SpriteVersionGroup), party: mons, cursor, cancel }, { scale: 3 });
+  return renderPartyScreen({ versionGroup: battleRenderVersionGroup(battle.versionGroup as SpriteVersionGroup), party: mons, cursor }, { scale: 3 });
 }
 
 /** Controle (efêmero) de um jogador: Lutar / Mochila / Pokémon / Fugir, golpes, alvos e trocas. */
@@ -463,7 +521,7 @@ export async function controllerCard(container: Container, battle: TeamBattleRow
   // escolher quem entra: a tela de Pokémon do jogo no lugar da cena
   const choosing = !!own?.party.length && (request?.kind === "switch" || (request?.kind === "action" && menu.kind === "party" && request.canSwitch));
   const png = await (choosing
-    ? partyScreenPng(container, battle, userId, own!, request && "switchTo" in request ? request.switchTo[0] : undefined, request?.kind !== "switch")
+    ? partyScreenPng(container, battle, userId, own!, request && "switchTo" in request ? request.switchTo[0] : undefined)
     : renderTeamScene(container, battle, view, { perspectiveSide: own?.side ?? "player", active: acting, textbox })
   ).catch((error: unknown) => {
     container.logger?.warn("Falha ao desenhar a batalha multi", error);
@@ -604,15 +662,65 @@ export async function teamAction(container: Container, battle: TeamBattleRow, us
   if (!accepted) return { row: battle, battle: restoreTeamBattle(container, battle), changed: false, finished: false, notice: lines.join("\n") || "Essa ação não vale agora." };
   const progressed = moved || result.events.length > 0;
   const log = progressed ? (before.awaiting === "switch" ? [...battle.log, ...lines] : lines) : battle.log;
-  const updated: TeamBattleRow = { ...battle, state: engine.serialize(), log, updatedAt: new Date() };
+  const now = Date.now();
+  // o turno andou: o relógio de todos recomeça; senão só o de quem jogou (a escolha de um não zera o do outro)
+  const players = stampWaiting(battle.players, now, moved ? undefined : userId);
+  const updated: TeamBattleRow = { ...battle, players, state: engine.serialize(), log, updatedAt: new Date(now) };
   const finished = after.awaiting === "finished";
-  if (finished) await container.teamBattles.delete(battle.id);
-  if (finished && after.outcome) {
-    const draw = after.outcome.type === "draw";
-    const winner = after.outcome.type === "draw" ? "player" : after.outcome.winner;
-    const ids = (side: "player" | "foe") => teamOf(battle.players, side).map((player) => player.userId);
-    container.activity?.({ kind: "link-battle", format: FORMAT_TITLES[teamFormat(battle)], winners: ids(winner), losers: ids(winner === "player" ? "foe" : "player"), draw });
-  }
+  if (finished) await finishLinkBattle(container, updated, after.outcome);
   else await container.teamBattles.save(updated);
   return { row: updated, battle: engine, changed: true, finished, ...(progressed && battle.state ? { turn: { before: battle.state, events: result.events } } : {}) };
+}
+
+export type LinkBattleResult = Parameters<typeof recordLinkBattle>[1];
+
+/** Gancho do fim da batalha (placar); os testes trocam por um espião. */
+export const linkBattleHooks = { record: recordLinkBattle };
+
+/** Fim da batalha: apaga a sala e registra o resultado. No empate, winners = Time 1 e losers = Time 2 (com draw). */
+async function finishLinkBattle(container: Container, battle: TeamBattleRow, outcome: TrainerBattleOutcome | null): Promise<void> {
+  await container.teamBattles.delete(battle.id);
+  if (!outcome) return;
+  const winner = outcome.type === "draw" ? "player" : outcome.winner;
+  const ids = (side: "player" | "foe") => teamOf(battle.players, side).map((player) => player.userId);
+  const result: LinkBattleResult = { winners: ids(winner), losers: ids(winner === "player" ? "foe" : "player"), draw: outcome.type === "draw", format: teamFormat(battle) };
+  container.activity?.({ kind: "link-battle", format: FORMAT_TITLES[result.format], winners: result.winners, losers: result.losers, draw: result.draw });
+  try {
+    await linkBattleHooks.record(container, result);
+  } catch (error) {
+    container.logger?.warn("Falha ao registrar a batalha link", error);
+  }
+}
+
+function duration(ms: number): string {
+  const seconds = Math.ceil(ms / 1000);
+  const minutes = Math.floor(seconds / 60);
+  if (!minutes) return seconds + " s";
+  return minutes + " min" + (seconds % 60 ? " " + (seconds % 60) + " s" : "");
+}
+
+/**
+ * W.O.: quem já escolheu (ou espera o outro mandar alguém depois de um desmaio) cobra do lado parado há mais de
+ * TURN_IDLE_MS; o parado desiste. O relógio de cada um fica salvo nos jogadores (waitingSince).
+ */
+export async function claimWalkover(container: Container, battle: TeamBattleRow, userId: string, now = Date.now()): Promise<TeamActionResult> {
+  const engine = restoreTeamBattle(container, battle);
+  const unchanged = (notice: string): TeamActionResult => ({ row: battle, battle: engine, changed: false, finished: false, notice });
+  const me = battle.players.find((player) => player.userId === userId);
+  if (!me) return unchanged("Você não está nessa batalha.");
+  if (engine.view().awaiting === "finished") return unchanged("A batalha já acabou.");
+  if (engine.requests(userId).length) return unchanged("Faça a sua escolha primeiro. Só quem já jogou pode cobrar W.O.");
+  const pending = new Set(engine.requests().map((request) => request.trainer));
+  const idle = battle.players
+    .filter((player) => player.side !== me.side && pending.has(player.userId))
+    .sort((a, b) => waitingSince(battle, a) - waitingSince(battle, b))[0];
+  if (!idle) return unchanged("O outro time já escolheu. É só esperar o turno.");
+  const left = TURN_IDLE_MS - (now - waitingSince(battle, idle));
+  if (left > 0) return unchanged("⏱️ " + mention(idle.userId) + " ainda tem " + duration(left) + " para escolher. Depois disso, você pode cobrar o W.O.");
+  const result = engine.forfeit(idle.userId);
+  const players = battle.players.map((player): LinkPlayer => (player.userId === idle.userId ? { ...player, walkover: true } : player));
+  const log = [...battle.log, "**" + idle.name + "** não jogou a tempo e perdeu por W.O.!"];
+  const updated: TeamBattleRow = { ...battle, players, state: engine.serialize(), log, updatedAt: new Date(now) };
+  await finishLinkBattle(container, updated, result.view.outcome);
+  return { row: updated, battle: engine, changed: true, finished: true };
 }

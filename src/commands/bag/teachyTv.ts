@@ -2,7 +2,7 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, Message
 import type { Container } from "../../core/container.js";
 import { customId, defineButton } from "../../core/interactions/types.js";
 import { loadWorld } from "../../modules/campaign/world.js";
-import { TEACHY_TV_CANCEL, teachyTvPrograms, type TeachyTvProgram } from "../../modules/items/teachyTv.js";
+import { teachyTvPrograms, type TeachyTvProgram } from "../../modules/items/teachyTv.js";
 import { programFrame, programLength } from "../../modules/items/teachyTvShow.js";
 import { renderTvScreen } from "../../modules/teachy-tv-render/index.js";
 import { bagCard } from "../../modules/trainers/presentBag.js";
@@ -26,10 +26,10 @@ function row(...buttons: ButtonBuilder[]): ActionRowBuilder<MessageActionRowComp
   return new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(...buttons);
 }
 
-/** A lista de programas na tela da TV (o chiado escurecido atrás), com o cursor na opção escolhida. */
+/** A lista de programas na tela da TV (o chiado escurecido atrás), com o cursor na opção escolhida; sem o CANCELAR do jogo (desliga-se no botão Desligar). */
 export async function teachyTvCard(container: Container, userId: string, cursor = 0): Promise<V2Payload> {
   const programs = teachyTvPrograms(await hasTmCase(container, userId));
-  const items = [...programs.map((entry) => entry.label), TEACHY_TV_CANCEL];
+  const items = programs.map((entry) => entry.label);
   const at = Math.max(0, Math.min(items.length - 1, Math.trunc(cursor) || 0));
   const tv = container.emojis.item(TEACHY_TV, "📺");
   const image = attachment(await renderTvScreen(loadWorld(), { mode: "menu", items, cursor: at, noiseSeed: at + 1 }), "teachy-tv.png");

@@ -14,6 +14,7 @@ import { customId, defineButton, type ComponentInteraction } from "../../core/in
 import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
 import { canOffer, receiveTraded, type TradeCheck } from "../../domain/trade/trade.js";
 import { inBattle } from "../../modules/battle/BattleService.js";
+import { activeTeamBattle } from "../../modules/multibattle/MultiBattleService.js";
 import { nationalDexEnabled } from "../../modules/pokedex/dex.js";
 import { pokemonName, spriteFor } from "../../modules/pokemon/presentPokemon.js";
 import { monMention } from "../../modules/pokemon/monEmoji.js";
@@ -203,6 +204,7 @@ function closedCard(message: string, color: number = COLORS.neutral): V2Payload 
 async function blocker(container: Container, session: TradeSession): Promise<string | undefined> {
   for (const side of session.sides) {
     if (await inBattle(container, side.userId)) return "**" + side.name + "** está numa batalha agora.";
+    if (container.teamBattles && (await activeTeamBattle(container, side.userId))) return "**" + side.name + "** está numa sala ou batalha do Colosseum agora.";
     if (await container.campaigns?.isTraveling(side.userId)) return "**" + side.name + "** está viajando agora.";
     const party = await partyOf(container, side.userId);
     if (party.length < 2) return "**" + side.name + "**: " + CHECK_TEXT["party-too-small"];

@@ -97,7 +97,7 @@ test("Gênero com as cores dinâmicas; Nidoran sem apelido não mostra símbolo"
 test("CANCEL selecionado troca a paleta do botão; a mensagem some com message: null", async () => {
   const assets = await assetsPromise;
   const set = assets.set("firered-leafgreen");
-  const base: PartyScreen = { versionGroup: "firered-leafgreen", party: [mon(), mon()], cursor: 0 };
+  const base: PartyScreen = { versionGroup: "firered-leafgreen", party: [mon(), mon()], cursor: 0, cancel: true };
   const normal = await composePartyScreen(base, { assets });
   const cancel = await composePartyScreen({ ...base, cursor: "cancel" }, { assets });
   const { x, y, file } = set.cancelSelected;
@@ -118,7 +118,7 @@ test("Troca obrigatória (cancel: false): sem o botão CANCELAR, só o fundo lis
   for (const versionGroup of ["firered-leafgreen", "emerald"] as const) {
     const set = assets.set(versionGroup);
     const base: PartyScreen = { versionGroup, party: [mon(), mon()], cursor: 0, message: null };
-    const normal = await composePartyScreen(base, { assets });
+    const normal = await composePartyScreen({ ...base, cancel: true }, { assets });
     const forced = await composePartyScreen({ ...base, cancel: false, cursor: "cancel" }, { assets });
     const { x, y } = set.cancelSelected;
     const width = forced.width - x;
@@ -130,6 +130,23 @@ test("Troca obrigatória (cancel: false): sem o botão CANCELAR, só o fundo lis
     // cursor "cancel" sem o botão fica no primeiro slot
     const slot0 = PARTY_LAYOUT[versionGroup].slots[0]!;
     assert.ok(countColor(forced, set.slotPalettes.selected[4]!, slot0.x, slot0.y, slot0.width, slot0.height) > 0);
+  }
+});
+
+test("Padrão sem o botão CANCELAR (1 e 6 Pokémon): fundo listrado como na troca obrigatória e nunca \"ou CANCELAR\"", async () => {
+  const assets = await assetsPromise;
+  for (const versionGroup of ["firered-leafgreen", "emerald"] as const) {
+    for (const party of [[mon()], Array.from({ length: 6 }, () => mon())]) {
+      const base: PartyScreen = { versionGroup, party, cursor: party.length - 1 };
+      const plain = await composePartyScreen(base, { assets });
+      const forced = await composePartyScreen({ ...base, cancel: false }, { assets });
+      const withButton = await composePartyScreen({ ...base, cancel: true }, { assets });
+      const chooseMon = await composePartyScreen({ ...base, cancel: false, message: "Escolha um POKéMON." }, { assets });
+      const label = `${versionGroup} com ${party.length}`;
+      assert.ok(sameRegion(plain, forced, 0, 0, plain.width, plain.height), label);
+      assert.ok(sameRegion(plain, chooseMon, 0, 0, plain.width, plain.height), label + ": mensagem padrão sem CANCELAR");
+      assert.ok(!sameRegion(plain, withButton, 0, 0, plain.width, plain.height), label + ": cancel: true desenha o botão");
+    }
   }
 });
 

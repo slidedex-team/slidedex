@@ -21,9 +21,10 @@ import {
   scheduleStillSwap,
   type BattleMenu,
 } from "../../modules/battle/BattleService.js";
+import { activeTeamBattle } from "../../modules/multibattle/MultiBattleService.js";
 import { isPocket } from "../../modules/trainers/presentBag.js";
 import { hpOf } from "../../modules/trainers/presentParty.js";
-import { errorNotice, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
+import { errorNotice, notice, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
 
 
 async function ownerOnly(interaction: ComponentInteraction, userId: string | undefined): Promise<boolean> {
@@ -238,7 +239,13 @@ export default defineCommand({
       await expireIfIdle(container, userId);
       const row = await container.battles.get(userId);
       if (!row) {
-        await message.reply(errorNotice("Você não está em nenhuma batalha. Pokémon selvagens aparecem no mato enquanto você anda pelo jogo (`" + prefix + "jogar`)."));
+        const team = await activeTeamBattle(container, userId);
+        if (team) {
+          const where = team.messageId && team.guildId ? "https://discord.com/channels/" + team.guildId + "/" + team.channelId + "/" + team.messageId : "<#" + team.channelId + ">";
+          await message.reply(notice((team.status === "lobby" ? "⚔️ A sua sala do Colosseum está aqui: " : "⚔️ A sua batalha do Colosseum está aqui: ") + where));
+          return;
+        }
+        await message.reply(errorNotice("Você não está em nenhuma batalha. Pokémon selvagens aparecem no mato enquanto você anda pelo jogo (`" + prefix + "jogar`), e dá para desafiar outro treinador com `" + prefix + "desafiar @treinador`."));
         return;
       }
       const { view, npc } = currentBattleView(container, row);

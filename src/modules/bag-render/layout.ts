@@ -96,9 +96,11 @@ export interface ListView {
   scroll: number;
 }
 
-// Linhas = itens + CANCEL/CLOSE BAG; mostra até maxShowed e mantém o cursor dentro da janela visível.
-export function bagListView(items: number, cursor: number, scroll: number, maxShowed: number): ListView {
-  const rows = items + 1;
+// Linhas = itens (+ CANCEL/CLOSE BAG só com cancel); mostra até maxShowed e mantém o cursor dentro da janela visível.
+// Lista vazia sem CANCEL: nenhuma linha, cursor e rolagem em 0.
+export function bagListView(items: number, cursor: number, scroll: number, maxShowed: number, cancel = false): ListView {
+  const rows = items + (cancel ? 1 : 0);
+  if (rows === 0) return { rows, shown: 0, cursor: 0, scroll: 0 };
   const shown = Math.min(maxShowed, rows);
   const clampedCursor = Math.min(Math.max(0, Math.trunc(cursor)), rows - 1);
   let clampedScroll = Math.min(Math.max(0, Math.trunc(scroll)), rows - shown);

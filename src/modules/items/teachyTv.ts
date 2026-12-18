@@ -208,9 +208,6 @@ export const TEACHY_TV_PROGRAMS: readonly TeachyTvProgram[] = [
 /** O "OLÁ, TREINADORES!" do começo de todo programa. */
 export const TEACHY_TV_HELLO: readonly string[] = HELLO;
 
-/** gTeachyTvString_Cancel: a última opção da lista desliga a TV. */
-export const TEACHY_TV_CANCEL = "CANCELAR";
-
 /** Sem o TM Case, a lista do jogo não tem os programas de TMs e de registrar itens. */
 export function teachyTvPrograms(hasTmCase: boolean): TeachyTvProgram[] {
   return TEACHY_TV_PROGRAMS.filter((entry) => hasTmCase || (entry.id !== "tms" && entry.id !== "register"));

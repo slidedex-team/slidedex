@@ -89,6 +89,8 @@ export interface ScriptHost {
   activity?(event: { kind: "badge"; badge: number } | { kind: "hall-of-fame"; species: number[]; count: number }): void;
   /** gSaveBlock2Ptr->playTimeHours: horas de jogo (o Trainer Fan Club perde fãs com o tempo). */
   playHours?(): Promise<number>;
+  /** GAME_STAT_LINK_BATTLE_WINS: vitórias em batalhas link contra outros jogadores (o placar do treinador). */
+  linkBattleWins?(): Promise<number>;
   /** DaisyMassageServices: AdjustFriendship(FRIENDSHIP_EVENT_MASSAGE). */
   massage?(pokemonId: number): Promise<void>;
   /** Nome do golpe (MOVE_CUT -> "Cut"). */
@@ -2074,13 +2076,14 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       return "next";
     }
     case "StickerManGetBragFlags": {
-      // GAME_STAT_ENTERED_HOF, GAME_STAT_HATCHED_EGGS e GAME_STAT_LINK_BATTLE_WINS (sem batalhas link aqui)
+      // GAME_STAT_ENTERED_HOF, GAME_STAT_HATCHED_EGGS e GAME_STAT_LINK_BATTLE_WINS (o placar do Colosseum)
       const hof = enteredHallOfFame(state);
       const eggs = Math.min(0xffff, Number(state.vars.SLIDEDEX_STAT_HATCHED_EGGS ?? 0));
+      const linkWins = Math.min(0xffff, Math.max(0, Math.floor((await host.linkBattleWins?.()) ?? 0)));
       state.vars.VAR_0x8004 = hof;
       state.vars.VAR_0x8005 = eggs;
-      state.vars.VAR_0x8006 = 0;
-      result((hof ? 1 : 0) | (eggs ? 2 : 0));
+      state.vars.VAR_0x8006 = linkWins;
+      result((hof ? 1 : 0) | (eggs ? 2 : 0) | (linkWins ? 4 : 0));
       return "next";
     }
     case "UpdateLoreleiDollCollection": {

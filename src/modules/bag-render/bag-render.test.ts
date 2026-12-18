@@ -30,10 +30,18 @@ function sameRegion(a: RgbaImage, b: RgbaImage, x: number, y: number, width: num
 }
 
 test("bagListView inclui a linha CANCEL e mantém o cursor visível", () => {
-  assert.deepEqual(bagListView(3, 0, 0, 6), { rows: 4, shown: 4, cursor: 0, scroll: 0 });
-  assert.deepEqual(bagListView(10, 10, 0, 6), { rows: 11, shown: 6, cursor: 10, scroll: 5 });
-  assert.deepEqual(bagListView(10, 2, 9, 6), { rows: 11, shown: 6, cursor: 2, scroll: 2 });
-  assert.deepEqual(bagListView(10, 99, -4, 8), { rows: 11, shown: 8, cursor: 10, scroll: 3 });
+  assert.deepEqual(bagListView(3, 0, 0, 6, true), { rows: 4, shown: 4, cursor: 0, scroll: 0 });
+  assert.deepEqual(bagListView(10, 10, 0, 6, true), { rows: 11, shown: 6, cursor: 10, scroll: 5 });
+  assert.deepEqual(bagListView(10, 2, 9, 6, true), { rows: 11, shown: 6, cursor: 2, scroll: 2 });
+  assert.deepEqual(bagListView(10, 99, -4, 8, true), { rows: 11, shown: 8, cursor: 10, scroll: 3 });
+});
+
+test("bagListView sem CANCEL (padrão): o cursor do fim cai no último item e a lista vazia não rola", () => {
+  assert.deepEqual(bagListView(3, 0, 0, 6), { rows: 3, shown: 3, cursor: 0, scroll: 0 });
+  assert.deepEqual(bagListView(10, 10, 0, 6), { rows: 10, shown: 6, cursor: 9, scroll: 4 });
+  assert.deepEqual(bagListView(10, 99, -4, 8), { rows: 10, shown: 8, cursor: 9, scroll: 2 });
+  assert.deepEqual(bagListView(0, 0, 0, 6), { rows: 0, shown: 0, cursor: 0, scroll: 0 });
+  assert.deepEqual(bagListView(0, 3, 5, 6), { rows: 0, shown: 0, cursor: 0, scroll: 0 });
 });
 
 test("{NO} e {CLEAR n} do Emerald viram o glifo 0x108 e um avanço relativo", async () => {
@@ -58,7 +66,7 @@ test("Mochila FRLG: 240x160, cursor na lista e setas de rolagem só quando há m
   // 2 linhas (POTION + CANCEL) cabem: sem setas em (160, 8) e (160, 104)
   assert.ok(sameRegion(image, background, 152, 0, 16, 16));
   const many = Array.from({ length: 8 }, (_, i) => ({ ...potion, quantity: i + 1 }));
-  const scrolled = await composeBagScreen({ ...base, items: many, cursor: 4, scroll: 2 }, { assets });
+  const scrolled = await composeBagScreen({ ...base, items: many, cursor: 4, scroll: 2, cancel: true }, { assets });
   assert.ok(!sameRegion(scrolled, background, 152, 0, 16, 16));
   assert.ok(!sameRegion(scrolled, background, 152, 96, 16, 16));
 });
@@ -120,8 +128,8 @@ test("TM Case FRLG: 240x160, ícone HM, quantidade só nos TMs e disco colorido 
   assert.ok(countColor(fire, tmCase.listPalette[2]!, qx, list.y + list.upTextY + list.rowHeight, 26, 13) > 0);
   // disco acima do estojo: muda com o tipo do golpe e some no FECHAR
   const water = await composeBagScreen({ ...base, items: [cut, surfTm] }, { assets });
-  const close = await composeBagScreen({ ...base, cursor: 2 }, { assets });
-  const empty = await composeBagScreen({ ...base, items: [], cursor: 0 }, { assets });
+  const close = await composeBagScreen({ ...base, cursor: 2, cancel: true }, { assets });
+  const empty = await composeBagScreen({ ...base, items: [], cursor: 0, cancel: true }, { assets });
   const disc = discPosition({ tm: 35 });
   assert.ok(!sameRegion(fire, water, disc.x - 16, disc.y - 16, 32, 12));
   assert.ok(!sameRegion(fire, close, disc.x - 16, disc.y - 16, 32, 12));
@@ -153,7 +161,7 @@ test("Berry Pouch FRLG: sprite da bolsa, ícone da berry/retorno e estado vazio"
   const { list, pouch: sprite, itemIcon } = BERRY_POUCH_LAYOUT;
   const oran = { name: "oran-berry", displayName: "Oran Berry", quantity: 12 };
   const full = await composeBagScreen({ versionGroup: "firered-leafgreen", gender: "female", pocket: "berries", items: [oran], cursor: 0, scroll: 0 }, { assets });
-  const empty = await composeBagScreen({ versionGroup: "firered-leafgreen", gender: "female", pocket: "berries", items: [], cursor: 0, scroll: 0 }, { assets });
+  const empty = await composeBagScreen({ versionGroup: "firered-leafgreen", gender: "female", pocket: "berries", items: [], cursor: 0, scroll: 0, cancel: true }, { assets });
   const background = await assets.battle.image(pouch.background.female);
   assert.equal(empty.width, 240);
   assert.ok(!sameRegion(empty, background, sprite.x - 32, sprite.y - 32, 64, 64));
@@ -172,4 +180,36 @@ test("Berry Pouch FRLG: sprite da bolsa, ícone da berry/retorno e estado vazio"
   assert.ok(countColor(full, pouch.windowPalette[2]!, list.x + 110, list.y + list.upTextY, 30, 13) > 0);
   assert.equal(countColor(empty, pouch.windowPalette[2]!, list.x + 110, list.y + list.upTextY, 30, 13), 0);
   assert.equal(BERRY_POUCH_LAYOUT.maxShowed, 7);
+});
+
+test("Padrão sem CANCELAR/FECHAR: cursor do fim no último item; lista vazia sem cursor, descrição nem ícone de voltar", async () => {
+  const assets = await assetsPromise;
+  const set = assets.set("firered-leafgreen");
+  const same = (a: RgbaImage, b: RgbaImage) => sameRegion(a, b, 0, 0, a.width, a.height);
+  const screens: BagScreen[] = [
+    { versionGroup: "firered-leafgreen", gender: "male", pocket: "items", items: [potion, { ...potion, name: "antidote", displayName: "Antidote" }], cursor: 2, scroll: 0 },
+    { versionGroup: "emerald", gender: "female", pocket: "items", items: [potion, { ...potion, name: "antidote", displayName: "Antidote" }], cursor: 2, scroll: 0 },
+    { versionGroup: "firered-leafgreen", gender: "male", pocket: "tm-hm", items: [cut, flamethrower], cursor: 2, scroll: 0 },
+    { versionGroup: "firered-leafgreen", gender: "male", pocket: "berries", items: [{ name: "oran-berry", displayName: "Oran Berry", quantity: 1 }, { name: "pecha-berry", displayName: "Pecha Berry", quantity: 2 }], cursor: 2, scroll: 0 },
+  ];
+  for (const screen of screens) {
+    const end = await composeBagScreen(screen, { assets });
+    const last = await composeBagScreen({ ...screen, cursor: 1 }, { assets });
+    const cancel = await composeBagScreen({ ...screen, cancel: true }, { assets });
+    assert.ok(same(end, last), `${screen.versionGroup} ${screen.pocket}: o cursor além da lista fica no último item`);
+    assert.ok(!same(end, cancel), `${screen.versionGroup} ${screen.pocket}: com cancel: true a linha CANCELAR volta`);
+  }
+  // Mochila FRLG vazia: a janela da lista e a descrição ficam só com o fundo (sem CANCELAR nem FECHAR MOCHILA)
+  const { list, description } = BAG_LAYOUT["firered-leafgreen"];
+  const background = await assets.battle.image(set.background.male);
+  const empty = await composeBagScreen({ ...screens[0]!, items: [], cursor: 0 }, { assets });
+  assert.ok(sameRegion(empty, background, list.x, list.y, list.width, list.height));
+  assert.ok(sameRegion(empty, background, description.x, description.y, description.width, description.height));
+  // Berry Pouch vazia: lista só com o fundo e sem o ícone de voltar
+  const pouch = set.cases!.berryPouch;
+  const pouchBackground = await assets.battle.image(pouch.background.male);
+  const emptyPouch = await composeBagScreen({ ...screens[3]!, items: [], cursor: 0 }, { assets });
+  const { list: pouchList, itemIcon } = BERRY_POUCH_LAYOUT;
+  assert.ok(sameRegion(emptyPouch, pouchBackground, pouchList.x, pouchList.y, pouchList.width, pouchList.height));
+  assert.ok(sameRegion(emptyPouch, pouchBackground, itemIcon.x - 16, itemIcon.y - 16, 32, 160 - (itemIcon.y - 16)));
 });

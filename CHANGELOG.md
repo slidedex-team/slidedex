@@ -83,6 +83,18 @@ Da tarde de 16/12 até a tarde de 17/12 (a partir do commit ec6af169).
     - O Red sem boné tem o cabelo castanho do jogo, e os cabelos do Youngster, do Camper e do Policial ganham luz e sombra.
     - O Super Nerd de costas não tem mais a faixa preta na nuca, e os chapéus não trazem cabelo do dono.
 
+### ⚔️ Batalha entre jogadores
+- `.desafiar @treinador` (ou `.pvp`, `.duelo`) abre direto a sala do Colosseum para uma batalha entre dois jogadores, sem ir ao Centro Pokémon. Com `dupla` no fim, a batalha é Dupla. O cartão de treinador de outra pessoa ganhou o botão **Desafiar**, e o `.batalha` leva até a sala ou batalha do Colosseum em andamento.
+- Na sala, quem desafiou escolhe entre Batalha Simples e Dupla num menu. Ao trocar, os dois confirmam de novo.
+- Na batalha, quem já escolheu a ação pode clicar em **Cobrar W.O.** quando o outro passa 3 minutos sem jogar e vence por W.O. Antes disso, o bot mostra quanto tempo falta.
+- Vitórias e derrotas das batalhas link ficam guardadas. Aparecem no verso do cartão de treinador (BATALHAS LINK), numa categoria nova do ranking e no adesivo de vitórias do Sticker Man.
+- A foto de frente do adversário aparece com o visual dele (chapéu, cabelo e cores). Antes, com o visual personalizado, a abertura da batalha falhava.
+- Na tela de Pokémon da batalha link, um ovo no meio da equipe não troca mais o desenho dos Pokémon.
+- Quem está numa sala ou batalha do Colosseum não consegue abrir uma troca ao mesmo tempo, e quem está numa troca ou batalha não consegue desafiar.
+
+### 🖼️ Telas
+- O CANCELAR saiu das imagens, porque nenhuma tela tem botão para ele: tela de Pokémon (o botão e o "Escolha POKéMON ou CANCELAR"), Mochila, TM CASE, BERRY POUCH, loja, PC de itens (a linha da lista e a opção da janela RETIRAR/DAR), PC de caixas, Fame Checker, Teachy TV e o "FECHAR POKéDEX" do menu da Pokédex. A lista termina no último item, e uma lista vazia fica só com a janela.
+
 ### 🧭 Viagem
 - **Viajar a pé** até lugares já visitados, em segundo plano, com paradas, menção no canal, Repel e Cancelar.
 - **Viagem pelo site:** clicar em qualquer ponto do mapa (ou usar o botão direito) abre o menu com **Viajar até aqui**. Antes de partir aparecem a prévia do caminho, o tempo, os passos e o que tem no caminho, e o site explica quando não dá para chegar (o golpe de campo que falta ou um caminho fechado pela história).

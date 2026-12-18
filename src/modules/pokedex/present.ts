@@ -72,8 +72,6 @@ export function dexMenu(flags: DexFlags): MenuEntry[] {
     order("type"),
     order("lightest"),
     order("smallest"),
-    { label: "OUTROS", header: true },
-    { label: "FECHAR POKéDEX", icon: "cancel", action: { kind: "close" } },
   ];
 }
 

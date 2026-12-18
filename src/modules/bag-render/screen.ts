@@ -32,7 +32,7 @@ export interface BagScreen {
   gender: BagGender;
   pocket: BagPocket;
   items: BagScreenItem[];
-  // índice na lista; items.length = linha CANCEL (FRLG) / CLOSE BAG (Emerald)
+  // índice na lista; com cancel, items.length = linha CANCEL (FRLG) / CLOSE BAG (Emerald)
   cursor: number;
   // primeira linha visível
   scroll: number;
@@ -46,6 +46,9 @@ export interface BagScreen {
   // FRLG, mochila aberta pelo PC (ITEMMENULOCATION_ITEMPC): fundo gBagBg_ItemPC_Tilemap, a caixinha "GUARDAR ITEM"
   // no lugar do nome do bolso e sem as setas de trocar de bolso
   deposit?: { label: string; background: Record<BagGender, string> };
+  // true = a linha CANCEL/CLOSE BAG do jogo no fim da lista (FECHAR no TM Case e na Berry Pouch); padrão sem ela,
+  // porque no Discord não há botão de cancelar
+  cancel?: boolean;
 }
 
 export interface RenderBagOptions {
@@ -209,7 +212,7 @@ export async function composeBagScreen(screen: BagScreen, options: RenderBagOpti
   print(target, ctx, layout.pocketName, nameFont, pocketName, nameX, layout.pocketName.textY, layout.pocketName.colors);
 
   // Lista (ListMenuPrintEntries + ListMenuDrawCursor).
-  const view = bagListView(screen.items.length, screen.cursor, screen.scroll, layout.maxShowed);
+  const view = bagListView(screen.items.length, screen.cursor, screen.scroll, layout.maxShowed, screen.cancel);
   const text = BAG_TEXT[screen.versionGroup];
   for (let row = 0; row < view.shown; row++) {
     const index = view.scroll + row;
@@ -225,11 +228,11 @@ export async function composeBagScreen(screen: BagScreen, options: RenderBagOpti
   }
   const selectedItem = screen.selected ?? screen.money !== undefined;
   const cursorY = (view.cursor - view.scroll) * layout.list.rowHeight + layout.list.upTextY;
-  print(target, ctx, layout.list, layout.list.font, "▶", layout.list.cursorX, cursorY, selectedItem ? layout.selectedCursor : layout.list.colors);
+  if (view.rows > 0) print(target, ctx, layout.list, layout.list.font, "▶", layout.list.cursorX, cursorY, selectedItem ? layout.selectedCursor : layout.list.colors);
 
-  // Descrição do item selecionado.
+  // Descrição do item selecionado (a do CANCEL só com a linha dele).
   const selected = screen.items[view.cursor];
-  const description = selected ? (screen.description ?? "") : (screen.description ?? text.cancelDescription);
+  const description = screen.description ?? (selected || !screen.cancel ? "" : text.cancelDescription);
   if (description) {
     const { description: box } = layout;
     const available = box.width - box.textX;
@@ -242,7 +245,7 @@ export async function composeBagScreen(screen: BagScreen, options: RenderBagOpti
   const bagFrame = await sheetFrame(assets, bagSheet.file, set.bagFrames[screen.pocket] ?? 0, bagSheet.frameHeight);
   blit(target, bagFrame, layout.bag.x - layout.bag.oam / 2, layout.bag.y - layout.bag.oam / 2);
 
-  const iconFile = selected ? (set.icons[selected.name] ?? set.icons.none) : set.returnIcon;
+  const iconFile = selected ? (set.icons[selected.name] ?? set.icons.none) : screen.cancel ? set.returnIcon : undefined;
   if (iconFile) blit(target, await assets.battle.image(iconFile), layout.itemIcon.x - layout.itemIcon.oam / 2, layout.itemIcon.y - layout.itemIcon.oam / 2);
 
   if (screen.money !== undefined) await drawMoneyBox(target, ctx, screen.money);

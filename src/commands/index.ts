@@ -5,6 +5,7 @@ import { teachyTvButton } from "./bag/teachyTv.js";
 import { fameCheckerButton } from "./bag/fameChecker.js";
 import battle, { battleButton, battleItemSelect } from "./battle/battle.js";
 import { multiBattleButton } from "./battle/colosseum.js";
+import challenge, { challengeButton } from "./battle/challenge.js";
 import { minigameButton } from "./game/minigame.js";
 import play, { playButton } from "./game/play.js";
 import journey from "./game/journey.js";
@@ -31,7 +32,7 @@ export function buildCommandSections(): CommandSection[] {
     { title: "Jogo", commands: [play, journey] },
     { title: "Treinador", commands: [register, profile, clock, ranking, chat, missions, achievements] },
     { title: "Pokémon", commands: [pokedex, info, party, trade] },
-    { title: "Batalha", commands: [battle] },
+    { title: "Batalha", commands: [battle, challenge] },
     { title: "Mochila", commands: [bag, use] },
   ];
   sections.push({ title: "Geral", commands: [site, createHelpCommand(() => sections)] });
@@ -44,5 +45,5 @@ export function buildCommands(): Command[] {
 }
 
 export function buildButtons(): ButtonHandler[] {
-  return [registerGenderButton, clockButton, trainerCardButton, summaryButton, partyButton, partyActionButton, heldItemButton, pokedexButton, bagButton, bagCloseButton, bagGiveButton, bagPickSelect, bagItemSelect, bagUseButton, playButton, battleButton, battleItemSelect, bagSelectMenu, useButton, useCursorButton, useCancelButton, useSelectMenu, learnButton, evolveButton, evolutionReplayButton, tradeButton, teachyTvButton, fameCheckerButton, rankingButton, multiBattleButton, minigameButton, chatWildButton, achievementsButton];
+  return [registerGenderButton, clockButton, trainerCardButton, summaryButton, partyButton, partyActionButton, heldItemButton, pokedexButton, bagButton, bagCloseButton, bagGiveButton, bagPickSelect, bagItemSelect, bagUseButton, playButton, battleButton, battleItemSelect, bagSelectMenu, useButton, useCursorButton, useCancelButton, useSelectMenu, learnButton, evolveButton, evolutionReplayButton, tradeButton, teachyTvButton, fameCheckerButton, rankingButton, multiBattleButton, challengeButton, minigameButton, chatWildButton, achievementsButton];
 }

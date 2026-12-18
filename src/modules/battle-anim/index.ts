@@ -28,7 +28,7 @@ import {
 } from "../battle-render/scene.js";
 import { composeDoubleBattleScene } from "../battle-render/double.js";
 import { PARTY_SUMMARY, TRAINER_BACK_CENTER, TRAINER_BACK_MULTI_X, partySummaryBallCorner, partySummaryBarRect } from "../battle-render/layout.js";
-import { partySummaryTiles, placeFoeTrainers, trainerFrontCorner, type BallStatus, type SceneTrainer } from "../battle-render/trainer.js";
+import { partySummaryTiles, placeFoeTrainers, trainerFrontCorner, trainerFrontFile, type BallStatus, type SceneTrainer } from "../battle-render/trainer.js";
 import { loadBattleAnimPacks, type BattleAnimPacks } from "./assets.js";
 import { encodeGif, encodeGifFrames, gifContainer } from "./gif.js";
 import { evolutionAnimation, type EvolutionAnimationInput } from "./evolution.js";
@@ -697,7 +697,7 @@ async function introSlideAnimation(step: IntroSlideAnimationInput, options: Rend
     trainers.push({ image, x: x - sheet.frameWidth / 2, y: TRAINER_BACK_CENTER.y - sheet.frameHeight / 2, speed: -2 });
   }
   for (const placed of placeFoeTrainers(step.fronts ?? [])) {
-    const file = ctx.set.trainerFronts[placed.trainer.pic];
+    const file = trainerFrontFile(ctx.set, placed.trainer.pic);
     if (!file) continue;
     // OpponentHandleDrawTrainerPic: x2 = -DISPLAY_WIDTH, data[0] = 2
     const image = await assets.image(file);
@@ -1058,7 +1058,7 @@ async function sendOutAnimation(step: SendOutAnimationInput, options: RenderAnim
     }
   } else if (ctx && step.trainer && "fronts" in step.trainer) {
     for (const placed of placeFoeTrainers(step.trainer.fronts)) {
-      const file = ctx.set.trainerFronts[placed.trainer.pic];
+      const file = trainerFrontFile(ctx.set, placed.trainer.pic);
       if (!file) continue;
       const image = await ctx.assets.image(file);
       // OpponentHandleIntroTrainerBallThrow: x vai a 280 em 35 quadros

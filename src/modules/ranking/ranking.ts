@@ -125,6 +125,16 @@ export const RANKING_CATEGORIES: RankingCategory[] = [
     short: (stats) => thousands(stats.steps),
   },
   {
+    id: "link-battles",
+    label: "Batalhas link",
+    icon: { kind: "ui", name: "npc_cable_club_receptionist", fallback: "⚔️" },
+    description: "Mais vitórias em batalhas link contra outros jogadores (empate: menos derrotas).",
+    include: (stats) => stats.linkWins > 0,
+    compare: chain(desc((stats) => stats.linkWins), asc((stats) => stats.linkLosses)),
+    value: (stats) => plural(stats.linkWins, "vitória", "vitórias"),
+    short: (stats) => thousands(stats.linkWins),
+  },
+  {
     id: "pokemon-jump",
     label: "Pokémon Jump",
     icon: { kind: "pokemon", dex: 3, fallback: "🌿" },

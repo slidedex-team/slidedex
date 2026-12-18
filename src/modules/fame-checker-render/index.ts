@@ -37,8 +37,10 @@ export interface FameCheckerListEntry {
 export interface FameCheckerScreen {
   mode: "main" | "reading" | "pick";
   persons: FameCheckerListEntry[];
-  /** Posição na lista (persons.length = "Cancelar"). */
+  /** Posição na lista (com cancel, persons.length = "Cancelar"). */
   cursor: number;
+  /** true = o "Cancelar" do jogo no fim da lista; padrão sem ele (no Discord não há botão de cancelar). */
+  cancel?: boolean;
   /** Os 6 fatos da pessoa: o ícone de quem contou ou null ("?"). */
   icons: (string | null)[];
   /** Lendo um fato: qual, e de onde ele veio. */
@@ -81,8 +83,8 @@ export async function composeFameChecker(world: World, screen: FameCheckerScreen
     drawText(target, encodeText(text, fonts.charmap), { fonts: fonts.faces, font, x, y, colors: { fg, shadow, bg: null }, ...(clip ? { clip } : {}) });
   const width = (text: string, font: string) => measureText(encodeText(text, fonts.charmap), fonts.faces, font);
 
-  // a lista (FC_DoMoveCursor: o escolhido em verde) com o "Cancelar" no fim
-  const labels = [...screen.persons.map((person) => person.name), CANCEL];
+  // a lista (FC_DoMoveCursor: o escolhido em verde), com o "Cancelar" no fim só com cancel
+  const labels = [...screen.persons.map((person) => person.name), ...(screen.cancel ? [CANCEL] : [])];
   const cursor = Math.max(0, Math.min(screen.cursor, labels.length - 1));
   const top = Math.max(0, Math.min(cursor - LIST_ROWS + 1, labels.length - LIST_ROWS));
   for (let row = 0; row < Math.min(LIST_ROWS, labels.length); row++) {

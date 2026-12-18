@@ -7,6 +7,7 @@ import { withBattleLock } from "../../modules/battle/BattleService.js";
 import { playbackStartDelay } from "../../modules/battle/turnAnimation.js";
 import {
   allReady,
+  claimWalkover,
   closedCard,
   controllerCard,
   isExpired,
@@ -15,12 +16,14 @@ import {
   needsTarget,
   pickMenu,
   restoreTeamBattle,
+  setLobbyFormat,
   setPicks,
   startTeamBattle,
   teamAction,
   teamIntro,
   teamTurnCards,
   type ControllerMenu,
+  type LinkFormat,
   type TeamAction,
   type TeamTurnCards,
 } from "../../modules/multibattle/MultiBattleService.js";
@@ -105,6 +108,28 @@ async function lobbyInteraction(interaction: ComponentInteraction, container: Co
       await showTurn(interaction, container, started.row, await teamTurnCards(container, started.row, started.battle, started.turn, intro), false);
       return;
     }
+    case "format": {
+      if (!interaction.isStringSelectMenu()) return;
+      const onPublic = interaction.message.id === battle.messageId;
+      const changed = await setLobbyFormat(container, battle, userId, interaction.values[0] as LinkFormat);
+      if ("error" in changed) {
+        // devolve o menu ao formato atual para quem não pode mudar
+        if (!onPublic) await interaction.reply(ephemeral(errorNotice(changed.error)));
+        else {
+          await interaction.update({ ...lobbyCard(container, battle), attachments: [] });
+          await interaction.followUp(ephemeral(errorNotice(changed.error)));
+        }
+        return;
+      }
+      const wasReady = battle.players.some((player) => player.picks.length > 0);
+      const payload = lobbyCard(container, changed.row, changed.row === battle || !wasReady ? undefined : "Formato trocado: os dois clicam em **Estou pronto** de novo.");
+      if (onPublic) await interaction.update({ ...payload, attachments: [] });
+      else {
+        await interaction.deferUpdate();
+        await editPublic(interaction, container, changed.row, payload);
+      }
+      return;
+    }
     case "leave": {
       await container.teamBattles.delete(battle.id);
       const payload = closedCard("Batalha cancelada", "<@" + userId + "> saiu da sala.");
@@ -157,6 +182,16 @@ async function battleInteraction(interaction: ComponentInteraction, container: C
     case "undo":
       action = { kind: "undo" };
       break;
+    case "wo": {
+      const claimed = await claimWalkover(container, battle, userId);
+      if (!claimed.changed) {
+        await reply(interaction, notice(claimed.notice ?? "Não dá para cobrar W.O. agora."));
+        return;
+      }
+      await interaction.deferUpdate();
+      await showTurn(interaction, container, claimed.row, await teamTurnCards(container, claimed.row, claimed.battle), true);
+      return;
+    }
     default:
       await interaction.deferUpdate();
       return;

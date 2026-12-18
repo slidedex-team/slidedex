@@ -145,10 +145,11 @@ export async function composeTvScreen(world: World, screen: TvScreen): Promise<R
     drawText(target, encodeText(screen.text, fonts.charmap), { fonts: fonts.faces, font: "normal", x: TV_TEXT.x, y: TV_TEXT.y + 1, colors: { fg: window[1]!, shadow: window[3]!, bg: null }, clip: TV_TEXT, lineSpacing });
   }
   if (screen.mode === "show" && screen.end) blit(target, await image(DIR + "end.png"), 160, 80);
-  // BG0: a lista de programas (ListMenu: item_X 8, cursor_X 0, upText_Y 6 ou 14 com 5 itens, 6 linhas à mostra)
+  // BG0: a lista de programas (ListMenu: item_X 8, cursor_X 0, upText_Y 6 com 6 ou mais linhas e +8 a cada linha a
+  // menos, como os 14 do jogo com 5 itens; 6 linhas à mostra)
   if (screen.mode === "menu") {
     const shown = Math.min(6, screen.items.length);
-    const top = screen.items.length > 6 ? 6 : 14;
+    const top = 6 + (6 - shown) * 8;
     const row = fonts.faces.normal!.maxLetterHeight;
     const first = Math.max(0, Math.min(screen.scroll ?? Math.max(0, screen.cursor - shown + 1), screen.items.length - shown));
     const colorsList = { fg: window[1]!, shadow: window[2]!, bg: null };
