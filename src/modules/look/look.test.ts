@@ -4,13 +4,33 @@ import test from "node:test";
 import UPNG from "upng-js";
 import { paths } from "../../shared/paths.js";
 import { COLOR_PARTS, COLORS, decodeLook, DEFAULT_LOOK, encodeLook, lookCode, lookOf, lookSuffix, parseLook, PIECE_PARTS, PIECES, withPiece, type LeafLook } from "./catalog.js";
-import { relate } from "./color.js";
-import { composeLook, isLeafFront, leafPhoto, pieceAnchors, pieceCell, SHEET, sheetCell, type Cell } from "./render.js";
+import { darkTone, lightness, relate } from "./color.js";
+import { ADJUSTS, composeLook, isLeafFront, leafPhoto, LIGHT_HAIR, pieceAnchors, pieceCell, SHEET, sheetCell, SHOES_OVER, type Cell } from "./render.js";
 
 const BARE: LeafLook = { ...DEFAULT_LOOK, roupa: "nada", cabelo: "careca", chapeu: "nada", sapato: "descalco" };
 const ROWS = { roupa: 0, cabelo: 1, chapeu: 2, sapato: 3 } as const;
 
 const differences = (a: Cell, b: Cell) => a.reduce((count, color, at) => count + (color === b[at] ? 0 : 1), 0);
+
+/**
+ * O que a folha manda, com os ajustes de posição declarados (ADJUSTS): os pixels da peça (o que muda da base) andam
+ * ou esticam, e o resto é a base. Feito aqui à parte do render.ts, para o teste conferir a montagem.
+ */
+function sheetWithAdjust(part: (typeof PIECE_PARTS)[number], id: string): Cell {
+  const crop = pieceCell(part, id);
+  const base = sheetCell(0, 1);
+  const adjust = ADJUSTS[part]?.[id];
+  if (!adjust) return crop;
+  const out = Int32Array.from(base);
+  for (let at = 0; at < 64 * 64; at++) {
+    if (crop[at] === base[at]) continue;
+    const x = at % 64;
+    const y = Math.floor(at / 64);
+    const targets = adjust.stretch ? (x < adjust.stretch.x ? [x] : x === adjust.stretch.x ? [x, x + 1, x + 2].slice(0, adjust.stretch.by + 1) : [x + adjust.stretch.by]) : [x + (adjust.dx ?? 0)];
+    for (const tx of targets) if (tx >= 0 && tx < 64 && y + (adjust.dy ?? 0) >= 0 && y + (adjust.dy ?? 0) < 64) out[(y + (adjust.dy ?? 0)) * 64 + tx] = crop[at]!;
+  }
+  return out;
+}
 const sameAt = (look: LeafLook, x: number, y: number) => composeLook(look)[y * 64 + x];
 
 function gamePicture(file: string): Cell {
@@ -49,12 +69,77 @@ test("folha da Leaf: todo sprite da folha sai idêntico, pixel por pixel", () =>
   for (const part of PIECE_PARTS)
     for (const piece of PIECES[part]) {
       const look = withPiece(BARE, part, piece.id);
-      assert.equal(differences(composeLook(look), pieceCell(part, piece.id)), 0, part + " " + piece.id + " (" + encodeLook(look) + ")");
+      assert.equal(differences(composeLook(look), sheetWithAdjust(part, piece.id)), 0, part + " " + piece.id + " (" + encodeLook(look) + ")");
       checked++;
     }
   // o og de cada uma das 4 linhas e as 43 peças (17 roupas, 15 cabelos, 7 chapéus, 4 sapatos): os 47 sprites da folha
   assert.equal(checked, 4 + PIECE_PARTS.reduce((sum, part) => sum + PIECES[part].length, 0));
   assert.equal(checked, 47);
+});
+
+test("foto da Leaf: os ajustes pedidos depois da folha (chapéus, sapato da Sabrina, cor do sapato e cabelo claro)", () => {
+  // os três chapéus que mudaram de lugar, e só eles
+  assert.deepEqual(ADJUSTS, { chapeu: { aventureiro: { dy: -1 }, maniaco: { dx: 1 }, jovem: { stretch: { x: 33, by: 2 } } } });
+  const at = (cell: Cell, x: number, y: number) => cell[y * 64 + x];
+  const adventurer = composeLook(withPiece(BARE, "chapeu", "aventureiro"));
+  const drawn = pieceCell("chapeu", "aventureiro");
+  for (let at = 64; at < 64 * 64; at++) if (drawn[at] !== sheetCell(0, 1)[at]) assert.equal(adventurer[at - 64], drawn[at], "aventureiro 1 px acima em " + at);
+  const maniac = composeLook(withPiece(BARE, "chapeu", "maniaco"));
+  const cap = pieceCell("chapeu", "maniaco");
+  for (let at = 0; at < 64 * 64 - 1; at++) if (cap[at] !== sheetCell(0, 1)[at] && at % 64 < 63) assert.equal(maniac[at + 1], cap[at], "maníaco 1 px à direita em " + at);
+  // o Jovem: a ponta da aba fica 2 px mais longe
+  const young = pieceCell("chapeu", "jovem");
+  const stretched = composeLook(withPiece(BARE, "chapeu", "jovem"));
+  const right = (cell: Cell, base = sheetCell(0, 1)) => Math.max(...[...cell.keys()].filter((index) => cell[index] !== base[index]).map((index) => index % 64));
+  assert.equal(right(stretched), right(young) + 2);
+  assert.equal(at(stretched, 34, 15), at(young, 33, 15));
+  // a Sabrina: o sapato por cima da saia
+  assert.ok(SHOES_OVER.has("sabrina") && SHOES_OVER.size === 1);
+  const sabrina = composeLook(withPiece(withPiece(BARE, "roupa", "sabrina"), "sapato", "sapato"));
+  const shoe = pieceCell("sapato", "sapato");
+  const dress = pieceCell("roupa", "sabrina");
+  let covered = 0;
+  for (let index = 0; index < 64 * 64; index++)
+    if (shoe[index] !== sheetCell(0, 1)[index] && shoe[index]! >= 0 && dress[index] !== sheetCell(0, 1)[index]) {
+      covered++;
+      assert.equal(sabrina[index], shoe[index], "sapato por cima da Sabrina em " + index);
+    }
+  assert.ok(covered > 0, "a saia da Sabrina cobre o sapato");
+  const lorelei = composeLook(withPiece(withPiece(BARE, "roupa", "lorelei"), "sapato", "sapato"));
+  const robe = pieceCell("roupa", "lorelei");
+  for (let index = 0; index < 64 * 64; index++) if (robe[index] !== sheetCell(0, 1)[index] && robe[index]! >= 0) assert.equal(lorelei[index], robe[index], "nas outras roupas a roupa fica por cima em " + index);
+  // a cor do sapato pinta o sapato (vermelho na Leaf e no Tênis, preto no Sapato), não a meia
+  for (const id of ["leaf", "tenis"]) assert.equal(pieceAnchors("sapato", id).sapato, 0xc54141, id);
+  assert.equal(pieceAnchors("sapato", "sapato").sapato, 0x383840);
+  const leafShoes = withPiece(BARE, "sapato", "leaf");
+  const black = composeLook({ ...leafShoes, cores: { ...leafShoes.cores, sapato: "preto" } });
+  const plain = composeLook(leafShoes);
+  const drawnLeaf = pieceCell("sapato", "leaf");
+  const sock = plain.findIndex((color, index) => color === 0x528bb4 && drawnLeaf[index] !== sheetCell(0, 1)[index]);
+  const red = plain.findIndex((color, index) => color === 0xc54141 && drawnLeaf[index] !== sheetCell(0, 1)[index]);
+  assert.ok(sock >= 0 && red >= 0);
+  assert.equal(black[sock], 0x528bb4, "a meia fica azul");
+  assert.equal(black[red], relate(0xc54141, 0xc54141, 0x383840), "o sapato fica preto");
+  const shoes = withPiece(BARE, "sapato", "sapato");
+  const painted = composeLook({ ...shoes, cores: { ...shoes.cores, sapato: "azul" } });
+  const drawnShoes = composeLook(shoes);
+  const inside = [...painted.keys()].filter((index) => painted[index] === 0x528bb4 && shoe[index] !== sheetCell(0, 1)[index]);
+  assert.ok(inside.length >= 10, "o miolo do sapato pinta");
+  for (const index of inside) assert.equal(drawnShoes[index], 0, "o miolo era preto no desenho");
+  assert.ok([...painted.keys()].some((index) => painted[index] === 0 && shoe[index] === 0), "o contorno continua preto");
+  // cabelo claro: o preto do cabelo vira um tom escuro da cor; cabelo escuro ou o da própria peça, fica preto
+  const hair = withPiece(BARE, "cabelo", "aventureiro");
+  const own = composeLook(hair);
+  const blond = composeLook({ ...hair, cores: { ...hair.cores, cabelo: "curtinho" } });
+  const dark = composeLook({ ...hair, cores: { ...hair.cores, cabelo: "preto" } });
+  assert.ok(lightness(0xf8e080) >= LIGHT_HAIR);
+  const lines = [...own.keys()].filter((index) => own[index] === 0 && blond[index] !== 0);
+  assert.ok(lines.length > 0);
+  for (const index of lines) {
+    assert.equal(blond[index], darkTone(0xf8e080));
+    assert.equal(dark[index], 0);
+    assert.equal(pieceCell("cabelo", "aventureiro")[index], 0, "era preto no desenho");
+  }
 });
 
 test("folha da Leaf: a cor de cada peça na lista é a cor principal dela na folha", () => {

@@ -52,14 +52,14 @@ export interface SiteOptions {
   feedFile?: string;
 }
 
-/** Muda quando muda a foto da Leaf com visual: a folha de data/look e o código que recorta e monta a foto. */
+/** Muda quando muda a foto ou o boneco do mapa da Leaf com visual: as folhas de data/look e o código que recorta e monta os dois. */
 function lookRenderVersion(): string {
   const hash = createHash("sha1");
   const lookDir = paths.resolve("data/look");
   const here = path.dirname(fileURLToPath(import.meta.url));
   const files = [
     ...readdirSync(lookDir).sort().map((name) => path.join(lookDir, name)),
-    ...["catalog", "color", "render"].map((name) => path.join(here, "../modules/look", name + path.extname(fileURLToPath(import.meta.url)))),
+    ...["catalog", "color", "render", "overworld"].map((name) => path.join(here, "../modules/look", name + path.extname(fileURLToPath(import.meta.url)))),
   ];
   for (const file of files) {
     try {

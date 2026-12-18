@@ -1,5 +1,19 @@
 # Changelog
 
+## 18 de dezembro de 2026 (noite)
+
+### 👗 Leaf personalizada também no mapa
+- O **boneco do mapa** da Leaf agora veste o visual escolhido em **Personagem**: as mesmas roupas, cabelos, chapéus, sapatos e cores da foto, nas quatro direções, parado, andando, de Bicycle e surfando.
+- Aparece no `.jogar` (o seu boneco e o dos outros jogadores no mesmo mapa), na loja, nas telas do PC, no "Da última vez…" e na lista do ranking; no site, no mapa ao vivo, no boneco da viagem, no mapa do `.viagem` e nas listas de pessoas.
+- A tela **Personagem** mostra o boneco andando nas quatro direções junto da foto, e muda na hora junto com ela.
+- Com o visual padrão, o boneco é exatamente o da Leaf do jogo. Os olhos no mapa são pretos, então a cor dos olhos muda só a foto, e a foto de costas da batalha continua a do jogo.
+
+### 🎨 Ajustes na foto da Leaf
+- Os chapéus **Aventureiro** (1 pixel mais alto), **Maníaco** (1 pixel para a direita) e **Jovem** (um pouco mais largo) ficaram mais bem encaixados na cabeça.
+- Com a roupa da **Sabrina**, o sapato aparece por cima do vestido.
+- A cor do sapato agora pinta o sapato vermelho da Leaf (a meia continua azul). No Sapato preto, a cor pinta o miolo e o contorno fica. A cor de sapato Vermelho virou **Azul**; quem tinha escolhido Vermelho fica com o vermelho da Leaf.
+- Com cabelo claro, o contorno do cabelo fica num tom escuro da própria cor em vez de preto.
+
 ## 18 de dezembro de 2026
 
 ### 🐾 Equipe pela posição

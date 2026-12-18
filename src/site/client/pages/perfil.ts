@@ -23,6 +23,7 @@ interface Profile {
   voce: boolean;
   menina: boolean;
   foto?: string;
+  visual?: string;
   online: boolean;
   atualizado: number;
   lugar: string;

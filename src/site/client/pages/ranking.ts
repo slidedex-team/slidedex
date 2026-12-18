@@ -6,6 +6,7 @@ interface Row {
   nome: string;
   menina: boolean;
   foto?: string;
+  visual?: string;
   online: boolean;
   voce: boolean;
   valor: string;

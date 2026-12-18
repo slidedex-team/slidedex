@@ -29,8 +29,11 @@ export const FIGHTS = new Set(["selvagem", "treinador", "jogador"]);
 // um bloco a pé (16 quadros a 60 por segundo); de Bicycle e surfando, o dobro da velocidade
 export const STEP_MS: Record<string, number> = { "": 267, bike: 133, surf: 133 };
 
-export function spriteUrl(player: { menina?: boolean }, lado: string, forma: string, moving: boolean): string {
-  return "/img/personagem/" + (player.menina ? "green" : "red") + "-" + lado + (forma ? "-" + forma : "") + (moving || forma === "surf" ? "-andando" : "") + ".png";
+/** A Leaf com visual: leaf-<código>-… (o endereço muda com o visual) e ?v= da versão do desenho (data-look). */
+export function spriteUrl(player: { menina?: boolean; visual?: string }, lado: string, forma: string, moving: boolean): string {
+  const who = player.menina ? (player.visual ? "leaf-" + player.visual : "green") : "red";
+  const version = player.menina && player.visual && document.body.dataset.look ? "?v=" + document.body.dataset.look : "";
+  return "/img/personagem/" + who + "-" + lado + (forma ? "-" + forma : "") + (moving || forma === "surf" ? "-andando" : "") + ".png" + version;
 }
 
 export interface Spot {

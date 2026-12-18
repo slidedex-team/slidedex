@@ -38,6 +38,14 @@ const THUMB: Record<string, string> = {
 
 const version = () => (document.body.dataset.look ? "?v=" + document.body.dataset.look : "");
 const photoOf = (code: string) => "/img/foto/leaf-frente-" + code + ".png" + version();
+/** O boneco do mapa andando (a tira da caminhada, como no mapa do site). */
+const walkOf = (code: string, side: string) => "/img/personagem/leaf-" + code + "-" + side + "-andando.png" + version();
+const SIDES: [string, string][] = [
+  ["down", "de frente"],
+  ["up", "de costas"],
+  ["left", "para a esquerda"],
+  ["right", "para a direita"],
+];
 
 /** A tela Personagem: a foto de frente da Leaf ao vivo, as peças, as cores, Salvar e Voltar ao padrão. */
 export async function startCharacter(): Promise<void> {
@@ -79,6 +87,8 @@ export async function startCharacter(): Promise<void> {
   let stopListening: (() => void) | undefined;
 
   const photo = el("img", { class: "px", src: photoOf(saved), alt: "Foto de treinadora da Leaf com o visual escolhido", width: 256, height: 256 });
+  const walkers = SIDES.map(([, label]) => el("span", { class: "look-walk", role: "img", "aria-label": "O boneco do mapa andando " + label }));
+  const map = el("div", { class: "look-map", title: "O boneco do mapa" }, ...walkers);
   const summary = el("p", { class: "look-sum" });
   const status = el("p", { class: "look-status", role: "status", "aria-live": "polite" });
   const save = el("button", { type: "button", class: "btn btn-red" }, icon("check"), el("span", null, "Salvar"));
@@ -90,6 +100,7 @@ export async function startCharacter(): Promise<void> {
   function render(): void {
     const code = encode(look);
     photo.src = photoOf(code);
+    walkers.forEach((walker, index) => (walker.style.backgroundImage = 'url("' + walkOf(code, SIDES[index]![0]) + '")'));
     summary.textContent = info.pecas.map((part) => part.nome + ": " + (part.itens.find((item) => item.id === look.pecas[part.parte])?.nome ?? "")).join(" · ");
     const changed = code !== saved;
     save.disabled = !canSave || !changed || !!saving;
@@ -197,11 +208,11 @@ export async function startCharacter(): Promise<void> {
 
   root.replaceChildren(
     el("a", { class: "back", href: "/perfil" }, icon("arrow-left"), el("span", null, "Perfil")),
-    el("div", { class: "page-h" }, el("div", null, el("h1", null, "Personagem"), el("p", null, "Monte a sua foto de treinadora. Ela aparece no cartão de treinador, nas batalhas entre jogadores, no Hall of Fame e no site."))),
+    el("div", { class: "page-h" }, el("div", null, el("h1", null, "Personagem"), el("p", null, "Monte a sua treinadora. A foto aparece no cartão de treinador, nas batalhas entre jogadores, no Hall of Fame e no site; o boneco aparece no mapa do jogo e no mapa do site."))),
     el(
       "div",
       { class: "look" },
-      el("section", { class: "look-preview", "aria-label": "Prévia" }, el("div", { class: "look-photo" }, photo), summary, actions, status, note),
+      el("section", { class: "look-preview", "aria-label": "Prévia" }, el("div", { class: "look-photo" }, photo), map, summary, actions, status, note),
       el(
         "section",
         { class: "look-edit", "aria-label": "Editar o visual" },

@@ -8,6 +8,7 @@ import { decodeLook } from "../../modules/look/catalog.js";
 import { leafPhoto } from "../../modules/look/render.js";
 import { paths } from "../../shared/paths.js";
 import type { SiteContext } from "../context.js";
+import { visualOf } from "../players.js";
 import { gameFont } from "../font.js";
 import { ASSET_CACHE, IMMUTABLE, json, png, type Reply, type Route } from "../http.js";
 import { routeImage } from "../routeImage.js";
@@ -64,9 +65,9 @@ export function imageRoutes(ctx: SiteContext): Route {
    * o bloco do jogador em (8, 20). Os dois quadros da prancha (sSurfBlobAnim_*: 48 quadros cada) e, no segundo, o
    * jogador 1 px mais baixo (UpdateSurfBlobFieldEffect: playerSprite->y2++ quando animCmdIndex != 0).
    */
-  const surfer = async (who: string, facing: Facing, frame: 0 | 1) => {
+  const surfer = async (who: string, facing: Facing, frame: 0 | 1, suffix = "") => {
     const info = catalog.world.graphics["SURF_BLOB_" + who.toUpperCase()];
-    const rider = await sprite(catalog.world, "OBJ_EVENT_GFX_" + who.toUpperCase() + "_SURF", facing);
+    const rider = await sprite(catalog.world, "OBJ_EVENT_GFX_" + who.toUpperCase() + "_SURF" + suffix, facing);
     if (!info || !rider) return undefined;
     const sheet = await image(info.file);
     const index = (facing === "up" ? 2 : facing === "left" || facing === "right" ? 4 : 0) + frame;
@@ -80,20 +81,24 @@ export function imageRoutes(ctx: SiteContext): Route {
   };
   const characters = memo<Buffer | undefined>(2000);
   /**
-   * red-left.png (o boneco do mapa, sempre o do jogo). De Bicycle, red-left-bike.png (32×32, o
-   * bloco no meio embaixo); surfando, red-left-surf.png (32×40, a prancha junto). Com -andando no fim, a tira da
-   * caminhada na ordem do jogo (passo, parado, outro passo, parado) ou, surfando, os dois quadros da prancha.
+   * red-left.png (o boneco do mapa do jogo) ou, com o visual da Leaf, leaf-<código>-left.png (o código no nome: o
+   * endereço muda junto com o visual). De Bicycle, red-left-bike.png (32×32, o bloco no meio embaixo); surfando,
+   * red-left-surf.png (32×40, a prancha junto). Com -andando no fim, a tira da caminhada na ordem do jogo (passo,
+   * parado, outro passo, parado) ou, surfando, os dois quadros da prancha.
    */
   const character = (key: string) => {
     const walking = key.endsWith("-andando");
     const parts = (walking ? key.slice(0, -8) : key).split("-");
+    const code = parts[0] === "leaf" ? parts.splice(0, 2, "green")[1] : undefined;
+    if (code !== undefined && !decodeLook(code)) return undefined;
+    const suffix = code ? "@" + code : "";
     const [who = "", facing = "down" as Facing] = parts as [string, Facing];
     const form = parts[2] === "bike" || parts[2] === "surf" ? parts[2] : undefined;
     if (parts.length !== (form ? 3 : 2) || !["red", "green"].includes(who) || !FACINGS.includes(facing)) return undefined;
-    const gfx = "OBJ_EVENT_GFX_" + who.toUpperCase() + (form === "bike" ? "_BIKE" : "_NORMAL");
+    const gfx = "OBJ_EVENT_GFX_" + who.toUpperCase() + (form === "bike" ? "_BIKE" : "_NORMAL") + suffix;
     return characters(key, () =>
       form === "surf"
-        ? Promise.all(walking ? [surfer(who, facing, 0), surfer(who, facing, 1)] : [surfer(who, facing, 0)]).then(strip)
+        ? Promise.all(walking ? [surfer(who, facing, 0, suffix), surfer(who, facing, 1, suffix)] : [surfer(who, facing, 0, suffix)]).then(strip)
         : walking
           ? Promise.all(([1, 0, 2, 0] as const).map((step) => sprite(catalog.world, gfx, facing, step))).then(strip)
           : sprite(catalog.world, gfx, facing).then((picture) => (picture ? encodePng(picture) : undefined)),
@@ -149,7 +154,8 @@ export function imageRoutes(ctx: SiteContext): Route {
       if (!ctx.fromBot(request)) return json({ erro: "sem permissão" }, 401);
       const record = players.get(extra.slice(0, -4));
       if (!record) return undefined;
-      const playerSprite = await character((record.female ? "green" : "red") + "-down");
+      const code = visualOf(record);
+      const playerSprite = await character((code ? "leaf-" + code : record.female ? "green" : "red") + "-down");
       const body = await routeImage(catalog.world, maps, players, record, playerSprite).catch(() => undefined);
       return body ? png(body, "no-store") : undefined;
     }

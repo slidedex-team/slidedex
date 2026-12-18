@@ -806,7 +806,8 @@ export async function otherPlayers(session: Session, scene: Omit<SceneFrame, "te
     const turned = row.userId === facing ? faceToward(player, scene.player) : player.facing;
     // o mesmo boneco que a tela dele mostra: OBJ_EVENT_GFX_RED/GREEN_NORMAL, _BIKE ou _SURF (com a prancha embaixo)
     const ride = "OBJ_EVENT_GFX_" + (female ? "GREEN" : "RED") + (avatar === "surf" ? "_SURF" : avatar === "bike" ? "_BIKE" : "_NORMAL");
-    const gfx = session.host.world.graphics[ride] ? ride : "OBJ_EVENT_GFX_" + (female ? "GREEN" : "RED") + "_NORMAL";
+    const code = lookCode(female, row.state.look);
+    const gfx = (session.host.world.graphics[ride] ? ride : "OBJ_EVENT_GFX_" + (female ? "GREEN" : "RED") + "_NORMAL") + (code ? "@" + code : "");
     found.objects.push({ id: PLAYER_OBJECT + row.userId, gfx, x, y, facing: turned });
     const name = await memberName(session.guild, row.userId);
     if (name) found.labels.push({ text: name, x, y, tall: true });
@@ -818,7 +819,8 @@ async function sceneImage(session: Session, base: Omit<SceneFrame, "text">, rout
   const others = await otherPlayers(session, base, facing);
   const scene = others.objects.length ? { ...base, objects: [...base.objects, ...others.objects] } : base;
   const labels = [...(routeTags ?? []), ...others.labels];
-  const png = await renderOverworld(session.host.world, scene, { female: session.host.female, ...(labels.length ? { labels } : {}), ...(menu ? { menu } : {}) }).catch((error: unknown) => {
+  const look = lookCode(session.host.female, session.state.look);
+  const png = await renderOverworld(session.host.world, scene, { female: session.host.female, ...(look ? { look } : {}), ...(labels.length ? { labels } : {}), ...(menu ? { menu } : {}) }).catch((error: unknown) => {
     session.container.logger?.warn("Falha ao desenhar o mapa", error);
     return undefined;
   });
@@ -880,12 +882,14 @@ async function forgetMoveImage(session: Session, pokemonId: number, cursor: numb
 /** A tela de compra do Poké Mart (shop.c): o balcão, a caixa de dinheiro, a lista com preços e a descrição. */
 async function shopImage(session: Session, items: string[], wallet: number, selected: string | undefined) {
   const { container } = session;
+  const look = lookCode(session.host.female, session.state.look);
   const goods = items.map((constant) => container.gameData.item(itemNameOf(constant))).filter((item) => item !== undefined);
   const cursor = selected ? Math.max(0, goods.findIndex((item) => item.name === selected)) : 0;
   const png = await renderShopScreen({
     world: session.host.world,
     scene: snapshot(session.host, ""),
     female: session.host.female,
+    ...(look ? { look } : {}),
     money: wallet,
     items: goods.map((item) => ({ name: item.name, displayName: item.displayName, price: item.price, description: container.text.itemDescription(item) ?? item.shortEffect ?? "" })),
     cursor,
@@ -2395,7 +2399,8 @@ async function pcScreenImage(session: Session, view: PcView) {
     return draw(() => renderPartyScreen({ versionGroup: "firered-leafgreen", party: party.map((owned) => partyScreenMon(container, owned.data)), cursor: 0, message: "Dar a qual POKéMON?" }, { scale: 3 }));
   }
   const scene = snapshot(session.host, "");
-  const base = await composeOverworld(session.host.world, scene, { originX: scene.player.x * 16 + 8 - 120, originY: scene.player.y * 16 + 16 - 80, viewW: 240, viewH: 160 }, { female: session.host.female }).catch(() => undefined);
+  const look = lookCode(session.host.female, session.state.look);
+  const base = await composeOverworld(session.host.world, scene, { originX: scene.player.x * 16 + 8 - 120, originY: scene.player.y * 16 + 16 - 80, viewW: 240, viewH: 160 }, { female: session.host.female, ...(look ? { look } : {}) }).catch(() => undefined);
   if (!base) return undefined;
   const field = (options: readonly string[], message: string, cursor = 0, width?: number) => draw(() => renderPcFieldScreen({ base, message, menu: { left: 1, top: 1, minWidth: 13, ...(width ? { width } : {}), options: [...options], cursor } }));
   if (screen === "main") {

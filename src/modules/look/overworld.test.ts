@@ -1,0 +1,158 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import UPNG from "upng-js";
+import { paths } from "../../shared/paths.js";
+import { COLOR_PARTS, colorOf, COLORS, DEFAULT_LOOK, encodeLook, PIECE_PARTS, PIECES, withPiece, type LeafLook } from "./catalog.js";
+import { darkTone, lightness } from "./color.js";
+import { composeMap, dressedMapSheet, frontCell, leafMapStrip, MAP_FRAMES, MAP_GRAPHICS, MAP_ROWS, MAP_SHEET, mapCell, mapLayer, type MapCell } from "./overworld.js";
+
+const BARE: LeafLook = { ...DEFAULT_LOOK, roupa: "nada", cabelo: "careca", chapeu: "nada", sapato: "descalco" };
+const ROWS = { roupa: 0, cabelo: 1, chapeu: 2, sapato: 3 } as const;
+const differences = (a: MapCell, b: MapCell) => a.reduce((count, color, at) => count + (color === b[at] ? 0 : 1), 0);
+const frameOf = (name: string) => MAP_FRAMES.findIndex((frame) => frame.name === name);
+const withColor = (look: LeafLook, part: keyof LeafLook["cores"], id: string): LeafLook => ({ ...look, cores: { ...look.cores, [part]: id } });
+
+function png(file: string) {
+  const buffer = readFileSync(paths.resolve(file));
+  const image = UPNG.decode(buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength) as ArrayBuffer);
+  return { width: image.width, height: image.height, data: new Uint8Array(UPNG.toRGBA8(image)[0]!) };
+}
+
+test("mapa da Leaf: cada boneco da folha do amigo sai idêntico, pixel por pixel", () => {
+  let checked = 0;
+  for (const row of [0, 1, 2, 3]) {
+    assert.equal(differences(composeMap(DEFAULT_LOOK, 0), frontCell(row, 0)), 0, "a Leaf do jogo (og da linha " + row + ")");
+    checked++;
+  }
+  for (const part of PIECE_PARTS)
+    for (const [index, piece] of PIECES[part].entries()) {
+      const look = withPiece(BARE, part, piece.id);
+      assert.equal(differences(composeMap(look, frameOf("andar0")), frontCell(ROWS[part], index + 1)), 0, part + " " + piece.id + " (" + encodeLook(look) + ")");
+      checked++;
+    }
+  assert.equal(checked, 47);
+  // depois da última peça de cada linha, só fundo
+  for (const part of PIECE_PARTS) assert.ok(frontCell(ROWS[part], PIECES[part].length + 1).every((color) => color < 0), part);
+});
+
+test("mapa da Leaf: a folha completa tem todos os quadros, e o padrão é a Leaf do jogo em todos eles", () => {
+  const sheet = png(MAP_SHEET.file);
+  assert.equal(MAP_FRAMES.length, 30);
+  assert.equal(MAP_ROWS.length, PIECE_PARTS.reduce((sum, part) => sum + PIECES[part].length - 1, 0));
+  assert.equal(sheet.width, MAP_FRAMES.length * MAP_SHEET.cell);
+  assert.equal(sheet.height, (2 + MAP_ROWS.length) * MAP_SHEET.cell);
+  // a coluna andar0 é a folha do amigo
+  assert.equal(differences(mapCell(0, frameOf("andar0")), frontCell(0, 0)), 0);
+  assert.equal(differences(mapCell(1, frameOf("andar0")), frontCell(0, 1)), 0);
+  // toda peça aparece em todos os quadros, menos onde o corpo some: os pés na Bicycle e no surf de costas, e a roupa
+  // que só muda o corpo abaixo dos ombros na Bicycle de frente
+  const hidden: string[] = [];
+  for (const row of MAP_ROWS)
+    for (const [frame, info] of MAP_FRAMES.entries()) {
+      const layer = mapLayer(row.part, row.id, frame)!;
+      if (layer.under.length + layer.over.length === 0) hidden.push(row.part + " " + row.id + " " + info.name);
+    }
+  const bike = (...frames: number[]) => frames.map((frame) => "bike" + frame);
+  assert.deepEqual(hidden, [
+    ...["elegante", "artista"].flatMap((id) => bike(0, 3, 4).map((frame) => "roupa " + id + " " + frame)),
+    ...bike(0, 1, 3, 4, 5, 6).map((frame) => "sapato leaf " + frame),
+    ...["tenis", "sapato"].flatMap((id) => [...bike(0, 1, 2, 3, 4, 5, 6, 7, 8), "surf1"].map((frame) => "sapato " + id + " " + frame)),
+  ]);
+  // com o visual padrão, as tiras são as do jogo: mesmo tamanho e a mesma cor de 15 bits em todo pixel, menos os
+  // 6 pixels que o amigo mexeu na Leaf parada de frente
+  const q = (value: number) => Math.round((value * 31) / 255);
+  const sizes: Record<string, [number, number]> = {};
+  for (const file of Object.keys(MAP_GRAPHICS)) {
+    const game = png(file);
+    const strip = leafMapStrip(file, DEFAULT_LOOK)!;
+    sizes[file.split("/").pop()!] = [strip.width, strip.height];
+    assert.equal(strip.width, game.width, file);
+    assert.equal(strip.height, game.height, file);
+    const width = file.includes("bike") ? 32 : 16;
+    const changed = new Map<number, number>();
+    for (let at = 0; at < game.width * game.height; at++) {
+      const shown = game.data[at * 4 + 3]! > 0;
+      const ours = strip.data[at * 4 + 3]! > 0;
+      const same = shown === ours && (!shown || [0, 1, 2].every((c) => q(game.data[at * 4 + c]!) === q(strip.data[at * 4 + c]!)));
+      if (!same) {
+        const frame = Math.floor((at % game.width) / width);
+        changed.set(frame, (changed.get(frame) ?? 0) + 1);
+      }
+    }
+    assert.deepEqual([...changed], file.endsWith("green_normal.png") ? [[0, 6]] : [], file);
+  }
+  assert.deepEqual(sizes, { "green_normal.png": [144, 32], "green_bike.png": [288, 32], "green_surf.png": [224, 32] });
+});
+
+test("mapa da Leaf: cores escolhidas, cabelo claro e as camadas", () => {
+  // a cor da própria peça não muda nada; outra cor muda o boneco em todo quadro onde a parte aparece
+  const unchanged = (part: keyof LeafLook["cores"]) => {
+    const other = COLORS[part].find((color) => color.id !== "leaf")!;
+    return MAP_FRAMES.filter((_, frame) => differences(composeMap(DEFAULT_LOOK, frame), composeMap(withColor(DEFAULT_LOOK, part, other.id), frame)) === 0).map((frame) => frame.name);
+  };
+  for (const frame of MAP_FRAMES.keys()) for (const part of COLOR_PARTS) assert.equal(differences(composeMap(DEFAULT_LOOK, frame), composeMap(withColor(DEFAULT_LOOK, part, "leaf"), frame)), 0);
+  const bikes = MAP_FRAMES.filter((frame) => frame.kind === "bike").map((frame) => frame.name);
+  assert.deepEqual(unchanged("pele"), []);
+  assert.deepEqual(unchanged("cabelo"), []);
+  // de costas na Bicycle o cabelo cobre a blusa; a saia e os pés ficam atrás da Bicycle
+  assert.deepEqual(unchanged("camisa"), ["bike1", "bike5", "bike6"]);
+  assert.deepEqual(unchanged("calca"), bikes);
+  assert.deepEqual(unchanged("sapato"), [...bikes, "surf1"]);
+  // os olhos no mapa são pretos: a cor deles não muda o boneco
+  assert.equal(unchanged("olhos").length, MAP_FRAMES.length);
+  // a cor escolhida vira a principal da peça (a camisa vermelha da roupa aventureiro de frente)
+  const red = COLORS.camisa.find((color) => lightness(color.cor) > 0.3 && (color.cor >> 16) > 0xb0 && ((color.cor >> 8) & 0xff) < 0x70)!;
+  const dressed = withPiece(BARE, "roupa", "aventureiro");
+  const recolored = composeMap(withColor(dressed, "camisa", red.id), 0);
+  assert.ok(recolored.includes(red.cor), "a cor " + red.nome + " aparece");
+
+  // cabelo claro: as linhas pretas em volta do cabelo viram um tom escuro da cor; com cabelo escuro, ficam pretas
+  const hair = withPiece(BARE, "cabelo", "aventureiro");
+  const light = COLORS.cabelo.find((color) => lightness(color.cor) >= 0.5)!;
+  const dark = COLORS.cabelo.find((color) => lightness(color.cor) < 0.3 && color.id !== "leaf")!;
+  for (const name of ["andar0", "andar1", "andar2", "bike2"]) {
+    const frame = frameOf(name);
+    const lines = mapLayer("cabelo", "aventureiro", frame)!.over.filter((dot) => dot.line);
+    assert.ok(lines.length > 0, name + ": há contorno de cabelo");
+    const withLight = composeMap(withColor(hair, "cabelo", light.id), frame);
+    const withDark = composeMap(withColor(hair, "cabelo", dark.id), frame);
+    for (const dot of lines) {
+      assert.equal(withLight[dot.at], darkTone(light.cor), name + " claro em " + dot.at);
+      assert.equal(withDark[dot.at], 0, name + " escuro em " + dot.at);
+    }
+  }
+
+  // o sapato da Sabrina fica por cima do vestido; o vestido da Lorelei, por cima do sapato
+  for (const [dress, shoesOver] of [["sabrina", true], ["lorelei", false]] as const) {
+    const look = withPiece(withPiece(BARE, "roupa", dress), "sapato", "sapato");
+    const frame = frameOf("andar0");
+    const cell = composeMap(look, frame);
+    const shoes = new Map(mapLayer("sapato", "sapato", frame)!.over.map((dot) => [dot.at, dot.color]));
+    const clothes = mapLayer("roupa", dress, frame)!.over.filter((dot) => shoes.has(dot.at) && shoes.get(dot.at) !== dot.color);
+    assert.ok(clothes.length > 0, dress + ": a roupa e o sapato se cruzam");
+    for (const dot of clothes) assert.equal(cell[dot.at], shoesOver ? shoes.get(dot.at) : dot.color, dress + " em " + dot.at);
+  }
+
+  // o chapéu fica por cima do cabelo em todos os quadros
+  for (const [frame, info] of MAP_FRAMES.entries()) {
+    const look = withPiece(withPiece(BARE, "cabelo", "erika"), "chapeu", "red");
+    const cell = composeMap(look, frame);
+    for (const dot of mapLayer("chapeu", "red", frame)!.over) assert.equal(cell[dot.at], dot.color, info.name + " em " + dot.at);
+  }
+});
+
+test("mapa da Leaf: a tira com o código no nome do arquivo", () => {
+  const look = withColor(withPiece(withPiece(DEFAULT_LOOK, "roupa", "misty"), "cabelo", "erika"), "cabelo", COLORS.cabelo[3]!.id);
+  const code = encodeLook(look);
+  for (const file of Object.keys(MAP_GRAPHICS)) {
+    const strip = dressedMapSheet(file + "@" + code)!;
+    assert.ok(strip, file);
+    assert.deepEqual(strip, leafMapStrip(file, look));
+    assert.notDeepEqual(strip.data, leafMapStrip(file, DEFAULT_LOOK)!.data);
+  }
+  assert.equal(dressedMapSheet("assets/overworld/objects/green_normal.png@???"), undefined);
+  assert.equal(dressedMapSheet("assets/overworld/objects/red_normal.png@" + code), undefined);
+  assert.equal(dressedMapSheet("assets/overworld/objects/green_normal.png"), undefined);
+  assert.ok(colorOf("cabelo", look.cores.cabelo));
+});

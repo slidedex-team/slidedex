@@ -54,3 +54,12 @@ export function relate(color: number, from: number, to: number): number {
 
 /** Luz da cor de 0 a 1 (HSL). */
 export const lightness = (color: number) => toHsl(color)[2];
+
+/** Matiz (0 a 360), saturação e luz (0 a 1) da cor. */
+export const hslOf = (color: number): Hsl => toHsl(color);
+
+/** Um tom escuro da cor (a mesma matiz e saturação, luz 0,2): o preto do cabelo quando o cabelo é claro. */
+export function darkTone(color: number): number {
+  const [h, s] = toHsl(color);
+  return fromHsl([h, s, 0.2]);
+}

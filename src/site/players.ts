@@ -29,6 +29,9 @@ export function photoOf(record: Pick<PlayerRecord, "female" | "state">): string 
   return "/img/foto/" + (record.female ? "leaf" : "red") + "-frente" + (code ? "-" + code : "") + ".png";
 }
 
+/** O código do visual da Leaf (o boneco do mapa e a foto montados com ele), ou undefined no visual padrão e no Red. */
+export const visualOf = (record: Pick<PlayerRecord, "female" | "state">): string | undefined => lookCode(record.female, record.state.look);
+
 /** O visual da Leaf (só o que confere com as listas; o Red não tem visual por enquanto). */
 function savedLook(female: boolean, value: unknown): { look?: LeafLook } {
   const look = female ? parseLook(value) : undefined;

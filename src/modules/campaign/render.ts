@@ -7,6 +7,7 @@ import { loadDefaultBattleAssets, loadDefaultSprites } from "../battle-render/sc
 import { cropImage, fillRect, upscale } from "../battle-render/image.js";
 import { drawText, encodeText, measureText } from "../battle-render/font.js";
 import { drawMultichoice, type MultichoiceWindow } from "../pc-render/menus.js";
+import { dressedMapSheet } from "../look/overworld.js";
 import { dressedPhoto } from "../look/render.js";
 import type { Facing, SceneFrame } from "./state.js";
 import { cellBehavior, liveCell, type World, type WorldMap } from "./world.js";
@@ -38,8 +39,8 @@ export function image(file: string): Promise<RgbaImage> {
     return cached.image;
   }
   const [base, code] = file.split("@") as [string, string | undefined];
-  // "foto.png@código": a foto de frente da Leaf com o visual do site
-  const dressed = code !== undefined ? dressedPhoto(file) : undefined;
+  // "foto.png@código": a foto de frente da Leaf com o visual do site; "green_normal.png@código": o boneco do mapa
+  const dressed = code !== undefined ? (dressedPhoto(file) ?? dressedMapSheet(file)) : undefined;
   const loaded = code !== undefined ? (dressed ? Promise.resolve(dressed) : image(base)) : readFile(paths.resolve(file)).then(async (buffer) => localizeImage(file, await decodeRgba(buffer)));
   const entry = { image: loaded, bytes: 0 };
   images.set(file, entry);
@@ -72,13 +73,14 @@ function frameFor(facing: Facing, frames: number, step: 0 | 1 | 2 = 0): { index:
   return { index: step && frames >= 9 ? 3 + base * 2 + step - 1 : base, flip: facing === "right" };
 }
 
-/** O sprite virado para o lado (parado, ou num dos dois passos da caminhada). */
+/** O sprite virado para o lado (parado, ou num dos dois passos da caminhada). "OBJ_EVENT_GFX_GREEN_NORMAL@código": a Leaf com o visual. */
 export async function sprite(world: World, gfx: string, facing: Facing, step: 0 | 1 | 2 = 0): Promise<RgbaImage | undefined> {
-  const info = world.graphics[gfx];
+  const [name, code] = gfx.split("@") as [string, string | undefined];
+  const info = world.graphics[name];
   if (!info) return undefined;
-  const sheet = await image(info.file);
+  const sheet = await image(code ? info.file + "@" + code : info.file);
   // a Arvorezinha e a pedra rachada não viram: os outros quadros são a animação do Cut e do Rock Smash
-  const { index, flip } = STILL.has(gfx) ? { index: 0, flip: false } : frameFor(facing, info.frames, step);
+  const { index, flip } = STILL.has(name) ? { index: 0, flip: false } : frameFor(facing, info.frames, step);
   const frame = createImage(info.width, info.height);
   blit(frame, sheet, 0, 0, { sx: index * info.width, sy: 0, width: info.width, height: info.height });
   return flip ? flipHorizontal(frame) : frame;
@@ -161,7 +163,7 @@ export function onScreen(camera: Camera, x: number, y: number): boolean {
   return cx >= camera.originX && cx < camera.originX + camera.viewW && cy >= camera.originY && cy < camera.originY + camera.viewH;
 }
 
-export async function renderOverworld(world: World, scene: Omit<SceneFrame, "text">, options: { female: boolean; scale?: number; labels?: MapLabel[]; menu?: MultichoiceWindow }): Promise<Buffer> {
+export async function renderOverworld(world: World, scene: Omit<SceneFrame, "text">, options: { female: boolean; look?: string; scale?: number; labels?: MapLabel[]; menu?: MultichoiceWindow }): Promise<Buffer> {
   // com um multichoice aberto a tela é a do GBA inteira (a janela fica em tiles da tela), mesmo num cômodo pequeno
   const camera = options.menu ? { originX: scene.player.x * 16 + 8 - SCREEN_W / 2, originY: scene.player.y * 16 + 16 - SCREEN_H / 2, viewW: SCREEN_W, viewH: SCREEN_H } : await cameraFor(world, scene);
   const canvas = await composeOverworld(world, scene, camera, options);
@@ -379,7 +381,8 @@ async function patchedLayers(map: WorldMap, tiles: SceneFrame["tiles"]): Promise
   return out;
 }
 
-export async function composeOverworld(world: World, scene: Omit<SceneFrame, "text">, camera: Camera, options: { female: boolean; hidePlayer?: boolean }): Promise<RgbaImage> {
+/** options.look: o código do visual da Leaf (lookCode), para o boneco do jogador no mapa. */
+export async function composeOverworld(world: World, scene: Omit<SceneFrame, "text">, camera: Camera, options: { female: boolean; look?: string; hidePlayer?: boolean }): Promise<RgbaImage> {
   const map = world.maps[scene.map];
   if (!map) throw new Error("Mapa desconhecido: " + scene.map);
   const { originX, originY, viewW, viewH } = camera;
@@ -408,12 +411,12 @@ export async function composeOverworld(world: World, scene: Omit<SceneFrame, "te
   const playerGfx = scene.avatar === "surf" ? "OBJ_EVENT_GFX_" + who + "_SURF" : scene.avatar === "bike" ? "OBJ_EVENT_GFX_" + who + "_BIKE" : "OBJ_EVENT_GFX_" + who + "_NORMAL";
   const actors = [
     ...scene.objects.map((object) => ({ gfx: object.gfx, x: object.x, y: object.y, facing: object.facing, player: false })),
-    ...(options.hidePlayer ? [] : [{ gfx: world.graphics[playerGfx] ? playerGfx : "OBJ_EVENT_GFX_" + who + "_NORMAL", x: scene.player.x, y: scene.player.y, facing: scene.player.facing, player: true }]),
+    ...(options.hidePlayer ? [] : [{ gfx: (world.graphics[playerGfx] ? playerGfx : "OBJ_EVENT_GFX_" + who + "_NORMAL") + (options.female && options.look ? "@" + options.look : ""), x: scene.player.x, y: scene.player.y, facing: scene.player.facing, player: true }]),
   ].sort((a, b) => a.y - b.y);
   const grass = world.graphics.TALL_GRASS ? await image(world.graphics.TALL_GRASS.file) : undefined;
   for (const actor of actors) {
-    // outro jogador (service.ts otherPlayers): o boneco do jogador dele, de Bicycle ou surfando como na tela dele
-    const rider = /^OBJ_EVENT_GFX_(RED|GREEN)_(BIKE|SURF)$/.exec(actor.gfx);
+    // outro jogador (service.ts otherPlayers): o boneco do jogador dele, de Bicycle ou surfando como na tela dele (com "@código", o visual da Leaf dele)
+    const rider = /^OBJ_EVENT_GFX_(RED|GREEN)_(BIKE|SURF)(@.*)?$/.exec(actor.gfx);
     // surfando: a prancha azul embaixo (sSurfBlobAnim: 0 de frente, 2 de costas, 4 de lado) e o jogador sentado nela
     const surfing = actor.player ? scene.avatar === "surf" : rider?.[2] === "SURF";
     if (surfing) {

@@ -8,19 +8,19 @@ let mePromise: Promise<Me | null> | null = null;
 /** Quem entrou (GET /api/eu, uma vez por página). */
 export const account = () => (mePromise ??= getJson<Me>("/api/eu"));
 
-/** O personagem de cada um: a cabeça do boneco do jogo (o mesmo do mapa). */
-export const spriteOf = (menina: boolean, lado = "down") => "/img/personagem/" + (menina ? "green" : "red") + "-" + lado + ".png" + (document.body.dataset.look ? "?v=" + document.body.dataset.look : "");
+/** O personagem de cada um: a cabeça do boneco do mapa (o da Leaf com o visual escolhido no site). */
+export const spriteOf = (menina: boolean, lado = "down", visual?: string) => "/img/personagem/" + (menina ? (visual ? "leaf-" + visual : "green") : "red") + "-" + lado + ".png" + (document.body.dataset.look ? "?v=" + document.body.dataset.look : "");
 
 /** A foto de frente de cada um (a do cartão de treinador): a da Leaf vem com o visual escolhido no site. */
 export const photoUrl = (player: { menina: boolean; foto?: string }) => (player.foto ?? "/img/foto/" + (player.menina ? "leaf" : "red") + "-frente.png") + (document.body.dataset.look ? "?v=" + document.body.dataset.look : "");
 
-export function avatarHtml(player: { menina: boolean; online?: boolean }, size?: number, extra = ""): string {
-  return '<span class="av' + (player.online ? " on" : "") + (extra ? " " + extra : "") + '" style="background-image:url(' + spriteOf(player.menina) + ")" + (size ? ";--s:" + size + "px" : "") + '" aria-hidden="true"></span>';
+export function avatarHtml(player: { menina: boolean; visual?: string; online?: boolean }, size?: number, extra = ""): string {
+  return '<span class="av' + (player.online ? " on" : "") + (extra ? " " + extra : "") + '" style="background-image:url(' + spriteOf(player.menina, "down", player.visual) + ")" + (size ? ";--s:" + size + "px" : "") + '" aria-hidden="true"></span>';
 }
 
-export function avatar(player: { menina: boolean; online?: boolean }, size?: number, extra = ""): HTMLElement {
+export function avatar(player: { menina: boolean; visual?: string; online?: boolean }, size?: number, extra = ""): HTMLElement {
   const node = el("span", { class: "av" + (player.online ? " on" : "") + (extra ? " " + extra : ""), "aria-hidden": "true" });
-  node.style.backgroundImage = "url(" + spriteOf(player.menina) + ")";
+  node.style.backgroundImage = "url(" + spriteOf(player.menina, "down", player.visual) + ")";
   if (size) node.style.setProperty("--s", size + "px");
   return node;
 }

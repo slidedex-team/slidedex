@@ -6,7 +6,7 @@ import type { SiteContext } from "../context.js";
 import { feedEntry, parseFeedEvents } from "../feed.js";
 import { json, type Route } from "../http.js";
 import { pokemonSummary } from "../pages.js";
-import { parsePlayers, type PlayerRecord } from "../players.js";
+import { parsePlayers, visualOf, type PlayerRecord } from "../players.js";
 import { playerStatus } from "../status.js";
 import { travelInfo } from "../travel.js";
 import type { SiteViews } from "../views.js";
@@ -82,7 +82,7 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
       if (!ctx.auth) return json({ configurado: false, logado: false });
       if (!user) return json({ configurado: true, logado: false });
       const record = players.get(user.id);
-      return json({ configurado: true, logado: true, nome: user.name, avatar: avatarUrl(user), perfil: record?.name || null, jogo: record ? { lugar: mapLabel(record.state.map), atualizado: record.updatedAt, menina: record.female, ...playerStatus(catalog.world, record) } : null });
+      return json({ configurado: true, logado: true, nome: user.name, avatar: avatarUrl(user), perfil: record?.name || null, jogo: record ? { lugar: mapLabel(record.state.map), atualizado: record.updatedAt, menina: record.female, ...(visualOf(record) ? { visual: visualOf(record) } : {}), ...playerStatus(catalog.world, record) } : null });
     }
     if (slug === "eu" && extra === "mapa" && parts.length === 3) {
       if (!user) return json({ logado: false }, 401);

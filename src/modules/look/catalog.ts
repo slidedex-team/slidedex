@@ -1,7 +1,7 @@
 /**
- * O visual da Leaf (a foto de frente, 64×64, do cartão de treinador): as peças da folha do dono
- * (data/look/leaf-folha.png, ver render.ts) e as cores de cada parte. Só a jogadora tem visual por enquanto: o Red,
- * as costas na batalha e o boneco do mapa ficam com o desenho do jogo.
+ * O visual da Leaf: a foto de frente (64×64, do cartão de treinador, render.ts) e o boneco do mapa (overworld.ts), com
+ * as peças das folhas do dono (data/look) e as cores de cada parte. Só a jogadora tem visual por enquanto: o Red e as
+ * costas na batalha ficam com o desenho do jogo.
  *
  * O visual guardado no save (state.look) é { v: 2, roupa, cabelo, chapeu, sapato, cores }, com os ids das listas
  * abaixo. O código curto (lookCode) é um caractere por escolha, na ordem das listas: vai na URL das imagens e no
@@ -87,8 +87,8 @@ export const PIECES: Record<PiecePart, LookPiece[]> = {
   sapato: [
     { id: "descalco", nome: "Descalça" },
     { id: "leaf", nome: "Leaf", cores: { sapato: "leaf" } },
-    { id: "tenis", nome: "Tênis", cores: { sapato: "tenis" } },
-    { id: "sapato", nome: "Sapato" },
+    { id: "tenis", nome: "Tênis", cores: { sapato: "leaf" } },
+    { id: "sapato", nome: "Sapato", cores: { sapato: "preto" } },
   ],
 };
 
@@ -186,10 +186,10 @@ export const COLORS: Record<ColorPart, LookColor[]> = {
     { id: "amarelo", nome: "Amarelo", cor: 0xe8c040 },
   ],
   sapato: [
-    { id: "leaf", nome: "Azul", cor: 0x528bb4 },
+    { id: "leaf", nome: "Vermelho", cor: 0xc54141 },
     { id: "tenis", nome: "Branco", cor: 0xd5d5de },
     { id: "preto", nome: "Preto", cor: 0x383840 },
-    { id: "vermelho", nome: "Vermelho", cor: 0xd04040 },
+    { id: "azul", nome: "Azul", cor: 0x528bb4 },
     { id: "marrom", nome: "Marrom", cor: 0x805030 },
     { id: "rosa", nome: "Rosa", cor: 0xf080b0 },
     { id: "verde", nome: "Verde", cor: 0x48a048 },
@@ -211,6 +211,9 @@ export function withPiece(look: LeafLook, part: PiecePart, id: string): LeafLook
 export const pieceOf = (part: PiecePart, id: string) => PIECES[part].find((piece) => piece.id === id);
 export const colorOf = (part: ColorPart, id: string) => COLORS[part].find((color) => color.id === id);
 
+/** Cores que mudaram de nome: o sapato "vermelho" virou o vermelho do sapato da Leaf (quando a cor passou a pintar o sapato e não a meia). */
+const RENAMED: Partial<Record<ColorPart, Record<string, string>>> = { sapato: { vermelho: "leaf" } };
+
 /** O visual guardado, conferido: peça e cor precisam estar nas listas. Um visual velho (o código do Red) ou inválido não vale. */
 export function parseLook(value: unknown): LeafLook | undefined {
   if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
@@ -219,14 +222,15 @@ export function parseLook(value: unknown): LeafLook | undefined {
   const cores = look.cores as Partial<Record<ColorPart, unknown>> | undefined;
   if (!cores || typeof cores !== "object") return undefined;
   for (const part of PIECE_PARTS) if (typeof look[part] !== "string" || !pieceOf(part, look[part] as string)) return undefined;
-  for (const part of COLOR_PARTS) if (typeof cores[part] !== "string" || !colorOf(part, cores[part] as string)) return undefined;
+  const color = (part: ColorPart) => (typeof cores[part] === "string" ? (RENAMED[part]?.[cores[part] as string] ?? (cores[part] as string)) : undefined);
+  for (const part of COLOR_PARTS) if (!colorOf(part, color(part) ?? "")) return undefined;
   return {
     v: 2,
     roupa: look.roupa as string,
     cabelo: look.cabelo as string,
     chapeu: look.chapeu as string,
     sapato: look.sapato as string,
-    cores: Object.fromEntries(COLOR_PARTS.map((part) => [part, cores[part] as string])) as Record<ColorPart, string>,
+    cores: Object.fromEntries(COLOR_PARTS.map((part) => [part, color(part)!])) as Record<ColorPart, string>,
   };
 }
 
@@ -257,7 +261,7 @@ export function lookCode(female: boolean, saved: unknown): string | undefined {
   return look && !isDefaultLook(look) ? encodeLook(look) : undefined;
 }
 
-/** "@código" para pedir a foto de frente com o visual ("leaf.png@código"), ou "" no visual padrão. */
+/** "@código" para pedir a foto de frente ou o boneco do mapa com o visual ("leaf.png@código"), ou "" no visual padrão. */
 export const lookSuffix = (female: boolean, saved: unknown) => {
   const code = lookCode(female, saved);
   return code ? "@" + code : "";

@@ -6,7 +6,7 @@ import { achievement } from "../modules/missions/rules.js";
 import { avatarUrl, type SiteUser } from "./auth.js";
 import type { SiteContext } from "./context.js";
 import { interaction } from "./interact.js";
-import { photoOf, type PlayerRecord } from "./players.js";
+import { photoOf, visualOf, type PlayerRecord } from "./players.js";
 import { isOnline, playerStatus, stateVersion } from "./status.js";
 import { hostOf, trail, type TrailPoint } from "./travel.js";
 
@@ -56,6 +56,7 @@ export function createViews(ctx: SiteContext) {
         lugar: mapLabel(state.map),
         mapa: state.map,
         menina: record.female,
+        ...(visualOf(record) ? { visual: visualOf(record) } : {}),
         ...playerStatus(catalog.world, record),
         atualizado: record.updatedAt,
         voce: where ? { view: where.view, x: where.ox + state.player.x * 16, y: where.oy + state.player.y * 16 } : null,
@@ -109,6 +110,7 @@ export function createViews(ctx: SiteContext) {
       lado: FACINGS.includes(record.state.player.facing) ? record.state.player.facing : "down",
       menina: record.female,
       foto: photoOf(record),
+      ...(visualOf(record) ? { visual: visualOf(record) } : {}),
       ...playerStatus(catalog.world, record),
       lugar: mapLabel(record.state.map),
       online: isOnline(record, now),
@@ -134,6 +136,7 @@ export function createViews(ctx: SiteContext) {
       lugar: mapLabel(record.state.map),
       mapa: record.state.map,
       menina: record.female,
+      ...(visualOf(record) ? { visual: visualOf(record) } : {}),
       voce: where ? { view: where.view, x: where.ox + record.state.player.x * 16, y: where.oy + record.state.player.y * 16 } : null,
       ...playerStatus(catalog.world, record),
       viagem: record.state.journey ? [record.state.journey.key, record.state.journey.clock, record.state.journey.until ?? null, record.state.journey.steps].join("|") : null,

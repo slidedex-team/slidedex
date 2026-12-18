@@ -3,7 +3,7 @@ import UPNG from "upng-js";
 import { paths } from "../../shared/paths.js";
 import type { RgbaImage } from "../battle-render/image.js";
 import { colorOf, decodeLook, DEFAULT_LOOK, encodeLook, PIECES, type ColorPart, type LeafLook, type PiecePart } from "./catalog.js";
-import { lightness, relate } from "./color.js";
+import { darkTone, lightness, relate } from "./color.js";
 
 /**
  * A foto de frente da Leaf montada a partir da folha do dono (data/look/leaf-folha.png), recortada pixel por pixel.
@@ -19,6 +19,9 @@ import { lightness, relate } from "./color.js";
  *
  * Cada cor de uma peça muda junto com a cor escolhida para a parte dela, mantendo a relação com a cor principal da
  * peça (color.ts): com a cor principal da peça, a peça sai idêntica à folha.
+ *
+ * Por cima da folha entram os ajustes pedidos depois (ADJUSTS, SHOES_OVER, SHOES e a linha do cabelo claro): cada um
+ * declarado aqui e conferido no teste a partir do recorte da folha.
  */
 export const SHEET = {
   file: "data/look/leaf-folha.png",
@@ -99,12 +102,39 @@ const CLOTHES: Record<string, { cima?: number[]; baixo?: number[]; cintura?: num
   lorelei: { baixo: [0x9870c8, 0xc8a0f8, 0xffffff] },
 };
 
+/**
+ * Os sapatos: as cores do sapato em si (a meia fica como está) e a cor principal. O "Sapato" é todo preto no desenho:
+ * por dentro do contorno ele pinta com a cor escolhida (no preto da lista, o desenho), e o contorno fica preto.
+ */
+const SHOES: Record<string, { cores: number[]; principal: number; preto?: boolean }> = {
+  leaf: { cores: [0xc54141, 0xd5d5de, 0xffffff], principal: 0xc54141 },
+  tenis: { cores: [0xc54141, 0xd5d5de, 0xffffff], principal: 0xc54141 },
+  sapato: { cores: [], principal: 0x383840, preto: true },
+};
+
+export interface Adjust {
+  dx?: number;
+  dy?: number;
+  stretch?: { x: number; by: number };
+}
+
+/**
+ * Ajustes de posição das peças em relação à folha: o chapéu Aventureiro 1 px mais alto, o Maníaco 1 px para a
+ * direita e o Jovem 2 px mais comprido para a direita (as colunas depois de x andam 2 px e a coluna x se repete).
+ */
+export const ADJUSTS: Partial<Record<PiecePart, Record<string, Adjust>>> = {
+  chapeu: { aventureiro: { dy: -1 }, maniaco: { dx: 1 }, jovem: { stretch: { x: 33, by: 2 } } },
+};
+
+/** Roupas em que o sapato fica por cima da roupa (a saia da Sabrina desce até o pé). */
+export const SHOES_OVER = new Set(["sabrina"]);
+
 /** Cabelos com cor de pele (o da Leaf é marrom como o contorno da pele): essas cores são cabelo, menos nas sombras. */
 const HAIRS: Record<string, { cores: number[]; sombra: [number, number][] }> = {
   leaf: { cores: [0x7b5a52, 0xcd9473], sombra: [[30, 18]] },
 };
 
-interface Dot {
+export interface Dot {
   at: number;
   /** -1: apaga o pixel. */
   color: number;
@@ -112,6 +142,10 @@ interface Dot {
   group: ColorPart | null;
   /** A cor principal da parte nesta peça (a cor do pixel acompanha a escolhida a partir dela). */
   anchor: number;
+  /** Pinta com a cor escolhida em si (o miolo do sapato preto), menos com a cor da própria peça. */
+  flat?: boolean;
+  /** O preto do cabelo: com uma cor clara de cabelo (que não é a da peça), vira um tom escuro dela. */
+  line?: boolean;
 }
 
 interface Layer {
@@ -145,7 +179,7 @@ function groupOf(part: PiecePart, id: string, at: number, color: number): ColorP
   if (color === 0x000000) return null;
   if (SKIN.has(color) && SKIN.has(under) && !hair?.cores.includes(color)) return "pele";
   if (part === "cabelo") return "cabelo";
-  if (part === "sapato") return "sapato";
+  if (part === "sapato") return SHOES[id]?.cores.includes(color) ? "sapato" : null;
   if (part === "chapeu") return null;
   const spec = CLOTHES[id] ?? {};
   if (spec.baixo?.includes(color)) return "calca";
@@ -153,11 +187,11 @@ function groupOf(part: PiecePart, id: string, at: number, color: number): ColorP
   return spec.cintura !== undefined && y >= spec.cintura && x >= LEGS[0] && x <= LEGS[1] ? "calca" : "camisa";
 }
 
-function withAnchors(dots: Omit<Dot, "anchor">[], principal?: number, own?: readonly number[]): { dots: Dot[]; anchors: Partial<Record<ColorPart, number>> } {
+function withAnchors(dots: Omit<Dot, "anchor">[], principal: Partial<Record<ColorPart, number | undefined>> = {}, own?: readonly number[]): { dots: Dot[]; anchors: Partial<Record<ColorPart, number>> } {
   const anchors: Partial<Record<ColorPart, number>> = { pele: skinAnchor() };
   for (const group of new Set(dots.map((dot) => dot.group))) {
     if (!group || group === "pele") continue;
-    const main = (group === "camisa" ? principal : undefined) ?? mainColor(dots.filter((dot) => dot.group === group && dot.color >= 0).map((dot) => dot.color), own);
+    const main = principal[group] ?? mainColor(dots.filter((dot) => dot.group === group && dot.color >= 0).map((dot) => dot.color), own);
     if (main !== undefined) anchors[group] = main;
   }
   return { dots: dots.map((dot) => ({ ...dot, anchor: (dot.group && anchors[dot.group]) ?? dot.color })), anchors };
@@ -189,6 +223,31 @@ function adoptCovered(raw: Omit<Dot, "anchor">[], cell: Cell): void {
 
 const layers = new Map<string, Layer>();
 
+const near = (at: number) => {
+  const [x, y] = xy(at);
+  return [x > 0 ? at - 1 : -1, x < SHEET.size - 1 ? at + 1 : -1, y > 0 ? at - SHEET.size : -1, y < SHEET.size - 1 ? at + SHEET.size : -1].filter((next) => next >= 0);
+};
+
+/** O miolo do sapato todo preto: o preto que não encosta no fundo (o contorno de fora fica preto). */
+function shoeInside(raw: Omit<Dot, "anchor">[], cell: Cell): void {
+  for (const dot of raw) if (dot.color === 0 && near(dot.at).length === 4 && near(dot.at).every((next) => cell[next]! >= 0)) Object.assign(dot, { group: "sapato", flat: true });
+}
+
+/** Os ajustes de posição (ADJUSTS) aplicados aos pixels de uma peça num quadro de width × height. */
+export function adjustDots<T extends { at: number }>(dots: T[], adjust: Adjust | undefined, width: number, height = width): T[] {
+  if (!adjust) return dots;
+  const out: T[] = [];
+  for (const dot of dots) {
+    const x = dot.at % width;
+    const y = Math.floor(dot.at / width);
+    const ty = y + (adjust.dy ?? 0);
+    const stretch = adjust.stretch;
+    const xs = stretch ? (x > stretch.x ? [x + stretch.by] : x === stretch.x ? Array.from({ length: stretch.by + 1 }, (_, n) => x + n) : [x]) : [x + (adjust.dx ?? 0)];
+    for (const tx of xs) if (tx >= 0 && tx < width && ty >= 0 && ty < height) out.push({ ...dot, at: ty * width + tx });
+  }
+  return out;
+}
+
 /** A peça (o que ela muda na base), ou undefined na primeira opção de cada linha (nenhuma roupa, careca…). */
 export function pieceLayer(part: PiecePart, id: string): Layer | undefined {
   if (PIECES[part][0]!.id === id || !PIECES[part].some((piece) => piece.id === id)) return undefined;
@@ -204,11 +263,28 @@ export function pieceLayer(part: PiecePart, id: string): Layer | undefined {
       raw.push({ at, color, group: color < 0 ? null : groupOf(part, id, at, color) });
     }
     adoptCovered(raw, cell);
-    const { dots, anchors } = withAnchors(raw, part === "roupa" ? CLOTHES[id]?.principal : undefined, part === "cabelo" ? HAIRS[id]?.cores : undefined);
+    if (part === "sapato" && SHOES[id]?.preto) shoeInside(raw, cell);
+    const principal = part === "roupa" ? { camisa: CLOTHES[id]?.principal } : part === "sapato" ? { sapato: SHOES[id]?.principal } : {};
+    const { dots: plainDots, anchors } = withAnchors(raw, principal, part === "cabelo" ? HAIRS[id]?.cores : undefined);
+    if (part === "cabelo") hairLines(plainDots, anchors, SHEET.size);
+    const dots = adjustDots(plainDots, ADJUSTS[part]?.[id], SHEET.size);
     layer = { under: dots.filter((dot) => dot.color < 0 || dot.group === "pele"), over: dots.filter((dot) => dot.color >= 0 && dot.group !== "pele"), anchors };
     layers.set(key, layer);
   }
   return layer;
+}
+
+/** O preto do cabelo que encosta no cabelo (o contorno e os fios): com cabelo claro ele vira um tom escuro da cor. */
+export function hairLines(dots: Dot[], anchors: Partial<Record<ColorPart, number>>, width: number): void {
+  const groups = new Map(dots.map((dot) => [dot.at, dot.group]));
+  const anchor = anchors.cabelo;
+  if (anchor === undefined) return;
+  for (const dot of dots) {
+    if (dot.color !== 0) continue;
+    const x = dot.at % width;
+    const around = [x > 0 ? dot.at - 1 : -1, x < width - 1 ? dot.at + 1 : -1, dot.at - width, dot.at + width];
+    if (around.some((next) => groups.get(next) === "cabelo")) Object.assign(dot, { line: true, anchor });
+  }
 }
 
 /** A cor principal de cada parte da peça na folha. */
@@ -231,8 +307,9 @@ function baseLayer(): Dot[] {
 }
 
 const UNDER_ORDER: PiecePart[] = ["roupa", "chapeu", "sapato", "cabelo"];
-/** O cabelo atrás da roupa, o chapéu por cima do cabelo. */
+/** O cabelo atrás da roupa, o chapéu por cima do cabelo (e, nas roupas de SHOES_OVER, o sapato por cima da roupa). */
 const OVER_ORDER: PiecePart[] = ["cabelo", "sapato", "roupa", "chapeu"];
+const SHOES_OVER_ORDER: PiecePart[] = ["cabelo", "roupa", "sapato", "chapeu"];
 
 /** Os ajustes de um par de peças: onde a Leaf do jogo não é só a soma da roupa, do cabelo e do chapéu dela. */
 interface Fit {
@@ -249,7 +326,7 @@ function compose(look: LeafLook, paint: Paint, withFits: boolean): Cell {
   for (const dot of baseLayer()) canvas[dot.at] = paint(dot);
   const pieces = new Map(UNDER_ORDER.map((part) => [part, pieceLayer(part, look[part])]));
   for (const part of UNDER_ORDER) for (const dot of pieces.get(part)?.under ?? []) canvas[dot.at] = paint(dot);
-  for (const part of OVER_ORDER) for (const dot of pieces.get(part)?.over ?? []) canvas[dot.at] = paint(dot);
+  for (const part of SHOES_OVER.has(look.roupa) ? SHOES_OVER_ORDER : OVER_ORDER) for (const dot of pieces.get(part)?.over ?? []) canvas[dot.at] = paint(dot);
   if (withFits) for (const fit of leafFits()) if (fit.pair.every((part) => look[part] === "leaf")) for (const dot of fit.dots) canvas[dot.at] = paint(dot);
   return canvas;
 }
@@ -277,13 +354,29 @@ function leafFits(): Fit[] {
   return fits;
 }
 
+/** A partir de que luz (HSL) o cabelo conta como claro, para o preto dele virar um tom escuro da cor. */
+export const LIGHT_HAIR = 0.5;
+
+/**
+ * A cor de cada pixel com as cores escolhidas: acompanha a principal da peça (relate), o miolo do sapato preto pinta
+ * com a cor em si e o preto do cabelo vira um tom escuro da cor quando o cabelo é claro (e não é o da peça).
+ */
+export function painter(look: LeafLook): (dot: Dot) => number {
+  const chosen = Object.fromEntries(Object.entries(look.cores).map(([part, id]) => [part, colorOf(part as ColorPart, id)?.cor])) as Record<ColorPart, number | undefined>;
+  return (dot) => {
+    if (dot.line) {
+      const hair = chosen.cabelo;
+      return hair !== undefined && hair !== dot.anchor && lightness(hair) >= LIGHT_HAIR ? darkTone(hair) : dot.color;
+    }
+    const to = dot.group ? chosen[dot.group] : undefined;
+    if (dot.color < 0 || to === undefined || to === dot.anchor) return dot.color;
+    return dot.flat ? to : relate(dot.color, dot.anchor, to);
+  };
+}
+
 /** A foto montada, como quadro de cores (para os testes compararem com a folha). */
 export function composeLook(look: LeafLook): Cell {
-  const chosen = Object.fromEntries(Object.entries(look.cores).map(([part, id]) => [part, colorOf(part as ColorPart, id)?.cor])) as Record<ColorPart, number | undefined>;
-  return compose(look, (dot) => {
-    const to = dot.group ? chosen[dot.group] : undefined;
-    return dot.color < 0 || to === undefined ? dot.color : relate(dot.color, dot.anchor, to);
-  }, true);
+  return compose(look, painter(look), true);
 }
 
 export function cellImage(cell: Cell): RgbaImage {

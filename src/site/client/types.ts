@@ -35,6 +35,8 @@ export interface Player {
   cartao?: { insignias: number; titulo?: string; equipe: string[] };
   /** A foto de frente (a do cartão de treinador), com o visual da Leaf escolhido no site. */
   foto?: string;
+  /** O código do visual da Leaf (o boneco do mapa com ele); sem ele, o boneco do jogo. */
+  visual?: string;
 }
 
 /** O seu jogo como o ao vivo manda a cada passo. */
@@ -44,6 +46,7 @@ export interface SelfUpdate {
   lugar: string;
   mapa: string;
   menina: boolean;
+  visual?: string;
   voce: { view: string; x: number; y: number } | null;
   forma?: Form;
   estado?: string;
@@ -58,7 +61,7 @@ export interface Me {
   nome?: string;
   avatar?: string;
   perfil?: string | null;
-  jogo?: { lugar: string; atualizado: number; menina: boolean; forma?: Form; estado?: string; balao?: string } | null;
+  jogo?: { lugar: string; atualizado: number; menina: boolean; visual?: string; forma?: Form; estado?: string; balao?: string } | null;
 }
 
 export interface FeedEntry {

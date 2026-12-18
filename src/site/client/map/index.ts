@@ -1271,7 +1271,7 @@ export function startMap(): void {
       return;
     }
     const form = FORMS[spot.forma] || FORMS[""];
-    const src = spriteUrl({ menina: me && me.menina }, spot.lado, spot.forma, true);
+    const src = spriteUrl({ menina: me && me.menina, visual: me && me.visual }, spot.lado, spot.forma, true);
     if (!walker || !walker.isConnected) {
       if (walker) walker.remove();
       walker = el("div", { class: "walker", title: "Você, viajando", role: "img", "aria-label": "Você" }, el("span", { class: "walker-sprite" }));

@@ -187,6 +187,8 @@ test("site: Personagem, o visual da Leaf vai para o bot e a foto de frente sai c
   const list = (await read("/api/jogadores", { cookies })).jogadores as { nome: string; foto: string }[];
   assert.deepEqual(list.map((entry) => [entry.nome, entry.foto]), [["Leaf", "/img/foto/leaf-frente-" + code + ".png"], ["Red", "/img/foto/red-frente.png"]]);
   assert.equal((await read("/api/eu/visual", { cookies })).visual, code);
+  // o boneco do mapa também: a Leaf leva o código do visual, o Red não
+  assert.deepEqual(((await read("/api/jogadores", { cookies })).jogadores as { nome: string; visual?: string }[]).map((entry) => [entry.nome, entry.visual]), [["Leaf", code], ["Red", undefined]]);
   assert.equal((await read("/api/perfil/Leaf", { cookies })).foto, "/img/foto/leaf-frente-" + code + ".png");
   // as imagens: a foto com o visual (o servidor monta e guarda), e o que não existe
   const photo = await get("/img/foto/leaf-frente-" + code + ".png");
@@ -195,7 +197,9 @@ test("site: Personagem, o visual da Leaf vai para o bot e a foto de frente sai c
   assert.equal((await get("/img/foto/leaf-frente-zzzzzzzzzz.png")).status, 404);
   assert.equal((await get("/img/foto/red-frente-" + code + ".png")).status, 404, "o Red não tem visual");
   assert.equal((await get("/img/foto/leaf-costas-" + code + ".png")).status, 404, "de costas fica o desenho do jogo");
-  assert.equal((await get("/img/personagem/green-down-" + code + ".png")).status, 404, "o boneco do mapa fica o do jogo");
+  assert.equal((await get("/img/personagem/green-down-" + code + ".png")).status, 404, "o código vem logo depois de leaf-");
+  assert.equal((await get("/img/personagem/leaf-zzzzzzzzzz-down.png")).status, 404);
+  assert.equal((await get("/img/personagem/leaf-down.png")).status, 404);
   assert.equal((await get("/img/ui/texto.png", { search: new URLSearchParams({ t: "x".repeat(61) }) })).status, 404);
   assert.equal((await get("/img/ui/texto.png", { search: new URLSearchParams({ t: "OK", c: "roxo" }) })).status, 404);
   assert.equal((await get("/img/foto/blue-frente.png")).status, 404);
@@ -203,6 +207,16 @@ test("site: Personagem, o visual da Leaf vai para o bot e a foto de frente sai c
   assert.equal((await get("/img/foto/red-lado.png")).status, 404);
   if (hasAssets) {
     assert.notDeepEqual(photo.body, (await get("/img/foto/leaf-frente.png")).body);
+    // o boneco do mapa com o visual: parado, andando, de Bicycle e surfando, nos mesmos tamanhos do boneco do jogo
+    const size = async (name: string) => {
+      const body = (await get("/img/personagem/" + name + ".png")).body as Buffer;
+      return [body.readUInt32BE(16), body.readUInt32BE(20)];
+    };
+    assert.deepEqual(await size("leaf-" + code + "-down"), [16, 32]);
+    assert.deepEqual(await size("leaf-" + code + "-left-andando"), [64, 32]);
+    assert.deepEqual(await size("leaf-" + code + "-up-bike-andando"), [128, 32]);
+    assert.deepEqual(await size("leaf-" + code + "-right-surf-andando"), [64, 40]);
+    assert.notDeepEqual((await get("/img/personagem/leaf-" + code + "-down.png")).body, (await get("/img/personagem/green-down.png")).body);
     const back = await get("/img/foto/leaf-costas.png");
     assert.equal(back.type, "image/png");
     assert.equal((back.body as Buffer).readUInt32BE(20), 64, "só o primeiro quadro de costas, 64×64");

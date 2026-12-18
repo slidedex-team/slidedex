@@ -5,7 +5,7 @@ import { ACHIEVEMENTS, type AchievementStats } from "../modules/missions/rules.j
 import { rankEntries, rankingCategory } from "../modules/ranking/ranking.js";
 import type { SiteContext } from "./context.js";
 import type { IconName } from "./icons.js";
-import { photoOf, type PlayerRecord } from "./players.js";
+import { photoOf, visualOf, type PlayerRecord } from "./players.js";
 import { isOnline, playerStatus } from "./status.js";
 import { badgesOf, type SiteViews } from "./views.js";
 
@@ -81,6 +81,7 @@ export function createCommunity(ctx: SiteContext, views: SiteViews) {
       voce: viewer === record.userId,
       menina: record.female,
       foto: photoOf(record),
+      ...(visualOf(record) ? { visual: visualOf(record) } : {}),
       online: isOnline(record, now),
       atualizado: record.updatedAt,
       lugar: mapLabel(record.state.map),
@@ -144,6 +145,7 @@ export function createCommunity(ctx: SiteContext, views: SiteViews) {
         nome: record.name,
         menina: record.female,
         foto: photoOf(record),
+        ...(visualOf(record) ? { visual: visualOf(record) } : {}),
         online: isOnline(record, now),
         voce: record.userId === viewer,
         valor: category.value(entry.stats),
