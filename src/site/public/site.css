@@ -640,7 +640,7 @@ div.stats .sb i.hi{background:var(--red)}
 .viewport{position:absolute;inset:0;overflow:hidden;background:#0f1114;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .viewport.dragging{cursor:grabbing}
 .stage{position:absolute;left:0;top:0;transform-origin:0 0}
-.stage img{display:block}
+.stage img{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
 .stage img[hidden]{display:none}
 .map-tiles{position:absolute;inset:0;z-index:0}
 .map-tiles img{position:absolute;display:block;max-width:none;margin:0;padding:0;border:0;image-rendering:pixelated}
