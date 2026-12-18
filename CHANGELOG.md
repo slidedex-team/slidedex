@@ -1,5 +1,22 @@
 # Changelog
 
+## 18 de dezembro de 2026
+
+### 🌐 Site novo
+- Visual novo em todas as telas: cabeçalho com Início, Mapa, Ranking, Pokédex e Como jogar, modo escuro (segue o sistema ou o botão da lua) e, no celular, abas embaixo (Início, Mapa, Ranking, Pokédex e Você).
+- **Início:** o mapa ao vivo seguindo você, o seu jogo do lado (insígnias, Pokédex, tempo), o **Acontecendo** do servidor (capturas, insígnias, batalhas, trocas, evoluções e conquistas, com filtro), quem está online e o Pokémon da semana.
+- **Perfil** de cada treinador: cartão com ID, título, dinheiro, Pokédex, tempo e insígnias, onde ele está agora, a equipe, o placar e as conquistas com o progresso.
+- **Ranking** no site: Semana do chat, Pokédex, Insígnias, Passos e Hall of Fame, com pódio e a sua posição.
+- **Pokédex** com filtro por tipo, "só os que o servidor já tem" (quantos do servidor pegaram cada um) e uma gaveta para ver cada Pokémon sem sair da lista.
+- **Mapa:** painel com as abas Jogadores e Lugar, cartão de cada jogador com Ver perfil e Seguir, camadas (jogadores, pessoas, placas, portas, itens e Meu jogo) e gaveta no celular. A viagem pelo site continua igual; o botão de desistir agora se chama "Encerrar viagem".
+- **Entrar:** tela própria com o mapa ao vivo e avisos claros quando o login não dá certo (conta fora do servidor, Discord não confirmou, janela fechada).
+- O login pede também a lista de servidores, para conferir se a pessoa está no nosso. Quem já estava logado entra de novo uma vez.
+- Nomes continuam aparecendo só para quem divide um servidor com a pessoa; perfil e ranking pedem login.
+
+### 🧩 Por dentro
+- O bot manda para o site o perfil público e os números do ranking de cada jogador, e os acontecimentos do canal de atividade (`POST /api/bot/eventos`).
+- O servidor do site foi dividido por assunto (API, login, imagens, páginas, ao vivo) e o script do navegador virou módulos TypeScript empacotados pelo esbuild quando o site sobe (`npm run site:build` grava uma cópia para conferir o tamanho).
+
 ## 18 de dezembro de 2026 (madrugada)
 
 ### 🗄️ Banco de dados no PostgreSQL

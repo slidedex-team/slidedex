@@ -2,11 +2,14 @@ import { createHash } from "node:crypto";
 import type { EvolutionData, ItemData, MoveData, SpeciesData } from "../domain/gamedata.js";
 import { STAT_KEYS } from "../domain/stats.js";
 import { POKEMON_TYPES, type PokemonType } from "../domain/types.js";
-import { CATEGORY_LABELS, EGG_GROUP_LABELS, genderLabel, GROWTH_LABELS, POCKET_LABELS, STAT_LABELS, TYPE_LABELS } from "../modules/presentation/labels.js";
+import { CATEGORY_LABELS, EGG_GROUP_LABELS, genderLabel, GROWTH_LABELS, POCKET_LABELS, STAT_LABELS, TYPE_COLORS, TYPE_LABELS } from "../modules/presentation/labels.js";
 import type { Catalog, Source } from "./catalog.js";
 import { dexNo, heading, html, icon, none, number, page, raw, typeBadge, type Html } from "./html.js";
-import { ICONS, type IconName } from "./icons.js";
+import type { IconName } from "./icons.js";
 import { REGION, type MapView } from "./map.js";
+
+/** As páginas de detalhe (Pokémon, golpes, itens) dentro da coluna do site. */
+const detail = (strings: TemplateStringsArray, ...values: Parameters<typeof html>[1][]) => html`<div class="screen"><div class="wrap detail">${html(strings, ...values)}</div></div>`;
 
 const TYPES = POKEMON_TYPES.filter((type) => type !== "mystery");
 
@@ -163,61 +166,92 @@ function weaknesses(catalog: Catalog, types: PokemonType[]): Html {
   return html`<dl class="eff">${rows.map((row) => html`<dt>${row.label}</dt><dd>${row.types.map((type) => typeBadge(type, true))}</dd>`)}</dl>`;
 }
 
-export function homePage(catalog: Catalog): string {
-  const starters = ["bulbasaur", "charmander", "squirtle"].map((name) => catalog.speciesBySlug.get(name)!).filter(Boolean);
-  const tiles: [string, IconName, string, string][] = [
-    ["/mapa", "map", "Mapa", "Kanto inteiro e as Sevii Islands: quem está em cada lugar, o que cada placa diz, os Pokémon de cada rota e onde os jogadores estão."],
-    ["/pokedex", "book-open", "Pokédex", catalog.species.length + " Pokémon com atributos, fraquezas, evoluções, golpes e onde encontrar no jogo."],
-    ["/golpes", "swords", "Golpes", catalog.moves.length + " golpes com poder, precisão, PP, efeito e quem aprende."],
-    ["/itens", "backpack", "Itens", catalog.items.length + " itens com descrição, preço e onde conseguir."],
-    ["/comandos", "gamepad-2", "Como jogar", "Do cadastro ao primeiro Pokémon, como andar pelo mapa e todos os comandos do bot."],
-  ];
+/** O tamanho e a versão de cada vista do mapa: o bastante para os mapas pequenos (início, perfil, entrar) desenharem os blocos. */
+export function mapMeta(views: MapView[]) {
+  const pallet = views.find((view) => view.id === REGION)?.areas.find((area) => area.map === "MAP_PALLET_TOWN");
+  return {
+    region: REGION,
+    inicio: pallet ? { x: pallet.x + pallet.w / 2, y: pallet.y + pallet.h / 2 } : { x: 0, y: 0 },
+    views: Object.fromEntries(views.map((view) => [view.id, { w: view.width, h: view.height, v: viewVersion(view), ...(view.tiles ? { tiles: { size: view.tiles.size, levels: view.tiles.levels } } : {}) }])),
+  };
+}
+
+const viewVersion = (view: MapView) => view.version ?? createHash("sha1").update(view.png ?? view.id).digest("hex").slice(0, 10);
+
+const FEED_FILTERS: [string, string][] = [
+  ["tudo", "Tudo"],
+  ["captura", "Capturas"],
+  ["insignia", "Insígnias"],
+  ["batalha", "Batalhas"],
+];
+
+/** Início: a saudação, o mapa ao vivo com o seu jogo do lado, o "Acontecendo" e quem está online. */
+export function homePage(catalog: Catalog, views: MapView[], featured: SpeciesData | undefined): string {
   return page({
     title: "SlideDex",
-    active: "/",
-    body: html`
-<section class="hero">
-  <div>
-    <p class="eyebrow">Bot de Discord · Gen 3</p>
-    <h1>Pokémon FireRed, jogado no Discord.</h1>
-    <p class="lead">Saia de casa em Pallet Town, escolha seu primeiro Pokémon no laboratório do Prof. Oak, vença os 8 ginásios e a Liga Pokémon e depois explore as Sevii Islands, tudo em português, direto no seu servidor.</p>
-    <div class="cta">
-      <a class="btn primary" href="/mapa">${icon("map")}<span>Ver o mapa</span></a>
-      <a class="btn" href="/comandos">${icon("gamepad-2")}<span>Como jogar</span></a>
-    </div>
-  </div>
-  <div class="hero-art">${starters.map((entry) => html`<a href="/pokedex/${entry.name}" title="${entry.displayName}"><img src="${pokemonImg(entry, "animated")}" alt="${entry.displayName}" width="128" height="128"></a>`)}</div>
+    active: "inicio",
+    page: "inicio",
+    data: { mapa: mapMeta(views) },
+    body: html`<div class="screen"><div class="wrap">
+<div class="home-head"><div><h1 id="hi">Olá.</h1><p id="hi-sub"><b><span data-online>0</span> jogando agora</b></p></div></div>
+<section class="hero" aria-label="Ao vivo">
+  <div class="hero-map"><div class="mini" id="hero-mini"></div><div class="where"><span class="glass-tag"><span class="pulse"></span><span id="hero-where">Ao vivo</span></span></div><a class="btn btn-s btn-float open" href="/mapa">${icon("map")}<span>Abrir o mapa</span></a></div>
+  <div class="hero-ev" id="hero-ev"><p class="muted">Carregando…</p></div>
 </section>
-<section class="tiles">
-${tiles.map(([href, name, title, text]) => html`<a class="tile" href="${href}"><span class="tile-ic">${icon(name)}</span><b>${title}</b><span>${text}</span><span class="tile-go">${icon("arrow-right")}</span></a>`)}
-</section>`,
+<div class="home-grid">
+  <section aria-labelledby="feed-h">
+    <div class="feed-tools"><h2 id="feed-h">Acontecendo</h2><div class="chips" role="group" aria-label="Filtrar">${FEED_FILTERS.map(([key, label], index) => html`<button type="button" class="chip" data-feed="${key}" aria-pressed="${index === 0 ? "true" : "false"}">${label}</button>`)}</div></div>
+    <ul class="feed" id="feed"></ul>
+  </section>
+  <aside class="side">
+    <section><h3>Online agora <span class="faint" id="online-count"></span></h3><ul class="online" id="online-list"></ul><a class="link" href="/mapa">Ver todos no mapa ${icon("arrow-right")}</a></section>
+    ${featured ? html`<section><h3>Pokémon da semana</h3><button type="button" class="weekmon" data-dex="${featured.name}"><img class="px" src="${pokemonImg(featured)}" alt="" width="64" height="64"><span><b>${featured.displayName}</b><span>Aparece mais nos selvagens do chat até domingo.</span></span></button></section>` : ""}
+  </aside>
+</div>
+</div></div>`,
   });
 }
 
+/** As abas do catálogo (Pokémon, Golpes, Itens) no topo das três listas. */
+const catalogTabs = (active: "pokedex" | "golpes" | "itens") =>
+  html`<nav class="seg" aria-label="Catálogo">${([["pokedex", "Pokémon"], ["golpes", "Golpes"], ["itens", "Itens"]] as const).map(([slug, label]) => html`<a href="/${slug}" aria-selected="${slug === active ? "true" : "false"}"${slug === active ? raw(' aria-current="page"') : ""}>${label}</a>`)}</nav>`;
+
+const TYPE_CHIPS = TYPES;
+export const typeColor = (type: PokemonType) => "#" + TYPE_COLORS[type].toString(16).padStart(6, "0");
+
+/** Pokédex: busca, filtro por tipo e pelo que o servidor já pegou, e a gaveta de cada Pokémon. */
 export function pokedexPage(catalog: Catalog): string {
   return page({
     title: "Pokédex",
-    active: "/pokedex",
+    active: "pokedex",
+    page: "pokedex",
     description: "Os 386 Pokémon da Gen 3 com atributos, evoluções, golpes e onde encontrar no SlideDex.",
-    scripts: ["list.js"],
-    body: html`
-<header class="page-head"><h1>Pokédex</h1><p class="muted">${catalog.species.length} Pokémon da Gen 3, do Bulbasaur ao Deoxys.</p></header>
-<div class="filters" data-list="dex">
-  ${searchBox("Buscar por nome ou número")}
-  <select name="tipo" aria-label="Tipo"><option value="">Todos os tipos</option>${TYPES.map((type) => html`<option value="${type}">${TYPE_LABELS[type]}</option>`)}</select>
-  <label class="toggle"><input type="checkbox" name="jogo">${icon("map-pin")}<span>Só os que dá para pegar no jogo</span></label>
-</div>
-<div class="dex-grid" id="dex">
-${catalog.species.map((entry) => html`<a class="dex-card" href="/pokedex/${entry.name}" data-q="${entry.displayName.toLowerCase()} ${entry.dex}" data-tipo="${entry.types.join(" ")}" data-jogo="${catalog.speciesSources.has(entry.dex) ? "1" : ""}">
-  <span class="no">${dexNo(entry.dex)}</span>
-  <img src="${pokemonImg(entry)}" alt="" width="64" height="64" loading="lazy">
-  <b>${entry.displayName}</b>
-  <span class="types">${entry.types.map((type) => typeBadge(type, true, false))}</span>
-</a>`)}
-</div>
-<p class="empty" hidden>Nenhum Pokémon encontrado.</p>`,
+    body: html`<div class="screen"><div class="wrap">
+<div class="page-h"><div><h1>Pokédex</h1><p id="dex-sub">${catalog.species.length} Pokémon da Gen 3, do Bulbasaur ao Deoxys.</p></div>${catalogTabs("pokedex")}</div>
+<div class="dex-tools"><label class="input">${icon("search")}<input id="dex-q" type="search" placeholder="Buscar por nome ou número" aria-label="Buscar Pokémon" autocomplete="off"></label><label class="toggle"><input type="checkbox" id="dex-own" disabled>Só os que o servidor já tem</label><label class="toggle"><input type="checkbox" id="dex-game">Só os que dá para pegar no jogo</label></div>
+<div class="type-chips" role="group" aria-label="Tipo">${TYPE_CHIPS.map((type) => html`<button type="button" class="chip" style="--c:${typeColor(type)}" data-type="${type}" aria-pressed="false"><i></i>${TYPE_LABELS[type]}</button>`)}</div>
+<div class="dex-count"><span id="dex-count">${catalog.species.length} Pokémon</span></div>
+<div class="dex-grid" id="dex">${catalog.species.map((entry) => html`<a class="dex-t" href="/pokedex/${entry.name}" data-dex="${entry.name}" data-n="${entry.dex}" data-q="${entry.displayName.toLowerCase()} ${entry.dex}" data-tipo="${entry.types.join(" ")}" data-jogo="${catalog.speciesSources.has(entry.dex) ? "1" : ""}"><span class="art"><img class="px" src="${pokemonImg(entry)}" alt="" width="64" height="64" loading="lazy"></span><span class="no">${dexNo(entry.dex)}</span><b>${entry.displayName}</b></a>`)}</div>
+<div class="empty" id="dex-empty" hidden><b>Nenhum Pokémon assim</b><span>Tente outro nome ou tire os filtros.</span><br><button type="button" class="btn btn-ghost" id="dex-clear">Limpar filtros</button></div>
+</div></div>`,
   });
 }
+
+/** Os dados da gaveta de um Pokémon (a Pokédex abre sem sair da lista). */
+export function pokemonSummary(catalog: Catalog, species: SpeciesData) {
+  const { t } = catalog;
+  return {
+    nome: species.displayName,
+    slug: species.name,
+    numero: species.dex,
+    especie: t.genus(species),
+    tipos: species.types.map((type) => ({ nome: TYPE_LABELS[type], cor: typeColor(type) })),
+    texto: t.speciesFlavor(species, "kanto") ?? t.speciesFlavor(species, "hoenn") ?? "",
+    atributos: STAT_KEYS.map((key) => ({ nome: STAT_LABELS[key], valor: species.baseStats[key] })),
+    onde: (catalog.speciesSources.get(species.dex) ?? []).slice(0, 8).map((source) => ({ lugar: source.label, mapa: source.map, como: source.detail })),
+  };
+}
+
 export function pokemonPage(catalog: Catalog, species: SpeciesData): string {
   const { t } = catalog;
   const prev = catalog.data.species(species.dex - 1);
@@ -233,9 +267,9 @@ export function pokemonPage(catalog: Catalog, species: SpeciesData): string {
   const sprites: [string, string][] = [["front", "Normal"], ["front-shiny", "Brilhante"], ["back", "De costas"], ["animated", "Emerald"]];
   return page({
     title: species.displayName,
-    active: "/pokedex",
+    active: "pokedex",
     description: species.displayName + " (" + t.genus(species) + "): atributos, fraquezas, evoluções, golpes e onde encontrar.",
-    body: html`
+    body: detail`
 <nav class="pager">${prev ? html`<a href="/pokedex/${prev.name}">${icon("chevron-left")}<span>${dexNo(prev.dex)} ${prev.displayName}</span></a>` : raw("<span></span>")}${next ? html`<a href="/pokedex/${next.name}"><span>${dexNo(next.dex)} ${next.displayName}</span>${icon("chevron-right")}</a>` : ""}</nav>
 <section class="mon-head">
   <div class="mon-art"><img src="${pokemonImg(species, "animated")}" alt="${species.displayName}" width="192" height="192"></div>
@@ -312,11 +346,11 @@ ${learnset.egg.length ? html`<section class="card">${heading("egg", "Golpes de o
 export function movesPage(catalog: Catalog): string {
   return page({
     title: "Golpes",
-    active: "/golpes",
+    active: "pokedex",
     description: "Todos os golpes da Gen 3 com tipo, categoria, poder, precisão, PP e efeito em português.",
-    scripts: ["list.js"],
-    body: html`
-<header class="page-head"><h1>Golpes</h1><p class="muted">${catalog.moves.length} golpes da Gen 3. Clique no nome para ver o efeito completo e quem aprende.</p></header>
+    page: "lista",
+    body: detail`
+<div class="page-h"><div><h1>Golpes</h1><p>${catalog.moves.length} golpes da Gen 3. Clique no nome para ver o efeito completo e quem aprende.</p></div>${catalogTabs("golpes")}</div>
 <div class="filters" data-list="moves">
   ${searchBox("Buscar golpe")}
   <select name="tipo" aria-label="Tipo"><option value="">Todos os tipos</option>${TYPES.map((type) => html`<option value="${type}">${TYPE_LABELS[type]}</option>`)}</select>
@@ -344,9 +378,9 @@ export function movePage(catalog: Catalog, move: MoveData): string {
   const flags = [move.flags.includes("MAKES_CONTACT") ? "Faz contato" : "Não faz contato", move.flags.includes("PROTECT_AFFECTED") ? "Bloqueado por Protect" : "Passa por Protect"];
   return page({
     title: move.displayName,
-    active: "/golpes",
+    active: "pokedex",
     description: move.displayName + ": " + (t.moveDescription(move) ?? "golpe da Gen 3"),
-    body: html`
+    body: detail`
 <p class="crumb"><a href="/golpes">${icon("chevron-left")}<span>Golpes</span></a></p>
 <section class="mon-head plain">
   <div>
@@ -409,11 +443,11 @@ export function itemsPage(catalog: Catalog): string {
   const pockets = POCKET_ORDER.map((pocket) => ({ pocket, items: sorted.filter((item) => item.pocket === pocket) })).filter((group) => group.items.length);
   return page({
     title: "Itens",
-    active: "/itens",
+    active: "pokedex",
     description: "Todos os itens da Gen 3 com descrição em português, preço e onde conseguir no SlideDex.",
-    scripts: ["list.js"],
-    body: html`
-<header class="page-head"><h1>Itens</h1><p class="muted">${catalog.items.length} itens da Gen 3, separados pelos bolsos da mochila.</p></header>
+    page: "lista",
+    body: detail`
+<div class="page-h"><div><h1>Itens</h1><p>${catalog.items.length} itens da Gen 3, separados pelos bolsos da mochila.</p></div>${catalogTabs("itens")}</div>
 <div class="filters" data-list="items">
   ${searchBox("Buscar item ou golpe de TM")}
   <input type="hidden" name="bolso" value="">
@@ -454,9 +488,9 @@ export function itemPage(catalog: Catalog, item: ItemData): string {
   if (usable && item.pocket !== "poke-balls") tiles.push(statTile("hand", "Segurando", item.holdEffect ? "Tem efeito" : "Sem efeito", !item.holdEffect));
   return page({
     title: item.displayName + (move ? " (" + move.displayName + ")" : ""),
-    active: "/itens",
+    active: "pokedex",
     description: item.displayName + ": " + (description ?? "item da Gen 3"),
-    body: html`
+    body: detail`
 <p class="crumb"><a href="/itens">${icon("chevron-left")}<span>Itens</span></a></p>
 <section class="item-hero">
   <div class="item-art"><img src="${itemImg(item)}" alt="" width="24" height="24"></div>
@@ -531,79 +565,134 @@ const COMMAND_GROUPS: [string, IconName, [string, string, string, string][]][] =
   ],
 ];
 
+/** Como jogar: os passos do cadastro ao primeiro Pokémon e, do lado, os comandos (clique copia). */
 export function commandsPage(): string {
   return page({
     title: "Como jogar",
-    active: "/comandos",
+    active: "guia",
+    page: "guia",
     description: "Como começar a jogar o SlideDex no Discord e a lista de comandos.",
-    body: html`
-<header class="page-head"><h1>Como jogar</h1><p class="muted">Do cadastro ao primeiro Pokémon em poucos minutos.</p></header>
+    body: html`<div class="screen"><div class="wrap">
+<div class="page-h"><div><h1>Como jogar</h1><p>Do cadastro ao primeiro Pokémon em poucos minutos. O prefixo dos comandos é o ponto: <code class="inline-code">.jogar</code>.</p></div></div>
+<div class="guide">
 <ol class="steps">
-  <li><b>Crie o seu treinador.</b> Mande <code>.cadastro</code> num canal onde o SlideDex está, escolha menino ou menina e acerte o relógio do jogo.</li>
-  <li><b>Abra o jogo.</b> Mande <code>.jogar</code>. Aparece a tela do jogo com a imagem do mapa, as setas e um menu com o que está na tela: pessoas para conversar, placas, portas e saídas.</li>
-  <li><b>Ande pelo mapa.</b> As setas andam meia tela para cada lado; seguindo em frente até uma porta, escada ou saída da cidade, você passa direto por ela. No menu, escolha um destino e o personagem vai andando até lá. No mato, a caminhada pode ser interrompida por um Pokémon selvagem, e o botão <b>Procurar</b> faz a rodada no mato (vai e volta até aparecer um Pokémon, por até 30 segundos).</li>
-  <li><b>Escolha nos menus, aja nos botões.</b> Mochila, equipe, loja, PC, Pokédex, Fame Checker, Teachy TV, ranking e as perguntas dos NPCs usam menus de seleção: escolher só mostra o item ou o Pokémon com a descrição, e o botão embaixo faz a ação (<b>Usar</b>, <b>Comprar</b>, <b>Levar para a equipe</b>, <b>Assistir</b>…). Listas grandes têm os botões de página anterior e próxima, e para sair de uma tela há um botão com o destino (Mochila, Menu do PC, Voltar).</li>
-  <li><b>Viaje a pé pelo site.</b> Entre com o Discord, abra o <a href="/mapa?eu=1">mapa</a> e clique em qualquer ponto (ou use o botão direito): o menu do ponto tem <b>Viajar até aqui</b>, que vale até para lugares que você ainda não visitou, se o caminho já estiver aberto no seu jogo. Antes de partir aparecem o traçado, o tempo, os passos e o que tem no caminho (treinadores que veem a rota, cenas da história, passos no mato, cavernas e Centros Pokémon); se não der para chegar, o site diz o que falta (um golpe como Cut ou Surf, ou um caminho ainda fechado pela história). No Discord, <code>.viagem</code> mostra a viagem em andamento. A viagem anda sozinha, na mesma velocidade de andar pelos botões (correndo, surfando ou de Bicycle quando dá), e, quando aparece um Pokémon selvagem, um treinador ou uma cena da história, o bot te marca no canal. Dá para usar Repel no caminho, continuar depois da parada ou cancelar. <b>Conversar adianta:</b> cada mensagem sua no chat encurta a viagem em 15 segundos, e responder ou mencionar alguém vale 30 (no máximo uma a cada 30 segundos). Na parada do Pokémon selvagem dá para <b>Fugir</b> direto (com a chance do jogo) e, depois da batalha, a viagem continua sozinha; a chegada mostra o diário da viagem. Com a equipe fraca (alguém desmaiado ou menos de 35% do HP), a viagem passa antes no <b>Centro Pokémon do caminho</b> e cura todo mundo. Dá para montar uma <b>fila de destinos</b> (até 3): ao chegar, a viagem segue sozinha para o próximo. Viajando, um ponto clicado no mapa entra na fila. O caminho aparece desenhado e o seu personagem anda nele até a chegada. Cada passo conta no ranking de <b>Passos andados</b>.</li>
-  <li><b>Escolha o estilo de batalha.</b> Em <b>Opções</b> (no menu "Para onde ir? O que fazer?" do <code>.jogar</code>), como no OPTION do jogo: <b>TROCAR (Shift)</b> pergunta se você quer trocar de Pokémon quando o treinador vai mandar o próximo, e <b>FIXO (Set)</b> não pergunta.</li>
-  <li><b>Personagem.</b> A personalização do personagem está sendo refeita e chega em breve.</li>
-  <li><b>Deixe o Repel e os treinadores no automático.</b> Também em <b>Opções</b>: o <b>Repel automático</b> usa outro Repel igual ao último quando o efeito acaba, e o <b>Evitar treinadores</b> faz a viagem desviar da visão de quem você ainda não enfrentou, batalhando só com os treinadores que fecham o caminho.</li>
-  <li><b>Converse no chat.</b> Conversar move o jogo: cada mensagem sua num servidor com o bot conta (uma a cada 30 segundos, com pelo menos 8 letras, sem repetir), e responder ou mencionar alguém vale o dobro. Ela adianta a viagem, conta 64 passos para os ovos, dá amizade ao primeiro da equipe (até 30 por dia), cumpre a meta do dia (5 mensagens fazem a sequência andar, com dinheiro todo dia, Rare Candy a cada 7 dias e Master Ball a cada 30) e soma pontos na semana do servidor (o pódio ganha prêmio na segunda). Com 40 mensagens de 3 pessoas em meia hora começa a <b>Hora do Rush</b>: 20 minutos valendo o dobro. E quando o papo de um canal anima, aparece um <b>Pokémon selvagem</b> no chat: quem clicar primeiro em Batalhar enfrenta ele no próprio jogo, com o nível acompanhando a equipe. O <code>.conversa</code> mostra tudo.</li>
-  <li><b>Cumpra missões.</b> Todo dia você tem 3 missões e toda semana mais 3 (capturar, derrotar selvagens, vencer treinadores, viajar, conversar…), com prêmio na hora e bônus por fechar todas. Uma delas é sempre o <b>Pokémon da semana</b>, que aparece mais nos selvagens do chat. As conquistas viram títulos no seu cartão de treinador. Veja em <code>.missoes</code> e <code>.conquistas</code>.</li>
-  <li><b>Siga a história.</b> Tente sair de Pallet Town pela Route 1 e o Prof. Oak te leva ao laboratório para escolher o seu primeiro Pokémon. Leve a encomenda do Poké Mart de Viridian City para ele e ganhe a Pokédex. Depois vêm os 8 ginásios, a Liga Pokémon e as Sevii Islands.</li>
+  <li><div><h3>Crie o seu treinador</h3><p>Mande <code>.cadastro</code> num canal onde o SlideDex está, escolha menino ou menina e acerte o relógio do jogo.</p></div></li>
+  <li><div><h3>Abra o jogo</h3><p>Mande <code>.jogar</code>. Aparece a tela do jogo com a imagem do mapa, as setas e um menu com o que está na tela: pessoas para conversar, placas, portas e saídas.</p></div></li>
+  <li><div><h3>Ande pelo mapa</h3><p>As setas andam meia tela para cada lado; seguindo em frente até uma porta, escada ou saída da cidade, você passa direto por ela. No menu, escolha um destino e o personagem vai andando até lá. No mato, a caminhada pode ser interrompida por um Pokémon selvagem, e o botão <b>Procurar</b> faz a rodada no mato (vai e volta até aparecer um Pokémon, por até 30 segundos).</p></div></li>
+  <li><div><h3>Escolha nos menus, aja nos botões</h3><p>Mochila, equipe, loja, PC, Pokédex, Fame Checker, Teachy TV, ranking e as perguntas dos NPCs usam menus de seleção: escolher só mostra o item ou o Pokémon com a descrição, e o botão embaixo faz a ação (<b>Usar</b>, <b>Comprar</b>, <b>Levar para a equipe</b>, <b>Assistir</b>…). Listas grandes têm os botões de página anterior e próxima, e para sair de uma tela há um botão com o destino (Mochila, Menu do PC, Voltar).</p></div></li>
+  <li><div><h3>Viaje a pé pelo site</h3><p>Entre com o Discord, abra o <a href="/mapa?eu=1">mapa</a> e clique em qualquer ponto (ou use o botão direito): o menu do ponto tem <b>Viajar até aqui</b>, que vale até para lugares que você ainda não visitou, se o caminho já estiver aberto no seu jogo. Antes de partir aparecem o traçado, o tempo, os passos e o que tem no caminho (treinadores que veem a rota, cenas da história, passos no mato, cavernas e Centros Pokémon); se não der para chegar, o site diz o que falta (um golpe como Cut ou Surf, ou um caminho ainda fechado pela história). No Discord, <code>.viagem</code> mostra a viagem em andamento. A viagem anda sozinha, na mesma velocidade de andar pelos botões (correndo, surfando ou de Bicycle quando dá), e, quando aparece um Pokémon selvagem, um treinador ou uma cena da história, o bot te marca no canal. Dá para usar Repel no caminho, continuar depois da parada ou cancelar. <b>Conversar adianta:</b> cada mensagem sua no chat encurta a viagem em 15 segundos, e responder ou mencionar alguém vale 30 (no máximo uma a cada 30 segundos). Na parada do Pokémon selvagem dá para <b>Fugir</b> direto (com a chance do jogo) e, depois da batalha, a viagem continua sozinha; a chegada mostra o diário da viagem. Com a equipe fraca (alguém desmaiado ou menos de 35% do HP), a viagem passa antes no <b>Centro Pokémon do caminho</b> e cura todo mundo. Dá para montar uma <b>fila de destinos</b> (até 3): ao chegar, a viagem segue sozinha para o próximo. Viajando, um ponto clicado no mapa entra na fila. O caminho aparece desenhado e o seu personagem anda nele até a chegada. Cada passo conta no ranking de <b>Passos andados</b>.</p></div></li>
+  <li><div><h3>Escolha o estilo de batalha</h3><p>Em <b>Opções</b> (no menu "Para onde ir? O que fazer?" do <code>.jogar</code>), como no OPTION do jogo: <b>TROCAR (Shift)</b> pergunta se você quer trocar de Pokémon quando o treinador vai mandar o próximo, e <b>FIXO (Set)</b> não pergunta.</p></div></li>
+  <li><div><h3>Personagem</h3><p>A personalização do personagem está sendo refeita e chega em breve.</p></div></li>
+  <li><div><h3>Deixe o Repel e os treinadores no automático</h3><p>Também em <b>Opções</b>: o <b>Repel automático</b> usa outro Repel igual ao último quando o efeito acaba, e o <b>Evitar treinadores</b> faz a viagem desviar da visão de quem você ainda não enfrentou, batalhando só com os treinadores que fecham o caminho.</p></div></li>
+  <li><div><h3>Converse no chat</h3><p>Conversar move o jogo: cada mensagem sua num servidor com o bot conta (uma a cada 30 segundos, com pelo menos 8 letras, sem repetir), e responder ou mencionar alguém vale o dobro. Ela adianta a viagem, conta 64 passos para os ovos, dá amizade ao primeiro da equipe (até 30 por dia), cumpre a meta do dia (5 mensagens fazem a sequência andar, com dinheiro todo dia, Rare Candy a cada 7 dias e Master Ball a cada 30) e soma pontos na semana do servidor (o pódio ganha prêmio na segunda). Com 40 mensagens de 3 pessoas em meia hora começa a <b>Hora do Rush</b>: 20 minutos valendo o dobro. E quando o papo de um canal anima, aparece um <b>Pokémon selvagem</b> no chat: quem clicar primeiro em Batalhar enfrenta ele no próprio jogo, com o nível acompanhando a equipe. O <code>.conversa</code> mostra tudo.</p></div></li>
+  <li><div><h3>Cumpra missões</h3><p>Todo dia você tem 3 missões e toda semana mais 3 (capturar, derrotar selvagens, vencer treinadores, viajar, conversar…), com prêmio na hora e bônus por fechar todas. Uma delas é sempre o <b>Pokémon da semana</b>, que aparece mais nos selvagens do chat. As conquistas viram títulos no seu cartão de treinador. Veja em <code>.missoes</code> e <code>.conquistas</code>.</p></div></li>
+  <li><div><h3>Siga a história</h3><p>Tente sair de Pallet Town pela Route 1 e o Prof. Oak te leva ao laboratório para escolher o seu primeiro Pokémon. Leve a encomenda do Poké Mart de Viridian City para ele e ganhe a Pokédex. Depois vêm os 8 ginásios, a Liga Pokémon e as Sevii Islands.</p></div></li>
 </ol>
-<p>Dúvida sobre um lugar? Veja o <a href="/mapa">mapa</a> com o que cada pessoa fala e os Pokémon de cada rota.</p>
-${heading("gamepad-2", "Comandos")}
-<p class="muted">O prefixo é o ponto: <code>.jogar</code>, <code>.pokemon</code> e assim por diante.</p>
-${COMMAND_GROUPS.map(([title, name, rows]) => html`<h3 class="command-group">${icon(name)}<span>${title}</span></h3><div class="commands">${rows.map(([command, usage, aliases, description]) => html`<div class="command"><code>.${command}${usage ? " " + usage : ""}</code><p>${description}</p><span class="small muted">Também: ${aliases.split(", ").map((alias) => "." + alias).join(", ")}</span></div>`)}</div>`)}`,
+<div class="cmd-list">${COMMAND_GROUPS.map(([title, , rows]) => html`<h4>${title}</h4>${rows.map(([command, usage, aliases, description]) => html`<button type="button" class="cmd" data-copy=".${command}" title="Também: ${aliases.split(", ").map((alias) => "." + alias).join(", ")}"><code>.${command}${usage ? " " + usage : ""}</code><span>${description}</span>${icon("copy")}</button>`)}`)}</div>
+</div>
+</div></div>`,
   });
 }
 
+/** O mapa em tela cheia: os blocos de Kanto, quem está jogando, os lugares e a viagem pelo site. */
 export function mapPage(views: MapView[]): string {
   const payload = {
     region: REGION,
-    icons: ICONS,
-    views: Object.fromEntries(views.map((view) => [view.id, { id: view.id, label: view.label, width: view.width, height: view.height, v: view.version ?? createHash("sha1").update(view.png ?? view.id).digest("hex").slice(0, 10), ...(view.tiles ? { tiles: { size: view.tiles.size, levels: view.tiles.levels } } : {}), markers: view.markers, areas: view.areas }])),
+    views: Object.fromEntries(views.map((view) => [view.id, { id: view.id, label: view.label, width: view.width, height: view.height, v: viewVersion(view), ...(view.tiles ? { tiles: { size: view.tiles.size, levels: view.tiles.levels } } : {}), markers: view.markers, areas: view.areas }])),
   };
+  const layer = (kind: string, name: IconName, label: string) => html`<label class="layer-opt"><input type="checkbox" data-kind="${kind}" checked>${icon(name)}<span>${label}</span></label>`;
   return page({
     title: "Mapa",
-    active: "/mapa",
-    wide: true,
-    description: "Mapa de Kanto e das Sevii Islands no SlideDex: pessoas, placas, lojas e os Pokémon de cada rota.",
-    scripts: ["live.js", "map.js"],
-    body: html`
-<div class="map-app">
-  <div class="map-bar">
-    <div class="crumbs" id="crumbs"></div>
+    active: "mapa",
+    page: "mapa",
+    full: true,
+    data: payload,
+    description: "Mapa de Kanto e das Sevii Islands no SlideDex: quem está jogando agora, as pessoas, placas e lojas e os Pokémon de cada rota.",
+    body: html`<div class="mapx" id="mapx">
+  <div class="viewport" id="viewport"><div class="stage" id="stage"><div class="map-tiles" id="tiles"></div><img id="map-img" alt="" draggable="false"></div></div>
+  <div class="map-status" id="map-status" hidden></div>
+  <div class="mtop">
+    <button type="button" class="pill" id="back" hidden>${icon("arrow-left")}<span id="back-label">Voltar</span></button>
     <div class="picker" id="picker">
-      <button type="button" class="pick-btn" id="jump" aria-haspopup="listbox" aria-expanded="false" aria-controls="jump-pop">${icon("map-pin")}<span id="jump-label">Ir para…</span>${icon("chevrons-up-down")}</button>
+      <button type="button" class="pill" id="jump" aria-haspopup="listbox" aria-expanded="false" aria-controls="jump-pop">${icon("map-pin")}<span id="jump-label">Ir para…</span>${icon("chevrons-up-down")}</button>
       <div class="pick-pop" id="jump-pop" hidden>
-        <label class="pick-search">${icon("search")}<input type="search" id="jump-q" placeholder="Buscar cidade, rota ou lugar" autocomplete="off" aria-label="Buscar lugar"></label>
+        <label class="input pick-search">${icon("search")}<input type="search" id="jump-q" placeholder="Buscar cidade, rota ou lugar" autocomplete="off" aria-label="Buscar lugar"></label>
         <div class="pick-list" id="jump-list" role="listbox" aria-label="Lugares"></div>
       </div>
     </div>
-    <button type="button" class="chip layers-toggle" id="layers-toggle" aria-expanded="false" aria-controls="layers">${icon("layers")}<span>Camadas</span></button>
-    <div class="layers" id="layers">
-      <label class="chip"><input type="checkbox" data-kind="person" checked>${icon("user-round")}<span>Pessoas</span></label>
-      <label class="chip"><input type="checkbox" data-kind="sign" checked>${icon("signpost")}<span>Placas</span></label>
-      <label class="chip"><input type="checkbox" data-kind="door" checked>${icon("door-open")}<span>Portas</span></label>
-      <label class="chip"><input type="checkbox" data-kind="item" checked>${icon("circle-dot")}<span>Itens</span></label>
-      <label class="chip"><input type="checkbox" data-kind="players" checked>${icon("users")}<span>Jogadores</span></label>
-    </div>
   </div>
-  <div class="map-body">
-    <div class="viewport" id="viewport">
-      <div class="stage" id="stage"><div class="map-tiles" id="tiles"></div><img id="map-img" alt="" draggable="false"></div>
-      <div class="map-status" id="map-status" hidden></div>
-      <div class="map-tools">
-        <button type="button" id="back" class="tool" aria-label="Voltar" title="Voltar" hidden>${icon("arrow-left")}</button>
-        <button type="button" id="refresh" class="tool" aria-label="Atualizar o mapa" title="Atualizar o mapa">${icon("refresh-cw")}</button>
-        <div class="zoom"><button type="button" id="zoom-in" class="tool" aria-label="Aumentar o zoom" title="Aumentar o zoom">${icon("plus")}</button><button type="button" id="zoom-out" class="tool" aria-label="Diminuir o zoom" title="Diminuir o zoom">${icon("minus")}</button></div>
-      </div>
-    </div>
-    <aside class="panel" id="panel-wrap"><button type="button" class="sheet-handle" id="sheet-handle" aria-label="Abrir ou fechar o painel"><span></span></button><div id="panel"></div></aside>
+  <div class="follow-slot" id="follow-slot"></div>
+  <button type="button" class="pill panel-toggle" id="panel-open" hidden>${icon("users")}<span>Jogadores</span></button>
+  <aside class="panel" id="panel-wrap" aria-label="Jogadores e lugares">
+    <button type="button" class="sheet-handle" id="sheet-handle" aria-label="Abrir ou fechar o painel"></button>
+    <div class="panel-h"><div class="seg" role="tablist"><button type="button" role="tab" data-ptab="jogadores" aria-selected="true">Jogadores</button><button type="button" role="tab" data-ptab="lugar" aria-selected="false">Lugar</button></div><button type="button" class="icon-btn" id="panel-x" aria-label="Esconder o painel">${icon("panel-right")}</button></div>
+    <div class="panel-b" id="panel-players" role="tabpanel"></div>
+    <div class="panel-b panel-place" id="panel" role="tabpanel" hidden></div>
+  </aside>
+  <div class="mtools">
+    <div class="layers" id="layers" hidden>${layer("players", "users", "Jogadores")}${layer("person", "user-round", "Pessoas")}${layer("sign", "signpost", "Placas")}${layer("door", "door-open", "Portas")}${layer("item", "circle-dot", "Itens")}</div>
+    <div class="mtool-grp"><button type="button" class="mtool" id="zoom-in" aria-label="Aproximar" title="Aproximar">${icon("plus")}</button><button type="button" class="mtool" id="zoom-out" aria-label="Afastar" title="Afastar">${icon("minus")}</button></div>
+    <div class="mtool-grp"><button type="button" class="mtool" id="find-me" aria-label="Ir até você" title="Ir até você" hidden>${icon("locate-fixed")}</button><button type="button" class="mtool" id="layers-toggle" aria-label="Camadas" title="Camadas" aria-expanded="false" aria-controls="layers">${icon("layers")}</button><button type="button" class="mtool" id="refresh" aria-label="Atualizar o mapa" title="Atualizar o mapa">${icon("refresh-cw")}</button></div>
   </div>
+</div>`,
+  });
+}
+
+/** O logo do Discord (só no botão de entrar). */
+const DISCORD = raw('<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.292a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>');
+
+/** O que deu errado no login, com o que fazer. */
+const LOGIN_ERRORS: Record<string, { title: string; text: string; again: string; other?: boolean }> = {
+  servidor: { title: "Essa conta não está no servidor", text: "O SlideDex é só para quem está no servidor do bot. Entre com a conta certa ou peça um convite para a galera.", again: "Usar outra conta", other: true },
+  falhou: { title: "O Discord não confirmou o login", text: "Tente de novo em alguns instantes.", again: "Tentar de novo" },
+  incompleto: { title: "O login não foi concluído", text: "A janela do Discord fechou antes de terminar. Tente entrar de novo.", again: "Tentar de novo" },
+};
+
+/** Entrar: metade o mapa ao vivo, metade o botão do Discord e quantas pessoas estão jogando. */
+export function loginPage(views: MapView[], options: { error?: string; enabled: boolean }): string {
+  const error = options.error ? LOGIN_ERRORS[options.error] : undefined;
+  return page({
+    title: "Entrar",
+    page: "entrar",
+    bare: true,
+    data: { mapa: mapMeta(views) },
+    description: "Entre com o Discord para ver o mapa ao vivo do servidor, o ranking e o seu perfil.",
+    body: html`<div class="login screen">
+<div class="login-art"><div class="mini" id="login-mini"></div></div>
+<div class="login-side">
+  <a class="mark" href="/" aria-label="SlideDex">Slide<span>Dex</span></a>
+  <div class="login-main">
+    <h1>Kanto está rolando.</h1>
+    <p class="lead">O mapa ao vivo do nosso servidor: quem está jogando, onde e o que acabou de acontecer.</p>
+    ${options.enabled ? html`<a class="btn btn-discord" href="/entrar/ir">${DISCORD}<span>Entrar com Discord</span></a>` : html`<p class="err-plain">O login com o Discord ainda não foi configurado neste site.</p>`}
+    ${error ? html`<div class="err" role="alert">${icon("lock")}<div><p>${error.title}</p><span>${error.text}</span><div class="acts"><a class="btn btn-ink btn-xs" href="/entrar/ir${error.other ? "?outra=1" : ""}">${error.again}</a><a class="btn btn-line btn-xs" href="/pokedex">Ver a Pokédex</a></div></div></div>` : ""}
+    <div class="login-who" id="login-who" hidden><span class="av-stack" id="login-avs"></span><span><b><span data-online>0</span> jogando agora</b></span></div>
+  </div>
+  <div class="login-foot"><span>Pedimos seu nome, seu avatar e a lista dos seus servidores, só para conferir se você está no nosso.</span><a href="/pokedex">Ver a Pokédex sem entrar</a></div>
 </div>
-<script type="application/json" id="map-data">${raw(JSON.stringify(payload).replace(/</g, "\\u003c"))}</script>`,
+</div>`,
+  });
+}
+
+/** O perfil público: os dados vêm prontos na página (e ao vivo depois). */
+export function profilePage(views: MapView[], name: string, data: { perfil: unknown } | { erro: string }): string {
+  return page({
+    title: "erro" in data ? "Perfil" : name,
+    active: "voce",
+    page: "perfil",
+    data: { ...data, mapa: mapMeta(views) },
+    body: html`<div class="screen"><div class="wrap prof" id="perfil"><a class="back" href="/">${icon("arrow-left")}<span>Início</span></a><p class="muted">Carregando…</p></div></div>`,
+  });
+}
+
+/** Ranking: as abas com dado de verdade, o pódio e a lista, com a sua linha destacada. */
+export function rankingPage(data: unknown): string {
+  return page({
+    title: "Ranking",
+    active: "ranking",
+    page: "ranking",
+    data,
+    body: html`<div class="screen"><div class="wrap"><div class="page-h"><div><h1>Ranking</h1><p id="rank-sub">O placar de quem está no servidor.</p></div></div><div class="rank-ctrl"><div class="seg" role="tablist" aria-label="Categoria" id="rank-tabs"></div></div><div id="rank-body"></div></div></div>`,
   });
 }
 
@@ -612,18 +701,10 @@ export function characterPage(): string {
   return page({
     title: "Personagem",
     description: "A personalização do personagem do SlideDex chega em breve.",
-    body: html`
-<section class="gba-screen" id="look" aria-labelledby="look-title">
-  <h1 class="gba-title" id="look-title"><img src="/img/ui/texto.png?t=PERSONAGEM&amp;c=branco" alt="Personagem" class="px"></h1>
-  <div class="gba-win gba-msg" id="look-msg" role="status"><p>A personalização do personagem está sendo refeita e chega em breve. Por enquanto, todo mundo aparece com o visual original do Red ou da Leaf.</p></div>
-</section>`,
+    body: html`<div class="screen"><div class="wrap"><div class="empty"><img class="px" src="/img/foto/red-frente.png" alt="" width="96" height="96"><b>Personagem</b><span>A personalização do personagem está sendo refeita e chega em breve. Por enquanto, todo mundo aparece com o visual original do Red ou da Leaf.</span></div></div></div>`,
   });
 }
 
-export function loginErrorPage(message: string): string {
-  return page({ title: "Entrar", body: html`<header class="page-head"><h1>Entrar com o Discord</h1><p class="muted">${message}</p></header><p><a class="btn primary" href="/entrar">${icon("log-in")}<span>Tentar de novo</span></a></p>` });
-}
-
 export function notFoundPage(): string {
-  return page({ title: "Não encontrado", body: html`<h1>Página não encontrada</h1><p>Esse endereço não existe. Volte para o <a href="/">início</a>.</p>` });
+  return page({ title: "Não encontrado", body: html`<div class="screen"><div class="wrap"><div class="empty"><b>Página não encontrada</b><span>Esse endereço não existe.</span><br><a class="btn btn-ghost" href="/">Voltar ao início</a></div></div></div>` });
 }

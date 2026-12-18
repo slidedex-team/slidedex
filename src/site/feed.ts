@@ -1,0 +1,195 @@
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import type { SiteFeedEvent } from "../modules/site/SiteSync.js";
+import type { Catalog } from "./catalog.js";
+import { html, type Html } from "./html.js";
+
+/** Os acontecimentos guardados no "Acontecendo" (os mais novos). */
+const KEEP = 80;
+
+/** Um acontecimento guardado: o que o bot mandou, com um id para o navegador não repetir. */
+export type FeedRecord = SiteFeedEvent & { id: string };
+
+/** O filtro de cada tipo no "Acontecendo": Capturas, Insígnias, Batalhas (o resto só aparece em Tudo). */
+export type FeedGroup = "captura" | "insignia" | "batalha" | "outro";
+
+/** O acontecimento como o navegador recebe: o texto já pronto (com os nomes que quem vê pode ver) e a imagem. */
+export interface FeedEntry {
+  id: string;
+  at: number;
+  grupo: FeedGroup;
+  /** HTML já escapado (nomes em links para o perfil, o principal em negrito). */
+  texto: string;
+  detalhe: string;
+  imagem: { pokemon: string } | { insignia: number } | { icone: string };
+}
+
+const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const userId = (value: unknown) => (typeof value === "string" && /^\d{5,25}$/.test(value) ? value : undefined);
+const dex = (value: unknown) => (typeof value === "number" && Number.isInteger(value) && value > 0 && value <= 500 ? value : undefined);
+const short = (value: unknown, max = 60) => (typeof value === "string" ? value.slice(0, max) : undefined);
+
+/** Confere o que chegou do bot (só os tipos conhecidos, com os campos certos). */
+export function parseFeedEvents(body: unknown): SiteFeedEvent[] {
+  const list = (body as { eventos?: unknown })?.eventos;
+  if (!Array.isArray(list)) throw new Error("Esperava { eventos: [...] }");
+  return list.slice(0, 100).flatMap((entry): SiteFeedEvent[] => {
+    const e = entry as Record<string, unknown>;
+    const at = typeof e.at === "number" && Number.isFinite(e.at) ? e.at : Date.now();
+    switch (e.tipo) {
+      case "captura":
+      case "recebeu":
+      case "ovo": {
+        const who = userId(e.userId);
+        const especie = dex(e.especie);
+        if (!who || !especie) return [];
+        return [{ at, tipo: e.tipo, userId: who, especie, nivel: Math.max(1, Math.min(100, Number(e.nivel) || 1)), ...(e.shiny ? { shiny: true } : {}), ...(short(e.lugar) ? { lugar: short(e.lugar)! } : {}) }];
+      }
+      case "evolucao": {
+        const who = userId(e.userId);
+        const de = dex(e.de);
+        const para = dex(e.para);
+        return who && de && para ? [{ at, tipo: "evolucao", userId: who, de, para }] : [];
+      }
+      case "insignia": {
+        const who = userId(e.userId);
+        const insignia = Number(e.insignia);
+        return who && insignia >= 1 && insignia <= 8 ? [{ at, tipo: "insignia", userId: who, insignia }] : [];
+      }
+      case "campeao": {
+        const who = userId(e.userId);
+        const especies = (Array.isArray(e.especies) ? e.especies : []).slice(0, 6).map(dex).filter((value): value is number => Boolean(value));
+        return who ? [{ at, tipo: "campeao", userId: who, vezes: Math.max(1, Number(e.vezes) || 1), especies }] : [];
+      }
+      case "troca": {
+        const side = (value: unknown) => {
+          const s = value as Record<string, unknown> | undefined;
+          const who = userId(s?.userId);
+          const especie = dex(s?.especie);
+          return who && especie ? { userId: who, especie } : undefined;
+        };
+        const a = side(e.a);
+        const b = side(e.b);
+        return a && b ? [{ at, tipo: "troca", a, b }] : [];
+      }
+      case "treinador": {
+        const who = userId(e.userId);
+        const treinador = short(e.treinador, 40);
+        return who && treinador ? [{ at, tipo: "treinador", userId: who, treinador }] : [];
+      }
+      case "batalha": {
+        const ids = (value: unknown) => (Array.isArray(value) ? value : []).slice(0, 4).map(userId).filter((value): value is string => Boolean(value));
+        const vencedores = ids(e.vencedores);
+        const perdedores = ids(e.perdedores);
+        return vencedores.length && perdedores.length ? [{ at, tipo: "batalha", formato: short(e.formato, 40) ?? "batalha", vencedores, perdedores, empate: Boolean(e.empate) }] : [];
+      }
+      case "conquista": {
+        const who = userId(e.userId);
+        const titulo = short(e.titulo, 40);
+        return who && titulo ? [{ at, tipo: "conquista", userId: who, titulo }] : [];
+      }
+      default:
+        return [];
+    }
+  });
+}
+
+/** Os acontecimentos mais novos (em memória e num arquivo, para sobreviver a um reinício do site). */
+export class FeedStore {
+  private list: FeedRecord[] = [];
+  private timer: NodeJS.Timeout | undefined;
+  /** Quem entrou agora (o site avisa na hora quem está com a página aberta). */
+  onAdd: ((records: FeedRecord[]) => void) | undefined;
+
+  constructor(private readonly file: string | undefined) {
+    if (!file) return;
+    try {
+      const saved = JSON.parse(readFileSync(file, "utf8")) as unknown;
+      if (Array.isArray(saved)) this.list = parseFeedEvents({ eventos: saved }).map((event, index) => ({ ...event, id: String((saved[index] as { id?: unknown }).id ?? id()) }));
+    } catch {
+      // primeiro uso: ainda não tem arquivo
+    }
+  }
+
+  /** Do mais novo para o mais velho. */
+  all(): FeedRecord[] {
+    return [...this.list].sort((a, b) => b.at - a.at);
+  }
+
+  add(events: SiteFeedEvent[]): number {
+    const added = events.map((event) => ({ ...event, id: id() }));
+    if (!added.length) return 0;
+    this.list = [...this.list, ...added].sort((a, b) => a.at - b.at).slice(-KEEP);
+    this.persist();
+    this.onAdd?.(added);
+    return added.length;
+  }
+
+  private persist(): void {
+    if (!this.file || this.timer) return;
+    const file = this.file;
+    this.timer = setTimeout(() => {
+      this.timer = undefined;
+      mkdirSync(path.dirname(file), { recursive: true });
+      writeFileSync(file, JSON.stringify(this.list));
+    }, 2000);
+    this.timer.unref();
+  }
+}
+
+const BADGES = [
+  ["Boulder Badge", "Brock"],
+  ["Cascade Badge", "Misty"],
+  ["Thunder Badge", "Lt. Surge"],
+  ["Rainbow Badge", "Erika"],
+  ["Soul Badge", "Koga"],
+  ["Marsh Badge", "Sabrina"],
+  ["Volcano Badge", "Blaine"],
+  ["Earth Badge", "Giovanni"],
+] as const;
+
+export const BADGE_NAMES = BADGES.map(([badge, leader]) => ({ badge, leader }));
+
+/**
+ * O texto de cada acontecimento para quem está vendo: o nome aparece (com o link do perfil) só para quem divide um
+ * servidor com a pessoa; para os outros, "um treinador".
+ */
+export function feedEntry(catalog: Catalog, record: FeedRecord, name: (userId: string) => string | undefined): FeedEntry {
+  const who = (userId: string, start = false): Html => {
+    const known = name(userId);
+    return known ? html`<a class="who" href="/perfil/${encodeURIComponent(known)}">${known}</a>` : html`${start ? "Um treinador" : "um treinador"}`;
+  };
+  const mon = (species: number) => catalog.data.species(species);
+  const monName = (species: number) => mon(species)?.displayName ?? "#" + species;
+  const slug = (species: number) => mon(species)?.name ?? "";
+  const base = { id: record.id, at: record.at };
+  switch (record.tipo) {
+    case "captura":
+    case "recebeu":
+    case "ovo": {
+      const verb = record.tipo === "captura" ? "capturou" : record.tipo === "recebeu" ? "recebeu" : "chocou um Ovo e nasceu";
+      const article = record.tipo === "ovo" ? "" : " um";
+      const where = record.tipo !== "ovo" && record.lugar ? " em " + record.lugar : "";
+      return { ...base, grupo: "captura", texto: html`${who(record.userId, true)} ${verb}${article} <b>${monName(record.especie)}</b>${where}`.value, detalhe: "Nv. " + record.nivel + (record.shiny ? " · shiny" : ""), imagem: { pokemon: slug(record.especie) } };
+    }
+    case "evolucao":
+      return { ...base, grupo: "captura", texto: html`O ${monName(record.de)} de ${who(record.userId)} evoluiu para <b>${monName(record.para)}</b>`.value, detalhe: "Evolução", imagem: { pokemon: slug(record.para) } };
+    case "insignia": {
+      const badge = BADGES[record.insignia - 1] ?? ["insígnia " + record.insignia, "o líder"];
+      return { ...base, grupo: "insignia", texto: html`${who(record.userId, true)} venceu ${badge[1]} e ganhou a <b>${badge[0]}</b>`.value, detalhe: record.insignia + "ª insígnia", imagem: { insignia: record.insignia } };
+    }
+    case "campeao":
+      return { ...base, grupo: "insignia", texto: html`${who(record.userId, true)} entrou no <b>Hall of Fame</b>`.value, detalhe: record.vezes > 1 ? "Pela " + record.vezes + "ª vez" : "Liga Pokémon vencida", imagem: { icone: "crown" } };
+    case "troca":
+      return { ...base, grupo: "outro", texto: html`${who(record.a.userId, true)} e ${who(record.b.userId)} trocaram <b>${monName(record.a.especie)}</b> por <b>${monName(record.b.especie)}</b>`.value, detalhe: "Troca", imagem: { icone: "repeat" } };
+    case "treinador":
+      return { ...base, grupo: "batalha", texto: html`${who(record.userId, true)} venceu <b>${record.treinador}</b>`.value, detalhe: "Batalha contra treinador", imagem: { icone: "swords" } };
+    case "batalha": {
+      const list = (ids: string[], first: boolean) => ids.map((entry, index) => html`${index ? " e " : ""}${who(entry, first && index === 0)}`);
+      const verb = record.empate ? "empataram com" : record.vencedores.length > 1 ? "venceram" : "venceu";
+      return { ...base, grupo: "batalha", texto: html`${list(record.vencedores, true)} ${verb} ${list(record.perdedores, false)}`.value, detalhe: record.formato, imagem: { icone: "swords" } };
+    }
+    case "conquista":
+      return { ...base, grupo: "outro", texto: html`${who(record.userId, true)} desbloqueou a conquista <b>${record.titulo}</b>`.value, detalhe: "Conquista", imagem: { icone: "star" } };
+  }
+}

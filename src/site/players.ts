@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { newGame, type CampaignState, type Journey } from "../modules/campaign/state.js";
-import type { SiteActivity, SiteState, SiteTravel } from "../modules/site/SiteSync.js";
+import type { SiteActivity, SiteMon, SiteProfile, SiteState, SiteTravel } from "../modules/site/SiteSync.js";
 
 const ACTIVITIES = new Set<SiteActivity>(["selvagem", "treinador", "jogador", "troca", "loja", "pc", "minijogo", "lendo"]);
 
@@ -17,6 +17,8 @@ export interface PlayerRecord {
   activity?: SiteActivity;
   /** Golpes de campo e Repels (a viagem pelo site). */
   travel?: SiteTravel;
+  /** O perfil público e os números do ranking. */
+  profile?: SiteProfile;
   updatedAt: number;
 }
 
@@ -64,6 +66,68 @@ function parseTravel(value: unknown): SiteTravel | undefined {
   };
 }
 
+const count = (value: unknown, max = Number.MAX_SAFE_INTEGER) => (typeof value === "number" && Number.isFinite(value) ? Math.max(0, Math.min(max, Math.floor(value))) : 0);
+const nullable = (value: unknown) => (typeof value === "number" && Number.isFinite(value) ? value : null);
+const species = (value: unknown) => count(value, 500);
+
+/** O perfil como veio do bot, só com números e textos curtos (o site mostra para outras pessoas). */
+export function parseProfile(value: unknown): SiteProfile | undefined {
+  const profile = value as Partial<SiteProfile> | undefined;
+  if (!profile || typeof profile !== "object" || !profile.ranking || typeof profile.ranking !== "object") return undefined;
+  const r = profile.ranking as unknown as Record<string, unknown>;
+  const progress = (profile.progress ?? {}) as unknown as Record<string, unknown>;
+  const chat = (profile.chat ?? {}) as Partial<SiteProfile["chat"]>;
+  const mon = (entry: unknown): SiteMon[] => {
+    const m = entry as Partial<SiteMon> | undefined;
+    if (!m || typeof m !== "object" || !species(m.species)) return [];
+    return [{ species: species(m.species), level: count(m.level, 100), hp: count(m.hp, 999), maxHp: count(m.maxHp, 999), ...(typeof m.nickname === "string" && m.nickname ? { nickname: m.nickname.slice(0, 12) } : {}), ...(m.shiny ? { shiny: true } : {}), ...(m.egg ? { egg: true } : {}) }];
+  };
+  const champion = profile.champion;
+  return {
+    trainerId: count(profile.trainerId, 65535),
+    startedAt: count(profile.startedAt),
+    ranking: {
+      money: count(r.money),
+      playMs: count(r.playMs),
+      caught: count(r.caught, 500),
+      seen: count(r.seen, 500),
+      shinies: count(r.shinies),
+      badges: count(r.badges, 8),
+      hallOfFame: count(r.hallOfFame),
+      firstHallOfFameMs: nullable(r.firstHallOfFameMs),
+      firstHallOfFameAt: typeof r.firstHallOfFameAt === "string" ? r.firstHallOfFameAt.slice(0, 40) : null,
+      pokemonJump: count(r.pokemonJump),
+      dodrio: count(r.dodrio),
+      berryCrush: count(r.berryCrush),
+      steps: count(r.steps),
+      linkWins: count(r.linkWins),
+      linkLosses: count(r.linkLosses),
+      linkDraws: count(r.linkDraws),
+    },
+    title: typeof profile.title === "string" ? profile.title.slice(0, 40) : null,
+    achievements: strings(profile.achievements, 50).map((id) => id.slice(0, 40)),
+    progress: {
+      caught: count(progress.caught),
+      shinies: count(progress.shinies),
+      badges: count(progress.badges),
+      hallOfFame: count(progress.hallOfFame),
+      playMs: count(progress.playMs),
+      hatched: count(progress.hatched),
+      bestStreak: count(progress.bestStreak),
+      chatMessages: count(progress.chatMessages),
+      missions: count(progress.missions),
+    },
+    chat: {
+      week: typeof chat.week === "string" ? chat.week.slice(0, 10) : "",
+      points: Object.fromEntries(Object.entries(chat.points ?? {}).filter(([guild]) => /^\d{5,25}$/.test(guild)).slice(0, 200).map(([guild, points]) => [guild, count(points)])),
+      streak: count(chat.streak),
+    },
+    team: (Array.isArray(profile.team) ? profile.team : []).slice(0, 6).flatMap(mon),
+    caught: (Array.isArray(profile.caught) ? profile.caught : []).slice(0, 500).map(species).filter(Boolean),
+    ...(champion && typeof champion.at === "string" ? { champion: { at: champion.at.slice(0, 40), ...(typeof champion.playMs === "number" ? { playMs: count(champion.playMs) } : {}), species: (Array.isArray(champion.species) ? champion.species : []).slice(0, 6).map(species).filter(Boolean) } } : {}),
+  };
+}
+
 /** Guarda o último progresso de cada jogador (em memória e num arquivo, para sobreviver a um reinício do site). */
 export class PlayerStore {
   private readonly players = new Map<string, PlayerRecord>();
@@ -99,8 +163,9 @@ export class PlayerStore {
     for (const record of records) {
       const current = this.players.get(record.userId);
       if (current && current.updatedAt > record.updatedAt) continue;
-      // um envio sem nome ou servidores (bot ainda conectando) não apaga o que já se sabia
-      const next = { ...record, name: record.name || current?.name || "", guilds: record.guilds?.length ? record.guilds : (current?.guilds ?? []) };
+      // um envio sem nome, servidores ou perfil (bot ainda conectando, banco lento) não apaga o que já se sabia
+      const profile = record.profile ?? current?.profile;
+      const next = { ...record, name: record.name || current?.name || "", guilds: record.guilds?.length ? record.guilds : (current?.guilds ?? []), ...(profile ? { profile } : {}) };
       this.players.set(record.userId, next);
       changed.push(next);
     }
@@ -146,6 +211,7 @@ export function parsePlayers(body: unknown): PlayerRecord[] {
     const state = record.state as Partial<CampaignState> | undefined;
     const journey = parseJourney(state?.journey);
     const travel = parseTravel(record.travel);
+    const profile = parseProfile(record.profile);
     if (typeof record.userId !== "string" || !/^\d{5,25}$/.test(record.userId) || !state || typeof state.map !== "string" || !state.player) return [];
     return [
       {
@@ -167,6 +233,7 @@ export function parsePlayers(body: unknown): PlayerRecord[] {
         },
         ...(ACTIVITIES.has(record.activity as SiteActivity) ? { activity: record.activity } : {}),
         ...(travel ? { travel } : {}),
+        ...(profile ? { profile } : {}),
       },
     ];
   });

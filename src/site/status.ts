@@ -1,0 +1,71 @@
+import { createHash } from "node:crypto";
+import { mapLabel, cellAt, cellBehavior, type World } from "../modules/campaign/world.js";
+import { biking } from "../modules/campaign/script.js";
+import type { CampaignState } from "../modules/campaign/state.js";
+import type { SiteActivity } from "../modules/site/SiteSync.js";
+import type { PlayerRecord } from "./players.js";
+
+/** O que cada atividade vira no site: o texto do estado e o balão em cima do boneco. */
+const ACTIVITY_TEXT: Record<SiteActivity, string> = {
+  selvagem: "em batalha contra um Pokémon selvagem",
+  treinador: "em batalha contra um treinador",
+  jogador: "em batalha contra outro jogador",
+  troca: "numa troca",
+  loja: "fazendo compras",
+  pc: "mexendo no PC",
+  minijogo: "num minijogo",
+  lendo: "lendo",
+};
+
+export type Balloon = SiteActivity | "viagem" | "parada" | "centro" | "mato";
+
+/** Sem salvar nada há mais que isso, o jogador aparece como fora do jogo (visto há…). */
+export const ONLINE_MS = 15 * 60_000;
+
+/** Está jogando agora: salvou há pouco, ou a viagem dele ainda está andando. */
+export function isOnline(record: PlayerRecord, now = Date.now()): boolean {
+  const journey = record.state.journey;
+  return now - record.updatedAt < ONLINE_MS || Boolean(journey && journey.until !== undefined && journey.until > now);
+}
+
+/**
+ * Como o boneco aparece agora, como na tela do bot (surfando, ou de Bicycle onde o mapa deixa), o que ele está fazendo
+ * (estado) e o balão em cima dele: a atividade, a viagem, o Centro Pokémon ou o mato alto.
+ */
+export function playerStatus(world: World, record: PlayerRecord): { forma?: "bike" | "surf"; estado?: string; balao?: Balloon } {
+  const state = record.state;
+  const map = world.maps[state.map];
+  const forma = state.surfing ? "surf" : map && biking(map, state as CampaignState) ? "bike" : undefined;
+  const journey = state.journey;
+  const center = /_POKEMON_CENTER_/.test(state.map);
+  const cell = map ? cellAt(map, state.player.x, state.player.y) : undefined;
+  const grass = !forma && cell !== undefined && world.behaviors.MB_TALL_GRASS !== undefined && cellBehavior(cell) === world.behaviors.MB_TALL_GRASS;
+  const [estado, balao]: [string | undefined, Balloon | undefined] = record.activity
+    ? [ACTIVITY_TEXT[record.activity], record.activity]
+    : journey
+      ? journey.until !== undefined
+        ? ["viajando para " + journey.label, "viagem"]
+        : ["viagem parada a caminho de " + journey.label, "parada"]
+      : center
+        ? ["no Centro Pokémon", "centro"]
+        : forma === "surf"
+          ? ["surfando", undefined]
+          : forma === "bike"
+            ? ["de Bicycle", undefined]
+            : grass
+              ? ["no mato", "mato"]
+              : [undefined, undefined];
+  return { ...(forma ? { forma } : {}), ...(estado ? { estado } : {}), ...(balao ? { balao } : {}) };
+}
+
+/** O nome do lugar onde o jogador está (a cidade, rota ou prédio). */
+export const placeOf = (record: PlayerRecord) => mapLabel(record.state.map);
+
+/**
+ * Muda quando muda o que a imagem do mapa de quem entrou mostra (a história). Onde o jogador está, a viagem e a batalha
+ * ficam de fora: o boneco é desenhado por cima, ao vivo, e um passo não faz o site desenhar o mapa todo de novo.
+ */
+export function stateVersion(record: PlayerRecord): string {
+  const { player: _player, journey: _journey, surfing: _surfing, ...story } = record.state;
+  return createHash("sha1").update(JSON.stringify(story)).digest("hex").slice(0, 12);
+}

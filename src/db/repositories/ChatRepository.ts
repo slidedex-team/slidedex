@@ -11,6 +11,9 @@ export interface ChatWeekRow {
 
 /** A conversa como motor: a sequência de cada jogador e os pontos da semana em cada servidor. */
 export class ChatRepository {
+  /** Chamado quando alguém soma pontos (o site atualiza o placar da semana). */
+  onPoints: ((userId: string) => void) | undefined;
+
   constructor(private readonly db: Database) {}
 
   async player(userId: string): Promise<ChatDay | undefined> {
@@ -30,6 +33,15 @@ export class ChatRepository {
       .insert(chatWeeks)
       .values({ guildId, week, userId, points, channelId })
       .onConflictDoUpdate({ target: [chatWeeks.guildId, chatWeeks.week, chatWeeks.userId], set: { points: sql`${chatWeeks.points} + ${points}`, channelId } });
+    this.onPoints?.(userId);
+  }
+
+  /** Os pontos de uma pessoa na semana, em cada servidor. */
+  async pointsOf(userId: string, week: string): Promise<{ guildId: string; points: number }[]> {
+    return this.db
+      .select({ guildId: chatWeeks.guildId, points: chatWeeks.points })
+      .from(chatWeeks)
+      .where(and(eq(chatWeeks.userId, userId), eq(chatWeeks.week, week)));
   }
 
   /** Os pontos da semana no servidor, do maior para o menor. */

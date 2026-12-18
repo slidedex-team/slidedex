@@ -1,5 +1,7 @@
 import type { Logger } from "../../core/logger.js";
 import type { CampaignRow } from "../../db/schema.js";
+import type { RankingStats } from "../../db/repositories/TrainerRepository.js";
+import type { AchievementStats } from "../missions/rules.js";
 import type { CampaignState, FieldAbilities } from "../campaign/state.js";
 
 /** O que o site precisa para montar a viagem: golpes de campo e Repels da mochila, e se já há canal do jogo. */
@@ -30,6 +32,50 @@ export function siteActivity(state: CampaignState): SiteActivity | undefined {
   return state.script ? "lendo" : undefined;
 }
 
+/** Um Pokémon da equipe como o perfil do site mostra (a espécie, o nível e o PS). */
+export interface SiteMon {
+  species: number;
+  level: number;
+  hp: number;
+  maxHp: number;
+  nickname?: string;
+  shiny?: boolean;
+  egg?: boolean;
+}
+
+/**
+ * O perfil público e o ranking do site (o que o bot já tem no banco): os números do cartão de treinador, a equipe, as
+ * conquistas, a Pokédex e os pontos da semana do chat em cada servidor.
+ */
+export interface SiteProfile {
+  trainerId: number;
+  startedAt: number;
+  ranking: Omit<RankingStats, "userId" | "female" | "look" | "chatWeek">;
+  /** A conquista escolhida como título no cartão. */
+  title: string | null;
+  achievements: string[];
+  progress: AchievementStats;
+  /** A semana do chat (AAAA-MM-DD da segunda) e os pontos em cada servidor nela. */
+  chat: { week: string; points: Record<string, number>; streak: number };
+  team: SiteMon[];
+  /** As espécies capturadas (a Pokédex). */
+  caught: number[];
+  /** A primeira entrada no Hall of Fame: quando e com quem. */
+  champion?: { at: string; playMs?: number; species: number[] };
+}
+
+/** Um acontecimento que vai para o "Acontecendo" do site (o mesmo do canal de atividade, só os dados). */
+export type SiteFeedEvent = { at: number } & (
+  | { tipo: "captura" | "recebeu" | "ovo"; userId: string; especie: number; nivel: number; shiny?: boolean; lugar?: string }
+  | { tipo: "evolucao"; userId: string; de: number; para: number }
+  | { tipo: "insignia"; userId: string; insignia: number }
+  | { tipo: "campeao"; userId: string; vezes: number; especies: number[] }
+  | { tipo: "troca"; a: { userId: string; especie: number }; b: { userId: string; especie: number } }
+  | { tipo: "treinador"; userId: string; treinador: string }
+  | { tipo: "batalha"; formato: string; vencedores: string[]; perdedores: string[]; empate: boolean }
+  | { tipo: "conquista"; userId: string; titulo: string }
+);
+
 /** O que o site precisa de cada jogador para desenhar o mapa no ponto da história dele. */
 export interface SitePlayer {
   userId: string;
@@ -41,6 +87,7 @@ export interface SitePlayer {
   state: SiteState;
   activity?: SiteActivity;
   travel?: SiteTravel;
+  profile?: SiteProfile;
 }
 
 export interface SiteSyncSource {
@@ -51,9 +98,11 @@ export interface SiteSyncSource {
   profile?(userId: string): Promise<{ name: string; guilds: string[] }>;
   /** Golpes de campo e Repels (a viagem pelo site). */
   travel?(row: CampaignRow): Promise<SiteTravel>;
+  /** O perfil público e os números do ranking. */
+  stats?(row: CampaignRow): Promise<SiteProfile>;
 }
 
-export function sitePlayer(row: CampaignRow, female: boolean, profile: { name: string; guilds: string[] } = { name: "", guilds: [] }, travel?: SiteTravel): SitePlayer {
+export function sitePlayer(row: CampaignRow, female: boolean, profile: { name: string; guilds: string[] } = { name: "", guilds: [] }, travel?: SiteTravel, stats?: SiteProfile): SitePlayer {
   const { map, player, flags, vars, objectPerm, visited, surfing, journey, options, look } = row.state;
   const activity = siteActivity(row.state);
   return {
@@ -65,6 +114,7 @@ export function sitePlayer(row: CampaignRow, female: boolean, profile: { name: s
     state: { map, player, flags, vars, objectPerm, ...(visited ? { visited } : {}), ...(surfing ? { surfing } : {}), ...(journey ? { journey } : {}), ...(options?.dodgeTrainers ? { options: { dodgeTrainers: true } } : {}), ...(look ? { look } : {}) },
     ...(activity ? { activity } : {}),
     ...(travel ? { travel } : {}),
+    ...(stats ? { profile: stats } : {}),
   };
 }
 
@@ -76,6 +126,9 @@ export class SiteSync {
   private chain: Promise<void> = Promise.resolve();
   /** Espera até a próxima tentativa (dobra a cada falha seguida; o site fora do ar não leva a um envio por save). */
   private retryMs = 0;
+  /** Os acontecimentos que ainda vão para o "Acontecendo" do site (os mais novos, se o site ficar fora do ar). */
+  private events: SiteFeedEvent[] = [];
+  private eventTimer: NodeJS.Timeout | undefined;
 
   constructor(
     private readonly options: { url: string; token: string; source: SiteSyncSource; logger: Logger; delayMs?: number; retryMs?: number; fetch?: typeof fetch },
@@ -147,7 +200,46 @@ export class SiteSync {
 
   private players(rows: CampaignRow[]): Promise<SitePlayer[]> {
     const { source } = this.options;
-    return Promise.all(rows.map(async (row) => sitePlayer(row, await source.female(row.userId), await source.profile?.(row.userId).catch(() => undefined), await source.travel?.(row).catch(() => undefined))));
+    return Promise.all(
+      rows.map(async (row) =>
+        sitePlayer(row, await source.female(row.userId), await source.profile?.(row.userId).catch(() => undefined), await source.travel?.(row).catch(() => undefined), await source.stats?.(row).catch(() => undefined)),
+      ),
+    );
+  }
+
+  /** Um acontecimento para o "Acontecendo" do site: vai junto com os que chegarem logo depois, num envio só. */
+  event(event: SiteFeedEvent): void {
+    this.events.push(event);
+    if (this.events.length > 100) this.events.splice(0, this.events.length - 100);
+    this.scheduleEvents(this.options.delayMs ?? 300);
+  }
+
+  private scheduleEvents(ms: number): void {
+    if (this.eventTimer) return;
+    this.eventTimer = setTimeout(() => {
+      this.eventTimer = undefined;
+      void this.sendEvents();
+    }, ms);
+    this.eventTimer.unref?.();
+  }
+
+  /** Manda os acontecimentos guardados; com o site fora do ar, tenta de novo em alguns segundos. */
+  async sendEvents(): Promise<void> {
+    const batch = this.events;
+    if (!batch.length) return;
+    this.events = [];
+    try {
+      const response = await (this.options.fetch ?? fetch)(this.options.url.replace(/\/$/, "") + "/api/bot/eventos", {
+        method: "POST",
+        headers: { authorization: "Bearer " + this.options.token, "content-type": "application/json" },
+        body: JSON.stringify({ eventos: batch }),
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!response.ok) throw new Error("O site respondeu " + response.status);
+    } catch {
+      this.events = [...batch, ...this.events].slice(-100);
+      this.scheduleEvents(Math.max(this.options.retryMs ?? 1000, 5000));
+    }
   }
 
   private async send(players: SitePlayer[]): Promise<void> {

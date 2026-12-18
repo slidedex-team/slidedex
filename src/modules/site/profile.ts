@@ -1,0 +1,97 @@
+import type { Container } from "../../core/container.js";
+import { currentHpOf, maxHpOf } from "../../domain/evolution/stats.js";
+import type { CampaignRow } from "../../db/schema.js";
+import type { Activity } from "../activity/activity.js";
+import { currentStreak, weekKey } from "../chat/rules.js";
+import { achievementStats } from "../missions/service.js";
+import type { SiteFeedEvent, SiteProfile } from "./SiteSync.js";
+
+/** O perfil público do site a partir do banco: o cartão de treinador, a equipe, as conquistas, a Pokédex e o chat. */
+export async function siteProfile(container: Container, row: CampaignRow, now = Date.now()): Promise<SiteProfile> {
+  const userId = row.userId;
+  const [[stats], trainer, party, unlocked, progress, dex, chat] = await Promise.all([
+    container.trainers.rankingStats(userId),
+    container.trainers.find(userId),
+    container.game.party(userId),
+    container.missions?.achievements(userId) ?? Promise.resolve([]),
+    achievementStats(container, userId),
+    container.pokedex?.get(userId),
+    container.chat?.player(userId),
+  ]);
+  const week = weekKey(now);
+  const points = (await container.chat?.pointsOf(userId, week)) ?? [];
+  const { userId: _id, female: _female, look: _look, chatWeek: _chat, ...ranking } = stats ?? {
+    userId,
+    female: false,
+    money: 0,
+    playMs: 0,
+    caught: 0,
+    seen: 0,
+    shinies: 0,
+    badges: 0,
+    hallOfFame: 0,
+    firstHallOfFameMs: null,
+    firstHallOfFameAt: null,
+    pokemonJump: 0,
+    dodrio: 0,
+    berryCrush: 0,
+    steps: 0,
+    linkWins: 0,
+    linkLosses: 0,
+    linkDraws: 0,
+  };
+  const first = row.state.hallOfFame?.[0];
+  return {
+    trainerId: trainer?.trainerId ?? 0,
+    startedAt: trainer?.createdAt.getTime() ?? row.updatedAt.getTime(),
+    ranking,
+    title: trainer?.title ?? null,
+    achievements: unlocked.map((entry) => entry.id),
+    progress,
+    chat: { week, points: Object.fromEntries(points.map((entry) => [entry.guildId, entry.points])), streak: currentStreak(chat, now) },
+    team: party.slice(0, 6).map(({ data }) => {
+      const egg = Boolean(data.isEgg);
+      return {
+        species: data.species,
+        level: data.level,
+        hp: egg ? 0 : currentHpOf(container.gameData, data),
+        maxHp: egg ? 0 : maxHpOf(container.gameData, data),
+        ...(data.nickname && !egg ? { nickname: data.nickname } : {}),
+        ...(data.shiny && !egg ? { shiny: true } : {}),
+        ...(egg ? { egg: true } : {}),
+      };
+    }),
+    caught: [...(dex?.caught ?? [])].sort((a, b) => a - b),
+    ...(first ? { champion: { at: first.at, ...(first.playMs !== undefined ? { playMs: first.playMs } : {}), species: first.mons.map((mon) => mon.species) } } : {}),
+  };
+}
+
+/** O acontecimento do canal de atividade como o "Acontecendo" do site guarda (sem o que não vale aviso lá). */
+export function siteFeedEvent(event: Activity, now = Date.now()): SiteFeedEvent | undefined {
+  const at = now;
+  switch (event.kind) {
+    case "caught":
+    case "received":
+    case "hatched": {
+      if (event.pokemon.isEgg && event.kind !== "hatched") return undefined;
+      const tipo = event.kind === "caught" ? "captura" : event.kind === "received" ? "recebeu" : "ovo";
+      return { at, tipo, userId: event.userId, especie: event.pokemon.species, nivel: event.pokemon.level, ...(event.pokemon.shiny ? { shiny: true } : {}), ...(event.pokemon.metLocation ? { lugar: event.pokemon.metLocation } : {}) };
+    }
+    case "evolved":
+      return { at, tipo: "evolucao", userId: event.userId, de: event.from.species, para: event.to.species };
+    case "badge":
+      return { at, tipo: "insignia", userId: event.userId, insignia: event.badge };
+    case "hall-of-fame":
+      return { at, tipo: "campeao", userId: event.userId, vezes: event.count, especies: event.species };
+    case "traded":
+      return { at, tipo: "troca", a: { userId: event.a.userId, especie: event.a.pokemon.species }, b: { userId: event.b.userId, especie: event.b.pokemon.species } };
+    case "trainer-battle":
+      return event.victory && !event.tower ? { at, tipo: "treinador", userId: event.userId, treinador: event.trainer } : undefined;
+    case "link-battle":
+      return { at, tipo: "batalha", formato: event.format, vencedores: event.winners, perdedores: event.losers, empate: event.draw };
+    case "achievement":
+      return { at, tipo: "conquista", userId: event.userId, titulo: event.title };
+    default:
+      return undefined;
+  }
+}

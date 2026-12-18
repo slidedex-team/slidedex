@@ -46,7 +46,15 @@ test("site: páginas, imagens, mapa, situações dos personagens e progresso de 
   }
   assert.match((await get("/")).body.toString(), /\/static\/site\.css\?v=[0-9a-f]{10}/);
   // a versão do desenho do personagem vai no ?v= das imagens dele, para o cache não mostrar o desenho velho
-  assert.match((await get("/")).body.toString(), /<body data-look="[0-9a-f]{10}">/);
+  assert.match((await get("/")).body.toString(), /<body data-page="inicio" data-look="[0-9a-f]{10}"/);
+  // o script do navegador é empacotado na hora (esbuild) e vai com a versão no endereço
+  const script = /\/static\/site\.js\?v=([0-9a-f]{10})/.exec((await get("/")).body.toString());
+  assert.ok(script, "a página carrega /static/site.js com a versão");
+  const bundle = await get("/static/site.js", { search: new URLSearchParams({ v: script[1]! }) });
+  assert.equal(bundle.status, 200);
+  assert.match(bundle.type, /javascript/);
+  assert.ok(bundle.body.length > 20_000, "o script tem as telas");
+  assert.equal((await get("/static/fonts/inter.woff2")).type, "font/woff2");
 
   const region = site.maps.views.find((view) => view.id === "kanto")!;
   const playable = region.areas.filter((area) => !area.soon).map((area) => area.label);
@@ -88,8 +96,17 @@ test("site: páginas, imagens, mapa, situações dos personagens e progresso de 
   assert.deepEqual(rick.cases.map((entry) => entry.when), [["Antes de vencer a batalha"], ["Depois de vencer a batalha"]]);
 
   // login e progresso enviado pelo bot
-  assert.equal((await get("/entrar")).status, 302);
-  assert.match(String((await get("/entrar")).headers?.location), /^https:\/\/discord\.com\/oauth2\/authorize\?client_id=123456789012345678/);
+  // /entrar é a tela com o botão; /entrar/ir leva ao Discord (com o escopo dos servidores, para conferir se a pessoa está no nosso)
+  const login = await get("/entrar");
+  assert.equal(login.status, 200);
+  assert.match(login.body.toString(), /href="\/entrar\/ir"/);
+  assert.match((await get("/entrar", { search: new URLSearchParams({ erro: "servidor" }) })).body.toString(), /Essa conta não está no servidor/);
+  assert.equal((await get("/entrar/ir")).status, 302);
+  const discord = String((await get("/entrar/ir")).headers?.location);
+  assert.match(discord, /^https:\/\/discord\.com\/oauth2\/authorize\?client_id=123456789012345678/);
+  assert.match(decodeURIComponent(discord), /scope=identify[+ ]guilds/);
+  assert.equal((await get("/ranking")).status, 200);
+  assert.equal((await get("/perfil")).status, 302);
   const player = { userId: "123456789012345678", name: "Ash", female: false, updatedAt: Date.now(), state: { map: "MAP_ROUTE1", player: { x: 12, y: 30, facing: "up", elevation: 3 }, flags: ["FLAG_GOT_POTION_ON_ROUTE_1", "FLAG_BEAT_RIVAL_IN_OAKS_LAB"], vars: { VAR_MAP_SCENE_PALLET_TOWN_PROFESSOR_OAKS_LAB: 5 }, objectPerm: {} } };
   assert.equal((await get("/api/sincronizar", { method: "POST", body: { players: [player] } })).status, 401);
   assert.equal((await get("/api/sincronizar", { method: "POST", authorization: "Bearer errado-de-teste", body: { players: [player] } })).status, 401);

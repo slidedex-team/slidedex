@@ -1,0 +1,139 @@
+import { el } from "../dom.js";
+import * as live from "../live.js";
+import type { MapMeta, Player } from "../types.js";
+import { currentSpot, walkPath } from "./people.js";
+import { personNode, placePerson, type Person } from "./sprites.js";
+import { updateTiles, type TileView } from "./tiles.js";
+
+export interface MiniMap {
+  /** Centraliza num ponto de uma vista (a região ou um prédio). */
+  focus(view: string, x: number, y: number): void;
+  /** Acompanha um jogador (o mapa anda junto com ele). */
+  follow(id: string | null): void;
+  readonly view: string;
+}
+
+/**
+ * O mapa pequeno (início, perfil e tela de entrar): os mesmos blocos e bonecos do mapa grande, sem arrastar nem zoom.
+ * Quem está jogando aparece e anda ao vivo; quem viaja anda pelo caminho no relógio do servidor.
+ */
+export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: number; names?: boolean } = {}): MiniMap {
+  const dpr = window.devicePixelRatio || 1;
+  const zoom = Math.max(1, Math.round((options.zoom ?? 2) * dpr)) / dpr;
+  const tiles = el("div", { class: "map-tiles" });
+  const room = el("img", { class: "room", alt: "", draggable: "false", hidden: true });
+  const stage = el("div", { class: "stage" }, tiles, room);
+  stage.style.setProperty("--inv", String(1 / zoom));
+  root.replaceChildren(stage);
+  root.classList.add("mini-map");
+  const nodes = new Map<string, HTMLImageElement>();
+  const people = new Map<string, Person>();
+  let view: TileView | null = null;
+  let center = { x: 0, y: 0 };
+  let followId: string | null = null;
+  let vw = root.clientWidth;
+  let vh = root.clientHeight;
+
+  const viewOf = (id: string): TileView | null => {
+    const entry = meta.views[id];
+    return entry ? { id, width: entry.w, height: entry.h, v: entry.v, ...(entry.tiles ? { tiles: entry.tiles } : {}) } : null;
+  };
+
+  function camera() {
+    if (!view) return { tx: 0, ty: 0 };
+    const w = view.width * zoom;
+    const h = view.height * zoom;
+    const tx = w <= vw ? (vw - w) / 2 : Math.min(0, Math.max(vw - w, vw / 2 - center.x * zoom));
+    const ty = h <= vh ? (vh - h) / 2 : Math.min(0, Math.max(vh - h, vh / 2 - center.y * zoom));
+    return { tx, ty };
+  }
+
+  function paint(): void {
+    if (!view) return;
+    const { tx, ty } = camera();
+    stage.style.transform = "translate(" + Math.round(tx * dpr) / dpr + "px," + Math.round(ty * dpr) / dpr + "px) scale(" + zoom + ")";
+    const current = view;
+    updateTiles(tiles, nodes, current, { tx, ty, zoom, vw, vh }, (level, x, y) => "/img/map/" + current.id + "/t/" + level + "/" + x + "_" + y + ".png?v=" + (current.v ?? ""));
+  }
+
+  function setView(id: string): void {
+    if (view?.id === id) return;
+    const next = viewOf(id);
+    if (!next) return;
+    view = next;
+    stage.style.width = next.width + "px";
+    stage.style.height = next.height + "px";
+    tiles.replaceChildren();
+    nodes.clear();
+    room.hidden = Boolean(next.tiles);
+    if (!next.tiles) room.src = "/img/map/" + id + ".png?v=" + (next.v ?? "");
+    for (const person of people.values()) person.node?.remove(), (person.node = null);
+  }
+
+  function setPlayers(list: Player[], all: boolean): void {
+    const now = performance.now();
+    if (all) for (const [id, person] of people) if (!list.some((entry) => entry.id === id)) person.node?.remove(), people.delete(id);
+    for (const entry of list) {
+      const known = people.get(entry.id);
+      if (!known) {
+        people.set(entry.id, { data: entry, node: null, anim: null });
+        continue;
+      }
+      const shown = currentSpot(known, now, live.clock());
+      known.anim = !entry.viagem && shown.v === entry.view ? walkPath(shown, entry, now) : null;
+      known.data = entry;
+      known.node?.remove();
+      known.node = null;
+    }
+  }
+
+  function frame(time: number): void {
+    requestAnimationFrame(frame);
+    if (document.hidden || !view || !root.isConnected) return;
+    const serverNow = live.clock();
+    for (const person of people.values()) {
+      const spot = currentSpot(person, time, serverNow);
+      if (person.data.id === followId) {
+        if (spot.v !== view.id && meta.views[spot.v]) setView(spot.v);
+        const target = { x: spot.x + 8, y: spot.y + 8 };
+        if (Math.hypot(target.x - center.x, target.y - center.y) > 1) {
+          center = { x: center.x + (target.x - center.x) * 0.08, y: center.y + (target.y - center.y) * 0.08 };
+          paint();
+        }
+      }
+      if (spot.v !== view.id) {
+        if (person.node) person.node.style.display = "none";
+        continue;
+      }
+      if (!person.node?.isConnected) {
+        person.node = personNode(person.data, { names: options.names ?? true });
+        person.key = "";
+        stage.append(person.node);
+      }
+      placePerson(person, spot);
+    }
+  }
+
+  new ResizeObserver(() => {
+    vw = root.clientWidth;
+    vh = root.clientHeight;
+    paint();
+  }).observe(root);
+  live.on("players", ({ list, all }) => setPlayers(list, all));
+  setPlayers([...live.players.values()], true);
+  requestAnimationFrame(frame);
+
+  return {
+    focus(id, x, y) {
+      setView(id);
+      center = { x, y };
+      paint();
+    },
+    follow(id) {
+      followId = id;
+    },
+    get view() {
+      return view?.id ?? "";
+    },
+  };
+}

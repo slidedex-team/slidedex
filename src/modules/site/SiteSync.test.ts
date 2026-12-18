@@ -77,3 +77,25 @@ test("siteActivity: o balão de cada coisa que o jogador pode estar fazendo", ()
   assert.equal(siteActivity({ ...base, script: { stack: [], pause: { kind: "mart", items: [] } } }), "loja");
   assert.equal(siteActivity({ ...base, script: { stack: [], pause: { kind: "yesno", multichoice: false } } }), "lendo");
 });
+
+test("SiteSync junta os acontecimentos num envio só para o \"Acontecendo\" do site, com o token", async () => {
+  const sent: { url: string; auth: string; body: { eventos: { tipo: string }[] } }[] = [];
+  const sync = new SiteSync({
+    url: "https://exemplo.test/",
+    token: "abc",
+    logger: { debug() {}, info() {}, warn() {}, error() {} } as never,
+    delayMs: 5,
+    source: { campaign: async () => undefined, campaigns: async () => [], female: async () => false },
+    fetch: (async (url: string, init: RequestInit) => {
+      sent.push({ url, auth: String((init.headers as Record<string, string>).authorization), body: JSON.parse(String(init.body)) });
+      return new Response("{}", { status: 200 });
+    }) as typeof fetch,
+  });
+  sync.event({ at: 1, tipo: "insignia", userId: "1", insignia: 1 });
+  sync.event({ at: 2, tipo: "treinador", userId: "1", treinador: "Brock" });
+  await new Promise((resolve) => setTimeout(resolve, 60));
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0]!.url, "https://exemplo.test/api/bot/eventos");
+  assert.equal(sent[0]!.auth, "Bearer abc");
+  assert.deepEqual(sent[0]!.body.eventos.map((event) => event.tipo), ["insignia", "treinador"]);
+});

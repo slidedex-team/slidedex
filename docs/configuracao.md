@@ -45,7 +45,7 @@ npm run dev
 | `DISCORD_BOT_TOKEN` | Token do bot (obrigatório). |
 | `DISCORD_CLIENT_ID` | ID da aplicação (obrigatório). |
 | `DISCORD_BOT_PREFIX` | Prefixo dos comandos: `.` no `.env.example` (sem a variável, `!`). |
-| `DISCORD_GUILD_ID` | Servidor de desenvolvimento (opcional). |
+| `DISCORD_GUILD_ID` | Servidor de desenvolvimento (opcional). No site, os servidores aceitos no login e contados na Semana do chat (um ou vários, separados por vírgula). |
 | `DATABASE_URL` | Banco PostgreSQL (`postgresql://…`; obrigatório) ou `pglite:<pasta>` para rodar localmente. Aceita também `SQUARE_DB_URL`. |
 | `DATABASE_CA_CERT` / `DATABASE_CLIENT_CERT` / `DATABASE_CLIENT_KEY` | Certificados do PostgreSQL da Square Cloud (o PEM, o PEM em base64 ou o caminho do arquivo). Aceita também `SQUARE_DB_CA_CRT`, `SQUARE_DB_PEM` e `SQUARE_DB_KEY`. |
 | `BOT_OWNER_IDS` | IDs extras com permissão de dono, separados por vírgula. O dono do app no Developer Portal já entra sozinho. |

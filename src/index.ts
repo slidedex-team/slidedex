@@ -35,7 +35,8 @@ import { SpriteRepository } from "./modules/sprites/SpriteRepository.js";
 import { TrainerService } from "./modules/trainers/TrainerService.js";
 import { daycareIds } from "./modules/campaign/state.js";
 import { warmBattleAnimations } from "./modules/battle-anim/pool.js";
-import { SiteSync } from "./modules/site/SiteSync.js";
+import { SiteSync, type SiteFeedEvent } from "./modules/site/SiteSync.js";
+import { siteFeedEvent, siteProfile } from "./modules/site/profile.js";
 import { SiteRequests } from "./modules/site/SiteRequests.js";
 import { abilitiesOf, REPELS, setJourneyRouteSource } from "./modules/campaign/service.js";
 import { siteJourney } from "./modules/campaign/journeyService.js";
@@ -93,9 +94,13 @@ async function main() {
       logger.warn("Falha nas missões (" + event.kind + ")", error);
       return [];
     });
+  // o "Acontecendo" do site recebe os mesmos acontecimentos (liga junto com o envio do progresso, mais abaixo)
+  let siteEvent: ((event: SiteFeedEvent) => void) | undefined;
   container.activity = (event) => {
     // chocar e evoluir também contam para as missões e conquistas (sem linha para mostrar: elas aparecem no .missoes)
     if (event.kind === "hatched" || event.kind === "evolved") void container.progress?.({ kind: event.kind, userId: event.userId });
+    const forSite = siteEvent && siteFeedEvent(event);
+    if (forSite) siteEvent!(forSite);
     if (!feed) return;
     describeActivity(container, event, names).then(
       (line) => feed.push(line),
@@ -142,8 +147,11 @@ async function main() {
           const repels = [...REPELS].filter((item) => (bag[item] ?? 0) > 0).map((item) => ({ item, label: container.gameData.item(item)?.displayName ?? item, count: bag[item]! }));
           return { abilities: await abilitiesOf(container, row.userId, row.state), repels, channel: Boolean(row.channelId) };
         },
+        // o perfil público e o ranking do site: cartão de treinador, equipe, conquistas, Pokédex e o chat da semana
+        stats: (row) => siteProfile(container, row),
       },
     });
+    siteEvent = (event) => sync.event(event);
     // os pedidos feitos no site (partir, continuar, Repel, cancelar a viagem) chegam na hora (long-poll); o progresso
     // novo vai antes da resposta, para o site já mostrar a viagem quando a resposta chegar
     siteRequests = new SiteRequests({
@@ -157,6 +165,8 @@ async function main() {
       },
     });
     campaigns.onSave = (userId) => sync.notify(userId);
+    // os pontos do chat da semana mudam sem salvar o jogo: o placar do site acompanha
+    if (container.chat) container.chat.onPoints = (userId) => sync.notify(userId);
     setJourneyRouteSource((userId) => sync.routeImage(userId));
     sync.pushAll().then(
       (count) => logger.info(`Progresso de ${count} jogador(es) enviado ao site.`),

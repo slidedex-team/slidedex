@@ -45,7 +45,8 @@ flowchart LR
 | `src/modules` | Serviços e apresentação: campanha (mapas, scripts e campo), batalhas, Pokédex, mochila, equipe, loja, cadastro, emojis, i18n e os renderizadores de imagem. |
 | `src/modules/chat` | A conversa como motor: as regras puras (dia e semana de Brasília, sequência, ovos, amizade, Hora do Rush, selvagem do chat e pódio), o motor que roda a cada mensagem e o Pokémon selvagem do chat. |
 | `src/modules/missions` | Missões do dia e da semana, o Pokémon da semana e as conquistas: as regras puras e o serviço que soma cada acontecimento do jogo. |
-| `src/site` | O site: mapa de Kanto em blocos, Pokédex, golpes, itens, guia e login com Discord. |
+| `src/site` | O site: servidor dividido por assunto (`routes/`: API, login, imagens, páginas e ao vivo) com o mapa de Kanto em blocos, perfil, ranking, Acontecendo, Pokédex, golpes, itens, guia e login com Discord. |
+| `src/site/client` | O script do navegador em módulos TypeScript (telas, mapa, ao vivo), empacotado pelo esbuild quando o site sobe. Veja [Site](site.md#código). |
 | `tools/scraper` | Pipeline de dados e gráficos (PokéAPI com cache e decomps). |
 | `tools/discord` | Scripts que falam com a API do Discord (emojis). |
 | `data/generated` | Dados da Gen 3 em JSON, os scripts e mapas da campanha, a ordem por tipo e os habitats da Pokédex e os manifestos de assets. |

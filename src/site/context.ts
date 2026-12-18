@@ -1,0 +1,73 @@
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import type { SiteResult } from "../modules/site/SiteRequests.js";
+import { authConfig, memberGuilds, readSession, type AuthConfig, type SiteUser } from "./auth.js";
+import type { Catalog } from "./catalog.js";
+import type { FeedStore } from "./feed.js";
+import type { SiteRequest } from "./http.js";
+import { EventBus } from "./live.js";
+import type { MapSet, MapView } from "./map.js";
+import type { PlayerRecord, PlayerStore } from "./players.js";
+import type { TravelRequests } from "./travel.js";
+
+export type SiteBus = EventBus<PlayerRecord, SiteResult & { at: number }>;
+
+/** O que as rotas do site dividem: os dados do jogo, os mapas, os jogadores, o login e o barramento ao vivo. */
+export interface SiteContext {
+  catalog: Catalog;
+  maps: MapSet;
+  viewById: Map<string, MapView>;
+  auth: AuthConfig | undefined;
+  players: PlayerStore;
+  requests: TravelRequests;
+  feed: FeedStore;
+  bus: SiteBus;
+  /** Os servidores do Discord que dão acesso (DISCORD_GUILD_ID); vazio: os servidores em que o bot vê jogadores. */
+  memberGuilds: string[];
+  /** O pedido veio do bot (o token do envio do progresso). */
+  fromBot(request: SiteRequest): boolean;
+  user(request: Pick<SiteRequest, "cookies">): SiteUser | undefined;
+  /** Uma chave de cada jogador para o navegador (o id do Discord não sai do site; muda quando o site reinicia). */
+  publicId(userId: string): string;
+  /** Os servidores de quem está vendo: os da sessão (conferidos no login) e os que o bot vê. */
+  guildsOf(viewer: string | undefined): Set<string>;
+  /** Quem está vendo pode ver o nome deste jogador (é ele mesmo ou divide algum servidor com ele). */
+  shares(record: PlayerRecord, viewer: string | undefined, guilds: Set<string>): boolean;
+}
+
+export function createContext(options: { env: NodeJS.ProcessEnv; catalog: Catalog; maps: MapSet; players: PlayerStore; requests: TravelRequests; feed: FeedStore }): SiteContext {
+  const { env, players } = options;
+  const auth = authConfig(env);
+  const syncToken = env.SITE_SYNC_TOKEN;
+  const salt = randomBytes(8);
+  /** Os servidores conferidos no login de cada um (vêm do cookie a cada pedido; o WebSocket usa o último visto). */
+  const sessionGuilds = new Map<string, string[]>();
+  const ctx: SiteContext = {
+    ...options,
+    viewById: new Map(options.maps.views.map((view) => [view.id, view])),
+    auth,
+    bus: new EventBus<PlayerRecord, SiteResult & { at: number }>(),
+    memberGuilds: memberGuilds(env),
+    fromBot(request) {
+      const given = Buffer.from(request.authorization?.replace(/^Bearer /, "") ?? "");
+      const expected = Buffer.from(syncToken ?? "");
+      return Boolean(syncToken) && given.length === expected.length && timingSafeEqual(given, expected);
+    },
+    user(request) {
+      const user = readSession(auth, request.cookies);
+      if (user?.guilds) {
+        sessionGuilds.delete(user.id);
+        sessionGuilds.set(user.id, user.guilds);
+        if (sessionGuilds.size > 5000) sessionGuilds.delete(sessionGuilds.keys().next().value!);
+      }
+      return user;
+    },
+    publicId: (userId) => createHash("sha1").update(salt).update(userId).digest("hex").slice(0, 12),
+    guildsOf(viewer) {
+      return new Set(viewer ? [...(players.get(viewer)?.guilds ?? []), ...(sessionGuilds.get(viewer) ?? [])] : []);
+    },
+    shares(record, viewer, guilds) {
+      return viewer === record.userId || (record.guilds ?? []).some((guild) => guilds.has(guild));
+    },
+  };
+  return ctx;
+}
