@@ -40,7 +40,7 @@ test("site: páginas, imagens, mapa, situações dos personagens e progresso de 
   }
   assert.equal((await get("/nada")).status, 404);
   assert.equal((await get("/img/pokemon/..%2f..%2fpackage.json/front.png")).status, 404);
-  for (const url of ["/img/map/kanto/t/3/0_0.png", "/img/map/kanto/t/0/0_0.png", "/img/pokemon/bulbasaur/front.png", "/img/pokemon/bulbasaur/icon.png", "/img/item/poke-ball.png", "/img/item/tm24.png"]) {
+  for (const url of ["/img/map/kanto/t/3/0_0.png", "/img/map/kanto/t/0/0_0.png", "/img/pokemon/bulbasaur/front.png", "/img/pokemon/bulbasaur/icon.png", "/img/item/poke-ball.png", "/img/item/tm24.png", "/img/item/magma-emblem.png", "/img/item/old-sea-map.png"]) {
     const reply = await get(url);
     assert.equal(reply.status, 200, url);
     assert.equal(reply.type, "image/png");

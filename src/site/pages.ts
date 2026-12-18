@@ -68,8 +68,13 @@ const ITEM_CATEGORY_LABELS: Record<string, string> = {
   "all-machines": "Máquina de golpe",
 };
 
-export const pokemonImg = (species: SpeciesData, kind = "front") => "/img/pokemon/" + species.name + "/" + kind + ".png";
-export const itemImg = (item: ItemData) => "/img/item/" + item.name + ".png";
+/**
+ * Muda quando uma imagem que já deu 404 passa a existir: o Cloudflare da Square guarda até o 404 por 31 dias, então a
+ * correção só chega com outro endereço.
+ */
+const IMAGE_VERSION = "2";
+export const pokemonImg = (species: SpeciesData, kind = "front") => "/img/pokemon/" + species.name + "/" + kind + ".png?v=" + IMAGE_VERSION;
+export const itemImg = (item: ItemData) => "/img/item/" + item.name + ".png?v=" + IMAGE_VERSION;
 
 function sourceIcon(source: Source): IconName {
   if (source.detail.startsWith("À venda")) return "store";

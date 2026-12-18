@@ -94,7 +94,7 @@ export async function loadCatalog(): Promise<Catalog> {
   const sprites = JSON.parse(readFileSync(paths.spriteManifest, "utf8")) as SpriteManifestLite;
   const slugs = new Map(sprites.pokemon.map((entry) => [entry.dex, entry.slug]));
   const bag = JSON.parse(readFileSync(path.join(paths.generatedData, "bag-assets.json"), "utf8")) as BagManifestLite;
-  const icons = bag.versionGroups["firered-leafgreen"]?.icons ?? {};
+  const icons = { ...bag.versionGroups["emerald"]?.icons, ...bag.versionGroups["firered-leafgreen"]?.icons };
   loadTypeIcons();
 
   const machineMove = new Map<string, string>();
