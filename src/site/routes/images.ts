@@ -26,6 +26,9 @@ const POKEMON_FILES: Record<string, string> = {
   icon: "icon.png",
 };
 
+/** A forma usada quando a espécie não tem a pasta default (o Unown começa no A, o Deoxys na Normal). */
+const POKEMON_FALLBACK_FORMS: Record<string, string[]> = { "0201-unown": ["a"], "0386-deoxys": ["normal"] };
+
 /** Guarda as últimas `limit` promessas (o mais velho sai primeiro). */
 function memo<T>(limit: number) {
   const cache = new Map<string, Promise<T>>();
@@ -197,8 +200,12 @@ export function imageRoutes(ctx: SiteContext): Route {
       const kind = POKEMON_FILES[parts[3].slice(0, -4)];
       const spriteSlug = species && catalog.spriteSlug(species);
       if (spriteSlug && kind) {
-        const reply = await file("pokemon/" + species.name + "/" + kind, path.join(paths.assets, "pokemon", spriteSlug, "default", kind), "image/png");
-        if (reply) return reply;
+        const asked = request.search.get("forma") ?? "";
+        const forms = [...(/^[a-z]{1,12}$/.test(asked) ? [asked] : []), "default", ...(POKEMON_FALLBACK_FORMS[spriteSlug] ?? [])];
+        for (const form of forms) {
+          const reply = await file("pokemon/" + species.name + "/" + form + "/" + kind, path.join(paths.assets, "pokemon", spriteSlug, form, kind), "image/png");
+          if (reply) return reply;
+        }
       }
     }
     return undefined;

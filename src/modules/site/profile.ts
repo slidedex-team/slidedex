@@ -57,6 +57,7 @@ export async function siteProfile(container: Container, row: CampaignRow, now = 
         hp: egg ? 0 : currentHpOf(container.gameData, data),
         maxHp: egg ? 0 : maxHpOf(container.gameData, data),
         ...(data.nickname && !egg ? { nickname: data.nickname } : {}),
+        ...(data.form && data.form !== "default" && !egg ? { form: data.form } : {}),
         ...(data.shiny && !egg ? { shiny: true } : {}),
         ...(egg ? { egg: true } : {}),
       };

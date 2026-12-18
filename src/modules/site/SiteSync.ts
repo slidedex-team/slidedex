@@ -39,6 +39,8 @@ export interface SiteMon {
   hp: number;
   maxHp: number;
   nickname?: string;
+  /** A forma, quando a espécie tem mais de uma (a letra do Unown, a do Deoxys). */
+  form?: string;
   shiny?: boolean;
   egg?: boolean;
 }

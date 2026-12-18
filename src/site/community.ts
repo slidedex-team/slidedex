@@ -101,7 +101,7 @@ export function createCommunity(ctx: SiteContext, views: SiteViews) {
               const species = catalog.data.species(mon.species);
               return mon.egg
                 ? { ovo: true, nome: "Ovo", nivel: 0, hp: 0, max: 0 }
-                : { especie: species?.name ?? "", nome: mon.nickname || species?.displayName || "#" + mon.species, especieNome: species?.displayName ?? "", nivel: mon.level, hp: mon.hp, max: mon.maxHp, ...(mon.shiny ? { shiny: true } : {}) };
+                : { especie: species?.name ?? "", nome: mon.nickname || species?.displayName || "#" + mon.species, especieNome: species?.displayName ?? "", nivel: mon.level, hp: mon.hp, max: mon.maxHp, ...(mon.form ? { forma: mon.form } : {}), ...(mon.shiny ? { shiny: true } : {}) };
             }),
             placar: {
               passos: data.ranking.steps,

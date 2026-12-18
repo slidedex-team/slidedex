@@ -9,6 +9,7 @@
 - **Ranking** no site: Semana do chat, Pokédex, Insígnias, Passos e Hall of Fame, com pódio e a sua posição.
 - **Pokédex** com filtro por tipo, "só os que o servidor já tem" (quantos do servidor pegaram cada um) e uma gaveta para ver cada Pokémon sem sair da lista.
 - **Mapa:** painel com as abas Jogadores e Lugar, cartão de cada jogador com Ver perfil e Seguir, camadas (jogadores, pessoas, placas, portas, itens e Meu jogo) e gaveta no celular. A viagem pelo site continua igual; o botão de desistir agora se chama "Encerrar viagem".
+- Corrigido: Unown (e Deoxys) aparecia sem imagem na equipe do perfil e na Pokédex. Agora mostra a letra certa de cada Unown.
 - **Entrar:** tela própria com o mapa ao vivo e avisos claros quando o login não dá certo (conta fora do servidor, Discord não confirmou, janela fechada).
 - O login pede também a lista de servidores, para conferir se a pessoa está no nosso. Quem já estava logado entra de novo uma vez.
 - Nomes continuam aparecendo só para quem divide um servidor com a pessoa; perfil e ranking pedem login.

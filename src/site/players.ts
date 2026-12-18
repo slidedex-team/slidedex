@@ -80,7 +80,7 @@ export function parseProfile(value: unknown): SiteProfile | undefined {
   const mon = (entry: unknown): SiteMon[] => {
     const m = entry as Partial<SiteMon> | undefined;
     if (!m || typeof m !== "object" || !species(m.species)) return [];
-    return [{ species: species(m.species), level: count(m.level, 100), hp: count(m.hp, 999), maxHp: count(m.maxHp, 999), ...(typeof m.nickname === "string" && m.nickname ? { nickname: m.nickname.slice(0, 12) } : {}), ...(m.shiny ? { shiny: true } : {}), ...(m.egg ? { egg: true } : {}) }];
+    return [{ species: species(m.species), level: count(m.level, 100), hp: count(m.hp, 999), maxHp: count(m.maxHp, 999), ...(typeof m.nickname === "string" && m.nickname ? { nickname: m.nickname.slice(0, 12) } : {}), ...(typeof m.form === "string" && /^[a-z]{1,12}$/.test(m.form) ? { form: m.form } : {}), ...(m.shiny ? { shiny: true } : {}), ...(m.egg ? { egg: true } : {}) }];
   };
   const champion = profile.champion;
   return {

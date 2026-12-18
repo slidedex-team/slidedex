@@ -44,6 +44,13 @@ test("site: páginas, imagens, mapa, situações dos personagens e progresso de 
     assert.equal(reply.status, 200, url);
     assert.equal(reply.type, "image/png");
   }
+  // o Unown e o Deoxys não têm a pasta default: sem forma, o A e a Normal; com ?forma=, a letra certa
+  const unownA = await get("/img/pokemon/unown/front.png");
+  const unownN = await get("/img/pokemon/unown/front.png", { search: new URLSearchParams({ forma: "n" }) });
+  assert.equal(unownA.status, 200);
+  assert.equal(unownN.status, 200);
+  assert.notDeepEqual(unownA.body, unownN.body);
+  assert.equal((await get("/img/pokemon/deoxys/icon.png")).status, 200);
   assert.match((await get("/")).body.toString(), /\/static\/site\.css\?v=[0-9a-f]{10}/);
   // a versão do desenho do personagem vai no ?v= das imagens dele, para o cache não mostrar o desenho velho
   assert.match((await get("/")).body.toString(), /<body data-page="inicio" data-look="[0-9a-f]{10}"/);

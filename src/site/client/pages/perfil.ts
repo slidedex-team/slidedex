@@ -10,6 +10,7 @@ interface Mon {
   especie?: string;
   nome: string;
   especieNome?: string;
+  forma?: string;
   nivel: number;
   hp: number;
   max: number;
@@ -92,7 +93,7 @@ export function startProfile(): void {
       return el(
         "a",
         { class: "mon-slot", href: "/pokedex/" + mon.especie },
-        el("img", { class: "px", src: "/img/pokemon/" + mon.especie + "/" + (mon.shiny ? "front-shiny" : "front") + ".png", alt: "", width: 96, height: 96, loading: "lazy" }),
+        el("img", { class: "px", src: "/img/pokemon/" + mon.especie + "/" + (mon.shiny ? "front-shiny" : "front") + ".png" + (mon.forma ? "?forma=" + mon.forma : ""), alt: "", width: 96, height: 96, loading: "lazy" }),
         el("b", null, mon.nome),
         el("span", { class: "lv" }, "Nv. " + mon.nivel + (mon.especieNome && mon.especieNome !== mon.nome ? " · " + mon.especieNome : "")),
         el("div", { class: "hp", title: mon.hp + " de " + mon.max + " PS" }, el("i", { class: share <= 0.2 ? "low" : share <= 0.5 ? "mid" : null, style: "width:" + Math.round(share * 100) + "%" })),
