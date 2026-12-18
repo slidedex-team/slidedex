@@ -16,6 +16,7 @@ import { PokemonRepository } from "./db/repositories/PokemonRepository.js";
 import { RoomRepository } from "./db/repositories/RoomRepository.js";
 import { ChatRepository } from "./db/repositories/ChatRepository.js";
 import { MissionRepository } from "./db/repositories/MissionRepository.js";
+import { MysteryGiftRepository } from "./modules/mysteryGift/repository.js";
 import { recordProgress } from "./modules/missions/service.js";
 import { TrainerRepository } from "./db/repositories/TrainerRepository.js";
 import type { Container } from "./core/container.js";
@@ -73,6 +74,7 @@ async function main() {
     rooms: new RoomRepository(db),
     chat: new ChatRepository(db),
     missions: new MissionRepository(db),
+    mysteryGifts: new MysteryGiftRepository(db),
     game: new TrainerService(gameData, trainers, pokemon, bag),
     guildSettings: new GuildSettingsRepository(db),
     spawns: new SpawnService(gameData),

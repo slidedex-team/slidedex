@@ -2,11 +2,14 @@ import type { Command } from "../core/commands/types.js";
 import type { ButtonHandler } from "../core/interactions/types.js";
 import bag, { bagButton, bagCloseButton, bagGiveButton, bagItemSelect, bagPickSelect, bagUseButton } from "./bag/bag.js";
 import { teachyTvButton } from "./bag/teachyTv.js";
+import { mailButton } from "./bag/mail.js";
 import { fameCheckerButton } from "./bag/fameChecker.js";
+import { townMapButton } from "../modules/region-map-render/townMap.js";
 import battle, { battleButton, battleItemSelect } from "./battle/battle.js";
 import { multiBattleButton } from "./battle/colosseum.js";
 import challenge, { challengeButton } from "./battle/challenge.js";
 import { minigameButton } from "./game/minigame.js";
+import { unionChatButton } from "./game/unionChat.js";
 import play, { playButton } from "./game/play.js";
 import journey from "./game/journey.js";
 import info, { summaryButton } from "./pokemon/info.js";
@@ -20,12 +23,15 @@ import chat from "./trainer/chat.js";
 import missions from "./trainer/missions.js";
 import achievements, { achievementsButton } from "./trainer/achievements.js";
 import { chatWildButton } from "../modules/chat/wild.js";
+import { helpButton } from "../modules/help/index.js";
 import { clockButton, registerGenderButton } from "../modules/registration/flow.js";
 import clock from "./trainer/clock.js";
 import trade, { tradeButton } from "./trade/trade.js";
 import { createHelpCommand, type CommandSection } from "./general/help.js";
 import site from "./general/site.js";
 import admin from "./admin/admin.js";
+import evento, { eventButton } from "./admin/evento.js";
+import { mysteryGiftButton } from "../modules/mysteryGift/player.js";
 
 export function buildCommandSections(): CommandSection[] {
   const sections: CommandSection[] = [
@@ -41,9 +47,9 @@ export function buildCommandSections(): CommandSection[] {
 
 export function buildCommands(): Command[] {
   // o .adm fica fora da ajuda: só o dono do bot usa
-  return [...buildCommandSections().flatMap((section) => section.commands), admin];
+  return [...buildCommandSections().flatMap((section) => section.commands), admin, evento];
 }
 
 export function buildButtons(): ButtonHandler[] {
-  return [registerGenderButton, clockButton, trainerCardButton, summaryButton, partyButton, partyActionButton, heldItemButton, pokedexButton, bagButton, bagCloseButton, bagGiveButton, bagPickSelect, bagItemSelect, bagUseButton, playButton, battleButton, battleItemSelect, bagSelectMenu, useButton, useCursorButton, useCancelButton, useSelectMenu, learnButton, evolveButton, evolutionReplayButton, tradeButton, teachyTvButton, fameCheckerButton, rankingButton, multiBattleButton, challengeButton, minigameButton, chatWildButton, achievementsButton];
+  return [registerGenderButton, clockButton, trainerCardButton, summaryButton, partyButton, partyActionButton, heldItemButton, pokedexButton, bagButton, bagCloseButton, bagGiveButton, bagPickSelect, bagItemSelect, bagUseButton, playButton, battleButton, battleItemSelect, bagSelectMenu, useButton, useCursorButton, useCancelButton, useSelectMenu, learnButton, evolveButton, evolutionReplayButton, tradeButton, teachyTvButton, fameCheckerButton, townMapButton, mailButton, rankingButton, multiBattleButton, challengeButton, minigameButton, unionChatButton, chatWildButton, achievementsButton, helpButton, eventButton, mysteryGiftButton];
 }

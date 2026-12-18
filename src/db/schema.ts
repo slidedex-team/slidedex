@@ -232,3 +232,33 @@ export const achievements = sqliteTable(
   },
   (table) => [primaryKey({ columns: [table.userId, table.id] })],
 );
+
+// Mystery Gift: as distribuições do dono do bot (WONDER CARD com prêmio ou WONDER NEWS) e quem já recebeu cada uma
+// (o cartão pelo Mystery Gift e o prêmio pelo entregador do Centro Pokémon, uma vez por jogador).
+export const mysteryGifts = sqliteTable("mystery_gifts", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  kind: text("kind").$type<import("../modules/mysteryGift/types.js").MysteryGiftKind>().notNull(),
+  status: text("status").$type<import("../modules/mysteryGift/types.js").MysteryGiftStatus>().notNull().default("draft"),
+  title: text("title").notNull(),
+  subtitle: text("subtitle").notNull().default(""),
+  body: text("body").notNull().default(""),
+  background: integer("background").notNull().default(0),
+  reward: text("reward", { mode: "json" }).$type<import("../modules/mysteryGift/types.js").MysteryGiftReward>(),
+  validDays: integer("valid_days"),
+  createdBy: text("created_by").notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  publishedAt: integer("published_at", { mode: "timestamp_ms" }),
+});
+
+export const mysteryGiftClaims = sqliteTable(
+  "mystery_gift_claims",
+  {
+    giftId: integer("gift_id").notNull(),
+    userId: text("user_id").notNull(),
+    receivedAt: integer("received_at", { mode: "timestamp_ms" }).notNull(),
+    deliveredAt: integer("delivered_at", { mode: "timestamp_ms" }),
+  },
+  (table) => [primaryKey({ columns: [table.giftId, table.userId] })],
+);
+
+export type MysteryGiftRow = typeof mysteryGifts.$inferSelect;

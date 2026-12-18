@@ -14,6 +14,11 @@ export class TeamBattleRepository {
     return this.db.query.teamBattles.findFirst({ where: like(teamBattles.players, `%"userId":"${userId}"%`) });
   }
 
+  /** As salas e batalhas entre jogadores de um servidor (a tela de comunicação sem fio conta quem está batalhando). */
+  async inGuild(guildId: string): Promise<TeamBattleRow[]> {
+    return this.db.query.teamBattles.findMany({ where: eq(teamBattles.guildId, guildId) });
+  }
+
   async save(row: TeamBattleRow): Promise<void> {
     await this.db
       .insert(teamBattles)

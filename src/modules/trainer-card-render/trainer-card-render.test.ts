@@ -173,3 +173,12 @@ test("renderTrainerCard gera PNG com escala", async () => {
   assert.equal(png.readUInt32BE(16), 480);
   assert.equal(png.readUInt32BE(20), 320);
 });
+
+test("cartão de link (Union Room): o rótulo INSÍGNIAS não é escrito em cima da frase do perfil", async () => {
+  const assets = await assetsPromise;
+  const blank = await composeTrainerCard({ ...frlg, link: { profile: ["", "", "", ""] } }, assets);
+  // a faixa do perfil no front_link.bin é lisa onde o cartão normal tem "BADGES": uma cor só
+  const colors = new Set<string>();
+  for (let y = 121; y < 130; y++) for (let x = 17; x < 52; x++) colors.add(pixel(blank, x, y).join());
+  assert.equal(colors.size, 1, [...colors].join(" "));
+});

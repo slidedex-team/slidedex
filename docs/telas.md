@@ -1,0 +1,96 @@
+# Telas e menus
+
+[← Voltar ao README](../README.md) · [Todos os documentos](README.md)
+
+As telas do jogo são desenhadas a cada passo a partir dos tiles, paletas e tilemaps dos decomps, com a fonte do jogo, e mostradas com os **Components V2** do Discord.
+
+## Como a interface funciona
+
+- Os comandos usam prefixo (padrão `.`) e as telas usam Components V2: containers, galerias, botões e menus de seleção, sem embeds.
+- Avisos e erros só de texto ("Isso não é seu", "Comece sua jornada") saem como mensagem normal, sem container.
+- Toda lista de opções do jogo é um select: mochila, equipe, loja, PC, Pokédex, Fame Checker, Teachy TV, ranking, escolhas dos NPCs e a equipe na batalha.
+- Escolher no select só mostra o item ou o Pokémon com a descrição (e o cursor na tela do jogo); a ação fica num botão embaixo (**Usar**, **Comprar**, **Levar para a equipe**, **Assistir**...). Assim dá para ler a descrição antes de gastar o item.
+- Listas com mais de 25 opções ganham os botões de página anterior e próxima.
+- Não há setas ▲▼ para mover cursor, nem botão B ou Cancelar: quem sai de uma tela é um botão com o destino (**Mochila**, **Menu do PC**, **Voltar**...).
+
+### Sem CANCELAR nas imagens
+
+- As imagens não desenham o **CANCELAR** do jogo: tela de Pokémon, Mochila, TM Case, Berry Pouch, loja, PC, Fame Checker, Teachy TV e menu da Pokédex.
+- A lista termina no último item, e quem sai ou volta são os botões da mensagem (**Voltar**, **Mochila**, **Menu do PC**, **Desligar**...).
+- Só ficam o CANCELAR do resumo dos golpes e o da troca, que têm o botão equivalente: **Não esquecer nenhum** e **Desistir da troca**.
+
+## Emojis
+
+- Todo nome de Pokémon em negrito vem com o emoji dele.
+- Os itens e as insígnias nas falas também, como a **Thunder Badge** com o ícone do estojo, inclusive nas falas dos treinadores na batalha (mais em [Registro da batalha](batalha.md#registro-da-batalha)).
+- Quem fala nos diálogos aparece com o próprio sprite do mapa como emoji: Prof. Oak, Mamãe, Enfermeira, atendentes, líderes, Elite Four, recrutas Rocket e os outros 75 personagens.
+- As portas e o título do lugar mostram o prédio recortado do mapa: Centro Pokémon, Poké Mart, Ginásio, casas e o laboratório.
+- Os emojis ficam nos app emojis do próprio bot (veja [Configuração](configuracao.md#emojis)).
+
+## Telas desenhadas
+
+- Batalha (com as animações dos golpes), mochila, TM Case e Berry Pouch, equipe, resumo, PC, Poké Mart, cartão de treinador, Teachy TV, caça-níqueis e Pokédex.
+- Montadas a partir dos tiles, paletas e tilemaps dos decomps, com a fonte do jogo, incluindo o til de "ã" e "õ", montado a partir do "ñ".
+- O texto em inglês pintado nos gráficos é redesenhado em português (veja [Traduções](traducoes.md#telas-desenhadas)).
+
+## Mochila
+
+- Vale para a mochila do `.mochila`, a da batalha e a do Item de um Pokémon, e para as telas de usar e de dar item.
+- Um select escolhe o bolso (Itens, Itens-chave, Poké Balls, TM Case e Berry Pouch) e outro o item, com dois botões de página quando o bolso passa de 25 itens.
+- Quem faz são os botões: **Usar**, **Dar a um Pokémon**, **Resumo** e **Item**.
+- `.usar <item> [posição]` (ou `.mochila usar`) usa direto: curas, vitaminas, Rare Candy, pedras de evolução, TMs e HMs, Repel, Teachy TV e Fame Checker.
+- Na TM ou HM, a tela de equipe mostra APTO!, NÃO APTO! ou APRENDIDO e o botão é **Ensinar**; com 4 golpes você escolhe qual esquecer. A HM não se gasta, e a TM sai da mochila só quando o golpe é aprendido (`.usar hm01`).
+
+## Equipe e resumo
+
+- O `.pokemon` é a tela de equipe do jogo (o POKéMON do menu): o Pokémon no select e **Resumo** e **Item** nos botões.
+- Para guardar ou tirar do PC, use o PC do Centro Pokémon no jogo.
+- O `.info` mostra o resumo do jogo (dados, atributos, golpes e o resto das páginas), todo em português; natureza, habilidade e descrição dos golpes vêm traduzidas.
+
+## Poké Mart
+
+- Comprar e vender, com o preço e a descrição no menu e **Comprar**/**Vender** e **Sair da loja** embaixo.
+- Vender abre a mochila do jogo, com a caixa de dinheiro, o bolso num select e o item e a descrição no outro.
+- Além de ×1, ×5 e ×10, **✏️ Outra quantidade…** abre uma janela para digitar quanto comprar (até 99 por compra, como no jogo, ou o que o dinheiro paga) ou vender (até tudo o que você tem).
+
+## PC
+
+### Itens do PC
+
+- Retirar e guardar na mesma tela, com **Dar a um Pokémon** e **Menu do PC**.
+- Escolhido o item, abre a janela RETIRAR/DAR (sem o CANCELAR do jogo) e depois a quantidade ou o Pokémon.
+
+### Caixas com nome e papel de parede
+
+Como o NAME e o WALLPAPER do menu da caixa no FireRed, vendo uma caixa no PC do Bill:
+
+- **✏️ Nomear caixa** abre uma janela para digitar o nome: até 8 letras, só os caracteres do teclado do jogo; vazio volta para CAIXA n.
+- **🖼️ Papel de parede** mostra os 16 do jogo num select: Floresta, Cidade, Deserto, Savana, Rochedo, Vulcão, Neve, Caverna, Praia, Fundo do mar, Rio, Céu, Bolinhas, Centro Pokémon, Máquina e Simples. Escolher só mostra na caixa, e **Usar este** troca.
+- O nome aparece no topo da caixa, no select das caixas e nas frases do PC.
+- Os dois ficam no save (`pcBoxes`).
+
+## Opções
+
+No mesmo menu do `.jogar` fica a janela OPTION do jogo:
+
+- **Estilo de batalha:** **TROCAR (Shift)** ou **FIXO (Set)** (veja [Batalhas](batalha.md#estilo-de-batalha)).
+- **Cena de batalha:** **LIGADA** ou **DESLIGADA**. Desligada, as batalhas da campanha mandam cada turno como imagem parada, sem os GIFs dos golpes.
+
+E duas opções do bot:
+
+- **🧴 Repel automático:** quando o efeito acaba (andando pelos botões ou viajando), usa sozinho outro Repel igual ao último enquanto houver na mochila.
+- **🙈 Evitar treinadores:** o caminho do Viajar desvia da visão dos treinadores ainda não enfrentados (veja [Viagem](viagem.md#tempo-e-caminho)).
+
+## Cartão de treinador
+
+- O `.perfil` mostra ID, dinheiro, Pokédex, tempo de jogo, insígnias e estrelas, com o título escolhido nas [conquistas](conversa.md#conquistas-e-títulos) em cima.
+- O verso mostra as BATALHAS LINK (vitórias e derrotas no Colosseum).
+- O tempo de jogo é o tempo usando o bot: conta direto enquanto você joga, mesmo lendo ou esperando a caminhada, e só para depois de 5 minutos sem nenhum clique ou comando.
+- Quem já jogava antes desse relógio recebeu, uma vez, o tempo estimado pelo ponto da campanha (cidades, insígnias e Hall of Fame).
+
+## Ranking
+
+- O `.ranking` mostra os treinadores do servidor numa tela no estilo do FireRed: os três primeiros no palco do Hall of Fame, em pedestais de ouro, prata e bronze, a lista com as outras posições e uma faixa com a sua colocação.
+- A categoria fica no select, com os botões de página anterior e próxima.
+- Categorias: Pokédex, Insígnias, Hall of Fame (quem virou Campeão com menos tempo de jogo), Shinies, Dinheiro, Tempo de jogo, Passos andados, Batalhas link, Pokémon Jump, Dodrio Berry Picking, Berry Crush e Conversa da semana.
+- Passos andados conta cada passo a pé, de Bicycle, surfando e nas viagens, a partir da versão em que a categoria entrou. Batalhas link conta as vitórias (empate: menos derrotas). Conversa da semana são os pontos de conversa deste servidor.

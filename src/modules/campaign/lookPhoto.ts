@@ -4,7 +4,7 @@ import { paths } from "../../shared/paths.js";
 import type { RgbaImage } from "../battle-render/image.js";
 import { applyLookSheet, COLOR_PARTS, keepEdges, LOOK_HATS, lookMask, styleGfx, SWATCHES, UNCOLORED, type Look, type LookSheet } from "./look.js";
 import { dressBack, sleeves } from "./lookBack.js";
-import { LONG_HAIR, styleRamps } from "./lookStyles.js";
+import { bareBack, LONG_HAIR, styleRamps } from "./lookStyles.js";
 
 /**
  * O chapéu na foto de frente (64×64: o cartão de treinador, o ranking, o Hall of Fame). A foto é outro desenho, então o
@@ -733,6 +733,8 @@ function dressColors(image: RgbaImage, target: { sheet: LookSheet; frameHeight?:
   const photoHair = { OBJ_EVENT_GFX_RED_NORMAL: PLAYER.red_front, OBJ_EVENT_GFX_GREEN_NORMAL: PLAYER.leaf_front }[styleGfx(look, "head") ?? ""]?.hair;
   const ramps = styleRamps(look, false, true);
   if (front && photoHair && !SWATCHES.hair[look.hair]?.ramp) ramps.hair = photoHair;
+  const bare = bareBack(look, target.sheet);
+  if (bare) ramps.top = bare;
   // o próprio chapéu escolhido de volta fica nas cores da foto (a aba azul do chapéu da Leaf não vira cinza)
   if (front && !SWATCHES.hat[look.hat]?.ramp && LOOK_HATS[look.cap]?.gfx === "OBJ_EVENT_GFX_" + PLAYER[target.sheet]?.hat) delete ramps.hat;
   const colored = applyLookSheet(image, target, look, ramps);

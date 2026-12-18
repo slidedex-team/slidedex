@@ -11,9 +11,11 @@ import { scrapeSummaryAssets } from "./summary/scrapeSummary.js";
 import { scrapeTrainerCardAssets } from "./trainer-card/scrapeTrainerCard.js";
 import { scrapeTrainers } from "./trainers/scrapeTrainers.js";
 import { scrapeFameChecker } from "./fameChecker/scrapeFameChecker.js";
+import { scrapeHelpSystem } from "./help/scrapeHelpSystem.js";
 import { scrapePokemonJumpAssets } from "./minigames/scrapePokemonJump.js";
 import { scrapeBerryCrushAssets } from "./minigames/scrapeBerryCrush.js";
 import { scrapeDodrioAssets } from "./minigames/scrapeDodrio.js";
+import { scrapeUnionRoomAssets } from "./unionRoom/scrapeUnionRoom.js";
 import { scrapeOverworld } from "./overworld/scrapeOverworld.js";
 import { scrapeEvolutionAssets } from "./evolution/scrapeEvolution.js";
 import { scrapeTradeAssets } from "./trade/scrapeTrade.js";
@@ -22,9 +24,12 @@ import { scrapePcAssets } from "./pc/scrapePc.js";
 import { scrapeSlotMachineAssets } from "./slots/scrapeSlots.js";
 import { scrapeTeachyTvAssets } from "./teachy/scrapeTeachyTv.js";
 import { scrapeDiplomaAssets } from "./diploma/scrapeDiploma.js";
+import { scrapeMysteryGiftAssets } from "./mysteryGift/scrapeMysteryGift.js";
+import { scrapeMailAssets } from "./mail/scrapeMail.js";
 import { scrapeEggAssets } from "./egg/scrapeEgg.js";
 import { scrapeHallOfFameAssets } from "./hall-of-fame/scrapeHallOfFame.js";
 import { scrapePokedexAssets } from "./pokedex/scrapePokedex.js";
+import { scrapeRegionMapAssets } from "./regionMap/scrapeRegionMap.js";
 import { scrapeTrainerTower } from "./trainerTower/scrapeTrainerTower.js";
 import { syncTrainerTranslations } from "./trainers/translations.js";
 
@@ -129,11 +134,20 @@ async function main() {
     case "diploma":
       await scrapeDiplomaAssets();
       break;
+    case "mystery-gift":
+      await scrapeMysteryGiftAssets();
+      break;
+    case "mail":
+      await scrapeMailAssets();
+      break;
     case "hall-of-fame":
       await scrapeHallOfFameAssets();
       break;
     case "pokedex":
       await scrapePokedexAssets();
+      break;
+    case "region-map":
+      await scrapeRegionMapAssets();
       break;
     case "trainer-tower":
       await scrapeTrainerTower();
@@ -144,6 +158,9 @@ async function main() {
     case "fame-checker":
       await scrapeFameChecker();
       break;
+    case "help":
+      await scrapeHelpSystem();
+      break;
     case "pokemon-jump":
       await scrapePokemonJumpAssets();
       break;
@@ -152,6 +169,9 @@ async function main() {
       break;
     case "dodrio":
       await scrapeDodrioAssets();
+      break;
+    case "union-room":
+      await scrapeUnionRoomAssets();
       break;
     case "trainers":
       await syncTrainerTranslations(await scrapeTrainers(), values.merge ? { merge: values.merge } : {});
@@ -179,17 +199,22 @@ async function main() {
       await scrapeSlotMachineAssets();
       await scrapeTeachyTvAssets();
       await scrapeDiplomaAssets();
+      await scrapeMysteryGiftAssets();
+      await scrapeMailAssets();
       await scrapeHallOfFameAssets();
       await scrapePokedexAssets();
+      await scrapeRegionMapAssets();
       await scrapeFameChecker();
+      await scrapeHelpSystem();
       await scrapePokemonJumpAssets();
       await scrapeBerryCrushAssets();
       await scrapeDodrioAssets();
+      await scrapeUnionRoomAssets();
       await syncTrainerTranslations(await scrapeTrainers());
       break;
     default:
       console.error(
-        "Uso: tsx tools/scraper/cli.ts <assets|sprites|data|battle|battle-anim|battle-scene|bag|party|clock|trainer-card|summary|evolution|trade|shop|pc|slots|teachy-tv|diploma|egg|hall-of-fame|pokedex|trainer-tower|trainers|fame-checker|pokemon-jump|berry-crush|dodrio|all> [--range 1-151] [--force] [--concurrency 16] [--no-animated] [--decomp-ref master] [--merge traducoes.json]",
+        "Uso: tsx tools/scraper/cli.ts <assets|sprites|data|battle|battle-anim|battle-scene|bag|party|clock|trainer-card|summary|evolution|trade|shop|pc|slots|teachy-tv|diploma|mystery-gift|mail|egg|hall-of-fame|pokedex|region-map|trainer-tower|trainers|fame-checker|help|pokemon-jump|berry-crush|dodrio|union-room|all> [--range 1-151] [--force] [--concurrency 16] [--no-animated] [--decomp-ref master] [--merge traducoes.json]",
       );
       process.exitCode = 1;
   }

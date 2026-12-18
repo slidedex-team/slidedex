@@ -25,6 +25,9 @@ export async function giveHeldItem(container: Container, userId: string, owned: 
   const item = container.gameData.item(itemName);
   if (!item || !canHold(item)) return { ok: false, reason: "Esse item não pode ser segurado por um Pokémon." };
   if (owned.data.heldItem === item.name) return { ok: false, reason: pokemonName(container, owned.data) + " já está segurando " + item.displayName + "." };
+  // TryGiveItemOrMailToSelectedMon: com uma carta, ela sai antes; e a carta nova só entra escrita (mail.ts, giveMail)
+  if (owned.data.heldItem?.endsWith("-mail")) return { ok: false, reason: "A carta precisa ser tirada antes de segurar um item." };
+  if (item.pocket === "mail" || item.name.endsWith("-mail")) return { ok: false, reason: "Escreva a carta antes de dá-la a um Pokémon." };
   if (!(await container.bag.take(userId, item.name, 1))) return { ok: false, reason: "Você não tem " + item.displayName + "." };
   const returned = owned.data.heldItem ?? undefined;
   if (returned) await container.bag.add(userId, returned, 1);
@@ -37,6 +40,8 @@ export async function takeHeldItem(container: Container, userId: string, owned: 
   if (await inBattle(container, userId)) return { ok: false, reason: IN_BATTLE_MESSAGE };
   const held = owned.data.heldItem;
   if (!held) return { ok: false, reason: pokemonName(container, owned.data) + " não está segurando nada." };
+  // CursorCB_TakeMail: a carta sai pela tela dela (mandar para o PC ou perder a mensagem)
+  if (held.endsWith("-mail")) return { ok: false, reason: "Use o botão Carta para tirar a carta." };
   await container.bag.add(userId, held, 1);
   await container.pokemon.update(owned.id, { ...owned.data, heldItem: null });
   return { ok: true, returned: held };

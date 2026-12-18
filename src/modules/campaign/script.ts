@@ -9,8 +9,10 @@ import { addCoins, MAX_COINS, newSlotMachine, randomMachineId } from "./slots.js
 import { formatInches, monSize } from "./sizeRecord.js";
 import * as tower from "./trainerTower.js";
 import { fameCheckerPersonIndex, setFameCheckerPick, unlockFameCheckerFact } from "./fameChecker.js";
+import { questLogStoryItem, questLogWorldMapFlag, recordQuestLog } from "./questLog.js";
 import { POKEMON_JUMP_SPECIES } from "../minigames/pokemonJump.js";
 import { pressingSpeedText } from "../minigames/berryCrush.js";
+import { runWonderCardScript, validateSavedWonderCard, wonderNewsRewardInfo, type MysteryGiftHost } from "../mysteryGift/script.js";
 
 /** O que o interpretador precisa do resto do bot (mochila, equipe, nomes). */
 /**
@@ -112,6 +114,8 @@ export interface ScriptHost {
   rng?: Rng;
   /** Relógio (ms) do tempo da Trainer Tower; sem ele, Date.now. */
   clock?: () => number;
+  /** Mystery Gift: o WONDER CARD guardado e o prêmio que o entregador do Centro Pokémon dá. */
+  mysteryGift?: MysteryGiftHost;
   log?(message: string): void;
 }
 
@@ -709,7 +713,8 @@ function evaluate(expression: string, resolve: (name: string) => number | string
 
 /** Item de um argumento: a constante ou a variável que guarda uma (setvar VAR_TEMP_1, ITEM_TM13 e depois giveitem VAR_TEMP_1). */
 function itemArg(host: ScriptHost, token: string): string {
-  return token.startsWith("VAR_") ? String(getVar(host.state, token)) : token;
+  // .set REWARD_ITEM, VAR_0x8008 (CeruleanCity_House4): o apelido da variável também guarda o item
+  return token.startsWith("VAR_") || token in host.state.vars ? String(getVar(host.state, token)) : token;
 }
 
 function compare(op: string, left: number | string, right: number | string): boolean {
@@ -831,6 +836,8 @@ export async function dynamicWarp(host: ScriptHost, entry: MapEntry): Promise<bo
 async function giveItem(host: ScriptHost, constant: string, quantity: number): Promise<boolean> {
   const ok = await host.addItem(constant, quantity);
   host.state.vars.VAR_RESULT = ok ? 1 : 0;
+  // ScrCmd_additem: TrySetObtainedItemQuestLogEvent
+  questLogStoryItem(host.world, host.state, constant);
   return ok;
 }
 
@@ -875,6 +882,9 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
     case "goto":
       jump(args[0]);
       return "next";
+    // asm/macros/event.inc: special GetQuestLogState + goto_if_eq 2 (QL_STATE_PLAYBACK), que no bot nunca acontece
+    case "goto_if_questlog":
+      return "next";
     case "call":
       call(args[0]);
       return "next";
@@ -900,6 +910,7 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
     case "setworldmapflag": {
       const badge = /^FLAG_BADGE0([1-8])_GET$/.exec(args[0]!);
       if (badge && !state.flags.includes(args[0]!)) host.activity?.({ kind: "badge", badge: Number(badge[1]) });
+      if (op === "setworldmapflag") questLogWorldMapFlag(host.world, state, args[0]!);
       setFlag(state, args[0]!);
       return "next";
     }
@@ -1308,6 +1319,10 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
       else unlockFameCheckerFact(state, person, Number(value(host, args[1])));
       return "next";
     }
+    case "trywondercardscript":
+      // ScrCmd_trywondercardscript: o script RAM do WONDER CARD guardado (o entregador dá o prêmio)
+      await runWonderCardScript(host, collectText);
+      return "end";
     case "special":
     case "specialvar":
       return special(host, run, op === "specialvar" ? args[1]! : args[0]!, op === "specialvar" ? args[0] : undefined, collectText, entry);
@@ -1559,6 +1574,14 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
     case "HealPlayerParty":
       await host.heal();
       return "next";
+    case "SetUsedPkmnCenterQuestLogEvent":
+      recordQuestLog(state, { id: "center" });
+      return "next";
+    // gQuestLogState: os scripts nunca rodam durante o Quest Log do bot (as cenas só são lembradas), então nunca é
+    // QL_STATE_PLAYBACK e o goto_if_questlog do começo dos scripts não pula
+    case "GetQuestLogState":
+      result(0);
+      return "next";
     case "GetBattleOutcome":
       result(Number(getVar(state, "SLIDEDEX_BATTLE_OUTCOME")) || 0);
       return "next";
@@ -1677,6 +1700,13 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
     }
     case "CloseMuseumFossilPic":
       delete state.session.monPic;
+      return "next";
+    case "ValidateSavedWonderCard":
+      // CableClub_EventScript_HideOrShowMysteryGiftMan: com um WONDER CARD guardado o entregador aparece
+      result((await validateSavedWonderCard(host)) ? 1 : 0);
+      return "next";
+    case "WonderNews_GetRewardInfo":
+      result(wonderNewsRewardInfo(host));
       return "next";
     case "IsWirelessAdapterConnected": {
       // o "adaptador" é o próprio Discord: Union Room, os minijogos do Joyful Game Corner e, com o Powder Jar, o Direct

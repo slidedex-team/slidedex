@@ -1,0 +1,83 @@
+/**
+ * "Como o bot funciona": o que o SlideDex faz diferente do Game Boy (os botões no lugar do direcional, o menu, os comandos).
+ * Não é texto do jogo: entra só como um tópico a mais da AJUDA, escrito para o Discord. {P} é o prefixo dos comandos.
+ */
+export type BotHelpGroup = "field" | "battle" | "menu";
+
+export interface BotHelpItem {
+  id: string;
+  title: string;
+  body: string;
+  groups: BotHelpGroup[];
+}
+
+export const BOT_HELP_TOPIC = { title: "Como o bot funciona", description: "Os botões, os menus e os comandos do\njogo no Discord." };
+
+export const BOT_HELP: BotHelpItem[] = [
+  {
+    id: "arrows",
+    title: "As setas e o Procurar",
+    body: "As setas andam meia tela para o lado escolhido, no lugar do direcional.\nProcurar anda pelo mato (ou pela água, surfando) por até 30 segundos atrás de Pokémon selvagens.",
+    groups: ["field"],
+  },
+  {
+    id: "go",
+    title: "Para onde ir? O que fazer?",
+    body: "O menu embaixo do mapa lista o que dá para alcançar: portas, saídas, pessoas, placas e itens. Escolha um e você vai a pé até lá e interage, como apertar o botão A.",
+    groups: ["field"],
+  },
+  {
+    id: "menu",
+    title: "O Menu do mapa",
+    body: "O Menu embaixo do mapa é o START do jogo: Viajar, os golpes de campo da equipe (Cut, Surf, Fly…), os itens registrados, as Opções e esta Ajuda.",
+    groups: ["field"],
+  },
+  {
+    id: "journey",
+    title: "Viajar",
+    body: "No Menu, Viajar leva você a pé até um lugar onde já esteve. A viagem para nos Treinadores e nos Pokémon do caminho. Acompanhe com {P}viagem.",
+    groups: ["field"],
+  },
+  {
+    id: "commands",
+    title: "Equipe, Mochila e Pokédex",
+    body: "Ficam em comandos próprios, numa mensagem só sua: {P}equipe, {P}mochila, {P}pokedex e {P}perfil (o cartão de Treinador).",
+    groups: ["field", "menu"],
+  },
+  {
+    id: "save",
+    title: "Salvar o jogo",
+    body: "Não precisa salvar: o bot guarda o seu progresso sozinho a cada passo. É só usar {P}jogar para continuar de onde parou.",
+    groups: ["field", "menu"],
+  },
+  {
+    id: "pc",
+    title: "O PC",
+    body: "Para guardar ou retirar Pokémon e itens, vá até o PC de um Centro Pokémon (ou o do seu quarto) pelo {P}jogar.",
+    groups: ["menu"],
+  },
+  {
+    id: "buttons",
+    title: "Os botões da batalha",
+    body: "Lutar, Mochila, Pokémon e Fugir são o menu da batalha. A animação mostra o turno e depois vira a imagem parada, com o botão Rever o turno.",
+    groups: ["battle"],
+  },
+  {
+    id: "scene",
+    title: "Cena de batalha",
+    body: "Nas Opções do {P}jogar, desligue a Cena de batalha: os turnos vêm só na imagem parada, sem as animações dos golpes, e o jogo fica mais rápido.",
+    groups: ["battle", "menu"],
+  },
+  {
+    id: "lost",
+    title: "A batalha sumiu?",
+    body: "{P}batalha manda a sua batalha de novo no canal, do jeito que ela estava.",
+    groups: ["battle"],
+  },
+  {
+    id: "friends",
+    title: "Batalhar e trocar com amigos",
+    body: "{P}desafiar @alguém abre uma batalha no Colosseum, simples ou dupla, sem perder nada. {P}troca troca Pokémon. A Union Room fica no 2º andar dos Centros Pokémon.",
+    groups: ["field", "battle"],
+  },
+];

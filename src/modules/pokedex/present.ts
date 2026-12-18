@@ -1,14 +1,17 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, StringSelectMenuBuilder, type MessageActionRowComponentBuilder } from "discord.js";
+import { ActionRowBuilder, AttachmentBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, StringSelectMenuBuilder, type MessageActionRowComponentBuilder } from "discord.js";
 import type { Container } from "../../core/container.js";
 import { customId } from "../../core/interactions/types.js";
 import { DEX_ROWS, dexListTop, renderDexScreen, type DexMenuItem, type DexScreen } from "../pokedex-render/index.js";
+import { renderDexAreaScreen, type DexAreaScreen } from "../pokedex-render/area.js";
+import { loadWorld } from "../campaign/world.js";
 import { attachment, COLORS, gallery, text, v2, type V2Payload } from "../ui/v2.js";
-import { DEX_ORDERS, dexCategory, dexData, dexLimit, dexName, formatHeight, formatWeight, habitatPages, kantoCount, KANTO_DEX_COUNT, nationalCount, NATIONAL_DEX_COUNT, orderedRows, pokedexFlags, type DexFlags, type DexOrder, type DexRow } from "./dex.js";
+import { paths } from "../../shared/paths.js";
+import { areaMarkers, DEX_ORDERS, dexCategory, dexData, dexLimit, dexName, formatHeight, formatWeight, habitatPages, kantoCount, KANTO_DEX_COUNT, nationalCount, NATIONAL_DEX_COUNT, orderedRows, pokedexFlags, sizeComparison, speciesAreas, unlockedSeviiAreas, type AreaContext, type DexFlags, type DexOrder, type DexRow } from "./dex.js";
 
 export const DEX_PREFIX = "dex";
 
 export type DexBack = { screen: "list"; order: DexOrder; cursor: number } | { screen: "habitat"; habitat: number; page: number; slot: number };
-export type DexView = { screen: "menu"; cursor: number } | DexBack | { screen: "entry"; dex: number; from: DexBack | null } | { screen: "closed" };
+export type DexView = { screen: "menu"; cursor: number } | DexBack | { screen: "entry" | "area"; dex: number; from: DexBack | null } | { screen: "closed" };
 
 type MenuAction = { kind: "order"; order: DexOrder } | { kind: "habitat"; habitat: number } | { kind: "close" };
 interface MenuEntry extends DexMenuItem {
@@ -52,7 +55,13 @@ export const DEX_TEXT = {
     list: "{UPDOWN}ESCOLHER {A}OK {B}VOLTAR",
     habitat: "{LEFTRIGHT}ESCOLHER/VIRAR PÁG. {A}VER {B}VOLTAR",
     entry: "{UPDOWN}ANTERIOR/PRÓXIMO {B}VOLTAR",
+    area: "{B}VOLTAR",
   },
+  /** gText_Cry, gText_Size, gText_Area e gText_AreaUnknown. */
+  cry: "{START}GRITO",
+  size: "TAMANHO",
+  area: "ÁREA",
+  areaUnknown: "ÁREA DESCONHECIDA",
 } as const;
 
 /** sListMenuItems_KantoDexModeSelect (ou NatDexModeSelect, com as duas ordens numéricas): cabeçalhos em vermelho, habitats sem nada visto apagados. */
@@ -91,7 +100,8 @@ export function encodeView(view: DexView): (string | number)[] {
     case "habitat":
       return ["h", view.habitat, view.page, view.slot];
     case "entry":
-      return ["e", view.dex, ...(view.from ? encodeView(view.from) : [])];
+    case "area":
+      return [view.screen === "area" ? "a" : "e", view.dex, ...(view.from ? encodeView(view.from) : [])];
     case "closed":
       return ["x"];
   }
@@ -105,9 +115,10 @@ export function decodeView(raw: string[]): DexView {
       return { screen: "list", order: DEX_ORDERS[n(1)] ?? "numerical", cursor: Math.max(0, n(2)) };
     case "h":
       return { screen: "habitat", habitat: n(1), page: n(2), slot: n(3) };
-    case "e": {
+    case "e":
+    case "a": {
       const from = args.length > 2 ? decodeView(args.slice(2)) : null;
-      return { screen: "entry", dex: n(1), from: from && (from.screen === "list" || from.screen === "habitat") ? from : null };
+      return { screen: args[0] === "a" ? "area" : "entry", dex: n(1), from: from && (from.screen === "list" || from.screen === "habitat") ? from : null };
     }
     case "x":
       return { screen: "closed" };
@@ -171,7 +182,7 @@ export async function pokedexCard(container: Container, userId: string, ownerNam
   }
   const species = (dex: number) => container.gameData.species(dex);
   const rowsOf: ActionRowBuilder<MessageActionRowComponentBuilder>[] = [];
-  let screen: DexScreen;
+  let screen: DexScreen | DexAreaScreen;
   let footer: string | undefined;
 
   if (view.screen === "menu") {
@@ -251,6 +262,10 @@ export async function pokedexCard(container: Container, userId: string, ownerNam
         button(userId, "Menu da Pokédex", { screen: "menu", cursor: menuIndex(flags, { kind: "habitat", habitat: view.habitat }) }, ButtonStyle.Secondary, false, "📕"),
       ),
     );
+  } else if (view.screen === "area") {
+    const dex = view.dex;
+    screen = await areaScreen(container, userId, flags, dex);
+    rowsOf.push(pageRow(userId, view));
   } else {
     const dex = view.dex;
     const info = species(dex);
@@ -258,6 +273,7 @@ export async function pokedexCard(container: Container, userId: string, ownerNam
     const pic = flags.seen.has(dex) ? picPath(container, dex) : undefined;
     screen = {
       mode: "entry",
+      cry: DEX_TEXT.cry,
       controls: DEX_TEXT.controls.entry,
       labels: { height: DEX_TEXT.height, weight: DEX_TEXT.weight },
       mon: {
@@ -282,17 +298,71 @@ export async function pokedexCard(container: Container, userId: string, ownerNam
         button(userId, "Lista", view.from ? backTo(container, flags, view.from, dex) : { screen: "list", order: dex > KANTO_DEX_COUNT ? "national" : "numerical", cursor: dex - 1 }, ButtonStyle.Secondary, false, "📋"),
       ),
     );
+    rowsOf.push(pageRow(userId, view));
     const mine = (await container.pokemon.page(userId, 0, 1000)).items.filter((entry) => entry.data.species === dex);
     const prefix = container.config?.discord?.prefix ?? ".";
     if (mine.length) footer = "-# Seus: " + mine.slice(0, 12).map((entry) => "#" + entry.index + " Nv. " + entry.data.level).join(" · ") + (mine.length > 12 ? " …" : "") + " · veja com `" + prefix + "info <número>`";
   }
 
-  const image = attachment(await renderDexScreen(screen), "pokedex.png");
+  const image = attachment(await ("mode" in screen ? renderDexScreen(screen) : renderDexAreaScreen(screen)), "pokedex.png");
   card.addMediaGalleryComponents(gallery({ url: image.url, description: "Pokédex" }));
   if (footer) card.addTextDisplayComponents(text(footer));
   uniqueIds(rowsOf);
   for (const actionRow of rowsOf) card.addActionRowComponents(actionRow);
   return v2(card, [image.file]);
+}
+
+/** As páginas da espécie: a ficha, a ÁREA (com o tamanho, como no jogo) e o grito (START). */
+function pageRow(userId: string, view: { screen: "entry" | "area"; dex: number; from: DexBack | null }): ActionRowBuilder<MessageActionRowComponentBuilder> {
+  const page = (screen: "entry" | "area"): DexView => ({ screen, dex: view.dex, from: view.from });
+  return row(
+    button(userId, "Ficha", page("entry"), view.screen === "entry" ? ButtonStyle.Primary : ButtonStyle.Secondary, view.screen === "entry", "📄"),
+    button(userId, "Área e tamanho", page("area"), view.screen === "area" ? ButtonStyle.Primary : ButtonStyle.Secondary, view.screen === "area", "🗺️"),
+    button(userId, "Grito", ["cry", view.dex], ButtonStyle.Secondary, false, "🔊"),
+  );
+}
+
+/** "SPECIES_MR_MIME" -> 122 (as tabelas de encontro do overworld.json usam as constantes do decomp). */
+function speciesDex(container: Container): (name: string) => number | undefined {
+  const cache = new Map<string, number | undefined>();
+  return (name) => {
+    if (!cache.has(name)) cache.set(name, container.gameData.species(name.replace(/^SPECIES_/, "").toLowerCase().replace(/_/g, "-"))?.dex);
+    return cache.get(name);
+  };
+}
+
+/** A página ÁREA (DexScreen_DrawMonAreaPage) do Pokémon, com os marcadores pelas tabelas de encontro do bot. */
+async function areaScreen(container: Container, userId: string, flags: DexFlags, dex: number): Promise<DexAreaScreen> {
+  const [campaign, trainer] = await Promise.all([container.campaigns?.get(userId), container.trainers?.find(userId)]);
+  const state = campaign?.state;
+  const context: AreaContext = {
+    flags: state?.flags ?? [],
+    roamer: state?.roamer ? { species: state.roamer.pokemon.species, active: state.roamer.active, map: state.roamer.map } : undefined,
+    maps: loadWorld().maps as unknown as AreaContext["maps"],
+    dexOf: speciesDex(container),
+  };
+  const info = container.gameData.species(dex);
+  const caught = flags.caught.has(dex);
+  const ref = container.sprites.find(String(dex));
+  return {
+    controls: DEX_TEXT.controls.area,
+    cry: DEX_TEXT.cry,
+    labels: { size: DEX_TEXT.size, area: DEX_TEXT.area, unknown: DEX_TEXT.areaUnknown },
+    mon: { dex, name: dexName(info), caught, types: info?.types ?? [], icon: ref ? container.sprites.iconPath(ref) : undefined, pic: picPath(container, dex) },
+    trainerPic: "assets/battle/firered-leafgreen/trainers/front/" + (trainer?.gender === "female" ? "leaf" : "red") + ".png",
+    size: sizeComparison(dex),
+    islands: unlockedSeviiAreas(context.flags),
+    markers: areaMarkers(speciesAreas(dex, context)),
+  };
+}
+
+/** O grito (gCryTable) como áudio: só de quem já foi visto, como o START da página. */
+export async function dexCryPayload(container: Container, userId: string, dex: number): Promise<{ content: string; files: AttachmentBuilder[] }> {
+  const flags = await pokedexFlags(container, userId);
+  const info = container.gameData.species(dex);
+  if (!info || !flags.seen.has(dex) || dex > dexLimit(flags)) return { content: "Você ainda não viu esse Pokémon.", files: [] };
+  const file = paths.resolve("assets/pokedex/cries/" + String(dex).padStart(3, "0") + ".wav");
+  return { content: "🔊 Grito de **" + info.displayName + "**", files: [new AttachmentBuilder(file, { name: "grito-" + info.name + ".wav" })] };
 }
 
 /** O Discord recusa dois componentes com o mesmo customId (▲ e ⏫ no topo, ◀ e ▶ desligados): o repetido ganha ":~n". */

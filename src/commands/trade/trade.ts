@@ -13,6 +13,7 @@ import { defineCommand } from "../../core/commands/types.js";
 import { customId, defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
 import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
 import { canOffer, receiveTraded, type TradeCheck } from "../../domain/trade/trade.js";
+import { moveMailWithTrade } from "../../modules/mail/mail.js";
 import { inBattle } from "../../modules/battle/BattleService.js";
 import { activeTeamBattle } from "../../modules/multibattle/MultiBattleService.js";
 import { nationalDexEnabled } from "../../modules/pokedex/dex.js";
@@ -235,6 +236,9 @@ async function execute(container: Container, session: TradeSession): Promise<V2P
     a.ready = b.ready = false;
     return boardCard(container, session, "Um dos Pokémon mudou de lugar antes da troca. Escolham de novo.");
   }
+  // a carta presa em quem foi trocado vai junto (trade_scene.c, GiveMailToMon2 com a gLinkPartnerMail)
+  await moveMailWithTrade(container, a.userId, b.userId, sentA.id);
+  await moveMailWithTrade(container, b.userId, a.userId, sentB.id);
   for (const [side, sent, received] of [[a, sentA, sentB], [b, sentB, sentA]] as const) {
     const trainer = await container.trainers.find(side.userId);
     if (trainer?.selectedPokemonId === sent.id) await container.trainers.select(side.userId, received.id);

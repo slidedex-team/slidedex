@@ -102,3 +102,16 @@ test("Foto de costas e de frente: a munhequeira e as mangas da camiseta do Red",
   assert.equal(at(front({ top: 6, body: styleOf("Poké Dude") }), 25, 26), at(front({ top: 6 }), 25, 26), "a manga do braço levantado de frente");
   assert.equal(at(front({ body: styleOf("Red") }), 25, 26), at(raw, 25, 26), "a roupa do próprio Red deixa a manga original");
 });
+
+test("Foto de costas: o Swimmer ♂ fica sem camisa (sem as mangas azul-marinho e sem a gola), e com a cor da roupa escolhida volta a ter camisa", { skip: !hasAssets && "sem assets" }, async () => {
+  // o tronco e os braços, sem a munhequeira na mão (que fica, como a do Swimmer no mapa)
+  const navy = (picture: Picture, frame: number) => count(picture, frame, "90,98,189", 20, 63, 38, 63) + count(picture, frame, "57,57,123", 20, 63, 38, 63);
+  const collar = (picture: Picture) => count(picture, 0, "238,238,255", 30, 50, 40, 44) + count(picture, 0, "197,197,222", 30, 50, 40, 44);
+  const [plain, swimmer, dark, shirt] = await Promise.all([back("red", {}), back("red", { body: styleOf("Swimmer ♂") }), back("red", { body: styleOf("Swimmer ♂"), skin: 4 }), back("red", { body: styleOf("Swimmer ♂"), top: 5 })]);
+  assert.ok(navy(plain, 0) > 40 && collar(plain) > 10, "o Red tem a camiseta e a gola");
+  for (const frame of [0, 1, 3]) assert.ok(navy(swimmer, frame) <= 4, "as mangas no quadro " + frame + ": " + navy(swimmer, frame));
+  assert.equal(collar(swimmer), 0, "a gola");
+  assert.ok(count(swimmer, 0, "255,230,180", 40, 63, 44, 63) > 10, "o braço de fora com a pele da foto");
+  assert.ok(count(dark, 0, "156,106,74", 40, 63, 44, 63) > 10, "com a pele escolhida");
+  assert.ok(count(shirt, 0, "255,230,180", 40, 63, 44, 52) < count(swimmer, 0, "255,230,180", 40, 63, 44, 52), "com cor de roupa, a manga é de pano");
+});

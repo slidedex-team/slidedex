@@ -1,0 +1,107 @@
+# Configuração e scripts
+
+[← Voltar ao README](../README.md) · [Todos os documentos](README.md)
+
+## Como rodar
+
+**Requisitos:** Node.js 22.12 ou mais novo e um bot no [Discord Developer Portal](https://discord.com/developers/applications) com o **Message Content Intent** ligado.
+
+```bash
+git clone https://github.com/slidedex-team/slidedex.git
+cd slidedex
+npm install
+npm run assets               # baixa e monta os gráficos do jogo (uma vez só)
+cp .env.example .env.local   # preencha DISCORD_BOT_TOKEN e DISCORD_CLIENT_ID
+npm run dev
+```
+
+- O bot lê `.env.local` e depois `.env`.
+- Os dados de jogo (`data/generated`) já vêm no repositório.
+
+### Por que os gráficos não estão no repositório?
+
+- Sprites, cenários, mochila, tela de equipe e relógio são arte da Nintendo/Game Freak, então o repositório não redistribui esses arquivos.
+- O `npm run assets` baixa tudo direto das fontes públicas ([pret](https://github.com/pret), em commits fixos, e [PokeAPI/sprites](https://github.com/PokeAPI/sprites)) e monta a pasta `assets/` na sua máquina.
+- Leva alguns minutos na primeira vez; depois fica em cache.
+- Sem essa pasta o bot ainda funciona, mas responde só com texto.
+
+## Banco e backups
+
+- O banco SQLite é criado em `storage/` e as migrações (em `drizzle/`) rodam sozinhas ao iniciar.
+- Todo dia às 4h de Brasília (e ao ligar, se o último tiver mais de um dia) o bot copia o banco inteiro para `storage/backups` (ficam os 7 últimos) e manda a cópia compactada por DM aos donos, fora da hospedagem.
+- `.adm backup` faz um backup na hora (veja [Comandos](comandos.md#dono-do-bot)).
+- **Para restaurar:** desligue o bot, descompacte o `.db.gz` no lugar de `storage/slidedex.db` e apague os arquivos `-wal` e `-shm`.
+
+## Emojis
+
+- Os emojis ficam todos nos **app emojis** do próprio bot (nada de servidor de emojis).
+- Num bot novo, rode `npm run assets` e depois `npm run emojis:setup`.
+- Ao ligar, o bot lê os app emojis dele pelo nome, então funciona mesmo com o `emojis.json` vindo de outro app.
+
+## Variáveis de ambiente
+
+| Variável | Descrição |
+|:--|:--|
+| `DISCORD_BOT_TOKEN` | Token do bot (obrigatório). |
+| `DISCORD_CLIENT_ID` | ID da aplicação (obrigatório). |
+| `DISCORD_BOT_PREFIX` | Prefixo dos comandos: `.` no `.env.example` (sem a variável, `!`). |
+| `DISCORD_GUILD_ID` | Servidor de desenvolvimento (opcional). |
+| `DATABASE_URL` | Banco libSQL/SQLite (padrão `file:storage/slidedex.db`). |
+| `BOT_OWNER_IDS` | IDs extras com permissão de dono, separados por vírgula. O dono do app no Developer Portal já entra sozinho. |
+| `LOG_LEVEL` | `debug`, `info` (padrão), `warn` ou `error`. |
+| `MEMORY_LIMIT_MB` | Limite de RAM do plano (padrão 1024, o `MEMORY` do `squarecloud.app`), usado no aviso de memória. |
+| `LOG_CHANNEL_ID` | Canal da atividade dos jogadores (padrão: o logdex do servidor oficial). Vazio desliga. Veja [abaixo](#canal-de-atividade). |
+| `SITE_URL` | Endereço do site (padrão `https://slidedex.squareweb.app`). |
+| `SITE_SYNC_TOKEN` | Token (16+ caracteres) que o bot usa para mandar as posições dos jogadores e buscar os pedidos de viagem feitos no site (opcional). |
+| `DISCORD_CLIENT_SECRET` / `SITE_SESSION_SECRET` | Login com Discord no site (só no processo do site). |
+| `PORT` | Porta do site (padrão 80; só no processo do site). |
+| `ANIMATION_THREADS` | Quantas threads desenham as animações de batalha (padrão: até 3, deixando um núcleo livre). Útil em hospedagem com poucas vCPUs. |
+
+### Canal de atividade
+
+O `LOG_CHANNEL_ID` recebe, em lotes a cada 5 segundos e sem pingar ninguém:
+
+- novo treinador, capturas (shiny e lendários em destaque), Pokémon recebidos, ovos chocados, evoluções, insígnias e Hall of Fame;
+- trocas, minijogos e o resultado das batalhas entre jogadores;
+- vitórias contra o rival, a Elite Four, o Campeão, a Team Rocket e o treinador do e-Reader;
+- toda derrota para treinador (inclusive na Trainer Tower) e quem apagou contra Pokémon selvagem;
+- shiny e lendários selvagens: quando aparecem e como acabou, se não foram capturados;
+- os itens-chave e HMs recebidos pela primeira vez;
+- conquistas desbloqueadas.
+
+Cada linha leva o emoji da coisa: o Pokémon, o item, a insígnia, o sprite do treinador ou do líder, o do jogador no cadastro e o Centro Pokémon.
+
+## Scripts
+
+| Script | O que faz |
+|:--|:--|
+| `npm run dev` | Sobe o bot com reload a cada arquivo salvo. |
+| `npm run bot` | Sobe o bot sem reload. |
+| `npm run site` | Sobe o site (mapa, Pokédex e guia). |
+| `npm run build` / `npm start` | Compila para `dist/` e roda. |
+| `npm run typecheck` | Checa os tipos de `src/` e `tools/`. |
+| `npm test` | Roda os testes (`node:test`). |
+| `npm run assets` | Gera a pasta `assets/` (sprites, batalha, mochila, equipe, resumo e relógio) a partir dos decomps e da PokeAPI. |
+| `npm run scrape` | Regera os dados de jogo e todos os gráficos. |
+| `npm run scrape:data` | Dados da Gen 3 (PokéAPI + decomps). `--decomp-ref <sha>` fixa a versão dos decomps. |
+| `npm run scrape:sprites` | Sprites da Gen 3 (`--range 1-151`, `--force`, `--no-animated`). |
+| `npm run scrape:battle` / `scrape:battle-anim` | Gráficos de batalha e as animações dos golpes extraídos dos decomps. |
+| `npm run emojis:setup` | Gera os emojis do bot e sincroniza os app emojis. Veja [abaixo](#emojissetup). |
+| `npm run translations:check` | Mostra a cobertura das traduções pt-BR. |
+| `npm run db:generate` | Gera a migração SQL depois de mudar `src/db/schema.ts`. |
+
+### Gráficos fora do `npm run assets`
+
+Os gráficos do mapa, PC, loja, troca, caça-níqueis, Teachy TV e Pokédex saem com:
+
+```bash
+npx tsx tools/scraper/cli.ts <overworld|pc|shop|trade|slots|teachy-tv|pokedex>
+```
+
+### emojis:setup
+
+- Gera todos os emojis do bot a partir dos gráficos do jogo e deixa os **app emojis** do bot iguais a eles.
+- Grupos: Pokémon (ícone do menu), itens (ícone da mochila do FireRed, um disco por tipo para as TMs e HMs), tipos, categorias de concurso e problemas de status (as etiquetas do jogo escritas em português), barra de HP, personagens, prédios e as 8 insígnias de Kanto.
+- Cria os que faltam, troca só os que mudaram (compara os pixels com os do Discord) e escreve `data/generated/emojis.json`.
+- Opções: `--only pokemon,items,labels,hp,overworld` faz só esses grupos, `--dry-run` mostra o que mudaria sem enviar, `--preview <pasta>` salva os PNGs e `--prune` apaga app emojis que não são mais usados.
+- Precisa da pasta `assets/` (`npm run assets`) e do token no `.env.local`.

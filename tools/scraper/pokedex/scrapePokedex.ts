@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import pLimit from "p-limit";
 import path from "node:path";
 import { paths } from "../../../src/shared/paths.js";
 import { writeFileAtomic } from "../lib/fs.js";
@@ -21,8 +22,18 @@ import { DecompSource } from "../decomp/source.js";
  * - keypad-*.png: os botões da barra de baixo (keypad_icons.png na paleta 15 da janela);
  * - footprints.png: as pegadas 16x16 (gMonFootprintTable, 1bpp na cor 1) uma embaixo da outra pelo número nacional (1 a 386);
  * - colors.json: as paletas 0 (texto das janelas) e 15 (barras de cima e de baixo).
- * E em data/generated/pokedex.json (número nacional): gPokedexOrder_Type (pokedex_orders.h) e as páginas de cada
- * habitat (gDexCategories de pokedex_categories.h, até 4 por página).
+ * A página ÁREA (DexScreen_DrawMonAreaPage):
+ * - area-bg.png: o fundo da lista com a moldura 28x14 em 0,2 (tiles 4, 5, 6 e 1, sem a divisória);
+ * - size-frame.png: a caixa do tamanho no BG0 (tiles 29, 30 e 31, 10x6 em 1,9), por cima das silhuetas;
+ * - area-map-*.png: map_kanto.png e as ilhas (map_one_island.png...) na paleta 0;
+ * - area-unknown.png: a elipse larga (blit_wide_ellipse.png) do "AREA UNKNOWN";
+ * - area-marker-0..6.png: as formas dos marcadores (area_markers/marker_*.png, o desenho da janela de objeto) e
+ *   area-fill.png: o tile 0x00F que o BG1 mostra dentro deles (CreatePokedexAreaMarkers).
+ * - cries/NNN.wav: o grito de cada espécie (gCryTable de sound/cry_tables.inc -> sound/direct_sound_samples/cries/*.wav).
+ * E em data/generated/pokedex.json (número nacional): gPokedexOrder_Type (pokedex_orders.h), as páginas de cada
+ * habitat (gDexCategories de pokedex_categories.h, até 4 por página), o pokemonScale/pokemonOffset/trainerScale/
+ * trainerOffset de gPokedexEntries, sAreaMarkers (pokedex_area_markers.c) e as tabelas MAPSEC -> DEX_AREA de
+ * wild_pokemon_area.c (sDexAreas_Kanto e sDexAreas_Sevii1..7).
  */
 const DIR = "graphics/pokedex";
 const OUT = path.join(paths.assets, "pokedex");
@@ -139,7 +150,48 @@ export async function scrapePokedexAssets(): Promise<number> {
   }
   await write("footprints.png", { width: 16, height: 16 * NATIONAL_DEX_COUNT, data: sheet });
 
-  await writeFileAtomic(path.join(OUT, "colors.json"), JSON.stringify({ window: banks[0], bar: banks[15] }) + "\n");
+  // a página ÁREA: moldura no BG3 (sem divisória), caixa do tamanho no BG0, mapas, elipse e marcadores
+  await write(
+    "area-bg.png",
+    screen(
+      tilemap((x, y) => {
+        const [right, bottom] = [29, 17];
+        if (y < 2 || y > bottom || x > right) return 0x00e;
+        const flip = (x === right ? H : 0) | (y === bottom ? 0x800 : 0);
+        if (y === 2 || y === bottom) return (x === 0 || x === right ? 4 : 5) | flip;
+        return x === 0 || x === right ? 6 | flip : 1;
+      }),
+    ),
+  );
+  await write(
+    "size-frame.png",
+    crop(
+      render(
+        tilemap((x, y) => {
+          const [left, top, right, bottom] = [1, 9, 12, 16];
+          if (x < left || x > right || y < top || y > bottom) return undefined;
+          const flip = (x === right ? H : 0) | (y === bottom ? 0x800 : 0);
+          if (y === top || y === bottom) return (x === left || x === right ? 29 : 30) | flip;
+          return x === left || x === right ? 31 | flip : undefined;
+        }),
+        (slot) => banks[slot],
+      ),
+      0,
+      0,
+      240,
+      160,
+    ),
+  );
+  for (const island of ["kanto", "one_island", "two_island", "three_island", "four_island", "five_island", "six_island", "seven_island"]) {
+    await write(`area-map-${island.replace(/_/g, "-")}.png`, renderSprite(await png(`${DIR}/map_${island}.png`), banks[0]));
+  }
+  await write("area-unknown.png", renderSprite(await png(`${DIR}/blit_wide_ellipse.png`), banks[0]));
+  const markerPal = (await pal(`${DIR}/area_markers/marker.pal`))[0]!;
+  for (let i = 0; i <= 6; i++) await write(`area-marker-${i}.png`, renderSprite(await png(`${DIR}/area_markers/marker_${i}.png`), markerPal));
+  await write("area-fill.png", crop(render(tilemap((x, y) => (x === 0 && y === 0 ? 0x00f : undefined)), (slot) => banks[slot]), 0, 0, 8, 8));
+  const silhouette = (await pal(`${DIR}/silhouette_sprite_pal.pal`))[0]![1]!;
+
+  await writeFileAtomic(path.join(OUT, "colors.json"), JSON.stringify({ window: banks[0], bar: banks[15], silhouette }) + "\n");
 
   const orders = await source.read("src/data/pokemon/pokedex_orders.h");
   const typeBlock = orders.slice(orders.indexOf("gPokedexOrder_Type[]"));
@@ -152,7 +204,49 @@ export async function scrapePokedexAssets(): Promise<number> {
     const pages = [...block.slice(0, block.indexOf("};")).matchAll(/DEX_CATEGORY\((\w+)\)/g)].map((p) => pageSpecies.get(p[1]!) ?? []);
     return { key: m[1]!.replace(/Pkmn$/, "").replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase(), pages };
   });
-  await writeFileAtomic(path.join(paths.generatedData, "pokedex.json"), JSON.stringify({ typeOrder, habitats }) + "\n");
+  // gPokedexEntries: [pokemonScale, pokemonOffset, trainerScale, trainerOffset] pelo número nacional
+  const entries = await source.read("src/data/pokemon/pokedex_entries.h");
+  const sizes: Record<number, [number, number, number, number]> = {};
+  for (const m of entries.matchAll(/\[NATIONAL_DEX_(\w+)\]\s*=\s*\{([^}]*)\}/g)) {
+    const dex = toDex(m[1]!);
+    const field = (name: string) => Number(new RegExp(`\\.${name}\\s*=\\s*(-?\\d+)`).exec(m[2]!)?.[1] ?? 0);
+    if (dex) sizes[dex] = [field("pokemonScale"), field("pokemonOffset"), field("trainerScale"), field("trainerOffset")];
+  }
+  if (Object.keys(sizes).length !== NATIONAL_DEX_COUNT) throw new Error(`Tamanhos: ${Object.keys(sizes).length} de ${NATIONAL_DEX_COUNT}`);
+  // sAreaMarkers: [forma (MARKER_*), x, y] e as tabelas MAPSEC -> DEX_AREA de wild_pokemon_area.c
+  const shapes = ["MARKER_CIRCULAR", "MARKER_SMALL_H", "MARKER_SMALL_V", "MARKER_MED_H", "MARKER_MED_V", "MARKER_LARGE_H", "MARKER_LARGE_V"];
+  const markersC = await source.read("src/pokedex_area_markers.c");
+  const areaMarkers: Record<string, [number, number, number]> = {};
+  for (const m of markersC.matchAll(/\[(DEX_AREA_\w+)\]\s*=\s*\{\s*(MARKER_\w+),\s*(-?\d+),\s*(-?\d+)\s*\}/g)) areaMarkers[m[1]!] = [shapes.indexOf(m[2]!), Number(m[3]), Number(m[4])];
+  const wildArea = await source.read("src/wild_pokemon_area.c");
+  const areaTable = (name: string) => {
+    const block = wildArea.slice(wildArea.indexOf(`${name}[][2]`));
+    return [...block.slice(0, block.indexOf("};")).matchAll(/\{\s*(MAPSEC_\w+),\s*(DEX_AREA_\w+)\s*\}/g)].map((m) => [m[1]!, m[2]!] as [string, string]);
+  };
+  const dexAreas = { kanto: areaTable("sDexAreas_Kanto"), sevii: [1, 2, 3, 4, 5, 6, 7].map((n) => areaTable(`sDexAreas_Sevii${n}`)) };
+  if (Object.keys(areaMarkers).length < 70 || dexAreas.kanto.length < 50) throw new Error("Marcadores de área incompletos");
+  await writeFileAtomic(path.join(paths.generatedData, "pokedex.json"), JSON.stringify({ typeOrder, habitats, sizes, areaMarkers, dexAreas }) + "\n");
+
+  // gCryTable (cry_tables.inc, pela ordem de SpeciesToCryId) -> Cry_X (direct_sound_data.inc) -> o .wav do decomp,
+  // cuja espécie é o nome do arquivo (cries/mr_mime.bin = Mr. Mime)
+  const cryTable = await source.read("sound/cry_tables.inc");
+  const forward = cryTable.slice(0, cryTable.indexOf("gCryTable_Reverse"));
+  const labels = [...forward.matchAll(/cry\s+(Cry_\w+)/g)].map((m) => m[1]!);
+  const soundData = await source.read("sound/direct_sound_data.inc");
+  const cryFiles = new Map([...soundData.matchAll(/(Cry_\w+)::\s*\.incbin\s+"([^"]+)\.bin"/g)].map((m) => [m[1]!, m[2]! + ".wav"]));
+  const cries = [
+    ...new Map(
+      labels.flatMap((label) => {
+        const file = cryFiles.get(label);
+        const dex = file ? toDex(path.posix.basename(file, ".wav")) : undefined;
+        return dex && file && dex <= NATIONAL_DEX_COUNT ? [[dex, { dex, file }] as const] : [];
+      }),
+    ).values(),
+  ];
+  if (new Set(cries.map((cry) => cry.dex)).size !== NATIONAL_DEX_COUNT) throw new Error(`Gritos: ${cries.length} de ${NATIONAL_DEX_COUNT}`);
+  const limit = pLimit(8);
+  await Promise.all(cries.map((cry) => limit(async () => writeFileAtomic(path.join(OUT, "cries", String(cry.dex).padStart(3, "0") + ".wav"), await source.readBinary(cry.file)))));
+  written += cries.length;
   console.log(`Pokédex: ${written} imagens -> assets/pokedex`);
   return written;
 }

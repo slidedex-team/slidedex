@@ -12,13 +12,15 @@ import { openTradeInvite } from "../trade/trade.js";
 import { openMinigameRoom } from "./minigame.js";
 import { TITLES as MINIGAME_TITLES } from "../../modules/minigames/info.js";
 import { createLobby, lobbyCard } from "../../modules/multibattle/MultiBattleService.js";
-import type { ScriptPause } from "../../modules/campaign/state.js";
+import type { FieldMove, ScriptPause } from "../../modules/campaign/state.js";
 import type { UserSelectMenuInteraction } from "discord.js";
 import { towerBattle } from "../../modules/campaign/trainerTower.js";
 import { arrive, finishCredits, finishHallOfFame, GRASS_SEARCH_MS, grassRoute, mapEntry, resumeScript, safariOutOfBallsMidBattle, settle, stepMs, travelMs, walk, whiteOut, type Route } from "../../modules/campaign/engine.js";
 import { answerScript, halfPartyOf, hasFlag, profileOf, SAFARI_FLAG, snapshot, startScript, submitEasyChat, visitingTrainerOf } from "../../modules/campaign/script.js";
 import { useVsSeeker, vsSeekerText } from "../../modules/campaign/vsSeeker.js";
 import { flyTo, useFieldAction } from "../../modules/campaign/field.js";
+import { questLogDue, questLogLeaveShop, questLogOf, questLogShop, noteQuestLogActivity } from "../../modules/campaign/questLog.js";
+import { noteQuestLogBattle, noteQuestLogFieldMove, questLogScreen, QUEST_LOG_FIELD_MOVES } from "../../modules/campaign/questLogService.js";
 import { buildScreen, journeyStatus, fieldAbilities, fieldParty, VS_SEEKER_ITEM, VS_SEEKER_KEY, frameGroup, itemNameOf, openSession, saveFieldParty, PC_ITEM_MAX, PC_ITEM_SLOTS, pcBoxName, pcBoxWallpaper, pcItems, PREFIX, setPcBox, saveSession, visibleRoutes, withCampaignLock, UNION_ROOM, unionRoomPlayers, type PcScreenName, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
 import { PC_BOX_NAME_LENGTH, PC_TEXT } from "../../modules/pc-render/index.js";
 import { needsForget, relearnableMoves, teachTutorMove, tutorCheck } from "../../modules/campaign/tutor.js";
@@ -26,12 +28,15 @@ import { mapLabel } from "../../modules/campaign/world.js";
 import { cancelJourney, catchUpJourney, clearJourneyQueue, continueJourney, journeyRepel, markJourneySeen, queueJourney, refreshJourney, startJourney } from "../../modules/campaign/journeyService.js";
 import { premierBallBonus } from "../../modules/shop/catalog.js";
 import { errorNotice, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
+import { helpCard, screenHelpContext } from "../../modules/help/index.js";
 import { bagCard } from "../../modules/trainers/presentBag.js";
 import { cleanNickname } from "../../domain/pokemon/nickname.js";
 import { partyCard } from "../../modules/trainers/presentParty.js";
 import { nextBattleEvolution } from "../../modules/evolution/afterBattle.js";
 import { currentHour, startBattleEvolution } from "../../modules/items/itemFlow.js";
 import { giveHeldItem, heldChangeNotice } from "../../modules/items/heldItems.js";
+import { giveMail, isMail, MAIL_LINE_WORDS, MAIL_TEXT, mailboxToBag, mailboxToPokemon, mailWordsFromLines } from "../../modules/mail/mail.js";
+import { mailModal } from "../../modules/mail/present.js";
 import { cryptoRng, random16 } from "../../domain/pokemon/rng.js";
 import { SPECIES_UNOWN, type Rng } from "../../domain/pokemon/types.js";
 import { NATURES } from "../../domain/stats.js";
@@ -40,6 +45,9 @@ import { addCoins, placeBet, startSpin, stopReel } from "../../modules/campaign/
 import { scheduleSwap } from "../../modules/ui/stillSwaps.js";
 import { pokemonName } from "../../modules/pokemon/presentPokemon.js";
 import { PARTY_SIZE } from "../../modules/trainers/TrainerService.js";
+import { openMysteryGift } from "../../modules/mysteryGift/player.js";
+import { chatLink, chatOpened, startUnionChat } from "../../modules/unionRoomChat/service.js";
+import { profileCard } from "../trainer/profile.js";
 
 const money = (value: number) => "₽" + value.toLocaleString("pt-BR");
 
@@ -49,9 +57,19 @@ type Respond = (payload: V2Payload) => Promise<unknown>;
 /** Union Room: o convite de troca ou de batalha para o outro jogador da sala vai para o canal. */
 async function unionAction(session: Session, interaction: ComponentInteraction, action: string, [otherId, format]: string[]): Promise<void> {
   const { container, state, userId } = session;
-  if (state.map !== UNION_ROOM || !otherId) return present(session, interaction);
-  const other = (await unionRoomPlayers(session)).find((player) => player.userId === otherId);
-  if (!other) return present(session, interaction, { notice: "⚠️ Esse treinador já saiu da Union Room." });
+  if (state.map !== UNION_ROOM || (!otherId && action !== "uchat")) return present(session, interaction);
+  const other = otherId ? (await unionRoomPlayers(session)).find((player) => player.userId === otherId) : undefined;
+  if (otherId && !other) return present(session, interaction, { notice: "⚠️ Esse treinador já saiu da Union Room." });
+  if (action === "uchat") return unionChat(session, interaction, other);
+  if (!other) return present(session, interaction);
+  if (action === "ucard") {
+    // Script_ShowLinkTrainerCard: o cartão dele (o mesmo do .perfil, com a frase do perfil), só para quem pediu
+    const trainer = await container.trainers.find(other.userId);
+    if (!trainer) return present(session, interaction, { notice: "⚠️ " + other.name + " ainda não tem cartão de treinador." });
+    await present(session, interaction);
+    await interaction.followUp(ephemeral(await profileCard(container, trainer, other.name, interaction.guildId, "front", userId, true))).catch((error: unknown) => container.logger?.warn("Cartão da Union Room falhou", error));
+    return;
+  }
   if (action === "utrade") {
     const opened = await openTradeInvite(container, container.config.discord.prefix, { userId, name: session.playerName }, { userId: other.userId, name: other.name });
     if ("error" in opened) return present(session, interaction, { notice: "⚠️ " + opened.error });
@@ -73,6 +91,20 @@ async function unionAction(session: Session, interaction: ComponentInteraction, 
     return undefined;
   });
   if (sent) await container.teamBattles.save({ ...created.row, messageId: sent.id });
+}
+
+/** Union Room: o bate-papo (union_room_chat.c). Entra no que está aberto ou abre um novo no canal. */
+async function unionChat(session: Session, interaction: ComponentInteraction, other: { userId: string; name: string } | undefined): Promise<void> {
+  const { container, userId } = session;
+  const started = await startUnionChat(interaction.client, container, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, user: { userId, name: session.playerName }, ...(other ? { other: { userId: other.userId, name: other.name } } : {}) });
+  if ("error" in started) return present(session, interaction, { notice: "💬 " + started.error });
+  if ("joined" in started) return present(session, interaction, { notice: "💬 Você entrou no bate-papo: " + chatLink(started.joined) });
+  await present(session, interaction, { notice: "💬 O bate-papo está aberto no canal" + (other ? " e **" + other.name + "** foi chamado." : ". Quem está na Union Room pode entrar.") });
+  const sent = await interaction.followUp({ ...started.payload, allowedMentions: { users: started.mention ? [started.mention] : [] } }).catch((error: unknown) => {
+    container.logger?.warn("Bate-papo da Union Room falhou", error);
+    return undefined;
+  });
+  if (sent) chatOpened(interaction.client, container, started.created, sent.id);
 }
 
 /**
@@ -157,7 +189,7 @@ async function startWild(session: Session, interaction: { channelId: string; gui
   const seed = gameRngState(session.host.rng);
   const started = await startBattle(container, userId, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, region: "kanto", versionGroup: "firered-leafgreen", species, pokemon, spawnedAt: Date.now() }, interaction.channelId, { ...(ghost ? { ghost } : {}), ...(safari ? { safari } : {}), ...(seed !== undefined ? { seed } : {}), ...(roamer ? { roamer: true } : {}) });
   if ("error" in started) return false;
-  session.state.battle = { kind: "wild", early: false, ...(roamer ? { roamer: true } : {}) };
+  session.state.battle = { kind: "wild", early: false, species: species.dex, ...(roamer ? { roamer: true } : {}) };
   session.state.battleResult = undefined;
   await saveSession(session);
   const sent = (await respond(started.payload)) as { id?: string } | undefined;
@@ -322,16 +354,31 @@ async function handleField(session: Session, interaction: StringSelectMenuIntera
     await interaction.reply(ephemeral(payload));
     return;
   }
+  if (key === "f:help") {
+    // a AJUDA do contexto da tela (SetHelpContextForMap) numa mensagem só sua; a primeira vez abre com a saudação
+    const { state } = session;
+    const greeting = !hasFlag(state, "FLAG_SYS_SAW_HELP_SYSTEM_INTRO");
+    if (greeting) {
+      state.flags.push("FLAG_SYS_SAW_HELP_SYSTEM_INTRO");
+      await saveSession(session);
+    }
+    await interaction.reply(ephemeral(await helpCard(session.container, session.userId, session.playerName, { context: screenHelpContext(state, session.host.world), greeting })));
+    return;
+  }
   void busyOf(interaction)?.now();
   session.host.abilities = await fieldAbilities(session);
   if (key === "f:travel") return present(session, interaction, { journey: {} });
   if (key === "f:options") return present(session, interaction, { settings: true });
+  if (key === "f:mgift") return openMysteryGift(session, interaction);
   if (key === "f:" + VS_SEEKER_KEY) {
     if (!((await session.container.bag.get(session.userId))[VS_SEEKER_ITEM] ?? 0)) return present(session, interaction, { notice: "Você não tem o VS Seeker." });
     session.state.frames.push(snapshot(session.host, vsSeekerText(useVsSeeker(session.host, rngOf(session)))));
     await saveSession(session);
     return present(session, interaction);
   }
+  // SetUsedFieldMoveQuestLogEvent: o golpe é gravado ao ser escolhido, antes do efeito (o Fly, ao escolher o destino)
+  const move = key.slice(2) as FieldMove;
+  if (QUEST_LOG_FIELD_MOVES.has(move)) await noteQuestLogFieldMove(session, move);
   const used = await useFieldAction(session.host, key, rngOf(session));
   if (used.fly) return present(session, interaction, { fly: true });
   if (used.encounter) {
@@ -507,6 +554,7 @@ async function settleBattle(session: Session): Promise<void> {
   state.battle = undefined;
   state.battleResult = undefined;
   if (result?.outcome !== undefined) state.vars.SLIDEDEX_BATTLE_OUTCOME = result.outcome;
+  await noteQuestLogBattle(session, battle, result);
   if (battle?.roamer && result?.outcome !== undefined) roamerAfterBattle(state, result.outcome, result.foe, rngOf(session));
   if (result?.safariBalls !== undefined) state.vars.SLIDEDEX_SAFARI_BALLS = result.safariBalls;
   // B_OUTCOME_NO_SAFARI_BALLS: a última Safari Ball errou e o jogo Safari acaba na hora
@@ -543,6 +591,7 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
     }
     const session = opened;
     const { state } = session;
+    noteQuestLogActivity(state);
     if (action === "after") return handleAfterBattle(session, interaction);
     if (state.battle) {
       if (await container.battles.get(userId)) {
@@ -597,6 +646,8 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         if (!interaction.isStringSelectMenu() || state.script || state.frames.length) return present(session, interaction);
         void busyOf(interaction)?.now();
         session.host.abilities = await fieldAbilities(session);
+        const flight = session.host.world.healLocations.find((entry) => entry.id === interaction.values[0]);
+        if (flight && session.host.abilities.moves.fly) await noteQuestLogFieldMove(session, "fly", flight.map);
         const error = await flyTo(session.host, interaction.values[0] ?? "");
         return present(session, interaction, error ? { notice: error } : {});
       }
@@ -615,6 +666,12 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
           const on = !state.options?.autoRepel;
           state.options = { ...state.options, autoRepel: on };
           return present(session, interaction, { settings: true, notice: on ? "🧴 Repel automático **ligado**: quando o efeito acabar, outro igual ao último é usado sozinho, enquanto tiver na mochila." : "🧴 Repel automático **desligado**." });
+        }
+        if (rest[0] === "scene") {
+          // OPTION: BATTLE SCENE ON/OFF (vale a partir do próximo turno)
+          const off = !state.options?.battleSceneOff;
+          state.options = { ...state.options, battleSceneOff: off };
+          return present(session, interaction, { settings: true, notice: off ? "🎬 Cena de batalha **desligada**: os turnos vêm só na imagem parada, sem as animações dos golpes." : "🎬 Cena de batalha **ligada**: os golpes voltam a ser animados." });
         }
         if (rest[0] === "dodge") {
           const on = !state.options?.dodgeTrainers;
@@ -737,8 +794,16 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
       case "union":
         if (!interaction.isStringSelectMenu() || state.map !== UNION_ROOM) return present(session, interaction);
         return present(session, interaction, { union: interaction.values[0] });
+      case "wclose":
+        // a tela fecha e o script segue: msgbox CableClub_Text_ParticipantsStepUpToCounter
+        if (state.script?.pause?.kind !== "wireless") return present(session, interaction);
+        state.script = undefined;
+        state.frames = [snapshot(session.host, "Os participantes devem se dirigir\nao balcão da recepção.")];
+        return present(session, interaction);
       case "utrade":
       case "ubattle":
+      case "uchat":
+      case "ucard":
         return unionAction(session, interaction, action, rest);
       case "linkcancel": {
         // B: cancela a conexão (LINKUP_FAILED) e a atendente se despede
@@ -806,6 +871,7 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         return present(session, interaction, { mart: { mode: "sell", pocket: interaction.values[0]! } });
       case "leave":
       case "off":
+        if (state.script?.pause?.kind === "mart") questLogLeaveShop(state);
         if (state.script?.pause?.kind === "mart" || state.script?.pause?.kind === "pc") await resumeScript(session.host);
         return present(session, interaction);
       case "dep":
@@ -853,7 +919,24 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
       }
       case "pcgive":
         if (!interaction.isStringSelectMenu()) return present(session, interaction);
+        // DAR uma carta: a janela do Easy Chat antes (a carta só sai do PC escrita)
+        if (isMail(rest[0]) && state.script?.pause?.kind === "pc" && pcItems(state)[rest[0]!]) {
+          await interaction.showModal(mailModal(customId(PREFIX, userId, "mailset", Number(interaction.values[0]), rest[0]!), container.gameData.item(rest[0]!)?.displayName ?? rest[0]!));
+          return;
+        }
         return pcGive(session, interaction, rest[0] ?? "", Number(interaction.values[0]));
+      // caixa de correio: a carta escolhida (select ou botão) e o passo (LER, MANDAR P/ MOCHILA, DAR)
+      case "pcmailsel":
+        if (state.script?.pause?.kind !== "pc" || !interaction.isStringSelectMenu()) return present(session, interaction);
+        return present(session, interaction, { pc: { screen: "mail", mail: Number(interaction.values[0]) || 0 } });
+      case "pcmail": {
+        if (state.script?.pause?.kind !== "pc") return present(session, interaction);
+        const step = rest[1] === "read" || rest[1] === "bag" || rest[1] === "give" ? rest[1] : undefined;
+        return present(session, interaction, { pc: { screen: "mail", mail: Number(rest[0]) || 0, ...(step ? { mailStep: step } : {}) } });
+      }
+      case "pcmailbag":
+      case "pcmailgive":
+        return mailboxAction(session, interaction, action, Number(rest[0]) || 0);
       case "pcpocket": {
         if (state.script?.pause?.kind !== "pc") return present(session, interaction);
         const pocket = interaction.isStringSelectMenu() ? interaction.values[0] : rest[0];
@@ -941,6 +1024,8 @@ async function slot(session: Session, interaction: ComponentInteraction, op: str
     case "bet":
     case "max": {
       const { taken, spin } = placeBet(machine, coins, op === "bet" ? "one" : "max");
+      // SetQLPlayedTheSlots: sair do Game Corner depois de jogar vira cena
+      if (taken > 0) questLogOf(state).playedSlots = true;
       state.vars.SLIDEDEX_COINS = coins - taken;
       if (spin) startSpin(machine, rngOf(session));
       break;
@@ -1020,6 +1105,7 @@ async function buy(session: Session, interaction: ComponentInteraction | ModalSu
   const total = item.price * quantity;
   if (!(await container.trainers.spend(userId, total))) return present(session, interaction, { notice: "Você não tem dinheiro suficiente.", mart: { mode: "buy" } });
   await container.bag.add(userId, item.name, quantity);
+  questLogShop(session.host.world, session.state, "bought", item.name, quantity, total);
   const bonus = premierBallBonus(item.name, quantity);
   if (bonus) await container.bag.add(userId, "premier-ball", bonus);
   const extra = bonus ? " De brinde: 1 Premier Ball!" : "";
@@ -1033,6 +1119,7 @@ async function sell(session: Session, interaction: ComponentInteraction | ModalS
   if (!(await container.bag.take(userId, item.name, quantity))) return present(session, interaction, { notice: "Você não tem tudo isso.", mart: { mode: "sell" } });
   const total = Math.floor(item.price / 2) * quantity;
   await container.trainers.earn(userId, total);
+  questLogShop(session.host.world, session.state, "sold", item.name, quantity, total);
   return present(session, interaction, { notice: "💰 Você vendeu " + quantity + "× **" + item.displayName + "** por " + money(total) + ".", mart: { mode: "sell", item: item.name } });
 }
 
@@ -1171,6 +1258,35 @@ async function pcGive(session: Session, interaction: ComponentInteraction, name:
   return present(session, interaction, { notice: heldChangeNotice(container, owned, change), pc: { screen: "withdraw" } });
 }
 
+/** MANDAR P/ MOCHILA (já confirmado) e DAR da caixa de correio. */
+async function mailboxAction(session: Session, interaction: ComponentInteraction, action: "pcmailbag" | "pcmailgive", index: number): Promise<void> {
+  const { container, userId, state } = session;
+  if (state.script?.pause?.kind !== "pc") return present(session, interaction);
+  if (action === "pcmailbag") {
+    const result = await mailboxToBag(container, state, userId, index);
+    return present(session, interaction, { notice: (result.ok ? "🎒 " + result.message : "⚠️ " + result.reason), pc: { screen: "mail" } });
+  }
+  const owned = interaction.isStringSelectMenu() ? await container.pokemon.findById(Number(interaction.values[0])) : undefined;
+  if (!owned || owned.ownerId !== userId || owned.partySlot === null) return present(session, interaction, { pc: { screen: "mail", mail: index } });
+  const result = await mailboxToPokemon(container, state, owned, index);
+  if (!result.ok) return present(session, interaction, { notice: "⚠️ " + result.reason, pc: { screen: "mail", mail: index, mailStep: "give" } });
+  return present(session, interaction, { notice: "✉️ " + result.message + " " + container.emojis.pokemon(owned.data.species) + " **" + pokemonName(container, owned.data) + "** está segurando a carta.", pc: { screen: "mail" } });
+}
+
+/** DAR uma carta guardada no PC de itens: confirmada a janela do Easy Chat, o papel sai do PC escrito. */
+async function mailSubmit(interaction: ModalSubmitInteraction, userId: string, pokemonId: number, item: string, container: Container): Promise<void> {
+  await withCampaignLock(userId, async () => {
+    const opened = await openSession(container, userId, interaction.user.username, interaction.guildId, interaction.guild);
+    if ("error" in opened) return;
+    const owned = await container.pokemon.findById(pokemonId);
+    if (opened.state.script?.pause?.kind !== "pc" || !owned || owned.ownerId !== userId || owned.partySlot === null) return present(opened, interaction, { pc: { screen: "withdraw" } });
+    const words = mailWordsFromLines(MAIL_LINE_WORDS.map((_, index) => interaction.fields.getTextInputValue("l" + index)));
+    const change = await giveMail(container, opened.state, owned, item, words, opened.playerName, "pc");
+    if (!change.ok) return present(opened, interaction, { notice: "⚠️ " + change.reason, pc: { screen: "withdraw", item } });
+    return present(opened, interaction, { notice: heldChangeNotice(container, owned, change), pc: { screen: "withdraw" } });
+  });
+}
+
 async function pc(session: Session, interaction: ComponentInteraction, action: "dep" | "wd", pokemonId: number): Promise<void> {
   const { container, userId } = session;
   if (session.state.script?.pause?.kind !== "pc") return present(session, interaction);
@@ -1178,6 +1294,8 @@ async function pc(session: Session, interaction: ComponentInteraction, action: "
   if (!owned || owned.ownerId !== userId) return present(session, interaction);
   const name = (container.emojis.pokemon(owned.data.species) + " **" + pokemonName(container, owned.data) + "**").trim();
   if (action === "dep") {
+    // gText_MailCantBeStored: quem segura uma carta não vai para a caixa
+    if (isMail(owned.data.heldItem)) return present(session, interaction, { notice: "✉️ " + MAIL_TEXT.cantStore, pc: { party: true } });
     const result = await container.game.deposit(userId, owned);
     const notices = { deposited: "📥 " + name + " foi guardado no PC.", last: "Você não pode ficar sem nenhum Pokémon na equipe.", "not-in-party": name + " já está no PC." };
     return present(session, interaction, { notice: notices[result], pc: result === "deposited" ? { pick: owned.id } : { party: true } });
@@ -1238,8 +1356,9 @@ async function boxNameSubmit(interaction: ModalSubmitInteraction, userId: string
 export const playButton = defineButton({
   prefix: PREFIX,
   execute: (interaction, args, container) => handle(interaction, args, container),
-  async modal(interaction, [userId, action, item], container) {
-    if (interaction.user.id !== userId || !userId || !["nickset", "ecset", "buyset", "sellset", "pcnameset"].includes(action ?? "")) return;
+  async modal(interaction, [userId, action, item, extra], container) {
+    if (interaction.user.id !== userId || !userId || !["nickset", "ecset", "buyset", "sellset", "pcnameset", "mailset"].includes(action ?? "")) return;
+    if (action === "mailset") return mailSubmit(interaction, userId, Number(item) || 0, extra ?? "", container);
     if (action === "ecset") return easyChatSubmit(interaction, userId, container);
     if (action === "pcnameset") return boxNameSubmit(interaction, userId, Number(item) || 0, container);
     if (action === "buyset" || action === "sellset") return quantitySubmit(interaction, userId, action === "buyset" ? "buy" : "sell", item ?? "", container);
@@ -1292,7 +1411,10 @@ export default defineCommand({
         const result = travel.arrival.kind === "encounter" ? {} : await arrive(opened.host, travel.arrival);
         if (result.soon) notice = "🚧 **" + result.soon + "** chega em breve!";
       }
-      const sent = await message.reply(await buildScreen(opened, notice ? { notice } : {}));
+      // o Continuar do jogo (TryStartQuestLogPlayback): voltando depois de um tempo, "Da última vez…" antes do mapa
+      const recap = questLogDue(opened.state) ? await questLogScreen(opened, notice) : undefined;
+      noteQuestLogActivity(opened.state);
+      const sent = await message.reply(recap ?? (await buildScreen(opened, notice ? { notice } : {})));
       await saveSession(opened, { channelId: sent.channelId, messageId: sent.id });
     });
   },

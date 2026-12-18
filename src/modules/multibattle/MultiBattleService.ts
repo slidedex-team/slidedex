@@ -4,10 +4,12 @@ import type { Container } from "../../core/container.js";
 import { customId } from "../../core/interactions/types.js";
 import type { TeamBattlePlayer, TeamBattleRow } from "../../db/schema.js";
 import { BattleError, TrainerBattle, type BattleRequest, type PositionView, type TrainerBattleOutcome, type TrainerBattleView, type TrainerTurnResult } from "../../domain/battle/index.js";
-import type { BattlerId, FieldEvent } from "../../domain/battle/types.js";
+import type { BattlerId, FieldEvent, Side } from "../../domain/battle/types.js";
 import { DEFAULT_REGION, REGIONS, type SpriteVersionGroup } from "../../domain/games.js";
+import type { PokemonInstance } from "../../domain/pokemon/types.js";
+import type { GameData } from "../gamedata/GameData.js";
 import { battleLines, formatBattleLog, viewSpecies, type TextContext } from "../battle/battleText.js";
-import { gifEnding, renderTurnAnimation, type TurnAnimationInput } from "../battle/turnAnimation.js";
+import { gifEnding, mirroredContext, mirroredEvents, renderTurnAnimation, type TurnAnimationInput } from "../battle/turnAnimation.js";
 import { partyBallStatus, type BallStatus } from "../battle-render/trainer.js";
 import { hpBar, hpOf, partyScreenMon, STATUS_LABELS, statusBadge } from "../trainers/presentParty.js";
 import { healed } from "../trainers/TrainerService.js";
@@ -80,7 +82,23 @@ function button(id: string, label: string, args: (string | number)[], style = Bu
 const mention = (userId: string) => "<@" + userId + ">";
 
 /** O relógio do W.O. e quem perdeu por ele ficam no JSON dos jogadores, para sobreviver a um reinício. */
-type LinkPlayer = TeamBattlePlayer & { waitingSince?: number; walkover?: boolean };
+type LinkPlayer = TeamBattlePlayer & { waitingSince?: number; walkover?: boolean; level?: typeof FLAT_LEVEL };
+
+/** Nível 50: todos lutam no mesmo nível (a sala de 2 jogadores escolhe; a opção fica no JSON dos jogadores). */
+export const FLAT_LEVEL = 50;
+
+export function flatLevel(battle: TeamBattleRow): boolean {
+  return teamFormat(battle) !== "multi" && (battle.players[0] as LinkPlayer | undefined)?.level === FLAT_LEVEL;
+}
+
+/**
+ * A cópia de um Pokémon no nível da sala: a EXP vai para o começo desse nível (GetLevelFromMonExp devolve o mesmo
+ * nível) e os atributos saem de novo de IVs, EVs e natureza nesse nível, como em CalculateMonStats; HP cheio.
+ */
+export function atLevel(data: GameData, pokemon: PokemonInstance, level: number): PokemonInstance {
+  const growth = data.species(pokemon.species)?.growthRate;
+  return { ...pokemon, level, ...(growth ? { experience: data.experienceForLevel(growth, level) } : {}), hp: null };
+}
 
 /** Desde quando o jogador deve a escolha atual: o começo do turno ou a última coisa que ele fez. */
 function waitingSince(battle: TeamBattleRow, player: TeamBattlePlayer): number {
@@ -179,8 +197,8 @@ export function lobbyCard(container: Container, battle: TeamBattleRow, footer?: 
     .addSeparatorComponents(separator())
     .addTextDisplayComponents(
       text(
-        "-# " + RULES[teamFormat(battle)] + " Sem itens da mochila, sem EXP e sem dinheiro; a equipe entra curada e volta como estava no fim.",
-        footer ? "-# " + footer : teamFormat(battle) === "multi" ? "-# Todos clicam em **Escolher Pokémon**. A sala some em 10 min." : "-# " + mention(battle.players[0]!.userId) + " escolhe o formato. Os dois clicam em **Estou pronto**. A sala some em 10 min.",
+        "-# " + (flatLevel(battle) ? RULES[teamFormat(battle)].replace("no nível de verdade", "todos no nível " + FLAT_LEVEL) : RULES[teamFormat(battle)]) + " Sem itens da mochila, sem EXP e sem dinheiro; a equipe entra curada e volta como estava no fim.",
+        footer ? "-# " + footer : teamFormat(battle) === "multi" ? "-# Todos clicam em **Escolher Pokémon**. A sala some em 10 min." : "-# " + mention(battle.players[0]!.userId) + " escolhe o formato e o nível. Os dois clicam em **Estou pronto**. A sala some em 10 min.",
       ),
     );
   if (teamFormat(battle) !== "multi") {
@@ -196,6 +214,15 @@ export function lobbyCard(container: Container, battle: TeamBattleRow, footer?: 
               value: format,
               default: teamFormat(battle) === format,
             })),
+          ),
+      ),
+      row(
+        new StringSelectMenuBuilder()
+          .setCustomId(customId("mb", battle.id, "level"))
+          .setPlaceholder("Nível dos Pokémon")
+          .addOptions(
+            { label: "Nível: Normal", description: "Cada Pokémon luta no nível de verdade", value: "normal", default: !flatLevel(battle) },
+            { label: "Nível " + FLAT_LEVEL, description: "Todos lutam no nível " + FLAT_LEVEL + ", com os atributos desse nível", value: String(FLAT_LEVEL), default: flatLevel(battle) },
           ),
       ),
     );
@@ -222,6 +249,20 @@ export async function setLobbyFormat(container: Container, battle: TeamBattleRow
     }
   }
   const players = battle.players.map((player) => ({ ...player, format, picks: [], species: [] }));
+  const updated: TeamBattleRow = { ...battle, players, updatedAt: new Date() };
+  await container.teamBattles.save(updated);
+  return { row: updated };
+}
+
+/** Normal ou nível 50: como o formato, só quem desafiou escolhe e quem já estava pronto confirma de novo. */
+export async function setLobbyLevel(container: Container, battle: TeamBattleRow, userId: string, flat: boolean): Promise<{ error: string } | { row: TeamBattleRow }> {
+  if (teamFormat(battle) === "multi" || battle.status !== "lobby") return { error: "O nível dessa batalha não muda." };
+  if (battle.players[0]?.userId !== userId) return { error: "Só quem fez o desafio escolhe o nível." };
+  if (flat === flatLevel(battle)) return { row: battle };
+  const players = battle.players.map((player): LinkPlayer => {
+    const { level: _level, ...rest } = player as LinkPlayer;
+    return { ...rest, picks: [], species: [], ...(flat ? { level: FLAT_LEVEL } : {}) };
+  });
   const updated: TeamBattleRow = { ...battle, players, updatedAt: new Date() };
   await container.teamBattles.save(updated);
   return { row: updated };
@@ -322,7 +363,8 @@ export async function startTeamBattle(container: Container, battle: TeamBattleRo
   for (const player of battle.players) {
     const picked = await battleParty(container, battle, player.userId);
     if (!picked.length) return { error: mention(player.userId) + " não tem mais os Pokémon escolhidos." };
-    inputs.push({ id: player.userId, name: player.name, side: player.side, party: picked.map((owned) => healed(container.gameData, structuredClone(owned.data))) });
+    const party = picked.map((owned) => healed(container.gameData, structuredClone(owned.data)));
+    inputs.push({ id: player.userId, name: player.name, side: player.side, party: flatLevel(battle) ? party.map((mon) => atLevel(container.gameData, mon, FLAT_LEVEL)) : party });
   }
   const { battle: engine, result } = TrainerBattle.start(container.gameData, {
     format: teamFormat(battle),
@@ -342,9 +384,10 @@ export async function startTeamBattle(container: Container, battle: TeamBattleRo
 /**
  * Abertura da multi como no Cable Club: o jogador (x 32) e o parceiro (x 90) de costas, os dois rivais de frente
  * (Red/Leaf no FRLG, Brendan/May no Emerald, como LinkOpponentHandleDrawTrainerPic) e as barras de Poké Balls com
- * os 3 de cada um, sem compactar (BATTLE_TYPE_MULTI).
+ * os 3 de cada um, sem compactar (BATTLE_TYPE_MULTI). Do lado do Time 2 (perspective "foe"), os treinadores dele
+ * ficam de costas e os do Time 1 de frente.
  */
-export async function teamIntro(container: Container, battle: TeamBattleRow, view: TrainerBattleView): Promise<NonNullable<TurnAnimationInput["intro"]>> {
+export async function teamIntro(container: Container, battle: TeamBattleRow, view: TrainerBattleView, perspective: Side = "player"): Promise<NonNullable<TurnAnimationInput["intro"]>> {
   const kanto = battle.versionGroup === "firered-leafgreen";
   const female = async (id: string | undefined) => !!id && (await container.trainers.find(id))?.gender === "female";
   const at = (position: BattlerId) => view.trainers.find((trainer) => trainer.positions.includes(position));
@@ -358,16 +401,17 @@ export async function teamIntro(container: Container, battle: TeamBattleRow, vie
     const party = (at(position)?.party ?? []).map((member) => partyBallStatus({ hp: member.fainted ? 0 : (member.hp ?? 1), status: member.status }));
     return Array.from({ length: pickCount(battle) }, (_, i) => party[i] ?? "empty");
   };
+  const [own, own2, other, other2]: [BattlerId, BattlerId, BattlerId, BattlerId] = perspective === "player" ? ["player", "player2", "foe", "foe2"] : ["foe", "foe2", "player", "player2"];
   if (teamFormat(battle) !== "multi") {
     // simples e dupla: um treinador de cada lado, a barra com as 6 bolas
-    return { back: await back("player"), fronts: [{ pic: await back("foe") }], partyStatus: { player: balls("player"), foe: balls("foe") }, slide: true };
+    return { back: await back(own), fronts: [{ pic: await back(other) }], partyStatus: { player: balls(own), foe: balls(other) }, slide: true };
   }
   return {
-    back: await back("player"),
-    partner: await back("player2"),
+    back: await back(own),
+    partner: await back(own2),
     // B_POSITION_OPPONENT_LEFT (x 200) e B_POSITION_OPPONENT_RIGHT (x 152), na ordem de placeFoeTrainers
-    fronts: [{ pic: await back("foe") }, { pic: await back("foe2") }],
-    partyStatus: { player: [...balls("player"), ...balls("player2")], foe: [...balls("foe"), ...balls("foe2")] },
+    fronts: [{ pic: await back(other) }, { pic: await back(other2) }],
+    partyStatus: { player: [...balls(own), ...balls(own2)], foe: [...balls(other), ...balls(other2)] },
     slide: true,
   };
 }
@@ -410,6 +454,60 @@ function publicTextbox(battle: TeamBattleRow): SceneTextbox {
   return last ? { mode: "message", text: last } : { mode: "empty" };
 }
 
+/** O GIF de um turno visto por um dos times e o último quadro dele (a imagem parada que entra quando ele acaba). */
+export interface TeamTurnGif {
+  gif: Buffer;
+  png: Buffer;
+  durationMs: number;
+}
+
+/** GIF do turno de cada lado, desenhado só quando alguém pede e uma vez só por lado. */
+export type TeamTurnSides = (side: Side) => Promise<TeamTurnGif | undefined>;
+
+/**
+ * O que o GIF do turno anima, do ponto de vista de um time: para o Time 2 as cenas saem com o time dele de costas
+ * (perspectiveSide, o SWAPPED de battle-render/view.ts) e os eventos e nomes trocam de posição junto.
+ */
+export function teamTurnInput(container: Container, battle: TeamBattleRow, engine: TrainerBattle, turn: TeamTurn, perspective: Side = "player", intro?: TurnAnimationInput["intro"]): TurnAnimationInput {
+  const view = engine.view();
+  const previous = TrainerBattle.restore(container.gameData, turn.before).view();
+  const context = textContext(battle, previous);
+  const mirror = perspective === "foe";
+  const events = mirror ? mirroredEvents(turn.events) : turn.events;
+  const sideContext = mirror ? mirroredContext(context) : context;
+  // na abertura a ordem muda (o oponente manda primeiro): a última mensagem é a do próprio time
+  const last = mirror ? lastMessage(battleLines(container, events, structuredClone(sideContext))) : undefined;
+  return {
+    container,
+    before: teamScene(container, battle, previous, { textbox: { mode: "empty" }, perspectiveSide: perspective }),
+    after: teamScene(container, battle, view, { textbox: last ? { mode: "message", text: last } : publicTextbox(battle), perspectiveSide: perspective }),
+    roster: teamScene(container, battle, view, { perspectiveSide: perspective }, true),
+    events,
+    context: sideContext,
+    ...(intro ? { intro } : {}),
+  };
+}
+
+/** Os GIFs do turno (opening: a abertura do Cable Club vai junto). O do Time 2 só é desenhado se alguém for ver. */
+export function teamTurnSides(container: Container, battle: TeamBattleRow, engine: TrainerBattle, turn: TeamTurn | undefined, opening = false): TeamTurnSides {
+  const cache = new Map<Side, Promise<TeamTurnGif | undefined>>();
+  const render = async (side: Side): Promise<TeamTurnGif | undefined> => {
+    if (!turn?.events.length) return undefined;
+    const intro = opening ? await teamIntro(container, battle, engine.view(), side) : undefined;
+    const gif = await renderTurnAnimation(teamTurnInput(container, battle, engine, turn, side, intro)).catch((error: unknown) => {
+      container.logger?.warn("Falha ao animar o turno da batalha multi", error);
+      return undefined;
+    });
+    const ending = gif ? await gifEnding(gif).catch(() => undefined) : undefined;
+    return gif && ending ? { gif, png: ending.png, durationMs: ending.durationMs } : undefined;
+  };
+  return (side) => {
+    let found = cache.get(side);
+    if (!found) cache.set(side, (found = render(side)));
+    return found;
+  };
+}
+
 export interface TeamTurnCards {
   /** Mensagem pública com o GIF do turno (ou a imagem parada, se não houve GIF). */
   animated: V2Payload;
@@ -420,31 +518,25 @@ export interface TeamTurnCards {
 }
 
 /** Mensagem pública depois de um turno: primeiro o GIF com tudo o que aconteceu, depois a imagem parada. */
-export async function teamTurnCards(container: Container, battle: TeamBattleRow, engine: TrainerBattle, turn?: TeamTurn, intro?: TurnAnimationInput["intro"]): Promise<TeamTurnCards> {
-  const unanimated = async () => ({ animated: await teamBattleCard(container, battle, engine), durationMs: 0, bytes: 0 });
-  if (!turn?.events.length) return unanimated();
-  const view = engine.view();
-  const previous = TrainerBattle.restore(container.gameData, turn.before).view();
-  const gif = await renderTurnAnimation({
-    container,
-    before: teamScene(container, battle, previous, { textbox: { mode: "empty" } }),
-    after: teamScene(container, battle, view, { textbox: publicTextbox(battle) }),
-    roster: teamScene(container, battle, view, {}, true),
-    events: turn.events,
-    context: textContext(battle, previous),
-    ...(intro ? { intro } : {}),
-  }).catch((error: unknown) => {
-    container.logger?.warn("Falha ao animar o turno da batalha multi", error);
-    return undefined;
-  });
-  const ending = gif ? await gifEnding(gif).catch(() => undefined) : undefined;
-  if (!gif || !ending) return unanimated();
+export async function teamTurnCards(container: Container, battle: TeamBattleRow, engine: TrainerBattle, sides?: TeamTurnSides): Promise<TeamTurnCards> {
+  const turn = await sides?.("player");
+  if (!turn) return { animated: await teamBattleCard(container, battle, engine), durationMs: 0, bytes: 0 };
   return {
-    animated: await teamBattleCard(container, battle, engine, undefined, { data: gif, name: "multi.gif" }),
-    still: await teamBattleCard(container, battle, engine, undefined, { data: ending.png, name: "multi.png" }),
-    durationMs: ending.durationMs,
-    bytes: gif.length,
+    animated: await teamBattleCard(container, battle, engine, undefined, { data: turn.gif, name: "multi.gif" }),
+    still: await teamBattleCard(container, battle, engine, undefined, { data: turn.png, name: "multi.png" }),
+    durationMs: turn.durationMs,
+    bytes: turn.gif.length,
   };
+}
+
+/** Turno visto do lado de quem pediu (efêmero): o GIF e depois o último quadro dele. */
+export function replayCard(battle: TeamBattleRow, side: Side, image: { data: Buffer; name: string }): V2Payload {
+  const shown = attachment(image.data, image.name);
+  const card = new ContainerBuilder()
+    .setAccentColor(COLORS.brand)
+    .addMediaGalleryComponents(gallery({ url: shown.url, description: "Último turno" }))
+    .addTextDisplayComponents(text("-# Último turno visto do lado do " + (side === "player" ? "Time 1" : "Time 2") + "."));
+  return v2(card, [shown.file]);
 }
 
 /** Mensagem pública da batalha (vista pelo Time 1). */
@@ -481,7 +573,15 @@ export async function teamBattleCard(container: Container, battle: TeamBattleRow
       footer ? "-# " + footer : null,
     ),
   );
-  if (!finished) card.addActionRowComponents(row(button(battle.id, "Escolher ação", ["act"], ButtonStyle.Primary, "🎮"), button(battle.id, "Cobrar W.O.", ["wo"], ButtonStyle.Secondary, "⏱️")));
+  if (!finished) {
+    card.addActionRowComponents(
+      row(
+        button(battle.id, "Escolher ação", ["act"], ButtonStyle.Primary, "🎮"),
+        button(battle.id, "Rever do meu lado", ["replay"], ButtonStyle.Secondary, "▶️"),
+        button(battle.id, "Cobrar W.O.", ["wo"], ButtonStyle.Secondary, "⏱️"),
+      ),
+    );
+  }
   return v2(card, files);
 }
 
@@ -495,14 +595,14 @@ async function partyScreenPng(container: Container, battle: TeamBattleRow, userI
   const mons = own.party.map((member) => {
     const owned = real[member.partyIndex];
     const base = owned && owned.data.species === member.species ? partyScreenMon(container, owned.data) : { species: member.species ?? 0, name: member.name ?? "?", level: member.level ?? 1, gender: "genderless" as const, hp: 0, maxHp: 1, status: null };
-    return { ...base, name: member.name ?? base.name, hp: member.hp ?? base.hp, maxHp: member.maxHp ?? base.maxHp, status: member.status };
+    return { ...base, name: member.name ?? base.name, level: member.level ?? base.level, hp: member.hp ?? base.hp, maxHp: member.maxHp ?? base.maxHp, status: member.status };
   });
   const cursor = Math.max(0, own.party.findIndex((member) => member.partyIndex === first));
   return renderPartyScreen({ versionGroup: battleRenderVersionGroup(battle.versionGroup as SpriteVersionGroup), party: mons, cursor }, { scale: 3 });
 }
 
 /** Controle (efêmero) de um jogador: Lutar / Mochila / Pokémon / Fugir, golpes, alvos e trocas. */
-export async function controllerCard(container: Container, battle: TeamBattleRow, engine: TrainerBattle, userId: string, menu: ControllerMenu, notice?: string): Promise<V2Payload> {
+export async function controllerCard(container: Container, battle: TeamBattleRow, engine: TrainerBattle, userId: string, menu: ControllerMenu, notice?: string, image?: { data: Buffer; name: string }): Promise<V2Payload> {
   const view = engine.view(userId);
   const card = new ContainerBuilder().setAccentColor(COLORS.brand);
   const request: BattleRequest | undefined = view.requests[0];
@@ -520,7 +620,8 @@ export async function controllerCard(container: Container, battle: TeamBattleRow
         : ({ mode: "empty" } as const);
   // escolher quem entra: a tela de Pokémon do jogo no lugar da cena
   const choosing = !!own?.party.length && (request?.kind === "switch" || (request?.kind === "action" && menu.kind === "party" && request.canSwitch));
-  const png = await (choosing
+  // image: o GIF do turno visto do lado do jogador, no lugar da cena (depois volta a imagem parada)
+  const png = image?.data ?? await (choosing
     ? partyScreenPng(container, battle, userId, own!, request && "switchTo" in request ? request.switchTo[0] : undefined)
     : renderTeamScene(container, battle, view, { perspectiveSide: own?.side ?? "player", active: acting, textbox })
   ).catch((error: unknown) => {
@@ -528,9 +629,9 @@ export async function controllerCard(container: Container, battle: TeamBattleRow
     return undefined;
   });
   if (png) {
-    const image = attachment(png, choosing ? "equipe.png" : "acao.png");
-    files.push(image.file);
-    card.addMediaGalleryComponents(gallery({ url: image.url, description: choosing ? "Equipe" : "Sua vez" }));
+    const shown = attachment(png, image?.name ?? (choosing ? "equipe.png" : "acao.png"));
+    files.push(shown.file);
+    card.addMediaGalleryComponents(gallery({ url: shown.url, description: image ? "Último turno" : choosing ? "Equipe" : "Sua vez" }));
   }
   const header = [
     position ? battlerBlock(container, me, undefined, true) : null,

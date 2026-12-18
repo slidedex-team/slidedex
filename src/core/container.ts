@@ -21,6 +21,7 @@ import type { Logger } from "./logger.js";
 import type { Backups } from "../modules/ops/backup.js";
 import type { ChatRepository } from "../db/repositories/ChatRepository.js";
 import type { MissionRepository } from "../db/repositories/MissionRepository.js";
+import type { MysteryGiftRepository } from "../modules/mysteryGift/repository.js";
 import type { ProgressEvent } from "../modules/missions/rules.js";
 
 export interface Container {
@@ -45,6 +46,8 @@ export interface Container {
   chat?: ChatRepository;
   /** Missões e conquistas. */
   missions?: MissionRepository;
+  /** Mystery Gift: as distribuições do dono do bot e o que cada jogador recebeu. */
+  mysteryGifts?: MysteryGiftRepository;
   /** Um acontecimento que conta para as missões e conquistas: devolve as linhas para mostrar a quem jogou. */
   progress?: (event: ProgressEvent) => Promise<string[]>;
   game: TrainerService;

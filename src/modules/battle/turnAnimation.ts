@@ -592,6 +592,55 @@ export function renderTrainerIntroAnimation(input: { slide: AnyScene; still: Any
   );
 }
 
+/**
+ * O outro lado da batalha entre jogadores: cada posição vira a do lado oposto (B_POSITION_OPPONENT_LEFT <->
+ * B_POSITION_PLAYER_LEFT, como o SWAPPED de battle-render/view.ts), para o turno ser animado com o time de quem vê
+ * de costas. Os textos continuam os mesmos (os nomes trocam de posição junto em mirroredContext).
+ */
+const MIRRORED: Record<BattlerId, BattlerId> = { player: "foe", foe: "player", player2: "foe2", foe2: "player2" };
+
+function isBattler(value: unknown): value is BattlerId {
+  return typeof value === "string" && value in MIRRORED;
+}
+
+function mirroredKeys<T>(record: Partial<Record<BattlerId, T>> | undefined): Partial<Record<BattlerId, T>> | undefined {
+  return record && Object.fromEntries(Object.entries(record).map(([position, value]) => [isBattler(position) ? MIRRORED[position] : position, value]));
+}
+
+export function mirroredEvents(events: FieldEvent[]): FieldEvent[] {
+  const mirrored = events.map((event) => {
+    const copy = { ...event } as Record<string, unknown>;
+    if (isBattler(copy.side)) copy.side = MIRRORED[copy.side];
+    if (event.type === "battle-start") copy.foe = { ...event.foe, side: MIRRORED[event.foe.side] };
+    if (event.type === "message" && event.params) {
+      const params = Object.fromEntries(Object.entries(event.params).map(([key, value]) => [key, isBattler(value) ? MIRRORED[value] : value]));
+      // sText_LinkTrainerWantsToBattle: cada console mostra o nome de quem está do outro lado
+      if (event.key === "trainer-battle-start") Object.assign(params, { player: event.params.foe ?? "", foe: event.params.player ?? "" });
+      copy.params = params;
+    }
+    return copy as FieldEvent;
+  });
+  // abertura: cada console mostra primeiro o oponente mandando os Pokémon dele e depois os seus
+  // (BattleIntroOpponent1SendsOutMonAnimation antes de BattleIntroPlayer1SendsOutMonAnimation)
+  const start = mirrored.findIndex((event) => event.type === "message" && event.key === "trainer-battle-start") + 1;
+  if (start > 0) {
+    let end = start;
+    while (mirrored[end]?.type === "send-out") end++;
+    const sent = mirrored.slice(start, end) as Extract<FieldEvent, { type: "send-out" }>[];
+    mirrored.splice(start, sent.length, ...sent.filter((event) => !playerSide(event.side)), ...sent.filter((event) => playerSide(event.side)));
+  }
+  return mirrored;
+}
+
+export function mirroredContext(context: TextContext): TextContext {
+  const field = context.field;
+  if (!field) return context;
+  return {
+    ...context,
+    field: { ...field, names: mirroredKeys(field.names)!, trainers: mirroredKeys(field.trainers)!, ...(field.suffix ? { suffix: mirroredKeys(field.suffix) } : {}) },
+  };
+}
+
 /** GIF do turno (toca uma vez e para na cena final) ou undefined quando não houve nada para animar. */
 export async function renderTurnAnimation(input: TurnAnimationInput): Promise<Buffer | undefined> {
   const steps = turnAnimationSteps(input);

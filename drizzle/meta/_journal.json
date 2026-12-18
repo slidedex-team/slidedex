@@ -113,6 +113,13 @@
       "when": 1797554047252,
       "tag": "0015_link_battles",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1797557434191,
+      "tag": "0016_mystery_gift",
+      "breakpoints": true
     }
   ]
 }

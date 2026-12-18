@@ -35,6 +35,7 @@ import { renderPartyScreen } from "../party-render/index.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
 import { battleLines, formatBattleLog, withTrainerEmojis, type TextContext } from "./battleText.js";
 import { monMention, withMonEmojis } from "../pokemon/monEmoji.js";
+import { helpOpenButton } from "../help/index.js";
 
 export const BATTLE_IDLE_MS = 30 * 60_000;
 const LOG_LIMIT = 14;
@@ -146,6 +147,7 @@ function menuRows(container: Container, userId: string, view: BattleView, menu: 
             button(userId, "Isca", ["safari", "bait"], ButtonStyle.Success).setEmoji("🍖"),
             button(userId, "Pedra", ["safari", "rock"], ButtonStyle.Danger).setEmoji("🪨"),
             button(userId, "Fugir", ["run"], ButtonStyle.Secondary).setEmoji("🏃"),
+            helpOpenButton(userId, "SAFARI_BATTLE"),
           ),
         ];
       return [
@@ -154,7 +156,8 @@ function menuRows(container: Container, userId: string, view: BattleView, menu: 
           button(userId, "Mochila", ["menu", "bag"], ButtonStyle.Primary).setEmoji("🎒"),
           button(userId, "Pokémon", ["menu", "party"], ButtonStyle.Success).setEmoji("🔄"),
           button(userId, "Fugir", ["run"], ButtonStyle.Secondary).setEmoji("🏃"),
-          ...(npc?.double?.canUndo ? [button(userId, "Voltar", ["undo"]).setEmoji("↩️")] : []),
+          // o Voltar da dupla ou a AJUDA da batalha (HELPCONTEXT_WILD_BATTLE / TRAINER_BATTLE_SINGLE / _DOUBLE)
+          npc?.double?.canUndo ? button(userId, "Voltar", ["undo"]).setEmoji("↩️") : helpOpenButton(userId, npc ? (npc.double ? "TRAINER_BATTLE_DOUBLE" : "TRAINER_BATTLE_SINGLE") : "WILD_BATTLE"),
         ),
       ];
   }
@@ -185,6 +188,8 @@ export interface BattleCardOptions {
   turn?: { before: string; events: FieldEvent[]; intro?: TurnAnimationInput["intro"] };
   /** Safari Zone: o treinador de costas no lugar do Pokémon do jogador. */
   trainerBack?: string;
+  /** OPTION "Cena de batalha: DESLIGADA" (HITMARKER_NO_ANIMATIONS): o turno vem só na imagem parada, sem o GIF dos golpes. */
+  sceneOff?: boolean;
 }
 
 /** Treinador de costas do jogador (PlayerHandleDrawTrainerPic): Red/Leaf no FRLG, Brendan/May no Emerald. */
@@ -427,14 +432,24 @@ export async function cardOptions(container: Container, userId: string, state: s
   // FLAG_SET_SEEN: o Pokémon do outro lado entrou na Pokédex ao aparecer (o Fantasma sem a Silph Scope não conta)
   const shown = [view.foe.ghost === "hidden" || npc?.foeAbsent ? 0 : view.foe.species, npc?.double?.view.positions.foe2?.species ?? 0];
   await container.pokedex?.markSeen(userId, shown.filter((species) => species > 0));
+  const sceneOff = (await battleSceneOff(container, userId)) ? { sceneOff: true } : {};
   if (npc) {
     const parsed = JSON.parse(state) as { trainers?: { side: string; party: PokemonInstance[] }[] };
     const party = parsed.trainers?.find((trainer) => trainer.side === "player")?.party;
-    return { versionGroup: versionGroupOf(state), foeCaught: false, npc, ...(party ? { party } : {}) };
+    return { versionGroup: versionGroupOf(state), foeCaught: false, npc, ...(party ? { party } : {}), ...sceneOff };
   }
   const party = (JSON.parse(state) as { party?: PokemonInstance[] }).party;
   const trainerBack = view.safari ? await playerBack(container, userId, versionGroupOf(state), (await container.trainers.find(userId))?.gender === "female") : undefined;
-  return { versionGroup: versionGroupOf(state), ...(trainerBack ? { trainerBack } : {}), foeCaught: view.foe.ghost !== "hidden" && (await container.pokemon.ownedSpecies(userId)).has(view.foe.species), ...(party ? { party } : {}) };
+  return { versionGroup: versionGroupOf(state), ...(trainerBack ? { trainerBack } : {}), foeCaught: view.foe.ghost !== "hidden" && (await container.pokemon.ownedSpecies(userId)).has(view.foe.species), ...(party ? { party } : {}), ...sceneOff };
+}
+
+/**
+ * BattleStartFirstBattle: gSaveBlock2Ptr->optionsBattleSceneOff liga o HITMARKER_NO_ANIMATIONS. Vale para as batalhas da
+ * campanha (selvagem, treinador, Trainer Tower e e-Reader: o save tem a batalha em andamento), não para as do chat.
+ */
+async function battleSceneOff(container: Container, userId: string): Promise<boolean> {
+  const state = (await container.campaigns?.get(userId).catch(() => undefined))?.state;
+  return Boolean(state?.battle && state.options?.battleSceneOff);
 }
 
 function versionGroupOf(state: string): PokemonInstance["versionGroup"] {
@@ -719,7 +734,8 @@ function rosterScene(container: Container, view: BattleView, options: BattleCard
 /** GIF do turno: a cena do começo, tudo o que aconteceu animado e a cena final (a mesma da imagem parada). */
 async function turnGif(container: Container, final: BattleView, options: BattleCardOptions, after: BattleScene | DoubleBattleScene): Promise<Buffer | undefined> {
   const turn = options.turn;
-  if (!turn?.events.length) return undefined;
+  // a cena desligada pula as animações do turno; a entrada (turn.intro) continua, como no jogo
+  if (!turn?.events.length || (options.sceneOff && !turn.intro)) return undefined;
   const empty = { mode: "empty" } as const;
   const roster = rosterScene(container, final, options);
   if (isNpcState(turn.before)) {

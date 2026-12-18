@@ -1,0 +1,54 @@
+# Arquitetura
+
+[← Voltar ao README](../README.md) · [Todos os documentos](README.md)
+
+```mermaid
+flowchart LR
+  subgraph Discord
+    MSG[Mensagens com prefixo]
+    BTN[Botões e menus]
+  end
+  subgraph Bot["src/core"]
+    CMD[Registro de comandos]
+    INT[Roteador de interações]
+  end
+  subgraph Modules["src/modules"]
+    SVC[Serviços: campanha, batalha, multi, Pokédex, loja, cadastro]
+    UI[Components V2]
+    RENDER[Renderizadores: mapa, batalha, mochila, equipe, PC, Pokédex]
+  end
+  subgraph Domain["src/domain (regras puras da Gen 3)"]
+    ENGINE[Motor de batalha]
+    MON[Pokémon, stats, evolução, itens]
+  end
+  DB[(SQLite via Drizzle)]
+  DATA[(data/generated + assets)]
+  MSG --> CMD --> SVC
+  BTN --> INT --> SVC
+  SVC --> ENGINE
+  SVC --> MON
+  SVC --> DB
+  SVC --> UI
+  SVC --> RENDER
+  RENDER --> DATA
+  ENGINE --> DATA
+```
+
+## Pastas
+
+| Pasta | Conteúdo |
+|:--|:--|
+| `src/core` | Cliente, logger, registro de comandos, eventos e roteamento de botões e modais. |
+| `src/commands` | Comandos por prefixo, agrupados por tema (jogo, treinador, pokémon, batalha, mochila, troca, geral, admin). |
+| `src/domain` | Regras puras da Gen 3, sem Discord: personality value, stats, naturezas, captura, evolução, itens e o motor de batalha (simples, dupla e multi). |
+| `src/db` | Schema Drizzle, cliente libSQL e repositórios (treinadores, Pokémon, mochila, batalhas, campanha, Pokédex e conversa). As migrações ficam em `drizzle/`. |
+| `src/modules` | Serviços e apresentação: campanha (mapas, scripts e campo), batalhas, Pokédex, mochila, equipe, loja, cadastro, emojis, i18n e os renderizadores de imagem. |
+| `src/modules/chat` | A conversa como motor: as regras puras (dia e semana de Brasília, sequência, ovos, amizade, Hora do Rush, selvagem do chat e pódio), o motor que roda a cada mensagem e o Pokémon selvagem do chat. |
+| `src/modules/missions` | Missões do dia e da semana, o Pokémon da semana e as conquistas: as regras puras e o serviço que soma cada acontecimento do jogo. |
+| `src/site` | O site: mapa de Kanto em blocos, Pokédex, golpes, itens, guia e login com Discord. |
+| `tools/scraper` | Pipeline de dados e gráficos (PokéAPI com cache e decomps). |
+| `tools/discord` | Scripts que falam com a API do Discord (emojis). |
+| `data/generated` | Dados da Gen 3 em JSON, os scripts e mapas da campanha, a ordem por tipo e os habitats da Pokédex e os manifestos de assets. |
+| `data/translations/pt-BR` | Textos traduzidos (Pokédex, golpes, itens, habilidades, efeitos). |
+| `data/look` | As máscaras e os estilos do [Personagem](personagem.md#arquivos). |
+| `assets` | Sprites e gráficos do jogo, gerados por `npm run assets` (fora do git). |

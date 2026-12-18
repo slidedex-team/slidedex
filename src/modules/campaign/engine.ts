@@ -35,6 +35,7 @@ import type { FieldMon, FieldParty } from "./script.js";
 import { vsSeekerStep } from "./vsSeeker.js";
 import { npcEmoji, placeEmoji, placeOf } from "./overworldEmojis.js";
 import { roamerOnMapChange, tryRoamerEncounter } from "./roamer.js";
+import { questLogEnterMap } from "./questLog.js";
 import { caveLadder, cellAt, cellBehavior, cellCollision, cellElevation, cellEncounter, isOutdoors, isSurfable, liveCell, mapLabel, type EncounterTable, type World, type WorldMap } from "./world.js";
 import type { FieldAbilities, Rod } from "./state.js";
 
@@ -123,6 +124,7 @@ export const mapEntry: MapEntry = {
     if (landed !== undefined && state.surfing && isSurfable(world, landed)) state.surfing = true;
     else delete state.surfing;
     state.player = { ...position, elevation: elevation === 0 || elevation === 15 ? 3 : elevation };
+    questLogEnterMap(world, state, x, y);
     state.pendingFrameScript = true;
     const transition = mapScript(world, map, "MAP_SCRIPT_ON_TRANSITION");
     if (transition) await runSilently(host, transition, mapEntry);
@@ -731,6 +733,13 @@ export function destinations(host: Walker & { rivalName: string }): Destination[
     pcGoals.push({ x, y: y + 1, facing: "up", arrival: { kind: "pc" } });
   });
   if (pcGoals.length) result.push({ key: "pc", label: "Usar o PC", emoji: "💻", goals: pcGoals, targets: pcGoals.map((goal) => ({ x: goal.x, y: goal.y - 1 })) });
+  // o monitor do Cable Club (MetatileBehavior_IsPlayerFacingCableClubWirelessMonitor: só olhando para cima)
+  const monitorGoals: Goal[] = [];
+  map.cells.forEach((cell, index) => {
+    if (cellBehavior(cell) !== world.behaviors.MB_CABLE_CLUB_WIRELESS_MONITOR) return;
+    monitorGoals.push({ x: index % map.width, y: Math.floor(index / map.width) + 1, facing: "up", arrival: { kind: "wireless" } });
+  });
+  if (monitorGoals.length) result.push({ key: "wireless", label: "Ver: Monitor da comunicação sem fio", emoji: "📡", goals: monitorGoals, targets: monitorGoals.map((goal) => ({ x: goal.x, y: goal.y - 1 })) });
   result.push(...hiddenItemDestinations(host, map), ...fishingDestinations(host, map), ...boulderDestinations(host, map, objects));
   const warpGroups = new Map<string, Goal[]>();
   map.warps.forEach((warp) => {
@@ -1502,6 +1511,14 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
     case "pc":
       state.script = { stack: [], pause: { kind: "pc" } };
       state.frames.push(snapshot(host, formatText(host, world.texts.Text_PlayerBootedUpPC ?? "{PLAYER} ligou o PC.")));
+      return {};
+    case "wireless":
+      // CableClub_EventScript_ShowWirelessCommunicationScreen: antes da Pokédex (CableClub_EventScript_NotReadyYet) está em ajustes
+      if (!hasFlag(state, "FLAG_SYS_POKEDEX_GET")) {
+        state.frames.push(snapshot(host, "Parece que está passando por ajustes…"));
+        return {};
+      }
+      state.script = { stack: [], pause: { kind: "wireless" } };
       return {};
     case "repel": {
       // Repel automático (Opções): usa outro igual ao último, se ainda tiver

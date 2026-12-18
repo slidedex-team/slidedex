@@ -1036,6 +1036,19 @@ const PLAYER_OUTFIT: Record<string, { photo: Partial<Record<LookPart, number[]>>
   },
 };
 
+/**
+ * O Swimmer ♂ anda sem camisa: na foto de costas do Red, o colete, a camiseta e as mangas viram pele (as costas e os
+ * braços de fora, como no mapa), a menos que a cor da roupa tenha sido escolhida. De frente o colete aberto do Red não
+ * vira peito, e a Leaf fica com a blusa: ali a roupa continua nas cores dele.
+ */
+const BARE_CHEST = new Set(["OBJ_EVENT_GFX_SWIMMER_M_LAND"]);
+const PHOTO_SKIN = [0xffe6b4, 0xe6bd9c, 0xcd9473];
+export function bareBack(look: Look, sheet: LookSheet): number[] | undefined {
+  const body = styleGfx(look, "body");
+  if (sheet !== "red_back" || !body || !BARE_CHEST.has(body) || SWATCHES.top[look.top]?.ramp) return undefined;
+  return [...(SWATCHES.skin[look.skin]?.ramp ?? PHOTO_SKIN)];
+}
+
 // a barba (J) é da jaqueta no desenho, mas não dá a cor dela (a do Hiker é vermelha, não o cinza da barba)
 const OUTFIT: [LookPart, string][] = [
   ["top", "T"],

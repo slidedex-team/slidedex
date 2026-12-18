@@ -71,7 +71,7 @@ export type DexScreen =
     }
   | { mode: "list"; title: string; controls: string; rows: DexListRow[]; cursor: number }
   | { mode: "habitat"; title: string; pageLabel: string; controls: string; mons: DexHabitatMon[]; cursor: number; previous: boolean; next: boolean }
-  | { mode: "entry"; controls: string; mon: DexEntryMon; labels: { height: string; weight: string } };
+  | { mode: "entry"; controls: string; mon: DexEntryMon; labels: { height: string; weight: string }; /** gText_Cry ({START}CRY) no canto esquerdo da barra. */ cry?: string };
 
 interface Colors {
   window: Rgb[];
@@ -147,6 +147,8 @@ export async function composeDexScreen(screen: DexScreen): Promise<RgbaImage> {
   fillRect(target, 0, 144, 240, 16, bar[15]!);
   const barText = { fg: bar[1]!, shadow: bar[2]!, bg: null };
   await drawControls(target, screen.controls, fonts, barText, image);
+  // DexScreen_DrawMonDexPage: {START}CRY em (8, 2) da janela de baixo
+  if (screen.mode === "entry" && screen.cry) await drawControls(target, screen.cry, fonts, barText, image, { right: 8 + controlsWidth(screen.cry, fonts, (await image(DIR + "keypad-start.png")).width), y: 144 + 2 });
   if (screen.mode === "habitat") {
     print(screen.title, 8, 2, "normal", barText);
     print(screen.pageLabel, 232 - width(screen.pageLabel), 2, "normal", barText);
@@ -285,6 +287,11 @@ async function drawOutline(target: RgbaImage, tiles: RgbaImage, x: number, y: nu
   blit(target, tile(1), x + width - 8, y);
   blit(target, tile(6), x, y + height - 8);
   blit(target, tile(7), x + width - 8, y + height - 8);
+}
+
+/** A largura de um texto de controle que só tem o {START} (24 px) de ícone. */
+export function controlsWidth(controls: string, fonts: Awaited<ReturnType<Awaited<ReturnType<typeof loadDefaultBattleAssets>>["fontSet"]>>, startWidth: number): number {
+  return startWidth + measureText(encodeText(controls.replace("{START}", ""), fonts.charmap), fonts.faces, "small");
 }
 
 /** Os controles com os botões do keypad_icons ({A}, {B}, {START}, {UPDOWN}, {LEFTRIGHT}), alinhados à direita (236 na Pokédex). */

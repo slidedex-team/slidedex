@@ -4,7 +4,7 @@ import UPNG from "upng-js";
 import { paths } from "../../shared/paths.js";
 import type { RgbaImage } from "../battle-render/image.js";
 import { LOOK_HATS, lookMask, styleGfx, SWATCHES, type Look, type LookSheet } from "./look.js";
-import { LONG_HAIR, styleRamps } from "./lookStyles.js";
+import { bareBack, LONG_HAIR, styleRamps } from "./lookStyles.js";
 
 /**
  * A foto de costas da batalha (5 quadros de 64×64: parado e o arremesso da Poké Ball). O FireRed só tem foto de costas do
@@ -243,9 +243,12 @@ const SLEEVES: Partial<Record<LookSheet, { colors: Record<number, number>; arm: 
 export function sleeves(raw: RgbaImage, image: RgbaImage, sheet: LookSheet, look: Look): RgbaImage {
   const sleeve = SLEEVES[sheet];
   const body = styleGfx(look, "body");
-  if (!sleeve || !body || SLEEVELESS.has(body) || raw.width !== 64) return image;
-  const ramp = SWATCHES.top[look.top]?.ramp ?? styleRamps(look, false, true).top;
+  const bare = bareBack(look, sheet);
+  if (!sleeve || !body || (SLEEVELESS.has(body) && !bare) || raw.width !== 64) return image;
+  const ramp = bare ?? SWATCHES.top[look.top]?.ramp ?? styleRamps(look, false, true).top;
   if (!ramp) return image;
+  // sem camisa, a gola branca da camiseta também vira pele (o pescoço)
+  const colors: Record<number, number> = bare && sheet === "red_back" ? { ...sleeve.colors, 0xeeeeff: 0, 0xc5c5de: 1 } : sleeve.colors;
   const rows = lookMask(sheet)?.rows ?? [];
   const data = new Uint8Array(image.data);
   for (let frame = 0; (frame + 1) * 64 <= raw.height; frame++) {
@@ -255,7 +258,7 @@ export function sleeves(raw: RgbaImage, image: RgbaImage, sheet: LookSheet, look
       const i = (frame * 64 * 64 + key) * 4;
       return raw.data[i + 3] ? (raw.data[i]! << 16) | (raw.data[i + 1]! << 8) | raw.data[i + 2]! : -1;
     };
-    const free = (key: number) => color(key) in sleeve.colors && rows[frame * 64 + Math.floor(key / 64)]?.[key % 64] === "-";
+    const free = (key: number) => color(key) in colors && rows[frame * 64 + Math.floor(key / 64)]?.[key % 64] === "-";
     const seen = new Set<number>();
     for (let start = head * 64; start < 64 * 64; start++) {
       if (seen.has(start) || !free(start)) continue;
@@ -272,7 +275,7 @@ export function sleeves(raw: RgbaImage, image: RgbaImage, sheet: LookSheet, look
       const touchesArm = piece.some((key) => SIDES.some(([ox, oy]) => rows[frame * 64 + Math.floor(key / 64) + oy]?.[(key % 64) + ox] === "s"));
       if (sleeve.arm && !touchesArm) continue;
       for (const key of piece) {
-        const value = ramp[sleeve.colors[color(key)]!] ?? ramp[ramp.length - 1]!;
+        const value = ramp[colors[color(key)]!] ?? ramp[ramp.length - 1]!;
         data.set([(value >> 16) & 0xff, (value >> 8) & 0xff, value & 0xff], (frame * 64 * 64 + key) * 4);
       }
     }

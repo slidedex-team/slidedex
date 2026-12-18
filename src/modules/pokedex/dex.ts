@@ -28,6 +28,12 @@ export interface DexRow {
 interface DexData {
   typeOrder: number[];
   habitats: { key: string; pages: number[][] }[];
+  /** gPokedexEntries: [pokemonScale, pokemonOffset, trainerScale, trainerOffset] pelo número nacional. */
+  sizes: Record<string, [number, number, number, number]>;
+  /** sAreaMarkers: [forma (MARKER_CIRCULAR...), x, y] de cada DEX_AREA. */
+  areaMarkers: Record<string, [number, number, number]>;
+  /** sDexAreas_Kanto e sDexAreas_Sevii1..7: [MAPSEC, DEX_AREA]. */
+  dexAreas: { kanto: [string, string][]; sevii: [string, string][][] };
 }
 
 let data: DexData | undefined;
@@ -122,6 +128,66 @@ export function habitatPages(habitat: number, flags: DexFlags): HabitatPage[] {
   return pages
     .map((mons, index) => ({ index, mons: mons.filter((dex) => dex >= 1 && dex <= max && flags.seen.has(dex)) }))
     .filter((page) => page.mons.length > 0);
+}
+
+/** GetUnlockedSeviiAreas: as ilhas já visitadas (FLAG_WORLD_MAP_ONE_ISLAND a SEVEN_ISLAND), da One à Seven. */
+export function unlockedSeviiAreas(flags: readonly string[]): boolean[] {
+  return ["ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN"].map((n) => flags.includes("FLAG_WORLD_MAP_" + n + "_ISLAND"));
+}
+
+/** sRoamerPairs: Entei, Suicune e Raikou (o mapa da Pokédex só mostra o do inicial do jogador, onde ele está). */
+const ROAMERS = new Set([243, 244, 245]);
+
+type WildTables = Partial<Record<"land" | "water" | "fishing" | "rockSmash", { mons: { species: string }[] }>>;
+
+export interface AreaContext {
+  flags: readonly string[];
+  /** O cão lendário do jogador (gSaveBlock1Ptr->roamer). */
+  roamer?: { species: number; active: boolean; map: string } | undefined;
+  /** Os mapas do bot com as tabelas de encontro (gWildMonHeaders) e a seção de cada um. */
+  maps: Record<string, { mapsec?: string; encounters?: WildTables | null } | undefined>;
+  /** "SPECIES_MR_MIME" -> 122. */
+  dexOf: (species: string) => number | undefined;
+}
+
+/**
+ * GetSpeciesPokedexAreaMarkers (wild_pokemon_area.c): cada mapa com o Pokémon em alguma tabela (grama, água, pesca,
+ * Rock Smash) marca a DEX_AREA da seção dele em Kanto e nas Sevii já liberadas; os cães lendários só aparecem onde
+ * estão agora (GetRoamerPokedexAreaMarkers). Devolve as DEX_AREA na ordem do jogo (pode repetir).
+ */
+export function speciesAreas(dex: number, context: AreaContext): string[] {
+  const { kanto, sevii } = dexData().dexAreas;
+  const areasOf = (mapsec: string, table: [string, string][]) => table.filter(([id]) => id === mapsec).map(([, area]) => area);
+  if (ROAMERS.has(dex)) {
+    const roamer = context.roamer;
+    if (!roamer?.active || roamer.species !== dex) return [];
+    return areasOf(context.maps[roamer.map]?.mapsec ?? "", kanto).slice(0, 1);
+  }
+  const unlocked = unlockedSeviiAreas(context.flags);
+  const areas: string[] = [];
+  for (const map of Object.values(context.maps)) {
+    const tables = map?.encounters;
+    if (!tables || !map.mapsec) continue;
+    const found = Object.values(tables).some((table) => table?.mons.some((mon) => context.dexOf(mon.species) === dex));
+    if (!found) continue;
+    areas.push(...areasOf(map.mapsec, kanto));
+    sevii.forEach((table, island) => {
+      if (unlocked[island]) areas.push(...areasOf(map.mapsec!, table));
+    });
+  }
+  return areas;
+}
+
+/** CreatePokedexAreaMarkers: os marcadores (forma, x, y) das áreas, sem repetir. */
+export function areaMarkers(areas: string[]): [number, number, number][] {
+  const markers = dexData().areaMarkers;
+  return [...new Set(areas)].flatMap((area) => (markers[area] && area !== "DEX_AREA_NONE" ? [markers[area]] : []));
+}
+
+/** gPokedexEntries[dex]: escala e deslocamento do Pokémon e do treinador na comparação de tamanho. */
+export function sizeComparison(dex: number): { pokemonScale: number; pokemonOffset: number; trainerScale: number; trainerOffset: number } {
+  const [pokemonScale, pokemonOffset, trainerScale, trainerOffset] = dexData().sizes[String(dex)] ?? [256, 0, 256, 0];
+  return { pokemonScale, pokemonOffset, trainerScale, trainerOffset };
 }
 
 /** Altura e peso em metros e quilos (gPokedexEntries guarda decímetros e hectogramas). */

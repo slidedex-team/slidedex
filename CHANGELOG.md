@@ -1,5 +1,47 @@
 # Changelog
 
+## 17 de dezembro de 2026 (noite)
+
+### 🗺️ Town Map, Pokédex e Voar
+- **Town Map:** o item abre o mapa da região (Kanto e as Sevii Islands liberadas) com o jogador, o cursor e o nome do lugar, e selects para trocar de mapa e apontar cidades, lugares e rotas.
+- **Voar:** a escolha do destino mostra o mapa do Voar com as cidades visitadas.
+- **Pokédex:** nova página **Área e tamanho**, com os lugares onde a espécie aparece na natureza (ou ÁREA DESCONHECIDA) e a silhueta ao lado da do treinador, e o botão **Grito**, que manda o grito original como áudio.
+
+### ✉️ Cartas (Mail)
+- Dar uma carta a um Pokémon abre o Easy Chat (5 linhas, 9 palavras) e a carta fica presa nele, com o autor.
+- A carta aparece com os 12 papéis do FireRed, pelo botão **Carta** na equipe e no resumo.
+- A caixa de correio do PC agora funciona: ler, mandar para a mochila (a mensagem se perde) e dar a um Pokémon, até 10 cartas.
+- Tirar a carta pergunta se ela vai para o PC. Pokémon com carta não vai para a caixa de Pokémon nem segura outro item, e leva a carta na troca. O Jynx do DONTAE chega com a Fab Mail escrita.
+
+### 📜 Da última vez… (Quest Log)
+- O save grava as últimas cenas da aventura, como o Quest Log do FireRed: Líderes, Elite e Campeão, rival, selvagens, saída de prédios e cavernas, chegada a cidades, itens da história, compras no Poké Mart, Centro Pokémon e golpes de campo.
+- Voltando ao `.jogar` depois de 6 horas, aparece **📜 Da última vez…** com até 4 telas em cinza e o texto do jogo, e o botão **▶️ Continuar**.
+
+### 💬 Union Room
+- **Bate-papo** como o do FireRed: até 5 treinadores, 15 letras por mensagem, uma cor para cada um, entrar e sair, frases prontas. Fecha depois de 10 minutos parado.
+- **Ver cartão** mostra o cartão de treinador de link do outro jogador, frente e verso.
+- O monitor do 2º andar do Centro Pokémon abre a tela de **comunicação sem fio** com os jogadores reais do servidor.
+- O cartão de link não escreve mais "INSÍGNIAS" em cima da frase do perfil.
+
+### ❓ Ajuda e Opções
+- **Ajuda** do FireRed no menu do `.jogar`, na batalha, no Poké Mart e no PC, já no assunto da tela atual, com os tópicos do jogo e uma seção **Como o bot funciona**.
+- Nova opção **Cena de batalha: LIGADA/DESLIGADA**. Desligada, as batalhas da campanha mandam cada turno como imagem parada, sem os GIFs dos golpes.
+
+### 🎁 Mystery Gift
+- **Mystery Gift** no menu do `.jogar` depois da Pokédex: Wonder Cards e Wonder News desenhados como no FireRed, com o menu em xadrez.
+- O entregador de roupa verde no 2º andar dos Centros Pokémon aparece com um Wonder Card guardado e dá o prêmio (item ou Pokémon de evento) uma vez por cartão. O homem das notícias de Cerulean dá 4 Berries por Wonder News.
+- `.evento` (só o dono do bot) cria, publica e encerra as distribuições.
+
+### ⚔️ Colosseum
+- Quem é do Time 2 vê o GIF do turno do próprio lado, no controle e no botão **▶️ Rever do meu lado**.
+- Nova regra **Nível 50** na sala de 2 jogadores: todos lutam no nível 50 com os atributos recalculados, sem mudar os Pokémon de verdade.
+
+### 👤 Personagem
+- Com a roupa do Swimmer ♂, a foto de costas do Red fica sem camisa: o colete, as mangas e a gola viram pele, na cor escolhida.
+
+### 📖 README
+- O README ficou curto, com os recursos em tópicos, e os detalhes foram para a pasta `docs/`.
+
 ## 16 e 17 de dezembro de 2026
 
 Da tarde de 16/12 até a tarde de 17/12 (a partir do commit ec6af169).

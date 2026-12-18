@@ -2,7 +2,9 @@ import type { TileOverrides } from './world.js';
 import type { TrainerTowerState } from './trainerTower.js';
 import type { SlotMachine } from './slots.js';
 import type { RoamerState } from './roamer.js';
+import type { MailState } from '../mail/mail.js';
 import type { PokemonInstance } from '../../domain/pokemon/types.js';
+import type { QuestLogState } from './questLog.js';
 
 /** Direções como no jogo (DIR_SOUTH = 1, DIR_NORTH = 2, DIR_WEST = 3, DIR_EAST = 4). */
 export type Facing = "down" | "up" | "left" | "right";
@@ -107,6 +109,8 @@ export type ScriptPause =
       hatched?: boolean;
     }
   | { kind: "pc"; /** PC do quarto: abre direto o PC do jogador. */ where?: "center" | "bedroom" }
+  /** ShowWirelessCommunicationScreen: a tela de comunicação sem fio do monitor do Cable Club, até fechar. */
+  | { kind: "wireless" }
   /** Tutor de golpes (ChooseMonForMoveTutor): escolhe o Pokémon e, se ele já sabe 4 golpes, qual esquecer. */
   | { kind: "tutor"; move: string; pokemonId?: number }
   /**
@@ -233,6 +237,8 @@ export type Arrival =
   | { kind: "trainer"; object: string }
   | { kind: "bg"; index: number }
   | { kind: "pc" }
+  /** O monitor do Cable Club (MB_CABLE_CLUB_WIRELESS_MONITOR, olhando para cima). */
+  | { kind: "wireless" }
   /** field_poison.c: alguém desmaiou com o veneno no meio do caminho (e, se foi a equipe toda, o jogador apaga). */
   | { kind: "poison"; fainted: string[]; blackout: boolean }
   /** UpdateRepelCounter: o Repel acabou no meio do caminho. */
@@ -274,6 +280,8 @@ export interface CampaignState {
   /** OPTION do menu do jogo (gSaveBlock2Ptr->optionsBattleStyle): "set" não pergunta se quer trocar quando o treinador manda o próximo. */
   options?: {
     battleStyle?: "shift" | "set";
+    /** gSaveBlock2Ptr->optionsBattleSceneOff (OPTIONS_BATTLE_SCENE_OFF): as batalhas da campanha sem as animações dos golpes. */
+    battleSceneOff?: boolean;
     /** Quando o Repel acaba, usa outro igual ao último sozinho (andando e viajando), se tiver na mochila. */
     autoRepel?: boolean;
     /** O caminho da viagem desvia da visão dos treinadores ainda não enfrentados (só passa na frente quando não há outro jeito). */
@@ -304,7 +312,7 @@ export interface CampaignState {
   /** Rotas, cidades e cavernas onde o jogador já pisou (o menu Viajar só leva para elas). */
   visited?: string[];
   /** Batalha em andamento iniciada pela campanha (para continuar o script ao terminar). */
-  battle?: { kind: "wild" | "trainer"; early: boolean; /** BATTLE_TYPE_ROAMER */ roamer?: boolean };
+  battle?: { kind: "wild" | "trainer"; early: boolean; /** BATTLE_TYPE_ROAMER */ roamer?: boolean; /** O selvagem (gEnemyParty), para o Quest Log. */ species?: number };
   /** O cão lendário que anda por Kanto (roamer.c). */
   roamer?: RoamerState;
   /** gSaveBlock1Ptr->trainerTower e towerChallengeId (trainerTower.ts). */
@@ -321,6 +329,8 @@ export interface CampaignState {
   profile?: [string, string, string, string];
   /** Itens guardados no PC do jogador (gSaveBlock1Ptr->pcItems). */
   pcItems?: Record<string, number>;
+  /** gSaveBlock1Ptr->mail: as cartas presas nos Pokémon da equipe (pelo id) e as da caixa de correio do PC. */
+  mail?: MailState;
   strVars: Record<string, string>;
   /** Pokémon na Day-Care da Route 5 e os passos dados desde que ficou lá (1 de experiência por passo). */
   daycare?: { pokemonId: number; steps: number };
@@ -344,6 +354,8 @@ export interface CampaignState {
   hallOfFame?: HallOfFameTeam[];
   /** gSaveBlock1Ptr->fameChecker: por pessoa (FAMECHECKER_*), o pickState e os bits dos 6 fatos. Vazio = ResetFameChecker. */
   fameChecker?: FameCheckerEntry[];
+  /** gSaveBlock1Ptr->questLog: as últimas cenas que o Continuar repassa (questLog.ts). */
+  questLog?: QuestLogState;
 }
 
 /** FCPICKSTATE_NO_DRAW (0, fora da lista), SILHOUETTE (1, só a sombra) e COLORED (2, conhecido). */

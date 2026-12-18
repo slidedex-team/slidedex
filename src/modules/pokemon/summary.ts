@@ -187,6 +187,8 @@ export async function pokemonSummaryCard(container: Container, owned: OwnedPokem
         new ButtonBuilder().setCustomId(customId("partyact", view.viewerId, owned.id, "item")).setEmoji("🎒").setLabel("Item").setStyle(ButtonStyle.Secondary),
         new ButtonBuilder().setCustomId(customId("partyact", view.viewerId, owned.id, "party")).setLabel("Equipe").setStyle(ButtonStyle.Secondary),
       );
+      // a carta que ele segura (ReadMail), como o CARTA da tela de equipe
+      if (owned.data.heldItem?.endsWith("-mail")) buttons.push(new ButtonBuilder().setCustomId(customId("mail", view.viewerId, "read", owned.id)).setEmoji("✉️").setLabel("Carta").setStyle(ButtonStyle.Secondary));
     }
     if (buttons.length) card.addActionRowComponents(row(...buttons));
   }

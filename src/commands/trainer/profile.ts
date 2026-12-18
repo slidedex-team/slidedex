@@ -11,10 +11,15 @@ import { hasAllHoennMons, hasAllKantoMons, hasAllMons, renderTrainerCard, traine
 import { attachment, COLORS, errorNotice, gallery, separator, text, v2, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
 import { kantoCount, nationalCount, pokedexFlags } from "../../modules/pokedex/dex.js";
 import { achievement } from "../../modules/missions/rules.js";
+import { profileOf } from "../../modules/campaign/script.js";
 
 type Side = "front" | "back";
 
-async function profileCard(container: Container, trainer: TrainerRow, name: string, guildId: string | null, side: Side, viewerId: string): Promise<V2Payload> {
+/**
+ * O cartão de treinador. link: o cartão visto pela Union Room (Script_ShowLinkTrainerCard, ShowTrainerCardInLink), com
+ * a frase do perfil do Easy Chat no lugar das insígnias (front_link.bin).
+ */
+export async function profileCard(container: Container, trainer: TrainerRow, name: string, guildId: string | null, side: Side, viewerId: string, link = false): Promise<V2Payload> {
   const own = viewerId === trainer.userId;
   const gender = trainerGender(trainer.gender);
   const settings = guildId ? await container.guildSettings.get(guildId) : undefined;
@@ -54,6 +59,7 @@ async function profileCard(container: Container, trainer: TrainerRow, name: stri
       badges: (await container.campaigns?.badges(trainer.userId)) ?? Array<boolean>(8).fill(false),
       // o visual escolhido no site (só a foto do FRLG tem as cores mapeadas)
       ...(campaign?.look && versionGroup === "firered-leafgreen" ? { trainerPic: "assets/trainer-card/firered-leafgreen/trainer-" + gender + ".png@" + campaign.look } : {}),
+      ...(link && campaign ? { link: { profile: profileOf(campaign) } } : {}),
       back: {
         ...(debutSeconds !== undefined ? { hallOfFameDebut: { hours: Math.floor(debutSeconds / 3600), minutes: Math.floor(debutSeconds / 60) % 60, seconds: debutSeconds % 60 } } : {}),
         // GAME_STAT_LINK_BATTLE_WINS e _LOSSES: as batalhas no Colosseum contra outros jogadores
@@ -88,7 +94,7 @@ async function profileCard(container: Container, trainer: TrainerRow, name: stri
   const started = new Intl.DateTimeFormat("pt-BR", { dateStyle: "long" }).format(trainer.createdAt);
   card.addSeparatorComponents(separator()).addTextDisplayComponents(text("-# " + clock + " · começou a jornada em " + started + "."));
   const flip = new ButtonBuilder()
-    .setCustomId(customId("tcard", trainer.userId, side === "front" ? "back" : "front"))
+    .setCustomId(customId("tcard", trainer.userId, side === "front" ? "back" : "front", ...(link ? ["link"] : [])))
     .setLabel(side === "front" ? "Ver o verso" : "Ver a frente")
     .setEmoji("🔄")
     .setStyle(ButtonStyle.Secondary);
@@ -101,7 +107,7 @@ async function profileCard(container: Container, trainer: TrainerRow, name: stri
 
 export const trainerCardButton = defineButton({
   prefix: "tcard",
-  async execute(interaction, [userId, side], container) {
+  async execute(interaction, [userId, side, link], container) {
     if (!interaction.isButton() || !userId) return;
     const trainer = await container.trainers.find(userId);
     if (!trainer) {
@@ -110,7 +116,7 @@ export const trainerCardButton = defineButton({
     }
     const user = await interaction.client.users.fetch(userId).catch(() => undefined);
     const name = user?.username ?? "?";
-    const payload = await profileCard(container, trainer, name, interaction.guildId, side === "back" ? "back" : "front", interaction.user.id);
+    const payload = await profileCard(container, trainer, name, interaction.guildId, side === "back" ? "back" : "front", interaction.user.id, link === "link");
     await interaction.update({ ...payload, attachments: [] });
   },
 });

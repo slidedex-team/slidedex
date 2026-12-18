@@ -1,0 +1,1462 @@
+{
+  "Help_Text_Ability": {
+    "en": "ABILITY",
+    "pt": "HABILIDADE"
+  },
+  "Help_Text_AboutThisGame": {
+    "en": "About this game",
+    "pt": "Sobre este jogo"
+  },
+  "Help_Text_Accuracy": {
+    "en": "ACCURACY",
+    "pt": "PRECISÃO"
+  },
+  "Help_Text_AnswerCanIBuyPokeBalls": {
+    "en": "You may buy POKé BALLS at any\\nPOKéMON MART in any town.\\lYou will not find POKéMON MARTS on\\lroads, in forests, or in caves.\\lStock up on POKé BALLS while you are\\lvisiting a town with a POKéMON MART.",
+    "pt": "Dá para comprar Poké Balls em qualquer Poké Mart das cidades. Não há Poké Mart nas rotas, florestas ou cavernas, então estoque Poké Balls numa cidade que tenha um."
+  },
+  "Help_Text_AnswerCantCatchMons": {
+    "en": "If a wild POKéMON escapes from a POKé\\nBALL, it's obviously still feisty.\\lTry reducing its HP some more, and\\ltry to weaken it with paralysis or sleep\\lbefore trying to catch it.\\lIf the POKé BALL rocks for a while,\\lthe quarry is close to being caught!",
+    "pt": "Se o Pokémon selvagem escapa da Poké Ball, ainda está cheio de energia. Tire mais PS dele e enfraqueça-o com paralisia ou sono antes de jogar a bola. Se a bola balança um tempo, está quase!"
+  },
+  "Help_Text_AnswerCantFindPersonIWant": {
+    "en": "This isn't something you should worry\\nabout too much.\\lTalk to other people, check signs,\\lcheck things, and so on.\\lSometimes, you may need to just move\\lto a new town or place.",
+    "pt": "Não se preocupe muito com isso. Converse com outras pessoas, leia placas, examine as coisas. Às vezes, basta ir para outra cidade ou lugar."
+  },
+  "Help_Text_AnswerCantGetOutOfRoom": {
+    "en": "On the stairs or the exits of a\\nbuilding is a red mat. Move your\\lcharacter to stand on top of the\\lred mat. Press the {PLUS} Control Pad \\ltoward the stairs or the exit to\\ladvance.",
+    "pt": "Nas escadas e saídas dos prédios há um tapete vermelho. Fique em cima dele e aperte o Direcional {PLUS} na direção da escada ou da saída para seguir."
+  },
+  "Help_Text_AnswerFoeMonsTooStrong": {
+    "en": "If your foes are too strong, try\\nleveling up your POKéMON some more.\\lGo back the way you came and battle\\lwild POKéMON to level up your party.\\lYou may also battle TRAINERS whom you\\lhave not battled before.",
+    "pt": "Se os oponentes são fortes demais, suba mais o nível dos seus Pokémon. Volte pelo caminho e lute com Pokémon selvagens para fortalecer a equipe, ou enfrente Treinadores que ainda não enfrentou."
+  },
+  "Help_Text_AnswerHowAreCavesDifferent": {
+    "en": "Caves are dark and dangerous. Wild\\nPOKéMON can appear anywhere in them.\\lIf there is an emergency, rush to a\\lPOKéMON CENTER or use items.\\lNew towns await discovery beyond some\\lcaves, so don't give up.",
+    "pt": "Cavernas são escuras e perigosas: Pokémon selvagens aparecem em qualquer canto. Numa emergência, corra a um Centro Pokémon ou use itens. Novas cidades esperam além de algumas cavernas!"
+  },
+  "Help_Text_AnswerHowAreRoadsForestsDifferent": {
+    "en": "Forests are basically the same as\\nroads but they can be like mazes.\\lAll forests have a way out, so don't\\lgive up if you get lost.",
+    "pt": "As florestas são quase iguais às rotas, mas podem ser como labirintos. Toda floresta tem uma saída, então não desista se se perder."
+  },
+  "Help_Text_AnswerHowDoIPrepareForBattle": {
+    "en": "First, fully heal the POKéMON in your\\nparty (the POKéMON with you) at any\\lPOKéMON CENTER.\\lYou should also buy healing items for\\lemergencies at a POKéMON MART.",
+    "pt": "Primeiro, cure por completo os Pokémon da sua equipe (os que estão com você) num Centro Pokémon. Compre também itens de cura num Poké Mart para emergências."
+  },
+  "Help_Text_AnswerHowDoIProgress": {
+    "en": "The object of the game is to train\\nyour POKéMON and move forward.\\lYou must collect info and solve\\lproblems. For example, what do you\\lneed to get around an obstacle?\\lWhat would get that impeding\\lperson out of the way?",
+    "pt": "O objetivo é treinar os seus Pokémon e seguir em frente. Junte informações e resolva problemas. Por exemplo: do que você precisa para passar por um obstáculo? O que tiraria aquela pessoa do caminho?"
+  },
+  "Help_Text_AnswerHowDoIWinAgainstTrainer": {
+    "en": "To beat a TRAINER in battle, use\\nPOKéMON that have type advantages\\lover the foe's POKéMON. You may also\\luse highly trained POKéMON with\\loverwhelming power. Outnumbering the\\lfoe's POKéMON is another obvious\\ltactic.",
+    "pt": "Para vencer um Treinador, use Pokémon com vantagem de tipo contra os dele, ou Pokémon bem treinados e muito fortes. Ter mais Pokémon que ele também é uma tática óbvia."
+  },
+  "Help_Text_AnswerICantGoOn": {
+    "en": "Try talking to people by going up to\\nthem and pressing the A Button.\\lAlso, try checking things like odd trees\\land strange rocks with the A Button.\\lPress the {PLUS} Control Pad and try going\\lto places that look impassable, too.",
+    "pt": "Converse com as pessoas indo até elas e apertando o botão A. Examine também árvores esquisitas e pedras estranhas com o botão A. Tente ir com o Direcional {PLUS} a lugares que parecem bloqueados."
+  },
+  "Help_Text_AnswerMyMonsAreHurt": {
+    "en": "A POKéMON CENTER is like an inn for\\nPOKéMON. It will fully heal POKéMON of\\lany status problems and fully restore\\ltheir HP using a special machine.\\lThis service is free, so get in the\\lhabit of healing your POKéMON often.",
+    "pt": "O Centro Pokémon é como uma pousada para Pokémon: uma máquina especial cura todos os problemas de status e recupera todos os PS. É de graça, então cure seus Pokémon sempre."
+  },
+  "Help_Text_AnswerNothingIWantToKnow": {
+    "en": "Trust your own knowledge and power.\\nBelieve in yourself and find your way!",
+    "pt": "Confie no seu conhecimento e na sua força. Acredite em você e encontre o seu caminho!"
+  },
+  "Help_Text_AnswerOutOfThingsToDo": {
+    "en": "Try going to places where you \\nhaven't visited yet.\\lAlso, check everything that looks\\lsuspicious by pressing the A Button.",
+    "pt": "Vá a lugares que você ainda não visitou. E examine tudo o que parecer suspeito com o botão A."
+  },
+  "Help_Text_AnswerPlayingForFirstTime": {
+    "en": "You become the main character,\\nexploring the world of POKéMON.\\lBy talking to people and solving\\lmysteries, new paths will open to you.\\lStrive for the goal together with your\\lwonderful POKéMON.",
+    "pt": "Você é o personagem principal e vai explorar o mundo dos Pokémon. Conversando com as pessoas e desvendando mistérios, novos caminhos vão se abrir. Busque o seu objetivo junto com os seus Pokémon incríveis."
+  },
+  "Help_Text_AnswerRanOutOfPotions": {
+    "en": "There are shops, known as POKéMON\\nMARTS, that sell items.\\lYou will not find POKéMON MARTS on\\lroads, in forests, or in caves.\\lStock up on needed items while you are\\lvisiting a town with a POKéMON MART.",
+    "pt": "Os itens são vendidos nos Poké Marts. Não há Poké Mart nas rotas, florestas ou cavernas, então estoque o que precisar quando passar por uma cidade que tenha um."
+  },
+  "Help_Text_AnswerSomeoneBlockingMyWay": {
+    "en": "There could be something in the town\\nor inside a building that is the cause.\\lTry talking to the people in the area\\lagain. If there is a problem that they\\lneed solved, you may have to help.\\lAfterwards, try talking to the person\\lblocking your way again.",
+    "pt": "Algo na cidade ou dentro de um prédio pode ser a causa. Converse de novo com as pessoas da área. Se elas tiverem um problema, talvez você precise ajudar. Depois, fale de novo com quem bloqueia o caminho."
+  },
+  "Help_Text_AnswerTalkedToEveryoneNowWhat": {
+    "en": "Try moving on to a new road, town, or\\nplace.",
+    "pt": "Experimente seguir para uma nova rota, cidade ou lugar."
+  },
+  "Help_Text_AnswerWantToAddMoreMoves": {
+    "en": "The most a POKéMON can learn is four\\nmoves. They are learned as the\\lPOKéMON levels up. It can also be\\ltaught a move using a TM (Technical\\lMachine) or HM (Hidden Machine).\\lThere are also people who teach moves.",
+    "pt": "Um Pokémon sabe no máximo quatro golpes. Ele aprende ao subir de nível, ou com uma TM (Máquina Técnica) ou HM (Máquina Oculta). Algumas pessoas também ensinam golpes."
+  },
+  "Help_Text_AnswerWantToEndGame": {
+    "en": "You can safely end your game by\\nselecting “SAVE” on the MENU.\\lOnce you have saved, the game can be\\lsafely turned off. When the game is\\lturned back on, you can resume from\\lwhere you last saved.",
+    "pt": "Para parar com segurança, escolha “SALVAR” no menu. Depois de salvar, pode desligar o jogo. Ao ligar de novo, você continua de onde salvou."
+  },
+  "Help_Text_AnswerWantToEndSafari": {
+    "en": "If you would like to cut your SAFARI\\nGAME short, open the MENU and select\\l“RETIRE” at the top of the list.",
+    "pt": "Para encerrar o Safari Game antes, abra o menu e escolha “DESISTIR”, no alto da lista."
+  },
+  "Help_Text_AnswerWantToMakeMonStronger": {
+    "en": "The key to making your POKéMON\\nstrong is to battle and win often.\\lThe EXP. (Experience) Points earned\\lby winning battles accumulate to\\llevel up POKéMON that participated in\\lthem. Battle wild POKéMON often to\\llevel up your party.",
+    "pt": "O segredo é batalhar e vencer bastante. A EXP das vitórias se acumula e faz subir de nível os Pokémon que participaram. Lute com Pokémon selvagens para fortalecer a equipe."
+  },
+  "Help_Text_AnswerWhatAreHiddenMoves": {
+    "en": "HIDDEN moves are those that are\\nespecially important for your\\ladventure. To use such a move outside\\lof battle, open the “POKéMON” MENU\\land make the POKéMON that knows the\\lmove use it. A fainted POKéMON may use\\la HIDDEN move outside of battle.",
+    "pt": "Golpes HM são muito importantes na aventura. Para usar um fora da batalha, abra “POKéMON” no menu e escolha o Pokémon que o sabe. Até um Pokémon desmaiado pode usar golpes HM fora da batalha."
+  },
+  "Help_Text_AnswerWhatAreMoves": {
+    "en": "POKéMON may learn up to four different\\ntechniques, or moves. There is a great\\lvariety of moves including attacks and\\lthose with special effects. The kinds\\lof moves that can be learned vary\\lfor each POKéMON. Some moves\\lcan be learned from machines.",
+    "pt": "O Pokémon aprende até quatro técnicas, os golpes. Há muitos golpes, de ataque e com efeitos especiais, e cada Pokémon aprende os seus. Alguns golpes vêm de máquinas."
+  },
+  "Help_Text_AnswerWhatAreMyAdventureBasics": {
+    "en": "If POKéMON are hurt in battle,\\ntake them to a POKéMON CENTER and\\lhave them healed by the staff.\\lGet in the habit of saving your\\lgame and recording your progress.\\lStock up on healing items at\\lPOKéMON MARTS before traveling far.",
+    "pt": "Se os Pokémon se machucarem, leve-os a um Centro Pokémon para a equipe curá-los. Salve o jogo sempre para registrar o seu progresso. Compre itens de cura nos Poké Marts antes de viajar longe."
+  },
+  "Help_Text_AnswerWhatAreSafariRules": {
+    "en": "Your SAFARI GAME ends once you have\\ntraveled a certain distance or thrown\\lall your SAFARI BALLS.\\lOpen the MENU to check the remaining\\lnumber of steps and SAFARI BALLS.",
+    "pt": "O Safari Game acaba quando você anda uma certa distância ou joga todas as Safari Balls. Abra o menu para ver quantos passos e Safari Balls ainda restam."
+  },
+  "Help_Text_AnswerWhatDoIDoInCave": {
+    "en": "Unlike roads and forests, wild POKéMON\\ncan appear anywhere in caves.\\lIf your POKéMON are hurt in a cave,\\lrush to a POKéMON CENTER or use items\\lto heal them right away. It is very\\ldangerous to force your luck in caves.",
+    "pt": "Diferente das rotas e florestas, nas cavernas Pokémon selvagens aparecem em qualquer lugar. Se a equipe se machucar, corra a um Centro Pokémon ou use itens na hora. Abusar da sorte é perigoso."
+  },
+  "Help_Text_AnswerWhatDoIDoInSafari": {
+    "en": "Try to catch wild POKéMON by throwing\\nthe special SAFARI BALLS.\\lYou may keep any item you find, too.",
+    "pt": "Tente capturar Pokémon selvagens jogando as Safari Balls especiais. Os itens que encontrar também são seus."
+  },
+  "Help_Text_AnswerWhatDoesHiddenMoveDo": {
+    "en": "A HIDDEN move is taught to a POKéMON\\nusing an HM (Hidden Machine).\\lA HIDDEN move is important for helping\\lyour adventure. For example, one is\\lused to light up dark caves. Another\\lcuts down small trees. There is one\\lfor traveling on water, and so on.",
+    "pt": "O golpe HM é ensinado com uma HM (Máquina Oculta) e ajuda muito na aventura. Por exemplo, um ilumina cavernas escuras, outro corta árvores pequenas, outro deixa andar pela água, e por aí vai."
+  },
+  "Help_Text_AnswerWhatHappenedToItemIGot": {
+    "en": "Any item that you are given by another\\ncharacter goes in your BAG.\\lThe item is automatically sorted and\\lplaced in one of three pockets.\\lFor instructions on the BAG's use,\\lplease refer to the HELP System's\\l“How do I do this?” heading.",
+    "pt": "Todo item que alguém dá a você vai para a sua Mochila, guardado sozinho num dos três bolsos. Para saber usar a Mochila, veja “Como eu faço isto?” no Sistema de AJUDA."
+  },
+  "Help_Text_AnswerWhatHappensIfAllMyMonsFaint": {
+    "en": "If all the POKéMON in your party\\n(all the POKéMON with you) faint, you\\llose some MONEY, and you are\\lreturned home or to a POKéMON\\lCENTER. To reduce that chance, visit\\lPOKéMON CENTERS often. Also, get\\lin the habit of saving often.",
+    "pt": "Se todos os Pokémon da equipe desmaiarem, você perde dinheiro e volta para casa ou para um Centro Pokémon. Para evitar isso, vá sempre aos Centros Pokémon e salve o jogo com frequência."
+  },
+  "Help_Text_AnswerWhatIsAGym": {
+    "en": "POKéMON GYMS are operated by the\\nPOKéMON LEAGUE and are training\\lfacilities for TRAINERS. They are all\\lacross the land in cities and towns.\\lEach one is headed by a LEADER, who\\lis a very skilled TRAINER. Beat the\\lLEADER to collect a BADGE.",
+    "pt": "Os Ginásios Pokémon são da Liga Pokémon e servem de treino para os Treinadores. Ficam em cidades da região toda, cada um com um Líder, um Treinador muito habilidoso. Vença o Líder para ganhar uma Insígnia."
+  },
+  "Help_Text_AnswerWhatIsAMonsVitality": {
+    "en": "A POKéMON's vitality is expressed in HP.\\nIf a POKéMON is hurt in battle, HP is\\lsubtracted. If its HP drops to zero,\\lthe POKéMON faints.\\lHeal hurt or fainted POKéMON at a\\lPOKéMON CENTER or by using items.",
+    "pt": "A vitalidade de um Pokémon são os PS. Machucado na batalha, ele perde PS; se os PS chegam a 0, ele desmaia. Cure Pokémon machucados ou desmaiados num Centro Pokémon ou com itens."
+  },
+  "Help_Text_AnswerWhatIsStatusProblem": {
+    "en": "A status problem refers to an ailment\\nthat is inflicted on a POKéMON by its\\lfoe's attack. These include burns,\\lparalysis, poisoning, sleep, and\\lfreezing. These can be healed by\\lvisiting a POKéMON CENTER or using\\lthe appropriate item.",
+    "pt": "Um problema de status é um mal que o ataque do oponente causa no Pokémon: queimadura, paralisia, veneno, sono e congelamento. Cure num Centro Pokémon ou com o item certo."
+  },
+  "Help_Text_AnswerWhatIsThatPersonLike": {
+    "en": "Use the FAME CHECKER among the\\nKEY ITEMS in your BAG.\\lIt may give you a hint, so try it out.",
+    "pt": "Use o Fame Checker, nos Itens-Chave da sua Mochila. Ele pode dar uma pista, então experimente."
+  },
+  "Help_Text_AnswerWhatMovesShouldIUse": {
+    "en": "Select “FIGHT,” and the MENU of moves\\nwill appear. Consider the type\\lmatchups, and use the most effective\\lmoves. You can check the effects of\\lmoves by opening “POKéMON,”\\lpicking a POKéMON, opening “SUMMARY,”\\lthen opening “POKéMON SKILLS.”",
+    "pt": "Escolha “LUTAR” e aparecem os golpes. Pense nos tipos e use os golpes mais eficazes. Para ver o que cada golpe faz, abra “POKéMON”, escolha um Pokémon, “RESUMO” e a página de golpes."
+  },
+  "Help_Text_AnswerWhatShouldIBeDoing": {
+    "en": "When you come across another person,\\ngo up to them and press the A Button.\\lThat will get them to talk and interact\\lwith your character. You may also\\lexamine various items and objects in\\lthe same way. Talk to people and check\\lthings often to obtain information.",
+    "pt": "Quando encontrar outra pessoa, vá até ela e aperte o botão A. Assim ela fala e interage com o seu personagem. Também dá para examinar itens e objetos do mesmo jeito. Converse e examine tudo para conseguir informações."
+  },
+  "Help_Text_AnswerWhatsABattle": {
+    "en": "In a battle, POKéMON try to reduce\\none another's vitality, expressed as\\lHP. If a POKéMON's HP falls to zero,\\lit faints, and the other POKéMON\\lwins. By winning a battle, POKéMON\\learn EXP. Points, which help them\\llevel up (grow stronger).",
+    "pt": "Na batalha, os Pokémon tentam reduzir a vitalidade um do outro, os PS. Quem fica com 0 PS desmaia, e o outro vence. Vencendo, os Pokémon ganham EXP, que os faz subir de nível (ficar mais fortes)."
+  },
+  "Help_Text_AnswerWhatsAMon": {
+    "en": "POKéMON are living beings about which\\nmany mysteries still remain. You may\\lsee them in grass, the sea, and caves.\\lThey appear to obey the wishes of the\\lTRAINERS that caught them.",
+    "pt": "Pokémon são seres vivos ainda cheios de mistério. Eles vivem no mato, no mar e nas cavernas, e parecem obedecer aos Treinadores que os capturaram."
+  },
+  "Help_Text_AnswerWhatsATrainer": {
+    "en": "A TRAINER is a person who raises\\nPOKéMON through battling.\\lTRAINERS will challenge you \\lwherever they are - it could be on\\la road, in forests, caves, anywhere.\\lIf your eyes meet, you have to accept\\ltheir challenge. So be careful!",
+    "pt": "Treinador é quem cria Pokémon batalhando. Eles desafiam você onde estiverem: na rota, na floresta, na caverna, em qualquer lugar. Se os olhares se cruzarem, tem que aceitar. Cuidado!"
+  },
+  "Help_Text_AnswerWhatsPokemonCenter": {
+    "en": "A POKéMON CENTER is identified by its\\nred roof and a “P.C” sign. Every\\lPOKéMON CENTER offers such services as\\lfully healing POKéMON and free PC use,\\lmaking it essential for your travels.\\lOn the upper floor are facilities for\\llinking with friends and others.",
+    "pt": "O Centro Pokémon tem telhado vermelho e a placa “P.C”. Todos curam Pokémon por completo e têm PC de graça: são essenciais na viagem. No andar de cima dá para se conectar com amigos e outros."
+  },
+  "Help_Text_AnswerWhatsPokemonMart": {
+    "en": "A POKéMON MART is identified by its\\nblue roof and a “MART” sign.\\lItems can be bought and sold at any\\lPOKéMON MART. Some MARTS carry items\\lthat are available only in their towns.",
+    "pt": "O Poké Mart tem telhado azul e a placa “MART”. Em qualquer um dá para comprar e vender itens. Alguns vendem itens que só existem na cidade deles."
+  },
+  "Help_Text_AnswerWhenCanIUseItem": {
+    "en": "There are several kinds of items.\\nSome can be used only on the field.\\lSome are only for use during battle.\\lSome can be used anytime.\\lTry using an item - if it can't be used,\\lyou will be alerted.",
+    "pt": "Há vários tipos de itens. Alguns só funcionam fora de batalha, outros só durante a batalha e outros a qualquer hora. Tente usar o item: se não der, o jogo avisa."
+  },
+  "Help_Text_AnswerWhereDoMonsAppear": {
+    "en": "Wild POKéMON will appear in tall grass,\\non roads, and in forests. They will\\lappear anywhere in dark caves.\\lThere are no wild POKéMON or TRAINERS\\lin towns, so they are safe places.",
+    "pt": "Pokémon selvagens aparecem no mato alto das rotas e nas florestas. Nas cavernas escuras, em qualquer lugar. Não há Pokémon selvagens nem Treinadores nas cidades: lá é seguro."
+  },
+  "Help_Text_Attack": {
+    "en": "ATTACK",
+    "pt": "ATAQUE"
+  },
+  "Help_Text_Badges": {
+    "en": "BADGES",
+    "pt": "INSÍGNIAS"
+  },
+  "Help_Text_Badges2": {
+    "en": "BADGES",
+    "pt": "INSÍGNIAS"
+  },
+  "Help_Text_BattleScene": {
+    "en": "BATTLE SCENE",
+    "pt": "CENA DE BATALHA"
+  },
+  "Help_Text_BattleStyle": {
+    "en": "BATTLE STYLE",
+    "pt": "ESTILO DE BATALHA"
+  },
+  "Help_Text_ButtonMode": {
+    "en": "BUTTON MODE",
+    "pt": "MODO DOS BOTÕES"
+  },
+  "Help_Text_CanIBuyPokeBalls": {
+    "en": "Can I buy POKé BALLS?",
+    "pt": "Dá para comprar Poké Balls?"
+  },
+  "Help_Text_Cancel2": {
+    "en": "CANCEL",
+    "pt": "SAIR"
+  },
+  "Help_Text_CantCatchMons": {
+    "en": "I can't catch POKéMON!",
+    "pt": "Não consigo capturar Pokémon!"
+  },
+  "Help_Text_CantFindPersonIWant": {
+    "en": "I can't find the person I want.",
+    "pt": "Não acho a pessoa que procuro."
+  },
+  "Help_Text_CantGetOutOfRoom": {
+    "en": "I can't get out of a room!",
+    "pt": "Não consigo sair de uma sala!"
+  },
+  "Help_Text_Defense": {
+    "en": "DEFENSE",
+    "pt": "DEFESA"
+  },
+  "Help_Text_DefineAbility": {
+    "en": "All POKéMON have a special ABILITY.\\nThere are many different kinds of these\\labilities, some used in battle, some\\lelsewhere. The abilities differ from\\lspecies to species. Some species may\\lhave more than one kind of ability.",
+    "pt": "Todo Pokémon tem uma HABILIDADE especial. Há muitas, umas para a batalha e outras para fora dela, e elas mudam de espécie para espécie. Algumas espécies têm mais de uma."
+  },
+  "Help_Text_DefineAccuracy": {
+    "en": "ACCURACY indicates the probability of\\nthe move hitting the foe.\\lThe higher this number, the more likely\\lthe move will strike the target.",
+    "pt": "PRECISÃO é a chance do golpe acertar o oponente. Quanto maior o número, mais fácil acertar o alvo."
+  },
+  "Help_Text_DefineAttack": {
+    "en": "ATTACK indicates the power of an\\noffensive move. The higher this stat,\\lthe more powerful the move.\\lIt is applied for the following move\\ltypes: NORMAL, POISON, GROUND,\\lFLYING, BUG, FIGHTING, ROCK, GHOST,\\land STEEL.",
+    "pt": "ATAQUE é a força dos golpes físicos: quanto maior, mais fortes. Vale para os golpes dos tipos Normal, Venenoso, Terrestre, Voador, Inseto, Lutador, Pedra, Fantasma e Aço."
+  },
+  "Help_Text_DefineBadges": {
+    "en": "The POKéMON LEAGUE BADGES that you\\nhave won are registered and shown.\\lEarn BADGES by defeating GYM LEADERS\\lin various cities and towns.",
+    "pt": "As Insígnias da Liga Pokémon que você ganhou ficam registradas aqui. Ganhe Insígnias vencendo os Líderes de Ginásio das cidades."
+  },
+  "Help_Text_DefineBadges2": {
+    "en": "This indicates the number of POKéMON\\nLEAGUE BADGES that you have won.\\lEarn BADGES by defeating GYM LEADERS\\lin various cities and towns.",
+    "pt": "Mostra quantas Insígnias da Liga Pokémon você ganhou. Ganhe Insígnias vencendo os Líderes de Ginásio das cidades."
+  },
+  "Help_Text_DefineBattleScene": {
+    "en": "You can choose to turn the battle\\nanimation ON or OFF.",
+    "pt": "Liga ou desliga as animações da batalha."
+  },
+  "Help_Text_DefineBattleStyle": {
+    "en": "You can choose whether or not a\\nTRAINER can switch a POKéMON after\\lit has made its foe faint.\\lSet to “SHIFT” if you would like the\\lchance to switch a POKéMON after it\\lhas made its foe faint.",
+    "pt": "Escolhe se o Treinador pode trocar de Pokémon depois de derrubar o do oponente. Use “TROCAR” para ter a chance de trocar quando o seu Pokémon derrubar o do oponente."
+  },
+  "Help_Text_DefineButtonMode": {
+    "en": "Set to “HELP” to display help messages\\nby pressing the L or R Button.\\lSet to “LR” to enable the switching\\lof the POKéDEX pages and BAG POCKETS\\lusing the L and R Buttons.\\lSet to “L=A” to make the L Button\\lwork the same as the A Button.",
+    "pt": "“AJUDA”: os botões L e R abrem a ajuda. “LR”: L e R trocam as páginas da Pokédex e os bolsos da Mochila. “L=A”: o botão L faz o mesmo que o botão A."
+  },
+  "Help_Text_DefineCancel2": {
+    "en": "The settings will be changed to the\\nselections shown in red, and you will\\lreturn to the MENU.",
+    "pt": "As opções mudam para o que está marcado em vermelho e você volta ao menu."
+  },
+  "Help_Text_DefineDefense": {
+    "en": "DEFENSE indicates the resistance a\\nPOKéMON has against physical attacks.\\lThe higher this stat, the less damage\\lsustained from a foe's physical hit.",
+    "pt": "DEFESA é a resistência do Pokémon aos ataques físicos. Quanto maior, menos dano ele sofre com os golpes físicos do oponente."
+  },
+  "Help_Text_DefineEXP": {
+    "en": "EXP. Points stands for “Experience\\nPoints.” POKéMON gain EXP. Points by\\lparticipating in winning battles.\\lWhen a POKéMON accumulates sufficient\\lEXP. Points, it levels up. The EXP. Bar\\lindicates accumulated EXP. Points.\\lIt returns to zero upon leveling up.",
+    "pt": "EXP são os pontos de experiência que o Pokémon ganha ao participar de batalhas vencidas. Com EXP suficiente, ele sobe de nível. A barra de EXP mostra o acumulado e volta a zero ao subir de nível."
+  },
+  "Help_Text_DefineEvolution": {
+    "en": "Among POKéMON, there are some that\\nundergo major changes (evolution) upon\\lgrowing to certain levels. Evolution\\lcauses a POKéMON to alter form, change\\lits name, and perhaps change the moves\\lit may learn. Some POKéMON evolve\\ldue to reasons other than leveling up.",
+    "pt": "Alguns Pokémon passam por grandes mudanças (evolução) ao chegar a certos níveis. Evoluindo, o Pokémon muda de forma, de nome e talvez dos golpes que aprende. Alguns evoluem por outros motivos."
+  },
+  "Help_Text_DefineFNT": {
+    "en": "FNT stands for “fainted.”\\nA POKéMON faints if its HP is reduced\\lto zero. It becomes incapable of taking\\lpart in battle.\\lRestore a fainted POKéMON at a POKéMON\\lCENTER, or use an item.",
+    "pt": "DES quer dizer “desmaiado”. O Pokémon desmaia quando os PS chegam a 0 e não pode mais batalhar. Recupere um Pokémon desmaiado num Centro Pokémon ou com um item."
+  },
+  "Help_Text_DefineFrame": {
+    "en": "You may choose the design of the frame\\naround certain menus. Try them out and\\lsee what you like.",
+    "pt": "Escolhe o desenho da moldura de alguns menus. Experimente e veja qual você prefere."
+  },
+  "Help_Text_DefineHM": {
+    "en": "An HM (Hidden Machine) is a device used\\nto teach a HIDDEN move to a POKéMON.\\lA HIDDEN move can be taught only to\\lthose POKéMON capable of using it.\\lUnlike a TM, an HM can be used over\\land over. A HIDDEN move can be tough\\lfor a POKéMON to forget.",
+    "pt": "A HM (Máquina Oculta) ensina um golpe HM a um Pokémon capaz de usá-lo. Diferente da TM, a HM pode ser usada de novo e de novo. É difícil um Pokémon esquecer um golpe HM."
+  },
+  "Help_Text_DefineHMMove": {
+    "en": "HIDDEN moves are those that are\\nespecially important for your\\ladventure. To use such a move outside\\lof battle, open the “POKéMON” MENU\\land make the POKéMON that knows the\\lmove use it. A fainted POKéMON may use\\la HIDDEN move outside of battle.",
+    "pt": "Golpes HM são muito importantes na aventura. Para usar um fora da batalha, abra “POKéMON” no menu e escolha o Pokémon que o sabe. Até um Pokémon desmaiado pode usá-los fora da batalha."
+  },
+  "Help_Text_DefineHP": {
+    "en": "HP indicates a POKéMON's vitality.\\nIf a POKéMON's HP drops to zero, it\\lfaints and is unable to battle.\\lSo, the key in battle is to try to\\lreduce the foe's HP to zero.\\lIf your POKéMON are hurt, restore their\\lHP at a POKéMON CENTER or use items.",
+    "pt": "PS é a vitalidade do Pokémon. Se os PS chegam a 0, ele desmaia e não pode batalhar. Então, na batalha, o segredo é zerar os PS do oponente. Recupere os PS num Centro Pokémon ou com itens."
+  },
+  "Help_Text_DefineIDNo": {
+    "en": "The ID No. is a special number assigned\\nspecifically to you as a TRAINER.\\lTogether with the OT name, the ID No.\\lis used to precisely identify the\\lOriginal TRAINER.\\lThe ID No. does not change even if the\\lPOKéMON is traded.",
+    "pt": "O Nº ID é um número especial só seu, como Treinador. Junto com o nome do TO, ele identifica com certeza o Treinador Original. O Nº ID não muda nem se o Pokémon for trocado."
+  },
+  "Help_Text_DefineIDNo2": {
+    "en": "The ID No. is a special number assigned\\nspecifically to you as a TRAINER.\\lTogether with the OT name, the ID No.\\lis used to precisely identify the\\lOriginal TRAINER.\\lThe ID No. does not change even if the\\lPOKéMON is traded.",
+    "pt": "O Nº ID é um número especial só seu, como Treinador. Junto com o nome do TO, ele identifica com certeza o Treinador Original. O Nº ID não muda nem se o Pokémon for trocado."
+  },
+  "Help_Text_DefineItem": {
+    "en": "All POKéMON can be made to hold one\\nitem each. Some items will be used by\\lthe POKéMON automatically in certain\\lsituations. To make a POKéMON hold an\\litem, select the item from the BAG and\\l“GIVE” it to the POKéMON.",
+    "pt": "Todo Pokémon pode segurar um item. Alguns itens são usados por ele sozinho em certas situações. Para dar um item, escolha-o na Mochila e use “DAR” no Pokémon."
+  },
+  "Help_Text_DefineItems": {
+    "en": "Ordinary items bought at any POKéMON\\nMART are placed in the ITEMS POCKET.\\lItems may be used, given to a POKéMON\\lto hold, or tossed out as garbage.",
+    "pt": "Os itens comuns comprados nos Poké Marts vão para o bolso de Itens. Eles podem ser usados, dados a um Pokémon para segurar ou jogados fora."
+  },
+  "Help_Text_DefineKeyItems": {
+    "en": "Important items that you find or \\nreceive from people are placed in the\\lKEY ITEMS POCKET.\\lKey items may be used, or registered\\lfor use instantly with SELECT. Once\\lregistered, the item can be used\\lwithout opening the MENU and BAG.",
+    "pt": "Os itens importantes que você acha ou ganha das pessoas vão para o bolso de Itens-Chave. Dá para usar ou registrar no SELECT: registrado, o item é usado sem abrir o menu e a Mochila."
+  },
+  "Help_Text_DefineLevel": {
+    "en": "Lv. (Level) indicates the growth and\\nstrength of a POKéMON.\\lIn general, when a POKéMON levels up,\\lits stats such as HP, ATTACK, and\\lDEFENSE rise, making it stronger.\\lPOKéMON may learn a new move upon\\lleveling up.",
+    "pt": "Nv. (nível) mostra o crescimento e a força do Pokémon. Em geral, ao subir de nível, atributos como PS, ATAQUE e DEFESA aumentam e ele fica mais forte. Pode aprender golpes novos também."
+  },
+  "Help_Text_DefineMoney": {
+    "en": "Whenever you win a battle against a\\nTRAINER, you are given prize money.\\lSave up your prize money so you can\\lenjoy shopping at POKéMON MARTS!",
+    "pt": "Cada vitória contra um Treinador dá dinheiro de prêmio. Junte o seu dinheiro para fazer compras nos Poké Marts!"
+  },
+  "Help_Text_DefineMoney2": {
+    "en": "Whenever you win a battle against a\\nTRAINER, you are given prize money.\\lSave up your prize money so you can\\lenjoy shopping at POKéMON MARTS!",
+    "pt": "Cada vitória contra um Treinador dá dinheiro de prêmio. Junte o seu dinheiro para fazer compras nos Poké Marts!"
+  },
+  "Help_Text_DefineMoveType": {
+    "en": "Moves are also classified by types.\\nIf a POKéMON of a certain type uses\\la move of the same type, the move's\\lpower is boosted. If the move's type\\lhas a matchup advantage against the\\ltarget, its effectiveness is also\\lboosted.",
+    "pt": "Os golpes também têm tipos. Se o Pokémon usa um golpe do mesmo tipo dele, o golpe fica mais forte. Se o tipo do golpe tem vantagem contra o alvo, ele também fica mais eficaz."
+  },
+  "Help_Text_DefineMoves": {
+    "en": "POKéMON may learn up to four different\\nmoves. There are many kinds of moves\\lincluding attacks and those with\\lspecial effects. The kinds of moves\\lthat can be learned vary for each\\lPOKéMON. Some moves can be learned\\lfrom items.",
+    "pt": "O Pokémon aprende até quatro golpes. Há muitos tipos de golpe, de ataque e com efeitos especiais, e cada Pokémon aprende os seus. Alguns golpes vêm de itens."
+  },
+  "Help_Text_DefineNature": {
+    "en": "All POKéMON have a personality,\\nor “NATURE.” The POKéMON's\\lnature appears to affect how the\\lPOKéMON will grow upon leveling up.",
+    "pt": "Todo Pokémon tem uma personalidade, a NATUREZA. Ela parece mudar como o Pokémon cresce ao subir de nível."
+  },
+  "Help_Text_DefineOT": {
+    "en": "OT stands for “Original TRAINER,”\\nthe first TRAINER to have caught the\\lselected POKéMON.\\lEven if the POKéMON is traded, the OT\\lname will remain unchanged.",
+    "pt": "TO é o Treinador Original, o primeiro Treinador que capturou o Pokémon. Mesmo se o Pokémon for trocado, o nome do TO não muda."
+  },
+  "Help_Text_DefinePP": {
+    "en": "PP stands for “Power Points.”\\nIt indicates the number of times a\\lcertain move can be used in battle.\\lLike HP, PP can be restored by visiting\\la POKéMON CENTER or using certain\\litems.",
+    "pt": "PP são os Pontos de Poder: quantas vezes um golpe ainda pode ser usado na batalha. Como os PS, os PP voltam num Centro Pokémon ou com certos itens."
+  },
+  "Help_Text_DefinePlayTime": {
+    "en": "This is the total amount of time that\\nyou have played this game.",
+    "pt": "É o tempo total que você já jogou este jogo."
+  },
+  "Help_Text_DefinePokeBalls": {
+    "en": "POKé BALLS, which are used for\\ncatching wild POKéMON, are placed in\\lthe POKé BALLS POCKET.\\lPOKé BALLS may be bought at POKéMON\\lMARTS. They may be used, given to a\\lPOKéMON to hold, or tossed out as\\lgarbage.",
+    "pt": "As Poké Balls, para capturar Pokémon selvagens, vão para o bolso de Poké Balls. São vendidas nos Poké Marts e podem ser usadas, dadas a um Pokémon para segurar ou jogadas fora."
+  },
+  "Help_Text_DefinePokedex": {
+    "en": "This indicates the number of species of\\nPOKéMON you have caught and/or\\levolved to fill the POKéDEX.\\lTry hard to catch all sorts of\\lPOKéMON!",
+    "pt": "Mostra quantas espécies de Pokémon você capturou ou evoluiu para preencher a Pokédex. Esforce-se para capturar todo tipo de Pokémon!"
+  },
+  "Help_Text_DefinePokemon": {
+    "en": "POKéMON is a name given to describe\\nwondrous creatures that inhabit all\\lcorners of this world.\\lPeople raise POKéMON to be their pets,\\luse them for battling, and so on.",
+    "pt": "Pokémon é o nome das criaturas incríveis que vivem em todos os cantos deste mundo. As pessoas criam Pokémon como bichos de estimação, para batalhar e muito mais."
+  },
+  "Help_Text_DefinePower": {
+    "en": "POWER indicates the strength of an\\nattack. The higher this number, the\\lgreater the damage that can be\\linflicted on the foe!",
+    "pt": "PODER é a força de um ataque. Quanto maior o número, mais dano ele pode causar no oponente!"
+  },
+  "Help_Text_DefineSound": {
+    "en": "You can choose between MONO and\\nSTEREO sound output.",
+    "pt": "Escolhe o som entre MONO e ESTÉREO."
+  },
+  "Help_Text_DefineSpAtk": {
+    "en": "SP. ATK (Special Attack) indicates the\\npower of a special attack move.\\lThe higher this stat, the more powerful\\lthe special attack move.\\lIt is applied for the following move\\ltypes: FIRE, WATER, ELECTRIC, GRASS,\\lICE, PSYCHIC, DRAGON, and DARK.",
+    "pt": "AT. ESP. (Ataque Especial) é a força dos golpes especiais: quanto maior, mais fortes. Vale para os golpes dos tipos Fogo, Água, Elétrico, Planta, Gelo, Psíquico, Dragão e Sombrio."
+  },
+  "Help_Text_DefineSpDef": {
+    "en": "SP. DEF (Special Defense) indicates\\nthe resistance a POKéMON has against\\lspecial attacks.\\lThe higher this stat, the less damage\\lsustained from a foe's special attack.",
+    "pt": "DEF. ESP. (Defesa Especial) é a resistência do Pokémon aos ataques especiais. Quanto maior, menos dano ele sofre com os golpes especiais do oponente."
+  },
+  "Help_Text_DefineSpeed": {
+    "en": "SPEED indicates the agility of a\\nPOKéMON. If this stat exceeds the foe's\\lin battle, the POKéMON can make a move\\lbefore its slower opponent.",
+    "pt": "VELOCIDADE é a agilidade do Pokémon. Se for maior que a do oponente, ele age antes do adversário mais lento."
+  },
+  "Help_Text_DefineStatusProblem": {
+    "en": "Status problems include:\\nSleep: Can't use moves.\\lPoison: Causes steady HP loss.\\lParalysis: May prevent moves.\\lBurn: HP loss and lowers ATTACK.\\lFreeze: Can't use moves.\\lThese can be healed with items, etc.",
+    "pt": "Problemas de status:\nSono: não usa golpes.\nVeneno: perde PS aos poucos.\nParalisia: pode não agir.\nQueimadura: perde PS e ATAQUE cai.\nCongelado: não usa golpes.\nItens e outros meios curam."
+  },
+  "Help_Text_DefineTM": {
+    "en": "A TM (Technical Machine) is a device\\nused to teach a move to a POKéMON.\\lThere are many different kinds.\\lMoves can be taught only to those\\lPOKéMON capable of using them.\\lA TM breaks after a single use.",
+    "pt": "A TM (Máquina Técnica) ensina um golpe a um Pokémon. Há muitas, e o golpe só pode ser ensinado a Pokémon capazes de usá-lo. A TM quebra depois de um uso."
+  },
+  "Help_Text_DefineTextSpeed": {
+    "en": "You can adjust how quickly the text is\\ndisplayed. Choose one: SLOW, MID,\\lor FAST.",
+    "pt": "Ajusta a velocidade em que o texto aparece: DEVAGAR, MÉDIA ou RÁPIDA."
+  },
+  "Help_Text_DefineType": {
+    "en": "POKéMON and moves are classified by\\ntype. Every type has advantageous and\\ldisadvantageous matchups against\\lother types. For example, like a rock-\\lpaper-scissors game, the WATER type is\\lstrong against the FIRE type and weak\\lagainst the GRASS type.",
+    "pt": "Pokémon e golpes têm tipos, e cada tipo tem vantagens e desvantagens contra outros. Como no pedra, papel e tesoura: o tipo Água é forte contra Fogo e fraco contra Planta."
+  },
+  "Help_Text_DescAboutThisGame": {
+    "en": "Detailed descriptions are given\\nabout this game.",
+    "pt": "Explicações detalhadas sobre\neste jogo."
+  },
+  "Help_Text_DescGameFundamentals1": {
+    "en": "Visit every city and town, travel every\\nroad, explore every cave, and face\\levery challenge as you strive to\\lbecome the greatest TRAINER of\\lPOKéMON!",
+    "pt": "Visite todas as cidades, percorra todas as rotas, explore todas as cavernas e encare todos os desafios para se tornar o maior Treinador Pokémon!"
+  },
+  "Help_Text_DescGameFundamentals2": {
+    "en": "On your adventure, you will be faced\\nwith many obstacles. Every obstacle\\lcan be overcome by doing something\\lor by solving mysteries. Some obstacles\\lare affected by something that happens\\lfar away.",
+    "pt": "Na aventura, você vai encontrar muitos obstáculos. Todos podem ser superados fazendo algo ou desvendando mistérios. Alguns dependem de algo que acontece bem longe dali."
+  },
+  "Help_Text_DescGameFundamentals3": {
+    "en": "Some of the obstacles in your way can\\nbe removed once your POKéMON learn\\lspecific moves.",
+    "pt": "Alguns obstáculos do caminho podem ser tirados quando os seus Pokémon aprendem certos golpes."
+  },
+  "Help_Text_DescHowDoIDoThis": {
+    "en": "Detailed instructions are given for\\nvarious operations.",
+    "pt": "Instruções detalhadas de como\nfazer várias coisas."
+  },
+  "Help_Text_DescTheGame": {
+    "en": "You become the main character to\\nexplore the world of POKéMON!\\lBy talking to people and solving\\lmysteries, new paths will open to you.\\lStrive for the goal together with your\\lwonderful POKéMON!",
+    "pt": "Você é o personagem principal e vai explorar o mundo dos Pokémon! Conversando com as pessoas e desvendando mistérios, novos caminhos vão se abrir. Busque o seu objetivo com os seus Pokémon incríveis!"
+  },
+  "Help_Text_DescTheHelpSystem": {
+    "en": "The help messages change depending on\\nhow much you have progressed in the\\lgame. They are designed to support you\\lwhen you need them. If there is\\lanything that you don't understand,\\lplease look up the HELP System!",
+    "pt": "As mensagens de ajuda mudam conforme o seu avanço no jogo, para apoiar você quando precisar. Se não entender alguma coisa, consulte o Sistema de AJUDA!"
+  },
+  "Help_Text_DescTypeMatchupList": {
+    "en": "The matchups of  POKéMON types\\nand moves are listed.",
+    "pt": "Como os tipos dos Pokémon e dos\ngolpes se enfrentam."
+  },
+  "Help_Text_DescWhatArePokemon": {
+    "en": "POKéMON are wondrous creatures that\\nare shrouded in mystery. You may meet\\lthem all over the world…in tall\\lgrass, caves, the sea, and more.\\lThey appear to grow obedient to the\\lTRAINERS that caught them.",
+    "pt": "Pokémon são criaturas incríveis e cheias de mistério. Você pode encontrá-los no mundo todo: no mato alto, nas cavernas, no mar e mais. Eles parecem obedecer aos Treinadores que os capturaram."
+  },
+  "Help_Text_DescWhatDoesThisTermMean": {
+    "en": "Detailed descriptions are given for\\nterms that appear in the game.",
+    "pt": "Explicações detalhadas dos termos\nque aparecem no jogo."
+  },
+  "Help_Text_DescWhatShouldIDo": {
+    "en": "Select to obtain hints for getting\\nover challenging situations.",
+    "pt": "Escolha para receber dicas de como\nsair de situações difíceis."
+  },
+  "Help_Text_DescWirelessAdapter": {
+    "en": "This game communicates over a wireless\\nlink using the Wireless Adapter.\\pGo wireless anywhere, anytime, and\\nwith anybody!\\pTry playing with the Wireless Adapter\\nalways attached!",
+    "pt": "Este jogo se comunica sem fio usando o Adaptador Sem Fio.\nJogue sem fio em qualquer lugar, a qualquer hora e com qualquer pessoa!\nJogue sempre com o Adaptador Sem Fio conectado!"
+  },
+  "Help_Text_EXP": {
+    "en": "EXP. {LEFT_PAREN}EXP. Points{RIGHT_PAREN}",
+    "pt": "EXP (pontos de experiência)"
+  },
+  "Help_Text_EnteringName": {
+    "en": "Entering a name",
+    "pt": "Escrever um nome"
+  },
+  "Help_Text_Evolution": {
+    "en": "EVOLUTION",
+    "pt": "EVOLUÇÃO"
+  },
+  "Help_Text_FNT": {
+    "en": "FNT",
+    "pt": "DES"
+  },
+  "Help_Text_FoeMonsTooStrong": {
+    "en": "The foe POKéMON are too strong!",
+    "pt": "Os oponentes são fortes demais!"
+  },
+  "Help_Text_Frame": {
+    "en": "FRAME",
+    "pt": "MOLDURA"
+  },
+  "Help_Text_GameFundamentals1": {
+    "en": "Game fundamentals 1",
+    "pt": "O básico do jogo 1"
+  },
+  "Help_Text_GameFundamentals2": {
+    "en": "Game fundamentals 2",
+    "pt": "O básico do jogo 2"
+  },
+  "Help_Text_GameFundamentals3": {
+    "en": "Game fundamentals 3",
+    "pt": "O básico do jogo 3"
+  },
+  "Help_Text_Greetings": {
+    "en": "Greetings! This is the HELP System.\\nCall me up whenever and wherever you\\lneed by pressing the L or R Button.\\lThe help messages change to suit the\\lsituation, so check them often, please.",
+    "pt": "Olá! Este é o Sistema de AJUDA.\nChame quando e onde precisar apertando o botão L ou R. As mensagens mudam conforme a situação, então consulte sempre!"
+  },
+  "Help_Text_HM": {
+    "en": "HM",
+    "pt": "HM"
+  },
+  "Help_Text_HMMove": {
+    "en": "HM MOVE",
+    "pt": "GOLPE HM"
+  },
+  "Help_Text_HP": {
+    "en": "HP",
+    "pt": "PS"
+  },
+  "Help_Text_HowAreCavesDifferent": {
+    "en": "How are caves different?",
+    "pt": "Cavernas são diferentes?"
+  },
+  "Help_Text_HowAreRoadsForestsDifferent": {
+    "en": "How are roads and forests different?",
+    "pt": "Rotas e florestas são diferentes?"
+  },
+  "Help_Text_HowDoIDoThis": {
+    "en": "How do I do this?",
+    "pt": "Como eu faço isto?"
+  },
+  "Help_Text_HowDoIPrepareForBattle": {
+    "en": "How do I prepare for battle?",
+    "pt": "Como me preparo para batalhar?"
+  },
+  "Help_Text_HowDoIProgress": {
+    "en": "How do I progress?",
+    "pt": "Como eu avanço no jogo?"
+  },
+  "Help_Text_HowDoIWinAgainstTrainer": {
+    "en": "How do I win against a TRAINER?",
+    "pt": "Como venço um Treinador?"
+  },
+  "Help_Text_HowToEnterName": {
+    "en": "{CIRCLE_1} Move the cursor to the letter you\\n   want with the {PLUS} Control Pad, then\\n   press the A Button to enter it.\\n{CIRCLE_2} Press the B Button to back up.\\n{CIRCLE_3} Press SELECT to switch between\\n   uppercase and lowercase letters.\\n{CIRCLE_4} Press the A Button on “OK.”",
+    "pt": "{CIRCLE_1} Leve o cursor até a letra com o Direcional {PLUS} e aperte o botão A.\n{CIRCLE_2} O botão B apaga.\n{CIRCLE_3} SELECT troca entre maiúsculas e minúsculas.\n{CIRCLE_4} Aperte o botão A em “OK”."
+  },
+  "Help_Text_HowToMoveItems": {
+    "en": "{CIRCLE_1} Faintly shown POKéMON can be made\\n   to hold an item by selecting it and\\n   pressing the A Button.\\n{CIRCLE_2} Clearly shown POKéMON can be made\\n   to give the item they are holding to\\n   another POKéMON, or return the item\\n   to the BAG with the A Button.",
+    "pt": "{CIRCLE_1} Um Pokémon apagado pode receber um item: escolha-o e aperte o botão A.\n{CIRCLE_2} Um Pokémon nítido pode passar o item que segura a outro Pokémon ou devolvê-lo à Mochila com o botão A."
+  },
+  "Help_Text_HowToOpenMenu": {
+    "en": "{CIRCLE_1} Press START.\\n{CIRCLE_2} The MENU will open on the right.\\n{CIRCLE_3} Depending on the situation, the MENU\\n   may feature different headings.\\nThe MENU will not open in certain\\nsituations such as when talking, doing\\nsomething, battling, etc.",
+    "pt": "{CIRCLE_1} Aperte START.\n{CIRCLE_2} O menu abre à direita.\n{CIRCLE_3} As opções do menu mudam conforme a situação.\nO menu não abre em certas horas, como conversando, fazendo algo ou batalhando."
+  },
+  "Help_Text_HowToReadPokedex": {
+    "en": "{CIRCLE_1} POKéMON that you have caught are\\n   identified by a POKé BALL mark on\\n   the POKéDEX list.\\n{CIRCLE_2} A caught POKéMON will provide a\\n   large amount of data.\\n{CIRCLE_3} Select “AREA” to display the TOWN\\n   MAP with the POKéMON's habitat(s).${CIRCLE_3} Select “NEXT DATA” to display the\\n   TOWN MAP with its habitat(s).",
+    "pt": "{CIRCLE_1} Os Pokémon que você capturou têm a marca de uma Poké Ball na lista da Pokédex.\n{CIRCLE_2} Um Pokémon capturado mostra muito mais dados."
+  },
+  "Help_Text_HowToRegisterKeyItem": {
+    "en": "You may “REGISTER” a key item for\\ninstant use by pressing SELECT!\\n{CIRCLE_1} Open the “KEY ITEMS” POCKET.\\n{CIRCLE_2} Select the key item, then select\\n   “REGISTER.”",
+    "pt": "Dá para “REGISTRAR” um item-chave e usar na hora com o SELECT!\n{CIRCLE_1} Abra o bolso de “ITENS-CHAVE”.\n{CIRCLE_2} Escolha o item-chave e depois “REGISTRAR”."
+  },
+  "Help_Text_HowToRideBicycle": {
+    "en": "{CIRCLE_1} Open the MENU. Open the\\n   “KEY ITEMS” POCKET in the “BAG”\\n   and select the “BICYCLE.”\\n{CIRCLE_2} The BICYCLE can be ridden by\\n   selecting “USE.” You may also\\n   “REGISTER” it for instant use by\\n   pressing SELECT.",
+    "pt": "{CIRCLE_1} Abra o menu. No bolso de “ITENS-CHAVE” da Mochila, escolha a Bicycle.\n{CIRCLE_2} Escolha “USAR” para andar nela. Ou “REGISTRE” para usar na hora com o SELECT."
+  },
+  "Help_Text_HowToUseAnItem": {
+    "en": "{CIRCLE_1} Select the “ITEMS” POCKET.\\n{CIRCLE_2} Press up or down on the {PLUS} Control\\n   Pad to select an item.\\n{CIRCLE_3} Select “USE” to use the selected\\n   item.\\nSome items may not be used depending\\non the place and/or situation.",
+    "pt": "{CIRCLE_1} Abra o bolso de “ITENS”.\n{CIRCLE_2} Escolha um item com o Direcional {PLUS} para cima e para baixo.\n{CIRCLE_3} Escolha “USAR” para usar o item.\nAlguns itens não podem ser usados em certos lugares e situações."
+  },
+  "Help_Text_HowToUseBag": {
+    "en": "{CIRCLE_1} Select “BAG” on the MENU.\\n{CIRCLE_2} Press left or right on the {PLUS} Control\\n   Pad to check the data headings:\\n   “ITEMS”\\n   “KEY ITEMS”\\n   “POKé BALLS”\\n   Press up or down to select an item.",
+    "pt": "{CIRCLE_1} Escolha “MOCHILA” no menu.\n{CIRCLE_2} Aperte para os lados no Direcional {PLUS} para ver os bolsos:\n   “ITENS” “ITENS-CHAVE” “POKé BALLS”\n   Para cima e para baixo escolhe o item."
+  },
+  "Help_Text_HowToUseBag2": {
+    "en": "{CIRCLE_1} Select “BAG.”\\n{CIRCLE_2} Press left or right on the {PLUS} Control\\n   Pad to check the data headings:\\n   “ITEMS”\\n   “KEY ITEMS”\\n   “POKé BALLS”\\n   Press up or down to select an item.",
+    "pt": "{CIRCLE_1} Escolha “MOCHILA”.\n{CIRCLE_2} Aperte para os lados no Direcional {PLUS} para ver os bolsos:\n   “ITENS” “ITENS-CHAVE” “POKé BALLS”\n   Para cima e para baixo escolhe o item."
+  },
+  "Help_Text_HowToUseBait": {
+    "en": "{CIRCLE_1} Select to throw the special food\\n   used only in the SAFARI ZONE.\\nIt is POKéMON food rolled up into\\na ball for easy eating. When BAIT is\\nthrown, the wild POKéMON may get\\nattracted by it, and may not flee!",
+    "pt": "{CIRCLE_1} Joga a comida especial que só existe na Safari Zone.\nÉ comida de Pokémon enrolada numa bolinha. Com a isca, o Pokémon selvagem pode se distrair e não fugir!"
+  },
+  "Help_Text_HowToUseBall": {
+    "en": "{CIRCLE_1} Select to throw the special POKé\\n   BALL used only in the SAFARI ZONE.\\nWhen wild POKéMON appear, throw lots\\nof SAFARI BALLS to catch them!",
+    "pt": "{CIRCLE_1} Joga a Poké Ball especial que só existe na Safari Zone.\nQuando aparecer um Pokémon selvagem, jogue bastante Safari Ball para capturá-lo!"
+  },
+  "Help_Text_HowToUseBillsPC": {
+    "en": "{CIRCLE_1} Select “{STR_VAR_1}'S PC” on the PC.\\n{CIRCLE_2} Select from one of the top three\\n   MENU items to access the POKéMON\\n   Storage System.\\nIf you catch a POKéMON when you have\\nsix in your party, the POKéMON is sent\\nautomatically to a BOX in the System!",
+    "pt": "{CIRCLE_1} Escolha “{STR_VAR_1}” no PC.\n{CIRCLE_2} Escolha uma das três primeiras opções para usar o Sistema de Armazenamento de Pokémon.\nSe você capturar um Pokémon já tendo seis na equipe, ele vai sozinho para uma caixa do Sistema!"
+  },
+  "Help_Text_HowToUseDeposit": {
+    "en": "{CIRCLE_1} Select a POKéMON in your party with\\n   the {PLUS} Control Pad.\\n{CIRCLE_2} Select “DEPOSIT.”\\n{CIRCLE_3} Select the BOX, then press the\\n   A Button to store the POKéMON.\\nIf you have only one POKéMON with you,\\nit may not be stored!",
+    "pt": "{CIRCLE_1} Escolha um Pokémon da equipe com o Direcional {PLUS}.\n{CIRCLE_2} Escolha “GUARDAR”.\n{CIRCLE_3} Escolha a caixa e aperte o botão A para guardar.\nSe você só tem um Pokémon, ele não pode ser guardado!"
+  },
+  "Help_Text_HowToUseDepositItem": {
+    "en": "{CIRCLE_1} Select “DEPOSIT ITEM.”\\n{CIRCLE_2} Select the item in the BAG to be\\n   deposited using the {PLUS} Control Pad.\\n{CIRCLE_3} If there is more than one \\n   item to be deposited, enter the\\n   quantity with the {PLUS} Control Pad,\\n   then press the A Button.",
+    "pt": "{CIRCLE_1} Escolha “GUARDAR ITEM”.\n{CIRCLE_2} Escolha o item da Mochila com o Direcional {PLUS}.\n{CIRCLE_3} Se for guardar mais de um, escolha a quantidade com o Direcional {PLUS} e aperte o botão A."
+  },
+  "Help_Text_HowToUseDepositItem2": {
+    "en": "{CIRCLE_1} Select “DEPOSIT ITEM.”\\n{CIRCLE_2} Select the item in the BAG to be\\n   deposited using the {PLUS} Control Pad.\\n{CIRCLE_3} If there is nothing in the BAG, this\\n   command can't be used!",
+    "pt": "{CIRCLE_1} Escolha “GUARDAR ITEM”.\n{CIRCLE_2} Escolha o item da Mochila com o Direcional {PLUS}.\n{CIRCLE_3} Com a Mochila vazia, esta opção não pode ser usada!"
+  },
+  "Help_Text_HowToUseFight": {
+    "en": "{CIRCLE_1} Select “FIGHT.”\\n{CIRCLE_2} Select one of the moves shown,\\nand that move will be used!",
+    "pt": "{CIRCLE_1} Escolha “LUTAR”.\n{CIRCLE_2} Escolha um dos golpes e ele é usado!"
+  },
+  "Help_Text_HowToUseHM": {
+    "en": "{CIRCLE_1} Open the MENU.\\n{CIRCLE_2} Open the “KEY ITEMS” POCKET in the\\n   “BAG.”\\n{CIRCLE_3} “OPEN” the TM CASE.\\n{CIRCLE_4} Select and “USE” an HM.\\n{CIRCLE_5} Select a POKéMON that can learn it.\\nHMs are hard to remove, so be careful!",
+    "pt": "{CIRCLE_1} Abra o menu.\n{CIRCLE_2} Abra os “ITENS-CHAVE” da Mochila.\n{CIRCLE_3} “ABRA” o TM Case.\n{CIRCLE_4} Escolha uma HM e “USE”.\n{CIRCLE_5} Escolha quem pode aprender.\nGolpe HM é difícil de esquecer, cuidado!"
+  },
+  "Help_Text_HowToUseHallOfFame": {
+    "en": "{CIRCLE_1} Select “HALL OF FAME” on the PC.\\n{CIRCLE_2} The POKéMON that have entered the\\n   HALL OF FAME can be examined.",
+    "pt": "{CIRCLE_1} Escolha “HALL DA FAMA” no PC.\n{CIRCLE_2} Dá para ver os Pokémon que entraram no Hall da Fama."
+  },
+  "Help_Text_HowToUseHomePC": {
+    "en": "{CIRCLE_1} Go up to the PC at home, then press\\n   the A Button.\\n{CIRCLE_2} The PC will turn on.\\n{CIRCLE_3} Select either “ITEM STORAGE” or\\n   “MAILBOX.”",
+    "pt": "{CIRCLE_1} Vá até o PC de casa e aperte o botão A.\n{CIRCLE_2} O PC liga.\n{CIRCLE_3} Escolha “GUARDAR ITENS” ou “CAIXA DE CORREIO”."
+  },
+  "Help_Text_HowToUseItem": {
+    "en": "{CIRCLE_1} Select “ITEM.”\\n{CIRCLE_2} Select whether you want to “GIVE”\\n   an item to the POKéMON to hold,\\n   or “TAKE” an item it is holding.\\nA POKéMON can hold no more than one\\nitem!",
+    "pt": "{CIRCLE_1} Escolha “ITEM”.\n{CIRCLE_2} Escolha “DAR” para o Pokémon segurar um item, ou “PEGAR” para tirar o que ele segura.\nCada Pokémon segura um item só!"
+  },
+  "Help_Text_HowToUseItemStorage": {
+    "en": "{CIRCLE_1} Select “WITHDRAW ITEM” to withdraw\\n   an item stored on your PC.\\n{CIRCLE_2} Select “DEPOSIT ITEM” to put \\n   an item from your BAG into your PC.",
+    "pt": "{CIRCLE_1} Escolha “RETIRAR ITEM” para tirar um item guardado no PC.\n{CIRCLE_2} Escolha “GUARDAR ITEM” para pôr um item da Mochila no PC."
+  },
+  "Help_Text_HowToUseKeyItem": {
+    "en": "{CIRCLE_1} Select the “KEY ITEMS” POCKET.\\n{CIRCLE_2} Press up or down on the {PLUS} Control\\n   Pad to select a key item.\\n{CIRCLE_3} Select “USE” to use the selected\\n   key item.",
+    "pt": "{CIRCLE_1} Abra o bolso de “ITENS-CHAVE”.\n{CIRCLE_2} Escolha um item-chave com o Direcional {PLUS} para cima e para baixo.\n{CIRCLE_3} Escolha “USAR” para usar o item-chave."
+  },
+  "Help_Text_HowToUseMailbox": {
+    "en": "When MAIL is taken from a POKéMON,\\nit is moved to the MAILBOX. If it has\\nno MAIL, the MAILBOX can't be used.\\n{CIRCLE_1} Select “{PLAYER}'S PC” on the PC.\\n{CIRCLE_2} Select “MAILBOX” to read MAIL or\\n   make a POKéMON hold MAIL.",
+    "pt": "A carta tirada de um Pokémon vai para a caixa de correio. Sem cartas, ela não pode ser usada.\n{CIRCLE_1} Escolha “PC de {PLAYER}” no PC.\n{CIRCLE_2} Escolha “CAIXA DE CORREIO” para ler ou dar uma carta a um Pokémon."
+  },
+  "Help_Text_HowToUseMailbox2": {
+    "en": "When MAIL is taken from a POKéMON,\\nit is moved to the MAILBOX. If it has\\nno MAIL, the MAILBOX can't be used.\\n{CIRCLE_1} Select MAIL by name to read it or\\n   make a POKéMON hold it.",
+    "pt": "A carta tirada de um Pokémon vai para a caixa de correio. Sem cartas, ela não pode ser usada.\n{CIRCLE_1} Escolha a carta pelo nome para ler ou dar a um Pokémon."
+  },
+  "Help_Text_HowToUseMove": {
+    "en": "{CIRCLE_1} Select a POKéMON in the open BOX.\\n{CIRCLE_2} Pick up the POKéMON by selecting\\n   “MOVE” and move it anywhere with\\n   the {PLUS} Control Pad.\\n{CIRCLE_3} Move the POKéMON to the BOX name\\n   and press left or right to move it\\n   to another BOX.",
+    "pt": "{CIRCLE_1} Escolha um Pokémon da caixa aberta.\n{CIRCLE_2} Pegue o Pokémon com “MOVER” e leve-o aonde quiser com o Direcional {PLUS}.\n{CIRCLE_3} Leve-o até o nome da caixa e aperte para os lados para passá-lo a outra caixa."
+  },
+  "Help_Text_HowToUseMoveOutsideOfBattle": {
+    "en": "{CIRCLE_1} Open the MENU.\\n{CIRCLE_2} Select “POKéMON.”\\n{CIRCLE_3} Select a POKéMON that knows an\\n   HM move. The usable HM move(s)\\n   will be shown in blue. Select and\\n   use the desired move to destroy an\\n   obstacle, fly, surf, etc.",
+    "pt": "{CIRCLE_1} Abra o menu.\n{CIRCLE_2} Escolha “POKéMON”.\n{CIRCLE_3} Escolha um Pokémon que saiba um golpe HM. Os golpes que dá para usar aparecem em azul. Use o golpe para tirar um obstáculo, voar, surfar etc."
+  },
+  "Help_Text_HowToUseOption": {
+    "en": "{CIRCLE_1} Select “OPTION” on the MENU.\\n{CIRCLE_2} Press up or down on the {PLUS} Control\\n   Pad to select an optional item, then\\n   press left or right to alter the\\n   settings.\\n{CIRCLE_3} Select “CANCEL” or press the\\n   B Button after making changes.",
+    "pt": "{CIRCLE_1} Escolha “OPÇÕES” no menu.\n{CIRCLE_2} Escolha uma opção com o Direcional {PLUS} para cima e para baixo e mude com os lados.\n{CIRCLE_3} Depois de mudar, aperte o botão B para sair."
+  },
+  "Help_Text_HowToUsePC": {
+    "en": "{CIRCLE_1} Go to any POKéMON CENTER, go up\\n   to the PC, then press the A Button.",
+    "pt": "{CIRCLE_1} Vá a qualquer Centro Pokémon, chegue no PC e aperte o botão A."
+  },
+  "Help_Text_HowToUsePlayer": {
+    "en": "{CIRCLE_1} Select “{PLAYER}” on the MENU.\\n{CIRCLE_2} Your TRAINER CARD is displayed face\\n   up with basic information. Press the\\n   A Button to turn the CARD over.\\n{CIRCLE_3} A variety of data can be found on\\n   the reverse side of the CARD.",
+    "pt": "{CIRCLE_1} Escolha “{PLAYER}” no menu.\n{CIRCLE_2} O Cartão de Treinador aparece de frente, com os dados básicos. Aperte o botão A para virar o cartão.\n{CIRCLE_3} No verso há vários outros dados."
+  },
+  "Help_Text_HowToUsePlayersPC": {
+    "en": "{CIRCLE_1} Select “{PLAYER}'s PC” on the PC.\\n{CIRCLE_2} Select either “ITEM STORAGE” or\\n   “MAILBOX.”\\nYou may store things in your own PC\\nif your BAG is full. You may also\\nwithdraw items stored in your PC.",
+    "pt": "{CIRCLE_1} Escolha “PC de {PLAYER}” no PC.\n{CIRCLE_2} Escolha “GUARDAR ITENS” ou “CAIXA DE CORREIO”.\nCom a Mochila cheia, dá para guardar coisas no seu PC e retirá-las depois."
+  },
+  "Help_Text_HowToUsePokeBall": {
+    "en": "{CIRCLE_1} While battling a wild POKéMON,\\n   select the BAG's “POKé BALLS”\\n   POCKET.\\n{CIRCLE_2} Press up or down on the {PLUS} Control\\n   Pad to select a POKé BALL.\\n{CIRCLE_3} Select “USE” to throw the selected\\n   POKé BALL.",
+    "pt": "{CIRCLE_1} Batalhando contra um Pokémon selvagem, abra o bolso de “POKé BALLS” da Mochila.\n{CIRCLE_2} Escolha uma Poké Ball com o Direcional {PLUS}.\n{CIRCLE_3} Escolha “USAR” para jogar a Poké Ball."
+  },
+  "Help_Text_HowToUsePokedex": {
+    "en": "{CIRCLE_1} Select “POKéDEX” on the MENU.\\n{CIRCLE_2} Choose POKéMON using commands such\\n   as “POKéMON LIST,”\\n   “HABITATS OF POKéMON,” and\\n   “SEARCH.”\\n{CIRCLE_3} Select a POKéMON to obtain detailed\\n   information.",
+    "pt": "{CIRCLE_1} Escolha “POKéDEX” no menu.\n{CIRCLE_2} Escolha os Pokémon por opções como “LISTA DE POKéMON”, “HABITATS” e “BUSCAR”.\n{CIRCLE_3} Escolha um Pokémon para ver os dados dele."
+  },
+  "Help_Text_HowToUsePokemon": {
+    "en": "{CIRCLE_1} Select “POKéMON” on the MENU.\\n{CIRCLE_2} Choose a POKéMON in your party.\\n{CIRCLE_3} Select “SUMMARY,” “SWITCH,”\\n   or “ITEM.”",
+    "pt": "{CIRCLE_1} Escolha “POKéMON” no menu.\n{CIRCLE_2} Escolha um Pokémon da equipe.\n{CIRCLE_3} Escolha “RESUMO”, “MUDAR” ou “ITEM”."
+  },
+  "Help_Text_HowToUsePokemon2": {
+    "en": "{CIRCLE_1} Select “POKéMON.”\\n{CIRCLE_2} Select the POKéMON in your party\\n   that you want to use.\\n{CIRCLE_3} If you have two or more POKéMON\\n   with you, they may be switched by\\n   selecting “SHIFT.” Check POKéMON\\n   data by selecting “SUMMARY.”",
+    "pt": "{CIRCLE_1} Escolha “POKéMON”.\n{CIRCLE_2} Escolha o Pokémon da equipe que quer usar.\n{CIRCLE_3} Com dois ou mais Pokémon, dá para trocar com “TROCAR”. Veja os dados com “RESUMO”."
+  },
+  "Help_Text_HowToUsePotion": {
+    "en": "{CIRCLE_1} Open the MENU.\\n{CIRCLE_2} Press up or down on the {PLUS} Control\\n   Pad and select “BAG.”\\n{CIRCLE_3} Select “POTION” in the “ITEMS”\\n   POCKET.\\n{CIRCLE_4} Select “USE.”\\n{CIRCLE_5} Select the POKéMON to be healed.",
+    "pt": "{CIRCLE_1} Abra o menu.\n{CIRCLE_2} Escolha “MOCHILA”.\n{CIRCLE_3} Escolha a Potion no bolso de “ITENS”.\n{CIRCLE_4} Escolha “USAR”.\n{CIRCLE_5} Escolha o Pokémon que vai ser curado."
+  },
+  "Help_Text_HowToUseProfOaksPC": {
+    "en": "{CIRCLE_1} Select “PROF. OAK'S PC” on the PC.\\n{CIRCLE_2} PROF. OAK will evaluate your\\n   POKéDEX.\\nHis evaluations should give you hints\\nfor catching more POKéMON!",
+    "pt": "{CIRCLE_1} Escolha “PC DO PROF. OAK” no PC.\n{CIRCLE_2} O Prof. Oak avalia a sua Pokédex.\nA avaliação dele dá dicas para capturar mais Pokémon!"
+  },
+  "Help_Text_HowToUseRock": {
+    "en": "{CIRCLE_1} Select to throw a rock lying on\\n   the ground in the SAFARI ZONE.\\nThrowing a rock at a POKéMON may \\nmake it run away, but it becomes easier\\nto catch!",
+    "pt": "{CIRCLE_1} Joga uma pedra do chão da Safari Zone.\nUma pedrada pode fazer o Pokémon fugir, mas ele fica mais fácil de capturar!"
+  },
+  "Help_Text_HowToUseRun": {
+    "en": "You may not “RUN” from a TRAINER\\nbattle!\\n{CIRCLE_1} You may “RUN” from a wild POKéMON.\\n{CIRCLE_2} Your chance of escape is improved\\n   if your POKéMON in battle is fast.",
+    "pt": "Não dá para “FUGIR” de batalha contra Treinador!\n{CIRCLE_1} Você pode “FUGIR” de um Pokémon selvagem.\n{CIRCLE_2} Fica mais fácil fugir se o seu Pokémon na batalha for rápido."
+  },
+  "Help_Text_HowToUseSave": {
+    "en": "{CIRCLE_1} Select “SAVE” on the MENU.\\n{CIRCLE_2} Select “YES” and your progress is\\n   recorded in the save file.\\nOnce the game is saved, you may turn\\noff the game. Your game can be resumed\\nfrom where you saved.",
+    "pt": "{CIRCLE_1} Escolha “SALVAR” no menu.\n{CIRCLE_2} Escolha “SIM” e o seu progresso fica gravado.\nDepois de salvar, pode desligar o jogo. Ele continua de onde você salvou."
+  },
+  "Help_Text_HowToUseShift": {
+    "en": "This command switches the POKéMON in\\nbattle with another one in your party.\\n{CIRCLE_1} Select the POKéMON to be sent out.\\n{CIRCLE_2} Select “SHIFT.”\\n{CIRCLE_3} The selected POKéMON will switch\\n   places with the POKéMON in battle!",
+    "pt": "Troca o Pokémon da batalha por outro da equipe.\n{CIRCLE_1} Escolha o Pokémon que vai entrar.\n{CIRCLE_2} Escolha “TROCAR”.\n{CIRCLE_3} Ele entra no lugar do Pokémon que estava na batalha!"
+  },
+  "Help_Text_HowToUseSummary": {
+    "en": "{CIRCLE_1} Select “SUMMARY.”\\n{CIRCLE_2} Press left or right on the {PLUS} Control\\n   Pad to check the information:\\n   “POKéMON INFO”\\n   “POKéMON SKILLS”\\n   “KNOWN MOVES”",
+    "pt": "{CIRCLE_1} Escolha “RESUMO”.\n{CIRCLE_2} Aperte para os lados no Direcional {PLUS} para ver as páginas:\n   “DADOS POKéMON”\n   “ATRIBUTOS”\n   “GOLPES”"
+  },
+  "Help_Text_HowToUseSummary2": {
+    "en": "{CIRCLE_1} Select “SUMMARY.”\\n{CIRCLE_2} Press left or right on the {PLUS} Control\\n   Pad to check the information:\\n   “POKéMON INFO”\\n   “POKéMON SKILLS”\\n   “KNOWN MOVES”",
+    "pt": "{CIRCLE_1} Escolha “RESUMO”.\n{CIRCLE_2} Aperte para os lados no Direcional {PLUS} para ver as páginas:\n   “DADOS POKéMON”\n   “ATRIBUTOS”\n   “GOLPES”"
+  },
+  "Help_Text_HowToUseSwitch": {
+    "en": "{CIRCLE_1} Choose the POKéMON you want to\\n   switch around.\\n{CIRCLE_2} Select “SWITCH.”\\n{CIRCLE_3} Select the POKéMON to switch with\\n   the first one.\\nThe POKéMON at the left of the screen\\nwill be the first one out in a battle.",
+    "pt": "{CIRCLE_1} Escolha o Pokémon que vai mudar de lugar.\n{CIRCLE_2} Escolha “MUDAR”.\n{CIRCLE_3} Escolha o Pokémon que fica no lugar dele.\nO Pokémon da esquerda da tela é o primeiro a entrar na batalha."
+  },
+  "Help_Text_HowToUseTM": {
+    "en": "{CIRCLE_1} Open the MENU.\\n{CIRCLE_2} Open the “KEY ITEMS” POCKET in the\\n   “BAG.”\\n{CIRCLE_3} “OPEN” the TM CASE.\\n{CIRCLE_4} Select and “USE” a TM.\\n{CIRCLE_5} Select a POKéMON that can learn the\\n   move in the TM.",
+    "pt": "{CIRCLE_1} Abra o menu.\n{CIRCLE_2} Abra o bolso de “ITENS-CHAVE” da Mochila.\n{CIRCLE_3} “ABRA” o TM Case.\n{CIRCLE_4} Escolha uma TM e “USE”.\n{CIRCLE_5} Escolha um Pokémon que possa aprender o golpe da TM."
+  },
+  "Help_Text_HowToUseTownMap": {
+    "en": "{CIRCLE_1} Open the MENU.\\n{CIRCLE_2} Press up or down on the {PLUS} Control\\n   Pad and select “BAG.”\\n{CIRCLE_3} Press left or right to open the\\n   “KEY ITEMS” POCKET, then press\\n   up or down to select “TOWN MAP.” \\n{CIRCLE_4} Select “USE” to open the TOWN MAP.",
+    "pt": "{CIRCLE_1} Abra o menu.\n{CIRCLE_2} Escolha “MOCHILA” com o Direcional {PLUS}.\n{CIRCLE_3} Abra o bolso de “ITENS-CHAVE” com os lados e escolha o Town Map.\n{CIRCLE_4} Escolha “USAR” para abrir o Town Map."
+  },
+  "Help_Text_HowToUseTypeMatchupList": {
+    "en": "Depending on the matchup of the\\nmove type and the target POKéMON's\\ltype, the move's effectiveness varies:\\l{CIRCLE_DOT}: Super effective!\\l{TRIANGLE}: Not very effective\\l{BIG_MULT_X}: Not effective at all\\l(No changes for other matchups.)",
+    "pt": "O efeito do golpe muda conforme o tipo dele e o tipo do Pokémon alvo:\n{CIRCLE_DOT}: É supereficaz!\n{TRIANGLE}: Não é muito eficaz\n{BIG_MULT_X}: Não tem efeito\n(Nos outros casos, nada muda.)"
+  },
+  "Help_Text_HowToUseWithdraw": {
+    "en": "{CIRCLE_1} Select a POKéMON in the open BOX\\n   with the {PLUS} Control Pad.\\n{CIRCLE_2} Select “WITHDRAW” to remove the\\n   POKéMON from the BOX and add it to\\n   your party.\\nYou may not withdraw a POKéMON if you\\nalready have six POKéMON with you!",
+    "pt": "{CIRCLE_1} Escolha um Pokémon da caixa aberta com o Direcional {PLUS}.\n{CIRCLE_2} Escolha “RETIRAR” para tirar o Pokémon da caixa e pôr na equipe.\nNão dá para retirar se você já tem seis Pokémon!"
+  },
+  "Help_Text_HowToUseWithdrawItem": {
+    "en": "{CIRCLE_1} Select “WITHDRAW ITEM.”\\n{CIRCLE_2} Select the item to be withdrawn.\\n{CIRCLE_3} The item can be withdrawn and\\n   placed in the BAG's ITEMS POCKET.\\n   It may also be directly given to a\\n   POKéMON to hold.",
+    "pt": "{CIRCLE_1} Escolha “RETIRAR ITEM”.\n{CIRCLE_2} Escolha o item que vai retirar.\n{CIRCLE_3} O item vai para o bolso de Itens da Mochila, ou pode ser dado direto a um Pokémon para segurar."
+  },
+  "Help_Text_HowToUseWithdrawItem2": {
+    "en": "{CIRCLE_1} Select “WITHDRAW ITEM.”\\n{CIRCLE_2} Select the item to be withdrawn.\\n{CIRCLE_3} The item can be withdrawn and\\n   placed in the BAG's ITEMS POCKET.\\n   It may also be directly given to a\\n   POKéMON to hold.",
+    "pt": "{CIRCLE_1} Escolha “RETIRAR ITEM”.\n{CIRCLE_2} Escolha o item que vai retirar.\n{CIRCLE_3} O item vai para o bolso de Itens da Mochila, ou pode ser dado direto a um Pokémon para segurar."
+  },
+  "Help_Text_ICantGoOn": {
+    "en": "I can't go on!",
+    "pt": "Não consigo seguir em frente!"
+  },
+  "Help_Text_IDNo": {
+    "en": "ID No.",
+    "pt": "Nº ID"
+  },
+  "Help_Text_IDNo2": {
+    "en": "ID No.",
+    "pt": "Nº ID"
+  },
+  "Help_Text_Item": {
+    "en": "ITEM",
+    "pt": "ITEM"
+  },
+  "Help_Text_Items": {
+    "en": "ITEMS",
+    "pt": "ITENS"
+  },
+  "Help_Text_KeyItems": {
+    "en": "KEY ITEMS",
+    "pt": "ITENS-CHAVE"
+  },
+  "Help_Text_Level": {
+    "en": "Lv. {LEFT_PAREN}Level{RIGHT_PAREN}",
+    "pt": "Nv. (nível)"
+  },
+  "Help_Text_Money": {
+    "en": "MONEY",
+    "pt": "DINHEIRO"
+  },
+  "Help_Text_Money2": {
+    "en": "MONEY",
+    "pt": "DINHEIRO"
+  },
+  "Help_Text_MoveType": {
+    "en": "MOVE TYPE",
+    "pt": "TIPO DO GOLPE"
+  },
+  "Help_Text_Moves": {
+    "en": "MOVES",
+    "pt": "GOLPES"
+  },
+  "Help_Text_MovingItems": {
+    "en": "  Moving items",
+    "pt": "   Mover itens"
+  },
+  "Help_Text_MyMonsAreHurt": {
+    "en": "My POKéMON are hurt!",
+    "pt": "Meus Pokémon estão machucados!"
+  },
+  "Help_Text_Nature": {
+    "en": "NATURE",
+    "pt": "NATUREZA"
+  },
+  "Help_Text_NothingIWantToKnow": {
+    "en": "There's nothing that I want to know!",
+    "pt": "Não tem nada que eu queira saber!"
+  },
+  "Help_Text_OT": {
+    "en": "OT",
+    "pt": "TO"
+  },
+  "Help_Text_OpeningMenu": {
+    "en": "Opening the MENU",
+    "pt": "Abrir o menu"
+  },
+  "Help_Text_OutOfThingsToDo": {
+    "en": "I'm out of things to do.",
+    "pt": "Não tenho mais o que fazer."
+  },
+  "Help_Text_OwnMoveBug": {
+    "en": "Own move type: BUG",
+    "pt": "Seu golpe do tipo Inseto"
+  },
+  "Help_Text_OwnMoveDark": {
+    "en": "Own move type: DARK",
+    "pt": "Seu golpe do tipo Sombrio"
+  },
+  "Help_Text_OwnMoveDragon": {
+    "en": "Own move type: DRAGON",
+    "pt": "Seu golpe do tipo Dragão"
+  },
+  "Help_Text_OwnMoveElectric": {
+    "en": "Own move type: ELECTRIC",
+    "pt": "Seu golpe do tipo Elétrico"
+  },
+  "Help_Text_OwnMoveFighting": {
+    "en": "Own move type: FIGHTING",
+    "pt": "Seu golpe do tipo Lutador"
+  },
+  "Help_Text_OwnMoveFire": {
+    "en": "Own move type: FIRE",
+    "pt": "Seu golpe do tipo Fogo"
+  },
+  "Help_Text_OwnMoveFlying": {
+    "en": "Own move type: FLYING",
+    "pt": "Seu golpe do tipo Voador"
+  },
+  "Help_Text_OwnMoveGhost": {
+    "en": "Own move type: GHOST",
+    "pt": "Seu golpe do tipo Fantasma"
+  },
+  "Help_Text_OwnMoveGrass": {
+    "en": "Own move type: GRASS",
+    "pt": "Seu golpe do tipo Planta"
+  },
+  "Help_Text_OwnMoveGround": {
+    "en": "Own move type: GROUND",
+    "pt": "Seu golpe do tipo Terrestre"
+  },
+  "Help_Text_OwnMoveIce": {
+    "en": "Own move type: ICE",
+    "pt": "Seu golpe do tipo Gelo"
+  },
+  "Help_Text_OwnMoveNormal": {
+    "en": "Own move type: NORMAL",
+    "pt": "Seu golpe do tipo Normal"
+  },
+  "Help_Text_OwnMovePoison": {
+    "en": "Own move type: POISON",
+    "pt": "Seu golpe do tipo Venenoso"
+  },
+  "Help_Text_OwnMovePsychic": {
+    "en": "Own move type: PSYCHIC",
+    "pt": "Seu golpe do tipo Psíquico"
+  },
+  "Help_Text_OwnMoveRock": {
+    "en": "Own move type: ROCK",
+    "pt": "Seu golpe do tipo Pedra"
+  },
+  "Help_Text_OwnMoveSteel": {
+    "en": "Own move type: STEEL",
+    "pt": "Seu golpe do tipo Aço"
+  },
+  "Help_Text_OwnMoveWater": {
+    "en": "Own move type: WATER",
+    "pt": "Seu golpe do tipo Água"
+  },
+  "Help_Text_OwnPokemonBug": {
+    "en": "Own POKéMON type: BUG",
+    "pt": "Seu Pokémon do tipo Inseto"
+  },
+  "Help_Text_OwnPokemonDark": {
+    "en": "Own POKéMON type: DARK",
+    "pt": "Seu Pokémon do tipo Sombrio"
+  },
+  "Help_Text_OwnPokemonDragon": {
+    "en": "Own POKéMON type: DRAGON",
+    "pt": "Seu Pokémon do tipo Dragão"
+  },
+  "Help_Text_OwnPokemonElectric": {
+    "en": "Own POKéMON type: ELECTRIC",
+    "pt": "Seu Pokémon do tipo Elétrico"
+  },
+  "Help_Text_OwnPokemonFighting": {
+    "en": "Own POKéMON type: FIGHTING",
+    "pt": "Seu Pokémon do tipo Lutador"
+  },
+  "Help_Text_OwnPokemonFire": {
+    "en": "Own POKéMON type: FIRE",
+    "pt": "Seu Pokémon do tipo Fogo"
+  },
+  "Help_Text_OwnPokemonFlying": {
+    "en": "Own POKéMON type: FLYING",
+    "pt": "Seu Pokémon do tipo Voador"
+  },
+  "Help_Text_OwnPokemonGhost": {
+    "en": "Own POKéMON type: GHOST",
+    "pt": "Seu Pokémon do tipo Fantasma"
+  },
+  "Help_Text_OwnPokemonGrass": {
+    "en": "Own POKéMON type: GRASS",
+    "pt": "Seu Pokémon do tipo Planta"
+  },
+  "Help_Text_OwnPokemonGround": {
+    "en": "Own POKéMON type: GROUND",
+    "pt": "Seu Pokémon do tipo Terrestre"
+  },
+  "Help_Text_OwnPokemonIce": {
+    "en": "Own POKéMON type: ICE",
+    "pt": "Seu Pokémon do tipo Gelo"
+  },
+  "Help_Text_OwnPokemonNormal": {
+    "en": "Own POKéMON type: NORMAL",
+    "pt": "Seu Pokémon do tipo Normal"
+  },
+  "Help_Text_OwnPokemonPoison": {
+    "en": "Own POKéMON type: POISON",
+    "pt": "Seu Pokémon do tipo Venenoso"
+  },
+  "Help_Text_OwnPokemonPsychic": {
+    "en": "Own POKéMON type: PSYCHIC",
+    "pt": "Seu Pokémon do tipo Psíquico"
+  },
+  "Help_Text_OwnPokemonRock": {
+    "en": "Own POKéMON type: ROCK",
+    "pt": "Seu Pokémon do tipo Pedra"
+  },
+  "Help_Text_OwnPokemonSteel": {
+    "en": "Own POKéMON type: STEEL",
+    "pt": "Seu Pokémon do tipo Aço"
+  },
+  "Help_Text_OwnPokemonWater": {
+    "en": "Own POKéMON type: WATER",
+    "pt": "Seu Pokémon do tipo Água"
+  },
+  "Help_Text_PP": {
+    "en": "PP",
+    "pt": "PP"
+  },
+  "Help_Text_PlayTime": {
+    "en": "PLAY TIME",
+    "pt": "TEMPO DE JOGO"
+  },
+  "Help_Text_PlayingForFirstTime": {
+    "en": "I'm playing for the first time. Help!",
+    "pt": "É a minha primeira vez. Socorro!"
+  },
+  "Help_Text_PokeBalls": {
+    "en": "POKé BALLS",
+    "pt": "POKé BALLS"
+  },
+  "Help_Text_Pokedex": {
+    "en": "POKéDEX",
+    "pt": "POKéDEX"
+  },
+  "Help_Text_Pokemon": {
+    "en": "POKéMON",
+    "pt": "POKéMON"
+  },
+  "Help_Text_Power": {
+    "en": "POWER",
+    "pt": "PODER"
+  },
+  "Help_Text_RanOutOfPotions": {
+    "en": "I ran out of POTIONS.",
+    "pt": "Acabaram as minhas Potions."
+  },
+  "Help_Text_ReadingPokedex": {
+    "en": " Reading the “POKéDEX”",
+    "pt": " Ler a “POKéDEX”"
+  },
+  "Help_Text_RegisterKeyItem": {
+    "en": "  “REGISTER” a key item",
+    "pt": "   “REGISTRAR” um item-chave"
+  },
+  "Help_Text_RidingBicycle": {
+    "en": "    Riding the BICYCLE",
+    "pt": "     Andar de Bicycle"
+  },
+  "Help_Text_SomeoneBlockingMyWay": {
+    "en": "There's someone blocking my way!",
+    "pt": "Tem alguém bloqueando o caminho!"
+  },
+  "Help_Text_Sound": {
+    "en": "SOUND",
+    "pt": "SOM"
+  },
+  "Help_Text_SpAtk": {
+    "en": "SP. ATK",
+    "pt": "AT. ESP."
+  },
+  "Help_Text_SpDef": {
+    "en": "SP. DEF",
+    "pt": "DEF. ESP."
+  },
+  "Help_Text_Speed": {
+    "en": "SPEED",
+    "pt": "VELOCIDADE"
+  },
+  "Help_Text_StatusProblem": {
+    "en": "STATUS PROBLEM",
+    "pt": "PROBLEMA DE STATUS"
+  },
+  "Help_Text_TM": {
+    "en": "TM",
+    "pt": "TM"
+  },
+  "Help_Text_TalkedToEveryoneNowWhat": {
+    "en": "I've talked to everyone. Now what?",
+    "pt": "Já falei com todo mundo. E agora?"
+  },
+  "Help_Text_TextSpeed": {
+    "en": "TEXT SPEED",
+    "pt": "VELOCIDADE DO TEXTO"
+  },
+  "Help_Text_TheGame": {
+    "en": "The game",
+    "pt": "O jogo"
+  },
+  "Help_Text_TheHelpSystem": {
+    "en": "The HELP System",
+    "pt": "O Sistema de AJUDA"
+  },
+  "Help_Text_Type": {
+    "en": "TYPE",
+    "pt": "TIPO"
+  },
+  "Help_Text_TypeMatchupList": {
+    "en": "Type Matchup List",
+    "pt": "Tabela de tipos"
+  },
+  "Help_Text_TypeMatchupOwnMoveBug": {
+    "en": "Effect on the opposing POKéMON:\\p   {CIRCLE_DOT}: GRASS, PSYCHIC, DARK\\p   {TRIANGLE}: FIRE, FIGHTING, POISON,\\n       FLYING, GHOST, STEEL",
+    "pt": "Efeito no Pokémon oponente:\n   {CIRCLE_DOT}: Planta, Psíquico, Sombrio\n   {TRIANGLE}: Fogo, Lutador, Venenoso, Voador, Fantasma, Aço"
+  },
+  "Help_Text_TypeMatchupOwnMoveDark": {
+    "en": "Effect on the opposing POKéMON:\\p   {CIRCLE_DOT}: PSYCHIC, GHOST\\p   {TRIANGLE}: FIGHTING, DARK, STEEL",
+    "pt": "Efeito no Pokémon oponente:\n   {CIRCLE_DOT}: Psíquico, Fantasma\n   {TRIANGLE}: Lutador, Sombrio, Aço"
+  },
+  "Help_Text_TypeMatchupOwnMoveDragon": {
+    "en": "Effect on the opposing POKéMON:\\p   {CIRCLE_DOT}: DRAGON\\p   {TRIANGLE}: STEEL",
+    "pt": "Efeito no Pokémon oponente:\n   {CIRCLE_DOT}: Dragão\n   {TRIANGLE}: Aço"
+  },
+  "Help_Text_TypeMatchupOwnMoveElectric": {
+    "en": "Effect on the opposing POKéMON:\\p   {CIRCLE_DOT}: WATER, FLYING\\p   {TRIANGLE}: ELECTRIC, GRASS, DRAGON\\p   {BIG_MULT_X}: GROUND",
+    "pt": "Efeito no Pokémon oponente:\n   {CIRCLE_DOT}: Água, Voador\n   {TRIANGLE}: Elétrico, Planta, Dragão\n   {BIG_MULT_X}: Terrestre"
+  },
+  "Help_Text_TypeMatchupOwnMoveFighting": {
+    "en": "Effect on the opposing POKéMON:\\p   {CIRCLE_DOT}: NORMAL, ICE, ROCK, DARK, STEEL\\p   {TRIANGLE}: POISON, FLYING, PSYCHIC, BUG\\p   {BIG_MULT_X}: GHOST",
+    "pt": "Efeito no Pokémon oponente:\n   {CIRCLE_DOT}: Normal, Gelo, Pedra, Sombrio, Aço\n   {TRIANGLE}: Venenoso, Voador, Psíquico, Inseto\n   {BIG_MULT_X}: Fantasma"
+  },
+  "Help_Text_TypeMatchupOwnMoveFire": {
+    "en": "Effect on the opposing POKéMON:\\p   {CIRCLE_DOT}: GRASS, ICE, BUG, STEEL\\p   {TRIANGLE}: FIRE, WATER, ROCK, DRAGON",
+    "pt": "Efeito no Pokémon oponente:\n   {CIRCLE_DOT}: Planta, Gelo, Inseto, Aço\n   {TRIANGLE}: Fogo, Água, Pedra, Dragão"
+  },
+  "Help_Text_TypeMatchupOwnMoveFlying": {
+    "en": "Effect on the opposing POKéMON:\\p   {CIRCLE_DOT}: GRASS, FIGHTING, BUG\\p   {TRIANGLE}: ELECTRIC, ROCK, STEEL",
+    "pt": "Efeito no Pokémon oponente:\n   {CIRCLE_DOT}: Planta, Lutador, Inseto\n   {TRIANGLE}: Elétrico, Pedra, Aço"
+  },
+  "Help_Text_TypeMatchupOwnMoveGhost": {
+    "en": "Effect on the opposing POKéMON:\\p   {CIRCLE_DOT}: PSYCHIC, GHOST\\p   {TRIANGLE}: DARK, STEEL\\p   {BIG_MULT_X}: NORMAL",
+    "pt": "Efeito no Pokémon oponente:\n   {CIRCLE_DOT}: Psíquico, Fantasma\n   {TRIANGLE}: Sombrio, Aço\n   {BIG_MULT_X}: Normal"
+  },
+  "Help_Text_TypeMatchupOwnMoveGrass": {
+    "en": "Effect on the opposing POKéMON:\\p   {CIRCLE_DOT}: WATER, GROUND, ROCK\\p   {TRIANGLE}: FIRE, GRASS, POISON, FLYING,\\n       BUG, DRAGON, STEEL",
+    "pt": "Efeito no Pokémon oponente:\n   {CIRCLE_DOT}: Água, Terrestre, Pedra\n   {TRIANGLE}: Fogo, Planta, Venenoso, Voador, Inseto, Dragão, Aço"
+  },
+  "Help_Text_TypeMatchupOwnMoveGround": {
+    "en": "Effect on the opposing POKéMON:\\p   {CIRCLE_DOT}: FIRE, ELECTRIC, POISON, ROCK,\\n       STEEL\\p   {TRIANGLE}: GRASS, BUG\\n   {BIG_MULT_X}: FLYING",
+    "pt": "Efeito no Pokémon oponente:\n   {CIRCLE_DOT}: Fogo, Elétrico, Venenoso, Pedra, Aço\n   {TRIANGLE}: Planta, Inseto\n   {BIG_MULT_X}: Voador"
+  },
+  "Help_Text_TypeMatchupOwnMoveIce": {
+    "en": "Effect on the opposing POKéMON:\\p   {CIRCLE_DOT}: GRASS, GROUND, FLYING, DRAGON\\p   {TRIANGLE}: FIRE, WATER, ICE, STEEL",
+    "pt": "Efeito no Pokémon oponente:\n   {CIRCLE_DOT}: Planta, Terrestre, Voador, Dragão\n   {TRIANGLE}: Fogo, Água, Gelo, Aço"
+  },
+  "Help_Text_TypeMatchupOwnMoveNormal": {
+    "en": "Effect on the opposing POKéMON:\\p   {TRIANGLE}: ROCK, STEEL\\p   {BIG_MULT_X}: GHOST",
+    "pt": "Efeito no Pokémon oponente:\n   {TRIANGLE}: Pedra, Aço\n   {BIG_MULT_X}: Fantasma"
+  },
+  "Help_Text_TypeMatchupOwnMovePoison": {
+    "en": "Effect on the opposing POKéMON:\\p   {CIRCLE_DOT}: GRASS\\p   {TRIANGLE}: POISON, GROUND, ROCK, GHOST\\p   {BIG_MULT_X}: STEEL",
+    "pt": "Efeito no Pokémon oponente:\n   {CIRCLE_DOT}: Planta\n   {TRIANGLE}: Venenoso, Terrestre, Pedra, Fantasma\n   {BIG_MULT_X}: Aço"
+  },
+  "Help_Text_TypeMatchupOwnMovePsychic": {
+    "en": "Effect on the opposing POKéMON:\\p   {CIRCLE_DOT}: FIGHTING, POISON\\p   {TRIANGLE}: PSYCHIC, STEEL\\p   {BIG_MULT_X}: DARK",
+    "pt": "Efeito no Pokémon oponente:\n   {CIRCLE_DOT}: Lutador, Venenoso\n   {TRIANGLE}: Psíquico, Aço\n   {BIG_MULT_X}: Sombrio"
+  },
+  "Help_Text_TypeMatchupOwnMoveRock": {
+    "en": "Effect on the opposing POKéMON:\\p   {CIRCLE_DOT}: FIRE, ICE, FLYING, BUG\\p   {TRIANGLE}: FIGHTING, GROUND, STEEL",
+    "pt": "Efeito no Pokémon oponente:\n   {CIRCLE_DOT}: Fogo, Gelo, Voador, Inseto\n   {TRIANGLE}: Lutador, Terrestre, Aço"
+  },
+  "Help_Text_TypeMatchupOwnMoveSteel": {
+    "en": "Effect on the opposing POKéMON:\\p   {CIRCLE_DOT}: ICE, ROCK\\p   {TRIANGLE}: FIRE, WATER, ELECTRIC, STEEL",
+    "pt": "Efeito no Pokémon oponente:\n   {CIRCLE_DOT}: Gelo, Pedra\n   {TRIANGLE}: Fogo, Água, Elétrico, Aço"
+  },
+  "Help_Text_TypeMatchupOwnMoveWater": {
+    "en": "Effect on the opposing POKéMON:\\p   {CIRCLE_DOT}: FIRE, GROUND, ROCK\\p   {TRIANGLE}: WATER, GRASS, DRAGON",
+    "pt": "Efeito no Pokémon oponente:\n   {CIRCLE_DOT}: Fogo, Terrestre, Pedra\n   {TRIANGLE}: Água, Planta, Dragão"
+  },
+  "Help_Text_TypeMatchupOwnPokemonBug": {
+    "en": "Effect of foe's move on own POKéMON:\\p   {CIRCLE_DOT}: FIRE, FLYING, ROCK\\p   {TRIANGLE}: GRASS, FIGHTING, GROUND",
+    "pt": "Golpe do oponente no seu Pokémon:\n   {CIRCLE_DOT}: Fogo, Voador, Pedra\n   {TRIANGLE}: Planta, Lutador, Terrestre"
+  },
+  "Help_Text_TypeMatchupOwnPokemonDark": {
+    "en": "Effect of foe's move on own POKéMON:\\p   {CIRCLE_DOT}: FIGHTING, BUG\\p   {TRIANGLE}: GHOST, DARK\\p   {BIG_MULT_X}: PSYCHIC",
+    "pt": "Golpe do oponente no seu Pokémon:\n   {CIRCLE_DOT}: Lutador, Inseto\n   {TRIANGLE}: Fantasma, Sombrio\n   {BIG_MULT_X}: Psíquico"
+  },
+  "Help_Text_TypeMatchupOwnPokemonDragon": {
+    "en": "Effect of foe's move on own POKéMON:\\p   {CIRCLE_DOT}: ICE, DRAGON\\p   {TRIANGLE}: FIRE, WATER, ELECTRIC, GRASS",
+    "pt": "Golpe do oponente no seu Pokémon:\n   {CIRCLE_DOT}: Gelo, Dragão\n   {TRIANGLE}: Fogo, Água, Elétrico, Planta"
+  },
+  "Help_Text_TypeMatchupOwnPokemonElectric": {
+    "en": "Effect of foe's move on own POKéMON:\\p   {CIRCLE_DOT}: GROUND\\p   {TRIANGLE}: ELECTRIC, FLYING, STEEL",
+    "pt": "Golpe do oponente no seu Pokémon:\n   {CIRCLE_DOT}: Terrestre\n   {TRIANGLE}: Elétrico, Voador, Aço"
+  },
+  "Help_Text_TypeMatchupOwnPokemonFighting": {
+    "en": "Effect of foe's move on own POKéMON:\\p   {CIRCLE_DOT}: FLYING, PSYCHIC\\p   {TRIANGLE}: BUG, ROCK, DARK",
+    "pt": "Golpe do oponente no seu Pokémon:\n   {CIRCLE_DOT}: Voador, Psíquico\n   {TRIANGLE}: Inseto, Pedra, Sombrio"
+  },
+  "Help_Text_TypeMatchupOwnPokemonFire": {
+    "en": "Effect of foe's move on own POKéMON:\\p   {CIRCLE_DOT}: WATER, GROUND, ROCK\\p   {TRIANGLE}: FIRE, GRASS, ICE, BUG, STEEL",
+    "pt": "Golpe do oponente no seu Pokémon:\n   {CIRCLE_DOT}: Água, Terrestre, Pedra\n   {TRIANGLE}: Fogo, Planta, Gelo, Inseto, Aço"
+  },
+  "Help_Text_TypeMatchupOwnPokemonFlying": {
+    "en": "Effect of foe's move on own POKéMON:\\p   {CIRCLE_DOT}: ELECTRIC, ICE, ROCK\\p   {TRIANGLE}: GRASS, FIGHTING, BUG\\p   {BIG_MULT_X}: GROUND",
+    "pt": "Golpe do oponente no seu Pokémon:\n   {CIRCLE_DOT}: Elétrico, Gelo, Pedra\n   {TRIANGLE}: Planta, Lutador, Inseto\n   {BIG_MULT_X}: Terrestre"
+  },
+  "Help_Text_TypeMatchupOwnPokemonGhost": {
+    "en": "Effect of foe's move on own POKéMON:\\p   {CIRCLE_DOT}: GHOST, DARK\\p   {TRIANGLE}: POISON, BUG\\p   {BIG_MULT_X}: NORMAL, FIGHTING",
+    "pt": "Golpe do oponente no seu Pokémon:\n   {CIRCLE_DOT}: Fantasma, Sombrio\n   {TRIANGLE}: Venenoso, Inseto\n   {BIG_MULT_X}: Normal, Lutador"
+  },
+  "Help_Text_TypeMatchupOwnPokemonGrass": {
+    "en": "Effect of foe's move on own POKéMON:\\p   {CIRCLE_DOT}: FIRE, ICE, POISON, FLYING, BUG\\p   {TRIANGLE}: WATER, ELECTRIC, GRASS, GROUND",
+    "pt": "Golpe do oponente no seu Pokémon:\n   {CIRCLE_DOT}: Fogo, Gelo, Venenoso, Voador, Inseto\n   {TRIANGLE}: Água, Elétrico, Planta, Terrestre"
+  },
+  "Help_Text_TypeMatchupOwnPokemonGround": {
+    "en": "Effect of foe's move on own POKéMON:\\p   {CIRCLE_DOT}: WATER, GRASS, ICE\\p   {TRIANGLE}: POISON, ROCK\\p   {BIG_MULT_X}: ELECTRIC",
+    "pt": "Golpe do oponente no seu Pokémon:\n   {CIRCLE_DOT}: Água, Planta, Gelo\n   {TRIANGLE}: Venenoso, Pedra\n   {BIG_MULT_X}: Elétrico"
+  },
+  "Help_Text_TypeMatchupOwnPokemonIce": {
+    "en": "Effect of foe's move on own POKéMON:\\p   {CIRCLE_DOT}: FIRE, FIGHTING, ROCK, STEEL\\p   {TRIANGLE}: ICE",
+    "pt": "Golpe do oponente no seu Pokémon:\n   {CIRCLE_DOT}: Fogo, Lutador, Pedra, Aço\n   {TRIANGLE}: Gelo"
+  },
+  "Help_Text_TypeMatchupOwnPokemonNormal": {
+    "en": "Effect of foe's move on own POKéMON:\\p   {CIRCLE_DOT}: FIGHTING\\p   {BIG_MULT_X}: GHOST",
+    "pt": "Golpe do oponente no seu Pokémon:\n   {CIRCLE_DOT}: Lutador\n   {BIG_MULT_X}: Fantasma"
+  },
+  "Help_Text_TypeMatchupOwnPokemonPoison": {
+    "en": "Effect of foe's move on own POKéMON:\\p   {CIRCLE_DOT}: GROUND, PSYCHIC\\p   {TRIANGLE}: GRASS, FIGHTING, POISON, BUG",
+    "pt": "Golpe do oponente no seu Pokémon:\n   {CIRCLE_DOT}: Terrestre, Psíquico\n   {TRIANGLE}: Planta, Lutador, Venenoso, Inseto"
+  },
+  "Help_Text_TypeMatchupOwnPokemonPsychic": {
+    "en": "Effect of foe's move on own POKéMON:\\p   {CIRCLE_DOT}: BUG, GHOST, DARK\\p   {TRIANGLE}: FIGHTING, PSYCHIC",
+    "pt": "Golpe do oponente no seu Pokémon:\n   {CIRCLE_DOT}: Inseto, Fantasma, Sombrio\n   {TRIANGLE}: Lutador, Psíquico"
+  },
+  "Help_Text_TypeMatchupOwnPokemonRock": {
+    "en": "Effect of foe's move on own POKéMON:\\p   {CIRCLE_DOT}: WATER, GRASS, FIGHTING,\\n       GROUND, STEEL\\p   {TRIANGLE}: NORMAL, FIRE, POISON, FLYING",
+    "pt": "Golpe do oponente no seu Pokémon:\n   {CIRCLE_DOT}: Água, Planta, Lutador, Terrestre, Aço\n   {TRIANGLE}: Normal, Fogo, Venenoso, Voador"
+  },
+  "Help_Text_TypeMatchupOwnPokemonSteel": {
+    "en": "Effect of foe's move on own POKéMON:\\p   {CIRCLE_DOT}: FIRE, FIGHTING, GROUND\\n   {TRIANGLE}: NORMAL, GRASS, ICE, FLYING,\\l       PSYCHIC, BUG, ROCK, GHOST,\\l       DRAGON, DARK, STEEL\\l   {BIG_MULT_X}: POISON",
+    "pt": "Golpe do oponente no seu Pokémon:\n   {CIRCLE_DOT}: Fogo, Lutador, Terrestre\n   {TRIANGLE}: Normal, Planta, Gelo, Voador, Psíquico, Inseto, Pedra, Fantasma, Dragão, Sombrio, Aço\n   {BIG_MULT_X}: Venenoso"
+  },
+  "Help_Text_TypeMatchupOwnPokemonWater": {
+    "en": "Effect of foe's move on own POKéMON:\\p   {CIRCLE_DOT}: ELECTRIC, GRASS\\p   {TRIANGLE}: FIRE, WATER, ICE, STEEL",
+    "pt": "Golpe do oponente no seu Pokémon:\n   {CIRCLE_DOT}: Elétrico, Planta\n   {TRIANGLE}: Fogo, Água, Gelo, Aço"
+  },
+  "Help_Text_UsingAnItem": {
+    "en": "  Using an item",
+    "pt": "   Usar um item"
+  },
+  "Help_Text_UsingBag": {
+    "en": " Using “BAG”",
+    "pt": " Usar a “MOCHILA”"
+  },
+  "Help_Text_UsingBag2": {
+    "en": " Using “BAG”",
+    "pt": " Usar a “MOCHILA”"
+  },
+  "Help_Text_UsingBait": {
+    "en": " Using “BAIT”",
+    "pt": " Usar “ISCA”"
+  },
+  "Help_Text_UsingBall": {
+    "en": " Using “BALL”",
+    "pt": " Usar “BALL”"
+  },
+  "Help_Text_UsingBillsPC": {
+    "en": " Using “{STR_VAR_1}'S PC”",
+    "pt": " Usar o “{STR_VAR_1}”"
+  },
+  "Help_Text_UsingDeposit": {
+    "en": "  Using “DEPOSIT”",
+    "pt": "   Usar “GUARDAR”"
+  },
+  "Help_Text_UsingDepositItem": {
+    "en": "  Using “DEPOSIT ITEM”",
+    "pt": "   Usar “GUARDAR ITEM”"
+  },
+  "Help_Text_UsingDepositItem2": {
+    "en": "  Using “DEPOSIT ITEM”",
+    "pt": "   Usar “GUARDAR ITEM”"
+  },
+  "Help_Text_UsingFight": {
+    "en": " Using “FIGHT”",
+    "pt": " Usar “LUTAR”"
+  },
+  "Help_Text_UsingHM": {
+    "en": "    Using an HM",
+    "pt": "     Usar uma HM"
+  },
+  "Help_Text_UsingHallOfFame": {
+    "en": " Using “HALL OF FAME”",
+    "pt": " Usar o “HALL DA FAMA”"
+  },
+  "Help_Text_UsingHomePC": {
+    "en": "Using the PC at home",
+    "pt": "Usar o PC de casa"
+  },
+  "Help_Text_UsingItem": {
+    "en": "  Using “ITEM”",
+    "pt": "   Usar “ITEM”"
+  },
+  "Help_Text_UsingItemStorage": {
+    "en": "Using the Item Storage System",
+    "pt": "Usar o armazenamento de itens"
+  },
+  "Help_Text_UsingKeyItem": {
+    "en": "  Using a key item",
+    "pt": "   Usar um item-chave"
+  },
+  "Help_Text_UsingMailbox": {
+    "en": "  Using “MAILBOX”",
+    "pt": "   Usar a “CAIXA DE CORREIO”"
+  },
+  "Help_Text_UsingMailbox2": {
+    "en": "Using the MAILBOX",
+    "pt": "Usar a caixa de correio"
+  },
+  "Help_Text_UsingMove": {
+    "en": "  Using “MOVE”",
+    "pt": "   Usar “MOVER”"
+  },
+  "Help_Text_UsingMoveOutsideOfBattle": {
+    "en": "Using a move outside of battle",
+    "pt": "Usar um golpe fora da batalha"
+  },
+  "Help_Text_UsingOption": {
+    "en": " Using “OPTION”",
+    "pt": " Usar “OPÇÕES”"
+  },
+  "Help_Text_UsingPC": {
+    "en": "Using a PC",
+    "pt": "Usar um PC"
+  },
+  "Help_Text_UsingPlayer": {
+    "en": " Using “{PLAYER}”",
+    "pt": " Usar “{PLAYER}”"
+  },
+  "Help_Text_UsingPlayersPC": {
+    "en": " Using “{PLAYER}'s PC”",
+    "pt": " Usar o “PC de {PLAYER}”"
+  },
+  "Help_Text_UsingPokeBall": {
+    "en": "  Using a POKé BALL",
+    "pt": "   Usar uma Poké Ball"
+  },
+  "Help_Text_UsingPokedex": {
+    "en": " Using “POKéDEX”",
+    "pt": " Usar a “POKéDEX”"
+  },
+  "Help_Text_UsingPokemon": {
+    "en": " Using “POKéMON”",
+    "pt": " Usar “POKéMON”"
+  },
+  "Help_Text_UsingPokemon2": {
+    "en": " Using “POKéMON”",
+    "pt": " Usar “POKéMON”"
+  },
+  "Help_Text_UsingPotion": {
+    "en": "    Using a POTION",
+    "pt": "     Usar uma Potion"
+  },
+  "Help_Text_UsingProfOaksPC": {
+    "en": " Using “PROF. OAK'S PC”",
+    "pt": " Usar o “PC DO PROF. OAK”"
+  },
+  "Help_Text_UsingRock": {
+    "en": " Using “ROCK”",
+    "pt": " Usar “PEDRA”"
+  },
+  "Help_Text_UsingRun": {
+    "en": " Using “RUN”",
+    "pt": " Usar “FUGIR”"
+  },
+  "Help_Text_UsingSave": {
+    "en": " Using “SAVE”",
+    "pt": " Usar “SALVAR”"
+  },
+  "Help_Text_UsingShift": {
+    "en": "  Using “SHIFT”",
+    "pt": "   Usar “TROCAR”"
+  },
+  "Help_Text_UsingSummary": {
+    "en": "  Using “SUMMARY”",
+    "pt": "   Usar “RESUMO”"
+  },
+  "Help_Text_UsingSummary2": {
+    "en": "  Using “SUMMARY”",
+    "pt": "   Usar “RESUMO”"
+  },
+  "Help_Text_UsingSwitch": {
+    "en": "  Using “SWITCH”",
+    "pt": "   Usar “MUDAR”"
+  },
+  "Help_Text_UsingTM": {
+    "en": "    Using a TM",
+    "pt": "     Usar uma TM"
+  },
+  "Help_Text_UsingTownMap": {
+    "en": "    Using the TOWN MAP",
+    "pt": "     Usar o Town Map"
+  },
+  "Help_Text_UsingTypeMatchupList": {
+    "en": "Using the Type Matchup List",
+    "pt": "Como usar a tabela de tipos"
+  },
+  "Help_Text_UsingWithdraw": {
+    "en": "  Using “WITHDRAW”",
+    "pt": "   Usar “RETIRAR”"
+  },
+  "Help_Text_UsingWithdrawItem": {
+    "en": "  Using “WITHDRAW ITEM”",
+    "pt": "   Usar “RETIRAR ITEM”"
+  },
+  "Help_Text_UsingWithdrawItem2": {
+    "en": "  Using “WITHDRAW ITEM”",
+    "pt": "   Usar “RETIRAR ITEM”"
+  },
+  "Help_Text_WantToAddMoreMoves": {
+    "en": "I want to add more moves.",
+    "pt": "Quero aprender mais golpes."
+  },
+  "Help_Text_WantToEndGame": {
+    "en": "I want to end the game.",
+    "pt": "Quero parar de jogar."
+  },
+  "Help_Text_WantToEndSafari": {
+    "en": "I want to end this SAFARI GAME!",
+    "pt": "Quero acabar este Safari Game!"
+  },
+  "Help_Text_WantToMakeMonStronger": {
+    "en": "I want to make my POKéMON stronger.",
+    "pt": "Quero fortalecer meus Pokémon."
+  },
+  "Help_Text_WhatAreHiddenMoves": {
+    "en": "What are HIDDEN moves?",
+    "pt": "O que são golpes HM?"
+  },
+  "Help_Text_WhatAreMoves": {
+    "en": "What are POKéMON moves?",
+    "pt": "O que são os golpes dos Pokémon?"
+  },
+  "Help_Text_WhatAreMyAdventureBasics": {
+    "en": "What are the basics of my adventure?",
+    "pt": "Qual é o básico da minha aventura?"
+  },
+  "Help_Text_WhatArePokemon": {
+    "en": "What are POKéMON?",
+    "pt": "O que são Pokémon?"
+  },
+  "Help_Text_WhatAreSafariRules": {
+    "en": "What are the SAFARI GAME rules?",
+    "pt": "Quais são as regras do Safari Game?"
+  },
+  "Help_Text_WhatDoIDoInCave": {
+    "en": "What do I do in a cave?",
+    "pt": "O que faço numa caverna?"
+  },
+  "Help_Text_WhatDoIDoInSafari": {
+    "en": "What do I do in a SAFARI GAME?",
+    "pt": "O que faço no Safari Game?"
+  },
+  "Help_Text_WhatDoesHiddenMoveDo": {
+    "en": "What does a HIDDEN move do?",
+    "pt": "Para que serve um golpe HM?"
+  },
+  "Help_Text_WhatDoesThisTermMean": {
+    "en": "What does this term mean?",
+    "pt": "O que significa este termo?"
+  },
+  "Help_Text_WhatHappenedToItemIGot": {
+    "en": "What happened to the item I got?",
+    "pt": "Cadê o item que eu ganhei?"
+  },
+  "Help_Text_WhatHappensIfAllMyMonsFaint": {
+    "en": "What happens if all my POKéMON faint?",
+    "pt": "E se toda a equipe desmaiar?"
+  },
+  "Help_Text_WhatIsAGym": {
+    "en": "What is a GYM?",
+    "pt": "O que é um Ginásio?"
+  },
+  "Help_Text_WhatIsAMonsVitality": {
+    "en": "What is a POKéMON's vitality?",
+    "pt": "O que é a vitalidade do Pokémon?"
+  },
+  "Help_Text_WhatIsStatusProblem": {
+    "en": "What is a status problem?",
+    "pt": "O que é um problema de status?"
+  },
+  "Help_Text_WhatIsThatPersonLike": {
+    "en": "What is that person like?",
+    "pt": "Como é aquela pessoa?"
+  },
+  "Help_Text_WhatMovesShouldIUse": {
+    "en": "What moves should I use?",
+    "pt": "Que golpes devo usar?"
+  },
+  "Help_Text_WhatShouldIBeDoing": {
+    "en": "What should I be doing?",
+    "pt": "O que eu devia estar fazendo?"
+  },
+  "Help_Text_WhatShouldIDo": {
+    "en": "What should I do in this situation?",
+    "pt": "O que devo fazer nesta situação?"
+  },
+  "Help_Text_WhatsABattle": {
+    "en": "What's a battle?",
+    "pt": "O que é uma batalha?"
+  },
+  "Help_Text_WhatsAMon": {
+    "en": "What's a POKéMON?",
+    "pt": "O que é um Pokémon?"
+  },
+  "Help_Text_WhatsATrainer": {
+    "en": "What's a TRAINER?",
+    "pt": "O que é um Treinador?"
+  },
+  "Help_Text_WhatsPokemonCenter": {
+    "en": "What's a POKéMON CENTER?",
+    "pt": "O que é um Centro Pokémon?"
+  },
+  "Help_Text_WhatsPokemonMart": {
+    "en": "What's a POKéMON MART?",
+    "pt": "O que é um Poké Mart?"
+  },
+  "Help_Text_WhenCanIUseItem": {
+    "en": "When can I use items?",
+    "pt": "Quando posso usar os itens?"
+  },
+  "Help_Text_WhereDoMonsAppear": {
+    "en": "Where do POKéMON appear?",
+    "pt": "Onde aparecem os Pokémon?"
+  },
+  "Help_Text_WirelessAdapter": {
+    "en": "Wireless Adapter",
+    "pt": "Adaptador Sem Fio"
+  }
+}

@@ -1,0 +1,20 @@
+# Documentação do SlideDex
+
+[← Voltar ao README](../README.md)
+
+| Documento | Assunto |
+|:--|:--|
+| [Campanha](campanha.md) | Mapa, controles do `.jogar`, golpes de campo, lugares especiais, Sevii Islands, Pokédex. |
+| [Viagem](viagem.md) | Viajar sozinho até um lugar, paradas, fila, e a viagem pelo site. |
+| [Conversa e comunidade](conversa.md) | O chat movendo o jogo, Hora do Rush, selvagem do chat, missões e conquistas. |
+| [Batalhas](batalha.md) | Motor da Gen 3, captura, RNG, estilo de batalha e registro. |
+| [Jogadores juntos](jogadores.md) | Trocas, Cable Club, Colosseum, `.desafiar`, Union Room, e-Reader e minijogos. |
+| [Telas e menus](telas.md) | Components V2, selects, mochila, loja, PC, Opções, cartão e ranking. |
+| [Site](site.md) | Mapa de Kanto, painéis e visual do FireRed. |
+| [Personagem](personagem.md) | Cabelo, chapéu, roupa e cores do seu boneco, no bot e no site. |
+| [Comandos](comandos.md) | Todos os comandos, com atalhos e o `.adm`. |
+| [Configuração e scripts](configuracao.md) | Como rodar, banco e backups, emojis, variáveis e scripts. |
+| [Arquitetura](arquitetura.md) | Diagrama e pastas do código. |
+| [Fidelidade aos jogos](fidelidade.md) | De onde vêm as regras, os dados e os gráficos. |
+| [Traduções](traducoes.md) | Textos pt-BR e as telas redesenhadas em português. |
+| [Roadmap](roadmap.md) | O que já foi feito. |

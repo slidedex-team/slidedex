@@ -448,7 +448,8 @@ export async function composeTrainerCard(input: TrainerCardInput, assets?: Train
   const target = cloneImage(await loaded.battle.image(set.background[input.gender][stars]!));
   const side = input.side === "back" ? "back" : input.link ? "frontLink" : "front";
   blit(target, await loaded.battle.image(set.card[side][stars]!), 0, 0);
-  if (input.versionGroup === "firered-leafgreen") relabel(target, ctx.fonts, input.side === "back" ? FRLG_BACK_LABELS : FRLG_FRONT_LABELS);
+  // front_link.bin não tem o "BADGES" (o lugar é da frase do perfil): só o título é traduzido
+  if (input.versionGroup === "firered-leafgreen") relabel(target, ctx.fonts, input.side === "back" ? FRLG_BACK_LABELS : side === "frontLink" ? FRLG_FRONT_LABELS.slice(0, 1) : FRLG_FRONT_LABELS);
   else if (side === "front") {
     relabel(target, ctx.fonts, EMERALD_FRONT_LABELS);
     relabelEmeraldBadges(target);

@@ -2,7 +2,7 @@ import { MessageFlags } from "discord.js";
 import { defineCommand } from "../../core/commands/types.js";
 import { defineButton } from "../../core/interactions/types.js";
 import { dexLimit, hasPokedex, NO_POKEDEX, pokedexFlags } from "../../modules/pokedex/dex.js";
-import { decodeView, DEX_PREFIX, dexSelection, pokedexCard, type DexView } from "../../modules/pokedex/present.js";
+import { decodeView, DEX_PREFIX, dexCryPayload, dexSelection, pokedexCard, type DexView } from "../../modules/pokedex/present.js";
 import { errorNotice, ephemeral } from "../../modules/ui/v2.js";
 
 export const pokedexButton = defineButton({
@@ -19,6 +19,11 @@ export const pokedexButton = defineButton({
     }
     if (!(await hasPokedex(container, userId!))) {
       await interaction.reply(ephemeral(errorNotice(NO_POKEDEX)));
+      return;
+    }
+    // o grito (START na página da espécie) vem num áudio só para quem clicou
+    if (args[0] === "cry") {
+      await interaction.reply({ ...(await dexCryPayload(container, userId!, Number(args[1]))), flags: MessageFlags.Ephemeral });
       return;
     }
     await interaction.deferUpdate();

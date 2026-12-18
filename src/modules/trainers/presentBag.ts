@@ -11,6 +11,8 @@ import { pokemonName } from "../pokemon/presentPokemon.js";
 import { isFieldUsable, machineMove } from "../items/itemFlow.js";
 import { POCKET_LABELS } from "../presentation/labels.js";
 import { berryPowderOf } from "../campaign/script.js";
+import { isMail } from "../mail/mail.js";
+import { MAIL_PREFIX, writeMailButton } from "../mail/present.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
 import { pageButtons, pagedSelect, row, selectMenu, type PickOption, type Row } from "../ui/picker.js";
 
@@ -198,16 +200,21 @@ export async function heldBagCard(container: Container, owned: OwnedPokemon, gui
   const actions: ButtonBuilder[] = [...picker.pages];
   if (selected && canHold(selected.item) && selected.name !== owned.data.heldItem) {
     const label = (heldName ? "Trocar por " : "Dar ") + (selected.item?.displayName ?? selected.name) + (heldName ? "" : " a " + name);
-    actions.push(new ButtonBuilder().setCustomId(customId(HELD_PREFIX, userId, owned.id, "give", view.current, view.row, selected.name)).setLabel(label.slice(0, 80)).setStyle(ButtonStyle.Primary).setEmoji("🤲"));
+    actions.push(
+      isMail(selected.name) && !isMail(owned.data.heldItem)
+        ? writeMailButton(userId, owned.id, selected.name, "party", "Escrever e dar " + (selected.item?.displayName ?? selected.name))
+        : new ButtonBuilder().setCustomId(customId(HELD_PREFIX, userId, owned.id, "give", view.current, view.row, selected.name)).setLabel(label.slice(0, 80)).setStyle(ButtonStyle.Primary).setEmoji("🤲"),
+    );
   }
-  if (owned.data.heldItem) actions.push(new ButtonBuilder().setCustomId(customId(HELD_PREFIX, userId, owned.id, "take", view.current, view.row)).setLabel("Tirar o item").setStyle(ButtonStyle.Danger));
+  if (isMail(owned.data.heldItem)) actions.push(new ButtonBuilder().setCustomId(customId(MAIL_PREFIX, userId, "read", owned.id)).setLabel("Carta").setStyle(ButtonStyle.Secondary).setEmoji("✉️"));
+  else if (owned.data.heldItem) actions.push(new ButtonBuilder().setCustomId(customId(HELD_PREFIX, userId, owned.id, "take", view.current, view.row)).setLabel("Tirar o item").setStyle(ButtonStyle.Danger));
   actions.push(new ButtonBuilder().setCustomId(customId(HELD_PREFIX, userId, owned.id, "party")).setLabel("Equipe").setStyle(ButtonStyle.Secondary).setEmoji("🐾"));
   card.addActionRowComponents(row(...actions.slice(0, 5)));
   return v2(card, view.image ? [view.image.file] : []);
 }
 
 /** Itens que o botão Usar da mochila resolve (os de usar num Pokémon e os que abrem a própria tela ou valem na hora). */
-const USE_FROM_BAG = new Set(["repel", "super-repel", "max-repel", "teachy-tv", "fame-checker"]);
+const USE_FROM_BAG = new Set(["repel", "super-repel", "max-repel", "teachy-tv", "fame-checker", "town-map"]);
 
 export function canUseFromBag(item: string, party: { data: { versionGroup: OwnedPokemon["data"]["versionGroup"] } }[]): boolean {
   return USE_FROM_BAG.has(item) || party.some((owned) => isFieldUsable(item, owned.data.versionGroup));
@@ -246,9 +253,11 @@ export async function bagCard(container: Container, userId: string, ownerName: s
   const taught = selected ? machineMove(container, selected.name) : undefined;
   if (selected && (canUseFromBag(selected.name, party) || (taught && party.length))) {
     const name = selected.item?.displayName ?? selected.name;
-    const label = selected.name === "teachy-tv" ? "Ligar a Teachy TV" : selected.name === "fame-checker" ? "Abrir o Fame Checker" : taught ? "Usar " + name + " (" + (container.gameData.move(taught)?.displayName ?? taught) + ")" : "Usar " + name;
+    const label = selected.name === "teachy-tv" ? "Ligar a Teachy TV" : selected.name === "fame-checker" ? "Abrir o Fame Checker" : selected.name === "town-map" ? "Abrir o Town Map" : taught ? "Usar " + name + " (" + (container.gameData.move(taught)?.displayName ?? taught) + ")" : "Usar " + name;
     actions.push(new ButtonBuilder().setCustomId(customId("baguse", userId, selected.name)).setLabel(label.slice(0, 80)).setStyle(ButtonStyle.Primary).setEmoji(componentEmoji(container.emojis.item(selected.name)) ?? "🎒"));
   }
+  // FieldUseFunc_Mail: o VER da carta mostra o papel sem mensagem
+  if (selected && isMail(selected.name)) actions.push(new ButtonBuilder().setCustomId(customId(MAIL_PREFIX, userId, "paper", selected.name)).setLabel("Ver " + (selected.item?.displayName ?? selected.name)).setStyle(ButtonStyle.Secondary).setEmoji(componentEmoji(container.emojis.item(selected.name)) ?? "✉️"));
   if (selected && canHold(selected.item) && party.length) {
     actions.push(new ButtonBuilder().setCustomId(customId("baggive", userId, selected.name)).setLabel("Dar a um Pokémon").setStyle(ButtonStyle.Secondary).setEmoji("🤲"));
   }

@@ -58,10 +58,19 @@ import { summaryMon } from "../pokemon/summary.js";
 import { renderItemPcScreen, renderPcFieldScreen, type MultichoiceWindow } from "../pc-render/menus.js";
 import { renderBagScreen } from "../bag-render/index.js";
 import { canHold } from "../items/heldItems.js";
+import { attachMail, IN_GAME_TRADE_MAIL, isMail, MAIL_TEXT, mailbox, newMail, PC_MAIL_SLOTS, whatToDoWith } from "../mail/mail.js";
+import { mailScreen } from "../mail/present.js";
+import { renderMailboxScreen, renderMailScreen } from "../mail-render/index.js";
 import { pokemonName } from "../pokemon/presentPokemon.js";
 import { monMention } from "../pokemon/monEmoji.js";
 import { kantoCount, nationalCount, pokedexFlags } from "../pokedex/dex.js";
+import { helpOpenButton, mapHelpContext, screenHelpContext } from "../help/index.js";
 import { highlightNames } from "../presentation/highlightNames.js";
+import { guildChats } from "../unionRoomChat/service.js";
+import { wirelessCard } from "../unionRoomChat/wireless.js";
+import { mysteryGiftHost } from "../mysteryGift/host.js";
+import { mysteryGiftEnabled } from "../mysteryGift/script.js";
+import { flyMapImage } from "../region-map-render/campaignMap.js";
 
 export { highlightNames };
 
@@ -395,6 +404,8 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
         ivs: { hp, attack, defense, speed, spAttack, spDefense },
         nickname: trade.nickname,
       });
+      // GetInGameTradeMail: a carta do NPC vem escrita, com o nome dele
+      if (isMail(trade.heldItem)) attachMail(state, pokemonId, newMail(trade.heldItem!, IN_GAME_TRADE_MAIL[trade.given] ?? Array(9).fill(""), trade.ot, { species: dex }));
     },
     daycare: {
       async deposit(pokemonId) {
@@ -490,6 +501,7 @@ export async function openSession(container: Container, userId: string, playerNa
   seedVisited(host.world, state);
   await giveEventTickets(host);
   host.visitingTrainer = () => visitingTrainer(container, userId, guild);
+  host.mysteryGift = mysteryGiftHost(container, userId, guildId, host.rng);
   if (!row) {
     await mapEntry.enterMap(host, state.map, state.player.x, state.player.y, "up");
     await settle(host);
@@ -893,6 +905,9 @@ export interface PcView {
   pick?: number;
   /** O papel de parede escolhido no select (só aparece na caixa; o botão Usar é que troca). */
   wallpaper?: number;
+  /** Caixa de correio: a carta escolhida na lista e o que fazer com ela (LER, MANDAR P/ MOCHILA, DAR). */
+  mail?: number;
+  mailStep?: "read" | "bag" | "give";
 }
 
 /** A tela do jogo: o mapa como no GBA e o que dá para fazer agora. */
@@ -959,6 +974,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   if (pause?.kind === "diploma") return diplomaScreen(session, header, Boolean(pause.national));
   if (pause?.kind === "hall-of-fame") return hallOfFameScreen(session, header);
   if (pause?.kind === "credits") return creditsScreen(session, header);
+  if (pause?.kind === "wireless") return wirelessCard(container, session.guild, header, button(userId, "Fechar", ["wclose"], ButtonStyle.Secondary, "✖️"));
   if (pause?.kind === "nickname" && pause.hatched) return hatchScreen(session, header, pause.pokemonId);
   const trainer = (await container.trainers.find(userId)) ?? session.trainer;
   const buying = pause?.kind === "mart" && options.mart?.mode !== "sell";
@@ -1018,6 +1034,8 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
       }
       case "pc":
         await pcControls(session, card, options.pc);
+        // a AJUDA do PC (HELPCONTEXT_PC / HELPCONTEXT_BEDROOM_PC) nos menus do PC; a caixa já usa todas as linhas
+        if (pcScreen(session, options.pc) !== "storage") card.addActionRowComponents(row(helpOpenButton(userId, screenHelpContext(state, session.host.world))));
         break;
       case "tutor":
         await tutorControls(session, card, pause.move, pause.pokemonId, options.party ?? 0);
@@ -1050,6 +1068,11 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   if (options.fly) {
     const places = flyDestinations(session.host);
     card.addTextDisplayComponents(text("🕊️ Voar para onde?"));
+    const flyMap = await flyMapImage(state, session.host.female).catch(() => undefined);
+    if (flyMap) {
+      card.addMediaGalleryComponents(gallery({ url: flyMap.url, description: "Mapa do Fly" }));
+      files.push(flyMap.file);
+    }
     card.addActionRowComponents(row(new StringSelectMenuBuilder().setCustomId(customId(PREFIX, userId, "fly")).setPlaceholder("Escolha a cidade").addOptions(places.slice(0, 25).map((place) => ({ label: place.label, value: place.id })))));
     card.addActionRowComponents(row(button(userId, "Não voar", ["stay"])));
     return v2(card, files);
@@ -1109,7 +1132,9 @@ function mapControls(session: Session, card: ContainerBuilder, routes: Route[], 
   // ficam no .equipe e no .mochila)
   const actions = fieldActions(session.host);
   if (canJourney(session.host) && journeyPlaces(session.host).some((place) => place.map !== state.map)) actions.unshift({ key: "f:travel", label: "Viajar", description: "Ir a pé até um lugar onde você já esteve (no site: qualquer ponto do mapa)", emoji: "🧭" });
-  if (!state.script) actions.push({ key: "f:options", label: "Opções", description: "Estilo de batalha: " + (state.options?.battleStyle === "set" ? "FIXO (Set)" : "TROCAR (Shift)") + " · Repel automático · Evitar treinadores", emoji: "⚙️" });
+  if (!state.script && mysteryGiftEnabled(state)) actions.push({ key: "f:mgift", label: "Mystery Gift", description: "Wonder Cards e Wonder News", emoji: "🎁" });
+  if (!state.script) actions.push({ key: "f:options", label: "Opções", description: "Estilo de batalha: " + (state.options?.battleStyle === "set" ? "FIXO (Set)" : "TROCAR (Shift)") + " · Cena de batalha: " + (state.options?.battleSceneOff ? "DESLIGADA" : "LIGADA") + " · Repel · Evitar treinadores", emoji: "⚙️" });
+  if (!state.script) actions.push({ key: "f:help", label: "Ajuda", description: "O que fazer agora, como fazer, termos, tipos e como o bot funciona", emoji: "❓" });
   if (actions.length) {
     card.addActionRowComponents(
       row(
@@ -1453,11 +1478,14 @@ async function journeyControls(session: Session, card: ContainerBuilder, view: {
 function optionControls(session: Session, card: ContainerBuilder): void {
   const { userId, state, container } = session;
   const set = state.options?.battleStyle === "set";
+  const sceneOff = Boolean(state.options?.battleSceneOff);
   const auto = Boolean(state.options?.autoRepel);
   const dodge = Boolean(state.options?.dodgeTrainers);
   card.addTextDisplayComponents(
     text(
       "⚙️ **OPÇÕES**",
+      "**Cena de batalha:** " + (sceneOff ? "DESLIGADA" : "LIGADA"),
+      "-# Desligada, as batalhas da campanha não mostram as animações dos golpes: cada turno vem só na imagem parada, e o jogo fica mais rápido.",
       "**Estilo de batalha:** " + (set ? "FIXO (Set)" : "TROCAR (Shift)"),
       "-# **TROCAR (Shift):** quando o Pokémon do treinador desmaia, o jogo pergunta se você quer trocar o seu antes de ele mandar o próximo.",
       "-# **FIXO (Set):** não pergunta; o seu continua na batalha. Como no jogo, nas batalhas duplas nunca há essa pergunta.",
@@ -1471,6 +1499,7 @@ function optionControls(session: Session, card: ContainerBuilder): void {
     row(
       button(userId, "TROCAR (Shift)", ["opt", "shift"], set ? ButtonStyle.Secondary : ButtonStyle.Primary, "🔄").setDisabled(!set),
       button(userId, "FIXO (Set)", ["opt", "set"], set ? ButtonStyle.Primary : ButtonStyle.Secondary, "📌").setDisabled(set),
+      button(userId, "Cena de batalha: " + (sceneOff ? "desligada" : "ligada"), ["opt", "scene"], sceneOff ? ButtonStyle.Secondary : ButtonStyle.Success, "🎬"),
     ),
     row(
       button(userId, "Repel automático: " + (auto ? "ligado" : "desligado"), ["opt", "repel"], auto ? ButtonStyle.Success : ButtonStyle.Secondary, "🧴"),
@@ -1557,18 +1586,27 @@ async function unionControls(session: Session, card: ContainerBuilder, chosen: s
   card.addSeparatorComponents(separator());
   if (other) {
     card.addTextDisplayComponents(text("💬 O que você quer fazer com **" + other.name + "**? O convite aparece no canal para ele aceitar." + (other.profile ? "\n-# Perfil: " + other.profile : "")));
+    // sListMenuItems_InviteToActivity: GREETINGS (o cartão), BATTLE e CHAT; a troca vem do TRADE
     card.addActionRowComponents(
       row(
         button(userId, "Trocar", ["utrade", other.userId], ButtonStyle.Primary, "🔁"),
         button(userId, "Batalha Simples", ["ubattle", other.userId, "single"], ButtonStyle.Danger, "⚔️"),
         button(userId, "Batalha Dupla", ["ubattle", other.userId, "double"], ButtonStyle.Danger, "⚔️"),
+      ),
+      row(
+        button(userId, "Bate-papo", ["uchat", other.userId], ButtonStyle.Success, "💬"),
+        button(userId, "Ver cartão", ["ucard", other.userId], ButtonStyle.Secondary, "🪪"),
         button(userId, "Voltar", ["stay"]),
       ),
     );
     return;
   }
+  // o bate-papo da sala (union_room_chat.c): entra no que está aberto com vaga ou abre um
+  const chats = session.guild ? await guildChats(session.container, session.guild.id).catch(() => []) : [];
+  const chatRow = row(button(userId, chats.length ? "Bate-papo (" + chats.reduce((sum, chat) => sum + chat.members.length, 0) + " conversando)" : "Abrir bate-papo", ["uchat"], ButtonStyle.Success, "💬"));
   if (!players.length) {
     card.addTextDisplayComponents(text("-# 📡 Ninguém mais do servidor está na Union Room agora. Quem entrar pelo 2º andar de um Centro Pokémon aparece aqui."));
+    card.addActionRowComponents(chatRow);
     return;
   }
   card.addTextDisplayComponents(text("📡 **Union Room:** " + players.length + (players.length === 1 ? " treinador na sala." : " treinadores na sala.")));
@@ -1579,6 +1617,7 @@ async function unionControls(session: Session, card: ContainerBuilder, chosen: s
         .setPlaceholder("Falar com um treinador da sala…")
         .addOptions(players.slice(0, 25).map((player) => ({ label: player.name.slice(0, 100), value: player.userId, emoji: { name: "🧑" }, ...(player.profile ? { description: ("💬 " + player.profile).slice(0, 100) } : {}) }))),
     ),
+    chatRow,
   );
 }
 
@@ -1786,7 +1825,7 @@ async function martControls(session: Session, card: ContainerBuilder, items: str
   const emoji = (name: string) => componentEmoji(container.emojis.item(name, ""));
   const describe = (item: NonNullable<ReturnType<typeof data.item>>) => (container.text.itemDescription(item) ?? item.shortEffect ?? "").replace(/\s+/g, " ");
   // o item no select (escolher só mostra o preço e a descrição), a quantidade nos botões, e Comprar/Vender e Sair embaixo
-  const footer = (mode: "buy" | "sell") => [mode === "buy" ? button(userId, "Vender", ["sell"], ButtonStyle.Secondary, "💰") : button(userId, "Comprar", ["buy"], ButtonStyle.Secondary, "🛒"), button(userId, "Sair da loja", ["leave"])];
+  const footer = (mode: "buy" | "sell") => [mode === "buy" ? button(userId, "Vender", ["sell"], ButtonStyle.Secondary, "💰") : button(userId, "Comprar", ["buy"], ButtonStyle.Secondary, "🛒"), button(userId, "Sair da loja", ["leave"]), helpOpenButton(userId, mapHelpContext(session.state, session.host.world))];
   if (mart?.mode === "sell") {
     // como no jogo: a mochila abre no bolso, o item no select mostra a descrição, e a quantidade nos botões
     const { bag, pockets, pocket, entries, chosen } = await sellView(session, mart);
@@ -1967,6 +2006,7 @@ async function pcControls(session: Session, card: ContainerBuilder, view: PcView
     return;
   }
   const stored = Object.entries(pcItems(state)).filter(([, quantity]) => quantity > 0);
+  if (screen === "mail" && mailbox(state).length) return mailboxControls(session, card, view);
   if (screen === "player" || screen === "mail") {
     card.addTextDisplayComponents(text(screen === "mail" ? "✉️ Não há cartas aqui." : "Acessou o " + playerPc + ". O que você gostaria de fazer?"));
     card.addActionRowComponents(
@@ -2059,6 +2099,71 @@ async function pcControls(session: Session, card: ContainerBuilder, view: PcView
 }
 
 
+/** A carta escolhida na caixa de correio (o cursor fica na lista). */
+function mailboxCursor(state: CampaignState, view: PcView): number {
+  return Math.min(Math.max(0, Math.trunc(view.mail ?? 0)), Math.max(0, mailbox(state).length - 1));
+}
+
+/**
+ * Caixa de correio do PC (Task_PlayerPcMailbox): a lista de quem escreveu no select e, para a carta escolhida, LER,
+ * MANDAR P/ MOCHILA (pergunta antes: a mensagem se perde) e DAR (só a quem não segura nada); sem o SAIR do jogo.
+ */
+async function mailboxControls(session: Session, card: ContainerBuilder, view: PcView): Promise<void> {
+  const { container, userId, state } = session;
+  const box = mailbox(state);
+  const at = mailboxCursor(state, view);
+  const mail = box[at]!;
+  const author = mail.author || "alguém";
+  const back = button(userId, "Voltar para a caixa", ["pcmail", at], ButtonStyle.Secondary, "✉️");
+  if (view.mailStep === "bag") {
+    card.addTextDisplayComponents(text("✉️ " + MAIL_TEXT.messageWillBeLost));
+    card.addActionRowComponents(row(button(userId, "Sim", ["pcmailbag", at], ButtonStyle.Danger), button(userId, "Não", ["pcmail", at])));
+    return;
+  }
+  if (view.mailStep === "give") {
+    const party = await container.game.party(userId);
+    card.addTextDisplayComponents(text("Dar a carta de **" + author + "** a qual Pokémon?", "-# Só quem não está segurando nada pode receber a carta."));
+    card.addActionRowComponents(
+      row(
+        selectMenu(
+          customId(PREFIX, userId, "pcmailgive", at),
+          "Dar a qual Pokémon?",
+          party.map((owned) => {
+            const held = owned.data.heldItem ? (container.gameData.item(owned.data.heldItem)?.displayName ?? owned.data.heldItem) : null;
+            return { label: pokemonName(container, owned.data) + " Nv. " + owned.data.level, value: String(owned.id), description: held ? "Segurando " + held : "Sem item", emoji: componentEmoji(container.emojis.pokemon(owned.data.species)) };
+          }),
+        ),
+      ),
+    );
+    card.addActionRowComponents(row(back));
+    return;
+  }
+  if (view.mailStep === "read") {
+    card.addTextDisplayComponents(text(itemMention(container, mail.item) + " escrita por **" + author + "**."));
+    card.addActionRowComponents(row(back, button(userId, "Menu do PC", ["pcgo", "player"], ButtonStyle.Secondary, "💻")));
+    return;
+  }
+  card.addTextDisplayComponents(text("✉️ " + whatToDoWith("**" + author + "**"), "-# Caixa de correio: " + box.length + "/" + PC_MAIL_SLOTS + " cartas."));
+  card.addActionRowComponents(
+    row(
+      selectMenu(
+        customId(PREFIX, userId, "pcmailsel"),
+        "Escolha uma carta",
+        box.map((entry, index) => ({ label: ("Carta de " + (entry.author || "alguém")).slice(0, 100), value: String(index), description: ((container.gameData.item(entry.item)?.displayName ?? entry.item) + (entry.words.some(Boolean) ? " · " + entry.words.filter(Boolean).join(" ") : "")).slice(0, 100), emoji: componentEmoji(container.emojis.item(entry.item)) })),
+        String(at),
+      ),
+    ),
+  );
+  card.addActionRowComponents(
+    row(
+      button(userId, "Ler", ["pcmail", at, "read"], ButtonStyle.Primary, "👀"),
+      button(userId, "Mandar para a mochila", ["pcmail", at, "bag"], ButtonStyle.Secondary, "🎒"),
+      button(userId, "Dar a um Pokémon", ["pcmail", at, "give"], ButtonStyle.Secondary, "🤲"),
+      button(userId, "Menu do PC", ["pcgo", "player"], ButtonStyle.Secondary, "💻"),
+    ),
+  );
+}
+
 /** Retirar no PC de itens: escolhido o item, a janela RETIRAR/DAR (sem o CANCELAR do jogo); depois a quantidade ou o Pokémon. */
 function pcItemStep(view: PcView): "menu" | "amount" | "give" {
   return view.step ?? "menu";
@@ -2150,6 +2255,15 @@ async function pcScreenImage(session: Session, view: PcView) {
       }),
     );
   }
+  const box = mailbox(state);
+  const mailAt = mailboxCursor(state, view);
+  const gender = session.host.female ? "female" : "male";
+  // LER: a carta (ReadMail); DAR: a tela de equipe perguntando a quem (ChooseMonToGiveMailFromMailbox)
+  if (screen === "mail" && box[mailAt] && view.mailStep === "read") return draw(() => renderMailScreen(mailScreen(container, box[mailAt]!.item, gender, box[mailAt])));
+  if (screen === "mail" && box.length && view.mailStep === "give") {
+    const party = await container.game.party(session.userId);
+    return draw(() => renderPartyScreen({ versionGroup: "firered-leafgreen", party: party.map((owned) => partyScreenMon(container, owned.data)), cursor: 0, message: "Dar a qual POKéMON?" }, { scale: 3 }));
+  }
   const scene = snapshot(session.host, "");
   const base = await composeOverworld(session.host.world, scene, { originX: scene.player.x * 16 + 8 - 120, originY: scene.player.y * 16 + 16 - 80, viewW: 240, viewH: 160 }, { female: session.host.female, ...(session.state.look ? { look: session.state.look } : {}) }).catch(() => undefined);
   if (!base) return undefined;
@@ -2160,7 +2274,10 @@ async function pcScreenImage(session: Session, view: PcView) {
   }
   if (screen === "bill") return field(PC_FIELD_MENUS.bill.map(([label]) => label), PC_FIELD_MENUS.bill[0][1], 0, 17);
   if (screen === "player") return field(PC_FIELD_MENUS.player, "O que você gostaria de fazer?");
-  if (screen === "mail") return field(PC_FIELD_MENUS.player, "Não há cartas aqui.", 1);
+  // a lista de quem escreveu (Task_DrawMailboxPcMenu) ou o SIM/NÃO do MANDAR P/ MOCHILA (gText_MessageWillBeLost)
+  if (screen === "mail" && box.length && view.mailStep === "bag") return draw(() => renderPcFieldScreen({ base, message: MAIL_TEXT.messageWillBeLost, menu: { left: 21, top: 9, width: 6, options: ["SIM", "NÃO"], cursor: 0 } }));
+  if (screen === "mail" && box.length) return draw(() => renderMailboxScreen({ base, authors: box.map((mail) => mail.author), cursor: mailAt }));
+  if (screen === "mail") return field(PC_FIELD_MENUS.player, MAIL_TEXT.noMailHere, 1);
   const withdrawEmpty = screen === "withdraw";
   return field(PC_FIELD_MENUS.items.map(([label]) => label), withdrawEmpty ? "Não há nenhum item." : PC_FIELD_MENUS.items[0][1], 0, 14);
 }

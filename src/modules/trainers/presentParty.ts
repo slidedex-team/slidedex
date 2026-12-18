@@ -11,6 +11,8 @@ import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type 
 import { row, selectMenu } from "../ui/picker.js";
 import { PARTY_SIZE } from "./TrainerService.js";
 import { hpBar } from "../emojis/hpBarEmojis.js";
+import { isMail } from "../mail/mail.js";
+import { MAIL_PREFIX, writeMailButton } from "../mail/present.js";
 
 export { hpBar };
 
@@ -125,7 +127,10 @@ export async function partyCard(container: Container, userId: string, ownerName:
     card.addActionRowComponents(row(partySelect(container, party, customId("baggive", userId, give.item, "nav"), "Dar a qual Pokémon?", slot)));
     card.addActionRowComponents(
       row(
-        new ButtonBuilder().setCustomId(customId("baggive", userId, give.item, "to", selected.id)).setLabel(("Dar a " + pokemonName(container, selected.data)).slice(0, 80)).setStyle(ButtonStyle.Primary).setEmoji("🤲"),
+        // a carta abre a janela do Easy Chat antes de ser entregue (CB2_WriteMailToGiveMonFromBag)
+        isMail(give.item)
+          ? writeMailButton(userId, selected.id, give.item, "bag", "Escrever e dar a " + pokemonName(container, selected.data))
+          : new ButtonBuilder().setCustomId(customId("baggive", userId, give.item, "to", selected.id)).setLabel(("Dar a " + pokemonName(container, selected.data)).slice(0, 80)).setStyle(ButtonStyle.Primary).setEmoji("🤲"),
         new ButtonBuilder().setCustomId(customId("bag", userId, giveItem?.pocket ?? "items", give.item, "voltar")).setLabel("Mochila").setStyle(ButtonStyle.Secondary).setEmoji("🎒"),
       ),
     );
@@ -136,6 +141,8 @@ export async function partyCard(container: Container, userId: string, ownerName:
       row(
         new ButtonBuilder().setCustomId(customId("partyact", userId, selected.id, "info")).setLabel(("Resumo de " + name).slice(0, 80)).setStyle(ButtonStyle.Primary).setEmoji("📋"),
         new ButtonBuilder().setCustomId(customId("partyact", userId, selected.id, "item")).setLabel("Item").setStyle(ButtonStyle.Secondary).setEmoji("🎒"),
+        // CURSOR_OPTION_MAIL: quem segura uma carta tem a opção CARTA (ler ou tirar)
+        ...(isMail(selected.data.heldItem) ? [new ButtonBuilder().setCustomId(customId(MAIL_PREFIX, userId, "read", selected.id)).setLabel("Carta").setStyle(ButtonStyle.Secondary).setEmoji("✉️")] : []),
       ),
     );
   }

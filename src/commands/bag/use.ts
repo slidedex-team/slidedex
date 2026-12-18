@@ -6,6 +6,7 @@ import { decideEvolution, decideMove, isFieldUsable, machineMove, partyPicker, u
 import { errorNotice, notice, noticeCard, type Payload, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
 import { TEACHY_TV, teachyTvCard } from "./teachyTv.js";
 import { FAME_CHECKER_ITEM, fameCheckerCard } from "./fameChecker.js";
+import { TOWN_MAP_ITEM, townMapCard } from "../../modules/region-map-render/townMap.js";
 import { REPELS, useRepel } from "../../modules/campaign/service.js";
 import { bumpEvolutionCard, evolutionReplay, replayIdOf, scheduleEvolutionStill } from "../../modules/evolution/evolutionClip.js";
 
@@ -123,6 +124,7 @@ export async function useItem(container: Container, userId: string, ownerName: s
   if (!bag[item.name]) return errorNotice(`Você não tem **${item.displayName}**.`);
   if (item.name === TEACHY_TV) return teachyTvCard(container, userId);
   if (item.name === FAME_CHECKER_ITEM) return fameCheckerCard(container, userId, ownerName);
+  if (item.name === TOWN_MAP_ITEM) return townMapCard(container, userId);
   if (REPELS.has(item.name)) return notice(await useRepel(container, userId, item.name));
   const party = await container.game.party(userId);
   if (!machineMove(container, item.name) && !party.some((owned) => isFieldUsable(item.name, owned.data.versionGroup))) return errorNotice(`O Professor Oak avisa: não é hora de usar **${item.displayName}**!`);

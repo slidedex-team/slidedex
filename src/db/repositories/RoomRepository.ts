@@ -2,8 +2,8 @@ import { and, eq, gt, lte } from "drizzle-orm";
 import type { Database } from "../client.js";
 import { rooms } from "../schema.js";
 
-/** trade e minigame: salas; chat-wild e chat-rush: o selvagem esperando no canal e a Hora do Rush; config: ajustes do bot. */
-export type RoomKind = "trade" | "minigame" | "chat-wild" | "chat-rush" | "config";
+/** trade e minigame: salas; chat-wild e chat-rush: o selvagem esperando no canal e a Hora do Rush; config: ajustes do bot; union-chat: o bate-papo da Union Room. */
+export type RoomKind = "trade" | "minigame" | "chat-wild" | "chat-rush" | "config" | "union-chat";
 
 /** Estado de trocas e salas de minijogo no banco, para não sumirem quando o bot reinicia. */
 export class RoomRepository {
