@@ -3,7 +3,7 @@ import UPNG from "upng-js";
 import { paths } from "../../shared/paths.js";
 import type { RgbaImage } from "../battle-render/image.js";
 import { COLORS, decodeLook, DEFAULT_LOOK, encodeLook, PIECES, RED_CODE, type ColorPart, type DressLook, type LeafLook, type LookColor, type LookPiece, type PiecePart } from "./catalog.js";
-import { darkTone, lightness, relate } from "./color.js";
+import { darkTone, lightness, relate, relateTame } from "./color.js";
 import { dressedRed } from "./red.js";
 
 /**
@@ -94,6 +94,8 @@ export interface Clothes {
   cintura?: number;
   principal?: number;
   fixas?: number[];
+  /** Cores que ficam como estão só acima da cintura (o azul-marinho da jaqueta do Red, que embaixo é a sombra do jeans). */
+  fixasEmCima?: number[];
   /** Cores de pele que a roupa descobre onde a base tinha roupa de baixo (o calção de banho, menor que a cueca). */
   pele?: number[];
 }
@@ -143,6 +145,8 @@ export interface PhotoSpec {
   shoesOver: ReadonlySet<string>;
   /** Os ajustes do desenho do jogo: acima da linha neck valem para o par da cabeça, abaixo para o do corpo. */
   fits?: { neck: number; head: [PiecePart, PiecePart]; body: [PiecePart, PiecePart] };
+  /** As cores trocam com relateTame (o Red): sem passar da saturação da escolhida e com os cinzas na matiz dela. */
+  tame?: boolean;
 }
 
 export interface Dot {
@@ -253,6 +257,7 @@ export function photoModel(spec: PhotoSpec) {
     if (part === "chapeu") return null;
     const clothes = spec.clothes[id] ?? {};
     if (clothes.fixas?.includes(color)) return null;
+    if (clothes.fixasEmCima?.includes(color) && clothes.cintura !== undefined && y < clothes.cintura) return null;
     if (clothes.baixo?.includes(color)) return "calca";
     if (clothes.cima?.includes(color)) return "camisa";
     return clothes.cintura !== undefined && y >= clothes.cintura && x >= spec.legs[0] && x <= spec.legs[1] ? "calca" : "camisa";
@@ -390,7 +395,7 @@ export function photoModel(spec: PhotoSpec) {
       }
       const to = dot.group ? chosen[dot.group] : undefined;
       if (dot.color < 0 || to === undefined || to === dot.anchor) return dot.color;
-      return dot.flat ? to : relate(dot.color, dot.anchor, to);
+      return dot.flat ? to : (spec.tame ? relateTame : relate)(dot.color, dot.anchor, to);
     };
   }
 

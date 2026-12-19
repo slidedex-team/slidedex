@@ -342,7 +342,7 @@ export const RED_COLORS: Record<ColorPart, LookColor[]> = {
     { id: "red-descolado", nome: "Carmim", cor: 0xcd3952 },
     { id: "red-lutador", nome: "Areia", cor: 0xcdbdbd },
     { id: "red-magico", nome: "Ardósia", cor: 0x4a4a62 },
-    { id: "red-cientista", nome: "Branco-gelo", cor: 0xd5ded5 },
+    { id: "red-cientista", nome: "Branco", cor: 0xffffff },
     { id: "red-rocket", nome: "Chumbo", cor: 0x39394a },
     { id: "red-brock", nome: "Cinza-escuro", cor: 0x4a4a52 },
     { id: "red-giovanni", nome: "Cinza-esverdeado", cor: 0x4a5252 },

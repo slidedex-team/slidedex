@@ -3,7 +3,7 @@ import UPNG from "upng-js";
 import { paths } from "../../shared/paths.js";
 import { blit, createImage, type RgbaImage } from "../battle-render/image.js";
 import { COLORS, decodeLook, DEFAULT_LOOK, encodeLook, PIECE_PARTS, PIECES, RED_CODE, type ColorPart, type DressLook, type LeafLook, type LookColor, type LookPiece, type PiecePart } from "./catalog.js";
-import { darkTone, fromHsl, hslOf, lightness, relate } from "./color.js";
+import { darkTone, hslOf, lightness, relate, relateTame } from "./color.js";
 import { dressedRed } from "./red.js";
 import { LIGHT_HAIR, pieceAnchors, SHOES_OVER } from "./render.js";
 
@@ -148,14 +148,14 @@ export interface MapSpec {
   /** A roupa de baixo da base: a linha mais alta dela em cada quadro é a cintura (a roupa abaixo dela é a parte de baixo). */
   waistColor: number;
   /** A parte de cor que uma roupa decide sozinha (a blusa e a saia da Leaf; null: fica como está, como a mochila do Red). */
-  clothes?(id: string, color: number): ColorPart | null | undefined;
+  clothes?(id: string, color: number, below: boolean): ColorPart | null | undefined;
   shoesOver: ReadonlySet<string>;
   /** Os quadros dos arquivos do jogo, na ordem de cada arquivo. */
   graphics: Record<string, string[]>;
   code(look: DressLook): string;
   /** Os acertos do desenho do jogo (só a Leaf tem). */
   fits?: boolean;
-  /** A cor nova não fica mais saturada que a escolhida (no Red: o brilho da jaqueta vermelha não vira azul forte numa preta). */
+  /** As cores trocam com relateTame (o Red): sem passar da saturação da escolhida e com os cinzas na matiz dela. */
   tame?: boolean;
   /** As cores do desenho do jogo para os acertos (a Leaf: o cabelo, a blusa, a saia e o sapato dela). */
   fitColors?: { hair: ReadonlySet<number>; top: ReadonlySet<number>; skirt: ReadonlySet<number>; shoes: ReadonlySet<number> };
@@ -225,7 +225,7 @@ export function mapModel(spec: MapSpec) {
     if (part === "chapeu") return null;
     if (part === "cabelo") return (spec.faceLines.has(color) && id !== own.cabelo) || ornament(id, color) ? null : "cabelo";
     if (part === "sapato") return "sapato";
-    const decided = spec.clothes?.(id, color);
+    const decided = spec.clothes?.(id, color, Math.floor(at / SIZE) >= waist(frame));
     if (decided !== undefined) return decided;
     const side = sideOf(id, color);
     if (side !== "ambas") return side;
@@ -414,10 +414,7 @@ export function mapModel(spec: MapSpec) {
       }
       const to = dot.group ? chosen[dot.group] : undefined;
       if (dot.color < 0 || to === undefined || to === dot.photo) return dot.color;
-      const next = relate(dot.color, dot.anchor, to);
-      if (!spec.tame) return next;
-      const [h, s, l] = hslOf(next);
-      return fromHsl([h, Math.min(s, hslOf(to)[1] + 0.15), l]);
+      return spec.tame ? relateTame(dot.color, dot.anchor, to) : relate(dot.color, dot.anchor, to);
     };
   }
 

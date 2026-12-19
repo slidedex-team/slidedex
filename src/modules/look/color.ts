@@ -52,6 +52,21 @@ export function relate(color: number, from: number, to: number): number {
   return fromHsl([h + th - fh, bend(s, fs, ts), bend(l, fl, tl)]);
 }
 
+/**
+ * Como relate, mas a cor nova não sai mais saturada que a escolhida (o brilho da jaqueta vermelha não vira roxo forte
+ * numa calça preta) e, quando a cor, a principal ou a escolhida é quase cinza, a cor fica na matiz da escolhida (cinza
+ * não tem matiz para girar: o jaleco branco não fica com manchas verdes no amarelo, nem o brilho laranja vira lilás no
+ * preto).
+ */
+export function relateTame(color: number, from: number, to: number): number {
+  if (from === to) return color;
+  const [h, s, l] = toHsl(color);
+  const [fh, fs, fl] = toHsl(from);
+  const [th, ts, tl] = toHsl(to);
+  const gray = s < 0.25 || fs < 0.25 || ts < 0.25;
+  return fromHsl([gray ? th : h + th - fh, Math.min(bend(s, fs, ts), ts < 0.25 ? ts : ts + 0.15), bend(l, fl, tl)]);
+}
+
 /** Luz da cor de 0 a 1 (HSL). */
 export const lightness = (color: number) => toHsl(color)[2];
 

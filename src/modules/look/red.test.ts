@@ -6,7 +6,8 @@ import { paths } from "../../shared/paths.js";
 import { COLOR_PARTS, DEFAULT_LOOK, DEFAULT_RED_LOOK, decodeLook, decodeRedLook, encodeLook, encodeRedLook, isLookCode, lookCode, lookSuffix, parseRedLook, PIECE_PARTS, RED_COLORS, RED_PIECES, redLookOf, withRedPiece, type RedLook } from "./catalog.js";
 import { dressedMapSheet, MAP_FRAMES, mapRows } from "./overworld.js";
 import { cellImage, cropCell, dressedPhoto } from "./render.js";
-import { dressedRed, RED_MAP_FILE, RED_SHEET, redMapStrip, redModel, redPhoto } from "./red.js";
+import { hslOf } from "./color.js";
+import { dressedRed, fillHoles, RED_MAP_FILE, RED_SHEET, redMapModel, redMapStrip, redModel, redPhoto } from "./red.js";
 
 const PHOTO = "assets/battle/firered-leafgreen/trainers/front/red.png";
 const CARD = "assets/trainer-card/firered-leafgreen/trainer-male.png";
@@ -62,13 +63,13 @@ test("visual do Red: código curto com r, o que vale, o que não vale e o format
   assert.equal(lookSuffix(false, look), "@" + encodeRedLook(look));
 });
 
-test("foto do Red: com o visual do jogo é a foto do jogo; cada peça da folha sozinha sai idêntica à folha", () => {
+test("foto do Red: com o visual do jogo é a foto do jogo; cada peça da folha sozinha sai idêntica à folha (com os furos de 1 pixel tapados)", () => {
   assert.equal(changed(redPhoto(DEFAULT_RED_LOOK).data, png(PHOTO).data), 0);
   assert.equal(changed(png(CARD).data, png(PHOTO).data), 0, "o cartão de treinador é a mesma foto");
   const model = redModel();
   for (const [part, columns] of [["roupa", RED_SHEET.roupas], ["cabelo", RED_SHEET.cabelos]] as const)
     RED_PIECES[part].forEach((piece, index) => {
-      const sheet = cropCell(RED_SHEET.file, columns[index]!, RED_SHEET.rows[part], RED_SHEET.area);
+      const sheet = fillHoles(cropCell(RED_SHEET.file, columns[index]!, RED_SHEET.rows[part], RED_SHEET.area));
       const built = model.composeLook(alone(part, piece.id));
       let diff = 0;
       for (let at = 0; at < sheet.length; at++) if (sheet[at] !== built[at]) diff++;
@@ -122,6 +123,29 @@ test("Red no mapa: a folha tem uma linha por peça e cada peça muda o boneco an
         assert.equal(dressed.width, plain.width);
         if (part === "sapato" && file.endsWith("bike.png")) assert.equal(changed(dressed.data, plain.data), 0, "na bike os pés ficam nos pedais, sem o sapato");
         else assert.ok(changed(dressed.data, plain.data) > 0, part + " " + piece.id + " muda " + file);
+      }
+  }
+});
+
+test("Red: a cor escolhida para a camisa ou a calça não deixa nenhum pixel mais saturado que ela, na foto e no mapa", () => {
+  const map = redMapModel();
+  const photo = redModel();
+  for (const piece of RED_PIECES.roupa.slice(1)) {
+    const look = withRedPiece(DEFAULT_RED_LOOK, "roupa", piece.id);
+    const before = [photo.composeLook(look), map.composeMap(look, 0), map.composeMap(look, 1)];
+    for (const part of ["camisa", "calca"] as const)
+      for (const color of RED_COLORS[part]) {
+        const [, chosen] = hslOf(color.cor);
+        const limit = (chosen < 0.25 ? chosen : chosen + 0.15) + 0.02;
+        const dressed = withColor(look, part, color.id);
+        [photo.composeLook(dressed), map.composeMap(dressed, 0), map.composeMap(dressed, 1)].forEach((cell, index) => {
+          for (let at = 0; at < cell.length; at++)
+            if (cell[at] !== before[index]![at] && cell[at]! > 0) {
+              const [, saturation, light] = hslOf(cell[at]!);
+              // perto do branco e do preto a saturação em 8 bits não diz nada (fdfaf3 dá 0,7)
+              if (light > 0.1 && light < 0.9) assert.ok(saturation <= limit, piece.id + " " + part + " " + color.id + ": " + cell[at]!.toString(16));
+            }
+        });
       }
   }
 });
