@@ -20,6 +20,8 @@ import { RoomRepository } from "./db/repositories/RoomRepository.js";
 import { ChatRepository } from "./db/repositories/ChatRepository.js";
 import { MissionRepository } from "./db/repositories/MissionRepository.js";
 import { SeasonRepository } from "./db/repositories/SeasonRepository.js";
+import { UsageRepository } from "./db/repositories/UsageRepository.js";
+import { UsageTracker } from "./modules/usage/tracker.js";
 import { MysteryGiftRepository } from "./modules/mysteryGift/repository.js";
 import { recordProgress } from "./modules/missions/service.js";
 import { recordSeasonActivity } from "./modules/season/service.js";
@@ -80,6 +82,7 @@ async function main() {
     chat: new ChatRepository(db),
     missions: new MissionRepository(db),
     seasons: new SeasonRepository(db),
+    usage: new UsageTracker(new UsageRepository(db)),
     mysteryGifts: new MysteryGiftRepository(db),
     game: new TrainerService(gameData, trainers, pokemon, bag),
     guildSettings: new GuildSettingsRepository(db),
@@ -175,6 +178,7 @@ async function main() {
       token: config.site.syncToken,
       logger,
       handle: async (request) => {
+        container.usage?.record("site:" + request.acao, request.userId);
         const result = await siteJourney(container, request);
         await sync.flush();
         return result;
@@ -203,6 +207,7 @@ async function main() {
     announce?.start();
     herald.start().catch((error: unknown) => logger.warn("Não consegui ligar os avisos de evento", error));
     sightings.start().catch((error: unknown) => logger.warn("Não consegui ligar as aparições", error));
+    container.usage?.start();
     siteRequests?.start();
     if (feed && config.logChannelId) {
       names = async (userId) => (await client.users.fetch(userId).catch(() => undefined))?.username ?? "treinador " + userId.slice(-4);

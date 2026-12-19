@@ -22,6 +22,8 @@ export const TABLES: PgTable[] = [
   schema.achievements,
   schema.seasonPoints,
   schema.seasonAwards,
+  schema.usageCounts,
+  schema.usageUsers,
   schema.mysteryGifts,
   schema.mysteryGiftClaims,
 ];

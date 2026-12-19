@@ -261,6 +261,27 @@ export const seasonPoints = pgTable(
   (table) => [primaryKey({ columns: [table.userId, table.season] }), index("season_points_season").on(table.season)],
 );
 
+// O uso do bot (o .adm uso): quantas vezes cada comando, botão e pedido do site foi usado por dia ("AAAA-MM-DD" de
+// Brasília), e quem usou algo em cada dia (os jogadores ativos).
+export const usageCounts = pgTable(
+  "usage_counts",
+  {
+    day: text("day").notNull(),
+    key: text("key").notNull(),
+    count: integer("count").notNull().default(0),
+  },
+  (table) => [primaryKey({ columns: [table.day, table.key] })],
+);
+
+export const usageUsers = pgTable(
+  "usage_users",
+  {
+    day: text("day").notNull(),
+    userId: text("user_id").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.day, table.userId] })],
+);
+
 /** Temporadas já premiadas em cada servidor. */
 export const seasonAwards = pgTable(
   "season_awards",

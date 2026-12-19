@@ -79,6 +79,7 @@ O `.adm` (`admin`, `dono`) e o `.evento` só aparecem na ajuda para quem tem per
 | `.adm ver\|item\|dinheiro\|pokemon\|curar ...` | Ver um jogador e mexer nos itens, no dinheiro e nos Pokémon dele, ou curar a equipe. |
 | `.adm memoria` | Mostra a RAM em uso. Perto de 80% do limite (`MEMORY_LIMIT_MB`), o bot avisa os donos por mensagem direta, no máximo 1 vez por hora. |
 | `.evento` (`eventos`, `mysterygift`) | Cria, publica e encerra as distribuições do Mystery Gift (Wonder Card com prêmio ou Wonder News). |
+| `.adm uso [dias]` (`stats`) | O uso do bot nos últimos dias (7 se não disser, até 90): pessoas ativas hoje, por dia e no período, os comandos, botões e menus e os pedidos do site mais usados, as mensagens no chat e os comandos que ninguém usou. A contagem fica no banco (tabelas `usage_counts` e `usage_users`), gravada de minuto em minuto, e começou em 19/12/2026. |
 | `.adm backup` | Faz um backup dos saves na hora e manda na DM de quem pediu. |
 | `.adm canais` | Mostra o canal de jogo, o de aparições e o de avisos do servidor. |
 | `.adm canais jogo #canal` | Onde nascem os tópicos de jogo. Ex.: `.adm canais jogo #jogar`. `off` desliga, `aqui` usa o canal atual. |

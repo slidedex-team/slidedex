@@ -6,6 +6,7 @@ import { memoryReport, memorySnapshot } from "../../modules/ops/memory.js";
 import { setErrorChannel } from "../../modules/ops/errorChannel.js";
 import { COLORS, errorNotice, notice } from "../../modules/ui/v2.js";
 import { channelSettings } from "../../modules/playerThreads/channels.js";
+import { usageReport } from "../../modules/usage/report.js";
 import { PermissionFlagsBits } from "discord.js";
 
 const money = (value: number) => "₽" + value.toLocaleString("pt-BR");
@@ -24,6 +25,7 @@ function usage(prefix: string): string {
     p + "memoria` mostra quanto de RAM o bot está usando",
     p + "backup` faz um backup dos saves agora e manda na sua DM",
     p + "erros` faz este canal receber os avisos e erros do bot; " + p + "erros off` desliga",
+    p + "uso [dias]` mostra os comandos, botões e pedidos do site mais usados e quantas pessoas usaram o bot (7 dias se não disser)",
     p + "canais` mostra e escolhe o canal de jogo, de aparições e de avisos do servidor (também para quem gerencia o servidor)",
   ].join("\n");
 }
@@ -47,7 +49,7 @@ export default defineCommand({
   name: "adm",
   description: "Comandos do dono do bot (itens, dinheiro e Pokémon dos jogadores).",
   aliases: ["admin", "dono"],
-  usage: "<ver|item|dinheiro|pokemon|curar|memoria|backup|erros|canais> ...",
+  usage: "<ver|item|dinheiro|pokemon|curar|memoria|backup|erros|uso|canais> ...",
   async execute({ message, args, prefix, container }) {
     // os canais do servidor: o dono do bot ou quem gerencia o servidor
     if (["canais", "canal", "canals"].includes(args[0]?.trim().toLowerCase() ?? "")) {
@@ -90,6 +92,10 @@ export default defineCommand({
       await setErrorChannel(container, off ? undefined : message.channelId);
       container.logger.info("[adm] " + message.author.id + (off ? " desligou o canal de erros" : " escolheu o canal de erros " + message.channelId));
       await message.reply(notice(off ? "🔕 O bot não manda mais os erros para um canal (continuam no log)." : "🚨 Este canal passa a receber os avisos e erros do bot, juntos a cada 15 segundos.", COLORS.success));
+      return;
+    }
+    if (group && ["uso", "usos", "estatisticas", "estatísticas", "stats"].includes(group.toLowerCase())) {
+      await message.reply(await usageReport(container, Number(rest[0]) || 7));
       return;
     }
     const action = group === "ver" || group === "curar" ? undefined : rest.shift()?.toLowerCase();

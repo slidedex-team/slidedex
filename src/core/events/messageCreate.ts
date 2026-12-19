@@ -6,6 +6,7 @@ import { commandGate } from "../commands/gate.js";
 import { tokenize } from "../slash/options.js";
 import { offerSlashTip } from "../slash/tip.js";
 import { SLASH_ENABLED } from "../slash/register.js";
+import { commandKey } from "../../modules/usage/tracker.js";
 import { defineEvent } from "./types.js";
 
 export { tokenize };
@@ -18,6 +19,7 @@ export default defineEvent({
 
     if (!message.content.toLowerCase().startsWith(prefix.toLowerCase())) {
       // conversa comum: move o jogo (viagem, ovos, amizade, sequência, semana, Hora do Rush e o selvagem do chat)
+      client.container.usage?.record("chat:mensagem");
       void chatMessage(client.container, message).catch((error: unknown) => client.container.logger.warn("Falha na conversa como motor", error));
       return;
     }
@@ -35,6 +37,7 @@ export default defineEvent({
       return;
     }
     void client.container.trainers.touch(message.author.id).catch(() => undefined);
+    client.container.usage?.record(commandKey(command.name), message.author.id);
 
     if (SLASH_ENABLED) offerSlashTip(message, command);
     try {

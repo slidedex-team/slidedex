@@ -23,6 +23,7 @@ import type { Backups } from "../modules/ops/backup.js";
 import type { ChatRepository } from "../db/repositories/ChatRepository.js";
 import type { MissionRepository } from "../db/repositories/MissionRepository.js";
 import type { SeasonRepository } from "../db/repositories/SeasonRepository.js";
+import type { UsageTracker } from "../modules/usage/tracker.js";
 import type { MysteryGiftRepository } from "../modules/mysteryGift/repository.js";
 import type { ProgressEvent } from "../modules/missions/rules.js";
 
@@ -52,6 +53,8 @@ export interface Container {
   missions?: MissionRepository;
   /** A temporada (o ranking do mês): os pontos de cada jogador e os pódios premiados. */
   seasons?: SeasonRepository;
+  /** A contagem de uso (o .adm uso): comandos, botões e pedidos do site por dia. */
+  usage?: UsageTracker;
   /** Mystery Gift: as distribuições do dono do bot e o que cada jogador recebeu. */
   mysteryGifts?: MysteryGiftRepository;
   /** Um acontecimento que conta para as missões e conquistas: devolve as linhas para mostrar a quem jogou. */

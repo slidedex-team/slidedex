@@ -5,6 +5,7 @@ import { trackBusy } from "../interactions/busy.js";
 import { bumpScreen, onScreen } from "../../modules/ui/stillSwaps.js";
 import { runAutocomplete, runSlashCommand } from "../slash/run.js";
 import { SLASH_ENABLED } from "../slash/register.js";
+import { componentKey } from "../../modules/usage/tracker.js";
 import { defineEvent } from "./types.js";
 
 export default defineEvent({
@@ -24,6 +25,7 @@ export default defineEvent({
     if (!handler) return;
     const started = Date.now();
     void client.container.trainers.touch(interaction.user.id, started).catch(() => undefined);
+    client.container.usage?.record(componentKey(prefix ?? "", args), interaction.user.id);
     const stop = interaction.isModalSubmit()
       ? () => undefined
       : autoAcknowledge(interaction, () => client.container.logger.warn(`Botão ${prefix} demorou mais de 2 s para responder; resposta reservada automaticamente`));
