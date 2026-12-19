@@ -18,8 +18,10 @@ import { PokemonRepository } from "./db/repositories/PokemonRepository.js";
 import { RoomRepository } from "./db/repositories/RoomRepository.js";
 import { ChatRepository } from "./db/repositories/ChatRepository.js";
 import { MissionRepository } from "./db/repositories/MissionRepository.js";
+import { SeasonRepository } from "./db/repositories/SeasonRepository.js";
 import { MysteryGiftRepository } from "./modules/mysteryGift/repository.js";
 import { recordProgress } from "./modules/missions/service.js";
+import { recordSeasonActivity } from "./modules/season/service.js";
 import { TrainerRepository } from "./db/repositories/TrainerRepository.js";
 import type { Container } from "./core/container.js";
 import { registerEvents } from "./core/events/index.js";
@@ -76,6 +78,7 @@ async function main() {
     rooms: new RoomRepository(db),
     chat: new ChatRepository(db),
     missions: new MissionRepository(db),
+    seasons: new SeasonRepository(db),
     mysteryGifts: new MysteryGiftRepository(db),
     game: new TrainerService(gameData, trainers, pokemon, bag),
     guildSettings: new GuildSettingsRepository(db),
@@ -106,6 +109,8 @@ async function main() {
     announce?.push(event);
     // chocar e evoluir também contam para as missões e conquistas (sem linha para mostrar: elas aparecem no .missoes)
     if (event.kind === "hatched" || event.kind === "evolved") void container.progress?.({ kind: event.kind, userId: event.userId });
+    // a insígnia, o Hall of Fame e a batalha entre jogadores somam na temporada (o resto soma junto com as missões)
+    recordSeasonActivity(container, event);
     const forSite = siteEvent && siteFeedEvent(event);
     if (forSite) siteEvent!(forSite);
     if (!feed) return;
@@ -176,6 +181,7 @@ async function main() {
     container.game.onPartyOrder = (userId) => sync.notify(userId);
     // os pontos do chat da semana mudam sem salvar o jogo: o placar do site acompanha
     if (container.chat) container.chat.onPoints = (userId) => sync.notify(userId);
+    if (container.seasons) container.seasons.onPoints = (userId) => sync.notify(userId);
     setJourneyRouteSource((userId) => sync.routeImage(userId));
     sync.pushAll().then(
       (count) => logger.info(`Progresso de ${count} jogador(es) enviado ao site.`),

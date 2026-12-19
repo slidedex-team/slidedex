@@ -3,6 +3,7 @@ import { weekEnd, weekKey } from "../modules/chat/rules.js";
 import type { RankingStats } from "../db/repositories/TrainerRepository.js";
 import { ACHIEVEMENTS, type AchievementStats } from "../modules/missions/rules.js";
 import { rankEntries, rankingCategory } from "../modules/ranking/ranking.js";
+import { seasonEnd, seasonKey } from "../modules/season/rules.js";
 import type { SiteContext } from "./context.js";
 import type { IconName } from "./icons.js";
 import { photoOf, visualOf, type PlayerRecord } from "./players.js";
@@ -11,6 +12,7 @@ import { badgesOf, type SiteViews } from "./views.js";
 
 /** As abas do ranking do site (só as que têm dado de verdade aparecem). */
 const TABS: { id: string; label: string }[] = [
+  { id: "season", label: "Temporada" },
   { id: "chat-week", label: "Semana do chat" },
   { id: "pokedex", label: "Pokédex" },
   { id: "badges", label: "Insígnias" },
@@ -29,6 +31,8 @@ const ACHIEVEMENT_KIND: Record<string, { icon: IconName; stat: keyof Achievement
   chat: { icon: "message-square-quote", stat: "chatMessages" },
   missions: { icon: "check", stat: "missions" },
   play: { icon: "clock", stat: "playMs", unit: 3_600_000 },
+  podium: { icon: "trophy", stat: "podiums" },
+  win: { icon: "trophy", stat: "wins" },
 };
 
 /** Os pontos do chat nesta semana nos servidores do site (os de outra semana já não valem). */
@@ -38,10 +42,16 @@ function chatPoints(record: PlayerRecord, guilds: string[], now: number): number
   return Object.entries(chat.points).reduce((sum, [guild, points]) => sum + (!guilds.length || guilds.includes(guild) ? points : 0), 0);
 }
 
+/** Os pontos da temporada deste mês (os de outro mês já não valem). */
+function seasonPoints(record: PlayerRecord, now: number): number {
+  const season = record.profile?.season;
+  return season && season.key === seasonKey(now) ? season.points : 0;
+}
+
 function statsOf(record: PlayerRecord, guilds: string[], now: number): RankingStats | undefined {
   const profile = record.profile;
   if (!profile) return undefined;
-  return { userId: record.userId, female: record.female, ...profile.ranking, badges: badgesOf(record).filter(Boolean).length, chatWeek: chatPoints(record, guilds, now) };
+  return { userId: record.userId, female: record.female, ...profile.ranking, badges: badgesOf(record).filter(Boolean).length, chatWeek: chatPoints(record, guilds, now), season: seasonPoints(record, now) };
 }
 
 const playTime = (ms: number) => {
@@ -132,7 +142,7 @@ export function createCommunity(ctx: SiteContext, views: SiteViews) {
     const tabs = TABS.filter((tab) => stats.some((entry) => rankingCategory(tab.id).include(entry)));
     const chosen = tabs.find((tab) => tab.id === categoryId) ?? tabs[0];
     const week = weekKey(now);
-    const base = { abas: tabs, semanaFecha: weekEnd(week) };
+    const base = { abas: tabs, semanaFecha: weekEnd(week), temporadaFecha: seasonEnd(seasonKey(now)) };
     if (!chosen) return { ...base, aba: null, lista: [], voce: null };
     const category = rankingCategory(chosen.id);
     const ranked = rankEntries(category, stats);

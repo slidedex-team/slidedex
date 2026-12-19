@@ -27,12 +27,14 @@ interface Row {
 interface Ranking {
   abas: { id: string; label: string }[];
   semanaFecha: number;
+  temporadaFecha: number;
   aba: string | null;
   lista: Row[];
   voce: { posicao: number; valor: string } | null;
 }
 
 const SUBTITLES: Record<string, string> = {
+  season: "A temporada do mês: capturas, treinadores, missões, conquistas, insígnias e batalhas entre jogadores dão pontos, e todo mundo volta ao zero no dia 1º.",
   "chat-week": "Pontos da conversa nesta semana. Mensagem conta 1, responder ou mencionar alguém conta 2.",
   pokedex: "Quem já capturou mais espécies diferentes.",
   badges: "As insígnias dos ginásios de Kanto.",
@@ -202,7 +204,7 @@ export default function RankingPage() {
             <List rows={rows} max={max} />
           )}
           <p className="mt-5 flex items-start gap-2 text-[14px] text-ink-2 [&_.i]:mt-0.5 [&_.i]:text-red">
-            <Icon name={data.aba === "chat-week" ? "calendar" : "trophy"} />
+            <Icon name={data.aba === "chat-week" || data.aba === "season" ? "calendar" : "trophy"} />
             <span>
               {data.voce ? (
                 <>
@@ -212,6 +214,7 @@ export default function RankingPage() {
                 "Você ainda não aparece nesta lista. "
               )}
               {data.aba === "chat-week" ? "A semana fecha " + new Date(data.semanaFecha - 60000).toLocaleString("pt-BR", { weekday: "long", hour: "2-digit", minute: "2-digit" }) + " e o pódio ganha prêmio no jogo." : ""}
+              {data.aba === "season" ? "A temporada fecha " + new Date(data.temporadaFecha - 60000).toLocaleString("pt-BR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }) + " e o pódio de cada servidor ganha prêmio no jogo." : ""}
             </span>
           </p>
         </>

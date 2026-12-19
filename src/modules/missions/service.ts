@@ -16,6 +16,7 @@ import {
   type Mission,
   type ProgressEvent,
 } from "./rules.js";
+import { addSeasonPoints, seasonPointsOf } from "../season/service.js";
 
 const locks = new Map<string, Promise<unknown>>();
 
@@ -101,6 +102,7 @@ export async function achievementStats(container: Container, userId: string): Pr
     bestStreak: chat?.bestStreak ?? 0,
     chatMessages: chat?.messages ?? 0,
     missions: (await container.missions?.completed(userId)) ?? 0,
+    ...((await container.seasons?.podiums(userId)) ?? { podiums: 0, wins: 0 }),
   };
 }
 
@@ -126,12 +128,14 @@ export async function recordProgress(container: Container, event: ProgressEvent,
   return withLock(userId, async () => {
     if (!(await container.trainers.find(userId))) return [];
     const lines: string[] = [];
+    let missionsDone = 0;
     const current = await currentMissions(container, userId, now);
     for (const [label, group] of [["do dia", current.daily], ["da semana", current.weekly]] as const) {
       const { next, completed, all } = applyProgress(group.missions, group.saved, event);
       if (JSON.stringify(next) === JSON.stringify(group.saved)) continue;
       await repo.save(userId, group.period, next);
       for (const mission of completed) {
+        missionsDone++;
         await payReward(container, userId, mission.reward);
         lines.push("📋 Missão " + label + " cumprida: " + missionLabel(container, mission) + ". Ganhou " + rewardLabel(container, mission.reward) + ".");
       }
@@ -141,6 +145,7 @@ export async function recordProgress(container: Container, event: ProgressEvent,
       }
     }
     const fresh = await checkAchievements(container, userId, now);
+    await addSeasonPoints(container, userId, seasonPointsOf(event, missionsDone, fresh.length), now);
     for (const entry of fresh) lines.push("🏅 Conquista desbloqueada: " + entry.emoji + " **" + entry.title + "** (" + entry.description.replace(/\.$/, "") + "). Use como título no `" + container.config.discord.prefix + "conquistas`.");
     return lines;
   });

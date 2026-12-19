@@ -70,13 +70,15 @@ export interface SiteMon {
 export interface SiteProfile {
   trainerId: number;
   startedAt: number;
-  ranking: Omit<RankingStats, "userId" | "female" | "look" | "chatWeek">;
+  ranking: Omit<RankingStats, "userId" | "female" | "look" | "chatWeek" | "season">;
   /** A conquista escolhida como título no cartão. */
   title: string | null;
   achievements: string[];
   progress: AchievementStats;
   /** A semana do chat (AAAA-MM-DD da segunda) e os pontos em cada servidor nela. */
   chat: { week: string; points: Record<string, number>; streak: number };
+  /** A temporada (AAAA-MM) e os pontos nela. */
+  season: { key: string; points: number };
   team: SiteMon[];
   /** As espécies capturadas (a Pokédex). */
   caught: number[];

@@ -20,6 +20,8 @@ export const TABLES: PgTable[] = [
   schema.chatAwards,
   schema.missions,
   schema.achievements,
+  schema.seasonPoints,
+  schema.seasonAwards,
   schema.mysteryGifts,
   schema.mysteryGiftClaims,
 ];

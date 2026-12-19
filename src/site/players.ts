@@ -113,6 +113,7 @@ export function parseProfile(value: unknown): SiteProfile | undefined {
   const r = profile.ranking as unknown as Record<string, unknown>;
   const progress = (profile.progress ?? {}) as unknown as Record<string, unknown>;
   const chat = (profile.chat ?? {}) as Partial<SiteProfile["chat"]>;
+  const season = (profile.season ?? {}) as Partial<SiteProfile["season"]>;
   const mon = (entry: unknown): SiteMon[] => {
     const m = entry as Partial<SiteMon> | undefined;
     if (!m || typeof m !== "object" || !species(m.species)) return [];
@@ -152,12 +153,15 @@ export function parseProfile(value: unknown): SiteProfile | undefined {
       bestStreak: count(progress.bestStreak),
       chatMessages: count(progress.chatMessages),
       missions: count(progress.missions),
+      podiums: count(progress.podiums),
+      wins: count(progress.wins),
     },
     chat: {
       week: typeof chat.week === "string" ? chat.week.slice(0, 10) : "",
       points: Object.fromEntries(Object.entries(chat.points ?? {}).filter(([guild]) => /^\d{5,25}$/.test(guild)).slice(0, 200).map(([guild, points]) => [guild, count(points)])),
       streak: count(chat.streak),
     },
+    season: { key: typeof season.key === "string" && /^\d{4}-\d{2}$/.test(season.key) ? season.key : "", points: count(season.points) },
     team: (Array.isArray(profile.team) ? profile.team : []).slice(0, 6).flatMap(mon),
     caught: (Array.isArray(profile.caught) ? profile.caught : []).slice(0, 500).map(species).filter(Boolean),
     ...(champion && typeof champion.at === "string" ? { champion: { at: champion.at.slice(0, 40), ...(typeof champion.playMs === "number" ? { playMs: count(champion.playMs) } : {}), species: (Array.isArray(champion.species) ? champion.species : []).slice(0, 6).map(species).filter(Boolean) } } : {}),

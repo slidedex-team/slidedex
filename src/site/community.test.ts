@@ -4,6 +4,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { paths } from "../shared/paths.js";
 import { authConfig, parseCookies, sessionCookie } from "./auth.js";
+import { seasonKey } from "../modules/season/rules.js";
 import { createSite, type SiteRequest } from "./server.js";
 
 const hasAssets = existsSync(path.join(paths.assets, "overworld"));
@@ -44,6 +45,9 @@ test("site: perfil, ranking, Acontecendo e Pokédex do servidor, com os nomes s�
     return { status: reply.status, body: JSON.parse(reply.body.toString()) };
   };
   const players = [player("100000000000000001", "ash", ["111111111111111111"], [1, 4, 25], 6), player("100000000000000002", "misty", ["111111111111111111"], [7, 25], 8), player("100000000000000003", "longe", ["999999999999999999"], [1, 2, 3, 4, 5, 6], 10)];
+  // a temporada: os pontos deste mês valem, os de um mês que acabou não
+  players[0]!.profile = profile([1, 4, 25], { season: { key: seasonKey(Date.now()), points: 40 } });
+  players[1]!.profile = profile([7, 25], { season: { key: "2000-01", points: 999 } });
   assert.equal((await get("/api/sincronizar", { method: "POST", authorization: BOT, body: { players } })).status, 200);
   const cookies = parseCookies(sessionCookie(authConfig(ENV)!, { id: "100000000000000001", name: "ash", avatar: null, guilds: ["111111111111111111"] }).split(";")[0]);
 
@@ -71,6 +75,10 @@ test("site: perfil, ranking, Acontecendo e Pokédex do servidor, com os nomes s�
   assert.equal(ranking.aba, "pokedex");
   assert.deepEqual(ranking.lista.map((row: { nome: string }) => row.nome), ["ash", "misty"]);
   assert.equal(ranking.voce.posicao, 1);
+  const season = (await json("/api/ranking", { cookies, search: new URLSearchParams({ aba: "season" }) })).body;
+  assert.equal(season.aba, "season");
+  assert.deepEqual(season.lista.map((row: { nome: string }) => row.nome), ["ash"], "os pontos de outro mês não contam");
+  assert.ok(season.temporadaFecha > Date.now());
 
   // Acontecendo: o bot manda com o token; o nome vira link só para quem pode ver
   const eventos = [{ at: Date.now(), tipo: "captura", userId: "100000000000000002", especie: 25, nivel: 5, lugar: "Route 1" }];

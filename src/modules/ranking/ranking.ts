@@ -174,6 +174,16 @@ export const RANKING_CATEGORIES: RankingCategory[] = [
     value: (stats) => plural(stats.chatWeek ?? 0, "ponto", "pontos"),
     short: (stats) => thousands(stats.chatWeek ?? 0),
   },
+  {
+    id: "season",
+    label: "Temporada",
+    icon: { kind: "item", name: "master-ball", fallback: "🏆" },
+    description: "Pontos da temporada deste mês: capturas, treinadores, missões, conquistas e mais (o pódio ganha prêmio no dia 1º).",
+    include: (stats) => (stats.season ?? 0) > 0,
+    compare: desc((stats) => stats.season ?? 0),
+    value: (stats) => plural(stats.season ?? 0, "ponto", "pontos"),
+    short: (stats) => thousands(stats.season ?? 0),
+  },
 ];
 
 export function rankingCategory(id: string | undefined): RankingCategory {

@@ -4,6 +4,7 @@ import type { CampaignRow } from "../../db/schema.js";
 import type { Activity } from "../activity/activity.js";
 import { currentStreak, weekKey } from "../chat/rules.js";
 import { achievementStats } from "../missions/service.js";
+import { seasonKey } from "../season/rules.js";
 import type { SiteFeedEvent, SiteProfile } from "./SiteSync.js";
 
 /** O perfil público do site a partir do banco: o cartão de treinador, a equipe, as conquistas, a Pokédex e o chat. */
@@ -20,7 +21,9 @@ export async function siteProfile(container: Container, row: CampaignRow, now = 
   ]);
   const week = weekKey(now);
   const points = (await container.chat?.pointsOf(userId, week)) ?? [];
-  const { userId: _id, female: _female, look: _look, chatWeek: _chat, ...ranking } = stats ?? {
+  const season = seasonKey(now);
+  const seasonPoints = (await container.seasons?.of(userId, season)) ?? 0;
+  const { userId: _id, female: _female, look: _look, chatWeek: _chat, season: _season, ...ranking } = stats ?? {
     userId,
     female: false,
     money: 0,
@@ -49,6 +52,7 @@ export async function siteProfile(container: Container, row: CampaignRow, now = 
     achievements: unlocked.map((entry) => entry.id),
     progress,
     chat: { week, points: Object.fromEntries(points.map((entry) => [entry.guildId, entry.points])), streak: currentStreak(chat, now) },
+    season: { key: season, points: seasonPoints },
     team: party.slice(0, 6).map(({ data }) => {
       const egg = Boolean(data.isEgg);
       return {

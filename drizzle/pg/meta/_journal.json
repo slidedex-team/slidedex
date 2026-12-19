@@ -15,6 +15,13 @@
       "when": 1797642381685,
       "tag": "0001_canais_e_topicos",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797718081931,
+      "tag": "0002_temporada",
+      "breakpoints": true
     }
   ]
 }

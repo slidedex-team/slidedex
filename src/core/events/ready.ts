@@ -3,6 +3,7 @@ import { defineEvent } from "./types.js";
 import { estimateOldPlayTimes } from "../../modules/campaign/playTime.js";
 import { resumeJourneys } from "../../modules/campaign/journeyService.js";
 import { startChat } from "../../modules/chat/engine.js";
+import { startSeasons } from "../../modules/season/service.js";
 import { startErrorChannel } from "../../modules/ops/errorChannel.js";
 import { clearSlashOnReady, registerSlashOnReady, SLASH_ENABLED, type SlashRest } from "../slash/register.js";
 
@@ -45,6 +46,8 @@ export default defineEvent({
       return undefined;
     });
     if (chat && (chat.rushes || chat.wilds)) logger.info(`Conversa retomada: ${chat.rushes} Hora(s) do Rush e ${chat.wilds} selvagem(ns) no chat.`);
+    // o pódio de cada temporada (o mês) que acabou, de hora em hora
+    startSeasons(client, client.container);
     // os app emojis deste bot: o manifesto passa a usar os ids dele (funciona em outro app depois do npm run emojis:setup)
     const appEmojis = await client.application?.emojis.fetch().catch((error: unknown) => {
       logger.warn("Não consegui buscar os app emojis", error);

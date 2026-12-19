@@ -8,7 +8,7 @@ import type { ChatReward, WildEntry } from "../chat/rules.js";
 
 /** O que acontece no jogo e conta para as missões. */
 export type ProgressEvent =
-  | { kind: "caught"; userId: string; species: number; types: PokemonType[] }
+  | { kind: "caught"; userId: string; species: number; types: PokemonType[]; shiny?: boolean }
   | { kind: "wild-defeated"; userId: string }
   | { kind: "trainer-win"; userId: string }
   | { kind: "hatched"; userId: string }
@@ -164,6 +164,9 @@ export interface AchievementStats {
   bestStreak: number;
   chatMessages: number;
   missions: number;
+  /** Vezes no pódio de uma temporada (o ranking do mês) e vezes em 1º. */
+  podiums: number;
+  wins: number;
 }
 
 export interface Achievement {
@@ -197,6 +200,9 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: "chat-500", title: "Tagarela", emoji: "🗣️", description: "500 mensagens que contaram no chat.", unlocked: (s) => s.chatMessages >= 500 },
   { id: "missions-10", title: "Prestativo", emoji: "📋", description: "Cumprir 10 missões.", unlocked: (s) => s.missions >= 10 },
   { id: "missions-100", title: "Incansável", emoji: "🎖️", description: "Cumprir 100 missões.", unlocked: (s) => s.missions >= 100 },
+  { id: "podium-1", title: "No Pódio", emoji: "🥉", description: "Ficar no pódio de uma temporada (o ranking do mês).", unlocked: (s) => s.podiums >= 1 },
+  { id: "win-1", title: "Campeão da Temporada", emoji: "🥇", description: "Terminar uma temporada em 1º lugar.", unlocked: (s) => s.wins >= 1 },
+  { id: "win-3", title: "Dinastia", emoji: "🏛️", description: "Terminar 3 temporadas em 1º lugar.", unlocked: (s) => s.wins >= 3 },
   { id: "play-10", title: "Viajante", emoji: "🧭", description: "10 horas de jogo.", unlocked: (s) => s.playMs >= 10 * HOUR },
   { id: "play-50", title: "Veterano", emoji: "⏳", description: "50 horas de jogo.", unlocked: (s) => s.playMs >= 50 * HOUR },
 ];

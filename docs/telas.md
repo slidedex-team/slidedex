@@ -94,5 +94,5 @@ E as opções do bot:
 
 - O `.ranking` mostra os treinadores do servidor numa tela no estilo do FireRed: os três primeiros no palco do Hall of Fame, em pedestais de ouro, prata e bronze, a lista com as outras posições e uma faixa com a sua colocação.
 - A categoria fica no select, com os botões de página anterior e próxima.
-- Categorias: Pokédex, Insígnias, Hall of Fame (quem virou Campeão com menos tempo de jogo), Shinies, Dinheiro, Tempo de jogo, Passos andados, Batalhas link, Pokémon Jump, Dodrio Berry Picking, Berry Crush e Conversa da semana.
-- Passos andados conta cada passo a pé, de Bicycle, surfando e nas viagens, a partir da versão em que a categoria entrou. Batalhas link conta as vitórias (empate: menos derrotas). Conversa da semana são os pontos de conversa deste servidor.
+- Categorias: Pokédex, Insígnias, Hall of Fame (quem virou Campeão com menos tempo de jogo), Shinies, Dinheiro, Tempo de jogo, Passos andados, Batalhas link, Pokémon Jump, Dodrio Berry Picking, Berry Crush, Conversa da semana e Temporada.
+- Passos andados conta cada passo a pé, de Bicycle, surfando e nas viagens, a partir da versão em que a categoria entrou. Batalhas link conta as vitórias (empate: menos derrotas). Conversa da semana são os pontos de conversa deste servidor. Temporada são os pontos do mês (veja [Temporada](temporada.md)).

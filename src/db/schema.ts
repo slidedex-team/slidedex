@@ -248,6 +248,30 @@ export const missions = pgTable(
   (table) => [primaryKey({ columns: [table.userId, table.period] })],
 );
 
+// A temporada (o ranking do mês): os pontos de cada jogador em cada mês ("AAAA-MM") e o lugar em que ele foi premiado.
+export const seasonPoints = pgTable(
+  "season_points",
+  {
+    userId: text("user_id").notNull(),
+    season: text("season").notNull(),
+    points: integer("points").notNull().default(0),
+    /** O lugar no pódio em que ganhou o prêmio (1 a 3), uma vez por temporada, mesmo estando em vários servidores. */
+    place: integer("place"),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.season] }), index("season_points_season").on(table.season)],
+);
+
+/** Temporadas já premiadas em cada servidor. */
+export const seasonAwards = pgTable(
+  "season_awards",
+  {
+    guildId: text("guild_id").notNull(),
+    season: text("season").notNull(),
+    awardedAt: timestamp("awarded_at", ms).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.guildId, table.season] })],
+);
+
 // Conquistas desbloqueadas (nunca voltam a trancar) e quando.
 export const achievements = pgTable(
   "achievements",

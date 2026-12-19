@@ -33,6 +33,7 @@ Os comandos de barra (`/`) estão desligados por enquanto: o bot tira do Discord
 | `.conquistas` (`conquista`, `titulo`, `título`, `titulos`, `títulos`, `achievements`) | As conquistas desbloqueadas (com a data) e as que faltam, com o menu para escolher o título do cartão de treinador. |
 | `.eventos` (`agenda`, `surto`) | O evento de agora (Surto, Chuva de Brilho ou EXP em Dobro) e a agenda dos próximos. Veja [Eventos](eventos.md). |
 | `.conversa` (`chat`, `papo`, `sequencia`, `sequência`) | O que a conversa já fez pelo seu jogo: sequência de dias, amizade de hoje, placar da semana e Hora do Rush. Veja [Conversa](conversa.md#o-comando-conversa). |
+| `.temporada` (`season`, `temporadas`, `mes`, `mês`) | A temporada do mês: os seus pontos e a sua posição no servidor, o pódio de agora, quanto cada coisa vale e os prêmios. Veja [Temporada](temporada.md). |
 | `.ranking [categoria]` (`rank`, `top`) | Ranking dos treinadores do servidor no estilo do Hall of Fame, com a categoria no select. Veja [Ranking](telas.md#ranking). |
 
 ## Pokémon

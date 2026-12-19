@@ -218,6 +218,8 @@ export interface RankingStats {
   linkDraws: number;
   /** Pontos de conversa nesta semana no servidor do ranking (vem do ChatRepository). */
   chatWeek?: number;
+  /** Pontos da temporada deste mês (vem do SeasonRepository). */
+  season?: number;
 }
 
 export type LinkBattleOutcome = "win" | "loss" | "draw";

@@ -54,7 +54,7 @@ test("Pokémon da semana: o mesmo para todos, muda com a semana e não é dos ra
 });
 
 test("conquistas: saem dos números e não repetem", () => {
-  const stats: AchievementStats = { caught: 30, shinies: 0, badges: 8, hallOfFame: 1, playMs: 0, hatched: 0, bestStreak: 7, chatMessages: 0, missions: 0 };
+  const stats: AchievementStats = { caught: 30, shinies: 0, badges: 8, hallOfFame: 1, playMs: 0, hatched: 0, bestStreak: 7, chatMessages: 0, missions: 0, podiums: 0, wins: 0 };
   const ids = newAchievements(stats, []).map((entry) => entry.id);
   assert.deepEqual(ids, ["caught-1", "caught-25", "badge-1", "badge-4", "badge-8", "champion", "streak-7"]);
   assert.deepEqual(newAchievements(stats, ids), []);
