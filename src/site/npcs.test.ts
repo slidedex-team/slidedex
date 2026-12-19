@@ -6,8 +6,11 @@ import { paths } from "../shared/paths.js";
 import { createSite, type SiteRequest } from "./server.js";
 
 const hasAssets = existsSync(path.join(paths.assets, "overworld"));
+import { authConfig, parseCookies, sessionCookie } from "./auth.js";
 const ENV = { DISCORD_CLIENT_ID: "123456789012345678", DISCORD_CLIENT_SECRET: "segredo-de-teste", SITE_SYNC_TOKEN: "token-de-teste", SITE_URL: "https://exemplo.test" };
-const request = (pathname: string, extra: Partial<SiteRequest> = {}): SiteRequest => ({ method: "GET", pathname, search: new URLSearchParams(), cookies: {}, ...extra });
+/** Quem entrou com o Discord (o site só abre com login): sem jogo e sem servidor em comum com ninguém do teste. */
+const VISITOR = parseCookies(sessionCookie(authConfig(ENV)!, { id: "100000000000000099", name: "Visita", avatar: null, guilds: ["999999999999999999"] }).split(";")[0]);
+const request = (pathname: string, extra: Partial<SiteRequest> = {}): SiteRequest => ({ method: "GET", pathname, search: new URLSearchParams(), cookies: VISITOR, ...extra });
 
 /** Os dados que a casca da página leva para o React (o JSON do <script id="boot">). */
 const bootOf = (page: string) => JSON.parse(/<script type="application\/json" id="boot">(.*?)<\/script>/s.exec(page)![1]!) as { dados: Record<string, { status: number; body: any }> };

@@ -25,6 +25,7 @@ import { pageRoutes } from "./routes/pages.js";
 import { LOOK_RENDER } from "./shell.js";
 import { TravelRequests } from "./travel.js";
 import { createViews } from "./views.js";
+import { denied, isOpen, privatize } from "./gate.js";
 
 export type { Reply, SiteRequest } from "./http.js";
 export { playerStatus } from "./status.js";
@@ -97,6 +98,19 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
     } catch {
       return pages.notFound(request);
     }
+    // o site é só de quem entrou e está no servidor (gate.ts); a tela de entrar, o bot e as imagens fixas passam
+    if (isOpen(parts)) {
+      const reply = await answer(request, parts);
+      // entrar e sair dependem do cookie (quem já entrou vai direto ao site): nunca guardados para outra pessoa
+      return parts[0] === "entrar" || parts[0] === "sair" ? privatize(reply) : reply;
+    }
+    if (ctx.fromBot(request)) return privatize(await answer(request, parts));
+    const access = ctx.access(request);
+    if ("erro" in access) return privatize(denied(request, parts, access.erro));
+    return privatize(await answer(request, parts));
+  }
+
+  async function answer(request: SiteRequest, parts: string[]): Promise<Reply> {
     for (const route of routes) {
       const reply = await route(request, parts);
       if (reply) return reply;

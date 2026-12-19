@@ -83,5 +83,9 @@ export function stateVersion(record: PlayerRecord): string {
 /**
  * Muda quando muda o jeito de desenhar o mapa de quem entrou (a versão e o endereço das imagens mudam junto: nada fica
  * com o desenho de antes nem com um erro guardado no navegador ou na CDN). 2: a cena do mapa e os scripts de entrada.
+ * 3: as cavernas escuras pretas para quem o jogo não mostraria e o mapa sempre no jogo de quem vê.
  */
-const MAP_RENDER = "mapa-2:";
+const MAP_RENDER = "mapa-3:";
+
+/** A versão do mapa de quem entrou e ainda não tem jogo (o começo do jogo). */
+export const START_VERSION = createHash("sha1").update(MAP_RENDER + "inicio").digest("hex").slice(0, 12);

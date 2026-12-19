@@ -5,7 +5,7 @@ import { biking } from "../modules/campaign/script.js";
 import { decodeLook } from "../modules/look/catalog.js";
 import { mapLabel, type World } from "../modules/campaign/world.js";
 import type { SiteRequest, SiteResult } from "../modules/site/SiteRequests.js";
-import type { MapSet } from "./map.js";
+import { darkMap, litFor, type MapSet } from "./map.js";
 import type { PlayerRecord, PlayerStore } from "./players.js";
 
 /** Um ponto do caminho no mapa do site (a vista e os pixels do meio do bloco) e quando o jogador passa por ele. */
@@ -16,10 +16,31 @@ export interface TrailPoint {
   t: number;
   /** Como o boneco passa por ali: de Bicycle (b) ou surfando (s); sem ele, a pé. */
   a?: "b" | "s";
+  /** Logo depois de um trecho escondido (caverna escura): a linha e o boneco não ligam este ponto ao anterior. */
+  g?: 1;
 }
 
+/** Tira do caminho os pontos escondidos; o primeiro ponto depois de cada trecho tirado leva o g (a quebra). */
+export function hideTrail(points: TrailPoint[], hidden: (point: TrailPoint) => boolean): TrailPoint[] {
+  const kept: TrailPoint[] = [];
+  let gap = false;
+  for (const point of points) {
+    if (hidden(point)) gap = kept.length > 0;
+    else {
+      kept.push(gap ? { ...point, g: 1 } : point);
+      gap = false;
+    }
+  }
+  return kept;
+}
+
+/** O caminho da viagem no mapa do site. Numa caverna escura ele só aparece para quem está nela com Flash (como no bot). */
 export function trail(host: Walker, plan: JourneyPlan, maps: MapSet): TrailPoint[] {
   const points: TrailPoint[] = [];
+  const hidden = (viewId: string) => {
+    const map = host.world.maps[viewId];
+    return Boolean(map && darkMap(map) && !litFor(map, host.state));
+  };
   // os blocos do plano na mesma ordem do journeyTrail: a água vem do bloco, a Bicycle do mapa (biking, como na tela do bot)
   const nodes = plan.legs.flatMap((leg) => leg.path.map((node) => ({ map: leg.map, water: Boolean(node.water) })));
   const bike = new Map<string, boolean>();
@@ -31,7 +52,7 @@ export function trail(host: Walker, plan: JourneyPlan, maps: MapSet): TrailPoint
     const avatar = nodes[index]?.water ? "s" : bike.get(point.map) ? "b" : undefined;
     points.push({ v: where.view, x: where.ox + point.x * 16 + 8, y: where.oy + point.y * 16 + 8, t: point.t, ...(avatar ? { a: avatar } : {}) });
   });
-  return points;
+  return hideTrail(points, (point) => hidden(point.v));
 }
 
 /** O bloco onde a pessoa clicou no mapa do site ("vista,x,y" em pixels da imagem) vira a chave do ponto marcado. */
@@ -86,7 +107,8 @@ export function travelInfo(world: World, maps: MapSet, players: PlayerStore, req
     else {
       const spot = (map: string, x: number, y: number) => {
         const where = maps.place(map);
-        return where ? { v: where.view, x: where.ox + x * 16 + 8, y: where.oy + y * 16 + 8 } : null;
+        const dark = world.maps[map];
+        return where && !(dark && darkMap(dark) && !litFor(dark, state)) ? { v: where.view, x: where.ox + x * 16 + 8, y: where.oy + y * 16 + 8 } : null;
       };
       // o mais rápido e as alternativas (menos mato, sem treinadores, todos os treinadores); as que dão no mesmo caminho saem
       const seen = new Set<string>();

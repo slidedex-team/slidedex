@@ -2,7 +2,8 @@ import { createHash } from "node:crypto";
 import { blit, createImage, encodePng, type RgbaImage } from "../modules/battle-render/image.js";
 import { signOf, speakerOf } from "../modules/campaign/engine.js";
 import { image, patchedLayers, roomBox, shortLabel, sprite } from "../modules/campaign/render.js";
-import { formatText, objectGfx, objectPosition, objectVisible, sceneObjects } from "../modules/campaign/script.js";
+import { DARK_RADIUS } from "../modules/campaign/render.js";
+import { formatText, isDark, objectGfx, objectPosition, objectVisible, sceneObjects } from "../modules/campaign/script.js";
 import { newGame, type CampaignState, type Facing } from "../modules/campaign/state.js";
 import { caveLadder, mapLabel, type World, type WorldMap } from "../modules/campaign/world.js";
 import type { Catalog } from "./catalog.js";
@@ -10,6 +11,7 @@ import { lazyTiles, TILE_LEVELS, type TileSet } from "./tiles.js";
 import type { IconName } from "./icons.js";
 import { interaction, type Interaction } from "./interact.js";
 import { storyState } from "./story.js";
+import { litPixels } from "./client/map/dark.js";
 
 /** Coisas clicáveis no mapa do site, em pixels da imagem (1 bloco = 16 px). */
 export interface Marker {
@@ -63,6 +65,8 @@ export interface MapView {
   tiles?: TileSet;
   markers: Marker[];
   areas: Area[];
+  /** Caverna escura (darkMap): os marcadores não vão para todo mundo e a imagem sai preta para quem o jogo não mostraria. */
+  dark?: boolean;
 }
 
 /** Onde cada mapa jogável fica: em qual imagem (a região ou o cômodo) e com qual deslocamento em pixels. */
@@ -76,10 +80,47 @@ export interface Placed {
 export interface MapSet {
   views: MapView[];
   place(mapId: string): Placed | undefined;
-  /** A imagem de um mapa no momento da história de alguém, com o personagem dele. */
-  render(viewId: string, state: CampaignState): Promise<Buffer | undefined>;
-  /** A região no momento da história de alguém, já cortada em blocos. */
-  renderTiles(state: CampaignState): Promise<TileSet>;
+  /** A imagem de um mapa no momento da história de alguém (sem jogo: como no começo), com as cavernas escuras pretas. */
+  render(viewId: string, state: CampaignState | undefined): Promise<Buffer | undefined>;
+  /** A região no momento da história de alguém (sem jogo: como no começo), já cortada em blocos. */
+  renderTiles(state: CampaignState | undefined): Promise<TileSet>;
+  /**
+   * O círculo aceso em volta de quem está numa caverna escura (o mesmo do bot: DARK_RADIUS em volta do meio do bloco),
+   * como esse jogador vê agora, transparente fora do círculo; x e y: o canto do recorte na vista. Fora de caverna
+   * escura (ou numa caverna da região, que não tem), nada.
+   */
+  light(state: CampaignState): Promise<{ png: Buffer; view: string; x: number; y: number; raio: number } | undefined>;
+}
+
+/** Caverna escura (requiresFlash, como o Rock Tunnel): o site nunca mostra o desenho dela a quem o jogo não mostraria. */
+export const darkMap = (map: Pick<WorldMap, "requiresFlash"> | undefined): boolean => Boolean(map?.requiresFlash);
+
+/**
+ * A caverna escura aparece clara só para quem está nela agora com o Flash usado (isDark do bot). Para todo o resto
+ * (sem Flash, em outro mapa, sem jogo, ou olhando o mapa de outra pessoa) ela sai preta do servidor.
+ */
+export function litFor(map: WorldMap, state: CampaignState | undefined): boolean {
+  return !darkMap(map) || Boolean(state && state.map === map.id && !isDark(map, state));
+}
+
+const keyOf = (value: unknown) => createHash("sha1").update(JSON.stringify(value)).digest("hex").slice(0, 16);
+
+/** Guarda as últimas limit promessas (a mais velha sai primeiro). */
+function lru<T>(limit: number) {
+  const cache = new Map<string, Promise<T>>();
+  return (key: string, make: () => Promise<T>): Promise<T> => {
+    let hit = cache.get(key);
+    if (hit) {
+      cache.delete(key);
+      cache.set(key, hit);
+      return hit;
+    }
+    hit = make();
+    cache.set(key, hit);
+    hit.catch(() => cache.delete(key));
+    if (cache.size > limit) cache.delete(cache.keys().next().value!);
+    return hit;
+  };
 }
 
 export const REGION = "kanto";
@@ -455,7 +496,7 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
    * Pinta só a janela pedida da região (em pixels), com quem está nela: a imagem inteira tem mais de 170 MB crua.
    * patched: os mapas com blocos trocados por setmetatile no momento da história de quem entrou.
    */
-  const paintWindow = async (actors: Actor[], patched: Map<string, { below: RgbaImage; above: RgbaImage }>, left: number, top: number, w: number, h: number): Promise<RgbaImage> => {
+  const paintWindow = async (actors: Actor[], patched: Map<string, { below: RgbaImage; above: RgbaImage }>, dark: Set<string>, left: number, top: number, w: number, h: number): Promise<RgbaImage> => {
     const canvas = createImage(w, h);
     for (let i = 3; i < canvas.data.length; i += 4) canvas.data[i] = 255;
     const c0 = Math.floor(left / 16), c1 = Math.min(cols, Math.ceil((left + w) / 16));
@@ -485,31 +526,88 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
     await drawActors(world, canvas, near, -left, -top);
     for (const layer of visible) await drawLayer(layer, "above");
     await borders("above");
+    // caverna escura da região (se um dia houver): preta, como a tela do bot sem Flash
+    for (const layer of visible) {
+      if (!dark.has(layer.id)) continue;
+      const x0 = (layer.dx + layer.clip.x - minX) * 16 - left, y0 = (layer.dy + layer.clip.y - minY) * 16 - top;
+      for (let y = Math.max(0, y0); y < Math.min(h, y0 + layer.clip.h * 16); y++) {
+        for (let x = Math.max(0, x0); x < Math.min(w, x0 + layer.clip.w * 16); x++) {
+          const i = (y * w + x) * 4;
+          canvas.data[i] = canvas.data[i + 1] = canvas.data[i + 2] = 0;
+        }
+      }
+    }
     return canvas;
   };
-  const regionTilesFor = async (state: CampaignState | undefined, keep?: number): Promise<TileSet> => {
+  /**
+   * O que a região mostra no estado dado (quem aparece onde, os blocos trocados e as cavernas pretas) e uma chave desse
+   * conteúdo: quem está no mesmo ponto da história divide os mesmos blocos (um jogo inteiro tem uns 25 MB deles).
+   */
+  const regionScene = async (state: CampaignState | undefined) => {
     const actors: Actor[] = [];
     const patched = new Map<string, { below: RgbaImage; above: RgbaImage }>();
+    const tiles: Record<string, unknown> = {};
+    const dark = new Set<string>();
     for (const layer of playable) {
+      if (!litFor(layer.playable!, state)) {
+        dark.add(layer.id);
+        continue;
+      }
       const there = await mapState(world, layer.id, state);
       actors.push(...actorsOf(world, there).map((actor) => ({ ...actor, x: actor.x + layer.dx - minX, y: actor.y + layer.dy - minY })));
-      if (there.session.tiles && Object.keys(there.session.tiles).length) patched.set(layer.id, await layersOf(layer.playable!, there));
+      if (there.session.tiles && Object.keys(there.session.tiles).length) {
+        patched.set(layer.id, await layersOf(layer.playable!, there));
+        tiles[layer.id] = there.session.tiles;
+      }
     }
-    return lazyTiles(width, height, (left, top, w, h) => paintWindow(actors, patched, left, top, w, h), keep);
+    return { actors, patched, dark, key: keyOf([actors, tiles, [...dark]]) };
+  };
+  const regionCache = lru<TileSet>(12);
+  const regionTilesFor = async (state: CampaignState | undefined, keep = 300): Promise<TileSet> => {
+    const scene = await regionScene(state);
+    return regionCache(scene.key, async () => lazyTiles(width, height, (left, top, w, h) => paintWindow(scene.actors, scene.patched, scene.dark, left, top, w, h), keep));
   };
 
-  const drawRoom = async (mapId: string, state: CampaignState | undefined): Promise<Buffer | undefined> => {
+  /** Um cômodo no estado dado; a caverna escura sai preta (lit: clara, para o recorte do círculo de quem está nela). */
+  const paintRoom = async (mapId: string, state: CampaignState | undefined, lit = false): Promise<{ room: RgbaImage; box: { x: number; y: number } } | undefined> => {
     const interior = interiors.get(mapId);
     if (!interior) return undefined;
     const { map, box } = interior;
-    const there = await mapState(world, map.id, state);
-    const { below, above } = await layersOf(map, there);
     const room = createImage(box.width, box.height);
     for (let i = 3; i < room.data.length; i += 4) room.data[i] = 255;
+    if (!lit && !litFor(map, state)) return { room, box };
+    const there = await mapState(world, map.id, state);
+    const { below, above } = await layersOf(map, there);
     blit(room, below, 0, 0, { sx: box.x, sy: box.y, width: box.width, height: box.height });
     await drawActors(world, room, actorsOf(world, there), -box.x, -box.y);
     blit(room, above, 0, 0, { sx: box.x, sy: box.y, width: box.width, height: box.height });
-    return encodePng(room);
+    return { room, box };
+  };
+  const roomCache = lru<Buffer | undefined>(200);
+  const drawRoom = async (mapId: string, state: CampaignState | undefined): Promise<Buffer | undefined> => {
+    const interior = interiors.get(mapId);
+    if (!interior) return undefined;
+    const there = litFor(interior.map, state) ? await mapState(world, mapId, state) : undefined;
+    const key = mapId + ":" + keyOf(there ? [actorsOf(world, there), there.session.tiles ?? null] : "escuro");
+    return roomCache(key, async () => {
+      const painted = await paintRoom(mapId, state);
+      return painted && encodePng(painted.room);
+    });
+  };
+  const PATCH = litPixels(DARK_RADIUS);
+  const light = async (state: CampaignState) => {
+    const map = world.maps[state.map];
+    const where = placed.get(state.map);
+    if (!map || !darkMap(map) || !interiors.has(state.map) || !where) return undefined;
+    const painted = await paintRoom(state.map, state, true);
+    if (!painted) return undefined;
+    const size = 2 * DARK_RADIUS + 1;
+    const left = state.player.x * 16 + 8 - DARK_RADIUS - painted.box.x;
+    const top = state.player.y * 16 + 8 - DARK_RADIUS - painted.box.y;
+    const patch = createImage(size, size);
+    blit(patch, painted.room, -left, -top);
+    for (let i = 0; i < PATCH.length; i++) if (!PATCH[i]) patch.data[i * 4 + 3] = 0;
+    return { png: await encodePng(patch), view: where.view, x: where.ox + state.player.x * 16 + 8 - DARK_RADIUS, y: where.oy + state.player.y * 16 + 8 - DARK_RADIUS, raio: DARK_RADIUS };
   };
 
   const regionMarkers = playable.flatMap((layer) => markersFor(catalog, placed.get(layer.id)!, locate));
@@ -518,6 +616,7 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
     return layer.playable ? areaFor(catalog, layer.playable, box, placed) : { map: layer.id, label: mapLabel(layer.id), ...box, soon: true, encounters: [], places: [] };
   });
   const regionTiles = await regionTilesFor(undefined, 2000);
+  const startRegion = (await regionScene(undefined)).key;
   // os blocos mais afastados já ficam prontos (são poucos e são os primeiros que o navegador pede)
   // a versão na URL dos blocos (guardados por um ano no navegador) vem do conteúdo desses blocos
   const hash = createHash("sha1").update(width + "x" + height);
@@ -535,6 +634,7 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
       png: (await drawRoom(map.id, undefined))!,
       markers: markersFor(catalog, placed.get(map.id)!, locate),
       areas: [areaFor(catalog, map, { x: 0, y: 0, w: box.width, h: box.height }, placed)],
+      ...(darkMap(map) ? { dark: true } : {}),
     });
   }
   for (const view of views) for (const marker of view.markers) marker.tag = markerTag(marker);
@@ -542,6 +642,7 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
     views,
     place: locate,
     render: (viewId, state) => (viewId === REGION ? Promise.resolve(undefined) : drawRoom(viewId, state)),
-    renderTiles: async (state) => regionTilesFor(state, 300),
+    renderTiles: async (state) => ((await regionScene(state)).key === startRegion ? regionTiles : regionTilesFor(state)),
+    light,
   };
 }

@@ -12,11 +12,15 @@ import { visualOf } from "../players.js";
 import { gameFont } from "../font.js";
 import { ASSET_CACHE, IMMUTABLE, json, png, type Reply, type Route } from "../http.js";
 import { routeImage } from "../routeImage.js";
-import { stateVersion } from "../status.js";
+import { REGION } from "../map.js";
+import { START_VERSION, stateVersion } from "../status.js";
 import { parseTilePath, type TileSet } from "../tiles.js";
 import { uiFrame, uiText } from "../ui.js";
 
 const FACINGS: Facing[] = ["down", "up", "left", "right"];
+
+/** O mapa de cada um: só no navegador dele (nunca na CDN), guardado pela versão do jogo que vai no endereço. */
+const PERSONAL = "private, max-age=86400";
 
 /** Só a parte desenhada (sem a sobra transparente do quadro), para o boneco ficar centralizado e do mesmo jeito em todos. */
 export function trimImage(picture: RgbaImage): RgbaImage {
@@ -142,9 +146,17 @@ export function imageRoutes(ctx: SiteContext): Route {
         .catch(() => undefined),
     );
   };
-  /** Blocos da região no momento da história de cada um (os mais recentes; cada jogo tem uns 25 MB de blocos). */
+  /**
+   * O mapa de cada um é sempre o do jogo dele (sem jogo: o começo do jogo): a região em blocos (map.ts divide os blocos
+   * de quem está no mesmo ponto da história) e os cômodos inteiros, com as cavernas escuras pretas.
+   */
   const personalTiles = new Map<string, Promise<TileSet>>();
-  const personal = memo<Buffer | undefined>(60);
+  const personal = memo<Buffer | undefined>(200);
+  const lights = memo<Awaited<ReturnType<typeof maps.light>>>(200);
+  const stateFor = (userId: string) => {
+    const record = players.get(userId);
+    return record ? { state: players.stateOf(record), version: stateVersion(record) } : { state: undefined, version: START_VERSION };
+  };
 
   return async (request, parts) => {
     const [section, slug, extra] = parts;
@@ -191,37 +203,38 @@ export function imageRoutes(ctx: SiteContext): Route {
       const body = await photo(extra.slice(0, -4));
       return body ? png(body) : undefined;
     }
-    if ((slug === "map" || slug === "meu-mapa") && parts[3] === "t" && parts.length === 6) {
+    // o mapa no jogo de quem pede (o endereço é novo: o /img/map/ de antes era público e mostrava as cavernas claras)
+    if (slug === "mapa" && extra === "luz" && parts[3]?.endsWith(".png") && parts.length === 4) {
+      const id = parts[3].slice(0, -4);
+      const record = players.all().find((entry) => ctx.publicId(entry.userId) === id);
+      if (!record) return undefined;
+      const lit = await lights(record.userId + "/" + record.state.map + "/" + record.state.player.x + "," + record.state.player.y + "/" + stateVersion(record), () => maps.light(players.stateOf(record)));
+      return lit ? png(lit.png, PERSONAL) : undefined;
+    }
+    if (slug === "mapa" && parts[3] === "t" && parts.length === 6) {
       const view = extra ? viewById.get(extra) : undefined;
       const where = parseTilePath(parts[4], parts[5]);
-      if (!view?.tiles || !where) return undefined;
-      let set = view.tiles;
-      if (slug === "meu-mapa") {
-        const user = ctx.user(request);
-        const record = user ? players.get(user.id) : undefined;
-        if (!user || !record) return undefined;
-        const key = user.id + "/" + stateVersion(record);
-        let pending = personalTiles.get(key);
-        if (!pending) {
-          pending = maps.renderTiles(players.stateOf(record));
-          personalTiles.set(key, pending);
-          pending.catch(() => personalTiles.delete(key));
-          if (personalTiles.size > 3) personalTiles.delete(personalTiles.keys().next().value!);
-        }
-        const ready = await pending.catch(() => undefined);
-        if (!ready) return undefined;
-        set = ready;
+      const user = ctx.user(request);
+      if (!view?.tiles || !where || !user) return undefined;
+      const { state, version } = stateFor(user.id);
+      let pending = personalTiles.get(version);
+      if (!pending) {
+        pending = maps.renderTiles(state);
+        personalTiles.set(version, pending);
+        pending.catch(() => personalTiles.delete(version));
+        if (personalTiles.size > 40) personalTiles.delete(personalTiles.keys().next().value!);
       }
-      const body = await set.tile(where.level, where.x, where.y);
-      return body ? png(body, slug === "map" ? IMMUTABLE : "private, max-age=86400") : undefined;
+      const ready = await pending.catch(() => undefined);
+      const body = ready && (await ready.tile(where.level, where.x, where.y));
+      return body ? png(body, PERSONAL) : undefined;
     }
-    if (slug === "meu-mapa" && extra?.endsWith(".png") && parts.length === 3) {
+    if (slug === "mapa" && extra?.endsWith(".png") && parts.length === 3) {
       const viewId = extra.slice(0, -4);
       const user = ctx.user(request);
-      const record = user ? players.get(user.id) : undefined;
-      if (!user || !record || !viewById.has(viewId)) return undefined;
-      const body = await personal(user.id + "/" + viewId + "/" + stateVersion(record), () => maps.render(viewId, players.stateOf(record)));
-      return body ? png(body, "private, max-age=86400") : undefined;
+      if (!user || !viewById.has(viewId) || viewId === REGION) return undefined;
+      const { state, version } = stateFor(user.id);
+      const body = await personal(version + "/" + viewId, () => maps.render(viewId, state));
+      return body ? png(body, PERSONAL) : undefined;
     }
     if (parts.length === 3 && slug && extra?.endsWith(".png")) {
       const name = extra.slice(0, -4);
@@ -230,10 +243,6 @@ export function imageRoutes(ctx: SiteContext): Route {
         const icon = item && catalog.itemIcon(item);
         const reply = icon && (await file("item/" + name, paths.resolve(icon), "image/png"));
         if (reply) return reply;
-      }
-      if (slug === "map") {
-        const view = viewById.get(name);
-        if (view?.png) return png(view.png);
       }
     }
     if (slug === "pokemon" && parts.length === 4 && parts[3]?.endsWith(".png")) {

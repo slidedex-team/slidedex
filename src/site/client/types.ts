@@ -13,6 +13,8 @@ export interface TrailPoint {
   a?: string;
   /** passos até aqui (o navegador conta) */
   s?: number;
+  /** depois de um trecho escondido (caverna escura): não liga ao ponto anterior */
+  g?: 1;
 }
 
 /** Um jogador no mapa: todo mundo vê onde ele está; o nome e o cartão só quem divide um servidor com ele. */
@@ -37,6 +39,8 @@ export interface Player {
   foto?: string;
   /** O código do visual da Leaf (o boneco do mapa com ele); sem ele, o boneco do jogo. */
   visual?: string;
+  /** Numa caverna escura: o círculo aceso em volta dele (a imagem e o canto dela na vista); fora dele, a caverna é preta. */
+  luz?: { src: string; x: number; y: number; raio: number };
 }
 
 /** O seu jogo como o ao vivo manda a cada passo. */
@@ -63,6 +67,8 @@ export interface Me {
   nome?: string;
   avatar?: string;
   perfil?: string | null;
+  /** A versão do seu mapa (o do seu jogo) no endereço das imagens. */
+  mapa?: string;
   jogo?: { lugar: string; atualizado: number; menina: boolean; visual?: string; forma?: Form; estado?: string; balao?: string } | null;
 }
 
@@ -80,7 +86,9 @@ export interface MapMeta {
   region: string;
   /** o meio de Pallet Town (quando não há ninguém para mostrar) */
   inicio: { x: number; y: number };
-  views: Record<string, { w: number; h: number; v: string; tiles?: { size: number; levels: { w: number; h: number }[] } }>;
+  views: Record<string, { w: number; h: number; v: string; tiles?: { size: number; levels: { w: number; h: number }[] }; escura?: true }>;
+  /** A versão do mapa de quem ainda não tem jogo (o começo do jogo). */
+  versao: string;
 }
 
 /** O id do tipo ("fire", "water"…); o nome e a cor vêm na casca (boot.config.tipos). */

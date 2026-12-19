@@ -32,8 +32,16 @@
 ### ⌨️ Comandos de barra: ficaram para depois
 - Os comandos de barra (`/`) ficaram no ar por alguns minutos e foram desligados para serem pensados com calma. Continue com os comandos com ponto, como `.jogar` e `.equipe`; se o Discord ainda mostrar algum `/`, o bot responde com o comando com ponto certo.
 
+### 🔐 Site só para quem é do servidor
+- O site agora pede **login com o Discord** em todas as páginas. Quem está no nosso servidor entra normalmente; quem não está fica na tela de entrar, com o aviso.
+- **Tela de entrar nova:** o logo, uma frase, o botão **Entrar com o Discord** e o aviso de que é só para quem joga no servidor. Se algo der errado, ela diz o motivo (conta fora do servidor, sessão expirada, login cancelado ou com erro) e, depois de entrar, você volta para a página que tentou abrir.
+- Mapa, bonecos, perfis, ranking, busca, Acontecendo e o ao vivo só abrem para quem entrou, e nada disso fica guardado no Cloudflare para outra pessoa. O bot continua sincronizando normalmente.
+
 ### 🔦 Mapa do site igual ao seu jogo agora
-- **Caverna escura:** no Rock Tunnel sem Flash, o **Meu jogo** fica preto fora do mesmo círculo pequeno da tela do bot, que anda junto com o seu boneco (ao vivo e na viagem). Pessoas, itens, placas e portas no escuro nem aparecem, como no jogo. Usou Flash, a caverna acende. Na vista de todos a caverna fica clara (o mapa é o guia) e os bonecos de quem está lá aparecem normalmente.
+- **O mapa é sempre o do seu jogo:** a camada "Meu jogo" saiu, porque agora todo mapa (o grande, o do Início e o dos perfis) mostra o ponto da sua história.
+- **Rock Tunnel escuro em todo lugar:** para quem não está lá dentro com Flash, a caverna fica preta no mapa, no perfil, no Início e na viagem, e de quem está nela aparece só o círculo pequeno em volta do boneco (mesmo que ele tenha Flash). Nada fora da luz aparece: nem pessoas, itens, placas, escadas, outros jogadores ou o caminho da viagem.
+- **O mapa acompanha você:** subiu uma escada, entrou numa porta, caiu num buraco, usou Fly ou a viagem chegou, e o mapa já abre no lugar novo, em você. Se você estava olhando outro lugar, o mapa fica e aparece um aviso com **Ir até você**.
+- **Caverna escura:** no Rock Tunnel sem Flash, o seu mapa fica preto fora do mesmo círculo pequeno da tela do bot, que anda junto com o seu boneco (ao vivo e na viagem). Pessoas, itens, placas e portas no escuro nem aparecem, como no jogo. Usou Flash, a caverna acende só para você.
 - **O mapa em que você está** mostra o que aconteceu agora e ainda vale até você sair dele, como no jogo: o item que você acabou de pegar, a Arvorezinha cortada, a pedra quebrada, a pedra do Strength empurrada e os itens escondidos que o Itemfinder mostrou.
 - **Portas e passagens pela história:** as barreiras do Silph Co abrem conforme o Card Key, a barreira de pedra da Victory Road, as portas da Elite Four, os interruptores da Pokémon Mansion e quem muda de lugar ao entrar num mapa agora aparecem como o bot mostraria ao entrar nele agora.
 - Corrigido: alguém tirado do mapa em que você está sumia também de outros mapas no site.

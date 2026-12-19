@@ -6,6 +6,7 @@ import { featuredSpecies } from "../modules/missions/rules.js";
 import { itemsList, movesList, pokedexList } from "./catalogData.js";
 import type { SiteContext } from "./context.js";
 import { REGION, type MapView } from "./map.js";
+import { START_VERSION } from "./status.js";
 import { npcList } from "./npcData.js";
 import { buildNpcs, type Npc } from "./npcs.js";
 
@@ -41,10 +42,19 @@ export function createSiteData(ctx: SiteContext) {
     return npcs;
   };
 
-  /** O mapa em tela cheia: cada vista com o tamanho, os blocos, os marcadores e as áreas. */
+  /**
+   * O mapa em tela cheia: cada vista com o tamanho, os blocos, os marcadores e as áreas. A caverna escura vai sem
+   * marcadores (escura: true): quem está nela recebe só o que vê no /api/eu/mapa (marcadores).
+   */
   const mapData = once(() => ({
     region: REGION,
-    views: Object.fromEntries(views.map((view) => [view.id, { id: view.id, label: view.label, width: view.width, height: view.height, v: viewVersion(view), ...(view.tiles ? { tiles: { size: view.tiles.size, levels: view.tiles.levels } } : {}), markers: view.markers, areas: view.areas }])),
+    versao: START_VERSION,
+    views: Object.fromEntries(
+      views.map((view) => {
+        const dark = Boolean(view.dark);
+        return [view.id, { id: view.id, label: view.label, width: view.width, height: view.height, v: viewVersion(view), ...(view.tiles ? { tiles: { size: view.tiles.size, levels: view.tiles.levels } } : {}), markers: dark ? [] : view.markers, areas: view.areas, ...(dark ? { escura: true } : {}) }];
+      }),
+    ),
   }));
 
   /** O lugar de cada nome ("Viridian Forest" leva a MAP_VIRIDIAN_FOREST): o lugar do "Acontecendo" vira link do mapa. */
@@ -61,7 +71,7 @@ export function createSiteData(ctx: SiteContext) {
     featured,
     npcIndex,
     mapData,
-    mapMeta: once(() => mapMeta(views)),
+    mapMeta: once(() => ({ ...mapMeta(views), versao: START_VERSION })),
     placeOf: (label: string) => placeIds().get(label),
     pokedex: once(() => pokedexList(catalog)),
     moves: once(() => movesList(catalog)),
@@ -79,6 +89,6 @@ export function mapMeta(views: MapView[]) {
   return {
     region: REGION,
     inicio: pallet ? { x: pallet.x + pallet.w / 2, y: pallet.y + pallet.h / 2 } : { x: 0, y: 0 },
-    views: Object.fromEntries(views.map((view) => [view.id, { w: view.width, h: view.height, v: viewVersion(view), ...(view.tiles ? { tiles: { size: view.tiles.size, levels: view.tiles.levels } } : {}) }])),
+    views: Object.fromEntries(views.map((view) => [view.id, { w: view.width, h: view.height, v: viewVersion(view), ...(view.tiles ? { tiles: { size: view.tiles.size, levels: view.tiles.levels } } : {}), ...(view.dark ? { escura: true } : {}) }])),
   };
 }

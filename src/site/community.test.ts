@@ -9,7 +9,9 @@ import { createSite, type SiteRequest } from "./server.js";
 const hasAssets = existsSync(path.join(paths.assets, "overworld"));
 const ENV = { DISCORD_CLIENT_ID: "123456789012345678", DISCORD_CLIENT_SECRET: "segredo-de-teste", SITE_SYNC_TOKEN: "token-de-teste", SITE_URL: "https://exemplo.test" };
 const BOT = "Bearer token-de-teste";
-const request = (pathname: string, extra: Partial<SiteRequest> = {}): SiteRequest => ({ method: "GET", pathname, search: new URLSearchParams(), cookies: {}, ...extra });
+/** Quem entrou com o Discord (o site só abre com login): sem jogo e sem servidor em comum com ninguém do teste. */
+const VISITOR = parseCookies(sessionCookie(authConfig(ENV)!, { id: "100000000000000099", name: "Visita", avatar: null, guilds: ["999999999999999999"] }).split(";")[0]);
+const request = (pathname: string, extra: Partial<SiteRequest> = {}): SiteRequest => ({ method: "GET", pathname, search: new URLSearchParams(), cookies: VISITOR, ...extra });
 
 const profile = (caught: number[], extra: Record<string, unknown> = {}) => ({
   trainerId: 4821,
@@ -46,7 +48,9 @@ test("site: perfil, ranking, Acontecendo e Pokédex do servidor, com os nomes s�
   const cookies = parseCookies(sessionCookie(authConfig(ENV)!, { id: "100000000000000001", name: "ash", avatar: null, guilds: ["111111111111111111"] }).split(";")[0]);
 
   // perfil: só com login, só de quem divide um servidor
-  assert.equal((await json("/api/perfil/misty")).status, 401);
+  const anonymous = { cookies: {} };
+  assert.equal((await json("/api/perfil/misty", anonymous)).status, 401);
+  assert.equal((await json("/api/perfil/misty")).status, 404, "quem entrou e não divide um servidor com ela não acha");
   const misty = await json("/api/perfil/MISTY", { cookies });
   assert.equal(misty.status, 200);
   assert.equal(misty.body.nome, "misty");
@@ -56,10 +60,12 @@ test("site: perfil, ranking, Acontecendo e Pokédex do servidor, com os nomes s�
   assert.ok(misty.body.conquistas.find((entry: { id: string; tem: boolean }) => entry.id === "caught-1").tem);
   assert.equal((await json("/api/perfil/longe", { cookies })).status, 404);
   assert.equal((await get("/perfil/misty", { cookies })).status, 200);
-  assert.equal((await get("/perfil/misty")).status, 401);
+  const outside = await get("/perfil/misty", anonymous);
+  assert.equal(outside.status, 302);
+  assert.equal(outside.headers?.location, "/entrar?volta=%2Fperfil%2Fmisty");
 
   // ranking: as abas com dado, a sua posição e ninguém de fora do servidor
-  assert.equal((await json("/api/ranking")).status, 401);
+  assert.equal((await json("/api/ranking", anonymous)).status, 401);
   const ranking = (await json("/api/ranking", { cookies, search: new URLSearchParams({ aba: "pokedex" }) })).body;
   assert.ok(ranking.abas.some((tab: { id: string }) => tab.id === "pokedex"));
   assert.equal(ranking.aba, "pokedex");
@@ -70,9 +76,10 @@ test("site: perfil, ranking, Acontecendo e Pokédex do servidor, com os nomes s�
   const eventos = [{ at: Date.now(), tipo: "captura", userId: "100000000000000002", especie: 25, nivel: 5, lugar: "Route 1" }];
   assert.equal((await get("/api/bot/eventos", { method: "POST", body: { eventos } })).status, 401);
   assert.equal((await get("/api/bot/eventos", { method: "POST", authorization: BOT, body: { eventos } })).status, 200);
-  const anonymous = (await json("/api/acontecendo")).body.eventos[0];
-  assert.equal(anonymous.grupo, "captura");
-  assert.doesNotMatch(anonymous.texto, /misty/);
+  assert.equal((await json("/api/acontecendo", anonymous)).status, 401);
+  const stranger = (await json("/api/acontecendo")).body.eventos[0];
+  assert.equal(stranger.grupo, "captura");
+  assert.doesNotMatch(stranger.texto, /misty/);
   const seen = (await json("/api/acontecendo", { cookies })).body.eventos[0].texto;
   assert.match(seen, /href="\/perfil\/misty"/);
   // o Pokémon leva à Pokédex e o lugar ao mapa
@@ -80,7 +87,7 @@ test("site: perfil, ranking, Acontecendo e Pokédex do servidor, com os nomes s�
   assert.match(seen, /<a class="place" href="\/mapa\?local=MAP_ROUTE1">/);
 
   // Jogadores: só com login, só quem divide um servidor
-  assert.equal((await json("/api/treinadores")).status, 401);
+  assert.equal((await json("/api/treinadores", anonymous)).status, 401);
   const trainers = (await json("/api/treinadores", { cookies })).body.treinadores;
   assert.deepEqual(trainers.map((entry: { nome: string }) => entry.nome).sort(), ["ash", "misty"]);
   const ash = trainers.find((entry: { nome: string }) => entry.nome === "ash");
@@ -90,10 +97,11 @@ test("site: perfil, ranking, Acontecendo e Pokédex do servidor, com os nomes s�
   assert.match(ash.foto, /^\/img\/foto\//);
   assert.equal((await get("/jogadores")).status, 200);
 
-  // a busca: Pokémon, golpes, itens, NPCs e lugares para todo mundo; jogadores só para quem entrou (e só os visíveis)
-  const anonymousSearch = (await json("/api/busca", { search: new URLSearchParams({ q: "mis" }) })).body;
-  assert.equal(anonymousSearch.logado, false);
-  assert.ok(!anonymousSearch.grupos.some((group: { id: string }) => group.id === "jogadores"));
+  // a busca: só com login; os jogadores, só os visíveis para quem procura
+  assert.equal((await json("/api/busca", { ...anonymous, search: new URLSearchParams({ q: "mis" }) })).status, 401);
+  const strangerSearch = (await json("/api/busca", { search: new URLSearchParams({ q: "mis" }) })).body;
+  assert.equal(strangerSearch.logado, true);
+  assert.deepEqual(strangerSearch.grupos.find((group: { id: string }) => group.id === "jogadores")?.itens ?? [], [], "a jogadora misty não aparece para quem não divide um servidor (a líder Misty, NPC, sim)");
   const found = (await json("/api/busca", { cookies, search: new URLSearchParams({ q: "mis" }) })).body.grupos;
   assert.deepEqual(found.find((group: { id: string }) => group.id === "jogadores").itens.map((hit: { titulo: string; href: string }) => [hit.titulo, hit.href]), [["misty", "/perfil/misty"]]);
   assert.ok(!JSON.stringify(found).includes("longe"));
@@ -112,10 +120,11 @@ test("site: perfil, ranking, Acontecendo e Pokédex do servidor, com os nomes s�
   assert.equal((await json("/api/pokedex/pikachu")).body.nome, "Pikachu");
   assert.equal((await json("/api/pokedex/nada")).status, 404);
 
-  // no mapa, quem não entrou vê onde estão, sem nome
+  // no mapa, quem não divide um servidor vê onde estão, sem nome (e quem não entrou não vê nada)
+  assert.equal((await json("/api/jogadores", anonymous)).status, 401);
   const map = (await json("/api/jogadores")).body.jogadores;
   assert.equal(map.length, 3);
-  assert.ok(map.every((entry: { nome?: string }) => entry.nome === undefined));
+  assert.deepEqual(map.map((entry: { nome?: string }) => entry.nome ?? null).sort(), ["longe", null, null].sort());
   const mine = (await json("/api/jogadores", { cookies })).body.jogadores;
   assert.deepEqual(mine.map((entry: { nome?: string }) => entry.nome ?? null).sort(), ["ash", "misty", null].sort());
 });

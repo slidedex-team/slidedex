@@ -7,6 +7,8 @@ import { currentSpot, FORM_ICON, FORMS, BALLOONS, nameOf, pathSpot, spriteUrl, s
 import { personNode, placePerson, type Person } from "./sprites.js";
 import { updateTiles as drawTiles } from "./tiles.js";
 import { darkBands, litPixels, seenInDark, type Darkness } from "./dark.js";
+import { mapChange } from "./follow.js";
+import { boot } from "../boot.js";
 
 /**
  * O mapa em tela cheia: os blocos de Kanto e das Sevii Islands, as pessoas, placas e portas de cada lugar, quem está
@@ -61,10 +63,15 @@ export function startMap(data: any): () => void {
   let ty = 0;
   let selected: any = null;
   const hidden = new Set<any>();
-  const wantsMe = new URLSearchParams(location.search).get("eu") === "1";
+  // o endereço de quando a página abriu (o mapa reescreve a URL ao abrir o lugar)
+  const opened = new URLSearchParams(location.search);
+  const wantsMe = opened.get("eu") === "1";
   let me: any = null;
-  let mine = true;
-  const personal = () => Boolean(me && mine);
+  // o mapa é sempre o do seu jogo (sem jogo: o começo do jogo); não existe mais a vista "guia" sem estado
+  const personal = () => Boolean(me);
+  /** A versão do seu jogo no endereço das imagens do mapa (a casca já traz; muda quando muda a sua história). */
+  let accountVersion: string = (boot.dados?.["/api/eu"]?.body as any)?.mapa || data.versao || "";
+  const mapVersion = () => (me && me.versao) || accountVersion;
 
   const dpr = () => window.devicePixelRatio || 1;
   // translate em pixels da tela de verdade (monitor com escala 125%/150% também fica alinhado)
@@ -111,8 +118,7 @@ export function startMap(data: any): () => void {
     });
   }
   function tileUrl(level, x, y) {
-    const base = personal() ? "/img/meu-mapa/" : "/img/map/";
-    return base + view.id + "/t/" + level + "/" + x + "_" + y + ".png?v=" + (personal() ? me.versao + "-" : "") + (view.v || "") + (bust ? "-" + bust : "");
+    return "/img/mapa/" + view.id + "/t/" + level + "/" + x + "_" + y + ".png?v=" + mapVersion() + "-" + (view.v || "") + (bust ? "-" + bust : "");
   }
   function updateTiles() {
     if (!view) return;
@@ -386,7 +392,10 @@ export function startMap(data: any): () => void {
       known.node?.remove();
       known.node = null;
     }
-    if (view) renderPlayers();
+    if (view) {
+      placeLights();
+      placePeople();
+    }
     schedulePlayersPanel();
     if (picked && people.has(picked)) renderPlayerCard();
     if (wantsPlayer && !shownWanted && people.has(wantsPlayer)) {
@@ -427,9 +436,23 @@ export function startMap(data: any): () => void {
     updateDark(now);
     return busy;
   }
+  /**
+   * Caverna escura: o servidor manda o mapa preto e, de cada jogador que está nela, só o círculo aceso em volta dele
+   * (luz). Onde você está com Flash a caverna já vem clara; no seu escuro, o véu cobre os círculos fora do seu.
+   */
+  function placeLights() {
+    for (const node of stage.querySelectorAll<HTMLElement>(".luz")) node.remove();
+    if (!view || !view.escura || (me && me.mapa === view.id && !me.escuro)) return;
+    for (const person of people.values()) {
+      const luz = person.data.luz;
+      if (!luz || person.data.view !== view.id) continue;
+      stage.append(el("img", { class: "luz", src: luz.src, alt: "", draggable: "false", style: "left:" + luz.x + "px;top:" + luz.y + "px;width:" + (2 * luz.raio + 1) + "px;height:" + (2 * luz.raio + 1) + "px" }));
+    }
+  }
   function renderPlayers() {
     for (const node of stage.querySelectorAll<HTMLElement>(".pl")) node.remove();
     for (const person of people.values()) person.node = null;
+    placeLights();
     placePeople();
   }
   function peopleFrame(time: number) {
@@ -448,9 +471,9 @@ export function startMap(data: any): () => void {
   requestAnimationFrame(peopleFrame);
 
   /**
-   * A caverna escura sem Flash no "Meu jogo", como a tela do bot: preto fora do círculo em volta do seu boneco (junto
-   * com a caminhada e a viagem) e, fora do alcance, as pessoas, placas, portas e itens nem aparecem. Na vista de todos
-   * (sem entrar ou com o Meu jogo desligado) e nos outros lugares a caverna fica clara: o mapa é o guia.
+   * A caverna escura em que você está sem Flash, como a tela do bot: preto fora do círculo em volta do seu boneco e,
+   * fora do alcance, as pessoas, placas, portas e itens nem aparecem. Fora dela (ou para quem não está nela) a
+   * caverna já vem preta do servidor, com só o círculo de cada jogador que está lá dentro.
    */
   let veil: HTMLElement | null = null;
   function darkness(): Darkness | null {
@@ -478,11 +501,9 @@ export function startMap(data: any): () => void {
   function updateDark(now = performance.now()) {
     const dark = darkness();
     if (!dark || !veil) return;
-    // o boneco: andando na viagem, o da viagem; senão, o seu (no meio do passo de um bloco ao outro)
-    const trip = walker && walker.isConnected ? walkerSpot() : null;
-    const own = [...people.values()].find((person) => person.data.voce);
-    const shown = own ? currentSpot(own, now, clock()) : null;
-    const spot = trip && trip.v === view.id ? { x: trip.x - 8, y: trip.y - 8 } : shown && shown.v === view.id ? shown : me.voce;
+    // o círculo fica onde o bot salvou você: é ali que o servidor recortou a luz (o mapa em volta vem preto)
+    void now;
+    const spot = me.voce;
     const cx = spot.x + 8;
     const cy = spot.y + 8;
     const [hole, ...slots] = [...veil.children] as HTMLElement[];
@@ -631,6 +652,8 @@ export function startMap(data: any): () => void {
   }
 
   function syncMarkers() {
+    // caverna escura: o servidor manda só o que você vê dela (com Flash, tudo; sem, o que está perto; fora dela, nada)
+    for (const entry of Object.values<any>(data.views)) if (entry.escura) entry.markers = (me && me.marcadores && me.marcadores[entry.id]) || [];
     for (const entry of Object.values<any>(data.views)) {
       for (const marker of entry.markers) {
         if (!marker.oid) continue;
@@ -646,12 +669,15 @@ export function startMap(data: any): () => void {
   function mapSrc(id) {
     // a versão da imagem na URL: sem ela, navegador e CDN continuam com o mapa velho (de outro tamanho) depois de um deploy
     const version = (data.views[id] && data.views[id].v) || "";
-    return personal() ? "/img/meu-mapa/" + id + ".png?v=" + me.versao + "-" + version : "/img/map/" + id + ".png?v=" + version;
+    return "/img/mapa/" + id + ".png?v=" + mapVersion() + "-" + version;
   }
 
 
-  /** Vai até o jogador (ou até o boneco, se ele está viajando) já com zoom de perto: umas 13 casas na menor medida. */
-  function goToMe() {
+  /**
+   * Vai até o jogador (ou até o boneco, se ele está viajando) já com zoom de perto: umas 13 casas na menor medida.
+   * panel: abre o painel "Você está aqui" (acompanhando você de um mapa para outro, o painel fica como estava).
+   */
+  function goToMe(panel = true) {
     if (!me || !me.voce) return;
     // a viagem ainda não chegou: quando chegar, se ele está andando, vai até o boneco
     if (!travel) loadTravel().then(() => walkerSpot() && goToMe());
@@ -659,7 +685,11 @@ export function startMap(data: any): () => void {
     if (spot) follow = true;
     const where = spot && data.views[spot.v] ? { view: spot.v, x: spot.x, y: spot.y } : { view: me.voce.view, x: me.voce.x + 8, y: me.voce.y + 8 };
     if (view.id !== where.view) openView(where.view, { x: where.x, y: where.y, area: where.view === data.region });
-    showMe();
+    else {
+      reloadImage(true);
+      renderStage();
+    }
+    if (panel) showMe();
     const close = snap(Math.min(viewport.clientWidth, viewport.clientHeight) / (16 * 13));
     if (close > zoom) zoom = close;
     centerOn(where.x, where.y);
@@ -1263,10 +1293,8 @@ export function startMap(data: any): () => void {
       const runs: any[] = [];
       let run: any = null;
       for (const point of alt) {
-        if (point.v !== view.id) {
-          run = null;
-          continue;
-        }
+        if (point.v !== view.id || point.g) run = null;
+        if (point.v !== view.id) continue;
         if (!run) runs.push((run = []));
         run.push(point.x + "," + point.y);
       }
@@ -1289,10 +1317,9 @@ export function startMap(data: any): () => void {
     const moving = Boolean(travel && travel.viagem && travel.viagem.andando && travel.viagem.caminho === route);
     let current: any = null;
     route.forEach((point, index) => {
-      if (point.v !== view.id) {
-        current = null;
-        return;
-      }
+      // fora desta vista ou depois de um trecho escondido (caverna escura): a linha quebra
+      if (point.v !== view.id || point.g) current = null;
+      if (point.v !== view.id) return;
       if (!current) trailRuns.push((current = { from: index, points: [] }));
       current.points.push(point);
     });
@@ -1888,28 +1915,14 @@ export function startMap(data: any): () => void {
     });
   }
 
-  /** Quem entrou e joga: o "Meu jogo" nas camadas (o mapa no ponto da sua história) e o botão de ir até você. */
+  /** Quem entrou e joga: o botão de ir até você (o mapa já é sempre o do seu jogo). */
   function setupMine() {
-    const toggle = el("label", { class: "layer-opt mine", title: "Mostrar o mapa no ponto da história em que você está" }, el("input", { type: "checkbox", checked: true }), icon("navigation"), el("span", null, "Meu jogo"));
-    const input = toggle.querySelector("input")!;
     findMeButton.hidden = false;
     findMeButton.title = "Ir até você (" + me.lugar + ")";
     findMeButton.onclick = () => {
-      if (!mine) input.click();
       stopFollowing();
       goToMe();
     };
-    input.addEventListener("change", () => {
-      mine = input.checked;
-      syncMarkers();
-      const keep = { tx, ty, zoom };
-      reloadImage();
-      renderStage();
-      ({ tx, ty, zoom } = keep);
-      apply();
-      if (selected) selectMarker(selected);
-    });
-    byId("layers").prepend(toggle);
   }
 
   account().then((reply) => {
@@ -1926,8 +1939,7 @@ export function startMap(data: any): () => void {
         reloadImage();
         renderStage();
         // abrindo o mapa (sem um lugar nem um jogador na URL), ele já vai até você
-        const params = new URLSearchParams(location.search);
-        if (wantsMe || (!params.get("local") && !params.get("jogador"))) goToMe();
+        if (wantsMe || (!opened.get("local") && !opened.get("jogador"))) goToMe();
         else if (selected) selectMarker(selected);
       })
       .catch(() => {});
@@ -1941,8 +1953,13 @@ export function startMap(data: any): () => void {
 
   /** Atualizar: o progresso salvo pelo bot, quem está onde e a imagem, sem recarregar a página. */
   let refreshing = false;
+  // chegou outra mudança no meio (subiu a escada e já desceu outra): atualiza de novo assim que terminar
+  let refreshAgain = false;
   function refresh(retry = false) {
-    if (refreshing) return;
+    if (refreshing) {
+      refreshAgain = true;
+      return;
+    }
     refreshing = true;
     refreshButton.classList.add("spin");
     // depois de um erro, pede as imagens de novo de verdade (sem o cache do navegador)
@@ -1952,6 +1969,10 @@ export function startMap(data: any): () => void {
     const done = () => {
       refreshing = false;
       refreshButton.classList.remove("spin");
+      if (refreshAgain) {
+        refreshAgain = false;
+        refresh();
+      }
     };
     loadPlayers();
     if (me) loadTravel();
@@ -1968,15 +1989,50 @@ export function startMap(data: any): () => void {
       : Promise.resolve();
     mineReady.then(() => {
       const keep = { tx, ty, zoom };
-      reloadImage(true);
-      renderStage();
-      ({ tx, ty, zoom } = keep);
-      apply();
+      // outra mudança chegou no meio desta: quem decide ir junto (ou avisar) é a próxima, já com o mapa de agora
+      const going = chase && !refreshAgain;
+      if (going) chase = false;
+      // você mudou de mapa enquanto olhava o seu boneco: o mapa vai junto (com a Poké Ball enquanto o novo carrega)
+      if (going && me && me.voce) goToMe(false);
+      else {
+        reloadImage(true);
+        renderStage();
+        ({ tx, ty, zoom } = keep);
+        apply();
+      }
       if (selected) selectMarker(selected);
+      if (!refreshAgain) {
+        if (wentTo && !going) movedNotice(wentTo);
+        wentTo = "";
+      }
       setTimeout(() => alive() && done(), 600);
     });
   }
   refreshButton.addEventListener("click", () => refresh());
+
+  /**
+   * Trocar de mapa (escada, porta, buraco, Fly, Dig, fim da viagem): se você estava olhando o seu boneco (ele estava
+   * na tela) ou seguindo ele, o mapa vai junto para o mapa novo, centrado em você. Se estava olhando outro lugar de
+   * propósito (arrastou para longe ou abriu outro lugar), o mapa fica onde está e um aviso leva até você.
+   */
+  let chase = false;
+  let wentTo = "";
+  function onScreen(point: { view: string; x: number; y: number }) {
+    if (!view || point.view !== view.id) return false;
+    const sx = (point.x + 8) * zoom + tx;
+    const sy = (point.y + 8) * zoom + ty;
+    return sx >= 0 && sx <= viewport.clientWidth && sy >= 0 && sy <= visibleHeight();
+  }
+  function watching(before: { view: string; x: number; y: number } | null) {
+    const own = [...people.values()].find((person) => person.data.voce);
+    return { seguir: Boolean(follow), seguindoVoce: Boolean(own && following === own.data.id), naTela: Boolean(before && onScreen(before)) };
+  }
+  function movedNotice(place: string) {
+    clearTimeout(statusTimer);
+    status.replaceChildren(el("span", {}, "Você foi para " + place + "."), el("button", { type: "button", class: "btn", onclick: () => { hideStatus(); stopFollowing(); goToMe(false); } }, icon("navigation"), el("span", {}, "Ir até você")));
+    status.hidden = false;
+    statusTimer = window.setTimeout(hideStatus, 12000);
+  }
 
   // o painel: as abas Jogadores e Lugar; no computador dá para esconder, no celular é uma gaveta (puxa pela alça)
   const tabs = [...panelWrap.querySelectorAll<HTMLElement>("[data-ptab]")];
@@ -2060,10 +2116,14 @@ export function startMap(data: any): () => void {
   function onSelf(update) {
     if (!me) return;
     liveAt = Math.max(liveAt, update.atualizado);
-    // a história mudou (o que a imagem do mapa mostra): tudo de novo
-    if (update.versao !== me.versao) {
+    const before = me.voce;
+    const change = mapChange(before, update.voce, watching(before));
+    if (change === "acompanhar") chase = true;
+    else if (change === "avisar") wentTo = update.lugar;
+    // a história mudou (o que a imagem do mapa mostra) ou você andou na caverna escura (o que dá para ver muda): tudo de novo
+    if (update.versao !== me.versao || (me.escuro && JSON.stringify(update.voce) !== JSON.stringify(before))) {
       tripSig = update.viagem;
-      if (!refreshing) refresh();
+      refresh();
       return;
     }
     const moved = JSON.stringify(update.voce) !== JSON.stringify(me.voce);

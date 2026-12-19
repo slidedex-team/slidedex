@@ -17,6 +17,8 @@ export interface PageSpec {
   /** leva também o perfil de quem entrou (o início mostra o seu jogo do lado do mapa) */
   mine?: boolean;
   status?: number;
+  /** Dados que podem ir até para quem ainda não entrou (a tela de entrar: se o login está configurado). */
+  open?: Record<string, unknown>;
 }
 
 /** O que toda página leva: quem entrou (o cabeçalho e as saudações) e os jogadores (o "online" e o mapa pequeno). */
@@ -29,7 +31,7 @@ export const DESCRIPTIONS = {
   mapa: "Mapa de Kanto e das Sevii Islands no SlideDex: quem está jogando agora, as pessoas, placas e lojas e os Pokémon de cada rota.",
   comandos: "Como começar a jogar o SlideDex no Discord e a lista de comandos.",
   personagem: "Monte a foto de treinadora da sua Leaf no SlideDex: roupa, cabelo, chapéu, sapatos e cores.",
-  entrar: "Entre com o Discord para ver o mapa ao vivo do servidor, o ranking e o seu perfil.",
+  entrar: "O SlideDex é só de quem joga no servidor: entre com o Discord para ver o mapa ao vivo, o ranking e o seu perfil.",
   jogadores: "Os treinadores do servidor no SlideDex: insígnias, Pokédex e quem está jogando agora.",
 };
 
@@ -52,6 +54,8 @@ export function pageRoutes(ctx: SiteContext, data: SiteData, api: SiteApi, stati
 
   /** A casca com os dados da tela (os mesmos para todo mundo, guardados quando a página é pública) e os de quem pediu. */
   async function render(request: SiteRequest, spec: PageSpec, sharedReads?: Record<string, unknown>): Promise<Reply> {
+    // quem ainda não entrou (a tela de entrar, o 404 de um endereço aberto) não leva dado nenhum do jogo na casca
+    if ("erro" in ctx.access(request)) return htmlReply(shellPage({ title: spec.title, ...(spec.description ? { description: spec.description } : {}), data: spec.open ?? {} }), spec.status ?? 200, PRIVATE);
     const reads = { ...(sharedReads ?? (await readAll(request, spec.reads ?? []))) };
     await readAll(request, [...ALWAYS, ...(spec.personalReads ?? [])], reads);
     if (spec.mine) {

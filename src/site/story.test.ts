@@ -9,12 +9,14 @@ import { newGame, type CampaignState } from "../modules/campaign/state.js";
 import { loadWorld } from "../modules/campaign/world.js";
 import { sitePlayer } from "../modules/site/SiteSync.js";
 import type { CampaignRow } from "../db/schema.js";
+import { decodeRgba } from "../modules/battle-render/image.js";
 import { authConfig, parseCookies, sessionCookie } from "./auth.js";
 import { darkBands, litPixels, seenInDark } from "./client/map/dark.js";
 import { parsePlayers, PlayerStore, type PlayerRecord } from "./players.js";
 import { createSite, type SiteRequest } from "./server.js";
 import { darknessOf, stateVersion } from "./status.js";
 import { storyState } from "./story.js";
+import { hideTrail } from "./travel.js";
 
 const hasAssets = existsSync(path.join(paths.assets, "overworld"));
 const ENV = { DISCORD_CLIENT_ID: "123456789012345678", DISCORD_CLIENT_SECRET: "segredo-de-teste", SITE_SYNC_TOKEN: "token-de-teste", SITE_URL: "https://exemplo.test" };
@@ -131,9 +133,17 @@ test("história de cada mapa: a cena só vale no mapa em que o jogador está e o
 test("site: Meu jogo no Rock Tunnel escuro, a cena do mapa e as portas do Silph Co como o bot", { skip: !hasAssets && "sem assets (npm run assets)" }, async () => {
   const site = await createSite({ env: ENV });
   const get = (url: string, extra: Partial<SiteRequest> = {}) => site.handle(request(url, extra));
-  const cookies = parseCookies(sessionCookie(authConfig(ENV)!, { id: "123456789012345678", name: "Ash", avatar: null }).split(";")[0]);
-  const sync = async (state: Partial<PlayerRecord["state"]>, when: number) => assert.equal((await get("/api/sincronizar", { method: "POST", authorization: "Bearer token-de-teste", body: { players: [record(state, when)] } })).status, 200);
+  const login = (id: string, name: string) => parseCookies(sessionCookie(authConfig(ENV)!, { id, name, avatar: null, guilds: ["111111111111111111"] }).split(";")[0]);
+  const cookies = login("123456789012345678", "Ash");
+  // quem é do servidor e ainda não joga: o mapa dele é o do começo do jogo
+  const visitor = login("100000000000000099", "Visita");
+  const sync = async (state: Partial<PlayerRecord["state"]>, when: number) => assert.equal((await get("/api/sincronizar", { method: "POST", authorization: "Bearer token-de-teste", body: { players: [{ ...record(state, when), guilds: ["111111111111111111"] }] } })).status, 200);
   const mine = async () => JSON.parse((await get("/api/eu/mapa", { cookies })).body.toString()).jogo;
+  const pixels = async (body: unknown) => decodeRgba(body as Buffer);
+  const allBlack = (image: { data: Uint8Array }) => {
+    for (let i = 0; i < image.data.length; i += 4) if (image.data[i] || image.data[i + 1] || image.data[i + 2]) return false;
+    return true;
+  };
   const world = site.catalog.world;
   const ballId = world.maps[ROCK]!.objects.find((object) => object.x === 37 && object.y === 5)!.id;
   const t = Date.now();
@@ -144,10 +154,48 @@ test("site: Meu jogo no Rock Tunnel escuro, a cena do mapa e as portas do Silph 
   assert.deepEqual(me.voce, { view: ROCK, x: 36 * 16, y: 4 * 16 });
   assert.equal(me.objetos[ROCK + ":" + ballId].visible, true);
   const before = me.versao;
-  const silphPublic = (await get("/img/map/MAP_SILPH_CO_3F.png")).body;
-  const silphMine = await get("/img/meu-mapa/MAP_SILPH_CO_3F.png", { cookies });
+  // sem login, nenhuma imagem de mapa; os endereços de antes (públicos, com a caverna clara) não existem mais
+  assert.equal((await get("/img/mapa/" + ROCK + ".png")).status, 401);
+  assert.equal((await get("/img/map/" + ROCK + ".png", { cookies })).status, 404);
+  assert.equal((await get("/img/meu-mapa/" + ROCK + ".png", { cookies })).status, 404);
+  const silphPublic = (await get("/img/mapa/MAP_SILPH_CO_3F.png", { cookies: visitor })).body;
+  const silphMine = await get("/img/mapa/MAP_SILPH_CO_3F.png", { cookies });
   assert.equal(silphMine.status, 200);
+  assert.equal(silphMine.cache, "private, max-age=86400");
   assert.notDeepEqual(silphMine.body, silphPublic, "sem o cartão as portas do Silph Co ficam trancadas");
+
+  // o Rock Tunnel sem Flash: a imagem da caverna é preta para todo mundo, até para quem está nela (como no bot)
+  const rockMine = await pixels((await get("/img/mapa/" + ROCK + ".png", { cookies })).body);
+  assert.ok(allBlack(rockMine), "o Ash sem Flash: preto fora do círculo (o círculo vem à parte)");
+  assert.ok(allBlack(await pixels((await get("/img/mapa/" + ROCK + ".png", { cookies: visitor })).body)), "quem não está na caverna: preto");
+  // os marcadores: nada no /api/mapa de todos; o Ash recebe só o que está a até DARK_SIGHT blocos dele
+  assert.equal((await get("/api/mapa")).status, 401);
+  const data = JSON.parse((await get("/api/mapa", { cookies: visitor })).body.toString());
+  assert.deepEqual([data.views[ROCK].markers, data.views[ROCK].escura], [[], true]);
+  const all = site.maps.views.find((view) => view.id === ROCK)!.markers;
+  const place = site.maps.place(ROCK)!;
+  assert.ok(me.marcadores[ROCK].length > 0 && me.marcadores[ROCK].length < all.length, "só uma parte dos marcadores");
+  for (const marker of me.marcadores[ROCK]) assert.ok(seenInDark(marker, { x: place.ox + 36 * 16, y: place.oy + 4 * 16 }, DARK_SIGHT), "longe do Ash: " + marker.label);
+  assert.equal(JSON.parse((await get("/api/eu/mapa", { cookies: visitor })).body.toString()).jogo, null);
+  // o círculo aceso: o mesmo de render.ts (DARK_RADIUS), transparente fora dele, para quem quer que veja
+  const players = JSON.parse((await get("/api/jogadores", { cookies: visitor })).body.toString()).jogadores;
+  const ash = players[0];
+  assert.equal(ash.view, ROCK);
+  assert.deepEqual([ash.luz.x, ash.luz.y, ash.luz.raio], [place.ox + 36 * 16 + 8 - DARK_RADIUS, place.oy + 4 * 16 + 8 - DARK_RADIUS, DARK_RADIUS]);
+  assert.equal(JSON.parse((await get("/api/jogadores", { cookies })).body.toString()).jogadores[0].luz.src, ash.luz.src, "sem Flash o próprio Ash também só tem o círculo");
+  assert.equal((await get(ash.luz.src.split("?")[0], { cookies: {} })).status, 401);
+  const light = await get(ash.luz.src.split("?")[0], { cookies: visitor });
+  assert.equal(light.cache, "private, max-age=86400");
+  const circle = await pixels(light.body);
+  const size = 2 * DARK_RADIUS + 1;
+  assert.deepEqual([circle.width, circle.height], [size, size]);
+  const lit = litPixels(DARK_RADIUS);
+  let shown = 0;
+  for (let i = 0; i < lit.length; i++) {
+    if (!lit[i]) assert.equal(circle.data[i * 4 + 3], 0, "fora do círculo não aparece nada");
+    else if (circle.data[i * 4 + 3] === 255 && (circle.data[i * 4] || circle.data[i * 4 + 1] || circle.data[i * 4 + 2])) shown++;
+  }
+  assert.ok(shown > lit.filter(Boolean).length * 0.9, "dentro do círculo, o chão da caverna");
 
   // usou Flash e pegou o item na frente (a cena: removeobject): acende e o item some, com versão nova
   await sync({ flags: [FLASH], session: { objects: {}, hidden: [ballId], shown: [] } }, t + 1);
@@ -155,8 +203,40 @@ test("site: Meu jogo no Rock Tunnel escuro, a cena do mapa e as portas do Silph 
   assert.equal(me.escuro, undefined);
   assert.equal(me.objetos[ROCK + ":" + ballId].visible, false);
   assert.notEqual(me.versao, before);
+  // com Flash o Ash vê a caverna toda (e todos os marcadores); para os outros continua preta, só com o círculo dele
+  assert.ok(!allBlack(await pixels((await get("/img/mapa/" + ROCK + ".png", { cookies })).body)));
+  assert.equal(me.marcadores[ROCK].length, all.length);
+  assert.ok(allBlack(await pixels((await get("/img/mapa/" + ROCK + ".png", { cookies: visitor })).body)));
+  const withFlash = JSON.parse((await get("/api/jogadores", { cookies: visitor })).body.toString()).jogadores[0];
+  assert.ok(withFlash.luz, "mesmo com Flash, os outros veem só o círculo");
+  assert.equal(JSON.parse((await get("/api/jogadores", { cookies })).body.toString()).jogadores[0].luz, undefined, "o próprio Ash, com Flash, vê tudo");
 
   // as duas portas do 3º andar abertas com o cartão: igual ao mapa de todos
   await sync({ map: "MAP_ROUTE1", player: { x: 12, y: 30, facing: "up", elevation: 3 }, flags: ["FLAG_SILPH_3F_DOOR_1", "FLAG_SILPH_3F_DOOR_2"] }, t + 2);
-  assert.deepEqual((await get("/img/meu-mapa/MAP_SILPH_CO_3F.png", { cookies })).body, silphPublic);
+  assert.deepEqual((await get("/img/mapa/MAP_SILPH_CO_3F.png", { cookies })).body, silphPublic);
+  // saiu da caverna: ela fica preta para ele também, e o círculo some
+  assert.ok(allBlack(await pixels((await get("/img/mapa/" + ROCK + ".png", { cookies })).body)));
+  assert.equal(JSON.parse((await get("/api/jogadores", { cookies: visitor })).body.toString()).jogadores[0].luz, undefined);
+  assert.equal((await mine()).marcadores?.[ROCK], undefined);
+});
+
+test("escuridão: o caminho da viagem não entra desenhado na caverna escura (só quem está nela com Flash vê)", { skip: !hasAssets && "sem assets (npm run assets)" }, async () => {
+  const points = [{ v: "kanto", x: 0, y: 0, t: 0 }, { v: ROCK, x: 1, y: 1, t: 1 }, { v: ROCK, x: 2, y: 2, t: 2 }, { v: "kanto", x: 9, y: 9, t: 3 }, { v: "kanto", x: 10, y: 9, t: 4 }];
+  assert.deepEqual(hideTrail(points, (point) => point.v === ROCK), [points[0], { ...points[3], g: 1 }, points[4]], "a linha quebra onde estava a caverna");
+  assert.deepEqual(hideTrail(points.slice(1), (point) => point.v === ROCK), points.slice(3), "começando dentro, não tem o que quebrar");
+
+  const site = await createSite({ env: ENV });
+  const get = (url: string, extra: Partial<SiteRequest> = {}) => site.handle(request(url, extra));
+  const cookies = parseCookies(sessionCookie(authConfig(ENV)!, { id: "123456789012345678", name: "Ash", avatar: null, guilds: ["111111111111111111"] }).split(";")[0]);
+  const flags = ["FLAG_WORLD_MAP_PALLET_TOWN", "FLAG_WORLD_MAP_LAVENDER_TOWN", "FLAG_BADGE01_GET", "FLAG_BADGE02_GET"];
+  const travel = { abilities: { moves: { flash: "Pikachu", cut: "Pikachu" }, rods: [], items: [] }, repels: [], channel: true };
+  const ash = { ...record({ map: "MAP_ROUTE10", player: { x: 11, y: 21, facing: "down", elevation: 3 }, flags, visited: ["MAP_ROUTE10", "MAP_LAVENDER_TOWN", ROCK] } as Partial<PlayerRecord["state"]>), guilds: ["111111111111111111"], travel };
+  assert.equal((await get("/api/sincronizar", { method: "POST", authorization: "Bearer token-de-teste", body: { players: [ash] } })).status, 200);
+  const plan = JSON.parse((await get("/api/eu/viagem", { cookies, search: new URLSearchParams({ lugar: "h:LAVENDER_TOWN" }) })).body.toString()).plano;
+  assert.ok(plan.nomes.includes("Rock Tunnel"), "o caminho de Route 10 a Lavender passa pelo Rock Tunnel");
+  for (const rota of plan.rotas) {
+    assert.ok(rota.caminho.every((point: { v: string }) => !point.v.startsWith("MAP_ROCK_TUNNEL")), "nenhum ponto dentro da caverna");
+    assert.ok(rota.caminho.some((point: { g?: number }) => point.g === 1), "a linha quebra na saída");
+    for (const trainer of rota.previa.treinadores) if (trainer.lugar.startsWith("Rock Tunnel")) assert.equal(trainer.ponto, null, "o treinador da caverna não vira ponto no mapa");
+  }
 });

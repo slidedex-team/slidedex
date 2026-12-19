@@ -43,14 +43,17 @@ export const redirect = (location: string, cookies: string[] = []): Reply => ({ 
 export function send(request: IncomingMessage, response: ServerResponse, reply: Reply): void {
   const gzip = reply.gzip && /\bgzip\b/.test(String(request.headers["accept-encoding"] ?? ""));
   const body = gzip ? reply.gzip! : reply.body;
+  const { vary: extra, ...headers } = reply.headers ?? {};
+  const vary = [...(reply.gzip ? ["accept-encoding"] : []), ...(extra ? [extra].flat() : [])].join(", ");
   response.writeHead(reply.status, {
     "content-type": reply.type,
     "content-length": body.length,
     "cache-control": reply.cache,
     "x-content-type-options": "nosniff",
     "referrer-policy": "same-origin",
-    ...(gzip ? { "content-encoding": "gzip", vary: "accept-encoding" } : reply.gzip ? { vary: "accept-encoding" } : {}),
-    ...(reply.headers ?? {}),
+    ...(gzip ? { "content-encoding": "gzip" } : {}),
+    ...(vary ? { vary } : {}),
+    ...headers,
   });
   response.end(request.method === "HEAD" ? undefined : body);
 }

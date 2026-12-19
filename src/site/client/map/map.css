@@ -99,6 +99,7 @@
 .dark-veil .dark-hole{background:transparent;image-rendering:pixelated;image-rendering:crisp-edges}
 .stage.escuro .mk,.stage.escuro .pl.me,.stage.escuro .walker,.stage.escuro .ctx-pin{z-index:4}
 .mk.dark-off{display:none}
+.luz{position:absolute;z-index:1;display:block;max-width:none;image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none}
 .soon-veil{position:absolute;background:rgba(10,12,16,.55);display:grid;place-items:center;pointer-events:none}
 .soon-veil span{font-family:var(--f-d);font-weight:800;color:#fff;background:rgba(0,0,0,.5);border-radius:999px;padding:.3em .8em}
 

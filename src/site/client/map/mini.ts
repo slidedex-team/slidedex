@@ -19,7 +19,10 @@ export interface MiniMap {
  * O mapa pequeno (início, perfil e tela de entrar): os mesmos blocos e bonecos do mapa grande, sem arrastar nem zoom.
  * Quem está jogando aparece e anda ao vivo; quem viaja anda pelo caminho no relógio do servidor.
  */
-export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: number; names?: boolean } = {}): MiniMap {
+export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: number; names?: boolean; version?: string } = {}): MiniMap {
+  // o mapa é sempre o do jogo de quem está vendo (a versão dele no endereço; sem jogo, o começo do jogo). A versão
+  // acompanha o jogo ao vivo: mudou de mapa, usou Flash ou a história andou, as imagens vêm de novo
+  let version = live.selfNow()?.versao || options.version || meta.versao || "";
   const dpr = window.devicePixelRatio || 1;
   const zoom = Math.max(1, Math.round((options.zoom ?? 2) * dpr)) / dpr;
   const tiles = el("div", { class: "map-tiles" });
@@ -56,7 +59,7 @@ export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: n
     const { tx, ty } = camera();
     stage.style.transform = "translate(" + Math.round(tx * dpr) / dpr + "px," + Math.round(ty * dpr) / dpr + "px) scale(" + zoom + ")";
     const current = view;
-    updateTiles(tiles, nodes, current, { tx, ty, zoom, vw, vh }, (level, x, y) => "/img/map/" + current.id + "/t/" + level + "/" + x + "_" + y + ".png?v=" + (current.v ?? ""));
+    updateTiles(tiles, nodes, current, { tx, ty, zoom, vw, vh }, (level, x, y) => "/img/mapa/" + current.id + "/t/" + level + "/" + x + "_" + y + ".png?v=" + version + "-" + (current.v ?? ""));
   }
 
   function setView(id: string): void {
@@ -69,8 +72,36 @@ export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: n
     tiles.replaceChildren();
     nodes.clear();
     room.hidden = Boolean(next.tiles);
-    if (!next.tiles) room.src = "/img/map/" + id + ".png?v=" + (next.v ?? "");
+    if (!next.tiles) room.src = "/img/mapa/" + id + ".png?v=" + version + "-" + (next.v ?? "");
     for (const person of people.values()) person.node?.remove(), (person.node = null);
+    placeLights();
+  }
+
+  /**
+   * Caverna escura (vem preta do servidor): cada jogador lá dentro aparece só com o círculo aceso em volta dele. Se
+   * você está nela sem Flash, como no jogo, só o seu círculo, e os outros só quando estão dentro dele.
+   */
+  const lights: HTMLImageElement[] = [];
+  const ownDark = () => {
+    const self = [...people.values()].find((person) => person.data.voce)?.data;
+    return view && meta.views[view.id]?.escura && self?.luz && self.view === view.id ? self : undefined;
+  };
+  const seenByMe = (player: Player) => {
+    const self = ownDark();
+    if (!self || player.voce) return true;
+    return Math.hypot(player.x - self.x, player.y - self.y) <= self.luz!.raio;
+  };
+  function placeLights(): void {
+    for (const node of lights.splice(0)) node.remove();
+    if (!view || !meta.views[view.id]?.escura) return;
+    const self = ownDark();
+    for (const person of people.values()) {
+      const luz = person.data.luz;
+      if (!luz || person.data.view !== view.id || (self && person.data !== self)) continue;
+      const node = el("img", { class: "luz", src: luz.src, alt: "", draggable: "false", style: "left:" + luz.x + "px;top:" + luz.y + "px;width:" + (2 * luz.raio + 1) + "px;height:" + (2 * luz.raio + 1) + "px" });
+      stage.append(node);
+      lights.push(node);
+    }
   }
 
   function setPlayers(list: Player[], all: boolean): void {
@@ -88,6 +119,7 @@ export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: n
       known.node?.remove();
       known.node = null;
     }
+    placeLights();
   }
 
   function frame(time: number): void {
@@ -105,7 +137,7 @@ export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: n
           paint();
         }
       }
-      if (spot.v !== view.id) {
+      if (spot.v !== view.id || !seenByMe(person.data)) {
         if (person.node) person.node.style.display = "none";
         continue;
       }
@@ -125,6 +157,14 @@ export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: n
   });
   resize.observe(root);
   const off = live.on("players", ({ list, all }) => setPlayers(list, all));
+  const offSelf = live.on("self", (eu) => {
+    if (!eu.versao || eu.versao === version) return;
+    version = eu.versao;
+    tiles.replaceChildren();
+    nodes.clear();
+    if (view && !view.tiles) room.src = "/img/mapa/" + view.id + ".png?v=" + version + "-" + (view.v ?? "");
+    paint();
+  });
   setPlayers([...live.players.values()], true);
   requestAnimationFrame(frame);
 
@@ -143,6 +183,7 @@ export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: n
     destroy() {
       stopped = true;
       off();
+      offSelf();
       resize.disconnect();
       root.replaceChildren();
     },

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useMe } from "../hooks/useMe.js";
 import { createMini, type MiniMap as Mini } from "../map/mini.js";
 import type { MapMeta } from "../types.js";
 
@@ -9,16 +10,18 @@ import type { MapMeta } from "../types.js";
 export function MiniMap({ meta, focus, follow, names = true, className = "" }: { meta: MapMeta | undefined; focus?: { view: string; x: number; y: number } | null; follow?: string | null; names?: boolean; className?: string }) {
   const root = useRef<HTMLDivElement>(null);
   const mini = useRef<Mini | null>(null);
+  // o mapa no jogo de quem está vendo (a versão dele no endereço das imagens)
+  const version = useMe()?.mapa;
   useEffect(() => {
     if (!meta || !root.current) return;
-    const map = createMini(root.current, meta, { zoom: 2, names });
+    const map = createMini(root.current, meta, { zoom: 2, names, ...(version ? { version } : {}) });
     mini.current = map;
     map.focus(meta.region, meta.inicio.x, meta.inicio.y);
     return () => {
       map.destroy();
       mini.current = null;
     };
-  }, [meta, names]);
+  }, [meta, names, version]);
   const target = focus ? focus.view + ":" + Math.round(focus.x) + ":" + Math.round(focus.y) : "";
   useEffect(() => {
     if (!mini.current || !focus) return;

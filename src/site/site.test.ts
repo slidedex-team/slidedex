@@ -10,11 +10,14 @@ import { interaction } from "./interact.js";
 import { parsePlayers } from "./players.js";
 import { DEFAULT_LOOK, encodeLook, withPiece } from "../modules/look/catalog.js";
 import { createSite, type SiteRequest } from "./server.js";
+import { START_VERSION } from "./status.js";
 
 const hasAssets = existsSync(path.join(paths.assets, "overworld"));
 const ENV = { DISCORD_CLIENT_ID: "123456789012345678", DISCORD_CLIENT_SECRET: "segredo-de-teste", SITE_SYNC_TOKEN: "token-de-teste", SITE_URL: "https://exemplo.test" };
 
-const request = (pathname: string, extra: Partial<SiteRequest> = {}): SiteRequest => ({ method: "GET", pathname, search: new URLSearchParams(), cookies: {}, ...extra });
+/** Quem entrou com o Discord (o site só abre com login): sem jogo e sem servidor em comum com ninguém do teste. */
+const VISITOR = parseCookies(sessionCookie(authConfig(ENV)!, { id: "100000000000000099", name: "Visita", avatar: null, guilds: ["999999999999999999"] }).split(";")[0]);
+const request = (pathname: string, extra: Partial<SiteRequest> = {}): SiteRequest => ({ method: "GET", pathname, search: new URLSearchParams(), cookies: VISITOR, ...extra });
 /** Os dados que a casca da página leva para o React (o JSON do <script id="boot">). */
 const bootOf = (page: string) => JSON.parse(/<script type="application\/json" id="boot">(.*?)<\/script>/s.exec(page)![1]!) as { config: { look: string; img: string }; dados: Record<string, { status: number; body: any }> };
 
@@ -62,7 +65,7 @@ test("site: páginas, imagens, mapa, situações dos personagens e progresso de 
   for (const url of ["/api/pokemon/nada", "/api/golpes/nada", "/api/itens/nada"]) assert.equal((await get(url)).status, 404, url);
   assert.equal(bootOf((await get("/pokedex/pikachu")).body.toString()).dados["/api/pokemon/pikachu"]!.body.nome, "Pikachu");
   assert.equal((await get("/img/pokemon/..%2f..%2fpackage.json/front.png")).status, 404);
-  for (const url of ["/img/map/kanto/t/3/0_0.png", "/img/map/kanto/t/0/0_0.png", "/img/pokemon/bulbasaur/front.png", "/img/pokemon/bulbasaur/icon.png", "/img/item/poke-ball.png", "/img/item/tm24.png", "/img/item/magma-emblem.png", "/img/item/old-sea-map.png"]) {
+  for (const url of ["/img/mapa/kanto/t/3/0_0.png", "/img/mapa/kanto/t/0/0_0.png", "/img/pokemon/bulbasaur/front.png", "/img/pokemon/bulbasaur/icon.png", "/img/item/poke-ball.png", "/img/item/tm24.png", "/img/item/magma-emblem.png", "/img/item/old-sea-map.png"]) {
     const reply = await get(url);
     assert.equal(reply.status, 200, url);
     assert.equal(reply.type, "image/png");
@@ -78,9 +81,10 @@ test("site: páginas, imagens, mapa, situações dos personagens e progresso de 
   // a versão do desenho do personagem vai no ?v= das imagens dele, para o cache não mostrar o desenho velho
   const home = (await get("/")).body.toString();
   assert.match(home, /<body data-look="[0-9a-f]{10}">\n<div id="app"><\/div>/);
-  // a casca leva o que a primeira pintura precisa: o início, quem entrou (ninguém) e os jogadores
+  // a casca leva o que a primeira pintura precisa: o início, quem entrou (sem jogo: o mapa do começo) e os jogadores
   assert.deepEqual(Object.keys(bootOf(home).dados).sort(), ["/api/acontecendo", "/api/eu", "/api/inicio", "/api/jogadores"]);
-  assert.equal(bootOf(home).dados["/api/eu"]!.body.logado, false);
+  assert.equal(bootOf(home).dados["/api/eu"]!.body.logado, true);
+  assert.equal(bootOf(home).dados["/api/eu"]!.body.mapa, START_VERSION);
   // o script do navegador é empacotado na hora (esbuild) e vai com a versão no endereço
   const script = /\/static\/site\.js\?v=([0-9a-f]{10})/.exec((await get("/")).body.toString());
   assert.ok(script, "a página carrega /static/site.js com a versão");
@@ -135,16 +139,16 @@ test("site: páginas, imagens, mapa, situações dos personagens e progresso de 
 
   // login e progresso enviado pelo bot
   // /entrar é a tela com o botão; /entrar/ir leva ao Discord (com o escopo dos servidores, para conferir se a pessoa está no nosso)
-  const login = await get("/entrar");
+  const login = await get("/entrar", { cookies: {} });
   assert.equal(login.status, 200);
-  assert.equal(bootOf(login.body.toString()).dados["/api/eu"]!.body.configurado, true);
-  assert.ok(bootOf(login.body.toString()).dados["/api/mapa/meta"], "o mapa pequeno do Entrar abre sem esperar");
+  assert.deepEqual(bootOf(login.body.toString()).dados, { "/entrar": { status: 200, body: { configurado: true } } }, "a tela de entrar não leva nada do jogo");
+  assert.equal((await get("/entrar")).headers?.location, "/", "quem já entrou vai direto para o site");
   assert.equal((await get("/entrar/ir")).status, 302);
   const discord = String((await get("/entrar/ir")).headers?.location);
   assert.match(discord, /^https:\/\/discord\.com\/oauth2\/authorize\?client_id=123456789012345678/);
   assert.match(decodeURIComponent(discord), /scope=identify[+ ]guilds/);
   assert.equal((await get("/ranking")).status, 200);
-  assert.equal((await get("/perfil")).status, 302);
+  assert.equal((await get("/perfil", { cookies: {} })).status, 302);
   const player = { userId: "123456789012345678", name: "Ash", female: false, updatedAt: Date.now(), state: { map: "MAP_ROUTE1", player: { x: 12, y: 30, facing: "up", elevation: 3 }, flags: ["FLAG_GOT_POTION_ON_ROUTE_1", "FLAG_BEAT_RIVAL_IN_OAKS_LAB"], vars: { VAR_MAP_SCENE_PALLET_TOWN_PROFESSOR_OAKS_LAB: 5 }, objectPerm: {} } };
   assert.equal((await get("/api/sincronizar", { method: "POST", body: { players: [player] } })).status, 401);
   assert.equal((await get("/api/sincronizar", { method: "POST", authorization: "Bearer errado-de-teste", body: { players: [player] } })).status, 401);
@@ -152,7 +156,7 @@ test("site: páginas, imagens, mapa, situações dos personagens e progresso de 
   assert.equal(synced.status, 200);
   assert.equal(site.players.size, 1);
 
-  assert.equal((await get("/api/eu/mapa")).status, 401);
+  assert.equal((await get("/api/eu/mapa", { cookies: {} })).status, 401);
   const cookies = parseCookies(sessionCookie(authConfig(ENV)!, { id: player.userId, name: "Ash", avatar: null }).split(";")[0]);
   const me = JSON.parse((await get("/api/eu/mapa", { cookies })).body.toString());
   assert.equal(me.jogo.lugar, "Route 1");
@@ -161,11 +165,15 @@ test("site: páginas, imagens, mapa, situações dos personagens e progresso de 
   const clerkMarker = region.markers[clerkIndex]!;
   assert.deepEqual(me.jogo.agora.kanto[clerkIndex].map((index: number) => clerkMarker.info!.cases[index]!.when), [["Depois da primeira vez"]]);
   // a região vai só em blocos; o jogador não vem no bloco pessoal (o site o desenha por cima, ao vivo, a cada passo)
-  assert.equal((await get("/img/map/kanto.png")).status, 404);
+  assert.equal((await get("/img/mapa/kanto.png")).status, 404);
   const tile = "/t/0/" + Math.floor(me.jogo.voce.x / 256) + "_" + Math.floor(me.jogo.voce.y / 256) + ".png";
-  const mine = await get("/img/meu-mapa/kanto" + tile, { cookies });
+  const mine = await get("/img/mapa/kanto" + tile, { cookies });
   assert.equal(mine.status, 200);
-  assert.deepEqual(mine.body, (await get("/img/map/kanto" + tile)).body);
+  assert.equal(mine.cache, "private, max-age=86400");
+  assert.deepEqual(mine.body, (await get("/img/mapa/kanto" + tile)).body);
+  // os endereços de antes (públicos, guardados na CDN com as cavernas claras) não existem mais
+  assert.equal((await get("/img/map/kanto" + tile)).status, 404);
+  assert.equal((await get("/img/meu-mapa/kanto" + tile, { cookies })).status, 404);
 });
 
 test("site: o Evitar treinadores chega do bot (o caminho desenhado é o mesmo da viagem), e só ele das opções", () => {
@@ -178,19 +186,22 @@ test("site: o Evitar treinadores chega do bot (o caminho desenhado é o mesmo da
 
 test("site: Personagem, o visual da Leaf vai para o bot e a foto de frente sai com ele", async () => {
   const site = await createSite({ env: ENV });
-  const get = (pathname: string, extra: Partial<SiteRequest> = {}) => site.handle(request(pathname, extra));
+  const login = (id: string, name: string) => parseCookies(sessionCookie(authConfig(ENV)!, { id, name, avatar: null, guilds: ["111111111111111111"] }).split(";")[0]);
+  // quem entrou e ainda não joga (o site só abre com login)
+  const guest = login("100000000000000099", "Visita");
+  const get = (pathname: string, extra: Partial<SiteRequest> = {}) => site.handle(request(pathname, { cookies: guest, ...extra }));
   const read = async (pathname: string, extra: Partial<SiteRequest> = {}) => JSON.parse((await get(pathname, extra)).body.toString());
   const bot = { authorization: "Bearer token-de-teste" };
   const state = { map: "MAP_PALLET_TOWN", player: { x: 6, y: 8, facing: "down", elevation: 3 }, flags: [], vars: {}, objectPerm: {} };
   const leaf = { userId: "123456789012345678", name: "Leaf", female: true, guilds: ["111111111111111111"], updatedAt: Date.now(), state: { ...state, look: "<script>" } };
   const red = { userId: "223456789012345678", name: "Red", female: false, guilds: ["111111111111111111"], updatedAt: Date.now(), state: { ...state, look: withPiece(DEFAULT_LOOK, "roupa", "misty") } };
   await get("/api/sincronizar", { method: "POST", ...bot, body: { players: [leaf, red] } });
-  const login = (id: string, name: string) => parseCookies(sessionCookie(authConfig(ENV)!, { id, name, avatar: null }).split(";")[0]);
   const cookies = login(leaf.userId, "Leaf");
   const page = (await get("/personagem")).body.toString();
-  assert.equal(bootOf(page).dados["/api/eu/visual"]!.body.logado, false);
+  assert.equal(bootOf(page).dados["/api/eu/visual"]!.body.jogo, false);
   assert.doesNotMatch(page, /chega em breve/);
-  // sem login: as opções para experimentar (sem salvar)
+  assert.equal((await get("/api/eu/visual", { cookies: {} })).status, 401);
+  // sem jogo: as opções para experimentar (sem salvar)
   const anonymous = await get("/api/eu/visual");
   assert.equal(anonymous.status, 200);
   const options = JSON.parse(anonymous.body.toString());
@@ -201,7 +212,8 @@ test("site: Personagem, o visual da Leaf vai para o bot e a foto de frente sai c
   assert.equal((await read("/api/eu/visual", { cookies })).visual, encodeLook(DEFAULT_LOOK));
   const look = withPiece(withPiece(withPiece(DEFAULT_LOOK, "roupa", "misty"), "cabelo", "erika"), "chapeu", "red");
   const code = encodeLook(look);
-  assert.equal((await get("/api/eu/visual", { method: "POST", body: { visual: code } })).status, 401);
+  assert.equal((await get("/api/eu/visual", { method: "POST", cookies: {}, body: { visual: code } })).status, 401);
+  assert.equal((await get("/api/eu/visual", { method: "POST", body: { visual: code } })).status, 404, "sem jogo não salva");
   const redTry = await get("/api/eu/visual", { method: "POST", cookies: login(red.userId, "Red"), body: { visual: code } });
   assert.equal(redTry.status, 403);
   assert.match(JSON.parse(redTry.body.toString()).erro, /Red chega depois/);
@@ -264,12 +276,14 @@ test("site: outros jogadores no mapa, com nome só para quem divide um servidor"
   const at = (userId: string, name: string, guilds: string[], x: number, female = false) => ({ userId, name, female, guilds, updatedAt: Date.now(), state: { map: "MAP_PALLET_TOWN", player: { x, y: 8, facing: "left", elevation: 3 }, flags: [], vars: {}, objectPerm: {} } });
   const players = [at("123456789012345678", "Ash", ["111111111111111111"], 5), at("223456789012345678", "Misty", ["111111111111111111", "222222222222222222"], 6, true), at("323456789012345678", "Gary", ["999999999999999999"], 7)];
   assert.equal((await get("/api/sincronizar", { method: "POST", authorization: "Bearer token-de-teste", body: { players } })).status, 200);
-  const list = async (cookies = {}) => JSON.parse((await get("/api/jogadores", { cookies })).body.toString()).jogadores as Record<string, unknown>[];
-  const anonymous = await list();
-  assert.equal(anonymous.length, 3);
-  assert.ok(anonymous.every((entry) => entry.nome === undefined && entry.view === "kanto"), "sem login ninguém tem nome");
-  assert.ok(!JSON.stringify(anonymous).includes("111111111111111111") && !JSON.stringify(anonymous).includes("123456789012345678"), "servidores e ids não saem do site");
-  const cookies = parseCookies(sessionCookie(authConfig(ENV)!, { id: "123456789012345678", name: "Ash", avatar: null }).split(";")[0]);
+  const list = async (cookies = VISITOR) => JSON.parse((await get("/api/jogadores", { cookies })).body.toString()).jogadores as Record<string, unknown>[];
+  assert.equal((await get("/api/jogadores", { cookies: {} })).status, 401, "sem login, ninguém");
+  const stranger = await list();
+  assert.equal(stranger.length, 3);
+  assert.deepEqual(stranger.map((entry) => entry.nome ?? null), [null, null, "Gary"], "só o nome de quem divide um servidor");
+  assert.ok(stranger.every((entry) => entry.view === "kanto"));
+  assert.ok(!JSON.stringify(stranger).includes("111111111111111111") && !JSON.stringify(stranger).includes("123456789012345678"), "servidores e ids não saem do site");
+  const cookies = parseCookies(sessionCookie(authConfig(ENV)!, { id: "123456789012345678", name: "Ash", avatar: null, guilds: ["111111111111111111"] }).split(";")[0]);
   const logged = await list(cookies);
   assert.deepEqual(logged.map((entry) => [entry.nome, entry.voce, entry.menina, entry.lado]), [["Ash", true, false, "left"], ["Misty", undefined, true, "left"], [undefined, undefined, false, "left"]]);
   // um envio sem nome nem servidores (bot ainda conectando) não apaga o que o site já sabia
@@ -296,7 +310,7 @@ test("site: viagem pelo site, só a própria, com os pedidos indo para o bot pel
   assert.equal((await get("/api/sincronizar", { method: "POST", authorization: "Bearer token-de-teste", body: { players: [player, other] } })).status, 200);
   const cookies = parseCookies(sessionCookie(authConfig(ENV)!, { id: player.userId, name: "Ash", avatar: null }).split(";")[0]);
 
-  assert.equal((await get("/api/eu/viagem")).status, 401);
+  assert.equal((await get("/api/eu/viagem", { cookies: {} })).status, 401);
   const info = await read("/api/eu/viagem", { cookies });
   assert.equal(info.podeViajar, true);
   assert.equal(info.canal, true);
@@ -319,7 +333,7 @@ test("site: viagem pelo site, só a própria, com os pedidos indo para o bot pel
   assert.match(outside.planoErro, /fora dos mapas/);
 
   // pedidos: só com login, só ações conhecidas, Repel só da lista
-  assert.equal((await get("/api/eu/viagem", { method: "POST", body: { acao: "partir", lugar: viridian.chave } })).status, 401);
+  assert.equal((await get("/api/eu/viagem", { method: "POST", cookies: {}, body: { acao: "partir", lugar: viridian.chave } })).status, 401);
   assert.equal((await get("/api/eu/viagem", { method: "POST", cookies, body: { acao: "voar" } })).status, 400);
   assert.equal((await get("/api/eu/viagem", { method: "POST", cookies, body: { acao: "repel", item: "master-ball" } })).status, 400);
   // o bot ainda não buscou nada: o site avisa na hora em vez de deixar o pedido esperando

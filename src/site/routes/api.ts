@@ -10,7 +10,7 @@ import { json, type Route, type SiteRequest } from "../http.js";
 import { npcDetail } from "../npcData.js";
 import { parsePlayers, visualOf, type PlayerRecord } from "../players.js";
 import { createSearch } from "../search.js";
-import { playerStatus } from "../status.js";
+import { playerStatus, START_VERSION, stateVersion } from "../status.js";
 import { travelInfo } from "../travel.js";
 import type { SiteViews } from "../views.js";
 
@@ -80,7 +80,7 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
       if (!ctx.auth) return ok({ configurado: false, logado: false });
       if (!user) return ok({ configurado: true, logado: false });
       const record = players.get(user.id);
-      return ok({ configurado: true, logado: true, nome: user.name, avatar: avatarUrl(user), perfil: record?.name || null, jogo: record ? { lugar: mapLabel(record.state.map), atualizado: record.updatedAt, menina: record.female, ...(visualOf(record) ? { visual: visualOf(record) } : {}), ...playerStatus(catalog.world, record) } : null });
+      return ok({ configurado: true, logado: true, nome: user.name, avatar: avatarUrl(user), perfil: record?.name || null, mapa: record ? stateVersion(record) : START_VERSION, jogo: record ? { lugar: mapLabel(record.state.map), atualizado: record.updatedAt, menina: record.female, ...(visualOf(record) ? { visual: visualOf(record) } : {}), ...playerStatus(catalog.world, record) } : null });
     }
     if (slug === "eu" && extra === "mapa" && two) return user ? ok(await views.personalMap(user, players.get(user.id))) : fail("Entre com o Discord.", 401);
     if (slug === "eu" && extra === "visual" && two) {

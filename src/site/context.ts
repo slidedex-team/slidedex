@@ -1,6 +1,6 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import type { SiteResult } from "../modules/site/SiteRequests.js";
-import { authConfig, memberGuilds, readSession, type AuthConfig, type SiteUser } from "./auth.js";
+import { authConfig, memberGuilds, readSession, SESSION_COOKIE, type AuthConfig, type SiteUser } from "./auth.js";
 import type { Catalog } from "./catalog.js";
 import type { FeedStore } from "./feed.js";
 import type { SiteRequest } from "./http.js";
@@ -26,6 +26,14 @@ export interface SiteContext {
   /** O pedido veio do bot (o token do envio do progresso). */
   fromBot(request: SiteRequest): boolean;
   user(request: Pick<SiteRequest, "cookies">): SiteUser | undefined;
+  /**
+   * Quem pode abrir o site: a sessão válida de quem entrou com o Discord e está num servidor permitido. Sem isso, o
+   * motivo: "entrar" (sem sessão), "expirou" (sessão vencida, adulterada ou de antes da conferência dos servidores) ou
+   * "servidor" (a conta não está em nenhum servidor do site).
+   */
+  access(request: Pick<SiteRequest, "cookies">): { user: SiteUser } | { erro: "entrar" | "expirou" | "servidor" };
+  /** Os servidores que dão acesso: DISCORD_GUILD_ID ou, sem ele, os servidores em que o bot vê jogadores (vazio: ainda não dá para saber). */
+  allowedGuilds(): Set<string>;
   /** Uma chave de cada jogador para o navegador (o id do Discord não sai do site; muda quando o site reinicia). */
   publicId(userId: string): string;
   /** Os servidores de quem está vendo: os da sessão (conferidos no login) e os que o bot vê. */
@@ -60,6 +68,17 @@ export function createContext(options: { env: NodeJS.ProcessEnv; catalog: Catalo
         if (sessionGuilds.size > 5000) sessionGuilds.delete(sessionGuilds.keys().next().value!);
       }
       return user;
+    },
+    allowedGuilds() {
+      return new Set(ctx.memberGuilds.length ? ctx.memberGuilds : players.all().flatMap((record) => record.guilds ?? []));
+    },
+    access(request) {
+      const user = ctx.user(request);
+      if (!user) return { erro: request.cookies[SESSION_COOKIE] ? "expirou" : "entrar" };
+      const allowed = ctx.allowedGuilds();
+      if (!allowed.size) return { user };
+      if (!user.guilds?.length) return { erro: "expirou" };
+      return user.guilds.some((guild) => allowed.has(guild)) ? { user } : { erro: "servidor" };
     },
     publicId: (userId) => createHash("sha1").update(salt).update(userId).digest("hex").slice(0, 12),
     guildsOf(viewer) {

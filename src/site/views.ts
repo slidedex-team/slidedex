@@ -1,5 +1,6 @@
 import { mapLabel } from "../modules/campaign/world.js";
-import { objectPosition, objectVisible } from "../modules/campaign/script.js";
+import { DARK_SIGHT, isDark, objectPosition, objectVisible } from "../modules/campaign/script.js";
+import { DARK_RADIUS } from "../modules/campaign/render.js";
 import { planJourney } from "../modules/campaign/journey.js";
 import type { CampaignState, Facing } from "../modules/campaign/state.js";
 import { achievement } from "../modules/missions/rules.js";
@@ -7,9 +8,11 @@ import { avatarUrl, type SiteUser } from "./auth.js";
 import type { SiteContext } from "./context.js";
 import { interaction } from "./interact.js";
 import { photoOf, visualOf, type PlayerRecord } from "./players.js";
+import { seenInDark } from "./client/map/dark.js";
+import { darkMap, litFor, type Marker, type MapView } from "./map.js";
 import { darknessOf, isOnline, playerStatus, stateVersion } from "./status.js";
 import { storyStates } from "./story.js";
-import { hostOf, trail, type TrailPoint } from "./travel.js";
+import { hideTrail, hostOf, trail, type TrailPoint } from "./travel.js";
 
 const FACINGS: Facing[] = ["down", "up", "left", "right"];
 const BADGE_FLAGS = Array.from({ length: 8 }, (_, index) => "FLAG_BADGE0" + (index + 1) + "_GET");
@@ -50,6 +53,20 @@ export function createViews(ctx: SiteContext) {
     });
   };
 
+  /**
+   * O que dá para ver de cada vista no jogo de quem entrou. Numa caverna escura (fora do /api/mapa de todos), só quem
+   * está nela vê alguma coisa: com Flash, tudo; sem Flash, só o que está a até DARK_SIGHT blocos dele (o menu do bot).
+   */
+  const seenMarkers = (view: MapView, state: CampaignState): Marker[] => {
+    const map = catalog.world.maps[view.id];
+    if (!darkMap(map)) return view.markers;
+    if (!map || state.map !== map.id) return [];
+    if (litFor(map, state)) return view.markers;
+    const place = maps.place(map.id)!;
+    const me = { x: place.ox + state.player.x * 16, y: place.oy + state.player.y * 16 };
+    return view.markers.filter((marker) => seenInDark(marker, me, DARK_SIGHT));
+  };
+
   /** O que muda no mapa para quem entrou: onde ele está, quem aparece e o que vale agora em cada personagem. */
   async function personalMap(user: SiteUser, record: PlayerRecord | undefined) {
     const base = { logado: true, nome: user.name, avatar: avatarUrl(user) };
@@ -59,10 +76,13 @@ export function createViews(ctx: SiteContext) {
     const where = maps.place(state.map);
     const objects: Record<string, { x: number; y: number; visible: boolean }> = {};
     const now: Record<string, Record<number, number[]>> = {};
-    const escondidos = hiddenItems(state);
     const escuro = darknessOf(catalog.world, record);
+    const escondidos = hiddenItems(state).filter((spot) => !escuro || !where || seenInDark({ ...spot, w: 16, h: 16 }, { x: where.ox + state.player.x * 16, y: where.oy + state.player.y * 16 }, escuro.alcance));
+    const marcadores: Record<string, Marker[]> = {};
     for (const view of maps.views) {
-      view.markers.forEach((marker, index) => {
+      const seen = seenMarkers(view, state);
+      if (darkMap(catalog.world.maps[view.id]) && seen.length) marcadores[view.id] = seen;
+      seen.forEach((marker, index) => {
         if (marker.oid) {
           const [mapId, objectId] = marker.oid.split(":") as [string, string];
           const template = catalog.world.maps[mapId]?.objects.find((object) => object.id === objectId);
@@ -92,6 +112,7 @@ export function createViews(ctx: SiteContext) {
         voce: where ? { view: where.view, x: where.ox + state.player.x * 16, y: where.oy + state.player.y * 16 } : null,
         objetos: objects,
         agora: now,
+        ...(Object.keys(marcadores).length ? { marcadores } : {}),
         ...(escondidos.length ? { escondidos } : {}),
         ...(escuro ? { escuro } : {}),
       },
@@ -133,7 +154,13 @@ export function createViews(ctx: SiteContext) {
     const self = viewer === record.userId;
     const shared = ctx.shares(record, viewer, mine);
     const journey = record.state.journey;
-    const caminho = journey?.until !== undefined ? trailOf(record) : null;
+    const whole = journey?.until !== undefined ? trailOf(record) : null;
+    // a viagem de outra pessoa não entrega o caminho de dentro de uma caverna escura (o boneco some lá dentro e volta na saída)
+    const caminho = whole && !self ? hideTrail(whole, (point) => darkMap(catalog.world.maps[point.v])) : whole;
+    const map = catalog.world.maps[record.state.map];
+    // numa caverna escura, cada um aparece para os outros só como o círculo aceso em volta dele (mesmo com Flash)
+    const dark = map && darkMap(map) && (!self || isDark(map, record.state as CampaignState));
+    const luz = dark ? { src: "/img/mapa/luz/" + ctx.publicId(record.userId) + ".png?v=" + record.state.player.x + "_" + record.state.player.y + "_" + stateVersion(record), x: where.ox + record.state.player.x * 16 + 8 - DARK_RADIUS, y: where.oy + record.state.player.y * 16 + 8 - DARK_RADIUS, raio: DARK_RADIUS } : undefined;
     return {
       id: ctx.publicId(record.userId),
       view: where.view,
@@ -148,6 +175,7 @@ export function createViews(ctx: SiteContext) {
       online: isOnline(record, now),
       atualizado: record.updatedAt,
       ...(journey && caminho?.length ? { viagem: { destino: journey.label, saida: journey.clock, ...(journey.until !== undefined ? { ate: journey.until } : {}), ...(journey.eta !== undefined ? { chegada: journey.eta } : {}), caminho } } : {}),
+      ...(luz ? { luz } : {}),
       ...(self ? { voce: true } : {}),
       ...(shared && record.name ? { nome: record.name, cartao: cardOf(record) } : {}),
     };

@@ -65,7 +65,7 @@ export function pathSpot(trip: Trip, now: number): Spot | null {
   const from = path[index]!;
   const to = path[index + 1];
   const spot: Spot = { v: from.v, x: from.x, y: from.y, lado: "down", forma: FORM_OF[from.a ?? ""] ?? "", index };
-  if (to && to.v === from.v && to.t > from.t) {
+  if (to && to.v === from.v && !to.g && to.t > from.t) {
     const k = Math.min(1, Math.max(0, (elapsed - from.t) / (to.t - from.t)));
     spot.x = from.x + (to.x - from.x) * k;
     spot.y = from.y + (to.y - from.y) * k;

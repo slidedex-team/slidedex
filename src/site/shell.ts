@@ -42,6 +42,8 @@ export function shellPage(options: ShellOptions): string {
     '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
     "<title>" + title + "</title>",
     '<meta name="description" content="' + description + '">',
+    // o site é só de quem joga no servidor: nada dele entra nos buscadores
+    '<meta name="robots" content="noindex, nofollow">',
     '<meta property="og:title" content="' + title + '">',
     '<meta property="og:description" content="' + description + '">',
     '<meta property="og:site_name" content="SlideDex">',

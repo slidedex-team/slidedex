@@ -26,6 +26,8 @@ export function createLive(ctx: SiteContext, views: SiteViews, place: (label: st
   };
   return new LiveServer(bus, {
     user: (request) => ctx.user({ cookies: parseCookies(request.headers.cookie) })?.id,
+    // o ao vivo é só de quem entrou e está no servidor, como o resto do site
+    accept: (request) => "user" in ctx.access({ cookies: parseCookies(request.headers.cookie) }),
     hello: (userId) => {
       const own = userId ? players.get(userId) : undefined;
       return { agora: Date.now(), jogadores: views.playersFor(userId), eu: own ? views.selfUpdate(own) : null };

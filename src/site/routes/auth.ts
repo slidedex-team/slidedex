@@ -1,7 +1,11 @@
 import { authorizeUrl, cookie, exchangeCode, newState, sessionCookie, SESSION_COOKIE, STATE_COOKIE } from "../auth.js";
 import type { SiteContext } from "../context.js";
+import { loginUrl, safeReturn } from "../gate.js";
 import { redirect, type Reply, type Route, type SiteRequest } from "../http.js";
 import { DESCRIPTIONS, type PageSpec } from "./pages.js";
+
+/** Para onde voltar depois do Discord (a página que a pessoa tentou abrir), guardado na ida. */
+const RETURN_COOKIE = "sd_volta";
 
 /**
  * Entrar e sair: a tela de entrar, a ida ao Discord (escopos identify e guilds) e a volta, que só cria a sessão para
@@ -9,21 +13,27 @@ import { DESCRIPTIONS, type PageSpec } from "./pages.js";
  */
 export function authRoutes(ctx: SiteContext, render: (request: SiteRequest, spec: PageSpec) => Promise<Reply>): Route {
   const { auth } = ctx;
-  /** Os servidores que dão acesso; vazio quando ainda não dá para saber (sem DISCORD_GUILD_ID e sem jogadores). */
-  const allowed = () => new Set(ctx.memberGuilds.length ? ctx.memberGuilds : ctx.players.all().flatMap((record) => record.guilds ?? []));
+  const back = (request: SiteRequest) => safeReturn(decodeURIComponent(request.cookies[RETURN_COOKIE] ?? "")) ?? "/";
+  const fail = (erro: string) => redirect(loginUrl(erro, undefined), [cookie(STATE_COOKIE, "", 0)]);
 
   return async (request, parts) => {
     const [section, slug] = parts;
-    if (section === "sair" && parts.length === 1) return redirect("/", [cookie(SESSION_COOKIE, "", 0)]);
+    if (section === "sair" && parts.length === 1) return redirect("/entrar", [cookie(SESSION_COOKIE, "", 0)]);
     if (section !== "entrar") return undefined;
     if (parts.length === 1) {
-      if (auth && ctx.user(request)) return redirect("/");
-      return render(request, { title: "Entrar", description: DESCRIPTIONS.entrar, reads: ["/api/mapa/meta"], status: auth ? 200 : 503 });
+      const access = ctx.access(request);
+      const wanted = safeReturn(request.search.get("volta"));
+      if (auth && "user" in access) return redirect(wanted ?? "/");
+      // a sessão que não vale mais (vencida, de antes da conferência ou de quem saiu do servidor) sai, com o motivo
+      if (auth && "erro" in access && access.erro !== "entrar" && !request.search.get("erro")) return redirect(loginUrl(access.erro, wanted), [cookie(SESSION_COOKIE, "", 0)]);
+      return render(request, { title: "Entrar", description: DESCRIPTIONS.entrar, status: auth ? 200 : 503, open: { "/entrar": { status: 200, body: { configurado: Boolean(auth) } } } });
     }
     if (slug === "ir" && parts.length === 2) {
       if (!auth) return redirect("/entrar");
       const state = newState();
-      return redirect(authorizeUrl(auth, state, request.search.get("outra") === "1" ? "consent" : "none"), [cookie(STATE_COOKIE, state, 600)]);
+      const wanted = safeReturn(request.search.get("volta"));
+      const cookies = [cookie(STATE_COOKIE, state, 600), ...(wanted ? [cookie(RETURN_COOKIE, encodeURIComponent(wanted), 600)] : [])];
+      return redirect(authorizeUrl(auth, state, request.search.get("outra") === "1" ? "consent" : "none"), cookies);
     }
     if (slug === "discord" && parts.length === 2) {
       if (!auth) return redirect("/");
@@ -35,18 +45,20 @@ export function authRoutes(ctx: SiteContext, render: (request: SiteRequest, spec
         const retry = newState();
         return redirect(authorizeUrl(auth, retry, "consent"), [cookie(STATE_COOKIE, retry, 600)]);
       }
-      if (!code || !state || state !== request.cookies[STATE_COOKIE]) return redirect("/entrar?erro=incompleto", [cookie(STATE_COOKIE, "", 0)]);
+      // a pessoa desistiu na tela do Discord
+      if (error === "access_denied") return fail("cancelado");
+      if (!code || !state || state !== request.cookies[STATE_COOKIE]) return fail("incompleto");
       try {
         const signed = await exchangeCode(auth, code);
-        const members = allowed();
-        if (members.size && !signed.guilds.some((guild) => members.has(guild))) return redirect("/entrar?erro=servidor", [cookie(STATE_COOKIE, "", 0)]);
+        const members = ctx.allowedGuilds();
+        if (members.size && !signed.guilds.some((guild) => members.has(guild))) return fail("servidor");
         // na sessão vão só os servidores do bot (o resto não interessa ao site)
         const known = new Set([...members, ...ctx.players.all().flatMap((record) => record.guilds ?? [])]);
         const guilds = signed.guilds.filter((guild) => known.has(guild)).slice(0, 20);
-        return redirect("/", [sessionCookie(auth, { id: signed.id, name: signed.name, avatar: signed.avatar, ...(guilds.length ? { guilds } : {}) }), cookie(STATE_COOKIE, "", 0)]);
+        return redirect(back(request), [sessionCookie(auth, { id: signed.id, name: signed.name, avatar: signed.avatar, ...(guilds.length ? { guilds } : {}) }), cookie(STATE_COOKIE, "", 0), cookie(RETURN_COOKIE, "", 0)]);
       } catch (failure) {
         console.error("[site] login falhou", failure);
-        return redirect("/entrar?erro=falhou", [cookie(STATE_COOKIE, "", 0)]);
+        return fail("falhou");
       }
     }
     return undefined;

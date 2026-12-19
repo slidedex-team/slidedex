@@ -15,17 +15,20 @@ Junto com o bot há o site [slidedex.squareweb.app](https://slidedex.squareweb.a
 - **Como jogar:** os passos do cadastro ao primeiro Pokémon e os comandos (clicar copia).
 - **Jogadores:** todo mundo do servidor com a foto, o título, as insígnias, a Pokédex e se está jogando agora (ou há quanto tempo foi visto), com busca, ordem (jogando agora, insígnias, Pokémon ou nome) e "só quem está jogando". Fica junto do Ranking (abas no topo) e no rodapé.
 - **Busca:** o campo no topo (ou as teclas `/` e `Ctrl+K`) procura jogadores, Pokémon (também pelo número), golpes, itens, NPCs e lugares do mapa ao mesmo tempo, com as setas e Enter. No celular ela abre em tela cheia.
-- **Entrar:** o login com o Discord, com o mapa ao vivo do lado.
+- **Entrar:** a única tela aberta para quem não entrou: o logo, uma frase, o botão **Entrar com o Discord** e o aviso de que o site é só para quem joga no servidor. Mostra o motivo quando não deu (conta fora do servidor, sessão expirada, login cancelado ou com erro) e, depois do Discord, volta para a página que a pessoa tentou abrir.
 - No **Acontecendo**, o Pokémon leva à Pokédex, o jogador ao perfil e o lugar ao mapa.
 - Modo escuro (o botão da lua; sem escolha, segue o sistema) e, no celular, as abas embaixo: Início, Mapa, Ranking, Pokédex e Você.
 - Nada de conteúdo provisório: enquanto uma tela carrega aparece o esqueleto com o formato do que vai chegar, e as ações (salvar, abrir o mapa, trocar de lugar no mapa) mostram a Poké Ball girando. A primeira tela já vem com os dados dentro da página, então abre pronta.
 
 ## Quem vê o quê
 
-- Sem entrar: o Início, o mapa (com os bonecos, sem nomes), a Pokédex e o Como jogar.
-- Perfil, ranking e Jogadores pedem login. Na busca, os jogadores só aparecem para quem entrou (e só os que a pessoa pode ver).
+- **O site inteiro pede login** com o Discord de quem está num dos servidores permitidos (`gate.ts`). Ficam abertos só: `/entrar`, `/entrar/ir`, `/entrar/discord` (a volta do Discord), `/sair`, `/saude`, `/static/*` (o app e as fontes), `/fonte/frlg.ttf` e as imagens fixas de Pokémon e itens (`/img/pokemon/…`, `/img/item/…`), que não contam nada de ninguém.
+- Sem login: as páginas vão para `/entrar?volta=<página>` (a volta só aceita caminhos deste site); a API, as imagens do jogo (mapa, bonecos, fotos, insígnias) e os pedidos que não são GET respondem **401** com `{ erro, entrar }`; o WebSocket `/api/ao-vivo` responde **401** antes de abrir.
+- Sessão de quem não está mais no servidor (`erro=servidor`) ou de antes da lista de servidores (`erro=expirou`) é apagada, com o motivo na tela de entrar.
+- O bot passa com o `SITE_SYNC_TOKEN` (`/api/sincronizar`, `/api/bot/pedidos`, `/api/bot/resultados`, `/api/bot/eventos` e `/img/viagem/<id>.png`).
+- **Cache:** tudo o que pede login sai `private` com `Vary: Cookie` (`private, no-store` nas páginas e na API; `private, max-age=86400` nas imagens do mapa, que têm a versão no endereço). Nada disso fica na CDN. As páginas levam `noindex, nofollow`.
 - Nomes (no mapa, no Acontecendo, nos perfis e no ranking) aparecem só para quem divide um servidor do Discord com a pessoa. Os servidores em si nunca saem do site.
-- O login pede `identify guilds`: o site confere se a pessoa está num dos servidores do bot. Com `DISCORD_GUILD_ID` no ambiente do site (um ou vários ids separados por vírgula), vale essa lista, que também filtra os pontos da Semana do chat; sem ela, valem os servidores vistos nos jogadores sincronizados.
+- O login pede `identify guilds`: o site confere se a pessoa está num dos servidores do bot. Com `DISCORD_GUILD_ID` no ambiente do site (um ou vários ids separados por vírgula), vale essa lista, que também filtra os pontos da Semana do chat; sem ela, valem os servidores vistos nos jogadores sincronizados (sem nenhum jogador ainda, qualquer conta entra).
 
 ## Mapa
 
@@ -33,10 +36,12 @@ Junto com o bot há o site [slidedex.squareweb.app](https://slidedex.squareweb.a
 - Abrir o mapa já leva até você (a não ser que o link aponte para outro lugar ou jogador: `/mapa?local=MAP_…`, `/mapa?jogador=<id>`, ou `/mapa?local=MAP_…&npc=MAP_…:<id>`, que já abre com a pessoa escolhida).
 - O painel tem duas abas: **Jogadores** (quem está jogando e quem jogou há pouco) e **Lugar** (o que tem em cada ponto, os Pokémon da área e a viagem). No computador dá para recolher o painel; recolhido, o botão **Jogadores** (com quantos estão online) no canto de cima o traz de volta. No celular ele é uma gaveta.
 - Clicar num jogador abre o cartão dele (onde está, insígnias, título, equipe) com **Ver perfil** e **Seguir** (o mapa vai junto com o boneco até arrastar ou parar).
-- Camadas: jogadores, pessoas, placas, portas, itens e **Meu jogo** (o mapa no ponto da sua história).
-- **Meu jogo como a tela do bot:** cada mapa sai como o bot o mostraria agora (`story.ts`). No mapa em que o jogador está vale a cena do save (`session`: `removeobject`/`addobject`, pedras do Strength, `setmetatile` e os itens escondidos que o Itemfinder mostrou), que o bot manda no `/api/sincronizar`; nos outros, o que zera ao entrar (`resetMapData`) e os scripts de entrada (`runMapLoadScripts`) rodam numa cópia, com as mesmas funções do bot (portas do Silph Co, Victory Road, Liga, Mansion).
-- **Caverna escura:** com `isDark` (o mapa com `requiresFlash` e sem `FLAG_SYS_FLASH_ACTIVE`), o `/api/eu/mapa` e o ao vivo mandam `escuro: { raio, alcance }` (`DARK_RADIUS` do `render.ts` e `DARK_SIGHT` do menu do bot). O cliente (`client/map/dark.ts`) cobre o mapa de preto fora do círculo, com a mesma conta pixel a pixel do bot, seguindo o boneco, e esconde os marcadores a mais de `alcance` blocos. Só no Meu jogo e no mapa em que a pessoa está; a vista de todos fica clara.
-- A versão das imagens pessoais (`stateVersion`) inclui a cena e o prefixo `MAP_RENDER`: mudou o jeito de desenhar, muda o endereço (o Cloudflare guarda até o 404).
+- Camadas: jogadores, pessoas, placas, portas e itens. O mapa é sempre o do **seu jogo** (quem ainda não joga vê o começo do jogo); a vista sem estado não existe mais.
+- **O mapa como a tela do bot:** cada mapa sai como o bot o mostraria agora (`story.ts`). No mapa em que o jogador está vale a cena do save (`session`: `removeobject`/`addobject`, pedras do Strength, `setmetatile` e os itens escondidos que o Itemfinder mostrou), que o bot manda no `/api/sincronizar`; nos outros, o que zera ao entrar (`resetMapData`) e os scripts de entrada (`runMapLoadScripts`) rodam numa cópia, com as mesmas funções do bot (portas do Silph Co, Victory Road, Liga, Mansion).
+- **Caverna escura (Rock Tunnel), feito no servidor:** a imagem da caverna (`/img/mapa/<vista>.png`) só sai clara para quem está nela com Flash (`litFor`); para todo o resto ela sai **preta**. De cada jogador lá dentro, os outros veem só o círculo aceso em volta dele (`/img/mapa/luz/<id>.png`, o `DARK_RADIUS` do `render.ts`, transparente fora do círculo), mesmo que ele tenha Flash. O `/api/mapa` manda a caverna sem marcadores (`escura: true`); o `/api/eu/mapa` manda só os marcadores que a pessoa vê (`marcadores`: com Flash, todos; sem Flash, os que estão a até `DARK_SIGHT` blocos, como o menu do bot; fora da caverna, nenhum) e os itens escondidos dentro do alcance.
+- Sem Flash, o próprio jogador também tem só o círculo, e o cliente (`client/map/dark.ts`) cobre o resto com o véu preto (a mesma conta pixel a pixel do bot), que esconde também os círculos e bonecos de quem está fora do seu. Vale em todas as vistas: o mapa grande, o mapa pequeno do Início e dos perfis, a lista de jogadores e o caminho das viagens (o trecho dentro da caverna escura não é desenhado: a linha quebra na entrada e volta na saída, `hideTrail`; os treinadores de lá não viram ponto no mapa).
+- **Trocou de mapa, o mapa vai junto:** subiu ou desceu uma escada, entrou numa porta, caiu num buraco, usou Fly, Dig ou Escape Rope ou a viagem chegou: o ao vivo manda o mapa novo e o mapa abre nele, centrado em você, com a Poké Ball girando enquanto carrega e a escuridão do lugar novo. Isso vale se você estava olhando o seu boneco (ele estava na tela), seguindo você ou com o **Seguir** da viagem ligado (`client/map/follow.ts`). Se você estava olhando outro lugar de propósito, o mapa fica onde está e aparece "Você foi para <lugar>." com o botão **Ir até você**. O mapa pequeno, seguindo alguém, também troca de mapa junto.
+- As imagens do mapa ficam em `/img/mapa/…` (os blocos da região em `/img/mapa/<vista>/t/<nível>/<x>_<y>.png`), sempre no jogo de quem pede. A versão no endereço (`stateVersion`) inclui o mapa, a cena e o prefixo `MAP_RENDER`: mudou o jeito de desenhar ou o jogo, muda o endereço. Os endereços antigos (`/img/map/` e `/img/meu-mapa/`, públicos e com a caverna clara) não existem mais.
 - No celular, a pinça segue os dedos, com zoom e arrastar ao mesmo tempo.
 
 ## Ao vivo
@@ -51,6 +56,7 @@ O site é um app **React 19** com **Tailwind CSS v4**. O servidor (Node, o mesmo
 ```
 src/site
 ├── server.ts            monta tudo (rotas, dados, ao vivo)
+├── gate.ts              o login obrigatório: o que fica aberto, a volta segura e o cache privado
 ├── shell.ts             a casca HTML de cada página (+ os dados da primeira tela)
 ├── data.ts              os dados prontos do catálogo e do mapa (com cache)
 ├── catalogData.ts       Pokédex, golpes e itens em JSON

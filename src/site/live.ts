@@ -70,6 +70,8 @@ export function parseClientMessage(raw: string): ClientMessage | undefined {
 /** O que o site fornece para o ao vivo (quem é, a foto inicial, o que cada evento vira para cada um e as ações). */
 export interface LiveHandlers<Player, Result> {
   user(request: IncomingMessage): string | undefined;
+  /** Quem pode conectar (sem isso, todo mundo); os recusados recebem 401 antes do WebSocket abrir. */
+  accept?(request: IncomingMessage): boolean;
   hello(userId: string | undefined): Omit<Extract<ServerMessage, { type: "hello" }>, "type">;
   /** As mensagens que um evento do barramento vira para quem está vendo (cada um vê os nomes que pode ver). */
   project(event: BusEvent<Player, Result>, userId: string | undefined): ServerMessage[];
@@ -128,6 +130,10 @@ export class LiveServer<Player = unknown, Result = unknown> {
     })();
     if (!sameHost || this.sessions.size >= (this.options.limit ?? 5000)) {
       socket.end("HTTP/1.1 " + (sameHost ? "503 Service Unavailable" : "403 Forbidden") + "\r\nConnection: close\r\n\r\n");
+      return true;
+    }
+    if (this.handlers.accept && !this.handlers.accept(request)) {
+      socket.end("HTTP/1.1 401 Unauthorized\r\nCache-Control: private, no-store\r\nConnection: close\r\n\r\n");
       return true;
     }
     this.wss.handleUpgrade(request, socket, head, (ws) => this.open(ws, this.handlers.user(request)));

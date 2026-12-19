@@ -7,7 +7,8 @@ import { test } from "node:test";
 import { WebSocket } from "ws";
 import { SiteRequests } from "../modules/site/SiteRequests.js";
 import { paths } from "../shared/paths.js";
-import { authConfig, sessionCookie } from "./auth.js";
+import { authConfig, parseCookies, sessionCookie } from "./auth.js";
+import { mapChange } from "./client/map/follow.js";
 import { EventBus, LIVE_PROTOCOL, parseClientMessage } from "./live.js";
 import { createSite, createSiteServer, type Site } from "./server.js";
 import { TravelRequests } from "./travel.js";
@@ -100,7 +101,9 @@ test("site ao vivo: WebSocket com bike, surf e viagem de todos, ações com resp
   const server: Server = createSiteServer(site);
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const base = "http://127.0.0.1:" + (server.address() as AddressInfo).port;
-  const cookie = sessionCookie(authConfig(ENV)!, { id: ASH, name: "Ash", avatar: null }).split(";")[0]!;
+  const cookie = sessionCookie(authConfig(ENV)!, { id: ASH, name: "Ash", avatar: null, guilds: ["111111111111111111"] }).split(";")[0]!;
+  // quem entrou pelo Discord e ainda não joga (de outro servidor, o da Misty)
+  const visitorCookie = sessionCookie(authConfig(ENV)!, { id: "100000000000000099", name: "Visita", avatar: null, guilds: ["999999999999999999"] }).split(";")[0]!;
   const sync = (players: unknown[]) => fetch(base + "/api/sincronizar", { method: "POST", headers: { authorization: "Bearer token-de-teste", "content-type": "application/json" }, body: JSON.stringify({ players }) });
   const travel = { abilities: { moves: {}, rods: [], items: [] }, repels: [], channel: true };
   const state = { map: "MAP_ROUTE1", player: { x: 12, y: 30, facing: "up", elevation: 3 }, flags: ["FLAG_WORLD_MAP_PALLET_TOWN", "FLAG_WORLD_MAP_VIRIDIAN_CITY"], vars: {}, objectPerm: {}, visited: ["MAP_PALLET_TOWN", "MAP_ROUTE1", "MAP_VIRIDIAN_CITY"] };
@@ -110,8 +113,11 @@ test("site ao vivo: WebSocket com bike, surf e viagem de todos, ações com resp
   const bot = new SiteRequests({ url: base, token: "token-de-teste", logger: quiet, waitMs: 5000, handle: async (request) => ({ aviso: "Feito: " + request.acao }) });
   // outro site abrindo o WebSocket com o cookie de quem entrou: recusado
   await assert.rejects(connect(base, cookie, "https://outro.exemplo"));
+  // sem login o WebSocket nem abre
+  await assert.rejects(connect(base), /401/);
+  await assert.rejects(connect(base, "sd_sessao=forjado"), /401/);
   const mine = await connect(base, cookie);
-  const anonymous = await connect(base);
+  const anonymous = await connect(base, visitorCookie);
   try {
     // ao conectar: a foto inteira, na hora (todos os jogadores e o próprio estado)
     const hello = await mine.next("hello");
@@ -134,7 +140,7 @@ test("site ao vivo: WebSocket com bike, surf e viagem de todos, ações com resp
     assert.equal(self.eu.voce.y - hello.eu.voce.y, -16, "a posição nova vem na mensagem");
     assert.notEqual(self.eu.versao, hello.eu.versao, "a flag nova muda a história (a imagem do mapa)");
     const stranger = (await anonymous.next("players")).jogadores[0];
-    assert.equal(stranger.nome, undefined, "sem login, sem nome");
+    assert.equal(stranger.nome, undefined, "sem dividir um servidor, sem nome");
     assert.equal(stranger.forma, "bike");
     await sync([{ ...biking, updatedAt: Date.now() + 1, state: { ...biking.state, player: { ...state.player, y: 27, facing: "left" } } }]);
     const step = await mine.next("self");
@@ -169,7 +175,8 @@ test("site ao vivo: WebSocket com bike, surf e viagem de todos, ações com resp
     assert.equal(trip.viagem.saida, now);
     assert.ok(trip.viagem.caminho.length > 10);
     assert.ok(trip.viagem.caminho.every((point: { a?: string }) => point.a === "b"), "a Route 1 e Viridian de Bicycle");
-    const listed = (await (await fetch(base + "/api/jogadores")).json()) as { jogadores: { viagem?: unknown }[]; agora: number };
+    assert.equal((await fetch(base + "/api/jogadores")).status, 401);
+    const listed = (await (await fetch(base + "/api/jogadores", { headers: { cookie: visitorCookie } })).json()) as { jogadores: { viagem?: unknown }[]; agora: number };
     assert.ok(listed.jogadores.some((entry) => entry.viagem) && listed.agora > 0, "a lista também traz a viagem e o relógio do servidor");
     assert.equal((await mine.next("self")).eu.estado, "viajando para Viridian City");
 
@@ -178,7 +185,7 @@ test("site ao vivo: WebSocket com bike, surf e viagem de todos, ações com resp
     assert.deepEqual([(await anonymous.next("event")).kind, (await mine.next("event")).data], ["pokemon", { especie: 25 }]);
 
     // ação pelo WebSocket -> a busca pendurada do bot recebe na hora -> a resposta volta para quem pediu
-    assert.equal((await anonymous.request("viagem", { acao: "cancelar" })).status, 401, "sem login não pede");
+    assert.equal((await anonymous.request("viagem", { acao: "cancelar" })).status, 404, "sem jogo não pede");
     assert.equal((await mine.request("voar", {})).status, 400);
     const polling = bot.poll(5000);
     await new Promise((resolve) => setTimeout(resolve, 100));
@@ -212,7 +219,7 @@ test("site ao vivo: WebSocket com bike, surf e viagem de todos, ações com resp
 test("site: o boneco de Bicycle e surfando (com a prancha), parado e andando", { skip: !hasAssets && "sem assets (npm run assets)" }, async () => {
   const site = await createSite({ env: ENV });
   const size = async (name: string) => {
-    const reply = await site.handle({ method: "GET", pathname: "/img/personagem/" + name + ".png", search: new URLSearchParams(), cookies: {} });
+    const reply = await site.handle({ method: "GET", pathname: "/img/personagem/" + name + ".png", search: new URLSearchParams(), cookies: parseCookies(sessionCookie(authConfig(ENV)!, { id: ASH, name: "Ash", avatar: null, guilds: ["111111111111111111"] }).split(";")[0]) });
     return reply.status === 200 ? [reply.body.readUInt32BE(16), reply.body.readUInt32BE(20)] : reply.status;
   };
   assert.deepEqual(await size("red-left-bike"), [32, 32]);
@@ -223,4 +230,80 @@ test("site: o boneco de Bicycle e surfando (com a prancha), parado e andando", {
   assert.equal(await size("red-left-voar"), 404);
   assert.equal(await size("red-left-bike-zz"), 404);
   site.live.close();
+});
+
+test("mapa: trocou de mapa, o mapa vai junto se você estava olhando o seu boneco; se olhava outro lugar, só avisa", () => {
+  const route = { view: "kanto", x: 100, y: 100 };
+  const tunnel = { view: "MAP_ROCK_TUNNEL_1F", x: 576, y: 64 };
+  const below = { view: "MAP_ROCK_TUNNEL_B1F", x: 528, y: 48 };
+  const nothing = { seguir: false, seguindoVoce: false, naTela: false };
+  assert.equal(mapChange(route, tunnel, { ...nothing, naTela: true }), "acompanhar", "entrou na caverna com o boneco na tela");
+  assert.equal(mapChange(tunnel, below, { ...nothing, seguindoVoce: true }), "acompanhar", "desceu a escada seguindo você");
+  assert.equal(mapChange(route, below, { ...nothing, seguir: true }), "acompanhar", "a viagem com o Seguir ligado");
+  assert.equal(mapChange(tunnel, below, nothing), "avisar", "estava olhando outro lugar de propósito: fica, com o aviso");
+  assert.equal(mapChange(tunnel, { ...tunnel, x: 592 }, { ...nothing, naTela: true }), "nada", "andar no mesmo mapa não é trocar de mapa");
+  assert.equal(mapChange(null, tunnel, { ...nothing, naTela: true }), "nada");
+});
+
+test("site ao vivo: subiu a escada ou entrou na caverna, o WebSocket leva o mapa novo, a versão nova e o escuro", { skip: !hasAssets && "sem assets (npm run assets)" }, async () => {
+  const site: Site = await createSite({ env: ENV });
+  const server: Server = createSiteServer(site);
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const base = "http://127.0.0.1:" + (server.address() as AddressInfo).port;
+  const cookie = sessionCookie(authConfig(ENV)!, { id: ASH, name: "Ash", avatar: null, guilds: ["111111111111111111"] }).split(";")[0]!;
+  const visitorCookie = sessionCookie(authConfig(ENV)!, { id: "100000000000000099", name: "Visita", avatar: null, guilds: ["111111111111111111"] }).split(";")[0]!;
+  const ash = { userId: ASH, name: "Ash", female: false, guilds: ["111111111111111111"], travel: { abilities: { moves: {}, rods: [], items: [] }, repels: [], channel: true } };
+  let clock = Date.now();
+  const sync = (map: string, x: number, y: number, flags: string[] = []) =>
+    fetch(base + "/api/sincronizar", { method: "POST", headers: { authorization: "Bearer token-de-teste", "content-type": "application/json" }, body: JSON.stringify({ players: [{ ...ash, updatedAt: ++clock, state: { map, player: { x, y, facing: "up", elevation: 3 }, flags, vars: {}, objectPerm: {} } }] }) });
+  assert.equal((await sync("MAP_ROUTE10", 8, 18)).status, 200);
+  const mine = await connect(base, cookie);
+  const other = await connect(base, visitorCookie);
+  try {
+    const hello = await mine.next("hello");
+    assert.equal(hello.eu.voce.view, "kanto");
+    await other.next("hello");
+    // entrou no Rock Tunnel (a porta): o próprio boneco já vem no mapa novo, com a versão nova (as imagens) e o escuro
+    await sync("MAP_ROCK_TUNNEL_1F", 15, 4);
+    const inside = (await mine.next("self")).eu;
+    assert.equal(inside.voce.view, "MAP_ROCK_TUNNEL_1F");
+    assert.equal(inside.mapa, "MAP_ROCK_TUNNEL_1F");
+    assert.notEqual(inside.versao, hello.eu.versao, "mapa novo, imagens novas");
+    assert.deepEqual(inside.escuro, { raio: 28, alcance: 2 });
+    assert.equal(mapChange(hello.eu.voce, inside.voce, { seguir: false, seguindoVoce: false, naTela: true }), "acompanhar");
+    // para os outros: só o círculo em volta dele
+    const seen = (await other.next("players")).jogadores[0];
+    assert.equal(seen.view, "MAP_ROCK_TUNNEL_1F");
+    assert.match(seen.luz.src, /^\/img\/mapa\/luz\/[0-9a-f]{12}\.png\?v=15_4_/);
+    // andou dentro da caverna: o círculo anda junto (outro endereço)
+    await sync("MAP_ROCK_TUNNEL_1F", 15, 6);
+    const walked = (await mine.next("self")).eu;
+    assert.equal(walked.voce.y - inside.voce.y, 32);
+    assert.equal(walked.versao, inside.versao, "andar não muda a versão");
+    assert.notEqual((await other.next("players")).jogadores[0].luz.src, seen.luz.src);
+    // desceu a escada: outra vista, outra versão, ainda escura
+    await sync("MAP_ROCK_TUNNEL_B1F", 33, 2);
+    const below = (await mine.next("self")).eu;
+    assert.equal(below.voce.view, "MAP_ROCK_TUNNEL_B1F");
+    assert.notEqual(below.versao, walked.versao);
+    assert.deepEqual(below.escuro, { raio: 28, alcance: 2 });
+    // usou Flash: acende para ele (versão nova); os outros continuam vendo só o círculo
+    await sync("MAP_ROCK_TUNNEL_B1F", 33, 2, ["FLAG_SYS_FLASH_ACTIVE"]);
+    const flash = (await mine.next("self")).eu;
+    assert.equal(flash.escuro, null);
+    assert.notEqual(flash.versao, below.versao);
+    await other.next("players");
+    assert.ok((await other.next("players")).jogadores[0].luz);
+    // saiu da caverna: o mapa volta para Kanto, sem escuro e sem círculo
+    await sync("MAP_ROUTE10", 8, 20);
+    const out = (await mine.next("self")).eu;
+    assert.deepEqual([out.voce.view, out.escuro], ["kanto", null]);
+    const outside = await other.next("players");
+    assert.equal(outside.jogadores[0].luz, undefined);
+  } finally {
+    mine.close();
+    other.close();
+    server.closeAllConnections();
+    server.close();
+  }
 });
