@@ -101,7 +101,7 @@ Junto com o bot há o site [slidedex.squareweb.app](https://slidedex.squareweb.a
 
 - Mapa de Kanto e das Sevii Islands com os jogadores, Pokédex, golpes, itens e guia, no visual do FireRed.
 - Login com Discord para viajar pelo mapa.
-- **Personagem:** a foto de treinadora da Leaf com roupa, cabelo, chapéu, sapatos e cores, e as cores do Red (pele, olhos, cabelo, boné, jaqueta, calça e sapato), no cartão, nas batalhas entre jogadores, no mapa e no site.
+- **Personagem:** a foto de treinadora da Leaf com roupa, cabelo, chapéu, sapatos e cores, e o visual do Red (roupa, cabelo, chapéu, sapato e cores), no cartão, nas batalhas entre jogadores e no site.
 
 ## Comandos
 

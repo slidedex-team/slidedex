@@ -1,5 +1,5 @@
 import { mapLabel } from "../../modules/campaign/world.js";
-import { COLOR_LABELS, COLOR_PARTS, COLORS, DEFAULT_LOOK, DEFAULT_RED_LOOK, encodeLook, encodeRedLook, isLookCode, lookOf, PART_LABELS, PIECE_PARTS, PIECES, RED_COLORS, RED_LABELS, RED_PARTS, redLookOf, type LookColor } from "../../modules/look/catalog.js";
+import { COLOR_LABELS, COLOR_PARTS, COLORS, DEFAULT_LOOK, DEFAULT_RED_LOOK, encodeLook, encodeRedLook, isLookCode, lookOf, PART_LABELS, PIECE_PARTS, PIECES, RED_COLORS, RED_PIECES, redLookOf, type LookColor, type LookPiece } from "../../modules/look/catalog.js";
 import { avatarUrl } from "../auth.js";
 import { itemDetail, moveDetail, pokemonDetail, pokemonSummary } from "../catalogData.js";
 import type { SiteCommunity } from "../community.js";
@@ -42,17 +42,18 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
    * As opções do visual da Leaf, na ordem do código curto (o navegador monta o código igual ao do servidor): as peças
    * (com as cores em que cada uma foi desenhada) e as cores de cada parte.
    */
+  const pieceItems = (list: LookPiece[]) => list.map((piece) => ({ id: piece.id, nome: piece.nome, ...(piece.cores ? { cores: piece.cores } : {}) }));
   const lookOptions = {
     padrao: encodeLook(DEFAULT_LOOK),
-    pecas: PIECE_PARTS.map((part) => ({ parte: part, nome: PART_LABELS[part], itens: PIECES[part].map((piece) => ({ id: piece.id, nome: piece.nome, ...(piece.cores ? { cores: piece.cores } : {}) })) })),
+    pecas: PIECE_PARTS.map((part) => ({ parte: part, nome: PART_LABELS[part], itens: pieceItems(PIECES[part]) })),
     cores: COLOR_PARTS.map((part) => ({ parte: part, nome: COLOR_LABELS[part], itens: colorItems(COLORS[part]) })),
   };
-  /** As cores do Red (sem peças): o código começa com "r" e segue com a posição de cada cor. */
+  /** As opções do Red: as mesmas partes, com as listas dele; o código começa com "r". */
   const redOptions = {
     padrao: encodeRedLook(DEFAULT_RED_LOOK),
     prefixo: "r",
-    pecas: [],
-    cores: RED_PARTS.map((part) => ({ parte: part, nome: RED_LABELS[part], itens: colorItems(RED_COLORS[part]) })),
+    pecas: PIECE_PARTS.map((part) => ({ parte: part, nome: PART_LABELS[part], itens: pieceItems(RED_PIECES[part]) })),
+    cores: COLOR_PARTS.map((part) => ({ parte: part, nome: COLOR_LABELS[part], itens: colorItems(RED_COLORS[part]) })),
   };
   const lookInfo = (record: PlayerRecord) =>
     record.female

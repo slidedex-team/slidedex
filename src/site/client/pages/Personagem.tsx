@@ -14,7 +14,7 @@ import * as live from "../live.js";
 import { Link } from "../router.js";
 import { navBox } from "./Pokemon.js";
 
-/** GET /api/eu/visual: as opções do visual (na ordem do código curto) e o visual de quem entrou. O Red só tem cores (código com "r" na frente). */
+/** GET /api/eu/visual: as opções do visual (na ordem do código curto) e o visual de quem entrou. O código do Red tem "r" na frente. */
 interface Piece {
   id: string;
   nome: string;
@@ -147,13 +147,14 @@ function Editor({ info }: { info: LookData }) {
     <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
       <Window aria-label="Prévia" className="flex flex-col gap-3.5 lg:sticky lg:top-[calc(var(--head)+16px)]">
         <div className="box mx-auto grid aspect-square w-full max-w-64 place-items-center bg-bg-2 lg:max-w-none">
-          <img className="px size-[min(100%,256px)]" src={photoOf(code)} alt={info.menina ? "Foto de treinadora da Leaf com o visual escolhido" : "Foto de treinador do Red com as cores escolhidas"} width={256} height={256} />
+          <img className="px size-[min(100%,256px)]" src={photoOf(code)} alt={info.menina ? "Foto de treinadora da Leaf com o visual escolhido" : "Foto de treinador do Red com o visual escolhido"} width={256} height={256} />
         </div>
         <div className="flex justify-center gap-3 rounded-lg bg-bg-2 px-2 py-2.5 sm:gap-4" title="O boneco do mapa">
           {SIDES.map(([side, label]) => (
             <span key={side} className="look-walk" role="img" aria-label={"O boneco do mapa andando " + label} style={{ backgroundImage: 'url("' + walkOf(code, side) + '")' }} />
           ))}
         </div>
+        {info.menina ? null : <p className="text-center text-[12.5px] text-ink-2">No mapa, por enquanto o Red muda só as cores: as peças no boneco do mapa chegam depois.</p>}
         {info.pecas.length ? <p className="text-center text-[13px] text-ink-2">{info.pecas.map((entry) => entry.nome + ": " + (entry.itens.find((item) => item.id === look.pecas[entry.parte])?.nome ?? "")).join(" · ")}</p> : null}
         <div className="flex flex-wrap gap-2 [&>*]:flex-1">
           {canSave ? (
@@ -211,9 +212,7 @@ function Editor({ info }: { info: LookData }) {
             })}
           </div>
         </Window>
-        ) : (
-          <p className="rounded-lg bg-bg-2 px-3.5 py-2.5 text-[13.5px] text-ink-2">O Red muda as cores por enquanto: roupas e cabelos novos dependem de desenho novo.</p>
-        )}
+        ) : null}
         <Window aria-label="Cores">
           <Heading>Cores</Heading>
           <div className="grid gap-3.5">
@@ -276,7 +275,7 @@ export default function Personagem() {
     <Page>
       {back}
       <PageHeader title="Personagem">
-        {data.menina ? "Monte a sua treinadora." : "Escolha as cores do seu Red."} A foto aparece no cartão de treinador, nas batalhas entre jogadores, no Hall of Fame e no site; o boneco aparece no mapa do jogo e no mapa do site.
+        {data.menina ? "Monte a sua treinadora." : "Monte o seu treinador."} A foto aparece no cartão de treinador, nas batalhas entre jogadores, no Hall of Fame e no site; o boneco aparece no mapa do jogo e no mapa do site.
       </PageHeader>
       <Editor info={data} />
     </Page>

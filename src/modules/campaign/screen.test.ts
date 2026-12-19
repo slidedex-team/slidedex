@@ -1042,7 +1042,7 @@ test("site: o visual vai para o save, conferido; o código velho não muda o jog
   const { container, session } = await setup();
   await saveSession(session);
   const { siteJourney } = await import("./journeyService.js");
-  const { DEFAULT_LOOK, DEFAULT_RED_LOOK, encodeLook, encodeRedLook, withPiece } = await import("../look/catalog.js");
+  const { DEFAULT_LOOK, DEFAULT_RED_LOOK, encodeLook, encodeRedLook, withPiece, withRedPiece } = await import("../look/catalog.js");
   const request = { id: "v1", userId: "u1", acao: "visual" as const, at: 1 };
   const saved = async () => (await container.campaigns.get("u1"))!.state.look;
   assert.deepEqual(await siteJourney(container, { ...request, item: "600000" }), { erro: "Visual inválido." });
@@ -1054,14 +1054,14 @@ test("site: o visual vai para o save, conferido; o código velho não muda o jog
   assert.match((await siteJourney(container, { ...request, item: encodeLook(DEFAULT_LOOK) })).aviso ?? "", /padrão/);
   assert.equal(await saved(), undefined, "o padrão não fica guardado");
   await container.game.register("u2", { trainerId: 3, secretId: 4 }, { gender: "male", clockOffset: 0 });
-  assert.match((await siteJourney(container, { ...request, userId: "u2", item: encodeLook(look) })).erro ?? "", /cores dele/);
-  const red = { v: 3 as const, cores: { ...DEFAULT_RED_LOOK.cores, jaqueta: "preto" } };
+  assert.match((await siteJourney(container, { ...request, userId: "u2", item: encodeLook(look) })).erro ?? "", /visual dele/);
+  const red = { ...withRedPiece(DEFAULT_RED_LOOK, "roupa", "rocket"), cores: { ...DEFAULT_RED_LOOK.cores, camisa: "preto" } };
   assert.match((await siteJourney(container, { ...request, userId: "u2", item: encodeRedLook(red) })).erro ?? "", /ainda não começou/);
   await container.campaigns.save("u2", structuredClone(session.state));
-  assert.match((await siteJourney(container, { ...request, userId: "u2", item: encodeRedLook(red) })).aviso ?? "", /Cores salvas/);
-  assert.deepEqual((await container.campaigns.get("u2"))!.state.look, red, "o save do Red guarda as cores (v: 3)");
+  assert.match((await siteJourney(container, { ...request, userId: "u2", item: encodeRedLook(red) })).aviso ?? "", /Visual salvo/);
+  assert.deepEqual((await container.campaigns.get("u2"))!.state.look, red, "o save do Red guarda o visual (v: 4)");
   assert.equal((await siteJourney(container, { ...request, item: encodeRedLook(red) })).erro, "Visual inválido.", "o código do Red não veste a Leaf");
-  assert.match((await siteJourney(container, { ...request, userId: "u2", item: encodeRedLook(DEFAULT_RED_LOOK) })).aviso ?? "", /de volta às do jogo/);
+  assert.match((await siteJourney(container, { ...request, userId: "u2", item: encodeRedLook(DEFAULT_RED_LOOK) })).aviso ?? "", /de volta ao do jogo/);
   assert.equal((await container.campaigns.get("u2"))!.state.look, undefined);
 });
 

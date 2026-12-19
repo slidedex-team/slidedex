@@ -3,10 +3,10 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import UPNG from "upng-js";
 import { paths } from "../../shared/paths.js";
-import { DEFAULT_LOOK, DEFAULT_RED_LOOK, decodeLook, decodeRedLook, encodeLook, encodeRedLook, isLookCode, lookCode, lookSuffix, parseRedLook, RED_COLORS, RED_PARTS, redLookOf, type RedLook, type RedPart } from "./catalog.js";
+import { COLOR_PARTS, DEFAULT_LOOK, DEFAULT_RED_LOOK, decodeLook, decodeRedLook, encodeLook, encodeRedLook, isLookCode, lookCode, lookSuffix, parseRedLook, PIECE_PARTS, RED_COLORS, RED_PIECES, redLookOf, withRedPiece, type RedLook } from "./catalog.js";
 import { dressedMapSheet } from "./overworld.js";
-import { dressedPhoto } from "./render.js";
-import { dressedRed, redMapStrip, redPhoto } from "./red.js";
+import { cellImage, cropCell, dressedPhoto } from "./render.js";
+import { dressedRed, RED_SHEET, redMapStrip, redModel, redPhoto } from "./red.js";
 
 const PHOTO = "assets/battle/firered-leafgreen/trainers/front/red.png";
 const CARD = "assets/trainer-card/firered-leafgreen/trainer-male.png";
@@ -17,33 +17,44 @@ function png(file: string) {
   const image = UPNG.decode(buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength) as ArrayBuffer);
   return { width: image.width, height: image.height, data: new Uint8Array(UPNG.toRGBA8(image)[0]!) };
 }
-const withColor = (part: RedPart, id: string): RedLook => ({ v: 3, cores: { ...DEFAULT_RED_LOOK.cores, [part]: id } });
 const changed = (a: Uint8Array, b: Uint8Array) => {
   let count = 0;
   for (let at = 0; at < a.length; at += 4) if (a[at] !== b[at] || a[at + 1] !== b[at + 1] || a[at + 2] !== b[at + 2] || a[at + 3] !== b[at + 3]) count++;
   return count;
 };
+const withColor = (look: RedLook, part: (typeof COLOR_PARTS)[number], id: string): RedLook => ({ ...look, cores: { ...look.cores, [part]: id } });
+/** Só uma peça, com as cores em que ela foi desenhada (as outras partes na primeira opção: sem roupa, careca, sem chapéu, descalço). */
+const alone = (part: (typeof PIECE_PARTS)[number], id: string): RedLook => withRedPiece({ ...DEFAULT_RED_LOOK, roupa: "nada", cabelo: "careca", chapeu: "nada", sapato: "descalco" }, part, id);
 
-test("cores do Red: código curto com r, o que vale e o que não vale", () => {
-  assert.equal(encodeRedLook(DEFAULT_RED_LOOK), "r0000000");
-  for (const part of RED_PARTS)
-    for (const color of RED_COLORS[part]) {
-      const look = withColor(part, color.id);
-      assert.deepEqual(decodeRedLook(encodeRedLook(look)), look);
+test("visual do Red: código curto com r, o que vale, o que não vale e o formato de antes", () => {
+  assert.equal(encodeRedLook(DEFAULT_RED_LOOK), "r1161000000");
+  for (const part of PIECE_PARTS)
+    for (const piece of RED_PIECES[part]) {
+      const look = withRedPiece(DEFAULT_RED_LOOK, part, piece.id);
+      assert.deepEqual(decodeRedLook(encodeRedLook(look)), look, part + " " + piece.id);
       assert.deepEqual(parseRedLook(JSON.parse(JSON.stringify(look))), look);
+      for (const [colorPart, id] of Object.entries(piece.cores ?? {})) assert.ok(RED_COLORS[colorPart as keyof typeof RED_COLORS].some((color) => color.id === id), part + " " + piece.id + " sem a cor " + id);
     }
-  for (const code of ["r000000", "r00000000", "x0000000", "rzzzzzzz", "R0000000", 1234, undefined]) assert.equal(decodeRedLook(code), undefined, String(code));
-  // o visual da Leaf e o visual velho (texto) não valem para o Red, e o código do Red não veste a Leaf
+  for (const part of COLOR_PARTS) {
+    assert.ok(RED_COLORS[part].length <= 36, "cabe num caractere");
+    assert.equal(new Set(RED_COLORS[part].map((color) => color.id)).size, RED_COLORS[part].length, part + ": ids repetidos");
+    for (const color of RED_COLORS[part]) assert.deepEqual(decodeRedLook(encodeRedLook(withColor(DEFAULT_RED_LOOK, part, color.id))), withColor(DEFAULT_RED_LOOK, part, color.id));
+  }
+  for (const code of ["r0000000", "r11610000000", "x1161000000", "rzzzzzzzzzz", "R1161000000", 1234, undefined]) assert.equal(decodeRedLook(code), undefined, String(code));
+  // o visual da Leaf e o texto velho não valem para o Red, e o código do Red não veste a Leaf
   assert.equal(parseRedLook(DEFAULT_LOOK), undefined);
   assert.equal(parseRedLook("red"), undefined);
-  assert.equal(parseRedLook({ v: 3, cores: { ...DEFAULT_RED_LOOK.cores, bone: "nada" } }), undefined);
-  assert.equal(decodeLook("r0000000"), undefined);
+  assert.equal(parseRedLook({ ...DEFAULT_RED_LOOK, roupa: "misty" }), undefined);
+  assert.equal(decodeLook(encodeRedLook(DEFAULT_RED_LOOK)), undefined);
   assert.deepEqual(redLookOf({ v: 2 }), DEFAULT_RED_LOOK);
-  assert.equal(isLookCode("r0000000", false), true);
-  assert.equal(isLookCode("r0000000", true), false);
+  // o formato de antes (só as cores): a jaqueta vira a camisa e o boné fica o do jogo
+  assert.deepEqual(parseRedLook({ v: 3, cores: { pele: "negra", olhos: "verdes", cabelo: "leaf", bone: "preto", jaqueta: "aventureiro", calca: "preto", sapato: "tenis" } }), { ...DEFAULT_RED_LOOK, cores: { pele: "negra", olhos: "verdes", cabelo: "red", camisa: "aventureiro", calca: "preto", sapato: "tenis" } });
+  assert.deepEqual(parseRedLook({ v: 3, cores: { jaqueta: "nada", calca: "red" } }), DEFAULT_RED_LOOK);
+  const look = withRedPiece(DEFAULT_RED_LOOK, "roupa", "rocket");
+  assert.equal(isLookCode(encodeRedLook(look), false), true);
+  assert.equal(isLookCode(encodeRedLook(look), true), false);
   assert.equal(isLookCode(encodeLook(DEFAULT_LOOK), false), false);
-  // o código só aparece fora das cores do jogo
-  const look = withColor("jaqueta", "preto");
+  // o código só aparece fora do visual do jogo
   assert.equal(lookCode(false, DEFAULT_RED_LOOK), undefined);
   assert.equal(lookCode(false, look), encodeRedLook(look));
   assert.equal(lookCode(true, look), undefined);
@@ -51,53 +62,61 @@ test("cores do Red: código curto com r, o que vale e o que não vale", () => {
   assert.equal(lookSuffix(false, look), "@" + encodeRedLook(look));
 });
 
-test("cores do Red: com as cores do jogo, a foto e o boneco do mapa saem idênticos", () => {
-  for (const file of [PHOTO, ...SHEETS]) {
-    const picture = file === PHOTO ? redPhoto(DEFAULT_RED_LOOK) : redMapStrip(file, DEFAULT_RED_LOOK)!;
-    const game = png(file);
-    assert.deepEqual([picture.width, picture.height], [game.width, game.height], file);
-    assert.equal(changed(picture.data, game.data), 0, file);
-  }
-  // o cartão de treinador é a mesma foto
-  assert.equal(changed(png(CARD).data, png(PHOTO).data), 0);
+test("foto do Red: com o visual do jogo é a foto do jogo; cada peça da folha sozinha sai idêntica à folha", () => {
+  assert.equal(changed(redPhoto(DEFAULT_RED_LOOK).data, png(PHOTO).data), 0);
+  assert.equal(changed(png(CARD).data, png(PHOTO).data), 0, "o cartão de treinador é a mesma foto");
+  const model = redModel();
+  for (const [part, columns] of [["roupa", RED_SHEET.roupas], ["cabelo", RED_SHEET.cabelos]] as const)
+    RED_PIECES[part].forEach((piece, index) => {
+      const sheet = cropCell(RED_SHEET.file, columns[index]!, RED_SHEET.rows[part], RED_SHEET.area);
+      const built = model.composeLook(alone(part, piece.id));
+      let diff = 0;
+      for (let at = 0; at < sheet.length; at++) if (sheet[at] !== built[at]) diff++;
+      assert.equal(diff, 0, part + " " + piece.id);
+    });
 });
 
-test("cores do Red: cada parte pinta os pixels dela, e só eles", () => {
-  const game = png(PHOTO);
-  const touched = new Map<RedPart, Set<number>>();
-  for (const part of RED_PARTS) {
-    const other = RED_COLORS[part].find((color) => color.id !== RED_COLORS[part][0]!.id)!;
-    const picture = redPhoto(withColor(part, other.id));
-    const pixels = new Set<number>();
-    for (let at = 0; at < game.data.length; at += 4) {
-      assert.equal(picture.data[at + 3], game.data[at + 3], "a transparência não muda");
-      if (picture.data[at] !== game.data[at] || picture.data[at + 1] !== game.data[at + 1] || picture.data[at + 2] !== game.data[at + 2]) pixels.add(at / 4);
-    }
-    assert.ok(pixels.size > 0, part + " muda a foto");
-    touched.set(part, pixels);
-    for (const file of SHEETS) {
-      const strip = redMapStrip(file, withColor(part, other.id))!;
-      // no boneco do mapa os olhos são o contorno e o sapato tem o azul-escuro da calça: ficam como no jogo
-      if (part !== "olhos" && part !== "sapato") assert.ok(changed(strip.data, png(file).data) > 0, part + " muda " + file);
-    }
+test("foto do Red: chapéus da Leaf, sapato, cores e camadas", () => {
+  const model = redModel();
+  const base = model.composeLook(alone("roupa", "nada"));
+  for (const hat of RED_PIECES.chapeu.slice(1)) {
+    const built = model.composeLook(alone("chapeu", hat.id));
+    let top = 0;
+    let below = 0;
+    for (let at = 0; at < built.length; at++) if (built[at] !== base[at]) (at < 64 * 24 ? top++ : below++);
+    assert.ok(top > 20 && below === 0, hat.id + ": o chapéu fica na cabeça");
   }
-  // nenhum pixel pertence a duas partes
-  const seen = new Set<number>();
-  for (const pixels of touched.values())
-    for (const pixel of pixels) {
-      assert.ok(!seen.has(pixel), "pixel " + pixel + " em duas partes");
-      seen.add(pixel);
-    }
+  const shoes = model.composeLook(alone("sapato", "red"));
+  let feet = 0;
+  for (let at = 0; at < shoes.length; at++) if (shoes[at] !== base[at]) assert.ok(at >= 54 * 64, "o sapato fica nos pés"), feet++;
+  assert.ok(feet > 20);
+  // a cor escolhida muda a peça e o resto não
+  const rocket = withRedPiece(DEFAULT_RED_LOOK, "roupa", "rocket");
+  const pink = cellImage(model.composeLook(withColor(withColor(rocket, "camisa", "rosa"), "calca", "rosa")));
+  const plain = cellImage(model.composeLook(rocket));
+  assert.ok(changed(pink.data, plain.data) > 150);
+  const head = (image: { data: Uint8Array }) => image.data.slice(0, 64 * 4 * 16);
+  assert.equal(changed(head(pink), head(plain)), 0, "a cabeça não muda com a cor da roupa");
+  // só as cores, com as peças do Red: a foto sai da folha, com as cores escolhidas
+  const colors = redPhoto(withColor(DEFAULT_RED_LOOK, "camisa", "preto"));
+  assert.ok(changed(colors.data, png(PHOTO).data) > 0);
 });
 
-test("cores do Red: o arquivo com @código (o que os renderizadores pedem)", () => {
-  const look = withColor("bone", "preto");
+test("Red: com as cores do jogo, o boneco do mapa sai idêntico; com outras cores ele muda", () => {
+  for (const file of SHEETS) {
+    assert.equal(changed(redMapStrip(file, DEFAULT_RED_LOOK)!.data, png(file).data), 0, file);
+    for (const part of ["pele", "cabelo", "camisa", "calca"] as const) assert.ok(changed(redMapStrip(file, withColor(DEFAULT_RED_LOOK, part, RED_COLORS[part][3]!.id))!.data, png(file).data) > 0, part + " muda " + file);
+  }
+});
+
+test("Red: o arquivo com @código (o que os renderizadores pedem)", () => {
+  const look = withRedPiece(DEFAULT_RED_LOOK, "roupa", "giovanni");
   const code = encodeRedLook(look);
   assert.equal(changed(dressedPhoto(PHOTO + "@" + code)!.data, redPhoto(look).data), 0);
   assert.equal(changed(dressedPhoto(CARD + "@" + code)!.data, redPhoto(look).data), 0);
   assert.equal(changed(dressedMapSheet(SHEETS[1] + "@" + code)!.data, redMapStrip(SHEETS[1]!, look)!.data), 0);
-  assert.equal(dressedRed(PHOTO + "@rzzzzzzz"), undefined);
-  // o código do Red não veste a Leaf, e o da Leaf não pinta o Red
+  assert.equal(dressedRed(PHOTO + "@rzzzzzzzzzz"), undefined);
+  // o código do Red não veste a Leaf, e o da Leaf não muda o Red
   assert.equal(dressedPhoto("assets/battle/firered-leafgreen/trainers/front/leaf.png@" + code), undefined);
   assert.equal(dressedMapSheet("assets/overworld/objects/green_normal.png@" + code), undefined);
   assert.equal(dressedPhoto(PHOTO + "@" + encodeLook(DEFAULT_LOOK)), undefined);

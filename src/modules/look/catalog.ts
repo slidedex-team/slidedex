@@ -28,7 +28,16 @@ export type PiecePart = (typeof PIECE_PARTS)[number];
 export const COLOR_PARTS = ["pele", "olhos", "cabelo", "camisa", "calca", "sapato"] as const;
 export type ColorPart = (typeof COLOR_PARTS)[number];
 
-export interface LeafLook {
+/** As peças e as cores de um visual (o da Leaf e o do Red têm o mesmo formato, com listas diferentes). */
+export interface DressLook {
+  roupa: string;
+  cabelo: string;
+  chapeu: string;
+  sapato: string;
+  cores: Record<ColorPart, string>;
+}
+
+export interface LeafLook extends DressLook {
   v: 2;
   roupa: string;
   cabelo: string;
@@ -255,7 +264,7 @@ export function decodeLook(code: unknown): LeafLook | undefined {
 
 export const isDefaultLook = (look: LeafLook) => encodeLook(look) === encodeLook(DEFAULT_LOOK);
 
-/** O código do visual de quem joga (o da Leaf com as peças e as cores, o do Red só com as cores), se não for o do jogo. */
+/** O código do visual de quem joga (o da Leaf ou o do Red, com as peças e as cores), se não for o do jogo. */
 export function lookCode(female: boolean, saved: unknown): string | undefined {
   if (!female) {
     const red = parseRedLook(saved);
@@ -272,61 +281,149 @@ export const lookSuffix = (female: boolean, saved: unknown) => {
 };
 
 /**
- * O visual do Red: por enquanto só as cores (as peças novas dependem de desenho). Cada parte pinta os pixels dela na foto
- * de frente e no boneco do mapa do jogo (red.ts), mantendo a relação entre as cores da parte. Guardado no save como
- * { v: 3, cores }, e o código curto começa com "r" (o da Leaf tem 10 caracteres, só com as posições).
+ * O visual do Red: as peças da folha do Red (data/look/red-folha.png: roupas e cabelos), os chapéus da Leaf, o sapato
+ * do Red ou descalço, e as mesmas partes de cor da Leaf. Guardado no save como { v: 4, roupa, cabelo, chapeu, sapato,
+ * cores }; o código curto é "r" e as posições, como o da Leaf (red.ts monta a foto e o boneco do mapa).
+ *
+ * As listas de cores são as da Leaf, com a cor do Red na frente (o padrão) e, no fim, a cor principal de cada peça do
+ * Red, para toda peça poder sair igual à folha.
  */
-export const RED_PARTS = ["pele", "olhos", "cabelo", "bone", "jaqueta", "calca", "sapato"] as const;
-export type RedPart = (typeof RED_PARTS)[number];
-
-export interface RedLook {
-  v: 3;
-  cores: Record<RedPart, string>;
+export interface RedLook extends DressLook {
+  v: 4;
 }
 
-const CLOTH: LookColor[] = [{ id: "red", nome: "Vermelho", cor: 0xc54141 }, ...COLORS.camisa.filter((color) => color.id !== "descolado")];
+export const RED_PIECES: Record<PiecePart, LookPiece[]> = {
+  roupa: [
+    { id: "nada", nome: "Nenhuma" },
+    { id: "red", nome: "Red", cores: { camisa: "red", calca: "red" } },
+    { id: "jovem", nome: "Jovem", cores: { camisa: "red-jovem", calca: "red-jovem" } },
+    { id: "descolado", nome: "Descolado", cores: { camisa: "red-descolado", calca: "red-descolado" } },
+    { id: "lutador", nome: "Lutador", cores: { camisa: "red-lutador", calca: "red-lutador" } },
+    { id: "magico", nome: "Mágico", cores: { camisa: "red-magico", calca: "red-magico" } },
+    { id: "cientista", nome: "Cientista", cores: { camisa: "red-cientista", calca: "red-cientista" } },
+    { id: "casual", nome: "Casual", cores: { camisa: "red-cientista", calca: "red" } },
+    { id: "rocket", nome: "Equipe Rocket", cores: { camisa: "red-rocket", calca: "red-rocket" } },
+    { id: "banho", nome: "Banho", cores: { calca: "red-banho" } },
+    { id: "brock", nome: "Brock", cores: { camisa: "red-brock", calca: "red-brock" } },
+    { id: "giovanni", nome: "Giovanni", cores: { camisa: "red-giovanni", calca: "red-giovanni" } },
+    { id: "rival", nome: "Rival", cores: { camisa: "red-rival", calca: "red-rival" } },
+  ],
+  cabelo: [
+    { id: "careca", nome: "Careca" },
+    { id: "red", nome: "Red", cores: { cabelo: "red" } },
+    { id: "lutador", nome: "Lutador", cores: { cabelo: "red-lutador" } },
+    { id: "descolado", nome: "Descolado", cores: { cabelo: "red-descolado" } },
+    { id: "maluco", nome: "Maluco", cores: { cabelo: "red-maluco" } },
+    { id: "raspado", nome: "Raspado", cores: { cabelo: "leaf" } },
+    { id: "jacinto", nome: "Jacinto", cores: { cabelo: "red-jacinto" } },
+  ],
+  chapeu: PIECES.chapeu,
+  sapato: [
+    { id: "descalco", nome: "Descalço" },
+    { id: "red", nome: "Red", cores: { sapato: "leaf" } },
+  ],
+};
 
-export const RED_COLORS: Record<RedPart, LookColor[]> = {
+export const RED_COLORS: Record<ColorPart, LookColor[]> = {
   pele: COLORS.pele,
   olhos: COLORS.olhos,
-  cabelo: COLORS.cabelo,
-  bone: CLOTH,
-  jaqueta: CLOTH,
-  calca: [{ id: "red", nome: "Jeans", cor: 0x528bb4 }, ...COLORS.calca.filter((color) => color.id !== "moca")],
+  cabelo: [
+    { id: "red", nome: "Castanho-escuro", cor: 0x6a4a4a },
+    ...COLORS.cabelo,
+    { id: "red-lutador", nome: "Grafite", cor: 0x525a73 },
+    { id: "red-descolado", nome: "Lavanda", cor: 0x9c73cd },
+    { id: "red-maluco", nome: "Verde-folha", cor: 0x7bb45a },
+    { id: "red-jacinto", nome: "Azul-petróleo", cor: 0x316a8b },
+  ],
+  camisa: [
+    { id: "red", nome: "Escarlate", cor: 0xc54141 },
+    ...COLORS.camisa,
+    { id: "red-jovem", nome: "Azul-piscina", cor: 0x317b9c },
+    { id: "red-descolado", nome: "Carmim", cor: 0xcd3952 },
+    { id: "red-lutador", nome: "Areia", cor: 0xcdbdbd },
+    { id: "red-magico", nome: "Ardósia", cor: 0x4a4a62 },
+    { id: "red-cientista", nome: "Branco-gelo", cor: 0xd5ded5 },
+    { id: "red-rocket", nome: "Chumbo", cor: 0x39394a },
+    { id: "red-brock", nome: "Cinza-escuro", cor: 0x4a4a52 },
+    { id: "red-giovanni", nome: "Cinza-esverdeado", cor: 0x4a5252 },
+    { id: "red-rival", nome: "Azul-noite", cor: 0x314152 },
+  ],
+  calca: [
+    { id: "red", nome: "Jeans", cor: 0x316a8b },
+    ...COLORS.calca,
+    { id: "red-jovem", nome: "Areia", cor: 0xf6cd7b },
+    { id: "red-descolado", nome: "Carmim", cor: 0xcd3952 },
+    { id: "red-lutador", nome: "Bege", cor: 0xcdbdbd },
+    { id: "red-magico", nome: "Violeta", cor: 0x6a5aa4 },
+    { id: "red-cientista", nome: "Azul-ardósia", cor: 0x5a628b },
+    { id: "red-rocket", nome: "Chumbo", cor: 0x52526a },
+    { id: "red-banho", nome: "Azul-mar", cor: 0x3173ac },
+    { id: "red-brock", nome: "Verde-oliva", cor: 0x7b9c62 },
+    { id: "red-giovanni", nome: "Cinza-esverdeado", cor: 0x4a5252 },
+    { id: "red-rival", nome: "Roxo-claro", cor: 0x9c6aac },
+  ],
   sapato: COLORS.sapato,
 };
 
-export const RED_LABELS: Record<RedPart, string> = { pele: "Pele", olhos: "Olhos", cabelo: "Cabelo", bone: "Boné", jaqueta: "Jaqueta", calca: "Calça", sapato: "Sapato" };
+/** O Red do jogo: a roupa, o cabelo, o boné e o sapato dele, com as cores do desenho. */
+export const DEFAULT_RED_LOOK: RedLook = { v: 4, roupa: "red", cabelo: "red", chapeu: "red", sapato: "red", cores: { pele: "leaf", olhos: "leaf", cabelo: "red", camisa: "red", calca: "red", sapato: "leaf" } };
 
-/** O Red do jogo: a primeira cor de cada lista é a dele. */
-export const DEFAULT_RED_LOOK: RedLook = { v: 3, cores: Object.fromEntries(RED_PARTS.map((part) => [part, RED_COLORS[part][0]!.id])) as Record<RedPart, string> };
+export const redPieceOf = (part: PiecePart, id: string) => RED_PIECES[part].find((piece) => piece.id === id);
+export const redColorOf = (part: ColorPart, id: string) => RED_COLORS[part].find((color) => color.id === id);
 
-export const redColorOf = (part: RedPart, id: string) => RED_COLORS[part].find((color) => color.id === id);
-
-export function parseRedLook(value: unknown): RedLook | undefined {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
-  const look = value as { v?: unknown; cores?: Partial<Record<RedPart, unknown>> };
-  if (look.v !== 3 || !look.cores || typeof look.cores !== "object") return undefined;
-  const cores = {} as Record<RedPart, string>;
-  for (const part of RED_PARTS) {
-    const id = look.cores[part];
-    if (typeof id !== "string" || !redColorOf(part, id)) return undefined;
-    cores[part] = id;
-  }
-  return { v: 3, cores };
+/** Veste a peça do Red com as cores em que ela foi desenhada. */
+export function withRedPiece(look: RedLook, part: PiecePart, id: string): RedLook {
+  return { ...look, [part]: id, cores: { ...look.cores, ...redPieceOf(part, id)?.cores } };
 }
 
-export const RED_CODE = /^r[0-9a-z]{7}$/;
+/**
+ * O visual do Red guardado, conferido. O formato de antes (v: 3, só as cores, de 19/12/2026) vira o Red do jogo com
+ * aquelas cores: a jaqueta vira a camisa e o boné fica o do jogo.
+ */
+export function parseRedLook(value: unknown): RedLook | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  const look = value as Partial<Record<keyof RedLook | "jaqueta", unknown>> & { cores?: Record<string, unknown> };
+  if (look.v === 3 && look.cores && typeof look.cores === "object") {
+    const old = look.cores;
+    const cores = { ...DEFAULT_RED_LOOK.cores } as Record<ColorPart, string>;
+    const keep = (part: ColorPart, id: unknown) => {
+      if (typeof id === "string" && redColorOf(part, id)) cores[part] = id;
+    };
+    keep("pele", old.pele);
+    keep("olhos", old.olhos);
+    if (old.cabelo !== "leaf") keep("cabelo", old.cabelo);
+    keep("camisa", old.jaqueta);
+    keep("calca", old.calca);
+    keep("sapato", old.sapato);
+    return { ...DEFAULT_RED_LOOK, cores };
+  }
+  if (look.v !== 4 || !look.cores || typeof look.cores !== "object") return undefined;
+  for (const part of PIECE_PARTS) if (typeof look[part] !== "string" || !redPieceOf(part, look[part] as string)) return undefined;
+  for (const part of COLOR_PARTS) if (typeof look.cores[part] !== "string" || !redColorOf(part, look.cores[part] as string)) return undefined;
+  return {
+    v: 4,
+    roupa: look.roupa as string,
+    cabelo: look.cabelo as string,
+    chapeu: look.chapeu as string,
+    sapato: look.sapato as string,
+    cores: Object.fromEntries(COLOR_PARTS.map((part) => [part, look.cores![part] as string])) as Record<ColorPart, string>,
+  };
+}
+
+/** O código do Red: "r", as 4 peças e as 6 cores (a posição de cada uma nas listas do Red, em base 36). */
+export const RED_CODE = /^r[0-9a-z]{10}$/;
 
 export function encodeRedLook(look: RedLook): string {
-  return "r" + RED_PARTS.map((part) => digit(RED_COLORS[part].findIndex((color) => color.id === look.cores[part]))).join("");
+  return "r" + PIECE_PARTS.map((part) => digit(RED_PIECES[part].findIndex((piece) => piece.id === look[part]))).join("") + COLOR_PARTS.map((part) => digit(RED_COLORS[part].findIndex((color) => color.id === look.cores[part]))).join("");
 }
 
 export function decodeRedLook(code: unknown): RedLook | undefined {
   if (typeof code !== "string" || !RED_CODE.test(code)) return undefined;
-  const ids = RED_PARTS.map((part, index) => RED_COLORS[part][parseInt(code[index + 1]!, 36)]?.id);
-  if (ids.some((id) => id === undefined)) return undefined;
-  return { v: 3, cores: Object.fromEntries(RED_PARTS.map((part, index) => [part, ids[index]])) as Record<RedPart, string> };
+  const at = (index: number) => parseInt(code[index + 1]!, 36);
+  const pieces = PIECE_PARTS.map((part, index) => RED_PIECES[part][at(index)]?.id);
+  const colors = COLOR_PARTS.map((part, index) => RED_COLORS[part][at(PIECE_PARTS.length + index)]?.id);
+  if (pieces.some((id) => id === undefined) || colors.some((id) => id === undefined)) return undefined;
+  return { v: 4, roupa: pieces[0]!, cabelo: pieces[1]!, chapeu: pieces[2]!, sapato: pieces[3]!, cores: Object.fromEntries(COLOR_PARTS.map((part, index) => [part, colors[index]!])) as Record<ColorPart, string> };
 }
 
 export const isDefaultRedLook = (look: RedLook) => encodeRedLook(look) === encodeRedLook(DEFAULT_RED_LOOK);

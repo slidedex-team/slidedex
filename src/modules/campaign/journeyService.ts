@@ -578,14 +578,14 @@ export async function siteJourney(container: Container, request: SiteRequest): P
 }
 
 /**
- * O visual escolhido no site: o site manda o código, o bot confere e guarda no save. A Leaf tem peças e cores; o Red,
- * só as cores (o código começa com "r").
+ * O visual escolhido no site: o site manda o código, o bot confere e guarda no save. A Leaf e o Red têm peças e cores
+ * (o código do Red começa com "r").
  */
 async function siteLook(container: Container, request: SiteRequest): Promise<{ erro?: string; aviso?: string }> {
   const female = (await container.trainers.find(request.userId))?.gender === "female";
   const leaf = female ? decodeLook(request.item) : undefined;
   const red = female ? undefined : decodeRedLook(request.item);
-  if (!leaf && !red) return { erro: female ? "Visual inválido." : "Esse visual é da Leaf: quem joga com o Red escolhe as cores dele." };
+  if (!leaf && !red) return { erro: female ? "Visual inválido." : "Esse visual é da Leaf: quem joga com o Red monta o visual dele." };
   return withCampaignLock(request.userId, async () => {
     const row = await container.campaigns.get(request.userId);
     if (!row) return { erro: "Você ainda não começou o jogo. Use " + container.config.discord.prefix + "jogar no Discord." };
@@ -593,8 +593,8 @@ async function siteLook(container: Container, request: SiteRequest): Promise<{ e
     if (original) delete row.state.look;
     else row.state.look = leaf ?? red!;
     await container.campaigns.save(request.userId, row.state);
-    if (original) return { aviso: female ? "Visual da Leaf de volta ao padrão." : "Cores do Red de volta às do jogo." };
-    return { aviso: female ? "Visual salvo: a sua foto de treinadora já aparece assim no cartão, nas batalhas e no site." : "Cores salvas: o seu Red já aparece assim no cartão, nas batalhas, no mapa e no site." };
+    if (original) return { aviso: female ? "Visual da Leaf de volta ao padrão." : "Visual do Red de volta ao do jogo." };
+    return { aviso: female ? "Visual salvo: a sua foto de treinadora já aparece assim no cartão, nas batalhas e no site." : "Visual salvo: a sua foto de treinador já aparece assim no cartão, nas batalhas e no site." };
   });
 }
 
