@@ -13,6 +13,6 @@ export async function commandGate(container: Container, input: { userId: string;
   const rate = commandRateLimit.take(input.userId, now);
   if (!rate.ok) return { ok: false, kind: "rate", text: rateLimitText(rate.retryMs), warn: rate.warn };
   const elsewhere = await playElsewhere(container, input.command, input.guildId, input.channel);
-  if (elsewhere) return { ok: false, kind: "elsewhere", channelId: elsewhere, text: "🎮 Jogue em <#" + elsewhere + ">: use `/jogar` (ou `" + container.config.discord.prefix + "jogar`) para abrir o seu tópico de jogo lá." };
+  if (elsewhere) return { ok: false, kind: "elsewhere", channelId: elsewhere, text: "🎮 Jogue em <#" + elsewhere + ">: use `" + container.config.discord.prefix + "jogar` para abrir o seu tópico de jogo lá." };
   return { ok: true };
 }

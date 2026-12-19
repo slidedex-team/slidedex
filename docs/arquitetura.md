@@ -38,7 +38,7 @@ flowchart LR
 
 | Pasta | Conteúdo |
 |:--|:--|
-| `src/core` | Cliente, logger, registro de comandos, eventos e roteamento de botões e modais. Em `src/core/slash`, os comandos de barra: cada comando declara o seu `slash` (SlashCommandBuilder em pt-BR e como as opções viram os args) e roda o mesmo handler do comando com ponto, com um `message` adaptado cujo reply responde à interação (efêmero ou público); o registro compara com o que está no Discord antes de reenviar. |
+| `src/core` | Cliente, logger, registro de comandos, eventos e roteamento de botões e modais. Em `src/core/slash`, os comandos de barra (desligados por enquanto em `SLASH_ENABLED`; ao ligar, o bot tira do Discord os que estavam registrados): cada comando declara o seu `slash` (SlashCommandBuilder em pt-BR e como as opções viram os args) e roda o mesmo handler do comando com ponto, com um `message` adaptado cujo reply responde à interação (efêmero ou público); o registro compara com o que está no Discord antes de reenviar. |
 | `src/commands` | Comandos por prefixo, agrupados por tema (jogo, treinador, pokémon, batalha, mochila, troca, geral, admin). |
 | `src/domain` | Regras puras da Gen 3, sem Discord: personality value, stats, naturezas, captura, evolução, itens e o motor de batalha (simples, dupla e multi). |
 | `src/db` | Schema Drizzle, cliente PostgreSQL (pg; PGlite nos testes) e repositórios (treinadores, Pokémon, mochila, batalhas, campanha, Pokédex e conversa). As migrações ficam em `drizzle/pg/`. |

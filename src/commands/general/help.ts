@@ -1,4 +1,4 @@
-import { ApplicationCommandOptionType, ContainerBuilder } from "discord.js";
+import { ButtonBuilder, ButtonStyle, ContainerBuilder } from "discord.js";
 import { defineCommand, type Command } from "../../core/commands/types.js";
 import { slashCommand } from "../../core/slash/build.js";
 import { argsOf, matchChoices } from "../../core/slash/options.js";
@@ -9,6 +9,10 @@ import { COLORS, errorNotice, ephemeral, separator, text, v2, type V2Payload } f
 
 export interface CommandSection {
   title: string;
+  /** O emoji do grupo no índice, no select e no título da página. */
+  emoji?: string;
+  /** Uma linha sobre o que tem no grupo (no índice e embaixo do título). */
+  summary?: string;
   commands: Command[];
 }
 
@@ -27,77 +31,119 @@ const IN_GAME = [
   "🗺️ **Town Map:** use o item na mochila para ver o mapa da região.",
 ];
 
-type SlashOptionJSON = { type: number; name: string; description: string; required?: boolean; options?: SlashOptionJSON[] };
+/** A página do que dá para fazer dentro do .jogar (não é um grupo de comandos). */
+const IN_GAME_PAGE: CommandSection = { title: "Dentro do jogo", emoji: "🗺️", summary: "Menus, lugares e o que dá para fazer com outros jogadores.", commands: [] };
 
-/** Como usar o comando de barra: uma linha por subcomando, com as opções (entre colchetes as que podem ficar vazias). */
-export function slashUsage(command: Command): string[] {
-  const json = command.slash?.data.toJSON();
-  if (!json) return [];
-  const options = (json.options ?? []) as SlashOptionJSON[];
-  const fields = (list: SlashOptionJSON[] = []) => list.map((option) => (option.required ? option.name + ":" : "[" + option.name + ":]")).join(" ");
-  const subcommands = options.filter((option) => option.type === ApplicationCommandOptionType.Subcommand);
-  if (!subcommands.length) return ["`/" + [json.name, fields(options)].filter(Boolean).join(" ") + "`"];
-  return subcommands.map((sub) => "`/" + [json.name, sub.name, fields(sub.options)].filter(Boolean).join(" ") + "` · " + sub.description);
+/** As páginas da ajuda: o índice, um grupo por página, o que tem dentro do jogo e, para o dono, os comandos dele. */
+function helpPages(sections: CommandSection[], extra: CommandSection[]): (CommandSection | null)[] {
+  return [null, ...sections, IN_GAME_PAGE, ...extra];
 }
 
-/** O nome principal do comando: o de barra (/equipe) quando tem, senão o com ponto. */
-export function commandLabel(command: Command, prefix: string): string {
-  return command.slash ? "/" + command.slash.data.name : prefix + command.name;
+function sectionLabel(section: CommandSection): string {
+  return (section.emoji ? section.emoji + " " : "") + section.title;
 }
 
-/** Um comando por extenso: o comando de barra, o que faz, o jeito com ponto e os atalhos. */
+function usageOf(command: Command, prefix: string): string {
+  return "`" + prefix + command.name + (command.usage ? " " + command.usage : "") + "`";
+}
+
+/** Um comando por extenso: como usar, o que faz e os atalhos. */
 export function commandCard(command: Command, prefix: string): V2Payload {
-  const dotted = `\`${prefix}${command.name}${command.usage ? ` ${command.usage}` : ""}\``;
-  const personal = command.slash && (command.slash.visibility ?? "personal") === "personal";
   const card = new ContainerBuilder()
     .setAccentColor(COLORS.brand)
     .addTextDisplayComponents(
       text(
-        command.slash ? `## \`/${command.slash.data.name}\`` : `## ${dotted}`,
+        "## " + usageOf(command, prefix),
         command.description,
-        ...slashUsage(command).map((line) => "- " + line),
-        personal ? "-# A resposta do comando de barra fica só para você." : null,
-        command.slash ? `-# Com ponto: ${dotted}` : null,
-        command.aliases?.length ? `-# Atalhos: ${command.aliases.map((alias) => `\`${prefix}${alias}\``).join(", ")}` : null,
+        command.aliases?.length ? "-# Atalhos: " + command.aliases.map((alias) => "`" + prefix + alias + "`").join(", ") : null,
       ),
     );
   return v2(card);
 }
 
-/** A lista de todos os comandos, o que dá para fazer dentro do .jogar e um select para abrir um comando. */
-export function helpCard(sections: CommandSection[], prefix: string, userId: string, extra: CommandSection[] = []): V2Payload {
-  const card = new ContainerBuilder()
-    .setAccentColor(COLORS.brand)
-    .addTextDisplayComponents(
+/**
+ * A ajuda em páginas: o índice com os grupos, uma página por grupo com os comandos, o que dá para fazer dentro do
+ * .jogar e, para o dono do bot, os comandos dele. Embaixo, o select para pular de página, o select para abrir um
+ * comando e os botões de página.
+ */
+export function helpCard(sections: CommandSection[], prefix: string, userId: string, extra: CommandSection[] = [], page = 0): V2Payload {
+  const pages = helpPages(sections, extra);
+  const current = Math.min(Math.max(0, Math.trunc(page) || 0), pages.length - 1);
+  const section = pages[current];
+  const card = new ContainerBuilder().setAccentColor(COLORS.brand);
+  if (!section) {
+    card.addTextDisplayComponents(
       text(
-        "## SlideDex • Ajuda",
-        "Comece com `/cadastro` e depois `/jogar`. No jogo, tudo é feito pelos botões e menus embaixo da imagem.",
-        `Digite \`/\` para ver os comandos de barra: a resposta fica só para você e não atrapalha o chat. Os comandos com ponto (\`${prefix}jogar\`) continuam valendo.`,
+        "## 📖 Ajuda do SlideDex",
+        "O SlideDex é o Pokémon FireRed jogado aqui no Discord.",
+        "**Para começar:** `" + prefix + "cadastro` cria o seu treinador e `" + prefix + "jogar` abre o jogo no seu tópico. Lá dentro, tudo é feito pelos botões e menus embaixo da imagem.",
       ),
     );
-  for (const section of [...sections, ...extra]) {
-    const lines = section.commands.map((command) => (command.slash ? `\`/${command.slash.data.name}\` (ou \`${prefix}${command.name}\`)` : `\`${prefix}${command.name}\``) + ` · ${command.description}`);
-    card.addSeparatorComponents(separator()).addTextDisplayComponents(text(`### ${section.title}`, ...lines));
+    card.addSeparatorComponents(separator()).addTextDisplayComponents(
+      text(
+        "### O que tem aqui",
+        ...pages.flatMap((entry, index) => (entry ? ["**" + index + ". " + sectionLabel(entry) + "**" + (entry.summary ? " · " + entry.summary : "")] : [])),
+      ),
+    );
+  } else {
+    card.addTextDisplayComponents(text("## " + sectionLabel(section), section.summary ? "-# " + section.summary : null));
+    if (section === IN_GAME_PAGE) {
+      card.addSeparatorComponents(separator()).addTextDisplayComponents(text("Tudo isto fica no `" + prefix + "jogar`, sem comando próprio:", ...IN_GAME.map((line) => "- " + line)));
+    } else {
+      card.addSeparatorComponents(separator()).addTextDisplayComponents(
+        text(
+          ...section.commands.flatMap((command) => [
+            "**" + usageOf(command, prefix) + "**",
+            command.description,
+            command.aliases?.length ? "-# Também: " + command.aliases.map((alias) => "`" + prefix + alias + "`").join(", ") : null,
+            "",
+          ]),
+        ),
+      );
+    }
   }
-  card.addSeparatorComponents(separator()).addTextDisplayComponents(text(`### Dentro do \`${prefix}jogar\``, ...IN_GAME.map((line) => "- " + line)));
-  const commands = [...sections, ...extra].flatMap((section) => section.commands);
+  card.addTextDisplayComponents(text("-# Página " + (current + 1) + " de " + pages.length));
   card.addActionRowComponents(
     row(
       selectMenu(
-        customId(HELP_PREFIX, userId),
-        "Ver como usar um comando…",
-        commands.map((command) => ({ label: command.slash ? "/" + command.slash.data.name : prefix + command.name + (command.usage ? " " + command.usage : ""), value: command.name, description: command.description })),
+        customId(HELP_PREFIX, userId, "g"),
+        "Ir para…",
+        pages.map((entry, index) => ({
+          label: entry ? entry.title : "Início",
+          value: String(index),
+          ...(entry?.summary ? { description: entry.summary } : { description: "Como começar e os grupos de comandos" }),
+          emoji: { name: entry?.emoji ?? "📖" },
+        })),
+        String(current),
       ),
     ),
   );
-  card.addTextDisplayComponents(text(`-# Também dá para usar \`/ajuda comando:\` ou \`${prefix}ajuda <comando>\`.`));
+  const commands = section ? section.commands : [];
+  if (commands.length) {
+    card.addActionRowComponents(
+      row(
+        selectMenu(
+          customId(HELP_PREFIX, userId, "c"),
+          "Ver como usar um comando…",
+          commands.map((command) => ({ label: prefix + command.name + (command.usage ? " " + command.usage : ""), value: command.name, description: command.description })),
+        ),
+      ),
+    );
+  }
+  const go = (label: string, target: number, disabled: boolean) =>
+    new ButtonBuilder().setCustomId(customId(HELP_PREFIX, userId, "p", target)).setLabel(label).setStyle(ButtonStyle.Secondary).setDisabled(disabled);
+  card.addActionRowComponents(row(go("◀ Anterior", current - 1, current <= 0), go("Próxima ▶", current + 1, current >= pages.length - 1)));
   return v2(card);
 }
 
-export function createHelpCommand(getSections: () => CommandSection[], getOwnerCommands: () => Command[] = () => []): Command {
+function findCommand(sections: CommandSection[], query: string): Command | undefined {
+  return sections.flatMap((section) => section.commands).find((c) => c.name === query || c.slash?.data.name === query || c.aliases?.includes(query));
+}
+
+export function createHelpCommand(getSections: () => CommandSection[], getOwnerCommands: () => CommandSection[] = () => []): Command {
   return defineCommand({
     name: "ajuda",
-    description: "Lista os comandos e o que dá para fazer no jogo, ou explica um: `ajuda <comando>`.",
+    description: "A ajuda em páginas, por grupo de comandos. Com um comando, explica ele: `.ajuda equipe`.",
     aliases: ["help", "comandos"],
     usage: "[comando]",
     slash: defineSlash({
@@ -107,17 +153,16 @@ export function createHelpCommand(getSections: () => CommandSection[], getOwnerC
       args: (options) => argsOf(options, "comando"),
       autocomplete: async (focus, { userId, container }) => {
         const prefix = container.config.discord.prefix;
-        const commands = [...getSections().flatMap((section) => section.commands), ...(container.permissions.isOwner(userId) ? getOwnerCommands() : [])];
-        return matchChoices(commands, focus.value, (command) => [command.slash?.data.name ?? command.name, command.name, ...(command.aliases ?? [])]).map((command) => ({ name: commandLabel(command, prefix) + " · " + command.description, value: command.name }));
+        const commands = [...getSections(), ...(container.permissions.isOwner(userId) ? getOwnerCommands() : [])].flatMap((section) => section.commands);
+        return matchChoices(commands, focus.value, (command) => [command.name, ...(command.aliases ?? [])]).map((command) => ({ name: prefix + command.name + " · " + command.description, value: command.name }));
       },
     }),
     async execute({ message, args, prefix, container }) {
       const sections = getSections();
-      const owner = container.permissions.isOwner(message.author.id);
-      const extra = owner && getOwnerCommands().length ? [{ title: "Dono do bot", commands: getOwnerCommands() }] : [];
+      const extra = container.permissions.isOwner(message.author.id) ? getOwnerCommands() : [];
       const query = args[0]?.toLowerCase().replace(prefix, "").replace(/^\//, "");
       if (query) {
-        const command = [...sections, ...extra].flatMap((section) => section.commands).find((c) => c.name === query || c.slash?.data.name === query || c.aliases?.includes(query));
+        const command = findCommand([...sections, ...extra], query);
         if (!command) {
           await message.reply(errorNotice(`Não conheço o comando **${query}**. Veja \`${prefix}ajuda\`.`));
           return;
@@ -130,15 +175,25 @@ export function createHelpCommand(getSections: () => CommandSection[], getOwnerC
   });
 }
 
-/** O select da ajuda: mostra o comando escolhido só para quem clicou. */
-export function createHelpButton(getSections: () => CommandSection[], getOwnerCommands: () => Command[] = () => []): ButtonHandler {
+/**
+ * Os botões e selects da ajuda: trocar de página (quem abriu muda a mensagem; outra pessoa recebe a própria ajuda só
+ * para ela) e abrir um comando (só para quem clicou).
+ */
+export function createHelpButton(getSections: () => CommandSection[], getOwnerCommands: () => CommandSection[] = () => []): ButtonHandler {
   return defineButton({
     prefix: HELP_PREFIX,
-    async execute(interaction, _args, container) {
-      if (!interaction.isStringSelectMenu()) return;
+    async execute(interaction, [userId, action, value], container) {
       const prefix = container.config.discord.prefix;
-      const owner = container.permissions.isOwner(interaction.user.id) ? getOwnerCommands() : [];
-      const command = [...getSections().flatMap((section) => section.commands), ...owner].find((c) => c.name === interaction.values[0]);
+      const sections = getSections();
+      const extra = container.permissions.isOwner(interaction.user.id) ? getOwnerCommands() : [];
+      if (action === "g" || action === "p") {
+        const page = Number(action === "g" && interaction.isStringSelectMenu() ? interaction.values[0] : value) || 0;
+        if (interaction.user.id === userId) await interaction.update(helpCard(sections, prefix, userId, extra, page));
+        else await interaction.reply(ephemeral(helpCard(sections, prefix, interaction.user.id, extra, page)));
+        return;
+      }
+      if (!interaction.isStringSelectMenu()) return;
+      const command = findCommand([...sections, ...extra], interaction.values[0] ?? "");
       if (!command) {
         await interaction.reply(ephemeral(errorNotice(`Esse comando não existe mais. Veja \`${prefix}ajuda\`.`)));
         return;

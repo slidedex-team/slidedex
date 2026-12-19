@@ -5,7 +5,7 @@ import { Heading, Page, PageHeader, Window } from "../components/Window.js";
 import { useTitle } from "../hooks/usePage.js";
 import { Link } from "../router.js";
 
-/** [título, ícone, [comando de barra, opções, o mesmo com ponto, apelidos com ponto, o que faz]] */
+/** [título, ícone, [comando, como usar, exemplo com ponto, apelidos, o que faz]] */
 const COMMAND_GROUPS: [string, string, [string, string, string, string, string][]][] = [
   [
     "Começar",
@@ -20,11 +20,11 @@ const COMMAND_GROUPS: [string, string, [string, string, string, string, string][
     "heart-pulse",
     [
       ["equipe ver", "", ".equipe", "pokemon, party, time", "Mostra a sua equipe (até 6), como o POKéMON do menu do jogo: escolha o Pokémon no menu e veja o resumo ou o item dele. Para guardar ou tirar Pokémon, use o PC do Centro Pokémon, onde também dá para dar nome e papel de parede a cada caixa, como no jogo."],
-      ["equipe info", "[posicao:]", ".equipe info 2", "equipe resumo", "Mostra o resumo do Pokémon nessa posição da equipe (1 a 6). O campo mostra a sua equipe para escolher; sem a posição, um menu pergunta qual."],
+      ["equipe info", "[posicao:]", ".equipe info 2", "equipe resumo", "Mostra o resumo do Pokémon nessa posição da equipe (1 a 6). Sem a posição, um menu pergunta qual."],
       ["equipe lider", "posicao:", ".equipe lider 3", "equipe primeiro", "Põe esse Pokémon em primeiro na equipe."],
       ["equipe posicao", "de: para:", ".equipe posicao 1 2", "equipe posição, equipe pos", "Troca dois Pokémon da equipe de lugar. Não vale no meio de uma batalha, troca, conversa ou viagem andando."],
       ["equipe item", "posicao:", ".equipe item 1", "pokemon item", "Dá um item da mochila para esse Pokémon segurar ou tira o que ele segura."],
-      ["pokedex", "[especie:]", ".pokedex pikachu", "dex", "Abre a sua Pokédex: vistos, capturados, listas, habitats e a página de cada Pokémon. O campo mostra as espécies que você já viu. Funciona depois que o Prof. Oak te entrega a Pokédex."],
+      ["pokedex", "[especie:]", ".pokedex pikachu", "dex", "Abre a sua Pokédex: vistos, capturados, listas, habitats e a página de cada Pokémon. Funciona depois que o Prof. Oak te entrega a Pokédex."],
     ],
   ],
   [
@@ -32,7 +32,7 @@ const COMMAND_GROUPS: [string, string, [string, string, string, string, string][
     "backpack",
     [
       ["mochila ver", "[bolso:]", ".mochila", "bolsa, bag, itens, inventario", "Abre a mochila: escolha o bolso e o item nos menus, leia a descrição e só então use ou dê a um Pokémon."],
-      ["mochila usar", "item: [posicao:]", ".mochila usar potion 1", "bolsa usar, bag use", "Usa um item direto num Pokémon da equipe (fora de batalha): o campo item mostra o que tem na sua mochila e o posicao, a sua equipe. Sem a posição, a equipe pergunta em qual. Nas TMs e HMs ensina o golpe: a equipe mostra quem é APTO! e o botão é Ensinar (a HM não se gasta)."],
+      ["mochila usar", "item: [posicao:]", ".mochila usar potion 1", "bolsa usar, bag use", "Usa um item direto num Pokémon da equipe (fora de batalha): com a posição (1 a 6), já usa nesse Pokémon. Sem a posição, a equipe pergunta em qual. Nas TMs e HMs ensina o golpe: a equipe mostra quem é APTO! e o botão é Ensinar (a HM não se gasta)."],
       ["batalha", "", ".batalha", "b, battle", "Mostra de novo a sua batalha em andamento."],
     ],
   ],
@@ -40,7 +40,7 @@ const COMMAND_GROUPS: [string, string, [string, string, string, string, string][
     "Treinador e outros",
     "user-round",
     [
-      ["perfil", "[jogador:]", ".perfil @usuário", "treinador, card", "Mostra o seu cartão de treinador ou o de outra pessoa (o campo mostra os treinadores do servidor)."],
+      ["perfil", "[jogador:]", ".perfil @usuário", "treinador, card", "Mostra o seu cartão de treinador ou o de outra pessoa."],
       ["relogio", "", ".relogio", "hora, clock", "Mostra o relógio do jogo."],
       ["missoes", "", ".missoes", "missões, tarefas, quests", "Mostra as suas 3 missões do dia e as 3 da semana, com o progresso, os prêmios e o Pokémon da semana."],
       ["conquistas", "", ".conquistas", "titulo, títulos", "Mostra as suas conquistas e deixa escolher uma como título no cartão de treinador."],
@@ -55,12 +55,12 @@ const COMMAND_GROUPS: [string, string, [string, string, string, string, string][
 const C = ({ children }: { children: ReactNode }) => <code className="rounded bg-bg-2 px-1.5 py-0.5 font-mono text-[0.92em] font-semibold text-red-ink">{children}</code>;
 
 const STEPS: [string, ReactNode][] = [
-  ["Crie o seu treinador", <>Use <C>/cadastro</C> num canal onde o SlideDex está, escolha menino ou menina e acerte o relógio do jogo.</>],
-  ["Abra o jogo", <>Use <C>/jogar</C>. O bot abre o seu tópico <b>Jogo de &lt;seu nome&gt;</b> no canal de jogo do servidor (ou reaproveita o que já existe) e a tela do jogo aparece lá, com a imagem do mapa, as setas e um menu com o que está na tela: pessoas para conversar, placas, portas e saídas. A tela, as batalhas, a loja, o PC e os avisos ficam no tópico, e o canal fica para a conversa. Abrir de novo apaga a tela anterior.</>],
+  ["Crie o seu treinador", <>Use <C>.cadastro</C> num canal onde o SlideDex está, escolha menino ou menina e acerte o relógio do jogo.</>],
+  ["Abra o jogo", <>Use <C>.jogar</C>. O bot abre o seu tópico <b>Jogo de &lt;seu nome&gt;</b> no canal de jogo do servidor (ou reaproveita o que já existe) e a tela do jogo aparece lá, com a imagem do mapa, as setas e um menu com o que está na tela: pessoas para conversar, placas, portas e saídas. A tela, as batalhas, a loja, o PC e os avisos ficam no tópico, e o canal fica para a conversa. Abrir de novo apaga a tela anterior.</>],
   ["Ande pelo mapa", <>As setas andam meia tela para cada lado; seguindo em frente até uma porta, escada ou saída da cidade, você passa direto por ela. No menu, escolha um destino e o personagem vai andando até lá. No mato, a caminhada pode ser interrompida por um Pokémon selvagem, e o botão <b>Procurar</b> faz a rodada no mato (vai e volta até aparecer um Pokémon, por até 30 segundos).</>],
   ["Escolha nos menus, aja nos botões", <>Mochila, equipe, loja, PC, Pokédex, Fame Checker, Teachy TV, ranking e as perguntas dos NPCs usam menus de seleção: escolher só mostra o item ou o Pokémon com a descrição, e o botão embaixo faz a ação (<b>Usar</b>, <b>Comprar</b>, <b>Levar para a equipe</b>, <b>Assistir</b>…). Listas grandes têm os botões de página anterior e próxima, e para sair de uma tela há um botão com o destino (Mochila, Menu do PC, Voltar).</>],
-  ["Viaje a pé pelo site", <>As viagens começam só pelo site (o botão <b>Viajar pelo site</b> embaixo do mapa do <C>/jogar</C> abre ele). Entre com o Discord, abra o <Link className="link" to="/mapa?eu=1">mapa</Link> e clique em qualquer ponto (ou use o botão direito): o menu do ponto tem <b>Viajar até aqui</b>, que vale até para lugares que você ainda não visitou, se o caminho já estiver aberto no seu jogo. Antes de partir aparecem o traçado, o tempo, os passos e o que tem no caminho (treinadores que veem a rota, cenas da história, passos no mato, cavernas e Centros Pokémon); se não der para chegar, o site diz o que falta (um golpe como Cut ou Surf, ou um caminho ainda fechado pela história). No Discord, <C>.viagem</C> mostra a viagem em andamento. A viagem anda sozinha, na mesma velocidade de andar pelos botões (correndo, surfando ou de Bicycle quando dá), e, quando aparece um Pokémon selvagem, um treinador ou uma cena da história, o aviso chega no seu tópico de jogo (ou na DM, como você escolheu). Dá para usar Repel no caminho, continuar depois da parada ou cancelar. <b>Conversar adianta:</b> cada mensagem sua no chat encurta a viagem em 15 segundos, e responder ou mencionar alguém vale 30 (no máximo uma a cada 30 segundos). Na parada do Pokémon selvagem dá para <b>Fugir</b> direto (com a chance do jogo) e, depois da batalha, a viagem continua sozinha; a chegada mostra o diário da viagem. Com a equipe fraca (alguém desmaiado ou menos de 35% do HP), a viagem passa antes no <b>Centro Pokémon do caminho</b> e cura todo mundo. Dá para montar uma <b>fila de destinos</b> (até 3): ao chegar, a viagem segue sozinha para o próximo. Viajando, um ponto clicado no mapa entra na fila. O caminho aparece desenhado e o seu personagem anda nele até a chegada. Cada passo conta no ranking de <b>Passos andados</b>.</>],
-  ["Escolha o estilo de batalha", <>Em <b>Opções</b> (no menu "Para onde ir? O que fazer?" do <C>/jogar</C>), como no OPTION do jogo: <b>TROCAR (Shift)</b> pergunta se você quer trocar de Pokémon quando o treinador vai mandar o próximo, e <b>FIXO (Set)</b> não pergunta.</>],
+  ["Viaje a pé pelo site", <>As viagens começam só pelo site (o botão <b>Viajar pelo site</b> embaixo do mapa do <C>.jogar</C> abre ele). Entre com o Discord, abra o <Link className="link" to="/mapa?eu=1">mapa</Link> e clique em qualquer ponto (ou use o botão direito): o menu do ponto tem <b>Viajar até aqui</b>, que vale até para lugares que você ainda não visitou, se o caminho já estiver aberto no seu jogo. Antes de partir aparecem o traçado, o tempo, os passos e o que tem no caminho (treinadores que veem a rota, cenas da história, passos no mato, cavernas e Centros Pokémon); se não der para chegar, o site diz o que falta (um golpe como Cut ou Surf, ou um caminho ainda fechado pela história). No Discord, <C>.viagem</C> mostra a viagem em andamento. A viagem anda sozinha, na mesma velocidade de andar pelos botões (correndo, surfando ou de Bicycle quando dá), e, quando aparece um Pokémon selvagem, um treinador ou uma cena da história, o aviso chega no seu tópico de jogo (ou na DM, como você escolheu). Dá para usar Repel no caminho, continuar depois da parada ou cancelar. <b>Conversar adianta:</b> cada mensagem sua no chat encurta a viagem em 15 segundos, e responder ou mencionar alguém vale 30 (no máximo uma a cada 30 segundos). Na parada do Pokémon selvagem dá para <b>Fugir</b> direto (com a chance do jogo) e, depois da batalha, a viagem continua sozinha; a chegada mostra o diário da viagem. Com a equipe fraca (alguém desmaiado ou menos de 35% do HP), a viagem passa antes no <b>Centro Pokémon do caminho</b> e cura todo mundo. Dá para montar uma <b>fila de destinos</b> (até 3): ao chegar, a viagem segue sozinha para o próximo. Viajando, um ponto clicado no mapa entra na fila. O caminho aparece desenhado e o seu personagem anda nele até a chegada. Cada passo conta no ranking de <b>Passos andados</b>.</>],
+  ["Escolha o estilo de batalha", <>Em <b>Opções</b> (no menu "Para onde ir? O que fazer?" do <C>.jogar</C>), como no OPTION do jogo: <b>TROCAR (Shift)</b> pergunta se você quer trocar de Pokémon quando o treinador vai mandar o próximo, e <b>FIXO (Set)</b> não pergunta.</>],
   ["Personagem", <>Quem joga com a Leaf monta a própria foto de treinadora em <Link className="link" to="/personagem">Personagem</Link> (no menu da sua conta ou no seu perfil): roupa, cabelo, chapéu e sapatos, cada um com as cores que quiser (pele, olhos, cabelo, a parte de cima e a de baixo da roupa e o sapato). Ao salvar, a foto nova aparece no cartão de treinador, nas batalhas entre jogadores, no Hall of Fame e no site, e o boneco do mapa veste o mesmo visual em todas as direções, andando, correndo, de Bicycle e surfando (no <C>.jogar</C>, no mapa do site e nas listas). As costas na batalha continuam com o desenho do jogo. A personalização do Red chega depois.</>],
   ["Escolha onde chegam os avisos", <>Em <b>Opções</b>, <b>Avisos do jogo</b> decide onde chegam as paradas e a chegada da viagem e os lembretes: no seu tópico (marcando você), por mensagem direta ou desligados.</>],
   ["Deixe o Repel e os treinadores no automático", <>Também em <b>Opções</b>: o <b>Repel automático</b> usa outro Repel igual ao último quando o efeito acaba, e o <b>Evitar treinadores</b> faz a viagem desviar da visão de quem você ainda não enfrentou, batalhando só com os treinadores que fecham o caminho.</>],
@@ -69,7 +69,7 @@ const STEPS: [string, ReactNode][] = [
   ["Siga a história", <>Tente sair de Pallet Town pela Route 1 e o Prof. Oak te leva ao laboratório para escolher o seu primeiro Pokémon. Leve a encomenda do Poké Mart de Viridian City para ele e ganhe a Pokédex. Depois vêm os 8 ginásios, a Liga Pokémon e as Sevii Islands.</>],
 ];
 
-/** Clicar num comando copia o comando de barra para colar no Discord. */
+/** Clicar num comando copia o comando para colar no Discord. */
 async function copy(text: string): Promise<void> {
   try {
     await navigator.clipboard.writeText(text);
@@ -85,7 +85,7 @@ export default function Comandos() {
   return (
     <Page>
       <PageHeader title="Como jogar">
-        Do cadastro ao primeiro Pokémon em poucos minutos. Digite <C>/</C> no Discord e escolha o comando: a resposta fica só para você e não atrapalha o chat. Os comandos com ponto, como <C>.jogar</C>, também valem.
+        Do cadastro ao primeiro Pokémon em poucos minutos. O prefixo dos comandos é o ponto: <C>.jogar</C>.
       </PageHeader>
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-8">
         <ol className="grid gap-3">
@@ -107,15 +107,15 @@ export default function Comandos() {
                 {title}
               </Heading>
               <div className="grid gap-1">
-                {rows.map(([command, usage, dotted, aliases, description]) => (
+                {rows.map(([command, , dotted, aliases, description]) => (
                   <button
                     key={command}
                     type="button"
-                    onClick={() => void copy("/" + command.split(" ")[0])}
-                    title={"Com ponto: " + dotted + " (também " + aliases.split(", ").map((alias) => "." + alias).join(", ") + ")"}
+                    onClick={() => void copy(dotted)}
+                    title={"Também: " + aliases.split(", ").map((alias) => "." + alias).join(", ")}
                     className="group grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 rounded-md px-2.5 py-2 text-left hover:bg-bg-2"
                   >
-                    <code className="font-mono text-[13.5px] font-bold text-red-ink">{"/" + command + (usage ? " " + usage : "")}</code>
+                    <code className="font-mono text-[13.5px] font-bold text-red-ink">{dotted}</code>
                     <Icon name="copy" className="size-4! text-ink-3 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100" />
                     <span className="col-span-2 text-[13px] leading-snug text-ink-2">{description}</span>
                   </button>

@@ -2,46 +2,18 @@
 
 [← Voltar ao README](../README.md) · [Todos os documentos](README.md)
 
-O jeito principal são os **comandos de barra**: digite `/` no Discord e escolha. A resposta fica **só para você** ("só você pode ver") e não enche o chat; o `/jogar` e o `/batalha` são públicos porque a tela do jogo fica no seu tópico de jogo e o bot continua editando. Os comandos com ponto continuam valendo do mesmo jeito; neles, uma vez por dia, o cartão traz no pé a dica do comando de barra.
+O prefixo padrão é `.` e pode ser trocado em `DISCORD_BOT_PREFIX`. Os nomes entre parênteses são atalhos. O `.ajuda [comando]` mostra a mesma lista no Discord, em páginas por grupo: Jogo, Pokémon e mochila, Treinador, Servidor, o que tem dentro do jogo e, só para o dono do bot, os comandos dele. Dá para trocar de página pelos botões ◀ ▶ ou pelo menu "Ir para…", e o menu de comandos da página explica cada um (só para quem clicou). Se outra pessoa clicar, ela recebe a própria ajuda, só para ela.
 
-O prefixo padrão é `.` e pode ser trocado em `DISCORD_BOT_PREFIX`. Os nomes entre parênteses são atalhos. O `/ajuda` (ou `.ajuda [comando]`) mostra a mesma lista no Discord.
-
-## Comandos de barra
-
-Os campos com autocompletar mostram a sua equipe (posição e nome), os itens da sua mochila, as espécies que você já viu na Pokédex ou os treinadores do servidor.
-
-| Comando | Opções | Resposta |
-|:--|:--|:--|
-| `/jogar` | | Pública, no seu tópico de jogo (o aviso "Seu jogo está em…" fica só para você) |
-| `/equipe ver` | | Só para você |
-| `/equipe info` | `posicao` (opcional, autocompletar) | Só para você |
-| `/equipe lider` | `posicao` (autocompletar) | Só para você |
-| `/equipe posicao` | `de`, `para` (autocompletar) | Só para você |
-| `/equipe item` | `posicao` (autocompletar) | Só para você |
-| `/mochila ver` | `bolso` (Itens, Poké Balls, TMs e HMs, Berries, Itens-chave) | Só para você |
-| `/mochila usar` | `item` (autocompletar com os itens da mochila), `posicao` (opcional) | Só para você |
-| `/perfil` | `jogador` (opcional, autocompletar com os treinadores do servidor) | Só para você |
-| `/pokedex` | `especie` (opcional, autocompletar com as que você viu) | Só para você |
-| `/ranking` | `categoria` (opcional, lista) | Só para você |
-| `/missoes`, `/conquistas`, `/conversa`, `/relogio` | | Só para você |
-| `/cadastro` | | Só para você |
-| `/batalha` | | Pública (a batalha); o aviso "sem batalha" fica só para você |
-| `/site` | | Só para você |
-| `/ajuda` | `comando` (opcional, autocompletar) | Só para você |
-| `/adm canais` | `ver`, `jogo [canal:]`, `aparicoes [canal:] [minutos:]`, `avisos [canal:]`, cada um com `desligar:` (canal vazio: este canal) | Só para você (o dono do bot ou quem tem Gerenciar servidor) |
-| `/adm` | `canais` (ver, jogo, aparicoes, avisos), `ver`, `curar`, `item`, `dinheiro`, `pokemon`, `memoria`, `backup`, `erros` e `comando texto:` (qualquer outro subcomando do `.adm`, com `canal` opcional) | Só para você (aparece para quem tem Gerenciar servidor; o bot confere o dono) |
-| `/evento` | | Só para você (aparece para quem tem Gerenciar servidor; o bot confere o dono) |
-
-Os avisos de texto (erros, "Jogue em #canal", "Calma!") são sempre só para quem usou. O limite de ritmo e o canal de jogo valem igual para a barra e para o ponto.
+Os comandos de barra (`/`) estão desligados por enquanto: o bot tira do Discord os que estavam registrados ao ligar, e quem usar um que ainda aparecer recebe o comando com ponto certo.
 
 ## Tópico de jogo, canal de jogo e limite de ritmo
 
-- O `.jogar` (ou `/jogar`) abre o tópico público **"Jogo de <nome>"** de cada jogador no canal de jogo (sem o canal escolhido, no canal onde o comando foi usado). Se o tópico foi arquivado, ele volta; se foi apagado ou trancado, nasce outro. A tela, as batalhas, a loja, o PC e os avisos ficam lá.
+- O `.jogar` abre o tópico público **"Jogo de <nome>"** de cada jogador no canal de jogo (sem o canal escolhido, no canal onde o comando foi usado). Se o tópico foi arquivado, ele volta; se foi apagado ou trancado, nasce outro. A tela, as batalhas, a loja, o PC e os avisos ficam lá.
 - Uma tela só por jogador: abrir de novo apaga a tela anterior (sem permissão para apagar, ela vira "Esta tela foi aberta de novo em outra mensagem", sem botões).
 - Chamado de outro canal, o `.jogar` responde "Seu jogo está em #tópico" e a resposta some em alguns segundos (com o comando, se o bot puder apagar mensagens).
-- Com o canal de jogo escolhido, os comandos de jogo (`.viagem`, `.batalha`, `.equipe`, `.mochila`, `.pokedex`, `.relogio`, `.cadastro`) fora dele e dos tópicos dele recebem "Jogue em #canal" (só para você na barra; no ponto, some em alguns segundos). Os outros (`.perfil`, `.ranking`, `.conversa`...) valem em qualquer canal.
+- Com o canal de jogo escolhido, os comandos de jogo (`.viagem`, `.batalha`, `.equipe`, `.mochila`, `.pokedex`, `.relogio`, `.cadastro`) fora dele e dos tópicos dele recebem "Jogue em #canal" (a resposta some em alguns segundos). Os outros (`.perfil`, `.ranking`, `.conversa`...) valem em qualquer canal.
 - Batalha, troca, Cable Club, Union Room e minijogos entre jogadores abrem no tópico de quem chamou, e o outro jogador é adicionado ao tópico (e marcado lá, nunca no canal da conversa).
-- **Limite de ritmo:** até 5 comandos digitados a cada 10 segundos por pessoa. Passou disso, o comando é ignorado com um aviso discreto (a reação ⏳ no ponto, "Calma!" só para você na barra). Os cliques nos botões do jogo não contam.
+- **Limite de ritmo:** até 5 comandos digitados a cada 10 segundos por pessoa. Passou disso, o comando é ignorado com um aviso discreto (a reação ⏳). Os cliques nos botões do jogo não contam.
 
 ## Jogo
 

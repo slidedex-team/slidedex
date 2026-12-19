@@ -5,6 +5,7 @@ import { pointTo } from "../../modules/playerThreads/threads.js";
 import { commandGate } from "../commands/gate.js";
 import { tokenize } from "../slash/options.js";
 import { offerSlashTip } from "../slash/tip.js";
+import { SLASH_ENABLED } from "../slash/register.js";
 import { defineEvent } from "./types.js";
 
 export { tokenize };
@@ -35,7 +36,7 @@ export default defineEvent({
     }
     void client.container.trainers.touch(message.author.id).catch(() => undefined);
 
-    offerSlashTip(message, command);
+    if (SLASH_ENABLED) offerSlashTip(message, command);
     try {
       await command.execute({ message, args, prefix, container: client.container });
     } catch (error) {

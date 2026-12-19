@@ -35,7 +35,7 @@ export const BOT_HELP: BotHelpItem[] = [
   {
     id: "thread",
     title: "O seu tópico de jogo",
-    body: "/jogar abre o tópico Jogo de <nome>, só para o seu jogo: a tela, as batalhas e os avisos ficam lá, e o canal fica para a conversa. Abrir de novo apaga a tela anterior.",
+    body: "{P}jogar abre o tópico Jogo de <nome>, só para o seu jogo: a tela, as batalhas e os avisos ficam lá, e o canal fica para a conversa. Abrir de novo apaga a tela anterior.",
     groups: ["field", "menu"],
   },
   {
@@ -47,25 +47,25 @@ export const BOT_HELP: BotHelpItem[] = [
   {
     id: "notify",
     title: "Avisos do jogo",
-    body: "Nas Opções do /jogar, escolha onde chegam os avisos (paradas da viagem, lembretes, o cabo ligado): no seu tópico, por mensagem direta ou desligados.",
+    body: "Nas Opções do {P}jogar, escolha onde chegam os avisos (paradas da viagem, lembretes, o cabo ligado): no seu tópico, por mensagem direta ou desligados.",
     groups: ["menu"],
   },
   {
     id: "commands",
     title: "Equipe, Mochila e Pokédex",
-    body: "Ficam em comandos de barra, numa mensagem só sua: /equipe, /mochila, /pokedex e /perfil (o cartão de Treinador). Os com ponto, como {P}equipe, também valem.",
+    body: "Ficam em comandos próprios, numa mensagem só sua: {P}equipe, {P}mochila, {P}pokedex e {P}perfil (o cartão de Treinador).",
     groups: ["field", "menu"],
   },
   {
     id: "party",
     title: "A equipe pela posição",
-    body: "Os comandos usam a posição na equipe (1 a 6), e o Discord mostra a sua equipe para escolher: /equipe info abre o resumo, /equipe lider põe em primeiro, /equipe posicao troca dois de lugar e /mochila usar usa um item.",
+    body: "Os comandos usam a posição na equipe (1 a 6): {P}equipe info 2 abre o resumo, {P}equipe lider 3 põe em primeiro, {P}equipe posicao 1 2 troca dois de lugar e {P}mochila usar potion 1 usa um item no primeiro.",
     groups: ["field", "menu"],
   },
   {
     id: "save",
     title: "Salvar o jogo",
-    body: "Não precisa salvar: o bot guarda o seu progresso sozinho a cada passo. É só usar /jogar para continuar de onde parou.",
+    body: "Não precisa salvar: o bot guarda o seu progresso sozinho a cada passo. É só usar {P}jogar para continuar de onde parou.",
     groups: ["field", "menu"],
   },
   {
@@ -89,7 +89,7 @@ export const BOT_HELP: BotHelpItem[] = [
   {
     id: "lost",
     title: "A batalha sumiu?",
-    body: "/batalha, usado no seu tópico de jogo, manda a sua batalha de novo lá, do jeito que ela estava.",
+    body: "{P}batalha, usado no seu tópico de jogo, manda a sua batalha de novo lá, do jeito que ela estava.",
     groups: ["battle"],
   },
   {

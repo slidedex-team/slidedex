@@ -104,31 +104,31 @@ Junto com o bot há o site [slidedex.squareweb.app](https://slidedex.squareweb.a
 
 ## Comandos
 
-Digite `/` no Discord: os comandos de barra respondem só para você (o `/jogar` e o `/batalha` ficam no seu tópico de jogo). Os comandos com ponto (prefixo padrão `.`) continuam valendo. Opções, atalhos e detalhes em [docs/comandos.md](docs/comandos.md).
+Prefixo padrão `.`. Atalhos e detalhes em [docs/comandos.md](docs/comandos.md).
 
 | Comando | O que faz |
 |:--|:--|
-| `/jogar` (`.jogar`) | Abre o jogo no seu tópico de jogo, no mapa onde você está. |
+| `.jogar` | Abre o jogo no seu tópico de jogo, no mapa onde você está. |
 | `.viagem` | Mostra a viagem em andamento (as viagens começam pelo mapa do site). |
-| `/cadastro` (`.cadastro`) | Cria o treinador: menino ou menina e o relógio. |
-| `/perfil [jogador:]` (`.perfil [@usuário]`) | Cartão de treinador. |
-| `/relogio` (`.relogio`) | Relógio do jogo. |
-| `/missoes` (`.missoes`) | Missões do dia e da semana. |
-| `/conquistas` (`.conquistas`) | Conquistas e título do cartão. |
-| `/conversa` (`.conversa`) | O que a conversa já fez pelo seu jogo. |
-| `/ranking [categoria:]` (`.ranking`) | Ranking do servidor. |
-| `/pokedex [especie:]` (`.pokedex [número ou nome]`) | Pokédex do jogo. |
-| `/equipe ver\|info\|lider\|item` (`.equipe`) | Tela de equipe; pela posição (1 a 6, com a equipe no autocompletar) abre o resumo, põe em primeiro ou mexe no item. |
-| `/equipe posicao de: para:` (`.equipe posicao 1 2`) | Troca dois Pokémon da equipe de lugar. |
-| `/batalha` (`.batalha`) | Mostra de novo a batalha em andamento. |
-| `/mochila ver [bolso:]` (`.mochila`) | Mochila do jogo. |
-| `/mochila usar item: [posicao:]` (`.mochila usar`) | Usa um item direto (num Pokémon da equipe, pela posição). |
-| `/site` (`.site`) | Link do site. |
-| `/ajuda [comando:]` (`.ajuda`) | Lista os comandos e o que dá para fazer no jogo, com um menu para ver cada um. |
+| `.cadastro` | Cria o treinador: menino ou menina e o relógio. |
+| `.perfil [@usuário]` | Cartão de treinador. |
+| `.relogio` | Relógio do jogo. |
+| `.missoes` | Missões do dia e da semana. |
+| `.conquistas` | Conquistas e título do cartão. |
+| `.conversa` | O que a conversa já fez pelo seu jogo. |
+| `.ranking [categoria]` | Ranking do servidor. |
+| `.pokedex [número ou nome]` | Pokédex do jogo. |
+| `.equipe [info\|lider\|item <posição>]` | Tela de equipe; pela posição (1 a 6) abre o resumo, põe em primeiro ou mexe no item. |
+| `.equipe posicao <posição> <posição>` | Troca dois Pokémon da equipe de lugar. |
+| `.batalha` | Mostra de novo a batalha em andamento. |
+| `.mochila [bolso]` | Mochila do jogo. |
+| `.mochila usar <item> [posição]` | Usa um item direto (num Pokémon da equipe, pela posição). |
+| `.site` | Link do site. |
+| `.ajuda [comando]` | A ajuda em páginas, por grupo (Jogo, Pokémon e mochila, Treinador, Servidor e o que tem dentro do jogo), com menus para pular de página e ver cada comando. |
 
 ## Como rodar
 
-Requisitos: Node.js 22.12+ e um bot no [Discord Developer Portal](https://discord.com/developers/applications) com o **Message Content Intent** ligado, convidado com os escopos `bot` e `applications.commands` (os comandos de barra se registram sozinhos ao ligar).
+Requisitos: Node.js 22.12+ e um bot no [Discord Developer Portal](https://discord.com/developers/applications) com o **Message Content Intent** ligado, convidado com o escopo `bot`.
 
 ```bash
 git clone https://github.com/slidedex-team/slidedex.git
@@ -148,7 +148,7 @@ O banco SQLite fica em `storage/` e as migrações rodam sozinhas. Num bot novo,
 | `DISCORD_BOT_TOKEN` | Token do bot. |
 | `DISCORD_CLIENT_ID` | ID da aplicação. |
 | `DISCORD_BOT_PREFIX` | Prefixo dos comandos. |
-| `DISCORD_GUILD_ID` | Servidor onde os comandos de barra aparecem na hora (opcional; sem ele, ficam globais). |
+| `DISCORD_GUILD_ID` | Servidor principal (opcional): no site, os servidores aceitos no login. |
 | `DATABASE_URL` | Banco libSQL/SQLite. |
 | `BOT_OWNER_IDS` | IDs extras de dono, separados por vírgula. |
 | `LOG_LEVEL` | `debug`, `info`, `warn` ou `error`. |

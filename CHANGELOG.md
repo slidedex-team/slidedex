@@ -6,14 +6,14 @@
 - Corrigido: a gaveta da Pokédex escurecia só o meio da tela (agora cobre tudo); o cabeçalho não anda mais para o lado ao trocar de página (a barra de rolagem fica sempre no lugar); os bonecos da lista de NPCs ficam centralizados e no mesmo tamanho de pixel.
 - Os interruptores ("Só os que o servidor já tem", "Só os que dá para pegar no jogo") ganharam o formato certo, com a bolinha centralizada.
 - Nomes repetidos agora ganham número no menu do `.jogar` e na etiqueta do mapa, igual às Lixeiras do Ginásio de Vermilion: "Cientista 1" e "Cientista 2", "Arvorezinha 1, 2, 3", na ordem em que estão no mapa. Coisas iguais lado a lado ficam numa etiqueta só ("Poké Ball na mesa 1 a 3").
-- Corrigido: o `.ajuda` dava erro para o dono do bot na primeira vez do dia (a dica do comando de barra passava do limite de texto do Discord). A ajuda ficou mais curta e a dica só aparece quando cabe.
+- **`.ajuda` nova, em páginas:** um índice e uma página por grupo (🎮 Jogo, 🐾 Pokémon e mochila, 🧢 Treinador, 🏆 Servidor e 🗺️ Dentro do jogo), com os botões ◀ ▶, o menu "Ir para…" e o menu para ver como usar cada comando. Quem não abriu a ajuda e clica recebe a própria, só para ele. Também foi corrigido o erro que o `.ajuda` dava para o dono do bot.
 
 ### 🧵 Chat mais organizado: um tópico de jogo por jogador
-- O `.jogar` (e o `/jogar`) agora abre o seu tópico público **"Jogo de <nome>"** no canal de jogo do servidor, ou reaproveita o que já existe (arquivado, ele volta; apagado ou trancado, nasce outro). A tela, as batalhas, a loja, o PC e os avisos ficam lá, e o canal principal fica para a conversa. O Discord arquiva sozinho o tópico parado.
+- O `.jogar` agora abre o seu tópico público **"Jogo de <nome>"** no canal de jogo do servidor, ou reaproveita o que já existe (arquivado, ele volta; apagado ou trancado, nasce outro). A tela, as batalhas, a loja, o PC e os avisos ficam lá, e o canal principal fica para a conversa. O Discord arquiva sozinho o tópico parado.
 - Chamado de outro canal, o `.jogar` responde "Seu jogo está em #tópico" e a resposta some em alguns segundos.
 - **Uma tela só por jogador:** abrir o jogo de novo apaga a tela anterior (sem permissão para apagar, ela vira "Esta tela foi aberta de novo", sem botões).
 - Batalha, troca, Cable Club, Union Room e minijogos com outro jogador abrem no tópico de quem chamou, e o outro jogador entra no tópico (e é marcado lá, nunca no canal da conversa).
-- **Canais pelo `.adm canais`** (também para quem tem Gerenciar servidor, e no `/adm canais`): `.adm canais jogo #jogar` (onde nascem os tópicos; comando de jogo fora dele recebe "Jogue em #jogar"), `.adm canais aparicoes #selvagens 15` (onde aparecem os selvagens do chat, com intervalo mínimo em minutos) e `.adm canais avisos #acontecendo` (o Acontecendo do site num cartão agrupado a cada 5 minutos: captura de shiny ou lendário, insígnia e campeão, sem marcar ninguém). `off` desliga.
+- **Canais pelo `.adm canais`** (também para quem tem Gerenciar servidor): `.adm canais jogo #jogar` (onde nascem os tópicos; comando de jogo fora dele recebe "Jogue em #jogar"), `.adm canais aparicoes #selvagens 15` (onde aparecem os selvagens do chat, com intervalo mínimo em minutos) e `.adm canais avisos #acontecendo` (o Acontecendo do site num cartão agrupado a cada 5 minutos: captura de shiny ou lendário, insígnia e campeão, sem marcar ninguém). `off` desliga.
 - **Avisos onde você quiser:** nas Opções do jogo, **🔔 Avisos do jogo** escolhe se as paradas e a chegada da viagem, o lembrete da viagem parada e o cabo do Cable Club ligado chegam no seu tópico (marcando você), por mensagem direta ou ficam desligados.
 - O que a conversa dá virou **reação na sua mensagem**, sem cartão no chat: 🔥 meta do dia, 🥚 ovo pronto, 💖 amizade, 📋 missão, 🎉 todas as missões e 🏅 conquista. Os vencedores da semana continuam com cartão (no canal de avisos, se houver).
 - **Limite de ritmo:** até 5 comandos digitados a cada 10 segundos por pessoa; passou disso, o bot pede calma com discrição (a reação ⏳). Os botões do jogo não contam.
@@ -29,13 +29,8 @@
 - Cada treinador para a viagem para a batalha, como sempre. Venceu, a viagem segue sozinha para o próximo e, no fim, para o destino. Quem você já venceu não entra mais na conta, e as gêmeas contam como uma batalha só.
 - Ficam de fora os treinadores de dentro dos prédios e Ginásios, os de rotas fora do caminho e os que não dá para alcançar (do outro lado da água sem Surf, por exemplo).
 
-### ⌨️ Comandos de barra
-- Agora dá para usar os comandos digitando **/** no Discord: `/jogar`, `/equipe`, `/mochila`, `/perfil`, `/pokedex`, `/ranking`, `/missoes`, `/conquistas`, `/conversa`, `/relogio`, `/cadastro`, `/batalha`, `/site` e `/ajuda`.
-- A resposta fica **só para você** ("só você pode ver"), sem encher o chat. O `/jogar` e o `/batalha` continuam públicos porque a tela do jogo fica no seu tópico e o bot segue atualizando.
-- Os campos se completam sozinhos: a sua equipe com posição e nome (`/equipe info`, `/equipe lider`, `/equipe posicao de: para:`), os itens da sua mochila (`/mochila usar`), as espécies que você já viu (`/pokedex`), os treinadores do servidor (`/perfil`) e os comandos (`/ajuda`).
-- Os comandos com ponto continuam iguais. Uma vez por dia, o cartão deles traz no pé a dica do comando de barra.
-- A `.ajuda` e a página **Como jogar** do site mostram os comandos de barra primeiro (clicar copia o comando).
-- Para a administração: `/adm canais` (jogo, aparições e avisos, com o canal escolhido na lista) para quem gerencia o servidor; para o dono, `/adm` (ver, curar, item, dinheiro, pokemon, memoria, backup, erros e "comando" para qualquer outro) e `/evento`.
+### ⌨️ Comandos de barra: ficaram para depois
+- Os comandos de barra (`/`) ficaram no ar por alguns minutos e foram desligados para serem pensados com calma. Continue com os comandos com ponto, como `.jogar` e `.equipe`; se o Discord ainda mostrar algum `/`, o bot responde com o comando com ponto certo.
 
 ### 🔦 Mapa do site igual ao seu jogo agora
 - **Caverna escura:** no Rock Tunnel sem Flash, o **Meu jogo** fica preto fora do mesmo círculo pequeno da tela do bot, que anda junto com o seu boneco (ao vivo e na viagem). Pessoas, itens, placas e portas no escuro nem aparecem, como no jogo. Usou Flash, a caverna acende. Na vista de todos a caverna fica clara (o mapa é o guia) e os bonecos de quem está lá aparecem normalmente.

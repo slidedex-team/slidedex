@@ -4,13 +4,20 @@ import { autoAcknowledge } from "../interactions/autoAck.js";
 import { trackBusy } from "../interactions/busy.js";
 import { bumpScreen, onScreen } from "../../modules/ui/stillSwaps.js";
 import { runAutocomplete, runSlashCommand } from "../slash/run.js";
+import { SLASH_ENABLED } from "../slash/register.js";
 import { defineEvent } from "./types.js";
 
 export default defineEvent({
   event: Events.InteractionCreate,
   async execute(client, interaction) {
-    if (interaction.isChatInputCommand()) return runSlashCommand(client, interaction);
-    if (interaction.isAutocomplete()) return runAutocomplete(client, interaction);
+    if (interaction.isChatInputCommand()) {
+      if (SLASH_ENABLED) return runSlashCommand(client, interaction);
+      // o Discord ainda pode mostrar o comando de barra por alguns minutos depois de desligado
+      const prefix = client.container.config.discord.prefix;
+      await interaction.reply({ content: "Os comandos de barra estão desligados. Use `" + prefix + interaction.commandName + "`.", flags: MessageFlags.Ephemeral }).catch(() => undefined);
+      return;
+    }
+    if (interaction.isAutocomplete()) return SLASH_ENABLED ? runAutocomplete(client, interaction) : void (await interaction.respond([]).catch(() => undefined));
     if (!interaction.isButton() && !interaction.isStringSelectMenu() && !interaction.isUserSelectMenu() && !interaction.isModalSubmit()) return;
     const [prefix, ...args] = interaction.customId.split(":");
     const handler = client.buttons.get(prefix ?? "");

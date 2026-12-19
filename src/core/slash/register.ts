@@ -4,6 +4,12 @@ import type { Logger } from "../logger.js";
 
 export type SlashJSON = RESTPostAPIChatInputApplicationCommandsJSONBody;
 
+/**
+ * Os comandos de barra estão desligados por enquanto (decisão do dono: ficar só nos comandos com ponto até analisar com
+ * calma). Desligados, o bot tira do Discord os que já tinha registrado; o código continua aqui para quando voltarem.
+ */
+export const SLASH_ENABLED = false;
+
 /** Permissões que o bot pede no convite: ver canais, mandar mensagem (também em tópico), criar e gerenciar tópico público, anexar, links, reagir, emojis externos, ler histórico e gerenciar mensagens. */
 export const INVITE_PERMISSIONS = new PermissionsBitField([
   PermissionFlagsBits.ViewChannel,
@@ -127,6 +133,33 @@ export async function registerSlashCommands(rest: SlashRest, options: { clientId
     }
   }
   return { scope: guildId ? "guild" : "global", changed, count: commands.length, clearedGlobal };
+}
+
+/**
+ * Tira do Discord os comandos de barra já registrados (globais e nos servidores indicados). Só manda o pedido onde ainda
+ * há algum, então ligar o bot de novo não gasta o limite do Discord.
+ */
+export async function clearSlashCommands(rest: SlashRest, options: { clientId: string; guildIds: string[] }): Promise<number> {
+  let removed = 0;
+  const routes = [Routes.applicationCommands(options.clientId), ...options.guildIds.map((guildId) => Routes.applicationGuildCommands(options.clientId, guildId))];
+  for (const route of routes) {
+    const remote = ((await rest.get(route)) ?? []) as RawCommand[];
+    if (!remote.length) continue;
+    await rest.put(route, { body: [] });
+    removed += remote.length;
+  }
+  return removed;
+}
+
+export async function clearSlashOnReady(rest: SlashRest, options: { clientId: string; guildIds: string[]; logger: Logger }): Promise<number | undefined> {
+  try {
+    const removed = await clearSlashCommands(rest, options);
+    if (removed) options.logger.info(`Comandos de barra desligados: ${removed} tirado(s) do Discord.`);
+    return removed;
+  } catch (error) {
+    if (discordCode(error) !== 50001) options.logger.warn("Não consegui tirar os comandos de barra do Discord", error);
+    return undefined;
+  }
 }
 
 /** Código do erro do Discord (50001 = sem acesso: o bot entrou sem o escopo applications.commands). */
