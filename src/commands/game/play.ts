@@ -23,7 +23,7 @@ import { useVsSeeker, vsSeekerText } from "../../modules/campaign/vsSeeker.js";
 import { flyTo, useFieldAction } from "../../modules/campaign/field.js";
 import { questLogDue, questLogLeaveShop, questLogOf, questLogShop, noteQuestLogActivity } from "../../modules/campaign/questLog.js";
 import { noteQuestLogBattle, noteQuestLogFieldMove, questLogScreen, QUEST_LOG_FIELD_MOVES } from "../../modules/campaign/questLogService.js";
-import { buildScreen, journeyStatus, fieldAbilities, fieldParty, VS_SEEKER_ITEM, VS_SEEKER_KEY, frameGroup, itemNameOf, openSession, saveFieldParty, PC_ITEM_MAX, PC_ITEM_SLOTS, pcBoxName, pcBoxWallpaper, pcItems, PREFIX, setPcBox, saveSession, visibleRoutes, withCampaignLock, UNION_ROOM, unionRoomPlayers, meetPlayers, type PcScreenName, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
+import { buildScreen, stopAtLight, journeyStatus, fieldAbilities, fieldParty, VS_SEEKER_ITEM, VS_SEEKER_KEY, frameGroup, itemNameOf, openSession, saveFieldParty, PC_ITEM_MAX, PC_ITEM_SLOTS, pcBoxName, pcBoxWallpaper, pcItems, PREFIX, setPcBox, saveSession, visibleRoutes, withCampaignLock, UNION_ROOM, unionRoomPlayers, meetPlayers, type PcScreenName, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
 import { PC_BOX_NAME_LENGTH, PC_TEXT } from "../../modules/pc-render/index.js";
 import { needsForget, relearnableMoves, teachTutorMove, tutorCheck } from "../../modules/campaign/tutor.js";
 import { mapLabel } from "../../modules/campaign/world.js";
@@ -426,7 +426,7 @@ async function handleGo(session: Session, interaction: ComponentInteraction, key
     await present(session, interaction, { notice: "🚧 Essa área chega em breve!" });
     return;
   }
-  await walkRoute(session, interaction, route);
+  await walkRoute(session, interaction, stopAtLight(session.host, route));
 }
 
 /** A rodada no mato: vai e volta entre dois blocos com encontro por até 30 segundos de caminhada. */

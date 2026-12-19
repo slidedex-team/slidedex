@@ -29,7 +29,7 @@ import { abilityOf } from "../../domain/pokemon/stats.js";
 import type { Rng } from "../../domain/pokemon/types.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
 import { pageButtons, pagedSelect, selectMenu, type PickOption } from "../ui/picker.js";
-import { grassRoute, mapEntry, menuRoutes, RIVAL_EMOJI, routeTo, search, settle, travelMs, type Route } from "./engine.js";
+import { grassRoute, mapEntry, menuRoutes, reachable, RIVAL_EMOJI, routeTo, search, settle, travelMs, type Route } from "./engine.js";
 import { npcEmoji, placeEmoji, placeOf } from "./overworldEmojis.js";
 import { numbered, unnumbered } from "./labels.js";
 import { NOTIFY_MODES, notifyMode, type NotifyMode } from "../playerThreads/modes.js";
@@ -532,6 +532,33 @@ export async function visibleRoutes(session: Session): Promise<Route[]> {
   const routes = menuRoutes(session.host, visible);
   const meet = await meetRoutes(session, visible).catch(() => []);
   return meet.length ? [...meet, ...routes] : routes;
+}
+
+/**
+ * Caverna escura: andando, o jogador para no primeiro passo em que algo novo entra na luz (item, escada, pessoa, placa),
+ * para a coisa aparecer no menu em vez de ficar para trás no escuro. O que já estava na luz na saída não para ninguém.
+ */
+export function stopAtLight(host: Session["host"], route: Route): Route {
+  const { world, state } = host;
+  const map = world.maps[state.map];
+  if (!map || !isDark(map, state) || route.path.length < 3) return route;
+  const near = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y) <= DARK_SIGHT;
+  const start = route.path[0]!;
+  const targets = reachable(host)
+    .filter((entry) => entry.destination.key !== route.destination.key && !entry.destination.key.startsWith("e:"))
+    .flatMap((entry) => entry.destination.targets)
+    .filter((target) => !near(start, target));
+  // o último passo já é a chegada: parar nele não muda nada
+  for (let index = 1; index < route.path.length - 1; index++) {
+    const node = route.path[index]!;
+    if (!targets.some((target) => near(node, target))) continue;
+    const before = route.path[index - 1]!;
+    const facing = node.x > before.x ? "right" : node.x < before.x ? "left" : node.y > before.y ? "down" : "up";
+    const path = route.path.slice(0, index + 1);
+    const steps = path.slice(1).reduce((sum, step, at) => sum + Math.abs(step.x - path[at]!.x) + Math.abs(step.y - path[at]!.y), 0);
+    return { destination: route.destination, goal: { x: node.x, y: node.y, facing, arrival: { kind: "none" } }, path, steps };
+  }
+  return route;
 }
 
 /** "Falar com <nome>" para cada outro jogador na tela (meet.ts): o caminho até o lado dele, dando a volta nos outros. */

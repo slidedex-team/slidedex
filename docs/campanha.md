@@ -39,6 +39,7 @@ Viajar sozinho até um lugar está em [Viagem](viagem.md); as telas (mochila, eq
 ## Golpes e itens de campo
 
 - Cut, Flash, Surf, Strength, Rock Smash, Waterfall e Fly.
+- Caverna escura sem Flash (Rock Tunnel): a tela fica preta fora do círculo de luz, o menu mostra só o que está a até 2 blocos e, andando, o jogador para no primeiro passo em que algo novo entra na luz (item, escada, pessoa, placa, pedra), para ele aparecer no menu.
 - Varas de pescar, Bicycle e Cycling Road: nas Routes 16, 17 e 18 o jogador fica sempre montado, como o `ForcePlayerOntoBike`.
 - Escape Rope, Repel, Itemfinder, VS Seeker, Poké Flute, Silph Scope, Card Key e elevadores.
 
