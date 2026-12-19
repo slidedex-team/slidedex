@@ -248,6 +248,14 @@ test("EXP do decomp: base*nível/7, EVs, level-up e golpe pendente quando há 4 
   assert.equal(learned.view.awaiting, "finished");
 });
 
+test("EXP em Dobro (evento): a EXP do selvagem vale o dobro; sem o evento, o estado nem guarda o bônus", () => {
+  const twice = start({ party: [mon(258, 9, { moves: moves("tackle") })], wild: mon(263, 5, { hp: 1, moves: moves("growl") }), expBonus: 2 });
+  const events = fightUntilDone(twice.battle).flatMap((result) => result.events);
+  assert.deepEqual(events.filter((event) => event.type === "exp-gained"), [{ type: "exp-gained", partyIndex: 0, amount: 84 }]);
+  assert.equal("expBonus" in JSON.parse(start({ expBonus: 1 }).battle.serialize()), false);
+  assert.equal(JSON.parse(twice.battle.serialize()).expBonus, 2, "o bônus fica salvo com a batalha (vale até o fim dela)");
+});
+
 test("golpe novo entra direto com menos de 4 golpes", () => {
   const growth = data.species(258)!.growthRate;
   const player = mon(258, 9, { experience: data.experienceForLevel(growth, 10) - 1, moves: moves("tackle") });

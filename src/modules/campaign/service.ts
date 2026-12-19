@@ -1,3 +1,4 @@
+import { currentEvent, currentOutbreak, describeEvent, eventTitle } from "../events/service.js";
 import {
   ActionRowBuilder,
   ButtonBuilder,
@@ -508,6 +509,8 @@ export async function openSession(container: Container, userId: string, playerNa
   await giveEventTickets(host);
   host.visitingTrainer = () => visitingTrainer(container, userId, guild);
   host.mysteryGift = mysteryGiftHost(container, userId, guildId, host.rng);
+  const outbreak = currentOutbreak();
+  if (outbreak) host.outbreak = outbreak;
   if (!row) {
     await mapEntry.enterMap(host, state.map, state.player.x, state.player.y, "up");
     await settle(host);
@@ -1102,7 +1105,8 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const selling = pause?.kind === "mart" && options.mart?.mode === "sell";
   const idleRoutes = pause ? undefined : await visibleRoutes(session);
   const image = buying ? await shopImage(session, pause.items, trainer.money, options.mart?.item) : selling ? await sellImage(session, trainer.money, options.mart) : pause?.kind === "party" ? await partyPickImage(session, options.party ?? 0, pause.purpose === "half") : pause?.kind === "tutor" ? (pause.pokemonId === undefined ? await tutorPartyImage(session, pause.move, options.party ?? 0) : await forgetMoveImage(session, pause.pokemonId, options.move ?? 0)) : pause?.kind === "forget-move" ? await forgetMoveImage(session, pause.pokemonId, options.move ?? 0) : pause?.kind === "pc" ? await pcScreenImage(session, options.pc ?? {}) : pause?.kind === "slots" ? await slotImage(session, pause) : await sceneImage(session, snapshot(session.host, ""), idleRoutes && routeLabels(idleRoutes), false, pause?.kind === "choice" ? choiceWindow(pause, options.choice) : undefined);
-  card.addTextDisplayComponents(text(header));
+  const event = currentEvent();
+  card.addTextDisplayComponents(text(header, event ? "-# " + eventTitle(container, event) + " até <t:" + Math.floor(event.end / 1000) + ":t>: " + describeEvent(container, event) : null));
   if (image) {
     card.addMediaGalleryComponents(gallery({ url: image.url, description: buying ? "Poké Mart" : pause?.kind === "party" || (pause?.kind === "tutor" && pause.pokemonId === undefined) ? "Equipe" : pause?.kind === "tutor" ? "Golpes" : pause?.kind === "forget-move" ? "Golpes" : pause?.kind === "pc" ? "PC" : pause?.kind === "slots" ? "Slot machine" : mapLabel(state.map) }));
     files.push(image.file);

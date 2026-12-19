@@ -14,6 +14,8 @@ export interface ExpRecipient {
   party: PokemonInstance[];
   pendingMoves: PendingMoveLearn[];
   playerOtId: number | null;
+  /** EXP em Dobro (evento do SlideDex): toda EXP da batalha vale isto vezes (ausente = 1). */
+  expBonus?: number;
 }
 
 export const MAX_TOTAL_EVS = 510;
@@ -104,6 +106,7 @@ export function distributeExperience(
     if (trainer) amount = Math.trunc((amount * 150) / 100);
     const boosted = isTraded(instance, recipient.playerOtId);
     if (boosted) amount = Math.trunc((amount * 150) / 100);
+    if (recipient.expBonus && recipient.expBonus > 1) amount = Math.trunc(amount * recipient.expBonus);
     core.emit({ type: "exp-gained", partyIndex: index, amount });
     if (boosted) core.message("exp-boosted", { partyIndex: index });
     const evs = gainEvs(core, instance, foeSpecies.evYield);

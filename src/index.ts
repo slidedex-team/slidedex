@@ -1,3 +1,4 @@
+import { EventHerald } from "./modules/events/service.js";
 import { Events, type MessageCreateOptions } from "discord.js";
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -185,9 +186,11 @@ async function main() {
   const client = new SlideDexClient(container, new CommandRegistry(buildCommands()), buildButtons());
   registerEvents(client);
   announce = new AnnounceFeed(client, container);
+  const herald = new EventHerald(client, container, (event) => siteEvent?.(event));
   client.once(Events.ClientReady, () => {
     markReady(client);
     announce?.start();
+    herald.start().catch((error: unknown) => logger.warn("Não consegui ligar os avisos de evento", error));
     siteRequests?.start();
     if (feed && config.logChannelId) {
       names = async (userId) => (await client.users.fetch(userId).catch(() => undefined))?.username ?? "treinador " + userId.slice(-4);

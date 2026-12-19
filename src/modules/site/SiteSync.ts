@@ -94,6 +94,8 @@ export type SiteFeedEvent = { at: number } & (
   | { tipo: "treinador"; userId: string; treinador: string }
   | { tipo: "batalha"; formato: string; vencedores: string[]; perdedores: string[]; empate: boolean }
   | { tipo: "conquista"; userId: string; titulo: string }
+  /** um evento começou (Surto, Chuva de Brilho, EXP em Dobro): até quando, e no Surto a espécie e o lugar */
+  | { tipo: "evento"; evento: "surto" | "brilho" | "experiencia"; fim: number; especie?: number; lugar?: string }
 );
 
 /** O que o site precisa de cada jogador para desenhar o mapa no ponto da história dele. */

@@ -1,0 +1,45 @@
+# Eventos
+
+Todo dia tem um evento valendo no jogo de todo mundo, em todos os servidores do bot. A agenda é fixa (horário de Brasília):
+
+- **Dias de semana:** das 19h às 23h.
+- **Sábado e domingo:** do meio-dia às 23h.
+
+Os três tipos se revezam, um por dia:
+
+| Evento | O que faz |
+| --- | --- |
+| 🌿 **Surto** | No mato de um lugar, metade dos encontros vira a espécie do Surto, no nível da área. É o "mass outbreak" do Emerald (`DoMassOutbreakEncounterTest`, 50%). Os Surtos trazem Pokémon que o FireRed não tem naquele mato, como os exclusivos do LeafGreen. |
+| ✨ **Chuva de Brilho** | A personalidade de cada selvagem (do jogo e do chat) é sorteada até 8 vezes atrás de um shiny: a chance fica 8 vezes maior. |
+| 📈 **EXP em Dobro** | Toda EXP das batalhas do jogo (selvagens e treinadores) vale o dobro, depois do Lucky Egg, do bônus de treinador e do de Pokémon trocado. Vale a batalha que começou durante o evento, até o fim dela. |
+
+## Os Surtos
+
+| Lugar | Pokémon | Nível |
+| --- | --- | --- |
+| Route 2 | Pikachu | 4 a 6 |
+| Route 3 | Sandshrew | 6 a 8 |
+| Route 4 | Clefairy | 8 a 10 |
+| Route 24 | Bellsprout | 12 a 14 |
+| Route 25 | Eevee | 12 a 14 |
+| Route 7 | Vulpix | 18 a 20 |
+| Route 12 | Scyther | 24 a 26 |
+| Route 13 | Farfetch'd | 24 a 26 |
+| Route 15 | Chansey | 25 a 27 |
+| Safari Zone | Pinsir | 23 a 25 |
+| Seafoam Islands | Slowpoke | 27 a 31 |
+| Pokémon Mansion | Magmar | 32 a 34 |
+
+O Surto vale andando pelo mato (a pé, de bicicleta ou na viagem) e no Sweet Scent. O Repel continua valendo (o nível do Surto entra na conta). Na água, na pesca e no Rock Smash nada muda.
+
+## Onde aparece
+
+- **Aviso:** quando o evento começa, um cartão vai para o canal de avisos de cada servidor (`.adm canais avisos #canal`) e para o "Acontecendo" do site. Cada evento é avisado uma vez só, mesmo se o bot reiniciar.
+- **Tela do jogo:** embaixo do nome do lugar, uma linha diz qual evento está valendo e até quando.
+- **Site:** o Início mostra o "Evento agora" (ou o próximo) e os seguintes da agenda; no Surto, com o link do lugar no mapa.
+- **`.eventos`** (`agenda`, `surto`): o evento de agora e os próximos 5.
+
+## Evento na hora (dono do bot)
+
+- `.eventos comecar surto|brilho|exp [horas]` começa um evento agora (2 horas se não disser; de 0,25 a 72). O Surto sorteia o lugar. Ele vale no lugar do da agenda enquanto durar e é avisado na hora.
+- `.eventos parar` encerra o evento que o dono começou (os da agenda não param).

@@ -140,6 +140,8 @@ export interface BattleState extends FieldState {
   kind?: undefined;
   expGiven: boolean;
   playerOtId: number | null;
+  /** EXP em Dobro (evento do SlideDex): toda EXP da batalha vale isto vezes (ausente = 1). */
+  expBonus?: number;
   /** insígnias do jogador (obediência dos Pokémon de outro treinador); ausente = não checa */
   playerBadges?: boolean[];
   wildAlreadyCaught: boolean;
@@ -287,6 +289,8 @@ export interface NpcState {
   /** gPaydayMoney */
   paydayMoney: number;
   playerOtId: number | null;
+  /** EXP em Dobro (evento do SlideDex): toda EXP da batalha vale isto vezes (ausente = 1). */
+  expBonus?: number;
   /** insígnias do jogador (obediência dos Pokémon de outro treinador); ausente = não checa */
   playerBadges?: boolean[];
   /** BATTLE_TYPE_TRAINER_TOWER: sem EXP, sem prêmio, ninguém rouba nem troca itens (Thief, Covet, Trick). */

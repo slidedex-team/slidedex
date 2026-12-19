@@ -1,3 +1,4 @@
+import { expMultiplier } from "../events/service.js";
 import type { Container } from "../../core/container.js";
 import type { BattleRow } from "../../db/schema.js";
 import { BattleError, NpcBattle, type TrainerBattleView, type TrainerTurnResult } from "../../domain/battle/index.js";
@@ -336,6 +337,7 @@ export async function startNpcBattle(
     prizeMoney: prizeMoney(trainer, trainerLastMonLevel(trainer), vg, { doubleBattle: trainer.doubleBattle }),
     ...(input.battleStyle ? { battleStyle: input.battleStyle } : {}),
     ...(rng ? { seed: rng.state } : {}),
+    expBonus: expMultiplier(),
   });
   const meta: NpcMeta = { trainerId: trainer.id, versionGroup: vg, name: title, pic: trainer.picFile, background, startBag: bag, intro: true, playerName: input.playerName, introEvents: result.events as FieldEvent[], ...(input.early ? { early: true } : {}) };
   const intro = trainerSpeech(cat.text(vg, trainer, "intro"), input.playerName);

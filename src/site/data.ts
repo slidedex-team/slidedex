@@ -3,6 +3,8 @@ import { loadTrainerCatalog } from "../domain/trainers/index.js";
 import { mapLabel } from "../modules/campaign/world.js";
 import { weekKey, wildPool } from "../modules/chat/rules.js";
 import { featuredSpecies } from "../modules/missions/rules.js";
+import { EVENT_INFO, eventAt, eventEffect, upcomingEvents, type EventKind, type GameEvent, type Outbreak } from "../modules/events/rules.js";
+import type { FeedRecord } from "./feed.js";
 import { itemsList, movesList, pokedexList } from "./catalogData.js";
 import type { SiteContext } from "./context.js";
 import { REGION, type MapView } from "./map.js";
@@ -29,6 +31,44 @@ export function createSiteData(ctx: SiteContext) {
     pool ??= wildPool(Object.values(catalog.world.maps), (constant) => catalog.data.species(constant.replace(/^SPECIES_/, "").toLowerCase().replace(/_/g, "-"))?.dex);
     const species = pool.length ? catalog.data.species(featuredSpecies(weekKey(Date.now()), pool)) : undefined;
     return species ? { slug: species.name, nome: species.displayName } : null;
+  };
+
+  /** O evento para o navegador: o nome, o que faz (texto simples), até quando e, no Surto, a espécie e o lugar. */
+  const eventView = (kind: EventKind, start: number, end: number, outbreak?: Outbreak, from?: { especie?: number; lugar?: string }) => {
+    const species = outbreak ? catalog.data.species(outbreak.species.replace(/^SPECIES_/, "").toLowerCase().replace(/_/g, "-")) : from?.especie ? catalog.data.species(from.especie) : undefined;
+    const place = outbreak ? mapLabel(outbreak.map) : from?.lugar;
+    const event = { id: "", kind, start, end, ...(outbreak ? { outbreak } : {}) } as GameEvent;
+    const effect = kind === "surto" && !outbreak ? "Metade dos Pokémon do mato de " + (place ?? "") + " são " + (species?.displayName ?? "") + "." : eventEffect(event, { species: species?.displayName ?? "", place: place ?? "" });
+    return {
+      tipo: kind,
+      nome: EVENT_INFO[kind].name + (kind === "surto" && species ? " de " + species.displayName : ""),
+      emoji: EVENT_INFO[kind].emoji,
+      efeito: effect.replace(/\*\*/g, ""),
+      inicio: start,
+      fim: end,
+      ...(kind === "surto" && species ? { especie: { slug: species.name, nome: species.displayName } } : {}),
+      ...(kind === "surto" && place ? { lugar: { nome: place, mapa: outbreak?.map ?? placeIds().get(place) ?? null } } : {}),
+    };
+  };
+  /**
+   * O evento de agora e os próximos da agenda. O de agora vem do que o bot avisou (o começado pelo dono do bot vale no
+   * lugar do da agenda); sem aviso, o da agenda.
+   */
+  const events = (records: FeedRecord[], now = Date.now()) => {
+    const told = records.find((record): record is Extract<FeedRecord, { tipo: "evento" }> => record.tipo === "evento" && record.at <= now && now < record.fim);
+    const scheduled = eventAt(now);
+    const agora = told
+      ? scheduled && scheduled.kind === told.evento && Math.abs(scheduled.start - told.at) < 120_000
+        ? eventView(scheduled.kind, scheduled.start, scheduled.end, scheduled.outbreak)
+        : eventView(told.evento, told.at, told.fim, undefined, { ...(told.especie ? { especie: told.especie } : {}), ...(told.lugar ? { lugar: told.lugar } : {}) })
+      : scheduled
+        ? eventView(scheduled.kind, scheduled.start, scheduled.end, scheduled.outbreak)
+        : null;
+    const proximos = upcomingEvents(now, 5)
+      .filter((event) => event.start > now)
+      .slice(0, 3)
+      .map((event) => eventView(event.kind, event.start, event.end, event.outbreak));
+    return { agora, proximos };
   };
 
   /** As pessoas do mapa (montadas uma vez, na primeira visita à página NPCs). */
@@ -69,6 +109,7 @@ export function createSiteData(ctx: SiteContext) {
 
   return {
     featured,
+    events,
     npcIndex,
     mapData,
     mapMeta: once(() => ({ ...mapMeta(views), versao: START_VERSION })),

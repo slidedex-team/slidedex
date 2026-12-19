@@ -1,3 +1,4 @@
+import { expMultiplier } from "../events/service.js";
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, StringSelectMenuBuilder, type MessageActionRowComponentBuilder } from "discord.js";
 import type { Container } from "../../core/container.js";
 import { isRareWild } from "../activity/activity.js";
@@ -536,6 +537,7 @@ export async function startBattle(container: Container, userId: string, spawn: A
     environment: "grass",
     alreadyCaught: (species) => owned.has(species),
     playerOtId: container.game.otId(trainer),
+    expBonus: expMultiplier(),
     ...(container.campaigns ? { playerBadges: await container.campaigns.badges(userId) } : {}),
     ...(options.ghost ? { ghost: options.ghost } : {}),
     ...(options.safari ? { safari: options.safari } : {}),

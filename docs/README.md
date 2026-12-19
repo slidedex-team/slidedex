@@ -7,6 +7,7 @@
 | [Campanha](campanha.md) | Mapa, controles do `.jogar`, golpes de campo, lugares especiais, Sevii Islands, Pokédex. |
 | [Viagem](viagem.md) | Viajar sozinho até um lugar, paradas, fila, e a viagem pelo site. |
 | [Conversa e comunidade](conversa.md) | O chat movendo o jogo, Hora do Rush, selvagem do chat, missões e conquistas. |
+| [Eventos](eventos.md) | A agenda de todo dia: Surto, Chuva de Brilho e EXP em Dobro. |
 | [Batalhas](batalha.md) | Motor da Gen 3, captura, RNG, estilo de batalha e registro. |
 | [Jogadores juntos](jogadores.md) | Outros jogadores no mapa ao vivo, trocas, Cable Club, Colosseum, Union Room, e-Reader e minijogos. |
 | [Telas e menus](telas.md) | Components V2, selects, mochila, loja, PC, Opções, cartão e ranking. |

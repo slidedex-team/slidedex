@@ -1,0 +1,138 @@
+import { ContainerBuilder, MessageFlags, type Client } from "discord.js";
+import type { Container } from "../../core/container.js";
+import { mapLabel } from "../campaign/world.js";
+import { monMention } from "../pokemon/monEmoji.js";
+import type { SiteFeedEvent } from "../site/SiteSync.js";
+import { COLORS, text } from "../ui/v2.js";
+import { EVENT_INFO, eventAt, eventEffect, EXP_MULTIPLIER, SHINY_ROLLS, type GameEvent, type Outbreak } from "./rules.js";
+
+/** O evento que o dono do bot começou (guardado no banco até acabar). */
+let manual: GameEvent | undefined;
+/** Quem avisa os eventos (o do bot ligado): o evento começado pelo dono é avisado na hora. */
+let herald: EventHerald | undefined;
+
+export function announceEventNow(): Promise<number> {
+  return herald ? herald.tick() : Promise.resolve(0);
+}
+
+export function currentEvent(now = Date.now()): GameEvent | undefined {
+  return eventAt(now, manual);
+}
+
+export function currentOutbreak(now = Date.now()): Outbreak | undefined {
+  const event = currentEvent(now);
+  return event?.kind === "surto" ? event.outbreak : undefined;
+}
+
+/** Quantas vezes a personalidade do selvagem é sorteada atrás de um shiny (1 fora da Chuva de Brilho). */
+export function shinyRolls(now = Date.now()): number {
+  return currentEvent(now)?.kind === "brilho" ? SHINY_ROLLS : 1;
+}
+
+/** Quanto a EXP das batalhas do jogo vale agora (1 fora da EXP em Dobro). */
+export function expMultiplier(now = Date.now()): number {
+  return currentEvent(now)?.kind === "experiencia" ? EXP_MULTIPLIER : 1;
+}
+
+export function setManualEvent(event: GameEvent | undefined): void {
+  manual = event;
+}
+
+export function manualEventNow(now = Date.now()): GameEvent | undefined {
+  return manual && manual.end > now ? manual : undefined;
+}
+
+/** O nome da espécie e o lugar do Surto, para os textos. */
+export function outbreakNames(container: Container, outbreak: Outbreak | undefined, mention = true): { species?: string; place?: string; dex?: number } {
+  if (!outbreak) return {};
+  const species = container.gameData.species(outbreak.species.replace(/^SPECIES_/, "").toLowerCase().replace(/_/g, "-"));
+  const name = species?.displayName ?? outbreak.species;
+  return { species: species && mention ? monMention(container, species.dex, name) : name, place: mapLabel(outbreak.map), ...(species ? { dex: species.dex } : {}) };
+}
+
+export function eventTitle(container: Container, event: GameEvent, mention = true): string {
+  const info = EVENT_INFO[event.kind];
+  const names = outbreakNames(container, event.outbreak, mention);
+  return info.emoji + " " + info.name + (event.kind === "surto" && names.species ? " de " + names.species : "");
+}
+
+export function describeEvent(container: Container, event: GameEvent, mention = true): string {
+  return eventEffect(event, outbreakNames(container, event.outbreak, mention));
+}
+
+/** O cartão do evento que começou, para o canal de avisos de cada servidor. */
+export function eventCard(container: Container, event: GameEvent): ContainerBuilder {
+  const end = Math.floor(event.end / 1000);
+  return new ContainerBuilder()
+    .setAccentColor(event.kind === "brilho" ? COLORS.shiny : COLORS.brand)
+    .addTextDisplayComponents(
+      text("## " + eventTitle(container, event) + " começou!", describeEvent(container, event), "Até <t:" + end + ":t> (<t:" + end + ":R>). A agenda dos próximos está no `" + container.config.discord.prefix + "eventos`."),
+    );
+}
+
+export function siteEventOf(container: Container, event: GameEvent): SiteFeedEvent {
+  const names = outbreakNames(container, event.outbreak, false);
+  return { at: event.start, tipo: "evento", evento: event.kind, fim: event.end, ...(names.dex ? { especie: names.dex } : {}), ...(names.place ? { lugar: names.place } : {}) };
+}
+
+/** Começar um evento agora (o dono do bot): vale para todo mundo e o aviso sai na hora. */
+export async function startManualEvent(container: Container, event: GameEvent): Promise<void> {
+  manual = event;
+  await container.rooms?.save("game-event", "dono", event, event.end);
+}
+
+export async function stopManualEvent(container: Container): Promise<void> {
+  if (manual) manual = { ...manual, end: Math.min(manual.end, Date.now()) };
+  await container.rooms?.delete("game-event", "dono");
+}
+
+/**
+ * De minuto em minuto: quando um evento começa, o cartão vai para o canal de avisos de cada servidor (os que ligaram o
+ * canal) e para o "Acontecendo" do site. Cada evento é avisado uma vez só (o id fica guardado até ele acabar).
+ */
+export class EventHerald {
+  private timer: ReturnType<typeof setInterval> | undefined;
+  private announced = new Set<string>();
+
+  constructor(
+    private readonly client: Client,
+    private readonly container: Container,
+    private readonly site?: (event: SiteFeedEvent) => void,
+  ) {
+    herald = this;
+  }
+
+  async start(): Promise<void> {
+    manual = (await this.container.rooms?.get<GameEvent>("game-event", "dono").catch(() => undefined)) ?? undefined;
+    for (const id of (await this.container.rooms?.list<{ id: string }>("game-event-aviso").catch(() => [])) ?? []) this.announced.add(id.id);
+    await this.tick();
+    this.timer ??= setInterval(() => void this.tick().catch((error: unknown) => this.container.logger?.warn("Falha no aviso de evento", error)), 60_000);
+    this.timer.unref?.();
+  }
+
+  stop(): void {
+    clearInterval(this.timer);
+    this.timer = undefined;
+  }
+
+  /** Avisa o evento de agora, se ainda não avisou. Devolve quantos canais receberam. */
+  async tick(now = Date.now()): Promise<number> {
+    const event = currentEvent(now);
+    if (!event || this.announced.has(event.id)) return 0;
+    this.announced.add(event.id);
+    await this.container.rooms?.save("game-event-aviso", event.id, { id: event.id }, event.end).catch(() => undefined);
+    this.site?.(siteEventOf(this.container, event));
+    let sent = 0;
+    for (const settings of await this.container.guildSettings.withAnnouncements()) {
+      if (!settings.announceChannelId || !this.client.guilds.cache.has(settings.guildId)) continue;
+      const channel = await this.client.channels.fetch(settings.announceChannelId).catch(() => null);
+      if (!channel?.isSendable()) continue;
+      const ok = await channel.send({ components: [eventCard(this.container, event)], flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [] } }).then(
+        () => true,
+        () => false,
+      );
+      if (ok) sent++;
+    }
+    return sent;
+  }
+}

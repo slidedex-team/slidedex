@@ -5,7 +5,7 @@ import { MiniMap } from "../components/MiniMap.js";
 import { Loading, Skeleton, Spinner } from "../components/Skeleton.js";
 import { Avatar, PokemonSprite, TrainerPhoto } from "../components/Sprites.js";
 import { Page } from "../components/Window.js";
-import { capital } from "../format.js";
+import { capital, clockAt } from "../format.js";
 import { usePlayers, usePlayersReady } from "../hooks/useLive.js";
 import { useMe } from "../hooks/useMe.js";
 import { useTitle } from "../hooks/usePage.js";
@@ -15,9 +15,72 @@ import { Link } from "../router.js";
 import type { MapMeta, Me, Player } from "../types.js";
 import type { Profile } from "./Perfil.js";
 
+interface GameEventView {
+  tipo: "surto" | "brilho" | "experiencia";
+  nome: string;
+  emoji: string;
+  efeito: string;
+  inicio: number;
+  fim: number;
+  especie?: { slug: string; nome: string };
+  lugar?: { nome: string; mapa: string | null };
+}
+
 interface Home {
   mapa: MapMeta;
   semana: { slug: string; nome: string } | null;
+  eventos?: { agora: GameEventView | null; proximos: GameEventView[] };
+}
+
+const WEEKDAYS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+/** "hoje às 19:00", "amanhã às 12:00" ou "sábado às 12:00". */
+function whenOf(time: number, now = Date.now()): string {
+  const day = (value: number) => new Date(value).toDateString();
+  const label = day(time) === day(now) ? "hoje" : day(time) === day(now + 86_400_000) ? "amanhã" : WEEKDAYS[new Date(time).getDay()]!;
+  return label + " às " + clockAt(time);
+}
+
+/** O evento de agora (ou o próximo) e os seguintes da agenda; a agenda inteira está no .eventos do Discord. */
+function EventsPanel({ events }: { events: NonNullable<Home["eventos"]> }) {
+  const { agora, proximos } = events;
+  const art = (event: GameEventView, size: number) =>
+    event.especie ? <PokemonSprite slug={event.especie.slug} size={size} lazy={false} /> : <span className="grid shrink-0 place-items-center text-[28px]" style={{ width: size, height: size }} aria-hidden="true">{event.emoji}</span>;
+  const main = agora ?? proximos[0];
+  const rest = agora ? proximos : proximos.slice(1);
+  if (!main) return null;
+  return (
+    <section>
+      <h3 className="mb-3 flex items-center gap-2">
+        {agora ? <span className="size-2 animate-blink rounded-full bg-red" /> : null}
+        {agora ? "Evento agora" : "Próximo evento"}
+      </h3>
+      <div className="box flex items-center gap-3.5 bg-raised py-3.5 pr-4 pl-2.5">
+        {art(main, 64)}
+        <span className="flex min-w-0 flex-col gap-0.5">
+          <b className="font-round text-[16px] font-extrabold">{main.nome}</b>
+          <span className="text-[13px] text-ink-2">{main.efeito}</span>
+          <span className="text-[12.5px] font-semibold text-ink-3">{agora ? "Até " + clockAt(main.fim) : capital(whenOf(main.inicio)) + " até " + clockAt(main.fim)}</span>
+          {main.lugar?.mapa ? (
+            <Link to={"/mapa?local=" + encodeURIComponent(main.lugar.mapa)} className="text-[13px] font-semibold text-red hover:underline">
+              Ver {main.lugar.nome} no mapa
+            </Link>
+          ) : null}
+        </span>
+      </div>
+      {rest.length ? (
+        <ul className="mt-2.5 grid gap-1 text-[13px] text-ink-2">
+          {rest.map((event) => (
+            <li key={event.inicio} className="flex items-center gap-2">
+              <span aria-hidden="true">{event.emoji}</span>
+              <span className="min-w-0 flex-1 truncate">
+                <b className="text-ink">{event.nome}</b> · {whenOf(event.inicio)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
+  );
 }
 
 /** Do lado do mapa: o seu jogo (entrou e joga), o convite para começar ou o convite para entrar. */
@@ -232,6 +295,7 @@ export default function Inicio() {
         <Feed />
         <aside className="flex flex-col gap-11">
           <OnlineList players={players} ready={ready} />
+          {data?.eventos ? <EventsPanel events={data.eventos} /> : null}
           {!data ? (
             <Loading>
               <Skeleton className="mb-3 h-7 w-52" />

@@ -133,7 +133,7 @@ export async function useFieldAction(host: ScriptHost, key: string, rng: Rng): P
       return {};
     case "sweet-scent": {
       used("sweet-scent");
-      const wild = sweetScentEncounter(currentMap(host), state, rng);
+      const wild = sweetScentEncounter(currentMap(host), state, rng, host.outbreak);
       const species = wild?.roamer ? state.roamer?.pokemon.species : wild ? host.speciesDex(wild.species) : undefined;
       if (!wild || !species) {
         state.frames.push(snapshot(host, "Parece que não há nada aqui…"));

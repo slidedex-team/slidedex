@@ -60,6 +60,8 @@ export interface NpcBattleInput {
   seed?: number;
   /** BATTLE_TYPE_TRAINER_TOWER (trainer_tower.c DoTrainerTowerBattle). */
   trainerTower?: boolean;
+  /** EXP em Dobro (evento do SlideDex): toda EXP da batalha vale isto vezes (ausente = 1). */
+  expBonus?: number;
 }
 
 export interface NpcBattleStart {
@@ -126,6 +128,7 @@ export class NpcBattle extends TrainerBattle {
       moneyMultiplier: 1,
       paydayMoney: 0,
       playerOtId: input.player.otId ?? null,
+      ...(input.expBonus && input.expBonus > 1 ? { expBonus: input.expBonus } : {}),
       ...(input.player.badges ? { playerBadges: [...input.player.badges] } : {}),
       ...(input.trainerTower ? { trainerTower: true } : {}),
       result: null,
@@ -629,7 +632,7 @@ export class NpcBattle extends TrainerBattle {
     const player = state.trainers[npc.player]!;
     distributeExperience(
       core,
-      { party: player.party, pendingMoves: npc.pendingMoves, playerOtId: npc.playerOtId },
+      { party: player.party, pendingMoves: npc.pendingMoves, playerOtId: npc.playerOtId, ...(npc.expBonus ? { expBonus: npc.expBonus } : {}) },
       speciesOf(this.data, instance),
       instance.level,
       sentPokesFor(npc, battler),

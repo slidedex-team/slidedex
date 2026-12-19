@@ -1,3 +1,4 @@
+import { shinyRolls } from "../../modules/events/service.js";
 import { ActionRowBuilder, MessageFlags, ModalBuilder, PermissionFlagsBits, TextInputBuilder, TextInputStyle, type ButtonInteraction, type Client, type Guild, type Message, type ModalSubmitInteraction, type StringSelectMenuInteraction } from "discord.js";
 import { defineCommand } from "../../core/commands/types.js";
 import type { Container } from "../../core/container.js";
@@ -201,9 +202,14 @@ async function startWild(session: Session, interaction: { channelId: string; gui
   const wildNature = !encounter.marowak && !encounter.legendary && !encounter.scripted && species.dex !== SPECIES_UNOWN ? { nature: NATURES[random16(rng) % NATURES.length]! } : {};
   // CreateRoamerMonInstance: o cão lendário volta com o HP e o status de quando fugiu; SetWildMonHeldItem vale para ele também
   const roamer = encounter.roamer ? session.state.roamer : undefined;
-  const pokemon = roamer
-    ? { ...roamer.pokemon, metLocation: mapLabel(session.state.map), heldItem: wildHeldItem(species, "firered-leafgreen", rng) }
-    : createPokemon(container.gameData, { species: species.dex, level: encounter.level, versionGroup: "firered-leafgreen", otId, shiny: "personality", heldItem: "wild", metLocation: mapLabel(session.state.map), ...wildNature, ...mother }, rng);
+  const wild = () => createPokemon(container.gameData, { species: species.dex, level: encounter.level, versionGroup: "firered-leafgreen", otId, shiny: "personality", heldItem: "wild", metLocation: mapLabel(session.state.map), ...wildNature, ...mother }, rng);
+  // Chuva de Brilho (evento): a personalidade é sorteada de novo até dar shiny, até o limite de vezes
+  const rolled = () => {
+    let created = wild();
+    for (let roll = 1; roll < shinyRolls() && !created.shiny; roll++) created = wild();
+    return created;
+  };
+  const pokemon = roamer ? { ...roamer.pokemon, metLocation: mapLabel(session.state.map), heldItem: wildHeldItem(species, "firered-leafgreen", rng) } : rolled();
   // a batalha continua do gRngValue do jogador (o jogo não troca de gerador ao entrar na batalha)
   const seed = gameRngState(session.host.rng);
   const started = await startBattle(container, userId, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, region: "kanto", versionGroup: "firered-leafgreen", species, pokemon, spawnedAt: Date.now() }, interaction.channelId, { ...(ghost ? { ghost } : {}), ...(safari ? { safari } : {}), ...(seed !== undefined ? { seed } : {}), ...(roamer ? { roamer: true } : {}) });

@@ -31,6 +31,7 @@ Os comandos de barra (`/`) estão desligados por enquanto: o bot tira do Discord
 | `.relogio` (`relógio`, `hora`, `clock`) | Mostra o relógio do jogo. |
 | `.missoes` (`missões`, `missao`, `missão`, `tarefas`, `quests`) | As 3 missões do dia e as 3 da semana com o progresso e os prêmios, o bônus de fechar todas e o Pokémon da semana. Veja [Missões](conversa.md#missões-do-dia-e-da-semana). |
 | `.conquistas` (`conquista`, `titulo`, `título`, `titulos`, `títulos`, `achievements`) | As conquistas desbloqueadas (com a data) e as que faltam, com o menu para escolher o título do cartão de treinador. |
+| `.eventos` (`agenda`, `surto`) | O evento de agora (Surto, Chuva de Brilho ou EXP em Dobro) e a agenda dos próximos. Veja [Eventos](eventos.md). |
 | `.conversa` (`chat`, `papo`, `sequencia`, `sequência`) | O que a conversa já fez pelo seu jogo: sequência de dias, amizade de hoje, placar da semana e Hora do Rush. Veja [Conversa](conversa.md#o-comando-conversa). |
 | `.ranking [categoria]` (`rank`, `top`) | Ranking dos treinadores do servidor no estilo do Hall of Fame, com a categoria no select. Veja [Ranking](telas.md#ranking). |
 

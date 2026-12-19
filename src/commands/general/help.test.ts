@@ -29,7 +29,8 @@ test(".ajuda: em páginas, com cada comando no grupo dele e no select, o que tem
   const everything = allPages();
   for (const feature of ["Mystery Gift", "Union Room", "Cartas", "Town Map", "Ajuda do jogo", "Outro jogador perto no mapa"]) assert.ok(everything.includes(feature), feature);
   assert.ok(index.includes('"custom_id":"cmds:123:g"') && index.includes('"custom_id":"cmds:123:p:1"'));
-  assert.ok(!everything.includes("`.adm") && !everything.includes("`.evento"), "os comandos do dono ficam de fora");
+  assert.ok(!everything.includes("`.adm") && !/`\.evento(?!s)/.test(everything), "os comandos do dono ficam de fora (o .eventos dos jogadores fica)");
+  assert.ok(everything.includes("`.eventos`"), "a agenda de eventos está na ajuda");
   // troca e batalha entre jogadores são só pelo jogo (Falar com no mapa e o Cable Club)
   assert.ok(!everything.includes("`.troca") && !everything.includes("`.desafiar"), "sem .troca e .desafiar");
   const owner = allPages(true);

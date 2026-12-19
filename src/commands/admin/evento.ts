@@ -230,7 +230,7 @@ export const eventButton = defineButton({
 export default defineCommand({
   name: "evento",
   description: "Mystery Gift: o dono do bot cria Wonder Cards (com prêmio) e Wonder News para os jogadores.",
-  aliases: ["eventos", "mysterygift"],
+  aliases: ["mysterygift"],
   async execute({ message, container }) {
     if (!container.permissions.isOwner(message.author.id)) {
       await message.reply(errorNotice("Só o dono do bot pode usar esse comando."));

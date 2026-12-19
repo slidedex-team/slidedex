@@ -1,5 +1,6 @@
 import type { CampaignState, HallOfFameTeam, Facing, FieldAbilities, Position, ScriptPause, ScriptRun, SceneFrame, Speaker } from "./state.js";
 import { DIR_VALUES } from "./state.js";
+import type { Outbreak } from "../events/rules.js";
 import type { PokemonInstance, Rng } from "../../domain/pokemon/types.js";
 import { cryptoRng, randomCall } from "../../domain/pokemon/rng.js";
 import { initRoamer, ROAMER_LEVEL, roamerSpeciesName } from "./roamer.js";
@@ -113,6 +114,8 @@ export interface ScriptHost {
   abilities?: FieldAbilities;
   /** O LCG do jogador (gameRng.ts); sem ele vale o aleatório do sistema. */
   rng?: Rng;
+  /** O Surto valendo agora (evento): metade dos encontros do mato desse mapa vira a espécie dele. */
+  outbreak?: Outbreak;
   /** Relógio (ms) do tempo da Trainer Tower; sem ele, Date.now. */
   clock?: () => number;
   /** Mystery Gift: o WONDER CARD guardado e o prêmio que o entregador do Centro Pokémon dá. */

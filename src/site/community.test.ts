@@ -86,6 +86,19 @@ test("site: perfil, ranking, Acontecendo e Pokédex do servidor, com os nomes s�
   assert.match(seen, /<a class="mon" href="\/pokedex\/pikachu">/);
   assert.match(seen, /<a class="place" href="\/mapa\?local=MAP_ROUTE1">/);
 
+  // um evento que o bot avisou: entra no Acontecendo e é o "Evento agora" do início até acabar
+  const surto = { at: Date.now() - 1000, tipo: "evento", evento: "surto", fim: Date.now() + 3_600_000, especie: 37, lugar: "Route 7" };
+  const velho = { at: Date.now() - 7_200_000, tipo: "evento", evento: "brilho", fim: Date.now() - 3_600_000 };
+  assert.equal((await json("/api/bot/eventos", { method: "POST", authorization: BOT, body: { eventos: [surto, velho, { ...surto, evento: "festa" }] } })).body.recebidos, 2, "tipo desconhecido fica de fora");
+  const told = (await json("/api/acontecendo", { cookies })).body.eventos.find((entry: { texto: string }) => entry.texto.includes("Surto"));
+  assert.match(told.texto, /Começou o evento <b>Surto<\/b> de <a class="mon" href="\/pokedex\/vulpix"><b>Vulpix<\/b><\/a> em <a class="place" href="\/mapa\?local=MAP_ROUTE7">Route 7<\/a>/);
+  const home = (await json("/api/inicio", { cookies })).body.eventos;
+  assert.equal(home.agora.nome, "Surto de Vulpix");
+  assert.equal(home.agora.lugar.mapa, "MAP_ROUTE7");
+  assert.doesNotMatch(home.agora.efeito, /\*/);
+  assert.equal(home.proximos.length, 3);
+  assert.ok(home.proximos.every((event: { inicio: number }) => event.inicio > Date.now()));
+
   // Jogadores: só com login, só quem divide um servidor
   assert.equal((await json("/api/treinadores", anonymous)).status, 401);
   const trainers = (await json("/api/treinadores", { cookies })).body.treinadores;

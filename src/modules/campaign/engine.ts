@@ -40,6 +40,7 @@ import { CARD_COLORS, isLinkRoom, seatFacing, seatLabel, seatOfScript } from "./
 import { caveLadder, cellAt, cellBehavior, cellCollision, cellElevation, cellEncounter, isOutdoors, isSurfable, liveCell, mapLabel, type EncounterTable, type World, type WorldMap } from "./world.js";
 import type { FieldAbilities, Rod } from "./state.js";
 import { numbered } from "./labels.js";
+import { OUTBREAK_PERCENT, type Outbreak } from "../events/rules.js";
 
 const FACINGS: Facing[] = ["down", "up", "left", "right"];
 const JUMPS: Record<string, Facing> = { MB_JUMP_SOUTH: "down", MB_JUMP_NORTH: "up", MB_JUMP_WEST: "left", MB_JUMP_EAST: "right" };
@@ -1147,15 +1148,26 @@ export function fishBite(map: WorldMap, rod: Rod, rng: Rng): { species: string; 
   return rollSlot(table, limits, first, rng);
 }
 
+/**
+ * DoMassOutbreakEncounterTest/SetUpMassOutbreakEncounter do Emerald: no mato do mapa do Surto, metade dos encontros vira a
+ * espécie dele, com o nível sorteado na faixa.
+ */
+function outbreakRoll(map: WorldMap, outbreak: Outbreak | undefined, rng: Rng): WildRoll | null {
+  if (!outbreak || outbreak.map !== map.id) return null;
+  const random = (n: number) => randomCall(rng) % n;
+  if (random(100) >= OUTBREAK_PERCENT) return null;
+  return { species: outbreak.species, level: outbreak.min + random(outbreak.max - outbreak.min + 1) };
+}
+
 /** SweetScentWildEncounter: no mato (ou na água, surfando) o encontro vem na hora, sem a chance do passo. */
-export function sweetScentEncounter(map: WorldMap, state: CampaignState, rng: Rng): WildRoll | null {
+export function sweetScentEncounter(map: WorldMap, state: CampaignState, rng: Rng, outbreak?: Outbreak): WildRoll | null {
   const cell = cellAt(map, state.player.x, state.player.y);
   if (cell === undefined) return null;
   // SweetScentWildEncounter: no mato ou na água o cão lendário vem antes da tabela
   const kind = cellEncounter(cell);
   if ((kind === 1 || kind === 2) && tryRoamerEncounter(state, rng)) return { species: "", level: state.roamer!.pokemon.level, roamer: true };
   if (state.surfing && cellEncounter(cell) === 2 && map.encounters?.water) return rollSlot(map.encounters.water, WATER_SLOTS, 0, rng);
-  if (!state.surfing && cellEncounter(cell) === 1 && map.encounters?.land) return rollSlot(map.encounters.land, LAND_SLOTS, 0, rng);
+  if (!state.surfing && cellEncounter(cell) === 1 && map.encounters?.land) return outbreakRoll(map, outbreak, rng) ?? rollSlot(map.encounters.land, LAND_SLOTS, 0, rng);
   return null;
 }
 
@@ -1167,6 +1179,8 @@ export interface EncounterMods {
   repelLevel?: number;
   /** Andando de Bicycle (PLAYER_AVATAR_FLAG_MACH_BIKE): a chance cai para 80%. */
   biking?: boolean;
+  /** O Surto do evento (vale só no mato do mapa dele). */
+  outbreak?: Outbreak;
 }
 
 /** GetAbilityEncounterRateModType: Stench corta pela metade, Illuminate dobra. */
@@ -1245,6 +1259,13 @@ export function encounterStep(map: WorldMap, cell: number, state: CampaignState,
     counters.buff = 0;
     counters.steps = 0;
     return { species: "", level, roamer: true };
+  }
+  const swarm = surfing ? null : outbreakRoll(map, mods?.outbreak, rng);
+  if (swarm) {
+    if (repel && mods?.repelLevel !== undefined && swarm.level < mods.repelLevel) return missed();
+    counters.buff = 0;
+    counters.steps = 0;
+    return swarm;
   }
   const roll = random(100);
   const slots = surfing ? WATER_SLOTS : LAND_SLOTS;
@@ -1432,7 +1453,7 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
     const cell = liveCell(map, state.session.tiles, node.x, node.y);
     if (cell !== undefined && index < route.path.length) {
       const repelLevel = field?.mons.find((mon) => mon.hp > 0)?.level;
-      const wild = encounterStep(map, cell, state, rng, { ...(field?.lead ? { lead: field.lead } : {}), ...(repelLevel !== undefined ? { repelLevel } : {}), biking: biking(map, state) });
+      const wild = encounterStep(map, cell, state, rng, { ...(field?.lead ? { lead: field.lead } : {}), ...(repelLevel !== undefined ? { repelLevel } : {}), biking: biking(map, state), ...(host.outbreak ? { outbreak: host.outbreak } : {}) });
       if (wild) {
         const species = wild.roamer ? state.roamer?.pokemon.species : host.speciesDex(wild.species);
         if (species) return { steps, arrival: { kind: "encounter", species, level: wild.level, ...(wild.roamer ? { roamer: true } : {}) }, label: route.destination.label };

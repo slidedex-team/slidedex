@@ -3,6 +3,7 @@ import path from "node:path";
 import type { SiteFeedEvent } from "../modules/site/SiteSync.js";
 import type { Catalog } from "./catalog.js";
 import { html, type Html } from "./html.js";
+import { EVENT_INFO, EVENT_KINDS, type EventKind } from "../modules/events/rules.js";
 
 /** Os acontecimentos guardados no "Acontecendo" (os mais novos). */
 const KEEP = 80;
@@ -87,6 +88,13 @@ export function parseFeedEvents(body: unknown): SiteFeedEvent[] {
         const who = userId(e.userId);
         const titulo = short(e.titulo, 40);
         return who && titulo ? [{ at, tipo: "conquista", userId: who, titulo }] : [];
+      }
+      case "evento": {
+        const evento = EVENT_KINDS.includes(e.evento as EventKind) ? (e.evento as EventKind) : undefined;
+        const fim = typeof e.fim === "number" && Number.isFinite(e.fim) ? e.fim : undefined;
+        const especie = dex(e.especie);
+        const lugar = short(e.lugar);
+        return evento && fim && fim > at ? [{ at, tipo: "evento", evento, fim, ...(especie ? { especie } : {}), ...(lugar ? { lugar } : {}) }] : [];
       }
       default:
         return [];
@@ -201,5 +209,11 @@ export function feedEntry(catalog: Catalog, record: FeedRecord, name: (userId: s
     }
     case "conquista":
       return { ...base, grupo: "outro", texto: html`${who(record.userId, true)} desbloqueou a conquista <b>${record.titulo}</b>`.value, detalhe: "Conquista", imagem: { icone: "star" } };
+    case "evento": {
+      const info = EVENT_INFO[record.evento];
+      const until = new Date(record.fim).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" });
+      const what = record.evento === "surto" && record.especie ? html` de ${monLink(record.especie)}${record.lugar ? html` em ${placeLink(record.lugar)}` : ""}` : "";
+      return { ...base, grupo: "outro", texto: html`Começou o evento <b>${info.name}</b>${what}`.value, detalhe: "Evento até " + until, imagem: record.evento === "surto" && record.especie ? { pokemon: slug(record.especie) } : { icone: "sparkles" } };
+    }
   }
 }

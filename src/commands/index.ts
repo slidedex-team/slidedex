@@ -20,6 +20,7 @@ import register from "./trainer/register.js";
 import ranking, { rankingButton } from "./trainer/ranking.js";
 import chat from "./trainer/chat.js";
 import missions from "./trainer/missions.js";
+import events from "./trainer/events.js";
 import achievements, { achievementsButton } from "./trainer/achievements.js";
 import { chatWildButton } from "../modules/chat/wild.js";
 import { helpButton } from "../modules/help/index.js";
@@ -50,7 +51,7 @@ export function buildCommandSections(): CommandSection[] {
     { title: "Pokémon e mochila", emoji: "🐾", summary: "A sua equipe, a Pokédex e os itens.", commands: [party, pokedex, bag] },
     { title: "Treinador", emoji: "🧢", summary: "O cadastro, o cartão, o relógio, as missões e as conquistas.", commands: [register, profile, clock, missions, achievements] },
   ];
-  sections.push({ title: "Servidor", emoji: "🏆", summary: "O ranking, a conversa no chat, o site e esta ajuda.", commands: [ranking, chat, site, createHelpCommand(() => sections, ownerSections)] });
+  sections.push({ title: "Servidor", emoji: "🏆", summary: "O ranking, os eventos, a conversa no chat, o site e esta ajuda.", commands: [ranking, events, chat, site, createHelpCommand(() => sections, ownerSections)] });
   return sections;
 }
 

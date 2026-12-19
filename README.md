@@ -70,6 +70,7 @@ Junto com o bot há o site [slidedex.squareweb.app](https://slidedex.squareweb.a
 - Ranking semanal da conversa com prêmios, e a **Hora do Rush**, que dobra tudo por 20 minutos.
 - Pokémon selvagens aparecem no chat; quem clicar primeiro em **Batalhar** leva para o próprio jogo.
 - Missões do dia e da semana, Pokémon da semana e 21 conquistas que viram título no cartão.
+- **Eventos todo dia** ([detalhes](docs/eventos.md)): Surto com Pokémon que o FireRed não tem no mato (os exclusivos do LeafGreen), Chuva de Brilho (shiny 8 vezes mais comum) e EXP em Dobro, das 19h às 23h e do meio-dia às 23h no fim de semana.
 
 ### Batalhas · [detalhes](docs/batalha.md)
 
@@ -115,6 +116,7 @@ Prefixo padrão `.`. Atalhos e detalhes em [docs/comandos.md](docs/comandos.md).
 | `.relogio` | Relógio do jogo. |
 | `.missoes` | Missões do dia e da semana. |
 | `.conquistas` | Conquistas e título do cartão. |
+| `.eventos` | O evento de agora e a agenda dos próximos. |
 | `.conversa` | O que a conversa já fez pelo seu jogo. |
 | `.ranking [categoria]` | Ranking do servidor. |
 | `.pokedex [número ou nome]` | Pokédex do jogo. |
