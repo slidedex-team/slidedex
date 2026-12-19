@@ -6,7 +6,7 @@ import type { MailState } from '../mail/mail.js';
 import type { PokemonInstance } from '../../domain/pokemon/types.js';
 import type { QuestLogState } from './questLog.js';
 import type { CableLink } from './cableClub.js';
-import type { LeafLook } from '../look/catalog.js';
+import type { LeafLook, RedLook } from '../look/catalog.js';
 
 /** Direções como no jogo (DIR_SOUTH = 1, DIR_NORTH = 2, DIR_WEST = 3, DIR_EAST = 4). */
 export type Facing = "down" | "up" | "left" | "right";
@@ -300,10 +300,10 @@ export interface CampaignState {
     notify?: "thread" | "dm" | "off";
   };
   /**
-   * O visual da Leaf escolhido no site (look/catalog.ts): a foto de frente. Saves antigos podem ter o código do visual
-   * de antes (texto), que não vale mais: quem lê passa por parseLook/lookOf.
+   * O visual escolhido no site (look/catalog.ts): o da Leaf (peças e cores) ou o do Red (só as cores). Saves antigos
+   * podem ter o código do visual de antes (texto), que não vale mais: quem lê passa por parseLook/parseRedLook.
    */
-  look?: LeafLook | string;
+  look?: LeafLook | RedLook | string;
   /** As caixas do PC do Bill que o jogador mudou (NAME e WALLPAPER do jogo): o nome e o papel de parede de cada uma. */
   pcBoxes?: Record<number, { name?: string; wallpaper?: number }>;
   /** O último Repel usado (e os passos dele): o que o Repel automático usa de novo. */

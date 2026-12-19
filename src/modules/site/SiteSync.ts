@@ -3,7 +3,7 @@ import type { CampaignRow } from "../../db/schema.js";
 import type { RankingStats } from "../../db/repositories/TrainerRepository.js";
 import type { AchievementStats } from "../missions/rules.js";
 import type { CampaignState, FieldAbilities } from "../campaign/state.js";
-import { parseLook } from "../look/catalog.js";
+import { parseLook, parseRedLook } from "../look/catalog.js";
 
 /** O que o site precisa para montar a viagem: golpes de campo e Repels da mochila, e se já há canal do jogo. */
 export interface SiteTravel {
@@ -126,8 +126,8 @@ export interface SiteSyncSource {
 
 export function sitePlayer(row: CampaignRow, female: boolean, profile: { name: string; guilds: string[] } = { name: "", guilds: [] }, travel?: SiteTravel, stats?: SiteProfile): SitePlayer {
   const { map, player, flags, vars, objectPerm, visited, surfing, journey, options } = row.state;
-  // o visual da Leaf (o Red não tem visual por enquanto); o código de antes, de texto, não vale mais
-  const look = female ? parseLook(row.state.look) : undefined;
+  // o visual da Leaf ou o do Red (só as cores); o código de antes, de texto, não vale mais
+  const look = female ? parseLook(row.state.look) : parseRedLook(row.state.look);
   const activity = siteActivity(row.state);
   const scene = siteScene(row.state.session);
   return {

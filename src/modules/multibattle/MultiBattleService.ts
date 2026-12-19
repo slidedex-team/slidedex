@@ -393,11 +393,11 @@ export async function teamIntro(container: Container, battle: TeamBattleRow, vie
   const female = async (id: string | undefined) => !!id && (await container.trainers.find(id))?.gender === "female";
   const at = (position: BattlerId) => view.trainers.find((trainer) => trainer.positions.includes(position));
   const back = async (position: BattlerId) => ((await female(at(position)?.id)) ? (kanto ? "leaf" : "may") : kanto ? "red" : "brendan");
-  // de frente, a foto da Leaf vem com o visual escolhido no site ("leaf@código"); de costas fica o desenho do jogo
+  // de frente, a foto vem com o visual escolhido no site ("leaf@código", "red@código"); de costas fica o desenho do jogo
   const front = async (position: BattlerId) => {
     const id = at(position)?.id;
     const girl = await female(id);
-    const look = kanto && girl && id ? lookSuffix(true, (await container.campaigns?.get(id).catch(() => undefined))?.state.look) : "";
+    const look = kanto && id ? lookSuffix(girl, (await container.campaigns?.get(id).catch(() => undefined))?.state.look) : "";
     return (await back(position)) + look;
   };
   const balls = (position: BattlerId): BallStatus[] => {

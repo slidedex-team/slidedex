@@ -158,7 +158,7 @@ function AccountMenu() {
             <Link role="menuitem" to="/personagem" className={item}>
               <Icon name="shirt" />
               <span>
-                Personagem<small className={sub}>{me.jogo.menina ? "Mudar o visual da Leaf" : "O do Red chega depois"}</small>
+                Personagem<small className={sub}>{me.jogo.menina ? "Mudar o visual da Leaf" : "Mudar as cores do Red"}</small>
               </span>
             </Link>
           ) : (

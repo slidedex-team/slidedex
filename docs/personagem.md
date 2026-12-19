@@ -2,7 +2,18 @@
 
 [← Voltar ao README](../README.md) · [Todos os documentos](README.md)
 
-Quem joga com a **Leaf** monta a própria **treinadora**: a **foto** de frente de 64x64 do FireRed (a do cartão de treinador e do início das batalhas) e o **boneco do mapa**, com as mesmas peças e cores, em todas as direções e quadros (andando, correndo, de Bicycle e surfando). A tela fica no [site](site.md), em **Personagem** (no menu da conta e no botão **Mudar visual** do perfil). Só a foto de costas da batalha continua a da Leaf do jogo. A personalização do Red chega depois: por enquanto a tela avisa isso para quem joga com ele.
+Quem joga com a **Leaf** monta a própria **treinadora**: a **foto** de frente de 64x64 do FireRed (a do cartão de treinador e do início das batalhas) e o **boneco do mapa**, com as mesmas peças e cores, em todas as direções e quadros (andando, correndo, de Bicycle e surfando). A tela fica no [site](site.md), em **Personagem** (no menu da conta e no botão **Mudar visual** do perfil). Só a foto de costas da batalha continua a da Leaf do jogo. Quem joga com o **Red** escolhe as [cores dele](#as-cores-do-red) na mesma tela (roupas e cabelos novos para o Red dependem de desenho novo).
+
+## As cores do Red
+
+O Red ainda não tem folha de peças: a tela Personagem mostra só a janela **Cores**, com **Pele**, **Olhos**, **Cabelo**, **Boné**, **Jaqueta**, **Calça** e **Sapato** (a primeira cor de cada fileira é a do jogo). As cores valem nos mesmos lugares que o visual da Leaf: a foto de frente (cartão, batalhas, Hall of Fame, ranking, Pokédex e site) e o boneco do mapa a pé, de Bicycle e surfando, no bot e no site.
+
+- Os desenhos do jogo (`trainers/front/red.png` e `overworld/objects/red_normal|bike|surf.png`) são repintados parte por parte em `src/modules/look/red.ts`. O vermelho do boné e o da jaqueta são a mesma cor na paleta, então cada pixel ganha a parte pela cor e pelo lugar: o boné em cima, a jaqueta no meio, a calça nas pernas, o sapato embaixo.
+- Ficam como no jogo: a Poké Ball da mão, o branco do boné, a mochila (com a listra vermelha), o contorno e a Bicycle.
+- Cada pixel muda do mesmo jeito que a cor do Red mudou para a escolhida (`color.ts`); em cores quase sem saturação (preto, branco, cinza), o brilho do vermelho também perde a cor, senão o boné preto sai azulado.
+- No boneco do mapa, os olhos são o contorno e o sapato tem o azul-escuro da calça: as cores dos olhos e do sapato só mudam a foto.
+- Com as cores do jogo, a foto e as três tiras do mapa saem idênticas às do jogo, pixel por pixel (`src/modules/look/red.test.ts`).
+- São 8 tons de pele, 8 de olhos, 20 de cabelo, 22 de boné e de jaqueta, 20 de calça e 9 de sapato.
 
 ## A tela Personagem
 
@@ -98,8 +109,9 @@ Cada peça é a diferença entre a célula dela e a base. A foto é montada em `
 
 ## Onde fica salvo
 
-- No save, `look` guarda `{ v: 2, roupa, cabelo, chapeu, sapato, cores: { pele, olhos, cabelo, camisa, calca, sapato } }`. Um visual inválido ou do formato antigo vale como o padrão.
-- O visual viaja como um código curto de 10 caracteres (4 peças e 6 cores); o site e o bot conferem o código antes de salvar, e só quem joga com a Leaf salva.
+- No save, `look` guarda `{ v: 2, roupa, cabelo, chapeu, sapato, cores: { pele, olhos, cabelo, camisa, calca, sapato } }` na Leaf e `{ v: 3, cores: { pele, olhos, cabelo, bone, jaqueta, calca, sapato } }` no Red. Um visual inválido, do formato antigo ou do outro personagem vale como o padrão.
+- O visual viaja como um código curto: 10 caracteres na Leaf (4 peças e 6 cores) e `r` mais 7 caracteres no Red (as 7 cores). O site e o bot conferem o código antes de salvar, e cada personagem só aceita o código dele.
+- As cores do Red seguem o mesmo caminho, com `red` no lugar: `/img/foto/red-frente-<código>.png`, `/img/personagem/red-<código>-<lado>….png` e, no bot, `red.png@<código>` e `OBJ_EVENT_GFX_RED_NORMAL@<código>`.
 - As imagens do site levam o código no nome, então mudam junto com o visual: `/img/foto/leaf-frente-<código>.png` e `/img/personagem/leaf-<código>-<lado>[-bike|-surf][-andando].png`, com `?v=` da versão do desenho (o hash das folhas e do código que as monta). Sem visual, o boneco continua em `/img/personagem/green-<lado>….png`. Os jogadores na API vêm com `visual` (o código) quando a Leaf não está no padrão.
 - No bot, o arquivo do boneco com o visual é `green_normal.png@<código>` (e `OBJ_EVENT_GFX_GREEN_NORMAL@<código>` no lugar do gráfico), montado e guardado na memória como os outros.
 
@@ -113,6 +125,8 @@ Cada peça é a diferença entre a célula dela e a base. A foto é montada em `
 | `src/modules/look/catalog.ts` | As opções, as cores, o padrão e o código curto. |
 | `src/modules/look/render.ts` | O recorte da folha, as camadas, os ajustes e a foto montada. |
 | `src/modules/look/overworld.ts` | O boneco do mapa: o recorte, as camadas, as cores e as tiras no formato do jogo. |
+| `src/modules/look/red.ts` | As cores do Red: a parte de cada pixel e os desenhos do jogo repintados. |
+| `src/modules/look/red.test.ts` | O código do Red e o teste de que as cores do jogo dão os desenhos do jogo. |
 | `src/modules/look/color.ts` | A relação entre a cor principal e as outras cores de cada peça. |
 | `src/modules/look/look.test.ts` | O teste pixel a pixel da foto contra a folha. |
 | `src/modules/look/overworld.test.ts` | O teste pixel a pixel do boneco do mapa contra a folha do amigo e contra o jogo. |

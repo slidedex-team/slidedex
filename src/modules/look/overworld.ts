@@ -1,3 +1,5 @@
+import { dressedRed } from "./red.js";
+import { RED_CODE } from "./catalog.js";
 import { readFileSync } from "node:fs";
 import UPNG from "upng-js";
 import { paths } from "../../shared/paths.js";
@@ -435,6 +437,7 @@ export function leafMapStrip(file: string, look: LeafLook): RgbaImage | undefine
 /** "green_normal.png@código": a tira do boneco do mapa com o visual. Undefined se não é o boneco da Leaf ou o código não vale. */
 export function dressedMapSheet(file: string): RgbaImage | undefined {
   const [base, code] = file.split("@") as [string, string | undefined];
+  if (RED_CODE.test(code ?? "")) return dressedRed(file);
   const look = code !== undefined ? decodeLook(code) : undefined;
   return look ? leafMapStrip(base, look) : undefined;
 }

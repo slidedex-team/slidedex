@@ -255,14 +255,84 @@ export function decodeLook(code: unknown): LeafLook | undefined {
 
 export const isDefaultLook = (look: LeafLook) => encodeLook(look) === encodeLook(DEFAULT_LOOK);
 
-/** O código do visual de quem joga com a Leaf, se não for o padrão (o Red não tem visual por enquanto). */
+/** O código do visual de quem joga (o da Leaf com as peças e as cores, o do Red só com as cores), se não for o do jogo. */
 export function lookCode(female: boolean, saved: unknown): string | undefined {
-  const look = female ? parseLook(saved) : undefined;
+  if (!female) {
+    const red = parseRedLook(saved);
+    return red && !isDefaultRedLook(red) ? encodeRedLook(red) : undefined;
+  }
+  const look = parseLook(saved);
   return look && !isDefaultLook(look) ? encodeLook(look) : undefined;
 }
 
-/** "@código" para pedir a foto de frente ou o boneco do mapa com o visual ("leaf.png@código"), ou "" no visual padrão. */
+/** "@código" para pedir a foto de frente ou o boneco do mapa com o visual ("leaf.png@código", "red.png@código"), ou "" no visual do jogo. */
 export const lookSuffix = (female: boolean, saved: unknown) => {
   const code = lookCode(female, saved);
   return code ? "@" + code : "";
 };
+
+/**
+ * O visual do Red: por enquanto só as cores (as peças novas dependem de desenho). Cada parte pinta os pixels dela na foto
+ * de frente e no boneco do mapa do jogo (red.ts), mantendo a relação entre as cores da parte. Guardado no save como
+ * { v: 3, cores }, e o código curto começa com "r" (o da Leaf tem 10 caracteres, só com as posições).
+ */
+export const RED_PARTS = ["pele", "olhos", "cabelo", "bone", "jaqueta", "calca", "sapato"] as const;
+export type RedPart = (typeof RED_PARTS)[number];
+
+export interface RedLook {
+  v: 3;
+  cores: Record<RedPart, string>;
+}
+
+const CLOTH: LookColor[] = [{ id: "red", nome: "Vermelho", cor: 0xc54141 }, ...COLORS.camisa.filter((color) => color.id !== "descolado")];
+
+export const RED_COLORS: Record<RedPart, LookColor[]> = {
+  pele: COLORS.pele,
+  olhos: COLORS.olhos,
+  cabelo: COLORS.cabelo,
+  bone: CLOTH,
+  jaqueta: CLOTH,
+  calca: [{ id: "red", nome: "Jeans", cor: 0x528bb4 }, ...COLORS.calca.filter((color) => color.id !== "moca")],
+  sapato: COLORS.sapato,
+};
+
+export const RED_LABELS: Record<RedPart, string> = { pele: "Pele", olhos: "Olhos", cabelo: "Cabelo", bone: "Boné", jaqueta: "Jaqueta", calca: "Calça", sapato: "Sapato" };
+
+/** O Red do jogo: a primeira cor de cada lista é a dele. */
+export const DEFAULT_RED_LOOK: RedLook = { v: 3, cores: Object.fromEntries(RED_PARTS.map((part) => [part, RED_COLORS[part][0]!.id])) as Record<RedPart, string> };
+
+export const redColorOf = (part: RedPart, id: string) => RED_COLORS[part].find((color) => color.id === id);
+
+export function parseRedLook(value: unknown): RedLook | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  const look = value as { v?: unknown; cores?: Partial<Record<RedPart, unknown>> };
+  if (look.v !== 3 || !look.cores || typeof look.cores !== "object") return undefined;
+  const cores = {} as Record<RedPart, string>;
+  for (const part of RED_PARTS) {
+    const id = look.cores[part];
+    if (typeof id !== "string" || !redColorOf(part, id)) return undefined;
+    cores[part] = id;
+  }
+  return { v: 3, cores };
+}
+
+export const RED_CODE = /^r[0-9a-z]{7}$/;
+
+export function encodeRedLook(look: RedLook): string {
+  return "r" + RED_PARTS.map((part) => digit(RED_COLORS[part].findIndex((color) => color.id === look.cores[part]))).join("");
+}
+
+export function decodeRedLook(code: unknown): RedLook | undefined {
+  if (typeof code !== "string" || !RED_CODE.test(code)) return undefined;
+  const ids = RED_PARTS.map((part, index) => RED_COLORS[part][parseInt(code[index + 1]!, 36)]?.id);
+  if (ids.some((id) => id === undefined)) return undefined;
+  return { v: 3, cores: Object.fromEntries(RED_PARTS.map((part, index) => [part, ids[index]])) as Record<RedPart, string> };
+}
+
+export const isDefaultRedLook = (look: RedLook) => encodeRedLook(look) === encodeRedLook(DEFAULT_RED_LOOK);
+
+/** O visual do Red de quem joga: o guardado, ou o do jogo. */
+export const redLookOf = (value: unknown): RedLook => parseRedLook(value) ?? DEFAULT_RED_LOOK;
+
+/** Um código de visual que vale (da Leaf ou do Red): o que o site manda para o bot guardar. */
+export const isLookCode = (code: unknown, female: boolean) => Boolean(female ? decodeLook(code) : decodeRedLook(code));

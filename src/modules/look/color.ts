@@ -21,7 +21,7 @@ function toHsl(rgb: number): Hsl {
   return [h * 60, s, l];
 }
 
-function fromHsl([h, s, l]: Hsl): number {
+export function fromHsl([h, s, l]: Hsl): number {
   const hue = (((h % 360) + 360) % 360) / 360;
   if (s <= 0) {
     const v = Math.round(l * 255);

@@ -8,7 +8,7 @@ import { buildCss, candidates } from "./bundle.js";
 import { esc, html } from "./html.js";
 import { interaction } from "./interact.js";
 import { parsePlayers } from "./players.js";
-import { DEFAULT_LOOK, encodeLook, withPiece } from "../modules/look/catalog.js";
+import { DEFAULT_LOOK, DEFAULT_RED_LOOK, encodeLook, encodeRedLook, withPiece } from "../modules/look/catalog.js";
 import { createSite, type SiteRequest } from "./server.js";
 import { START_VERSION } from "./status.js";
 
@@ -214,9 +214,14 @@ test("site: Personagem, o visual da Leaf vai para o bot e a foto de frente sai c
   const code = encodeLook(look);
   assert.equal((await get("/api/eu/visual", { method: "POST", cookies: {}, body: { visual: code } })).status, 401);
   assert.equal((await get("/api/eu/visual", { method: "POST", body: { visual: code } })).status, 404, "sem jogo não salva");
-  const redTry = await get("/api/eu/visual", { method: "POST", cookies: login(red.userId, "Red"), body: { visual: code } });
-  assert.equal(redTry.status, 403);
-  assert.match(JSON.parse(redTry.body.toString()).erro, /Red chega depois/);
+  // o Red escolhe só as cores: o código da Leaf não vale para ele
+  const redCookies = login(red.userId, "Red");
+  assert.equal((await get("/api/eu/visual", { method: "POST", cookies: redCookies, body: { visual: code } })).status, 400);
+  const redOptions = await read("/api/eu/visual", { cookies: redCookies });
+  assert.deepEqual([redOptions.menina, redOptions.prefixo, redOptions.pecas.length, redOptions.visual], [false, "r", 0, encodeRedLook(DEFAULT_RED_LOOK)]);
+  assert.deepEqual(redOptions.cores.map((part: { parte: string }) => part.parte), ["pele", "olhos", "cabelo", "bone", "jaqueta", "calca", "sapato"]);
+  const redLook = { v: 3 as const, cores: { ...DEFAULT_RED_LOOK.cores, bone: "preto", jaqueta: "aventureiro" } };
+  const redCode = encodeRedLook(redLook);
   assert.equal((await get("/api/eu/visual", { method: "POST", cookies, body: { visual: "600000536" } })).status, 400, "o código de antes não vale");
   assert.match((await read("/api/eu/visual", { method: "POST", cookies, body: { visual: code } })).erro, /bot não está respondendo/);
   await read("/api/bot/pedidos", bot);
@@ -224,20 +229,32 @@ test("site: Personagem, o visual da Leaf vai para o bot e a foto de frente sai c
   assert.equal(sent.ok, true);
   const [asked] = (await read("/api/bot/pedidos", bot)).pedidos;
   assert.deepEqual([asked.acao, asked.item, asked.userId], ["visual", code, leaf.userId]);
-  // o bot guardou e sincronizou: a foto da Leaf vem com o código; a do Red não tem visual
+  assert.equal((await read("/api/eu/visual", { method: "POST", cookies: redCookies, body: { visual: redCode } })).ok, true);
+  const [redAsked] = (await read("/api/bot/pedidos", bot)).pedidos;
+  assert.deepEqual([redAsked.acao, redAsked.item, redAsked.userId], ["visual", redCode, red.userId]);
+  // o bot guardou e sincronizou: a foto da Leaf vem com o código; a do Red, que veio com um visual da Leaf, fica a do jogo
   await get("/api/sincronizar", { method: "POST", ...bot, body: { players: [{ ...leaf, updatedAt: Date.now() + 5, state: { ...state, look } }] } });
   const list = (await read("/api/jogadores", { cookies })).jogadores as { nome: string; foto: string }[];
   assert.deepEqual(list.map((entry) => [entry.nome, entry.foto]), [["Leaf", "/img/foto/leaf-frente-" + code + ".png"], ["Red", "/img/foto/red-frente.png"]]);
   assert.equal((await read("/api/eu/visual", { cookies })).visual, code);
-  // o boneco do mapa também: a Leaf leva o código do visual, o Red não
+  // o boneco do mapa também: a Leaf leva o código do visual, o Red sem cores não
   assert.deepEqual(((await read("/api/jogadores", { cookies })).jogadores as { nome: string; visual?: string }[]).map((entry) => [entry.nome, entry.visual]), [["Leaf", code], ["Red", undefined]]);
+  // com as cores do Red guardadas, a foto e o boneco dele vêm com o código "r…"
+  await get("/api/sincronizar", { method: "POST", ...bot, body: { players: [{ ...red, updatedAt: Date.now() + 6, state: { ...state, look: redLook } }] } });
+  const withRed = (await read("/api/jogadores", { cookies })).jogadores as { nome: string; foto: string; visual?: string }[];
+  assert.deepEqual(withRed.map((entry) => [entry.nome, entry.foto, entry.visual]), [["Leaf", "/img/foto/leaf-frente-" + code + ".png", code], ["Red", "/img/foto/red-frente-" + redCode + ".png", redCode]]);
+  assert.equal((await read("/api/eu/visual", { cookies: redCookies })).visual, redCode);
+  const redPhoto = await get("/img/foto/red-frente-" + redCode + ".png");
+  assert.equal(redPhoto.type, "image/png");
+  assert.deepEqual([(redPhoto.body as Buffer).readUInt32BE(16), (redPhoto.body as Buffer).readUInt32BE(20)], [64, 64]);
+  assert.equal((await get("/img/foto/leaf-frente-" + redCode + ".png")).status, 404, "o código do Red não veste a Leaf");
   assert.equal((await read("/api/perfil/Leaf", { cookies })).foto, "/img/foto/leaf-frente-" + code + ".png");
   // as imagens: a foto com o visual (o servidor monta e guarda), e o que não existe
   const photo = await get("/img/foto/leaf-frente-" + code + ".png");
   assert.equal(photo.type, "image/png");
   assert.deepEqual([(photo.body as Buffer).readUInt32BE(16), (photo.body as Buffer).readUInt32BE(20)], [64, 64]);
   assert.equal((await get("/img/foto/leaf-frente-zzzzzzzzzz.png")).status, 404);
-  assert.equal((await get("/img/foto/red-frente-" + code + ".png")).status, 404, "o Red não tem visual");
+  assert.equal((await get("/img/foto/red-frente-" + code + ".png")).status, 404, "o Red só aceita o código dele");
   assert.equal((await get("/img/foto/leaf-costas-" + code + ".png")).status, 404, "de costas fica o desenho do jogo");
   assert.equal((await get("/img/personagem/green-down-" + code + ".png")).status, 404, "o código vem logo depois de leaf-");
   assert.equal((await get("/img/personagem/leaf-zzzzzzzzzz-down.png")).status, 404);

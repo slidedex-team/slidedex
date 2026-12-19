@@ -35,9 +35,9 @@ export interface Player {
   voce?: true;
   nome?: string;
   cartao?: { insignias: number; titulo?: string; equipe: string[] };
-  /** A foto de frente (a do cartão de treinador), com o visual da Leaf escolhido no site. */
+  /** A foto de frente (a do cartão de treinador), com o visual escolhido no site (a Leaf vestida, o Red com as cores). */
   foto?: string;
-  /** O código do visual da Leaf (o boneco do mapa com ele); sem ele, o boneco do jogo. */
+  /** O código do visual da Leaf ou das cores do Red (o boneco do mapa com ele); sem ele, o boneco do jogo. */
   visual?: string;
   /** Numa caverna escura: o círculo aceso em volta dele (a imagem e o canto dela na vista); fora dele, a caverna é preta. */
   luz?: { src: string; x: number; y: number; raio: number };

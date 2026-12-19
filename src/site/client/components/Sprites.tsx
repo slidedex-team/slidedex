@@ -15,7 +15,7 @@ export function ItemIcon({ slug, size = 24, alt = "", className = "" }: { slug: 
   return <img className={"px " + className} src={itemImg(slug)} alt={alt} width={size} height={size} loading="lazy" decoding="async" />;
 }
 
-/** A cabeça do boneco do mapa num círculo (a Leaf com o visual escolhido no site). */
+/** A cabeça do boneco do mapa num círculo (com o visual escolhido no site). */
 export function Avatar({ player, size = 36, className = "" }: { player: { menina: boolean; visual?: string; online?: boolean }; size?: number; className?: string }) {
   return <span className={"av" + (player.online ? " on" : "") + (className ? " " + className : "")} aria-hidden="true" style={{ backgroundImage: "url(" + spriteOf(player.menina, "down", player.visual) + ")", ["--s" as string]: size + "px" }} />;
 }

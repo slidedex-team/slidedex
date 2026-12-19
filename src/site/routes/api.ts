@@ -1,5 +1,5 @@
 import { mapLabel } from "../../modules/campaign/world.js";
-import { COLOR_LABELS, COLOR_PARTS, COLORS, decodeLook, DEFAULT_LOOK, encodeLook, lookOf, PART_LABELS, PIECE_PARTS, PIECES } from "../../modules/look/catalog.js";
+import { COLOR_LABELS, COLOR_PARTS, COLORS, DEFAULT_LOOK, DEFAULT_RED_LOOK, encodeLook, encodeRedLook, isLookCode, lookOf, PART_LABELS, PIECE_PARTS, PIECES, RED_COLORS, RED_LABELS, RED_PARTS, redLookOf, type LookColor } from "../../modules/look/catalog.js";
 import { avatarUrl } from "../auth.js";
 import { itemDetail, moveDetail, pokemonDetail, pokemonSummary } from "../catalogData.js";
 import type { SiteCommunity } from "../community.js";
@@ -37,6 +37,7 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
   const { catalog, maps, players, requests, feed } = ctx;
   const find = createSearch(ctx, data, community);
 
+  const colorItems = (list: LookColor[]) => list.map((color) => ({ id: color.id, nome: color.nome, cor: "#" + color.cor.toString(16).padStart(6, "0") }));
   /**
    * As opções do visual da Leaf, na ordem do código curto (o navegador monta o código igual ao do servidor): as peças
    * (com as cores em que cada uma foi desenhada) e as cores de cada parte.
@@ -44,9 +45,19 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
   const lookOptions = {
     padrao: encodeLook(DEFAULT_LOOK),
     pecas: PIECE_PARTS.map((part) => ({ parte: part, nome: PART_LABELS[part], itens: PIECES[part].map((piece) => ({ id: piece.id, nome: piece.nome, ...(piece.cores ? { cores: piece.cores } : {}) })) })),
-    cores: COLOR_PARTS.map((part) => ({ parte: part, nome: COLOR_LABELS[part], itens: COLORS[part].map((color) => ({ id: color.id, nome: color.nome, cor: "#" + color.cor.toString(16).padStart(6, "0") })) })),
+    cores: COLOR_PARTS.map((part) => ({ parte: part, nome: COLOR_LABELS[part], itens: colorItems(COLORS[part]) })),
   };
-  const lookInfo = (record: PlayerRecord) => ({ logado: true, jogo: true, menina: record.female, visual: encodeLook(lookOf(record.state.look)), ...lookOptions, bot: requests.online() });
+  /** As cores do Red (sem peças): o código começa com "r" e segue com a posição de cada cor. */
+  const redOptions = {
+    padrao: encodeRedLook(DEFAULT_RED_LOOK),
+    prefixo: "r",
+    pecas: [],
+    cores: RED_PARTS.map((part) => ({ parte: part, nome: RED_LABELS[part], itens: colorItems(RED_COLORS[part]) })),
+  };
+  const lookInfo = (record: PlayerRecord) =>
+    record.female
+      ? { logado: true, jogo: true, menina: true, visual: encodeLook(lookOf(record.state.look)), ...lookOptions, bot: requests.online() }
+      : { logado: true, jogo: true, menina: false, visual: encodeRedLook(redLookOf(record.state.look)), ...redOptions, bot: requests.online() };
   /** Sem conta (ou sem jogo), a tela Personagem fica de provador: dá para montar o visual, só não dá para salvar. */
   const lookPreview = () => ({ menina: true, visual: lookOptions.padrao, ...lookOptions });
 
@@ -154,9 +165,8 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
         if (!user) return json({ erro: "Entre com o Discord para mudar o visual." }, 401);
         const record = players.get(user.id);
         if (!record) return json({ erro: "Você ainda não começou o jogo no Discord." }, 404);
-        if (!record.female) return json({ erro: "A personalização do Red chega depois. Por enquanto, só quem joga com a Leaf muda o visual." }, 403);
         const code = (request.body as { visual?: unknown } | undefined)?.visual;
-        if (!decodeLook(code)) return json({ erro: "Visual inválido." }, 400);
+        if (!isLookCode(code, record.female)) return json({ erro: "Visual inválido." }, 400);
         const added = requests.add(user.id, { acao: "visual", item: code });
         return "erro" in added ? json(added, 400) : json({ ok: true, pedido: added.pedido });
       }

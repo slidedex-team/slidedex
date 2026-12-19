@@ -11,10 +11,10 @@ export const account = () => (mePromise ??= Promise.resolve((boot.dados?.["/api/
 
 const lookVersion = () => (boot.config.look ? "?v=" + boot.config.look : "");
 
-/** O personagem de cada um: a cabeça do boneco do mapa (o da Leaf com o visual escolhido no site). */
-export const spriteOf = (menina: boolean, lado = "down", visual?: string) => "/img/personagem/" + (menina ? (visual ? "leaf-" + visual : "green") : "red") + "-" + lado + ".png" + lookVersion();
+/** O personagem de cada um: a cabeça do boneco do mapa (com o visual escolhido no site: a Leaf vestida, o Red com as cores). */
+export const spriteOf = (menina: boolean, lado = "down", visual?: string) => "/img/personagem/" + (menina ? (visual ? "leaf-" + visual : "green") : visual ? "red-" + visual : "red") + "-" + lado + ".png" + lookVersion();
 
-/** A foto de frente de cada um (a do cartão de treinador): a da Leaf vem com o visual escolhido no site. */
+/** A foto de frente de cada um (a do cartão de treinador): vem com o visual escolhido no site (a Leaf vestida, o Red com as cores). */
 export const photoUrl = (player: { menina: boolean; foto?: string }) => (player.foto ?? "/img/foto/" + (player.menina ? "leaf" : "red") + "-frente.png") + lookVersion();
 
 /** A cabeça do boneco num círculo (o mapa imperativo; no React é o componente Avatar). */

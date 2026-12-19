@@ -1,3 +1,5 @@
+import { dressedRed } from "./red.js";
+import { RED_CODE } from "./catalog.js";
 import { readFileSync } from "node:fs";
 import UPNG from "upng-js";
 import { paths } from "../../shared/paths.js";
@@ -413,6 +415,7 @@ export const isLeafFront = (file: string) => LEAF_FRONT.test(file.replace(/\\/g,
  */
 export function dressedPhoto(file: string): RgbaImage | undefined {
   const [base, code] = file.split("@") as [string, string | undefined];
+  if (RED_CODE.test(code ?? "")) return dressedRed(file);
   const look = code !== undefined && isLeafFront(base) ? decodeLook(code) : undefined;
   return look ? leafPhoto(look) : undefined;
 }

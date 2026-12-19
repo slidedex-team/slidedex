@@ -14,7 +14,7 @@ import * as live from "../live.js";
 import { Link } from "../router.js";
 import { navBox } from "./Pokemon.js";
 
-/** GET /api/eu/visual: as opções do visual da Leaf (na ordem do código curto) e o visual de quem entrou. */
+/** GET /api/eu/visual: as opções do visual (na ordem do código curto) e o visual de quem entrou. O Red só tem cores (código com "r" na frente). */
 interface Piece {
   id: string;
   nome: string;
@@ -31,6 +31,8 @@ interface LookData {
   menina: boolean;
   visual: string;
   padrao: string;
+  /** o começo do código ("r" no Red) */
+  prefixo?: string;
   pecas: { parte: string; nome: string; itens: Piece[] }[];
   cores: { parte: string; nome: string; itens: Color[] }[];
   bot?: boolean;
@@ -49,9 +51,10 @@ const THUMB: Record<string, { backgroundSize: string; backgroundPosition: string
 };
 
 const version = () => (boot.config.look ? "?v=" + boot.config.look : "");
-const photoOf = (code: string) => "/img/foto/leaf-frente-" + code + ".png" + version();
+const whoOf = (code: string) => (code.startsWith("r") ? "red" : "leaf");
+const photoOf = (code: string) => "/img/foto/" + whoOf(code) + "-frente-" + code + ".png" + version();
 /** O boneco do mapa andando (a tira da caminhada, como no mapa do site). */
-const walkOf = (code: string, side: string) => "/img/personagem/leaf-" + code + "-" + side + "-andando.png" + version();
+const walkOf = (code: string, side: string) => "/img/personagem/" + whoOf(code) + "-" + code + "-" + side + "-andando.png" + version();
 const SIDES: [string, string][] = [
   ["down", "de frente"],
   ["up", "de costas"],
@@ -60,7 +63,9 @@ const SIDES: [string, string][] = [
 ];
 
 function codec(info: LookData) {
-  const decode = (code: string): Look => {
+  const prefix = info.prefixo ?? "";
+  const decode = (full: string): Look => {
+    const code = full.slice(prefix.length);
     const pecas: Record<string, string> = {};
     const cores: Record<string, string> = {};
     info.pecas.forEach((part, index) => (pecas[part.parte] = (part.itens[parseInt(code[index] ?? "0", 36)] ?? part.itens[0]!).id));
@@ -68,6 +73,7 @@ function codec(info: LookData) {
     return { pecas, cores };
   };
   const encode = (look: Look) =>
+    prefix +
     info.pecas.map((part) => Math.max(0, part.itens.findIndex((item) => item.id === look.pecas[part.parte])).toString(36)).join("") +
     info.cores.map((part) => Math.max(0, part.itens.findIndex((item) => item.id === look.cores[part.parte])).toString(36)).join("");
   return { decode, encode };
@@ -78,10 +84,10 @@ const wear = (look: Look, part: string, item: Piece): Look => ({ pecas: { ...loo
 
 function Editor({ info }: { info: LookData }) {
   const { decode, encode } = useMemo(() => codec(info), [info]);
-  const canSave = Boolean(info.logado && info.jogo && info.menina);
+  const canSave = Boolean(info.logado && info.jogo);
   const [saved, setSaved] = useState(info.visual);
   const [look, setLook] = useState(() => decode(info.visual));
-  const [tab, setTab] = useState(info.pecas[0]!.parte);
+  const [tab, setTab] = useState(info.pecas[0]?.parte ?? "");
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState("");
   const waiting = useRef<{ id: string; since: number; code: string } | null>(null);
@@ -135,20 +141,20 @@ function Editor({ info }: { info: LookData }) {
     window.setTimeout(poll, 2000);
   }
 
-  const part = info.pecas.find((entry) => entry.parte === tab)!;
+  const part = info.pecas.find((entry) => entry.parte === tab);
   const shownStatus = saving || !canSave ? status : status && !changed ? status : changed ? "Alterações ainda não salvas." : "Este é o visual salvo.";
   return (
     <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
       <Window aria-label="Prévia" className="flex flex-col gap-3.5 lg:sticky lg:top-[calc(var(--head)+16px)]">
         <div className="box mx-auto grid aspect-square w-full max-w-64 place-items-center bg-bg-2 lg:max-w-none">
-          <img className="px size-[min(100%,256px)]" src={photoOf(code)} alt="Foto de treinadora da Leaf com o visual escolhido" width={256} height={256} />
+          <img className="px size-[min(100%,256px)]" src={photoOf(code)} alt={info.menina ? "Foto de treinadora da Leaf com o visual escolhido" : "Foto de treinador do Red com as cores escolhidas"} width={256} height={256} />
         </div>
         <div className="flex justify-center gap-3 rounded-lg bg-bg-2 px-2 py-2.5 sm:gap-4" title="O boneco do mapa">
           {SIDES.map(([side, label]) => (
             <span key={side} className="look-walk" role="img" aria-label={"O boneco do mapa andando " + label} style={{ backgroundImage: 'url("' + walkOf(code, side) + '")' }} />
           ))}
         </div>
-        <p className="text-center text-[13px] text-ink-2">{info.pecas.map((entry) => entry.nome + ": " + (entry.itens.find((item) => item.id === look.pecas[entry.parte])?.nome ?? "")).join(" · ")}</p>
+        {info.pecas.length ? <p className="text-center text-[13px] text-ink-2">{info.pecas.map((entry) => entry.nome + ": " + (entry.itens.find((item) => item.id === look.pecas[entry.parte])?.nome ?? "")).join(" · ")}</p> : null}
         <div className="flex flex-wrap gap-2 [&>*]:flex-1">
           {canSave ? (
             <Button variant="red" icon={saving ? undefined : "check"} disabled={!changed || saving} onClick={() => void submit()} aria-busy={saving}>
@@ -175,13 +181,14 @@ function Editor({ info }: { info: LookData }) {
         ) : null}
         {!canSave ? (
           <p className="rounded-lg bg-amber-soft px-3.5 py-2.5 text-[13.5px] text-amber-ink">
-            {info.logado ? "Você ainda não começou o jogo no Discord. Dá para experimentar o visual aqui; para salvar, use .cadastro no Discord e escolha a Leaf." : "Dá para experimentar à vontade. Para salvar, entre com o Discord (só quem joga com a Leaf muda o visual)."}
+            {info.logado ? "Você ainda não começou o jogo no Discord. Dá para experimentar o visual aqui; para salvar, use .cadastro no Discord." : "Dá para experimentar à vontade. Para salvar, entre com o Discord."}
           </p>
         ) : info.bot === false ? (
           <p className="rounded-lg bg-amber-soft px-3.5 py-2.5 text-[13.5px] text-amber-ink">O bot não está respondendo agora: dá para montar o visual, mas ele só salva quando o bot voltar.</p>
         ) : null}
       </Window>
       <div className="grid min-w-0 gap-4">
+        {part ? (
         <Window aria-label="Vestimenta">
           <Heading>Vestimenta</Heading>
           <Tabs label="Vestimenta" className="mb-4" value={tab} onChange={setTab} items={info.pecas.map((entry) => ({ id: entry.parte, label: entry.nome }))} />
@@ -204,6 +211,9 @@ function Editor({ info }: { info: LookData }) {
             })}
           </div>
         </Window>
+        ) : (
+          <p className="rounded-lg bg-bg-2 px-3.5 py-2.5 text-[13.5px] text-ink-2">O Red muda as cores por enquanto: roupas e cabelos novos dependem de desenho novo.</p>
+        )}
         <Window aria-label="Cores">
           <Heading>Cores</Heading>
           <div className="grid gap-3.5">
@@ -233,7 +243,7 @@ function Editor({ info }: { info: LookData }) {
   );
 }
 
-/** A tela Personagem: a foto de frente da Leaf ao vivo, as peças, as cores, Salvar e Voltar ao padrão. */
+/** A tela Personagem: a foto de frente ao vivo, as peças (só a Leaf), as cores, Salvar e Voltar ao padrão. */
 export default function Personagem() {
   useTitle("Personagem");
   const me = useMe();
@@ -262,27 +272,12 @@ export default function Personagem() {
         </Loading>
       </Page>
     );
-  if (data.logado && data.jogo && !data.menina)
-    return (
-      <Page>
-        {back}
-        <EmptyState
-          title="A personalização do Red chega depois"
-          art={<img className="px size-32" src="/img/foto/red-frente.png" alt="" width={128} height={128} />}
-          action={
-            <ButtonLink href={profile} icon="arrow-left">
-              Voltar ao perfil
-            </ButtonLink>
-          }
-        >
-          Por enquanto, só quem joga com a Leaf monta a própria foto de treinadora. O Red continua com o visual do jogo.
-        </EmptyState>
-      </Page>
-    );
   return (
     <Page>
       {back}
-      <PageHeader title="Personagem">Monte a sua treinadora. A foto aparece no cartão de treinador, nas batalhas entre jogadores, no Hall of Fame e no site; o boneco aparece no mapa do jogo e no mapa do site.</PageHeader>
+      <PageHeader title="Personagem">
+        {data.menina ? "Monte a sua treinadora." : "Escolha as cores do seu Red."} A foto aparece no cartão de treinador, nas batalhas entre jogadores, no Hall of Fame e no site; o boneco aparece no mapa do jogo e no mapa do site.
+      </PageHeader>
       <Editor info={data} />
     </Page>
   );

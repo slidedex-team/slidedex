@@ -127,7 +127,7 @@ async function drawWindow(target: RgbaImage, x: number, y: number, width: number
 
 /** A cabeça do personagem do jogador no campo (o quadro de frente), para a lista. */
 async function head(world: World, female: boolean, look?: string): Promise<RgbaImage | undefined> {
-  const drawn = await sprite(world, (female ? "OBJ_EVENT_GFX_GREEN_NORMAL" : "OBJ_EVENT_GFX_RED_NORMAL") + (female && look ? "@" + look : ""), "down");
+  const drawn = await sprite(world, (female ? "OBJ_EVENT_GFX_GREEN_NORMAL" : "OBJ_EVENT_GFX_RED_NORMAL") + (look ? "@" + look : ""), "down");
   if (!drawn) return undefined;
   let top = 0;
   while (top < drawn.height - 1 && !Array.from({ length: drawn.width }, (_, x) => drawn.data[(top * drawn.width + x) * 4 + 3]).some(Boolean)) top++;

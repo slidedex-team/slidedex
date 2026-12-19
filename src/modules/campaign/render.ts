@@ -389,7 +389,7 @@ export async function patchedLayers(map: WorldMap, tiles: SceneFrame["tiles"]): 
   return out;
 }
 
-/** options.look: o código do visual da Leaf (lookCode), para o boneco do jogador no mapa. */
+/** options.look: o código do visual (lookCode: a Leaf vestida ou as cores do Red), para o boneco do jogador no mapa. */
 export async function composeOverworld(world: World, scene: Omit<SceneFrame, "text">, camera: Camera, options: { female: boolean; look?: string; hidePlayer?: boolean }): Promise<RgbaImage> {
   const map = world.maps[scene.map];
   if (!map) throw new Error("Mapa desconhecido: " + scene.map);
@@ -419,7 +419,7 @@ export async function composeOverworld(world: World, scene: Omit<SceneFrame, "te
   const playerGfx = scene.avatar === "surf" ? "OBJ_EVENT_GFX_" + who + "_SURF" : scene.avatar === "bike" ? "OBJ_EVENT_GFX_" + who + "_BIKE" : "OBJ_EVENT_GFX_" + who + "_NORMAL";
   const actors = [
     ...scene.objects.map((object) => ({ gfx: object.gfx, x: object.x, y: object.y, facing: object.facing, player: false })),
-    ...(options.hidePlayer ? [] : [{ gfx: (world.graphics[playerGfx] ? playerGfx : "OBJ_EVENT_GFX_" + who + "_NORMAL") + (options.female && options.look ? "@" + options.look : ""), x: scene.player.x, y: scene.player.y, facing: scene.player.facing, player: true }]),
+    ...(options.hidePlayer ? [] : [{ gfx: (world.graphics[playerGfx] ? playerGfx : "OBJ_EVENT_GFX_" + who + "_NORMAL") + (options.look ? "@" + options.look : ""), x: scene.player.x, y: scene.player.y, facing: scene.player.facing, player: true }]),
   ].sort((a, b) => a.y - b.y);
   const grass = world.graphics.TALL_GRASS ? await image(world.graphics.TALL_GRASS.file) : undefined;
   for (const actor of actors) {

@@ -4,7 +4,8 @@ import { gzipSync } from "node:zlib";
 import { image, sprite } from "../../modules/campaign/render.js";
 import type { Facing } from "../../modules/campaign/state.js";
 import { blit, createImage, encodePng, flipHorizontal, type RgbaImage } from "../../modules/battle-render/image.js";
-import { decodeLook } from "../../modules/look/catalog.js";
+import { decodeLook, decodeRedLook, RED_CODE } from "../../modules/look/catalog.js";
+import { redPhoto } from "../../modules/look/red.js";
 import { leafPhoto } from "../../modules/look/render.js";
 import { paths } from "../../shared/paths.js";
 import type { SiteContext } from "../context.js";
@@ -111,8 +112,9 @@ export function imageRoutes(ctx: SiteContext): Route {
   const character = (key: string) => {
     const walking = key.endsWith("-andando");
     const parts = (walking ? key.slice(0, -8) : key).split("-");
-    const code = parts[0] === "leaf" ? parts.splice(0, 2, "green")[1] : undefined;
-    if (code !== undefined && !decodeLook(code)) return undefined;
+    // red-<código>-…: o Red com as cores escolhidas
+    const code = parts[0] === "leaf" ? parts.splice(0, 2, "green")[1] : parts[0] === "red" && RED_CODE.test(parts[1] ?? "") ? parts.splice(0, 2, "red")[1] : undefined;
+    if (code !== undefined && !(parts[0] === "green" ? decodeLook(code) : decodeRedLook(code))) return undefined;
     const suffix = code ? "@" + code : "";
     const [who = "", facing = "down" as Facing] = parts as [string, Facing];
     const form = parts[2] === "bike" || parts[2] === "surf" ? parts[2] : undefined;
@@ -137,7 +139,8 @@ export function imageRoutes(ctx: SiteContext): Route {
     if (!["red", "leaf"].includes(who!) || !["frente", "costas"].includes(side!) || rest.length) return undefined;
     if (code !== undefined) {
       const look = who === "leaf" && side === "frente" ? decodeLook(code) : undefined;
-      return look ? photos(key, () => encodePng(leafPhoto(look))) : undefined;
+      const red = who === "red" && side === "frente" ? decodeRedLook(code) : undefined;
+      return look ? photos(key, () => encodePng(leafPhoto(look))) : red ? photos(key, () => encodePng(redPhoto(red))) : undefined;
     }
     const source = "assets/battle/firered-leafgreen/trainers/" + (side === "frente" ? "front/" + who : who + "-back") + ".png";
     return photos(key, () =>
