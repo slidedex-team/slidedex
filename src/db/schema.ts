@@ -73,7 +73,29 @@ export const guildSettings = pgTable("guild_settings", {
   region: text("region").notNull().default("kanto"),
   spawnChannelIds: json("spawn_channel_ids").$type<string[]>().notNull().default([]),
   spawnsEnabled: boolean("spawns_enabled").notNull().default(true),
+  /** O canal de jogo: os tópicos "Jogo de <nome>" de cada jogador nascem nele (null: no canal onde o .jogar foi usado). */
+  gameChannelId: text("game_channel_id"),
+  /** O canal de avisos: o "Acontecendo" do site em cartões agrupados (null: desligado). */
+  announceChannelId: text("announce_channel_id"),
+  /** O intervalo mínimo entre dois Pokémon selvagens do chat no servidor, em minutos (null: o padrão do jogo). */
+  spawnIntervalMinutes: integer("spawn_interval_minutes"),
 });
+
+// O tópico de jogo de cada jogador em cada servidor (a tela, as batalhas e os avisos dele ficam lá).
+export const playerThreads = pgTable(
+  "player_threads",
+  {
+    guildId: text("guild_id").notNull(),
+    userId: text("user_id").notNull(),
+    threadId: text("thread_id").notNull(),
+    /** O canal onde o tópico nasceu (se o canal de jogo mudar, o próximo .jogar abre um tópico novo lá). */
+    parentId: text("parent_id").notNull(),
+    updatedAt: timestamp("updated_at", ms).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.guildId, table.userId] }), index("player_threads_thread").on(table.threadId)],
+);
+
+export type PlayerThreadRow = typeof playerThreads.$inferSelect;
 
 export const bagItems = pgTable(
   "bag_items",

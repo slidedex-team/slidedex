@@ -1,11 +1,14 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, type MessageActionRowComponentBuilder } from "discord.js";
 import { defineCommand } from "../../core/commands/types.js";
+import { slashCommand } from "../../core/slash/build.js";
+import { defineSlash } from "../../core/slash/types.js";
 import { COLORS, text, v2 } from "../../modules/ui/v2.js";
 
 export default defineCommand({
   name: "site",
   description: "Manda o link do site do SlideDex: mapa com os jogadores, Pokédex, golpes, itens e como jogar.",
   aliases: ["website", "link"],
+  slash: defineSlash({ data: slashCommand("site", "O link do site: mapa dos jogadores, Pokédex, viagens e como jogar") }),
   async execute({ message, container }) {
     const url = container.config.site.url.replace(/\/$/, "");
     const card = new ContainerBuilder()

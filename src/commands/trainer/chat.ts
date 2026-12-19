@@ -1,5 +1,7 @@
 import { ContainerBuilder } from "discord.js";
 import { defineCommand } from "../../core/commands/types.js";
+import { slashCommand } from "../../core/slash/build.js";
+import { defineSlash } from "../../core/slash/types.js";
 import type { Container } from "../../core/container.js";
 import { CHAT_COOLDOWN_MS, CHAT_MIN_LETTERS } from "../../modules/campaign/chatBoost.js";
 import { chatStatus, rewardText } from "../../modules/chat/engine.js";
@@ -93,6 +95,7 @@ export default defineCommand({
   name: "conversa",
   description: "Mostra o que a conversa no chat já fez pelo seu jogo: a sequência de dias, a amizade, o placar da semana e a Hora do Rush.",
   aliases: ["chat", "papo", "sequencia", "sequência"],
+  slash: defineSlash({ data: slashCommand("conversa", "O que a conversa no chat fez pelo seu jogo: sequência, amizade e semana"), defer: true }),
   async execute({ message, prefix, container }) {
     if (!(await container.trainers.find(message.author.id))) {
       await message.reply(errorNotice(`Você ainda não começou! Use \`${prefix}cadastro\`.`));

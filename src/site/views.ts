@@ -1,13 +1,14 @@
 import { mapLabel } from "../modules/campaign/world.js";
 import { objectPosition, objectVisible } from "../modules/campaign/script.js";
 import { planJourney } from "../modules/campaign/journey.js";
-import type { Facing } from "../modules/campaign/state.js";
+import type { CampaignState, Facing } from "../modules/campaign/state.js";
 import { achievement } from "../modules/missions/rules.js";
 import { avatarUrl, type SiteUser } from "./auth.js";
 import type { SiteContext } from "./context.js";
 import { interaction } from "./interact.js";
 import { photoOf, visualOf, type PlayerRecord } from "./players.js";
-import { isOnline, playerStatus, stateVersion } from "./status.js";
+import { darknessOf, isOnline, playerStatus, stateVersion } from "./status.js";
+import { storyStates } from "./story.js";
 import { hostOf, trail, type TrailPoint } from "./travel.js";
 
 const FACINGS: Facing[] = ["down", "up", "left", "right"];
@@ -23,22 +24,51 @@ export const badgesOf = (record: PlayerRecord) => BADGE_FLAGS.map((flag) => reco
 export function createViews(ctx: SiteContext) {
   const { catalog, maps, players, requests } = ctx;
 
+  /** Cada mapa no momento da história de quem entrou (storyStates), dos últimos que pediram. */
+  const stories = new Map<string, Promise<Map<string, CampaignState>>>();
+  const storiesOf = (record: PlayerRecord, state: CampaignState) => {
+    const key = record.userId + "/" + stateVersion(record);
+    let hit = stories.get(key);
+    if (!hit) {
+      hit = storyStates(catalog.world, state, Object.keys(catalog.world.maps));
+      stories.set(key, hit);
+      hit.catch(() => stories.delete(key));
+      if (stories.size > 20) stories.delete(stories.keys().next().value!);
+    }
+    return hit;
+  };
+
+  /** Os itens escondidos que o Itemfinder já mostrou no mapa em que o jogador está (o bot mostra "Ver: Item escondido"). */
+  const hiddenItems = (state: CampaignState) => {
+    const map = catalog.world.maps[state.map];
+    const place = maps.place(state.map);
+    if (!map || !place) return [];
+    return (state.session.revealed ?? []).flatMap((index) => {
+      const bg = map.bgs[index];
+      if (!bg || bg.type !== "hidden_item" || (bg.flag && state.flags.includes(bg.flag))) return [];
+      return [{ view: place.view, x: place.ox + bg.x * 16, y: place.oy + bg.y * 16 }];
+    });
+  };
+
   /** O que muda no mapa para quem entrou: onde ele está, quem aparece e o que vale agora em cada personagem. */
-  function personalMap(user: SiteUser, record: PlayerRecord | undefined) {
+  async function personalMap(user: SiteUser, record: PlayerRecord | undefined) {
     const base = { logado: true, nome: user.name, avatar: avatarUrl(user) };
     if (!record) return { ...base, jogo: null };
     const state = players.stateOf(record);
+    const story = await storiesOf(record, state);
     const where = maps.place(state.map);
     const objects: Record<string, { x: number; y: number; visible: boolean }> = {};
     const now: Record<string, Record<number, number[]>> = {};
+    const escondidos = hiddenItems(state);
+    const escuro = darknessOf(catalog.world, record);
     for (const view of maps.views) {
       view.markers.forEach((marker, index) => {
         if (marker.oid) {
           const [mapId, objectId] = marker.oid.split(":") as [string, string];
           const template = catalog.world.maps[mapId]?.objects.find((object) => object.id === objectId);
           const place = maps.place(mapId);
-          if (template && place) {
-            const there = { ...state, map: mapId };
+          const there = story.get(mapId);
+          if (template && place && there) {
             const position = objectPosition(there, template);
             objects[marker.oid] = { x: place.ox + position.x * 16, y: place.oy + position.y * 16, visible: objectVisible(there, template) };
           }
@@ -62,6 +92,8 @@ export function createViews(ctx: SiteContext) {
         voce: where ? { view: where.view, x: where.ox + state.player.x * 16, y: where.oy + state.player.y * 16 } : null,
         objetos: objects,
         agora: now,
+        ...(escondidos.length ? { escondidos } : {}),
+        ...(escuro ? { escuro } : {}),
       },
     };
   }
@@ -139,6 +171,7 @@ export function createViews(ctx: SiteContext) {
       ...(visualOf(record) ? { visual: visualOf(record) } : {}),
       voce: where ? { view: where.view, x: where.ox + record.state.player.x * 16, y: where.oy + record.state.player.y * 16 } : null,
       ...playerStatus(catalog.world, record),
+      escuro: darknessOf(catalog.world, record) ?? null,
       viagem: record.state.journey ? [record.state.journey.key, record.state.journey.clock, record.state.journey.until ?? null, record.state.journey.steps].join("|") : null,
     };
   };

@@ -29,3 +29,13 @@ test(".ajuda <comando>: mostra como usar e os atalhos", () => {
   assert.ok(card.includes("`.perfil " + profile.usage + "`"));
   for (const alias of profile.aliases ?? []) assert.ok(card.includes("`." + alias + "`"), alias);
 });
+
+test(".ajuda: os comandos de barra aparecem como principal, com os subcomandos e o jeito com ponto", () => {
+  const sections = buildCommandSections();
+  const card = json(helpCard(sections, ".", "123"));
+  for (const name of ["/jogar", "/equipe", "/mochila", "/perfil", "/pokedex", "/ranking", "/ajuda"]) assert.ok(card.includes("`" + name + "`"), name);
+  assert.ok(card.includes("`/cadastro`") && card.includes("só para você"));
+  const party = sections.flatMap((section) => section.commands).find((command) => command.name === "equipe")!;
+  const detail = json(commandCard(party, "."));
+  for (const line of ["`/equipe info [posicao:]`", "`/equipe lider posicao:`", "`/equipe posicao de: para:`", "Com ponto: `.equipe"]) assert.ok(detail.includes(line), line);
+});

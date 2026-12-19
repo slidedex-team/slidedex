@@ -7,7 +7,7 @@ Junto com o bot há o site [slidedex.squareweb.app](https://slidedex.squareweb.a
 ## O que tem
 
 - **Início:** a saudação, o mapa ao vivo seguindo você (ou quem jogou por último), o seu jogo do lado (insígnias, Pokédex, tempo), o **Acontecendo** do servidor (capturas, insígnias, batalhas, trocas, evoluções e conquistas, com filtro), quem está online e o Pokémon da semana.
-- **Mapa:** Kanto e as Sevii Islands em tela cheia, com quem está jogando agora, as pessoas, placas, portas e itens de cada lugar e a [viagem pelo site](viagem.md#pelo-site).
+- **Mapa:** Kanto e as Sevii Islands em tela cheia, com quem está jogando agora, as pessoas, placas, portas e itens de cada lugar e a [viagem pelo site](viagem.md#pelo-site), com os trajetos Mais rápido, Menos mato, Sem treinadores e Todos os treinadores (enquanto o caminho é calculado, os trajetos aparecem como esqueleto com a Poké Ball girando).
 - **Ranking:** Semana do chat, Pokédex, Insígnias, Passos e Hall of Fame (só as abas que têm dado), com pódio e a sua linha destacada.
 - **Perfil:** o cartão de treinador (ID, título, dinheiro, Pokédex, tempo de jogo, insígnias), onde a pessoa está agora, a equipe, o placar e as conquistas com o progresso.
 - **Pokédex:** os 386 com busca, filtro por tipo, "só os que o servidor já tem" e "só os que dá para pegar no jogo"; cada um abre numa gaveta (setas para o vizinho, Esc fecha) e tem a página completa. No topo, as abas Pokémon, Golpes, Itens e NPCs levam às outras listas da central de consulta.
@@ -34,6 +34,9 @@ Junto com o bot há o site [slidedex.squareweb.app](https://slidedex.squareweb.a
 - O painel tem duas abas: **Jogadores** (quem está jogando e quem jogou há pouco) e **Lugar** (o que tem em cada ponto, os Pokémon da área e a viagem). No computador dá para recolher o painel; recolhido, o botão **Jogadores** (com quantos estão online) no canto de cima o traz de volta. No celular ele é uma gaveta.
 - Clicar num jogador abre o cartão dele (onde está, insígnias, título, equipe) com **Ver perfil** e **Seguir** (o mapa vai junto com o boneco até arrastar ou parar).
 - Camadas: jogadores, pessoas, placas, portas, itens e **Meu jogo** (o mapa no ponto da sua história).
+- **Meu jogo como a tela do bot:** cada mapa sai como o bot o mostraria agora (`story.ts`). No mapa em que o jogador está vale a cena do save (`session`: `removeobject`/`addobject`, pedras do Strength, `setmetatile` e os itens escondidos que o Itemfinder mostrou), que o bot manda no `/api/sincronizar`; nos outros, o que zera ao entrar (`resetMapData`) e os scripts de entrada (`runMapLoadScripts`) rodam numa cópia, com as mesmas funções do bot (portas do Silph Co, Victory Road, Liga, Mansion).
+- **Caverna escura:** com `isDark` (o mapa com `requiresFlash` e sem `FLAG_SYS_FLASH_ACTIVE`), o `/api/eu/mapa` e o ao vivo mandam `escuro: { raio, alcance }` (`DARK_RADIUS` do `render.ts` e `DARK_SIGHT` do menu do bot). O cliente (`client/map/dark.ts`) cobre o mapa de preto fora do círculo, com a mesma conta pixel a pixel do bot, seguindo o boneco, e esconde os marcadores a mais de `alcance` blocos. Só no Meu jogo e no mapa em que a pessoa está; a vista de todos fica clara.
+- A versão das imagens pessoais (`stateVersion`) inclui a cena e o prefixo `MAP_RENDER`: mudou o jeito de desenhar, muda o endereço (o Cloudflare guarda até o 404).
 - No celular, a pinça segue os dedos, com zoom e arrastar ao mesmo tempo.
 
 ## Ao vivo

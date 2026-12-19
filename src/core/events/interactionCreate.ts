@@ -3,11 +3,14 @@ import { errorNotice, ephemeral } from "../../modules/ui/v2.js";
 import { autoAcknowledge } from "../interactions/autoAck.js";
 import { trackBusy } from "../interactions/busy.js";
 import { bumpScreen, onScreen } from "../../modules/ui/stillSwaps.js";
+import { runAutocomplete, runSlashCommand } from "../slash/run.js";
 import { defineEvent } from "./types.js";
 
 export default defineEvent({
   event: Events.InteractionCreate,
   async execute(client, interaction) {
+    if (interaction.isChatInputCommand()) return runSlashCommand(client, interaction);
+    if (interaction.isAutocomplete()) return runAutocomplete(client, interaction);
     if (!interaction.isButton() && !interaction.isStringSelectMenu() && !interaction.isUserSelectMenu() && !interaction.isModalSubmit()) return;
     const [prefix, ...args] = interaction.customId.split(":");
     const handler = client.buttons.get(prefix ?? "");

@@ -51,6 +51,8 @@ export interface SelfUpdate {
   forma?: Form;
   estado?: string;
   balao?: string;
+  /** No mapa em que está, a caverna escura sem Flash: o raio do círculo aceso (pixels) e até quantos blocos dá para ver. */
+  escuro: { raio: number; alcance: number } | null;
   viagem: string | null;
 }
 

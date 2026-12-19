@@ -119,6 +119,12 @@ export class TrainerRepository {
     await this.db.update(trainers).set({ title }).where(eq(trainers.userId, userId));
   }
 
+  /** Os ids de todos os treinadores (o autocompletar do /perfil). */
+  async ids(): Promise<string[]> {
+    const rows = await this.db.select({ userId: trainers.userId }).from(trainers);
+    return rows.map((row) => row.userId);
+  }
+
   /** Os números do ranking de todos (ou só de um treinador). */
   async rankingStats(userId?: string): Promise<RankingStats[]> {
     // os campos do save saem como texto (#>>), como o json_extract do SQLite dava: número, texto ou a lista em JSON

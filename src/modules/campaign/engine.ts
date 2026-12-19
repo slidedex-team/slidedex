@@ -39,6 +39,7 @@ import { questLogEnterMap } from "./questLog.js";
 import { CARD_COLORS, isLinkRoom, seatFacing, seatLabel, seatOfScript } from "./cableClub.js";
 import { caveLadder, cellAt, cellBehavior, cellCollision, cellElevation, cellEncounter, isOutdoors, isSurfable, liveCell, mapLabel, type EncounterTable, type World, type WorldMap } from "./world.js";
 import type { FieldAbilities, Rod } from "./state.js";
+import { numbered } from "./labels.js";
 
 const FACINGS: Facing[] = ["down", "up", "left", "right"];
 const JUMPS: Record<string, Facing> = { MB_JUMP_SOUTH: "down", MB_JUMP_NORTH: "up", MB_JUMP_WEST: "left", MB_JUMP_EAST: "right" };
@@ -109,12 +110,7 @@ export const mapEntry: MapEntry = {
     state.map = mapId;
     if (map.type !== "MAP_TYPE_INDOOR" && !(state.visited ??= []).includes(mapId)) state.visited.push(mapId);
     roamerOnMapChange(state, connection === true, host.rng ?? cryptoRng);
-    for (const name of Object.keys(state.vars)) if (/^VAR_TEMP_/.test(name)) delete state.vars[name];
-    // ClearTempFieldEventData: Strength e Flash valem só no mapa em que foram usados
-    state.flags = state.flags.filter((flag) => !/^FLAG_TEMP_/.test(flag) && flag !== "FLAG_SYS_USE_STRENGTH" && flag !== "FLAG_SYS_FLASH_ACTIVE");
-    state.session = { objects: {}, hidden: [], shown: [] };
-    // como o LoadObjEventTemplatesFromHeader: setobjectxyperm só vale até sair do mapa
-    delete state.objectPerm[mapId];
+    resetMapData(state, mapId);
     let position = { x, y, facing };
     const cell = cellAt(map, x, y);
     // saindo por uma porta o jogador dá um passo para baixo, como no jogo
@@ -127,17 +123,35 @@ export const mapEntry: MapEntry = {
     state.player = { ...position, elevation: elevation === 0 || elevation === 15 ? 3 : elevation };
     questLogEnterMap(world, state, x, y);
     state.pendingFrameScript = true;
-    const transition = mapScript(world, map, "MAP_SCRIPT_ON_TRANSITION");
-    if (transition) await runSilently(host, transition, mapEntry);
-    const load = mapScript(world, map, "MAP_SCRIPT_ON_LOAD");
-    if (load) await runSilently(host, load, mapEntry);
-    // UnionRoom_OnResume: esconde as 8 vagas de jogador do GBA (os jogadores do bot são desenhados à parte)
-    const resume = map.id === "MAP_UNION_ROOM" ? mapScript(world, map, "MAP_SCRIPT_ON_RESUME") : undefined;
-    if (resume) await runSilently(host, resume, mapEntry);
-    const onWarp = tableScript(host, mapScript(world, map, "MAP_SCRIPT_ON_WARP_INTO_MAP_TABLE"));
-    if (onWarp) await runSilently(host, onWarp, mapEntry);
+    await runMapLoadScripts(host, map);
   },
 };
+
+/**
+ * O que zera ao entrar num mapa: VAR_TEMP_*, ClearTempFieldEventData (FLAG_TEMP_*; Strength e Flash valem só no mapa
+ * em que foram usados), a sessão do mapa (setmetatile, removeobject, setobjectxy) e, como o
+ * LoadObjEventTemplatesFromHeader, o setobjectxyperm do mapa.
+ */
+export function resetMapData(state: CampaignState, mapId: string): void {
+  for (const name of Object.keys(state.vars)) if (/^VAR_TEMP_/.test(name)) delete state.vars[name];
+  state.flags = state.flags.filter((flag) => !/^FLAG_TEMP_/.test(flag) && flag !== "FLAG_SYS_USE_STRENGTH" && flag !== "FLAG_SYS_FLASH_ACTIVE");
+  state.session = { objects: {}, hidden: [], shown: [] };
+  delete state.objectPerm[mapId];
+}
+
+/** Os scripts de entrada do mapa, na ordem do jogo: ON_TRANSITION, ON_LOAD (os setmetatile), ON_RESUME e ON_WARP_INTO_MAP. */
+export async function runMapLoadScripts(host: ScriptHost, map: WorldMap): Promise<void> {
+  const { world } = host;
+  const transition = mapScript(world, map, "MAP_SCRIPT_ON_TRANSITION");
+  if (transition) await runSilently(host, transition, mapEntry);
+  const load = mapScript(world, map, "MAP_SCRIPT_ON_LOAD");
+  if (load) await runSilently(host, load, mapEntry);
+  // UnionRoom_OnResume: esconde as 8 vagas de jogador do GBA (os jogadores do bot são desenhados à parte)
+  const resume = map.id === "MAP_UNION_ROOM" ? mapScript(world, map, "MAP_SCRIPT_ON_RESUME") : undefined;
+  if (resume) await runSilently(host, resume, mapEntry);
+  const onWarp = tableScript(host, mapScript(world, map, "MAP_SCRIPT_ON_WARP_INTO_MAP_TABLE"));
+  if (onWarp) await runSilently(host, onWarp, mapEntry);
+}
 
 /** MarkIcePuzzleCoordVisited + o METATILE_SeafoamIslands_CrackedIce no lugar do gelo fino. */
 function crackIce(state: CampaignState, x: number, y: number): void {
@@ -201,6 +215,8 @@ export interface Destination {
   x?: number;
   /** Onde a coisa está no mapa: só entra no menu se aparecer na tela. */
   targets: { x: number; y: number }[];
+  /** O número dela quando há outras com o mesmo nome na tela (Arvorezinha 1, 2, 3), igual no menu e na etiqueta do mapa. */
+  index?: number;
 }
 
 export interface Route {
@@ -939,9 +955,10 @@ function spotOf(destination: Destination): { x: number; y: number } {
 }
 
 /**
- * Nomes repetidos ganham a posição: da esquerda para a direita ou, quando estão um em cima do outro, de cima para
- * baixo. Só conta o que entra na lista: no menu, o que está na tela; no Mt. Moon B1F cada trecho isolado tem uma
- * escada de subir e uma de descer.
+ * Nomes repetidos ganham um número, na ordem em que estão no mapa: da esquerda para a direita ou, quando estão um em
+ * cima do outro, de cima para baixo (como as Lixeiras do Ginásio de Vermilion). O mesmo número aparece na etiqueta do
+ * mapa. Só conta o que entra na lista: no menu, o que está na tela; no Mt. Moon B1F cada trecho isolado tem uma escada
+ * de subir e uma de descer.
  */
 function labelDuplicates(routes: Route[]): Route[] {
   const byLabel = new Map<string, Destination[]>();
@@ -956,10 +973,10 @@ function labelDuplicates(routes: Route[]): Route[] {
       const [first, second] = [spots.get(a)!, spots.get(b)!];
       return vertical ? first.y - second.y || first.x - second.x : first.x - second.x || first.y - second.y;
     });
-    const names = vertical
-      ? group.length === 2 ? ["de cima", "de baixo"] : group.length === 3 ? ["de cima", "do meio", "de baixo"] : group.map((_, index) => String(index + 1))
-      : group.length === 2 ? ["da esquerda", "da direita"] : group.length === 3 ? ["da esquerda", "do meio", "da direita"] : group.map((_, index) => String(index + 1));
-    group.forEach((destination, index) => (destination.label += " (" + names[index] + ")"));
+    group.forEach((destination, index) => {
+      destination.index = index + 1;
+      destination.label = numbered(destination.label, index + 1);
+    });
   }
   return routes;
 }

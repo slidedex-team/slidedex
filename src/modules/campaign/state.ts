@@ -208,8 +208,8 @@ export interface Journey {
   /** Passos andados desde a saída. */
   steps: number;
   startedAt: number;
-  /** O trajeto escolhido no site (menos mato ou sem treinadores); sem ele, o mais rápido. */
-  via?: "mato" | "treinadores";
+  /** O trajeto escolhido no site (menos mato, sem treinadores ou enfrentando todos); sem ele, o mais rápido. */
+  via?: "mato" | "treinadores" | "desafiar";
   /** Repel que o jogador mandou usar: quando o efeito acaba, outro igual é usado sozinho (se tiver). */
   repel?: string;
   /** Quando a viagem parou e avisou (o lembrete sai uma vez, horas depois, se ninguém apareceu). */
@@ -296,6 +296,8 @@ export interface CampaignState {
     autoRepel?: boolean;
     /** O caminho da viagem desvia da visão dos treinadores ainda não enfrentados (só passa na frente quando não há outro jeito). */
     dodgeTrainers?: boolean;
+    /** Onde chegam os avisos do jogo (paradas da viagem, lembretes, o cabo ligado): no tópico (padrão), por DM ou nenhum. */
+    notify?: "thread" | "dm" | "off";
   };
   /**
    * O visual da Leaf escolhido no site (look/catalog.ts): a foto de frente. Saves antigos podem ter o código do visual

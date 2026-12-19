@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { blit, createImage, encodePng, type RgbaImage } from "../modules/battle-render/image.js";
 import { signOf, speakerOf } from "../modules/campaign/engine.js";
-import { image, roomBox, shortLabel, sprite } from "../modules/campaign/render.js";
+import { image, patchedLayers, roomBox, shortLabel, sprite } from "../modules/campaign/render.js";
 import { formatText, objectGfx, objectPosition, objectVisible, sceneObjects } from "../modules/campaign/script.js";
 import { newGame, type CampaignState, type Facing } from "../modules/campaign/state.js";
 import { caveLadder, mapLabel, type World, type WorldMap } from "../modules/campaign/world.js";
@@ -9,6 +9,7 @@ import type { Catalog } from "./catalog.js";
 import { lazyTiles, TILE_LEVELS, type TileSet } from "./tiles.js";
 import type { IconName } from "./icons.js";
 import { interaction, type Interaction } from "./interact.js";
+import { storyState } from "./story.js";
 
 /** Coisas clicáveis no mapa do site, em pixels da imagem (1 bloco = 16 px). */
 export interface Marker {
@@ -378,11 +379,25 @@ async function drawActors(world: World, canvas: RgbaImage, actors: Actor[], ox: 
 }
 
 /**
- * Quem aparece num mapa no estado dado. O próprio jogador não entra na imagem: o site o desenha por cima, ao vivo (a pé,
- * de Bicycle, surfando ou andando na viagem), e a imagem só muda quando muda a história, não a cada passo.
+ * O mapa no momento da história de alguém (storyState: a cena do mapa em que ele está, os scripts de entrada nos outros)
+ * ou, para todo mundo, como no começo do jogo.
  */
-function actorsOf(world: World, mapId: string, state: CampaignState): Actor[] {
-  return sceneObjects(world, { ...state, map: mapId, session: { objects: {}, hidden: [], shown: [] } });
+async function mapState(world: World, mapId: string, state: CampaignState | undefined): Promise<CampaignState> {
+  return state ? storyState(world, state, mapId) : startState(mapId);
+}
+
+/**
+ * Quem aparece no mapa (o estado já é o do mapa, de mapState). O próprio jogador não entra na imagem: o site o desenha
+ * por cima, ao vivo (a pé, de Bicycle, surfando ou andando na viagem), e a imagem só muda quando muda a história, não a
+ * cada passo.
+ */
+function actorsOf(world: World, there: CampaignState): Actor[] {
+  return sceneObjects(world, there);
+}
+
+/** As duas camadas do mapa com os blocos trocados por setmetatile (portas abertas ou trancadas), como a tela do bot. */
+async function layersOf(map: WorldMap, there: CampaignState): Promise<{ below: RgbaImage; above: RgbaImage }> {
+  return patchedLayers(map, there.session.tiles);
 }
 
 /** O mesmo texto curto que o bot escreve em cima de cada coisa no mapa. */
@@ -436,8 +451,11 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
     }
   }
 
-  /** Pinta só a janela pedida da região (em pixels), com quem está nela: a imagem inteira tem mais de 170 MB crua. */
-  const paintWindow = async (actors: Actor[], left: number, top: number, w: number, h: number): Promise<RgbaImage> => {
+  /**
+   * Pinta só a janela pedida da região (em pixels), com quem está nela: a imagem inteira tem mais de 170 MB crua.
+   * patched: os mapas com blocos trocados por setmetatile no momento da história de quem entrou.
+   */
+  const paintWindow = async (actors: Actor[], patched: Map<string, { below: RgbaImage; above: RgbaImage }>, left: number, top: number, w: number, h: number): Promise<RgbaImage> => {
     const canvas = createImage(w, h);
     for (let i = 3; i < canvas.data.length; i += 4) canvas.data[i] = 255;
     const c0 = Math.floor(left / 16), c1 = Math.min(cols, Math.ceil((left + w) / 16));
@@ -459,34 +477,38 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
       const x = (layer.dx + layer.clip.x - minX) * 16, y = (layer.dy + layer.clip.y - minY) * 16;
       return x < left + w && x + layer.clip.w * 16 > left && y < top + h && y + layer.clip.h * 16 > top;
     });
-    const drawLayer = async (layer: Layer, file: string) =>
-      blit(canvas, await image(file), (layer.dx + layer.clip.x - minX) * 16 - left, (layer.dy + layer.clip.y - minY) * 16 - top, { sx: layer.clip.x * 16, sy: layer.clip.y * 16, width: layer.clip.w * 16, height: layer.clip.h * 16 });
+    const drawLayer = async (layer: Layer, which: "below" | "above") =>
+      blit(canvas, patched.get(layer.id)?.[which] ?? (await image(layer.map[which])), (layer.dx + layer.clip.x - minX) * 16 - left, (layer.dy + layer.clip.y - minY) * 16 - top, { sx: layer.clip.x * 16, sy: layer.clip.y * 16, width: layer.clip.w * 16, height: layer.clip.h * 16 });
     await borders("below");
-    for (const layer of visible) await drawLayer(layer, layer.map.below);
+    for (const layer of visible) await drawLayer(layer, "below");
     const near = actors.filter((actor) => actor.x * 16 + 32 > left && actor.x * 16 - 16 < left + w && actor.y * 16 + 16 > top && actor.y * 16 - 32 < top + h);
     await drawActors(world, canvas, near, -left, -top);
-    for (const layer of visible) await drawLayer(layer, layer.map.above);
+    for (const layer of visible) await drawLayer(layer, "above");
     await borders("above");
     return canvas;
   };
-  const regionActors = (state: CampaignState | undefined): Actor[] =>
-    playable.flatMap((layer) =>
-      actorsOf(world, layer.id, state ?? startState(layer.id)).map((actor) => ({ ...actor, x: actor.x + layer.dx - minX, y: actor.y + layer.dy - minY })),
-    );
-  const regionTilesFor = (state: CampaignState | undefined, keep?: number): TileSet => {
-    const actors = regionActors(state);
-    return lazyTiles(width, height, (left, top, w, h) => paintWindow(actors, left, top, w, h), keep);
+  const regionTilesFor = async (state: CampaignState | undefined, keep?: number): Promise<TileSet> => {
+    const actors: Actor[] = [];
+    const patched = new Map<string, { below: RgbaImage; above: RgbaImage }>();
+    for (const layer of playable) {
+      const there = await mapState(world, layer.id, state);
+      actors.push(...actorsOf(world, there).map((actor) => ({ ...actor, x: actor.x + layer.dx - minX, y: actor.y + layer.dy - minY })));
+      if (there.session.tiles && Object.keys(there.session.tiles).length) patched.set(layer.id, await layersOf(layer.playable!, there));
+    }
+    return lazyTiles(width, height, (left, top, w, h) => paintWindow(actors, patched, left, top, w, h), keep);
   };
 
   const drawRoom = async (mapId: string, state: CampaignState | undefined): Promise<Buffer | undefined> => {
     const interior = interiors.get(mapId);
     if (!interior) return undefined;
     const { map, box } = interior;
+    const there = await mapState(world, map.id, state);
+    const { below, above } = await layersOf(map, there);
     const room = createImage(box.width, box.height);
     for (let i = 3; i < room.data.length; i += 4) room.data[i] = 255;
-    blit(room, await image(map.below), 0, 0, { sx: box.x, sy: box.y, width: box.width, height: box.height });
-    await drawActors(world, room, actorsOf(world, map.id, state ?? startState(map.id)), -box.x, -box.y);
-    blit(room, await image(map.above), 0, 0, { sx: box.x, sy: box.y, width: box.width, height: box.height });
+    blit(room, below, 0, 0, { sx: box.x, sy: box.y, width: box.width, height: box.height });
+    await drawActors(world, room, actorsOf(world, there), -box.x, -box.y);
+    blit(room, above, 0, 0, { sx: box.x, sy: box.y, width: box.width, height: box.height });
     return encodePng(room);
   };
 
@@ -495,7 +517,7 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
     const box = { x: (layer.dx + layer.clip.x - minX) * 16, y: (layer.dy + layer.clip.y - minY) * 16, w: layer.clip.w * 16, h: layer.clip.h * 16 };
     return layer.playable ? areaFor(catalog, layer.playable, box, placed) : { map: layer.id, label: mapLabel(layer.id), ...box, soon: true, encounters: [], places: [] };
   });
-  const regionTiles = regionTilesFor(undefined, 2000);
+  const regionTiles = await regionTilesFor(undefined, 2000);
   // os blocos mais afastados já ficam prontos (são poucos e são os primeiros que o navegador pede)
   // a versão na URL dos blocos (guardados por um ano no navegador) vem do conteúdo desses blocos
   const hash = createHash("sha1").update(width + "x" + height);

@@ -1,4 +1,4 @@
-import { ContainerBuilder, MessageFlags, PermissionFlagsBits, type Client, type Message } from "discord.js";
+import { ContainerBuilder, PermissionFlagsBits, type Client, type GuildMember, type Message, type SendableChannels } from "discord.js";
 import type { Container } from "../../core/container.js";
 import { applyFriendshipChange, MAX_FRIENDSHIP } from "../../domain/battle/friendship.js";
 import { cryptoRng } from "../../domain/pokemon/rng.js";
@@ -80,14 +80,27 @@ async function partyEffects(container: Container, userId: string, day: ChatDay, 
 }
 
 /** O bot pode mandar cartão com imagem neste canal. */
-function canPost(message: Message<true>): boolean {
-  const me = message.guild?.members.me;
-  if (!me || !("permissionsFor" in message.channel)) return false;
-  return Boolean(message.channel.permissionsFor(me)?.has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.AttachFiles]));
+function canPost(channel: unknown, me: GuildMember | null | undefined): channel is SendableChannels {
+  const target = channel as { isSendable?: () => boolean; permissionsFor?: (member: GuildMember) => { has(flags: bigint[]): boolean } | null } | null;
+  if (!me || !target?.isSendable?.() || !target.permissionsFor) return false;
+  return Boolean(target.permissionsFor(me)?.has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.AttachFiles]));
 }
 
-async function announceRush(message: Message<true>, until: number): Promise<void> {
-  if (!message.channel.isSendable()) return;
+/**
+ * Onde sai o que a conversa chama no servidor: o Pokémon selvagem vai para o canal de aparições (se o servidor escolheu
+ * um) e a Hora do Rush, para o canal de avisos (ou o de aparições). Sem canal escolhido, sai na própria conversa, nunca
+ * dentro de um tópico de jogo. undefined: não tem onde (ou o bot não pode postar lá).
+ */
+async function chatTarget(container: Container, message: Message<true>, kind: "wild" | "rush"): Promise<SendableChannels | undefined> {
+  const settings = await container.guildSettings?.get(message.guildId).catch(() => undefined);
+  const id = kind === "rush" ? (settings?.announceChannelId ?? settings?.spawnChannelIds[0]) : settings?.spawnChannelIds[0];
+  const me = message.guild?.members.me;
+  if (!id) return message.channel.isThread?.() || !canPost(message.channel, me) ? undefined : message.channel;
+  const channel = message.guild?.channels.cache.get(id) ?? (await message.guild?.channels.fetch(id).catch(() => null));
+  return canPost(channel, me) ? channel : undefined;
+}
+
+async function announceRush(channel: SendableChannels, until: number): Promise<void> {
   const card = new ContainerBuilder()
     .setAccentColor(COLORS.warning)
     .addTextDisplayComponents(
@@ -96,7 +109,7 @@ async function announceRush(message: Message<true>, until: number): Promise<void
         "O chat está pegando fogo! Até <t:" + Math.floor(until / 1000) + ":t> toda conversa neste servidor vale o **dobro**: adianta mais a viagem, choca os ovos mais rápido, dá mais amizade e mais pontos na semana. E os Pokémon selvagens aparecem com mais frequência.",
       ),
     );
-  await message.channel.send(v2(card));
+  await channel.send(v2(card));
 }
 
 /**
@@ -119,13 +132,17 @@ export async function chatMessage(container: Container, message: Message<true>):
   // os avisos só saem com um jogador na conversa (servidor sem ninguém jogando não recebe cartão) e onde o bot pode postar
   const trainer = await container.trainers.find(userId);
   if (!trainer) return;
-  const postable = canPost(message);
   if (rush) {
     const state = heat.rushState(guildId);
     void container.rooms?.save("chat-rush", guildId, { guildId, ...state }, state.nextRush).catch(() => undefined);
+    void chatTarget(container, message, "rush")
+      .then((channel) => channel && announceRush(channel, heat.rushUntil(guildId, now) ?? now))
+      .catch((error: unknown) => container.logger.warn("Não consegui avisar a Hora do Rush", error));
   }
-  if (rush && postable) void announceRush(message, heat.rushUntil(guildId, now) ?? now).catch((error: unknown) => container.logger.warn("Não consegui avisar a Hora do Rush", error));
-  if (wild && postable && message.channel.isSendable()) void spawnChatWild(container, message.channel, guildId, now).catch((error: unknown) => container.logger.warn("Falha no Pokémon selvagem do chat", error));
+  if (wild)
+    void chatTarget(container, message, "wild")
+      .then((channel) => channel && spawnChatWild(container, channel, guildId, now))
+      .catch((error: unknown) => container.logger.warn("Falha no Pokémon selvagem do chat", error));
 
   if (isJourneyMoving(userId)) await hurryJourney(container, userId, weight * multiplier * CHAT_BOOST_MS);
   const chat = container.chat;
@@ -134,24 +151,26 @@ export async function chatMessage(container: Container, message: Message<true>):
   const effects = await partyEffects(container, userId, next, weight, multiplier);
   await chat.savePlayer(userId, next);
   await chat.addPoints(guildId, weekKey(now), userId, weight * multiplier, message.channelId);
-  if (effects.eggReady) void message.react("🥚").catch(() => undefined);
-  if (effects.beloved) void message.react("💖").catch(() => undefined);
-  const lines: string[] = [];
+  // o que a conversa deu vira reação na própria mensagem (sem cartão no chat): 🥚 ovo pronto, 💖 amizade, 🔥 meta do dia
+  // (a sequência), 📋 missão, 🎉 todas as missões, 🏅 conquista. O detalhe fica no .conversa, .missoes e .conquistas.
+  const reactions: string[] = [];
+  if (effects.eggReady) reactions.push("🥚");
+  if (effects.beloved) reactions.push("💖");
   if (completed) {
-    const reward = streakReward(next.streak);
-    await pay(container, userId, reward);
-    const prefix = container.config.discord.prefix;
-    lines.push(
-      next.streak === 1
-        ? "🔥 Meta de conversa de hoje cumprida! Ganhou " + rewardText(container, reward) + ". Volte amanhã para a sequência crescer (`" + prefix + "conversa`)."
-        : "🔥 **" + next.streak + " dias seguidos** conversando! Ganhou " + rewardText(container, reward) + ". Veja tudo em `" + prefix + "conversa`.",
-    );
+    await pay(container, userId, streakReward(next.streak));
+    reactions.push("🔥");
   }
-  lines.push(...((await container.progress?.({ kind: "chat", userId, weight })) ?? []));
-  if (lines.length) await message.reply({ content: lines.join("\n").slice(0, 2000), allowedMentions: { parse: [], repliedUser: false }, flags: MessageFlags.SuppressNotifications }).catch(() => undefined);
+  for (const line of (await container.progress?.({ kind: "chat", userId, weight })) ?? []) reactions.push(...chatReactions(line));
+  for (const emoji of new Set(reactions)) await message.react(emoji).catch(() => undefined);
 }
 
-/** Paga as semanas que acabaram em cada servidor (o pódio ganha dinheiro e Rare Candy) e avisa no canal do 1º lugar. */
+/** O emoji do começo da linha (📋 missão, 🎉 todas, 🏅 conquista), que vira a reação. */
+export function chatReactions(line: string): string[] {
+  const emoji = /^\p{Extended_Pictographic}\uFE0F?/u.exec(line.trim())?.[0];
+  return emoji ? [emoji] : [];
+}
+
+/** Paga as semanas que acabaram em cada servidor (o pódio ganha dinheiro e Rare Candy) e avisa no canal de avisos (ou no do 1º lugar). */
 export async function payChatWeeks(client: Client, container: Container, now = Date.now()): Promise<number> {
   const chat = container.chat;
   if (!chat) return 0;
@@ -173,7 +192,9 @@ export async function payChatWeeks(client: Client, container: Container, now = D
           "-# Os prêmios já estão na mochila. Uma semana nova começou: `" + container.config.discord.prefix + "conversa` mostra o placar.",
         ),
       );
-    const channel = await client.channels.fetch(winners[0]!.channelId).catch(() => null);
+    // o cartão dos vencedores continua: no canal de avisos, se o servidor escolheu um, senão no canal do 1º lugar
+    const settings = await container.guildSettings?.get(guildId).catch(() => undefined);
+    const channel = await client.channels.fetch(settings?.announceChannelId ?? winners[0]!.channelId).catch(() => null);
     if (channel?.isSendable()) await channel.send({ ...v2(card), allowedMentions: { users: winners.map((winner) => winner.userId), repliedUser: false } }).catch(() => undefined);
   }
   return paid;

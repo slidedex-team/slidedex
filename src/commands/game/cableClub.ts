@@ -5,7 +5,9 @@ import { allSeated, battleOrder, groupOf, isLinkRoom, LINKUP, linkModeOf, MODE_L
 import { mapEntry, settle } from "../../modules/campaign/engine.js";
 import { answerScript, halfPartyOf, startScript, warpForCableClubActivity } from "../../modules/campaign/script.js";
 import { isPresent } from "../../modules/campaign/meet.js";
-import { buildScreen, openSession, saveSession, withCampaignLock, type Session } from "../../modules/campaign/service.js";
+import { openSession, saveSession, withCampaignLock, type Session } from "../../modules/campaign/service.js";
+import { deliverScreen } from "../../modules/playerThreads/notify.js";
+import { bringToThread } from "../../modules/playerThreads/threads.js";
 import type { CampaignState } from "../../modules/campaign/state.js";
 import { ephemeral, errorNotice } from "../../modules/ui/v2.js";
 import { startSeatedBattle } from "../battle/colosseum.js";
@@ -48,17 +50,12 @@ function inviteSteps(mode: LinkMode, wireless: boolean): string {
   return "Vá ao 2º andar de qualquer Centro Pokémon, fale com a atendente da direita e escolha " + service + (wireless ? " (em **Entrar no grupo**)" : "") + ".";
 }
 
-/** A tela do jogo de outro jogador numa mensagem nova no canal, com a menção (como as paradas da viagem). */
-async function postScreen(client: Client, session: Session, channelId: string, line: string): Promise<void> {
-  const channel = await client.channels.fetch(channelId).catch(() => null);
-  if (!channel?.isSendable()) return saveSession(session);
-  const screen = await buildScreen(session);
-  const mention = new TextDisplayBuilder().setContent("<@" + session.userId + "> " + line);
-  const sent = await channel.send({ components: [mention, ...screen.components], files: screen.files, flags: screen.flags, allowedMentions: { users: [session.userId] } }).catch((error: unknown) => {
-    session.container.logger?.warn("Não consegui avisar que o cabo ligou", error);
-    return undefined;
-  });
-  await saveSession(session, sent ? { channelId: sent.channelId, messageId: sent.id } : undefined);
+/**
+ * A tela do jogo de outro jogador numa mensagem nova no tópico de jogo dele (como as paradas da viagem), com o aviso;
+ * marca ou manda DM como ele escolheu nas Opções. Sem tópico, vai no canal de quem chamou.
+ */
+async function postScreen(client: Client, session: Session, where: { guildId: string | null; channelId: string }, line: string): Promise<void> {
+  await deliverScreen(client, session, where, { line });
 }
 
 /** Abre o jogo de outro jogador para mudar o save dele (na vez dele: withCampaignLock). */
@@ -96,7 +93,7 @@ async function completeLink(session: Session, interaction: Interaction, members:
       const pause = waitingOf(them.state);
       if (!pause || linkModeOf(pause) !== mode) return false;
       await linkUp(them, members, mode);
-      await postScreen(interaction.client, them, interaction.channelId!, "🔌 O cabo ligou com **" + myName + "**: pode entrar na sala.");
+      await postScreen(interaction.client, them, { guildId: interaction.guildId, channelId: interaction.channelId! }, "🔌 O cabo ligou com **" + myName + "**: pode entrar na sala.");
       return false;
     });
   }
@@ -196,19 +193,21 @@ async function seatTick(session: Session, interaction: Interaction): Promise<Cab
       await standUp(session);
       return posts;
     }
-    posts.push((i) =>
-      i.followUp({
+    posts.push(async (i) => {
+      await bringToThread(i.channel, order);
+      return i.followUp({
         components: [new TextDisplayBuilder().setContent(players.map((player) => "<@" + player.userId + ">").join(" ") + ": os dois sentaram no Trade Center."), ...opened.payload.components],
         files: opened.payload.files,
         flags: opened.payload.flags,
         allowedMentions: { users: order },
-      }),
-    );
+      });
+    });
   } else {
     // Task_StartWiredCableClubBattle: a multi leva os 3 que cada um escolheu na cadeira
     const picks = Object.fromEntries(order.map((id) => [id, halfPartyOf(states.get(id)!)]));
     const where = { guildId: interaction.guildId ?? "", channelId: interaction.channelId! };
     posts.push(async (i) => {
+      await bringToThread(i.channel, order);
       const error = await startSeatedBattle(i as ComponentInteraction, container, { ...where, players, format: link.mode as "single" | "double" | "multi", picks });
       if (error) await i.followUp(ephemeral(errorNotice("⚠️ " + error)));
     });
@@ -301,11 +300,13 @@ export async function cableSelect(session: Session, interaction: UserSelectMenuI
   const wireless = isWireless(state);
   return {
     posts: [
-      (i) =>
-        i.followUp({
+      async (i) => {
+        await bringToThread(i.channel, waiting);
+        return i.followUp({
           content: "🔌 " + waiting.map((id) => "<@" + id + ">").join(" ") + ", **" + myName + "** está esperando no Cable Club (" + MODE_LABELS[mode] + "). " + inviteSteps(mode, wireless),
           allowedMentions: { users: waiting },
-        }),
+        });
+      },
     ],
   };
 }

@@ -339,6 +339,12 @@ test("site: viagem pelo site, só a própria, com os pedidos indo para o bot pel
   assert.equal((await read("/api/eu/viagem", { method: "POST", cookies, body: { acao: "partir", lugar: viridian.chave, via: "voar" } })).pedido.via, undefined, "trajeto desconhecido vira o mais rápido");
   await read("/api/eu/viagem", { method: "POST", cookies, body: { acao: "cancelar" } });
   assert.equal(plan.rotas[0].rotulo, "Mais rápido");
+  // Route 1 não tem treinadores: Todos os treinadores aparece desativado, com o motivo
+  assert.ok(!plan.rotas.some((rota: { via: string }) => rota.via === "desafiar"));
+  assert.deepEqual(plan.indisponiveis, [{ via: "desafiar", rotulo: "Todos os treinadores", motivo: "Nenhum treinador para enfrentar nos mapas do caminho." }]);
+  const challenge = await read("/api/eu/viagem", { method: "POST", cookies, body: { acao: "partir", lugar: viridian.chave, via: "desafiar" } });
+  assert.equal(challenge.pedido.via, "desafiar", "o trajeto que enfrenta todos vai junto");
+  await read("/api/eu/viagem", { method: "POST", cookies, body: { acao: "cancelar" } });
   assert.equal(typeof (await read("/api/eu/viagem", { cookies })).agora, "number", "o relógio do servidor para a contagem");
   const sent = await read("/api/eu/viagem", { method: "POST", cookies, body: { acao: "partir", lugar: viridian.chave, item: "repel", userId: "223456789012345678" } });
   assert.equal(sent.ok, true);

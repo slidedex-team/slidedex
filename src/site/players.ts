@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { newGame, type CampaignState, type Journey } from "../modules/campaign/state.js";
 import { lookCode, parseLook, type LeafLook } from "../modules/look/catalog.js";
-import type { SiteActivity, SiteMon, SiteProfile, SiteState, SiteTravel } from "../modules/site/SiteSync.js";
+import type { SiteActivity, SiteMon, SiteProfile, SiteScene, SiteState, SiteTravel } from "../modules/site/SiteSync.js";
 
 const ACTIVITIES = new Set<SiteActivity>(["selvagem", "treinador", "jogador", "troca", "loja", "pc", "minijogo", "lendo"]);
 
@@ -39,6 +39,26 @@ function savedLook(female: boolean, value: unknown): { look?: LeafLook } {
 }
 
 const strings = (value: unknown, limit: number) => (Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === "string").slice(0, limit) : []);
+
+const FACINGS = new Set(["down", "up", "left", "right"]);
+
+/** A cena do mapa em que o jogador está, como veio do bot (ids, posições e blocos conferidos). */
+export function parseScene(value: unknown): SiteScene | undefined {
+  const scene = value as Partial<SiteScene> | undefined;
+  if (!scene || typeof scene !== "object") return undefined;
+  const ids = (list: unknown) => strings(list, 300).map((id) => id.slice(0, 60));
+  const objects: SiteScene["objects"] = {};
+  for (const [id, position] of Object.entries(scene.objects ?? {}).slice(0, 300)) {
+    if (!position || !Number.isInteger(position.x) || !Number.isInteger(position.y)) continue;
+    objects[id.slice(0, 60)] = { x: position.x, y: position.y, facing: FACINGS.has(position.facing) ? position.facing : "down" };
+  }
+  const tiles: NonNullable<SiteScene["tiles"]> = {};
+  for (const [key, tile] of Object.entries(scene.tiles ?? {}).slice(0, 500)) {
+    if (/^\d{1,4},\d{1,4}$/.test(key) && typeof tile?.metatile === "string" && /^METATILE_\w{1,80}$/.test(tile.metatile)) tiles[key] = { metatile: tile.metatile, collision: Number(tile.collision) || 0 };
+  }
+  const revealed = (Array.isArray(scene.revealed) ? scene.revealed : []).filter((index): index is number => Number.isInteger(index) && index >= 0).slice(0, 100);
+  return { objects, hidden: ids(scene.hidden), shown: ids(scene.shown), ...(Object.keys(tiles).length ? { tiles } : {}), ...(revealed.length ? { revealed } : {}) };
+}
 
 /** A viagem como veio do bot (só os campos que o site usa). */
 function parseJourney(value: unknown): Journey | undefined {
@@ -192,9 +212,9 @@ export class PlayerStore {
     return changed.length;
   }
 
-  /** Estado completo da campanha (o que não vem do bot fica como no começo do jogo). */
+  /** Estado completo da campanha (o que não vem do bot fica como no começo do jogo; a cena é a do mapa em que ele está). */
   stateOf(record: PlayerRecord): CampaignState {
-    return { ...newGame(), ...record.state, session: { objects: {}, hidden: [], shown: [] } } as CampaignState;
+    return { ...newGame(), ...record.state, session: { objects: {}, hidden: [], shown: [], ...record.state.session } } as CampaignState;
   }
 
   private persist(): void {
@@ -219,6 +239,7 @@ export function parsePlayers(body: unknown): PlayerRecord[] {
     const journey = parseJourney(state?.journey);
     const travel = parseTravel(record.travel);
     const profile = parseProfile(record.profile);
+    const scene = parseScene(state?.session);
     if (typeof record.userId !== "string" || !/^\d{5,25}$/.test(record.userId) || !state || typeof state.map !== "string" || !state.player) return [];
     return [
       {
@@ -238,6 +259,7 @@ export function parsePlayers(body: unknown): PlayerRecord[] {
           ...(journey ? { journey } : {}),
           ...(state.options?.dodgeTrainers === true ? { options: { dodgeTrainers: true } } : {}),
           ...savedLook(Boolean(record.female), state.look),
+          ...(scene ? { session: scene } : {}),
         },
         ...(ACTIVITIES.has(record.activity as SiteActivity) ? { activity: record.activity } : {}),
         ...(travel ? { travel } : {}),

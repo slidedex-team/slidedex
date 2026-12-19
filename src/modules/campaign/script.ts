@@ -608,6 +608,9 @@ export function biking(map: WorldMap, state: CampaignState): boolean {
   return hasFlag(state, "FLAG_GOT_BICYCLE") && !state.surfing && map.allowCycling !== false && map.type !== "MAP_TYPE_INDOOR" && map.type !== "MAP_TYPE_UNDERGROUND" && (isOutdoors(map) || map.type === "MAP_TYPE_NONE");
 }
 
+/** Na caverna escura, só dá para ver (e escolher) o que está até essa distância do jogador, em blocos (andando, sem diagonal). */
+export const DARK_SIGHT = 2;
+
 /** Caverna que precisa de Flash e o Flash ainda não foi usado. */
 export function isDark(map: WorldMap, state: CampaignState): boolean {
   return Boolean(map.requiresFlash) && !hasFlag(state, "FLAG_SYS_FLASH_ACTIVE");

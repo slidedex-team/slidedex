@@ -2,7 +2,7 @@ import { arrive, behaviorName, gfxLabel, isForcedMovementTile, isQuietTrigger, i
 import { flyDestinations } from "./field.js";
 import { syncGameRng } from "./gameRng.js";
 import { placeEmoji, placeOf } from "./overworldEmojis.js";
-import { biking, currentMap, getVar, hasFlag, isDark, sceneObjects, setFlag, step, type FieldParty, type ScriptHost } from "./script.js";
+import { biking, currentMap, getVar, hasFlag, isDark, sceneObjects, scriptTrainer, setFlag, step, trainerFlag, type FieldParty, type ScriptHost } from "./script.js";
 import type { Arrival, CampaignState, Facing, FieldAbilities, FieldMove, Journey } from "./state.js";
 import { cellAt, cellCollision, cellElevation, cellEncounter, isSurfable, liveCell, mapLabel, type World, type WorldMap } from "./world.js";
 
@@ -163,9 +163,18 @@ const SIGHT_COST = 1_000_000;
 /** Trajeto com menos mato: cada passo no mato, no chão de caverna ou na água com Pokémon selvagem pesa como 6 passos. */
 const WILD_COST = 6;
 
-/** O jeito de ir (como as alternativas de um trajeto): sem nada, o mais rápido. */
-export type JourneyVia = "mato" | "treinadores";
-export const JOURNEY_VIAS: readonly JourneyVia[] = ["mato", "treinadores"];
+/**
+ * O jeito de ir (como as alternativas de um trajeto): sem nada, o mais rápido. "treinadores" desvia da visão dos
+ * treinadores ainda não enfrentados; "desafiar" faz o contrário e passa na frente de todos eles.
+ */
+export type JourneyVia = "mato" | "treinadores" | "desafiar";
+export const JOURNEY_VIAS: readonly JourneyVia[] = ["mato", "treinadores", "desafiar"];
+/** O nome de cada trajeto (no site e no resumo da viagem no Discord). */
+export const JOURNEY_VIA_NAMES: Record<JourneyVia, string> = { mato: "Menos mato", treinadores: "Sem treinadores", desafiar: "Todos os treinadores" };
+
+export function isJourneyVia(value: unknown): value is JourneyVia {
+  return typeof value === "string" && (JOURNEY_VIAS as readonly string[]).includes(value);
+}
 
 interface MapContext {
   index: number;
@@ -196,6 +205,12 @@ interface Explored {
   /** O primeiro bloco alcançado em cada mapa (a chegada de quem vai só até o mapa). */
   first: Map<string, number>;
   goal?: number;
+}
+
+/** Até onde a busca vai (só esses mapas) e os blocos que valem como chegada (a visão dos treinadores a enfrentar). */
+interface Hunt {
+  maps: ReadonlySet<string>;
+  tiles: ReadonlyMap<string, ReadonlySet<number>>;
 }
 
 const keyOf = (context: number, x: number, y: number) => context * 65536 + y * 256 + x;
@@ -252,7 +267,7 @@ function clearable(host: { abilities?: FieldAbilities }, gfx: string): boolean {
   return false;
 }
 
-function explore(host: Walker, target?: JourneyTarget, avoid?: ReadonlySet<string>, via?: JourneyVia): Explored {
+function explore(host: Walker, target?: JourneyTarget, avoid?: ReadonlySet<string>, via?: JourneyVia, hunt?: Hunt): Explored {
   const { world, state } = host;
   const contexts: MapContext[] = [];
   const byId = new Map<string, MapContext | null>();
@@ -260,7 +275,7 @@ function explore(host: Walker, target?: JourneyTarget, avoid?: ReadonlySet<strin
   const contextFor = (id: string, force = false): MapContext | null => {
     const known = byId.get(id);
     if (known !== undefined) return known;
-    if (!force && !journeyMap(world, state, host.abilities, id)) {
+    if (!force && (!journeyMap(world, state, host.abilities, id) || (hunt && !hunt.maps.has(id)))) {
       byId.set(id, null);
       return null;
     }
@@ -274,7 +289,7 @@ function explore(host: Walker, target?: JourneyTarget, avoid?: ReadonlySet<strin
       triggers.add(coord.y * 256 + coord.x);
     }
     const watched = new Set<number>();
-    if (state.options?.dodgeTrainers || via === "treinadores") for (const seen of sightLines({ world, state: mapState })) watched.add(seen.y * 256 + seen.x);
+    if (via !== "desafiar" && (state.options?.dodgeTrainers || via === "treinadores")) for (const seen of sightLines({ world, state: mapState })) watched.add(seen.y * 256 + seen.x);
     const land = journeyStepMs(map, mapState, false);
     const water = journeyStepMs(map, mapState, true);
     const wild = (x: number, y: number, onWater: boolean): number => {
@@ -322,6 +337,7 @@ function explore(host: Walker, target?: JourneyTarget, avoid?: ReadonlySet<strin
     const node = nodes.get(key)!;
     if (!first.has(map.id)) first.set(map.id, key);
     if (target && map.id === target.map && (target.x === undefined || (node.x === target.x && node.y === target.y))) return { contexts, nodes, prev, steps, ms, first, goal: key };
+    if (key !== startKey && hunt?.tiles.get(map.id)?.has(node.y * 256 + node.x)) return { contexts, nodes, prev, steps, ms, first, goal: key };
     const walked = steps.get(key)!;
     const time = ms.get(key)!;
     if (key !== startKey && !entered.has(key) && isWarp(map, node.x, node.y)) {
@@ -437,8 +453,88 @@ function planTo(found: Explored, goal: number, facing: Facing): JourneyPlan {
 
 /** O caminho daqui até o lugar (o mais rápido, ou o jeito escolhido em `via`), ou null se não dá para chegar. */
 export function planJourney(host: Walker, target: JourneyTarget & { blocked?: string[]; via?: JourneyVia }): JourneyPlan | null {
-  const found = explore(host, target, target.blocked ? new Set(target.blocked) : undefined, target.via);
+  const avoid = target.blocked ? new Set(target.blocked) : undefined;
+  if (target.via === "desafiar") return challengeJourney(host, target, avoid);
+  const found = explore(host, target, avoid, target.via);
   return found.goal === undefined ? null : planTo(found, found.goal, host.state.player.facing);
+}
+
+/** Junta um pedaço do caminho no fim do outro (o trecho que termina no meio de um mapa continua no mesmo trecho). */
+function appendPlan(plan: JourneyPlan, part: JourneyPlan): void {
+  for (const leg of part.legs) {
+    const last = plan.legs[plan.legs.length - 1];
+    if (last && last.goal.arrival.kind === "none" && last.map === leg.map) {
+      if (leg.path.length < 2 && leg.goal.arrival.kind === "none") continue;
+      plan.legs[plan.legs.length - 1] = { map: leg.map, path: [...last.path, ...leg.path.slice(1)], goal: leg.goal, steps: last.steps + leg.steps };
+    } else plan.legs.push(leg);
+  }
+  for (const id of part.maps) if (plan.maps[plan.maps.length - 1] !== id) plan.maps.push(id);
+  plan.steps += part.steps;
+  plan.ms += part.ms;
+}
+
+/**
+ * Trajeto enfrentando todos os treinadores: o caminho passa pela visão de cada treinador ainda não enfrentado (os
+ * mesmos blocos do sightLines, então valem as duplas, quem só olha para um lado e quem já foi vencido, como no jogo)
+ * dos mapas por onde o mais rápido já passa, sem entrar em prédios nem em outros mapas. Guloso: vai sempre até a
+ * visão mais perto (em tempo de caminhada) e, depois do último, pelo mais rápido até o destino. Quem não dá para
+ * alcançar (atrás da água sem Surf, depois de um degrau sem volta) fica de fora. Sem nenhum, é o mais rápido.
+ */
+function challengeJourney(host: Walker, target: JourneyTarget, avoid?: ReadonlySet<string>): JourneyPlan | null {
+  const { world, state } = host;
+  const fastest = explore(host, target, avoid, "desafiar");
+  if (fastest.goal === undefined) return null;
+  const base = planTo(fastest, fastest.goal, state.player.facing);
+  // destino que é o mapa inteiro: a viagem acaba ao pisar nele, então os treinadores de lá ficam de fora
+  const maps = new Set(base.maps.filter((id) => target.x !== undefined || id !== target.map));
+  const temp = Object.fromEntries(Object.entries(state.vars).filter(([name]) => !/^VAR_TEMP_/.test(name)));
+  const fresh = () => ({ objects: {}, hidden: [], shown: [] });
+  // em cada mapa, os blocos vigiados e as marcas (FLAG_TRAINER_*) de quem vigia cada um
+  const sight = new Map<string, Map<number, string[]>>();
+  for (const id of maps) {
+    const map = world.maps[id]!;
+    if (map.type === "MAP_TYPE_INDOOR") continue;
+    const mapState: CampaignState = id === state.map ? state : { ...state, map: id, vars: temp, session: fresh() };
+    const tiles = new Map<number, string[]>();
+    for (const seen of sightLines({ world, state: mapState })) {
+      const object = map.objects.find((entry) => entry.id === seen.object);
+      const trainer = object && scriptTrainer(world, object.script);
+      if (!trainer) continue;
+      const tile = seen.y * 256 + seen.x;
+      const flags = tiles.get(tile) ?? [];
+      if (!flags.includes(trainerFlag(trainer))) flags.push(trainerFlag(trainer));
+      tiles.set(tile, flags);
+    }
+    if (tiles.size) sight.set(id, tiles);
+  }
+  if (!sight.size) return base;
+  const plan: JourneyPlan = { steps: 0, ms: 0, maps: [], legs: [] };
+  const fought = new Set<string>();
+  let here: Walker = host;
+  let facing = state.player.facing;
+  for (let guard = 0; guard < 200; guard++) {
+    const tiles = new Map<string, Set<number>>();
+    for (const [id, watched] of sight) {
+      for (const [tile, flags] of watched) if (flags.some((flag) => !fought.has(flag))) (tiles.get(id) ?? tiles.set(id, new Set()).get(id)!).add(tile);
+    }
+    if (!tiles.size) break;
+    const found = explore(here, undefined, avoid, "desafiar", { maps, tiles });
+    if (found.goal === undefined) break;
+    const part = planTo(found, found.goal, facing);
+    appendPlan(plan, part);
+    const node = found.nodes.get(found.goal)!;
+    const id = found.contexts[contextOf(found.goal)]!.map.id;
+    // quem vigia esse bloco vem batalhar ali (os dois juntos, se forem dois)
+    for (const flag of sight.get(id)!.get(node.y * 256 + node.x)!) fought.add(flag);
+    facing = part.legs[part.legs.length - 1]!.goal.facing;
+    const { surfing: _surfing, ...rest } = id === state.map ? state : { ...state, map: id, vars: temp, session: fresh() };
+    here = { ...host, state: { ...rest, player: { x: node.x, y: node.y, facing, elevation: node.z }, ...(node.water ? { surfing: true } : {}) } };
+  }
+  if (!plan.legs.length) return base;
+  const last = explore(here, target, avoid, "desafiar");
+  if (last.goal === undefined) return base;
+  appendPlan(plan, planTo(last, last.goal, facing));
+  return plan;
 }
 
 /** Todos os lugares do menu Viajar que dá para alcançar daqui, com os passos e o tempo, do mais perto ao mais longe. */
@@ -488,10 +584,12 @@ export function journeyPreview(host: Walker, plan: JourneyPlan): JourneyPreview 
     const mapState: CampaignState = here ? state : { ...state, map: leg.map, vars: temp, session: { objects: {}, hidden: [], shown: [] } };
     const tiles = new Set(leg.path.slice(1).map((node) => node.y * 256 + node.x));
     for (const seen of sightLines({ world, state: mapState })) {
-      const id = leg.map + ":" + seen.object;
-      if (seenTrainers.has(id) || !tiles.has(seen.y * 256 + seen.x)) continue;
-      seenTrainers.add(id);
+      if (!tiles.has(seen.y * 256 + seen.x)) continue;
       const object = map.objects.find((entry) => entry.id === seen.object);
+      // a dupla (as gêmeas) é uma batalha só: conta uma vez
+      const id = leg.map + ":" + ((object && scriptTrainer(world, object.script)) ?? seen.object);
+      if (seenTrainers.has(id)) continue;
+      seenTrainers.add(id);
       const [label, emoji] = gfxLabel(object?.gfx ?? "");
       preview.trainers.push({ map: leg.map, label, emoji, x: object?.x ?? seen.x, y: object?.y ?? seen.y });
     }

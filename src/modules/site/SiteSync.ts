@@ -13,8 +13,25 @@ export interface SiteTravel {
   channel: boolean;
 }
 
+/**
+ * A cena do mapa em que o jogador está (vale só até ele sair do mapa, como no jogo): quem o removeobject tirou e o
+ * addobject pôs (a Arvorezinha cortada, a pedra quebrada), onde pessoas e pedras do Strength foram parar, os blocos
+ * trocados por setmetatile (portas abertas) e os itens escondidos que o Itemfinder já mostrou.
+ */
+export type SiteScene = Pick<CampaignState["session"], "objects" | "hidden" | "shown" | "tiles" | "revealed">;
+
 /** Os campos do save que o site recebe. */
-export type SiteState = Pick<CampaignState, "map" | "player" | "flags" | "vars" | "objectPerm" | "visited" | "surfing" | "journey" | "options" | "look">;
+export type SiteState = Pick<CampaignState, "map" | "player" | "flags" | "vars" | "objectPerm" | "visited" | "surfing" | "journey" | "options" | "look"> & { session?: SiteScene };
+
+/** Só o que muda o mapa na cena (nada quando o mapa está como o jogo carrega). */
+export function siteScene(session: CampaignState["session"] | undefined): SiteScene | undefined {
+  if (!session) return undefined;
+  const scene: SiteScene = { objects: session.objects ?? {}, hidden: session.hidden ?? [], shown: session.shown ?? [] };
+  if (session.tiles && Object.keys(session.tiles).length) scene.tiles = session.tiles;
+  if (session.revealed?.length) scene.revealed = session.revealed;
+  const empty = !Object.keys(scene.objects).length && !scene.hidden.length && !scene.shown.length && !scene.tiles && !scene.revealed;
+  return empty ? undefined : scene;
+}
 
 /**
  * O que o jogador está fazendo agora, para o balão em cima do boneco no mapa do site: em batalha (contra um selvagem,
@@ -110,13 +127,14 @@ export function sitePlayer(row: CampaignRow, female: boolean, profile: { name: s
   // o visual da Leaf (o Red não tem visual por enquanto); o código de antes, de texto, não vale mais
   const look = female ? parseLook(row.state.look) : undefined;
   const activity = siteActivity(row.state);
+  const scene = siteScene(row.state.session);
   return {
     userId: row.userId,
     name: profile.name,
     female,
     guilds: profile.guilds,
     updatedAt: row.updatedAt.getTime(),
-    state: { map, player, flags, vars, objectPerm, ...(visited ? { visited } : {}), ...(surfing ? { surfing } : {}), ...(journey ? { journey } : {}), ...(options?.dodgeTrainers ? { options: { dodgeTrainers: true } } : {}), ...(look ? { look } : {}) },
+    state: { map, player, flags, vars, objectPerm, ...(visited ? { visited } : {}), ...(surfing ? { surfing } : {}), ...(journey ? { journey } : {}), ...(options?.dodgeTrainers ? { options: { dodgeTrainers: true } } : {}), ...(look ? { look } : {}), ...(scene ? { session: scene } : {}) },
     ...(activity ? { activity } : {}),
     ...(travel ? { travel } : {}),
     ...(stats ? { profile: stats } : {}),

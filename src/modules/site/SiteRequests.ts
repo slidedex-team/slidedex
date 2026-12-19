@@ -7,8 +7,8 @@ export interface SiteRequest {
   acao: "partir" | "cancelar" | "continuar" | "repel" | "fila" | "limparfila" | "visual";
   lugar?: string;
   item?: string;
-  /** O trajeto escolhido (menos mato ou sem treinadores); sem ele, o mais rápido. */
-  via?: "mato" | "treinadores";
+  /** O trajeto escolhido (menos mato, sem treinadores ou enfrentando todos); sem ele, o mais rápido. */
+  via?: "mato" | "treinadores" | "desafiar";
   at: number;
 }
 
@@ -33,6 +33,7 @@ function sleep(ms: number, signal: AbortSignal): Promise<void> {
 }
 
 const ACTIONS = new Set(["partir", "cancelar", "continuar", "repel", "fila", "limparfila", "visual"]);
+const VIAS = new Set(["mato", "treinadores", "desafiar"]);
 
 /** Confere o que veio do site (o bot não confia em nada além do formato). */
 export function parseRequests(body: unknown): SiteRequest[] {
@@ -48,7 +49,7 @@ export function parseRequests(body: unknown): SiteRequest[] {
         acao: request.acao!,
         ...(typeof request.lugar === "string" ? { lugar: request.lugar.slice(0, 60) } : {}),
         ...(typeof request.item === "string" ? { item: request.item.slice(0, 40) } : {}),
-        ...(request.via === "mato" || request.via === "treinadores" ? { via: request.via } : {}),
+        ...(request.via && VIAS.has(request.via) ? { via: request.via } : {}),
         at: Number(request.at) || Date.now(),
       },
     ];

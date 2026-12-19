@@ -1,5 +1,7 @@
 import { ActionRowBuilder, ContainerBuilder, StringSelectMenuBuilder, type MessageActionRowComponentBuilder } from "discord.js";
 import { defineCommand } from "../../core/commands/types.js";
+import { slashCommand } from "../../core/slash/build.js";
+import { defineSlash } from "../../core/slash/types.js";
 import type { Container } from "../../core/container.js";
 import { customId, defineButton } from "../../core/interactions/types.js";
 import { ACHIEVEMENTS, achievement } from "../../modules/missions/rules.js";
@@ -67,6 +69,7 @@ export default defineCommand({
   name: "conquistas",
   description: "Mostra as suas conquistas e deixa escolher uma como título no cartão de treinador.",
   aliases: ["conquista", "titulo", "título", "titulos", "títulos", "achievements"],
+  slash: defineSlash({ data: slashCommand("conquistas", "Suas conquistas e o título do cartão de treinador"), defer: true }),
   async execute({ message, prefix, container }) {
     if (!(await container.trainers.find(message.author.id))) {
       await message.reply(errorNotice(`Você ainda não começou! Use \`${prefix}cadastro\`.`));

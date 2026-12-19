@@ -2,14 +2,53 @@
 
 [← Voltar ao README](../README.md) · [Todos os documentos](README.md)
 
-O prefixo padrão é `.` e pode ser trocado em `DISCORD_BOT_PREFIX`. Os nomes entre parênteses são atalhos. O `.ajuda [comando]` mostra a mesma lista no Discord.
+O jeito principal são os **comandos de barra**: digite `/` no Discord e escolha. A resposta fica **só para você** ("só você pode ver") e não enche o chat; o `/jogar` e o `/batalha` são públicos porque a tela do jogo fica no seu tópico de jogo e o bot continua editando. Os comandos com ponto continuam valendo do mesmo jeito; neles, uma vez por dia, o cartão traz no pé a dica do comando de barra.
+
+O prefixo padrão é `.` e pode ser trocado em `DISCORD_BOT_PREFIX`. Os nomes entre parênteses são atalhos. O `/ajuda` (ou `.ajuda [comando]`) mostra a mesma lista no Discord.
+
+## Comandos de barra
+
+Os campos com autocompletar mostram a sua equipe (posição e nome), os itens da sua mochila, as espécies que você já viu na Pokédex ou os treinadores do servidor.
+
+| Comando | Opções | Resposta |
+|:--|:--|:--|
+| `/jogar` | | Pública, no seu tópico de jogo (o aviso "Seu jogo está em…" fica só para você) |
+| `/equipe ver` | | Só para você |
+| `/equipe info` | `posicao` (opcional, autocompletar) | Só para você |
+| `/equipe lider` | `posicao` (autocompletar) | Só para você |
+| `/equipe posicao` | `de`, `para` (autocompletar) | Só para você |
+| `/equipe item` | `posicao` (autocompletar) | Só para você |
+| `/mochila ver` | `bolso` (Itens, Poké Balls, TMs e HMs, Berries, Itens-chave) | Só para você |
+| `/mochila usar` | `item` (autocompletar com os itens da mochila), `posicao` (opcional) | Só para você |
+| `/perfil` | `jogador` (opcional, autocompletar com os treinadores do servidor) | Só para você |
+| `/pokedex` | `especie` (opcional, autocompletar com as que você viu) | Só para você |
+| `/ranking` | `categoria` (opcional, lista) | Só para você |
+| `/missoes`, `/conquistas`, `/conversa`, `/relogio` | | Só para você |
+| `/cadastro` | | Só para você |
+| `/batalha` | | Pública (a batalha); o aviso "sem batalha" fica só para você |
+| `/site` | | Só para você |
+| `/ajuda` | `comando` (opcional, autocompletar) | Só para você |
+| `/adm canais` | `ver`, `jogo [canal:]`, `aparicoes [canal:] [minutos:]`, `avisos [canal:]`, cada um com `desligar:` (canal vazio: este canal) | Só para você (o dono do bot ou quem tem Gerenciar servidor) |
+| `/adm` | `canais` (ver, jogo, aparicoes, avisos), `ver`, `curar`, `item`, `dinheiro`, `pokemon`, `memoria`, `backup`, `erros` e `comando texto:` (qualquer outro subcomando do `.adm`, com `canal` opcional) | Só para você (aparece para quem tem Gerenciar servidor; o bot confere o dono) |
+| `/evento` | | Só para você (aparece para quem tem Gerenciar servidor; o bot confere o dono) |
+
+Os avisos de texto (erros, "Jogue em #canal", "Calma!") são sempre só para quem usou. O limite de ritmo e o canal de jogo valem igual para a barra e para o ponto.
+
+## Tópico de jogo, canal de jogo e limite de ritmo
+
+- O `.jogar` (ou `/jogar`) abre o tópico público **"Jogo de <nome>"** de cada jogador no canal de jogo (sem o canal escolhido, no canal onde o comando foi usado). Se o tópico foi arquivado, ele volta; se foi apagado ou trancado, nasce outro. A tela, as batalhas, a loja, o PC e os avisos ficam lá.
+- Uma tela só por jogador: abrir de novo apaga a tela anterior (sem permissão para apagar, ela vira "Esta tela foi aberta de novo em outra mensagem", sem botões).
+- Chamado de outro canal, o `.jogar` responde "Seu jogo está em #tópico" e a resposta some em alguns segundos (com o comando, se o bot puder apagar mensagens).
+- Com o canal de jogo escolhido, os comandos de jogo (`.viagem`, `.batalha`, `.equipe`, `.mochila`, `.pokedex`, `.relogio`, `.cadastro`) fora dele e dos tópicos dele recebem "Jogue em #canal" (só para você na barra; no ponto, some em alguns segundos). Os outros (`.perfil`, `.ranking`, `.conversa`...) valem em qualquer canal.
+- Batalha, troca, Cable Club, Union Room e minijogos entre jogadores abrem no tópico de quem chamou, e o outro jogador é adicionado ao tópico (e marcado lá, nunca no canal da conversa).
+- **Limite de ritmo:** até 5 comandos digitados a cada 10 segundos por pessoa. Passou disso, o comando é ignorado com um aviso discreto (a reação ⏳ no ponto, "Calma!" só para você na barra). Os cliques nos botões do jogo não contam.
 
 ## Jogo
 
 | Comando | O que faz |
 |:--|:--|
-| `.jogar` (`play`, `jogo`, `mapa`) | Abre o jogo no mapa onde você está, com o menu para andar, falar, examinar e usar itens e golpes de campo. Veja [Campanha](campanha.md#controles-do-jogar). |
-| `.viagem` (`viajar`, `trajeto`, `rota`) | Mostra a viagem como um trajeto do Google Maps, com Atualizar, Continuar e Cancelar. Sem viagem, leva ao mapa do site e ao menu Viajar. Veja [Viagem](viagem.md#o-comando-viagem). |
+| `.jogar` (`play`, `jogo`, `mapa`) | Abre o jogo no seu tópico "Jogo de <nome>" (criado ou reaproveitado no canal de jogo; abrir de novo apaga a tela anterior) no mapa onde você está, com o menu para andar, falar, examinar e usar itens e golpes de campo. Veja [Campanha](campanha.md#controles-do-jogar). |
+| `.viagem` (`viajar`, `trajeto`, `rota`) | Mostra a viagem como um trajeto do Google Maps, com Atualizar, Continuar e Cancelar. Sem viagem, leva ao mapa do site, onde as viagens começam (o bot não começa mais viagens). Veja [Viagem](viagem.md#o-comando-viagem). |
 
 ## Treinador
 
@@ -58,7 +97,7 @@ Mudar a ordem da equipe vale como no jogo, com você livre no mapa: não dá dur
 
 ## Dono do bot
 
-O `.adm` (`admin`, `dono`) e o `.evento` só aparecem na ajuda para quem tem permissão de dono (veja `BOT_OWNER_IDS` em [Configuração](configuracao.md)).
+O `.adm` (`admin`, `dono`) e o `.evento` só aparecem na ajuda para quem tem permissão de dono (veja `BOT_OWNER_IDS` em [Configuração](configuracao.md)). O `.adm canais` vale também para quem tem **Gerenciar servidor**.
 
 | Subcomando | O que faz |
 |:--|:--|
@@ -66,4 +105,8 @@ O `.adm` (`admin`, `dono`) e o `.evento` só aparecem na ajuda para quem tem per
 | `.adm memoria` | Mostra a RAM em uso. Perto de 80% do limite (`MEMORY_LIMIT_MB`), o bot avisa os donos por mensagem direta, no máximo 1 vez por hora. |
 | `.evento` (`eventos`, `mysterygift`) | Cria, publica e encerra as distribuições do Mystery Gift (Wonder Card com prêmio ou Wonder News). |
 | `.adm backup` | Faz um backup dos saves na hora e manda na DM de quem pediu. |
+| `.adm canais` | Mostra o canal de jogo, o de aparições e o de avisos do servidor. |
+| `.adm canais jogo #canal` | Onde nascem os tópicos de jogo. Ex.: `.adm canais jogo #jogar`. `off` desliga, `aqui` usa o canal atual. |
+| `.adm canais aparicoes #canal [minutos]` | Onde aparecem os Pokémon selvagens do chat, com o intervalo mínimo entre um e outro. Ex.: `.adm canais aparicoes #selvagens 15`. |
+| `.adm canais avisos #canal` | O "Acontecendo" do site em cartão agrupado a cada 5 minutos (captura rara ou shiny, insígnia, campeão), sem marcar ninguém; também a Hora do Rush e os vencedores da semana. Ex.: `.adm canais avisos #acontecendo`. |
 | `.adm erros` | O canal onde foi usado passa a receber os avisos e erros do bot, juntos a cada 15 segundos (repetidos viram ×N). `.adm erros off` desliga. |

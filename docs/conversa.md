@@ -18,19 +18,21 @@ Para premiar conversa e não flood, a mensagem conta se:
 - **Viagem:** cada mensagem encurta a viagem a pé em 15 segundos (30 conversando com alguém), sem nunca pular uma parada. Detalhes em [Viagem](viagem.md#a-conversa-adianta-a-viagem).
 - **Ovos:** cada mensagem conta 64 passos para os ovos da equipe (128 conversando com alguém). A cada 256 passos sai um ciclo de cada ovo, como no `stepCounter` do jogo. O ovo que fica pronto choca no próximo passo dado no jogo, e a mensagem ganha a reação 🥚.
 - **Amizade:** o primeiro da equipe (fora os ovos) ganha +1 de amizade por mensagem (+2 conversando com alguém), até 30 por dia, com o bônus da Soothe Bell e da Luxury Ball. Quando ele passa de 220, a amizade das evoluções do Golbat, Eevee, Pichu, Cleffa, Igglybuff, Togepi e Chansey, a mensagem ganha a reação 💖.
-- **Sequência de dias:** 5 mensagens no dia (horário de Brasília) cumprem a meta e a sequência anda. Cada dia paga de ₽200 a ₽1.000 (cresce até o 9º dia), com Rare Candy a cada 7 dias seguidos e Master Ball a cada 30. Pular um dia zera. O bot responde a mensagem da meta sem notificar.
+- **Sequência de dias:** 5 mensagens no dia (horário de Brasília) cumprem a meta e a sequência anda. Cada dia paga de ₽200 a ₽1.000 (cresce até o 9º dia), com Rare Candy a cada 7 dias seguidos e Master Ball a cada 30. Pular um dia zera. A mensagem da meta ganha a reação 🔥 (o detalhe fica no `.conversa`).
+
+Nada disso vira cartão no chat: missão cumprida vira a reação 📋, todas as missões 🎉 e conquista nova 🏅, e o detalhe fica no `.missoes` e no `.conquistas`.
 
 ## Ranking semanal
 
 - Cada mensagem soma pontos na semana do servidor (segunda a domingo, horário de Brasília).
 - Na virada, o pódio com pelo menos 30 pontos ganha ₽10.000 e 3 Rare Candy, ₽5.000 e 2, ou ₽2.500 e 1.
-- O resultado sai no canal onde o 1º lugar falou por último.
+- O resultado sai num cartão no canal de avisos do servidor (`.adm canais avisos`) ou, sem ele, no canal onde o 1º lugar falou por último.
 - O bot confere de hora em hora e paga as semanas que viraram com ele desligado, uma vez só.
 - O placar também está no `.ranking` (categoria Conversa da semana).
 
 ## Hora do Rush
 
-- Quando o servidor junta 40 mensagens que contam, de 3 pessoas ou mais, em meia hora, o bot avisa no canal.
+- Quando o servidor junta 40 mensagens que contam, de 3 pessoas ou mais, em meia hora, o bot avisa no canal de avisos (ou no de aparições; sem nenhum, no canal da conversa).
 - Por 20 minutos tudo isso vale o dobro, e os Pokémon selvagens do chat aparecem mais.
 - Outra Hora do Rush só 3 horas depois.
 - A Hora do Rush e o selvagem que está esperando ficam guardados no banco e voltam se o bot reiniciar.
@@ -38,9 +40,10 @@ Para premiar conversa e não flood, a mensagem conta se:
 ## Pokémon selvagem no chat
 
 - Aparece num canal com pelo menos 2 pessoas conversando nos últimos 10 minutos, a cada 10 a 18 mensagens que contam (5 a 9 na Hora do Rush).
-- No máximo um a cada 10 minutos por servidor (3 na Hora do Rush).
+- No máximo um a cada 10 minutos por servidor (3 na Hora do Rush), ou o intervalo mínimo do canal de aparições, se for maior.
+- Com o canal de aparições escolhido (`.adm canais aparicoes #canal [minutos]`), aparece sempre lá; sem ele, no canal da conversa, nunca dentro de um tópico de jogo.
 - Sai das tabelas de encontro do FireRed (os comuns aparecem mais) e vai embora em 10 minutos.
-- Quem clicar primeiro em **Batalhar** leva ele para o próprio jogo: a mensagem vira a tela do jogo dessa pessoa com o encontro esperando.
+- Quem clicar primeiro em **Batalhar** leva ele para o próprio jogo: o cartão do chat diz quem levou e a tela com o encontro esperando abre no tópico de jogo dessa pessoa (sem tópico, a própria mensagem vira a tela).
 - A batalha é a da campanha (com captura, EXP e Pokédex), e o nível acompanha a equipe: 1 a 4 abaixo do mais forte, nunca abaixo do nível em que ele aparece no jogo.
 - Quem está viajando tem a viagem parada ali e continua depois.
 - Não dá para pegar no meio de uma batalha, cena ou caminhada, na Safari Zone, na Pokémon Tower nem na Trainer Tower.

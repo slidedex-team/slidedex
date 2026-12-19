@@ -4,6 +4,7 @@ import type { BattleRepository } from "../db/repositories/BattleRepository.js";
 import type { CampaignRepository } from "../db/repositories/CampaignRepository.js";
 import type { TeamBattleRepository } from "../db/repositories/TeamBattleRepository.js";
 import type { GuildSettingsRepository } from "../db/repositories/GuildSettingsRepository.js";
+import type { PlayerThreadRepository } from "../db/repositories/PlayerThreadRepository.js";
 import type { PokedexRepository } from "../db/repositories/PokedexRepository.js";
 import type { PokemonRepository } from "../db/repositories/PokemonRepository.js";
 import type { RoomRepository } from "../db/repositories/RoomRepository.js";
@@ -35,6 +36,8 @@ export interface Container {
   trainers: TrainerRepository;
   pokemon: PokemonRepository;
   guildSettings: GuildSettingsRepository;
+  /** O tópico de jogo de cada jogador em cada servidor. */
+  playerThreads?: PlayerThreadRepository;
   bag: BagRepository;
   battles: BattleRepository;
   teamBattles: TeamBattleRepository;

@@ -31,9 +31,11 @@ import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type 
 import { pageButtons, pagedSelect, selectMenu, type PickOption } from "../ui/picker.js";
 import { grassRoute, mapEntry, menuRoutes, RIVAL_EMOJI, routeTo, search, settle, travelMs, type Route } from "./engine.js";
 import { npcEmoji, placeEmoji, placeOf } from "./overworldEmojis.js";
+import { numbered, unnumbered } from "./labels.js";
+import { NOTIFY_MODES, notifyMode, type NotifyMode } from "../playerThreads/modes.js";
 import { cameraFor, composeOverworld, onScreen, renderOverworld, shortLabel, type MapLabel } from "./render.js";
 import { isHmMove } from "../../domain/evolution/index.js";
-import { formatText, giveEventTickets, hasFlag, type VisitingTrainer, isDark, moveId, profileOf, SAFARI_FLAG, sceneObjects, snapshot, type FieldParty, type ScriptHost } from "./script.js";
+import { DARK_SIGHT, formatText, giveEventTickets, hasFlag, type VisitingTrainer, isDark, moveId, profileOf, SAFARI_FLAG, sceneObjects, snapshot, type FieldParty, type ScriptHost } from "./script.js";
 import { daycareIds, newGame, upgradeState, type CampaignState, type Facing, type Position, type FieldAbilities, type FieldMove, type Journey, type SceneFrame, type ScriptPause } from "./state.js";
 import { cleanNickname } from "../../domain/pokemon/nickname.js";
 import { FIELD_MOVE_BADGES, fieldActions, flyDestinations } from "./field.js";
@@ -42,7 +44,7 @@ import { lookCode } from "../look/catalog.js";
 import { LIMITS as MINIGAME_LIMITS, TITLES as MINIGAME_TITLES } from "../minigames/info.js";
 import { TYPE_LABELS } from "../presentation/labels.js";
 import { isOutdoors, loadWorld, mapLabel } from "./world.js";
-import { canJourney, JOURNEY_QUEUE, journeyOptions, journeyPlaces, journeyPreview, placeByKey, planJourney, reachedJourney, routeNames, seedVisited } from "./journey.js";
+import { canJourney, JOURNEY_QUEUE, JOURNEY_VIA_NAMES, journeyOptions, journeyPlaces, journeyPreview, placeByKey, planJourney, reachedJourney, routeNames, seedVisited } from "./journey.js";
 import { renderShopScreen } from "../shop-render/index.js";
 import { renderSlotScreen, type SlotPhase } from "../slots-render/index.js";
 import { cutsceneFrame, type CutsceneId } from "./cutscenes.js";
@@ -526,7 +528,7 @@ export async function visibleRoutes(session: Session): Promise<Route[]> {
   // caverna escura: só dá para ver (e escolher) o que está a dois blocos do jogador
   const dark = isDark(session.host.world.maps[session.state.map]!, session.state);
   const { x: px, y: py } = session.state.player;
-  const visible = (x: number, y: number) => onScreen(camera, x, y) && (!dark || Math.abs(x - px) + Math.abs(y - py) <= 2);
+  const visible = (x: number, y: number) => onScreen(camera, x, y) && (!dark || Math.abs(x - px) + Math.abs(y - py) <= DARK_SIGHT);
   const routes = menuRoutes(session.host, visible);
   const meet = await meetRoutes(session, visible).catch(() => []);
   return meet.length ? [...meet, ...routes] : routes;
@@ -677,20 +679,24 @@ export function routeLabels(routes: Route[]): MapLabel[] {
   return routes.flatMap(({ destination }) => {
     // pescar vale para toda a água da tela: sem etiqueta em cada bloco; os outros jogadores já têm o nome em cima
     if (!destination.targets.length || destination.key.startsWith("fish:") || destination.key.startsWith(MEET_KEY)) return [];
-    const text = shortLabel(destination.label);
+    const text = shortLabel(destination.label, destination.index);
+    const base = shortLabel(destination.index ? unnumbered(destination.label, destination.index) : destination.label);
     const tall = destination.key.startsWith("o:") && !destination.label.startsWith("Ver: ");
     const targets = destination.key.startsWith("c:") || destination.key.startsWith("w:") ? [destination.targets[Math.floor(destination.targets.length / 2)]!] : destination.targets;
-    return targets.map(({ x, y }) => ({ text, x, y, ...(tall ? { tall } : {}) }));
-  }).reduce<(MapLabel & { from: number; to: number })[]>((merged, label) => {
-    // coisas iguais lado a lado (as 3 Poké Balls da mesa) ganham uma etiqueta só, no meio
-    const twin = merged.find((other) => other.text === label.text && other.y === label.y && !other.tall && !label.tall && label.x >= other.from - 2 && label.x <= other.to + 2);
+    return targets.map(({ x, y }) => ({ text, base, numbers: destination.index ? [destination.index] : [], x, y, ...(tall ? { tall } : {}) }));
+  }).reduce<(MapLabel & { base: string; numbers: number[]; from: number; to: number })[]>((merged, label) => {
+    // coisas iguais lado a lado (as 3 Poké Balls da mesa) ganham uma etiqueta só, no meio, com os números juntos ("1 a 3")
+    const twin = merged.find((other) => other.base === label.base && other.y === label.y && !other.tall && !label.tall && label.x >= other.from - 2 && label.x <= other.to + 2);
     if (twin) {
       twin.from = Math.min(twin.from, label.x);
       twin.to = Math.max(twin.to, label.x);
       twin.x = (twin.from + twin.to) / 2;
+      twin.numbers = [...twin.numbers, ...label.numbers].sort((a, b) => a - b);
+      const [first, last] = [twin.numbers[0], twin.numbers[twin.numbers.length - 1]];
+      twin.text = first === undefined || last === undefined ? twin.base : first === last ? numbered(twin.base, first) : twin.base + " " + first + " a " + last;
     } else merged.push({ ...label, from: label.x, to: label.x });
     return merged;
-  }, []).map(({ from: _from, to: _to, ...label }) => label);
+  }, []).map(({ from: _from, to: _to, base: _base, numbers: _numbers, ...label }) => label);
 }
 
 /** Dia (UTC) para o visitante de Seven Island trocar uma vez por dia. */
@@ -954,8 +960,6 @@ export interface ScreenOptions {
   union?: string;
   /** Outro jogador do mapa com quem o jogador foi falar (meet.ts): a lista de batalhar, trocar e ver o cartão. */
   meet?: string;
-  /** Menu Viajar: a página da lista e o lugar escolhido (a tela antes de partir). */
-  journey?: { page?: number; pick?: string };
   /** A janela OPTION do jogo. */
   settings?: true;
 }
@@ -1154,10 +1158,6 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
     return v2(card, files);
   }
   const routes = idleRoutes ?? (await visibleRoutes(session));
-  if (options.journey) {
-    await journeyControls(session, card, options.journey);
-    return v2(card, files);
-  }
   if (options.settings) {
     optionControls(session, card);
     return v2(card, files);
@@ -1183,6 +1183,8 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   }
   if (state.journey && state.journey.until === undefined) await journeyPanel(session, card);
   mapControls(session, card, routes);
+  // as viagens começam só pelo site: o botão abre o mapa (Viajar até aqui)
+  if (!state.journey && canJourney(session.host)) card.addActionRowComponents(row(siteTravelButton(container)));
   if (state.map === UNION_ROOM) await unionControls(session, card, options.union);
   const notes = await fieldNotes(session);
   if (notes.length) card.addSeparatorComponents(separator()).addTextDisplayComponents(text(...notes.map((note) => "-# " + note)));
@@ -1225,10 +1227,9 @@ function mapControls(session: Session, card: ContainerBuilder, routes: Route[], 
       ),
     );
   }
-  // o menu do jogo: Viajar, os golpes de campo e itens registrados que a equipe tem e as Opções (equipe e mochila
-  // ficam no .equipe e no .mochila)
+  // o menu do jogo: os golpes de campo e itens registrados que a equipe tem e as Opções (equipe e mochila ficam no
+  // .equipe e no .mochila; viajar é pelo site, no botão Viajar pelo site)
   const actions = fieldActions(session.host);
-  if (canJourney(session.host) && journeyPlaces(session.host).some((place) => place.map !== state.map)) actions.unshift({ key: "f:travel", label: "Viajar", description: "Ir a pé até um lugar onde você já esteve (no site: qualquer ponto do mapa)", emoji: "🧭" });
   if (!state.script && mysteryGiftEnabled(state)) actions.push({ key: "f:mgift", label: "Mystery Gift", description: "Wonder Cards e Wonder News", emoji: "🎁" });
   if (!state.script) actions.push({ key: "f:options", label: "Opções", description: "Estilo de batalha: " + (state.options?.battleStyle === "set" ? "FIXO (Set)" : "TROCAR (Shift)") + " · Cena de batalha: " + (state.options?.battleSceneOff ? "DESLIGADA" : "LIGADA") + " · Repel · Evitar treinadores", emoji: "⚙️" });
   if (!state.script) actions.push({ key: "f:help", label: "Ajuda", description: "O que fazer agora, como fazer, termos, tipos e como o bot funciona", emoji: "❓" });
@@ -1237,7 +1238,7 @@ function mapControls(session: Session, card: ContainerBuilder, routes: Route[], 
       row(
         new StringSelectMenuBuilder()
           .setCustomId(customId(PREFIX, userId, "field"))
-          .setPlaceholder("📋 Menu: Viajar, Opções…")
+          .setPlaceholder("📋 Menu: Opções, Ajuda…")
           .setDisabled(disabled)
           .addOptions(
             actions.slice(0, 25).map((action) => {
@@ -1288,7 +1289,13 @@ function repelStatus(session: Session): string {
 }
 
 const JOURNEY_RULES =
-  "-# Durante a viagem dá para ver a equipe, a mochila, a Pokédex e o ranking e usar itens como Potion. Andar, batalhar com outros jogadores e trocar ficam para quando ela acabar. Quando algo acontecer no caminho, você é marcado aqui no canal.";
+  "-# Durante a viagem dá para ver a equipe, a mochila, a Pokédex e o ranking e usar itens como Potion. Andar, batalhar com outros jogadores e trocar ficam para quando ela acabar. Quando algo acontecer no caminho, o aviso chega no seu tópico de jogo (ou na DM, como você escolheu nas Opções).";
+
+/** O botão que leva ao mapa do site, onde as viagens começam (Viajar até aqui). */
+export function siteTravelButton(container: Container, label = "Viajar pelo site"): ButtonBuilder {
+  return new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel(label).setEmoji("🧭").setURL((container.config.site?.url ?? "https://slidedex.site").replace(/\/$/, "") + "/mapa?eu=1");
+}
+
 /** A dica de que conversar adianta a viagem (e quanto já adiantou). */
 function chatLine(journey: { chat?: number }): string {
   const done = journey.chat ? "💬 A conversa já adiantou **" + durationLabel(journey.chat) + "** desta viagem. " : "💬 ";
@@ -1344,6 +1351,7 @@ async function partyHealth(session: Session): Promise<string | undefined> {
 /** O desvio até o Centro Pokémon e a fila de destinos, numa linha cada (null se não houver). */
 function journeyPlanLines(journey: Journey): (string | null)[] {
   return [
+    journey.via ? "🛣️ Trajeto: **" + JOURNEY_VIA_NAMES[journey.via] + "**" + (journey.via === "desafiar" ? ". Passa na frente de cada treinador ainda não enfrentado, e depois de cada vitória a viagem segue sozinha." : "") : null,
     journey.healing ? "🏥 Equipe fraca: antes, uma parada em **" + journey.healing.label + "** para curar todo mundo." : null,
     journey.next?.length ? "➡️ Depois: " + journey.next.map((entry) => "**" + entry.label + "**").join(" → ") : null,
   ];
@@ -1416,25 +1424,24 @@ export function setJourneyRouteSource(source: ((userId: string) => Promise<Buffe
 
 /**
  * O .viagem, como um trajeto no Google Maps: o mapa com o caminho que falta, onde o jogador está, os passos dados e os
- * que faltam, a chegada, o que tem no caminho e a fila. Sem viagem, leva ao mapa do site e ao menu Viajar.
+ * que faltam, a chegada, o que tem no caminho e a fila. Sem viagem, leva ao mapa do site (as viagens começam só por lá).
  */
 export async function journeyStatus(session: Session, notice?: string): Promise<V2Payload> {
   const { state, userId, container, host } = session;
   const journey = state.journey;
   const card = new ContainerBuilder().setAccentColor(COLORS.brand);
   const files: ReturnType<typeof attachment>["file"][] = [];
-  const siteLink = new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel("Abrir no mapa do site").setEmoji("🗺️").setURL((container.config.site?.url ?? "https://slidedex.squareweb.app").replace(/\/$/, "") + "/mapa?eu=1");
+  const siteLink = siteTravelButton(container, "Abrir no mapa do site");
   if (!journey) {
     card.addTextDisplayComponents(
       text(
         "### 🧭 Viagem",
         notice ?? null,
-        "Você não está viajando agora. No **mapa do site**, clique em qualquer ponto e escolha **Viajar até aqui**: vale até para lugares que você ainda não visitou, se o caminho já estiver aberto no seu jogo, e o site mostra antes o traçado e o que tem no caminho.",
-        "-# **Escolher destino** lista aqui mesmo os lugares onde você já esteve.",
+        "Você não está viajando agora. As viagens começam pelo **mapa do site**: clique em qualquer ponto e escolha **Viajar até aqui**. Vale até para lugares que você ainda não visitou, se o caminho já estiver aberto no seu jogo, e o site mostra antes o traçado e o que tem no caminho.",
+        "-# A viagem anda sozinha e os avisos (as paradas e a chegada) chegam no seu tópico de jogo aqui no Discord.",
       ),
     );
-    const pick = canJourney(host) && journeyPlaces(host).some((place) => place.map !== state.map) ? [button(userId, "Escolher destino", ["jmenu", 0], ButtonStyle.Primary, "🧭")] : [];
-    card.addActionRowComponents(row(...pick, siteLink));
+    card.addActionRowComponents(row(siteTravelButton(container)));
     return v2(card, files);
   }
   const moving = journey.until !== undefined;
@@ -1526,51 +1533,6 @@ async function journeyPanel(session: Session, card: ContainerBuilder): Promise<v
   card.addActionRowComponents(row(button(session.userId, "Continuar viagem", ["jcont"], ButtonStyle.Success, "🧭").setDisabled(!plan), ...clear, button(session.userId, "Cancelar viagem", ["jcancel"], ButtonStyle.Danger, "✖️")));
 }
 
-const JOURNEY_PAGE = 25;
-
-/** O menu Viajar (os lugares visitados, do mais perto ao mais longe) e a tela antes de partir. */
-async function journeyControls(session: Session, card: ContainerBuilder, view: { page?: number; pick?: string }): Promise<void> {
-  const { container, userId } = session;
-  if (view.pick) return journeyConfirm(session, card, view.pick);
-  const options = canJourney(session.host) ? journeyOptions(session.host) : [];
-  const shortcuts = canJourney(session.host) ? journeyShortcuts(session) : [];
-  if (!options.length) {
-    card.addTextDisplayComponents(text("🧭 Daqui não dá para chegar a pé em nenhum lugar que você já visitou."));
-    card.addActionRowComponents(row(button(userId, "Voltar", ["stay"])));
-    return;
-  }
-  const pages = Math.ceil(options.length / JOURNEY_PAGE);
-  const page = Math.min(Math.max(0, Math.trunc(view.page ?? 0) || 0), pages - 1);
-  card.addTextDisplayComponents(
-    text(
-      "🧭 **Viajar a pé** até um lugar onde você já esteve (" + options.length + (options.length === 1 ? " lugar)" : " lugares)") + ".",
-      "-# A viagem anda na mesma velocidade de andar pelos botões (correndo, surfando ou de Bicycle quando dá), só que sozinha. A viagem anda sozinha e para quando algo acontecer no caminho. Conversar no chat adianta: 15 s por mensagem, 30 s respondendo ou mencionando alguém.",
-    ),
-  );
-  card.addActionRowComponents(
-    row(
-      new StringSelectMenuBuilder()
-        .setCustomId(customId(PREFIX, userId, "jpick"))
-        .setPlaceholder("Para onde viajar?")
-        .addOptions(
-          options.slice(page * JOURNEY_PAGE, (page + 1) * JOURNEY_PAGE).map(({ place, steps, ms }) => {
-            const emoji = componentEmoji(resolveEmoji(container, place.emoji, "🧭"));
-            return { label: place.label.slice(0, 100), value: place.key, description: "~" + durationLabel(ms) + " · " + steps.toLocaleString("pt-BR") + (steps === 1 ? " passo" : " passos"), ...(emoji ? { emoji } : {}) };
-          }),
-        ),
-    ),
-  );
-  if (shortcuts.length) card.addActionRowComponents(row(...shortcuts));
-  card.addActionRowComponents(
-    row(
-      button(userId, "Anterior", ["jmenu", page - 1], ButtonStyle.Secondary, "◀️").setDisabled(page === 0),
-      button(userId, "Página " + (page + 1) + "/" + pages, ["jmenu", page, "p"]).setDisabled(true),
-      button(userId, "Próxima", ["jmenu", page + 1], ButtonStyle.Secondary, "▶️").setDisabled(page >= pages - 1),
-      button(userId, "Voltar", ["stay"]),
-    ),
-  );
-}
-
 /** A janela OPTION do jogo (o estilo de batalha) e as opções do bot: Repel automático e evitar treinadores na viagem. */
 function optionControls(session: Session, card: ContainerBuilder): void {
   const { userId, state, container } = session;
@@ -1578,6 +1540,7 @@ function optionControls(session: Session, card: ContainerBuilder): void {
   const sceneOff = Boolean(state.options?.battleSceneOff);
   const auto = Boolean(state.options?.autoRepel);
   const dodge = Boolean(state.options?.dodgeTrainers);
+  const notify = notifyMode(state);
   card.addTextDisplayComponents(
     text(
       "⚙️ **OPÇÕES**",
@@ -1589,7 +1552,9 @@ function optionControls(session: Session, card: ContainerBuilder): void {
       "**🧴 Repel automático:** " + (auto ? "LIGADO" : "DESLIGADO"),
       "-# Quando o efeito do Repel acaba, andando ou viajando, usa outro igual ao último" + (state.lastRepel ? " (" + itemMention(container, state.lastRepel.item) + ")" : "") + " sozinho, enquanto tiver na mochila.",
       "**🙈 Evitar treinadores na viagem:** " + (dodge ? "LIGADO" : "DESLIGADO"),
-      "-# O caminho do Viajar desvia da visão dos treinadores que você ainda não enfrentou, mesmo ficando mais longo. Só passa na frente de um quando não há outro jeito de chegar.",
+      "-# O caminho das viagens (que começam pelo site) desvia da visão dos treinadores que você ainda não enfrentou, mesmo ficando mais longo. Só passa na frente de um quando não há outro jeito de chegar.",
+      "**🔔 Avisos do jogo:** " + NOTIFY_MODES[notify].label,
+      "-# Onde chegam as paradas e a chegada da viagem, o lembrete da viagem parada e o cabo do Cable Club ligado: no seu tópico de jogo, por mensagem direta ou em lugar nenhum (a tela nova chega no tópico de qualquer jeito).",
     ),
   );
   card.addActionRowComponents(
@@ -1603,62 +1568,13 @@ function optionControls(session: Session, card: ContainerBuilder): void {
       button(userId, "Evitar treinadores: " + (dodge ? "ligado" : "desligado"), ["opt", "dodge"], dodge ? ButtonStyle.Success : ButtonStyle.Secondary, "🙈"),
       button(userId, "Voltar", ["stay"]),
     ),
-  );
-}
-
-/** Os atalhos do menu Viajar: o último Centro Pokémon (onde o jogador volta se apagar) e voltar para onde a última viagem saiu. */
-function journeyShortcuts(session: Session): ButtonBuilder[] {
-  const { host, state, userId } = session;
-  const buttons: ButtonBuilder[] = [];
-  const center = "h:" + state.respawn.replace(/^HEAL_LOCATION_/, "");
-  const home = placeByKey(host, center);
-  if (home && !reachedJourney(state, home)) buttons.push(button(userId, ("Último Centro: " + home.label).slice(0, 80), ["jquick", center], ButtonStyle.Primary, "🏥"));
-  const back = state.lastTrip && state.lastTrip.key !== center ? placeByKey(host, state.lastTrip.key) : undefined;
-  if (back && !reachedJourney(state, back)) buttons.push(button(userId, ("Voltar para " + state.lastTrip!.label).slice(0, 80), ["jquick", back.key], ButtonStyle.Secondary, "↩️"));
-  return buttons;
-}
-
-async function journeyConfirm(session: Session, card: ContainerBuilder, key: string): Promise<void> {
-  const { userId, state, host } = session;
-  const place = placeByKey(host, key);
-  if (place && reachedJourney(state, place)) {
-    card.addTextDisplayComponents(text("📍 Você já está em **" + place.label + "**. Escolha outro destino."));
-    card.addActionRowComponents(row(button(userId, "Voltar", ["jmenu", 0])));
-    return;
-  }
-  const plan = place && canJourney(host) ? planJourney(host, place) : null;
-  if (!place || !plan) {
-    card.addTextDisplayComponents(text("🧭 Não dá para chegar lá daqui agora."));
-    card.addActionRowComponents(row(button(userId, "Voltar", ["jmenu", 0])));
-    return;
-  }
-  const mode = hasFlag(state, "FLAG_GOT_BICYCLE") ? "de Bicycle onde dá" : hasFlag(state, "FLAG_SYS_B_DASH") ? "correndo" : "a pé";
-  const healId = key.startsWith("h:") ? "HEAL_LOCATION_" + key.slice(2) : undefined;
-  const flyer = host.abilities?.moves.fly;
-  const fly = flyer && healId && isOutdoors(host.world.maps[state.map]!) && !state.surfing && flyDestinations(host).some((entry) => entry.id === healId);
-  card.addTextDisplayComponents(
-    text(
-      "🧭 **Viagem até " + place.label + "**",
-      "🗺️ " + (routeNames(plan.maps, host.world).slice(1).join(" → ") || place.label),
-      "⏱️ ~" + durationLabel(plan.ms) + " (" + plan.steps.toLocaleString("pt-BR") + " passos, " + mode + "), sem contar as paradas",
-      repelStatus(session),
-      await partyHealth(session),
-      fly ? "🕊️ Com **Fly** (" + flyer + ") você chega lá na hora." : null,
-      state.options?.dodgeTrainers ? "🙈 Evitando treinadores: o caminho desvia da visão dos que você ainda não enfrentou (só passa na frente quando não há outro jeito)." : null,
-      "-# A viagem para no que pararia você no jogo: Pokémon selvagem, treinador que te vê, cenas da história, veneno e o Repel acabando. Não pega itens do chão.",
-      JOURNEY_RULES,
-    ),
-  );
-  card.addActionRowComponents(
     row(
-      button(userId, "Partir", ["jgo", key], ButtonStyle.Success, "🧭"),
-      ...(fly ? [button(userId, "Voar", ["jfly", key.slice(2)], ButtonStyle.Primary, "🕊️")] : []),
-      button(userId, state.options?.dodgeTrainers ? "Evitar treinadores: ligado" : "Evitar treinadores", ["jdodge", key], state.options?.dodgeTrainers ? ButtonStyle.Primary : ButtonStyle.Secondary, "🙈"),
-      button(userId, "Voltar", ["jmenu", 0]),
+      new StringSelectMenuBuilder()
+        .setCustomId(customId(PREFIX, userId, "opt", "notify"))
+        .setPlaceholder("🔔 Avisos do jogo: " + NOTIFY_MODES[notify].label)
+        .addOptions((Object.keys(NOTIFY_MODES) as NotifyMode[]).map((mode) => ({ label: NOTIFY_MODES[mode].label, value: mode, description: NOTIFY_MODES[mode].description, emoji: NOTIFY_MODES[mode].emoji, default: mode === notify }))),
     ),
   );
-  const repels = await repelOptions(session);
-  if (repels.length) card.addActionRowComponents(row(repelSelect(session, repels, ["jrepel", key], "Partir usando um Repel (e outro quando acabar)…")));
 }
 
 export const UNION_ROOM = "MAP_UNION_ROOM";

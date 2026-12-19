@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { canJourney, JOURNEY_QUEUE, JOURNEY_VIAS, type JourneyVia, journeyBlocker, journeyOptions, journeyPlaces, journeyPreview, journeyTrail, placeByKey, planJourney, pointKey, reachedJourney, routeNames, type JourneyPlan } from "../modules/campaign/journey.js";
+import { canJourney, isJourneyVia, JOURNEY_QUEUE, JOURNEY_VIA_NAMES, JOURNEY_VIAS, type JourneyVia, journeyBlocker, journeyOptions, journeyPlaces, journeyPreview, journeyTrail, placeByKey, planJourney, pointKey, reachedJourney, routeNames, type JourneyPlan } from "../modules/campaign/journey.js";
 import type { Walker } from "../modules/campaign/engine.js";
 import { biking } from "../modules/campaign/script.js";
 import { decodeLook } from "../modules/look/catalog.js";
@@ -55,7 +55,7 @@ export function hostOf(world: World, players: PlayerStore, record: PlayerRecord)
  * caminho para animar o boneco, o plano do lugar escolhido, os Repels e o pedido que ainda espera o bot.
  */
 /** O nome de cada trajeto alternativo (como no Google Maps). */
-const VIA_NAMES: Record<"" | JourneyVia, string> = { "": "Mais rápido", mato: "Menos mato", treinadores: "Sem treinadores" };
+const VIA_NAMES: Record<"" | JourneyVia, string> = { "": "Mais rápido", ...JOURNEY_VIA_NAMES };
 
 export function travelInfo(world: World, maps: MapSet, players: PlayerStore, requests: TravelRequests, record: PlayerRecord, options: { lugar?: string; ponto?: string; leve?: boolean; via?: string } = {}) {
   const host = hostOf(world, players, record);
@@ -88,13 +88,15 @@ export function travelInfo(world: World, maps: MapSet, players: PlayerStore, req
         const where = maps.place(map);
         return where ? { v: where.view, x: where.ox + x * 16 + 8, y: where.oy + y * 16 + 8 } : null;
       };
-      // o mais rápido e as alternativas (menos mato, sem treinadores); as que dão no mesmo caminho saem
+      // o mais rápido e as alternativas (menos mato, sem treinadores, todos os treinadores); as que dão no mesmo caminho saem
       const seen = new Set<string>();
+      // a alternativa que não serve aqui aparece desativada, com o motivo (todos os treinadores sem nenhum a enfrentar)
+      const indisponiveis: { via: JourneyVia; rotulo: string; motivo: string }[] = [];
       const rotas = (["", ...JOURNEY_VIAS] as ("" | JourneyVia)[]).flatMap((via) => {
         const plan = planJourney(host, via ? { ...place, via } : place);
         if (!plan) return [];
         const shape = plan.legs.map((leg) => leg.map + ":" + leg.path.map((node) => node.x + "," + node.y).join(";")).join("|");
-        if (seen.has(shape)) return [];
+        if (seen.has(shape) && via !== "desafiar") return [];
         seen.add(shape);
         const preview = journeyPreview(host, plan);
         return [
@@ -116,17 +118,20 @@ export function travelInfo(world: World, maps: MapSet, players: PlayerStore, req
           },
         ];
       });
-      // a alternativa só aparece se ela for melhor no que promete (menos mato, menos treinadores) que o mais rápido
+      // a alternativa só aparece se ela for melhor no que promete (menos mato, menos treinadores, mais treinadores) que o mais rápido
       const fastest = rotas.find((rota) => rota.via === "");
       if (fastest) {
         for (let index = rotas.length - 1; index > 0; index--) {
           const rota = rotas[index]!;
-          const better = rota.via === "mato" ? rota.previa.mato < fastest.previa.mato : rota.previa.treinadores.length < fastest.previa.treinadores.length;
-          if (!better) rotas.splice(index, 1);
+          const trainers = rota.previa.treinadores.length;
+          const better = rota.via === "mato" ? rota.previa.mato < fastest.previa.mato : rota.via === "desafiar" ? trainers > fastest.previa.treinadores.length : trainers < fastest.previa.treinadores.length;
+          if (better) continue;
+          rotas.splice(index, 1);
+          if (rota.via === "desafiar") indisponiveis.unshift({ via: rota.via, rotulo: rota.rotulo, motivo: trainers ? "O mais rápido já passa por todos os treinadores que dá para enfrentar." : "Nenhum treinador para enfrentar nos mapas do caminho." });
         }
       }
       const chosen = rotas.find((rota) => rota.via === options.via) ?? rotas[0];
-      if (chosen) plano = { ...chosen, chave: place.key, nome: place.label, mapa: place.map, rotas };
+      if (chosen) plano = { ...chosen, chave: place.key, nome: place.label, mapa: place.map, rotas, ...(indisponiveis.length ? { indisponiveis } : {}) };
       else planoErro = "Não dá para chegar a pé nesse ponto daqui. " + journeyBlocker(host, place);
     }
   }
@@ -223,7 +228,7 @@ export class TravelRequests {
   add(userId: string, body: unknown): { pedido: SiteRequest } | { erro: string } {
     const input = (body ?? {}) as { acao?: unknown; lugar?: unknown; item?: unknown; via?: unknown };
     const acao = String(input.acao) as SiteRequest["acao"];
-    const via = acao === "partir" && (input.via === "mato" || input.via === "treinadores") ? (input.via as JourneyVia) : undefined;
+    const via = acao === "partir" && isJourneyVia(input.via) ? input.via : undefined;
     if (!ACTIONS.has(acao)) return { erro: "Pedido desconhecido." };
     const lugar = typeof input.lugar === "string" ? input.lugar.slice(0, 60) : undefined;
     const item = acao === "visual" ? (decodeLook(input.item) ? String(input.item) : undefined) : typeof input.item === "string" && /^(super-|max-)?repel$/.test(input.item) ? input.item : undefined;

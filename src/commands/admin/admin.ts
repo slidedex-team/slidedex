@@ -5,6 +5,8 @@ import { MAX_LEVEL } from "../../domain/pokemon/types.js";
 import { memoryReport, memorySnapshot } from "../../modules/ops/memory.js";
 import { setErrorChannel } from "../../modules/ops/errorChannel.js";
 import { COLORS, errorNotice, notice } from "../../modules/ui/v2.js";
+import { channelSettings } from "../../modules/playerThreads/channels.js";
+import { PermissionFlagsBits } from "discord.js";
 
 const money = (value: number) => "₽" + value.toLocaleString("pt-BR");
 
@@ -22,6 +24,7 @@ function usage(prefix: string): string {
     p + "memoria` mostra quanto de RAM o bot está usando",
     p + "backup` faz um backup dos saves agora e manda na sua DM",
     p + "erros` faz este canal receber os avisos e erros do bot; " + p + "erros off` desliga",
+    p + "canais` mostra e escolhe o canal de jogo, de aparições e de avisos do servidor (também para quem gerencia o servidor)",
   ].join("\n");
 }
 
@@ -44,8 +47,20 @@ export default defineCommand({
   name: "adm",
   description: "Comandos do dono do bot (itens, dinheiro e Pokémon dos jogadores).",
   aliases: ["admin", "dono"],
-  usage: "<ver|item|dinheiro|pokemon|curar|memoria|backup|erros> ...",
+  usage: "<ver|item|dinheiro|pokemon|curar|memoria|backup|erros|canais> ...",
   async execute({ message, args, prefix, container }) {
+    // os canais do servidor: o dono do bot ou quem gerencia o servidor
+    if (["canais", "canal", "canals"].includes(args[0]?.trim().toLowerCase() ?? "")) {
+      const allowed = container.permissions.isOwner(message.author.id) || Boolean(message.member?.permissions?.has?.(PermissionFlagsBits.ManageGuild));
+      if (!allowed || !message.guild) {
+        await message.reply(errorNotice(message.guild ? "Só o dono do bot ou quem tem **Gerenciar servidor** escolhe os canais." : "Use dentro de um servidor."));
+        return;
+      }
+      const result = await channelSettings(container, message.guild, message.channelId, args.slice(1).map((arg) => arg.trim()).filter(Boolean));
+      if (result.ok) container.logger.info("[adm] " + message.author.id + " canais em " + message.guild.id + ": " + args.slice(1).join(" "));
+      await message.reply(result.ok ? notice(result.text, COLORS.success) : errorNotice(result.text));
+      return;
+    }
     if (!container.permissions.isOwner(message.author.id)) {
       await message.reply(errorNotice("Só o dono do bot pode usar esse comando."));
       return;

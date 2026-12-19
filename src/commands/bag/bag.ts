@@ -1,5 +1,9 @@
 import { MessageFlags } from "discord.js";
 import { defineCommand } from "../../core/commands/types.js";
+import { partySlotOption, slashCommand } from "../../core/slash/build.js";
+import { argsOf } from "../../core/slash/options.js";
+import { defineSlash } from "../../core/slash/types.js";
+import { bagChoices, partyChoices } from "../slashChoices.js";
 import { defineButton } from "../../core/interactions/types.js";
 import { giveHeldItem, heldChangeNotice } from "../../modules/items/heldItems.js";
 import { bagCard, isPocket } from "../../modules/trainers/presentBag.js";
@@ -139,6 +143,30 @@ export default defineCommand({
   description: "Abre a sua mochila, separada em bolsos como no jogo. Com usar <item>, usa um item direto; com a posição na equipe (1 a 6), já usa nesse Pokémon. Ex.: .mochila usar potion 1.",
   aliases: ["bolsa", "bag", "itens", "inventario", "inventário"],
   usage: "[itens|bolas|tm|berries|chave] | usar <item> [posição na equipe]",
+  slash: defineSlash({
+    data: slashCommand("mochila", "Sua mochila: ver os bolsos ou usar um item")
+      .addSubcommand((sub) =>
+        sub
+          .setName("ver")
+          .setDescription("Abre a sua mochila")
+          .addStringOption((option) =>
+            option
+              .setName("bolso")
+              .setDescription("O bolso que abre primeiro")
+              .addChoices({ name: "Itens", value: "itens" }, { name: "Poké Balls", value: "bolas" }, { name: "TMs e HMs", value: "tm" }, { name: "Berries", value: "berries" }, { name: "Itens-chave", value: "chave" }),
+          ),
+      )
+      .addSubcommand((sub) =>
+        sub
+          .setName("usar")
+          .setDescription("Usa um item da mochila")
+          .addStringOption((option) => option.setName("item").setDescription("O item (escolha da lista)").setRequired(true).setAutocomplete(true).setMaxLength(60))
+          .addIntegerOption((option) => partySlotOption(option, false, "posicao", "Em qual Pokémon da equipe (1 a 6)")),
+      ),
+    args: (options) => (options.subcommand === "usar" ? ["usar", ...argsOf(options, "item", "posicao")] : argsOf(options, "bolso")),
+    defer: true,
+    autocomplete: (focus, { userId, container }) => (focus.name === "item" ? bagChoices(container, userId, focus.value) : partyChoices(container, userId, focus.value)),
+  }),
   async execute(context) {
     const { message, args, prefix, container } = context;
     if (USE_WORDS.has(args[0]?.toLowerCase() ?? "")) {

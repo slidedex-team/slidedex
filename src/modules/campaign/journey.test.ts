@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { advanceJourney, journeyBlocker, journeyOptions, journeyPlaces, journeyPreview, journeyStepMs, planJourney, predictJourney, routeNames } from "./journey.js";
 import { arrive, mapEntry, sightLines } from "./engine.js";
-import type { FieldParty, ScriptHost } from "./script.js";
+import { scriptTrainer, setFlag, trainerFlag, type FieldParty, type ScriptHost } from "./script.js";
 import { newGame, type FieldAbilities, type Journey } from "./state.js";
 import { loadWorld } from "./world.js";
 
@@ -264,6 +264,60 @@ test("Evitar treinadores: o caminho desvia da visão dos treinadores ainda não 
   atViridian(forest);
   forest.state.options = { dodgeTrainers: true };
   assert.deepEqual(seen(forest, planJourney(forest, { map: "MAP_PEWTER_CITY" })!), ["MAP_VIRIDIAN_FOREST:obj5"]);
+});
+
+test("Todos os treinadores: o caminho passa pela visão de cada treinador ainda não enfrentado da Route 3, sem os já vencidos, e termina no destino", async () => {
+  const pewter = world.healLocations.find((entry) => entry.id === "HEAL_LOCATION_PEWTER_CITY")!;
+  const host = fakeHost();
+  host.state.map = "MAP_PEWTER_CITY";
+  host.state.player = { x: pewter.x, y: pewter.y, facing: "down", elevation: 3 };
+  // o guia do Ginásio de Pewter já falou com o jogador; Repel forte para nenhum selvagem parar a viagem
+  host.state.vars.VAR_MAP_SCENE_PEWTER_CITY = 1;
+  host.state.vars.VAR_REPEL_STEP_COUNT = 5000;
+  const route3 = () => {
+    const state = { ...host.state, map: "MAP_ROUTE3", session: { objects: {}, hidden: [], shown: [] } };
+    const objects = new Set([...sightLines({ world, state })].map((seen) => seen.object));
+    return world.maps.MAP_ROUTE3!.objects.filter((object) => objects.has(object.id)).map((object) => scriptTrainer(world, object.script)!).sort();
+  };
+  const all = route3();
+  assert.equal(all.length, 8, "os 8 treinadores da Route 3 que ainda não lutaram");
+  const fast = planJourney(host, { map: "MAP_ROUTE4" })!;
+  const plan = planJourney(host, { map: "MAP_ROUTE4", via: "desafiar" })!;
+  assert.ok(journeyPreview(host, fast).trainers.length < 8, "o mais rápido não passa por todos");
+  assert.equal(journeyPreview(host, plan).trainers.length, 8, "passa na frente de todos");
+  assert.ok(plan.steps > fast.steps, "um pouco mais longo que o mais rápido");
+  assert.equal(plan.legs.at(-1)!.map, "MAP_ROUTE4", "termina no destino");
+  assert.equal(plan.steps, plan.legs.reduce((total, leg) => total + leg.steps, 0) + plan.legs.filter((leg) => leg.goal.arrival.kind === "connection").length);
+  // quem já foi vencido sai da lista
+  const beaten = host.state.flags.slice();
+  setFlag(host.state, trainerFlag(all[0]!));
+  setFlag(host.state, trainerFlag(all[1]!));
+  assert.equal(journeyPreview(host, planJourney(host, { map: "MAP_ROUTE4", via: "desafiar" })!).trainers.length, 6);
+  host.state.flags = beaten;
+  // andando: cada treinador para a viagem; vencido (a marca do jogo), o caminho é refeito e segue para o próximo
+  const journey = { key: "m:ROUTE4", label: "Route 4", map: "MAP_ROUTE4", channelId: "c", guildId: null, clock: 0, steps: 0, startedAt: 0, via: "desafiar" } as Journey;
+  const fought: string[] = [];
+  let stop = await advanceJourney(host, journey, Infinity, party());
+  while (stop?.kind === "event" && stop.arrival.kind === "trainer" && fought.length < 20) {
+    const object = world.maps[host.state.map]!.objects.find((entry) => entry.id === (stop as { arrival: { object: string } }).arrival.object)!;
+    const trainer = scriptTrainer(world, object.script)!;
+    fought.push(trainer);
+    setFlag(host.state, trainerFlag(trainer));
+    stop = await advanceJourney(host, journey, Infinity, party());
+  }
+  assert.deepEqual(stop, { kind: "arrived" });
+  assert.equal(host.state.map, "MAP_ROUTE4");
+  assert.deepEqual(fought.sort(), all, "lutou com cada um, uma vez");
+});
+
+test("Todos os treinadores: sem ninguém para enfrentar no caminho, é o mesmo caminho do mais rápido", () => {
+  const host = fakeHost();
+  host.state.map = "MAP_PALLET_TOWN";
+  host.state.player = { x: 6, y: 8, facing: "down", elevation: 3 };
+  const fast = planJourney(host, { map: "MAP_VIRIDIAN_CITY" })!;
+  const plan = planJourney(host, { map: "MAP_VIRIDIAN_CITY", via: "desafiar" })!;
+  assert.equal(plan.steps, fast.steps);
+  assert.equal(journeyPreview(host, plan).trainers.length, 0);
 });
 
 test("Viagem: entrar num mapa conta como visitado (rotas e cidades, não os prédios)", async () => {

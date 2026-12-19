@@ -18,6 +18,23 @@ npm run dev
 - O bot lê `.env.local` e depois `.env`.
 - Os dados de jogo (`data/generated`) já vêm no repositório.
 
+### Convite, permissões e comandos de barra
+
+- Convide o bot com os escopos `bot` e `applications.commands`: `https://discord.com/oauth2/authorize?client_id=<DISCORD_CLIENT_ID>&scope=bot+applications.commands&permissions=326417902656`.
+- As permissões do convite: Ver canais, Enviar mensagens, Enviar mensagens em tópicos, Criar tópicos públicos, Gerenciar tópicos, Inserir links, Anexar arquivos, Ler histórico de mensagens, Adicionar reações, Usar emojis externos e Gerenciar mensagens (só para apagar o "Jogue em #canal" e o comando com ponto depois de alguns segundos).
+- Os comandos de barra se registram sozinhos quando o bot liga. Com `DISCORD_GUILD_ID` (e o bot nesse servidor), ficam só nesse servidor e aparecem na hora; os globais repetidos de antes saem. Sem ele, ficam globais (a primeira vez pode levar alguns minutos). O bot compara com o que já está no Discord e só reenvia quando algo mudou.
+- Se o log disser "Sem acesso para registrar os comandos de barra", o bot entrou sem o escopo `applications.commands`: use o link acima de novo (não precisa expulsar o bot).
+- O `/adm` e o `/evento` só aparecem para quem tem **Gerenciar servidor** (em Configurações do servidor → Integrações dá para mudar). O `/adm canais` vale para essas pessoas; o resto o bot só deixa para o dono.
+
+### Canais do servidor
+
+Quem tem **Gerenciar servidor** (ou o dono do bot) escolhe os canais com o `.adm canais` (ou `/adm canais`). Tudo é opcional:
+
+- `.adm canais jogo #jogar`: o **canal de jogo**. Cada `.jogar` abre ou reaproveita o tópico público "Jogo de <nome>" do jogador lá (sem mensagem-semente; o Discord mostra "fulano iniciou um tópico" e arquiva sozinho depois de um dia parado). Comandos de jogo fora dele recebem "Jogue em #jogar". Sem canal de jogo, o tópico nasce no canal onde o `.jogar` foi usado, e quem administra recebe a dica de como escolher.
+- `.adm canais aparicoes #selvagens 15`: o **canal de aparições**. A conversa do servidor chama os Pokémon selvagens lá, com no mínimo 15 minutos entre um e outro (o número é opcional). Sem ele, o selvagem aparece no canal da conversa (nunca dentro de um tópico de jogo).
+- `.adm canais avisos #acontecendo`: o **canal de avisos**. O "Acontecendo" do site em cartão agrupado a cada 5 minutos (captura de shiny ou lendário, shiny chocado, insígnia, Hall of Fame), sem marcar ninguém, só com quem está no servidor. A Hora do Rush e os vencedores da semana do chat também saem lá.
+- `off` no lugar do canal desliga; `aqui` usa o canal atual. O bot avisa se faltar alguma permissão no canal escolhido.
+
 ### Por que os gráficos não estão no repositório?
 
 - Sprites, cenários, mochila, tela de equipe e relógio são arte da Nintendo/Game Freak, então o repositório não redistribui esses arquivos.
@@ -45,7 +62,7 @@ npm run dev
 | `DISCORD_BOT_TOKEN` | Token do bot (obrigatório). |
 | `DISCORD_CLIENT_ID` | ID da aplicação (obrigatório). |
 | `DISCORD_BOT_PREFIX` | Prefixo dos comandos: `.` no `.env.example` (sem a variável, `!`). |
-| `DISCORD_GUILD_ID` | Servidor de desenvolvimento (opcional). No site, os servidores aceitos no login e contados na Semana do chat (um ou vários, separados por vírgula). |
+| `DISCORD_GUILD_ID` | No bot, o servidor onde os comandos de barra aparecem na hora (opcional; sem ele, ficam globais). No site, os servidores aceitos no login e contados na Semana do chat (um ou vários, separados por vírgula). |
 | `DATABASE_URL` | Banco PostgreSQL (`postgresql://…`; obrigatório) ou `pglite:<pasta>` para rodar localmente. Aceita também `SQUARE_DB_URL`. |
 | `DATABASE_CA_CERT` / `DATABASE_CLIENT_CERT` / `DATABASE_CLIENT_KEY` | Certificados do PostgreSQL da Square Cloud (o PEM, o PEM em base64 ou o caminho do arquivo). Aceita também `SQUARE_DB_CA_CRT`, `SQUARE_DB_PEM` e `SQUARE_DB_KEY`. |
 | `BOT_OWNER_IDS` | IDs extras com permissão de dono, separados por vírgula. O dono do app no Developer Portal já entra sozinho. |

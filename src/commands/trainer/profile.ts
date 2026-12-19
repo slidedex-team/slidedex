@@ -1,5 +1,9 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, MessageFlags, type MessageActionRowComponentBuilder } from "discord.js";
 import { defineCommand } from "../../core/commands/types.js";
+import { slashCommand } from "../../core/slash/build.js";
+import { optionText } from "../../core/slash/options.js";
+import { defineSlash } from "../../core/slash/types.js";
+import { playerChoices } from "../slashChoices.js";
 import { customId, defineButton } from "../../core/interactions/types.js";
 import type { Container } from "../../core/container.js";
 import type { TrainerRow } from "../../db/schema.js";
@@ -124,7 +128,24 @@ export default defineCommand({
   description: "Mostra o seu cartão de treinador (ou o de outra pessoa).",
   aliases: ["treinador", "trainer", "card"],
   usage: "[@usuário]",
-  async execute({ message, prefix, container }) {
+  slash: defineSlash({
+    data: slashCommand("perfil", "Mostra o seu cartão de treinador ou o de outro jogador").addStringOption((option) =>
+      option.setName("jogador").setDescription("O treinador (escolha da lista); vazio mostra o seu").setAutocomplete(true).setMaxLength(100),
+    ),
+    args: (options) => {
+      const picked = optionText(options, "jogador");
+      if (!picked) return [];
+      return [/^\d{17,20}$/.test(picked) ? "<@" + picked + ">" : picked];
+    },
+    defer: true,
+    autocomplete: (focus, { guild, container }) => playerChoices(container, guild, focus.value),
+  }),
+  async execute({ message, args, prefix, container, interaction }) {
+    // no /perfil, um nome digitado sem escolher da lista não vira o próprio cartão
+    if (interaction && args.length && !message.mentions.users.size) {
+      await message.reply(errorNotice("Não achei esse jogador. Escolha um treinador da lista do /perfil."));
+      return;
+    }
     const user = message.mentions.users.first() ?? message.author;
     const own = user.id === message.author.id;
     const trainer = await container.trainers.find(user.id);

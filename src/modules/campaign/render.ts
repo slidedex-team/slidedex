@@ -9,6 +9,7 @@ import { drawText, encodeText, measureText } from "../battle-render/font.js";
 import { drawMultichoice, type MultichoiceWindow } from "../pc-render/menus.js";
 import { dressedMapSheet } from "../look/overworld.js";
 import { dressedPhoto } from "../look/render.js";
+import { numbered, unnumbered } from "./labels.js";
 import type { Facing, SceneFrame } from "./state.js";
 import { cellBehavior, liveCell, type World, type WorldMap } from "./world.js";
 
@@ -186,8 +187,15 @@ export interface MapLabel {
   tall?: boolean;
 }
 
-/** Nome curto do destino do menu para a etiqueta no mapa ("Falar com Mamãe" vira "Mamãe"). */
-export function shortLabel(label: string): string {
+/**
+ * Nome curto do destino do menu para a etiqueta no mapa ("Falar com Mamãe" vira "Mamãe"). Com o número dos repetidos
+ * (index), a etiqueta leva o mesmo número do menu: "Falar com Arvorezinha 2" vira "Arvorezinha 2".
+ */
+export function shortLabel(label: string, index?: number): string {
+  return index === undefined ? baseLabel(label) : numbered(baseLabel(unnumbered(label, index)), index);
+}
+
+function baseLabel(label: string): string {
   if (/^(Subir|Descer) a escada/.test(label)) return "Escada";
   if (label === "Usar o PC") return "PC";
   // as cadeiras do Trade Center (cableClub.ts seatLabel), lado a lado na mesa
@@ -358,7 +366,7 @@ async function drawMonPic(canvas: RgbaImage, scene: Omit<SceneFrame, "text">, ca
 
 /** O mapa, os personagens e o jogador vistos por uma câmera (a tela do campo ou o pedaço do mapa na loja). */
 /** As camadas do mapa com os blocos trocados por setmetatile (cada bloco substitui os 16x16 pixels, inclusive o transparente). */
-async function patchedLayers(map: WorldMap, tiles: SceneFrame["tiles"]): Promise<{ below: RgbaImage; above: RgbaImage }> {
+export async function patchedLayers(map: WorldMap, tiles: SceneFrame["tiles"]): Promise<{ below: RgbaImage; above: RgbaImage }> {
   const below = await image(map.below);
   const above = await image(map.above);
   const swaps = Object.entries(tiles ?? {}).filter(([, tile]) => map.metatiles?.[tile.metatile]);
@@ -440,7 +448,7 @@ export async function composeOverworld(world: World, scene: Omit<SceneFrame, "te
 }
 
 /** Caverna sem Flash (sFlashLevelToRadius): tudo preto menos um círculo pequeno em volta do jogador. */
-const DARK_RADIUS = 28;
+export const DARK_RADIUS = 28;
 
 function darken(canvas: RgbaImage, cx: number, cy: number): void {
   for (let y = 0; y < canvas.height; y++) {

@@ -6,6 +6,7 @@ import type { Player } from "../types.js";
 import { currentSpot, FORM_ICON, FORMS, BALLOONS, nameOf, pathSpot, spriteUrl, statusIcon, statusLine, stepCounts, walkPath } from "./people.js";
 import { personNode, placePerson, type Person } from "./sprites.js";
 import { updateTiles as drawTiles } from "./tiles.js";
+import { darkBands, litPixels, seenInDark, type Darkness } from "./dark.js";
 
 /**
  * O mapa em tela cheia: os blocos de Kanto e das Sevii Islands, as pessoas, placas e portas de cada lugar, quem está
@@ -318,14 +319,13 @@ export function startMap(data: any): () => void {
       if (area.soon) stage.append(el("div", { class: "soon-veil", style: box(area) }, el("span", { style: "font-size:calc(12px*var(--inv))" }, area.label + ": em breve")));
       else stage.append(el("div", { class: "area-tag", style: "left:" + (area.x + 4) + "px;top:" + (area.y + 4) + "px;font-size:calc(12px*var(--inv));padding:calc(3px*var(--inv)) calc(6px*var(--inv))" }, area.label));
     }
-    view.markers.forEach((marker, index) => {
-      if (marker.gone) return;
+    const addMarker = (marker, index: string) => {
       const now = personal() && me.agora[view.id] && me.agora[view.id][index];
       const later = !personal() && marker.hidden;
       const title = marker.title + (later ? " (aparece mais tarde)" : "");
       const button = el(
         "button",
-        { type: "button", class: "mk " + kindOf(marker) + (marker.soon ? " soon" : "") + (later ? " later" : "") + (now && marker.info && marker.info.actions.length ? " live" : ""), style: box(marker), title, "aria-label": title, "data-layer": LAYER_OF[marker.kind], "data-index": String(index) },
+        { type: "button", class: "mk " + kindOf(marker) + (marker.soon ? " soon" : "") + (later ? " later" : "") + (now && marker.info && marker.info.actions.length ? " live" : ""), style: box(marker), title, "aria-label": title, "data-layer": LAYER_OF[marker.kind], "data-index": index },
         el("span", { class: "pin" }, icon(marker.icon)),
         marker.tag ? el("span", { class: "mk-tag" }, marker.tag) : null,
       );
@@ -336,7 +336,13 @@ export function startMap(data: any): () => void {
         selectMarker(marker);
       });
       stage.append(button);
+    };
+    view.markers.forEach((marker, index) => {
+      if (!marker.gone) addMarker(marker, String(index));
     });
+    // os itens escondidos que o Itemfinder já mostrou no mapa em que você está (no bot: "Ver: Item escondido")
+    if (personal() && me.escondidos) me.escondidos.forEach((spot, index) => spot.view === view.id && addMarker({ x: spot.x, y: spot.y, w: 16, h: 16, kind: "item", icon: "search", title: "Item escondido", tag: "Item escondido", lines: ["O Itemfinder mostrou um item escondido aqui. No Discord, vá até ele e examine o lugar para pegar."] }, "e" + index));
+    renderDark();
     if (personal() && me.voce && me.voce.view === view.id) {
       const you = el("button", { type: "button", class: "mk you", style: box({ x: me.voce.x, y: me.voce.y, w: 16, h: 16 }), title: "Você está aqui", "aria-label": "Você está aqui" }, el("span", { class: "pin" }, icon("navigation")));
       you.addEventListener("click", (event) => {
@@ -418,6 +424,7 @@ export function startMap(data: any): () => void {
       }
       placePerson(person, spot);
     }
+    updateDark(now);
     return busy;
   }
   function renderPlayers() {
@@ -439,6 +446,67 @@ export function startMap(data: any): () => void {
     }
   }
   requestAnimationFrame(peopleFrame);
+
+  /**
+   * A caverna escura sem Flash no "Meu jogo", como a tela do bot: preto fora do círculo em volta do seu boneco (junto
+   * com a caminhada e a viagem) e, fora do alcance, as pessoas, placas, portas e itens nem aparecem. Na vista de todos
+   * (sem entrar ou com o Meu jogo desligado) e nos outros lugares a caverna fica clara: o mapa é o guia.
+   */
+  let veil: HTMLElement | null = null;
+  function darkness(): Darkness | null {
+    return personal() && me.escuro && me.voce && view && me.voce.view === view.id ? me.escuro : null;
+  }
+  function renderDark() {
+    veil?.remove();
+    veil = null;
+    const dark = darkness();
+    stage.classList.toggle("escuro", Boolean(dark));
+    if (!dark) return;
+    const size = 2 * dark.raio + 1;
+    const hole = el("canvas", { class: "dark-hole", width: size, height: size });
+    const context = hole.getContext("2d");
+    if (context) {
+      const pixels = context.createImageData(size, size);
+      const lit = litPixels(dark.raio);
+      for (let i = 0; i < lit.length; i++) pixels.data[i * 4 + 3] = lit[i] ? 0 : 255;
+      context.putImageData(pixels, 0, 0);
+    }
+    veil = el("div", { class: "dark-veil", "aria-hidden": "true" }, hole, el("i"), el("i"), el("i"), el("i"));
+    stage.append(veil);
+    updateDark();
+  }
+  function updateDark(now = performance.now()) {
+    const dark = darkness();
+    if (!dark || !veil) return;
+    // o boneco: andando na viagem, o da viagem; senão, o seu (no meio do passo de um bloco ao outro)
+    const trip = walker && walker.isConnected ? walkerSpot() : null;
+    const own = [...people.values()].find((person) => person.data.voce);
+    const shown = own ? currentSpot(own, now, clock()) : null;
+    const spot = trip && trip.v === view.id ? { x: trip.x - 8, y: trip.y - 8 } : shown && shown.v === view.id ? shown : me.voce;
+    const cx = spot.x + 8;
+    const cy = spot.y + 8;
+    const [hole, ...slots] = [...veil.children] as HTMLElement[];
+    hole!.style.transform = "translate(" + (cx - dark.raio) + "px," + (cy - dark.raio) + "px)";
+    const bands = darkBands(view.width, view.height, cx, cy, dark.raio);
+    slots.forEach((slot, index) => {
+      const band = bands[index];
+      slot.hidden = !band;
+      if (band) slot.style.cssText = box(band);
+    });
+    let changed = false;
+    for (const node of stage.querySelectorAll<HTMLElement>(".mk[data-index]")) {
+      const rect = { x: parseFloat(node.style.left), y: parseFloat(node.style.top), w: parseFloat(node.style.width), h: parseFloat(node.style.height) };
+      const off = !seenInDark(rect, me.voce, dark.alcance);
+      if (node.classList.contains("dark-off") !== off) {
+        node.classList.toggle("dark-off", off);
+        changed = true;
+      }
+    }
+    if (changed) {
+      tagZoom = 0;
+      scheduleTags();
+    }
+  }
 
   /** A aba Jogadores do painel: quem está jogando agora e quem jogou há pouco (cada um leva até o boneco). */
   let panelTimer = 0;
@@ -1002,7 +1070,7 @@ export function startMap(data: any): () => void {
       parts.push(...queueParts(trip));
       parts.push(el("p", { class: "travel-note" }, icon("message-square-quote"), el("span", {}, (trip.conversa ? "A conversa já adiantou " + duration(trip.conversa) + " desta viagem. " : "") + "Cada mensagem sua no chat do Discord adianta a viagem em 15 s, e responder ou mencionar alguém vale 30 s (uma a cada 30 s).")));
       parts.push(el("div", { class: "travel-actions" }, el("button", { type: "button", class: "btn", onclick: () => send("cancelar") }, icon("x"), el("span", {}, "Encerrar viagem")), repelPicker("Usar Repel…", { acao: "repel" })));
-      parts.push(el("p", { class: "hint" }, icon("info"), el("span", {}, "Quando algo acontecer no caminho (Pokémon selvagem, treinador, cena), o bot te marca no Discord.")));
+      parts.push(el("p", { class: "hint" }, icon("info"), el("span", {}, "Quando algo acontecer no caminho (Pokémon selvagem, treinador, cena), o aviso chega no seu tópico de jogo no Discord.")));
       setTimeout(() => alive() && updateTripTexts(tripNow()), 0);
       return parts;
     }
@@ -1013,7 +1081,7 @@ export function startMap(data: any): () => void {
       parts.push(el("div", { class: "travel-actions" }, el("button", { type: "button", class: "btn primary", onclick: () => send("continuar") }, icon("footprints"), el("span", {}, "Continuar viagem")), el("button", { type: "button", class: "btn", onclick: () => send("cancelar") }, icon("x"), el("span", {}, "Encerrar")), travel.repelAtivo > 0 ? null : repelPicker("Continuar com Repel…", { acao: "continuar" })));
       return parts;
     }
-    if (!travel.canal) return [...parts, el("p", { class: "muted" }, "Abra o jogo com .jogar num canal do Discord primeiro: os avisos da viagem vão para lá.")];
+    if (!travel.canal) return [...parts, el("p", { class: "muted" }, "Abra o jogo com .jogar no Discord primeiro: os avisos da viagem chegam no seu tópico de jogo de lá.")];
     if (!travel.podeViajar) return [...parts, el("p", { class: "muted" }, "Daqui não dá para começar uma viagem. Saia para uma rua, rota ou caverna no jogo.")];
     if (!travel.lugares.length) return [...parts, el("p", { class: "hint" }, icon("map-pin"), el("span", {}, "Clique em qualquer ponto do mapa e escolha Viajar até aqui. Ainda não há lugar visitado aonde dê para chegar a pé daqui."))];
     parts.push(el("p", { class: "muted small" }, "A viagem anda na mesma velocidade de andar pelo jogo (correndo, surfando ou de Bicycle quando dá). A viagem anda sozinha no bot."));
@@ -1045,7 +1113,9 @@ export function startMap(data: any): () => void {
     selected = null;
     markSelected();
     openSheet();
-    panel.replaceChildren(head("footprints", "you", "Viagem", "Calculando o caminho…"));
+    // enquanto o bot calcula: o formato dos trajetos (esqueleto) e a Poké Ball girando
+    const skeleton = el("div", { class: "routes", role: "status", "aria-busy": "true", "aria-live": "polite" }, el("span", { class: "sr-only" }, "Calculando os trajetos…"), [0, 1, 2].map(() => el("div", { class: "route-opt loading", "aria-hidden": "true" }, el("span", { class: "skel route-skel" }), el("span", { class: "spinner" }), el("span", { class: "skel route-skel short" }))));
+    panel.replaceChildren(head("footprints", "you", "Viagem", "Calculando o caminho…"), skeleton);
     loadTravel(query).then(() => {
       const plan = travel && travel.plano;
       const back = el("button", { type: "button", class: "btn", onclick: () => { if (!(travel && travel.viagem)) route = null; altRoutes = []; closePointMenu(); drawTravel(); showMe(); } }, icon("arrow-left"), el("span", {}, "Voltar"));
@@ -1079,7 +1149,11 @@ export function startMap(data: any): () => void {
             "div",
             { class: "routes", role: "radiogroup", "aria-label": "Trajetos" },
             rotas.map((rota) => {
-              const facts = [rota.passos.toLocaleString("pt-BR") + " passos", rota.previa ? (rota.previa.mato ? rota.previa.mato + " no mato" : "sem mato") : null, rota.previa ? (rota.previa.treinadores.length ? rota.previa.treinadores.length + (rota.previa.treinadores.length === 1 ? " treinador" : " treinadores") : "sem treinadores") : null].filter(Boolean);
+              const fastest = rotas.find((other) => other.via === "");
+              const extra = rota.via === "desafiar" && fastest && rota.passos > fastest.passos ? "+" + (rota.passos - fastest.passos).toLocaleString("pt-BR") + " que o mais rápido" : null;
+              const trainers = rota.previa ? rota.previa.treinadores.length : 0;
+              const fought = rota.via === "desafiar" ? "enfrenta " + trainers + (trainers === 1 ? " treinador" : " treinadores") : trainers ? trainers + (trainers === 1 ? " treinador" : " treinadores") : "sem treinadores";
+              const facts = [rota.passos.toLocaleString("pt-BR") + " passos", extra, rota.previa ? (rota.previa.mato ? rota.previa.mato + " no mato" : "sem mato") : null, rota.previa ? fought : null].filter(Boolean);
               return el(
                 "button",
                 { type: "button", role: "radio", class: "route-opt" + (rota === chosen ? " on" : ""), "aria-checked": String(rota === chosen), onclick: () => { chosen = rota; render(); } },
@@ -1088,20 +1162,22 @@ export function startMap(data: any): () => void {
                 el("span", { class: "route-facts" }, facts.join(" · ")),
               );
             }),
+            // a alternativa que não serve para este caminho: desativada, com o motivo
+            (plan.indisponiveis || []).map((off) => el("button", { type: "button", role: "radio", class: "route-opt off", disabled: true, "aria-checked": "false", "aria-disabled": "true" }, el("span", { class: "route-name" }, off.rotulo), el("span", { class: "route-facts" }, off.motivo))),
           ),
         );
         const error = travel && travel.resultado && travel.resultado.erro && clock() - travel.resultado.at < 60000 ? resultNode() : null;
         if (error) parts.push(error);
         parts.push(el("div", { class: "travel-actions" }, el("button", { type: "button", class: "btn primary", onclick: () => send("partir", { lugar: plan.chave, ...(chosen.via ? { via: chosen.via } : {}) }, plan.nome) }, icon("footprints"), el("span", {}, "Partir")), repelPicker("Partir com Repel…", { acao: "partir", lugar: plan.chave, ...(chosen.via ? { via: chosen.via } : {}) }, plan.nome), back));
         parts.push(el("p", { class: "muted small" }, repelLine(travel)));
-        if (chosen.previa) parts.push(previewNode(chosen.previa));
+        if (chosen.previa) parts.push(previewNode(chosen.previa, chosen.via));
         panel.replaceChildren(...parts);
       };
       render();
     });
   }
   /** O que tem no caminho, como as paradas de um trajeto: treinadores, cenas, mato, cavernas e Centros. */
-  function previewNode(preview) {
+  function previewNode(preview, via = "") {
     const goTo = (point) => {
       if (!point) return;
       if (point.v !== view.id) openView(point.v, { x: point.x, y: point.y, flash: true });
@@ -1114,7 +1190,8 @@ export function startMap(data: any): () => void {
     const row = (iconName, title, detail, extra?) => rows.push(el("li", {}, el("span", { class: "act-ic" }, icon(iconName)), el("div", {}, el("strong", {}, title), detail ? el("p", { class: "muted small" }, detail) : null, extra || null)));
     if (preview.treinadores.length) {
       const chips = el("div", { class: "places" }, preview.treinadores.map((trainer) => el("button", { type: "button", onclick: () => goTo(trainer.ponto) }, icon("swords"), trainer.nome + " · " + trainer.lugar)));
-      row("swords", preview.treinadores.length + (preview.treinadores.length === 1 ? " treinador vê o caminho" : " treinadores veem o caminho"), "Cada um para a viagem para uma batalha. Em Opções, Evitar treinadores desvia quando dá.", chips);
+      if (via === "desafiar") row("swords", preview.treinadores.length + (preview.treinadores.length === 1 ? " treinador para enfrentar" : " treinadores para enfrentar"), "O caminho passa na frente de cada treinador que você ainda não enfrentou nos mapas do trajeto. Depois de cada vitória, a viagem segue sozinha para o próximo e, no fim, para o destino.", chips);
+      else row("swords", preview.treinadores.length + (preview.treinadores.length === 1 ? " treinador vê o caminho" : " treinadores veem o caminho"), "Cada um para a viagem para uma batalha. Em Opções, Evitar treinadores desvia quando dá.", chips);
     } else row("swords", "Nenhum treinador no caminho", "Os treinadores que você ainda não enfrentou não enxergam este caminho.");
     if (preview.cenas.length) row("clapperboard", preview.cenas.length === 1 ? "Uma cena da história no caminho" : preview.cenas.length + " cenas da história no caminho", "A viagem para ali e a cena continua no Discord: " + [...new Set(preview.cenas.map((scene) => scene.lugar))].join(", ") + ".");
     if (preview.mato) row("sprout", preview.mato.toLocaleString("pt-BR") + " passos com Pokémon selvagem", "Em " + preview.selvagens.join(", ") + ". Um Repel evita os mais fracos que o primeiro da equipe.");
@@ -1335,6 +1412,7 @@ export function startMap(data: any): () => void {
       you.style.left = Math.round(spot.x - 8) + "px";
       you.style.top = Math.round(spot.y - 8) + "px";
     }
+    updateDark();
   }
   /**
    * O cartão da viagem em cima do mapa, como o do GPS: para onde, quanto falta (contando), a barra do caminho, Seguir
@@ -1989,11 +2067,14 @@ export function startMap(data: any): () => void {
       return;
     }
     const moved = JSON.stringify(update.voce) !== JSON.stringify(me.voce);
-    Object.assign(me, { lugar: update.lugar, atualizado: update.atualizado, voce: update.voce, estado: update.estado, forma: update.forma, balao: update.balao });
+    const darkChanged = JSON.stringify(update.escuro || null) !== JSON.stringify(me.escuro || null);
+    Object.assign(me, { lugar: update.lugar, atualizado: update.atualizado, voce: update.voce, estado: update.estado, forma: update.forma, balao: update.balao, escuro: update.escuro || undefined });
     const you = stage.querySelector<HTMLElement>(".mk.you");
-    if (moved && you && update.voce && update.voce.view === view.id && !walker) {
+    if (darkChanged && view) renderStage();
+    else if (moved && you && update.voce && update.voce.view === view.id && !walker) {
       you.style.left = update.voce.x + "px";
       you.style.top = update.voce.y + "px";
+      updateDark();
     } else if (moved && view && (!you || !update.voce || update.voce.view !== view.id)) renderStage();
     const status = document.getElementById("me-status");
     if (status) status.textContent = selfStatus();

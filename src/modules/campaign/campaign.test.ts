@@ -137,7 +137,7 @@ test("campanha: escolhe o inicial, o rival pega o mais forte e desafia na saída
   const { host, party } = await start();
   for (const label of [/Descer a escada/, /Sair para Pallet Town/, /Route 1/]) await go(host, label);
   texts(host);
-  await go(host, /Ver: Poké Ball na mesa \(da esquerda\)/);
+  await go(host, /Ver: Poké Ball na mesa 1$/);
   assert.equal(host.state.script?.pause?.kind, "yesno");
   // showmonpic PLAYER_STARTER_SPECIES, 10, 3: a foto do Pokémon fica na tela até o hidemonpic
   assert.deepEqual(host.state.frames.at(-1)?.monPic, { species: 1, x: 10, y: 3 });
@@ -163,7 +163,7 @@ test("campanha: escolhe o inicial, o rival pega o mais forte e desafia na saída
 test("campanha: Route 1, a encomenda no Mart de Viridian e a Pokédex no laboratório", async () => {
   const { host, bag, healed } = await start();
   for (const label of [/Descer a escada/, /Sair para Pallet Town/, /Route 1/]) await go(host, label);
-  await go(host, /Ver: Poké Ball na mesa \(da esquerda\)/);
+  await go(host, /Ver: Poké Ball na mesa 1$/);
   await answerScript(host, 1, mapEntry);
   await answerScript(host, 0, mapEntry);
   await settle(host);
@@ -382,7 +382,7 @@ test("campanha: tutor de Mega Punch na Route 4 pausa para escolher o Pokémon e 
   await mapEntry.enterMap(host, "MAP_ROUTE4", 48, 4, "up");
   await settle(host);
   const teach = async () => {
-    await go(host, /Lutador \(da esquerda\)/);
+    await go(host, /Lutador 1$/);
     await answerScript(host, 1, mapEntry);
     await answerScript(host, 1, mapEntry);
     return pauseOf(host);
@@ -766,7 +766,7 @@ test("setas: seguindo em frente até a porta, o tapete de saída ou a divisa do 
   assert.equal(arrow("left").goal.arrival.kind, "none", "andando para o lado, a porta não puxa o jogador");
 });
 
-test("menu: nomes repetidos ganham a posição real (portas pelo lugar delas, um em cima do outro vira de cima/de baixo) e no menu só contam os que estão na tela", () => {
+test("menu: nomes repetidos ganham um número na ordem do mapa (portas pelo lugar delas, um em cima do outro de cima para baixo) e no menu só contam os que estão na tela", () => {
   const world = loadWorld();
   const at = (map: string) => {
     const state = newGame();
@@ -778,15 +778,16 @@ test("menu: nomes repetidos ganham a posição real (portas pelo lugar delas, um
   const middle = (points: { x: number }[]) => points.reduce((sum, point) => sum + point.x, 0) / points.length;
   // as duas entradas da área 3 não têm x próprio: antes saíam na ordem dos warps
   const safari = reachable(at("MAP_SAFARI_ZONE_NORTH")).filter((route) => /^Entrar: Safari Zone \(área 3\)/.test(route.destination.label));
-  const left = safari.find((route) => /da esquerda/.test(route.destination.label))!;
-  const right = safari.find((route) => /da direita/.test(route.destination.label))!;
+  const left = safari.find((route) => / 1$/.test(route.destination.label))!;
+  const right = safari.find((route) => / 2$/.test(route.destination.label))!;
+  assert.equal(left.destination.index, 1);
   assert.ok(middle(left.destination.targets) < middle(right.destination.targets));
   // no Mt. Moon as duas Garotas estão longe uma da outra na vertical
   const moon = reachable(at("MAP_MT_MOON_1F")).filter((route) => /^Falar com Garota/.test(route.destination.label));
-  const top = moon.find((route) => /de cima/.test(route.destination.label))!;
-  const bottom = moon.find((route) => /de baixo/.test(route.destination.label))!;
+  const top = moon.find((route) => route.destination.label === "Falar com Garota 1")!;
+  const bottom = moon.find((route) => route.destination.label === "Falar com Garota 2")!;
   assert.ok(top.destination.targets[0]!.y < bottom.destination.targets[0]!.y);
-  // na tela só um dos dois Garotos da Viridian Forest: sem "da esquerda"
+  // na tela só um dos dois Garotos da Viridian Forest: sem número
   const forest = at("MAP_VIRIDIAN_FOREST");
   const boys = reachable(forest).filter((route) => /^Falar com Garoto/.test(route.destination.label));
   assert.equal(boys.length, 2);

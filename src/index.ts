@@ -11,6 +11,7 @@ import { BattleRepository } from "./db/repositories/BattleRepository.js";
 import { CampaignRepository } from "./db/repositories/CampaignRepository.js";
 import { TeamBattleRepository } from "./db/repositories/TeamBattleRepository.js";
 import { GuildSettingsRepository } from "./db/repositories/GuildSettingsRepository.js";
+import { PlayerThreadRepository } from "./db/repositories/PlayerThreadRepository.js";
 import { PokedexRepository } from "./db/repositories/PokedexRepository.js";
 import { PokemonRepository } from "./db/repositories/PokemonRepository.js";
 import { RoomRepository } from "./db/repositories/RoomRepository.js";
@@ -24,6 +25,7 @@ import { registerEvents } from "./core/events/index.js";
 import { ChannelFeed } from "./core/channelLog.js";
 import { createLogger } from "./core/logger.js";
 import { describeActivity } from "./modules/activity/activity.js";
+import { AnnounceFeed } from "./modules/playerThreads/announce.js";
 import { SlideDexClient } from "./core/SlideDexClient.js";
 import { EmojiRegistry } from "./modules/emojis/EmojiRegistry.js";
 import { GameData } from "./modules/gamedata/GameData.js";
@@ -76,6 +78,7 @@ async function main() {
     mysteryGifts: new MysteryGiftRepository(db),
     game: new TrainerService(gameData, trainers, pokemon, bag),
     guildSettings: new GuildSettingsRepository(db),
+    playerThreads: new PlayerThreadRepository(db),
     spawns: new SpawnService(gameData),
     permissions: new Permissions(config.ownerIds),
     emojis: await EmojiRegistry.load(),
@@ -96,7 +99,10 @@ async function main() {
     });
   // o "Acontecendo" do site recebe os mesmos acontecimentos (liga junto com o envio do progresso, mais abaixo)
   let siteEvent: ((event: SiteFeedEvent) => void) | undefined;
+  // o canal de avisos de cada servidor (o .adm canais avisos): o mesmo Acontecendo, em cartão agrupado
+  let announce: AnnounceFeed | undefined;
   container.activity = (event) => {
+    announce?.push(event);
     // chocar e evoluir também contam para as missões e conquistas (sem linha para mostrar: elas aparecem no .missoes)
     if (event.kind === "hatched" || event.kind === "evolved") void container.progress?.({ kind: event.kind, userId: event.userId });
     const forSite = siteEvent && siteFeedEvent(event);
@@ -178,8 +184,10 @@ async function main() {
 
   const client = new SlideDexClient(container, new CommandRegistry(buildCommands()), buildButtons());
   registerEvents(client);
+  announce = new AnnounceFeed(client, container);
   client.once(Events.ClientReady, () => {
     markReady(client);
+    announce?.start();
     siteRequests?.start();
     if (feed && config.logChannelId) {
       names = async (userId) => (await client.users.fetch(userId).catch(() => undefined))?.username ?? "treinador " + userId.slice(-4);
@@ -252,6 +260,7 @@ async function main() {
     const swapped = await flushSwaps();
     if (swapped) logger.info(`${swapped} animação(ões) trocada(s) pela imagem parada antes de desligar.`);
     await feed?.flush(true).catch(() => undefined);
+    await announce?.flush().catch(() => undefined);
     await client.destroy();
     await closeDatabase(db).catch(() => undefined);
     process.exit(0);

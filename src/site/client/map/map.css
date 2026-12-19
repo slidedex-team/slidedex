@@ -91,6 +91,14 @@
 .tags .mk-tag{display:block}
 .tags .mk-tag.off{visibility:hidden}
 .area-tag{position:absolute;font-family:var(--f-d);font-weight:800;line-height:1;color:#151515;background:rgba(255,255,255,.92);border-radius:999px;pointer-events:none;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+/* a caverna escura sem Flash no Meu jogo: preto fora do círculo em volta do boneco, por cima do mapa e dos outros
+   jogadores; você, a viagem e o que está ao alcance ficam por cima (dark.ts) */
+.dark-veil{position:absolute;left:0;top:0;width:0;height:0;z-index:3;pointer-events:none}
+.dark-veil>*{position:absolute;left:0;top:0;display:block;background:#000}
+.dark-veil>[hidden]{display:none}
+.dark-veil .dark-hole{background:transparent;image-rendering:pixelated;image-rendering:crisp-edges}
+.stage.escuro .mk,.stage.escuro .pl.me,.stage.escuro .walker,.stage.escuro .ctx-pin{z-index:4}
+.mk.dark-off{display:none}
 .soon-veil{position:absolute;background:rgba(10,12,16,.55);display:grid;place-items:center;pointer-events:none}
 .soon-veil span{font-family:var(--f-d);font-weight:800;color:#fff;background:rgba(0,0,0,.5);border-radius:999px;padding:.3em .8em}
 
@@ -270,6 +278,10 @@
 .route-name{font:800 14.5px/1.2 var(--f-d)}
 .route-time{font:800 14.5px/1.2 var(--f-d);color:#2b6de8;justify-self:end}
 .route-facts{grid-column:1/-1;color:var(--ink-2);font-size:12.5px}
+.route-opt.off{opacity:.55;cursor:not-allowed}
+.route-opt.loading{align-items:center}
+.route-opt.loading .route-skel{display:block;height:14px;width:60%;border-radius:4px}
+.route-opt.loading .route-skel.short{grid-column:1/-1;width:85%;height:11px}
 .route-preview .acts li{padding:8px 10px;font-size:13.5px}
 .route-preview .act-ic{width:24px;height:24px}
 .todo details{background:var(--bg-2);border-radius:14px;margin:0 0 6px}

@@ -1,11 +1,13 @@
 import { Events } from "discord.js";
 import { errorNotice } from "../../modules/ui/v2.js";
 import { chatMessage } from "../../modules/chat/engine.js";
+import { pointTo } from "../../modules/playerThreads/threads.js";
+import { commandGate } from "../commands/gate.js";
+import { tokenize } from "../slash/options.js";
+import { offerSlashTip } from "../slash/tip.js";
 import { defineEvent } from "./types.js";
 
-export function tokenize(input: string): string[] {
-  return [...input.matchAll(/"([^"]*)"|(\S+)/g)].map((match) => match[1] ?? match[2]!);
-}
+export { tokenize };
 
 export default defineEvent({
   event: Events.MessageCreate,
@@ -23,8 +25,17 @@ export default defineEvent({
     if (!name) return;
     const command = client.commands.resolve(name);
     if (!command) return;
+    // o limite de ritmo e o canal de jogo: a resposta é discreta (a reação, ou um aviso que some em alguns segundos)
+    const gate = await commandGate(client.container, { userId: message.author.id, command: command.name, guildId: message.guildId, channel: message.channel });
+    if (!gate.ok) {
+      if (gate.kind === "rate") {
+        if (gate.warn) void message.react("⏳").catch(() => undefined);
+      } else await pointTo(message, gate.text);
+      return;
+    }
     void client.container.trainers.touch(message.author.id).catch(() => undefined);
 
+    offerSlashTip(message, command);
     try {
       await command.execute({ message, args, prefix, container: client.container });
     } catch (error) {

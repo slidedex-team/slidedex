@@ -1,17 +1,18 @@
-import { ContainerBuilder, MessageFlags, TextDisplayBuilder, type Client } from "discord.js";
+import type { Client } from "discord.js";
 import type { Container } from "../../core/container.js";
 import { cryptoRng } from "../../domain/pokemon/rng.js";
 import { monMention } from "../pokemon/monEmoji.js";
-import { COLORS, text } from "../ui/v2.js";
+import { COLORS } from "../ui/v2.js";
 import { arrive, gfxLabel, settle } from "./engine.js";
 import { flyDestinations } from "./field.js";
 import { advanceJourney, canJourney, JOURNEY_QUEUE, placeByKey, planJourney, pointKey, predictJourney, reachedJourney, type JourneyStop, type JourneyVia } from "./journey.js";
 import { currentMap, snapshot } from "./script.js";
-import { buildScreen, durationLabel, fieldAbilities, fieldParty, journeyDiary, openSession, REPELS, resolveEmoji, saveFieldParty, saveSession, teamHealth, withCampaignLock, type Session } from "./service.js";
+import { durationLabel, fieldAbilities, fieldParty, journeyDiary, openSession, REPELS, resolveEmoji, saveFieldParty, saveSession, teamHealth, withCampaignLock, type Session } from "./service.js";
 import type { Arrival, CampaignState, Journey } from "./state.js";
 import type { SiteRequest } from "../site/SiteRequests.js";
 import { mapLabel } from "./world.js";
 import { decodeLook, isDefaultLook } from "../look/catalog.js";
+import { deliverScreen, notifyPlayer } from "../playerThreads/notify.js";
 
 /** Parada sem ninguém aparecer: um lembrete (uma vez) depois de 3 horas. */
 export const JOURNEY_REMINDER_MS = 3 * 3_600_000;
@@ -446,7 +447,7 @@ function scheduleReminder(container: Container, userId: string, at: number): voi
   later(reminders, userId, at, () => void remind(container, userId));
 }
 
-/** A hora da parada chegou: anda a viagem e avisa no canal onde ela começou, marcando o jogador. */
+/** A hora da parada chegou: anda a viagem e avisa no tópico de jogo do jogador (marcando ou por DM, como ele escolheu). */
 async function wake(container: Container, userId: string): Promise<void> {
   const client = discord;
   if (!client) return;
@@ -464,28 +465,19 @@ async function wake(container: Container, userId: string): Promise<void> {
       await saveSession(session);
       return;
     }
-    await post(client, session, journey.channelId, stopped);
+    await post(client, session, { guildId: journey.guildId, channelId: journey.channelId }, stopped);
   }).catch((error: unknown) => container.logger?.warn("Falha ao andar a viagem de " + userId, error));
 }
 
-/** A tela do jogo numa mensagem nova no canal, com a linha do que houve e a menção que notifica o jogador. */
-async function post(client: Client, session: Session, channelId: string, stopped: { line: string; notice?: string }, ping = true): Promise<void> {
-  const { container, userId } = session;
-  const channel = await client.channels.fetch(channelId).catch(() => null);
-  if (!channel?.isSendable()) {
-    await saveSession(session);
-    return;
-  }
-  const screen = await buildScreen(session, stopped.notice ? { notice: stopped.notice } : {});
-  const mention = new TextDisplayBuilder().setContent("<@" + userId + "> " + stopped.line);
-  const sent = await channel.send({ components: [mention, ...screen.components], files: screen.files, flags: screen.flags, allowedMentions: { users: ping ? [userId] : [] } }).catch((error: unknown) => {
-    container.logger?.warn("Não consegui avisar a parada da viagem", error);
-    return undefined;
-  });
-  await saveSession(session, sent ? { channelId: sent.channelId, messageId: sent.id } : undefined);
+/**
+ * A tela do jogo numa mensagem nova no tópico de jogo do jogador (ou no canal de antes, se o servidor não tem tópico),
+ * com a linha do que houve. A tela anterior some (uma tela só); marcar ou mandar DM segue as Opções do jogador.
+ */
+async function post(client: Client, session: Session, where: { guildId: string | null; channelId: string }, stopped: { line: string; notice?: string }, ping = true): Promise<void> {
+  await deliverScreen(client, session, where, stopped, ping);
 }
 
-/** Ninguém apareceu na parada em 3 horas: um lembrete no canal (uma vez só). */
+/** Ninguém apareceu na parada em 3 horas: um lembrete (uma vez só) no tópico, na DM ou nenhum, como o jogador escolheu. */
 async function remind(container: Container, userId: string): Promise<void> {
   const client = discord;
   if (!client) return;
@@ -494,14 +486,8 @@ async function remind(container: Container, userId: string): Promise<void> {
     const journey = row?.state.journey;
     if (!row || !journey || journey.until !== undefined || journey.seen || journey.reminded || journey.stoppedAt === undefined) return;
     if (Date.now() < journey.stoppedAt + JOURNEY_REMINDER_MS - 1000) return scheduleReminder(container, userId, journey.stoppedAt + JOURNEY_REMINDER_MS);
-    const channel = await client.channels.fetch(journey.channelId).catch(() => null);
-    if (channel?.isSendable()) {
-      const prefix = container.config.discord.prefix;
-      const card = new ContainerBuilder()
-        .setAccentColor(COLORS.warning)
-        .addTextDisplayComponents(text("⏰ <@" + userId + "> sua viagem até **" + journey.label + "** está parada em **" + mapLabel(row.state.map) + "** esperando você. Use `" + prefix + "jogar` para continuar."));
-      await channel.send({ components: [card], flags: MessageFlags.IsComponentsV2, allowedMentions: { users: [userId] } }).catch(() => undefined);
-    }
+    const prefix = container.config.discord.prefix;
+    await notifyPlayer(client, container, row.state, { guildId: journey.guildId, channelId: journey.channelId }, userId, "⏰ Sua viagem até **" + journey.label + "** está parada em **" + mapLabel(row.state.map) + "** esperando você. Use `" + prefix + "jogar` para continuar.", COLORS.warning).catch(() => false);
     row.state.journey = { ...journey, reminded: true };
     await container.campaigns.save(userId, row.state);
   }).catch((error: unknown) => container.logger?.warn("Falha no lembrete da viagem de " + userId, error));
@@ -510,8 +496,9 @@ async function remind(container: Container, userId: string): Promise<void> {
 const plain = (text: string) => text.replace(/\*\*/g, "").replace(/<a?:\w+:\d+>\s?/g, "");
 
 /**
- * Pedido feito no site por quem entrou com o Discord: partir, continuar, usar Repel ou cancelar. A tela nova do jogo vai
- * para o canal da última mensagem do .jogar (sem notificar: foi o próprio jogador que pediu).
+ * Pedido feito no site por quem entrou com o Discord: partir, continuar, usar Repel ou cancelar (as viagens começam só
+ * por aqui). A tela nova do jogo vai para o tópico de jogo do jogador no servidor da última tela (sem notificar: foi o
+ * próprio jogador que pediu).
  */
 export async function siteJourney(container: Container, request: SiteRequest): Promise<{ erro?: string; aviso?: string }> {
   if (request.acao === "visual") return siteLook(container, request);
@@ -524,7 +511,7 @@ export async function siteJourney(container: Container, request: SiteRequest): P
     if (!row) return { erro: "Você ainda não começou o jogo. Use " + prefix + "jogar no Discord." };
     if (await container.battles.get(userId)) return { erro: "Você está numa batalha agora. Termine ela no Discord antes." };
     const channel = row.channelId ? await client.channels.fetch(row.channelId).catch(() => null) : null;
-    if (!channel?.isSendable()) return { erro: "Abra o jogo com " + prefix + "jogar num canal do Discord antes: os avisos da viagem vão para lá." };
+    if (!channel?.isSendable()) return { erro: "Abra o jogo com " + prefix + "jogar no Discord antes: os avisos da viagem vão para o seu tópico de jogo." };
     const guildId = "guildId" in channel && channel.guildId ? channel.guildId : null;
     const guild = guildId ? (client.guilds.cache.get(guildId) ?? null) : null;
     const user = await client.users.fetch(userId).catch(() => undefined);
@@ -534,7 +521,7 @@ export async function siteJourney(container: Container, request: SiteRequest): P
     markJourneySeen(state);
     const stopped = await catchUpJourney(session);
     if (stopped) {
-      await post(client, session, channel.id, stopped);
+      await post(client, session, { guildId, channelId: channel.id }, stopped, false);
       return { aviso: plain(stopped.line) };
     }
     const where = { channelId: channel.id, guildId };
@@ -585,7 +572,7 @@ export async function siteJourney(container: Container, request: SiteRequest): P
       await saveSession(session);
       return { erro: plain(error) };
     }
-    await post(client, session, channel.id, { line });
+    await post(client, session, { guildId, channelId: channel.id }, { line }, false);
     return { aviso: plain(line) };
   });
 }

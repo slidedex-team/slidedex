@@ -6,6 +6,8 @@ import { cryptoRng } from "../../domain/pokemon/rng.js";
 import { pauseJourney } from "../campaign/journeyService.js";
 import { hasFlag, SAFARI_FLAG, snapshot } from "../campaign/script.js";
 import { buildScreen, openSession, saveSession, withCampaignLock } from "../campaign/service.js";
+import { deliverScreen } from "../playerThreads/notify.js";
+import { playerThread } from "../playerThreads/threads.js";
 import { loadWorld } from "../campaign/world.js";
 import { monMention } from "../pokemon/monEmoji.js";
 import { spriteFor } from "../pokemon/presentPokemon.js";
@@ -39,6 +41,13 @@ const dropWild = (container: Container, wild: ChatWild) => container.rooms?.dele
 
 const wilds = new Map<string, ChatWild>();
 let pool: WildEntry[] | undefined;
+/** Quando saiu o último selvagem do chat em cada servidor (para o intervalo mínimo do .adm canais aparicoes). */
+const lastSpawn = new Map<string, number>();
+
+/** O intervalo mínimo entre dois selvagens do chat no servidor já passou (minutes null ou 0: sem intervalo extra). */
+export function wildIntervalOk(last: number | undefined, now: number, minutes: number | null | undefined): boolean {
+  return !minutes || last === undefined || now - last >= minutes * 60_000;
+}
 
 /** Os selvagens do FireRed que o chat sorteia (o Pokémon da semana sai daqui também). */
 export function chatWildPool(container: Container): WildEntry[] {
@@ -81,6 +90,7 @@ export async function spawnChatWild(container: Container, channel: SendableChann
   if (chatWildIn(channel.id)) return false;
   const settings = await container.guildSettings.get(guildId);
   if (!settings.spawnsEnabled || (settings.spawnChannelIds.length && !settings.spawnChannelIds.includes(channel.id))) return false;
+  if (!wildIntervalOk(lastSpawn.get(guildId), now, settings.spawnIntervalMinutes)) return false;
   const pool = chatWildPool(container);
   if (!pool.length) return false;
   // o Pokémon da semana aparece mais
@@ -94,6 +104,7 @@ export async function spawnChatWild(container: Container, channel: SendableChann
     return undefined;
   });
   if (!sent) return false;
+  lastSpawn.set(guildId, now);
   wild.messageId = sent.id;
   await saveWild(container, wild);
   scheduleLeave(container, wild, (payload) => sent.edit(payload));
@@ -164,6 +175,15 @@ async function claim(container: Container, interaction: Parameters<typeof chatWi
   wilds.delete(wild.channelId);
   clearTimeout(wild.timer);
   await dropWild(container, wild);
+  // a batalha vai para o tópico de jogo de quem clicou: o cartão do chat só conta quem levou, e a tela nova sai lá
+  const thread = await playerThread(interaction.client, container, interaction.guildId, userId);
+  if (thread) {
+    await interaction.update({ ...noticeCard("⚔️ O " + monMention(container, wild.dex, name) + " selvagem foi atrás de **" + interaction.user.displayName + "**. A batalha é no tópico de jogo dele: <#" + thread.id + ">."), attachments: [], allowedMentions: { parse: [] } });
+    await deliverScreen(interaction.client, session, { guildId: interaction.guildId, channelId: thread.id }, { line: "💬 Você chamou o selvagem do chat: a batalha é aqui." }, false);
+    await interaction.followUp(ephemeral(errorNotice("⚔️ Ele está no seu tópico de jogo: <#" + thread.id + ">."))).catch(() => undefined);
+    return undefined;
+  }
+  // sem tópico (servidor sem canal de jogo e jogador sem tópico): a mensagem do chat vira a tela do jogo, como antes
   await saveSession(session, { channelId: interaction.channelId!, messageId: interaction.message.id });
   const payload = await buildScreen(session);
   await interaction.update({ ...payload, attachments: [] });

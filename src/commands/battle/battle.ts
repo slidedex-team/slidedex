@@ -1,5 +1,7 @@
 import { MessageFlags } from "discord.js";
 import { defineCommand } from "../../core/commands/types.js";
+import { slashCommand } from "../../core/slash/build.js";
+import { defineSlash } from "../../core/slash/types.js";
 import { defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
 import { busyOf } from "../../core/interactions/busy.js";
 import type { Container } from "../../core/container.js";
@@ -233,6 +235,7 @@ export default defineCommand({
   name: "batalha",
   description: "Mostra de novo a sua batalha em andamento.",
   aliases: ["battle", "b"],
+  slash: defineSlash({ data: slashCommand("batalha", "Mostra de novo a sua batalha em andamento"), visibility: "public", defer: true }),
   async execute({ message, prefix, container }) {
     const userId = message.author.id;
     await withBattleLock(userId, async () => {

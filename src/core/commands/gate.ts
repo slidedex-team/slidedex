@@ -1,0 +1,18 @@
+import type { Container } from "../container.js";
+import { playElsewhere, type ChannelLike } from "../../modules/playerThreads/threads.js";
+import { commandRateLimit, rateLimitText } from "./rateLimit.js";
+
+/** O que fazer com um comando digitado antes de rodar: seguir, pedir calma ou mandar para o canal de jogo. */
+export type CommandGate = { ok: true } | { ok: false; kind: "rate"; text: string; warn: boolean } | { ok: false; kind: "elsewhere"; text: string; channelId: string };
+
+/**
+ * A porta dos comandos digitados (com ponto e de barra): o limite de ritmo por pessoa e o canal de jogo (comando de jogo
+ * fora dele recebe "Jogue em #canal"). Os cliques nos botões não passam por aqui.
+ */
+export async function commandGate(container: Container, input: { userId: string; command: string; guildId: string | null; channel: ChannelLike }, now = Date.now()): Promise<CommandGate> {
+  const rate = commandRateLimit.take(input.userId, now);
+  if (!rate.ok) return { ok: false, kind: "rate", text: rateLimitText(rate.retryMs), warn: rate.warn };
+  const elsewhere = await playElsewhere(container, input.command, input.guildId, input.channel);
+  if (elsewhere) return { ok: false, kind: "elsewhere", channelId: elsewhere, text: "🎮 Jogue em <#" + elsewhere + ">: use `" + container.config.discord.prefix + "jogar` para abrir o seu tópico de jogo lá." };
+  return { ok: true };
+}

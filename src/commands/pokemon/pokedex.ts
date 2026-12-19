@@ -1,5 +1,9 @@
 import { MessageFlags } from "discord.js";
 import { defineCommand } from "../../core/commands/types.js";
+import { slashCommand } from "../../core/slash/build.js";
+import { argsOf } from "../../core/slash/options.js";
+import { defineSlash } from "../../core/slash/types.js";
+import { seenSpeciesChoices } from "../slashChoices.js";
 import { defineButton } from "../../core/interactions/types.js";
 import { dexLimit, hasPokedex, NO_POKEDEX, pokedexFlags } from "../../modules/pokedex/dex.js";
 import { decodeView, DEX_PREFIX, dexCryPayload, dexSelection, pokedexCard, type DexView } from "../../modules/pokedex/present.js";
@@ -37,6 +41,14 @@ export default defineCommand({
   description: "Abre a sua Pokédex: vistos, capturados, listas, habitats e a página de cada Pokémon.",
   aliases: ["dex"],
   usage: "[número ou nome do Pokémon]",
+  slash: defineSlash({
+    data: slashCommand("pokedex", "Abre a sua Pokédex, ou direto na página de uma espécie").addStringOption((option) =>
+      option.setName("especie").setDescription("Número ou nome de um Pokémon que você já viu").setAutocomplete(true).setMaxLength(40),
+    ),
+    args: (options) => argsOf(options, "especie"),
+    defer: true,
+    autocomplete: (focus, { userId, container }) => seenSpeciesChoices(container, userId, focus.value),
+  }),
   async execute({ message, args, prefix, container }) {
     if (!(await container.trainers.find(message.author.id))) {
       await message.reply(errorNotice(`Você ainda não começou! Use \`${prefix}cadastro\`.`));

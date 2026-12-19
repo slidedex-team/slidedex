@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { mapLabel, cellAt, cellBehavior, type World } from "../modules/campaign/world.js";
-import { biking } from "../modules/campaign/script.js";
+import { biking, DARK_SIGHT, isDark } from "../modules/campaign/script.js";
+import { DARK_RADIUS } from "../modules/campaign/render.js";
 import type { CampaignState } from "../modules/campaign/state.js";
 import type { SiteActivity } from "../modules/site/SiteSync.js";
 import type { PlayerRecord } from "./players.js";
@@ -58,6 +59,15 @@ export function playerStatus(world: World, record: PlayerRecord): { forma?: "bik
   return { ...(forma ? { forma } : {}), ...(estado ? { estado } : {}), ...(balao ? { balao } : {}) };
 }
 
+/**
+ * Caverna escura sem Flash (isDark, o mesmo do bot): a tela do bot fica preta fora de um círculo de DARK_RADIUS pixels
+ * em volta do meio do bloco do jogador, e só dá para ver o que está a até DARK_SIGHT blocos dele.
+ */
+export function darknessOf(world: World, record: PlayerRecord): { raio: number; alcance: number } | undefined {
+  const map = world.maps[record.state.map];
+  return map && isDark(map, { flags: record.state.flags } as CampaignState) ? { raio: DARK_RADIUS, alcance: DARK_SIGHT } : undefined;
+}
+
 /** O nome do lugar onde o jogador está (a cidade, rota ou prédio). */
 export const placeOf = (record: PlayerRecord) => mapLabel(record.state.map);
 
@@ -67,5 +77,11 @@ export const placeOf = (record: PlayerRecord) => mapLabel(record.state.map);
  */
 export function stateVersion(record: PlayerRecord): string {
   const { player: _player, journey: _journey, surfing: _surfing, ...story } = record.state;
-  return createHash("sha1").update(JSON.stringify(story)).digest("hex").slice(0, 12);
+  return createHash("sha1").update(MAP_RENDER + JSON.stringify(story)).digest("hex").slice(0, 12);
 }
+
+/**
+ * Muda quando muda o jeito de desenhar o mapa de quem entrou (a versão e o endereço das imagens mudam junto: nada fica
+ * com o desenho de antes nem com um erro guardado no navegador ou na CDN). 2: a cena do mapa e os scripts de entrada.
+ */
+const MAP_RENDER = "mapa-2:";

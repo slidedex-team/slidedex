@@ -11,6 +11,8 @@ test("parseRequests confere o formato do que vem do site", () => {
   assert.deepEqual(list, [ok]);
   const look = { id: "c3", userId: "123456789012345678", acao: "visual", item: "600000", at: 6 };
   assert.deepEqual(parseRequests({ pedidos: [look] }), [look], "o visual do personagem também é um pedido");
+  const challenge = { ...ok, id: "d4", via: "desafiar" };
+  assert.deepEqual(parseRequests({ pedidos: [challenge, { ...ok, id: "e5", via: "voar" }] }), [challenge, { ...ok, id: "e5" }], "o trajeto que enfrenta todos os treinadores vale; um desconhecido vira o mais rápido");
   assert.deepEqual(parseRequests({}), []);
   assert.deepEqual(parseRequests(null), []);
 });

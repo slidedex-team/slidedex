@@ -1,5 +1,8 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, StringSelectMenuBuilder, type Guild, type MessageActionRowComponentBuilder } from "discord.js";
 import { defineCommand } from "../../core/commands/types.js";
+import { slashCommand } from "../../core/slash/build.js";
+import { argsOf } from "../../core/slash/options.js";
+import { defineSlash } from "../../core/slash/types.js";
 import { customId, defineButton } from "../../core/interactions/types.js";
 import type { Container } from "../../core/container.js";
 import { loadWorld } from "../../modules/campaign/world.js";
@@ -13,7 +16,7 @@ const MEMBER_TTL_MS = 10 * 60_000;
 const memberCache = new Map<string, { at: number; checked: Set<string>; names: Map<string, string> }>();
 
 /** Quem destes treinadores está no servidor, pelo nome de usuário do Discord (o fetch por id não precisa do intent de membros). */
-async function guildNames(guild: Guild, userIds: string[]): Promise<Map<string, string>> {
+export async function guildNames(guild: Guild, userIds: string[]): Promise<Map<string, string>> {
   const cached = memberCache.get(guild.id);
   const known = cached && Date.now() - cached.at < MEMBER_TTL_MS ? cached : { at: Date.now(), checked: new Set<string>(), names: new Map<string, string>() };
   memberCache.set(guild.id, known);
@@ -104,6 +107,16 @@ export default defineCommand({
   description: "Mostra o ranking dos treinadores deste servidor: Pokédex, insígnias, Hall of Fame, shinies, dinheiro, tempo de jogo, minijogos e batalhas link.",
   aliases: ["rank", "top"],
   usage: "[categoria]",
+  slash: defineSlash({
+    data: slashCommand("ranking", "O ranking dos treinadores deste servidor").addStringOption((option) =>
+      option
+        .setName("categoria")
+        .setDescription("A categoria que abre primeiro")
+        .addChoices(...RANKING_CATEGORIES.map((category) => ({ name: category.label, value: category.id }))),
+    ),
+    args: (options) => argsOf(options, "categoria"),
+    defer: true,
+  }),
   async execute({ message, args, container }) {
     if (!message.guild) {
       await message.reply(errorNotice("O ranking é por servidor: use o comando dentro de um servidor."));

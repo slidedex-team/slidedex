@@ -205,7 +205,7 @@ test("AJUDA: o Menu do .jogar abre a ajuda do lugar numa mensagem só sua, com a
   assert.match(edits.at(-1)!, /ajd:u1:i:OVERWORLD:bot:0/);
   assert.match(edits.at(-1)!, /Viajar/);
   await helpButton.execute(interaction(["journey"]) as never, ["u1", "i", "OVERWORLD", "bot", "0"], container);
-  assert.match(edits.at(-1)!, /\.viagem/);
+  assert.match(edits.at(-1)!, /mapa do site/);
   assert.match(edits.at(-1)!, /ajd:u1:b:OVERWORLD:bot:0/);
   await helpButton.execute(interaction(["WILD_BATTLE"]) as never, ["u1", "c"], container);
   assert.match(edits.at(-1)!, /Ajuda · Batalha contra Pokémon selvagem/);

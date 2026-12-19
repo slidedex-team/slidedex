@@ -4,6 +4,7 @@ import { estimateOldPlayTimes } from "../../modules/campaign/playTime.js";
 import { resumeJourneys } from "../../modules/campaign/journeyService.js";
 import { startChat } from "../../modules/chat/engine.js";
 import { startErrorChannel } from "../../modules/ops/errorChannel.js";
+import { registerSlashOnReady, type SlashRest } from "../slash/register.js";
 
 export default defineEvent({
   event: Events.ClientReady,
@@ -13,6 +14,15 @@ export default defineEvent({
     // o canal de erros (.adm erros) primeiro: o que der errado daqui em diante já chega lá
     await startErrorChannel(client, client.container).catch((error: unknown) => logger.warn("Não consegui ligar o canal de erros", error));
     await permissions.loadApplicationOwners(client).catch((error) => logger.warn("Não consegui buscar o dono do app", error));
+    // os comandos de barra: no servidor do DISCORD_GUILD_ID (na hora) se o bot estiver nele, senão globais; só reenvia se mudou
+    const slashGuild = config.discord.guildId && client.guilds.cache.has(config.discord.guildId) ? config.discord.guildId : undefined;
+    void registerSlashOnReady(client.rest as unknown as SlashRest, {
+      clientId: client.application?.id ?? config.discord.clientId,
+      guildId: slashGuild,
+      commands: client.commands.all(),
+      logger,
+      otherGuilds: slashGuild ? client.guilds.cache.size - 1 : 0,
+    });
     // o tempo de jogo de quem jogou antes do relógio novo vem do progresso na campanha (uma vez)
     const estimated = await estimateOldPlayTimes(client.container).catch((error: unknown) => {
       logger.warn("Não consegui estimar o tempo de jogo", error);

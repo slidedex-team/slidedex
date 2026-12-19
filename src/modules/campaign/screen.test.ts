@@ -62,7 +62,7 @@ test("tela do jogo: o inicial vem do script, com Sim/Não e o pedido de apelido"
     await arrive(session.host, walk(session.host, route, noEncounters).arrival);
     session.state.frames = [];
   };
-  for (const label of [/Descer a escada/, /Sair para Pallet Town/, /Route 1/, /Poké Ball na mesa \(do meio\)/]) await go(label);
+  for (const label of [/Descer a escada/, /Sair para Pallet Town/, /Route 1/, /Poké Ball na mesa 2/]) await go(label);
   const ask = json(await buildScreen(session));
   assert.match(ask, /"label":"Sim"/);
   const { answerScript } = await import("./script.js");
@@ -309,17 +309,25 @@ test("etiquetas do mapa: nomes curtos do menu, uma por coisa e as iguais lado a 
   assert.equal(shortLabel("Falar com Cientista (da esquerda)"), "Cientista");
   assert.equal(shortLabel("Descer a escada"), "Escada");
   assert.equal(shortLabel("Placa da Route 1"), "Placa");
-  const destination = (key: string, label: string, targets: { x: number; y: number }[]) => ({ destination: { key, label, emoji: "", goals: [], targets } }) as never;
+  // os repetidos levam o mesmo número do menu (como as Lixeiras de Vermilion)
+  assert.equal(shortLabel("Falar com Arvorezinha 2", 2), "Arvorezinha 2");
+  assert.equal(shortLabel("Ir para Route 2 (1)", 1), "Route 2 (1)");
+  assert.equal(shortLabel("Subir a escada 3", 3), "Escada 3");
+  const destination = (key: string, label: string, targets: { x: number; y: number }[], index?: number) => ({ destination: { key, label, emoji: "", goals: [], targets, ...(index ? { index } : {}) } }) as never;
   const labels = routeLabels([
-    destination("o:BALL1", "Ver: Poké Ball na mesa (da esquerda)", [{ x: 8, y: 4 }]),
-    destination("o:BALL2", "Ver: Poké Ball na mesa (do meio)", [{ x: 9, y: 4 }]),
-    destination("o:BALL3", "Ver: Poké Ball na mesa (da direita)", [{ x: 10, y: 4 }]),
+    destination("o:BALL1", "Ver: Poké Ball na mesa 1", [{ x: 8, y: 4 }], 1),
+    destination("o:BALL2", "Ver: Poké Ball na mesa 2", [{ x: 9, y: 4 }], 2),
+    destination("o:BALL3", "Ver: Poké Ball na mesa 3", [{ x: 10, y: 4 }], 3),
+    destination("o:TREE1", "Arvorezinha 1", [{ x: 2, y: 8 }], 1),
+    destination("o:TREE2", "Arvorezinha 2", [{ x: 2, y: 11 }], 2),
     destination("o:MOM", "Falar com Mamãe", [{ x: 3, y: 5 }]),
     destination("c:MAP_ROUTE_1", "Ir para Route 1 (norte)", [{ x: 10, y: 0 }, { x: 11, y: 0 }, { x: 12, y: 0 }]),
     destination("e:up", "Andar para o norte", []),
   ]);
   assert.deepEqual(labels, [
-    { text: "Poké Ball na mesa", x: 9, y: 4 },
+    { text: "Poké Ball na mesa 1 a 3", x: 9, y: 4 },
+    { text: "Arvorezinha 1", x: 2, y: 8, tall: true },
+    { text: "Arvorezinha 2", x: 2, y: 11, tall: true },
     { text: "Mamãe", x: 3, y: 5, tall: true },
     { text: "Route 1", x: 11, y: 0 },
   ]);
@@ -701,7 +709,7 @@ test("tela do jogo: o botão Procurar só aparece em mapa com encontro e só fic
   assert.doesNotMatch(json(await buildScreen(session)), /:grass"/);
 });
 
-test("tela do jogo: Viajar lista os lugares visitados, mostra o caminho antes de partir e a viagem anda até parar", async () => {
+test("tela do jogo: as viagens começam só pelo site (o botão Viajar pelo site) e a viagem anda até parar", async () => {
   const { container, session } = await setup();
   const { cancelJourney, catchUpJourney, startJourney } = await import("./journeyService.js");
   const mew = createPokemon(data, { species: 151, level: 100, versionGroup: "firered-leafgreen", otId: 1 });
@@ -714,24 +722,17 @@ test("tela do jogo: Viajar lista os lugares visitados, mostra o caminho antes de
   session.state.vars.VAR_MAP_SCENE_VIRIDIAN_CITY_OLD_MAN = 2;
   session.state.flags.push("FLAG_SYS_B_DASH", "FLAG_WORLD_MAP_PALLET_TOWN", "FLAG_WORLD_MAP_VIRIDIAN_CITY");
   session.state.visited = ["MAP_ROUTE1", "MAP_VIRIDIAN_CITY"];
-  // o menu do .jogar tem só Viajar, os golpes de campo da equipe e as Opções (equipe e mochila têm comando próprio)
+  // o menu do .jogar não tem mais Viajar: o botão-link leva ao mapa do site (equipe e mochila têm comando próprio)
   const screen = json(await buildScreen(session));
-  assert.match(screen, /"value":"f:travel"/);
+  assert.doesNotMatch(screen, /"value":"f:travel"/);
   assert.doesNotMatch(screen, /"value":"f:party"|"value":"f:bag"/);
-  // o .viagem sem viagem: leva ao mapa do site e ao menu Viajar
+  assert.match(screen, /"label":"Viajar pelo site"/);
+  assert.match(screen, /mapa\?eu=1/);
+  // o .viagem sem viagem: só o mapa do site, sem menu de destinos no bot
   const idle = json(await journeyStatus(session));
   assert.match(idle, /Você não está viajando agora/);
-  assert.match(idle, /:jmenu:0"/);
+  assert.doesNotMatch(idle, /:jmenu:/);
   assert.match(idle, /mapa\?eu=1/);
-  const menu = json(await buildScreen(session, { journey: {} }));
-  assert.match(menu, /:jpick"/);
-  assert.match(menu, /"value":"h:PALLET_TOWN"/);
-  assert.match(menu, /"value":"m:ROUTE1"/);
-  const confirm = json(await buildScreen(session, { journey: { pick: "h:PALLET_TOWN" } }));
-  assert.match(confirm, /Viagem até Pallet Town/);
-  assert.match(confirm, /Route 1 → Pallet Town/);
-  assert.match(confirm, /:jgo:h:PALLET_TOWN"/);
-  assert.match(confirm, /❤️ Equipe: 1\/1 de pé · 100% do HP\./, "o estado da equipe antes de partir");
   // Repel de nível 100 na frente: nenhum selvagem para a viagem
   session.state.vars.VAR_REPEL_STEP_COUNT = 250;
   assert.equal(await startJourney(session, "h:PALLET_TOWN", { channelId: "c", guildId: null }), undefined);
@@ -874,9 +875,9 @@ test("viagem: a equipe fraca passa no Centro Pokémon do caminho, a fila segue s
   assert.ok(Number(session.state.vars.SLIDEDEX_STAT_STEPS) > 60, "os passos da viagem toda contam para o ranking");
 });
 
-test("viagem: o Partir do Discord (customId separado por \":\") começa a viagem até o lugar escolhido", async () => {
+test("viagem: os botões antigos de Viajar no Discord só avisam que as viagens começam pelo site", async () => {
   const { container, session } = await setup();
-  const { playButton } = await import("../../commands/game/play.js");
+  const { playButton, SITE_TRAVEL } = await import("../../commands/game/play.js");
   await container.game.addPokemon("u1", createPokemon(data, { species: 151, level: 100, versionGroup: "firered-leafgreen", otId: 1 }), null);
   session.state.map = "MAP_ROUTE1";
   session.state.player = { x: 10, y: 20, facing: "down", elevation: 3 };
@@ -885,12 +886,8 @@ test("viagem: o Partir do Discord (customId separado por \":\") começa a viagem
   session.state.flags.push("FLAG_SYS_B_DASH", "FLAG_WORLD_MAP_PALLET_TOWN", "FLAG_WORLD_MAP_VIRIDIAN_CITY");
   session.state.visited = ["MAP_ROUTE1", "MAP_VIRIDIAN_CITY"];
   await saveSession(session);
-  const confirm = json(await buildScreen(session, { journey: { pick: "h:VIRIDIAN_CITY" } }));
-  assert.match(confirm, /"custom_id":"jg:u1:jdodge:h:VIRIDIAN_CITY"/, "o botão Evitar treinadores na confirmação");
-  assert.doesNotMatch(confirm, /Evitando treinadores/);
-  const go = /"custom_id":"(jg:u1:jgo:[^"]+)"/.exec(confirm)![1]!;
   const edits: string[] = [];
-  const interaction = {
+  const interaction = (values?: string[]) => ({
     user: { id: "u1", username: "Leaf" },
     guildId: null,
     guild: null,
@@ -898,8 +895,9 @@ test("viagem: o Partir do Discord (customId separado por \":\") começa a viagem
     message: { id: "m1" },
     deferred: false,
     replied: false,
-    isStringSelectMenu: () => false,
-    isButton: () => true,
+    values,
+    isStringSelectMenu: () => Boolean(values),
+    isButton: () => !values,
     isModalSubmit: () => false,
     async deferUpdate() {
       this.deferred = true;
@@ -908,35 +906,19 @@ test("viagem: o Partir do Discord (customId separado por \":\") começa a viagem
       edits.push(json(payload));
       return { id: "m1" };
     },
-  };
-  // o Evitar treinadores da confirmação liga a opção e volta para a mesma confirmação (a chave tem ":")
-  await playButton.execute(interaction as never, "jg:u1:jdodge:h:VIRIDIAN_CITY".split(":").slice(1), container);
-  assert.match(edits.at(-1) ?? "", /Evitando treinadores/);
-  assert.match(edits.at(-1) ?? "", /jg:u1:jgo:h:VIRIDIAN_CITY/);
-  assert.equal((await container.campaigns.get("u1"))!.state.options?.dodgeTrainers, true);
-  // como o interactionCreate: tudo depois do prefixo, separado por ":"
-  const [, ...args] = go.split(":");
-  await playButton.execute(interaction as never, args, container);
-  assert.doesNotMatch(edits.at(-1) ?? "", /Não dá para chegar/);
-  assert.match(edits.at(-1) ?? "", /Viajando até Viridian City/);
-  assert.equal((await container.campaigns.get("u1"))!.state.journey?.label, "Viridian City");
-
-  // chegou: o menu Viajar ganha os atalhos (último Centro e voltar para onde saiu), também pelo customId
-  const { catchUpJourney } = await import("./journeyService.js");
-  const live = (await openSession(container, "u1", "Leaf", null)) as Session;
-  live.state.vars.VAR_REPEL_STEP_COUNT = 2000;
-  for (let guard = 0; guard < 5 && live.state.journey?.until !== undefined; guard++) await catchUpJourney(live, live.state.journey.until);
-  assert.equal(live.state.map, "MAP_VIRIDIAN_CITY");
-  assert.equal(live.state.lastTrip?.label, "Route 1");
-  live.state.respawn = "HEAL_LOCATION_PALLET_TOWN";
-  await saveSession(live);
-  const menu = json(await buildScreen(live, { journey: {} }));
-  assert.match(menu, /"label":"Último Centro: Pallet Town"/);
-  assert.match(menu, /"label":"Voltar para Route 1"/);
-  const quick = /"custom_id":"(jg:u1:jquick:p:ROUTE1:[^"]+)"/.exec(menu)![1]!;
-  await playButton.execute(interaction as never, quick.split(":").slice(1), container);
-  assert.match(edits.at(-1) ?? "", /Viagem até Route 1 \(ponto marcado\)/);
-  assert.match(edits.at(-1) ?? "", /:jgo:p:ROUTE1:10:20"/, "volta para o bloco exato de onde saiu");
+  });
+  // como o interactionCreate: tudo depois do prefixo, separado por ":" (a chave do lugar tem ":")
+  for (const id of ["jg:u1:jgo:h:VIRIDIAN_CITY", "jg:u1:jmenu:0", "jg:u1:jquick:h:PALLET_TOWN", "jg:u1:jdodge:h:VIRIDIAN_CITY", "jg:u1:jfly:VIRIDIAN_CITY"]) {
+    await playButton.execute(interaction() as never, id.split(":").slice(1), container);
+    assert.match(edits.at(-1) ?? "", /As viagens agora são só pelo site/, id);
+  }
+  await playButton.execute(interaction(["f:travel"]) as never, ["u1", "field"], container);
+  assert.ok(edits.at(-1)?.includes(SITE_TRAVEL.slice(0, 30)), "o Viajar antigo do menu");
+  await playButton.execute(interaction(["poke-ball"]) as never, ["u1", "jrepel", "h:VIRIDIAN_CITY"], container);
+  const saved = (await container.campaigns.get("u1"))!.state;
+  assert.equal(saved.journey, undefined, "nenhuma viagem começou pelo bot");
+  assert.equal(saved.options?.dodgeTrainers, undefined);
+  assert.equal(saved.map, "MAP_ROUTE1");
 });
 
 test("Opções: o menu de campo tem Opções e o estilo de batalha troca entre TROCAR (Shift) e FIXO (Set) como no jogo", async () => {
@@ -950,8 +932,8 @@ test("Opções: o menu de campo tem Opções e o estilo de batalha troca entre T
   const screen = json(await buildScreen(session));
   assert.match(screen, /"value":"f:options"/);
   assert.match(screen, /Estilo de batalha: TROCAR \(Shift\)/);
-  // o menu do jogo: Viajar e Opções (equipe e mochila ficam no .equipe e no .mochila)
-  assert.match(screen, /"placeholder":"📋 Menu: Viajar, Opções…"/);
+  // o menu do jogo: Opções e Ajuda (equipe e mochila ficam no .equipe e no .mochila; viajar é pelo site)
+  assert.match(screen, /"placeholder":"📋 Menu: Opções, Ajuda…"/);
   assert.doesNotMatch(screen, /"value":"f:party"|"value":"f:bag"/);
   const replies: { flags?: number }[] = [];
   const edits: string[] = [];
@@ -1003,6 +985,15 @@ test("Opções: o menu de campo tem Opções e o estilo de batalha troca entre T
   await playButton.execute(interaction() as never, ["u1", "opt", "repel"], container);
   assert.equal((await container.campaigns.get("u1"))!.state.options?.autoRepel, false);
   assert.equal((await container.campaigns.get("u1"))!.state.options?.battleStyle, "shift", "uma opção não mexe nas outras");
+  // onde chegam os avisos do jogo: o select das Opções (no tópico, por DM ou desligados)
+  assert.match(edits.at(-1)!, /"custom_id":"jg:u1:opt:notify"/);
+  assert.match(edits.at(-1)!, /Avisos do jogo:\*\* No meu tópico/);
+  await playButton.execute(interaction(["dm"]) as never, ["u1", "opt", "notify"], container);
+  assert.equal((await container.campaigns.get("u1"))!.state.options?.notify, "dm");
+  assert.match(edits.at(-1)!, /Avisos do jogo:\*\* Por mensagem direta/);
+  await playButton.execute(interaction(["off"]) as never, ["u1", "opt", "notify"], container);
+  assert.equal((await container.campaigns.get("u1"))!.state.options?.notify, "off");
+  assert.equal((await container.campaigns.get("u1"))!.state.options?.autoRepel, false, "os avisos não mexem nas outras opções");
 });
 
 test("viagem: save antigo ganha as cidades conhecidas e as rotas curtas entre elas na lista de visitados", async () => {

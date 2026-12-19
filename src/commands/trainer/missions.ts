@@ -1,5 +1,7 @@
 import { ContainerBuilder } from "discord.js";
 import { defineCommand } from "../../core/commands/types.js";
+import { slashCommand } from "../../core/slash/build.js";
+import { defineSlash } from "../../core/slash/types.js";
 import type { Container } from "../../core/container.js";
 import { dayStart, shiftDay, dayKey, weekEnd, weekKey } from "../../modules/chat/rules.js";
 import { monMention } from "../../modules/pokemon/monEmoji.js";
@@ -44,6 +46,7 @@ export default defineCommand({
   name: "missoes",
   description: "Mostra as suas missões do dia e da semana, o Pokémon da semana e os prêmios.",
   aliases: ["missões", "missao", "missão", "tarefas", "quests"],
+  slash: defineSlash({ data: slashCommand("missoes", "Suas missões do dia e da semana, o Pokémon da semana e os prêmios"), defer: true }),
   async execute({ message, prefix, container }) {
     if (!(await container.trainers.find(message.author.id))) {
       await message.reply(errorNotice(`Você ainda não começou! Use \`${prefix}cadastro\`.`));

@@ -31,6 +31,13 @@ import site from "./general/site.js";
 import admin from "./admin/admin.js";
 import evento, { eventButton } from "./admin/evento.js";
 import { mysteryGiftButton } from "../modules/mysteryGift/player.js";
+import { playSlash } from "./game/playSlash.js";
+import { adminSlash, eventSlash } from "./admin/adminSlash.js";
+
+// os comandos de barra do .jogar e dos comandos do dono ficam em arquivos próprios
+play.slash ??= playSlash;
+admin.slash ??= adminSlash;
+evento.slash ??= eventSlash;
 
 export function buildCommandSections(): CommandSection[] {
   const sections: CommandSection[] = [

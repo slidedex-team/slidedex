@@ -1,4 +1,4 @@
-import { ActionRowBuilder, MessageFlags, ModalBuilder, TextInputBuilder, TextInputStyle, type ButtonInteraction, type ModalSubmitInteraction, type StringSelectMenuInteraction } from "discord.js";
+import { ActionRowBuilder, MessageFlags, ModalBuilder, PermissionFlagsBits, TextInputBuilder, TextInputStyle, type ButtonInteraction, type Client, type Guild, type Message, type ModalSubmitInteraction, type StringSelectMenuInteraction } from "discord.js";
 import { defineCommand } from "../../core/commands/types.js";
 import type { Container } from "../../core/container.js";
 import { customId, defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
@@ -27,7 +27,9 @@ import { buildScreen, journeyStatus, fieldAbilities, fieldParty, VS_SEEKER_ITEM,
 import { PC_BOX_NAME_LENGTH, PC_TEXT } from "../../modules/pc-render/index.js";
 import { needsForget, relearnableMoves, teachTutorMove, tutorCheck } from "../../modules/campaign/tutor.js";
 import { mapLabel } from "../../modules/campaign/world.js";
-import { cancelJourney, catchUpJourney, clearJourneyQueue, continueJourney, journeyRepel, markJourneySeen, queueJourney, refreshJourney, startJourney } from "../../modules/campaign/journeyService.js";
+import { cancelJourney, catchUpJourney, clearJourneyQueue, continueJourney, journeyRepel, markJourneySeen, queueJourney, refreshJourney } from "../../modules/campaign/journeyService.js";
+import { bringToThread, ensurePlayerThread, pointTo, type ChannelLike } from "../../modules/playerThreads/threads.js";
+import { NOTIFY_MODES, retireScreen, type NotifyMode } from "../../modules/playerThreads/notify.js";
 import { premierBallBonus } from "../../modules/shop/catalog.js";
 import { errorNotice, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
 import { helpCard, screenHelpContext } from "../../modules/help/index.js";
@@ -56,7 +58,10 @@ const money = (value: number) => "₽" + value.toLocaleString("pt-BR");
 type Respond = (payload: V2Payload) => Promise<unknown>;
 
 /** A caminhada terminou: aplica a chegada (cena, porta, encontro). */
-/** Union Room: o convite de troca ou de batalha para o outro jogador da sala vai para o canal. */
+/**
+ * Union Room: o convite de troca ou de batalha para o outro jogador da sala vai logo abaixo da tela, no tópico de jogo de
+ * quem chamou (o outro jogador entra no tópico e é marcado lá, nunca no canal da conversa).
+ */
 async function unionAction(session: Session, interaction: ComponentInteraction, action: string, [otherId, format]: string[]): Promise<void> {
   const { container, state, userId } = session;
   if (state.map !== UNION_ROOM || (!otherId && action !== "uchat")) return present(session, interaction);
@@ -75,7 +80,8 @@ async function unionAction(session: Session, interaction: ComponentInteraction, 
   if (action === "utrade") {
     const opened = await openTradeInvite(container, container.config.discord.prefix, { userId, name: session.playerName }, { userId: other.userId, name: other.name });
     if ("error" in opened) return present(session, interaction, { notice: "⚠️ " + opened.error });
-    await present(session, interaction, { notice: "🔁 O convite de troca para **" + other.name + "** está no canal." });
+    await present(session, interaction, { notice: "🔁 O convite de troca para **" + other.name + "** está logo abaixo." });
+    await bringToThread(interaction.channel, [other.userId]);
     await interaction.followUp(opened.payload).catch((error: unknown) => container.logger?.warn("Convite de troca da Union Room falhou", error));
     return;
   }
@@ -87,7 +93,8 @@ async function unionAction(session: Session, interaction: ComponentInteraction, 
     format: format === "double" ? "double" : "single",
   });
   if ("error" in created) return present(session, interaction, { notice: "⚠️ " + created.error });
-  await present(session, interaction, { notice: "⚔️ A sala da batalha com **" + other.name + "** está no canal." });
+  await present(session, interaction, { notice: "⚔️ A sala da batalha com **" + other.name + "** está logo abaixo." });
+  await bringToThread(interaction.channel, [other.userId]);
   const sent = await interaction.followUp({ ...lobbyCard(container, created.row), allowedMentions: { users: [other.userId] } }).catch((error: unknown) => {
     container.logger?.warn("Sala de batalha da Union Room falhou", error);
     return undefined;
@@ -115,28 +122,31 @@ async function meetAction(session: Session, interaction: ComponentInteraction, a
   if (action === "mtrade") {
     const opened = await openTradeInvite(container, container.config.discord.prefix, { userId, name: session.playerName }, { userId: other.userId, name: other.name });
     if ("error" in opened) return present(session, interaction, { meet, notice: "⚠️ " + opened.error });
-    await present(session, interaction, { meet, notice: "🔁 O convite de troca para **" + other.name + "** está no canal." });
+    await present(session, interaction, { meet, notice: "🔁 O convite de troca para **" + other.name + "** está logo abaixo." });
+    await bringToThread(interaction.channel, [other.userId]);
     await interaction.followUp(opened.payload).catch((error: unknown) => container.logger?.warn("Convite de troca do mapa falhou", error));
     return;
   }
   const problem = await challengeBlocker(container, container.config.discord.prefix, { userId }, { userId: other.userId, name: other.name, bot: false });
   if (problem) return present(session, interaction, { meet, notice: "⚠️ " + problem });
-  // a sala vai como mensagem nova no canal (followUp); a tela do jogo é editada depois, com o aviso certo
+  // a sala vai como mensagem nova logo abaixo, no tópico de quem chamou (followUp); a tela do jogo é editada depois
   if (!interaction.deferred && !interaction.replied) await interaction.deferUpdate();
+  await bringToThread(interaction.channel, [other.userId]);
   const opened = await openChallenge(container, interaction, userId, other.userId, format === "double" ? "double" : "single").catch((error: unknown) => {
     container.logger?.warn("Sala de batalha do mapa falhou", error);
     return { error: "Não consegui abrir a sala da batalha." };
   });
-  return present(session, interaction, { meet, notice: "error" in opened ? "⚠️ " + opened.error : "⚔️ A sala da batalha com **" + other.name + "** está no canal." });
+  return present(session, interaction, { meet, notice: "error" in opened ? "⚠️ " + opened.error : "⚔️ A sala da batalha com **" + other.name + "** está logo abaixo." });
 }
 
-/** Union Room: o bate-papo (union_room_chat.c). Entra no que está aberto ou abre um novo no canal. */
+/** Union Room: o bate-papo (union_room_chat.c). Entra no que está aberto ou abre um novo logo abaixo da tela. */
 async function unionChat(session: Session, interaction: ComponentInteraction, other: { userId: string; name: string } | undefined): Promise<void> {
   const { container, userId } = session;
   const started = await startUnionChat(interaction.client, container, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, user: { userId, name: session.playerName }, ...(other ? { other: { userId: other.userId, name: other.name } } : {}) });
   if ("error" in started) return present(session, interaction, { notice: "💬 " + started.error });
   if ("joined" in started) return present(session, interaction, { notice: "💬 Você entrou no bate-papo: " + chatLink(started.joined) });
-  await present(session, interaction, { notice: "💬 O bate-papo está aberto no canal" + (other ? " e **" + other.name + "** foi chamado." : ". Quem está na Union Room pode entrar.") });
+  await present(session, interaction, { notice: "💬 O bate-papo está aberto logo abaixo" + (other ? " e **" + other.name + "** foi chamado." : ". Quem está na Union Room pode entrar.") });
+  if (other) await bringToThread(interaction.channel, [other.userId]);
   const sent = await interaction.followUp({ ...started.payload, allowedMentions: { users: started.mention ? [started.mention] : [] } }).catch((error: unknown) => {
     container.logger?.warn("Bate-papo da Union Room falhou", error);
     return undefined;
@@ -148,8 +158,9 @@ async function finishTravel(session: Session): Promise<{ encounter?: { species: 
   const travel = session.state.travel;
   if (!travel) return {};
   session.state.travel = undefined;
-  // o selvagem da parada da viagem: quando a batalha acabar, a viagem continua sozinha
-  if (travel.hold && travel.arrival.kind === "encounter" && session.state.journey) session.state.journey.resume = true;
+  // o selvagem da parada da viagem (e o treinador, no trajeto que enfrenta todos): quando a batalha acabar, a viagem continua sozinha
+  const challenged = travel.arrival.kind === "trainer" && session.state.journey?.via === "desafiar";
+  if (travel.hold && (travel.arrival.kind === "encounter" || challenged) && session.state.journey) session.state.journey.resume = true;
   const result = await arrive(session.host, travel.arrival);
   // a rodada no mato acabou sem nada: os passos andados (com Repel, só passa quem tem nível para isso)
   const quiet = travel.search && travel.arrival.kind === "none" && !result.encounter;
@@ -380,7 +391,7 @@ async function handleField(session: Session, interaction: StringSelectMenuIntera
   }
   void busyOf(interaction)?.now();
   session.host.abilities = await fieldAbilities(session);
-  if (key === "f:travel") return present(session, interaction, { journey: {} });
+  if (key === "f:travel") return present(session, interaction, { notice: SITE_TRAVEL });
   if (key === "f:options") return present(session, interaction, { settings: true });
   if (key === "f:mgift") return openMysteryGift(session, interaction);
   if (key === "f:" + VS_SEEKER_KEY) {
@@ -458,14 +469,18 @@ async function walkRoute(session: Session, interaction: ComponentInteraction, ro
   scheduleArrival(session, interaction, until);
 }
 
-/** Partir (do menu Viajar), partir com Repel, ou continuar a viagem parada (com ou sem Repel). */
+/** As viagens começam só pelo site: o aviso para os botões e menus antigos de Viajar que ainda estejam em alguma tela. */
+export const SITE_TRAVEL = "🧭 As viagens agora são só pelo site: no mapa, clique num lugar e escolha **Viajar até aqui** (o botão **Viajar pelo site** abre o mapa). Os avisos da viagem chegam aqui no seu tópico de jogo.";
+
+/** Continuar a viagem parada (com ou sem Repel). Começar uma viagem nova é só pelo site. */
 async function journeyStart(session: Session, interaction: ComponentInteraction, action: string, key: string | undefined): Promise<void> {
+  if (action === "jgo" || key) return present(session, interaction, { notice: SITE_TRAVEL });
   void busyOf(interaction)?.now();
   const where = { channelId: interaction.channelId, guildId: interaction.guildId };
   const repel = action === "jrepel" && interaction.isStringSelectMenu() ? interaction.values[0] : undefined;
   if (action === "jrepel" && !repel) return present(session, interaction);
-  const error = action === "jgo" || (action === "jrepel" && key) ? await startJourney(session, key ?? "", where, repel) : await continueJourney(session, where, repel);
-  if (error) return present(session, interaction, { notice: "⚠️ " + error, ...(key ? { journey: { pick: key } } : {}) });
+  const error = await continueJourney(session, where, repel);
+  if (error) return present(session, interaction, { notice: "⚠️ " + error });
   return present(session, interaction);
 }
 
@@ -667,15 +682,26 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
       }
       case "stay":
         return present(session, interaction);
+      // o menu Viajar de antes (as viagens começam só pelo site agora)
       case "jmenu":
-        if (state.script || state.frames.length) return present(session, interaction);
-        void busyOf(interaction)?.now();
-        return present(session, interaction, { journey: { page: Number(rest[0]) || 0 } });
       case "jpick":
-        if (!interaction.isStringSelectMenu() || state.script || state.frames.length) return present(session, interaction);
-        void busyOf(interaction)?.now();
-        return present(session, interaction, { journey: { pick: interaction.values[0] ?? "" } });
+      case "jdodge":
+      case "jquick":
+      case "jfly":
+        return present(session, interaction, { notice: SITE_TRAVEL });
       case "opt": {
+        if (rest[0] === "notify") {
+          // onde chegam os avisos do jogo (o select das Opções)
+          const picked = interaction.isStringSelectMenu() ? interaction.values[0] : rest[1];
+          const mode: NotifyMode = picked === "dm" || picked === "off" ? picked : "thread";
+          state.options = { ...state.options, notify: mode };
+          const notices: Record<NotifyMode, string> = {
+            thread: "🧵 Avisos do jogo **no seu tópico**: as paradas da viagem, os lembretes e o cabo ligado chegam lá marcando você.",
+            dm: "📩 Avisos do jogo **por mensagem direta**: a tela chega no tópico sem marcar e o aviso vai na sua DM (libere as mensagens diretas do servidor).",
+            off: "🔕 Avisos do jogo **desligados**: a tela chega no tópico sem marcar ninguém.",
+          };
+          return present(session, interaction, { settings: true, notice: notices[mode] });
+        }
         if (rest[0] === "repel") {
           const on = !state.options?.autoRepel;
           state.options = { ...state.options, autoRepel: on };
@@ -698,18 +724,6 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         state.options = { ...state.options, battleStyle: style };
         return present(session, interaction, { settings: true, notice: style === "set" ? "📌 Estilo de batalha: **FIXO (Set)**. O jogo não pergunta mais se você quer trocar quando o treinador manda o próximo Pokémon." : "🔄 Estilo de batalha: **TROCAR (Shift)**. O jogo pergunta se você quer trocar quando o treinador manda o próximo Pokémon." });
       }
-      case "jdodge": {
-        // o botão da confirmação da viagem: liga ou desliga e mostra o caminho novo
-        if (state.script || state.frames.length) return present(session, interaction);
-        state.options = { ...state.options, dodgeTrainers: !state.options?.dodgeTrainers };
-        void busyOf(interaction)?.now();
-        return present(session, interaction, { journey: { pick: rest.join(":") } });
-      }
-      case "jquick":
-        // os atalhos (último Centro, voltar): a chave tem ":" e o customId é separado por ":"
-        if (state.script || state.frames.length) return present(session, interaction);
-        void busyOf(interaction)?.now();
-        return present(session, interaction, { journey: { pick: rest.join(":") } });
       case "jgo":
       case "jrepel":
       case "jcont":
@@ -724,14 +738,6 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         const label = state.journey?.label;
         cancelJourney(session);
         return present(session, interaction, label ? { notice: "🧭 Viagem até **" + label + "** cancelada. Você ficou em **" + mapLabel(state.map) + "**." } : {});
-      }
-      case "jfly": {
-        if (state.script || state.frames.length) return present(session, interaction);
-        void busyOf(interaction)?.now();
-        session.host.abilities = await fieldAbilities(session);
-        const error = await flyTo(session.host, "HEAL_LOCATION_" + (rest[0] ?? ""));
-        if (!error) cancelJourney(session);
-        return present(session, interaction, error ? { notice: error } : {});
       }
       case "pass": {
         // "Sim" na pergunta da passagem: atravessa pelo destino do menu (a porta, escada ou saída bem à frente)
@@ -772,6 +778,7 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
           players.push({ userId: user.id, name: member?.displayName ?? user.displayName });
         }
         let sentId: string | undefined;
+        await bringToThread(interaction.channel, picked.map((user) => user.id));
         const error = await openMinigameRoom(
           container,
           { kind: pause.game, guildId: interaction.guildId ?? "", channelId: interaction.channelId, players },
@@ -787,7 +794,7 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
           interaction.client,
           () => {
             state.script = undefined;
-            state.frames = [snapshot(session.host, "Pode ir.\nA sala do " + MINIGAME_TITLES[pause.game] + " está no canal: quando todos entrarem, o jogo começa lá.")];
+            state.frames = [snapshot(session.host, "Pode ir.\nA sala do " + MINIGAME_TITLES[pause.game] + " está logo abaixo: quando todos entrarem, o jogo começa lá.")];
           },
         );
         if (error && !sentId) return present(session, interaction, { notice: "⚠️ " + error });
@@ -1394,38 +1401,93 @@ export const playButton = defineButton({
   },
 });
 
+/** Quem pediu a tela do jogo (o .jogar com ponto, o /jogar): nada aqui depende da mensagem do comando. */
+export interface PlayRequest {
+  client: Client;
+  userId: string;
+  /** O nome de usuário do Discord (o save usa) e o nome no servidor (o nome do tópico). */
+  username: string;
+  displayName: string;
+  guild: Guild | null;
+  guildId: string | null;
+  /** O canal onde o comando foi usado. */
+  channel: (ChannelLike & { isSendable(): boolean; send?: (payload: V2Payload) => Promise<Message> }) | null;
+  /** Responder no próprio canal do comando (o .jogar dentro do tópico responde à mensagem); sem isso, manda no canal. */
+  replyHere?: (payload: V2Payload) => Promise<Message>;
+  /** Dono do bot ou quem gerencia o servidor: recebe a dica de como escolher o canal de jogo. */
+  admin?: boolean;
+}
+
+export type PlayResult = { error: string } | { message: Message; threadId?: string; moved: boolean; created: boolean; hint?: string };
+
+/** A dica para a administração quando o servidor ainda não escolheu o canal de jogo. */
+export function gameChannelHint(prefix: string): string {
+  return "-# ⚙️ Dica para a administração: `" + prefix + "adm canais jogo #canal` escolhe o canal onde os tópicos de jogo nascem (cada jogador ganha o seu tópico lá).";
+}
+
+/**
+ * Abre a tela do jogo no tópico do jogador ("Jogo de <nome>", aberto ou reaproveitado; desarquiva se precisar) e apaga a
+ * tela anterior: uma tela só por jogador. Sem tópico (sem servidor ou sem permissão), a tela vai no próprio canal.
+ */
+export async function openGame(container: Container, request: PlayRequest): Promise<PlayResult> {
+  const { userId, client, guild, channel } = request;
+  const prefix = container.config.discord.prefix;
+  return withCampaignLock(userId, async (): Promise<PlayResult> => {
+    const opened = await openSession(container, userId, request.username, request.guildId, guild);
+    if ("error" in opened) return { error: opened.error };
+    await expireIfIdle(container, userId);
+    if (await container.battles.get(userId)) return { error: "Você está numa batalha. Use `" + prefix + "batalha` para voltar a ela." };
+    if (opened.state.battle || opened.state.battleResult) await settleBattle(opened);
+    markJourneySeen(opened.state);
+    let notice = (await catchUpJourney(opened))?.notice;
+    if (opened.state.travel && !opened.state.travel.hold && Date.now() >= opened.state.travel.until) {
+      const travel = opened.state.travel;
+      opened.state.travel = undefined;
+      // encontro que ficou para trás (o bot reiniciou no meio da caminhada) não volta
+      const result = travel.arrival.kind === "encounter" ? {} : await arrive(opened.host, travel.arrival);
+      if (result.soon) notice = "🚧 **" + result.soon + "** chega em breve!";
+    }
+    // o Continuar do jogo (TryStartQuestLogPlayback): voltando depois de um tempo, "Da última vez…" antes do mapa
+    const recap = questLogDue(opened.state) ? await questLogScreen(opened, notice) : undefined;
+    noteQuestLogActivity(opened.state);
+    const payload = recap ?? (await buildScreen(opened, notice ? { notice } : {}));
+    const previous = await container.campaigns.get(userId).catch(() => undefined);
+    const place = guild ? await ensurePlayerThread(container, guild, { id: userId, name: request.displayName }, channel) : undefined;
+    const moved = Boolean(place && place.thread.id !== channel?.id);
+    const sent = place && (moved || !request.replyHere) ? await place.thread.send(payload) : request.replyHere ? await request.replyHere(payload) : channel?.isSendable() && channel.send ? await channel.send(payload) : undefined;
+    if (!sent) return { error: "Não consegui abrir a tela do jogo aqui." };
+    await saveSession(opened, { channelId: sent.channelId, messageId: sent.id });
+    await retireScreen(client, previous, sent.id);
+    // a administração fica sabendo como escolher o canal de jogo (no tópico novo) ou por que o tópico não abriu
+    if (request.admin && place?.created && !place.configured) await place.thread.send({ content: gameChannelHint(prefix), allowedMentions: { parse: [] }, flags: MessageFlags.SuppressNotifications }).catch(() => undefined);
+    const hint = request.admin && !place && guild && container.playerThreads ? "-# ⚙️ Dica para a administração: não consegui criar o tópico de jogo aqui. O bot precisa de **Criar tópicos públicos** e **Enviar mensagens em tópicos** neste canal (ou escolha outro com `" + prefix + "adm canais jogo #canal`)." : undefined;
+    return { message: sent, ...(place ? { threadId: place.thread.id } : {}), moved, created: Boolean(place?.created), ...(hint ? { hint } : {}) };
+  });
+}
+
 export default defineCommand({
   name: "jogar",
-  description: "Abre o jogo: o mapa onde você está e tudo o que dá para fazer (andar, falar, entrar nos lugares).",
+  description: "Abre o jogo no seu tópico de jogo: o mapa onde você está e tudo o que dá para fazer (andar, falar, entrar nos lugares).",
   aliases: ["play", "jogo", "mapa"],
   async execute({ message, container }) {
-    const userId = message.author.id;
-    await withCampaignLock(userId, async () => {
-      const opened = await openSession(container, userId, message.author.username, message.guildId, message.guild);
-      if ("error" in opened) {
-        await message.reply(errorNotice(opened.error));
-        return;
-      }
-      await expireIfIdle(container, userId);
-      if (await container.battles.get(userId)) {
-        await message.reply(errorNotice("Você está numa batalha. Use `" + container.config.discord.prefix + "batalha` para voltar a ela."));
-        return;
-      }
-      if (opened.state.battle || opened.state.battleResult) await settleBattle(opened);
-      markJourneySeen(opened.state);
-      let notice = (await catchUpJourney(opened))?.notice;
-      if (opened.state.travel && !opened.state.travel.hold && Date.now() >= opened.state.travel.until) {
-        const travel = opened.state.travel;
-        opened.state.travel = undefined;
-        // encontro que ficou para trás (o bot reiniciou no meio da caminhada) não volta
-        const result = travel.arrival.kind === "encounter" ? {} : await arrive(opened.host, travel.arrival);
-        if (result.soon) notice = "🚧 **" + result.soon + "** chega em breve!";
-      }
-      // o Continuar do jogo (TryStartQuestLogPlayback): voltando depois de um tempo, "Da última vez…" antes do mapa
-      const recap = questLogDue(opened.state) ? await questLogScreen(opened, notice) : undefined;
-      noteQuestLogActivity(opened.state);
-      const sent = await message.reply(recap ?? (await buildScreen(opened, notice ? { notice } : {})));
-      await saveSession(opened, { channelId: sent.channelId, messageId: sent.id });
+    const admin = container.permissions.isOwner(message.author.id) || Boolean(message.member?.permissions?.has?.(PermissionFlagsBits.ManageGuild));
+    const result = await openGame(container, {
+      client: message.client,
+      userId: message.author.id,
+      username: message.author.username,
+      displayName: message.member?.displayName ?? message.author.displayName,
+      guild: message.guild,
+      guildId: message.guildId,
+      channel: message.channel,
+      replyHere: (payload) => message.reply(payload),
+      admin,
     });
+    if ("error" in result) {
+      await message.reply(errorNotice(result.error));
+      return;
+    }
+    // chamou de outro canal: uma resposta discreta que some (com o comando), e o jogo segue no tópico
+    if (result.moved && result.threadId) await pointTo(message, "🎮 Seu jogo está em <#" + result.threadId + ">." + (result.hint ? "\n" + result.hint : ""));
+    else if (result.hint) await pointTo(message, result.hint, 30_000);
   },
 });

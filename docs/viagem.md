@@ -2,26 +2,19 @@
 
 [← Voltar ao README](../README.md) · [Todos os documentos](README.md)
 
-A viagem anda sozinha até um lugar, passo a passo, como se o jogador fosse clicando. Ela começa no menu **🧭 Viajar** do `.jogar`, no `.viagem` ou no [mapa do site](#pelo-site).
+A viagem anda sozinha até um lugar, passo a passo, como se o jogador fosse clicando. Ela começa só pelo [mapa do site](#pelo-site): o `.jogar` tem o botão **🧭 Viajar pelo site**, que abre o mapa já no seu personagem. No Discord ficam a execução da viagem (as paradas, a chegada), o `.viagem` para acompanhar e os botões de continuar, usar Repel e cancelar. Os botões e menus antigos de Viajar que ainda estejam em alguma tela só avisam que a viagem é pelo site.
 
 ## Para onde dá para ir
 
-- **🧭 Viajar** leva a pé até um lugar onde o jogador já esteve: as cidades e os Centros de rota já visitados, as rotas e as entradas de caverna onde ele já pisou. A viagem roda em segundo plano.
-- A lista vem do mais perto ao mais longe, com botões para passar as páginas.
-- Antes de partir, a tela mostra o caminho, o tempo previsto, se o Repel está ativo e, quando dá, sugere o **Fly**.
+- No site, dá para viajar até qualquer ponto do mapa aonde o caminho já esteja aberto no seu jogo, inclusive lugares ainda não visitados. A viagem roda em segundo plano no bot.
 - Saves de antes da lista de lugares visitados ganham sozinhos as cidades já conhecidas (as mesmas do Fly e do Town Map) e as rotas curtas que ligam duas delas.
-
-### Atalhos
-
-- **🏥 Último Centro:** o Centro para onde o jogador volta se apagar.
-- **↩️ Voltar para…:** depois de uma viagem, volta ao bloco exato de onde ela saiu.
 
 ## O comando `.viagem`
 
 - Mostra a viagem como um trajeto do Google Maps: o mapa com o caminho que falta, desenhado pelo site a partir dos blocos de Kanto, com o seu personagem, o destino e os treinadores que veem o caminho.
 - Mostra também os passos dados e os que faltam, a chegada, o que tem no caminho e a fila.
 - Botões: **Atualizar**, **Continuar** e **Cancelar**.
-- Sem viagem, leva ao mapa do site e ao menu Viajar.
+- Sem viagem, leva ao mapa do site (o botão **Viajar pelo site**).
 
 ## Tempo e caminho
 
@@ -34,8 +27,8 @@ A viagem anda sozinha até um lugar, passo a passo, como se o jogador fosse clic
 
 ## Paradas
 
-- A viagem para no que pararia o jogador e avisa numa mensagem nova no canal onde ela começou, marcando o jogador.
-- O encontro ou a batalha espera sem prazo, com um lembrete depois de 3 horas.
+- A viagem para no que pararia o jogador e avisa numa mensagem nova no **tópico de jogo** dele (a tela anterior some: uma tela só). Ele é marcado lá, recebe uma DM com o link ou nada, como escolheu em **🔔 Avisos do jogo** nas Opções. Nada vai para o canal da conversa.
+- O encontro ou a batalha espera sem prazo, com um lembrete depois de 3 horas (no tópico, por DM ou desligado, como os avisos).
 - A tela mostra onde ele está e a chegada prevista, com:
   - **Usar Repel:** vale dali em diante; quando acaba, outro igual é usado sozinho (veja também o **🧴 Repel automático** nas [Opções](telas.md#opções));
   - **Cancelar:** ele fica exatamente onde estava naquele instante;
@@ -102,7 +95,10 @@ Escolhido o destino, o painel mostra os **trajetos** como no Google Maps:
 
 - **Mais rápido**;
 - **Menos mato** (foge dos passos com Pokémon selvagem), quando existe e é de fato melhor nisso;
-- **Sem treinadores** (foge da visão dos treinadores ainda não enfrentados), quando existe e é de fato melhor nisso.
+- **Sem treinadores** (foge da visão dos treinadores ainda não enfrentados), quando existe e é de fato melhor nisso;
+- **Todos os treinadores** (passa pela visão de cada treinador ainda não enfrentado), quando enfrenta mais treinadores que o mais rápido. Sem nenhum a enfrentar, aparece desativado com o motivo.
+
+**Todos os treinadores**, como funciona: valem só os mapas por onde o mais rápido já passa (rotas, cidades e cavernas, sem entrar em prédios nem Ginásios; se o destino é uma rota inteira, a viagem acaba ao pisar nela, então os de lá ficam de fora). Os blocos de cada treinador são os mesmos que param o jogador no jogo (a visão até a parede, quem só olha para um lado, as duplas, e só quem ainda não foi vencido; a revanche do Vs Seeker não entra). O caminho vai sempre até a visão mais perto (em tempo de caminhada), marca aquele treinador e procura o próximo; depois do último, segue pelo mais rápido até o destino. Quem não dá para alcançar fica de fora. Na viagem, cada treinador para a viagem como sempre e, depois da vitória, ela continua sozinha (o caminho é refeito a partir dali, já sem quem foi vencido). O resumo da viagem no Discord mostra o trajeto escolhido.
 
 Cada trajeto mostra o tempo, os passos, o mato e os treinadores. O escolhido fica em azul no mapa e os outros em cinza, e dá para **Partir** com ou sem Repel. O trajeto vai junto no pedido e o bot anda exatamente por ele.
 
@@ -117,5 +113,5 @@ Cada trajeto mostra o tempo, os passos, o mato e os treinadores. O escolhido fic
 
 ### Como o site fala com o bot
 
-- O site só guarda o pedido. O bot busca os pedidos a cada 3 segundos (com o mesmo `SITE_SYNC_TOKEN`), faz tudo como no Discord, inclusive o aviso no canal do último `.jogar` marcando o jogador, e devolve a resposta para o site mostrar.
+- O site só guarda o pedido. O bot busca os pedidos a cada 3 segundos (com o mesmo `SITE_SYNC_TOKEN`), faz tudo como no Discord, inclusive a tela nova no tópico de jogo do jogador (sem marcar: foi ele que pediu), e devolve a resposta para o site mostrar.
 - Cada pessoa só vê e mexe na própria viagem.

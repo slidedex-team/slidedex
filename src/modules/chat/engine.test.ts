@@ -5,7 +5,7 @@ import type { Container } from "../../core/container.js";
 import { openDatabase } from "../../db/client.js";
 import { ChatRepository } from "../../db/repositories/ChatRepository.js";
 import { GameData } from "../gamedata/GameData.js";
-import { chatMessage, payChatWeeks } from "./engine.js";
+import { chatMessage, chatReactions, payChatWeeks } from "./engine.js";
 import { CHAT_DAY_GOAL, CHAT_EGG_STEPS, EGG_CYCLE_STEPS, weekKey } from "./rules.js";
 
 const NOW = Date.UTC(2026, 11, 15, 15);
@@ -63,7 +63,7 @@ test("conversa: a mensagem que conta move ovo, amizade, sequência e semana", as
   const day = (await chat.player("u1"))!;
   assert.equal(day.dayMessages, CHAT_DAY_GOAL);
   assert.equal(day.streak, 1);
-  assert.equal(replies.length, 1, "a meta do dia avisa uma vez");
+  assert.equal(replies.length, 0, "a conversa não ganha cartão no chat: a meta do dia vira a reação 🔥");
   assert.equal(money.get("u1"), 200);
   // 5 mensagens = 320 passos: um ciclo do ovo (1 -> 0) e ele fica pronto para chocar no próximo passo
   assert.equal(party[0]!.data.friendship, 0);
@@ -72,11 +72,18 @@ test("conversa: a mensagem que conta move ovo, amizade, sequência e semana", as
   // amizade: +1 por mensagem no primeiro que não é ovo (218 -> 223, passa dos 220 das evoluções)
   assert.equal(party[1]!.data.friendship, 223);
   assert.equal(day.friendshipDay, 5);
-  assert.deepEqual(reactions.sort(), ["💖", "🥚"]);
+  assert.deepEqual(reactions.sort(), ["💖", "🔥", "🥚"].sort());
   assert.deepEqual(await chat.week("g1", weekKey(NOW)), [{ userId: "u1", points: 5, channelId: "c1" }]);
   // quem não tem treinador não ganha nada (mas a mensagem ainda esquenta o canal)
   await chatMessage(container, fakeMessage("nobody", "oi gente, tudo certo por aí?", NOW));
   assert.equal(await chat.player("nobody"), undefined);
+});
+
+test("conversa: missão e conquista viram a reação do começo da linha", () => {
+  assert.deepEqual(chatReactions("📋 Missão do dia cumprida: Mande 10 mensagens."), ["📋"]);
+  assert.deepEqual(chatReactions("🎉 Todas as missões do dia cumpridas!"), ["🎉"]);
+  assert.deepEqual(chatReactions("🏅 Conquista desbloqueada"), ["🏅"]);
+  assert.deepEqual(chatReactions("sem emoji"), []);
 });
 
 test("conversa: o pódio da semana é pago uma vez e avisa no canal do 1º lugar", async () => {

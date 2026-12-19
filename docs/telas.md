@@ -77,10 +77,11 @@ No mesmo menu do `.jogar` fica a janela OPTION do jogo:
 - **Estilo de batalha:** **TROCAR (Shift)** ou **FIXO (Set)** (veja [Batalhas](batalha.md#estilo-de-batalha)).
 - **Cena de batalha:** **LIGADA** ou **DESLIGADA**. Desligada, as batalhas da campanha mandam cada turno como imagem parada, sem os GIFs dos golpes.
 
-E duas opções do bot:
+E as opções do bot:
 
 - **🧴 Repel automático:** quando o efeito acaba (andando pelos botões ou viajando), usa sozinho outro Repel igual ao último enquanto houver na mochila.
-- **🙈 Evitar treinadores:** o caminho do Viajar desvia da visão dos treinadores ainda não enfrentados (veja [Viagem](viagem.md#tempo-e-caminho)).
+- **🙈 Evitar treinadores:** o caminho das viagens (que começam pelo site) desvia da visão dos treinadores ainda não enfrentados (veja [Viagem](viagem.md#tempo-e-caminho)).
+- **🔔 Avisos do jogo:** onde chegam as paradas e a chegada da viagem, o lembrete da viagem parada e o cabo do Cable Club ligado: **No meu tópico** (marcando você, o padrão), **Por mensagem direta** (a tela chega no tópico sem marcar e o aviso vai na DM com o link) ou **Desligados**.
 
 ## Cartão de treinador
 

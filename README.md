@@ -52,10 +52,17 @@ Junto com o bot há o site [slidedex.squareweb.app](https://slidedex.squareweb.a
 
 ### Viagem · [detalhes](docs/viagem.md)
 
-- **🧭 Viajar** anda sozinho até um lugar já visitado, pelo caminho mais curto e no tempo de ir clicando.
+- **🧭 Viajar pelo site:** as viagens começam no mapa do site (o botão **Viajar pelo site** do `.jogar` abre ele); o bot anda sozinho pelo caminho e no tempo de ir clicando.
 - Para em encontros, treinadores e cenas, com **🏃 Fugir**, **Usar Repel**, **Cancelar** e **Continuar**.
 - Passa no Centro Pokémon quando a equipe está fraca, tem fila de até 3 destinos e atalhos.
-- Pelo site: clique no mapa, escolha o trajeto (Mais rápido, Menos mato, Sem treinadores) e acompanhe ao vivo.
+- No site: clique no mapa, escolha o trajeto (Mais rápido, Menos mato, Sem treinadores) e acompanhe ao vivo. As paradas e a chegada avisam no seu tópico de jogo.
+
+### Servidor organizado · [detalhes](docs/configuracao.md#canais-do-servidor)
+
+- **🧵 Um tópico por jogador:** o `.jogar` abre (ou reaproveita) o tópico público "Jogo de <nome>" no canal de jogo. Tela, batalhas, loja, PC e avisos ficam lá; o canal principal fica para a conversa.
+- **Uma tela só:** abrir o jogo de novo apaga a tela anterior.
+- **Canais pelo `.adm canais`:** canal de jogo, canal de aparições (com intervalo mínimo) e canal de avisos (o Acontecendo do site em cartão agrupado).
+- **Avisos onde você quiser:** nas Opções do jogo, no tópico, por DM ou desligados. O que a conversa dá vira reação na sua mensagem, e há limite de ritmo nos comandos.
 
 ### Conversa e comunidade · [detalhes](docs/conversa.md)
 
@@ -97,31 +104,31 @@ Junto com o bot há o site [slidedex.squareweb.app](https://slidedex.squareweb.a
 
 ## Comandos
 
-Prefixo padrão `.`. Atalhos e detalhes em [docs/comandos.md](docs/comandos.md).
+Digite `/` no Discord: os comandos de barra respondem só para você (o `/jogar` e o `/batalha` ficam no seu tópico de jogo). Os comandos com ponto (prefixo padrão `.`) continuam valendo. Opções, atalhos e detalhes em [docs/comandos.md](docs/comandos.md).
 
 | Comando | O que faz |
 |:--|:--|
-| `.jogar` | Abre o jogo no mapa onde você está. |
-| `.viagem` | Mostra a viagem em andamento. |
-| `.cadastro` | Cria o treinador: menino ou menina e o relógio. |
-| `.perfil [@usuário]` | Cartão de treinador. |
-| `.relogio` | Relógio do jogo. |
-| `.missoes` | Missões do dia e da semana. |
-| `.conquistas` | Conquistas e título do cartão. |
-| `.conversa` | O que a conversa já fez pelo seu jogo. |
-| `.ranking [categoria]` | Ranking do servidor. |
-| `.pokedex [número ou nome]` | Pokédex do jogo. |
-| `.equipe [info\|lider\|item <posição>]` | Tela de equipe; pela posição (1 a 6) abre o resumo, põe em primeiro ou mexe no item. |
-| `.equipe posicao <posição> <posição>` | Troca dois Pokémon da equipe de lugar. |
-| `.batalha` | Mostra de novo a batalha em andamento. |
-| `.mochila [bolso]` | Mochila do jogo. |
-| `.mochila usar <item> [posição]` | Usa um item direto (num Pokémon da equipe, pela posição). |
-| `.site` | Link do site. |
-| `.ajuda [comando]` | Lista os comandos e o que dá para fazer no jogo, com um menu para ver cada um. |
+| `/jogar` (`.jogar`) | Abre o jogo no seu tópico de jogo, no mapa onde você está. |
+| `.viagem` | Mostra a viagem em andamento (as viagens começam pelo mapa do site). |
+| `/cadastro` (`.cadastro`) | Cria o treinador: menino ou menina e o relógio. |
+| `/perfil [jogador:]` (`.perfil [@usuário]`) | Cartão de treinador. |
+| `/relogio` (`.relogio`) | Relógio do jogo. |
+| `/missoes` (`.missoes`) | Missões do dia e da semana. |
+| `/conquistas` (`.conquistas`) | Conquistas e título do cartão. |
+| `/conversa` (`.conversa`) | O que a conversa já fez pelo seu jogo. |
+| `/ranking [categoria:]` (`.ranking`) | Ranking do servidor. |
+| `/pokedex [especie:]` (`.pokedex [número ou nome]`) | Pokédex do jogo. |
+| `/equipe ver\|info\|lider\|item` (`.equipe`) | Tela de equipe; pela posição (1 a 6, com a equipe no autocompletar) abre o resumo, põe em primeiro ou mexe no item. |
+| `/equipe posicao de: para:` (`.equipe posicao 1 2`) | Troca dois Pokémon da equipe de lugar. |
+| `/batalha` (`.batalha`) | Mostra de novo a batalha em andamento. |
+| `/mochila ver [bolso:]` (`.mochila`) | Mochila do jogo. |
+| `/mochila usar item: [posicao:]` (`.mochila usar`) | Usa um item direto (num Pokémon da equipe, pela posição). |
+| `/site` (`.site`) | Link do site. |
+| `/ajuda [comando:]` (`.ajuda`) | Lista os comandos e o que dá para fazer no jogo, com um menu para ver cada um. |
 
 ## Como rodar
 
-Requisitos: Node.js 22.12+ e um bot no [Discord Developer Portal](https://discord.com/developers/applications) com o **Message Content Intent** ligado.
+Requisitos: Node.js 22.12+ e um bot no [Discord Developer Portal](https://discord.com/developers/applications) com o **Message Content Intent** ligado, convidado com os escopos `bot` e `applications.commands` (os comandos de barra se registram sozinhos ao ligar).
 
 ```bash
 git clone https://github.com/slidedex-team/slidedex.git
@@ -141,7 +148,7 @@ O banco SQLite fica em `storage/` e as migrações rodam sozinhas. Num bot novo,
 | `DISCORD_BOT_TOKEN` | Token do bot. |
 | `DISCORD_CLIENT_ID` | ID da aplicação. |
 | `DISCORD_BOT_PREFIX` | Prefixo dos comandos. |
-| `DISCORD_GUILD_ID` | Servidor de desenvolvimento (opcional). |
+| `DISCORD_GUILD_ID` | Servidor onde os comandos de barra aparecem na hora (opcional; sem ele, ficam globais). |
 | `DATABASE_URL` | Banco libSQL/SQLite. |
 | `BOT_OWNER_IDS` | IDs extras de dono, separados por vírgula. |
 | `LOG_LEVEL` | `debug`, `info`, `warn` ou `error`. |

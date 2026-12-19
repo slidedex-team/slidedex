@@ -1,5 +1,8 @@
 import { ContainerBuilder } from "discord.js";
 import { defineCommand } from "../../core/commands/types.js";
+import { partySlotOption, slashCommand } from "../../core/slash/build.js";
+import { argsOf } from "../../core/slash/options.js";
+import { defineSlash } from "../../core/slash/types.js";
 import type { Container } from "../../core/container.js";
 import { customId, defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
 import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
@@ -14,6 +17,7 @@ import { partyCard } from "../../modules/trainers/presentParty.js";
 import { PARTY_SIZE } from "../../modules/trainers/TrainerService.js";
 import { row, selectMenu } from "../../modules/ui/picker.js";
 import { COLORS, componentEmoji, errorNotice, ephemeral, noticeCard, text, v2, type V2Payload } from "../../modules/ui/v2.js";
+import { partyChoices } from "../slashChoices.js";
 
 // o select da tela de Pokémon (party:<userId>, o valor é a posição) e os ▲▼ das mensagens antigas (party:<userId>:<cursor>)
 export const partyButton = defineButton({
@@ -223,6 +227,23 @@ export default defineCommand({
   description: "Mostra sua equipe (até 6), como o POKéMON do menu do jogo. Pela posição na equipe (1 a 6): info abre o resumo, lider põe em primeiro, posicao troca dois de lugar e item dá ou tira o item. Ex.: .equipe info 2, .equipe lider 3, .equipe posicao 1 2.",
   aliases: ["pokemon", "party", "time"],
   usage: "[info|lider|item <posição> | posicao <posição> <posição>]",
+  slash: defineSlash({
+    data: slashCommand("equipe", "Sua equipe: resumo, líder, ordem e item segurado")
+      .addSubcommand((sub) => sub.setName("ver").setDescription("Mostra a sua equipe"))
+      .addSubcommand((sub) => sub.setName("info").setDescription("Abre o resumo de um Pokémon da equipe").addIntegerOption((option) => partySlotOption(option, false)))
+      .addSubcommand((sub) => sub.setName("lider").setDescription("Põe um Pokémon em primeiro na equipe").addIntegerOption((option) => partySlotOption(option, true)))
+      .addSubcommand((sub) =>
+        sub
+          .setName("posicao")
+          .setDescription("Troca dois Pokémon de lugar na equipe")
+          .addIntegerOption((option) => partySlotOption(option, true, "de", "Posição de um deles (1 a 6)"))
+          .addIntegerOption((option) => partySlotOption(option, true, "para", "Posição do outro (1 a 6)")),
+      )
+      .addSubcommand((sub) => sub.setName("item").setDescription("Dá ou tira o item segurado de um Pokémon").addIntegerOption((option) => partySlotOption(option, true))),
+    args: (options) => (!options.subcommand || options.subcommand === "ver" ? [] : [options.subcommand, ...argsOf(options, "posicao", "de", "para")]),
+    defer: true,
+    autocomplete: (focus, { userId, container }) => partyChoices(container, userId, focus.value),
+  }),
   async execute({ message, args, prefix, container }) {
     const trainer = await container.trainers.find(message.author.id);
     if (!trainer) {

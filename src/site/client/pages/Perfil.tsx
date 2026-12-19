@@ -354,7 +354,7 @@ export function NoGame() {
           </ButtonLink>
         }
       >
-        Mande .cadastro num canal com o SlideDex e escolha o seu personagem. O perfil aparece aqui depois.
+        Use /cadastro num canal com o SlideDex e escolha o seu personagem. O perfil aparece aqui depois.
       </EmptyState>
     </Page>
   );
