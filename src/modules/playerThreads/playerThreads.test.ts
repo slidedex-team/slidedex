@@ -21,7 +21,7 @@ import { wildIntervalOk } from "../chat/wild.js";
 import { AnnounceFeed, isAnnounced } from "./announce.js";
 import { channelIdOf, channelSettings } from "./channels.js";
 import { notifyMode } from "./modes.js";
-import { notifyPlayer, REOPENED, retireScreen } from "./notify.js";
+import { ACTIVE_MS, deliverScreen, notifyPlayer, REOPENED, retireScreen } from "./notify.js";
 import { ensurePlayerThread, GAME_COMMANDS, playElsewhere, pointTo, threadName } from "./threads.js";
 
 const data = await GameData.load();
@@ -32,6 +32,8 @@ function fakeThread(id: string, parentId: string, state: { archived?: boolean; l
   const sent: unknown[] = [];
   const deleted: string[] = [];
   const edited: { id: string; payload: unknown }[] = [];
+  /** as mensagens do tópico, da mais velha para a mais nova (as do bot e as que o teste põe) */
+  const log: { id: string; channelId: string; url: string; createdTimestamp: number; editedTimestamp: number | null; edit: (payload: unknown) => Promise<unknown> }[] = [];
   const members = new Set<string>();
   const thread = {
     id,
@@ -44,6 +46,7 @@ function fakeThread(id: string, parentId: string, state: { archived?: boolean; l
     sent,
     deleted,
     edited,
+    log,
     members: { cache: { has: (userId: string) => members.has(userId) }, add: async (userId: string) => void members.add(userId) },
     memberIds: members,
     isThread: () => true,
@@ -55,11 +58,26 @@ function fakeThread(id: string, parentId: string, state: { archived?: boolean; l
     },
     async send(payload: unknown) {
       sent.push(payload);
-      return { id: id + "-m" + sent.length, channelId: id, url: thread.url + "/" + sent.length, delete: async () => undefined };
+      const message = {
+        id: id + "-m" + sent.length,
+        channelId: id,
+        url: thread.url + "/" + sent.length,
+        createdTimestamp: Date.now(),
+        editedTimestamp: null as number | null,
+        delete: async () => undefined,
+        async edit(change: unknown) {
+          edited.push({ id: message.id, payload: change });
+          message.editedTimestamp = Date.now();
+          return message;
+        },
+      };
+      log.push(message);
+      return message;
     },
     messages: {
       delete: async (messageId: string) => void deleted.push(messageId),
       edit: async (messageId: string, payload: unknown) => void edited.push({ id: messageId, payload }),
+      fetch: async () => ({ first: () => log.at(-1) }),
     },
   };
   return thread;
@@ -234,6 +252,52 @@ test("uma tela só: sem poder apagar, a tela antiga vira o aviso de que foi aber
   assert.ok(payload.includes(REOPENED));
   assert.doesNotMatch(payload, /"type":2/, "sem botões");
   assert.equal(await retireScreen(client, { channelId: "t9", messageId: "nova" }, "nova"), "none", "a própria tela nova não some");
+});
+
+test("sem spam: com a tela por último no tópico, a viagem atualiza ela no lugar; marca só quem saiu do jogo", async () => {
+  const { container } = await setup();
+  const { openGame } = await import("../../commands/game/play.js");
+  const { openSession } = await import("../campaign/service.js");
+  const fake = fakeGuild();
+  const geral = fake.textChannel("geral");
+  const opened = await openGame(container, { client: fake.client, userId: "u1", username: "leaf", displayName: "Leaf", guild: fake.guild, guildId: "g1", channel: geral } as never);
+  assert.ok(!("error" in opened));
+  const thread = fake.thread(opened.threadId!);
+  const screen = thread.log[0]!;
+  const session = async () => {
+    const result = await openSession(container, "u1", "leaf", "g1", fake.guild);
+    assert.ok(!("error" in result));
+    return result;
+  };
+  const deliver = async (line: string, ping: boolean, now = Date.now()) => deliverScreen(fake.client, await session(), { guildId: "g1" }, { line }, ping, now);
+  // pedido do site e parada com o jogador jogando: a mesma mensagem muda, nada novo e ninguém marcado
+  assert.ok(await deliver("🧭 A viagem continuou pelo site.", false));
+  assert.ok(await deliver("🌿 Um Rattata selvagem apareceu!", true));
+  assert.equal(thread.sent.length, 1, "nenhuma mensagem nova");
+  assert.deepEqual(thread.edited.map((entry) => entry.id), [screen.id, screen.id]);
+  assert.match(json(thread.edited[1]!.payload), /Rattata selvagem apareceu/);
+  assert.doesNotMatch(json(thread.edited[1]!.payload), /<@u1>/);
+  assert.equal((await container.campaigns.get("u1"))?.messageId, screen.id);
+  // a tela parada há mais de 5 minutos: o jogador saiu, a parada chega numa mensagem nova marcando ele e a velha some
+  assert.ok(await deliver("🏁 Chegou em Pewter City!", true, Date.now() + ACTIVE_MS + 1000));
+  assert.equal(thread.sent.length, 2);
+  assert.match(json(thread.sent[1]), /<@u1> 🏁 Chegou em Pewter City!/);
+  assert.deepEqual(thread.deleted, [screen.id]);
+  // alguém escreveu depois da tela: a tela nova desce para o fim (sem marcar, foi o próprio jogador que pediu)
+  thread.log.push({ ...thread.log[1]!, id: "conversa", edit: async () => undefined });
+  assert.ok(await deliver("🧹 Fila de destinos limpa pelo site.", false));
+  assert.equal(thread.sent.length, 3);
+  assert.doesNotMatch(json(thread.sent[2]), /<@u1>/);
+  // com DM: longe do jogo, a tela muda no lugar e o aviso vai na DM com o link
+  const dms: string[] = [];
+  (fake.client as unknown as { users: unknown }).users = { fetch: async () => ({ send: async (payload: { content: string }) => void dms.push(payload.content) }) };
+  const dm = await session();
+  dm.state.options = { ...dm.state.options, notify: "dm" };
+  const edits = thread.edited.length;
+  assert.ok(await deliverScreen(fake.client, dm, { guildId: "g1" }, { line: "❗ Um treinador viu você!" }, true, Date.now() + ACTIVE_MS + 1000));
+  assert.equal(thread.sent.length, 3);
+  assert.equal(thread.edited.length, edits + 1);
+  assert.match(dms[0]!, /Um treinador viu você!\nhttps:\/\/discord\.com\/channels\/g1\//);
 });
 
 test("avisos do jogador: no tópico marcando, por DM com o link ou desligados", async () => {

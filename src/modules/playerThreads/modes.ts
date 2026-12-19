@@ -4,8 +4,8 @@ import type { CampaignState } from "../campaign/state.js";
 export type NotifyMode = "thread" | "dm" | "off";
 
 export const NOTIFY_MODES: Record<NotifyMode, { label: string; description: string; emoji: string }> = {
-  thread: { label: "No meu tópico", description: "A tela nova chega no seu tópico de jogo, marcando você lá", emoji: "🧵" },
-  dm: { label: "Por mensagem direta", description: "A tela chega no tópico sem marcar, e o aviso vai na sua DM", emoji: "📩" },
+  thread: { label: "No meu tópico", description: "Longe do jogo, a tela nova chega no seu tópico marcando você", emoji: "🧵" },
+  dm: { label: "Por mensagem direta", description: "Longe do jogo, o aviso vai na sua DM com o link da tela", emoji: "📩" },
   off: { label: "Desligados", description: "A tela chega no tópico sem marcar e sem DM", emoji: "🔕" },
 };
 

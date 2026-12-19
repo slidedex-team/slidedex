@@ -696,7 +696,7 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
           const mode: NotifyMode = picked === "dm" || picked === "off" ? picked : "thread";
           state.options = { ...state.options, notify: mode };
           const notices: Record<NotifyMode, string> = {
-            thread: "🧵 Avisos do jogo **no seu tópico**: as paradas da viagem, os lembretes e o cabo ligado chegam lá marcando você.",
+            thread: "🧵 Avisos do jogo **no seu tópico**: as paradas da viagem, os lembretes e o cabo ligado chegam lá marcando você (enquanto você joga, a tela só se atualiza).",
             dm: "📩 Avisos do jogo **por mensagem direta**: a tela chega no tópico sem marcar e o aviso vai na sua DM (libere as mensagens diretas do servidor).",
             off: "🔕 Avisos do jogo **desligados**: a tela chega no tópico sem marcar ninguém.",
           };

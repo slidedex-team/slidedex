@@ -1,4 +1,4 @@
-import { ContainerBuilder, MessageFlags, TextDisplayBuilder, type Client } from "discord.js";
+import { ContainerBuilder, MessageFlags, TextDisplayBuilder, type Client, type Message, type SendableChannels } from "discord.js";
 import type { Container } from "../../core/container.js";
 import type { CampaignState } from "../campaign/state.js";
 import { notifyMode } from "./modes.js";
@@ -33,12 +33,27 @@ async function directMessage(client: Client, userId: string, content: string): P
   return user.send({ content: content.slice(0, 2000), allowedMentions: { parse: [] } }).then(() => true, () => false);
 }
 
+/** A tela mexeu (o jogador clicou nela, ou pediu algo pelo site) há menos que isto: ele está jogando agora, e a parada só atualiza a tela. */
+export const ACTIVE_MS = 5 * 60_000;
+
+/** A tela guardada no save, se ela ainda é a última mensagem do canal (dá para atualizar no lugar sem ela sumir lá em cima). */
+async function lastScreen(channel: SendableChannels, previous: { channelId: string | null; messageId: string | null } | undefined): Promise<Message | undefined> {
+  if (!previous?.messageId || previous.channelId !== channel.id || !("messages" in channel)) return undefined;
+  try {
+    const latest = (await channel.messages.fetch({ limit: 1 })).first();
+    return latest?.id === previous.messageId ? latest : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
- * A tela do jogo numa mensagem nova, com a linha do que houve: no tópico do jogador no servidor (ou no canal de antes,
- * se o servidor não tem como abrir tópico). Marca o jogador só se ele quer o aviso no tópico; com DM, o aviso vai na DM
- * com o link. A tela anterior some (uma tela só).
+ * A tela do jogo com a linha do que houve, no tópico do jogador no servidor (ou no canal de antes, se o servidor não
+ * tem como abrir tópico). Sem spam: se a tela do jogador ainda é a última mensagem ali, ela é atualizada no lugar. Uma
+ * mensagem nova só sai para marcar quem não está jogando agora (a tela parada há mais de 5 minutos) ou quando já há
+ * outras mensagens depois da tela; aí a anterior some (uma tela só). Com DM, o aviso vai na DM com o link.
  */
-export async function deliverScreen(client: Client, session: Session, where: { guildId: string | null; channelId?: string | null }, stopped: { line: string; notice?: string }, ping = true): Promise<boolean> {
+export async function deliverScreen(client: Client, session: Session, where: { guildId: string | null; channelId?: string | null }, stopped: { line: string; notice?: string }, ping = true, now = Date.now()): Promise<boolean> {
   const { container, userId } = session;
   const mode = notifyMode(session.state);
   const previous = await container.campaigns.get(userId).catch(() => undefined);
@@ -49,16 +64,31 @@ export async function deliverScreen(client: Client, session: Session, where: { g
     return false;
   }
   const screen = await buildScreen(session, stopped.notice ? { notice: stopped.notice } : {});
-  const mention = ping && mode === "thread";
+  const current = await lastScreen(channel, previous);
+  const away = !current || now - (current.editedTimestamp ?? current.createdTimestamp) > ACTIVE_MS;
+  const alert = ping && away;
+  const mention = alert && mode === "thread";
   const head = new TextDisplayBuilder().setContent((mention ? "<@" + userId + "> " : "") + stopped.line);
-  const sent = await channel.send({ components: [head, ...screen.components], files: screen.files, flags: screen.flags, allowedMentions: { users: mention ? [userId] : [] } }).catch((error: unknown) => {
+  const payload = { components: [head, ...screen.components], files: screen.files, flags: screen.flags, allowedMentions: { users: mention ? [userId] : [] } };
+  if (current && !mention) {
+    const edited = await current.edit({ ...payload, attachments: [] }).then(
+      () => true,
+      () => false,
+    );
+    if (edited) {
+      await saveSession(session, { channelId: current.channelId, messageId: current.id });
+      if (alert && mode === "dm") await directMessage(client, userId, plain(stopped.line) + "\n" + current.url);
+      return true;
+    }
+  }
+  const sent = await channel.send(payload).catch((error: unknown) => {
     container.logger?.warn("Não consegui mandar a tela do jogo de " + userId, error);
     return undefined;
   });
   await saveSession(session, sent ? { channelId: sent.channelId, messageId: sent.id } : undefined);
   if (!sent) return false;
   await retireScreen(client, previous, sent.id);
-  if (ping && mode === "dm") await directMessage(client, userId, plain(stopped.line) + "\n" + sent.url);
+  if (alert && mode === "dm") await directMessage(client, userId, plain(stopped.line) + "\n" + sent.url);
   return true;
 }
 

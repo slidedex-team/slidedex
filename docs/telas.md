@@ -81,7 +81,7 @@ E as opções do bot:
 
 - **🧴 Repel automático:** quando o efeito acaba (andando pelos botões ou viajando), usa sozinho outro Repel igual ao último enquanto houver na mochila.
 - **🙈 Evitar treinadores:** o caminho das viagens (que começam pelo site) desvia da visão dos treinadores ainda não enfrentados (veja [Viagem](viagem.md#tempo-e-caminho)).
-- **🔔 Avisos do jogo:** onde chegam as paradas e a chegada da viagem, o lembrete da viagem parada e o cabo do Cable Club ligado: **No meu tópico** (marcando você, o padrão), **Por mensagem direta** (a tela chega no tópico sem marcar e o aviso vai na DM com o link) ou **Desligados**.
+- **🔔 Avisos do jogo:** onde chegam as paradas e a chegada da viagem, o lembrete da viagem parada e o cabo do Cable Club ligado: **No meu tópico** (marcando você, o padrão), **Por mensagem direta** (a tela chega no tópico sem marcar e o aviso vai na DM com o link) ou **Desligados**. Quem está jogando agora (a tela mexeu nos últimos 5 minutos) não é marcado nem recebe DM: a tela só é atualizada no lugar.
 
 ## Cartão de treinador
 

@@ -27,7 +27,7 @@ A viagem anda sozinha até um lugar, passo a passo, como se o jogador fosse clic
 
 ## Paradas
 
-- A viagem para no que pararia o jogador e avisa numa mensagem nova no **tópico de jogo** dele (a tela anterior some: uma tela só). Ele é marcado lá, recebe uma DM com o link ou nada, como escolheu em **🔔 Avisos do jogo** nas Opções. Nada vai para o canal da conversa.
+- A viagem para no que pararia o jogador e mostra a parada na tela de jogo do **tópico** dele, sem spam: se a tela ainda é a última mensagem do tópico, ela é atualizada no lugar. Mensagem nova só sai quando o jogador não está jogando agora (a tela ficou parada mais de 5 minutos), para marcar ele lá, ou quando já há outras mensagens depois da tela (aí a anterior some: uma tela só). Longe do jogo, ele é marcado, recebe uma DM com o link ou nada, como escolheu em **🔔 Avisos do jogo** nas Opções. Nada vai para o canal da conversa.
 - O encontro ou a batalha espera sem prazo, com um lembrete depois de 3 horas (no tópico, por DM ou desligado, como os avisos).
 - A tela mostra onde ele está e a chegada prevista, com:
   - **Usar Repel:** vale dali em diante; quando acaba, outro igual é usado sozinho (veja também o **🧴 Repel automático** nas [Opções](telas.md#opções));
@@ -113,5 +113,5 @@ Cada trajeto mostra o tempo, os passos, o mato e os treinadores. O escolhido fic
 
 ### Como o site fala com o bot
 
-- O site só guarda o pedido. O bot busca os pedidos a cada 3 segundos (com o mesmo `SITE_SYNC_TOKEN`), faz tudo como no Discord, inclusive a tela nova no tópico de jogo do jogador (sem marcar: foi ele que pediu), e devolve a resposta para o site mostrar.
+- O site só guarda o pedido. O bot busca os pedidos a cada 3 segundos (com o mesmo `SITE_SYNC_TOKEN`), faz tudo como no Discord, inclusive a tela no tópico de jogo do jogador (atualizada no lugar quando ela é a última mensagem, e sem marcar: foi ele que pediu), e devolve a resposta para o site mostrar.
 - Cada pessoa só vê e mexe na própria viagem.
