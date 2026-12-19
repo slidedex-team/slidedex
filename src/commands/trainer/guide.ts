@@ -1,0 +1,92 @@
+import { ContainerBuilder, type Guild } from "discord.js";
+import { defineCommand } from "../../core/commands/types.js";
+import type { Container } from "../../core/container.js";
+import { currentStreak } from "../../modules/chat/rules.js";
+import { upcomingEvents } from "../../modules/events/rules.js";
+import { currentEvent, describeEvent, eventTitle } from "../../modules/events/service.js";
+import { guideTips, storyStep } from "../../modules/guide/rules.js";
+import { currentMissions } from "../../modules/missions/service.js";
+import { seasonKey } from "../../modules/season/rules.js";
+import { COLORS, errorNotice, separator, text, v2, type V2Payload } from "../../modules/ui/v2.js";
+import { guildNames } from "./ranking.js";
+
+const ts = (ms: number, style: string) => "<t:" + Math.floor(ms / 1000) + ":" + style + ">";
+
+/** O ".agora": o próximo passo da história, o que vale hoje (evento, missões e temporada) e as dicas do que falta usar. */
+export async function guideCard(container: Container, guild: Guild | null, userId: string, now = Date.now(), intro?: string): Promise<V2Payload> {
+  const prefix = container.config.discord.prefix;
+  const [campaign, [stats], trainer, chat, unlocked, missions] = await Promise.all([
+    container.campaigns.get(userId),
+    container.trainers.rankingStats(userId),
+    container.trainers.find(userId),
+    container.chat?.player(userId),
+    container.missions?.achievements(userId) ?? Promise.resolve([]),
+    currentMissions(container, userId, now),
+  ]);
+  const flags = new Set(campaign?.state.flags ?? []);
+  const step = storyStep(flags);
+
+  const season = seasonKey(now);
+  const rows = (await container.seasons?.season(season)) ?? [];
+  const mine = rows.find((row) => row.userId === userId)?.points ?? 0;
+  let seasonLine = "🏆 Temporada: você ainda não fez pontos neste mês.";
+  if (mine > 0) {
+    const names = guild ? await guildNames(guild, rows.map((row) => row.userId)) : undefined;
+    const here = names ? rows.filter((row) => names.has(row.userId)) : rows;
+    const position = here.findIndex((row) => row.points === mine) + 1;
+    seasonLine = "🏆 Temporada: **" + mine.toLocaleString("pt-BR") + " pontos**" + (guild && position > 0 ? ", " + position + "º lugar neste servidor" : "") + ".";
+  }
+
+  const event = currentEvent(now);
+  const eventLine = event
+    ? "🎉 Agora: " + eventTitle(container, event) + " até " + ts(event.end, "t") + ". " + describeEvent(container, event)
+    : "🎉 Próximo evento: " + eventTitle(container, upcomingEvents(now, 1)[0]!) + " " + ts(upcomingEvents(now, 1)[0]!.start, "R") + ".";
+  const doneOf = (group: { missions: { id: string }[]; saved: { done: string[] } }) => group.missions.filter((mission) => group.saved.done.includes(mission.id)).length;
+  const daily = doneOf(missions.daily);
+  const weekly = doneOf(missions.weekly);
+  const missionLine = "📋 Missões: " + daily + " de " + missions.daily.missions.length + " do dia e " + weekly + " de " + missions.weekly.missions.length + " da semana cumpridas.";
+
+  const tips = guideTips(
+    {
+      hasPokemon: flags.has("FLAG_SYS_POKEMON_GET"),
+      badges: stats?.badges ?? 0,
+      linkBattles: (stats?.linkWins ?? 0) + (stats?.linkLosses ?? 0) + (stats?.linkDraws ?? 0),
+      achievements: unlocked.length,
+      hasTitle: Boolean(trainer?.title),
+      chatStreak: currentStreak(chat, now),
+      chatMessages: chat?.messages ?? 0,
+      seasonPoints: mine,
+    },
+    prefix,
+  ).slice(0, 3);
+
+  const card = new ContainerBuilder()
+    .setAccentColor(COLORS.brand)
+    .addTextDisplayComponents(text(...(intro ? ["-# " + intro] : []), "## 🧭 O que fazer agora", "### " + step.title, step.text, "-# Jogue com `" + prefix + "jogar`. O botão ❓ **Ajuda** das telas do jogo também tem dicas de onde você está."))
+    .addSeparatorComponents(separator())
+    .addTextDisplayComponents(
+      text(
+        "### Hoje",
+        eventLine,
+        missionLine + " Veja em `" + prefix + "missoes`.",
+        seasonLine + " Veja em `" + prefix + "temporada`.",
+      ),
+    )
+    .addSeparatorComponents(separator())
+    .addTextDisplayComponents(text("### Experimente", ...tips.map((tip) => tip.emoji + " " + tip.text), "-# Todos os comandos estão no `" + prefix + "ajuda`."));
+  return v2(card);
+}
+
+export default defineCommand({
+  name: "agora",
+  description: "Mostra o que fazer agora: o próximo passo da história, o evento, as missões e a temporada, e dicas do que você ainda não experimentou.",
+  aliases: ["guia", "dicas", "oquefazer", "proximo", "próximo"],
+  async execute({ message, prefix, container }) {
+    const trainer = await container.trainers.find(message.author.id);
+    if (trainer?.clockOffset == null) {
+      await message.reply(errorNotice(`Você ainda não começou! Use \`${prefix}cadastro\` para criar o seu treinador.`));
+      return;
+    }
+    await message.reply(await guideCard(container, message.guild, message.author.id));
+  },
+});

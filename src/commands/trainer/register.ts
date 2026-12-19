@@ -2,7 +2,7 @@ import { defineCommand } from "../../core/commands/types.js";
 import { slashCommand } from "../../core/slash/build.js";
 import { defineSlash } from "../../core/slash/types.js";
 import { genderStep } from "../../modules/registration/flow.js";
-import { errorNotice } from "../../modules/ui/v2.js";
+import { guideCard } from "./guide.js";
 
 export default defineCommand({
   name: "cadastro",
@@ -12,7 +12,8 @@ export default defineCommand({
   async execute({ message, prefix, container }) {
     const trainer = await container.trainers.find(message.author.id);
     if (trainer?.clockOffset != null) {
-      await message.reply(errorNotice(`Você já tem cadastro. Veja o seu perfil com \`${prefix}perfil\`.`));
+      // quem já começou e digitou "começar" quer saber o que fazer: o guia, em vez de um erro
+      await message.reply(await guideCard(container, message.guild, message.author.id, Date.now(), `Você já tem cadastro (o seu cartão está no \`${prefix}perfil\`).`));
       return;
     }
     await message.reply(await genderStep(container, message.author.id, message.author.username, "kanto"));

@@ -26,7 +26,8 @@ Os comandos de barra (`/`) estão desligados por enquanto: o bot tira do Discord
 
 | Comando | O que faz |
 |:--|:--|
-| `.cadastro` (`iniciar`, `start`, `comecar`, `começar`, `registrar`) | Cria o treinador como no jogo: menino ou menina e o acerto do relógio. |
+| `.cadastro` (`iniciar`, `start`, `comecar`, `começar`, `registrar`) | Cria o treinador como no jogo: menino ou menina e o acerto do relógio. Quem já tem cadastro recebe o guia do `.agora`. |
+| `.agora` (`guia`, `dicas`, `oquefazer`, `proximo`, `próximo`) | O que fazer agora: o próximo passo da história pelo seu save (o próximo ginásio, o S.S. Anne, o Mr. Fuji, a Elite Four...), o que vale hoje (evento, missões e a sua temporada) e até 3 dicas do que você ainda não experimentou (conversar no chat, desafiar outro jogador, escolher um título, a temporada, o site). |
 | `.perfil [@usuário]` (`treinador`, `trainer`, `card`) | Cartão de treinador com ID, dinheiro, Pokédex, tempo de jogo, insígnias e estrelas; o de outra pessoa tem o botão **Desafiar**. Veja [Cartão de treinador](telas.md#cartão-de-treinador). |
 | `.relogio` (`relógio`, `hora`, `clock`) | Mostra o relógio do jogo. |
 | `.missoes` (`missões`, `missao`, `missão`, `tarefas`, `quests`) | As 3 missões do dia e as 3 da semana com o progresso e os prêmios, o bônus de fechar todas e o Pokémon da semana. Veja [Missões](conversa.md#missões-do-dia-e-da-semana). |

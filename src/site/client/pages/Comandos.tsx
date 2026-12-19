@@ -40,6 +40,7 @@ const COMMAND_GROUPS: [string, string, [string, string, string, string, string][
     "Treinador e outros",
     "user-round",
     [
+      ["agora", "", ".agora", "guia, dicas, proximo", "Mostra o que fazer agora: o próximo passo da história, o que vale hoje (evento, missões e temporada) e dicas do que você ainda não experimentou."],
       ["perfil", "[jogador:]", ".perfil @usuário", "treinador, card", "Mostra o seu cartão de treinador ou o de outra pessoa."],
       ["relogio", "", ".relogio", "hora, clock", "Mostra o relógio do jogo."],
       ["missoes", "", ".missoes", "missões, tarefas, quests", "Mostra as suas 3 missões do dia e as 3 da semana, com o progresso, os prêmios e o Pokémon da semana."],
@@ -57,7 +58,7 @@ const COMMAND_GROUPS: [string, string, [string, string, string, string, string][
 const C = ({ children }: { children: ReactNode }) => <code className="rounded bg-bg-2 px-1.5 py-0.5 font-mono text-[0.92em] font-semibold text-red-ink">{children}</code>;
 
 const STEPS: [string, ReactNode][] = [
-  ["Crie o seu treinador", <>Use <C>.cadastro</C> num canal onde o SlideDex está, escolha menino ou menina e acerte o relógio do jogo.</>],
+  ["Crie o seu treinador", <>Use <C>.cadastro</C> num canal onde o SlideDex está, escolha menino ou menina e acerte o relógio do jogo. Perdeu o rumo? <C>.agora</C> mostra o próximo passo da história e o que vale a pena experimentar.</>],
   ["Abra o jogo", <>Use <C>.jogar</C>. O bot abre o seu tópico <b>Jogo de &lt;seu nome&gt;</b> no canal de jogo do servidor (ou reaproveita o que já existe) e a tela do jogo aparece lá, com a imagem do mapa, as setas e um menu com o que está na tela: pessoas para conversar, placas, portas e saídas. A tela, as batalhas, a loja, o PC e os avisos ficam no tópico, e o canal fica para a conversa. Abrir de novo apaga a tela anterior.</>],
   ["Ande pelo mapa", <>As setas andam meia tela para cada lado; seguindo em frente até uma porta, escada ou saída da cidade, você passa direto por ela. No menu, escolha um destino e o personagem vai andando até lá. No mato, a caminhada pode ser interrompida por um Pokémon selvagem, e o botão <b>Procurar</b> faz a rodada no mato (vai e volta até aparecer um Pokémon, por até 30 segundos).</>],
   ["Escolha nos menus, aja nos botões", <>Mochila, equipe, loja, PC, Pokédex, Fame Checker, Teachy TV, ranking e as perguntas dos NPCs usam menus de seleção: escolher só mostra o item ou o Pokémon com a descrição, e o botão embaixo faz a ação (<b>Usar</b>, <b>Comprar</b>, <b>Levar para a equipe</b>, <b>Assistir</b>…). Listas grandes têm os botões de página anterior e próxima, e para sair de uma tela há um botão com o destino (Mochila, Menu do PC, Voltar).</>],
