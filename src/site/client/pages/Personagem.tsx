@@ -154,7 +154,6 @@ function Editor({ info }: { info: LookData }) {
             <span key={side} className="look-walk" role="img" aria-label={"O boneco do mapa andando " + label} style={{ backgroundImage: 'url("' + walkOf(code, side) + '")' }} />
           ))}
         </div>
-        {info.menina ? null : <p className="text-center text-[12.5px] text-ink-2">No mapa, por enquanto o Red muda só as cores: as peças no boneco do mapa chegam depois.</p>}
         {info.pecas.length ? <p className="text-center text-[13px] text-ink-2">{info.pecas.map((entry) => entry.nome + ": " + (entry.itens.find((item) => item.id === look.pecas[entry.parte])?.nome ?? "")).join(" · ")}</p> : null}
         <div className="flex flex-wrap gap-2 [&>*]:flex-1">
           {canSave ? (

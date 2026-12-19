@@ -4,9 +4,9 @@ import test from "node:test";
 import UPNG from "upng-js";
 import { paths } from "../../shared/paths.js";
 import { COLOR_PARTS, DEFAULT_LOOK, DEFAULT_RED_LOOK, decodeLook, decodeRedLook, encodeLook, encodeRedLook, isLookCode, lookCode, lookSuffix, parseRedLook, PIECE_PARTS, RED_COLORS, RED_PIECES, redLookOf, withRedPiece, type RedLook } from "./catalog.js";
-import { dressedMapSheet } from "./overworld.js";
+import { dressedMapSheet, MAP_FRAMES, mapRows } from "./overworld.js";
 import { cellImage, cropCell, dressedPhoto } from "./render.js";
-import { dressedRed, RED_SHEET, redMapStrip, redModel, redPhoto } from "./red.js";
+import { dressedRed, RED_MAP_FILE, RED_SHEET, redMapStrip, redModel, redPhoto } from "./red.js";
 
 const PHOTO = "assets/battle/firered-leafgreen/trainers/front/red.png";
 const CARD = "assets/trainer-card/firered-leafgreen/trainer-male.png";
@@ -106,6 +106,23 @@ test("Red: com as cores do jogo, o boneco do mapa sai idêntico; com outras core
   for (const file of SHEETS) {
     assert.equal(changed(redMapStrip(file, DEFAULT_RED_LOOK)!.data, png(file).data), 0, file);
     for (const part of ["pele", "cabelo", "camisa", "calca"] as const) assert.ok(changed(redMapStrip(file, withColor(DEFAULT_RED_LOOK, part, RED_COLORS[part][3]!.id))!.data, png(file).data) > 0, part + " muda " + file);
+  }
+});
+
+test("Red no mapa: a folha tem uma linha por peça e cada peça muda o boneco andando, de bike e surfando", () => {
+  const sheet = png(RED_MAP_FILE);
+  assert.equal(sheet.width, MAP_FRAMES.length * 32);
+  assert.equal(sheet.height, (2 + mapRows(RED_PIECES).length) * 32);
+  const bare = { ...DEFAULT_RED_LOOK, roupa: "nada", cabelo: "careca", chapeu: "nada", sapato: "descalco" };
+  for (const file of SHEETS) {
+    const plain = redMapStrip(file, bare)!;
+    for (const part of PIECE_PARTS)
+      for (const piece of RED_PIECES[part].slice(1)) {
+        const dressed = redMapStrip(file, withRedPiece(bare, part, piece.id))!;
+        assert.equal(dressed.width, plain.width);
+        if (part === "sapato" && file.endsWith("bike.png")) assert.equal(changed(dressed.data, plain.data), 0, "na bike os pés ficam nos pedais, sem o sapato");
+        else assert.ok(changed(dressed.data, plain.data) > 0, part + " " + piece.id + " muda " + file);
+      }
   }
 });
 

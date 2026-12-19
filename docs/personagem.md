@@ -20,7 +20,8 @@ Quem joga com o **Red** também monta o próprio visual na tela Personagem, com 
 - Cada roupa diz o que é camisa e o que é calça (as cores só de cima, só de baixo e a linha da cintura) e o que fica como está: a mochila da roupa do Red, o "R" da Equipe Rocket, a faixa do Lutador, a capa xadrez do Mágico e a gravata do Giovanni.
 - As listas de cores são as da Leaf, com a cor do Red na frente (o padrão) e, no fim, a cor principal de cada peça do Red, para toda peça sair igual à folha.
 - Com o visual do jogo, a foto é a do jogo, pixel por pixel. Mudou qualquer coisa, a foto é montada da folha (o corpo da base do amigo não é o mesmo da foto do jogo).
-- O boneco do mapa, por enquanto, é o do jogo repintado: a pele, o cabelo, a camisa (a jaqueta) e a calça seguem as cores escolhidas; o boné, a mochila, o contorno e a Bicycle ficam como estão. As peças no boneco do mapa chegam depois, e a tela avisa isso.
+- O boneco do mapa sai da folha `data/look/red-mapa.png` (o mesmo formato da `leaf-mapa.png`: uma linha por peça, todos os quadros andando, correndo, de Bicycle e surfando), montada pelo mesmo motor do mapa da Leaf (`overworld.ts`, `mapModel`). É um primeiro desenho gerado pelo `tools/look/red-mapa.ts`: a base é a da Leaf com corpo de menino (cueca no lugar do maiô), a roupa Red é o corpo do Red do jogo, as outras roupas são ela repintada nas cores da peça, os cabelos vêm de bonecos do jogo (Blue, Black Belt, Cooltrainer, Rocker e Bill) e os chapéus são os da Leaf. O amigo vai melhorar a folha à mão; depois disso, não rode o gerador de novo (ele reescreve o arquivo).
+- Com o visual do jogo, o boneco do mapa é o do jogo, sem mudar nada; na Bicycle os pés ficam nos pedais, então o sapato não aparece.
 - O teste `src/modules/look/red.test.ts` confere que cada roupa e cada cabelo sozinhos saem idênticos à folha, pixel por pixel, e que o visual do jogo dá a foto e o boneco do jogo.
 - Um visual salvo no formato de antes (`v: 3`, só as cores, que valeu por algumas horas em 19/12/2026) vira o Red do jogo com aquelas cores.
 
@@ -135,7 +136,9 @@ Cada peça é a diferença entre a célula dela e a base. A foto é montada em `
 | `src/modules/look/render.ts` | O recorte da folha, as camadas, os ajustes e a foto montada. |
 | `src/modules/look/overworld.ts` | O boneco do mapa: o recorte, as camadas, as cores e as tiras no formato do jogo. |
 | `data/look/red-folha.png` | A folha da foto do Red: roupas e cabelos. |
-| `src/modules/look/red.ts` | O visual do Red: o recorte da folha, as regras das peças, a foto e o boneco do mapa repintado. |
+| `data/look/red-mapa.png` | Todos os quadros do boneco do mapa do Red, peça por peça (primeiro desenho, gerado). |
+| `tools/look/red-mapa.ts` | Gera a `red-mapa.png` a partir da base da Leaf, do Red do jogo e dos cabelos de bonecos do jogo. |
+| `src/modules/look/red.ts` | O visual do Red: o recorte da folha, as regras das peças, a foto e o boneco do mapa. |
 | `src/modules/look/red.test.ts` | O código do Red, o teste pixel a pixel das peças contra a folha e o do visual do jogo. |
 | `src/modules/look/color.ts` | A relação entre a cor principal e as outras cores de cada peça. |
 | `src/modules/look/look.test.ts` | O teste pixel a pixel da foto contra a folha. |

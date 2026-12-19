@@ -1,19 +1,18 @@
-import { dressedRed } from "./red.js";
-import { RED_CODE } from "./catalog.js";
 import { readFileSync } from "node:fs";
 import UPNG from "upng-js";
 import { paths } from "../../shared/paths.js";
 import { blit, createImage, type RgbaImage } from "../battle-render/image.js";
-import { colorOf, decodeLook, DEFAULT_LOOK, encodeLook, PIECE_PARTS, PIECES, type ColorPart, type LeafLook, type PiecePart } from "./catalog.js";
-import { darkTone, hslOf, lightness, relate } from "./color.js";
+import { COLORS, decodeLook, DEFAULT_LOOK, encodeLook, PIECE_PARTS, PIECES, RED_CODE, type ColorPart, type DressLook, type LeafLook, type LookColor, type LookPiece, type PiecePart } from "./catalog.js";
+import { darkTone, fromHsl, hslOf, lightness, relate } from "./color.js";
+import { dressedRed } from "./red.js";
 import { LIGHT_HAIR, pieceAnchors, SHOES_OVER } from "./render.js";
 
 /**
- * O boneco do mapa da Leaf com o visual: as mesmas peças e cores da foto (catalog.ts), desenhadas em todos os quadros
- * que o jogo usa para a jogadora no mapa (andar, correr, Bicycle e surf, nas quatro direções; a direita é a esquerda
- * espelhada, como no jogo).
+ * O boneco do mapa com o visual: as mesmas peças e cores da foto (catalog.ts), desenhadas em todos os quadros que o
+ * jogo usa para o jogador no mapa (andar, correr, Bicycle e surf, nas quatro direções; a direita é a esquerda
+ * espelhada, como no jogo). O motor (mapModel) é o mesmo para a Leaf e para o Red (red.ts).
  *
- * A arte fica em duas folhas:
+ * A arte da Leaf fica em duas folhas:
  * - data/look/leaf-mapa-frente.png: a folha do amigo do dono, só de frente e parada, na mesma ordem da folha da foto
  *   (a 1ª coluna de cada linha é a Leaf do jogo). O teste confere que cada boneco dela sai idêntico, pixel por pixel.
  * - data/look/leaf-mapa.png: todos os quadros (colunas, na ordem de MAP_FRAMES) de cada peça (linhas, na ordem de
@@ -21,8 +20,8 @@ import { LIGHT_HAIR, pieceAnchors, SHOES_OVER } from "./render.js";
  *   a folha do amigo; as outras foram desenhadas a partir dos bonecos do jogo (docs/personagem.md). Dá para corrigir
  *   qualquer quadro direto no PNG.
  *
- * Como na foto, cada peça é o que muda da base (a Leaf careca, de roupa de baixo e descalça) no mesmo quadro, e cada
- * pixel tem uma parte de cor. A cor principal de cada parte da peça no mapa vira a cor escolhida, e as outras cores
+ * Como na foto, cada peça é o que muda da base (careca, de roupa de baixo e descalço) no mesmo quadro, e cada pixel
+ * tem uma parte de cor. A cor principal de cada parte da peça no mapa vira a cor escolhida, e as outras cores
  * acompanham (color.ts); com a cor da própria peça, nada muda.
  */
 
@@ -45,8 +44,11 @@ const kindFrames = (kind: MapKind, count: number, width: 16 | 32): MapFrame[] =>
 /** Os 30 quadros, na ordem das colunas da folha: andar (9), correr (9), Bicycle (9) e surf (3). */
 export const MAP_FRAMES: MapFrame[] = [...kindFrames("andar", 9, 16), ...kindFrames("correr", 9, 16), ...kindFrames("bike", 9, 32), ...kindFrames("surf", 3, 16)];
 
-/** As linhas da folha: a Leaf do jogo, a base e as peças (menos a primeira de cada parte, que é a própria base). */
-export const MAP_ROWS: { part: PiecePart; id: string }[] = PIECE_PARTS.flatMap((part) => PIECES[part].slice(1).map((piece) => ({ part, id: piece.id })));
+/** As linhas de uma folha do mapa: o desenho do jogo, a base e as peças (menos a primeira de cada parte, que é a própria base). */
+export const mapRows = (pieces: Record<PiecePart, LookPiece[]>): { part: PiecePart; id: string }[] => PIECE_PARTS.flatMap((part) => pieces[part].slice(1).map((piece) => ({ part, id: piece.id })));
+
+/** As linhas da folha da Leaf. */
+export const MAP_ROWS = mapRows(PIECES);
 
 export const MAP_SHEET = {
   file: "data/look/leaf-mapa.png",
@@ -98,37 +100,18 @@ function crop(file: string, x0: number, y0: number, width: number, height: numbe
 }
 
 const frameAt = (frame: number) => MAP_FRAMES[frame]!;
-const rowOf = (part: PiecePart, id: string) => 2 + MAP_ROWS.findIndex((row) => row.part === part && row.id === id);
 
-/** O quadro da folha completa: linha (0 a Leaf do jogo, 1 a base, depois MAP_ROWS) e quadro (MAP_FRAMES). */
-export const mapCell = (row: number, frame: number): MapCell => crop(MAP_SHEET.file, frame * SIZE, row * SIZE, SIZE, SIZE);
+/** Um quadro de uma folha do mapa: linha (0 o desenho do jogo, 1 a base, depois as peças) e quadro (MAP_FRAMES). */
+export const sheetFrame = (file: string, row: number, frame: number): MapCell => crop(file, frame * SIZE, row * SIZE, SIZE, SIZE);
+
+/** O quadro da folha completa da Leaf: linha (0 a Leaf do jogo, 1 a base, depois MAP_ROWS) e quadro (MAP_FRAMES). */
+export const mapCell = (row: number, frame: number): MapCell => sheetFrame(MAP_SHEET.file, row, frame);
 
 /** O boneco da folha do amigo (linha 0 a 3, coluna 0 o og, 1 em diante as peças), no mesmo lugar do quadro andar0. */
 export function frontCell(row: number, column: number): MapCell {
   const x0 = column === 0 ? MAP_SHEET.frontOg : MAP_SHEET.frontFirst + MAP_SHEET.frontStep * (column - 1);
   return crop(MAP_SHEET.front, x0, MAP_SHEET.frontTop + 32 * row, 16, 32, 8);
 }
-
-const cells = new Map<string, MapCell>();
-function cached(row: number, frame: number): MapCell {
-  const key = row + "/" + frame;
-  let cell = cells.get(key);
-  if (!cell) cells.set(key, (cell = mapCell(row, frame)));
-  return cell;
-}
-
-/** A pele no mapa (a da base e a dos braços e rostos das peças). A principal é a mais clara, como na foto. */
-const SKIN = new Set([0xffd5b4, 0xf6bd94, 0xde9473, 0xffc594]);
-const SKIN_MAIN = 0xffd5b4;
-/** Contornos do rosto (dos bonecos de onde vieram os cabelos): não são cabelo, menos no da Leaf. */
-const FACE_LINES = new Set([0x7b4141, 0x7b4242]);
-const LEAF_HAIR = new Set([0x7b4242, 0xad7b42, 0x6b2929, 0x7b4141, 0xac7b41, 0x6a2929]);
-/** A blusa e a bolsa da Leaf (a bolsa acompanha a blusa, como na foto), que descem até a saia. */
-const LEAF_TOP = new Set([0x3a3a7b, 0x4242d6, 0x73a5c5, 0xbd9c3a, 0xffde5a, 0x39397b, 0x4141d5, 0x73a4c5, 0xbd9c39]);
-const LEAF_SKIRT = new Set([0xc53a3a, 0xc53939]);
-const LEAF_SHOES = new Set([0xb5b5d6, 0xb4b4d5]);
-/** A calcinha da base: a linha mais alta dela em cada quadro é a cintura (a roupa abaixo dela é a parte de baixo). */
-const PANTY = 0x6a52bd;
 
 interface MapDot {
   at: number;
@@ -148,293 +131,379 @@ interface MapLayer {
   over: MapDot[];
 }
 
-const waists = new Map<number, number>();
-function waist(frame: number): number {
-  let row = waists.get(frame);
-  if (row === undefined) {
-    const base = cached(BASE_ROW, frame);
-    const index = base.findIndex((color) => color === PANTY);
-    row = index < 0 ? SIZE : Math.floor(index / SIZE);
-    waists.set(frame, row);
+/** As regras do boneco do mapa de um modelo (a Leaf, o Red). */
+export interface MapSpec {
+  /** A folha completa (a linha 0 é o desenho do jogo, a 1 a base, depois as peças na ordem de mapRows). */
+  file: string;
+  pieces: Record<PiecePart, LookPiece[]>;
+  colors: Record<ColorPart, LookColor[]>;
+  look: DressLook;
+  /** A cor principal de cada parte da peça na foto. */
+  photoAnchors(part: PiecePart, id: string): Partial<Record<ColorPart, number>>;
+  /** A pele no mapa (a da base e a dos braços e rostos das peças). A principal é a mais clara, como na foto. */
+  skin: ReadonlySet<number>;
+  skinMain: number;
+  /** Contornos do rosto (dos bonecos de onde vieram os cabelos): não são cabelo, menos no cabelo do jogo. */
+  faceLines: ReadonlySet<number>;
+  /** A roupa de baixo da base: a linha mais alta dela em cada quadro é a cintura (a roupa abaixo dela é a parte de baixo). */
+  waistColor: number;
+  /** A parte de cor que uma roupa decide sozinha (a blusa e a saia da Leaf; null: fica como está, como a mochila do Red). */
+  clothes?(id: string, color: number): ColorPart | null | undefined;
+  shoesOver: ReadonlySet<string>;
+  /** Os quadros dos arquivos do jogo, na ordem de cada arquivo. */
+  graphics: Record<string, string[]>;
+  code(look: DressLook): string;
+  /** Os acertos do desenho do jogo (só a Leaf tem). */
+  fits?: boolean;
+  /** A cor nova não fica mais saturada que a escolhida (no Red: o brilho da jaqueta vermelha não vira azul forte numa preta). */
+  tame?: boolean;
+  /** As cores do desenho do jogo para os acertos (a Leaf: o cabelo, a blusa, a saia e o sapato dela). */
+  fitColors?: { hair: ReadonlySet<number>; top: ReadonlySet<number>; skirt: ReadonlySet<number>; shoes: ReadonlySet<number> };
+}
+
+/** O motor do boneco do mapa de um modelo: as camadas das peças em cada quadro, a montagem e as cores. */
+export function mapModel(spec: MapSpec) {
+  const rows = mapRows(spec.pieces);
+  const rowOf = (part: PiecePart, id: string) => 2 + rows.findIndex((row) => row.part === part && row.id === id);
+  const colorOf = (part: ColorPart, id: string) => spec.colors[part].find((color) => color.id === id);
+  const own = spec.look;
+
+  const cells = new Map<string, MapCell>();
+  function cached(row: number, frame: number): MapCell {
+    const key = row + "/" + frame;
+    let cell = cells.get(key);
+    if (!cell) cells.set(key, (cell = sheetFrame(spec.file, row, frame)));
+    return cell;
   }
-  return row;
-}
 
-const isBlackish = (color: number) => lightness(color) <= 0.12 || lightness(color) >= 0.92;
-
-/** A cor mais usada entre as da parte (tirando quase preto e quase branco, que não dizem a cor da peça). */
-function mainOf(colors: number[]): number | undefined {
-  const count = new Map<number, number>();
-  for (const color of colors) count.set(color, (count.get(color) ?? 0) + 1);
-  const ranked = [...count].sort((a, b) => b[1] - a[1]);
-  return (ranked.find(([color]) => !isBlackish(color)) ?? ranked[0])?.[0];
-}
-
-/** Em cada roupa, as cores que no quadro de frente ficam só acima da cintura (camisa) ou só abaixo (calça). */
-const sides = new Map<string, Map<number, "camisa" | "calca" | "ambas">>();
-function sideOf(id: string, color: number): "camisa" | "calca" | "ambas" {
-  let side = sides.get(id);
-  if (!side) {
-    side = new Map();
-    const cell = cached(rowOf("roupa", id), 0);
-    const base = cached(BASE_ROW, 0);
-    const line = waist(0);
-    for (let at = 0; at < PIXELS; at++) {
-      const value = cell[at]!;
-      if (value < 0 || value === base[at]) continue;
-      const here = Math.floor(at / SIZE) >= line ? "calca" : "camisa";
-      const before = side.get(value);
-      side.set(value, before === undefined || before === here ? here : "ambas");
+  const waists = new Map<number, number>();
+  function waist(frame: number): number {
+    let row = waists.get(frame);
+    if (row === undefined) {
+      const base = cached(BASE_ROW, frame);
+      const index = base.findIndex((color) => color === spec.waistColor);
+      row = index < 0 ? SIZE : Math.floor(index / SIZE);
+      waists.set(frame, row);
     }
-    sides.set(id, side);
+    return row;
   }
-  return side.get(color) ?? "camisa";
-}
 
-function groupOf(part: PiecePart, id: string, frame: number, at: number, color: number): ColorPart | null {
-  if (color === 0) return null;
-  if (SKIN.has(color)) return "pele";
-  if (part === "chapeu") return null;
-  if (part === "cabelo") return (FACE_LINES.has(color) && id !== "leaf") || ornament(id, color) ? null : "cabelo";
-  if (part === "sapato") return "sapato";
-  if (id === "leaf" && LEAF_TOP.has(color)) return "camisa";
-  if (id === "leaf" && LEAF_SKIRT.has(color)) return "calca";
-  const side = sideOf(id, color);
-  if (side !== "ambas") return side;
-  return Math.floor(at / SIZE) >= waist(frame) ? "calca" : "camisa";
-}
+  const isBlackish = (color: number) => lightness(color) <= 0.12 || lightness(color) >= 0.92;
 
-const hairMains = new Map<string, number>();
-/** A cor mais usada do cabelo no quadro de frente (sem preto, pele e contorno do rosto). */
-function hairMain(id: string): number {
-  let main = hairMains.get(id);
-  if (main === undefined) {
-    const cell = cached(rowOf("cabelo", id), 0);
-    const base = cached(BASE_ROW, 0);
-    const colors = [...cell].filter((color, at) => color > 0 && color !== base[at] && !SKIN.has(color) && (id === "leaf" || !FACE_LINES.has(color)));
-    main = mainOf(colors) ?? 0;
-    hairMains.set(id, main);
+  /** A cor mais usada entre as da parte (tirando quase preto e quase branco, que não dizem a cor da peça). */
+  function mainOf(colors: number[]): number | undefined {
+    const count = new Map<number, number>();
+    for (const color of colors) count.set(color, (count.get(color) ?? 0) + 1);
+    const ranked = [...count].sort((a, b) => b[1] - a[1]);
+    return (ranked.find(([color]) => !isBlackish(color)) ?? ranked[0])?.[0];
   }
-  return main;
-}
 
-/**
- * Os enfeites do cabelo (a faixa vermelha da Erika, que no mapa vem com o boneco dela): uma cor bem saturada longe da
- * matiz do cabelo não é cabelo e fica como está (girar a matiz dela junto com a do cabelo dá cores sem sentido).
- */
-function ornament(id: string, color: number): boolean {
-  const [hue, saturation] = hslOf(color);
-  const [mainHue, mainSaturation] = hslOf(hairMain(id));
-  if (saturation < 0.35) return false;
-  if (mainSaturation < 0.15) return true;
-  return Math.abs(((hue - mainHue + 540) % 360) - 180) > 70;
-}
-
-/** A parte de cor como na foto: uma parte que a peça não tem na foto acompanha a que ela tem (o vestido é todo camisa). */
-function photoGroup(part: PiecePart, id: string, group: ColorPart | null): ColorPart | null {
-  if (!group || group === "pele") return group;
-  const anchors = pieceAnchors(part, id);
-  if (anchors[group] !== undefined) return group;
-  if (group === "calca" && anchors.camisa !== undefined) return "camisa";
-  if (group === "camisa" && anchors.calca !== undefined) return "calca";
-  return null;
-}
-
-const mapAnchors = new Map<string, Partial<Record<ColorPart, number>>>();
-/** A cor principal de cada parte da peça no mapa, contada no quadro de frente parado (vale para todos os quadros). */
-function anchorsOf(part: PiecePart, id: string): Partial<Record<ColorPart, number>> {
-  const key = part + "/" + id;
-  let anchors = mapAnchors.get(key);
-  if (!anchors) {
-    anchors = { pele: SKIN_MAIN };
-    const cell = cached(rowOf(part, id), 0);
-    const base = cached(BASE_ROW, 0);
-    const byGroup = new Map<ColorPart, number[]>();
-    for (let at = 0; at < PIXELS; at++) {
-      const color = cell[at]!;
-      if (color < 0 || color === base[at]) continue;
-      const group = photoGroup(part, id, groupOf(part, id, 0, at, color));
-      if (!group || group === "pele") continue;
-      byGroup.set(group, [...(byGroup.get(group) ?? []), color]);
-    }
-    for (const [group, colors] of byGroup) anchors[group] = mainOf(colors)!;
-    mapAnchors.set(key, anchors);
-  }
-  return anchors;
-}
-
-const photoSkin = () => colorOf("pele", DEFAULT_LOOK.cores.pele)!.cor;
-
-const layers = new Map<string, MapLayer>();
-/** A peça num quadro: o que muda da base, com a parte de cor de cada pixel. */
-export function mapLayer(part: PiecePart, id: string, frame: number): MapLayer | undefined {
-  if (PIECES[part][0]!.id === id || !PIECES[part].some((piece) => piece.id === id)) return undefined;
-  const key = part + "/" + id + "/" + frame;
-  let layer = layers.get(key);
-  if (!layer) {
-    const cell = cached(rowOf(part, id), frame);
-    const base = cached(BASE_ROW, frame);
-    const anchors = anchorsOf(part, id);
-    const photo = pieceAnchors(part, id);
-    const dots: MapDot[] = [];
-    for (let at = 0; at < PIXELS; at++) {
-      const color = cell[at]!;
-      if (color === base[at]) continue;
-      const group = color < 0 ? null : photoGroup(part, id, groupOf(part, id, frame, at, color));
-      const anchor = group === "pele" ? SKIN_MAIN : group ? (anchors[group] ?? color) : color;
-      dots.push({ at, color, group, anchor, photo: group === "pele" ? photoSkin() : group ? (photo[group] ?? -1) : -1 });
-    }
-    if (part === "cabelo" && photo.cabelo !== undefined) {
-      const hair = new Set(dots.filter((dot) => dot.group === "cabelo").map((dot) => dot.at));
-      for (const dot of dots) {
-        const x = dot.at % SIZE;
-        if (dot.color === 0 && [x > 0 ? dot.at - 1 : -1, x < SIZE - 1 ? dot.at + 1 : -1, dot.at - SIZE, dot.at + SIZE].some((next) => hair.has(next))) Object.assign(dot, { line: true, photo: photo.cabelo });
+  /** Em cada roupa, as cores que no quadro de frente ficam só acima da cintura (camisa) ou só abaixo (calça). */
+  const sides = new Map<string, Map<number, "camisa" | "calca" | "ambas">>();
+  function sideOf(id: string, color: number): "camisa" | "calca" | "ambas" {
+    let side = sides.get(id);
+    if (!side) {
+      side = new Map();
+      const cell = cached(rowOf("roupa", id), 0);
+      const base = cached(BASE_ROW, 0);
+      const line = waist(0);
+      for (let at = 0; at < PIXELS; at++) {
+        const value = cell[at]!;
+        if (value < 0 || value === base[at]) continue;
+        const here = Math.floor(at / SIZE) >= line ? "calca" : "camisa";
+        const before = side.get(value);
+        side.set(value, before === undefined || before === here ? here : "ambas");
       }
+      sides.set(id, side);
     }
-    layer = { under: dots.filter((dot) => dot.color < 0 || dot.group === "pele"), over: dots.filter((dot) => dot.color >= 0 && dot.group !== "pele") };
-    layers.set(key, layer);
+    return side.get(color) ?? "camisa";
   }
-  return layer;
-}
 
-const baseDots = new Map<number, MapDot[]>();
-function baseLayer(frame: number): MapDot[] {
-  let dots = baseDots.get(frame);
-  if (!dots) {
-    dots = [];
-    const base = cached(BASE_ROW, frame);
-    for (let at = 0; at < PIXELS; at++) {
-      const color = base[at]!;
-      if (color < 0) continue;
-      const skin = SKIN.has(color);
-      dots.push({ at, color, group: skin ? "pele" : null, anchor: skin ? SKIN_MAIN : color, photo: skin ? photoSkin() : -1 });
-    }
-    baseDots.set(frame, dots);
+  function groupOf(part: PiecePart, id: string, frame: number, at: number, color: number): ColorPart | null {
+    if (color === 0) return null;
+    if (spec.skin.has(color)) return "pele";
+    if (part === "chapeu") return null;
+    if (part === "cabelo") return (spec.faceLines.has(color) && id !== own.cabelo) || ornament(id, color) ? null : "cabelo";
+    if (part === "sapato") return "sapato";
+    const decided = spec.clothes?.(id, color);
+    if (decided !== undefined) return decided;
+    const side = sideOf(id, color);
+    if (side !== "ambas") return side;
+    return Math.floor(at / SIZE) >= waist(frame) ? "calca" : "camisa";
   }
-  return dots;
-}
 
-type Paint = (dot: MapDot) => number;
-
-const UNDER_ORDER: PiecePart[] = ["roupa", "chapeu", "sapato", "cabelo"];
-/** De frente o cabelo comprido fica atrás da roupa; de costas e de lado, por cima dela (cai nas costas). O chapéu fica por cima de tudo. */
-function overOrder(look: LeafLook, facing: MapFacing): PiecePart[] {
-  const body: PiecePart[] = SHOES_OVER.has(look.roupa) ? ["roupa", "sapato"] : ["sapato", "roupa"];
-  return facing === "down" ? ["cabelo", ...body, "chapeu"] : [...body, "cabelo", "chapeu"];
-}
-
-function compose(look: LeafLook, frame: number, paint: Paint, withFits: boolean): MapCell {
-  const canvas = new Int32Array(PIXELS).fill(-1);
-  for (const dot of baseLayer(frame)) canvas[dot.at] = paint(dot);
-  const pieces = new Map(UNDER_ORDER.map((part) => [part, mapLayer(part, look[part], frame)]));
-  for (const part of UNDER_ORDER) for (const dot of pieces.get(part)?.under ?? []) canvas[dot.at] = paint(dot);
-  for (const part of overOrder(look, frameAt(frame).facing)) for (const dot of pieces.get(part)?.over ?? []) canvas[dot.at] = paint(dot);
-  if (withFits && look.cabelo === "leaf" && look.chapeu === "leaf") {
-    const all = PIECE_PARTS.every((part) => look[part] === "leaf");
-    for (const dot of leafFits(frame)) if (all || dot.head) canvas[dot.at] = paint(dot);
+  const hairMains = new Map<string, number>();
+  /** A cor mais usada do cabelo no quadro de frente (sem preto, pele e contorno do rosto). */
+  function hairMain(id: string): number {
+    let main = hairMains.get(id);
+    if (main === undefined) {
+      const cell = cached(rowOf("cabelo", id), 0);
+      const base = cached(BASE_ROW, 0);
+      const colors = [...cell].filter((color, at) => color > 0 && color !== base[at] && !spec.skin.has(color) && (id === own.cabelo || !spec.faceLines.has(color)));
+      main = mainOf(colors) ?? 0;
+      hairMains.set(id, main);
+    }
+    return main;
   }
-  return canvas;
-}
 
-const fits = new Map<number, MapDot[]>();
-/**
- * Onde a Leaf do jogo não é só a soma das peças dela (o cabelo amassado pelo chapéu, a bolsa...): entra com as quatro
- * peças da Leaf; o do cabelo debaixo do chapéu (acima da cintura, cabelo, pele, contorno ou vazio) entra com o cabelo e
- * o chapéu dela, como o acerto do par na foto.
- */
-function leafFits(frame: number): MapDot[] {
-  let dots = fits.get(frame);
-  if (!dots) {
-    dots = [];
-    const og = cached(OG_ROW, frame);
-    const summed = compose(DEFAULT_LOOK, frame, (dot) => dot.color, false);
-    const line = waist(frame);
-    for (let at = 0; at < PIXELS; at++) {
-      const color = og[at]!;
-      if (color === summed[at]) continue;
-      const y = Math.floor(at / SIZE);
-      const group: ColorPart | null =
-        color < 0 ? null
-        : SKIN.has(color) ? "pele"
-        : LEAF_HAIR.has(color) ? "cabelo"
-        : LEAF_TOP.has(color) ? "camisa"
-        : LEAF_SKIRT.has(color) && y >= line - 1 ? "calca"
-        : LEAF_SHOES.has(color) && y >= line ? "sapato"
-        : null;
-      const part: PiecePart = group === "cabelo" ? "cabelo" : group === "sapato" ? "sapato" : "roupa";
-      const anchor = group === "pele" ? SKIN_MAIN : group ? (anchorsOf(part, "leaf")[group] ?? color) : color;
-      const head = y < line && (color <= 0 || LEAF_HAIR.has(color) || SKIN.has(color));
-      dots.push({ at, color, group, anchor, photo: group === "pele" ? photoSkin() : group ? (pieceAnchors(part, "leaf")[group] ?? -1) : -1, ...(head ? { head } : {}) });
-    }
-    fits.set(frame, dots);
+  /**
+   * Os enfeites do cabelo (a faixa vermelha da Erika, que no mapa vem com o boneco dela): uma cor bem saturada longe da
+   * matiz do cabelo não é cabelo e fica como está (girar a matiz dela junto com a do cabelo dá cores sem sentido).
+   */
+  function ornament(id: string, color: number): boolean {
+    const [hue, saturation] = hslOf(color);
+    const [mainHue, mainSaturation] = hslOf(hairMain(id));
+    if (saturation < 0.35) return false;
+    if (mainSaturation < 0.15) return true;
+    return Math.abs(((hue - mainHue + 540) % 360) - 180) > 70;
   }
-  return dots;
-}
 
-/**
- * As cores escolhidas no mapa: com a cor da própria peça (a principal dela na foto), nada muda; com outra, a cor
- * principal da peça no mapa vira a escolhida e as outras acompanham. O preto do cabelo vira um tom escuro da cor
- * quando o cabelo é claro, como na foto.
- */
-function mapPainter(look: LeafLook): Paint {
-  const chosen = Object.fromEntries(Object.entries(look.cores).map(([part, id]) => [part, colorOf(part as ColorPart, id)?.cor])) as Record<ColorPart, number | undefined>;
-  return (dot) => {
-    if (dot.line) {
-      const hair = chosen.cabelo;
-      return hair !== undefined && hair !== dot.photo && lightness(hair) >= LIGHT_HAIR ? darkTone(hair) : dot.color;
-    }
-    const to = dot.group ? chosen[dot.group] : undefined;
-    if (dot.color < 0 || to === undefined || to === dot.photo) return dot.color;
-    return relate(dot.color, dot.anchor, to);
-  };
-}
-
-/** O quadro do mapa montado (32×32, como na folha), para os testes. */
-export const composeMap = (look: LeafLook, frame: number): MapCell => compose(look, frame, mapPainter(look), true);
-
-/** O quadro como imagem, do tamanho do quadro do jogo (16×32 ou 32×32). */
-export function mapFrameImage(look: LeafLook, frame: number): RgbaImage {
-  const { width } = frameAt(frame);
-  const cell = composeMap(look, frame);
-  const image = createImage(width, SIZE);
-  const dx = width === 16 ? 8 : 0;
-  for (let y = 0; y < SIZE; y++)
-    for (let x = 0; x < width; x++) {
-      const color = cell[y * SIZE + x + dx]!;
-      if (color >= 0) image.data.set([(color >> 16) & 0xff, (color >> 8) & 0xff, color & 0xff, 255], (y * width + x) * 4);
-    }
-  return image;
-}
-
-/** Os arquivos do boneco da Leaf no jogo e a ordem dos quadros em cada um (o surf tem também a corrida e dois passos). */
-export const MAP_GRAPHICS: Record<string, string[]> = {
-  "assets/overworld/objects/green_normal.png": MAP_FRAMES.filter((frame) => frame.kind === "andar").map((frame) => frame.name),
-  "assets/overworld/objects/green_bike.png": MAP_FRAMES.filter((frame) => frame.kind === "bike").map((frame) => frame.name),
-  "assets/overworld/objects/green_surf.png": ["surf0", "surf1", "surf2", "correr0", "correr3", "correr4", "correr1", "correr5", "correr6", "correr2", "correr7", "correr8", "andar3", "andar4"],
-};
-
-const strips = new Map<string, RgbaImage>();
-/** A tira de quadros com o visual, no mesmo formato do arquivo do jogo (o mapa recorta dela como recorta do original). */
-export function leafMapStrip(file: string, look: LeafLook): RgbaImage | undefined {
-  const names = MAP_GRAPHICS[file.replace(/\\/g, "/")];
-  if (!names) return undefined;
-  const key = file + "@" + encodeLook(look);
-  let strip = strips.get(key);
-  if (!strip) {
-    const frames = names.map((name) => mapFrameImage(look, MAP_FRAMES.findIndex((frame) => frame.name === name)));
-    strip = createImage(frames.reduce((sum, frame) => sum + frame.width, 0), SIZE);
-    let x = 0;
-    for (const frame of frames) {
-      blit(strip, frame, x, 0);
-      x += frame.width;
-    }
-    strips.set(key, strip);
-    if (strips.size > 300) strips.delete(strips.keys().next().value!);
+  /** A parte de cor como na foto: uma parte que a peça não tem na foto acompanha a que ela tem (o vestido é todo camisa). */
+  function photoGroup(part: PiecePart, id: string, group: ColorPart | null): ColorPart | null {
+    if (!group || group === "pele") return group;
+    const anchors = spec.photoAnchors(part, id);
+    if (anchors[group] !== undefined) return group;
+    if (group === "calca" && anchors.camisa !== undefined) return "camisa";
+    if (group === "camisa" && anchors.calca !== undefined) return "calca";
+    return null;
   }
-  return strip;
+
+  const mapAnchors = new Map<string, Partial<Record<ColorPart, number>>>();
+  /** A cor principal de cada parte da peça no mapa, contada no quadro de frente parado (vale para todos os quadros). */
+  function anchorsOf(part: PiecePart, id: string): Partial<Record<ColorPart, number>> {
+    const key = part + "/" + id;
+    let anchors = mapAnchors.get(key);
+    if (!anchors) {
+      anchors = { pele: spec.skinMain };
+      const cell = cached(rowOf(part, id), 0);
+      const base = cached(BASE_ROW, 0);
+      const byGroup = new Map<ColorPart, number[]>();
+      for (let at = 0; at < PIXELS; at++) {
+        const color = cell[at]!;
+        if (color < 0 || color === base[at]) continue;
+        const group = photoGroup(part, id, groupOf(part, id, 0, at, color));
+        if (!group || group === "pele") continue;
+        byGroup.set(group, [...(byGroup.get(group) ?? []), color]);
+      }
+      for (const [group, colors] of byGroup) anchors[group] = mainOf(colors)!;
+      mapAnchors.set(key, anchors);
+    }
+    return anchors;
+  }
+
+  const photoSkin = () => colorOf("pele", own.cores.pele)!.cor;
+
+  const layers = new Map<string, MapLayer>();
+  /** A peça num quadro: o que muda da base, com a parte de cor de cada pixel. */
+  function mapLayer(part: PiecePart, id: string, frame: number): MapLayer | undefined {
+    if (spec.pieces[part][0]!.id === id || !spec.pieces[part].some((piece) => piece.id === id)) return undefined;
+    const key = part + "/" + id + "/" + frame;
+    let layer = layers.get(key);
+    if (!layer) {
+      const cell = cached(rowOf(part, id), frame);
+      const base = cached(BASE_ROW, frame);
+      const anchors = anchorsOf(part, id);
+      const photo = spec.photoAnchors(part, id);
+      const dots: MapDot[] = [];
+      for (let at = 0; at < PIXELS; at++) {
+        const color = cell[at]!;
+        if (color === base[at]) continue;
+        const group = color < 0 ? null : photoGroup(part, id, groupOf(part, id, frame, at, color));
+        const anchor = group === "pele" ? spec.skinMain : group ? (anchors[group] ?? color) : color;
+        dots.push({ at, color, group, anchor, photo: group === "pele" ? photoSkin() : group ? (photo[group] ?? -1) : -1 });
+      }
+      if (part === "cabelo" && photo.cabelo !== undefined) {
+        const hair = new Set(dots.filter((dot) => dot.group === "cabelo").map((dot) => dot.at));
+        for (const dot of dots) {
+          const x = dot.at % SIZE;
+          if (dot.color === 0 && [x > 0 ? dot.at - 1 : -1, x < SIZE - 1 ? dot.at + 1 : -1, dot.at - SIZE, dot.at + SIZE].some((next) => hair.has(next))) Object.assign(dot, { line: true, photo: photo.cabelo });
+        }
+      }
+      layer = { under: dots.filter((dot) => dot.color < 0 || dot.group === "pele"), over: dots.filter((dot) => dot.color >= 0 && dot.group !== "pele") };
+      layers.set(key, layer);
+    }
+    return layer;
+  }
+
+  const baseDots = new Map<number, MapDot[]>();
+  function baseLayer(frame: number): MapDot[] {
+    let dots = baseDots.get(frame);
+    if (!dots) {
+      dots = [];
+      const base = cached(BASE_ROW, frame);
+      for (let at = 0; at < PIXELS; at++) {
+        const color = base[at]!;
+        if (color < 0) continue;
+        const skin = spec.skin.has(color);
+        dots.push({ at, color, group: skin ? "pele" : null, anchor: skin ? spec.skinMain : color, photo: skin ? photoSkin() : -1 });
+      }
+      baseDots.set(frame, dots);
+    }
+    return dots;
+  }
+
+  type Paint = (dot: MapDot) => number;
+
+  const UNDER_ORDER: PiecePart[] = ["roupa", "chapeu", "sapato", "cabelo"];
+  /** De frente o cabelo comprido fica atrás da roupa; de costas e de lado, por cima dela (cai nas costas). O chapéu fica por cima de tudo. */
+  function overOrder(look: DressLook, facing: MapFacing): PiecePart[] {
+    const body: PiecePart[] = spec.shoesOver.has(look.roupa) ? ["roupa", "sapato"] : ["sapato", "roupa"];
+    return facing === "down" ? ["cabelo", ...body, "chapeu"] : [...body, "cabelo", "chapeu"];
+  }
+
+  function compose(look: DressLook, frame: number, paint: Paint, withFits: boolean): MapCell {
+    const canvas = new Int32Array(PIXELS).fill(-1);
+    for (const dot of baseLayer(frame)) canvas[dot.at] = paint(dot);
+    const pieces = new Map(UNDER_ORDER.map((part) => [part, mapLayer(part, look[part], frame)]));
+    for (const part of UNDER_ORDER) for (const dot of pieces.get(part)?.under ?? []) canvas[dot.at] = paint(dot);
+    for (const part of overOrder(look, frameAt(frame).facing)) for (const dot of pieces.get(part)?.over ?? []) canvas[dot.at] = paint(dot);
+    if (withFits && spec.fits && look.cabelo === own.cabelo && look.chapeu === own.chapeu) {
+      const all = PIECE_PARTS.every((part) => look[part] === own[part]);
+      for (const dot of gameFits(frame)) if (all || dot.head) canvas[dot.at] = paint(dot);
+    }
+    return canvas;
+  }
+
+  const fits = new Map<number, MapDot[]>();
+  /**
+   * Onde o desenho do jogo não é só a soma das peças dele (o cabelo amassado pelo chapéu, a bolsa...): entra com as
+   * quatro peças do jogo; o do cabelo debaixo do chapéu (acima da cintura, cabelo, pele, contorno ou vazio) entra com
+   * o cabelo e o chapéu do jogo, como o acerto do par na foto.
+   */
+  function gameFits(frame: number): MapDot[] {
+    let dots = fits.get(frame);
+    if (!dots) {
+      dots = [];
+      const colors = spec.fitColors!;
+      const og = cached(OG_ROW, frame);
+      const summed = compose(own, frame, (dot) => dot.color, false);
+      const line = waist(frame);
+      for (let at = 0; at < PIXELS; at++) {
+        const color = og[at]!;
+        if (color === summed[at]) continue;
+        const y = Math.floor(at / SIZE);
+        const group: ColorPart | null =
+          color < 0 ? null
+          : spec.skin.has(color) ? "pele"
+          : colors.hair.has(color) ? "cabelo"
+          : colors.top.has(color) ? "camisa"
+          : colors.skirt.has(color) && y >= line - 1 ? "calca"
+          : colors.shoes.has(color) && y >= line ? "sapato"
+          : null;
+        const part: PiecePart = group === "cabelo" ? "cabelo" : group === "sapato" ? "sapato" : "roupa";
+        const anchor = group === "pele" ? spec.skinMain : group ? (anchorsOf(part, own[part])[group] ?? color) : color;
+        const head = y < line && (color <= 0 || colors.hair.has(color) || spec.skin.has(color));
+        dots.push({ at, color, group, anchor, photo: group === "pele" ? photoSkin() : group ? (spec.photoAnchors(part, own[part])[group] ?? -1) : -1, ...(head ? { head } : {}) });
+      }
+      fits.set(frame, dots);
+    }
+    return dots;
+  }
+
+  /**
+   * As cores escolhidas no mapa: com a cor da própria peça (a principal dela na foto), nada muda; com outra, a cor
+   * principal da peça no mapa vira a escolhida e as outras acompanham. O preto do cabelo vira um tom escuro da cor
+   * quando o cabelo é claro, como na foto.
+   */
+  function mapPainter(look: DressLook): Paint {
+    const chosen = Object.fromEntries(Object.entries(look.cores).map(([part, id]) => [part, colorOf(part as ColorPart, id)?.cor])) as Record<ColorPart, number | undefined>;
+    return (dot) => {
+      if (dot.line) {
+        const hair = chosen.cabelo;
+        return hair !== undefined && hair !== dot.photo && lightness(hair) >= LIGHT_HAIR ? darkTone(hair) : dot.color;
+      }
+      const to = dot.group ? chosen[dot.group] : undefined;
+      if (dot.color < 0 || to === undefined || to === dot.photo) return dot.color;
+      const next = relate(dot.color, dot.anchor, to);
+      if (!spec.tame) return next;
+      const [h, s, l] = hslOf(next);
+      return fromHsl([h, Math.min(s, hslOf(to)[1] + 0.15), l]);
+    };
+  }
+
+  /** O quadro do mapa montado (32×32, como na folha), para os testes. */
+  const composeMap = (look: DressLook, frame: number): MapCell => compose(look, frame, mapPainter(look), true);
+
+  /** O quadro como imagem, do tamanho do quadro do jogo (16×32 ou 32×32). */
+  function mapFrameImage(look: DressLook, frame: number): RgbaImage {
+    const { width } = frameAt(frame);
+    const cell = composeMap(look, frame);
+    const image = createImage(width, SIZE);
+    const dx = width === 16 ? 8 : 0;
+    for (let y = 0; y < SIZE; y++)
+      for (let x = 0; x < width; x++) {
+        const color = cell[y * SIZE + x + dx]!;
+        if (color >= 0) image.data.set([(color >> 16) & 0xff, (color >> 8) & 0xff, color & 0xff, 255], (y * width + x) * 4);
+      }
+    return image;
+  }
+
+  const strips = new Map<string, RgbaImage>();
+  /** A tira de quadros com o visual, no mesmo formato do arquivo do jogo (o mapa recorta dela como recorta do original). */
+  function mapStrip(file: string, look: DressLook): RgbaImage | undefined {
+    const names = spec.graphics[file.replace(/\\/g, "/")];
+    if (!names) return undefined;
+    const key = file + "@" + spec.code(look);
+    let strip = strips.get(key);
+    if (!strip) {
+      const frames = names.map((name) => mapFrameImage(look, MAP_FRAMES.findIndex((frame) => frame.name === name)));
+      strip = createImage(frames.reduce((sum, frame) => sum + frame.width, 0), SIZE);
+      let x = 0;
+      for (const frame of frames) {
+        blit(strip, frame, x, 0);
+        x += frame.width;
+      }
+      strips.set(key, strip);
+      if (strips.size > 300) strips.delete(strips.keys().next().value!);
+    }
+    return strip;
+  }
+
+  return { rows, cell: cached, mapLayer, composeMap, mapFrameImage, mapStrip };
 }
 
-/** "green_normal.png@código": a tira do boneco do mapa com o visual. Undefined se não é o boneco da Leaf ou o código não vale. */
+/** Os arquivos do boneco no jogo e a ordem dos quadros em cada um (o surf tem também a corrida e dois passos). */
+export const mapGraphics = (who: "green" | "red"): Record<string, string[]> => ({
+  ["assets/overworld/objects/" + who + "_normal.png"]: MAP_FRAMES.filter((frame) => frame.kind === "andar").map((frame) => frame.name),
+  ["assets/overworld/objects/" + who + "_bike.png"]: MAP_FRAMES.filter((frame) => frame.kind === "bike").map((frame) => frame.name),
+  ["assets/overworld/objects/" + who + "_surf.png"]: ["surf0", "surf1", "surf2", "correr0", "correr3", "correr4", "correr1", "correr5", "correr6", "correr2", "correr7", "correr8", "andar3", "andar4"],
+});
+
+/** Os arquivos do boneco da Leaf no jogo. */
+export const MAP_GRAPHICS = mapGraphics("green");
+
+const LEAF_TOP = new Set([0x3a3a7b, 0x4242d6, 0x73a5c5, 0xbd9c3a, 0xffde5a, 0x39397b, 0x4141d5, 0x73a4c5, 0xbd9c39]);
+const LEAF_SKIRT = new Set([0xc53a3a, 0xc53939]);
+
+let leafModel: ReturnType<typeof mapModel> | undefined;
+/** O modelo da Leaf, montado no primeiro uso (render.ts, red.ts e este arquivo se importam). */
+const LEAF = () => (leafModel ??= mapModel({
+  file: MAP_SHEET.file,
+  pieces: PIECES,
+  colors: COLORS,
+  look: DEFAULT_LOOK,
+  photoAnchors: pieceAnchors,
+  skin: new Set([0xffd5b4, 0xf6bd94, 0xde9473, 0xffc594]),
+  skinMain: 0xffd5b4,
+  faceLines: new Set([0x7b4141, 0x7b4242]),
+  /** A calcinha da base. */
+  waistColor: 0x6a52bd,
+  /** A blusa e a bolsa da Leaf (a bolsa acompanha a blusa, como na foto), que descem até a saia. */
+  clothes: (id, color) => (id !== "leaf" ? undefined : LEAF_TOP.has(color) ? "camisa" : LEAF_SKIRT.has(color) ? "calca" : undefined),
+  shoesOver: SHOES_OVER,
+  graphics: MAP_GRAPHICS,
+  code: (look) => encodeLook(look as LeafLook),
+  fits: true,
+  fitColors: { hair: new Set([0x7b4242, 0xad7b42, 0x6b2929, 0x7b4141, 0xac7b41, 0x6a2929]), top: LEAF_TOP, skirt: LEAF_SKIRT, shoes: new Set([0xb5b5d6, 0xb4b4d5]) },
+}));
+
+export const mapLayer = (...args: Parameters<ReturnType<typeof mapModel>["mapLayer"]>) => LEAF().mapLayer(...args);
+/** O quadro do mapa da Leaf montado (32×32, como na folha), para os testes. */
+export const composeMap = (look: LeafLook, frame: number): MapCell => LEAF().composeMap(look, frame);
+export const mapFrameImage = (look: LeafLook, frame: number): RgbaImage => LEAF().mapFrameImage(look, frame);
+export const leafMapStrip = (file: string, look: LeafLook): RgbaImage | undefined => LEAF().mapStrip(file, look);
+
+/** "green_normal.png@código" (ou red_…@r…): a tira do boneco do mapa com o visual. Undefined se o arquivo não é o boneco do personagem do código ou o código não vale. */
 export function dressedMapSheet(file: string): RgbaImage | undefined {
   const [base, code] = file.split("@") as [string, string | undefined];
   if (RED_CODE.test(code ?? "")) return dressedRed(file);

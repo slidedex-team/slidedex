@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import UPNG from "upng-js";
 import { paths } from "../../shared/paths.js";
 import type { RgbaImage } from "../battle-render/image.js";
-import { DEFAULT_RED_LOOK, decodeRedLook, encodeRedLook, isDefaultRedLook, RED_COLORS, RED_PIECES, redColorOf, type ColorPart, type RedLook } from "./catalog.js";
-import { fromHsl, hslOf, relate } from "./color.js";
+import { DEFAULT_RED_LOOK, decodeRedLook, encodeRedLook, isDefaultRedLook, RED_COLORS, RED_PIECES, type RedLook } from "./catalog.js";
+import { mapGraphics, mapModel } from "./overworld.js";
 import { ADJUSTS, cropCell, leafBase, photoModel, pieceCell as leafPiece, type Cell } from "./render.js";
 
 /**
@@ -12,8 +12,8 @@ import { ADJUSTS, cropCell, leafBase, photoModel, pieceCell as leafPiece, type C
  * Leaf postos na cabeça do Red (1 px mais alto) e o sapato do Red é o da foto do jogo, posto nos pés da base. Com o
  * visual do jogo, a foto é a do jogo, pixel por pixel.
  *
- * O boneco do mapa (por enquanto) é o do jogo repintado: a pele, o cabelo, a camisa (a jaqueta) e a calça seguem as
- * cores escolhidas; o boné, a mochila, o contorno e a Bicycle ficam como estão.
+ * O boneco do mapa sai da folha data/look/red-mapa.png (um primeiro rascunho gerado por tools/look/red-mapa.ts, para o
+ * amigo melhorar à mão), com o mesmo motor do mapa da Leaf (overworld.ts). Com o visual do jogo, os desenhos do jogo.
  */
 
 export const RED_FRONT = /(trainers\/front\/red|trainer-card\/firered-leafgreen\/trainer-male)\.png$/;
@@ -34,7 +34,7 @@ export const RED_SHEET = {
   shoes: { from: 56, dy: -1 },
 } as const;
 
-let decoded = new Map<string, RgbaImage>();
+const decoded = new Map<string, RgbaImage>();
 function original(file: string): RgbaImage {
   let image = decoded.get(file);
   if (!image) {
@@ -108,91 +108,46 @@ export function redModel() {
   }));
 }
 
-const cache = new Map<string, RgbaImage>();
-function cached(key: string, build: () => RgbaImage): RgbaImage {
-  let image = cache.get(key);
-  if (!image) {
-    image = build();
-    cache.set(key, image);
-    if (cache.size > 400) cache.delete(cache.keys().next().value!);
-  }
-  return image;
-}
-
 /** A foto de frente do Red com o visual (com o visual do jogo, a foto do jogo). */
 export function redPhoto(look: RedLook): RgbaImage {
   if (isDefaultRedLook(look)) return original(PHOTO_FILE);
   return redModel().photo(look, encodeRedLook(look));
 }
 
-/**
- * O boneco do mapa (quadros de 32 de altura): as cores da paleta do Red no mapa, a linha que separa o boné da jaqueta
- * e onde começa a Bicycle. O vermelho do boné e o da jaqueta são a mesma cor: o que fica acima da linha é o boné.
- */
-const MAP = {
-  reds: [0xc53939, 0xff6a4a, 0x6a2929],
-  skin: [0xde9473, 0xffc594],
-  hair: [0x7b4141, 0xac7b41],
-  jeans: 0x73a4c5,
-  navy: 0x39397b,
-} as const;
+/** O boneco do mapa: a folha data/look/red-mapa.png (gerada por tools/look/red-mapa.ts), com o motor do mapa da Leaf. */
+export const RED_MAP_FILE = "data/look/red-mapa.png";
+const RED_BAG = new Set([0xbd9c39, 0xffde5a]);
+/** O contorno das mãos do Red. */
+const HAND_LINE = 0x7b4141;
 
-export function mapPart(kind: "normal" | "bike" | "surf", y: number, color: number): ColorPart | null {
-  const bike = kind === "bike";
-  const capEnd = bike ? 18 : 20;
-  if (has(MAP.skin, color)) return "pele";
-  if (has(MAP.hair, color)) return y <= capEnd + (bike ? 2 : 1) ? "cabelo" : color === MAP.hair[0] ? "pele" : "cabelo";
-  if (has(MAP.reds, color)) {
-    if (y <= capEnd) return null;
-    return bike && y >= 26 ? null : "camisa";
-  }
-  if (color === MAP.jeans) return "calca";
-  if (color === MAP.navy && y >= 26) return bike ? null : "calca";
-  return null;
+let mapEngine: ReturnType<typeof mapModel> | undefined;
+export function redMapModel() {
+  return (mapEngine ??= mapModel({
+    file: RED_MAP_FILE,
+    pieces: RED_PIECES,
+    colors: RED_COLORS,
+    look: DEFAULT_RED_LOOK,
+    photoAnchors: (part, id) => redModel().pieceAnchors(part, id),
+    skin: new Set([0xffd5b4, 0xf6bd94, 0xde9473, 0xffc594]),
+    skinMain: 0xffd5b4,
+    faceLines: new Set([0x7b4141, 0x7b4242]),
+    /** A cueca da base. */
+    waistColor: 0xc8c8dc,
+    /** O contorno das mãos fica; a mochila da roupa do Red também (como na foto). */
+    clothes: (id, color) => (color === HAND_LINE || (id === "red" && RED_BAG.has(color)) ? null : undefined),
+    shoesOver: new Set(),
+    graphics: mapGraphics("red"),
+    code: (look) => encodeRedLook(look as RedLook),
+    tame: true,
+  }));
 }
 
-const has = (list: readonly number[], color: number) => list.includes(color);
-
-/**
- * A cor do pixel acompanhando a cor escolhida. Para cores quase sem saturação (preto, branco, cinza), o brilho
- * saturado do vermelho do Red também perde a cor (senão a jaqueta preta sai azulada).
- */
-export function follow(color: number, from: number, to: number): number {
-  const next = relate(color, from, to);
-  const [, ts] = hslOf(to);
-  if (ts >= 0.2) return next;
-  const [, fs] = hslOf(from);
-  const [h, , l] = hslOf(next);
-  return fromHsl([h, Math.min(1, (hslOf(color)[1] * ts) / Math.max(fs, 0.01)), l]);
-}
-
-/** Repinta o boneco do mapa: cada pixel de uma parte acompanha a cor escolhida (a partir da cor do Red). */
-function recolor(image: RgbaImage, look: RedLook, part: (x: number, y: number, color: number) => ColorPart | null): RgbaImage {
-  const data = new Uint8Array(image.data);
-  const memo = new Map<string, number>();
-  for (let y = 0; y < image.height; y++)
-    for (let x = 0; x < image.width; x++) {
-      const i = (y * image.width + x) * 4;
-      if (!data[i + 3]) continue;
-      const color = (data[i]! << 16) | (data[i + 1]! << 8) | data[i + 2]!;
-      const which = part(x, y, color);
-      if (!which) continue;
-      const from = redColorOf(which, DEFAULT_RED_LOOK.cores[which])!.cor;
-      const to = redColorOf(which, look.cores[which])?.cor ?? from;
-      if (from === to) continue;
-      const key = which + ":" + color;
-      let next = memo.get(key);
-      if (next === undefined) memo.set(key, (next = follow(color, from, to)));
-      data.set([(next >> 16) & 0xff, (next >> 8) & 0xff, next & 0xff], i);
-    }
-  return { width: image.width, height: image.height, data };
-}
-
-/** A tira do boneco do mapa do Red (red_normal, red_bike ou red_surf) com as cores. */
+/** A tira do boneco do mapa do Red (red_normal, red_bike ou red_surf) com o visual (com o visual do jogo, a do jogo). */
 export function redMapStrip(file: string, look: RedLook): RgbaImage | undefined {
-  const kind = MAP_SHEET.exec(file.replace(/\\/g, "/"))?.[1] as "normal" | "bike" | "surf" | undefined;
-  if (!kind) return undefined;
-  return cached(file + "@" + encodeRedLook(look), () => recolor(original(file), look, (_x, y, color) => mapPart(kind, y, color)));
+  const path = file.replace(/\\/g, "/");
+  if (!MAP_SHEET.test(path)) return undefined;
+  if (isDefaultRedLook(look)) return original(path);
+  return redMapModel().mapStrip(path, look);
 }
 
 /** "red.png@código" ou "red_normal.png@código": o Red com o visual. Undefined se não é desenho do Red ou o código não vale. */
@@ -202,9 +157,4 @@ export function dressedRed(file: string): RgbaImage | undefined {
   if (!look) return undefined;
   if (RED_FRONT.test(base.replace(/\\/g, "/"))) return redPhoto(look);
   return redMapStrip(base, look);
-}
-
-export function resetRedCache(): void {
-  cache.clear();
-  decoded = new Map();
 }
