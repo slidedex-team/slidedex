@@ -16,9 +16,9 @@ const HELP_PREFIX = "cmds";
 
 /** O que fica dentro do .jogar (sem comando próprio): os menus e os lugares do jogo. */
 const IN_GAME = [
-  "🧵 **Tópico de jogo:** o jogar abre (ou reaproveita) o seu tópico \"Jogo de <nome>\" no canal de jogo. A tela, as batalhas, a loja, o PC e os avisos ficam lá, e abrir de novo apaga a tela anterior.",
-  "🧭 **Viajar pelo site:** as viagens começam no mapa do site (Viajar até aqui). O botão **Viajar pelo site** embaixo do mapa abre ele, e as paradas e a chegada avisam no seu tópico.",
-  "🔔 **Avisos:** nas ⚙️ Opções, escolha se as paradas da viagem e os lembretes chegam no tópico, por mensagem direta ou ficam desligados.",
+  "🧵 **Tópico de jogo:** o jogo abre no seu tópico \"Jogo de <nome>\", com a tela, as batalhas, a loja, o PC e os avisos.",
+  "🧭 **Viagem:** começa no mapa do site (botão **Viajar pelo site**); as paradas e a chegada avisam no seu tópico.",
+  "🔔 **Avisos:** nas ⚙️ Opções, no tópico, por mensagem direta ou desligados.",
   "📋 **Menu:** Pokémon, Mochila, Pokédex, cartão, ⚙️ Opções (estilo e cena de batalha) e ❓ Ajuda do jogo, que abre no assunto da tela em que você está.",
   "🎁 **Mystery Gift:** depois da Pokédex, os Wonder Cards e as Wonder News do servidor. O prêmio sai com o entregador no 2º andar do Centro Pokémon.",
   "🏥 **2º andar do Centro Pokémon:** Trade Center (troca), Colosseum (batalha Simples, Dupla ou Multi) e Union Room, com bate-papo e o cartão dos outros jogadores.",

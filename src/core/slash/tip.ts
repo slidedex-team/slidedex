@@ -4,6 +4,8 @@ import { dayKey } from "../../modules/chat/rules.js";
 
 /** Components V2 aceita até 40 componentes por mensagem (contando os de dentro). */
 const MAX_COMPONENTS = 40;
+/** E até 4000 caracteres de texto somando todos os textos da mensagem (COMPONENT_DISPLAYABLE_TEXT_SIZE_EXCEEDED). */
+export const MAX_DISPLAY_TEXT = 4000;
 
 const shownOn = new Map<string, string>();
 
@@ -28,6 +30,20 @@ export function resetTips(): void {
 
 type Countable = { components?: Countable[]; accessory?: unknown; items?: unknown[] };
 
+function json(raw: unknown): { content?: string; components?: unknown[]; accessory?: unknown } {
+  return (raw && typeof raw === "object" && "toJSON" in raw ? (raw as { toJSON(): unknown }).toJSON() : raw) as { content?: string; components?: unknown[]; accessory?: unknown };
+}
+
+/** Quantos caracteres de texto a mensagem mostra (os Text Display, também dentro de containers e seções). */
+export function displayTextSize(list: unknown[]): number {
+  let total = 0;
+  for (const raw of list) {
+    const component = json(raw);
+    total += (component?.content?.length ?? 0) + displayTextSize(component?.components ?? []) + (component?.accessory ? displayTextSize([component.accessory]) : 0);
+  }
+  return total;
+}
+
 function countComponents(list: unknown[]): number {
   let total = 0;
   for (const raw of list) {
@@ -43,6 +59,7 @@ export function withTip<T>(payload: T, slashName: string): T | undefined {
   const body = payload as { flags?: unknown; components?: unknown[] };
   if (!body.components?.length || !(MessageFlagsBitField.resolve((body.flags ?? 0) as number) & MessageFlags.IsComponentsV2)) return undefined;
   if (countComponents(body.components) + 1 > MAX_COMPONENTS) return undefined;
+  if (displayTextSize(body.components) + tipText(slashName).length > MAX_DISPLAY_TEXT) return undefined;
   return { ...payload, components: [...body.components, new TextDisplayBuilder().setContent(tipText(slashName))] };
 }
 

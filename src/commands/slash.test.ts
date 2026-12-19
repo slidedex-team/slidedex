@@ -6,7 +6,7 @@ import { CommandRegistry } from "../core/commands/CommandRegistry.js";
 import { readOptions } from "../core/slash/options.js";
 import { slashPayload } from "../core/slash/register.js";
 import { autocompleteChoices, cleanChoices, runSlashCommand } from "../core/slash/run.js";
-import { markTipShown, offerSlashTip, resetTips, tipDue, tipText, withTip } from "../core/slash/tip.js";
+import { displayTextSize, markTipShown, MAX_DISPLAY_TEXT, offerSlashTip, resetTips, tipDue, tipText, withTip } from "../core/slash/tip.js";
 import type { SlashOptions } from "../core/slash/types.js";
 import { openDatabase } from "../db/client.js";
 import { BagRepository } from "../db/repositories/BagRepository.js";
@@ -198,4 +198,8 @@ test("dica: no comando com ponto, uma vez por pessoa por dia, no pé do cartão"
   markTipShown("outro", now);
   assert.ok(!tipDue(equipe, "outro", now));
   assert.equal(withTip({ components: Array.from({ length: 40 }, () => ({ toJSON: () => ({ type: 10 }) })), flags: MessageFlags.IsComponentsV2 }, "equipe"), undefined, "cartão cheio fica sem a dica");
+  // o Discord recusa a mensagem inteira com mais de 4000 caracteres de texto (o .ajuda do dono quebrou assim)
+  const long = { components: [{ toJSON: () => ({ type: 17, components: [{ type: 10, content: "x".repeat(MAX_DISPLAY_TEXT - 20) }] }) }], flags: MessageFlags.IsComponentsV2 };
+  assert.equal(displayTextSize(long.components), MAX_DISPLAY_TEXT - 20);
+  assert.equal(withTip(long, "ajuda"), undefined, "texto quase no limite fica sem a dica");
 });

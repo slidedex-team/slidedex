@@ -6,6 +6,7 @@
 - Corrigido: a gaveta da Pokédex escurecia só o meio da tela (agora cobre tudo); o cabeçalho não anda mais para o lado ao trocar de página (a barra de rolagem fica sempre no lugar); os bonecos da lista de NPCs ficam centralizados e no mesmo tamanho de pixel.
 - Os interruptores ("Só os que o servidor já tem", "Só os que dá para pegar no jogo") ganharam o formato certo, com a bolinha centralizada.
 - Nomes repetidos agora ganham número no menu do `.jogar` e na etiqueta do mapa, igual às Lixeiras do Ginásio de Vermilion: "Cientista 1" e "Cientista 2", "Arvorezinha 1, 2, 3", na ordem em que estão no mapa. Coisas iguais lado a lado ficam numa etiqueta só ("Poké Ball na mesa 1 a 3").
+- Corrigido: o `.ajuda` dava erro para o dono do bot na primeira vez do dia (a dica do comando de barra passava do limite de texto do Discord). A ajuda ficou mais curta e a dica só aparece quando cabe.
 
 ### 🧵 Chat mais organizado: um tópico de jogo por jogador
 - O `.jogar` (e o `/jogar`) agora abre o seu tópico público **"Jogo de <nome>"** no canal de jogo do servidor, ou reaproveita o que já existe (arquivado, ele volta; apagado ou trancado, nasce outro). A tela, as batalhas, a loja, o PC e os avisos ficam lá, e o canal principal fica para a conversa. O Discord arquiva sozinho o tópico parado.

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildCommandSections } from "../index.js";
 import { commandCard, helpCard } from "./help.js";
+import { displayTextSize, MAX_DISPLAY_TEXT } from "../../core/slash/tip.js";
 import admin from "../admin/admin.js";
 import evento from "../admin/evento.js";
 
@@ -38,4 +39,16 @@ test(".ajuda: os comandos de barra aparecem como principal, com os subcomandos e
   const party = sections.flatMap((section) => section.commands).find((command) => command.name === "equipe")!;
   const detail = json(commandCard(party, "."));
   for (const line of ["`/equipe info [posicao:]`", "`/equipe lider posicao:`", "`/equipe posicao de: para:`", "Com ponto: `.equipe"]) assert.ok(detail.includes(line), line);
+});
+
+test(".ajuda: o cartão (também o do dono) cabe no limite de texto do Discord com folga para a dica", () => {
+  const sections = buildCommandSections();
+  for (const extra of [[], [{ title: "Dono do bot", commands: [admin, evento] }]]) {
+    const size = displayTextSize(helpCard(sections, ".", "123", extra).components);
+    assert.ok(size <= MAX_DISPLAY_TEXT - 150, "texto do cartão: " + size);
+  }
+  for (const command of [...sections.flatMap((section) => section.commands), admin, evento]) {
+    const size = displayTextSize(commandCard(command, ".").components);
+    assert.ok(size <= MAX_DISPLAY_TEXT - 150, command.name + ": " + size);
+  }
 });
