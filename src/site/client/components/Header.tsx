@@ -30,12 +30,21 @@ const NAV: [Section, string, string][] = [
 ];
 
 /** A marca: a Poké Ball desenhada no CSS e o nome na fonte do jogo. */
-export function Mark({ light = true }: { light?: boolean }) {
-  return (
-    <Link to="/" aria-label="SlideDex, início" className={"inline-flex shrink-0 items-center gap-2 pixel-2 hover:brightness-110 " + (light ? "text-white shade-top" : "text-red shade-red")}>
+export function Mark({ light = true, link = true }: { light?: boolean; link?: boolean }) {
+  const className = "inline-flex shrink-0 items-center gap-2 pixel-2 " + (link ? "hover:brightness-110 " : "") + (light ? "text-white shade-top" : "text-red shade-red");
+  const content = (
+    <>
       <span aria-hidden="true" className="ball max-md:[--s:20px]" />
       <span>SlideDex</span>
+    </>
+  );
+  // na tela de entrar o logo não leva a lugar nenhum: sem login, o início não abre
+  return link ? (
+    <Link to="/" aria-label="SlideDex, início" className={className}>
+      {content}
     </Link>
+  ) : (
+    <span className={className}>{content}</span>
   );
 }
 

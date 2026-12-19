@@ -21,11 +21,24 @@ const notify = () => {
 
 for (const [url, reply] of Object.entries(boot.dados ?? {})) cache.set(url, { ...reply, at: Date.now(), loading: false });
 
+/**
+ * A sessão acabou (ou a pessoa não está mais no servidor): a API responde 401 com o endereço da tela de entrar, e o
+ * site vai para lá voltando depois para a página atual (sem isso a tela ficaria no esqueleto para sempre).
+ */
+function toLogin(body: unknown): void {
+  const entrar = (body as { entrar?: unknown } | null)?.entrar;
+  if (typeof entrar !== "string" || !entrar.startsWith("/entrar") || /^\/entrar(\/|$|\?)/.test(window.location.pathname)) return;
+  const target = new URL(entrar, window.location.origin);
+  if (!target.searchParams.has("volta")) target.searchParams.set("volta", window.location.pathname + window.location.search);
+  window.location.assign(target.pathname + target.search);
+}
+
 /** GET de JSON: { status, body } (status 0 quando a rede falhou). */
 export async function fetchJson(url: string, init?: RequestInit): Promise<{ status: number; body: any }> {
   try {
     const response = await fetch(url, { credentials: "same-origin", cache: "no-store", ...init });
     const body = await response.json().catch(() => null);
+    if (response.status === 401) toLogin(body);
     return { status: response.status, body };
   } catch {
     return { status: 0, body: { erro: "Não deu para falar com o site. Confira a conexão e tente de novo." } };
@@ -45,10 +58,11 @@ export function load(url: string, force = false): Promise<void> {
   });
 }
 
-/** Esquece um endereço (depois de salvar, a próxima leitura vem nova). */
+/** Esquece um endereço (depois de salvar): quem está olhando continua com o que tinha e recebe a leitura nova. */
 export const forget = (url: string) => {
-  cache.delete(url);
-  notify();
+  const known = cache.get(url);
+  if (known) cache.set(url, { ...known, at: 0, loading: false });
+  void load(url, true);
 };
 
 const subscribe = (listener: () => void) => {
@@ -68,9 +82,11 @@ export interface Query<T> {
 
 export function useQuery<T>(url: string | null): Query<T> {
   const entry = useSyncExternalStore(subscribe, () => (url ? cache.get(url) : undefined));
+  // também quando o endereço sai do cache com a tela aberta: senão ela fica no esqueleto esperando uma leitura que não vem
+  const missing = !entry;
   useEffect(() => {
     if (url) void load(url);
-  }, [url]);
+  }, [url, missing]);
   const reload = useCallback(() => (url ? load(url, true) : Promise.resolve()), [url]);
   const ok = entry && entry.status >= 200 && entry.status < 300;
   const failed = entry && !entry.loading && !ok && entry.at > 0;

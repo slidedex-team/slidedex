@@ -175,7 +175,7 @@ function Editor({ info }: { info: LookData }) {
         ) : null}
         {!canSave ? (
           <p className="rounded-lg bg-amber-soft px-3.5 py-2.5 text-[13.5px] text-amber-ink">
-            {info.logado ? "Você ainda não começou o jogo no Discord. Dá para experimentar o visual aqui; para salvar, use /cadastro no Discord e escolha a Leaf." : "Dá para experimentar à vontade. Para salvar, entre com o Discord (só quem joga com a Leaf muda o visual)."}
+            {info.logado ? "Você ainda não começou o jogo no Discord. Dá para experimentar o visual aqui; para salvar, use .cadastro no Discord e escolha a Leaf." : "Dá para experimentar à vontade. Para salvar, entre com o Discord (só quem joga com a Leaf muda o visual)."}
           </p>
         ) : info.bot === false ? (
           <p className="rounded-lg bg-amber-soft px-3.5 py-2.5 text-[13.5px] text-amber-ink">O bot não está respondendo agora: dá para montar o visual, mas ele só salva quando o bot voltar.</p>

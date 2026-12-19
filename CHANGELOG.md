@@ -2,6 +2,7 @@
 
 ## 19 de dezembro de 2026
 
+- Corrigido no site: salvar o visual no Personagem deixava a tela no esqueleto para sempre (agora ela continua aberta e recebe o visual novo); a logo da tela Entrar não leva mais para o início, que pede login; e quando a sessão acaba com uma página aberta, o site vai para a tela de entrar e volta depois para a mesma página, em vez de ficar carregando.
 - Corrigido: a aba escolhida (Ranking, Pokémon...) perdia o texto ao passar o mouse; o menu do ponto no mapa voltou para a fonte do jogo; o cabeçalho do mapa agora é igual ao das outras páginas.
 - Corrigido: a gaveta da Pokédex escurecia só o meio da tela (agora cobre tudo); o cabeçalho não anda mais para o lado ao trocar de página (a barra de rolagem fica sempre no lugar); os bonecos da lista de NPCs ficam centralizados e no mesmo tamanho de pixel.
 - Os interruptores ("Só os que o servidor já tem", "Só os que dá para pegar no jogo") ganharam o formato certo, com a bolinha centralizada.

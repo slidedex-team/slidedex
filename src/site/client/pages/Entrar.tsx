@@ -67,7 +67,7 @@ export default function Entrar() {
       <div className="flex flex-col gap-8 bg-bg px-5 pt-6 pb-[calc(24px+env(safe-area-inset-bottom))] md:px-12 md:pt-10 md:pb-10">
         <div className="flex items-center justify-between gap-3">
           <div className="rounded-lg border-2 border-top-dark bg-top px-3 py-2 shadow-[inset_0_-3px_0_var(--top-hi)]">
-            <Mark />
+            <Mark link={false} />
           </div>
           <button type="button" className="grid size-11 place-items-center rounded-md text-ink-2 hover:bg-bg-2" aria-label={theme === "dark" ? "Usar o modo claro" : "Usar o modo escuro"} aria-pressed={theme === "dark"} onClick={toggle}>
             <Icon name={theme === "dark" ? "sun" : "moon"} />
