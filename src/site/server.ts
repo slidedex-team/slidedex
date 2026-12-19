@@ -7,6 +7,7 @@ import type { SiteResult } from "../modules/site/SiteRequests.js";
 import { paths } from "../shared/paths.js";
 import { authConfig, parseCookies } from "./auth.js";
 import { loadStatic } from "./bundle.js";
+import { canonicalRedirect } from "./canonical.js";
 import { loadCatalog, type Catalog } from "./catalog.js";
 import { createCommunity } from "./community.js";
 import { createContext } from "./context.js";
@@ -112,6 +113,11 @@ export function siteListener(site: Site): (request: IncomingMessage, response: S
     const method = request.method ?? "GET";
     if (method !== "GET" && method !== "HEAD" && method !== "POST") {
       response.writeHead(405, { allow: "GET, HEAD, POST" }).end();
+      return;
+    }
+    const official = canonicalRedirect(process.env.SITE_URL, request.headers["x-forwarded-host"]?.toString() ?? request.headers.host, method, request.url ?? "/");
+    if (official) {
+      response.writeHead(301, { location: official, "cache-control": "public, max-age=3600" }).end();
       return;
     }
     const url = new URL(request.url ?? "/", "http://localhost");

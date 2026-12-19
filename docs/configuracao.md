@@ -52,7 +52,7 @@ npm run dev
 | `LOG_LEVEL` | `debug`, `info` (padrão), `warn` ou `error`. |
 | `MEMORY_LIMIT_MB` | Limite de RAM do plano (padrão 1024, o `MEMORY` do `squarecloud.app`), usado no aviso de memória. |
 | `LOG_CHANNEL_ID` | Canal da atividade dos jogadores (padrão: o logdex do servidor oficial). Vazio desliga. Veja [abaixo](#canal-de-atividade). |
-| `SITE_URL` | Endereço do site (padrão `https://slidedex.squareweb.app`). |
+| `SITE_URL` | Endereço oficial do site (em produção `https://slidedex.site`; padrão `https://slidedex.squareweb.app`). As páginas abertas pelo endereço antigo da Square vão para ele; a API continua nos dois. No Discord Developer Portal, o redirect do login é `<SITE_URL>/entrar/discord`. |
 | `SITE_SYNC_TOKEN` | Token (16+ caracteres) que o bot usa para mandar as posições dos jogadores e buscar os pedidos de viagem feitos no site (opcional). |
 | `DISCORD_CLIENT_SECRET` / `SITE_SESSION_SECRET` | Login com Discord no site (só no processo do site). |
 | `PORT` | Porta do site (padrão 80; só no processo do site). |
