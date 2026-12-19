@@ -175,12 +175,12 @@ function AccountMenu() {
 }
 
 /** O topo: a faixa vermelha do jogo (borda escura e o fio claro), o menu, a busca, quem está online, o tema e a conta. */
-export function Header({ full }: { full?: boolean }) {
+export function Header() {
   const { pathname } = useLocation();
   const active = sectionOf(pathname);
   return (
     <header className="sticky top-0 z-40 h-(--head) border-b-4 border-top-dark bg-top shadow-[inset_0_-3px_0_var(--top-hi)]">
-      <div className={"mx-auto flex h-full items-center gap-1.5 px-3 sm:px-4 md:gap-3 md:px-6 " + (full ? "" : "max-w-[1240px] lg:px-7")}>
+      <div className="mx-auto flex h-full max-w-[1240px] items-center gap-1.5 px-3 sm:px-4 md:gap-3 md:px-6 lg:px-7">
         <Mark />
         <nav aria-label="Principal" className="ml-2 hidden items-center gap-0.5 md:flex lg:ml-4">
           {NAV.map(([section, href, label]) => (

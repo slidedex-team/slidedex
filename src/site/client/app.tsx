@@ -76,7 +76,7 @@ function App() {
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-100 focus:rounded-md focus:bg-raised focus:px-4 focus:py-2 focus:font-round focus:font-bold">
         Pular para o conteúdo
       </a>
-      <Header full={layout === "full"} />
+      <Header />
       {layout === "full" ? (
         <main id="conteudo" className="h-[calc(100dvh-var(--head)-var(--tab))] overflow-hidden">
           {body}

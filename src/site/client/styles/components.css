@@ -89,11 +89,11 @@
   .seg { display: inline-flex; gap: 2px; padding: 3px; border: 2px solid var(--fr-out); border-radius: 8px; background: var(--bg-raised); box-shadow: var(--box); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .seg > button, .seg > a { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 12px; border-radius: 5px; font: 700 14px/1 var(--font-round); color: var(--ink-2); white-space: nowrap; transition: background 0.2s, color 0.2s; }
   .seg > button:hover, .seg > a:hover { color: var(--ink); }
-  .seg > [aria-selected="true"] { background: var(--ink); color: var(--bg); }
+  .seg > [aria-selected="true"], .seg > [aria-selected="true"]:hover { background: var(--ink); color: var(--bg); }
   .seg > [aria-selected="true"]::before { content: "▶"; margin-right: 4px; }
   .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 2px solid var(--fr-out); border-radius: 8px; background: var(--bg-raised); color: var(--ink-2); box-shadow: var(--box); font: 700 13.5px/1 var(--font-round); white-space: nowrap; transition: background 0.15s, color 0.15s; }
   .chip:hover { background: var(--bg-2); color: var(--ink); }
-  .chip[aria-pressed="true"], .chip[aria-selected="true"] { background: var(--ink); color: var(--bg); box-shadow: none; }
+  .chip[aria-pressed="true"], .chip[aria-selected="true"], .chip[aria-pressed="true"]:hover, .chip[aria-selected="true"]:hover { background: var(--ink); color: var(--bg); box-shadow: none; }
   .chip .i { width: 16px; height: 16px; }
   .chip.static { cursor: default; }
   .count { font: 700 11.5px/1 var(--font-sans); background: var(--bg-2); color: var(--ink-2); border-radius: 4px; padding: 2px 5px; }

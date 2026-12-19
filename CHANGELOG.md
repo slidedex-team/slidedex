@@ -2,6 +2,8 @@
 
 ## 19 de dezembro de 2026
 
+- Corrigido: a aba escolhida (Ranking, Pokémon...) perdia o texto ao passar o mouse; o menu do ponto no mapa voltou para a fonte do jogo; o cabeçalho do mapa agora é igual ao das outras páginas.
+
 ### 🌐 Site refeito em React
 - O site foi reescrito em **React** com **Tailwind CSS**, mantendo o Tema Pokédex. Trocar de tela agora é na hora, sem recarregar a página, e tudo foi ajustado para celular, tablet e computador.
 - **Cabeçalho novo:** a busca no topo, quem está online, o modo escuro e a sua conta; no celular, o topo fica compacto e as abas continuam embaixo.

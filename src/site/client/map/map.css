@@ -339,7 +339,7 @@
 .layer-opt input{border:2px solid var(--fr-out);border-radius:3px}
 .ctx{padding:8px 6px}
 .ctx-title{color:var(--ink-3);padding:6px 10px 4px;text-transform:none;letter-spacing:0}
-.ctx-opt{position:relative;font-size:32px;--p:2px;padding:4px 10px 4px 26px;border-radius:4px;white-space:nowrap}
+.ctx-opt{position:relative;font-family:var(--gba);font-weight:400;letter-spacing:0;line-height:1.1;-webkit-font-smoothing:none;font-synthesis:none;text-shadow:var(--p) 0 0 var(--shc),0 var(--p) 0 var(--shc),var(--p) var(--p) 0 var(--shc);font-size:32px;--p:2px;padding:4px 10px 4px 26px;border-radius:4px;white-space:nowrap}
 .ctx-opt::before{content:"▶";position:absolute;left:6px;top:50%;font-size:16px;transform:translateY(-50%);visibility:hidden}
 .ctx-opt:hover,.ctx-opt:focus-visible{background:var(--bg-2)}
 .ctx-opt:hover::before,.ctx-opt:focus-visible::before{visibility:visible}
