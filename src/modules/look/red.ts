@@ -30,8 +30,8 @@ export const RED_SHEET = {
   rows: { roupa: 14, cabelo: 99 },
   /** Os chapéus da Leaf sobem 1 px na cabeça do Red. */
   hatDy: -1,
-  /** O sapato do Red sai da foto do jogo (das linhas 56 em diante), 1 px mais alto, no pé da base. */
-  shoes: { from: 56, dy: -1 },
+  /** O sapato do Red sai da foto do jogo (das linhas 58 em diante, abaixo da barra da calça), 1 px mais alto, no pé da base. */
+  shoes: { from: 58, dy: -1 },
 } as const;
 
 const decoded = new Map<string, RgbaImage>();
