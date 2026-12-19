@@ -1,19 +1,41 @@
 import { mapLabel } from "../../modules/campaign/world.js";
 import { COLOR_LABELS, COLOR_PARTS, COLORS, decodeLook, DEFAULT_LOOK, encodeLook, lookOf, PART_LABELS, PIECE_PARTS, PIECES } from "../../modules/look/catalog.js";
 import { avatarUrl } from "../auth.js";
+import { itemDetail, moveDetail, pokemonDetail, pokemonSummary } from "../catalogData.js";
 import type { SiteCommunity } from "../community.js";
 import type { SiteContext } from "../context.js";
+import type { SiteData } from "../data.js";
 import { feedEntry, parseFeedEvents } from "../feed.js";
-import { json, type Route } from "../http.js";
-import { pokemonSummary } from "../pages.js";
+import { json, type Route, type SiteRequest } from "../http.js";
+import { npcDetail } from "../npcData.js";
 import { parsePlayers, visualOf, type PlayerRecord } from "../players.js";
+import { createSearch } from "../search.js";
 import { playerStatus } from "../status.js";
 import { travelInfo } from "../travel.js";
 import type { SiteViews } from "../views.js";
 
-/** A API do site: quem entrou, os jogadores no mapa, a viagem, o perfil, o ranking, o "Acontecendo" e o que o bot manda. */
-export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCommunity): Route {
+/** A resposta de uma leitura da API: o código e o JSON (as páginas põem o mesmo JSON na casca). */
+export interface ApiResult {
+  status: number;
+  body: unknown;
+}
+
+export interface SiteApi {
+  route: Route;
+  /** Uma leitura (GET) da API pelo endereço ("/api/pokemon/pikachu", "/api/ranking?aba=steps"). */
+  read(url: string, request: SiteRequest): Promise<ApiResult | undefined>;
+}
+
+const ok = (body: unknown): ApiResult => ({ status: 200, body });
+const fail = (erro: string, status: number): ApiResult => ({ status, body: { erro } });
+
+/**
+ * A API do site: quem entrou, os jogadores no mapa, a viagem, o perfil, o ranking, os treinadores, a busca, o
+ * "Acontecendo", a central de consulta (Pokédex, golpes, itens, NPCs) e o que o bot manda.
+ */
+export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCommunity, data: SiteData): SiteApi {
   const { catalog, maps, players, requests, feed } = ctx;
+  const find = createSearch(ctx, data, community);
 
   /**
    * As opções do visual da Leaf, na ordem do código curto (o navegador monta o código igual ao do servidor): as peças
@@ -37,7 +59,89 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
     };
   };
 
-  return async (request, parts) => {
+  const speciesOf = (slug: string) => catalog.speciesBySlug.get(slug) ?? (/^\d+$/.test(slug) ? catalog.data.species(Number(slug)) : undefined);
+
+  async function read(url: string, request: SiteRequest): Promise<ApiResult | undefined> {
+    const parsed = new URL(url, "http://site");
+    let parts: string[];
+    try {
+      parts = parsed.pathname.split("/").filter(Boolean).map((part) => decodeURIComponent(part));
+    } catch {
+      return undefined;
+    }
+    const search = parsed.searchParams;
+    const [section, slug, extra] = parts;
+    if (section !== "api") return undefined;
+    const user = ctx.user(request);
+    const one = parts.length === 2;
+    const two = parts.length === 3 && extra;
+
+    if (slug === "eu" && one) {
+      if (!ctx.auth) return ok({ configurado: false, logado: false });
+      if (!user) return ok({ configurado: true, logado: false });
+      const record = players.get(user.id);
+      return ok({ configurado: true, logado: true, nome: user.name, avatar: avatarUrl(user), perfil: record?.name || null, jogo: record ? { lugar: mapLabel(record.state.map), atualizado: record.updatedAt, menina: record.female, ...(visualOf(record) ? { visual: visualOf(record) } : {}), ...playerStatus(catalog.world, record) } : null });
+    }
+    if (slug === "eu" && extra === "mapa" && two) return user ? ok(views.personalMap(user, players.get(user.id))) : fail("Entre com o Discord.", 401);
+    if (slug === "eu" && extra === "visual" && two) {
+      if (!user) return ok({ logado: false, ...lookPreview() });
+      const record = players.get(user.id);
+      if (!record) return ok({ logado: true, jogo: false, ...lookPreview() });
+      return ok({ ...lookInfo(record), pedido: requests.pendingOf(user.id) ?? null, resultado: requests.resultOf(user.id) ?? null });
+    }
+    if (slug === "eu" && extra === "viagem" && two) {
+      if (!user) return { status: 401, body: { logado: false } };
+      const record = players.get(user.id);
+      if (!record) return ok({ logado: true, jogo: false });
+      const lugar = search.get("lugar") ?? undefined;
+      const ponto = search.get("ponto")?.slice(0, 80) ?? undefined;
+      const via = search.get("via");
+      return ok({ logado: true, jogo: true, ...travelInfo(catalog.world, maps, players, requests, record, { ...(lugar ? { lugar } : {}), ...(ponto ? { ponto } : {}), ...(via ? { via } : {}), leve: search.get("leve") === "1" }) });
+    }
+    if (slug === "jogadores" && one) return ok({ jogadores: views.playersFor(user?.id), agora: Date.now() });
+    if (slug === "perfil" && two) {
+      if (!user) return fail("Entre com o Discord para ver os perfis de quem está no servidor.", 401);
+      const record = community.findByName(extra, user.id);
+      return record ? ok(community.profile(record, user.id)) : fail("Não achei ninguém com esse nome no servidor.", 404);
+    }
+    if (slug === "ranking" && one) return user ? ok(community.ranking(user.id, search.get("aba") ?? undefined)) : fail("Entre com o Discord para ver o ranking do servidor.", 401);
+    if (slug === "treinadores" && one) return user ? ok({ treinadores: community.trainers(user.id), agora: Date.now() }) : fail("Entre com o Discord para ver quem joga no servidor.", 401);
+    if (slug === "busca" && one) return ok({ q: search.get("q") ?? "", grupos: await find(search.get("q") ?? "", user?.id), logado: Boolean(user) });
+    if (slug === "acontecendo" && one) {
+      const name = namesFor(user?.id);
+      return ok({ eventos: feed.all().slice(0, 40).map((record) => feedEntry(catalog, record, name, data.placeOf)) });
+    }
+    if (slug === "inicio" && one) return ok({ mapa: data.mapMeta(), semana: data.featured() });
+    if (slug === "mapa" && one) return ok(data.mapData());
+    if (slug === "mapa" && extra === "meta" && two) return ok(data.mapMeta());
+    if (slug === "pokedex" && one) return ok({ pokemon: data.pokedex(), ...community.dexOwners() });
+    if (slug === "pokedex" && two) {
+      const species = speciesOf(extra);
+      return species ? ok(pokemonSummary(catalog, species)) : fail("não encontrado", 404);
+    }
+    if (slug === "pokemon" && two) {
+      const species = speciesOf(extra);
+      return species ? ok(pokemonDetail(catalog, species)) : fail("não encontrado", 404);
+    }
+    if (slug === "golpes" && one) return ok(data.moves());
+    if (slug === "golpes" && two) {
+      const move = catalog.moveByName.get(extra);
+      return move ? ok(moveDetail(catalog, move)) : fail("não encontrado", 404);
+    }
+    if (slug === "itens" && one) return ok(data.items());
+    if (slug === "itens" && two) {
+      const item = catalog.itemByName.get(extra);
+      return item ? ok(itemDetail(catalog, item)) : fail("não encontrado", 404);
+    }
+    if (slug === "npcs" && one) return ok((await data.npcIndex()).json);
+    if (slug === "npcs" && two) {
+      const npc = (await data.npcIndex()).bySlug.get(extra);
+      return npc ? ok(npcDetail(npc)) : fail("não encontrado", 404);
+    }
+    return undefined;
+  }
+
+  const route: Route = async (request, parts) => {
     const [section, slug, extra] = parts;
     const user = ctx.user(request);
 
@@ -78,56 +182,16 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
     }
 
     if (section !== "api") return undefined;
-    if (slug === "eu" && parts.length === 2) {
-      if (!ctx.auth) return json({ configurado: false, logado: false });
-      if (!user) return json({ configurado: true, logado: false });
-      const record = players.get(user.id);
-      return json({ configurado: true, logado: true, nome: user.name, avatar: avatarUrl(user), perfil: record?.name || null, jogo: record ? { lugar: mapLabel(record.state.map), atualizado: record.updatedAt, menina: record.female, ...(visualOf(record) ? { visual: visualOf(record) } : {}), ...playerStatus(catalog.world, record) } : null });
-    }
-    if (slug === "eu" && extra === "mapa" && parts.length === 3) {
-      if (!user) return json({ logado: false }, 401);
-      return json(views.personalMap(user, players.get(user.id)));
-    }
-    if (slug === "jogadores" && parts.length === 2) return json({ jogadores: views.playersFor(user?.id), agora: Date.now() });
-    if (slug === "eu" && extra === "visual" && parts.length === 3) {
-      if (!user) return json({ logado: false, ...lookPreview() });
-      const record = players.get(user.id);
-      if (!record) return json({ logado: true, jogo: false, ...lookPreview() });
-      return json({ ...lookInfo(record), pedido: requests.pendingOf(user.id) ?? null, resultado: requests.resultOf(user.id) ?? null });
-    }
-    if (slug === "eu" && extra === "viagem" && parts.length === 3) {
-      if (!user) return json({ logado: false }, 401);
-      const record = players.get(user.id);
-      if (!record) return json({ logado: true, jogo: false });
-      const lugar = request.search.get("lugar") ?? undefined;
-      const ponto = request.search.get("ponto")?.slice(0, 80) ?? undefined;
-      const via = request.search.get("via");
-      return json({ logado: true, jogo: true, ...travelInfo(catalog.world, maps, players, requests, record, { ...(lugar ? { lugar } : {}), ...(ponto ? { ponto } : {}), ...(via ? { via } : {}), leve: request.search.get("leve") === "1" }) });
-    }
     if (slug === "bot" && extra === "pedidos" && parts.length === 3) {
       if (!ctx.fromBot(request)) return json({ erro: "sem permissão" }, 401);
       // long-poll: com ?espera=ms, a resposta sai assim que entra um pedido (o bot recebe o clique na hora)
       const wait = Math.min(30_000, Math.max(0, Number(request.search.get("espera")) || 0));
       return json({ pedidos: await requests.next(wait, request.signal) });
     }
-    if (slug === "perfil" && extra && parts.length === 3) {
-      if (!user) return json({ erro: "Entre com o Discord para ver os perfis." }, 401);
-      const record = community.findByName(extra, user.id);
-      return record ? json(community.profile(record, user.id)) : json({ erro: "Não achei ninguém com esse nome no servidor." }, 404);
-    }
-    if (slug === "ranking" && parts.length === 2) {
-      if (!user) return json({ erro: "Entre com o Discord para ver o ranking." }, 401);
-      return json(community.ranking(user.id, request.search.get("aba") ?? undefined));
-    }
-    if (slug === "acontecendo" && parts.length === 2) {
-      const name = namesFor(user?.id);
-      return json({ eventos: feed.all().slice(0, 40).map((record) => feedEntry(catalog, record, name)) });
-    }
-    if (slug === "pokedex" && parts.length === 2) return json(community.dexOwners());
-    if (slug === "pokedex" && extra && parts.length === 3) {
-      const species = catalog.speciesBySlug.get(extra);
-      return species ? json(pokemonSummary(catalog, species)) : json({ erro: "não encontrado" }, 404);
-    }
-    return undefined;
+    const query = request.search.toString();
+    const result = await read(request.pathname + (query ? "?" + query : ""), request);
+    return result ? json(result.body, result.status) : undefined;
   };
+
+  return { route, read };
 }

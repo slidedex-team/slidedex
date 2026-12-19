@@ -1,5 +1,17 @@
 # Changelog
 
+## 19 de dezembro de 2026
+
+### 🌐 Site refeito em React
+- O site foi reescrito em **React** com **Tailwind CSS**, mantendo o Tema Pokédex. Trocar de tela agora é na hora, sem recarregar a página, e tudo foi ajustado para celular, tablet e computador.
+- **Cabeçalho novo:** a busca no topo, quem está online, o modo escuro e a sua conta; no celular, o topo fica compacto e as abas continuam embaixo.
+- **Busca:** procure jogadores, Pokémon (também pelo número), golpes, itens, NPCs e lugares do mapa de uma vez. Atalhos `/` e `Ctrl+K`; no celular abre em tela cheia.
+- **Jogadores:** página nova com todo mundo do servidor, foto, insígnias, Pokédex e quem está jogando agora, com busca e ordem. Fica ao lado do Ranking.
+- **Acontecendo:** o Pokémon leva à Pokédex, o jogador ao perfil e o lugar ao mapa.
+- **Sem piscar:** a primeira tela já abre com os dados certos (o seu nome, quem está online, o tema), e o que ainda está carregando aparece como esqueleto no formato final, com a Poké Ball girando nas ações.
+- **Mapa:** os botões de zoom e camadas não ficam mais cortados em telas baixas, e ao trocar de lugar aparece a Poké Ball girando em vez do lugar anterior esticado.
+- Toda a arte do jogo (Pokémon, itens, bonecos e mapa) continua em pixels nítidos em qualquer zoom.
+
 ## 18 de dezembro de 2026 (noite)
 
 ### 👗 Leaf personalizada também no mapa

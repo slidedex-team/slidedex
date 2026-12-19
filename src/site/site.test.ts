@@ -4,6 +4,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { paths } from "../shared/paths.js";
 import { authConfig, parseCookies, readSession, sessionCookie } from "./auth.js";
+import { buildCss, candidates } from "./bundle.js";
 import { esc, html } from "./html.js";
 import { interaction } from "./interact.js";
 import { parsePlayers } from "./players.js";
@@ -14,10 +15,22 @@ const hasAssets = existsSync(path.join(paths.assets, "overworld"));
 const ENV = { DISCORD_CLIENT_ID: "123456789012345678", DISCORD_CLIENT_SECRET: "segredo-de-teste", SITE_SYNC_TOKEN: "token-de-teste", SITE_URL: "https://exemplo.test" };
 
 const request = (pathname: string, extra: Partial<SiteRequest> = {}): SiteRequest => ({ method: "GET", pathname, search: new URLSearchParams(), cookies: {}, ...extra });
+/** Os dados que a casca da página leva para o React (o JSON do <script id="boot">). */
+const bootOf = (page: string) => JSON.parse(/<script type="application\/json" id="boot">(.*?)<\/script>/s.exec(page)![1]!) as { config: { look: string; img: string }; dados: Record<string, { status: number; body: any }> };
 
 test("html escapa o que vem de fora e não escapa trechos prontos", () => {
   assert.equal(esc(`<a href="x">'&'</a>`), "&lt;a href=&quot;x&quot;&gt;&#39;&amp;&#39;&lt;/a&gt;");
   assert.equal(html`<b>${"<i>"}</b>${html`<i>ok</i>`}`.value, "<b>&lt;i&gt;</b><i>ok</i>");
+});
+
+test("site: o CSS do Tailwind sai com as classes que as telas usam, o tema escuro e a arte em pixels nítidos", async () => {
+  const css = await buildCss({ minify: false });
+  const found = new Set(candidates());
+  for (const name of ["pixel-2", "bg-raised", "md:grid-cols-[240px_minmax(0,1fr)]", "aria-[current=page]:text-red", "sm:grid-cols-[repeat(auto-fill,minmax(320px,1fr))]"]) assert.ok(found.has(name), "candidata: " + name);
+  for (const rule of [".pixel-2", ".bg-raised", ".md\\:grid-cols-\\[240px_minmax\\(0\\,1fr\\)\\]", ".skel", ".spinner", ".mapx", ".look-walk"]) assert.ok(css.includes(rule), "regra: " + rule);
+  assert.match(css, /\[data-theme="dark"\]/);
+  assert.match(css, /image-rendering: pixelated/);
+  assert.match(css, /@media \(width >= 48rem\)/);
 });
 
 test("sessão: cookie assinado volta o mesmo usuário e recusa cookie alterado", () => {
@@ -39,6 +52,15 @@ test("site: páginas, imagens, mapa, situações dos personagens e progresso de 
     assert.match(reply.type, /text\/html/);
   }
   assert.equal((await get("/nada")).status, 404);
+  // as telas leem a API em JSON (a mesma que vai dentro da casca)
+  const read = async (url: string) => JSON.parse((await get(url)).body.toString());
+  assert.equal((await read("/api/pokemon/25")).nome, "Pikachu");
+  assert.equal((await read("/api/golpes/thunderbolt")).nome, "Thunderbolt");
+  const tm24 = await read("/api/itens/tm24");
+  assert.equal(tm24.golpe.slug, "thunderbolt");
+  assert.equal(tm24.golpeInfo.slug, "thunderbolt");
+  for (const url of ["/api/pokemon/nada", "/api/golpes/nada", "/api/itens/nada"]) assert.equal((await get(url)).status, 404, url);
+  assert.equal(bootOf((await get("/pokedex/pikachu")).body.toString()).dados["/api/pokemon/pikachu"]!.body.nome, "Pikachu");
   assert.equal((await get("/img/pokemon/..%2f..%2fpackage.json/front.png")).status, 404);
   for (const url of ["/img/map/kanto/t/3/0_0.png", "/img/map/kanto/t/0/0_0.png", "/img/pokemon/bulbasaur/front.png", "/img/pokemon/bulbasaur/icon.png", "/img/item/poke-ball.png", "/img/item/tm24.png", "/img/item/magma-emblem.png", "/img/item/old-sea-map.png"]) {
     const reply = await get(url);
@@ -54,14 +76,22 @@ test("site: páginas, imagens, mapa, situações dos personagens e progresso de 
   assert.equal((await get("/img/pokemon/deoxys/icon.png")).status, 200);
   assert.match((await get("/")).body.toString(), /\/static\/site\.css\?v=[0-9a-f]{10}/);
   // a versão do desenho do personagem vai no ?v= das imagens dele, para o cache não mostrar o desenho velho
-  assert.match((await get("/")).body.toString(), /<body data-page="inicio" data-look="[0-9a-f]{10}"/);
+  const home = (await get("/")).body.toString();
+  assert.match(home, /<body data-look="[0-9a-f]{10}">\n<div id="app"><\/div>/);
+  // a casca leva o que a primeira pintura precisa: o início, quem entrou (ninguém) e os jogadores
+  assert.deepEqual(Object.keys(bootOf(home).dados).sort(), ["/api/acontecendo", "/api/eu", "/api/inicio", "/api/jogadores"]);
+  assert.equal(bootOf(home).dados["/api/eu"]!.body.logado, false);
   // o script do navegador é empacotado na hora (esbuild) e vai com a versão no endereço
   const script = /\/static\/site\.js\?v=([0-9a-f]{10})/.exec((await get("/")).body.toString());
   assert.ok(script, "a página carrega /static/site.js com a versão");
   const bundle = await get("/static/site.js", { search: new URLSearchParams({ v: script[1]! }) });
   assert.equal(bundle.status, 200);
   assert.match(bundle.type, /javascript/);
-  assert.ok(bundle.body.length > 20_000, "o script tem as telas");
+  assert.ok(bundle.body.length > 100_000, "o script tem o React e as telas");
+  const code = bundle.body.toString();
+  // o React desenha a página (createRoot em #app) e o texto das telas vem no script
+  assert.match(code, /getElementById\("app"\)/);
+  for (const text of ["Essa conta não está no servidor", "/entrar/ir", "Pular para o conteúdo", "Recolher o painel"]) assert.ok(code.includes(text), text);
   assert.equal((await get("/static/fonts/inter.woff2")).type, "font/woff2");
 
   const region = site.maps.views.find((view) => view.id === "kanto")!;
@@ -107,8 +137,8 @@ test("site: páginas, imagens, mapa, situações dos personagens e progresso de 
   // /entrar é a tela com o botão; /entrar/ir leva ao Discord (com o escopo dos servidores, para conferir se a pessoa está no nosso)
   const login = await get("/entrar");
   assert.equal(login.status, 200);
-  assert.match(login.body.toString(), /href="\/entrar\/ir"/);
-  assert.match((await get("/entrar", { search: new URLSearchParams({ erro: "servidor" }) })).body.toString(), /Essa conta não está no servidor/);
+  assert.equal(bootOf(login.body.toString()).dados["/api/eu"]!.body.configurado, true);
+  assert.ok(bootOf(login.body.toString()).dados["/api/mapa/meta"], "o mapa pequeno do Entrar abre sem esperar");
   assert.equal((await get("/entrar/ir")).status, 302);
   const discord = String((await get("/entrar/ir")).headers?.location);
   assert.match(discord, /^https:\/\/discord\.com\/oauth2\/authorize\?client_id=123456789012345678/);
@@ -158,7 +188,7 @@ test("site: Personagem, o visual da Leaf vai para o bot e a foto de frente sai c
   const login = (id: string, name: string) => parseCookies(sessionCookie(authConfig(ENV)!, { id, name, avatar: null }).split(";")[0]);
   const cookies = login(leaf.userId, "Leaf");
   const page = (await get("/personagem")).body.toString();
-  assert.match(page, /data-page="personagem"/);
+  assert.equal(bootOf(page).dados["/api/eu/visual"]!.body.logado, false);
   assert.doesNotMatch(page, /chega em breve/);
   // sem login: as opções para experimentar (sem salvar)
   const anonymous = await get("/api/eu/visual");

@@ -154,7 +154,7 @@ export const BADGE_NAMES = BADGES.map(([badge, leader]) => ({ badge, leader }));
  * O texto de cada acontecimento para quem está vendo: o nome aparece (com o link do perfil) só para quem divide um
  * servidor com a pessoa; para os outros, "um treinador".
  */
-export function feedEntry(catalog: Catalog, record: FeedRecord, name: (userId: string) => string | undefined): FeedEntry {
+export function feedEntry(catalog: Catalog, record: FeedRecord, name: (userId: string) => string | undefined, place: (label: string) => string | undefined = () => undefined): FeedEntry {
   const who = (userId: string, start = false): Html => {
     const known = name(userId);
     return known ? html`<a class="who" href="/perfil/${encodeURIComponent(known)}">${known}</a>` : html`${start ? "Um treinador" : "um treinador"}`;
@@ -162,6 +162,16 @@ export function feedEntry(catalog: Catalog, record: FeedRecord, name: (userId: s
   const mon = (species: number) => catalog.data.species(species);
   const monName = (species: number) => mon(species)?.displayName ?? "#" + species;
   const slug = (species: number) => mon(species)?.name ?? "";
+  /** O Pokémon leva à página dele na Pokédex; o principal vai em negrito. */
+  const monLink = (species: number, bold = true): Html => {
+    const name = bold ? html`<b>${monName(species)}</b>` : html`${monName(species)}`;
+    return slug(species) ? html`<a class="mon" href="/pokedex/${slug(species)}">${name}</a>` : name;
+  };
+  /** O lugar leva ao mapa naquele ponto (quando o nome é de um lugar do mapa). */
+  const placeLink = (label: string): Html => {
+    const map = place(label);
+    return map ? html`<a class="place" href="/mapa?local=${encodeURIComponent(map)}">${label}</a>` : html`${label}`;
+  };
   const base = { id: record.id, at: record.at };
   switch (record.tipo) {
     case "captura":
@@ -169,11 +179,11 @@ export function feedEntry(catalog: Catalog, record: FeedRecord, name: (userId: s
     case "ovo": {
       const verb = record.tipo === "captura" ? "capturou" : record.tipo === "recebeu" ? "recebeu" : "chocou um Ovo e nasceu";
       const article = record.tipo === "ovo" ? "" : " um";
-      const where = record.tipo !== "ovo" && record.lugar ? " em " + record.lugar : "";
-      return { ...base, grupo: "captura", texto: html`${who(record.userId, true)} ${verb}${article} <b>${monName(record.especie)}</b>${where}`.value, detalhe: "Nv. " + record.nivel + (record.shiny ? " · shiny" : ""), imagem: { pokemon: slug(record.especie) } };
+      const where = record.tipo !== "ovo" && record.lugar ? html` em ${placeLink(record.lugar)}` : "";
+      return { ...base, grupo: "captura", texto: html`${who(record.userId, true)} ${verb}${article} ${monLink(record.especie)}${where}`.value, detalhe: "Nv. " + record.nivel + (record.shiny ? " · shiny" : ""), imagem: { pokemon: slug(record.especie) } };
     }
     case "evolucao":
-      return { ...base, grupo: "captura", texto: html`O ${monName(record.de)} de ${who(record.userId)} evoluiu para <b>${monName(record.para)}</b>`.value, detalhe: "Evolução", imagem: { pokemon: slug(record.para) } };
+      return { ...base, grupo: "captura", texto: html`O ${monLink(record.de, false)} de ${who(record.userId)} evoluiu para ${monLink(record.para)}`.value, detalhe: "Evolução", imagem: { pokemon: slug(record.para) } };
     case "insignia": {
       const badge = BADGES[record.insignia - 1] ?? ["insígnia " + record.insignia, "o líder"];
       return { ...base, grupo: "insignia", texto: html`${who(record.userId, true)} venceu ${badge[1]} e ganhou a <b>${badge[0]}</b>`.value, detalhe: record.insignia + "ª insígnia", imagem: { insignia: record.insignia } };
@@ -181,7 +191,7 @@ export function feedEntry(catalog: Catalog, record: FeedRecord, name: (userId: s
     case "campeao":
       return { ...base, grupo: "insignia", texto: html`${who(record.userId, true)} entrou no <b>Hall of Fame</b>`.value, detalhe: record.vezes > 1 ? "Pela " + record.vezes + "ª vez" : "Liga Pokémon vencida", imagem: { icone: "crown" } };
     case "troca":
-      return { ...base, grupo: "outro", texto: html`${who(record.a.userId, true)} e ${who(record.b.userId)} trocaram <b>${monName(record.a.especie)}</b> por <b>${monName(record.b.especie)}</b>`.value, detalhe: "Troca", imagem: { icone: "repeat" } };
+      return { ...base, grupo: "outro", texto: html`${who(record.a.userId, true)} e ${who(record.b.userId)} trocaram ${monLink(record.a.especie)} por ${monLink(record.b.especie)}`.value, detalhe: "Troca", imagem: { icone: "repeat" } };
     case "treinador":
       return { ...base, grupo: "batalha", texto: html`${who(record.userId, true)} venceu <b>${record.treinador}</b>`.value, detalhe: "Batalha contra treinador", imagem: { icone: "swords" } };
     case "batalha": {

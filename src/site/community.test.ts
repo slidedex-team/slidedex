@@ -73,7 +73,37 @@ test("site: perfil, ranking, Acontecendo e Pokédex do servidor, com os nomes s�
   const anonymous = (await json("/api/acontecendo")).body.eventos[0];
   assert.equal(anonymous.grupo, "captura");
   assert.doesNotMatch(anonymous.texto, /misty/);
-  assert.match((await json("/api/acontecendo", { cookies })).body.eventos[0].texto, /href="\/perfil\/misty"/);
+  const seen = (await json("/api/acontecendo", { cookies })).body.eventos[0].texto;
+  assert.match(seen, /href="\/perfil\/misty"/);
+  // o Pokémon leva à Pokédex e o lugar ao mapa
+  assert.match(seen, /<a class="mon" href="\/pokedex\/pikachu">/);
+  assert.match(seen, /<a class="place" href="\/mapa\?local=MAP_ROUTE1">/);
+
+  // Jogadores: só com login, só quem divide um servidor
+  assert.equal((await json("/api/treinadores")).status, 401);
+  const trainers = (await json("/api/treinadores", { cookies })).body.treinadores;
+  assert.deepEqual(trainers.map((entry: { nome: string }) => entry.nome).sort(), ["ash", "misty"]);
+  const ash = trainers.find((entry: { nome: string }) => entry.nome === "ash");
+  assert.equal(ash.voce, true);
+  assert.equal(ash.insignias, 1);
+  assert.equal(ash.pokedex, 3);
+  assert.match(ash.foto, /^\/img\/foto\//);
+  assert.equal((await get("/jogadores")).status, 200);
+
+  // a busca: Pokémon, golpes, itens, NPCs e lugares para todo mundo; jogadores só para quem entrou (e só os visíveis)
+  const anonymousSearch = (await json("/api/busca", { search: new URLSearchParams({ q: "mis" }) })).body;
+  assert.equal(anonymousSearch.logado, false);
+  assert.ok(!anonymousSearch.grupos.some((group: { id: string }) => group.id === "jogadores"));
+  const found = (await json("/api/busca", { cookies, search: new URLSearchParams({ q: "mis" }) })).body.grupos;
+  assert.deepEqual(found.find((group: { id: string }) => group.id === "jogadores").itens.map((hit: { titulo: string; href: string }) => [hit.titulo, hit.href]), [["misty", "/perfil/misty"]]);
+  assert.ok(!JSON.stringify(found).includes("longe"));
+  const pika = (await json("/api/busca", { search: new URLSearchParams({ q: "pika" }) })).body.grupos;
+  assert.equal(pika.find((group: { id: string }) => group.id === "pokemon").itens[0].href, "/pokedex/pikachu");
+  assert.match(pika.find((group: { id: string }) => group.id === "pokemon").itens[0].imagem, /\/img\/pokemon\/pikachu\/icon\.png\?v=\d+/);
+  assert.equal((await json("/api/busca", { search: new URLSearchParams({ q: "#025" }) })).body.grupos.find((group: { id: string }) => group.id === "pokemon").itens[0].titulo, "Pikachu");
+  const viridian = (await json("/api/busca", { search: new URLSearchParams({ q: "viridian" }) })).body.grupos;
+  assert.ok(viridian.find((group: { id: string }) => group.id === "lugares").itens.some((hit: { href: string }) => hit.href === "/mapa?local=MAP_VIRIDIAN_CITY"));
+  assert.deepEqual((await json("/api/busca")).body.grupos, []);
 
   // Pokédex: quantos do servidor têm cada um (só o número)
   const dex = (await json("/api/pokedex")).body;

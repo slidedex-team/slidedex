@@ -13,13 +13,17 @@ Junto com o bot há o site [slidedex.squareweb.app](https://slidedex.squareweb.a
 - **Pokédex:** os 386 com busca, filtro por tipo, "só os que o servidor já tem" e "só os que dá para pegar no jogo"; cada um abre numa gaveta (setas para o vizinho, Esc fecha) e tem a página completa. No topo, as abas Pokémon, Golpes, Itens e NPCs levam às outras listas da central de consulta.
 - **NPCs:** as 1.124 pessoas do mapa de Kanto e das Sevii Islands, separadas por lugar, com filtro por tipo (treinadores, líderes de ginásio, Elite dos Quatro e Campeão, rival, lojas e pessoas), por lugar e por classe de treinador, e busca por nome, classe, lugar ou Pokémon. Cada treinador mostra a equipe com os níveis e o prêmio, e tem uma página própria (`/npcs/<classe>-<nome>`) com a foto, as falas, os golpes de cada Pokémon e, no rival, uma equipe para cada inicial. O lugar leva ao marcador no mapa.
 - **Como jogar:** os passos do cadastro ao primeiro Pokémon e os comandos (clicar copia).
+- **Jogadores:** todo mundo do servidor com a foto, o título, as insígnias, a Pokédex e se está jogando agora (ou há quanto tempo foi visto), com busca, ordem (jogando agora, insígnias, Pokémon ou nome) e "só quem está jogando". Fica junto do Ranking (abas no topo) e no rodapé.
+- **Busca:** o campo no topo (ou as teclas `/` e `Ctrl+K`) procura jogadores, Pokémon (também pelo número), golpes, itens, NPCs e lugares do mapa ao mesmo tempo, com as setas e Enter. No celular ela abre em tela cheia.
 - **Entrar:** o login com o Discord, com o mapa ao vivo do lado.
+- No **Acontecendo**, o Pokémon leva à Pokédex, o jogador ao perfil e o lugar ao mapa.
 - Modo escuro (o botão da lua; sem escolha, segue o sistema) e, no celular, as abas embaixo: Início, Mapa, Ranking, Pokédex e Você.
+- Nada de conteúdo provisório: enquanto uma tela carrega aparece o esqueleto com o formato do que vai chegar, e as ações (salvar, abrir o mapa, trocar de lugar no mapa) mostram a Poké Ball girando. A primeira tela já vem com os dados dentro da página, então abre pronta.
 
 ## Quem vê o quê
 
 - Sem entrar: o Início, o mapa (com os bonecos, sem nomes), a Pokédex e o Como jogar.
-- Perfil e ranking pedem login.
+- Perfil, ranking e Jogadores pedem login. Na busca, os jogadores só aparecem para quem entrou (e só os que a pessoa pode ver).
 - Nomes (no mapa, no Acontecendo, nos perfis e no ranking) aparecem só para quem divide um servidor do Discord com a pessoa. Os servidores em si nunca saem do site.
 - O login pede `identify guilds`: o site confere se a pessoa está num dos servidores do bot. Com `DISCORD_GUILD_ID` no ambiente do site (um ou vários ids separados por vírgula), vale essa lista, que também filtra os pontos da Semana do chat; sem ela, valem os servidores vistos nos jogadores sincronizados.
 
@@ -39,10 +43,37 @@ Junto com o bot há o site [slidedex.squareweb.app](https://slidedex.squareweb.a
 
 ## Código
 
-- O servidor fica dividido por assunto: `server.ts` monta tudo; `routes/api.ts`, `routes/auth.ts`, `routes/images.ts`, `routes/pages.ts` e `routes/live.ts` atendem cada parte; `views.ts` (o que cada pessoa vê de cada jogador), `community.ts` (perfil, ranking, donos na Pokédex), `feed.ts` (Acontecendo), `status.ts` (online, estado e balão de cada boneco) e `npcs.ts` + `npcPages.ts` (a lista de NPCs, montada dos mapas e dos treinadores do jogo).
-- O navegador roda módulos TypeScript em `src/site/client` (`main.ts` escolhe a tela pelo `data-page` do body). O servidor empacota tudo com o esbuild ao subir, guarda na memória e serve em `/static/site.js?v=<versão>`; `npm run site:build` grava uma cópia em `dist/site` só para conferir o tamanho.
-- O visual está em `src/site/public/site.css` (tokens de cor, raio e sombra, com o modo escuro). O fim do arquivo é o **Tema Pokédex**: a faixa vermelha, o fundo listrado, a moldura das janelas do FireRed (desenhada no CSS, então vale também no escuro) e a fonte do jogo nos títulos, no menu e nos botões grandes (servida em `/fonte/frlg.ttf`). As fontes redondas (M PLUS Rounded 1c e Inter, licença OFL) ficam em `src/site/public/fonts`.
-- `npm run typecheck` confere o servidor e o cliente (`src/site/client/tsconfig.json`, com os tipos do navegador).
+O site é um app **React 19** com **Tailwind CSS v4**. O servidor (Node, o mesmo de antes) devolve em cada endereço uma casca HTML pequena (título, descrição e as tags de compartilhar que o Discord lê) com os dados da primeira tela em JSON dentro da página; dali em diante o React troca de tela sem recarregar e lê a API.
+
+```
+src/site
+├── server.ts            monta tudo (rotas, dados, ao vivo)
+├── shell.ts             a casca HTML de cada página (+ os dados da primeira tela)
+├── data.ts              os dados prontos do catálogo e do mapa (com cache)
+├── catalogData.ts       Pokédex, golpes e itens em JSON
+├── npcData.ts           a lista de NPCs e a página de cada um em JSON
+├── search.ts            a busca do topo
+├── community.ts         perfil, ranking, jogadores, donos na Pokédex
+├── views.ts, status.ts  o que cada pessoa vê de cada jogador (online, estado, balão)
+├── feed.ts              o Acontecendo (o texto com os links)
+├── bundle.ts            empacota o app (esbuild) e compila o CSS (Tailwind)
+├── routes/              api.ts (JSON), pages.ts (cascas), auth.ts, images.ts, live.ts
+└── client/              o app do navegador
+    ├── app.tsx          as rotas e o layout (cabeçalho, abas do celular, rodapé)
+    ├── router.tsx       o roteador (History API; os links internos não recarregam)
+    ├── pages/           uma tela por arquivo (Inicio, Mapa, Ranking, Jogadores, Pokedex, Pokemon, Golpes…)
+    ├── components/      peças reutilizáveis (Window, Button, Tabs, Header, Search, Skeleton, Spinner…)
+    ├── hooks/           useQuery (API com cache), useLive (ao vivo), useMe, useTheme, useFilters…
+    ├── map/             o motor do mapa (imperativo, montado e desmontado pela tela Mapa)
+    └── styles/          app.css (entrada), theme.css (tokens do Tema Pokédex) e components.css
+```
+
+- **API:** tudo o que as telas mostram sai em JSON: `/api/inicio`, `/api/mapa`, `/api/pokedex`, `/api/pokemon/<slug>`, `/api/golpes(/<slug>)`, `/api/itens(/<slug>)`, `/api/npcs(/<slug>)`, `/api/ranking`, `/api/treinadores`, `/api/perfil/<nome>`, `/api/busca?q=`, `/api/acontecendo`, `/api/eu` e as de antes (viagem, visual, jogadores, ao vivo). A casca de cada página leva as respostas que a tela precisa (e sempre `/api/eu` e `/api/jogadores`), para a primeira pintura já ser a certa.
+- **Visual:** o Tailwind v4 compila na hora em que o site sobe (só o pacote `tailwindcss`, em JavaScript puro, sem binário): as cores, fontes e animações do Tema Pokédex ficam no `@theme` de `styles/theme.css` (o modo escuro troca as variáveis pelo `data-theme` do `<html>`), e o que se repete (botão do jogo, moldura da janela, etiqueta, chip) fica em `styles/components.css`. O CSS do mapa (`client/map/map.css`) é o único arquivo grande à parte, porque o motor do mapa monta os elementos por conta própria. As classes ficam sempre inteiras no código (o `bundle.ts` procura as palavras dos arquivos do app para saber quais gerar).
+- **Arte em pixels:** toda imagem do jogo (Pokémon, itens, bonecos, fotos, blocos e cômodos do mapa) usa `image-rendering: pixelated`, e as imagens de Pokémon e itens levam a versão no endereço (`?v=`), porque o Cloudflare guarda até o 404.
+- **Carregando:** `components/Skeleton.tsx` tem o `Skeleton` (texto, círculo, retângulo e cartão, com o brilho passando; parado com `prefers-reduced-motion`) e o `Spinner` (a Poké Ball girando). Cada tela desenha o esqueleto no formato do conteúdo final.
+- O servidor empacota o app com o esbuild ao subir, guarda na memória e serve em `/static/site.js?v=<versão>` e `/static/site.css?v=<versão>`; `npm run site:build` grava uma cópia em `dist/site` só para conferir o tamanho. As fontes redondas (M PLUS Rounded 1c e Inter, licença OFL) ficam em `src/site/public/fonts`; a do jogo é servida em `/fonte/frlg.ttf`.
+- `npm run typecheck` confere o servidor e o cliente (`src/site/client/tsconfig.json`, com os tipos do navegador e o JSX do React).
 
 ## Bot e site
 

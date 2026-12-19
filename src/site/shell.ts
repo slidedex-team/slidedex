@@ -1,0 +1,64 @@
+import { IMAGE_VERSION, typeTable } from "./catalogData.js";
+import { esc } from "./html.js";
+
+/**
+ * A casca de cada página: o head (título, descrição e as tags de compartilhar, que o Discord lê), o CSS, as fontes e os
+ * dados que a tela precisa para abrir sem piscar (JSON dentro da página). Quem desenha a página é o React
+ * (src/site/client/app.tsx); o servidor só escolhe o título, a descrição e os dados.
+ */
+
+/** Versão de cada arquivo de /static (o servidor preenche ao iniciar) para o navegador não usar um script velho. */
+export const STATIC_VERSIONS: Record<string, string> = {};
+
+/** Versão da foto da Leaf com visual (a folha e o código que monta a foto): vai no ?v= das fotos para o cache não mostrar a foto velha. */
+export const LOOK_RENDER = { version: "" };
+
+export const asset = (name: string) => "/static/" + name + (STATIC_VERSIONS[name] ? "?v=" + STATIC_VERSIONS[name] : "");
+
+export interface ShellOptions {
+  title: string;
+  description?: string;
+  /** Os dados da tela para o primeiro desenho (os mesmos que a API dela devolve). */
+  data?: unknown;
+}
+
+const DESCRIPTION = "SlideDex: Pokémon FireRed jogado no Discord. O mapa ao vivo do servidor, a Pokédex, o ranking e como jogar.";
+
+/** Antes de pintar: o tema escolhido (ou o do sistema), para a página não piscar clara no modo escuro. */
+const THEME_BOOT = '(function(){try{var t=localStorage.getItem("sd-tema");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}})()';
+
+/** O JSON dentro da página (sem fechar o script por engano). */
+const inline = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c");
+
+export function shellPage(options: ShellOptions): string {
+  const title = esc(options.title === "SlideDex" ? "SlideDex" : options.title + " · SlideDex");
+  const description = esc(options.description ?? DESCRIPTION);
+  const boot = { config: { look: LOOK_RENDER.version, img: IMAGE_VERSION, tipos: typeTable() }, ...(options.data === undefined ? {} : { dados: options.data }) };
+  return [
+    "<!doctype html>",
+    '<html lang="pt-BR">',
+    "<head>",
+    '<meta charset="utf-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
+    "<title>" + title + "</title>",
+    '<meta name="description" content="' + description + '">',
+    '<meta property="og:title" content="' + title + '">',
+    '<meta property="og:description" content="' + description + '">',
+    '<meta property="og:site_name" content="SlideDex">',
+    '<meta name="theme-color" content="#d83820">',
+    '<link rel="icon" href="/img/item/poke-ball.png">',
+    "<script>" + THEME_BOOT + "</script>",
+    '<link rel="preload" href="/fonte/frlg.ttf" as="font" type="font/ttf" crossorigin>',
+    '<link rel="preload" href="' + asset("fonts/rounded-800.woff2") + '" as="font" type="font/woff2" crossorigin>',
+    '<link rel="preload" href="' + asset("fonts/inter.woff2") + '" as="font" type="font/woff2" crossorigin>',
+    '<link rel="stylesheet" href="' + asset("site.css") + '">',
+    '<script src="' + asset("site.js") + '" defer></script>',
+    "</head>",
+    '<body data-look="' + LOOK_RENDER.version + '">',
+    '<div id="app"></div>',
+    '<noscript><p class="noscript">O SlideDex precisa do JavaScript ligado para mostrar o mapa ao vivo, a Pokédex e o ranking.</p></noscript>',
+    '<script type="application/json" id="boot">' + inline(boot) + "</script>",
+    "</body>",
+    "</html>",
+  ].join("\n");
+}

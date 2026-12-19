@@ -1,7 +1,7 @@
-import { byId, el, fold, icon, mobile, pageData } from "../dom.js";
+import { byId, el, fold, icon, mobile } from "../dom.js";
 import { ago, clockAt, countdown, duration } from "../format.js";
 import * as live from "../live.js";
-import { account, avatar, photoUrl } from "../shell.js";
+import { account, avatar, photoUrl } from "../account.js";
 import type { Player } from "../types.js";
 import { currentSpot, FORM_ICON, FORMS, BALLOONS, nameOf, pathSpot, spriteUrl, statusIcon, statusLine, stepCounts, walkPath } from "./people.js";
 import { personNode, placePerson, type Person } from "./sprites.js";
@@ -11,15 +11,24 @@ import { updateTiles as drawTiles } from "./tiles.js";
  * O mapa em tela cheia: os blocos de Kanto e das Sevii Islands, as pessoas, placas e portas de cada lugar, quem está
  * jogando agora (ao vivo) e, para quem entrou, o mapa no ponto da história dele e a viagem a pé pelo site.
  */
-export function startMap(): void {
-  const data: any = pageData();
-  if (!data) return;
+export function startMap(data: any): () => void {
+  // ao sair da tela (o React desmonta o mapa), tudo para: os eventos da página, o ao vivo, os quadros e os relógios
+  const stop = new AbortController();
+  const alive = () => !stop.signal.aborted;
+  const offs: (() => void)[] = [];
+  const listen = (target: EventTarget, type: string, listener: (event: any) => void, options: AddEventListenerOptions = {}) => target.addEventListener(type, listener, { ...options, signal: stop.signal });
+  const liveOn: typeof live.on = (type, listener) => {
+    const off = live.on(type, listener);
+    offs.push(off);
+    return off;
+  };
   const mapx = byId("mapx");
   const viewport = byId("viewport");
   const stage = byId("stage");
   const img = byId<HTMLImageElement>("map-img");
   const tileLayer = byId("tiles");
   const status = byId("map-status");
+  const loader = byId("map-loading");
   const panel = byId("panel");
   const playersPanel = byId("panel-players");
   const panelWrap = byId("panel-wrap");
@@ -108,8 +117,10 @@ export function startMap(): void {
     if (!view) return;
     drawTiles(tileLayer, tileNodes, view, { tx, ty, zoom, vw: viewport.clientWidth, vh: viewport.clientHeight }, tileUrl, () => {
       tileErrors++;
+      setLoading(false);
       showStatus("Parte do mapa não carregou.", true);
     });
+    if (loadingTiles === view.id) watchCoarse();
   }
 
   /** Aviso em cima do mapa (carregando, erro) com o botão de tentar de novo. */
@@ -123,6 +134,21 @@ export function startMap(): void {
     clearTimeout(statusTimer);
     status.hidden = true;
   }
+  // a Poké Ball girando enquanto o cômodo ou os blocos do lugar novo carregam (o lugar anterior não fica esticado atrás)
+  let loadingTiles = "";
+  function setLoading(on) {
+    loader.hidden = !on;
+    mapx.classList.toggle("loading", on);
+    if (!on) loadingTiles = "";
+  }
+  function watchCoarse() {
+    const id = loadingTiles;
+    const coarse = [...tileLayer.querySelectorAll<HTMLImageElement>("img.mt")].filter((node) => node.style.zIndex === "0");
+    if (!coarse.length) return;
+    void Promise.all(coarse.map((node) => node.decode().catch(() => undefined))).then(() => {
+      if (alive() && loadingTiles === id) setLoading(false);
+    });
+  }
   // a imagem de um cômodo: escondida até carregar (sem mostrar a anterior esticada no tamanho novo)
   let bust = 0;
   function loadRoomImage(id, keepVisible = false) {
@@ -134,15 +160,19 @@ export function startMap(): void {
     const src = mapSrc(id) + (bust ? "-" + bust : "");
     if (img.getAttribute("src") === src && !img.hidden) return;
     img.hidden = false;
-    if (!keepVisible) img.style.visibility = "hidden";
-    statusTimer = setTimeout(() => showStatus("Carregando o mapa…"), 400);
+    if (!keepVisible) {
+      img.style.visibility = "hidden";
+      setLoading(true);
+    }
     img.onload = () => {
       if (img.getAttribute("src") !== src) return;
       img.style.visibility = "";
+      setLoading(false);
       hideStatus();
     };
     img.onerror = () => {
       if (img.getAttribute("src") !== src) return;
+      setLoading(false);
       showStatus("O mapa não carregou.", true);
     };
     img.src = src;
@@ -151,7 +181,7 @@ export function startMap(): void {
   /** Etiquetas como as do bot: só com zoom suficiente e sem uma cobrir a outra (as de cima do mapa ganham). */
   function scheduleTags() {
     clearTimeout(tagTimer);
-    tagTimer = setTimeout(layoutTags, 200);
+    tagTimer = setTimeout(() => alive() && layoutTags(), 200);
   }
   function layoutTags() {
     tagZoom = zoom;
@@ -396,6 +426,7 @@ export function startMap(): void {
     placePeople();
   }
   function peopleFrame(time: number) {
+    if (!alive()) return;
     requestAnimationFrame(peopleFrame);
     if (document.hidden) return;
     if ([...people.values()].some((person) => person.anim || person.data.viagem)) placePeople(time);
@@ -412,7 +443,7 @@ export function startMap(): void {
   /** A aba Jogadores do painel: quem está jogando agora e quem jogou há pouco (cada um leva até o boneco). */
   let panelTimer = 0;
   function schedulePlayersPanel() {
-    if (!panelTimer) panelTimer = window.setTimeout(renderPlayersPanel, 250);
+    if (!panelTimer) panelTimer = window.setTimeout(() => alive() && renderPlayersPanel(), 250);
   }
   function renderPlayersPanel() {
     panelTimer = 0;
@@ -707,6 +738,10 @@ export function startMap(): void {
       tileLayer.replaceChildren();
       tileNodes.clear();
       hideStatus();
+      if (next.tiles) {
+        loadingTiles = id;
+        setLoading(true);
+      }
       loadRoomImage(id);
     }
     renderStage();
@@ -734,7 +769,7 @@ export function startMap(): void {
     jumpLabel.textContent = indoor ? view.label : area ? area.label : "Ir para…";
   }
 
-  window.addEventListener("popstate", (event) => {
+  listen(window, "popstate", (event) => {
     const state = event.state;
     if (!state || !state.view || !data.views[state.view]) return;
     openView(state.view, state.cam ? { cam: state.cam } : undefined, "pop");
@@ -968,7 +1003,7 @@ export function startMap(): void {
       parts.push(el("p", { class: "travel-note" }, icon("message-square-quote"), el("span", {}, (trip.conversa ? "A conversa já adiantou " + duration(trip.conversa) + " desta viagem. " : "") + "Cada mensagem sua no chat do Discord adianta a viagem em 15 s, e responder ou mencionar alguém vale 30 s (uma a cada 30 s).")));
       parts.push(el("div", { class: "travel-actions" }, el("button", { type: "button", class: "btn", onclick: () => send("cancelar") }, icon("x"), el("span", {}, "Encerrar viagem")), repelPicker("Usar Repel…", { acao: "repel" })));
       parts.push(el("p", { class: "hint" }, icon("info"), el("span", {}, "Quando algo acontecer no caminho (Pokémon selvagem, treinador, cena), o bot te marca no Discord.")));
-      setTimeout(() => updateTripTexts(tripNow()), 0);
+      setTimeout(() => alive() && updateTripTexts(tripNow()), 0);
       return parts;
     }
     if (trip) {
@@ -1118,7 +1153,7 @@ export function startMap(): void {
           return;
         }
         const tick = () => {
-          if (!waiting || waiting.id !== id) return;
+          if (!alive() || !waiting || waiting.id !== id) return;
           loadTravel("?leve=1").then(() => {
             if (!waiting || waiting.id !== id) return;
             if ((travel && travel.resultado && travel.resultado.id === id) || Date.now() - waiting.since >= 45000) finishWaiting();
@@ -1386,6 +1421,7 @@ export function startMap(): void {
   let textsAt = 0;
   let pollAt = 0;
   function tripFrame(time) {
+    if (!alive()) return;
     requestAnimationFrame(tripFrame);
     if (document.hidden || !travel || !travel.viagem || !travel.viagem.andando) return;
     const now = tripNow();
@@ -1589,7 +1625,7 @@ export function startMap(): void {
         jump.focus();
       }
     });
-    document.addEventListener("pointerdown", (event) => {
+    listen(document, "pointerdown", (event) => {
       if (!jumpPop.hidden && !(event.target as Element).closest("#picker")) closePicker();
     });
   }
@@ -1754,7 +1790,7 @@ export function startMap(): void {
   }, { passive: false });
   byId("zoom-in").addEventListener("click", () => stepZoom(1, viewport.clientWidth / 2, viewport.clientHeight / 2));
   byId("zoom-out").addEventListener("click", () => stepZoom(-1, viewport.clientWidth / 2, viewport.clientHeight / 2));
-  document.addEventListener("keydown", (event) => {
+  listen(document, "keydown", (event) => {
     if (event.key === "Escape" && pointMenu) {
       closePointMenu();
       return;
@@ -1859,7 +1895,7 @@ export function startMap(): void {
       ({ tx, ty, zoom } = keep);
       apply();
       if (selected) selectMarker(selected);
-      setTimeout(done, 600);
+      setTimeout(() => alive() && done(), 600);
     });
   }
   refreshButton.addEventListener("click", () => refresh());
@@ -1898,12 +1934,12 @@ export function startMap(): void {
     layersBox.hidden = !layersBox.hidden;
     layersToggle.setAttribute("aria-expanded", String(!layersBox.hidden));
   });
-  document.addEventListener("click", (event) => {
+  listen(document, "click", (event) => {
     if (layersBox.hidden || (event.target as Element).closest("#layers")) return;
     layersBox.hidden = true;
     layersToggle.setAttribute("aria-expanded", "false");
   });
-  window.addEventListener("resize", () => {
+  listen(window, "resize", () => {
     clampPan();
     apply();
   });
@@ -1974,27 +2010,27 @@ export function startMap(): void {
   // a rede fica no ao vivo (client/live.ts, WebSocket com reconexão); aqui o mapa só assina
   backup(true);
   {
-    live.on("status", ({ open }) => {
+    liveOn("status", ({ open }) => {
       if (!open && streamOpen) poll();
       streamOpen = open;
       backup(!open);
     });
-    live.on("players", ({ all, list }) => {
+    liveOn("players", ({ all, list }) => {
       if (!travel) skew = live.clock() - Date.now();
       setPlayers(list, all);
     });
-    live.on("self", onSelf);
-    live.on("result", onResult);
+    liveOn("self", onSelf);
+    liveOn("result", onResult);
     if (live.isOpen()) {
       streamOpen = true;
       backup(false);
       setPlayers([...live.players.values()], true);
     }
   }
-  document.addEventListener("visibilitychange", () => {
+  listen(document, "visibilitychange", () => {
     if (!document.hidden) poll();
   });
-  document.addEventListener("visibilitychange", loadPlayers);
+  listen(document, "visibilitychange", loadPlayers);
   fillJump();
   const local = new URLSearchParams(location.search).get("local");
   // vindo da página NPCs: abre o lugar com a pessoa no meio e o painel dela aberto
@@ -2009,4 +2045,9 @@ export function startMap(): void {
     const area = local && data.views[data.region].areas.find((entry) => entry.map === local);
     openView(data.region, area ? { ...centerOf(area), area: true } : undefined, "replace");
   }
+  return () => {
+    stop.abort();
+    for (const off of offs) off();
+    clearInterval(backupTimer);
+  };
 }

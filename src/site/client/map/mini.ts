@@ -11,6 +11,8 @@ export interface MiniMap {
   /** Acompanha um jogador (o mapa anda junto com ele). */
   follow(id: string | null): void;
   readonly view: string;
+  /** Para tudo (o React desmontou o mapa). */
+  destroy(): void;
 }
 
 /**
@@ -33,6 +35,7 @@ export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: n
   let followId: string | null = null;
   let vw = root.clientWidth;
   let vh = root.clientHeight;
+  let stopped = false;
 
   const viewOf = (id: string): TileView | null => {
     const entry = meta.views[id];
@@ -88,6 +91,7 @@ export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: n
   }
 
   function frame(time: number): void {
+    if (stopped) return;
     requestAnimationFrame(frame);
     if (document.hidden || !view || !root.isConnected) return;
     const serverNow = live.clock();
@@ -114,12 +118,13 @@ export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: n
     }
   }
 
-  new ResizeObserver(() => {
+  const resize = new ResizeObserver(() => {
     vw = root.clientWidth;
     vh = root.clientHeight;
     paint();
-  }).observe(root);
-  live.on("players", ({ list, all }) => setPlayers(list, all));
+  });
+  resize.observe(root);
+  const off = live.on("players", ({ list, all }) => setPlayers(list, all));
   setPlayers([...live.players.values()], true);
   requestAnimationFrame(frame);
 
@@ -134,6 +139,12 @@ export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: n
     },
     get view() {
       return view?.id ?? "";
+    },
+    destroy() {
+      stopped = true;
+      off();
+      resize.disconnect();
+      root.replaceChildren();
     },
   };
 }

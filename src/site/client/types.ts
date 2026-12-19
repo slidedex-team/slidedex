@@ -80,3 +80,31 @@ export interface MapMeta {
   inicio: { x: number; y: number };
   views: Record<string, { w: number; h: number; v: string; tiles?: { size: number; levels: { w: number; h: number }[] } }>;
 }
+
+/** O id do tipo ("fire", "water"…); o nome e a cor vêm na casca (boot.config.tipos). */
+export type TypeId = string;
+
+/** Uma linha de golpe (tabelas da Pokédex e da lista de golpes). */
+export interface MoveRow {
+  slug: string;
+  nome: string;
+  tipo: TypeId | null;
+  categoria: string;
+  poder: number | null;
+  precisao: number | null;
+  pp: number | null;
+}
+
+/** Onde conseguir um Pokémon ou item. */
+export interface SourceEntry {
+  lugar: string;
+  mapa: string;
+  como: string;
+  icone: string;
+}
+
+export interface Ref {
+  slug: string;
+  nome: string;
+  numero: number;
+}

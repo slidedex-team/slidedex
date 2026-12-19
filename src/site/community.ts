@@ -166,7 +166,30 @@ export function createCommunity(ctx: SiteContext, views: SiteViews) {
     return { porEspecie: counts, total: Object.keys(counts).length };
   }
 
-  return { profile, ranking, findByName, visible, dexOwners };
+  /** A lista de treinadores (página Jogadores e busca): quem quem vê enxerga, com a foto, as insígnias e a Pokédex. */
+  function trainers(viewer: string | undefined, now = Date.now()) {
+    return visible(viewer)
+      .map((record) => {
+        const data = record.profile;
+        return {
+          nome: record.name,
+          voce: viewer === record.userId,
+          menina: record.female,
+          foto: photoOf(record),
+          ...(visualOf(record) ? { visual: visualOf(record) } : {}),
+          online: isOnline(record, now),
+          atualizado: record.updatedAt,
+          lugar: mapLabel(record.state.map),
+          insignias: badgesOf(record).filter(Boolean).length,
+          pokedex: data?.ranking.caught ?? 0,
+          titulo: ACHIEVEMENTS.find((entry) => entry.id === data?.title)?.title ?? null,
+          campeao: (data?.ranking.hallOfFame ?? 0) > 0,
+        };
+      })
+      .sort((a, b) => Number(b.online) - Number(a.online) || b.atualizado - a.atualizado);
+  }
+
+  return { profile, ranking, findByName, visible, dexOwners, trainers };
 }
 
 /** A linha de baixo de cada um no ranking (a sequência do chat, os vistos, o Hall of Fame, a data de campeão). */

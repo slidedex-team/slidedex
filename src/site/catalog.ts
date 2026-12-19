@@ -5,7 +5,7 @@ import { GameData } from "../modules/gamedata/GameData.js";
 import { Translations } from "../modules/i18n/Translations.js";
 import { loadWorld, mapLabel, type World } from "../modules/campaign/world.js";
 import { paths } from "../shared/paths.js";
-import { TYPE_ICONS } from "./html.js";
+import { TYPE_ICONS } from "./catalogData.js";
 
 /** Os ícones de tipo do bot (emojis do app no Discord), para o site usar os mesmos. */
 function loadTypeIcons(): void {

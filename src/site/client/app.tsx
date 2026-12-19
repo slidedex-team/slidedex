@@ -1,0 +1,100 @@
+import { Suspense, type ReactNode } from "react";
+import { createRoot } from "react-dom/client";
+import { Footer, BottomTabs, Header } from "./components/Header.js";
+import { SearchDialog } from "./components/Search.js";
+import { Toasts } from "./components/Toasts.js";
+import Comandos from "./pages/Comandos.js";
+import Entrar from "./pages/Entrar.js";
+import Golpe from "./pages/Golpe.js";
+import Golpes from "./pages/Golpes.js";
+import Inicio from "./pages/Inicio.js";
+import Item from "./pages/Item.js";
+import Itens from "./pages/Itens.js";
+import Jogadores from "./pages/Jogadores.js";
+import Mapa from "./pages/Mapa.js";
+import NaoEncontrado from "./pages/NaoEncontrado.js";
+import Npc from "./pages/Npc.js";
+import Npcs from "./pages/Npcs.js";
+import Perfil, { NoGame } from "./pages/Perfil.js";
+import Personagem from "./pages/Personagem.js";
+import Pokedex from "./pages/Pokedex.js";
+import Pokemon from "./pages/Pokemon.js";
+import Ranking from "./pages/Ranking.js";
+import { match, startRouter, useLocation } from "./router.js";
+
+/** O jeito de cada tela: normal (cabeçalho, rodapé e abas do celular), cheia (o mapa) ou solta (entrar). */
+type Layout = "page" | "full" | "bare";
+
+const ROUTES: [string, (params: Record<string, string>) => ReactNode, Layout?][] = [
+  ["/", () => <Inicio />],
+  ["/mapa", () => <Mapa />, "full"],
+  ["/ranking", () => <Ranking />],
+  ["/jogadores", () => <Jogadores />],
+  ["/pokedex", () => <Pokedex />],
+  ["/pokedex/:slug", ({ slug }) => <Pokemon slug={slug!} />],
+  ["/golpes", () => <Golpes />],
+  ["/golpes/:slug", ({ slug }) => <Golpe slug={slug!} />],
+  ["/itens", () => <Itens />],
+  ["/itens/:slug", ({ slug }) => <Item slug={slug!} />],
+  ["/npcs", () => <Npcs />],
+  ["/npcs/:slug", ({ slug }) => <Npc slug={slug!} />],
+  ["/comandos", () => <Comandos />],
+  ["/perfil", () => <NoGame />],
+  ["/perfil/:nome", ({ nome }) => <Perfil name={nome!} />],
+  ["/personagem", () => <Personagem />],
+  ["/entrar", () => <Entrar />, "bare"],
+];
+
+function resolve(pathname: string): { screen: ReactNode; layout: Layout; key: string } {
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  for (const [pattern, render, layout = "page"] of ROUTES) {
+    const params = match(pattern, path);
+    if (params) return { screen: render(params), layout, key: pattern + ":" + Object.values(params).join("/") };
+  }
+  return { screen: <NaoEncontrado />, layout: "page", key: "404" };
+}
+
+function App() {
+  const { pathname, nav } = useLocation();
+  const { screen, layout, key } = resolve(pathname);
+  const body = (
+    <Suspense fallback={null}>
+      <div key={key + (layout === "full" ? ":" + nav : "")} className="contents">
+        {screen}
+      </div>
+    </Suspense>
+  );
+  if (layout === "bare")
+    return (
+      <>
+        <main id="conteudo">{body}</main>
+        <Toasts />
+      </>
+    );
+  return (
+    <>
+      <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-100 focus:rounded-md focus:bg-raised focus:px-4 focus:py-2 focus:font-round focus:font-bold">
+        Pular para o conteúdo
+      </a>
+      <Header full={layout === "full"} />
+      {layout === "full" ? (
+        <main id="conteudo" className="h-[calc(100dvh-var(--head)-var(--tab))] overflow-hidden">
+          {body}
+        </main>
+      ) : (
+        <>
+          <main id="conteudo" className="min-h-[calc(100dvh-var(--head))]">
+            {body}
+          </main>
+          <Footer />
+        </>
+      )}
+      <BottomTabs />
+      <SearchDialog />
+      <Toasts />
+    </>
+  );
+}
+
+startRouter();
+createRoot(document.getElementById("app")!).render(<App />);

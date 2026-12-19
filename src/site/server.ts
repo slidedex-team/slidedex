@@ -10,8 +10,8 @@ import { loadStatic } from "./bundle.js";
 import { loadCatalog, type Catalog } from "./catalog.js";
 import { createCommunity } from "./community.js";
 import { createContext } from "./context.js";
+import { createSiteData } from "./data.js";
 import { FeedStore } from "./feed.js";
-import { LOOK_RENDER } from "./html.js";
 import { readBody, send, type Reply, type Route, type SiteRequest } from "./http.js";
 import { attachLive, type EventBus, type LiveServer } from "./live.js";
 import { buildMapViews, type MapSet } from "./map.js";
@@ -21,6 +21,7 @@ import { authRoutes } from "./routes/auth.js";
 import { imageRoutes } from "./routes/images.js";
 import { createLive } from "./routes/live.js";
 import { pageRoutes } from "./routes/pages.js";
+import { LOOK_RENDER } from "./shell.js";
 import { TravelRequests } from "./travel.js";
 import { createViews } from "./views.js";
 
@@ -29,8 +30,9 @@ export { playerStatus } from "./status.js";
 
 /**
  * O site do SlideDex: monta o contexto (jogo, mapas, jogadores, login, ao vivo) e passa cada pedido pelas rotas de cada
- * assunto: a API (routes/api.ts), entrar e sair (routes/auth.ts), as imagens (routes/images.ts) e as páginas com os
- * arquivos de /static (routes/pages.ts). O ao vivo (WebSocket em /api/ao-vivo) fica em routes/live.ts.
+ * assunto: a API em JSON (routes/api.ts), entrar e sair (routes/auth.ts), as imagens (routes/images.ts) e as páginas (a
+ * casca que o React desenha, routes/pages.ts) com os arquivos de /static. O ao vivo (WebSocket em /api/ao-vivo) fica em
+ * routes/live.ts.
  */
 export interface Site {
   catalog: Catalog;
@@ -81,22 +83,24 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
   const ctx = createContext({ env, catalog, maps, players, requests: new TravelRequests(), feed });
   const views = createViews(ctx);
   const community = createCommunity(ctx, views);
-  const live = createLive(ctx, views);
-  const pages = pageRoutes(ctx, community, statics);
-  const routes: Route[] = [apiRoutes(ctx, views, community), authRoutes(ctx, maps.views), imageRoutes(ctx), pages.route];
+  const data = createSiteData(ctx);
+  const live = createLive(ctx, views, data.placeOf);
+  const api = apiRoutes(ctx, views, community, data);
+  const pages = pageRoutes(ctx, data, api, statics);
+  const routes: Route[] = [api.route, authRoutes(ctx, pages.render), imageRoutes(ctx), pages.route];
 
   async function handle(request: SiteRequest): Promise<Reply> {
     let parts: string[];
     try {
       parts = request.pathname.split("/").filter(Boolean).map((part) => decodeURIComponent(part));
     } catch {
-      return pages.notFound();
+      return pages.notFound(request);
     }
     for (const route of routes) {
       const reply = await route(request, parts);
       if (reply) return reply;
     }
-    return pages.notFound();
+    return pages.notFound(request);
   }
 
   return { catalog, maps, players, feed, handle, bus: ctx.bus, live };

@@ -1,14 +1,13 @@
 import { authorizeUrl, cookie, exchangeCode, newState, sessionCookie, SESSION_COOKIE, STATE_COOKIE } from "../auth.js";
 import type { SiteContext } from "../context.js";
-import { htmlReply, PRIVATE, redirect, type Route } from "../http.js";
-import type { MapView } from "../map.js";
-import { loginPage } from "../pages.js";
+import { redirect, type Reply, type Route, type SiteRequest } from "../http.js";
+import { DESCRIPTIONS, type PageSpec } from "./pages.js";
 
 /**
  * Entrar e sair: a tela de entrar, a ida ao Discord (escopos identify e guilds) e a volta, que só cria a sessão para
  * quem está num dos servidores do site (DISCORD_GUILD_ID, ou os servidores em que o bot vê jogadores).
  */
-export function authRoutes(ctx: SiteContext, views: MapView[]): Route {
+export function authRoutes(ctx: SiteContext, render: (request: SiteRequest, spec: PageSpec) => Promise<Reply>): Route {
   const { auth } = ctx;
   /** Os servidores que dão acesso; vazio quando ainda não dá para saber (sem DISCORD_GUILD_ID e sem jogadores). */
   const allowed = () => new Set(ctx.memberGuilds.length ? ctx.memberGuilds : ctx.players.all().flatMap((record) => record.guilds ?? []));
@@ -19,8 +18,7 @@ export function authRoutes(ctx: SiteContext, views: MapView[]): Route {
     if (section !== "entrar") return undefined;
     if (parts.length === 1) {
       if (auth && ctx.user(request)) return redirect("/");
-      const error = request.search.get("erro") ?? undefined;
-      return htmlReply(loginPage(views, { ...(error ? { error } : {}), enabled: Boolean(auth) }), auth ? 200 : 503, PRIVATE);
+      return render(request, { title: "Entrar", description: DESCRIPTIONS.entrar, reads: ["/api/mapa/meta"], status: auth ? 200 : 503 });
     }
     if (slug === "ir" && parts.length === 2) {
       if (!auth) return redirect("/entrar");

@@ -1,50 +1,82 @@
 import { weekKey } from "../../modules/chat/rules.js";
-import { wildPool } from "../../modules/chat/rules.js";
-import { featuredSpecies } from "../../modules/missions/rules.js";
 import type { StaticFiles } from "../bundle.js";
-import type { SiteCommunity } from "../community.js";
 import type { SiteContext } from "../context.js";
-import { HTML_CACHE, htmlReply, IMMUTABLE, PRIVATE, redirect, textReply, type Reply, type Route } from "../http.js";
-import { loadTrainerCatalog } from "../../domain/trainers/index.js";
-import { npcPage, npcsPage } from "../npcPages.js";
-import { buildNpcs, type Npc } from "../npcs.js";
-import { characterPage, commandsPage, homePage, itemPage, itemsPage, mapPage, movePage, movesPage, notFoundPage, pokedexPage, pokemonPage, profilePage, rankingPage } from "../pages.js";
+import type { SiteData } from "../data.js";
+import { HTML_CACHE, htmlReply, IMMUTABLE, PRIVATE, redirect, textReply, type Reply, type Route, type SiteRequest } from "../http.js";
+import { shellPage } from "../shell.js";
+import type { SiteApi } from "./api.js";
 
-/** As páginas do site (as iguais para todo mundo ficam prontas na memória) e os arquivos de /static. */
-export function pageRoutes(ctx: SiteContext, community: SiteCommunity, statics: StaticFiles): { route: Route; notFound: () => Reply } {
-  const { catalog, maps, players } = ctx;
-  const views = maps.views;
-  const pages = new Map<string, Reply>();
-  const cachedPage = (key: string, build: () => string): Reply => {
-    let hit = pages.get(key);
-    if (!hit) {
-      hit = htmlReply(build());
-      pages.set(key, hit);
+/** Uma página: o título e a descrição (o Discord mostra ao colar o link) e as leituras da API que vão dentro da casca. */
+export interface PageSpec {
+  title: string;
+  description?: string;
+  /** os endereços da API que a tela lê ao abrir (a resposta vai junto, para a primeira pintura já ser a certa) */
+  reads?: string[];
+  /** leituras que mudam por pessoa, além de quem entrou e dos jogadores (que toda página leva) */
+  personalReads?: string[];
+  /** leva também o perfil de quem entrou (o início mostra o seu jogo do lado do mapa) */
+  mine?: boolean;
+  status?: number;
+}
+
+/** O que toda página leva: quem entrou (o cabeçalho e as saudações) e os jogadores (o "online" e o mapa pequeno). */
+const ALWAYS = ["/api/eu", "/api/jogadores"];
+export const DESCRIPTIONS = {
+  pokedex: "Os 386 Pokémon da Gen 3 com atributos, evoluções, golpes e onde encontrar no SlideDex.",
+  golpes: "Todos os golpes da Gen 3 com tipo, categoria, poder, precisão, PP e efeito em português.",
+  itens: "Todos os itens da Gen 3 com descrição em português, preço e onde conseguir no SlideDex.",
+  npcs: "Os treinadores, líderes de ginásio, a Elite dos Quatro, o rival, as lojas e as pessoas do mapa do SlideDex, com equipe, prêmio e onde estão.",
+  mapa: "Mapa de Kanto e das Sevii Islands no SlideDex: quem está jogando agora, as pessoas, placas e lojas e os Pokémon de cada rota.",
+  comandos: "Como começar a jogar o SlideDex no Discord e a lista de comandos.",
+  personagem: "Monte a foto de treinadora da sua Leaf no SlideDex: roupa, cabelo, chapéu, sapatos e cores.",
+  entrar: "Entre com o Discord para ver o mapa ao vivo do servidor, o ranking e o seu perfil.",
+  jogadores: "Os treinadores do servidor no SlideDex: insígnias, Pokédex e quem está jogando agora.",
+};
+
+/**
+ * As páginas do site: cada endereço devolve a casca (src/site/shell.ts) com o título, a descrição e os dados da tela; o
+ * React desenha. As iguais para todo mundo ficam prontas na memória. Também serve os arquivos de /static.
+ */
+export function pageRoutes(ctx: SiteContext, data: SiteData, api: SiteApi, statics: StaticFiles): { route: Route; notFound: (request: SiteRequest) => Promise<Reply>; render: (request: SiteRequest, spec: PageSpec) => Promise<Reply> } {
+  const { catalog, players } = ctx;
+  const shared = new Map<string, Record<string, unknown>>();
+
+  async function readAll(request: SiteRequest, urls: string[], into: Record<string, unknown> = {}): Promise<Record<string, unknown>> {
+    for (const url of urls) {
+      if (url in into) continue;
+      const result = await api.read(url, request);
+      if (result) into[url] = result;
     }
-    return hit;
-  };
-  const notFound = () => ({ ...cachedPage("404", notFoundPage), status: 404 });
-  /** O Pokémon da semana (o mesmo do bot: o mais comum dos selvagens do chat, sorteado pela semana). */
-  let pool: ReturnType<typeof wildPool> | undefined;
-  const featured = () => {
-    pool ??= wildPool(Object.values(catalog.world.maps), (constant) => catalog.data.species(constant.replace(/^SPECIES_/, "").toLowerCase().replace(/_/g, "-"))?.dex);
-    return pool.length ? catalog.data.species(featuredSpecies(weekKey(Date.now()), pool)) : undefined;
-  };
+    return into;
+  }
 
-  /** As pessoas do mapa (montadas uma vez, na primeira visita à página NPCs). */
-  let npcs: Promise<{ list: Npc[]; bySlug: Map<string, Npc> }> | undefined;
-  const npcIndex = () => {
-    npcs ??= loadTrainerCatalog().then((trainers) => {
-      const list = buildNpcs(catalog, maps, trainers);
-      return { list, bySlug: new Map(list.filter((npc) => npc.slug).map((npc) => [npc.slug!, npc])) };
-    });
-    npcs.catch(() => (npcs = undefined));
-    return npcs;
-  };
+  /** A casca com os dados da tela (os mesmos para todo mundo, guardados quando a página é pública) e os de quem pediu. */
+  async function render(request: SiteRequest, spec: PageSpec, sharedReads?: Record<string, unknown>): Promise<Reply> {
+    const reads = { ...(sharedReads ?? (await readAll(request, spec.reads ?? []))) };
+    await readAll(request, [...ALWAYS, ...(spec.personalReads ?? [])], reads);
+    if (spec.mine) {
+      const me = (reads["/api/eu"] as { body?: { perfil?: string | null } } | undefined)?.body;
+      if (me?.perfil) await readAll(request, ["/api/perfil/" + encodeURIComponent(me.perfil)], reads);
+    }
+    const body = shellPage({ title: spec.title, ...(spec.description ? { description: spec.description } : {}), data: reads });
+    return htmlReply(body, spec.status ?? 200, PRIVATE);
+  }
 
-  const route: Route = (request, parts) => {
+  /** As páginas iguais para todo mundo: as leituras da tela ficam prontas na memória (a chave muda quando o conteúdo muda). */
+  const cached = async (key: string, request: SiteRequest, spec: PageSpec): Promise<Reply> => {
+    let hit = shared.get(key);
+    if (!hit) {
+      hit = await readAll(anonymous, spec.reads ?? []);
+      shared.set(key, hit);
+    }
+    return render(request, spec, hit);
+  };
+  const anonymous: SiteRequest = { method: "GET", pathname: "/", search: new URLSearchParams(), cookies: {} };
+  const notFound = (request: SiteRequest) => render(request, { title: "Não encontrado", status: 404 });
+
+  const route: Route = async (request, parts) => {
     const [section, slug, extra] = parts;
-    if (!section) return cachedPage("/" + weekKey(Date.now()), () => homePage(catalog, views, featured()));
+    if (!section) return cached("/" + weekKey(Date.now()), request, { title: "SlideDex", reads: ["/api/inicio"], personalReads: ["/api/acontecendo"], mine: true });
     if (section === "static" && slug) {
       const name = extra ? slug + "/" + extra : slug;
       const file = parts.length <= 3 ? statics.get(name) : undefined;
@@ -53,53 +85,60 @@ export function pageRoutes(ctx: SiteContext, community: SiteCommunity, statics: 
       return { status: 200, type: file.type, body: file.body, ...(file.gzip ? { gzip: file.gzip } : {}), cache: versioned ? IMMUTABLE : HTML_CACHE };
     }
     if (parts.length === 1) {
-      if (section === "pokedex") return cachedPage("/pokedex", () => pokedexPage(catalog));
-      if (section === "golpes") return cachedPage("/golpes", () => movesPage(catalog));
-      if (section === "itens") return cachedPage("/itens", () => itemsPage(catalog));
-      if (section === "npcs") return npcIndex().then(({ list }) => cachedPage("/npcs", () => npcsPage(list)));
-      if (section === "comandos") return cachedPage("/comandos", () => commandsPage());
-      if (section === "mapa") return cachedPage("/mapa", () => mapPage(views));
-      if (section === "personagem") return cachedPage("/personagem", () => characterPage());
       if (section === "saude") return textReply("ok", "text/plain; charset=utf-8", 200, "no-store");
+      if (section === "pokedex") return render(request, { title: "Pokédex", description: DESCRIPTIONS.pokedex, reads: ["/api/pokedex"] });
+      if (section === "golpes") return cached("/golpes", request, { title: "Golpes", description: DESCRIPTIONS.golpes, reads: ["/api/golpes"] });
+      if (section === "itens") return cached("/itens", request, { title: "Itens", description: DESCRIPTIONS.itens, reads: ["/api/itens"] });
+      if (section === "npcs") return cached("/npcs", request, { title: "NPCs", description: DESCRIPTIONS.npcs, reads: ["/api/npcs"] });
+      if (section === "comandos") return cached("/comandos", request, { title: "Como jogar", description: DESCRIPTIONS.comandos });
+      if (section === "mapa") return cached("/mapa", request, { title: "Mapa", description: DESCRIPTIONS.mapa, reads: ["/api/mapa"] });
+      if (section === "personagem") return render(request, { title: "Personagem", description: DESCRIPTIONS.personagem, reads: ["/api/eu/visual"] });
       if (section === "ranking") {
-        const user = ctx.user(request);
-        return htmlReply(rankingPage(user ? { ranking: community.ranking(user.id, request.search.get("aba") ?? undefined) } : { erro: "Entre com o Discord para ver o ranking do servidor." }), 200, PRIVATE);
+        const tab = request.search.get("aba");
+        return render(request, { title: "Ranking", reads: ["/api/ranking" + (tab ? "?aba=" + encodeURIComponent(tab) : "")] });
       }
+      if (section === "jogadores") return render(request, { title: "Jogadores", description: DESCRIPTIONS.jogadores, reads: ["/api/treinadores"] });
       if (section === "perfil") {
         const user = ctx.user(request);
         const record = user ? players.get(user.id) : undefined;
         if (!user) return redirect("/entrar");
         if (record?.name) return redirect("/perfil/" + encodeURIComponent(record.name));
-        return htmlReply(profilePage(views, user.name, { erro: "Você ainda não começou o jogo no Discord. Mande .cadastro num canal com o bot." }), 200, PRIVATE);
+        return render(request, { title: "Perfil" });
       }
     }
     if (parts.length === 2 && slug) {
       if (section === "perfil") {
-        const user = ctx.user(request);
-        if (!user) return htmlReply(profilePage(views, slug, { erro: "Entre com o Discord para ver os perfis de quem está no servidor." }), 401, PRIVATE);
-        const record = community.findByName(slug, user.id);
-        return record ? htmlReply(profilePage(views, record.name, { perfil: community.profile(record, user.id) }), 200, PRIVATE) : htmlReply(profilePage(views, slug, { erro: "Não achei ninguém com esse nome no servidor." }), 404, PRIVATE);
+        const url = "/api/perfil/" + encodeURIComponent(slug);
+        const result = await api.read(url, request);
+        const name = result?.status === 200 ? (result.body as { nome: string }).nome : "Perfil";
+        return render(request, { title: name, reads: [url, "/api/mapa/meta"], status: result?.status ?? 404 });
       }
       if (section === "pokedex") {
         const species = catalog.speciesBySlug.get(slug) ?? (/^\d+$/.test(slug) ? catalog.data.species(Number(slug)) : undefined);
-        if (species) return cachedPage("/pokedex/" + species.name, () => pokemonPage(catalog, species));
+        if (species) {
+          const genus = catalog.t.genus(species);
+          return cached("/pokedex/" + slug, request, { title: species.displayName, description: species.displayName + " (" + genus + "): atributos, fraquezas, evoluções, golpes e onde encontrar.", reads: ["/api/pokemon/" + slug] });
+        }
       }
       if (section === "golpes") {
         const move = catalog.moveByName.get(slug);
-        if (move) return cachedPage("/golpes/" + move.name, () => movePage(catalog, move));
-      }
-      if (section === "npcs") {
-        return npcIndex().then(({ bySlug }) => {
-          const npc = bySlug.get(slug);
-          return npc ? cachedPage("/npcs/" + npc.slug, () => npcPage(npc)) : undefined;
-        });
+        if (move) return cached("/golpes/" + move.name, request, { title: move.displayName, description: move.displayName + ": " + (catalog.t.moveDescription(move) ?? "golpe da Gen 3"), reads: ["/api/golpes/" + move.name] });
       }
       if (section === "itens") {
         const item = catalog.itemByName.get(slug);
-        if (item) return cachedPage("/itens/" + item.name, () => itemPage(catalog, item));
+        if (item) {
+          const move = catalog.machineMove.get(item.name);
+          const moveName = move ? catalog.moveByName.get(move)?.displayName : undefined;
+          return cached("/itens/" + item.name, request, { title: item.displayName + (moveName ? " (" + moveName + ")" : ""), description: item.displayName + ": " + (catalog.t.itemDescription(item) ?? "item da Gen 3"), reads: ["/api/itens/" + item.name] });
+        }
+      }
+      if (section === "npcs") {
+        const npc = (await data.npcIndex()).bySlug.get(slug);
+        if (npc) return cached("/npcs/" + npc.slug, request, { title: npc.className + " " + npc.name, description: npc.className + " " + npc.name + " em " + npc.mapLabel + ": equipe, golpes e prêmio no SlideDex.", reads: ["/api/npcs/" + npc.slug] });
       }
     }
     return undefined;
   };
-  return { route, notFound };
+  return { route, notFound, render };
 }
+

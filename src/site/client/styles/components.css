@@ -1,0 +1,171 @@
+/* A base e as peças do Tema Pokédex que se repetem (React e o mapa imperativo usam as mesmas). */
+@layer base {
+  html, body {
+    background: var(--bg) repeating-linear-gradient(0deg, transparent 0 4px, var(--stripe) 4px 8px) fixed;
+    color: var(--ink);
+  }
+  body {
+    font: 15px/1.55 var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+  button { cursor: pointer; }
+  /* toda arte do jogo é de pixel: nada de borrar ao ampliar (Pokémon, itens, bonecos, fotos, blocos e cômodos do mapa) */
+  img { image-rendering: pixelated; image-rendering: crisp-edges; }
+  img.smooth { image-rendering: auto; }
+  :focus-visible { outline: 2.5px solid var(--red); outline-offset: 2px; border-radius: 4px; }
+  ::selection { background: var(--red); color: #fff; }
+  h1, h2, h3, h4 { font-weight: 800; line-height: 1.15; }
+  /* os títulos na fonte do jogo, com a sombra de um pixel do GBA */
+  h1, h2, h3 { font-family: var(--font-game); font-weight: 400; letter-spacing: 0; -webkit-font-smoothing: none; font-synthesis: none; text-shadow: var(--p) 0 0 var(--shc), 0 var(--p) 0 var(--shc), var(--p) var(--p) 0 var(--shc); }
+  h1 { font-size: 32px; --p: 2px; line-height: 1.05; }
+  h2, h3 { font-size: 32px; --p: 2px; line-height: 1.1; }
+  @media (width >= 48rem) { h1 { font-size: 48px; --p: 3px; } }
+  .noscript { padding: 48px 20px; text-align: center; font: 700 16px/1.4 var(--font-round); }
+}
+
+/* o texto na fonte do jogo: pixel-1 (16 px), pixel-2 (32 px) e pixel-3 (48 px) */
+@utility pixel-1 { font-family: var(--font-game); font-weight: 400; letter-spacing: 0; -webkit-font-smoothing: none; font-synthesis: none; --p: 1px; font-size: 16px; line-height: 1.25; text-shadow: var(--p) 0 0 var(--shc), 0 var(--p) 0 var(--shc), var(--p) var(--p) 0 var(--shc); }
+@utility pixel-2 { font-family: var(--font-game); font-weight: 400; letter-spacing: 0; -webkit-font-smoothing: none; font-synthesis: none; --p: 2px; font-size: 32px; line-height: 1.1; text-shadow: var(--p) 0 0 var(--shc), 0 var(--p) 0 var(--shc), var(--p) var(--p) 0 var(--shc); }
+@utility pixel-3 { font-family: var(--font-game); font-weight: 400; letter-spacing: 0; -webkit-font-smoothing: none; font-synthesis: none; --p: 3px; font-size: 48px; line-height: 1.05; text-shadow: var(--p) 0 0 var(--shc), 0 var(--p) 0 var(--shc), var(--p) var(--p) 0 var(--shc); }
+/* sem a sombra (texto do jogo sobre fundo escuro ou colorido) */
+@utility no-shade { --shc: transparent; }
+@utility shade-red { --shc: var(--shc-red); }
+@utility shade-top { --shc: #802010; }
+/* a seta do menu do jogo antes do item escolhido */
+@utility menu-arrow { &::before { content: "▶"; margin-right: 4px; font-family: var(--font-game); font-size: 16px; --p: 1px; } }
+
+/* a moldura da janela do menu START (desenhada no CSS para valer no escuro): as caixas grandes */
+@utility win { border: 2px solid var(--fr-out); border-radius: var(--radius-win); background: var(--bg-raised); box-shadow: var(--win), var(--sh-2); }
+@utility win-pop { border: 2px solid var(--fr-out); border-radius: var(--radius-pixel); background: var(--bg-raised); box-shadow: var(--win), var(--sh-3); }
+/* a caixinha de pixel (borda escura de 2 px e a sombra de baixo, como os botões do jogo): as caixas pequenas */
+@utility box { border: 2px solid var(--fr-out); border-radius: var(--radius-pixel); box-shadow: var(--box); }
+/* a caixinha que sobe ao passar o mouse */
+@utility lift { transition: transform 0.15s var(--ease-snap), box-shadow 0.15s; &:hover { transform: translate(-2px, -2px); box-shadow: var(--box), var(--lift); } }
+/* a barra de progresso do jogo (PS, atributos, conquistas) */
+@utility meter { height: 6px; box-sizing: content-box; border: 2px solid var(--fr-out); border-radius: 2px; background: var(--bg-2); overflow: hidden; & > i { display: block; height: 100%; } }
+@utility scrollbar-none { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+@utility px { image-rendering: pixelated; image-rendering: crisp-edges; }
+@utility tnum { font-variant-numeric: tabular-nums; }
+@utility safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+
+@layer components {
+  .i { width: 18px; height: 18px; flex: none; }
+  .muted { color: var(--ink-2); }
+  .faint { color: var(--ink-3); }
+  .small { font-size: 13px; }
+
+  /* botões: a caixinha de pixel com a fonte do jogo; o principal em vermelho */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 2px solid var(--fr-out); border-radius: 8px; background: var(--bg-raised); color: var(--ink); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.14); font: 800 15px/1 var(--font-round); white-space: nowrap; transition: transform 0.15s var(--ease-snap), background 0.15s, box-shadow 0.15s; }
+  .btn:active { transform: translateY(2px); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.14); }
+  .btn:hover { background: var(--bg-2); }
+  .btn[disabled], .btn:disabled { opacity: 0.5; pointer-events: none; }
+  .btn .i { width: 17px; height: 17px; }
+  .btn-game { font-family: var(--font-game); font-weight: 400; font-size: 32px; --p: 2px; letter-spacing: 0; line-height: 1; -webkit-font-smoothing: none; text-shadow: var(--p) 0 0 var(--shc), 0 var(--p) 0 var(--shc), var(--p) var(--p) 0 var(--shc); }
+  @media (width < 48rem) { .btn-game:not(.btn-discord) { font: 800 15px/1 var(--font-round); text-shadow: none; } }
+  .btn-red, .btn.primary { background: var(--red); color: #fff; --shc: #802010; }
+  .btn-red:hover, .btn.primary:hover { background: var(--red-ink); }
+  .btn-ink { background: var(--ink); color: var(--bg); --shc: transparent; }
+  .btn-ink:hover { background: var(--ink); filter: brightness(1.15); }
+  .btn-ghost { background: var(--bg-raised); color: var(--ink); }
+  .btn-float { background: #fff; color: #383840; --shc: #d5d5cd; }
+  .btn-float:hover { background: #f4f4f3; }
+  .btn-discord { width: 100%; min-height: 56px; background: #5865f2; border-color: #2a2f80; color: #fff; --shc: #2f378f; }
+  .btn-discord:hover { background: #4752c4; }
+  .btn-discord svg { width: 22px; height: 22px; }
+  .btn-s { min-height: 38px; padding: 0 14px; font-size: 14px; }
+  .btn-xs { min-height: 32px; padding: 0 10px; font-size: 13px; gap: 6px; }
+  .btn-xs .i { width: 15px; height: 15px; }
+  .icon-btn { width: 44px; height: 44px; border-radius: 8px; display: inline-grid; place-items: center; color: var(--ink-2); transition: background 0.15s, color 0.15s; }
+  .icon-btn:hover { background: var(--bg-2); color: var(--ink); }
+  .icon-btn[disabled] { opacity: 0.35; pointer-events: none; }
+  .link { display: inline-flex; align-items: center; gap: 4px; color: var(--red); font-weight: 700; }
+  .link:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .link .i { width: 15px; height: 15px; }
+
+  /* abas (seg), chips e etiquetas */
+  .seg { display: inline-flex; gap: 2px; padding: 3px; border: 2px solid var(--fr-out); border-radius: 8px; background: var(--bg-raised); box-shadow: var(--box); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .seg > button, .seg > a { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 12px; border-radius: 5px; font: 700 14px/1 var(--font-round); color: var(--ink-2); white-space: nowrap; transition: background 0.2s, color 0.2s; }
+  .seg > button:hover, .seg > a:hover { color: var(--ink); }
+  .seg > [aria-selected="true"] { background: var(--ink); color: var(--bg); }
+  .seg > [aria-selected="true"]::before { content: "▶"; margin-right: 4px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 2px solid var(--fr-out); border-radius: 8px; background: var(--bg-raised); color: var(--ink-2); box-shadow: var(--box); font: 700 13.5px/1 var(--font-round); white-space: nowrap; transition: background 0.15s, color 0.15s; }
+  .chip:hover { background: var(--bg-2); color: var(--ink); }
+  .chip[aria-pressed="true"], .chip[aria-selected="true"] { background: var(--ink); color: var(--bg); box-shadow: none; }
+  .chip .i { width: 16px; height: 16px; }
+  .chip.static { cursor: default; }
+  .count { font: 700 11.5px/1 var(--font-sans); background: var(--bg-2); color: var(--ink-2); border-radius: 4px; padding: 2px 5px; }
+  .chip[aria-pressed="true"] .count { background: rgba(127, 127, 127, 0.3); color: inherit; }
+  .tag { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 6px; border-radius: 4px; background: var(--bg-2); color: var(--ink-2); font: 700 11.5px/1 var(--font-round); white-space: nowrap; }
+  .tag.red { background: var(--red-soft); color: var(--red-ink); }
+  .tag.green { background: var(--green-soft); color: var(--green); }
+  .tag.amber { background: var(--amber-soft); color: var(--amber-ink); }
+  .tag .i { width: 13px; height: 13px; }
+  .pill { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border: 2px solid var(--fr-out); border-radius: 4px; background: var(--bg-raised); color: var(--ink); font: 700 12px/1 var(--font-round); vertical-align: middle; }
+  .price { display: inline-flex; align-items: center; gap: 5px; font: 700 13.5px/1 var(--font-round); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .price .i { width: 15px; height: 15px; color: var(--amber); }
+  .price.off { color: var(--ink-3); font-weight: 600; font-size: 12.5px; }
+
+  /* busca e interruptor */
+  .input { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border: 2px solid var(--fr-out); border-radius: 8px; background: var(--bg-raised); color: var(--ink-3); box-shadow: inset 0 3px 0 var(--bg-2); transition: box-shadow 0.15s; }
+  .input:focus-within { box-shadow: inset 0 3px 0 var(--bg-2), 0 0 0 3px color-mix(in srgb, var(--red) 35%, transparent); }
+  .input input, .input select { flex: 1; min-width: 0; border: 0; background: none; outline: 0; color: var(--ink); font-size: 16px; }
+  .input input::placeholder { color: var(--ink-3); }
+  .input input::-webkit-search-cancel-button { display: none; }
+  .select { min-height: 44px; padding: 0 12px; border: 2px solid var(--fr-out); border-radius: 8px; background: var(--bg-raised); color: var(--ink); box-shadow: inset 0 3px 0 var(--bg-2); font: 700 14px/1 var(--font-round); cursor: pointer; min-width: 0; }
+  .toggle { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font: 700 14px/1.2 var(--font-round); color: var(--ink-2); cursor: pointer; user-select: none; }
+  .toggle input { appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 42px; height: 24px; margin: 0; border: 2px solid var(--fr-out); border-radius: 6px; background: var(--bg-2); cursor: pointer; transition: background 0.2s; }
+  .toggle input::after { content: ""; position: absolute; left: 2px; top: 2px; width: 12px; height: 12px; border: 2px solid var(--fr-out); border-radius: 3px; background: #fff; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.15); transition: transform 0.25s var(--ease-snap); }
+  .toggle input:checked { background: var(--red); }
+  .toggle input:checked::after { transform: translateX(18px); }
+  .toggle input:disabled { opacity: 0.5; cursor: default; }
+
+  /* a cabeça do boneco do mapa (avatar), a insígnia e o ponto de online */
+  .av { --s: 36px; position: relative; flex: none; width: var(--s); height: var(--s); border-radius: 50%; background-color: var(--bg-2); background-repeat: no-repeat; background-size: calc(var(--s) * 1.3) calc(var(--s) * 2.6); background-position: 50% calc(var(--s) * -0.92); image-rendering: pixelated; }
+  .av.on::after { content: ""; position: absolute; right: -1px; bottom: -1px; width: calc(var(--s) * 0.3); height: calc(var(--s) * 0.3); min-width: 9px; min-height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 2.5px var(--bg-raised); }
+  .bdg { --s: 26px; display: inline-block; flex: none; width: var(--s); height: var(--s); background: url(/img/insignias.png) no-repeat; background-size: calc(var(--s) * 8) var(--s); background-position: calc(var(--n) * var(--s) * -1) 0; image-rendering: pixelated; }
+  .bdg.no { opacity: 0.22; filter: grayscale(1); }
+  .pulse { position: relative; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+  .pulse::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--green); animation: pulse 2s var(--ease-snap) infinite; }
+  @keyframes pulse { 0% { transform: scale(1); opacity: 0.6; } 80%, 100% { transform: scale(2.8); opacity: 0; } }
+
+  /* a etiqueta de tipo em CSS (quando não há o ícone do bot) */
+  .type { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border: 2px solid rgba(0, 0, 0, 0.3); border-radius: 4px; background: var(--c, #999); color: #fff; box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3); font: 700 11.5px/1 var(--font-round); }
+
+  /* o texto do "Acontecendo" vem pronto do servidor: os nomes, os Pokémon e os lugares são links */
+  .feed-text a { font-weight: 650; }
+  .feed-text a:hover { color: var(--red); text-decoration: underline; text-underline-offset: 3px; }
+  .feed-text b { font-weight: 650; }
+
+  /* carregando: o esqueleto (o formato do que vai chegar, com o brilho passando) e a Poké Ball girando */
+  .skel { background: linear-gradient(90deg, var(--bg-3) 0 40%, color-mix(in srgb, var(--bg-3) 55%, var(--bg-raised)) 50%, var(--bg-3) 60% 100%) 0 0 / 300% 100%; animation: skel 1.6s linear infinite; }
+  .skel.border-2 { background-color: var(--bg-2); }
+  @keyframes skel { from { background-position: 100% 0; } to { background-position: 0 0; } }
+  /* a Poké Ball desenhada no CSS (a marca do topo e, girando, o carregando) */
+  .ball, .spinner { --s: 22px; display: inline-block; flex: none; width: var(--s); height: var(--s); border: calc(var(--s) / 9) solid #282828; border-radius: 50%; background: radial-gradient(circle, #fff 0 14%, #293131 15% 25%, transparent 26%), linear-gradient(transparent calc(50% - var(--s) / 18), #293131 0 calc(50% + var(--s) / 18), transparent 0), linear-gradient(#f05040 50%, #fff 50%); }
+  .spinner { --s: 20px; animation: spin 0.9s steps(8) infinite; }
+  /* a aba do topo escolhida: a seta do menu do jogo */
+  .nav-link[aria-current="page"]::before { content: "▶"; margin-right: 2px; font-size: 12px; }
+
+  /* o boneco do mapa andando na tela Personagem e as cores para escolher */
+  .look-walk { width: 48px; height: 96px; background-size: 192px 96px; background-repeat: no-repeat; image-rendering: pixelated; animation: lookwalk 1068ms steps(4) infinite; }
+  @keyframes lookwalk { from { background-position-x: 0; } to { background-position-x: -192px; } }
+  .look-swatch { width: 32px; height: 32px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2), 0 0 0 1px var(--line-2); transition: transform 0.12s; }
+  .look-swatch:hover { transform: scale(1.1); }
+  .look-swatch[aria-pressed="true"] { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2), 0 0 0 2.5px var(--bg-raised), 0 0 0 4.5px var(--ink); }
+
+  /* avisos rápidos (toasts) */
+  .toast { display: flex; align-items: center; gap: 10px; min-height: 46px; max-width: 100%; padding: 8px 18px 8px 10px; border: 2px solid var(--fr-out); border-radius: 8px; background: var(--bg-raised); color: var(--ink); box-shadow: var(--win), var(--sh-3); font: 700 14px/1.3 var(--font-round); pointer-events: auto; animation: toast 0.4s var(--ease-soft) both; }
+  .toast.out { animation: toastout 0.3s ease both; }
+  .toast img, .toast .ti { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 6px; background: var(--bg-2); }
+  @keyframes toast { from { opacity: 0; transform: translateY(12px) scale(0.96); } }
+  @keyframes toastout { to { opacity: 0; transform: translateY(8px); } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .skel { animation: none !important; background: var(--bg-3) !important; }
+  .look-walk { animation: none !important; background-position-x: -48px; }
+}

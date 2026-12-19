@@ -1,0 +1,133 @@
+/* Tema Pokédex: o creme listrado das telas do FireRed, a faixa vermelha do topo e a moldura da janela do menu. */
+@font-face { font-family: "SD Rounded"; font-weight: 700; font-display: swap; src: url(/static/fonts/rounded-700.woff2) format("woff2"); }
+@font-face { font-family: "SD Rounded"; font-weight: 800; font-display: swap; src: url(/static/fonts/rounded-800.woff2) format("woff2"); }
+@font-face { font-family: "SD Text"; font-weight: 100 900; font-display: swap; src: url(/static/fonts/inter.woff2) format("woff2"); }
+/* a fonte do jogo, gerada pelo site (sempre em 16, 32 ou 48 px: cada pixel do GBA cai num pixel inteiro) */
+@font-face { font-family: "SlideDex GBA"; font-display: swap; src: url(/fonte/frlg.ttf) format("truetype"); }
+
+/* o modo escuro segue o data-theme do <html> (o botão da lua; sem escolha, o sistema) */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-discord: #5865f2;
+  --color-discord-ink: #4752c4;
+  --color-grass: #62b05f;
+
+  --font-*: initial;
+  --font-sans: "SD Text", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-round: "SD Rounded", "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", ui-rounded, system-ui, sans-serif;
+  --font-game: "SlideDex GBA", "SD Rounded", ui-rounded, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+
+  --breakpoint-wide: 90rem;
+
+  --radius-pixel: 8px;
+  --radius-win: 12px;
+
+  --ease-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-enter: enter 0.45s var(--ease-soft) both;
+  --animate-fade: fade 0.25s both;
+  --animate-pop: popin 0.22s var(--ease-soft) both;
+  --animate-slide: slidein 0.45s var(--ease-soft) both;
+  --animate-sheet: sheetup 0.45s var(--ease-soft) both;
+  --animate-feed: feedin 0.9s var(--ease-soft) both;
+  --animate-grow: grow 0.8s var(--ease-soft) both;
+  --animate-blink: blink 1.4s steps(2, start) infinite;
+  --animate-spin: spin 0.8s linear infinite;
+
+}
+
+/* as animações (o CSS do mapa usa algumas pelo nome) */
+@keyframes enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes popin { from { opacity: 0; transform: translateY(6px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes slidein { from { transform: translateX(48px); opacity: 0; } }
+@keyframes sheetup { from { transform: translateY(60px); opacity: 0; } }
+@keyframes feedin { 0% { opacity: 0; transform: translateY(-10px); } 100% { opacity: 1; transform: none; } }
+@keyframes grow { from { width: 0; } }
+@keyframes blink { 50% { opacity: 0.25; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* as cores mudam com o tema: os utilitários (bg-bg, text-ink, border-frame…) apontam para as variáveis abaixo */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-bg-3: var(--bg-3);
+  --color-raised: var(--bg-raised);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-red: var(--red);
+  --color-red-ink: var(--red-ink);
+  --color-red-soft: var(--red-soft);
+  --color-green: var(--green);
+  --color-green-soft: var(--green-soft);
+  --color-amber: var(--amber);
+  --color-amber-soft: var(--amber-soft);
+  --color-amber-ink: var(--amber-ink);
+  --color-blue: var(--blue);
+  --color-blue-soft: var(--blue-soft);
+  --color-frame: var(--fr-out);
+  --color-top: var(--top-red);
+  --color-top-dark: var(--top-dark);
+  --color-top-hi: var(--top-hi);
+  --shadow-soft: var(--sh-2);
+  --shadow-pop: var(--sh-3);
+  --shadow-box: var(--box);
+  --shadow-win: var(--win), var(--sh-2);
+  --shadow-win-pop: var(--win), var(--sh-3);
+}
+
+:root {
+  --bg: #f7f2e4; --bg-2: #efe8d6; --bg-3: #e5dcc5; --bg-raised: #ffffff;
+  --ink: #383840; --ink-2: #66666e; --ink-3: #98948a; --line: #e3dccb; --line-2: #cfc6af;
+  --red: #d83820; --red-ink: #b02a14; --red-soft: #fbe3da; --on-red: #ffffff;
+  --green: #14a05a; --green-soft: #e6f5ec; --amber: #e89a00; --amber-soft: #fdf3dc; --amber-ink: #a86d00; --blue: #2b6de8; --blue-soft: #e8effd;
+  --stripe: rgba(208, 196, 160, 0.22);
+  --fr-out: #293131; --fr-hi: #8b8bcd; --fr-body: #736a83; --fr-in: #ded5de;
+  --win: inset 0 0 0 2px var(--fr-hi), inset 0 0 0 6px var(--fr-body), inset 0 0 0 8px var(--fr-in);
+  --box: inset 0 -3px 0 var(--line-2);
+  --shc: #d5d5cd; --shc-red: #f8c0b0;
+  --top-red: #d83820; --top-dark: #383840; --top-hi: #f87850;
+  --sh-1: 0 1px 2px rgba(20, 20, 20, 0.05), 0 1px 1px rgba(20, 20, 20, 0.03);
+  --sh-2: 0 2px 0 rgba(41, 49, 49, 0.12), 0 10px 24px rgba(60, 48, 20, 0.08);
+  --sh-3: 0 3px 0 rgba(41, 49, 49, 0.16), 0 18px 40px rgba(60, 48, 20, 0.16);
+  --lift: 4px 4px 0 rgba(41, 49, 49, 0.22);
+  --head: 64px;
+  --tab: 0px;
+  /* fontes e curvas com os nomes de antes: o CSS do mapa usa */
+  --f-d: var(--font-round);
+  --f-t: var(--font-sans);
+  --f-m: var(--font-mono);
+  --gba: var(--font-game);
+  --ease: var(--ease-snap);
+  --ease-out: var(--ease-soft);
+  --r-s: 12px; --r-m: 18px; --r-l: 26px; --r-xl: 34px;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #16171d; --bg-2: #20222b; --bg-3: #2b2d38; --bg-raised: #1c1e26;
+  --ink: #eeede6; --ink-2: #aeadb5; --ink-3: #7a7983; --line: #2c2e39; --line-2: #3a3c49;
+  --red: #ff5a3c; --red-ink: #ff7a60; --red-soft: #3a1a16;
+  --green: #2fc27a; --green-soft: #12301f; --amber: #f5b335; --amber-soft: #33270d; --amber-ink: #f5b335; --blue: #5b8ff5; --blue-soft: #15233f;
+  --stripe: rgba(255, 255, 255, 0.018);
+  --fr-out: #0a0b0f; --fr-hi: #6b6ba8; --fr-body: #4c4562; --fr-in: #33303f;
+  --box: inset 0 -3px 0 #0e0f14;
+  --shc: #45444f; --shc-red: #5a2418;
+  --top-red: #a82a18; --top-dark: #0a0b0f; --top-hi: #d0482c;
+  --sh-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --sh-2: 0 2px 8px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.35);
+  --sh-3: 0 8px 24px rgba(0, 0, 0, 0.45), 0 24px 56px rgba(0, 0, 0, 0.5);
+  --lift: 4px 4px 0 rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+@media (max-width: 47.99rem) {
+  :root { --head: 56px; --tab: 64px; }
+}

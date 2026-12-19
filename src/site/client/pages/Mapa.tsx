@@ -1,0 +1,137 @@
+import { memo, useEffect, useRef } from "react";
+import { EmptyState } from "../components/EmptyState.js";
+import { Spinner } from "../components/Skeleton.js";
+import { Icon } from "../components/Icon.js";
+import { useTitle } from "../hooks/usePage.js";
+import { useQuery } from "../hooks/useQuery.js";
+import { startMap } from "../map/index.js";
+
+const LAYERS: [string, string, string][] = [
+  ["players", "users", "Jogadores"],
+  ["person", "user-round", "Pessoas"],
+  ["sign", "signpost", "Placas"],
+  ["door", "door-open", "Portas"],
+  ["item", "circle-dot", "Itens"],
+];
+
+/**
+ * A moldura do mapa em tela cheia. Quem desenha e mexe nela é o motor imperativo (client/map/index.ts), pelos ids: o
+ * React monta uma vez e não toca mais (memo, sem estado), e ao sair da tela o motor para tudo.
+ */
+const Frame = memo(function Frame({ data }: { data: unknown }) {
+  useEffect(() => startMap(structuredClone(data)), [data]);
+  return (
+    <div className="mapx" id="mapx">
+      <div className="viewport" id="viewport">
+        <div className="stage" id="stage">
+          <div className="map-tiles" id="tiles" />
+          <img id="map-img" alt="" draggable="false" />
+        </div>
+      </div>
+      <div className="map-loading" id="map-loading" hidden role="status">
+        <span className="spinner" style={{ ["--s" as string]: "40px" }} aria-hidden="true" />
+        <span className="sr-only">Carregando o mapa</span>
+      </div>
+      <div className="map-status" id="map-status" hidden />
+      <div className="mtop">
+        <button type="button" className="pill" id="back" hidden>
+          <Icon name="arrow-left" />
+          <span id="back-label">Voltar</span>
+        </button>
+        <div className="picker" id="picker">
+          <button type="button" className="pill" id="jump" aria-haspopup="listbox" aria-expanded="false" aria-controls="jump-pop">
+            <Icon name="map-pin" />
+            <span id="jump-label">Ir para…</span>
+            <Icon name="chevrons-up-down" />
+          </button>
+          <div className="pick-pop" id="jump-pop" hidden>
+            <label className="input pick-search">
+              <Icon name="search" />
+              <input type="search" id="jump-q" placeholder="Buscar cidade, rota ou lugar" autoComplete="off" aria-label="Buscar lugar" />
+            </label>
+            <div className="pick-list" id="jump-list" role="listbox" aria-label="Lugares" />
+          </div>
+        </div>
+      </div>
+      <div className="follow-slot" id="follow-slot" />
+      <button type="button" className="pill panel-toggle" id="panel-open" hidden aria-controls="panel-wrap" aria-expanded="false" title="Mostrar o painel">
+        <Icon name="users" />
+        <span>Jogadores</span>
+        <span className="panel-n" id="panel-open-n">
+          0
+        </span>
+        <Icon name="panel-right-open" />
+      </button>
+      <aside className="panel" id="panel-wrap" aria-label="Jogadores e lugares">
+        <button type="button" className="sheet-handle" id="sheet-handle" aria-label="Abrir ou fechar o painel" />
+        <div className="panel-h">
+          <div className="seg" role="tablist">
+            <button type="button" role="tab" data-ptab="jogadores" aria-selected="true">
+              Jogadores
+            </button>
+            <button type="button" role="tab" data-ptab="lugar" aria-selected="false">
+              Lugar
+            </button>
+          </div>
+          <button type="button" className="icon-btn panel-hide" id="panel-x" aria-label="Recolher o painel" aria-controls="panel-wrap" aria-expanded="true" data-tip="Recolher">
+            <Icon name="panel-right-close" />
+          </button>
+        </div>
+        <div className="panel-b" id="panel-players" role="tabpanel" />
+        <div className="panel-b panel-place" id="panel" role="tabpanel" hidden />
+      </aside>
+      <div className="mtools">
+        <div className="layers" id="layers" hidden>
+          {LAYERS.map(([kind, icon, label]) => (
+            <label key={kind} className="layer-opt">
+              <input type="checkbox" data-kind={kind} defaultChecked />
+              <Icon name={icon} />
+              <span>{label}</span>
+            </label>
+          ))}
+        </div>
+        <div className="mtool-grp">
+          <button type="button" className="mtool" id="zoom-in" aria-label="Aproximar" title="Aproximar">
+            <Icon name="plus" />
+          </button>
+          <button type="button" className="mtool" id="zoom-out" aria-label="Afastar" title="Afastar">
+            <Icon name="minus" />
+          </button>
+        </div>
+        <div className="mtool-grp">
+          <button type="button" className="mtool" id="find-me" aria-label="Ir até você" title="Ir até você" hidden>
+            <Icon name="locate-fixed" />
+          </button>
+          <button type="button" className="mtool" id="layers-toggle" aria-label="Camadas" title="Camadas" aria-expanded="false" aria-controls="layers">
+            <Icon name="layers" />
+          </button>
+          <button type="button" className="mtool" id="refresh" aria-label="Atualizar o mapa" title="Atualizar o mapa">
+            <Icon name="refresh-cw" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+});
+
+/** O mapa em tela cheia: os blocos de Kanto, quem está jogando, os lugares e a viagem pelo site. */
+export default function Mapa() {
+  useTitle("Mapa");
+  const { data, error, reload } = useQuery<unknown>("/api/mapa");
+  // o mapa nasce uma vez com os dados que vieram primeiro (conferir de novo por trás não pode recomeçar o mapa)
+  const kept = useRef<unknown>(undefined);
+  if (data && !kept.current) kept.current = data;
+  if (error && !kept.current)
+    return (
+      <EmptyState title="Não deu para abrir o mapa" action={<button type="button" className="btn btn-ghost" onClick={() => void reload()}>Tentar de novo</button>}>
+        {error}
+      </EmptyState>
+    );
+  if (!kept.current)
+    return (
+      <div className="grid h-full place-items-center bg-grass">
+        <Spinner size={40} label="Abrindo o mapa" />
+      </div>
+    );
+  return <Frame data={kept.current} />;
+}

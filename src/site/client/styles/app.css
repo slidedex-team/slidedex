@@ -1,0 +1,11 @@
+/*
+ * O CSS do site: o Tailwind v4 com o Tema Pokédex. O servidor compila no boot (src/site/bundle.ts) só com as classes
+ * usadas em src/site/client e serve em /static/site.css?v=<versão>.
+ *   theme.css       as cores, as fontes, os raios e as sombras (claro e escuro) viram tokens do Tailwind
+ *   components.css  as peças do jogo: a moldura da janela do menu, a caixinha de pixel, a fonte do jogo, os botões…
+ *   ../map/map.css  o motor do mapa (blocos, bonecos, painel), desenhado pelo código imperativo de client/map
+ */
+@import "tailwindcss";
+@import "./theme.css";
+@import "./components.css";
+@import "../map/map.css";
