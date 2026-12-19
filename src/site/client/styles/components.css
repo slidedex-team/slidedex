@@ -4,6 +4,8 @@
     background: var(--bg) repeating-linear-gradient(0deg, transparent 0 4px, var(--stripe) 4px 8px) fixed;
     color: var(--ink);
   }
+  /* a barra de rolagem sempre no lugar: sem ela (no mapa) o cabeçalho e o conteúdo andariam meia barra para o lado */
+  html { overflow-y: scroll; scrollbar-gutter: stable; }
   body {
     font: 15px/1.55 var(--font-sans);
     -webkit-font-smoothing: antialiased;

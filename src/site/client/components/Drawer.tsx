@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Icon } from "./Icon.js";
 
 /**
@@ -10,8 +11,8 @@ export function Drawer({ open, onClose, label, children, onKey }: { open: boolea
   useEffect(() => {
     if (!open) return;
     const before = document.activeElement as HTMLElement | null;
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const overflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
     box.current?.querySelector<HTMLElement>("[data-close]")?.focus({ preventScroll: true });
     const keys = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
@@ -26,12 +27,13 @@ export function Drawer({ open, onClose, label, children, onKey }: { open: boolea
     document.addEventListener("keydown", keys);
     return () => {
       document.removeEventListener("keydown", keys);
-      document.body.style.overflow = overflow;
+      document.documentElement.style.overflow = overflow;
       before?.focus?.({ preventScroll: true });
     };
   }, [open, onClose, onKey]);
   if (!open) return null;
-  return (
+  // no body: dentro da página, um pai com transform (as animações de entrada) prenderia o "fixed" na largura do conteúdo
+  return createPortal(
     <>
       <div className="fixed inset-0 z-60 animate-fade bg-black/35" onClick={onClose} aria-hidden="true" />
       <div
@@ -46,6 +48,7 @@ export function Drawer({ open, onClose, label, children, onKey }: { open: boolea
         </button>
         <div className="flex-1 overflow-y-auto overscroll-contain">{children}</div>
       </div>
-    </>
+    </>,
+    document.body,
   );
 }

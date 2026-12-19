@@ -18,6 +18,24 @@ import { uiFrame, uiText } from "../ui.js";
 
 const FACINGS: Facing[] = ["down", "up", "left", "right"];
 
+/** Só a parte desenhada (sem a sobra transparente do quadro), para o boneco ficar centralizado e do mesmo jeito em todos. */
+export function trimImage(picture: RgbaImage): RgbaImage {
+  const { width, height, data } = picture;
+  let left = width, top = height, right = -1, bottom = -1;
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++)
+      if (data[(y * width + x) * 4 + 3]) {
+        if (x < left) left = x;
+        if (x > right) right = x;
+        if (y < top) top = y;
+        if (y > bottom) bottom = y;
+      }
+  if (right < 0) return picture;
+  const out = createImage(right - left + 1, bottom - top + 1);
+  for (let y = top; y <= bottom; y++) out.data.set(data.subarray((y * width + left) * 4, (y * width + right + 1) * 4), (y - top) * out.width * 4);
+  return out;
+}
+
 const POKEMON_FILES: Record<string, string> = {
   front: "firered-leafgreen/front.png",
   "front-shiny": "firered-leafgreen/front-shiny.png",
@@ -163,7 +181,7 @@ export function imageRoutes(ctx: SiteContext): Route {
     if (slug === "npc" && extra?.endsWith(".png") && parts.length === 3) {
       const gfx = "OBJ_EVENT_GFX_" + extra.slice(0, -4).toUpperCase().replace(/-/g, "_");
       if (!/^OBJ_EVENT_GFX_[A-Z0-9_]+$/.test(gfx) || !catalog.world.graphics[gfx]) return undefined;
-      const body = await people(gfx, () => sprite(catalog.world, gfx, "down").then((picture) => (picture ? encodePng(picture) : undefined)));
+      const body = await people(gfx, () => sprite(catalog.world, gfx, "down").then((picture) => (picture ? encodePng(trimImage(picture)) : undefined)));
       return body ? png(body) : undefined;
     }
     if (slug === "treinador" && extra && /^[a-z0-9-]+\.png$/.test(extra) && parts.length === 3) {

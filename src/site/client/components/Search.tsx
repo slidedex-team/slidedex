@@ -75,12 +75,12 @@ export function SearchDialog() {
   }, []);
   useEffect(() => {
     if (!open) return;
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const overflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
     const before = document.activeElement as HTMLElement | null;
     requestAnimationFrame(() => input.current?.select());
     return () => {
-      document.body.style.overflow = overflow;
+      document.documentElement.style.overflow = overflow;
       before?.focus?.({ preventScroll: true });
     };
   }, [open]);

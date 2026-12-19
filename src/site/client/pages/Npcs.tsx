@@ -45,8 +45,26 @@ interface Npcs {
 
 /** O boneco do mapa de cada pessoa (ou o ícone do tipo, quando não tem). */
 export function NpcSprite({ boneco, tipo, size = "s" }: { boneco: string | null; tipo: string; size?: "s" | "m" }) {
+  // a imagem vem recortada; aumenta pelo maior número inteiro que cabe na caixa (pixels iguais em todos)
+  const fit = (img: HTMLImageElement) => {
+    const box = size === "s" ? 40 : 112;
+    const scale = Math.max(1, Math.floor(Math.min(box / img.naturalWidth, box / img.naturalHeight)));
+    img.style.width = img.naturalWidth * scale + "px";
+    img.style.height = img.naturalHeight * scale + "px";
+    img.style.visibility = "";
+  };
   return boneco ? (
-    <img className={"px w-auto object-contain object-bottom " + (size === "s" ? "h-14 max-w-12 sm:h-16 sm:max-w-14" : "h-32")} src={"/img/npc/" + boneco + ".png"} alt="" loading="lazy" />
+    <img
+      ref={(img) => {
+        if (img?.complete && img.naturalWidth) fit(img);
+      }}
+      onLoad={(event) => fit(event.currentTarget)}
+      className="px max-w-none"
+      style={{ visibility: "hidden" }}
+      src={"/img/npc/" + boneco + ".png?v=2"}
+      alt=""
+      loading="lazy"
+    />
   ) : (
     <span className="grid place-items-center self-center text-ink-3">
       <Icon name={KIND_ICONS[tipo] ?? "user-round"} />
@@ -62,7 +80,7 @@ function Row({ npc }: { npc: Npc }) {
   ) : (
     <b>{npc.nome}</b>
   );
-  const sprite = "grid h-14 w-12 shrink-0 place-items-end overflow-hidden rounded-md bg-bg-2 sm:h-16 sm:w-14";
+  const sprite = "grid h-14 w-12 shrink-0 place-items-center overflow-hidden rounded-md bg-bg-2 sm:h-16 sm:w-14";
   return (
     <article className="box lift grid grid-cols-[48px_minmax(0,1fr)] items-center gap-2.5 bg-raised py-2.5 pr-3.5 pl-2.5 sm:grid-cols-[56px_minmax(0,1fr)_auto] sm:gap-3.5">
       {npc.slug ? (
