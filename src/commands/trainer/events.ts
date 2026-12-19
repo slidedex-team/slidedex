@@ -3,12 +3,13 @@ import { defineCommand } from "../../core/commands/types.js";
 import type { Container } from "../../core/container.js";
 import { EVENT_INFO, manualEvent, upcomingEvents, WEEKDAY_HOURS, WEEKEND_HOURS, type EventKind } from "../../modules/events/rules.js";
 import { announceEventNow, currentEvent, describeEvent, eventTitle, manualEventNow, startManualEvent, stopManualEvent } from "../../modules/events/service.js";
+import { sightingIn, sightingLine } from "../../modules/sighting/service.js";
 import { COLORS, errorNotice, noticeCard, separator, text, v2, type V2Payload } from "../../modules/ui/v2.js";
 
 const ts = (ms: number, style: string) => "<t:" + Math.floor(ms / 1000) + ":" + style + ">";
 
 /** O evento de agora (com o que ele faz e até quando) e a agenda dos próximos. */
-export function eventsCard(container: Container, owner = false, now = Date.now()): V2Payload {
+export function eventsCard(container: Container, owner = false, now = Date.now(), guildId?: string | null): V2Payload {
   const prefix = container.config.discord.prefix;
   const active = currentEvent(now);
   const card = new ContainerBuilder().setAccentColor(active?.kind === "brilho" ? COLORS.shiny : COLORS.brand).addTextDisplayComponents(text("## 🎉 Eventos", "Todo dia tem evento no jogo de todo mundo: das " + WEEKDAY_HOURS[0] + "h às " + WEEKDAY_HOURS[1] + "h nos dias de semana e das " + WEEKEND_HOURS[0] + "h às " + WEEKEND_HOURS[1] + "h no sábado e no domingo (horário de Brasília)."));
@@ -18,6 +19,8 @@ export function eventsCard(container: Container, owner = false, now = Date.now()
       ? text("### Agora: " + eventTitle(container, active), describeEvent(container, active), "Até " + ts(active.end, "t") + " (" + ts(active.end, "R") + ").")
       : text("### Agora", "Nenhum evento valendo. O próximo começa " + ts(upcomingEvents(now, 1)[0]!.start, "R") + "."),
   );
+  const sighting = sightingIn(guildId, now);
+  if (sighting) card.addSeparatorComponents(separator()).addTextDisplayComponents(text("### Aparição no servidor", sightingLine(container, sighting) + ".", "-# Vá até lá no `" + prefix + "jogar` e use o botão **Enfrentar**. Uma batalha por vez; quem fugir ou perder deixa ele com o HP que sobrou."));
   const next = upcomingEvents(now, 6).filter((event) => event.start > now).slice(0, 5);
   card.addSeparatorComponents(separator()).addTextDisplayComponents(text("### Próximos", ...next.map((event) => "▫️ " + eventTitle(container, event) + ": " + ts(event.start, "f") + " até " + ts(event.end, "t"))));
   card.addTextDisplayComponents(text("-# ✨ Chuva de Brilho: shiny 8 vezes mais comum. 📈 EXP em Dobro: o dobro de EXP nas batalhas do jogo. 🌿 Surto: metade dos Pokémon do mato do lugar são da espécie do Surto, incluindo os que o FireRed não tem por lá. O aviso sai no canal de avisos do servidor."));
@@ -59,6 +62,6 @@ export default defineCommand({
       await message.reply(noticeCard(await ownerAction(container, args)));
       return;
     }
-    await message.reply(eventsCard(container, owner));
+    await message.reply(eventsCard(container, owner, Date.now(), message.guildId));
   },
 });

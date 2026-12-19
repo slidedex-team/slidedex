@@ -5,7 +5,7 @@ import { itemDetail, moveDetail, pokemonDetail, pokemonSummary } from "../catalo
 import type { SiteCommunity } from "../community.js";
 import type { SiteContext } from "../context.js";
 import type { SiteData } from "../data.js";
-import { feedEntry, parseFeedEvents } from "../feed.js";
+import { feedEntry, feedVisible, parseFeedEvents, parseSightings, sightingView } from "../feed.js";
 import { json, type Route, type SiteRequest } from "../http.js";
 import { npcDetail } from "../npcData.js";
 import { parsePlayers, visualOf, type PlayerRecord } from "../players.js";
@@ -121,10 +121,15 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
     if (slug === "busca" && one) return ok({ q: search.get("q") ?? "", grupos: await find(search.get("q") ?? "", user?.id), logado: Boolean(user) });
     if (slug === "acontecendo" && one) {
       const name = namesFor(user?.id);
-      return ok({ eventos: feed.all().slice(0, 40).map((record) => feedEntry(catalog, record, name, data.placeOf)) });
+      const guilds = ctx.guildsOf(user?.id);
+      return ok({ eventos: feed.all().filter((record) => feedVisible(record, guilds)).slice(0, 40).map((record) => feedEntry(catalog, record, name, data.placeOf)) });
     }
     if (slug === "inicio" && one) return ok({ mapa: data.mapMeta(), semana: data.featured(), eventos: data.events(feed.all()) });
     if (slug === "evento" && one) return ok(data.events(feed.all()));
+    if (slug === "aparicoes" && one) {
+      const guilds = ctx.guildsOf(user?.id);
+      return ok({ aparicoes: feed.sightings().filter((sighting) => guilds.has(sighting.guildId)).map((sighting) => sightingView(catalog, sighting)), agora: Date.now() });
+    }
     if (slug === "mapa" && one) return ok(data.mapData());
     if (slug === "mapa" && extra === "meta" && two) return ok(data.mapMeta());
     if (slug === "pokedex" && one) return ok({ pokemon: data.pokedex(), ...community.dexOwners() });
@@ -175,6 +180,14 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
       if (request.pathname === "/api/bot/resultados") {
         if (!ctx.fromBot(request)) return json({ erro: "sem permissão" }, 401);
         return json({ ok: true, recebidos: requests.answer(request.body) });
+      }
+      if (request.pathname === "/api/bot/aparicoes") {
+        if (!ctx.fromBot(request)) return json({ erro: "sem permissão" }, 401);
+        try {
+          return json({ ok: true, recebidos: feed.putSightings(parseSightings(request.body)) });
+        } catch (error) {
+          return json({ erro: String((error as Error).message) }, 400);
+        }
       }
       if (request.pathname === "/api/bot/eventos") {
         if (!ctx.fromBot(request)) return json({ erro: "sem permissão" }, 401);

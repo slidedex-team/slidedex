@@ -72,6 +72,7 @@ Junto com o bot há o site [slidedex.squareweb.app](https://slidedex.squareweb.a
 - Missões do dia e da semana, Pokémon da semana e 24 conquistas que viram título no cartão.
 - **O que fazer agora** (`.agora`): o guia de quem está começando ou perdeu o rumo, com o próximo passo da história pelo save, o evento, as missões e a temporada do dia, e dicas do que a pessoa ainda não experimentou.
 - **Temporada** ([detalhes](docs/temporada.md)): o ranking do mês, com pontos por capturas, treinadores, missões, conquistas, insígnias e batalhas entre jogadores, e prêmio para o pódio de cada servidor no dia 1º.
+- **Aparições** ([detalhes](docs/aparicoes.md)): de 2 a 3 vezes por dia, um Pokémon forte aparece num lugar de Kanto para todo mundo do servidor. Quem vai até lá enfrenta, uma batalha por vez, e quem foge ou perde deixa ele com o HP que sobrou para o próximo, até alguém capturar ou derrotar. O aviso sai no canal de avisos, no site e no mapa, com o HP ao vivo.
 - **Eventos todo dia** ([detalhes](docs/eventos.md)): Surto com Pokémon que o FireRed não tem no mato (os exclusivos do LeafGreen), Chuva de Brilho (shiny 8 vezes mais comum) e EXP em Dobro, das 19h às 23h e do meio-dia às 23h no fim de semana.
 
 ### Batalhas · [detalhes](docs/batalha.md)

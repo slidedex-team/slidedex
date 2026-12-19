@@ -44,6 +44,10 @@ export const SEASON_POINTS = {
   hallOfFame: 30,
   linkWin: 5,
   linkDraw: 2,
+  /** capturar ou derrotar o Pokémon do servidor (Aparição) */
+  sighting: 15,
+  /** tirar HP dele sem ser quem terminou */
+  sightingHelp: 3,
 } as const;
 
 /** As linhas do quadro de pontos (o .temporada e o site). */
@@ -59,6 +63,8 @@ export const SEASON_TABLE: { label: string; points: number }[] = [
   { label: "Desbloquear uma conquista", points: SEASON_POINTS.achievement },
   { label: "Ganhar uma insígnia", points: SEASON_POINTS.badge },
   { label: "Entrar no Hall of Fame", points: SEASON_POINTS.hallOfFame },
+  { label: "Capturar ou derrotar o Pokémon de uma aparição", points: SEASON_POINTS.sighting },
+  { label: "Ajudar a tirar o HP do Pokémon de uma aparição", points: SEASON_POINTS.sightingHelp },
 ];
 
 /** Os pontos de um acontecimento das missões (capturas, treinadores, ovos e evoluções). */

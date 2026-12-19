@@ -47,6 +47,8 @@ export interface WildBattleInput {
   safari?: { balls: number };
   /** BATTLE_TYPE_ROAMER: Raikou, Entei ou Suicune, que foge sempre que pode */
   roamer?: boolean;
+  /** Aparição do servidor (SlideDex): o id; o HP e o status com que ele sai da batalha voltam para ela. */
+  sighting?: string;
 }
 
 export type Ghost = "hidden" | "unveiled";

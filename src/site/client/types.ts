@@ -79,7 +79,7 @@ export interface FeedEntry {
   texto: string;
   detalhe: string;
   imagem: { pokemon: string } | { insignia: number } | { icone: string };
-  evento?: { nome: string; emoji: string; fim: number; mapa?: string };
+  evento?: { nome: string; emoji: string; fim: number; mapa?: string; aviso?: string };
 }
 
 /** As vistas do mapa que as páginas pequenas (início, perfil, entrar) usam para desenhar os blocos. */

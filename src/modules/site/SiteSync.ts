@@ -98,7 +98,24 @@ export type SiteFeedEvent = { at: number } & (
   | { tipo: "conquista"; userId: string; titulo: string }
   /** um evento começou (Surto, Chuva de Brilho, EXP em Dobro): até quando, e no Surto a espécie e o lugar */
   | { tipo: "evento"; evento: "surto" | "brilho" | "experiencia"; fim: number; especie?: number; lugar?: string }
+  /** uma aparição do servidor: começou, ou acabou (quem capturou ou derrotou, ou foi embora); só quem é do servidor vê */
+  | { tipo: "aparicao"; guildId: string; estado: "apareceu" | "capturou" | "derrotou" | "foi-embora"; especie: number; nivel: number; lugar: string; mapa: string; fim: number; userId?: string; shiny?: boolean }
 );
+
+/** Uma aparição de agora, como o mapa do site mostra (o HP em porcentagem). */
+export interface SiteSighting {
+  id: string;
+  guildId: string;
+  especie: number;
+  nivel: number;
+  shiny?: boolean;
+  lugar: string;
+  mapa: string;
+  hp: number;
+  fim: number;
+  /** alguém está batalhando com ele agora */
+  batalhando?: boolean;
+}
 
 /** O que o site precisa de cada jogador para desenhar o mapa no ponto da história dele. */
 export interface SitePlayer {
@@ -156,6 +173,9 @@ export class SiteSync {
   /** Os acontecimentos que ainda vão para o "Acontecendo" do site (os mais novos, se o site ficar fora do ar). */
   private events: SiteFeedEvent[] = [];
   private eventTimer: NodeJS.Timeout | undefined;
+  /** As aparições de agora que ainda vão para o site (só a lista mais nova importa). */
+  private sightingList: SiteSighting[] | undefined;
+  private sightingTimer: NodeJS.Timeout | undefined;
 
   constructor(
     private readonly options: { url: string; token: string; source: SiteSyncSource; logger: Logger; delayMs?: number; retryMs?: number; fetch?: typeof fetch },
@@ -239,6 +259,39 @@ export class SiteSync {
     this.events.push(event);
     if (this.events.length > 100) this.events.splice(0, this.events.length - 100);
     this.scheduleEvents(this.options.delayMs ?? 300);
+  }
+
+  /** As aparições de agora (a lista inteira): vai logo, e a mais nova substitui a que ainda não foi. */
+  sightings(list: SiteSighting[]): void {
+    this.sightingList = list;
+    this.scheduleSightings(this.options.delayMs ?? 300);
+  }
+
+  private scheduleSightings(ms: number): void {
+    if (this.sightingTimer) return;
+    this.sightingTimer = setTimeout(() => {
+      this.sightingTimer = undefined;
+      void this.sendSightings();
+    }, ms);
+    this.sightingTimer.unref?.();
+  }
+
+  async sendSightings(): Promise<void> {
+    const list = this.sightingList;
+    if (!list) return;
+    this.sightingList = undefined;
+    try {
+      const response = await (this.options.fetch ?? fetch)(this.options.url.replace(/\/$/, "") + "/api/bot/aparicoes", {
+        method: "POST",
+        headers: { authorization: "Bearer " + this.options.token, "content-type": "application/json" },
+        body: JSON.stringify({ aparicoes: list }),
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!response.ok) throw new Error("O site respondeu " + response.status);
+    } catch {
+      this.sightingList ??= list;
+      this.scheduleSightings(Math.max(this.options.retryMs ?? 1000, 5000));
+    }
   }
 
   private scheduleEvents(ms: number): void {

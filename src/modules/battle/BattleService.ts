@@ -37,6 +37,7 @@ import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type 
 import { battleLines, formatBattleLog, withTrainerEmojis, type TextContext } from "./battleText.js";
 import { monMention, withMonEmojis } from "../pokemon/monEmoji.js";
 import { helpOpenButton } from "../help/index.js";
+import { settleSightingBattle } from "../sighting/service.js";
 
 export const BATTLE_IDLE_MS = 30 * 60_000;
 const LOG_LIMIT = 14;
@@ -499,6 +500,9 @@ async function finalize(container: Container, row: BattleRow, outcome: BattleOut
   if (foe && end && isRareWild(foe)) container.activity?.({ kind: "rare-wild", userId: row.userId, pokemon: foe, end });
   // B_OUTCOME_*: o script (dowildbattle) pergunta como a batalha acabou com GetBattleOutcome
   const code = outcome.type === "caught" ? 7 : outcome.type === "blackout" ? 2 : outcome.type === "foe-fainted" ? 1 : outcome.type === "foe-fled" ? 6 : outcome.type === "no-safari-balls" ? 8 : 4;
+  // a aparição do servidor: o HP e o status com que ele saiu voltam para ela (capturado ou derrotado, ela acaba)
+  const sighting = (JSON.parse(finalState) as { sighting?: string }).sighting;
+  if (sighting) extra.push(...(await settleSightingBattle(container, sighting, row.userId, code, foe ? { hp: foe.hp ?? 0, status: foe.status } : undefined).catch(() => [])));
   await container.campaigns?.noteBattle(row.userId, { victory: outcome.type !== "blackout", blackout: outcome.type === "blackout", outcome: code, ...(caught !== undefined ? { caught } : {}), ...(safari ? { safariBalls: safari.balls } : {}), ...battleRng(finalState), ...roamerFoe(finalState) });
   return [...log, ...extra];
 }
@@ -522,7 +526,7 @@ export async function inBattle(container: Container, userId: string): Promise<bo
 
 export const IN_BATTLE_MESSAGE = "Você está numa batalha agora. Termine ela primeiro (`batalha` mostra de novo).";
 
-export async function startBattle(container: Container, userId: string, spawn: ActiveSpawn, messageChannelId: string, options: { ghost?: Ghost; safari?: { balls: number }; seed?: number; roamer?: boolean } = {}): Promise<{ error: string } | { payload: V2Payload; row: BattleRow }> {
+export async function startBattle(container: Container, userId: string, spawn: ActiveSpawn, messageChannelId: string, options: { ghost?: Ghost; safari?: { balls: number }; seed?: number; roamer?: boolean; sighting?: string } = {}): Promise<{ error: string } | { payload: V2Payload; row: BattleRow }> {
   // ovos não entram na batalha
   const party = (await container.game.party(userId)).filter((member) => !member.data.isEgg);
   if (!party.length) return { error: "Você não tem Pokémon na equipe." };
@@ -543,6 +547,7 @@ export async function startBattle(container: Container, userId: string, spawn: A
     ...(options.safari ? { safari: options.safari } : {}),
     ...(options.seed !== undefined ? { seed: options.seed } : {}),
     ...(options.roamer ? { roamer: true } : {}),
+    ...(options.sighting ? { sighting: options.sighting } : {}),
   });
   const log = battleLines(container, result.events, context(result.view));
   const row: BattleRow = {

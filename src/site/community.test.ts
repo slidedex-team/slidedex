@@ -109,6 +109,28 @@ test("site: perfil, ranking, Acontecendo e Pokédex do servidor, com os nomes s�
   assert.equal(home.proximos.length, 3);
   assert.ok(home.proximos.every((event: { inicio: number }) => event.inicio > Date.now()));
 
+  // aparição do servidor: o aviso e o HP no mapa só para quem é do servidor dela
+  const far = parseCookies(sessionCookie(authConfig(ENV)!, { id: "100000000000000003", name: "longe", avatar: null, guilds: ["999999999999999999"] }).split(";")[0]);
+  const fim = Date.now() + 3_600_000;
+  const apareceu = { at: Date.now(), tipo: "aparicao", guildId: "111111111111111111", estado: "apareceu", especie: 143, nivel: 30, lugar: "Route 12", mapa: "MAP_ROUTE12", fim };
+  assert.equal((await json("/api/bot/eventos", { method: "POST", authorization: BOT, body: { eventos: [apareceu, { ...apareceu, guildId: "x" }] } })).body.recebidos, 1, "sem servidor válido fica de fora");
+  const aviso = (await json("/api/acontecendo", { cookies })).body.eventos.find((entry: { texto: string }) => entry.texto.includes("Snorlax"));
+  assert.match(aviso.texto, /Um <a class="mon" href="\/pokedex\/snorlax"><b>Snorlax<\/b><\/a> Nv\. 30 apareceu em/);
+  assert.equal(aviso.evento.mapa, "MAP_ROUTE12");
+  assert.match(aviso.evento.aviso, /Snorlax Nv\. 30 apareceu em Route 12/);
+  assert.ok(!(await json("/api/acontecendo", { cookies: far })).body.eventos.some((entry: { texto: string }) => entry.texto.includes("Snorlax")), "quem é de outro servidor não vê");
+  const lista = { aparicoes: [{ id: "a1", guildId: "111111111111111111", especie: 143, nivel: 30, lugar: "Route 12", mapa: "MAP_ROUTE12", hp: 63, fim, batalhando: true }, { id: "velha", guildId: "111111111111111111", especie: 147, nivel: 20, lugar: "Route 1", mapa: "MAP_ROUTE1", hp: 100, fim: Date.now() - 1 }] };
+  assert.equal((await json("/api/bot/aparicoes", { method: "POST", body: lista })).status, 401);
+  assert.equal((await json("/api/bot/aparicoes", { method: "POST", authorization: BOT, body: lista })).body.recebidos, 2);
+  const agora = (await json("/api/aparicoes", { cookies })).body.aparicoes;
+  assert.deepEqual(agora.map((sighting: { id: string; hp: number; nome: string; slug: string; batalhando?: boolean }) => [sighting.id, sighting.hp, sighting.nome, sighting.slug, sighting.batalhando]), [["a1", 63, "Snorlax", "snorlax", true]], "a que acabou some");
+  assert.deepEqual((await json("/api/aparicoes", { cookies: far })).body.aparicoes, []);
+  const capturou = { ...apareceu, at: Date.now() + 1, estado: "capturou", userId: "100000000000000002" };
+  await json("/api/bot/eventos", { method: "POST", authorization: BOT, body: { eventos: [capturou] } });
+  const fimAviso = (await json("/api/acontecendo", { cookies })).body.eventos[0];
+  assert.match(fimAviso.texto, /misty<\/a> capturou o <a class="mon" href="\/pokedex\/snorlax"><b>Snorlax<\/b><\/a> da aparição/);
+  assert.equal(fimAviso.evento.aviso, "🎉 misty capturou o Snorlax da aparição!");
+
   // Jogadores: só com login, só quem divide um servidor
   assert.equal((await json("/api/treinadores", anonymous)).status, 401);
   const trainers = (await json("/api/treinadores", { cookies })).body.treinadores;

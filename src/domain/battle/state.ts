@@ -151,6 +151,8 @@ export interface BattleState extends FieldState {
   safari?: SafariState;
   /** BATTLE_TYPE_ROAMER: o cão lendário (AI_SCRIPT_ROAMING) tenta fugir todo turno. */
   roamer?: true;
+  /** Aparição do servidor (SlideDex): o id; o HP e o status com que ele sai da batalha voltam para ela. */
+  sighting?: string;
   party: PokemonInstance[];
   active: number;
   wild: PokemonInstance;

@@ -53,6 +53,8 @@ import { PARTY_SIZE } from "../../modules/trainers/TrainerService.js";
 import { openMysteryGift } from "../../modules/mysteryGift/player.js";
 import { chatLink, chatOpened, startUnionChat } from "../../modules/unionRoomChat/service.js";
 import { profileCard } from "../trainer/profile.js";
+import { claimSighting, releaseSighting } from "../../modules/sighting/service.js";
+import type { Sighting } from "../../modules/sighting/rules.js";
 
 const money = (value: number) => "₽" + value.toLocaleString("pt-BR");
 
@@ -182,7 +184,7 @@ function seedOf(session: Session): { seed?: number } {
 }
 
 /** Começa a batalha selvagem na própria mensagem do jogo. */
-async function startWild(session: Session, interaction: { channelId: string; guildId: string | null }, encounter: { species: number; level: number; marowak?: boolean; legendary?: boolean; scripted?: boolean; roamer?: boolean }, respond: Respond): Promise<boolean> {
+async function startWild(session: Session, interaction: { channelId: string; guildId: string | null }, encounter: { species: number; level: number; marowak?: boolean; legendary?: boolean; scripted?: boolean; roamer?: boolean; sighting?: Sighting }, respond: Respond): Promise<boolean> {
   const { container, userId } = session;
   // StartWildBattle/StartMarowakBattle: na Pokémon Tower sem a Silph Scope o selvagem é um Fantasma
   const scope = await session.host.hasItem("ITEM_SILPH_SCOPE", 1);
@@ -209,10 +211,12 @@ async function startWild(session: Session, interaction: { channelId: string; gui
     for (let roll = 1; roll < shinyRolls() && !created.shiny; roll++) created = wild();
     return created;
   };
-  const pokemon = roamer ? { ...roamer.pokemon, metLocation: mapLabel(session.state.map), heldItem: wildHeldItem(species, "firered-leafgreen", rng) } : rolled();
+  // a aparição do servidor: o mesmo Pokémon para todo mundo, com o HP e o status de como a última batalha acabou
+  const shared = encounter.sighting;
+  const pokemon = roamer ? { ...roamer.pokemon, metLocation: mapLabel(session.state.map), heldItem: wildHeldItem(species, "firered-leafgreen", rng) } : shared ? { ...shared.pokemon, metLocation: mapLabel(session.state.map) } : rolled();
   // a batalha continua do gRngValue do jogador (o jogo não troca de gerador ao entrar na batalha)
   const seed = gameRngState(session.host.rng);
-  const started = await startBattle(container, userId, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, region: "kanto", versionGroup: "firered-leafgreen", species, pokemon, spawnedAt: Date.now() }, interaction.channelId, { ...(ghost ? { ghost } : {}), ...(safari ? { safari } : {}), ...(seed !== undefined ? { seed } : {}), ...(roamer ? { roamer: true } : {}) });
+  const started = await startBattle(container, userId, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, region: "kanto", versionGroup: "firered-leafgreen", species, pokemon, spawnedAt: Date.now() }, interaction.channelId, { ...(ghost ? { ghost } : {}), ...(safari ? { safari } : {}), ...(seed !== undefined ? { seed } : {}), ...(roamer ? { roamer: true } : {}), ...(shared ? { sighting: shared.id } : {}) });
   if ("error" in started) return false;
   session.state.battle = { kind: "wild", early: false, species: species.dex, ...(roamer ? { roamer: true } : {}) };
   session.state.battleResult = undefined;
@@ -517,7 +521,7 @@ async function travelingAction(session: Session, interaction: ComponentInteracti
     const name = session.container.gameData.item(item)?.displayName ?? item;
     return present(session, interaction, { notice: error ? "⚠️ " + error : "🧴 **" + name + "** vale até o fim da viagem: quando o efeito acabar, outro é usado sozinho." });
   }
-  const moving = ["go", "walk", "grass", "field", "fly", "pass", "jgo", "jcont", "jmenu", "jpick", "jquick"].includes(action ?? "");
+  const moving = ["go", "walk", "grass", "field", "fly", "pass", "sight", "jgo", "jcont", "jmenu", "jpick", "jquick"].includes(action ?? "");
   return present(session, interaction, moving ? { notice: "🧭 Você está viajando. Para andar por conta própria, cancele a viagem." } : {});
 }
 
@@ -670,6 +674,17 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
       case "grass":
         if (state.script || state.frames.length) return present(session, interaction);
         return handleGrass(session, interaction);
+      case "sight": {
+        // o Pokémon do servidor (aparição): uma batalha por vez, com o HP de como a última acabou
+        if (state.script || state.frames.length) return present(session, interaction);
+        const claimed = claimSighting(interaction.guildId, userId, state.map);
+        if ("error" in claimed) return present(session, interaction, { notice: "🌟 " + claimed.error });
+        const { sighting } = claimed;
+        await interaction.deferUpdate();
+        if (await startWild(session, interaction, { species: sighting.pokemon.species, level: sighting.pokemon.level, sighting }, (payload) => interaction.editReply({ ...payload, attachments: [] }))) return;
+        releaseSighting(sighting.id, userId);
+        return present(session, interaction, { notice: "🌟 Ninguém da sua equipe está em condição de lutar. Cure os Pokémon antes de enfrentar." });
+      }
       case "walk":
         // as setas: andar meia tela para um lado (o mesmo destino "e:" do menu)
         if (state.script || state.frames.length) return present(session, interaction);

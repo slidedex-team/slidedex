@@ -40,6 +40,8 @@ O Surto vale andando pelo mato (a pé, de bicicleta ou na viagem) e no Sweet Sce
 - **Mapa do site:** uma faixa no canto mostra o evento de agora (ou o próximo) e até quando vale. No Surto, o lugar fica marcado em amarelo no mapa de Kanto com o nome do evento, o botão **Ver** leva até ele e o painel do lugar avisa que metade do mato é a espécie do Surto. A faixa e a marca trocam sozinhas quando o evento começa ou acaba.
 - **`.eventos`** (`agenda`, `surto`): o evento de agora e os próximos 5.
 
+Além dos eventos, cada servidor tem as [aparições](aparicoes.md): um Pokémon forte que todo mundo do servidor pode enfrentar, com o HP dividido.
+
 ## Evento na hora (dono do bot)
 
 - `.eventos comecar surto|brilho|exp [horas]` começa um evento agora (2 horas se não disser; de 0,25 a 72). O Surto sorteia o lugar. Ele vale no lugar do da agenda enquanto durar e é avisado na hora.

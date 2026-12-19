@@ -1,5 +1,6 @@
 import type { SiteContext } from "../context.js";
-import { feedEntry, type FeedRecord } from "../feed.js";
+import { feedEntry, feedVisible, sightingView, type FeedRecord } from "../feed.js";
+import type { SiteSighting } from "../../modules/site/SiteSync.js";
 import { LiveServer } from "../live.js";
 import { parseCookies } from "../auth.js";
 import type { PlayerRecord } from "../players.js";
@@ -17,6 +18,7 @@ export function createLive(ctx: SiteContext, views: SiteViews, place: (label: st
   feed.onAdd = (records) => {
     for (const record of records) bus.publish({ type: "event", kind: "feed", data: record });
   };
+  feed.onSightings = (list) => bus.publish({ type: "event", kind: "aparicoes", data: list });
   const name = (viewer: string | undefined) => {
     const mine = ctx.guildsOf(viewer);
     return (userId: string) => {
@@ -34,7 +36,15 @@ export function createLive(ctx: SiteContext, views: SiteViews, place: (label: st
     },
     project(event, userId) {
       if (event.type === "result") return event.userId === userId ? [{ type: "result", resultado: event.result }] : [];
-      if (event.type === "event" && event.kind === "feed") return [{ type: "event", kind: "feed", data: feedEntry(catalog, event.data as FeedRecord, name(userId), place) }];
+      if (event.type === "event" && event.kind === "feed") {
+        const record = event.data as FeedRecord;
+        return feedVisible(record, ctx.guildsOf(userId)) ? [{ type: "event", kind: "feed", data: feedEntry(catalog, record, name(userId), place) }] : [];
+      }
+      // as aparições de agora: só as dos servidores de quem está vendo
+      if (event.type === "event" && event.kind === "aparicoes") {
+        const guilds = ctx.guildsOf(userId);
+        return [{ type: "event", kind: "aparicoes", data: (event.data as SiteSighting[]).filter((sighting) => guilds.has(sighting.guildId) && sighting.fim > Date.now()).map((sighting) => sightingView(catalog, sighting)) }];
+      }
       if (event.type === "event") return !event.userId || event.userId === userId ? [{ type: "event", kind: event.kind, data: event.data }] : [];
       const jogadores = views.playersFor(userId, event.records);
       const own = userId ? event.records.find((record) => record.userId === userId) : undefined;

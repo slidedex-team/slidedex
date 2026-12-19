@@ -13,6 +13,8 @@ import { GameData } from "../gamedata/GameData.js";
 import type { ActiveSpawn } from "../spawns/SpawnService.js";
 import { TrainerService } from "../trainers/TrainerService.js";
 import { battleAction, expireIfIdle, inBattle, startBattle } from "./BattleService.js";
+import { maxHpOf } from "../../domain/evolution/stats.js";
+import { putSighting, resetSightings, sightingIn } from "../sighting/service.js";
 
 const data = await GameData.load();
 
@@ -81,4 +83,26 @@ test("golpe de dois turnos (Fly) avança sozinho para o turno do ataque", async 
   const json = textOf(payload!);
   assert.match(json, /voou bem alto/);
   assert.match(json, /usou \*\*Fly\*\*/);
+});
+
+test("aparição do servidor: a batalha devolve o HP que sobrou e, capturado, ele some para todo mundo", async () => {
+  const { container, bag, pokemon, leadId } = await setup();
+  resetSightings();
+  const spawn = spawnOf(143, 20);
+  const maxHp = maxHpOf(data, spawn.pokemon);
+  putSighting({ id: "s1", guildId: "g", pokemon: { ...spawn.pokemon, hp: maxHp }, maxHp, map: "MAP_ROUTE12", place: "Route 12", start: Date.now(), end: Date.now() + 3_600_000, state: "active", damage: {} });
+  const attack = (await pokemon.findById(leadId))!.data.moves.findIndex((slot) => (data.move(slot.move)?.power ?? 0) > 1);
+  assert.ok("payload" in (await startBattle(container, "u1", { ...spawn, pokemon: sightingIn("g")!.pokemon }, "c", { sighting: "s1" })));
+  await battleAction(container, "u1", { kind: "move", index: attack });
+  for (let turn = 0; turn < 5 && (await inBattle(container, "u1")); turn++) await battleAction(container, "u1", { kind: "run" });
+  const left = sightingIn("g")!;
+  assert.ok(left.pokemon.hp! < maxHp && left.pokemon.hp! > 0, "o golpe tirou HP e ele ficou");
+  assert.ok((left.damage.u1 ?? 0) > 0);
+  assert.equal(left.battler, undefined, "a vez ficou livre");
+  await bag.add("u1", "master-ball", 1);
+  await startBattle(container, "u1", { ...spawn, pokemon: left.pokemon }, "c", { sighting: "s1" });
+  await battleAction(container, "u1", { kind: "item", item: "master-ball" });
+  assert.equal(sightingIn("g"), undefined, "capturado, acabou");
+  const caught = (await pokemon.party("u1")).find((owned) => owned.data.species === 143)!;
+  assert.equal(caught.data.hp, left.pokemon.hp, "vem com o HP que sobrou");
 });

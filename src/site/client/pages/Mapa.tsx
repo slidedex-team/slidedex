@@ -3,11 +3,11 @@ import { EmptyState } from "../components/EmptyState.js";
 import { Spinner } from "../components/Skeleton.js";
 import { Icon } from "../components/Icon.js";
 import { PokemonSprite } from "../components/Sprites.js";
-import { useGameEvents, whenOf } from "../events.js";
+import { useGameEvents, useSightings, whenOf, type SightingView } from "../events.js";
 import { capital, clockAt } from "../format.js";
 import { useTitle } from "../hooks/usePage.js";
 import { useQuery } from "../hooks/useQuery.js";
-import { setMapEvent, showPlaceOnMap, startMap } from "../map/index.js";
+import { setMapMarks, showPlaceOnMap, startMap } from "../map/index.js";
 
 const LAYERS: [string, string, string][] = [
   ["players", "users", "Jogadores"],
@@ -123,8 +123,8 @@ function EventBanner() {
   const agora = events?.agora ?? null;
   const place = agora?.lugar?.mapa ?? null;
   useEffect(() => {
-    setMapEvent(agora && place ? { nome: agora.nome, emoji: agora.emoji, mapa: place, efeito: agora.efeito, ...(agora.especie ? { especie: agora.especie.slug } : {}) } : null);
-    return () => setMapEvent(null);
+    setMapMarks("evento", agora && place ? [{ nome: agora.nome, emoji: agora.emoji, mapa: place, efeito: agora.efeito, tom: "evento", ...(agora.especie ? { especie: agora.especie.slug } : {}) }] : []);
+    return () => setMapMarks("evento", []);
   }, [agora?.nome, agora?.emoji, agora?.efeito, agora?.especie?.slug, place]);
   const main = agora ?? events?.proximos[0];
   if (!main) return null;
@@ -146,6 +146,52 @@ function EventBanner() {
           Ver
         </button>
       ) : null}
+    </div>
+  );
+}
+
+/** A faixa de uma aparição do servidor: o Pokémon, onde está, o HP que sobrou e o botão que leva até ele. */
+function SightingBanner({ sighting }: { sighting: SightingView }) {
+  const name = (sighting.shiny ? "✨ " : "") + sighting.nome;
+  return (
+    <div className="map-event sighting" role="status" title={"Vá até " + sighting.lugar + " no jogo e use o botão Enfrentar. Uma batalha por vez."}>
+      <span className="art" aria-hidden="true">
+        <PokemonSprite slug={sighting.slug} kind="icon" size={40} lazy={false} />
+      </span>
+      <span className="txt">
+        <b>
+          <span className="live" />
+          {"🌟 " + name + " Nv. " + sighting.nivel + " em " + sighting.lugar}
+        </b>
+        <span className="hpbar" aria-label={"HP " + sighting.hp + "%"}>
+          <span style={{ width: sighting.hp + "%" }} className={sighting.hp <= 20 ? "low" : sighting.hp <= 50 ? "mid" : ""} />
+        </span>
+        <small>{"HP " + sighting.hp + "% · até " + clockAt(sighting.fim) + (sighting.batalhando ? " · alguém está batalhando com ele" : "")}</small>
+      </span>
+      <button type="button" className="go" onClick={() => showPlaceOnMap(sighting.mapa)}>
+        Ver
+      </button>
+    </div>
+  );
+}
+
+/** As faixas do canto: as aparições dos seus servidores e o evento de agora (ou o próximo). */
+function Banners() {
+  const sightings = useSightings();
+  const key = sightings.map((sighting) => sighting.id + ":" + sighting.hp).join(",");
+  useEffect(() => {
+    setMapMarks(
+      "aparicao",
+      sightings.map((sighting) => ({ nome: (sighting.shiny ? "✨ " : "") + sighting.nome + " Nv. " + sighting.nivel, emoji: "🌟", mapa: sighting.mapa, efeito: "Aparição do servidor: HP " + sighting.hp + "%, até " + clockAt(sighting.fim) + ". Venha até aqui no jogo e use o botão Enfrentar.", tom: "aparicao", especie: sighting.slug, hp: sighting.hp })),
+    );
+    return () => setMapMarks("aparicao", []);
+  }, [key]);
+  return (
+    <div className="map-events">
+      {sightings.map((sighting) => (
+        <SightingBanner key={sighting.id} sighting={sighting} />
+      ))}
+      <EventBanner />
     </div>
   );
 }
@@ -172,7 +218,7 @@ export default function Mapa() {
   return (
     <div className="relative h-full">
       <Frame data={kept.current} />
-      <EventBanner />
+      <Banners />
     </div>
   );
 }

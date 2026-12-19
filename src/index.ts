@@ -1,4 +1,5 @@
 import { EventHerald } from "./modules/events/service.js";
+import { SightingHerald } from "./modules/sighting/service.js";
 import { Events, type MessageCreateOptions } from "discord.js";
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -40,7 +41,7 @@ import { SpriteRepository } from "./modules/sprites/SpriteRepository.js";
 import { TrainerService } from "./modules/trainers/TrainerService.js";
 import { daycareIds } from "./modules/campaign/state.js";
 import { warmBattleAnimations } from "./modules/battle-anim/pool.js";
-import { SiteSync, type SiteFeedEvent } from "./modules/site/SiteSync.js";
+import { SiteSync, type SiteFeedEvent, type SiteSighting } from "./modules/site/SiteSync.js";
 import { siteFeedEvent, siteProfile } from "./modules/site/profile.js";
 import { SiteRequests } from "./modules/site/SiteRequests.js";
 import { abilitiesOf, REPELS, setJourneyRouteSource } from "./modules/campaign/service.js";
@@ -103,6 +104,8 @@ async function main() {
     });
   // o "Acontecendo" do site recebe os mesmos acontecimentos (liga junto com o envio do progresso, mais abaixo)
   let siteEvent: ((event: SiteFeedEvent) => void) | undefined;
+  // as aparições de agora de cada servidor (o mapa do site marca o lugar e mostra o HP)
+  let siteSightings: ((list: SiteSighting[]) => void) | undefined;
   // o canal de avisos de cada servidor (o .adm canais avisos): o mesmo Acontecendo, em cartão agrupado
   let announce: AnnounceFeed | undefined;
   container.activity = (event) => {
@@ -164,6 +167,7 @@ async function main() {
       },
     });
     siteEvent = (event) => sync.event(event);
+    siteSightings = (list) => sync.sightings(list);
     // os pedidos feitos no site (partir, continuar, Repel, cancelar a viagem) chegam na hora (long-poll); o progresso
     // novo vai antes da resposta, para o site já mostrar a viagem quando a resposta chegar
     siteRequests = new SiteRequests({
@@ -193,10 +197,12 @@ async function main() {
   registerEvents(client);
   announce = new AnnounceFeed(client, container);
   const herald = new EventHerald(client, container, (event) => siteEvent?.(event));
+  const sightings = new SightingHerald(client, container, { event: (event) => siteEvent?.(event), sightings: (list) => siteSightings?.(list) });
   client.once(Events.ClientReady, () => {
     markReady(client);
     announce?.start();
     herald.start().catch((error: unknown) => logger.warn("Não consegui ligar os avisos de evento", error));
+    sightings.start().catch((error: unknown) => logger.warn("Não consegui ligar as aparições", error));
     siteRequests?.start();
     if (feed && config.logChannelId) {
       names = async (userId) => (await client.users.fetch(userId).catch(() => undefined))?.username ?? "treinador " + userId.slice(-4);

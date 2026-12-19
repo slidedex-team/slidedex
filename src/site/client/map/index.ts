@@ -10,15 +10,30 @@ import { darkBands, litPixels, seenInDark, type Darkness } from "./dark.js";
 import { mapChange } from "./follow.js";
 import { boot } from "../boot.js";
 
-/** O evento de agora no mapa (quem manda é a faixa do evento, no Mapa.tsx): o lugar do Surto fica marcado. */
-let mapEvent: { nome: string; emoji: string; mapa: string; efeito: string; especie?: string } | null = null;
+/**
+ * O que fica marcado nos lugares do mapa (quem manda são as faixas do canto, no Mapa.tsx): o lugar do Surto e o das
+ * aparições do servidor, cada um com o nome, a espécie e o que vale ali.
+ */
+export interface MapMark {
+  nome: string;
+  emoji: string;
+  mapa: string;
+  efeito: string;
+  especie?: string;
+  tom: "evento" | "aparicao";
+  hp?: number;
+}
+const marks = new Map<string, MapMark[]>();
 const eventWatchers = new Set<() => void>();
 let goToPlace: ((map: string) => boolean) | null = null;
 
-export function setMapEvent(event: typeof mapEvent): void {
-  mapEvent = event;
+export function setMapMarks(source: string, list: MapMark[]): void {
+  if (list.length) marks.set(source, list);
+  else marks.delete(source);
   for (const watcher of eventWatchers) watcher();
 }
+
+const allMarks = () => [...marks.values()].flat();
 
 /** Leva o mapa aberto até um lugar de Kanto (o do Surto); sem mapa aberto, devolve false. */
 export function showPlaceOnMap(map: string): boolean {
@@ -380,21 +395,24 @@ export function startMap(data: any): () => void {
     scheduleTags();
   }
 
-  /** O lugar do Surto de agora, marcado no mapa de Kanto com o nome do evento. */
+  /** O lugar do Surto e o das aparições, marcados no mapa de Kanto (ou em volta do lugar aberto, se for ele). */
   function paintEvent() {
     for (const node of stage.querySelectorAll(".ev-zone")) node.remove();
-    if (!view || view.id !== data.region || !mapEvent) return;
-    for (const area of view.areas) {
-      if (area.map !== mapEvent.mapa || area.soon) continue;
-      stage.append(el("div", { class: "ev-zone", style: box(area) }, el("span", { style: "font-size:calc(12px*var(--inv));padding:calc(3px*var(--inv)) calc(6px*var(--inv))" }, mapEvent.emoji + " " + mapEvent.nome)));
+    if (!view) return;
+    for (const mark of allMarks()) {
+      const tag = mark.emoji + " " + mark.nome + (mark.hp !== undefined ? " · HP " + mark.hp + "%" : "");
+      const style = "font-size:calc(12px*var(--inv));padding:calc(3px*var(--inv)) calc(6px*var(--inv))";
+      const zones = view.id === data.region ? view.areas.filter((area) => area.map === mark.mapa && !area.soon) : view.id === mark.mapa ? [{ x: 0, y: 0, w: view.width, h: view.height }] : [];
+      for (const area of zones) stage.append(el("div", { class: "ev-zone " + mark.tom, style: box(area) }, el("span", { style }, tag)));
     }
   }
   eventWatchers.add(paintEvent);
   offs.push(() => eventWatchers.delete(paintEvent));
   goToPlace = (map) => {
     const area = data.views[data.region].areas.find((entry) => entry.map === map);
-    if (!area) return false;
-    openView(data.region, { ...centerOf(area), area: true });
+    if (area) openView(data.region, { ...centerOf(area), area: true });
+    else if (data.views[map]) openView(map);
+    else return false;
     return true;
   };
   offs.push(() => {
@@ -978,8 +996,8 @@ export function startMap(data: any): () => void {
       panel.replaceChildren(...parts);
       return;
     }
-    if (mapEvent && mapEvent.mapa === area.map)
-      parts.push(el("p", { class: "ev-note" }, mapEvent.especie ? el("img", { src: "/img/pokemon/" + mapEvent.especie + "/icon.png", alt: "", width: 32, height: 32 }) : null, el("span", {}, el("b", {}, mapEvent.emoji + " " + mapEvent.nome + " agora"), mapEvent.efeito)));
+    for (const mark of allMarks())
+      if (mark.mapa === area.map) parts.push(el("p", { class: "ev-note " + mark.tom }, mark.especie ? el("img", { src: "/img/pokemon/" + mark.especie + "/icon.png", alt: "", width: 32, height: 32 }) : null, el("span", {}, el("b", {}, mark.emoji + " " + mark.nome + " agora"), mark.efeito)));
     for (const table of area.encounters) {
       parts.push(el("h3", {}, icon(METHOD_ICONS[table.method] || "sprout"), METHOD_LABELS[table.method] || table.method));
       parts.push(

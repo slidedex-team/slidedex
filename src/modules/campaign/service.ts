@@ -77,6 +77,8 @@ import { mysteryGiftEnabled } from "../mysteryGift/script.js";
 import { flyMapImage } from "../region-map-render/campaignMap.js";
 import { isLinkRoom, linkedWith, linkModeOf, MODE_LABELS } from "./cableClub.js";
 import { avatarOf, faceToward, freeSpot, isPresent, MEET_KEY, MEET_NEED_TWO_MONS, meetDestination, meetGreeting, meetProblem, meetWindow, NO_MEET_MAPS, PLAYER_OBJECT, playerSpot, travelerSpot, type PlayerSpot } from "./meet.js";
+import { sightingIn, sightingLine, sightingName } from "../sighting/service.js";
+import { hpPercent, sightingBusy, type Sighting } from "../sighting/rules.js";
 
 export { highlightNames };
 
@@ -1106,7 +1108,8 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const idleRoutes = pause ? undefined : await visibleRoutes(session);
   const image = buying ? await shopImage(session, pause.items, trainer.money, options.mart?.item) : selling ? await sellImage(session, trainer.money, options.mart) : pause?.kind === "party" ? await partyPickImage(session, options.party ?? 0, pause.purpose === "half") : pause?.kind === "tutor" ? (pause.pokemonId === undefined ? await tutorPartyImage(session, pause.move, options.party ?? 0) : await forgetMoveImage(session, pause.pokemonId, options.move ?? 0)) : pause?.kind === "forget-move" ? await forgetMoveImage(session, pause.pokemonId, options.move ?? 0) : pause?.kind === "pc" ? await pcScreenImage(session, options.pc ?? {}) : pause?.kind === "slots" ? await slotImage(session, pause) : await sceneImage(session, snapshot(session.host, ""), idleRoutes && routeLabels(idleRoutes), false, pause?.kind === "choice" ? choiceWindow(pause, options.choice) : undefined);
   const event = currentEvent();
-  card.addTextDisplayComponents(text(header, event ? "-# " + eventTitle(container, event) + " até <t:" + Math.floor(event.end / 1000) + ":t>: " + describeEvent(container, event) : null));
+  const sighting = sightingIn(session.guild?.id);
+  card.addTextDisplayComponents(text(header, event ? "-# " + eventTitle(container, event) + " até <t:" + Math.floor(event.end / 1000) + ":t>: " + describeEvent(container, event) : null, sighting && sighting.map !== state.map ? "-# " + sightingLine(container, sighting) + "." : null));
   if (image) {
     card.addMediaGalleryComponents(gallery({ url: image.url, description: buying ? "Poké Mart" : pause?.kind === "party" || (pause?.kind === "tutor" && pause.pokemonId === undefined) ? "Equipe" : pause?.kind === "tutor" ? "Golpes" : pause?.kind === "forget-move" ? "Golpes" : pause?.kind === "pc" ? "PC" : pause?.kind === "slots" ? "Slot machine" : mapLabel(state.map) }));
     files.push(image.file);
@@ -1212,6 +1215,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
     card.addTextDisplayComponents(text("**" + passage.label + "?**"));
     card.addActionRowComponents(row(button(userId, "Sim", ["pass"], ButtonStyle.Primary, resolveEmoji(container, through?.destination.emoji ?? "🚪", "🚪")), button(userId, "Não", ["nopass"])));
   }
+  if (sighting && sighting.map === state.map && !state.journey) sightingControls(session, card, sighting);
   if (state.journey && state.journey.until === undefined) await journeyPanel(session, card);
   mapControls(session, card, routes);
   // as viagens começam só pelo site: o botão abre o mapa (Viajar até aqui)
@@ -1220,6 +1224,20 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const notes = await fieldNotes(session);
   if (notes.length) card.addSeparatorComponents(separator()).addTextDisplayComponents(text(...notes.map((note) => "-# " + note)));
   return v2(card, files);
+}
+
+/** O Pokémon do servidor está neste lugar: o HP de agora e o botão de enfrentar (uma batalha por vez). */
+function sightingControls(session: Session, card: ContainerBuilder, sighting: Sighting): void {
+  const { container, userId, state } = session;
+  const busy = sightingBusy(sighting, userId, Date.now());
+  const name = container.gameData.species(sighting.pokemon.species)?.displayName ?? "Pokémon";
+  card.addTextDisplayComponents(
+    text(
+      "🌟 **" + (sighting.pokemon.shiny ? "✨ " : "") + sightingName(container, sighting) + " Nv. " + sighting.pokemon.level + " do servidor está aqui!** HP " + hpPercent(sighting) + "%" + (sighting.pokemon.status ? ", com status" : "") + ", até <t:" + Math.floor(sighting.end / 1000) + ":t>.",
+      busy ? "-# ⚔️ Outro treinador está batalhando com ele agora." : "-# Uma batalha por vez. Se você fugir ou perder, ele fica com o HP que sobrar para o próximo.",
+    ),
+  );
+  card.addActionRowComponents(row(button(userId, ("Enfrentar " + name).slice(0, 80), ["sight"], ButtonStyle.Danger, "🌟").setDisabled(Boolean(busy) || Boolean(state.script))));
 }
 
 /**

@@ -8,6 +8,7 @@ import { guideTips, storyStep } from "../../modules/guide/rules.js";
 import { currentMissions } from "../../modules/missions/service.js";
 import { seasonKey } from "../../modules/season/rules.js";
 import { COLORS, errorNotice, separator, text, v2, type V2Payload } from "../../modules/ui/v2.js";
+import { sightingIn, sightingLine } from "../../modules/sighting/service.js";
 import { guildNames } from "./ranking.js";
 
 const ts = (ms: number, style: string) => "<t:" + Math.floor(ms / 1000) + ":" + style + ">";
@@ -60,6 +61,7 @@ export async function guideCard(container: Container, guild: Guild | null, userI
     prefix,
   ).slice(0, 3);
 
+  const sighting = sightingIn(guild?.id, now);
   const card = new ContainerBuilder()
     .setAccentColor(COLORS.brand)
     .addTextDisplayComponents(text(...(intro ? ["-# " + intro] : []), "## 🧭 O que fazer agora", "### " + step.title, step.text, "-# Jogue com `" + prefix + "jogar`. O botão ❓ **Ajuda** das telas do jogo também tem dicas de onde você está."))
@@ -68,6 +70,7 @@ export async function guideCard(container: Container, guild: Guild | null, userI
       text(
         "### Hoje",
         eventLine,
+        ...(sighting ? [sightingLine(container, sighting) + ". Vá até lá no `" + prefix + "jogar` para enfrentar."] : []),
         missionLine + " Veja em `" + prefix + "missoes`.",
         seasonLine + " Veja em `" + prefix + "temporada`.",
       ),

@@ -647,6 +647,7 @@ function createState(data: BattleDataSource, input: WildBattleInput): BattleStat
     ...(input.ghost ? { ghost: input.ghost } : {}),
     ...(input.safari ? { safari: safariState(data, wild, input) } : {}),
     ...(input.roamer ? { roamer: true as const } : {}),
+    ...(input.sighting ? { sighting: input.sighting } : {}),
     party,
     active,
     wild,

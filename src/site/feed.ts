@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import type { SiteFeedEvent } from "../modules/site/SiteSync.js";
+import type { SiteFeedEvent, SiteSighting } from "../modules/site/SiteSync.js";
 import type { Catalog } from "./catalog.js";
 import { html, type Html } from "./html.js";
 import { EVENT_INFO, EVENT_KINDS, type EventKind } from "../modules/events/rules.js";
@@ -23,14 +23,45 @@ export interface FeedEntry {
   texto: string;
   detalhe: string;
   imagem: { pokemon: string } | { insignia: number } | { icone: string };
-  /** O começo de um evento: o site avisa na hora e o mapa marca o lugar do Surto. */
-  evento?: { nome: string; emoji: string; fim: number; mapa?: string };
+  /** O começo de um evento ou de uma aparição: o site avisa na hora (aviso: o texto pronto) e o mapa marca o lugar. */
+  evento?: { nome: string; emoji: string; fim: number; mapa?: string; aviso?: string };
 }
 
 const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const userId = (value: unknown) => (typeof value === "string" && /^\d{5,25}$/.test(value) ? value : undefined);
 const dex = (value: unknown) => (typeof value === "number" && Number.isInteger(value) && value > 0 && value <= 500 ? value : undefined);
 const short = (value: unknown, max = 60) => (typeof value === "string" ? value.slice(0, max) : undefined);
+const guildId = (value: unknown) => (typeof value === "string" && /^\d{5,25}$/.test(value) ? value : undefined);
+const mapId = (value: unknown) => (typeof value === "string" && /^MAP_[A-Z0-9_]{1,60}$/.test(value) ? value : undefined);
+const SIGHTING_STATES = ["apareceu", "capturou", "derrotou", "foi-embora"] as const;
+
+/** Só quem é do servidor da aparição vê o aviso dela; o resto do "Acontecendo" é de todo mundo. */
+export function feedVisible(record: SiteFeedEvent, guilds: Set<string>): boolean {
+  return record.tipo !== "aparicao" || guilds.has(record.guildId);
+}
+
+/** A aparição como o navegador recebe: com o nome e o slug da espécie (a imagem e o link da Pokédex). */
+export function sightingView(catalog: Catalog, sighting: SiteSighting): SiteSighting & { slug: string; nome: string } {
+  const species = catalog.data.species(sighting.especie);
+  return { ...sighting, slug: species?.name ?? "", nome: species?.displayName ?? "#" + sighting.especie };
+}
+
+/** Confere a lista de aparições de agora que chegou do bot. */
+export function parseSightings(body: unknown): SiteSighting[] {
+  const list = (body as { aparicoes?: unknown })?.aparicoes;
+  if (!Array.isArray(list)) throw new Error("Esperava { aparicoes: [...] }");
+  return list.slice(0, 50).flatMap((entry): SiteSighting[] => {
+    const e = entry as Record<string, unknown>;
+    const guild = guildId(e.guildId);
+    const especie = dex(e.especie);
+    const mapa = mapId(e.mapa);
+    const lugar = short(e.lugar);
+    const id = short(e.id, 30);
+    const fim = typeof e.fim === "number" && Number.isFinite(e.fim) ? e.fim : undefined;
+    if (!guild || !especie || !mapa || !lugar || !id || !fim) return [];
+    return [{ id, guildId: guild, especie, nivel: Math.max(1, Math.min(100, Number(e.nivel) || 1)), ...(e.shiny ? { shiny: true } : {}), lugar, mapa, hp: Math.max(0, Math.min(100, Math.round(Number(e.hp) || 0))), fim, ...(e.batalhando ? { batalhando: true } : {}) }];
+  });
+}
 
 /** Confere o que chegou do bot (só os tipos conhecidos, com os campos certos). */
 export function parseFeedEvents(body: unknown): SiteFeedEvent[] {
@@ -98,6 +129,17 @@ export function parseFeedEvents(body: unknown): SiteFeedEvent[] {
         const lugar = short(e.lugar);
         return evento && fim && fim > at ? [{ at, tipo: "evento", evento, fim, ...(especie ? { especie } : {}), ...(lugar ? { lugar } : {}) }] : [];
       }
+      case "aparicao": {
+        const guild = guildId(e.guildId);
+        const estado = SIGHTING_STATES.includes(e.estado as (typeof SIGHTING_STATES)[number]) ? (e.estado as (typeof SIGHTING_STATES)[number]) : undefined;
+        const especie = dex(e.especie);
+        const lugar = short(e.lugar);
+        const mapa = mapId(e.mapa);
+        const fim = typeof e.fim === "number" && Number.isFinite(e.fim) ? e.fim : undefined;
+        const who = userId(e.userId);
+        if (!guild || !estado || !especie || !lugar || !mapa || !fim) return [];
+        return [{ at, tipo: "aparicao", guildId: guild, estado, especie, nivel: Math.max(1, Math.min(100, Number(e.nivel) || 1)), lugar, mapa, fim, ...(who ? { userId: who } : {}), ...(e.shiny ? { shiny: true } : {}) }];
+      }
       default:
         return [];
     }
@@ -110,9 +152,17 @@ export class FeedStore {
   private timer: NodeJS.Timeout | undefined;
   /** Quem entrou agora (o site avisa na hora quem está com a página aberta). */
   onAdd: ((records: FeedRecord[]) => void) | undefined;
+  /** As aparições de agora (a lista inteira que o bot mandou por último). */
+  private sightingList: SiteSighting[] = [];
+  onSightings: ((list: SiteSighting[]) => void) | undefined;
 
   constructor(private readonly file: string | undefined) {
     if (!file) return;
+    try {
+      this.sightingList = parseSightings({ aparicoes: JSON.parse(readFileSync(this.sightingsFile()!, "utf8")) as unknown });
+    } catch {
+      // sem aparições guardadas
+    }
     try {
       const saved = JSON.parse(readFileSync(file, "utf8")) as unknown;
       if (Array.isArray(saved)) this.list = parseFeedEvents({ eventos: saved }).map((event, index) => ({ ...event, id: String((saved[index] as { id?: unknown }).id ?? id()) }));
@@ -124,6 +174,26 @@ export class FeedStore {
   /** Do mais novo para o mais velho. */
   all(): FeedRecord[] {
     return [...this.list].sort((a, b) => b.at - a.at);
+  }
+
+  /** As aparições que ainda não acabaram. */
+  sightings(now = Date.now()): SiteSighting[] {
+    return this.sightingList.filter((sighting) => sighting.fim > now);
+  }
+
+  putSightings(list: SiteSighting[]): number {
+    this.sightingList = list;
+    const file = this.sightingsFile();
+    if (file) {
+      mkdirSync(path.dirname(file), { recursive: true });
+      writeFileSync(file, JSON.stringify(list));
+    }
+    this.onSightings?.(list);
+    return list.length;
+  }
+
+  private sightingsFile(): string | undefined {
+    return this.file?.replace(/(\.json)?$/, "-aparicoes.json");
   }
 
   add(events: SiteFeedEvent[]): number {
@@ -224,6 +294,32 @@ export function feedEntry(catalog: Catalog, record: FeedRecord, name: (userId: s
         detalhe: "Evento até " + until,
         imagem: record.evento === "surto" && record.especie ? { pokemon: slug(record.especie) } : { icone: "sparkles" },
         evento: { nome, emoji: info.emoji, fim: record.fim, ...(mapa ? { mapa } : {}) },
+      };
+    }
+    case "aparicao": {
+      const until = new Date(record.fim).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" });
+      const label = (record.shiny ? "✨ " : "") + monName(record.especie);
+      const imagem = { pokemon: slug(record.especie) };
+      const marca = { nome: label + " Nv. " + record.nivel + " em " + record.lugar, emoji: "🌟", fim: record.fim, mapa: record.mapa };
+      if (record.estado === "apareceu")
+        return {
+          ...base,
+          grupo: "outro",
+          texto: html`Um ${record.shiny ? "✨ " : ""}${monLink(record.especie)} Nv. ${record.nivel} apareceu em ${placeLink(record.lugar)} para o servidor`.value,
+          detalhe: "Aparição até " + until,
+          imagem,
+          evento: { ...marca, aviso: "🌟 Um " + label + " Nv. " + record.nivel + " apareceu em " + record.lugar + "! Vá até lá no jogo para enfrentar." },
+        };
+      if (record.estado === "foi-embora") return { ...base, grupo: "outro", texto: html`O ${monLink(record.especie)} da aparição foi embora de ${placeLink(record.lugar)}`.value, detalhe: "Aparição", imagem };
+      const verb = record.estado === "capturou" ? "capturou" : "derrotou";
+      const winner = record.userId ? name(record.userId) : undefined;
+      return {
+        ...base,
+        grupo: record.estado === "capturou" ? "captura" : "batalha",
+        texto: html`${record.userId ? who(record.userId, true) : html`Um treinador`} ${verb} o ${monLink(record.especie)} da aparição em ${placeLink(record.lugar)}`.value,
+        detalhe: "Aparição",
+        imagem,
+        evento: { nome: marca.nome, emoji: marca.emoji, fim: record.fim, aviso: (record.estado === "capturou" ? "🎉 " : "⚔️ ") + (winner ?? "Um treinador") + " " + verb + " o " + label + " da aparição!" },
       };
     }
   }

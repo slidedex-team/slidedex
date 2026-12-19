@@ -1,0 +1,129 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { Container } from "../../core/container.js";
+import { openDatabase } from "../../db/client.js";
+import { SeasonRepository } from "../../db/repositories/SeasonRepository.js";
+import { maxHpOf } from "../../domain/evolution/stats.js";
+import { createPokemon } from "../../domain/pokemon/create.js";
+import { GameData } from "../gamedata/GameData.js";
+import { seasonKey } from "../season/rules.js";
+import {
+  applySightingBattle,
+  helperRewards,
+  hpPercent,
+  inSightingHours,
+  nextSightingAt,
+  SIGHTING_POOL,
+  sightingBusy,
+  sightingLevel,
+  sightingMapAllowed,
+  sightingPlace,
+  sightingSpecies,
+  type Sighting,
+} from "./rules.js";
+import { claimSighting, putSighting, releaseSighting, resetSightings, settleSightingBattle, sightingIn } from "./service.js";
+
+const data = await GameData.load();
+const NOW = Date.UTC(2026, 11, 19, 18);
+
+function sighting(extra: Partial<Sighting> = {}): Sighting {
+  const pokemon = createPokemon(data, { species: 143, level: 30, versionGroup: "firered-leafgreen", otId: 0, shiny: false });
+  const maxHp = maxHpOf(data, pokemon);
+  return { id: "s1", guildId: "g1", pokemon: { ...pokemon, hp: maxHp }, maxHp, map: "MAP_ROUTE12", place: "Route 12", start: NOW, end: NOW + 3 * 3_600_000, state: "active", damage: {}, ...extra };
+}
+
+test("aparição: a espécie cabe no nível (o estágio da família vem dele) e todas existem nos dados", () => {
+  for (const entry of SIGHTING_POOL) for (const [name] of entry.stages) assert.ok(data.species(name), name + " existe");
+  assert.equal(sightingSpecies(8, 0.99), "eevee", "no nível 8 só cabe o Eevee");
+  assert.equal(sightingSpecies(12, 0), "dratini");
+  assert.ok(["dratini", "larvitar", "bagon", "beldum", "eevee"].includes(sightingSpecies(12, 0.99)), "no nível 12, as famílias de nível baixo");
+  assert.equal(sightingSpecies(60, 0), "dragonite");
+  assert.equal(sightingSpecies(40, 0.1), "pupitar");
+  assert.equal(sightingSpecies(70, 0.99), "aerodactyl");
+});
+
+test("aparição: o nível é a mediana do mais forte de cada um, mais 2, entre 8 e 70", () => {
+  assert.equal(sightingLevel([]), 8);
+  assert.equal(sightingLevel([10, 30, 50]), 32);
+  assert.equal(sightingLevel([5]), 8);
+  assert.equal(sightingLevel([100, 99]), 70);
+});
+
+test("aparição: o lugar sai dos lugares visitados, com mais chance onde mais gente passou", () => {
+  const visits = new Map([["MAP_ROUTE1", 1], ["MAP_ROUTE2", 3]]);
+  assert.equal(sightingPlace(visits, 0), "MAP_ROUTE1");
+  assert.equal(sightingPlace(visits, 0.3), "MAP_ROUTE2");
+  assert.equal(sightingPlace(new Map(), 0.5), undefined);
+  assert.ok(!sightingMapAllowed("MAP_SAFARI_ZONE_CENTER") && !sightingMapAllowed("MAP_POKEMON_TOWER_3F") && sightingMapAllowed("MAP_ROUTE12"));
+});
+
+test("aparição: a próxima começa sempre das 10h às 22h de Brasília", () => {
+  for (let hour = 0; hour < 24; hour++) {
+    for (const roll of [0, 0.5, 0.99]) {
+      const at = nextSightingAt(Date.UTC(2026, 11, 19, hour), roll, roll);
+      assert.ok(inSightingHours(at), "das " + hour + "h UTC, roll " + roll);
+      assert.ok(at > Date.UTC(2026, 11, 19, hour));
+    }
+  }
+  assert.ok(inSightingHours(Date.UTC(2026, 11, 19, 13)), "10h de Brasília");
+  assert.ok(!inSightingHours(Date.UTC(2026, 11, 20, 1)), "22h de Brasília");
+});
+
+test("aparição: fugir ou perder deixa o HP e o status; capturar ou derrotar acaba e divide o prêmio", () => {
+  const start = sighting();
+  const fled = applySightingBattle(start, "a", 4, { hp: Math.floor(start.maxHp / 2), status: "paralysis" }, NOW);
+  assert.equal(fled.state, "active");
+  assert.equal(fled.pokemon.status, "paralysis");
+  assert.equal(hpPercent(fled), Math.round((Math.floor(start.maxHp / 2) / start.maxHp) * 100));
+  assert.equal(fled.damage.a, start.maxHp - Math.floor(start.maxHp / 2));
+  const lost = applySightingBattle(fled, "b", 2, { hp: 10, status: "paralysis" }, NOW);
+  assert.equal(lost.pokemon.hp, 10);
+  assert.equal(lost.damage.b, Math.floor(start.maxHp / 2) - 10);
+  assert.equal(applySightingBattle(lost, "c", 4, { hp: 50, status: null }, NOW).pokemon.hp, 10, "o HP nunca volta a subir");
+  const caught = applySightingBattle(lost, "c", 7, { hp: 10, status: "paralysis" }, NOW);
+  assert.deepEqual([caught.state, caught.winner, caught.damage.c], ["caught", "c", undefined]);
+  const defeated = applySightingBattle(lost, "c", 1, { hp: 0, status: null }, NOW);
+  assert.deepEqual([defeated.state, defeated.winner, defeated.damage.c], ["defeated", "c", 10]);
+  const rewards = helperRewards(defeated);
+  assert.deepEqual(rewards.map((reward) => reward.userId), ["a", "b", "c"], "quem tirou mais vem primeiro");
+  assert.ok(rewards.every((reward) => reward.money >= 300));
+  assert.equal(Math.round(rewards.reduce((sum, reward) => sum + reward.share, 0) * 100), 100);
+});
+
+test("aparição: uma batalha por vez, e a vez volta quando o tempo dela passa", () => {
+  resetSightings();
+  putSighting(sighting());
+  assert.ok(sightingIn("g1", NOW));
+  assert.equal(sightingIn("g2", NOW), undefined);
+  assert.equal(sightingIn("g1", NOW + 4 * 3_600_000), undefined, "depois de 3 horas ele vai embora");
+  assert.ok("error" in claimSighting("g1", "a", "MAP_ROUTE1", NOW), "só no lugar dele");
+  const first = claimSighting("g1", "a", "MAP_ROUTE12", NOW);
+  assert.ok("sighting" in first);
+  const second = claimSighting("g1", "b", "MAP_ROUTE12", NOW + 60_000);
+  assert.ok("error" in second && /batalhando/.test(second.error));
+  assert.ok("sighting" in claimSighting("g1", "a", "MAP_ROUTE12", NOW + 60_000), "quem já está com a vez continua");
+  assert.ok("sighting" in claimSighting("g1", "b", "MAP_ROUTE12", NOW + 11 * 60_000), "passou o tempo da batalha");
+  releaseSighting("s1", "b");
+  assert.equal(sightingBusy(sightingIn("g1", NOW)!, "c", NOW), undefined);
+});
+
+test("aparição: o fim da batalha guarda o HP e, capturado, paga quem ajudou e dá pontos na temporada", async () => {
+  resetSightings();
+  const db = await openDatabase("file::memory:");
+  const seasons = new SeasonRepository(db);
+  const earned: [string, number][] = [];
+  const container = { gameData: data, seasons, emojis: { pokemon: () => "" }, trainers: { earn: async (userId: string, amount: number) => void earned.push([userId, amount]) } } as unknown as Container;
+  const start = sighting();
+  putSighting(start);
+  const half = Math.floor(start.maxHp / 2);
+  const after = await settleSightingBattle(container, "s1", "a", 4, { hp: half, status: null }, NOW);
+  assert.match(after.join("\n"), /ficou com \d+% do HP/);
+  assert.equal(sightingIn("g1", NOW)!.pokemon.hp, half);
+  const done = await settleSightingBattle(container, "s1", "b", 7, { hp: half, status: null }, NOW);
+  assert.match(done[0]!, /Você capturou o \*\*Snorlax\*\* do servidor! \+15 pontos na temporada/);
+  assert.equal(sightingIn("g1", NOW), undefined, "capturado, ele some");
+  assert.deepEqual(earned.map(([userId]) => userId), ["a"], "só quem tirou HP ganha a parte");
+  const points = Object.fromEntries((await seasons.season(seasonKey(NOW))).map((row) => [row.userId, row.points]));
+  assert.deepEqual(points, { a: 3, b: 15 });
+  assert.deepEqual(await settleSightingBattle(container, "s1", "c", 7, undefined, NOW), [], "depois do fim não vale de novo");
+});

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "./components/Toasts.js";
 import { clockAt } from "./format.js";
 import { useLiveEvent } from "./hooks/useLive.js";
@@ -21,6 +21,22 @@ export interface GameEventView {
 export interface GameEvents {
   agora: GameEventView | null;
   proximos: GameEventView[];
+}
+
+/** Uma aparição do servidor de agora: o Pokémon que todo mundo do servidor pode enfrentar, com o HP que sobrou. */
+export interface SightingView {
+  id: string;
+  guildId: string;
+  especie: number;
+  nivel: number;
+  shiny?: boolean;
+  lugar: string;
+  mapa: string;
+  hp: number;
+  fim: number;
+  batalhando?: boolean;
+  slug: string;
+  nome: string;
 }
 
 const WEEKDAYS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
@@ -46,13 +62,33 @@ export function useGameEvents(): GameEvents | undefined {
   return data;
 }
 
-/** O aviso na hora, em qualquer tela: começou um evento (o do Surto leva ao lugar no mapa). */
+/** As aparições de agora dos seus servidores, que mudam ao vivo (o HP baixa a cada batalha). */
+export function useSightings(): SightingView[] {
+  const { data, reload } = useQuery<{ aparicoes: SightingView[] }>("/api/aparicoes");
+  const [live, setLive] = useState<SightingView[] | undefined>(undefined);
+  useLiveEvent("event", (event) => {
+    if (event.kind === "aparicoes" && Array.isArray(event.data)) setLive(event.data as SightingView[]);
+  });
+  const list = (live ?? data?.aparicoes ?? []).filter((sighting) => sighting.fim > Date.now());
+  const edge = list.length ? Math.min(...list.map((sighting) => sighting.fim)) : undefined;
+  useEffect(() => {
+    if (!edge) return;
+    const timer = window.setTimeout(() => {
+      setLive(undefined);
+      void reload();
+    }, Math.min(Math.max(1000, edge - Date.now() + 1500), 2_000_000_000));
+    return () => window.clearTimeout(timer);
+  }, [edge, reload]);
+  return list;
+}
+
+/** O aviso na hora, em qualquer tela: começou um evento ou uma aparição (o lugar dele fica a um clique no mapa). */
 export function useEventAlerts(): void {
   useLiveEvent("feed", (entry) => {
     const event = entry.evento;
     if (!event || event.fim <= Date.now()) return;
     const map = event.mapa;
-    toast(event.emoji + " Começou: " + event.nome + ", até " + clockAt(event.fim) + ".", {
+    toast(event.aviso ?? event.emoji + " Começou: " + event.nome + ", até " + clockAt(event.fim) + ".", {
       icon: "sparkles",
       ms: 10_000,
       ...(map ? { action: { label: "Ver no mapa", run: () => location.pathname === "/mapa" && showPlaceOnMap(map) ? undefined : navigate("/mapa?local=" + encodeURIComponent(map)) } } : {}),

@@ -19,6 +19,8 @@ import { hpOf } from "../trainers/presentParty.js";
 import { TrainerService } from "../trainers/TrainerService.js";
 import { menuRoutes, reachable, walk, arrive } from "./engine.js";
 import { daycareIds } from "./state.js";
+import { putSighting, resetSightings } from "../sighting/service.js";
+import { maxHpOf } from "../../domain/evolution/stats.js";
 import { buildScreen, journeyStatus, highlightNames, openSession, renderDialogue, routeLabels, saveSession, shortLabel, type Session } from "./service.js";
 
 const data = await GameData.load();
@@ -1065,3 +1067,22 @@ test("site: o visual vai para o save, conferido; o código velho não muda o jog
   assert.equal((await container.campaigns.get("u2"))!.state.look, undefined);
 });
 
+test("tela do jogo: a aparição do servidor aparece no topo e, no lugar dela, com o botão Enfrentar", async () => {
+  const { session } = await setup();
+  resetSightings();
+  const mon = createPokemon(data, { species: 143, level: 30, versionGroup: "firered-leafgreen", otId: 0, shiny: false });
+  const maxHp = maxHpOf(data, mon);
+  const here = session.state.map;
+  putSighting({ id: "s1", guildId: "g1", pokemon: { ...mon, hp: Math.floor(maxHp / 2) }, maxHp, map: "MAP_ROUTE12", place: "Route 12", start: Date.now(), end: Date.now() + 3_600_000, state: "active", damage: {} });
+  assert.doesNotMatch(json(await buildScreen(session)), /Snorlax/, "fora de um servidor não aparece");
+  session.guild = { id: "g1" } as Session["guild"];
+  const elsewhere = json(await buildScreen(session));
+  assert.match(elsewhere, /Snorlax\*\* Nv\. 30 apareceu em \*\*Route 12\*\* \(HP 50%\)/);
+  assert.doesNotMatch(elsewhere, /Enfrentar/);
+  putSighting({ id: "s1", guildId: "g1", pokemon: { ...mon, hp: Math.floor(maxHp / 2) }, maxHp, map: here, place: "Aqui", start: Date.now(), end: Date.now() + 3_600_000, state: "active", damage: {}, battler: { userId: "u2", until: Date.now() + 60_000 } });
+  const busy = json(await buildScreen(session));
+  assert.match(busy, /do servidor está aqui!\*\* HP 50%/);
+  assert.match(busy, /Outro treinador está batalhando com ele agora/);
+  assert.match(busy, /"label":"Enfrentar Snorlax"[^}]*"disabled":true|"disabled":true[^}]*"label":"Enfrentar Snorlax"/);
+  resetSightings();
+});
