@@ -4,6 +4,7 @@
 
 - Corrigido: a aba escolhida (Ranking, Pokémon...) perdia o texto ao passar o mouse; o menu do ponto no mapa voltou para a fonte do jogo; o cabeçalho do mapa agora é igual ao das outras páginas.
 - Corrigido: a gaveta da Pokédex escurecia só o meio da tela (agora cobre tudo); o cabeçalho não anda mais para o lado ao trocar de página (a barra de rolagem fica sempre no lugar); os bonecos da lista de NPCs ficam centralizados e no mesmo tamanho de pixel.
+- Os interruptores ("Só os que o servidor já tem", "Só os que dá para pegar no jogo") ganharam o formato certo, com a bolinha centralizada.
 
 ### 🌐 Site refeito em React
 - O site foi reescrito em **React** com **Tailwind CSS**, mantendo o Tema Pokédex. Trocar de tela agora é na hora, sem recarregar a página, e tudo foi ajustado para celular, tablet e computador.
