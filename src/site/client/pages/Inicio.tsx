@@ -5,6 +5,7 @@ import { MiniMap } from "../components/MiniMap.js";
 import { Loading, Skeleton, Spinner } from "../components/Skeleton.js";
 import { Avatar, PokemonSprite, TrainerPhoto } from "../components/Sprites.js";
 import { Page } from "../components/Window.js";
+import { whenOf, type GameEvents, type GameEventView } from "../events.js";
 import { capital, clockAt } from "../format.js";
 import { usePlayers, usePlayersReady } from "../hooks/useLive.js";
 import { useMe } from "../hooks/useMe.js";
@@ -15,29 +16,10 @@ import { Link } from "../router.js";
 import type { MapMeta, Me, Player } from "../types.js";
 import type { Profile } from "./Perfil.js";
 
-interface GameEventView {
-  tipo: "surto" | "brilho" | "experiencia";
-  nome: string;
-  emoji: string;
-  efeito: string;
-  inicio: number;
-  fim: number;
-  especie?: { slug: string; nome: string };
-  lugar?: { nome: string; mapa: string | null };
-}
-
 interface Home {
   mapa: MapMeta;
   semana: { slug: string; nome: string } | null;
-  eventos?: { agora: GameEventView | null; proximos: GameEventView[] };
-}
-
-const WEEKDAYS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
-/** "hoje às 19:00", "amanhã às 12:00" ou "sábado às 12:00". */
-function whenOf(time: number, now = Date.now()): string {
-  const day = (value: number) => new Date(value).toDateString();
-  const label = day(time) === day(now) ? "hoje" : day(time) === day(now + 86_400_000) ? "amanhã" : WEEKDAYS[new Date(time).getDay()]!;
-  return label + " às " + clockAt(time);
+  eventos?: GameEvents;
 }
 
 /** O evento de agora (ou o próximo) e os seguintes da agenda; a agenda inteira está no .eventos do Discord. */

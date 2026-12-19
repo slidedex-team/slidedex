@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { Footer, BottomTabs, Header } from "./components/Header.js";
 import { SearchDialog } from "./components/Search.js";
 import { Toasts } from "./components/Toasts.js";
+import { useEventAlerts } from "./events.js";
 import Comandos from "./pages/Comandos.js";
 import Entrar from "./pages/Entrar.js";
 import Golpe from "./pages/Golpe.js";
@@ -92,8 +93,15 @@ function App() {
       <BottomTabs />
       <SearchDialog />
       <Toasts />
+      <EventAlerts />
     </>
   );
+}
+
+/** Os avisos de evento de qualquer tela (fora da tela de entrar, que não tem o ao vivo). */
+function EventAlerts() {
+  useEventAlerts();
+  return null;
 }
 
 startRouter();

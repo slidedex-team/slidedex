@@ -23,6 +23,8 @@ export interface FeedEntry {
   texto: string;
   detalhe: string;
   imagem: { pokemon: string } | { insignia: number } | { icone: string };
+  /** O começo de um evento: o site avisa na hora e o mapa marca o lugar do Surto. */
+  evento?: { nome: string; emoji: string; fim: number; mapa?: string };
 }
 
 const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -213,7 +215,16 @@ export function feedEntry(catalog: Catalog, record: FeedRecord, name: (userId: s
       const info = EVENT_INFO[record.evento];
       const until = new Date(record.fim).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" });
       const what = record.evento === "surto" && record.especie ? html` de ${monLink(record.especie)}${record.lugar ? html` em ${placeLink(record.lugar)}` : ""}` : "";
-      return { ...base, grupo: "outro", texto: html`Começou o evento <b>${info.name}</b>${what}`.value, detalhe: "Evento até " + until, imagem: record.evento === "surto" && record.especie ? { pokemon: slug(record.especie) } : { icone: "sparkles" } };
+      const nome = info.name + (record.evento === "surto" && record.especie ? " de " + monName(record.especie) + (record.lugar ? " em " + record.lugar : "") : "");
+      const mapa = record.evento === "surto" && record.lugar ? place(record.lugar) : undefined;
+      return {
+        ...base,
+        grupo: "outro",
+        texto: html`Começou o evento <b>${info.name}</b>${what}`.value,
+        detalhe: "Evento até " + until,
+        imagem: record.evento === "surto" && record.especie ? { pokemon: slug(record.especie) } : { icone: "sparkles" },
+        evento: { nome, emoji: info.emoji, fim: record.fim, ...(mapa ? { mapa } : {}) },
+      };
     }
   }
 }

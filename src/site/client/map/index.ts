@@ -10,6 +10,21 @@ import { darkBands, litPixels, seenInDark, type Darkness } from "./dark.js";
 import { mapChange } from "./follow.js";
 import { boot } from "../boot.js";
 
+/** O evento de agora no mapa (quem manda é a faixa do evento, no Mapa.tsx): o lugar do Surto fica marcado. */
+let mapEvent: { nome: string; emoji: string; mapa: string; efeito: string; especie?: string } | null = null;
+const eventWatchers = new Set<() => void>();
+let goToPlace: ((map: string) => boolean) | null = null;
+
+export function setMapEvent(event: typeof mapEvent): void {
+  mapEvent = event;
+  for (const watcher of eventWatchers) watcher();
+}
+
+/** Leva o mapa aberto até um lugar de Kanto (o do Surto); sem mapa aberto, devolve false. */
+export function showPlaceOnMap(map: string): boolean {
+  return goToPlace ? goToPlace(map) : false;
+}
+
 /**
  * O mapa em tela cheia: os blocos de Kanto e das Sevii Islands, as pessoas, placas e portas de cada lugar, quem está
  * jogando agora (ao vivo) e, para quem entrou, o mapa no ponto da história dele e a viagem a pé pelo site.
@@ -360,9 +375,31 @@ export function startMap(data: any): () => void {
     }
     renderPlayers();
     drawTravel();
+    paintEvent();
     tagZoom = 0;
     scheduleTags();
   }
+
+  /** O lugar do Surto de agora, marcado no mapa de Kanto com o nome do evento. */
+  function paintEvent() {
+    for (const node of stage.querySelectorAll(".ev-zone")) node.remove();
+    if (!view || view.id !== data.region || !mapEvent) return;
+    for (const area of view.areas) {
+      if (area.map !== mapEvent.mapa || area.soon) continue;
+      stage.append(el("div", { class: "ev-zone", style: box(area) }, el("span", { style: "font-size:calc(12px*var(--inv));padding:calc(3px*var(--inv)) calc(6px*var(--inv))" }, mapEvent.emoji + " " + mapEvent.nome)));
+    }
+  }
+  eventWatchers.add(paintEvent);
+  offs.push(() => eventWatchers.delete(paintEvent));
+  goToPlace = (map) => {
+    const area = data.views[data.region].areas.find((entry) => entry.map === map);
+    if (!area) return false;
+    openView(data.region, { ...centerOf(area), area: true });
+    return true;
+  };
+  offs.push(() => {
+    goToPlace = null;
+  });
 
   /**
    * Os jogadores do bot (você também) onde estão agora, como no jogo: a pé, de Bicycle ou surfando, andando de um ponto
@@ -941,6 +978,8 @@ export function startMap(data: any): () => void {
       panel.replaceChildren(...parts);
       return;
     }
+    if (mapEvent && mapEvent.mapa === area.map)
+      parts.push(el("p", { class: "ev-note" }, mapEvent.especie ? el("img", { src: "/img/pokemon/" + mapEvent.especie + "/icon.png", alt: "", width: 32, height: 32 }) : null, el("span", {}, el("b", {}, mapEvent.emoji + " " + mapEvent.nome + " agora"), mapEvent.efeito)));
     for (const table of area.encounters) {
       parts.push(el("h3", {}, icon(METHOD_ICONS[table.method] || "sprout"), METHOD_LABELS[table.method] || table.method));
       parts.push(

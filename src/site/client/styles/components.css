@@ -163,6 +163,7 @@
   .toast { display: flex; align-items: center; gap: 10px; min-height: 46px; max-width: 100%; padding: 8px 18px 8px 10px; border: 2px solid var(--fr-out); border-radius: 8px; background: var(--bg-raised); color: var(--ink); box-shadow: var(--win), var(--sh-3); font: 700 14px/1.3 var(--font-round); pointer-events: auto; animation: toast 0.4s var(--ease-soft) both; }
   .toast.out { animation: toastout 0.3s ease both; }
   .toast img, .toast .ti { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 6px; background: var(--bg-2); }
+  .toast-act { flex: none; height: 32px; margin-right: -8px; padding: 0 12px; border-radius: 6px; background: var(--ink); color: var(--bg); font: 800 13px/1 var(--font-round); }
   @keyframes toast { from { opacity: 0; transform: translateY(12px) scale(0.96); } }
   @keyframes toastout { to { opacity: 0; transform: translateY(8px); } }
 }

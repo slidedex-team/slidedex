@@ -2,9 +2,12 @@ import { memo, useEffect, useRef } from "react";
 import { EmptyState } from "../components/EmptyState.js";
 import { Spinner } from "../components/Skeleton.js";
 import { Icon } from "../components/Icon.js";
+import { PokemonSprite } from "../components/Sprites.js";
+import { useGameEvents, whenOf } from "../events.js";
+import { capital, clockAt } from "../format.js";
 import { useTitle } from "../hooks/usePage.js";
 import { useQuery } from "../hooks/useQuery.js";
-import { startMap } from "../map/index.js";
+import { setMapEvent, showPlaceOnMap, startMap } from "../map/index.js";
 
 const LAYERS: [string, string, string][] = [
   ["players", "users", "Jogadores"],
@@ -114,6 +117,39 @@ const Frame = memo(function Frame({ data }: { data: unknown }) {
   );
 });
 
+/** A faixa do evento no canto do mapa: o de agora (o lugar do Surto fica marcado e o botão leva até ele) ou o próximo. */
+function EventBanner() {
+  const events = useGameEvents();
+  const agora = events?.agora ?? null;
+  const place = agora?.lugar?.mapa ?? null;
+  useEffect(() => {
+    setMapEvent(agora && place ? { nome: agora.nome, emoji: agora.emoji, mapa: place, efeito: agora.efeito, ...(agora.especie ? { especie: agora.especie.slug } : {}) } : null);
+    return () => setMapEvent(null);
+  }, [agora?.nome, agora?.emoji, agora?.efeito, agora?.especie?.slug, place]);
+  const main = agora ?? events?.proximos[0];
+  if (!main) return null;
+  return (
+    <div className="map-event" role="status" title={main.efeito}>
+      <span className="art" aria-hidden="true">
+        {main.especie ? <PokemonSprite slug={main.especie.slug} kind="icon" size={40} lazy={false} /> : main.emoji}
+      </span>
+      <span className="txt">
+        <b>
+          {agora ? <span className="live" /> : null}
+          {agora ? main.nome + (main.lugar ? " em " + main.lugar.nome : "") : "Próximo: " + main.nome}
+        </b>
+        <small>{agora ? "Até " + clockAt(main.fim) : capital(whenOf(main.inicio)) + " até " + clockAt(main.fim)}</small>
+        {agora ? <small className="more">{main.efeito}</small> : null}
+      </span>
+      {place ? (
+        <button type="button" className="go" onClick={() => showPlaceOnMap(place)}>
+          Ver
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
 /** O mapa em tela cheia: os blocos de Kanto, quem está jogando, os lugares e a viagem pelo site. */
 export default function Mapa() {
   useTitle("Mapa");
@@ -133,5 +169,10 @@ export default function Mapa() {
         <Spinner size={40} label="Abrindo o mapa" />
       </div>
     );
-  return <Frame data={kept.current} />;
+  return (
+    <div className="relative h-full">
+      <Frame data={kept.current} />
+      <EventBanner />
+    </div>
+  );
 }

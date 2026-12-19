@@ -100,7 +100,9 @@ test("site: perfil, ranking, Acontecendo e Pokédex do servidor, com os nomes s�
   assert.equal((await json("/api/bot/eventos", { method: "POST", authorization: BOT, body: { eventos: [surto, velho, { ...surto, evento: "festa" }] } })).body.recebidos, 2, "tipo desconhecido fica de fora");
   const told = (await json("/api/acontecendo", { cookies })).body.eventos.find((entry: { texto: string }) => entry.texto.includes("Surto"));
   assert.match(told.texto, /Começou o evento <b>Surto<\/b> de <a class="mon" href="\/pokedex\/vulpix"><b>Vulpix<\/b><\/a> em <a class="place" href="\/mapa\?local=MAP_ROUTE7">Route 7<\/a>/);
+  assert.deepEqual(told.evento, { nome: "Surto de Vulpix em Route 7", emoji: "🌿", fim: surto.fim, mapa: "MAP_ROUTE7" }, "o aviso do site e o lugar no mapa");
   const home = (await json("/api/inicio", { cookies })).body.eventos;
+  assert.deepEqual((await json("/api/evento", { cookies })).body, home, "o mapa lê o mesmo evento do início");
   assert.equal(home.agora.nome, "Surto de Vulpix");
   assert.equal(home.agora.lugar.mapa, "MAP_ROUTE7");
   assert.doesNotMatch(home.agora.efeito, /\*/);

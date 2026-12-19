@@ -124,6 +124,7 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
       return ok({ eventos: feed.all().slice(0, 40).map((record) => feedEntry(catalog, record, name, data.placeOf)) });
     }
     if (slug === "inicio" && one) return ok({ mapa: data.mapMeta(), semana: data.featured(), eventos: data.events(feed.all()) });
+    if (slug === "evento" && one) return ok(data.events(feed.all()));
     if (slug === "mapa" && one) return ok(data.mapData());
     if (slug === "mapa" && extra === "meta" && two) return ok(data.mapMeta());
     if (slug === "pokedex" && one) return ok({ pokemon: data.pokedex(), ...community.dexOwners() });

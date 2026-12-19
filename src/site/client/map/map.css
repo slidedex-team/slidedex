@@ -386,3 +386,24 @@
   .mapx .pop{bottom:calc(106px + env(safe-area-inset-bottom))}
 }
 }
+
+/* o evento de agora: a faixa no canto do mapa e o lugar do Surto marcado */
+.ev-zone{position:absolute;border:calc(3px*var(--inv)) dashed #ffd23f;background:rgba(255,210,63,.16);border-radius:calc(4px*var(--inv));pointer-events:none;animation:evzone 1.8s ease-in-out infinite}
+.ev-zone span{position:absolute;left:50%;bottom:calc(6px*var(--inv));transform:translateX(-50%);font-family:var(--gba);line-height:1;color:#151515;background:#ffd23f;border-radius:4px;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+@keyframes evzone{50%{background:rgba(255,210,63,.32)}}
+.ev-note{display:flex;align-items:center;gap:10px;margin:4px 0 10px;padding:8px 10px;border:2px solid #e0b100;border-radius:8px;background:rgba(255,210,63,.18);font:600 13px/1.35 var(--f-d);color:var(--ink)}
+.ev-note img{flex:none;image-rendering:pixelated}
+.ev-note b{display:block;font-weight:800}
+.map-event{position:absolute;left:16px;bottom:16px;z-index:6;display:flex;align-items:center;gap:10px;max-width:min(420px,calc(100% - 460px));min-height:52px;padding:6px 8px 6px 6px;border:2px solid var(--fr-out);border-radius:10px;background:var(--bg-raised);color:var(--ink);box-shadow:var(--box),var(--sh-2);animation:popin .3s var(--ease-out)}
+.mapx.nopanel+.map-event{max-width:min(420px,calc(100% - 100px))}
+.map-event .art{flex:none;display:grid;place-items:center;width:40px;height:40px;font-size:24px}
+.map-event .txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.map-event b{font:800 14px/1.2 var(--f-d);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.map-event small{font:600 12.5px/1.3 var(--f-d);color:var(--ink-3)}
+.map-event .live{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:var(--red);vertical-align:1px;animation:pinblink 1.2s infinite}
+.map-event .go{flex:none;height:34px;padding:0 12px;border-radius:8px;background:var(--ink);color:var(--bg);font:800 13px/1 var(--f-d)}
+.mapx:has(.follow)+.map-event{display:none}
+@media (max-width:767px){
+  .map-event,.mapx.nopanel+.map-event{left:12px;right:68px;bottom:calc(132px + env(safe-area-inset-bottom));max-width:none}
+  .map-event small.more{display:none}
+}
