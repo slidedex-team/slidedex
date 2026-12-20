@@ -398,25 +398,38 @@ export function startMap(data: any): () => void {
   }
 
   /**
-   * O lugar do Surto e o das aparições no mapa de Kanto: o contorno do lugar e, no meio, o Pokémon num balão (com a
-   * barra de HP na aparição). Dentro do lugar não desenha nada: o painel do lugar e o "Agora no mapa" já avisam.
+   * O lugar do Surto e o das aparições: o Pokémon num balão (com a barra de HP na aparição). Em Kanto, no meio da rota
+   * ou cidade, com o contorno dela; o que está num lugar fechado (caverna, floresta, andar de baixo) aparece na porta
+   * que leva até ele, em cada mapa do caminho (Kanto, a entrada, o andar de cima) e, no próprio mapa, no meio dele.
    */
   function paintEvent() {
     for (const node of stage.querySelectorAll(".ev-zone,.ev-pin")) node.remove();
-    if (!view || view.id !== data.region) return;
+    if (!view) return;
     for (const mark of allMarks()) {
-      for (const area of view.areas.filter((entry) => entry.map === mark.mapa && !entry.soon)) {
-        const center = centerOf(area);
-        stage.append(el("div", { class: "ev-zone " + mark.tom, style: box(area) }));
+      const spots: { x: number; y: number }[] = [];
+      if (view.id === data.region)
+        for (const area of view.areas.filter((entry) => entry.map === mark.mapa && !entry.soon)) {
+          stage.append(el("div", { class: "ev-zone " + mark.tom, style: box(area) }));
+          spots.push(centerOf(area));
+        }
+      if (!spots.length) {
+        const chain = chainOf(mark.mapa);
+        const at = chain.indexOf(view.id);
+        if (at >= 0 && at === chain.length - 1) spots.push({ x: view.width / 2, y: view.height / 2 });
+        else if (at >= 0) {
+          const door = parents[chain[at + 1]];
+          spots.push({ x: door.x, y: door.y - 16 });
+        }
+      }
+      for (const spot of spots)
         stage.append(
           el(
             "div",
-            { class: "ev-pin " + mark.tom, style: "left:" + center.x + "px;top:" + center.y + "px", title: mark.nome },
+            { class: "ev-pin " + mark.tom, style: "left:" + spot.x + "px;top:" + spot.y + "px", title: mark.nome },
             pinCanvas(mark.tom, mark.especie, mark.hp),
             mark.especie ? null : el("b", { class: "ev-emoji" }, mark.emoji),
           ),
         );
-      }
     }
   }
   eventWatchers.add(paintEvent);
