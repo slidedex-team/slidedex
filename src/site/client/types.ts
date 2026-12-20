@@ -23,6 +23,8 @@ export interface Player {
   view: string;
   x: number;
   y: number;
+  /** O caminho de verdade desde o lugar de antes (os cantos, bloco a bloco), para o boneco não atravessar parede. */
+  passos?: { x: number; y: number }[];
   lado: Facing;
   menina: boolean;
   forma?: Form;

@@ -1,0 +1,52 @@
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { test } from "node:test";
+import { paths } from "../shared/paths.js";
+import { authConfig, parseCookies, sessionCookie } from "./auth.js";
+import { walkPath } from "./client/map/walk.js";
+import type { Player } from "./client/types.js";
+import { createSite } from "./server.js";
+
+const ENV = { DISCORD_CLIENT_ID: "123456789012345678", DISCORD_CLIENT_SECRET: "segredo-de-teste", SITE_SYNC_TOKEN: "token-teste", SITE_URL: "http://127.0.0.1:4417" };
+const USER = "123456789012345678";
+
+const hasAssets = existsSync(path.join(paths.assets, "overworld"));
+
+test("mapa do site: quem anda vai pelo caminho de verdade, sem atravessar parede", { skip: !hasAssets && "sem assets (npm run assets)" }, async () => {
+  const site = await createSite({ env: ENV });
+  const cookies = parseCookies(sessionCookie(authConfig(ENV)!, { id: USER, name: "ash", avatar: null, guilds: ["111111111111111111"] }).split(";")[0]);
+  let at = Date.now();
+  const move = (x: number, y: number) =>
+    site.handle({
+      method: "POST",
+      pathname: "/api/sincronizar",
+      search: new URLSearchParams(),
+      cookies: {},
+      authorization: "Bearer token-teste",
+      body: { players: [{ userId: USER, name: "ash", female: false, guilds: ["111111111111111111"], updatedAt: (at += 1000), state: { map: "MAP_PALLET_TOWN", player: { x, y, facing: "down", elevation: 3 }, flags: ["FLAG_WORLD_MAP_PALLET_TOWN"], vars: {}, visited: ["MAP_PALLET_TOWN"] } }] },
+    });
+  const me = async () => {
+    const reply = await site.handle({ method: "GET", pathname: "/api/jogadores", search: new URLSearchParams(), cookies });
+    return (JSON.parse(reply.body.toString()) as { jogadores: (Player & { voce?: boolean })[] }).jogadores.find((entry) => entry.voce)!;
+  };
+  await move(5, 2);
+  assert.equal((await me()).passos, undefined, "sem lugar de antes, sem caminho");
+  await move(5, 8);
+  const now = await me();
+  const passos = now.passos!;
+  assert.ok(passos.length >= 10, "deu a volta");
+  const ox = passos[0]!.x - 5 * 16;
+  const oy = passos[0]!.y - 2 * 16;
+  const tiles = passos.map((point) => [(point.x - ox) / 16, (point.y - oy) / 16]);
+  assert.deepEqual(tiles[0], [5, 2]);
+  assert.deepEqual(tiles.at(-1), [5, 8]);
+  assert.ok(!tiles.some(([x, y]) => x === 5 && y! > 2 && y! < 8), "não desce reto pela coluna 5 (tem parede no meio)");
+  for (let i = 1; i < tiles.length; i++) assert.equal(Math.abs(tiles[i]![0]! - tiles[i - 1]![0]!) + Math.abs(tiles[i]![1]! - tiles[i - 1]![1]!), 1, "um bloco por passo");
+
+  // o boneco anda por esse caminho a partir de onde estava; fora dele, pula em vez de cortar em linha reta
+  const walk = walkPath({ x: passos[0]!.x, y: passos[0]!.y }, now, 0)!;
+  assert.deepEqual(walk.points.map((point) => [(point.x - ox) / 16, (point.y - oy) / 16]), tiles);
+  assert.equal(walkPath({ x: ox + 20 * 16, y: oy + 2 * 16 }, now, 0), null);
+  assert.equal(walkPath({ x: passos[0]!.x, y: passos[0]!.y }, { ...now, passos: undefined }, 0), null);
+});

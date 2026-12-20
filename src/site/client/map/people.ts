@@ -1,4 +1,7 @@
 import type { Facing, Player, TrailPoint } from "../types.js";
+import type { Walk } from "./walk.js";
+
+export { STEP_MS, walkPath, type Walk } from "./walk.js";
 
 /** Como cada jogador aparece no mapa: o desenho do boneco, o balão, e onde ele está numa viagem ou caminhada. */
 
@@ -26,8 +29,6 @@ export const BALLOONS: Record<string, string> = {
   mato: "sprout",
 };
 export const FIGHTS = new Set(["selvagem", "treinador", "jogador"]);
-// um bloco a pé (16 quadros a 60 por segundo); de Bicycle e surfando, o dobro da velocidade
-export const STEP_MS: Record<string, number> = { "": 267, bike: 133, surf: 133 };
 
 /** Com visual: leaf-<código>-… ou red-<código>-… (o endereço muda com o visual) e ?v= da versão do desenho (data-look). */
 export function spriteUrl(player: { menina?: boolean; visual?: string }, lado: string, forma: string, moving: boolean): string {
@@ -86,29 +87,6 @@ export function stepCounts(path: TrailPoint[]): void {
     if (before) steps += before.v === point.v ? Math.max(1, Math.round((Math.abs(point.x - before.x) + Math.abs(point.y - before.y)) / 16)) : 1;
     point.s = steps;
   });
-}
-
-export interface Walk {
-  points: { x: number; y: number }[];
-  start: number;
-  step: number;
-}
-
-/**
- * O caminho bloco a bloco entre dois pontos (primeiro na horizontal, depois na vertical), cada passo no tempo do jogo
- * (mais rápido se a distância é grande, para não ficar para trás do bot). Longe demais (entrou numa porta): pula.
- */
-export function walkPath(from: { x: number; y: number }, to: Player, now: number): Walk | null {
-  const sx = Math.round(from.x / 16) * 16;
-  const sy = Math.round(from.y / 16) * 16;
-  const steps = Math.abs(to.x - sx) / 16 + Math.abs(to.y - sy) / 16;
-  if (!steps || steps > 30) return null;
-  const points = [{ x: from.x, y: from.y }];
-  let x = sx;
-  let y = sy;
-  while (x !== to.x) points.push({ x: (x += Math.sign(to.x - x) * 16), y });
-  while (y !== to.y) points.push({ x, y: (y += Math.sign(to.y - y) * 16) });
-  return { points, start: now, step: Math.min(STEP_MS[to.forma ?? ""]!, 2500 / steps) };
 }
 
 export interface Shown {

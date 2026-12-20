@@ -14,6 +14,9 @@ import { darknessOf, isOnline, playerStatus, stateVersion } from "./status.js";
 import { storyStates } from "./story.js";
 import { hideTrail, hostOf, trail, type TrailPoint } from "./travel.js";
 
+/** Até quantos passos o boneco anda pelo caminho de verdade (mais que isso, entrou numa porta ou viajou: pula). */
+const WALK_STEPS = 30;
+
 const FACINGS: Facing[] = ["down", "up", "left", "right"];
 const BADGE_FLAGS = Array.from({ length: 8 }, (_, index) => "FLAG_BADGE0" + (index + 1) + "_GET");
 
@@ -132,6 +135,29 @@ export function createViews(ctx: SiteContext) {
     return caminho;
   };
 
+  /**
+   * O caminho de verdade entre o lugar de antes e o de agora de quem andou sem viajar (o boneco anda por ele, contornando
+   * paredes e árvores, em vez de ir em linha reta). Só no mesmo mapa e perto (até 30 passos); sem caminho, o boneco pula.
+   */
+  const spots = new Map<string, { at: number; map: string; x: number; y: number; passos?: { x: number; y: number }[] }>();
+  const stepsOf = (record: PlayerRecord): { x: number; y: number }[] | undefined => {
+    const last = spots.get(record.userId);
+    if (last?.at === record.updatedAt) return last.passos;
+    const { map, player } = record.state;
+    let passos: { x: number; y: number }[] | undefined;
+    const far = last ? Math.abs(last.x - player.x) + Math.abs(last.y - player.y) : 0;
+    const where = maps.place(map);
+    if (last && where && last.map === map && far > 0 && far <= WALK_STEPS && !record.state.journey) {
+      const host = hostOf(catalog.world, players, record);
+      const from = { ...host, state: { ...host.state, player: { ...host.state.player, x: last.x, y: last.y } } };
+      const plan = planJourney(from, { map, x: player.x, y: player.y });
+      const path = plan?.legs.length === 1 && plan.steps <= WALK_STEPS + 10 ? plan.legs[0]!.path : undefined;
+      if (path?.length) passos = path.map((node) => ({ x: where.ox + node.x * 16, y: where.oy + node.y * 16 }));
+    }
+    spots.set(record.userId, { at: record.updatedAt, map, x: player.x, y: player.y, ...(passos ? { passos } : {}) });
+    return passos;
+  };
+
   /** O cartão do jogador no mapa (o título, as insígnias e a equipe), só para quem pode ver o nome dele. */
   const cardOf = (record: PlayerRecord) => {
     const profile = record.profile;
@@ -160,6 +186,7 @@ export function createViews(ctx: SiteContext) {
     const map = catalog.world.maps[record.state.map];
     // numa caverna escura, cada um aparece para os outros só como o círculo aceso em volta dele (mesmo com Flash)
     const dark = map && darkMap(map) && (!self || isDark(map, record.state as CampaignState));
+    const passos = journey ? undefined : stepsOf(record);
     const luz = dark ? { src: "/img/mapa/luz/" + ctx.publicId(record.userId) + ".png?v=" + record.state.player.x + "_" + record.state.player.y + "_" + stateVersion(record), x: where.ox + record.state.player.x * 16 + 8 - DARK_RADIUS, y: where.oy + record.state.player.y * 16 + 8 - DARK_RADIUS, raio: DARK_RADIUS } : undefined;
     return {
       id: ctx.publicId(record.userId),
@@ -176,6 +203,7 @@ export function createViews(ctx: SiteContext) {
       atualizado: record.updatedAt,
       ...(journey && caminho?.length ? { viagem: { destino: journey.label, saida: journey.clock, ...(journey.until !== undefined ? { ate: journey.until } : {}), ...(journey.eta !== undefined ? { chegada: journey.eta } : {}), caminho } } : {}),
       ...(luz ? { luz } : {}),
+      ...(passos && !dark ? { passos } : {}),
       ...(self ? { voce: true } : {}),
       ...(shared && record.name ? { nome: record.name, cartao: cardOf(record) } : {}),
     };
