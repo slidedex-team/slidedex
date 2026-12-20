@@ -758,6 +758,14 @@ function setObjectPosition(host: ScriptHost, object: WorldObject, position: Posi
   host.state.session.objects[object.id] = position;
 }
 
+/** Guarda o caminho que a pessoa andou na cena (os 12 últimos), para o site mostrar ela andando por ele. */
+export function recordMove(state: CampaignState, id: string, path: { x: number; y: number }[], facing: Facing): void {
+  if (path.length < 2) return;
+  const moves = state.session.moves ?? [];
+  const n = (moves.at(-1)?.n ?? 0) + 1;
+  state.session.moves = [...moves, { n, map: state.map, id, path: path.map((point) => [point.x, point.y] as [number, number]), facing }].slice(-12);
+}
+
 const MOVE_STEP = /^(?:walk|walk_slow|walk_fast|walk_faster|walk_fastest|run|slide|player_run|jump)_(up|down|left|right)$/;
 const JUMP_2 = /^jump_2_(up|down|left|right)$/;
 const FACE = /^(?:face|walk_in_place|walk_in_place_slow|walk_in_place_fast|walk_in_place_faster)_(up|down|left|right)$/;
@@ -768,6 +776,7 @@ function applyMovement(host: ScriptHost, who: string, label: string): void {
   const object = player ? undefined : findObject(host, who);
   if (!player && !object) return;
   let position: Position = player ? { ...host.state.player } : objectPosition(host.state, object!);
+  const path = [{ x: position.x, y: position.y }];
   for (const [command] of steps) {
     if (!command || command === "step_end") break;
     const move = MOVE_STEP.exec(command);
@@ -776,13 +785,17 @@ function applyMovement(host: ScriptHost, who: string, label: string): void {
     if (move || jump) {
       const facing = (move ?? jump)![1] as Facing;
       position = { ...step(position, facing, jump ? 2 : 1), facing };
+      path.push({ x: position.x, y: position.y });
     } else if (face) position = { ...position, facing: face[1] as Facing };
     else if (command === "face_player" && !player) position = { ...position, facing: facingBetween(position, host.state.player) };
     else if (command === "face_away_player" && !player) position = { ...position, facing: opposite(facingBetween(position, host.state.player)) };
     else if (command === "face_original_direction" && object) position = { ...position, facing: (host.state.objectPerm[host.state.map]?.[object.id] ?? { facing: templateFacing(object) }).facing };
   }
   if (player) host.state.player = { ...host.state.player, ...position };
-  else setObjectPosition(host, object!, position);
+  else {
+    setObjectPosition(host, object!, position);
+    recordMove(host.state, object!.id, path, position.facing);
+  }
 }
 
 function pause(host: ScriptHost, run: ScriptRun, value: ScriptPause): "pause" {

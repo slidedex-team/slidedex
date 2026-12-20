@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { closestName, editDistance, plainName } from "./text.js";
+import { clip, closestName, editDistance, plainName } from "./text.js";
 
 test("closestName: o nome mais parecido para o \"Você quis dizer…?\"", () => {
   assert.equal(plainName("Poké Ball"), "pokeball");
@@ -15,4 +15,12 @@ test("closestName: o nome mais parecido para o \"Você quis dizer…?\"", () => 
   assert.equal(closestName("ok", commands, names), undefined, "curto demais");
   assert.equal(closestName("kkkk", commands, names), undefined);
   assert.equal(closestName("pikachy", [{ name: "pikachu" }, { name: "raichu" }], (entry) => [entry.name])?.name, "pikachu");
+});
+
+test("clip: corta a descrição do menu sem partir palavra", () => {
+  assert.equal(clip("curto"), "curto");
+  const long = "O pódio ganha prêmios toda semana e quem fica entre os dez primeiros ganha um título especial no perfil do site";
+  const cut = clip(long);
+  assert.ok(cut.length <= 100 && cut.endsWith("…"));
+  assert.ok(long.startsWith(cut.slice(0, -1)) && long[cut.length - 1] === " ", "termina numa palavra inteira: " + cut);
 });

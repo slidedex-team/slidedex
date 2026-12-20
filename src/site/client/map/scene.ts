@@ -1,4 +1,4 @@
-import { animPositions, lPath, newState, pose, tick, variantFrame, type Actor, type ActorState, type AnimMeta } from "./actors.js";
+import { animPositions, CUT_BLINK, CUT_FRAME, CUT_FRAMES, CUT_TOTAL, isCut, lPath, newState, pose, tick, variantFrame, type Actor, type ActorState, type AnimMeta } from "./actors.js";
 import { screenBox } from "./cull.js";
 
 /** A câmera como o mapa desenha (tx e ty já arredondados para o pixel da tela). */
@@ -27,7 +27,7 @@ const MAX_WALK = 12 * 16;
  * flores, areia na beira, fontes), as pessoas (paradas, olhando em volta, andando na área delas) e o pedaço de cima
  * do mapa (telhados, copas) por cima delas. Desenha só o que aparece na tela e só quando algo muda.
  */
-export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | undefined) {
+export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | undefined, serverClock: () => number = Date.now) {
   const canvas = document.createElement("canvas");
   canvas.className = "map-scene";
   canvas.setAttribute("aria-hidden", "true");
@@ -47,6 +47,10 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
   const aboves = new Map<string, { x: number; y: number; img: HTMLImageElement }>();
   let actorsKey = "";
   let actorsAsked = "";
+  /** de quem é o jogo (o id público de outro jogador, vendo pelo jogo dele); vazio: o seu */
+  let subject = "";
+  /** a última cena já mostrada (as de antes de abrir o mapa não andam de novo); -1: ainda nenhuma resposta */
+  let scenesSeen = -1;
   let lastCam = "";
   let lastAnim = "";
   let stopped = false;
@@ -75,6 +79,7 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
     aboves.clear();
     actorsKey = "";
     actorsAsked = "";
+    scenesSeen = -1;
     dirty = true;
     if (!meta || !animCount) return;
     fetch("/img/mapa/" + id + "/anim.bin?v=" + meta.versao + "-" + version, { credentials: "same-origin" })
@@ -101,13 +106,14 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
    */
   function loadActors(version: string) {
     const id = viewId;
-    const key = id + "/" + version;
+    const who = subject;
+    const key = id + "/" + version + "/" + who;
     if (!id || key === actorsAsked) return;
     actorsAsked = key;
-    fetch("/api/eu/atores?vista=" + encodeURIComponent(id), { credentials: "same-origin", cache: "no-store" })
+    fetch("/api/eu/atores?vista=" + encodeURIComponent(id) + (who ? "&de=" + encodeURIComponent(who) : ""), { credentials: "same-origin", cache: "no-store" })
       .then((response) => (response.ok ? response.json() : null))
       .then((reply: ActorsReply | null) => {
-        if (!reply || reply.vista !== viewId || stopped) return;
+        if (!reply || reply.vista !== viewId || stopped || who !== subject) return;
         setActors(reply, actorsKey !== "");
         actorsKey = key;
       })
@@ -119,10 +125,25 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
   function setActors(reply: ActorsReply, animate: boolean) {
     const now = performance.now();
     const seen = new Set<string>();
+    const newest = reply.atores.reduce((top, actor) => Math.max(top, actor.cena?.n ?? 0), 0);
+    if (!animate || scenesSeen < 0) scenesSeen = Math.max(scenesSeen, newest);
     for (const actor of reply.atores) {
+      const scene = animate && actor.cena && actor.cena.n > scenesSeen ? actor.cena.p.map(([x, y]) => ({ x, y })) : null;
+      // quem sumiu no fim de uma cena já mostrada não volta
+      if (actor.sai && !scene) continue;
       seen.add(actor.id);
       sheetOf(actor.g);
       const known = actors.get(actor.id);
+      if (scene?.length) {
+        // a cena: aparece (se não estava) no começo do caminho, anda por ele e, se sumiu no fim, some
+        const state = known ?? newState(actor, now, 0);
+        const [start] = scene;
+        if (!known || Math.abs(state.x - start!.x) + Math.abs(state.y - start!.y) > 0) Object.assign(state, { x: start!.x, y: start!.y, step: null });
+        if (!known || known.leaving) state.fade = { from: state.alpha, to: 1, start: now, dur: FADE_MS };
+        Object.assign(state, { a: actor, path: scene.slice(1), ox: actor.x, oy: actor.y, seq: 0, leaving: false, exit: Boolean(actor.sai) });
+        actors.set(actor.id, state);
+        continue;
+      }
       if (!known) {
         const state = newState(actor, now, animate ? 0 : 1);
         if (animate) state.fade = { from: 0, to: 1, start: now, dur: FADE_MS };
@@ -152,6 +173,7 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
         state.fade = { from: state.alpha, to: 0, start: now, dur: FADE_MS };
       }
     }
+    scenesSeen = Math.max(scenesSeen, newest);
     for (const [mapId, place] of Object.entries(reply.mapas)) {
       const known = aboves.get(mapId);
       if (!known || known.img.getAttribute("src") !== place.acima) aboves.set(mapId, { x: place.x, y: place.y, img: image(place.acima) });
@@ -163,6 +185,12 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
   function spotOf(id: string, now = performance.now()): { x: number; y: number } | null {
     const state = actors.get(id);
     return state && !state.leaving ? pose(state, now) : null;
+  }
+
+  /** A pessoa (ou árvore) do marcador sumiu agora: cortada pela viagem ou saindo no fim da cena. */
+  function gone(id: string): boolean {
+    const state = actors.get(id);
+    return Boolean(state && (state.leaving || (state.cutAt !== undefined && state.alpha < 0.5)));
   }
 
   function busyFor(self: ActorState) {
@@ -183,11 +211,31 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
     const still = reduce.matches;
     // só quem está perto da tela se mexe (no jogo, quem sai da tela nem existe)
     let active = false;
+    const serverNow = serverClock();
     for (const [id, state] of actors) {
       const near = state.x > area.x0 - 64 && state.x < area.x1 + 64 && state.y > area.y0 - 64 && state.y < area.y1 + 64;
       if (near || state.path.length || state.step) tick(state, now, busyFor(state), Math.random, !still && near);
+      if (state.exit && !state.path.length && !state.step && !state.leaving) {
+        state.leaving = true;
+        state.fade = { from: state.alpha, to: 0, start: now, dur: FADE_MS };
+      }
+      if (state.a.corte) {
+        const cut = isCut(state.a.corte, serverNow);
+        if (cut && state.cutAt === undefined) {
+          // o boneco da viagem chegou nela agora: a árvore parte (ou a pedra quebra) e some; se já tinha passado, ela já não está lá
+          const late = serverNow - (state.a.corte[0] - CUT_TOTAL) > 1500 || still;
+          state.cutAt = late ? -1 : now;
+          state.fade = late ? null : { from: 1, to: 0, start: now + CUT_FRAME * CUT_FRAMES, dur: CUT_BLINK };
+          if (late) state.alpha = 0;
+        } else if (!cut && state.cutAt !== undefined) {
+          // saiu do mapa: no jogo ela volta (FLAG_TEMP)
+          state.cutAt = undefined;
+          state.fade = { from: state.alpha, to: 1, start: now, dur: FADE_MS };
+        }
+        if (state.cutAt !== undefined && state.cutAt >= 0 && now < state.cutAt + CUT_FRAME * CUT_FRAMES + CUT_BLINK) active = true;
+      }
       if (state.fade) {
-        const k = Math.min(1, (now - state.fade.start) / state.fade.dur);
+        const k = Math.max(0, Math.min(1, (now - state.fade.start) / state.fade.dur));
         state.alpha = state.fade.from + (state.fade.to - state.fade.from) * k;
         if (k >= 1) {
           state.fade = null;
@@ -310,7 +358,18 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
     canvas,
     setView,
     loadActors,
+    /** Ver pelo jogo de outro jogador (o id público dele) ou voltar para o seu (vazio): as pessoas vêm de novo. */
+    setSubject(id: string) {
+      if (id === subject) return;
+      subject = id;
+      actors.clear();
+      actorsKey = "";
+      actorsAsked = "";
+      scenesSeen = -1;
+      dirty = true;
+    },
     spotOf,
+    gone,
     /** Algo fora da câmera mudou (a camada voltou para a página): desenha de novo. */
     invalidate: () => (dirty = true),
     /** Chamado a cada quadro (o mapa move os marcadores de quem anda). */

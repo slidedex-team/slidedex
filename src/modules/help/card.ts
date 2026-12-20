@@ -8,6 +8,7 @@ import { BOT_HELP, BOT_HELP_TOPIC, type BotHelpGroup } from "./bot.js";
 import { helpItems, helpTopics, progressOf, type HelpContext, type HelpProgress } from "./context.js";
 import { helpSystem, helpText, type HelpTopic } from "./data.js";
 import { renderHelpScreen, type HelpScreen } from "./render.js";
+import { clip } from "../../shared/text.js";
 
 export const HELP_PREFIX = "ajd";
 const PAGE = 25;
@@ -182,7 +183,7 @@ export async function helpCard(container: Container, userId: string, playerName:
       new StringSelectMenuBuilder()
         .setCustomId(customId(HELP_PREFIX, userId, "t", context))
         .setPlaceholder("Escolha um tópico")
-        .addOptions(topics.map((key) => ({ label: topicTitle(key).slice(0, 100), value: key, description: discord(topicDescription(key)).replace(/\n/g, " ").slice(0, 100), default: key === topic }))),
+        .addOptions(topics.map((key) => ({ label: topicTitle(key).slice(0, 100), value: key, description: clip(discord(topicDescription(key)).replace(/\n/g, " ")), default: key === topic }))),
     ),
   );
   if (topic && entries.length) {

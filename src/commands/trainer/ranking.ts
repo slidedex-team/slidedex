@@ -12,6 +12,7 @@ import { RANKING_CATEGORIES, rankEntries, rankingCategory, rankingEmoji, type Ra
 import { RANKING_LIST_ROWS, renderRanking, type RankingRow } from "../../modules/ranking-render/index.js";
 import { attachment, COLORS, componentEmoji, ephemeral, errorNotice, gallery, text, v2, type V2Payload } from "../../modules/ui/v2.js";
 import { withTabs } from "../../modules/ui/hub.js";
+import { clip } from "../../shared/text.js";
 
 const PODIUM = 3;
 const MEMBER_TTL_MS = 10 * 60_000;
@@ -84,7 +85,7 @@ export async function rankingCard(container: Container, guild: Guild, userId: st
         new StringSelectMenuBuilder()
           .setCustomId(customId("rk", userId, "pick"))
           .setPlaceholder("Escolha uma categoria")
-          .addOptions(RANKING_CATEGORIES.map((entry) => ({ label: entry.label, value: entry.id, description: entry.description.slice(0, 100), emoji: componentEmoji(rankingEmoji(container.emojis, entry.icon)), default: entry.id === category.id }))),
+          .addOptions(RANKING_CATEGORIES.map((entry) => ({ label: entry.label, value: entry.id, description: clip(entry.description), emoji: componentEmoji(rankingEmoji(container.emojis, entry.icon)), default: entry.id === category.id }))),
       ),
     );
   // a categoria no select e as páginas da lista em dois botões (sem ▲▼)

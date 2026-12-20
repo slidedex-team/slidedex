@@ -799,6 +799,35 @@ export function journeyTrail(host: Walker, plan: JourneyPlan): { map: string; x:
   return points;
 }
 
+/**
+ * As arvorezinhas (Cut) e pedras rachadas (Rock Smash) que a viagem tira do caminho: o mapa, o objeto, quando o boneco
+ * pisa no bloco dela (ms desde a saída) e, se o caminho sai do mapa depois, quando ela volta (no jogo é uma
+ * FLAG_TEMP: ao sair do mapa, ela está lá de novo).
+ */
+export function journeyClears(host: Walker, plan: JourneyPlan): { map: string; id: string; t: number; until?: number }[] {
+  const points = journeyTrail(host, plan);
+  const temp = Object.fromEntries(Object.entries(host.state.vars).filter(([name]) => !/^VAR_TEMP_/.test(name)));
+  const blockers = new Map<string, Map<number, string>>();
+  const blockersOf = (mapId: string) => {
+    let found = blockers.get(mapId);
+    if (!found) {
+      const state: CampaignState = mapId === host.state.map ? host.state : { ...host.state, map: mapId, vars: temp, session: { objects: {}, hidden: [], shown: [] } };
+      found = new Map(sceneObjects(host.world, state).filter((object) => clearable(host, object.gfx)).map((object) => [object.y * 256 + object.x, object.id]));
+      blockers.set(mapId, found);
+    }
+    return found;
+  };
+  const clears: { map: string; id: string; t: number; until?: number }[] = [];
+  points.forEach((point, index) => {
+    const before = points[index - 1];
+    const id = before ? blockersOf(point.map).get(point.y * 256 + point.x) : undefined;
+    if (!id || clears.some((entry) => entry.map === point.map && entry.id === id && (entry.until === undefined || entry.until > before!.t))) return;
+    const exit = points.findIndex((later, laterIndex) => laterIndex > index && later.map !== point.map);
+    clears.push({ map: point.map, id, t: point.t, ...(exit >= 0 ? { until: points[exit]!.t } : {}) });
+  });
+  return clears;
+}
+
 /** Os nomes do caminho para mostrar (as portarias e os andares repetidos ficam de fora). */
 export function routeNames(maps: string[], world: World): string[] {
   const names: string[] = [];

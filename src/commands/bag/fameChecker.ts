@@ -9,6 +9,7 @@ import { loadWorld } from "../../modules/campaign/world.js";
 import { renderFameChecker } from "../../modules/fame-checker-render/index.js";
 import { bagCard } from "../../modules/trainers/presentBag.js";
 import { attachment, COLORS, ephemeral, errorCard, errorNotice, gallery, text, v2, type V2Payload } from "../../modules/ui/v2.js";
+import { clip } from "../../shared/text.js";
 
 export { FAME_CHECKER_ITEM };
 
@@ -111,7 +112,7 @@ export async function fameCheckerCard(container: Container, userId: string, play
         new StringSelectMenuBuilder()
           .setCustomId(customId("fc", userId, "fact", cursor))
           .setPlaceholder("Escolha um fato para ler")
-          .addOptions(knownFacts.map((i) => ({ label: speech(person.facts[i]!.question, playerName).join(" ").slice(0, 100), value: String(i), description: (person.facts[i]!.location + " · " + speech(person.facts[i]!.object, playerName).join(" ")).slice(0, 100), default: i === fact }))),
+          .addOptions(knownFacts.map((i) => ({ label: speech(person.facts[i]!.question, playerName).join(" ").slice(0, 100), value: String(i), description: clip(person.facts[i]!.location + " · " + speech(person.facts[i]!.object, playerName).join(" ")), default: i === fact }))),
       ),
     );
   }

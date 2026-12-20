@@ -110,6 +110,11 @@ test("campanha: acorda no quarto, desce, fala com a Mamãe e o Oak para o jogado
   assert.match(scene, /Oak/);
   assert.match(scene, /Blue/);
   assert.equal(host.state.vars.VAR_MAP_SCENE_PALLET_TOWN_PROFESSOR_OAKS_LAB, 2);
+  // o site mostra o Oak andando até o jogador e depois até a porta do laboratório (o caminho fica depois da porta)
+  const oak = (host.state.session.moves ?? []).filter((move) => move.map === "MAP_PALLET_TOWN" && move.id === "LOCALID_PALLET_PROF_OAK");
+  assert.ok(oak.length >= 2, "o Oak anda em Pallet");
+  assert.deepEqual(oak.at(-1)!.path.at(-1), [16, 13], "termina na porta do laboratório");
+  assert.ok(oak.every((move) => move.path.slice(1).every(([x, y], index) => Math.abs(x - move.path[index]![0]) + Math.abs(y - move.path[index]![1]) === 1)), "bloco a bloco");
 });
 
 test("campanha: PC do quarto abre o PC do jogador e o PC do Prof. Oak avalia a Pokédex e volta ao menu", async () => {

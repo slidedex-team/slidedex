@@ -76,6 +76,9 @@ export function startMap(data: any): () => void {
   const refreshButton = byId("refresh");
   const findMeButton = byId("find-me");
   const followSlot = byId("follow-slot");
+  const followBox = el("div", { class: "follow-box" });
+  const lensBox = el("div", { class: "follow-box" });
+  followSlot.replaceChildren(lensBox, followBox);
   const touch = window.matchMedia("(pointer: coarse)").matches;
   const jump = byId("jump");
   const jumpLabel = byId("jump-label");
@@ -114,11 +117,23 @@ export function startMap(data: any): () => void {
   const opened = new URLSearchParams(location.search);
   const wantsMe = opened.get("eu") === "1";
   let me: any = null;
-  // o mapa é sempre o do seu jogo (sem jogo: o começo do jogo); não existe mais a vista "guia" sem estado
+  /**
+   * Vendo pelo jogo de outro jogador (de quem divide servidor com você): o mapa, as pessoas, as portas e as árvores
+   * ficam como estão na história dele. me passa a ser o jogo dele; o seu fica guardado em mine até voltar.
+   */
+  let lens: { id: string; nome: string } | null = null;
+  let mine: any = null;
+  /** O seu jogo, mesmo vendo pelo de outro (a viagem, o seu boneco andando). */
+  const own = () => (lens ? mine : me);
+  /** O ?de= das imagens e dos pedidos do mapa enquanto vê pelo jogo de outro. */
+  const lensQuery = (first: boolean) => (lens ? (first ? "?" : "&") + "de=" + encodeURIComponent(lens.id) : "");
+  // o mapa é o do seu jogo (sem jogo: o começo do jogo) ou, vendo pelo de outro, o dele
   const personal = () => Boolean(me);
   /** A versão do seu jogo no endereço das imagens do mapa (a casca já traz; muda quando muda a sua história). */
   let accountVersion: string = (boot.dados?.["/api/eu"]?.body as any)?.mapa || data.versao || "";
   const mapVersion = () => (me && me.versao) || accountVersion;
+  /** As pessoas mudam com a história e com a viagem andando (a árvore que ela corta no caminho). */
+  const actorsVersion = () => mapVersion() + "/" + ((me && me.viagem) || "");
 
   const dpr = () => window.devicePixelRatio || 1;
   // translate em pixels da tela de verdade (monitor com escala 125%/150% também fica alinhado)
@@ -155,7 +170,7 @@ export function startMap(data: any): () => void {
   }
 
   // a camada do que se mexe: blocos animados e as pessoas do jogo (entre o mapa e os marcadores)
-  const scene = createScene(() => ({ tx: devicePx(tx), ty: devicePx(ty), zoom, vw: viewport.clientWidth, vh: viewport.clientHeight }), data.animacao);
+  const scene = createScene(() => ({ tx: devicePx(tx), ty: devicePx(ty), zoom, vw: viewport.clientWidth, vh: viewport.clientHeight }), data.animacao, () => clock());
   offs.push(() => scene.destroy());
   // o marcador de quem anda (na área dele ou indo para o lugar novo) vai junto com o boneco
   scene.onFrame((now) => {
@@ -167,13 +182,19 @@ export function startMap(data: any): () => void {
         entry.shift = value;
         entry.node.style.translate = value;
       }
+      // a árvore que a viagem cortou (ou a pessoa que saiu no fim da cena): o marcador some junto
+      const gone = scene.gone(entry.oid);
+      if (Boolean(entry.gone) !== gone) {
+        entry.gone = gone;
+        entry.node.classList.toggle("mk-gone", gone);
+      }
     }
   });
 
   // Na página só ficam os marcadores perto da tela: Kanto tem mais de 500, e cada um a mais deixa o arrastar e o zoom
   // mais pesados (o navegador recalcula todos a cada passo do zoom). Os de fora esperam aqui, prontos para voltar.
   let markerLayer: HTMLElement = el("div", { class: "mk-layer" });
-  let markerNodes: { node: HTMLElement; x: number; y: number; w: number; h: number; oid?: string; shift?: string }[] = [];
+  let markerNodes: { node: HTMLElement; x: number; y: number; w: number; h: number; oid?: string; shift?: string; gone?: boolean }[] = [];
   let shownMarkers = "";
   let culledAt = { tx: NaN, ty: NaN, zoom: NaN, size: "" };
   function cullMarkers() {
@@ -205,7 +226,7 @@ export function startMap(data: any): () => void {
     });
   }
   function tileUrl(level, x, y) {
-    return "/img/mapa/" + view.id + "/t/" + level + "/" + x + "_" + y + ".png?v=" + mapVersion() + "-" + (view.v || "") + (bust ? "-" + bust : "");
+    return "/img/mapa/" + view.id + "/t/" + level + "/" + x + "_" + y + ".png?v=" + mapVersion() + "-" + (view.v || "") + (bust ? "-" + bust : "") + lensQuery(false);
   }
   function updateTiles() {
     if (!view) return;
@@ -411,7 +432,7 @@ export function startMap(data: any): () => void {
     stage.append(scene.canvas);
     scene.invalidate();
     scene.setView(view.id, view.anim || 0, view.v || "");
-    scene.loadActors(mapVersion());
+    scene.loadActors(actorsVersion());
     markerLayer = el("div", { class: "mk-layer" });
     markerNodes = [];
     shownMarkers = "";
@@ -447,7 +468,7 @@ export function startMap(data: any): () => void {
     if (personal() && me.escondidos) me.escondidos.forEach((spot, index) => spot.view === view.id && addMarker({ x: spot.x, y: spot.y, w: 16, h: 16, kind: "item", icon: "search", title: "Item escondido", tag: "Item escondido", lines: ["O Itemfinder mostrou um item escondido aqui. No Discord, vá até ele e examine o lugar para pegar."] }, "e" + index));
     cullMarkers();
     renderDark();
-    if (personal() && me.voce && me.voce.view === view.id) {
+    if (personal() && !lens && me.voce && me.voce.view === view.id) {
       const you = el("button", { type: "button", class: "mk you", style: box({ x: me.voce.x, y: me.voce.y, w: 16, h: 16 }), title: "Você está aqui", "aria-label": "Você está aqui" }, el("span", { class: "pin" }, icon("navigation")));
       you.addEventListener("click", (event) => {
         if (moved) return;
@@ -609,6 +630,7 @@ export function startMap(data: any): () => void {
     }
     schedulePlayersPanel();
     if (picked && people.has(picked)) renderPlayerCard();
+    lensCheck();
     if (wantsPlayer && !shownWanted && people.has(wantsPlayer)) {
       shownWanted = true;
       focusPlayer(wantsPlayer, true);
@@ -816,6 +838,15 @@ export function startMap(data: any): () => void {
         p.nome && !p.voce ? el("a", { class: "btn btn-s btn-ghost", href: "/perfil/" + encodeURIComponent(p.nome) }, "Ver perfil") : p.voce ? el("a", { class: "btn btn-s btn-ghost", href: "/perfil" }, "Meu perfil") : null,
         following === p.id ? el("button", { type: "button", class: "btn btn-s btn-ink", onclick: stopFollowing }, "Parar de seguir") : el("button", { type: "button", class: "btn btn-s btn-ink", onclick: () => startFollowing(p.id) }, icon("locate-fixed"), "Seguir"),
       ),
+      // quem divide servidor com você: ver o mapa como está no jogo dele (as pessoas, as portas, as árvores e as cenas)
+      p.nome && !p.voce
+        ? el(
+            "button",
+            { type: "button", class: "btn btn-s btn-ghost lens-btn", title: "Ver o mapa como está no jogo de " + p.nome, onclick: () => (lens?.id === p.id ? leaveLens() : enterLens(p.id, p.nome ?? "")) },
+            icon(lens?.id === p.id ? "arrow-left" : "eye"),
+            lens?.id === p.id ? "Voltar para o seu mapa" : "Ver pelo jogo de " + p.nome,
+          )
+        : null,
     );
     if (playerCard) playerCard.replaceWith(node);
     else mapx.append(node);
@@ -835,12 +866,81 @@ export function startMap(data: any): () => void {
     const person = people.get(id);
     if (!person) return;
     focusPlayer(id, false);
-    followSlot.replaceChildren(el("div", { class: "follow", role: "status" }, avatar(person.data, 30), el("span", null, "Seguindo " + nameOf(person.data)), el("button", { type: "button", onclick: stopFollowing }, "Parar")));
+    followBox.replaceChildren(el("div", { class: "follow", role: "status" }, avatar(person.data, 30), el("span", null, "Seguindo " + nameOf(person.data)), el("button", { type: "button", onclick: stopFollowing }, "Parar")));
     if (picked) renderPlayerCard();
+  }
+  /** Ver pelo jogo de outro: busca o mapa dele (só de quem divide servidor com você) e troca tudo o que o mapa mostra. */
+  let lensAt = 0;
+  let lensBusy = false;
+  function enterLens(id: string, nome: string) {
+    if (lensBusy) return;
+    lensBusy = true;
+    fetch("/api/eu/mapa?de=" + encodeURIComponent(id), { credentials: "same-origin", cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((reply) => {
+        if (!reply || !reply.jogo) {
+          showStatus("Não deu para abrir o mapa de " + nome + " agora.");
+          statusTimer = setTimeout(hideStatus, 4000);
+          return;
+        }
+        if (!lens) mine = me;
+        lens = { id, nome };
+        me = reply.jogo;
+        lensAt = me.atualizado || 0;
+        scene.setSubject(id);
+        lensBox.replaceChildren(
+          el("div", { class: "follow lens", role: "status" }, icon("eye"), el("span", null, "Vendo pelo jogo de " + nome), el("button", { type: "button", onclick: leaveLens }, "Voltar")),
+        );
+        syncMarkers();
+        reloadImage(true);
+        renderStage();
+        focusPlayer(id, true);
+      })
+      .catch(() => {})
+      .finally(() => (lensBusy = false));
+  }
+  function leaveLens() {
+    if (!lens) return;
+    lens = null;
+    me = mine;
+    mine = null;
+    scene.setSubject("");
+    lensBox.replaceChildren();
+    syncMarkers();
+    if (picked) renderPlayerCard();
+    refresh();
+  }
+  /** O outro jogador salvou: o mapa dele de novo (as imagens só mudam se a história dele mudou). */
+  function lensCheck() {
+    if (!lens || lensBusy) return;
+    const person = people.get(lens.id);
+    if (!person || person.data.atualizado <= lensAt) return;
+    lensAt = person.data.atualizado;
+    const asked = lens;
+    lensBusy = true;
+    fetch("/api/eu/mapa" + lensQuery(true), { credentials: "same-origin", cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((reply) => {
+        if (!reply || !reply.jogo || asked !== lens) return;
+        const changed = reply.jogo.versao !== me.versao || JSON.stringify(reply.jogo.escuro || null) !== JSON.stringify(me.escuro || null) || JSON.stringify(reply.jogo.escondidos || null) !== JSON.stringify(me.escondidos || null);
+        const tripChanged = (reply.jogo.viagem || null) !== (me.viagem || null);
+        me = reply.jogo;
+        syncMarkers();
+        if (tripChanged && !changed) scene.loadActors(actorsVersion());
+        if (changed) {
+          const keep = { tx, ty, zoom };
+          reloadImage(true);
+          renderStage();
+          ({ tx, ty, zoom } = keep);
+          apply();
+        }
+      })
+      .catch(() => {})
+      .finally(() => (lensBusy = false));
   }
   function stopFollowing() {
     following = null;
-    followSlot.replaceChildren();
+    followBox.replaceChildren();
     if (picked) renderPlayerCard();
   }
   stage.addEventListener("click", (event) => {
@@ -880,7 +980,7 @@ export function startMap(data: any): () => void {
   function mapSrc(id) {
     // a versão da imagem na URL: sem ela, navegador e CDN continuam com o mapa velho (de outro tamanho) depois de um deploy
     const version = (data.views[id] && data.views[id].v) || "";
-    return "/img/mapa/" + id + ".png?v=" + mapVersion() + "-" + version;
+    return "/img/mapa/" + id + ".png?v=" + mapVersion() + "-" + version + lensQuery(false);
   }
 
 
@@ -889,6 +989,7 @@ export function startMap(data: any): () => void {
    * panel: abre o painel "Você está aqui" (acompanhando você de um mapa para outro, o painel fica como estava).
    */
   function goToMe(panel = true) {
+    if (lens) return focusPlayer(lens.id, false);
     if (!me || !me.voce) return;
     // a viagem ainda não chegou: quando chegar, se ele está andando, vai até o boneco
     if (!travel) loadTravel().then(() => walkerSpot() && goToMe(panel));
@@ -1215,7 +1316,7 @@ export function startMap(data: any): () => void {
   /** O que mudou desde a última busca da viagem (para não redesenhar o painel à toa a cada poucos segundos). */
   let travelSig = "";
   function loadTravel(query = "") {
-    if (!me) return Promise.resolve(null);
+    if (!own()) return Promise.resolve(null);
     const sent = Date.now();
     return fetch("/api/eu/viagem" + query, { credentials: "same-origin", cache: "no-store" })
       .then((response) => (response.ok ? response.json() : null))
@@ -1622,7 +1723,7 @@ export function startMap(data: any): () => void {
       return;
     }
     const form = FORMS[spot.forma] || FORMS[""];
-    const src = spriteUrl({ menina: me && me.menina, visual: me && me.visual }, spot.lado, spot.forma, true);
+    const src = spriteUrl({ menina: own() && own().menina, visual: own() && own().visual }, spot.lado, spot.forma, true);
     if (!walker || !walker.isConnected) {
       if (walker) walker.remove();
       walker = el("div", { class: "walker", title: "Você, viajando", role: "img", "aria-label": "Você" }, el("span", { class: "walker-sprite" }));
@@ -2201,15 +2302,16 @@ export function startMap(data: any): () => void {
       }
     };
     loadPlayers();
-    if (me) loadTravel();
+    if (own()) loadTravel();
+    const asked = lens;
     const mineReady = me
-      ? fetch("/api/eu/mapa", { credentials: "same-origin", cache: "no-store" })
+      ? fetch("/api/eu/mapa" + lensQuery(true), { credentials: "same-origin", cache: "no-store" })
           .then((response) => (response.ok ? response.json() : null))
           .then((reply) => {
-            if (!reply || !reply.jogo) return;
+            if (!reply || !reply.jogo || asked !== lens) return;
             me = reply.jogo;
             syncMarkers();
-            findMeButton.title = "Ir até você (" + me.lugar + ")";
+            if (!lens) findMeButton.title = "Ir até você (" + me.lugar + ")";
           })
           .catch(() => {})
       : Promise.resolve();
@@ -2317,18 +2419,18 @@ export function startMap(data: any): () => void {
   function poll() {
     if (document.hidden || liveBusy) return;
     loadPlayers();
-    if (!me) return;
+    if (!own()) return;
     liveBusy = true;
     fetch("/api/eu", { credentials: "same-origin", cache: "no-store" })
       .then((response) => (response.ok ? response.json() : null))
       .then((reply) => {
         const at = reply && reply.jogo && reply.jogo.atualizado;
         if (!at) return;
-        if (!liveAt) liveAt = me.atualizado || at;
+        if (!liveAt) liveAt = own().atualizado || at;
         if (at > liveAt) {
           liveAt = at;
           // o bot salvou: posição, mapa e viagem novos (sem mexer no que a pessoa está fazendo no painel)
-          if (!waiting && !refreshing) refresh();
+          if (!waiting && !refreshing && !lens) refresh();
         }
       })
       .catch(() => {})
@@ -2345,6 +2447,16 @@ export function startMap(data: any): () => void {
     backupTimer = setInterval(poll, often ? 5000 : 60000);
   }
   function onSelf(update) {
+    if (lens) {
+      // vendo pelo jogo de outro: o seu fica guardado (volta atualizado ao sair) e a sua viagem segue no painel
+      liveAt = Math.max(liveAt, update.atualizado);
+      if (mine) Object.assign(mine, { lugar: update.lugar, atualizado: update.atualizado, voce: update.voce, estado: update.estado, forma: update.forma, balao: update.balao, stale: true });
+      if (update.viagem !== tripSig) {
+        tripSig = update.viagem;
+        if (!waiting) loadTravel(update.viagem ? "?leve=1" : "");
+      }
+      return;
+    }
     if (!me) return;
     liveAt = Math.max(liveAt, update.atualizado);
     const before = me.voce;
@@ -2359,7 +2471,9 @@ export function startMap(data: any): () => void {
     }
     const moved = JSON.stringify(update.voce) !== JSON.stringify(me.voce);
     const darkChanged = JSON.stringify(update.escuro || null) !== JSON.stringify(me.escuro || null);
-    Object.assign(me, { lugar: update.lugar, atualizado: update.atualizado, voce: update.voce, estado: update.estado, forma: update.forma, balao: update.balao, escuro: update.escuro || undefined });
+    const tripChanged = (update.viagem || null) !== (me.viagem || null);
+    Object.assign(me, { lugar: update.lugar, atualizado: update.atualizado, voce: update.voce, estado: update.estado, forma: update.forma, balao: update.balao, escuro: update.escuro || undefined, viagem: update.viagem });
+    if (tripChanged) scene.loadActors(actorsVersion());
     const you = stage.querySelector<HTMLElement>(".mk.you");
     if (darkChanged && view) renderStage();
     else if (moved && you && update.voce && update.voce.view === view.id && !walker) {

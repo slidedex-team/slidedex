@@ -49,3 +49,12 @@ export function closestName<T>(query: string, options: readonly T[], names: (opt
     }
   return best?.option ?? (starts.size === 1 ? [...starts][0] : undefined);
 }
+
+/** Corta um texto no limite do Discord (descrições de menu: 100) sem partir palavra, com "…" no fim. */
+export function clip(text: string, max = 100): string {
+  if (text.length <= max) return text;
+  let cut = text.slice(0, max - 1);
+  const space = cut.lastIndexOf(" ");
+  if (space > max * 0.6) cut = cut.slice(0, space);
+  return cut.replace(/[\s,.;:·-]+$/u, "") + "…";
+}

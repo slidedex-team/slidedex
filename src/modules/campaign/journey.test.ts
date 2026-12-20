@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { advanceJourney, journeyBlocker, journeyOptions, journeyPlaces, journeyPreview, journeyStepMs, planJourney, predictJourney, routeNames } from "./journey.js";
+import { advanceJourney, journeyBlocker, journeyClears, journeyOptions, journeyPlaces, journeyPreview, journeyStepMs, planJourney, predictJourney, routeNames } from "./journey.js";
 import { arrive, mapEntry, sightLines } from "./engine.js";
 import { scriptTrainer, setFlag, trainerFlag, type FieldParty, type ScriptHost } from "./script.js";
 import { newGame, type FieldAbilities, type Journey } from "./state.js";
@@ -127,7 +127,13 @@ test("Viagem: com Cut a viagem corta a árvore do caminho (o Ginásio de Vermili
   assert.equal(planJourney(plain, gym), null);
   assert.match(journeyBlocker(plain, gym), /^Falta Cut ou Surf na equipe \(qualquer um abre o caminho/);
   const cutter = at(fakeHost({ moves: { cut: "Bulbasaur" }, rods: [], items: [] }));
-  assert.ok(planJourney(cutter, gym), "com Cut dá para chegar");
+  const plan = planJourney(cutter, gym);
+  assert.ok(plan, "com Cut dá para chegar");
+  const cut = world.maps.MAP_VERMILION_CITY!.objects.find((object) => object.gfx === "OBJ_EVENT_GFX_CUT_TREE")!;
+  const clears = journeyClears(cutter, plan);
+  assert.equal(clears.length, 1, "o site some com a árvore quando o boneco chega nela");
+  assert.equal(clears[0]!.id, cut.id);
+  assert.ok(clears[0]!.t > 0 && clears[0]!.until === undefined, "no meio do caminho, e ela não volta (a viagem termina no mesmo mapa)");
   cutter.state.vars.VAR_REPEL_STEP_COUNT = 250;
   const journey = { ...gym, channelId: "c", guildId: null, clock: 0, steps: 0, startedAt: 0 } as Journey;
   assert.deepEqual(await advanceJourney(cutter, journey, Infinity, party()), { kind: "arrived" });

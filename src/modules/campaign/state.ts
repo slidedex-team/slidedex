@@ -276,6 +276,15 @@ export interface FieldAbilities {
 
 export type FieldMove = "cut" | "flash" | "surf" | "strength" | "rock-smash" | "waterfall" | "fly" | "dig" | "teleport" | "sweet-scent";
 
+/** Um caminho que uma pessoa do mapa andou numa cena: os blocos, um por passo, do lugar de antes até o de agora. */
+export interface SceneMove {
+  n: number;
+  map: string;
+  id: string;
+  path: [number, number][];
+  facing: Facing;
+}
+
 export interface CampaignState {
   version: 1;
   map: string;
@@ -285,7 +294,7 @@ export interface CampaignState {
   /** setobjectxyperm / setobjectmovementtype: posições guardadas por mapa. */
   objectPerm: Record<string, Record<string, Position>>;
   /** Estado só do mapa atual (some ao trocar de mapa). */
-  session: { objects: Record<string, Position>; hidden: string[]; shown: string[]; monPic?: { species: number; x: number; y: number; fossil?: "kabutops" | "aerodactyl" }; /** setmetatile: só até sair do mapa, como no jogo. */ tiles?: TileOverrides; /** gSaveBlock1Ptr->trainerRematches: quem levantou a mão para o VS Seeker (fase da revanche). */ rematches?: Record<string, number>; /** Caixas de dinheiro e fichas abertas pelo script. */ boxes?: Boxes; /** FLAG_SYS_VS_SEEKER_CHARGING: passos desde que o VS Seeker achou revanches. */ vsCharge?: number; /** Itens escondidos (índice do bg) que o Itemfinder já mostrou neste mapa. */ revealed?: number[]; /** A passagem à frente que a seta perguntou se é para atravessar. */ passage?: { key: string; label: string; x: number; y: number } };
+  session: { objects: Record<string, Position>; hidden: string[]; shown: string[]; monPic?: { species: number; x: number; y: number; fossil?: "kabutops" | "aerodactyl" }; /** setmetatile: só até sair do mapa, como no jogo. */ tiles?: TileOverrides; /** gSaveBlock1Ptr->trainerRematches: quem levantou a mão para o VS Seeker (fase da revanche). */ rematches?: Record<string, number>; /** Caixas de dinheiro e fichas abertas pelo script. */ boxes?: Boxes; /** FLAG_SYS_VS_SEEKER_CHARGING: passos desde que o VS Seeker achou revanches. */ vsCharge?: number; /** Itens escondidos (índice do bg) que o Itemfinder já mostrou neste mapa. */ revealed?: number[]; /** A passagem à frente que a seta perguntou se é para atravessar. */ passage?: { key: string; label: string; x: number; y: number }; /** Os últimos caminhos que as pessoas do mapa andaram nas cenas (applymovement, o treinador que vem até você, a pedra empurrada): o site mostra a pessoa andando por eles. n cresce a cada um. Ficam ao trocar de mapa (a cena que termina numa porta). */ moves?: SceneMove[] };
   respawn: string;
   /** OPTION do menu do jogo (gSaveBlock2Ptr->optionsBattleStyle): "set" não pergunta se quer trocar quando o treinador manda o próximo. */
   options?: {

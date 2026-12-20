@@ -14,6 +14,7 @@ import * as crush from "./berryCrush.js";
 import * as jump from "./pokemonJump.js";
 import * as dodrio from "./dodrio.js";
 import { LIMITS, TITLES } from "./info.js";
+import { clip } from "../../shared/text.js";
 
 export { LIMITS, TITLES };
 
@@ -621,7 +622,7 @@ export async function joinMenu(container: Container, room: MinigameRoom, userId:
       new StringSelectMenuBuilder()
         .setCustomId(customId(PREFIX, room.id, "pick"))
         .setPlaceholder(room.kind === "berry-crush" ? "Escolha a Berry" : "Escolha o Pokémon")
-        .addOptions(options.map((option) => ({ label: option.label, value: option.value, ...(option.description ? { description: option.description.slice(0, 100) } : {}), ...(componentEmoji(option.emoji) ? { emoji: componentEmoji(option.emoji)! } : {}) }))),
+        .addOptions(options.map((option) => ({ label: option.label, value: option.value, ...(option.description ? { description: clip(option.description) } : {}), ...(componentEmoji(option.emoji) ? { emoji: componentEmoji(option.emoji)! } : {}) }))),
     ),
   );
   return v2(card);

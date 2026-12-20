@@ -24,6 +24,7 @@ import {
   isDoubleTrainerScript,
   snapshot,
   startScript,
+  recordMove,
   step,
   tableScript,
   trainerFlag,
@@ -136,7 +137,7 @@ export const mapEntry: MapEntry = {
 export function resetMapData(state: CampaignState, mapId: string): void {
   for (const name of Object.keys(state.vars)) if (/^VAR_TEMP_/.test(name)) delete state.vars[name];
   state.flags = state.flags.filter((flag) => !/^FLAG_TEMP_/.test(flag) && flag !== "FLAG_SYS_USE_STRENGTH" && flag !== "FLAG_SYS_FLASH_ACTIVE");
-  state.session = { objects: {}, hidden: [], shown: [] };
+  state.session = { objects: {}, hidden: [], shown: [], ...(state.session?.moves?.length ? { moves: state.session.moves } : {}) };
   delete state.objectPerm[mapId];
 }
 
@@ -1561,6 +1562,7 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
       const speaker = speakerOf(object.gfx, host.rivalName);
       state.frames.push({ ...snapshot(host, "❗"), ...(speaker ? { speaker } : {}) });
       state.session.objects[object.id] = { ...step(from, facing, Math.max(0, distance - 1)), facing };
+      recordMove(state, object.id, Array.from({ length: Math.max(0, distance - 1) + 1 }, (_, index) => step(from, facing, index)), facing);
       state.player.facing = opposite(facing);
       state.vars.VAR_LAST_TALKED = object.id;
       await startScript(host, object.script, mapEntry, speaker);
@@ -1639,6 +1641,7 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
         return {};
       }
       state.session.objects[object.id] = { ...target, facing: position.facing };
+      recordMove(state, object.id, [position, target], position.facing);
       const behavior = cellBehavior(liveCell(map, state.session.tiles, target.x, target.y) ?? 0);
       // HandleBoulderFallThroughHole: a pedra cai pelo buraco e aparece no andar de baixo (a flag dela no trainerType)
       if (behavior === world.behaviors.MB_FALL_WARP) {

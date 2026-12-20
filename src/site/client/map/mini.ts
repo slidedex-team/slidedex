@@ -24,6 +24,7 @@ export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: n
   // o mapa é sempre o do jogo de quem está vendo (a versão dele no endereço; sem jogo, o começo do jogo). A versão
   // acompanha o jogo ao vivo: mudou de mapa, usou Flash ou a história andou, as imagens vêm de novo
   let version = live.selfNow()?.versao || options.version || meta.versao || "";
+  let trip: string = live.selfNow()?.viagem || "";
   const dpr = window.devicePixelRatio || 1;
   const zoom = Math.max(1, Math.round((options.zoom ?? 2) * dpr)) / dpr;
   const tiles = el("div", { class: "map-tiles" });
@@ -36,7 +37,7 @@ export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: n
   const scene = createScene(() => {
     const { tx, ty } = camera();
     return { tx: Math.round(tx * dpr) / dpr, ty: Math.round(ty * dpr) / dpr, zoom, vw, vh };
-  }, meta.animacao);
+  }, meta.animacao, () => live.clock());
   stage.append(scene.canvas);
   const nodes = new Map<string, HTMLImageElement>();
   const people = new Map<string, Person>();
@@ -83,7 +84,7 @@ export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: n
     for (const person of people.values()) person.node?.remove(), (person.node = null);
     placeLights();
     scene.setView(id, meta.views[id]?.anim ?? 0, next.v ?? "");
-    scene.loadActors(version);
+    scene.loadActors(version + "/" + trip);
   }
 
   /**
@@ -167,12 +168,17 @@ export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: n
   resize.observe(root);
   const off = live.on("players", ({ list, all }) => setPlayers(list, all));
   const offSelf = live.on("self", (eu) => {
+    if (eu.versao === version && (eu.viagem || "") !== trip) {
+      trip = eu.viagem || "";
+      scene.loadActors(version + "/" + trip);
+    }
     if (!eu.versao || eu.versao === version) return;
     version = eu.versao;
+    trip = eu.viagem || "";
     tiles.replaceChildren();
     nodes.clear();
     if (view && !view.tiles) room.src = "/img/mapa/" + view.id + ".png?v=" + version + "-" + (view.v ?? "");
-    scene.loadActors(version);
+    scene.loadActors(version + "/" + trip);
     paint();
   });
   setPlayers([...live.players.values()], true);

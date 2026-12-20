@@ -19,7 +19,7 @@ export interface SiteTravel {
  * addobject pôs (a Arvorezinha cortada, a pedra quebrada), onde pessoas e pedras do Strength foram parar, os blocos
  * trocados por setmetatile (portas abertas) e os itens escondidos que o Itemfinder já mostrou.
  */
-export type SiteScene = Pick<CampaignState["session"], "objects" | "hidden" | "shown" | "tiles" | "revealed">;
+export type SiteScene = Pick<CampaignState["session"], "objects" | "hidden" | "shown" | "tiles" | "revealed" | "moves">;
 
 /** Os campos do save que o site recebe. */
 export type SiteState = Pick<CampaignState, "map" | "player" | "flags" | "vars" | "objectPerm" | "visited" | "surfing" | "journey" | "options" | "look"> & { session?: SiteScene };
@@ -30,7 +30,8 @@ export function siteScene(session: CampaignState["session"] | undefined): SiteSc
   const scene: SiteScene = { objects: session.objects ?? {}, hidden: session.hidden ?? [], shown: session.shown ?? [] };
   if (session.tiles && Object.keys(session.tiles).length) scene.tiles = session.tiles;
   if (session.revealed?.length) scene.revealed = session.revealed;
-  const empty = !Object.keys(scene.objects).length && !scene.hidden.length && !scene.shown.length && !scene.tiles && !scene.revealed;
+  if (session.moves?.length) scene.moves = session.moves;
+  const empty = !Object.keys(scene.objects).length && !scene.hidden.length && !scene.shown.length && !scene.tiles && !scene.revealed && !scene.moves;
   return empty ? undefined : scene;
 }
 

@@ -4,7 +4,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { paths } from "../shared/paths.js";
 import { authConfig, parseCookies, sessionCookie } from "./auth.js";
-import { animPositions, collision, frames, lPath, maskSpan, newState, pose, spriteFrame, tick, variantFrame, type Actor } from "./client/map/actors.js";
+import { animPositions, collision, CUT_FRAME, CUT_TOTAL, frames, isCut, lPath, maskSpan, newState, pose, spriteFrame, tick, variantFrame, type Actor } from "./client/map/actors.js";
 import { createSite } from "./server.js";
 
 const ENV = { DISCORD_CLIENT_ID: "123456789012345678", DISCORD_CLIENT_SECRET: "segredo-de-teste", SITE_SYNC_TOKEN: "token-teste", SITE_URL: "http://127.0.0.1:4417" };
@@ -105,6 +105,23 @@ test("pessoas: quem mudou de lugar no jogo anda até o lugar novo, bloco a bloco
   assert.ok(now <= frames(16) * 5 + 50);
 });
 
+test("pessoas: a árvore que a viagem corta parte em 4 quadros (8 do GBA cada) e volta quando o boneco sai do mapa", () => {
+  assert.equal(isCut(undefined, 5), false);
+  // começa antes de o boneco pisar nela: quando ele chega, ela já partiu e sumiu
+  assert.equal(isCut([10000], 10000 - CUT_TOTAL - 1), false);
+  assert.equal(isCut([10000], 10000 - CUT_TOTAL), true);
+  assert.equal(isCut([10000, 20000], 15000), true);
+  assert.equal(isCut([10000, 20000], 20000), false, "saiu do mapa: no jogo ela está lá de novo (FLAG_TEMP)");
+  const state = newState(actor({ g: "cut-tree", n: 4, parado: true, m: "FACE_DOWN" }), 0);
+  assert.equal(pose(state, 0).frame, 0);
+  state.cutAt = 1000;
+  assert.equal(pose(state, 1000).frame, 0);
+  assert.equal(pose(state, 1000 + CUT_FRAME * 2 + 1).frame, 2);
+  assert.equal(pose(state, 1000 + CUT_FRAME * 10).frame, 3);
+  state.cutAt = -1;
+  assert.equal(pose(state, 0).frame, 3, "cortada antes de abrir o mapa: o último quadro (e invisível)");
+});
+
 test("mapa do site: as pessoas e os blocos animados de cada vista", { skip: !hasAssets && "sem assets (npm run assets)" }, async () => {
   const site = await createSite({ env: ENV });
   const cookies = parseCookies(sessionCookie(authConfig(ENV)!, { id: USER, name: "ash", avatar: null, guilds: ["111111111111111111"] }).split(";")[0]);
@@ -130,4 +147,57 @@ test("mapa do site: as pessoas e os blocos animados de cada vista", { skip: !has
   assert.ok([...cells].every((value, index) => index % 3 !== 2 || value >> 1 < map.animacao.variants.length));
   assert.equal((await get("/img/folha/" + lady.g + ".png")).status, 200);
   assert.equal((await get(body.mapas.MAP_PALLET_TOWN!.acima.split("?")[0]!)).status, 200);
+});
+
+test("mapa do site: a cena (o Oak indo até você), a árvore que a viagem corta e o mapa visto pelo jogo de outro", { skip: !hasAssets && "sem assets (npm run assets)" }, async () => {
+  const site = await createSite({ env: ENV });
+  const guild = "111111111111111111";
+  const cookies = parseCookies(sessionCookie(authConfig(ENV)!, { id: USER, name: "ash", avatar: null, guilds: [guild] }).split(";")[0]);
+  const get = async (pathname: string, search = "") => site.handle({ method: "GET", pathname, search: new URLSearchParams(search), cookies });
+  const now = Date.now();
+  const oak = { n: 2, map: "MAP_PALLET_TOWN", id: "LOCALID_PALLET_PROF_OAK", path: [[12, 2], [12, 3], [11, 3]], facing: "left" };
+  const gary = {
+    userId: "223456789012345678",
+    name: "gary",
+    female: false,
+    guilds: [guild],
+    updatedAt: now,
+    travel: { abilities: { moves: { cut: "Bulbasaur" }, rods: [], items: [] }, repels: [], channel: true },
+    state: {
+      map: "MAP_VERMILION_CITY",
+      player: { x: 15, y: 20, facing: "down", elevation: 3 },
+      flags: ["FLAG_WORLD_MAP_VERMILION_CITY", "FLAG_SYS_B_DASH", "FLAG_HIDE_OAK_IN_PALLET_TOWN"],
+      vars: { VAR_MAP_SCENE_PALLET_TOWN_OAK: 3 },
+      visited: ["MAP_VERMILION_CITY"],
+      journey: { key: "p:VERMILION_CITY:14:26", label: "Ginásio", map: "MAP_VERMILION_CITY", x: 14, y: 26, channelId: "c", guildId: guild, clock: now, until: now + 600000, steps: 0, startedAt: now },
+      session: { objects: {}, hidden: [], shown: [], moves: [{ ...oak, n: 1, path: [[10, 8], [10, 7]], facing: "up" }, oak] },
+    },
+  };
+  const stranger = { ...gary, userId: "323456789012345678", name: "estranho", guilds: ["999999999999999999"], travel: undefined, state: { ...gary.state, journey: undefined, session: undefined } };
+  const sync = await site.handle({ method: "POST", pathname: "/api/sincronizar", search: new URLSearchParams(), cookies: {}, authorization: "Bearer token-teste", body: { players: [gary, stranger] } });
+  assert.equal(sync.status, 200);
+  const list = JSON.parse((await get("/api/jogadores")).body.toString()) as { jogadores: { id: string; nome?: string }[] };
+  const garyId = list.jogadores.find((entry) => entry.nome === "gary")!.id;
+  const strangerId = list.jogadores.find((entry) => entry.nome === undefined)!.id;
+  assert.ok(garyId && strangerId && garyId !== strangerId);
+  // quem não divide servidor: nem o mapa nem as pessoas
+  assert.equal((await get("/api/eu/mapa", "de=" + strangerId)).status, 403);
+  assert.equal((await get("/api/eu/atores", "vista=kanto&de=" + strangerId)).status, 403);
+  assert.equal((await get("/img/mapa/kanto/t/0/0_0.png", "v=x&de=" + strangerId)).status, 404);
+  const map = JSON.parse((await get("/api/eu/mapa", "de=" + garyId)).body.toString()) as { de: { nome: string }; jogo: { mapa: string } };
+  assert.equal(map.de.nome, "gary");
+  assert.equal(map.jogo.mapa, "MAP_VERMILION_CITY");
+  const actors = JSON.parse((await get("/api/eu/atores", "vista=kanto&de=" + garyId)).body.toString()) as { atores: Actor[] };
+  const walker = actors.atores.find((entry) => entry.id === "MAP_PALLET_TOWN:LOCALID_PALLET_PROF_OAK");
+  assert.ok(walker, "o Oak que andou na cena aparece, mesmo sumido no fim dela");
+  assert.equal(walker.sai, true);
+  assert.equal(walker.cena?.n, 2);
+  assert.equal(walker.cena?.p.length, 5, "as duas cenas emendadas: (10,8) (10,7) e (12,2) (12,3) (11,3)");
+  assert.deepEqual([walker.x, walker.y], walker.cena!.p.at(-1));
+  const tree = actors.atores.find((entry) => entry.g === "cut-tree" && entry.id.startsWith("MAP_VERMILION_CITY:"));
+  assert.ok(tree?.corte, "a árvore do Ginásio some quando o boneco chega nela");
+  assert.ok(tree.corte[0] > now && tree.corte[0] < now + 600000 && tree.corte[1] === undefined);
+  // o seu mapa (sem jogo) não tem a cena nem o corte do outro
+  const own = JSON.parse((await get("/api/eu/atores", "vista=kanto")).body.toString()) as { atores: Actor[] };
+  assert.ok(own.atores.every((entry) => !entry.cena && !entry.corte && !entry.sai));
 });

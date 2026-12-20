@@ -122,10 +122,20 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
     }
     if (slug === "eu" && extra === "atores" && two) {
       if (!user) return fail("Entre com o Discord.", 401);
-      const reply = await views.viewActors(players.get(user.id), search.get("vista") ?? "");
+      const subject = ctx.subject(user.id, search.get("de"));
+      if (subject === null) return fail("Você não divide um servidor com esse jogador.", 403);
+      const reply = await views.viewActors(subject, search.get("vista") ?? "");
       return reply ? ok(reply) : fail("Lugar não encontrado.", 404);
     }
-    if (slug === "eu" && extra === "mapa" && two) return user ? ok(await views.personalMap(user, players.get(user.id))) : fail("Entre com o Discord.", 401);
+    if (slug === "eu" && extra === "mapa" && two) {
+      if (!user) return fail("Entre com o Discord.", 401);
+      const id = search.get("de");
+      if (!id) return ok(await views.personalMap(user, players.get(user.id)));
+      const subject = ctx.subject(user.id, id);
+      if (!subject) return fail("Você não divide um servidor com esse jogador.", 403);
+      const reply = await views.personalMap(user, subject);
+      return ok({ ...reply, de: { id, nome: subject.name ?? "Jogador" } });
+    }
     if (slug === "eu" && extra === "visual" && two) {
       const gender = genderOf(search);
       if (!user) return ok({ logado: false, ...lookPreview(gender === "red") });

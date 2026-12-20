@@ -79,6 +79,7 @@ import { isLinkRoom, linkedWith, linkModeOf, MODE_LABELS } from "./cableClub.js"
 import { avatarOf, faceToward, freeSpot, isPresent, MEET_KEY, MEET_NEED_TWO_MONS, meetDestination, meetGreeting, meetProblem, meetWindow, NO_MEET_MAPS, PLAYER_OBJECT, playerSpot, travelerSpot, type PlayerSpot } from "./meet.js";
 import { sightingIn, sightingLine, sightingName } from "../sighting/service.js";
 import { hpPercent, sightingBusy, type Sighting } from "../sighting/rules.js";
+import { clip } from "../../shared/text.js";
 
 export { highlightNames };
 
@@ -1292,7 +1293,7 @@ function mapControls(session: Session, card: ContainerBuilder, routes: Route[], 
           .addOptions(
             actions.slice(0, 25).map((action) => {
               const emoji = componentEmoji(resolveEmoji(container, action.emoji, "💿"));
-              return { label: action.label.slice(0, 100), value: action.key, description: action.description.slice(0, 100), ...(emoji ? { emoji } : {}) };
+              return { label: action.label.slice(0, 100), value: action.key, description: clip(action.description), ...(emoji ? { emoji } : {}) };
             }),
           ),
       ),
@@ -1713,7 +1714,7 @@ async function unionControls(session: Session, card: ContainerBuilder, chosen: s
       new StringSelectMenuBuilder()
         .setCustomId(customId(PREFIX, userId, "union"))
         .setPlaceholder("Falar com um treinador da sala…")
-        .addOptions(players.slice(0, 25).map((player) => ({ label: player.name.slice(0, 100), value: player.userId, emoji: { name: "🧑" }, ...(player.profile ? { description: ("💬 " + player.profile).slice(0, 100) } : {}) }))),
+        .addOptions(players.slice(0, 25).map((player) => ({ label: player.name.slice(0, 100), value: player.userId, emoji: { name: "🧑" }, ...(player.profile ? { description: clip("💬 " + player.profile) } : {}) }))),
     ),
     chatRow,
   );
@@ -2248,7 +2249,7 @@ async function mailboxControls(session: Session, card: ContainerBuilder, view: P
       selectMenu(
         customId(PREFIX, userId, "pcmailsel"),
         "Escolha uma carta",
-        box.map((entry, index) => ({ label: ("Carta de " + (entry.author || "alguém")).slice(0, 100), value: String(index), description: ((container.gameData.item(entry.item)?.displayName ?? entry.item) + (entry.words.some(Boolean) ? " · " + entry.words.filter(Boolean).join(" ") : "")).slice(0, 100), emoji: componentEmoji(container.emojis.item(entry.item)) })),
+        box.map((entry, index) => ({ label: ("Carta de " + (entry.author || "alguém")).slice(0, 100), value: String(index), description: clip((container.gameData.item(entry.item)?.displayName ?? entry.item) + (entry.words.some(Boolean) ? " · " + entry.words.filter(Boolean).join(" ") : "")), emoji: componentEmoji(container.emojis.item(entry.item)) })),
         String(at),
       ),
     ),

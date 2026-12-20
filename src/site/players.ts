@@ -58,7 +58,12 @@ export function parseScene(value: unknown): SiteScene | undefined {
     if (/^\d{1,4},\d{1,4}$/.test(key) && typeof tile?.metatile === "string" && /^METATILE_\w{1,80}$/.test(tile.metatile)) tiles[key] = { metatile: tile.metatile, collision: Number(tile.collision) || 0 };
   }
   const revealed = (Array.isArray(scene.revealed) ? scene.revealed : []).filter((index): index is number => Number.isInteger(index) && index >= 0).slice(0, 100);
-  return { objects, hidden: ids(scene.hidden), shown: ids(scene.shown), ...(Object.keys(tiles).length ? { tiles } : {}), ...(revealed.length ? { revealed } : {}) };
+  const moves = (Array.isArray(scene.moves) ? scene.moves : []).slice(-12).flatMap((move) => {
+    if (!move || !Number.isInteger(move.n) || typeof move.id !== "string" || typeof move.map !== "string" || !Array.isArray(move.path)) return [];
+    const path = move.path.slice(0, 64).filter((point): point is [number, number] => Array.isArray(point) && Number.isInteger(point[0]) && Number.isInteger(point[1])).map(([x, y]) => [x, y] as [number, number]);
+    return path.length >= 2 ? [{ n: move.n, map: move.map.slice(0, 60), id: move.id.slice(0, 60), path, facing: FACINGS.has(move.facing) ? move.facing : ("down" as const) }] : [];
+  });
+  return { objects, hidden: ids(scene.hidden), shown: ids(scene.shown), ...(Object.keys(tiles).length ? { tiles } : {}), ...(revealed.length ? { revealed } : {}), ...(moves.length ? { moves } : {}) };
 }
 
 /** A viagem como veio do bot (só os campos que o site usa). */

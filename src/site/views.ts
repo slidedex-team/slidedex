@@ -5,7 +5,7 @@ import { maskSpan, walks } from "./client/map/actors.js";
 import { paths } from "../shared/paths.js";
 import { DARK_SIGHT, isDark, objectGfx, objectPosition, objectVisible } from "../modules/campaign/script.js";
 import { DARK_RADIUS } from "../modules/campaign/render.js";
-import { planJourney } from "../modules/campaign/journey.js";
+import { journeyClears, planJourney } from "../modules/campaign/journey.js";
 import type { CampaignState, Facing } from "../modules/campaign/state.js";
 import { achievement } from "../modules/missions/rules.js";
 import { avatarUrl, type SiteUser } from "./auth.js";
@@ -93,12 +93,15 @@ export function createViews(ctx: SiteContext) {
     const ids = mapsOfView.get(viewId);
     if (!ids) return undefined;
     const version = record ? stateVersion(record) : START_VERSION;
-    const key = (record?.userId ?? "") + "/" + version + "/" + viewId;
+    const journey = record?.state.journey?.until !== undefined ? record.state.journey : undefined;
+    const key = (record?.userId ?? "") + "/" + version + "/" + viewId + (journey ? "/" + journey.key + "," + journey.clock + "," + journey.until : "");
     let hit = actorCache.get(key);
     if (!hit) {
       hit = (async () => {
         const state = record ? players.stateOf(record) : undefined;
         const story = record && state ? await storiesOf(record, state) : undefined;
+        const scenes = sceneMoves(state, ids);
+        const cuts = record && journey ? journeyCuts(record, journey, ids) : new Map<string, [number, number?]>();
         const atores: unknown[] = [];
         const mapas: Record<string, { x: number; y: number; acima: string }> = {};
         for (const mapId of ids) {
@@ -107,13 +110,20 @@ export function createViews(ctx: SiteContext) {
           if (darkMap(map) && !(state && litFor(map, state))) continue;
           const there = story?.get(mapId) ?? startState(mapId);
           for (const object of map.objects) {
-            if (object.movement === "MOVEMENT_TYPE_INVISIBLE" || !objectVisible(there, object)) continue;
+            if (object.movement === "MOVEMENT_TYPE_INVISIBLE") continue;
+            const id = mapId + ":" + object.id;
+            const scene = scenes.get(id);
+            const visible = objectVisible(there, object);
+            // sumiu no fim da cena (o Oak entrando no laboratório): anda o caminho e some com fade
+            if (!visible && !scene) continue;
             const gfx = objectGfx(there, object);
             const info = catalog.world.graphics[gfx];
             if (!info) continue;
-            const spot = objectPosition(there, object);
+            const end = scene?.path.at(-1);
+            const spot = visible || !end ? objectPosition(there, object) : { x: end[0], y: end[1], facing: scene!.facing };
+            const cut = cuts.get(id);
             atores.push({
-              id: mapId + ":" + object.id,
+              id,
               g: gfx.replace(/^OBJ_EVENT_GFX_/, "").toLowerCase().replace(/_/g, "-"),
               x: place.ox + spot.x * 16,
               y: place.oy + spot.y * 16,
@@ -125,7 +135,10 @@ export function createViews(ctx: SiteContext) {
               ...(object.rangeX ? { rx: object.rangeX } : {}),
               ...(object.rangeY ? { ry: object.rangeY } : {}),
               ...(STILL_GFX.has(gfx) ? { parado: true } : {}),
-              ...(walks(object.movement.replace(/^MOVEMENT_TYPE_/, "")) ? { a: walkMask(map, object, spot, there, state && state.map === mapId ? state.player : undefined) } : {}),
+              ...(visible && walks(object.movement.replace(/^MOVEMENT_TYPE_/, "")) ? { a: walkMask(map, object, spot, there, state && state.map === mapId ? state.player : undefined) } : {}),
+              ...(scene ? { cena: { n: scene.n, p: scene.path.map(([x, y]) => [place.ox + x * 16, place.oy + y * 16]) } } : {}),
+              ...(visible ? {} : { sai: true }),
+              ...(cut ? { corte: cut } : {}),
             });
             mapas[mapId] ??= { x: place.ox, y: place.oy, acima: "/img/mapa/acima/" + mapId.toLowerCase() + ".png?v=" + aboveVersion(map) };
           }
@@ -138,6 +151,46 @@ export function createViews(ctx: SiteContext) {
     }
     return hit;
   }
+  /**
+   * Os caminhos das cenas (applymovement, o treinador que vem até você) de cada pessoa das vistas pedidas, emendados
+   * na ordem: o site anda com ela por eles (os que ele ainda não mostrou, pelo n).
+   */
+  const sceneMoves = (state: CampaignState | undefined, ids: string[]) => {
+    const scenes = new Map<string, { n: number; path: [number, number][]; facing: Facing }>();
+    for (const move of state?.session.moves ?? []) {
+      if (!ids.includes(move.map)) continue;
+      const id = move.map + ":" + move.id;
+      const known = scenes.get(id);
+      const tail = known?.path.at(-1);
+      const path = known ? [...known.path, ...(tail && tail[0] === move.path[0]?.[0] && tail[1] === move.path[0]?.[1] ? move.path.slice(1) : move.path)] : move.path;
+      scenes.set(id, { n: move.n, path: path.slice(-64), facing: move.facing });
+    }
+    return scenes;
+  };
+
+  /**
+   * As árvores e pedras que a viagem andando corta ou quebra nas vistas pedidas: quando some e quando volta (o relógio
+   * do servidor, em ms). Só as que o boneco alcança antes da próxima parada.
+   */
+  const clearCache = new Map<string, { at: number; clears: ReturnType<typeof journeyClears> }>();
+  const journeyCuts = (record: PlayerRecord, journey: NonNullable<PlayerRecord["state"]["journey"]>, ids: string[]) => {
+    const cuts = new Map<string, [number, number?]>();
+    let hit = clearCache.get(record.userId);
+    if (hit?.at !== record.updatedAt) {
+      const host = hostOf(catalog.world, players, record);
+      const plan = planJourney(host, journey);
+      hit = { at: record.updatedAt, clears: plan ? journeyClears(host, plan) : [] };
+      clearCache.set(record.userId, hit);
+    }
+    for (const clear of hit.clears) {
+      const at = journey.clock + clear.t;
+      if (!ids.includes(clear.map) || at > journey.until!) continue;
+      const back = clear.until !== undefined && journey.clock + clear.until <= journey.until! ? journey.clock + clear.until : undefined;
+      cuts.set(clear.map + ":" + clear.id, back === undefined ? [at] : [at, back]);
+    }
+    return cuts;
+  };
+
   /**
    * Onde quem anda sozinho pode pisar (GetCollisionAtCoords): dentro do mapa, sem colisão, na mesma altura e fora do
    * bloco do jogador. As outras pessoas o site confere na hora (elas também andam).
@@ -213,6 +266,7 @@ export function createViews(ctx: SiteContext) {
         ...(visualOf(record) ? { visual: visualOf(record) } : {}),
         ...playerStatus(catalog.world, record),
         atualizado: record.updatedAt,
+        viagem: tripSig(record),
         voce: where ? { view: where.view, x: where.ox + state.player.x * 16, y: where.oy + state.player.y * 16 } : null,
         objetos: objects,
         agora: now,
@@ -316,6 +370,9 @@ export function createViews(ctx: SiteContext) {
     return records.flatMap((record) => playerEntry(record, viewer, mine, now) ?? []);
   }
 
+  /** A viagem andando agora (muda ao partir, parar e seguir): as árvores que ela corta vêm com as pessoas. */
+  const tripSig = (record: PlayerRecord) => (record.state.journey ? [record.state.journey.key, record.state.journey.clock, record.state.journey.until ?? null, record.state.journey.steps].join("|") : null);
+
   /** O que muda a cada passo de quem entrou (a imagem do mapa só muda com a versão). */
   const selfUpdate = (record: PlayerRecord) => {
     const where = maps.place(record.state.map);
@@ -329,7 +386,7 @@ export function createViews(ctx: SiteContext) {
       voce: where ? { view: where.view, x: where.ox + record.state.player.x * 16, y: where.oy + record.state.player.y * 16 } : null,
       ...playerStatus(catalog.world, record),
       escuro: darknessOf(catalog.world, record) ?? null,
-      viagem: record.state.journey ? [record.state.journey.key, record.state.journey.clock, record.state.journey.until ?? null, record.state.journey.steps].join("|") : null,
+      viagem: tripSig(record),
     };
   };
 

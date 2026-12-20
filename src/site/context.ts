@@ -40,6 +40,11 @@ export interface SiteContext {
   guildsOf(viewer: string | undefined): Set<string>;
   /** Quem está vendo pode ver o nome deste jogador (é ele mesmo ou divide algum servidor com ele). */
   shares(record: PlayerRecord, viewer: string | undefined, guilds: Set<string>): boolean;
+  /**
+   * De quem é o jogo que o mapa mostra: sem "de", o de quem está vendo; com "de" (o id público de outro jogador), o dele,
+   * só se quem vê divide algum servidor com ele ("vendo pelo jogo dele"). null: não pode ou não existe.
+   */
+  subject(viewer: string, id: string | null | undefined): PlayerRecord | undefined | null;
 }
 
 export function createContext(options: { env: NodeJS.ProcessEnv; catalog: Catalog; maps: MapSet; players: PlayerStore; requests: TravelRequests; feed: FeedStore }): SiteContext {
@@ -86,6 +91,11 @@ export function createContext(options: { env: NodeJS.ProcessEnv; catalog: Catalo
     },
     shares(record, viewer, guilds) {
       return viewer === record.userId || (record.guilds ?? []).some((guild) => guilds.has(guild));
+    },
+    subject(viewer, id) {
+      if (!id) return players.get(viewer);
+      const record = players.all().find((entry) => ctx.publicId(entry.userId) === id);
+      return record && ctx.shares(record, viewer, ctx.guildsOf(viewer)) ? record : null;
     },
   };
   return ctx;

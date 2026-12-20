@@ -36,6 +36,12 @@ export interface Actor {
   /** onde pode pisar, linha por linha, na área em volta do lugar de origem (1 = pode), para quem anda sozinho */
   a?: string;
   parado?: boolean;
+  /** o caminho da última cena em que andou (applymovement, o treinador que vem até você), em pixels; n cresce a cada cena */
+  cena?: { n: number; p: [number, number][] };
+  /** sumiu no fim da cena: anda o caminho e some */
+  sai?: boolean;
+  /** a viagem corta a árvore (ou quebra a pedra) neste momento do relógio do servidor e, saindo do mapa, ela volta */
+  corte?: [number, number?];
 }
 
 export interface Step {
@@ -71,6 +77,23 @@ export interface ActorState {
   fade: { from: number; to: number; start: number; dur: number } | null;
   /** sumiu no jogo: some devagar e sai */
   leaving: boolean;
+  /** some quando terminar o caminho (o fim da cena) */
+  exit?: boolean;
+  /** a animação do Cut/Rock Smash começou (performance.now); -1: já estava cortada quando a página abriu */
+  cutAt?: number;
+}
+
+/** ANIM_REMOVE_OBSTACLE: os 4 quadros da árvore partindo (ou da pedra quebrando), 8 quadros do GBA cada; depois ela pisca 32 quadros e some. */
+export const CUT_FRAME = frames(8);
+export const CUT_FRAMES = 4;
+export const CUT_BLINK = frames(32);
+/** O corte inteiro: começa este tanto antes de o boneco pisar no bloco dela (a viagem não para para cortar). */
+export const CUT_TOTAL = CUT_FRAME * CUT_FRAMES + CUT_BLINK;
+
+/** A árvore (ou pedra) está cortada agora: do corte (antes de o boneco chegar nela) até a volta (a viagem saiu do mapa). */
+export function isCut(corte: [number, number?] | undefined, serverNow: number): boolean {
+  if (!corte) return false;
+  return serverNow >= corte[0] - CUT_TOTAL && (corte[1] === undefined || serverNow < corte[1]);
 }
 
 const DIRS: Record<Facing, [number, number]> = { down: [0, 16], up: [0, -16], left: [-16, 0], right: [16, 0] };
@@ -230,6 +253,7 @@ export function pose(state: ActorState, now: number): { x: number; y: number; fr
     // sAnim_GoSouth: meio passo com um pé na frente, meio passo parado; o pé troca a cada bloco
     if (k < 0.5) foot = state.steps % 2 ? 1 : 2;
   }
+  if (state.cutAt !== undefined) return { x, y, frame: state.cutAt < 0 ? CUT_FRAMES - 1 : Math.min(CUT_FRAMES - 1, Math.floor((now - state.cutAt) / CUT_FRAME)), flip: false };
   const { index, flip } = spriteFrame(state.facing, state.a.parado ? 1 : state.a.n, foot);
   return { x, y, frame: index, flip };
 }

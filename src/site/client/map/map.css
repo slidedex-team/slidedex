@@ -17,6 +17,14 @@
 .follow{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 6px 0 8px;border-radius:999px;background:var(--ink);color:var(--bg);box-shadow:var(--sh-2);font:700 14px/1 var(--f-d);animation:popin .3s var(--ease-out)}
 .follow .av{--s:30px}
 .follow button{height:32px;padding:0 12px;border-radius:999px;background:color-mix(in srgb,var(--bg) 18%,transparent);font:700 13px/1 var(--f-d)}
+.follow-slot{position:absolute;left:calc(50% - 178px);bottom:20px;transform:translateX(-50%);z-index:9;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.mapx.nopanel .follow-slot{left:50%}
+.follow-box{display:contents}
+.mk.mk-gone{opacity:0;pointer-events:none;transition:opacity .3s}
+.follow-slot .follow{pointer-events:auto}
+.follow.lens{padding-left:12px;background:var(--blue);color:#fff}
+.follow.lens svg{width:18px;height:18px;flex:none}
+.pop .lens-btn{width:100%;margin-top:8px;justify-content:center}
 .panel{position:absolute;top:16px;right:16px;bottom:16px;width:340px;background:var(--bg-raised);border-radius:var(--r-l);box-shadow:var(--sh-2);display:flex;flex-direction:column;z-index:8;transition:transform .4s var(--ease-out),opacity .3s}
 .panel.closed{transform:translateX(calc(100% + 24px));opacity:0;pointer-events:none}
 .mapx .panel-toggle{position:absolute;right:16px;top:16px;z-index:7;padding:0 12px 0 14px;animation:fade .25s both}

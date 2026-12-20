@@ -189,8 +189,10 @@ export function imageRoutes(ctx: SiteContext): Route {
   const personalTiles = new Map<string, Promise<TileSet>>();
   const personal = memo<Buffer | undefined>(200);
   const lights = memo<Awaited<ReturnType<typeof maps.light>>>(200);
-  const stateFor = (userId: string) => {
-    const record = players.get(userId);
+  /** O jogo do mapa: o de quem vê ou, com ?de=, o de quem ele divide servidor (null: não pode). */
+  const stateFor = (userId: string, id: string | null) => {
+    const record = ctx.subject(userId, id);
+    if (record === null) return null;
     return record ? { state: players.stateOf(record), version: stateVersion(record) } : { state: undefined, version: START_VERSION };
   };
 
@@ -276,8 +278,9 @@ export function imageRoutes(ctx: SiteContext): Route {
       const view = extra ? viewById.get(extra) : undefined;
       const where = parseTilePath(parts[4], parts[5]);
       const user = ctx.user(request);
-      if (!view?.tiles || !where || !user) return undefined;
-      const { state, version } = stateFor(user.id);
+      const subject = user && stateFor(user.id, request.search.get("de"));
+      if (!view?.tiles || !where || !subject) return undefined;
+      const { state, version } = subject;
       let pending = personalTiles.get(version);
       if (!pending) {
         pending = maps.renderTiles(state);
@@ -292,8 +295,9 @@ export function imageRoutes(ctx: SiteContext): Route {
     if (slug === "mapa" && extra?.endsWith(".png") && parts.length === 3) {
       const viewId = extra.slice(0, -4);
       const user = ctx.user(request);
-      if (!user || !viewById.has(viewId) || viewId === REGION) return undefined;
-      const { state, version } = stateFor(user.id);
+      const subject = user && stateFor(user.id, request.search.get("de"));
+      if (!subject || !viewById.has(viewId) || viewId === REGION) return undefined;
+      const { state, version } = subject;
       const body = await personal(version + "/" + viewId, () => maps.render(viewId, state));
       return body ? png(body, PERSONAL) : undefined;
     }

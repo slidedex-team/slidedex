@@ -8,6 +8,7 @@ import { ACHIEVEMENTS, achievement, achievementProgress } from "../../modules/mi
 import { achievementStats, checkAchievements } from "../../modules/missions/service.js";
 import { COLORS, ephemeral, errorNotice, separator, text, v2, type V2Payload } from "../../modules/ui/v2.js";
 import { withTabs } from "../../modules/ui/hub.js";
+import { clip } from "../../shared/text.js";
 
 const NONE = "none";
 /** O máximo de opções de um menu do Discord: passou disso, os títulos continuam num segundo menu. */
@@ -41,7 +42,7 @@ export async function achievementsCard(container: Container, userId: string): Pr
   if (owned.length) {
     const options = [
       { label: "Sem título", value: NONE, default: !title },
-      ...owned.map((entry) => ({ label: entry.title, value: entry.id, description: entry.description.slice(0, 100), emoji: entry.emoji, default: entry.id === title?.id })),
+      ...owned.map((entry) => ({ label: entry.title, value: entry.id, description: clip(entry.description), emoji: entry.emoji, default: entry.id === title?.id })),
     ];
     for (let start = 0, page = 0; start < options.length; start += TITLE_OPTIONS, page++) {
       card.addActionRowComponents(
