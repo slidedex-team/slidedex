@@ -122,8 +122,10 @@ function environmentFor(background: string): "grass" | "building" | "cave" {
 export function trainerSpeech(text: string | undefined, playerName: string): string | null {
   if (!text) return null;
   return text
+    // "{RIVAL}: Ei, …" (o nome de quem fala, no Campeão): a fala da batalha já é dele
+    .replace(/^\{RIVAL\}:\s*/, "")
     .replace(/\{PLAYER\}/g, playerName)
-    .replace(/\{RIVAL\}/g, "BLUE")
+    .replace(/\{RIVAL\}/g, RIVAL_NAME)
     .replace(/\{STR_VAR_\d\}/g, "")
     .replace(/\\[np]|\n/g, " ")
     .replace(/\s+/g, " ")

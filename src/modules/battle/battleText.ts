@@ -366,7 +366,7 @@ export function battleLines(container: Container, events: BattleEvent[] | FieldE
     lines[sent.index] = trainer ? `${trainer} enviou ${names}!` : `Vai! ${names}!`;
   };
   const ability = (name: string) => container.gameData.ability(name)?.displayName ?? name;
-  for (const event of events) {
+  for (const [index, event] of events.entries()) {
     switch (event.type) {
       case "battle-start":
         // sText_GhostAppearedCantId / sText_TheGhostAppeared
@@ -422,9 +422,13 @@ export function battleLines(container: Container, events: BattleEvent[] | FieldE
       case "status":
         lines.push(fill(container, STATUS_GAINED[event.status], context, event.side));
         break;
-      case "status-cured":
+      case "status-cured": {
+        // acordando sozinho ou com o tumulto, a mensagem própria vem logo depois ("woke-up"): sem repetir "acordou!"
+        const next = events[index + 1];
+        if (event.status === "sleep" && next?.type === "message" && next.key.startsWith("woke-up")) break;
         lines.push(fill(container, STATUS_CURED[event.status], context, event.side));
         break;
+      }
       case "status-blocked":
         lines.push(`Não afeta ${who(event.side)}…`);
         break;

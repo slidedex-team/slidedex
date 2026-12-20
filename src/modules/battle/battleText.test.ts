@@ -5,7 +5,7 @@ import type { FieldEvent } from "../../domain/battle/types.js";
 import { EmojiRegistry, type EmojiManifest } from "../emojis/EmojiRegistry.js";
 import { GameData } from "../gamedata/GameData.js";
 import { afterIntro, battleLines, battleLogBlocks, formatBattleLog, type TextContext } from "./battleText.js";
-import { npcTrainerEmojis } from "./npcBattle.js";
+import { npcTrainerEmojis, trainerSpeech } from "./npcBattle.js";
 
 const data = await GameData.load();
 const manifest: EmojiManifest = {
@@ -85,4 +85,16 @@ test("registro: os dois Pokémon do mesmo treinador saem numa linha só (sem a f
   ]);
   assert.equal(battleLogBlocks(lines).length, 1);
   assert.deepEqual(afterIntro(["*“Oi!”*", ...lines]), lines.slice(1));
+});
+
+test("acordando sozinho: \"acordou!\" sai uma vez só (a cura do sono junto do woke-up)", () => {
+  const events = [
+    { type: "status-cured", side: "player", status: "sleep" },
+    { type: "message", key: "woke-up", params: { side: "player" } },
+  ] as unknown as FieldEvent[];
+  assert.deepEqual(battleLines(container, events, { playerName: "Pikachu", foeName: "Rattata selvagem", partyNames: ["Pikachu"] }), ["Pikachu acordou!"]);
+});
+
+test("fala do Campeão na batalha: sem o \"BLUE:\" do começo e com o nome do rival como no resto do jogo", () => {
+  assert.equal(trainerSpeech("{RIVAL}: Ei, {PLAYER}!\nEu sou o Campeão! {RIVAL} venceu.", "Ash"), "Ei, Ash! Eu sou o Campeão! Blue venceu.");
 });

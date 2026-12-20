@@ -661,7 +661,7 @@ const EVENT_TICKETS_FLAG = "FLAG_SLIDEDEX_EVENT_TICKETS";
  * da mesa: o nome do texto no jogo diz quem fala, mesmo com outra pessoa clicada.
  */
 function labelSpeaker(host: ScriptHost, label: string): Speaker | undefined {
-  if (/_Text_Rival(?!Defeat|Victory)[A-Z]/.test(label)) return host.speakerOf?.("OBJ_EVENT_GFX_BLUE");
+  if (/_Text_Rival(?!Defeat|Victory)[A-Z]/.test(label) || label === "PokemonLeague_ChampionsRoom_Text_PostBattle") return host.speakerOf?.("OBJ_EVENT_GFX_BLUE");
   if (/^PalletTown_ProfessorOaksLab_Text_Oak(Choosing|ThisMonIsEnergetic)/.test(label)) return host.speakerOf?.("OBJ_EVENT_GFX_PROF_OAK");
   return undefined;
 }
