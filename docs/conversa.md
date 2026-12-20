@@ -61,6 +61,7 @@ Mostra o que a conversa no chat já fez pelo seu jogo:
 
 - Cada jogador tem 3 missões por dia e 3 por semana, sorteadas só para ele (sempre as mesmas no período).
 - Tipos: capturar Pokémon (de qualquer tipo ou de um tipo do dia), derrotar selvagens, vencer treinadores, evoluir, chegar ao destino de viagens e conversar no chat.
+- Na semana, a partir de 21/12/2026, também entram as do servidor: capturar 3 Pokémon de [Surto](eventos.md) (₽4.000), enfrentar 2 [aparições](aparicoes.md) (₽4.000) e terminar 2 batalhas contra outros jogadores, no Colosseum ou no [torneio](torneio.md) (₽3.000; perder também conta).
 - O prêmio cai na hora e aparece no fim da batalha, na chegada da viagem ou numa resposta no chat.
 - Fechar as 3 do dia paga 3 Ultra Balls; as 3 da semana, 2 Rare Candy.
 - As do dia trocam à meia-noite de Brasília e as da semana na segunda.
@@ -74,7 +75,7 @@ Mostra o que a conversa no chat já fez pelo seu jogo:
 
 ## Conquistas e títulos
 
-- 26 conquistas saem do que o jogador já fez: Pokédex, insígnias, Hall of Fame, shinies, ovos chocados, sequência de conversa, mensagens, missões cumpridas, tempo de jogo, o pódio da [temporada](temporada.md) e os [torneios](torneio.md) vencidos.
+- 31 conquistas saem do que o jogador já fez: Pokédex, insígnias, Hall of Fame, shinies, ovos chocados, sequência de conversa, mensagens, missões cumpridas, tempo de jogo, o pódio da [temporada](temporada.md), os [torneios](torneio.md) (vencer 1 ou 3, chegar à final), as batalhas contra outros jogadores (vencer 10), as [aparições](aparicoes.md) (capturar ou derrotar 1, enfrentar 10) e o [Surto](eventos.md) (capturar 10).
 - Nunca voltam a trancar e são avisadas na hora e no canal de atividade.
 - Qualquer uma desbloqueada pode virar o título que aparece em cima do cartão de treinador.
 - O `.conquistas` mostra as desbloqueadas (com a data) e as que faltam, com o menu para escolher o título.

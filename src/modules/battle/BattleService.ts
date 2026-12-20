@@ -1,4 +1,4 @@
-import { expMultiplier } from "../events/service.js";
+import { expMultiplier, isOutbreakSpecies } from "../events/service.js";
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, StringSelectMenuBuilder, type MessageActionRowComponentBuilder } from "discord.js";
 import type { Container } from "../../core/container.js";
 import { isRareWild } from "../activity/activity.js";
@@ -482,7 +482,7 @@ async function finalize(container: Container, row: BattleRow, outcome: BattleOut
   }
   if (outcome.type === "foe-fainted" && outcome.money) await container.trainers.earn(row.userId, outcome.money);
   // missões e conquistas: capturar e derrotar selvagens
-  if (outcome.type === "caught") extra.push(...((await container.progress?.({ kind: "caught", userId: row.userId, species: outcome.pokemon.species, types: container.gameData.species(outcome.pokemon.species)?.types ?? [], ...(outcome.pokemon.shiny ? { shiny: true } : {}) })) ?? []));
+  if (outcome.type === "caught") extra.push(...((await container.progress?.({ kind: "caught", userId: row.userId, species: outcome.pokemon.species, types: container.gameData.species(outcome.pokemon.species)?.types ?? [], ...(outcome.pokemon.shiny ? { shiny: true } : {}), ...(isOutbreakSpecies(container, outcome.pokemon.species) ? { outbreak: true } : {}) })) ?? []));
   if (outcome.type === "foe-fainted") extra.push(...((await container.progress?.({ kind: "wild-defeated", userId: row.userId })) ?? []));
   if (outcome.type === "blackout") {
     const trainer = await container.trainers.find(row.userId);

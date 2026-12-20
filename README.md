@@ -69,7 +69,7 @@ Junto com o bot há o site [slidedex.squareweb.app](https://slidedex.squareweb.a
 - Cada mensagem no chat adianta a viagem, choca ovos, dá amizade e anda a sequência de dias.
 - Ranking semanal da conversa com prêmios, e a **Hora do Rush**, que dobra tudo por 20 minutos.
 - Pokémon selvagens aparecem no chat; quem clicar primeiro em **Batalhar** leva para o próprio jogo.
-- Missões do dia e da semana, Pokémon da semana e 26 conquistas que viram título no cartão.
+- Missões do dia e da semana, Pokémon da semana e 31 conquistas que viram título no cartão.
 - **O que fazer agora** (`.agora`): o guia de quem está começando ou perdeu o rumo, com o próximo passo da história pelo save, o evento, as missões e a temporada do dia, e dicas do que a pessoa ainda não experimentou.
 - **Temporada** ([detalhes](docs/temporada.md)): o ranking do mês, com pontos por capturas, treinadores, missões, conquistas, insígnias e batalhas entre jogadores, e prêmio para o pódio de cada servidor no dia 1º.
 - **Torneio** ([detalhes](docs/torneio.md)): quem gerencia o servidor abre as inscrições com `.torneio abrir`, os jogadores entram com `.torneio entrar` e o bot monta a chave. Eliminação simples, 1 contra 1, com o time de cada um no nível 50, 24 horas por rodada (quem chamou a batalha e o outro não apareceu passa por W.O.). O campeão ganha ₽20.000, 30 pontos na temporada e a conquista **Campeão do Torneio**.

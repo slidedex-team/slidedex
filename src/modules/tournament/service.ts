@@ -145,6 +145,8 @@ async function settle(container: Container, before: Tournament, after: Tournamen
 }
 
 async function payPrizes(container: Container, tournament: Tournament, now: number): Promise<void> {
+  const finalists = [tournament.champion, tournament.runnerUp].filter((id): id is string => Boolean(id));
+  if (finalists.length) await container.rooms?.save("tournament-final", tournament.guildId + ":" + tournament.id, { players: finalists }, FOREVER).catch(() => undefined);
   if (tournament.champion) {
     await container.trainers.earn(tournament.champion, PRIZES.champion.money);
     await addSeasonPoints(container, tournament.champion, PRIZES.champion.points, now);
@@ -154,6 +156,7 @@ async function payPrizes(container: Container, tournament: Tournament, now: numb
   if (tournament.runnerUp) {
     await container.trainers.earn(tournament.runnerUp, PRIZES.runnerUp.money);
     await addSeasonPoints(container, tournament.runnerUp, PRIZES.runnerUp.points, now);
+    await checkAchievements(container, tournament.runnerUp, now).catch(() => []);
   }
 }
 

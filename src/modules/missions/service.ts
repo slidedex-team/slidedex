@@ -15,6 +15,8 @@ import {
   type AchievementStats,
   type Mission,
   type ProgressEvent,
+  lifetimeStep,
+  TOTAL_PERIOD,
 } from "./rules.js";
 import { addSeasonPoints, seasonPointsOf } from "../season/service.js";
 
@@ -69,6 +71,12 @@ export function missionLabel(container: Container, mission: Mission): string {
       return "Mande " + plural(mission.target, "mensagem", "mensagens") + " que contam no chat";
     case "journey":
       return "Chegue ao destino de " + plural(mission.target, "viagem", "viagens");
+    case "outbreak":
+      return "Capture " + plural(mission.target, "Pokémon", "Pokémon") + " de Surto";
+    case "sighting":
+      return "Enfrente " + plural(mission.target, "aparição", "aparições") + " do servidor";
+    case "link":
+      return "Termine " + plural(mission.target, "batalha", "batalhas") + " contra outros jogadores";
   }
 }
 
@@ -92,6 +100,7 @@ export async function achievementStats(container: Container, userId: string): Pr
   const [stats] = await container.trainers.rankingStats(userId);
   const vars = (await container.campaigns.get(userId))?.state.vars ?? {};
   const chat = await container.chat?.player(userId);
+  const total = (await container.missions?.get(userId, TOTAL_PERIOD)) ?? { progress: {}, done: [] };
   return {
     caught: stats?.caught ?? 0,
     shinies: stats?.shinies ?? 0,
@@ -104,6 +113,11 @@ export async function achievementStats(container: Container, userId: string): Pr
     missions: (await container.missions?.completed(userId)) ?? 0,
     ...((await container.seasons?.podiums(userId)) ?? { podiums: 0, wins: 0 }),
     tournaments: ((await container.rooms?.list<{ userId: string }>("tournament-win").catch(() => [])) ?? []).filter((win) => win.userId === userId).length,
+    finals: ((await container.rooms?.list<{ players: string[] }>("tournament-final").catch(() => [])) ?? []).filter((final) => final.players?.includes(userId)).length,
+    linkWins: stats?.linkWins ?? 0,
+    sightings: total.progress.sightings ?? 0,
+    sightingWins: total.progress.sightingWins ?? 0,
+    outbreak: total.progress.outbreak ?? 0,
   };
 }
 
@@ -144,6 +158,12 @@ export async function recordProgress(container: Container, event: ProgressEvent,
         await payReward(container, userId, group.bonus);
         lines.push("🎉 Todas as missões " + label + " cumpridas! Bônus: " + rewardLabel(container, group.bonus) + ".");
       }
+    }
+    const step = lifetimeStep(event);
+    if (Object.keys(step).length) {
+      const total = await repo.get(userId, TOTAL_PERIOD);
+      for (const [key, value] of Object.entries(step)) total.progress[key] = (total.progress[key] ?? 0) + value;
+      await repo.save(userId, TOTAL_PERIOD, total);
     }
     const fresh = await checkAchievements(container, userId, now);
     await addSeasonPoints(container, userId, seasonPointsOf(event, missionsDone, fresh.length), now);

@@ -24,6 +24,12 @@ export function currentOutbreak(now = Date.now()): Outbreak | undefined {
   return event?.kind === "surto" ? event.outbreak : undefined;
 }
 
+/** A espécie (número da Pokédex) é a do Surto de agora: capturar conta na missão e na conquista do Surto. */
+export function isOutbreakSpecies(container: Container, species: number, now = Date.now()): boolean {
+  const outbreak = currentOutbreak(now);
+  return Boolean(outbreak) && outbreakNames(container, outbreak, false).dex === species;
+}
+
 /** Quantas vezes a personalidade do selvagem é sorteada atrás de um shiny (1 fora da Chuva de Brilho). */
 export function shinyRolls(now = Date.now()): number {
   return currentEvent(now)?.kind === "brilho" ? SHINY_ROLLS : 1;

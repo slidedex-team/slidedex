@@ -31,7 +31,7 @@ Se ninguém sobrar na final, o torneio acaba sem campeão.
 | 🥇 Campeão | ₽20.000, 30 pontos na [temporada](temporada.md) e a conquista **Campeão do Torneio** |
 | 🥈 Vice | ₽8.000 e 10 pontos na temporada |
 
-Quem for campeão 3 vezes ganha a conquista **Lenda do Torneio**.
+Quem for campeão 3 vezes ganha a conquista **Lenda do Torneio**, e os dois finalistas ganham a **Finalista**. As partidas também contam na missão da semana de terminar batalhas contra outros jogadores e na conquista **Duelista** (vencer 10).
 
 ## Comandos
 

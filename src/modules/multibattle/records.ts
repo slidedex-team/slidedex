@@ -26,5 +26,7 @@ export async function recordLinkBattle(container: Container, result: LinkBattleR
     } catch (error) {
       container.logger?.warn("Falha ao gravar o placar da batalha link (" + result.format + ") de " + userId, error);
     }
+    // missões e conquistas (terminar batalhas contra outros jogadores, vencer 10): as linhas ficam no .missoes
+    void container.progress?.({ kind: "link-battle", userId, won: outcome === "win" });
   }
 }

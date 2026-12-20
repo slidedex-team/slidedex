@@ -8,15 +8,19 @@ import type { ChatReward, WildEntry } from "../chat/rules.js";
 
 /** O que acontece no jogo e conta para as missões. */
 export type ProgressEvent =
-  | { kind: "caught"; userId: string; species: number; types: PokemonType[]; shiny?: boolean }
+  | { kind: "caught"; userId: string; species: number; types: PokemonType[]; shiny?: boolean; /** a espécie do Surto de agora */ outbreak?: boolean }
   | { kind: "wild-defeated"; userId: string }
   | { kind: "trainer-win"; userId: string }
   | { kind: "hatched"; userId: string }
   | { kind: "evolved"; userId: string }
   | { kind: "chat"; userId: string; weight: number }
-  | { kind: "journey"; userId: string };
+  | { kind: "journey"; userId: string }
+  /** Uma batalha contra a aparição do servidor (finished: foi quem capturou ou derrotou). */
+  | { kind: "sighting"; userId: string; finished: boolean }
+  /** Uma batalha contra outro jogador que terminou (Colosseum ou torneio). */
+  | { kind: "link-battle"; userId: string; won: boolean };
 
-export type MissionKind = "catch" | "catch-type" | "featured" | "wild" | "trainer" | "evolve" | "chat" | "journey";
+export type MissionKind = "catch" | "catch-type" | "featured" | "wild" | "trainer" | "evolve" | "chat" | "journey" | "outbreak" | "sighting" | "link";
 
 export interface Mission {
   id: string;
@@ -50,6 +54,16 @@ const WEEKLY: Omit<Mission, "id">[] = [
   { kind: "evolve", target: 2, reward: money(4_000) },
   { kind: "journey", target: 5, reward: money(3_000) },
 ];
+
+/** As da semana com o que é do servidor (Surto, aparições e batalhas entre jogadores), a partir desta semana. */
+const WEEKLY_EVENTS: Omit<Mission, "id">[] = [
+  ...WEEKLY,
+  { kind: "outbreak", target: 3, reward: money(4_000) },
+  { kind: "sighting", target: 2, reward: money(4_000) },
+  { kind: "link", target: 2, reward: money(3_000) },
+];
+/** A semana (segunda-feira) em que as missões novas entram no sorteio: mudar no meio da semana trocaria as de todo mundo. */
+export const WEEKLY_EVENTS_FROM = "2026-12-21";
 
 /** Completar as 3 do dia ou as 3 da semana paga um bônus. */
 export const DAILY_BONUS: ChatReward = { money: 0, items: [{ item: "ultra-ball", quantity: 3 }] };
@@ -97,7 +111,8 @@ export function dailyMissions(userId: string, day: string): Mission[] {
 /** As 3 da semana: o Pokémon da semana e mais duas. */
 export function weeklyMissions(userId: string, week: string, featured: number): Mission[] {
   const random = seeded(hash(userId + ":w:" + week));
-  return [{ id: "w-featured", kind: "featured", target: 1, species: featured, reward: FEATURED_REWARD }, ...pick(WEEKLY, 2, random).map((mission) => ({ ...mission, id: "w-" + mission.kind }))];
+  const pool = week >= WEEKLY_EVENTS_FROM ? WEEKLY_EVENTS : WEEKLY;
+  return [{ id: "w-featured", kind: "featured", target: 1, species: featured, reward: FEATURED_REWARD }, ...pick(pool, 2, random).map((mission) => ({ ...mission, id: "w-" + mission.kind }))];
 }
 
 /** O Pokémon da semana (o mesmo para todo mundo): sorteado entre os selvagens do FireRed, sem os raros demais. */
@@ -126,7 +141,21 @@ export function missionStep(mission: Mission, event: ProgressEvent): number {
       return event.kind === "chat" ? 1 : 0;
     case "journey":
       return event.kind === "journey" ? 1 : 0;
+    case "outbreak":
+      return event.kind === "caught" && event.outbreak ? 1 : 0;
+    case "sighting":
+      return event.kind === "sighting" ? 1 : 0;
+    case "link":
+      return event.kind === "link-battle" ? 1 : 0;
   }
+}
+
+/** Os números de sempre que só as missões veem passar (para as conquistas): guardados no período "total". */
+export const TOTAL_PERIOD = "total";
+export function lifetimeStep(event: ProgressEvent): Record<string, number> {
+  if (event.kind === "caught" && event.outbreak) return { outbreak: 1 };
+  if (event.kind === "sighting") return event.finished ? { sightings: 1, sightingWins: 1 } : { sightings: 1 };
+  return {};
 }
 
 export interface MissionProgress {
@@ -167,8 +196,15 @@ export interface AchievementStats {
   /** Vezes no pódio de uma temporada (o ranking do mês) e vezes em 1º. */
   podiums: number;
   wins: number;
-  /** Torneios do servidor vencidos. */
+  /** Torneios do servidor vencidos e finais jogadas. */
   tournaments?: number;
+  finals?: number;
+  /** Batalhas contra outros jogadores vencidas. */
+  linkWins?: number;
+  /** Aparições enfrentadas, as que a pessoa capturou ou derrotou, e Pokémon de Surto capturados. */
+  sightings?: number;
+  sightingWins?: number;
+  outbreak?: number;
 }
 
 export interface Achievement {
@@ -207,6 +243,11 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: "win-3", title: "Dinastia", emoji: "🏛️", description: "Terminar 3 temporadas em 1º lugar.", unlocked: (s) => s.wins >= 3 },
   { id: "tournament-1", title: "Campeão do Torneio", emoji: "🏆", description: "Vencer um torneio do servidor.", unlocked: (s) => (s.tournaments ?? 0) >= 1 },
   { id: "tournament-3", title: "Lenda do Torneio", emoji: "👑", description: "Vencer 3 torneios do servidor.", unlocked: (s) => (s.tournaments ?? 0) >= 3 },
+  { id: "tournament-final", title: "Finalista", emoji: "🥈", description: "Chegar à final de um torneio do servidor.", unlocked: (s) => (s.finals ?? 0) >= 1 },
+  { id: "link-10", title: "Duelista", emoji: "⚔️", description: "Vencer 10 batalhas contra outros jogadores.", unlocked: (s) => (s.linkWins ?? 0) >= 10 },
+  { id: "sighting-1", title: "Caça-Aparições", emoji: "🌟", description: "Capturar ou derrotar uma aparição do servidor.", unlocked: (s) => (s.sightingWins ?? 0) >= 1 },
+  { id: "sighting-10", title: "Força-Tarefa", emoji: "🤝", description: "Enfrentar 10 aparições do servidor.", unlocked: (s) => (s.sightings ?? 0) >= 10 },
+  { id: "outbreak-10", title: "Rei do Surto", emoji: "🌿", description: "Capturar 10 Pokémon de Surto.", unlocked: (s) => (s.outbreak ?? 0) >= 10 },
   { id: "play-10", title: "Viajante", emoji: "🧭", description: "10 horas de jogo.", unlocked: (s) => s.playMs >= 10 * HOUR },
   { id: "play-50", title: "Veterano", emoji: "⏳", description: "50 horas de jogo.", unlocked: (s) => s.playMs >= 50 * HOUR },
 ];

@@ -86,7 +86,8 @@ export async function settleSightingBattle(container: Container, id: string, use
   const name = sightingName(container, updated);
   if (updated.state === "active") {
     store(updated);
-    return ["-# 🌟 O " + name + " do servidor ficou com " + hpPercent(updated) + "% do HP" + (updated.pokemon.status ? " e o status" : "") + " para o próximo que for enfrentar."];
+    const missions = (await container.progress?.({ kind: "sighting", userId, finished: false })) ?? [];
+    return ["-# 🌟 O " + name + " do servidor ficou com " + hpPercent(updated) + "% do HP" + (updated.pokemon.status ? " e o status" : "") + " para o próximo que for enfrentar.", ...missions];
   }
   active.delete(updated.guildId);
   await container.rooms?.delete("sighting", updated.guildId).catch(() => undefined);
@@ -99,9 +100,11 @@ export async function settleSightingBattle(container: Container, id: string, use
   herald?.ended(updated, rewards);
   await herald?.schedule(updated.guildId, now);
   const mine = rewards.find((reward) => reward.userId === userId);
+  const missions = (await container.progress?.({ kind: "sighting", userId, finished: true })) ?? [];
   return [
     "🌟 " + (updated.state === "caught" ? "Você capturou" : "Você derrotou") + " o " + name + " do servidor! +" + SEASON_POINTS.sighting + " pontos na temporada" + (mine ? " e ₽" + mine.money.toLocaleString("pt-BR") + " pela sua parte" : "") + ".",
     ...(rewards.some((reward) => reward.userId !== userId) ? ["-# Quem ajudou a tirar o HP dele também ganhou a parte de cada um."] : []),
+    ...missions,
   ];
 }
 

@@ -6,7 +6,7 @@ import { ChatRepository } from "../../db/repositories/ChatRepository.js";
 import { MissionRepository } from "../../db/repositories/MissionRepository.js";
 import { GameData } from "../gamedata/GameData.js";
 import { dayKey, weekKey, type WildEntry } from "../chat/rules.js";
-import { ACHIEVEMENTS, applyProgress, dailyMissions, featuredSpecies, newAchievements, weeklyMissions, type AchievementStats, type ProgressEvent } from "./rules.js";
+import { ACHIEVEMENTS, applyProgress, dailyMissions, featuredSpecies, lifetimeStep, missionStep, newAchievements, TOTAL_PERIOD, WEEKLY_EVENTS_FROM, weeklyMissions, type AchievementStats, type Mission, type ProgressEvent } from "./rules.js";
 import { recordProgress } from "./service.js";
 
 const NOW = Date.UTC(2026, 11, 15, 15);
@@ -109,4 +109,41 @@ test("missões no jogo: paga a cumprida, o bônus de fechar todas e desbloqueia 
   assert.ok((await missions.completed("u1")) >= 3);
   const again = await recordProgress(container, { kind: "wild-defeated", userId: "u1" }, NOW);
   assert.ok(!again.some((line) => line.includes("Novato")), "a conquista não sai duas vezes");
+});
+test("missões da semana com o que é do servidor: só a partir da semana marcada, e cada uma conta o seu acontecimento", () => {
+  const before = Array.from({ length: 60 }, (_, index) => weeklyMissions("u" + index, "2026-12-14", 25)).flat();
+  assert.ok(before.every((mission) => !["outbreak", "sighting", "link"].includes(mission.kind)), "a semana que já começou não muda");
+  const after = new Set(Array.from({ length: 60 }, (_, index) => weeklyMissions("u" + index, WEEKLY_EVENTS_FROM, 25)).flat().map((mission) => mission.kind));
+  for (const kind of ["outbreak", "sighting", "link"]) assert.ok(after.has(kind as never), kind);
+  const of = (kind: string) => ({ id: "w-" + kind, kind, target: 2, reward: { money: 1, items: [] } }) as Mission;
+  assert.equal(missionStep(of("outbreak"), { kind: "caught", userId: "u", species: 35, types: [], outbreak: true }), 1);
+  assert.equal(missionStep(of("outbreak"), { kind: "caught", userId: "u", species: 35, types: [] }), 0);
+  assert.equal(missionStep(of("sighting"), { kind: "sighting", userId: "u", finished: false }), 1);
+  assert.equal(missionStep(of("link"), { kind: "link-battle", userId: "u", won: false }), 1, "perder também conta");
+  assert.deepEqual(lifetimeStep({ kind: "sighting", userId: "u", finished: true }), { sightings: 1, sightingWins: 1 });
+  assert.deepEqual(lifetimeStep({ kind: "wild-defeated", userId: "u" }), {});
+});
+
+test("conquistas do servidor: aparição, Surto, batalhas entre jogadores e torneio", async () => {
+  const db = await openDatabase("file::memory:");
+  const missions = new MissionRepository(db);
+  const container = {
+    missions,
+    chat: new ChatRepository(db),
+    gameData: await GameData.load(),
+    config: { discord: { prefix: "." } },
+    emojis: { item: () => "", type: () => "" },
+    trainers: { find: async () => ({ userId: "u1" }), earn: async () => undefined, rankingStats: async () => [{ caught: 0, shinies: 0, badges: 0, hallOfFame: 0, playMs: 0, linkWins: 10 }] },
+    bag: { add: async () => undefined },
+    campaigns: { get: async () => undefined },
+    rooms: { list: async (kind: string) => (kind === "tournament-final" ? [{ players: ["u2", "u1"] }] : []) },
+  } as unknown as Container;
+  const lines = await recordProgress(container, { kind: "sighting", userId: "u1", finished: true }, NOW);
+  for (const title of ["Caça-Aparições", "Duelista", "Finalista"]) assert.ok(lines.some((line) => line.includes("**" + title + "**")), title);
+  for (let index = 0; index < 9; index++) await recordProgress(container, { kind: "sighting", userId: "u1", finished: false }, NOW);
+  for (let index = 0; index < 10; index++) await recordProgress(container, { kind: "caught", userId: "u1", species: 35, types: ["fairy" as never], outbreak: true }, NOW);
+  assert.deepEqual((await missions.get("u1", TOTAL_PERIOD)).progress, { sightings: 10, sightingWins: 1, outbreak: 10 });
+  const unlocked = (await missions.achievements("u1")).map((entry) => entry.id);
+  for (const id of ["sighting-1", "sighting-10", "outbreak-10", "link-10", "tournament-final"]) assert.ok(unlocked.includes(id), id);
+  assert.deepEqual((await missions.get("u1", TOTAL_PERIOD)).done, [], "o período total não conta como missão cumprida");
 });
