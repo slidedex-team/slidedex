@@ -16,7 +16,7 @@ interface AppEmoji {
 
 /** O Discord deixa até 2000 emojis por app. */
 const APP_EMOJI_LIMIT = 2000;
-const GROUPS = ["pokemon", "items", "labels", "hp", "overworld"];
+const GROUPS = ["pokemon", "items", "labels", "hp", "overworld", "pixel"];
 
 const format = (emoji: AppEmoji) => "<" + (emoji.animated ? "a" : "") + ":" + emoji.name + ":" + emoji.id + ">";
 const cdn = (emoji: AppEmoji) => "https://cdn.discordapp.com/emojis/" + emoji.id + (emoji.animated ? ".gif" : ".png");

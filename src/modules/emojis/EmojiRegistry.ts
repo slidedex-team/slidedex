@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import type { PokemonType } from "../../domain/types.js";
 import { paths } from "../../shared/paths.js";
+import { pixelEmojiName } from "./pixel.js";
 
 /**
  * Onde cada emoji é usado, só com os nomes (o mesmo em qualquer instalação do bot): o Pokémon pelo número, o item, o
@@ -131,5 +132,23 @@ export class EmojiRegistry {
 
   ui(name: string, fallback = ""): string {
     return this.manifest.ui[name] ?? fallback;
+  }
+
+  private names: { from: EmojiManifest; byName: Map<string, string> } | undefined;
+
+  /** Qualquer app emoji pelo nome ("i_town_map", "place_pokecenter", "e_26a0"). */
+  named(name: string): string | undefined {
+    if (this.names?.from !== this.manifest) {
+      const byName = new Map<string, string>();
+      const { pokemon, items, types, contest, status, ui } = this.manifest;
+      for (const table of [pokemon, items, types, contest, status ?? {}, ui]) for (const value of Object.values(table)) if (value) byName.set(NAME.exec(value)?.[1] ?? "", value);
+      this.names = { from: this.manifest, byName };
+    }
+    return this.names.byName.get(name);
+  }
+
+  /** O emoji em pixel no lugar de um emoji do sistema ("⚠️" vira o app emoji e_26a0); sem o desenho, nada. */
+  pixel(emoji: string): string | undefined {
+    return this.named(pixelEmojiName(emoji));
   }
 }

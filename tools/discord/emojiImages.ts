@@ -14,6 +14,7 @@ import { paths } from "../../src/shared/paths.js";
 import { DECOMP_COMMITS } from "../scraper/battle/scrapeBattleAssets.js";
 import { decodeIndexedPng, parseJascPalette, renderSprite, type IndexedImage } from "../scraper/battle/gba.js";
 import { DecompSource } from "../scraper/decomp/source.js";
+import { pixelEmojiImages } from "./pixelEmojis.js";
 
 /** Imagem crua (RGBA). */
 export interface Raw {
@@ -407,6 +408,12 @@ export async function buildEmojiSet(options: { only?: Set<string>; log?: (line: 
     ["labels", () => labelImages(images, layout)],
     ["hp", () => hpImages(images, layout)],
     ["overworld", () => overworldImages(images, layout, log)],
+    ["pixel", async () => {
+      for (const [name, image] of await pixelEmojiImages(log)) {
+        images.set(name, await squarePng(image));
+        layout.ui.push(name);
+      }
+    }],
   ];
   for (const [group, build] of groups) if (!options.only || options.only.has(group)) await build();
   return { images, layout };

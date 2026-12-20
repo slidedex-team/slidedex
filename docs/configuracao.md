@@ -117,7 +117,14 @@ npx tsx tools/scraper/cli.ts <overworld|pc|shop|trade|slots|teachy-tv|pokedex>
 ### emojis:setup
 
 - Gera todos os emojis do bot a partir dos gráficos do jogo e deixa os **app emojis** do bot iguais a eles.
-- Grupos: Pokémon (ícone do menu), itens (ícone da mochila do FireRed, um disco por tipo para as TMs e HMs), tipos, categorias de concurso e problemas de status (as etiquetas do jogo escritas em português), barra de HP, personagens, prédios e as 8 insígnias de Kanto.
+- Grupos: Pokémon (ícone do menu), itens (ícone da mochila do FireRed, um disco por tipo para as TMs e HMs), tipos, categorias de concurso e problemas de status (as etiquetas do jogo escritas em português), barra de HP, personagens, prédios, as 8 insígnias de Kanto e os **emojis em pixel** (grupo `pixel`).
 - Cria os que faltam, troca só os que mudaram (compara os pixels com os do Discord) e escreve `data/generated/emojis.json`.
-- Opções: `--only pokemon,items,labels,hp,overworld` faz só esses grupos, `--dry-run` mostra o que mudaria sem enviar, `--preview <pasta>` salva os PNGs e `--prune` apaga app emojis que não são mais usados.
+- Opções: `--only pokemon,items,labels,hp,overworld,pixel` faz só esses grupos, `--dry-run` mostra o que mudaria sem enviar, `--preview <pasta>` salva os PNGs e `--prune` apaga app emojis que não são mais usados.
 - Precisa da pasta `assets/` (`npm run assets`) e do token no `.env.local`.
+
+### Emojis em pixel
+
+- O bot não manda emoji do sistema (o do Windows ou do celular): cada emoji dos textos vira o app emoji em pixel com o mesmo desenho, no estilo do GBA. A troca é feita uma vez só, na saída para o Discord (`src/modules/emojis/pixel.ts`, ligada no REST do bot): o texto das mensagens e dos componentes, o emoji dos botões e das opções de menu (o emoji do começo do rótulo vai para o campo de emoji) e as reações. Onde o Discord não mostra app emoji (título de janela, texto cinza de menu, descrição de opção, nome de tópico), o emoji sai. Dentro de código (entre crases) o emoji fica, e a mensagem que passaria do limite do Discord com os app emojis fica com o texto de antes.
+- O nome de cada um é `e_` mais o código do emoji (`e_26a0` é o ⚠️). Os que o jogo já tem usam o app emoji do jogo (`GAME_EMOJIS`): 🗺️ é o Town Map, 🧴 a Repel, 🏥 o Pokémon Center, ☠️ o PSN e outros. ✖️, ✕ e ❌ usam o mesmo desenho, assim como ✔ e ✅ e ❔ e ❓.
+- O grupo `pixel` acha sozinho os emojis do código (`src`, sem os testes) e desenha cada um em 16 px com cores chapadas e contorno escuro (claro nos desenhos escuros), a partir do [Twemoji](https://github.com/jdecked/twemoji) (CC-BY 4.0), reduzido pegando a cor que mais aparece em cada pedaço; o ♂ e o ♀ são desenhados no código, como os do jogo. Os PNGs do Twemoji ficam em `.cache/twemoji`.
+- Usou um emoji novo no código? Rode `npm run emojis:setup -- --only pixel`: o teste `tools/discord/pixelEmojis.test.ts` falha enquanto algum emoji do código não tiver o desenho no bot.

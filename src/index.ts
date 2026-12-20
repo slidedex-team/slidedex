@@ -35,6 +35,7 @@ import { describeActivity } from "./modules/activity/activity.js";
 import { AnnounceFeed } from "./modules/playerThreads/announce.js";
 import { SlideDexClient } from "./core/SlideDexClient.js";
 import { EmojiRegistry } from "./modules/emojis/EmojiRegistry.js";
+import { installPixelEmojis } from "./modules/emojis/pixel.js";
 import { GameData } from "./modules/gamedata/GameData.js";
 import { Translations } from "./modules/i18n/Translations.js";
 import { Permissions } from "./modules/permissions/Permissions.js";
@@ -204,6 +205,8 @@ async function main() {
   }
 
   const client = new SlideDexClient(container, new CommandRegistry(buildCommands()), buildButtons());
+  // nenhum emoji do sistema sai do bot: cada um vira o app emoji em pixel (o texto, os botões e os menus)
+  installPixelEmojis(client.rest, (emoji) => container.emojis.pixel(emoji));
   registerEvents(client);
   announce = new AnnounceFeed(client, container);
   const herald = new EventHerald(client, container, (event) => siteEvent?.(event));
