@@ -3,6 +3,7 @@ import { Tag } from "../components/Badge.js";
 import { ButtonLink } from "../components/Button.js";
 import { EmptyState } from "../components/EmptyState.js";
 import { Icon } from "../components/Icon.js";
+import { EmojiText } from "../components/Emoji.js";
 import { Loading, Skeleton } from "../components/Skeleton.js";
 import { Avatar } from "../components/Sprites.js";
 import { CommunityTabs } from "../components/Tabs.js";
@@ -201,13 +202,15 @@ function Status({ tournament, me, now }: { tournament: TournamentView; me: strin
           <span className="relative grid size-20 place-items-center rounded-md bg-bg-2">
             <Avatar player={champion} size={64} />
             <span className="absolute -top-2 -right-2 text-[26px]" aria-hidden="true">
-              🏆
+              <EmojiText text="🏆" />
             </span>
           </span>
           <div className="min-w-0">
             <p className="pixel-2 truncate">{champion.nome}</p>
             <p className="text-ink-2">Ganhou ₽20.000, 30 pontos na temporada e a conquista Campeão do Torneio.</p>
-            {tournament.runnerUp ? <p className="text-[14px] text-ink-3">🥈 Vice: {name(tournament.runnerUp)} (₽8.000 e 10 pontos)</p> : null}
+            {tournament.runnerUp ? <p className="text-[14px] text-ink-3">
+                <EmojiText text="🥈" /> Vice: {name(tournament.runnerUp)} (₽8.000 e 10 pontos)
+              </p> : null}
           </div>
         </div>
       ) : (
@@ -265,7 +268,7 @@ export default function Torneio() {
     return (
       <Page>
         {header}
-        <EmptyState title="Nenhum torneio agora" art={<span className="text-[48px]">🏆</span>}>
+        <EmptyState title="Nenhum torneio agora" art={<span className="text-[48px]"><EmojiText text="🏆" /></span>}>
           Quem gerencia o servidor abre as inscrições com .torneio abrir, e quem quer jogar entra com .torneio entrar. Quando abrir, a chave aparece aqui e o site avisa.
         </EmptyState>
       </Page>

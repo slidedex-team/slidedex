@@ -8,6 +8,7 @@ import type { FeedEntry } from "../types.js";
 import { BadgeIcon } from "./Badge.js";
 import { ChipGroup } from "./Fields.js";
 import { Icon } from "./Icon.js";
+import { emojiHtml } from "./Emoji.js";
 import { Loading, Skeleton } from "./Skeleton.js";
 import { PokemonSprite } from "./Sprites.js";
 
@@ -75,7 +76,7 @@ export function Feed() {
               </time>
               <Art entry={entry} />
               <div className="min-w-0">
-                <p className="feed-text text-[14.5px] leading-snug md:text-[15px]" dangerouslySetInnerHTML={{ __html: entry.texto }} />
+                <p className="feed-text text-[14.5px] leading-snug md:text-[15px]" dangerouslySetInnerHTML={{ __html: emojiHtml(entry.texto) }} />
                 <small className="mt-0.5 block text-[13px] text-ink-3">
                   <span className="md:hidden">{short(entry.at, now)} · </span>
                   {entry.detalhe}

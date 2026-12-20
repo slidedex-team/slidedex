@@ -1,6 +1,7 @@
 import { ButtonLink } from "../components/Button.js";
 import { Feed } from "../components/Feed.js";
 import { Icon } from "../components/Icon.js";
+import { EmojiText } from "../components/Emoji.js";
 import { MiniMap } from "../components/MiniMap.js";
 import { Loading, Skeleton, Spinner } from "../components/Skeleton.js";
 import { Avatar, PokemonSprite, TrainerPhoto } from "../components/Sprites.js";
@@ -26,7 +27,7 @@ interface Home {
 function EventsPanel({ events }: { events: NonNullable<Home["eventos"]> }) {
   const { agora, proximos } = events;
   const art = (event: GameEventView, size: number) =>
-    event.especie ? <PokemonSprite slug={event.especie.slug} size={size} lazy={false} /> : <span className="grid shrink-0 place-items-center text-[28px]" style={{ width: size, height: size }} aria-hidden="true">{event.emoji}</span>;
+    event.especie ? <PokemonSprite slug={event.especie.slug} size={size} lazy={false} /> : <span className="grid shrink-0 place-items-center text-[28px]" style={{ width: size, height: size }} aria-hidden="true"><EmojiText text={event.emoji} /></span>;
   const main = agora ?? proximos[0];
   const rest = agora ? proximos : proximos.slice(1);
   if (!main) return null;
@@ -53,7 +54,9 @@ function EventsPanel({ events }: { events: NonNullable<Home["eventos"]> }) {
         <ul className="mt-2.5 grid gap-1 text-[13px] text-ink-2">
           {rest.map((event) => (
             <li key={event.inicio} className="flex items-center gap-2">
-              <span aria-hidden="true">{event.emoji}</span>
+              <span aria-hidden="true">
+                <EmojiText text={event.emoji} />
+              </span>
               <span className="min-w-0 flex-1 truncate">
                 <b className="text-ink">{event.nome}</b> · {whenOf(event.inicio)}
               </span>

@@ -10,6 +10,7 @@ import { darkBands, litPixels, seenInDark, type Darkness } from "./dark.js";
 import { mapChange } from "./follow.js";
 import { pinCanvas } from "./eventpin.js";
 import { spread } from "./pinpixels.js";
+import { emojiNodes } from "../components/Emoji.js";
 import { boot } from "../boot.js";
 
 /**
@@ -461,7 +462,7 @@ export function startMap(data: any): () => void {
           "div",
           { class: "ev-pin " + mark.tom, style: "left:" + x + "px;top:" + y + "px;--ox:" + ox + ";--oy:" + oy, title: mark.nome, "data-layer": "eventos" },
           pinCanvas(mark.tom === "evento" ? "evento" : "aparicao", mark.especie, mark.hp),
-          mark.especie ? null : el("b", { class: "ev-emoji" }, mark.emoji),
+          mark.especie ? null : el("b", { class: "ev-emoji" }, ...emojiNodes(mark.emoji)),
         );
         pin.hidden = off;
         stage.append(pin);
@@ -1101,7 +1102,7 @@ export function startMap(data: any): () => void {
       return;
     }
     for (const mark of allMarks())
-      if (mark.mapa === area.map) parts.push(el("p", { class: "ev-note " + mark.tom }, mark.especie ? el("img", { src: "/img/pokemon/" + mark.especie + "/icon.png", alt: "", width: 32, height: 32 }) : null, el("span", {}, el("b", {}, mark.emoji + " " + mark.nome + " agora"), mark.efeito)));
+      if (mark.mapa === area.map) parts.push(el("p", { class: "ev-note " + mark.tom }, mark.especie ? el("img", { src: "/img/pokemon/" + mark.especie + "/icon.png", alt: "", width: 32, height: 32 }) : null, el("span", {}, el("b", {}, ...emojiNodes(mark.emoji + " " + mark.nome + " agora")), mark.efeito)));
     for (const table of area.encounters) {
       parts.push(el("h3", {}, icon(METHOD_ICONS[table.method] || "sprout"), METHOD_LABELS[table.method] || table.method));
       parts.push(

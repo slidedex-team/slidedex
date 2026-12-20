@@ -75,6 +75,33 @@ export function imageRoutes(ctx: SiteContext): Route {
   const file = (key: string, absolute: string, type: string, cache = ASSET_CACHE) =>
     files(key, () => readFile(absolute).then((body) => (type.startsWith("text/") || type.startsWith("font/") ? { status: 200, type, body, gzip: gzipSync(body), cache } : { status: 200, type, body, cache }), () => undefined));
 
+  // os emojis em pixel do bot (o mesmo desenho no site): o nome de cada app emoji no manifesto e o PNG do Discord, guardado
+  const emojiIds = readFile(paths.emojiManifest, "utf8")
+    .then((text) => {
+      const manifest = JSON.parse(text) as Record<string, unknown>;
+      const ids = new Map<string, string>();
+      for (const table of Object.values(manifest))
+        if (table && typeof table === "object") for (const value of Object.values(table as Record<string, unknown>)) if (typeof value === "string") {
+          const match = /^<a?:(\w+):(\d+)>$/.exec(value);
+          if (match) ids.set(match[1]!, match[2]!);
+        }
+      return ids;
+    })
+    .catch(() => new Map<string, string>());
+  const emojiPngs = new Map<string, Promise<Buffer | undefined>>();
+  const emojiPng = (name: string, id: string) => {
+    let pending = emojiPngs.get(name);
+    if (!pending) {
+      pending = fetch("https://cdn.discordapp.com/emojis/" + id + ".png", { signal: AbortSignal.timeout(10_000) })
+        .then(async (response) => (response.ok ? Buffer.from(await response.arrayBuffer()) : undefined))
+        .catch(() => undefined);
+      emojiPngs.set(name, pending);
+      // o que falhou pode dar certo na próxima
+      void pending.then((body) => body || emojiPngs.delete(name));
+    }
+    return pending;
+  };
+
   /** Os quadros lado a lado, numa tira só (o navegador anda por ela com CSS). */
   const strip = (frames: (RgbaImage | undefined)[]) => {
     if (frames.some((frame) => !frame)) return undefined;
@@ -201,6 +228,12 @@ export function imageRoutes(ctx: SiteContext): Route {
     }
     if (slug === "treinador" && extra && /^[a-z0-9-]+\.png$/.test(extra) && parts.length === 3) {
       return file("treinador/" + extra, path.join(paths.assets, "battle", "firered-leafgreen", "trainers", "front", extra), "image/png");
+    }
+    if (slug === "emoji" && extra && /^[a-z0-9_]{1,32}\.png$/.test(extra) && parts.length === 3) {
+      const name = extra.slice(0, -4);
+      const id = (await emojiIds).get(name);
+      const body = id ? await emojiPng(name, id) : undefined;
+      return body ? png(body) : undefined;
     }
     if (slug === "foto" && extra?.endsWith(".png") && parts.length === 3) {
       const body = await photo(extra.slice(0, -4));

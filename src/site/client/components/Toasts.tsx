@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Icon } from "./Icon.js";
+import { EmojiText } from "./Emoji.js";
 
 /** Os avisos rápidos embaixo da tela ("Copiado", "Visual salvo", "Começou o evento"); o do evento tem um botão. */
 interface Toast {
@@ -36,7 +37,9 @@ export function Toasts() {
       {list.map((item) => (
         <div key={item.id} className={"toast" + (item.out ? " out" : "")}>
           {item.img ? <img src={item.img} alt="" /> : item.icon ? <span className="ti"><Icon name={item.icon} /></span> : null}
-          <span>{item.text}</span>
+          <span>
+            <EmojiText text={item.text} />
+          </span>
           {item.action ? (
             <button type="button" className="toast-act" onClick={item.action.run}>
               {item.action.label}

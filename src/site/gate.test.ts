@@ -20,8 +20,8 @@ test("login: a volta depois de entrar é só para páginas deste site", () => {
     assert.equal(safeReturn(bad), undefined, "aceitou " + JSON.stringify(bad));
   }
   // abertos: só a tela de entrar e o que ela usa
-  for (const open of ["/entrar", "/entrar/ir", "/entrar/discord", "/sair", "/saude", "/static/app.js", "/fonte/frlg.ttf", "/img/item/potion.png", "/img/pokemon/pikachu/icon.png"]) assert.ok(isOpen(open.split("/").filter(Boolean)), open);
-  for (const closed of ["/", "/mapa", "/api/eu", "/api/mapa", "/api/ao-vivo", "/img/mapa/kanto/t/0/0_0.png", "/img/mapa/luz/abc.png", "/img/personagem/red-down.png", "/img/foto/red-frente.png", "/img/viagem/1.png", "/img/npc/youngster.png", "/entrar/x/y", "/img/item/a/b.png"]) assert.ok(!isOpen(closed.split("/").filter(Boolean)), closed);
+  for (const open of ["/entrar", "/entrar/ir", "/entrar/discord", "/sair", "/saude", "/static/app.js", "/fonte/frlg.ttf", "/img/item/potion.png", "/img/emoji/e_2728.png", "/img/pokemon/pikachu/icon.png"]) assert.ok(isOpen(open.split("/").filter(Boolean)), open);
+  for (const closed of ["/", "/mapa", "/api/eu", "/api/mapa", "/api/ao-vivo", "/img/mapa/kanto/t/0/0_0.png", "/img/mapa/luz/abc.png", "/img/personagem/red-down.png", "/img/foto/red-frente.png", "/img/viagem/1.png", "/img/npc/youngster.png", "/entrar/x/y", "/img/item/a/b.png", "/img/emoji/a/b.png"]) assert.ok(!isOpen(closed.split("/").filter(Boolean)), closed);
 });
 
 test("login: o site só abre para quem entrou e está no servidor; o resto vai para a tela de entrar, sem cache público", async () => {

@@ -4,7 +4,7 @@ import { json, redirect, type Reply, type SiteRequest } from "./http.js";
 /**
  * O site só abre para quem entrou com o Discord e está num servidor permitido (ctx.access). Ficam abertos só a tela de
  * entrar e o que ela usa: entrar, a ida e a volta do Discord, sair, a saúde (a Square confere), os arquivos de /static,
- * a fonte do jogo e as imagens fixas do jogo que não contam nada da partida de ninguém (Pokémon e itens). O bot passa
+ * a fonte do jogo e as imagens fixas do jogo que não contam nada da partida de ninguém (Pokémon, itens e os emojis em pixel). O bot passa
  * com o SITE_SYNC_TOKEN (envio do progresso, pedidos de viagem, resultados, acontecimentos e a imagem da viagem).
  */
 export function isOpen(parts: string[]): boolean {
@@ -13,7 +13,7 @@ export function isOpen(parts: string[]): boolean {
   if (section === "sair" || section === "saude") return parts.length === 1;
   if (section === "static") return parts.length >= 2;
   if (section === "fonte") return slug === "frlg.ttf" && parts.length === 2;
-  if (section === "img") return (slug === "item" && parts.length === 3) || (slug === "pokemon" && parts.length === 4);
+  if (section === "img") return ((slug === "item" || slug === "emoji") && parts.length === 3) || (slug === "pokemon" && parts.length === 4);
   return false;
 }
 

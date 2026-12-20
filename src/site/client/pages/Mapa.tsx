@@ -2,6 +2,7 @@ import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { EmptyState } from "../components/EmptyState.js";
 import { Spinner } from "../components/Skeleton.js";
 import { Icon } from "../components/Icon.js";
+import { EmojiText } from "../components/Emoji.js";
 import { PokemonSprite } from "../components/Sprites.js";
 import { useGameEvents, useSightings, whenOf } from "../events.js";
 import { store } from "../dom.js";
@@ -157,7 +158,7 @@ function NowRow({ art, title, name, place, children, onGo, className = "" }: { a
       </span>
       <span className="txt">
         <b>
-          {name}
+          <EmojiText text={name} />
           {place ? <small>{" · " + place}</small> : null}
         </b>
         <span className="sub">{children}</span>
@@ -279,14 +280,14 @@ function NowCard() {
       onGo={() => go(sighting.mapa)}
     >
       <HpBar hp={sighting.hp} />
-      {sighting.hp + "% · até " + clockAt(sighting.fim) + (sighting.batalhando ? " · ⚔️" : "")}
+      <EmojiText text={sighting.hp + "% · até " + clockAt(sighting.fim) + (sighting.batalhando ? " · ⚔️" : "")} />
     </NowRow>
   ));
   if (event)
     rows.push(
       <NowRow
         key="evento"
-        art={event.especie ? <PokemonSprite slug={event.especie.slug} kind="icon" size={32} lazy={false} /> : event.emoji}
+        art={event.especie ? <PokemonSprite slug={event.especie.slug} kind="icon" size={32} lazy={false} /> : <EmojiText text={event.emoji} />}
         title={event.efeito}
         name={agora ? event.nome : "Próximo: " + event.nome}
         place={event.lugar?.nome}
@@ -309,7 +310,7 @@ function NowCard() {
     setOpen(!open);
   };
   const summary = [sightings.length ? (sightings.length === 1 ? "1 aparição" : sightings.length + " aparições") : "", agora ? agora.nome : event ? "Próximo: " + event.nome : "", missions.length ? (missions.length === 1 ? "1 missão" : missions.length + " missões") : ""].filter(Boolean).join(" · ");
-  const extra = sightings.length < 3 && event ? (event.especie ? <PokemonSprite slug={event.especie.slug} kind="icon" size={32} lazy={false} /> : <span className="emo">{event.emoji}</span>) : null;
+  const extra = sightings.length < 3 && event ? (event.especie ? <PokemonSprite slug={event.especie.slug} kind="icon" size={32} lazy={false} /> : <span className="emo"><EmojiText text={event.emoji} /></span>) : null;
   return (
     <div className={"map-now" + (open ? " open" : "")}>
       {open ? (
