@@ -98,3 +98,15 @@ export function composePin(tom: "evento" | "aparicao", sprite?: Pixels | null, h
   }
   return { data, width, height };
 }
+
+/**
+ * Onde cada balão de um mesmo lugar fica (em balões, a partir do centro): lado a lado, até 3 por linha, as linhas
+ * centralizadas. Um só fica no centro.
+ */
+export function spread(index: number, total: number): [number, number] {
+  const cols = Math.min(Math.max(total, 1), 3);
+  const rows = Math.ceil(total / cols);
+  const row = Math.floor(index / cols);
+  const inRow = Math.min(total - row * cols, cols);
+  return [index % cols - (inRow - 1) / 2, row - (rows - 1) / 2];
+}

@@ -220,7 +220,7 @@ function OnlineList({ players, ready }: { players: Player[]; ready: boolean }) {
       ) : (
         <p className="text-ink-2">Ninguém jogando agora.</p>
       )}
-      <Link to="/mapa" className="link mt-2">
+      <Link to="/mapa?aba=jogadores" className="link mt-2">
         Ver todos no mapa <Icon name="arrow-right" />
       </Link>
     </section>

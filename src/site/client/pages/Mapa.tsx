@@ -16,6 +16,7 @@ const LAYERS: [string, string, string][] = [
   ["sign", "signpost", "Placas"],
   ["door", "door-open", "Portas"],
   ["item", "circle-dot", "Itens"],
+  ["eventos", "sparkles", "Aparições e Surto"],
 ];
 
 /**

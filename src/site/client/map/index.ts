@@ -9,6 +9,7 @@ import { updateTiles as drawTiles } from "./tiles.js";
 import { darkBands, litPixels, seenInDark, type Darkness } from "./dark.js";
 import { mapChange } from "./follow.js";
 import { pinCanvas } from "./eventpin.js";
+import { spread } from "./pinpixels.js";
 import { boot } from "../boot.js";
 
 /**
@@ -93,7 +94,18 @@ export function startMap(data: any): () => void {
   let tx = 0;
   let ty = 0;
   let selected: any = null;
-  const hidden = new Set<any>();
+  // as camadas desligadas (o seletor de camadas) ficam guardadas: quem escondeu as aparições não vê elas de novo ao voltar
+  const LAYERS_KEY = "sd-mapa-camadas";
+  const hidden = new Set<any>(
+    (() => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(LAYERS_KEY) || "[]");
+        return Array.isArray(saved) ? saved.filter((entry) => typeof entry === "string") : [];
+      } catch {
+        return [];
+      }
+    })(),
+  );
   // o endereço de quando a página abriu (o mapa reescreve a URL ao abrir o lugar)
   const opened = new URLSearchParams(location.search);
   const wantsMe = opened.get("eu") === "1";
@@ -405,11 +417,20 @@ export function startMap(data: any): () => void {
   function paintEvent() {
     for (const node of stage.querySelectorAll(".ev-zone,.ev-pin")) node.remove();
     if (!view) return;
+    const off = hidden.has("eventos");
+    const zones = new Set<string>();
+    const pins: { mark: MapMark; x: number; y: number }[] = [];
     for (const mark of allMarks()) {
       const spots: { x: number; y: number }[] = [];
       if (view.id === data.region)
         for (const area of view.areas.filter((entry) => entry.map === mark.mapa && !entry.soon)) {
-          stage.append(el("div", { class: "ev-zone " + mark.tom, style: box(area) }));
+          const key = mark.tom + "|" + area.x + "," + area.y;
+          if (!zones.has(key)) {
+            zones.add(key);
+            const zone = el("div", { class: "ev-zone " + mark.tom, style: box(area), "data-layer": "eventos" });
+            zone.hidden = off;
+            stage.append(zone);
+          }
           spots.push(centerOf(area));
         }
       if (!spots.length) {
@@ -421,16 +442,27 @@ export function startMap(data: any): () => void {
           spots.push({ x: door.x, y: door.y - 16 });
         }
       }
-      for (const spot of spots)
-        stage.append(
-          el(
-            "div",
-            { class: "ev-pin " + mark.tom, style: "left:" + spot.x + "px;top:" + spot.y + "px", title: mark.nome },
-            pinCanvas(mark.tom, mark.especie, mark.hp),
-            mark.especie ? null : el("b", { class: "ev-emoji" }, mark.emoji),
-          ),
-        );
+      for (const spot of spots) pins.push({ mark, ...spot });
     }
+    // vários no mesmo lugar (duas aparições na mesma rota, o Surto e uma aparição) ficam lado a lado, até 3 por linha
+    const groups = new Map<string, typeof pins>();
+    for (const pin of pins) {
+      const key = Math.round(pin.x) + "," + Math.round(pin.y);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key)!.push(pin);
+    }
+    for (const group of groups.values())
+      group.forEach(({ mark, x, y }, index) => {
+        const [ox, oy] = spread(index, group.length);
+        const pin = el(
+          "div",
+          { class: "ev-pin " + mark.tom, style: "left:" + x + "px;top:" + y + "px;--ox:" + ox + ";--oy:" + oy, title: mark.nome, "data-layer": "eventos" },
+          pinCanvas(mark.tom, mark.especie, mark.hp),
+          mark.especie ? null : el("b", { class: "ev-emoji" }, mark.emoji),
+        );
+        pin.hidden = off;
+        stage.append(pin);
+      });
   }
   eventWatchers.add(paintEvent);
   offs.push(() => eventWatchers.delete(paintEvent));
@@ -761,7 +793,7 @@ export function startMap(data: any): () => void {
   function goToMe(panel = true) {
     if (!me || !me.voce) return;
     // a viagem ainda não chegou: quando chegar, se ele está andando, vai até o boneco
-    if (!travel) loadTravel().then(() => walkerSpot() && goToMe());
+    if (!travel) loadTravel().then(() => walkerSpot() && goToMe(panel));
     const spot = walkerSpot();
     if (spot) follow = true;
     const where = spot && data.views[spot.v] ? { view: spot.v, x: spot.x, y: spot.y } : { view: me.voce.view, x: me.voce.x + 8, y: me.voce.y + 8 };
@@ -1990,9 +2022,15 @@ export function startMap(data: any): () => void {
     }
   });
   for (const box of document.querySelectorAll<HTMLInputElement>("#layers input[data-kind]")) {
+    box.checked = !hidden.has(box.dataset.kind);
     box.addEventListener("change", () => {
       if (box.checked) hidden.delete(box.dataset.kind);
       else hidden.add(box.dataset.kind);
+      try {
+        localStorage.setItem(LAYERS_KEY, JSON.stringify([...hidden]));
+      } catch {
+        // sem armazenamento (aba anônima): vale só até sair do mapa
+      }
       for (const node of stage.querySelectorAll<HTMLElement>("[data-layer]")) node.hidden = hidden.has(node.dataset.layer);
       tagZoom = 0;
       scheduleTags();
@@ -2023,7 +2061,14 @@ export function startMap(data: any): () => void {
         reloadImage();
         renderStage();
         // abrindo o mapa (sem um lugar nem um jogador na URL), ele já vai até você
-        if (wantsMe || (!opened.get("local") && !opened.get("jogador"))) goToMe();
+        if (wantsMe || (!opened.get("local") && !opened.get("jogador"))) {
+          // o "Ver todos no mapa" do início: vai até você, mas a aba que fica aberta é a lista de jogadores
+          if (opened.get("aba") === "jogadores") {
+            goToMe(false);
+            showMe(false);
+            showPlayersTab();
+          } else goToMe();
+        }
         else if (selected) selectMarker(selected);
       })
       .catch(() => {});
@@ -2126,6 +2171,11 @@ export function startMap(data: any): () => void {
     panel.hidden = name !== "lugar";
   }
   for (const tab of tabs) tab.addEventListener("click", () => showTab(tab.dataset.ptab ?? "jogadores"));
+  function showPlayersTab() {
+    showTab("jogadores");
+    setPanel(true);
+    if (mobile.matches) panelWrap.classList.add("open");
+  }
   function openSheet(expand = true) {
     showTab("lugar");
     setPanel(true);

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { composePin, opaqueBox, PIN_SIZE, pinHeight, type Pixels } from "./client/map/pinpixels.js";
+import { spread, composePin, opaqueBox, PIN_SIZE, pinHeight, type Pixels } from "./client/map/pinpixels.js";
 
 /** Um ícone de 32x32 com o Pokémon no canto de baixo, como os da Gen 3. */
 function icon(): Pixels {
@@ -42,4 +42,14 @@ test("balão do evento: a barra de HP enche na proporção e muda de cor como no
   assert.equal(bar(10)[0], "168,64,72");
   assert.ok(bar(0).every((color) => color === "72,72,72"));
   assert.equal(composePin("evento").height, PIN_SIZE, "sem HP, só o círculo");
+});
+
+test("balões no mesmo lugar: lado a lado, até 3 por linha, centralizados", () => {
+  assert.deepEqual(spread(0, 1), [0, 0]);
+  assert.deepEqual([spread(0, 2), spread(1, 2)], [[-0.5, 0], [0.5, 0]]);
+  assert.deepEqual([0, 1, 2].map((index) => spread(index, 3)), [[-1, 0], [0, 0], [1, 0]]);
+  // 4: três em cima e um embaixo, no meio
+  assert.deepEqual([0, 1, 2, 3].map((index) => spread(index, 4)), [[-1, -0.5], [0, -0.5], [1, -0.5], [0, 0.5]]);
+  const five = [0, 1, 2, 3, 4].map((index) => spread(index, 5).join(","));
+  assert.equal(new Set(five).size, 5, "nenhum fica em cima do outro");
 });
