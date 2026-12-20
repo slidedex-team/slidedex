@@ -98,6 +98,8 @@ export type SiteFeedEvent = { at: number } & (
   | { tipo: "conquista"; userId: string; titulo: string }
   /** um evento começou (Surto, Chuva de Brilho, EXP em Dobro): até quando, e no Surto a espécie e o lugar */
   | { tipo: "evento"; evento: "surto" | "brilho" | "experiencia"; fim: number; especie?: number; lugar?: string }
+  /** o torneio do servidor: abriu as inscrições, começou uma rodada ou acabou (com o campeão); só quem é do servidor vê */
+  | { tipo: "torneio"; guildId: string; estado: "inscricoes" | "rodada" | "fim"; rodada?: string; fim?: number; userId?: string }
   /** uma aparição do servidor: começou, ou acabou (quem capturou ou derrotou, ou foi embora); só quem é do servidor vê */
   | { tipo: "aparicao"; guildId: string; estado: "apareceu" | "capturou" | "derrotou" | "foi-embora"; especie: number; nivel: number; lugar: string; mapa: string; fim: number; userId?: string; shiny?: boolean }
 );
@@ -115,6 +117,23 @@ export interface SiteSighting {
   fim: number;
   /** alguém está batalhando com ele agora */
   batalhando?: boolean;
+}
+
+/** O torneio de um servidor como o site mostra: a chave, as partidas e os nomes de quem joga (o nome no servidor). */
+export interface SiteTournament {
+  id: string;
+  guildId: string;
+  servidor: string;
+  status: "inscricoes" | "andamento" | "fim";
+  closesAt: number;
+  deadline?: number;
+  endedAt?: number;
+  cancelled?: boolean;
+  champion?: string;
+  runnerUp?: string;
+  players: string[];
+  rounds: { a: string; b: string | null; winner?: string | null; how?: string; ready: string[] }[][];
+  nomes: Record<string, string>;
 }
 
 /** O que o site precisa de cada jogador para desenhar o mapa no ponto da história dele. */
@@ -176,6 +195,9 @@ export class SiteSync {
   /** As aparições de agora que ainda vão para o site (só a lista mais nova importa). */
   private sightingList: SiteSighting[] | undefined;
   private sightingTimer: NodeJS.Timeout | undefined;
+  /** Os torneios de agora (a lista inteira; só a mais nova importa). */
+  private tournamentList: SiteTournament[] | undefined;
+  private tournamentTimer: NodeJS.Timeout | undefined;
 
   constructor(
     private readonly options: { url: string; token: string; source: SiteSyncSource; logger: Logger; delayMs?: number; retryMs?: number; fetch?: typeof fetch },
@@ -265,6 +287,39 @@ export class SiteSync {
   sightings(list: SiteSighting[]): void {
     this.sightingList = list;
     this.scheduleSightings(this.options.delayMs ?? 300);
+  }
+
+  /** Os torneios de agora (a lista inteira): vai logo, e a mais nova substitui a que ainda não foi. */
+  tournaments(list: SiteTournament[]): void {
+    this.tournamentList = list;
+    this.scheduleTournaments(this.options.delayMs ?? 300);
+  }
+
+  private scheduleTournaments(ms: number): void {
+    if (this.tournamentTimer) return;
+    this.tournamentTimer = setTimeout(() => {
+      this.tournamentTimer = undefined;
+      void this.sendTournaments();
+    }, ms);
+    this.tournamentTimer.unref?.();
+  }
+
+  async sendTournaments(): Promise<void> {
+    const list = this.tournamentList;
+    if (!list) return;
+    this.tournamentList = undefined;
+    try {
+      const response = await (this.options.fetch ?? fetch)(this.options.url.replace(/\/$/, "") + "/api/bot/torneios", {
+        method: "POST",
+        headers: { authorization: "Bearer " + this.options.token, "content-type": "application/json" },
+        body: JSON.stringify({ torneios: list }),
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!response.ok) throw new Error("O site respondeu " + response.status);
+    } catch {
+      this.tournamentList ??= list;
+      this.scheduleTournaments(Math.max(this.options.retryMs ?? 1000, 5000));
+    }
   }
 
   private scheduleSightings(ms: number): void {

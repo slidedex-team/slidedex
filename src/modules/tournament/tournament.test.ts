@@ -14,7 +14,7 @@ import { GameData } from "../gamedata/GameData.js";
 import { flatLevel, linkBattleHooks, lobbyCard, setLobbyLevel, setPicks, startTeamBattle, teamAction } from "../multibattle/MultiBattleService.js";
 import { TrainerService } from "../trainers/TrainerService.js";
 import { closeRound, pairRound, pendingMatch, recordWin, roundName, ROUND_MS, startTournament, type Tournament } from "./rules.js";
-import { joinTournament, leaveTournament, openTournament, playMatch, resetTournaments, startNow, tournamentBattleEnded, tournamentCard, tournamentIn } from "./service.js";
+import { joinTournament, leaveTournament, openTournament, playMatch, resetTournaments, startNow, TournamentHerald, tournamentBattleEnded, tournamentCard, tournamentIn } from "./service.js";
 
 const data = await GameData.load();
 const NOW = Date.UTC(2026, 11, 20, 18);
@@ -114,6 +114,26 @@ test("torneio: inscrições, a sala no nível 50 sem escolha e o fim da batalha 
   const done = tournamentIn("g")!;
   assert.deepEqual([done.status, done.champion, done.runnerUp], ["fim", "u1", "u2"]);
   assert.equal((await trainers.find("u1"))!.money - before, 20_000);
+  linkBattleHooks.tournament = undefined;
+  resetTournaments();
+});
+test("torneio: o site recebe a chave e o aviso quando abre, começa uma rodada e acaba", async () => {
+  resetTournaments();
+  const events: { estado: string; rodada?: string; userId?: string }[] = [];
+  const lists: unknown[][] = [];
+  const client = { guilds: { cache: new Map() }, users: { cache: new Map() } } as never;
+  const herald = new TournamentHerald(client, {} as Container, { event: (event) => void events.push(event as never), tournaments: (list) => void lists.push(list) });
+  const open = base(["a", "b"]);
+  herald.changed(undefined, open, NOW);
+  const started = startTournament(open, NOW, keep);
+  herald.changed(open, started, NOW);
+  const done = recordWin(started, "a", "b", NOW)!;
+  herald.changed(started, done, NOW);
+  herald.changed(done, done, NOW);
+  assert.deepEqual(events.map((event) => [event.estado, event.rodada, event.userId]), [["inscricoes", undefined, undefined], ["rodada", "Final", undefined], ["fim", undefined, "a"]]);
+  await herald.pushSite(NOW);
+  const last = lists.at(-1) as { guildId: string; servidor: string; nomes: Record<string, string> }[];
+  assert.equal(last.length, 0, "só os que estão no mapa do bot (este teste não salvou nenhum)");
   linkBattleHooks.tournament = undefined;
   resetTournaments();
 });

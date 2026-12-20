@@ -1,6 +1,7 @@
 import type { SiteContext } from "../context.js";
 import { feedEntry, feedVisible, sightingView, type FeedRecord } from "../feed.js";
-import type { SiteSighting } from "../../modules/site/SiteSync.js";
+import type { SiteSighting, SiteTournament } from "../../modules/site/SiteSync.js";
+import { tournamentView } from "../tournament.js";
 import { LiveServer } from "../live.js";
 import { parseCookies } from "../auth.js";
 import type { PlayerRecord } from "../players.js";
@@ -19,6 +20,7 @@ export function createLive(ctx: SiteContext, views: SiteViews, place: (label: st
     for (const record of records) bus.publish({ type: "event", kind: "feed", data: record });
   };
   feed.onSightings = (list) => bus.publish({ type: "event", kind: "aparicoes", data: list });
+  feed.onTournaments = (list) => bus.publish({ type: "event", kind: "torneios", data: list });
   const name = (viewer: string | undefined) => {
     const mine = ctx.guildsOf(viewer);
     return (userId: string) => {
@@ -44,6 +46,11 @@ export function createLive(ctx: SiteContext, views: SiteViews, place: (label: st
       if (event.type === "event" && event.kind === "aparicoes") {
         const guilds = ctx.guildsOf(userId);
         return [{ type: "event", kind: "aparicoes", data: (event.data as SiteSighting[]).filter((sighting) => guilds.has(sighting.guildId) && sighting.fim > Date.now()).map((sighting) => sightingView(catalog, sighting)) }];
+      }
+      // os torneios: só os dos servidores de quem está vendo
+      if (event.type === "event" && event.kind === "torneios") {
+        const guilds = ctx.guildsOf(userId);
+        return [{ type: "event", kind: "torneios", data: (event.data as SiteTournament[]).filter((tournament) => guilds.has(tournament.guildId)).map((tournament) => tournamentView(players, tournament)) }];
       }
       if (event.type === "event") return !event.userId || event.userId === userId ? [{ type: "event", kind: event.kind, data: event.data }] : [];
       const jogadores = views.playersFor(userId, event.records);

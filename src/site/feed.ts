@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import type { SiteFeedEvent, SiteSighting } from "../modules/site/SiteSync.js";
+import type { SiteFeedEvent, SiteSighting, SiteTournament } from "../modules/site/SiteSync.js";
 import type { Catalog } from "./catalog.js";
 import { html, type Html } from "./html.js";
 import { EVENT_INFO, EVENT_KINDS, type EventKind } from "../modules/events/rules.js";
@@ -25,6 +25,8 @@ export interface FeedEntry {
   imagem: { pokemon: string } | { insignia: number } | { icone: string };
   /** O começo de um evento ou de uma aparição: o site avisa na hora (aviso: o texto pronto) e o mapa marca o lugar. */
   evento?: { nome: string; emoji: string; fim: number; mapa?: string; aviso?: string };
+  /** O aviso na hora que leva a uma página (o torneio: abriu, começou uma rodada, acabou). */
+  alerta?: { aviso: string; link: string; botao: string };
 }
 
 const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -35,9 +37,50 @@ const guildId = (value: unknown) => (typeof value === "string" && /^\d{5,25}$/.t
 const mapId = (value: unknown) => (typeof value === "string" && /^MAP_[A-Z0-9_]{1,60}$/.test(value) ? value : undefined);
 const SIGHTING_STATES = ["apareceu", "capturou", "derrotou", "foi-embora"] as const;
 
-/** Só quem é do servidor da aparição vê o aviso dela; o resto do "Acontecendo" é de todo mundo. */
+/** Só quem é do servidor da aparição ou do torneio vê o aviso dele; o resto do "Acontecendo" é de todo mundo. */
 export function feedVisible(record: SiteFeedEvent, guilds: Set<string>): boolean {
-  return record.tipo !== "aparicao" || guilds.has(record.guildId);
+  return (record.tipo !== "aparicao" && record.tipo !== "torneio") || guilds.has(record.guildId);
+}
+
+const TOURNAMENT_STATES = ["inscricoes", "andamento", "fim"] as const;
+const HOW = ["batalha", "wo", "bye", "sorteio", "ninguem"];
+
+/** Confere os torneios que chegaram do bot (a chave inteira de cada servidor). */
+export function parseTournaments(body: unknown): SiteTournament[] {
+  const list = (body as { torneios?: unknown })?.torneios;
+  if (!Array.isArray(list)) throw new Error("Esperava { torneios: [...] }");
+  const time = (value: unknown) => (typeof value === "number" && Number.isFinite(value) ? value : undefined);
+  return list.slice(0, 50).flatMap((entry): SiteTournament[] => {
+    const e = entry as Record<string, unknown>;
+    const guild = guildId(e.guildId);
+    const id = short(e.id, 30);
+    const status = TOURNAMENT_STATES.includes(e.status as (typeof TOURNAMENT_STATES)[number]) ? (e.status as SiteTournament["status"]) : undefined;
+    const closesAt = time(e.closesAt);
+    if (!guild || !id || !status || closesAt === undefined) return [];
+    const players = (Array.isArray(e.players) ? e.players : []).map(userId).filter((value): value is string => Boolean(value)).slice(0, 64);
+    const known = new Set(players);
+    const member = (value: unknown) => (typeof value === "string" && known.has(value) ? value : undefined);
+    const rounds = (Array.isArray(e.rounds) ? e.rounds : []).slice(0, 8).map((round) =>
+      (Array.isArray(round) ? round : []).slice(0, 32).flatMap((match) => {
+        const m = match as Record<string, unknown>;
+        const a = member(m.a);
+        if (!a) return [];
+        const b = m.b === null ? null : member(m.b);
+        if (b === undefined) return [];
+        const winner = m.winner === null ? null : member(m.winner);
+        const how = typeof m.how === "string" && HOW.includes(m.how) ? m.how : undefined;
+        const ready = (Array.isArray(m.ready) ? m.ready : []).map(member).filter((value): value is string => Boolean(value));
+        return [{ a, b, ...(winner !== undefined ? { winner } : {}), ...(how ? { how } : {}), ready }];
+      }),
+    );
+    const names = (e.nomes ?? {}) as Record<string, unknown>;
+    const nomes = Object.fromEntries(players.map((player) => [player, short(names[player], 40) ?? "Treinador"]));
+    const champion = member(e.champion);
+    const runnerUp = member(e.runnerUp);
+    const deadline = time(e.deadline);
+    const endedAt = time(e.endedAt);
+    return [{ id, guildId: guild, servidor: short(e.servidor, 60) ?? "Servidor", status, closesAt, ...(deadline !== undefined ? { deadline } : {}), ...(endedAt !== undefined ? { endedAt } : {}), ...(e.cancelled ? { cancelled: true } : {}), ...(champion ? { champion } : {}), ...(runnerUp ? { runnerUp } : {}), players, rounds, nomes }];
+  });
 }
 
 /** A aparição como o navegador recebe: com o nome e o slug da espécie (a imagem e o link da Pokédex). */
@@ -140,6 +183,15 @@ export function parseFeedEvents(body: unknown): SiteFeedEvent[] {
         if (!guild || !estado || !especie || !lugar || !mapa || !fim) return [];
         return [{ at, tipo: "aparicao", guildId: guild, estado, especie, nivel: Math.max(1, Math.min(100, Number(e.nivel) || 1)), lugar, mapa, fim, ...(who ? { userId: who } : {}), ...(e.shiny ? { shiny: true } : {}) }];
       }
+      case "torneio": {
+        const guild = guildId(e.guildId);
+        const estado = ["inscricoes", "rodada", "fim"].includes(e.estado as string) ? (e.estado as "inscricoes" | "rodada" | "fim") : undefined;
+        const fim = typeof e.fim === "number" && Number.isFinite(e.fim) ? e.fim : undefined;
+        const who = userId(e.userId);
+        const rodada = short(e.rodada, 30);
+        if (!guild || !estado) return [];
+        return [{ at, tipo: "torneio", guildId: guild, estado, ...(rodada ? { rodada } : {}), ...(fim ? { fim } : {}), ...(who ? { userId: who } : {}) }];
+      }
       default:
         return [];
     }
@@ -155,6 +207,9 @@ export class FeedStore {
   /** As aparições de agora (a lista inteira que o bot mandou por último). */
   private sightingList: SiteSighting[] = [];
   onSightings: ((list: SiteSighting[]) => void) | undefined;
+  /** Os torneios de agora de cada servidor (a lista inteira que o bot mandou por último). */
+  private tournamentList: SiteTournament[] = [];
+  onTournaments: ((list: SiteTournament[]) => void) | undefined;
 
   constructor(private readonly file: string | undefined) {
     if (!file) return;
@@ -162,6 +217,11 @@ export class FeedStore {
       this.sightingList = parseSightings({ aparicoes: JSON.parse(readFileSync(this.sightingsFile()!, "utf8")) as unknown });
     } catch {
       // sem aparições guardadas
+    }
+    try {
+      this.tournamentList = parseTournaments({ torneios: JSON.parse(readFileSync(file.replace(/(\.json)?$/, "-torneios.json"), "utf8")) as unknown });
+    } catch {
+      // sem torneios guardados
     }
     try {
       const saved = JSON.parse(readFileSync(file, "utf8")) as unknown;
@@ -189,6 +249,21 @@ export class FeedStore {
       writeFileSync(file, JSON.stringify(list));
     }
     this.onSightings?.(list);
+    return list.length;
+  }
+
+  tournaments(): SiteTournament[] {
+    return this.tournamentList;
+  }
+
+  putTournaments(list: SiteTournament[]): number {
+    this.tournamentList = list;
+    if (this.file) {
+      const file = this.file.replace(/(\.json)?$/, "-torneios.json");
+      mkdirSync(path.dirname(file), { recursive: true });
+      writeFileSync(file, JSON.stringify(list));
+    }
+    this.onTournaments?.(list);
     return list.length;
   }
 
@@ -320,6 +395,37 @@ export function feedEntry(catalog: Catalog, record: FeedRecord, name: (userId: s
         detalhe: "Aparição",
         imagem,
         evento: { nome: marca.nome, emoji: marca.emoji, fim: record.fim, aviso: (record.estado === "capturou" ? "🎉 " : "⚔️ ") + (winner ?? "Um treinador") + " " + verb + " o " + label + " da aparição!" },
+      };
+    }
+    case "torneio": {
+      const at = (time: number) => new Date(time).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" });
+      const imagem = { icone: "trophy" };
+      if (record.estado === "inscricoes")
+        return {
+          ...base,
+          grupo: "outro",
+          texto: html`As inscrições do <b>torneio</b> do servidor abriram`.value,
+          detalhe: record.fim ? "Torneio · começa às " + at(record.fim) : "Torneio",
+          imagem,
+          alerta: { aviso: "🏆 As inscrições do torneio abriram! Entre com .torneio entrar" + (record.fim ? " até " + at(record.fim) : "") + ".", link: "/torneio", botao: "Ver o torneio" },
+        };
+      if (record.estado === "rodada")
+        return {
+          ...base,
+          grupo: "batalha",
+          texto: html`Começou a <b>${record.rodada ?? "rodada"}</b> do torneio do servidor`.value,
+          detalhe: "Torneio",
+          imagem,
+          alerta: { aviso: "🏆 Começou a " + (record.rodada ?? "rodada") + " do torneio! Veja a sua partida na chave.", link: "/torneio", botao: "Ver a chave" },
+        };
+      const champion = record.userId ? name(record.userId) : undefined;
+      return {
+        ...base,
+        grupo: "batalha",
+        texto: record.userId ? html`${who(record.userId, true)} é o campeão do <b>torneio</b> do servidor!`.value : html`O <b>torneio</b> do servidor acabou sem campeão`.value,
+        detalhe: "Torneio",
+        imagem,
+        alerta: { aviso: record.userId ? "🏆 " + (champion ?? "Um treinador") + " é o campeão do torneio!" : "🏆 O torneio acabou sem campeão.", link: "/torneio", botao: "Ver a chave" },
       };
     }
   }

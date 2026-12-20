@@ -33,6 +33,12 @@ const ACHIEVEMENT_KIND: Record<string, { icon: IconName; stat: keyof Achievement
   play: { icon: "clock", stat: "playMs", unit: 3_600_000 },
   podium: { icon: "trophy", stat: "podiums" },
   win: { icon: "trophy", stat: "wins" },
+  tournament: { icon: "trophy", stat: "tournaments" },
+  "tournament-final": { icon: "trophy", stat: "finals" },
+  link: { icon: "swords", stat: "linkWins" },
+  "sighting-1": { icon: "star", stat: "sightingWins" },
+  sighting: { icon: "star", stat: "sightings" },
+  outbreak: { icon: "sprout", stat: "outbreak" },
 };
 
 /** Os pontos do chat nesta semana nos servidores do site (os de outra semana já não valem). */
@@ -126,7 +132,7 @@ export function createCommunity(ctx: SiteContext, views: SiteViews) {
             },
             conquistas: ACHIEVEMENTS.map((entry) => {
               const [prefix = "", goalText] = entry.id.split("-");
-              const kind = ACHIEVEMENT_KIND[prefix] ?? { icon: "star" as IconName, stat: "caught" as const };
+              const kind = ACHIEVEMENT_KIND[entry.id] ?? ACHIEVEMENT_KIND[prefix] ?? { icon: "star" as IconName, stat: "caught" as const };
               const goal = Number(goalText) || 1;
               const value = Math.floor((data.progress[kind.stat] ?? 0) / (kind.unit ?? 1));
               return { id: entry.id, nome: entry.title, descricao: entry.description, icone: kind.icon, tem: unlocked.has(entry.id), valor: Math.min(value, goal), meta: goal, titulo: entry.id === data.title };

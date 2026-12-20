@@ -14,7 +14,7 @@ export function sectionOf(pathname: string): Section | null {
   const first = pathname.split("/")[1] ?? "";
   if (!first) return "inicio";
   if (first === "mapa") return "mapa";
-  if (first === "ranking" || first === "jogadores") return "ranking";
+  if (first === "ranking" || first === "jogadores" || first === "torneio") return "ranking";
   if (["pokedex", "golpes", "itens", "npcs"].includes(first)) return "pokedex";
   if (first === "comandos") return "guia";
   if (first === "perfil" || first === "personagem") return "voce";

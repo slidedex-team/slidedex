@@ -85,6 +85,10 @@ export function useSightings(): SightingView[] {
 /** O aviso na hora, em qualquer tela: começou um evento ou uma aparição (o lugar dele fica a um clique no mapa). */
 export function useEventAlerts(): void {
   useLiveEvent("feed", (entry) => {
+    const alert = entry.alerta;
+    if (alert) toast(alert.aviso, { icon: "trophy", ms: 10_000, ...(location.pathname === alert.link ? {} : { action: { label: alert.botao, run: () => navigate(alert.link) } }) });
+  });
+  useLiveEvent("feed", (entry) => {
     const event = entry.evento;
     if (!event || event.fim <= Date.now()) return;
     const map = event.mapa;

@@ -36,7 +36,7 @@ export function CatalogTabs({ active }: { active: "pokedex" | "golpes" | "itens"
 }
 
 /** Ranking e Jogadores: a comunidade do servidor. */
-export function CommunityTabs({ active }: { active: "ranking" | "jogadores" }) {
+export function CommunityTabs({ active }: { active: "ranking" | "jogadores" | "torneio" }) {
   return (
     <Tabs
       label="Comunidade"
@@ -44,6 +44,7 @@ export function CommunityTabs({ active }: { active: "ranking" | "jogadores" }) {
       items={[
         { id: "ranking", label: "Ranking", href: "/ranking" },
         { id: "jogadores", label: "Jogadores", href: "/jogadores" },
+        { id: "torneio", label: "Torneio", href: "/torneio" },
       ]}
     />
   );

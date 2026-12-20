@@ -44,7 +44,7 @@ import { SpriteRepository } from "./modules/sprites/SpriteRepository.js";
 import { TrainerService } from "./modules/trainers/TrainerService.js";
 import { daycareIds } from "./modules/campaign/state.js";
 import { warmBattleAnimations } from "./modules/battle-anim/pool.js";
-import { SiteSync, type SiteFeedEvent, type SiteSighting } from "./modules/site/SiteSync.js";
+import { SiteSync, type SiteFeedEvent, type SiteSighting, type SiteTournament } from "./modules/site/SiteSync.js";
 import { siteFeedEvent, siteProfile } from "./modules/site/profile.js";
 import { SiteRequests } from "./modules/site/SiteRequests.js";
 import { abilitiesOf, REPELS, setJourneyRouteSource } from "./modules/campaign/service.js";
@@ -110,6 +110,8 @@ async function main() {
   let siteEvent: ((event: SiteFeedEvent) => void) | undefined;
   // as aparições de agora de cada servidor (o mapa do site marca o lugar e mostra o HP)
   let siteSightings: ((list: SiteSighting[]) => void) | undefined;
+  // os torneios de cada servidor (a página Torneio do site mostra a chave ao vivo)
+  let siteTournaments: ((list: SiteTournament[]) => void) | undefined;
   // o canal de avisos de cada servidor (o .adm canais avisos): o mesmo Acontecendo, em cartão agrupado
   let announce: AnnounceFeed | undefined;
   container.activity = (event) => {
@@ -172,6 +174,7 @@ async function main() {
     });
     siteEvent = (event) => sync.event(event);
     siteSightings = (list) => sync.sightings(list);
+    siteTournaments = (list) => sync.tournaments(list);
     // os pedidos feitos no site (partir, continuar, Repel, cancelar a viagem) chegam na hora (long-poll); o progresso
     // novo vai antes da resposta, para o site já mostrar a viagem quando a resposta chegar
     siteRequests = new SiteRequests({
@@ -202,7 +205,7 @@ async function main() {
   registerEvents(client);
   announce = new AnnounceFeed(client, container);
   const herald = new EventHerald(client, container, (event) => siteEvent?.(event));
-  const tournaments = new TournamentHerald(client, container);
+  const tournaments = new TournamentHerald(client, container, { event: (event) => siteEvent?.(event), tournaments: (list) => siteTournaments?.(list) });
   const sightings = new SightingHerald(client, container, { event: (event) => siteEvent?.(event), sightings: (list) => siteSightings?.(list) });
   client.once(Events.ClientReady, () => {
     markReady(client);

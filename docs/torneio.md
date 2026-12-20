@@ -24,6 +24,16 @@ Cada rodada tem 24 horas. No fim do prazo, as partidas que não terminaram são 
 
 Se ninguém sobrar na final, o torneio acaba sem campeão.
 
+## No site
+
+A página **Torneio** do site (ao lado de Ranking e Jogadores) mostra o torneio de cada servidor seu, ao vivo:
+
+- nas inscrições, quem já entrou e quando começa a primeira rodada;
+- em andamento, a chave inteira, uma coluna por rodada, com quem passou (e se foi por W.O. ou sorteio), quem já chamou a batalha, o prazo da rodada e a sua partida em destaque;
+- no fim, o campeão e o vice (os torneios que acabaram ficam na página por uma semana).
+
+Quando as inscrições abrem, uma rodada começa ou o torneio acaba, quem está com o site aberto recebe o aviso na hora, com o botão **Ver a chave**. Só quem é do servidor do torneio vê.
+
 ## Prêmios
 
 | Colocação | Prêmio |

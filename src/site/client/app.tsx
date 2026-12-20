@@ -21,6 +21,7 @@ import Personagem from "./pages/Personagem.js";
 import Pokedex from "./pages/Pokedex.js";
 import Pokemon from "./pages/Pokemon.js";
 import Ranking from "./pages/Ranking.js";
+import Torneio from "./pages/Torneio.js";
 import { match, startRouter, useLocation } from "./router.js";
 
 /** O jeito de cada tela: normal (cabeçalho, rodapé e abas do celular), cheia (o mapa) ou solta (entrar). */
@@ -31,6 +32,7 @@ const ROUTES: [string, (params: Record<string, string>) => ReactNode, Layout?][]
   ["/mapa", () => <Mapa />, "full"],
   ["/ranking", () => <Ranking />],
   ["/jogadores", () => <Jogadores />],
+  ["/torneio", () => <Torneio />],
   ["/pokedex", () => <Pokedex />],
   ["/pokedex/:slug", ({ slug }) => <Pokemon slug={slug!} />],
   ["/golpes", () => <Golpes />],

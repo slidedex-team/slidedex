@@ -33,6 +33,7 @@ export const DESCRIPTIONS = {
   personagem: "Monte a foto de treinadora da sua Leaf no SlideDex: roupa, cabelo, chapéu, sapatos e cores.",
   entrar: "O SlideDex é só de quem joga no servidor: entre com o Discord para ver o mapa ao vivo, o ranking e o seu perfil.",
   jogadores: "Os treinadores do servidor no SlideDex: insígnias, Pokédex e quem está jogando agora.",
+  torneio: "O torneio do servidor no SlideDex: as inscrições, a chave de cada rodada ao vivo e o campeão.",
 };
 
 /**
@@ -102,6 +103,7 @@ export function pageRoutes(ctx: SiteContext, data: SiteData, api: SiteApi, stati
         return render(request, { title: "Ranking", reads: ["/api/ranking" + (tab ? "?aba=" + encodeURIComponent(tab) : "")] });
       }
       if (section === "jogadores") return render(request, { title: "Jogadores", description: DESCRIPTIONS.jogadores, reads: ["/api/treinadores"] });
+      if (section === "torneio") return render(request, { title: "Torneio", description: DESCRIPTIONS.torneio, reads: ["/api/torneios"] });
       if (section === "perfil") {
         const user = ctx.user(request);
         const record = user ? players.get(user.id) : undefined;

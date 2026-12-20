@@ -62,6 +62,9 @@ test("site: perfil, ranking, Acontecendo e Pokédex do servidor, com os nomes s�
   assert.equal(misty.body.equipe[0].especie, "pikachu");
   assert.deepEqual(misty.body.insignias.slice(0, 2), [true, false]);
   assert.ok(misty.body.conquistas.find((entry: { id: string; tem: boolean }) => entry.id === "caught-1").tem);
+  const goal = (id: string) => misty.body.conquistas.find((entry: { id: string }) => entry.id === id) as { valor: number; meta: number };
+  for (const id of ["tournament-1", "tournament-final", "sighting-1", "sighting-10", "outbreak-10", "link-10"]) assert.equal(goal(id).valor, 0, id + ": o progresso sai do número certo, não das capturas");
+  assert.equal(goal("sighting-10").meta, 10);
   assert.equal((await json("/api/perfil/longe", { cookies })).status, 404);
   assert.equal((await get("/perfil/misty", { cookies })).status, 200);
   const outside = await get("/perfil/misty", anonymous);

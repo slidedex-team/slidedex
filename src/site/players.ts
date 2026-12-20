@@ -155,6 +155,12 @@ export function parseProfile(value: unknown): SiteProfile | undefined {
       missions: count(progress.missions),
       podiums: count(progress.podiums),
       wins: count(progress.wins),
+      tournaments: count(progress.tournaments),
+      finals: count(progress.finals),
+      linkWins: count(progress.linkWins),
+      sightings: count(progress.sightings),
+      sightingWins: count(progress.sightingWins),
+      outbreak: count(progress.outbreak),
     },
     chat: {
       week: typeof chat.week === "string" ? chat.week.slice(0, 10) : "",

@@ -1,6 +1,7 @@
 import { ContainerBuilder, MessageFlags, type Client } from "discord.js";
 import type { Container } from "../../core/container.js";
 import type { TeamBattleRow } from "../../db/schema.js";
+import type { SiteFeedEvent, SiteTournament } from "../site/SiteSync.js";
 import { checkAchievements } from "../missions/service.js";
 import { createLobby, linkBattleHooks, type LinkBattleResult } from "../multibattle/MultiBattleService.js";
 import { addSeasonPoints } from "../season/service.js";
@@ -35,7 +36,9 @@ export function tournamentIn(guildId: string | null | undefined): Tournament | u
 }
 
 async function save(container: Container, tournament: Tournament): Promise<void> {
+  const before = tournaments.get(tournament.guildId);
   tournaments.set(tournament.guildId, tournament);
+  herald?.changed(before, tournament);
   await container.rooms?.save("tournament", tournament.guildId, tournament, (tournament.endedAt ?? tournament.closesAt) + 30 * 86_400_000).catch(() => undefined);
 }
 
@@ -247,6 +250,7 @@ export class TournamentHerald {
   constructor(
     private readonly client: Client,
     private readonly container: Container,
+    private readonly site: { tournaments?: (list: SiteTournament[]) => void; event?: (event: SiteFeedEvent) => void } = {},
   ) {
     herald = this;
     linkBattleHooks.tournament = (container, battle, result) => tournamentBattleEnded(container, battle, result);
@@ -254,9 +258,41 @@ export class TournamentHerald {
 
   async start(): Promise<void> {
     for (const tournament of (await this.container.rooms?.list<Tournament>("tournament").catch(() => [])) ?? []) tournaments.set(tournament.guildId, tournament);
+    void this.pushSite();
     await this.tick();
     this.timer ??= setInterval(() => void this.tick().catch((error: unknown) => this.container.logger?.warn("Falha no torneio", error)), 60_000);
     this.timer.unref?.();
+  }
+
+  /** O torneio mudou: o site recebe a chave nova e, quando abre, começa uma rodada ou acaba, o aviso na hora. */
+  changed(before: Tournament | undefined, after: Tournament, now = Date.now()): void {
+    void this.pushSite();
+    if (!this.site.event) return;
+    const same = before?.id === after.id;
+    const base = { at: now, tipo: "torneio" as const, guildId: after.guildId };
+    if (after.status === "inscricoes" && !same) this.site.event({ ...base, estado: "inscricoes", fim: after.closesAt });
+    else if (after.status === "andamento" && after.rounds.length > (same ? before!.rounds.length : 0)) {
+      const round = currentRound(after);
+      this.site.event({ ...base, estado: "rodada", rodada: roundName(round.length, after.rounds.length - 1), ...(after.deadline ? { fim: after.deadline } : {}) });
+    } else if (after.status === "fim" && !after.cancelled && (!same || before!.status !== "fim")) this.site.event({ ...base, estado: "fim", ...(after.champion ? { userId: after.champion } : {}) });
+  }
+
+  /** A lista dos torneios para o site: os de agora e os que acabaram na última semana, com o nome de cada um no servidor. */
+  async pushSite(now = Date.now()): Promise<void> {
+    if (!this.site.tournaments) return;
+    const list: SiteTournament[] = [];
+    for (const tournament of tournaments.values()) {
+      if (tournament.status === "fim" && (tournament.endedAt ?? 0) < now - 7 * 86_400_000) continue;
+      const guild = this.client.guilds.cache.get(tournament.guildId);
+      const nomes: Record<string, string> = {};
+      for (const userId of tournament.players) {
+        const member = guild?.members.cache.get(userId) ?? (await guild?.members.fetch(userId).catch(() => undefined));
+        nomes[userId] = member?.displayName ?? this.client.users.cache.get(userId)?.username ?? "Treinador";
+      }
+      const { channelId: _channel, openedBy: _by, createdAt: _at, ...rest } = tournament;
+      list.push({ ...rest, servidor: guild?.name ?? "Servidor", nomes });
+    }
+    this.site.tournaments(list);
   }
 
   stop(): void {

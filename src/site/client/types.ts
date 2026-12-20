@@ -80,6 +80,8 @@ export interface FeedEntry {
   detalhe: string;
   imagem: { pokemon: string } | { insignia: number } | { icone: string };
   evento?: { nome: string; emoji: string; fim: number; mapa?: string; aviso?: string };
+  /** O aviso na hora que leva a uma página (o torneio). */
+  alerta?: { aviso: string; link: string; botao: string };
 }
 
 /** As vistas do mapa que as páginas pequenas (início, perfil, entrar) usam para desenhar os blocos. */
