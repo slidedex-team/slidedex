@@ -41,7 +41,7 @@ export const adminSlash = defineSlash({
         .addSubcommand((sub) =>
           sub
             .setName("aparicoes")
-            .setDescription("Onde aparecem os selvagens do chat")
+            .setDescription("Onde aparecem os selvagens do chat e as aparições do servidor")
             .addChannelOption((option) => textChannel(option, "O canal (vazio: este canal)"))
             .addIntegerOption((option) => option.setName("minutos").setDescription("Intervalo mínimo entre um selvagem e outro").setMinValue(0).setMaxValue(1440))
             .addBooleanOption(off),
@@ -53,6 +53,29 @@ export const adminSlash = defineSlash({
             .addChannelOption((option) => textChannel(option, "O canal (vazio: este canal)"))
             .addBooleanOption(off),
         ),
+    )
+    .addSubcommandGroup((group) =>
+      group
+        .setName("moderacao")
+        .setDescription("Banir jogadores do bot e o registro")
+        .addSubcommand((sub) =>
+          sub
+            .setName("banir")
+            .setDescription("A pessoa não usa mais o bot neste servidor")
+            .addUserOption(player)
+            .addStringOption((option) => option.setName("tempo").setDescription("Por quanto tempo: 30m, 2h, 7d, 2sem (vazio: até tirar)").setMaxLength(8))
+            .addStringOption((option) => option.setName("motivo").setDescription("O motivo (aparece para a pessoa)").setMaxLength(300))
+            .addBooleanOption((option) => option.setName("global").setDescription("Todos os servidores e o site (só o dono do bot)")),
+        )
+        .addSubcommand((sub) =>
+          sub
+            .setName("desbanir")
+            .setDescription("Tira o ban")
+            .addUserOption(player)
+            .addBooleanOption((option) => option.setName("global").setDescription("O ban de todos os servidores (só o dono do bot)")),
+        )
+        .addSubcommand((sub) => sub.setName("banidos").setDescription("Quem está banido, até quando e por quê"))
+        .addSubcommand((sub) => sub.setName("registro").setDescription("As últimas ações de moderação")),
     )
     .addSubcommand((sub) => sub.setName("ver").setDescription("Mostra dinheiro, mochila e equipe de um jogador").addUserOption(player))
     .addSubcommand((sub) => sub.setName("curar").setDescription("Cura a equipe de um jogador").addUserOption(player))
@@ -98,6 +121,13 @@ export const adminSlash = defineSlash({
         .addChannelOption((option) => option.setName("canal").setDescription("Um canal para o comando (vai no fim)")),
     ),
   args: (options) => {
+    if (options.group === "moderacao") {
+      const sub = options.subcommand ?? "banidos";
+      const global = options.values.global === true ? ["global"] : [];
+      if (sub === "banir") return ["banir", ...mention(options), ...argsOf(options, "tempo"), ...global, ...argsOf(options, "motivo")];
+      if (sub === "desbanir") return ["desbanir", ...mention(options), ...global];
+      return [sub];
+    }
     if (options.group === "canais") {
       if (options.subcommand === "ver" || !options.subcommand) return ["canais"];
       const channel = optionText(options, "canal");

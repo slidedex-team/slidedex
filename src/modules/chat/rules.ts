@@ -141,14 +141,17 @@ export class ChatHeat {
 
   constructor(private readonly rng: Rng) {}
 
-  /** Uma mensagem que contou: se ela começou a Hora do Rush e se chama um Pokémon selvagem no canal. */
-  record(guildId: string, channelId: string, userId: string, at: number): { rush: boolean; wild: boolean } {
+  /**
+   * Uma mensagem que contou: se ela começou a Hora do Rush e se chama um Pokémon selvagem no canal. fire false (quem
+   * mandou ainda não joga): a mensagem conta, mas o aviso espera a próxima de um jogador em vez de se perder.
+   */
+  record(guildId: string, channelId: string, userId: string, at: number, fire = true): { rush: boolean; wild: boolean } {
     const guild = this.guilds.get(guildId) ?? { recent: [], rushUntil: 0, nextRush: 0, lastWild: 0 };
     this.guilds.set(guildId, guild);
     guild.recent = guild.recent.filter((entry) => at - entry.at < RUSH_WINDOW_MS);
     guild.recent.push({ at, userId });
     let rush = false;
-    if (at >= guild.nextRush && guild.recent.length >= RUSH_MESSAGES && people(guild.recent) >= RUSH_PEOPLE) {
+    if (fire && at >= guild.nextRush && guild.recent.length >= RUSH_MESSAGES && people(guild.recent) >= RUSH_PEOPLE) {
       guild.rushUntil = at + RUSH_MS;
       guild.nextRush = at + RUSH_COOLDOWN_MS;
       guild.recent = [];
@@ -161,7 +164,7 @@ export class ChatHeat {
     channel.recent.push({ at, userId });
     channel.count++;
     const cooldown = rushing ? WILD_RUSH_COOLDOWN_MS : WILD_COOLDOWN_MS;
-    const wild = channel.count >= channel.threshold && people(channel.recent) >= WILD_PEOPLE && at - guild.lastWild >= cooldown;
+    const wild = fire && channel.count >= channel.threshold && people(channel.recent) >= WILD_PEOPLE && at - guild.lastWild >= cooldown;
     if (wild) {
       guild.lastWild = at;
       channel.count = 0;

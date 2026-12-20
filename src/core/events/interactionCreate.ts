@@ -7,6 +7,7 @@ import { runAutocomplete, runSlashCommand } from "../slash/run.js";
 import { SLASH_ENABLED } from "../slash/register.js";
 import { componentKey } from "../../modules/usage/tracker.js";
 import { defineEvent } from "./types.js";
+import { bannedText } from "../../modules/moderation/moderation.js";
 
 export default defineEvent({
   event: Events.InteractionCreate,
@@ -23,6 +24,12 @@ export default defineEvent({
     const [prefix, ...args] = interaction.customId.split(":");
     const handler = client.buttons.get(prefix ?? "");
     if (!handler) return;
+    // banido do bot: nenhum botão ou menu funciona (o aviso só para quem clicou)
+    const ban = await client.container.moderation?.banOf(interaction.user.id, interaction.guildId).catch(() => undefined);
+    if (ban) {
+      await interaction.reply(ephemeral(errorNotice(bannedText(ban)))).catch(() => undefined);
+      return;
+    }
     const started = Date.now();
     void client.container.trainers.touch(interaction.user.id, started).catch(() => undefined);
     client.container.usage?.record(componentKey(prefix ?? "", args), interaction.user.id);

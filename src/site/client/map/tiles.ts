@@ -21,6 +21,21 @@ export function tileLevel(view: TileView, zoom: number): number {
   return Math.max(0, Math.min(coarsest, Math.floor(Math.log2(1 / density) + 1e-6)));
 }
 
+/** O bloco que mudou (história nova) troca só depois que a imagem nova carregou: o antigo fica na tela até lá, sem piscar. */
+function swapWhenReady(node: HTMLImageElement, src: string): void {
+  node.dataset.next = src;
+  const next = new Image();
+  next.src = src;
+  void next
+    .decode()
+    .catch(() => undefined)
+    .then(() => {
+      if (node.dataset.next !== src) return;
+      delete node.dataset.next;
+      node.src = src;
+    });
+}
+
 /**
  * Atualiza a camada de blocos (layer) para a câmera: cria os que faltam, troca o endereço dos que mudaram e tira os que
  * saíram da tela. O nível mais grosso fica sempre por baixo, então nunca aparece buraco enquanto os detalhados carregam.
@@ -57,7 +72,7 @@ export function updateTiles(layer: HTMLElement, nodes: Map<string, HTMLImageElem
         const src = url(lv, x, y);
         const known = nodes.get(key);
         if (known) {
-          if (known.getAttribute("src") !== src) known.src = src;
+          if (known.getAttribute("src") !== src && known.dataset.next !== src) swapWhenReady(known, src);
           continue;
         }
         const node = document.createElement("img");

@@ -12,6 +12,7 @@ import type { TrainerRepository } from "../db/repositories/TrainerRepository.js"
 import type { EmojiRegistry } from "../modules/emojis/EmojiRegistry.js";
 import type { GameData } from "../modules/gamedata/GameData.js";
 import type { Translations } from "../modules/i18n/Translations.js";
+import type { Moderation } from "../modules/moderation/moderation.js";
 import type { Permissions } from "../modules/permissions/Permissions.js";
 import type { SpawnService } from "../modules/spawns/SpawnService.js";
 import type { SpriteRenderer } from "../modules/sprites/SpriteRenderer.js";
@@ -62,6 +63,8 @@ export interface Container {
   game: TrainerService;
   spawns: SpawnService;
   permissions: Permissions;
+  /** A moderação: quem está banido do bot e os canais bloqueados de cada servidor. */
+  moderation?: Moderation;
   /** Cópia dos saves (só com banco em arquivo): o .adm backup manda uma na hora. */
   backups?: Backups;
   /** Conta no canal de atividade (o logdex) o que os jogadores fazem: capturas, evoluções, insígnias, trocas… */

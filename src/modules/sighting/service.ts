@@ -270,10 +270,12 @@ export class SightingHerald {
     void this.announce(sighting.guildId, sightingEndCard(this.container, sighting, rewards));
   }
 
+  /** No canal de selvagens (junto com os do chat); sem ele, no de avisos. */
   private async announce(guildId: string, card: ContainerBuilder): Promise<void> {
     const settings = await this.container.guildSettings.get(guildId).catch(() => undefined);
-    if (!settings?.announceChannelId) return;
-    const channel = await this.client.channels.fetch(settings.announceChannelId).catch(() => null);
+    const id = settings?.spawnChannelIds[0] ?? settings?.announceChannelId;
+    if (!id) return;
+    const channel = await this.client.channels.fetch(id).catch(() => null);
     if (!channel?.isSendable()) return;
     await channel.send({ components: [card], flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [] } }).catch(() => undefined);
   }

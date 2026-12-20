@@ -70,7 +70,7 @@ async function wildCard(container: Container, wild: ChatWild): Promise<V2Payload
       text(
         "## 💬 Um " + species.displayName + " selvagem apareceu no chat!" + (wild.featured ? " ⭐" : ""),
         wild.featured ? "**É o Pokémon da semana!** Capturar ele cumpre a missão da semana (`" + container.config.discord.prefix + "missoes`)." : null,
-        "O papo aqui está animado e chamou atenção. Quem clicar primeiro em **Batalhar** enfrenta ele no próprio jogo, com a sua equipe: o nível acompanha o seu time (no mínimo Nv. " + wild.min + "), e dá para capturar.",
+        "O papo aqui está animado e chamou atenção. Quem estiver no mato, numa caverna ou surfando e clicar primeiro em **Batalhar** enfrenta ele no próprio jogo, com a sua equipe: o nível acompanha o seu time (no mínimo Nv. " + wild.min + "), e dá para capturar.",
       ),
     );
   if (image) card.addMediaGalleryComponents(gallery({ url: image.url, description: species.displayName + " selvagem" }));
@@ -138,6 +138,15 @@ export async function resumeChatWilds(client: Client, container: Container): Pro
 }
 
 /**
+ * Como no jogo, um Pokémon selvagem só encontra você onde eles aparecem: no mato e nas cavernas (land, Rock Smash) ou
+ * surfando onde tem Pokémon na água. Na cidade, dentro de casa ou num prédio, não.
+ */
+export function wildCanFind(encounters: Record<string, unknown> | null | undefined, surfing: boolean): boolean {
+  if (!encounters) return false;
+  return Boolean(encounters.land || encounters.rockSmash || (surfing && encounters.water));
+}
+
+/**
  * Quem clicou primeiro leva o selvagem para o próprio jogo: ele aparece como uma parada (como o encontro da viagem) e a
  * mensagem do chat vira a tela do jogo dele, com o Batalhar. Devolve o motivo se não deu (o Pokémon continua lá).
  */
@@ -152,6 +161,8 @@ async function claim(container: Container, interaction: Parameters<typeof chatWi
   if (state.script || state.frames.length || state.travel) return "Termine o que está acontecendo no seu jogo primeiro (`" + prefix + "jogar`).";
   if (hasFlag(state, SAFARI_FLAG)) return "Na Safari Zone só dá para enfrentar os Pokémon de lá.";
   if (/^MAP_(POKEMON_TOWER|TRAINER_TOWER)/.test(state.map)) return "Daqui não dá para sair para batalhar.";
+  if (!wildCanFind(loadWorld().maps[state.map]?.encounters, Boolean(state.surfing)))
+    return "Ele só encontra você onde aparecem Pokémon selvagens no jogo: no mato, numa caverna ou surfando. Vá para uma rota ou caverna no `" + prefix + "jogar` e clique de novo.";
   const party = (await container.pokemon.party(userId)).filter((owned) => !owned.data.isEgg);
   if (!party.length) return "Você ainda não tem Pokémon. Comece a aventura com `" + prefix + "jogar`.";
   if (!party.some((owned) => (owned.data.hp ?? 1) > 0)) return "A sua equipe está toda desmaiada. Passe num Centro Pokémon antes.";

@@ -660,7 +660,16 @@ const EVENT_TICKETS_FLAG = "FLAG_SLIDEDEX_EVENT_TICKETS";
  * Falas do rival sem "RIVAL:" no texto (ele vira para você no laboratório e fala do Town Map) e as do Oak nas Poké Balls
  * da mesa: o nome do texto no jogo diz quem fala, mesmo com outra pessoa clicada.
  */
+/** Cenas com duas pessoas andando (ninguém é adivinhado): quem diz cada fala, pelo texto do jogo. */
+const LABEL_SPEAKERS: Record<string, string> = {
+  TwoIsland_JoyfulGameCorner_Text_IsThisOnlyThreeIsland: "OBJ_EVENT_GFX_BIKER",
+  TwoIsland_JoyfulGameCorner_Text_ThisIsTwoIslandMoveIt: "OBJ_EVENT_GFX_BALDING_MAN",
+  TwoIsland_JoyfulGameCorner_Text_TheseIslandsAreConfusing: "OBJ_EVENT_GFX_BIKER",
+  TwoIsland_JoyfulGameCorner_Text_PunkScuffedUpMyFloor: "OBJ_EVENT_GFX_BALDING_MAN",
+};
+
 function labelSpeaker(host: ScriptHost, label: string): Speaker | undefined {
+  if (LABEL_SPEAKERS[label]) return host.speakerOf?.(LABEL_SPEAKERS[label]);
   if (/_Text_Rival(?!Defeat|Victory)[A-Z]/.test(label) || label === "PokemonLeague_ChampionsRoom_Text_PostBattle") return host.speakerOf?.("OBJ_EVENT_GFX_BLUE");
   if (/^PalletTown_ProfessorOaksLab_Text_Oak(Choosing|ThisMonIsEnergetic)/.test(label)) return host.speakerOf?.("OBJ_EVENT_GFX_PROF_OAK");
   return undefined;
@@ -668,7 +677,14 @@ function labelSpeaker(host: ScriptHost, label: string): Speaker | undefined {
 
 function pushText(host: ScriptHost, raw: string, override?: Speaker): void {
   const formatted = formatText(host, raw);
-  const speaker = override ?? host.state.script?.speaker;
+  const run = host.state.script;
+  // cena com várias pessoas: quem se mexeu sozinho logo antes da fala é quem fala (o "virar para falar" do jogo)
+  if (run?.moved?.length === 1 && (run.mover === null || run.mover === undefined)) {
+    const guessed = host.speakerOf?.(run.moved[0]!.gfx);
+    if (guessed) run.speaker = guessed;
+  }
+  if (run) delete run.moved;
+  const speaker = override ?? run?.speaker;
   if (formatted) host.state.frames.push({ ...snapshot(host, formatted), ...(speaker ? { speaker } : {}) });
 }
 
@@ -841,7 +857,9 @@ function applyMovement(host: ScriptHost, who: string, label: string): void {
  */
 function guessSpeaker(host: ScriptHost, object: WorldObject): void {
   const run = host.state.script;
-  if (!run || run.mover === null || (run.speaker && run.mover === undefined)) return;
+  if (!run) return;
+  run.moved = [...(run.moved ?? []).filter((entry) => entry.id !== object.id), { id: object.id, gfx: objectGfx(host.state, object) }];
+  if (run.mover === null || (run.speaker && run.mover === undefined)) return;
   if (run.mover !== undefined && run.mover !== object.id) {
     run.mover = null;
     delete run.speaker;

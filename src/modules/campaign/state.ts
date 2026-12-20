@@ -161,6 +161,8 @@ export interface ScriptRun {
   speaker?: Speaker;
   /** Cena sem ninguém clicado (o atendente que chama você no balcão): quem andou na cena fala, se foi só uma pessoa (null: mais de uma). */
   mover?: string | null;
+  /** Com mais de uma pessoa na cena: quem andou ou virou desde a última fala (o desenho de cada um). */
+  moved?: { id: string; gfx: string }[];
   pause?: ScriptPause;
   /** Valor do último switch (os case seguintes comparam com ele). */
   switchValue?: number | string;

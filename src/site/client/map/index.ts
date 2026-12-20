@@ -292,6 +292,22 @@ export function startMap(data: any): () => void {
       setLoading(false);
       showStatus("O mapa não carregou.", true);
     };
+    // o mesmo cômodo com a história nova: a imagem antiga fica até a nova estar pronta (sem piscar)
+    if (keepVisible && img.getAttribute("src") && img.style.visibility !== "hidden") {
+      img.dataset.next = src;
+      const next = new Image();
+      next.src = src;
+      void next
+        .decode()
+        .catch(() => undefined)
+        .then(() => {
+          if (img.dataset.next !== src) return;
+          delete img.dataset.next;
+          img.src = src;
+        });
+      return;
+    }
+    delete img.dataset.next;
     img.src = src;
   }
 
@@ -619,13 +635,18 @@ export function startMap(data: any): () => void {
         people.set(entry.id, { data: entry, node: null, anim: null });
         continue;
       }
-      // andou sem viajar: o boneco anda bloco a bloco do ponto de antes até o novo (na mesma vista), como no jogo
+      // andou sem viajar: o boneco anda bloco a bloco do ponto de antes até o novo (na mesma vista), como no jogo; o
+      // bot salvando de novo no mesmo lugar (sem o caminho) não corta a caminhada que ainda está indo até lá
       const shown = currentSpot(known, now, clock());
-      known.anim = !entry.viagem && shown.v === entry.view ? walkPath(shown, entry, now) : null;
+      const sameSpot = known.anim && known.data.view === entry.view && known.data.x === entry.x && known.data.y === entry.y && !entry.viagem;
+      if (!sameSpot) known.anim = !entry.viagem && shown.v === entry.view ? walkPath(shown, entry, now) : null;
+      const before = looks(known.data);
       known.data = entry;
-      // o nome, o estado e o balão podem ter mudado: o boneco é montado de novo
-      known.node?.remove();
-      known.node = null;
+      // o nome, o estado ou o balão mudaram: só então o boneco é montado de novo (montar de novo à toa pisca)
+      if (before !== looks(entry)) {
+        known.node?.remove();
+        known.node = null;
+      }
     }
     if (view) {
       placeLights();
@@ -643,6 +664,10 @@ export function startMap(data: any): () => void {
     focusPlayer(wantsPlayer, true);
   }
   let shownWanted = false;
+  /** O que o boneco mostra além do lugar (o nome, o estado, o balão, a forma e o visual): mudou, monta de novo. */
+  function looks(player: Player): string {
+    return JSON.stringify([player.nome, player.estado, player.balao, player.online, player.voce, player.forma, player.visual, player.menina, player.foto, player.cartao ? 1 : 0]);
+  }
   function dropPerson(id: string) {
     people.get(id)?.node?.remove();
     people.delete(id);
@@ -663,7 +688,9 @@ export function startMap(data: any): () => void {
         continue;
       }
       if (spot.moving || data.viagem) busy = true;
-      if (!person.node || !person.node.isConnected) {
+      // o palco foi montado de novo (história nova): o mesmo boneco volta, sem piscar
+      if (person.node && !person.node.isConnected) stage.append(person.node);
+      if (!person.node) {
         person.node = personNode(data);
         person.node.hidden = hidden.has("players");
         person.node.classList.toggle("sel", data.id === picked);
@@ -689,8 +716,6 @@ export function startMap(data: any): () => void {
     }
   }
   function renderPlayers() {
-    for (const node of stage.querySelectorAll<HTMLElement>(".pl")) node.remove();
-    for (const person of people.values()) person.node = null;
     placeLights();
     placePeople();
   }

@@ -1,3 +1,4 @@
+import { bannedText } from "../moderation/moderation.js";
 import type { Client } from "discord.js";
 import type { Container } from "../../core/container.js";
 import { cryptoRng } from "../../domain/pokemon/rng.js";
@@ -513,6 +514,8 @@ export async function siteJourney(container: Container, request: SiteRequest): P
     const channel = row.channelId ? await client.channels.fetch(row.channelId).catch(() => null) : null;
     if (!channel?.isSendable()) return { erro: "Abra o jogo com " + prefix + "jogar no Discord antes: os avisos da viagem vão para o seu tópico de jogo." };
     const guildId = "guildId" in channel && channel.guildId ? channel.guildId : null;
+    const ban = await container.moderation?.banOf(userId, guildId);
+    if (ban) return { erro: bannedText(ban).replace(/^🛑 /, "") };
     const guild = guildId ? (client.guilds.cache.get(guildId) ?? null) : null;
     const user = await client.users.fetch(userId).catch(() => undefined);
     const session = await openSession(container, userId, user?.username ?? "Treinador", guildId, guild);

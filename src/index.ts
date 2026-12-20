@@ -39,6 +39,7 @@ import { installPixelEmojis } from "./modules/emojis/pixel.js";
 import { GameData } from "./modules/gamedata/GameData.js";
 import { Translations } from "./modules/i18n/Translations.js";
 import { Permissions } from "./modules/permissions/Permissions.js";
+import { Moderation } from "./modules/moderation/moderation.js";
 import { SpawnService } from "./modules/spawns/SpawnService.js";
 import { SpriteRenderer } from "./modules/sprites/SpriteRenderer.js";
 import { SpriteRepository } from "./modules/sprites/SpriteRepository.js";
@@ -69,6 +70,7 @@ async function main() {
   const trainers = new TrainerRepository(db);
   const pokemon = new PokemonRepository(db);
   const bag = new BagRepository(db);
+  const rooms = new RoomRepository(db);
   const container: Container = {
     config,
     logger,
@@ -80,7 +82,8 @@ async function main() {
     teamBattles: new TeamBattleRepository(db),
     campaigns: new CampaignRepository(db),
     pokedex: new PokedexRepository(db),
-    rooms: new RoomRepository(db),
+    rooms,
+    moderation: new Moderation(rooms),
     chat: new ChatRepository(db),
     missions: new MissionRepository(db),
     seasons: new SeasonRepository(db),

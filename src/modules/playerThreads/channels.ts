@@ -51,7 +51,7 @@ export function channelsSummary(settings: GuildSettings, prefix: string): string
     "**📣 Avisos:** " + show(settings.announceChannelId) + (settings.announceChannelId ? " (o Acontecendo do site, a cada poucos minutos)" : " (desligado)"),
     "",
     p + "jogo #canal` onde nascem os tópicos de jogo (comando de jogo fora dele recebe \"Jogue em #canal\")",
-    p + "aparicoes #canal [minutos]` onde aparecem os selvagens do chat, com o intervalo mínimo",
+    p + "aparicoes #canal [minutos]` onde aparecem os selvagens do chat e as aparições do servidor, com o intervalo mínimo dos do chat",
     p + "avisos #canal` capturas raras e shiny, insígnias e campeões, em cartão agrupado",
     "-# Use `off` no lugar do canal para desligar, ou `aqui` para este canal.",
   ].join("\n");
@@ -80,7 +80,7 @@ export async function channelSettings(container: Container, guild: Guild, here: 
   const label = { jogo: "🎮 canal de jogo", aparicoes: "🌿 canal de aparições", avisos: "📣 canal de avisos" }[kind];
   if (off) {
     await container.guildSettings.update(guild.id, kind === "jogo" ? { gameChannelId: null } : kind === "aparicoes" ? { spawnChannelIds: [], spawnIntervalMinutes: null } : { announceChannelId: null });
-    const after = { jogo: "Os tópicos voltam a nascer no canal onde o `" + prefix + "jogar` é usado, e os comandos de jogo valem em qualquer canal.", aparicoes: "Os selvagens do chat voltam a aparecer no canal da conversa.", avisos: "O servidor não recebe mais o cartão do Acontecendo." }[kind];
+    const after = { jogo: "Os tópicos voltam a nascer no canal onde o `" + prefix + "jogar` é usado, e os comandos de jogo valem em qualquer canal.", aparicoes: "Os selvagens do chat voltam a aparecer no canal da conversa, e as aparições do servidor, no canal de avisos.", avisos: "O servidor não recebe mais o cartão do Acontecendo." }[kind];
     return { ok: true, text: "🔕 Sem " + label + ". " + after };
   }
   const channel = guild.channels.cache.get(id!) ?? (await guild.channels.fetch(id!).catch(() => null));

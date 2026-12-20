@@ -91,13 +91,22 @@ function canPost(channel: unknown, me: GuildMember | null | undefined): channel 
  * um) e a Hora do Rush, para o canal de avisos (ou o de aparições). Sem canal escolhido, sai na própria conversa, nunca
  * dentro de um tópico de jogo. undefined: não tem onde (ou o bot não pode postar lá).
  */
+const blockedWarned = new Map<string, number>();
+
 async function chatTarget(container: Container, message: Message<true>, kind: "wild" | "rush"): Promise<SendableChannels | undefined> {
   const settings = await container.guildSettings?.get(message.guildId).catch(() => undefined);
   const id = kind === "rush" ? (settings?.announceChannelId ?? settings?.spawnChannelIds[0]) : settings?.spawnChannelIds[0];
   const me = message.guild?.members.me;
   if (!id) return message.channel.isThread?.() || !canPost(message.channel, me) ? undefined : message.channel;
   const channel = message.guild?.channels.cache.get(id) ?? (await message.guild?.channels.fetch(id).catch(() => null));
-  return canPost(channel, me) ? channel : undefined;
+  if (canPost(channel, me)) return channel;
+  // o canal escolhido sumiu ou o bot não pode postar lá: sem isso o selvagem some sem ninguém saber por quê
+  const warned = blockedWarned.get(id) ?? 0;
+  if (Date.now() - warned > 3_600_000) {
+    blockedWarned.set(id, Date.now());
+    container.logger.warn("O canal " + id + " do servidor " + message.guildId + " (" + kind + ") não existe mais ou o bot não pode ver, enviar mensagens e anexar arquivos lá");
+  }
+  return undefined;
 }
 
 async function announceRush(channel: SendableChannels, until: number): Promise<void> {
@@ -127,10 +136,12 @@ export async function chatMessage(container: Container, message: Message<true>):
   if (!weight) return;
 
   const guildId = message.guildId;
-  const { rush, wild } = heat.record(guildId, message.channelId, userId, now);
-  const multiplier = chatMultiplier(guildId, now);
+  // banido: a conversa não conta para nada do jogo
+  if (await container.moderation?.banOf(userId, guildId)) return;
   // os avisos só saem com um jogador na conversa (servidor sem ninguém jogando não recebe cartão) e onde o bot pode postar
   const trainer = await container.trainers.find(userId);
+  const { rush, wild } = heat.record(guildId, message.channelId, userId, now, Boolean(trainer));
+  const multiplier = chatMultiplier(guildId, now);
   if (!trainer) return;
   if (rush) {
     const state = heat.rushState(guildId);

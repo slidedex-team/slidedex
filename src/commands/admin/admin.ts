@@ -7,6 +7,7 @@ import { setErrorChannel } from "../../modules/ops/errorChannel.js";
 import { COLORS, errorNotice, notice } from "../../modules/ui/v2.js";
 import { channelSettings } from "../../modules/playerThreads/channels.js";
 import { usageReport } from "../../modules/usage/report.js";
+import { canModerate, isModerationAction, moderationCommand, moderationUsage } from "../../modules/moderation/commands.js";
 import { PermissionFlagsBits } from "discord.js";
 
 const money = (value: number) => "₽" + value.toLocaleString("pt-BR");
@@ -27,6 +28,7 @@ function usage(prefix: string): string {
     p + "erros` faz este canal receber os avisos e erros do bot; " + p + "erros off` desliga",
     p + "uso [dias]` mostra os comandos, botões e pedidos do site mais usados e quantas pessoas usaram o bot (7 dias se não disser)",
     p + "canais` mostra e escolhe o canal de jogo, de aparições e de avisos do servidor (também para quem gerencia o servidor)",
+    p + "moderacao` banir, desbanir, banidos e o registro (também para quem gerencia ou modera o servidor)",
   ].join("\n");
 }
 
@@ -49,7 +51,7 @@ export default defineCommand({
   name: "adm",
   description: "Comandos do dono do bot (itens, dinheiro e Pokémon dos jogadores).",
   aliases: ["admin", "dono"],
-  usage: "<ver|item|dinheiro|pokemon|curar|memoria|backup|erros|uso|canais> ...",
+  usage: "<ver|item|dinheiro|pokemon|curar|memoria|backup|erros|uso|canais|banir|desbanir|banidos|registro> ...",
   async execute({ message, args, prefix, container }) {
     // os canais do servidor: o dono do bot ou quem gerencia o servidor
     if (["canais", "canal", "canals"].includes(args[0]?.trim().toLowerCase() ?? "")) {
@@ -63,8 +65,19 @@ export default defineCommand({
       await message.reply(result.ok ? notice(result.text, COLORS.success) : errorNotice(result.text));
       return;
     }
+    // a moderação do servidor: o dono do bot ou quem gerencia ou modera o servidor
+    const first = args[0]?.trim().toLowerCase() ?? "";
+    if (isModerationAction(first) || ["moderacao", "moderação", "mod"].includes(first)) {
+      if (!message.guild) {
+        await message.reply(errorNotice("Use dentro de um servidor."));
+        return;
+      }
+      const result = isModerationAction(first) ? await moderationCommand(container, message, args.map((arg) => arg.trim()).filter(Boolean)) : canModerate(container, message) ? { ok: true, text: moderationUsage(prefix) } : { ok: false, text: "Só o dono do bot ou quem tem **Gerenciar servidor** ou **Moderar membros** usa a moderação." };
+      await message.reply(result.ok ? notice(result.text, COLORS.brand) : errorNotice(result.text));
+      return;
+    }
     if (!container.permissions.isOwner(message.author.id)) {
-      await message.reply(errorNotice("Só o dono do bot pode usar esse comando."));
+      await message.reply(message.guild && canModerate(container, message) ? notice(moderationUsage(prefix) + "\n-# Os outros comandos do " + prefix + "adm são só do dono do bot.", COLORS.brand) : errorNotice("Só o dono do bot pode usar esse comando."));
       return;
     }
     const [group, ...rest] = args.map((arg) => arg.trim()).filter(Boolean);

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Rng } from "../../domain/pokemon/types.js";
 import { loadWorld } from "../campaign/world.js";
+import { wildCanFind } from "./wild.js";
 import {
   CHAT_DAY_GOAL,
   CHAT_FRIENDSHIP_DAILY,
@@ -133,4 +134,19 @@ test("conversa: o selvagem do chat sai das tabelas do FireRed, com o nível acom
   assert.equal(wildLevel(3, 30, fixed(0)), 29);
   assert.equal(wildLevel(15, 5, fixed(0)), 15, "não fica abaixo do nível dele no jogo");
   assert.equal(wildLevel(2, 100, fixed(0)), 99);
+});
+
+test("conversa: o selvagem chamado por quem ainda não joga espera a próxima mensagem de um jogador em vez de se perder", () => {
+  const heat = new ChatHeat(fixed(0));
+  let at = TUESDAY_NOON;
+  for (let index = 0; index < WILD_MAX_MESSAGES + 3; index++) assert.equal(heat.record("g", "c9", index % 2 ? "a" : "b", (at += 1000), false).wild, false);
+  assert.equal(heat.record("g", "c9", "jogador", (at += 1000), true).wild, true);
+});
+
+test("selvagem do chat: só encontra quem está no mato, numa caverna ou surfando, como no jogo", () => {
+  assert.equal(wildCanFind({ land: {} }, false), true);
+  assert.equal(wildCanFind({ land: {}, rockSmash: {} }, false), true);
+  assert.equal(wildCanFind({ water: {}, fishing: {} }, false), false, "Pallet Town a pé");
+  assert.equal(wildCanFind({ water: {}, fishing: {} }, true), true, "surfando");
+  assert.equal(wildCanFind(undefined, false), false, "dentro de casa");
 });
