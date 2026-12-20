@@ -36,6 +36,7 @@ Quem joga com o **Red** também monta o próprio visual na tela Personagem, com 
 - **Salvar** manda o visual para o bot (como os pedidos da [viagem](viagem.md#como-o-site-fala-com-o-bot)) e a resposta aparece na tela: "Visual salvo: a sua foto de treinadora já aparece assim no cartão, nas batalhas e no site."
 - **Voltar ao padrão** volta para a Leaf do jogo.
 - Sem entrar com o Discord, ou antes de começar o jogo, a tela é um provador: dá para montar e ver, só não dá para salvar.
+- O seletor **Leaf / Red** no topo troca de personagem para testar. O do seu gênero vem marcado "(o seu)"; no outro, a tela vira modo de teste: dá para montar e ver a foto e o boneco, mas no lugar do **Salvar** fica **Voltar para** o seu, e o site recusa salvar o código do outro (cada personagem só aceita o código dele). A API é `GET /api/eu/visual?genero=red|leaf`, que responde com `teste: true` quando o gênero pedido não é o do jogo.
 
 ## As peças
 

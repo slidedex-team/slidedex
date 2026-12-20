@@ -36,6 +36,8 @@ interface LookData {
   pecas: { parte: string; nome: string; itens: Piece[] }[];
   cores: { parte: string; nome: string; itens: Color[] }[];
   bot?: boolean;
+  /** o visual do outro gênero, aberto só para experimentar (não salva) */
+  teste?: boolean;
   pedido?: { id: string } | null;
   resultado?: { id: string; erro?: string; aviso?: string } | null;
 }
@@ -82,9 +84,9 @@ function codec(info: LookData) {
 /** Vestir a peça traz as cores em que ela foi desenhada (dá para trocar depois). */
 const wear = (look: Look, part: string, item: Piece): Look => ({ pecas: { ...look.pecas, [part]: item.id }, cores: { ...look.cores, ...(item.cores ?? {}) } });
 
-function Editor({ info }: { info: LookData }) {
+function Editor({ info, own, onOwn }: { info: LookData; own: string; onOwn: () => void }) {
   const { decode, encode } = useMemo(() => codec(info), [info]);
-  const canSave = Boolean(info.logado && info.jogo);
+  const canSave = Boolean(info.logado && info.jogo && !info.teste);
   const [saved, setSaved] = useState(info.visual);
   const [look, setLook] = useState(() => decode(info.visual));
   const [tab, setTab] = useState(info.pecas[0]?.parte ?? "");
@@ -156,7 +158,11 @@ function Editor({ info }: { info: LookData }) {
         </div>
         {info.pecas.length ? <p className="text-center text-[13px] text-ink-2">{info.pecas.map((entry) => entry.nome + ": " + (entry.itens.find((item) => item.id === look.pecas[entry.parte])?.nome ?? "")).join(" · ")}</p> : null}
         <div className="flex flex-wrap gap-2 [&>*]:flex-1">
-          {canSave ? (
+          {info.teste ? (
+            <Button variant="ink" icon="chevron-left" onClick={onOwn}>
+              {"Voltar para " + own}
+            </Button>
+          ) : canSave ? (
             <Button variant="red" icon={saving ? undefined : "check"} disabled={!changed || saving} onClick={() => void submit()} aria-busy={saving}>
               {saving ? <Spinner size={18} /> : null}
               {saving ? "Salvando" : "Salvar"}
@@ -179,7 +185,11 @@ function Editor({ info }: { info: LookData }) {
             {shownStatus}
           </p>
         ) : null}
-        {!canSave ? (
+        {info.teste ? (
+          <p className="rounded-lg bg-amber-soft px-3.5 py-2.5 text-[13.5px] text-amber-ink">
+            {"Modo de teste: dá para montar o visual " + (info.menina ? "da Leaf" : "do Red") + " e ver como fica, mas ele não é salvo. No seu jogo vale só o visual " + (own === "Leaf" ? "da Leaf" : "do Red") + ", que é o do seu gênero."}
+          </p>
+        ) : !canSave ? (
           <p className="rounded-lg bg-amber-soft px-3.5 py-2.5 text-[13.5px] text-amber-ink">
             {info.logado ? "Você ainda não começou o jogo no Discord. Dá para experimentar o visual aqui; para salvar, use .cadastro no Discord." : "Dá para experimentar à vontade. Para salvar, entre com o Discord."}
           </p>
@@ -245,7 +255,13 @@ function Editor({ info }: { info: LookData }) {
 export default function Personagem() {
   useTitle("Personagem");
   const me = useMe();
-  const { data, error } = useQuery<LookData>("/api/eu/visual");
+  const base = useQuery<LookData>("/api/eu/visual");
+  const own = base.data?.pecas ? (base.data.menina ? "leaf" : "red") : null;
+  const [gender, setGender] = useState<"leaf" | "red" | null>(null);
+  const other = gender && own && gender !== own ? gender : null;
+  const alt = useQuery<LookData>(other ? "/api/eu/visual?genero=" + other : null);
+  const { data, error } = other ? alt : base;
+  const shown = other ?? own;
   const profile = me?.perfil ? "/perfil/" + encodeURIComponent(me.perfil) : "/";
   const back = (
     <p className="pt-5 md:pt-8">
@@ -274,9 +290,21 @@ export default function Personagem() {
     <Page>
       {back}
       <PageHeader title="Personagem">
-        {data.menina ? "Monte a sua treinadora." : "Monte o seu treinador."} A foto aparece no cartão de treinador, nas batalhas entre jogadores, no Hall of Fame e no site; o boneco aparece no mapa do jogo e no mapa do site.
+        {data.teste ? "Modo de teste: experimente o visual " + (data.menina ? "da Leaf" : "do Red") + " à vontade. Ele não é salvo; no seu jogo vale só o visual do seu gênero." : data.menina ? "Monte a sua treinadora." : "Monte o seu treinador."} A foto aparece no cartão de treinador, nas batalhas entre jogadores, no Hall of Fame e no site; o boneco aparece no mapa do jogo e no mapa do site.
       </PageHeader>
-      <Editor info={data} />
+      {own ? (
+        <Tabs
+          label="Gênero"
+          className="mb-4"
+          value={shown}
+          onChange={(id) => setGender(id)}
+          items={[
+            { id: "leaf" as const, label: "Leaf" + (own === "leaf" && base.data?.jogo ? " (o seu)" : "") },
+            { id: "red" as const, label: "Red" + (own === "red" && base.data?.jogo ? " (o seu)" : "") },
+          ]}
+        />
+      ) : null}
+      <Editor key={shown ?? "eu"} info={data} own={own === "red" ? "Red" : "Leaf"} onOwn={() => setGender(null)} />
     </Page>
   );
 }

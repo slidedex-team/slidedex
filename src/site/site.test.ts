@@ -219,6 +219,14 @@ test("site: Personagem, o visual da Leaf vai para o bot e a foto de frente sai c
   assert.equal((await get("/api/eu/visual", { method: "POST", cookies: redCookies, body: { visual: code } })).status, 400);
   const redOptions = await read("/api/eu/visual", { cookies: redCookies });
   assert.deepEqual([redOptions.menina, redOptions.prefixo, redOptions.pecas.length, redOptions.visual], [false, "r", 4, encodeRedLook(DEFAULT_RED_LOOK)]);
+  // o seletor de gênero: o outro visual abre só para experimentar (teste), o próprio continua o de sempre, e salvar o outro não vale
+  const leafTest = await read("/api/eu/visual?genero=leaf", { cookies: redCookies });
+  assert.deepEqual([leafTest.teste, leafTest.menina, leafTest.prefixo, leafTest.visual, leafTest.pedido], [true, true, undefined, encodeLook(DEFAULT_LOOK), undefined]);
+  const redTest = await read("/api/eu/visual?genero=red", { cookies });
+  assert.deepEqual([redTest.teste, redTest.menina, redTest.prefixo], [true, false, "r"]);
+  assert.equal((await read("/api/eu/visual?genero=leaf", { cookies })).teste, undefined, "o próprio gênero não é teste");
+  assert.equal((await read("/api/eu/visual?genero=red")).prefixo, "r", "sem jogo o provador também troca");
+  assert.equal((await get("/api/eu/visual", { method: "POST", cookies, body: { visual: redTest.padrao } })).status, 400, "a Leaf não salva o visual do Red");
   assert.deepEqual(redOptions.cores.map((part: { parte: string }) => part.parte), ["pele", "olhos", "cabelo", "camisa", "calca", "sapato"]);
   assert.deepEqual(redOptions.pecas[0].itens.map((item: { id: string }) => item.id).slice(0, 3), ["nada", "red", "jovem"]);
   const redLook = withRedPiece(withRedPiece(DEFAULT_RED_LOOK, "roupa", "rocket"), "cabelo", "jacinto");

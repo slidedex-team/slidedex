@@ -61,7 +61,12 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
       ? { logado: true, jogo: true, menina: true, visual: encodeLook(lookOf(record.state.look)), ...lookOptions, bot: requests.online() }
       : { logado: true, jogo: true, menina: false, visual: encodeRedLook(redLookOf(record.state.look)), ...redOptions, bot: requests.online() };
   /** Sem conta (ou sem jogo), a tela Personagem fica de provador: dá para montar o visual, só não dá para salvar. */
-  const lookPreview = () => ({ menina: true, visual: lookOptions.padrao, ...lookOptions });
+  const lookPreview = (red = false) => (red ? { menina: false, visual: redOptions.padrao, ...redOptions } : { menina: true, visual: lookOptions.padrao, ...lookOptions });
+  /** O ?genero= da tela Personagem: "red" ou "leaf" troca o provador de gênero; só para ver (salvar só vale o do próprio gênero). */
+  const genderOf = (search: URLSearchParams) => {
+    const value = search.get("genero");
+    return value === "red" || value === "leaf" ? value : undefined;
+  };
 
   /** O nome de quem quem está vendo pode ver (o link do perfil no "Acontecendo"). */
   const namesFor = (viewer: string | undefined) => {
@@ -97,9 +102,12 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
     }
     if (slug === "eu" && extra === "mapa" && two) return user ? ok(await views.personalMap(user, players.get(user.id))) : fail("Entre com o Discord.", 401);
     if (slug === "eu" && extra === "visual" && two) {
-      if (!user) return ok({ logado: false, ...lookPreview() });
+      const gender = genderOf(search);
+      if (!user) return ok({ logado: false, ...lookPreview(gender === "red") });
       const record = players.get(user.id);
-      if (!record) return ok({ logado: true, jogo: false, ...lookPreview() });
+      if (!record) return ok({ logado: true, jogo: false, ...lookPreview(gender === "red") });
+      const own = record.female ? "leaf" : "red";
+      if (gender && gender !== own) return ok({ logado: true, jogo: true, teste: true, ...lookPreview(gender === "red"), bot: requests.online() });
       return ok({ ...lookInfo(record), pedido: requests.pendingOf(user.id) ?? null, resultado: requests.resultOf(user.id) ?? null });
     }
     if (slug === "eu" && extra === "viagem" && two) {
