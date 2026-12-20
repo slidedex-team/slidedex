@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Rng } from "../../domain/pokemon/types.js";
 import { arrive, encounterStep, mapEntry, menuRoutes, reachable, resumeScript, settle, walk, whiteOut } from "./engine.js";
-import { answerScript, snapshot, startScript, type ScriptHost } from "./script.js";
+import { answerScript, objectPosition, objectVisible, snapshot, startScript, type ScriptHost } from "./script.js";
 import { nextRematchTier, rematchTrainer, useVsSeeker, vsSeekerStep } from "./vsSeeker.js";
 import { newGame } from "./state.js";
 import { loadWorld } from "./world.js";
@@ -110,6 +110,10 @@ test("campanha: acorda no quarto, desce, fala com a Mamãe e o Oak para o jogado
   assert.match(scene, /Oak/);
   assert.match(scene, /Blue/);
   assert.equal(host.state.vars.VAR_MAP_SCENE_PALLET_TOWN_PROFESSOR_OAKS_LAB, 2);
+  // removeobject + clearflag: quando o jogador anda, o Oak volta atrás da mesa (6,3), virado para baixo (TrySpawnObjectEvents)
+  const labOak = host.world.maps.MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB!.objects.find((object) => object.id === "LOCALID_OAKS_LAB_PROF_OAK")!;
+  assert.ok(objectVisible(host.state, labOak), "o Oak aparece no laboratório");
+  assert.deepEqual(objectPosition(host.state, labOak), { x: 6, y: 3, facing: "down" });
   // o site mostra o Oak andando até o jogador e depois até a porta do laboratório (o caminho fica depois da porta)
   const oak = (host.state.session.moves ?? []).filter((move) => move.map === "MAP_PALLET_TOWN" && move.id === "LOCALID_PALLET_PROF_OAK");
   assert.ok(oak.length >= 2, "o Oak anda em Pallet");

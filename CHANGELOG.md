@@ -2,6 +2,10 @@
 
 ## 20 de dezembro de 2026
 
+- Corrigido: na escolha do Pokémon inicial, o Prof. Oak sumia do laboratório (ele entrava, ia até a mesa e desaparecia). Agora ele fica atrás da mesa, virado para você, como no FireRed. O mesmo vale para toda cena em que alguém sai e volta para o lugar dele enquanto você anda.
+- **Textos do mapa mais naturais:** a caminhada diz "Indo **descer a escada**", "Indo **usar o PC**" e "Indo **pescar com a Old Rod**" em vez de "Indo até Descer a escada". Na frente de uma porta, a pergunta virou "**Sua casa**: entrar?" no lugar de "Entrar: Sua casa?".
+- Na batalha, o nome do Pokémon aparece com o desenho e em negrito também em "ganhou pontos de EXP", "aprendeu" e "quer aprender", como nas outras linhas.
+
 - **Batalha com o fundo do lugar:** antes toda batalha selvagem tinha o fundo de mato. Agora o fundo e o terreno vêm de onde você está, como no FireRed: caverna no Mt. Moon e no Rock Tunnel, água surfando, prédio dentro das casas, e o fundo próprio dos Ginásios, do Rocket Hideout, da Pokémon Mansion e das salas da Elite Four. Os treinadores comuns também usam o fundo do lugar; Líderes e o Campeão continuam com o deles. Os golpes que dependem do terreno (Nature Power, Secret Power e Camouflage) passaram a seguir o lugar certo.
 - **Clima dos mapas:** a névoa passa pelo chão da Pokémon Tower e da Lost Cave, e a Viridian Forest, a Pokémon Mansion, a Berry Forest e o topo da Navel Rock ficam mais escuros, com as mesmas cores do jogo.
 - **Procurar:** o botão e o texto dizem onde você está procurando: no mato, na caverna, na água (surfando) ou por aqui. A ajuda também explica que dá para procurar na caverna e na água.

@@ -25,6 +25,7 @@ import {
   snapshot,
   startScript,
   recordMove,
+  respawnInView,
   step,
   tableScript,
   trainerFlag,
@@ -1444,6 +1445,7 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
     if (massage < 500) state.vars.VAR_MASSAGE_COOLDOWN_STEP_COUNTER = Math.min(500, massage + delta);
     const facing: Facing = node.x > before.x ? "right" : node.x < before.x ? "left" : node.y > before.y ? "down" : "up";
     state.player = { x: node.x, y: node.y, facing, elevation: node.z };
+    respawnInView(host);
     // entrou na água: o Pokémon do Surf leva o jogador; pisou na margem: desce
     if (node.water) state.surfing = true;
     else delete state.surfing;

@@ -1086,3 +1086,13 @@ test("tela do jogo: a aparição do servidor aparece no topo e, no lugar dela, c
   assert.match(busy, /"label":"Enfrentar Snorlax"[^}]*"disabled":true|"disabled":true[^}]*"label":"Enfrentar Snorlax"/);
   resetSightings();
 });
+
+test("Viagem: o texto fala do destino como gente (\"Indo até Mamãe\", \"Indo descer a escada\")", async () => {
+  const { goingTo } = await import("../../commands/game/play.js");
+  assert.equal(goingTo("Falar com Mamãe"), "Indo até **Mamãe**");
+  assert.equal(goingTo("Sair para Pallet Town"), "Indo até **Pallet Town**");
+  assert.equal(goingTo("Computador"), "Indo até **Computador**");
+  assert.equal(goingTo("Descer a escada"), "Indo **descer a escada**");
+  assert.equal(goingTo("Usar o PC"), "Indo **usar o PC**");
+  assert.equal(goingTo("Pescar com a Old Rod"), "Indo **pescar com a Old Rod**");
+});

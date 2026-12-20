@@ -450,6 +450,13 @@ async function handleGrass(session: Session, interaction: ComponentInteraction):
   await walkRoute(session, interaction, route, true);
 }
 
+/** O texto da viagem: "Indo até **Mamãe**", ou com o verbo do destino ("Indo **descer a escada**", "Indo **usar o PC**"). */
+export function goingTo(label: string): string {
+  const place = label.replace(/^(Falar com |Ver: |Entrar pelos fundos: |Entrar: |Sair pelos fundos para |Ir para |Sair para )/, "");
+  if (place === label && /^(Subir|Descer|Sair|Entrar|Pular|Empurrar|Voltar|Sentar|Pescar|Usar) /.test(label)) return "Indo **" + label[0]!.toLowerCase() + label.slice(1) + "**";
+  return "Indo até **" + place + "**";
+}
+
 async function walkRoute(session: Session, interaction: ComponentInteraction, route: Route, search = false): Promise<void> {
   const destination = route.destination;
   const scene = snapshot(session.host, "");
@@ -473,7 +480,7 @@ async function walkRoute(session: Session, interaction: ComponentInteraction, ro
   const { map: _map, text: _text, ...rest } = scene;
   // o "chega em" do Discord conta em segundos inteiros: a chegada cai num segundo cheio para bater com ele
   const until = Math.ceil((Date.now() + delay) / 1000) * 1000;
-  session.state.travel = { until, ...(search ? { search: true, steps: walked.steps } : {}), label: search ? "Procurando Pokémon" : destination.key.startsWith("e:") ? walked.label.replace(/^Andar/, "Andando") : "Indo até **" + walked.label.replace(/^(Falar com |Ver: |Entrar: |Ir para |Sair para )/, "") + "**", arrival: walked.arrival, scene: { map: scene.map, ...rest } };
+  session.state.travel = { until, ...(search ? { search: true, steps: walked.steps } : {}), label: search ? "Procurando Pokémon" : destination.key.startsWith("e:") ? walked.label.replace(/^Andar/, "Andando") : goingTo(walked.label), arrival: walked.arrival, scene: { map: scene.map, ...rest } };
   await saveSession(session);
   await interaction.update({ ...(await buildScreen(session)), attachments: [] });
   scheduleArrival(session, interaction, until);

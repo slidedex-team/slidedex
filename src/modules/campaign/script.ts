@@ -758,6 +758,27 @@ function setObjectPosition(host: ScriptHost, object: WorldObject, position: Posi
   host.state.session.objects[object.id] = position;
 }
 
+/**
+ * TrySpawnObjectEvents: quando a câmera anda, quem foi tirado com removeobject e teve a flag limpa depois volta para o
+ * lugar dele (o do template, com setobjectxyperm), se estiver perto da tela. É assim que o Prof. Oak aparece atrás da
+ * mesa do laboratório enquanto o jogador anda até ela.
+ */
+export function respawnInView(host: { world: World; state: CampaignState }): void {
+  const { state } = host;
+  const removed = state.session.removed;
+  if (!removed?.length) return;
+  const { x, y } = state.player;
+  for (const object of currentMap(host).objects) {
+    if (!removed.includes(object.id) || !object.flag || hasFlag(state, object.flag)) continue;
+    const at = state.objectPerm[state.map]?.[object.id] ?? object;
+    if (at.x < x - 9 || at.x > x + 10 || at.y < y - 7 || at.y > y + 9) continue;
+    state.session.removed = state.session.removed!.filter((id) => id !== object.id);
+    state.session.hidden = state.session.hidden.filter((id) => id !== object.id);
+    delete state.session.objects[object.id];
+  }
+  if (!state.session.removed?.length) delete state.session.removed;
+}
+
 /** Guarda o caminho que a pessoa andou na cena (os 12 últimos), para o site mostrar ela andando por ele. */
 export function recordMove(state: CampaignState, id: string, path: { x: number; y: number }[], facing: Facing): void {
   if (path.length < 2) return;
@@ -791,8 +812,10 @@ function applyMovement(host: ScriptHost, who: string, label: string): void {
     else if (command === "face_away_player" && !player) position = { ...position, facing: opposite(facingBetween(position, host.state.player)) };
     else if (command === "face_original_direction" && object) position = { ...position, facing: (host.state.objectPerm[host.state.map]?.[object.id] ?? { facing: templateFacing(object) }).facing };
   }
-  if (player) host.state.player = { ...host.state.player, ...position };
-  else {
+  if (player) {
+    host.state.player = { ...host.state.player, ...position };
+    if (path.length > 1) respawnInView(host);
+  } else {
     setObjectPosition(host, object!, position);
     recordMove(host.state, object!.id, path, position.facing);
   }
@@ -1005,6 +1028,7 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
       const object = findObject(host, args[0]!);
       if (object) {
         state.session.hidden = state.session.hidden.filter((id) => id !== object.id);
+        if (state.session.removed) state.session.removed = state.session.removed.filter((id) => id !== object.id);
         if (!state.session.shown.includes(object.id)) state.session.shown.push(object.id);
         delete state.session.objects[object.id];
       }
@@ -1015,7 +1039,10 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
       if (object) {
         state.session.shown = state.session.shown.filter((id) => id !== object.id);
         if (!state.session.hidden.includes(object.id)) state.session.hidden.push(object.id);
-        if (object.flag) setFlag(state, object.flag);
+        if (object.flag) {
+          setFlag(state, object.flag);
+          if (!state.session.removed?.includes(object.id)) (state.session.removed ??= []).push(object.id);
+        }
       }
       return "next";
     }

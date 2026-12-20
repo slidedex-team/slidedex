@@ -1214,7 +1214,8 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const passage = state.session.passage;
   if (passage && passage.x === state.player.x && passage.y === state.player.y) {
     const through = routes.find((route) => route.destination.key === passage.key);
-    card.addTextDisplayComponents(text("**" + passage.label + "?**"));
+    const door = /^Entrar( pelos fundos)?: (.+)$/.exec(passage.label);
+    card.addTextDisplayComponents(text(door ? "**" + door[2] + "**: entrar" + (door[1] ?? "") + "?" : "**" + passage.label + "?**"));
     card.addActionRowComponents(row(button(userId, "Sim", ["pass"], ButtonStyle.Primary, resolveEmoji(container, through?.destination.emoji ?? "🚪", "🚪")), button(userId, "Não", ["nopass"])));
   }
   if (sighting && sighting.map === state.map && !state.journey) sightingControls(session, card, sighting);

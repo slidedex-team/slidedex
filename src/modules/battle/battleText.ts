@@ -471,7 +471,7 @@ export function battleLines(container: Container, events: BattleEvent[] | FieldE
         lines.push(event.success ? "Você fugiu sem problemas!" : "Não conseguiu fugir!");
         break;
       case "exp-gained":
-        lines.push(`${context.partyNames[event.partyIndex] ?? context.playerName} ganhou **${event.amount}** pontos de EXP!`);
+        lines.push(`**${context.partyNames[event.partyIndex] ?? context.playerName}** ganhou **${event.amount}** pontos de EXP!`);
         break;
       case "level-up":
         lines.push(`**${context.partyNames[event.partyIndex] ?? context.playerName}** subiu para o nível **${event.level}**!`);
@@ -479,12 +479,12 @@ export function battleLines(container: Container, events: BattleEvent[] | FieldE
       case "move-learned":
         lines.push(
           event.replaced
-            ? `1, 2 e... Pronto! ${context.partyNames[event.partyIndex]} esqueceu ${move(event.replaced)} e aprendeu **${move(event.move)}**!`
-            : `${context.partyNames[event.partyIndex]} aprendeu **${move(event.move)}**!`,
+            ? `1, 2 e... Pronto! **${context.partyNames[event.partyIndex]}** esqueceu ${move(event.replaced)} e aprendeu **${move(event.move)}**!`
+            : `**${context.partyNames[event.partyIndex]}** aprendeu **${move(event.move)}**!`,
         );
         break;
       case "move-learn-pending":
-        lines.push(`${context.partyNames[event.partyIndex]} quer aprender **${move(event.move)}**, mas já conhece quatro golpes.`);
+        lines.push(`**${context.partyNames[event.partyIndex]}** quer aprender **${move(event.move)}**, mas já conhece quatro golpes.`);
         break;
       case "message": {
         if (event.key === "trainer-battle-start") {
