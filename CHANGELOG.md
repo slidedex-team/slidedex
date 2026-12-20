@@ -2,6 +2,8 @@
 
 ## 20 de dezembro de 2026
 
+- **Capturas no canal de atividade:** a linha de captura começa pela bola em que o Pokémon foi capturado (a Poké Ball, a Great Ball, a Ultra Ball…), com o desenho do jogo, no lugar da bolinha vermelha.
+
 - Corrigido no mapa do site: andando sem viagem, o boneco às vezes atravessava paredes, casas e árvores (ele ia da posição antiga até a nova em "L", sem olhar o mapa). Agora o site calcula o caminho de verdade entre as duas, o mesmo da viagem, e o boneco anda por ele, contornando tudo; quando não tem caminho (entrou numa porta, longe demais), ele aparece direto no lugar novo.
 
 - **Abas e cartões mais limpos:** os comandos parecidos viraram dois lugares com abas embaixo do cartão. **Servidor:** Ranking · Temporada · Torneio · Eventos · Conversa. **Treinador:** Cartão · Agora · Missões · Conquistas. Trocar de aba é um clique, na mesma mensagem, e os comandos de antes continuam iguais: cada um abre direto na aba dele (`.temporada` abre a Temporada). Quem clica nas abas da mensagem de outra pessoa recebe a mesma aba só para si, com os próprios dados.

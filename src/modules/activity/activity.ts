@@ -86,7 +86,8 @@ export async function describeActivity(deps: Deps, event: Activity, name: (userI
       return "🆕 " + (await who(event.userId)) + " começou a jornada em Pallet Town como " + withUi(deps, event.female ? "npc_green_normal" : "npc_red_normal", event.female ? "menina" : "menino") + ".";
     case "caught": {
       const legendary = LEGENDARIES.has(event.pokemon.species);
-      const icon = event.pokemon.shiny ? "✨" : legendary ? "🌟" : "🔴";
+      // a bola em que ele foi capturado (a Great Ball, a Ultra Ball…), como no resumo do jogo
+      const icon = deps.emojis.item(event.pokemon.ball || "poke-ball", event.pokemon.shiny ? "✨" : legendary ? "🌟" : "🔴");
       return icon + " " + (await who(event.userId)) + " capturou " + (legendary ? "o lendário " : "") + mon(deps, event.pokemon) + where(event.pokemon) + (event.pokemon.shiny ? ". **É shiny!**" : ".");
     }
     case "received":

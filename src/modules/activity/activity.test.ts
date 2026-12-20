@@ -5,7 +5,7 @@ import { GameData } from "../gamedata/GameData.js";
 import { NOTABLE_TRAINER, describeActivity, isRareWild, type Activity } from "./activity.js";
 
 const gameData = await GameData.load();
-const deps = { gameData, emojis: { pokemon: (species: number) => "<:p" + species + ":1>", item: () => "" } } as never;
+const deps = { gameData, emojis: { pokemon: (species: number) => "<:p" + species + ":1>", item: (_name: string, fallback = "") => fallback } } as never;
 const names = async (userId: string) => ({ "1": "ash", "2": "misty" })[userId] ?? userId;
 const mon = (species: number, extra: Partial<PokemonInstance> = {}) => ({ species, level: 12, shiny: false, isEgg: false, metLocation: "Route 1", nickname: null, ...extra }) as unknown as PokemonInstance;
 const line = (event: Activity) => describeActivity(deps, event, names);
@@ -14,6 +14,9 @@ test("atividade: captura comum, shiny e lendária com emoji e nome em negrito", 
   assert.equal(await line({ kind: "caught", userId: "1", pokemon: mon(16) }), "🔴 **ash** capturou <:p16:1> **Pidgey** Nv. 12 em Route 1.");
   assert.match(await line({ kind: "caught", userId: "1", pokemon: mon(129, { shiny: true }) }), /^✨ \*\*ash\*\* capturou ✨ <:p129:1> \*\*Magikarp\*\* Nv\. 12 em Route 1\. \*\*É shiny!\*\*$/);
   assert.match(await line({ kind: "caught", userId: "1", pokemon: mon(144, { level: 50, metLocation: "Seafoam Islands" }) }), /^🌟 \*\*ash\*\* capturou o lendário <:p144:1> \*\*Articuno\*\* Nv\. 50 em Seafoam Islands\.$/);
+  // com o desenho da bola, a linha começa pela bola em que ele foi capturado
+  const balls = { gameData, emojis: { pokemon: (species: number) => "<:p" + species + ":1>", item: (name: string) => "<:i_" + name.replace(/-/g, "_") + ":2>" } } as never;
+  assert.equal(await describeActivity(balls, { kind: "caught", userId: "1", pokemon: mon(16, { ball: "great-ball" }) }, names), "<:i_great_ball:2> **ash** capturou <:p16:1> **Pidgey** Nv. 12 em Route 1.");
 });
 
 test("atividade: evolução, ovo, insígnia, Hall of Fame, troca e minijogo", async () => {
