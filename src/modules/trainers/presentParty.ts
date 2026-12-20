@@ -87,7 +87,7 @@ export async function partyCard(container: Container, userId: string, ownerName:
   const versionGroup = battleRenderVersionGroup(REGIONS[settings?.region ?? DEFAULT_REGION].spritePriority[0]);
   const slot = party.length ? ((Math.trunc(cursor) % party.length) + party.length) % party.length : 0;
 
-  const title = give ? "### " + container.emojis.item(give.item, "🤲") + " Dar " + (giveItem?.displayName ?? give.item) : `### Equipe de ${ownerName}`;
+  const title = give ? "### " + container.emojis.item(give.item, "🤲") + " Dar " + (giveItem?.displayName ?? give.item) : "### " + container.emojis.item("poke-ball", "🔴") + " Equipe de " + ownerName;
   const card = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text(title));
   const files = [];
   // sem o "Escolha um POKéMON." do jogo: aqui se escolhe pelo menu e pelos botões da mensagem; no DAR fica a pergunta do jogo
