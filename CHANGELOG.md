@@ -2,6 +2,11 @@
 
 ## 20 de dezembro de 2026
 
+- **Mapa do site mais leve:** a página mantém só os marcadores perto da área visível (em Kanto eram mais de 500, e o mapa tinha cerca de 3.800 elementos; agora são cerca de 200). O zoom pela roda ficou cerca de 4 vezes mais leve e o arrastar cerca de 2 vezes.
+- **Mapa vivo:** uma camada canvas entre o mapa e os marcadores desenha só o que está na tela e só quando algo muda (para com a aba escondida e respeita o movimento reduzido do sistema). Nela, os **blocos animados do FireRed**, no tempo do tileset_anims.c: flores, água corrente e borda da água, areia na beira d'água, as fontes de Celadon e da Silph Co., o vapor do Mt. Ember, a porta do Ginásio de Vermilion e as flores do Ginásio de Celadon.
+- **Pessoas como no jogo:** as pessoas saíram das imagens do mapa e são desenhadas por cima, com o movimento do jogo: quem só olha para um lado fica parado, quem olha em volta só vira, quem anda sozinho anda na área dele sem entrar em parede, água ou outra pessoa, e os caminhos fixos e a ida e volta seguem a regra do jogo. Telhados e copas cobrem quem passa embaixo, e o marcador vai junto com a pessoa. O mapa do Início também ganhou as pessoas e a animação.
+- **Mudanças no jogo:** com o mapa aberto, quem muda de lugar anda bloco a bloco até o lugar novo, quem some sai com fade out e quem aparece entra com fade in.
+
 - **Capturas no canal de atividade:** a linha de captura começa pela bola em que o Pokémon foi capturado (a Poké Ball, a Great Ball, a Ultra Ball…), com o desenho do jogo, no lugar da bolinha vermelha.
 
 - Corrigido no mapa do site: andando sem viagem, o boneco às vezes atravessava paredes, casas e árvores (ele ia da posição antiga até a nova em "L", sem olhar o mapa). Agora o site calcula o caminho de verdade entre as duas, o mesmo da viagem, e o boneco anda por ele, contornando tudo; quando não tem caminho (entrou numa porta, longe demais), ele aparece direto no lugar novo.
