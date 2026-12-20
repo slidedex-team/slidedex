@@ -72,6 +72,7 @@
 .map-loading{position:absolute;inset:0;z-index:4;display:grid;place-items:center;pointer-events:none;background:#62b05f}
 .map-loading[hidden]{display:none}
 .mapx.loading .stage{visibility:hidden}
+.mk-layer{position:absolute;left:0;top:0;width:0;height:0}
 .mk{position:absolute;border:0;padding:0;background:transparent;cursor:pointer}
 .mk::before{content:"";position:absolute;inset:0;border-radius:3px;transition:background .15s}
 .mk:hover::before,.mk.on::before{background:rgba(255,255,255,.25);box-shadow:0 0 0 1px #fff}

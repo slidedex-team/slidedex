@@ -6,6 +6,7 @@ import type { Player } from "../types.js";
 import { currentSpot, FORM_ICON, FORMS, BALLOONS, nameOf, pathSpot, spriteUrl, statusIcon, statusLine, stepCounts, walkPath } from "./people.js";
 import { personNode, placePerson, type Person } from "./sprites.js";
 import { updateTiles as drawTiles } from "./tiles.js";
+import { inBox, screenBox } from "./cull.js";
 import { darkBands, litPixels, seenInDark, type Darkness } from "./dark.js";
 import { mapChange } from "./follow.js";
 import { pinCanvas } from "./eventpin.js";
@@ -147,8 +148,32 @@ export function startMap(data: any): () => void {
       stage.style.setProperty("--inv", String(1 / zoom));
     }
     if (pinching) return;
+    cullMarkers();
     if (zoom !== tagZoom) scheduleTags();
     scheduleTiles();
+  }
+
+  // Na página só ficam os marcadores perto da tela: Kanto tem mais de 500, e cada um a mais deixa o arrastar e o zoom
+  // mais pesados (o navegador recalcula todos a cada passo do zoom). Os de fora esperam aqui, prontos para voltar.
+  let markerLayer: HTMLElement = el("div", { class: "mk-layer" });
+  let markerNodes: { node: HTMLElement; x: number; y: number; w: number; h: number }[] = [];
+  let shownMarkers = "";
+  let culledAt = { tx: NaN, ty: NaN, zoom: NaN, size: "" };
+  function cullMarkers() {
+    if (!view) return;
+    const vw = viewport.clientWidth;
+    const vh = viewport.clientHeight;
+    // com a folga de 240 px, só vale olhar de novo depois de andar uns 120 px (arrastar não refaz a lista a cada quadro)
+    if (zoom === culledAt.zoom && culledAt.size === vw + "x" + vh && Math.abs(tx - culledAt.tx) < 120 && Math.abs(ty - culledAt.ty) < 120) return;
+    culledAt = { tx, ty, zoom, size: vw + "x" + vh };
+    const area = screenBox({ tx, ty, zoom, vw, vh }, 240);
+    const wanted = markerNodes.filter((entry) => inBox(entry, area));
+    const key = wanted.map((entry) => markerNodes.indexOf(entry)).join(",");
+    if (key === shownMarkers) return;
+    shownMarkers = key;
+    markerLayer.replaceChildren(...wanted.map((entry) => entry.node));
+    tagZoom = 0;
+    scheduleTags();
   }
 
   // Blocos da região: só os que estão na tela, no nível de detalhe do zoom. O nível mais grosso (o mapa inteiro em
@@ -366,6 +391,10 @@ export function startMap(data: any): () => void {
 
   function renderStage() {
     for (const node of [...stage.children]) if (node !== img && node !== tileLayer) node.remove();
+    markerLayer = el("div", { class: "mk-layer" });
+    markerNodes = [];
+    shownMarkers = "";
+    culledAt = { tx: NaN, ty: NaN, zoom: NaN, size: "" };
     for (const area of view.areas) {
       if (view.id !== data.region) continue;
       if (area.soon) stage.append(el("div", { class: "soon-veil", style: box(area) }, el("span", { style: "font-size:calc(12px*var(--inv))" }, area.label + ": em breve")));
@@ -387,13 +416,15 @@ export function startMap(data: any): () => void {
         event.stopPropagation();
         selectMarker(marker);
       });
-      stage.append(button);
+      markerNodes.push({ node: button, x: marker.x, y: marker.y, w: marker.w, h: marker.h });
     };
+    stage.append(markerLayer);
     view.markers.forEach((marker, index) => {
       if (!marker.gone) addMarker(marker, String(index));
     });
     // os itens escondidos que o Itemfinder já mostrou no mapa em que você está (no bot: "Ver: Item escondido")
     if (personal() && me.escondidos) me.escondidos.forEach((spot, index) => spot.view === view.id && addMarker({ x: spot.x, y: spot.y, w: 16, h: 16, kind: "item", icon: "search", title: "Item escondido", tag: "Item escondido", lines: ["O Itemfinder mostrou um item escondido aqui. No Discord, vá até ele e examine o lugar para pegar."] }, "e" + index));
+    cullMarkers();
     renderDark();
     if (personal() && me.voce && me.voce.view === view.id) {
       const you = el("button", { type: "button", class: "mk you", style: box({ x: me.voce.x, y: me.voce.y, w: 16, h: 16 }), title: "Você está aqui", "aria-label": "Você está aqui" }, el("span", { class: "pin" }, icon("navigation")));
@@ -674,7 +705,7 @@ export function startMap(data: any): () => void {
       if (band) slot.style.cssText = box(band);
     });
     let changed = false;
-    for (const node of stage.querySelectorAll<HTMLElement>(".mk[data-index]")) {
+    for (const { node } of markerNodes) {
       const rect = { x: parseFloat(node.style.left), y: parseFloat(node.style.top), w: parseFloat(node.style.width), h: parseFloat(node.style.height) };
       const off = !seenInDark(rect, me.voce, dark.alcance);
       if (node.classList.contains("dark-off") !== off) {
@@ -1047,7 +1078,7 @@ export function startMap(data: any): () => void {
 
   function flashAt(x, y) {
     const index = view.markers.findIndex((marker) => x >= marker.x && x < marker.x + marker.w + 16 && y >= marker.y - 16 && y < marker.y + marker.h + 16);
-    const node = stage.querySelector<HTMLElement>('[data-index="' + index + '"]');
+    const node = markerNodes.find((entry) => entry.node.dataset.index === String(index))?.node;
     if (node) {
       node.classList.remove("flash");
       void node.offsetWidth;
@@ -1056,10 +1087,8 @@ export function startMap(data: any): () => void {
   }
 
   function markSelected() {
-    for (const node of stage.querySelectorAll<HTMLElement>(".mk.on")) node.classList.remove("on");
-    if (!selected) return;
-    const node = stage.querySelector<HTMLElement>('[data-index="' + view.markers.indexOf(selected) + '"]');
-    if (node) node.classList.add("on");
+    const index = selected ? String(view.markers.indexOf(selected)) : null;
+    for (const { node } of markerNodes) node.classList.toggle("on", node.dataset.index === index);
   }
 
   function selectMarker(marker) {
@@ -2078,6 +2107,7 @@ export function startMap(data: any): () => void {
         // sem armazenamento (aba anônima): vale só até sair do mapa
       }
       for (const node of stage.querySelectorAll<HTMLElement>("[data-layer]")) node.hidden = hidden.has(node.dataset.layer);
+      for (const { node } of markerNodes) node.hidden = hidden.has(node.dataset.layer);
       tagZoom = 0;
       scheduleTags();
     });
