@@ -85,6 +85,8 @@
 .mk.later .pin{opacity:.55;filter:grayscale(.6)}
 .mk.live .pin{box-shadow:0 0 0 calc(1.5px*var(--inv)) #fff,0 0 0 calc(4px*var(--inv)) rgba(232,154,0,.75)}
 .mk.you{--k:var(--red);z-index:2}
+/* de longe (Kanto inteiro), as pessoas, placas, portas e itens somem: ficam você, os jogadores e os eventos */
+.stage.far .mk:not(.you):not(.on){display:none}
 .mk.you .pin{width:calc(20px*var(--inv));height:calc(20px*var(--inv));animation:you 1.6s ease-in-out infinite}
 @keyframes you{50%{transform:translate(-50%,0)}}
 .mk-tag{display:none;position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:calc(1px*var(--inv));padding:calc(1px*var(--inv)) calc(5px*var(--inv));font:700 calc(10px*var(--inv))/1.25 var(--f-d);color:#fff;background:rgba(21,21,21,.6);border-radius:calc(999px*var(--inv));white-space:nowrap;pointer-events:none;z-index:1}
@@ -388,15 +390,22 @@
 }
 
 /* o evento de agora: a faixa no canto do mapa e o lugar do Surto marcado */
-.ev-zone{position:absolute;border:calc(3px*var(--inv)) dashed #ffd23f;background:rgba(255,210,63,.16);border-radius:calc(4px*var(--inv));pointer-events:none;animation:evzone 1.8s ease-in-out infinite}
-.ev-zone span{position:absolute;left:50%;bottom:calc(6px*var(--inv));transform:translateX(-50%);font-family:var(--gba);line-height:1;color:#151515;background:#ffd23f;border-radius:4px;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.2)}
-@keyframes evzone{50%{background:rgba(255,210,63,.32)}}
+.ev-zone{position:absolute;border:calc(2px*var(--inv)) dashed rgba(224,177,0,.9);background:rgba(255,210,63,.1);border-radius:calc(4px*var(--inv));pointer-events:none}
+.ev-zone.aparicao{border-color:rgba(255,138,0,.9);background:rgba(255,138,0,.08)}
+.ev-pin{position:absolute;z-index:3;display:flex;flex-direction:column;align-items:center;gap:calc(3px*var(--inv));transform:translate(-50%,-50%);pointer-events:none;animation:evbob 1.6s ease-in-out infinite}
+.ev-bubble{display:grid;place-items:center;width:calc(44px*var(--inv));height:calc(44px*var(--inv));border:calc(2px*var(--inv)) solid #e0b100;border-radius:50%;background:#fffdf3;box-shadow:0 calc(2px*var(--inv)) calc(6px*var(--inv)) rgba(0,0,0,.3)}
+.ev-pin.aparicao .ev-bubble{border-color:#ff8a00}
+.ev-bubble img{width:calc(40px*var(--inv));height:calc(40px*var(--inv));image-rendering:pixelated}
+.ev-bubble b{font-size:calc(18px*var(--inv));line-height:1}
+.ev-hp{display:block;width:calc(40px*var(--inv));height:calc(7px*var(--inv));border:calc(1.5px*var(--inv)) solid #fff;border-radius:calc(4px*var(--inv));background:#3a3a3a;box-shadow:0 calc(1px*var(--inv)) calc(3px*var(--inv)) rgba(0,0,0,.35);overflow:hidden}
+.ev-hp i{display:block;height:100%;background:#3fbf5f}
+.ev-hp.mid i{background:#f0b400}
+.ev-hp.low i{background:#e04a3a}
+@keyframes evbob{50%{transform:translate(-50%,calc(-50% - 3px*var(--inv)))}}
+@media (prefers-reduced-motion:reduce){.ev-pin{animation:none}}
 .ev-note{display:flex;align-items:center;gap:10px;margin:4px 0 10px;padding:8px 10px;border:2px solid #e0b100;border-radius:8px;background:rgba(255,210,63,.18);font:600 13px/1.35 var(--f-d);color:var(--ink)}
 .ev-note img{flex:none;image-rendering:pixelated}
 .ev-note b{display:block;font-weight:800}
-.ev-zone.aparicao{border-color:#ff8a00;background:rgba(255,138,0,.14);animation-name:evzone2}
-.ev-zone.aparicao span{background:#ff8a00;color:#fff}
-@keyframes evzone2{50%{background:rgba(255,138,0,.3)}}
 .ev-note.aparicao{border-color:#ff8a00;background:rgba(255,138,0,.12)}
 .map-now{position:absolute;left:16px;bottom:16px;z-index:6;display:flex;flex-direction:column;width:min(360px,calc(100% - 460px));max-height:calc(100% - 96px);border:2px solid var(--fr-out);border-radius:10px;background:var(--bg-raised);color:var(--ink);box-shadow:var(--box),var(--sh-2);overflow:hidden;animation:popin .3s var(--ease-out)}
 .mapx.nopanel+.map-now{width:min(360px,calc(100% - 100px))}

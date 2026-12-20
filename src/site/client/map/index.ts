@@ -225,6 +225,7 @@ export function startMap(data: any): () => void {
     const tags = [...stage.querySelectorAll<HTMLElement>(".mk-tag")];
     const big = zoom * 16 >= 26;
     stage.classList.toggle("tags", big);
+    stage.classList.toggle("far", zoom * 16 < 12);
     if (!big) return;
     for (const tag of tags) tag.classList.remove("off");
     const placed: any[] = [];
@@ -395,15 +396,26 @@ export function startMap(data: any): () => void {
     scheduleTags();
   }
 
-  /** O lugar do Surto e o das aparições, marcados no mapa de Kanto (ou em volta do lugar aberto, se for ele). */
+  /**
+   * O lugar do Surto e o das aparições no mapa de Kanto: o contorno do lugar e, no meio, o Pokémon num balão (com a
+   * barra de HP na aparição). Dentro do lugar não desenha nada: o painel do lugar e o "Agora no mapa" já avisam.
+   */
   function paintEvent() {
-    for (const node of stage.querySelectorAll(".ev-zone")) node.remove();
-    if (!view) return;
+    for (const node of stage.querySelectorAll(".ev-zone,.ev-pin")) node.remove();
+    if (!view || view.id !== data.region) return;
     for (const mark of allMarks()) {
-      const tag = mark.emoji + " " + mark.nome + (mark.hp !== undefined ? " · HP " + mark.hp + "%" : "");
-      const style = "font-size:calc(12px*var(--inv));padding:calc(3px*var(--inv)) calc(6px*var(--inv))";
-      const zones = view.id === data.region ? view.areas.filter((area) => area.map === mark.mapa && !area.soon) : view.id === mark.mapa ? [{ x: 0, y: 0, w: view.width, h: view.height }] : [];
-      for (const area of zones) stage.append(el("div", { class: "ev-zone " + mark.tom, style: box(area) }, el("span", { style }, tag)));
+      for (const area of view.areas.filter((entry) => entry.map === mark.mapa && !entry.soon)) {
+        const center = centerOf(area);
+        stage.append(el("div", { class: "ev-zone " + mark.tom, style: box(area) }));
+        stage.append(
+          el(
+            "div",
+            { class: "ev-pin " + mark.tom, style: "left:" + center.x + "px;top:" + center.y + "px", title: mark.nome },
+            el("span", { class: "ev-bubble" }, mark.especie ? el("img", { src: "/img/pokemon/" + mark.especie + "/icon.png", alt: "", draggable: "false" }) : el("b", {}, mark.emoji)),
+            mark.hp !== undefined ? el("span", { class: "ev-hp" + (mark.hp <= 20 ? " low" : mark.hp <= 50 ? " mid" : "") }, el("i", { style: "width:" + mark.hp + "%" })) : null,
+          ),
+        );
+      }
     }
   }
   eventWatchers.add(paintEvent);
