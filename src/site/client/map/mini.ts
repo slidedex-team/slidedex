@@ -1,7 +1,7 @@
 import { el } from "../dom.js";
 import * as live from "../live.js";
 import type { MapMeta, Player } from "../types.js";
-import { currentSpot, walkAhead, walkPath } from "./people.js";
+import { carryLag, currentSpot, walkAhead, walkPath } from "./people.js";
 import { personLooks, personNode, placePerson, type Person } from "./sprites.js";
 import { updateTiles, type TileView } from "./tiles.js";
 import { createScene } from "./scene.js";
@@ -128,6 +128,7 @@ export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: n
       const shown = currentSpot(known, now, live.clock());
       const sameSpot = known.anim && known.data.view === entry.view && known.data.x === entry.x && known.data.y === entry.y && !entry.viagem;
       if (!sameSpot) known.anim = !entry.viagem && shown.v === entry.view ? walkPath(shown, entry, now, ahead) : null;
+      if (entry.viagem) carryLag(known.data.viagem, entry.viagem, live.clock());
       const before = personLooks(known.data);
       known.data = entry;
       if (before !== personLooks(entry)) {

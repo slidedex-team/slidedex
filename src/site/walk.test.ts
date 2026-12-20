@@ -5,6 +5,7 @@ import { test } from "node:test";
 import { paths } from "../shared/paths.js";
 import { authConfig, parseCookies, sessionCookie } from "./auth.js";
 import { walkAhead, walkPath } from "./client/map/walk.js";
+import { CATCH_UP_MS, carryLag, pathSpot } from "./client/map/trip.js";
 import type { Player } from "./client/types.js";
 import { createSite } from "./server.js";
 
@@ -65,4 +66,30 @@ test("mapa do site: quem anda vai pelo caminho de verdade, sem atravessar parede
   assert.deepEqual(chainedTiles.at(-1), [7, 8]);
   for (let i = 2; i < chainedTiles.length; i++) assert.equal(Math.abs(chainedTiles[i]![0]! - chainedTiles[i - 1]![0]!) + Math.abs(chainedTiles[i]![1]! - chainedTiles[i - 1]![1]!), 1, "um bloco por passo");
   assert.deepEqual(walkAhead(walk, walk.start + walk.step * walk.points.length), [], "terminou: nada à frente");
+});
+
+test("mapa do site: a conversa adiantou a viagem e o boneco corre pelo caminho até alcançar, sem pular", () => {
+  const caminho = Array.from({ length: 20 }, (_, index) => ({ v: "kanto", x: index * 16, y: 0, t: index * 300 }));
+  const before = { caminho, saida: 0 };
+  const at = (trip: Parameters<typeof pathSpot>[0], now: number) => pathSpot(trip, now)!.x;
+  assert.equal(at(before, 1500), 80);
+  // 3 s adiantados: a saída fica 3 s mais cedo
+  const next = { caminho, saida: -3000 };
+  carryLag(before, next, 1500);
+  assert.equal(at(next, 1500), 80, "na hora da notícia o boneco está onde estava");
+  let last = 80;
+  for (let now = 1500; now <= 1500 + CATCH_UP_MS; now += 50) {
+    const x = at(next, now);
+    assert.ok(x >= last && x - last < 48, "anda para a frente, depressa, sem pular");
+    last = x;
+  }
+  assert.equal(at(next, 1500 + CATCH_UP_MS), at({ caminho, saida: -3000 }, 1500 + CATCH_UP_MS), "alcançou a viagem adiantada");
+  // a mesma viagem de novo no meio da corrida não perde o que falta
+  const again = { caminho, saida: -3000 };
+  carryLag(next, again, 2000);
+  assert.equal(at(again, 2000), at(next, 2000));
+  // outra viagem (outro começo) não herda nada
+  const other = { caminho: caminho.slice(3), saida: -9000 };
+  carryLag(next, other, 2000);
+  assert.equal("lag" in other, false);
 });

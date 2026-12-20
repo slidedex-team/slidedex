@@ -34,7 +34,7 @@ export interface Player {
   lugar: string;
   online: boolean;
   atualizado: number;
-  viagem?: { destino: string; saida: number; ate?: number; chegada?: number; caminho: TrailPoint[] };
+  viagem?: { destino: string; saida: number; ate?: number; chegada?: number; caminho: TrailPoint[]; lag?: { ms: number; at: number } };
   voce?: true;
   nome?: string;
   cartao?: { insignias: number; titulo?: string; equipe: string[] };

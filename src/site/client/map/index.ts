@@ -5,7 +5,7 @@ import { ago, clockAt, countdown, duration } from "../format.js";
 import * as live from "../live.js";
 import { account, avatar, photoUrl } from "../account.js";
 import type { Player } from "../types.js";
-import { currentSpot, FORM_ICON, FORMS, BALLOONS, nameOf, pathSpot, spriteUrl, statusIcon, statusLine, stepCounts, walkAhead, walkPath } from "./people.js";
+import { carryLag, currentSpot, FORM_ICON, FORMS, BALLOONS, nameOf, pathSpot, spriteUrl, statusIcon, statusLine, stepCounts, walkAhead, walkPath } from "./people.js";
 import { personLooks, personNode, placePerson, type Person } from "./sprites.js";
 import { updateTiles as drawTiles } from "./tiles.js";
 import { inBox, screenBox } from "./cull.js";
@@ -641,6 +641,7 @@ export function startMap(data: any): () => void {
       const shown = currentSpot(known, now, clock());
       const sameSpot = known.anim && known.data.view === entry.view && known.data.x === entry.x && known.data.y === entry.y && !entry.viagem;
       if (!sameSpot) known.anim = !entry.viagem && shown.v === entry.view ? walkPath(shown, entry, now, ahead) : null;
+      if (entry.viagem) carryLag(known.data.viagem, entry.viagem, clock());
       const before = personLooks(known.data);
       known.data = entry;
       // o nome, o estado ou o balão mudaram: só então o boneco é montado de novo (montar de novo à toa pisca)
@@ -1085,10 +1086,12 @@ export function startMap(data: any): () => void {
     const text = me.estado || "a pé";
     return text.charAt(0).toUpperCase() + text.slice(1) + ".";
   }
-  function showMe(expand = true) {
+  /** open: false só redesenha o painel já aberto (a história mudou ou você trocou de mapa), sem mexer na aba nem na rolagem. */
+  function showMe(expand = true, open = true) {
     selected = null;
     markSelected();
-    openSheet(expand);
+    if (open) openSheet(expand);
+    const scroll = panel.scrollTop;
     const parts = [head("navigation", "you", "Você está aqui", me.lugar)];
     parts.push(el("p", { class: "me-status" }, icon(BALLOONS[me.balao] || FORM_ICON[me.forma] || "footprints"), el("span", { id: "me-status" }, selfStatus())));
     parts.push(el("p", { class: "muted" }, "Progresso salvo pelo bot " + ago(me.atualizado) + ". O mapa mostra as pessoas onde elas estão neste momento da sua história, e o painel de cada uma destaca o que vale agora para você."));
@@ -1140,7 +1143,7 @@ export function startMap(data: any): () => void {
     }
     panel.replaceChildren(...parts);
     loadTravel();
-    panel.scrollTop = 0;
+    panel.scrollTop = open ? 0 : scroll;
   }
 
   function openMarker(viewId, marker) {
@@ -1389,7 +1392,10 @@ export function startMap(data: any): () => void {
       .then((reply) => {
         if (!reply || !reply.jogo) return null;
         if (reply.agora) skew = reply.agora - Math.round((sent + Date.now()) / 2);
-        if (reply.viagem && reply.viagem.caminho) stepCounts(reply.viagem.caminho);
+        if (reply.viagem && reply.viagem.caminho) {
+          stepCounts(reply.viagem.caminho);
+          carryLag(travel && travel.viagem, reply.viagem, clock());
+        }
         const sig = JSON.stringify([reply.viagem, reply.pedido, reply.resultado, reply.repels, reply.repelAtivo, reply.bot, reply.canal, reply.podeViajar]);
         const same = query.includes("leve") && sig === travelSig;
         travelSig = sig;
@@ -1694,6 +1700,9 @@ export function startMap(data: any): () => void {
       stage.append(svg);
     }
     const moving = Boolean(travel && travel.viagem && travel.viagem.andando && travel.viagem.caminho === route);
+    // parada (o treinador, o selvagem, a cena): o caminho fica marcado como andado até onde você parou
+    const here = !moving && travel && travel.viagem && me && me.voce ? me.voce : null;
+    const stopAt = here ? route.findIndex((point) => point.v === here.view && point.x === here.x + 8 && point.y === here.y + 8) : -1;
     let current: any = null;
     route.forEach((point, index) => {
       // fora desta vista ou depois de um trecho escondido (caverna escura): a linha quebra
@@ -1719,7 +1728,7 @@ export function startMap(data: any): () => void {
         const points = run.points.map((point) => point.x + "," + point.y).join(" ");
         line("casing", points);
         line("rest", points);
-        run.done = moving ? line("done", "") : null;
+        run.done = moving || stopAt >= 0 ? line("done", "") : null;
       }
       stage.append(svg);
     }
@@ -1728,7 +1737,7 @@ export function startMap(data: any): () => void {
     lastDone = "";
     const now = tripNow();
     placeWalker(now);
-    updateTrail(now);
+    updateTrail(now ?? (stopAt >= 0 ? { index: stopAt, spot: route[stopAt] } : null));
   }
   let lastDone = "";
   /** A linha cinza vai do começo do caminho até o boneco. */
@@ -2487,6 +2496,8 @@ export function startMap(data: any): () => void {
         apply();
       }
       if (selected) selectMarker(selected);
+      // o painel "Você está aqui" aberto acompanha o lugar e a história de agora
+      else if (me && me.voce && !lens && panel.querySelector(".p-head .p-ic.you")) showMe(false, false);
       if (!refreshAgain) {
         if (wentTo && !going) movedNotice(wentTo);
         wentTo = "";

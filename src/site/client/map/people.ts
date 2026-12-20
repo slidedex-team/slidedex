@@ -2,6 +2,8 @@ import type { Facing, Player, TrailPoint } from "../types.js";
 import type { Walk } from "./walk.js";
 
 export { STEP_MS, walkAhead, walkPath, type Walk } from "./walk.js";
+export { CATCH_UP_MS, carryLag, FORM_OF, pathSpot, type Spot, type Trip } from "./trip.js";
+import { pathSpot } from "./trip.js";
 
 /** Como cada jogador aparece no mapa: o desenho do boneco, o balão, e onde ele está numa viagem ou caminhada. */
 
@@ -11,7 +13,6 @@ export const FORMS: Record<string, { w: number; h: number; dx: number; dy: numbe
   bike: { w: 32, h: 32, dx: -8, dy: -16, n: 4 },
   surf: { w: 32, h: 40, dx: -8, dy: -20, n: 2 },
 };
-export const FORM_OF: Record<string, string> = { b: "bike", s: "surf" };
 export const FORM_ICON: Record<string, string> = { bike: "bike", surf: "waves" };
 // o balão em cima do boneco: o que o jogador está fazendo agora (as batalhas em vermelho)
 export const BALLOONS: Record<string, string> = {
@@ -35,48 +36,6 @@ export function spriteUrl(player: { menina?: boolean; visual?: string }, lado: s
   const who = player.menina ? (player.visual ? "leaf-" + player.visual : "green") : player.visual ? "red-" + player.visual : "red";
   const version = player.visual && document.body.dataset.look ? "?v=" + document.body.dataset.look : "";
   return "/img/personagem/" + who + "-" + lado + (forma ? "-" + forma : "") + (moving || forma === "surf" ? "-andando" : "") + ".png" + version;
-}
-
-export interface Spot {
-  v: string;
-  x: number;
-  y: number;
-  lado: Facing;
-  forma: string;
-  index: number;
-  passo?: number;
-  k?: number;
-  stopped?: boolean;
-}
-
-export interface Trip {
-  caminho: TrailPoint[];
-  saida: number;
-  ate?: number;
-  chegada?: number;
-}
-
-/** Onde está quem viaja agora (pelo relógio do servidor): o ponto do caminho, entre dois blocos, o lado e a forma. */
-export function pathSpot(trip: Trip, now: number): Spot | null {
-  const path = trip.caminho;
-  if (!path?.length) return null;
-  const elapsed = Math.max(0, Math.min(now, trip.ate || now) - trip.saida);
-  let index = 0;
-  while (index + 1 < path.length && path[index + 1]!.t <= elapsed) index++;
-  const from = path[index]!;
-  const to = path[index + 1];
-  const spot: Spot = { v: from.v, x: from.x, y: from.y, lado: "down", forma: FORM_OF[from.a ?? ""] ?? "", index };
-  if (to && to.v === from.v && !to.g && to.t > from.t) {
-    const k = Math.min(1, Math.max(0, (elapsed - from.t) / (to.t - from.t)));
-    spot.x = from.x + (to.x - from.x) * k;
-    spot.y = from.y + (to.y - from.y) * k;
-    spot.lado = Math.abs(to.x - from.x) > Math.abs(to.y - from.y) ? (to.x > from.x ? "right" : "left") : to.y < from.y ? "up" : "down";
-    spot.forma = FORM_OF[to.a ?? ""] ?? "";
-    spot.passo = (to.t - from.t) / Math.max(1, (to.s ?? index + 1) - (from.s ?? index));
-    spot.k = k;
-  }
-  spot.stopped = Boolean(trip.ate && now >= trip.ate && (!trip.chegada || trip.ate < trip.chegada - 1000));
-  return spot;
 }
 
 /** Os passos até cada ponto do caminho (um por bloco; trocar de mapa também é um passo). */
