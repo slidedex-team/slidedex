@@ -634,10 +634,13 @@ export function startMap(data: any): () => void {
     schedulePlayersPanel();
     if (picked && people.has(picked)) renderPlayerCard();
     lensCheck();
-    if (wantsPlayer && !shownWanted && people.has(wantsPlayer)) {
-      shownWanted = true;
-      focusPlayer(wantsPlayer, true);
-    }
+    showWanted();
+  }
+  /** Vindo do perfil (Ver no mapa): leva até o jogador assim que o mapa abriu e ele chegou na lista. */
+  function showWanted() {
+    if (!view || !wantsPlayer || shownWanted || !people.has(wantsPlayer)) return;
+    shownWanted = true;
+    focusPlayer(wantsPlayer, true);
   }
   let shownWanted = false;
   function dropPerson(id: string) {
@@ -1467,9 +1470,9 @@ export function startMap(data: any): () => void {
     }
     if (!travel.canal) return [...parts, el("p", { class: "muted" }, "Abra o jogo com .jogar no Discord primeiro: os avisos da viagem chegam no seu tópico de jogo de lá.")];
     if (!travel.podeViajar) return [...parts, el("p", { class: "muted" }, "Daqui não dá para começar uma viagem. Saia para uma rua, rota ou caverna no jogo.")];
-    if (!travel.lugares.length) return [...parts, el("p", { class: "hint" }, icon("map-pin"), el("span", {}, "Clique em qualquer ponto do mapa e escolha Viajar até aqui. Ainda não há lugar visitado aonde dê para chegar a pé daqui."))];
+    if (!travel.lugares.length) return [...parts, el("p", { class: "hint" }, icon("map-pin"), el("span", {}, pointHint() + " e escolha Viajar até aqui. Ainda não há lugar visitado aonde dê para chegar a pé daqui."))];
     parts.push(el("p", { class: "muted small" }, "A viagem anda na mesma velocidade de andar pelo jogo (correndo, surfando ou de Bicycle quando dá). A viagem anda sozinha no bot."));
-    parts.push(el("p", { class: "hint" }, icon("map-pin"), el("span", {}, "Clique em qualquer ponto do mapa (ou use o botão direito) e escolha Viajar até aqui. Vale até para lugares que você ainda não visitou, se o caminho já estiver aberto no seu jogo.")));
+    parts.push(el("p", { class: "hint" }, icon("map-pin"), el("span", {}, pointHint() + " e escolha Viajar até aqui. Vale até para lugares que você ainda não visitou, se o caminho já estiver aberto no seu jogo.")));
     parts.push(el("div", { class: "places" }, travel.lugares.map((place) => el("button", { type: "button", onclick: () => showPlan(place.chave) }, icon("map-pin"), place.nome + " · " + duration(place.ms)))));
     return parts;
   }
@@ -2117,7 +2120,9 @@ export function startMap(data: any): () => void {
   let start: any = null;
   let pinch: any = null;
   const onControls = (event) => Boolean((event.target as Element).closest(".mtools, .map-status, .trip-card, .pop, .follow"));
+  let lastPointer = "mouse";
   viewport.addEventListener("pointerdown", (event) => {
+    lastPointer = event.pointerType || "mouse";
     if (onControls(event)) return;
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (pointers.size === 1) {
@@ -2272,8 +2277,41 @@ export function startMap(data: any): () => void {
     if (fixed.top < limit.top) pointMenu.style.top = parseFloat(pointMenu.style.top) + (limit.top - fixed.top) / zoom + "px";
     if (fixed.left < limit.left) pointMenu.style.left = parseFloat(pointMenu.style.left) + (limit.left - fixed.left) / zoom + "px";
   }
+  function pointHint() {
+    return !touch ? "Clique com o botão direito em qualquer ponto do mapa" : "Toque em qualquer ponto do mapa";
+  }
+  /** No toque, o que estiver aberto por cima do mapa (o menu do ponto, o cartão do jogador, o Agora no mapa, a gaveta) fecha primeiro. */
+  function closeDialogs(): boolean {
+    let closed = false;
+    if (pointMenu) {
+      closePointMenu();
+      closed = true;
+    }
+    if (playerCard) {
+      closePlayerCard();
+      closed = true;
+    }
+    if (document.querySelector(".map-now.open")) {
+      window.dispatchEvent(new CustomEvent(CARD_OPENED));
+      closed = true;
+    }
+    if (mobile.matches && panelWrap.classList.contains("open")) {
+      panelWrap.classList.remove("open");
+      closed = true;
+    }
+    return closed;
+  }
   function clickMap(event, menu?) {
     if (moved || (event.target as Element).closest(".mk, .ctx") || onControls(event)) return;
+    // no mouse, o menu do ponto abre com o botão direito; o esquerdo mostra o lugar (e fecha o menu que estava aberto)
+    const touch = (event.pointerType || lastPointer) !== "mouse";
+    if (menu !== "only") {
+      if (touch && closeDialogs()) return;
+      if (!touch && pointMenu) {
+        closePointMenu();
+        return;
+      }
+    }
     const rect = viewport.getBoundingClientRect();
     const x = (event.clientX - rect.left - tx) / zoom;
     const y = (event.clientY - rect.top - ty) / zoom;
@@ -2282,7 +2320,7 @@ export function startMap(data: any): () => void {
     closePointMenu();
     if (!area) return;
     // no seu jogo, o clique abre o menu do ponto (viajar até ali); o painel mostra o lugar sem cobrir o mapa no celular
-    if (clicked && personal() && travel) {
+    if (clicked && personal() && travel && (touch || menu === "only")) {
       openPointMenu(clicked, area);
       showArea(area, true);
     } else if (menu !== "only") showArea(area);
@@ -2629,9 +2667,11 @@ export function startMap(data: any): () => void {
     const area = local && data.views[data.region].areas.find((entry) => entry.map === local);
     openView(data.region, area ? { ...centerOf(area), area: true } : undefined, "replace");
   }
+  showWanted();
   return () => {
     stop.abort();
     for (const off of offs) off();
     clearInterval(backupTimer);
+    clearTimeout(panelTimer);
   };
 }

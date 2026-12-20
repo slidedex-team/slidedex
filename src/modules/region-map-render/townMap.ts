@@ -38,6 +38,12 @@ export function placeGroups(places: RegionPlace[]): { placeholder: string; place
   ].filter((group) => group.places.length);
 }
 
+/** As opções do select: a cidade e o lugar dentro dela (Lavender e a Pokémon Tower) dividem o quadrado, então o valor leva o índice. */
+export function placeOptions(places: RegionPlace[], at: { x: number; y: number }): { label: string; value: string; description: string; default: boolean }[] {
+  const firstHere = places.findIndex((place) => place.x === at.x && place.y === at.y);
+  return places.map((place, index) => ({ label: placeLabel(place.name).slice(0, 100), value: place.x + "." + place.y + "." + index, description: KIND_LABEL[place.kind], default: index === firstHere }));
+}
+
 /**
  * O Town Map (region_map.c, REGIONMAP_TYPE_NORMAL) aberto pela mochila: o mapa onde o jogador está, com o ícone dele e o
  * cursor; os selects trocam de mapa (Kanto e as Sevii Islands já liberadas, o SWITCH do jogo) e apontam um lugar para
@@ -78,7 +84,7 @@ export async function townMapCard(container: Container, userId: string, view?: T
         new StringSelectMenuBuilder()
           .setCustomId(customId(PREFIX, userId, "p", at.region, index))
           .setPlaceholder(group.placeholder)
-          .addOptions(group.places.map((place) => ({ label: placeLabel(place.name).slice(0, 100), value: place.x + "." + place.y, description: KIND_LABEL[place.kind], default: place.x === at.x && place.y === at.y }))),
+          .addOptions(placeOptions(group.places, at)),
       ),
     );
   }

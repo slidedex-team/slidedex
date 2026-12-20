@@ -63,8 +63,8 @@ export async function profileCard(container: Container, trainer: TrainerRow, nam
       playTime: { hours: Math.floor(minutes / 60), minutes: minutes % 60 },
       stars,
       badges: (await container.campaigns?.badges(trainer.userId)) ?? Array<boolean>(8).fill(false),
-      // o visual da Leaf escolhido no site (a foto do cartão do FRLG)
-      ...(look ? { trainerPic: "assets/trainer-card/firered-leafgreen/trainer-female.png" + look } : {}),
+      // o visual escolhido no site (a foto do cartão do FRLG): o da Leaf ou o do Red
+      ...(look ? { trainerPic: "assets/trainer-card/firered-leafgreen/trainer-" + (gender === "female" ? "female" : "male") + ".png" + look } : {}),
       ...(link && campaign ? { link: { profile: profileOf(campaign) } } : {}),
       back: {
         ...(debutSeconds !== undefined ? { hallOfFameDebut: { hours: Math.floor(debutSeconds / 3600), minutes: Math.floor(debutSeconds / 60) % 60, seconds: debutSeconds % 60 } } : {}),

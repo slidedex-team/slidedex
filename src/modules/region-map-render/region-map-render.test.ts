@@ -21,7 +21,7 @@ import {
   type RegionMapWorld,
 } from "./index.js";
 import { regionMapScreen } from "./campaignMap.js";
-import { placeGroups, townMapCard, townMapView } from "./townMap.js";
+import { placeGroups, placeOptions, townMapCard, townMapView } from "./townMap.js";
 
 const world = loadWorld().maps as unknown as RegionMapWorld;
 const player = (map: string, x: number, y: number, extra: object = {}) => ({ flags: [], map, x, y, ...extra });
@@ -141,4 +141,21 @@ test("Town Map: usar o item na mochila abre a tela com o mapa, os selects e sem 
   assert.equal("files" in payload ? payload.files?.length : 0, 1);
   const sevii = await townMapCard(container, "u", { region: "sevii-123", x: 21, y: 11 });
   assert.match(JSON.stringify(sevii.components.map((component) => (component as { toJSON(): unknown }).toJSON())), /One Island/);
+});
+
+test("Town Map: a cidade e o lugar no mesmo quadrado (Lavender e a Pokémon Tower) não repetem o valor do select", () => {
+  const flags = ["FLAG_SYS_GAME_CLEAR", "FLAG_SYS_SEVII_MAP_123", "FLAG_SYS_SEVII_MAP_4567"];
+  for (const region of ["kanto", "sevii-123", "sevii-45", "sevii-67"] as const) {
+    for (const group of placeGroups(regionPlaces(region, { flags }))) {
+      const tower = group.places.find((place) => place.name === "POKéMON TOWER");
+      const options = placeOptions(group.places, tower ?? group.places[0]!);
+      assert.equal(new Set(options.map((option) => option.value)).size, options.length, region + " " + group.placeholder);
+      assert.ok(options.filter((option) => option.default).length <= 1);
+      for (const option of options) {
+        const view = townMapView("p", region, option.value)!;
+        const place = group.places[Number(option.value.split(".")[2])]!;
+        assert.deepEqual([view.x, view.y], [place.x, place.y]);
+      }
+    }
+  }
 });

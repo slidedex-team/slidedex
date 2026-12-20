@@ -370,6 +370,7 @@
 .ctx-opt:hover,.ctx-opt:focus-visible{background:var(--bg-2)}
 .ctx-opt:hover::before,.ctx-opt:focus-visible::before{visibility:visible}
 .ctx-opt.primary{--shc:var(--shc-red)}
+.ctx-note{font-family:var(--gba);font-weight:400;letter-spacing:0;--p:1px;font-size:16px;line-height:1.25;color:var(--red-ink);--shc:var(--shc-red);text-shadow:var(--p) 0 0 var(--shc),0 var(--p) 0 var(--shc),var(--p) var(--p) 0 var(--shc);-webkit-font-smoothing:none;font-synthesis:none;padding:0 10px 6px}
 .ctx-pin{border-radius:2px}
 .area-tag{font-family:var(--gba);font-weight:400;border-radius:4px}
 .pop-h h3,.p-head h2,.trip-time strong,.ctx-title,.panel-b h4,.pick-head{font-family:var(--gba);font-weight:400;letter-spacing:0;--p:1px;font-size:16px;line-height:1.25;text-transform:none;text-shadow:var(--p) 0 0 var(--shc),0 var(--p) 0 var(--shc),var(--p) var(--p) 0 var(--shc);-webkit-font-smoothing:none;font-synthesis:none}
