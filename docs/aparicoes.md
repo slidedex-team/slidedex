@@ -32,7 +32,7 @@ De 2 a 3 vezes por dia, um Pokémon forte aparece num lugar de Kanto para todo m
 - **Canal de avisos do servidor** (`.adm canais avisos #canal`): o cartão de quando ele aparece e o do fim (quem capturou ou derrotou, com quem ajudou e quanto cada um ganhou, ou que ele foi embora).
 - **Tela do jogo:** embaixo do nome do lugar, a linha com quem apareceu, onde, o HP e até quando. No lugar dele, o HP e o botão **Enfrentar**.
 - **`.eventos` e `.agora`:** a aparição de agora do servidor.
-- **Site:** o aviso na hora em qualquer página (com **Ver no mapa**) e no "Acontecendo", só para quem é do servidor. No mapa, a faixa com o HP que vai baixando ao vivo, o lugar marcado em laranja e, no painel do lugar, o aviso da aparição.
+- **Site:** o aviso na hora em qualquer página (com **Ver no mapa**) e no "Acontecendo", só para quem é do servidor. No mapa, a linha no cartão **Agora no mapa** com o HP que vai baixando ao vivo, o lugar marcado em laranja e, no painel do lugar, o aviso da aparição.
 
 ## No código
 

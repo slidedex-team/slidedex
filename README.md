@@ -69,9 +69,10 @@ Junto com o bot há o site [slidedex.squareweb.app](https://slidedex.squareweb.a
 - Cada mensagem no chat adianta a viagem, choca ovos, dá amizade e anda a sequência de dias.
 - Ranking semanal da conversa com prêmios, e a **Hora do Rush**, que dobra tudo por 20 minutos.
 - Pokémon selvagens aparecem no chat; quem clicar primeiro em **Batalhar** leva para o próprio jogo.
-- Missões do dia e da semana, Pokémon da semana e 24 conquistas que viram título no cartão.
+- Missões do dia e da semana, Pokémon da semana e 26 conquistas que viram título no cartão.
 - **O que fazer agora** (`.agora`): o guia de quem está começando ou perdeu o rumo, com o próximo passo da história pelo save, o evento, as missões e a temporada do dia, e dicas do que a pessoa ainda não experimentou.
 - **Temporada** ([detalhes](docs/temporada.md)): o ranking do mês, com pontos por capturas, treinadores, missões, conquistas, insígnias e batalhas entre jogadores, e prêmio para o pódio de cada servidor no dia 1º.
+- **Torneio** ([detalhes](docs/torneio.md)): quem gerencia o servidor abre as inscrições com `.torneio abrir`, os jogadores entram com `.torneio entrar` e o bot monta a chave. Eliminação simples, 1 contra 1, com o time de cada um no nível 50, 24 horas por rodada (quem chamou a batalha e o outro não apareceu passa por W.O.). O campeão ganha ₽20.000, 30 pontos na temporada e a conquista **Campeão do Torneio**.
 - **Aparições** ([detalhes](docs/aparicoes.md)): de 2 a 3 vezes por dia, um Pokémon forte aparece num lugar de Kanto para todo mundo do servidor. Quem vai até lá enfrenta, uma batalha por vez, e quem foge ou perde deixa ele com o HP que sobrou para o próximo, até alguém capturar ou derrotar. O aviso sai no canal de avisos, no site e no mapa, com o HP ao vivo.
 - **Eventos todo dia** ([detalhes](docs/eventos.md)): Surto com Pokémon que o FireRed não tem no mato (os exclusivos do LeafGreen), Chuva de Brilho (shiny 8 vezes mais comum) e EXP em Dobro, das 19h às 23h e do meio-dia às 23h no fim de semana.
 
@@ -123,6 +124,7 @@ Prefixo padrão `.`. Atalhos e detalhes em [docs/comandos.md](docs/comandos.md).
 | `.eventos` | O evento de agora e a agenda dos próximos. |
 | `.conversa` | O que a conversa já fez pelo seu jogo. |
 | `.temporada` | A temporada do mês: pontos, pódio e prêmios. |
+| `.torneio [entrar\|jogar\|abrir]` | O torneio do servidor: inscrições, chave e a sua partida. |
 | `.ranking [categoria]` | Ranking do servidor. |
 | `.pokedex [número ou nome]` | Pokédex do jogo. |
 | `.equipe [info\|lider\|item <posição>]` | Tela de equipe; pela posição (1 a 6) abre o resumo, põe em primeiro ou mexe no item. |

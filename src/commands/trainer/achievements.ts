@@ -9,6 +9,8 @@ import { checkAchievements } from "../../modules/missions/service.js";
 import { COLORS, ephemeral, errorNotice, separator, text, v2, type V2Payload } from "../../modules/ui/v2.js";
 
 const NONE = "none";
+/** O máximo de opções de um menu do Discord: passou disso, os títulos continuam num segundo menu. */
+export const TITLE_OPTIONS = 25;
 
 /** As conquistas do jogador (as trancadas aparecem com o que falta) e o menu para escolher o título do cartão. */
 export async function achievementsCard(container: Container, userId: string): Promise<V2Payload> {
@@ -32,17 +34,20 @@ export async function achievementsCard(container: Container, userId: string): Pr
     .addTextDisplayComponents(text(...lines));
   const owned = ACHIEVEMENTS.filter((entry) => unlocked.has(entry.id));
   if (owned.length) {
-    card.addActionRowComponents(
-      new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
-        new StringSelectMenuBuilder()
-          .setCustomId(customId("ach", userId, "title"))
-          .setPlaceholder("Escolher o título do cartão…")
-          .addOptions([
-            { label: "Sem título", value: NONE, default: !title },
-            ...owned.slice(0, 24).map((entry) => ({ label: entry.title, value: entry.id, description: entry.description.slice(0, 100), emoji: entry.emoji, default: entry.id === title?.id })),
-          ]),
-      ),
-    );
+    const options = [
+      { label: "Sem título", value: NONE, default: !title },
+      ...owned.map((entry) => ({ label: entry.title, value: entry.id, description: entry.description.slice(0, 100), emoji: entry.emoji, default: entry.id === title?.id })),
+    ];
+    for (let start = 0, page = 0; start < options.length; start += TITLE_OPTIONS, page++) {
+      card.addActionRowComponents(
+        new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
+          new StringSelectMenuBuilder()
+            .setCustomId(customId("ach", userId, "title", page))
+            .setPlaceholder(page ? "Mais títulos…" : "Escolher o título do cartão…")
+            .addOptions(options.slice(start, start + TITLE_OPTIONS)),
+        ),
+      );
+    }
   }
   return v2(card);
 }

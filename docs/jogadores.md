@@ -44,6 +44,7 @@ Trocas, batalhas entre jogadores e os minijogos sem fio do FireRed, com outros t
 - Na batalha, quem já escolheu pode **Cobrar W.O.** se o outro passar 3 minutos sem jogar.
 - As vitórias e derrotas vão para o verso do cartão de treinador (BATALHAS LINK) e para o ranking (categoria Batalhas link).
 - O `.batalha` de uma batalha no Colosseum responde com o link da mensagem da sala ou da batalha.
+- As partidas do [torneio](torneio.md) usam a mesma sala, sempre simples e no nível 50, abertas pelo `.torneio jogar`.
 
 ### Union Room
 

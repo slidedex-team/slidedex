@@ -59,7 +59,7 @@ test("conquistas: saem dos números e não repetem", () => {
   assert.deepEqual(ids, ["caught-1", "caught-25", "badge-1", "badge-4", "badge-8", "champion", "streak-7"]);
   assert.deepEqual(newAchievements(stats, ids), []);
   assert.equal(new Set(ACHIEVEMENTS.map((entry) => entry.id)).size, ACHIEVEMENTS.length);
-  assert.ok(ACHIEVEMENTS.length <= 24, "cabem no menu de título (com o Sem título)");
+  assert.ok(ACHIEVEMENTS.length + 1 <= 2 * 25, "cabem nos 2 menus de título (com o Sem título)");
 });
 
 test("missões no jogo: paga a cumprida, o bônus de fechar todas e desbloqueia a conquista", async () => {

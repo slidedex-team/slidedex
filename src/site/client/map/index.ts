@@ -744,7 +744,8 @@ export function startMap(data: any): () => void {
       reloadImage(true);
       renderStage();
     }
-    if (panel) showMe();
+    // no celular, ir até você mostra o mapa: o painel fica só na alça (quem quiser, puxa)
+    if (panel) showMe(false);
     const close = snap(Math.min(viewport.clientWidth, viewport.clientHeight) / (16 * 13));
     if (close > zoom) zoom = close;
     centerOn(where.x, where.y);
@@ -761,10 +762,10 @@ export function startMap(data: any): () => void {
     const text = me.estado || "a pé";
     return text.charAt(0).toUpperCase() + text.slice(1) + ".";
   }
-  function showMe() {
+  function showMe(expand = true) {
     selected = null;
     markSelected();
-    openSheet();
+    openSheet(expand);
     const parts = [head("navigation", "you", "Você está aqui", me.lugar)];
     parts.push(el("p", { class: "me-status" }, icon(BALLOONS[me.balao] || FORM_ICON[me.forma] || "footprints"), el("span", { id: "me-status" }, selfStatus())));
     parts.push(el("p", { class: "muted" }, "Progresso salvo pelo bot " + ago(me.atualizado) + ". O mapa mostra as pessoas onde elas estão neste momento da sua história, e o painel de cada uma destaca o que vale agora para você."));
@@ -2099,10 +2100,10 @@ export function startMap(data: any): () => void {
     panel.hidden = name !== "lugar";
   }
   for (const tab of tabs) tab.addEventListener("click", () => showTab(tab.dataset.ptab ?? "jogadores"));
-  function openSheet() {
+  function openSheet(expand = true) {
     showTab("lugar");
     setPanel(true);
-    if (mobile.matches) panelWrap.classList.add("open");
+    if (mobile.matches && expand) panelWrap.classList.add("open");
   }
   const panelOpen = byId("panel-open");
   const panelHide = byId("panel-x");

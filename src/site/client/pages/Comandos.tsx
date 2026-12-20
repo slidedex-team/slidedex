@@ -47,6 +47,7 @@ const COMMAND_GROUPS: [string, string, [string, string, string, string, string][
       ["conquistas", "", ".conquistas", "titulo, títulos", "Mostra as suas conquistas e deixa escolher uma como título no cartão de treinador."],
       ["eventos", "", ".eventos", "agenda, surto", "Mostra o evento de agora (Surto, Chuva de Brilho ou EXP em Dobro) e a agenda dos próximos."],
       ["conversa", "", ".conversa", "chat, papo, sequencia", "Mostra o que a conversa no chat já fez pelo seu jogo: a sequência de dias, a amizade de hoje, o placar da semana e a Hora do Rush."],
+      ["torneio", "[ação:]", ".torneio", "campeonato, copa", "Mostra o torneio do servidor: as inscrições, a chave da rodada com a sua partida ou o último campeão. Use .torneio entrar para se inscrever e .torneio jogar para abrir a sala com o adversário (1 contra 1, nível 50). Quem gerencia o servidor abre com .torneio abrir."],
       ["temporada", "", ".temporada", "season, mes", "Mostra a temporada do mês: os seus pontos e a sua posição no servidor, o pódio de agora, quanto cada coisa vale e os prêmios."],
       ["ranking", "[categoria:]", ".ranking", "rank, top", "Mostra o ranking dos treinadores do servidor, com a categoria no menu."],
       ["site", "", ".site", "website, link", "Manda o link deste site."],

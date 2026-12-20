@@ -83,7 +83,12 @@ function button(id: string, label: string, args: (string | number)[], style = Bu
 const mention = (userId: string) => "<@" + userId + ">";
 
 /** O relógio do W.O. e quem perdeu por ele ficam no JSON dos jogadores, para sobreviver a um reinício. */
-type LinkPlayer = TeamBattlePlayer & { waitingSince?: number; walkover?: boolean; level?: typeof FLAT_LEVEL };
+type LinkPlayer = TeamBattlePlayer & { waitingSince?: number; walkover?: boolean; level?: typeof FLAT_LEVEL; /** a partida é do torneio do servidor (o id dele) */ torneio?: string };
+
+/** Partida do torneio: simples e no nível 50, sem escolher formato nem nível. */
+export function tournamentLobby(battle: TeamBattleRow): boolean {
+  return Boolean((battle.players[0] as LinkPlayer | undefined)?.torneio);
+}
 
 /** Nível 50: todos lutam no mesmo nível (a sala de 2 jogadores escolhe; a opção fica no JSON dos jogadores). */
 export const FLAT_LEVEL = 50;
@@ -199,10 +204,11 @@ export function lobbyCard(container: Container, battle: TeamBattleRow, footer?: 
     .addTextDisplayComponents(
       text(
         "-# " + (flatLevel(battle) ? RULES[teamFormat(battle)].replace("no nível de verdade", "todos no nível " + FLAT_LEVEL) : RULES[teamFormat(battle)]) + " Sem itens da mochila, sem EXP e sem dinheiro; a equipe entra curada e volta como estava no fim.",
-        footer ? "-# " + footer : teamFormat(battle) === "multi" ? "-# Todos clicam em **Escolher Pokémon**. A sala some em 10 min." : "-# " + mention(battle.players[0]!.userId) + " escolhe o formato e o nível. Os dois clicam em **Estou pronto**. A sala some em 10 min.",
+        footer ? "-# " + footer : teamFormat(battle) === "multi" ? "-# Todos clicam em **Escolher Pokémon**. A sala some em 10 min." : tournamentLobby(battle) ? "-# Os dois clicam em **Estou pronto**. A sala some em 10 min." : "-# " + mention(battle.players[0]!.userId) + " escolhe o formato e o nível. Os dois clicam em **Estou pronto**. A sala some em 10 min.",
       ),
     );
-  if (teamFormat(battle) !== "multi") {
+  if (tournamentLobby(battle)) card.addTextDisplayComponents(text("🏆 **Partida do torneio:** 1 contra 1, todos os Pokémon no nível " + FLAT_LEVEL + "."));
+  else if (teamFormat(battle) !== "multi") {
     card.addActionRowComponents(
       row(
         new StringSelectMenuBuilder()
@@ -240,7 +246,7 @@ export function lobbyCard(container: Container, battle: TeamBattleRow, footer?: 
 /** Simples ou dupla: só quem desafiou escolhe, antes de começar; quem já estava pronto confirma de novo. */
 export async function setLobbyFormat(container: Container, battle: TeamBattleRow, userId: string, format: LinkFormat): Promise<{ error: string } | { row: TeamBattleRow }> {
   const current = teamFormat(battle);
-  if (current === "multi" || format === "multi" || battle.status !== "lobby") return { error: "O formato dessa batalha não muda." };
+  if (current === "multi" || format === "multi" || battle.status !== "lobby" || tournamentLobby(battle)) return { error: "O formato dessa batalha não muda." };
   if (battle.players[0]?.userId !== userId) return { error: "Só quem fez o desafio escolhe o formato." };
   if (format === current) return { row: battle };
   if (format === "double") {
@@ -257,7 +263,7 @@ export async function setLobbyFormat(container: Container, battle: TeamBattleRow
 
 /** Normal ou nível 50: como o formato, só quem desafiou escolhe e quem já estava pronto confirma de novo. */
 export async function setLobbyLevel(container: Container, battle: TeamBattleRow, userId: string, flat: boolean): Promise<{ error: string } | { row: TeamBattleRow }> {
-  if (teamFormat(battle) === "multi" || battle.status !== "lobby") return { error: "O nível dessa batalha não muda." };
+  if (teamFormat(battle) === "multi" || battle.status !== "lobby" || tournamentLobby(battle)) return { error: "O nível dessa batalha não muda." };
   if (battle.players[0]?.userId !== userId) return { error: "Só quem fez o desafio escolhe o nível." };
   if (flat === flatLevel(battle)) return { row: battle };
   const players = battle.players.map((player): LinkPlayer => {
@@ -779,7 +785,7 @@ export async function teamAction(container: Container, battle: TeamBattleRow, us
 export type LinkBattleResult = Parameters<typeof recordLinkBattle>[1];
 
 /** Gancho do fim da batalha (placar); os testes trocam por um espião. */
-export const linkBattleHooks = { record: recordLinkBattle };
+export const linkBattleHooks: { record: typeof recordLinkBattle; tournament?: (container: Container, battle: TeamBattleRow, result: LinkBattleResult) => Promise<void> } = { record: recordLinkBattle };
 
 /** Fim da batalha: apaga a sala e registra o resultado. No empate, winners = Time 1 e losers = Time 2 (com draw). */
 async function finishLinkBattle(container: Container, battle: TeamBattleRow, outcome: TrainerBattleOutcome | null): Promise<void> {
@@ -793,6 +799,11 @@ async function finishLinkBattle(container: Container, battle: TeamBattleRow, out
     await linkBattleHooks.record(container, result);
   } catch (error) {
     container.logger?.warn("Falha ao registrar a batalha link", error);
+  }
+  try {
+    await linkBattleHooks.tournament?.(container, battle, result);
+  } catch (error) {
+    container.logger?.warn("Falha ao registrar a partida do torneio", error);
   }
 }
 

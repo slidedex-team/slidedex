@@ -103,6 +103,7 @@ export async function achievementStats(container: Container, userId: string): Pr
     chatMessages: chat?.messages ?? 0,
     missions: (await container.missions?.completed(userId)) ?? 0,
     ...((await container.seasons?.podiums(userId)) ?? { podiums: 0, wins: 0 }),
+    tournaments: ((await container.rooms?.list<{ userId: string }>("tournament-win").catch(() => [])) ?? []).filter((win) => win.userId === userId).length,
   };
 }
 

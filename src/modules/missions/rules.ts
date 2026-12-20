@@ -167,6 +167,8 @@ export interface AchievementStats {
   /** Vezes no pódio de uma temporada (o ranking do mês) e vezes em 1º. */
   podiums: number;
   wins: number;
+  /** Torneios do servidor vencidos. */
+  tournaments?: number;
 }
 
 export interface Achievement {
@@ -203,6 +205,8 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: "podium-1", title: "No Pódio", emoji: "🥉", description: "Ficar no pódio de uma temporada (o ranking do mês).", unlocked: (s) => s.podiums >= 1 },
   { id: "win-1", title: "Campeão da Temporada", emoji: "🥇", description: "Terminar uma temporada em 1º lugar.", unlocked: (s) => s.wins >= 1 },
   { id: "win-3", title: "Dinastia", emoji: "🏛️", description: "Terminar 3 temporadas em 1º lugar.", unlocked: (s) => s.wins >= 3 },
+  { id: "tournament-1", title: "Campeão do Torneio", emoji: "🏆", description: "Vencer um torneio do servidor.", unlocked: (s) => (s.tournaments ?? 0) >= 1 },
+  { id: "tournament-3", title: "Lenda do Torneio", emoji: "👑", description: "Vencer 3 torneios do servidor.", unlocked: (s) => (s.tournaments ?? 0) >= 3 },
   { id: "play-10", title: "Viajante", emoji: "🧭", description: "10 horas de jogo.", unlocked: (s) => s.playMs >= 10 * HOUR },
   { id: "play-50", title: "Veterano", emoji: "⏳", description: "50 horas de jogo.", unlocked: (s) => s.playMs >= 50 * HOUR },
 ];

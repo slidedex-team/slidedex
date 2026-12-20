@@ -21,6 +21,8 @@ A temporada é o ranking do mês. Jogar dá pontos, o ranking de cada servidor m
 | Entrar no Hall of Fame | 30 |
 | Capturar ou derrotar o Pokémon de uma [aparição](aparicoes.md) | 15 |
 | Ajudar a tirar o HP do Pokémon de uma aparição | 3 |
+| Ser campeão de um [torneio](torneio.md) | 30 |
+| Ser vice de um torneio | 10 |
 
 - Os pontos são do jogador, não do servidor: quem está em mais de um servidor tem os mesmos pontos em todos, e o ranking de cada servidor mostra só quem está nele.
 - A conversa no chat não dá pontos na temporada; ela tem o ranking da semana dela (veja [Conversa](conversa.md)).

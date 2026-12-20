@@ -1,0 +1,281 @@
+import { ContainerBuilder, MessageFlags, type Client } from "discord.js";
+import type { Container } from "../../core/container.js";
+import type { TeamBattleRow } from "../../db/schema.js";
+import { checkAchievements } from "../missions/service.js";
+import { createLobby, linkBattleHooks, type LinkBattleResult } from "../multibattle/MultiBattleService.js";
+import { addSeasonPoints } from "../season/service.js";
+import { COLORS, text } from "../ui/v2.js";
+import {
+  closeRound,
+  currentRound,
+  DEFAULT_SIGNUP_HOURS,
+  markReady,
+  MAX_PLAYERS,
+  opponentOf,
+  pendingMatch,
+  PRIZES,
+  recordWin,
+  roundName,
+  SIGNUP_HOURS,
+  startTournament,
+  TOURNAMENT_LEVEL,
+  type Match,
+  type Tournament,
+} from "./rules.js";
+
+/** O torneio de cada servidor (o que acabou fica até o próximo abrir, para o .torneio mostrar o resultado). */
+const tournaments = new Map<string, Tournament>();
+let herald: TournamentHerald | undefined;
+const FOREVER = 253_402_300_799_000;
+const mention = (userId: string) => "<@" + userId + ">";
+const ts = (ms: number, style: string) => "<t:" + Math.floor(ms / 1000) + ":" + style + ">";
+
+export function tournamentIn(guildId: string | null | undefined): Tournament | undefined {
+  return guildId ? tournaments.get(guildId) : undefined;
+}
+
+async function save(container: Container, tournament: Tournament): Promise<void> {
+  tournaments.set(tournament.guildId, tournament);
+  await container.rooms?.save("tournament", tournament.guildId, tournament, (tournament.endedAt ?? tournament.closesAt) + 30 * 86_400_000).catch(() => undefined);
+}
+
+/** Para os testes. */
+export function resetTournaments(): void {
+  tournaments.clear();
+  herald = undefined;
+}
+
+/** .torneio abrir [horas]: as inscrições ficam abertas até a hora marcada; depois começa a primeira rodada. */
+export async function openTournament(container: Container, guildId: string, channelId: string, userId: string, hours: number, now = Date.now()): Promise<{ error: string } | { tournament: Tournament }> {
+  const current = tournaments.get(guildId);
+  if (current && current.status !== "fim") return { error: current.status === "inscricoes" ? "Já tem um torneio com as inscrições abertas." : "Já tem um torneio em andamento. Espere ele acabar (ou use `cancelar`)." };
+  const span = Math.max(SIGNUP_HOURS[0], Math.min(SIGNUP_HOURS[1], Number.isFinite(hours) && hours > 0 ? hours : DEFAULT_SIGNUP_HOURS));
+  const tournament: Tournament = { id: now.toString(36), guildId, channelId, openedBy: userId, status: "inscricoes", createdAt: now, closesAt: now + Math.round(span * 3_600_000), players: [], rounds: [] };
+  await save(container, tournament);
+  return { tournament };
+}
+
+export async function joinTournament(container: Container, guildId: string, userId: string): Promise<string> {
+  const tournament = tournaments.get(guildId);
+  if (!tournament || tournament.status !== "inscricoes") return "⚠️ Não tem torneio com inscrições abertas neste servidor.";
+  if (tournament.players.includes(userId)) return "✅ Você já está inscrito. A primeira rodada começa " + ts(tournament.closesAt, "R") + ".";
+  if (tournament.players.length >= MAX_PLAYERS) return "⚠️ O torneio já tem " + MAX_PLAYERS + " inscritos, o máximo.";
+  if (!(await container.trainers.find(userId))) return "⚠️ Você ainda não começou! Use `" + container.config.discord.prefix + "cadastro`.";
+  if (!(await container.game.party(userId)).some((owned) => !owned.data.isEgg)) return "⚠️ Você precisa de pelo menos 1 Pokémon na equipe para entrar.";
+  await save(container, { ...tournament, players: [...tournament.players, userId] });
+  return "✅ Inscrito! Você é o " + (tournament.players.length + 1) + "º. A primeira rodada começa " + ts(tournament.closesAt, "R") + ".";
+}
+
+export async function leaveTournament(container: Container, guildId: string, userId: string): Promise<string> {
+  const tournament = tournaments.get(guildId);
+  if (!tournament || tournament.status !== "inscricoes" || !tournament.players.includes(userId)) return "⚠️ Você não está inscrito num torneio com as inscrições abertas.";
+  await save(container, { ...tournament, players: tournament.players.filter((id) => id !== userId) });
+  return "👋 Você saiu do torneio.";
+}
+
+export async function cancelTournament(container: Container, guildId: string, now = Date.now()): Promise<string> {
+  const tournament = tournaments.get(guildId);
+  if (!tournament || tournament.status === "fim") return "⚠️ Não tem torneio aberto neste servidor.";
+  await save(container, { ...tournament, status: "fim", cancelled: true, endedAt: now });
+  return "🛑 Torneio cancelado.";
+}
+
+/** Começa agora (o admin não quer esperar o fim das inscrições). */
+export async function startNow(container: Container, guildId: string, now = Date.now()): Promise<{ error: string } | { tournament: Tournament }> {
+  const tournament = tournaments.get(guildId);
+  if (!tournament || tournament.status !== "inscricoes") return { error: "Não tem torneio com as inscrições abertas." };
+  if (tournament.players.length < 2) return { error: "O torneio precisa de pelo menos 2 inscritos para começar." };
+  const started = startTournament(tournament, now);
+  await save(container, started);
+  await herald?.announce(started, roundCard(container, started));
+  return { tournament: started };
+}
+
+/**
+ * .torneio jogar: abre a sala do Colosseum com o adversário da rodada, simples e no nível 50 (o mesmo do Colosseum, sem
+ * escolher formato nem nível). Chamar a batalha conta no W.O. do fim do prazo.
+ */
+export async function playMatch(container: Container, guildId: string, channelId: string, userId: string, names: (userId: string) => Promise<string>): Promise<{ error: string } | { row: TeamBattleRow; opponent: string }> {
+  const tournament = tournaments.get(guildId);
+  const match = tournament && pendingMatch(tournament, userId);
+  if (!tournament || !match) return { error: tournament?.status === "andamento" ? "Você não tem partida para jogar nesta rodada." : "Não tem torneio em andamento neste servidor." };
+  const opponent = opponentOf(match, userId)!;
+  await save(container, markReady(tournament, userId));
+  const created = await createLobby(container, {
+    guildId,
+    channelId,
+    versionGroup: "firered-leafgreen",
+    players: [
+      { userId, name: await names(userId) },
+      { userId: opponent, name: await names(opponent) },
+    ],
+    format: "single",
+  });
+  if ("error" in created) return created;
+  const row: TeamBattleRow = { ...created.row, players: created.row.players.map((player) => ({ ...player, level: TOURNAMENT_LEVEL, torneio: tournament.id }) as typeof player) };
+  await container.teamBattles.save(row);
+  return { row, opponent };
+}
+
+/** O fim de uma batalha do Colosseum: se é do torneio, o vencedor passa (no empate, jogam de novo). */
+export async function tournamentBattleEnded(container: Container, battle: TeamBattleRow, result: LinkBattleResult, now = Date.now()): Promise<void> {
+  const id = (battle.players[0] as { torneio?: string } | undefined)?.torneio;
+  const tournament = id ? tournaments.get(battle.guildId) : undefined;
+  if (!tournament || tournament.id !== id || tournament.status !== "andamento") return;
+  if (result.draw) {
+    await herald?.announce(tournament, new ContainerBuilder().setAccentColor(COLORS.neutral).addTextDisplayComponents(text("🤝 " + result.winners.map(mention).join(" e ") + " empataram com " + result.losers.map(mention).join(" e ") + " no torneio. Joguem de novo com `" + container.config.discord.prefix + "torneio jogar`.")));
+    return;
+  }
+  const [winner] = result.winners;
+  const [loser] = result.losers;
+  if (!winner || !loser) return;
+  const next = recordWin(tournament, winner, loser, now);
+  if (!next) return;
+  await settle(container, tournament, next, now, "⚔️ " + mention(winner) + " venceu " + mention(loser) + " e passou de fase!");
+}
+
+/** Guarda o torneio novo e avisa: a rodada que começou ou o campeão (com os prêmios). */
+async function settle(container: Container, before: Tournament, after: Tournament, now: number, headline?: string): Promise<void> {
+  await save(container, after);
+  if (after.status === "fim" && before.status !== "fim") {
+    await payPrizes(container, after, now);
+    await herald?.announce(after, endCard(container, after, headline));
+  } else if (after.rounds.length !== before.rounds.length) await herald?.announce(after, roundCard(container, after, headline));
+  else if (headline) await herald?.announce(after, new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text(headline)));
+}
+
+async function payPrizes(container: Container, tournament: Tournament, now: number): Promise<void> {
+  if (tournament.champion) {
+    await container.trainers.earn(tournament.champion, PRIZES.champion.money);
+    await addSeasonPoints(container, tournament.champion, PRIZES.champion.points, now);
+    await container.rooms?.save("tournament-win", tournament.guildId + ":" + tournament.id, { userId: tournament.champion }, FOREVER).catch(() => undefined);
+    await checkAchievements(container, tournament.champion, now).catch(() => []);
+  }
+  if (tournament.runnerUp) {
+    await container.trainers.earn(tournament.runnerUp, PRIZES.runnerUp.money);
+    await addSeasonPoints(container, tournament.runnerUp, PRIZES.runnerUp.points, now);
+  }
+}
+
+const HOW: Record<NonNullable<Match["how"]>, string> = { batalha: "", wo: " (W.O.)", bye: " (passou direto)", sorteio: " (sorteio: os dois chamaram e não terminaram)", ninguem: "" };
+
+/** Uma partida na chave: "⚔️ @a × @b", com quem passou. */
+function matchLine(match: Match): string {
+  if (match.b === null) return "➡️ " + mention(match.a) + " passa direto";
+  if (match.winner === undefined) return "⚔️ " + mention(match.a) + " × " + mention(match.b) + (match.ready.length ? " · " + match.ready.map(mention).join(" e ") + " já chamou" : "");
+  if (match.winner === null) return "❌ " + mention(match.a) + " × " + mention(match.b) + " · ninguém jogou, os dois saíram";
+  return "✅ " + mention(match.winner) + " passou" + HOW[match.how ?? "batalha"] + " · contra " + mention(opponentOf(match, match.winner) ?? "");
+}
+
+/** O cartão da rodada que começou (com o resultado da anterior em cima, se tiver). */
+export function roundCard(container: Container, tournament: Tournament, headline?: string): ContainerBuilder {
+  const prefix = container.config.discord.prefix;
+  const round = currentRound(tournament);
+  return new ContainerBuilder()
+    .setAccentColor(COLORS.brand)
+    .addTextDisplayComponents(
+      text(
+        ...(headline ? [headline] : []),
+        "## 🏆 Torneio: " + roundName(round.length, tournament.rounds.length - 1),
+        ...round.map(matchLine),
+        "Prazo: " + ts(tournament.deadline ?? 0, "f") + " (" + ts(tournament.deadline ?? 0, "R") + "). Use `" + prefix + "torneio jogar` para abrir a sala com o seu adversário: 1 contra 1, com o seu time no nível " + TOURNAMENT_LEVEL + ".",
+        "-# Quem chamou a batalha e o outro não apareceu até o prazo passa por W.O. Se nenhum dos dois chamou, os dois saem.",
+      ),
+    );
+}
+
+export function endCard(container: Container, tournament: Tournament, headline?: string): ContainerBuilder {
+  const card = new ContainerBuilder().setAccentColor(tournament.champion ? COLORS.shiny : COLORS.neutral);
+  if (tournament.cancelled) return card.addTextDisplayComponents(text("## 🏆 Torneio cancelado", tournament.players.length < 2 ? "Menos de 2 pessoas se inscreveram." : "Um admin cancelou o torneio."));
+  return card.addTextDisplayComponents(
+    text(
+      ...(headline ? [headline] : []),
+      tournament.champion ? "## 🏆 " + mention(tournament.champion) + " é o campeão do torneio!" : "## 🏆 O torneio acabou sem campeão",
+      tournament.champion ? "🥇 " + mention(tournament.champion) + " ganhou ₽" + PRIZES.champion.money.toLocaleString("pt-BR") + ", " + PRIZES.champion.points + " pontos na temporada e a conquista **Campeão do Torneio**." : "Ninguém jogou a última rodada.",
+      ...(tournament.runnerUp ? ["🥈 " + mention(tournament.runnerUp) + " ganhou ₽" + PRIZES.runnerUp.money.toLocaleString("pt-BR") + " e " + PRIZES.runnerUp.points + " pontos na temporada."] : []),
+    ),
+  );
+}
+
+/** O .torneio: as inscrições, a rodada de agora (com a sua partida) ou o resultado do último. */
+export function tournamentCard(container: Container, tournament: Tournament | undefined, userId: string, admin: boolean): ContainerBuilder {
+  const prefix = container.config.discord.prefix;
+  const p = (args: string) => "`" + prefix + "torneio " + args + "`";
+  const card = new ContainerBuilder().setAccentColor(COLORS.brand);
+  const rules = "-# Eliminação simples, 1 contra 1, com o time de cada um no nível " + TOURNAMENT_LEVEL + ". Cada rodada tem 24 horas. O campeão ganha ₽" + PRIZES.champion.money.toLocaleString("pt-BR") + ", " + PRIZES.champion.points + " pontos na temporada e a conquista **Campeão do Torneio**; o vice, ₽" + PRIZES.runnerUp.money.toLocaleString("pt-BR") + " e " + PRIZES.runnerUp.points + " pontos.";
+  if (!tournament || tournament.status === "fim") {
+    const last = tournament && !tournament.cancelled ? [tournament.champion ? "Último campeão: " + mention(tournament.champion) + "." : "O último torneio acabou sem campeão."] : [];
+    return card.addTextDisplayComponents(text("## 🏆 Torneio", "Nenhum torneio aberto neste servidor.", ...last, admin ? "Abra as inscrições com " + p("abrir [horas]") + " (2 horas se não disser)." : "Quem gerencia o servidor abre as inscrições.", rules));
+  }
+  if (tournament.status === "inscricoes") {
+    const joined = tournament.players.includes(userId);
+    return card.addTextDisplayComponents(
+      text(
+        "## 🏆 Torneio: inscrições abertas",
+        "A primeira rodada começa " + ts(tournament.closesAt, "f") + " (" + ts(tournament.closesAt, "R") + ").",
+        "**Inscritos (" + tournament.players.length + "):** " + (tournament.players.length ? tournament.players.map(mention).join(", ") : "ninguém ainda"),
+        joined ? "Você está inscrito. Para sair: " + p("sair") + "." : "Entre com " + p("entrar") + ".",
+        ...(admin ? ["-# Admin: " + p("comecar") + " começa agora e " + p("cancelar") + " cancela."] : []),
+        rules,
+      ),
+    );
+  }
+  const round = currentRound(tournament);
+  const mine = pendingMatch(tournament, userId);
+  return card.addTextDisplayComponents(
+    text(
+      "## 🏆 Torneio: " + roundName(round.length, tournament.rounds.length - 1),
+      ...round.map(matchLine),
+      "Prazo: " + ts(tournament.deadline ?? 0, "f") + " (" + ts(tournament.deadline ?? 0, "R") + ").",
+      mine ? "👉 A sua partida é contra " + mention(opponentOf(mine, userId)!) + ". Use " + p("jogar") + " para abrir a sala." : tournament.players.includes(userId) ? "Você não tem partida pendente nesta rodada." : "Você não está neste torneio.",
+      ...(admin ? ["-# Admin: " + p("cancelar") + " cancela o torneio."] : []),
+      rules,
+    ),
+  );
+}
+
+/**
+ * De minuto em minuto: fecha as inscrições na hora (e começa a primeira rodada) e, no fim do prazo de cada rodada,
+ * resolve os W.O. e começa a próxima. Os avisos vão para o canal onde o torneio foi aberto.
+ */
+export class TournamentHerald {
+  private timer: ReturnType<typeof setInterval> | undefined;
+
+  constructor(
+    private readonly client: Client,
+    private readonly container: Container,
+  ) {
+    herald = this;
+    linkBattleHooks.tournament = (container, battle, result) => tournamentBattleEnded(container, battle, result);
+  }
+
+  async start(): Promise<void> {
+    for (const tournament of (await this.container.rooms?.list<Tournament>("tournament").catch(() => [])) ?? []) tournaments.set(tournament.guildId, tournament);
+    await this.tick();
+    this.timer ??= setInterval(() => void this.tick().catch((error: unknown) => this.container.logger?.warn("Falha no torneio", error)), 60_000);
+    this.timer.unref?.();
+  }
+
+  stop(): void {
+    clearInterval(this.timer);
+    this.timer = undefined;
+  }
+
+  async tick(now = Date.now()): Promise<void> {
+    for (const tournament of [...tournaments.values()]) {
+      if (tournament.status === "inscricoes" && now >= tournament.closesAt) {
+        const started = startTournament(tournament, now);
+        await save(this.container, started);
+        await this.announce(started, started.status === "fim" ? endCard(this.container, started) : roundCard(this.container, started));
+      } else if (tournament.status === "andamento" && tournament.deadline && now >= tournament.deadline) {
+        await settle(this.container, tournament, closeRound(tournament, now), now, "⏰ O prazo da rodada acabou.");
+      }
+    }
+  }
+
+  async announce(tournament: Tournament, card: ContainerBuilder): Promise<void> {
+    const channel = await this.client.channels.fetch(tournament.channelId).catch(() => null);
+    if (!channel?.isSendable()) return;
+    await channel.send({ components: [card], flags: MessageFlags.IsComponentsV2, allowedMentions: { users: tournament.players } }).catch(() => undefined);
+  }
+}

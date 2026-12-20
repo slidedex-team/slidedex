@@ -1,9 +1,10 @@
-import { memo, useEffect, useRef } from "react";
+import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { EmptyState } from "../components/EmptyState.js";
 import { Spinner } from "../components/Skeleton.js";
 import { Icon } from "../components/Icon.js";
 import { PokemonSprite } from "../components/Sprites.js";
-import { useGameEvents, useSightings, whenOf, type SightingView } from "../events.js";
+import { useGameEvents, useSightings, whenOf } from "../events.js";
+import { store } from "../dom.js";
 import { capital, clockAt } from "../format.js";
 import { useTitle } from "../hooks/usePage.js";
 import { useQuery } from "../hooks/useQuery.js";
@@ -117,68 +118,52 @@ const Frame = memo(function Frame({ data }: { data: unknown }) {
   );
 });
 
-/** A faixa do evento no canto do mapa: o de agora (o lugar do Surto fica marcado e o botão leva até ele) ou o próximo. */
-function EventBanner() {
-  const events = useGameEvents();
-  const agora = events?.agora ?? null;
-  const place = agora?.lugar?.mapa ?? null;
-  useEffect(() => {
-    setMapMarks("evento", agora && place ? [{ nome: agora.nome, emoji: agora.emoji, mapa: place, efeito: agora.efeito, tom: "evento", ...(agora.especie ? { especie: agora.especie.slug } : {}) }] : []);
-    return () => setMapMarks("evento", []);
-  }, [agora?.nome, agora?.emoji, agora?.efeito, agora?.especie?.slug, place]);
-  const main = agora ?? events?.proximos[0];
-  if (!main) return null;
+/** Uma linha do "Agora no mapa": a arte, o nome, o detalhe e o botão que leva até o lugar. */
+function NowRow({ art, title, name, place, children, onGo }: { art: ReactNode; title: string; name: string; place?: string; children: ReactNode; onGo?: () => void }) {
   return (
-    <div className="map-event" role="status" title={main.efeito}>
+    <div className="now-row" title={title}>
       <span className="art" aria-hidden="true">
-        {main.especie ? <PokemonSprite slug={main.especie.slug} kind="icon" size={40} lazy={false} /> : main.emoji}
+        {art}
       </span>
       <span className="txt">
         <b>
-          {agora ? <span className="live" /> : null}
-          {agora ? main.nome + (main.lugar ? " em " + main.lugar.nome : "") : "Próximo: " + main.nome}
+          {name}
+          {place ? <small>{" · " + place}</small> : null}
         </b>
-        <small>{agora ? "Até " + clockAt(main.fim) : capital(whenOf(main.inicio)) + " até " + clockAt(main.fim)}</small>
-        {agora ? <small className="more">{main.efeito}</small> : null}
+        <span className="sub">{children}</span>
       </span>
-      {place ? (
-        <button type="button" className="go" onClick={() => showPlaceOnMap(place)}>
-          Ver
+      {onGo ? (
+        <button type="button" className="go" onClick={onGo} aria-label={"Ver " + (place ?? name) + " no mapa"} data-tip="Ver no mapa">
+          <Icon name="map-pin" />
         </button>
       ) : null}
     </div>
   );
 }
 
-/** A faixa de uma aparição do servidor: o Pokémon, onde está, o HP que sobrou e o botão que leva até ele. */
-function SightingBanner({ sighting }: { sighting: SightingView }) {
-  const name = (sighting.shiny ? "✨ " : "") + sighting.nome;
+function HpBar({ hp }: { hp: number }) {
   return (
-    <div className="map-event sighting" role="status" title={"Vá até " + sighting.lugar + " no jogo e use o botão Enfrentar. Uma batalha por vez."}>
-      <span className="art" aria-hidden="true">
-        <PokemonSprite slug={sighting.slug} kind="icon" size={40} lazy={false} />
-      </span>
-      <span className="txt">
-        <b>
-          <span className="live" />
-          {"🌟 " + name + " Nv. " + sighting.nivel + " em " + sighting.lugar}
-        </b>
-        <span className="hpbar" aria-label={"HP " + sighting.hp + "%"}>
-          <span style={{ width: sighting.hp + "%" }} className={sighting.hp <= 20 ? "low" : sighting.hp <= 50 ? "mid" : ""} />
-        </span>
-        <small>{"HP " + sighting.hp + "% · até " + clockAt(sighting.fim) + (sighting.batalhando ? " · alguém está batalhando com ele" : "")}</small>
-      </span>
-      <button type="button" className="go" onClick={() => showPlaceOnMap(sighting.mapa)}>
-        Ver
-      </button>
-    </div>
+    <span className="hpbar" aria-label={"HP " + hp + "%"}>
+      <span style={{ width: hp + "%" }} className={hp <= 20 ? "low" : hp <= 50 ? "mid" : ""} />
+    </span>
   );
 }
 
-/** As faixas do canto: as aparições dos seus servidores e o evento de agora (ou o próximo). */
-function Banners() {
+/**
+ * O cartão "Agora no mapa", no canto: as aparições dos seus servidores e o evento de agora (ou o próximo). Com mais de
+ * uma coisa, fica recolhido numa linha (o resumo) e abre a lista por cima, com rolagem, sem cobrir o mapa todo.
+ */
+function NowCard() {
   const sightings = useSightings();
+  const events = useGameEvents();
+  const [open, setOpen] = useState(() => store.get("mapa-agora") === "1");
+  const agora = events?.agora ?? null;
+  const place = agora?.lugar?.mapa ?? null;
   const key = sightings.map((sighting) => sighting.id + ":" + sighting.hp).join(",");
+  useEffect(() => {
+    setMapMarks("evento", agora && place ? [{ nome: agora.nome, emoji: agora.emoji, mapa: place, efeito: agora.efeito, tom: "evento", ...(agora.especie ? { especie: agora.especie.slug } : {}) }] : []);
+    return () => setMapMarks("evento", []);
+  }, [agora?.nome, agora?.emoji, agora?.efeito, agora?.especie?.slug, place]);
   useEffect(() => {
     setMapMarks(
       "aparicao",
@@ -186,12 +171,69 @@ function Banners() {
     );
     return () => setMapMarks("aparicao", []);
   }, [key]);
+  const event = agora ?? events?.proximos[0];
+  // no celular, ir até o lugar recolhe a lista para o mapa aparecer (sem mudar o que ficou guardado)
+  const go = (map: string) => {
+    if (window.matchMedia("(max-width:767px)").matches) setOpen(false);
+    showPlaceOnMap(map);
+  };
+  const rows: ReactNode[] = sightings.map((sighting) => (
+    <NowRow
+      key={sighting.id}
+      art={<PokemonSprite slug={sighting.slug} kind="icon" size={32} lazy={false} />}
+      title={"Aparição do servidor. Vá até " + sighting.lugar + " no jogo e use o botão Enfrentar. Uma batalha por vez." + (sighting.batalhando ? " Agora alguém está batalhando com ele." : "")}
+      name={(sighting.shiny ? "✨ " : "") + sighting.nome + " Nv. " + sighting.nivel}
+      place={sighting.lugar}
+      onGo={() => go(sighting.mapa)}
+    >
+      <HpBar hp={sighting.hp} />
+      {sighting.hp + "% · até " + clockAt(sighting.fim) + (sighting.batalhando ? " · ⚔️" : "")}
+    </NowRow>
+  ));
+  if (event)
+    rows.push(
+      <NowRow
+        key="evento"
+        art={event.especie ? <PokemonSprite slug={event.especie.slug} kind="icon" size={32} lazy={false} /> : event.emoji}
+        title={event.efeito}
+        name={agora ? event.nome : "Próximo: " + event.nome}
+        place={event.lugar?.nome}
+        onGo={agora && place ? () => go(place) : undefined}
+      >
+        {agora ? "Até " + clockAt(event.fim) : capital(whenOf(event.inicio)) + " até " + clockAt(event.fim)}
+      </NowRow>,
+    );
+  if (!rows.length) return null;
+  if (rows.length === 1) return <div className="map-now single">{rows}</div>;
+  const toggle = () => {
+    store.set("mapa-agora", open ? null : "1");
+    setOpen(!open);
+  };
+  const summary = [sightings.length ? (sightings.length === 1 ? "1 aparição" : sightings.length + " aparições") : "", agora ? agora.nome : event ? "Próximo: " + event.nome : ""].filter(Boolean).join(" · ");
+  const extra = sightings.length < 3 && event ? (event.especie ? <PokemonSprite slug={event.especie.slug} kind="icon" size={32} lazy={false} /> : <span className="emo">{event.emoji}</span>) : null;
   return (
-    <div className="map-events">
-      {sightings.map((sighting) => (
-        <SightingBanner key={sighting.id} sighting={sighting} />
-      ))}
-      <EventBanner />
+    <div className={"map-now" + (open ? " open" : "")}>
+      {open ? (
+        <div className="now-list" id="now-list">
+          {rows}
+        </div>
+      ) : null}
+      <button type="button" className="now-head" onClick={toggle} aria-expanded={open} aria-controls="now-list">
+        <span className="now-icons" aria-hidden="true">
+          {sightings.slice(0, 3).map((sighting) => (
+            <PokemonSprite key={sighting.id} slug={sighting.slug} kind="icon" size={32} lazy={false} />
+          ))}
+          {extra}
+        </span>
+        <span className="txt">
+          <b>
+            {agora || sightings.length ? <span className="live" /> : null}
+            Agora no mapa
+          </b>
+          <small>{summary}</small>
+        </span>
+        <Icon name={open ? "chevron-down" : "chevron-up"} />
+      </button>
     </div>
   );
 }
@@ -218,7 +260,7 @@ export default function Mapa() {
   return (
     <div className="relative h-full">
       <Frame data={kept.current} />
-      <Banners />
+      <NowCard />
     </div>
   );
 }
