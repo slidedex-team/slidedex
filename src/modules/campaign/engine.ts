@@ -725,7 +725,8 @@ const BG_LABELS: [RegExp, string, string][] = [
   [/TrainerTips|Tips/, "Dicas para Treinadores", "🪧"],
   [/UnusableSlotMachine/, "Caça-níquel quebrado", "🎰"],
   [/SlotMachine(\d+)/, "Caça-níquel $1", "🎰"],
-  [/Quiz(\d)/, "Máquina do quiz $1", "❓"],
+  [/Quiz(\d)Left/, "Máquina do quiz $1 (esquerda)", "❓"],
+  [/Quiz(\d)Right/, "Máquina do quiz $1 (direita)", "❓"],
   [/BraillePeriod/, "Braile (ponto)", "🪧"],
   [/BrailleComma/, "Braile (vírgula)", "🪧"],
   [/Braille([A-Z]+)$/, "Braile $1", "🪧"],
@@ -892,6 +893,12 @@ export function destinations(host: Walker & { rivalName: string }): Destination[
     const ship = shipWarp(map.id, dest);
     // MB_FALL_WARP: o buraco no chão leva para o andar de baixo
     const hole = goals.every((goal) => cellBehavior(cellAt(map, goal.x, goal.y) ?? 0) === world.behaviors.MB_FALL_WARP);
+    // MB_REGULAR_WARP: os teletransportes do Ginásio de Saffron e da Silph Co.
+    const pad = goals.every((goal) => cellBehavior(cellAt(map, goal.x, goal.y) ?? 0) === world.behaviors.MB_REGULAR_WARP);
+    if (pad) {
+      result.push({ key: "w:" + key, label: dest === map.id ? "Teleporte" : "Teleporte para " + mapLabel(dest), emoji: "✨", goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(target ? {} : { soon: true }) });
+      continue;
+    }
     if (hole) {
       result.push({ key: "w:" + key, label: "Pular no buraco", emoji: "🕳️", goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(target ? {} : { soon: true }) });
       continue;

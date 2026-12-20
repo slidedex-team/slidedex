@@ -452,7 +452,7 @@ async function handleGrass(session: Session, interaction: ComponentInteraction):
 
 /** O texto da viagem: "Indo até **Mamãe**", ou com o verbo do destino ("Indo **descer a escada**", "Indo **usar o PC**"). */
 export function goingTo(label: string): string {
-  const place = label.replace(/^(Falar com |Ver: |Entrar pelos fundos: |Entrar: |Sair pelos fundos para |Subir para |Descer para |Ir para |Sair para )/, "");
+  const place = label.replace(/^(Falar com |Ver: |Entrar pelos fundos: |Entrar: |Sair pelos fundos para |Subir para |Descer para |Teleporte para |Ir para |Sair para )/, "");
   if (place === label && /^(Subir|Descer|Sair|Entrar|Pular|Empurrar|Voltar|Sentar|Pescar|Usar) /.test(label)) return "Indo **" + label[0]!.toLowerCase() + label.slice(1) + "**";
   return "Indo até **" + place + "**";
 }
