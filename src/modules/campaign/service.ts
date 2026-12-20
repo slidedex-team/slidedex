@@ -30,7 +30,7 @@ import { abilityOf } from "../../domain/pokemon/stats.js";
 import type { Rng } from "../../domain/pokemon/types.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
 import { pageButtons, pagedSelect, selectMenu, type PickOption } from "../ui/picker.js";
-import { grassRoute, mapEntry, menuRoutes, reachable, RIVAL_EMOJI, routeTo, search, settle, travelMs, type Route } from "./engine.js";
+import { grassRoute, mapEntry, menuRoutes, reachable, RIVAL_EMOJI, routeTo, search, settle, speakerOf, travelMs, type Route } from "./engine.js";
 import { npcEmoji, placeEmoji, placeOf } from "./overworldEmojis.js";
 import { numbered, unnumbered } from "./labels.js";
 import { NOTIFY_MODES, notifyMode, type NotifyMode } from "../playerThreads/modes.js";
@@ -255,6 +255,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
     rng,
     playerName,
     rivalName: RIVAL_NAME,
+    speakerOf: (gfx) => speakerOf(gfx, RIVAL_NAME),
     female: trainer.gender === "female",
     itemName: (constant) => data.item(itemNameOf(constant))?.displayName ?? itemNameOf(constant),
     speciesDex: (constant) => data.species(constant.replace(/^SPECIES_/, "").toLowerCase().replace(/_/g, "-"))?.dex,
@@ -641,6 +642,8 @@ const TAGGED: Record<string, { name: string; emoji: string }> = {
 
 /** Avisos do jogo (item recebido, PC ligado) em vez de fala de alguém. */
 const INFO = /\b(recebeu|obteve|encontrou|guardou|retirou|entregou|ligou o PC|Acessou o PC|Obtained|foi curado|foram curados)\b/i;
+/** gText_ObtainedTheItem ("Conseguiu Teachy TV!"): o aviso do item, sem quem recebeu no texto. */
+const OBTAINED = /^Conseguiu .+!$/;
 
 /**
  * Os quadros viram blocos por quem fala: nome com emoji e a fala citada embaixo;
@@ -662,7 +665,7 @@ export function renderDialogue(container: Container, frames: SceneFrame[], names
         current = { header: resolveEmoji(container, tagged.emoji) + " **" + tagged.name + "**", style: "speech" };
         line = tag[2]!;
       }
-      if (!(tag && tagged) && INFO.test(raw) && current?.style !== "sign") {
+      if (!(tag && tagged) && (INFO.test(raw) || OBTAINED.test(raw)) && current?.style !== "sign") {
         style = "info";
       } else if (current) {
         header = current.header;

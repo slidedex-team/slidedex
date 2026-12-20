@@ -159,6 +159,8 @@ export interface HallOfFameTeam {
 export interface ScriptRun {
   stack: { label: string; pc: number }[];
   speaker?: Speaker;
+  /** Cena sem ninguém clicado (o atendente que chama você no balcão): quem andou na cena fala, se foi só uma pessoa (null: mais de uma). */
+  mover?: string | null;
   pause?: ScriptPause;
   /** Valor do último switch (os case seguintes comparam com ele). */
   switchValue?: number | string;

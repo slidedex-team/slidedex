@@ -2,6 +2,9 @@
 
 ## 20 de dezembro de 2026
 
+- **Quem fala nas cenas:** o atendente do Poké Mart de Viridian, que te chama no balcão para entregar a encomenda do Oak, agora aparece com nome e desenho (antes a fala vinha sem ninguém). Vale para toda cena que começa sozinha e em que uma pessoa só anda ou vira para você. A fala do rival sobre o Town Map, no laboratório, aparecia como se fosse do Prof. Oak e agora é do rival; e as falas do Oak nas Poké Balls da mesa ganharam o nome dele.
+- O "Conseguiu Teachy TV!" do velhinho de Viridian (e todo "Conseguiu (item)!") aparece como aviso de item recebido, e não como fala de quem deu.
+
 - **Busca do mapa:** a busca de lugares acha pelo começo das palavras, ignorando pontos e acentos. "mt moon" acha o Mt. Moon, e "torre", "floresta", "ilha", "caverna", "rota 12" e "route12" também funcionam. "ilha" não traz mais a trilha do Mt. Ember, "route 1" não traz a Route 10, e o Enter vai no lugar que mais bate ("viridian forest" abre a floresta, não a portaria).
 - **Janelas do mapa organizadas:** o menu do ponto clicado (Viajar até aqui, Ver este lugar) não fica mais embaixo da lista de jogadores, dos botões ou da faixa de cima; ele abre do lado do ponto que estiver livre. E o canto esquerdo mostra um cartão por vez: abrir o cartão de um jogador recolhe a lista do "Agora no mapa", e abrir a lista fecha o cartão.
 - Na busca, o lugar achado sozinho mostra de onde ele é ("Centro Pokémon (2º andar) · Viridian City"), os andares não vão mais empurrando o nome para a direita, e o primeiro resultado não fica mais escondido embaixo do título do grupo. No celular, a lista do "Agora no mapa" começa recolhida para não cobrir o mapa.

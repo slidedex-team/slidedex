@@ -1096,3 +1096,11 @@ test("Viagem: o texto fala do destino como gente (\"Indo até Mamãe\", \"Indo d
   assert.equal(goingTo("Usar o PC"), "Indo **usar o PC**");
   assert.equal(goingTo("Pescar com a Old Rod"), "Indo **pescar com a Old Rod**");
 });
+
+test("diálogo: o \"Conseguiu (item)!\" do jogo é aviso de item, não fala de quem deu", () => {
+  const container = { emojis: { item: (name: string) => "<:" + name + ":1>", pokemon: (dex: number) => "<:p" + dex + ":1>" } } as unknown as Container;
+  const scene = { map: "MAP_VIRIDIAN_CITY", player: { x: 0, y: 0, facing: "down" as const }, objects: [] };
+  const text = renderDialogue(container, [{ ...scene, text: "E tome, leve isto também.\nConseguiu Teachy TV!", speaker: { name: "Velhinho", emoji: "👴" } }], { player: "Ash", rival: "Blue" });
+  assert.match(text, /✨ \*Conseguiu .*Teachy TV.*!\*/);
+  assert.match(text, /^👴 \*\*Velhinho\*\*\n> E tome, leve isto também\./);
+});

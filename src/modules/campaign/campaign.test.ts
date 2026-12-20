@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Rng } from "../../domain/pokemon/types.js";
-import { arrive, encounterStep, mapEntry, menuRoutes, reachable, resumeScript, settle, walk, whiteOut } from "./engine.js";
+import { arrive, encounterStep, mapEntry, menuRoutes, reachable, resumeScript, settle, speakerOf, walk, whiteOut } from "./engine.js";
 import { answerScript, objectPosition, objectVisible, snapshot, startScript, type ScriptHost } from "./script.js";
 import { nextRematchTier, rematchTrainer, useVsSeeker, vsSeekerStep } from "./vsSeeker.js";
 import { newGame } from "./state.js";
@@ -34,6 +34,7 @@ function fakeHost() {
     state: newGame(),
     playerName: "Ash",
     rivalName: "Blue",
+    speakerOf: (gfx) => speakerOf(gfx, "Blue"),
     female: false,
     itemName: (constant) => constant.replace(/^ITEM_/, ""),
     speciesDex: (constant) => ({ SPECIES_BULBASAUR: 1, SPECIES_CHARMANDER: 4, SPECIES_SQUIRTLE: 7, SPECIES_PIDGEY: 16, SPECIES_RATTATA: 19 })[constant],
@@ -193,6 +194,8 @@ test("campanha: Route 1, a encomenda no Mart de Viridian e a Pokédex no laborat
   await go(host, /Poké Mart/);
   assert.equal(host.state.map, "MAP_VIRIDIAN_CITY_MART");
   assert.equal(bag.get("ITEM_OAKS_PARCEL"), 1);
+  // ninguém foi clicado: quem fala é o atendente, que se virou para o jogador na cena
+  assert.ok(host.state.frames.some((frame) => frame.speaker?.name === "Atendente" && /Pallet/.test(frame.text)), "o atendente fala");
   assert.match(texts(host), /Pallet/);
   // o caminho para o norte continua fechado pelo velhinho
   await go(host, /Sair para Viridian City/);
@@ -203,6 +206,8 @@ test("campanha: Route 1, a encomenda no Mart de Viridian e a Pokédex no laborat
   assert.equal(bag.get("ITEM_OAKS_PARCEL"), 0);
   assert.equal(bag.get("ITEM_POKE_BALL"), 5);
   assert.ok(host.state.flags.includes("FLAG_SYS_POKEDEX_GET"));
+  // a fala do Town Map é do rival (o texto não tem "RIVAL:"), mesmo com o Oak clicado
+  assert.ok(host.state.frames.some((frame) => frame.speaker?.name === "Blue" && /Town Map/.test(frame.text)), "o rival fala do Town Map");
   assert.equal(host.state.vars.VAR_MAP_SCENE_VIRIDIAN_CITY_OLD_MAN, 1);
   texts(host);
 

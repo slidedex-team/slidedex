@@ -53,6 +53,8 @@ export interface ScriptHost {
   state: CampaignState;
   playerName: string;
   rivalName: string;
+  /** Quem fala pelo desenho da pessoa (engine.ts speakerOf): a cena sem ninguém clicado usa quem andou nela. */
+  speakerOf?(gfx: string): Speaker | undefined;
   female: boolean;
   itemName(constant: string): string;
   speciesDex(constant: string): number | undefined;
@@ -654,9 +656,19 @@ export async function giveEventTickets(host: ScriptHost): Promise<boolean> {
 
 const EVENT_TICKETS_FLAG = "FLAG_SLIDEDEX_EVENT_TICKETS";
 
-function pushText(host: ScriptHost, raw: string): void {
+/**
+ * Falas do rival sem "RIVAL:" no texto (ele vira para você no laboratório e fala do Town Map) e as do Oak nas Poké Balls
+ * da mesa: o nome do texto no jogo diz quem fala, mesmo com outra pessoa clicada.
+ */
+function labelSpeaker(host: ScriptHost, label: string): Speaker | undefined {
+  if (/_Text_Rival(?!Defeat|Victory)[A-Z]/.test(label)) return host.speakerOf?.("OBJ_EVENT_GFX_BLUE");
+  if (/^PalletTown_ProfessorOaksLab_Text_Oak(Choosing|ThisMonIsEnergetic)/.test(label)) return host.speakerOf?.("OBJ_EVENT_GFX_PROF_OAK");
+  return undefined;
+}
+
+function pushText(host: ScriptHost, raw: string, override?: Speaker): void {
   const formatted = formatText(host, raw);
-  const speaker = host.state.script?.speaker;
+  const speaker = override ?? host.state.script?.speaker;
   if (formatted) host.state.frames.push({ ...snapshot(host, formatted), ...(speaker ? { speaker } : {}) });
 }
 
@@ -818,7 +830,27 @@ function applyMovement(host: ScriptHost, who: string, label: string): void {
   } else {
     setObjectPosition(host, object!, position);
     recordMove(host.state, object!.id, path, position.facing);
+    guessSpeaker(host, object!);
   }
+}
+
+/**
+ * A cena que começa sozinha (ao entrar no mapa ou pisar num bloco) não tem quem foi clicado: as falas sem "Nome:" são
+ * de quem andou ou virou na cena, se foi uma pessoa só (o atendente do Poké Mart de Viridian que chama você). Com duas
+ * pessoas diferentes andando, ninguém é adivinhado.
+ */
+function guessSpeaker(host: ScriptHost, object: WorldObject): void {
+  const run = host.state.script;
+  if (!run || run.mover === null || (run.speaker && run.mover === undefined)) return;
+  if (run.mover !== undefined && run.mover !== object.id) {
+    run.mover = null;
+    delete run.speaker;
+    return;
+  }
+  run.mover = object.id;
+  const speaker = host.speakerOf?.(objectGfx(host.state, object));
+  if (speaker) run.speaker = speaker;
+  else delete run.speaker;
 }
 
 function pause(host: ScriptHost, run: ScriptRun, value: ScriptPause): "pause" {
@@ -966,7 +998,7 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
       state.vars.VAR_RESULT = host.female ? 1 : 0;
       return "next";
     case "msgbox": {
-      if (collectText) pushText(host, textOf(host, args[0]!));
+      if (collectText) pushText(host, textOf(host, args[0]!), labelSpeaker(host, args[0]!));
       if (args[1] === "MSGBOX_YESNO") return pause(host, run, { kind: "yesno", multichoice: false });
       return "next";
     }
