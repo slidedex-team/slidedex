@@ -455,10 +455,11 @@ export function startMap(data: any): () => void {
         marker.tag ? el("span", { class: "mk-tag" }, marker.tag) : null,
       );
       button.hidden = hidden.has(LAYER_OF[marker.kind]);
+      (button as any).marker = marker;
       button.addEventListener("click", (event) => {
         if (moved) return;
         event.stopPropagation();
-        selectMarker(marker);
+        if (!pickStacked(event)) selectMarker(marker);
       });
       markerNodes.push({ node: button, x: marker.x, y: marker.y, w: marker.w, h: marker.h, ...(marker.oid ? { oid: marker.oid } : {}) });
     };
@@ -475,7 +476,7 @@ export function startMap(data: any): () => void {
       you.addEventListener("click", (event) => {
         if (moved) return;
         event.stopPropagation();
-        showMe();
+        if (!pickStacked(event)) showMe();
       });
       stage.append(you);
     }
@@ -954,8 +955,41 @@ export function startMap(data: any): () => void {
     const node = (event.target as Element).closest<HTMLElement>(".pl");
     if (!node || moved) return;
     event.stopPropagation();
-    showPlayerCard(node.dataset.id ?? "");
+    if (!pickStacked(event)) showPlayerCard(node.dataset.id ?? "");
   });
+
+  /**
+   * Um jogador ou NPC parado na porta cobre o marcador dela: com mais de uma coisa embaixo do clique, um menu pequeno
+   * pergunta qual delas (a pessoa ou a porta). Devolve false quando só tem uma e o clique segue normal.
+   */
+  function pickStacked(event: MouseEvent): boolean {
+    const seen = new Set<HTMLElement>();
+    for (const element of document.elementsFromPoint(event.clientX, event.clientY)) {
+      const node = element.closest<HTMLElement>(".mk, .pl");
+      if (node && !node.hidden && stage.contains(node) && !node.classList.contains("mk-gone")) seen.add(node);
+    }
+    // você aparece duas vezes (o boneco e o marcador "Você está aqui"): fica um só
+    const nodes = [...seen].filter((node) => !(node.classList.contains("you") && [...seen].some((other) => other.classList.contains("me"))));
+    if (nodes.length < 2) return false;
+    closePointMenu();
+    const rect = viewport.getBoundingClientRect();
+    const px = (event.clientX - rect.left - tx) / zoom;
+    const py = (event.clientY - rect.top - ty) / zoom;
+    const options = nodes.map((node) => {
+      const marker = (node as any).marker;
+      const label = node.classList.contains("pl") ? (node.getAttribute("title") ?? "Jogador").split(" · ")[0]! : marker ? marker.title : "Você está aqui";
+      const action = () => (node.classList.contains("pl") ? showPlayerCard(node.dataset.id ?? "") : marker ? selectMarker(marker) : showMe());
+      return el("button", { type: "button", class: "ctx-opt", onclick: (click) => { click.stopPropagation(); closePointMenu(); action(); } }, label);
+    });
+    pointMenu = el("div", { class: "ctx", role: "menu", style: "left:" + px + "px;top:" + py + "px;max-width:none" }, el("p", { class: "ctx-title" }, "O que tem aqui"), options);
+    pointMenu.addEventListener("click", (click) => click.stopPropagation());
+    pointMenu.addEventListener("pointerdown", (down) => down.stopPropagation());
+    stage.append(pointMenu);
+    fitPointMenu(px, py);
+    const first = pointMenu.querySelector(".ctx-opt");
+    if (first) first.focus({ preventScroll: true });
+    return true;
+  }
 
   function loadPlayers() {
     if (document.hidden) return;
@@ -2193,7 +2227,7 @@ export function startMap(data: any): () => void {
     if (!pointMenu) return;
     const box = viewport.getBoundingClientRect();
     const limit = { left: box.left + 8, top: box.top + 8, right: box.right - 8, bottom: box.top + visibleHeight() - 8 };
-    const blockers = [...document.querySelectorAll<HTMLElement>("#mapx .panel, #mapx .mtop, #mapx .mtools, #mapx .map-now, #mapx .trip-card, #mapx .map-status, #mapx .follow-slot > *")]
+    const blockers = [...document.querySelectorAll<HTMLElement>("#mapx .panel, #mapx .mtop, #mapx .mtools, .map-now, #mapx .trip-card, #mapx .map-status, #mapx .follow-slot > *")]
       .filter((node) => !node.hidden && getComputedStyle(node).opacity !== "0")
       .map((node) => node.getBoundingClientRect())
       .filter((rect) => rect.width > 0 && rect.height > 0);
@@ -2212,6 +2246,9 @@ export function startMap(data: any): () => void {
       [0, -base.height],
       [-(base.width + 24), 0],
       [-(base.width + 24), -base.height],
+      // centrado em cima ou embaixo do ponto: cabe entre o cartão do canto e o painel quando os lados não cabem
+      [-(base.width / 2 + 12), -(base.height + 24)],
+      [-(base.width / 2 + 12), 24],
     ];
     let best = sides[0];
     let bestCost = Infinity;
