@@ -35,6 +35,8 @@ test("login: o site só abre para quem entrou e está no servidor; o resto vai p
   try {
     // o bot continua mandando o progresso e buscando pedidos com o token, sem login
     assert.equal((await get("/api/sincronizar", undefined, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ players: [] }) })).status, 401);
+    // um POST com corpo que não é JSON (robôs da internet) é pedido inválido, não erro do site
+    assert.equal((await get("/", undefined, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: "a=b" })).status, 400);
     const synced = await get("/api/sincronizar", undefined, { method: "POST", headers: bot, body: JSON.stringify({ players: [{ userId: ASH, name: "Ash", female: false, guilds: ["111111111111111111"], updatedAt: Date.now(), travel: { abilities: { moves: {}, rods: [], items: [] }, repels: [], channel: true }, state }] }) });
     assert.equal(synced.status, 200);
     assert.match(synced.headers.get("cache-control")!, /private/);

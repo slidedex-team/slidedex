@@ -13,7 +13,7 @@ import { createCommunity } from "./community.js";
 import { createContext } from "./context.js";
 import { createSiteData } from "./data.js";
 import { FeedStore } from "./feed.js";
-import { readBody, send, type Reply, type Route, type SiteRequest } from "./http.js";
+import { BadRequest, readBody, send, type Reply, type Route, type SiteRequest } from "./http.js";
 import { attachLive, type EventBus, type LiveServer } from "./live.js";
 import { buildMapViews, type MapSet } from "./map.js";
 import { PlayerStore, type PlayerRecord } from "./players.js";
@@ -155,9 +155,10 @@ export function siteListener(site: Site): (request: IncomingMessage, response: S
       .then(
         (reply) => send(request, response, reply),
         (error: unknown) => {
-          console.error("[site] erro em " + url.pathname, error);
-          if (!response.headersSent) response.writeHead(500, { "content-type": "text/plain; charset=utf-8" });
-          response.end("Erro interno.");
+          const bad = error instanceof BadRequest;
+          if (!bad) console.error("[site] erro em " + url.pathname, error);
+          if (!response.headersSent) response.writeHead(bad ? 400 : 500, { "content-type": "text/plain; charset=utf-8" });
+          response.end(bad ? "Pedido inválido." : "Erro interno.");
         },
       );
   };

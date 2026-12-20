@@ -58,13 +58,20 @@ export function send(request: IncomingMessage, response: ServerResponse, reply: 
   response.end(request.method === "HEAD" ? undefined : body);
 }
 
+/** Pedido que não dá para ler (corpo grande demais ou que não é JSON): responde 400, sem registrar como erro. */
+export class BadRequest extends Error {}
+
 export async function readBody(request: IncomingMessage, limit = 4_000_000): Promise<unknown> {
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const chunk of request) {
     size += (chunk as Buffer).length;
-    if (size > limit) throw new Error("Corpo grande demais");
+    if (size > limit) throw new BadRequest("Corpo grande demais");
     chunks.push(chunk as Buffer);
   }
-  return JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
+  } catch {
+    throw new BadRequest("Corpo não é JSON");
+  }
 }
