@@ -31,7 +31,6 @@
 .panel-toggle .panel-n{min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--bg-2);display:inline-grid;place-items:center;font:800 12.5px/1 var(--f-d);color:var(--ink);font-variant-numeric:tabular-nums}
 .mapx .panel-toggle .i:last-child{color:var(--ink-3)}
 [data-tip]{position:relative}
-[data-tip]:hover::after,[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;right:0;top:calc(100% + 6px);z-index:20;padding:6px 9px;border-radius:8px;background:var(--ink);color:var(--bg);font:700 12px/1 var(--f-d);white-space:nowrap;pointer-events:none}
 .panel-h{padding:14px 14px 8px;display:flex;align-items:center;gap:6px}
 .panel-h .seg{flex:1}
 .panel-h .seg button{flex:1;padding:0 10px}
@@ -352,7 +351,6 @@
 .panel-b h4::before{content:"▶";margin-right:4px;color:var(--ink)}
 .prow{border-radius:6px}
 .panel-toggle .panel-n{background:var(--ink);color:var(--bg);border-radius:4px;--shc:transparent}
-[data-tip]:hover::after,[data-tip]:focus-visible::after{border-radius:4px}
 .p-ic,.act-ic{border-radius:8px;border:2px solid var(--fr-out)}
 .panel .say li{border-radius:8px;background:var(--bg-raised)}
 .panel .say li.do{background:var(--green-soft)}

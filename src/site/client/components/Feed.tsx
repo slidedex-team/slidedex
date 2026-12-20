@@ -26,7 +26,7 @@ function Art({ entry }: { entry: FeedEntry }) {
   const box = "box grid size-11 shrink-0 place-items-center overflow-hidden bg-raised md:size-12";
   if ("pokemon" in image && image.pokemon)
     return (
-      <Link to={"/pokedex/" + image.pokemon} className={box + " lift"} title="Ver na Pokédex">
+      <Link to={"/pokedex/" + image.pokemon} className={box + " lift"} data-tip="Ver na Pokédex">
         <PokemonSprite slug={image.pokemon} kind="icon" size={48} />
       </Link>
     );

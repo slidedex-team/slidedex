@@ -91,7 +91,7 @@ export default function Itens() {
                   <span className="flex flex-col items-end gap-1.5">
                     <Price value={item.preco} />
                     {item.jogo ? (
-                      <span title="Dá para conseguir no jogo" className="inline-flex items-center gap-1 rounded-full bg-red-soft py-1 pr-2 pl-1.5 font-round text-[11.5px] font-bold whitespace-nowrap text-red-ink [&_.i]:size-3.5">
+                      <span data-tip="Dá para conseguir no jogo" className="inline-flex items-center gap-1 rounded-full bg-red-soft py-1 pr-2 pl-1.5 font-round text-[11.5px] font-bold whitespace-nowrap text-red-ink [&_.i]:size-3.5">
                         <Icon name="map-pin" />
                         No jogo
                       </span>

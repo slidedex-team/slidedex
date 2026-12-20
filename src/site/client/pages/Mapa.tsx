@@ -90,7 +90,7 @@ const Frame = memo(function Frame({ data }: { data: unknown }) {
         </div>
       </div>
       <div className="follow-slot" id="follow-slot" />
-      <button type="button" className="pill panel-toggle" id="panel-open" hidden aria-controls="panel-wrap" aria-expanded="false" title="Mostrar o painel">
+      <button type="button" className="pill panel-toggle" id="panel-open" hidden aria-controls="panel-wrap" aria-expanded="false" data-tip="Mostrar o painel">
         <Icon name="users" />
         <span>Jogadores</span>
         <span className="panel-n" id="panel-open-n">
@@ -127,21 +127,21 @@ const Frame = memo(function Frame({ data }: { data: unknown }) {
           ))}
         </div>
         <div className="mtool-grp">
-          <button type="button" className="mtool" id="zoom-in" aria-label="Aproximar" title="Aproximar">
+          <button type="button" className="mtool" id="zoom-in" aria-label="Aproximar" data-tip="Aproximar">
             <Icon name="plus" />
           </button>
-          <button type="button" className="mtool" id="zoom-out" aria-label="Afastar" title="Afastar">
+          <button type="button" className="mtool" id="zoom-out" aria-label="Afastar" data-tip="Afastar">
             <Icon name="minus" />
           </button>
         </div>
         <div className="mtool-grp">
-          <button type="button" className="mtool" id="find-me" aria-label="Ir até você" title="Ir até você" hidden>
+          <button type="button" className="mtool" id="find-me" aria-label="Ir até você" data-tip="Ir até você" hidden>
             <Icon name="locate-fixed" />
           </button>
-          <button type="button" className="mtool" id="layers-toggle" aria-label="Camadas" title="Camadas" aria-expanded="false" aria-controls="layers">
+          <button type="button" className="mtool" id="layers-toggle" aria-label="Camadas" data-tip="Camadas" aria-expanded="false" aria-controls="layers">
             <Icon name="layers" />
           </button>
-          <button type="button" className="mtool" id="refresh" aria-label="Atualizar o mapa" title="Atualizar o mapa">
+          <button type="button" className="mtool" id="refresh" aria-label="Atualizar o mapa" data-tip="Atualizar o mapa">
             <Icon name="refresh-cw" />
           </button>
         </div>
@@ -153,7 +153,7 @@ const Frame = memo(function Frame({ data }: { data: unknown }) {
 /** Uma linha do "Agora no mapa": a arte, o nome, o detalhe e o botão que leva até o lugar. */
 function NowRow({ art, title, name, place, children, onGo, className = "" }: { art: ReactNode; title: string; name: string; place?: string; children: ReactNode; onGo?: () => void; className?: string }) {
   return (
-    <div className={"now-row " + className} title={title}>
+    <div className={"now-row " + className} data-tip={title}>
       <span className="art" aria-hidden="true">
         {art}
       </span>

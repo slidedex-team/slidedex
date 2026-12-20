@@ -450,7 +450,7 @@ export function startMap(data: any): () => void {
       const title = marker.title + (later ? " (aparece mais tarde)" : "");
       const button = el(
         "button",
-        { type: "button", class: "mk " + kindOf(marker) + (marker.soon ? " soon" : "") + (later ? " later" : "") + (now && marker.info && marker.info.actions.length ? " live" : ""), style: box(marker), title, "aria-label": title, "data-layer": LAYER_OF[marker.kind], "data-index": index },
+        { type: "button", class: "mk " + kindOf(marker) + (marker.soon ? " soon" : "") + (later ? " later" : "") + (now && marker.info && marker.info.actions.length ? " live" : ""), style: box(marker), "data-tip": title, "aria-label": title, "data-layer": LAYER_OF[marker.kind], "data-index": index },
         el("span", { class: "pin" }, icon(marker.icon)),
         marker.tag ? el("span", { class: "mk-tag" }, marker.tag) : null,
       );
@@ -472,7 +472,7 @@ export function startMap(data: any): () => void {
     cullMarkers();
     renderDark();
     if (personal() && !lens && me.voce && me.voce.view === view.id) {
-      const you = el("button", { type: "button", class: "mk you", style: box({ x: me.voce.x, y: me.voce.y, w: 16, h: 16 }), title: "Você está aqui", "aria-label": "Você está aqui" }, el("span", { class: "pin" }, icon("navigation")));
+      const you = el("button", { type: "button", class: "mk you", style: box({ x: me.voce.x, y: me.voce.y, w: 16, h: 16 }), "data-tip": "Você está aqui", "aria-label": "Você está aqui" }, el("span", { class: "pin" }, icon("navigation")));
       you.addEventListener("click", (event) => {
         if (moved) return;
         event.stopPropagation();
@@ -536,7 +536,7 @@ export function startMap(data: any): () => void {
         const [ox, oy] = spread(index, group.length);
         const pin = el(
           "div",
-          { class: "ev-pin " + mark.tom, style: "left:" + x + "px;top:" + y + "px;--ox:" + ox + ";--oy:" + oy, title: mark.nome, "data-layer": "eventos" },
+          { class: "ev-pin " + mark.tom, style: "left:" + x + "px;top:" + y + "px;--ox:" + ox + ";--oy:" + oy, "data-tip": mark.nome, "data-layer": "eventos" },
           pinCanvas(mark.tom === "evento" ? "evento" : "aparicao", mark.especie, mark.hp),
           mark.especie ? null : el("b", { class: "ev-emoji" }, ...emojiNodes(mark.emoji)),
         );
@@ -581,7 +581,7 @@ export function startMap(data: any): () => void {
     }
     for (const { x, y, names } of chips.values()) {
       const list = [...names];
-      const node = el("div", { class: "ms-pin", style: "left:" + x + "px;top:" + y + "px", title: "Missão: " + list.join("; "), "data-layer": "missoes" }, icon("scroll-text"), list.length > 1 ? el("b", null, String(list.length)) : null);
+      const node = el("div", { class: "ms-pin", style: "left:" + x + "px;top:" + y + "px", "data-tip": "Missão: " + list.join("; "), "data-layer": "missoes" }, icon("scroll-text"), list.length > 1 ? el("b", null, String(list.length)) : null);
       node.hidden = off;
       stage.append(node);
     }
@@ -848,7 +848,7 @@ export function startMap(data: any): () => void {
       p.nome && !p.voce
         ? el(
             "button",
-            { type: "button", class: "btn btn-s btn-ghost lens-btn", title: "Ver o mapa como está no jogo de " + p.nome, onclick: () => (lens?.id === p.id ? leaveLens() : enterLens(p.id, p.nome ?? "")) },
+            { type: "button", class: "btn btn-s btn-ghost lens-btn", "data-tip": "Ver o mapa como está no jogo de " + p.nome, onclick: () => (lens?.id === p.id ? leaveLens() : enterLens(p.id, p.nome ?? "")) },
             icon(lens?.id === p.id ? "arrow-left" : "eye"),
             lens?.id === p.id ? "Voltar para o seu mapa" : "Ver pelo jogo de " + p.nome,
           )
@@ -980,7 +980,7 @@ export function startMap(data: any): () => void {
     const py = (event.clientY - rect.top - ty) / zoom;
     const options = nodes.map((node) => {
       const marker = (node as any).marker;
-      const label = node.classList.contains("pl") ? (node.getAttribute("title") ?? "Jogador").split(" · ")[0]! : marker ? marker.title : "Você está aqui";
+      const label = node.classList.contains("pl") ? (node.dataset.tip ?? "Jogador").split(" · ")[0]! : marker ? marker.title : "Você está aqui";
       const action = () => (node.classList.contains("pl") ? showPlayerCard(node.dataset.id ?? "") : marker ? selectMarker(marker) : showMe());
       return el("button", { type: "button", class: "ctx-opt", onclick: (click) => { click.stopPropagation(); closePointMenu(); action(); } }, label);
     });
@@ -1702,7 +1702,7 @@ export function startMap(data: any): () => void {
       stage.append(svg);
     }
     const last = route[route.length - 1];
-    if (last.v === view.id) stage.append(el("div", { class: "trail-end", style: "left:" + last.x + "px;top:" + last.y + "px", title: "Destino" }, icon("flag")));
+    if (last.v === view.id) stage.append(el("div", { class: "trail-end", style: "left:" + last.x + "px;top:" + last.y + "px", "data-tip": "Destino" }, icon("flag")));
     lastDone = "";
     const now = tripNow();
     placeWalker(now);
@@ -1770,7 +1770,7 @@ export function startMap(data: any): () => void {
     const src = spriteUrl({ menina: own() && own().menina, visual: own() && own().visual }, spot.lado, spot.forma, true);
     if (!walker || !walker.isConnected) {
       if (walker) walker.remove();
-      walker = el("div", { class: "walker", title: "Você, viajando", role: "img", "aria-label": "Você" }, el("span", { class: "walker-sprite" }));
+      walker = el("div", { class: "walker", "data-tip": "Você, viajando", role: "img", "aria-label": "Você" }, el("span", { class: "walker-sprite" }));
       stage.append(walker);
       for (const person of people.values()) if (person.data.voce && person.node) person.node.style.display = "none";
     }
@@ -2374,7 +2374,7 @@ export function startMap(data: any): () => void {
   /** Quem entrou e joga: o botão de ir até você (o mapa já é sempre o do seu jogo). */
   function setupMine() {
     findMeButton.hidden = false;
-    findMeButton.title = "Ir até você (" + me.lugar + ")";
+    findMeButton.dataset.tip = "Ir até você (" + me.lugar + ")";
     findMeButton.onclick = () => {
       stopFollowing();
       goToMe();
@@ -2447,7 +2447,7 @@ export function startMap(data: any): () => void {
             if (!reply || !reply.jogo || asked !== lens) return;
             me = reply.jogo;
             syncMarkers();
-            if (!lens) findMeButton.title = "Ir até você (" + me.lugar + ")";
+            if (!lens) findMeButton.dataset.tip = "Ir até você (" + me.lugar + ")";
           })
           .catch(() => {})
       : Promise.resolve();

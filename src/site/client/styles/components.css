@@ -174,3 +174,13 @@
   .skel { animation: none !important; background: var(--bg-3) !important; }
   .look-walk { animation: none !important; background-position-x: -48px; }
 }
+
+/* a dica (client/tooltip.ts): no lugar do title do navegador, com a cara do site */
+.tip {
+  position: fixed; z-index: 1000; max-width: min(320px, calc(100vw - 8px)); padding: 6px 9px;
+  border-radius: 6px; background: var(--ink); color: var(--bg); box-shadow: var(--sh-2);
+  font: 700 12.5px/1.35 var(--font-round); white-space: normal; overflow-wrap: break-word; pointer-events: none;
+  animation: tipin .12s ease-out;
+}
+.tip[hidden] { display: none; }
+@keyframes tipin { from { opacity: 0; transform: translateY(-2px); } }

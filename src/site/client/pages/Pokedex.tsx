@@ -237,7 +237,7 @@ export default function Pokedex() {
                 <span className="mt-2 px-1 pixel-1 text-ink-3 tnum">{dexNo(entry.numero)}</span>
                 <b className="mt-0.5 truncate px-1 font-round text-[13.5px] font-extrabold sm:text-[14.5px]">{entry.nome}</b>
                 {count ? (
-                  <span title={count === 1 ? "1 treinador do servidor tem" : count + " treinadores do servidor têm"} className="absolute top-2.5 right-2.5 flex items-center gap-1 rounded-md border-2 border-frame bg-raised px-1.5 py-0.5 font-round text-[11px] font-bold text-ink-2 sm:top-3.5 sm:right-3.5">
+                  <span data-tip={count === 1 ? "1 treinador do servidor tem" : count + " treinadores do servidor têm"} className="absolute top-2.5 right-2.5 flex items-center gap-1 rounded-md border-2 border-frame bg-raised px-1.5 py-0.5 font-round text-[11px] font-bold text-ink-2 sm:top-3.5 sm:right-3.5">
                     <i className="size-1.5 rounded-full bg-red" />
                     {count}
                   </span>

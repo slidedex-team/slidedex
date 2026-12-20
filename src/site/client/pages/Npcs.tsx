@@ -109,14 +109,14 @@ function Row({ npc }: { npc: Npc }) {
         </p>
         <p className="flex min-w-0 items-center gap-1.5 text-[13.5px] text-ink-2 [&_.i]:size-3.5 [&_.i]:text-red">
           <Icon name="map-pin" />
-          <Link to={npc.link} title="Ver no mapa" className="truncate hover:text-red hover:underline">
+          <Link to={npc.link} data-tip="Ver no mapa" className="truncate hover:text-red hover:underline">
             {npc.mapa}
           </Link>
         </p>
         {npc.equipe ? (
           <span className="flex flex-wrap gap-0.5">
             {npc.equipe.map((mon, index) => (
-              <Link key={mon.slug + index} to={"/pokedex/" + mon.slug} title={mon.nome + ", nível " + mon.nivel} className="relative block h-8.5 w-9 rounded-md hover:bg-bg-2">
+              <Link key={mon.slug + index} to={"/pokedex/" + mon.slug} data-tip={mon.nome + ", nível " + mon.nivel} className="relative block h-8.5 w-9 rounded-md hover:bg-bg-2">
                 <PokemonSprite slug={mon.slug} kind="icon" size={32} alt={mon.nome} className="mx-auto" />
                 <small className="absolute right-0 -bottom-1 pixel-1 text-ink [--shc:var(--bg-raised)]">{mon.nivel}</small>
               </Link>
@@ -126,7 +126,7 @@ function Row({ npc }: { npc: Npc }) {
         {npc.loja ? (
           <span className="flex flex-wrap gap-0.5">
             {npc.loja.map((entry) => (
-              <Link key={entry.slug} to={"/itens/" + entry.slug} title={entry.nome + ": ₽" + entry.preco.toLocaleString("pt-BR")} className="grid size-8 place-items-center rounded-md hover:bg-bg-2">
+              <Link key={entry.slug} to={"/itens/" + entry.slug} data-tip={entry.nome + ": ₽" + entry.preco.toLocaleString("pt-BR")} className="grid size-8 place-items-center rounded-md hover:bg-bg-2">
                 <ItemIcon slug={entry.slug} size={24} alt={entry.nome} />
               </Link>
             ))}

@@ -87,7 +87,7 @@ function List({ rows, max }: { rows: Row[]; max: number }) {
             <span className="meter hidden md:block" aria-hidden="true">
               <i className="bg-red" style={{ width: (max ? Math.max(3, (row.numero / max) * 100) : 0).toFixed(1) + "%" }} />
             </span>
-            <span className="text-right font-round text-[15px] font-extrabold tnum" title={row.valor}>
+            <span className="text-right font-round text-[15px] font-extrabold tnum" data-tip={row.valor}>
               {row.curto}
             </span>
           </Link>

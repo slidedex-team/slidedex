@@ -119,7 +119,7 @@ export default function Comandos() {
                     key={command}
                     type="button"
                     onClick={() => void copy(dotted)}
-                    title={"Também: " + aliases.split(", ").map((alias) => "." + alias).join(", ")}
+                    data-tip={"Também: " + aliases.split(", ").map((alias) => "." + alias).join(", ")}
                     className="group grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 rounded-md px-2.5 py-2 text-left hover:bg-bg-2"
                   >
                     <code className="font-mono text-[13.5px] font-bold text-red-ink">{dotted}</code>

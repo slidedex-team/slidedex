@@ -63,11 +63,11 @@ function Card({ trainer, now }: { trainer: Trainer; now: number }) {
         </span>
         {trainer.titulo ? <span className="truncate text-[12.5px] font-semibold text-red-ink">{trainer.titulo}</span> : null}
         <span className="flex flex-wrap gap-x-3 gap-y-0.5 text-[13px] text-ink-2 [&_.i]:size-3.5">
-          <span className="inline-flex items-center gap-1" title="Insígnias de Kanto">
+          <span className="inline-flex items-center gap-1" data-tip="Insígnias de Kanto">
             <Icon name="shield" />
             {trainer.insignias}/8
           </span>
-          <span className="inline-flex items-center gap-1" title="Pokémon capturados">
+          <span className="inline-flex items-center gap-1" data-tip="Pokémon capturados">
             <Icon name="book-open" />
             {trainer.pokedex}
           </span>

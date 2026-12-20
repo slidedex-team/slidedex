@@ -123,7 +123,7 @@ function Card({ p, now }: { p: Profile; now: number }) {
         <span className="text-[13px] font-semibold text-ink-2">{"Insígnias de Kanto: " + got + " de 8"}</span>
         <span className="grid w-full grid-cols-8 gap-1 sm:flex sm:w-auto sm:gap-1.5">
           {p.insignias.map((owned, index) => (
-            <span key={index} title={BADGE_NAMES[index] + (owned ? "" : " (ainda não)")} className={"grid aspect-square place-items-center rounded-md sm:size-9 " + (owned ? "bg-bg-2" : "bg-bg-2/60")}>
+            <span key={index} data-tip={BADGE_NAMES[index] + (owned ? "" : " (ainda não)")} className={"grid aspect-square place-items-center rounded-md sm:size-9 " + (owned ? "bg-bg-2" : "bg-bg-2/60")}>
               <BadgeIcon index={index + 1} size={26} owned={owned} />
             </span>
           ))}
@@ -181,7 +181,7 @@ function Team({ team }: { team: Mon[] }) {
         <img className="px size-24" src={"/img/pokemon/" + mon.especie + "/" + (mon.shiny ? "front-shiny" : "front") + ".png" + (mon.forma ? "?forma=" + mon.forma : "")} alt="" width={96} height={96} loading="lazy" />
         <b className="max-w-full truncate font-round text-[15px]">{mon.nome}</b>
         <span className="text-[12.5px] text-ink-2">{"Nv. " + mon.nivel + (mon.especieNome && mon.especieNome !== mon.nome ? " · " + mon.especieNome : "")}</span>
-        <span className="meter mt-1 w-full max-w-28" title={mon.hp + " de " + mon.max + " PS"}>
+        <span className="meter mt-1 w-full max-w-28" data-tip={mon.hp + " de " + mon.max + " PS"}>
           <i className={color} style={{ width: Math.round(share * 100) + "%" }} />
         </span>
       </Link>

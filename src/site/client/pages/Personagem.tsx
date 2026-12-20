@@ -151,7 +151,7 @@ function Editor({ info, own, onOwn }: { info: LookData; own: string; onOwn: () =
         <div className="box mx-auto grid aspect-square w-full max-w-64 place-items-center bg-bg-2 lg:max-w-none">
           <img className="px size-[min(100%,256px)]" src={photoOf(code)} alt={info.menina ? "Foto de treinadora da Leaf com o visual escolhido" : "Foto de treinador do Red com o visual escolhido"} width={256} height={256} />
         </div>
-        <div className="flex justify-center gap-3 rounded-lg bg-bg-2 px-2 py-2.5 sm:gap-4" title="O boneco do mapa">
+        <div className="flex justify-center gap-3 rounded-lg bg-bg-2 px-2 py-2.5 sm:gap-4" data-tip="O boneco do mapa">
           {SIDES.map(([side, label]) => (
             <span key={side} className="look-walk" role="img" aria-label={"O boneco do mapa andando " + label} style={{ backgroundImage: 'url("' + walkOf(code, side) + '")' }} />
           ))}
@@ -209,7 +209,7 @@ function Editor({ info, own, onOwn }: { info: LookData; own: string; onOwn: () =
                 <button
                   key={item.id}
                   type="button"
-                  title={item.nome}
+                  data-tip={item.nome}
                   aria-pressed={chosen}
                   onClick={() => setLook(wear(look, part.parte, item))}
                   className="flex flex-col items-center gap-1.5 rounded-lg border-2 border-transparent p-1.5 hover:bg-bg-2 aria-pressed:border-frame aria-pressed:bg-bg-2 aria-pressed:shadow-box"
@@ -233,7 +233,7 @@ function Editor({ info, own, onOwn }: { info: LookData; own: string; onOwn: () =
                     <button
                       key={item.id}
                       type="button"
-                      title={item.nome}
+                      data-tip={item.nome}
                       aria-label={entry.nome + ": " + item.nome}
                       aria-pressed={look.cores[entry.parte] === item.id}
                       onClick={() => setLook({ ...look, cores: { ...look.cores, [entry.parte]: item.id } })}

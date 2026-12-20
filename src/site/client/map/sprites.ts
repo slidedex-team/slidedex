@@ -17,11 +17,11 @@ export function personNode(data: Player, options: { names?: boolean } = {}): HTM
   const formIcon = FORM_ICON[data.forma ?? ""];
   const label = name && options.names !== false ? el("span", { class: "pl-name" }, formIcon ? icon(formIcon) : null, el("span", null, name)) : null;
   const balloonIcon = data.online ? BALLOONS[data.balao ?? ""] : undefined;
-  const balloon = balloonIcon ? el("span", { class: "pl-balloon " + (data.balao ?? "") + (FIGHTS.has(data.balao ?? "") ? " fight" : ""), title: status || null }, icon(balloonIcon)) : null;
+  const balloon = balloonIcon ? el("span", { class: "pl-balloon " + (data.balao ?? "") + (FIGHTS.has(data.balao ?? "") ? " fight" : ""), "data-tip": status || null }, icon(balloonIcon)) : null;
   const top = label || balloon ? el("span", { class: "pl-top" }, balloon, label) : null;
   const node = el(
     "div",
-    { class: "pl" + (data.voce ? " me" : "") + (data.online ? "" : " off"), "data-layer": "players", "data-id": data.id, title: [name || nameOf(data), status].filter(Boolean).join(" · "), role: "img", "aria-label": [name || nameOf(data), status].filter(Boolean).join(", ") },
+    { class: "pl" + (data.voce ? " me" : "") + (data.online ? "" : " off"), "data-layer": "players", "data-id": data.id, "data-tip": [name || nameOf(data), status].filter(Boolean).join(" · "), role: "img", "aria-label": [name || nameOf(data), status].filter(Boolean).join(", ") },
     top,
     el("span", { class: "pl-sprite" }),
   );

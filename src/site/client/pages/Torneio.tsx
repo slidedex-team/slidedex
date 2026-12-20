@@ -91,7 +91,7 @@ function PlayerRow({ id, tournament, match, me }: { id: string; tournament: Tour
         {name}
         {id === me ? <span className="ml-1 shrink-0 font-semibold text-red-ink">(você)</span> : null}
       </b>
-      {won ? <Icon name="check" className="size-4! shrink-0 text-green" /> : !decided && match.ready.includes(id) ? <span className="shrink-0 text-[12px] font-semibold text-ink-3" title="Já chamou a batalha (.torneio jogar)">⚔️ chamou</span> : null}
+      {won ? <Icon name="check" className="size-4! shrink-0 text-green" /> : !decided && match.ready.includes(id) ? <span className="shrink-0 text-[12px] font-semibold text-ink-3" data-tip="Já chamou a batalha (.torneio jogar)">⚔️ chamou</span> : null}
     </div>
   );
 }

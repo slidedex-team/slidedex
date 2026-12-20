@@ -53,7 +53,7 @@ function OnlineChip() {
   const { count, ready } = useOnline();
   if (!ready) return <Skeleton variant="rect" className="h-11 w-12 opacity-40 lg:w-24" />;
   return (
-    <Link to="/mapa" title={count === 1 ? "1 pessoa jogando agora" : count + " pessoas jogando agora"} className="inline-flex h-11 items-center gap-2 rounded-md bg-black/20 px-3 font-round text-[13px] font-bold text-white hover:bg-black/30 max-md:px-2.5">
+    <Link to="/mapa" data-tip={count === 1 ? "1 pessoa jogando agora" : count + " pessoas jogando agora"} className="inline-flex h-11 items-center gap-2 rounded-md bg-black/20 px-3 font-round text-[13px] font-bold text-white hover:bg-black/30 max-md:px-2.5">
       <span className="pulse shadow-[0_0_0_2px_rgba(255,255,255,.5)]" />
       <span className="tnum">{count}</span>
       <span className="max-lg:sr-only">online</span>

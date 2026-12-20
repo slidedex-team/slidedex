@@ -19,7 +19,7 @@ export function TypeBadge({ type, small, link = true }: { type: string; small?: 
   if (!info) return null;
   const [width, height] = small ? [48, 18] : [64, 24];
   const inner = info.icone ? (
-    <img className="block" src={"https://cdn.discordapp.com/emojis/" + info.icone + ".png?size=128"} alt={info.nome} title={info.nome} width={width} height={height} loading="lazy" />
+    <img className="block" src={"https://cdn.discordapp.com/emojis/" + info.icone + ".png?size=128"} alt={info.nome} data-tip={info.nome} width={width} height={height} loading="lazy" />
   ) : (
     <span className="type" style={{ ["--c" as string]: info.cor }}>
       {info.nome}
