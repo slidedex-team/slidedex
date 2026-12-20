@@ -120,6 +120,11 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
       const missoes = missionsView(user.id, record.profile?.missions, { now: Date.now(), areas: missionAreas, visited: record.state.visited, can: canEncounter(record.travel?.abilities), points: missionPoints, here: record.state.map, species: missionSpecies });
       return ok({ jogo: true, missoes });
     }
+    if (slug === "eu" && extra === "atores" && two) {
+      if (!user) return fail("Entre com o Discord.", 401);
+      const reply = await views.viewActors(players.get(user.id), search.get("vista") ?? "");
+      return reply ? ok(reply) : fail("Lugar não encontrado.", 404);
+    }
     if (slug === "eu" && extra === "mapa" && two) return user ? ok(await views.personalMap(user, players.get(user.id))) : fail("Entre com o Discord.", 401);
     if (slug === "eu" && extra === "visual" && two) {
       const gender = genderOf(search);

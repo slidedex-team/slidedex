@@ -180,6 +180,12 @@ export function imageRoutes(ctx: SiteContext): Route {
    * O mapa de cada um é sempre o do jogo dele (sem jogo: o começo do jogo): a região em blocos (map.ts divide os blocos
    * de quem está no mesmo ponto da história) e os cômodos inteiros, com as cavernas escuras pretas.
    */
+  const animZipped = new Map<string, Buffer>();
+  const animGzip = (id: string, body: Buffer) => {
+    let zipped = animZipped.get(id);
+    if (!zipped) animZipped.set(id, (zipped = gzipSync(body)));
+    return zipped;
+  };
   const personalTiles = new Map<string, Promise<TileSet>>();
   const personal = memo<Buffer | undefined>(200);
   const lights = memo<Awaited<ReturnType<typeof maps.light>>>(200);
@@ -246,6 +252,25 @@ export function imageRoutes(ctx: SiteContext): Route {
       if (!record) return undefined;
       const lit = await lights(record.userId + "/" + record.state.map + "/" + record.state.player.x + "," + record.state.player.y + "/" + stateVersion(record), () => maps.light(players.stateOf(record)));
       return lit ? png(lit.png, PERSONAL) : undefined;
+    }
+    // os quadros dos blocos animados (água, flores, areia, fontes) e onde fica cada um em cada vista
+    if (slug === "mapa" && extra === "anim.png" && parts.length === 3) {
+      const atlas = catalog.world.tileAnims.atlas;
+      return atlas ? file("anim-atlas", paths.resolve(atlas), "image/png", IMMUTABLE) : undefined;
+    }
+    // o pedaço de cima de cada mapa (telhados, copas): o site desenha por cima das pessoas
+    if (slug === "mapa" && extra === "acima" && parts[3]?.endsWith(".png") && parts.length === 4) {
+      const map = catalog.world.maps[parts[3].slice(0, -4).toUpperCase()];
+      return map ? file("acima/" + map.id, paths.resolve(map.above), "image/png") : undefined;
+    }
+    // a folha inteira de cada pessoa do mapa (parada e andando para cada lado), para o site animar
+    if (slug === "folha" && extra?.endsWith(".png") && parts.length === 3) {
+      const info = catalog.world.graphics["OBJ_EVENT_GFX_" + extra.slice(0, -4).toUpperCase().replace(/-/g, "_")];
+      return info ? file("folha/" + info.file, paths.resolve(info.file), "image/png") : undefined;
+    }
+    if (slug === "mapa" && parts[3] === "anim.bin" && parts.length === 4) {
+      const body = extra ? viewById.get(extra)?.anim : undefined;
+      return body ? { status: 200, type: "application/octet-stream", body, gzip: animGzip(extra!, body), cache: IMMUTABLE } : undefined;
     }
     if (slug === "mapa" && parts[3] === "t" && parts.length === 6) {
       const view = extra ? viewById.get(extra) : undefined;

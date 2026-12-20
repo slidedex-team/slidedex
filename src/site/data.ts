@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { paths } from "../shared/paths.js";
 import { loadTrainerCatalog } from "../domain/trainers/index.js";
 import { mapLabel } from "../modules/campaign/world.js";
 import { weekKey, wildPool } from "../modules/chat/rules.js";
@@ -89,13 +91,27 @@ export function createSiteData(ctx: SiteContext) {
   const mapData = once(() => ({
     region: REGION,
     versao: START_VERSION,
+    animacao: tileAnimsData(),
     views: Object.fromEntries(
       views.map((view) => {
         const dark = Boolean(view.dark);
-        return [view.id, { id: view.id, label: view.label, width: view.width, height: view.height, v: viewVersion(view), ...(view.tiles ? { tiles: { size: view.tiles.size, levels: view.tiles.levels } } : {}), markers: dark ? [] : view.markers, areas: view.areas, ...(dark ? { escura: true } : {}) }];
+        return [view.id, { id: view.id, label: view.label, width: view.width, height: view.height, v: viewVersion(view), ...(view.tiles ? { tiles: { size: view.tiles.size, levels: view.tiles.levels } } : {}), markers: dark ? [] : view.markers, areas: view.areas, ...(dark ? { escura: true } : {}), ...(view.anim ? { anim: view.anim.length / 12 } : {}) }];
       }),
     ),
   }));
+  /** Os blocos animados (tileset_anims.c): o endereço da imagem com os quadros, o tempo de cada animação e as variantes. */
+  const tileAnimsData = () => {
+    const { atlas, columns, anims, variants } = catalog.world.tileAnims;
+    if (!atlas || !variants.length) return null;
+    let body: Buffer;
+    try {
+      body = readFileSync(paths.resolve(atlas));
+    } catch {
+      return null;
+    }
+    const version = createHash("sha1").update(body).update(JSON.stringify(variants)).digest("hex").slice(0, 10);
+    return { atlas: "/img/mapa/anim.png?v=" + version, versao: version, columns, anims: anims.map((anim) => [anim.period, anim.phase, anim.length]), variants: variants.map((variant) => [variant.start, ...variant.anims]) };
+  };
 
   /** O lugar de cada nome ("Viridian Forest" leva a MAP_VIRIDIAN_FOREST): o lugar do "Acontecendo" vira link do mapa. */
   const placeIds = once(() => {
@@ -112,7 +128,7 @@ export function createSiteData(ctx: SiteContext) {
     events,
     npcIndex,
     mapData,
-    mapMeta: once(() => ({ ...mapMeta(views), versao: START_VERSION })),
+    mapMeta: once(() => ({ ...mapMeta(views), versao: START_VERSION, animacao: tileAnimsData() })),
     placeOf: (label: string) => placeIds().get(label),
     pokedex: once(() => pokedexList(catalog)),
     moves: once(() => movesList(catalog)),
@@ -130,6 +146,6 @@ export function mapMeta(views: MapView[]) {
   return {
     region: REGION,
     inicio: pallet ? { x: pallet.x + pallet.w / 2, y: pallet.y + pallet.h / 2 } : { x: 0, y: 0 },
-    views: Object.fromEntries(views.map((view) => [view.id, { w: view.width, h: view.height, v: viewVersion(view), ...(view.tiles ? { tiles: { size: view.tiles.size, levels: view.tiles.levels } } : {}), ...(view.dark ? { escura: true } : {}) }])),
+    views: Object.fromEntries(views.map((view) => [view.id, { w: view.width, h: view.height, v: viewVersion(view), ...(view.tiles ? { tiles: { size: view.tiles.size, levels: view.tiles.levels } } : {}), ...(view.dark ? { escura: true } : {}), ...(view.anim ? { anim: view.anim.length / 12 } : {}) }])),
   };
 }

@@ -7,6 +7,7 @@ import { currentSpot, FORM_ICON, FORMS, BALLOONS, nameOf, pathSpot, spriteUrl, s
 import { personNode, placePerson, type Person } from "./sprites.js";
 import { updateTiles as drawTiles } from "./tiles.js";
 import { inBox, screenBox } from "./cull.js";
+import { createScene } from "./scene.js";
 import { darkBands, litPixels, seenInDark, type Darkness } from "./dark.js";
 import { mapChange } from "./follow.js";
 import { pinCanvas } from "./eventpin.js";
@@ -153,10 +154,26 @@ export function startMap(data: any): () => void {
     scheduleTiles();
   }
 
+  // a camada do que se mexe: blocos animados e as pessoas do jogo (entre o mapa e os marcadores)
+  const scene = createScene(() => ({ tx: devicePx(tx), ty: devicePx(ty), zoom, vw: viewport.clientWidth, vh: viewport.clientHeight }), data.animacao);
+  offs.push(() => scene.destroy());
+  // o marcador de quem anda (na área dele ou indo para o lugar novo) vai junto com o boneco
+  scene.onFrame((now) => {
+    for (const entry of markerNodes) {
+      if (!entry.oid || !entry.node.isConnected) continue;
+      const spot = scene.spotOf(entry.oid, now);
+      const value = spot && (spot.x !== entry.x || spot.y !== entry.y) ? (spot.x - entry.x).toFixed(2) + "px " + (spot.y - entry.y).toFixed(2) + "px" : "";
+      if (entry.shift !== value) {
+        entry.shift = value;
+        entry.node.style.translate = value;
+      }
+    }
+  });
+
   // Na página só ficam os marcadores perto da tela: Kanto tem mais de 500, e cada um a mais deixa o arrastar e o zoom
   // mais pesados (o navegador recalcula todos a cada passo do zoom). Os de fora esperam aqui, prontos para voltar.
   let markerLayer: HTMLElement = el("div", { class: "mk-layer" });
-  let markerNodes: { node: HTMLElement; x: number; y: number; w: number; h: number }[] = [];
+  let markerNodes: { node: HTMLElement; x: number; y: number; w: number; h: number; oid?: string; shift?: string }[] = [];
   let shownMarkers = "";
   let culledAt = { tx: NaN, ty: NaN, zoom: NaN, size: "" };
   function cullMarkers() {
@@ -391,6 +408,10 @@ export function startMap(data: any): () => void {
 
   function renderStage() {
     for (const node of [...stage.children]) if (node !== img && node !== tileLayer) node.remove();
+    stage.append(scene.canvas);
+    scene.invalidate();
+    scene.setView(view.id, view.anim || 0, view.v || "");
+    scene.loadActors(mapVersion());
     markerLayer = el("div", { class: "mk-layer" });
     markerNodes = [];
     shownMarkers = "";
@@ -416,7 +437,7 @@ export function startMap(data: any): () => void {
         event.stopPropagation();
         selectMarker(marker);
       });
-      markerNodes.push({ node: button, x: marker.x, y: marker.y, w: marker.w, h: marker.h });
+      markerNodes.push({ node: button, x: marker.x, y: marker.y, w: marker.w, h: marker.h, ...(marker.oid ? { oid: marker.oid } : {}) });
     };
     stage.append(markerLayer);
     view.markers.forEach((marker, index) => {

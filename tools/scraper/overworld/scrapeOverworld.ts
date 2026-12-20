@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { paths } from "../../../src/shared/paths.js";
 import { writeFileAtomic } from "../lib/fs.js";
@@ -77,6 +78,9 @@ export interface OverworldObject {
   flag: string | null;
   trainerType: string;
   sight: string;
+  /** movement_range_x/y: até quantos blocos do lugar de origem quem anda sozinho pode ir. */
+  rangeX?: number;
+  rangeY?: number;
 }
 
 export interface OverworldMap {
@@ -91,7 +95,9 @@ export interface OverworldMap {
   /** BG1: a parte de cima das camadas NORMAL/SPLIT, por cima dos personagens */
   above: string;
   /** Bloco de borda repetido fora do mapa (em metatiles). */
-  border: { width: number; height: number; below: string; above: string };
+  border: { width: number; height: number; below: string; above: string; anim?: number[] };
+  /** Os blocos animados (água, flores, areia na beira, fontes): x, y, variante e camada (0 de baixo, 1 de cima). */
+  anim?: number[];
   connections: { map: string; offset: number; direction: "up" | "down" | "left" | "right" }[];
   warps: { x: number; y: number; elevation: number; dest: string; destWarp: number; landing?: true }[];
   objects: OverworldObject[];
@@ -146,7 +152,35 @@ export interface OverworldScenery {
   height: number;
   below: string;
   above: string;
+  anim?: number[];
 }
+
+/**
+ * src/tileset_anims.c: os blocos animados de cada tileset. A cada `period` quadros do GBA (com o contador em `phase`) o
+ * jogo copia o próximo desenho da sequência por cima dos `count` tiles a partir de `start` na VRAM.
+ */
+export interface OverworldTileAnims {
+  /** A imagem com cada quadro de cada variante (16x16), `columns` por linha. */
+  atlas: string;
+  columns: number;
+  anims: { period: number; phase: number; length: number }[];
+  /** Um bloco (metatile numa camada) com os quadros de todas as combinações das animações que ele usa. */
+  variants: { anims: number[]; start: number }[];
+}
+
+const TILESET_ANIMS: Record<string, { dir: string; start: number; count: number; period: number; phase: number; sequence: number[] }[]> = {
+  InitTilesetAnim_General: [
+    { dir: "data/tilesets/primary/general/anim/sandwatersedge", start: 464, count: 18, period: 8, phase: 0, sequence: [0, 1, 2, 3, 4, 5, 6, 7] },
+    { dir: "data/tilesets/primary/general/anim/water_current_landwatersedge", start: 416, count: 48, period: 16, phase: 1, sequence: [0, 1, 2, 3, 4, 5, 6, 7] },
+    { dir: "data/tilesets/primary/general/anim/flower", start: 508, count: 4, period: 16, phase: 2, sequence: [0, 1, 2, 3, 4] },
+  ],
+  InitTilesetAnim_CeladonCity: [{ dir: "data/tilesets/secondary/celadon_city/anim/fountain", start: 744, count: 8, period: 12, phase: 0, sequence: [0, 1, 2, 3, 4] }],
+  InitTilesetAnim_SilphCo: [{ dir: "data/tilesets/secondary/silph_co/anim/fountain", start: 976, count: 8, period: 10, phase: 0, sequence: [0, 1, 2, 3] }],
+  InitTilesetAnim_MtEmber: [{ dir: "data/tilesets/secondary/mt_ember/anim/steam", start: 896, count: 8, period: 16, phase: 0, sequence: [0, 1, 2, 3] }],
+  InitTilesetAnim_VermilionGym: [{ dir: "data/tilesets/secondary/vermilion_gym/anim/motorizeddoor", start: 880, count: 7, period: 2, phase: 0, sequence: [0, 1] }],
+  InitTilesetAnim_CeladonGym: [{ dir: "data/tilesets/secondary/celadon_gym/anim/flowers", start: 739, count: 4, period: 16, phase: 0, sequence: [0, 1, 2, 1] }],
+};
+const ANIM_COLUMNS = 64;
 
 export interface OverworldManifest {
   generatedAt: string;
@@ -155,6 +189,7 @@ export interface OverworldManifest {
   graphics: Record<string, OverworldGraphics>;
   behaviors: Record<string, number>;
   healLocations: OverworldHealLocation[];
+  tileAnims: OverworldTileAnims;
 }
 
 
@@ -206,6 +241,33 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
     return cached;
   };
 
+  // as animações de cada tileset (o .callback do header) com os desenhos de cada quadro, e as variantes já desenhadas
+  const animDefs: { period: number; phase: number; length: number; start: number; count: number; frames: Uint8Array[][]; sequence: number[] }[] = [];
+  const animsByTileset = new Map<string, Promise<number[]>>();
+  const animsOf = (name: string) => {
+    let cached = animsByTileset.get(name);
+    if (!cached) {
+      cached = (async () => {
+        const body = new RegExp("const struct Tileset " + name + " =\\s*\\{([\\s\\S]*?)\\};").exec(headers)?.[1] ?? "";
+        const callback = /\.callback = (\w+)/.exec(body)?.[1] ?? "NULL";
+        const ids: number[] = [];
+        for (const def of TILESET_ANIMS[callback] ?? []) {
+          const files = [...new Set(def.sequence)].sort((a, b) => a - b);
+          const tiles = new Map<number, Uint8Array[]>();
+          for (const file of files) tiles.set(file, sliceTiles(decodeIndexedPng(await source.readBinary(def.dir + "/" + file + ".png"))));
+          ids.push(animDefs.push({ period: def.period, phase: def.phase, length: def.sequence.length, start: def.start, count: def.count, sequence: def.sequence, frames: def.sequence.map((file) => tiles.get(file)!) }) - 1);
+        }
+        return ids;
+      })();
+      animsByTileset.set(name, cached);
+    }
+    return cached;
+  };
+  const variants: { anims: number[]; start: number }[] = [];
+  const variantIds = new Map<string, number>();
+  const variantByPixels = new Map<string, number>();
+  const atlasFrames: RgbaImage[] = [];
+
   const wild = JSON.parse(await source.read("src/data/wild_encounters.json"));
   const encounterGroup = wild.wild_encounter_groups.find((group: { label: string }) => group.label === "gWildMonHeaders");
   const encountersOf = (mapId: string): OverworldEncounters | null => {
@@ -240,8 +302,9 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
     const palette = (n: number) => (n < NUM_PALS_IN_PRIMARY ? primary.palettes[n] : secondary.palettes[n]);
     const tile = (n: number) => (n < NUM_TILES_IN_PRIMARY ? primary.tiles[n] : secondary.tiles[n - NUM_TILES_IN_PRIMARY]);
     const cells: number[] = [];
-    const drawTile = (target: RgbaImage, entry: number, ox: number, oy: number) => {
-      const pixels = tile(entry & 0x3ff);
+    const anim: number[] = [];
+    const animIds = [...(await animsOf(layout.primary_tileset)), ...(await animsOf(layout.secondary_tileset))];
+    const drawTile = (target: RgbaImage, entry: number, ox: number, oy: number, pixels = tile(entry & 0x3ff)) => {
       const colors = palette(entry >> 12);
       if (!pixels || !colors) return;
       const hflip = (entry & 0x400) !== 0;
@@ -251,9 +314,56 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
           const index = pixels[(vflip ? 7 - y : y) * 8 + (hflip ? 7 - x : x)]!;
           if (index === 0) continue;
           const color = colors[index]!;
-          target.data.set([color[0], color[1], color[2], 255], ((oy + y) * width + ox + x) * 4);
+          target.data.set([color[0], color[1], color[2], 255], ((oy + y) * target.width + ox + x) * 4);
         }
       }
+    };
+    const animOfTile = (n: number) => animIds.find((id) => n >= animDefs[id]!.start && n < animDefs[id]!.start + animDefs[id]!.count);
+    /** O bloco numa camada em cada combinação dos quadros das animações que ele usa (entries: tile | posição << 16). */
+    const variantFor = (metatile: number, into: number, entries: number[], used: number[]) => {
+      const key = layout.primary_tileset + "|" + layout.secondary_tileset + "|" + metatile + "|" + into;
+      const known = variantIds.get(key);
+      if (known !== undefined) return known;
+      const start = atlasFrames.length;
+      const total = used.reduce((product, id) => product * animDefs[id]!.length, 1);
+      const hash = createHash("sha1").update(used.join(","));
+      for (let combo = 0; combo < total; combo++) {
+        const picture: RgbaImage = { width: 16, height: 16, data: new Uint8Array(16 * 16 * 4) };
+        if (into === 0) for (let i = 0; i < 256; i++) picture.data.set([backdrop[0], backdrop[1], backdrop[2], 255], i * 4);
+        let rest = combo;
+        const frame = new Map<number, number>();
+        for (const id of used) {
+          frame.set(id, rest % animDefs[id]!.length);
+          rest = Math.floor(rest / animDefs[id]!.length);
+        }
+        for (const packed of entries) {
+          const entry = packed & 0xffff;
+          const t = packed >> 16;
+          const n = entry & 0x3ff;
+          const id = animOfTile(n);
+          const pixels = id === undefined ? tile(n) : animDefs[id]!.frames[frame.get(id)!]![n - animDefs[id]!.start];
+          drawTile(picture, entry, (t & 1) * 8, (t >> 1) * 8, pixels);
+        }
+        atlasFrames.push(picture);
+        hash.update(picture.data);
+      }
+      // a parte de cima parada e vazia não precisa ser desenhada
+      if (into === 1 && !used.length && !atlasFrames[start]!.data.some((value, index) => index % 4 === 3 && value > 0)) {
+        atlasFrames.length = start;
+        variantIds.set(key, -1);
+        return -1;
+      }
+      // o mesmo desenho em outro par de tilesets (a água do General em cada cidade) usa a mesma variante
+      const digest = hash.digest("hex");
+      const same = variantByPixels.get(digest);
+      if (same !== undefined) {
+        atlasFrames.length = start;
+        variantIds.set(key, same);
+        return same;
+      }
+      variantIds.set(key, variants.push({ anims: used, start }) - 1);
+      variantByPixels.set(digest, variants.length - 1);
+      return variants.length - 1;
     };
     for (let by = 0; by < blocksHigh; by++) {
       for (let bx = 0; bx < blocksWide; bx++) {
@@ -268,16 +378,26 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
         const layer = (attributes >> 29) & 0x3;
         cells.push(behavior | (encounter << 9) | (((raw >> 10) & 0x3) << 12) | (((raw >> 12) & 0xf) << 14));
         // METATILE_LAYER_TYPE_NORMAL: de baixo no BG2, de cima no BG1; COVERED: BG3 e BG2; SPLIT: BG3 e BG1
+        const entries: number[][] = [[], []];
         for (let layerIndex = 0; layerIndex < 2; layerIndex++) {
-          const target = layerIndex === 1 && layer !== 1 ? above : below;
+          const into = layerIndex === 1 && layer !== 1 ? 1 : 0;
           for (let t = 0; t < 4; t++) {
             const entry = view.getUint16(local * 16 + (layerIndex * 4 + t) * 2, true);
-            drawTile(target, entry, bx * 16 + (t & 1) * 8, by * 16 + (t >> 1) * 8);
+            drawTile(into ? above : below, entry, bx * 16 + (t & 1) * 8, by * 16 + (t >> 1) * 8);
+            entries[into]!.push(entry | (t << 16));
+          }
+        }
+        // um bloco animado vai inteiro (as duas camadas): o site desenha ele por cima do mapa parado, com as pessoas no meio
+        const used = [0, 1].map((into) => animIds.filter((id) => entries[into]!.some((packed) => animOfTile(packed & 0x3ff) === id)));
+        if (used[0]!.length || used[1]!.length) {
+          for (const into of [0, 1]) {
+            const variant = variantFor(metatile, into, entries[into]!, used[into]!);
+            if (variant >= 0) anim.push(bx, by, variant, into);
           }
         }
       }
     }
-    return { below, above, cells };
+    return { below, above, cells, anim };
   };
   const layoutOf = (json: { layout: string }) => {
     const layout = layouts.find((entry) => entry.id === json.layout);
@@ -289,7 +409,7 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
     const width = layout.border_width ?? 2;
     const height = layout.border_height ?? 2;
     const border = await drawLayout(layout, layout.border_filepath, width, height);
-    return { width, height, below: await writer.write("maps/" + name + "-border-below.png", border.below), above: await writer.write("maps/" + name + "-border-above.png", border.above) };
+    return { width, height, below: await writer.write("maps/" + name + "-border-below.png", border.below), above: await writer.write("maps/" + name + "-border-above.png", border.above), ...(border.anim.length ? { anim: border.anim } : {}) };
   };
 
   const maps: Record<string, OverworldMap> = {};
@@ -298,7 +418,7 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
   for (const name of CAMPAIGN_MAPS) {
     const json = JSON.parse(await source.read("data/maps/" + name + "/map.json"));
     const layout = layoutOf(json);
-    const { below, above, cells } = await drawLayout(layout, layout.blockdata_filepath, layout.width, layout.height);
+    const { below, above, cells, anim } = await drawLayout(layout, layout.blockdata_filepath, layout.width, layout.height);
     const objects: OverworldObject[] = (json.object_events ?? []).map((o: Record<string, string | number>) => ({
       localId: (o.local_id as string) ?? null,
       gfx: String(o.graphics_id),
@@ -310,6 +430,8 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
       flag: o.flag && o.flag !== "0" ? String(o.flag) : null,
       trainerType: String(o.trainer_type),
       sight: String(o.trainer_sight_or_berry_tree_id),
+      ...(Number(o.movement_range_x) ? { rangeX: Number(o.movement_range_x) } : {}),
+      ...(Number(o.movement_range_y) ? { rangeY: Number(o.movement_range_y) } : {}),
     }));
     for (const object of objects) usedGraphics.add(object.gfx);
     maps[json.id] = {
@@ -322,6 +444,7 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
       below: await writer.write("maps/" + name + "-below.png", below),
       above: await writer.write("maps/" + name + "-above.png", above),
       border: await drawBorder(name, layout),
+      ...(anim.length ? { anim } : {}),
       connections: (json.connections ?? []).map((c: { map: string; offset: number; direction: string }) => ({ map: c.map, offset: c.offset, direction: c.direction })),
       warps: (json.warp_events ?? []).map((w: { x: number; y: number; elevation: number; dest_map: string; dest_warp_id: string | number }) => ({ x: w.x, y: w.y, elevation: w.elevation, dest: w.dest_map, destWarp: Number(w.dest_warp_id) })),
       objects,
@@ -548,6 +671,7 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
         height: layout.height,
         below: await writer.write("maps/scenery-" + file + "-below.png", drawn.below),
         above: await writer.write("maps/scenery-" + file + "-above.png", drawn.above),
+        ...(drawn.anim.length ? { anim: drawn.anim } : {}),
       };
     }
   }
@@ -599,7 +723,20 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
     await writer.write("fossils/" + fossil + ".png", rgba);
   }
 
-  const manifest: OverworldManifest = { generatedAt: new Date().toISOString(), maps, scenery, graphics: graphicsManifest, behaviors, healLocations };
+  const atlas: RgbaImage = { width: ANIM_COLUMNS * 16, height: Math.max(1, Math.ceil(atlasFrames.length / ANIM_COLUMNS)) * 16, data: new Uint8Array(0) };
+  atlas.data = new Uint8Array(atlas.width * atlas.height * 4);
+  atlasFrames.forEach((frame, index) => {
+    const ox = (index % ANIM_COLUMNS) * 16;
+    const oy = Math.floor(index / ANIM_COLUMNS) * 16;
+    for (let y = 0; y < 16; y++) atlas.data.set(frame.data.subarray(y * 64, y * 64 + 64), ((oy + y) * atlas.width + ox) * 4);
+  });
+  const tileAnims: OverworldTileAnims = {
+    atlas: await writer.write("maps/anim-atlas.png", atlas),
+    columns: ANIM_COLUMNS,
+    anims: animDefs.map((def) => ({ period: def.period, phase: def.phase, length: def.length })),
+    variants,
+  };
+  const manifest: OverworldManifest = { generatedAt: new Date().toISOString(), maps, scenery, graphics: graphicsManifest, behaviors, healLocations, tileAnims };
   await writeFileAtomic(path.join(paths.generatedData, "overworld.json"), JSON.stringify(manifest));
   console.log("Overworld: " + Object.keys(maps).length + " mapas, " + Object.keys(graphicsManifest).length + " gráficos -> data/generated/overworld.json");
   return manifest;

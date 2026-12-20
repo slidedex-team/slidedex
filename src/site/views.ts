@@ -1,5 +1,9 @@
-import { mapLabel } from "../modules/campaign/world.js";
-import { DARK_SIGHT, isDark, objectPosition, objectVisible } from "../modules/campaign/script.js";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { cellCollision, cellElevation, liveCell, mapLabel, type WorldMap, type WorldObject } from "../modules/campaign/world.js";
+import { maskSpan, walks } from "./client/map/actors.js";
+import { paths } from "../shared/paths.js";
+import { DARK_SIGHT, isDark, objectGfx, objectPosition, objectVisible } from "../modules/campaign/script.js";
 import { DARK_RADIUS } from "../modules/campaign/render.js";
 import { planJourney } from "../modules/campaign/journey.js";
 import type { CampaignState, Facing } from "../modules/campaign/state.js";
@@ -9,10 +13,13 @@ import type { SiteContext } from "./context.js";
 import { interaction } from "./interact.js";
 import { photoOf, visualOf, type PlayerRecord } from "./players.js";
 import { seenInDark } from "./client/map/dark.js";
-import { darkMap, litFor, type Marker, type MapView } from "./map.js";
-import { darknessOf, isOnline, playerStatus, stateVersion } from "./status.js";
+import { darkMap, litFor, startState, type Marker, type MapView } from "./map.js";
+import { darknessOf, isOnline, playerStatus, START_VERSION, stateVersion } from "./status.js";
 import { storyStates } from "./story.js";
 import { hideTrail, hostOf, trail, type TrailPoint } from "./travel.js";
+
+/** A Arvorezinha e a pedra rachada não viram nem andam (os outros quadros são a animação do Cut e do Rock Smash). */
+const STILL_GFX = new Set(["OBJ_EVENT_GFX_CUT_TREE", "OBJ_EVENT_GFX_ROCK_SMASH_ROCK"]);
 
 /** Até quantos passos o boneco anda pelo caminho de verdade (mais que isso, entrou numa porta ou viajou: pula). */
 const WALK_STEPS = 30;
@@ -68,6 +75,100 @@ export function createViews(ctx: SiteContext) {
     const place = maps.place(map.id)!;
     const me = { x: place.ox + state.player.x * 16, y: place.oy + state.player.y * 16 };
     return view.markers.filter((marker) => seenInDark(marker, me, DARK_SIGHT));
+  };
+
+  /** Os mapas de cada vista (a região tem vários; cada cômodo, o seu). */
+  const mapsOfView = new Map<string, string[]>();
+  for (const id of Object.keys(catalog.world.maps)) {
+    const place = maps.place(id);
+    if (place) mapsOfView.set(place.view, [...(mapsOfView.get(place.view) ?? []), id]);
+  }
+  const actorCache = new Map<string, Promise<unknown>>();
+  /**
+   * Quem aparece numa vista no momento da história de quem pede (sem jogo: o começo do jogo), para o site desenhar por
+   * cima do mapa: o desenho, o bloco, o lado, como anda sozinho no jogo (movement_type e a área) e o pedaço de cima de
+   * cada mapa (o que cobre as pessoas, como telhados e copas). Numa caverna escura sem luz, ninguém.
+   */
+  async function viewActors(record: PlayerRecord | undefined, viewId: string) {
+    const ids = mapsOfView.get(viewId);
+    if (!ids) return undefined;
+    const version = record ? stateVersion(record) : START_VERSION;
+    const key = (record?.userId ?? "") + "/" + version + "/" + viewId;
+    let hit = actorCache.get(key);
+    if (!hit) {
+      hit = (async () => {
+        const state = record ? players.stateOf(record) : undefined;
+        const story = record && state ? await storiesOf(record, state) : undefined;
+        const atores: unknown[] = [];
+        const mapas: Record<string, { x: number; y: number; acima: string }> = {};
+        for (const mapId of ids) {
+          const map = catalog.world.maps[mapId]!;
+          const place = maps.place(mapId)!;
+          if (darkMap(map) && !(state && litFor(map, state))) continue;
+          const there = story?.get(mapId) ?? startState(mapId);
+          for (const object of map.objects) {
+            if (object.movement === "MOVEMENT_TYPE_INVISIBLE" || !objectVisible(there, object)) continue;
+            const gfx = objectGfx(there, object);
+            const info = catalog.world.graphics[gfx];
+            if (!info) continue;
+            const spot = objectPosition(there, object);
+            atores.push({
+              id: mapId + ":" + object.id,
+              g: gfx.replace(/^OBJ_EVENT_GFX_/, "").toLowerCase().replace(/_/g, "-"),
+              x: place.ox + spot.x * 16,
+              y: place.oy + spot.y * 16,
+              l: spot.facing,
+              w: info.width,
+              h: info.height,
+              n: info.frames,
+              m: object.movement.replace(/^MOVEMENT_TYPE_/, ""),
+              ...(object.rangeX ? { rx: object.rangeX } : {}),
+              ...(object.rangeY ? { ry: object.rangeY } : {}),
+              ...(STILL_GFX.has(gfx) ? { parado: true } : {}),
+              ...(walks(object.movement.replace(/^MOVEMENT_TYPE_/, "")) ? { a: walkMask(map, object, spot, there, state && state.map === mapId ? state.player : undefined) } : {}),
+            });
+            mapas[mapId] ??= { x: place.ox, y: place.oy, acima: "/img/mapa/acima/" + mapId.toLowerCase() + ".png?v=" + aboveVersion(map) };
+          }
+        }
+        return { vista: viewId, versao: version, atores, mapas };
+      })();
+      actorCache.set(key, hit);
+      hit.catch(() => actorCache.delete(key));
+      if (actorCache.size > 200) actorCache.delete(actorCache.keys().next().value!);
+    }
+    return hit;
+  }
+  /**
+   * Onde quem anda sozinho pode pisar (GetCollisionAtCoords): dentro do mapa, sem colisão, na mesma altura e fora do
+   * bloco do jogador. As outras pessoas o site confere na hora (elas também andam).
+   */
+  const walkMask = (map: WorldMap, object: WorldObject, spot: { x: number; y: number }, there: CampaignState, player?: { x: number; y: number }) => {
+    const span = maskSpan({ ...(object.rangeX ? { rx: object.rangeX } : {}), ...(object.rangeY ? { ry: object.rangeY } : {}) });
+    let mask = "";
+    for (let dy = -span.y; dy <= span.y; dy++) {
+      for (let dx = -span.x; dx <= span.x; dx++) {
+        const x = spot.x + dx;
+        const y = spot.y + dy;
+        const cell = liveCell(map, there.session.tiles, x, y);
+        const elevation = cell === undefined ? 0 : cellElevation(cell);
+        const mismatch = object.elevation !== 0 && elevation !== 0 && elevation !== 15 && elevation !== object.elevation;
+        mask += cell !== undefined && !cellCollision(cell) && !mismatch && !(player && player.x === x && player.y === y) ? "1" : "0";
+      }
+    }
+    return mask;
+  };
+  const aboveVersions = new Map<string, string>();
+  const aboveVersion = (map: { id: string; above: string }) => {
+    let version = aboveVersions.get(map.id);
+    if (!version) {
+      try {
+        version = createHash("sha1").update(readFileSync(paths.resolve(map.above))).digest("hex").slice(0, 8);
+      } catch {
+        version = "0";
+      }
+      aboveVersions.set(map.id, version);
+    }
+    return version;
   };
 
   /** O que muda no mapa para quem entrou: onde ele está, quem aparece e o que vale agora em cada personagem. */
@@ -240,7 +341,7 @@ export function createViews(ctx: SiteContext) {
     return "erro" in added ? { status: 400, body: added } : { status: 200, body: { ok: true, pedido: added.pedido } };
   };
 
-  return { personalMap, playerEntry, playersFor, selfUpdate, travelRequest };
+  return { personalMap, viewActors, playerEntry, playersFor, selfUpdate, travelRequest };
 }
 
 export type SiteViews = ReturnType<typeof createViews>;

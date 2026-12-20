@@ -1,3 +1,4 @@
+import type { AnimMeta } from "./map/actors.js";
 /** O que o servidor manda para o navegador (src/site/views.ts, community.ts e feed.ts). */
 
 export type Facing = "down" | "up" | "left" | "right";
@@ -91,9 +92,11 @@ export interface MapMeta {
   region: string;
   /** o meio de Pallet Town (quando não há ninguém para mostrar) */
   inicio: { x: number; y: number };
-  views: Record<string, { w: number; h: number; v: string; tiles?: { size: number; levels: { w: number; h: number }[] }; escura?: true }>;
+  views: Record<string, { w: number; h: number; v: string; tiles?: { size: number; levels: { w: number; h: number }[] }; escura?: true; anim?: number }>;
   /** A versão do mapa de quem ainda não tem jogo (o começo do jogo). */
   versao: string;
+  /** Os blocos animados do jogo (a imagem com os quadros e o tempo de cada animação). */
+  animacao?: AnimMeta | null;
 }
 
 /** O id do tipo ("fire", "water"…); o nome e a cor vêm na casca (boot.config.tipos). */

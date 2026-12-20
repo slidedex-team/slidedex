@@ -16,6 +16,9 @@ export interface WorldObject {
   /** TRAINER_TYPE_NORMAL: vê o jogador a até `sight` blocos na direção em que olha. */
   trainerType?: string;
   sight?: string;
+  /** movement_range_x/y: até quantos blocos do lugar de origem quem anda sozinho pode ir. */
+  rangeX?: number;
+  rangeY?: number;
 }
 
 export interface WorldMap {
@@ -27,7 +30,9 @@ export interface WorldMap {
   below: string;
   above: string;
   /** Bloco repetido fora do mapa (border.bin), como o GBA desenha além da borda. */
-  border: { width: number; height: number; below: string; above: string };
+  border: { width: number; height: number; below: string; above: string; anim?: number[] };
+  /** Os blocos animados (água, flores, areia, fontes): x, y, variante de TileAnims e camada (0 de baixo, 1 de cima). */
+  anim?: number[];
   connections: { map: string; offset: number; direction: "up" | "down" | "left" | "right" }[];
   /** landing: onde se cai de um buraco; o bloco não leva a lugar nenhum. */
   warps: { x: number; y: number; elevation: number; dest: string; destWarp: number; landing?: true }[];
@@ -66,6 +71,15 @@ export interface WorldScenery {
   height: number;
   below: string;
   above: string;
+  anim?: number[];
+}
+
+/** src/tileset_anims.c: as animações dos tilesets (quadros do GBA por passo) e cada bloco animado já desenhado. */
+export interface TileAnims {
+  atlas: string;
+  columns: number;
+  anims: { period: number; phase: number; length: number }[];
+  variants: { anims: number[]; start: number }[];
 }
 
 /** src/data/heal_locations.json: onde o Fly e o Teleport deixam o jogador e o Centro (ou a casa) onde ele acorda. */
@@ -84,6 +98,7 @@ interface Manifest {
   maps: Record<string, Omit<WorldMap, "objects"> & { objects: (Omit<WorldObject, "id"> & { localId: string | null })[] }>;
   graphics: Record<string, WorldGraphics>;
   behaviors: Record<string, number>;
+  tileAnims?: TileAnims;
 }
 
 export interface ScriptBundle {
@@ -100,6 +115,7 @@ export interface World {
   graphics: Record<string, WorldGraphics>;
   behaviors: Record<string, number>;
   healLocations: HealLocation[];
+  tileAnims: TileAnims;
   scripts: ScriptBundle;
   /** rótulo do texto -> texto em português */
   texts: Record<string, string>;
@@ -163,7 +179,7 @@ export function loadWorld(): World {
   for (const [label, en] of Object.entries(scripts.texts)) texts[label] = translated[label]?.pt ?? en;
   Object.assign(scripts.scripts, OAKS_PC_SCRIPTS);
   Object.assign(texts, OAKS_PC_TEXTS, RATING_TEXTS);
-  cached = { maps, scenery: manifest.scenery ?? {}, graphics: manifest.graphics, behaviors: manifest.behaviors, healLocations: manifest.healLocations ?? [], scripts, texts };
+  cached = { maps, scenery: manifest.scenery ?? {}, graphics: manifest.graphics, behaviors: manifest.behaviors, healLocations: manifest.healLocations ?? [], tileAnims: manifest.tileAnims ?? { atlas: "", columns: 1, anims: [], variants: [] }, scripts, texts };
   return cached;
 }
 

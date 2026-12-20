@@ -67,6 +67,8 @@ export interface MapView {
   areas: Area[];
   /** Caverna escura (darkMap): os marcadores não vão para todo mundo e a imagem sai preta para quem o jogo não mostraria. */
   dark?: boolean;
+  /** Os blocos animados da vista (Int32: x e y em pixels, variante * 2 + camada), na ordem em que o jogo desenha. */
+  anim?: Buffer;
 }
 
 /** Onde cada mapa jogável fica: em qual imagem (a região ou o cômodo) e com qual deslocamento em pixels. */
@@ -493,10 +495,11 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
   }
 
   /**
-   * Pinta só a janela pedida da região (em pixels), com quem está nela: a imagem inteira tem mais de 170 MB crua.
+   * Pinta só a janela pedida da região (em pixels): a imagem inteira tem mais de 170 MB crua. As pessoas não entram: o
+   * site desenha cada uma por cima (paradas, andando, sumindo), entre as duas camadas do mapa.
    * patched: os mapas com blocos trocados por setmetatile no momento da história de quem entrou.
    */
-  const paintWindow = async (actors: Actor[], patched: Map<string, { below: RgbaImage; above: RgbaImage }>, dark: Set<string>, left: number, top: number, w: number, h: number): Promise<RgbaImage> => {
+  const paintWindow = async (patched: Map<string, { below: RgbaImage; above: RgbaImage }>, dark: Set<string>, left: number, top: number, w: number, h: number): Promise<RgbaImage> => {
     const canvas = createImage(w, h);
     for (let i = 3; i < canvas.data.length; i += 4) canvas.data[i] = 255;
     const c0 = Math.floor(left / 16), c1 = Math.min(cols, Math.ceil((left + w) / 16));
@@ -522,8 +525,6 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
       blit(canvas, patched.get(layer.id)?.[which] ?? (await image(layer.map[which])), (layer.dx + layer.clip.x - minX) * 16 - left, (layer.dy + layer.clip.y - minY) * 16 - top, { sx: layer.clip.x * 16, sy: layer.clip.y * 16, width: layer.clip.w * 16, height: layer.clip.h * 16 });
     await borders("below");
     for (const layer of visible) await drawLayer(layer, "below");
-    const near = actors.filter((actor) => actor.x * 16 + 32 > left && actor.x * 16 - 16 < left + w && actor.y * 16 + 16 > top && actor.y * 16 - 32 < top + h);
-    await drawActors(world, canvas, near, -left, -top);
     for (const layer of visible) await drawLayer(layer, "above");
     await borders("above");
     // caverna escura da região (se um dia houver): preta, como a tela do bot sem Flash
@@ -540,11 +541,10 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
     return canvas;
   };
   /**
-   * O que a região mostra no estado dado (quem aparece onde, os blocos trocados e as cavernas pretas) e uma chave desse
-   * conteúdo: quem está no mesmo ponto da história divide os mesmos blocos (um jogo inteiro tem uns 25 MB deles).
+   * O que a região mostra no estado dado (os blocos trocados e as cavernas pretas) e uma chave desse conteúdo: quem
+   * está no mesmo ponto da história divide os mesmos blocos (um jogo inteiro tem uns 25 MB deles).
    */
   const regionScene = async (state: CampaignState | undefined) => {
-    const actors: Actor[] = [];
     const patched = new Map<string, { below: RgbaImage; above: RgbaImage }>();
     const tiles: Record<string, unknown> = {};
     const dark = new Set<string>();
@@ -554,21 +554,23 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
         continue;
       }
       const there = await mapState(world, layer.id, state);
-      actors.push(...actorsOf(world, there).map((actor) => ({ ...actor, x: actor.x + layer.dx - minX, y: actor.y + layer.dy - minY })));
       if (there.session.tiles && Object.keys(there.session.tiles).length) {
         patched.set(layer.id, await layersOf(layer.playable!, there));
         tiles[layer.id] = there.session.tiles;
       }
     }
-    return { actors, patched, dark, key: keyOf([actors, tiles, [...dark]]) };
+    return { patched, dark, key: keyOf([tiles, [...dark]]) };
   };
   const regionCache = lru<TileSet>(12);
   const regionTilesFor = async (state: CampaignState | undefined, keep = 300): Promise<TileSet> => {
     const scene = await regionScene(state);
-    return regionCache(scene.key, async () => lazyTiles(width, height, (left, top, w, h) => paintWindow(scene.actors, scene.patched, scene.dark, left, top, w, h), keep));
+    return regionCache(scene.key, async () => lazyTiles(width, height, (left, top, w, h) => paintWindow(scene.patched, scene.dark, left, top, w, h), keep));
   };
 
-  /** Um cômodo no estado dado; a caverna escura sai preta (lit: clara, para o recorte do círculo de quem está nela). */
+  /**
+   * Um cômodo no estado dado, sem as pessoas (o site desenha por cima); a caverna escura sai preta. lit: clara e com as
+   * pessoas, para o recorte do círculo de quem está nela (lá o site não desenha ninguém).
+   */
   const paintRoom = async (mapId: string, state: CampaignState | undefined, lit = false): Promise<{ room: RgbaImage; box: { x: number; y: number } } | undefined> => {
     const interior = interiors.get(mapId);
     if (!interior) return undefined;
@@ -579,7 +581,7 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
     const there = await mapState(world, map.id, state);
     const { below, above } = await layersOf(map, there);
     blit(room, below, 0, 0, { sx: box.x, sy: box.y, width: box.width, height: box.height });
-    await drawActors(world, room, actorsOf(world, there), -box.x, -box.y);
+    if (lit) await drawActors(world, room, actorsOf(world, there), -box.x, -box.y);
     blit(room, above, 0, 0, { sx: box.x, sy: box.y, width: box.width, height: box.height });
     return { room, box };
   };
@@ -588,7 +590,7 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
     const interior = interiors.get(mapId);
     if (!interior) return undefined;
     const there = litFor(interior.map, state) ? await mapState(world, mapId, state) : undefined;
-    const key = mapId + ":" + keyOf(there ? [actorsOf(world, there), there.session.tiles ?? null] : "escuro");
+    const key = mapId + ":" + keyOf(there ? [there.session.tiles ?? null] : "escuro");
     return roomCache(key, async () => {
       const painted = await paintRoom(mapId, state);
       return painted && encodePng(painted.room);
@@ -610,6 +612,54 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
     return { png: await encodePng(patch), view: where.view, x: where.ox + state.player.x * 16 + 8 - DARK_RADIUS, y: where.oy + state.player.y * 16 + 8 - DARK_RADIUS, raio: DARK_RADIUS };
   };
 
+  // os blocos animados da região: de cada mapa, só onde ele é o desenhado por cima (como em paintWindow), e a borda
+  const regionAnim: number[] = [];
+  {
+    const owner = new Int16Array(cols * rows).fill(-1);
+    layers.forEach((layer, index) => {
+      for (let y = layer.clip.y; y < layer.clip.y + layer.clip.h; y++) for (let x = layer.clip.x; x < layer.clip.x + layer.clip.w; x++) owner[(layer.dy + y - minY) * cols + layer.dx + x - minX] = index;
+    });
+    layers.forEach((layer, index) => {
+      const list = (layer.map as { anim?: number[] }).anim ?? [];
+      for (let i = 0; i < list.length; i += 4) {
+        const gx = layer.dx + list[i]! - minX;
+        const gy = layer.dy + list[i + 1]! - minY;
+        if (owner[gy * cols + gx] === index) regionAnim.push(gx * 16, gy * 16, list[i + 2]! * 2 + list[i + 3]!);
+      }
+    });
+    const borders = playable.map((layer) => {
+      const cells = new Map<number, number[]>();
+      const list = layer.playable!.border.anim ?? [];
+      for (let i = 0; i < list.length; i += 4) {
+        const key = list[i + 1]! * 256 + list[i]!;
+        cells.set(key, [...(cells.get(key) ?? []), list[i + 2]! * 2 + list[i + 3]!]);
+      }
+      return cells;
+    });
+    for (let cy = 0; cy < rows; cy++) {
+      for (let cx = 0; cx < cols; cx++) {
+        const index = nearGrid[cy * cols + cx]!;
+        if (index < 0 || !borders[index]!.size) continue;
+        const border = playable[index]!.playable!.border;
+        const tx = cx + minX, ty = cy + minY;
+        const key = (((ty % border.height) + border.height) % border.height) * 256 + (((tx % border.width) + border.width) % border.width);
+        for (const packed of borders[index]!.get(key) ?? []) regionAnim.push(cx * 16, cy * 16, packed);
+      }
+    }
+  }
+  const packAnim = (list: number[]) => (list.length ? Buffer.from(new Int32Array(list).buffer) : undefined);
+  const roomAnim = (map: WorldMap, box: { x: number; y: number; width: number; height: number }) => {
+    if (darkMap(map)) return undefined;
+    const list: number[] = [];
+    const anim = map.anim ?? [];
+    for (let i = 0; i < anim.length; i += 4) {
+      const x = anim[i]! * 16 - box.x;
+      const y = anim[i + 1]! * 16 - box.y;
+      if (x + 16 > 0 && y + 16 > 0 && x < box.width && y < box.height) list.push(x, y, anim[i + 2]! * 2 + anim[i + 3]!);
+    }
+    return packAnim(list);
+  };
+
   const regionMarkers = playable.flatMap((layer) => markersFor(catalog, placed.get(layer.id)!, locate));
   const regionAreas = layers.map((layer) => {
     const box = { x: (layer.dx + layer.clip.x - minX) * 16, y: (layer.dy + layer.clip.y - minY) * 16, w: layer.clip.w * 16, h: layer.clip.h * 16 };
@@ -624,7 +674,8 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
     const { w, h } = regionTiles.levels[level]!;
     for (let y = 0; y * regionTiles.size < h; y++) for (let x = 0; x * regionTiles.size < w; x++) hash.update((await regionTiles.tile(level, x, y)) ?? "");
   }
-  const views: MapView[] = [{ id: REGION, label: "Kanto", width, height, version: hash.digest("hex").slice(0, 10), tiles: regionTiles, markers: regionMarkers, areas: regionAreas }];
+  const regionAnimBuffer = packAnim(regionAnim);
+  const views: MapView[] = [{ id: REGION, label: "Kanto", width, height, version: hash.digest("hex").slice(0, 10), tiles: regionTiles, markers: regionMarkers, areas: regionAreas, ...(regionAnimBuffer ? { anim: regionAnimBuffer } : {}) }];
   for (const { map, box } of interiors.values()) {
     views.push({
       id: map.id,
@@ -636,6 +687,8 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
       areas: [areaFor(catalog, map, { x: 0, y: 0, w: box.width, h: box.height }, placed)],
       ...(darkMap(map) ? { dark: true } : {}),
     });
+    const anim = roomAnim(map, box);
+    if (anim) views[views.length - 1]!.anim = anim;
   }
   for (const view of views) for (const marker of view.markers) marker.tag = markerTag(marker);
   return {

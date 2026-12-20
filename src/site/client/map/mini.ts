@@ -4,6 +4,7 @@ import type { MapMeta, Player } from "../types.js";
 import { currentSpot, walkPath } from "./people.js";
 import { personNode, placePerson, type Person } from "./sprites.js";
 import { updateTiles, type TileView } from "./tiles.js";
+import { createScene } from "./scene.js";
 
 export interface MiniMap {
   /** Centraliza num ponto de uma vista (a região ou um prédio). */
@@ -31,6 +32,12 @@ export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: n
   stage.style.setProperty("--inv", String(1 / zoom));
   root.replaceChildren(stage);
   root.classList.add("mini-map");
+  // os blocos animados e as pessoas do jogo, como no mapa grande
+  const scene = createScene(() => {
+    const { tx, ty } = camera();
+    return { tx: Math.round(tx * dpr) / dpr, ty: Math.round(ty * dpr) / dpr, zoom, vw, vh };
+  }, meta.animacao);
+  stage.append(scene.canvas);
   const nodes = new Map<string, HTMLImageElement>();
   const people = new Map<string, Person>();
   let view: TileView | null = null;
@@ -75,6 +82,8 @@ export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: n
     if (!next.tiles) room.src = "/img/mapa/" + id + ".png?v=" + version + "-" + (next.v ?? "");
     for (const person of people.values()) person.node?.remove(), (person.node = null);
     placeLights();
+    scene.setView(id, meta.views[id]?.anim ?? 0, next.v ?? "");
+    scene.loadActors(version);
   }
 
   /**
@@ -163,6 +172,7 @@ export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: n
     tiles.replaceChildren();
     nodes.clear();
     if (view && !view.tiles) room.src = "/img/mapa/" + view.id + ".png?v=" + version + "-" + (view.v ?? "");
+    scene.loadActors(version);
     paint();
   });
   setPlayers([...live.players.values()], true);
@@ -182,6 +192,7 @@ export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: n
     },
     destroy() {
       stopped = true;
+      scene.destroy();
       off();
       offSelf();
       resize.disconnect();
