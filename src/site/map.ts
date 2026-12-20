@@ -381,7 +381,7 @@ function markersFor(catalog: Catalog, placed: Placed, locate: (map: string) => P
       if (arrive) marker.go = { view: there.view, x: there.ox + arrive.x * 16 + 8, y: there.oy + arrive.y * 16 + 8 };
     } else {
       marker.soon = true;
-      marker.lines = ["Esse lugar ainda não está no jogo. Por enquanto a aventura vai de Pallet Town até Vermilion City."];
+      marker.lines = ["Esse lugar ainda não está no jogo do SlideDex."];
     }
     markers.push(marker);
   }

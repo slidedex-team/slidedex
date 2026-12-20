@@ -43,6 +43,10 @@ export interface WorldMap {
   encounters: { land?: EncounterTable; water?: EncounterTable; fishing?: EncounterTable; rockSmash?: EncounterTable } | null;
   /** Caverna escura (Rock Tunnel): sem Flash, só um pouquinho em volta do jogador aparece. */
   requiresFlash?: boolean;
+  /** map.json battle_scene: o fundo da batalha do mapa ("gym", "indoor-1", "lorelei"…); sem ele, o do chão (BattleSetup_GetTerrainId). */
+  battleScene?: string;
+  /** map.json weather: "shade" escurece o mapa (Viridian Forest, Pokémon Mansion) e "fog" põe a névoa (Pokémon Tower, Lost Cave). */
+  weather?: "shade" | "fog";
   allowCycling?: boolean;
   /** Escape Rope e Dig funcionam aqui (cavernas e prédios como a Silph Co.). */
   allowEscaping?: boolean;

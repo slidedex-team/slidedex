@@ -33,6 +33,7 @@ import {
 } from "./script.js";
 import { DIR_VALUES, type Arrival, type CampaignState, type Facing, type Speaker } from "./state.js";
 import type { FieldMon, FieldParty } from "./script.js";
+import type { BattleEnvironment } from "../../domain/battle/types.js";
 import { vsSeekerStep } from "./vsSeeker.js";
 import { npcEmoji, placeEmoji, placeOf } from "./overworldEmojis.js";
 import { roamerOnMapChange, tryRoamerEncounter } from "./roamer.js";
@@ -271,6 +272,35 @@ export function behaviorName(world: Pick<World, "behaviors">, cell: number): str
     behaviorNames.set(world.behaviors, names);
   }
   return names.get(cellBehavior(cell));
+}
+
+/**
+ * BattleSetup_GetTerrainId (src/battle_setup.c): o terreno da batalha pelo bloco em que o jogador está e pelo tipo do
+ * mapa. Ele decide os efeitos (Nature Power, Secret Power, Camouflage) e, sem um fundo próprio do mapa, o fundo da cena.
+ */
+export function battleTerrain(world: Pick<World, "maps" | "behaviors">, state: Pick<CampaignState, "map" | "player" | "session" | "surfing">): BattleEnvironment {
+  const map = world.maps[state.map];
+  if (!map) return "grass";
+  const cell = liveCell(map, state.session?.tiles, state.player.x, state.player.y);
+  const behavior = cell === undefined ? undefined : cellBehavior(cell);
+  const is = (...names: string[]) => behavior !== undefined && names.some((name) => world.behaviors[name] === behavior);
+  const surfable = cell !== undefined && isSurfable(world, cell);
+  if (is("MB_TALL_GRASS", "MB_CYCLING_ROAD_PULL_DOWN_GRASS")) return "grass";
+  if (is("MB_SAND", "MB_SHALLOW_WATER")) return "sand";
+  if (map.type === "MAP_TYPE_UNDERGROUND") return is("MB_INDOOR_ENCOUNTER") ? "building" : surfable ? "pond" : "cave";
+  if (map.type === "MAP_TYPE_INDOOR" || map.type === "MAP_TYPE_SECRET_BASE") return "building";
+  if (map.type === "MAP_TYPE_UNDERWATER") return "underwater";
+  if (map.type === "MAP_TYPE_OCEAN_ROUTE") return surfable ? "water" : "plain";
+  if (is("MB_FAST_WATER", "MB_DEEP_WATER", "MB_OCEAN_WATER")) return "water";
+  if (surfable) return "pond";
+  if (is("MB_MOUNTAIN_TOP")) return "mountain";
+  return "plain";
+}
+
+/** O campo da batalha que começa aqui: o terreno (os efeitos) e o fundo da cena (o do mapa, como Ginásio ou Pokémon Mansion, ou o do terreno). */
+export function battleField(world: Pick<World, "maps" | "behaviors">, state: Pick<CampaignState, "map" | "player" | "session" | "surfing">): { environment: BattleEnvironment; background: string } {
+  const environment = battleTerrain(world, state);
+  return { environment, background: world.maps[state.map]?.battleScene ?? environment };
 }
 
 function behaviorNameAt(host: Walker, map: WorldMap, x: number, y: number): string | undefined {

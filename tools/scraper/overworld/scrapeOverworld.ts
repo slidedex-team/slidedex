@@ -105,6 +105,10 @@ export interface OverworldMap {
   bgs: { type: string; x: number; y: number; script: string | null; item?: string; flag?: string; facing?: string; quantity?: number; underfoot?: boolean }[];
   /** map.json: precisa de Flash (Rock Tunnel), dá para andar de Bicycle, usar Escape Rope/Dig e correr. */
   requiresFlash?: boolean;
+  /** map.json battle_scene (GetBattleTerrainByMapScene): o fundo da batalha do mapa ("gym", "indoor-1", "lorelei"…); sem ele, o do chão. */
+  battleScene?: string;
+  /** map.json weather: WEATHER_SHADE escurece o mapa (Viridian Forest, Pokémon Mansion) e WEATHER_FOG_HORIZONTAL põe a névoa (Pokémon Tower, Lost Cave). */
+  weather?: "shade" | "fog";
   allowCycling?: boolean;
   allowEscaping?: boolean;
   allowRunning?: boolean;
@@ -462,6 +466,8 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
       cells,
       encounters: encountersOf(json.id),
       ...(json.requires_flash ? { requiresFlash: true } : {}),
+      ...(json.weather === "WEATHER_SHADE" ? { weather: "shade" as const } : json.weather === "WEATHER_FOG_HORIZONTAL" ? { weather: "fog" as const } : {}),
+      ...(json.battle_scene && json.battle_scene !== "MAP_BATTLE_SCENE_NORMAL" ? { battleScene: String(json.battle_scene).replace(/^MAP_BATTLE_SCENE_/, "").toLowerCase().replace(/_/g, "-") } : {}),
       allowCycling: json.allow_cycling !== false,
       allowEscaping: json.allow_escaping === true,
       allowRunning: json.allow_running !== false,
@@ -708,6 +714,21 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
       rgba.data.set([color[0], color[1], color[2], 255], i * 4);
     }
     graphicsManifest.TALL_GRASS = { file: await writer.write("objects/tall_grass.png", rgba), width: 16, height: 16, frames: Math.max(1, Math.round(image.width / 16) * Math.round(image.height / 16)) };
+  }
+
+  // WEATHER_FOG_HORIZONTAL (gWeatherFogHorizontalTiles, 64x64, paleta gDefaultWeatherSpritePalette): a névoa da Pokémon
+  // Tower e da Lost Cave, repetida pela tela e misturada com o mapa (EVA 12, EVB 8)
+  {
+    const image = decodeIndexedPng(await source.readBinary("graphics/weather/fog_horizontal.png"));
+    const colors = parseJascPalette(await source.read("graphics/weather/default.pal"))[0]!;
+    const rgba: RgbaImage = { width: image.width, height: image.height, data: new Uint8Array(image.width * image.height * 4) };
+    for (let i = 0; i < image.indices.length; i++) {
+      const index = image.indices[i]! & 0xf;
+      if (index === 0) continue;
+      const color = colors[index]!;
+      rgba.data.set([color[0], color[1], color[2], 255], i * 4);
+    }
+    graphicsManifest.FOG_HORIZONTAL = { file: await writer.write("objects/fog_horizontal.png", rgba), width: 64, height: 64, frames: 1 };
   }
 
   // OpenMuseumFossilPic: os fósseis do Museu de Pewter (64x64, a paleta vem no próprio PNG)

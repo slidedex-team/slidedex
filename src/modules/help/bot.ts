@@ -17,7 +17,7 @@ export const BOT_HELP: BotHelpItem[] = [
   {
     id: "arrows",
     title: "As setas e o Procurar",
-    body: "As setas andam meia tela para o lado escolhido.\nProcurar anda pelo mato (ou pela água, surfando) por até 30 segundos atrás de Pokémon selvagens.",
+    body: "As setas andam meia tela para o lado escolhido.\nProcurar anda pelo mato, pelo chão da caverna ou pela água (surfando) por até 30 segundos atrás de Pokémon selvagens.",
     groups: ["field"],
   },
   {

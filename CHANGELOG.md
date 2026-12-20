@@ -2,6 +2,11 @@
 
 ## 20 de dezembro de 2026
 
+- **Batalha com o fundo do lugar:** antes toda batalha selvagem tinha o fundo de mato. Agora o fundo e o terreno vêm de onde você está, como no FireRed: caverna no Mt. Moon e no Rock Tunnel, água surfando, prédio dentro das casas, e o fundo próprio dos Ginásios, do Rocket Hideout, da Pokémon Mansion e das salas da Elite Four. Os treinadores comuns também usam o fundo do lugar; Líderes e o Campeão continuam com o deles. Os golpes que dependem do terreno (Nature Power, Secret Power e Camouflage) passaram a seguir o lugar certo.
+- **Clima dos mapas:** a névoa passa pelo chão da Pokémon Tower e da Lost Cave, e a Viridian Forest, a Pokémon Mansion, a Berry Forest e o topo da Navel Rock ficam mais escuros, com as mesmas cores do jogo.
+- **Procurar:** o botão e o texto dizem onde você está procurando: no mato, na caverna, na água (surfando) ou por aqui. A ajuda também explica que dá para procurar na caverna e na água.
+- No mapa do site, o aviso dos lugares que ainda não existem no bot ficou mais claro: "Esse lugar ainda não está no jogo do SlideDex."
+
 - **Cenas no mapa:** as pessoas que andam numa cena do jogo agora andam no mapa do site pelo mesmo caminho. O Prof. Oak aparece em Pallet Town, vai até você na saída para a Route 1, volta com você até a porta do laboratório e some com fade; o treinador que te vê vem até você; e o mesmo vale para toda cena com applymovement. O bot guarda os últimos 12 caminhos (mesmo depois de entrar numa porta), e o site mostra só os que aconteceram com o mapa aberto.
 - **Cut e Rock Smash na viagem:** a árvore (ou a pedra rachada) do caminho da viagem parte com a animação do jogo e some um pouco antes de o boneco chegar nela, junto com o marcador. Quando a viagem sai do mapa, ela volta, como no jogo.
 - **Ver pelo jogo de outro jogador:** o cartão de quem divide um servidor com você ganhou **Ver pelo jogo de** (nome). O mapa passa a mostrar a história dele: as pessoas, as portas, as árvores, os itens e as cenas acontecendo ao vivo. Uma faixa embaixo mostra de quem é o mapa, e **Voltar** volta para o seu. Quem não divide servidor com o jogador não consegue abrir.

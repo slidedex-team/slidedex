@@ -26,3 +26,26 @@ test("Mapa: no mato alto a folhagem cobre as pernas de quem está parado nele, c
   assert.notDeepEqual(inGrass.body, emptyGrass.body, "o corpo aparece acima do mato");
   assert.notDeepEqual(onPath.legs, emptyPath.legs, "fora do mato, as pernas aparecem");
 });
+
+test("Mapa: o clima do mapa (névoa da Pokémon Tower, sombra da Viridian Forest) aparece como no FireRed", { skip: !hasAssets && "sem assets" }, async () => {
+  const world = loadWorld();
+  assert.equal(world.maps.MAP_POKEMON_TOWER_3F!.weather, "fog");
+  assert.equal(world.maps.MAP_VIRIDIAN_FOREST!.weather, "shade");
+  assert.equal(world.maps.MAP_ROUTE1!.weather, undefined);
+  const frame = async (map: string, x: number, y: number, weather: boolean) => {
+    const plain = { ...world, maps: { ...world.maps, [map]: { ...world.maps[map]!, weather: weather ? world.maps[map]!.weather : undefined } } };
+    const camera = { originX: x * 16 - 112, originY: y * 16 - 72, viewW: 240, viewH: 160 };
+    return composeOverworld(plain, { map, player: { x, y, facing: "down", elevation: 3 } as never, objects: [] }, camera, { female: false, hidePlayer: true });
+  };
+  const fogged = await frame("MAP_POKEMON_TOWER_3F", 10, 10, true);
+  const clear = await frame("MAP_POKEMON_TOWER_3F", 10, 10, false);
+  let changed = 0;
+  for (let i = 0; i < clear.data.length; i += 4) if (clear.data[i] !== fogged.data[i]) changed++;
+  assert.ok(changed > 1000, "a névoa cobre o chão");
+  const dark = await frame("MAP_VIRIDIAN_FOREST", 30, 40, true);
+  const light = await frame("MAP_VIRIDIAN_FOREST", 30, 40, false);
+  for (let i = 0; i < light.data.length; i++) {
+    if (i % 4 === 3) continue;
+    assert.equal(dark.data[i], (((light.data[i]! >> 3) * 13) >> 4) << 3);
+  }
+});

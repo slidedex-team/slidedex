@@ -44,7 +44,7 @@ import { needsForget, relearnableMoves, tutorCheck } from "./tutor.js";
 import { lookCode } from "../look/catalog.js";
 import { LIMITS as MINIGAME_LIMITS, TITLES as MINIGAME_TITLES } from "../minigames/info.js";
 import { TYPE_LABELS } from "../presentation/labels.js";
-import { isOutdoors, loadWorld, mapLabel } from "./world.js";
+import { isOutdoors, loadWorld, mapLabel, type WorldMap } from "./world.js";
 import { canJourney, JOURNEY_QUEUE, JOURNEY_VIA_NAMES, journeyOptions, journeyPlaces, journeyPreview, placeByKey, planJourney, reachedJourney, routeNames, seedVisited } from "./journey.js";
 import { renderShopScreen } from "../shop-render/index.js";
 import { renderSlotScreen, type SlotPhase } from "../slots-render/index.js";
@@ -1052,7 +1052,8 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
     // o tempo fixo vale mesmo com o relógio do aparelho atrasado; o <t:R> do Discord conta sozinho
     const seconds = Math.max(1, Math.round((state.travel.until - Date.now()) / 1000));
     const until = "<t:" + Math.round(state.travel.until / 1000) + ":R>";
-    card.addTextDisplayComponents(text(state.travel.search ? "🌿 Procurando Pokémon no mato… até ~" + seconds + " s (" + until + ")." : "🚶 " + state.travel.label + "… chega em ~" + seconds + " s (" + until + ")."));
+    const spot = searchSpot(state, session.host.world.maps[state.map]);
+    card.addTextDisplayComponents(text(state.travel.search ? spot.emoji + " Procurando Pokémon " + spot.where + "… até ~" + seconds + " s (" + until + ")." : "🚶 " + state.travel.label + "… chega em ~" + seconds + " s (" + until + ")."));
     // os controles de onde ele saiu continuam na tela, desativados, até chegar
     const saved = state.player;
     const origin = state.travel.scene.player;
@@ -1245,6 +1246,14 @@ function sightingControls(session: Session, card: ContainerBuilder, sighting: Si
  * Os controles do mapa: as setas fixas, o menu de destinos e o de itens e golpes de campo. Andando (disabled),
  * ficam os mesmos de antes, todos desativados, até a tela da chegada trazer só os que dá para usar.
  */
+/** Onde a rodada procura Pokémon: na água (surfando), na caverna, pelo chão de um prédio (Pokémon Tower, Mansion, Power Plant) ou no mato. */
+function searchSpot(state: CampaignState, map: WorldMap | undefined): { where: string; emoji: string } {
+  if (state.surfing) return { where: "na água", emoji: "🌊" };
+  if (map?.type === "MAP_TYPE_UNDERGROUND") return { where: "na caverna", emoji: "🕳️" };
+  if (map?.type === "MAP_TYPE_INDOOR") return { where: "por aqui", emoji: "👣" };
+  return { where: "no mato", emoji: "🌿" };
+}
+
 function mapControls(session: Session, card: ContainerBuilder, routes: Route[], disabled = false): void {
   const { state, userId, container } = session;
   const here = session.host.world.maps[state.map]!;
@@ -1257,7 +1266,7 @@ function mapControls(session: Session, card: ContainerBuilder, routes: Route[], 
   });
   // a rodada no mato: só nos mapas com encontro, ativa quando há mato (ou água, surfando) do lado
   const wild = state.surfing ? here.encounters?.water : here.encounters?.land;
-  if (wild) arrows.push(button(userId, "Procurar", ["grass"], ButtonStyle.Success, "🌿").setDisabled(disabled || Boolean(state.script) || !grassRoute(session.host, 1)));
+  if (wild) arrows.push(button(userId, "Procurar", ["grass"], ButtonStyle.Success, searchSpot(state, here).emoji).setDisabled(disabled || Boolean(state.script) || !grassRoute(session.host, 1)));
   card.addActionRowComponents(row(...arrows));
   if (places.length) {
     card.addActionRowComponents(

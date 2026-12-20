@@ -8,7 +8,7 @@ import type { BattleRow } from "../../db/schema.js";
 import { itemKind, WildBattle, BattleError, type BattleState } from "../../domain/battle/index.js";
 import { lockedMoveOf } from "../../domain/battle/effects/multiturn-state.js";
 import { itemNeedsMove } from "../../domain/battle/items.js";
-import type { BattleOutcome, BattlerId, BattleView, BattlerView, FieldEvent, Ghost, SafariAction, TurnResult } from "../../domain/battle/types.js";
+import type { BattleEnvironment, BattleOutcome, BattlerId, BattleView, BattlerView, FieldEvent, Ghost, SafariAction, TurnResult } from "../../domain/battle/types.js";
 import type { PokemonInstance } from "../../domain/pokemon/types.js";
 import { applyLeadEncounterAbility } from "../../domain/pokemon/encounter.js";
 import { cryptoRng } from "../../domain/pokemon/rng.js";
@@ -192,6 +192,8 @@ export interface BattleCardOptions {
   trainerBack?: string;
   /** OPTION "Cena de batalha: DESLIGADA" (HITMARKER_NO_ANIMATIONS): o turno vem só na imagem parada, sem o GIF dos golpes. */
   sceneOff?: boolean;
+  /** O fundo da cena da batalha selvagem (o do mapa ou o do terreno); sem ele, mato. */
+  background?: string;
 }
 
 /** Treinador de costas do jogador (PlayerHandleDrawTrainerPic): Red/Leaf no FRLG, Brendan/May no Emerald. */
@@ -438,9 +440,9 @@ export async function cardOptions(container: Container, userId: string, state: s
     const party = parsed.trainers?.find((trainer) => trainer.side === "player")?.party;
     return { versionGroup: versionGroupOf(state), foeCaught: false, npc, ...(party ? { party } : {}), ...sceneOff };
   }
-  const party = (JSON.parse(state) as { party?: PokemonInstance[] }).party;
+  const { party, background } = JSON.parse(state) as { party?: PokemonInstance[]; background?: string };
   const trainerBack = view.safari ? playerBack(versionGroupOf(state), (await container.trainers.find(userId))?.gender === "female") : undefined;
-  return { versionGroup: versionGroupOf(state), ...(trainerBack ? { trainerBack } : {}), foeCaught: view.foe.ghost !== "hidden" && (await container.pokemon.ownedSpecies(userId)).has(view.foe.species), ...(party ? { party } : {}), ...sceneOff };
+  return { versionGroup: versionGroupOf(state), ...(trainerBack ? { trainerBack } : {}), foeCaught: view.foe.ghost !== "hidden" && (await container.pokemon.ownedSpecies(userId)).has(view.foe.species), ...(party ? { party } : {}), ...(background ? { background } : {}), ...sceneOff };
 }
 
 /**
@@ -526,7 +528,7 @@ export async function inBattle(container: Container, userId: string): Promise<bo
 
 export const IN_BATTLE_MESSAGE = "Você está numa batalha agora. Termine ela primeiro (`batalha` mostra de novo).";
 
-export async function startBattle(container: Container, userId: string, spawn: ActiveSpawn, messageChannelId: string, options: { ghost?: Ghost; safari?: { balls: number }; seed?: number; roamer?: boolean; sighting?: string } = {}): Promise<{ error: string } | { payload: V2Payload; row: BattleRow }> {
+export async function startBattle(container: Container, userId: string, spawn: ActiveSpawn, messageChannelId: string, options: { ghost?: Ghost; safari?: { balls: number }; seed?: number; roamer?: boolean; sighting?: string; /** o terreno (efeitos) e o fundo da cena de onde a batalha começou; sem ele, mato */ field?: { environment: BattleEnvironment; background: string } } = {}): Promise<{ error: string } | { payload: V2Payload; row: BattleRow }> {
   // ovos não entram na batalha
   const party = (await container.game.party(userId)).filter((member) => !member.data.isEgg);
   if (!party.length) return { error: "Você não tem Pokémon na equipe." };
@@ -538,7 +540,7 @@ export async function startBattle(container: Container, userId: string, spawn: A
     wild: applyLeadEncounterAbility(container.gameData, spawn.pokemon, party[0]?.data, spawn.versionGroup, cryptoRng),
     bag,
     versionGroup: spawn.versionGroup,
-    environment: "grass",
+    environment: options.field?.environment ?? "grass",
     alreadyCaught: (species) => owned.has(species),
     playerOtId: container.game.otId(trainer),
     expBonus: expMultiplier(),
@@ -556,7 +558,8 @@ export async function startBattle(container: Container, userId: string, spawn: A
     channelId: messageChannelId,
     messageId: null,
     partyIds: party.map((member) => member.id),
-    state: battle.serialize(),
+    // o fundo da cena fica junto do estado do motor (ele guarda os campos a mais de uma rodada para a outra)
+    state: options.field ? JSON.stringify({ ...JSON.parse(battle.serialize()), background: options.field.background }) : battle.serialize(),
     log,
     updatedAt: new Date(),
   };
@@ -566,7 +569,7 @@ export async function startBattle(container: Container, userId: string, spawn: A
   // abertura animada: a healthbox do selvagem entra e o jogador joga a bola do primeiro Pokémon
   const back = playerBack(spawn.versionGroup, trainer.gender === "female");
   const turn = { before: row.state, events: result.events, intro: { back } };
-  return { payload: await battleCard(container, userId, result.view, log, { versionGroup: spawn.versionGroup, foeCaught: !options.ghost && owned.has(spawn.pokemon.species), turn, ...(options.safari ? { trainerBack: back } : {}) }), row };
+  return { payload: await battleCard(container, userId, result.view, log, { versionGroup: spawn.versionGroup, foeCaught: !options.ghost && owned.has(spawn.pokemon.species), turn, ...(options.safari ? { trainerBack: back } : {}), ...(options.field ? { background: options.field.background } : {}) }), row };
 }
 
 export type BattleCommand =
@@ -724,7 +727,7 @@ function npcScene(container: Container, view: BattleView, options: BattleCardOpt
 function battleScene(container: Container, view: BattleView, options: BattleCardOptions, textbox: ReturnType<typeof sceneTextbox>): BattleScene | DoubleBattleScene {
   const scene = options.npc
     ? npcScene(container, view, options, options.npc, textbox)
-    : battleSceneFromView(view, { versionGroup: options.versionGroup, environment: "grass", data: container.gameData, textbox, foeCaught: options.foeCaught, ...(options.trainerBack ? { playerTrainer: options.trainerBack } : {}) });
+    : battleSceneFromView(view, { versionGroup: options.versionGroup, environment: options.background ?? "grass", data: container.gameData, textbox, foeCaught: options.foeCaught, ...(options.trainerBack ? { playerTrainer: options.trainerBack } : {}) });
   if ("mons" in scene) return scene;
   return { ...scene, player: scene.player && scene.player.hp > 0 ? scene.player : null, foe: scene.foe && scene.foe.hp > 0 ? scene.foe : null };
 }
@@ -733,7 +736,7 @@ function battleScene(container: Container, view: BattleView, options: BattleCard
 function rosterScene(container: Container, view: BattleView, options: BattleCardOptions): BattleScene | DoubleBattleScene {
   const npc = options.npc;
   if (npc?.double) return doubleSceneFromTrainerView(npc.double.view, { versionGroup: options.versionGroup, environment: npc.meta.background, data: container.gameData });
-  return battleSceneFromView(view, { versionGroup: options.versionGroup, environment: npc?.meta.background ?? "grass", data: container.gameData, wild: !npc, ...(options.trainerBack ? { playerTrainer: options.trainerBack } : {}) });
+  return battleSceneFromView(view, { versionGroup: options.versionGroup, environment: npc?.meta.background ?? options.background ?? "grass", data: container.gameData, wild: !npc, ...(options.trainerBack ? { playerTrainer: options.trainerBack } : {}) });
 }
 
 /** GIF do turno: a cena do começo, tudo o que aconteceu animado e a cena final (a mesma da imagem parada). */

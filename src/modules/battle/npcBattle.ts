@@ -2,7 +2,7 @@ import { expMultiplier } from "../events/service.js";
 import type { Container } from "../../core/container.js";
 import type { BattleRow } from "../../db/schema.js";
 import { BattleError, NpcBattle, type TrainerBattleView, type TrainerTurnResult } from "../../domain/battle/index.js";
-import type { BattleView, BattlerId, BattlerView, FieldEvent } from "../../domain/battle/types.js";
+import type { BattleEnvironment, BattleView, BattlerId, BattlerView, FieldEvent } from "../../domain/battle/types.js";
 import type { SpriteVersionGroup } from "../../domain/games.js";
 import type { PokemonInstance } from "../../domain/pokemon/types.js";
 import { cryptoRng, lcgRng } from "../../domain/pokemon/rng.js";
@@ -311,7 +311,7 @@ export type NpcCommand =
 /** Começa a batalha contra um treinador do jogo. */
 export async function startNpcBattle(
   container: Container,
-  input: { userId: string; playerName: string; guildId: string; channelId: string; versionGroup: SpriteVersionGroup; trainer: TrainerData; title?: string; early?: boolean; /** gRngValue do jogador: a equipe e a batalha saem dele */ seed?: number; /** OPTION: "set" não pergunta se quer trocar */ battleStyle?: "shift" | "set" },
+  input: { userId: string; playerName: string; guildId: string; channelId: string; versionGroup: SpriteVersionGroup; trainer: TrainerData; title?: string; early?: boolean; /** gRngValue do jogador: a equipe e a batalha saem dele */ seed?: number; /** OPTION: "set" não pergunta se quer trocar */ battleStyle?: "shift" | "set"; /** de onde a batalha começou: o terreno (efeitos) e o fundo do mapa */ field?: { environment: BattleEnvironment; background: string } },
 ): Promise<{ error: string } | { row: BattleRow }> {
   const vg = trainerVersionGroup(input.versionGroup);
   const { trainer } = input;
@@ -327,13 +327,15 @@ export async function startNpcBattle(
   const title = input.title ?? (await trainerTitle(vg, trainer));
   const rng = input.seed === undefined ? undefined : lcgRng(input.seed);
   const party = createTrainerParty(container.gameData, trainer, vg, {}, rng ?? cryptoRng);
-  const background = backgroundFor(vg, trainer);
+  // GetBattleTerrainOverride: Líder e Campeão têm fundo próprio; o resto usa o do mapa (Ginásio, Elite Four) ou o do chão
+  const byClass = backgroundFor(vg, trainer);
+  const background = input.field && byClass !== "leader" && byClass !== "champion" ? input.field.background : byClass;
   const { battle, result } = NpcBattle.create(container.gameData, {
     format: trainer.doubleBattle ? "double" : "single",
     player: { id: input.userId, name: input.playerName, party: owned.map((member) => member.data), bag, otId: container.game.otId(player), ...(container.campaigns ? { badges: await container.campaigns.badges(input.userId) } : {}) },
     trainer: { id: trainer.id, name: title, party, aiFlags: trainer.aiFlags, items: trainer.items },
     versionGroup: vg,
-    environment: environmentFor(background),
+    environment: input.field?.environment ?? environmentFor(background),
     prizeMoney: prizeMoney(trainer, trainerLastMonLevel(trainer), vg, { doubleBattle: trainer.doubleBattle }),
     ...(input.battleStyle ? { battleStyle: input.battleStyle } : {}),
     ...(rng ? { seed: rng.state } : {}),

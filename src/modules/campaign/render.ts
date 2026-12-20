@@ -397,9 +397,11 @@ export async function composeOverworld(world: World, scene: Omit<SceneFrame, "te
   const canvas = createImage(viewW, viewH);
   for (let i = 3; i < canvas.data.length; i += 4) canvas.data[i] = 255;
   const layers = neighbors(world, map);
+  // WEATHER_SHADE (Viridian Forest, Pokémon Mansion): as paletas do mapa escurecem; os bonecos não
+  const tone = (picture: RgbaImage): RgbaImage => (map.weather === "shade" ? shaded(picture) : picture);
   // fora de todos os mapas: o bloco de borda repetido (árvores, água, parede), nunca preto
-  const borderBelow = await image(map.border.below);
-  const borderAbove = await image(map.border.above);
+  const borderBelow = tone(await image(map.border.below));
+  const borderAbove = tone(await image(map.border.above));
   const outside: { x: number; y: number; sx: number; sy: number }[] = [];
   const firstX = Math.floor(originX / 16);
   const firstY = Math.floor(originY / 16);
@@ -414,7 +416,8 @@ export async function composeOverworld(world: World, scene: Omit<SceneFrame, "te
     }
   }
   const own = await patchedLayers(map, scene.tiles);
-  for (const layer of layers) blit(canvas, layer.map === map ? own.below : await image(layer.map.below), layer.dx * 16 - originX, layer.dy * 16 - originY);
+  for (const layer of layers) blit(canvas, tone(layer.map === map ? own.below : await image(layer.map.below)), layer.dx * 16 - originX, layer.dy * 16 - originY);
+  if (map.weather === "fog" && world.graphics.FOG_HORIZONTAL) fog(canvas, await image(world.graphics.FOG_HORIZONTAL.file), originX, originY);
   const who = options.female ? "GREEN" : "RED";
   const playerGfx = scene.avatar === "surf" ? "OBJ_EVENT_GFX_" + who + "_SURF" : scene.avatar === "bike" ? "OBJ_EVENT_GFX_" + who + "_BIKE" : "OBJ_EVENT_GFX_" + who + "_NORMAL";
   const actors = [
@@ -441,10 +444,38 @@ export async function composeOverworld(world: World, scene: Omit<SceneFrame, "te
     const cell = liveCell(map, scene.tiles, actor.x, actor.y);
     if (!surfing && grass && cell !== undefined && cellBehavior(cell) === world.behaviors.MB_TALL_GRASS) blit(canvas, grass, actor.x * 16 - originX, actor.y * 16 - originY, { sx: 0, sy: 0, width: 16, height: 16 });
   }
-  for (const layer of layers) blit(canvas, layer.map === map ? own.above : await image(layer.map.above), layer.dx * 16 - originX, layer.dy * 16 - originY);
+  for (const layer of layers) blit(canvas, tone(layer.map === map ? own.above : await image(layer.map.above)), layer.dx * 16 - originX, layer.dy * 16 - originY);
   for (const tile of outside) blit(canvas, borderAbove, tile.x, tile.y, { sx: tile.sx, sy: tile.sy, width: 16, height: 16 });
   if (scene.dark) darken(canvas, scene.player.x * 16 + 8 - originX, scene.player.y * 16 + 8 - originY);
   return canvas;
+}
+
+const shadeCache = new WeakMap<RgbaImage, RgbaImage>();
+
+/** Shade_InitVars (gammaTargetIndex 3): cada canal de 5 bits vira gammaShifts[2], ou seja, 13/16 do original. */
+export function shaded(source: RgbaImage): RgbaImage {
+  const cached = shadeCache.get(source);
+  if (cached) return cached;
+  const out: RgbaImage = { width: source.width, height: source.height, data: new Uint8Array(source.data) };
+  for (let i = 0; i < out.data.length; i += 4) {
+    for (let c = 0; c < 3; c++) out.data[i + c] = (((out.data[i + c]! >> 3) * 13) >> 4) << 3;
+  }
+  shadeCache.set(source, out);
+  return out;
+}
+
+/** WEATHER_FOG_HORIZONTAL: a névoa de 64x64 repetida, presa ao mapa, por cima do chão e embaixo dos bonecos e da camada de cima (prioridade 2), misturada com BLDALPHA 12/8. */
+function fog(canvas: RgbaImage, tile: RgbaImage, originX: number, originY: number): void {
+  for (let y = 0; y < canvas.height; y++) {
+    const ty = (((y + originY) % tile.height) + tile.height) % tile.height;
+    for (let x = 0; x < canvas.width; x++) {
+      const tx = (((x + originX) % tile.width) + tile.width) % tile.width;
+      const f = (ty * tile.width + tx) * 4;
+      if (!tile.data[f + 3]) continue;
+      const i = (y * canvas.width + x) * 4;
+      for (let c = 0; c < 3; c++) canvas.data[i + c] = Math.min(31, ((tile.data[f + c]! >> 3) * 12 + (canvas.data[i + c]! >> 3) * 8) >> 4) << 3;
+    }
+  }
 }
 
 /** Caverna sem Flash (sFlashLevelToRadius): tudo preto menos um círculo pequeno em volta do jogador. */
