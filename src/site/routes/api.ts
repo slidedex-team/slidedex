@@ -7,7 +7,8 @@ import type { SiteContext } from "../context.js";
 import type { SiteData } from "../data.js";
 import { feedEntry, feedVisible, parseFeedEvents, parseSightings, parseTournaments, sightingView } from "../feed.js";
 import { tournamentView } from "../tournament.js";
-import { canEncounter, missionAreasOf, missionsView } from "../missions.js";
+import { canEncounter, missionAreasOf, missionsView, regionPoints } from "../missions.js";
+import { REGION } from "../map.js";
 import { json, type Route, type SiteRequest } from "../http.js";
 import { npcDetail } from "../npcData.js";
 import { parsePlayers, visualOf, type PlayerRecord } from "../players.js";
@@ -84,6 +85,7 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
     Object.values(catalog.world.maps).filter((map) => shown.has(map.id)).map((map) => ({ id: map.id, label: mapLabel(map.id), encounters: map.encounters })),
     (constant) => catalog.data.species(constant.replace(/^SPECIES_/, "").toLowerCase().replace(/_/g, "-"))?.dex,
   );
+  const missionPoints = regionPoints(maps.views, REGION);
   const missionSpecies = (dex: number) => {
     const entry = catalog.data.species(dex);
     return entry ? { slug: entry.name, nome: entry.displayName, types: entry.types } : undefined;
@@ -115,7 +117,7 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
       if (!user) return fail("Entre com o Discord.", 401);
       const record = players.get(user.id);
       if (!record) return ok({ jogo: false, missoes: [] });
-      const missoes = missionsView(user.id, record.profile?.missions, { now: Date.now(), areas: missionAreas, visited: record.state.visited, can: canEncounter(record.travel?.abilities), species: missionSpecies });
+      const missoes = missionsView(user.id, record.profile?.missions, { now: Date.now(), areas: missionAreas, visited: record.state.visited, can: canEncounter(record.travel?.abilities), points: missionPoints, here: record.state.map, species: missionSpecies });
       return ok({ jogo: true, missoes });
     }
     if (slug === "eu" && extra === "mapa" && two) return user ? ok(await views.personalMap(user, players.get(user.id))) : fail("Entre com o Discord.", 401);

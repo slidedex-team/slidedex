@@ -31,6 +31,7 @@ interface MissionView {
   feita: boolean;
   onde?: "lugares" | "surto" | "aparicoes";
   lugares?: { mapa: string; nome: string }[];
+  total?: number;
   especie?: string;
   tipo?: string;
 }
@@ -148,9 +149,9 @@ const Frame = memo(function Frame({ data }: { data: unknown }) {
 });
 
 /** Uma linha do "Agora no mapa": a arte, o nome, o detalhe e o botão que leva até o lugar. */
-function NowRow({ art, title, name, place, children, onGo }: { art: ReactNode; title: string; name: string; place?: string; children: ReactNode; onGo?: () => void }) {
+function NowRow({ art, title, name, place, children, onGo, className = "" }: { art: ReactNode; title: string; name: string; place?: string; children: ReactNode; onGo?: () => void; className?: string }) {
   return (
-    <div className="now-row" title={title}>
+    <div className={"now-row " + className} title={title}>
       <span className="art" aria-hidden="true">
         {art}
       </span>
@@ -239,13 +240,26 @@ function NowCard() {
   const missionRows: ReactNode[] = missions.map((mission) => {
     const spots = mission.onde === "lugares" ? (mission.lugares ?? []) : [];
     const next = spots.length ? spots[(turn[mission.id] ?? 0) % spots.length] : undefined;
-    const count = mission.onde === "aparicoes" ? sightings.length : spots.length;
-    const where = mission.onde === "surto" ? (agora?.lugar?.nome ?? "Surto") : mission.onde === "aparicoes" && sightings.length === 1 ? sightings[0]!.lugar : count === 1 ? spots[0]!.nome : count + " lugares";
+    const total = mission.total ?? spots.length;
+    const where =
+      mission.onde === "surto"
+        ? (agora?.lugar?.nome ?? "Surto")
+        : mission.onde === "aparicoes"
+          ? sightings.length === 1
+            ? sightings[0]!.lugar
+            : sightings.length + " lugares"
+          : spots[0]!.nome + (total > 1 ? " e mais " + (total - 1) : "");
     return (
       <NowRow
         key={"m-" + mission.id}
         art={mission.especie ? <PokemonSprite slug={mission.especie} kind="icon" size={32} lazy={false} /> : <Icon name="scroll-text" />}
-        title={"Missão " + (mission.periodo === "dia" ? "do dia" : "da semana") + ". " + (spots.length > 1 ? "O botão vai de um lugar para o outro (os que você já visitou primeiro)" + (next ? "; o próximo é " + next.nome : "") + "." : "")}
+        title={
+          "Missão " +
+          (mission.periodo === "dia" ? "do dia" : "da semana") +
+          ". " +
+          (spots.length > 1 ? "O botão vai de um lugar para o outro, do mais perto de você para o mais longe" + (total > spots.length ? " (o mapa marca os " + spots.length + " mais perto, de " + total + ")" : "") + (next ? "; o próximo é " + next.nome : "") + "." : "")
+        }
+        className="ms"
         name={mission.texto}
         place={where}
         onGo={() => goMission(mission)}

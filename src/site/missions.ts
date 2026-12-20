@@ -60,7 +60,9 @@ export interface MissionView {
   feita: boolean;
   /** surto e aparicoes: o mapa usa o lugar do Surto e o das aparições de agora */
   onde?: "lugares" | "surto" | "aparicoes";
+  /** os mais perto de quem joga (até NEAREST); total: quantos lugares servem ao todo */
   lugares?: { mapa: string; nome: string }[];
+  total?: number;
   especie?: string;
   tipo?: PokemonType;
 }
@@ -133,15 +135,52 @@ export function canEncounter(abilities: { moves: Partial<Record<string, string>>
     method === "land" || (method === "water" ? Boolean(abilities?.moves.surf) : method === "rock-smash" ? Boolean(abilities?.moves["rock-smash"]) : Boolean(abilities?.rods.includes(method)));
 }
 
-/** Os lugares (um por mapa) onde aparece um Pokémon que serve, do jeito que o jogador consegue: os visitados primeiro. */
-export function placesFor(areas: MissionArea[], fits: (dex: number) => boolean, visited: Set<string>, can: (method: string) => boolean = (method) => method === "land"): { mapa: string; nome: string }[] {
+/** Quantos lugares a missão marca (os mais perto): com vara ou Surf, um tipo como Água serve em quase toda rota. */
+export const NEAREST = 8;
+
+type Point = { x: number; y: number };
+
+/**
+ * Onde cada mapa fica em Kanto (em pixels da região): o meio da rota ou cidade e, nos lugares de dentro (prédios,
+ * cavernas, andares), o meio do lugar de fora por onde se entra.
+ */
+export function regionPoints(views: { id: string; areas: { map: string; x: number; y: number; w: number; h: number; places: { view: string }[] }[] }[], region: string): Map<string, Point> {
+  const byId = new Map(views.map((view) => [view.id, view]));
+  const points = new Map<string, Point>();
+  const queue: [string, Point][] = [];
+  for (const area of byId.get(region)?.areas ?? []) {
+    const point = { x: area.x + area.w / 2, y: area.y + area.h / 2 };
+    if (!points.has(area.map)) points.set(area.map, point);
+    for (const place of area.places) queue.push([place.view, point]);
+  }
+  while (queue.length) {
+    const [id, point] = queue.shift()!;
+    if (points.has(id)) continue;
+    points.set(id, point);
+    for (const area of byId.get(id)?.areas ?? []) for (const place of area.places) if (!points.has(place.view)) queue.push([place.view, point]);
+  }
+  return points;
+}
+
+/**
+ * Os lugares (um por mapa) onde aparece um Pokémon que serve, do jeito que o jogador consegue. Com a distância, os mais
+ * perto primeiro (no empate, os já visitados); sem ela, os visitados primeiro.
+ */
+export function placesFor(
+  areas: MissionArea[],
+  fits: (dex: number) => boolean,
+  visited: Set<string>,
+  can: (method: string) => boolean = (method) => method === "land",
+  distance?: (map: string) => number,
+): { mapa: string; nome: string }[] {
   const seen = new Map<string, string>();
   for (const area of areas) {
     if (area.soon || seen.has(area.map)) continue;
     if (area.encounters.some((table) => can(table.method) && table.rows.some((row) => fits(row.dex)))) seen.set(area.map, area.label);
   }
   const list = [...seen].map(([mapa, nome]) => ({ mapa, nome }));
-  return [...list.filter((place) => visited.has(place.mapa)), ...list.filter((place) => !visited.has(place.mapa))].slice(0, 60);
+  const seenFirst = (a: { mapa: string }, b: { mapa: string }) => Number(visited.has(b.mapa)) - Number(visited.has(a.mapa));
+  return distance ? list.sort((a, b) => distance(a.mapa) - distance(b.mapa) || seenFirst(a, b)) : list.sort(seenFirst);
 }
 
 /**
@@ -151,7 +190,7 @@ export function placesFor(areas: MissionArea[], fits: (dex: number) => boolean, 
 export function missionsView(
   userId: string,
   saved: SiteProfile["missions"] | undefined,
-  options: { now: number; areas: MissionArea[]; visited?: string[]; can?: (method: string) => boolean; species: (dex: number) => MissionSpecies | undefined },
+  options: { now: number; areas: MissionArea[]; visited?: string[]; can?: (method: string) => boolean; points?: Map<string, Point>; here?: string; species: (dex: number) => MissionSpecies | undefined },
 ): MissionView[] {
   const today = dayKey(options.now);
   const week = weekKey(options.now);
@@ -161,15 +200,24 @@ export function missionsView(
       : dailyMissions(userId, today).map((mission) => ({ id: mission.id, periodo: "dia", kind: mission.kind, target: mission.target, progress: 0, done: false, ...(mission.type ? { type: mission.type } : {}) }));
   const weekly = saved && saved.week === week ? saved.list.filter((mission) => mission.periodo === "semana") : [];
   const visited = new Set(options.visited ?? []);
+  const from = options.here ? options.points?.get(options.here) : undefined;
+  const distance = from && options.points ? (map: string) => {
+    const point = options.points!.get(map);
+    return point ? Math.hypot(point.x - from.x, point.y - from.y) : Number.MAX_SAFE_INTEGER;
+  } : undefined;
+  const nearest = (fits: (dex: number) => boolean) => {
+    const all = placesFor(options.areas, fits, visited, options.can, distance);
+    return { lugares: all.slice(0, NEAREST), total: all.length };
+  };
   return [...daily, ...weekly].map((mission) => {
     const species = mission.species ? options.species(mission.species) : undefined;
     const view: MissionView = { id: mission.id, periodo: mission.periodo, texto: missionText(mission, species?.nome), valor: mission.progress, meta: mission.target, feita: mission.done };
     if (mission.kind === "catch-type" && mission.type) {
       const type = mission.type;
-      Object.assign(view, { onde: "lugares", tipo: type, lugares: placesFor(options.areas, (dex) => Boolean(options.species(dex)?.types.includes(type)), visited, options.can) });
+      Object.assign(view, { onde: "lugares", tipo: type, ...nearest((dex) => Boolean(options.species(dex)?.types.includes(type))) });
     } else if (mission.kind === "featured" && mission.species) {
       const dexOf = mission.species;
-      Object.assign(view, { onde: "lugares", lugares: placesFor(options.areas, (dex) => dex === dexOf, visited, options.can), ...(species ? { especie: species.slug } : {}) });
+      Object.assign(view, { onde: "lugares", ...nearest((dex) => dex === dexOf), ...(species ? { especie: species.slug } : {}) });
     } else if (mission.kind === "outbreak") view.onde = "surto";
     else if (mission.kind === "sighting") view.onde = "aparicoes";
     return view;

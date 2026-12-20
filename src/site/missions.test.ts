@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { dayKey, weekKey } from "../modules/chat/rules.js";
 import { dailyMissions } from "../modules/missions/rules.js";
 import { authConfig, parseCookies, sessionCookie } from "./auth.js";
-import { canEncounter, missionAreasOf, missionsView, parseMissions, placesFor, type MissionArea } from "./missions.js";
+import { canEncounter, missionAreasOf, missionsView, NEAREST, parseMissions, placesFor, regionPoints, type MissionArea } from "./missions.js";
 import { createSite, type SiteRequest } from "./server.js";
 
 const NOW = Date.parse("2026-12-22T15:00:00Z");
@@ -42,6 +42,26 @@ test("missões no mapa: a pesca conta por vara (2 da Old Rod, 3 da Good Rod, 5 d
   assert.equal(where(canEncounter({ moves: {}, rods: ["good-rod"] }), 60), 1);
   assert.equal(where(canEncounter({ moves: {}, rods: [] }), 74), 0);
   assert.equal(where(canEncounter({ moves: { "rock-smash": "Machop" }, rods: [] }), 74), 1);
+});
+
+test("missões no mapa: os lugares mais perto de quem joga primeiro (os de dentro contam pela entrada), só os 8 mais perto", () => {
+  const box = (map: string, x: number, places: string[] = []) => ({ map, x, y: 0, w: 100, h: 100, places: places.map((view) => ({ view })) });
+  const views = [
+    { id: "kanto", areas: [box("MAP_ROUTE1", 0), box("MAP_ROUTE2", 1000, ["MAP_VIRIDIAN_FOREST"]), box("MAP_ROUTE12", 5000), box("MAP_ROUTE19", 3000)] },
+    { id: "MAP_VIRIDIAN_FOREST", areas: [box("MAP_VIRIDIAN_FOREST", 0, ["MAP_FOREST_B1F"])] },
+    { id: "MAP_FOREST_B1F", areas: [box("MAP_FOREST_B1F", 0)] },
+  ];
+  const points = regionPoints(views, "kanto");
+  assert.deepEqual(points.get("MAP_FOREST_B1F"), { x: 1050, y: 50 }, "o andar de baixo fica na entrada da floresta em Kanto");
+  const water = missionsView("1", parseMissions({ day: DAY, week: WEEK, list: [{ id: "d-catch-type", periodo: "dia", kind: "catch-type", target: 2, progress: 0, done: false, type: "water" }] }), { now: NOW, areas: AREAS, species, points, here: "MAP_ROUTE19" });
+  assert.deepEqual(water[0]!.lugares!.map((spot) => spot.mapa), ["MAP_ROUTE19", "MAP_ROUTE12"]);
+  const many = Array.from({ length: 20 }, (_, index) => area("MAP_R" + index, "R" + index, [72]));
+  const manyPoints = new Map(many.map((entry, index) => [entry.map, { x: (20 - index) * 100, y: 0 }]));
+  manyPoints.set("MAP_HOME", { x: 0, y: 0 });
+  const far = missionsView("1", parseMissions({ day: DAY, week: WEEK, list: [{ id: "d-catch-type", periodo: "dia", kind: "catch-type", target: 2, progress: 0, done: false, type: "water" }] }), { now: NOW, areas: many, species, points: manyPoints, here: "MAP_HOME" });
+  assert.equal(far[0]!.lugares!.length, NEAREST);
+  assert.equal(far[0]!.total, 20);
+  assert.equal(far[0]!.lugares![0]!.mapa, "MAP_R19", "o mais perto de casa vem primeiro");
 });
 
 test("missões no mapa: as do bot com o texto e os lugares; o tipo, o Pokémon da semana, o Surto e as aparições", () => {

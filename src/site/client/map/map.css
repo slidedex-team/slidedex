@@ -405,6 +405,7 @@
 .stage.far .ms-pin{display:none}
 .now-row .hpbar.mission span{background:#3a74d0}
 .map-now .now-head .txt>small{display:block}
+.map-now .now-row.ms b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2}
 .now-sec{margin:0;padding:8px 6px 2px;font:700 11px/1.2 var(--f-d);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
 .ev-note{display:flex;align-items:center;gap:10px;margin:4px 0 10px;padding:8px 10px;border:2px solid #e0b100;border-radius:8px;background:rgba(255,210,63,.18);font:600 13px/1.35 var(--f-d);color:var(--ink)}
 .ev-note img{flex:none;image-rendering:pixelated}
