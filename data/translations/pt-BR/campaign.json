@@ -1377,7 +1377,7 @@
   },
   "MtMoon_B2F_Text_Grunt2Intro": {
     "en": "We, TEAM ROCKET, are POKéMON\\ngangsters!\\lWe strike fear with our strength!",
-    "pt": "Nós, da Team Rocket, somos\\nos gângsteres Pokémon!\\lEspalhamos o medo com a nossa força!"
+    "pt": "Nós, da Equipe Rocket, somos\\nos gângsteres Pokémon!\\lEspalhamos o medo com a nossa força!"
   },
   "MtMoon_B2F_Text_Grunt3PostBattle": {
     "en": "If you find a fossil, give it to me\\nand scram!",
@@ -1393,7 +1393,7 @@
   },
   "MtMoon_B2F_Text_Grunt1PostBattle": {
     "en": "You made me mad!\\nTEAM ROCKET will blacklist you!",
-    "pt": "Você me deixou furioso!\\nA Team Rocket vai pôr você na lista negra!"
+    "pt": "Você me deixou furioso!\\nA Equipe Rocket vai pôr você na lista negra!"
   },
   "MtMoon_B2F_Text_Grunt1Defeat": {
     "en": "Urgh!\\nNow I'm mad!",
@@ -1401,7 +1401,7 @@
   },
   "MtMoon_B2F_Text_Grunt1Intro": {
     "en": "We, TEAM ROCKET, shall find the\\nfossils!\\pReviving POKéMON from them will\\nearn us huge riches!",
-    "pt": "Nós, da Team Rocket, vamos achar\\nos fósseis!\\pReviver Pokémon com eles vai\\nnos deixar podres de ricos!"
+    "pt": "Nós, da Equipe Rocket, vamos achar\\nos fósseis!\\pReviver Pokémon com eles vai\\nnos deixar podres de ricos!"
   },
   "MtMoon_B2F_Text_Grunt4PostBattle": {
     "en": "POKéMON lived here long before\\npeople came.",
@@ -1473,7 +1473,7 @@
   },
   "MtMoon_1F_Text_KentPostBattle": {
     "en": "I saw them!\\nI'm sure they're from TEAM ROCKET!",
-    "pt": "Eu vi aqueles caras!\\nTenho certeza que são da Team Rocket!"
+    "pt": "Eu vi aqueles caras!\\nTenho certeza que são da Equipe Rocket!"
   },
   "MtMoon_1F_Text_KentDefeat": {
     "en": "You got me!",
@@ -1545,7 +1545,7 @@
   },
   "Route4_PokemonCenter_1F_Text_TeamRocketAttacksCerulean": {
     "en": "TEAM ROCKET attacks CERULEAN\\ncitizens…\\pNot a day goes by without TEAM\\nROCKET being in the news.",
-    "pt": "Team Rocket ataca moradores\\nde Cerulean…\\pNão passa um dia sem a Team\\nRocket aparecer no jornal."
+    "pt": "Equipe Rocket ataca moradores\\nde Cerulean…\\pNão passa um dia sem a Equipe\\nRocket aparecer no jornal."
   },
   "Route4_PokemonCenter_1F_Text_NoRoomForMorePokemon": {
     "en": "There's no more room for any more\\nPOKéMON, it looks like.",
@@ -2009,7 +2009,7 @@
   },
   "Route24_Text_YoudBecomeTopRocketLeader": {
     "en": "With your ability, you'd become\\na top leader in TEAM ROCKET.\\pCome on, think of the opportunity!\\nDon't let this chance go to waste.",
-    "pt": "Com a sua habilidade, você viraria um grande líder na Team Rocket.\\pVamos, pense na oportunidade! Não desperdice essa chance."
+    "pt": "Com a sua habilidade, você viraria um grande líder na Equipe Rocket.\\pVamos, pense na oportunidade! Não desperdice essa chance."
   },
   "Route24_Text_RocketDefeat": {
     "en": "Arrgh!\\nYou are good!",
@@ -2017,7 +2017,7 @@
   },
   "Route24_Text_JoinTeamRocket": {
     "en": "By the way, how would you like to\\njoin TEAM ROCKET?\\pWe're a group of professional\\ncriminals specializing in POKéMON!\\pWant to join?\\pAre you sure?\\pCome on, join us!\\pI'm telling you to join!\\p…Okay, you need convincing!\\pI'll make you an offer you can't\\nrefuse!",
-    "pt": "Aliás, que tal entrar para a Team Rocket?\\pSomos um grupo de criminosos profissionais especializados em Pokémon!\\pQuer entrar?\\pTem certeza?\\pVamos, entre para o nosso time!\\pEstou mandando você entrar!\\p…Tá bom, você precisa ser convencido!\\pVou te fazer uma oferta que você não pode recusar!"
+    "pt": "Aliás, que tal entrar para a Equipe Rocket?\\pSomos um grupo de criminosos profissionais especializados em Pokémon!\\pQuer entrar?\\pTem certeza?\\pVamos, entre para o nosso time!\\pEstou mandando você entrar!\\p…Tá bom, você precisa ser convencido!\\pVou te fazer uma oferta que você não pode recusar!"
   },
   "Route24_Text_ReceivedNuggetFromMysteryTrainer": {
     "en": "{PLAYER} received a NUGGET\\nfrom the mystery TRAINER!",
@@ -2237,11 +2237,11 @@
   },
   "CeruleanCity_House2_Text_TeamRocketLeftWayOut": {
     "en": "TEAM ROCKET left a way out!",
-    "pt": "A Team Rocket deixou uma saída!"
+    "pt": "A Equipe Rocket deixou uma saída!"
   },
   "CeruleanCity_House2_Text_TeamRocketTryingToDigIntoNoGood": {
     "en": "TEAM ROCKET must be trying to DIG\\ntheir way into no good!",
-    "pt": "A Team Rocket deve estar cavando (Dig) o caminho para alguma maldade!"
+    "pt": "A Equipe Rocket deve estar cavando (Dig) o caminho para alguma maldade!"
   },
   "CeruleanCity_House2_Text_RocketsStoleTMForDig": {
     "en": "Those miserable ROCKETS!\\pLook what they've done to my\\nhouse!\\pThey stole a TM for teaching\\nPOKéMON how to DIG holes!\\pI was going to use it on a\\nMANKEY or a SANDSHREW…\\pThat cost me a bundle, it did!",
@@ -2429,7 +2429,7 @@
   },
   "CeruleanCity_Text_RecoveredTM28FromGrunt": {
     "en": "{PLAYER} recovered TM28 from\\nthe TEAM ROCKET GRUNT.",
-    "pt": "{PLAYER} recuperou a TM28 do Recruta da Team Rocket."
+    "pt": "{PLAYER} recuperou a TM28 do Recruta da Equipe Rocket."
   },
   "CeruleanCity_Text_MakeRoomForThisCantRun": {
     "en": "Make room for this!\\nI can't run until I give it to you!",
@@ -2553,7 +2553,7 @@
   },
   "CeruleanCity_Text_PeopleHereWereRobbed": {
     "en": "The people here were robbed.\\pIt's obvious that TEAM ROCKET is\\nbehind this most heinous crime!\\pEven our POLICE FORCE has\\ntrouble with the ROCKETS!",
-    "pt": "As pessoas daqui foram roubadas.\\pÉ óbvio que a Team Rocket está por trás desse crime terrível!\\pAté a nossa polícia tem problemas com os Rockets!"
+    "pt": "As pessoas daqui foram roubadas.\\pÉ óbvio que a Equipe Rocket está por trás desse crime terrível!\\pAté a nossa polícia tem problemas com os Rockets!"
   },
   "DiglettsCave_SouthEntrance_Text_DiglettDugThisTunnel": {
     "en": "Well, isn't this a surprise!\\nDIGLETT dug this long tunnel!\\pIt goes right to VIRIDIAN CITY,\\nthey tell me.",
@@ -12389,7 +12389,7 @@
   },
   "SixIsland_DottedHole_SapphireRoom_Text_SellToTeamRocketTellPassword": {
     "en": "I knew that there was a SAPPHIRE\\nhere, so it belongs to me!\\pI'll sell it to TEAM ROCKET for\\nserious money.\\p…D-don't glare at me like that!\\pIf you want it back, why don't you\\ngo get it after I sell it?\\pI'll even tell you one of the\\npasswords to TEAM ROCKET's\\lWAREHOUSE.\\pThe WAREHOUSE password I know is\\n“Yes, nah, CHANSEY.”\\pI'm done.\\nDon't think badly of me!",
-    "pt": "Eu sabia que havia um Sapphire\\naqui, então ele é meu!\\pVou vendê-lo para a Team Rocket por\\numa boa grana.\\p…N-não me olhe com essa cara!\\pSe quer ele de volta, por que não\\nvai buscá-lo depois que eu vender?\\pAté vou te contar uma das\\nsenhas do armazém da\\lTeam Rocket.\\pA senha do armazém que eu sei é\\n\"Yes, nah, Chansey.\"\\pTerminei.\\nNão pense mal de mim!"
+    "pt": "Eu sabia que havia um Sapphire\\naqui, então ele é meu!\\pVou vendê-lo para a Equipe Rocket por\\numa boa grana.\\p…N-não me olhe com essa cara!\\pSe quer ele de volta, por que não\\nvai buscá-lo depois que eu vender?\\pAté vou te contar uma das\\nsenhas do armazém da\\lEquipe Rocket.\\pA senha do armazém que eu sei é\\n\"Yes, nah, Chansey.\"\\pTerminei.\\nNão pense mal de mim!"
   },
   "ThreeIsland_Port_Text_EverythingTurnedOutForBest": {
     "en": "Those BIKERS ran off, and\\nLOSTELLE was found safe.\\pEverything turned out for the best!",
@@ -13317,15 +13317,15 @@
   },
   "FiveIsland_RocketWarehouse_Text_Admin2Defeat": {
     "en": "Urgh…\\nYou were too strong…\\p…\\nTh-that's GIOVANNI's BADGE!\\pSo it's true?\\nTEAM ROCKET really has disbanded?",
-    "pt": "Urgh…\\nVocê era forte demais…\\p…\\nEs-essa é a insígnia do Giovanni!\\pEntão é verdade?\\nA Team Rocket se desfez mesmo?"
+    "pt": "Urgh…\\nVocê era forte demais…\\p…\\nEs-essa é a insígnia do Giovanni!\\pEntão é verdade?\\nA Equipe Rocket se desfez mesmo?"
   },
   "FiveIsland_RocketWarehouse_Text_Admin2Intro": {
     "en": "That's quite enough of you \\nplaying the hero, kid.\\pSpreading lies about how TEAM\\nROCKET has disbanded…\\pIt's such an obvious attempt to\\ncause confusion in our ranks.\\pFortunately, we're not so ignorant\\nto fall for the lies of a child!\\pAnd now, I'll show you how scary\\nan angry adult can be!",
-    "pt": "Já chega de você bancar\\no herói, moleque.\\pEspalhando mentiras de que a Team\\nRocket se desfez…\\pÉ uma tentativa tão óbvia de\\ncausar confusão nas nossas fileiras.\\pFelizmente, não somos tão ingênuos\\na ponto de cair nas mentiras de uma criança!\\pE agora vou te mostrar como um\\nadulto irritado pode ser assustador!"
+    "pt": "Já chega de você bancar\\no herói, moleque.\\pEspalhando mentiras de que a Equipe\\nRocket se desfez…\\pÉ uma tentativa tão óbvia de\\ncausar confusão nas nossas fileiras.\\pFelizmente, não somos tão ingênuos\\na ponto de cair nas mentiras de uma criança!\\pE agora vou te mostrar como um\\nadulto irritado pode ser assustador!"
   },
   "FiveIsland_RocketWarehouse_Text_Admin2PostBattle": {
     "en": "We will abandon this WAREHOUSE…\\pBut don't think this is over.\\nI won't let this be the end.\\pI will find GIOVANNI.\\nAnd I will resurrect TEAM ROCKET!\\lI will…\\pUntil then, farewell!",
-    "pt": "Vamos abandonar este armazém…\\pMas não pense que acabou.\\nNão vou deixar que este seja o fim.\\pVou encontrar o Giovanni.\\nE vou ressuscitar a Team Rocket!\\lVou sim…\\pAté lá, adeus!"
+    "pt": "Vamos abandonar este armazém…\\pMas não pense que acabou.\\nNão vou deixar que este seja o fim.\\pVou encontrar o Giovanni.\\nE vou ressuscitar a Equipe Rocket!\\lVou sim…\\pAté lá, adeus!"
   },
   "FiveIsland_RocketWarehouse_Text_GetLostLeaveMeBe": {
     "en": "What do you want now?\\nGo on, get lost, leave me be.",
@@ -13365,11 +13365,11 @@
   },
   "FiveIsland_RocketWarehouse_Text_Grunt2Intro": {
     "en": "Did you come here knowing it's\\nTEAM ROCKET's WAREHOUSE?",
-    "pt": "Você veio aqui sabendo que este é\\no armazém da Team Rocket?"
+    "pt": "Você veio aqui sabendo que este é\\no armazém da Equipe Rocket?"
   },
   "FiveIsland_RocketWarehouse_Text_Grunt2PostBattle": {
     "en": "TEAM ROCKET broke up?\\nWhat planet are you from?",
-    "pt": "A Team Rocket acabou?\\nDe que planeta você veio?"
+    "pt": "A Equipe Rocket acabou?\\nDe que planeta você veio?"
   },
   "FiveIsland_RocketWarehouse_Text_Grunt3Defeat": {
     "en": "Don't…you…dare…laugh…",

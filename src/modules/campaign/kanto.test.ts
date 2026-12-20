@@ -475,3 +475,18 @@ test("Cerulean Cave B1F: o Mewtwo nível 70 aparece até ser enfrentado, e captu
   await mapEntry.enterMap(player, "MAP_CERULEAN_CAVE_B1F", 7, 12, "up");
   assert.ok(player.state.flags.includes("FLAG_HIDE_MEWTWO"), "já enfrentado: continua escondido");
 });
+
+test("Game Corner: a escada do Rocket Hideout só leva a algum lugar depois do interruptor atrás do pôster (IsWarpMetatileBehavior)", async () => {
+  const { player } = gameCorner(0);
+  player.state.flags.push("FLAG_TRAINER_TEAM_ROCKET_GRUNT_7");
+  await mapEntry.enterMap(player, "MAP_CELADON_CITY_GAME_CORNER", 11, 3, "up");
+  await settle(player);
+  const hideout = (key: string) => key.startsWith("w:MAP_ROCKET_HIDEOUT_B1F");
+  assert.ok(!reachable(player).some((entry) => hideout(entry.destination.key)));
+  await startScript(player, "CeladonCity_GameCorner_EventScript_Poster", mapEntry);
+  while (player.state.script) await continueScript(player, mapEntry);
+  assert.ok(player.state.flags.includes("FLAG_OPENED_ROCKET_HIDEOUT"));
+  await go(player, hideout);
+  await settle(player);
+  assert.equal(player.state.map, "MAP_ROCKET_HIDEOUT_B1F");
+});

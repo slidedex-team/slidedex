@@ -444,7 +444,7 @@ test("campanha: em Cerulean, o rival, a Nugget Bridge, o Bill com o S.S. Ticket 
   assert.ok(host.state.flags.includes("FLAG_TRAINER_TEAM_ROCKET_GRUNT_6"));
   assert.equal(host.state.vars.VAR_MAP_SCENE_ROUTE24, 1);
   assert.equal(bag.get("ITEM_NUGGET"), 1);
-  assert.match(texts(host), /Team Rocket/);
+  assert.match(texts(host), /Equipe Rocket/);
 
   await travel(host, /Entrar: Sea Cottage/, () => host.state.map === "MAP_ROUTE25_SEA_COTTAGE");
   texts(host);
@@ -475,7 +475,7 @@ test("campanha: em Cerulean, o rival, a Nugget Bridge, o Bill com o S.S. Ticket 
   await go(host, /Sair pelos fundos para Cerulean City/);
   for (let guard = 0; guard < 5 && !host.state.flags.includes("FLAG_GOT_TM28_FROM_ROCKET"); guard++) {
     if (pauseOf(host)?.kind === "battle") await resumeScript(host);
-    else await go(host, /Recruta da Team Rocket/);
+    else await go(host, /Recruta da Equipe Rocket/);
   }
   assert.equal(bag.get("ITEM_TM28"), 1);
   assert.match(texts(host), /TM28/);

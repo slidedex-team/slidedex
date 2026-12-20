@@ -537,7 +537,7 @@ export const MAP_LABELS: Record<string, string> = {
   MAP_FIVE_ISLAND_WATER_LABYRINTH: "Water Labyrinth",
   MAP_FIVE_ISLAND_RESORT_GORGEOUS: "Resort Gorgeous",
   MAP_FIVE_ISLAND_RESORT_GORGEOUS_HOUSE: "Casa da Selphy",
-  MAP_FIVE_ISLAND_ROCKET_WAREHOUSE: "Armazém da Team Rocket",
+  MAP_FIVE_ISLAND_ROCKET_WAREHOUSE: "Armazém da Equipe Rocket",
   MAP_FIVE_ISLAND_LOST_CAVE_ENTRANCE: "Lost Cave",
   MAP_FIVE_ISLAND_POKEMON_CENTER_1F: "Centro Pokémon de Five Island",
   MAP_FIVE_ISLAND_POKEMON_CENTER_2F: "Centro Pokémon (2º andar)",

@@ -174,6 +174,8 @@ export async function pickTrainerVariant(container: Container, userId: string, t
 
 export async function trainerTitle(versionGroup: TrainerVersionGroup, trainer: TrainerData): Promise<string> {
   const cat = await trainerCatalog();
+  // TEAM ROCKET GRUNT: o "Grunt" é o nome do treinador; em português é o Recruta da Equipe Rocket, como no mapa
+  if (trainer.trainerClass === "TRAINER_CLASS_TEAM_ROCKET" && trainer.displayName === "Grunt") return "Recruta da " + cat.className(versionGroup, trainer);
   return (cat.className(versionGroup, trainer) + " " + trainerName(versionGroup, trainer)).trim();
 }
 
@@ -586,8 +588,9 @@ export async function finalizeNpc(container: Container, row: BattleRow, battle: 
     if (loss > 0) await container.trainers.spend(row.userId, loss);
     await container.game.healParty(row.userId);
     extra.push(
+      // BattleScript_LocalBattleLostEnd: perdeu para o treinador, pagou o prêmio (sem dinheiro, só o "apagou!")
       meta.versionGroup === "firered-leafgreen"
-        ? "Você pagou ₽" + loss.toLocaleString("pt-BR") + " ao vencedor e correu para o Centro Pokémon."
+        ? "Você perdeu para " + meta.name + "! " + (loss > 0 ? "Você pagou ₽" + loss.toLocaleString("pt-BR") + " ao vencedor… … … … " : "") + "Você apagou!"
         : "Você perdeu ₽" + loss.toLocaleString("pt-BR") + " e correu para o Centro Pokémon.",
     );
   }

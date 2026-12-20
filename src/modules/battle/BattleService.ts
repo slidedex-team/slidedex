@@ -73,7 +73,8 @@ function context(view: BattleView): TextContext {
 
 /** "Pidgey selvagem"; o Fantasma da Pokémon Tower (e o Marowak revelado) não é um selvagem comum. */
 function wildLabel(foe: BattlerView): string {
-  return foe.ghost ? foe.name : `${foe.name} selvagem`;
+  // o Fantasma escondido não tem prefixo; revelado pela Silph Scope é "Wild MAROWAK" como qualquer selvagem
+  return foe.ghost === "hidden" ? foe.name : `${foe.name} selvagem`;
 }
 
 function battlerBlock(container: Container, battler: BattlerView, showNumbers: boolean): string {
@@ -493,7 +494,12 @@ async function finalize(container: Container, row: BattleRow, outcome: BattleOut
     const loss = whiteOutLoss(versionGroupOf(row.state), money, party, badges);
     if (loss > 0) await container.trainers.spend(row.userId, loss);
     await container.game.healParty(row.userId);
-    extra.push(`Você não tem mais Pokémon em condição de lutar! Você perdeu ₽${loss.toLocaleString("pt-BR")} e correu para o Centro Pokémon.`);
+    // FRLG (sText_PlayerPanicked): entrou em pânico, perdeu o dinheiro e apagou; o Emerald corre para o Centro Pokémon
+    extra.push(
+      versionGroupOf(row.state) === "firered-leafgreen"
+        ? "Você não tem mais Pokémon em condição de lutar! " + (loss > 0 ? `Você entrou em pânico e perdeu ₽${loss.toLocaleString("pt-BR")}… … … … ` : "") + "Você apagou!"
+        : `Você não tem mais Pokémon em condição de lutar! Você perdeu ₽${loss.toLocaleString("pt-BR")} e correu para o Centro Pokémon.`,
+    );
   }
   await container.battles.delete(row.userId);
   const foe = (JSON.parse(finalState) as { wild?: PokemonInstance }).wild;

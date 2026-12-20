@@ -380,7 +380,7 @@ export async function decideMove(container: Container, userId: string, pokemonId
   if (machine && decision.forgotten && !isHm(machine) && !(await container.bag.take(userId, machine, 1))) return card([`Você não tem **${container.gameData.item(machine)?.displayName ?? machine}**.`], COLORS.error);
   await container.pokemon.update(pokemonId, decision.pokemon);
   const lines = decision.forgotten
-    ? [`1, 2 e... Pronto! ${monMention(container, owned.data.species, name)} esqueceu **${moveName(container, decision.forgotten)}** e aprendeu **${moveName(container, move)}**!`]
+    ? [`1, 2 e… Pronto! ${monMention(container, owned.data.species, name)} esqueceu **${moveName(container, decision.forgotten)}** e aprendeu **${moveName(container, move)}**!`]
     : [`${monMention(container, owned.data.species, name)} não aprendeu **${moveName(container, move)}**.`];
   for (const learned of decision.learned.filter((learned) => learned !== move)) lines.push(`${name} aprendeu ${moveName(container, learned)}!`);
   flow.moves = decision.pending;

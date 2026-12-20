@@ -65,7 +65,7 @@ const MESSAGES: Record<string, string> = {
   "no-pp-left": "Não há PP restante para esse golpe!",
   "move-not-learned": "{target} não aprendeu {move}.",
   "nothing-happened": "Mas nada aconteceu!",
-  "no-target": "Mas não havia alvo...",
+  "no-target": "Mas não havia alvo…",
   "one-hit-ko": "É um nocaute de um golpe só!",
   protect: "{who} se protegeu!",
   protected: "{who} se protegeu!",
@@ -81,7 +81,7 @@ const MESSAGES: Record<string, string> = {
   "mist-protected": "{who} está protegido pela névoa!",
   "leech-seed-start": "{who} foi semeado!",
   "leech-seed-miss": "{who} desviou do ataque!",
-  "leech-seed-fail": "Não afeta {who}...",
+  "leech-seed-fail": "Não afeta {who}…",
   "freed-from-leech-seed": "{who} se livrou da Leech Seed!",
   "wrap-start": "{who} ficou preso!",
   "wrap-damage": "{who} está sendo machucado pelo aperto!",
@@ -415,9 +415,9 @@ export function battleLines(container: Container, events: BattleEvent[] | FieldE
         lines.push(`Acertou ${event.hits} ${event.hits === 1 ? "vez" : "vezes"}!`);
         break;
       case "effectiveness":
-        if (event.effectiveness === 0) lines.push(`Não afeta ${who(event.side)}...`);
+        if (event.effectiveness === 0) lines.push(`Não afeta ${who(event.side)}…`);
         else if (event.effectiveness > 1) lines.push("É super efetivo!");
-        else if (event.effectiveness < 1) lines.push("Não é muito efetivo...");
+        else if (event.effectiveness < 1) lines.push("Não é muito efetivo…");
         break;
       case "status":
         lines.push(fill(container, STATUS_GAINED[event.status], context, event.side));
@@ -426,7 +426,7 @@ export function battleLines(container: Container, events: BattleEvent[] | FieldE
         lines.push(fill(container, STATUS_CURED[event.status], context, event.side));
         break;
       case "status-blocked":
-        lines.push(`Não afeta ${who(event.side)}...`);
+        lines.push(`Não afeta ${who(event.side)}…`);
         break;
       case "status-tick":
         lines.push(fill(container, STATUS_TICK[event.status], context, event.side));
@@ -479,7 +479,7 @@ export function battleLines(container: Container, events: BattleEvent[] | FieldE
       case "move-learned":
         lines.push(
           event.replaced
-            ? `1, 2 e... Pronto! **${context.partyNames[event.partyIndex]}** esqueceu ${move(event.replaced)} e aprendeu **${move(event.move)}**!`
+            ? `1, 2 e… Pronto! **${context.partyNames[event.partyIndex]}** esqueceu ${move(event.replaced)} e aprendeu **${move(event.move)}**!`
             : `**${context.partyNames[event.partyIndex]}** aprendeu **${move(event.move)}**!`,
         );
         break;

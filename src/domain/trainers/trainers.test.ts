@@ -208,3 +208,20 @@ test("todas as equipes de gTrainers das duas versões são criadas sem erro", ()
     }
   }
 });
+
+test("a fala do treinador na batalha é a mesma do mapa (trainers.json = campaign.json, só muda a quebra de linha)", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const campaign = JSON.parse(await readFile(new URL("../../../data/translations/pt-BR/campaign.json", import.meta.url), "utf8")) as Record<string, { en: string; pt: string }>;
+  const control = /\{(PAUSE[^}]*|PLAY_BGM[^}]*|MUS_[^}]*|PAUSE_MUSIC|RESUME_MUSIC)\}/g;
+  const flat = (text: string) => text.split("\\p").join("\n").split("\\n").join(" ").split("\\l").join(" ").replace(control, "").replace(/ +/g, " ").replace(/ \n/g, "\n").trim();
+  const dwayne = catalog.requireTrainer(FRLG, "TRAINER_SAILOR_DWAYNE");
+  assert.equal(catalog.text(FRLG, dwayne, "intro"), "Aqui não é lugar de criança! Nem se você for bom!");
+  const translations = JSON.parse(await readFile(new URL("../../../data/translations/pt-BR/trainers.json", import.meta.url), "utf8")) as Record<string, { en: string; pt: string }>;
+  const differ: string[] = [];
+  for (const [key, entry] of Object.entries(translations)) {
+    const label = key.startsWith(FRLG + ".") ? key.slice(FRLG.length + 1) : null;
+    const map = label ? campaign[label] : undefined;
+    if (map && flat(map.en) === entry.en.replace(control, "").trim() && flat(map.pt) !== entry.pt) differ.push(label!);
+  }
+  assert.deepEqual(differ, []);
+});

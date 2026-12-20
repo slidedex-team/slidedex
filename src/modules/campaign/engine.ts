@@ -242,8 +242,27 @@ function elevationOk(from: number, to: number): boolean {
   return from === 0 || to === 0 || to === 15 || from === to;
 }
 
-export function isWarp(map: WorldMap, x: number, y: number): boolean {
-  return map.warps.some((warp) => warp.x === x && warp.y === y && !warp.landing);
+/** IsWarpMetatileBehavior, TryArrowWarp e as escadas: os blocos onde um warp leva a algum lugar. */
+const WARP_BEHAVIOR = /^MB_(WARP_DOOR|CAVE_DOOR|LADDER|UP_ESCALATOR|DOWN_ESCALATOR|\w+_WARP)$/;
+const warpBehaviorSets = new WeakMap<World["behaviors"], Set<number>>();
+
+/**
+ * Um warp só funciona com o bloco certo embaixo: a escada escondida da Game Corner (o chão por cima até apertar o
+ * interruptor) e a porta fechada das salas da Elite Four não levam a lugar nenhum. Sem o mundo (só o mapa), vale o warp.
+ */
+function warpActive(host: { world: Pick<World, "behaviors">; state: Pick<CampaignState, "map" | "session"> }, map: WorldMap, x: number, y: number): boolean {
+  let set = warpBehaviorSets.get(host.world.behaviors);
+  if (!set) {
+    set = new Set(Object.entries(host.world.behaviors).filter(([name]) => WARP_BEHAVIOR.test(name)).map(([, value]) => value));
+    warpBehaviorSets.set(host.world.behaviors, set);
+  }
+  if (!set.size) return true;
+  const cell = liveCell(map, host.state.map === map.id ? host.state.session.tiles : undefined, x, y);
+  return cell === undefined || set.has(cellBehavior(cell));
+}
+
+export function isWarp(map: WorldMap, x: number, y: number, host?: { world: Pick<World, "behaviors">; state: Pick<CampaignState, "map" | "session"> }): boolean {
+  return map.warps.some((warp) => warp.x === x && warp.y === y && !warp.landing) && (!host || warpActive(host, map, x, y));
 }
 
 /**
@@ -329,7 +348,7 @@ function glide(host: Walker, map: WorldMap, start: { node: Node; cost: number },
   let spinning = false;
   const via: Node[] = [];
   for (let guard = 0; guard < map.width * map.height; guard++) {
-    if (isWarp(map, node.x, node.y)) break;
+    if (isWarp(map, node.x, node.y, host)) break;
     const name = behaviorNameAt(host, map, node.x, node.y);
     const spin = name ? SPINS[name] : undefined;
     if (spin) {
@@ -395,7 +414,7 @@ function stepOnce(host: Walker, map: WorldMap, from: Node, facing: Facing): { no
     if (blockedByObject(host, target.x, target.y)) return null;
     if (water) {
       if (!from.water && !host.abilities?.moves.surf) return null;
-      if (!from.water && (cellCollision(cell) || isWarp(map, target.x, target.y))) return null;
+      if (!from.water && (cellCollision(cell) || isWarp(map, target.x, target.y, host))) return null;
       // MB_WATERFALL: só subindo, com Waterfall, e o jogador vai até o topo
       if (cellBehavior(cell) === host.world.behaviors.MB_WATERFALL) {
         if (facing !== "up" || !host.abilities?.moves.waterfall) return null;
@@ -417,7 +436,7 @@ function stepOnce(host: Walker, map: WorldMap, from: Node, facing: Facing): { no
       return { node: { ...target, z: from.z, water: true }, cost: 1 };
     }
     // descendo da água: a margem não pode ter colisão nem gente
-    if (cellCollision(cell) && !isWarp(map, target.x, target.y)) return null;
+    if (cellCollision(cell) && !isWarp(map, target.x, target.y, host)) return null;
     const z = cellElevation(cell);
     return { node: { ...target, z: z === 0 || z === 15 ? 3 : z }, cost: 1 };
   }
@@ -429,7 +448,7 @@ function stepOnce(host: Walker, map: WorldMap, from: Node, facing: Facing): { no
     if (landCell === undefined || cellCollision(landCell) || blockedByObject(host, land.x, land.y)) return null;
     return { node: { ...land, z: from.z }, cost: 2 };
   }
-  if (isWarp(map, target.x, target.y)) return { node: { ...target, z: from.z }, cost: 1 };
+  if (isWarp(map, target.x, target.y, host)) return { node: { ...target, z: from.z }, cost: 1 };
   if (cellCollision(cell)) return null;
   const z = cellElevation(cell);
   if (!elevationOk(from.z, z)) return null;
@@ -456,7 +475,7 @@ function connectionReach(host: Walker, target: WorldMap, x: number, y: number): 
   const queue = [start];
   while (queue.length) {
     const current = queue.pop()!;
-    if (current !== start && isWarp(target, current.x, current.y)) continue;
+    if (current !== start && isWarp(target, current.x, current.y, there)) continue;
     for (const facing of FACINGS) {
       const next = move(there, target, current, facing);
       if (!next || seen.has(keyOf(next.node))) continue;
@@ -487,7 +506,7 @@ export function search(host: Walker): Search {
     queue.sort((a, b) => dist.get(keyOf(a))! - dist.get(keyOf(b))!);
     const current = queue.shift()!;
     const base = dist.get(keyOf(current))!;
-    if (current !== start && isWarp(map, current.x, current.y)) continue;
+    if (current !== start && isWarp(map, current.x, current.y, host)) continue;
     for (const facing of FACINGS) {
       const next = move(host, map, current, facing);
       if (!next) continue;
@@ -546,7 +565,7 @@ const GFX_LABELS: Record<string, [string, string]> = {
   OBJ_EVENT_GFX_JIGGLYPUFF: ["Jigglypuff", "pokemon:39"],
   OBJ_EVENT_GFX_HIKER: ["Montanhista", "⛰️"],
   OBJ_EVENT_GFX_BLACK_BELT: ["Lutador", "🥋"],
-  OBJ_EVENT_GFX_ROCKET_M: ["Recruta da Team Rocket", "🚀"],
+  OBJ_EVENT_GFX_ROCKET_M: ["Recruta da Equipe Rocket", "🚀"],
   OBJ_EVENT_GFX_CLIPBOARD: ["Jornal", "📰"],
   OBJ_EVENT_GFX_FOSSIL: ["Fóssil", "🦴"],
   OBJ_EVENT_GFX_POLICEMAN: ["Policial", "👮"],
@@ -583,7 +602,7 @@ const GFX_LABELS: Record<string, [string, string]> = {
   OBJ_EVENT_GFX_CHANNELER: ["Médium", "🔮"],
   OBJ_EVENT_GFX_MR_FUJI: ["Mr. Fuji", "👴"],
   OBJ_EVENT_GFX_CRUSH_GIRL: ["Lutadora", "🥋"],
-  OBJ_EVENT_GFX_ROCKET_F: ["Recruta da Team Rocket", "🚀"],
+  OBJ_EVENT_GFX_ROCKET_F: ["Recruta da Equipe Rocket", "🚀"],
   OBJ_EVENT_GFX_BIKER: ["Motoqueiro", "🏍️"],
   OBJ_EVENT_GFX_SWIMMER_M_LAND: ["Nadador", "🏊"],
   OBJ_EVENT_GFX_SWIMMER_F_LAND: ["Nadadora", "🏊‍♀️"],
@@ -693,7 +712,7 @@ const BG_LABELS: [RegExp, string, string][] = [
   [/ProfessorOaksLab_EventScript_RightSign/, "Cartaz da direita", "🪧"],
   [/NicknameSign/, "Cartaz", "🪧"],
   [/PokemonJournal/, "Revista Pokémon", "📰"],
-  [/Television|_TV$/, "Televisão", "📺"],
+  [/Television|_TV\d*$/, "Televisão", "📺"],
   [/_PC$|Computer/, "Computador", "💻"],
   [/NES/, "Videogame", "🎮"],
   [/Bookshelf|Bookcase/, "Estante", "📚"],
@@ -704,6 +723,31 @@ const BG_LABELS: [RegExp, string, string][] = [
   [/GymDoor/, "Porta do Ginásio", "🚪"],
   [/GymSign/, "Placa do Ginásio", "🪧"],
   [/TrainerTips|Tips/, "Dicas para Treinadores", "🪧"],
+  [/UnusableSlotMachine/, "Caça-níquel quebrado", "🎰"],
+  [/SlotMachine(\d+)/, "Caça-níquel $1", "🎰"],
+  [/Quiz(\d)/, "Máquina do quiz $1", "❓"],
+  [/BraillePeriod/, "Braile (ponto)", "🪧"],
+  [/BrailleComma/, "Braile (vírgula)", "🪧"],
+  [/Braille([A-Z]+)$/, "Braile $1", "🪧"],
+  [/Braille/, "Inscrição em braile", "🪧"],
+  [/Door\d*$/, "Porta", "🚪"],
+  [/Cage$/, "Jaula", "🔒"],
+  [/NetworkMachine/, "Máquina de rede", "🖥️"],
+  [/Statue$/, "Estátua", "🗿"],
+  [/FloorSelect/, "Painel do elevador", "🛗"],
+  [/Poster/, "Cartaz", "🪧"],
+  [/VendingMachine/, "Máquina de bebidas", "🪙"],
+  [/TMsPamphlet/, "Folheto de TMs", "📄"],
+  [/PhotoPrinter/, "Impressora de fotos", "🖼️"],
+  [/Photo$/, "Foto", "🖼️"],
+  [/Memorial/, "Memorial", "🗿"],
+  [/Notice$/, "Aviso", "🪧"],
+  [/FanMagazine/, "Revista do Fã-Clube", "📰"],
+  [/Diary/, "Diário", "📕"],
+  [/_Game$/, "Videogame", "🎮"],
+  [/LeftScroll/, "Pergaminho da esquerda", "📜"],
+  [/RightScroll/, "Pergaminho da direita", "📜"],
+  [/Letter$/, "Carta", "✉️"],
   [/Sign/, "Placa", "🪧"],
 ];
 
@@ -808,7 +852,7 @@ export function destinations(host: Walker & { rivalName: string }): Destination[
   }
   const warpGroups = new Map<string, Goal[]>();
   map.warps.forEach((warp) => {
-    if (warp.landing) return;
+    if (warp.landing || !warpActive(host, map, warp.x, warp.y)) return;
     // passagens lado a lado para o mesmo mapa (a prancha do S.S. Anne) viram um destino só
     const near = [...warpGroups.entries()].find(([other, goals]) => other.split("#")[0] === warp.dest && goals.some((goal) => Math.abs(goal.x - warp.x) + Math.abs(goal.y - warp.y) <= 2));
     const key = near?.[0] ?? warp.dest + "#" + warp.destWarp;
@@ -835,10 +879,16 @@ export function destinations(host: Walker & { rivalName: string }): Destination[
     const dest = key.split("#")[0]!;
     const target = world.maps[dest];
     const indoor = map.type === "MAP_TYPE_INDOOR";
-    const stairs = /_1F$|_2F$/.test(dest) && indoor && (target?.type ?? "MAP_TYPE_INDOOR") === "MAP_TYPE_INDOOR";
+    // a casa de dois andares (1F e 2F) só tem "a escada"; num prédio maior a escada diz o andar
+    const building = dest.replace(/_B?\d+F$/, "");
+    const tall = Boolean(world.maps[building + "_3F"] || world.maps[building + "_B1F"]);
+    const stairs = !tall && /_1F$|_2F$/.test(dest) && indoor && (target?.type ?? "MAP_TYPE_INDOOR") === "MAP_TYPE_INDOOR";
     // escadas de caverna entre andares (Mt. Moon 1F, B1F, B2F)
     const ladder = caveLadder(world, map, dest);
-    const back = !ladder && !stairs && isBackWay(world, map, key, [...warpGroups.keys()]);
+    // entre andares de um prédio ou esconderijo (Pokémon Tower, Rocket Hideout, Silph Co.): sobe ou desce para o andar
+    const levels = [floorOf(map.id), floorOf(dest)];
+    const flight = !stairs && !ladder && target?.type !== undefined && !isOutdoors(target) && levels[0] !== undefined && levels[1] !== undefined && levels[0] !== levels[1] ? (levels[1] > levels[0] ? "up" : "down") : undefined;
+    const back = !ladder && !stairs && !flight && isBackWay(world, map, key, [...warpGroups.keys()]);
     const ship = shipWarp(map.id, dest);
     // MB_FALL_WARP: o buraco no chão leva para o andar de baixo
     const hole = goals.every((goal) => cellBehavior(cellAt(map, goal.x, goal.y) ?? 0) === world.behaviors.MB_FALL_WARP);
@@ -846,9 +896,9 @@ export function destinations(host: Walker & { rivalName: string }): Destination[
       result.push({ key: "w:" + key, label: "Pular no buraco", emoji: "🕳️", goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(target ? {} : { soon: true }) });
       continue;
     }
-    const label = ship ? ship.label : ladder ? (ladder === "up" ? "Subir a escada" : "Descer a escada") : stairs ? (/_2F$/.test(dest) ? "Subir a escada" : "Descer a escada") : indoor || map.type === "MAP_TYPE_UNDERGROUND" ? (back ? "Sair pelos fundos para " : "Sair para ") + mapLabel(dest) : (back ? "Entrar pelos fundos: " : "Entrar: ") + mapLabel(dest);
+    const label = ship ? ship.label : flight ? (flight === "up" ? "Subir para " : "Descer para ") + mapLabel(dest) : ladder ? (ladder === "up" ? "Subir a escada" : "Descer a escada") : stairs ? (/_2F$/.test(dest) ? "Subir a escada" : "Descer a escada") : indoor || map.type === "MAP_TYPE_UNDERGROUND" ? (back ? "Sair pelos fundos para " : "Sair para ") + mapLabel(dest) : (back ? "Entrar pelos fundos: " : "Entrar: ") + mapLabel(dest);
     const place = !indoor && !back && !ship && !stairs && !ladder ? placeOf(dest, target?.type) : undefined;
-    result.push({ key: "w:" + key, label, emoji: ship?.emoji ?? (stairs || ladder ? "🪜" : place ? placeEmoji(place) : "🚪"), goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(target ? {} : { soon: true }) });
+    result.push({ key: "w:" + key, label, emoji: ship?.emoji ?? (stairs || ladder || flight ? "🪜" : place ? placeEmoji(place) : "🚪"), goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(target ? {} : { soon: true }) });
   }
   for (const connection of map.connections) {
     const target = world.maps[connection.map];
@@ -937,7 +987,7 @@ function boulderTarget(host: Walker, map: WorldMap, boulder: { x: number; y: num
   if (cell === undefined) return null;
   // TryPushBoulder: o buraco (MB_FALL_WARP) aceita a pedra mesmo sendo um warp
   const hole = cellBehavior(cell) === host.world.behaviors.MB_FALL_WARP;
-  if (!hole && (cellCollision(cell) || isSurfable(host.world, cell) || isWarp(map, target.x, target.y))) return null;
+  if (!hole && (cellCollision(cell) || isSurfable(host.world, cell) || isWarp(map, target.x, target.y, host))) return null;
   if (blockedByObject(host, target.x, target.y) || (target.x === host.state.player.x && target.y === host.state.player.y)) return null;
   return target;
 }
@@ -961,6 +1011,12 @@ function shipWarp(from: string, dest: string): { label: string; emoji: string } 
   if (there.endsWith("CORRIDOR")) return { label: "Sair para o corredor", emoji: "🚪" };
   const room = /ROOM(\d)$/.exec(there);
   return { label: "Entrar: " + (room ? "Cabine " + room[1] : SHIP_ROOMS[there] ?? mapLabel(dest)), emoji: "🚪" };
+}
+
+/** O andar pelo nome do mapa: _1F, _7F e, no subsolo, _B1F = -1. */
+function floorOf(id: string): number | undefined {
+  const match = /_(B?)(\d+)F$/.exec(id);
+  return match ? (match[1] ? -1 : 1) * Number(match[2]) : undefined;
 }
 
 /**
@@ -1063,7 +1119,7 @@ function exploreDestinations(host: { world: World; state: CampaignState }, found
     const sideOf = (node: { x: number; y: number }) => (option.facing === "up" || option.facing === "down" ? Math.abs(node.x - px) : Math.abs(node.y - py));
     let best: { node: Node; progress: number; dist: number } | null = null;
     for (const [key, node] of found.nodes) {
-      if (isWarp(map, node.x, node.y)) continue;
+      if (isWarp(map, node.x, node.y, host)) continue;
       const progress = progressOf(node);
       if (progress < 2 || progress > option.reach || sideOf(node) > 3) continue;
       const dist = found.dist.get(key)!;
@@ -1519,7 +1575,7 @@ export function grassRoute(host: Walker, maxSteps: number): Route | null {
   const candidates: { node: Node; facing: Facing }[] = [];
   for (const facing of FACINGS) {
     const moved = stepOnce(host, map, here, facing);
-    if (!moved || moved.cost !== 1 || isWarp(map, moved.node.x, moved.node.y) || Boolean(moved.node.water) !== Boolean(here.water)) continue;
+    if (!moved || moved.cost !== 1 || isWarp(map, moved.node.x, moved.node.y, host) || Boolean(moved.node.water) !== Boolean(here.water)) continue;
     const back = stepOnce(host, map, moved.node, opposite(facing));
     if (!back || back.node.x !== here.x || back.node.y !== here.y) continue;
     if (encounterCell(host, map, moved.node)) candidates.push({ node: moved.node, facing });
@@ -1531,7 +1587,7 @@ export function grassRoute(host: Walker, maxSteps: number): Route | null {
   if (!encounterCell(host, map, here)) {
     for (const candidate of candidates) {
       const inner = FACINGS.map((facing) => ({ moved: stepOnce(host, map, candidate.node, facing), facing })).find(
-        ({ moved, facing }) => moved && moved.cost === 1 && !isWarp(map, moved.node.x, moved.node.y) && (moved.node.x !== here.x || moved.node.y !== here.y) && encounterCell(host, map, moved.node) && stepOnce(host, map, moved.node, opposite(facing))?.node.x === candidate.node.x,
+        ({ moved, facing }) => moved && moved.cost === 1 && !isWarp(map, moved.node.x, moved.node.y, host) && (moved.node.x !== here.x || moved.node.y !== here.y) && encounterCell(host, map, moved.node) && stepOnce(host, map, moved.node, opposite(facing))?.node.x === candidate.node.x,
       );
       if (inner?.moved) {
         first = candidate;

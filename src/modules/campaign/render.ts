@@ -202,7 +202,7 @@ function baseLabel(label: string): string {
   if (/^Sentar à /.test(label)) return "Cadeira";
   if (/^Placa\b/.test(label)) return "Placa";
   return label
-    .replace(/^(Falar com |Ver: |Entrar pelos fundos: |Entrar: |Sair pelos fundos para |Sair para |Ir para )/, "")
+    .replace(/^(Falar com |Ver: |Entrar pelos fundos: |Entrar: |Sair pelos fundos para |Subir para |Descer para |Sair para |Ir para )/, "")
     .replace(/ \((norte|sul|leste|oeste|d[aeo] [^)]+)\)$/, "")
     .replace(/^(Centro Pokémon|Poké Mart|Ginásio) de .+$/, "$1");
 }

@@ -188,10 +188,11 @@ export function buildNpcs(catalog: Catalog, maps: MapSet, trainers: TrainerCatal
       return battleOf(catalog, trainer, label);
     });
     const gym = gyms.get(main.id);
-    const name = /^TRAINER_CLASS_(RIVAL_EARLY|RIVAL_LATE|CHAMPION)$/.test(main.trainerClass) ? "Blue" : main.displayName;
+    const original = /^TRAINER_CLASS_(RIVAL_EARLY|RIVAL_LATE|CHAMPION)$/.test(main.trainerClass) ? "Blue" : main.displayName;
+    const name = main.trainerClass === "TRAINER_CLASS_TEAM_ROCKET" && original === "Grunt" ? "Recruta" : original;
     const className = trainers.className(VG, main);
     return {
-      slug: uniqueSlug(slugOf(className + " " + name) || slugOf(main.id)),
+      slug: uniqueSlug(slugOf(className + " " + original) || slugOf(main.id)),
       kind: kindOf(main),
       className,
       classKey: slugOf(className),
