@@ -1104,3 +1104,11 @@ test("diálogo: o \"Conseguiu (item)!\" do jogo é aviso de item, não fala de q
   assert.match(text, /✨ \*Conseguiu .*Teachy TV.*!\*/);
   assert.match(text, /^👴 \*\*Velhinho\*\*\n> E tome, leve isto também\./);
 });
+
+test("diálogo: o nome de quem já está falando sai do começo da fala, e o que o jogador faz vira narração", () => {
+  const container = { emojis: { item: (name: string) => "<:" + name + ":1>", pokemon: (dex: number) => "<:p" + dex + ":1>" } } as unknown as Container;
+  const scene = { map: "MAP_SSANNE_CAPTAINS_OFFICE", player: { x: 0, y: 0, facing: "down" as const }, objects: [] };
+  const captain = { name: "Capitão", emoji: "🧑‍✈️" };
+  const text = renderDialogue(container, [{ ...scene, text: "Capitão: Uuurgh… Estou péssimo…\nAsh esfregou as costas do Capitão!\nAsh e Blue, levem isto.", speaker: captain }], { player: "Ash", rival: "Blue" });
+  assert.equal(text, ["🧑‍✈️ **Capitão**\n> Uuurgh… Estou péssimo…", "*Ash esfregou as costas do Capitão!*", "🧑‍✈️ **Capitão**\n> Ash e Blue, levem isto."].join("\n\n"));
+});

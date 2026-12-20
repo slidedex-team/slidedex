@@ -651,7 +651,8 @@ const OBTAINED = /^Conseguiu .+!$/;
  */
 
 export function renderDialogue(container: Container, frames: SceneFrame[], names: { player: string; rival: string }): string {
-  const blocks: { key: string; header: string | null; lines: string[]; style: "speech" | "sign" | "info" | "plain" }[] = [];
+  const blocks: { key: string; header: string | null; lines: string[]; style: "speech" | "sign" | "info" | "plain" | "narration" }[] = [];
+  const self = names.player.toLowerCase();
   for (const frame of frames) {
     // quem está falando: começa com a pessoa/placa do quadro e muda quando o texto diz "Nome:"
     let current = frame.speaker ? { header: resolveEmoji(container, frame.speaker.emoji) + " **" + frame.speaker.name + "**", style: frame.speaker.sign ? ("sign" as const) : ("speech" as const) } : null;
@@ -661,12 +662,19 @@ export function renderDialogue(container: Container, frames: SceneFrame[], names
       let style: (typeof blocks)[number]["style"] = "plain";
       const tag = /^([^:]{1,20}):\s*(.*)$/.exec(raw);
       const tagged = tag ? (tag[1] === names.rival ? { name: names.rival, emoji: RIVAL_EMOJI } : TAGGED[tag[1]!]) : undefined;
+      // "Capitão: Uuurgh…" com o Capitão já falando: o nome no começo da fala sai (ele já está no topo do bloco)
+      const same = Boolean(tag && !tagged && frame.speaker && !frame.speaker.sign && tag[1]!.toLowerCase() === frame.speaker.name.toLowerCase());
       if (tag && tagged) {
         current = { header: resolveEmoji(container, tagged.emoji) + " **" + tagged.name + "**", style: "speech" };
         line = tag[2]!;
-      }
+      } else if (same) line = tag![2]!;
+      // "ueslei esfregou as costas do Capitão!": o que o jogador fez (o verbo no passado logo depois do nome) é narração,
+      // não fala de quem está no topo; "ueslei e Blue, levem isto" continua sendo fala
+      const narration = !tag && current?.style === "speech" && raw.toLowerCase().startsWith(self + " ") && /^[a-zà-ú]+(ou|eu|iu)\b/.test(raw.slice(self.length + 1));
       if (!(tag && tagged) && (INFO.test(raw) || OBTAINED.test(raw)) && current?.style !== "sign") {
         style = "info";
+      } else if (narration) {
+        style = "narration";
       } else if (current) {
         header = current.header;
         style = current.style;
@@ -682,6 +690,7 @@ export function renderDialogue(container: Container, frames: SceneFrame[], names
     .map((block) => {
       const lines = block.lines.map((line) => highlightNames(container, line));
       if (block.style === "info") return lines.map((line) => "✨ *" + line + "*").join("\n");
+      if (block.style === "narration") return lines.map((line) => "*" + line + "*").join("\n");
       const body = lines.map((line) => (block.style === "sign" ? "> *" + line + "*" : "> " + line)).join("\n");
       return (block.header ? block.header + "\n" : "") + body;
     })
