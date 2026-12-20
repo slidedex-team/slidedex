@@ -28,6 +28,11 @@ export function personNode(data: Player, options: { names?: boolean } = {}): HTM
   return node;
 }
 
+/** O que o boneco mostra além do lugar (o nome, o estado, o balão, a forma e o visual): mudou, monta de novo (montar de novo à toa pisca). */
+export function personLooks(player: Player): string {
+  return JSON.stringify([player.nome, player.estado, player.balao, player.online, player.voce, player.forma, player.visual, player.menina, player.foto, player.cartao ? 1 : 0]);
+}
+
 /** Põe o boneco no ponto (a tira andando quando ele anda, parada quando não). */
 export function placePerson(person: Person, spot: Shown): void {
   const node = person.node!;

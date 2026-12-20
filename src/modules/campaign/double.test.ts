@@ -134,3 +134,43 @@ test("dupla: os dados de treinador marcam as gêmeas como batalha dupla (o npcBa
   const eli = /"id":"TRAINER_TWINS_ELI_ANNE"[^{}]*?"doubleBattle":(true|false)/.exec(list);
   assert.equal(eli?.[1], "true");
 });
+
+test("treinador: quem te viu fica te encarando até você sair do mapa (trainer_see.c e SetUpTrainerMovement)", async () => {
+  const { world, spot } = twinsWorld();
+  const route = world.maps.MAP_ROUTE1!;
+  const looking: World = { ...world, maps: { ...world.maps, MAP_ROUTE1: { ...route, objects: route.objects.map((object) => (object.id === "eli" ? { ...object, movement: "MOVEMENT_TYPE_LOOK_AROUND" } : object)) } } };
+  const player = host(looking, [{ fainted: false }, { fainted: false }]);
+  await mapEntry.enterMap(player, "MAP_ROUTE1", spot.x - 3, spot.y, "right");
+  frames(player);
+  assert.equal(spottedBy(player, 2), "eli");
+  await arrive(player, { kind: "trainer", object: "eli" });
+  assert.deepEqual(player.state.session.facing, ["eli"], "viu: para de olhar em volta");
+  assert.equal(player.state.session.objects.eli?.facing, "left");
+  await resumeScript(player);
+  assert.ok(player.state.flags.includes("FLAG_TRAINER_TWINS_ELI_ANNE"));
+  assert.deepEqual(player.state.session.facing, ["eli"], "depois da batalha continua te encarando");
+  // falar com quem já foi enfrentado: vira para você (faceplayer), mas sem o SetUpTrainerMovement
+  const anne = reachable(player).find((entry) => entry.destination.key === "o:anne")!;
+  await arrive(player, walk(player, anne, never).arrival);
+  assert.deepEqual(player.state.session.facing, ["eli"]);
+  assert.equal(player.state.session.objects.anne?.facing, facingTo(player.state.session.objects.anne ?? { x: spot.x, y: spot.y + 1 }, player.state.player));
+  await mapEntry.enterMap(player, "MAP_ROUTE1", spot.x - 3, spot.y + 3, "right");
+  assert.equal(player.state.session.facing, undefined, "saiu do mapa: volta ao movimento do mapa");
+});
+
+test("treinador: falar com ele vira para você e, se a batalha começa, ele fica te encarando", async () => {
+  const { world, spot } = twinsWorld();
+  const party = [{ fainted: false }, { fainted: true }];
+  const player = host(world, party);
+  await mapEntry.enterMap(player, "MAP_ROUTE1", spot.x, spot.y - 1, "down");
+  frames(player);
+  const talk = () => arrive(player, walk(player, reachable(player).find((entry) => entry.destination.key === "o:eli")!, never).arrival);
+  await talk();
+  assert.equal(player.state.session.objects.eli?.facing, "up", "faceplayer");
+  assert.equal(player.state.session.facing, undefined, "sem dois Pokémon a batalha nem começa");
+  party[1]!.fainted = false;
+  await talk();
+  assert.deepEqual(player.state.session.facing, ["eli"]);
+});
+
+const facingTo = (from: { x: number; y: number }, to: { x: number; y: number }) => (to.x !== from.x && Math.abs(to.x - from.x) >= Math.abs(to.y - from.y) ? (to.x > from.x ? "right" : "left") : to.y > from.y ? "down" : "up");

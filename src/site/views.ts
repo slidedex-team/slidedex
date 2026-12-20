@@ -122,6 +122,8 @@ export function createViews(ctx: SiteContext) {
             const end = scene?.path.at(-1);
             const spot = visible || !end ? objectPosition(there, object) : { x: end[0], y: end[1], facing: scene!.facing };
             const cut = cuts.get(id);
+            // SetUpTrainerMovement: o treinador que te viu (ou com quem a batalha começou) fica te encarando até você sair do mapa
+            const movement = visible && there.session.facing?.includes(object.id) ? "FACE_" + spot.facing.toUpperCase() : object.movement.replace(/^MOVEMENT_TYPE_/, "");
             atores.push({
               id,
               g: gfx.replace(/^OBJ_EVENT_GFX_/, "").toLowerCase().replace(/_/g, "-"),
@@ -131,11 +133,11 @@ export function createViews(ctx: SiteContext) {
               w: info.width,
               h: info.height,
               n: info.frames,
-              m: object.movement.replace(/^MOVEMENT_TYPE_/, ""),
+              m: movement,
               ...(object.rangeX ? { rx: object.rangeX } : {}),
               ...(object.rangeY ? { ry: object.rangeY } : {}),
               ...(STILL_GFX.has(gfx) ? { parado: true } : {}),
-              ...(visible && walks(object.movement.replace(/^MOVEMENT_TYPE_/, "")) ? { a: walkMask(map, object, spot, there, state && state.map === mapId ? state.player : undefined) } : {}),
+              ...(visible && walks(movement) ? { a: walkMask(map, object, spot, there, state && state.map === mapId ? state.player : undefined) } : {}),
               ...(scene ? { cena: { n: scene.n, p: scene.path.map(([x, y]) => [place.ox + x * 16, place.oy + y * 16]) } } : {}),
               ...(visible ? {} : { sai: true }),
               ...(cut ? { corte: cut } : {}),

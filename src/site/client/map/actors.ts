@@ -81,6 +81,10 @@ export interface ActorState {
   exit?: boolean;
   /** a animação do Cut/Rock Smash começou (performance.now); -1: já estava cortada quando a página abriu */
   cutAt?: number;
+  /** o último passo do caminho chega onde o jogo deixou a pessoa: ao parar, vira para o lado que o jogo deixou */
+  settle?: boolean;
+  /** mudou de lugar sem andar (no jogo ela some e aparece lá): some aqui e aparece neste ponto */
+  jump?: { x: number; y: number };
 }
 
 /** ANIM_REMOVE_OBSTACLE: os 4 quadros da árvore partindo (ou da pedra quebrando), 8 quadros do GBA cada; depois ela pisca 32 quadros e some. */
@@ -171,7 +175,12 @@ function walk(state: ActorState, dir: Facing, now: number, dur: number, inPlace 
  * (movimento reduzido).
  */
 export function tick(state: ActorState, now: number, busy: (x: number, y: number) => boolean, random: () => number = Math.random, idle = true): void {
-  if (state.step && now >= state.step.start + state.step.dur) state.step = null;
+  if (state.step && now >= state.step.start + state.step.dur) {
+    state.step = null;
+    while (state.path.length && state.path[0]!.x === state.x && state.path[0]!.y === state.y) state.path.shift();
+    if (state.settle && !state.path.length) state.facing = state.a.l;
+    state.settle = false;
+  }
   if (state.step) return;
   const pick = <T>(list: T[]) => list[Math.floor(random() * list.length) % list.length]!;
   while (state.path.length && state.path[0]!.x === state.x && state.path[0]!.y === state.y) state.path.shift();
@@ -179,6 +188,7 @@ export function tick(state: ActorState, now: number, busy: (x: number, y: number
     const target = state.path[0]!;
     const dir: Facing = target.x !== state.x ? (target.x > state.x ? "right" : "left") : target.y > state.y ? "down" : "up";
     walk(state, dir, now, frames(16));
+    state.settle = state.path.length === 1 && target.x === state.a.x && target.y === state.a.y;
     state.ox = state.x;
     state.oy = state.y;
     state.next = now + frames(16) + frames(pick(MEDIUM));

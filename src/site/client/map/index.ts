@@ -5,8 +5,8 @@ import { ago, clockAt, countdown, duration } from "../format.js";
 import * as live from "../live.js";
 import { account, avatar, photoUrl } from "../account.js";
 import type { Player } from "../types.js";
-import { currentSpot, FORM_ICON, FORMS, BALLOONS, nameOf, pathSpot, spriteUrl, statusIcon, statusLine, stepCounts, walkPath } from "./people.js";
-import { personNode, placePerson, type Person } from "./sprites.js";
+import { currentSpot, FORM_ICON, FORMS, BALLOONS, nameOf, pathSpot, spriteUrl, statusIcon, statusLine, stepCounts, walkAhead, walkPath } from "./people.js";
+import { personLooks, personNode, placePerson, type Person } from "./sprites.js";
 import { updateTiles as drawTiles } from "./tiles.js";
 import { inBox, screenBox } from "./cull.js";
 import { createScene } from "./scene.js";
@@ -637,13 +637,14 @@ export function startMap(data: any): () => void {
       }
       // andou sem viajar: o boneco anda bloco a bloco do ponto de antes até o novo (na mesma vista), como no jogo; o
       // bot salvando de novo no mesmo lugar (sem o caminho) não corta a caminhada que ainda está indo até lá
+      const ahead = known.data.view === entry.view ? walkAhead(known.anim, now) : [];
       const shown = currentSpot(known, now, clock());
       const sameSpot = known.anim && known.data.view === entry.view && known.data.x === entry.x && known.data.y === entry.y && !entry.viagem;
-      if (!sameSpot) known.anim = !entry.viagem && shown.v === entry.view ? walkPath(shown, entry, now) : null;
-      const before = looks(known.data);
+      if (!sameSpot) known.anim = !entry.viagem && shown.v === entry.view ? walkPath(shown, entry, now, ahead) : null;
+      const before = personLooks(known.data);
       known.data = entry;
       // o nome, o estado ou o balão mudaram: só então o boneco é montado de novo (montar de novo à toa pisca)
-      if (before !== looks(entry)) {
+      if (before !== personLooks(entry)) {
         known.node?.remove();
         known.node = null;
       }
@@ -664,10 +665,6 @@ export function startMap(data: any): () => void {
     focusPlayer(wantsPlayer, true);
   }
   let shownWanted = false;
-  /** O que o boneco mostra além do lugar (o nome, o estado, o balão, a forma e o visual): mudou, monta de novo. */
-  function looks(player: Player): string {
-    return JSON.stringify([player.nome, player.estado, player.balao, player.online, player.voce, player.forma, player.visual, player.menina, player.foto, player.cartao ? 1 : 0]);
-  }
   function dropPerson(id: string) {
     people.get(id)?.node?.remove();
     people.delete(id);

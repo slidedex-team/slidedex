@@ -63,7 +63,8 @@ export function parseScene(value: unknown): SiteScene | undefined {
     const path = move.path.slice(0, 64).filter((point): point is [number, number] => Array.isArray(point) && Number.isInteger(point[0]) && Number.isInteger(point[1])).map(([x, y]) => [x, y] as [number, number]);
     return path.length >= 2 ? [{ n: move.n, map: move.map.slice(0, 60), id: move.id.slice(0, 60), path, facing: FACINGS.has(move.facing) ? move.facing : ("down" as const) }] : [];
   });
-  return { objects, hidden: ids(scene.hidden), shown: ids(scene.shown), ...(Object.keys(tiles).length ? { tiles } : {}), ...(revealed.length ? { revealed } : {}), ...(moves.length ? { moves } : {}) };
+  const facing = ids(scene.facing).slice(0, 50);
+  return { objects, hidden: ids(scene.hidden), shown: ids(scene.shown), ...(Object.keys(tiles).length ? { tiles } : {}), ...(revealed.length ? { revealed } : {}), ...(moves.length ? { moves } : {}), ...(facing.length ? { facing } : {}) };
 }
 
 /** A viagem como veio do bot (só os campos que o site usa). */

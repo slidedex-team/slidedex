@@ -1,7 +1,7 @@
 import type { Facing, Player, TrailPoint } from "../types.js";
 import type { Walk } from "./walk.js";
 
-export { STEP_MS, walkPath, type Walk } from "./walk.js";
+export { STEP_MS, walkAhead, walkPath, type Walk } from "./walk.js";
 
 /** Como cada jogador aparece no mapa: o desenho do boneco, o balão, e onde ele está numa viagem ou caminhada. */
 

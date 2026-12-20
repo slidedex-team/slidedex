@@ -73,11 +73,14 @@ export interface PartyCardOptions {
   give?: { item: string };
   /** Aviso do que acabou de acontecer (item dado, tirado...). */
   notice?: string;
+  /** TROCAR: o Pokémon (id) que vai mudar de lugar; a tela pergunta "Mover para onde?". */
+  swap?: number;
 }
 
 // Tela de Pokémon (party menu) como no jogo ; ▲▼ movem o cursor.
 export async function partyCard(container: Container, userId: string, ownerName: string, guildId: string | null, cursor = 0, options: PartyCardOptions = {}): Promise<V2Payload> {
   const { give, notice } = options;
+  const moving = give ? undefined : options.swap;
   const giveItem = give ? container.gameData.item(give.item) : undefined;
   const [party, inPc, settings] = await Promise.all([
     container.game.party(userId),
@@ -91,7 +94,7 @@ export async function partyCard(container: Container, userId: string, ownerName:
   const card = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text(title));
   const files = [];
   // sem o "Escolha um POKéMON." do jogo: aqui se escolhe pelo menu e pelos botões da mensagem; no DAR fica a pergunta do jogo
-  const png = await renderPartyScreen({ versionGroup, party: party.map((owned) => partyScreenMon(container, owned.data)), cursor: slot, message: give ? "Dar a qual POKéMON?" : null }).catch((error: unknown) => {
+  const png = await renderPartyScreen({ versionGroup, party: party.map((owned) => partyScreenMon(container, owned.data)), cursor: slot, message: give ? "Dar a qual POKéMON?" : moving !== undefined ? "Mover para onde?" : null }).catch((error: unknown) => {
     container.logger?.warn("Falha ao desenhar a equipe", error);
     return undefined;
   });
@@ -134,12 +137,32 @@ export async function partyCard(container: Container, userId: string, ownerName:
         new ButtonBuilder().setCustomId(customId("bag", userId, giveItem?.pocket ?? "items", give.item, "voltar")).setLabel("Mochila").setStyle(ButtonStyle.Secondary).setEmoji("🎒"),
       ),
     );
+  } else if (selected && moving !== undefined && party.length > 1) {
+    // TROCAR (o SWITCH da tela de Pokémon): escolhe com quem ele troca de lugar
+    const others = party.flatMap((owned, index) => (owned.id === moving ? [] : [{ owned, index }]));
+    card.addActionRowComponents(
+      row(
+        selectMenu(
+          customId("partyact", userId, moving, "swap"),
+          "Trocar de lugar com qual Pokémon?",
+          others.map(({ owned, index }) => ({
+            label: index + 1 + ". " + pokemonName(container, owned.data) + (owned.data.isEgg ? "" : " · Nv. " + owned.data.level),
+            value: String(owned.id),
+            emoji: componentEmoji(container.emojis.pokemon(owned.data.species)),
+          })),
+        ),
+      ),
+    );
+    card.addActionRowComponents(row(new ButtonBuilder().setCustomId(customId("partyact", userId, moving, "party")).setLabel("Cancelar").setStyle(ButtonStyle.Secondary).setEmoji("↩️")));
   } else if (selected) {
     const name = pokemonName(container, selected.data);
     card.addActionRowComponents(row(partySelect(container, party, customId("party", userId), "Escolha um Pokémon", slot)));
     card.addActionRowComponents(
       row(
         new ButtonBuilder().setCustomId(customId("partyact", userId, selected.id, "info")).setLabel(("Resumo de " + name).slice(0, 80)).setStyle(ButtonStyle.Primary).setEmoji("📋"),
+        // TROCAR muda de lugar com outro; líder põe em primeiro (o que sai na frente da batalha e conta nos encontros)
+        ...(party.length > 1 ? [new ButtonBuilder().setCustomId(customId("partyact", userId, selected.id, "trocar")).setLabel("Trocar").setStyle(ButtonStyle.Secondary).setEmoji("🔄")] : []),
+        ...(slot > 0 ? [new ButtonBuilder().setCustomId(customId("partyact", userId, selected.id, "lider")).setLabel("Tornar líder").setStyle(ButtonStyle.Secondary).setEmoji("⭐")] : []),
         new ButtonBuilder().setCustomId(customId("partyact", userId, selected.id, "item")).setLabel("Item").setStyle(ButtonStyle.Secondary).setEmoji("🎒"),
         // CURSOR_OPTION_MAIL: quem segura uma carta tem a opção CARTA (ler ou tirar)
         ...(isMail(selected.data.heldItem) ? [new ButtonBuilder().setCustomId(customId(MAIL_PREFIX, userId, "read", selected.id)).setLabel("Carta").setStyle(ButtonStyle.Secondary).setEmoji("✉️")] : []),

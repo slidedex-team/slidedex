@@ -105,6 +105,21 @@ test("pessoas: quem mudou de lugar no jogo anda até o lugar novo, bloco a bloco
   assert.ok(now <= frames(16) * 5 + 50);
 });
 
+test("pessoas: no fim do caminho da cena a pessoa vira para o lado em que o jogo a deixou e, FACE_<lado>, fica assim", () => {
+  // o treinador que veio até você pela esquerda termina olhando para a esquerda (o lado que o jogo mandou), não para onde andou
+  const state = newState(actor({ x: 160, y: 208, l: "left", m: "FACE_LEFT" }), 0);
+  Object.assign(state, { x: 160, y: 160, facing: "down" });
+  state.path = lPath(state, { x: 160, y: 208 });
+  let now = 0;
+  for (; now < 5000; now += 10) tick(state, now, () => false, seeded(3));
+  assert.deepEqual([state.x, state.y, state.facing], [160, 208, "left"]);
+  // quem olha em volta e muda de lugar sem andar não fica preso: o lado só é o do jogo ao chegar
+  const looking = newState(actor({ m: "LOOK_AROUND" }), 0);
+  looking.path = lPath(looking, { x: 192, y: 160 });
+  tick(looking, 0, () => false, seeded(1));
+  assert.equal(looking.facing, "right");
+});
+
 test("pessoas: a árvore que a viagem corta parte em 4 quadros (8 do GBA cada) e volta quando o boneco sai do mapa", () => {
   assert.equal(isCut(undefined, 5), false);
   // começa antes de o boneco pisar nela: quando ele chega, ela já partiu e sumiu
@@ -147,6 +162,31 @@ test("mapa do site: as pessoas e os blocos animados de cada vista", { skip: !has
   assert.ok([...cells].every((value, index) => index % 3 !== 2 || value >> 1 < map.animacao.variants.length));
   assert.equal((await get("/img/folha/" + lady.g + ".png")).status, 200);
   assert.equal((await get(body.mapas.MAP_PALLET_TOWN!.acima.split("?")[0]!)).status, 200);
+});
+
+test("mapa do site: o treinador que te viu fica te encarando (FACE_<lado>) até você sair do mapa", { skip: !hasAssets && "sem assets (npm run assets)" }, async () => {
+  const site = await createSite({ env: ENV });
+  const cookies = parseCookies(sessionCookie(authConfig(ENV)!, { id: USER, name: "ash", avatar: null, guilds: ["111111111111111111"] }).split(";")[0]);
+  let at = Date.now();
+  const sync = (session: object) =>
+    site.handle({
+      method: "POST",
+      pathname: "/api/sincronizar",
+      search: new URLSearchParams(),
+      cookies: {},
+      authorization: "Bearer token-teste",
+      body: { players: [{ userId: USER, name: "ash", female: false, guilds: ["111111111111111111"], updatedAt: (at += 1000), state: { map: "MAP_ROUTE9", player: { x: 28, y: 7, facing: "left", elevation: 3 }, flags: [], vars: {}, visited: ["MAP_ROUTE9"], session } }] },
+    });
+  const camper = async () => {
+    const reply = await site.handle({ method: "GET", pathname: "/api/eu/atores", search: new URLSearchParams("vista=kanto"), cookies });
+    return (JSON.parse(reply.body.toString()) as { atores: Actor[] }).atores.find((entry) => entry.id === "MAP_ROUTE9:obj4")!;
+  };
+  await sync({ objects: {}, hidden: [], shown: [] });
+  assert.equal((await camper()).m, "LOOK_AROUND");
+  await sync({ objects: { obj4: { x: 27, y: 7, facing: "right" } }, hidden: [], shown: [], facing: ["obj4"] });
+  const seen = await camper();
+  assert.equal(seen.m, "FACE_RIGHT");
+  assert.equal(seen.l, "right");
 });
 
 test("mapa do site: a cena (o Oak indo até você), a árvore que a viagem corta e o mapa visto pelo jogo de outro", { skip: !hasAssets && "sem assets (npm run assets)" }, async () => {

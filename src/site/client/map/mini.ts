@@ -1,8 +1,8 @@
 import { el } from "../dom.js";
 import * as live from "../live.js";
 import type { MapMeta, Player } from "../types.js";
-import { currentSpot, walkPath } from "./people.js";
-import { personNode, placePerson, type Person } from "./sprites.js";
+import { currentSpot, walkAhead, walkPath } from "./people.js";
+import { personLooks, personNode, placePerson, type Person } from "./sprites.js";
 import { updateTiles, type TileView } from "./tiles.js";
 import { createScene } from "./scene.js";
 
@@ -123,11 +123,17 @@ export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: n
         people.set(entry.id, { data: entry, node: null, anim: null });
         continue;
       }
+      // como no mapa grande: a caminhada que ainda vai até lá emenda no caminho novo, e o boneco só é montado de novo quando muda
+      const ahead = known.data.view === entry.view ? walkAhead(known.anim, now) : [];
       const shown = currentSpot(known, now, live.clock());
-      known.anim = !entry.viagem && shown.v === entry.view ? walkPath(shown, entry, now) : null;
+      const sameSpot = known.anim && known.data.view === entry.view && known.data.x === entry.x && known.data.y === entry.y && !entry.viagem;
+      if (!sameSpot) known.anim = !entry.viagem && shown.v === entry.view ? walkPath(shown, entry, now, ahead) : null;
+      const before = personLooks(known.data);
       known.data = entry;
-      known.node?.remove();
-      known.node = null;
+      if (before !== personLooks(entry)) {
+        known.node?.remove();
+        known.node = null;
+      }
     }
     placeLights();
   }

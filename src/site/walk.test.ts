@@ -4,7 +4,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { paths } from "../shared/paths.js";
 import { authConfig, parseCookies, sessionCookie } from "./auth.js";
-import { walkPath } from "./client/map/walk.js";
+import { walkAhead, walkPath } from "./client/map/walk.js";
 import type { Player } from "./client/types.js";
 import { createSite } from "./server.js";
 
@@ -49,4 +49,20 @@ test("mapa do site: quem anda vai pelo caminho de verdade, sem atravessar parede
   assert.deepEqual(walk.points.map((point) => [(point.x - ox) / 16, (point.y - oy) / 16]), tiles);
   assert.equal(walkPath({ x: ox + 20 * 16, y: oy + 2 * 16 }, now, 0), null);
   assert.equal(walkPath({ x: passos[0]!.x, y: passos[0]!.y }, { ...now, passos: undefined }, 0), null);
+
+  // o bot salvou de novo antes de o boneco chegar: a caminhada de agora segue até o fim e emenda no caminho novo, sem pular
+  await move(7, 8);
+  const later = await me();
+  const halfway = walk.start + walk.step * 3.5;
+  const ahead = walkAhead(walk, halfway);
+  assert.deepEqual(ahead, walk.points.slice(4));
+  const from = { x: (walk.points[3]!.x + walk.points[4]!.x) / 2, y: (walk.points[3]!.y + walk.points[4]!.y) / 2 };
+  const chained = walkPath(from, later, halfway, ahead)!;
+  const chainedTiles = chained.points.map((point) => [(point.x - ox) / 16, (point.y - oy) / 16]);
+  assert.deepEqual(chainedTiles[0], tiles[3], "segue do bloco de trás, no meio do passo");
+  assert.equal(chained.start, halfway - chained.step / 2, "com o meio passo já andado: nem pula, nem fica mais lento");
+  assert.deepEqual(chainedTiles.slice(1, ahead.length + 1), tiles.slice(4), "termina a caminhada de antes");
+  assert.deepEqual(chainedTiles.at(-1), [7, 8]);
+  for (let i = 2; i < chainedTiles.length; i++) assert.equal(Math.abs(chainedTiles[i]![0]! - chainedTiles[i - 1]![0]!) + Math.abs(chainedTiles[i]![1]! - chainedTiles[i - 1]![1]!), 1, "um bloco por passo");
+  assert.deepEqual(walkAhead(walk, walk.start + walk.step * walk.points.length), [], "terminou: nada à frente");
 });

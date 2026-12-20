@@ -17,7 +17,7 @@ import { SpriteRepository } from "../../modules/sprites/SpriteRepository.js";
 import { TrainerService } from "../../modules/trainers/TrainerService.js";
 import bag from "../bag/bag.js";
 import { buildButtons, buildCommands } from "../index.js";
-import party from "./party.js";
+import party, { partyActionButton } from "./party.js";
 
 const data = await GameData.load();
 const [text, sprites] = await Promise.all([Translations.load(), SpriteRepository.load()]);
@@ -91,6 +91,47 @@ test(".equipe lider e .equipe posicao: mudam a ordem pela posição na equipe e 
   assert.match(await run(party, "depositar 2"), /PC do Centro Pokémon/);
   assert.deepEqual(await order(), [4, 7, 1]);
   assert.equal(synced.length, 3);
+});
+
+test("tela da equipe: ao escolher um Pokémon, Tornar líder e Trocar (com quem, pelo select) mudam a ordem ali mesmo", async () => {
+  const { container, run, order, synced } = await setup();
+  const team = await container.game.party(ME);
+  const card = await run(party, "");
+  assert.ok(card.includes("partyact:" + ME + ":" + team[0]!.id + ":trocar"), "o primeiro troca de lugar");
+  assert.ok(!card.includes(":lider\""), "o primeiro já é o líder");
+  const press = async (id: string, values?: string[], user = ME) => {
+    const out: { edit?: string; reply?: string } = {};
+    const interaction = {
+      user: { id: user, username: "ash" },
+      guildId: null,
+      isStringSelectMenu: () => Boolean(values),
+      isButton: () => !values,
+      values,
+      deferUpdate: async () => undefined,
+      editReply: async (payload: Sent) => void (out.edit = textOf(payload)),
+      reply: async (payload: Sent) => void (out.reply = textOf(payload)),
+    };
+    await partyActionButton.execute(interaction as never, id.split(":").slice(1), container);
+    return out;
+  };
+  // líder: o terceiro vai para a frente e a tela volta com o aviso e o cursor nele
+  const lead = await press("partyact:" + ME + ":" + team[2]!.id + ":lider");
+  assert.match(lead.edit!, /Squirtle.*agora é o primeiro da equipe/);
+  assert.deepEqual(await order(), [7, 1, 4]);
+  // trocar: a tela pergunta com quem (sem ele mesmo no select) e o select troca os dois
+  const asking = await press("partyact:" + ME + ":" + team[0]!.id + ":trocar");
+  assert.ok(asking.edit!.includes('"custom_id":"partyact:' + ME + ":" + team[0]!.id + ':swap"'));
+  assert.ok(!asking.edit!.includes('"value":"' + team[0]!.id + '"'), "não troca com ele mesmo");
+  assert.ok(asking.edit!.includes("partyact:" + ME + ":" + team[0]!.id + ":party"), "dá para cancelar");
+  const swapped = await press("partyact:" + ME + ":" + team[0]!.id + ":swap", [String(team[1]!.id)]);
+  assert.match(swapped.edit!, /Bulbasaur.*Charmander.*trocaram de lugar \(posições 2 e 3\)/);
+  assert.deepEqual(await order(), [7, 4, 1]);
+  assert.deepEqual(synced, [ME, ME]);
+  // de outra pessoa não mexe; na batalha, avisa só para quem clicou
+  assert.match((await press("partyact:" + ME + ":" + team[0]!.id + ":lider", undefined, "200000000000000002")).reply!, /não é sua/);
+  await container.campaigns.save(ME, { map: "MAP_PALLET_TOWN", battle: { kind: "wild", early: false } } as never);
+  assert.match((await press("partyact:" + ME + ":" + team[0]!.id + ":lider")).reply!, /numa batalha/);
+  assert.deepEqual(await order(), [7, 4, 1]);
 });
 
 test(".equipe posicao: não muda a ordem na batalha, no Cable Club, no meio de algo no .jogar nem viajando", async () => {

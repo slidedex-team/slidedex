@@ -1,4 +1,4 @@
-import { animPositions, CUT_BLINK, CUT_FRAME, CUT_FRAMES, CUT_TOTAL, isCut, lPath, newState, pose, tick, variantFrame, type Actor, type ActorState, type AnimMeta } from "./actors.js";
+import { animPositions, CUT_BLINK, CUT_FRAME, CUT_FRAMES, CUT_TOTAL, isCut, newState, pose, tick, variantFrame, type Actor, type ActorState, type AnimMeta } from "./actors.js";
 import { screenBox } from "./cull.js";
 
 /** A câmera como o mapa desenha (tx e ty já arredondados para o pixel da tela). */
@@ -19,8 +19,8 @@ interface ActorsReply {
 
 const FADE_MS = 450;
 const CHUNK = 256;
-/** Mais longe que isto, quem mudou de lugar aparece direto no lugar novo (some e aparece) em vez de andar até lá. */
-const MAX_WALK = 12 * 16;
+/** Quem muda de lugar sem andar some e aparece neste tempo (cada metade). */
+const JUMP_MS = 220;
 
 /**
  * O que se mexe no mapa, numa camada só (canvas) entre o mapa e os marcadores: os blocos animados do jogo (água,
@@ -151,15 +151,20 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
         continue;
       }
       const moved = known.a.x !== actor.x || known.a.y !== actor.y;
-      const far = Math.abs(known.x - actor.x) + Math.abs(known.y - actor.y) > MAX_WALK;
       if (known.leaving) {
         known.leaving = false;
         known.fade = { from: known.alpha, to: 1, start: now, dur: FADE_MS };
       }
-      if (moved && animate && !far) known.path = lPath({ x: known.x, y: known.y }, actor);
-      else if (moved) Object.assign(known, { x: actor.x, y: actor.y, step: null, path: [] });
-      if (moved || known.a.l !== actor.l) Object.assign(known, { ox: actor.x, oy: actor.y, seq: 0 });
-      if (!known.path.length && (moved || known.a.l !== actor.l)) known.facing = actor.l;
+      // mudou de lugar fora de uma cena (setobjectxy, a história): no jogo ela não anda até lá, aparece no lugar novo;
+      // aqui some devagar e aparece lá (andar em linha reta atravessaria paredes)
+      if (moved && animate) {
+        known.jump = { x: actor.x, y: actor.y };
+        known.fade = { from: known.alpha, to: 0, start: now, dur: JUMP_MS };
+        known.path = [];
+      } else if (moved) Object.assign(known, { x: actor.x, y: actor.y, step: null, path: [] });
+      if (moved || known.a.l !== actor.l || known.a.m !== actor.m) Object.assign(known, { ox: actor.x, oy: actor.y, seq: 0 });
+      // o lado novo do jogo (virou para alguém, o treinador que fica te encarando) vale na hora, se não está andando
+      if (!known.path.length && !known.step && (moved || known.a.l !== actor.l || known.a.m !== actor.m)) known.facing = actor.l;
       known.a = actor;
     }
     for (const [id, state] of actors) {
@@ -240,6 +245,10 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
         if (k >= 1) {
           state.fade = null;
           if (state.leaving) actors.delete(id);
+          else if (state.jump) {
+            Object.assign(state, { x: state.jump.x, y: state.jump.y, ox: state.jump.x, oy: state.jump.y, step: null, path: [], jump: undefined, facing: state.a.l });
+            state.fade = { from: 0, to: 1, start: now, dur: JUMP_MS };
+          }
         }
         active = true;
       }

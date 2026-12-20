@@ -786,6 +786,24 @@ function setObjectPosition(host: ScriptHost, object: WorldObject, position: Posi
   host.state.session.objects[object.id] = position;
 }
 
+/** SetUpTrainerMovement: o treinador fica parado olhando para o lado em que está (GetTrainerFacingDirectionMovementType) até sair do mapa. */
+export function fixTrainerFacing(state: CampaignState, objectId: string): void {
+  const fixed = (state.session.facing ??= []);
+  if (!fixed.includes(objectId)) fixed.push(objectId);
+}
+
+/**
+ * EventScript_TryDoNormalTrainerBattle: lock e faceplayer no treinador com quem falou; se a batalha vai começar,
+ * SetUpTrainerMovement. Só quando quem falou é mesmo esse treinador (uma cena com trainerbattle não vira ninguém).
+ */
+function trainerFacesPlayer(host: ScriptHost, trainer: string, battle: boolean): void {
+  const object = findObject(host, "VAR_LAST_TALKED");
+  if (!object || scriptTrainer(host.world, object.script) !== trainer) return;
+  const position = objectPosition(host.state, object);
+  setObjectPosition(host, object, { ...position, facing: facingBetween(position, host.state.player) });
+  if (battle) fixTrainerFacing(host.state, object.id);
+}
+
 /**
  * TrySpawnObjectEvents: quando a câmera anda, quem foi tirado com removeobject e teve a flag limpa depois volta para o
  * lugar dele (o do template, com setobjectxyperm), se estiver perto da tela. É assim que o Prof. Oak aparece atrás da
@@ -1361,11 +1379,13 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
         if (collectText && args[3]) pushText(host, textOf(host, args[3]));
         return "end";
       }
+      trainerFacesPlayer(host, base, true);
       if (collectText && args[1]) pushText(host, textOf(host, args[1]));
       return pause(host, run, { kind: "battle", trainer, early: false, single: true });
     }
     case "trainerbattle_single": {
       state.vars.TRAINER_BATTLE_OPPONENT_A = args[0]!;
+      trainerFacesPlayer(host, args[0]!, !hasFlag(state, trainerFlag(args[0]!)));
       // já derrotado: o script segue para a fala de depois da batalha
       if (hasFlag(state, trainerFlag(args[0]!))) return "next";
       if (collectText && args[1]) pushText(host, textOf(host, args[1]));
@@ -1375,12 +1395,14 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
     case "trainerbattle_double": {
       // trainerbattle_double TRAINER, intro, derrota, sem Pokémon suficientes[, script de depois]
       state.vars.TRAINER_BATTLE_OPPONENT_A = args[0]!;
+      trainerFacesPlayer(host, args[0]!, false);
       if (hasFlag(state, trainerFlag(args[0]!))) return "next";
       // EventScript_NotEnoughMonsForDoubleBattle: o treinador explica e o script termina
       if (!(await canBattleDouble(host))) {
         if (collectText && args[3]) pushText(host, textOf(host, args[3]));
         return "end";
       }
+      trainerFacesPlayer(host, args[0]!, true);
       if (collectText && args[1]) pushText(host, textOf(host, args[1]));
       const after = args[4] && args[4] !== "FALSE" ? args[4] : undefined;
       return pause(host, run, { kind: "battle", trainer: args[0]!, early: false, single: true, ...(after ? { after } : {}) });

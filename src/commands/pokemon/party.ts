@@ -53,7 +53,7 @@ async function partyAt(container: Container, interaction: ComponentInteraction, 
   return partyCard(container, userId, interaction.user.username, interaction.guildId, Math.max(0, party.findIndex((owned) => owned.id === pokemonId)), notice ? { notice } : {});
 }
 
-// Resumo, item e volta à equipe: partyact:<userId>:<pokemonId>:<info|item|party|pick>
+// Resumo, item, ordem e volta à equipe: partyact:<userId>:<pokemonId>:<info|item|party|pick|lider|trocar|swap> (no swap, o select traz com quem troca)
 export const partyActionButton = defineButton({
   prefix: "partyact",
   async execute(interaction, [userId, pokemonId, action], container) {
@@ -68,6 +68,10 @@ export const partyActionButton = defineButton({
     const picked = action === "pick" && interaction.isStringSelectMenu() ? interaction.values[0] : pokemonId;
     const owned = await ownedBy(interaction, container, userId, picked);
     if (!owned) return;
+    if (action === "lider" || action === "trocar" || action === "swap") {
+      await arrangeFromCard(interaction, container, owned, action);
+      return;
+    }
     await interaction.deferUpdate();
     if (action === "item") {
       await interaction.editReply({ ...(await heldBagCard(container, owned, interaction.guildId)), attachments: [] });
@@ -82,6 +86,42 @@ export const partyActionButton = defineButton({
     await interaction.editReply({ ...payload, attachments: [] });
   },
 });
+
+/** Tornar líder e Trocar pela tela da equipe: as mesmas regras do .equipe lider e do .equipe posicao. */
+async function arrangeFromCard(interaction: ComponentInteraction, container: Container, owned: OwnedPokemon, action: "lider" | "trocar" | "swap") {
+  const userId = owned.ownerId;
+  const party = await container.game.party(userId);
+  const a = party.findIndex((member) => member.id === owned.id);
+  const target = action === "swap" && interaction.isStringSelectMenu() ? Number(interaction.values[0]) : undefined;
+  const b = target === undefined ? -1 : party.findIndex((member) => member.id === target);
+  if (a < 0 || (action === "swap" && b < 0)) {
+    await interaction.reply(ephemeral(errorNotice("A equipe mudou enquanto isso. Abra a equipe de novo.")));
+    return;
+  }
+  const blocker = await partyOrderBlocker(container, userId, container.config.discord.prefix);
+  if (blocker) {
+    await interaction.reply(ephemeral(errorNotice(blocker)));
+    return;
+  }
+  await interaction.deferUpdate();
+  const show = async (cursor: number, options: { notice?: string; swap?: number }) =>
+    interaction.editReply({ ...(await partyCard(container, userId, interaction.user.username, interaction.guildId, cursor, options)), attachments: [] });
+  if (action === "trocar") {
+    await show(a, { swap: owned.id });
+    return;
+  }
+  if (action === "lider" && a === 0) {
+    await show(0, { notice: monLabel(container, owned) + " já é o primeiro da equipe." });
+    return;
+  }
+  const next = action === "lider" ? await container.game.arrangeParty(userId, 0, a, "lead") : await container.game.arrangeParty(userId, a, b);
+  if (!next) {
+    await show(a, { notice: "⚠️ A equipe mudou enquanto isso." });
+    return;
+  }
+  const done = action === "lider" ? "⭐ " + monLabel(container, owned) + " agora é o primeiro da equipe." : "🔄 " + monLabel(container, owned) + " e " + monLabel(container, party[b]!) + " trocaram de lugar (posições " + (a + 1) + " e " + (b + 1) + ").";
+  await show(action === "lider" ? 0 : b, { notice: done });
+}
 
 /**
  * ITEM da tela de equipe: held:<userId>:<pokemonId>:bag:<bolso>:<cursor> navega na mochila, give:<bolso>:<cursor>:<item> dá

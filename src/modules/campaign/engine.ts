@@ -29,6 +29,7 @@ import {
   step,
   tableScript,
   trainerFlag,
+  fixTrainerFacing,
   type MapEntry,
   type ScriptHost,
 } from "./script.js";
@@ -1657,6 +1658,8 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
       const speaker = speakerOf(object.gfx, host.rivalName);
       state.frames.push({ ...snapshot(host, "❗"), ...(speaker ? { speaker } : {}) });
       state.session.objects[object.id] = { ...step(from, facing, Math.max(0, distance - 1)), facing };
+      // trainer_see.c: SetTrainerMovementType e OverrideMovementTypeForObjectEvent, o treinador fica encarando
+      fixTrainerFacing(state, object.id);
       recordMove(state, object.id, Array.from({ length: Math.max(0, distance - 1) + 1 }, (_, index) => step(from, facing, index)), facing);
       state.player.facing = opposite(facing);
       state.vars.VAR_LAST_TALKED = object.id;
