@@ -7,6 +7,7 @@ import type { SiteContext } from "../context.js";
 import type { SiteData } from "../data.js";
 import { feedEntry, feedVisible, parseFeedEvents, parseSightings, parseTournaments, sightingView } from "../feed.js";
 import { tournamentView } from "../tournament.js";
+import { canEncounter, missionAreasOf, missionsView } from "../missions.js";
 import { json, type Route, type SiteRequest } from "../http.js";
 import { npcDetail } from "../npcData.js";
 import { parsePlayers, visualOf, type PlayerRecord } from "../players.js";
@@ -77,6 +78,16 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
     };
   };
 
+  // os lugares com Pokémon selvagem (a região e os de dentro, um por mapa) e a espécie de cada número, para as missões no mapa
+  const shown = new Set(maps.views.flatMap((view) => view.areas.filter((area) => !area.soon).map((area) => area.map)));
+  const missionAreas = missionAreasOf(
+    Object.values(catalog.world.maps).filter((map) => shown.has(map.id)).map((map) => ({ id: map.id, label: mapLabel(map.id), encounters: map.encounters })),
+    (constant) => catalog.data.species(constant.replace(/^SPECIES_/, "").toLowerCase().replace(/_/g, "-"))?.dex,
+  );
+  const missionSpecies = (dex: number) => {
+    const entry = catalog.data.species(dex);
+    return entry ? { slug: entry.name, nome: entry.displayName, types: entry.types } : undefined;
+  };
   const speciesOf = (slug: string) => catalog.speciesBySlug.get(slug) ?? (/^\d+$/.test(slug) ? catalog.data.species(Number(slug)) : undefined);
 
   async function read(url: string, request: SiteRequest): Promise<ApiResult | undefined> {
@@ -99,6 +110,13 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
       if (!user) return ok({ configurado: true, logado: false });
       const record = players.get(user.id);
       return ok({ configurado: true, logado: true, nome: user.name, avatar: avatarUrl(user), perfil: record?.name || null, mapa: record ? stateVersion(record) : START_VERSION, jogo: record ? { lugar: mapLabel(record.state.map), atualizado: record.updatedAt, menina: record.female, ...(visualOf(record) ? { visual: visualOf(record) } : {}), ...playerStatus(catalog.world, record) } : null });
+    }
+    if (slug === "eu" && extra === "missoes" && two) {
+      if (!user) return fail("Entre com o Discord.", 401);
+      const record = players.get(user.id);
+      if (!record) return ok({ jogo: false, missoes: [] });
+      const missoes = missionsView(user.id, record.profile?.missions, { now: Date.now(), areas: missionAreas, visited: record.state.visited, can: canEncounter(record.travel?.abilities), species: missionSpecies });
+      return ok({ jogo: true, missoes });
     }
     if (slug === "eu" && extra === "mapa" && two) return user ? ok(await views.personalMap(user, players.get(user.id))) : fail("Entre com o Discord.", 401);
     if (slug === "eu" && extra === "visual" && two) {

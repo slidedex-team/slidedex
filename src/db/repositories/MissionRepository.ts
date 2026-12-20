@@ -5,6 +5,9 @@ import { achievements, missions } from "../schema.js";
 
 /** O progresso das missões de cada período e as conquistas desbloqueadas. */
 export class MissionRepository {
+  /** Avisa quando o progresso muda (o site mostra as missões no mapa). */
+  onSave: ((userId: string) => void) | undefined;
+
   constructor(private readonly db: Database) {}
 
   async get(userId: string, period: string): Promise<MissionProgress> {
@@ -17,6 +20,7 @@ export class MissionRepository {
       .insert(missions)
       .values({ userId, period, progress: value.progress, done: value.done })
       .onConflictDoUpdate({ target: [missions.userId, missions.period], set: { progress: value.progress, done: value.done } });
+    this.onSave?.(userId);
   }
 
   /** Missões cumpridas no total (todos os períodos). */

@@ -194,6 +194,8 @@ async function main() {
     // os pontos do chat da semana mudam sem salvar o jogo: o placar do site acompanha
     if (container.chat) container.chat.onPoints = (userId) => sync.notify(userId);
     if (container.seasons) container.seasons.onPoints = (userId) => sync.notify(userId);
+    // as missões mudam sem salvar o jogo (o chat, uma batalha entre jogadores): o mapa do site acompanha
+    if (container.missions) container.missions.onSave = (userId) => sync.notify(userId);
     setJourneyRouteSource((userId) => sync.routeImage(userId));
     sync.pushAll().then(
       (count) => logger.info(`Progresso de ${count} jogador(es) enviado ao site.`),

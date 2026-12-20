@@ -3,6 +3,7 @@ import path from "node:path";
 import { newGame, type CampaignState, type Journey } from "../modules/campaign/state.js";
 import { lookCode, parseLook, parseRedLook, type LeafLook, type RedLook } from "../modules/look/catalog.js";
 import type { SiteActivity, SiteMon, SiteProfile, SiteScene, SiteState, SiteTravel } from "../modules/site/SiteSync.js";
+import { parseMissions } from "./missions.js";
 
 const ACTIVITIES = new Set<SiteActivity>(["selvagem", "treinador", "jogador", "troca", "loja", "pc", "minijogo", "lendo"]);
 
@@ -120,6 +121,7 @@ export function parseProfile(value: unknown): SiteProfile | undefined {
     return [{ species: species(m.species), level: count(m.level, 100), hp: count(m.hp, 999), maxHp: count(m.maxHp, 999), ...(typeof m.nickname === "string" && m.nickname ? { nickname: m.nickname.slice(0, 12) } : {}), ...(typeof m.form === "string" && /^[a-z]{1,12}$/.test(m.form) ? { form: m.form } : {}), ...(m.shiny ? { shiny: true } : {}), ...(m.egg ? { egg: true } : {}) }];
   };
   const champion = profile.champion;
+  const missions = parseMissions(profile.missions);
   return {
     trainerId: count(profile.trainerId, 65535),
     startedAt: count(profile.startedAt),
@@ -171,6 +173,7 @@ export function parseProfile(value: unknown): SiteProfile | undefined {
     team: (Array.isArray(profile.team) ? profile.team : []).slice(0, 6).flatMap(mon),
     caught: (Array.isArray(profile.caught) ? profile.caught : []).slice(0, 500).map(species).filter(Boolean),
     ...(champion && typeof champion.at === "string" ? { champion: { at: champion.at.slice(0, 40), ...(typeof champion.playMs === "number" ? { playMs: count(champion.playMs) } : {}), species: (Array.isArray(champion.species) ? champion.species : []).slice(0, 6).map(species).filter(Boolean) } } : {}),
+    ...(missions ? { missions } : {}),
   };
 }
 

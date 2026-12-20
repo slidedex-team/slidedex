@@ -7,6 +7,7 @@ import { useGameEvents, useSightings, whenOf } from "../events.js";
 import { store } from "../dom.js";
 import { capital, clockAt } from "../format.js";
 import { useTitle } from "../hooks/usePage.js";
+import { useMe } from "../hooks/useMe.js";
 import { useQuery } from "../hooks/useQuery.js";
 import { setMapMarks, showPlaceOnMap, startMap } from "../map/index.js";
 
@@ -17,7 +18,34 @@ const LAYERS: [string, string, string][] = [
   ["door", "door-open", "Portas"],
   ["item", "circle-dot", "Itens"],
   ["eventos", "sparkles", "Aparições e Surto"],
+  ["missoes", "scroll-text", "Missões"],
 ];
+
+/** GET /api/eu/missoes: as missões de agora e onde dá para cumprir cada uma. */
+interface MissionView {
+  id: string;
+  periodo: "dia" | "semana";
+  texto: string;
+  valor: number;
+  meta: number;
+  feita: boolean;
+  onde?: "lugares" | "surto" | "aparicoes";
+  lugares?: { mapa: string; nome: string }[];
+  especie?: string;
+  tipo?: string;
+}
+
+/** As missões de quem joga (de 30 em 30 segundos: o bot manda o progresso quando ele muda). */
+function useMissions(): MissionView[] {
+  const me = useMe();
+  const { data, reload } = useQuery<{ missoes: MissionView[] }>(me?.jogo ? "/api/eu/missoes" : null);
+  useEffect(() => {
+    if (!me?.jogo) return;
+    const timer = window.setInterval(() => void reload(), 30_000);
+    return () => window.clearInterval(timer);
+  }, [me?.jogo, reload]);
+  return data?.missoes ?? [];
+}
 
 /**
  * A moldura do mapa em tela cheia. Quem desenha e mexe nela é o motor imperativo (client/map/index.ts), pelos ids: o
@@ -142,6 +170,14 @@ function NowRow({ art, title, name, place, children, onGo }: { art: ReactNode; t
   );
 }
 
+function MissionBar({ value, goal }: { value: number; goal: number }) {
+  return (
+    <span className="hpbar mission" aria-label={value + " de " + goal}>
+      <span style={{ width: Math.round((100 * value) / Math.max(1, goal)) + "%" }} />
+    </span>
+  );
+}
+
 function HpBar({ hp }: { hp: number }) {
   return (
     <span className="hpbar" aria-label={"HP " + hp + "%"}>
@@ -157,6 +193,8 @@ function HpBar({ hp }: { hp: number }) {
 function NowCard() {
   const sightings = useSightings();
   const events = useGameEvents();
+  const allMissions = useMissions();
+  const [turn, setTurn] = useState<Record<string, number>>({});
   const [open, setOpen] = useState(() => store.get("mapa-agora") === "1");
   const agora = events?.agora ?? null;
   const place = agora?.lugar?.mapa ?? null;
@@ -172,12 +210,51 @@ function NowCard() {
     );
     return () => setMapMarks("aparicao", []);
   }, [key]);
+  // só as missões que o mapa ajuda a cumprir, e que ainda não foram cumpridas: com lugares, o Surto de agora ou as aparições
+  const surto = agora?.tipo === "surto" && place ? place : null;
+  const missions = allMissions.filter((mission) => !mission.feita && ((mission.onde === "lugares" && mission.lugares?.length) || (mission.onde === "surto" && surto) || (mission.onde === "aparicoes" && sightings.length)));
+  const missionKey = missions.map((mission) => mission.id + ":" + (mission.lugares?.length ?? 0)).join(",");
+  useEffect(() => {
+    setMapMarks(
+      "missao",
+      missions.flatMap((mission) => (mission.onde === "lugares" ? (mission.lugares ?? []).map((spot) => ({ nome: mission.texto, emoji: "📋", mapa: spot.mapa, efeito: "Missão " + (mission.periodo === "dia" ? "do dia" : "da semana") + ": " + mission.texto + ".", tom: "missao" as const })) : [])),
+    );
+    return () => setMapMarks("missao", []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [missionKey]);
   const event = agora ?? events?.proximos[0];
   // no celular, ir até o lugar recolhe a lista para o mapa aparecer (sem mudar o que ficou guardado)
   const go = (map: string) => {
     if (window.matchMedia("(max-width:767px)").matches) setOpen(false);
     showPlaceOnMap(map);
   };
+  /** Cada clique leva ao próximo lugar da missão (os já visitados primeiro). */
+  const goMission = (mission: MissionView) => {
+    const spots = mission.onde === "surto" && surto ? [surto] : mission.onde === "aparicoes" ? sightings.map((sighting) => sighting.mapa) : (mission.lugares ?? []).map((spot) => spot.mapa);
+    if (!spots.length) return;
+    const index = (turn[mission.id] ?? 0) % spots.length;
+    setTurn({ ...turn, [mission.id]: index + 1 });
+    go(spots[index]!);
+  };
+  const missionRows: ReactNode[] = missions.map((mission) => {
+    const spots = mission.onde === "lugares" ? (mission.lugares ?? []) : [];
+    const next = spots.length ? spots[(turn[mission.id] ?? 0) % spots.length] : undefined;
+    const count = mission.onde === "aparicoes" ? sightings.length : spots.length;
+    const where = mission.onde === "surto" ? (agora?.lugar?.nome ?? "Surto") : mission.onde === "aparicoes" && sightings.length === 1 ? sightings[0]!.lugar : count === 1 ? spots[0]!.nome : count + " lugares";
+    return (
+      <NowRow
+        key={"m-" + mission.id}
+        art={mission.especie ? <PokemonSprite slug={mission.especie} kind="icon" size={32} lazy={false} /> : <Icon name="scroll-text" />}
+        title={"Missão " + (mission.periodo === "dia" ? "do dia" : "da semana") + ". " + (spots.length > 1 ? "O botão vai de um lugar para o outro (os que você já visitou primeiro)" + (next ? "; o próximo é " + next.nome : "") + "." : "")}
+        name={mission.texto}
+        place={where}
+        onGo={() => goMission(mission)}
+      >
+        <MissionBar value={mission.valor} goal={mission.meta} />
+        {mission.valor + "/" + mission.meta + " · missão " + (mission.periodo === "dia" ? "do dia" : "da semana")}
+      </NowRow>
+    );
+  });
   const rows: ReactNode[] = sightings.map((sighting) => (
     <NowRow
       key={sighting.id}
@@ -204,13 +281,20 @@ function NowCard() {
         {agora ? "Até " + clockAt(event.fim) : capital(whenOf(event.inicio)) + " até " + clockAt(event.fim)}
       </NowRow>,
     );
+  if (missionRows.length && rows.length)
+    rows.push(
+      <p key="m-sec" className="now-sec">
+        Suas missões
+      </p>,
+    );
+  rows.push(...missionRows);
   if (!rows.length) return null;
   if (rows.length === 1) return <div className="map-now single">{rows}</div>;
   const toggle = () => {
     store.set("mapa-agora", open ? null : "1");
     setOpen(!open);
   };
-  const summary = [sightings.length ? (sightings.length === 1 ? "1 aparição" : sightings.length + " aparições") : "", agora ? agora.nome : event ? "Próximo: " + event.nome : ""].filter(Boolean).join(" · ");
+  const summary = [sightings.length ? (sightings.length === 1 ? "1 aparição" : sightings.length + " aparições") : "", agora ? agora.nome : event ? "Próximo: " + event.nome : "", missions.length ? (missions.length === 1 ? "1 missão" : missions.length + " missões") : ""].filter(Boolean).join(" · ");
   const extra = sightings.length < 3 && event ? (event.especie ? <PokemonSprite slug={event.especie.slug} kind="icon" size={32} lazy={false} /> : <span className="emo">{event.emoji}</span>) : null;
   return (
     <div className={"map-now" + (open ? " open" : "")}>

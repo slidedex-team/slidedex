@@ -22,7 +22,8 @@ export interface MapMark {
   mapa: string;
   efeito: string;
   especie?: string;
-  tom: "evento" | "aparicao";
+  /** missao: os lugares onde dá para cumprir uma missão (só o contorno e uma etiqueta, sem balão) */
+  tom: "evento" | "aparicao" | "missao";
   hp?: number;
 }
 const marks = new Map<string, MapMark[]>();
@@ -415,12 +416,14 @@ export function startMap(data: any): () => void {
    * que leva até ele, em cada mapa do caminho (Kanto, a entrada, o andar de cima) e, no próprio mapa, no meio dele.
    */
   function paintEvent() {
-    for (const node of stage.querySelectorAll(".ev-zone,.ev-pin")) node.remove();
+    for (const node of stage.querySelectorAll(".ev-zone,.ev-pin,.ms-zone,.ms-pin")) node.remove();
     if (!view) return;
+    paintMissions();
     const off = hidden.has("eventos");
     const zones = new Set<string>();
     const pins: { mark: MapMark; x: number; y: number }[] = [];
     for (const mark of allMarks()) {
+      if (mark.tom === "missao") continue;
       const spots: { x: number; y: number }[] = [];
       if (view.id === data.region)
         for (const area of view.areas.filter((entry) => entry.map === mark.mapa && !entry.soon)) {
@@ -457,12 +460,54 @@ export function startMap(data: any): () => void {
         const pin = el(
           "div",
           { class: "ev-pin " + mark.tom, style: "left:" + x + "px;top:" + y + "px;--ox:" + ox + ";--oy:" + oy, title: mark.nome, "data-layer": "eventos" },
-          pinCanvas(mark.tom, mark.especie, mark.hp),
+          pinCanvas(mark.tom === "evento" ? "evento" : "aparicao", mark.especie, mark.hp),
           mark.especie ? null : el("b", { class: "ev-emoji" }, mark.emoji),
         );
         pin.hidden = off;
         stage.append(pin);
       });
+  }
+  /**
+   * Os lugares das missões: o contorno azul da rota (ou do andar, dentro da caverna) e uma etiqueta no canto; o que fica
+   * num lugar fechado ganha a etiqueta na porta de cada mapa do caminho. Várias missões no mesmo lugar: uma etiqueta só.
+   */
+  function paintMissions() {
+    const off = hidden.has("missoes");
+    const byMap = new Map<string, string[]>();
+    for (const mark of allMarks()) {
+      if (mark.tom !== "missao") continue;
+      if (!byMap.has(mark.mapa)) byMap.set(mark.mapa, []);
+      if (!byMap.get(mark.mapa)!.includes(mark.nome)) byMap.get(mark.mapa)!.push(mark.nome);
+    }
+    const chips = new Map<string, { x: number; y: number; names: Set<string> }>();
+    const chip = (x: number, y: number, names: string[]) => {
+      const key = Math.round(x) + "," + Math.round(y);
+      if (!chips.has(key)) chips.set(key, { x, y, names: new Set() });
+      for (const name of names) chips.get(key)!.names.add(name);
+    };
+    for (const [map, names] of byMap) {
+      const areas = view.areas.filter((entry) => entry.map === map && !entry.soon);
+      for (const area of areas) {
+        const zone = el("div", { class: "ms-zone", style: box(area), "data-layer": "missoes" });
+        zone.hidden = off;
+        stage.append(zone);
+        const middle = centerOf(area);
+        chip(middle.x, middle.y, names);
+      }
+      if (areas.length) continue;
+      const chain = chainOf(map);
+      const at = chain.indexOf(view.id);
+      if (at >= 0 && at < chain.length - 1) {
+        const door = parents[chain[at + 1]];
+        chip(door.x, door.y - 16, names);
+      }
+    }
+    for (const { x, y, names } of chips.values()) {
+      const list = [...names];
+      const node = el("div", { class: "ms-pin", style: "left:" + x + "px;top:" + y + "px", title: "Missão: " + list.join("; "), "data-layer": "missoes" }, icon("scroll-text"), list.length > 1 ? el("b", null, String(list.length)) : null);
+      node.hidden = off;
+      stage.append(node);
+    }
   }
   eventWatchers.add(paintEvent);
   offs.push(() => eventWatchers.delete(paintEvent));

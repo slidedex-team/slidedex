@@ -3,14 +3,27 @@ import { currentHpOf, maxHpOf } from "../../domain/evolution/stats.js";
 import type { CampaignRow } from "../../db/schema.js";
 import type { Activity } from "../activity/activity.js";
 import { currentStreak, weekKey } from "../chat/rules.js";
-import { achievementStats } from "../missions/service.js";
+import { achievementStats, currentMissions } from "../missions/service.js";
+import type { Mission, MissionProgress } from "../missions/rules.js";
 import { seasonKey } from "../season/rules.js";
-import type { SiteFeedEvent, SiteProfile } from "./SiteSync.js";
+import type { SiteFeedEvent, SiteMission, SiteProfile } from "./SiteSync.js";
+
+const siteMissions = (group: { missions: Mission[]; saved: MissionProgress }, periodo: SiteMission["periodo"]): SiteMission[] =>
+  group.missions.map((mission) => ({
+    id: mission.id,
+    periodo,
+    kind: mission.kind,
+    target: mission.target,
+    progress: Math.min(mission.target, group.saved.progress[mission.id] ?? 0),
+    done: group.saved.done.includes(mission.id),
+    ...(mission.type ? { type: mission.type } : {}),
+    ...(mission.species !== undefined ? { species: mission.species } : {}),
+  }));
 
 /** O perfil público do site a partir do banco: o cartão de treinador, a equipe, as conquistas, a Pokédex e o chat. */
 export async function siteProfile(container: Container, row: CampaignRow, now = Date.now()): Promise<SiteProfile> {
   const userId = row.userId;
-  const [[stats], trainer, party, unlocked, progress, dex, chat] = await Promise.all([
+  const [[stats], trainer, party, unlocked, progress, dex, chat, missions] = await Promise.all([
     container.trainers.rankingStats(userId),
     container.trainers.find(userId),
     container.game.party(userId),
@@ -18,6 +31,7 @@ export async function siteProfile(container: Container, row: CampaignRow, now = 
     achievementStats(container, userId),
     container.pokedex?.get(userId),
     container.chat?.player(userId),
+    container.missions ? currentMissions(container, userId, now) : undefined,
   ]);
   const week = weekKey(now);
   const points = (await container.chat?.pointsOf(userId, week)) ?? [];
@@ -68,6 +82,7 @@ export async function siteProfile(container: Container, row: CampaignRow, now = 
     }),
     caught: [...(dex?.caught ?? [])].sort((a, b) => a - b),
     ...(first ? { champion: { at: first.at, ...(first.playMs !== undefined ? { playMs: first.playMs } : {}), species: first.mons.map((mon) => mon.species) } } : {}),
+    ...(missions ? { missions: { day: missions.daily.period.slice(2), week: missions.weekly.period.slice(2), list: [...siteMissions(missions.daily, "dia"), ...siteMissions(missions.weekly, "semana")] } } : {}),
   };
 }
 

@@ -1,7 +1,8 @@
 import type { Logger } from "../../core/logger.js";
 import type { CampaignRow } from "../../db/schema.js";
 import type { RankingStats } from "../../db/repositories/TrainerRepository.js";
-import type { AchievementStats } from "../missions/rules.js";
+import type { AchievementStats, MissionKind } from "../missions/rules.js";
+import type { PokemonType } from "../../domain/types.js";
 import type { CampaignState, FieldAbilities } from "../campaign/state.js";
 import { parseLook, parseRedLook } from "../look/catalog.js";
 
@@ -84,6 +85,21 @@ export interface SiteProfile {
   caught: number[];
   /** A primeira entrada no Hall of Fame: quando e com quem. */
   champion?: { at: string; playMs?: number; species: number[] };
+  /** As missões de agora (o dia e a semana de Brasília), com o progresso: o mapa do site marca onde dá para cumprir. */
+  missions?: { day: string; week: string; list: SiteMission[] };
+}
+
+/** Uma missão do dia ou da semana como o site recebe. */
+export interface SiteMission {
+  id: string;
+  periodo: "dia" | "semana";
+  kind: MissionKind;
+  target: number;
+  progress: number;
+  done: boolean;
+  /** catch-type: o tipo; featured: a espécie. */
+  type?: PokemonType;
+  species?: number;
 }
 
 /** Um acontecimento que vai para o "Acontecendo" do site (o mesmo do canal de atividade, só os dados). */

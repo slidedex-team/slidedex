@@ -66,6 +66,7 @@ Mostra o que a conversa no chat já fez pelo seu jogo:
 - Fechar as 3 do dia paga 3 Ultra Balls; as 3 da semana, 2 Rare Candy.
 - As do dia trocam à meia-noite de Brasília e as da semana na segunda.
 - O `.missoes` mostra o progresso com barras, os prêmios, o bônus de fechar todas e o Pokémon da semana.
+- No **mapa do site**, as missões que dependem de lugar aparecem no cartão Agora no mapa (em **Suas missões**) e no mapa: capturar de um tipo e o Pokémon da semana marcam as rotas, cavernas e ilhas onde ele aparece do jeito que você consegue encontrar (no mato sempre; na água só com Surf; na pesca só com a vara certa, com 2 Pokémon da Old Rod, 3 da Good Rod e 5 da Super Rod; no Rock Smash só com ele), os lugares já visitados primeiro; o Surto e as aparições usam o lugar de agora. Cada clique no botão leva ao próximo lugar.
 
 ## Pokémon da semana
 
