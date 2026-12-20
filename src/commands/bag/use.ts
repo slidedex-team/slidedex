@@ -3,6 +3,7 @@ import type { CommandContext } from "../../core/commands/types.js";
 import type { Container } from "../../core/container.js";
 import { defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
 import { decideEvolution, decideMove, isFieldUsable, machineMove, partyPicker, useItemFromBag } from "../../modules/items/itemFlow.js";
+import { closestName } from "../../shared/text.js";
 import { errorNotice, notice, noticeCard, type Payload, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
 import { TEACHY_TV, teachyTvCard } from "./teachyTv.js";
 import { FAME_CHECKER_ITEM, fameCheckerCard } from "./fameChecker.js";
@@ -139,16 +140,25 @@ export async function useCommand({ message, args, prefix, container }: CommandCo
     return;
   }
   const last = Number(args.at(-1));
-  const hasSlot = args.length > 1 && Number.isInteger(last) && last >= 1 && last <= 6;
+  const hasSlot = args.length > 1 && /^\d+$/.test(args.at(-1)!);
   const query = (hasSlot ? args.slice(0, -1) : args).join(" ");
-  const item = query ? container.gameData.item(query) : undefined;
-  if (!item) {
+  if (!query) {
     await message.reply(errorNotice(`Use \`${prefix}mochila usar <item> [posição na equipe]\`, por exemplo \`${prefix}mochila usar potion 1\`. Veja seus itens na \`${prefix}mochila\`.`));
     return;
   }
+  const item = container.gameData.item(query);
+  if (!item) {
+    // o mais parecido entre os itens da mochila ("potoin" vira Potion)
+    const bag = await container.bag.get(trainer.userId);
+    const owned = Object.keys(bag).filter((name) => bag[name]! > 0).flatMap((name) => container.gameData.item(name) ?? []);
+    const guess = closestName(query, owned, (entry) => [entry.name, entry.displayName]);
+    const slotText = hasSlot ? " " + last : "";
+    await message.reply(errorNotice(`Não achei o item "${query}" na sua mochila.` + (guess ? ` Você quis dizer \`${prefix}mochila usar ${guess.name}${slotText}\`?` : ` Veja seus itens na \`${prefix}mochila\`.`)));
+    return;
+  }
   const size = hasSlot ? (await container.game.party(trainer.userId)).length : 0;
-  if (hasSlot && last > size) {
-    await message.reply(errorNotice(size ? `Só tem ${size} Pokémon na equipe.` : "Sua equipe está vazia."));
+  if (hasSlot && (last < 1 || last > size)) {
+    await message.reply(errorNotice(size ? `Só tem ${size} Pokémon na equipe. Use uma posição de 1 a ${size}.` : "Sua equipe está vazia."));
     return;
   }
   const payload = await useItem(container, trainer.userId, message.author.username, message.guildId, item.name, hasSlot ? last - 1 : undefined);

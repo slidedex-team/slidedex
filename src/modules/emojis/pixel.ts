@@ -93,7 +93,10 @@ function pixelComponentEmoji(emoji: unknown, resolve: PixelResolver): unknown {
 
 /** Um rótulo que começa com emoji ("🎒 Mochila"): o emoji vai para o campo de emoji (que aceita app emoji) e sai do texto. */
 function splitLabel(label: string): { emoji?: string; label: string } {
+  // o emoji no começo ou, sem ele, no fim ("Próxima página ▶"): no botão, ele vai para o lugar do emoji
   const match = /^\s*(\p{Extended_Pictographic}\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*)\s*/u.exec(label);
+  const end = match ? undefined : /\s*(\p{Extended_Pictographic}\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*)\s*$/u.exec(label);
+  if (end && !KEEP_AS_TEXT.has(bareEmoji(end[1]!)) && end[1] !== "♂" && end[1] !== "♀") return { emoji: end[1], label: stripEmoji(label.slice(0, end.index)) };
   if (!match || KEEP_AS_TEXT.has(bareEmoji(match[1]!)) || match[1] === "♂" || match[1] === "♀") return { label: stripEmoji(label) };
   const rest = stripEmoji(label.slice(match[0].length));
   return { emoji: match[1], label: rest };

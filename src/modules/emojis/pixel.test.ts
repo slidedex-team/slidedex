@@ -56,6 +56,8 @@ test("emoji em pixel: a mensagem do V2 (texto, botões, menus) e a janela do mod
   assert.equal(select.placeholder, "Escolha o lugar…");
   assert.deepEqual([select.options[0].label, select.options[0].emoji.name, select.options[0].description], ["Centro", "place_pokecenter", "Curar"]);
   assert.equal(select.options[1].emoji.name, "e_1f33f");
+  const next = (pixelPayload({ components: [{ type: 1, components: [{ type: 2, style: 2, label: "Próxima página ▶", custom_id: "n" }] }] }, "/channels/1/messages", resolve) as any).components[0].components[0];
+  assert.deepEqual([next.label, next.emoji?.name], ["Próxima página", "e_25b6"], "o emoji do fim do botão também vai para o lugar do emoji");
   assert.equal((body.components[0]!.components[0] as any).content, "### 🏆 Torneio", "o original não muda");
 
   const modal = pixelPayload({ type: 9, data: { title: "✏️ Apelido", custom_id: "m", components: [{ type: 18, label: "💬 Nome", component: { type: 4, custom_id: "n", style: 1, placeholder: "✨ até 10 letras" } }] } }, "/interactions/1/abc/callback", resolve) as any;

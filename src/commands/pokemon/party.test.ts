@@ -134,6 +134,17 @@ test(".equipe info: o resumo é da posição na equipe, não do número de captu
   assert.match(await run(party, "item 2"), /held:/);
 });
 
+test(".equipe pelo nome: info, lider e posicao aceitam o nome (com erro de digitação também)", async () => {
+  const { container, run, order } = await setup();
+  const team = await container.game.party(ME);
+  const squirtle = team.find((owned) => owned.data.species === 7 || String(owned.data.species) === "squirtle")!;
+  assert.ok(squirtle, "o Squirtle está na equipe");
+  assert.ok((await run(party, "info squirtle")).includes("psum:" + ME + ":" + squirtle.id + ":"));
+  assert.match(await run(party, "lider squirtel"), /Squirtle.*agora é o primeiro da equipe/);
+  assert.equal((await order())[0], 7);
+});
+
+
 test(".mochila usar: a posição é a da equipe, com aviso quando ela está vazia", async () => {
   const { container, run } = await setup([1, 4]);
   await container.bag.add(ME, "potion", 1);

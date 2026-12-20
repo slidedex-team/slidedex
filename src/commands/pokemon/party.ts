@@ -18,6 +18,7 @@ import { PARTY_SIZE } from "../../modules/trainers/TrainerService.js";
 import { row, selectMenu } from "../../modules/ui/picker.js";
 import { COLORS, componentEmoji, errorNotice, ephemeral, noticeCard, text, v2, type V2Payload } from "../../modules/ui/v2.js";
 import { partyChoices } from "../slashChoices.js";
+import { closestName, plainName } from "../../shared/text.js";
 
 // o select da tela de Pokémon (party:<userId>, o valor é a posição) e os ▲▼ das mensagens antigas (party:<userId>:<cursor>)
 export const partyButton = defineButton({
@@ -176,10 +177,20 @@ const USAGE: Record<Exclude<PartyAction, "pc">, [string, string]> = {
 };
 
 /** A posição na equipe digitada (1 a 6) como índice, "usage" se não é uma posição, ou o aviso se ela está vazia. */
-function partySlot(raw: string | undefined, size: number): number | string {
+function partySlot(container: Container, raw: string | undefined, party: OwnedPokemon[]): number | string {
+  const size = party.length;
+  if (!raw) return "usage";
+  // pelo nome também (.equipe info charizard): o apelido ou a espécie de quem está na equipe
+  if (!/^\d+$/.test(raw)) {
+    const typed = plainName(raw);
+    const exact = party.findIndex((owned) => plainName(pokemonName(container, owned.data)) === typed || plainName(container.gameData.species(owned.data.species)?.displayName ?? "") === typed);
+    if (exact >= 0) return exact;
+    const guess = closestName(raw, party, (owned) => [pokemonName(container, owned.data), container.gameData.species(owned.data.species)?.displayName ?? ""]);
+    return guess ? party.indexOf(guess) : "usage";
+  }
   const value = Number(raw);
-  if (!raw || !Number.isInteger(value) || value < 1 || value > PARTY_SIZE) return "usage";
-  if (value > size) return size ? "Só tem " + size + " Pokémon na equipe." : "Sua equipe está vazia.";
+  if (value < 1 || value > PARTY_SIZE) return "usage";
+  if (value > size) return size ? "Só tem " + size + " Pokémon na equipe. Use uma posição de 1 a " + size + " ou o nome." : "Sua equipe está vazia.";
   return value - 1;
 }
 
@@ -224,7 +235,7 @@ function summaryPicker(container: Container, userId: string, party: OwnedPokemon
 
 export default defineCommand({
   name: "equipe",
-  description: "Mostra sua equipe (até 6), como o POKéMON do menu do jogo. Pela posição na equipe (1 a 6): info abre o resumo, lider põe em primeiro, posicao troca dois de lugar e item dá ou tira o item. Ex.: .equipe info 2, .equipe lider 3, .equipe posicao 1 2.",
+  description: "Mostra sua equipe (até 6), como o POKéMON do menu do jogo. Pela posição na equipe (1 a 6) ou pelo nome: info abre o resumo, lider põe em primeiro, posicao troca dois de lugar e item dá ou tira o item. Ex.: .equipe info 2, .equipe info charizard, .equipe lider 3, .equipe posicao 1 2.",
   aliases: ["pokemon", "party", "time"],
   usage: "[info|lider|item <posição> | posicao <posição> <posição>]",
   slash: defineSlash({
@@ -247,7 +258,7 @@ export default defineCommand({
   async execute({ message, args, prefix, container }) {
     const trainer = await container.trainers.find(message.author.id);
     if (!trainer) {
-      await message.reply(errorNotice("Você ainda não começou! Use `" + prefix + "iniciar`."));
+      await message.reply(errorNotice("Você ainda não começou! Use `" + prefix + "cadastro`."));
       return;
     }
     const [word, ...rest] = args;
@@ -272,7 +283,7 @@ export default defineCommand({
       await message.reply(party.length ? summaryPicker(container, trainer.userId, party) : errorNotice("Sua equipe está vazia."));
       return;
     }
-    const slots = rest.slice(0, action === "posicao" ? 2 : 1).map((raw) => partySlot(raw, party.length));
+    const slots = rest.slice(0, action === "posicao" ? 2 : 1).map((raw) => partySlot(container, raw, party));
     if (slots.length < (action === "posicao" ? 2 : 1) || slots.includes("usage")) {
       await message.reply(errorNotice(usage));
       return;

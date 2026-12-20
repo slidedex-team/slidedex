@@ -36,7 +36,7 @@ export default defineCommand({
   name: "torneio",
   description: "O torneio do servidor: inscrições, a chave de cada rodada e a sua partida (1 contra 1, nível 50).",
   aliases: ["torneios", "campeonato", "copa"],
-  usage: "[abrir [horas]|entrar|sair|jogar|comecar|cancelar]",
+  usage: "[entrar|sair|jogar|abrir [horas]|começar|cancelar]",
   async execute({ message, args, prefix, container }) {
     const action = ACTIONS[args[0]?.toLowerCase() ?? ""];
     const admin = isAdmin(container, message);
@@ -78,9 +78,14 @@ export default defineCommand({
         await container.teamBattles.save({ ...played.row, messageId: sent.id });
         return;
       }
-      default:
+      default: {
+        if (args[0] && !action) {
+          const words = (admin ? ["entrar", "sair", "jogar", "abrir", "começar", "cancelar"] : ["entrar", "sair", "jogar"]).map((word) => "`" + prefix + "torneio " + word + "`");
+          await reply("Não conheço `" + prefix + "torneio " + args[0] + "`. Use " + words.slice(0, -1).join(", ") + " ou " + words.at(-1) + ".", false);
+          return;
+        }
         await message.reply(v2(tournamentCard(container, tournamentIn(message.guildId), message.author.id, admin)));
-        if (args[0] && !action) await reply("Não conheço `" + prefix + "torneio " + args[0] + "`. Use abrir, entrar, sair, jogar, comecar ou cancelar.", false);
+      }
     }
   },
 });

@@ -252,6 +252,35 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: "play-50", title: "Veterano", emoji: "⏳", description: "50 horas de jogo.", unlocked: (s) => s.playMs >= 50 * HOUR },
 ];
 
+/** De qual número sai o progresso de cada conquista (pelo id, ou pelo começo dele: "caught-25" é caught). */
+const ACHIEVEMENT_STAT: Record<string, { stat: keyof AchievementStats; unit?: number }> = {
+  caught: { stat: "caught" },
+  badge: { stat: "badges" },
+  champion: { stat: "hallOfFame" },
+  shiny: { stat: "shinies" },
+  hatch: { stat: "hatched" },
+  streak: { stat: "bestStreak" },
+  chat: { stat: "chatMessages" },
+  missions: { stat: "missions" },
+  play: { stat: "playMs", unit: HOUR },
+  podium: { stat: "podiums" },
+  win: { stat: "wins" },
+  tournament: { stat: "tournaments" },
+  "tournament-final": { stat: "finals" },
+  link: { stat: "linkWins" },
+  "sighting-1": { stat: "sightingWins" },
+  sighting: { stat: "sightings" },
+  outbreak: { stat: "outbreak" },
+};
+
+/** Quanto já foi feito de uma conquista e a meta ("caught-25": 12 de 25; as de uma vez só têm meta 1). */
+export function achievementProgress(entry: Achievement, stats: Partial<AchievementStats>): { value: number; goal: number } {
+  const [prefix = "", goalText] = entry.id.split("-");
+  const kind = ACHIEVEMENT_STAT[entry.id] ?? ACHIEVEMENT_STAT[prefix] ?? { stat: "caught" as const };
+  const goal = Number(goalText) || 1;
+  return { value: Math.min(Math.floor((stats[kind.stat] ?? 0) / (kind.unit ?? 1)), goal), goal };
+}
+
 export function achievement(id: string | null | undefined): Achievement | undefined {
   return ACHIEVEMENTS.find((entry) => entry.id === id);
 }

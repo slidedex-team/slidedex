@@ -1,7 +1,7 @@
 import { mapLabel } from "../modules/campaign/world.js";
 import { weekEnd, weekKey } from "../modules/chat/rules.js";
 import type { RankingStats } from "../db/repositories/TrainerRepository.js";
-import { ACHIEVEMENTS, type AchievementStats } from "../modules/missions/rules.js";
+import { ACHIEVEMENTS, achievementProgress } from "../modules/missions/rules.js";
 import { rankEntries, rankingCategory } from "../modules/ranking/ranking.js";
 import { seasonEnd, seasonKey } from "../modules/season/rules.js";
 import type { SiteContext } from "./context.js";
@@ -20,25 +20,23 @@ const TABS: { id: string; label: string }[] = [
   { id: "hall-of-fame", label: "Hall of Fame" },
 ];
 
-/** O ícone de cada conquista no site (no Discord é um emoji) e de qual número sai o progresso. */
-const ACHIEVEMENT_KIND: Record<string, { icon: IconName; stat: keyof AchievementStats; unit?: number }> = {
-  caught: { icon: "book-open", stat: "caught" },
-  badge: { icon: "shield", stat: "badges" },
-  champion: { icon: "crown", stat: "hallOfFame" },
-  shiny: { icon: "sparkles", stat: "shinies" },
-  hatch: { icon: "egg", stat: "hatched" },
-  streak: { icon: "flame", stat: "bestStreak" },
-  chat: { icon: "message-square-quote", stat: "chatMessages" },
-  missions: { icon: "check", stat: "missions" },
-  play: { icon: "clock", stat: "playMs", unit: 3_600_000 },
-  podium: { icon: "trophy", stat: "podiums" },
-  win: { icon: "trophy", stat: "wins" },
-  tournament: { icon: "trophy", stat: "tournaments" },
-  "tournament-final": { icon: "trophy", stat: "finals" },
-  link: { icon: "swords", stat: "linkWins" },
-  "sighting-1": { icon: "star", stat: "sightingWins" },
-  sighting: { icon: "star", stat: "sightings" },
-  outbreak: { icon: "sprout", stat: "outbreak" },
+/** O ícone de cada conquista no site (no Discord é um emoji). */
+const ACHIEVEMENT_ICON: Record<string, IconName> = {
+  caught: "book-open",
+  badge: "shield",
+  champion: "crown",
+  shiny: "sparkles",
+  hatch: "egg",
+  streak: "flame",
+  chat: "message-square-quote",
+  missions: "check",
+  play: "clock",
+  podium: "trophy",
+  win: "trophy",
+  tournament: "trophy",
+  link: "swords",
+  sighting: "star",
+  outbreak: "sprout",
 };
 
 /** Os pontos do chat nesta semana nos servidores do site (os de outra semana já não valem). */
@@ -131,11 +129,8 @@ export function createCommunity(ctx: SiteContext, views: SiteViews) {
               posicoes: { passos: position("steps", record, among, now), pokedex: position("pokedex", record, among, now), semana: position("chat-week", record, among, now) },
             },
             conquistas: ACHIEVEMENTS.map((entry) => {
-              const [prefix = "", goalText] = entry.id.split("-");
-              const kind = ACHIEVEMENT_KIND[entry.id] ?? ACHIEVEMENT_KIND[prefix] ?? { icon: "star" as IconName, stat: "caught" as const };
-              const goal = Number(goalText) || 1;
-              const value = Math.floor((data.progress[kind.stat] ?? 0) / (kind.unit ?? 1));
-              return { id: entry.id, nome: entry.title, descricao: entry.description, icone: kind.icon, tem: unlocked.has(entry.id), valor: Math.min(value, goal), meta: goal, titulo: entry.id === data.title };
+              const { value, goal } = achievementProgress(entry, data.progress);
+              return { id: entry.id, nome: entry.title, descricao: entry.description, icone: ACHIEVEMENT_ICON[entry.id.split("-")[0] ?? ""] ?? "star", tem: unlocked.has(entry.id), valor: value, meta: goal, titulo: entry.id === data.title };
             }),
           }
         : {}),

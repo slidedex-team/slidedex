@@ -1,5 +1,13 @@
 # Changelog
 
+## 20 de dezembro de 2026
+
+- **Comando digitado errado:** o bot não fica mais quieto com `.equipr` ou `.mohcila`. Ele responde com o comando mais parecido ("Você quis dizer `.equipe`?"), mantendo o que veio depois.
+- **Equipe pelo nome:** o `.equipe info`, `.equipe lider`, `.equipe posicao` e `.equipe item` aceitam o nome do Pokémon além da posição, mesmo com um erro de digitação (`.equipe info charizard`, `.equipe lider squirtel`).
+- **Erros que ajudam:** `.mochila usar potoin` diz que não achou o item e sugere `.mochila usar potion`; `.dex pikachy` sugere `.dex pikachu`; `.dex 999` diz até que número a Pokédex vai; uma posição maior que a equipe diz quantos Pokémon você tem; e `.torneio` com uma palavra errada mostra só o aviso com as opções certas (sem mandar o cartão junto, e sem listar as do administrador para quem não é).
+- **Conquistas:** o `.conquistas` separa as **Conquistadas** das que **Faltam**, sem riscar as trancadas, e mostra quanto já foi feito de cada uma (Colecionador **6/25**, Tagarela **294/500**).
+- Corrigido: os botões **Próximo ▶** e **Próxima página ▶** (Pokédex, ranking e ajuda) perdiam a seta com os emojis em pixel; agora a seta aparece como nos botões de voltar. Os quadradinhos ▪ ▫ e o 🔸 usados como marcador de lista ficaram do tamanho certo (estavam enormes). E o `.mochila` e o `.equipe` sem cadastro mandavam usar `.iniciar`; agora falam `.cadastro` como o resto.
+
 ## 19 de dezembro de 2026
 
 - **Emojis em pixel:** o bot não usa mais os emojis do Windows ou do celular. Todos os 237 que aparecem nas mensagens, botões, menus e reações viraram emojis em pixel do próprio bot, no estilo do GBA: os que o jogo já tem usam o desenho do FireRed (o Town Map, a Repel, a Safari Ball, a Old Rod, o Coin Case, o TM Case, o Pokémon Center, o PSN e outros) e o resto ganhou um desenho de 16 px com cores chapadas e contorno escuro, como os sprites do jogo. O ♂ e o ♀ dos nomes ficam azul e vermelho, como na tela de resumo. Onde o Discord não mostra esses emojis (título de janela e texto cinza de menu), o emoji sai.

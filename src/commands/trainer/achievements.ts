@@ -4,8 +4,8 @@ import { slashCommand } from "../../core/slash/build.js";
 import { defineSlash } from "../../core/slash/types.js";
 import type { Container } from "../../core/container.js";
 import { customId, defineButton } from "../../core/interactions/types.js";
-import { ACHIEVEMENTS, achievement } from "../../modules/missions/rules.js";
-import { checkAchievements } from "../../modules/missions/service.js";
+import { ACHIEVEMENTS, achievement, achievementProgress } from "../../modules/missions/rules.js";
+import { achievementStats, checkAchievements } from "../../modules/missions/service.js";
 import { COLORS, ephemeral, errorNotice, separator, text, v2, type V2Payload } from "../../modules/ui/v2.js";
 
 const NONE = "none";
@@ -18,10 +18,14 @@ export async function achievementsCard(container: Container, userId: string): Pr
   const unlocked = new Map(((await container.missions?.achievements(userId)) ?? []).map((entry) => [entry.id, entry.at]));
   const title = achievement((await container.trainers.find(userId))?.title);
   const date = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeZone: "America/Sao_Paulo" });
-  const lines = ACHIEVEMENTS.map((entry) => {
-    const at = unlocked.get(entry.id);
-    return at ? entry.emoji + " **" + entry.title + "** · " + entry.description + " _(" + date.format(at) + ")_" : "🔒 ~~" + entry.title + "~~ · " + entry.description;
+  // as que já tem (com a data) e as que faltam, com quanto já foi feito das que contam ("6/25")
+  const stats = await achievementStats(container, userId);
+  const done = ACHIEVEMENTS.filter((entry) => unlocked.has(entry.id)).map((entry) => entry.emoji + " **" + entry.title + "** · " + entry.description + " _(" + date.format(unlocked.get(entry.id)!) + ")_");
+  const missing = ACHIEVEMENTS.filter((entry) => !unlocked.has(entry.id)).map((entry) => {
+    const { value, goal } = achievementProgress(entry, stats);
+    return "🔒 " + entry.title + " · " + entry.description + (goal > 1 ? " **" + value + "/" + goal + "**" : "");
   });
+  const lines = [...(done.length ? ["### Conquistadas", ...done] : []), ...(missing.length ? ["### Faltam", ...missing] : [])];
   const card = new ContainerBuilder()
     .setAccentColor(COLORS.shiny)
     .addTextDisplayComponents(

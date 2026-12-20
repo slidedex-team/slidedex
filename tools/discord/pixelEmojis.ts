@@ -69,7 +69,8 @@ export function pixelize(image: Raw, size = PIXEL_SIZE): Raw {
   if (right < 0) return { width: 1, height: 1, data: new Uint8Array(4) };
   const width = right - left + 1;
   const height = bottom - top + 1;
-  const scale = size / Math.max(width, height);
+  // os símbolos pequenos (▪ ▫ 🔸) continuam pequenos: o desenho só cresce até o tamanho de um emoji cheio
+  const scale = size / Math.max(width, height, image.width * 0.8);
   const tw = Math.max(1, Math.round(width * scale));
   const th = Math.max(1, Math.round(height * scale));
   const side = size + 2;

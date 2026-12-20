@@ -174,7 +174,7 @@ export default defineCommand({
       return;
     }
     if (!(await container.trainers.find(message.author.id))) {
-      await message.reply(errorNotice(`Você ainda não começou! Use \`${prefix}iniciar\`.`));
+      await message.reply(errorNotice(`Você ainda não começou! Use \`${prefix}cadastro\`.`));
       return;
     }
     const pocket = POCKET_ALIASES[args[0]?.toLowerCase() ?? ""] ?? "items";

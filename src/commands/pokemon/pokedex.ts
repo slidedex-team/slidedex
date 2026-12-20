@@ -8,6 +8,7 @@ import { defineButton } from "../../core/interactions/types.js";
 import { dexLimit, hasPokedex, NO_POKEDEX, pokedexFlags } from "../../modules/pokedex/dex.js";
 import { decodeView, DEX_PREFIX, dexCryPayload, dexSelection, pokedexCard, type DexView } from "../../modules/pokedex/present.js";
 import { errorNotice, ephemeral } from "../../modules/ui/v2.js";
+import { closestName } from "../../shared/text.js";
 
 export const pokedexButton = defineButton({
   prefix: DEX_PREFIX,
@@ -64,7 +65,9 @@ export default defineCommand({
       const species = container.gameData.species(/^\d+$/.test(query) ? Number(query) : query.toLowerCase().replace(/\s+/g, "-").replace(/[.’']/g, ""));
       const flags = await pokedexFlags(container, message.author.id);
       if (!species || species.dex > dexLimit(flags)) {
-        await message.reply(errorNotice(`Não achei o Pokémon "${query}" na Pokédex ${flags.national ? "Nacional" : "de Kanto"}.`));
+        // o mais parecido entre os que a Pokédex mostra ("pikachy" vira Pikachu)
+        const guess = /^\d+$/.test(query) ? undefined : closestName(query, container.gameData.allSpecies.filter((entry) => entry.dex <= dexLimit(flags)), (entry) => [entry.name, entry.displayName]);
+        await message.reply(errorNotice(`Não achei o Pokémon "${query}" na Pokédex ${flags.national ? "Nacional" : "de Kanto"}.` + (guess ? ` Você quis dizer \`${prefix}dex ${guess.displayName.toLowerCase()}\`?` : /^\d+$/.test(query) ? ` Ela vai do 1 ao ${dexLimit(flags)}.` : "")));
         return;
       }
       if (!flags.seen.has(species.dex)) {
