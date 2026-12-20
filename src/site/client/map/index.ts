@@ -1,4 +1,6 @@
-import { byId, el, fold, icon, mobile } from "../dom.js";
+import { byId, el, icon, mobile } from "../dom.js";
+import { CARD_OPENED, NOW_OPENED } from "./corner.js";
+import { searchMatches, searchScore } from "./search.js";
 import { ago, clockAt, countdown, duration } from "../format.js";
 import * as live from "../live.js";
 import { account, avatar, photoUrl } from "../account.js";
@@ -849,9 +851,14 @@ export function startMap(data: any): () => void {
         : null,
     );
     if (playerCard) playerCard.replaceWith(node);
-    else mapx.append(node);
+    else {
+      mapx.append(node);
+      // um cartão por vez no canto: abrir o do jogador recolhe a lista do "Agora no mapa"
+      window.dispatchEvent(new CustomEvent(CARD_OPENED));
+    }
     playerCard = node;
   }
+  listen(window, NOW_OPENED, () => playerCard && closePlayerCard());
   function closePlayerCard() {
     playerCard?.remove();
     playerCard = null;
@@ -1947,16 +1954,16 @@ export function startMap(data: any): () => void {
   }
 
   function renderPicker() {
-    const query = fold(jumpQuery.value.trim());
+    const query = jumpQuery.value.trim();
     const parts: any[] = [];
     for (const group of pickerGroups) {
-      const whole = query && fold(group.title + " " + (group.subtitle || "")).includes(query);
+      const whole = query && searchMatches(group.title + " " + (group.subtitle || ""), query);
       // buscando, uma cidade que bate traz junto os lugares de dentro dela
       let keepArea = false;
       const entries = group.entries.filter((entry) => {
         if (!query || whole) return true;
-        if (entry.depth === 0) keepArea = fold(entry.label).includes(query);
-        return keepArea || fold(entry.label).includes(query);
+        if (entry.depth === 0) keepArea = searchMatches(entry.label, query);
+        return keepArea || searchMatches(entry.label, query);
       });
       if (!entries.length) continue;
       parts.push(el("div", { class: "pick-head" }, icon(group.icon), el("span", {}, group.title), group.subtitle ? el("small", {}, group.subtitle) : null));
@@ -2026,7 +2033,20 @@ export function startMap(data: any): () => void {
     jump.addEventListener("click", () => (jumpPop.hidden ? openPicker() : closePicker()));
     jumpQuery.addEventListener("input", () => {
       renderPicker();
-      if (jumpQuery.value.trim()) highlight(0);
+      const query = jumpQuery.value.trim();
+      if (!query) return;
+      // o Enter vai no que mais bate ("viridian forest" é a floresta, não a portaria dela)
+      const list = items();
+      let best = 0;
+      let bestScore = -1;
+      list.forEach((node, index) => {
+        const score = searchScore(node.textContent || "", query);
+        if (score > bestScore) {
+          best = index;
+          bestScore = score;
+        }
+      });
+      highlight(best);
     });
     jumpPop.addEventListener("keydown", (event) => {
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -2156,23 +2176,55 @@ export function startMap(data: any): () => void {
     const first = pointMenu.querySelector(".ctx-opt");
     if (first) first.focus({ preventScroll: true });
   }
-  /** O menu sempre inteiro na tela: sem espaço embaixo (ou à direita, ou com o painel do celular por cima), vai para o outro lado do ponto. */
+  /**
+   * O menu sempre inteiro na tela e sem nada por cima: tenta os quatro lados do ponto e fica no primeiro que não passa da
+   * borda nem fica embaixo do painel, dos botões, da faixa de cima ou do cartão da viagem (o que menos cobrir, se nenhum).
+   */
   function fitPointMenu(px, py) {
     if (!pointMenu) return;
     const box = viewport.getBoundingClientRect();
-    const bottom = box.top + visibleHeight() - 8;
-    const right = box.right - 8;
-    let rect = pointMenu.getBoundingClientRect();
-    let left = px;
-    let top = py;
-    if (rect.bottom > bottom) top = py - rect.height / zoom;
-    if (rect.right > right) left = px - (rect.width + 24) / zoom;
+    const limit = { left: box.left + 8, top: box.top + 8, right: box.right - 8, bottom: box.top + visibleHeight() - 8 };
+    const blockers = [...document.querySelectorAll<HTMLElement>("#mapx .panel, #mapx .mtop, #mapx .mtools, #mapx .map-now, #mapx .trip-card, #mapx .map-status, #mapx .follow-slot > *")]
+      .filter((node) => !node.hidden && getComputedStyle(node).opacity !== "0")
+      .map((node) => node.getBoundingClientRect())
+      .filter((rect) => rect.width > 0 && rect.height > 0);
+    pointMenu.style.left = px + "px";
+    pointMenu.style.top = py + "px";
+    const base = pointMenu.getBoundingClientRect();
+    const overlap = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+    const cost = (dx, dy) => {
+      const rect = { left: base.left + dx, top: base.top + dy, right: base.right + dx, bottom: base.bottom + dy };
+      const area = (rect.right - rect.left) * (rect.bottom - rect.top);
+      const inside = overlap(rect, limit);
+      return area - inside + blockers.reduce((sum, other) => sum + overlap(rect, other), 0);
+    };
+    const sides = [
+      [0, 0],
+      [0, -base.height],
+      [-(base.width + 24), 0],
+      [-(base.width + 24), -base.height],
+    ];
+    let best = sides[0];
+    let bestCost = Infinity;
+    for (const side of sides) {
+      const value = cost(side[0], side[1]);
+      if (value < bestCost - 0.5) {
+        best = side;
+        bestCost = value;
+      }
+      if (value <= 0.5) break;
+    }
+    const left = px + best[0] / zoom;
+    const top = py + best[1] / zoom;
     pointMenu.style.left = left + "px";
     pointMenu.style.top = top + "px";
-    rect = pointMenu.getBoundingClientRect();
+    const rect = pointMenu.getBoundingClientRect();
     // ainda sobrando (tela pequena): encosta na borda
-    if (rect.top < box.top + 8) pointMenu.style.top = top + (box.top + 8 - rect.top) / zoom + "px";
-    if (rect.left < box.left + 8) pointMenu.style.left = left + (box.left + 8 - rect.left) / zoom + "px";
+    if (rect.bottom > limit.bottom) pointMenu.style.top = top - (rect.bottom - limit.bottom) / zoom + "px";
+    if (rect.right > limit.right) pointMenu.style.left = left - (rect.right - limit.right) / zoom + "px";
+    const fixed = pointMenu.getBoundingClientRect();
+    if (fixed.top < limit.top) pointMenu.style.top = parseFloat(pointMenu.style.top) + (limit.top - fixed.top) / zoom + "px";
+    if (fixed.left < limit.left) pointMenu.style.left = parseFloat(pointMenu.style.left) + (limit.left - fixed.left) / zoom + "px";
   }
   function clickMap(event, menu?) {
     if (moved || (event.target as Element).closest(".mk, .ctx") || onControls(event)) return;

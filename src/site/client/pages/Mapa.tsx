@@ -11,6 +11,7 @@ import { useTitle } from "../hooks/usePage.js";
 import { useMe } from "../hooks/useMe.js";
 import { useQuery } from "../hooks/useQuery.js";
 import { setMapMarks, showPlaceOnMap, startMap } from "../map/index.js";
+import { CARD_OPENED, NOW_OPENED } from "../map/corner.js";
 
 const LAYERS: [string, string, string][] = [
   ["players", "users", "Jogadores"],
@@ -224,6 +225,12 @@ function NowCard() {
     return () => setMapMarks("missao", []);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [missionKey]);
+  // o cartão de um jogador abriu no mesmo canto: a lista recolhe (sem mudar o que ficou guardado)
+  useEffect(() => {
+    const collapse = () => setOpen(false);
+    window.addEventListener(CARD_OPENED, collapse);
+    return () => window.removeEventListener(CARD_OPENED, collapse);
+  }, []);
   const event = agora ?? events?.proximos[0];
   // no celular, ir até o lugar recolhe a lista para o mapa aparecer (sem mudar o que ficou guardado)
   const go = (map: string) => {
@@ -307,6 +314,7 @@ function NowCard() {
   if (rows.length === 1) return <div className="map-now single">{rows}</div>;
   const toggle = () => {
     store.set("mapa-agora", open ? null : "1");
+    if (!open) window.dispatchEvent(new CustomEvent(NOW_OPENED));
     setOpen(!open);
   };
   const summary = [sightings.length ? (sightings.length === 1 ? "1 aparição" : sightings.length + " aparições") : "", agora ? agora.nome : event ? "Próximo: " + event.nome : "", missions.length ? (missions.length === 1 ? "1 missão" : missions.length + " missões") : ""].filter(Boolean).join(" · ");

@@ -2,6 +2,9 @@
 
 ## 20 de dezembro de 2026
 
+- **Busca do mapa:** a busca de lugares acha pelo começo das palavras, ignorando pontos e acentos. "mt moon" acha o Mt. Moon, e "torre", "floresta", "ilha", "caverna", "rota 12" e "route12" também funcionam. "ilha" não traz mais a trilha do Mt. Ember, "route 1" não traz a Route 10, e o Enter vai no lugar que mais bate ("viridian forest" abre a floresta, não a portaria).
+- **Janelas do mapa organizadas:** o menu do ponto clicado (Viajar até aqui, Ver este lugar) não fica mais embaixo da lista de jogadores, dos botões ou da faixa de cima; ele abre do lado do ponto que estiver livre. E o canto esquerdo mostra um cartão por vez: abrir o cartão de um jogador recolhe a lista do "Agora no mapa", e abrir a lista fecha o cartão.
+
 - Corrigido: na escolha do Pokémon inicial, o Prof. Oak sumia do laboratório (ele entrava, ia até a mesa e desaparecia). Agora ele fica atrás da mesa, virado para você, como no FireRed. O mesmo vale para toda cena em que alguém sai e volta para o lugar dele enquanto você anda.
 - **Textos do mapa mais naturais:** a caminhada diz "Indo **descer a escada**", "Indo **usar o PC**" e "Indo **pescar com a Old Rod**" em vez de "Indo até Descer a escada". Na frente de uma porta, a pergunta virou "**Sua casa**: entrar?" no lugar de "Entrar: Sua casa?".
 - Na batalha, o nome do Pokémon aparece com o desenho e em negrito também em "ganhou pontos de EXP", "aprendeu" e "quer aprender", como nas outras linhas.
