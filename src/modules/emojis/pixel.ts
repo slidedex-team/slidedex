@@ -9,13 +9,12 @@
 /** Um emoji: o símbolo (com o seletor de variação e as junções ZWJ). Os do jogo (♂, ♀) também entram. */
 export const EMOJI_SEQUENCE = /\p{Extended_Pictographic}\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*/gu;
 
-/** Símbolos que são texto e ficam como estão (marcas e pontuação). */
-const KEEP_AS_TEXT = new Set(["©", "®", "™", "‼", "⁉", "〰", "〽"]);
+/** Símbolos que são texto e ficam como estão (marcas, pontuação e os símbolos do texto do jogo, como o ✕ de "não tem efeito" junto do ◎ e do △). */
+const KEEP_AS_TEXT = new Set(["©", "®", "™", "‼", "⁉", "〰", "〽", "✕", "✚"]);
 
 /** Emojis que usam o mesmo desenho. */
 const ALIASES: Record<string, string> = {
   "✖": "❌",
-  "✕": "❌",
   "✔": "✅",
   "❔": "❓",
 };

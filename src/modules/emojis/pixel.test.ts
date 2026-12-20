@@ -24,6 +24,7 @@ test("emoji em pixel: o texto troca fora do código; sem o desenho, fica o de an
   assert.equal(pixelText("Use \x60🎒 .mochila\x60 ✅", resolve), "Use \x60🎒 .mochila\x60 " + pixel("e_2705"), "dentro de código o app emoji não aparece");
   assert.equal(pixelText("🏆 Campeão", () => undefined), "🏆 Campeão");
   assert.equal(pixelText("© Nintendo", resolve), "© Nintendo");
+  assert.equal(pixelText("◎: É supereficaz! △: Não é muito eficaz ✕: Não tem efeito. Use o ✚", resolve), "◎: É supereficaz! △: Não é muito eficaz ✕: Não tem efeito. Use o ✚", "os símbolos do texto do jogo ficam como texto");
   assert.equal(stripEmoji("🎮 Jogo de Ash"), "Jogo de Ash");
   assert.equal(stripEmoji("Nidoran♂ 🔥"), "Nidoran♂");
   assert.equal(stripEmoji("🎮"), "🎮", "um rótulo que é só o emoji não fica vazio");
