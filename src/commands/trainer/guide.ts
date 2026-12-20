@@ -8,6 +8,7 @@ import { guideTips, storyStep } from "../../modules/guide/rules.js";
 import { currentMissions } from "../../modules/missions/service.js";
 import { seasonKey } from "../../modules/season/rules.js";
 import { COLORS, errorNotice, separator, text, v2, type V2Payload } from "../../modules/ui/v2.js";
+import { addHeading, withTabs } from "../../modules/ui/hub.js";
 import { sightingIn, sightingLine } from "../../modules/sighting/service.js";
 import { guildNames } from "./ranking.js";
 
@@ -62,21 +63,20 @@ export async function guideCard(container: Container, guild: Guild | null, userI
   ).slice(0, 3);
 
   const sighting = sightingIn(guild?.id, now);
-  const card = new ContainerBuilder()
-    .setAccentColor(COLORS.brand)
-    .addTextDisplayComponents(text(...(intro ? ["-# " + intro] : []), "## 🧭 O que fazer agora", "### " + step.title, step.text, "-# Jogue com `" + prefix + "jogar`. O botão ❓ **Ajuda** das telas do jogo também tem dicas de onde você está."))
+  const card = addHeading(new ContainerBuilder().setAccentColor(COLORS.brand), "🧭 O que fazer agora", intro ?? "Jogue com `" + prefix + "jogar`; o botão Ajuda do jogo tem dicas de onde você está.")
+    .addTextDisplayComponents(text("### " + step.title, step.text))
     .addSeparatorComponents(separator())
     .addTextDisplayComponents(
       text(
         "### Hoje",
         eventLine,
         ...(sighting ? [sightingLine(container, sighting) + ". Vá até lá no `" + prefix + "jogar` para enfrentar."] : []),
-        missionLine + " Veja em `" + prefix + "missoes`.",
-        seasonLine + " Veja em `" + prefix + "temporada`.",
+        missionLine,
+        seasonLine,
       ),
     )
     .addSeparatorComponents(separator())
-    .addTextDisplayComponents(text("### Experimente", ...tips.map((tip) => tip.emoji + " " + tip.text), "-# Todos os comandos estão no `" + prefix + "ajuda`."));
+    .addTextDisplayComponents(text("### Experimente", ...tips.map((tip) => tip.emoji + " " + tip.text)));
   return v2(card);
 }
 
@@ -90,6 +90,6 @@ export default defineCommand({
       await message.reply(errorNotice(`Você ainda não começou! Use \`${prefix}cadastro\` para criar o seu treinador.`));
       return;
     }
-    await message.reply(await guideCard(container, message.guild, message.author.id));
+    await message.reply(withTabs(await guideCard(container, message.guild, message.author.id), message.author.id, "agora"));
   },
 });

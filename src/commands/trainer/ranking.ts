@@ -11,6 +11,7 @@ import { seasonKey } from "../../modules/season/rules.js";
 import { RANKING_CATEGORIES, rankEntries, rankingCategory, rankingEmoji, type RankingEntry } from "../../modules/ranking/ranking.js";
 import { RANKING_LIST_ROWS, renderRanking, type RankingRow } from "../../modules/ranking-render/index.js";
 import { attachment, COLORS, componentEmoji, ephemeral, errorNotice, gallery, text, v2, type V2Payload } from "../../modules/ui/v2.js";
+import { withTabs } from "../../modules/ui/hub.js";
 
 const PODIUM = 3;
 const MEMBER_TTL_MS = 10 * 60_000;
@@ -130,7 +131,7 @@ export default defineCommand({
       await message.reply(errorNotice("Não conheço essa categoria. Use uma destas: " + RANKING_CATEGORIES.map((entry) => "`" + entry.label + "`").join(", ") + "."));
       return;
     }
-    await message.reply(await rankingCard(container, message.guild, message.author.id, category));
+    await message.reply(withTabs(await rankingCard(container, message.guild, message.author.id, category), message.author.id, "ranking"));
   },
 });
 
@@ -146,6 +147,6 @@ export const rankingButton = defineButton({
     await interaction.deferUpdate();
     const category = action === "pick" && interaction.isStringSelectMenu() ? interaction.values[0] : first;
     const page = action === "p" ? Number(second) || 0 : undefined;
-    await interaction.editReply({ ...(await rankingCard(container, interaction.guild, userId, category, page)), attachments: [] });
+    await interaction.editReply({ ...withTabs(await rankingCard(container, interaction.guild, userId, category, page), userId, "ranking"), attachments: [] });
   },
 });

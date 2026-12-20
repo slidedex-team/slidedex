@@ -8,6 +8,7 @@ import { monMention } from "../../modules/pokemon/monEmoji.js";
 import { currentMissions, missionLabel, rewardLabel } from "../../modules/missions/service.js";
 import { FEATURED_WEIGHT, type Mission, type MissionProgress } from "../../modules/missions/rules.js";
 import { COLORS, errorNotice, separator, text, v2, type V2Payload } from "../../modules/ui/v2.js";
+import { addHeading, withTabs } from "../../modules/ui/hub.js";
 
 function bar(value: number, target: number): string {
   const filled = Math.round((Math.min(value, target) / target) * 8);
@@ -26,12 +27,10 @@ function missionLines(container: Container, missions: Mission[], saved: MissionP
 export async function missionsCard(container: Container, userId: string, now = Date.now()): Promise<V2Payload> {
   const current = await currentMissions(container, userId, now);
   const ts = (ms: number) => "<t:" + Math.floor(ms / 1000) + ":R>";
-  const card = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text("## 📋 Missões", "Cumpra jogando: os prêmios caem na hora, e fechar todas paga um bônus."));
+  const card = addHeading(new ContainerBuilder().setAccentColor(COLORS.brand), "📋 Missões", "Os prêmios caem na hora, e fechar todas paga um bônus.", "missoes");
   if (current.featured !== undefined) {
     const name = container.gameData.species(current.featured)?.displayName ?? "Pokémon";
-    card.addSeparatorComponents(separator()).addTextDisplayComponents(
-      text("### ⭐ Pokémon da semana: " + monMention(container, current.featured, name), "Ele aparece " + FEATURED_WEIGHT + " vezes mais nos Pokémon selvagens do chat até " + ts(weekEnd(weekKey(now))) + ". Capturar um cumpre a missão da semana."),
-    );
+    card.addTextDisplayComponents(text("⭐ Pokémon da semana: " + monMention(container, current.featured, name) + ", " + FEATURED_WEIGHT + "× mais comum no chat até " + ts(weekEnd(weekKey(now))) + "."));
   }
   card
     .addSeparatorComponents(separator())
@@ -40,6 +39,17 @@ export async function missionsCard(container: Container, userId: string, now = D
       text("### Da semana", ...missionLines(container, current.weekly.missions, current.weekly.saved), "-# Todas as da semana: " + rewardLabel(container, current.weekly.bonus) + ". Novas " + ts(weekEnd(weekKey(now))) + "."),
     );
   return v2(card);
+}
+
+/** O Como funciona das missões. */
+export function missionsInfo(): string[] {
+  return [
+    "## 📋 Missões",
+    "Todo dia tem 3 missões do dia e toda semana 3 da semana. Elas se cumprem sozinhas enquanto você joga: capturar, vencer treinadores, conversar no chat, viajar. O prêmio cai na hora, e fechar todas do dia ou da semana paga um bônus.",
+    "### Pokémon da semana",
+    "Uma espécie por semana aparece " + FEATURED_WEIGHT + " vezes mais nos Pokémon selvagens do chat. Capturar um cumpre a missão da semana.",
+    "-# As do dia trocam à meia-noite de Brasília e as da semana no domingo à noite.",
+  ];
 }
 
 export default defineCommand({
@@ -52,6 +62,6 @@ export default defineCommand({
       await message.reply(errorNotice(`Você ainda não começou! Use \`${prefix}cadastro\`.`));
       return;
     }
-    await message.reply(await missionsCard(container, message.author.id));
+    await message.reply(withTabs(await missionsCard(container, message.author.id), message.author.id, "missoes"));
   },
 });

@@ -7,6 +7,7 @@ import { customId, defineButton } from "../../core/interactions/types.js";
 import { ACHIEVEMENTS, achievement, achievementProgress } from "../../modules/missions/rules.js";
 import { achievementStats, checkAchievements } from "../../modules/missions/service.js";
 import { COLORS, ephemeral, errorNotice, separator, text, v2, type V2Payload } from "../../modules/ui/v2.js";
+import { withTabs } from "../../modules/ui/hub.js";
 
 const NONE = "none";
 /** O máximo de opções de um menu do Discord: passou disso, os títulos continuam num segundo menu. */
@@ -70,7 +71,7 @@ export const achievementsButton = defineButton({
       return;
     }
     await container.trainers.setTitle(userId, value === NONE ? null : (value ?? null));
-    await interaction.update(await achievementsCard(container, userId));
+    await interaction.update(withTabs(await achievementsCard(container, userId), userId, "conquistas"));
   },
 });
 
@@ -84,6 +85,6 @@ export default defineCommand({
       await message.reply(errorNotice(`Você ainda não começou! Use \`${prefix}cadastro\`.`));
       return;
     }
-    await message.reply(await achievementsCard(container, message.author.id));
+    await message.reply(withTabs(await achievementsCard(container, message.author.id), message.author.id, "conquistas"));
   },
 });

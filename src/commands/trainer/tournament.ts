@@ -4,6 +4,7 @@ import type { Container } from "../../core/container.js";
 import { lobbyCard } from "../../modules/multibattle/MultiBattleService.js";
 import { cancelTournament, joinTournament, leaveTournament, openTournament, playMatch, startNow, tournamentCard, tournamentIn } from "../../modules/tournament/service.js";
 import { COLORS, errorNotice, notice, v2 } from "../../modules/ui/v2.js";
+import { withTabs } from "../../modules/ui/hub.js";
 
 const ACTIONS: Record<string, "abrir" | "entrar" | "sair" | "jogar" | "comecar" | "cancelar"> = {
   abrir: "abrir",
@@ -84,7 +85,7 @@ export default defineCommand({
           await reply("Não conheço `" + prefix + "torneio " + args[0] + "`. Use " + words.slice(0, -1).join(", ") + " ou " + words.at(-1) + ".", false);
           return;
         }
-        await message.reply(v2(tournamentCard(container, tournamentIn(message.guildId), message.author.id, admin)));
+        await message.reply(withTabs(v2(tournamentCard(container, tournamentIn(message.guildId), message.author.id, admin)), message.author.id, "torneio"));
       }
     }
   },

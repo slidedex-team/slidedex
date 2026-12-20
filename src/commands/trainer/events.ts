@@ -5,6 +5,7 @@ import { EVENT_INFO, manualEvent, upcomingEvents, WEEKDAY_HOURS, WEEKEND_HOURS, 
 import { announceEventNow, currentEvent, describeEvent, eventTitle, manualEventNow, startManualEvent, stopManualEvent } from "../../modules/events/service.js";
 import { sightingIn, sightingLine } from "../../modules/sighting/service.js";
 import { COLORS, errorNotice, noticeCard, separator, text, v2, type V2Payload } from "../../modules/ui/v2.js";
+import { addHeading, withTabs } from "../../modules/ui/hub.js";
 
 const ts = (ms: number, style: string) => "<t:" + Math.floor(ms / 1000) + ":" + style + ">";
 
@@ -12,20 +13,31 @@ const ts = (ms: number, style: string) => "<t:" + Math.floor(ms / 1000) + ":" + 
 export function eventsCard(container: Container, owner = false, now = Date.now(), guildId?: string | null): V2Payload {
   const prefix = container.config.discord.prefix;
   const active = currentEvent(now);
-  const card = new ContainerBuilder().setAccentColor(active?.kind === "brilho" ? COLORS.shiny : COLORS.brand).addTextDisplayComponents(text("## 🎉 Eventos", "Todo dia tem evento no jogo de todo mundo: das " + WEEKDAY_HOURS[0] + "h às " + WEEKDAY_HOURS[1] + "h nos dias de semana e das " + WEEKEND_HOURS[0] + "h às " + WEEKEND_HOURS[1] + "h no sábado e no domingo (horário de Brasília)."));
-  card.addSeparatorComponents(separator());
+  const card = addHeading(new ContainerBuilder().setAccentColor(active?.kind === "brilho" ? COLORS.shiny : COLORS.brand), "🎉 Eventos", "Todo dia das " + WEEKDAY_HOURS[0] + "h às " + WEEKDAY_HOURS[1] + "h (no fim de semana, das " + WEEKEND_HOURS[0] + "h), para todo mundo.", "eventos");
   card.addTextDisplayComponents(
     active
       ? text("### Agora: " + eventTitle(container, active), describeEvent(container, active), "Até " + ts(active.end, "t") + " (" + ts(active.end, "R") + ").")
       : text("### Agora", "Nenhum evento valendo. O próximo começa " + ts(upcomingEvents(now, 1)[0]!.start, "R") + "."),
   );
   const sighting = sightingIn(guildId, now);
-  if (sighting) card.addSeparatorComponents(separator()).addTextDisplayComponents(text("### Aparição no servidor", sightingLine(container, sighting) + ".", "-# Vá até lá no `" + prefix + "jogar` e use o botão **Enfrentar**. Uma batalha por vez; quem fugir ou perder deixa ele com o HP que sobrou."));
+  if (sighting) card.addSeparatorComponents(separator()).addTextDisplayComponents(text("### Aparição no servidor", sightingLine(container, sighting) + ".", "-# Vá até lá no `" + prefix + "jogar` e use o botão **Enfrentar**."));
   const next = upcomingEvents(now, 6).filter((event) => event.start > now).slice(0, 5);
-  card.addSeparatorComponents(separator()).addTextDisplayComponents(text("### Próximos", ...next.map((event) => "▫️ " + eventTitle(container, event) + ": " + ts(event.start, "f") + " até " + ts(event.end, "t"))));
-  card.addTextDisplayComponents(text("-# ✨ Chuva de Brilho: shiny 8 vezes mais comum. 📈 EXP em Dobro: o dobro de EXP nas batalhas do jogo. 🌿 Surto: metade dos Pokémon do mato do lugar são da espécie do Surto, incluindo os que o FireRed não tem por lá. O aviso sai no canal de avisos do servidor."));
+  card.addSeparatorComponents(separator()).addTextDisplayComponents(text("### Próximos", ...next.map((event) => eventTitle(container, event) + " · " + ts(event.start, "f") + " até " + ts(event.end, "t"))));
   if (owner) card.addTextDisplayComponents(text("-# Dono do bot: `" + prefix + "eventos comecar surto|brilho|exp [horas]` começa um agora (o Surto sorteia o lugar) e `" + prefix + "eventos parar` encerra o que você começou."));
   return v2(card);
+}
+
+/** O Como funciona dos eventos: o horário e o que cada um faz. */
+export function eventsInfo(): string[] {
+  return [
+    "## 🎉 Eventos",
+    "Todo dia tem evento no jogo de todo mundo: das " + WEEKDAY_HOURS[0] + "h às " + WEEKDAY_HOURS[1] + "h nos dias de semana e das " + WEEKEND_HOURS[0] + "h às " + WEEKEND_HOURS[1] + "h no sábado e no domingo (horário de Brasília). O aviso sai no canal de avisos do servidor.",
+    "✨ **Chuva de Brilho:** shiny 8 vezes mais comum.",
+    "📈 **EXP em Dobro:** o dobro de EXP nas batalhas do jogo.",
+    "🌿 **Surto:** metade dos Pokémon do mato do lugar são da espécie do Surto, incluindo os que o FireRed não tem por lá.",
+    "### Aparição no servidor",
+    "Às vezes um Pokémon forte aparece num lugar do servidor. Vá até lá no jogo e use **Enfrentar**: uma batalha por vez, e quem fugir ou perder deixa ele com o HP que sobrou para o próximo.",
+  ];
 }
 
 const KIND_ARGS: Record<string, EventKind> = { surto: "surto", brilho: "brilho", shiny: "brilho", exp: "experiencia", experiencia: "experiencia", experiência: "experiencia" };
@@ -62,6 +74,6 @@ export default defineCommand({
       await message.reply(noticeCard(await ownerAction(container, args)));
       return;
     }
-    await message.reply(eventsCard(container, owner, Date.now(), message.guildId));
+    await message.reply(withTabs(eventsCard(container, owner, Date.now(), message.guildId), message.author.id, "eventos"));
   },
 });

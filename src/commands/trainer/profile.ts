@@ -13,6 +13,7 @@ import { battleRenderVersionGroup } from "../../modules/battle-render/index.js";
 import { GENDER_LABELS, trainerGender } from "../../modules/registration/flow.js";
 import { hasAllHoennMons, hasAllKantoMons, hasAllMons, renderTrainerCard, trainerCardStars } from "../../modules/trainer-card-render/index.js";
 import { attachment, COLORS, errorNotice, gallery, separator, text, v2, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
+import { withTabs } from "../../modules/ui/hub.js";
 import { kantoCount, nationalCount, pokedexFlags } from "../../modules/pokedex/dex.js";
 import { achievement } from "../../modules/missions/rules.js";
 import { profileOf } from "../../modules/campaign/script.js";
@@ -118,7 +119,9 @@ export const trainerCardButton = defineButton({
     }
     const user = await interaction.client.users.fetch(userId).catch(() => undefined);
     const name = user?.username ?? "?";
-    const payload = await profileCard(container, trainer, name, interaction.guildId, side === "back" ? "back" : "front", interaction.user.id, link === "link");
+    const card = await profileCard(container, trainer, name, interaction.guildId, side === "back" ? "back" : "front", interaction.user.id, link === "link");
+    // o próprio cartão fica com as abas do Treinador; o de outra pessoa (ou o da Union Room) não
+    const payload = link !== "link" && interaction.user.id === userId ? withTabs(card, userId, "perfil") : card;
     await interaction.update({ ...payload, attachments: [] });
   },
 });
@@ -154,6 +157,7 @@ export default defineCommand({
       return;
     }
     const name = user.username;
-    await message.reply(await profileCard(container, trainer, name, message.guildId, "front", message.author.id));
+    const card = await profileCard(container, trainer, name, message.guildId, "front", message.author.id);
+    await message.reply(own ? withTabs(card, message.author.id, "perfil") : card);
   },
 });

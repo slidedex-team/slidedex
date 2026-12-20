@@ -25,6 +25,7 @@ import chat from "./trainer/chat.js";
 import missions from "./trainer/missions.js";
 import events from "./trainer/events.js";
 import achievements, { achievementsButton } from "./trainer/achievements.js";
+import { hubButton, infoButton } from "./trainer/hub.js";
 import { chatWildButton } from "../modules/chat/wild.js";
 import { helpButton } from "../modules/help/index.js";
 import { clockButton, registerGenderButton } from "../modules/registration/flow.js";
@@ -52,9 +53,9 @@ export function buildCommandSections(): CommandSection[] {
   const sections: CommandSection[] = [
     { title: "Jogo", emoji: "🎮", summary: "Jogar, acompanhar a viagem e voltar para a batalha.", commands: [play, journey, battle] },
     { title: "Pokémon e mochila", emoji: "🐾", summary: "A sua equipe, a Pokédex e os itens.", commands: [party, pokedex, bag] },
-    { title: "Treinador", emoji: "🧢", summary: "O cadastro, o que fazer agora, o cartão, o relógio, as missões e as conquistas.", commands: [register, guide, profile, clock, missions, achievements] },
+    { title: "Treinador", emoji: "🧢", summary: "O cartão, o que fazer agora, as missões e as conquistas, em abas na mesma mensagem. E o cadastro e o relógio.", commands: [register, guide, profile, clock, missions, achievements] },
   ];
-  sections.push({ title: "Servidor", emoji: "🏆", summary: "O ranking, a temporada, o torneio, os eventos, a conversa no chat, o site e esta ajuda.", commands: [ranking, season, tournament, events, chat, site, createHelpCommand(() => sections, ownerSections)] });
+  sections.push({ title: "Servidor", emoji: "🏆", summary: "O ranking, a temporada, o torneio, os eventos e a conversa, em abas na mesma mensagem. E o site e esta ajuda.", commands: [ranking, season, tournament, events, chat, site, createHelpCommand(() => sections, ownerSections)] });
   return sections;
 }
 
@@ -64,5 +65,5 @@ export function buildCommands(): Command[] {
 }
 
 export function buildButtons(): ButtonHandler[] {
-  return [registerGenderButton, clockButton, trainerCardButton, summaryButton, partyButton, partyActionButton, heldItemButton, pokedexButton, bagButton, bagCloseButton, bagGiveButton, bagPickSelect, bagItemSelect, bagUseButton, playButton, battleButton, battleItemSelect, bagSelectMenu, useButton, useCursorButton, useCancelButton, useSelectMenu, learnButton, evolveButton, evolutionReplayButton, tradeButton, teachyTvButton, fameCheckerButton, townMapButton, mailButton, rankingButton, multiBattleButton, challengeButton, minigameButton, unionChatButton, chatWildButton, achievementsButton, helpButton, eventButton, mysteryGiftButton, createHelpButton(buildCommandSections, ownerSections)];
+  return [registerGenderButton, clockButton, trainerCardButton, summaryButton, partyButton, partyActionButton, heldItemButton, pokedexButton, bagButton, bagCloseButton, bagGiveButton, bagPickSelect, bagItemSelect, bagUseButton, playButton, battleButton, battleItemSelect, bagSelectMenu, useButton, useCursorButton, useCancelButton, useSelectMenu, learnButton, evolveButton, evolutionReplayButton, tradeButton, teachyTvButton, fameCheckerButton, townMapButton, mailButton, rankingButton, multiBattleButton, challengeButton, minigameButton, unionChatButton, chatWildButton, achievementsButton, hubButton, infoButton, helpButton, eventButton, mysteryGiftButton, createHelpButton(buildCommandSections, ownerSections)];
 }

@@ -6,6 +6,7 @@ import { checkAchievements } from "../missions/service.js";
 import { createLobby, linkBattleHooks, type LinkBattleResult } from "../multibattle/MultiBattleService.js";
 import { addSeasonPoints } from "../season/service.js";
 import { COLORS, text } from "../ui/v2.js";
+import { addHeading } from "../ui/hub.js";
 import {
   closeRound,
   currentRound,
@@ -204,38 +205,48 @@ export function endCard(container: Container, tournament: Tournament, headline?:
 }
 
 /** O .torneio: as inscrições, a rodada de agora (com a sua partida) ou o resultado do último. */
+/** O Como funciona do torneio: as regras, os prazos e os prêmios. */
+export function tournamentInfo(container: Container): string[] {
+  const p = (args: string) => "`" + container.config.discord.prefix + "torneio " + args + "`";
+  return [
+    "## 🏆 Torneio",
+    "Quem gerencia o servidor abre as inscrições com " + p("abrir [horas]") + " e os jogadores entram com " + p("entrar") + ". Na hora marcada o bot sorteia a chave e publica cada rodada no canal.",
+    "### Partidas",
+    "Eliminação simples, 1 contra 1, com o time de cada um no nível " + TOURNAMENT_LEVEL + ", na sala aberta pelo " + p("jogar") + ". Cada rodada tem 24 horas: quem chamou a batalha e o outro não apareceu passa por W.O.; se os dois chamaram e não terminaram, é sorteio; se ninguém chamou, os dois saem.",
+    "### Prêmios",
+    "🥇 ₽" + PRIZES.champion.money.toLocaleString("pt-BR") + ", " + PRIZES.champion.points + " pontos na temporada e a conquista **Campeão do Torneio**.",
+    "🥈 ₽" + PRIZES.runnerUp.money.toLocaleString("pt-BR") + " e " + PRIZES.runnerUp.points + " pontos.",
+  ];
+}
+
 export function tournamentCard(container: Container, tournament: Tournament | undefined, userId: string, admin: boolean): ContainerBuilder {
   const prefix = container.config.discord.prefix;
   const p = (args: string) => "`" + prefix + "torneio " + args + "`";
   const card = new ContainerBuilder().setAccentColor(COLORS.brand);
-  const rules = "-# Eliminação simples, 1 contra 1, com o time de cada um no nível " + TOURNAMENT_LEVEL + ". Cada rodada tem 24 horas. O campeão ganha ₽" + PRIZES.champion.money.toLocaleString("pt-BR") + ", " + PRIZES.champion.points + " pontos na temporada e a conquista **Campeão do Torneio**; o vice, ₽" + PRIZES.runnerUp.money.toLocaleString("pt-BR") + " e " + PRIZES.runnerUp.points + " pontos.";
+  const summary = "1 contra 1, nível " + TOURNAMENT_LEVEL + ", eliminação simples. O campeão ganha ₽" + PRIZES.champion.money.toLocaleString("pt-BR") + ".";
   if (!tournament || tournament.status === "fim") {
     const last = tournament && !tournament.cancelled ? [tournament.champion ? "Último campeão: " + mention(tournament.champion) + "." : "O último torneio acabou sem campeão."] : [];
-    return card.addTextDisplayComponents(text("## 🏆 Torneio", "Nenhum torneio aberto neste servidor.", ...last, admin ? "Abra as inscrições com " + p("abrir [horas]") + " (2 horas se não disser)." : "Quem gerencia o servidor abre as inscrições.", rules));
+    return addHeading(card, "🏆 Torneio", summary, "torneio").addTextDisplayComponents(text("Nenhum torneio aberto neste servidor.", ...last, admin ? "Abra as inscrições com " + p("abrir [horas]") + " (2 horas se não disser)." : "Quem gerencia o servidor abre as inscrições."));
   }
   if (tournament.status === "inscricoes") {
     const joined = tournament.players.includes(userId);
-    return card.addTextDisplayComponents(
+    return addHeading(card, "🏆 Torneio: inscrições abertas", summary, "torneio").addTextDisplayComponents(
       text(
-        "## 🏆 Torneio: inscrições abertas",
         "A primeira rodada começa " + ts(tournament.closesAt, "f") + " (" + ts(tournament.closesAt, "R") + ").",
         "**Inscritos (" + tournament.players.length + "):** " + (tournament.players.length ? tournament.players.map(mention).join(", ") : "ninguém ainda"),
         joined ? "Você está inscrito. Para sair: " + p("sair") + "." : "Entre com " + p("entrar") + ".",
-        ...(admin ? ["-# Admin: " + p("comecar") + " começa agora e " + p("cancelar") + " cancela."] : []),
-        rules,
+        ...(admin ? ["-# Admin: " + p("começar") + " começa agora e " + p("cancelar") + " cancela."] : []),
       ),
     );
   }
   const round = currentRound(tournament);
   const mine = pendingMatch(tournament, userId);
-  return card.addTextDisplayComponents(
+  return addHeading(card, "🏆 Torneio: " + roundName(round.length, tournament.rounds.length - 1), summary, "torneio").addTextDisplayComponents(
     text(
-      "## 🏆 Torneio: " + roundName(round.length, tournament.rounds.length - 1),
       ...round.map(matchLine),
       "Prazo: " + ts(tournament.deadline ?? 0, "f") + " (" + ts(tournament.deadline ?? 0, "R") + ").",
       mine ? "👉 A sua partida é contra " + mention(opponentOf(mine, userId)!) + ". Use " + p("jogar") + " para abrir a sala." : tournament.players.includes(userId) ? "Você não tem partida pendente nesta rodada." : "Você não está neste torneio.",
       ...(admin ? ["-# Admin: " + p("cancelar") + " cancela o torneio."] : []),
-      rules,
     ),
   );
 }

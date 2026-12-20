@@ -2,6 +2,11 @@
 
 ## 20 de dezembro de 2026
 
+- Corrigido no mapa do site: andando sem viagem, o boneco às vezes atravessava paredes, casas e árvores (ele ia da posição antiga até a nova em "L", sem olhar o mapa). Agora o site calcula o caminho de verdade entre as duas, o mesmo da viagem, e o boneco anda por ele, contornando tudo; quando não tem caminho (entrou numa porta, longe demais), ele aparece direto no lugar novo.
+
+- **Abas e cartões mais limpos:** os comandos parecidos viraram dois lugares com abas embaixo do cartão. **Servidor:** Ranking · Temporada · Torneio · Eventos · Conversa. **Treinador:** Cartão · Agora · Missões · Conquistas. Trocar de aba é um clique, na mesma mensagem, e os comandos de antes continuam iguais: cada um abre direto na aba dele (`.temporada` abre a Temporada). Quem clica nas abas da mensagem de outra pessoa recebe a mesma aba só para si, com os próprios dados.
+- Todo cartão tem agora o mesmo topo: o título, uma linha cinza de resumo e, quando a tela tem regras, o botão **Como funciona**, que abre a explicação só para quem clicou. Saíram do cartão e foram para lá: a tabela de pontos da temporada, as regras do que conta na conversa e os prêmios da semana, a legenda dos eventos, a explicação das missões e do Pokémon da semana, e as regras e prêmios do torneio. O cartão mostra só o que importa agora.
+
 - **Comando digitado errado:** o bot não fica mais quieto com `.equipr` ou `.mohcila`. Ele responde com o comando mais parecido ("Você quis dizer `.equipe`?"), mantendo o que veio depois.
 - **Equipe pelo nome:** o `.equipe info`, `.equipe lider`, `.equipe posicao` e `.equipe item` aceitam o nome do Pokémon além da posição, mesmo com um erro de digitação (`.equipe info charizard`, `.equipe lider squirtel`).
 - **Erros que ajudam:** `.mochila usar potoin` diz que não achou o item e sugere `.mochila usar potion`; `.dex pikachy` sugere `.dex pikachu`; `.dex 999` diz até que número a Pokédex vai; uma posição maior que a equipe diz quantos Pokémon você tem; e `.torneio` com uma palavra errada mostra só o aviso com as opções certas (sem mandar o cartão junto, e sem listar as do administrador para quem não é).
