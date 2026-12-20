@@ -8,6 +8,7 @@ import { personNode, placePerson, type Person } from "./sprites.js";
 import { updateTiles as drawTiles } from "./tiles.js";
 import { darkBands, litPixels, seenInDark, type Darkness } from "./dark.js";
 import { mapChange } from "./follow.js";
+import { pinCanvas } from "./eventpin.js";
 import { boot } from "../boot.js";
 
 /**
@@ -411,8 +412,8 @@ export function startMap(data: any): () => void {
           el(
             "div",
             { class: "ev-pin " + mark.tom, style: "left:" + center.x + "px;top:" + center.y + "px", title: mark.nome },
-            el("span", { class: "ev-bubble" }, mark.especie ? el("img", { src: "/img/pokemon/" + mark.especie + "/icon.png", alt: "", draggable: "false" }) : el("b", {}, mark.emoji)),
-            mark.hp !== undefined ? el("span", { class: "ev-hp" + (mark.hp <= 20 ? " low" : mark.hp <= 50 ? " mid" : "") }, el("i", { style: "width:" + mark.hp + "%" })) : null,
+            pinCanvas(mark.tom, mark.especie, mark.hp),
+            mark.especie ? null : el("b", { class: "ev-emoji" }, mark.emoji),
           ),
         );
       }
