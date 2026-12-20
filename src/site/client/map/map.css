@@ -174,9 +174,10 @@
 .pick-head{position:sticky;top:0;display:flex;align-items:center;gap:6px;padding:12px 10px 6px;background:var(--bg-raised);font:800 11.5px/1 var(--f-d);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);z-index:1}
 .pick-head .i{width:14px;height:14px}
 .pick-head small{margin-left:auto;font:600 11.5px var(--f-t);text-transform:none;letter-spacing:0}
-.pick-item{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 10px 8px calc(10px + var(--depth,0)*16px);border-radius:10px;font:600 14px/1.25 var(--f-t);color:var(--ink)}
+.pick-item{display:flex;align-items:center;gap:8px;width:100%;scroll-margin-top:36px;text-align:left;padding:8px 10px 8px calc(10px + var(--depth,0)*16px);border-radius:10px;font:600 14px/1.25 var(--f-t);color:var(--ink)}
 .pick-item .i{width:15px;height:15px;color:var(--ink-3);flex:none}
 .pick-item.area{font:700 14.5px/1.25 var(--f-d)}
+.pick-in{margin-left:auto;padding-left:8px;font:600 12px/1.2 var(--f-t);color:var(--ink-3);white-space:nowrap}
 .pick-item.area .i{color:var(--red)}
 .pick-item:hover,.pick-item.active{background:var(--bg-2)}
 .pick-item.here::after{content:"aqui";margin-left:auto;font:700 11px/1 var(--f-d);color:var(--red);background:var(--red-soft);padding:4px 7px;border-radius:999px}

@@ -198,7 +198,8 @@ function NowCard() {
   const events = useGameEvents();
   const allMissions = useMissions();
   const [turn, setTurn] = useState<Record<string, number>>({});
-  const [open, setOpen] = useState(() => store.get("mapa-agora") === "1");
+  // no celular a lista começa recolhida: aberta, ela cobre quase todo o mapa
+  const [open, setOpen] = useState(() => store.get("mapa-agora") === "1" && !window.matchMedia("(max-width:767px)").matches);
   const agora = events?.agora ?? null;
   const place = agora?.lugar?.mapa ?? null;
   const key = sightings.map((sighting) => sighting.id + ":" + sighting.hp).join(",");

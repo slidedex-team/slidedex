@@ -1960,10 +1960,17 @@ export function startMap(data: any): () => void {
       const whole = query && searchMatches(group.title + " " + (group.subtitle || ""), query);
       // buscando, uma cidade que bate traz junto os lugares de dentro dela
       let keepArea = false;
+      let area = "";
+      // achado sozinho (a cidade dele não bateu): mostra de onde ele é ("Pokémon Tower · Lavender Town")
+      const within = new Map<any, string>();
       const entries = group.entries.filter((entry) => {
+        if (entry.depth === 0) area = entry.label;
         if (!query || whole) return true;
         if (entry.depth === 0) keepArea = searchMatches(entry.label, query);
-        return keepArea || searchMatches(entry.label, query);
+        if (keepArea) return true;
+        const hit = searchMatches(entry.label, query);
+        if (hit && entry.depth > 0 && area && area !== group.title && !entry.label.includes(area.split(" ")[0])) within.set(entry, area);
+        return hit;
       });
       if (!entries.length) continue;
       parts.push(el("div", { class: "pick-head" }, icon(group.icon), el("span", {}, group.title), group.subtitle ? el("small", {}, group.subtitle) : null));
@@ -1971,9 +1978,10 @@ export function startMap(data: any): () => void {
         parts.push(
           el(
             "button",
-            { type: "button", role: "option", class: "pick-item" + (entry.area ? " area" : "") + (entry.value === current ? " here" : ""), style: "--depth:" + entry.depth, "data-value": entry.value, "aria-selected": entry.value === current ? "true" : "false", onclick: () => choose(entry.value) },
+            { type: "button", role: "option", class: "pick-item" + (entry.area ? " area" : "") + (entry.value === current ? " here" : ""), style: "--depth:" + Math.min(entry.depth, 2), "data-value": entry.value, "aria-selected": entry.value === current ? "true" : "false", onclick: () => choose(entry.value) },
             icon(entry.area ? "map-pin" : entry.depth ? "door-open" : "map"),
             el("span", {}, entry.label),
+            within.has(entry) ? el("small", { class: "pick-in" }, within.get(entry)) : null,
           ),
         );
       }
@@ -2033,6 +2041,7 @@ export function startMap(data: any): () => void {
     jump.addEventListener("click", () => (jumpPop.hidden ? openPicker() : closePicker()));
     jumpQuery.addEventListener("input", () => {
       renderPicker();
+      jumpList.scrollTop = 0;
       const query = jumpQuery.value.trim();
       if (!query) return;
       // o Enter vai no que mais bate ("viridian forest" é a floresta, não a portaria dela)
@@ -2040,7 +2049,7 @@ export function startMap(data: any): () => void {
       let best = 0;
       let bestScore = -1;
       list.forEach((node, index) => {
-        const score = searchScore(node.textContent || "", query);
+        const score = searchScore(node.querySelector("span")?.textContent || "", query);
         if (score > bestScore) {
           best = index;
           bestScore = score;
