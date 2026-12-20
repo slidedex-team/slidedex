@@ -102,8 +102,11 @@ export function createViews(ctx: SiteContext) {
         const story = record && state ? await storiesOf(record, state) : undefined;
         const scenes = sceneMoves(state, ids);
         const cuts = record && journey ? journeyCuts(record, journey, ids) : new Map<string, [number, number?]>();
-        const atores: unknown[] = [];
+        const atores: { id: string; x: number; y: number; parado?: true; corte?: [number, number?]; [field: string]: unknown }[] = [];
         const mapas: Record<string, { x: number; y: number; acima: string }> = {};
+        // a árvore (ou pedra) da divisa existe nos dois mapas, no mesmo bloco (o jogo só carrega as do mapa em que você
+        // está): cortada de um lado, a cópia do outro some junto
+        const cleared = new Set<string>();
         for (const mapId of ids) {
           const map = catalog.world.maps[mapId]!;
           const place = maps.place(mapId)!;
@@ -115,7 +118,13 @@ export function createViews(ctx: SiteContext) {
             const scene = scenes.get(id);
             const visible = objectVisible(there, object);
             // sumiu no fim da cena (o Oak entrando no laboratório): anda o caminho e some com fade
-            if (!visible && !scene) continue;
+            if (!visible && !scene) {
+              if (STILL_GFX.has(object.gfx)) {
+                const spot = objectPosition(there, object);
+                cleared.add(place.ox + spot.x * 16 + "," + (place.oy + spot.y * 16));
+              }
+              continue;
+            }
             const gfx = objectGfx(there, object);
             const info = catalog.world.graphics[gfx];
             if (!info) continue;
@@ -145,7 +154,10 @@ export function createViews(ctx: SiteContext) {
             mapas[mapId] ??= { x: place.ox, y: place.oy, acima: "/img/mapa/acima/" + mapId.toLowerCase() + ".png?v=" + aboveVersion(map) };
           }
         }
-        return { vista: viewId, versao: version, atores, mapas };
+        const cutAt = new Map(atores.flatMap((actor) => (actor.parado && actor.corte ? [[actor.x + "," + actor.y, actor.corte] as const] : [])));
+        const shown = atores.filter((actor) => !(actor.parado && cleared.has(actor.x + "," + actor.y)));
+        for (const actor of shown) if (actor.parado && !actor.corte && cutAt.has(actor.x + "," + actor.y)) actor.corte = cutAt.get(actor.x + "," + actor.y)!;
+        return { vista: viewId, versao: version, atores: shown, mapas };
       })();
       actorCache.set(key, hit);
       hit.catch(() => actorCache.delete(key));
@@ -238,6 +250,7 @@ export function createViews(ctx: SiteContext) {
     const escuro = darknessOf(catalog.world, record);
     const escondidos = hiddenItems(state).filter((spot) => !escuro || !where || seenInDark({ ...spot, w: 16, h: 16 }, { x: where.ox + state.player.x * 16, y: where.oy + state.player.y * 16 }, escuro.alcance));
     const marcadores: Record<string, Marker[]> = {};
+    const still: string[] = [];
     for (const view of maps.views) {
       const seen = seenMarkers(view, state);
       if (darkMap(catalog.world.maps[view.id]) && seen.length) marcadores[view.id] = seen;
@@ -250,6 +263,7 @@ export function createViews(ctx: SiteContext) {
           if (template && place && there) {
             const position = objectPosition(there, template);
             objects[marker.oid] = { x: place.ox + position.x * 16, y: place.oy + position.y * 16, visible: objectVisible(there, template) };
+            if (STILL_GFX.has(template.gfx)) still.push(marker.oid);
           }
         }
         if (!marker.script || !marker.info) return;
@@ -258,6 +272,9 @@ export function createViews(ctx: SiteContext) {
         if (matches.length) (now[view.id] ??= {})[index] = matches;
       });
     }
+    // a cópia da árvore cortada no mapa vizinho (o mesmo bloco da divisa) some junto
+    const cut = new Set(still.flatMap((oid) => (objects[oid]!.visible ? [] : [objects[oid]!.x + "," + objects[oid]!.y])));
+    for (const oid of still) if (cut.has(objects[oid]!.x + "," + objects[oid]!.y)) objects[oid]!.visible = false;
     return {
       ...base,
       jogo: {

@@ -241,3 +241,41 @@ test("mapa do site: a cena (o Oak indo até você), a árvore que a viagem corta
   const own = JSON.parse((await get("/api/eu/atores", "vista=kanto")).body.toString()) as { atores: Actor[] };
   assert.ok(own.atores.every((entry) => !entry.cena && !entry.corte && !entry.sai));
 });
+
+test("mapa do site: a árvore da divisa (Cerulean e Route 9 no mesmo bloco) é cortada dos dois lados", { skip: !hasAssets && "sem assets (npm run assets)" }, async () => {
+  const site = await createSite({ env: ENV });
+  const cookies = parseCookies(sessionCookie(authConfig(ENV)!, { id: USER, name: "ash", avatar: null, guilds: ["111111111111111111"] }).split(";")[0]);
+  const now = Date.now();
+  let at = now;
+  const sync = (state: object) =>
+    site.handle({
+      method: "POST",
+      pathname: "/api/sincronizar",
+      search: new URLSearchParams(),
+      cookies: {},
+      authorization: "Bearer token-teste",
+      body: { players: [{ userId: USER, name: "ash", female: false, guilds: ["111111111111111111"], updatedAt: (at += 1000), travel: { abilities: { moves: { cut: "Bulbasaur" }, rods: [], items: [] }, repels: [], channel: true }, state: { map: "MAP_ROUTE9", player: { x: 0, y: 8, facing: "right", elevation: 3 }, flags: [], vars: {}, visited: ["MAP_ROUTE9"], ...state } }] },
+    });
+  const trees = async () => {
+    const reply = await site.handle({ method: "GET", pathname: "/api/eu/atores", search: new URLSearchParams("vista=kanto"), cookies });
+    const all = (JSON.parse(reply.body.toString()) as { atores: Actor[] }).atores;
+    const route = all.find((entry) => entry.id === "MAP_ROUTE9:LOCALID_ROUTE9_CUT_TREE");
+    return { route, copies: all.filter((entry) => entry.g === "cut-tree" && route && entry.id !== route.id && entry.x === route.x && entry.y === route.y) };
+  };
+  await sync({ session: { objects: {}, hidden: [], shown: [] } });
+  const before = await trees();
+  assert.ok(before.route && before.copies.length, "a Route 9 e o mapa vizinho têm a mesma árvore no mesmo bloco");
+  // a viagem passa por ela: as duas partem juntas
+  await sync({ journey: { key: "p:MAP_ROUTE9:8:8", label: "x", map: "MAP_ROUTE9", x: 8, y: 8, channelId: "c", guildId: null, clock: now, until: now + 60000, steps: 0, startedAt: now }, session: { objects: {}, hidden: [], shown: [] } });
+  const walking = await trees();
+  assert.ok(walking.route?.corte);
+  for (const copy of walking.copies) assert.deepEqual(copy.corte, walking.route!.corte);
+  // já cortada (na Route 9): a cópia também não aparece, e o marcador dela some
+  await sync({ session: { objects: {}, hidden: ["LOCALID_ROUTE9_CUT_TREE"], shown: [] } });
+  const after = await trees();
+  assert.equal(after.route, undefined);
+  const all = (JSON.parse((await site.handle({ method: "GET", pathname: "/api/eu/atores", search: new URLSearchParams("vista=kanto"), cookies })).body.toString()) as { atores: Actor[] }).atores;
+  assert.ok(!all.some((entry) => entry.g === "cut-tree" && entry.x === before.route!.x && entry.y === before.route!.y));
+  const map = JSON.parse((await site.handle({ method: "GET", pathname: "/api/eu/mapa", search: new URLSearchParams(), cookies })).body.toString()) as { jogo: { objetos: Record<string, { visible: boolean }> } };
+  for (const copy of before.copies) assert.equal(map.jogo.objetos[copy.id]?.visible, false, copy.id);
+});
