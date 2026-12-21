@@ -18,7 +18,7 @@ test("conquistas: com todas desbloqueadas, os títulos que não cabem num menu v
     config: { discord: { prefix: "." } },
     trainers: {
       find: async () => ({ userId: "u1", title: last.id }),
-      rankingStats: async () => [{ caught: 0, shinies: 0, badges: 0, hallOfFame: 0, playMs: 0 }],
+      achievementCounts: async () => ({ caught: 0, shinies: 0, badges: 0, hallOfFame: 0, playMs: 0 }),
     },
     campaigns: { get: async () => undefined },
   } as unknown as Container;

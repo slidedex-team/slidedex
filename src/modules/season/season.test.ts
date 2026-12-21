@@ -78,7 +78,7 @@ test("temporada no jogo: soma com as missões e a atividade, e o pódio de cada 
     trainers: {
       find: async () => ({ userId: "u1" }),
       earn: async (id: string, amount: number) => void money.set(id, (money.get(id) ?? 0) + amount),
-      rankingStats: async () => [{ caught: 1, shinies: 0, badges: 0, hallOfFame: 0, playMs: 0 }],
+      achievementCounts: async () => ({ caught: 1, shinies: 0, badges: 0, hallOfFame: 0, playMs: 0 }),
     },
     bag: { add: async () => undefined },
     campaigns: { get: async () => undefined },
@@ -127,7 +127,7 @@ test("temporada: o servidor que chegou depois da virada não recebe o pódio vel
     emojis: { item: () => "", type: () => "" },
     activity: () => undefined,
     logger: { info: () => undefined, warn: () => undefined },
-    trainers: { find: async () => ({ userId: "u1" }), earn: async () => undefined, rankingStats: async () => [{ caught: 1, shinies: 0, badges: 0, hallOfFame: 0, playMs: 0 }] },
+    trainers: { find: async () => ({ userId: "u1" }), earn: async () => undefined, achievementCounts: async () => ({ caught: 1, shinies: 0, badges: 0, hallOfFame: 0, playMs: 0 }) },
     bag: { add: async () => undefined },
     campaigns: { get: async () => undefined },
     guildSettings: { withAnnouncements: async () => [{ guildId: "novo", announceChannelId: "c-novo" }, { guildId: "velho", announceChannelId: "c-velho" }] },
