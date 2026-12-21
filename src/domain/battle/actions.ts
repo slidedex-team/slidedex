@@ -434,7 +434,7 @@ function scriptedTarget(core: BattleCore, side: BattlerId, move: MoveData): Batt
   return null;
 }
 
-/** GetMoveTarget(move, NO_TARGET_OVERRIDE). */
+/** GetMoveTarget(move, NO_TARGET_OVERRIDE): DEPENDS, BOTH, FOES_AND_ALLY e OPPONENTS_FIELD miram a posição da esquerda do outro lado (ou a da direita, se ela estiver vazia). */
 export function getMoveTarget(core: BattleCore, side: BattlerId, move: MoveData): BattlerId {
   const foeSide = sideOf(opposite(side));
   const followMe = core.state.sides[foeSide].followMe ?? null;
@@ -458,8 +458,10 @@ export function getMoveTarget(core: BattleCore, side: BattlerId, move: MoveData)
     }
     case "USER":
       return side;
-    default:
-      return core.defaultTarget(side);
+    default: {
+      const left: BattlerId = sideOf(side) === "player" ? "foe" : "player";
+      return core.isPresent(left) ? left : partnerOf(left);
+    }
   }
 }
 
