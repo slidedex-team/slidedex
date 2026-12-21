@@ -317,6 +317,9 @@ const itemRef = (catalog: Catalog, item: ItemData) => {
   return { slug: item.name, nome: item.displayName, ...(move ? { golpe: { slug: move.name, nome: move.displayName, tipo: move.type } } : {}) };
 };
 
+/** Algum Poké Mart do jogo vende (pokemart nos scripts dos mapas). */
+const soldInMart = (catalog: Catalog, item: ItemData) => [...catalog.martItems.values()].some((list) => list.includes(item));
+
 /** Os itens pelos bolsos da mochila. */
 export function itemsList(catalog: Catalog) {
   const sorted = [...catalog.items].sort((a, b) => POCKET_ORDER.indexOf(a.pocket) - POCKET_ORDER.indexOf(b.pocket) || a.id - b.id);
@@ -326,7 +329,7 @@ export function itemsList(catalog: Catalog) {
       id: pocket,
       nome: POCKET_LABELS[pocket] ?? pocket,
       icone: POCKET_ICONS[pocket] ?? "package",
-      itens: sorted.filter((item) => item.pocket === pocket).map((item) => ({ ...itemRef(catalog, item), texto: catalog.t.itemDescription(item) ?? "", preco: item.price || null, ...(catalog.itemSources.has(item.name) ? { jogo: true as const } : {}) })),
+      itens: sorted.filter((item) => item.pocket === pocket).map((item) => ({ ...itemRef(catalog, item), texto: catalog.t.itemDescription(item) ?? "", preco: soldInMart(catalog, item) ? item.price || null : null, ...(catalog.itemSources.has(item.name) ? { jogo: true as const } : {}) })),
     })).filter((pocket) => pocket.itens.length),
   };
 }
@@ -341,7 +344,8 @@ export function itemDetail(catalog: Catalog, item: ItemData) {
     .sort((a, b) => a.id - b.id);
   const money = (value: number) => "₽" + value.toLocaleString("pt-BR");
   const tiles: { icone: IconName; nome: string; valor: string; apagado: boolean }[] = [
-    { icone: "coins", nome: "Preço na loja", valor: item.price ? money(item.price) : "Não está à venda", apagado: !item.price },
+    // o jogo só mostra o preço no Poké Mart (BuyMenu) e a metade ao vender (SellItem): sem loja, sobra a venda
+    { icone: "coins", nome: "Preço na loja", valor: !item.price ? "Não está à venda" : soldInMart(catalog, item) ? money(item.price) : "Nenhuma loja vende", apagado: !item.price || !soldInMart(catalog, item) },
     { icone: "hand-coins", nome: "Vende por", valor: item.price ? money(Math.floor(item.price / 2)) : "Não dá para vender", apagado: !item.price },
   ];
   if (usable) tiles.push({ icone: "swords", nome: "Em batalha", valor: item.pocket === "poke-balls" ? "Serve para capturar" : item.battleUsage ? "Pode ser usado" : "Não pode ser usado", apagado: !item.battleUsage && item.pocket !== "poke-balls" });
