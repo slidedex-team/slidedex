@@ -149,6 +149,7 @@ export function siteSighting(sighting: Sighting, now = Date.now()): SiteSighting
  */
 export class SightingHerald {
   private timer: ReturnType<typeof setInterval> | undefined;
+  private ticking = false;
 
   constructor(
     private readonly client: Client,
@@ -177,6 +178,16 @@ export class SightingHerald {
   }
 
   async tick(now = Date.now()): Promise<number> {
+    if (this.ticking) return 0;
+    this.ticking = true;
+    try {
+      return await this.round(now);
+    } finally {
+      this.ticking = false;
+    }
+  }
+
+  private async round(now: number): Promise<number> {
     let started = 0;
     for (const guild of this.client.guilds.cache.values()) {
       const current = active.get(guild.id);

@@ -59,13 +59,21 @@ export async function openTournament(container: Container, guildId: string, chan
   return { tournament };
 }
 
-export async function joinTournament(container: Container, guildId: string, userId: string): Promise<string> {
-  const tournament = tournaments.get(guildId);
+function signupBlocked(tournament: Tournament | undefined, userId: string): string | undefined {
   if (!tournament || tournament.status !== "inscricoes") return "⚠️ Não tem torneio com inscrições abertas neste servidor.";
   if (tournament.players.includes(userId)) return "✅ Você já está inscrito. A primeira rodada começa " + ts(tournament.closesAt, "R") + ".";
   if (tournament.players.length >= MAX_PLAYERS) return "⚠️ O torneio já tem " + MAX_PLAYERS + " inscritos, o máximo.";
+  return undefined;
+}
+
+export async function joinTournament(container: Container, guildId: string, userId: string): Promise<string> {
+  const blocked = signupBlocked(tournaments.get(guildId), userId);
+  if (blocked) return blocked;
   if (!(await container.trainers.find(userId))) return "⚠️ Você ainda não começou! Use `" + container.config.discord.prefix + "cadastro`.";
   if (!(await container.game.party(userId)).some((owned) => !owned.data.isEgg)) return "⚠️ Você precisa de pelo menos 1 Pokémon na equipe para entrar.";
+  const tournament = tournaments.get(guildId);
+  const late = signupBlocked(tournament, userId);
+  if (late || !tournament) return late ?? "";
   await save(container, { ...tournament, players: [...tournament.players, userId] });
   return "✅ Inscrito! Você é o " + (tournament.players.length + 1) + "º. A primeira rodada começa " + ts(tournament.closesAt, "R") + ".";
 }
@@ -312,7 +320,9 @@ export class TournamentHerald {
   }
 
   async tick(now = Date.now()): Promise<void> {
-    for (const tournament of [...tournaments.values()]) {
+    for (const guildId of [...tournaments.keys()]) {
+      const tournament = tournaments.get(guildId);
+      if (!tournament) continue;
       if (tournament.status === "inscricoes" && now >= tournament.closesAt) {
         const started = startTournament(tournament, now);
         await save(this.container, started);

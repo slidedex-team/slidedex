@@ -51,9 +51,10 @@ test("temporada: quanto cada coisa vale e o pódio", () => {
   assert.deepEqual(winners[0]!.prize, SEASON_PRIZES[0]);
 });
 
-function fakeGuild(id: string, members: string[]) {
+function fakeGuild(id: string, members: string[], joinedTimestamp?: number) {
   return {
     id,
+    joinedTimestamp,
     members: {
       cache: new Map(),
       fetch: async ({ user }: { user: string[] }) => new Map(user.filter((userId) => members.includes(userId)).map((userId) => [userId, { user: { username: "n" + userId } }])),
@@ -112,4 +113,37 @@ test("temporada no jogo: soma com as missões e a atividade, e o pódio de cada 
   assert.equal(await awardSeasons(client, container, JANUARY), 0, "não premia duas vezes");
   assert.deepEqual(await seasons.podiums("u3"), { podiums: 1, wins: 1 });
   assert.ok((await container.missions!.achievements("u3")).some((entry) => entry.id === "win-1"), "a conquista de campeão da temporada");
+});
+
+test("temporada: o servidor que chegou depois da virada não recebe o pódio velho, e a temporada já premiada não é lida de novo", async () => {
+  const db = await openDatabase("file::memory:");
+  const seasons = new SeasonRepository(db);
+  const sent: string[] = [];
+  const container = {
+    missions: new MissionRepository(db),
+    seasons,
+    gameData: await GameData.load(),
+    config: { discord: { prefix: "." } },
+    emojis: { item: () => "", type: () => "" },
+    activity: () => undefined,
+    logger: { info: () => undefined, warn: () => undefined },
+    trainers: { find: async () => ({ userId: "u1" }), earn: async () => undefined, rankingStats: async () => [{ caught: 1, shinies: 0, badges: 0, hallOfFame: 0, playMs: 0 }] },
+    bag: { add: async () => undefined },
+    campaigns: { get: async () => undefined },
+    guildSettings: { withAnnouncements: async () => [{ guildId: "novo", announceChannelId: "c-novo" }, { guildId: "velho", announceChannelId: "c-velho" }] },
+  } as unknown as Container;
+  await seasons.add("u1", "2026-12", 500);
+  const MARCH = Date.UTC(2027, 2, 10, 12);
+  const guilds = new Map([["velho", fakeGuild("velho", ["u1"], Date.UTC(2026, 5, 1))]]);
+  const client = { guilds: { cache: guilds }, channels: { fetch: async (channel: string) => ({ isSendable: () => true, send: async () => void sent.push(channel) }) } } as unknown as Client;
+  assert.equal(await awardSeasons(client, container, Date.UTC(2027, 0, 2, 12)), 1);
+  assert.deepEqual(sent, ["c-velho"]);
+  // em março o bot entra num servidor novo: nada do pódio de dezembro lá
+  guilds.set("novo", fakeGuild("novo", ["u1"], Date.UTC(2027, 1, 20)));
+  let reads = 0;
+  const season = seasons.season.bind(seasons);
+  seasons.season = async (key: string) => (reads++, season(key));
+  assert.equal(await awardSeasons(client, container, MARCH), 0);
+  assert.deepEqual(sent, ["c-velho"], "o servidor novo não recebe o cartão de dezembro");
+  assert.equal(reads, 0, "a temporada já premiada em todos os servidores não é carregada de novo");
 });

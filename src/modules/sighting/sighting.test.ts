@@ -21,7 +21,7 @@ import {
   sightingSpecies,
   type Sighting,
 } from "./rules.js";
-import { claimSighting, putSighting, releaseSighting, resetSightings, settleSightingBattle, sightingIn } from "./service.js";
+import { claimSighting, putSighting, releaseSighting, resetSightings, settleSightingBattle, SightingHerald, sightingIn } from "./service.js";
 
 const data = await GameData.load();
 const NOW = Date.UTC(2026, 11, 19, 18);
@@ -126,4 +126,27 @@ test("aparição: o fim da batalha guarda o HP e, capturado, paga quem ajudou e 
   const points = Object.fromEntries((await seasons.season(seasonKey(NOW))).map((row) => [row.userId, row.points]));
   assert.deepEqual(points, { a: 3, b: 15 });
   assert.deepEqual(await settleSightingBattle(container, "s1", "c", 7, undefined, NOW), [], "depois do fim não vale de novo");
+});
+
+test("aparição: a volta do relógio que demora mais de um minuto não faz a seguinte criar outra no mesmo servidor", async () => {
+  resetSightings();
+  const guild = { id: "g1" };
+  const herald = new SightingHerald({ guilds: { cache: new Map([["g1", guild]]) } } as never, {} as Container);
+  const at = await herald.schedule("g1", NOW);
+  let spawned = 0;
+  let release = () => {};
+  const slow = new Promise<void>((resolve) => (release = resolve));
+  herald.spawn = async () => {
+    spawned++;
+    await slow;
+    putSighting(sighting({ end: at + 3 * 3_600_000 }));
+    return sightingIn("g1", at);
+  };
+  const first = herald.tick(at);
+  const second = herald.tick(at);
+  release();
+  await Promise.all([first, second]);
+  assert.equal(spawned, 1, "uma aparição só");
+  herald.stop();
+  resetSightings();
 });

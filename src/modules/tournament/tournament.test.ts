@@ -137,3 +137,57 @@ test("torneio: o site recebe a chave e o aviso quando abre, começa uma rodada e
   linkBattleHooks.tournament = undefined;
   resetTournaments();
 });
+
+test("torneio: duas inscrições ao mesmo tempo entram as duas, e quem entra enquanto o admin começa não reabre as inscrições", async () => {
+  resetTournaments();
+  const db = await openDatabase("file::memory:");
+  const trainers = new TrainerRepository(db);
+  const pokemon = new PokemonRepository(db);
+  const bag = new BagRepository(db);
+  const game = new TrainerService(data, trainers, pokemon, bag);
+  const container = { gameData: data, trainers, pokemon, bag, game, emojis: new EmojiRegistry(), config: { discord: { prefix: "." } } } as unknown as Container;
+  for (const [index, userId] of ["u1", "u2", "u3"].entries()) {
+    await game.register(userId, { trainerId: index + 1, secretId: 9 }, { gender: "male", clockOffset: 0 });
+    await game.addPokemon(userId, createPokemon(data, { species: 25, level: 10 + index, versionGroup: "firered-leafgreen", otId: index + 1, shiny: false }, seededRng(index + 1)), null);
+  }
+  await openTournament(container, "g", "c", "adm", 1, NOW);
+  await Promise.all([joinTournament(container, "g", "u1"), joinTournament(container, "g", "u2")]);
+  assert.deepEqual([...tournamentIn("g")!.players].sort(), ["u1", "u2"], "as duas inscrições ficam");
+  const [late] = await Promise.all([joinTournament(container, "g", "u3"), startNow(container, "g", NOW)]);
+  assert.equal(tournamentIn("g")!.status, "andamento", "o torneio que começou continua em andamento");
+  assert.deepEqual([...tournamentIn("g")!.players].sort(), ["u1", "u2"]);
+  assert.match(late, /Não tem torneio com inscrições abertas/);
+  resetTournaments();
+});
+
+test("torneio: a final decidida enquanto o relógio fecha outro servidor não é desfeita pelo prazo nem paga duas vezes", async () => {
+  resetTournaments();
+  const earned: string[] = [];
+  const container = {
+    trainers: { find: async () => ({}), earn: async (userId: string) => void earned.push(userId) },
+    game: { party: async () => [{ data: { isEgg: false } }] },
+    config: { discord: { prefix: "." } },
+  } as unknown as Container;
+  const herald = new TournamentHerald({ channels: { fetch: async () => null } } as never, container);
+  let armed = false;
+  let finished = false;
+  (herald as unknown as { announce: (tournament: Tournament) => Promise<void> }).announce = async (tournament) => {
+    if (!armed || finished || tournament.guildId !== "A") return;
+    finished = true;
+    const b = tournamentIn("B")!;
+    await tournamentBattleEnded(container, { guildId: "B", players: [{ torneio: b.id }] } as never, { winners: ["b1"], losers: ["b2"], draw: false } as never, NOW + ROUND_MS);
+  };
+  for (const [guildId, players] of [["A", ["a1", "a2"]], ["B", ["b1", "b2"]]] as const) {
+    await openTournament(container, guildId, "c" + guildId, "adm", 1, NOW);
+    for (const userId of players) await joinTournament(container, guildId, userId);
+    assert.ok("tournament" in (await startNow(container, guildId, NOW)));
+  }
+  armed = true;
+  await herald.tick(NOW + ROUND_MS);
+  assert.ok(finished);
+  assert.deepEqual([tournamentIn("B")!.champion, tournamentIn("B")!.runnerUp], ["b1", "b2"], "o resultado da batalha fica");
+  assert.deepEqual(earned.filter((id) => id.startsWith("b")).sort(), ["b1", "b2"], "cada finalista recebe uma vez");
+  herald.stop();
+  linkBattleHooks.tournament = undefined;
+  resetTournaments();
+});
