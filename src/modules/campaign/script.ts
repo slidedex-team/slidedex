@@ -596,6 +596,52 @@ export function biking(map: WorldMap, state: CampaignState): boolean {
   return hasFlag(state, "FLAG_GOT_BICYCLE") && !state.surfing && map.allowCycling !== false && map.type !== "MAP_TYPE_INDOOR" && map.type !== "MAP_TYPE_UNDERGROUND" && (isOutdoors(map) || map.type === "MAP_TYPE_NONE");
 }
 
+/** FLAG_SYS_WHITE_FLUTE_ACTIVE e FLAG_SYS_BLACK_FLUTE_ACTIVE (FieldUseFunc_BlackWhiteFlute): valem até trocar de mapa. */
+export const WHITE_FLUTE_FLAG = "FLAG_SYS_WHITE_FLUTE_ACTIVE";
+export const BLACK_FLUTE_FLAG = "FLAG_SYS_BLACK_FLUTE_ACTIVE";
+
+/** GetFluteEncounterRateModType: 1 com a White Flute, 2 com a Black Flute. */
+export function fluteMod(state: Pick<CampaignState, "flags">): 0 | 1 | 2 {
+  if (state.flags.includes(WHITE_FLUTE_FLAG)) return 1;
+  if (state.flags.includes(BLACK_FLUTE_FLAG)) return 2;
+  return 0;
+}
+
+/**
+ * DoWildEncounterRateTest sem o dado: taxa × 16, Bicycle 80%, o acúmulo (encounterRateBuff × 16 / 200), as flautas
+ * (+50% ou metade), a Cleanse Tag (2/3) e, sem ignoreAbility, Stench (metade) e Illuminate (dobro); no máximo 1600.
+ */
+export function wildEncounterRate(baseRate: number, state: Pick<CampaignState, "flags">, mods: { buff: number; biking?: boolean; cleanseTag?: boolean; ability?: 0 | 1 | 2 }): number {
+  let rate = baseRate * 16;
+  if (mods.biking) rate = Math.floor((rate * 80) / 100);
+  rate += Math.floor((mods.buff * 16) / 200);
+  const flute = fluteMod(state);
+  if (flute === 1) rate += Math.floor(rate / 2);
+  else if (flute === 2) rate = Math.floor(rate / 2);
+  if (mods.cleanseTag) rate = Math.floor((rate * 2) / 3);
+  if (mods.ability === 1) rate = Math.floor(rate / 2);
+  else if (mods.ability === 2) rate *= 2;
+  return Math.min(1600, rate);
+}
+
+/**
+ * RockSmashWildEncounter: DoWildEncounterRateTest(taxa, ignoreAbility TRUE), sem Stench nem Illuminate mas com o resto
+ * (Bicycle, acúmulo, flautas, Cleanse Tag do primeiro da equipe), e TryGenerateWildMon com os espaços 60/30/5/4/1 e
+ * WILD_CHECK_REPEL: com Repel, o mais fraco que o primeiro da equipe com HP (e que não é ovo) não aparece.
+ */
+export function rockSmashRoll(map: WorldMap, state: CampaignState, party: readonly Pick<PartyMember, "level" | "egg" | "fainted" | "heldItem">[], random: (n: number) => number): { species: string; level: number } | null {
+  const table = map.encounters?.rockSmash;
+  if (!table) return null;
+  const rate = wildEncounterRate(table.rate, state, { buff: state.encounter?.buff ?? 0, biking: biking(map, state), cleanseTag: party[0]?.heldItem === "cleanse-tag" });
+  if (random(1600) >= rate) return null;
+  const roll = random(100);
+  const slot = table.mons[[60, 90, 95, 99, 100].findIndex((limit) => roll < limit)] ?? table.mons[0]!;
+  const level = slot.min + random(slot.max - slot.min + 1);
+  const lead = party.find((member) => !member.egg && !member.fainted);
+  if (Number(state.vars.VAR_REPEL_STEP_COUNT ?? 0) > 0 && lead && level < lead.level) return null;
+  return { species: slot.species, level };
+}
+
 /** Na caverna escura, só dá para ver (e escolher) o que está até essa distância do jogador, em blocos (andando, sem diagonal). */
 export const DARK_SIGHT = 2;
 
@@ -1968,17 +2014,14 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       return "next";
     }
     case "RockSmashWildEncounter": {
-      // RockSmashWildEncounter: WildEncounterCheck (taxa × 16 em 1600) e os espaços da pedra (60/30/5/4/1)
-      const table = currentMap(host).encounters?.rockSmash;
-      const hit = table && random(host, 1600) < Math.min(1600, table.rate * 16);
+      // RockSmashWildEncounter: DoWildEncounterRateTest(taxa, ignoreAbility TRUE) e os espaços da pedra (60/30/5/4/1);
+      // TryGenerateWildMon com WILD_CHECK_REPEL: com Repel, o mais fraco que o primeiro da equipe não aparece
       state.vars.VAR_RESULT = 0;
-      if (!table || !hit) return "next";
-      const roll = random(host, 100);
-      const slot = table.mons[[60, 90, 95, 99, 100].findIndex((limit) => roll < limit)] ?? table.mons[0]!;
-      const species = host.speciesDex(slot.species);
-      if (!species) return "next";
+      const roll = rockSmashRoll(currentMap(host), state, await host.party(), (n) => random(host, n));
+      const species = roll && host.speciesDex(roll.species);
+      if (!roll || !species) return "next";
       state.vars.VAR_RESULT = 1;
-      return pause(host, run, { kind: "wild", species, level: slot.min + random(host, slot.max - slot.min + 1) });
+      return pause(host, run, { kind: "wild", species, level: roll.level });
     }
     case "ChangePokemonNickname": {
       // o Pokémon que acabou de chegar ou o escolhido na equipe (gSpecialVar_0x8004, o Name Rater)

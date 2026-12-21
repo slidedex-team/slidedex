@@ -3,7 +3,11 @@ import { cryptoRng, random16, randomCall } from "../../domain/pokemon/rng.js";
 import { rollOffspringPersonality } from "../../domain/pokemon/egg.js";
 import {
   biking,
+  BLACK_FLUTE_FLAG,
   continueScript,
+  fluteMod,
+  WHITE_FLUTE_FLAG,
+  wildEncounterRate,
   dynamicWarp,
   SAFARI_FLAG,
   currentMap,
@@ -134,9 +138,7 @@ export const mapEntry: MapEntry = {
   },
 };
 
-/** FLAG_SYS_WHITE_FLUTE_ACTIVE e FLAG_SYS_BLACK_FLUTE_ACTIVE (FieldUseFunc_BlackWhiteFlute): valem até trocar de mapa. */
-export const WHITE_FLUTE_FLAG = "FLAG_SYS_WHITE_FLUTE_ACTIVE";
-export const BLACK_FLUTE_FLAG = "FLAG_SYS_BLACK_FLUTE_ACTIVE";
+export { BLACK_FLUTE_FLAG, WHITE_FLUTE_FLAG };
 
 /**
  * O que zera ao entrar num mapa: VAR_TEMP_*, ClearTempFieldEventData (FLAG_TEMP_*; o Strength vale só no mapa em que
@@ -1400,6 +1402,15 @@ export function encounterStep(map: WorldMap, cell: number, state: CampaignState,
   const ability = abilityMod(mods);
   let minSteps = (land.rate >= 80 ? 0 : land.rate < 10 ? 8 : 8 - Math.floor(land.rate / 10)) * 256;
   let stepChance = 5 * 256;
+  // HandleWildEncounterCooldown: a White Flute encurta a espera, a Black Flute dobra
+  const flute = fluteMod(state);
+  if (flute === 1) {
+    minSteps -= Math.floor(minSteps / 2);
+    stepChance += Math.floor(stepChance / 2);
+  } else if (flute === 2) {
+    minSteps *= 2;
+    stepChance = Math.floor(stepChance / 2);
+  }
   if (cleanseTag) {
     minSteps += Math.floor(minSteps / 3);
     stepChance -= Math.floor(stepChance / 3);
@@ -1429,16 +1440,8 @@ export function encounterStep(map: WorldMap, cell: number, state: CampaignState,
     counters.buff = repel ? 0 : counters.buff + land.rate;
     return null;
   };
-  let rate = land.rate * 16;
-  if (mods?.biking) rate = Math.floor((rate * 80) / 100);
-  rate += Math.floor((counters.buff * 16) / 200);
-  // ApplyFluteEncounterRateMod: White Flute +50%, Black Flute metade
-  if (state.flags.includes(WHITE_FLUTE_FLAG)) rate += Math.floor(rate / 2);
-  else if (state.flags.includes(BLACK_FLUTE_FLAG)) rate = Math.floor(rate / 2);
-  if (cleanseTag) rate = Math.floor((rate * 2) / 3);
-  if (ability === 1) rate = Math.floor(rate / 2);
-  else if (ability === 2) rate *= 2;
-  if (random(1600) >= Math.min(1600, rate)) return missed();
+  const rate = wildEncounterRate(land.rate, state, { buff: counters.buff, ...(mods?.biking ? { biking: true } : {}), cleanseTag, ability });
+  if (random(1600) >= rate) return missed();
   // StandardWildEncounter: passou na taxa, o cão lendário tem 1 em 4 se estiver neste mapa (e o Repel também vale para ele)
   if (tryRoamerEncounter(state, rng)) {
     const level = state.roamer!.pokemon.level;
