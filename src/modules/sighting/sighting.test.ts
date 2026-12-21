@@ -3,7 +3,10 @@ import { test } from "node:test";
 import type { Container } from "../../core/container.js";
 import { ClockLease } from "../../core/clockLease.js";
 import { openDatabase } from "../../db/client.js";
+import { CampaignRepository } from "../../db/repositories/CampaignRepository.js";
 import { RoomRepository } from "../../db/repositories/RoomRepository.js";
+import { TrainerRepository } from "../../db/repositories/TrainerRepository.js";
+import { newGame } from "../campaign/state.js";
 import { SeasonRepository } from "../../db/repositories/SeasonRepository.js";
 import { maxHpOf } from "../../domain/evolution/stats.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
@@ -161,6 +164,24 @@ test("aparição no deploy: a instância que pega o relógio relê o banco e esq
   const herald = new SightingHerald({ guilds: { cache: new Map([["g1", { id: "g1" }]]) } } as never, { rooms, clock: new ClockLease(rooms) } as unknown as Container);
   await herald.tick(NOW + 60_000);
   assert.equal(sightingIn("g1", NOW + 60_000), undefined, "capturada na outra instância, não volta aqui");
+  herald.stop();
+  resetSightings();
+});
+
+test("aparição: o lugar sai de por onde os do servidor passaram, sem carregar todos os saves", async () => {
+  resetSightings();
+  const db = await openDatabase("memory:");
+  const trainers = new TrainerRepository(db);
+  const repo = new CampaignRepository(db);
+  for (const [index, userId] of ["u1", "u2"].entries()) await trainers.create(userId, { trainerId: index + 1, secretId: 1 }, { gender: "male", clockOffset: 0 });
+  await repo.save("u1", { ...newGame(), map: "MAP_PALLET_TOWN", visited: ["MAP_ROUTE12"] });
+  await repo.save("u2", { ...newGame(), map: "MAP_ROUTE1", visited: [] });
+  const campaigns = Object.assign(Object.create(repo) as CampaignRepository, { all: async () => assert.fail("carregou todos os saves") });
+  const guild = { id: "g-spawn", members: { cache: new Map(), fetch: async () => new Map([["u1", { user: { username: "u1" } }]]) } };
+  const container = { gameData: data, campaigns, pokemon: { party: async () => [] }, guildSettings: { get: async () => ({ spawnChannelIds: [] }) }, emojis: { pokemon: () => "" }, config: { discord: { prefix: "." } } } as unknown as Container;
+  const herald = new SightingHerald({ guilds: { cache: new Map() }, channels: { fetch: async () => null } } as never, container);
+  const spawned = await herald.spawn(guild as never, NOW);
+  assert.equal(spawned?.map, "MAP_ROUTE12", "só o u1 é do servidor, e só ele passou pela Route 12");
   herald.stop();
   resetSightings();
 });

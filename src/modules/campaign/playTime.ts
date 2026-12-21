@@ -40,7 +40,7 @@ export function estimatePlayMs(state: Pick<CampaignState, "flags">): number {
  */
 export async function estimateOldPlayTimes(container: Pick<Container, "campaigns" | "trainers">): Promise<number> {
   let updated = 0;
-  for (const row of await container.campaigns.all()) {
+  for (const row of await container.campaigns.withoutPlayClock()) {
     if (row.state.playClock) continue;
     await container.trainers.raisePlayMs(row.userId, estimatePlayMs(row.state));
     await container.campaigns.markPlayClock(row.userId);

@@ -248,14 +248,14 @@ export class SightingHerald {
   /** Cria a aparição no servidor (nada se ninguém de lá passou por um lugar com mato). */
   async spawn(guild: Guild, now = Date.now()): Promise<Sighting | undefined> {
     const { container } = this;
-    const rows = await container.campaigns.all();
+    const rows = await container.campaigns.places();
     const members = await guildNames(guild, rows.map((row) => row.userId));
     const players = rows.filter((row) => members.has(row.userId));
     const world = loadWorld();
     const visits = new Map<string, number>();
     const visitors = new Map<string, string[]>();
     for (const row of players) {
-      for (const map of new Set([...(row.state.visited ?? []), row.state.map])) {
+      for (const map of new Set([...row.visited, row.map])) {
         if (!world.maps[map]?.encounters?.land || !sightingMapAllowed(map)) continue;
         visits.set(map, (visits.get(map) ?? 0) + 1);
         visitors.set(map, [...(visitors.get(map) ?? []), row.userId]);

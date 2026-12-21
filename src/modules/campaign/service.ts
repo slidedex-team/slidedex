@@ -825,20 +825,22 @@ const dayNumber = (now = Date.now()) => Math.floor(now / 86_400_000);
  */
 export async function visitingTrainer(container: Container, userId: string, guild: Guild | null | undefined, now = Date.now()): Promise<VisitingTrainer | undefined> {
   if (!guild) return undefined;
-  const rows = (await container.campaigns.all().catch(() => [])).filter((row) => row.userId !== userId).sort((a, b) => (a.userId < b.userId ? -1 : 1));
-  if (!rows.length) return undefined;
+  const ids = (await container.campaigns.userIds().catch(() => [])).filter((id) => id !== userId).sort((a, b) => (a < b ? -1 : 1));
+  if (!ids.length) return undefined;
   const seed = [...userId].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) >>> 0, dayNumber(now));
-  const start = seed % rows.length;
-  for (let step = 0; step < rows.length; step++) {
-    const row = rows[(start + step) % rows.length]!;
-    const party = (await container.pokemon.party(row.userId)).filter((owned) => !owned.data.isEgg);
+  const start = seed % ids.length;
+  for (let step = 0; step < ids.length; step++) {
+    const id = ids[(start + step) % ids.length]!;
+    const party = (await container.pokemon.party(id)).filter((owned) => !owned.data.isEgg);
     if (party.length < HALF_PARTY_SIZE) continue;
-    const name = await memberName(guild, row.userId);
+    const name = await memberName(guild, id);
     if (!name) continue;
-    const female = (await container.trainers.find(row.userId))?.gender === "female";
+    const row = await container.campaigns.get(id);
+    if (!row) continue;
+    const female = (await container.trainers.find(id))?.gender === "female";
     const words = profileOf(row.state).filter(Boolean);
     return {
-      userId: row.userId,
+      userId: id,
       name,
       female,
       greeting: words.length ? words.join(" ") : "Vamos batalhar! Não vou pegar leve!",
