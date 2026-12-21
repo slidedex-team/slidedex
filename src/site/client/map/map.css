@@ -274,7 +274,7 @@
 .panel th{font:800 11px/1 var(--f-d);color:var(--ink-3);text-transform:uppercase;letter-spacing:.07em;padding:8px 4px}
 .panel td a{display:inline-flex;align-items:center;gap:4px;font-weight:650}
 .panel td a:hover{color:var(--red)}
-.panel td img{width:32px;height:32px;image-rendering:pixelated}
+.panel td img{width:32px;height:32px;max-width:none;image-rendering:pixelated}
 .panel .hint{display:flex;gap:8px;color:var(--ink-2);font-size:13px;margin-top:18px}
 .panel .hint .i{width:16px;height:16px;margin-top:1px;flex:none}
 .panel .btn{height:38px;padding:0 15px;font-size:14px;background:var(--bg-2);color:var(--ink)}

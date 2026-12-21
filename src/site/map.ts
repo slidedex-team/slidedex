@@ -49,6 +49,8 @@ export interface Area {
   soon?: boolean;
   indoor?: boolean;
   encounters: { method: string; rows: { dex: number; name: string; label: string; min: number; max: number; chance: number }[] }[];
+  /** Presentes, compras, prêmios, ovos, encontros únicos, trocas e o cão que vaga (catalog.mapScriptMons). */
+  scripted: { dex: number; name: string; label: string; detail: string }[];
   places: { view: string; label: string }[];
 }
 
@@ -399,6 +401,7 @@ function areaFor(catalog: Catalog, map: WorldMap, box: { x: number; y: number; w
       method: table.method === "land" && map.type === "MAP_TYPE_UNDERGROUND" ? "cave" : table.method,
       rows: table.rows.map((row) => ({ dex: row.species.dex, name: row.species.name, label: row.species.displayName, min: row.min, max: row.max, chance: row.chance })),
     })),
+    scripted: (catalog.mapScriptMons.get(map.id) ?? []).map((mon) => ({ dex: mon.species.dex, name: mon.species.name, label: mon.species.displayName, detail: mon.detail })),
     places: map.warps
       .map((warp) => warp.dest)
       .filter((dest, index, list) => list.indexOf(dest) === index && views.get(dest)?.view === dest)
@@ -679,7 +682,7 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
   const regionMarkers = playable.flatMap((layer) => markersFor(catalog, placed.get(layer.id)!, locate));
   const regionAreas = layers.map((layer) => {
     const box = { x: (layer.dx + layer.clip.x - minX) * 16, y: (layer.dy + layer.clip.y - minY) * 16, w: layer.clip.w * 16, h: layer.clip.h * 16 };
-    return layer.playable ? areaFor(catalog, layer.playable, box, placed) : { map: layer.id, label: mapLabel(layer.id), ...box, soon: true, encounters: [], places: [] };
+    return layer.playable ? areaFor(catalog, layer.playable, box, placed) : { map: layer.id, label: mapLabel(layer.id), ...box, soon: true, encounters: [], scripted: [], places: [] };
   });
   const regionTiles = await regionTilesFor(undefined, 2000);
   const startRegion = (await regionScene(undefined)).key;
