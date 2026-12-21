@@ -92,3 +92,15 @@ test("Pokédex do site: o Deoxys mostra os atributos base da forma Attack, os qu
   assert.deepEqual(values(pokemonSummary(catalog, deoxys).atributos), [50, 180, 20, 150, 180, 20]);
   assert.deepEqual(values(pokemonDetail(catalog, catalog.data.species(25)!).atributos), [35, 55, 30, 90, 50, 40]);
 });
+
+test("Pokédex do site: com o mesmo item nas duas vagas, o selvagem sempre segura (SetWildMonHeldItem, pokemon.c:6038)", () => {
+  const held = (dex: number) => pokemonDetail(catalog, catalog.data.species(dex)!).itens.map((item) => [item.chance, item.slug]);
+  assert.deepEqual(held(143), [["Sempre (100%)", "chesto-berry"]]);
+  assert.deepEqual(held(12), [["Raro (5%)", "silver-powder"]]);
+});
+
+test("Pokédex do site: a eclosão vai de ciclos×256+1 a (ciclos+1)×256 passos (TryProduceOrHatchEgg, daycare.c:1157)", () => {
+  const hatch = (dex: number) => pokemonDetail(catalog, catalog.data.species(dex)!).dados.find((fact) => fact.nome === "Eclosão")?.valor;
+  assert.equal(hatch(1), "5.121 a 5.376 passos");
+  assert.equal(hatch(129), "1.281 a 1.536 passos");
+});
