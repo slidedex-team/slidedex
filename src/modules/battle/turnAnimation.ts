@@ -611,6 +611,7 @@ export function mirroredEvents(events: FieldEvent[]): FieldEvent[] {
   const mirrored = events.map((event) => {
     const copy = { ...event } as Record<string, unknown>;
     if (isBattler(copy.side)) copy.side = MIRRORED[copy.side];
+    if (isBattler(copy.target)) copy.target = MIRRORED[copy.target];
     if (event.type === "battle-start") copy.foe = { ...event.foe, side: MIRRORED[event.foe.side] };
     if (event.type === "message" && event.params) {
       const params = Object.fromEntries(Object.entries(event.params).map(([key, value]) => [key, isBattler(value) ? MIRRORED[value] : value]));

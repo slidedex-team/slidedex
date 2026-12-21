@@ -406,7 +406,7 @@ const mimic: EffectHandler = (ctx) => {
   unavailable.add(ctx);
   const core = ctx.core;
   if (hasSubstitute(core.state, ctx.defender)) return ctx.fail();
-  if (!noAccuracyCalc(ctx, true)) return ctx.fail();
+  if (!noAccuracyCalc(ctx, true)) return;
   const last = ctx.foe.volatile.lastMove;
   const volatile = ctx.user.volatile;
   if (!last || MIMIC_FORBIDDEN.has(last) || volatile.transform || ctx.moveSlot === null) return ctx.fail();
@@ -514,7 +514,7 @@ const camouflage: EffectHandler = (ctx) => {
 };
 
 const rolePlay: EffectHandler = (ctx) => {
-  if (!noAccuracyCalc(ctx, true)) return ctx.fail();
+  if (!noAccuracyCalc(ctx, true)) return;
   const ability = ctx.foe.ability;
   if (!ability || ability === "wonder-guard") return ctx.fail();
   ctx.user.volatile.ability = ability;
@@ -522,7 +522,7 @@ const rolePlay: EffectHandler = (ctx) => {
 };
 
 const skillSwap: EffectHandler = (ctx) => {
-  if (!noAccuracyCalc(ctx, true)) return ctx.fail();
+  if (!noAccuracyCalc(ctx, true)) return;
   const user = ctx.user;
   const foe = ctx.foe;
   if ((!user.ability && !foe.ability) || user.ability === "wonder-guard" || foe.ability === "wonder-guard" || ctx.noEffect) {
@@ -650,7 +650,7 @@ const trick: EffectHandler = (ctx) => {
   const attacker = ctx.attacker;
   const target = ctx.defender;
   if (hasSubstitute(state, target)) return ctx.fail();
-  if (!ctx.accuracyCheck()) return ctx.fail();
+  if (!ctx.accuracyCheck()) return ctx.failMissed();
   // Cmd_tryswapitems: falha na Trainer Tower e, para o lado oponente, fora de link battle.
   if (isTrainerTowerBattle(state) || (sideOf(attacker) === "foe" && !ctx.core.isLink)) return ctx.fail();
   if (

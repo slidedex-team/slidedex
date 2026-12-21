@@ -157,6 +157,7 @@ test("espelhar eventos: cada posição vai para o lado oposto (player2 <-> foe2)
     { type: "move-used", side: "player2", move: "tackle" },
     { type: "damage", side: "foe", amount: 3, hp: 10, maxHp: 13, effectiveness: 1, critical: false, cause: "move" },
     { type: "message", key: "made-substitute", params: { side: "foe2", move: "substitute" } },
+    { type: "move-failed", side: "player", move: "tackle", reason: "protected", target: "foe2" },
     { type: "forfeit", side: "player", trainer: "u1" },
     { type: "weather", weather: "rain", state: "continue" },
   ];
@@ -164,6 +165,7 @@ test("espelhar eventos: cada posição vai para o lado oposto (player2 <-> foe2)
     { type: "move-used", side: "foe2", move: "tackle" },
     { type: "damage", side: "player", amount: 3, hp: 10, maxHp: 13, effectiveness: 1, critical: false, cause: "move" },
     { type: "message", key: "made-substitute", params: { side: "player2", move: "substitute" } },
+    { type: "move-failed", side: "foe", move: "tackle", reason: "protected", target: "player2" },
     { type: "forfeit", side: "foe", trainer: "u1" },
     { type: "weather", weather: "rain", state: "continue" },
   ]);

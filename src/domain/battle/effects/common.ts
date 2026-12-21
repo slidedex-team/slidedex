@@ -142,14 +142,20 @@ export function typeCalc2(ctx: MoveContext): void {
 }
 
 /**
- * Cmd_accuracycheck com NO_ACC_CALC / NO_ACC_CALC_CHECK_LOCK_ON: sem sorteio de precisão. O alvo semi-invulnerável
- * (Fly/Dig/Dive/Bounce) faz falhar, a não ser que quem usa tenha Lock-On nele (só no CHECK_LOCK_ON); o Protect também falha.
+ * Cmd_accuracycheck com NO_ACC_CALC / NO_ACC_CALC_CHECK_LOCK_ON indo para BattleScript_ButItFailed: sem sorteio de precisão.
+ * O Lock-On de quem usa (só no CHECK_LOCK_ON) acerta antes de tudo, até contra o Protect. O alvo semi-invulnerável
+ * (Fly/Dig/Dive/Bounce) faz falhar com "But it failed!"; o Protect marca MOVE_RESULT_MISSED e sai "protected itself!".
  */
 export function noAccuracyCalc(ctx: MoveContext, checkLockOn: boolean): boolean {
   const state = ctx.core.state;
-  const lockedOn = checkLockOn && hasLockOn(state, ctx.attacker, ctx.defender);
-  if ((!lockedOn && state.volatile[ctx.defender].multiturn?.semiInvulnerable) || ctx.isDefenderProtected()) {
+  if (checkLockOn && hasLockOn(state, ctx.attacker, ctx.defender)) return true;
+  if (state.volatile[ctx.defender].multiturn?.semiInvulnerable) {
     ctx.flags.missed = true;
+    ctx.fail();
+    return false;
+  }
+  if (!ctx.protectCheck()) {
+    ctx.failMissed();
     return false;
   }
   return true;
@@ -167,7 +173,7 @@ export function substituteBlocks(ctx: MoveContext): boolean {
 
 export function safeguardBlocks(ctx: MoveContext): boolean {
   if (ctx.core.state.sides[sideOf(ctx.defender)].safeguard > 0) {
-    ctx.fail("safeguard");
+    ctx.fail("safeguard", ctx.defender);
     return true;
   }
   return false;

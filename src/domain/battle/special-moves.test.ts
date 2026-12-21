@@ -320,3 +320,87 @@ test("Imprison na dupla procura golpe em comum com qualquer oponente; sem nenhum
   assert.ok(!failed.events.some((event) => event.type === "message" && event.key === "sealed-moves"));
   assert.ok(failed.events.some((event) => event.type === "move-failed" && event.side === "player"));
 });
+
+/** A falha do golpe, sem o `move` (o nome do golpe já está no teste). */
+const failures = (core: BattleCore) => events(core, "move-failed").map(({ type: _type, move: _move, ...rest }) => rest);
+
+test("Mean Look, Block e Spider Web (NO_ACC_CALC) falham contra quem está no Fly, mesmo com Lock-On, com \"falhou\" e não \"errou\"", () => {
+  for (const name of ["mean-look", "block", "spider-web"]) {
+    const battle = start({ party: [mon(94, 30, { moves: moves(name) })], wild: flyer() });
+    for (const lockedOn of [false, true]) {
+      const core = scripted(battle, [], airborne(lockedOn));
+      run(core, "player", name);
+      assert.deepEqual(failures(core), [{ side: "player", reason: "failed" }], `${name}, Lock-On: ${lockedOn}`);
+      assert.deepEqual(events(core, "move-missed"), []);
+      assert.equal(core.combatant("foe").volatile.trappedBy, null);
+    }
+  }
+});
+
+test("Roar e Whirlwind (NO_ACC_CALC_CHECK_LOCK_ON) falham contra quem está no Fly com \"falhou\"; com Lock-On, sopram para longe", () => {
+  for (const name of ["roar", "whirlwind"]) {
+    const battle = start({ party: [mon(58, 30, { moves: moves(name) })], wild: flyer() });
+    const flying = scripted(battle, [], airborne(false));
+    run(flying, "player", name);
+    assert.deepEqual(failures(flying), [{ side: "player", reason: "failed" }], name);
+    assert.deepEqual(events(flying, "move-missed"), []);
+    const aimed = scripted(battle, [], airborne(true));
+    run(aimed, "player", name);
+    assert.ok(aimed.events.some((event) => event.type === "message" && event.key === "blown-away"), name);
+  }
+});
+
+test("OHKO (NO_ACC_CALC_CHECK_LOCK_ON) falha contra quem está no Fly; com Lock-On, nocauteia", () => {
+  for (const name of ["horn-drill", "guillotine"]) {
+    const battle = start({ party: [mon(128, 30, { moves: moves(name) })], wild: flyer() });
+    const flying = scripted(battle, [], airborne(false));
+    const hp = flying.combatant("foe").hp;
+    run(flying, "player", name);
+    assert.deepEqual(failures(flying), [{ side: "player", reason: "failed" }], name);
+    assert.equal(flying.combatant("foe").hp, hp);
+    const aimed = scripted(battle, [], airborne(true));
+    run(aimed, "player", name);
+    assert.equal(aimed.combatant("foe").hp, 0, name);
+  }
+});
+
+test("NO_ACC_CALC_CHECK_LOCK_ON: o Protect sai como \"se protegeu\", e o Lock-On passa por ele antes do JumpIfMoveAffectedByProtect", () => {
+  const battle = start({ party: [mon(113, 30, { moves: moves("pain-split") })] });
+  const guarded = (lockedOn: boolean) => (state: BattleState) => {
+    state.volatile.foe.protected = true;
+    if (lockedOn) state.volatile.foe.multiturn = { ...freshMultiTurn(), lockOn: 1, lockOnBy: "player" };
+    state.party[0]!.hp = 5;
+  };
+  const shielded = scripted(battle, [], guarded(false));
+  run(shielded, "player", "pain-split");
+  assert.deepEqual(failures(shielded), [{ side: "player", reason: "protected", target: "foe" }]);
+  const aimed = scripted(battle, [], guarded(true));
+  run(aimed, "player", "pain-split");
+  assert.ok(aimed.events.some((event) => event.type === "message" && event.key === "shared-pain"));
+});
+
+test("accuracycheck BattleScript_ButItFailed, ACC_CURR_MOVE: quando erra, o resultmessage diz que o ataque errou (gMissStringIds)", () => {
+  for (const name of ["disable", "taunt", "torment", "attract", "spite", "lock-on", "trick", "tickle"]) {
+    const battle = start({ party: [mon(94, 30, { moves: moves(name) })] });
+    const core = scripted(battle, [99], (state) => {
+      state.volatile.player.stages.accuracy = -6;
+      state.volatile.foe.lastMove = "splash";
+    });
+    run(core, "player", name);
+    assert.deepEqual(failures(core), [{ side: "player", reason: "missed" }], name);
+  }
+});
+
+test("a falha leva quem a frase do jogo nomeia: o alvo (já dormindo, Shadow Tag) ou quem usou (HP cheio)", () => {
+  const asleep = scripted(start({ party: [mon(94, 30, { moves: moves("hypnosis") })] }), [], (state) => {
+    state.wild.status = "sleep";
+  });
+  run(asleep, "player", "hypnosis");
+  assert.deepEqual(failures(asleep), [{ side: "player", reason: "already-asleep", target: "foe" }]);
+  const trapped = scripted(start({ party: [mon(94, 30, { moves: moves("teleport") })], wild: mon(202, 30, { moves: moves("splash") }) }), []);
+  run(trapped, "player", "teleport");
+  assert.deepEqual(failures(trapped), [{ side: "player", reason: "made-ineffective", target: "foe", ability: "shadow-tag" }]);
+  const full = scripted(start({ party: [mon(113, 30, { moves: moves("soft-boiled") })] }), []);
+  run(full, "player", "soft-boiled");
+  assert.deepEqual(failures(full), [{ side: "player", reason: "hp-full" }]);
+});

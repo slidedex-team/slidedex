@@ -234,6 +234,28 @@ const MESSAGES: Record<string, string> = {
   "spikes-blown-away": "{who} se livrou dos espinhos!",
 };
 
+/**
+ * Frase de cada falha de golpe (o printstring / resultmessage do destino em battle_scripts_1.s). {who} é o `target` do evento
+ * (ou quem usou o golpe) e {user}, quem usou o golpe. Sem entrada aqui, STRINGID_BUTITFAILED.
+ */
+const MOVE_FAILED: Record<string, string> = {
+  protected: MESSAGES.protected!,
+  missed: "O ataque de {who} errou!",
+  "already-asleep": "{who} já está dormindo!",
+  "already-poisoned": "{who} já está envenenado.",
+  "already-paralyzed": "{who} já está paralisado!",
+  "already-confused": "{who} já está confuso!",
+  "already-burned": "{who} já está queimado.",
+  "not-affected": "{who} não foi afetado!",
+  "ohko-unaffected": "{who} não é afetado!",
+  "hp-full": MESSAGES["hp-full"]!,
+  "stats-wont-increase": "Os atributos de {who} não podem aumentar mais!",
+  "stats-wont-decrease": "Os atributos de {who} não podem diminuir mais!",
+  safeguard: "A equipe de {who} está protegida pelo Safeguard!",
+  damp: "{ability} de {who} impede {user} de usar {move}!",
+  "made-ineffective": "{ability} de {who} tornou o golpe ineficaz!",
+};
+
 export interface TextContext {
   playerName: string;
   foeName: string;
@@ -399,9 +421,11 @@ export function battleLines(container: Container, events: BattleEvent[] | FieldE
       case "move-used":
         lines.push(`**${who(event.side)}** usou **${move(event.move)}**!`);
         break;
-      case "move-failed":
-        lines.push("Mas falhou!");
+      case "move-failed": {
+        const template = MOVE_FAILED[event.reason];
+        lines.push(template ? fill(container, template, context, event.target ?? event.side, { user: who(event.side), move: event.move, ability: event.ability ?? "" }) : "Mas falhou!");
         break;
+      }
       case "move-missed":
         lines.push(`O ataque de ${who(event.side)} errou!`);
         break;

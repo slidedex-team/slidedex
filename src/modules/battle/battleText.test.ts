@@ -111,3 +111,49 @@ test("Pursuit na troca: \"volte!\" sai antes do Pursuit e o recolher depois não
   const npc = battleLines(container, [{ type: "message", key: "return-mon", params: { side: "foe", name: "Staryu" } }, { type: "withdraw", side: "foe", partyIndex: 0, name: "Staryu", announced: true }] as unknown as FieldEvent[], npcContext("Líder Misty", "leader-misty"));
   assert.equal(npc.filter((line) => /recolheu/.test(line)).length, 1);
 });
+
+test("golpe que falha: a frase do destino da falha em battle_scripts_1.s, e \"Mas falhou!\" só no STRINGID_BUTITFAILED", () => {
+  const failed = (reason: string, extra: Record<string, string> = {}) => ({ type: "move-failed", side: "player", move: "explosion", reason, ...extra });
+  const events = [
+    failed("protected", { target: "foe" }),
+    failed("missed"),
+    failed("already-asleep", { target: "foe" }),
+    failed("already-poisoned", { target: "foe" }),
+    failed("already-paralyzed", { target: "foe" }),
+    failed("already-confused", { target: "foe" }),
+    failed("already-burned", { target: "foe" }),
+    failed("not-affected", { target: "foe" }),
+    failed("ohko-unaffected", { target: "foe" }),
+    failed("hp-full"),
+    failed("hp-full", { target: "foe" }),
+    failed("stats-wont-increase"),
+    failed("stats-wont-decrease", { target: "foe" }),
+    failed("safeguard", { target: "foe" }),
+    failed("damp", { target: "foe", ability: "damp" }),
+    failed("made-ineffective", { target: "foe", ability: "shadow-tag" }),
+    failed("failed"),
+    failed("weather-failed"),
+    failed("protect-failed"),
+  ] as unknown as FieldEvent[];
+  assert.deepEqual(battleLines(container, events, { playerName: "Pikachu", foeName: "Rattata selvagem", partyNames: ["Pikachu"] }), [
+    "Rattata selvagem se protegeu!",
+    "O ataque de Pikachu errou!",
+    "Rattata selvagem já está dormindo!",
+    "Rattata selvagem já está envenenado.",
+    "Rattata selvagem já está paralisado!",
+    "Rattata selvagem já está confuso!",
+    "Rattata selvagem já está queimado.",
+    "Rattata selvagem não foi afetado!",
+    "Rattata selvagem não é afetado!",
+    "O HP de Pikachu está cheio!",
+    "O HP de Rattata selvagem está cheio!",
+    "Os atributos de Pikachu não podem aumentar mais!",
+    "Os atributos de Rattata selvagem não podem diminuir mais!",
+    "A equipe de Rattata selvagem está protegida pelo Safeguard!",
+    "Damp de Rattata selvagem impede Pikachu de usar Explosion!",
+    "Shadow Tag de Rattata selvagem tornou o golpe ineficaz!",
+    "Mas falhou!",
+    "Mas falhou!",
+    "Mas falhou!",
+  ]);
+});

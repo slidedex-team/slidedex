@@ -113,14 +113,20 @@ export class MoveContext {
     this.core.message(key, params);
   }
 
-  fail(reason = "failed"): void {
+  fail(reason = "failed", target?: BattlerId, ability?: string): void {
     this.flags.failed = true;
-    this.emit({ type: "move-failed", side: this.attacker, move: this.move.name, reason });
+    this.emit({ type: "move-failed", side: this.attacker, move: this.move.name, reason, ...(target ? { target } : {}), ...(ability ? { ability } : {}) });
+  }
+
+  /** BattleScript_ButItFailed depois de um accuracycheck que marcou MOVE_RESULT_MISSED: o resultmessage imprime a frase do gMissStringIds. */
+  failMissed(): void {
+    if (this.protectedTarget) this.fail("protected", this.defender);
+    else this.fail("missed");
   }
 
   reportMiss(): void {
     if (this.protectedTarget) {
-      this.emit({ type: "move-failed", side: this.attacker, move: this.move.name, reason: "protected" });
+      this.emit({ type: "move-failed", side: this.attacker, move: this.move.name, reason: "protected", target: this.defender });
       return;
     }
     if (this.flags.doesntAffect) {
