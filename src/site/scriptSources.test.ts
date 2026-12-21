@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { INGAME_TRADES } from "../modules/campaign/ingameTrades.js";
+import { ROAMER_LOCATIONS } from "../modules/campaign/roamer.js";
 import { loadCatalog } from "./catalog.js";
-import { STARTER_BY_VAR } from "./scriptSources.js";
+import { buildMapViews } from "./map.js";
+import { scriptMons, STARTER_BY_VAR } from "./scriptSources.js";
 
 const catalog = await loadCatalog();
 const { scripts } = catalog.world.scripts;
@@ -92,4 +94,29 @@ test("cão lendário: Entei, Suicune e Raikou vagando conforme o inicial (VAR_ST
     const sources = catalog.speciesSources.get(catalog.speciesConst(roamer)!.dex) ?? [];
     assert.ok(sources.some((source) => source.detail === "Vagando pelas rotas de Kanto, nível 50, só se o inicial foi o " + nameOf(starter)), roamer);
   }
+});
+
+test("página Mapa: todo Pokémon de scriptMons aparece na lista do mapa do script (o cão que vaga, em todas as rotas de sRoamerLocations) e nada além deles", async () => {
+  const areas = new Map<string, { map: string; scripted?: { name: string; detail: string }[] }[]>();
+  for (const view of (await buildMapViews(catalog)).views) for (const area of view.areas) areas.set(area.map, [...(areas.get(area.map) ?? []), area]);
+  const roamerMaps = ROAMER_LOCATIONS.map((row) => row[0]!);
+  const expected = new Map<string, Set<string>>();
+  const mons = scriptMons(catalog.world.scripts);
+  for (const mon of mons) {
+    const maps = mon.kind === "roamer" ? roamerMaps : [mapOf(mon.script)];
+    for (const map of maps) {
+      assert.ok(map && areas.has(map), mon.script + ": sem mapa na página Mapa");
+      const name = catalog.speciesConst(mon.species)!.name;
+      expected.set(map, new Set([...(expected.get(map) ?? []), name]));
+      for (const area of areas.get(map)!) {
+        const rows = (area.scripted ?? []).filter((row) => row.name === name);
+        assert.ok(rows.length, mon.script + ": " + name + " não aparece na lista de " + map);
+        assert.ok(rows.some((row) => (catalog.speciesSources.get(catalog.speciesConst(mon.species)!.dex) ?? []).some((source) => source.detail === row.detail)), map + " " + name);
+      }
+    }
+  }
+  assert.equal(mons.length, 41);
+  for (const [map, list] of areas)
+    for (const area of list)
+      for (const row of area.scripted ?? []) assert.ok(expected.get(map)?.has(row.name), map + ": " + row.name + " não vem de scriptMons");
 });

@@ -1526,6 +1526,23 @@ export function startMap(data: any): () => void {
         ),
       );
     }
+    if (area.scripted?.length) {
+      parts.push(el("h3", {}, icon("gift"), "Presentes, prêmios, trocas e encontros únicos"));
+      parts.push(
+        el(
+          "table",
+          {},
+          el("thead", {}, el("tr", {}, el("th", {}, "Pokémon"), el("th", {}, "Como"))),
+          el(
+            "tbody",
+            {},
+            area.scripted.map((row) =>
+              el("tr", {}, el("td", {}, el("a", { href: "/pokedex/" + row.name }, el("img", { src: "/img/pokemon/" + row.name + "/icon.png", alt: "", width: 32, height: 32 }), row.label)), el("td", {}, row.detail)),
+            ),
+          ),
+        ),
+      );
+    }
     if (personal()) parts.push(el("div", { id: "area-trip", "data-map": area.map }, areaTrip(area.map)));
     if (!area.encounters.length && !area.indoor) parts.push(el("p", { class: "muted" }, "Nenhum Pokémon selvagem aparece aqui."));
     if (area.places.length) {

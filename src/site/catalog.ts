@@ -29,6 +29,12 @@ export interface Source {
   detail: string;
 }
 
+/** Um Pokémon que um script dá naquele mapa (scriptMons): presente, compra, prêmio, ovo, encontro único, troca ou o cão que vaga. */
+export interface MapScriptMon {
+  species: SpeciesData;
+  detail: string;
+}
+
 export interface Learner {
   species: SpeciesData;
   how: string;
@@ -77,6 +83,8 @@ export interface Catalog {
   abilityByName: Map<string, AbilityData>;
   itemByConstant: Map<string, ItemData>;
   speciesSources: Map<number, Source[]>;
+  /** Os Pokémon dos scripts por mapa (os mesmos de speciesSources, vistos pelo mapa). */
+  mapScriptMons: Map<string, MapScriptMon[]>;
   itemSources: Map<string, Source[]>;
   learners: Map<string, Learner[]>;
   machineMove: Map<string, string>;
@@ -97,7 +105,7 @@ interface BagManifestLite {
 }
 
 /** Nome do mapa pelo prefixo do script (PalletTown_ProfessorOaksLab_EventScript_X -> MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB). */
-function mapOfScript(world: World, label: string): string | undefined {
+export function mapOfScript(world: World, label: string): string | undefined {
   const prefix = label.split(/_EventScript_|_Text_|_Items$/)[0];
   return Object.values(world.maps).find((map) => map.name === prefix)?.id;
 }
@@ -188,7 +196,7 @@ export async function loadCatalog(): Promise<Catalog> {
     }
   }
   const speciesName = (constant: string) => speciesConst(constant)?.displayName ?? constant;
-  const scripted = new Map<string, { dex: number; source: Source; count: number }>();
+  const scripted = new Map<string, { dex: number; source: Source; count: number; maps: readonly string[] }>();
   for (const mon of scriptMons(world.scripts)) {
     const entry = speciesConst(mon.species);
     const map = mapOfScript(world, mon.script);
@@ -200,9 +208,15 @@ export async function loadCatalog(): Promise<Catalog> {
     const key = entry.dex + "|" + source.map + "|" + source.detail;
     const seen = scripted.get(key);
     if (seen) seen.count++;
-    else scripted.set(key, { dex: entry.dex, source, count: 1 });
+    else scripted.set(key, { dex: entry.dex, source, count: 1, maps: mon.kind === "roamer" ? ROAMER_MAPS : [map] });
   }
-  for (const { dex, source, count } of scripted.values()) addSpecies(dex, count > 1 ? { ...source, detail: source.detail + " (são " + count + " no mapa)" } : source);
+  const mapScriptMons = new Map<string, MapScriptMon[]>();
+  for (const { dex, source, count, maps } of scripted.values()) {
+    const shown = count > 1 ? { ...source, detail: source.detail + " (são " + count + " no mapa)" } : source;
+    addSpecies(dex, shown);
+    // o cão que vaga aparece em todas as rotas por onde ele passa (sRoamerLocations)
+    for (const map of maps) mapScriptMons.set(map, [...(mapScriptMons.get(map) ?? []), { species: data.species(dex)!, detail: shown.detail }]);
+  }
 
   const itemSources = new Map<string, Source[]>();
   const martItems = new Map<string, ItemData[]>();
@@ -257,6 +271,7 @@ export async function loadCatalog(): Promise<Catalog> {
     abilityByName,
     itemByConstant,
     speciesSources,
+    mapScriptMons,
     itemSources,
     learners,
     machineMove,
