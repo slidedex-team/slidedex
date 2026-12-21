@@ -754,3 +754,34 @@ test("textos do jogo: nenhum código de controle sobra na fala, nem os com núme
   const leftovers = Object.entries(world.texts).filter(([, text]) => /[{}]/.test(formatText(player, text))).map(([label]) => label);
   assert.deepEqual(leftovers, []);
 });
+
+test("Liga Pokémon: perder no meio da Elite dos Quatro recomeça pela Lorelei (DoWhiteOut roda EventScript_ResetEliteFour)", async () => {
+  const player = host();
+  player.state.respawn = "HEAL_LOCATION_INDIGO_PLATEAU";
+  await mapEntry.enterMap(player, "MAP_INDIGO_PLATEAU_POKEMON_CENTER_1F", 4, 5, "up");
+  await go(player, (key) => key.startsWith("w:MAP_POKEMON_LEAGUE_LORELEIS_ROOM#"));
+  await settle(player);
+  assert.equal(player.state.vars.VAR_MAP_SCENE_POKEMON_LEAGUE, 1);
+  await go(player, (key) => key.startsWith("o:"));
+  assert.equal(pauseOf(player)?.kind, "battle");
+  player.state.vars.SLIDEDEX_BATTLE_OUTCOME = 1;
+  await continueScript(player, mapEntry);
+  await untilIdle(player);
+  assert.ok(player.state.flags.includes("FLAG_DEFEATED_LORELEI"));
+  await go(player, (key) => key.startsWith("w:MAP_POKEMON_LEAGUE_BRUNOS_ROOM#"));
+  await settle(player);
+  assert.equal(player.state.vars.VAR_MAP_SCENE_POKEMON_LEAGUE, 2);
+  await go(player, (key) => key.startsWith("o:"));
+  assert.equal(pauseOf(player)?.kind, "battle");
+  player.state.flags.push("FLAG_TRAINER_CHAMPION_FIRST_CHARMANDER");
+  await whiteOut(player);
+  assert.equal(player.state.map, "MAP_INDIGO_PLATEAU_POKEMON_CENTER_1F");
+  for (const flag of ["FLAG_DEFEATED_LORELEI", "FLAG_DEFEATED_BRUNO", "FLAG_TRAINER_CHAMPION_FIRST_CHARMANDER"]) assert.ok(!player.state.flags.includes(flag), flag);
+  assert.equal(Number(player.state.vars.VAR_MAP_SCENE_POKEMON_LEAGUE), 0);
+  // de volta à sala da Lorelei: a porta do Bruno fechada e a Lorelei luta de novo
+  await go(player, (key) => key.startsWith("w:MAP_POKEMON_LEAGUE_LORELEIS_ROOM#"));
+  await settle(player);
+  assert.ok(!reachable(player).some((entry) => entry.destination.key.startsWith("w:MAP_POKEMON_LEAGUE_BRUNOS_ROOM#")));
+  await go(player, (key) => key.startsWith("o:"));
+  assert.equal(pauseOf(player)?.kind, "battle");
+});
