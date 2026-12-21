@@ -32,8 +32,28 @@ export interface Learner {
   how: string;
 }
 
-const LAND_RATES = [20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1];
-const WATER_RATES = [60, 30, 5, 4, 1];
+type EncounterKind = keyof NonNullable<World["maps"][string]["encounters"]>;
+
+/**
+ * As faixas de cada tabela (src/wild_encounter.c do pokefirered): mato e água; a pesca divide uma tabela só entre as três
+ * varas (2 da Old Rod, 3 da Good Rod e 5 da Super Rod); e o Rock Smash usa as mesmas chances da água.
+ */
+const ENCOUNTER_SLOTS: { method: string; table: EncounterKind; first: number; rates: number[] }[] = [
+  { method: "land", table: "land", first: 0, rates: [20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1] },
+  { method: "water", table: "water", first: 0, rates: [60, 30, 5, 4, 1] },
+  { method: "old-rod", table: "fishing", first: 0, rates: [70, 30] },
+  { method: "good-rod", table: "fishing", first: 2, rates: [60, 20, 20] },
+  { method: "super-rod", table: "fishing", first: 5, rates: [40, 40, 15, 4, 1] },
+  { method: "rock-smash", table: "rockSmash", first: 0, rates: [60, 30, 5, 4, 1] },
+];
+
+const METHOD_DETAILS: Record<string, string> = {
+  water: "Na água, com Surf",
+  "old-rod": "Pescando com a Old Rod",
+  "good-rod": "Pescando com a Good Rod",
+  "super-rod": "Pescando com a Super Rod",
+  "rock-smash": "Quebrando rochas com Rock Smash",
+};
 
 export interface EncounterRow {
   species: SpeciesData;
@@ -80,12 +100,15 @@ function mapOfScript(world: World, label: string): string | undefined {
   return Object.values(world.maps).find((map) => map.name === prefix)?.id;
 }
 
+/** O item está na tabela do FireRed (o scraper só dá o texto de FRLG a quem está no items.json do pokefirered): o Magma Emblem e o Old Sea Map são só do Emerald. */
+const inFireRed = (item: ItemData) => Boolean(item.flavorText["firered-leafgreen"]);
+
 export async function loadCatalog(): Promise<Catalog> {
   const [data, t] = await Promise.all([GameData.load(), Translations.load()]);
   const world = loadWorld();
   const species = [...data.allSpecies].sort((a, b) => a.dex - b.dex);
   const moves = [...data.allMoves].sort((a, b) => a.displayName.localeCompare(b.displayName));
-  const items = [...data.allItems].sort((a, b) => a.displayName.localeCompare(b.displayName));
+  const items = data.allItems.filter(inFireRed).sort((a, b) => a.displayName.localeCompare(b.displayName));
   const speciesBySlug = new Map(species.map((entry) => [entry.name, entry]));
   const moveByName = new Map(moves.map((entry) => [entry.name, entry]));
   const itemByName = new Map(items.map((entry) => [entry.name, entry]));
@@ -108,11 +131,11 @@ export async function loadCatalog(): Promise<Catalog> {
     if (cached) return cached;
     const map = world.maps[mapId];
     const result: ReturnType<Catalog["encounters"]> = [];
-    for (const [method, rates] of [["land", LAND_RATES], ["water", WATER_RATES]] as const) {
-      const table = map?.encounters?.[method];
+    for (const { method, table: kind, first, rates } of ENCOUNTER_SLOTS) {
+      const table = map?.encounters?.[kind];
       if (!table) continue;
       const rows = new Map<number, EncounterRow>();
-      table.mons.forEach((mon, index) => {
+      table.mons.slice(first, first + rates.length).forEach((mon, index) => {
         const entry = speciesConst(mon.species);
         if (!entry) return;
         const row = rows.get(entry.dex) ?? { species: entry, min: mon.min, max: mon.max, chance: 0 };
@@ -133,7 +156,7 @@ export async function loadCatalog(): Promise<Catalog> {
     for (const table of encounters(map.id)) {
       for (const row of table.rows) {
         const levels = row.min === row.max ? "nível " + row.min : "níveis " + row.min + " a " + row.max;
-        addSpecies(row.species.dex, { map: map.id, label: mapLabel(map.id), detail: (table.method === "land" ? (map.type === "MAP_TYPE_UNDERGROUND" ? "Na caverna" : "No mato") : "Na água, com Surf") + ", " + levels + ", " + row.chance + "% de chance" });
+        addSpecies(row.species.dex, { map: map.id, label: mapLabel(map.id), detail: (table.method === "land" ? (map.type === "MAP_TYPE_UNDERGROUND" ? "Na caverna" : "No mato") : METHOD_DETAILS[table.method]) + ", " + levels + ", " + row.chance + "% de chance" });
       }
     }
   }

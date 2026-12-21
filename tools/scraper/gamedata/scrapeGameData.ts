@@ -243,8 +243,10 @@ export async function scrapeGameData(api: PokeApiClient, options: { decompRef?: 
 
   // ---- moves ------------------------------------------------------------
   const moves: MoveData[] = movesApi.map((move) => {
-    const decomp = emerald.moves.get(move.id)!;
+    const emeraldMove = emerald.moves.get(move.id)!;
     const frlg = firered.moves.get(move.id);
+    // o jogo do bot é o FireRed: quando os dois decomps divergem (Kinesis, Nature Power, Snatch), vale o pokefirered
+    const decomp = frlg ?? emeraldMove;
     const apiValues = gen3MoveValues(move, versionGroupInfo);
     const compare = (field: string, apiValue: unknown, decompValue: unknown) => {
       if (!same(apiValue, decompValue)) report.push({ kind: "move", subject: move.name, field, pokeapi: apiValue, decomp: decompValue });
@@ -255,8 +257,8 @@ export async function scrapeGameData(api: PokeApiClient, options: { decompRef?: 
     compare("priority", move.priority, decomp.priority);
     compare("type", apiValues.type, decomp.type === "mystery" ? "unknown" : decomp.type);
     compare("effectChance", apiValues.effectChance, decomp.effectChance);
-    if (frlg && !same({ ...frlg }, { ...decomp })) {
-      report.push({ kind: "decomp-frlg-vs-emerald", subject: move.name, field: "move", note: JSON.stringify({ frlg, emerald: decomp }) });
+    if (frlg && !same({ ...frlg }, { ...emeraldMove })) {
+      report.push({ kind: "decomp-frlg-vs-emerald", subject: move.name, field: "move", note: JSON.stringify({ frlg, emerald: emeraldMove }) });
     }
     const effect = english(move.effect_entries);
     return {
@@ -283,19 +285,31 @@ export async function scrapeGameData(api: PokeApiClient, options: { decompRef?: 
   const items: ItemData[] = itemEntries.map((item, i) => {
     const fromApi = itemsApi[i];
     if (!fromApi) report.push({ kind: "item-match", subject: item.constant, field: "pokeapi", note: "sem correspondente na PokéAPI" });
+    // preço e texto da mochila do FireRed (items.json do pokefirered): a PokéAPI põe o texto do Emerald nos TMs/HMs de FRLG
+    const frlg = firered.items.get(item.id);
+    if (frlg && frlg.price !== item.price) {
+      report.push({ kind: "decomp-frlg-vs-emerald", subject: item.constant, field: "price", note: JSON.stringify({ frlg: frlg.price, emerald: item.price }) });
+    }
+    const flavorText = fromApi ? flavorByVersion(fromApi.flavor_text_entries, SPRITE_VERSION_GROUPS, "version_group") : {};
+    if (frlg?.description) {
+      if (flavorText["firered-leafgreen"] !== frlg.description) {
+        report.push({ kind: "item", subject: item.constant, field: "flavor-firered-leafgreen", pokeapi: flavorText["firered-leafgreen"] ?? null, decomp: frlg.description });
+      }
+      flavorText["firered-leafgreen"] = frlg.description;
+    } else if (!frlg) delete flavorText["firered-leafgreen"];
     return {
       id: item.id,
       constant: item.constant,
       name: itemName(item.constant)!,
       displayName: (fromApi && english(fromApi.names)?.name) ?? titleCase(item.name),
-      price: item.price,
+      price: frlg?.price ?? item.price,
       pocket: item.pocket.toLowerCase().replace(/_/g, "-"),
       holdEffect: item.holdEffect,
       holdEffectParam: item.holdEffectParam,
       battleUsage: item.battleUsage,
       category: fromApi?.category.name ?? null,
       shortEffect: cleanText((fromApi && english(fromApi.effect_entries)?.short_effect) ?? ""),
-      flavorText: fromApi ? flavorByVersion(fromApi.flavor_text_entries, SPRITE_VERSION_GROUPS, "version_group") : {},
+      flavorText,
       pokeApiId: fromApi?.id ?? null,
     };
   });

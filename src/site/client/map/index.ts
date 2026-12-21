@@ -98,8 +98,8 @@ export function startMap(data: any): () => void {
   const jumpList = byId("jump-list");
   const KIND_LABELS = { person: "Pessoa", sign: "Placa ou objeto", door: "Entrada", item: "Item", pc: "Computador" };
   const LAYER_OF = { person: "person", sign: "sign", pc: "sign", door: "door", item: "item" };
-  const METHOD_LABELS = { land: "No mato", cave: "Na caverna", water: "Na água (precisa de Surf)" };
-  const METHOD_ICONS = { land: "sprout", cave: "footprints", water: "waves" };
+  const METHOD_LABELS = { land: "No mato", cave: "Na caverna", water: "Na água (precisa de Surf)", "old-rod": "Pescando com a Old Rod", "good-rod": "Pescando com a Good Rod", "super-rod": "Pescando com a Super Rod", "rock-smash": "Quebrando rochas com Rock Smash" };
+  const METHOD_ICONS = { land: "sprout", cave: "footprints", water: "waves", "old-rod": "fish", "good-rod": "fish", "super-rod": "fish", "rock-smash": "mountain" };
   function head(iconName, kind, title, subtitle?) {
     return el("div", { class: "p-head" }, el("span", { class: "p-ic " + kind }, icon(iconName)), el("div", {}, el("h2", {}, title), subtitle ? el("p", {}, subtitle) : null));
   }

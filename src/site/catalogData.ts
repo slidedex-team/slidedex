@@ -86,6 +86,8 @@ function sourceIcon(source: Source): IconName {
   if (source.detail.startsWith("No mato")) return "sprout";
   if (source.detail.startsWith("Na caverna")) return "footprints";
   if (source.detail.startsWith("Na água")) return "waves";
+  if (source.detail.startsWith("Pescando")) return "fish";
+  if (source.detail.startsWith("Quebrando rochas")) return "mountain";
   if (source.detail.startsWith("Pokémon inicial")) return "circle-dot";
   return "map-pin";
 }
@@ -100,6 +102,15 @@ export function moveRow(move: MoveData) {
 
 const ref = (species: SpeciesData) => ({ slug: species.name, nome: species.displayName, numero: species.dex });
 
+/**
+ * Evoluções que nunca acontecem no FireRed: GetEvolutionTargetSpecies (src/pokemon.c do pokefirered) deixa as de dia e de
+ * noite comentadas, porque o jogo não tem relógio, e a Beleza só sobe com os Pokéblocks do Ruby, Sapphire e Emerald.
+ */
+const NOT_IN_FIRERED = {
+  clock: " (não acontece no FireRed, que não tem relógio)",
+  beauty: " (não acontece no FireRed, que não tem como aumentar a Beleza)",
+};
+
 function evolutionLabel(catalog: Catalog, evolution: EvolutionData): string {
   const item = evolution.item ? (catalog.itemByName.get(evolution.item)?.displayName ?? evolution.item) : "";
   const level = "Nível " + (evolution.level ?? evolution.param);
@@ -112,9 +123,9 @@ function evolutionLabel(catalog: Catalog, evolution: EvolutionData): string {
     case "friendship":
       return "Amizade alta";
     case "friendship-day":
-      return "Amizade alta, de dia";
+      return "Amizade alta, de dia" + NOT_IN_FIRERED.clock;
     case "friendship-night":
-      return "Amizade alta, de noite";
+      return "Amizade alta, de noite" + NOT_IN_FIRERED.clock;
     case "trade":
       return "Troca";
     case "trade-item":
@@ -131,7 +142,7 @@ function evolutionLabel(catalog: Catalog, evolution: EvolutionData): string {
     case "level-shedinja":
       return level + ", com vaga na equipe e uma Poké Ball";
     case "beauty":
-      return "Beleza alta";
+      return "Beleza alta" + NOT_IN_FIRERED.beauty;
     default:
       return evolution.method;
   }

@@ -58,6 +58,8 @@ export interface DecompItem {
   holdEffectParam: number;
   pocket: string;
   battleUsage: string | null;
+  /** O texto da mochila (description_english do items.json do pokefirered); o items.h do pokeemerald não traz. */
+  description?: string;
 }
 
 export interface DecompAbility {
@@ -227,6 +229,7 @@ interface FireRedItemJson {
     holdEffectParam: number;
     pocket: string;
     battleUsage: number | string;
+    description_english: string;
   }[];
 }
 
@@ -244,6 +247,7 @@ function parseItemsJson(source: string, defines: Defines): Map<number, DecompIte
       holdEffectParam: item.holdEffectParam,
       pocket: stripPrefix(item.pocket, "POCKET_"),
       battleUsage: item.battleUsage ? String(item.battleUsage) : null,
+      description: item.description_english.replace(/-\\n/g, "-").replace(/\\[nlp]/g, " ").replace(/\{POKEBLOCK\}/g, "POKéBLOCK").replace(/'/g, "’").replace(/\s+/g, " ").trim(),
     });
   }
   return items;

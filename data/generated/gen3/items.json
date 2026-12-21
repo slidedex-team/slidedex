@@ -1866,7 +1866,7 @@
     "constant": "ITEM_RETRO_MAIL",
     "name": "retro-mail",
     "displayName": "Retro Mail",
-    "price": 0,
+    "price": 50,
     "pocket": "items",
     "holdEffect": null,
     "holdEffectParam": 0,
@@ -4194,7 +4194,7 @@
     "flavorText": {
       "ruby-sapphire": "A fossil of an ancient, seafloor- dwelling POKéMON.",
       "emerald": "A fossil of an ancient, seafloor- dwelling POKéMON.",
-      "firered-leafgreen": "A fossil of an ancient, seafloor- dwelling POKéMON. It appears to be part of a plant root."
+      "firered-leafgreen": "A fossil of an ancient, seafloor-dwelling POKéMON. It appears to be part of a plant root."
     },
     "pokeApiId": 99
   },
@@ -4213,7 +4213,7 @@
     "flavorText": {
       "ruby-sapphire": "A fossil of an ancient, seafloor- dwelling POKéMON.",
       "emerald": "A fossil of an ancient, seafloor- dwelling POKéMON.",
-      "firered-leafgreen": "A fossil of an ancient, seafloor- dwelling POKéMON. It appears to be part of a claw."
+      "firered-leafgreen": "A fossil of an ancient, seafloor-dwelling POKéMON. It appears to be part of a claw."
     },
     "pokeApiId": 100
   },
@@ -4251,7 +4251,7 @@
     "flavorText": {
       "ruby-sapphire": "Powerful, but makes the user flinch if hit by the foe.",
       "emerald": "Powerful, but makes the user flinch if hit by the foe.",
-      "firered-leafgreen": "An attack that is executed last. The user flinches if hit beforehand."
+      "firered-leafgreen": "An extremely powerful attack. However, if the user is hit before using the move, they will flinch."
     },
     "pokeApiId": 305
   },
@@ -4289,7 +4289,7 @@
     "flavorText": {
       "ruby-sapphire": "Generates an ultrasonic wave that may confuse.",
       "emerald": "Generates an ultrasonic wave that may confuse.",
-      "firered-leafgreen": "An attack with a pulsing blast of water. It may also confuse the foe."
+      "firered-leafgreen": "The foe is hit with a pulsing blast of water. It may also confuse the target."
     },
     "pokeApiId": 307
   },
@@ -4308,7 +4308,7 @@
     "flavorText": {
       "ruby-sapphire": "Raises SP. ATK and SP. DEF by focusing the mind.",
       "emerald": "Raises SP. ATK and SP. DEF by focusing the mind.",
-      "firered-leafgreen": "The user focuses its mind to raise the SP. ATK and SP. DEF stats."
+      "firered-leafgreen": "The user calms its spirit and focuses its mind to raise its SP. ATK and SP. DEF stats."
     },
     "pokeApiId": 308
   },
@@ -4327,7 +4327,7 @@
     "flavorText": {
       "ruby-sapphire": "A savage roar that makes the foe flee to end the battle.",
       "emerald": "A savage roar that makes the foe flee to end the battle.",
-      "firered-leafgreen": "The foe is made to switch out with an ally. In the wild, the battle ends."
+      "firered-leafgreen": "A savage roar that causes the foe to switch out of battle. In the wild, ROAR ends the battle."
     },
     "pokeApiId": 309
   },
@@ -4346,7 +4346,7 @@
     "flavorText": {
       "ruby-sapphire": "Poisons the foe with a toxin that gradually worsens.",
       "emerald": "Poisons the foe with a toxin that gradually worsens.",
-      "firered-leafgreen": "A move that badly poisons the foe. Its poison damage worsens every turn."
+      "firered-leafgreen": "A move that leaves the foe badly poisoned. Its poison damage worsens every turn."
     },
     "pokeApiId": 310
   },
@@ -4365,7 +4365,7 @@
     "flavorText": {
       "ruby-sapphire": "Summons a hailstorm that hurts all types except ICE.",
       "emerald": "Creates a hailstorm that damages all types except ICE.",
-      "firered-leafgreen": "A hailstorm lasting five turns damages all POKéMON except the ICE-type."
+      "firered-leafgreen": "Summons a hailstorm that lasts for five turns. The hailstorm damages all types except the ICE type."
     },
     "pokeApiId": 311
   },
@@ -4384,7 +4384,7 @@
     "flavorText": {
       "ruby-sapphire": "Bulks up the body to boost both ATTACK & DEFENSE.",
       "emerald": "Bulks up the body to boost both ATTACK & DEFENSE.",
-      "firered-leafgreen": "The user bulks up its body to boost both its ATTACK and DEFENSE stats."
+      "firered-leafgreen": "The user tightens all its muscles and bulks up, boosting both its ATTACK and DEFENSE stats."
     },
     "pokeApiId": 312
   },
@@ -4403,7 +4403,7 @@
     "flavorText": {
       "ruby-sapphire": "Shoots 2 to 5 seeds in a row to strike the foe.",
       "emerald": "Shoots 2 to 5 seeds in a row to strike the foe.",
-      "firered-leafgreen": "The user shoots seeds at the foe. Two to five seeds are shot at once."
+      "firered-leafgreen": "The user shoots seeds at the foe in rapid succession. Two to five seeds are shot at once."
     },
     "pokeApiId": 313
   },
@@ -4422,7 +4422,7 @@
     "flavorText": {
       "ruby-sapphire": "The attack power varies among different POKéMON.",
       "emerald": "The attack power varies among different POKéMON.",
-      "firered-leafgreen": "An attack that varies in type and intensity depending on the user."
+      "firered-leafgreen": "A variable move that changes type and power depending on the POKéMON using it."
     },
     "pokeApiId": 314
   },
@@ -4441,7 +4441,7 @@
     "flavorText": {
       "ruby-sapphire": "Raises the power of FIRE-type moves for 5 turns.",
       "emerald": "Raises the power of FIRE-type moves for 5 turns.",
-      "firered-leafgreen": "The sun blazes for five turns, powering up FIRE-type moves."
+      "firered-leafgreen": "The weather is turned sunny for five turns. Over that time, FIRE-type moves are powered up."
     },
     "pokeApiId": 315
   },
@@ -4460,7 +4460,7 @@
     "flavorText": {
       "ruby-sapphire": "Enrages the foe so it can only use attack moves.",
       "emerald": "Enrages the foe so it can only use attack moves.",
-      "firered-leafgreen": "The foe is taunted into a rage that allows it to use only attack moves."
+      "firered-leafgreen": "A taunted foe may become enraged. It will then only be able to use attack moves."
     },
     "pokeApiId": 316
   },
@@ -4479,7 +4479,7 @@
     "flavorText": {
       "ruby-sapphire": "Fires an icy cold beam that may freeze the foe.",
       "emerald": "Fires an icy cold beam that may freeze the foe.",
-      "firered-leafgreen": "The foe is struck with an icy beam. It may freeze the foe solid."
+      "firered-leafgreen": "An icy-cold beam is shot at the foe. It may leave the target frozen."
     },
     "pokeApiId": 317
   },
@@ -4498,7 +4498,7 @@
     "flavorText": {
       "ruby-sapphire": "A vicious snow-and- wind attack that may freeze the foe.",
       "emerald": "A brutal snow-and- wind attack that may freeze the foe.",
-      "firered-leafgreen": "The foe is blasted with a blizzard. It may freeze the foe solid."
+      "firered-leafgreen": "A vicious snow-and-wind attack that strikes all foes in battle. It may cause freezing."
     },
     "pokeApiId": 318
   },
@@ -4517,7 +4517,7 @@
     "flavorText": {
       "ruby-sapphire": "Powerful, but needs recharging the next turn.",
       "emerald": "Powerful, but needs recharging the next turn.",
-      "firered-leafgreen": "A severely damaging attack that makes the user rest on the next turn."
+      "firered-leafgreen": "A harsh attack that inflicts severe damage on the foe. However, the user must rest the next turn."
     },
     "pokeApiId": 319
   },
@@ -4536,7 +4536,7 @@
     "flavorText": {
       "ruby-sapphire": "Creates a wall of light that lowers SP. ATK damage.",
       "emerald": "Creates a wall of light that lowers SP. ATK damage.",
-      "firered-leafgreen": "A wall of light cuts damage from SP. ATK attacks for five turns."
+      "firered-leafgreen": "A wall of light is created over five turns. It reduces damage from SP. ATK attacks."
     },
     "pokeApiId": 320
   },
@@ -4555,7 +4555,7 @@
     "flavorText": {
       "ruby-sapphire": "Negates all damage, but may fail if used in succession.",
       "emerald": "Negates all damage, but may fail if used in succession.",
-      "firered-leafgreen": "Enables the user to evade all attacks. It may fail if used in succession."
+      "firered-leafgreen": "The user is completely protected from attack in the turn it is used. It may fail if used in succession."
     },
     "pokeApiId": 321
   },
@@ -4574,7 +4574,7 @@
     "flavorText": {
       "ruby-sapphire": "Raises the power of WATER-type moves for 5 turns.",
       "emerald": "Raises the power of WATER-type moves for 5 turns.",
-      "firered-leafgreen": "A heavy rain falls for five turns, powering up WATER- type moves."
+      "firered-leafgreen": "A heavy rain is summoned for five turns. Over that time, WATER-type moves are powered up."
     },
     "pokeApiId": 322
   },
@@ -4593,7 +4593,7 @@
     "flavorText": {
       "ruby-sapphire": "Recovers half the HP of the damage this move inflicts.",
       "emerald": "Recovers half the HP of the damage this move inflicts.",
-      "firered-leafgreen": "A harsh attack that absorbs half the damage it inflicted to restore HP."
+      "firered-leafgreen": "The user strikes the foe with tentacles or roots, stealing the target’s HP and healing itself."
     },
     "pokeApiId": 323
   },
@@ -4612,7 +4612,7 @@
     "flavorText": {
       "ruby-sapphire": "Prevents status abnormality with a mystical power.",
       "emerald": "Prevents status abnormality with a mystical power.",
-      "firered-leafgreen": "It protects the user’s party from all status problems for five turns."
+      "firered-leafgreen": "Protects the party with a shield against all status problems over five turns."
     },
     "pokeApiId": 324
   },
@@ -4631,7 +4631,7 @@
     "flavorText": {
       "ruby-sapphire": "The less the user likes you, the more powerful this move.",
       "emerald": "The less the user likes you, the more powerful this move.",
-      "firered-leafgreen": "This attack move grows more powerful the less the user likes its TRAINER."
+      "firered-leafgreen": "This attack move grows more powerful the more the POKéMON dislikes its TRAINER."
     },
     "pokeApiId": 325
   },
@@ -4650,7 +4650,7 @@
     "flavorText": {
       "ruby-sapphire": "Absorbs sunlight in the 1st turn, then attacks next turn.",
       "emerald": "Absorbs sunlight in the 1st turn, then attacks next turn.",
-      "firered-leafgreen": "A 2-turn move that blasts the foe with absorbed energy in the 2nd turn."
+      "firered-leafgreen": "A 2-turn attack that uses the first turn for absorbing sunlight, then blasting the foe in the next turn."
     },
     "pokeApiId": 326
   },
@@ -4669,7 +4669,7 @@
     "flavorText": {
       "ruby-sapphire": "Slams the foe with a hard tail. It may lower DEFENSE.",
       "emerald": "Slams the foe with a hard tail. It may lower DEFENSE.",
-      "firered-leafgreen": "An attack with a steel-hard tail. It may lower the foe’s DEFENSE stat."
+      "firered-leafgreen": "The foe is slammed with a sturdy tail of steel. It may lower the target’s DEFENSE stat."
     },
     "pokeApiId": 327
   },
@@ -4688,7 +4688,7 @@
     "flavorText": {
       "ruby-sapphire": "A powerful electric attack that may cause paralysis.",
       "emerald": "A powerful electric attack that may cause paralysis.",
-      "firered-leafgreen": "A strong electrical attack that may also leave the foe paralyzed."
+      "firered-leafgreen": "A massive jolt of electricity is launched at the foe. It may cause paralysis."
     },
     "pokeApiId": 328
   },
@@ -4707,7 +4707,7 @@
     "flavorText": {
       "ruby-sapphire": "Strikes the foe with a thunderbolt. It may paralyze.",
       "emerald": "Strikes the foe with a thunderbolt. It may paralyze.",
-      "firered-leafgreen": "A brutal lightning attack that may also leave the foe paralyzed."
+      "firered-leafgreen": "Strikes the foe with a huge thunderbolt. It may cause paralysis."
     },
     "pokeApiId": 329
   },
@@ -4726,7 +4726,7 @@
     "flavorText": {
       "ruby-sapphire": "Causes a quake that has no effect on flying foes.",
       "emerald": "Causes a quake that has no effect on flying foes.",
-      "firered-leafgreen": "An earthquake that strikes all POKéMON in battle excluding the user."
+      "firered-leafgreen": "Causes an earthquake that strikes all POKéMON in battle, excluding the user."
     },
     "pokeApiId": 330
   },
@@ -4745,7 +4745,7 @@
     "flavorText": {
       "ruby-sapphire": "The more the user likes you, the more powerful this move.",
       "emerald": "The more the user likes you, the more powerful this move.",
-      "firered-leafgreen": "This attack move grows more powerful the more the user likes its TRAINER."
+      "firered-leafgreen": "This attack move grows more powerful the more the POKéMON likes its TRAINER."
     },
     "pokeApiId": 331
   },
@@ -4764,7 +4764,7 @@
     "flavorText": {
       "ruby-sapphire": "Digs underground the 1st turn, then strikes next turn.",
       "emerald": "Digs underground the 1st turn, then strikes next turn.",
-      "firered-leafgreen": "An attack that hits on the 2nd turn. Can also be used to exit dungeons."
+      "firered-leafgreen": "A 2-turn attack in which the user digs underground, then strikes. It can be used to exit dungeons."
     },
     "pokeApiId": 332
   },
@@ -4783,7 +4783,7 @@
     "flavorText": {
       "ruby-sapphire": "A powerful psychic attack that may lower SP. DEF.",
       "emerald": "A powerful psychic attack that may lower SP. DEF.",
-      "firered-leafgreen": "A strong telekinetic attack. It may also lower the foe’s SP. DEF stat."
+      "firered-leafgreen": "A powerful blast of telekinetic energy strikes the foe. It may lower the target’s SP. DEF stat."
     },
     "pokeApiId": 333
   },
@@ -4802,7 +4802,7 @@
     "flavorText": {
       "ruby-sapphire": "Hurls a dark lump at the foe. It may lower SP. DEF.",
       "emerald": "Hurls a dark lump at the foe. It may lower SP. DEF.",
-      "firered-leafgreen": "A shadowy blob is hurled at the foe. May also lower the foe’s SP. DEF."
+      "firered-leafgreen": "The foe is attacked with a shadowy lump. It may lower the target’s SP. DEF stat."
     },
     "pokeApiId": 334
   },
@@ -4821,7 +4821,7 @@
     "flavorText": {
       "ruby-sapphire": "Destroys barriers like LIGHT SCREEN and causes damage.",
       "emerald": "Destroys barriers like LIGHT SCREEN and causes damage.",
-      "firered-leafgreen": "An attack that also breaks any barrier like LIGHT SCREEN and REFLECT."
+      "firered-leafgreen": "Strikes the foe with a rock-hard fist, etc. It shatters barriers such as REFLECT and LIGHT SCREEN."
     },
     "pokeApiId": 335
   },
@@ -4840,7 +4840,7 @@
     "flavorText": {
       "ruby-sapphire": "Creates illusory copies to enhance elusiveness.",
       "emerald": "Creates illusory copies to enhance elusiveness.",
-      "firered-leafgreen": "The user creates illusory copies of itself to raise its evasiveness."
+      "firered-leafgreen": "The user begins moving so quickly that it creates illusory copies to raise its evasiveness."
     },
     "pokeApiId": 336
   },
@@ -4859,7 +4859,7 @@
     "flavorText": {
       "ruby-sapphire": "Creates a wall of light that weakens physical attacks.",
       "emerald": "Creates a wall of light that weakens physical attacks.",
-      "firered-leafgreen": "A wall of light cuts damage from physical attacks for five turns."
+      "firered-leafgreen": "A tough barrier is put up over five turns. It reduces damage from physical attacks over that time."
     },
     "pokeApiId": 337
   },
@@ -4878,7 +4878,7 @@
     "flavorText": {
       "ruby-sapphire": "Zaps the foe with a jolt of electricity that never misses.",
       "emerald": "Zaps the foe with a jolt of electricity that never misses.",
-      "firered-leafgreen": "A rapid jolt of electricity strikes the foe. It can’t be evaded."
+      "firered-leafgreen": "A rapid jolt of electricity strikes the foe. This attack is impossible to evade."
     },
     "pokeApiId": 338
   },
@@ -4897,7 +4897,7 @@
     "flavorText": {
       "ruby-sapphire": "Looses a stream of fire that may burn the foe.",
       "emerald": "Looses a stream of fire that may burn the foe.",
-      "firered-leafgreen": "The foe is scorched with intense flames. The foe may suffer a burn."
+      "firered-leafgreen": "The foe is roasted with a heavy blast of fire. It may leave the target with a burn."
     },
     "pokeApiId": 339
   },
@@ -4916,7 +4916,7 @@
     "flavorText": {
       "ruby-sapphire": "Hurls sludge at the foe. It may poison the foe.",
       "emerald": "Hurls sludge at the foe. It may poison the foe.",
-      "firered-leafgreen": "Filthy sludge is hurled at the foe. It may poison the target."
+      "firered-leafgreen": "Toxic sludge is hurled at the foe with great force. It may also poison the target."
     },
     "pokeApiId": 340
   },
@@ -4935,7 +4935,7 @@
     "flavorText": {
       "ruby-sapphire": "Causes a sandstorm that hits the foe over several turns.",
       "emerald": "Causes a sandstorm that hits the foe over several turns.",
-      "firered-leafgreen": "A 5-turn sandstorm that damages all types except ROCK, GROUND, and STEEL."
+      "firered-leafgreen": "Summons a sandstorm that lasts for five turns. It damages all types except ROCK, GROUND, and STEEL."
     },
     "pokeApiId": 341
   },
@@ -4954,7 +4954,7 @@
     "flavorText": {
       "ruby-sapphire": "A powerful fire attack that may burn the foe.",
       "emerald": "A powerful fire attack that may burn the foe.",
-      "firered-leafgreen": "The foe is hit with an intense flame. It may leave the target with a burn."
+      "firered-leafgreen": "The foe is incinerated with an intense flame. It may leave the target with a burn."
     },
     "pokeApiId": 342
   },
@@ -4973,7 +4973,7 @@
     "flavorText": {
       "ruby-sapphire": "Stops the foe from moving with rocks. May lower SPEED.",
       "emerald": "Stops the foe from moving with rocks. May lower SPEED.",
-      "firered-leafgreen": "Boulders are hurled at the foe. It also lowers the foe’s SPEED if it hits."
+      "firered-leafgreen": "Boulders are hurled at the foe. It also lowers the target’s SPEED stat if it hits."
     },
     "pokeApiId": 343
   },
@@ -4992,7 +4992,7 @@
     "flavorText": {
       "ruby-sapphire": "An extremely fast attack that can’t be avoided.",
       "emerald": "An extremely fast attack that can’t be avoided.",
-      "firered-leafgreen": "An extremely fast attack against one target. It can’t be evaded."
+      "firered-leafgreen": "An extremely fast attack against one target. It is impossible to evade."
     },
     "pokeApiId": 344
   },
@@ -5011,7 +5011,7 @@
     "flavorText": {
       "ruby-sapphire": "Prevents the foe from using the same move in a row.",
       "emerald": "Prevents the foe from using the same move in a row.",
-      "firered-leafgreen": "It enrages the foe, making it incapable of using the same move successively."
+      "firered-leafgreen": "If enraged by this move, the target becomes incapable of using the same move twice in a row."
     },
     "pokeApiId": 345
   },
@@ -5030,7 +5030,7 @@
     "flavorText": {
       "ruby-sapphire": "Raises ATTACK when poisoned, burned, or paralyzed.",
       "emerald": "Raises ATTACK when poisoned, burned, or paralyzed.",
-      "firered-leafgreen": "An attack that is boosted if user is burned, poisoned, or paralyzed."
+      "firered-leafgreen": "An attack move that becomes very powerful if the user is poisoned, burned, or paralyzed."
     },
     "pokeApiId": 346
   },
@@ -5049,7 +5049,7 @@
     "flavorText": {
       "ruby-sapphire": "Adds an effect to attack depending on the location.",
       "emerald": "Adds an effect to attack depending on the location.",
-      "firered-leafgreen": "An attack that may have an additional effect that varies with the terrain."
+      "firered-leafgreen": "An attack move that may have an additional effect depending on the battle terrain."
     },
     "pokeApiId": 347
   },
@@ -5068,7 +5068,7 @@
     "flavorText": {
       "ruby-sapphire": "The user sleeps for 2 turns to restore health and status.",
       "emerald": "The user sleeps for 2 turns to restore health and status.",
-      "firered-leafgreen": "The user sleeps for two turns to fully restore HP and heal any status problem."
+      "firered-leafgreen": "A move that makes the user fall asleep over two turns to restore HP and heal any status problems."
     },
     "pokeApiId": 348
   },
@@ -5087,7 +5087,7 @@
     "flavorText": {
       "ruby-sapphire": "Makes it tough to attack a foe of the opposite gender.",
       "emerald": "Makes it tough to attack a foe of the opposite gender.",
-      "firered-leafgreen": "If it is the other gender, the foe is made infatuated and unlikely to attack."
+      "firered-leafgreen": "The foe, if it is the opposite gender as the user, becomes infatuated and may not attack."
     },
     "pokeApiId": 349
   },
@@ -5106,7 +5106,7 @@
     "flavorText": {
       "ruby-sapphire": "While attacking, it may steal the foe’s held item.",
       "emerald": "While attacking, it may steal the foe’s held item.",
-      "firered-leafgreen": "An attack that may take the foe’s held item if the user isn’t holding one."
+      "firered-leafgreen": "An attack that gives the user an opportunity to steal the foe’s hold item."
     },
     "pokeApiId": 350
   },
@@ -5125,7 +5125,7 @@
     "flavorText": {
       "ruby-sapphire": "Spreads hard-edged wings and slams into the foe.",
       "emerald": "Spreads hard- edged wings and slams into the foe.",
-      "firered-leafgreen": "The foe is hit with wings of steel. It may also raise the user’s DEFENSE."
+      "firered-leafgreen": "The foe is struck with steel-hard wings. It may also raise the user’s DEFENSE stat."
     },
     "pokeApiId": 351
   },
@@ -5144,7 +5144,7 @@
     "flavorText": {
       "ruby-sapphire": "Switches abilities with the foe on the turn this is used.",
       "emerald": "Switches abilities with the foe on the turn this is used.",
-      "firered-leafgreen": "The user employs its psychic power to swap abilities with the foe."
+      "firered-leafgreen": "A special power is transmitted to the foe, causing it to switch abilities with the user."
     },
     "pokeApiId": 352
   },
@@ -5163,7 +5163,7 @@
     "flavorText": {
       "ruby-sapphire": "Steals the effects of the move the foe is trying to use.",
       "emerald": "Steals the effects of the move the foe is trying to use.",
-      "firered-leafgreen": "Steals the effects of the foe’s healing or status- changing move."
+      "firered-leafgreen": "A move that steals the effects of any status-changing or healing move that the foe tries to use."
     },
     "pokeApiId": 353
   },
@@ -5182,7 +5182,7 @@
     "flavorText": {
       "ruby-sapphire": "Enables full-power attack, but sharply lowers SP. ATK.",
       "emerald": "Enables full-power attack, but sharply lowers SP. ATK.",
-      "firered-leafgreen": "An intense attack that also sharply reduces the user’s SP. ATK stat."
+      "firered-leafgreen": "A maximum-power attack of great ferocity, but one that also sharply reduces the user’s SP. ATK stat."
     },
     "pokeApiId": 354
   },
@@ -5201,7 +5201,7 @@
     "flavorText": {
       "ruby-sapphire": "Attacks the foe with sharp blades or claws.",
       "emerald": "Attacks the foe with sharp blades or claws.",
-      "firered-leafgreen": "A basic attack. It can be used to cut down thin trees and grass."
+      "firered-leafgreen": "Attacks the foe with sharp blades or claws. It can also cut down thin trees and grass outside of battle."
     },
     "pokeApiId": 397
   },
@@ -5220,7 +5220,7 @@
     "flavorText": {
       "ruby-sapphire": "Flies up on the first turn, then attacks next turn.",
       "emerald": "Flies up on the first turn, then attacks next turn.",
-      "firered-leafgreen": "A 2-turn move that hits on the 2nd turn. Use it to fly to any known town."
+      "firered-leafgreen": "The user flies up on the first turn, then attacks next turn. It can be used to fly to any known town."
     },
     "pokeApiId": 398
   },
@@ -5239,7 +5239,7 @@
     "flavorText": {
       "ruby-sapphire": "Creates a huge wave, then crashes it down on the foe.",
       "emerald": "Creates a huge wave, then crashes it down on the foe.",
-      "firered-leafgreen": "A big wave crashes down on the foe. Can also be used for crossing water."
+      "firered-leafgreen": "Creates a huge wave, then crashes it down on the foe. It can be used for traveling on water."
     },
     "pokeApiId": 399
   },
@@ -5258,7 +5258,7 @@
     "flavorText": {
       "ruby-sapphire": "Builds enormous power, then slams the foe.",
       "emerald": "Builds enormous power, then slams the foe.",
-      "firered-leafgreen": "The foe is slugged at maximum power. Can also be used to move boulders."
+      "firered-leafgreen": "The user builds enormous power, then slams the foe. It can be used for moving large, round boulders."
     },
     "pokeApiId": 400
   },
@@ -5277,7 +5277,7 @@
     "flavorText": {
       "ruby-sapphire": "Looses a powerful blast of light that reduces accuracy.",
       "emerald": "Looses a powerful blast of light that reduces accuracy.",
-      "firered-leafgreen": "A blast of light that cuts the foe’s accuracy. It also illuminates caves."
+      "firered-leafgreen": "Looses a powerful blast of light that reduces the foe’s accuracy. It also lights up dark caves."
     },
     "pokeApiId": 401
   },
@@ -5296,7 +5296,7 @@
     "flavorText": {
       "ruby-sapphire": "A rock-crushingly tough attack that may lower DEFENSE.",
       "emerald": "A rock-crushingly tough attack that may lower DEFENSE.",
-      "firered-leafgreen": "An attack that may also cut DEFENSE. It can also smash cracked boulders."
+      "firered-leafgreen": "Hits the foe with a rock-crushingly tough attack. It can smash cracked boulders."
     },
     "pokeApiId": 402
   },
@@ -5315,7 +5315,7 @@
     "flavorText": {
       "ruby-sapphire": "Attacks the foe with enough power to climb waterfalls.",
       "emerald": "Attacks the foe with enough power to climb waterfalls.",
-      "firered-leafgreen": "A powerful charge attack. It can also be used to climb a waterfall."
+      "firered-leafgreen": "A powerful charge attack. It can be used for climbing a torrential waterfall."
     },
     "pokeApiId": 403
   },
@@ -5334,7 +5334,7 @@
     "flavorText": {
       "ruby-sapphire": "Dives underwater the 1st turn, then attacks next turn.",
       "emerald": "Dives underwater the 1st turn, then attacks next turn.",
-      "firered-leafgreen": "The user dives underwater on the first turn and strikes next turn."
+      "firered-leafgreen": "A 2-turn attack in which the user dives underwater on the first turn, then strikes in the next turn."
     },
     "pokeApiId": 404
   },
@@ -5496,7 +5496,7 @@
     "shortEffect": "Can be revived into an Omanyte.",
     "flavorText": {
       "emerald": "A piece of an ancient marine POKéMON’s seashell.",
-      "firered-leafgreen": "A fossil of an ancient, seafloor- dwelling POKéMON. It appears to be part of a seashell."
+      "firered-leafgreen": "A fossil of an ancient, seafloor-dwelling POKéMON. It appears to be part of a seashell."
     },
     "pokeApiId": 101
   },
@@ -5514,7 +5514,7 @@
     "shortEffect": "Can be revived into a Kabuto.",
     "flavorText": {
       "emerald": "A piece of an ancient marine POKéMON’s shell.",
-      "firered-leafgreen": "A fossil of an ancient, seafloor- dwelling POKéMON. It appears to be part of a shell."
+      "firered-leafgreen": "A fossil of an ancient, seafloor-dwelling POKéMON. It appears to be part of a shell."
     },
     "pokeApiId": 102
   },

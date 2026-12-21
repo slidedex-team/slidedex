@@ -304,7 +304,7 @@ export function imageRoutes(ctx: SiteContext): Route {
     if (parts.length === 3 && slug && extra?.endsWith(".png")) {
       const name = extra.slice(0, -4);
       if (slug === "item") {
-        const item = catalog.itemByName.get(name);
+        const item = catalog.itemByName.get(name) ?? catalog.data.item(name);
         const icon = item && catalog.itemIcon(item);
         const reply = icon && (await file("item/" + name, paths.resolve(icon), "image/png"));
         if (reply) return reply;
