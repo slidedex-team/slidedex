@@ -262,3 +262,13 @@ test("Natural Cure: trocar de Pokémon continua curando quem volta para a bola (
   battle.submit({ type: "switch", partyIndex: 1 });
   assert.equal(stateOf(battle).party[0]!.status, null);
 });
+
+test("troca na selvagem: preso por Wrap recusa sem citar Arena Trap (B_ACTION_SWITCH checa STATUS2_WRAPPED primeiro)", () => {
+  const { battle } = start({ party: [mon(258, 12, { moves: moves("splash") }), mon(25, 12, { moves: moves("splash") })], wild: mon(50, 12, { moves: moves("splash"), abilitySlot: 1 }) });
+  const wrapped = patch(battle, (state) => {
+    state.volatile.player.wrap = { turns: 3, move: "wrap", by: "foe" };
+  });
+  const refused = wrapped.submit({ type: "switch", partyIndex: 1 });
+  assert.ok(hasMessage(refused, "cant-switch"));
+  assert.deepEqual(of(refused, "ability"), []);
+});

@@ -382,10 +382,10 @@ export class WildBattle {
   private switchTrap(core: BattleCore): string | null {
     const mon = core.combatant("player");
     const foe = core.combatant("foe");
+    if (mon.volatile.wrap || mon.volatile.trappedBy || isRooted(this.state, "player")) return "wrap";
     if (foe.ability === "shadow-tag") return "shadow-tag";
     if (foe.ability === "arena-trap" && mon.ability !== "levitate" && !hasType(mon, "flying")) return "arena-trap";
     if (foe.ability === "magnet-pull" && hasType(mon, "steel")) return "magnet-pull";
-    if (mon.volatile.wrap || mon.volatile.trappedBy || isRooted(this.state, "player")) return "wrap";
     return null;
   }
 
