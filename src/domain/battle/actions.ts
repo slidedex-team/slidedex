@@ -6,9 +6,9 @@ import { requireMove, STRUGGLE } from "./data.js";
 import { effectHandler } from "./effects/index.js";
 import { afterMove, interceptMove } from "./effects/copy.js";
 import { battleMoves, consumeHeldItem, deductPp } from "./battlemon.js";
-import { hitScript } from "./effects/common.js";
+import { hitFromAnimation, hitScript } from "./effects/common.js";
 import { MoveContext } from "./move.js";
-import { loveCanceler, moveEndAbilities, soundproofBlocks } from "./abilities.js";
+import { immunityCure, loveCanceler, moveEndAbilities, onDamageAbility, soundproofBlocks } from "./abilities.js";
 import { heldItemEffects, moveEndItemEffects } from "./held-items.js";
 import {
   encoredSlotOf,
@@ -342,6 +342,50 @@ export function moveTargets(core: BattleCore, side: BattlerId, move: MoveData, d
     return core.isPresent(partner) ? [defender, partner] : [defender];
   }
   return [defender];
+}
+
+/**
+ * BattleScript_ActionSwitch: antes do batalhador sair, quem escolheu Pursuit contra ele ataca primeiro
+ * (Cmd_jumpifnopursuitswitchdmg, na dupla o da direita e depois o da esquerda) e perde a própria ação do turno
+ * (B_ACTION_TRY_FINISH). true quando quem ia sair desmaiou com o golpe.
+ */
+export function pursuitOnSwitchOut(core: BattleCore, switcher: BattlerId): boolean {
+  const progress = core.state.progress;
+  if (!progress) return false;
+  const foes: BattlerId[] = sideOf(switcher) === "player" ? (core.isDouble ? ["foe2", "foe"] : ["foe"]) : core.isDouble ? ["player2", "player"] : ["player"];
+  for (const pursuer of foes) {
+    if (core.hp(switcher) === 0 || !core.isPresent(pursuer) || core.hp(pursuer) === 0) continue;
+    const action = progress.actions.find((queued, index) => index >= progress.next && queued.side === pursuer && !queued.skipped);
+    if (action?.kind !== "move" || action.move !== "pursuit") continue;
+    const target = core.isDouble ? (action.target ?? core.state.volatile[pursuer].moveTarget) : opposite(pursuer);
+    if (target !== switcher) continue;
+    const mon = core.combatant(pursuer);
+    if (mon.instance.status === "sleep" || mon.instance.status === "freeze" || mon.volatile.truant) continue;
+    action.skipped = true;
+    pursuitDamageOnSwitchOut(core, pursuer, switcher, action.slot);
+  }
+  return core.hp(switcher) === 0;
+}
+
+/**
+ * BattleScript_PursuitDmgOnSwitchOut: sem attackcanceler nem accuracycheck; ppreduce, critcalc, damagecalc com
+ * sDMG_MULTIPLIER 2, typecalc, adjustnormaldamage, tryfaintmon (com trysetdestinybondtohappen) e
+ * moveendfromto MOVEEND_ON_DAMAGE_ABILITIES até MOVEEND_CHOICE_MOVE.
+ */
+function pursuitDamageOnSwitchOut(core: BattleCore, pursuer: BattlerId, target: BattlerId, slot: number | null): void {
+  const move = requireMove(core.data, "pursuit");
+  core.currentAttacker = pursuer;
+  core.emit({ type: "move-used", side: pursuer, move: move.name });
+  if (slot !== null) deductPp(core.state, pursuer, slot, 1 + pressureCount(core, pursuer, move, target));
+  const ctx = new MoveContext(core, pursuer, move, slot, target);
+  ctx.dmgMultiplier = 2;
+  ctx.critCalc();
+  ctx.damageCalc();
+  ctx.typeCalc();
+  ctx.adjustNormalDamage();
+  hitFromAnimation(ctx);
+  onDamageAbility(core, ctx);
+  immunityCure(core);
 }
 
 /** Cmd_ppreduce: PP extra por Pressure conforme o tipo de alvo do golpe. */

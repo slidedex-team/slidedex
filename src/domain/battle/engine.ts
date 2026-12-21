@@ -1,5 +1,5 @@
 import type { PokemonInstance } from "../pokemon/types.js";
-import { chooseWildMove, executeMove, hasUsableMove, whoStrikesFirst } from "./actions.js";
+import { chooseWildMove, executeMove, hasUsableMove, pursuitOnSwitchOut, whoStrikesFirst } from "./actions.js";
 import { currentHp, hasType, speciesOf } from "./combatant.js";
 import { safariCatchFactor } from "../pokemon/catch.js";
 import { BattleCore } from "./core.js";
@@ -439,6 +439,7 @@ export class WildBattle {
         executeMove(core, action.side, { slot: action.slot, move: requireMove(this.data, action.move) });
         return;
       case "switch":
+        pursuitOnSwitchOut(core, "player");
         this.switchIn(core, action.partyIndex, true);
         return;
       case "item":
