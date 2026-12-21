@@ -52,6 +52,7 @@ import { spindaPic } from "../sprites/spinda.js";
 import { currentMapsec, IN_GAME_TRADE } from "../pokemon/metLocation.js";
 import { canJourney, JOURNEY_QUEUE, JOURNEY_VIA_NAMES, journeyOptions, journeyPlaces, journeyPreview, placeByKey, planJourney, reachedJourney, routeNames, seedVisited } from "./journey.js";
 import { renderShopScreen } from "../shop-render/index.js";
+import { BAG_ITEM_LIMIT } from "../shop/catalog.js";
 import { renderSlotScreen, type SlotPhase } from "../slots-render/index.js";
 import { cutsceneFrame, type CutsceneId } from "./cutscenes.js";
 import { renderDiplomaScreen } from "../diploma-render/index.js";
@@ -354,7 +355,10 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
     async addItem(constant, quantity) {
       const item = data.item(itemNameOf(constant));
       if (!item) return false;
-      const first = (item.pocket === "key-items" || /^hm\d/.test(item.name)) && !(await container.bag.get(userId))[item.name];
+      const have = (await container.bag.get(userId))[item.name] ?? 0;
+      // AddBagItem (pokefirered item.c:218): se a pilha passar de 999, nada entra
+      if (have + quantity > BAG_ITEM_LIMIT) return false;
+      const first = (item.pocket === "key-items" || /^hm\d/.test(item.name)) && !have;
       await container.bag.add(userId, item.name, quantity);
       if (first) container.activity?.({ kind: "key-item", userId, item: item.name });
       return true;
@@ -2119,7 +2123,7 @@ async function martControls(session: Session, card: ContainerBuilder, items: str
   }
   const goods = items.map((constant) => data.item(itemNameOf(constant))).filter((item) => item !== undefined);
   const item = (mart?.item ? data.item(mart.item) : undefined) ?? goods[mart?.page ?? 0] ?? goods[0];
-  if (item) card.addTextDisplayComponents(text("**" + item.displayName + "** · " + money(item.price) + " cada. Você tem " + money(wallet) + ".", "-# " + describe(item), item.pocket === "poke-balls" ? "-# Comprando 10 Poké Balls de uma vez você ganha uma Premier Ball de brinde." : null));
+  if (item) card.addTextDisplayComponents(text("**" + item.displayName + "** · " + money(item.price) + " cada. Você tem " + money(wallet) + ".", "-# " + describe(item)));
   const options: PickOption[] = goods.map((entry) => ({ label: entry.displayName, value: entry.name, description: money(entry.price) + " · " + describe(entry), emoji: emoji(entry.name) }));
   const at = Math.max(0, goods.findIndex((entry) => entry.name === item?.name));
   card.addActionRowComponents(row(pagedSelect(customId(PREFIX, session.userId, "buysel"), "O que comprar?", options, at).menu));
@@ -2721,6 +2725,12 @@ async function relearnControls(session: Session, card: ContainerBuilder, pause: 
   if (!owned) return;
   const name = pokemonName(container, owned.data);
   const label = (move: string) => container.gameData.move(move)?.displayName ?? move;
+  if (pause.givingUp) {
+    // MENU_STATE_PRINT_GIVE_UP_PROMPT (learn_move.c:789): "Sim" sai sem ensinar (VAR_0x8004 = FALSE), "Não" volta para a lista
+    card.addTextDisplayComponents(text("Desistir de ensinar um golpe novo a **" + name + "**?"));
+    card.addActionRowComponents(row(button(userId, "Sim", ["rlno", "yes"], ButtonStyle.Danger), button(userId, "Não", ["rlno", "no"])));
+    return;
+  }
   if (pause.move && pause.stopping) {
     // MENU_STATE_PRINT_STOP_TEACHING (learn_move.c:570): "Sim" volta para a lista de golpes, "Não" para a escolha do golpe a esquecer
     card.addTextDisplayComponents(text("Parar de aprender **" + label(pause.move) + "**?"));

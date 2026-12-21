@@ -169,6 +169,98 @@ test("Mart: Outra quantidade… abre a janela para digitar quanto comprar ou ven
   assert.match(edits.at(-1)!, /Digite um número de 1 a 4 \(é o que você tem\)/);
 });
 
+test("Mart (FRLG): 10 Poké Balls não dão Premier Ball, e sem espaço na mochila a compra não sai (pokefirered shop.c:978-1001)", async () => {
+  const { container, session } = await setup();
+  const { playButton } = await import("../../commands/game/play.js");
+  session.state.script = { stack: [], pause: { kind: "mart", items: ["ITEM_POKE_BALL", "ITEM_POTION"] } };
+  await saveSession(session);
+  await container.trainers.earn("u1", 20000);
+  const money = async () => (await container.trainers.find("u1"))!.money;
+  const edits: string[] = [];
+  const base = {
+    user: { id: "u1", username: "Leaf" },
+    guildId: null,
+    guild: null,
+    channelId: "c",
+    message: { id: "m1" },
+    deferred: false,
+    replied: false,
+    isStringSelectMenu: () => false,
+    isButton: () => true,
+    isModalSubmit: () => false,
+    async deferUpdate() {
+      this.deferred = true;
+    },
+    async editReply(payload: { components: unknown[] }) {
+      edits.push(json(payload));
+      return { id: "m1" };
+    },
+  };
+  const press = (...args: string[]) => playButton.execute({ ...base } as never, ["u1", ...args], container);
+  assert.doesNotMatch(json(await buildScreen(session, { mart: { mode: "buy", item: "poke-ball" } })), /Premier Ball/);
+  await press("buyq", "poke-ball", "10");
+  assert.match(edits.at(-1)!, /Você comprou 10× \*\*Poké Ball\*\*/);
+  assert.doesNotMatch(edits.at(-1)!, /Premier Ball/);
+  const bag = await container.bag.get("u1");
+  assert.equal(bag["poke-ball"], 10);
+  assert.equal(bag["premier-ball"], undefined);
+  // AddBagItem falha se passar de 999 e o dinheiro não sai (BuyMenuTryMakePurchase, gText_NoMoreRoomForThis)
+  await container.bag.add("u1", "potion", 995);
+  const before = await money();
+  await press("buyq", "potion", "5");
+  assert.match(edits.at(-1)!, /Você não tem mais espaço para este item\./);
+  assert.equal(await money(), before);
+  assert.equal((await container.bag.get("u1")).potion, 995);
+  await press("buyq", "potion", "1");
+  assert.equal((await container.bag.get("u1")).potion, 996);
+  assert.equal(await money(), before - 300);
+});
+
+test("terraço da Celadon Dept. Store: a máquina de bebidas não vende sem espaço na mochila e a menina troca cada bebida por um TM", async () => {
+  const { container, session } = await setup();
+  const { answerScript, startScript } = await import("./script.js");
+  const { mapEntry } = await import("./engine.js");
+  const host = session.host;
+  host.state.map = "MAP_CELADON_CITY_DEPARTMENT_STORE_ROOF";
+  await container.trainers.earn("u1", 5000);
+  const money = async () => (await container.trainers.find("u1"))!.money;
+  const bag = async () => container.bag.get("u1");
+  const frames = () => host.state.frames.splice(0).map((frame) => frame.text).join("\n");
+  // a máquina: Soda Pop por ₽300 (MULTICHOICE_CELADON_VENDING_MACHINE)
+  const start = await money();
+  await startScript(host, "CeladonCity_DepartmentStore_Roof_EventScript_VendingMachine", mapEntry);
+  await answerScript(host, 1, mapEntry);
+  assert.equal((await bag())["soda-pop"], 1);
+  assert.equal(await money(), start - 300);
+  // CheckBagHasSpace (item.c:184): com 999 Fresh Water a lata não sai e o dinheiro fica
+  await container.bag.add("u1", "fresh-water", 999);
+  frames();
+  await answerScript(host, 0, mapEntry);
+  assert.match(frames(), /(Não tem mais espaço para coisas|There's no more room for stuff)!/);
+  assert.equal((await bag())["fresh-water"], 999);
+  assert.equal(await money(), start - 300);
+  assert.equal(host.state.script, undefined);
+  // a menina com sede: Soda Pop -> TM20 e FLAG_GOT_TM20_FROM_THIRSTY_GIRL; a segunda vez ela não quer mais
+  await startScript(host, "CeladonCity_DepartmentStore_Roof_EventScript_ThirstyGirl", mapEntry);
+  await answerScript(host, 1, mapEntry);
+  await answerScript(host, 1, mapEntry);
+  assert.equal((await bag())["tm20"], 1);
+  assert.equal((await bag())["soda-pop"], undefined);
+  assert.ok(host.state.flags.includes("FLAG_GOT_TM20_FROM_THIRSTY_GIRL"));
+  assert.equal(host.state.script, undefined);
+  await startScript(host, "CeladonCity_DepartmentStore_Roof_EventScript_ThirstyGirl", mapEntry);
+  await answerScript(host, 1, mapEntry);
+  await answerScript(host, 0, mapEntry);
+  assert.equal((await bag())["tm16"], 1);
+  assert.equal((await bag())["fresh-water"], 998);
+  assert.ok(host.state.flags.includes("FLAG_GOT_TM16_FROM_THIRSTY_GIRL"));
+  // additem como AddBagItem (item.c:218): passar de 999 não põe nada
+  assert.equal(await host.addItem("ITEM_FRESH_WATER", 2), false);
+  assert.equal((await bag())["fresh-water"], 998);
+  assert.equal(await host.addItem("ITEM_FRESH_WATER", 1), true);
+  assert.equal((await bag())["fresh-water"], 999);
+});
+
 test("tela do jogo: o PC mostra a caixa, escolhe um Pokémon e leva para a equipe", async () => {
   const { container, session } = await setup();
   const give = (species: number) => container.game.addPokemon("u1", createPokemon(data, { species, level: 5, versionGroup: "firered-leafgreen", otId: 1 }), null);
@@ -1163,4 +1255,30 @@ test("tutor e relembrador: Não esquecer nenhum pergunta antes (StopLearningMove
   now = await click("rlf", "yes");
   assert.deepEqual(now.state.script?.pause, { kind: "relearn", pokemonId: charmander.id });
   assert.match(json(await buildScreen(now)), /Ensinar qual golpe/);
+});
+
+test("relembrador: Não ensinar pergunta \"Desistir de ensinar um golpe novo a X?\" (gText_GiveUpTryingToTeachNewMove); o Não volta para a lista", async () => {
+  const { container, session } = await setup();
+  const { playButton } = await import("../../commands/game/play.js");
+  const { owned: charmander } = await container.game.addPokemon("u1", createPokemon(data, { species: 4, level: 20, versionGroup: "firered-leafgreen", otId: 1, shiny: false, ball: "poke-ball", metLocation: "Teste", heldItem: null }), null);
+  const click = async (...args: string[]) => {
+    const interaction = { user: { id: "u1", username: "Leaf" }, guildId: null, guild: null, channelId: "c", message: { id: "m1" }, deferred: false, replied: false, isStringSelectMenu: () => false, isButton: () => true, isModalSubmit: () => false, async deferUpdate() { this.deferred = true; }, async editReply() { return { id: "m1" }; }, async update() {} };
+    await playButton.execute(interaction as never, ["u1", ...args], container);
+    return (await openSession(container, "u1", "Leaf", null)) as Session;
+  };
+  session.state.script = { stack: [], pause: { kind: "relearn", pokemonId: charmander.id } };
+  session.state.vars.VAR_0x8004 = 7;
+  await saveSession(session);
+  let now = await click("rlno");
+  assert.equal(now.state.script?.pause?.kind, "relearn", "ainda não saiu");
+  const ask = json(await buildScreen(now));
+  assert.match(ask, /Desistir de ensinar um golpe novo a \*\*Charmander\*\*\?/);
+  assert.match(ask, /:rlno:yes"/);
+  assert.match(ask, /:rlno:no"/);
+  now = await click("rlno", "no");
+  assert.match(json(await buildScreen(now)), /Ensinar qual golpe/);
+  await click("rlno");
+  now = await click("rlno", "yes");
+  assert.notEqual(now.state.script?.pause?.kind, "relearn");
+  assert.equal(now.state.vars.VAR_0x8004, 0);
 });

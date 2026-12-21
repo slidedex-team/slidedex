@@ -7,6 +7,7 @@ import { initRoamer, ROAMER_LEVEL, roamerSpeciesName } from "./roamer.js";
 import { cellElevation, isOutdoors, liveCell, type TileOverrides, type World, type WorldMap, type WorldObject } from "./world.js";
 import { hasRematches, rematchTrainer, wantsRematch } from "./vsSeeker.js";
 import { addCoins, MAX_COINS, newSlotMachine, randomMachineId } from "./slots.js";
+import { BAG_ITEM_LIMIT } from "../shop/catalog.js";
 import { formatInches, monSize } from "./sizeRecord.js";
 import * as tower from "./trainerTower.js";
 import { fameCheckerPersonIndex, setFameCheckerPick, unlockFameCheckerFact } from "./fameChecker.js";
@@ -1377,9 +1378,12 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
     case "checkitem":
       state.vars.VAR_RESULT = (await host.hasItem(itemArg(host, args[0]!), Number(value(host, args[1] ?? "1")) || 1)) ? 1 : 0;
       return "next";
-    case "checkitemspace":
-      state.vars.VAR_RESULT = 1;
+    case "checkitemspace": {
+      // CheckBagHasSpace (pokefirered item.c:184): só cabe se a pilha do item não passar de 999
+      const count = Number(value(host, args[1] ?? "1")) || 1;
+      state.vars.VAR_RESULT = (await host.hasItem(itemArg(host, args[0]!), BAG_ITEM_LIMIT + 1 - count)) ? 0 : 1;
       return "next";
+    }
     case "checkpartymove": {
       // ScrCmd_checkpartymove: o ovo não conta, mesmo que já venha com o golpe
       const move = moveId(args[0]!);
