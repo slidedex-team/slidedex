@@ -880,6 +880,12 @@ function applyMovement(host: ScriptHost, who: string, label: string): void {
   if (!player && !object) return;
   let position: Position = player ? { ...host.state.player } : objectPosition(host.state, object!);
   const path = [{ x: position.x, y: position.y }];
+  const map = currentMap(host);
+  const elevationAt = (x: number, y: number) => {
+    const cell = liveCell(map, host.state.session.tiles, x, y);
+    return cell === undefined ? undefined : cellElevation(cell);
+  };
+  let elevation = host.state.player.elevation;
   for (const [command] of steps) {
     if (!command || command === "step_end") break;
     const move = MOVE_STEP.exec(command);
@@ -887,15 +893,20 @@ function applyMovement(host: ScriptHost, who: string, label: string): void {
     const face = FACE.exec(command);
     if (move || jump) {
       const facing = (move ?? jump)![1] as Facing;
+      const from = position;
       position = { ...step(position, facing, jump ? 2 : 1), facing };
       path.push({ x: position.x, y: position.y });
+      // ObjectEventUpdateElevation: o jogador fica na altura do bloco onde chegou (o bloco 15, ponte, não muda nada)
+      const before = elevationAt(from.x, from.y);
+      const after = elevationAt(position.x, position.y);
+      if (player && after !== undefined && after !== 15 && before !== 15) elevation = after;
     } else if (face) position = { ...position, facing: face[1] as Facing };
     else if (command === "face_player" && !player) position = { ...position, facing: facingBetween(position, host.state.player) };
     else if (command === "face_away_player" && !player) position = { ...position, facing: opposite(facingBetween(position, host.state.player)) };
     else if (command === "face_original_direction" && object) position = { ...position, facing: (host.state.objectPerm[host.state.map]?.[object.id] ?? { facing: templateFacing(object) }).facing };
   }
   if (player) {
-    host.state.player = { ...host.state.player, ...position };
+    host.state.player = { ...host.state.player, ...position, elevation };
     if (path.length > 1) respawnInView(host);
   } else {
     setObjectPosition(host, object!, position);
