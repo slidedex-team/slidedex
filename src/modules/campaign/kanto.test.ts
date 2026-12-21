@@ -3,7 +3,7 @@ import { test } from "node:test";
 import type { Rng } from "../../domain/pokemon/types.js";
 import { arrive, mapEntry, reachable, safariOutOfBallsMidBattle, settle, walk, whiteOut } from "./engine.js";
 import { fieldActions, flyTo, useFieldAction } from "./field.js";
-import { answerScript, biking, continueScript, DEFAULT_PROFILE, snapshot, startScript, submitEasyChat, type ScriptHost } from "./script.js";
+import { answerScript, biking, continueScript, DEFAULT_PROFILE, formatText, snapshot, startScript, submitEasyChat, type ScriptHost } from "./script.js";
 import { newGame, upgradeState } from "./state.js";
 import { cellCollision, liveCell, loadWorld, MAP_LABELS } from "./world.js";
 
@@ -712,4 +712,45 @@ test("Game Corner: a escada do Rocket Hideout só leva a algum lugar depois do i
   await go(player, hideout);
   await settle(player);
   assert.equal(player.state.map, "MAP_ROCKET_HIDEOUT_B1F");
+});
+
+test("portarias das insígnias (Route 22 e Route 23): sem a insígnia o guarda empurra de volta; com ela deixa passar e lembra (VAR_MAP_SCENE_ROUTE23)", async () => {
+  const player = host();
+  await mapEntry.enterMap(player, "MAP_ROUTE22_NORTH_ENTRANCE", 7, 4, "up");
+  texts(player);
+  await go(player, (key) => key.startsWith("w:MAP_ROUTE23"));
+  while (player.state.script) await answerScript(player, 0, mapEntry);
+  assert.equal(player.state.map, "MAP_ROUTE22_NORTH_ENTRANCE");
+  assert.deepEqual([player.state.player.x, player.state.player.y], [7, 3], "Route23_EventScript_MissingBoulderBadgeTrigger: walk_down");
+  assert.ok(texts(player).includes("Boulder Badge"));
+  player.state.flags.push("FLAG_BADGE01_GET");
+  await go(player, (key) => key.startsWith("w:MAP_ROUTE23"));
+  while (player.state.script) await answerScript(player, 0, mapEntry);
+  assert.equal(player.state.vars.VAR_MAP_SCENE_ROUTE23, 1, "copyvar VAR_MAP_SCENE_ROUTE23, VAR_TEMP_1");
+  await go(player, (key) => key.startsWith("w:MAP_ROUTE23"));
+  assert.equal(player.state.map, "MAP_ROUTE23");
+
+  // Route 23: o guarda da Cascade Badge (VAR_0x8009 guarda quem vira para o jogador)
+  await mapEntry.enterMap(player, "MAP_ROUTE23", 13, 149, "up");
+  texts(player);
+  await startScript(player, "Route23_EventScript_CascadeBadgeGuardTrigger", mapEntry);
+  while (player.state.script) await answerScript(player, 0, mapEntry);
+  assert.deepEqual([player.state.player.x, player.state.player.y], [13, 150], "sem a Cascade Badge volta um passo");
+  assert.equal(player.state.session.objects.LOCALID_CASCADE_BADGE_GUARD?.facing, "down", "applymovement VAR_0x8009");
+  texts(player);
+  player.state.flags.push("FLAG_BADGE02_GET");
+  await mapEntry.enterMap(player, "MAP_ROUTE23", 13, 149, "up");
+  await startScript(player, "Route23_EventScript_CascadeBadgeGuardTrigger", mapEntry);
+  while (player.state.script) await answerScript(player, 0, mapEntry);
+  assert.equal(player.state.vars.VAR_MAP_SCENE_ROUTE23, 2);
+  // Text_OnlyPassWithBadgeOhGoAhead tem {PAUSE 0x60}: a pausa do texto não aparece na fala
+  const said = texts(player);
+  assert.ok(said.includes("Cascade Badge"), said);
+  assert.doesNotMatch(said, /[{}]/, said);
+});
+
+test("textos do jogo: nenhum código de controle sobra na fala, nem os com número em hexadecimal ({PAUSE 0x60}, {PAUSE 0xFE})", () => {
+  const player = host();
+  const leftovers = Object.entries(world.texts).filter(([, text]) => /[{}]/.test(formatText(player, text))).map(([label]) => label);
+  assert.deepEqual(leftovers, []);
 });
