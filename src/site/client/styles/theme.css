@@ -131,3 +131,7 @@
 @media (max-width: 47.99rem) {
   :root { --head: 56px; --tab: 64px; }
 }
+@media (max-width: 47.99rem) {
+  :root[data-tela-cheia] { --head: 0px; --tab: 0px; }
+  :root[data-tela-cheia] .site-head, :root[data-tela-cheia] .site-tabs { display: none; }
+}

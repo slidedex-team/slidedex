@@ -1,5 +1,8 @@
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { EmptyState } from "../components/EmptyState.js";
+import { AccountMenu } from "../components/Header.js";
+import { openSearch } from "../components/Search.js";
 import { Spinner } from "../components/Skeleton.js";
 import { Icon } from "../components/Icon.js";
 import { EmojiText } from "../components/Emoji.js";
@@ -9,6 +12,10 @@ import { store } from "../dom.js";
 import { capital, clockAt } from "../format.js";
 import { useTitle } from "../hooks/usePage.js";
 import { useMe } from "../hooks/useMe.js";
+import { useOnline } from "../hooks/useLive.js";
+import { useMobile } from "../hooks/useMediaQuery.js";
+import { useTheme } from "../hooks/useTheme.js";
+import { Link, useLocation } from "../router.js";
 import { useQuery } from "../hooks/useQuery.js";
 import { setMapMarks, showPlaceOnMap, startMap } from "../map/index.js";
 import { CARD_OPENED, NOW_OPENED } from "../map/corner.js";
@@ -51,6 +58,80 @@ function useMissions(): MissionView[] {
 }
 
 /**
+ * No celular o mapa ocupa a tela toda (sem a faixa de cima e sem as abas de baixo): o menu da barra do mapa leva às
+ * outras telas, à busca, ao tema e mostra quem está online.
+ */
+function MapMenu() {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const { pathname } = useLocation();
+  const { theme, toggle } = useTheme();
+  const { count, ready } = useOnline();
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const outside = (event: PointerEvent) => !box.current?.contains(event.target as Node) && setOpen(false);
+    const esc = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+  const item = "map-menu-item";
+  return (
+    <div ref={box} className="map-menu">
+      <button type="button" className="map-menu-btn" aria-haspopup="menu" aria-expanded={open} aria-label="Menu do SlideDex" onClick={() => setOpen(!open)}>
+        <span aria-hidden="true" className="ball" style={{ ["--s" as string]: "24px" }} />
+      </button>
+      {open ? (
+        <div role="menu" className="win-pop map-menu-pop">
+          <Link role="menuitem" to="/" className={item}>
+            <Icon name="house" />
+            Início
+          </Link>
+          <Link role="menuitem" to="/ranking" className={item}>
+            <Icon name="trophy" />
+            Ranking
+          </Link>
+          <Link role="menuitem" to="/pokedex" className={item}>
+            <Icon name="book-open" />
+            Pokédex
+          </Link>
+          <Link role="menuitem" to="/comandos" className={item}>
+            <Icon name="sparkles" />
+            Como jogar
+          </Link>
+          <button
+            type="button"
+            role="menuitem"
+            className={item}
+            onClick={() => {
+              setOpen(false);
+              openSearch();
+            }}
+          >
+            <Icon name="search" />
+            Buscar no site
+          </button>
+          <button type="button" role="menuitem" className={item} onClick={toggle} aria-pressed={theme === "dark"}>
+            <Icon name={theme === "dark" ? "sun" : "moon"} />
+            {theme === "dark" ? "Modo claro" : "Modo escuro"}
+          </button>
+          {ready ? (
+            <p className="map-menu-online">
+              <span className="pulse" />
+              {count === 1 ? "1 pessoa jogando agora" : count + " pessoas jogando agora"}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/**
  * A moldura do mapa em tela cheia. Quem desenha e mexe nela é o motor imperativo (client/map/index.ts), pelos ids: o
  * React monta uma vez e não toca mais (memo, sem estado), e ao sair da tela o motor para tudo.
  */
@@ -70,6 +151,7 @@ const Frame = memo(function Frame({ data }: { data: unknown }) {
       </div>
       <div className="map-status" id="map-status" hidden />
       <div className="mtop">
+        <MapMenu />
         <button type="button" className="pill" id="back" hidden>
           <Icon name="arrow-left" />
           <span id="back-label">Voltar</span>
@@ -88,6 +170,9 @@ const Frame = memo(function Frame({ data }: { data: unknown }) {
             <div className="pick-list" id="jump-list" role="listbox" aria-label="Lugares" />
           </div>
         </div>
+        <div className="mtop-me">
+          <AccountMenu />
+        </div>
       </div>
       <div className="follow-slot" id="follow-slot" />
       <button type="button" className="pill panel-toggle" id="panel-open" hidden aria-controls="panel-wrap" aria-expanded="false" data-tip="Mostrar o painel">
@@ -100,6 +185,7 @@ const Frame = memo(function Frame({ data }: { data: unknown }) {
       </button>
       <aside className="panel" id="panel-wrap" aria-label="Jogadores e lugares">
         <button type="button" className="sheet-handle" id="sheet-handle" aria-label="Abrir ou fechar o painel" />
+        <div className="sheet-top" id="sheet-top" />
         <div className="panel-h">
           <div className="seg" role="tablist">
             <button type="button" role="tab" data-ptab="jogadores" aria-selected="true">
@@ -141,6 +227,7 @@ const Frame = memo(function Frame({ data }: { data: unknown }) {
           </button>
           <button type="button" className="mtool" id="cond-toggle" aria-label="Como está a equipe" data-tip="Como está a equipe" aria-expanded="false" aria-controls="cond" hidden>
             <Icon name="heart-pulse" />
+            <span className="mtool-label">Efeitos</span>
           </button>
           <button type="button" className="mtool" id="layers-toggle" aria-label="Camadas" data-tip="Camadas" aria-expanded="false" aria-controls="layers">
             <Icon name="layers" />
@@ -351,6 +438,14 @@ function NowCard() {
   );
 }
 
+/** No celular o "Agora no mapa" fica no topo da gaveta (o resumo numa linha); no computador, no canto do mapa. */
+function NowSlot() {
+  const mobile = useMobile();
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => setSlot(document.getElementById("sheet-top")), []);
+  return mobile && slot ? createPortal(<NowCard />, slot) : <NowCard />;
+}
+
 /** O mapa em tela cheia: os blocos de Kanto, quem está jogando, os lugares e a viagem pelo site. */
 export default function Mapa() {
   useTitle("Mapa");
@@ -373,7 +468,7 @@ export default function Mapa() {
   return (
     <div className="relative h-full">
       <Frame data={kept.current} />
-      <NowCard />
+      <NowSlot />
     </div>
   );
 }

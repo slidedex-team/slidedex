@@ -93,7 +93,7 @@ function SearchButton() {
   );
 }
 
-function AccountMenu() {
+export function AccountMenu() {
   const me = useMe();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -188,7 +188,7 @@ export function Header() {
   const { pathname } = useLocation();
   const active = sectionOf(pathname);
   return (
-    <header className="sticky top-0 z-40 h-(--head) border-b-4 border-top-dark bg-top shadow-[inset_0_-3px_0_var(--top-hi)]">
+    <header className="site-head sticky top-0 z-40 h-(--head) border-b-4 border-top-dark bg-top shadow-[inset_0_-3px_0_var(--top-hi)]">
       <div className="mx-auto flex h-full max-w-[1240px] items-center gap-1.5 px-3 sm:px-4 md:gap-3 md:px-6 lg:px-7">
         <Mark />
         <nav aria-label="Principal" className="ml-2 hidden items-center gap-0.5 md:flex lg:ml-4">
@@ -228,7 +228,7 @@ export function BottomTabs() {
     ["voce", you, "Você", "user-round"],
   ];
   return (
-    <nav aria-label="Principal" className="safe-bottom fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t-4 border-top-dark bg-raised shadow-[inset_0_3px_0_var(--line)] md:hidden">
+    <nav aria-label="Principal" className="site-tabs safe-bottom fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t-4 border-top-dark bg-raised shadow-[inset_0_3px_0_var(--line)] md:hidden">
       {tabs.map(([section, href, label, icon]) => (
         <Link
           key={section}
