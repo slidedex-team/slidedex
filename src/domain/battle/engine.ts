@@ -173,6 +173,9 @@ export class WildBattle {
     const core = this.core();
     const state = this.state;
     const safari = state.safari!;
+    // OpponentHandleChooseMove chama a IA na Safari: BattleAI_SetupAIData sorteia os simulatedRNG dos 4 golpes
+    // (100 - Random() % 16) antes do script AI_Safari
+    for (let slot = 0; slot < 4; slot++) core.random();
     // Cmd_if_random_safari_flee
     const fleeRate = safari.rock ? Math.min(20, safari.escapeFactor * 2) : safari.bait ? Math.max(1, Math.floor(safari.escapeFactor / 4)) : safari.escapeFactor;
     const flees = (core.random() % 100 & 0xff) < fleeRate * 5;

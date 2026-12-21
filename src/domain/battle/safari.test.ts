@@ -109,3 +109,20 @@ test("Safari: capturado vem na Safari Ball; fugir sempre dá certo; o selvagem t
   assert.ok(caught && fled);
   assert.deepEqual(start().battle.submit({ type: "run" }).outcome, { type: "fled" });
 });
+
+test("Safari: a IA (BattleAI_SetupAIData) sorteia os 4 simulatedRNG antes do if_random_safari_flee (battle_ai_script_commands.c:310 e :1825)", () => {
+  const next = (value: number) => (Math.imul(value, 0x41c64e6d) + 0x6073) >>> 0;
+  let differs = 0;
+  for (let seed = 1; seed <= 40; seed++) {
+    const { battle } = start(mon(113, 25), { seed });
+    let value = stateOf(battle).rng;
+    const outputs: number[] = [];
+    for (let call = 0; call < 5; call++) outputs.push((value = next(value)) >>> 16);
+    // Chansey: safariZoneFleeRate 125 -> 125*100/1275 = 9; sem isca nem pedra, 9*5 = 45%
+    const flees = (outputs[4]! % 100 & 0xff) < 45;
+    if (flees !== (outputs[0]! % 100 & 0xff) < 45) differs++;
+    const turn = battle.submit({ type: "safari", action: "bait" });
+    assert.equal(turn.outcome?.type === "foe-fled", flees, "semente " + seed);
+  }
+  assert.ok(differs > 0, "alguma semente separa o 1º do 5º Random()");
+});
