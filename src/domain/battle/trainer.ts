@@ -648,9 +648,12 @@ export class TrainerBattle {
         executeMove(core, action.side, { slot: action.slot, move: requireMove(this.data, action.move) }, action.target ?? null);
         return;
       case "switch":
-        if (pursuitOnSwitchOut(core, action.side)) this.faintedBeforeSwitch(core, action.side);
-        switchBattler(core, action.side, action.partyIndex, { voluntary: true });
+      {
+        const pursuit = pursuitOnSwitchOut(core, action.side);
+        if (pursuit.fainted) this.faintedBeforeSwitch(core, action.side);
+        switchBattler(core, action.side, action.partyIndex, { voluntary: true, ...(pursuit.announced ? { announced: true } : {}) });
         return;
+      }
       case "item":
         this.useItem(core, action);
         return;

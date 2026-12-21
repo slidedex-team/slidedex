@@ -438,10 +438,11 @@ export class WildBattle {
         }
         executeMove(core, action.side, { slot: action.slot, move: requireMove(this.data, action.move) });
         return;
-      case "switch":
-        pursuitOnSwitchOut(core, "player");
-        this.switchIn(core, action.partyIndex, true);
+      case "switch": {
+        const pursuit = pursuitOnSwitchOut(core, "player");
+        this.switchIn(core, action.partyIndex, true, pursuit.announced);
         return;
+      }
       case "item":
         this.useItem(core, action);
         return;
@@ -495,11 +496,11 @@ export class WildBattle {
     state.awaiting = state.pendingMoves.length > 0 ? "move-learn" : "finished";
   }
 
-  private switchIn(core: BattleCore, partyIndex: number, voluntary: boolean): void {
+  private switchIn(core: BattleCore, partyIndex: number, voluntary: boolean, announced = false): void {
     const state = this.state;
     if (voluntary) {
       const out = core.combatant("player");
-      core.emit({ type: "withdraw", side: "player", partyIndex: state.active, name: displayName(this.data, out.instance) });
+      core.emit({ type: "withdraw", side: "player", partyIndex: state.active, name: displayName(this.data, out.instance), ...(announced ? { announced: true as const } : {}) });
       if (out.ability === "natural-cure" && out.instance.status) {
         core.emit({ type: "ability", side: "player", ability: "natural-cure" });
         core.cureStatus("player");

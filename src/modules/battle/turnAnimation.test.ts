@@ -150,3 +150,21 @@ test("abertura da multi: cortina, barras entrando, mensagem e os dois de cada la
   assert.equal(players.partner, "player2");
   assert.equal(players.summary?.multi, true);
 });
+
+test("Pursuit na troca: o \"volte!\" aparece antes do golpe e continua na caixa enquanto o Pokémon volta para a bola", () => {
+  const events: FieldEvent[] = [
+    { type: "message", key: "return-mon", params: { side: "player", name: "Charmander" } },
+    { type: "move-used", side: "foe", move: "pursuit" },
+    { type: "damage", side: "player", amount: 3, hp: 48, maxHp: 51, effectiveness: 1, critical: false, cause: "move" },
+    { type: "withdraw", side: "player", partyIndex: 0, name: "Charmander", announced: true },
+    { type: "send-out", side: "player", partyIndex: 1, name: "Pikachu" },
+  ];
+  const after = { ...scene, player: pikachu };
+  const steps = turnAnimationSteps({ container, before: scene, after, roster: after, events, context });
+  const text = (step: AnimationStep) => ((step.scene as BattleScene).textbox as { text?: string } | undefined)?.text ?? "";
+  const first = steps.findIndex((step) => /volte!/.test(text(step)));
+  const move = steps.findIndex((step) => step.kind === "move");
+  const recall = steps.findIndex((step) => step.kind === "general" && "name" in step.animation && step.animation.name === "SwitchOutPlayerMon");
+  assert.ok(first >= 0 && first < move && move < recall, kinds(steps).join(", "));
+  assert.ok(!/volte!/.test(text(steps[recall]!)), "o recolher não repete a frase");
+});

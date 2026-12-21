@@ -7,6 +7,7 @@ import { effectHandler } from "./effects/index.js";
 import { afterMove, interceptMove } from "./effects/copy.js";
 import { battleMoves, consumeHeldItem, deductPp } from "./battlemon.js";
 import { hitFromAnimation, hitScript } from "./effects/common.js";
+import { displayName } from "./view.js";
 import { MoveContext } from "./move.js";
 import { immunityCure, loveCanceler, moveEndAbilities, onDamageAbility, soundproofBlocks } from "./abilities.js";
 import { heldItemEffects, moveEndItemEffects } from "./held-items.js";
@@ -347,11 +348,14 @@ export function moveTargets(core: BattleCore, side: BattlerId, move: MoveData, d
 /**
  * BattleScript_ActionSwitch: antes do batalhador sair, quem escolheu Pursuit contra ele ataca primeiro
  * (Cmd_jumpifnopursuitswitchdmg, na dupla o da direita e depois o da esquerda) e perde a própria ação do turno
- * (B_ACTION_TRY_FINISH). true quando quem ia sair desmaiou com o golpe.
+ * (B_ACTION_TRY_FINISH). O printstring STRINGID_RETURNMON vem antes do Pursuit (a volta do Pokémon, "return-mon") e o
+ * returnatktoball depois: com Pursuit, `announced` diz que a frase já saiu e a troca só recolhe. `fainted` quando quem
+ * ia sair desmaiou com o golpe.
  */
-export function pursuitOnSwitchOut(core: BattleCore, switcher: BattlerId): boolean {
+export function pursuitOnSwitchOut(core: BattleCore, switcher: BattlerId): { fainted: boolean; announced: boolean } {
   const progress = core.state.progress;
-  if (!progress) return false;
+  if (!progress) return { fainted: false, announced: false };
+  let announced = false;
   const foes: BattlerId[] = sideOf(switcher) === "player" ? (core.isDouble ? ["foe2", "foe"] : ["foe"]) : core.isDouble ? ["player2", "player"] : ["player"];
   for (const pursuer of foes) {
     if (core.hp(switcher) === 0 || !core.isPresent(pursuer) || core.hp(pursuer) === 0) continue;
@@ -362,9 +366,13 @@ export function pursuitOnSwitchOut(core: BattleCore, switcher: BattlerId): boole
     const mon = core.combatant(pursuer);
     if (mon.instance.status === "sleep" || mon.instance.status === "freeze" || mon.volatile.truant) continue;
     action.skipped = true;
+    if (!announced) {
+      core.message("return-mon", { side: switcher, name: displayName(core.data, core.instance(switcher)) });
+      announced = true;
+    }
     pursuitDamageOnSwitchOut(core, pursuer, switcher, action.slot);
   }
-  return core.hp(switcher) === 0;
+  return { fainted: core.hp(switcher) === 0, announced };
 }
 
 /**

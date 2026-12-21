@@ -81,3 +81,15 @@ test("Pursuit na troca do NPC: derrubar o Pokémon que ia sair dá EXP e o subst
   assert.ok(types.indexOf("exp-gained") > faint && types.indexOf("exp-gained") < types.indexOf("send-out"), types.join(", "));
   assert.ok(events.some((event) => event.type === "send-out" && event.side === "foe" && event.partyIndex === 1));
 });
+
+test("Pursuit na troca: a volta do Pokémon é dita antes do Pursuit e o recolher vem depois, sem repetir a frase (printstring STRINGID_RETURNMON, returnatktoball)", () => {
+  const events = wildPursuit().submit({ type: "switch", partyIndex: 1 }).events;
+  const back = events.findIndex((event) => event.type === "message" && event.key === "return-mon" && event.params?.side === "player");
+  const pursuit = events.findIndex((event) => event.type === "move-used" && event.move === "pursuit");
+  const withdraw = events.findIndex((event) => event.type === "withdraw");
+  assert.ok(back >= 0 && back < pursuit && pursuit < withdraw, events.map((event) => event.type).join(", "));
+  assert.equal((events[withdraw] as { announced?: boolean }).announced, true);
+  const quiet = wildPursuit({ status: "sleep" }).submit({ type: "switch", partyIndex: 1 }).events;
+  assert.ok(!quiet.some((event) => event.type === "message" && event.key === "return-mon"), "sem Pursuit a troca segue como antes");
+  assert.equal((quiet.find((event) => event.type === "withdraw") as { announced?: boolean }).announced, undefined);
+});

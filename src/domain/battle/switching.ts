@@ -13,6 +13,8 @@ export interface SwitchOptions {
   voluntary: boolean;
   /** Arrastado por Roar/Whirlwind (STRINGID_PKMNWASDRAGGEDOUT). */
   dragged?: boolean;
+  /** A volta do Pokémon já foi dita antes do Pursuit (STRINGID_RETURNMON): agora só o returnatktoball. */
+  announced?: boolean;
 }
 
 function trainerState(core: BattleCore): TrainerBattleState {
@@ -38,7 +40,7 @@ export function switchBattler(core: BattleCore, battler: BattlerId, partyIndex: 
   const occupied = state.positions[battler];
   if (options.voluntary && occupied) {
     const out = core.combatant(battler);
-    core.emit({ type: "withdraw", side: battler, partyIndex: occupied.partyIndex, name: displayName(core.data, out.instance) });
+    core.emit({ type: "withdraw", side: battler, partyIndex: occupied.partyIndex, name: displayName(core.data, out.instance), ...(options.announced ? { announced: true as const } : {}) });
     if (out.ability === "natural-cure" && out.instance.status) {
       core.emit({ type: "ability", side: battler, ability: "natural-cure" });
       core.cureStatus(battler);

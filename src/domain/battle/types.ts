@@ -98,7 +98,8 @@ export interface BattleView {
 export type BattleEventOf<B extends string> =
   | { type: "battle-start"; foe: BattlerViewOf<B> }
   | { type: "send-out"; side: B; partyIndex: number; name: string }
-  | { type: "withdraw"; side: B; partyIndex: number; name: string }
+  /** `announced`: a frase da volta já saiu antes do Pursuit (mensagem "return-mon"); aqui só a animação de recolher. */
+  | { type: "withdraw"; side: B; partyIndex: number; name: string; announced?: true }
   | { type: "move-used"; side: B; move: string }
   | { type: "move-failed"; side: B; move: string; reason: string }
   | { type: "move-missed"; side: B; move: string }

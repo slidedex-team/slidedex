@@ -98,3 +98,16 @@ test("acordando sozinho: \"acordou!\" sai uma vez só (a cura do sono junto do w
 test("fala do Campeão na batalha: sem o \"BLUE:\" do começo e com o nome do rival como no resto do jogo", () => {
   assert.equal(trainerSpeech("{RIVAL}: Ei, {PLAYER}!\nEu sou o Campeão! {RIVAL} venceu.", "Ash"), "Ei, Ash! Eu sou o Campeão! Blue venceu.");
 });
+
+test("Pursuit na troca: \"volte!\" sai antes do Pursuit e o recolher depois não repete a frase", () => {
+  const events = [
+    { type: "message", key: "return-mon", params: { side: "player", name: "Pikachu" } },
+    { type: "move-used", side: "foe", move: "pursuit" },
+    { type: "withdraw", side: "player", partyIndex: 0, name: "Pikachu", announced: true },
+  ] as unknown as FieldEvent[];
+  const lines = battleLines(container, events, { playerName: "Pikachu", foeName: "Houndour selvagem", partyNames: ["Pikachu"] });
+  assert.equal(lines.filter((line) => line === "Pikachu, volte!").length, 1);
+  assert.ok(lines.indexOf("Pikachu, volte!") < lines.findIndex((line) => /Pursuit/.test(line)), lines.join(" | "));
+  const npc = battleLines(container, [{ type: "message", key: "return-mon", params: { side: "foe", name: "Staryu" } }, { type: "withdraw", side: "foe", partyIndex: 0, name: "Staryu", announced: true }] as unknown as FieldEvent[], npcContext("Líder Misty", "leader-misty"));
+  assert.equal(npc.filter((line) => /recolheu/.test(line)).length, 1);
+});

@@ -357,6 +357,11 @@ export function battleLines(container: Container, events: BattleEvent[] | FieldE
   const field = context.field;
   const move = (name: string) => container.gameData.move(name)?.displayName ?? name;
   const item = (name: string) => itemLabel(container, name);
+  // STRINGID_RETURNMON: "X, volte!" do jogador; nas batalhas com treinador, "<treinador> recolheu X!"
+  const withdrawLine = (side: BattlerId, name: string) => {
+    if (field) lines.push(`${field.trainers[side] ?? "Você"} recolheu ${who(side)}!`);
+    else if (side === "player") lines.push(`${name}, volte!`);
+  };
   // sText_Trainer1SentOutTwoPkmn / sText_GoTwoPkmn: os dois Pokémon do mesmo treinador saem na mesma frase
   let sent: { index: number; trainer: string | undefined; names: string[] } | undefined;
   const sendOut = (trainer: string | undefined, name: string) => {
@@ -389,8 +394,7 @@ export function battleLines(container: Container, events: BattleEvent[] | FieldE
         }
         break;
       case "withdraw":
-        if (field) lines.push(`${field.trainers[event.side] ?? "Você"} recolheu ${who(event.side)}!`);
-        else if (event.side === "player") lines.push(`${event.name}, volte!`);
+        if (!event.announced) withdrawLine(event.side, event.name);
         break;
       case "move-used":
         lines.push(`**${who(event.side)}** usou **${move(event.move)}**!`);
@@ -495,6 +499,11 @@ export function battleLines(container: Container, events: BattleEvent[] | FieldE
         lines.push(`**${context.partyNames[event.partyIndex]}** quer aprender **${move(event.move)}**, mas já conhece quatro golpes.`);
         break;
       case "message": {
+        // STRINGID_RETURNMON antes do Pursuit de quem ataca na troca (BattleScript_ActionSwitch)
+        if (event.key === "return-mon") {
+          if (isBattlerId(event.params?.side)) withdrawLine(event.params.side, String(event.params.name ?? ""));
+          break;
+        }
         if (event.key === "trainer-battle-start") {
           const foes = String(event.params?.foe ?? "");
           lines.push(`**${foes}** ${event.params?.format === "multi" || foes.includes(" & ") ? "querem" : "quer"} batalhar!`);
