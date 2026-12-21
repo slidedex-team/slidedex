@@ -102,6 +102,8 @@ export const battleButton = defineButton({
     await interaction.deferUpdate();
     // a ampulheta (baixar a imagem, escurecer, enviar) vai ao mesmo tempo que o turno; as edições esperam por ela
     const processing = ACTION_VERBS.has(verb!) ? showProcessing(interaction) : undefined;
+    // o erro da ampulheta aparece no finally abaixo; sem isso ele vira "promessa rejeitada sem tratamento" se vier antes
+    processing?.catch(() => undefined);
     await withBattleLock(userId!, async () => {
       const outcome = await nextScreen().finally(() => processing);
       if (outcome === SKIP) return;
@@ -229,6 +231,7 @@ export const battleItemSelect = defineButton({
     if (!item) return;
     await interaction.deferUpdate();
     const processing = showProcessing(interaction);
+    processing.catch(() => undefined);
     await withBattleLock(userId!, async () => {
       const payload = await chooseItem(container, userId!, item).finally(() => processing);
       if (payload === null) return restoreMessage(interaction);
