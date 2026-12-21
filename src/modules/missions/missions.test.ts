@@ -89,7 +89,7 @@ test("missões no jogo: paga a cumprida, o bônus de fechar todas e desbloqueia 
       earn: async (id: string, amount: number) => void money.set(id, (money.get(id) ?? 0) + amount),
       achievementCounts: async () => ({ caught: 1, shinies: 0, badges: 0, hallOfFame: 0, playMs: 0 }),
     },
-    bag: { add: async (_id: string, item: string, quantity: number) => void bag.push([item, quantity]) },
+    bag: { get: async () => ({}), add: async (_id: string, item: string, quantity: number) => void bag.push([item, quantity]) },
     campaigns: { get: async () => undefined },
   } as unknown as Container;
   const daily = dailyMissions("u1", dayKey(NOW));
@@ -142,7 +142,7 @@ test("conquistas do servidor: aparição, Surto, batalhas entre jogadores e torn
     config: { discord: { prefix: "." } },
     emojis: { item: () => "", type: () => "" },
     trainers: { find: async () => ({ userId: "u1" }), earn: async () => undefined, achievementCounts: async () => ({ caught: 0, shinies: 0, badges: 0, hallOfFame: 0, playMs: 0, linkWins: 10 }) },
-    bag: { add: async () => undefined },
+    bag: { get: async () => ({}), add: async () => undefined },
     campaigns: { get: async () => undefined },
     rooms: { count: async (kind: string) => (kind === "tournament-final" ? 1 : 0) },
   } as unknown as Container;

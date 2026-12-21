@@ -14,7 +14,7 @@ import * as crush from "./berryCrush.js";
 import * as jump from "./pokemonJump.js";
 import * as dodrio from "./dodrio.js";
 import { LIMITS, TITLES } from "./info.js";
-import { addBagItem, bagHasSpace } from "../items/bagSpace.js";
+import { addBagItem, canAddBagItem } from "../items/bagSpace.js";
 import { clip } from "../../shared/text.js";
 
 export { LIMITS, TITLES };
@@ -395,8 +395,8 @@ export async function applyResults(container: Container, room: MinigameRoom, ran
       // GetQuantityLimitedByBag (pokemon_jump.c:2654): só entra o que cabe; sem espaço nenhum, "You can't hold any more!"
       const bag = await container.bag.get(player.userId);
       let quantity = prize.quantity;
-      while (quantity && !bagHasSpace(container.gameData, bag, prize.item, quantity)) quantity--;
-      if (quantity) await container.bag.add(player.userId, prize.item, quantity);
+      while (quantity && !canAddBagItem(container.gameData, bag, prize.item, quantity)) quantity--;
+      if (quantity) await addBagItem(container, player.userId, prize.item, quantity);
       if (quantity < prize.quantity) full.push(player.name);
     }
     if (prize) lines.push("🎁 Todos ganharam " + prize.quantity + " " + container.emojis.item(prize.item) + " **" + (container.gameData.item(prize.item)?.displayName ?? prize.item) + "**.");

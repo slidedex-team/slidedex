@@ -9,6 +9,7 @@ import { withCampaignLock } from "../campaign/service.js";
 import { COLORS, text, v2 } from "../ui/v2.js";
 import { CHAT_EGG_STEPS, ChatHeat, countDay, friendshipGain, hatchSteps, streakReward, weekKey, weekWinners, type ChatDay, type ChatReward } from "./rules.js";
 import { resumeChatWilds, spawnChatWild } from "./wild.js";
+import { giveBotItem } from "../items/bagSpace.js";
 
 /** Amizade das evoluções por amizade (Golbat, Eevee, Pichu, Togepi…). */
 const FRIENDSHIP_EVOLVES = 220;
@@ -34,7 +35,8 @@ export function rewardText(container: Container, reward: ChatReward): string {
 
 async function pay(container: Container, userId: string, reward: ChatReward): Promise<void> {
   await container.trainers.earn(userId, reward.money);
-  for (const entry of reward.items) await container.bag.add(userId, entry.item, entry.quantity);
+  // a mesma regra de espaço da mochila; Rare Candy sem lugar vai para o PC de itens
+  for (const entry of reward.items) await giveBotItem(container, userId, entry.item, entry.quantity);
 }
 
 /**

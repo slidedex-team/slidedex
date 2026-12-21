@@ -109,3 +109,20 @@ test("Safari: capturado vem na Safari Ball; fugir sempre dá certo; o selvagem t
   assert.ok(caught && fled);
   assert.deepEqual(start().battle.submit({ type: "run" }).outcome, { type: "fled" });
 });
+
+test("equipe e PC cheios: a bola não é lançada, nem da mochila nem a Safari Ball (BattleUseFunc_PokeBallEtc, battle_main.c:3223)", () => {
+  const { battle } = start(mon(111, 25), { boxFull: true });
+  const before = stateOf(battle);
+  const turn = battle.submit({ type: "safari", action: "ball" });
+  assert.deepEqual(messages(turn), ["box-full-catch"]);
+  assert.equal(turn.outcome, undefined);
+  const after = stateOf(battle);
+  assert.equal(after.safari!.balls, 30, "a Safari Ball não sai");
+  assert.equal(after.turn, before.turn, "o turno não passa");
+  assert.equal(after.rng, before.rng, "nem o sorteio da fuga");
+  const wild = WildBattle.start(data, { party: [mon(25, 30)], wild: mon(16, 3), bag: { "poke-ball": 5 }, versionGroup: "firered-leafgreen", environment: "grass", alreadyCaught: () => false, seed: 7, playerOtId: 1, boxFull: true });
+  const thrown = wild.battle.submit({ type: "item", item: "poke-ball" });
+  assert.deepEqual(messages(thrown), ["box-full"]);
+  assert.equal(stateOf(wild.battle).bag["poke-ball"], 5, "a Poké Ball fica na mochila");
+  assert.equal(stateOf(wild.battle).turn, 0);
+});

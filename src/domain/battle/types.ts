@@ -47,6 +47,8 @@ export interface WildBattleInput {
   ghost?: Ghost;
   /** BATTLE_TYPE_SAFARI: sem Pokémon em campo, só Safari Balls (gNumSafariBalls), isca, pedra e fugir */
   safari?: { balls: number };
+  /** IsPlayerPartyAndPokemonStorageFull: equipe e as 14 caixas cheias, nenhuma bola pode ser lançada */
+  boxFull?: boolean;
   /** BATTLE_TYPE_ROAMER: Raikou, Entei ou Suicune, que foge sempre que pode */
   roamer?: boolean;
   /** Aparição do servidor (SlideDex): o id; o HP e o status com que ele sai da batalha voltam para ela. */

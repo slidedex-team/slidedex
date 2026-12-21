@@ -149,6 +149,8 @@ export interface BattleState extends FieldState {
   wildAlreadyCaught: boolean;
   /** BATTLE_TYPE_GHOST (e GHOST_UNVEILED com a Silph Scope) */
   ghost?: Ghost;
+  /** IsPlayerPartyAndPokemonStorageFull no começo da batalha: a bola é recusada (BattleUseFunc_PokeBallEtc, BattleScript_PrintFullBox) */
+  boxFull?: true;
   /** BATTLE_TYPE_SAFARI: gNumSafariBalls e os contadores do gBattleStruct (safariCatchFactor, safariEscapeFactor, pedra e isca) */
   safari?: SafariState;
   /** BATTLE_TYPE_ROAMER: o cão lendário (AI_SCRIPT_ROAMING) tenta fugir todo turno. */

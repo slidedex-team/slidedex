@@ -1349,3 +1349,82 @@ test("relembrador: Não ensinar pergunta \"Desistir de ensinar um golpe novo a X
   assert.notEqual(now.state.script?.pause?.kind, "relearn");
   assert.equal(now.state.vars.VAR_0x8004, 0);
 });
+
+test("PC de Pokémon: as 14 caixas no select; com tudo cheio o givemon dá 2 e a Safari Zone barra a entrada (pokemon.c:3708)", async () => {
+  const { container, session } = await setup();
+  const { startScript } = await import("./script.js");
+  const { mapEntry } = await import("./engine.js");
+  for (const species of [1, 4, 7, 10, 13, 16]) await container.game.addPokemon("u1", createPokemon(data, { species, level: 5, versionGroup: "firered-leafgreen", otId: 1 }), null);
+  session.state.script = { stack: [], pause: { kind: "pc" } };
+  const box = json(await buildScreen(session, { pc: { box: 0 } }));
+  for (let index = 1; index <= 14; index++) assert.ok(box.includes('"label":"CAIXA ' + index + ' (0)","value":"' + (index - 1) + '"'), "CAIXA " + index);
+  assert.doesNotMatch(box, /"value":"14"/);
+  const host = session.host;
+  const frames = () => host.state.frames.splice(0).map((frame) => frame.text).join("\n");
+  // equipe cheia e PC com vaga: o prêmio vai para o PC
+  host.state.map = "MAP_CELADON_CITY_GAME_CORNER_PRIZE_ROOM";
+  host.state.vars.VAR_TEMP_1 = 63;
+  host.state.script = undefined;
+  await startScript(host, "CeladonCity_GameCorner_PrizeRoom_EventScript_GiveAbra", mapEntry);
+  const abras = async () => (await container.pokemon.page("u1", 0, 50)).items.filter((owned) => owned.data.species === 63);
+  assert.equal((await abras())[0]?.partySlot, null, "o Abra foi para o PC");
+  host.state.script = undefined;
+  frames();
+  // as 14 caixas cheias
+  const real = container.pokemon.boxCount.bind(container.pokemon);
+  container.pokemon.boxCount = async (owner: string) => (await real(owner)) + 419;
+  await startScript(host, "CeladonCity_GameCorner_PrizeRoom_EventScript_GiveAbra", mapEntry);
+  assert.equal(host.state.vars.VAR_RESULT, 2);
+  assert.match(frames(), /Não há mais espaço para Pokémon!|There's no more room for POKéMON!/);
+  assert.equal((await abras()).length, 1, "o segundo Abra não veio");
+  // FuchsiaCity_SafariZone_Entrance_EventScript_CheckSpaceForMons: IsThereRoomInAnyBoxForMorePokemon
+  host.state.script = undefined;
+  await startScript(host, "FuchsiaCity_SafariZone_Entrance_EventScript_CheckSpaceForMons", mapEntry);
+  assert.match(frames(), /A sua caixa do PC está cheia|Your PC BOX is full/);
+});
+
+test("mochila: o primeiro TM traz a TM Case e a primeira Berry a Berry Pouch; contas antigas ganham na próxima carga (item.c:233-249)", async () => {
+  const { container, session } = await setup();
+  const host = session.host;
+  assert.equal(await host.addItem("ITEM_TM39", 1), true);
+  assert.equal((await container.bag.get("u1"))["tm-case"], 1);
+  assert.equal(await host.addItem("ITEM_ORAN_BERRY", 2), true);
+  assert.equal((await container.bag.get("u1"))["berry-pouch"], 1);
+  assert.ok(host.state.flags.includes("FLAG_SYS_GOT_BERRY_POUCH"), "a Berry Pouch liga FLAG_SYS_GOT_BERRY_POUCH");
+  await host.addItem("ITEM_TM40", 1);
+  assert.equal((await container.bag.get("u1"))["tm-case"], 1, "só uma caixa");
+  // conta de antes da regra: TM e Berry sem as caixas
+  await container.bag.take("u1", "tm-case", 1);
+  await container.bag.take("u1", "berry-pouch", 1);
+  await saveSession({ ...session, state: { ...session.state, flags: session.state.flags.filter((flag) => flag !== "FLAG_SYS_GOT_BERRY_POUCH") } });
+  const reopened = (await openSession(container, "u1", "Leaf", null)) as Session;
+  const bag = await container.bag.get("u1");
+  assert.equal(bag["tm-case"], 1);
+  assert.equal(bag["berry-pouch"], 1);
+  assert.equal(bag.tm39, 1, "nada some");
+  assert.ok(reopened.state.flags.includes("FLAG_SYS_GOT_BERRY_POUCH"));
+  // sem espaço nos itens-chave para a caixa, o primeiro TM não entra (BagPocketGetFirstEmptySlot, item.c:235)
+  await container.bag.take("u1", "tm-case", 1);
+  for (const tm of ["tm39", "tm40"]) await container.bag.take("u1", tm, 1);
+  for (const key of data.allItems.filter((item) => item.pocket === "key-items" && !["tm-case", "berry-pouch"].includes(item.name)).slice(0, 29)) await container.bag.add("u1", key.name, 1);
+  assert.equal(await reopened.host.addItem("ITEM_TM39", 1), false);
+  assert.equal((await container.bag.get("u1")).tm39, undefined);
+});
+
+test("prêmios do bot: com o bolso de Itens cheio, o Rare Candy da missão espera e entra no PC de itens na próxima gravação", async () => {
+  const { container, session } = await setup();
+  const { giveBotItem, botItemNote } = await import("../items/bagSpace.js");
+  for (const item of data.allItems.filter((entry) => entry.pocket === "items" && entry.name !== "rare-candy").slice(0, 42)) await container.bag.add("u1", item.name, 1);
+  assert.equal(await giveBotItem(container, "u1", "rare-candy", 2), "pc");
+  assert.equal(botItemNote("pc"), " (a mochila estava cheia: foi para o PC)");
+  assert.equal((await container.bag.get("u1"))["rare-candy"], undefined, "não aparece na mochila");
+  assert.deepEqual(await container.bag.pcInbox("u1"), { "rare-candy": 2 });
+  await saveSession(session);
+  assert.deepEqual(await container.bag.pcInbox("u1"), {});
+  const reopened = (await openSession(container, "u1", "Leaf", null)) as Session;
+  assert.equal(reopened.state.pcItems?.["rare-candy"], 2);
+  // Poké Balls não vão para o PC (só o bolso de Itens): passaria de 999, fica de fora com o aviso
+  await container.bag.add("u1", "ultra-ball", 999);
+  assert.equal(await giveBotItem(container, "u1", "ultra-ball", 3), "full");
+  assert.equal((await container.bag.get("u1"))["ultra-ball"], 999);
+});

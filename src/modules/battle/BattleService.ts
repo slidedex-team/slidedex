@@ -580,6 +580,7 @@ export async function startBattle(container: Container, userId: string, spawn: A
     ...(container.campaigns ? { playerBadges: await container.campaigns.badges(userId) } : {}),
     ...(options.ghost ? { ghost: options.ghost } : {}),
     ...(options.safari ? { safari: options.safari } : {}),
+    ...((await container.game.partyAndStorageFull(userId)) ? { boxFull: true } : {}),
     ...(options.seed !== undefined ? { seed: options.seed } : {}),
     ...(options.roamer ? { roamer: true } : {}),
     ...(options.sighting ? { sighting: options.sighting } : {}),

@@ -24,11 +24,60 @@ export function bagHasSpace(gameData: GameData, bag: Readonly<Record<string, num
   return pocketSlotsUsed(gameData, bag, item.pocket) < (BAG_POCKET_SLOTS[item.pocket] ?? Infinity);
 }
 
-/** AddBagItem: põe o item só se couber (senão nada entra e devolve false). */
+/** AddBagItem (item.c:233-249): o primeiro TM ou HM traz a TM Case e a primeira Berry traz a Berry Pouch, nos itens-chave. */
+export const POCKET_CASES: Readonly<Record<string, string>> = { "tm-hm": "tm-case", berries: "berry-pouch" };
+
+/** As caixas que faltam para o que já está na mochila (contas de antes da regra). */
+export function missingPocketCases(gameData: GameData, bag: Readonly<Record<string, number>>): string[] {
+  return Object.entries(POCKET_CASES)
+    .filter(([pocket, item]) => !bag[item] && pocketSlotsUsed(gameData, bag, pocket) > 0)
+    .map(([, item]) => item);
+}
+
+/**
+ * AddBagItem: põe o item só se couber (senão nada entra e devolve false). Um TM ou uma Berry sem a caixa dela
+ * precisa de um espaço nos itens-chave para a TM Case ou a Berry Pouch (BagPocketGetFirstEmptySlot, item.c:235).
+ */
 export async function addBagItem(container: Pick<Container, "gameData" | "bag">, userId: string, name: string, quantity: number): Promise<boolean> {
-  if (!bagHasSpace(container.gameData, await container.bag.get(userId), name, quantity)) return false;
-  await container.bag.add(userId, container.gameData.item(name)!.name, quantity);
+  const bag = await container.bag.get(userId);
+  const item = container.gameData.item(name);
+  if (!item || !canAddBagItem(container.gameData, bag, item.name, quantity)) return false;
+  const pocketCase = POCKET_CASES[item.pocket];
+  if (pocketCase && !bag[pocketCase]) await container.bag.add(userId, pocketCase, 1);
+  await container.bag.add(userId, item.name, quantity);
   return true;
+}
+
+/** O teste do AddBagItem sem mexer na mochila: cabe o item e, se for o primeiro TM ou Berry, a caixa dele. */
+export function canAddBagItem(gameData: GameData, bag: Readonly<Record<string, number>>, name: string, quantity: number): boolean {
+  const item = gameData.item(name);
+  if (!item || !bagHasSpace(gameData, bag, item.name, quantity)) return false;
+  const pocketCase = POCKET_CASES[item.pocket];
+  return !pocketCase || Boolean(bag[pocketCase]) || bagHasSpace(gameData, bag, pocketCase, 1);
+}
+
+/**
+ * Prêmio do próprio bot (missões, chat, admin): entra na mochila se couber; senão, sendo do bolso de Itens, espera
+ * para entrar no PC de itens na próxima gravação do jogo; os outros bolsos não têm para onde ir ("full").
+ */
+export async function giveBotItem(container: Pick<Container, "gameData" | "bag">, userId: string, name: string, quantity: number): Promise<"bag" | "pc" | "full"> {
+  if (await addBagItem(container, userId, name, quantity)) return "bag";
+  const item = container.gameData.item(name);
+  if (item?.pocket !== "items") return "full";
+  await container.bag.addPcInbox(userId, item.name, quantity);
+  return "pc";
+}
+
+/** O aviso de onde o prêmio foi parar, quando não foi a mochila. */
+export function botItemNote(where: "bag" | "pc" | "full"): string {
+  return where === "pc" ? " (a mochila estava cheia: foi para o PC)" : where === "full" ? " (não coube na mochila e ficou de fora)" : "";
+}
+
+/** Contas antigas que já têm TM ou Berry ganham a caixa na próxima carga, mesmo com os itens-chave cheios (nada some). */
+export async function grantPocketCases(container: Pick<Container, "gameData" | "bag">, userId: string): Promise<string[]> {
+  const missing = missingPocketCases(container.gameData, await container.bag.get(userId));
+  for (const item of missing) await container.bag.add(userId, item, 1);
+  return missing;
 }
 
 /** BufferBagFullCantTakeItemMessage (party_menu.c:1647): o nome do bolso cheio é a mochila, o TM Case ou a Berry Pouch. */

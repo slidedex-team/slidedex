@@ -22,6 +22,7 @@ import {
   TOTAL_PERIOD,
 } from "./rules.js";
 import { addSeasonPoints, seasonPointsOf } from "../season/service.js";
+import { botItemNote, giveBotItem } from "../items/bagSpace.js";
 
 const locks = new Map<string, Promise<unknown>>();
 
@@ -46,9 +47,12 @@ export function rewardLabel(container: Container, reward: ChatReward): string {
   return parts.join(", ").replace(/, ([^,]*)$/, " e $1");
 }
 
-export async function payReward(container: Container, userId: string, reward: ChatReward): Promise<void> {
+/** Paga o prêmio; devolve o aviso de onde foram os itens que não couberam na mochila ("" se couberam). */
+export async function payReward(container: Container, userId: string, reward: ChatReward): Promise<string> {
   if (reward.money) await container.trainers.earn(userId, reward.money);
-  for (const entry of reward.items) await container.bag.add(userId, entry.item, entry.quantity);
+  let note = "";
+  for (const entry of reward.items) note ||= botItemNote(await giveBotItem(container, userId, entry.item, entry.quantity));
+  return note;
 }
 
 const plural = (count: number, one: string, many: string) => count + " " + (count === 1 ? one : many);
@@ -163,12 +167,12 @@ export async function recordProgress(container: Container, event: ProgressEvent,
       await repo.save(userId, group.period, next);
       for (const mission of completed) {
         missionsDone++;
-        await payReward(container, userId, mission.reward);
-        lines.push("📋 Missão " + label + " cumprida: " + missionLabel(container, mission) + ". Ganhou " + rewardLabel(container, mission.reward) + ".");
+        const note = await payReward(container, userId, mission.reward);
+        lines.push("📋 Missão " + label + " cumprida: " + missionLabel(container, mission) + ". Ganhou " + rewardLabel(container, mission.reward) + note + ".");
       }
       if (all) {
-        await payReward(container, userId, group.bonus);
-        lines.push("🎉 Todas as missões " + label + " cumpridas! Bônus: " + rewardLabel(container, group.bonus) + ".");
+        const note = await payReward(container, userId, group.bonus);
+        lines.push("🎉 Todas as missões " + label + " cumpridas! Bônus: " + rewardLabel(container, group.bonus) + note + ".");
       }
     }
     const step = lifetimeStep(event);

@@ -4,8 +4,16 @@ import { otIdOf, type TrainerProfile, type TrainerRepository } from "../../db/re
 import type { TrainerRow } from "../../db/schema.js";
 import type { PokemonInstance } from "../../domain/pokemon/types.js";
 import type { GameData } from "../gamedata/GameData.js";
+import { PC_CAPACITY } from "./storage.js";
 
 export const PARTY_SIZE = 6;
+
+/** Equipe e PC cheios (MON_CANT_GIVE). */
+export class StorageFullError extends Error {
+  constructor() {
+    super("Não há mais espaço para Pokémon! As CAIXAS de Pokémon estão cheias e não podem receber mais nenhum!");
+  }
+}
 
 export function maxPp(data: GameData, move: string, ppUps: number): number {
   const base = data.move(move)?.pp ?? 0;
@@ -51,8 +59,31 @@ export class TrainerService {
     return otIdOf(trainer);
   }
 
+  /** Pokémon nas caixas do PC (fora da equipe e das Day-Cares). */
+  async boxedCount(userId: string): Promise<number> {
+    return (await this.pokemon.boxCount(userId)) - (await this.daycare(userId)).length;
+  }
+
+  /** IsPokemonStorageFull (pokemon.c:3867): as 14 caixas de 30 ocupadas. */
+  async storageFull(userId: string): Promise<boolean> {
+    return (await this.boxedCount(userId)) >= PC_CAPACITY;
+  }
+
+  /** GiveMonToPlayer / SendMonToPC (pokemon.c:3686): onde o próximo Pokémon entra; null é o MON_CANT_GIVE. */
+  async roomFor(userId: string): Promise<"party" | "pc" | null> {
+    if ((await this.pokemon.party(userId)).length < PARTY_SIZE) return "party";
+    return (await this.storageFull(userId)) ? null : "pc";
+  }
+
+  /** IsPlayerPartyAndPokemonStorageFull (pokemon.c:3856): equipe e PC cheios, nenhuma bola pode ser lançada. */
+  async partyAndStorageFull(userId: string): Promise<boolean> {
+    return (await this.roomFor(userId)) === null;
+  }
+
+  /** Quem chama confere roomFor antes (MON_CANT_GIVE tem a fala de cada lugar); aqui é a última barreira. */
   async addPokemon(userId: string, data: PokemonInstance, guildId: string | null): Promise<{ owned: OwnedPokemon; location: "party" | "pc" }> {
     const party = await this.pokemon.party(userId);
+    if (party.length >= PARTY_SIZE && (await this.storageFull(userId))) throw new StorageFullError();
     const index = await this.trainers.reserveIndex(userId);
     const owned = await this.pokemon.insert(userId, index, data, guildId);
     if (party.length < PARTY_SIZE) {
@@ -122,9 +153,11 @@ export class TrainerService {
     if (owned.data.hp !== null || owned.data.status !== null) await this.pokemon.update(owned.id, { hp: null, status: null });
   }
 
-  async deposit(userId: string, owned: OwnedPokemon): Promise<"deposited" | "last" | "not-in-party"> {
+  async deposit(userId: string, owned: OwnedPokemon): Promise<"deposited" | "last" | "not-in-party" | "box-full"> {
     if (owned.partySlot === null) return "not-in-party";
     const party = await this.pokemon.party(userId);
+    // as 14 caixas cheias: não há onde pôr (gText_BoxIsFull2)
+    if (await this.storageFull(userId)) return "box-full";
     // CountPartyAliveNonEggMonsExcept (pokemon_storage_system_menu.c:155): precisa sobrar outro que não seja ovo nem esteja desmaiado
     if (!party.some((member) => member.id !== owned.id && !member.data.isEgg && member.data.hp !== 0)) return "last";
     await this.resetBoxMon(owned);
