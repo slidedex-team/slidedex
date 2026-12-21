@@ -232,7 +232,7 @@ test("começar contra Líder dá FRIENDSHIP_EVENT_LEAGUE_BATTLE para a equipe; m
   const [lead] = await container.game.party("u1");
   await container.pokemon.update(lead!.id, { metLocation: "Pewter City" });
   const [brock] = await findTrainers("firered-leafgreen", "TRAINER_LEADER_BROCK");
-  await startNpcBattle(container, { userId: "u1", playerName: "Ash", guildId: "g", channelId: "c", versionGroup: "firered-leafgreen", trainer: brock!, seed: SEED, location: "Pewter City" });
+  await startNpcBattle(container, { userId: "u1", playerName: "Ash", guildId: "g", channelId: "c", versionGroup: "firered-leafgreen", trainer: brock!, seed: SEED, location: "MAPSEC_PEWTER_CITY" });
   assert.match(await play(container), /Você derrotou/);
   // Blastoise: amizade base 70 (nível 0 da tabela: +3) e +1 por estar onde foi encontrado
   assert.equal((await container.game.party("u1"))[0]!.data.friendship, 74);

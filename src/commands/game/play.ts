@@ -28,6 +28,7 @@ import { buildScreen, stopAtLight, journeyStatus, fieldAbilities, fieldParty, VS
 import { PC_BOX_NAME_LENGTH, PC_TEXT } from "../../modules/pc-render/index.js";
 import { needsForget, relearnableMoves, teachTutorMove, tutorCheck } from "../../modules/campaign/tutor.js";
 import { mapLabel } from "../../modules/campaign/world.js";
+import { currentMapsec } from "../../modules/pokemon/metLocation.js";
 import { cancelJourney, catchUpJourney, clearJourneyQueue, continueJourney, journeyRepel, markJourneySeen, queueJourney, refreshJourney } from "../../modules/campaign/journeyService.js";
 import { bringToThread, ensurePlayerThread, pointTo, type ChannelLike } from "../../modules/playerThreads/threads.js";
 import { NOTIFY_MODES, notifyMode, retireScreen, type NotifyMode } from "../../modules/playerThreads/notify.js";
@@ -206,7 +207,7 @@ async function startWild(session: Session, interaction: { channelId: string; gui
   const roamer = encounter.roamer ? session.state.roamer : undefined;
   // GenerateWildMon: nas câmaras de Tanoby o Unown vem com a letra do espaço da tabela (GenerateUnownPersonalityByLetter)
   const letter = species.dex === SPECIES_UNOWN && encounter.letter !== undefined ? { unownLetter: encounter.letter } : {};
-  const wild = () => createPokemon(container.gameData, { species: species.dex, level: encounter.level, versionGroup: "firered-leafgreen", otId, shiny: "personality", heldItem: "wild", metLocation: mapLabel(session.state.map), ...wildNature, ...mother, ...letter }, rng);
+  const wild = () => createPokemon(container.gameData, { species: species.dex, level: encounter.level, versionGroup: "firered-leafgreen", otId, shiny: "personality", heldItem: "wild", metLocation: currentMapsec(session.host.world, session.state.map), ...wildNature, ...mother, ...letter }, rng);
   // Chuva de Brilho (evento): a personalidade é sorteada de novo até dar shiny, até o limite de vezes
   const rolled = () => {
     let created = wild();
@@ -215,10 +216,10 @@ async function startWild(session: Session, interaction: { channelId: string; gui
   };
   // a aparição do servidor: o mesmo Pokémon para todo mundo, com o HP e o status de como a última batalha acabou
   const shared = encounter.sighting;
-  const pokemon = roamer ? { ...roamer.pokemon, metLocation: mapLabel(session.state.map), heldItem: wildHeldItem(species, "firered-leafgreen", rng) } : shared ? { ...shared.pokemon, metLocation: mapLabel(session.state.map) } : rolled();
+  const pokemon = roamer ? { ...roamer.pokemon, metLocation: currentMapsec(session.host.world, session.state.map), heldItem: wildHeldItem(species, "firered-leafgreen", rng) } : shared ? { ...shared.pokemon, metLocation: currentMapsec(session.host.world, session.state.map) } : rolled();
   // a batalha continua do gRngValue do jogador (o jogo não troca de gerador ao entrar na batalha)
   const seed = gameRngState(session.host.rng);
-  const started = await startBattle(container, userId, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, region: "kanto", versionGroup: "firered-leafgreen", species, pokemon, spawnedAt: Date.now() }, interaction.channelId, { ...(ghost ? { ghost } : {}), ...(safari ? { safari } : {}), ...(seed !== undefined ? { seed } : {}), ...(roamer ? { roamer: true } : {}), ...(shared ? { sighting: shared.id } : {}), field: battleField(session.host.world, session.state), location: mapLabel(session.state.map) });
+  const started = await startBattle(container, userId, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, region: "kanto", versionGroup: "firered-leafgreen", species, pokemon, spawnedAt: Date.now() }, interaction.channelId, { ...(ghost ? { ghost } : {}), ...(safari ? { safari } : {}), ...(seed !== undefined ? { seed } : {}), ...(roamer ? { roamer: true } : {}), ...(shared ? { sighting: shared.id } : {}), field: battleField(session.host.world, session.state), location: currentMapsec(session.host.world, session.state.map) });
   if ("error" in started) return false;
   session.state.battle = { kind: "wild", early: false, species: species.dex, ...(roamer ? { roamer: true } : {}) };
   session.state.battleResult = undefined;
@@ -243,7 +244,7 @@ async function startTrainer(session: Session, interaction: { channelId: string; 
     await resumeScript(session.host);
     return undefined;
   }
-  const started = await startNpcBattle(container, { userId, playerName: session.playerName, guildId: interaction.guildId ?? "", channelId: interaction.channelId, versionGroup: "firered-leafgreen", trainer, early: pause.early, battleStyle: state.options?.battleStyle ?? "shift", field: battleField(session.host.world, state), location: mapLabel(state.map), ...seedOf(session) });
+  const started = await startNpcBattle(container, { userId, playerName: session.playerName, guildId: interaction.guildId ?? "", channelId: interaction.channelId, versionGroup: "firered-leafgreen", trainer, early: pause.early, battleStyle: state.options?.battleStyle ?? "shift", field: battleField(session.host.world, state), location: currentMapsec(session.host.world, state.map), ...seedOf(session) });
   if ("error" in started) return started.error;
   state.battle = { kind: "trainer", early: pause.early };
   state.battleResult = undefined;

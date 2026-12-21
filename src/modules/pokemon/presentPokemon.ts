@@ -9,6 +9,7 @@ import { hpBar } from "../emojis/hpBarEmojis.js";
 import { STAT_LABELS, TYPE_COLORS } from "../presentation/labels.js";
 import { statusBadge } from "../trainers/presentParty.js";
 import { attachment, COLORS, section, separator, text, v2, type V2Payload } from "../ui/v2.js";
+import { metPlaceLabel } from "./metLocation.js";
 
 const GENDER_SYMBOL = { male: "♂", female: "♀", genderless: "" } as const;
 const SHORT_STAT: Record<string, string> = { hp: "PS", attack: "Atq", defense: "Def", speed: "Vel", spAttack: "AtE", spDefense: "DfE" };
@@ -94,7 +95,7 @@ export async function pokemonInfoCard(container: Container, owned: OwnedPokemon,
     .addSeparatorComponents(separator())
     .addTextDisplayComponents(
       text(
-        `-# #${owned.index} de ${ownerName} · ${ball ? `${container.emojis.item(ball.name)} ${ball.displayName}` : data.ball} · capturado em ${data.metLocation} no Nv. ${data.metLevel} (${VERSION_GROUP_LABELS[data.versionGroup]}) · TID ${String(data.otId & 0xffff).padStart(5, "0")}`,
+        `-# #${owned.index} de ${ownerName} · ${ball ? `${container.emojis.item(ball.name)} ${ball.displayName}` : data.ball} · capturado em ${metPlaceLabel(data.metLocation)} no Nv. ${data.metLevel} (${VERSION_GROUP_LABELS[data.versionGroup]}) · TID ${String(data.otId & 0xffff).padStart(5, "0")}`,
       ),
     );
 
