@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildCommandSections } from "../index.js";
-import { commandCard, createHelpButton, helpCard } from "./help.js";
+import { commandCard, createHelpButton, createHelpCommand, helpCard } from "./help.js";
 import admin from "../admin/admin.js";
 import evento from "../admin/evento.js";
 import { displayTextSize, MAX_DISPLAY_TEXT } from "../../core/slash/tip.js";
@@ -96,4 +96,16 @@ test(".ajuda: quem abriu troca a página na mesma mensagem; outra pessoa recebe 
   // mensagens antigas (cmds:<id> com o comando no select) continuam abrindo o comando
   await handler.execute(click("456", ["perfil"]), ["123"], container);
   assert.ok(json(calls[4]!.payload).includes("`.perfil"));
+});
+
+test(".ajuda <não é comando>: diz que não conhece e sugere perguntar ao Professor Oak", async () => {
+  const help = createHelpCommand(buildCommandSections);
+  const container = { config: { discord: { prefix: "." } }, permissions: { isOwner: () => false } } as unknown as Container;
+  const replies: { content?: string; components: unknown[] }[] = [];
+  const message = { author: { id: "123" }, reply: async (payload: never) => void replies.push(payload) };
+  await help.execute({ message, args: ["bicicleta"], prefix: ".", container } as never);
+  assert.match(replies[0]!.content ?? "", /Não conheço o comando \*\*bicicleta\*\*/);
+  assert.ok(replies[0]!.content?.includes("`.oak <sua pergunta>`"));
+  await help.execute({ message, args: ["oak"], prefix: ".", container } as never);
+  assert.ok(json(replies[1] as never).includes("`.oak <pergunta>`"), "o .oak tem o cartão dele");
 });

@@ -19,7 +19,7 @@ export interface CommandSection {
 const HELP_PREFIX = "cmds";
 
 /** O que fica dentro do .jogar (sem comando próprio): os menus e os lugares do jogo. */
-const IN_GAME = [
+export const IN_GAME = [
   "🧵 **Tópico de jogo:** o jogo abre no seu tópico \"Jogo de <nome>\", com a tela, as batalhas, a loja, o PC e os avisos.",
   "🧭 **Viagem:** começa no mapa do site (botão **Viajar pelo site**); as paradas e a chegada avisam no seu tópico.",
   "🔔 **Avisos:** nas ⚙️ Opções, no tópico, por mensagem direta ou desligados.",
@@ -164,7 +164,7 @@ export function createHelpCommand(getSections: () => CommandSection[], getOwnerC
       if (query) {
         const command = findCommand([...sections, ...extra], query);
         if (!command) {
-          await message.reply(errorNotice(`Não conheço o comando **${query}**. Veja \`${prefix}ajuda\`.`));
+          await message.reply(errorNotice(`Não conheço o comando **${query}**. Veja \`${prefix}ajuda\`.\nTem uma dúvida sobre o jogo? Pergunte ao Professor Oak: \`${prefix}oak <sua pergunta>\``));
           return;
         }
         await message.reply(commandCard(command, prefix));

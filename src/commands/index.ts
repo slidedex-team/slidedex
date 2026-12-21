@@ -32,8 +32,9 @@ import { clockButton, registerGenderButton } from "../modules/registration/flow.
 import clock from "./trainer/clock.js";
 import status from "./trainer/status.js";
 import { tradeButton } from "./trade/trade.js";
-import { createHelpButton, createHelpCommand, type CommandSection } from "./general/help.js";
+import { createHelpButton, createHelpCommand, IN_GAME, type CommandSection } from "./general/help.js";
 import site from "./general/site.js";
+import { createOakCommand } from "./general/oak.js";
 import admin from "./admin/admin.js";
 import evento, { eventButton } from "./admin/evento.js";
 import { mysteryGiftButton } from "../modules/mysteryGift/player.js";
@@ -44,6 +45,12 @@ import { adminSlash, eventSlash } from "./admin/adminSlash.js";
 play.slash ??= playSlash;
 admin.slash ??= adminSlash;
 evento.slash ??= eventSlash;
+
+/** O Professor Oak (uma instância só: os limites de perguntas ficam nela). Ele conhece os comandos e o que tem no jogo. */
+const oak = createOakCommand({
+  commands: () => buildCommands(),
+  extra: () => IN_GAME.map((line) => ({ source: "ajuda", title: "Dentro do jogo (.jogar)", text: line.replace(/\*\*/g, "") })),
+});
 
 /** Os comandos do dono do bot: aparecem na ajuda só para ele. */
 function ownerSections(): CommandSection[] {
@@ -56,7 +63,7 @@ export function buildCommandSections(): CommandSection[] {
     { title: "Pokémon e mochila", emoji: "🐾", summary: "A sua equipe, os efeitos valendo (Repel, veneno, ovos), a Pokédex e os itens.", commands: [party, status, pokedex, bag] },
     { title: "Treinador", emoji: "🧢", summary: "O cartão, o que fazer agora, as missões e as conquistas, em abas na mesma mensagem. E o cadastro e o relógio.", commands: [register, guide, profile, clock, missions, achievements] },
   ];
-  sections.push({ title: "Servidor", emoji: "🏆", summary: "O ranking, a temporada, o torneio, os eventos e a conversa, em abas na mesma mensagem. E o site e esta ajuda.", commands: [ranking, season, tournament, events, chat, site, createHelpCommand(() => sections, ownerSections)] });
+  sections.push({ title: "Servidor", emoji: "🏆", summary: "O ranking, a temporada, o torneio, os eventos e a conversa, em abas na mesma mensagem. E o site, o Professor Oak e esta ajuda.", commands: [ranking, season, tournament, events, chat, site, oak, createHelpCommand(() => sections, ownerSections)] });
   return sections;
 }
 

@@ -52,6 +52,7 @@ const COMMAND_GROUPS: [string, string, [string, string, string, string, string][
       ["temporada", "", ".temporada", "season, mes", "Mostra a temporada do mês: os seus pontos e a sua posição no servidor, o pódio de agora, quanto cada coisa vale e os prêmios."],
       ["ranking", "[categoria:]", ".ranking", "rank, top", "Mostra o ranking dos treinadores do servidor, com a categoria no menu."],
       ["site", "", ".site", "website, link", "Manda o link deste site."],
+      ["oak", "pergunta:", ".oak como pego a bicicleta?", "professor, perguntar", "Pergunte ao Professor Oak como jogar o SlideDex. Ele só responde sobre o jogo, com os comandos e o guia daqui."],
       ["ajuda", "[comando:]", ".ajuda", "help, comandos", "Lista os comandos ou explica um deles."],
     ],
   ],
