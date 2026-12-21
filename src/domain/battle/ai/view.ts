@@ -519,6 +519,6 @@ export class AiWorld {
 
   /** Para buildCombatant de membros fora de campo não é necessário: a IA só lê gBattleMons dos batalhadores. */
   combatantOf(battler: BattlerId): Combatant {
-    return buildCombatant(this.core.data, battler, this.core.instance(battler), this.state.volatile[battler]);
+    return buildCombatant(this.core.data, battler, this.core.instance(battler), this.state.volatile[battler], { link: this.core.isLink });
   }
 }

@@ -1,5 +1,6 @@
 import type { EvolutionData, ItemData, MoveData, SpeciesData } from "../domain/gamedata.js";
 import { STAT_KEYS } from "../domain/stats.js";
+import { baseStatsOf } from "../domain/pokemon/stats.js";
 import { POKEMON_TYPES, type PokemonType } from "../domain/types.js";
 import { CATEGORY_LABELS, EGG_GROUP_LABELS, genderLabel, GROWTH_LABELS, POCKET_LABELS, STAT_LABELS, TYPE_COLORS, TYPE_LABELS } from "../modules/presentation/labels.js";
 import type { Catalog, Source } from "./catalog.js";
@@ -178,7 +179,7 @@ export function pokemonSummary(catalog: Catalog, species: SpeciesData) {
     especie: t.genus(species),
     tipos: species.types.map((type) => ({ id: type, nome: TYPE_LABELS[type], cor: typeColor(type) })),
     texto: t.speciesFlavor(species, "kanto") ?? t.speciesFlavor(species, "hoenn") ?? "",
-    atributos: STAT_KEYS.map((key) => ({ nome: STAT_LABELS[key], valor: species.baseStats[key] })),
+    atributos: STAT_KEYS.map((key) => ({ nome: STAT_LABELS[key], valor: baseStatsOf(species)[key] })),
     onde: (catalog.speciesSources.get(species.dex) ?? []).slice(0, 8).map((source) => ({ lugar: source.label, mapa: source.map, como: source.detail })),
   };
 }
@@ -218,7 +219,7 @@ export function pokemonDetail(catalog: Catalog, species: SpeciesData) {
     especie: t.genus(species),
     tipos: species.types,
     textos: [kanto ? { texto: kanto, fonte: "Pokédex de Kanto" } : null, hoenn && hoenn !== kanto ? { texto: hoenn, fonte: "Pokédex de Hoenn" } : null].filter((entry) => entry !== null),
-    atributos: STAT_KEYS.map((key) => ({ nome: STAT_LABELS[key], valor: species.baseStats[key] })),
+    atributos: STAT_KEYS.map((key) => ({ nome: STAT_LABELS[key], valor: baseStatsOf(species)[key] })),
     dados: facts.map(([nome, valor]) => ({ nome, valor })),
     itens: heldList,
     habilidades: species.abilities.map((name) => {
