@@ -1319,7 +1319,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
         if (pcScreen(session, options.pc) !== "storage") card.addActionRowComponents(row(helpOpenButton(userId, screenHelpContext(state, session.host.world))));
         break;
       case "tutor":
-        await tutorControls(session, card, pause.move, pause.pokemonId, options.party ?? 0);
+        await tutorControls(session, card, pause.move, pause.pokemonId, options.party ?? 0, pause.stopping);
         break;
       case "party":
         if (pause.purpose === "half") await halfPartyControls(session, card);
@@ -2600,12 +2600,18 @@ async function storageControls(session: Session, card: ContainerBuilder, view: P
 
 
 /** Tutor de golpes: quem aprende e, com 4 golpes, qual esquecer (como no menu de equipe do jogo). */
-async function tutorControls(session: Session, card: ContainerBuilder, move: string, pokemonId: number | undefined, cursor: number): Promise<void> {
+async function tutorControls(session: Session, card: ContainerBuilder, move: string, pokemonId: number | undefined, cursor: number, stopping = false): Promise<void> {
   const { container, userId } = session;
   const moveLabel = container.gameData.move(move)?.displayName ?? move;
   const party = await container.game.party(userId);
   const name = (owned: (typeof party)[number]) => owned.data.nickname ?? container.gameData.species(owned.data.species)?.displayName ?? "???";
   const chosen = pokemonId === undefined ? undefined : party.find((owned) => owned.id === pokemonId);
+  if (chosen && stopping) {
+    // StopLearningMovePrompt (party_menu.c:4960): "Sim" não ensina (VAR_RESULT = FALSE), "Não" volta para a escolha do golpe
+    card.addTextDisplayComponents(text("Parar de tentar ensinar **" + moveLabel + "**?"));
+    card.addActionRowComponents(row(button(userId, "Sim", ["tutf", "yes"], ButtonStyle.Danger), button(userId, "Não", ["tutf", "no"])));
+    return;
+  }
   if (chosen) {
     card.addTextDisplayComponents(text(monMention(container, chosen.data.species, name(chosen)) + " quer aprender **" + moveLabel + "**, mas já conhece quatro golpes. Esquecer qual?"));
     card.addActionRowComponents(
@@ -2711,6 +2717,12 @@ async function relearnControls(session: Session, card: ContainerBuilder, pause: 
   if (!owned) return;
   const name = pokemonName(container, owned.data);
   const label = (move: string) => container.gameData.move(move)?.displayName ?? move;
+  if (pause.move && pause.stopping) {
+    // MENU_STATE_PRINT_STOP_TEACHING (learn_move.c:570): "Sim" volta para a lista de golpes, "Não" para a escolha do golpe a esquecer
+    card.addTextDisplayComponents(text("Parar de aprender **" + label(pause.move) + "**?"));
+    card.addActionRowComponents(row(button(userId, "Sim", ["rlf", "yes"], ButtonStyle.Danger), button(userId, "Não", ["rlf", "no"])));
+    return;
+  }
   if (pause.move) {
     card.addTextDisplayComponents(text(monMention(container, owned.data.species, name) + " quer aprender **" + label(pause.move) + "**, mas já conhece quatro golpes. Esquecer qual?"));
     card.addActionRowComponents(row(...owned.data.moves.map((slot, index) => button(userId, label(slot.move).slice(0, 80), ["rlf", index]).setDisabled(isHmMove(slot.move)))));

@@ -1203,9 +1203,22 @@ async function tutor(session: Session, interaction: ComponentInteraction, action
     await resumeScript(session.host);
     return present(session, interaction);
   }
+  // "Não esquecer nenhum" pergunta antes (StopLearningMovePrompt); o "Sim" acaba sem ensinar (gText_MoveNotLearned, VAR_RESULT = FALSE)
+  if (arg === "no") {
+    pause.stopping = undefined;
+    return present(session, interaction);
+  }
+  if (arg === "yes") {
+    pause.pokemonId = undefined;
+    pause.stopping = undefined;
+    state.frames.push(snapshot(session.host, name + " não aprendeu o golpe " + moveLabel + "."));
+    state.vars.VAR_RESULT = 0;
+    await resumeScript(session.host);
+    return present(session, interaction);
+  }
   const slot = Number(arg);
   if (slot < 0) {
-    pause.pokemonId = undefined;
+    pause.stopping = true;
     return present(session, interaction);
   }
   const taught = await teachTutorMove(container, owned, pause.move, slot);
@@ -1252,9 +1265,19 @@ async function relearn(session: Session, interaction: ComponentInteraction, acti
     await teachTutorMove(container, owned, move, null);
     return finish(name + " aprendeu " + label(move) + "!");
   }
+  // "Não esquecer nenhum" pergunta antes (MENU_STATE_PRINT_STOP_TEACHING); o "Sim" volta para a lista de golpes
+  if (arg === "no") {
+    pause.stopping = undefined;
+    return present(session, interaction);
+  }
   const slot = Number(arg);
-  if (!pause.move || slot < 0) {
+  if (pause.move && slot < 0) {
+    pause.stopping = true;
+    return present(session, interaction);
+  }
+  if (!pause.move || arg === "yes") {
     pause.move = undefined;
+    pause.stopping = undefined;
     return present(session, interaction);
   }
   const taught = await teachTutorMove(container, owned, pause.move, slot);

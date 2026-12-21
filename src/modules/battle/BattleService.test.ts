@@ -12,7 +12,7 @@ import { EmojiRegistry } from "../emojis/EmojiRegistry.js";
 import { GameData } from "../gamedata/GameData.js";
 import type { ActiveSpawn } from "../spawns/SpawnService.js";
 import { TrainerService } from "../trainers/TrainerService.js";
-import { battleAction, expireIfIdle, inBattle, startBattle } from "./BattleService.js";
+import { battleAction, battleMenu, expireIfIdle, inBattle, startBattle } from "./BattleService.js";
 import { maxHpOf } from "../../domain/evolution/stats.js";
 import { putSighting, resetSightings, sightingIn } from "../sighting/service.js";
 
@@ -105,4 +105,26 @@ test("aparição do servidor: a batalha devolve o HP que sobrou e, capturado, el
   assert.equal(sightingIn("g"), undefined, "capturado, acabou");
   const caught = (await pokemon.party("u1")).find((owned) => owned.data.species === 143)!;
   assert.equal(caught.data.hp, left.pokemon.hp, "vem com o HP que sobrou");
+});
+
+test("golpe novo na batalha: desistir pergunta \"Parar de aprender X?\" antes (Cmd_yesnoboxstoplearningmove) e o Não volta para a escolha", async () => {
+  const { container, battles, pokemon, leadId } = await setup();
+  const growth = data.species(258)!.growthRate;
+  const known = ["tackle", "growl", "mud-slap", "protect"];
+  const mudkip = { ...createPokemon(data, { species: 258, level: 9, versionGroup: "firered-leafgreen", otId: 1, shiny: false }, seededRng(3)), experience: data.experienceForLevel(growth, 10) - 1, moves: known.map((move) => ({ move, pp: data.move(move)!.pp, ppUps: 0 })) };
+  await pokemon.update(leadId, mudkip);
+  const spawn = spawnOf(263, 5);
+  await startBattle(container, "u1", { ...spawn, pokemon: { ...spawn.pokemon, hp: 1 } }, "c");
+  let payload;
+  for (let turn = 0; turn < 10 && JSON.parse((await battles.get("u1"))!.state).awaiting === "action"; turn++) payload = await battleAction(container, "u1", { kind: "move", index: 0 });
+  assert.equal(JSON.parse((await battles.get("u1"))!.state).awaiting, "move-learn");
+  assert.match(textOf(payload!), /"custom_id":"bt:u1:menu:stop-learn"/);
+  assert.doesNotMatch(textOf(payload!), /"bt:u1:learn:-1"/, "não desiste direto");
+  const ask = textOf((await battleMenu(container, "u1", { kind: "stop-learn" }))!);
+  assert.match(ask, /Parar de aprender \*\*Water Gun\*\*\?/);
+  assert.match(ask, /"bt:u1:learn:-1"/);
+  assert.match(ask, /"bt:u1:menu:main"/);
+  assert.match(textOf((await battleMenu(container, "u1", { kind: "main" }))!), /"bt:u1:menu:stop-learn"/);
+  assert.match(textOf((await battleAction(container, "u1", { kind: "learn", slot: null }))!), /não aprendeu Water Gun/);
+  assert.deepEqual((await pokemon.findById(leadId))!.data.moves.map((slot) => slot.move), known);
 });

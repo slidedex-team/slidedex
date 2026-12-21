@@ -33,6 +33,8 @@ interface PendingFlow {
   afterBattle?: boolean;
   /** a TM ou HM que ensina o golpe pendente (a TM sai da mochila quando o golpe é aprendido) */
   machine?: string;
+  /** os golpes pendentes vêm da cena de evolução (Task_EvolutionScene/Task_TradeEvolutionScene); sem isso, do menu de equipe */
+  scene?: boolean;
 }
 
 const FLOW_TTL_MS = 15 * 60_000;
@@ -333,6 +335,7 @@ async function applyEvolution(container: Container, owned: OwnedPokemon, evoluti
   const after = pokemonName(container, result.pokemon);
   for (const move of result.learnedMoves) lines.push(`${after} aprendeu ${moveName(container, move)}!`);
   flow.moves = result.pendingMoves;
+  flow.scene = true;
   flow.evolution = null;
   if (result.spawnsShedinja) flow.shedinjaFrom = result.from;
 }
@@ -360,7 +363,7 @@ async function continueFlow(container: Container, pokemonId: number, lines: stri
         ),
       );
       const skip = new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
-        new ButtonBuilder().setCustomId(customId("learn", flow.userId, pokemonId, -1)).setLabel(`Não aprender ${moveName(container, move)}`.slice(0, 80)).setStyle(ButtonStyle.Danger).setEmoji(componentEmoji(moveTypeEmoji(container, move))!),
+        new ButtonBuilder().setCustomId(customId("learn", flow.userId, pokemonId, "stop")).setLabel(`Não aprender ${moveName(container, move)}`.slice(0, 80)).setStyle(ButtonStyle.Danger).setEmoji(componentEmoji(moveTypeEmoji(container, move))!),
       );
       return present(
         container,
@@ -419,7 +422,7 @@ export function startBattleEvolution(container: Container, userId: string, owned
  * recebeu. A mensagem da troca é das duas pessoas, então a escolha abre numa mensagem só de quem recebeu (`resumeMoveFlow`).
  */
 export function rememberMoveFlow(userId: string, pokemonId: number, moves: string[]): void {
-  if (moves.length) flows.set(pokemonId, { userId, moves: [...moves], evolution: null, shedinjaFrom: null, expiresAt: Date.now() + FLOW_TTL_MS });
+  if (moves.length) flows.set(pokemonId, { userId, moves: [...moves], evolution: null, shedinjaFrom: null, expiresAt: Date.now() + FLOW_TTL_MS, scene: true });
 }
 
 export async function resumeMoveFlow(container: Container, userId: string, pokemonId: number): Promise<V2Payload> {
@@ -439,6 +442,24 @@ function takeFlow(userId: string, pokemonId: number): PendingFlow | undefined {
   return flow;
 }
 
+/**
+ * Desistir do golpe pergunta antes: na cena de evolução é o STRINGID_STOPLEARNINGMOVE (MVSTATE_ASK_CANCEL,
+ * evolution_scene.c:1030) e no menu de equipe (Rare Candy, TM) o gText_StopLearningMove2 (StopLearningMovePrompt,
+ * party_menu.c:4960). "Sim" não aprende; "Não" volta para a escolha do golpe a esquecer.
+ */
+export async function askStopLearning(container: Container, userId: string, pokemonId: number): Promise<V2Payload> {
+  const flow = takeFlow(userId, pokemonId);
+  const owned = await container.pokemon.findById(pokemonId);
+  const move = flow?.moves[0];
+  if (!flow || !move || !owned || owned.ownerId !== userId) return card(["Essa escolha expirou."], COLORS.error);
+  const label = moveName(container, move);
+  const row = new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
+    new ButtonBuilder().setCustomId(customId("learn", userId, pokemonId, -1)).setLabel("Sim").setStyle(ButtonStyle.Danger),
+    new ButtonBuilder().setCustomId(customId("learn", userId, pokemonId, "back")).setLabel("Não").setStyle(ButtonStyle.Secondary),
+  );
+  return card([flow.scene ? `Parar de aprender **${label}**?` : `Parar de tentar ensinar **${label}**?`], COLORS.warning, [row]);
+}
+
 export async function decideMove(container: Container, userId: string, pokemonId: number, slot: number): Promise<V2Payload> {
   const flow = takeFlow(userId, pokemonId);
   const owned = await container.pokemon.findById(pokemonId);
@@ -454,7 +475,9 @@ export async function decideMove(container: Container, userId: string, pokemonId
   await container.pokemon.update(pokemonId, machine && decision.forgotten ? await learnedFromMachine(container, userId, decision.pokemon) : decision.pokemon);
   const lines = decision.forgotten
     ? [`1, 2 e… Pronto! ${monMention(container, owned.data.species, name)} esqueceu **${moveName(container, decision.forgotten)}** e aprendeu **${moveName(container, move)}**!`]
-    : [`${monMention(container, owned.data.species, name)} não aprendeu **${moveName(container, move)}**.`];
+    : flow.scene
+      ? [`${monMention(container, owned.data.species, name)} não aprendeu **${moveName(container, move)}**.`]
+      : [`${monMention(container, owned.data.species, name)} não aprendeu o golpe **${moveName(container, move)}**.`];
   for (const learned of decision.learned.filter((learned) => learned !== move)) lines.push(`${name} aprendeu ${moveName(container, learned)}!`);
   flow.moves = decision.pending;
   return continueFlow(container, pokemonId, lines, flow);

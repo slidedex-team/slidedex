@@ -1118,3 +1118,47 @@ test("diálogo: o nome de quem já está falando sai do começo da fala, e o que
   const text = renderDialogue(container, [{ ...scene, text: "Capitão: Uuurgh… Estou péssimo…\nAsh esfregou as costas do Capitão!\nAsh e Blue, levem isto.", speaker: captain }], { player: "Ash", rival: "Blue" });
   assert.equal(text, ["🧑‍✈️ **Capitão**\n> Uuurgh… Estou péssimo…", "*Ash esfregou as costas do Capitão!*", "🧑‍✈️ **Capitão**\n> Ash e Blue, levem isto."].join("\n\n"));
 });
+
+test("tutor e relembrador: Não esquecer nenhum pergunta antes (StopLearningMovePrompt e MENU_STATE_PRINT_STOP_TEACHING), o Não volta e o Sim desiste", async () => {
+  const { container, session } = await setup();
+  const { playButton } = await import("../../commands/game/play.js");
+  const { owned: charmander } = await container.game.addPokemon("u1", createPokemon(data, { species: 4, level: 20, versionGroup: "firered-leafgreen", otId: 1, shiny: false, ball: "poke-ball", metLocation: "Teste", heldItem: null }), null);
+  const moves = charmander.data.moves.map((slot) => slot.move);
+  assert.equal(moves.length, 4);
+  const edits: string[] = [];
+  const click = async (...args: string[]) => {
+    const interaction = { user: { id: "u1", username: "Leaf" }, guildId: null, guild: null, channelId: "c", message: { id: "m1" }, deferred: false, replied: false, isStringSelectMenu: () => false, isButton: () => true, isModalSubmit: () => false, async deferUpdate() { this.deferred = true; }, async editReply(payload: { components: unknown[] }) { edits.push(json(payload)); return { id: "m1" }; }, async update(payload: { components: unknown[] }) { edits.push(json(payload)); } };
+    await playButton.execute(interaction as never, ["u1", ...args], container);
+    return (await openSession(container, "u1", "Leaf", null)) as Session;
+  };
+
+  session.state.script = { stack: [], pause: { kind: "tutor", move: "mega-punch", pokemonId: charmander.id } };
+  await saveSession(session);
+  let now = await click("tutf", "-1");
+  assert.deepEqual(now.state.script?.pause, { kind: "tutor", move: "mega-punch", pokemonId: charmander.id, stopping: true });
+  let screen = json(await buildScreen(now));
+  assert.match(screen, /Parar de tentar ensinar \*\*Mega Punch\*\*\?/);
+  assert.match(screen, /:tutf:yes"/);
+  assert.match(screen, /:tutf:no"/);
+  now = await click("tutf", "no");
+  assert.match(json(await buildScreen(now)), /já conhece quatro golpes/);
+  await click("tutf", "-1");
+  now = await click("tutf", "yes");
+  assert.notEqual(now.state.script?.pause?.kind, "tutor");
+  assert.equal(now.state.vars.VAR_RESULT, 0);
+  assert.deepEqual((await container.pokemon.findById(charmander.id))!.data.moves.map((slot) => slot.move), moves);
+
+  assert.match(now.state.frames.map((frame) => JSON.stringify(frame)).join(), /não aprendeu o golpe Mega Punch/);
+  now.state.frames = [];
+  now.state.script = { stack: [], pause: { kind: "relearn", pokemonId: charmander.id, move: "scratch" } };
+  await saveSession(now);
+  now = await click("rlf", "-1");
+  screen = json(await buildScreen(now));
+  assert.match(screen, /Parar de aprender \*\*Scratch\*\*\?/);
+  now = await click("rlf", "no");
+  assert.match(json(await buildScreen(now)), /já conhece quatro golpes/);
+  await click("rlf", "-1");
+  now = await click("rlf", "yes");
+  assert.deepEqual(now.state.script?.pause, { kind: "relearn", pokemonId: charmander.id });
+  assert.match(json(await buildScreen(now)), /Ensinar qual golpe/);
+});
