@@ -5,7 +5,9 @@ import { GameData } from "../modules/gamedata/GameData.js";
 import { Translations } from "../modules/i18n/Translations.js";
 import { loadWorld, mapLabel, type World } from "../modules/campaign/world.js";
 import { paths } from "../shared/paths.js";
+import { EGG_HATCH_LEVEL } from "../domain/pokemon/egg.js";
 import { TYPE_ICONS } from "./catalogData.js";
+import { ROAMER_MAPS, scriptMons, type ScriptMon } from "./scriptSources.js";
 
 /** Os ícones de tipo do bot (emojis do app no Discord), para o site usar os mesmos. */
 function loadTypeIcons(): void {
@@ -100,6 +102,31 @@ function mapOfScript(world: World, label: string): string | undefined {
   return Object.values(world.maps).find((map) => map.name === prefix)?.id;
 }
 
+/** "MS. NIDO" -> "Ms. Nido": os nomes do jogo em caixa alta com a capitalização normal do glossário. */
+const properCase = (text: string) => text.toLowerCase().replace(/(^|[\s.])(\p{L})/gu, (_, before: string, letter: string) => before + letter.toUpperCase());
+
+const listPt = (names: string[]) => (names.length > 1 ? names.slice(0, -1).join(", ") + " e " + names[names.length - 1] : (names[0] ?? ""));
+
+/** Como se consegue o Pokémon de um script, em uma linha (o começo escolhe o ícone em catalogData). */
+function scriptMonDetail(mon: ScriptMon, speciesName: (constant: string) => string, itemName: (constant: string) => string): string {
+  const level = mon.level === null ? "" : ", nível " + mon.level;
+  switch (mon.kind) {
+    case "purchase":
+      return "Comprado por ₽" + mon.price!.toLocaleString("pt-BR") + level;
+    case "prize":
+      return "Prêmio do Game Corner por " + mon.price!.toLocaleString("pt-BR") + " fichas" + level;
+    case "egg":
+      return "Ovo de presente, que choca no nível " + EGG_HATCH_LEVEL;
+    case "static":
+      return "Encontro único" + level;
+    case "trade":
+      return "Troca com " + properCase(mon.trade!.ot) + ": dê um " + speciesName(mon.trade!.wanted) + " e receba " + properCase(mon.trade!.nickname) + ", no nível do Pokémon que você der";
+    default:
+      if (mon.exchange) return "Presente em troca do " + itemName(mon.exchange) + level;
+      return "Presente" + level + (mon.choices ? ": escolha um entre " + listPt(mon.choices.map(speciesName).sort((a, b) => a.localeCompare(b))) : "");
+  }
+}
+
 /** O item está na tabela do FireRed (o scraper só dá o texto de FRLG a quem está no items.json do pokefirered): o Magma Emblem e o Old Sea Map são só do Emerald. */
 const inFireRed = (item: ItemData) => Boolean(item.flavorText["firered-leafgreen"]);
 
@@ -160,10 +187,22 @@ export async function loadCatalog(): Promise<Catalog> {
       }
     }
   }
-  for (const name of ["bulbasaur", "charmander", "squirtle"]) {
-    const entry = data.species(name);
-    if (entry) addSpecies(entry.dex, { map: "MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB", label: mapLabel("MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB"), detail: "Pokémon inicial, nível 5: escolha uma das três Poké Balls na mesa do Prof. Oak" });
+  const speciesName = (constant: string) => speciesConst(constant)?.displayName ?? constant;
+  const scripted = new Map<string, { dex: number; source: Source; count: number }>();
+  for (const mon of scriptMons(world.scripts)) {
+    const entry = speciesConst(mon.species);
+    const map = mapOfScript(world, mon.script);
+    if (!entry || !map) continue;
+    const source =
+      mon.kind === "roamer"
+        ? { map: ROAMER_MAPS[0]!, label: "Rotas de Kanto", detail: "Vagando pelas rotas de Kanto, nível " + mon.level + ", só se o inicial foi o " + speciesName(mon.starter!) }
+        : { map, label: mapLabel(map), detail: scriptMonDetail(mon, speciesName, (constant) => itemByConstant.get(constant)?.displayName ?? constant) };
+    const key = entry.dex + "|" + source.map + "|" + source.detail;
+    const seen = scripted.get(key);
+    if (seen) seen.count++;
+    else scripted.set(key, { dex: entry.dex, source, count: 1 });
   }
+  for (const { dex, source, count } of scripted.values()) addSpecies(dex, count > 1 ? { ...source, detail: source.detail + " (são " + count + " no mapa)" } : source);
 
   const itemSources = new Map<string, Source[]>();
   const martItems = new Map<string, ItemData[]>();

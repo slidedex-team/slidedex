@@ -88,7 +88,13 @@ function sourceIcon(source: Source): IconName {
   if (source.detail.startsWith("Na água")) return "waves";
   if (source.detail.startsWith("Pescando")) return "fish";
   if (source.detail.startsWith("Quebrando rochas")) return "mountain";
-  if (source.detail.startsWith("Pokémon inicial")) return "circle-dot";
+  if (source.detail.startsWith("Presente")) return "gift";
+  if (source.detail.startsWith("Comprado")) return "store";
+  if (source.detail.startsWith("Prêmio do Game Corner")) return "coins";
+  if (source.detail.startsWith("Ovo")) return "egg";
+  if (source.detail.startsWith("Encontro único")) return "sparkles";
+  if (source.detail.startsWith("Troca")) return "arrow-left-right";
+  if (source.detail.startsWith("Vagando")) return "route";
   return "map-pin";
 }
 
