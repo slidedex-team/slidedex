@@ -1,5 +1,5 @@
 import type { PokemonInstance } from "../pokemon/types.js";
-import { chooseWildMove, executeMove, hasUsableMove, pursuitOnSwitchOut, whoStrikesFirst } from "./actions.js";
+import { chooseWildMove, executeMove, forcedWildMove, hasUsableMove, pursuitOnSwitchOut, whoStrikesFirst, type ChosenMove } from "./actions.js";
 import { currentHp, hasType, speciesOf } from "./combatant.js";
 import { safariCatchFactor } from "../pokemon/catch.js";
 import { BattleCore } from "./core.js";
@@ -27,6 +27,7 @@ import {
   clearFuryCutterDestinyBondGrudge,
   clearRageStatuses,
   encoredSlotOf,
+  isMoveUsable,
   isRooted,
   lockedAction,
   onPlayerSwitchIn,
@@ -89,8 +90,8 @@ export class WildBattle {
   }
 
   private runTurn(core: BattleCore, queued: QueuedAction): void {
-    // AI_Roaming: o cão lendário escolhe fugir (B_ACTION_RUN), que entra na ordem como um golpe de prioridade 0
-    const foe = this.state.roamer && roamingFlees(core) ? null : chooseWildMove(core);
+    // AI_Roaming: o cão lendário pode escolher fugir (B_ACTION_RUN), que entra na ordem como um golpe de prioridade 0
+    const foe = this.state.roamer ? roamerChoice(core, this.state.aiAbility) : chooseWildMove(core);
     const foeAction: QueuedAction = foe ? { side: "foe", kind: "move", slot: foe.slot, move: foe.move.name } : { side: "foe", kind: "run" };
     const priorities = {
       player: queued.kind === "move" ? requireMove(this.data, queued.move).priority : 0,
@@ -270,6 +271,8 @@ export class WildBattle {
   }
 
   private result(core: BattleCore): TurnResult {
+    // RecordAbilityBattle (FRLG): a IA guarda uma só habilidade para o lado do jogador, a última que apareceu
+    if (this.state.roamer) for (const event of core.events) if (event.type === "ability" && event.side === "player") this.state.aiAbility = event.ability;
     const result: TurnResult = {
       events: core.events as BattleEvent[],
       view: buildView(this.data, this.state),
@@ -606,14 +609,51 @@ export class WildBattle {
   }
 }
 
-/** AI_Roaming: foge, a não ser que esteja preso, o jogador tenha Shadow Tag ou Arena Trap (e ele não levite). */
-function roamingFlees(core: BattleCore): boolean {
+/**
+ * OpponentHandleChooseMove com BATTLE_TYPE_ROAMER, só quando o golpe não é forçado: BattleAI_SetupAIData dá 100 a cada golpe e 0 ao
+ * que CheckMoveLimitations barra (e sorteia o simulatedRNG), AI_Roaming decide se foge e BattleAI_ChooseMoveOrAction sorteia entre
+ * os de maior score, contando duas vezes o índice que vira o novo maior (como no FRLG). null = B_ACTION_RUN.
+ */
+function roamerChoice(core: BattleCore, recorded: string | undefined): ChosenMove | null {
+  const forced = forcedWildMove(core);
+  if (forced) return forced;
+  const scores = [0, 1, 2, 3].map((slot) => {
+    core.random();
+    return isMoveUsable(core, "foe", slot) ? 100 : 0;
+  });
+  if (roamingFlees(core, recorded)) return null;
+  let best = scores[0]!;
+  const considered = [0];
+  for (let i = 1; i < 4; i++) {
+    if (best < scores[i]!) {
+      best = scores[i]!;
+      considered.length = 0;
+      considered.push(i);
+    }
+    if (best === scores[i]) considered.push(i);
+  }
+  const slot = considered[core.random() % considered.length]!;
+  return { slot, move: requireMove(core.data, battleMoves(core.data, core.state, "foe")[slot]!.move) };
+}
+
+/** AI_Roaming: foge, a não ser que esteja preso ou que a habilidade que a IA atribui ao jogador seja Shadow Tag ou Arena Trap (e ele não levite). */
+function roamingFlees(core: BattleCore, recorded: string | undefined): boolean {
   const foe = core.combatant("foe");
-  const player = core.combatant("player");
   if (foe.volatile.wrap || foe.volatile.trappedBy) return false;
-  if (player.ability === "shadow-tag") return false;
+  if (targetAbility(core, recorded) === "shadow-tag") return false;
   if (foe.ability === "levitate") return true;
-  return player.ability !== "arena-trap";
+  return targetAbility(core, recorded) !== "arena-trap";
+}
+
+/** Cmd_get_ability AI_TARGET no FRLG: a registrada no BATTLE_HISTORY; senão a real se prender (Shadow Tag, Magnet Pull, Arena Trap); senão um palpite entre as duas da espécie. */
+function targetAbility(core: BattleCore, recorded: string | undefined): string | null {
+  if (recorded) return recorded;
+  const player = core.combatant("player");
+  if (player.ability === "shadow-tag" || player.ability === "magnet-pull" || player.ability === "arena-trap") return player.ability;
+  const [first, second] = player.species.abilities;
+  if (!first) return second ?? null;
+  if (!second) return first;
+  return core.random() % 2 ? first : second;
 }
 
 /** BattleStartClearSetData: safariCatchFactor e safariEscapeFactor saem da espécie (catchRate e safariZoneFleeRate * 100 / 1275). */

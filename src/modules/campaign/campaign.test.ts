@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Rng } from "../../domain/pokemon/types.js";
 import { arrive, BLACK_FLUTE_FLAG, encounterStep, mapEntry, menuRoutes, reachable, resetMapData, resumeScript, settle, speakerOf, walk, WHITE_FLUTE_FLAG, whiteOut } from "./engine.js";
-import { answerScript, objectPosition, objectVisible, snapshot, startScript, type ScriptHost } from "./script.js";
+import { answerScript, objectPosition, objectVisible, rockSmashRoll, snapshot, startScript, type ScriptHost } from "./script.js";
 import { nextRematchTier, rematchTrainer, useVsSeeker, vsSeekerStep } from "./vsSeeker.js";
 import { fieldActions } from "./field.js";
 import { newGame } from "./state.js";
@@ -839,4 +839,36 @@ test("White Flute e Black Flute: +50% e metade na chance de encontro, até troca
   const state = fresh(WHITE_FLUTE_FLAG);
   resetMapData(state, "MAP_VIRIDIAN_CITY", world.maps.MAP_VIRIDIAN_CITY);
   assert.ok(!state.flags.includes(WHITE_FLUTE_FLAG));
+});
+
+test("Rock Smash: a Cleanse Tag e as flautas mudam a chance e o Repel afasta os mais fracos (RockSmashWildEncounter, WILD_CHECK_REPEL)", () => {
+  const world = loadWorld();
+  const map = world.maps.MAP_ROCK_TUNNEL_B1F!;
+  // taxa 50: 800 de 1600; com a Cleanse Tag 533; o dado 600, o espaço 0 (Geodude 5-20) e o nível 5 + 10
+  const dice = (...values: number[]) => () => values.shift() ?? 0;
+  const party = (overrides: { heldItem?: string | null; level?: number } = {}) => [{ level: overrides.level ?? 10, heldItem: overrides.heldItem ?? null }];
+  assert.deepEqual(rockSmashRoll(map, newGame(), party(), dice(600, 0, 10)), { species: "SPECIES_GEODUDE", level: 15 });
+  assert.equal(rockSmashRoll(map, newGame(), party({ heldItem: "cleanse-tag" }), dice(600, 0, 10)), null, "Cleanse Tag: 2/3");
+  assert.equal(rockSmashRoll(map, { ...newGame(), flags: ["FLAG_SYS_BLACK_FLUTE_ACTIVE"] }, party(), dice(600, 0, 10)), null, "Black Flute: metade");
+  const repelled = newGame();
+  repelled.vars.VAR_REPEL_STEP_COUNT = 50;
+  assert.equal(rockSmashRoll(map, repelled, party({ level: 30 }), dice(600, 0, 10)), null, "nível 15 contra o primeiro da equipe no 30");
+  assert.deepEqual(rockSmashRoll(map, repelled, party({ level: 15 }), dice(600, 0, 10)), { species: "SPECIES_GEODUDE", level: 15 });
+});
+
+test("cooldown dos encontros: a White Flute encurta a espera de passos e a Black Flute dobra (HandleWildEncounterCooldown)", () => {
+  const world = loadWorld();
+  const route = world.maps.MAP_ROUTE1!;
+  const grass = route.cells.find((cell) => ((cell >> 9) & 7) === 1)!;
+  // Route 1: taxa 21, espera de 6 passos; White Flute 3, Black Flute 12. O dado alto não dá encontro: só conta o passo da espera
+  const stepsAfter = (steps: number, flags: string[] = []) => {
+    const state = { ...newGame(), flags };
+    state.encounter = { steps, buff: 0, prevBehavior: grass & 0x1ff };
+    encounterStep(route, grass, state, noEncounters);
+    return state.encounter.steps;
+  };
+  assert.equal(stepsAfter(3), 4, "sem flauta o 4º passo ainda está na espera");
+  assert.equal(stepsAfter(3, ["FLAG_SYS_WHITE_FLUTE_ACTIVE"]), 3, "com a White Flute a espera de 3 passos já passou");
+  assert.equal(stepsAfter(6), 6, "sem flauta a espera de 6 passos já passou");
+  assert.equal(stepsAfter(6, ["FLAG_SYS_BLACK_FLUTE_ACTIVE"]), 7, "com a Black Flute a espera é de 12 passos");
 });
