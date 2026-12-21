@@ -477,6 +477,15 @@ export function restartWildEncounterImmunitySteps(state: Pick<CampaignState, "en
   state.encounter.steps = 0;
 }
 
+/**
+ * Task_BattleStart (battle_setup.c:205-206): começar uma batalha do campo chama o RestartWildEncounterImmunitySteps e o
+ * ClearPoisonStepCounter (VAR_POISON_STEP_COUNTER volta a 0; a contagem da amizade continua).
+ */
+export function battleStartCounters(state: Pick<CampaignState, "encounter" | "stepCounters">): void {
+  restartWildEncounterImmunitySteps(state);
+  if (state.stepCounters) state.stepCounters.poison = 0;
+}
+
 /** Quem está nas Day-Cares (Route 5 e Four Island): fora da equipe e do PC. */
 export function daycareIds(state: CampaignState | undefined): number[] {
   if (!state) return [];

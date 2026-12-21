@@ -922,3 +922,14 @@ test("Safari Zone: o passo da Safari (TryStartStepCountScript) vem antes do Repe
   assert.deepEqual(last.arrival, { kind: "script", label: "SafariZone_EventScript_TimesUp" });
   assert.equal(player.state.vars.VAR_REPEL_STEP_COUNT, 5, "o fim da Safari para antes do Repel gastar o passo");
 });
+
+test("ClearPoisonStepCounter (battle_setup.c:206): começar uma batalha zera a contagem dos 5 passos do veneno", async () => {
+  const player = host();
+  await mapEntry.enterMap(player, "MAP_ROUTE12", 14, 70, "up");
+  player.state.stepCounters = { poison: 3, happiness: 40 };
+  player.state.flags.push("FLAG_GOT_POKE_FLUTE");
+  await startScript(player, "Route12_EventScript_Snorlax", mapEntry);
+  await answerScript(player, 1, mapEntry);
+  assert.equal(pauseOf(player)?.kind, "wild");
+  assert.deepEqual(player.state.stepCounters, { poison: 0, happiness: 40 }, "a amizade (VAR_HAPPINESS_STEP_COUNTER) continua contando");
+});

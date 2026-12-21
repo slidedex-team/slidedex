@@ -37,7 +37,7 @@ import {
   type MapEntry,
   type ScriptHost,
 } from "./script.js";
-import { DIR_VALUES, restartWildEncounterImmunitySteps, type Arrival, type CampaignState, type Facing, type Speaker } from "./state.js";
+import { battleStartCounters, DIR_VALUES, restartWildEncounterImmunitySteps, type Arrival, type CampaignState, type Facing, type Speaker } from "./state.js";
 import type { FieldMon, FieldParty } from "./script.js";
 import type { BattleEnvironment } from "../../domain/battle/types.js";
 import { vsSeekerStep } from "./vsSeeker.js";
@@ -1447,15 +1447,13 @@ export function encounterStep(map: WorldMap, cell: number, state: CampaignState,
   if (tryRoamerEncounter(state, rng)) {
     const level = state.roamer!.pokemon.level;
     if (repel && mods?.repelLevel !== undefined && level < mods.repelLevel) return null;
-    counters.buff = 0;
-    counters.steps = 0;
+    battleStartCounters(state);
     return { species: "", level, roamer: true };
   }
   const swarm = surfing ? null : outbreakRoll(map, mods?.outbreak, rng);
   if (swarm) {
     if (repel && mods?.repelLevel !== undefined && swarm.level < mods.repelLevel) return missed();
-    counters.buff = 0;
-    counters.steps = 0;
+    battleStartCounters(state);
     return swarm;
   }
   const roll = random(100);
@@ -1465,8 +1463,7 @@ export function encounterStep(map: WorldMap, cell: number, state: CampaignState,
   const level = slot.min + random(slot.max - slot.min + 1);
   // IsWildLevelAllowedByRepel: o Repel só deixa passar quem tem nível igual ou maior que o primeiro da equipe
   if (repel && mods?.repelLevel !== undefined && level < mods.repelLevel) return missed();
-  counters.buff = 0;
-  counters.steps = 0;
+  battleStartCounters(state);
   return surfing ? { species: slot.species, level } : withLetter(map, { species: slot.species, level, slot: index });
 }
 
@@ -1821,7 +1818,7 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
         return {};
       }
       state.frames.push(snapshot(host, host.playerName + " usou a " + rod + "! … … … Opa! Fisgou um Pokémon!"));
-      restartWildEncounterImmunitySteps(state);
+      battleStartCounters(state);
       return { encounter: { species, level: bite.level } };
     }
     case "push": {
