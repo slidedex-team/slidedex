@@ -785,3 +785,83 @@ test("Liga Pokémon: perder no meio da Elite dos Quatro recomeça pela Lorelei (
   await go(player, (key) => key.startsWith("o:"));
   assert.equal(pauseOf(player)?.kind, "battle");
 });
+
+test("Pokémon Tower 7F: o Mr. Fuji resgatado leva o jogador para a Pokémon House e lá dá a Poké Flute uma vez", async () => {
+  const { player, bag } = shopper(0);
+  await mapEntry.enterMap(player, "MAP_POKEMON_TOWER_7F", 11, 5, "up");
+  await go(player, (key) => key === "o:obj1");
+  await untilIdle(player);
+  assert.equal(player.state.map, "MAP_LAVENDER_TOWN_VOLUNTEER_POKEMON_HOUSE");
+  assert.deepEqual([player.state.player.x, player.state.player.y], [4, 7]);
+  for (const flag of ["FLAG_HIDE_TOWER_FUJI", "FLAG_RESCUED_MR_FUJI"]) assert.ok(player.state.flags.includes(flag), flag);
+  assert.ok(!player.state.flags.includes("FLAG_HIDE_POKEHOUSE_FUJI"));
+  texts(player);
+  await go(player, (key) => key === "o:obj1");
+  await untilIdle(player);
+  assert.equal(bag.ITEM_POKE_FLUTE, 1);
+  assert.ok(player.state.flags.includes("FLAG_GOT_POKE_FLUTE"));
+  assert.ok(texts(player).includes(formatText(player, world.texts.LavenderTown_VolunteerPokemonHouse_Text_ExplainPokeFlute!).slice(0, 20)));
+  await go(player, (key) => key === "o:obj1");
+  await untilIdle(player);
+  assert.equal(bag.ITEM_POKE_FLUTE, 1, "AlreadyHavePokeFlute");
+});
+
+test("Rocket Hideout B4F: vencer o Giovanni some com ele e com os Rockets de Celadon e deixa o Silph Scope no chão", async () => {
+  const player = host();
+  player.state.flags = player.state.flags.filter((flag) => flag !== "FLAG_HIDE_HIDEOUT_GIOVANNI");
+  assert.ok(player.state.flags.includes("FLAG_HIDE_SILPH_SCOPE"));
+  await mapEntry.enterMap(player, "MAP_ROCKET_HIDEOUT_B4F", 19, 7, "up");
+  await go(player, (key) => key === "o:LOCALID_HIDEOUT_GIOVANNI");
+  assert.equal(pauseOf(player)?.kind, "battle");
+  player.state.vars.SLIDEDEX_BATTLE_OUTCOME = 1;
+  await continueScript(player, mapEntry);
+  await untilIdle(player);
+  for (const flag of ["FLAG_HIDE_HIDEOUT_GIOVANNI", "FLAG_HIDE_CELADON_ROCKETS"]) assert.ok(player.state.flags.includes(flag), flag);
+  assert.ok(!player.state.flags.includes("FLAG_HIDE_SILPH_SCOPE"));
+  const scope = world.maps.MAP_ROCKET_HIDEOUT_B4F!.objects.find((object) => object.flag === "FLAG_HIDE_SILPH_SCOPE")!;
+  assert.ok(reachable(player).some((entry) => entry.destination.key === "o:" + scope.id), "o Silph Scope aparece");
+});
+
+test("Silph Co. 11F: vencer o Giovanni tira os Rockets de Saffron e o Presidente dá a Master Ball", async () => {
+  const { player, bag } = shopper(0);
+  player.state.flags = player.state.flags.filter((flag) => flag !== "FLAG_HIDE_SILPH_ROCKETS");
+  await mapEntry.enterMap(player, "MAP_SILPH_CO_11F", 5, 16, "up");
+  await go(player, (key) => key === "o:obj1");
+  assert.equal(pauseOf(player)?.kind, "battle");
+  player.state.vars.SLIDEDEX_BATTLE_OUTCOME = 1;
+  await continueScript(player, mapEntry);
+  await untilIdle(player);
+  assert.equal(player.state.vars.VAR_MAP_SCENE_SILPH_CO_11F, 1);
+  for (const flag of ["FLAG_HIDE_SILPH_ROCKETS", "FLAG_HIDE_SAFFRON_ROCKETS"]) assert.ok(player.state.flags.includes(flag), flag);
+  assert.ok(!player.state.flags.includes("FLAG_HIDE_SAFFRON_CIVILIANS"));
+  await go(player, (key) => key === "o:obj1");
+  await untilIdle(player);
+  assert.equal(bag.ITEM_MASTER_BALL, 1);
+  assert.ok(player.state.flags.includes("FLAG_GOT_MASTER_BALL_FROM_SILPH"));
+});
+
+test("Route 2: o assistente do Oak só dá o HM05 com 10 espécies capturadas na Pokédex de Kanto (REQUIRED_SEEN_MONS)", async () => {
+  for (const caught of [9, 10]) {
+    const { player, bag } = shopper(0);
+    player.pokedex = async () => ({ seen: 20, caught });
+    await mapEntry.enterMap(player, "MAP_ROUTE2_EAST_BUILDING", 2, 4, "up");
+    const aide = world.maps.MAP_ROUTE2_EAST_BUILDING!.objects.find((object) => object.script === "Route2_EastBuilding_EventScript_Aide")!;
+    await go(player, (key) => key === "o:" + aide.id);
+    await untilIdle(player);
+    assert.equal(bag.ITEM_HM05 ?? 0, caught >= 10 ? 1 : 0, caught + " capturados");
+    assert.equal(player.state.flags.includes("FLAG_GOT_HM05"), caught >= 10);
+    if (caught < 10) assert.match(texts(player), /\b9\b/);
+  }
+});
+
+test("Pewter City: sem a Boulder Badge, o garoto leva o jogador que tenta sair para a Route 3 até a porta do ginásio", async () => {
+  const player = host();
+  await mapEntry.enterMap(player, "MAP_PEWTER_CITY", 40, 22, "right");
+  const east = walk(player, route(player, (key) => key === "c:MAP_ROUTE3"), never);
+  assert.deepEqual(east.arrival, { kind: "script", label: "PewterCity_EventScript_GymGuideTriggerMid" });
+  await arrive(player, east.arrival);
+  await untilIdle(player);
+  assert.deepEqual([player.state.map, player.state.player.x, player.state.player.y], ["MAP_PEWTER_CITY", 15, 18]);
+  assert.ok(!reachable(player).some((entry) => entry.destination.key === "o:LOCALID_PEWTER_GYM_GUIDE"), "removeobject");
+  assert.ok(!player.state.flags.includes("FLAG_HIDE_PEWTER_CITY_GYM_GUIDE"), "clearflag: volta no lugar na próxima visita");
+});
