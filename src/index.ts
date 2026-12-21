@@ -1,3 +1,4 @@
+import { ClockLease } from "./core/clockLease.js";
 import { EventHerald } from "./modules/events/service.js";
 import { SightingHerald } from "./modules/sighting/service.js";
 import { TournamentHerald } from "./modules/tournament/service.js";
@@ -85,6 +86,7 @@ async function main() {
     campaigns: new CampaignRepository(db),
     pokedex: new PokedexRepository(db),
     rooms,
+    clock: new ClockLease(rooms),
     moderation: new Moderation(rooms),
     chat: new ChatRepository(db),
     missions: new MissionRepository(db),
@@ -308,6 +310,8 @@ async function main() {
     if (swapped) logger.info(`${swapped} animação(ões) trocada(s) pela imagem parada antes de desligar.`);
     await feed?.flush(true).catch(() => undefined);
     await announce?.flush().catch(() => undefined);
+    // os relógios que pagam e anunciam passam na hora para a instância nova (no deploy)
+    await container.clock?.release().catch(() => undefined);
     await client.destroy();
     await closeDatabase(db).catch(() => undefined);
     process.exit(0);

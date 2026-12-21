@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Container } from "../../core/container.js";
+import { ClockLease } from "../../core/clockLease.js";
 import { openDatabase } from "../../db/client.js";
+import { RoomRepository } from "../../db/repositories/RoomRepository.js";
 import { SeasonRepository } from "../../db/repositories/SeasonRepository.js";
 import { maxHpOf } from "../../domain/evolution/stats.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
@@ -147,6 +149,18 @@ test("aparição: a volta do relógio que demora mais de um minuto não faz a se
   release();
   await Promise.all([first, second]);
   assert.equal(spawned, 1, "uma aparição só");
+  herald.stop();
+  resetSightings();
+});
+
+test("aparição no deploy: a instância que pega o relógio relê o banco e esquece a que a outra já encerrou", async () => {
+  resetSightings();
+  const rooms = new RoomRepository(await openDatabase("memory:"));
+  putSighting(sighting());
+  await rooms.save("sighting-next", "g1", { guildId: "g1", at: NOW + 86_400_000 }, NOW + 3 * 86_400_000);
+  const herald = new SightingHerald({ guilds: { cache: new Map([["g1", { id: "g1" }]]) } } as never, { rooms, clock: new ClockLease(rooms) } as unknown as Container);
+  await herald.tick(NOW + 60_000);
+  assert.equal(sightingIn("g1", NOW + 60_000), undefined, "capturada na outra instância, não volta aqui");
   herald.stop();
   resetSightings();
 });
