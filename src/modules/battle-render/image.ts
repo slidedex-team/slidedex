@@ -50,6 +50,13 @@ export interface BlitOptions {
   clip?: { x: number; y: number; width: number; height: number };
 }
 
+const LITTLE_ENDIAN = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
+
+/** Os pixels como palavras de 32 bits (um pixel por vez em vez de quatro bytes), quando o buffer permite. */
+function pixelWords(data: Uint8Array): Uint32Array | undefined {
+  return LITTLE_ENDIAN && data.byteOffset % 4 === 0 && data.byteLength % 4 === 0 ? new Uint32Array(data.buffer, data.byteOffset, data.byteLength >> 2) : undefined;
+}
+
 export function blit(target: RgbaImage, source: RgbaImage, dx: number, dy: number, options: BlitOptions = {}): void {
   const sx = options.sx ?? 0;
   const sy = options.sy ?? 0;
@@ -60,6 +67,20 @@ export function blit(target: RgbaImage, source: RgbaImage, dx: number, dy: numbe
   const y0 = Math.max(dy, clip.y, 0);
   const x1 = Math.min(dx + width, clip.x + clip.width, target.width);
   const y1 = Math.min(dy + height, clip.y + clip.height, target.height);
+  const from = pixelWords(source.data);
+  const to = pixelWords(target.data);
+  if (from && to) {
+    for (let y = y0; y < y1; y++) {
+      const row = (sy + y - dy) * source.width + sx - dx;
+      const out = y * target.width;
+      for (let x = x0; x < x1; x++) {
+        const pixel = from[row + x]!;
+        if (pixel >>> 24 === 0) continue;
+        to[out + x] = pixel | 0xff000000;
+      }
+    }
+    return;
+  }
   for (let y = y0; y < y1; y++) {
     for (let x = x0; x < x1; x++) {
       const src = ((sy + y - dy) * source.width + sx + x - dx) * 4;
@@ -155,9 +176,14 @@ export function upscale(image: RgbaImage, scale: number): RgbaImage {
   const src32 = new Uint32Array(aligned.buffer, aligned.byteOffset, image.width * image.height);
   const dst32 = new Uint32Array(out.data.buffer);
   for (let y = 0; y < image.height; y++) {
-    const row = new Uint32Array(out.width);
-    for (let x = 0; x < image.width; x++) row.fill(src32[y * image.width + x]!, x * scale, x * scale + scale);
-    for (let k = 0; k < scale; k++) dst32.set(row, (y * scale + k) * out.width);
+    // a primeira linha de cada bloco pixel a pixel; as outras scale - 1 são cópia dela
+    const first = y * scale * out.width;
+    let at = first;
+    for (let x = 0; x < image.width; x++) {
+      const pixel = src32[y * image.width + x]!;
+      for (let k = 0; k < scale; k++) dst32[at++] = pixel;
+    }
+    for (let k = 1; k < scale; k++) dst32.copyWithin(first + k * out.width, first, first + out.width);
   }
   return out;
 }

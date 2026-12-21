@@ -118,7 +118,7 @@ export interface Session {
 export async function fieldParty(session: Session): Promise<FieldParty> {
   const { container, userId } = session;
   // ovos não andam envenenados nem contam para desmaiar (e a amizade deles é o contador de chocar)
-  const all = await container.pokemon.party(userId);
+  const [all, bag] = await Promise.all([container.pokemon.party(userId), container.bag.get(userId)]);
   const party = all.filter((owned) => !owned.data.isEgg);
   const eggs = all.flatMap((owned, index) => (owned.data.isEgg ? [{ id: owned.id, index, cycles: owned.data.friendship }] : []));
   // o primeiro da equipe ser um ovo desliga a habilidade dele nos encontros
@@ -127,7 +127,7 @@ export async function fieldParty(session: Session): Promise<FieldParty> {
   return {
     mons: party.map((owned) => ({ id: owned.id, name: pokemonName(container, owned.data), level: owned.data.level, hp: currentHpOf(container.gameData, owned.data), poisoned: owned.data.status === "poison" || owned.data.status === "toxic" })),
     friendshipTicks: 0,
-    hasVsSeeker: ((await container.bag.get(userId))[VS_SEEKER_ITEM] ?? 0) > 0,
+    hasVsSeeker: (bag[VS_SEEKER_ITEM] ?? 0) > 0,
     ...(first ? { lead: { ...(species ? { ability: abilityOf(first, species) } : {}), heldItem: first.heldItem } } : {}),
     ...(eggs.length ? { eggs } : {}),
   };
@@ -211,8 +211,7 @@ export async function fieldAbilities(session: Session): Promise<FieldAbilities> 
 
 /** O mesmo, sem a sessão aberta (o site recebe isso para montar a viagem). */
 export async function abilitiesOf(container: Container, userId: string, state: CampaignState): Promise<FieldAbilities> {
-  const party = await container.pokemon.party(userId);
-  const bag = await container.bag.get(userId);
+  const [party, bag] = await Promise.all([container.pokemon.party(userId), container.bag.get(userId)]);
   const moves: FieldAbilities["moves"] = {};
   for (const [move, badge] of Object.entries(FIELD_MOVE_BADGES) as [FieldMove, string | null][]) {
     if (badge && !state.flags.includes(badge)) continue;
@@ -879,12 +878,27 @@ export async function memberName(guild: Guild | null | undefined, userId: string
  * personagem onde ele está na tela (andando, ainda no ponto de onde saiu; viajando, no ponto do caminho em que está),
  * de Bicycle, surfando ou a pé como na tela dele, e no bloco livre mais perto se o dele já tem alguém (freeSpot).
  */
+const nearbyRows = new WeakMap<Session, { key: string; at: number; rows: Promise<CampaignRow[]> }>();
+
+/**
+ * Os saves de quem pode estar no mapa (nele, saindo dele ou viajando): o menu e a imagem da mesma tela usam a mesma
+ * busca, que só é refeita se algum save foi gravado depois (ou passou um instante).
+ */
+function rowsAround(session: Session, map: string): Promise<CampaignRow[]> {
+  const campaigns = session.container.campaigns;
+  const key = map + ":" + campaigns.versionExcept(session.userId);
+  const cached = nearbyRows.get(session);
+  if (cached && cached.key === key && Date.now() - cached.at < 2_000) return cached.rows;
+  const rows = campaigns.around(map).catch(() => []);
+  nearbyRows.set(session, { key, at: Date.now(), rows });
+  return rows;
+}
+
 async function playersHere(session: Session, map: string): Promise<{ row: CampaignRow; player: Position; avatar?: PlayerSpot["avatar"]; female: boolean }[]> {
   const { container } = session;
   const world = session.host.world;
-  const [here, traveling] = await Promise.all([container.campaigns.onMap(map).catch(() => []), container.campaigns.traveling().catch(() => [])]);
   const rows = new Map<string, CampaignRow>();
-  for (const row of [...here, ...traveling]) rows.set(row.userId, row);
+  for (const row of await rowsAround(session, map)) rows.set(row.userId, row);
   const now = Date.now();
   const viewer = playerSpot(session.state, now);
   const taken: { x: number; y: number }[] = viewer.map === map ? [viewer.player, ...sceneObjects(world, session.state)] : [];
