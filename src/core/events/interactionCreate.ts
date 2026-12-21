@@ -10,6 +10,9 @@ import { componentKey } from "../../modules/usage/tracker.js";
 import { defineEvent } from "./types.js";
 import { bannedText } from "../../modules/moderation/moderation.js";
 
+/** O aviso da janela enviada que não vale mais. */
+export const STALE_MODAL = "Essa janela não vale mais: a tela já mudou. Abra de novo e tente outra vez.";
+
 export default defineEvent({
   event: Events.InteractionCreate,
   async execute(client, interaction) {
@@ -56,8 +59,11 @@ export default defineEvent({
       interaction.deferUpdate = ((options?: Parameters<typeof deferUpdate>[0]) => ((touched = true), deferUpdate(options))) as typeof interaction.deferUpdate;
     }
     try {
-      if (interaction.isModalSubmit()) await handler.modal?.(interaction, args, client.container);
-      else await onScreen(messageId!, () => handler.execute(interaction, args, client.container));
+      if (interaction.isModalSubmit()) {
+        await handler.modal?.(interaction, args, client.container);
+        // a janela que ficou sem resposta (a tela já mudou, ou não era de quem enviou) não fica com "algo deu errado"
+        if (!interaction.deferred && !interaction.replied) await interaction.reply(ephemeral(errorNotice(STALE_MODAL)));
+      } else await onScreen(messageId!, () => handler.execute(interaction, args, client.container));
       // só respondeu à parte (aviso só para quem clicou): a mensagem continua na mesma tela
       if (!touched) undoBump?.();
     } catch (error) {
