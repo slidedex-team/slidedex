@@ -1,0 +1,93 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { Container } from "../../core/container.js";
+import { openDatabase } from "../../db/client.js";
+import { BagRepository } from "../../db/repositories/BagRepository.js";
+import { BattleRepository } from "../../db/repositories/BattleRepository.js";
+import { PokemonRepository } from "../../db/repositories/PokemonRepository.js";
+import { TeamBattleRepository } from "../../db/repositories/TeamBattleRepository.js";
+import { TrainerRepository } from "../../db/repositories/TrainerRepository.js";
+import { createPokemon } from "../../domain/pokemon/create.js";
+import { seededRng } from "../../domain/pokemon/rng.js";
+import { EmojiRegistry } from "../../modules/emojis/EmojiRegistry.js";
+import { GameData } from "../../modules/gamedata/GameData.js";
+import { Translations } from "../../modules/i18n/Translations.js";
+import { SpriteRenderer } from "../../modules/sprites/SpriteRenderer.js";
+import { SpriteRepository } from "../../modules/sprites/SpriteRepository.js";
+import { TrainerService } from "../../modules/trainers/TrainerService.js";
+import { openTradeInvite, tradeButton } from "./trade.js";
+
+const data = await GameData.load();
+const text = await Translations.load();
+const sprites = await SpriteRepository.load();
+const json = (payload: { components: { toJSON(): unknown }[] }) => JSON.stringify(payload.components.map((component) => component.toJSON()));
+
+async function setup() {
+  const db = await openDatabase("file::memory:");
+  const trainers = new TrainerRepository(db);
+  const pokemon = new PokemonRepository(db);
+  const bag = new BagRepository(db);
+  const game = new TrainerService(data, trainers, pokemon, bag);
+  const container = { gameData: data, text, sprites, spriteRenderer: new SpriteRenderer({ scale: 3 }), trainers, pokemon, bag, game, battles: new BattleRepository(db), teamBattles: new TeamBattleRepository(db), emojis: new EmojiRegistry(), config: { discord: { prefix: "." } } } as unknown as Container;
+  let seed = 1;
+  for (const [index, userId] of ["a", "b"].entries()) {
+    await game.register(userId, { trainerId: index + 1, secretId: 9 }, { gender: "male", clockOffset: 0 });
+    for (const species of [16, 19]) await game.addPokemon(userId, createPokemon(data, { species, level: 10, versionGroup: "firered-leafgreen", otId: index + 1 }, seededRng(seed++)), null);
+  }
+  return container;
+}
+
+function click(userId: string, values?: string[]) {
+  const screens: string[] = [];
+  const interaction = {
+    user: { id: userId },
+    deferred: false,
+    replied: false,
+    values: values ?? [],
+    isStringSelectMenu: () => Boolean(values),
+    async update(payload: { components: { toJSON(): unknown }[] }) {
+      this.replied = true;
+      screens.push(json(payload));
+    },
+    async deferUpdate() {
+      this.deferred = true;
+    },
+    async editReply(payload: { components: { toJSON(): unknown }[] }) {
+      screens.push(json(payload));
+    },
+    async reply(payload: { components: { toJSON(): unknown }[] }) {
+      this.replied = true;
+      screens.push(json(payload));
+    },
+  };
+  return { interaction: interaction as never, screens };
+}
+
+test("troca: o Confirmar clicado duas vezes faz a troca uma vez só e a tela fica com a troca feita", async () => {
+  const container = await setup();
+  const opened = await openTradeInvite(container, ".", { userId: "a", name: "A" }, { userId: "b", name: "B" });
+  assert.ok("payload" in opened);
+  const id = /"custom_id":"tr[a-z]*:([0-9a-f]+):accept"/.exec(json(opened.payload))?.[1];
+  assert.ok(id, json(opened.payload));
+  const prefix = tradeButton.prefix;
+  const run = (userId: string, args: string[], values?: string[]) => {
+    const fake = click(userId, values);
+    return { done: tradeButton.execute(fake.interaction, [id, ...args], container), screens: fake.screens };
+  };
+  await run("b", ["accept"]).done;
+  const [a1] = await container.pokemon.party("a");
+  const [b1] = await container.pokemon.party("b");
+  await run("a", ["pick", "0"], [String(a1!.id)]).done;
+  await run("b", ["pick", "1"], [String(b1!.id)]).done;
+  await run("b", ["ok"]).done;
+  // o Confirmar de A chega duas vezes (clique duplo) antes da tela mudar
+  const first = run("a", ["ok"]);
+  const second = run("a", ["ok"]);
+  await Promise.all([first.done, second.done]);
+  assert.ok(prefix);
+  const shown = [...first.screens, ...second.screens];
+  assert.equal(shown.filter((screen) => /Troca feita/.test(screen)).length, 1, "a troca aparece feita uma vez");
+  assert.ok(!shown.some((screen) => /mudou de lugar/.test(screen)), "o segundo clique não troca a tela da troca feita por um erro");
+  assert.equal((await container.pokemon.findById(a1!.id))?.ownerId, "b");
+  assert.equal((await container.pokemon.findById(b1!.id))?.ownerId, "a");
+});

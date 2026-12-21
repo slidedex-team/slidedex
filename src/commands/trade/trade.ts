@@ -364,15 +364,20 @@ async function handleAction(interaction: ComponentInteraction, container: Contai
         await interaction.update({ ...(await boardCard(container, session)), attachments: [] });
         return;
       }
-      const problem = await blocker(container, session);
+      // os dois confirmaram: daqui em diante outro clique (o Confirmar de novo) espera a troca acabar
+      session.busy = true;
+      const problem = await blocker(container, session).catch((error: unknown) => {
+        session.busy = false;
+        throw error;
+      });
       if (problem) {
+        session.busy = false;
         for (const side of session.sides) side.ready = false;
         await interaction.update({ ...(await boardCard(container, session, problem)), attachments: [] });
         return;
       }
-      session.busy = true;
-      await interaction.deferUpdate();
       try {
+        await interaction.deferUpdate();
         const payload = await execute(container, session);
         await interaction.editReply({ ...payload, attachments: [] });
         const replayId = replayIdOf(payload);
