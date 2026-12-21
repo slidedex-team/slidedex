@@ -318,6 +318,22 @@ test("Cycling Road: Fly, Teleport, Dig, Escape Rope e desmaio tiram o jogador de
   left(loser, "desmaio");
 });
 
+test("Safari Zone: desmaiar lá dentro (o veneno fora da batalha) encerra o modo Safari (Overworld_ResetStateAfterWhitingOut: FLAG_SYS_SAFARI_MODE)", async () => {
+  const hiker = host();
+  hiker.state.respawn = "HEAL_LOCATION_FUCHSIA_CITY";
+  await mapEntry.enterMap(hiker, "MAP_SAFARI_ZONE_CENTER", 26, 30, "up");
+  hiker.state.flags.push("FLAG_SYS_SAFARI_MODE");
+  hiker.state.vars.SLIDEDEX_SAFARI_BALLS = 12;
+  hiker.state.vars.SLIDEDEX_SAFARI_STEPS = 300;
+  hiker.state.vars.VAR_MAP_SCENE_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE = 1;
+  await whiteOut(hiker);
+  assert.notEqual(hiker.state.map, "MAP_SAFARI_ZONE_CENTER");
+  assert.ok(!hiker.state.flags.includes("FLAG_SYS_SAFARI_MODE"));
+  assert.equal(hiker.state.vars.SLIDEDEX_SAFARI_BALLS, undefined);
+  assert.equal(hiker.state.vars.SLIDEDEX_SAFARI_STEPS, undefined);
+  assert.equal(Number(hiker.state.vars.VAR_MAP_SCENE_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE), 0);
+});
+
 /** Um jogador com mochila e dinheiro de verdade (additem, removeitem, checkitem, checkmoney e removemoney mexem neles). */
 function shopper(money: number) {
   const player = host();

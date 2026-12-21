@@ -1932,11 +1932,15 @@ export function respawnPoint(world: World, id: string): { map: string; x: number
 /**
  * Overworld_ResetStateAfterFly, AfterTeleport, AfterDigEscRope e AfterWhitingOut (overworld.c): saindo voando, com
  * Teleport, Dig, Escape Rope ou desmaiando, o jogador deixa a Cycling Road (FLAG_SYS_ON_CYCLING_ROAD e
- * VAR_MAP_SCENE_ROUTE16) e o Flash apaga. O Strength já zera a cada mapa (resetMapData).
+ * VAR_MAP_SCENE_ROUTE16), sai do modo Safari (FLAG_SYS_SAFARI_MODE e VAR_MAP_SCENE_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE) e o
+ * Flash apaga. O Strength já zera a cada mapa (resetMapData).
  */
 export function resetStateAfterWarpOut(state: CampaignState): void {
-  state.flags = state.flags.filter((flag) => flag !== "FLAG_SYS_ON_CYCLING_ROAD" && flag !== "FLAG_SYS_FLASH_ACTIVE");
+  state.flags = state.flags.filter((flag) => flag !== "FLAG_SYS_ON_CYCLING_ROAD" && flag !== "FLAG_SYS_FLASH_ACTIVE" && flag !== SAFARI_FLAG);
   state.vars.VAR_MAP_SCENE_ROUTE16 = 0;
+  state.vars.VAR_MAP_SCENE_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE = 0;
+  delete state.vars.SLIDEDEX_SAFARI_BALLS;
+  delete state.vars.SLIDEDEX_SAFARI_STEPS;
 }
 
 /** Desmaiou todo mundo: volta para a casa (Mamãe) ou para o último Centro Pokémon. */
