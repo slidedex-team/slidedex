@@ -545,7 +545,7 @@
   },
   "Help_Text_HowToReadPokedex": {
     "en": "{CIRCLE_1} POKéMON that you have caught are\\n   identified by a POKé BALL mark on\\n   the POKéDEX list.\\n{CIRCLE_2} A caught POKéMON will provide a\\n   large amount of data.\\n{CIRCLE_3} Select “AREA” to display the TOWN\\n   MAP with the POKéMON's habitat(s).${CIRCLE_3} Select “NEXT DATA” to display the\\n   TOWN MAP with its habitat(s).",
-    "pt": "{CIRCLE_1} Os Pokémon que você capturou têm a marca de uma Poké Ball na lista da Pokédex.\n{CIRCLE_2} Um Pokémon capturado mostra muito mais dados."
+    "pt": "{CIRCLE_1} Os Pokémon que você capturou têm a marca de uma Poké Ball na lista da Pokédex.\n{CIRCLE_2} Um Pokémon capturado mostra muito mais dados.\n{CIRCLE_3} Escolha “Área e tamanho” para ver no Town Map onde o Pokémon vive."
   },
   "Help_Text_HowToRegisterKeyItem": {
     "en": "You may “REGISTER” a key item for\\ninstant use by pressing SELECT!\\n{CIRCLE_1} Open the “KEY ITEMS” POCKET.\\n{CIRCLE_2} Select the key item, then select\\n   “REGISTER.”",

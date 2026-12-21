@@ -473,7 +473,7 @@
   },
   "PokemonJournal_Text_SpecialFeatureProfOak": {
     "en": "POKéMON JOURNAL\\pSpecial Feature: PROF. OAK,\\nthe POKéMON Researcher!\\pPROF. OAK reportedly lives with his\\ngrandchildren DAISY and {RIVAL}.",
-    "pt": "Pokémon Journal\\pMatéria especial: Prof. Oak,\\no pesquisador Pokémon!\\pDizem que o Prof. Oak mora com\\nos netos, Daisy e {RIVAL}."
+    "pt": "Pokémon Journal\\pReportagem especial: Prof. Oak,\\no pesquisador Pokémon!\\pDizem que o Prof. Oak mora com\\nos netos, Daisy e {RIVAL}."
   },
   "Route1_Text_CanJumpFromLedges": {
     "en": "See those ledges along the road?\\pIt's a bit scary, but you can jump\\nfrom them.\\pYou can get back to PALLET TOWN\\nquicker that way.",
@@ -673,7 +673,7 @@
   },
   "ViridianCity_School_Text_NotebookFourthPage": {
     "en": "Fourth page…\\pThe ultimate goal for all POKéMON\\nTRAINERS is simple.\\pIt is to defeat the top eight\\nPOKéMON GYM LEADERS.\\pDo so to earn the right to face…\\pThe ELITE FOUR of the POKéMON\\nLEAGUE!",
-    "pt": "Quarta página…\\pO objetivo final de todos os\\nTreinadores Pokémon é simples.\\pÉ derrotar os oito principais\\nLíderes de Ginásio Pokémon.\\pAssim, ganham o direito de enfrentar…\\pA Elite Four da Liga\\nPokémon!"
+    "pt": "Quarta página…\\pO objetivo final de todos os\\nTreinadores Pokémon é simples.\\pÉ derrotar os oito principais\\nLíderes de Ginásio Pokémon.\\pAssim, ganham o direito de enfrentar…\\pA Elite dos Quatro da Liga\\nPokémon!"
   },
   "ViridianCity_School_Text_NotebookSecondPage": {
     "en": "Second page…\\pA healthy POKéMON may be hard to\\ncatch, so weaken it first.\\pPoison, burn, or cause another\\nstatus problem to weaken it.",
@@ -885,11 +885,11 @@
   },
   "PewterCity_Gym_Text_GymStatue": {
     "en": "PEWTER POKéMON GYM\\nLEADER: BROCK\\pWINNING TRAINERS:\\n{RIVAL}",
-    "pt": "Ginásio Pokémon de Pewter\\nLíder: Brock\\pTreinadores vencedores:\\n{RIVAL}"
+    "pt": "Ginásio Pokémon de Pewter\\nLíder: Brock\\pTreinadores vitoriosos:\\n{RIVAL}"
   },
   "PewterCity_Gym_Text_GymStatuePlayerWon": {
     "en": "PEWTER POKéMON GYM\\nLEADER: BROCK\\pWINNING TRAINERS:\\n{RIVAL}, {PLAYER}",
-    "pt": "Ginásio Pokémon de Pewter\\nLíder: Brock\\pTreinadores vencedores:\\n{RIVAL}, {PLAYER}"
+    "pt": "Ginásio Pokémon de Pewter\\nLíder: Brock\\pTreinadores vitoriosos:\\n{RIVAL}, {PLAYER}"
   },
   "PewterCity_Gym_Text_TryDifferentPartyOrders": {
     "en": "The first POKéMON out in a match is\\nat the left of the POKéMON LIST.\\pBy changing the order of POKéMON,\\nyou may gain an advantage.\\pTry different orders to suit your\\nopponent's party.",
@@ -997,7 +997,7 @@
   },
   "PokemonJournal_Text_SpecialFeatureBrock": {
     "en": "POKéMON JOURNAL\\pSpecial Feature: PEWTER GYM\\nLEADER BROCK!\\pBROCK rarely laughs, but is said to\\nbe unable to stop if he starts.",
-    "pt": "Revista Pokémon\\pEspecial: Brock, Líder do\\nGinásio de Pewter!\\pDizem que o Brock quase nunca ri,\\nmas que, quando começa, não consegue parar."
+    "pt": "Pokémon Journal\\pReportagem especial: Brock, Líder do\\nGinásio de Pewter!\\pDizem que o Brock quase nunca ri,\\nmas que, quando começa, não consegue parar."
   },
   "PewterCity_Museum_1F_Text_KabutopsFossil": {
     "en": "KABUTOPS Fossil\\nA primitive and rare POKéMON.",
@@ -1109,7 +1109,7 @@
   },
   "PewterCity_Text_TrainerTipsEarningEXP": {
     "en": "TRAINER TIPS\\pAll POKéMON that appear in battle,\\nhowever briefly, earn EXP Points.",
-    "pt": "Dicas para Treinadores\\pTodo Pokémon que entra na batalha,\\nmesmo que por pouco tempo, ganha EXP."
+    "pt": "Dicas de Treinador\\pTodo Pokémon que entra na batalha,\\nmesmo que por pouco tempo, ganha EXP."
   },
   "PewterCity_Text_GymSign": {
     "en": "PEWTER CITY POKéMON GYM\\nLEADER: BROCK\\lThe Rock-Solid POKéMON TRAINER!",
@@ -1229,7 +1229,7 @@
   },
   "ViridianForest_Text_WeakenMonsBeforeCapture": {
     "en": "TRAINER TIPS\\pWeaken POKéMON before attempting\\ncapture!\\pWhen healthy, they may escape!",
-    "pt": "Dicas para Treinadores\\pEnfraqueça os Pokémon antes de\\ntentar capturar!\\pCom a saúde cheia, eles podem escapar!"
+    "pt": "Dicas de Treinador\\pEnfraqueça os Pokémon antes de\\ntentar capturar!\\pCom a saúde cheia, eles podem escapar!"
   },
   "ViridianForest_Text_UseAntidoteForPoison": {
     "en": "For poison, use ANTIDOTE!\\nGet it at POKéMON MARTS!",
@@ -1241,15 +1241,15 @@
   },
   "ViridianForest_Text_CantCatchOwnedMons": {
     "en": "TRAINER TIPS\\pYou can't catch a POKéMON that\\nbelongs to someone else.\\pThrow POKé BALLS only at wild\\nPOKéMON to catch them!",
-    "pt": "Dicas para Treinadores\\pVocê não pode capturar um Pokémon\\nque é de outra pessoa.\\pJogue Poké Balls só em Pokémon\\nselvagens para capturá-los!"
+    "pt": "Dicas de Treinador\\pVocê não pode capturar um Pokémon\\nque é de outra pessoa.\\pJogue Poké Balls só em Pokémon\\nselvagens para capturá-los!"
   },
   "ViridianForest_Text_ContactOakViaPCToRatePokedex": {
     "en": "TRAINER TIPS\\pContact PROF. OAK via a PC to\\nget your POKéDEX evaluated!",
-    "pt": "Dicas para Treinadores\\pFale com o Prof. Oak pelo PC para\\na sua Pokédex ser avaliada!"
+    "pt": "Dicas de Treinador\\pFale com o Prof. Oak pelo PC para\\na sua Pokédex ser avaliada!"
   },
   "ViridianForest_Text_AvoidGrassyAreasWhenWeak": {
     "en": "TRAINER TIPS\\pIf your POKéMON are weak and you\\nwant to avoid battles, stay away\\lfrom grassy areas!",
-    "pt": "Dicas para Treinadores\\pSe seus Pokémon estão fracos e você\\nquer evitar batalhas, fique longe\\ldo mato!"
+    "pt": "Dicas de Treinador\\pSe seus Pokémon estão fracos e você\\nquer evitar batalhas, fique longe\\ldo mato!"
   },
   "ViridianForest_Text_CharliePostBattle": {
     "en": "BUG POKéMON evolve quickly.\\nThey're a lot of fun!",
@@ -2333,11 +2333,11 @@
   },
   "CeruleanCity_Gym_Text_GymStatue": {
     "en": "CERULEAN POKéMON GYM\\nLEADER: MISTY\\pWINNING TRAINERS:\\n{RIVAL}",
-    "pt": "Ginásio Pokémon de Cerulean. Líder: Misty\\pTreinadores vencedores: {RIVAL}"
+    "pt": "Ginásio Pokémon de Cerulean. Líder: Misty\\pTreinadores vitoriosos: {RIVAL}"
   },
   "CeruleanCity_Gym_Text_GymStatuePlayerWon": {
     "en": "CERULEAN POKéMON GYM\\nLEADER: MISTY\\pWINNING TRAINERS:\\n{RIVAL}, {PLAYER}",
-    "pt": "Ginásio Pokémon de Cerulean. Líder: Misty\\pTreinadores vencedores: {RIVAL}, {PLAYER}"
+    "pt": "Ginásio Pokémon de Cerulean. Líder: Misty\\pTreinadores vitoriosos: {RIVAL}, {PLAYER}"
   },
   "CeruleanCity_Gym_Text_GymGuyAdvice": {
     "en": "Yo!\\nChamp in the making!\\pLet me give you some advice!\\pThe LEADER, MISTY, is a pro who\\nuses WATER-type POKéMON.\\pYou can drain all their water with\\nGRASS-type POKéMON.\\pOr, you might use ELECTRIC-type\\nPOKéMON and zap them!",
@@ -2405,7 +2405,7 @@
   },
   "PokemonJournal_Text_SpecialFeatureMisty": {
     "en": "POKéMON JOURNAL\\pSpecial Feature: CERULEAN GYM\\nLEADER MISTY!\\pMISTY is said to worship LORELEI\\nof the ELITE FOUR.",
-    "pt": "Revista Pokémon\\pReportagem especial: Misty, a Líder do Ginásio de Cerulean!\\pDizem que a Misty idolatra a Lorelei, da Elite dos Quatro."
+    "pt": "Pokémon Journal\\pReportagem especial: Misty, a Líder do Ginásio de Cerulean!\\pDizem que a Misty idolatra a Lorelei, da Elite dos Quatro."
   },
   "CeruleanCity_PokemonCenter_1F_Text_TryTradingUpstairs": {
     "en": "Why don't you go upstairs and try\\ntrading POKéMON with your friends?\\pYou could get a lot more variety\\nby trading.\\pThe POKéMON you get in trades grow\\nquickly, too.",
@@ -2473,7 +2473,7 @@
   },
   "CeruleanCity_Text_TrainerTipsHeldItems": {
     "en": "TRAINER TIPS\\pA POKéMON can be made to hold\\nan item.\\pSome items can even be used by\\nthe holding POKéMON in battle.",
-    "pt": "Dicas para Treinadores\\pUm Pokémon pode segurar um item.\\pAlguns itens podem até ser usados pelo Pokémon que os segura durante a batalha.\\pNo SlideDex: use .equipe ou .mochila e o botão Item para dar um item a um Pokémon."
+    "pt": "Dicas de Treinador\\pUm Pokémon pode segurar um item.\\pAlguns itens podem até ser usados pelo Pokémon que os segura durante a batalha.\\pNo SlideDex: use .equipe ou .mochila e o botão Item para dar um item a um Pokémon."
   },
   "CeruleanCity_Text_BikeShopSign": {
     "en": "Grass and caves handled easily!\\nBIKE SHOP",
@@ -2777,7 +2777,7 @@
   },
   "SSAnne_CaptainsOffice_Text_ObtainedHM01FromCaptain": {
     "en": "{PLAYER} obtained HM01\\nfrom the CAPTAIN!",
-    "pt": "{PLAYER} recebeu o HM01 do Capitão!"
+    "pt": "{PLAYER} recebeu a HM01 do Capitão!"
   },
   "SSAnne_CaptainsOffice_Text_ThankYouHaveHMForCut": {
     "en": "CAPTAIN: Whew! Thank you!\\nI'm feeling much better now.\\pYou want to see my hidden CUT\\ntechnique?\\pI could show you my prized CUT\\ntechnique if I weren't so ill…\\pI know! You can have this!\\nThis HIDDEN MACHINE!\\pTeach CUT to your POKéMON, and\\nyou can see it CUT anytime!",
@@ -3217,15 +3217,15 @@
   },
   "VermilionCity_Gym_Text_LtSurgePostBattle": {
     "en": "A little word of advice, kid!\\pElectricity is sure powerful!\\pBut, it's useless against GROUND-\\ntype POKéMON!",
-    "pt": "Um conselhinho, garoto!\\pA eletricidade é poderosa, com certeza!\\pMas não adianta nada contra Pokémon do tipo Terra!"
+    "pt": "Um conselhinho, garoto!\\pA eletricidade é poderosa, com certeza!\\pMas não adianta nada contra Pokémon do tipo Terrestre!"
   },
   "VermilionCity_Gym_Text_ExplainTM34": {
     "en": "TM34 contains SHOCK WAVE!\\pTeach it to an ELECTRIC POKéMON!",
-    "pt": "O TM34 contém Shock Wave!\\pEnsine a um Pokémon elétrico!"
+    "pt": "A TM34 contém Shock Wave!\\pEnsine a um Pokémon elétrico!"
   },
   "VermilionCity_Gym_Text_ReceivedTM34FromLtSurge": {
     "en": "{PLAYER} received TM34\\nfrom LT. SURGE.",
-    "pt": "{PLAYER} recebeu o TM34 do Lt. Surge."
+    "pt": "{PLAYER} recebeu a TM34 do Lt. Surge."
   },
   "VermilionCity_Gym_Text_MakeRoomInYourBag": {
     "en": "Yo, kid, make room in your BAG!",
@@ -3233,7 +3233,7 @@
   },
   "VermilionCity_Gym_Text_ExplainThunderBadgeTakeThis": {
     "en": "The THUNDERBADGE cranks up your\\nPOKéMON's SPEED!\\pIt also lets your POKéMON FLY\\nlightning-quick anytime, kid!\\pYou're special, kid!\\nTake this!",
-    "pt": "A Thunder Badge aumenta a velocidade dos seus Pokémon!\\pEla também deixa seus Pokémon usarem Fly rápido como um raio, quando quiser, garoto!\\pVocê é especial, garoto! Tome isto!"
+    "pt": "A Thunder Badge aumenta a Velocidade dos seus Pokémon!\\pEla também deixa seus Pokémon usarem Fly rápido como um raio, quando quiser, garoto!\\pVocê é especial, garoto! Tome isto!"
   },
   "VermilionCity_Gym_Text_LtSurgeDefeat": {
     "en": "Now that's a shocker!\\pYou're the real deal, kid!\\pFine, then, take the THUNDERBADGE!",
@@ -3385,7 +3385,7 @@
   },
   "PokemonJournal_Text_SpecialFeatureLtSurge": {
     "en": "POKéMON JOURNAL\\pSpecial Feature: VERMILION GYM\\nLEADER LT. SURGE!\\pLT. SURGE is rumored to have been\\na pilot while home in America.\\pHe used the electricity generated\\nby POKéMON to power his plane.",
-    "pt": "Revista Pokémon\\pEspecial: o Líder do Ginásio de Vermilion, Lt. Surge!\\pDizem que o Lt. Surge era piloto quando morava nos Estados Unidos.\\pEle usava a eletricidade gerada por Pokémon para mover o avião."
+    "pt": "Pokémon Journal\\pReportagem especial: o Líder do Ginásio de Vermilion, Lt. Surge!\\pDizem que o Lt. Surge era piloto quando morava nos Estados Unidos.\\pEle usava a eletricidade gerada por Pokémon para mover o avião."
   },
   "VermilionCity_PokemonCenter_1F_Text_UseDeviceForRematches": {
     "en": "Use that device and you'll find\\nTRAINERS looking for a rematch.\\pYou have to charge its battery to\\nuse it, though.",
@@ -4413,7 +4413,7 @@
   },
   "CeladonCity_Text_ExplainXAccuracyDireHit": {
     "en": "TRAINER TIPS\\pX ACCURACY boosts the accuracy of\\ntechniques.\\pDIRE HIT jacks up the likelihood\\nof critical hits.\\pGet your items at the CELADON\\nDEPT. STORE!",
-    "pt": "Dicas para Treinadores\\pO X Accuracy aumenta a precisão\\ndos golpes.\\pO Dire Hit aumenta muito a chance\\nde acertos críticos.\\pCompre os seus itens na Celadon\\nDepartment Store!"
+    "pt": "Dicas de Treinador\\pO X Accuracy aumenta a precisão\\ndos golpes.\\pO Dire Hit aumenta muito a chance\\nde acertos críticos.\\pCompre os seus itens na Celadon\\nDepartment Store!"
   },
   "CeladonCity_Text_GameCornerIsBadForCitysImage": {
     "en": "CELADON takes pride in its efforts\\nto keep the city beautiful.\\pThat's why the new GAME CORNER is\\nbad for our city's image.",
@@ -4433,7 +4433,7 @@
   },
   "CeladonCity_Text_GuardSpecProtectsFromStatus": {
     "en": "TRAINER TIPS\\pGUARD SPEC. protects POKéMON\\nfrom status-reduction moves during\\lbattle.\\pGet your items at the\\nCELADON DEPT. STORE!",
-    "pt": "Dicas para Treinadores\\pO Guard Spec. protege os Pokémon\\nde golpes que reduzem atributos\\ldurante a batalha.\\pCompre os seus itens na\\nCeladon Department Store!"
+    "pt": "Dicas de Treinador\\pO Guard Spec. protege os Pokémon\\nde golpes que reduzem atributos\\ldurante a batalha.\\pCompre os seus itens na\\nCeladon Department Store!"
   },
   "CeladonCity_Text_GymIsGreatFullOfWomen": {
     "en": "Heheh! This GYM is great!\\nIt's full of women!",
@@ -4549,7 +4549,7 @@
   },
   "CinnabarIsland_Gym_Text_GymGuyAdvice": {
     "en": "Yo!\\nChamp in the making!\\pThe hotheaded BLAINE is a FIRE\\nPOKéMON pro.\\pDouse his spirits with water!\\pYou'd better take some\\nBURN HEALS, too.",
-    "pt": "E aí!\\nFuturo Campeão!\\pO esquentado do Blaine é especialista\\nem Pokémon de Fogo.\\pApague o ânimo dele com água!\\pÉ bom levar uns Burn Heals\\ntambém."
+    "pt": "E aí!\\nFuturo campeão!\\pO esquentado do Blaine é especialista\\nem Pokémon de Fogo.\\pApague o ânimo dele com água!\\pÉ bom levar uns Burn Heals\\ntambém."
   },
   "CinnabarIsland_Gym_Text_GymGuyPostVictory": {
     "en": "{PLAYER}!\\nYou beat that firebrand!",
@@ -6649,7 +6649,7 @@
   },
   "Route13_Text_LookToLeftOfThatPost": {
     "en": "TRAINER TIPS\\pLook, look!\\nLook to the left of that post!",
-    "pt": "Dicas para Treinadores\\pOlhe, olhe!\\nOlhe à esquerda daquele poste!"
+    "pt": "Dicas de Treinador\\pOlhe, olhe!\\nOlhe à esquerda daquele poste!"
   },
   "Route13_Text_PerryDefeat": {
     "en": "The wind turned!",
@@ -6705,7 +6705,7 @@
   },
   "Route13_Text_SelectToSwitchItems": {
     "en": "TRAINER TIPS\\pUse SELECT to switch items in the\\nITEMS window.",
-    "pt": "Dicas para Treinadores\\pA Mochila já guarda os itens de\\ncada bolso em ordem, sozinha."
+    "pt": "Dicas de Treinador\\pA Mochila já guarda os itens de\\ncada bolso em ordem, sozinha."
   },
   "Route13_Text_SheilaDefeat": {
     "en": "It's over already?",
@@ -7389,7 +7389,7 @@
   },
   "Route16_Text_RouteSign": {
     "en": "ROUTE 16\\nCELADON CITY - FUCHSIA CITY",
-    "pt": "Rota 16\\nCeladon City - Fuchsia City"
+    "pt": "Route 16\\nCeladon City - Fuchsia City"
   },
   "Route16_Text_RubenDefeat": {
     "en": "Don't make me mad!",
@@ -7513,7 +7513,7 @@
   },
   "Route17_Text_PressBToStayInPlace": {
     "en": "TRAINER TIPS\\pPress the B Button to stay in place\\nwhile on a slope.",
-    "pt": "Dicas para Treinadores\\pNa ladeira, você só sai do lugar\\nquando escolhe para onde ir."
+    "pt": "Dicas de Treinador\\pNa ladeira, você só sai do lugar\\nquando escolhe para onde ir."
   },
   "Route17_Text_RaulDefeat": {
     "en": "Burned out!",
@@ -7533,11 +7533,11 @@
   },
   "Route17_Text_RouteSign": {
     "en": "ROUTE 17\\nCELADON CITY - FUCHSIA CITY",
-    "pt": "Rota 17\\nCeladon City - Fuchsia City"
+    "pt": "Route 17\\nCeladon City - Fuchsia City"
   },
   "Route17_Text_SameSpeciesGrowDifferentRates": {
     "en": "TRAINER TIPS\\pAll POKéMON are unique.\\pEven POKéMON of the same species\\nand level grow at different rates.",
-    "pt": "Dicas para Treinadores\\pTodo Pokémon é único.\\pAté Pokémon da mesma espécie e do\\nmesmo nível crescem em ritmos diferentes."
+    "pt": "Dicas de Treinador\\pTodo Pokémon é único.\\pAté Pokémon da mesma espécie e do\\nmesmo nível crescem em ritmos diferentes."
   },
   "Route17_Text_VirgilDefeat": {
     "en": "Crash and burn!",
@@ -7649,7 +7649,7 @@
   },
   "Route18_Text_RouteSign": {
     "en": "ROUTE 18\\nCELADON CITY - FUCHSIA CITY",
-    "pt": "Rota 18\\nCeladon City - Fuchsia City"
+    "pt": "Route 18\\nCeladon City - Fuchsia City"
   },
   "Route18_Text_WiltonDefeat": {
     "en": "Tch!",
@@ -7853,7 +7853,7 @@
   },
   "Route19_Text_RouteSign": {
     "en": "SEA ROUTE 19\\nFUCHSIA CITY - SEAFOAM ISLANDS",
-    "pt": "Rota Marítima 19\\nFuchsia City - Seafoam Islands"
+    "pt": "Sea Route 19\\nFuchsia City - Seafoam Islands"
   },
   "Route19_Text_TonyDefeat": {
     "en": "Ooh!\\nTraumatic!",
@@ -8613,7 +8613,7 @@
   },
   "Route9_Text_RouteSign": {
     "en": "ROUTE 9\\nCERULEAN CITY - ROCK TUNNEL",
-    "pt": "Rota 9\\nCerulean City - Rock Tunnel"
+    "pt": "Route 9\\nCerulean City - Rock Tunnel"
   },
   "SafariZone_Center_Text_CatchingMonsAsGifts": {
     "en": "I'm catching POKéMON to take home\\nas gifts.",
@@ -8625,7 +8625,7 @@
   },
   "SafariZone_Center_Text_PressStartToCheckTime": {
     "en": "TRAINER TIPS\\pPress START to check\\nremaining time.",
-    "pt": "Dicas para Treinadores\\pAbra o 📋 Menu para ver o\\ntempo restante."
+    "pt": "Dicas de Treinador\\pAbra o 📋 Menu para ver o\\ntempo restante."
   },
   "SafariZone_Center_Text_RestHouse": {
     "en": "REST HOUSE",
@@ -8665,7 +8665,7 @@
   },
   "SafariZone_East_Text_TimeDeclinesOnlyWhileYouWalk": {
     "en": "TRAINER TIPS\\pThe remaining time declines only\\nwhile you walk.",
-    "pt": "Dicas para Treinadores\\pO tempo restante só diminui\\nenquanto você anda."
+    "pt": "Dicas de Treinador\\pO tempo restante só diminui\\nenquanto você anda."
   },
   "SafariZone_East_Text_TiredFromAllTheFun": {
     "en": "Whew!\\nI'm tired from all the fun!",
@@ -8681,15 +8681,15 @@
   },
   "SafariZone_North_Text_SecretHouseStillAhead": {
     "en": "TRAINER TIPS\\pThe SECRET HOUSE is still ahead.",
-    "pt": "Dicas para Treinadores\\pA Casa Secreta fica mais adiante."
+    "pt": "Dicas de Treinador\\pA Casa Secreta fica mais adiante."
   },
   "SafariZone_North_Text_WinFreeHMFindSecretHouse": {
     "en": "TRAINER TIPS\\pWin a free HM for finding the\\nSECRET HOUSE.",
-    "pt": "Dicas para Treinadores\\pGanhe uma HM grátis ao encontrar\\na Casa Secreta."
+    "pt": "Dicas de Treinador\\pGanhe uma HM grátis ao encontrar\\na Casa Secreta."
   },
   "SafariZone_North_Text_ZigzagThroughTallGrass": {
     "en": "TRAINER TIPS\\pPOKéMON hide in tall grass.\\pZigzag through grassy areas to\\nflush them out.",
-    "pt": "Dicas para Treinadores\\pOs Pokémon se escondem no mato alto.\\pAnde em zigue-zague pelo mato para\\nfazer eles aparecerem."
+    "pt": "Dicas de Treinador\\pOs Pokémon se escondem no mato alto.\\pAnde em zigue-zague pelo mato para\\nfazer eles aparecerem."
   },
   "SafariZone_SecretHouse_Text_CongratsYouveWon": {
     "en": "Ah! Finally!\\pYou're the first person to reach\\nthe SECRET HOUSE!\\pAlthough I made a campaign\\nfor our grand opening,\\pI was getting worried that no one\\nwould win our campaign prize.\\pCongratulations!\\nYou have won!",
@@ -8741,7 +8741,7 @@
   },
   "SafariZone_West_Text_SearchForSecretHouse": {
     "en": "TRAINER TIPS\\pZone Exploration Campaign!\\nThe Search for the SECRET HOUSE!",
-    "pt": "Dicas para Treinadores\\pCampanha de Exploração da Zona!\\nEm busca da Casa Secreta!"
+    "pt": "Dicas de Treinador\\pCampanha de Exploração da Zona!\\nEm busca da Casa Secreta!"
   },
   "SaffronCity_CopycatsHouse_1F_Text_Chansey": {
     "en": "CHANSEY: Chaan! Sii!",
@@ -8909,7 +8909,7 @@
   },
   "SaffronCity_Gym_Text_GymGuyAdvice": {
     "en": "Yo!\\nChamp in the making!\\pSABRINA's POKéMON use psychic\\npower instead of force.\\pFIGHTING POKéMON are especially\\nweak against PSYCHIC POKéMON.\\pThey'll get destroyed before they\\ncan even aim a punch!",
-    "pt": "E aí!\\nFuturo Campeão!\\pOs Pokémon da Sabrina usam poder\\npsíquico em vez de força.\\pPokémon do tipo Lutador são bem\\nfracos contra Pokémon Psíquicos.\\pEles são destruídos antes mesmo\\nde conseguir mirar um soco!"
+    "pt": "E aí!\\nFuturo campeão!\\pOs Pokémon da Sabrina usam poder\\npsíquico em vez de força.\\pPokémon do tipo Lutador são bem\\nfracos contra Pokémon Psíquicos.\\pEles são destruídos antes mesmo\\nde conseguir mirar um soco!"
   },
   "SaffronCity_Gym_Text_GymGuyPostVictory": {
     "en": "Psychic power, huh?\\pIf I had that, I'd make a bundle\\nat the slots!",
@@ -9233,11 +9233,11 @@
   },
   "SaffronCity_Text_FullHealCuresStatus": {
     "en": "TRAINER TIPS\\pFULL HEAL cures all ailments like\\nburns, paralysis, poisoning,\\lfreezing, and sleep.\\pIt costs a bit more, but it's more\\nconvenient than buying other items.",
-    "pt": "Dicas para Treinadores\\pO Full Heal cura todos os males, como\\nqueimadura, paralisia, envenenamento,\\lcongelamento e sono.\\pCusta um pouco mais, mas é mais\\nprático do que comprar outros itens."
+    "pt": "Dicas de Treinador\\pO Full Heal cura todos os males, como\\nqueimadura, paralisia, envenenamento,\\lcongelamento e sono.\\pCusta um pouco mais, mas é mais\\nprático do que comprar outros itens."
   },
   "SaffronCity_Text_GreatBallImprovedCatchRate": {
     "en": "TRAINER TIPS\\pThe new GREAT BALL offers improved\\ncatching rates.\\pTry it on those hard-to-catch\\nPOKéMON.",
-    "pt": "Dicas para Treinadores\\pA nova Great Ball tem uma taxa de\\ncaptura melhor.\\pExperimente com aqueles Pokémon\\ndifíceis de capturar."
+    "pt": "Dicas de Treinador\\pA nova Great Ball tem uma taxa de\\ncaptura melhor.\\pExperimente com aqueles Pokémon\\ndifíceis de capturar."
   },
   "SaffronCity_Text_GymSign": {
     "en": "SAFFRON CITY POKéMON GYM\\nLEADER: SABRINA\\lThe Master of PSYCHIC POKéMON!",
@@ -11989,7 +11989,7 @@
   },
   "FourIsland_House2_Text_EggStickerApplied": {
     "en": "The EGG STICKER was applied\\nto the TRAINER CARD.",
-    "pt": "O adesivo de ovos foi colado\\nno Trainer Card."
+    "pt": "O adesivo de ovos foi colado\\nno Cartão de Treinador."
   },
   "FourIsland_House2_Text_GiveYouStickerIfYouBrag": {
     "en": "Oh, excellent!\\nYou've come to the right place!\\pLook, look! See? See?\\nThese are my STICKERS!\\lLook how many I got!\\pI bet you want some.\\nI bet you do!\\pI'll give a STICKER if you can tell\\nme something awesome about\\lyourself.\\pWhat will you brag about?",
@@ -11997,7 +11997,7 @@
   },
   "FourIsland_House2_Text_HoFStickerApplied": {
     "en": "The HALL OF FAME STICKER was\\napplied to the TRAINER CARD.",
-    "pt": "O adesivo do Hall of Fame foi\\ncolado no Trainer Card."
+    "pt": "O adesivo do Hall da Fama foi\\ncolado no Cartão de Treinador."
   },
   "FourIsland_House2_Text_LivingLegendEggs": {
     "en": "Oh, no, no can do.\\pYou're practically a living legend.\\nI have no SITCKERS left to give.",
@@ -12013,7 +12013,7 @@
   },
   "FourIsland_House2_Text_VictoryStickerApplied": {
     "en": "The VICTORY STICKER was applied\\nto the TRAINER CARD.",
-    "pt": "O adesivo de vitórias foi colado\\nno Trainer Card."
+    "pt": "O adesivo de vitórias foi colado\\nno Cartão de Treinador."
   },
   "FourIsland_House2_Text_WishICouldShowOffStickers": {
     "en": "Giggle…\\nI collected a ton of STICKERS.\\lI wish I could show them off…",
@@ -12037,19 +12037,19 @@
   },
   "FourIsland_House2_Text_WowHoFHigh": {
     "en": "Whoa! You've made it into the\\nHALL OF FAME that often?\\lThat's seriously incredible, yup!\\pYou own the POKéMON LEAGUE!\\nI'll give you one of these.",
-    "pt": "Uau! Você entrou no\\nHall of Fame tantas vezes assim?\\lIsso é incrível de verdade, é sim!\\pVocê manda na Liga Pokémon!\\nVou te dar um destes."
+    "pt": "Uau! Você entrou no\\nHall da Fama tantas vezes assim?\\lIsso é incrível de verdade, é sim!\\pVocê manda na Liga Pokémon!\\nVou te dar um destes."
   },
   "FourIsland_House2_Text_WowHoFHighest": {
     "en": "No way! You've gone into the\\nHALL OF FAME that many times?\\pYou're beyond incredible, yup!\\nThat's it, I have to give you this.",
-    "pt": "Não acredito! Você entrou no\\nHall of Fame tantas vezes assim?\\pVocê é mais que incrível, é sim!\\nPronto, eu tenho que te dar isto."
+    "pt": "Não acredito! Você entrou no\\nHall da Fama tantas vezes assim?\\pVocê é mais que incrível, é sim!\\nPronto, eu tenho que te dar isto."
   },
   "FourIsland_House2_Text_WowHoFLow": {
     "en": "Oh, wow, you've entered the\\nHALL OF FAME often!\\pThat's impressive, yup!\\nI'll give you one of these.",
-    "pt": "Nossa, você já entrou no\\nHall of Fame várias vezes!\\pIsso é impressionante, é sim!\\nVou te dar um destes."
+    "pt": "Nossa, você já entrou no\\nHall da Fama várias vezes!\\pIsso é impressionante, é sim!\\nVou te dar um destes."
   },
   "FourIsland_House2_Text_WowHoFLowest": {
     "en": "Oh, wow, you made it into the\\nHALL OF FAME.\\pThat's pretty good, yup!\\nI'll give you one of these.",
-    "pt": "Nossa, você chegou ao\\nHall of Fame.\\pIsso é bem legal, é sim!\\nVou te dar um destes."
+    "pt": "Nossa, você chegou ao\\nHall da Fama.\\pIsso é bem legal, é sim!\\nVou te dar um destes."
   },
   "FourIsland_House2_Text_WowLinkWinsHigh": {
     "en": "Whoa! You've beaten your friends\\na frightful number of times.\\pHave you lost friends over this?\\nI'll give you one of these.",
@@ -13045,11 +13045,11 @@
   },
   "PokemonJournal_Text_SpecialFeatureAgatha": {
     "en": "POKéMON JOURNAL\\pSpecial Feature:\\nELITE FOUR's AGATHA!\\pIn her youth, AGATHA and PROF.\\nOAK were rivals who vied for\\lsupremacy as TRAINERS.",
-    "pt": "Pokémon Journal\\pEspecial:\\nAgatha, da Elite dos Quatro!\\pNa juventude, Agatha e o Prof.\\nOak eram rivais que disputavam\\la supremacia como Treinadores."
+    "pt": "Pokémon Journal\\pReportagem especial:\\nAgatha, da Elite dos Quatro!\\pNa juventude, Agatha e o Prof.\\nOak eram rivais que disputavam\\la supremacia como Treinadores."
   },
   "PokemonJournal_Text_SpecialFeatureBlaine": {
     "en": "POKéMON JOURNAL\\pSpecial Feature: CINNABAR GYM\\nLEADER BLAINE!\\pBLAINE is said to remove his dark\\nshades only when he is thinking up\\lnew quiz questions.",
-    "pt": "Pokémon Journal\\pEspecial: Blaine, Líder do\\nGinásio de Cinnabar!\\pDizem que Blaine só tira os óculos\\nescuros quando está bolando\\lnovas perguntas para o quiz."
+    "pt": "Pokémon Journal\\pReportagem especial: Blaine, Líder do\\nGinásio de Cinnabar!\\pDizem que Blaine só tira os óculos\\nescuros quando está bolando\\lnovas perguntas para o quiz."
   },
   "PokemonJournal_Text_SpecialFeatureDaisyOak": {
     "en": "This is a POKéMON JOURNAL from\\nyears ago…\\pPOKéMON JOURNAL\\nCONTEST Special!\\pThe Spring POKéMON CONTEST's\\nGrand Champion is DAISY OAK of\\lPALLET TOWN!",
@@ -13057,7 +13057,7 @@
   },
   "PokemonJournal_Text_SpecialFeatureLorelei": {
     "en": "POKéMON JOURNAL\\pSpecial Feature:\\nELITE FOUR's LORELEI!\\pKnown for her logical, calculated,\\nand cool battling style, LORELEI\\lhas a surprising secret!",
-    "pt": "Pokémon Journal\\pEspecial:\\nLorelei, da Elite dos Quatro!\\pConhecida pelo estilo de batalha lógico,\\ncalculado e frio, Lorelei\\lguarda um segredo surpreendente!"
+    "pt": "Pokémon Journal\\pReportagem especial:\\nLorelei, da Elite dos Quatro!\\pConhecida pelo estilo de batalha lógico,\\ncalculado e frio, Lorelei\\lguarda um segredo surpreendente!"
   },
   "FourIsland_LoreleisHouse_Text_IfAnythingWereToHappenToIsland": {
     "en": "LORELEI: There's something weighing\\nheavily on my mind.\\pIf anything were to happen on\\nthe island where I was born…\\pI wouldn't know about it if I were\\nin the POKéMON LEAGUE.\\pI wonder if that would make me\\nirresponsible to my home…",

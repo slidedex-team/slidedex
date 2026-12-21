@@ -965,7 +965,7 @@
   },
   "firered-leafgreen.VermilionCity_Gym_Text_LtSurgePostBattle": {
     "en": "A little word of advice, kid!\nElectricity is sure powerful!\nBut, it's useless against GROUND- type POKéMON!",
-    "pt": "Um conselhinho, garoto!\nA eletricidade é poderosa, com certeza!\nMas não adianta nada contra Pokémon do tipo Terra!"
+    "pt": "Um conselhinho, garoto!\nA eletricidade é poderosa, com certeza!\nMas não adianta nada contra Pokémon do tipo Terrestre!"
   },
   "firered-leafgreen.CeladonCity_Gym_Text_ErikaIntro": {
     "en": "Hello… Lovely weather, isn't it? It's so pleasant…\n…Oh, dear… I must have dozed off. Welcome.\nMy name is ERIKA. I am the LEADER of CELADON GYM.\nI am a student of the art of flower arranging.\nMy POKéMON are solely of the GRASS type.\n…Oh, I'm sorry, I had no idea that you wished to challenge me.\nVery well, but I shall not lose.",
@@ -11417,7 +11417,7 @@
   },
   "emerald.Route117_Text_IsaacRematchDefeat": {
     "en": "You know how to raise them properly. You might have DAY CARE skills…",
-    "pt": "Você sabe criá-los direito. Talvez tenha talento pra trabalhar na Day Care…"
+    "pt": "Você sabe criá-los direito. Talvez tenha talento pra trabalhar na Day-Care…"
   },
   "emerald.Route117_Text_IsaacPostRematch": {
     "en": "Your POKéMON are growing good! You should enter them in CONTESTS.",
@@ -11469,7 +11469,7 @@
   },
   "emerald.Route117_Text_LydiaPostRematch": {
     "en": "POKéMON seem to like different kinds of S, depending on their nature.",
-    "pt": "Os Pokémon parecem gostar de tipos diferentes de S, dependendo da natureza deles."
+    "pt": "Os Pokémon parecem gostar de tipos diferentes de Pokéblocks, dependendo da natureza deles."
   },
   "emerald.Route119_Text_JacksonIntro": {
     "en": "Who has the knowledge and the technique for survival?\nPOKéMON RANGERS, that's who!",
@@ -12241,7 +12241,7 @@
   },
   "emerald.VictoryRoad_1F_Text_WallyPostBattle": {
     "en": "WALLY: I couldn't beat you this time, too… But one of these days, {PLAYER}, I'm going to catch up to you…\nAnd challenge the POKéMON LEAGUE!",
-    "pt": "Wally: Também não consegui te vencer desta vez… Mas um dia desses, {PLAYER}, eu vou te alcançar…\nE desafiar a Pokémon League!"
+    "pt": "Wally: Também não consegui te vencer desta vez… Mas um dia desses, {PLAYER}, eu vou te alcançar…\nE desafiar a Liga Pokémon!"
   },
   "emerald.LilycoveCity_Text_BrendanDefeat": {
     "en": "Humph… You've done a lot of raising.\nThat stings a bit--I had a head start on you as a TRAINER…",
@@ -12297,7 +12297,7 @@
   },
   "emerald.Route128_Text_AlexaIntro": {
     "en": "We've been working so hard to mount a POKéMON LEAGUE challenge…\nWe can't afford to lose now!",
-    "pt": "Temos nos esforçado tanto para desafiar a Pokémon League…\nNão podemos perder agora!"
+    "pt": "Temos nos esforçado tanto para desafiar a Liga Pokémon…\nNão podemos perder agora!"
   },
   "emerald.Route128_Text_AlexaDefeat": {
     "en": "Oh! How could this happen?!",
