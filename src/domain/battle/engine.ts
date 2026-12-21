@@ -615,7 +615,8 @@ export class WildBattle {
 
 /**
  * OpponentHandleChooseMove com BATTLE_TYPE_ROAMER, só quando o golpe não é forçado: BattleAI_SetupAIData dá 100 a cada golpe e 0 ao
- * que CheckMoveLimitations barra (e sorteia o simulatedRNG), AI_Roaming decide se foge e BattleAI_ChooseMoveOrAction sorteia entre
+ * que CheckMoveLimitations barra (e sorteia o simulatedRNG); BattleAI_DoAIProcessing roda AI_Roaming uma vez para cada golpe com PP
+ * (o sem PP fica com moveConsidered 0 e não roda o script) até ele fugir; se não fugir, BattleAI_ChooseMoveOrAction sorteia entre
  * os de maior score, contando duas vezes o índice que vira o novo maior (como no FRLG). null = B_ACTION_RUN.
  */
 function roamerChoice(core: BattleCore, recorded: string | undefined): ChosenMove | null {
@@ -625,7 +626,12 @@ function roamerChoice(core: BattleCore, recorded: string | undefined): ChosenMov
     core.random();
     return isMoveUsable(core, "foe", slot) ? 100 : 0;
   });
-  if (roamingFlees(core, recorded)) return null;
+  const slots = battleMoves(core.data, core.state, "foe");
+  for (let slot = 0; slot < 4; slot++) {
+    const entry = slots[slot];
+    if (!entry?.move || entry.pp === 0) continue;
+    if (roamingFlees(core, recorded)) return null;
+  }
   let best = scores[0]!;
   const considered = [0];
   for (let i = 1; i < 4; i++) {

@@ -196,7 +196,7 @@ class SwitchItemAi {
     return buffed > 3;
   }
 
-  /** FindMonWithFlagsAndSuperEffective */
+  /** FindMonWithFlagsAndSuperEffective (o decomp reaproveita battlerIn1 para gLastHitBy no primeiro candidato que casa as flags). */
   private findMonWithFlagsAndSuperEffective(flags: number, moduloPercent: number): boolean {
     const world = this.world;
     const landed = world.lastLandedMove(this.active);
@@ -204,12 +204,15 @@ class SwitchItemAi {
     const hitBy = world.lastHitBy(this.active);
     if (hitBy === 0xff) return false;
     if (world.movePower(landed) === 0) return false;
-    const [battlerIn1, battlerIn2] = battlersIn(world, this.active);
+    const battlers = battlersIn(world, this.active);
+    let battlerIn1 = battlers[0];
+    const battlerIn2 = battlers[1];
     const party = this.party();
     for (let i = 0; i < party.length; i++) {
       if (!this.available(i, battlerIn1, battlerIn2)) continue;
       const mon = party[i]!;
       if (world.aiTypeCalc(landed, mon.speciesTypes, mon.abilityName) & flags) {
+        battlerIn1 = hitBy;
         for (const move of mon.moves) {
           if (move === 0) continue;
           if (this.typeCalcVs(move, hitBy) & MOVE_RESULT.SUPER_EFFECTIVE && this.random() % moduloPercent === 0) {

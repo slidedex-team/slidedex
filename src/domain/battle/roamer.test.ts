@@ -132,3 +132,20 @@ test("cão lendário: a IA lembra da habilidade que o jogador já mostrou e não
   const result = battle.submit({ type: "move", moveIndex: 0 });
   assert.deepEqual(result.outcome, { type: "foe-fled" });
 });
+
+test("cão lendário: AI_Roaming roda uma vez para cada golpe com PP (BattleAI_DoAIProcessing) e basta um chute sem Arena Trap para fugir", () => {
+  const dugtrio = mon(SPECIES_DUGTRIO, 50, { moves: moves("splash") });
+  const party = [{ ...dugtrio, abilitySlot: data.species(SPECIES_DUGTRIO)!.abilities.indexOf("sand-veil") as 0 | 1 }];
+  const stayed = (wildMoves: MoveSlot[]): number[] => {
+    const seeds: number[] = [];
+    for (let seed = 1; seed <= 80; seed++) {
+      const { battle } = start({ seed, party, wild: mon(SPECIES_RAIKOU, 50, { moves: wildMoves }) });
+      if (battle.submit({ type: "move", moveIndex: 0 }).outcome?.type !== "foe-fled") seeds.push(seed);
+    }
+    return seeds;
+  };
+  const four = stayed(moves("thunder-shock", "roar", "quick-attack", "leer"));
+  assert.ok(four.length > 0 && four.length <= 12, "com 4 golpes ele fica só se os 4 chutes derem Arena Trap (1/16): ficou nas sementes " + JSON.stringify(four));
+  const noPp = stayed([...moves("thunder-shock"), ...moves("roar", "quick-attack", "leer").map((slot) => ({ ...slot, pp: 0 }))]);
+  assert.ok(noPp.length >= 25, "golpe sem PP não roda o script: com 1 golpe usável ele fica em cerca de metade: " + noPp.length);
+});
