@@ -9,6 +9,7 @@ import {
   isPoisonImmuneType,
   multiHitScript,
   multiStatUpScript,
+  noAccuracyCalc,
   notAffected,
   reportNoDamage,
   safeguardBlocks,
@@ -46,7 +47,7 @@ const statDownHit =
 const sleep: EffectHandler = (ctx) => {
   const foe = ctx.foe;
   if (substituteBlocks(ctx)) return;
-  if (foe.instance.status === "sleep") return ctx.fail("already-asleep");
+  if (foe.instance.status === "sleep") return ctx.fail("already-asleep", ctx.defender);
   const uproar = uproarSleepBlock(ctx.core.state, ctx.defender, foe.ability);
   if (uproar) {
     ctx.flags.failed = true;
@@ -71,7 +72,7 @@ const poison: EffectHandler = (ctx) => {
     return;
   }
   if (substituteBlocks(ctx)) return;
-  if (foe.instance.status === "poison" || foe.instance.status === "toxic") return ctx.fail("already-poisoned");
+  if (foe.instance.status === "poison" || foe.instance.status === "toxic") return ctx.fail("already-poisoned", ctx.defender);
   if (isPoisonImmuneType(ctx)) return notAffected(ctx);
   if (foe.instance.status) return ctx.fail();
   if (!ctx.accuracyCheck()) return ctx.reportMiss();
@@ -87,7 +88,7 @@ const toxic: EffectHandler = (ctx) => {
     return;
   }
   if (substituteBlocks(ctx)) return;
-  if (foe.instance.status === "poison" || foe.instance.status === "toxic") return ctx.fail("already-poisoned");
+  if (foe.instance.status === "poison" || foe.instance.status === "toxic") return ctx.fail("already-poisoned", ctx.defender);
   if (foe.instance.status) return ctx.fail();
   if (isPoisonImmuneType(ctx)) return notAffected(ctx);
   if (!ctx.accuracyCheck()) return ctx.reportMiss();
@@ -108,7 +109,7 @@ const paralyze: EffectHandler = (ctx) => {
     reportNoDamage(ctx);
     return;
   }
-  if (foe.instance.status === "paralysis") return ctx.fail("already-paralyzed");
+  if (foe.instance.status === "paralysis") return ctx.fail("already-paralyzed", ctx.defender);
   if (foe.instance.status) return ctx.fail();
   if (!ctx.accuracyCheck()) return ctx.reportMiss();
   if (safeguardBlocks(ctx)) return;
@@ -123,7 +124,7 @@ const confuse: EffectHandler = (ctx) => {
     return;
   }
   if (substituteBlocks(ctx)) return;
-  if (foe.volatile.confusion > 0) return ctx.fail("already-confused");
+  if (foe.volatile.confusion > 0) return ctx.fail("already-confused", ctx.defender);
   if (!ctx.accuracyCheck()) return ctx.reportMiss();
   if (safeguardBlocks(ctx)) return;
   ctx.setEffectPrimary({ type: "confusion" });
@@ -132,7 +133,7 @@ const confuse: EffectHandler = (ctx) => {
 const willOWisp: EffectHandler = (ctx) => {
   const foe = ctx.foe;
   if (substituteBlocks(ctx)) return;
-  if (foe.instance.status === "burn") return ctx.fail("already-burned");
+  if (foe.instance.status === "burn") return ctx.fail("already-burned", ctx.defender);
   if (hasType(foe, "fire")) return notAffected(ctx);
   if (foe.ability === "water-veil") {
     ctx.flags.failed = true;
@@ -149,7 +150,7 @@ const drain =
   (dreamEater: boolean): EffectHandler =>
   (ctx) => {
     if (dreamEater && targetHasSubstitute(ctx)) return notAffected(ctx);
-    if (dreamEater && ctx.foe.instance.status !== "sleep") return ctx.fail("not-affected");
+    if (dreamEater && ctx.foe.instance.status !== "sleep") return ctx.fail("not-affected", ctx.defender);
     if (!ctx.accuracyCheck()) return ctx.reportMiss();
     ctx.critCalc();
     ctx.damageCalc();
@@ -176,7 +177,7 @@ const explosion: EffectHandler = (ctx) => {
       const damp = ctx.core.battlers().find((battler) => ctx.core.combatant(battler).ability === "damp");
       const side = ctx.core.isDouble ? (damp ?? ctx.attacker) : ctx.foe.ability === "damp" ? ctx.defender : ctx.attacker;
       ctx.emit({ type: "ability", side, ability: "damp" });
-      ctx.fail("damp");
+      ctx.fail("damp", side, "damp");
       ctx.endSpread = true;
       return;
     }
@@ -194,7 +195,7 @@ const explosion: EffectHandler = (ctx) => {
 };
 
 const ohko: EffectHandler = (ctx) => {
-  if (!ctx.protectCheck()) return ctx.reportMiss();
+  if (!noAccuracyCalc(ctx, true)) return;
   ctx.typeCalc();
   if (ctx.noEffect) return hitFromAnimation(ctx);
   const user = ctx.user;
@@ -212,7 +213,7 @@ const ohko: EffectHandler = (ctx) => {
   if (!success) {
     ctx.flags.missed = true;
     if (user.level >= foe.level) ctx.reportMiss();
-    else ctx.fail("ohko-unaffected");
+    else ctx.fail("ohko-unaffected", ctx.defender);
     return;
   }
   if (ctx.core.state.volatile[ctx.defender].endured) {
@@ -365,7 +366,7 @@ const teleport: EffectHandler = (ctx) => {
   if (check.result === "forbidden") return ctx.fail();
   if (check.result === "failure") {
     if (check.ability) ctx.emit({ type: "ability", side: check.side, ability: check.ability, message: "prevents-escape" });
-    return ctx.fail("prevents-escape");
+    return ctx.fail("made-ineffective", check.side, check.ability);
   }
   ctx.message("fled-from-battle", { side: ctx.attacker });
   ctx.core.wildState.outcome = ctx.attacker === "player" ? { type: "fled" } : { type: "foe-fled" };

@@ -103,7 +103,8 @@ export type BattleEventOf<B extends string> =
   /** `announced`: a frase da volta já saiu antes do Pursuit (mensagem "return-mon"); aqui só a animação de recolher. */
   | { type: "withdraw"; side: B; partyIndex: number; name: string; announced?: true }
   | { type: "move-used"; side: B; move: string }
-  | { type: "move-failed"; side: B; move: string; reason: string }
+  /** `target`: quem a frase da falha nomeia, quando não é quem usou o golpe; `ability`: a habilidade citada nela. */
+  | { type: "move-failed"; side: B; move: string; reason: string; target?: B; ability?: string }
   | { type: "move-missed"; side: B; move: string }
   | { type: "no-pp"; side: B; move: string }
   | { type: "damage"; side: B; amount: number; hp: number; maxHp: number; effectiveness: number; critical: boolean; cause: "move" | "recoil" | "status" | "weather" | "confusion" | "disobedient" | "leech-seed" | "item" | "other" }

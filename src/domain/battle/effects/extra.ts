@@ -135,7 +135,7 @@ const present: EffectHandler = (ctx) => {
     return;
   }
   const foe = ctx.foe;
-  if (foe.hp === foe.maxHp) return ctx.fail("hp-full");
+  if (foe.hp === foe.maxHp) return ctx.fail("hp-full", ctx.defender);
   ctx.flags.doesntAffect = false;
   ctx.core.heal(ctx.defender, Math.max(Math.trunc(foe.maxHp / 4), 1), "present");
 };
@@ -174,7 +174,7 @@ const bellyDrum: EffectHandler = (ctx) => {
 };
 
 const painSplit: EffectHandler = (ctx) => {
-  if (!noAccuracyCalc(ctx, true)) return ctx.fail();
+  if (!noAccuracyCalc(ctx, true)) return;
   if (substituteBlocks(ctx)) return;
   const user = ctx.user;
   const foe = ctx.foe;
@@ -229,7 +229,7 @@ const roar: EffectHandler = (ctx) => {
     ctx.flags.failed = true;
     return ctx.message("anchored-itself", { side: ctx.defender });
   }
-  if (!ctx.protectCheck()) return ctx.fail();
+  if (!noAccuracyCalc(ctx, true)) return;
   if (!ctx.accuracyCheck()) return ctx.reportMiss();
   if (user.level < foe.level) {
     const roll = ctx.random() & 0xff;
@@ -248,7 +248,7 @@ const curse: EffectHandler = (ctx) => {
   const user = ctx.user;
   if (hasType(user, "ghost")) {
     if (substituteBlocks(ctx)) return;
-    if (!noAccuracyCalc(ctx, true)) return ctx.fail();
+    if (!noAccuracyCalc(ctx, true)) return;
     const target = ctx.foe.volatile;
     if (target.cursed) return ctx.fail();
     target.cursed = true;
@@ -265,7 +265,7 @@ const curse: EffectHandler = (ctx) => {
 };
 
 const meanLook: EffectHandler = (ctx) => {
-  if (!ctx.protectCheck()) return ctx.fail();
+  if (!noAccuracyCalc(ctx, false)) return;
   const target = ctx.foe.volatile;
   if (target.trappedBy) return ctx.fail();
   if (substituteBlocks(ctx)) return;
@@ -274,7 +274,7 @@ const meanLook: EffectHandler = (ctx) => {
 };
 
 const spite: EffectHandler = (ctx) => {
-  if (!ctx.accuracyCheck()) return ctx.fail();
+  if (!ctx.accuracyCheck()) return ctx.failMissed();
   const foe = ctx.foe;
   const last = foe.volatile.lastMove;
   const moves = battleMoves(ctx.core.data, ctx.core.state, ctx.defender);
@@ -354,8 +354,8 @@ const eruption: EffectHandler = (ctx) => {
 
 const tickle: EffectHandler = (ctx) => {
   const stages = ctx.foe.volatile.stages;
-  if (stages.attack === -MAX_STAT_STAGE && stages.defense === -MAX_STAT_STAGE) return ctx.fail("stats-wont-decrease");
-  if (!ctx.accuracyCheck()) return ctx.fail();
+  if (stages.attack === -MAX_STAT_STAGE && stages.defense === -MAX_STAT_STAGE) return ctx.fail("stats-wont-decrease", ctx.defender);
+  if (!ctx.accuracyCheck()) return ctx.failMissed();
   ctx.core.changeStat(ctx.defender, "attack", -1, { allowMessages: true, byOpponent: true });
   ctx.core.changeStat(ctx.defender, "defense", -1, { allowMessages: true, byOpponent: true });
 };
@@ -371,7 +371,7 @@ const memento: EffectHandler = (ctx) => {
     ctx.core.changeStat(ctx.defender, "attack", -2, { allowMessages: true, byOpponent: true });
     ctx.core.changeStat(ctx.defender, "spAttack", -2, { allowMessages: true, byOpponent: true });
   } else {
-    ctx.emit({ type: "move-failed", side: ctx.attacker, move: ctx.move.name, reason: "protected" });
+    ctx.emit({ type: "move-failed", side: ctx.attacker, move: ctx.move.name, reason: "protected", target: ctx.defender });
   }
   ctx.tryFaint(ctx.attacker);
 };
@@ -407,7 +407,7 @@ const teeterDance: EffectHandler = (ctx) => {
     return;
   }
   if (substituteBlocks(ctx)) return;
-  if (foe.volatile.confusion > 0) return ctx.fail("already-confused");
+  if (foe.volatile.confusion > 0) return ctx.fail("already-confused", ctx.defender);
   if (foe.hp === 0) return;
   if (!ctx.accuracyCheck()) return ctx.reportMiss();
   if (safeguardBlocks(ctx)) return;

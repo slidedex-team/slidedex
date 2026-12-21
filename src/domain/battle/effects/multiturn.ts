@@ -7,7 +7,7 @@ import { requireMove } from "../data.js";
 import { MoveContext } from "../move.js";
 import { BATTLER_IDS, MAX_STAT_STAGE, opposite, type QueuedAction } from "../state.js";
 import type { BattlerId } from "../types.js";
-import { hitFromAnimation, hitScript, reportNoDamage, safeguardBlocks, statusEffect, typeCalc2 } from "./common.js";
+import { hitFromAnimation, hitScript, noAccuracyCalc, reportNoDamage, safeguardBlocks, statusEffect, typeCalc2 } from "./common.js";
 import {
   cancelMultiTurnMoves,
   encoredSlotOf,
@@ -324,9 +324,7 @@ const yawn: EffectHandler = (ctx) => {
   }
   if (hasSubstitute(core.state, ctx.defender)) return ctx.fail();
   if (safeguardBlocks(ctx)) return;
-  if (!hasLockOn(core.state, ctx.attacker, ctx.defender)) {
-    if (multiTurnOf(core.state, ctx.defender).semiInvulnerable || ctx.isDefenderProtected()) return ctx.fail();
-  }
+  if (!noAccuracyCalc(ctx, true)) return;
   if (uproarKeepsAwake(core.state, foe.ability)) return ctx.fail();
   const target = multiTurnOf(core.state, ctx.defender);
   if (target.yawn > 0 || foe.instance.status) return ctx.fail();
@@ -431,7 +429,7 @@ const grudge: EffectHandler = (ctx) => {
 /** BattleScript_EffectLockOn + Cmd_setalwayshitflag */
 const lockOn: EffectHandler = (ctx) => {
   if (hasSubstitute(ctx.core.state, ctx.defender)) return ctx.fail();
-  if (!ctx.accuracyCheck()) return ctx.fail();
+  if (!ctx.accuracyCheck()) return ctx.failMissed();
   const target = multiTurnOf(ctx.core.state, ctx.defender);
   target.lockOn = 2;
   target.lockOnBy = ctx.attacker;
@@ -454,7 +452,7 @@ const charge: EffectHandler = (ctx) => {
 
 /** Cmd_disablelastusedattack */
 const disable: EffectHandler = (ctx) => {
-  if (!ctx.accuracyCheck()) return ctx.fail();
+  if (!ctx.accuracyCheck()) return ctx.failMissed();
   const target = multiTurnOf(ctx.core.state, ctx.defender);
   const last = ctx.foe.volatile.lastMove;
   const moves = battleMoves(ctx.core.data, ctx.core.state, ctx.defender);
@@ -481,7 +479,7 @@ const encore: EffectHandler = (ctx) => {
 };
 
 const taunt: EffectHandler = (ctx) => {
-  if (!ctx.accuracyCheck()) return ctx.fail();
+  if (!ctx.accuracyCheck()) return ctx.failMissed();
   const target = multiTurnOf(ctx.core.state, ctx.defender);
   if (target.taunt !== 0) return ctx.fail();
   target.taunt = 2;
@@ -489,7 +487,7 @@ const taunt: EffectHandler = (ctx) => {
 };
 
 const torment: EffectHandler = (ctx) => {
-  if (!ctx.accuracyCheck()) return ctx.fail();
+  if (!ctx.accuracyCheck()) return ctx.failMissed();
   const target = multiTurnOf(ctx.core.state, ctx.defender);
   if (target.torment) return ctx.fail();
   target.torment = true;
@@ -518,7 +516,7 @@ const imprison: EffectHandler = (ctx) => {
 
 /** Cmd_tryinfatuating */
 const attract: EffectHandler = (ctx) => {
-  if (!ctx.accuracyCheck()) return ctx.fail();
+  if (!ctx.accuracyCheck()) return ctx.failMissed();
   const foe = ctx.foe;
   if (foe.ability === "oblivious") {
     ctx.flags.failed = true;
