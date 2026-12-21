@@ -114,3 +114,21 @@ test("Poké Flute fora da batalha: acorda quem dorme na equipe e não sai da moc
   assert.match(await usePokeFluteOnField(container, "u1"), /Que música animada/);
   assert.equal(canUseFromBag("poke-flute", [owned]), true);
 });
+
+test("Sacred Ash revive todos os desmaiados com HP cheio e só gasta se alguém voltou (ItemUseCB_SacredAsh)", async () => {
+  const { container, game, bag, pokemon } = await setup();
+  const mon = (species: number, seed: number) => createPokemon(data, { species, level: 30, versionGroup: "firered-leafgreen", otId: 1, shiny: false }, seededRng(seed));
+  const { owned: fainted1 } = await game.addPokemon("u1", { ...mon(25, 1), hp: 0 }, null);
+  const { owned: healthy } = await game.addPokemon("u1", { ...mon(19, 2), hp: 5 }, null);
+  const { owned: fainted2 } = await game.addPokemon("u1", { ...mon(16, 3), hp: 0 }, null);
+  await bag.add("u1", "sacred-ash", 2);
+  const text = textOf(await useItemFromBag(container, "u1", "sacred-ash", 1));
+  assert.match(text, /Sacred Ash/);
+  assert.equal((await pokemon.findById(fainted1.id))!.data.hp, null);
+  assert.equal((await pokemon.findById(fainted2.id))!.data.hp, null);
+  assert.equal((await pokemon.findById(healthy.id))!.data.hp, 5);
+  assert.equal((await bag.get("u1"))["sacred-ash"], 1);
+
+  assert.match(textOf(await useItemFromBag(container, "u1", "sacred-ash", 0)), /Não teria nenhum efeito/);
+  assert.equal((await bag.get("u1"))["sacred-ash"], 1);
+});

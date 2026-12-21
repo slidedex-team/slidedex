@@ -73,8 +73,8 @@ const stone: FieldItem = { use: "evolution-stone", effect: bytes({ 4: ITEM4_EVO_
 /**
  * gItemEffectTable (src/data/pokemon/item_effects.h), só com os itens que têm uso fora da batalha.
  * X Attack/Defend/Speed/Accuracy/Special, Guard Spec, Dire Hit, Yellow/Red Flute e Persim Berry são
- * ItemUseOutOfBattle_CannotUse (FRLG: FieldUseFunc_OakStopsYou). Sacred Ash (equipe inteira) e Enigma
- * Berry (dados do e-Reader) ficam de fora.
+ * ItemUseOutOfBattle_CannotUse (FRLG: FieldUseFunc_OakStopsYou). Enigma Berry (dados do e-Reader) fica de fora.
+ * O Sacred Ash vale para a equipe inteira (ItemUseCB_SacredAsh em party_menu.c): quem chama passa por cada Pokémon.
  */
 const COMMON_ITEMS: Record<string, FieldItem> = {
   potion: healHp(20),
@@ -108,6 +108,7 @@ const COMMON_ITEMS: Record<string, FieldItem> = {
   "lava-cookie": cure(ITEM3_STATUS_ALL),
   "blue-flute": cure(ITEM3_SLEEP),
   "berry-juice": healHp(20),
+  "sacred-ash": { use: "medicine", effect: bytes({ 0: ITEM0_SACRED_ASH, 4: ITEM4_REVIVE | ITEM4_HEAL_HP }, ITEM6_HEAL_HP_FULL) },
   "hp-up": vitamin({ 4: ITEM4_EV_HP }),
   protein: vitamin({ 4: ITEM4_EV_ATK }),
   iron: vitamin({ 5: ITEM5_EV_DEF }),

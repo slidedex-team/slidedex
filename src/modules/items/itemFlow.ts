@@ -242,6 +242,7 @@ export async function useItemFromBag(container: Container, userId: string, item:
   if (!itemData || !bag[itemData.name]) return card([`Você não tem **${itemData?.displayName ?? item}**.`], COLORS.error);
   const move = machineMove(container, itemData.name);
   if (move) return teachMachine(container, userId, itemData.name, move, owned);
+  if (itemData.name === SACRED_ASH) return useSacredAsh(container, userId, party);
 
   const result = useItem(container.gameData, owned.data, itemData.name, { moveIndex, evolution: { hour: currentHour(), nationalDex: await nationalDexEnabled(container, userId) } });
   if (result.reason === "needs-move") return movePicker(container, userId, itemData.name, slot, owned);
@@ -253,6 +254,30 @@ export async function useItemFromBag(container: Container, userId: string, item:
   const lines = [`Você usou ${container.emojis.item(itemData.name, "")} **${itemData.displayName}** em ${monMention(container, owned.data.species, name)}.`, ...result.messages.map((message) => itemMessage(container, name, message))];
   const flow: PendingFlow = { userId, moves: result.pendingMoves, evolution: result.evolution, shedinjaFrom: null, expiresAt: Date.now() + FLOW_TTL_MS };
   return continueFlow(container, owned.id, lines, flow);
+}
+
+export const SACRED_ASH = "sacred-ash";
+
+/**
+ * ItemUseCB_SacredAsh / Task_SacredAshLoop (party_menu.c): passa pelos seis lugares da equipe aplicando o efeito
+ * (reviver com o HP cheio) em cada desmaiado; o item só sai da mochila se alguém voltou, senão "não terá efeito".
+ */
+async function useSacredAsh(container: Container, userId: string, party: OwnedPokemon[]): Promise<V2Payload> {
+  const label = `${container.emojis.item(SACRED_ASH, "")} **${container.gameData.item(SACRED_ASH)?.displayName ?? "Sacred Ash"}**`;
+  const revived: Array<{ owned: OwnedPokemon; result: ReturnType<typeof useItem> }> = [];
+  for (const owned of party) {
+    const result = useItem(container.gameData, owned.data, SACRED_ASH);
+    if (result.ok) revived.push({ owned, result });
+  }
+  if (revived.length === 0) return card([FAILURES["no-effect"]], COLORS.error);
+  if (!(await container.bag.take(userId, SACRED_ASH, 1))) return card([`Você não tem ${label}.`], COLORS.error);
+  const lines = [`Você usou ${label}.`];
+  for (const { owned, result } of revived) {
+    await container.pokemon.update(owned.id, result.pokemon);
+    const name = pokemonName(container, owned.data);
+    lines.push(...result.messages.map((message) => itemMessage(container, name, message)));
+  }
+  return card(lines);
 }
 
 /** A TM ou HM no Pokémon: "Ligou a TM. Ela contém CUT." e o golpe numa vaga livre ou no lugar de um esquecido. */
