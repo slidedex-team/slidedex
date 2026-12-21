@@ -111,7 +111,7 @@ test("BattleIntroRecordMonsToDex (battle_main.c:2784) e Cmd_switchinanim: o lend
   for (const legendary of [false, true]) {
     const { container, pokemon, leadId } = await setup();
     const seen: number[] = [];
-    (container as { pokedex?: unknown }).pokedex = { markSeen: async (_user: string, entries: (number | { species: number })[]) => void seen.push(...entries.map((entry) => (typeof entry === "number" ? entry : entry.species))) };
+    (container as { pokedex?: unknown }).pokedex = { get: async () => ({ seen: new Set(), caught: new Set() }), markSeen: async (_user: string, entries: (number | { species: number })[]) => void seen.push(...entries.map((entry) => (typeof entry === "number" ? entry : entry.species))) };
     await pokemon.update(leadId, { moves: [{ move: "growl", pp: 40, ppUps: 0 }] });
     assert.ok("payload" in (await startBattle(container, "u1", spawnOf(150, 5), "c", legendary ? { legendary: true } : {})));
     await battleAction(container, "u1", { kind: "move", index: 0 });
@@ -139,4 +139,25 @@ test("golpe novo na batalha: desistir pergunta \"Parar de aprender X?\" antes (C
   assert.match(textOf((await battleMenu(container, "u1", { kind: "main" }))!), /"bt:u1:menu:stop-learn"/);
   assert.match(textOf((await battleAction(container, "u1", { kind: "learn", slot: null }))!), /não aprendeu Water Gun/);
   assert.deepEqual((await pokemon.findById(leadId))!.data.moves.map((slot) => slot.move), known);
+});
+
+test("Repeat Ball e a bolinha da healthbox olham a Pokédex (FLAG_GET_CAUGHT, battle_script_commands.c:9529 e battle_interface.c:1566), não só quem o jogador tem agora", async () => {
+  const { container, battles } = await setup();
+  (container as { pokedex?: unknown }).pokedex = { get: async () => ({ seen: new Set([16]), caught: new Set([16]) }), markSeen: async () => {}, markCaught: async () => {} };
+  const started = await startBattle(container, "u1", spawnOf(16, 3), "c");
+  assert.ok("payload" in started);
+  const state = JSON.parse((await battles.get("u1"))!.state) as { wildAlreadyCaught: boolean };
+  assert.equal(state.wildAlreadyCaught, true, "o Pidgey já capturado e depois solto continua na Pokédex");
+});
+
+test("captura: só a primeira de cada espécie registra os dados na Pokédex (trysetcaughtmondexflags, STRINGID_PKMNDATAADDEDTODEX)", async () => {
+  for (const before of [false, true]) {
+    const { container, bag } = await setup();
+    (container as { pokedex?: unknown }).pokedex = { get: async () => ({ seen: new Set([16]), caught: new Set(before ? [16] : []) }), markSeen: async () => {}, markCaught: async () => {} };
+    await bag.add("u1", "master-ball", 1);
+    await startBattle(container, "u1", spawnOf(16, 3), "c");
+    const json = textOf((await battleAction(container, "u1", { kind: "item", item: "master-ball" }))!);
+    assert.match(json, /foi capturado/);
+    assert.equal(/registrados na Pokédex/.test(json), !before, before ? "já capturado antes" : "primeiro Pidgey");
+  }
 });
