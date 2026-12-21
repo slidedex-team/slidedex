@@ -7,7 +7,7 @@ import { requireMove } from "../data.js";
 import { MoveContext } from "../move.js";
 import { BATTLER_IDS, MAX_STAT_STAGE, opposite, type QueuedAction } from "../state.js";
 import type { BattlerId } from "../types.js";
-import { hitFromAnimation, hitScript, reportNoDamage, safeguardBlocks, statusEffect } from "./common.js";
+import { hitFromAnimation, hitScript, reportNoDamage, safeguardBlocks, statusEffect, typeCalc2 } from "./common.js";
 import {
   cancelMultiTurnMoves,
   encoredSlotOf,
@@ -78,26 +78,6 @@ function hitFromCritCalc(ctx: MoveContext, secondary: () => void): void {
   else ctx.applyDamage();
   secondary();
   ctx.tryFaintTarget();
-}
-
-/** Cmd_typecalc2: só marca os flags, sem mexer no dano. */
-function typeCalc2(ctx: MoveContext): void {
-  const foe = ctx.foe;
-  const result = applyTypeCalc(typeChartFor(ctx.core, ctx.defender), 0, ctx.user, foe, ctx.move.type, ctx.move.power);
-  if (result.levitate) {
-    ctx.flags.missed = true;
-    ctx.flags.doesntAffect = true;
-    ctx.emit({ type: "ability", side: ctx.defender, ability: "levitate" });
-    return;
-  }
-  if (result.noEffect) {
-    ctx.flags.doesntAffect = true;
-    return;
-  }
-  if (result.wonderGuard) {
-    ctx.flags.missed = true;
-    ctx.emit({ type: "ability", side: ctx.defender, ability: "wonder-guard" });
-  }
 }
 
 function failWithMessage(ctx: MoveContext, key: string, params?: Record<string, string | number>): void {
@@ -241,6 +221,12 @@ const furyCutter: EffectHandler = (ctx) => {
   ctx.critCalc();
   ctx.damageCalc();
   ctx.typeCalc();
+  // jumpifmovehadnoeffect BattleScript_FuryCutterHit: o furycuttercalc roda de novo, vê MOVE_RESULT_NO_EFFECT e zera o contador.
+  if (ctx.noEffect) {
+    mt.furyCutter = 0;
+    reportNoDamage(ctx);
+    return;
+  }
   ctx.adjustNormalDamage();
   hitFromAnimation(ctx);
 };
@@ -510,14 +496,22 @@ const torment: EffectHandler = (ctx) => {
   ctx.message("subjected-to-torment", { side: ctx.defender });
 };
 
-/** Cmd_tryimprison: na Gen 3 falha se não houver golpe em comum. */
+/**
+ * Cmd_tryimprison: PressurePPLoseOnUsingImprison tira 1 PP por oponente com Pressure; depois procura golpe em comum com
+ * qualquer oponente (na Gen 3 falha se não houver nenhum).
+ */
 const imprison: EffectHandler = (ctx) => {
-  const mt = multiTurnOf(ctx.core.state, ctx.attacker);
+  const core = ctx.core;
+  const mt = multiTurnOf(core.state, ctx.attacker);
   if (mt.imprison) return ctx.fail();
-  pressurePpLoss(ctx);
-  const own = battleMoves(ctx.core.data, ctx.core.state, ctx.attacker).map((entry) => entry.move);
-  const theirs = new Set(battleMoves(ctx.core.data, ctx.core.state, ctx.defender).map((entry) => entry.move));
-  if (!own.some((move) => theirs.has(move))) return ctx.fail();
+  const foes = core.foesOf(ctx.attacker);
+  const slot = battleMoves(core.data, core.state, ctx.attacker).findIndex((entry) => entry.move === ctx.move.name);
+  for (const foe of foes) {
+    if (slot >= 0 && core.combatant(foe).ability === "pressure") deductPp(core.state, ctx.attacker, slot, 1);
+  }
+  const own = battleMoves(core.data, core.state, ctx.attacker).map((entry) => entry.move);
+  const shares = (foe: BattlerId) => battleMoves(core.data, core.state, foe).some((entry) => own.includes(entry.move));
+  if (!foes.some(shares)) return ctx.fail();
   mt.imprison = true;
   ctx.message("sealed-moves", { side: ctx.attacker });
 };

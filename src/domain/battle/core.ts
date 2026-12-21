@@ -351,23 +351,26 @@ export class BattleCore {
         return { applied: true, doesntAffect: false };
       }
       case "rapid-spin": {
+        // Cmd_rapidspinfree volta para si mesmo (BattleScriptPushCursor) depois de cada script: solta Wrap, Leech Seed e Spikes, nessa ordem.
         const volatile = mon.volatile;
+        const side = this.state.sides[sideOf(effectSide)];
+        let applied = false;
         if (volatile.wrap) {
           this.message("freed-from-wrap", { side: effectSide, move: volatile.wrap.move });
           volatile.wrap = null;
-          return { applied: true, doesntAffect: false };
+          applied = true;
         }
         if (volatile.seededBy) {
           volatile.seededBy = null;
           this.message("freed-from-leech-seed", { side: effectSide });
-          return { applied: true, doesntAffect: false };
+          applied = true;
         }
-        if (this.state.sides[sideOf(effectSide)].spikes) {
-          this.state.sides[sideOf(effectSide)].spikes = 0;
+        if (side.spikes) {
+          side.spikes = 0;
           this.message("spikes-blown-away", { side: effectSide });
-          return { applied: true, doesntAffect: false };
+          applied = true;
         }
-        return none;
+        return applied ? { applied: true, doesntAffect: false } : none;
       }
       case "status":
         return this.applyMajorStatus(effect.status, effectSide, mon, forced, options);

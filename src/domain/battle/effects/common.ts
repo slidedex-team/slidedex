@@ -6,6 +6,8 @@ import type { MoveContext, SecondaryOptions } from "../move.js";
 import { sideOf } from "../state.js";
 import type { BattleStat } from "../types.js";
 import { perHitMoveEnd } from "../abilities.js";
+import { applyTypeCalc } from "../damage.js";
+import { hasLockOn, typeChartFor } from "./multiturn-state.js";
 
 export function statusEffect(status: MajorStatus): MoveEffect {
   return { type: "status", status };
@@ -117,6 +119,40 @@ export function statDownScript(ctx: MoveContext, stat: BattleStat, stages: numbe
     return;
   }
   ctx.core.changeStat(ctx.defender, stat, -stages, { allowMessages: true, byOpponent: true });
+}
+
+/** Cmd_typecalc2: só marca DOESNT_AFFECT/MISSED; super efetivo e pouco efetivo ficam no local `flags` e não chegam ao gMoveResultFlags. */
+export function typeCalc2(ctx: MoveContext): void {
+  const foe = ctx.foe;
+  const result = applyTypeCalc(typeChartFor(ctx.core, ctx.defender), 0, ctx.user, foe, ctx.move.type, ctx.move.power);
+  if (result.levitate) {
+    ctx.flags.missed = true;
+    ctx.flags.doesntAffect = true;
+    ctx.emit({ type: "ability", side: ctx.defender, ability: "levitate" });
+    return;
+  }
+  if (result.noEffect) {
+    ctx.flags.doesntAffect = true;
+    return;
+  }
+  if (result.wonderGuard) {
+    ctx.flags.missed = true;
+    ctx.emit({ type: "ability", side: ctx.defender, ability: "wonder-guard" });
+  }
+}
+
+/**
+ * Cmd_accuracycheck com NO_ACC_CALC / NO_ACC_CALC_CHECK_LOCK_ON: sem sorteio de precisão. O alvo semi-invulnerável
+ * (Fly/Dig/Dive/Bounce) faz falhar, a não ser que quem usa tenha Lock-On nele (só no CHECK_LOCK_ON); o Protect também falha.
+ */
+export function noAccuracyCalc(ctx: MoveContext, checkLockOn: boolean): boolean {
+  const state = ctx.core.state;
+  const lockedOn = checkLockOn && hasLockOn(state, ctx.attacker, ctx.defender);
+  if ((!lockedOn && state.volatile[ctx.defender].multiturn?.semiInvulnerable) || ctx.isDefenderProtected()) {
+    ctx.flags.missed = true;
+    return false;
+  }
+  return true;
 }
 
 export function targetHasSubstitute(ctx: MoveContext): boolean {

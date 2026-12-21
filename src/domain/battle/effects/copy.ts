@@ -14,11 +14,11 @@ import { hasType, speciesOf } from "../combatant.js";
 import type { BattleCore } from "../core.js";
 import { requireMove } from "../data.js";
 import { MoveContext } from "../move.js";
-import { isTrainerTowerBattle, opposite, sideOf, type VolatileState } from "../state.js";
+import { BATTLER_IDS, isTrainerTowerBattle, opposite, sideOf, type VolatileState } from "../state.js";
 import type { BattleEnvironment, BattlerId, FieldEvent } from "../types.js";
-import { getMoveTarget, moveTargets } from "../actions.js";
+import { getMoveTarget, moveTargets, pressureCount } from "../actions.js";
 import { SPECIES_SPINDA } from "../../pokemon/types.js";
-import { hitFromAnimation, hitScript, reportNoDamage } from "./common.js";
+import { hitFromAnimation, hitScript, noAccuracyCalc, reportNoDamage, typeCalc2 } from "./common.js";
 import { MOVES_BY_ID, MOVES_COUNT } from "./move-ids.js";
 import { freshMultiTurn, moveRestriction } from "./multiturn-state.js";
 import { effectHandler, registerEffects, type EffectHandler } from "./registry.js";
@@ -108,11 +108,13 @@ function retractMoveUsed(ctx: MoveContext): void {
   if (index >= 0) ctx.core.events.splice(index, 1);
 }
 
-function refundPressure(ctx: MoveContext): void {
-  if (ctx.moveSlot === null || ctx.move.target === "USER") return;
-  if (ctx.core.combatant(ctx.defender).ability !== "pressure") return;
+/** gSpecialStatuses.ppNotAffectedByPressure: devolve o PP extra da Pressure que o ppreduce não tiraria. */
+export function refundPressure(ctx: MoveContext): void {
+  if (ctx.moveSlot === null) return;
+  const extra = pressureCount(ctx.core, ctx.attacker, ctx.move, ctx.defender);
+  if (!extra) return;
   const pp = battleMovePp(ctx.core.state, ctx.attacker, ctx.moveSlot);
-  if (pp !== null && pp > 0) setBattlePp(ctx.core.state, ctx.attacker, ctx.moveSlot, pp + 1);
+  if (pp !== null && pp > 0) setBattlePp(ctx.core.state, ctx.attacker, ctx.moveSlot, pp + extra);
 }
 
 function pressurePpLose(core: BattleCore, pressureSide: BattlerId, loser: BattlerId, move: string): void {
@@ -219,9 +221,19 @@ export function beginTurn(core: BattleCore): void {
   }
 }
 
+/** SwitchInClearSetData/FaintClearSetData: todo outro batalhador perde o lastTakenMove e o que recebeu deste (lastTakenMoveFrom[i][este]). */
+export function clearLastTakenMoves(core: BattleCore, side: BattlerId): void {
+  for (const other of core.battlers()) {
+    if (other === side) continue;
+    const volatile = core.state.volatile[other];
+    volatile.lastTakenMove = null;
+    if (volatile.lastTakenMoveFrom) delete volatile.lastTakenMoveFrom[side];
+  }
+}
+
 export function onSwitchIn(core: BattleCore, side: BattlerId, previous: VolatileState): void {
   const state = core.state;
-  for (const other of core.isDouble ? core.foesOf(side) : [opposite(side)]) state.volatile[other].lastTakenMove = null;
+  clearLastTakenMoves(core, side);
   const pass = state.batonPass;
   if (!pass || (pass.battler ?? "player") !== side) return;
   state.batonPass = null;
@@ -254,6 +266,7 @@ export function afterMove(core: BattleCore, ctx: MoveContext): void {
   if (!noAttackString.has(ctx)) attacker.lastPrintedMove = chosen;
   if (ctx.move.effect === "BATON_PASS") return;
   if (unavailableMove) attacker.lastMove = null;
+  attacker.lastResultingMove = current.move.name;
   const targetSide = current.target;
   const target = state.volatile[targetSide];
   // MOVEEND_UPDATE_LAST_MOVES: gLastHitBy[target] = atacante se o alvo não desmaiou.
@@ -273,15 +286,8 @@ export function afterMove(core: BattleCore, ctx: MoveContext): void {
     !ctx.noEffect
   ) {
     target.lastTakenMove = chosen;
+    target.lastTakenMoveFrom = { ...target.lastTakenMoveFrom, [ctx.attacker]: chosen };
   }
-}
-
-function noAccuracyCalc(ctx: MoveContext): boolean {
-  if (isSemiInvulnerable(ctx.core, ctx.defender) || ctx.isDefenderProtected()) {
-    ctx.flags.missed = true;
-    return false;
-  }
-  return true;
 }
 
 const transform: EffectHandler = (ctx) => {
@@ -331,8 +337,13 @@ const metronome: EffectHandler = (ctx) => {
   callMove(ctx, move, ctx.moveSlot);
 };
 
+/** Cmd_trymirrormove: o último golpe recebido; sem ele (uma troca limpou), sorteia entre os recebidos de cada batalhador. */
 const mirrorMove: EffectHandler = (ctx) => {
-  const last = ctx.user.volatile.lastTakenMove;
+  const volatile = ctx.user.volatile;
+  const from = volatile.lastTakenMoveFrom ?? {};
+  const valid = BATTLER_IDS.filter((battler) => battler !== ctx.attacker && from[battler]).map((battler) => from[battler]!);
+  let last = volatile.lastTakenMove;
+  if (!last && valid.length) last = valid[ctx.random() % valid.length]!;
   if (!last) {
     refundPressure(ctx);
     ctx.flags.failed = true;
@@ -395,7 +406,7 @@ const mimic: EffectHandler = (ctx) => {
   unavailable.add(ctx);
   const core = ctx.core;
   if (hasSubstitute(core.state, ctx.defender)) return ctx.fail();
-  if (!noAccuracyCalc(ctx)) return ctx.fail();
+  if (!noAccuracyCalc(ctx, true)) return ctx.fail();
   const last = ctx.foe.volatile.lastMove;
   const volatile = ctx.user.volatile;
   if (!last || MIMIC_FORBIDDEN.has(last) || volatile.transform || ctx.moveSlot === null) return ctx.fail();
@@ -503,7 +514,7 @@ const camouflage: EffectHandler = (ctx) => {
 };
 
 const rolePlay: EffectHandler = (ctx) => {
-  if (!noAccuracyCalc(ctx)) return ctx.fail();
+  if (!noAccuracyCalc(ctx, true)) return ctx.fail();
   const ability = ctx.foe.ability;
   if (!ability || ability === "wonder-guard") return ctx.fail();
   ctx.user.volatile.ability = ability;
@@ -511,7 +522,7 @@ const rolePlay: EffectHandler = (ctx) => {
 };
 
 const skillSwap: EffectHandler = (ctx) => {
-  if (!noAccuracyCalc(ctx)) return ctx.fail();
+  if (!noAccuracyCalc(ctx, true)) return ctx.fail();
   const user = ctx.user;
   const foe = ctx.foe;
   if ((!user.ability && !foe.ability) || user.ability === "wonder-guard" || foe.ability === "wonder-guard" || ctx.noEffect) {
@@ -533,7 +544,7 @@ const counterLike =
       return ctx.fail();
     }
     if (!ctx.accuracyCheck()) return ctx.reportMiss();
-    ctx.typeCalc();
+    typeCalc2(ctx);
     ctx.damage = dealt * 2;
     ctx.adjustSetDamage();
     hitFromAnimation(ctx);

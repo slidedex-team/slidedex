@@ -9,7 +9,7 @@ import { MAX_STAT_STAGE, partnerOf, sideOf } from "../state.js";
 import type { BattleStat } from "../types.js";
 import { forceRandomSwitch } from "../switching.js";
 import { switchOutAbilities } from "../abilities.js";
-import { hitFromAnimation, hitScript, safeguardBlocks, statEffect, statusEffect, substituteBlocks, targetHasSubstitute } from "./common.js";
+import { hitFromAnimation, hitScript, noAccuracyCalc, safeguardBlocks, statEffect, statusEffect, substituteBlocks, targetHasSubstitute } from "./common.js";
 import { effectHandler, registerEffects, type EffectHandler } from "./registry.js";
 import { isRooted } from "./multiturn-state.js";
 
@@ -124,7 +124,6 @@ const magnitude: EffectHandler = (ctx) => {
 const present: EffectHandler = (ctx) => {
   if (!ctx.accuracyCheck()) return ctx.reportMiss();
   ctx.typeCalc();
-  ctx.adjustNormalDamage();
   const roll = ctx.random() & 0xff;
   if (roll < 204) {
     withPower(ctx, roll < 102 ? 40 : roll < 178 ? 80 : 120);
@@ -168,15 +167,14 @@ const bellyDrum: EffectHandler = (ctx) => {
   const halfHp = Math.max(Math.trunc(user.maxHp / 2), 1);
   const stages = user.volatile.stages;
   if (stages.attack >= MAX_STAT_STAGE || user.hp <= halfHp) return ctx.fail();
-  const before = stages.attack;
+  // Cmd_maxattackhalvehp: o estágio vai direto a +6 e o script só imprime STRINGID_PKMNCUTHPMAXEDATTACK (sem statbuffchange).
   stages.attack = MAX_STAT_STAGE;
   ctx.core.damage(ctx.attacker, Math.max(Math.trunc(user.maxHp / 2), 1), "other");
-  ctx.emit({ type: "stat-change", side: ctx.attacker, stat: "attack", stages: MAX_STAT_STAGE - before, capped: false });
   ctx.message("belly-drum", { side: ctx.attacker });
 };
 
 const painSplit: EffectHandler = (ctx) => {
-  if (!ctx.protectCheck()) return ctx.fail();
+  if (!noAccuracyCalc(ctx, true)) return ctx.fail();
   if (substituteBlocks(ctx)) return;
   const user = ctx.user;
   const foe = ctx.foe;
@@ -250,7 +248,7 @@ const curse: EffectHandler = (ctx) => {
   const user = ctx.user;
   if (hasType(user, "ghost")) {
     if (substituteBlocks(ctx)) return;
-    if (!ctx.protectCheck()) return ctx.fail();
+    if (!noAccuracyCalc(ctx, true)) return ctx.fail();
     const target = ctx.foe.volatile;
     if (target.cursed) return ctx.fail();
     target.cursed = true;
