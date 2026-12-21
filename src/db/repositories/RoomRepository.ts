@@ -1,4 +1,4 @@
-import { and, eq, gt, inArray, lte, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, lte, sql, type SQL } from "drizzle-orm";
 import type { Database } from "../client.js";
 import { rooms } from "../schema.js";
 
@@ -23,6 +23,12 @@ export class RoomRepository {
   async list<T>(kind: RoomKind, now = Date.now()): Promise<T[]> {
     const rows = await this.db.query.rooms.findMany({ where: and(eq(rooms.kind, kind), gt(rooms.expiresAt, new Date(now))) });
     return rows.map((row) => row.data as T);
+  }
+
+  /** Quantas salas válidas de um tipo passam na condição sobre o data (sem trazer as linhas). */
+  async count(kind: RoomKind, condition: SQL, now = Date.now()): Promise<number> {
+    const [row] = await this.db.select({ total: sql<number | string>`COUNT(*)` }).from(rooms).where(and(eq(rooms.kind, kind), gt(rooms.expiresAt, new Date(now)), condition));
+    return Number(row?.total ?? 0);
   }
 
   async delete(kind: RoomKind, id: string): Promise<void> {

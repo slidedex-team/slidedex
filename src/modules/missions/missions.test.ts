@@ -7,7 +7,15 @@ import { MissionRepository } from "../../db/repositories/MissionRepository.js";
 import { GameData } from "../gamedata/GameData.js";
 import { dayKey, weekKey, type WildEntry } from "../chat/rules.js";
 import { ACHIEVEMENTS, applyProgress, dailyMissions, featuredSpecies, lifetimeStep, missionStep, newAchievements, TOTAL_PERIOD, WEEKLY_EVENTS_FROM, weeklyMissions, type AchievementStats, type Mission, type ProgressEvent } from "./rules.js";
-import { checkAchievements, recordProgress } from "./service.js";
+import { achievementStats, checkAchievements, recordProgress } from "./service.js";
+import { CampaignRepository } from "../../db/repositories/CampaignRepository.js";
+import { PokedexRepository } from "../../db/repositories/PokedexRepository.js";
+import { PokemonRepository } from "../../db/repositories/PokemonRepository.js";
+import { RoomRepository } from "../../db/repositories/RoomRepository.js";
+import { SeasonRepository } from "../../db/repositories/SeasonRepository.js";
+import { TrainerRepository } from "../../db/repositories/TrainerRepository.js";
+import { createPokemon } from "../../domain/pokemon/create.js";
+import { newGame } from "../campaign/state.js";
 
 const NOW = Date.UTC(2026, 11, 15, 15);
 
@@ -79,7 +87,7 @@ test("missões no jogo: paga a cumprida, o bônus de fechar todas e desbloqueia 
     trainers: {
       find: async () => ({ userId: "u1" }),
       earn: async (id: string, amount: number) => void money.set(id, (money.get(id) ?? 0) + amount),
-      rankingStats: async () => [{ caught: 1, shinies: 0, badges: 0, hallOfFame: 0, playMs: 0 }],
+      achievementCounts: async () => ({ caught: 1, shinies: 0, badges: 0, hallOfFame: 0, playMs: 0 }),
     },
     bag: { add: async (_id: string, item: string, quantity: number) => void bag.push([item, quantity]) },
     campaigns: { get: async () => undefined },
@@ -133,10 +141,10 @@ test("conquistas do servidor: aparição, Surto, batalhas entre jogadores e torn
     gameData: await GameData.load(),
     config: { discord: { prefix: "." } },
     emojis: { item: () => "", type: () => "" },
-    trainers: { find: async () => ({ userId: "u1" }), earn: async () => undefined, rankingStats: async () => [{ caught: 0, shinies: 0, badges: 0, hallOfFame: 0, playMs: 0, linkWins: 10 }] },
+    trainers: { find: async () => ({ userId: "u1" }), earn: async () => undefined, achievementCounts: async () => ({ caught: 0, shinies: 0, badges: 0, hallOfFame: 0, playMs: 0, linkWins: 10 }) },
     bag: { add: async () => undefined },
     campaigns: { get: async () => undefined },
-    rooms: { list: async (kind: string) => (kind === "tournament-final" ? [{ players: ["u2", "u1"] }] : []) },
+    rooms: { count: async (kind: string) => (kind === "tournament-final" ? 1 : 0) },
   } as unknown as Container;
   const lines = await recordProgress(container, { kind: "sighting", userId: "u1", finished: true }, NOW);
   for (const title of ["Caça-Aparições", "Duelista", "Finalista"]) assert.ok(lines.some((line) => line.includes("**" + title + "**")), title);
@@ -155,10 +163,70 @@ test("conquistas: duas checagens ao mesmo tempo (o .conquistas e o fim do tornei
   const container = {
     missions,
     activity: (event: { kind: string; title?: string }) => void activity.push(event.kind + ":" + event.title),
-    trainers: { rankingStats: async () => [{ caught: 1, shinies: 0, badges: 0, hallOfFame: 0, playMs: 0 }] },
+    trainers: { achievementCounts: async () => ({ caught: 1, shinies: 0, badges: 0, hallOfFame: 0, playMs: 0 }) },
     campaigns: { get: async () => undefined },
   } as unknown as Container;
   const [a, b] = await Promise.all([checkAchievements(container, "u1", NOW), checkAchievements(container, "u1", NOW)]);
   assert.equal([...a, ...b].filter((entry) => entry.id === "caught-1").length, 1);
   assert.deepEqual(activity, ["achievement:Novato"]);
+});
+
+test("conquistas: os números saem com consultas leves (sem ler o save inteiro nem listar todos os torneios) e dão o mesmo resultado", async () => {
+  const db = await openDatabase("memory:");
+  const trainers = new TrainerRepository(db);
+  const campaigns = new CampaignRepository(db);
+  const pokemon = new PokemonRepository(db);
+  const pokedex = new PokedexRepository(db);
+  const chat = new ChatRepository(db);
+  const missions = new MissionRepository(db);
+  const seasons = new SeasonRepository(db);
+  const rooms = new RoomRepository(db);
+  const gameData = await GameData.load();
+  await trainers.create("u1", { trainerId: 1, secretId: 2 }, { gender: "female", clockOffset: 0 });
+  await trainers.raisePlayMs("u1", 5 * 3_600_000);
+  for (let index = 0; index < 3; index++) await trainers.addLinkBattle(["u1"], "win");
+  const game = newGame();
+  await campaigns.save("u1", { ...game, flags: [...game.flags, "FLAG_BADGE01_GET", "FLAG_BADGE02_GET", "FLAG_BADGE05_GET"], vars: { ...game.vars, SLIDEDEX_STAT_HATCHED_EGGS: 4 }, hallOfFame: [{ at: "2026-12-01T00:00:00Z", mons: [] }, { at: "2026-12-02T00:00:00Z", mons: [] }] });
+  for (const [index, [species, shiny]] of ([[1, false], [4, true], [7, false]] as const).entries()) await pokemon.insert("u1", index + 1, createPokemon(gameData, { species, level: 10, versionGroup: "firered-leafgreen", otId: 1, shiny }), null);
+  await pokedex.markCaught("u1", [1, 16, 19]);
+  await chat.savePlayer("u1", { day: "2026-12-21", dayMessages: 3, friendshipDay: 0, streak: 2, streakDay: null, bestStreak: 9, eggSteps: 0, messages: 321 });
+  await missions.save("u1", "d:2026-12-20", { progress: {}, done: ["a", "b"] });
+  await missions.save("u1", TOTAL_PERIOD, { progress: { sightings: 7, sightingWins: 2, outbreak: 11 }, done: [] });
+  for (const [season, place] of [["2026-10", 1], ["2026-11", 3]] as const) {
+    await seasons.add("u1", season, 50);
+    await seasons.claimPlace("u1", season, place);
+  }
+  await rooms.save("tournament-win", "g1:a", { userId: "u1" }, 253_402_300_799_000);
+  await rooms.save("tournament-win", "g2:b", { userId: "u2" }, 253_402_300_799_000);
+  await rooms.save("tournament-final", "g1:a", { players: ["u1", "u2"] }, 253_402_300_799_000);
+  await rooms.save("tournament-final", "g3:c", { players: ["u3", "u1"] }, 253_402_300_799_000);
+  await rooms.save("tournament-final", "g4:d", { players: ["u3", "u4"] }, 253_402_300_799_000);
+  const heavy = <T extends object>(repo: T, names: string[]) => Object.assign(Object.create(repo) as T, Object.fromEntries(names.map((name) => [name, async () => assert.fail("chamou " + name)])));
+  const container = {
+    trainers: heavy(trainers, ["rankingStats"]),
+    campaigns: heavy(campaigns, ["get", "all"]),
+    rooms: heavy(rooms, ["list"]),
+    chat,
+    missions,
+    seasons,
+  } as unknown as Container;
+  assert.deepEqual(await achievementStats(container, "u1"), {
+    caught: 5,
+    shinies: 1,
+    badges: 3,
+    hallOfFame: 2,
+    playMs: 5 * 3_600_000,
+    hatched: 4,
+    bestStreak: 9,
+    chatMessages: 321,
+    missions: 2,
+    podiums: 2,
+    wins: 1,
+    tournaments: 1,
+    finals: 2,
+    linkWins: 3,
+    sightings: 7,
+    sightingWins: 2,
+    outbreak: 11,
+  });
 });

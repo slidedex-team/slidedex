@@ -1,3 +1,6 @@
+import { sql } from "drizzle-orm";
+import { rooms as roomsTable } from "../../db/schema.js";
+import { jsonArray } from "../../db/sql.js";
 import type { Container } from "../../core/container.js";
 import { TYPE_LABELS } from "../presentation/labels.js";
 import { monMention } from "../pokemon/monEmoji.js";
@@ -97,27 +100,35 @@ export async function currentMissions(container: Container, userId: string, now 
 
 /** Os números das conquistas. */
 export async function achievementStats(container: Container, userId: string): Promise<AchievementStats> {
-  const [stats] = await container.trainers.rankingStats(userId);
-  const vars = (await container.campaigns.get(userId))?.state.vars ?? {};
-  const chat = await container.chat?.player(userId);
-  const total = (await container.missions?.get(userId, TOTAL_PERIOD)) ?? { progress: {}, done: [] };
+  // roda a cada mensagem que conta no chat: só os números que as conquistas usam, e as consultas ao mesmo tempo
+  const rooms = container.rooms;
+  const [stats, chat, total, missions, podiums, tournaments, finals] = await Promise.all([
+    container.trainers.achievementCounts(userId),
+    container.chat?.player(userId),
+    container.missions?.get(userId, TOTAL_PERIOD),
+    container.missions?.completed(userId),
+    container.seasons?.podiums(userId),
+    rooms ? rooms.count("tournament-win", sql`${roomsTable.data} ->> 'userId' = ${userId}`).catch(() => 0) : 0,
+    rooms ? rooms.count("tournament-final", sql`EXISTS (SELECT 1 FROM json_array_elements_text(${jsonArray(sql`${roomsTable.data} -> 'players'`)}) AS player(value) WHERE player.value = ${userId})`).catch(() => 0) : 0,
+  ]);
+  const progress = (total ?? { progress: {} as Record<string, number> }).progress;
   return {
     caught: stats?.caught ?? 0,
     shinies: stats?.shinies ?? 0,
     badges: stats?.badges ?? 0,
     hallOfFame: stats?.hallOfFame ?? 0,
     playMs: stats?.playMs ?? 0,
-    hatched: Number(vars.SLIDEDEX_STAT_HATCHED_EGGS ?? 0) || 0,
+    hatched: stats?.hatched ?? 0,
     bestStreak: chat?.bestStreak ?? 0,
     chatMessages: chat?.messages ?? 0,
-    missions: (await container.missions?.completed(userId)) ?? 0,
-    ...((await container.seasons?.podiums(userId)) ?? { podiums: 0, wins: 0 }),
-    tournaments: ((await container.rooms?.list<{ userId: string }>("tournament-win").catch(() => [])) ?? []).filter((win) => win.userId === userId).length,
-    finals: ((await container.rooms?.list<{ players: string[] }>("tournament-final").catch(() => [])) ?? []).filter((final) => final.players?.includes(userId)).length,
+    missions: missions ?? 0,
+    ...(podiums ?? { podiums: 0, wins: 0 }),
+    tournaments,
+    finals,
     linkWins: stats?.linkWins ?? 0,
-    sightings: total.progress.sightings ?? 0,
-    sightingWins: total.progress.sightingWins ?? 0,
-    outbreak: total.progress.outbreak ?? 0,
+    sightings: progress.sightings ?? 0,
+    sightingWins: progress.sightingWins ?? 0,
+    outbreak: progress.outbreak ?? 0,
   };
 }
 
