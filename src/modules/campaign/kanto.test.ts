@@ -369,6 +369,118 @@ test("terraço da Celadon Dept. Store: a máquina vende a bebida escolhida (addi
   assert.ok(player.state.flags.includes("FLAG_GOT_TM16_FROM_THIRSTY_GIRL"));
 });
 
+test("Pokémon Mansion: a estátua (só olhando para cima) troca as barreiras de todos os andares e o estado fica salvo em FLAG_POKEMON_MANSION_SWITCH_STATE", async () => {
+  const player = host();
+  await mapEntry.enterMap(player, "MAP_POKEMON_MANSION_1F", 5, 7, "up");
+  const blocked = (map: string, x: number, y: number) => cellCollision(liveCell(world.maps[map]!, player.state.session.tiles, x, y)!) !== 0;
+  assert.deepEqual([blocked("MAP_POKEMON_MANSION_1F", 22, 10), blocked("MAP_POKEMON_MANSION_1F", 31, 18)], [true, false]);
+  const statue = route(player, (key) => key === "b:0");
+  assert.deepEqual(statue.destination.goals.map((goal) => goal.facing), ["up"], "BG_EVENT_PLAYER_FACING_NORTH");
+  texts(player);
+  await go(player, (key) => key === "b:0");
+  assert.equal(pauseOf(player)?.kind, "yesno");
+  await answerScript(player, 0, mapEntry);
+  assert.ok(texts(player).includes(world.texts.PokemonMansion_Text_NotQuiteYet!.slice(0, 6)));
+  assert.ok(!player.state.flags.includes("FLAG_POKEMON_MANSION_SWITCH_STATE"), "Não: nada muda");
+  await go(player, (key) => key === "b:0");
+  await answerScript(player, 1, mapEntry);
+  while (player.state.script) await answerScript(player, 0, mapEntry);
+  assert.ok(player.state.flags.includes("FLAG_POKEMON_MANSION_SWITCH_STATE"));
+  assert.deepEqual([blocked("MAP_POKEMON_MANSION_1F", 22, 10), blocked("MAP_POKEMON_MANSION_1F", 31, 18)], [false, true], "PokemonMansion_EventScript_PressSwitch_1F");
+  assert.equal(player.state.session.tiles?.["5,4"]?.metatile, "METATILE_PokemonMansion_Statue_RedEyes");
+  // PokemonMansion_B1F_OnLoad: o outro andar já entra com as barreiras trocadas
+  await mapEntry.enterMap(player, "MAP_POKEMON_MANSION_B1F", 24, 30, "up");
+  assert.deepEqual([blocked("MAP_POKEMON_MANSION_B1F", 20, 22), blocked("MAP_POKEMON_MANSION_B1F", 33, 20)], [false, true]);
+  await startScript(player, "PokemonMansion_B1F_EventScript_Statue", mapEntry);
+  await answerScript(player, 1, mapEntry);
+  while (player.state.script) await answerScript(player, 0, mapEntry);
+  assert.ok(!player.state.flags.includes("FLAG_POKEMON_MANSION_SWITCH_STATE"), "PokemonMansion_EventScript_ResetSwitch");
+  assert.deepEqual([blocked("MAP_POKEMON_MANSION_B1F", 20, 22), blocked("MAP_POKEMON_MANSION_B1F", 33, 20)], [true, false]);
+  await mapEntry.enterMap(player, "MAP_POKEMON_MANSION_1F", 5, 7, "up");
+  assert.deepEqual([blocked("MAP_POKEMON_MANSION_1F", 22, 10), blocked("MAP_POKEMON_MANSION_1F", 31, 18)], [true, false]);
+});
+
+test("Cinnabar Gym: trancado até pegar a Secret Key da Pokémon Mansion; o quiz certo abre a porta, o errado chama o treinador e vencer também abre", async () => {
+  const player = host();
+  player.state.flags = player.state.flags.filter((flag) => flag !== "FLAG_HIDE_POKEMON_MANSION_B1F_SECRET_KEY");
+  await mapEntry.enterMap(player, "MAP_CINNABAR_ISLAND", 20, 8, "up");
+  texts(player);
+  await go(player, (key) => key === "w:MAP_CINNABAR_ISLAND_GYM#1");
+  while (player.state.script) await answerScript(player, 0, mapEntry);
+  assert.equal(player.state.map, "MAP_CINNABAR_ISLAND", "CinnabarIsland_EventScript_GymDoorLocked");
+  assert.deepEqual([player.state.player.x, player.state.player.y], [20, 6], "ForcePlayerFromDoor");
+  assert.ok(texts(player).includes(world.texts.CinnabarIsland_Text_DoorIsLocked!.slice(0, 6)));
+  // a Secret Key do porão da Mansion (finditem esconde a bola com FLAG_HIDE_POKEMON_MANSION_B1F_SECRET_KEY)
+  await mapEntry.enterMap(player, "MAP_POKEMON_MANSION_B1F", 5, 8, "up");
+  const key = world.maps.MAP_POKEMON_MANSION_B1F!.objects.find((object) => object.script === "PokemonMansion_B1F_EventScript_ItemSecretKey")!;
+  await go(player, (destination) => destination === "o:" + key.id);
+  while (player.state.script) await answerScript(player, 0, mapEntry);
+  assert.ok(player.state.flags.includes("FLAG_HIDE_POKEMON_MANSION_B1F_SECRET_KEY"));
+  // CinnabarIsland_EventScript_CheckUnlockGym: VAR_TEMP_1 = 1 e o gatilho da porta para de valer
+  await mapEntry.enterMap(player, "MAP_CINNABAR_ISLAND", 20, 8, "up");
+  await go(player, (key) => key === "w:MAP_CINNABAR_ISLAND_GYM#1");
+  assert.equal(player.state.map, "MAP_CINNABAR_ISLAND_GYM");
+
+  const door1 = () => player.state.session.tiles?.["26,8"]?.metatile;
+  await go(player, (key) => key === "b:2");
+  assert.equal(pauseOf(player)?.kind, "yesno", "CinnabarIsland_Gym_Text_QuizQuestion1");
+  await answerScript(player, 1, mapEntry);
+  while (player.state.script) await answerScript(player, 0, mapEntry);
+  assert.ok(player.state.flags.includes("FLAG_CINNABAR_GYM_QUIZ_1"), "Caterpie evolui para Metapod: sim");
+  assert.ok(door1(), "CinnabarIsland_Gym_EventScript_OpenDoor1");
+  await mapEntry.enterMap(player, "MAP_CINNABAR_ISLAND_GYM", 25, 22, "up");
+  assert.ok(door1(), "CinnabarIsland_Gym_OnLoad abre de novo as portas do quiz já respondido");
+
+  const wrong = host();
+  await mapEntry.enterMap(wrong, "MAP_CINNABAR_ISLAND_GYM", 25, 22, "up");
+  await go(wrong, (key) => key === "b:2");
+  await answerScript(wrong, 0, mapEntry);
+  const battle = pauseOf(wrong);
+  assert.equal(battle?.kind === "battle" && battle.trainer, "TRAINER_BURGLAR_QUINN", "resposta errada: o Quinn vem lutar");
+  assert.deepEqual(wrong.state.session.objects.LOCALID_QUINN, { x: 23, y: 11, facing: "left" }, "CinnabarIsland_Gym_Movement_QuinnApproachLeft");
+  wrong.state.vars.SLIDEDEX_BATTLE_OUTCOME = 1;
+  await continueScript(wrong, mapEntry);
+  while (wrong.state.script) await answerScript(wrong, 0, mapEntry);
+  assert.ok(wrong.state.flags.includes("FLAG_CINNABAR_GYM_QUIZ_1"), "vencendo o Quinn a porta abre");
+});
+
+test("portarias de Saffron: sem o Tea o guarda empurra de volta; com ele (FLAG_GOT_TEA) fica com o Tea e libera as 4 portarias", async () => {
+  const gates = [
+    ["MAP_ROUTE5_SOUTH_ENTRANCE", 4, 2, "down", "w:MAP_SAFFRON_CITY#9", [4, 4]],
+    ["MAP_ROUTE6_NORTH_ENTRANCE", 4, 8, "up", "w:MAP_SAFFRON_CITY#11", [4, 6]],
+    ["MAP_ROUTE7_EAST_ENTRANCE", 2, 5, "right", "w:MAP_SAFFRON_CITY#8", [5, 5]],
+    ["MAP_ROUTE8_WEST_ENTRANCE", 10, 5, "left", "w:MAP_SAFFRON_CITY#10", [7, 5]],
+  ] as const;
+  for (const [map, x, y, facing, exit, pushed] of gates) {
+    const { player, bag } = shopper(0);
+    bag.ITEM_TEA = 1;
+    // as bebidas da máquina não servem: só o Tea da senhora da Celadon Mansion (os GiveSodaPop/GiveLemonade da Route 8 não são usados)
+    bag.ITEM_SODA_POP = 1;
+    await mapEntry.enterMap(player, map, x, y, facing);
+    texts(player);
+    await go(player, (key) => key === exit);
+    while (player.state.script) await answerScript(player, 0, mapEntry);
+    assert.equal(player.state.map, map, map + ": barrado");
+    assert.deepEqual([player.state.player.x, player.state.player.y], pushed, map + ": BlockPlayerEntry");
+    assert.ok(texts(player).includes("Estou de guarda."), map);
+    assert.deepEqual([bag.ITEM_TEA, bag.ITEM_SODA_POP], [1, 1]);
+    player.state.flags.push("FLAG_GOT_TEA");
+    await go(player, (key) => key === exit);
+    while (player.state.script) await answerScript(player, 0, mapEntry);
+    assert.equal(bag.ITEM_TEA, 0, map + ": removeitem ITEM_TEA");
+    assert.equal(player.state.vars.VAR_MAP_SCENE_ROUTE5_ROUTE6_ROUTE7_ROUTE8_GATES, 1, map);
+    assert.ok(texts(player).includes("Vou dividir este Tea com os outros"), map);
+    await go(player, (key) => key === exit);
+    assert.equal(player.state.map, "MAP_SAFFRON_CITY", map + ": passou");
+    // VAR_MAP_SCENE_ROUTE5_ROUTE6_ROUTE7_ROUTE8_GATES vale para as 4 portarias
+    for (const [other, ox, oy, ofacing, oexit] of gates) {
+      await mapEntry.enterMap(player, other, ox, oy, ofacing);
+      await go(player, (key) => key === oexit);
+      assert.equal(player.state.map, "MAP_SAFFRON_CITY", map + " -> " + other);
+    }
+  }
+});
+
 async function untilIdle(player: ScriptHost, answer = 1) {
   for (let guard = 0; guard < 20 && player.state.script; guard++) await answerScript(player, pauseOf(player)?.kind === "yesno" ? answer : 0, mapEntry);
 }
