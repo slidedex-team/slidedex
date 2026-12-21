@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { isJourneyVia } from "../modules/campaign/journey.js";
 import { newGame, type CampaignState, type Journey } from "../modules/campaign/state.js";
 import { lookCode, parseLook, parseRedLook, type LeafLook, type RedLook } from "../modules/look/catalog.js";
 import type { SiteActivity, SiteMon, SiteProfile, SiteScene, SiteState, SiteTravel } from "../modules/site/SiteSync.js";
@@ -92,6 +93,8 @@ function parseJourney(value: unknown): Journey | undefined {
     ...at("stoppedAt"),
     ...at("chat"),
     ...at("total"),
+    // o trajeto escolhido (menos mato, sem treinadores, enfrentando todos): sem ele o site desenharia o mais rápido
+    ...(isJourneyVia(journey.via) ? { via: journey.via } : {}),
     ...(typeof journey.repel === "string" ? { repel: journey.repel } : {}),
     ...(Array.isArray(journey.blocked) ? { blocked: strings(journey.blocked, 50) } : {}),
     ...(Array.isArray(journey.next) ? { next: journey.next.slice(0, 3).flatMap((entry) => (typeof entry?.key === "string" && typeof entry.label === "string" ? [{ key: entry.key.slice(0, 60), label: entry.label.slice(0, 80) }] : [])) } : {}),
