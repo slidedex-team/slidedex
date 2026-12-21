@@ -1651,8 +1651,9 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
         return { steps, arrival: { kind: "script", label: "EventScript_EggHatch" }, label: route.destination.label };
       }
     } else for (let count = 0; count < delta; count++) eggStep(state, undefined, rng);
-    if (repelStep(state, delta)) return { steps, arrival: { kind: "repel" }, label: route.destination.label };
+    // TryStartStepBasedScript: o SafariZoneTakeStep (no TryStartStepCountScript) vem antes do UpdateRepelCounter
     if (safariStep(state, delta)) return { steps, arrival: { kind: "script", label: "SafariZone_EventScript_TimesUp" }, label: route.destination.label };
+    if (repelStep(state, delta)) return { steps, arrival: { kind: "repel" }, label: route.destination.label };
     const cell = liveCell(map, state.session.tiles, node.x, node.y);
     if (cell !== undefined && index < route.path.length) {
       const repelLevel = field?.mons.find((mon) => mon.hp > 0)?.level;

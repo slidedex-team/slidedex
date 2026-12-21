@@ -904,3 +904,21 @@ test("RestartWildEncounterImmunitySteps (overworld.c:764 e :799, battle_setup.c:
   assert.equal(pauseOf(player)?.kind, "wild");
   assert.deepEqual(player.state.encounter, { steps: 0, buff: 0, prevBehavior: 33 }, "a batalha do Snorlax (Task_BattleStart)");
 });
+
+test("Safari Zone: o passo da Safari (TryStartStepCountScript) vem antes do Repel (UpdateRepelCounter, field_control_avatar.c:626-628)", async () => {
+  const player = host();
+  await mapEntry.enterMap(player, "MAP_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE", 4, 4, "up");
+  await startScript(player, "FuchsiaCity_SafariZone_Entrance_EventScript_EntryTriggerMid", mapEntry);
+  await untilIdle(player);
+  player.state.vars.SLIDEDEX_SAFARI_STEPS = 10;
+  player.state.vars.VAR_REPEL_STEP_COUNT = 1;
+  const route = reachable(player).find((entry) => entry.steps > 1)!;
+  const walked = walk(player, route, never);
+  assert.deepEqual(walked.arrival, { kind: "repel" });
+  assert.equal(player.state.vars.SLIDEDEX_SAFARI_STEPS, 9, "o passo em que o Repel acaba também conta na Safari");
+  player.state.vars.SLIDEDEX_SAFARI_STEPS = 1;
+  player.state.vars.VAR_REPEL_STEP_COUNT = 5;
+  const last = walk(player, reachable(player).find((entry) => entry.steps > 1)!, never);
+  assert.deepEqual(last.arrival, { kind: "script", label: "SafariZone_EventScript_TimesUp" });
+  assert.equal(player.state.vars.VAR_REPEL_STEP_COUNT, 5, "o fim da Safari para antes do Repel gastar o passo");
+});
