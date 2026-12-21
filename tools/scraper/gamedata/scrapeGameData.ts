@@ -456,7 +456,8 @@ export async function scrapeGameData(api: PokeApiClient, options: { decompRef?: 
   });
 
   const growthRates = Object.fromEntries(
-    growthApi.map(([key, rate]) => [key, [...rate.levels].sort((a, b) => a.level - b.level).map((level) => level.experience)]),
+    // gExperienceTables (experience_tables.h): o nível 1 vale 1 em todas as curvas (a PokéAPI dá 0)
+    growthApi.map(([key, rate]) => [key, [...rate.levels].sort((a, b) => a.level - b.level).map((level) => (level.level === 1 ? 1 : level.experience))]),
   ) as Record<GrowthRate, number[]>;
 
   const meta: GameDataMeta = {
