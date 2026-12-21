@@ -1,6 +1,6 @@
 import type { Rng } from "../../domain/pokemon/types.js";
 import { mapEntry, resetStateAfterWarpOut, settle, sweetScentEncounter, type WildEncounter } from "./engine.js";
-import { currentMap, formatText, hasFlag, isDark, SAFARI_FLAG, sceneObjects, snapshot, startScript, type ScriptHost } from "./script.js";
+import { currentMap, formatText, hasFlag, isDark, SAFARI_FLAG, sceneObjects, snapshot, startScript, step, type ScriptHost } from "./script.js";
 import type { FieldMove } from "./state.js";
 import { vsSeekerUsable } from "./vsSeeker.js";
 import { isOutdoors, mapLabel, type HealLocation, type World } from "./world.js";
@@ -66,6 +66,12 @@ function cutsDottedHoleDoor(state: ScriptHost["state"]): boolean {
   return !hasFlag(state, DOTTED_HOLE_FLAG) && state.map === "MAP_SIX_ISLAND_RUIN_VALLEY" && state.player.x === 24 && state.player.y === 25 && state.player.facing === "up";
 }
 
+/** CheckObjectGraphicsInFrontOfPlayer: o objeto do mapa logo na frente do jogador, se tiver esse desenho. */
+function objectInFront(host: Pick<ScriptHost, "world" | "state">, gfx: string) {
+  const front = step(host.state.player, host.state.player.facing);
+  return sceneObjects(host.world, host.state).find((object) => object.gfx === gfx && object.x === front.x && object.y === front.y);
+}
+
 function hiddenItemsNear(host: Pick<ScriptHost, "world" | "state">): number[] {
   const { state } = host;
   const map = currentMap(host);
@@ -94,11 +100,17 @@ export function fieldActions(host: ScriptHost): FieldAction[] {
   const escape = map.allowEscaping && state.escapeWarp && world.maps[state.escapeWarp.map];
   if (escape && items.has("escape-rope")) result.push({ key: "f:escape-rope", label: "Usar o Escape Rope", description: "Volta para a entrada: " + mapLabel(state.escapeWarp!.map), emoji: "item:escape-rope" });
   if (moves.flash && isDark(map, state)) move("flash", "Ilumina a caverna escura");
-  if (moves.strength && !hasFlag(state, "FLAG_SYS_USE_STRENGTH") && sceneObjects(world, state).some((object) => object.gfx === "OBJ_EVENT_GFX_PUSHABLE_BOULDER")) move("strength", "Deixa empurrar as pedras grandes deste lugar");
+  // SetUpFieldMove_Strength: a pé e com a pedra grande logo na frente
+  if (moves.strength && !hasFlag(state, "FLAG_SYS_USE_STRENGTH") && !state.surfing && objectInFront(host, "OBJ_EVENT_GFX_PUSHABLE_BOULDER")) move("strength", "Deixa empurrar as pedras grandes deste lugar");
+  // SetUpFieldMove_Cut: a porta do Dotted Hole ou a árvore logo na frente; SetUpFieldMove_RockSmash: a pedra rachada logo na frente
   if (moves.cut && cutsDottedHoleDoor(state)) move("cut", "Usa o Cut na porta com os pontinhos em braile");
+  else if (moves.cut && objectInFront(host, "OBJ_EVENT_GFX_CUT_TREE")) move("cut", "Corta a árvore da frente");
+  if (moves["rock-smash"] && objectInFront(host, "OBJ_EVENT_GFX_ROCK_SMASH_ROCK")) move("rock-smash", "Quebra a pedra rachada da frente");
   if (moves.dig && escape) move("dig", "Cava um túnel até a entrada: " + mapLabel(state.escapeWarp!.map));
   if (moves["sweet-scent"]) move("sweet-scent", "Atrai um Pokémon selvagem na hora");
-  if (isOutdoors(map) && !state.surfing && !safari) {
+  // SetUpFieldMove_Teleport e SetUpFieldMove_Fly só olham o tipo do mapa (Overworld_MapTypeAllowsTeleportAndFly): surfando ou na
+  // Safari Zone também, e o Overworld_ResetStateAfterFly/AfterTeleport tira o jogador da água e do modo Safari
+  if (isOutdoors(map)) {
     const home = world.healLocations.find((location) => location.id === state.respawn);
     if (moves.teleport && home && world.maps[home.map]) move("teleport", "Volta para " + mapLabel(home.map));
     if (moves.fly && flyMapDestinations(host).length) move("fly", "Voa para uma cidade já visitada");
@@ -150,12 +162,29 @@ export async function useFieldAction(host: ScriptHost, key: string, rng: Rng): P
       state.flags.push("FLAG_SYS_FLASH_ACTIVE");
       state.frames.push(snapshot(host, "A caverna ficou iluminada!"));
       return {};
-    case "cut":
+    case "cut": {
+      const tree = cutsDottedHoleDoor(state) ? undefined : objectInFront(host, "OBJ_EVENT_GFX_CUT_TREE");
+      if (tree) {
+        // FieldCallback_CutTree: gSpecialVar_LastTalked é a árvore; o EventScript_FldEffCut (lockall e o efeito) segue no EventScript_CutTreeDown
+        used("cut");
+        state.vars.VAR_LAST_TALKED = tree.id;
+        await startScript(host, "EventScript_CutTreeDown", mapEntry);
+        return {};
+      }
       // CutMoveOpenDottedHoleDoor: a porta do Dotted Hole abre (o barulho, sem texto)
       (state.session.tiles ??= {})["24,24"] = { metatile: "METATILE_SeviiIslands67_DottedHoleDoor_Open", collision: 0 };
       state.flags.push(DOTTED_HOLE_FLAG);
       used("cut");
       return {};
+    }
+    case "rock-smash": {
+      // FieldCallback_UseRockSmash: o EventScript_FldEffRockSmash (lockall e o efeito) segue no EventScript_UseRockSmash, que
+      // quebra a pedra da frente e pode trazer um Pokémon
+      state.vars.VAR_LAST_TALKED = objectInFront(host, "OBJ_EVENT_GFX_ROCK_SMASH_ROCK")!.id;
+      used("rock-smash");
+      await startScript(host, "EventScript_UseRockSmash", mapEntry);
+      return {};
+    }
     case "strength":
       used("strength");
       state.flags.push("FLAG_SYS_USE_STRENGTH");
