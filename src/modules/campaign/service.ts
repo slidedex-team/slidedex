@@ -95,7 +95,7 @@ export function withCampaignLock<T>(userId: string, task: () => Promise<T>): Pro
   locks.set(userId, next);
   void next.finally(() => {
     if (locks.get(userId) === next) locks.delete(userId);
-  });
+  }).catch(() => undefined);
   return next;
 }
 

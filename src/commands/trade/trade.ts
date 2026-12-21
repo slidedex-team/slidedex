@@ -364,15 +364,20 @@ async function handleAction(interaction: ComponentInteraction, container: Contai
         await interaction.update({ ...(await boardCard(container, session)), attachments: [] });
         return;
       }
-      const problem = await blocker(container, session);
+      // os dois confirmaram: daqui em diante outro clique (o Confirmar de novo) espera a troca acabar
+      session.busy = true;
+      const problem = await blocker(container, session).catch((error: unknown) => {
+        session.busy = false;
+        throw error;
+      });
       if (problem) {
+        session.busy = false;
         for (const side of session.sides) side.ready = false;
         await interaction.update({ ...(await boardCard(container, session, problem)), attachments: [] });
         return;
       }
-      session.busy = true;
-      await interaction.deferUpdate();
       try {
+        await interaction.deferUpdate();
         const payload = await execute(container, session);
         await interaction.editReply({ ...payload, attachments: [] });
         const replayId = replayIdOf(payload);
@@ -405,10 +410,10 @@ export async function openTradeInvite(
   if (!mine) return { error: "Você ainda não começou! Use `" + prefix + "cadastro`." };
   if (!theirs) return { error: "**" + to.name + "** ainda não começou a jogar." };
   if (await container.campaigns?.isTraveling(to.userId)) return { error: "**" + to.name + "** está viajando agora. A troca fica para quando a viagem parar." };
-  const open = new Map<string, TradeSession>([...((await container.rooms?.list<TradeSession>("trade").catch(() => [])) ?? []).map((stored) => [stored.id, stored] as const), ...sessions]);
-  if ([...open.values()].some((session) => session.expiresAt > Date.now() && session.sides.some((side) => side.userId === from.userId || side.userId === to.userId))) {
-    return { error: "Um de vocês já está numa troca. Termine ou cancele ela antes." };
-  }
+  const busy = (open: Iterable<TradeSession>) => [...open].some((session) => session.expiresAt > Date.now() && session.sides.some((side) => side.userId === from.userId || side.userId === to.userId));
+  const BUSY = "Um de vocês já está numa troca. Termine ou cancele ela antes.";
+  const stored = (await container.rooms?.list<TradeSession>("trade").catch(() => [])) ?? [];
+  if (busy(new Map<string, TradeSession>([...stored.map((entry) => [entry.id, entry] as const), ...sessions]).values())) return { error: BUSY };
   const session: TradeSession = {
     id: randomUUID().slice(0, 8),
     sides: [
@@ -421,6 +426,8 @@ export async function openTradeInvite(
   };
   const problem = await blocker(container, session);
   if (problem) return { error: problem };
+  // o outro convidou ao mesmo tempo (enquanto as regras eram conferidas): vale a troca que abriu primeiro
+  if (busy(sessions.values())) return { error: BUSY };
   if (options.seated) {
     session.accepted = true;
     saveTrade(container, session);

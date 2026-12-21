@@ -2,6 +2,7 @@ import { Events, MessageFlags } from "discord.js";
 import { errorNotice, ephemeral } from "../../modules/ui/v2.js";
 import { autoAcknowledge } from "../interactions/autoAck.js";
 import { trackBusy } from "../interactions/busy.js";
+import { claimClick } from "../interactions/inflight.js";
 import { bumpScreen, onScreen } from "../../modules/ui/stillSwaps.js";
 import { runAutocomplete, runSlashCommand } from "../slash/run.js";
 import { SLASH_ENABLED } from "../slash/register.js";
@@ -28,6 +29,12 @@ export default defineEvent({
     const ban = await client.container.moderation?.banOf(interaction.user.id, interaction.guildId).catch(() => undefined);
     if (ban) {
       await interaction.reply(ephemeral(errorNotice(bannedText(ban)))).catch(() => undefined);
+      return;
+    }
+    // clique duplo: o segundo clique na tela antiga só confirma o recebimento (os minijogos contam cada clique)
+    const release = interaction.isModalSubmit() || handler.busy === false ? () => undefined : claimClick(interaction.user.id, interaction.message.id);
+    if (!release) {
+      await interaction.deferUpdate().catch(() => undefined);
       return;
     }
     const started = Date.now();
@@ -61,6 +68,7 @@ export default defineEvent({
     } finally {
       stop();
       await busy?.finish().catch(() => undefined);
+      release();
       const elapsed = Date.now() - started;
       if (elapsed > 2_000) client.container.logger.info(`Botão ${prefix} levou ${elapsed} ms`);
     }

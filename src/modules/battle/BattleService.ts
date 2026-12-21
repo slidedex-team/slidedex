@@ -60,7 +60,7 @@ export function withBattleLock<T>(userId: string, task: () => Promise<T>): Promi
   locks.set(userId, next);
   void next.finally(() => {
     if (locks.get(userId) === next) locks.delete(userId);
-  });
+  }).catch(() => undefined);
   return next;
 }
 

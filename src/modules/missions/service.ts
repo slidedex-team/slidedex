@@ -28,7 +28,7 @@ function withLock<T>(userId: string, task: () => Promise<T>): Promise<T> {
   locks.set(userId, next);
   void next.finally(() => {
     if (locks.get(userId) === next) locks.delete(userId);
-  });
+  }).catch(() => undefined);
   return next;
 }
 
