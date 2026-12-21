@@ -212,7 +212,10 @@ export function pokemonDetail(catalog: Catalog, species: SpeciesData) {
   const kanto = t.speciesFlavor(species, "kanto");
   const hoenn = t.speciesFlavor(species, "hoenn");
   const held = species.heldItems["firered-leafgreen"];
-  const heldList = ([held?.common && ["Comum (50%)", held.common], held?.rare && ["Raro (5%)", held.rare]].filter(Boolean) as [string, string][]).map(([chance, name]) => ({ slug: name, nome: catalog.itemByName.get(name)?.displayName ?? name, chance }));
+  // SetWildMonHeldItem (pokemon.c:6038): com o mesmo item nas duas vagas, o selvagem sempre está segurando
+  const heldChances: [string, string | null | undefined][] = held?.common && held.common === held.rare ? [["Sempre (100%)", held.common]] : [["Comum (50%)", held?.common], ["Raro (5%)", held?.rare]];
+  const heldList = heldChances
+    .filter((entry): entry is [string, string] => Boolean(entry[1])).map(([chance, name]) => ({ slug: name, nome: catalog.itemByName.get(name)?.displayName ?? name, chance }));
   const ev = STAT_KEYS.filter((key) => species.evYield[key] > 0).map((key) => species.evYield[key] + " " + STAT_LABELS[key]);
   const row = (name: string) => {
     const move = catalog.moveByName.get(name);
@@ -228,7 +231,9 @@ export function pokemonDetail(catalog: Catalog, species: SpeciesData) {
     ["Crescimento", GROWTH_LABELS[species.growthRate] ?? species.growthRate],
     ["Amizade inicial", String(species.baseFriendship)],
     ["Grupos de ovo", species.eggGroups.map((group) => EGG_GROUP_LABELS[group] ?? group).join(", ")],
-    ["Eclosão", (species.eggCycles * 256).toLocaleString("pt-BR") + " passos"],
+    // TryProduceOrHatchEgg (daycare.c:1157): o contador de 8 bits tira um ciclo a cada 256 passos e o ovo choca no ciclo
+    // seguinte ao que chegou a 0; o primeiro ciclo pode vir logo no passo seguinte, porque o contador é um só
+    ["Eclosão", (species.eggCycles * 256 + 1).toLocaleString("pt-BR") + " a " + ((species.eggCycles + 1) * 256).toLocaleString("pt-BR") + " passos"],
     ["EVs ao derrotar", ev.join(", ") || "–"],
   ];
   return {
