@@ -1,11 +1,11 @@
-import { ContainerBuilder, MessageFlags, type Client } from "discord.js";
+import { ContainerBuilder, MessageFlags, type Client, type Guild } from "discord.js";
 import { guildNames } from "../../commands/trainer/ranking.js";
 import type { Container } from "../../core/container.js";
 import type { Activity } from "../activity/activity.js";
 import { checkAchievements, payReward, rewardLabel } from "../missions/service.js";
 import type { ProgressEvent } from "../missions/rules.js";
 import { COLORS, text } from "../ui/v2.js";
-import { activityPoints, progressPoints, SEASON_POINTS, seasonKey, seasonName, seasonWinners } from "./rules.js";
+import { activityPoints, progressPoints, SEASON_POINTS, seasonEnd, seasonKey, seasonName, seasonWinners } from "./rules.js";
 
 /** Soma pontos na temporada de agora (sem derrubar quem chamou se o banco falhar). */
 export async function addSeasonPoints(container: Container, userId: string, points: number, now = Date.now()): Promise<void> {
@@ -35,9 +35,17 @@ export async function awardSeasons(client: Client, container: Container, now = D
   let awarded = 0;
   const announce = new Map((await container.guildSettings.withAnnouncements().catch(() => [])).map((settings) => [settings.guildId, settings.announceChannelId]));
   for (const season of await seasons.finished(seasonKey(now))) {
-    const rows = await seasons.season(season);
+    const ended = seasonEnd(season);
+    const pending: Guild[] = [];
     for (const guild of client.guilds.cache.values()) {
-      if (await seasons.awarded(guild.id, season)) continue;
+      // o servidor que chegou depois da virada não recebe o pódio de uma temporada que já tinha acabado
+      if (guild.joinedTimestamp && guild.joinedTimestamp > ended) continue;
+      if (!(await seasons.awarded(guild.id, season))) pending.push(guild);
+    }
+    // todos já tiveram o pódio: a temporada antiga não é lida de novo a cada hora
+    if (!pending.length) continue;
+    const rows = await seasons.season(season);
+    for (const guild of pending) {
       const names = await guildNames(guild, rows.map((row) => row.userId));
       const winners = seasonWinners(rows.filter((row) => names.has(row.userId)));
       if (!(await seasons.markAwarded(guild.id, season, now))) continue;
