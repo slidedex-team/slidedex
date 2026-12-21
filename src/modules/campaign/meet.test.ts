@@ -156,3 +156,20 @@ test("encontro no mapa: com 1 Pokémon só (o outro é ovo), batalhar e trocar f
   for (const id of ["mbattle:u2:single", "mbattle:u2:double", "mtrade:u2"]) assert.match(menu, new RegExp('"custom_id":"jg:u1:' + id + '"[^{}]*"disabled":true'), id);
   assert.doesNotMatch(menu, /"custom_id":"jg:u1:mcard:u2"[^{}]*"disabled":true/);
 });
+
+test("encontro no mapa: a tela busca quem está por perto uma vez só (o menu e a imagem usam a mesma busca), e de novo depois que um save muda", async () => {
+  const { container, session, other } = await setup();
+  const repo = container.campaigns;
+  let lookups = 0;
+  for (const name of ["onMap", "traveling", "around"] as const) {
+    const original = (repo as unknown as Record<string, (...args: unknown[]) => Promise<unknown>>)[name]!.bind(repo);
+    Object.assign(repo, { [name]: (...args: unknown[]) => (lookups++, original(...args)) });
+  }
+  const body = json(await buildScreen(session));
+  assert.match(body, /"label":"Falar com red"/);
+  assert.equal(lookups, 1, "uma consulta para o menu e a imagem");
+  other.state.player = { ...other.state.player, x: 6 };
+  await saveSession(other);
+  assert.deepEqual((await meetPlayers(session)).map((player) => player.x), [6], "o save do outro mudou: busca de novo");
+  assert.equal(lookups, 2);
+});

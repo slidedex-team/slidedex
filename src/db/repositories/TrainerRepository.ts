@@ -126,6 +126,22 @@ export class TrainerRepository {
   }
 
   /** Os números do ranking de todos (ou só de um treinador). */
+  /** Só os números das conquistas (missions/service.ts achievementStats), sem os campos do ranking que leem o save inteiro. */
+  async achievementCounts(userId: string): Promise<{ caught: number; shinies: number; badges: number; hallOfFame: number; playMs: number; linkWins: number; hatched: number } | undefined> {
+    const [row] = await selectRows<Record<string, unknown>>(this.db, sql`
+      SELECT t.play_ms AS "playMs", t.link_wins AS "linkWins",
+        (SELECT COUNT(*) FROM (SELECT p.species FROM pokedex p WHERE p.user_id = t.user_id AND p.caught UNION SELECT m.species FROM pokemon m WHERE m.owner_id = t.user_id AND NOT m.is_egg) AS owned) AS "caught",
+        (SELECT COUNT(*) FROM pokemon m WHERE m.owner_id = t.user_id AND m.shiny AND NOT m.is_egg) AS "shinies",
+        (SELECT COUNT(*) FROM json_array_elements_text(${jsonArray(sql`c.state -> 'flags'`)}) AS flag(value) WHERE flag.value IN ('FLAG_BADGE01_GET', 'FLAG_BADGE02_GET', 'FLAG_BADGE03_GET', 'FLAG_BADGE04_GET', 'FLAG_BADGE05_GET', 'FLAG_BADGE06_GET', 'FLAG_BADGE07_GET', 'FLAG_BADGE08_GET')) AS "badges",
+        COALESCE(json_array_length(${jsonArray(sql`c.state -> 'hallOfFame'`)}), 0) AS "hallOfFame",
+        c.state #>> '{vars,SLIDEDEX_STAT_HATCHED_EGGS}' AS "hatched"
+      FROM trainers t LEFT JOIN campaigns c ON c.user_id = t.user_id
+      WHERE t.user_id = ${userId}`);
+    if (!row) return undefined;
+    const num = (value: unknown) => (typeof value === "number" ? value : typeof value === "bigint" ? Number(value) : Number(value ?? 0) || 0);
+    return { caught: num(row.caught), shinies: num(row.shinies), badges: num(row.badges), hallOfFame: num(row.hallOfFame), playMs: num(row.playMs), linkWins: num(row.linkWins), hatched: num(row.hatched) };
+  }
+
   async rankingStats(userId?: string): Promise<RankingStats[]> {
     // os campos do save saem como texto (#>>), como o json_extract do SQLite dava: número, texto ou a lista em JSON
     const rows = await selectRows<Record<string, unknown>>(this.db, sql`

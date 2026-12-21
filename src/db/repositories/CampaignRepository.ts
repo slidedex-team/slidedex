@@ -9,7 +9,23 @@ export class CampaignRepository {
   /** Avisado a cada salvamento (o bot usa para mandar o progresso ao site). */
   onSave: ((userId: string) => void) | undefined;
 
+  private writes = 0;
+  private readonly writesBy = new Map<string, number>();
+
   constructor(private readonly db: Database) {}
+
+  /**
+   * Muda a cada gravação do save de outra pessoa: quem guarda os saves dos outros por um instante (playersHere) sabe
+   * quando estão velhos, sem contar as gravações do próprio jogador.
+   */
+  versionExcept(userId: string): number {
+    return this.writes - (this.writesBy.get(userId) ?? 0);
+  }
+
+  private wrote(userId: string): void {
+    this.writes++;
+    this.writesBy.set(userId, (this.writesBy.get(userId) ?? 0) + 1);
+  }
 
   /** Insígnias da campanha (FLAG_BADGE01_GET..FLAG_BADGE08_GET). */
   async badges(userId: string): Promise<boolean[]> {
@@ -56,6 +72,13 @@ export class CampaignRepository {
     });
   }
 
+  /** Quem pode aparecer neste mapa numa consulta só: quem está nele, saiu dele andando ou está viajando (onMap e traveling juntos). */
+  async around(map: string): Promise<CampaignRow[]> {
+    return this.db.query.campaigns.findMany({
+      where: or(sql`${campaigns.state} ->> 'map' = ${map}`, sql`${campaigns.state} #>> '{travel,scene,map}' = ${map}`, sql`${campaigns.state} #>> '{journey,key}' IS NOT NULL`),
+    });
+  }
+
   /** O cabo do Cable Club: quem está na atendente esperando este jogador (TryTradeLinkup / TryBattleLinkup, cableClub.ts). */
   async linkInvites(userId: string): Promise<CampaignRow[]> {
     return this.db.query.campaigns.findMany({
@@ -65,6 +88,7 @@ export class CampaignRepository {
 
   /** Marca no save que o tempo de jogo já passou pela estimativa (só esse campo, sem mexer no resto do estado). */
   async markPlayClock(userId: string): Promise<void> {
+    this.wrote(userId);
     // o json guarda as chaves na ordem do save: refaz o objeto na mesma ordem, com playClock no fim
     await this.db
       .update(campaigns)
@@ -77,6 +101,7 @@ export class CampaignRepository {
   }
 
   async save(userId: string, state: CampaignState, message?: { channelId: string; messageId: string }): Promise<void> {
+    this.wrote(userId);
     const updatedAt = new Date();
     const set = { state, updatedAt, ...(message ?? {}) };
     await this.db
@@ -88,6 +113,7 @@ export class CampaignRepository {
 
   /** Fim de batalha (BattleService/npcBattle): o script da campanha continua a partir disso. */
   async noteBattle(userId: string, result: { victory: boolean; blackout: boolean; caught?: number; outcome?: number; safariBalls?: number; rng?: number; foe?: { hp: number; status: PokemonInstance["status"] } }): Promise<void> {
+    this.wrote(userId);
     // ler e gravar numa transação, com a linha travada: nada grava o save no meio
     const saved = await this.db.transaction(async (tx) => {
       const [row] = await tx.select().from(campaigns).where(eq(campaigns.userId, userId)).for("update");

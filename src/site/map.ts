@@ -449,6 +449,20 @@ export function markerTag(marker: Pick<Marker, "title" | "kind">): string {
   return shortLabel(marker.title.replace(/^Entrada: /, "Entrar: ").replace(/^Saída para /, "Sair para ").replace(/^Item: /, "").replace(/ \(\d+\)$/, ""));
 }
 
+/** Roda o trabalho de cada item com até limit ao mesmo tempo e devolve os resultados na ordem dos itens. */
+async function inParallel<T, R>(items: T[], work: (item: T) => Promise<R>, limit = 8): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const index = next++;
+      results[index] = await work(items[index]!);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return results;
+}
+
 /** O mapa de Kanto (de Pallet Town até Vermilion City) e cada lugar por dentro, prontos para o site. */
 export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
   const { world } = catalog;
@@ -461,12 +475,14 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
   for (const layer of layers) if (layer.playable) placed.set(layer.id, { map: layer.playable, view: REGION, ox: (layer.dx - minX) * 16, oy: (layer.dy - minY) * 16 });
 
   const interiors = new Map<string, { map: WorldMap; box: { x: number; y: number; width: number; height: number } }>();
-  for (const map of Object.values(world.maps)) {
-    if (placed.has(map.id)) continue;
-    const box = roomBox(await image(map.below));
+  // as imagens abrem várias ao mesmo tempo (o sharp decodifica fora da thread do JavaScript); a ordem fica a do mundo
+  const rooms = Object.values(world.maps).filter((map) => !placed.has(map.id));
+  const boxes = await inParallel(rooms, (map) => image(map.below).then(roomBox));
+  rooms.forEach((map, index) => {
+    const box = boxes[index]!;
     interiors.set(map.id, { map, box });
     placed.set(map.id, { map, view: map.id, ox: -box.x, oy: -box.y });
-  }
+  });
   const locate = (id: string) => placed.get(id);
   const playable = layers.filter((layer) => layer.playable);
   const width = (maxX - minX) * 16;
@@ -676,13 +692,14 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
   }
   const regionAnimBuffer = packAnim(regionAnim);
   const views: MapView[] = [{ id: REGION, label: "Kanto", width, height, version: hash.digest("hex").slice(0, 10), tiles: regionTiles, markers: regionMarkers, areas: regionAreas, ...(regionAnimBuffer ? { anim: regionAnimBuffer } : {}) }];
-  for (const { map, box } of interiors.values()) {
+  const roomPngs = await inParallel([...interiors.values()], ({ map }) => drawRoom(map.id, undefined));
+  for (const [index, { map, box }] of [...interiors.values()].entries()) {
     views.push({
       id: map.id,
       label: mapLabel(map.id),
       width: box.width,
       height: box.height,
-      png: (await drawRoom(map.id, undefined))!,
+      png: roomPngs[index]!,
       markers: markersFor(catalog, placed.get(map.id)!, locate),
       areas: [areaFor(catalog, map, { x: 0, y: 0, w: box.width, h: box.height }, placed)],
       ...(darkMap(map) ? { dark: true } : {}),
