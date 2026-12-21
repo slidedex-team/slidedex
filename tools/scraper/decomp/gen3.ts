@@ -84,6 +84,9 @@ export interface DecompGen3 {
   abilities: Map<number, DecompAbility>;
   evolutions: DecompEvolution[];
   levelUp: Map<string, { level: number; move: string }[]>;
+  /** sTMHMLearnsets e sTutorLearnsets (só pokefirered): espécie -> constantes MOVE_* que ela aprende. */
+  machines?: Map<string, string[]>;
+  tutors?: Map<string, string[]>;
   typeChart: TypeMatchup[];
 }
 
@@ -293,6 +296,62 @@ function parseLevelUp(learnsets: string, pointers: string): Map<string, { level:
   return bySpecies;
 }
 
+/**
+ * O pokefirered compila FireRed e LeafGreen do mesmo código: `#if defined(FIRERED)` ... `#elif defined(LEAFGREEN)` ...
+ * `#endif` (o Deoxys e o Dugtrio em level_up_learnsets.h). Fica só o ramo do FireRed.
+ */
+export function fireRedBranch(source: string): string {
+  const out: string[] = [];
+  let inVersion = false;
+  let keep = true;
+  for (const line of source.split("\n")) {
+    const [, directive, condition = ""] = /^\s*#\s*(if|elif|else|endif)\b(.*)$/.exec(line) ?? [];
+    if ((directive === "if" || directive === "elif") && /\b(FIRERED|LEAFGREEN)\b/.test(condition)) {
+      inVersion = true;
+      keep = /\bFIRERED\b/.test(condition);
+      continue;
+    }
+    if (inVersion && directive === "else") {
+      keep = false;
+      continue;
+    }
+    if (inVersion && directive === "endif") {
+      inVersion = false;
+      keep = true;
+      continue;
+    }
+    if (keep) out.push(line);
+  }
+  return out.join("\n");
+}
+
+/** sTMHMLearnsets: TMHM(TM06_TOXIC) é o golpe MOVE_TOXIC (o nome do item traz o golpe). */
+function parseMachines(source: string): Map<string, string[]> {
+  const bySpecies = new Map<string, string[]>();
+  for (const [species, value] of parseDesignatedArray(source, "sTMHMLearnsets")) {
+    if (species === "SPECIES_NONE") continue;
+    bySpecies.set(species, [...value.matchAll(/TMHM\(\s*[TH]M\d+_(\w+)\s*\)/g)].map((m) => "MOVE_" + m[1]!));
+  }
+  return bySpecies;
+}
+
+/**
+ * sTutorLearnsets (os 15 tutores) e o tutor de Cape Brink, que não está na tabela: CapeBrinkGetMoveToTeachLeadPokemon
+ * (field_specials.c) ensina Frenzy Plant, Blast Burn e Hydro Cannon na ordem de sCapeBrinkCompatibleSpecies.
+ */
+function parseTutors(source: string, fieldSpecials: string): Map<string, string[]> {
+  const bySpecies = new Map<string, string[]>();
+  for (const [species, value] of parseDesignatedArray(source, "sTutorLearnsets")) {
+    if (species === "SPECIES_NONE") continue;
+    bySpecies.set(species, [...value.matchAll(/TUTOR\(\s*(MOVE_\w+)\s*\)/g)].map((m) => m[1]!));
+  }
+  const ultimate = ["MOVE_FRENZY_PLANT", "MOVE_BLAST_BURN", "MOVE_HYDRO_CANNON"];
+  parseList(arrayBody(fieldSpecials, "sCapeBrinkCompatibleSpecies")).forEach((species, index) => {
+    bySpecies.set(species, [...(bySpecies.get(species) ?? []), ultimate[index]!]);
+  });
+  return bySpecies;
+}
+
 function parseTypeChart(source: string): TypeMatchup[] {
   const tokens = splitTopLevel(arrayBody(source, "gTypeEffectiveness"));
   const chart: TypeMatchup[] = [];
@@ -324,7 +383,8 @@ export async function parseGen3Decomp(source: DecompSource): Promise<DecompGen3>
   for (const file of CONSTANT_FILES) parseDefines(await source.read(file), defines);
   defines.set("STANDARD_FRIENDSHIP", defines.get("STANDARD_FRIENDSHIP") ?? 70);
 
-  const [speciesInfo, battleMoves, items, abilities, evolutions, levelUp, levelUpPointers, battleMain] = await Promise.all([
+  const firered = source.repo === "pokefirered";
+  const [speciesInfo, battleMoves, items, abilities, evolutions, rawLevelUp, levelUpPointers, battleMain] = await Promise.all([
     source.read("src/data/pokemon/species_info.h"),
     source.read("src/data/battle_moves.h"),
     source.read(source.repo === "pokeemerald" ? "src/data/items.h" : "src/data/items.json"),
@@ -334,6 +394,13 @@ export async function parseGen3Decomp(source: DecompSource): Promise<DecompGen3>
     source.read("src/data/pokemon/level_up_learnset_pointers.h"),
     source.read("src/battle_main.c"),
   ]);
+  const levelUp = firered ? fireRedBranch(rawLevelUp) : rawLevelUp;
+  const [machines, tutors] = firered
+    ? await Promise.all([
+        source.read("src/data/pokemon/tmhm_learnsets.h").then((text) => parseMachines(fireRedBranch(text))),
+        Promise.all([source.read("src/data/pokemon/tutor_learnsets.h"), source.read("src/field_specials.c")]).then(([text, specials]) => parseTutors(fireRedBranch(text), specials)),
+      ])
+    : [undefined, undefined];
 
   return {
     repo: source.repo,
@@ -345,6 +412,7 @@ export async function parseGen3Decomp(source: DecompSource): Promise<DecompGen3>
     abilities: parseAbilities(abilities, defines),
     evolutions: parseEvolutions(evolutions),
     levelUp: parseLevelUp(levelUp, levelUpPointers),
+    ...(machines && tutors ? { machines, tutors } : {}),
     typeChart: parseTypeChart(battleMain),
   };
 }

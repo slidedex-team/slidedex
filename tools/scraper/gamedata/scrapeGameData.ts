@@ -411,6 +411,16 @@ export async function scrapeGameData(api: PokeApiClient, options: { decompRef?: 
           report.push({ kind: "learnset", subject: apiSpecies.name, field: `${versionGroup}.levelUp`, pokeapi: key(set.levelUp), decomp: key(canonical) });
         }
         set.levelUp = canonical;
+        // TMs/HMs e tutores do FireRed vêm do decomp (a PokéAPI não traz os do Deoxys em FRLG)
+        for (const method of ["machine", "tutor"] as const) {
+          const table = method === "machine" ? decomp.machines : decomp.tutors;
+          if (!table) continue;
+          const fromDecomp = (table.get(constant) ?? []).map(moveNameByConstant);
+          if (!same([...set[method]].sort(), [...fromDecomp].sort())) {
+            report.push({ kind: "learnset", subject: apiSpecies.name, field: `${versionGroup}.${method}`, pokeapi: [...set[method]].sort(), decomp: [...fromDecomp].sort() });
+          }
+          set[method] = fromDecomp;
+        }
       }
       for (const list of [set.machine, set.egg, set.tutor]) list.sort();
       if (set.levelUp.length || set.machine.length || set.egg.length || set.tutor.length) perVersion[versionGroup] = set;

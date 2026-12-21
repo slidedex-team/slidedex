@@ -42,3 +42,22 @@ test("evoluções, learnsets, TMs e experiência", () => {
   assert.equal(data.experienceForLevel("erratic", 100), 600_000);
   assert.equal(data.item("leftovers")?.holdEffect, "LEFTOVERS");
 });
+
+test("learnsets do FireRed seguem o decomp (ramo FIRERED, TMs/HMs e tutores do Deoxys)", () => {
+  // level_up_learnsets.h: o Dugtrio e o Deoxys têm `#if defined(FIRERED)` / `#elif defined(LEAFGREEN)`
+  const dugtrio = data.learnset("dugtrio", "firered-leafgreen")!.levelUp.filter((m) => m.level === 1).map((m) => m.move);
+  assert.deepEqual(dugtrio, ["tri-attack", "scratch", "sand-attack", "growl"]);
+  const deoxys = data.learnset("deoxys", "firered-leafgreen")!;
+  assert.deepEqual(
+    deoxys.levelUp.map((m) => `${m.level}:${m.move}`),
+    ["1:leer", "1:wrap", "5:night-shade", "10:teleport", "15:taunt", "20:pursuit", "25:psychic", "30:superpower", "35:cosmic-power", "40:zap-cannon", "45:psycho-boost", "50:hyper-beam"],
+  );
+  // tutor_learnsets.h [SPECIES_DEOXYS] e tmhm_learnsets.h [SPECIES_DEOXYS] (36 TMs/HMs)
+  assert.deepEqual(deoxys.tutor, ["body-slam", "counter", "double-edge", "dream-eater", "mega-kick", "mega-punch", "mimic", "rock-slide", "seismic-toss", "substitute", "thunder-wave"]);
+  assert.equal(deoxys.machine.length, 36);
+  assert.ok(deoxys.machine.includes("psychic") && deoxys.machine.includes("flash") && !deoxys.machine.includes("earthquake"));
+  // o tutor de Cape Brink (sCapeBrinkCompatibleSpecies) continua nos tutores dos iniciais finais
+  assert.ok(data.learnset("charizard", "firered-leafgreen")!.tutor.includes("blast-burn"));
+  assert.ok(data.learnset("venusaur", "firered-leafgreen")!.tutor.includes("frenzy-plant"));
+  assert.ok(data.learnset("blastoise", "firered-leafgreen")!.tutor.includes("hydro-cannon"));
+});

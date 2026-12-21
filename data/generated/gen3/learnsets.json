@@ -11443,14 +11443,6 @@
         },
         {
           "level": 1,
-          "move": "sand-attack"
-        },
-        {
-          "level": 1,
-          "move": "scratch"
-        },
-        {
-          "level": 1,
           "move": "growl"
         },
         {
@@ -95967,11 +95959,11 @@
         },
         {
           "level": 15,
-          "move": "knock-off"
+          "move": "taunt"
         },
         {
           "level": 20,
-          "move": "spikes"
+          "move": "pursuit"
         },
         {
           "level": 25,
@@ -95979,19 +95971,15 @@
         },
         {
           "level": 30,
-          "move": "snatch"
+          "move": "superpower"
         },
         {
           "level": 35,
-          "move": "iron-defense"
-        },
-        {
-          "level": 35,
-          "move": "amnesia"
+          "move": "cosmic-power"
         },
         {
           "level": 40,
-          "move": "recover"
+          "move": "zap-cannon"
         },
         {
           "level": 45,
@@ -95999,16 +95987,61 @@
         },
         {
           "level": 50,
-          "move": "counter"
-        },
-        {
-          "level": 50,
-          "move": "mirror-coat"
+          "move": "hyper-beam"
         }
       ],
-      "machine": [],
+      "machine": [
+        "aerial-ace",
+        "brick-break",
+        "calm-mind",
+        "cut",
+        "double-team",
+        "facade",
+        "flash",
+        "focus-punch",
+        "frustration",
+        "hidden-power",
+        "hyper-beam",
+        "ice-beam",
+        "light-screen",
+        "protect",
+        "psychic",
+        "rain-dance",
+        "reflect",
+        "rest",
+        "return",
+        "rock-smash",
+        "rock-tomb",
+        "safeguard",
+        "secret-power",
+        "shadow-ball",
+        "shock-wave",
+        "skill-swap",
+        "snatch",
+        "solar-beam",
+        "strength",
+        "sunny-day",
+        "taunt",
+        "thunder",
+        "thunderbolt",
+        "torment",
+        "toxic",
+        "water-pulse"
+      ],
       "egg": [],
-      "tutor": []
+      "tutor": [
+        "body-slam",
+        "counter",
+        "double-edge",
+        "dream-eater",
+        "mega-kick",
+        "mega-punch",
+        "mimic",
+        "rock-slide",
+        "seismic-toss",
+        "substitute",
+        "thunder-wave"
+      ]
     },
     "ruby-sapphire": {
       "levelUp": [
