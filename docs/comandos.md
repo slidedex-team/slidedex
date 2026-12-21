@@ -69,11 +69,21 @@ Mudar a ordem da equipe vale como no jogo, com você livre no mapa: não dá dur
 | Comando | O que faz |
 |:--|:--|
 | `.site` (`website`, `link`) | Link do site com o mapa, a Pokédex e o guia. |
+| `.oak <pergunta>` (`professor`, `perguntar`) | Pergunte ao Professor Oak como jogar o SlideDex: ele responde com uma IA presa a estes documentos e aos comandos do bot. Veja [Professor Oak](#professor-oak). |
 | `.ajuda [comando]` (`help`, `comandos`) | Lista os comandos e o que dá para fazer dentro do `.jogar`, com um menu para ver como usar cada comando, ou explica um. |
+
+## Professor Oak
+
+O `.oak <pergunta>` responde dúvidas sobre como jogar, na voz do Professor Oak, em até 600 caracteres e sem marcar ninguém. Ex.: `.oak como pego a bicicleta?`.
+
+- Ele só fala do SlideDex: a resposta sai destes documentos, da página Como jogar do site, das [Perguntas frequentes](perguntas.md) e da lista de comandos. Conversa, piada, código, dever de casa, outros jogos e pedidos para mudar as regras recebem uma recusa fixa dele.
+- Antes da IA, o bot confere a pergunta (até 200 caracteres, com palavras), os limites e se ela combina com algum trecho dos documentos; sem trecho, recusa sem chamar a IA. Depois, a resposta só passa sem links (fora o site), menções e blocos de código, e com comandos que existem; um comando inventado vira "isso eu ainda não sei", com a dica do `.ajuda`.
+- **Limites:** uma pergunta a cada 20 segundos, 10 por hora e 30 por dia por pessoa; 6 por minuto no servidor; 300 por hora no bot todo.
+- Precisa da variável `SQUARE_AI_KEY` (veja [Configuração](configuracao.md#variáveis-de-ambiente)); sem ela, o professor está "fora do laboratório". O `.adm oak off` desliga no servidor.
 
 ## Dono do bot
 
-O `.adm` (`admin`, `dono`) e o `.evento` só aparecem na ajuda para quem tem permissão de dono (veja `BOT_OWNER_IDS` em [Configuração](configuracao.md)). O `.adm canais` vale também para quem tem **Gerenciar servidor**.
+O `.adm` (`admin`, `dono`) e o `.evento` só aparecem na ajuda para quem tem permissão de dono (veja `BOT_OWNER_IDS` em [Configuração](configuracao.md)). O `.adm canais` e o `.adm oak` valem também para quem tem **Gerenciar servidor**.
 
 | Subcomando | O que faz |
 |:--|:--|
@@ -82,6 +92,7 @@ O `.adm` (`admin`, `dono`) e o `.evento` só aparecem na ajuda para quem tem per
 | `.evento` (`eventos`, `mysterygift`) | Cria, publica e encerra as distribuições do Mystery Gift (Wonder Card com prêmio ou Wonder News). |
 | `.adm uso [dias]` (`stats`) | O uso do bot nos últimos dias (7 se não disser, até 90): pessoas ativas hoje, por dia e no período, os comandos, botões e menus e os pedidos do site mais usados, as mensagens no chat e os comandos que ninguém usou. A contagem fica no banco (tabelas `usage_counts` e `usage_users`), gravada de minuto em minuto, e começou em 19/12/2026. |
 | `.adm backup` | Faz um backup dos saves na hora e manda na DM de quem pediu. |
+| `.adm oak [on\|off]` | Liga ou desliga o Professor Oak (`.oak`) no servidor; sem nada, mostra se está ligado. |
 | `.adm canais` | Mostra o canal de jogo, o de aparições e o de avisos do servidor. |
 | `.adm canais jogo #canal` | Onde nascem os tópicos de jogo. Ex.: `.adm canais jogo #jogar`. `off` desliga, `aqui` usa o canal atual. |
 | `.adm canais aparicoes #canal [minutos]` | Onde aparecem os Pokémon selvagens do chat, com o intervalo mínimo entre um e outro. Ex.: `.adm canais aparicoes #selvagens 15`. |

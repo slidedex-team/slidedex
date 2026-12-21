@@ -1,5 +1,11 @@
 # Changelog
 
+## 21 de dezembro de 2026
+
+- **Pergunte ao Professor Oak:** o novo `.oak <pergunta>` (também `.professor` e `.perguntar`) responde dúvidas sobre como jogar o SlideDex na voz do Professor Oak: "como pego a bicicleta?", "como viajo pelo mapa?", "o que faz o `.estado`?". Ele só usa os documentos do jogo e a lista de comandos, nunca inventa comando, e recusa com uma fala dele tudo o que foge do jogo (conversa, código, dever de casa, outros jogos, pedidos para mudar as regras). Uma pergunta a cada 20 segundos, 10 por hora e 30 por dia por pessoa. Quem gerencia o servidor desliga com `.adm oak off`.
+- O `.ajuda` com algo que não é comando agora sugere perguntar ao Professor Oak.
+- Novo documento de [Perguntas frequentes](docs/perguntas.md): bicicleta, HMs, Pokédex, viagem, trocas e se o jogo salva sozinho.
+
 ## 20 de dezembro de 2026
 
 - **Quem fala nas cenas:** o atendente do Poké Mart de Viridian, que te chama no balcão para entregar a encomenda do Oak, agora aparece com nome e desenho (antes a fala vinha sem ninguém). Vale para toda cena que começa sozinha e em que uma pessoa só anda ou vira para você. A fala do rival sobre o Town Map, no laboratório, aparecia como se fosse do Prof. Oak e agora é do rival; e as falas do Oak nas Poké Balls da mesa ganharam o nome dele.
