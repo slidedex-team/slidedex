@@ -713,3 +713,29 @@ test("Game Corner: a escada do Rocket Hideout só leva a algum lugar depois do i
   await settle(player);
   assert.equal(player.state.map, "MAP_ROCKET_HIDEOUT_B1F");
 });
+
+test("lendários parados: capturado, a volta da batalha roda o ON_RESUME do mapa e ele sai de vez (removeobject VAR_LAST_TALKED)", async () => {
+  // MtEmber_Summit_OnResume, PowerPlant_OnResume, SeafoamIslands_B4F_OnResume e CeruleanCave_B1F_OnResume:
+  // com FLAG_SYS_SPECIAL_WILD_BATTLE e B_OUTCOME_CAUGHT, removeobject VAR_LAST_TALKED (RunOnResumeMapScript na volta ao campo)
+  const legends: [string, string, number, number, string, number][] = [
+    ["MAP_MT_EMBER_SUMMIT", "MtEmber_Summit_EventScript_Moltres", 9, 8, "FLAG_HIDE_MOLTRES", 146],
+    ["MAP_POWER_PLANT", "PowerPlant_EventScript_Zapdos", 5, 13, "FLAG_HIDE_ZAPDOS", 145],
+    ["MAP_SEAFOAM_ISLANDS_B4F", "SeafoamIslands_B4F_EventScript_Articuno", 9, 4, "FLAG_HIDE_ARTICUNO", 144],
+    ["MAP_CERULEAN_CAVE_B1F", "CeruleanCave_B1F_EventScript_Mewtwo", 7, 14, "FLAG_HIDE_MEWTWO", 150],
+  ];
+  for (const [map, script, x, y, hide, dex] of legends) {
+    const player = host();
+    player.speciesDex = () => dex;
+    await mapEntry.enterMap(player, map, x, y, "up");
+    const legend = world.maps[map]!.objects.find((object) => object.script === script)!;
+    await go(player, (key) => key.startsWith("o:") && key.includes(legend.id));
+    for (let i = 0; i < 5 && player.state.script && pauseOf(player)?.kind !== "wild"; i++) await continueScript(player, mapEntry);
+    assert.equal(pauseOf(player)?.kind, "wild", map);
+    player.state.vars.SLIDEDEX_BATTLE_OUTCOME = 7;
+    await continueScript(player, mapEntry);
+    assert.ok(player.state.flags.includes(hide), map + ": capturado sai do mapa");
+    await mapEntry.enterMap(player, map, x, y, "up");
+    assert.ok(player.state.flags.includes(hide), map + ": e não volta");
+    assert.ok(!reachable(player).some((entry) => entry.destination.key.includes(legend.id)), map + ": não dá para enfrentar de novo");
+  }
+});
