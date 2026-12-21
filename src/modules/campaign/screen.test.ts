@@ -1164,3 +1164,29 @@ test("tutor e relembrador: Não esquecer nenhum pergunta antes (StopLearningMove
   assert.deepEqual(now.state.script?.pause, { kind: "relearn", pokemonId: charmander.id });
   assert.match(json(await buildScreen(now)), /Ensinar qual golpe/);
 });
+
+test("relembrador: Não ensinar pergunta \"Desistir de ensinar um golpe novo a X?\" (gText_GiveUpTryingToTeachNewMove); o Não volta para a lista", async () => {
+  const { container, session } = await setup();
+  const { playButton } = await import("../../commands/game/play.js");
+  const { owned: charmander } = await container.game.addPokemon("u1", createPokemon(data, { species: 4, level: 20, versionGroup: "firered-leafgreen", otId: 1, shiny: false, ball: "poke-ball", metLocation: "Teste", heldItem: null }), null);
+  const click = async (...args: string[]) => {
+    const interaction = { user: { id: "u1", username: "Leaf" }, guildId: null, guild: null, channelId: "c", message: { id: "m1" }, deferred: false, replied: false, isStringSelectMenu: () => false, isButton: () => true, isModalSubmit: () => false, async deferUpdate() { this.deferred = true; }, async editReply() { return { id: "m1" }; }, async update() {} };
+    await playButton.execute(interaction as never, ["u1", ...args], container);
+    return (await openSession(container, "u1", "Leaf", null)) as Session;
+  };
+  session.state.script = { stack: [], pause: { kind: "relearn", pokemonId: charmander.id } };
+  session.state.vars.VAR_0x8004 = 7;
+  await saveSession(session);
+  let now = await click("rlno");
+  assert.equal(now.state.script?.pause?.kind, "relearn", "ainda não saiu");
+  const ask = json(await buildScreen(now));
+  assert.match(ask, /Desistir de ensinar um golpe novo a \*\*Charmander\*\*\?/);
+  assert.match(ask, /:rlno:yes"/);
+  assert.match(ask, /:rlno:no"/);
+  now = await click("rlno", "no");
+  assert.match(json(await buildScreen(now)), /Ensinar qual golpe/);
+  await click("rlno");
+  now = await click("rlno", "yes");
+  assert.notEqual(now.state.script?.pause?.kind, "relearn");
+  assert.equal(now.state.vars.VAR_0x8004, 0);
+});

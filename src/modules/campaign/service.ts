@@ -2721,6 +2721,12 @@ async function relearnControls(session: Session, card: ContainerBuilder, pause: 
   if (!owned) return;
   const name = pokemonName(container, owned.data);
   const label = (move: string) => container.gameData.move(move)?.displayName ?? move;
+  if (pause.givingUp) {
+    // MENU_STATE_PRINT_GIVE_UP_PROMPT (learn_move.c:789): "Sim" sai sem ensinar (VAR_0x8004 = FALSE), "Não" volta para a lista
+    card.addTextDisplayComponents(text("Desistir de ensinar um golpe novo a **" + name + "**?"));
+    card.addActionRowComponents(row(button(userId, "Sim", ["rlno", "yes"], ButtonStyle.Danger), button(userId, "Não", ["rlno", "no"])));
+    return;
+  }
   if (pause.move && pause.stopping) {
     // MENU_STATE_PRINT_STOP_TEACHING (learn_move.c:570): "Sim" volta para a lista de golpes, "Não" para a escolha do golpe a esquecer
     card.addTextDisplayComponents(text("Parar de aprender **" + label(pause.move) + "**?"));

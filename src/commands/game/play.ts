@@ -1236,7 +1236,13 @@ async function relearn(session: Session, interaction: ComponentInteraction, acti
   const { container, userId, state } = session;
   const pause = state.script?.pause;
   if (pause?.kind !== "relearn") return present(session, interaction);
+  // "Não ensinar" pergunta antes (gText_GiveUpTryingToTeachNewMove); o "Não" volta para a lista de golpes
+  if (action === "rlno" && arg !== "yes") {
+    pause.givingUp = arg === "no" ? undefined : true;
+    return present(session, interaction);
+  }
   if (action === "rlno") {
+    pause.givingUp = undefined;
     state.vars.VAR_0x8004 = 0;
     await resumeScript(session.host);
     return present(session, interaction);

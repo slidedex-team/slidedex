@@ -128,7 +128,15 @@ export type ScriptPause =
    */
   | { kind: "party"; purpose: "daycare" | "choose" | "relearn" | "half" }
   /** TeachMoveRelearnerMove: a lista dos golpes de nível que ele já passou; com 4 golpes, qual esquecer (move escolhido). */
-  | { kind: "relearn"; pokemonId: number; move?: string; /** MENU_STATE_PRINT_STOP_TEACHING: "Parar de aprender X?" */ stopping?: boolean }
+  | {
+      kind: "relearn";
+      pokemonId: number;
+      move?: string;
+      /** MENU_STATE_PRINT_STOP_TEACHING: "Parar de aprender X?" */
+      stopping?: boolean;
+      /** MENU_STATE_PRINT_GIVE_UP_PROMPT: "Desistir de ensinar um golpe novo a X?" */
+      givingUp?: boolean;
+    }
   /** SelectMoveDeleterMove: o resumo na página de golpes para escolher qual esquecer (VAR_0x8005, MAX_MON_MOVES = desistiu). */
   | { kind: "forget-move"; pokemonId: number }
   /**
