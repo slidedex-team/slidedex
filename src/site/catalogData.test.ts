@@ -1,10 +1,84 @@
-import { test } from "node:test";
 import assert from "node:assert/strict";
+import { test } from "node:test";
+import { evolutionTarget } from "../domain/evolution/evolution.js";
+import { createPokemon } from "../domain/pokemon/create.js";
+import { seededRng } from "../domain/pokemon/rng.js";
+import type { EvolutionData, ItemData } from "../domain/gamedata.js";
 import { loadCatalog } from "./catalog.js";
-import { pokemonDetail, pokemonSummary } from "./catalogData.js";
+import { itemsList, pokemonDetail, pokemonSummary, type EvolutionNode } from "./catalogData.js";
 
-test("Pokédex do site: o Deoxys mostra os atributos base da forma Attack, os que o FireRed usa (sDeoxysBaseStats, pokemon.c:1642)", async () => {
-  const catalog = await loadCatalog();
+const catalog = await loadCatalog();
+/** Está na tabela do FireRed: o scraper só dá o texto de mochila de FRLG a quem está no items.json do pokefirered. */
+const inFireRed = (item: ItemData) => Boolean(item.flavorText["firered-leafgreen"]);
+
+test("onde encontrar: todo Pokémon de toda tabela do FireRed (mato, água, as três varas e Rock Smash) aparece, com as chances somando 100", () => {
+  let tables = 0;
+  for (const map of Object.values(catalog.world.maps)) {
+    const encounters = map.encounters;
+    if (!encounters) continue;
+    const shown = catalog.encounters(map.id);
+    for (const table of shown) assert.equal(table.rows.reduce((sum, row) => sum + row.chance, 0), 100, `${map.id} ${table.method}`);
+    const methods = shown.map((table) => table.method);
+    if (encounters.fishing) assert.deepEqual(methods.filter((method) => method.endsWith("-rod")), ["old-rod", "good-rod", "super-rod"], map.id);
+    if (encounters.rockSmash) assert.ok(methods.includes("rock-smash"), map.id);
+    for (const table of Object.values(encounters)) {
+      tables++;
+      for (const mon of table.mons) {
+        const species = catalog.speciesConst(mon.species)!;
+        const sources = catalog.speciesSources.get(species.dex) ?? [];
+        assert.ok(sources.some((source) => source.map === map.id), `${species.name} em ${map.id}`);
+      }
+    }
+  }
+  assert.ok(tables > 100);
+});
+
+/** As evoluções da árvore da página (de onde, para onde e o texto). */
+function edges(node: EvolutionNode, list: { from: string; to: string; como: string }[] = []) {
+  for (const next of node.proximas) {
+    list.push({ from: node.slug, to: next.para.slug, como: next.como });
+    edges(next.para, list);
+  }
+  return list;
+}
+
+/** O motor do bot (FireRed, nível 100 e amizade no máximo) evolui por subir de nível em alguma hora do dia, como afterBattle chama. */
+function levelUpEvolvesInFireRed(evolution: EvolutionData): boolean {
+  const mon = { ...createPokemon(catalog.data, { species: evolution.from, level: 100, versionGroup: "firered-leafgreen", otId: 1, shiny: false }, seededRng(evolution.from)), friendship: 255 };
+  return Array.from({ length: 24 }, (_, hour) => evolutionTarget(catalog.data, mon, { kind: "level-up", hour, nationalDex: true })).some((check) => check.evolves && check.species === evolution.to);
+}
+
+test("evoluções: as que o motor do FireRed nunca faz (dia, noite e Beleza) dizem isso na página, e só elas", () => {
+  const timed = new Set(["friendship-day", "friendship-night", "beauty"]);
+  const checked = new Set<string>();
+  for (const species of catalog.species) {
+    const tree = pokemonDetail(catalog, species).evolucao;
+    if (!tree) continue;
+    for (const edge of edges(tree)) {
+      const from = catalog.speciesBySlug.get(edge.from)!;
+      const to = catalog.speciesBySlug.get(edge.to)!;
+      const evolution = catalog.data.evolutionsFrom(from.dex).find((entry) => entry.to === to.dex)!;
+      const never = timed.has(evolution.method);
+      if (never || evolution.method === "friendship" || evolution.method === "level") assert.equal(levelUpEvolvesInFireRed(evolution), !never, `${edge.from} -> ${edge.to}`);
+      assert.equal(edge.como.includes("não acontece no FireRed"), never, `${edge.from} -> ${edge.to}: ${edge.como}`);
+      checked.add(evolution.method);
+    }
+  }
+  for (const method of [...timed, "friendship", "level"]) assert.ok(checked.has(method), method);
+});
+
+test("itens: a lista do site só tem o que existe no FireRed (nada do Emerald, como o Magma Emblem e o Old Sea Map)", () => {
+  const listed = itemsList(catalog).bolsos.flatMap((pocket) => pocket.itens.map((item) => item.slug));
+  for (const slug of ["magma-emblem", "old-sea-map"]) {
+    assert.ok(!listed.includes(slug), slug);
+    assert.equal(catalog.itemByName.get(slug), undefined, slug);
+  }
+  for (const slug of listed) assert.ok(inFireRed(catalog.itemByName.get(slug)!), slug);
+  assert.equal(listed.length, catalog.data.allItems.filter(inFireRed).length);
+  assert.ok(listed.includes("tm01") && listed.includes("oaks-parcel"));
+});
+
+test("Pokédex do site: o Deoxys mostra os atributos base da forma Attack, os que o FireRed usa (sDeoxysBaseStats, pokemon.c:1642)", () => {
   const deoxys = catalog.data.species(386)!;
   const values = (rows: { valor: number }[]) => rows.map((row) => row.valor);
   assert.deepEqual(values(pokemonDetail(catalog, deoxys).atributos), [50, 180, 20, 150, 180, 20]);

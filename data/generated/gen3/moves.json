@@ -3435,6 +3435,7 @@
     "target": "SELECTED",
     "flags": [
       "PROTECT_AFFECTED",
+      "MAGIC_COAT_AFFECTED",
       "MIRROR_MOVE_AFFECTED"
     ],
     "shortEffect": "Lowers the target’s accuracy by one stage.",
@@ -6770,7 +6771,7 @@
     "type": "normal",
     "category": "status",
     "power": 0,
-    "accuracy": 95,
+    "accuracy": 0,
     "pp": 20,
     "priority": 0,
     "effect": "NATURE_POWER",
@@ -7312,9 +7313,7 @@
     "effect": "SNATCH",
     "effectChance": 0,
     "target": "DEPENDS",
-    "flags": [
-      "MIRROR_MOVE_AFFECTED"
-    ],
+    "flags": [],
     "shortEffect": "Steals the target’s move, if it’s self-targeted.",
     "flavorText": {
       "ruby-sapphire": "Steals the effects of the move the foe uses next.",

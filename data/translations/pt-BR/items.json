@@ -136,7 +136,7 @@
     "pt": "Item para um Pokémon segurar. Fortalece um golpe, que passa a ser o único que pode ser usado."
   },
   "claw-fossil": {
-    "en": "A fossil of an ancient, seafloor- dwelling POKéMON. It appears to be part of a claw.",
+    "en": "A fossil of an ancient, seafloor-dwelling POKéMON. It appears to be part of a claw.",
     "pt": "Fóssil de um Pokémon antigo que vivia no fundo do mar. Parece ser parte de uma garra."
   },
   "cleanse-tag": {
@@ -180,7 +180,7 @@
     "pt": "Uma Ball um tanto diferente que funciona especialmente bem em Pokémon das profundezas do mar."
   },
   "dome-fossil": {
-    "en": "A fossil of an ancient, seafloor- dwelling POKéMON. It appears to be part of a shell.",
+    "en": "A fossil of an ancient, seafloor-dwelling POKéMON. It appears to be part of a shell.",
     "pt": "Fóssil de um Pokémon antigo que vivia no fundo do mar. Parece ser parte de uma carapaça."
   },
   "dowsing-machine": {
@@ -332,40 +332,40 @@
     "pt": "Uma bela escama em forma de coração, extremamente rara. Brilha de leve com as cores do arco-íris."
   },
   "helix-fossil": {
-    "en": "A fossil of an ancient, seafloor- dwelling POKéMON. It appears to be part of a seashell.",
+    "en": "A fossil of an ancient, seafloor-dwelling POKéMON. It appears to be part of a seashell.",
     "pt": "Fóssil de um Pokémon antigo que vivia no fundo do mar. Parece ser parte de uma concha espiral."
   },
   "hm01": {
-    "en": "A basic attack. It can be used to cut down thin trees and grass.",
-    "pt": "Um ataque básico. Pode ser usado para cortar árvores finas e mato."
+    "en": "Attacks the foe with sharp blades or claws. It can also cut down thin trees and grass outside of battle.",
+    "pt": "Ataca o oponente com lâminas ou garras afiadas. Fora da batalha, também corta árvores finas e mato."
   },
   "hm02": {
-    "en": "A 2-turn move that hits on the 2nd turn. Use it to fly to any known town.",
-    "pt": "Um golpe de dois turnos que acerta no segundo turno. Use para voar até qualquer cidade já visitada."
+    "en": "The user flies up on the first turn, then attacks next turn. It can be used to fly to any known town.",
+    "pt": "O usuário voa no primeiro turno e ataca no seguinte. Também serve para voar até qualquer cidade já visitada."
   },
   "hm03": {
-    "en": "A big wave crashes down on the foe. Can also be used for crossing water.",
-    "pt": "Uma grande onda quebra sobre o oponente. Também pode ser usado para atravessar a água."
+    "en": "Creates a huge wave, then crashes it down on the foe. It can be used for traveling on water.",
+    "pt": "Cria uma onda enorme e a derruba sobre o oponente. Também serve para viajar pela água."
   },
   "hm04": {
-    "en": "The foe is slugged at maximum power. Can also be used to move boulders.",
-    "pt": "O oponente é golpeado com força máxima. Também pode ser usado para mover rochas."
+    "en": "The user builds enormous power, then slams the foe. It can be used for moving large, round boulders.",
+    "pt": "O usuário junta uma força enorme e golpeia o oponente. Também serve para mover pedras grandes e redondas."
   },
   "hm05": {
-    "en": "A blast of light that cuts the foe’s accuracy. It also illuminates caves.",
-    "pt": "Um clarão que reduz a precisão do oponente. Também ilumina cavernas."
+    "en": "Looses a powerful blast of light that reduces the foe’s accuracy. It also lights up dark caves.",
+    "pt": "Solta um forte clarão que reduz a precisão do oponente. Também ilumina cavernas escuras."
   },
   "hm06": {
-    "en": "An attack that may also cut DEFENSE. It can also smash cracked boulders.",
-    "pt": "Um ataque que também pode reduzir a Defesa. Também pode quebrar rochas rachadas."
+    "en": "Hits the foe with a rock-crushingly tough attack. It can smash cracked boulders.",
+    "pt": "Atinge o oponente com um ataque duro de quebrar pedras. Também quebra rochas rachadas."
   },
   "hm07": {
-    "en": "A powerful charge attack. It can also be used to climb a waterfall.",
-    "pt": "Uma investida poderosa. Também pode ser usado para subir cachoeiras."
+    "en": "A powerful charge attack. It can be used for climbing a torrential waterfall.",
+    "pt": "Uma investida poderosa. Também serve para subir cachoeiras de correnteza forte."
   },
   "hm08": {
-    "en": "The user dives underwater on the first turn and strikes next turn.",
-    "pt": "O usuário mergulha no primeiro turno e ataca no turno seguinte."
+    "en": "A 2-turn attack in which the user dives underwater on the first turn, then strikes in the next turn.",
+    "pt": "Um ataque de dois turnos: o usuário mergulha no primeiro e ataca no seguinte."
   },
   "hondew-berry": {
     "en": "Can be ground up into a powder as an ingredient for medicine.",
@@ -756,7 +756,7 @@
     "pt": "Uma chave que abre a porta do Quarto 6 no Abandoned Ship. É velha e parece quebrar fácil."
   },
   "root-fossil": {
-    "en": "A fossil of an ancient, seafloor- dwelling POKéMON. It appears to be part of a plant root.",
+    "en": "A fossil of an ancient, seafloor-dwelling POKéMON. It appears to be part of a plant root.",
     "pt": "Fóssil de um Pokémon antigo que vivia no fundo do mar. Parece ser parte da raiz de uma planta."
   },
   "ruby": {
@@ -936,204 +936,204 @@
     "pt": "Um estojo que guarda TMs e HMs. Fica preso no compartimento de itens importantes da Bolsa."
   },
   "tm01": {
-    "en": "An attack that is executed last. The user flinches if hit beforehand.",
-    "pt": "Um ataque executado por último. O usuário hesita se for atingido antes."
+    "en": "An extremely powerful attack. However, if the user is hit before using the move, they will flinch.",
+    "pt": "Um ataque extremamente forte. Mas, se o usuário for atingido antes de usar o golpe, ele hesita."
   },
   "tm02": {
     "en": "Sharp, huge claws hook and slash the foe quickly and with great power.",
     "pt": "Garras enormes e afiadas fisgam e cortam o oponente rapidamente e com grande força."
   },
   "tm03": {
-    "en": "An attack with a pulsing blast of water. It may also confuse the foe.",
-    "pt": "Um ataque com uma rajada pulsante de água. Também pode confundir o oponente."
+    "en": "The foe is hit with a pulsing blast of water. It may also confuse the target.",
+    "pt": "O oponente é atingido por uma rajada pulsante de água. Também pode confundir o alvo."
   },
   "tm04": {
-    "en": "The user focuses its mind to raise the SP. ATK and SP. DEF stats.",
-    "pt": "O usuário concentra a mente para aumentar o Ataque Especial e a Defesa Especial."
+    "en": "The user calms its spirit and focuses its mind to raise its SP. ATK and SP. DEF stats.",
+    "pt": "O usuário acalma o espírito e concentra a mente para aumentar o At. Esp. e a Def. Esp."
   },
   "tm05": {
-    "en": "The foe is made to switch out with an ally. In the wild, the battle ends.",
-    "pt": "Força o oponente a ser trocado por um aliado. Contra Pokémon selvagens, a batalha termina."
+    "en": "A savage roar that causes the foe to switch out of battle. In the wild, ROAR ends the battle.",
+    "pt": "Um rugido feroz que faz o oponente sair da batalha. Contra Pokémon selvagens, o Roar encerra a batalha."
   },
   "tm06": {
-    "en": "A move that badly poisons the foe. Its poison damage worsens every turn.",
-    "pt": "Um golpe que envenena gravemente o oponente. O dano do veneno piora a cada turno."
+    "en": "A move that leaves the foe badly poisoned. Its poison damage worsens every turn.",
+    "pt": "Um golpe que deixa o oponente gravemente envenenado. O dano do veneno piora a cada turno."
   },
   "tm07": {
-    "en": "A hailstorm lasting five turns damages all POKéMON except the ICE-type.",
-    "pt": "Uma tempestade de granizo de cinco turnos que causa dano a todos os Pokémon, exceto os do tipo Gelo."
+    "en": "Summons a hailstorm that lasts for five turns. The hailstorm damages all types except the ICE type.",
+    "pt": "Invoca uma tempestade de granizo que dura cinco turnos. O granizo causa dano a todos os tipos, exceto o Gelo."
   },
   "tm08": {
-    "en": "The user bulks up its body to boost both its ATTACK and DEFENSE stats.",
-    "pt": "O usuário fortalece o corpo para aumentar o Ataque e a Defesa."
+    "en": "The user tightens all its muscles and bulks up, boosting both its ATTACK and DEFENSE stats.",
+    "pt": "O usuário contrai todos os músculos e fica mais forte, aumentando o Ataque e a Defesa."
   },
   "tm09": {
-    "en": "The user shoots seeds at the foe. Two to five seeds are shot at once.",
-    "pt": "O usuário dispara sementes no oponente. De duas a cinco sementes são disparadas de uma vez."
+    "en": "The user shoots seeds at the foe in rapid succession. Two to five seeds are shot at once.",
+    "pt": "O usuário dispara sementes no oponente em sequência rápida. De duas a cinco sementes são disparadas de uma vez."
   },
   "tm10": {
-    "en": "An attack that varies in type and intensity depending on the user.",
-    "pt": "Um ataque cujo tipo e intensidade variam de acordo com o usuário."
+    "en": "A variable move that changes type and power depending on the POKéMON using it.",
+    "pt": "Um golpe variável cujo tipo e poder mudam de acordo com o Pokémon que o usa."
   },
   "tm11": {
-    "en": "The sun blazes for five turns, powering up FIRE-type moves.",
-    "pt": "O sol fica forte por cinco turnos, fortalecendo os golpes do tipo Fogo."
+    "en": "The weather is turned sunny for five turns. Over that time, FIRE-type moves are powered up.",
+    "pt": "O tempo fica ensolarado por cinco turnos. Durante esse tempo, os golpes do tipo Fogo ficam mais fortes."
   },
   "tm12": {
-    "en": "The foe is taunted into a rage that allows it to use only attack moves.",
-    "pt": "O oponente é provocado até ficar furioso, podendo usar apenas golpes de ataque."
+    "en": "A taunted foe may become enraged. It will then only be able to use attack moves.",
+    "pt": "Um oponente provocado pode ficar furioso. Depois disso, ele só consegue usar golpes de ataque."
   },
   "tm13": {
-    "en": "The foe is struck with an icy beam. It may freeze the foe solid.",
-    "pt": "O oponente é atingido por um raio congelante. Pode congelar o oponente."
+    "en": "An icy-cold beam is shot at the foe. It may leave the target frozen.",
+    "pt": "Um raio gelado é disparado no oponente. Pode deixar o alvo congelado."
   },
   "tm14": {
-    "en": "The foe is blasted with a blizzard. It may freeze the foe solid.",
-    "pt": "O oponente é atingido por uma nevasca. Pode congelar o oponente."
+    "en": "A vicious snow-and-wind attack that strikes all foes in battle. It may cause freezing.",
+    "pt": "Um ataque violento de neve e vento que atinge todos os oponentes na batalha. Pode congelar."
   },
   "tm15": {
-    "en": "A severely damaging attack that makes the user rest on the next turn.",
-    "pt": "Um ataque devastador que obriga o usuário a descansar no turno seguinte."
+    "en": "A harsh attack that inflicts severe damage on the foe. However, the user must rest the next turn.",
+    "pt": "Um ataque brutal que causa dano enorme ao oponente. Mas o usuário precisa descansar no turno seguinte."
   },
   "tm16": {
-    "en": "A wall of light cuts damage from SP. ATK attacks for five turns.",
-    "pt": "Uma barreira de luz que reduz o dano de ataques especiais por cinco turnos."
+    "en": "A wall of light is created over five turns. It reduces damage from SP. ATK attacks.",
+    "pt": "Uma barreira de luz é criada por cinco turnos. Ela reduz o dano dos ataques especiais."
   },
   "tm17": {
-    "en": "Enables the user to evade all attacks. It may fail if used in succession.",
-    "pt": "Permite que o usuário se esquive de todos os ataques. Pode falhar se usado em sequência."
+    "en": "The user is completely protected from attack in the turn it is used. It may fail if used in succession.",
+    "pt": "O usuário fica totalmente protegido de ataques no turno em que o usa. Pode falhar se usado em sequência."
   },
   "tm18": {
-    "en": "A heavy rain falls for five turns, powering up WATER- type moves.",
-    "pt": "Uma chuva forte cai por cinco turnos, fortalecendo os golpes do tipo Água."
+    "en": "A heavy rain is summoned for five turns. Over that time, WATER-type moves are powered up.",
+    "pt": "Uma chuva forte cai por cinco turnos. Durante esse tempo, os golpes do tipo Água ficam mais fortes."
   },
   "tm19": {
-    "en": "A harsh attack that absorbs half the damage it inflicted to restore HP.",
-    "pt": "Um ataque duro que absorve metade do dano causado para restaurar PS."
+    "en": "The user strikes the foe with tentacles or roots, stealing the target’s HP and healing itself.",
+    "pt": "O usuário atinge o oponente com tentáculos ou raízes, roubando PS do alvo e se curando."
   },
   "tm20": {
-    "en": "It protects the user’s party from all status problems for five turns.",
-    "pt": "Protege a equipe do usuário de todos os problemas de status por cinco turnos."
+    "en": "Protects the party with a shield against all status problems over five turns.",
+    "pt": "Protege a equipe com um escudo contra todos os problemas de status por cinco turnos."
   },
   "tm21": {
-    "en": "This attack move grows more powerful the less the user likes its TRAINER.",
-    "pt": "Um golpe de ataque que fica mais forte quanto menos o usuário gosta do seu Treinador."
+    "en": "This attack move grows more powerful the more the POKéMON dislikes its TRAINER.",
+    "pt": "Um golpe de ataque que fica mais forte quanto menos o Pokémon gosta do seu Treinador."
   },
   "tm22": {
-    "en": "A 2-turn move that blasts the foe with absorbed energy in the 2nd turn.",
-    "pt": "Um golpe de dois turnos que atinge o oponente com a energia absorvida no segundo turno."
+    "en": "A 2-turn attack that uses the first turn for absorbing sunlight, then blasting the foe in the next turn.",
+    "pt": "Um ataque de dois turnos: no primeiro o usuário absorve a luz do sol e no seguinte dispara no oponente."
   },
   "tm23": {
-    "en": "An attack with a steel-hard tail. It may lower the foe’s DEFENSE stat.",
-    "pt": "Um ataque com uma cauda dura como aço. Pode diminuir a Defesa do oponente."
+    "en": "The foe is slammed with a sturdy tail of steel. It may lower the target’s DEFENSE stat.",
+    "pt": "O oponente é atingido por uma cauda resistente como aço. Pode diminuir a Defesa do alvo."
   },
   "tm24": {
-    "en": "A strong electrical attack that may also leave the foe paralyzed.",
-    "pt": "Um forte ataque elétrico que também pode deixar o oponente paralisado."
+    "en": "A massive jolt of electricity is launched at the foe. It may cause paralysis.",
+    "pt": "Uma descarga elétrica enorme é lançada no oponente. Pode causar paralisia."
   },
   "tm25": {
-    "en": "A brutal lightning attack that may also leave the foe paralyzed.",
-    "pt": "Um ataque brutal de raio que também pode deixar o oponente paralisado."
+    "en": "Strikes the foe with a huge thunderbolt. It may cause paralysis.",
+    "pt": "Atinge o oponente com um raio enorme. Pode causar paralisia."
   },
   "tm26": {
-    "en": "An earthquake that strikes all POKéMON in battle excluding the user.",
-    "pt": "Um terremoto que atinge todos os Pokémon na batalha, exceto o usuário."
+    "en": "Causes an earthquake that strikes all POKéMON in battle, excluding the user.",
+    "pt": "Provoca um terremoto que atinge todos os Pokémon na batalha, exceto o usuário."
   },
   "tm27": {
-    "en": "This attack move grows more powerful the more the user likes its TRAINER.",
-    "pt": "Um golpe de ataque que fica mais forte quanto mais o usuário gosta do seu Treinador."
+    "en": "This attack move grows more powerful the more the POKéMON likes its TRAINER.",
+    "pt": "Um golpe de ataque que fica mais forte quanto mais o Pokémon gosta do seu Treinador."
   },
   "tm28": {
-    "en": "An attack that hits on the 2nd turn. Can also be used to exit dungeons.",
-    "pt": "Um ataque que acerta no segundo turno. Também pode ser usado para sair de masmorras."
+    "en": "A 2-turn attack in which the user digs underground, then strikes. It can be used to exit dungeons.",
+    "pt": "Um ataque de dois turnos: o usuário cava no primeiro e ataca no seguinte. Também serve para sair de cavernas."
   },
   "tm29": {
-    "en": "A strong telekinetic attack. It may also lower the foe’s SP. DEF stat.",
-    "pt": "Um forte ataque telecinético. Também pode diminuir a Defesa Especial do oponente."
+    "en": "A powerful blast of telekinetic energy strikes the foe. It may lower the target’s SP. DEF stat.",
+    "pt": "Uma forte rajada de energia telecinética atinge o oponente. Pode diminuir a Def. Esp. do alvo."
   },
   "tm30": {
-    "en": "A shadowy blob is hurled at the foe. May also lower the foe’s SP. DEF.",
-    "pt": "Uma massa sombria é lançada no oponente. Também pode diminuir a Def. Esp. do oponente."
+    "en": "The foe is attacked with a shadowy lump. It may lower the target’s SP. DEF stat.",
+    "pt": "O oponente é atingido por uma massa sombria. Pode diminuir a Def. Esp. do alvo."
   },
   "tm31": {
-    "en": "An attack that also breaks any barrier like LIGHT SCREEN and REFLECT.",
-    "pt": "Um ataque que também quebra barreiras como Light Screen e Reflect."
+    "en": "Strikes the foe with a rock-hard fist, etc. It shatters barriers such as REFLECT and LIGHT SCREEN.",
+    "pt": "Atinge o oponente com um punho duro como pedra. Quebra barreiras como Reflect e Light Screen."
   },
   "tm32": {
-    "en": "The user creates illusory copies of itself to raise its evasiveness.",
-    "pt": "O usuário cria cópias ilusórias de si mesmo para aumentar a evasão."
+    "en": "The user begins moving so quickly that it creates illusory copies to raise its evasiveness.",
+    "pt": "O usuário passa a se mover tão rápido que cria cópias ilusórias, aumentando a evasão."
   },
   "tm33": {
-    "en": "A wall of light cuts damage from physical attacks for five turns.",
-    "pt": "Uma barreira de luz que reduz o dano de ataques físicos por cinco turnos."
+    "en": "A tough barrier is put up over five turns. It reduces damage from physical attacks over that time.",
+    "pt": "Uma barreira resistente é criada por cinco turnos. Durante esse tempo, ela reduz o dano dos ataques físicos."
   },
   "tm34": {
-    "en": "A rapid jolt of electricity strikes the foe. It can’t be evaded.",
-    "pt": "Uma descarga elétrica rápida atinge o oponente. Não pode ser evitado."
+    "en": "A rapid jolt of electricity strikes the foe. This attack is impossible to evade.",
+    "pt": "Uma descarga elétrica rápida atinge o oponente. É impossível desviar desse ataque."
   },
   "tm35": {
-    "en": "The foe is scorched with intense flames. The foe may suffer a burn.",
-    "pt": "O oponente é queimado por chamas intensas. Pode sofrer uma queimadura."
+    "en": "The foe is roasted with a heavy blast of fire. It may leave the target with a burn.",
+    "pt": "O oponente é atingido por uma forte rajada de fogo. Pode deixar o alvo com uma queimadura."
   },
   "tm36": {
-    "en": "Filthy sludge is hurled at the foe. It may poison the target.",
-    "pt": "Uma lama imunda é lançada no oponente. Pode envenenar o alvo."
+    "en": "Toxic sludge is hurled at the foe with great force. It may also poison the target.",
+    "pt": "Uma lama tóxica é lançada com muita força no oponente. Também pode envenenar o alvo."
   },
   "tm37": {
-    "en": "A 5-turn sandstorm that damages all types except ROCK, GROUND, and STEEL.",
-    "pt": "Uma tempestade de areia de cinco turnos que causa dano a todos os tipos, exceto Pedra, Terrestre e Aço."
+    "en": "Summons a sandstorm that lasts for five turns. It damages all types except ROCK, GROUND, and STEEL.",
+    "pt": "Invoca uma tempestade de areia que dura cinco turnos. Causa dano a todos os tipos, exceto Pedra, Terrestre e Aço."
   },
   "tm38": {
-    "en": "The foe is hit with an intense flame. It may leave the target with a burn.",
-    "pt": "O oponente é atingido por uma chama intensa. Pode deixar o alvo com uma queimadura."
+    "en": "The foe is incinerated with an intense flame. It may leave the target with a burn.",
+    "pt": "O oponente é incinerado por uma chama intensa. Pode deixar o alvo com uma queimadura."
   },
   "tm39": {
-    "en": "Boulders are hurled at the foe. It also lowers the foe’s SPEED if it hits.",
-    "pt": "Rochas são arremessadas no oponente. Se acertar, também diminui a Velocidade do oponente."
+    "en": "Boulders are hurled at the foe. It also lowers the target’s SPEED stat if it hits.",
+    "pt": "Rochas são arremessadas no oponente. Se acertar, também diminui a Velocidade do alvo."
   },
   "tm40": {
-    "en": "An extremely fast attack against one target. It can’t be evaded.",
-    "pt": "Um ataque extremamente rápido contra um alvo. Não pode ser evitado."
+    "en": "An extremely fast attack against one target. It is impossible to evade.",
+    "pt": "Um ataque extremamente rápido contra um alvo. É impossível desviar dele."
   },
   "tm41": {
-    "en": "It enrages the foe, making it incapable of using the same move successively.",
-    "pt": "Enfurece o oponente, deixando-o incapaz de usar o mesmo golpe em sequência."
+    "en": "If enraged by this move, the target becomes incapable of using the same move twice in a row.",
+    "pt": "Se este golpe deixar o alvo furioso, ele não consegue usar o mesmo golpe duas vezes seguidas."
   },
   "tm42": {
-    "en": "An attack that is boosted if user is burned, poisoned, or paralyzed.",
-    "pt": "Um ataque que fica mais forte se o usuário estiver queimado, envenenado ou paralisado."
+    "en": "An attack move that becomes very powerful if the user is poisoned, burned, or paralyzed.",
+    "pt": "Um golpe de ataque que fica muito forte se o usuário estiver envenenado, queimado ou paralisado."
   },
   "tm43": {
-    "en": "An attack that may have an additional effect that varies with the terrain.",
-    "pt": "Um ataque que pode ter um efeito extra que varia de acordo com o terreno."
+    "en": "An attack move that may have an additional effect depending on the battle terrain.",
+    "pt": "Um golpe de ataque que pode ter um efeito extra que depende do terreno da batalha."
   },
   "tm44": {
-    "en": "The user sleeps for two turns to fully restore HP and heal any status problem.",
-    "pt": "O usuário dorme por dois turnos para restaurar todo o PS e curar qualquer problema de status."
+    "en": "A move that makes the user fall asleep over two turns to restore HP and heal any status problems.",
+    "pt": "Um golpe que faz o usuário dormir por dois turnos para restaurar PS e curar qualquer problema de status."
   },
   "tm45": {
-    "en": "If it is the other gender, the foe is made infatuated and unlikely to attack.",
-    "pt": "Se for do gênero oposto, o oponente fica apaixonado e com pouca chance de atacar."
+    "en": "The foe, if it is the opposite gender as the user, becomes infatuated and may not attack.",
+    "pt": "Se for do gênero oposto ao do usuário, o oponente fica apaixonado e pode não atacar."
   },
   "tm46": {
-    "en": "An attack that may take the foe’s held item if the user isn’t holding one.",
-    "pt": "Um ataque que pode tomar o item segurado do oponente se o usuário não estiver segurando nenhum."
+    "en": "An attack that gives the user an opportunity to steal the foe’s hold item.",
+    "pt": "Um ataque que dá ao usuário a chance de roubar o item que o oponente está segurando."
   },
   "tm47": {
-    "en": "The foe is hit with wings of steel. It may also raise the user’s DEFENSE.",
-    "pt": "O oponente é atingido por asas de aço. Também pode aumentar a Defesa do usuário."
+    "en": "The foe is struck with steel-hard wings. It may also raise the user’s DEFENSE stat.",
+    "pt": "O oponente é atingido por asas duras como aço. Também pode aumentar a Defesa do usuário."
   },
   "tm48": {
-    "en": "The user employs its psychic power to swap abilities with the foe.",
-    "pt": "O usuário usa seu poder psíquico para trocar de habilidade com o oponente."
+    "en": "A special power is transmitted to the foe, causing it to switch abilities with the user.",
+    "pt": "Um poder especial é transmitido ao oponente, fazendo ele trocar de habilidade com o usuário."
   },
   "tm49": {
-    "en": "Steals the effects of the foe’s healing or status- changing move.",
-    "pt": "Rouba os efeitos do golpe de cura ou de alteração de status do oponente."
+    "en": "A move that steals the effects of any status-changing or healing move that the foe tries to use.",
+    "pt": "Um golpe que rouba o efeito de qualquer golpe de cura ou de mudança de status que o oponente tente usar."
   },
   "tm50": {
-    "en": "An intense attack that also sharply reduces the user’s SP. ATK stat.",
-    "pt": "Um ataque intenso que também diminui o Ataque Especial do usuário em dois estágios."
+    "en": "A maximum-power attack of great ferocity, but one that also sharply reduces the user’s SP. ATK stat.",
+    "pt": "Um ataque feroz com poder máximo, mas que também diminui muito o At. Esp. do usuário."
   },
   "town-map": {
     "en": "A very convenient map that can be viewed anytime. It even shows your present location.",

@@ -257,13 +257,6 @@
     "decomp": 3
   },
   {
-    "kind": "move",
-    "subject": "nature-power",
-    "field": "accuracy",
-    "pokeapi": 0,
-    "decomp": 95
-  },
-  {
     "kind": "decomp-frlg-vs-emerald",
     "subject": "nature-power",
     "field": "move",
@@ -456,6 +449,439 @@
     "field": "accuracy",
     "pokeapi": 0,
     "decomp": 100
+  },
+  {
+    "kind": "decomp-frlg-vs-emerald",
+    "subject": "ITEM_RETRO_MAIL",
+    "field": "price",
+    "note": "{\"frlg\":50,\"emerald\":0}"
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_ROOT_FOSSIL",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "A fossil of an ancient, seafloor- dwelling POKéMON. It appears to be part of a plant root.",
+    "decomp": "A fossil of an ancient, seafloor-dwelling POKéMON. It appears to be part of a plant root."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_CLAW_FOSSIL",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "A fossil of an ancient, seafloor- dwelling POKéMON. It appears to be part of a claw.",
+    "decomp": "A fossil of an ancient, seafloor-dwelling POKéMON. It appears to be part of a claw."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM01",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "An attack that is executed last. The user flinches if hit beforehand.",
+    "decomp": "An extremely powerful attack. However, if the user is hit before using the move, they will flinch."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM03",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "An attack with a pulsing blast of water. It may also confuse the foe.",
+    "decomp": "The foe is hit with a pulsing blast of water. It may also confuse the target."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM04",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "The user focuses its mind to raise the SP. ATK and SP. DEF stats.",
+    "decomp": "The user calms its spirit and focuses its mind to raise its SP. ATK and SP. DEF stats."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM05",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "The foe is made to switch out with an ally. In the wild, the battle ends.",
+    "decomp": "A savage roar that causes the foe to switch out of battle. In the wild, ROAR ends the battle."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM06",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "A move that badly poisons the foe. Its poison damage worsens every turn.",
+    "decomp": "A move that leaves the foe badly poisoned. Its poison damage worsens every turn."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM07",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "A hailstorm lasting five turns damages all POKéMON except the ICE-type.",
+    "decomp": "Summons a hailstorm that lasts for five turns. The hailstorm damages all types except the ICE type."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM08",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "The user bulks up its body to boost both its ATTACK and DEFENSE stats.",
+    "decomp": "The user tightens all its muscles and bulks up, boosting both its ATTACK and DEFENSE stats."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM09",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "The user shoots seeds at the foe. Two to five seeds are shot at once.",
+    "decomp": "The user shoots seeds at the foe in rapid succession. Two to five seeds are shot at once."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM10",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "An attack that varies in type and intensity depending on the user.",
+    "decomp": "A variable move that changes type and power depending on the POKéMON using it."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM11",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "The sun blazes for five turns, powering up FIRE-type moves.",
+    "decomp": "The weather is turned sunny for five turns. Over that time, FIRE-type moves are powered up."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM12",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "The foe is taunted into a rage that allows it to use only attack moves.",
+    "decomp": "A taunted foe may become enraged. It will then only be able to use attack moves."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM13",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "The foe is struck with an icy beam. It may freeze the foe solid.",
+    "decomp": "An icy-cold beam is shot at the foe. It may leave the target frozen."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM14",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "The foe is blasted with a blizzard. It may freeze the foe solid.",
+    "decomp": "A vicious snow-and-wind attack that strikes all foes in battle. It may cause freezing."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM15",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "A severely damaging attack that makes the user rest on the next turn.",
+    "decomp": "A harsh attack that inflicts severe damage on the foe. However, the user must rest the next turn."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM16",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "A wall of light cuts damage from SP. ATK attacks for five turns.",
+    "decomp": "A wall of light is created over five turns. It reduces damage from SP. ATK attacks."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM17",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "Enables the user to evade all attacks. It may fail if used in succession.",
+    "decomp": "The user is completely protected from attack in the turn it is used. It may fail if used in succession."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM18",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "A heavy rain falls for five turns, powering up WATER- type moves.",
+    "decomp": "A heavy rain is summoned for five turns. Over that time, WATER-type moves are powered up."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM19",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "A harsh attack that absorbs half the damage it inflicted to restore HP.",
+    "decomp": "The user strikes the foe with tentacles or roots, stealing the target’s HP and healing itself."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM20",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "It protects the user’s party from all status problems for five turns.",
+    "decomp": "Protects the party with a shield against all status problems over five turns."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM21",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "This attack move grows more powerful the less the user likes its TRAINER.",
+    "decomp": "This attack move grows more powerful the more the POKéMON dislikes its TRAINER."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM22",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "A 2-turn move that blasts the foe with absorbed energy in the 2nd turn.",
+    "decomp": "A 2-turn attack that uses the first turn for absorbing sunlight, then blasting the foe in the next turn."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM23",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "An attack with a steel-hard tail. It may lower the foe’s DEFENSE stat.",
+    "decomp": "The foe is slammed with a sturdy tail of steel. It may lower the target’s DEFENSE stat."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM24",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "A strong electrical attack that may also leave the foe paralyzed.",
+    "decomp": "A massive jolt of electricity is launched at the foe. It may cause paralysis."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM25",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "A brutal lightning attack that may also leave the foe paralyzed.",
+    "decomp": "Strikes the foe with a huge thunderbolt. It may cause paralysis."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM26",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "An earthquake that strikes all POKéMON in battle excluding the user.",
+    "decomp": "Causes an earthquake that strikes all POKéMON in battle, excluding the user."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM27",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "This attack move grows more powerful the more the user likes its TRAINER.",
+    "decomp": "This attack move grows more powerful the more the POKéMON likes its TRAINER."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM28",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "An attack that hits on the 2nd turn. Can also be used to exit dungeons.",
+    "decomp": "A 2-turn attack in which the user digs underground, then strikes. It can be used to exit dungeons."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM29",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "A strong telekinetic attack. It may also lower the foe’s SP. DEF stat.",
+    "decomp": "A powerful blast of telekinetic energy strikes the foe. It may lower the target’s SP. DEF stat."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM30",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "A shadowy blob is hurled at the foe. May also lower the foe’s SP. DEF.",
+    "decomp": "The foe is attacked with a shadowy lump. It may lower the target’s SP. DEF stat."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM31",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "An attack that also breaks any barrier like LIGHT SCREEN and REFLECT.",
+    "decomp": "Strikes the foe with a rock-hard fist, etc. It shatters barriers such as REFLECT and LIGHT SCREEN."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM32",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "The user creates illusory copies of itself to raise its evasiveness.",
+    "decomp": "The user begins moving so quickly that it creates illusory copies to raise its evasiveness."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM33",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "A wall of light cuts damage from physical attacks for five turns.",
+    "decomp": "A tough barrier is put up over five turns. It reduces damage from physical attacks over that time."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM34",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "A rapid jolt of electricity strikes the foe. It can’t be evaded.",
+    "decomp": "A rapid jolt of electricity strikes the foe. This attack is impossible to evade."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM35",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "The foe is scorched with intense flames. The foe may suffer a burn.",
+    "decomp": "The foe is roasted with a heavy blast of fire. It may leave the target with a burn."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM36",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "Filthy sludge is hurled at the foe. It may poison the target.",
+    "decomp": "Toxic sludge is hurled at the foe with great force. It may also poison the target."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM37",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "A 5-turn sandstorm that damages all types except ROCK, GROUND, and STEEL.",
+    "decomp": "Summons a sandstorm that lasts for five turns. It damages all types except ROCK, GROUND, and STEEL."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM38",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "The foe is hit with an intense flame. It may leave the target with a burn.",
+    "decomp": "The foe is incinerated with an intense flame. It may leave the target with a burn."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM39",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "Boulders are hurled at the foe. It also lowers the foe’s SPEED if it hits.",
+    "decomp": "Boulders are hurled at the foe. It also lowers the target’s SPEED stat if it hits."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM40",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "An extremely fast attack against one target. It can’t be evaded.",
+    "decomp": "An extremely fast attack against one target. It is impossible to evade."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM41",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "It enrages the foe, making it incapable of using the same move successively.",
+    "decomp": "If enraged by this move, the target becomes incapable of using the same move twice in a row."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM42",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "An attack that is boosted if user is burned, poisoned, or paralyzed.",
+    "decomp": "An attack move that becomes very powerful if the user is poisoned, burned, or paralyzed."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM43",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "An attack that may have an additional effect that varies with the terrain.",
+    "decomp": "An attack move that may have an additional effect depending on the battle terrain."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM44",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "The user sleeps for two turns to fully restore HP and heal any status problem.",
+    "decomp": "A move that makes the user fall asleep over two turns to restore HP and heal any status problems."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM45",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "If it is the other gender, the foe is made infatuated and unlikely to attack.",
+    "decomp": "The foe, if it is the opposite gender as the user, becomes infatuated and may not attack."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM46",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "An attack that may take the foe’s held item if the user isn’t holding one.",
+    "decomp": "An attack that gives the user an opportunity to steal the foe’s hold item."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM47",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "The foe is hit with wings of steel. It may also raise the user’s DEFENSE.",
+    "decomp": "The foe is struck with steel-hard wings. It may also raise the user’s DEFENSE stat."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM48",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "The user employs its psychic power to swap abilities with the foe.",
+    "decomp": "A special power is transmitted to the foe, causing it to switch abilities with the user."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM49",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "Steals the effects of the foe’s healing or status- changing move.",
+    "decomp": "A move that steals the effects of any status-changing or healing move that the foe tries to use."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_TM50",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "An intense attack that also sharply reduces the user’s SP. ATK stat.",
+    "decomp": "A maximum-power attack of great ferocity, but one that also sharply reduces the user’s SP. ATK stat."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_HM01",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "A basic attack. It can be used to cut down thin trees and grass.",
+    "decomp": "Attacks the foe with sharp blades or claws. It can also cut down thin trees and grass outside of battle."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_HM02",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "A 2-turn move that hits on the 2nd turn. Use it to fly to any known town.",
+    "decomp": "The user flies up on the first turn, then attacks next turn. It can be used to fly to any known town."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_HM03",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "A big wave crashes down on the foe. Can also be used for crossing water.",
+    "decomp": "Creates a huge wave, then crashes it down on the foe. It can be used for traveling on water."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_HM04",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "The foe is slugged at maximum power. Can also be used to move boulders.",
+    "decomp": "The user builds enormous power, then slams the foe. It can be used for moving large, round boulders."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_HM05",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "A blast of light that cuts the foe’s accuracy. It also illuminates caves.",
+    "decomp": "Looses a powerful blast of light that reduces the foe’s accuracy. It also lights up dark caves."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_HM06",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "An attack that may also cut DEFENSE. It can also smash cracked boulders.",
+    "decomp": "Hits the foe with a rock-crushingly tough attack. It can smash cracked boulders."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_HM07",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "A powerful charge attack. It can also be used to climb a waterfall.",
+    "decomp": "A powerful charge attack. It can be used for climbing a torrential waterfall."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_HM08",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "The user dives underwater on the first turn and strikes next turn.",
+    "decomp": "A 2-turn attack in which the user dives underwater on the first turn, then strikes in the next turn."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_HELIX_FOSSIL",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "A fossil of an ancient, seafloor- dwelling POKéMON. It appears to be part of a seashell.",
+    "decomp": "A fossil of an ancient, seafloor-dwelling POKéMON. It appears to be part of a seashell."
+  },
+  {
+    "kind": "item",
+    "subject": "ITEM_DOME_FOSSIL",
+    "field": "flavor-firered-leafgreen",
+    "pokeapi": "A fossil of an ancient, seafloor- dwelling POKéMON. It appears to be part of a shell.",
+    "decomp": "A fossil of an ancient, seafloor-dwelling POKéMON. It appears to be part of a shell."
   },
   {
     "kind": "species",
