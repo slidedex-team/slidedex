@@ -33,10 +33,11 @@ export interface WildMonSource {
  */
 export function createWildMon(data: PokemonDataSource, source: WildMonSource, rng: Rng): PokemonInstance {
   const { species } = source;
+  // CreateRoamerMonInstance (StartRoamerBattle): o cão lendário volta do save com a personalidade, o HP e o status de quando fugiu,
+  // sem passar pelo GenerateWildMon (nem pelo sorteio de natureza); SetWildMonHeldItem vale para ele também
+  if (source.roamer) return { ...source.roamer, metLocation: source.metLocation, heldItem: wildHeldItem(species, "firered-leafgreen", rng) };
   // GenerateWildMon: o encontro aleatório sorteia a natureza (Random() % 25) e chama CreateMonWithNature; setwildbattle e lendários são um CreateMon direto
   const wildNature = !source.marowak && !source.legendary && !source.scripted && species.dex !== SPECIES_UNOWN ? { nature: NATURES[random16(rng) % NATURES.length]! } : {};
-  // CreateRoamerMonInstance: o cão lendário volta com o HP e o status de quando fugiu; SetWildMonHeldItem vale para ele também
-  if (source.roamer) return { ...source.roamer, metLocation: source.metLocation, heldItem: wildHeldItem(species, "firered-leafgreen", rng) };
   const mother = source.marowak && source.mother ? { gender: "female" as const, nature: "serious" as const, fixedIv: 31 } : {};
   // GenerateWildMon: nas câmaras de Tanoby o Unown vem com a letra do espaço da tabela (GenerateUnownPersonalityByLetter)
   const letter = species.dex === SPECIES_UNOWN && source.letter !== undefined ? { unownLetter: source.letter } : {};
