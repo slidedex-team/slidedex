@@ -115,7 +115,7 @@ export const mapEntry: MapEntry = {
     state.map = mapId;
     if (map.type !== "MAP_TYPE_INDOOR" && !(state.visited ??= []).includes(mapId)) state.visited.push(mapId);
     roamerOnMapChange(state, connection === true, host.rng ?? cryptoRng);
-    resetMapData(state, mapId);
+    resetMapData(state, mapId, map);
     let position = { x, y, facing };
     const cell = cellAt(map, x, y);
     // saindo por uma porta o jogador dá um passo para baixo, como no jogo
@@ -133,13 +133,15 @@ export const mapEntry: MapEntry = {
 };
 
 /**
- * O que zera ao entrar num mapa: VAR_TEMP_*, ClearTempFieldEventData (FLAG_TEMP_*; Strength e Flash valem só no mapa
- * em que foram usados), a sessão do mapa (setmetatile, removeobject, setobjectxy) e, como o
- * LoadObjEventTemplatesFromHeader, o setobjectxyperm do mapa.
+ * O que zera ao entrar num mapa: VAR_TEMP_*, ClearTempFieldEventData (FLAG_TEMP_*; o Strength vale só no mapa em que
+ * foi usado), a sessão do mapa (setmetatile, removeobject, setobjectxy) e, como o LoadObjEventTemplatesFromHeader, o
+ * setobjectxyperm do mapa. O Flash (LoadMapFromWarp) só apaga ao sair para fora: de um andar escuro para o outro da
+ * mesma caverna (Rock Tunnel 1F e B1F) a luz continua.
  */
-export function resetMapData(state: CampaignState, mapId: string): void {
+export function resetMapData(state: CampaignState, mapId: string, map?: Pick<WorldMap, "type">): void {
   for (const name of Object.keys(state.vars)) if (/^VAR_TEMP_/.test(name)) delete state.vars[name];
-  state.flags = state.flags.filter((flag) => !/^FLAG_TEMP_/.test(flag) && flag !== "FLAG_SYS_USE_STRENGTH" && flag !== "FLAG_SYS_FLASH_ACTIVE");
+  const outside = !map || isOutdoors(map);
+  state.flags = state.flags.filter((flag) => !/^FLAG_TEMP_/.test(flag) && flag !== "FLAG_SYS_USE_STRENGTH" && (flag !== "FLAG_SYS_FLASH_ACTIVE" || !outside));
   state.session = { objects: {}, hidden: [], shown: [], ...(state.session?.moves?.length ? { moves: state.session.moves } : {}) };
   delete state.objectPerm[mapId];
 }
@@ -1858,6 +1860,8 @@ export function respawnPoint(world: World, id: string): { map: string; x: number
 export async function whiteOut(host: ScriptHost): Promise<void> {
   const { state } = host;
   state.script = undefined;
+  // Overworld_ResetStateAfterWhitingOut: o Flash apaga
+  state.flags = state.flags.filter((flag) => flag !== "FLAG_SYS_FLASH_ACTIVE");
   const center = respawnPoint(host.world, state.respawn);
   if (center) {
     await mapEntry.enterMap(host, center.map, center.x, center.y, "up");

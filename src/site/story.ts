@@ -40,8 +40,8 @@ export async function storyState(world: World, state: CampaignState, mapId: stri
   const copy = structuredClone({ ...state, frames: [] }) as CampaignState;
   delete copy.script;
   copy.map = mapId;
-  resetMapData(copy, mapId);
   const map = world.maps[mapId];
+  resetMapData(copy, mapId, map);
   if (!map) return copy;
   const entered = structuredClone(copy);
   try {

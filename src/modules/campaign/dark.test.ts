@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { menuRoutes, reachable } from "./engine.js";
-import { DARK_SIGHT } from "./script.js";
+import { mapEntry, menuRoutes, reachable } from "./engine.js";
+import { DARK_SIGHT, hasFlag, isDark, type ScriptHost } from "./script.js";
 import { stopAtLight } from "./service.js";
 import { newGame } from "./state.js";
 import { loadWorld } from "./world.js";
@@ -42,4 +42,17 @@ test("escuro: com Flash ou fora da caverna escura, a caminhada vai até o fim", 
   const warp = world.maps.MAP_VIRIDIAN_FOREST!.warps[0]!;
   Object.assign(forest.state.player, { x: warp.x, y: warp.y });
   for (const route of menuRoutes(forest, () => true)) assert.equal(stopAtLight(forest as never, route), route);
+});
+
+test("escuro: o Flash continua de um andar para o outro da caverna e apaga ao sair (LoadMapFromWarp)", async () => {
+  const host = hostAt("MAP_ROCK_TUNNEL_1F", 45, 2, ["FLAG_SYS_FLASH_ACTIVE"]) as unknown as ScriptHost;
+  await mapEntry.enterMap(host, "MAP_ROCK_TUNNEL_B1F", 38, 28, "down");
+  assert.ok(hasFlag(host.state, "FLAG_SYS_FLASH_ACTIVE"), "descendo a escada a luz continua");
+  assert.equal(isDark(world.maps.MAP_ROCK_TUNNEL_B1F!, host.state), false);
+  await mapEntry.enterMap(host, "MAP_ROCK_TUNNEL_1F", 4, 2, "down");
+  assert.ok(hasFlag(host.state, "FLAG_SYS_FLASH_ACTIVE"));
+  await mapEntry.enterMap(host, "MAP_ROUTE10", 8, 20, "down");
+  assert.equal(hasFlag(host.state, "FLAG_SYS_FLASH_ACTIVE"), false, "saindo para a Route 10 apaga");
+  await mapEntry.enterMap(host, "MAP_ROCK_TUNNEL_1F", 17, 2, "down");
+  assert.equal(isDark(world.maps.MAP_ROCK_TUNNEL_1F!, host.state), true, "voltando, precisa do Flash de novo");
 });
