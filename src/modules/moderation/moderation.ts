@@ -159,6 +159,13 @@ export class Moderation {
     return [...this.locks.values()].filter((lock) => (lock.guildId === guildId || lock.guildId === GLOBAL) && (lock.until === undefined || lock.until > now)).sort((a, b) => b.at - a.at);
   }
 
+  /** Há lugar fechado só num servidor valendo para o jogador: sem nenhum, o closedMaps dá o mesmo em qualquer servidor. */
+  async guildScoped(userId: string, now = Date.now()): Promise<boolean> {
+    await this.loadLocks();
+    for (const lock of this.locks.values()) if (lock.guildId !== GLOBAL && (!lock.userId || lock.userId === userId) && (lock.until === undefined || lock.until > now)) return true;
+    return false;
+  }
+
   /** Os mapas em que o jogador não entra agora (neste servidor): mapa -> o que fechou (o dele primeiro). */
   async closedMaps(userId: string, guildId: string | null | undefined, now = Date.now()): Promise<Map<string, PlaceLock>> {
     await this.loadLocks();
