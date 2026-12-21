@@ -744,7 +744,7 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
           // OPTION: BATTLE SCENE ON/OFF (vale a partir do próximo turno)
           const off = !state.options?.battleSceneOff;
           state.options = { ...state.options, battleSceneOff: off };
-          return present(session, interaction, { settings: true, notice: off ? "🎬 Cena de batalha **desligada**: os turnos vêm só na imagem parada, sem as animações dos golpes." : "🎬 Cena de batalha **ligada**: os golpes voltam a ser animados." });
+          return present(session, interaction, { settings: true, notice: off ? "🎬 Cena de batalha **desligada**: os turnos vêm sem as animações dos golpes e dos status, como no jogo." : "🎬 Cena de batalha **ligada**: os golpes voltam a ser animados." });
         }
         if (rest[0] === "dodge") {
           const on = !state.options?.dodgeTrainers;

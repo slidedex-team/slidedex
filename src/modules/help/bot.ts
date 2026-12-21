@@ -83,7 +83,7 @@ export const BOT_HELP: BotHelpItem[] = [
   {
     id: "scene",
     title: "Cena de batalha",
-    body: "Nas Opções do {P}jogar, desligue a Cena de batalha: os turnos vêm só na imagem parada, sem as animações dos golpes, e o jogo fica mais rápido.",
+    body: "Nas Opções do {P}jogar, desligue a Cena de batalha: como no jogo, os turnos vêm sem as animações dos golpes e dos status (as barras de PS e as mudanças de atributo continuam).",
     groups: ["battle", "menu"],
   },
   {

@@ -199,7 +199,7 @@ export interface BattleCardOptions {
   turn?: { before: string; events: FieldEvent[]; intro?: TurnAnimationInput["intro"] };
   /** Safari Zone: o treinador de costas no lugar do Pokémon do jogador. */
   trainerBack?: string;
-  /** OPTION "Cena de batalha: DESLIGADA" (HITMARKER_NO_ANIMATIONS): o turno vem só na imagem parada, sem o GIF dos golpes. */
+  /** OPTION "Cena de batalha: DESLIGADA" (HITMARKER_NO_ANIMATIONS): o turno vem sem as animações dos golpes e dos status. */
   sceneOff?: boolean;
   /** O fundo da cena da batalha selvagem (o do mapa ou o do terreno); sem ele, mato. */
   background?: string;
@@ -777,18 +777,18 @@ function rosterScene(container: Container, view: BattleView, options: BattleCard
 /** GIF do turno: a cena do começo, tudo o que aconteceu animado e a cena final (a mesma da imagem parada). */
 async function turnGif(container: Container, final: BattleView, options: BattleCardOptions, after: BattleScene | DoubleBattleScene): Promise<Buffer | undefined> {
   const turn = options.turn;
-  // a cena desligada pula as animações do turno; a entrada (turn.intro) continua, como no jogo
-  if (!turn?.events.length || (options.sceneOff && !turn.intro)) return undefined;
+  if (!turn?.events.length) return undefined;
+  const sceneOff = options.sceneOff ? { sceneOff: true } : {};
   const empty = { mode: "empty" } as const;
   const roster = rosterScene(container, final, options);
   if (isNpcState(turn.before)) {
     const battle = restoreNpc(container, turn.before);
     const { view, info } = npcBattleView(battle, turn.before);
     const before = npcScene(container, view, options, { ...info, ...(info.double ? { double: { ...info.double, acting: null } } : {}) }, empty);
-    return renderTurnAnimation({ container, before, after, roster, events: turn.events, context: npcTextContext(battle.view(), info.meta), intro: turn.intro });
+    return renderTurnAnimation({ container, before, after, roster, events: turn.events, context: npcTextContext(battle.view(), info.meta), intro: turn.intro, ...sceneOff });
   }
   const view = WildBattle.restore(container.gameData, turn.before).view();
-  return renderTurnAnimation({ container, before: battleScene(container, view, options, empty), after, roster, events: turn.events, context: context(view), intro: turn.intro });
+  return renderTurnAnimation({ container, before: battleScene(container, view, options, empty), after, roster, events: turn.events, context: context(view), intro: turn.intro, ...sceneOff });
 }
 
 export function itemMenu(item: string, view: BattleView): BattleMenu | null {

@@ -186,6 +186,34 @@ test("estilo SET: sem pergunta de troca", () => {
   assert.equal(battle.awaiting, "action");
 });
 
+test("estilo SHIFT: sem reserva viva não pergunta (jumpifcantswitch BS_PLAYER1)", () => {
+  const { battle } = NpcBattle.create(
+    data,
+    input({ trainer: { id: "TRAINER_S", aiFlags: [], party: [mon(RATTATA, 3, { moves: moves("tail-whip") }), mon(MAGIKARP, 3, { moves: moves("splash") })] } }, [
+      mon(MEWTWO, 70, { moves: moves("psychic") }),
+      mon(ZIGZAGOON, 30, { moves: moves("tackle"), hp: 0 }),
+    ]),
+  );
+  battle.submit("player", { type: "move", moveIndex: 0 });
+  assert.equal(battle.awaiting, "action");
+});
+
+test("estilo SHIFT: na dupla nunca pergunta (jumpifbattletype BATTLE_TYPE_DOUBLE)", () => {
+  const { battle } = NpcBattle.create(
+    data,
+    input(
+      {
+        format: "double",
+        trainer: { id: "TRAINER_D", aiFlags: [], party: [mon(RATTATA, 3, { moves: moves("tail-whip") }), mon(PIKACHU, 3, { moves: moves("growl") }), mon(MAGIKARP, 3, { moves: moves("splash") })] },
+      },
+      [mon(MEWTWO, 70, { moves: moves("psychic") }), mon(GEODUDE, 60, { moves: moves("rock-throw") }), mon(ZIGZAGOON, 30, { moves: moves("tackle") })],
+    ),
+  );
+  const events = drive(battle);
+  assert.equal(battle.awaiting, "finished");
+  assert.ok(!events.some((event) => event.type === "message" && event.key === "enemy-about-to-switch"));
+});
+
 test("simples até perder: sem prêmio, derrota conta como fim", () => {
   const { battle } = NpcBattle.create(
     data,
