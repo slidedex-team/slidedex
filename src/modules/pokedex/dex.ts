@@ -27,6 +27,9 @@ export interface DexRow {
 
 interface DexData {
   typeOrder: number[];
+  /** gPokedexOrder_Weight e gPokedexOrder_Height (número nacional, do mais leve e do menor). */
+  weightOrder: number[];
+  heightOrder: number[];
   habitats: { key: string; pages: number[][] }[];
   /** gPokedexEntries: [pokemonScale, pokemonOffset, trainerScale, trainerOffset] pelo número nacional. */
   sizes: Record<string, [number, number, number, number]>;
@@ -50,7 +53,7 @@ export async function hasPokedex(container: Container, userId: string): Promise<
 
 export const NO_POKEDEX = "Você ainda não tem uma Pokédex. Leve o Oak's Parcel do Poké Mart de Viridian City ao Prof. Oak e ele te entrega uma.";
 
-/** IsNationalPokedexEnabled: FLAG_SYS_NATIONAL_DEX da campanha (o Oak liga depois do Hall of Fame com 60 vistos). */
+/** IsNationalPokedexEnabled: FLAG_SYS_NATIONAL_DEX da campanha (o Oak liga depois do Hall of Fame, com One Island visitada e 60 capturados de Kanto). */
 export async function nationalDexEnabled(container: Container, userId: string): Promise<boolean> {
   return Boolean((await container.campaigns?.get(userId))?.state.flags.includes("FLAG_SYS_NATIONAL_DEX"));
 }
@@ -86,7 +89,8 @@ export function nationalCount(set: Set<number>): number {
 
 /**
  * DexScreen_CountMonsInOrderedList: a ordem numérica vai até o último visto (os não vistos ficam "-----"), A a Z mostra
- * os vistos e tipo, mais leves e menores só os capturados. Com a National Dex as buscas vão até o 386 e aparece a ordem
+ * os vistos e tipo, mais leves e menores só os capturados, na ordem das tabelas de pokedex_orders.h (os empates de peso
+ * e altura seguem a tabela). Com a National Dex as buscas vão até o 386 e aparece a ordem
  * numérica nacional; a de Kanto continua nos 151.
  */
 export function orderedRows(order: DexOrder, flags: DexFlags, species: (dex: number) => SpeciesData | undefined): DexRow[] {
@@ -108,10 +112,9 @@ export function orderedRows(order: DexOrder, flags: DexFlags, species: (dex: num
     case "type":
       return dexData().typeOrder.filter((dex) => dex <= max && flags.caught.has(dex)).map(row);
     case "lightest":
-    case "smallest": {
-      const size = (dex: number) => (order === "lightest" ? species(dex)?.weightHg : species(dex)?.heightDm) ?? 0;
-      return all.filter((dex) => flags.caught.has(dex)).sort((a, b) => size(a) - size(b) || a - b).map(row);
-    }
+      return dexData().weightOrder.filter((dex) => dex <= max && flags.caught.has(dex)).map(row);
+    case "smallest":
+      return dexData().heightOrder.filter((dex) => dex <= max && flags.caught.has(dex)).map(row);
   }
 }
 
