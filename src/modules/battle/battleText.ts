@@ -72,6 +72,9 @@ const MESSAGES: Record<string, string> = {
   "endured-hit": "{who} aguentou o golpe!",
   "fled-from-battle": "{who} fugiu!",
   "fled-using-item": "Você fugiu sem problemas!",
+  "poke-flute-played": "Você tocou a {item}.",
+  "poke-flute-catchy": "Você tocou a {item}. Que música animada!",
+  "poke-flute-awoke": "Os Pokémon que ouviram a flauta acordaram!",
   "blown-away": "{who} foi lançado para longe!",
   "woke-up": "{who} acordou!",
   "defrosted": "{who} descongelou!",
@@ -423,6 +426,7 @@ export function battleLines(container: Container, events: BattleEvent[] | FieldE
         lines.push(fill(container, STATUS_GAINED[event.status], context, event.side));
         break;
       case "status-cured": {
+        if (event.quiet) break;
         // acordando sozinho ou com o tumulto, a mensagem própria vem logo depois ("woke-up"): sem repetir "acordou!"
         const next = events[index + 1];
         if (event.status === "sleep" && next?.type === "message" && next.key.startsWith("woke-up")) break;

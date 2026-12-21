@@ -19,7 +19,7 @@ import {
 import { runEndTurn } from "./end-turn.js";
 import { BattleError } from "./engine.js";
 import { choiceAllowsAnyMove, choiceLockedMove } from "./held-items.js";
-import { itemHasEffect, itemKind, itemNeedsMove, useItemEffect } from "./items.js";
+import { itemHasEffect, itemKind, itemNeedsMove, useItemEffect, usePokeFlute } from "./items.js";
 import { randomSeed } from "./rng.js";
 import {
   BATTLER_IDS,
@@ -504,6 +504,7 @@ export class TrainerBattle {
       core.message("item-not-usable", { side, item: action.item });
       return null;
     }
+    if (kind === "flute") return { side, kind: "item", item: action.item, partyIndex: null, moveIndex: null };
     const partyIndex = kind === "battler" ? core.partyIndex(side) : (action.partyIndex ?? core.partyIndex(side));
     const instance = trainer.party[partyIndex];
     if (!instance) throw new BattleError(`Não há Pokémon no índice ${partyIndex} da equipe.`);
@@ -681,6 +682,11 @@ export class TrainerBattle {
   }
 
   protected useItem(core: BattleCore, action: Extract<QueuedAction, { kind: "item" }>): void {
+    if (itemKind(action.item) === "flute") {
+      clearFuryCutterDestinyBondGrudge(core, action.side);
+      usePokeFlute(core);
+      return;
+    }
     const trainer = this.state.trainers[this.state.owners[action.side]]!;
     const remaining = (trainer.bag[action.item] ?? 0) - 1;
     if (remaining > 0) trainer.bag[action.item] = remaining;

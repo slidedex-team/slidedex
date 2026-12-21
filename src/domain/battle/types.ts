@@ -106,7 +106,7 @@ export type BattleEventOf<B extends string> =
   | { type: "multi-hit"; side: B; hits: number }
   | { type: "effectiveness"; side: B; effectiveness: number }
   | { type: "status"; side: B; status: MajorStatus; cause?: string }
-  | { type: "status-cured"; side: B; status: MajorStatus }
+  | { type: "status-cured"; side: B; status: MajorStatus; /** a mensagem é de outro evento (a Poké Flute) */ quiet?: boolean }
   | { type: "status-blocked"; side: B; status: MajorStatus; reason: string }
   | { type: "status-tick"; side: B; status: MajorStatus | "confusion" }
   | { type: "confused"; side: B }
