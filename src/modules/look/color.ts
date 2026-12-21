@@ -1,8 +1,7 @@
 /**
- * Troca de cor que mantém a relação entre as cores de uma peça: cada cor da peça muda do mesmo jeito que a cor
- * principal dela mudou (o mesmo giro de matiz e a mesma proporção de saturação e de luz, em HSL). Assim a bolsa amarela
- * da blusa azul da Leaf continua "a cor que combina" com a blusa nova, o contorno escuro continua escuro e o brilho
- * continua claro. Preto e branco não mudam (luz 0 e 1 ficam onde estão).
+ * Troca de cor das peças do visual. A cor principal da peça vira exatamente a cor escolhida no site, e as outras
+ * (sombras, brilhos) viram a mesma cor mais escura ou mais clara. A conta é feita em OKLCH, que separa luz, croma e
+ * matiz como o olho vê. Preto e branco puros não mudam.
  */
 
 type Hsl = [h: number, s: number, l: number];
@@ -37,34 +36,86 @@ export function fromHsl([h, s, l]: Hsl): number {
   return (channel(hue + 1 / 3) << 16) | (channel(hue) << 8) | channel(hue - 1 / 3);
 }
 
-/** Leva [0, from] para [0, to] e [from, 1] para [to, 1]: o que era mais escuro (ou menos saturado) que a principal continua. */
-function bend(value: number, from: number, to: number): number {
-  if (value <= from) return from <= 0 ? to : (value / from) * to;
-  return from >= 1 ? to : to + ((value - from) / (1 - from)) * (1 - to);
+type Lch = [l: number, c: number, h: number];
+
+const toLinear = (value: number) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+const fromLinear = (value: number) => (value <= 0.0031308 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - 0.055);
+
+/** A cor em OKLCH: luz (0 a 1), croma (0 é cinza) e matiz (graus) como o olho vê, ao contrário do HSL. */
+export function toLch(rgb: number): Lch {
+  const r = toLinear(((rgb >> 16) & 0xff) / 255);
+  const g = toLinear(((rgb >> 8) & 0xff) / 255);
+  const b = toLinear((rgb & 0xff) / 255);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const y = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, Math.hypot(a, y), (((Math.atan2(y, a) * 180) / Math.PI) + 360) % 360];
 }
 
-/** A cor `color`, que acompanhava a principal `from`, agora acompanhando a principal `to`. */
-export function relate(color: number, from: number, to: number): number {
-  if (from === to) return color;
-  const [h, s, l] = toHsl(color);
-  const [fh, fs, fl] = toHsl(from);
-  const [th, ts, tl] = toHsl(to);
-  return fromHsl([h + th - fh, bend(s, fs, ts), bend(l, fl, tl)]);
+/** De volta para RGB; uma cor que a tela não mostra perde croma até caber (a matiz e a luz ficam). */
+export function fromLch([light, chroma, hue]: Lch): number {
+  const l = Math.max(0, Math.min(1, light));
+  const cos = Math.cos((hue * Math.PI) / 180);
+  const sin = Math.sin((hue * Math.PI) / 180);
+  const linear = (c: number) => {
+    const x = (l + 0.3963377774 * c * cos + 0.2158037573 * c * sin) ** 3;
+    const y = (l - 0.1055613458 * c * cos - 0.0638541728 * c * sin) ** 3;
+    const z = (l - 0.0894841775 * c * cos - 1.291485548 * c * sin) ** 3;
+    return [4.0767416621 * x - 3.3077115913 * y + 0.2309699292 * z, -1.2684380046 * x + 2.6097574011 * y - 0.3413193965 * z, -0.0041960863 * x - 0.7034186147 * y + 1.707614701 * z];
+  };
+  const fits = (c: number) => linear(c).every((value) => value >= -0.0005 && value <= 1.0005);
+  let c = chroma;
+  if (!fits(c)) {
+    let low = 0;
+    let high = c;
+    for (let step = 0; step < 16; step++) {
+      c = (low + high) / 2;
+      if (fits(c)) low = c;
+      else high = c;
+    }
+    c = low;
+  }
+  const [r, g, b] = linear(c).map((value) => Math.max(0, Math.min(255, Math.round(fromLinear(Math.max(0, Math.min(1, value))) * 255)))) as [number, number, number];
+  return (r << 16) | (g << 8) | b;
 }
+
+/** Abaixo deste croma a cor é cinza para o olho: a matiz dela não quer dizer nada. */
+const GRAY = 0.03;
+/** Quanto a matiz de uma sombra ou de um brilho pode fugir da matiz da cor escolhida (em graus). */
+const HUE_DRIFT = 12;
+
+const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value));
 
 /**
- * Como relate, mas a cor nova não sai mais saturada que a escolhida (o brilho da jaqueta vermelha não vira roxo forte
- * numa calça preta) e, quando a cor, a principal ou a escolhida é quase cinza, a cor fica na matiz da escolhida (cinza
- * não tem matiz para girar: o jaleco branco não fica com manchas verdes no amarelo, nem o brilho laranja vira lilás no
- * preto).
+ * A cor `color`, que acompanhava a principal `from`, agora acompanhando a escolhida `to`: a principal vira exatamente a
+ * escolhida, e as sombras e os brilhos são a escolhida mais escura ou mais clara, com a distância de luz que tinham.
+ * A matiz é sempre a da escolhida (só com a pequena virada que a sombra já tinha), e o croma não passa do dela: preto
+ * não vira roxo, cinza não vira marrom e branco não ganha sombra azul forte.
  */
-export function relateTame(color: number, from: number, to: number): number {
-  if (from === to) return color;
-  const [h, s, l] = toHsl(color);
-  const [fh, fs, fl] = toHsl(from);
-  const [th, ts, tl] = toHsl(to);
-  const gray = s < 0.25 || fs < 0.25 || ts < 0.25;
-  return fromHsl([gray ? th : h + th - fh, Math.min(bend(s, fs, ts), ts < 0.25 ? ts : ts + 0.15), bend(l, fl, tl)]);
+export function relate(color: number, from: number, to: number): number {
+  if (from === to || color === 0) return color;
+  if (color === from) return to;
+  const [l, c, h] = toLch(color);
+  const [fl, fc, fh] = toLch(from);
+  const [tl, tc, th] = toLch(to);
+  // o branco puro (o brilho do cabelo, a gola) fica branco, menos quando a peça é que é branca
+  if (l > 0.985 && fl < 0.9) return color;
+  const step = l - fl;
+  // para baixo, a mesma proporção da principal; para cima, o que falta para o branco, sem abrir mais que no desenho
+  const light = step <= 0 ? tl * (l / fl) : tl + Math.min(step, (step / (1 - fl)) * (1 - tl) * 1.4, 1 - tl);
+  const ratio = fc < GRAY ? 1 : clamp(c / fc, 0.55, 1.1);
+  const drift = c < GRAY || fc < GRAY || tc < GRAY ? 0 : clamp(((h - fh + 540) % 360) - 180, -HUE_DRIFT, HUE_DRIFT);
+  return fromLch([light, tc * ratio, th + drift]);
+}
+
+/** A distância entre duas cores como o olho vê (OKLab): até uns 0,04 parecem a mesma cor. */
+export function colorDistance(a: number, b: number): number {
+  const [al, ac, ah] = toLch(a);
+  const [bl, bc, bh] = toLch(b);
+  const rad = Math.PI / 180;
+  return Math.hypot(al - bl, ac * Math.cos(ah * rad) - bc * Math.cos(bh * rad), ac * Math.sin(ah * rad) - bc * Math.sin(bh * rad));
 }
 
 /** Luz da cor de 0 a 1 (HSL). */
@@ -73,8 +124,8 @@ export const lightness = (color: number) => toHsl(color)[2];
 /** Matiz (0 a 360), saturação e luz (0 a 1) da cor. */
 export const hslOf = (color: number): Hsl => toHsl(color);
 
-/** Um tom escuro da cor (a mesma matiz e saturação, luz 0,2): o preto do cabelo quando o cabelo é claro. */
+/** Um tom escuro da cor (a mesma matiz): o preto do cabelo quando o cabelo é claro. */
 export function darkTone(color: number): number {
-  const [h, s] = toHsl(color);
-  return fromHsl([h, s, 0.2]);
+  const [, c, h] = toLch(color);
+  return fromLch([0.32, Math.min(c, 0.07), h]);
 }

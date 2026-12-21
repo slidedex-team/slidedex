@@ -3,7 +3,7 @@ import UPNG from "upng-js";
 import { paths } from "../../shared/paths.js";
 import { blit, createImage, type RgbaImage } from "../battle-render/image.js";
 import { COLORS, decodeLook, DEFAULT_LOOK, encodeLook, PIECE_PARTS, PIECES, RED_CODE, type ColorPart, type DressLook, type LeafLook, type LookColor, type LookPiece, type PiecePart } from "./catalog.js";
-import { darkTone, hslOf, lightness, relate, relateTame } from "./color.js";
+import { colorDistance, darkTone, hslOf, lightness, relate } from "./color.js";
 import { dressedRed } from "./red.js";
 import { LIGHT_HAIR, pieceAnchors, SHOES_OVER } from "./render.js";
 
@@ -113,6 +113,9 @@ export function frontCell(row: number, column: number): MapCell {
   return crop(MAP_SHEET.front, x0, MAP_SHEET.frontTop + 32 * row, 16, 32, 8);
 }
 
+/** Até esta distância (colorDistance) a cor principal da peça no mapa e a da foto contam como a mesma cor. */
+export const SAME_COLOR = 0.08;
+
 interface MapDot {
   at: number;
   color: number;
@@ -121,6 +124,8 @@ interface MapDot {
   anchor: number;
   /** A cor principal da parte na foto (com ela escolhida, nada muda). */
   photo: number;
+  /** O desenho da peça no mapa tem outra cor que a da foto (a Misty é loira no mapa e ruiva na foto): vale a cor da foto. */
+  repaint?: boolean;
   line?: boolean;
   /** Acerto do cabelo debaixo do chapéu da Leaf: vale com o cabelo e o chapéu dela, mesmo com outra roupa. */
   head?: boolean;
@@ -155,8 +160,6 @@ export interface MapSpec {
   code(look: DressLook): string;
   /** Os acertos do desenho do jogo (só a Leaf tem). */
   fits?: boolean;
-  /** As cores trocam com relateTame (o Red): sem passar da saturação da escolhida e com os cinzas na matiz dela. */
-  tame?: boolean;
   /** As cores do desenho do jogo para os acertos (a Leaf: o cabelo, a blusa, a saia e o sapato dela). */
   fitColors?: { hair: ReadonlySet<number>; top: ReadonlySet<number>; skirt: ReadonlySet<number>; shoes: ReadonlySet<number> };
 }
@@ -310,7 +313,9 @@ export function mapModel(spec: MapSpec) {
         if (color === base[at]) continue;
         const group = color < 0 ? null : photoGroup(part, id, groupOf(part, id, frame, at, color));
         const anchor = group === "pele" ? spec.skinMain : group ? (anchors[group] ?? color) : color;
-        dots.push({ at, color, group, anchor, photo: group === "pele" ? photoSkin() : group ? (photo[group] ?? -1) : -1 });
+        const shown = group === "pele" ? photoSkin() : group ? (photo[group] ?? -1) : -1;
+        const repaint = id !== own[part] && !!group && group !== "pele" && shown >= 0 && colorDistance(anchor, shown) > SAME_COLOR;
+        dots.push({ at, color, group, anchor, photo: shown, ...(repaint ? { repaint } : {}) });
       }
       if (part === "cabelo" && photo.cabelo !== undefined) {
         const hair = new Set(dots.filter((dot) => dot.group === "cabelo").map((dot) => dot.at));
@@ -413,8 +418,8 @@ export function mapModel(spec: MapSpec) {
         return hair !== undefined && hair !== dot.photo && lightness(hair) >= LIGHT_HAIR ? darkTone(hair) : dot.color;
       }
       const to = dot.group ? chosen[dot.group] : undefined;
-      if (dot.color < 0 || to === undefined || to === dot.photo) return dot.color;
-      return spec.tame ? relateTame(dot.color, dot.anchor, to) : relate(dot.color, dot.anchor, to);
+      if (dot.color < 0 || to === undefined || (to === dot.photo && !dot.repaint)) return dot.color;
+      return relate(dot.color, dot.anchor, to);
     };
   }
 

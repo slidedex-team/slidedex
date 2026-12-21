@@ -125,7 +125,6 @@ export function redModel() {
     hairs: { red: { cores: [0x7b5a52, 0x6a4a4a], sombra: [] }, raspado: { cores: [0x7b5a52, 0xcd9473], sombra: [] } },
     adjusts: { chapeu: ADJUSTS.chapeu! },
     shoesOver: new Set(),
-    tame: true,
   }));
 }
 
@@ -162,7 +161,6 @@ export function redMapModel() {
     shoesOver: new Set(),
     graphics: mapGraphics("red"),
     code: (look) => encodeRedLook(look as RedLook),
-    tame: true,
   }));
 }
 
