@@ -82,7 +82,7 @@ async function unionAction(session: Session, interaction: ComponentInteraction, 
     return;
   }
   if (action === "utrade") {
-    const opened = await openTradeInvite(container, container.config.discord.prefix, { userId, name: session.playerName }, { userId: other.userId, name: other.name });
+    const opened = await openTradeInvite(container, container.config.discord.prefix, { userId, name: session.playerName }, { userId: other.userId, name: other.name }, { union: true });
     if ("error" in opened) return present(session, interaction, { notice: "⚠️ " + opened.error });
     await present(session, interaction, { notice: "🔁 O convite de troca para **" + other.name + "** está logo abaixo." });
     await bringToThread(interaction.channel, [other.userId]);
@@ -95,6 +95,7 @@ async function unionAction(session: Session, interaction: ComponentInteraction, 
     versionGroup: "firered-leafgreen",
     players: [{ userId, name: session.playerName }, { userId: other.userId, name: other.name }],
     format: format === "double" ? "double" : "single",
+    union: true,
   });
   if ("error" in created) return present(session, interaction, { notice: "⚠️ " + created.error });
   await present(session, interaction, { notice: "⚔️ A sala da batalha com **" + other.name + "** está logo abaixo." });
@@ -984,6 +985,14 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         return present(session, interaction, { pc: { screen: rest[0] === "deposit" ? "deposit" : "withdraw", page: Number(rest[1]) || 0, ...(rest[3] ? { pocket: rest[3] } : {}) } });
       case "pcq":
         return pcItemAction(session, interaction, rest[0] as PcScreenName, rest[1] ?? "", Number(rest[2]));
+      // o HALL OF FAME do PC (HallOfFamePCBeginFade): o time (0 = o mais novo) e o Pokémon escolhido no select
+      case "pchof":
+      case "pchofmon": {
+        if (state.script?.pause?.kind !== "pc" || !state.flags.includes("FLAG_SYS_GAME_CLEAR")) return present(session, interaction);
+        const back = Math.max(0, Number(rest[0]) || 0);
+        const mon = action === "pchofmon" && interaction.isStringSelectMenu() ? Number(interaction.values[0]) || 0 : 0;
+        return present(session, interaction, { pc: { hof: back, hofMon: mon } });
+      }
       case "pcoak":
         if (state.script?.pause?.kind !== "pc" || !state.flags.includes("FLAG_SYS_POKEDEX_GET")) return present(session, interaction);
         state.frames = [];

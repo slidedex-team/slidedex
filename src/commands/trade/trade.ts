@@ -23,6 +23,7 @@ import { stampOriginalTrainer } from "../../modules/pokemon/originalTrainer.js";
 import { rememberMoveFlow } from "../../modules/items/itemFlow.js";
 import { renderTradeScreen, TRADE_TEXT, type TradeMon, type TradeSideScreen } from "../../modules/trade-render/index.js";
 import { partyScreenMon } from "../../modules/trainers/presentParty.js";
+import { incrementGameStat } from "../../modules/campaign/gameStats.js";
 import { attachment, COLORS, componentEmoji, errorNotice, gallery, section, text, v2, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
 import { newReplayId, renderEvolutionClip, replayButton, replayIdOf, scheduleEvolutionStill, storeEvolutionReplay } from "../../modules/evolution/evolutionClip.js";
 
@@ -42,6 +43,8 @@ interface TradeSession {
   accepted: boolean;
   expiresAt: number;
   busy: boolean;
+  /** Aberta na Union Room: conta em UNION TRADES & BATTLES, não em POKéMON TRADES. */
+  union?: true;
 }
 
 const sessions = new Map<string, TradeSession>();
@@ -249,6 +252,8 @@ async function execute(container: Container, session: TradeSession): Promise<V2P
     if (trainer?.selectedPokemonId === sent.id) await container.trainers.select(side.userId, received.id);
   }
   dropTrade(container, session.id);
+  // GAME_STAT_POKEMON_TRADES (trade_scene.c:2606) só fora da Union Room; lá conta GAME_STAT_NUM_UNION_ROOM_BATTLES (union_room.c:1727)
+  await incrementGameStat(container, [a.userId, b.userId], session.union ? "SLIDEDEX_STAT_UNION_ROOM" : "SLIDEDEX_STAT_POKEMON_TRADES");
   // trade_scene.c (FLAG_SET_SEEN e FLAG_SET_CAUGHT de quem chega) e Task_TradeEvolutionScene (o mesmo da espécie evoluída)
   for (const [receiver, sent, result] of [[b, sentA, toB], [a, sentB, toA]] as const) {
     // HandleSetPokedexFlag(FLAG_SET_CAUGHT, personality) do recebido (trade_scene.c:1042); a evolução da troca não passa personalidade
@@ -420,7 +425,7 @@ export async function openTradeInvite(
   from: { userId: string; name: string },
   to: { userId: string; name: string; bot?: boolean },
   /** Trade Center do Cable Club: os dois já sentaram à mesa, então a troca abre direto (Task_StartWiredTrade), sem convite. */
-  options: { seated?: boolean } = {},
+  options: { seated?: boolean; union?: boolean } = {},
 ): Promise<{ error: string } | { payload: V2Payload }> {
   prune(container);
   if (to.bot || to.userId === from.userId) return { error: "Escolha outro treinador para trocar." };
@@ -441,6 +446,7 @@ export async function openTradeInvite(
     accepted: false,
     expiresAt: Date.now() + TTL_MS,
     busy: false,
+    ...(options.union ? { union: true as const } : {}),
   };
   const problem = await blocker(container, session);
   if (problem) return { error: problem };

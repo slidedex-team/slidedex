@@ -18,6 +18,7 @@ import { battleRenderVersionGroup } from "../battle-render/index.js";
 import type { SceneTextbox } from "../battle-render/index.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
 import { recordLinkBattle } from "./records.js";
+import { incrementGameStat } from "../campaign/gameStats.js";
 import { renderTeamScene, teamScene } from "./scene.js";
 import { lookSuffix } from "../look/catalog.js";
 
@@ -145,7 +146,7 @@ export async function activeTeamBattle(container: Container, userId: string): Pr
 // ---------------------------------------------------------------------------
 // Sala de espera
 
-type LobbyInput = { guildId: string; channelId: string; versionGroup: SpriteVersionGroup; players: { userId: string; name: string }[]; format?: LinkFormat };
+type LobbyInput = { guildId: string; channelId: string; versionGroup: SpriteVersionGroup; players: { userId: string; name: string }[]; format?: LinkFormat; union?: boolean };
 
 /** As salas abrem uma de cada vez: dois desafios ao mesmo tempo não colocam o mesmo treinador em duas salas. */
 let opening: Promise<unknown> = Promise.resolve();
@@ -183,6 +184,7 @@ async function openLobby(container: Container, input: LobbyInput): Promise<{ err
       picks: [],
       species: [],
       ...(format === "multi" ? {} : { format }),
+      ...(input.union ? { union: true as const } : {}),
     })),
     state: null,
     log: [],
@@ -393,6 +395,8 @@ export async function startTeamBattle(container: Container, battle: TeamBattleRo
   const now = Date.now();
   const updated: TeamBattleRow = { ...battle, status: "active", players: stampWaiting(battle.players, now), state: engine.serialize(), log, updatedAt: new Date(now) };
   await container.teamBattles.save(updated);
+  // union_room_battle.c:59: a batalha da Union Room conta em GAME_STAT_NUM_UNION_ROOM_BATTLES quando começa
+  if (battle.players.some((player) => player.union)) await incrementGameStat(container, battle.players.map((player) => player.userId), "SLIDEDEX_STAT_UNION_ROOM");
   return { row: updated, battle: engine, turn: { before: updated.state!, events: result.events } };
 }
 

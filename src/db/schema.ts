@@ -135,6 +135,8 @@ export interface TeamBattlePlayer {
   species?: number[];
   /** Colosseum com 2 jogadores: batalha simples ou dupla (com 4 é sempre multi). */
   format?: "single" | "double";
+  /** Sala aberta na Union Room: a batalha conta em UNION TRADES & BATTLES (GAME_STAT_NUM_UNION_ROOM_BATTLES). */
+  union?: true;
 }
 
 // Batalha multi (2v2) entre jogadores: sala de espera (lobby) e depois o estado do TrainerBattle.

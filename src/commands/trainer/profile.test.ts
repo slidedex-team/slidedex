@@ -71,3 +71,14 @@ test("Cartão de Treinador: a estreia no Hall da Fama vem de GAME_STAT_FIRST_HOF
   const { back } = (await trainerCardInput(container, trainer, "Leaf", null, "back")).input;
   assert.deepEqual(back?.hallOfFameDebut, { hours: 1, minutes: 2, seconds: 3 });
 });
+
+test("Cartão de Treinador (FRLG): o verso mostra as trocas, a Union Room e o Berry Crush contados (GetCappedGameStat)", async () => {
+  const { container, campaigns, trainer } = await setup();
+  const state = newGame();
+  Object.assign(state.vars, { SLIDEDEX_STAT_POKEMON_TRADES: 3, SLIDEDEX_STAT_UNION_ROOM: 7, SLIDEDEX_STAT_BERRY_CRUSH: 2 });
+  await campaigns.save("u1", state);
+  const { back } = (await trainerCardInput(container, trainer, "Leaf", null, "back")).input;
+  assert.equal(back?.trades, 3);
+  assert.equal(back?.unionRoom, 7);
+  assert.equal(back?.berryCrush, 2);
+});

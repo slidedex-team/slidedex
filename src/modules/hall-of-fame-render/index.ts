@@ -64,7 +64,12 @@ export const HOF_TEXT = {
   time: "TEMPO",
   welcome: "Bem-vindo ao Hall da Fama!",
   champion: "CAMPEÃO DA LIGA!\nPARABÉNS!",
+  /** gText_HOFNumber ("HALL OF FAME No. {STR_VAR_1}"), na barra de cima do PC. */
+  pcNumber: (number: number) => "HALL DA FAMA Nº " + number,
 };
+
+/** A barra de cima do PC (CreateTopBarWindowLoadPalette): 30x2 tiles na cor 15 de stdpal_2, texto nas cores 1 e 2. */
+const TOP_BAR = { height: 16, fill: [0, 123, 197] as Rgb };
 
 function faded(source: RgbaImage, amount: number): RgbaImage {
   const out = createImage(source.width, source.height);
@@ -93,8 +98,8 @@ function frameFill(target: RgbaImage, frame: RgbaImage, left: number, top: numbe
   fillRect(target, left * 8, top * 8, width * 8, height * 8, WHITE);
 }
 
-/** Os quadros da sequência (duração em quadros do jogo, 60 por segundo). */
-export async function composeHofFrames(screen: HofScreen, sprites?: SpriteRepository): Promise<{ image: RgbaImage; duration: number }[]> {
+/** O fundo, as fotos (acesas e apagadas 12/16), o lugar de cada um e o texto, que a entrada e o PC usam. */
+async function hofParts(screen: { team: HofMon[] }, sprites?: SpriteRepository) {
   const assets = await loadDefaultBattleAssets();
   const repo = sprites ?? (await loadDefaultSprites());
   const fonts = await assets.fontSet("firered-leafgreen");
@@ -113,6 +118,21 @@ export async function composeHofFrames(screen: HofScreen, sprites?: SpriteReposi
   const print = (target: RgbaImage, value: string, x: number, y: number, colors = { fg: WHITE, shadow: DARK_GRAY, bg: null as Rgb | null }) =>
     drawText(target, encodeText(value, fonts.charmap), { fonts: fonts.faces, font: "normal", x, y, colors });
   const width = (value: string) => measureText(encodeText(value, fonts.charmap), fonts.faces, "normal");
+  // HallOfFame_PrintMonInfo: número da Pokédex, apelido/espécie com o gênero, nível e o ID do treinador original
+  const monInfo = (target: RgbaImage, mon: HofMon) => {
+    print(target, HOF_TEXT.number + (mon.dexUnknown ? "???" : String(mon.species).padStart(3, "0")), TEXT.x + 16, TEXT.y + 1);
+    print(target, mon.nickname, TEXT.x + 0x80 - width(mon.nickname), TEXT.y + 1);
+    const sign = mon.species === 29 || mon.species === 32 ? " " : mon.gender === "male" ? "♂" : mon.gender === "female" ? "♀" : " ";
+    print(target, "/" + mon.speciesName + sign, TEXT.x + 0x80, TEXT.y + 1);
+    print(target, HOF_TEXT.level + mon.level, TEXT.x + 0x20, TEXT.y + 0x11);
+    print(target, HOF_TEXT.idNo + String(mon.otId & 0xffff).padStart(5, "0"), TEXT.x + 0x60, TEXT.y + 0x11);
+  };
+  return { assets, fonts, background, team, places, pics, dim, print, width, monInfo };
+}
+
+/** Os quadros da sequência (duração em quadros do jogo, 60 por segundo). */
+export async function composeHofFrames(screen: HofScreen, sprites?: SpriteRepository): Promise<{ image: RgbaImage; duration: number }[]> {
+  const { assets, fonts, background, team, places, pics, dim, print, width, monInfo } = await hofParts(screen, sprites);
   // os primeiros "shown" no lugar: o "lit" aceso, os outros apagados
   const base = (shown: number, lit?: number) => {
     const target = createImage(240, 160);
@@ -137,12 +157,7 @@ export async function composeHofFrames(screen: HofScreen, sprites?: SpriteReposi
       y = y < dy ? Math.min(dy, y + 10) : Math.max(dy, y - 10);
     }
     const target = base(index + 1, index);
-    print(target, HOF_TEXT.number + (mon.dexUnknown ? "???" : String(mon.species).padStart(3, "0")), TEXT.x + 16, TEXT.y + 1);
-    print(target, mon.nickname, TEXT.x + 0x80 - width(mon.nickname), TEXT.y + 1);
-    const sign = mon.species === 29 || mon.species === 32 ? " " : mon.gender === "male" ? "♂" : mon.gender === "female" ? "♀" : " ";
-    print(target, "/" + mon.speciesName + sign, TEXT.x + 0x80, TEXT.y + 1);
-    print(target, HOF_TEXT.level + mon.level, TEXT.x + 0x20, TEXT.y + 0x11);
-    print(target, HOF_TEXT.idNo + String(mon.otId & 0xffff).padStart(5, "0"), TEXT.x + 0x60, TEXT.y + 0x11);
+    monInfo(target, mon);
     frames.push({ image: target, duration: 120 });
   });
   // Task_Hof_PaletteFadeAndPrintWelcomeText: o time todo aceso e a mensagem centrada em 0xD0
@@ -179,6 +194,42 @@ export async function composeHofFrames(screen: HofScreen, sprites?: SpriteReposi
   await drawMessageWindow(last, assets, fonts, HOF_TEXT.champion);
   frames.push({ image: last, duration: 60 });
   return frames;
+}
+
+export interface HofPcScreen {
+  team: HofMon[];
+  /** O número da entrada (GAME_STAT_ENTERED_HOF, menos 1 a cada time mais velho). */
+  number: number;
+  /** O Pokémon escolhido (aceso, na frente e com os dados embaixo). */
+  selected: number;
+}
+
+/**
+ * O HALL OF FAME do PC (Task_HofPC_DrawSpritesPrintText e Task_HofPC_PrintMonInfo, hall_of_fame.c:789-884): o time no
+ * lugar de sempre, todos apagados 12/16 menos o escolhido, "HALL DA FAMA Nº n" na barra de cima e os dados dele embaixo.
+ */
+export async function composeHofPcScreen(screen: HofPcScreen, sprites?: SpriteRepository): Promise<RgbaImage> {
+  const { background, team, places, pics, dim, print, monInfo } = await hofParts(screen, sprites);
+  const selected = Math.max(0, Math.min(team.length - 1, screen.selected));
+  const target = createImage(240, 160);
+  blit(target, background, 0, 0);
+  const draw = (index: number, lit: boolean) => {
+    const pic = lit ? pics[index] : dim[index];
+    const [, , x, y] = places[index]!;
+    if (pic) blit(target, pic, x - 32, y - 32);
+  };
+  team.forEach((_, index) => {
+    if (index !== selected) draw(index, false);
+  });
+  if (team[selected]) draw(selected, true);
+  fillRect(target, 0, 0, 240, TOP_BAR.height, TOP_BAR.fill);
+  print(target, HOF_TEXT.pcNumber(screen.number), 4, 1);
+  if (team[selected]) monInfo(target, team[selected]);
+  return target;
+}
+
+export async function renderHofPcScreen(screen: HofPcScreen, options: { scale?: number; sprites?: SpriteRepository } = {}): Promise<Buffer> {
+  return encodePng(await composeHofPcScreen(screen, options.sprites), options.scale ?? 3);
 }
 
 export async function renderHofAnimation(screen: HofScreen, options: { scale?: number; sprites?: SpriteRepository } = {}): Promise<{ gif: Buffer; png: Buffer }> {

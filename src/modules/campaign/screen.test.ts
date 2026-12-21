@@ -1428,3 +1428,30 @@ test("prêmios do bot: com o bolso de Itens cheio, o Rare Candy da missão esper
   assert.equal(await giveBotItem(container, "u1", "ultra-ball", 3), "full");
   assert.equal((await container.bag.get("u1"))["ultra-ball"], 999);
 });
+
+test("PC: o HALL OF FAME aparece depois do Hall da Fama e mostra os times guardados do mais novo para o mais velho (hall_of_fame.c:758-935)", async () => {
+  const { session } = await setup();
+  session.state.script = { stack: [], pause: { kind: "pc" } };
+  assert.doesNotMatch(json(await buildScreen(session)), /:pchof:0"/, "sem FLAG_SYS_GAME_CLEAR não tem HALL OF FAME (CreatePCMenuWindow)");
+  session.state.flags.push("FLAG_SYS_GAME_CLEAR");
+  const mon = (species: number, nickname: string, level: number) => ({ species, nickname, level, personality: 1, otId: 0x10000 + 54321, gender: "male" as const });
+  session.state.hallOfFame = [
+    { at: "2026-01-01T00:00:00.000Z", playMs: 1, mons: [mon(6, "CHAMA", 60)] },
+    { at: "2026-02-01T00:00:00.000Z", playMs: 2, mons: [mon(9, "BOLHA", 62), mon(25, "PIKA", 55)] },
+  ];
+  session.state.vars.SLIDEDEX_STAT_ENTERED_HOF = 2;
+  const main = json(await buildScreen(session));
+  assert.match(main, /"label":"Hall da Fama"/);
+  assert.match(main, /:pchof:0"/);
+  const newest = json(await buildScreen(session, { pc: { hof: 0 } }));
+  assert.match(newest, /Hall da Fama Nº 2\*\* · time 2 de 2/);
+  assert.match(newest, /BOLHA Nv\. 62/);
+  assert.match(newest, /PIKA Nv\. 55/);
+  assert.match(newest, /"label":"Time anterior"[^}]*:pchof:1"|:pchof:1"[^}]*"label":"Time anterior"/);
+  if (hasAssets) assert.match(newest, /"description":"PC"/);
+  const oldest = json(await buildScreen(session, { pc: { hof: 1 } }));
+  assert.match(oldest, /Hall da Fama Nº 1\*\* · time 1 de 2/);
+  assert.match(oldest, /CHAMA Nv\. 60/);
+  assert.doesNotMatch(oldest, /Time anterior/, "no time mais velho o próximo passo é sair");
+  assert.match(oldest, /"label":"Sair"/);
+});

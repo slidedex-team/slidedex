@@ -4,6 +4,7 @@ import type { Container } from "../../core/container.js";
 import { openDatabase } from "../../db/client.js";
 import { BagRepository } from "../../db/repositories/BagRepository.js";
 import { BattleRepository } from "../../db/repositories/BattleRepository.js";
+import { CampaignRepository } from "../../db/repositories/CampaignRepository.js";
 import { PokedexRepository } from "../../db/repositories/PokedexRepository.js";
 import { PokemonRepository } from "../../db/repositories/PokemonRepository.js";
 import { TeamBattleRepository } from "../../db/repositories/TeamBattleRepository.js";
@@ -30,7 +31,7 @@ async function setup(users = ["a", "b"], extra: Record<string, number[]> = {}) {
   const pokemon = new PokemonRepository(db);
   const bag = new BagRepository(db);
   const game = new TrainerService(data, trainers, pokemon, bag);
-  const container = { gameData: data, text, sprites, spriteRenderer: new SpriteRenderer({ scale: 3 }), trainers, pokemon, bag, game, battles: new BattleRepository(db), teamBattles: new TeamBattleRepository(db), pokedex: new PokedexRepository(db), emojis: new EmojiRegistry(), config: { discord: { prefix: "." } } } as unknown as Container;
+  const container = { gameData: data, text, sprites, spriteRenderer: new SpriteRenderer({ scale: 3 }), trainers, pokemon, bag, game, battles: new BattleRepository(db), teamBattles: new TeamBattleRepository(db), pokedex: new PokedexRepository(db), campaigns: new CampaignRepository(db), emojis: new EmojiRegistry(), config: { discord: { prefix: "." } } } as unknown as Container;
   let seed = 1;
   for (const [index, userId] of users.entries()) {
     await game.register(userId, { trainerId: index + 1, secretId: 9 }, { gender: "male", clockOffset: 0 });
@@ -235,4 +236,35 @@ test("troca: o Spinda recebido grava a personalidade dele na Pokédex de quem re
   const dexC = await container.pokedex!.get("c");
   assert.ok(dexC.caught.has(327));
   assert.equal(dexC.personalities?.get(327), spinda.data.personality >>> 0);
+});
+
+test("troca: a do Cable Club e a do mapa contam em POKéMON TRADES; a da Union Room em UNION TRADES & BATTLES (trade_scene.c:2606, union_room.c:1727)", async () => {
+  const { newGame } = await import("../../modules/campaign/state.js");
+  const container = await setup(["e", "f"]);
+  const campaigns = container.campaigns;
+  await campaigns.save("e", newGame());
+  await campaigns.save("f", newGame());
+  const trade = async (union: boolean) => {
+    const opened = await openTradeInvite(container, ".", { userId: "e", name: "E" }, { userId: "f", name: "F" }, union ? { union: true } : {});
+    assert.ok("payload" in opened, JSON.stringify(opened));
+    const id = /"custom_id":"tr[a-z]*:([0-9a-f]+):accept"/.exec(json(opened.payload))![1]!;
+    const run = (userId: string, args: string[], values?: string[]) => tradeButton.execute(click(userId, values).interaction, [id, ...args], container);
+    await run("f", ["accept"]);
+    const [a1] = await container.pokemon.party("e");
+    const [b1] = await container.pokemon.party("f");
+    await run("e", ["pick", "0"], [String(a1!.id)]);
+    await run("f", ["pick", "1"], [String(b1!.id)]);
+    await run("f", ["ok"]);
+    await run("e", ["ok"]);
+  };
+  const stats = async (userId: string) => {
+    const vars = (await campaigns.get(userId))!.state.vars;
+    return [vars.SLIDEDEX_STAT_POKEMON_TRADES, vars.SLIDEDEX_STAT_UNION_ROOM];
+  };
+  await trade(false);
+  assert.deepEqual(await stats("e"), [1, undefined]);
+  assert.deepEqual(await stats("f"), [1, undefined]);
+  await trade(true);
+  assert.deepEqual(await stats("e"), [1, 1]);
+  assert.deepEqual(await stats("f"), [1, 1]);
 });

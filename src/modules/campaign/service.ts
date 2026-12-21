@@ -1,3 +1,4 @@
+import { withCampaignLock } from "./lock.js";
 import { remember } from "../../core/boundedMap.js";
 import { currentEvent, currentOutbreak, describeEvent, eventTitle } from "../events/service.js";
 import {
@@ -37,10 +38,10 @@ import { numbered, unnumbered } from "./labels.js";
 import { NOTIFY_MODES, notifyMode, type NotifyMode } from "../playerThreads/modes.js";
 import { cameraFor, composeOverworld, onScreen, renderOverworld, shortLabel, type MapLabel } from "./render.js";
 import { isHmMove } from "../../domain/evolution/index.js";
-import { DARK_SIGHT, formatText, giveEventTickets, hasFlag, type VisitingTrainer, isDark, moveId, profileOf, SAFARI_FLAG, sceneObjects, setFlag, snapshot, type FieldParty, type ScriptHost } from "./script.js";
+import { DARK_SIGHT, enteredHallOfFame, formatText, giveEventTickets, hasFlag, type VisitingTrainer, isDark, moveId, profileOf, SAFARI_FLAG, sceneObjects, setFlag, snapshot, type FieldParty, type ScriptHost } from "./script.js";
 import { closedText } from "../moderation/moderation.js";
 import { originalTrainer } from "../pokemon/originalTrainer.js";
-import { daycareIds, newGame, upgradeState, type CampaignState, type Facing, type Position, type FieldAbilities, type FieldMove, type HpShare, type Journey, type SceneFrame, type ScriptPause } from "./state.js";
+import { daycareIds, newGame, upgradeState, type CampaignState, type HallOfFameTeam, type Facing, type Position, type FieldAbilities, type FieldMove, type HpShare, type Journey, type SceneFrame, type ScriptPause } from "./state.js";
 import { cleanNickname } from "../../domain/pokemon/nickname.js";
 import { FIELD_MOVE_BADGES, fieldActions, flyMapDestinations, useFieldAction } from "./field.js";
 import { needsForget, relearnableMoves, tutorCheck } from "./tutor.js";
@@ -56,7 +57,7 @@ import { addBagItem, canAddBagItem, grantPocketCases } from "../items/bagSpace.j
 import { renderSlotScreen, type SlotPhase } from "../slots-render/index.js";
 import { cutsceneFrame, type CutsceneId } from "./cutscenes.js";
 import { renderDiplomaScreen } from "../diploma-render/index.js";
-import { renderHofAnimation } from "../hall-of-fame-render/index.js";
+import { renderHofAnimation, renderHofPcScreen, type HofMon } from "../hall-of-fame-render/index.js";
 import { renderCredits } from "../credits-render/index.js";
 import { gifEnding } from "../battle/turnAnimation.js";
 import { Icon, ICON_NAMES, LINES, MAX_BET, Payout, PAYOUTS, visibleIcons, type SlotMachine } from "./slots.js";
@@ -91,18 +92,7 @@ export { highlightNames };
 
 export const PREFIX = "jg";
 
-const locks = new Map<string, Promise<unknown>>();
-
-/** Uma ação por vez por jogador (cliques rápidos e o fim da caminhada não se atropelam). */
-export function withCampaignLock<T>(userId: string, task: () => Promise<T>): Promise<T> {
-  const previous = locks.get(userId) ?? Promise.resolve();
-  const next = previous.catch(() => undefined).then(task);
-  locks.set(userId, next);
-  void next.finally(() => {
-    if (locks.get(userId) === next) locks.delete(userId);
-  }).catch(() => undefined);
-  return next;
-}
+export { withCampaignLock };
 
 export interface Session {
   container: Container;
@@ -1198,6 +1188,10 @@ function choiceRows(userId: string, menu: MultichoiceWindow) {
 
 export interface PcView {
   screen?: PcScreenName;
+  /** HALL OF FAME do PC: quantos times para trás do mais novo (0 = o último que entrou). */
+  hof?: number;
+  /** HALL OF FAME do PC: o Pokémon escolhido no time. */
+  hofMon?: number;
   /** Item escolhido na lista (retirar ou guardar). */
   item?: string;
   /** Retirar: a janela RETIRAR/DAR/CANCELAR, a quantidade ou a escolha de quem vai segurar. */
@@ -2002,6 +1996,23 @@ async function hatchScreen(session: Session, header: string, pokemonId: number):
   return build(rendered.gif, "chocando.gif");
 }
 
+/** HallofFameMon para a tela: sem a National Dex, quem é de fora de Kanto fica com o número "???" (SpeciesToPokedexNum). */
+function hofMons(session: Session, team: HallOfFameTeam["mons"]): HofMon[] {
+  const { container, state } = session;
+  return team.map((mon) => ({ species: mon.species, ...(mon.species > 151 && !state.flags.includes("FLAG_SYS_NATIONAL_DEX") ? { dexUnknown: true } : {}), nickname: mon.nickname, speciesName: (container.gameData.species(mon.species)?.displayName ?? "???").toUpperCase(), gender: mon.gender, level: mon.level, otId: mon.otId, personality: mon.personality, ...(mon.shiny ? { shiny: true } : {}) }));
+}
+
+/**
+ * HALL OF FAME do PC (Task_HofPC_CopySaveData, hall_of_fame.c:758): começa no time mais novo com o número de
+ * GAME_STAT_ENTERED_HOF, e cada time mais velho tem o número 1 a menos.
+ */
+export function hofPcEntry(state: CampaignState, back: number): { team: HallOfFameTeam; number: number; back: number; older: boolean } | undefined {
+  const teams = state.hallOfFame ?? [];
+  if (!teams.length) return undefined;
+  const at = Math.max(0, Math.min(teams.length - 1, Math.floor(back) || 0));
+  return { team: teams[teams.length - 1 - at]!, number: Math.max(0, enteredHallOfFame(state) - at), back: at, older: at < teams.length - 1 };
+}
+
 /** EnterHallOfFame: o time que acabou de entrar no Hall da Fama, um por um, e o jogador campeão. */
 async function hallOfFameScreen(session: Session, header: string): Promise<V2Payload> {
   const { container, state } = session;
@@ -2010,7 +2021,7 @@ async function hallOfFameScreen(session: Session, header: string): Promise<V2Pay
   const look = lookCode(session.host.female, state.look);
   const rendered = await renderHofAnimation(
     {
-      team: team.map((mon) => ({ species: mon.species, ...(mon.species > 151 && !state.flags.includes("FLAG_SYS_NATIONAL_DEX") ? { dexUnknown: true } : {}), nickname: mon.nickname, speciesName: (container.gameData.species(mon.species)?.displayName ?? "???").toUpperCase(), gender: mon.gender, level: mon.level, otId: mon.otId, personality: mon.personality, ...(mon.shiny ? { shiny: true } : {}) })),
+      team: hofMons(session, team),
       player: { name: session.playerName, female: session.host.female, trainerId: trainer.trainerId, playMinutes: Math.floor(trainer.playMs / 60_000), ...(look ? { look } : {}) },
     },
     { sprites: container.sprites },
@@ -2218,7 +2229,7 @@ async function pcImage(session: Session, view: PcView) {
 }
 
 /** Telas do PC: o menu do Centro, o PC do Bill (caixas) e o PC do jogador (itens guardados). */
-export type PcScreenName = "main" | "bill" | "storage" | "player" | "mail" | "items" | "withdraw" | "deposit";
+export type PcScreenName = "main" | "bill" | "storage" | "player" | "mail" | "items" | "withdraw" | "deposit" | "hof";
 /** PC_ITEMS_COUNT do FRLG: 30 espaços, até 999 de cada item. */
 export const PC_ITEM_SLOTS = 30;
 /** Task_ItemContext_Sell (item_menu.c:1815): a venda vai até 99 de uma vez. */
@@ -2260,6 +2271,7 @@ export function setPcBox(state: CampaignState, box: number, change: { name?: str
 
 export function pcScreen(session: Session, view: PcView = {}): PcScreenName {
   if (view.pick !== undefined || view.box !== undefined || view.party) return "storage";
+  if (view.hof !== undefined) return "hof";
   const pause = session.state.script?.pause;
   return view.screen ?? (pause?.kind === "pc" && pause.where === "bedroom" ? "player" : "main");
 }
@@ -2288,9 +2300,27 @@ async function pcControls(session: Session, card: ContainerBuilder, view: PcView
         button(userId, bill ? "PC do Bill" : "PC de alguém", ["pcgo", "bill"], ButtonStyle.Primary, "🗃️"),
         button(userId, playerPc.slice(0, 80), ["pcgo", "player"], ButtonStyle.Primary, "🎒"),
         ...(state.flags.includes("FLAG_SYS_POKEDEX_GET") ? [button(userId, "PC do Prof. Oak", ["pcoak"], ButtonStyle.Secondary, "📕")] : []),
+        // CreatePCMenuWindow (script_menu.c:1004): o HALL OF FAME só aparece depois de FLAG_SYS_GAME_CLEAR
+        ...(state.flags.includes("FLAG_SYS_GAME_CLEAR") ? [button(userId, "Hall da Fama", ["pchof", 0], ButtonStyle.Secondary, "🏆")] : []),
         button(userId, "Desligar", ["off"]),
       ),
     );
+    return;
+  }
+  if (screen === "hof") {
+    const entry = hofPcEntry(state, view.hof ?? 0);
+    if (!entry) {
+      card.addTextDisplayComponents(text("🏆 O Hall da Fama ainda não tem nenhum time guardado."));
+      card.addActionRowComponents(row(button(userId, "Sair", ["pcgo", "main"])));
+      return;
+    }
+    const mons = entry.team.mons;
+    const at = Math.max(0, Math.min(mons.length - 1, view.hofMon ?? 0));
+    const total = state.hallOfFame?.length ?? 0;
+    card.addTextDisplayComponents(text("🏆 **Hall da Fama Nº " + entry.number + "** · time " + (total - entry.back) + " de " + total + " guardados"));
+    if (mons.length) card.addActionRowComponents(row(selectMenu(customId(PREFIX, userId, "pchofmon", entry.back), "Escolha o Pokémon", mons.map((mon, index) => ({ label: (mon.nickname + " Nv. " + mon.level).slice(0, 100), value: String(index), emoji: componentEmoji(container.emojis.pokemon(mon.species)) })), String(at))));
+    // Task_HofPC_HandleInput: o A vai para o time mais velho e, no último, sai; o B sai
+    card.addActionRowComponents(row(...(entry.older ? [button(userId, "Time anterior", ["pchof", entry.back + 1], ButtonStyle.Primary, "⬅️")] : []), button(userId, "Sair", ["pcgo", "main"])));
     return;
   }
   if (screen === "bill") {
@@ -2519,6 +2549,10 @@ async function pcScreenImage(session: Session, view: PcView) {
     });
     return png ? attachment(png, "pc.png") : undefined;
   };
+  if (screen === "hof") {
+    const entry = hofPcEntry(state, view.hof ?? 0);
+    if (entry) return draw(() => renderHofPcScreen({ team: hofMons(session, entry.team.mons), number: entry.number, selected: view.hofMon ?? 0 }, { sprites: container.sprites }));
+  }
   const data = container.gameData;
   const name = (item: string) => (data.item(item)?.displayName ?? item).toUpperCase();
   const stored = Object.entries(pcItems(state)).filter(([, quantity]) => quantity > 0);
@@ -2572,8 +2606,8 @@ async function pcScreenImage(session: Session, view: PcView) {
   const base = await composeOverworld(session.host.world, scene, { originX: scene.player.x * 16 + 8 - 120, originY: scene.player.y * 16 + 16 - 80, viewW: 240, viewH: 160 }, { female: session.host.female, ...(look ? { look } : {}) }).catch(() => undefined);
   if (!base) return undefined;
   const field = (options: readonly string[], message: string, cursor = 0, width?: number) => draw(() => renderPcFieldScreen({ base, message, menu: { left: 1, top: 1, minWidth: 13, ...(width ? { width } : {}), options: [...options], cursor } }));
-  if (screen === "main") {
-    const options = [state.flags.includes("FLAG_SYS_NOT_SOMEONES_PC") ? "PC DO BILL" : "PC DE ALGUÉM", ("PC DE " + session.host.playerName).toUpperCase(), ...(state.flags.includes("FLAG_SYS_POKEDEX_GET") ? ["PC DO PROF. OAK"] : []), "DESLIGAR"];
+  if (screen === "main" || screen === "hof") {
+    const options = [state.flags.includes("FLAG_SYS_NOT_SOMEONES_PC") ? "PC DO BILL" : "PC DE ALGUÉM", ("PC DE " + session.host.playerName).toUpperCase(), ...(state.flags.includes("FLAG_SYS_POKEDEX_GET") ? ["PC DO PROF. OAK"] : []), ...(state.flags.includes("FLAG_SYS_GAME_CLEAR") ? ["HALL DA FAMA"] : []), "DESLIGAR"];
     return field(options, "Acessar qual PC?");
   }
   if (screen === "bill") return field(PC_FIELD_MENUS.bill.map(([label]) => label), PC_FIELD_MENUS.bill[0][1], 0, 17);
