@@ -404,3 +404,22 @@ export async function decideEvolution(container: Container, userId: string, poke
   return continueFlow(container, pokemonId, lines, flow);
 }
 
+
+export const POKE_FLUTE = "poke-flute";
+
+/**
+ * FieldUseFunc_PokeFlute (item_use.c): fora da batalha a flauta passa o efeito da Awakening em cada Pokémon da equipe
+ * e não sai da mochila; sem ninguém dormindo é só "que música animada!".
+ */
+export async function usePokeFluteOnField(container: Container, userId: string): Promise<string> {
+  if (await inBattle(container, userId)) return IN_BATTLE_MESSAGE;
+  const label = container.emojis.item(POKE_FLUTE, "") + " **" + (container.gameData.item(POKE_FLUTE)?.displayName ?? "Poké Flute") + "**";
+  let woke = false;
+  for (const owned of await container.game.party(userId)) {
+    const result = useItem(container.gameData, owned.data, "awakening");
+    if (!result.ok) continue;
+    await container.pokemon.update(owned.id, result.pokemon);
+    woke = true;
+  }
+  return woke ? `Você tocou a ${label.trim()}. A Poké Flute acordou os Pokémon que estavam dormindo.` : `Você tocou a ${label.trim()}. Que música animada!`;
+}

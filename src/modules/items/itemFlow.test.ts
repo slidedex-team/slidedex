@@ -11,8 +11,9 @@ import { createPokemon } from "../../domain/pokemon/create.js";
 import { seededRng } from "../../domain/pokemon/rng.js";
 import { EmojiRegistry } from "../emojis/EmojiRegistry.js";
 import { GameData } from "../gamedata/GameData.js";
+import { canUseFromBag } from "../trainers/presentBag.js";
 import { TrainerService } from "../trainers/TrainerService.js";
-import { decideEvolution, decideMove, useItemFromBag } from "./itemFlow.js";
+import { decideEvolution, decideMove, useItemFromBag, usePokeFluteOnField } from "./itemFlow.js";
 
 const data = await GameData.load();
 
@@ -101,4 +102,15 @@ test("Nincada que vira Ninjask com vaga na equipe registra o Shedinja na Pokéde
   assert.equal((await game.party("u1")).length, 2);
   const dex = await pokedex.get("u1");
   assert.ok(dex.caught.has(291) && dex.caught.has(292));
+});
+
+test("Poké Flute fora da batalha: acorda quem dorme na equipe e não sai da mochila (FieldUseFunc_PokeFlute)", async () => {
+  const { container, game, bag, pokemon } = await setup();
+  const { owned } = await game.addPokemon("u1", { ...createPokemon(data, { species: 143, level: 30, versionGroup: "firered-leafgreen", otId: 1, shiny: false }, seededRng(6)), status: "sleep" }, null);
+  await bag.add("u1", "poke-flute", 1);
+  assert.match(await usePokeFluteOnField(container, "u1"), /acordou os Pokémon/);
+  assert.equal((await pokemon.findById(owned.id))!.data.status, null);
+  assert.equal((await bag.get("u1"))["poke-flute"], 1);
+  assert.match(await usePokeFluteOnField(container, "u1"), /Que música animada/);
+  assert.equal(canUseFromBag("poke-flute", [owned]), true);
 });
