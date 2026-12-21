@@ -156,13 +156,17 @@ export function createDaycareEgg(data: EggDataSource, parents: [PokemonInstance,
   return { ...egg, ivs, moves };
 }
 
-/** CreatedHatchedMon + AddHatchedMonToParty: o filhote do jogador, nível 5, amizade 120, encontrado (nível 0) aqui. */
-export function hatchEgg(data: PokemonDataSource, egg: PokemonInstance, otId: number, location: string): PokemonInstance {
+/**
+ * CreatedHatchedMon + AddHatchedMonToParty: o filhote do jogador, nível 5, amizade 120, encontrado (nível 0) aqui. O
+ * CreateMon com OT_ID_PLAYER_ID dá o OT ID, o nome e o gênero de quem chocou (`ot`).
+ */
+export function hatchEgg(data: PokemonDataSource, egg: PokemonInstance, otId: number, location: string, ot?: { name: string; gender: "male" | "female" }): PokemonInstance {
   const info = data.species(egg.species);
   if (!info) throw new Error("Espécie #" + egg.species + " não existe.");
-  const { isEgg: _egg, ...rest } = egg;
+  const { isEgg: _egg, otName: _otName, otGender: _otGender, ...rest } = egg;
   return {
     ...rest,
+    ...(ot ? { otName: ot.name, otGender: ot.gender } : {}),
     otId: otId >>> 0,
     shiny: isShiny(otId >>> 0, egg.personality),
     level: EGG_HATCH_LEVEL,

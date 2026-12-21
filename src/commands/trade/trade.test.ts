@@ -98,3 +98,56 @@ test("troca: dois treinadores se convidando ao mesmo tempo abrem uma troca só",
   assert.equal(results.filter((result) => "payload" in result).length, 1);
   assert.match(results.map((result) => ("error" in result ? result.error : "")).join(""), /já está numa troca/);
 });
+
+/** Dois treinadores novos (as trocas dos testes de cima ficam abertas na memória do módulo) com dois Pokémon cada. */
+async function newPair(container: Container, ids: [string, string], seed: number) {
+  for (const [index, userId] of ids.entries()) {
+    await container.game.register(userId, { trainerId: seed + index, secretId: 7 }, { gender: index ? "female" : "male", clockOffset: 0 });
+    for (const species of [16, 19]) await container.game.addPokemon(userId, createPokemon(data, { species, level: 10, versionGroup: "firered-leafgreen", otId: seed + index }, seededRng(seed + species)), null);
+  }
+  const opened = await openTradeInvite(container, ".", { userId: ids[0], name: "Ash" }, { userId: ids[1], name: "Misty" });
+  assert.ok("payload" in opened, JSON.stringify(opened));
+  const id = /"custom_id":"tr[a-z]*:([0-9a-f]+):accept"/.exec(json(opened.payload))?.[1]!;
+  const run = async (userId: string, args: string[], values?: string[]) => {
+    const fake = click(userId, values);
+    await tradeButton.execute(fake.interaction, [id, ...args], container);
+  };
+  await run(ids[1], ["accept"]);
+  return run;
+}
+
+test("troca: o treinador original (OT) viaja com o Pokémon e nunca vira o nome de quem recebe", async () => {
+  const container = await setup();
+  const run = await newPair(container, ["c", "d"], 30);
+  const [trainerC, trainerD] = [(await container.trainers.find("c"))!, (await container.trainers.find("d"))!];
+  // C manda um Pokémon dele (OT ID de C, sem o nome guardado); D manda um que já veio do Reyley (OT guardado)
+  const own = await container.game.addPokemon("c", createPokemon(data, { species: 25, level: 10, versionGroup: "firered-leafgreen", otId: container.game.otId(trainerC) }, seededRng(50)), null);
+  const fromNpc = await container.game.addPokemon("d", { ...createPokemon(data, { species: 122, level: 10, versionGroup: "firered-leafgreen", otId: 1985 }, seededRng(51)), otName: "REYLEY", otGender: "male" }, null);
+  assert.notEqual(container.game.otId(trainerD), 1985);
+  await run("c", ["pick", "0"], [String(own.owned.id)]);
+  await run("d", ["pick", "1"], [String(fromNpc.owned.id)]);
+  await run("d", ["ok"]);
+  await run("c", ["ok"]);
+  const pikachu = (await container.pokemon.findById(own.owned.id))!;
+  assert.equal(pikachu.ownerId, "d");
+  assert.equal(pikachu.data.otName, "Ash", "o nome de quem mandou fica guardado");
+  assert.equal(pikachu.data.otGender, "male");
+  const mrMime = (await container.pokemon.findById(fromNpc.owned.id))!;
+  assert.equal(mrMime.ownerId, "c");
+  assert.equal(mrMime.data.otName, "REYLEY", "o OT que já estava guardado não muda");
+});
+
+test("troca: Pokémon de outro treinador sem o OT guardado (trocado antes do campo) continua sem nome inventado", async () => {
+  const container = await setup();
+  // os Pokémon do newPair têm OT ID 40 e 41, que não são os dos donos ((7 << 16) | n): vieram de outro jogador
+  const run = await newPair(container, ["e", "f"], 40);
+  const [e1] = await container.pokemon.party("e");
+  const [f1] = await container.pokemon.party("f");
+  await run("e", ["pick", "0"], [String(e1!.id)]);
+  await run("f", ["pick", "1"], [String(f1!.id)]);
+  await run("f", ["ok"]);
+  await run("e", ["ok"]);
+  const moved = (await container.pokemon.findById(e1!.id))!;
+  assert.equal(moved.ownerId, "f");
+  assert.equal(moved.data.otName, undefined);
+});
