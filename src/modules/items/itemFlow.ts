@@ -242,6 +242,7 @@ export async function useItemFromBag(container: Container, userId: string, item:
   if (!itemData || !bag[itemData.name]) return card([`Você não tem **${itemData?.displayName ?? item}**.`], COLORS.error);
   const move = machineMove(container, itemData.name);
   if (move) return teachMachine(container, userId, itemData.name, move, owned);
+  if (itemData.name === SACRED_ASH) return useSacredAsh(container, userId, party);
 
   const result = useItem(container.gameData, owned.data, itemData.name, { moveIndex, evolution: { hour: currentHour(), nationalDex: await nationalDexEnabled(container, userId) } });
   if (result.reason === "needs-move") return movePicker(container, userId, itemData.name, slot, owned);
@@ -253,6 +254,30 @@ export async function useItemFromBag(container: Container, userId: string, item:
   const lines = [`Você usou ${container.emojis.item(itemData.name, "")} **${itemData.displayName}** em ${monMention(container, owned.data.species, name)}.`, ...result.messages.map((message) => itemMessage(container, name, message))];
   const flow: PendingFlow = { userId, moves: result.pendingMoves, evolution: result.evolution, shedinjaFrom: null, expiresAt: Date.now() + FLOW_TTL_MS };
   return continueFlow(container, owned.id, lines, flow);
+}
+
+export const SACRED_ASH = "sacred-ash";
+
+/**
+ * ItemUseCB_SacredAsh / Task_SacredAshLoop (party_menu.c): passa pelos seis lugares da equipe aplicando o efeito
+ * (reviver com o HP cheio) em cada desmaiado; o item só sai da mochila se alguém voltou, senão "não terá efeito".
+ */
+async function useSacredAsh(container: Container, userId: string, party: OwnedPokemon[]): Promise<V2Payload> {
+  const label = `${container.emojis.item(SACRED_ASH, "")} **${container.gameData.item(SACRED_ASH)?.displayName ?? "Sacred Ash"}**`;
+  const revived: Array<{ owned: OwnedPokemon; result: ReturnType<typeof useItem> }> = [];
+  for (const owned of party) {
+    const result = useItem(container.gameData, owned.data, SACRED_ASH);
+    if (result.ok) revived.push({ owned, result });
+  }
+  if (revived.length === 0) return card([FAILURES["no-effect"]], COLORS.error);
+  if (!(await container.bag.take(userId, SACRED_ASH, 1))) return card([`Você não tem ${label}.`], COLORS.error);
+  const lines = [`Você usou ${label}.`];
+  for (const { owned, result } of revived) {
+    await container.pokemon.update(owned.id, result.pokemon);
+    const name = pokemonName(container, owned.data);
+    lines.push(...result.messages.map((message) => itemMessage(container, name, message)));
+  }
+  return card(lines);
 }
 
 /** A TM ou HM no Pokémon: "Ligou a TM. Ela contém CUT." e o golpe numa vaga livre ou no lugar de um esquecido. */
@@ -276,6 +301,8 @@ async function applyEvolution(container: Container, owned: OwnedPokemon, evoluti
   const before = pokemonName(container, owned.data);
   const result = evolvePokemon(container.gameData, owned.data, { species: evolution.species });
   await container.pokemon.update(owned.id, result.pokemon);
+  // EVOSTATE_SET_MON_EVOLVED: GetSetPokedexFlag(FLAG_SET_SEEN) e (FLAG_SET_CAUGHT) da espécie nova
+  await container.pokedex?.markCaught(owned.ownerId, [result.to]);
   flow.evolved = { before: owned.data, after: result.pokemon };
   container.activity?.({ kind: "evolved", userId: owned.ownerId, from: owned.data, to: result.pokemon });
   const target = container.gameData.species(result.to)!;
@@ -340,6 +367,8 @@ async function continueFlow(container: Container, pokemonId: number, lines: stri
       flow.shedinjaFrom = null;
       if (shedinja) {
         await container.game.addPokemon(flow.userId, shedinja, owned.guildId);
+        // CreateShedinja: FLAG_SET_SEEN e FLAG_SET_CAUGHT do Shedinja
+        await container.pokedex?.markCaught(flow.userId, [shedinja.species]);
         lines.push(`✨ Um ${container.emojis.pokemon(shedinja.species)} **Shedinja** apareceu na sua equipe!`);
       }
       continue;
@@ -400,3 +429,22 @@ export async function decideEvolution(container: Container, userId: string, poke
   return continueFlow(container, pokemonId, lines, flow);
 }
 
+
+export const POKE_FLUTE = "poke-flute";
+
+/**
+ * FieldUseFunc_PokeFlute (item_use.c): fora da batalha a flauta passa o efeito da Awakening em cada Pokémon da equipe
+ * e não sai da mochila; sem ninguém dormindo é só "que música animada!".
+ */
+export async function usePokeFluteOnField(container: Container, userId: string): Promise<string> {
+  if (await inBattle(container, userId)) return IN_BATTLE_MESSAGE;
+  const label = container.emojis.item(POKE_FLUTE, "") + " **" + (container.gameData.item(POKE_FLUTE)?.displayName ?? "Poké Flute") + "**";
+  let woke = false;
+  for (const owned of await container.game.party(userId)) {
+    const result = useItem(container.gameData, owned.data, "awakening");
+    if (!result.ok) continue;
+    await container.pokemon.update(owned.id, result.pokemon);
+    woke = true;
+  }
+  return woke ? `Você tocou a ${label.trim()}. A Poké Flute acordou os Pokémon que estavam dormindo.` : `Você tocou a ${label.trim()}. Que música animada!`;
+}
