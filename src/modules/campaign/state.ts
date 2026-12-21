@@ -7,6 +7,7 @@ import type { PokemonInstance } from '../../domain/pokemon/types.js';
 import type { QuestLogState } from './questLog.js';
 import type { CableLink } from './cableClub.js';
 import type { LeafLook, RedLook } from '../look/catalog.js';
+import { renewableItemFlags } from './renewableItems.js';
 
 /** Direções como no jogo (DIR_SOUTH = 1, DIR_NORTH = 2, DIR_WEST = 3, DIR_EAST = 4). */
 export type Facing = "down" | "up" | "left" | "right";
@@ -419,7 +420,8 @@ export function newGame(): CampaignState {
     version: 1,
     map: "MAP_PALLET_TOWN_PLAYERS_HOUSE_2F",
     player: { x: 6, y: 6, facing: "up", elevation: 3 },
-    flags: ["FLAG_HIDE_OAK_IN_HIS_LAB", "FLAG_HIDE_OAK_IN_PALLET_TOWN", "FLAG_HIDE_ROUTE_22_RIVAL", "FLAG_HIDE_PEWTER_CITY_RUNNING_SHOES_GUY", ...CERULEAN_HIDDEN, ...KANTO_HIDDEN, KANTO_FLAGS_DONE],
+    // NewGameInitData: SetAllRenewableItemFlags, os itens escondidos que voltam começam sumidos
+    flags: ["FLAG_HIDE_OAK_IN_HIS_LAB", "FLAG_HIDE_OAK_IN_PALLET_TOWN", "FLAG_HIDE_ROUTE_22_RIVAL", "FLAG_HIDE_PEWTER_CITY_RUNNING_SHOES_GUY", ...CERULEAN_HIDDEN, ...KANTO_HIDDEN, KANTO_FLAGS_DONE, ...renewableItemFlags()],
     vars: { VAR_MASSAGE_COOLDOWN_STEP_COUNTER: 500 },
     objectPerm: {},
     session: { objects: {}, hidden: [], shown: [] },

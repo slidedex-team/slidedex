@@ -40,6 +40,7 @@ import { vsSeekerStep } from "./vsSeeker.js";
 import { npcEmoji, placeEmoji, placeOf } from "./overworldEmojis.js";
 import { roamerOnMapChange, tryRoamerEncounter } from "./roamer.js";
 import { questLogEnterMap } from "./questLog.js";
+import { renewableItemStep, tryRegenerateRenewableHiddenItems } from "./renewableItems.js";
 import { CARD_COLORS, isLinkRoom, seatFacing, seatLabel, seatOfScript } from "./cableClub.js";
 import { caveLadder, cellAt, cellBehavior, cellCollision, cellElevation, cellEncounter, isOutdoors, isSurfable, liveCell, mapLabel, type EncounterTable, type World, type WorldMap } from "./world.js";
 import type { FieldAbilities, Rod } from "./state.js";
@@ -116,6 +117,7 @@ export const mapEntry: MapEntry = {
     if (map.type !== "MAP_TYPE_INDOOR" && !(state.visited ??= []).includes(mapId)) state.visited.push(mapId);
     roamerOnMapChange(state, connection === true, host.rng ?? cryptoRng);
     resetMapData(state, mapId, map);
+    tryRegenerateRenewableHiddenItems(state, mapId, host.rng ?? cryptoRng);
     let position = { x, y, facing };
     const cell = cellAt(map, x, y);
     // saindo por uma porta o jogador dá um passo para baixo, como no jogo
@@ -1558,6 +1560,8 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
       const counted = Number(state.vars.VAR_DEOXYS_INTERACTION_STEP_COUNTER ?? 0) + delta;
       state.vars.VAR_DEOXYS_INTERACTION_STEP_COUNTER = counted > 99 ? 0 : counted;
     }
+    // IncrementRenewableHiddenItemStepCounter: os itens escondidos que voltam contam os passos
+    renewableItemStep(state, delta);
     const massage = Number(state.vars.VAR_MASSAGE_COOLDOWN_STEP_COUNTER ?? 500);
     if (massage < 500) state.vars.VAR_MASSAGE_COOLDOWN_STEP_COUNTER = Math.min(500, massage + delta);
     const facing: Facing = node.x > before.x ? "right" : node.x < before.x ? "left" : node.y > before.y ? "down" : "up";
