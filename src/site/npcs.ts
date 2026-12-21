@@ -32,6 +32,8 @@ export interface NpcBattle {
   label?: string;
   team: NpcMon[];
   prize: number;
+  /** os itens que ele usa na batalha (.items de gTrainers), na ordem, com a quantidade */
+  items?: { name: string; label: string; count: number }[];
 }
 
 export interface Npc {
@@ -138,7 +140,15 @@ function battleOf(catalog: Catalog, trainer: TrainerData, label?: string): NpcBa
       moves: moves.map((name) => ({ name, label: catalog.moveByName.get(name)?.displayName ?? name })),
     };
   });
-  return { ...(label ? { label } : {}), team, prize: prizeMoney(trainer, trainerLastMonLevel(trainer), VG) };
+  const items: NonNullable<NpcBattle["items"]> = [];
+  for (const name of trainer.items) {
+    const item = catalog.itemByName.get(name);
+    if (!item) continue;
+    const seen = items.find((entry) => entry.name === name);
+    if (seen) seen.count++;
+    else items.push({ name, label: item.displayName, count: 1 });
+  }
+  return { ...(label ? { label } : {}), team, prize: prizeMoney(trainer, trainerLastMonLevel(trainer), VG), ...(items.length ? { items } : {}) };
 }
 
 function kindOf(trainer: TrainerData): NpcKind {

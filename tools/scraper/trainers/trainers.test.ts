@@ -52,6 +52,19 @@ test("scripts: object event chega ao trainerbattle seguindo goto e acha o pós-b
   assert.equal(cleanGameText(index.texts.get("Test_Text_Intro")!), "Hi, {PLAYER}! Let's go.\nPOKéMON!");
 });
 
+test("scripts: o object event da rota chega à batalha em data/scripts/trainers.inc, mas não a outros scripts comuns", () => {
+  const index = indexScripts(
+    new Map([
+      ["data/scripts/trainers.inc", ["Route3_EventScript_Ben::", "\ttrainerbattle_single TRAINER_YOUNGSTER_BEN, Route3_Text_BenIntro, Route3_Text_BenDefeat", "\tgoto_if_eq VAR_RESULT, TRUE, Route3_EventScript_BenRematch", "\tend", "Route3_EventScript_BenRematch::", "\ttrainerbattle_rematch TRAINER_YOUNGSTER_BEN, Route3_Text_BenRematchIntro, Route3_Text_BenDefeat", "\tend"].join("\n")],
+      ["data/scripts/other.inc", ["Common_EventScript_Battle::", "\ttrainerbattle_single TRAINER_OTHER, Common_Text_Intro, Common_Text_Defeat", "\tend"].join("\n")],
+    ]),
+  );
+  const byLabel = new Map<string, typeof index.battles>();
+  for (const call of index.battles) byLabel.set(call.label, [...(byLabel.get(call.label) ?? []), call]);
+  assert.deepEqual(reachableBattles(index, "Route3_EventScript_Ben", byLabel).map(({ call }) => call.macro + " " + call.trainer), ["trainerbattle_single TRAINER_YOUNGSTER_BEN", "trainerbattle_rematch TRAINER_YOUNGSTER_BEN"]);
+  assert.deepEqual(reachableBattles(index, "Common_EventScript_Battle", byLabel), []);
+});
+
 test("charmap, macros de party e aliases de TM", () => {
   const charmap = parseFullCharmap("' ' = 00\n'A' = BB\n'B' = BC\n'\\'' = B4\nPKMN = 53 54\n");
   assert.deepEqual(encodeGameString("AB'{PKMN}", charmap), [0xbb, 0xbc, 0xb4, 0x53, 0x54]);
