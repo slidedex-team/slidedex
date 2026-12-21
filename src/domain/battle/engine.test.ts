@@ -377,16 +377,3 @@ test("fumaça: 50 seeds terminam sem erro e com PS sempre válido", () => {
     assert.ok(last.outcome, `seed ${seed} sem outcome`);
   }
 });
-
-test("EXP x1,5 do Pokémon de troca compara o OT ID e o nome do OT (IsTradedMon / IsOtherTrainer)", () => {
-  const gained = (otName: string | undefined, playerName: string | undefined) => {
-    const fighter = mon(258, 20, { moves: moves("tackle"), ...(otName ? { otName } : {}) });
-    const { battle } = start({ party: [fighter], wild: mon(263, 5, { hp: 1, moves: moves("growl") }), ...(playerName !== undefined ? { playerName } : {}) });
-    return fightUntilDone(battle).flatMap((result) => result.events).filter((event) => event.type === "exp-gained").map((event) => (event as { amount: number }).amount);
-  };
-  const base = Math.trunc((60 * 5) / 7);
-  assert.deepEqual(gained("GARY", "ASH"), [Math.trunc((base * 150) / 100)]);
-  assert.deepEqual(gained("ASH", "ASH"), [base]);
-  assert.deepEqual(gained(undefined, "ASH"), [base]);
-  assert.deepEqual(gained("GARY", undefined), [base]);
-});

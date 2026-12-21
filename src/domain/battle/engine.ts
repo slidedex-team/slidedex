@@ -648,7 +648,6 @@ function createState(data: BattleDataSource, input: WildBattleInput): BattleStat
     versionGroup: input.versionGroup,
     environment: input.environment,
     playerOtId: input.playerOtId ?? null,
-    ...(input.playerName !== undefined ? { playerName: input.playerName } : {}),
     ...(input.expBonus && input.expBonus > 1 ? { expBonus: input.expBonus } : {}),
     ...(input.playerBadges ? { playerBadges: [...input.playerBadges] } : {}),
     wildAlreadyCaught: input.alreadyCaught(wild.species),

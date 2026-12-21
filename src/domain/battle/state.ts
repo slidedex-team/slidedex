@@ -140,8 +140,6 @@ export interface BattleState extends FieldState {
   kind?: undefined;
   expGiven: boolean;
   playerOtId: number | null;
-  /** Nome do jogador, para o IsOtherTrainer (obediência e EXP x1,5); ausente = só o OT ID. */
-  playerName?: string;
   /** EXP em Dobro (evento do SlideDex): toda EXP da batalha vale isto vezes (ausente = 1). */
   expBonus?: number;
   /** insígnias do jogador (obediência dos Pokémon de outro treinador); ausente = não checa */
@@ -293,8 +291,6 @@ export interface NpcState {
   /** gPaydayMoney */
   paydayMoney: number;
   playerOtId: number | null;
-  /** Nome do jogador, para o IsOtherTrainer (obediência e EXP x1,5); ausente = só o OT ID. */
-  playerName?: string;
   /** EXP em Dobro (evento do SlideDex): toda EXP da batalha vale isto vezes (ausente = 1). */
   expBonus?: number;
   /** insígnias do jogador (obediência dos Pokémon de outro treinador); ausente = não checa */
