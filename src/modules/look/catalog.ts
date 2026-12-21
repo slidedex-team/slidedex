@@ -132,7 +132,7 @@ export const COLORS: Record<ColorPart, LookColor[]> = {
     { id: "aventureiro", nome: "Azul-escuro", cor: 0x283858 },
     { id: "jovem", nome: "Acobreado", cor: 0xc87040 },
     { id: "descolado", nome: "Ruivo-claro", cor: 0xf87058 },
-    { id: "elegante", nome: "Dourado", cor: 0x887838 },
+    { id: "elegante", nome: "Dourado", cor: 0xc0b060 },
     { id: "curtinho", nome: "Loiro", cor: 0xf8e080 },
     { id: "psiquico", nome: "Ameixa", cor: 0x683870 },
     { id: "artista", nome: "Preto-azulado", cor: 0x303850 },
@@ -175,7 +175,7 @@ export const COLORS: Record<ColorPart, LookColor[]> = {
   calca: [
     { id: "leaf", nome: "Vermelho", cor: 0xff625a },
     { id: "moca", nome: "Azul-celeste", cor: 0x40a8d0 },
-    { id: "aventureiro", nome: "Cinza-azulado", cor: 0x707090 },
+    { id: "aventureiro", nome: "Verde-claro", cor: 0x88c868 },
     { id: "casual", nome: "Jeans claro", cor: 0x88b0e0 },
     { id: "elegante", nome: "Lavanda", cor: 0x8080c0 },
     { id: "esportivo", nome: "Laranja", cor: 0xe06800 },

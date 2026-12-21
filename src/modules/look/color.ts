@@ -84,9 +84,24 @@ export function fromLch([light, chroma, hue]: Lch): number {
 /** Abaixo deste croma a cor é cinza para o olho: a matiz dela não quer dizer nada. */
 const GRAY = 0.03;
 /** Quanto a matiz de uma sombra ou de um brilho pode fugir da matiz da cor escolhida (em graus). */
-const HUE_DRIFT = 12;
+const HUE_DRIFT = 6;
+/** O amarelo escurece para o laranja (como o loiro do jogo), não para o verde-oliva: até quantos graus a sombra vira. */
+const WARM_SHADE = 16;
 
 const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value));
+
+/**
+ * A luz de um brilho: a distância que ele tinha da principal, sem estourar. Numa cor escura o brilho abre pouco (o
+ * cabelo preto não fica cinza) e numa cor clara ele só usa o que falta para o branco. Quando a peça era escura (as mechas
+ * claras são o desenho dela) e a cor escolhida é quase branca, não cabe brilho nenhum: a mecha vira uma sombra leve, para
+ * o cabelo branco e o loiro não virarem uma mancha lisa.
+ */
+function shine(step: number, from: number, to: number): number {
+  if (to > 0.88 && from < 0.7) return to - Math.min(0.1, step * 0.35);
+  const open = clamp(0.35 + ((to - 0.35) / 0.25) * 0.65, 0.35, 1);
+  const soft = step <= 0.12 ? step : 0.12 + (step - 0.12) * open;
+  return to + Math.min(soft, (step / (1 - from)) * (1 - to));
+}
 
 /**
  * A cor `color`, que acompanhava a principal `from`, agora acompanhando a escolhida `to`: a principal vira exatamente a
@@ -95,20 +110,23 @@ const clamp = (value: number, low: number, high: number) => Math.max(low, Math.m
  * não vira roxo, cinza não vira marrom e branco não ganha sombra azul forte.
  */
 export function relate(color: number, from: number, to: number): number {
-  if (from === to || color === 0) return color;
+  if (color === 0) return color;
   if (color === from) return to;
   const [l, c, h] = toLch(color);
   const [fl, fc, fh] = toLch(from);
   const [tl, tc, th] = toLch(to);
-  // o branco puro (o brilho do cabelo, a gola) fica branco, menos quando a peça é que é branca
-  if (l > 0.985 && fl < 0.9) return color;
+  // o branco puro (um brilho) fica branco, menos quando a peça é que é clara (a blusa branca, o cabelo grisalho)
+  if (l > 0.985 && fl < 0.75) return color;
   const step = l - fl;
-  // para baixo, a mesma proporção da principal; para cima, o que falta para o branco, sem abrir mais que no desenho
-  const light = step <= 0 ? tl * (l / fl) : tl + Math.min(step, (step / (1 - fl)) * (1 - tl) * 1.4, 1 - tl);
-  const ratio = fc < GRAY ? 1 : clamp(c / fc, 0.55, 1.1);
+  const light = step <= 0 ? tl * (l / fl) : shine(step, fl, tl);
+  // a mecha que virou sombra tem o croma da escolhida; um brilho pode ser mais pálido que ela, mas não outra cor
+  const ratio = fc < GRAY || (step > 0 && light < tl) ? 1 : clamp(c / fc, step > 0 ? 0.75 : 0.55, 1.1);
   const drift = c < GRAY || fc < GRAY || tc < GRAY ? 0 : clamp(((h - fh + 540) % 360) - 180, -HUE_DRIFT, HUE_DRIFT);
-  return fromLch([light, tc * ratio, th + drift]);
+  return fromLch([light, tc * ratio, th + drift - warmShade(tl, light, th)]);
 }
+
+/** Quanto a sombra de um amarelo vira para o laranja: tudo a partir de 0,3 de luz a menos, nada fora dos amarelos. */
+const warmShade = (from: number, light: number, hue: number) => (hue < 75 || hue > 112 ? 0 : clamp((from - light) / 0.3, 0, 1) * Math.min(WARM_SHADE, hue - 70));
 
 /** A distância entre duas cores como o olho vê (OKLab): até uns 0,04 parecem a mesma cor. */
 export function colorDistance(a: number, b: number): number {
@@ -126,6 +144,6 @@ export const hslOf = (color: number): Hsl => toHsl(color);
 
 /** Um tom escuro da cor (a mesma matiz): o preto do cabelo quando o cabelo é claro. */
 export function darkTone(color: number): number {
-  const [, c, h] = toLch(color);
-  return fromLch([0.32, Math.min(c, 0.07), h]);
+  const [l, c, h] = toLch(color);
+  return fromLch([0.32, Math.min(c, 0.07), h - warmShade(l, 0.32, h)]);
 }
