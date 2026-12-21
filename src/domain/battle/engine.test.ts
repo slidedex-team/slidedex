@@ -400,3 +400,8 @@ test("a vista da batalha leva a personalidade só do Spinda (manchas do pic), e 
   assert.equal(after.view.player.personality, 0x12345678);
   assert.equal("personality" in start().result.view.foe, false);
 });
+
+test("a vista da batalha leva a personalidade do Unown (a Pokédex guarda a do primeiro visto, HandleSetPokedexFlag)", () => {
+  const { result } = start({ wild: mon(201, 20, { personality: 0x01, moves: moves("hidden-power") }) });
+  assert.equal(result.view.foe.personality, 0x01);
+});

@@ -192,6 +192,8 @@ export const pokedex = pgTable(
       .references(() => trainers.userId),
     species: integer("species").notNull(),
     caught: boolean("caught").notNull().default(false),
+    /** pokedex.unownPersonality / spindaPersonality (HandleSetPokedexFlag): só no Unown e no Spinda; nulo nos de antes. */
+    personality: integer("personality"),
   },
   (table) => [primaryKey({ columns: [table.userId, table.species] })],
 );

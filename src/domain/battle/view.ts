@@ -4,10 +4,11 @@ import { battleMoves, battlerInstance, battlerPartyIndex } from "./battlemon.js"
 import { lockedMoveOf, moveRestriction } from "./effects/multiturn-state.js";
 import type { AnyBattleState, BattleState } from "./state.js";
 import type { BattlerId, BattlerView, BattlerViewOf, BattleView, Side } from "./types.js";
-import { SPECIES_SPINDA, type PokemonInstance } from "../pokemon/types.js";
+import { SPECIES_SPINDA, SPECIES_UNOWN, type PokemonInstance } from "../pokemon/types.js";
 
-function spindaPersonality(species: number, personality: number | undefined): { personality?: number } {
-  return species === SPECIES_SPINDA && personality !== undefined ? { personality } : {};
+/** A personalidade que a tela usa: as manchas do Spinda e a do Unown, que a Pokédex guarda ao ver (HandleSetPokedexFlag). */
+function picPersonality(species: number, personality: number | undefined): { personality?: number } {
+  return (species === SPECIES_SPINDA || species === SPECIES_UNOWN) && personality !== undefined ? { personality } : {};
 }
 
 export function displayName(data: BattleDataSource, instance: PokemonInstance): string {
@@ -32,7 +33,7 @@ export function battlerView(data: BattleDataSource, state: AnyBattleState, side:
     level: instance.level,
     gender: instance.gender,
     shiny: transform?.shiny ?? instance.shiny,
-    ...spindaPersonality(transform?.species ?? instance.species, transform ? transform.personality : instance.personality),
+    ...picPersonality(transform?.species ?? instance.species, transform ? transform.personality : instance.personality),
     ball: instance.ball,
     types: types[0] === types[1] ? [types[0]] : [...types],
     hp: currentHp(data, instance),

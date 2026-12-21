@@ -12,7 +12,7 @@ import {
   image,
   leadingZeros,
   leftAlign,
-  memoOrigin,
+  memoInput,
   monFlipped,
   monIcon,
   monPic,
@@ -248,8 +248,8 @@ async function infoWindows(f: FrlgContext): Promise<TextWindow[]> {
   print(pane, ctx, mon.heldItem?.name ?? text.noItem, 47, 79, { palette, colors });
   await blitMonTypes(f, pane, 47, 83, 35);
 
-  // PokeSum_PrintTrainerMemo_Mon_HeldByOT: metLevel 0 vira 5.
-  const parts = text.memo({ nature: mon.nature, level: mon.metLevel || 5, location: mon.metLocation ?? null, origin: memoOrigin(mon) });
+  // PokeSum_PrintTrainerMemo_Mon (HeldByOT ou NotHeldByOT): metLevel 0 vira 5.
+  const parts = text.memo(memoInput(mon));
   print(memo, ctx, parts.map((part) => part.text).join(""), 0, 3, { palette, colors });
   return [pane, memo];
 }

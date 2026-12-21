@@ -64,7 +64,7 @@ export interface BattlerViewOf<B extends string> {
   level: number;
   gender: PokemonInstance["gender"];
   shiny: boolean;
-  /** Só do Spinda (o pic de frente tem as manchas dela, DrawSpindaSpots); depois do Transform, a do alvo (gTransformedPersonalities). */
+  /** Só do Spinda (o pic de frente tem as manchas dela, DrawSpindaSpots) e do Unown (a Pokédex guarda a do primeiro visto); depois do Transform, a do alvo (gTransformedPersonalities). */
   personality?: number;
   /** bola em que foi capturado (a saída da bola usa os gráficos dela) */
   ball?: string;

@@ -277,6 +277,14 @@ export interface FieldAbilities {
   moves: Partial<Record<FieldMove, string>>;
   rods: Rod[];
   items: string[];
+  /** Softboiled e Milk Drink: quem pode dar HP e para quem (SetUpFieldMove_SoftBoiled e Task_TryUseSoftboiledOnPartyMon). */
+  shareHp?: HpShare[];
+}
+
+export interface HpShare {
+  move: "soft-boiled" | "milk-drink";
+  user: { id: number; name: string };
+  targets: { id: number; name: string }[];
 }
 
 export type FieldMove = "cut" | "flash" | "surf" | "strength" | "rock-smash" | "waterfall" | "fly" | "dig" | "teleport" | "sweet-scent";

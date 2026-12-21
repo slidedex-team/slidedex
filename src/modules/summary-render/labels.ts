@@ -18,6 +18,8 @@ export interface SummaryMemoInput {
   /** Nome do lugar; null = "algum lugar" (Emerald, MAPSEC_NONE) ou "uma troca" (FRLG, fora de Kanto/Sevii). */
   location: string | null;
   origin: SummaryMemoOrigin;
+  /** PokeSum_PrintTrainerMemo_Mon_NotHeldByOT: o Pokémon é de outro treinador (o OT ID não é o do dono). */
+  notHeldByOt?: boolean;
 }
 
 /** Trecho do memo; highlight = cor da natureza/nível/lugar do Emerald ({COLOR LIGHT_RED}{SHADOW GREEN}). */
@@ -99,11 +101,15 @@ const COMMON = {
 } satisfies Omit<SummaryText, "memo">;
 
 // pokefirered PokeSum_PrintTrainerMemo_Mon_HeldByOT: natureza na 1ª linha, encontro na 2ª (e 3ª).
-function frlgMemo({ nature, level, location, origin }: SummaryMemoInput): SummaryMemoPart[] {
+// PokeSum_PrintTrainerMemo_Mon_NotHeldByOT (pokemon_summary_screen.c:2684): fora de Kanto e Sevii, gText_PokeSum_MetInATrade;
+// em Kanto e Sevii, gText_PokeSum_ApparentlyMet com o lugar (também no chocado, nv. 5); o encontro fatídico fica igual.
+function frlgMemo({ nature, level, location, origin, notHeldByOt }: SummaryMemoInput): SummaryMemoPart[] {
   const place = location ?? "uma troca";
   const lines = ["Natureza " + nature + "."];
   if (origin === "trade") lines.push("Obtido em uma troca.");
   else if (origin === "fateful") lines.push("Obtido num encontro fatídico", "no nv. " + level + ".");
+  else if (notHeldByOt && location === null) lines.push("Obtido em uma troca.");
+  else if (notHeldByOt) lines.push("Aparentemente encontrado em", place + " no nv. " + level + ".");
   else if (origin === "hatched") lines.push("Chocado em " + place, "no nv. " + level + ".");
   else lines.push("Encontrado em " + place + " no nv. " + level + ".");
   return [{ text: lines.join("\n") }];

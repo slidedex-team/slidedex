@@ -1,0 +1,1 @@
+ALTER TABLE "pokedex" ADD COLUMN "personality" integer;

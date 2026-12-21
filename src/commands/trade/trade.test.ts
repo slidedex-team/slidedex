@@ -171,3 +171,22 @@ test("troca: quem recebe registra na Pokédex a espécie que chegou e a evoluíd
   assert.ok(dexC.caught.has(64) && dexC.caught.has(65));
   assert.ok((await container.pokedex!.get("d")).caught.has(16));
 });
+
+test("troca: o Spinda recebido grava a personalidade dele na Pokédex de quem recebe (HandleSetPokedexFlag, trade_scene.c:1042)", async () => {
+  // CanTradeSelectedMon: o Spinda (Hoenn) só passa com a National Dex dos dois
+  const container = { ...(await setup(["c", "d"], { d: [327] })), campaigns: { get: async () => ({ state: { flags: ["FLAG_SYS_NATIONAL_DEX"] } }), isTraveling: () => false } } as unknown as Container;
+  const opened = await openTradeInvite(container, ".", { userId: "c", name: "C" }, { userId: "d", name: "D" });
+  assert.ok("payload" in opened);
+  const id = /"custom_id":"tr[a-z]*:([0-9a-f]+):accept"/.exec(json(opened.payload))?.[1];
+  const run = (userId: string, args: string[], values?: string[]) => tradeButton.execute(click(userId, values).interaction, [id!, ...args], container);
+  await run("d", ["accept"]);
+  const [a1] = await container.pokemon.party("c");
+  const spinda = (await container.pokemon.party("d")).find((owned) => owned.data.species === 327)!;
+  await run("c", ["pick", "0"], [String(a1!.id)]);
+  await run("d", ["pick", "1"], [String(spinda.id)]);
+  await run("d", ["ok"]);
+  await run("c", ["ok"]);
+  const dexC = await container.pokedex!.get("c");
+  assert.ok(dexC.caught.has(327));
+  assert.equal(dexC.personalities?.get(327), spinda.data.personality >>> 0);
+});
