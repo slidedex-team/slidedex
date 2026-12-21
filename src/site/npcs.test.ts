@@ -3,6 +3,10 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { paths } from "../shared/paths.js";
+import { loadTrainerCatalog } from "../domain/trainers/index.js";
+import { loadCatalog } from "./catalog.js";
+import { buildMapViews } from "./map.js";
+import { buildNpcs } from "./npcs.js";
 import { createSite, type SiteRequest } from "./server.js";
 
 const hasAssets = existsSync(path.join(paths.assets, "overworld"));
@@ -63,4 +67,18 @@ test("site: NPCs com filtros, a página de cada treinador, as imagens e a centra
   }
   assert.equal((await get("/img/npc/..%2fnada.png")).status, 404);
   assert.equal((await get("/img/treinador/..%2f..%2fpackage.json")).status, 404);
+});
+
+
+test("NPCs: o item que cada Pokémon do treinador segura (heldItem de trainer_parties.h) aparece na equipe, como a Sitrus Berry do Blastoise do Campeão", async () => {
+  const catalog = await loadCatalog();
+  const trainers = await loadTrainerCatalog();
+  const npcs = buildNpcs(catalog, await buildMapViews(catalog), trainers);
+  const shown = new Set(npcs.flatMap((npc) => npc.battles.flatMap((battle) => battle.team.map((mon) => mon.slug + "|" + mon.level + "|" + (mon.item?.name ?? "")))));
+  const held = trainers.version("firered-leafgreen").trainers.filter((trainer) => trainer.party.length && !(trainer.rematch && trainer.rematch.tier > 0) && trainer.locations.some((location) => location.via !== "rematch")).flatMap((trainer) => trainer.party.filter((mon) => mon.heldItem));
+  assert.ok(held.length >= 15);
+  for (const mon of held) assert.ok(shown.has(mon.speciesName + "|" + mon.level + "|" + mon.heldItem), mon.speciesName + " nv. " + mon.level + " com " + mon.heldItem);
+  const champion = npcs.find((npc) => npc.kind === "elite" && npc.battles.some((battle) => battle.team.some((mon) => mon.slug === "blastoise" && mon.level === 63)))!;
+  const blastoise = champion.battles.flatMap((battle) => battle.team).find((mon) => mon.slug === "blastoise" && mon.level === 63)!;
+  assert.deepEqual(blastoise.item, { name: "sitrus-berry", label: catalog.itemByName.get("sitrus-berry")!.displayName });
 });
