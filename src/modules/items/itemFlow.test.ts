@@ -11,9 +11,10 @@ import { createPokemon } from "../../domain/pokemon/create.js";
 import { seededRng } from "../../domain/pokemon/rng.js";
 import { EmojiRegistry } from "../emojis/EmojiRegistry.js";
 import { GameData } from "../gamedata/GameData.js";
+import { SpriteRepository } from "../sprites/SpriteRepository.js";
 import { canUseFromBag } from "../trainers/presentBag.js";
 import { TrainerService } from "../trainers/TrainerService.js";
-import { decideEvolution, decideMove, useItemFromBag, usePokeFluteOnField } from "./itemFlow.js";
+import { decideEvolution, decideMove, machineCheck, pickerMon, useItemFromBag, usePokeFluteOnField } from "./itemFlow.js";
 
 const data = await GameData.load();
 
@@ -181,4 +182,28 @@ test("vitamina usada no lugar onde o Pokémon foi encontrado soma +1 de amizade 
   await bag.add("u1", "protein", 1);
   await useItemFromBag(container, "u1", "protein", 0);
   assert.equal((await pokemon.findById(owned.id))!.data.friendship, 76);
+});
+
+test("TM/HM: a compatibilidade vem antes de APRENDIDO, então quem sabe um golpe que a espécie não aprende por TM é NÃO APTO (CanMonLearnTMTutor)", async () => {
+  const { container, game, bag, pokemon } = await setup();
+  const { owned } = await game.addPokemon("u1", createPokemon(data, { species: 129, level: 15, versionGroup: "firered-leafgreen", otId: 1, shiny: false }, seededRng(9)), null);
+  await pokemon.update(owned.id, { moves: [{ move: "splash", pp: 40, ppUps: 0 }, { move: "surf", pp: 15, ppUps: 0 }] });
+  const magikarp = (await pokemon.findById(owned.id))!.data;
+  assert.equal(machineCheck(container, magikarp, "surf"), "cannot");
+  await bag.add("u1", "hm03", 1);
+  assert.match(textOf(await useItemFromBag(container, "u1", "hm03", 0)), /não é compatível/);
+});
+
+test("pedra de evolução: quem segura a Everstone aparece normal na escolha (EVO_MODE_ITEM_CHECK), mas usar não tem efeito", async () => {
+  const { container, game, bag, pokemon } = await setup();
+  const pikachu = createPokemon(data, { species: 25, level: 20, versionGroup: "firered-leafgreen", otId: 1, shiny: false, heldItem: "everstone" }, seededRng(10));
+  const { owned } = await game.addPokemon("u1", pikachu, null);
+  (container as { sprites?: unknown }).sprites = await SpriteRepository.load();
+  const plain = pickerMon(container, { ...pikachu, heldItem: null }, "thunder-stone");
+  assert.equal(pickerMon(container, pikachu, "thunder-stone").description, plain.description, "não aparece como Sem uso");
+  assert.notEqual(pickerMon(container, pikachu, "fire-stone").description, plain.description, "a pedra errada continua Sem uso");
+  await bag.add("u1", "thunder-stone", 1);
+  await useItemFromBag(container, "u1", "thunder-stone", 0);
+  assert.equal((await pokemon.findById(owned.id))!.data.species, 25);
+  assert.equal((await bag.get("u1"))["thunder-stone"], 1);
 });
