@@ -339,6 +339,46 @@ test("Dodrio Berry Picking: o limite da dificuldade é u8 (TryIncrementDifficult
   assert.equal(player.difficulty, 20);
 });
 
+test("Dodrio Berry Picking: as Berries seguidas são do grupo e só contam com 5 jogadores (UpdateBerriesPickedInRow, dodrio_berry_picking.c:2544)", () => {
+  const players = ["a", "b", "c", "d", "e"].map((userId) => ({ userId, name: userId.toUpperCase() }));
+  const game = dodrio.newDodrioGame(players, fixed(0));
+  const drop = (column: number) => {
+    for (const entry of Object.values(game.columns)) entry.wait = 99;
+    game.columns[column] = { berry: dodrio.BERRY_BLUE, level: dodrio.LEVELS - 1, wait: 1 };
+    dodrio.tickDodrio(game, fixed(0));
+  };
+  drop(5);
+  drop(7);
+  assert.deepEqual(game.events.map((event) => event.player), [1], "a coluna 7 é a cabeça do meio do B");
+  assert.equal(dodrio.berriesPickedInRow(game), 2, "a do A e a do B contam na mesma sequência");
+  drop(0);
+  assert.deepEqual(game.events.map((event) => event.player), [undefined], "a coluna 0 ninguém pegou");
+  drop(5);
+  assert.equal(dodrio.berriesPickedInRow(game), 2, "a que caiu zerou a sequência e o recorde ficou");
+  const three = dodrio.newDodrioGame(players.slice(0, 3), fixed(0));
+  for (const entry of Object.values(three.columns)) entry.wait = 99;
+  three.columns[5] = { berry: dodrio.BERRY_BLUE, level: dodrio.LEVELS - 1, wait: 1 };
+  dodrio.tickDodrio(three, fixed(0));
+  assert.equal(three.players[0]!.picked[dodrio.BERRY_BLUE], 1);
+  assert.equal(dodrio.berriesPickedInRow(three), 0, "com menos de 5 não conta");
+});
+
+test("Dodrio Berry Picking: a cada 7 níveis de dificuldade de quem fica na coluna as Berries caem mais rápido (sBerryFallDelays, dodrio_berry_picking.c:2105)", () => {
+  const spawn = (difficulty: number, berry?: dodrio.BerryKind) => {
+    const game = dodrio.newDodrioGame([{ userId: "a", name: "A" }, { userId: "b", name: "B" }, { userId: "c", name: "C" }], fixed(0));
+    for (const entry of Object.values(game.columns)) entry.wait = 99;
+    game.players[0]!.difficulty = difficulty;
+    game.columns[5] = berry === undefined ? { level: 0, wait: 1 } : { berry, level: 0, wait: 1 };
+    dodrio.tickDodrio(game, fixed(0));
+    return game.columns[5]!;
+  };
+  assert.deepEqual([spawn(0).berry, spawn(0).wait], [dodrio.BERRY_BLUE, 3], "40 quadros: 3 passos");
+  assert.deepEqual([spawn(7).berry, spawn(7).wait], [dodrio.BERRY_BLUE, 2], "dificuldade 7: 32 quadros, 2 passos");
+  assert.equal(spawn(0, dodrio.BERRY_GREEN).wait, 2, "verde, 24 quadros");
+  assert.equal(spawn(8, dodrio.BERRY_GREEN).wait, 1, "verde com dificuldade 8: 19 quadros");
+  assert.equal(spawn(14, dodrio.BERRY_BLUE).wait, 2, "do 14 em diante fica na última linha (22 quadros)");
+});
+
 test("Berry Crush: cada partida que começa soma 1 no BERRY CRUSH do cartão de cada um (ResetGame, berry_crush.c:2428)", async () => {
   const bags = { p1: { "oran-berry": 1 }, p2: { "pecha-berry": 2 } };
   const states = { p1: newGame(), p2: newGame() };

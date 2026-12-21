@@ -414,7 +414,7 @@ export async function applyResults(container: Container, room: MinigameRoom, ran
     for (const [index, player] of game.players.entries()) {
       await updateCampaign(container, player.userId, (records) => {
         const best = records.dodrio ?? { berriesPicked: 0, bestScore: 0, berriesPickedInRow: 0 };
-        records.dodrio = { berriesPicked: Math.max(best.berriesPicked, dodrio.berriesPicked(player)), bestScore: Math.max(best.bestScore, dodrio.dodrioScore(player)), berriesPickedInRow: Math.max(best.berriesPickedInRow, player.maxInRow) };
+        records.dodrio = { berriesPicked: Math.max(best.berriesPicked, dodrio.berriesPicked(player)), bestScore: Math.max(best.bestScore, dodrio.dodrioScore(player)), berriesPickedInRow: Math.max(best.berriesPickedInRow, dodrio.berriesPickedInRow(game)) };
       });
       // TryGivePrize (dodrio_berry_picking.c:2881): sem espaço, PRIZE_NO_ROOM e nada entra
       if (prize?.winners.includes(index) && !(await addBagItem(container, player.userId, prize.item, 1))) full.push(player.name);
