@@ -37,6 +37,7 @@ import { NOTIFY_MODES, notifyMode, type NotifyMode } from "../playerThreads/mode
 import { cameraFor, composeOverworld, onScreen, renderOverworld, shortLabel, type MapLabel } from "./render.js";
 import { isHmMove } from "../../domain/evolution/index.js";
 import { DARK_SIGHT, formatText, giveEventTickets, hasFlag, type VisitingTrainer, isDark, moveId, profileOf, SAFARI_FLAG, sceneObjects, snapshot, type FieldParty, type ScriptHost } from "./script.js";
+import { closedText } from "../moderation/moderation.js";
 import { daycareIds, newGame, upgradeState, type CampaignState, type Facing, type Position, type FieldAbilities, type FieldMove, type Journey, type SceneFrame, type ScriptPause } from "./state.js";
 import { cleanNickname } from "../../domain/pokemon/nickname.js";
 import { FIELD_MOVE_BADGES, fieldActions, flyDestinations } from "./field.js";
@@ -515,6 +516,8 @@ export async function openSession(container: Container, userId: string, playerNa
   host.mysteryGift = mysteryGiftHost(container, userId, guildId, host.rng);
   const outbreak = currentOutbreak();
   if (outbreak) host.outbreak = outbreak;
+  const closed = await container.moderation?.closedMaps(userId, guildId).catch(() => undefined);
+  if (closed?.size) host.closed = new Map([...closed].map(([map, lock]) => [map, closedText(lock)]));
   if (!row) {
     await mapEntry.enterMap(host, state.map, state.player.x, state.player.y, "up");
     await settle(host);

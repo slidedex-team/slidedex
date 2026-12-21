@@ -117,6 +117,7 @@ const Frame = memo(function Frame({ data }: { data: unknown }) {
         <div className="panel-b panel-place" id="panel" role="tabpanel" hidden />
       </aside>
       <div className="mtools">
+        <div className="cond" id="cond" role="status" hidden />
         <div className="layers" id="layers" hidden>
           {LAYERS.map(([kind, icon, label]) => (
             <label key={kind} className="layer-opt">
@@ -137,6 +138,9 @@ const Frame = memo(function Frame({ data }: { data: unknown }) {
         <div className="mtool-grp">
           <button type="button" className="mtool" id="find-me" aria-label="Ir até você" data-tip="Ir até você" hidden>
             <Icon name="locate-fixed" />
+          </button>
+          <button type="button" className="mtool" id="cond-toggle" aria-label="Como está a equipe" data-tip="Como está a equipe" aria-expanded="false" aria-controls="cond" hidden>
+            <Icon name="heart-pulse" />
           </button>
           <button type="button" className="mtool" id="layers-toggle" aria-label="Camadas" data-tip="Camadas" aria-expanded="false" aria-controls="layers">
             <Icon name="layers" />

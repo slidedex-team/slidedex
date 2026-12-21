@@ -275,7 +275,7 @@ function explore(host: Walker, target?: JourneyTarget, avoid?: ReadonlySet<strin
   const contextFor = (id: string, force = false): MapContext | null => {
     const known = byId.get(id);
     if (known !== undefined) return known;
-    if (!force && (!journeyMap(world, state, host.abilities, id) || (hunt && !hunt.maps.has(id)))) {
+    if ((host.closed?.has(id) && id !== state.map) || (!force && (!journeyMap(world, state, host.abilities, id) || (hunt && !hunt.maps.has(id))))) {
       byId.set(id, null);
       return null;
     }
@@ -621,6 +621,8 @@ const BLOCKERS: [FieldMove, string][] = [["cut", "Cut"], ["surf", "Surf"], ["str
  * ou, se nem assim, um caminho fechado pela história (o Snorlax, um guarda, uma insígnia).
  */
 export function journeyBlocker(host: Walker, target: JourneyTarget): string {
+  const closed = host.closed?.get(target.map);
+  if (closed) return closed;
   const abilities: FieldAbilities = host.abilities ?? { moves: {}, rods: [], items: [] };
   const missing = BLOCKERS.filter(([move]) => !abilities.moves[move]);
   // cada golpe que sozinho já abre o caminho (na frente do Ginásio de Vermilion: Cut na árvore ou Surf pela água)
@@ -648,7 +650,9 @@ export type JourneyStop =
   /** Entrou num mapa e uma cena começou (o ON_FRAME do mapa). */
   | { kind: "scene" }
   /** Não há mais caminho até lá. */
-  | { kind: "lost" };
+  | { kind: "lost" }
+  /** O próximo mapa foi fechado pela moderação (o aviso). */
+  | { kind: "closed"; text: string };
 
 export interface JourneyHooks {
   /** O Repel acabou e o jogador pediu para continuar usando: gasta outro igual (os passos dele) ou undefined se acabou. */
@@ -718,7 +722,8 @@ async function runLeg(host: ScriptHost, journey: Journey, leg: JourneyLeg, now: 
   journey.clock = at;
   if (crossing) journey.steps++;
   host.rng = syncGameRng(state, () => at);
-  await arrive(host, leg.goal.arrival);
+  const result = await arrive(host, leg.goal.arrival);
+  if (result.closed) return { kind: "closed", text: result.closed };
   if (state.script || state.frames.length) return { kind: "scene" };
   // caverna escura: quem sabe Flash ilumina ao entrar
   if (isDark(currentMap(host), state) && host.abilities?.moves.flash) setFlag(state, "FLAG_SYS_FLASH_ACTIVE");
@@ -737,7 +742,7 @@ export async function advanceJourney(host: ScriptHost, journey: Journey, now: nu
       if (reachedJourney(host.state, journey)) return { kind: "arrived" };
       if (!legs[0] || !legFits(host, legs[0])) legs = planJourney(host, journey)?.legs ?? [];
       const leg = legs.shift();
-      if (!leg) return { kind: "lost" };
+      if (!leg) return closedOnTheWay(host, journey) ?? { kind: "lost" };
       const outcome = await runLeg(host, journey, leg, now, field, hooks);
       if (outcome === "pending") return undefined;
       if (outcome === "replan") legs = [];
@@ -748,6 +753,19 @@ export async function advanceJourney(host: ScriptHost, journey: Journey, now: nu
     if (saved) host.rng = saved;
     else delete host.rng;
   }
+}
+
+/** Sem caminho porque a moderação fechou um lugar dele: o aviso do primeiro lugar fechado do caminho de antes. */
+function closedOnTheWay(host: ScriptHost, journey: Journey): JourneyStop | undefined {
+  const closed = host.closed;
+  if (!closed?.size) return undefined;
+  if (closed.has(journey.map)) return { kind: "closed", text: closed.get(journey.map)! };
+  const open = planJourney({ world: host.world, state: host.state, ...(host.abilities ? { abilities: host.abilities } : {}) }, journey);
+  for (const leg of open?.legs ?? []) {
+    const arrival = leg.goal.arrival;
+    if ((arrival.kind === "warp" || arrival.kind === "connection") && closed.has(arrival.map)) return { kind: "closed", text: closed.get(arrival.map)! };
+  }
+  return undefined;
 }
 
 /** Cópia do jogo para prever a viagem sem mexer em nada (mochila, equipe e dinheiro ficam como estão). */

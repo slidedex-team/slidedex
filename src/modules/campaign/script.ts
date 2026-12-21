@@ -114,6 +114,8 @@ export interface ScriptHost {
   fieldWhiteOut?(): Promise<number>;
   /** Golpes de campo, varas e Itemfinder que o jogador pode usar agora (o menu e o caminho dependem disso). */
   abilities?: FieldAbilities;
+  /** Os mapas fechados pela moderação para este jogador (mapa -> o aviso): não entra andando, viajando nem de Fly. */
+  closed?: ReadonlyMap<string, string>;
   /** O LCG do jogador (gameRng.ts); sem ele vale o aleatório do sistema. */
   rng?: Rng;
   /** O Surto valendo agora (evento): metade dos encontros do mato desse mapa vira a espécie dele. */

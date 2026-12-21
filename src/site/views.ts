@@ -16,6 +16,7 @@ import { seenInDark } from "./client/map/dark.js";
 import { darkMap, litFor, startState, type Marker, type MapView } from "./map.js";
 import { darknessOf, isOnline, playerStatus, START_VERSION, stateVersion } from "./status.js";
 import { storyStates } from "./story.js";
+import type { Condition } from "../modules/campaign/condition.js";
 import { hideTrail, hostOf, trail, type TrailPoint } from "./travel.js";
 
 /** A Arvorezinha e a pedra rachada não viram nem andam (os outros quadros são a animação do Cut e do Rock Smash). */
@@ -292,6 +293,7 @@ export function createViews(ctx: SiteContext) {
         ...(Object.keys(marcadores).length ? { marcadores } : {}),
         ...(escondidos.length ? { escondidos } : {}),
         ...(escuro ? { escuro } : {}),
+        ...(record.userId === user.id && record.travel?.condition ? { condicao: conditionView(record.travel.condition) } : {}),
       },
     };
   }
@@ -392,6 +394,13 @@ export function createViews(ctx: SiteContext) {
   /** A viagem andando agora (muda ao partir, parar e seguir): as árvores que ela corta vêm com as pessoas. */
   const tripSig = (record: PlayerRecord) => (record.state.journey ? [record.state.journey.key, record.state.journey.clock, record.state.journey.until ?? null, record.state.journey.steps].join("|") : null);
 
+  /** O .estado de quem entrou, com o nome de cada espécie (a imagem do ícone). */
+  const conditionView = (condition: Condition) => ({
+    ...condition,
+    party: condition.party.map((mon) => ({ ...mon, slug: catalog.data.species(mon.species)?.name ?? "" })),
+    daycare: condition.daycare.map((mon) => ({ ...mon, slug: catalog.data.species(mon.species)?.name ?? "" })),
+  });
+
   /** O que muda a cada passo de quem entrou (a imagem do mapa só muda com a versão). */
   const selfUpdate = (record: PlayerRecord) => {
     const where = maps.place(record.state.map);
@@ -406,6 +415,7 @@ export function createViews(ctx: SiteContext) {
       ...playerStatus(catalog.world, record),
       escuro: darknessOf(catalog.world, record) ?? null,
       viagem: tripSig(record),
+      condicao: record.travel?.condition ? conditionView(record.travel.condition) : null,
     };
   };
 

@@ -8,7 +8,7 @@ import type { Container } from "../../core/container.js";
  */
 
 /** Os comandos que jogam (abrem tela, batalha, equipe, mochila): fora do canal de jogo, a resposta é "Jogue em #canal". */
-export const GAME_COMMANDS = new Set(["jogar", "viagem", "batalha", "equipe", "mochila", "pokedex", "relogio", "cadastro"]);
+export const GAME_COMMANDS = new Set(["jogar", "viagem", "batalha", "equipe", "mochila", "pokedex", "relogio", "cadastro", "estado"]);
 
 /** O nome do tópico (o Discord aceita até 100 letras). */
 export function threadName(name: string): string {

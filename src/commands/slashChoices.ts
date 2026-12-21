@@ -3,6 +3,7 @@ import type { Container } from "../core/container.js";
 import { matchChoices } from "../core/slash/options.js";
 import { dexLimit, hasPokedex, pokedexFlags } from "../modules/pokedex/dex.js";
 import { pokemonName } from "../modules/pokemon/presentPokemon.js";
+import { places } from "../modules/moderation/places.js";
 import { guildNames } from "./trainer/ranking.js";
 
 type Choice = ApplicationCommandOptionChoiceData;
@@ -40,6 +41,11 @@ export function speciesChoices(container: Container, typed: string): Choice[] {
 /** Todos os itens do jogo (o /adm item): valor o nome do item. */
 export function itemChoices(container: Container, typed: string): Choice[] {
   return matchChoices([...container.gameData.allItems], typed, (item) => [item.displayName, item.name]).map((item) => ({ name: item.displayName, value: item.name }));
+}
+
+/** Os lugares do jogo (a moderação fecha cada um com os andares e as partes juntos): valor o nome. */
+export function placeChoices(typed: string): Choice[] {
+  return matchChoices([...places().values()], typed, (place) => [place.label]).map((place) => ({ name: place.label, value: place.label }));
 }
 
 /** Os treinadores deste servidor pelo nome de usuário do Discord: valor o id. */

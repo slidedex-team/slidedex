@@ -36,7 +36,7 @@ const sub = (subcommand: string | undefined, values: SlashOptions["values"] = {}
 test("barra: os comandos em pt-BR, nomes válidos no Discord, descrições curtas e sem travessão", () => {
   const payload = slashPayload(commands);
   const names = payload.map((command) => command.name).sort();
-  assert.deepEqual(names, ["adm", "ajuda", "batalha", "cadastro", "conquistas", "conversa", "equipe", "evento", "jogar", "missoes", "mochila", "perfil", "pokedex", "ranking", "relogio", "site"]);
+  assert.deepEqual(names, ["adm", "ajuda", "batalha", "cadastro", "conquistas", "conversa", "equipe", "estado", "evento", "jogar", "missoes", "mochila", "perfil", "pokedex", "ranking", "relogio", "site"]);
   const json = JSON.stringify(payload);
   assert.ok(!json.includes("—"), "sem travessão longo");
   const walk = (entry: { name: string; description: string; options?: unknown[] }) => {

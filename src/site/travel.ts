@@ -68,7 +68,8 @@ export function clickedPoint(maps: MapSet, click: string): string | undefined {
 }
 
 export function hostOf(world: World, players: PlayerStore, record: PlayerRecord): Walker {
-  return { world, state: players.stateOf(record), abilities: record.travel?.abilities ?? { moves: {}, rods: [], items: [] } };
+  const closed = record.travel?.closed;
+  return { world, state: players.stateOf(record), abilities: record.travel?.abilities ?? { moves: {}, rods: [], items: [] }, ...(closed?.length ? { closed: new Map(closed.map((map) => [map, "Esse lugar está fechado pela moderação do servidor."])) } : {}) };
 }
 
 /**

@@ -167,7 +167,7 @@ async function finishTravel(session: Session): Promise<{ encounter?: { species: 
   const result = await arrive(session.host, travel.arrival);
   // a rodada no mato acabou sem nada: os passos andados (com Repel, só passa quem tem nível para isso)
   const quiet = travel.search && travel.arrival.kind === "none" && !result.encounter;
-  const notice = quiet ? "🌿 Nenhum Pokémon apareceu em " + (travel.steps ?? 0) + " passos." : result.soon ? "🚧 **" + result.soon + "** chega em breve!" : undefined;
+  const notice = quiet ? "🌿 Nenhum Pokémon apareceu em " + (travel.steps ?? 0) + " passos." : result.closed ? result.closed : result.soon ? "🚧 **" + result.soon + "** chega em breve!" : undefined;
   // chegou do lado de outro jogador: a lista do que fazer com ele
   const meet = meetTarget(travel.arrival);
   return { ...(result.encounter ? { encounter: result.encounter } : {}), ...(notice ? { notice } : {}), ...(meet ? { meet } : {}) };
@@ -473,7 +473,7 @@ async function walkRoute(session: Session, interaction: ComponentInteraction, ro
       if (await startWild(session, interaction, result.encounter, (payload) => interaction.editReply({ ...payload, attachments: [] }))) return;
     }
     const meet = meetTarget(walked.arrival);
-    await present(session, interaction, result.soon ? { notice: "🚧 **" + result.soon + "** chega em breve!" } : meet ? { meet } : {});
+    await present(session, interaction, result.closed ? { notice: result.closed } : result.soon ? { notice: "🚧 **" + result.soon + "** chega em breve!" } : meet ? { meet } : {});
     return;
   }
   const delay = search ? Math.min(walked.steps * stepMs(map, session.state), GRASS_SEARCH_MS) : travelMs(walked.steps, map, session.state);
@@ -1473,7 +1473,8 @@ export async function openGame(container: Container, request: PlayRequest): Prom
       opened.state.travel = undefined;
       // encontro que ficou para trás (o bot reiniciou no meio da caminhada) não volta
       const result = travel.arrival.kind === "encounter" ? {} : await arrive(opened.host, travel.arrival);
-      if (result.soon) notice = "🚧 **" + result.soon + "** chega em breve!";
+      if (result.closed) notice = result.closed;
+      else if (result.soon) notice = "🚧 **" + result.soon + "** chega em breve!";
     }
     // o Continuar do jogo (TryStartQuestLogPlayback): voltando depois de um tempo, "Da última vez…" antes do mapa
     const recap = questLogDue(opened.state) ? await questLogScreen(opened, notice) : undefined;

@@ -235,6 +235,11 @@ async function applyStop(session: Session, stop: JourneyStop, now: number): Prom
       const line = [...arrived, skipped].filter(Boolean).join("\n");
       return { line, notice: line };
     }
+    case "closed": {
+      end();
+      const line = stop.text + " A viagem até " + to + " parou em " + where + ".";
+      return { line, notice: line };
+    }
     case "lost": {
       end();
       const line = "🚧 A viagem até " + to + " parou em " + where + ": daqui não há mais caminho até lá.";

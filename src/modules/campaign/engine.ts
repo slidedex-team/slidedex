@@ -198,7 +198,7 @@ export interface Node {
  * O que o caminho precisa saber além do mapa: o que o jogador pode usar (Surf, Waterfall). objects guarda as pessoas
  * do mapa já calculadas (a viagem olha muitos mapas de uma vez e não pode recalcular a cada passo).
  */
-export type Walker = { world: World; state: CampaignState; abilities?: FieldAbilities; objects?: ReturnType<typeof sceneObjects> };
+export type Walker = { world: World; state: CampaignState; abilities?: FieldAbilities; objects?: ReturnType<typeof sceneObjects>; closed?: ReadonlyMap<string, string> };
 
 interface Goal {
   x: number;
@@ -1617,8 +1617,10 @@ export function grassRoute(host: Walker, maxSteps: number): Route | null {
 }
 
 /** Chegou: fala com quem estava indo, entra na porta, troca de mapa ou começa a cena do gatilho. */
-export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ encounter?: { species: number; level: number; roamer?: boolean }; soon?: string }> {
+export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ encounter?: { species: number; level: number; roamer?: boolean }; soon?: string; closed?: string }> {
   const { state, world } = host;
+  // o lugar fechado pela moderação: o jogador fica na porta (ou na divisa), como numa passagem bloqueada
+  if ((arrival.kind === "warp" || arrival.kind === "connection") && arrival.map !== state.map && host.closed?.has(arrival.map)) return { closed: host.closed.get(arrival.map)! };
   const map = currentMap(host);
   state.vars.VAR_FACING = DIR_VALUES[state.player.facing];
   switch (arrival.kind) {
@@ -1839,7 +1841,7 @@ export async function finishCredits(host: ScriptHost): Promise<void> {
 }
 
 /** setrespawn -> o Centro Pokémon da heal_locations.json, na frente da Enfermeira (dois blocos abaixo dela). */
-function respawnPoint(world: World, id: string): { map: string; x: number; y: number } | undefined {
+export function respawnPoint(world: World, id: string): { map: string; x: number; y: number } | undefined {
   const heal = world.healLocations.find((entry) => entry.id === id);
   if (!heal || heal.respawnMap === "MAP_PALLET_TOWN_PLAYERS_HOUSE_1F") return undefined;
   const map = world.maps[heal.respawnMap];

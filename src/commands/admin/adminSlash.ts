@@ -2,9 +2,12 @@ import { ChannelType, type SlashCommandBooleanOption, type SlashCommandChannelOp
 import { managerSlashCommand } from "../../core/slash/build.js";
 import { argsOf, optionText, tokenize } from "../../core/slash/options.js";
 import { defineSlash, type SlashOptions } from "../../core/slash/types.js";
-import { itemChoices, speciesChoices } from "../slashChoices.js";
+import { itemChoices, placeChoices, speciesChoices } from "../slashChoices.js";
 
 const player = (option: SlashCommandUserOption) => option.setName("jogador").setDescription("O jogador").setRequired(true);
+const place = (option: SlashCommandStringOption) => option.setName("lugar").setDescription("O lugar do jogo (os andares e as partes juntos)").setRequired(true).setAutocomplete(true).setMaxLength(60);
+const time = (option: SlashCommandStringOption) => option.setName("tempo").setDescription("Por quanto tempo: 30m, 2h, 7d, 2sem (vazio: até tirar)").setMaxLength(8);
+const why = (option: SlashCommandStringOption) => option.setName("motivo").setDescription("O motivo (aparece para quem tentar entrar)").setMaxLength(300);
 const action = (option: SlashCommandStringOption, ...values: string[]) =>
   option
     .setName("acao")
@@ -57,7 +60,7 @@ export const adminSlash = defineSlash({
     .addSubcommandGroup((group) =>
       group
         .setName("moderacao")
-        .setDescription("Banir jogadores do bot e o registro")
+        .setDescription("Banir jogadores, fechar lugares do jogo, destravar e o registro")
         .addSubcommand((sub) =>
           sub
             .setName("banir")
@@ -75,7 +78,21 @@ export const adminSlash = defineSlash({
             .addBooleanOption((option) => option.setName("global").setDescription("O ban de todos os servidores (só o dono do bot)")),
         )
         .addSubcommand((sub) => sub.setName("banidos").setDescription("Quem está banido, até quando e por quê"))
-        .addSubcommand((sub) => sub.setName("registro").setDescription("As últimas ações de moderação")),
+        .addSubcommand((sub) => sub.setName("registro").setDescription("As últimas ações de moderação"))
+        .addSubcommand((sub) =>
+          sub
+            .setName("fechar")
+            .setDescription("Ninguém do servidor entra no lugar do jogo")
+            .addStringOption(place)
+            .addStringOption(time)
+            .addStringOption(why)
+            .addBooleanOption((option) => option.setName("global").setDescription("Todos os servidores (só o dono do bot)")),
+        )
+        .addSubcommand((sub) => sub.setName("abrir").setDescription("Abre de novo o lugar fechado").addStringOption(place).addBooleanOption((option) => option.setName("global").setDescription("O fechado em todos os servidores (só o dono do bot)")))
+        .addSubcommand((sub) => sub.setName("barrar").setDescription("Só esse jogador não entra no lugar do jogo").addUserOption(player).addStringOption(place).addStringOption(time).addStringOption(why))
+        .addSubcommand((sub) => sub.setName("liberar").setDescription("Tira a barreira do jogador nesse lugar").addUserOption(player).addStringOption(place))
+        .addSubcommand((sub) => sub.setName("fechados").setDescription("Os lugares fechados e quem está barrado de onde"))
+        .addSubcommand((sub) => sub.setName("destravar").setDescription("Leva quem ficou preso para o último Centro Pokémon").addUserOption(player)),
     )
     .addSubcommand((sub) => sub.setName("ver").setDescription("Mostra dinheiro, mochila e equipe de um jogador").addUserOption(player))
     .addSubcommand((sub) => sub.setName("curar").setDescription("Cura a equipe de um jogador").addUserOption(player))
@@ -126,6 +143,11 @@ export const adminSlash = defineSlash({
       const global = options.values.global === true ? ["global"] : [];
       if (sub === "banir") return ["banir", ...mention(options), ...argsOf(options, "tempo"), ...global, ...argsOf(options, "motivo")];
       if (sub === "desbanir") return ["desbanir", ...mention(options), ...global];
+      if (sub === "fechar") return ["fechar", ...global, ...tokenize(optionText(options, "lugar") ?? ""), ...argsOf(options, "tempo", "motivo")];
+      if (sub === "abrir") return ["abrir", ...global, ...tokenize(optionText(options, "lugar") ?? "")];
+      if (sub === "barrar") return ["barrar", ...mention(options), ...tokenize(optionText(options, "lugar") ?? ""), ...argsOf(options, "tempo", "motivo")];
+      if (sub === "liberar") return ["liberar", ...mention(options), ...tokenize(optionText(options, "lugar") ?? "")];
+      if (sub === "destravar") return ["destravar", ...mention(options)];
       return [sub];
     }
     if (options.group === "canais") {
@@ -154,7 +176,7 @@ export const adminSlash = defineSlash({
         return options.subcommand ? [options.subcommand] : [];
     }
   },
-  autocomplete: async (focus, { container }) => (focus.name === "item" ? itemChoices(container, focus.value) : speciesChoices(container, focus.value)),
+  autocomplete: async (focus, { container }) => (focus.name === "lugar" ? placeChoices(focus.value) : focus.name === "item" ? itemChoices(container, focus.value) : speciesChoices(container, focus.value)),
 });
 
 /** /evento: a lista do Mystery Gift do dono do bot. */

@@ -24,6 +24,7 @@ const COMMAND_GROUPS: [string, string, [string, string, string, string, string][
       ["equipe lider", "posicao:", ".equipe lider 3", "equipe primeiro", "Põe esse Pokémon em primeiro na equipe."],
       ["equipe posicao", "de: para:", ".equipe posicao 1 2", "equipe posição, equipe pos", "Troca dois Pokémon da equipe de lugar. Não vale no meio de uma batalha, troca, conversa ou viagem andando."],
       ["equipe item", "posicao:", ".equipe item 1", "pokemon item", "Dá um item da mochila para esse Pokémon segurar ou tira o que ele segura."],
+      ["estado", "", ".estado", "status, condição, efeitos", "Mostra como está tudo agora: quantos passos o Repel ainda segura (e se outro entra quando acabar), quem está envenenado (e quando perde o próximo HP), paralisado, dormindo ou desmaiado, o HP da equipe, os ovos, a Safari Zone e a Day-Care. No mapa do site, o botão do coração mostra o mesmo, sem cobrir o mapa."],
       ["pokedex", "[especie:]", ".pokedex pikachu", "dex", "Abre a sua Pokédex: vistos, capturados, listas, habitats e a página de cada Pokémon. Funciona depois que o Prof. Oak te entrega a Pokédex."],
     ],
   ],

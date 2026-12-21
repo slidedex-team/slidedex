@@ -38,9 +38,9 @@ function flyFlag(location: HealLocation): string {
 }
 
 /** Para onde o Fly leva: as cidades (e Centros de rota) já visitadas que existem no bot. */
-export function flyDestinations(host: Pick<ScriptHost, "world" | "state">): { id: string; label: string }[] {
+export function flyDestinations(host: Pick<ScriptHost, "world" | "state" | "closed">): { id: string; label: string }[] {
   return host.world.healLocations
-    .filter((location) => host.world.maps[location.map] && hasFlag(host.state, flyFlag(location)))
+    .filter((location) => host.world.maps[location.map] && hasFlag(host.state, flyFlag(location)) && !host.closed?.has(location.map))
     .map((location) => ({ id: location.id, label: /^MAP_ROUTE\d+$/.test(location.map) ? mapLabel(location.map) + " (Centro Pokémon)" : mapLabel(location.map) }));
 }
 

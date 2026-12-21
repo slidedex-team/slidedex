@@ -211,6 +211,8 @@ export function startMap(data: any): () => void {
     const key = wanted.map((entry) => markerNodes.indexOf(entry)).join(",");
     if (key === shownMarkers) return;
     shownMarkers = key;
+    const shown = markerLayer.children;
+    if (wanted.length === shown.length && wanted.every((entry, index) => shown[index] === entry.node)) return;
     markerLayer.replaceChildren(...wanted.map((entry) => entry.node));
     tagZoom = 0;
     scheduleTags();
@@ -445,38 +447,90 @@ export function startMap(data: any): () => void {
     backLabel.textContent = !parent || parent.view === data.region ? "Kanto" : data.views[parent.view].label;
   }
 
+  /**
+   * Montar o palco de novo (história nova) sem piscar: cada etiqueta, marcador e alfinete guarda o HTML com que nasceu
+   * e, se o novo nasce igual, o de antes fica onde está (sem sair e voltar da página, o que recomeça a animação dele).
+   */
+  const born = new WeakMap<Element, string>();
+  let pool: Map<string, Element[]> | null = null;
+  let rendering = false;
+  function poolOf(nodes: Iterable<Element>) {
+    const map = new Map<string, Element[]>();
+    for (const node of nodes) {
+      const sig = born.get(node);
+      if (sig) map.set(sig, [...(map.get(sig) || []), node]);
+    }
+    return map;
+  }
+  function keep<T extends Element>(node: T, extra = ""): T {
+    const sig = node.outerHTML + extra;
+    const kept = (pool?.get(sig)?.shift() as T | undefined) || node;
+    born.set(kept, sig);
+    return kept;
+  }
+  /** Os nós que o palco quer, na ordem: os que já estão no lugar não se mexem; os outros entram, e os que sobraram saem. */
+  function settleStage(order: Element[]) {
+    const want = [...[...stage.children].filter((node) => node === img || node === tileLayer), ...order];
+    const wanted = new Set(want);
+    for (const node of [...stage.children]) if (!wanted.has(node)) node.remove();
+    want.forEach((node, index) => {
+      const at = stage.children[index] || null;
+      if (at === node) return;
+      if (node.isConnected && "moveBefore" in stage) (stage as any).moveBefore(node, at);
+      else stage.insertBefore(node, at);
+    });
+  }
   function renderStage() {
-    for (const node of [...stage.children]) if (node !== img && node !== tileLayer) node.remove();
+    const before = [...stage.children];
+    pool = poolOf([...before, ...markerNodes.map((entry) => entry.node)]);
+    const stay = new Set<Element>([scene.canvas, walker, ...[...people.values()].map((person) => person.node)].filter((node): node is HTMLElement => Boolean(node)));
+    for (const node of before) if (node !== img && node !== tileLayer && !born.has(node) && !stay.has(node)) node.remove();
+    const order: Element[] = [];
+    (stage as any).append = (...nodes: Element[]) => void order.push(...nodes);
+    rendering = true;
+    try {
+      buildStage();
+    } finally {
+      delete (stage as any).append;
+      rendering = false;
+      pool = null;
+    }
+    settleStage(order);
+    cullMarkers();
+    layoutTags();
+  }
+  function buildStage() {
     stage.append(scene.canvas);
     scene.invalidate();
     scene.setView(view.id, view.anim || 0, view.v || "");
     scene.loadActors(actorsVersion());
-    markerLayer = el("div", { class: "mk-layer" });
+    markerLayer = keep(el("div", { class: "mk-layer" }));
     markerNodes = [];
     shownMarkers = "";
     culledAt = { tx: NaN, ty: NaN, zoom: NaN, size: "" };
     for (const area of view.areas) {
       if (view.id !== data.region) continue;
-      if (area.soon) stage.append(el("div", { class: "soon-veil", style: box(area) }, el("span", { style: "font-size:calc(12px*var(--inv))" }, area.label + ": em breve")));
-      else stage.append(el("div", { class: "area-tag", style: "left:" + (area.x + 4) + "px;top:" + (area.y + 4) + "px;font-size:calc(12px*var(--inv));padding:calc(3px*var(--inv)) calc(6px*var(--inv))" }, area.label));
+      if (area.soon) stage.append(keep(el("div", { class: "soon-veil", style: box(area) }, el("span", { style: "font-size:calc(12px*var(--inv))" }, area.label + ": em breve"))));
+      else stage.append(keep(el("div", { class: "area-tag", style: "left:" + (area.x + 4) + "px;top:" + (area.y + 4) + "px;font-size:calc(12px*var(--inv));padding:calc(3px*var(--inv)) calc(6px*var(--inv))" }, area.label)));
     }
     const addMarker = (marker, index: string) => {
       const now = personal() && me.agora[view.id] && me.agora[view.id][index];
       const later = !personal() && marker.hidden;
       const title = marker.title + (later ? " (aparece mais tarde)" : "");
-      const button = el(
+      const fresh = el(
         "button",
         { type: "button", class: "mk " + kindOf(marker) + (marker.soon ? " soon" : "") + (later ? " later" : "") + (now && marker.info && marker.info.actions.length ? " live" : ""), style: box(marker), "data-tip": title, "aria-label": title, "data-layer": LAYER_OF[marker.kind], "data-index": index },
         el("span", { class: "pin" }, icon(marker.icon)),
         marker.tag ? el("span", { class: "mk-tag" }, marker.tag) : null,
       );
-      button.hidden = hidden.has(LAYER_OF[marker.kind]);
-      (button as any).marker = marker;
-      button.addEventListener("click", (event) => {
+      fresh.addEventListener("click", (event) => {
         if (moved) return;
         event.stopPropagation();
-        if (!pickStacked(event)) selectMarker(marker);
+        if (!pickStacked(event)) selectMarker((fresh as any).marker);
       });
+      const button = keep(fresh);
+      button.hidden = hidden.has(LAYER_OF[marker.kind]);
+      (button as any).marker = marker;
       markerNodes.push({ node: button, x: marker.x, y: marker.y, w: marker.w, h: marker.h, ...(marker.oid ? { oid: marker.oid } : {}) });
     };
     stage.append(markerLayer);
@@ -488,19 +542,18 @@ export function startMap(data: any): () => void {
     cullMarkers();
     renderDark();
     if (personal() && !lens && me.voce && me.voce.view === view.id) {
-      const you = el("button", { type: "button", class: "mk you", style: box({ x: me.voce.x, y: me.voce.y, w: 16, h: 16 }), "data-tip": "Você está aqui", "aria-label": "Você está aqui" }, el("span", { class: "pin" }, icon("navigation")));
-      you.addEventListener("click", (event) => {
+      const fresh = el("button", { type: "button", class: "mk you", style: box({ x: me.voce.x, y: me.voce.y, w: 16, h: 16 }), "data-tip": "Você está aqui", "aria-label": "Você está aqui" }, el("span", { class: "pin" }, icon("navigation")));
+      fresh.addEventListener("click", (event) => {
         if (moved) return;
         event.stopPropagation();
         if (!pickStacked(event)) showMe();
       });
-      stage.append(you);
+      stage.append(keep(fresh));
     }
     renderPlayers();
     drawTravel();
     paintEvent();
     tagZoom = 0;
-    scheduleTags();
   }
 
   /**
@@ -509,9 +562,28 @@ export function startMap(data: any): () => void {
    * que leva até ele, em cada mapa do caminho (Kanto, a entrada, o andar de cima) e, no próprio mapa, no meio dele.
    */
   function paintEvent() {
-    for (const node of stage.querySelectorAll(".ev-zone,.ev-pin,.ms-zone,.ms-pin")) node.remove();
-    if (!view) return;
-    paintMissions();
+    // sozinho (o evento mudou): os alfinetes iguais aos de antes ficam; dentro do renderStage, ele já cuida disso
+    const alone = !rendering;
+    const before = alone ? [...stage.querySelectorAll(".ev-zone,.ev-pin,.ms-zone,.ms-pin")] : [];
+    if (alone) pool = poolOf(before);
+    const used = new Set<Element>();
+    const put = (node: Element) => {
+      used.add(node);
+      if (!alone || !node.isConnected) stage.append(node);
+    };
+    try {
+      if (view) {
+        paintMissions(put);
+        paintEvents(put);
+      }
+    } finally {
+      if (alone) {
+        pool = null;
+        for (const node of before) if (!used.has(node)) node.remove();
+      }
+    }
+  }
+  function paintEvents(put: (node: Element) => void) {
     const off = hidden.has("eventos");
     const zones = new Set<string>();
     const pins: { mark: MapMark; x: number; y: number }[] = [];
@@ -523,9 +595,9 @@ export function startMap(data: any): () => void {
           const key = mark.tom + "|" + area.x + "," + area.y;
           if (!zones.has(key)) {
             zones.add(key);
-            const zone = el("div", { class: "ev-zone " + mark.tom, style: box(area), "data-layer": "eventos" });
+            const zone = keep(el("div", { class: "ev-zone " + mark.tom, style: box(area), "data-layer": "eventos" }));
             zone.hidden = off;
-            stage.append(zone);
+            put(zone);
           }
           spots.push(centerOf(area));
         }
@@ -550,21 +622,21 @@ export function startMap(data: any): () => void {
     for (const group of groups.values())
       group.forEach(({ mark, x, y }, index) => {
         const [ox, oy] = spread(index, group.length);
-        const pin = el(
+        const pin = keep(el(
           "div",
           { class: "ev-pin " + mark.tom, style: "left:" + x + "px;top:" + y + "px;--ox:" + ox + ";--oy:" + oy, "data-tip": mark.nome, "data-layer": "eventos" },
           pinCanvas(mark.tom === "evento" ? "evento" : "aparicao", mark.especie, mark.hp),
           mark.especie ? null : el("b", { class: "ev-emoji" }, ...emojiNodes(mark.emoji)),
-        );
+        ), "|" + mark.especie + "|" + mark.hp);
         pin.hidden = off;
-        stage.append(pin);
+        put(pin);
       });
   }
   /**
    * Os lugares das missões: o contorno azul da rota (ou do andar, dentro da caverna) e uma etiqueta no canto; o que fica
    * num lugar fechado ganha a etiqueta na porta de cada mapa do caminho. Várias missões no mesmo lugar: uma etiqueta só.
    */
-  function paintMissions() {
+  function paintMissions(put: (node: Element) => void) {
     const off = hidden.has("missoes");
     const byMap = new Map<string, string[]>();
     for (const mark of allMarks()) {
@@ -581,9 +653,9 @@ export function startMap(data: any): () => void {
     for (const [map, names] of byMap) {
       const areas = view.areas.filter((entry) => entry.map === map && !entry.soon);
       for (const area of areas) {
-        const zone = el("div", { class: "ms-zone", style: box(area), "data-layer": "missoes" });
+        const zone = keep(el("div", { class: "ms-zone", style: box(area), "data-layer": "missoes" }));
         zone.hidden = off;
-        stage.append(zone);
+        put(zone);
         const middle = centerOf(area);
         chip(middle.x, middle.y, names);
       }
@@ -597,9 +669,9 @@ export function startMap(data: any): () => void {
     }
     for (const { x, y, names } of chips.values()) {
       const list = [...names];
-      const node = el("div", { class: "ms-pin", style: "left:" + x + "px;top:" + y + "px", "data-tip": "Missão: " + list.join("; "), "data-layer": "missoes" }, icon("scroll-text"), list.length > 1 ? el("b", null, String(list.length)) : null);
+      const node = keep(el("div", { class: "ms-pin", style: "left:" + x + "px;top:" + y + "px", "data-tip": "Missão: " + list.join("; "), "data-layer": "missoes" }, icon("scroll-text"), list.length > 1 ? el("b", null, String(list.length)) : null));
       node.hidden = off;
-      stage.append(node);
+      put(node);
     }
   }
   eventWatchers.add(paintEvent);
@@ -623,7 +695,13 @@ export function startMap(data: any): () => void {
   const people = new Map<string, Person>();
   /** O jogador escolhido (cartão aberto) e o que o mapa está seguindo. */
   let picked: string | null = null;
+  /** Seguindo alguém: só para quando você aperta Parar (arrastar o mapa só pausa; recarregar ou voltar ao mapa continua). */
+  const FOLLOW_KEY = "slidedex.seguindo";
   let following: string | null = null;
+  let followPaused = false;
+  try {
+    following = localStorage.getItem(FOLLOW_KEY) || null;
+  } catch {}
   const wantsPlayer = new URLSearchParams(location.search).get("jogador");
   function setPlayers(list: Player[], all: boolean) {
     const now = performance.now();
@@ -650,6 +728,11 @@ export function startMap(data: any): () => void {
         known.node = null;
       }
     }
+    if (following && people.has(following) && !followBox.firstChild) {
+      // recarregou a página seguindo alguém: volta até a pessoa e continua
+      if (view && !followPaused) focusPlayer(following, false);
+      renderFollow();
+    }
     if (view) {
       placeLights();
       placePeople();
@@ -670,7 +753,6 @@ export function startMap(data: any): () => void {
     people.get(id)?.node?.remove();
     people.delete(id);
     if (picked === id) closePlayerCard();
-    if (following === id) stopFollowing();
   }
   /** Põe cada boneco no lugar (chamado a cada quadro enquanto alguém anda; parado, nada muda). */
   function placePeople(now = performance.now()) {
@@ -687,7 +769,7 @@ export function startMap(data: any): () => void {
       }
       if (spot.moving || data.viagem) busy = true;
       // o palco foi montado de novo (história nova): o mesmo boneco volta, sem piscar
-      if (person.node && !person.node.isConnected) stage.append(person.node);
+      if (person.node && (!person.node.isConnected || rendering)) stage.append(person.node);
       if (!person.node) {
         person.node = personNode(data);
         person.node.hidden = hidden.has("players");
@@ -705,12 +787,26 @@ export function startMap(data: any): () => void {
    * (luz). Onde você está com Flash a caverna já vem clara; no seu escuro, o véu cobre os círculos fora do seu.
    */
   function placeLights() {
-    for (const node of stage.querySelectorAll<HTMLElement>(".luz")) node.remove();
-    if (!view || !view.escura || (me && me.mapa === view.id && !me.escuro)) return;
+    const alone = !rendering;
+    const before = alone ? [...stage.querySelectorAll<HTMLElement>(".luz")] : [];
+    if (alone) pool = poolOf(before);
+    const used = new Set<Element>();
+    try {
+      if (view && view.escura && !(me && me.mapa === view.id && !me.escuro)) addLights(used, alone);
+    } finally {
+      if (alone) {
+        pool = null;
+        for (const node of before) if (!used.has(node)) node.remove();
+      }
+    }
+  }
+  function addLights(used: Set<Element>, alone: boolean) {
     for (const person of people.values()) {
       const luz = person.data.luz;
       if (!luz || person.data.view !== view.id) continue;
-      stage.append(el("img", { class: "luz", src: luz.src, alt: "", draggable: "false", style: "left:" + luz.x + "px;top:" + luz.y + "px;width:" + (2 * luz.raio + 1) + "px;height:" + (2 * luz.raio + 1) + "px" }));
+      const node = keep(el("img", { class: "luz", src: luz.src, alt: "", draggable: "false", style: "left:" + luz.x + "px;top:" + luz.y + "px;width:" + (2 * luz.raio + 1) + "px;height:" + (2 * luz.raio + 1) + "px" }));
+      used.add(node);
+      if (!alone || !node.isConnected) stage.append(node);
     }
   }
   function renderPlayers() {
@@ -722,7 +818,7 @@ export function startMap(data: any): () => void {
     requestAnimationFrame(peopleFrame);
     if (document.hidden) return;
     if ([...people.values()].some((person) => person.anim || person.data.viagem)) placePeople(time);
-    if (following) {
+    if (following && !followPaused) {
       const person = people.get(following);
       if (person) {
         const spot = currentSpot(person, time, clock());
@@ -896,12 +992,26 @@ export function startMap(data: any): () => void {
   /** Seguir: o mapa vai junto com o boneco (até arrastar o mapa ou parar na pílula embaixo). */
   function startFollowing(id: string) {
     following = id;
+    followPaused = false;
     follow = false;
-    const person = people.get(id);
-    if (!person) return;
-    focusPlayer(id, false);
-    followBox.replaceChildren(el("div", { class: "follow", role: "status" }, avatar(person.data, 30), el("span", null, "Seguindo " + nameOf(person.data)), el("button", { type: "button", onclick: stopFollowing }, "Parar")));
+    try {
+      localStorage.setItem(FOLLOW_KEY, id);
+    } catch {}
+    if (people.has(id)) focusPlayer(id, false);
+    renderFollow();
     if (picked) renderPlayerCard();
+  }
+  /** A pílula de baixo: quem você segue, Voltar quando arrastou o mapa (pausa) e Parar, o único jeito de desligar. */
+  function renderFollow() {
+    const person = following ? people.get(following) : null;
+    if (!following || !person) return followBox.replaceChildren();
+    const back = followPaused ? el("button", { type: "button", onclick: () => startFollowing(following!) }, "Voltar") : null;
+    followBox.replaceChildren(el("div", { class: "follow" + (followPaused ? " paused" : ""), role: "status" }, avatar(person.data, 30), el("span", null, (followPaused ? "Seguindo (pausado) " : "Seguindo ") + nameOf(person.data)), back, el("button", { type: "button", onclick: stopFollowing }, "Parar")));
+  }
+  function pauseFollowing() {
+    if (!following || followPaused) return;
+    followPaused = true;
+    renderFollow();
   }
   /** Ver pelo jogo de outro: busca o mapa dele (só de quem divide servidor com você) e troca tudo o que o mapa mostra. */
   let lensAt = 0;
@@ -974,6 +1084,10 @@ export function startMap(data: any): () => void {
   }
   function stopFollowing() {
     following = null;
+    followPaused = false;
+    try {
+      localStorage.removeItem(FOLLOW_KEY);
+    } catch {}
     followBox.replaceChildren();
     if (picked) renderPlayerCard();
   }
@@ -1670,9 +1784,12 @@ export function startMap(data: any): () => void {
   let altRoutes: any[] = [];
   function drawTravel() {
     if (!view) return;
-    for (const node of stage.querySelectorAll<HTMLElement>(".trail, .walker, .trail-end")) node.remove();
+    for (const node of stage.querySelectorAll<HTMLElement>(".trail, .trail-end")) node.remove();
     trailRuns = [];
-    if (!route || !route.length) return;
+    if (!route || !route.length) {
+      walker?.remove();
+      return;
+    }
     if (travel && travel.viagem) altRoutes = [];
     for (const alt of altRoutes) {
       const runs: any[] = [];
@@ -1804,7 +1921,7 @@ export function startMap(data: any): () => void {
       walker = el("div", { class: "walker", "data-tip": "Você, viajando", role: "img", "aria-label": "Você" }, el("span", { class: "walker-sprite" }));
       stage.append(walker);
       for (const person of people.values()) if (person.data.voce && person.node) person.node.style.display = "none";
-    }
+    } else if (rendering) stage.append(walker);
     // a tira da caminhada do jogo (passo, parado, outro passo, parado), de Bicycle ou surfando onde a viagem vai assim
     const body = walker.firstChild;
     const url = 'url("' + src + '")';
@@ -1908,6 +2025,12 @@ export function startMap(data: any): () => void {
       ty += (height / 2 - sy) * 0.08;
       clampPan();
       apply();
+    }
+    // em Kanto, o nome lá em cima acompanha a área por onde o boneco passa
+    const area = view.id === data.region ? areaAt(spot.x, spot.y) : null;
+    if (area && current !== "a:" + area.map) {
+      current = "a:" + area.map;
+      jumpLabel.textContent = area.label;
     }
   }
   let nextCheck = 0;
@@ -2167,7 +2290,7 @@ export function startMap(data: any): () => void {
       pinching = true;
       moved = true;
       follow = false;
-      if (following) stopFollowing();
+      pauseFollowing();
       start = null;
       viewport.classList.add("dragging");
     }
@@ -2193,7 +2316,7 @@ export function startMap(data: any): () => void {
     if (!moved) {
       moved = true;
       follow = false;
-      if (following) stopFollowing();
+      pauseFollowing();
       viewport.setPointerCapture(event.pointerId);
       viewport.classList.add("dragging");
     }
@@ -2402,8 +2525,87 @@ export function startMap(data: any): () => void {
     });
   }
 
+  /**
+   * Como está a equipe (o mesmo do .estado no Discord): Repel, veneno, HP, ovos, Safari Zone e Day-Care. Fica recolhido
+   * no botão do coração; aberto, continua aberto (até depois de recarregar) e se atualiza sozinho a cada passo.
+   */
+  const COND_KEY = "slidedex.estado";
+  const condToggle = byId("cond-toggle");
+  const condBox = byId("cond");
+  let condition: any = null;
+  const STATUS_NAMES = { sleep: ["DOR", "dormindo"], freeze: ["CON", "congelado"], paralysis: ["PAR", "paralisado"], poison: ["ENV", "envenenado"], toxic: ["ENV", "muito envenenado"], burn: ["QUE", "queimado"] };
+  const EGG_TEXT = ["Vai demorar muito para chocar", "Ainda vai demorar para chocar", "Deve chocar em breve", "Já está quase chocando!"];
+  function setCondition(open: boolean) {
+    condBox.hidden = !open;
+    condToggle.setAttribute("aria-expanded", String(open));
+    condToggle.classList.toggle("on", open);
+    try {
+      if (open) localStorage.setItem(COND_KEY, "1");
+      else localStorage.removeItem(COND_KEY);
+    } catch {}
+    if (open) {
+      layersBox.hidden = true;
+      layersToggle.setAttribute("aria-expanded", "false");
+      renderCondition();
+    }
+  }
+  function renderCondition() {
+    if (condBox.hidden) return;
+    const c = condition;
+    if (!c) {
+      condBox.replaceChildren(el("p", { class: "cond-note" }, "Abra o jogo no Discord para ver como está a sua equipe."));
+      return;
+    }
+    const steps = (n: number) => n + (n === 1 ? " passo" : " passos");
+    const rows: any[] = [];
+    const again = c.repel.againLabel ? el("small", null, "Quando acabar, usa outro " + c.repel.againLabel) : null;
+    rows.push(el("div", { class: "cond-row" + (c.repel.steps > 0 ? "" : " off") }, icon("shield"), el("span", null, c.repel.steps > 0 ? "Repel: mais " + steps(c.repel.steps) : "Sem Repel", again)));
+    if (c.surf) rows.push(el("div", { class: "cond-row" }, icon("waves"), el("span", null, "Surfando com " + c.surf)));
+    if (c.safari) rows.push(el("div", { class: "cond-row" }, icon("footprints"), el("span", null, "Safari Zone: " + c.safari.balls + " Safari Balls", el("small", null, c.safari.steps + "/600 passos"))));
+    const mons = c.party.map((mon) => {
+      if (mon.egg !== undefined) return el("div", { class: "cond-mon" }, el("span", { class: "cond-egg" }, icon("egg")), el("span", { class: "cond-txt" }, el("b", null, "Ovo"), el("small", null, EGG_TEXT[mon.egg] || "")));
+      const share = mon.maxHp ? mon.hp / mon.maxHp : 0;
+      const fainted = mon.hp <= 0;
+      const status = fainted ? ["DES", "desmaiado"] : mon.status ? STATUS_NAMES[mon.status] : null;
+      const poisoned = !fainted && (mon.status === "poison" || mon.status === "toxic");
+      return el(
+        "div",
+        { class: "cond-mon" + (fainted ? " fnt" : "") },
+        mon.slug ? el("img", { class: "cond-icon", src: "/img/pokemon/" + mon.slug + "/icon.png", alt: "", width: "32", height: "32", draggable: "false" }) : el("span", { class: "cond-egg" }),
+        el(
+          "span",
+          { class: "cond-txt" },
+          el("b", null, mon.name, el("small", null, " Nv. " + mon.level)),
+          el("span", { class: "cond-hp" }, el("span", { class: "meter" }, el("i", { class: share <= 0.2 ? "bg-red" : share <= 0.5 ? "bg-amber" : "bg-green", style: "width:" + Math.round(share * 100) + "%" })), el("small", null, mon.hp + "/" + mon.maxHp)),
+          poisoned ? el("small", { class: "cond-warn" }, "Perde 1 HP a cada 5 passos (o próximo em " + steps(c.poisonNext) + ")") : null,
+        ),
+        status ? el("span", { class: "cond-st " + (fainted ? "fnt" : mon.status), "data-tip": status[1] }, status[0]) : null,
+      );
+    });
+    const care = c.daycare.map((mon) => el("div", { class: "cond-row" }, el("img", { class: "cond-icon", src: "/img/pokemon/" + mon.slug + "/icon.png", alt: "", width: "32", height: "32", draggable: "false" }), el("span", null, mon.name + " na Day-Care " + (mon.place === "route5" ? "da Route 5" : "de Four Island"), el("small", null, steps(mon.steps) + " desde que ficou lá"))));
+    if (c.eggWaiting) care.push(el("div", { class: "cond-row" }, icon("egg"), el("span", null, "O velhinho da Day-Care de Four Island tem um Ovo para você")));
+    condBox.replaceChildren(
+      el("div", { class: "cond-h" }, el("b", null, "Como está tudo"), el("button", { type: "button", class: "cond-x", "aria-label": "Fechar", onclick: () => setCondition(false) }, icon("x"))),
+      ...rows,
+      el("div", { class: "cond-sep" }),
+      ...(mons.length ? mons : [el("p", { class: "cond-note" }, "Nenhum Pokémon na equipe.")]),
+      ...(care.length ? [el("div", { class: "cond-sep" }), ...care] : []),
+    );
+  }
+  function updateCondition(next: any) {
+    if (JSON.stringify(next ?? null) === JSON.stringify(condition)) return;
+    condition = next ?? null;
+    renderCondition();
+  }
+
   /** Quem entrou e joga: o botão de ir até você (o mapa já é sempre o do seu jogo). */
   function setupMine() {
+    condToggle.hidden = false;
+    let open = false;
+    try {
+      open = localStorage.getItem(COND_KEY) === "1";
+    } catch {}
+    if (open) setCondition(true);
     findMeButton.hidden = false;
     findMeButton.dataset.tip = "Ir até você (" + me.lugar + ")";
     findMeButton.onclick = () => {
@@ -2419,6 +2621,7 @@ export function startMap(data: any): () => void {
       .then((reply) => {
         if (!reply || !reply.jogo) return;
         me = reply.jogo;
+        updateCondition(me.condicao);
         loadPlayers();
         loadTravel();
         syncMarkers();
@@ -2426,7 +2629,7 @@ export function startMap(data: any): () => void {
         reloadImage();
         renderStage();
         // abrindo o mapa (sem um lugar nem um jogador na URL), ele já vai até você
-        if (wantsMe || (!opened.get("local") && !opened.get("jogador"))) {
+        if (wantsMe || (!opened.get("local") && !opened.get("jogador") && !(following && people.has(following)))) {
           // o "Ver todos no mapa" do início: vai até você, mas a aba que fica aberta é a lista de jogadores
           if (opened.get("aba") === "jogadores") {
             goToMe(false);
@@ -2477,6 +2680,7 @@ export function startMap(data: any): () => void {
           .then((reply) => {
             if (!reply || !reply.jogo || asked !== lens) return;
             me = reply.jogo;
+            if (!lens) updateCondition(me.condicao);
             syncMarkers();
             if (!lens) findMeButton.dataset.tip = "Ir até você (" + me.lugar + ")";
           })
@@ -2569,6 +2773,11 @@ export function startMap(data: any): () => void {
     event.stopPropagation();
     layersBox.hidden = !layersBox.hidden;
     layersToggle.setAttribute("aria-expanded", String(!layersBox.hidden));
+    if (!layersBox.hidden) setCondition(false);
+  });
+  condToggle.addEventListener("click", (event) => {
+    event.stopPropagation();
+    setCondition(condBox.hidden !== false);
   });
   listen(document, "click", (event) => {
     if (layersBox.hidden || (event.target as Element).closest("#layers")) return;
@@ -2616,6 +2825,7 @@ export function startMap(data: any): () => void {
     backupTimer = setInterval(poll, often ? 5000 : 60000);
   }
   function onSelf(update) {
+    if ("condicao" in update) updateCondition(update.condicao);
     if (lens) {
       // vendo pelo jogo de outro: o seu fica guardado (volta atualizado ao sair) e a sua viagem segue no painel
       liveAt = Math.max(liveAt, update.atualizado);

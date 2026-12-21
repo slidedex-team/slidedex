@@ -4,6 +4,7 @@ import type { RankingStats } from "../../db/repositories/TrainerRepository.js";
 import type { AchievementStats, MissionKind } from "../missions/rules.js";
 import type { PokemonType } from "../../domain/types.js";
 import type { CampaignState, FieldAbilities } from "../campaign/state.js";
+import type { Condition } from "../campaign/condition.js";
 import { parseLook, parseRedLook } from "../look/catalog.js";
 
 /** O que o site precisa para montar a viagem: golpes de campo e Repels da mochila, e se já há canal do jogo. */
@@ -12,6 +13,10 @@ export interface SiteTravel {
   repels: { item: string; label: string; count: number }[];
   /** O jogador já abriu o jogo num canal (os avisos da viagem vão para lá). */
   channel: boolean;
+  /** Como está tudo (o .estado): Repel, veneno, HP da equipe, ovos, Safari Zone e Day-Care. Só o próprio jogador vê. */
+  condition?: Condition;
+  /** Os mapas fechados pela moderação para ele (no servidor da viagem): o caminho do site desvia deles como o do bot. */
+  closed?: string[];
 }
 
 /**

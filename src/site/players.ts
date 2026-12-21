@@ -3,6 +3,7 @@ import path from "node:path";
 import { newGame, type CampaignState, type Journey } from "../modules/campaign/state.js";
 import { lookCode, parseLook, parseRedLook, type LeafLook, type RedLook } from "../modules/look/catalog.js";
 import type { SiteActivity, SiteMon, SiteProfile, SiteScene, SiteState, SiteTravel } from "../modules/site/SiteSync.js";
+import type { Condition } from "../modules/campaign/condition.js";
 import { parseMissions } from "./missions.js";
 
 const ACTIVITIES = new Set<SiteActivity>(["selvagem", "treinador", "jogador", "troca", "loja", "pc", "minijogo", "lendo"]);
@@ -106,6 +107,35 @@ function parseTravel(value: unknown): SiteTravel | undefined {
     abilities: { moves, rods: strings(travel.abilities.rods, 3) as SiteTravel["abilities"]["rods"], items: strings(travel.abilities.items, 10) },
     repels: (Array.isArray(travel.repels) ? travel.repels : []).slice(0, 3).flatMap((entry) => (typeof entry?.item === "string" ? [{ item: entry.item, label: String(entry.label ?? entry.item).slice(0, 40), count: Number(entry.count) || 0 }] : [])),
     channel: Boolean(travel.channel),
+    ...(travel.condition ? { condition: parseCondition(travel.condition) } : {}),
+    ...(Array.isArray(travel.closed) && travel.closed.length ? { closed: strings(travel.closed, 500).map((map) => map.slice(0, 60)) } : {}),
+  };
+}
+
+const STATUSES = new Set(["sleep", "freeze", "paralysis", "poison", "toxic", "burn"]);
+
+/** O .estado como veio do bot, só com números e textos curtos. */
+function parseCondition(value: unknown): Condition {
+  const c = value as Partial<Condition>;
+  const n = (entry: unknown, max = 99999) => (typeof entry === "number" && Number.isFinite(entry) ? Math.max(0, Math.min(max, Math.floor(entry))) : 0);
+  const s = (entry: unknown, max = 40) => String(entry ?? "").slice(0, max);
+  const repel = (c.repel ?? {}) as Partial<Condition["repel"]>;
+  return {
+    repel: { steps: n(repel.steps), ...(typeof repel.again === "string" ? { again: s(repel.again), againLabel: s(repel.againLabel ?? repel.again) } : {}) },
+    poisonNext: n(c.poisonNext, 5),
+    party: (Array.isArray(c.party) ? c.party : []).slice(0, 6).map((mon) => ({
+      species: n(mon?.species, 500),
+      name: s(mon?.name, 20),
+      level: n(mon?.level, 100),
+      hp: n(mon?.hp),
+      maxHp: n(mon?.maxHp),
+      status: STATUSES.has(mon?.status as string) ? (mon!.status as Condition["party"][number]["status"]) : null,
+      ...(mon?.egg !== undefined ? { egg: n(mon.egg, 3) as 0 | 1 | 2 | 3 } : {}),
+    })),
+    ...(c.safari ? { safari: { balls: n(c.safari.balls, 99), steps: n(c.safari.steps, 9999) } } : {}),
+    ...(typeof c.surf === "string" ? { surf: s(c.surf, 20) } : {}),
+    daycare: (Array.isArray(c.daycare) ? c.daycare : []).slice(0, 3).map((mon) => ({ place: mon?.place === "four-island" ? ("four-island" as const) : ("route5" as const), species: n(mon?.species, 500), name: s(mon?.name, 20), level: n(mon?.level, 100), steps: n(mon?.steps, 1e9) })),
+    ...(c.eggWaiting ? { eggWaiting: true } : {}),
   };
 }
 

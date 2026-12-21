@@ -50,6 +50,7 @@ import { SiteSync, type SiteFeedEvent, type SiteSighting, type SiteTournament } 
 import { siteFeedEvent, siteProfile } from "./modules/site/profile.js";
 import { SiteRequests } from "./modules/site/SiteRequests.js";
 import { abilitiesOf, REPELS, setJourneyRouteSource } from "./modules/campaign/service.js";
+import { conditionOf } from "./modules/campaign/condition.js";
 import { siteJourney } from "./modules/campaign/journeyService.js";
 import { flushSwaps } from "./modules/ui/stillSwaps.js";
 import { startMemoryWatch } from "./modules/ops/memory.js";
@@ -170,7 +171,10 @@ async function main() {
         async travel(row) {
           const bag = await container.bag.get(row.userId);
           const repels = [...REPELS].filter((item) => (bag[item] ?? 0) > 0).map((item) => ({ item, label: container.gameData.item(item)?.displayName ?? item, count: bag[item]! }));
-          return { abilities: await abilitiesOf(container, row.userId, row.state), repels, channel: Boolean(row.channelId) };
+          const abilities = await abilitiesOf(container, row.userId, row.state);
+          const condition = await conditionOf(container, row.userId, row.state, row.state.surfing ? abilities.moves.surf : undefined);
+          const closed = row.state.journey ? [...((await container.moderation?.closedMaps(row.userId, row.state.journey.guildId).catch(() => undefined))?.keys() ?? [])] : [];
+          return { abilities, repels, channel: Boolean(row.channelId), condition, ...(closed.length ? { closed } : {}) };
         },
         // o perfil público e o ranking do site: cartão de treinador, equipe, conquistas, Pokédex e o chat da semana
         stats: (row) => siteProfile(container, row),
