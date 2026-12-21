@@ -338,3 +338,20 @@ test("Dodrio Berry Picking: o limite da dificuldade é u8 (TryIncrementDifficult
   // 70 + 2 * 100 = 270, que no u8 vira 14
   assert.equal(player.difficulty, 20);
 });
+
+test("Berry Crush: cada partida que começa soma 1 no BERRY CRUSH do cartão de cada um (ResetGame, berry_crush.c:2428)", async () => {
+  const bags = { p1: { "oran-berry": 1 }, p2: { "pecha-berry": 2 } };
+  const states = { p1: newGame(), p2: newGame() };
+  const container = fakeContainer(bags, states);
+  const created = await createRoom(container, { kind: "berry-crush", guildId: "g", channelId: "c", players: [{ userId: "p1", name: "A" }, { userId: "p2", name: "B" }] }, 0);
+  assert.ok("room" in created);
+  const room = created.room;
+  await choose(container, room, "p1", "oran-berry");
+  await startIfReady(container, room, 0);
+  assert.equal(states.p1.vars.SLIDEDEX_STAT_BERRY_CRUSH, undefined, "ainda falta o outro");
+  await choose(container, room, "p2", "pecha-berry");
+  await startIfReady(container, room, 0);
+  assert.equal(room.status, "countdown");
+  assert.equal(states.p1.vars.SLIDEDEX_STAT_BERRY_CRUSH, 1);
+  assert.equal(states.p2.vars.SLIDEDEX_STAT_BERRY_CRUSH, 1);
+});

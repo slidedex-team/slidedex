@@ -77,6 +77,9 @@ export async function trainerCardInput(container: Container, trainer: TrainerRow
         ...(debutSeconds !== undefined ? { hallOfFameDebut: { hours: Math.floor(debutSeconds / 3600), minutes: Math.floor(debutSeconds / 60) % 60, seconds: debutSeconds % 60 } } : {}),
         // GAME_STAT_LINK_BATTLE_WINS e _LOSSES: as batalhas no Colosseum contra outros jogadores
         linkBattles: { wins: trainer.linkWins, losses: trainer.linkLosses },
+        // GetCappedGameStat(…, 0xFFFF): trocas por cabo, Union Room e partidas de Berry Crush (o desenho corta em 0xFFFF)
+        trades: Number(campaign?.vars.SLIDEDEX_STAT_POKEMON_TRADES ?? 0) || 0,
+        ...(versionGroup === "firered-leafgreen" ? { unionRoom: Number(campaign?.vars.SLIDEDEX_STAT_UNION_ROOM ?? 0) || 0, berryCrush: Number(campaign?.vars.SLIDEDEX_STAT_BERRY_CRUSH ?? 0) || 0 } : {}),
         ...(versionGroup === "firered-leafgreen" && campaign ? photoAndStickers(container, campaign) : {}),
       },
     },

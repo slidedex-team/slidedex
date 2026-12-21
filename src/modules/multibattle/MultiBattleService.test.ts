@@ -65,7 +65,7 @@ async function setup() {
       await game.addPokemon(userId, mon, null);
     }
   }
-  return { container, game, teamBattles };
+  return { container, game, teamBattles, db };
 }
 
 /** Troca o gancho do placar por um espião durante o teste. */
@@ -387,4 +387,31 @@ test("Colosseum: dois jogadores se desafiando ao mesmo tempo abrem uma sala só 
   const open = await Promise.all(["u1", "u2"].map((userId) => activeTeamBattle(container, userId)));
   assert.equal(open[0]?.id, open[1]?.id);
   assert.ok(await teamBattles.get(open[0]!.id));
+});
+
+test("batalha da Union Room: conta em UNION TRADES & BATTLES quando começa (union_room_battle.c:59); a do Colosseum não", async () => {
+  const { CampaignRepository } = await import("../../db/repositories/CampaignRepository.js");
+  const { newGame } = await import("../campaign/state.js");
+  const { container: base, db } = await setup();
+  const campaigns = new CampaignRepository(db);
+  const container = { ...base, campaigns } as unknown as Container;
+  for (const userId of ["u1", "u2"]) await campaigns.save(userId, newGame());
+  const union = async (yes: boolean) => {
+    const created = await createLobby(container, { guildId: "g", channelId: "c", versionGroup: "firered-leafgreen", players: ["u1", "u2"].map((userId) => ({ userId, name: "T" + userId })), format: "single", ...(yes ? { union: true } : {}) });
+    assert.ok("row" in created, "error" in created ? created.error : "");
+    let row = created.row;
+    for (const userId of ["u1", "u2"]) {
+      const picked = await setPicks(container, row, userId, []);
+      assert.ok("row" in picked);
+      row = picked.row;
+    }
+    const started = await startTeamBattle(container, row);
+    assert.ok("row" in started);
+    await container.teamBattles.delete(started.row.id);
+  };
+  await union(false);
+  assert.equal((await campaigns.get("u1"))!.state.vars.SLIDEDEX_STAT_UNION_ROOM, undefined);
+  await union(true);
+  assert.equal((await campaigns.get("u1"))!.state.vars.SLIDEDEX_STAT_UNION_ROOM, 1);
+  assert.equal((await campaigns.get("u2"))!.state.vars.SLIDEDEX_STAT_UNION_ROOM, 1);
 });

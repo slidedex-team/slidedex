@@ -4,6 +4,7 @@ import type { Container } from "../../core/container.js";
 import { customId } from "../../core/interactions/types.js";
 import type { MinigameKind, MinigameRecords } from "../campaign/state.js";
 import { withCampaignLock } from "../campaign/service.js";
+import { incrementGameStat } from "../campaign/gameStats.js";
 import { giveBerryPowder, berryPowderOf } from "../campaign/script.js";
 import { pokemonName } from "../pokemon/presentPokemon.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
@@ -259,6 +260,8 @@ export async function startIfReady(container: Container, room: MinigameRoom, now
       persistRoom(container, room, now);
       return;
     }
+    // ResetGame (berry_crush.c:2428): cada partida soma 1 em GAME_STAT_BERRY_CRUSH_POINTS (o BERRY CRUSH do cartão)
+    await incrementGameStat(container, room.players.map((player) => player.userId), "SLIDEDEX_STAT_BERRY_CRUSH");
   }
   room.status = "countdown";
   room.startsAt = now + COUNTDOWN_MS;
