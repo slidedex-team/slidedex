@@ -1735,6 +1735,20 @@ export function grassRoute(host: Walker, maxSteps: number): Route | null {
   return { destination: { key: "grass", label: "Procurando Pokémon", emoji: "🌿", goals: [goal], targets: [] }, goal, path, steps: maxSteps };
 }
 
+/**
+ * EventScript_PC (data/scripts/pc.inc): do encontro com o Celio até o porto de Three Island
+ * (FLAG_SYS_PC_STORAGE_DISABLED) o PC só avisa que está fora do ar (EventScript_PCDisabled).
+ */
+function bootPC(host: ScriptHost): void {
+  const { state, world } = host;
+  if (hasFlag(state, "FLAG_SYS_PC_STORAGE_DISABLED")) {
+    state.frames.push(snapshot(host, "Os serviços de sempre do PC não estão disponíveis…"));
+    return;
+  }
+  state.script = { stack: [], pause: { kind: "pc" } };
+  state.frames.push(snapshot(host, formatText(host, world.texts.Text_PlayerBootedUpPC ?? "{PLAYER} ligou o PC.")));
+}
+
 /** Chegou: fala com quem estava indo, entra na porta, troca de mapa ou começa a cena do gatilho. */
 export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ encounter?: WildEncounter; soon?: string; closed?: string }> {
   const { state, world } = host;
@@ -1776,18 +1790,14 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
       const bg = map.bgs[arrival.index];
       if (!bg?.script) break;
       if (!world.scripts.scripts[bg.script]) {
-        if (/_PC$/.test(bg.script)) {
-          state.script = { stack: [], pause: { kind: "pc" } };
-          state.frames.push(snapshot(host, formatText(host, world.texts.Text_PlayerBootedUpPC ?? "{PLAYER} ligou o PC.")));
-        }
+        if (/_PC$/.test(bg.script)) bootPC(host);
         break;
       }
       await startScript(host, bg.script, mapEntry, signOf(bg.script));
       break;
     }
     case "pc":
-      state.script = { stack: [], pause: { kind: "pc" } };
-      state.frames.push(snapshot(host, formatText(host, world.texts.Text_PlayerBootedUpPC ?? "{PLAYER} ligou o PC.")));
+      bootPC(host);
       return {};
     case "wireless":
       // CableClub_EventScript_ShowWirelessCommunicationScreen: antes da Pokédex (CableClub_EventScript_NotReadyYet) está em ajustes

@@ -439,6 +439,25 @@ test("Sevii: depois da Volcano Badge o Bill leva o jogador de Cinnabar para One 
   assert.equal(host.state.script, undefined);
 });
 
+test("Sevii: depois de conhecer o Celio o PC fica fora do ar (FLAG_SYS_PC_STORAGE_DISABLED) até o porto de Three Island", async () => {
+  const { host } = serviceHost([]);
+  host.state.flags.push("FLAG_SYS_PC_STORAGE_DISABLED");
+  host.state.vars.VAR_MAP_SCENE_ONE_ISLAND_POKEMON_CENTER_1F = 1;
+  await mapEntry.enterMap(host, "MAP_ONE_ISLAND_POKEMON_CENTER_1F", 7, 8, "up");
+  await settle(host);
+  host.state.frames = [];
+  await arrive(host, { kind: "pc" });
+  assert.equal(pauseOf(host), undefined, "o PC não abre");
+  assert.match(lines(host), /serviços de sempre do PC/);
+  await mapEntry.enterMap(host, "MAP_THREE_ISLAND_PORT", 8, 8, "down");
+  await settle(host);
+  assert.ok(!host.state.flags.includes("FLAG_SYS_PC_STORAGE_DISABLED"));
+  await mapEntry.enterMap(host, "MAP_ONE_ISLAND_POKEMON_CENTER_1F", 7, 8, "up");
+  await settle(host);
+  await arrive(host, { kind: "pc" });
+  assert.deepEqual(pauseOf(host), { kind: "pc" });
+});
+
 test("Viridian Gym: pisando na seta o jogador sai girando por cima do chão até o bloco de parar", async () => {
   const { host } = serviceHost([]);
   await mapEntry.enterMap(host, "MAP_VIRIDIAN_CITY_GYM", 4, 17, "right");
