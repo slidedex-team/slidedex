@@ -25,7 +25,7 @@ interface Detail {
   foto: string | null;
   boneco: string | null;
   falas: { quando: string; texto: string }[];
-  lutas: { titulo: string; premio: number; equipe: { slug: string; nome: string; nivel: number; item?: { slug: string; nome: string }; golpes: { slug: string; nome: string }[] }[] }[];
+  lutas: { titulo: string; premio: number; itens?: { slug: string; nome: string; qtd: number }[]; equipe: { slug: string; nome: string; nivel: number; item?: { slug: string; nome: string }; golpes: { slug: string; nome: string }[] }[] }[];
 }
 
 /** A página de um treinador: a foto de batalha, o que ele fala, cada equipe com os golpes e o prêmio. */
@@ -77,6 +77,18 @@ export default function Npc({ slug }: { slug: string }) {
                 <Price value={battle.premio} />
               </span>
             </div>
+            {battle.itens ? (
+              <p className="mb-3.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-2">
+                <span>Usa na batalha</span>
+                {battle.itens.map((item) => (
+                  <Link key={item.slug} to={"/itens/" + item.slug} className="inline-flex items-center gap-1 hover:text-red">
+                    <ItemIcon slug={item.slug} size={24} />
+                    {item.qtd > 1 ? item.qtd + "× " : ""}
+                    {item.nome}
+                  </Link>
+                ))}
+              </p>
+            ) : null}
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(180px,1fr))]">
               {battle.equipe.map((mon, index) => (
                 <div key={mon.slug + index} className="box flex flex-col gap-1.5 bg-raised px-3 pt-2.5 pb-3">

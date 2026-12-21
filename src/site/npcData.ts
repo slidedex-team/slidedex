@@ -76,6 +76,7 @@ export function npcDetail(npc: Npc) {
     lutas: npc.battles.map((battle, index) => ({
       titulo: battle.label ?? (npc.battles.length > 1 ? "Luta " + (index + 1) : "Equipe"),
       premio: battle.prize,
+      ...(battle.items ? { itens: battle.items.map((item) => ({ slug: item.name, nome: item.label, qtd: item.count })) } : {}),
       equipe: battle.team.map((mon) => ({ slug: mon.slug, nome: mon.label, nivel: mon.level, ...(mon.item ? { item: { slug: mon.item.name, nome: mon.item.label } } : {}), golpes: mon.moves.map((move) => ({ slug: move.name, nome: move.label })) })),
     })),
   };
