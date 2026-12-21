@@ -81,3 +81,16 @@ test("SetWildMonHeldItem (pokemon.c:6034): na BATTLE_TYPE_LEGENDARY não há sor
   assert.equal(snorlax.heldItem, "chesto-berry", "itemCommon == itemRare: o item vem sempre");
   assert.equal(scripted.calls, 5);
 });
+
+test("GenerateUnownPersonalityByLetter (wild_encounter.c:248): (Random() << 16) | Random(), a metade de cima primeiro", () => {
+  for (const letter of [0, 2, 13, 27]) {
+    const random = calls(SEED + letter);
+    let personality: number;
+    do personality = ((random() << 16) | random()) >>> 0;
+    while (unownLetter(personality) !== letter);
+    const iv1 = random();
+    const mon = createWildMon(data, { species: data.species(201)!, level: 25, otId: 0, metLocation: "seven-island", letter }, lcgRng(SEED + letter));
+    assert.equal(mon.personality, personality, "letra " + letter);
+    assert.equal(mon.ivs.hp, iv1 & 31);
+  }
+});

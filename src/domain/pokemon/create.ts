@@ -96,7 +96,9 @@ export function rollPersonality(genderRate: number, wanted: { nature?: Nature; g
   const gender = hasFixedGender(genderRate) ? undefined : wanted.gender;
   const letter = wanted.unownLetter === undefined ? undefined : UNOWN_FORMS[wanted.unownLetter];
   for (;;) {
-    const personality = rng.next32() >>> 0;
+    // GenerateUnownPersonalityByLetter (wild_encounter.c:248): (Random() << 16) | Random(), a metade de cima primeiro;
+    // o resto é o Random32 do CreateMonWithNature, a metade de baixo primeiro
+    const personality = letter !== undefined ? ((random16(rng) << 16) | random16(rng)) >>> 0 : rng.next32() >>> 0;
     if (letter !== undefined && unownFormFromPersonality(personality) !== letter) continue;
     if (wanted.nature !== undefined && natureFromPersonality(personality) !== wanted.nature) continue;
     if (gender !== undefined && genderFromPersonality(genderRate, personality) !== gender) continue;
