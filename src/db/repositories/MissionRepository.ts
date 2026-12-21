@@ -33,11 +33,14 @@ export class MissionRepository {
     return this.db.select({ id: achievements.id, at: achievements.at }).from(achievements).where(eq(achievements.userId, userId)).orderBy(achievements.at);
   }
 
-  async unlock(userId: string, ids: string[], now = Date.now()): Promise<void> {
-    if (!ids.length) return;
-    await this.db
+  /** Devolve só as que entraram agora (a que outra checagem já guardou não volta). */
+  async unlock(userId: string, ids: string[], now = Date.now()): Promise<string[]> {
+    if (!ids.length) return [];
+    const inserted = await this.db
       .insert(achievements)
       .values(ids.map((id) => ({ userId, id, at: new Date(now) })))
-      .onConflictDoNothing();
+      .onConflictDoNothing()
+      .returning({ id: achievements.id });
+    return inserted.map((row) => row.id);
   }
 }

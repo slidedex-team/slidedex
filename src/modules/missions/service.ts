@@ -126,8 +126,9 @@ export async function checkAchievements(container: Container, userId: string, no
   const repo = container.missions;
   if (!repo) return [];
   const unlocked = await repo.achievements(userId);
-  const fresh = newAchievements(await achievementStats(container, userId), unlocked.map((entry) => entry.id));
-  await repo.unlock(userId, fresh.map((entry) => entry.id), now);
+  const candidates = newAchievements(await achievementStats(container, userId), unlocked.map((entry) => entry.id));
+  const inserted = new Set(await repo.unlock(userId, candidates.map((entry) => entry.id), now));
+  const fresh = candidates.filter((entry) => inserted.has(entry.id));
   for (const entry of fresh) container.activity?.({ kind: "achievement", userId, title: entry.title, emoji: entry.emoji });
   return fresh;
 }

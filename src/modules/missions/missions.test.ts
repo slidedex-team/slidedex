@@ -7,7 +7,7 @@ import { MissionRepository } from "../../db/repositories/MissionRepository.js";
 import { GameData } from "../gamedata/GameData.js";
 import { dayKey, weekKey, type WildEntry } from "../chat/rules.js";
 import { ACHIEVEMENTS, applyProgress, dailyMissions, featuredSpecies, lifetimeStep, missionStep, newAchievements, TOTAL_PERIOD, WEEKLY_EVENTS_FROM, weeklyMissions, type AchievementStats, type Mission, type ProgressEvent } from "./rules.js";
-import { recordProgress } from "./service.js";
+import { checkAchievements, recordProgress } from "./service.js";
 
 const NOW = Date.UTC(2026, 11, 15, 15);
 
@@ -146,4 +146,19 @@ test("conquistas do servidor: aparição, Surto, batalhas entre jogadores e torn
   const unlocked = (await missions.achievements("u1")).map((entry) => entry.id);
   for (const id of ["sighting-1", "sighting-10", "outbreak-10", "link-10", "tournament-final"]) assert.ok(unlocked.includes(id), id);
   assert.deepEqual((await missions.get("u1", TOTAL_PERIOD)).done, [], "o período total não conta como missão cumprida");
+});
+
+test("conquistas: duas checagens ao mesmo tempo (o .conquistas e o fim do torneio) anunciam a conquista nova uma vez só", async () => {
+  const db = await openDatabase("file::memory:");
+  const missions = new MissionRepository(db);
+  const activity: string[] = [];
+  const container = {
+    missions,
+    activity: (event: { kind: string; title?: string }) => void activity.push(event.kind + ":" + event.title),
+    trainers: { rankingStats: async () => [{ caught: 1, shinies: 0, badges: 0, hallOfFame: 0, playMs: 0 }] },
+    campaigns: { get: async () => undefined },
+  } as unknown as Container;
+  const [a, b] = await Promise.all([checkAchievements(container, "u1", NOW), checkAchievements(container, "u1", NOW)]);
+  assert.equal([...a, ...b].filter((entry) => entry.id === "caught-1").length, 1);
+  assert.deepEqual(activity, ["achievement:Novato"]);
 });
