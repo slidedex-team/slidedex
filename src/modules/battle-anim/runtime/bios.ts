@@ -202,6 +202,22 @@ export class DmaController {
     this.hblank[num] = null;
   }
 
+  /** Todas as transferências de HBlank ativas escrevem só em buf (os registradores de IO). */
+  hblankOnlyTo(buf: ArrayBuffer): boolean {
+    return this.hblank.every((ch) => !ch || bytesOf(ch.dest)?.u8.buffer === buf);
+  }
+
+  /** Onde cada canal de HBlank está na fonte (para refazer as transferências de um quadro). */
+  hblankPositions(): number[] {
+    return this.hblank.map((ch) => ch?.srcIndex ?? 0);
+  }
+
+  seekHblank(positions: number[]): void {
+    this.hblank.forEach((ch, index) => {
+      if (ch) ch.srcIndex = positions[index] ?? 0;
+    });
+  }
+
   /** Executa as transferências de HBlank do fim de uma linha. */
   runHBlank(): void {
     for (const ch of this.hblank) {

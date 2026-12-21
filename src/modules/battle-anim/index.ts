@@ -233,21 +233,23 @@ function run(machine: BattleAnimMachine, frameStep: number, maxFrames: number, b
   const durations: number[] = [frameStep];
   let n = 0;
   let pending = 0;
-  let last: RgbaImage = frames[0]!;
+  let last: RgbaImage | null = frames[0]!;
   while (n < maxFrames) {
     const more = beforeFrame ? beforeFrame(n) : machine.animActive && !machine.stopWhen?.();
     if (!more) break;
-    last = machine.frame();
+    // o quadro que não entra no GIF não é desenhado; com beforeFrame (que pode mexer no jogo antes do próximo
+    // quadro) todos são desenhados na hora, porque o último pulado não daria para desenhar depois
+    last = beforeFrame || pending + 1 >= frameStep ? machine.frame() : machine.skipFrame();
     n++;
     pending++;
     if (pending >= frameStep) {
-      frames.push(last);
+      frames.push(last!);
       durations.push(frameStep);
       pending = 0;
     }
   }
   if (pending) {
-    frames.push(last);
+    frames.push(last ?? machine.drawSkipped());
     durations.push(pending);
   }
   return { frames, durations, gameFrames: n };

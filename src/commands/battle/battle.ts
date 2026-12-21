@@ -46,6 +46,9 @@ function scheduleStill(interaction: ComponentInteraction, userId: string, payloa
 /** Escolhas que rodam um turno (e podem virar GIF): enquanto processa, a mensagem fica travada com um aviso. */
 const ACTION_VERBS = new Set(["choose", "pick", "move", "switch", "send", "use", "run", "noshift", "target", "go", "learn"]);
 const INTERACTIVE_TYPES = new Set([2, 3, 5, 6, 7, 8]);
+/** O clique não muda a tela (fica como está) ou a escolha não fez nada (volta a mensagem de antes). */
+const SKIP = Symbol("skip");
+const RESTORE = Symbol("restore");
 
 type RawComponent = { type: number; disabled?: boolean; components?: RawComponent[]; accessory?: RawComponent };
 
@@ -97,8 +100,23 @@ export const battleButton = defineButton({
     if (!(await ownerOnly(interaction, userId))) return;
     // O turno pode virar GIF (até alguns segundos): responde já e edita depois.
     await interaction.deferUpdate();
-    if (ACTION_VERBS.has(verb!)) await showProcessing(interaction);
+    // a ampulheta (baixar a imagem, escurecer, enviar) vai ao mesmo tempo que o turno; as edições esperam por ela
+    const processing = ACTION_VERBS.has(verb!) ? showProcessing(interaction) : undefined;
     await withBattleLock(userId!, async () => {
+      const outcome = await nextScreen().finally(() => processing);
+      if (outcome === SKIP) return;
+      if (outcome === RESTORE) return restoreMessage(interaction);
+      if (!outcome) await ended(interaction);
+      else {
+        await interaction.editReply({ ...outcome, attachments: [] });
+        scheduleStill(interaction, userId!, outcome);
+      }
+    }).catch(async (error: unknown) => {
+      await restoreMessage(interaction);
+      throw error;
+    });
+
+    async function nextScreen(): Promise<V2Payload | undefined | typeof SKIP | typeof RESTORE> {
       let payload: V2Payload | undefined;
       switch (verb) {
         case "menu":
@@ -124,7 +142,7 @@ export const battleButton = defineButton({
           break;
         }
         case "choose": {
-          if (!interaction.isStringSelectMenu()) return;
+          if (!interaction.isStringSelectMenu()) return SKIP;
           const partyIndex = Number(interaction.values[0]);
           const [mode, item] = args;
           payload =
@@ -135,7 +153,7 @@ export const battleButton = defineButton({
         }
         case "pick": {
           const picked = await chooseItem(container, userId!, args[0]!);
-          if (picked === null) return restoreMessage(interaction);
+          if (picked === null) return RESTORE;
           payload = picked;
           break;
         }
@@ -179,22 +197,15 @@ export const battleButton = defineButton({
           break;
         case "replay": {
           const replay = turnReplay(userId!);
-          if (!replay || battleCardVersion(userId!) !== replay.version) return;
+          if (!replay || battleCardVersion(userId!) !== replay.version) return SKIP;
           payload = replay.animated;
           break;
         }
         default:
-          return;
+          return SKIP;
       }
-      if (!payload) await ended(interaction);
-      else {
-        await interaction.editReply({ ...payload, attachments: [] });
-        scheduleStill(interaction, userId!, payload);
-      }
-    }).catch(async (error: unknown) => {
-      await restoreMessage(interaction);
-      throw error;
-    });
+      return payload;
+    }
   },
 });
 
@@ -217,9 +228,9 @@ export const battleItemSelect = defineButton({
     const [item] = interaction.values;
     if (!item) return;
     await interaction.deferUpdate();
-    await showProcessing(interaction);
+    const processing = showProcessing(interaction);
     await withBattleLock(userId!, async () => {
-      const payload = await chooseItem(container, userId!, item);
+      const payload = await chooseItem(container, userId!, item).finally(() => processing);
       if (payload === null) return restoreMessage(interaction);
       if (!payload) return ended(interaction);
       await interaction.editReply({ ...payload, attachments: [] });

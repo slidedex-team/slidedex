@@ -115,6 +115,11 @@ export class Ppu {
     return { width: 240, height: 160, data: out };
   }
 
+  /** O quadro sem desenhar: só as transferências de HBlank do fim de cada linha (o que render muda no estado). */
+  skip(): void {
+    for (let y = 0; y < 160; y++) this.dma.runHBlank();
+  }
+
   private prepareObjs(oam: OamEntry[]): ObjPrep[] {
     const list: ObjPrep[] = [];
     for (let i = 0; i < 128; i++) {
