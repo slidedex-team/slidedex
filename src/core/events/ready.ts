@@ -4,6 +4,7 @@ import { estimateOldPlayTimes } from "../../modules/campaign/playTime.js";
 import { resumeJourneys } from "../../modules/campaign/journeyService.js";
 import { startChat } from "../../modules/chat/engine.js";
 import { startSeasons } from "../../modules/season/service.js";
+import { resumeUnionChats } from "../../modules/unionRoomChat/service.js";
 import { startErrorChannel } from "../../modules/ops/errorChannel.js";
 import { clearSlashOnReady, registerSlashOnReady, SLASH_ENABLED, type SlashRest } from "../slash/register.js";
 
@@ -46,6 +47,12 @@ export default defineEvent({
       return undefined;
     });
     if (chat && (chat.rushes || chat.wilds)) logger.info(`Conversa retomada: ${chat.rushes} Hora(s) do Rush e ${chat.wilds} selvagem(ns) no chat.`);
+    // o relógio de cada bate-papo da Union Room (o que venceu com o bot desligado fecha e perde os botões)
+    const unionChats = await resumeUnionChats(client, client.container).catch((error: unknown) => {
+      logger.warn("Não consegui retomar os bate-papos da Union Room", error);
+      return 0;
+    });
+    if (unionChats) logger.info(`${unionChats} bate-papo(s) da Union Room retomado(s).`);
     // o pódio de cada temporada (o mês) que acabou, de hora em hora
     startSeasons(client, client.container);
     // os app emojis deste bot: o manifesto passa a usar os ids dele (funciona em outro app depois do npm run emojis:setup)

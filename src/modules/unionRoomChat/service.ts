@@ -130,6 +130,23 @@ export function scheduleChatExpiry(client: Client, container: Container, chat: U
   timers.set(chat.id, timer);
 }
 
+/**
+ * Depois de reiniciar: o relógio de cada sala volta. A que passou do tempo com o bot desligado (até um dia atrás) fecha
+ * na hora e a mensagem dela perde os botões.
+ */
+export async function resumeUnionChats(client: Client, container: Container, now = Date.now()): Promise<number> {
+  const saved = (await container.rooms?.list<UnionChat>("union-chat", now - 86_400_000).catch(() => [])) ?? [];
+  let resumed = 0;
+  for (const stored of saved) {
+    if (stored.closed || timers.has(stored.id)) continue;
+    const chat = chats.get(stored.id) ?? stored;
+    chats.set(chat.id, chat);
+    scheduleChatExpiry(client, container, chat);
+    resumed++;
+  }
+  return resumed;
+}
+
 export type UnionChatStart =
   | { error: string }
   /** Entrou numa sala que já estava aberta (a mensagem dela foi atualizada). */
