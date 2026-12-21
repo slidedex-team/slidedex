@@ -276,6 +276,8 @@ async function applyEvolution(container: Container, owned: OwnedPokemon, evoluti
   const before = pokemonName(container, owned.data);
   const result = evolvePokemon(container.gameData, owned.data, { species: evolution.species });
   await container.pokemon.update(owned.id, result.pokemon);
+  // EVOSTATE_SET_MON_EVOLVED: GetSetPokedexFlag(FLAG_SET_SEEN) e (FLAG_SET_CAUGHT) da espécie nova
+  await container.pokedex?.markCaught(owned.ownerId, [result.to]);
   flow.evolved = { before: owned.data, after: result.pokemon };
   container.activity?.({ kind: "evolved", userId: owned.ownerId, from: owned.data, to: result.pokemon });
   const target = container.gameData.species(result.to)!;
@@ -340,6 +342,8 @@ async function continueFlow(container: Container, pokemonId: number, lines: stri
       flow.shedinjaFrom = null;
       if (shedinja) {
         await container.game.addPokemon(flow.userId, shedinja, owned.guildId);
+        // CreateShedinja: FLAG_SET_SEEN e FLAG_SET_CAUGHT do Shedinja
+        await container.pokedex?.markCaught(flow.userId, [shedinja.species]);
         lines.push(`✨ Um ${container.emojis.pokemon(shedinja.species)} **Shedinja** apareceu na sua equipe!`);
       }
       continue;

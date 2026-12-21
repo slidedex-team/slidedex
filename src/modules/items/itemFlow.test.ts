@@ -4,6 +4,7 @@ import type { Container } from "../../core/container.js";
 import { openDatabase } from "../../db/client.js";
 import { BagRepository } from "../../db/repositories/BagRepository.js";
 import { BattleRepository } from "../../db/repositories/BattleRepository.js";
+import { PokedexRepository } from "../../db/repositories/PokedexRepository.js";
 import { PokemonRepository } from "../../db/repositories/PokemonRepository.js";
 import { TrainerRepository } from "../../db/repositories/TrainerRepository.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
@@ -21,9 +22,10 @@ async function setup() {
   const pokemon = new PokemonRepository(db);
   const bag = new BagRepository(db);
   const game = new TrainerService(data, trainers, pokemon, bag);
-  const container = { gameData: data, trainers, pokemon, bag, game, battles: new BattleRepository(db), emojis: new EmojiRegistry() } as unknown as Container;
+  const pokedex = new PokedexRepository(db);
+  const container = { gameData: data, trainers, pokemon, bag, game, pokedex, battles: new BattleRepository(db), emojis: new EmojiRegistry() } as unknown as Container;
   await game.register("u1", { trainerId: 1, secretId: 2 }, { gender: "male", clockOffset: 0 });
-  return { container, game, bag, pokemon };
+  return { container, game, bag, pokemon, pokedex };
 }
 
 const textOf = (payload: { components: unknown[] }) => JSON.stringify(payload.components.map((component) => (component as { toJSON(): unknown }).toJSON()));
@@ -68,4 +70,35 @@ test("Rare Candy: sobe de nível e a evolução pode ser cancelada", async () =>
   assert.equal(after.level, 20);
   assert.equal(after.species, 19);
   assert.equal((await bag.get("u1"))["rare-candy"], 1);
+});
+
+test("evolução registra a espécie nova na Pokédex na hora (EVOSTATE_SET_MON_EVOLVED: FLAG_SET_SEEN e FLAG_SET_CAUGHT)", async () => {
+  const { container, game, bag, pokedex } = await setup();
+  const eevee = createPokemon(data, { species: 133, level: 20, versionGroup: "firered-leafgreen", otId: 1, shiny: false }, seededRng(3));
+  await game.addPokemon("u1", eevee, null);
+  await bag.add("u1", "fire-stone", 1);
+  await useItemFromBag(container, "u1", "fire-stone", 0);
+  assert.ok((await pokedex.get("u1")).caught.has(136));
+});
+
+test("Nincada que vira Ninjask com vaga na equipe registra o Shedinja na Pokédex (CreateShedinja)", async () => {
+  const { container, game, bag, pokemon, pokedex } = await setup();
+  (container as { campaigns?: unknown }).campaigns = { get: async () => ({ state: { flags: ["FLAG_SYS_NATIONAL_DEX"] } }) };
+  const { owned } = await game.addPokemon("u1", createPokemon(data, { species: 290, level: 19, versionGroup: "firered-leafgreen", otId: 1, shiny: false }, seededRng(9)), null);
+  await bag.add("u1", "rare-candy", 1);
+  let text = textOf(await useItemFromBag(container, "u1", "rare-candy", 0));
+  for (let guard = 0; text.includes('"learn:'); guard++) {
+    assert.ok(guard < 5);
+    text = textOf(await decideMove(container, "u1", owned.id, -1));
+  }
+  assert.match(text, /está evoluindo/);
+  text = textOf(await decideEvolution(container, "u1", owned.id, true));
+  for (let guard = 0; text.includes('"learn:'); guard++) {
+    assert.ok(guard < 5);
+    text = textOf(await decideMove(container, "u1", owned.id, -1));
+  }
+  assert.equal((await pokemon.findById(owned.id))!.data.species, 291);
+  assert.equal((await game.party("u1")).length, 2);
+  const dex = await pokedex.get("u1");
+  assert.ok(dex.caught.has(291) && dex.caught.has(292));
 });
