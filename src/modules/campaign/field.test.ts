@@ -394,3 +394,29 @@ test("Union Room: nenhum golpe de campo no menu (CursorCB_FieldMove com InUnionR
   place(host, "MAP_UNION_ROOM", 7, 10);
   assert.deepEqual(fieldActions(host), []);
 });
+
+test("fichas escondidas no Game Corner (ITEM_NONE): sem Coin Case ou com ele cheio ficam no chão, senão vão para o Coin Case (EventScript_TryPickUpHiddenCoins)", async () => {
+  const { host, bag } = fakeHost({ moves: {}, rods: [], items: ["itemfinder"] });
+  const corner = host.world.maps.MAP_CELADON_CITY_GAME_CORNER!;
+  const index = corner.bgs.findIndex((entry) => entry.type === "hidden_item" && entry.item === "ITEM_NONE");
+  const bg = corner.bgs[index]!;
+  assert.equal(bg.quantity, 10);
+  place(host, "MAP_CELADON_CITY_GAME_CORNER", bg.x, bg.y + 1, "up");
+  const pick = async () => {
+    host.state.frames = [];
+    await arrive(host, { kind: "hidden", index });
+    return host.state.frames.map((frame) => frame.text).join(" | ");
+  };
+  assert.match(await pick(), /encontrou 10 fichas!.*Não tem onde guardar/);
+  assert.ok(!host.state.flags.includes(bg.flag!));
+  host.state.flags.push("FLAG_GOT_COIN_CASE");
+  host.state.vars.SLIDEDEX_COINS = 9995;
+  assert.match(await pick(), /Coin Case está cheio/);
+  assert.equal(host.state.vars.SLIDEDEX_COINS, 9995);
+  assert.ok(!host.state.flags.includes(bg.flag!));
+  host.state.vars.SLIDEDEX_COINS = 100;
+  assert.match(await pick(), /encontrou 10 fichas!.*guardou as fichas no Coin Case/);
+  assert.equal(host.state.vars.SLIDEDEX_COINS, 110);
+  assert.ok(host.state.flags.includes(bg.flag!));
+  assert.equal(bag.size, 0, "nada entra na mochila");
+});

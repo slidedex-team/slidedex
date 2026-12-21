@@ -41,6 +41,7 @@ import { DIR_VALUES, type Arrival, type CampaignState, type Facing, type Speaker
 import type { FieldMon, FieldParty } from "./script.js";
 import type { BattleEnvironment } from "../../domain/battle/types.js";
 import { vsSeekerStep } from "./vsSeeker.js";
+import { addCoins, MAX_COINS } from "./slots.js";
 import { npcEmoji, placeEmoji, placeOf } from "./overworldEmojis.js";
 import { roamerOnMapChange, tryRoamerEncounter } from "./roamer.js";
 import { questLogEnterMap } from "./questLog.js";
@@ -1801,6 +1802,21 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
       const bg = map.bgs[arrival.index];
       if (!bg?.item || (bg.flag && hasFlag(state, bg.flag))) return {};
       const quantity = bg.quantity ?? 1;
+      // ITEM_NONE são fichas (EventScript_TryPickUpHiddenCoins): sem o Coin Case ou com ele cheio (CheckAddCoins, mais de 9.999)
+      // as fichas ficam no chão; senão vão para o Coin Case
+      if (bg.item === "ITEM_NONE") {
+        const found = host.playerName + " encontrou " + quantity + " fichas!";
+        const have = Number(state.vars.SLIDEDEX_COINS ?? 0);
+        if (!hasFlag(state, "FLAG_GOT_COIN_CASE")) state.frames.push(snapshot(host, found), snapshot(host, "Que pena! Não tem onde guardar as fichas…"));
+        else if (have + quantity > MAX_COINS) state.frames.push(snapshot(host, found), snapshot(host, "Que pena! O Coin Case está cheio…"));
+        else {
+          state.vars.SLIDEDEX_COINS = addCoins(have, quantity);
+          if (bg.flag) setFlag(state, bg.flag);
+          if (state.session.revealed) state.session.revealed = state.session.revealed.filter((index) => index !== arrival.index);
+          state.frames.push(snapshot(host, found), snapshot(host, host.playerName + " guardou as fichas no Coin Case."));
+        }
+        return {};
+      }
       if (!(await host.addItem(bg.item, quantity))) {
         state.frames.push(snapshot(host, "Não há espaço na mochila para " + host.itemName(bg.item) + "."));
         return {};
