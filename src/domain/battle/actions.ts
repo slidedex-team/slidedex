@@ -120,13 +120,20 @@ export function hasUsableMove(core: BattleCore, side: BattlerId): boolean {
   return battleMoves(core.data, core.state, side).some((slot, index) => slot.pp > 0 && isMoveUsable(core, side, index));
 }
 
-export function chooseWildMove(core: BattleCore): ChosenMove {
-  const moves = battleMoves(core.data, core.state, "foe");
+/** HandleTurnActionSelectionState: preso a um golpe (STATUS2_MULTIPLETURNS ou RECHARGE), sem golpe usável (Struggle) ou com Encore, o selvagem não chega a OpponentHandleChooseMove. */
+export function forcedWildMove(core: BattleCore): ChosenMove | null {
   const locked = lockedMoveOf(core.state, "foe");
   if (locked) return { slot: locked.slot, move: requireMove(core.data, locked.move) };
   if (!hasUsableMove(core, "foe")) return { slot: null, move: requireMove(core.data, STRUGGLE) };
   const encored = encoredSlotOf(core.data, core.state, "foe");
-  if (encored !== null) return { slot: encored, move: requireMove(core.data, moves[encored]!.move) };
+  if (encored !== null) return { slot: encored, move: requireMove(core.data, battleMoves(core.data, core.state, "foe")[encored]!.move) };
+  return null;
+}
+
+export function chooseWildMove(core: BattleCore): ChosenMove {
+  const forced = forcedWildMove(core);
+  if (forced) return forced;
+  const moves = battleMoves(core.data, core.state, "foe");
   for (;;) {
     const slot = core.random() % 4;
     const entry = moves[slot];
