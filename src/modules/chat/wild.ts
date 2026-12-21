@@ -124,9 +124,12 @@ function scheduleLeave(container: Container, wild: ChatWild, edit: (payload: V2P
   wild.timer.unref?.();
 }
 
-/** Depois de reiniciar: os selvagens que ainda estavam esperando voltam (e vão embora na hora certa). */
-export async function resumeChatWilds(client: Client, container: Container): Promise<number> {
-  const saved = (await container.rooms?.list<SavedWild>("chat-wild")) ?? [];
+/**
+ * Depois de reiniciar: os selvagens que ainda estavam esperando voltam (e vão embora na hora certa). O que foi embora
+ * com o bot desligado (até um dia atrás) sai na hora, e a mensagem dele perde o Batalhar.
+ */
+export async function resumeChatWilds(client: Client, container: Container, now = Date.now()): Promise<number> {
+  const saved = (await container.rooms?.list<SavedWild>("chat-wild", now - 86_400_000)) ?? [];
   for (const entry of saved) {
     const wild: ChatWild = { ...entry };
     wilds.set(wild.channelId, wild);
@@ -135,7 +138,7 @@ export async function resumeChatWilds(client: Client, container: Container): Pro
       if (channel?.isTextBased() && wild.messageId) await channel.messages.edit(wild.messageId, payload);
     });
   }
-  return saved.length;
+  return saved.filter((entry) => entry.expiresAt > now).length;
 }
 
 /**
