@@ -3,7 +3,7 @@ import { randomCall } from "../../domain/pokemon/rng.js";
 import { REMATCHES } from "./rematches.js";
 import { currentMap, hasFlag, objectPosition, objectVisible, scriptTrainer, trainerFlag, type ScriptHost } from "./script.js";
 import type { CampaignState } from "./state.js";
-import type { World } from "./world.js";
+import type { World, WorldMap } from "./world.js";
 
 /** Passos para carregar a bateria do VS Seeker e para as revanches pararem de valer. */
 export const VS_SEEKER_STEPS = 100;
@@ -94,15 +94,25 @@ export function trainerDisplayName(trainer: string): string {
 }
 
 export type VsSeekerResult =
+  | { kind: "not-here" }
   | { kind: "not-charged"; steps: number }
   | { kind: "no-one" }
   | { kind: "not-ready" }
   | { kind: "unfought"; trainers: string[] }
   | { kind: "rematch"; trainers: string[] };
 
+/** Mapas de rota, cidade ou vila em que FieldUseFunc_VsSeeker mesmo assim diz que não é hora de usar. */
+const VS_SEEKER_BLOCKED = new Set(["MAP_VIRIDIAN_FOREST", "MAP_MT_EMBER_EXTERIOR", "MAP_THREE_ISLAND_BERRY_FOREST", "MAP_SIX_ISLAND_PATTERN_BUSH"]);
+
+/** FieldUseFunc_VsSeeker: só nas rotas, cidades e vilas (fora a Viridian Forest, o Mt. Ember, a Berry Forest e o Pattern Bush). */
+export function vsSeekerUsable(map: Pick<WorldMap, "id" | "type">): boolean {
+  return (map.type === "MAP_TYPE_ROUTE" || map.type === "MAP_TYPE_TOWN" || map.type === "MAP_TYPE_CITY") && !VS_SEEKER_BLOCKED.has(map.id);
+}
+
 /** Task_VsSeeker_0 / GetVsSeekerResponseInArea: liga o VS Seeker e vê quem quer revanche (70% cada). */
 export function useVsSeeker(host: Pick<ScriptHost, "world" | "state">, rng: Rng): VsSeekerResult {
   const { world, state } = host;
+  if (!vsSeekerUsable(currentMap(host))) return { kind: "not-here" };
   const charged = state.vsSeekerSteps ?? 0;
   if (charged < VS_SEEKER_STEPS) return { kind: "not-charged", steps: VS_SEEKER_STEPS - charged };
   const near = nearbyTrainers(world, state);
@@ -149,6 +159,8 @@ export function vsSeekerStep(state: CampaignState, hasVsSeeker: boolean): boolea
 /** Texto do VS Seeker (data/text/trainers.inc). */
 export function vsSeekerText(result: VsSeekerResult): string {
   switch (result.kind) {
+    case "not-here":
+      return "O Professor Oak avisa: não é hora de usar isso!";
     case "not-charged":
       return "A bateria não está carregada o bastante. Passos que faltam para carregar: " + result.steps + ".";
     case "no-one":

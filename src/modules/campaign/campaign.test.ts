@@ -4,6 +4,7 @@ import type { Rng } from "../../domain/pokemon/types.js";
 import { arrive, encounterStep, mapEntry, menuRoutes, reachable, resumeScript, settle, speakerOf, walk, whiteOut } from "./engine.js";
 import { answerScript, objectPosition, objectVisible, snapshot, startScript, type ScriptHost } from "./script.js";
 import { nextRematchTier, rematchTrainer, useVsSeeker, vsSeekerStep } from "./vsSeeker.js";
+import { fieldActions } from "./field.js";
 import { newGame } from "./state.js";
 import { loadWorld } from "./world.js";
 
@@ -716,6 +717,20 @@ test("VS Seeker: carrega com 100 passos, quem foi vencido levanta a mão e a rev
   assert.equal(rematchTrainer(host.state, "TRAINER_YOUNGSTER_BEN"), "TRAINER_YOUNGSTER_BEN_2");
   host.state.flags.push("FLAG_WORLD_MAP_FUCHSIA_CITY");
   assert.equal(rematchTrainer(host.state, "TRAINER_YOUNGSTER_BEN"), "TRAINER_YOUNGSTER_BEN_3");
+});
+
+test("VS Seeker: fora das rotas e cidades (e na Viridian Forest) o Oak avisa que não é hora, sem gastar a bateria", async () => {
+  const { host } = await start();
+  host.abilities = { moves: {}, rods: [], items: ["vs-seeker"] };
+  host.state.vsSeekerSteps = 100;
+  for (const [map, x, y] of [["MAP_MT_MOON_1F", 14, 35], ["MAP_VIRIDIAN_FOREST", 2, 60], ["MAP_PEWTER_CITY_GYM", 6, 12]] as const) {
+    await mapEntry.enterMap(host, map, x, y, "up");
+    assert.deepEqual(useVsSeeker(host, { next32: () => 50 } as Rng), { kind: "not-here" }, map);
+    assert.ok(!fieldActions(host).some((action) => action.key === "f:vs-seeker"), map);
+  }
+  assert.equal(host.state.vsSeekerSteps, 100);
+  await mapEntry.enterMap(host, "MAP_ROUTE3", 17, 5, "up");
+  assert.ok(fieldActions(host).some((action) => action.key === "f:vs-seeker"));
 });
 
 test("VS Seeker: as revanches param de valer depois de 100 passos e ninguém aceita com o dado baixo", async () => {
