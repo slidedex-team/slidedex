@@ -81,3 +81,18 @@ test("o Itemfinder do assistente da Route 11 (giveitem ITEM_ITEMFINDER) entra na
   assert.equal((await bag.get("u1"))["dowsing-machine"], 1);
   assert.ok((await abilitiesOf(container, "u1", session.state)).items.includes("itemfinder"));
 });
+
+test("White Flute e Black Flute pela mochila: uma desliga a outra, a mensagem do jogo e a flauta fica (FieldUseFunc_BlackWhiteFlute)", async () => {
+  const { container, bag, campaigns } = await setup("MAP_ROUTE4", 19, 7);
+  await bag.add("u1", "white-flute", 1);
+  await bag.add("u1", "black-flute", 1);
+  assert.equal(canUseFromBag("white-flute", await container.game.party("u1")), true);
+  assert.match(JSON.stringify(await useItem(container, "u1", "Leaf", null, "white-flute")), /vão ser atraídos/);
+  assert.ok((await campaigns.get("u1"))!.state.flags.includes("FLAG_SYS_WHITE_FLUTE_ACTIVE"));
+  assert.match(JSON.stringify(await useItem(container, "u1", "Leaf", null, "black-flute")), /vão ser afastados/);
+  const flags = (await campaigns.get("u1"))!.state.flags;
+  assert.ok(flags.includes("FLAG_SYS_BLACK_FLUTE_ACTIVE") && !flags.includes("FLAG_SYS_WHITE_FLUTE_ACTIVE"));
+  const left = await bag.get("u1");
+  assert.equal(left["white-flute"], 1);
+  assert.equal(left["black-flute"], 1);
+});

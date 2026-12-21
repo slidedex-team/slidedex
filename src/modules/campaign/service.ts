@@ -30,7 +30,7 @@ import { abilityOf } from "../../domain/pokemon/stats.js";
 import type { Rng } from "../../domain/pokemon/types.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
 import { pageButtons, pagedSelect, selectMenu, type PickOption } from "../ui/picker.js";
-import { grassRoute, mapEntry, menuRoutes, reachable, RIVAL_EMOJI, routeTo, search, settle, speakerOf, travelMs, wildEncounters, type Route } from "./engine.js";
+import { BLACK_FLUTE_FLAG, grassRoute, mapEntry, menuRoutes, reachable, RIVAL_EMOJI, routeTo, search, settle, speakerOf, travelMs, WHITE_FLUTE_FLAG, wildEncounters, type Route } from "./engine.js";
 import { npcEmoji, placeEmoji, placeOf } from "./overworldEmojis.js";
 import { numbered, unnumbered } from "./labels.js";
 import { NOTIFY_MODES, notifyMode, type NotifyMode } from "../playerThreads/modes.js";
@@ -242,6 +242,26 @@ export async function useRepel(container: Container, userId: string, item: strin
     state.lastRepel = { item, steps: data.holdEffectParam };
     await container.campaigns.save(userId, state);
     return "Você usou **" + data.displayName + "**. Pokémon selvagens mais fracos que o primeiro da sua equipe vão fugir por " + data.holdEffectParam + " passos." + (state.options?.autoRepel ? " Quando acabar, outro é usado sozinho (Repel automático)." : "");
+  });
+}
+
+export const GLASS_FLUTES = new Set(["white-flute", "black-flute"]);
+
+/**
+ * FieldUseFunc_BlackWhiteFlute (item_use.c): a White Flute liga FLAG_SYS_WHITE_FLUTE_ACTIVE e desliga a da Black (e o
+ * contrário); a flauta não sai da mochila e o efeito acaba ao trocar de mapa (ClearTempFieldEventData).
+ */
+export async function useGlassFlute(container: Container, userId: string, item: string): Promise<string> {
+  return withCampaignLock(userId, async () => {
+    const data = container.gameData.item(item);
+    const row = await container.campaigns.get(userId);
+    if (!data || !row || !GLASS_FLUTES.has(data.name)) return "O Professor Oak avisa: não é hora de usar isso!";
+    const state = row.state;
+    const white = data.name === "white-flute";
+    state.flags = state.flags.filter((flag) => flag !== WHITE_FLUTE_FLAG && flag !== BLACK_FLUTE_FLAG);
+    state.flags.push(white ? WHITE_FLUTE_FLAG : BLACK_FLUTE_FLAG);
+    await container.campaigns.save(userId, state);
+    return "Você usou a **" + data.displayName + "**. " + (white ? "Os Pokémon selvagens vão ser atraídos." : "Os Pokémon selvagens vão ser afastados.");
   });
 }
 

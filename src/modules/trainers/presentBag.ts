@@ -214,7 +214,7 @@ export async function heldBagCard(container: Container, owned: OwnedPokemon, gui
 }
 
 /** Itens que o botão Usar da mochila resolve (os de usar num Pokémon e os que abrem a própria tela ou valem na hora). */
-const USE_FROM_BAG = new Set(["repel", "super-repel", "max-repel", "teachy-tv", "fame-checker", "town-map", "poke-flute", "escape-rope", "dowsing-machine"]);
+const USE_FROM_BAG = new Set(["repel", "super-repel", "max-repel", "teachy-tv", "fame-checker", "town-map", "poke-flute", "escape-rope", "dowsing-machine", "white-flute", "black-flute"]);
 
 export function canUseFromBag(item: string, party: { data: { versionGroup: OwnedPokemon["data"]["versionGroup"] } }[]): boolean {
   return USE_FROM_BAG.has(item) || party.some((owned) => isFieldUsable(item, owned.data.versionGroup));

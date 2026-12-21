@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Rng } from "../../domain/pokemon/types.js";
-import { arrive, encounterStep, mapEntry, menuRoutes, reachable, resumeScript, settle, speakerOf, walk, whiteOut } from "./engine.js";
+import { arrive, BLACK_FLUTE_FLAG, encounterStep, mapEntry, menuRoutes, reachable, resetMapData, resumeScript, settle, speakerOf, walk, WHITE_FLUTE_FLAG, whiteOut } from "./engine.js";
 import { answerScript, objectPosition, objectVisible, snapshot, startScript, type ScriptHost } from "./script.js";
 import { nextRematchTier, rematchTrainer, useVsSeeker, vsSeekerStep } from "./vsSeeker.js";
 import { fieldActions } from "./field.js";
@@ -823,4 +823,20 @@ test("menu: nomes repetidos ganham um número na ordem do mapa (portas pelo luga
   const cut = (boys[0]!.destination.targets[0]!.x + boys[1]!.destination.targets[0]!.x) / 2;
   const seen = menuRoutes(at("MAP_VIRIDIAN_FOREST"), (x) => x < cut).filter((route) => /^Falar com Garoto/.test(route.destination.label));
   assert.deepEqual(seen.map((route) => route.destination.label), ["Falar com Garoto"]);
+});
+
+test("White Flute e Black Flute: +50% e metade na chance de encontro, até trocar de mapa (ApplyFluteEncounterRateMod, ClearTempFieldEventData)", () => {
+  const world = loadWorld();
+  const route = world.maps.MAP_ROUTE1!;
+  const grass = route.cells.find((cell) => ((cell >> 9) & 7) === 1)!;
+  const fresh = (flag?: string) => ({ ...newGame(), encounter: { steps: 50, buff: 0, prevBehavior: grass & 0x1ff }, ...(flag ? { flags: [flag] } : {}) });
+  // Route 1: taxa 21 (336 de 1600); White Flute 504, Black Flute 168
+  const at = (value: number): Rng => ({ next32: () => value }) as Rng;
+  assert.equal(encounterStep(route, grass, fresh(), at(400)), null);
+  assert.ok(encounterStep(route, grass, fresh(WHITE_FLUTE_FLAG), at(400)), "White Flute: 504");
+  assert.ok(encounterStep(route, grass, fresh(), at(300)));
+  assert.equal(encounterStep(route, grass, fresh(BLACK_FLUTE_FLAG), at(300)), null, "Black Flute: 168");
+  const state = fresh(WHITE_FLUTE_FLAG);
+  resetMapData(state, "MAP_VIRIDIAN_CITY", world.maps.MAP_VIRIDIAN_CITY);
+  assert.ok(!state.flags.includes(WHITE_FLUTE_FLAG));
 });

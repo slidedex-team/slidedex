@@ -8,7 +8,7 @@ import { errorNotice, notice, noticeCard, type Payload, type V2Payload, ephemera
 import { TEACHY_TV, teachyTvCard } from "./teachyTv.js";
 import { FAME_CHECKER_ITEM, fameCheckerCard } from "./fameChecker.js";
 import { TOWN_MAP_ITEM, townMapCard } from "../../modules/region-map-render/townMap.js";
-import { FIELD_BAG_ITEMS, REPELS, useFieldItemFromBag, useRepel, type FieldItemScreen } from "../../modules/campaign/service.js";
+import { FIELD_BAG_ITEMS, GLASS_FLUTES, REPELS, useFieldItemFromBag, useGlassFlute, useRepel, type FieldItemScreen } from "../../modules/campaign/service.js";
 import { bumpEvolutionCard, evolutionReplay, replayIdOf, scheduleEvolutionStill } from "../../modules/evolution/evolutionClip.js";
 
 async function ownerOnly(interaction: ComponentInteraction, userId: string | undefined): Promise<boolean> {
@@ -138,6 +138,7 @@ export async function useItem(container: Container, userId: string, ownerName: s
   if (item.name === TOWN_MAP_ITEM) return townMapCard(container, userId);
   if (REPELS.has(item.name)) return notice(await useRepel(container, userId, item.name));
   if (item.name === POKE_FLUTE) return notice(await usePokeFluteOnField(container, userId));
+  if (GLASS_FLUTES.has(item.name)) return notice(await useGlassFlute(container, userId, item.name));
   if (item.name === SACRED_ASH) return useItemFromBag(container, userId, item.name, 0);
   if (FIELD_BAG_ITEMS.has(item.name)) {
     const used = await useFieldItemFromBag(container, userId, ownerName, guildId, discord?.guild ?? null, item.name);

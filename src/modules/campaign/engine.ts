@@ -134,6 +134,10 @@ export const mapEntry: MapEntry = {
   },
 };
 
+/** FLAG_SYS_WHITE_FLUTE_ACTIVE e FLAG_SYS_BLACK_FLUTE_ACTIVE (FieldUseFunc_BlackWhiteFlute): valem até trocar de mapa. */
+export const WHITE_FLUTE_FLAG = "FLAG_SYS_WHITE_FLUTE_ACTIVE";
+export const BLACK_FLUTE_FLAG = "FLAG_SYS_BLACK_FLUTE_ACTIVE";
+
 /**
  * O que zera ao entrar num mapa: VAR_TEMP_*, ClearTempFieldEventData (FLAG_TEMP_*; o Strength vale só no mapa em que
  * foi usado), a sessão do mapa (setmetatile, removeobject, setobjectxy) e, como o LoadObjEventTemplatesFromHeader, o
@@ -143,7 +147,9 @@ export const mapEntry: MapEntry = {
 export function resetMapData(state: CampaignState, mapId: string, map?: Pick<WorldMap, "type">): void {
   for (const name of Object.keys(state.vars)) if (/^VAR_TEMP_/.test(name)) delete state.vars[name];
   const outside = !map || isOutdoors(map);
-  state.flags = state.flags.filter((flag) => !/^FLAG_TEMP_/.test(flag) && flag !== "FLAG_SYS_USE_STRENGTH" && (flag !== "FLAG_SYS_FLASH_ACTIVE" || !outside));
+  // ClearTempFieldEventData também desliga a White Flute e a Black Flute
+  const cleared = new Set(["FLAG_SYS_USE_STRENGTH", WHITE_FLUTE_FLAG, BLACK_FLUTE_FLAG]);
+  state.flags = state.flags.filter((flag) => !/^FLAG_TEMP_/.test(flag) && !cleared.has(flag) && (flag !== "FLAG_SYS_FLASH_ACTIVE" || !outside));
   state.session = { objects: {}, hidden: [], shown: [], ...(state.session?.moves?.length ? { moves: state.session.moves } : {}) };
   delete state.objectPerm[mapId];
 }
@@ -1426,6 +1432,9 @@ export function encounterStep(map: WorldMap, cell: number, state: CampaignState,
   let rate = land.rate * 16;
   if (mods?.biking) rate = Math.floor((rate * 80) / 100);
   rate += Math.floor((counters.buff * 16) / 200);
+  // ApplyFluteEncounterRateMod: White Flute +50%, Black Flute metade
+  if (state.flags.includes(WHITE_FLUTE_FLAG)) rate += Math.floor(rate / 2);
+  else if (state.flags.includes(BLACK_FLUTE_FLAG)) rate = Math.floor(rate / 2);
   if (cleanseTag) rate = Math.floor((rate * 2) / 3);
   if (ability === 1) rate = Math.floor(rate / 2);
   else if (ability === 2) rate *= 2;
