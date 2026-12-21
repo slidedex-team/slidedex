@@ -4,6 +4,7 @@ import type { Container } from "../../core/container.js";
 import { openDatabase } from "../../db/client.js";
 import { BagRepository } from "../../db/repositories/BagRepository.js";
 import { BattleRepository } from "../../db/repositories/BattleRepository.js";
+import { PokedexRepository } from "../../db/repositories/PokedexRepository.js";
 import { PokemonRepository } from "../../db/repositories/PokemonRepository.js";
 import { TeamBattleRepository } from "../../db/repositories/TeamBattleRepository.js";
 import { TrainerRepository } from "../../db/repositories/TrainerRepository.js";
@@ -22,17 +23,17 @@ const text = await Translations.load();
 const sprites = await SpriteRepository.load();
 const json = (payload: { components: { toJSON(): unknown }[] }) => JSON.stringify(payload.components.map((component) => component.toJSON()));
 
-async function setup() {
+async function setup(users = ["a", "b"], extra: Record<string, number[]> = {}) {
   const db = await openDatabase("file::memory:");
   const trainers = new TrainerRepository(db);
   const pokemon = new PokemonRepository(db);
   const bag = new BagRepository(db);
   const game = new TrainerService(data, trainers, pokemon, bag);
-  const container = { gameData: data, text, sprites, spriteRenderer: new SpriteRenderer({ scale: 3 }), trainers, pokemon, bag, game, battles: new BattleRepository(db), teamBattles: new TeamBattleRepository(db), emojis: new EmojiRegistry(), config: { discord: { prefix: "." } } } as unknown as Container;
+  const container = { gameData: data, text, sprites, spriteRenderer: new SpriteRenderer({ scale: 3 }), trainers, pokemon, bag, game, battles: new BattleRepository(db), teamBattles: new TeamBattleRepository(db), pokedex: new PokedexRepository(db), emojis: new EmojiRegistry(), config: { discord: { prefix: "." } } } as unknown as Container;
   let seed = 1;
-  for (const [index, userId] of ["a", "b"].entries()) {
+  for (const [index, userId] of users.entries()) {
     await game.register(userId, { trainerId: index + 1, secretId: 9 }, { gender: "male", clockOffset: 0 });
-    for (const species of [16, 19]) await game.addPokemon(userId, createPokemon(data, { species, level: 10, versionGroup: "firered-leafgreen", otId: index + 1 }, seededRng(seed++)), null);
+    for (const species of [16, 19, ...(extra[userId] ?? [])]) await game.addPokemon(userId, createPokemon(data, { species, level: 10, versionGroup: "firered-leafgreen", otId: index + 1 }, seededRng(seed++)), null);
   }
   return container;
 }
@@ -97,4 +98,23 @@ test("troca: dois treinadores se convidando ao mesmo tempo abrem uma troca só",
   const results = await Promise.all([openTradeInvite(container, ".", { userId: "a", name: "A" }, { userId: "b", name: "B" }), openTradeInvite(container, ".", { userId: "b", name: "B" }, { userId: "a", name: "A" })]);
   assert.equal(results.filter((result) => "payload" in result).length, 1);
   assert.match(results.map((result) => ("error" in result ? result.error : "")).join(""), /já está numa troca/);
+});
+
+test("troca: quem recebe registra na Pokédex a espécie que chegou e a evoluída (trade_scene.c e Task_TradeEvolutionScene)", async () => {
+  const container = await setup(["c", "d"], { d: [64] });
+  const opened = await openTradeInvite(container, ".", { userId: "c", name: "C" }, { userId: "d", name: "D" });
+  assert.ok("payload" in opened);
+  const id = /"custom_id":"tr[a-z]*:([0-9a-f]+):accept"/.exec(json(opened.payload))?.[1];
+  const run = (userId: string, args: string[], values?: string[]) => tradeButton.execute(click(userId, values).interaction, [id!, ...args], container);
+  await run("d", ["accept"]);
+  const [a1] = await container.pokemon.party("c");
+  const kadabra = (await container.pokemon.party("d")).find((owned) => owned.data.species === 64)!;
+  await run("c", ["pick", "0"], [String(a1!.id)]);
+  await run("d", ["pick", "1"], [String(kadabra.id)]);
+  await run("d", ["ok"]);
+  await run("c", ["ok"]);
+  assert.equal((await container.pokemon.findById(kadabra.id))?.data.species, 65);
+  const dexC = await container.pokedex!.get("c");
+  assert.ok(dexC.caught.has(64) && dexC.caught.has(65));
+  assert.ok((await container.pokedex!.get("d")).caught.has(16));
 });
