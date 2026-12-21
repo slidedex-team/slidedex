@@ -820,6 +820,25 @@ export function signOf(script: string): Speaker {
   return { name, emoji, sign: true };
 }
 
+const tileScripts = new WeakMap<World, Map<string, boolean>>();
+
+/** O script troca blocos do mapa (setmetatile), direto ou pelo que ele chama. */
+function changesTiles(world: World, label: string): boolean {
+  let known = tileScripts.get(world);
+  if (!known) tileScripts.set(world, (known = new Map()));
+  const cached = known.get(label);
+  if (cached !== undefined) return cached;
+  const seen = new Set<string>();
+  const visit = (name: string): boolean => {
+    if (seen.has(name)) return false;
+    seen.add(name);
+    return (world.scripts.scripts[name] ?? []).some(([op, ...args]) => op === "setmetatile" || args.some((arg) => arg !== undefined && arg in world.scripts.scripts && visit(arg)));
+  };
+  const result = visit(label);
+  known.set(label, result);
+  return result;
+}
+
 const DIRECTION_LABELS: Record<string, string> = { up: "norte", down: "sul", left: "oeste", right: "leste" };
 
 /** Tudo o que dá para fazer no mapa atual: falar, examinar, entrar e sair. */
@@ -858,7 +877,11 @@ export function destinations(host: Walker & { rivalName: string }): Destination[
   map.bgs.forEach((bg, index) => {
     if (bg.type !== "sign" || !bg.script) return;
     const only = /FACING_(NORTH|SOUTH|EAST|WEST)$/.exec(bg.facing ?? "")?.[1];
-    const same = signs.get(bg.script);
+    // placas iguais viram um lugar só, menos as que trocam blocos e ficam longe uma da outra: as duas estátuas do
+    // PokemonMansion_B1F (map.json, bg_events 24,29 e 27,5) ligam a mesma chave (pokemon_mansion.inc:154), mas cada uma
+    // fica de um lado das paredes e só a de baixo devolve o caminho até a escada
+    const group = signs.get(bg.script);
+    const same = group && (!changesTiles(world, bg.script) || group.targets.some((target) => Math.abs(target.x - bg.x) + Math.abs(target.y - bg.y) <= 1)) ? group : undefined;
     const goals: Goal[] = same?.goals ?? [];
     for (const facing of FACINGS) {
       if (only && { NORTH: "up", SOUTH: "down", EAST: "right", WEST: "left" }[only] !== facing) continue;

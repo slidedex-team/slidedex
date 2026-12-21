@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { arrive, finishCredits, finishHallOfFame, mapEntry, resumeScript, routeTo, search, settle, walk, type Destination } from "./engine.js";
+import { arrive, finishCredits, finishHallOfFame, mapEntry, reachable, resumeScript, routeTo, search, settle, walk, type Destination } from "./engine.js";
 import { lcgRng } from "../../domain/pokemon/rng.js";
 import { answerScript, giveEventTickets, startScript, type PartyMember, type ScriptHost } from "./script.js";
 import { formatInches, monSize, monSizeHash } from "./sizeRecord.js";
@@ -456,6 +456,42 @@ test("Sevii: depois de conhecer o Celio o PC fica fora do ar (FLAG_SYS_PC_STORAG
   await settle(host);
   await arrive(host, { kind: "pc" });
   assert.deepEqual(pauseOf(host), { kind: "pc" });
+});
+
+test("Centro Pokémon 2F: depois do tutorial da Teala o jogador continua andando (a elevação acompanha o applymovement)", async () => {
+  const { host } = serviceHost([{ id: 1, dex: 1, level: 10 }]);
+  host.state.vars.VAR_MAP_SCENE_POKEMON_CENTER_TEALA = 1;
+  await mapEntry.enterMap(host, "MAP_ROUTE4_POKEMON_CENTER_1F", 2, 6, "left");
+  await settle(host);
+  await arrive(host, { kind: "warp", map: "MAP_ROUTE4_POKEMON_CENTER_2F", warp: 0 } as never);
+  await settle(host);
+  assert.deepEqual([host.state.player.x, host.state.player.y], [1, 4], "a cena leva o jogador até o balcão");
+  assert.equal(host.state.vars.VAR_MAP_SCENE_POKEMON_CENTER_TEALA, 2);
+  // ObjectEventUpdateElevation: a escada é de altura 4 e o chão do balcão, de altura 3
+  assert.equal(host.state.player.elevation, 3);
+  assert.ok(reachable(host).some((route) => route.destination.key.startsWith("w:MAP_ROUTE4_POKEMON_CENTER_1F")), "a escada de volta está ao alcance");
+});
+
+test("Pokémon Mansion B1F: as duas estátuas são lugares diferentes no menu (a de baixo religa a chave do lado da escada)", async () => {
+  const { host } = serviceHost([{ id: 1, dex: 1, level: 50 }]);
+  await mapEntry.enterMap(host, "MAP_POKEMON_MANSION_B1F", 27, 6, "up");
+  await settle(host);
+  const calm = { next32: () => 0xfffffffe } as never;
+  const map = host.world.maps.MAP_POKEMON_MANSION_B1F!;
+  // chave desligada: a estátua de cima (27,5) está do lado; a de baixo (24,29) é a que liga a chave perto da escada
+  const lower = reachable(host).find((route) => route.goal.arrival.kind === "bg" && map.bgs[(route.goal.arrival as { index: number }).index]?.y === 29);
+  assert.ok(lower, "a estátua de baixo tem seu próprio lugar no menu");
+  await arrive(host, walk(host, lower, calm).arrival);
+  assert.equal(pauseOf(host)?.kind, "yesno");
+  await answerScript(host, 1, mapEntry);
+  await settle(host);
+  assert.ok(host.state.flags.includes("FLAG_POKEMON_MANSION_SWITCH_STATE"));
+  const stairs = reachable(host).find((route) => route.destination.key === "w:MAP_POKEMON_MANSION_1F#4");
+  assert.ok(stairs, "a escada do 1F está ao alcance");
+  await arrive(host, walk(host, stairs, calm).arrival);
+  await settle(host);
+  assert.equal(host.state.map, "MAP_POKEMON_MANSION_1F");
+  assert.ok(reachable(host).some((route) => route.destination.key.startsWith("w:MAP_CINNABAR_ISLAND")), "com a chave ligada, a saída do 1F está ao alcance");
 });
 
 test("Viridian Gym: pisando na seta o jogador sai girando por cima do chão até o bloco de parar", async () => {
