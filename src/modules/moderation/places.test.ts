@@ -81,6 +81,17 @@ test("lugares: fechar para o servidor, barrar um jogador, o que vence, o global 
   await moderation.lock({ guildId: GLOBAL, place: "route 1", label: "Route 1", maps: ["MAP_ROUTE1"], by: "dono", at: NOW });
   assert.ok((await moderation.closedMaps("u9", "g7", NOW)).has("MAP_ROUTE1"), "o global vale em todo servidor");
 
+  // o envio ao site só procura o servidor do jogador se algum lugar fechado depende dele
+  assert.equal(await moderation.guildScoped("u1", NOW), true, "a barreira do u1 no g1");
+  assert.equal(await moderation.guildScoped("u9", NOW), false, "o do g1 que venceu saiu; o global vale em qualquer servidor");
+  const fresh = new Moderation(new RoomRepository(await openDatabase("memory:")));
+  await fresh.lock({ guildId: GLOBAL, place: "route 1", label: "Route 1", maps: ["MAP_ROUTE1"], by: "dono", at: NOW });
+  await fresh.lock({ guildId: "g1", place: corner.place.key, label: corner.place.label, maps: corner.place.maps, userId: "u1", by: "mod", at: NOW });
+  await fresh.lock({ guildId: "g2", place: tower.place.key, label: tower.place.label, maps: tower.place.maps, by: "mod", at: NOW, until: NOW + 1000 });
+  assert.equal(await fresh.guildScoped("u2", NOW + 1000), false, "só o global e a barreira de outro jogador: o servidor não muda nada");
+  assert.equal(await fresh.guildScoped("u2", NOW), true);
+  assert.equal(await fresh.guildScoped("u1", NOW + 1000), true);
+
   const again = new Moderation(rooms);
   assert.ok((await again.closedMaps("u1", "g1", NOW)).has("MAP_CELADON_CITY_GAME_CORNER"), "o bot reiniciou e continua fechado");
   assert.equal((await again.unlock("g1", corner.place.key, "u1", "mod", NOW + 1))?.label, "Game Corner");

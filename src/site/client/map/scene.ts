@@ -1,5 +1,6 @@
 import { animPositions, CUT_BLINK, CUT_FRAME, CUT_FRAMES, CUT_TOTAL, isCut, newState, pose, tick, variantFrame, type Actor, type ActorState, type AnimMeta } from "./actors.js";
 import { screenBox } from "./cull.js";
+import { EMOTE_COLORS, EMOTE_FRAMES, EMOTE_POP, emoteAt, emoteTop } from "./emote.js";
 
 /** A câmera como o mapa desenha (tx e ty já arredondados para o pixel da tela). */
 export interface SceneCam {
@@ -22,49 +23,32 @@ const CHUNK = 256;
 /** Quem muda de lugar sem andar some e aparece neste tempo (cada metade). */
 const JUMP_MS = 220;
 
+/** Os quadros do balão "!!" em canvas (16x16 cada, lado a lado). */
+let emote: HTMLCanvasElement | null = null;
+function rematchEmote(): HTMLCanvasElement {
+  if (emote) return emote;
+  emote = document.createElement("canvas");
+  emote.width = 16 * EMOTE_FRAMES.length;
+  emote.height = 16;
+  const c = emote.getContext("2d")!;
+  EMOTE_FRAMES.forEach((rows, n) =>
+    rows.forEach((row, y) =>
+      [...row].forEach((cell, x) => {
+        const color = EMOTE_COLORS[cell];
+        if (!color) return;
+        c.fillStyle = color;
+        c.fillRect(n * 16 + x, y, 1, 1);
+      }),
+    ),
+  );
+  return emote;
+}
+
 /**
  * O que se mexe no mapa, numa camada só (canvas) entre o mapa e os marcadores: os blocos animados do jogo (água,
  * flores, areia na beira, fontes), as pessoas (paradas, olhando em volta, andando na área delas) e o pedaço de cima
  * do mapa (telhados, copas) por cima delas. Desenha só o que aparece na tela e só quando algo muda.
  */
-/** O balão do emote "!!" (16x16, pixel a pixel): branco com contorno escuro, a ponta embaixo e as duas exclamações. */
-let emote: HTMLCanvasElement | null = null;
-function rematchEmote(): HTMLCanvasElement {
-  if (emote) return emote;
-  const rows = [
-    "................",
-    "..############..",
-    ".#............#.",
-    "#..............#",
-    "#....##..##....#",
-    "#....##..##....#",
-    "#....##..##....#",
-    "#....##..##....#",
-    "#....##..##....#",
-    "#..............#",
-    "#....##..##....#",
-    ".#............#.",
-    "..#####..#####..",
-    "......#..#......",
-    ".......##.......",
-    "................",
-  ];
-  emote = document.createElement("canvas");
-  emote.width = 16;
-  emote.height = 16;
-  const c = emote.getContext("2d")!;
-  const inside = (x: number, y: number) => y >= 2 && y <= 11 && x >= 1 && x <= 14 && !((y === 2 || y === 11) && (x === 1 || x === 14)) || (y === 12 && x >= 7 && x <= 8) || (y === 13 && x >= 7 && x <= 8);
-  rows.forEach((row, y) =>
-    [...row].forEach((cell, x) => {
-      if (cell === "#") c.fillStyle = "#303030";
-      else if (inside(x, y)) c.fillStyle = "#ffffff";
-      else return;
-      c.fillRect(x, y, 1, 1);
-    }),
-  );
-  return emote;
-}
-
 export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | undefined, serverClock: () => number = Date.now) {
   const canvas = document.createElement("canvas");
   canvas.className = "map-scene";
@@ -83,6 +67,8 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
   const actors = new Map<string, ActorState>();
   const sheets = new Map<string, HTMLImageElement>();
   const aboves = new Map<string, { x: number; y: number; img: HTMLImageElement }>();
+  /** quando o balão "!!" de cada um apareceu (performance.now); -Infinity: já estava lá quando o mapa abriu */
+  const pops = new Map<string, number>();
   let actorsKey = "";
   let actorsAsked = "";
   /** de quem é o jogo (o id público de outro jogador, vendo pelo jogo dele); vazio: o seu */
@@ -115,6 +101,7 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
     buckets = new Map();
     actors.clear();
     aboves.clear();
+    pops.clear();
     actorsKey = "";
     actorsAsked = "";
     scenesSeen = -1;
@@ -217,6 +204,11 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
       }
     }
     scenesSeen = Math.max(scenesSeen, newest);
+    // o VS Seeker achou revanche com o mapa aberto: o balão abre e pula como no jogo
+    for (const actor of reply.atores)
+      if (!actor.revanche) pops.delete(actor.id);
+      else if (!pops.has(actor.id)) pops.set(actor.id, animate && !reduce.matches ? now : -Infinity);
+    for (const id of pops.keys()) if (!seen.has(id)) pops.delete(id);
     for (const [mapId, place] of Object.entries(reply.mapas)) {
       const known = aboves.get(mapId);
       if (!known || known.img.getAttribute("src") !== place.acima) aboves.set(mapId, { x: place.x, y: place.y, img: image(place.acima) });
@@ -292,6 +284,7 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
       }
       if (state.step || state.path.length) active = true;
     }
+    for (const start of pops.values()) if (now - start < EMOTE_POP) active = true;
     const camKey = cam.tx + "," + cam.ty + "," + cam.zoom + "," + cam.vw + "," + cam.vh + "," + dpr;
     const showAnim = Boolean(meta && cells && atlas?.complete && atlas.naturalWidth && !still && cam.zoom * dpr * 16 >= 4);
     const animKey = showAnim ? animPositions(meta!.anims, Date.now()).join(",") : "";
@@ -379,12 +372,6 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
       } else blit(sheet, spot.frame * a.w, 0, a.w, a.h, x, y);
       c.globalAlpha = 1;
     }
-    // o balão "!!" de quem quer revanche (VS Seeker), em cima da cabeça, por cima de tudo
-    for (const { state, spot } of shown) {
-      const a = state.a;
-      if (!a.revanche || state.alpha <= 0) continue;
-      blit(rematchEmote(), 0, 0, 16, 16, spot.x, spot.y + 16 - a.h - 16);
-    }
     // o pedaço de cima do mapa (telhado, copa, ponte) por cima de quem passa embaixo
     for (const { state, spot } of shown) {
       const a = state.a;
@@ -404,6 +391,15 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
         blit(atlas!, (index % columns) * 16, Math.floor(index / columns) * 16, 16, 16, cells![i]!, cells![i + 1]!);
       }
     }
+    // o balão "!!" de quem quer revanche (VS Seeker): no OAM com prioridade 1, por cima até do pedaço de cima do mapa
+    for (const { state, spot } of shown) {
+      const a = state.a;
+      if (!a.revanche || state.alpha <= 0) continue;
+      const { frame, lift } = emoteAt(now - (pops.get(a.id) ?? -Infinity));
+      c.globalAlpha = state.alpha;
+      blit(rematchEmote(), frame * 16, 0, 16, 16, spot.x, emoteTop(spot.y, a.h) + lift);
+      c.globalAlpha = 1;
+    }
   }
 
   raf = requestAnimationFrame(frame);
@@ -416,6 +412,7 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
       if (id === subject) return;
       subject = id;
       actors.clear();
+      pops.clear();
       actorsKey = "";
       actorsAsked = "";
       scenesSeen = -1;
@@ -423,6 +420,8 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
     },
     spotOf,
     gone,
+    /** O VS Seeker achou revanche com ele: o balão "!!" está em cima da cabeça. */
+    rematch: (id: string) => Boolean(actors.get(id)?.a.revanche),
     /** Algo fora da câmera mudou (a camada voltou para a página): desenha de novo. */
     invalidate: () => (dirty = true),
     /** Chamado a cada quadro (o mapa move os marcadores de quem anda). */

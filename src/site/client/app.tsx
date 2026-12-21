@@ -1,4 +1,4 @@
-import { Suspense, type ReactNode } from "react";
+import { Suspense, useEffect, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { Footer, BottomTabs, Header } from "./components/Header.js";
 import { SearchDialog } from "./components/Search.js";
@@ -61,6 +61,10 @@ function resolve(pathname: string): { screen: ReactNode; layout: Layout; key: st
 function App() {
   const { pathname, nav } = useLocation();
   const { screen, layout, key } = resolve(pathname);
+  // o mapa no celular ocupa a tela toda: sem a faixa de cima e sem as abas de baixo (o menu fica na barra do mapa)
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-tela-cheia", layout === "full");
+  }, [layout]);
   const body = (
     <Suspense fallback={null}>
       <div key={key + (layout === "full" ? ":" + nav : "")} className="contents">

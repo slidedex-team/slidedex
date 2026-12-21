@@ -78,6 +78,15 @@ export function startMap(data: any): () => void {
   const refreshButton = byId("refresh");
   const findMeButton = byId("find-me");
   const followSlot = byId("follow-slot");
+  const sheetTop = byId("sheet-top");
+  const sheetHandle = byId("sheet-handle");
+  const panelHead = panelWrap.querySelector<HTMLElement>(".panel-h")!;
+  /**
+   * No celular o painel é a gaveta do Google Maps: baixa (a alça, o resumo e as abas), na metade do mapa ou quase a
+   * tela toda. Puxa pela alça, pelo resumo ou pelas abas; o mapa em cima continua mexendo.
+   */
+  type SheetState = "peek" | "half" | "full";
+  let sheet: SheetState = "peek";
   const followBox = el("div", { class: "follow-box" });
   const lensBox = el("div", { class: "follow-box" });
   followSlot.replaceChildren(lensBox, followBox);
@@ -190,6 +199,9 @@ export function startMap(data: any): () => void {
         entry.gone = gone;
         entry.node.classList.toggle("mk-gone", gone);
       }
+      // com o balão "!!" do VS Seeker, o alfinete sai: o balão fica no lugar dele, em cima da cabeça como no jogo
+      const rematch = scene.rematch(entry.oid);
+      if (entry.node.classList.contains("rematch") !== rematch) entry.node.classList.toggle("rematch", rematch);
     }
   });
 
@@ -385,11 +397,43 @@ export function startMap(data: any): () => void {
     apply(animate);
   }
 
-  /** A altura do mapa que aparece: no celular a gaveta cobre o pé (64 px fechada, ou o painel aberto inteiro). */
+  /** A altura do mapa que aparece: no celular a gaveta cobre o pé (o tanto dela que aparece no estado de agora). */
   function visibleHeight() {
     if (!mobile.matches) return viewport.clientHeight;
-    const cover = panelWrap.classList.contains("open") ? Math.min(panelWrap.offsetHeight, viewport.clientHeight * 0.72) : 64;
-    return Math.max(120, viewport.clientHeight - cover);
+    return Math.max(120, viewport.clientHeight - sheetHeights()[sheet]);
+  }
+  /** As três alturas da gaveta do celular (o quanto dela aparece, em px). */
+  function sheetHeights(): Record<SheetState, number> {
+    const total = mapx.clientHeight;
+    const bar = mapx.querySelector<HTMLElement>(".mtop");
+    const top = bar ? bar.offsetTop + bar.offsetHeight + 8 : 64;
+    const full = Math.max(160, total - top);
+    const style = getComputedStyle(panelWrap);
+    const peek = Math.min(full, Math.round((parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0) + sheetHandle.offsetHeight + sheetTop.offsetHeight + panelHead.offsetHeight));
+    const half = Math.min(full, Math.max(peek + 120, Math.round(total * 0.5)));
+    return { peek, half, full };
+  }
+  /** Põe a gaveta na altura do estado (ou em shown px, seguindo o dedo); no computador, o painel do lado como era. */
+  function placeSheet(shown?: number) {
+    if (!mobile.matches) {
+      panelWrap.style.removeProperty("height");
+      panelWrap.style.removeProperty("transform");
+      mapx.style.removeProperty("--sheet-h");
+      delete mapx.dataset.sheet;
+      return;
+    }
+    const heights = sheetHeights();
+    const visible = shown ?? heights[sheet];
+    panelWrap.style.height = heights.full + "px";
+    panelWrap.style.transform = "translateY(" + (heights.full - visible) + "px)";
+    mapx.style.setProperty("--sheet-h", visible + "px");
+    mapx.dataset.sheet = visible > heights.half + 1 ? "full" : sheet;
+    panelWrap.classList.toggle("open", sheet !== "peek");
+    sheetHandle.setAttribute("aria-expanded", String(sheet !== "peek"));
+  }
+  function setSheet(state: SheetState) {
+    sheet = state;
+    placeSheet();
   }
   function centerOn(x, y) {
     const visible = visibleHeight();
@@ -937,7 +981,7 @@ export function startMap(data: any): () => void {
       jumpLabel.textContent = area.label;
     }
     if (card) showPlayerCard(id);
-    if (mobile.matches) panelWrap.classList.remove("open");
+    if (mobile.matches) setSheet("peek");
   }
 
   /** O cartão do jogador: o que está fazendo, as insígnias, o título e a equipe, com Ver perfil e Seguir. */
@@ -983,6 +1027,7 @@ export function startMap(data: any): () => void {
     );
     if (playerCard) playerCard.replaceWith(node);
     else {
+      if (mobile.matches && !condBox.hidden) setCondition(false, false);
       mapx.append(node);
       // um cartão por vez no canto: abrir o do jogador recolhe a lista do "Agora no mapa"
       window.dispatchEvent(new CustomEvent(CARD_OPENED));
@@ -1342,7 +1387,7 @@ export function startMap(data: any): () => void {
     }
     const changed = !view || view.id !== id;
     const from = view && view.id;
-    if (changed && view) panelWrap.classList.remove("open");
+    if (changed && view && mobile.matches) setSheet("peek");
     view = next;
     selected = null;
     img.width = view.width;
@@ -1775,7 +1820,7 @@ export function startMap(data: any): () => void {
         if (acao === "partir") follow = true;
         showMe();
         // no celular o painel desce: o mapa com o caminho e o cartão da viagem ficam à vista
-        if (acao === "partir" && mobile.matches) panelWrap.classList.remove("open");
+        if (acao === "partir" && mobile.matches) setSheet("peek");
         renderTripCard();
         // a resposta do bot chega pelos eventos ao vivo (às vezes antes desta resposta); sem eles, pergunta a cada 1,5 s
         if (lastResult && lastResult.id === id) {
@@ -1980,7 +2025,10 @@ export function startMap(data: any): () => void {
    */
   const tripCard = el("div", { class: "trip-card", role: "status", "aria-live": "polite" });
   tripCard.hidden = true;
-  mapx.append(tripCard);
+  // no celular o cartão da viagem fica no topo da gaveta (como a chegada no GPS do Google Maps)
+  const dockTripCard = () => (mobile.matches ? sheetTop.prepend(tripCard) : mapx.append(tripCard));
+  dockTripCard();
+  listen(mobile, "change", dockTripCard);
   function renderTripCard() {
     const trip = travel && travel.viagem;
     const leaving = Boolean(waiting && waiting.acao === "partir" && !trip);
@@ -1998,7 +2046,7 @@ export function startMap(data: any): () => void {
       parts.push(el("div", { class: "trip-actions" }, button("Encerrar", "x", () => send("cancelar"))));
     } else if (trip.andando) {
       parts.push(el("p", { class: "trip-title" }, icon("navigation"), el("span", {}, trip.destino)));
-      parts.push(el("div", { class: "trip-row" }, el("p", { class: "trip-time" }, el("strong", { id: "trip-left" }, "…"), el("span", { id: "trip-at" }, "")), el("div", { class: "trip-actions" }, button("Seguir", "locate-fixed", () => { follow = true; goToMe(); if (mobile.matches) panelWrap.classList.remove("open"); }), button("Encerrar", "x", () => send("cancelar")))));
+      parts.push(el("div", { class: "trip-row" }, el("p", { class: "trip-time" }, el("strong", { id: "trip-left" }, "…"), el("span", { id: "trip-at" }, "")), el("div", { class: "trip-actions" }, button("Seguir", "locate-fixed", () => { follow = true; goToMe(); if (mobile.matches) setSheet("peek"); }), button("Encerrar", "x", () => send("cancelar")))));
       if (trip.total) parts.push(el("div", { class: "travel-progress" }, el("span", { id: "trip-bar" })));
       parts.push(el("p", { class: "trip-sub", id: "trip-steps" }, ""));
     } else {
@@ -2303,6 +2351,8 @@ export function startMap(data: any): () => void {
   let pinch: any = null;
   const onControls = (event) => Boolean((event.target as Element).closest(".mtools, .map-status, .trip-card, .pop, .follow"));
   let lastPointer = "mouse";
+  let lastTap: { x: number; y: number; at: number } | null = null;
+  let tapZoomed = false;
   viewport.addEventListener("pointerdown", (event) => {
     lastPointer = event.pointerType || "mouse";
     if (onControls(event)) return;
@@ -2365,6 +2415,19 @@ export function startMap(data: any): () => void {
       if (rest) start = { x: rest.x, y: rest.y, tx, ty };
     }
     if (pointers.size === 0) {
+      // dois toques rápidos no mesmo lugar aproximam ali (como no Google Maps)
+      if (event.type === "pointerup" && event.pointerType === "touch" && !moved) {
+        const near = lastTap && event.timeStamp - lastTap.at < 320 && Math.hypot(event.clientX - lastTap.x, event.clientY - lastTap.y) < 32;
+        lastTap = near ? null : { x: event.clientX, y: event.clientY, at: event.timeStamp };
+        if (near) {
+          const rect = viewport.getBoundingClientRect();
+          tapZoomed = true;
+          setTimeout(() => (tapZoomed = false), 400);
+          // o primeiro toque abriu o menu do ponto: dois toques são zoom, não escolha
+          closePointMenu();
+          stepZoom(1, event.clientX - rect.left, event.clientY - rect.top);
+        }
+      }
       start = null;
       viewport.classList.remove("dragging");
       setTimeout(() => (moved = false), 0);
@@ -2414,7 +2477,7 @@ export function startMap(data: any): () => void {
     if (!pointMenu) return;
     const box = viewport.getBoundingClientRect();
     const limit = { left: box.left + 8, top: box.top + 8, right: box.right - 8, bottom: box.top + visibleHeight() - 8 };
-    const blockers = [...document.querySelectorAll<HTMLElement>("#mapx .panel, #mapx .mtop, #mapx .mtools, .map-now, #mapx .trip-card, #mapx .map-status, #mapx .follow-slot > *")]
+    const blockers = [...document.querySelectorAll<HTMLElement>("#mapx .panel, #mapx .mtop, #mapx .mtools, #mapx .mtool:not([hidden]), #mapx .cond, .map-now, #mapx .trip-card, #mapx .map-status, #mapx .follow-slot > *")]
       .filter((node) => !node.hidden && getComputedStyle(node).opacity !== "0")
       .map((node) => node.getBoundingClientRect())
       .filter((rect) => rect.width > 0 && rect.height > 0);
@@ -2477,14 +2540,14 @@ export function startMap(data: any): () => void {
       window.dispatchEvent(new CustomEvent(CARD_OPENED));
       closed = true;
     }
-    if (mobile.matches && panelWrap.classList.contains("open")) {
-      panelWrap.classList.remove("open");
+    if (mobile.matches && sheet !== "peek") {
+      setSheet("peek");
       closed = true;
     }
     return closed;
   }
   function clickMap(event, menu?) {
-    if (moved || (event.target as Element).closest(".mk, .ctx") || onControls(event)) return;
+    if (moved || tapZoomed || (event.target as Element).closest(".mk, .ctx") || onControls(event)) return;
     // no mouse, o menu do ponto abre com o botão direito; o esquerdo mostra o lugar (e fecha o menu que estava aberto)
     const touch = (event.pointerType || lastPointer) !== "mouse";
     if (menu !== "only") {
@@ -2563,14 +2626,16 @@ export function startMap(data: any): () => void {
   let condition: any = null;
   const STATUS_NAMES = { sleep: ["DOR", "dormindo"], freeze: ["CON", "congelado"], paralysis: ["PAR", "paralisado"], poison: ["ENV", "envenenado"], toxic: ["ENV", "muito envenenado"], burn: ["QUE", "queimado"] };
   const EGG_TEXT = ["Vai demorar muito para chocar", "Ainda vai demorar para chocar", "Deve chocar em breve", "Já está quase chocando!"];
-  function setCondition(open: boolean) {
+  function setCondition(open: boolean, remember = true) {
     condBox.hidden = !open;
     condToggle.setAttribute("aria-expanded", String(open));
     condToggle.classList.toggle("on", open);
     try {
-      if (open) localStorage.setItem(COND_KEY, "1");
-      else localStorage.removeItem(COND_KEY);
+      if (remember && open) localStorage.setItem(COND_KEY, "1");
+      else if (remember) localStorage.removeItem(COND_KEY);
     } catch {}
+    // no celular os efeitos abrem embaixo, no mesmo lugar do cartão do jogador: um de cada vez
+    if (open && mobile.matches) closePlayerCard();
     if (open) {
       layersBox.hidden = true;
       layersToggle.setAttribute("aria-expanded", "false");
@@ -2622,7 +2687,8 @@ export function startMap(data: any): () => void {
     try {
       open = localStorage.getItem(COND_KEY) === "1";
     } catch {}
-    if (open) setCondition(true);
+    // no celular ele abre só quando a pessoa toca (aberto, cobre a gaveta)
+    if (open && !mobile.matches) setCondition(true);
     findMeButton.hidden = false;
     findMeButton.dataset.tip = "Ir até você (" + me.lugar + ")";
     findMeButton.onclick = () => {
@@ -2759,16 +2825,21 @@ export function startMap(data: any): () => void {
     playersPanel.hidden = name !== "jogadores";
     panel.hidden = name !== "lugar";
   }
-  for (const tab of tabs) tab.addEventListener("click", () => showTab(tab.dataset.ptab ?? "jogadores"));
+  for (const tab of tabs)
+    tab.addEventListener("click", () => {
+      showTab(tab.dataset.ptab ?? "jogadores");
+      // na gaveta baixa, tocar numa aba abre a gaveta até a metade (o conteúdo da aba aparece)
+      if (mobile.matches && sheet === "peek") setSheet("half");
+    });
   function showPlayersTab() {
     showTab("jogadores");
     setPanel(true);
-    if (mobile.matches) panelWrap.classList.add("open");
+    if (mobile.matches && sheet === "peek") setSheet("half");
   }
   function openSheet(expand = true) {
     showTab("lugar");
     setPanel(true);
-    if (mobile.matches && expand) panelWrap.classList.add("open");
+    if (mobile.matches && expand && sheet === "peek") setSheet("half");
   }
   const panelOpen = byId("panel-open");
   const panelHide = byId("panel-x");
@@ -2783,7 +2854,70 @@ export function startMap(data: any): () => void {
   }
   panelHide.addEventListener("click", () => setPanel(false, true));
   panelOpen.addEventListener("click", () => setPanel(true, true));
-  byId("sheet-handle").addEventListener("click", () => panelWrap.classList.toggle("open"));
+  sheetHandle.addEventListener("click", () => setSheet(sheet === "peek" ? "half" : "peek"));
+  // a gaveta pelo dedo: segue o dedo e, ao soltar, vai para a altura mais perto (ou a próxima, se jogou com força)
+  let sheetDrag: { id: number; y: number; from: number; moved: boolean; lastY: number; lastAt: number; speed: number } | null = null;
+  let sheetDragged = false;
+  listen(panelWrap, "pointerdown", (event) => {
+    const target = event.target as Element;
+    if (!mobile.matches || !target.closest(".sheet-handle, .panel-h, .sheet-top") || target.closest("input, select, textarea, .now-list")) return;
+    sheetDrag = { id: event.pointerId, y: event.clientY, from: sheetHeights()[sheet], moved: false, lastY: event.clientY, lastAt: event.timeStamp, speed: 0 };
+  });
+  listen(panelWrap, "pointermove", (event) => {
+    const drag = sheetDrag;
+    if (!drag || event.pointerId !== drag.id) return;
+    const dy = event.clientY - drag.y;
+    if (!drag.moved && Math.abs(dy) < 8) return;
+    if (!drag.moved) {
+      drag.moved = true;
+      panelWrap.setPointerCapture(event.pointerId);
+      panelWrap.classList.add("dragging");
+    }
+    const dt = Math.max(1, event.timeStamp - drag.lastAt);
+    drag.speed = (event.clientY - drag.lastY) / dt;
+    drag.lastY = event.clientY;
+    drag.lastAt = event.timeStamp;
+    const heights = sheetHeights();
+    placeSheet(Math.max(heights.peek, Math.min(heights.full, drag.from - dy)));
+  });
+  const dropSheet = (event: PointerEvent) => {
+    const drag = sheetDrag;
+    if (!drag || event.pointerId !== drag.id) return;
+    sheetDrag = null;
+    if (!drag.moved) return;
+    panelWrap.classList.remove("dragging");
+    sheetDragged = true;
+    setTimeout(() => (sheetDragged = false), 0);
+    const heights = sheetHeights();
+    const shown = Math.max(heights.peek, Math.min(heights.full, drag.from - (event.clientY - drag.y)));
+    const order: SheetState[] = ["peek", "half", "full"];
+    let next = order.reduce((best, state) => (Math.abs(heights[state] - shown) < Math.abs(heights[best] - shown) ? state : best), sheet);
+    // jogou para cima ou para baixo: vai para a próxima altura nessa direção
+    if (Math.abs(drag.speed) > 0.5) {
+      const up = drag.speed < 0;
+      const candidates = order.filter((state) => (up ? heights[state] > shown + 1 : heights[state] < shown - 1));
+      if (candidates.length) next = up ? candidates[0]! : candidates[candidates.length - 1]!;
+    }
+    setSheet(next);
+  };
+  listen(panelWrap, "pointerup", dropSheet);
+  listen(panelWrap, "pointercancel", dropSheet);
+  // depois de puxar, o toque não vale como clique (na aba, na alça ou no resumo)
+  listen(panelWrap, "click", (event) => {
+    if (!sheetDragged) return;
+    event.stopPropagation();
+    event.preventDefault();
+  }, { capture: true });
+  // a gaveta acompanha o que tem no topo dela (o cartão da viagem, o resumo do Agora no mapa) e o tamanho da tela
+  if (typeof ResizeObserver !== "undefined") {
+    const resized = new ResizeObserver(() => placeSheet());
+    resized.observe(sheetTop);
+    resized.observe(mapx);
+    offs.push(() => resized.disconnect());
+  }
+  listen(mobile, "change", () => placeSheet());
+  listen(window, NOW_OPENED, () => mobile.matches && sheet === "peek" && setSheet("half"));
+  placeSheet();
   const layersToggle = byId("layers-toggle");
   const layersBox = byId("layers");
   layersToggle.addEventListener("click", (event) => {

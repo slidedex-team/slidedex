@@ -2,7 +2,7 @@
    utilitários do Tailwind ganharem quando precisar. */
 @layer components {
 /* ===== o mapa em tela cheia: a moldura, as ferramentas, o painel e os cartões ===== */
-.mapx{position:relative;height:100%;overflow:hidden;background:#62b05f}
+.mapx{position:relative;height:100%;overflow:hidden;overflow:clip;background:#62b05f}
 .mtools{position:absolute;right:372px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:5;transition:right .4s var(--ease-out)}
 .mapx.nopanel .mtools{right:16px}
 .mtool-grp{display:flex;flex-direction:column;background:var(--bg-raised);border-radius:16px;box-shadow:var(--sh-2);overflow:hidden}
@@ -93,6 +93,7 @@
 .mk.flash::before{animation:flash 1.2s ease-out 2}
 @keyframes flash{0%{background:rgba(255,211,77,.9)}100%{background:transparent}}
 .mk.later .pin{opacity:.55;filter:grayscale(.6)}
+.mk.rematch .pin{display:none}
 .mk.live .pin{box-shadow:0 0 0 calc(1.5px*var(--inv)) #fff,0 0 0 calc(4px*var(--inv)) rgba(232,154,0,.75)}
 .mk.you{--k:var(--red);z-index:2}
 /* de longe (Kanto inteiro), as pessoas, placas, portas e itens somem: ficam você, os jogadores e os eventos */
@@ -322,7 +323,7 @@
   .mtop{left:12px;top:12px;right:12px}
   .follow-slot,.mapx.nopanel .follow-slot{left:50%;bottom:132px}
   .mapx .pill{height:40px;font-size:14px;padding:0 14px}
-  .mapx .pop{left:12px!important;right:12px;width:auto;bottom:calc(130px + env(safe-area-inset-bottom));top:auto!important}
+  .mapx .pop{left:0!important;right:0;width:auto;bottom:0;top:auto!important}
   .panel.open{transform:none}
   .panel.closed{transform:translateY(calc(100% - 118px))}
   .trip-card,.mapx:not(.nopanel) .trip-card{left:12px;right:12px;top:64px;transform:none;width:auto;padding:12px 14px}
@@ -480,13 +481,75 @@
 .now-row .hpbar span{display:block;height:100%;background:#3fbf5f;transition:width .6s var(--ease-out)}
 .now-row .hpbar span.mid{background:#f0b400}
 .now-row .hpbar span.low{background:#e04a3a}
+
+/* ===== celular: o mapa do jeito do Google Maps (o mapa na tela toda, uma barra em cima, a gaveta embaixo) ===== */
+.map-menu,.mtop-me,.mtool-label{display:none}
 @media (max-width:767px){
-  .map-now,.mapx.nopanel+.map-now{left:12px;right:68px;bottom:calc(132px + env(safe-area-inset-bottom));width:auto;max-height:calc(100% - 204px - env(safe-area-inset-bottom))}
+  .mapx{--bar-top:calc(env(safe-area-inset-top) + 10px);--chips-top:calc(var(--bar-top) + 62px);--sheet-h:96px}
+  /* a barra de cima: o menu, o lugar (com a busca) e a conta numa pílula só */
+  .mtop{left:10px;right:10px;top:var(--bar-top);height:52px;gap:2px;align-items:center;padding:0 4px;background:var(--bg-raised);border:2px solid var(--fr-out);border-radius:12px;box-shadow:var(--box),var(--sh-2)}
+  .map-menu,.mtop-me{display:block;position:relative;flex:none}
+  .mtop-me{display:flex;align-items:center;padding-right:2px}
+  .map-menu-btn{display:grid;place-items:center;width:44px;height:44px;border-radius:8px}
+  .map-menu-btn:active,.map-menu-btn[aria-expanded="true"]{background:var(--bg-2)}
+  .map-menu-pop{position:absolute;left:-6px;top:calc(100% + 12px);width:min(280px,calc(100vw - 20px));z-index:30;padding:8px;display:grid;gap:2px}
+  .map-menu-item{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 12px;border-radius:6px;font:700 15px/1.2 var(--f-d);color:var(--ink);text-align:left}
+  .map-menu-item .i{width:20px;height:20px;color:var(--ink-2)}
+  .map-menu-item:hover,.map-menu-item:active{background:var(--bg-2)}
+  .map-menu-online{display:flex;align-items:center;gap:10px;margin-top:4px;padding:12px 12px 6px;border-top:2px solid var(--line);font:600 13px/1.3 var(--f-d);color:var(--ink-2)}
+  .mtop .picker{position:static;flex:1;min-width:0}
+  .mtop .pill,.mtop .pill:hover{height:44px;padding:0 8px;border:0;border-radius:8px;background:transparent;box-shadow:none}
+  .mtop .pill:active{background:var(--bg-2)}
+  #jump{width:100%;justify-content:flex-start}
+  #jump-label{flex:1;min-width:0;max-width:none;text-align:left;font-size:15px}
+  #back{flex:none;width:44px;padding:0;justify-content:center}
+  #back-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .mtop:has(#back:not([hidden])) .map-menu{display:none}
+  .mtop .pick-pop{left:-2px;right:-2px;top:calc(100% + 8px);width:auto}
+  .pick-list{max-height:min(62dvh,460px)}
+  .pick-item{min-height:44px}
+  /* as ferramentas soltas: as camadas no canto de cima, os efeitos numa etiqueta e o "ir até você" em cima da gaveta */
+  .mtools,.mapx.nopanel .mtools,.mtool-grp{display:contents}
+  #zoom-in,#zoom-out,#refresh{display:none}
+  #layers-toggle,#cond-toggle,#find-me{position:absolute;z-index:6;background:var(--bg-raised);border:2px solid var(--fr-out);border-radius:12px;box-shadow:var(--box),var(--sh-2)}
+  #layers-toggle{right:10px;top:var(--chips-top);width:44px;height:44px}
+  #cond-toggle{left:10px;top:var(--chips-top);display:flex;gap:6px;width:auto;height:44px;padding:0 14px 0 11px;border-radius:999px;font:800 14px/1 var(--f-d)}
+  #cond-toggle .i{width:18px;height:18px;color:var(--red)}
+  #cond-toggle[hidden],#find-me[hidden]{display:none}
+  .mtool-label{display:inline}
+  #find-me{right:10px;bottom:calc(var(--sheet-h) + 12px);width:52px;height:52px;border-radius:50%;transition:bottom .32s var(--ease-out),opacity .2s}
+  #find-me .i{width:22px;height:22px;color:#2b6de8}
+  .mapx[data-sheet="full"] #find-me,.mapx[data-sheet="full"] .follow-slot{opacity:0;pointer-events:none}
+  .layers{position:absolute;right:10px;top:calc(var(--chips-top) + 52px);bottom:auto;z-index:12;width:min(250px,calc(100vw - 20px))}
+  .layer-opt{min-height:44px}
+  /* os efeitos de agora abrem embaixo, no lugar da gaveta (o mapa continua à vista) */
+  .cond{position:absolute;left:0;right:0;bottom:0;top:auto;z-index:13;width:auto;max-height:min(62%,480px);padding:14px 16px calc(16px + env(safe-area-inset-bottom));border-bottom:0;border-radius:16px 16px 0 0;font-size:14px}
+  .cond-x{width:44px;height:44px;margin:-10px -10px -10px 0}
+  /* a gaveta: a altura e a posição vêm do motor (baixa, metade ou cheia, seguindo o dedo) */
+  .panel,.panel.open,.panel.closed{top:auto;left:0;right:0;bottom:0;width:auto;opacity:1;pointer-events:auto;border-bottom:0;border-radius:16px 16px 0 0;transition:transform .32s var(--ease-out);box-shadow:var(--win),0 -6px 24px rgba(0,0,0,.18)}
+  .panel.dragging{transition:none}
+  .sheet-handle{height:24px;touch-action:none;cursor:grab}
+  .panel-h,.sheet-top{touch-action:none}
+  .panel-h .seg button{min-height:40px}
+  .sheet-top:empty{display:none}
+  .sheet-top .trip-card{position:static;left:auto;right:auto;top:auto;transform:none;width:auto;margin:0 4px 8px;padding:6px 10px 10px;border:0;border-bottom:2px solid var(--line);border-radius:0;box-shadow:none;animation:none}
+  .sheet-top .trip-card .btn{height:40px}
+  .sheet-top .map-now{position:static;width:auto;max-height:none;margin:0 4px 8px;animation:none;box-shadow:var(--box)}
+  .sheet-top .now-list{max-height:min(40dvh,320px);touch-action:pan-y}
+  .sheet-top .now-head{min-height:52px}
+  .sheet-top .now-head .txt>small{display:-webkit-box;white-space:normal;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .sheet-top .now-row .go{width:44px;height:44px}
+  .prow{min-height:52px}
+  /* o cartão do jogador abre embaixo, por cima da gaveta, como o lugar escolhido no Google Maps */
+  .mapx .pop{max-height:72%;overflow:auto;border-bottom:0;border-radius:16px 16px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));z-index:13;animation:sheetin .28s var(--ease-out) both}
+  .mapx .pop .x{width:44px;height:44px;right:6px;top:6px}
+  .mapx .pop .acts .btn{min-height:44px}
+  .mapx:has(> .pop) #find-me,.mapx:has(> .pop) .follow-slot,.mapx:has(.cond:not([hidden])) #find-me{display:none}
+  /* seguindo alguém: a pílula logo acima da gaveta, sem cobrir o botão do canto */
+  .follow-slot,.mapx.nopanel .follow-slot{left:10px;right:74px;bottom:calc(var(--sheet-h) + 16px);transform:none;align-items:flex-start;transition:bottom .32s var(--ease-out)}
+  .follow{max-width:100%;height:48px}
+  .follow>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .follow button{height:40px;flex:none}
+  .map-status{top:calc(var(--chips-top) + 52px);max-width:calc(100% - 20px);white-space:normal}
 }
-/* celular baixo: as ferramentas ficam em linha embaixo, e o cartão sobe para cima delas */
-@media (max-width:767px) and (max-height:760px){
-  .map-now,.mapx.nopanel+.map-now{right:12px;bottom:calc(188px + env(safe-area-inset-bottom));max-height:calc(100% - 260px - env(safe-area-inset-bottom))}
-}
-@media (max-width:767px) and (max-height:700px){
-  .map-now,.mapx.nopanel+.map-now{bottom:calc(164px + env(safe-area-inset-bottom));max-height:calc(100% - 236px - env(safe-area-inset-bottom))}
-}
+@keyframes sheetin{from{transform:translateY(24px);opacity:0}}

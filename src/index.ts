@@ -47,6 +47,7 @@ import { TrainerService } from "./modules/trainers/TrainerService.js";
 import { daycareIds } from "./modules/campaign/state.js";
 import { warmBattleAnimations } from "./modules/battle-anim/pool.js";
 import { SiteSync, type SiteFeedEvent, type SiteSighting, type SiteTournament } from "./modules/site/SiteSync.js";
+import { channelGuilds } from "./modules/site/channelGuild.js";
 import { siteFeedEvent, siteProfile } from "./modules/site/profile.js";
 import { SiteRequests } from "./modules/site/SiteRequests.js";
 import { abilitiesOf, REPELS, setJourneyRouteSource } from "./modules/campaign/service.js";
@@ -158,6 +159,7 @@ async function main() {
       profiles.set(userId, { at: Date.now(), value });
       return value;
     };
+    const channelGuild = channelGuilds(async () => (await ready).channels);
     const sync = new SiteSync({
       url: config.site.url,
       token: config.site.syncToken,
@@ -173,10 +175,12 @@ async function main() {
           const repels = [...REPELS].filter((item) => (bag[item] ?? 0) > 0).map((item) => ({ item, label: container.gameData.item(item)?.displayName ?? item, count: bag[item]! }));
           const abilities = await abilitiesOf(container, row.userId, row.state);
           const condition = await conditionOf(container, row.userId, row.state, row.state.surfing ? abilities.moves.surf : undefined);
-          // o servidor do jogo (o da viagem, ou o do canal em que ele abriu o jogo): os lugares fechados lá
-          const channel = row.state.journey ? undefined : row.channelId ? await (await ready).channels.fetch(row.channelId).catch(() => null) : null;
-          const guildId = row.state.journey?.guildId ?? (channel && "guildId" in channel ? channel.guildId : null);
-          const closed = [...((await container.moderation?.closedMaps(row.userId, guildId).catch(() => undefined))?.keys() ?? [])];
+          // o servidor do jogo (o da viagem, ou o do canal em que ele abriu o jogo): os lugares fechados lá. Só procura o
+          // canal se algum lugar fechado depende do servidor (cada envio passa por aqui, para cada jogador)
+          const moderation = container.moderation;
+          const scoped = Boolean(moderation && !row.state.journey && row.channelId && (await moderation.guildScoped(row.userId).catch(() => true)));
+          const guildId = row.state.journey ? (row.state.journey.guildId ?? null) : scoped ? await channelGuild(row.channelId!) : null;
+          const closed = [...((await moderation?.closedMaps(row.userId, guildId).catch(() => undefined))?.keys() ?? [])];
           return { abilities, repels, channel: Boolean(row.channelId), condition, ...(closed.length ? { closed } : {}) };
         },
         // o perfil público e o ranking do site: cartão de treinador, equipe, conquistas, Pokédex e o chat da semana
