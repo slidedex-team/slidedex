@@ -2112,12 +2112,14 @@ async function martControls(session: Session, card: ContainerBuilder, items: str
     card.addActionRowComponents(row(picked.menu));
     const pages = pageButtons(picked, (start, label) => customId(PREFIX, userId, "mpage", "sell", start, label, pocket));
     if (item && have) {
-      const amounts = [1, 5, 10].filter((amount) => amount < have);
+      // Task_ItemContext_Sell (item_menu.c:1815): no máximo 99 por venda
+      const most = Math.min(MART_SELL_MAX, have);
+      const amounts = [1, 5, 10].filter((amount) => amount < most);
       card.addActionRowComponents(
         row(
           ...amounts.map((amount) => button(userId, "×" + amount, ["sellq", item.name, amount])),
-          button(userId, "Todos (" + have + ")", ["sellq", item.name, have], ButtonStyle.Primary),
-          ...(have > 1 ? [button(userId, "Outra quantidade…", ["sellask", item.name, have], ButtonStyle.Secondary, "✏️")] : []),
+          button(userId, most < have ? "×" + most + " (máximo)" : "Todos (" + have + ")", ["sellq", item.name, most], ButtonStyle.Primary),
+          ...(most > 1 ? [button(userId, "Outra quantidade…", ["sellask", item.name, most], ButtonStyle.Secondary, "✏️")] : []),
         ),
       );
     }
@@ -2189,6 +2191,8 @@ async function pcImage(session: Session, view: PcView) {
 export type PcScreenName = "main" | "bill" | "storage" | "player" | "mail" | "items" | "withdraw" | "deposit";
 /** PC_ITEMS_COUNT do FRLG: 30 espaços, até 999 de cada item. */
 export const PC_ITEM_SLOTS = 30;
+/** Task_ItemContext_Sell (item_menu.c:1815): a venda vai até 99 de uma vez. */
+export const MART_SELL_MAX = 99;
 export const PC_ITEM_MAX = 999;
 
 /** O nome da caixa: o que o jogador deu (NAME no menu da caixa) ou CAIXA n. */

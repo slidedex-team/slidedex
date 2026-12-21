@@ -300,6 +300,13 @@ test("mochila com o bolso de Itens cheio (42 tipos): Mart, PC, script e venda se
   assert.equal((await container.bag.get("u1")).potion, undefined);
   await press("buyq", "poke-ball", "1");
   assert.equal((await container.bag.get("u1"))["poke-ball"], 1);
+  // venda: até 99 de uma vez (item_menu.c:1815)
+  await container.bag.add("u1", fillers[0]!.name, 149);
+  const sell = json(await buildScreen((await openSession(container, "u1", "Leaf", null)) as Session, { mart: { mode: "sell", item: fillers[0]!.name } }));
+  assert.match(sell, /×99 \(máximo\)/);
+  assert.match(sell, new RegExp('"custom_id":"jg:u1:sellask:' + fillers[0]!.name + ':99"'));
+  await press("sellq", fillers[0]!.name, "150");
+  assert.equal((await container.bag.get("u1"))[fillers[0]!.name], 150, "150 de uma vez não vende");
   // script: checkitemspace e additem (CheckBagHasSpace / AddBagItem)
   assert.equal(await host.itemSpace!("ITEM_POTION", 1), false);
   assert.equal(await host.addItem("ITEM_POTION", 1), false);
