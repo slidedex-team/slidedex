@@ -1,0 +1,48 @@
+import type { SpeciesData } from "../../domain/gamedata.js";
+import { createPokemon, wildHeldItem } from "../../domain/pokemon/create.js";
+import { random16 } from "../../domain/pokemon/rng.js";
+import { SPECIES_UNOWN, type PokemonDataSource, type PokemonInstance, type Rng } from "../../domain/pokemon/types.js";
+import { NATURES } from "../../domain/stats.js";
+
+/** De onde vem o selvagem do campo: a tabela do mapa, o script (setwildbattle) ou o cão lendário. */
+export interface WildMonSource {
+  species: SpeciesData;
+  level: number;
+  /** CreateMon com OT_ID_PLAYER_ID: o ID/SID do jogador decide se ele é shiny. */
+  otId: number;
+  metLocation: string;
+  /** StartMarowakBattle */
+  marowak?: boolean;
+  /** StartMarowakBattle com a Silph Scope: CreateMonWithGenderNatureLetter(SPECIES_MAROWAK, 30, 31, MON_FEMALE, NATURE_SERIOUS). */
+  mother?: boolean;
+  /** StartLegendaryBattle (BATTLE_TYPE_LEGENDARY). */
+  legendary?: boolean;
+  /** setwildbattle + dowildbattle (BATTLE_TYPE_WILD_SCRIPTED). */
+  scripted?: boolean;
+  /** CreateRoamerMonInstance: o cão lendário guardado no save. */
+  roamer?: PokemonInstance;
+  /** A letra do Unown nas câmaras de Tanoby (sUnownLetterSlots). */
+  letter?: number;
+  /** Chuva de Brilho (evento): quantas vezes a personalidade pode ser sorteada até dar shiny. */
+  rolls?: number;
+}
+
+/**
+ * O selvagem como o jogo cria: GenerateWildMon (encontro da tabela), CreateScriptedWildMon (setwildbattle),
+ * CreateRoamerMonInstance (o cão lendário) e o SetWildMonHeldItem do começo da batalha.
+ */
+export function createWildMon(data: PokemonDataSource, source: WildMonSource, rng: Rng): PokemonInstance {
+  const { species } = source;
+  // GenerateWildMon: o encontro aleatório sorteia a natureza (Random() % 25) e chama CreateMonWithNature; setwildbattle e lendários são um CreateMon direto
+  const wildNature = !source.marowak && !source.legendary && !source.scripted && species.dex !== SPECIES_UNOWN ? { nature: NATURES[random16(rng) % NATURES.length]! } : {};
+  // CreateRoamerMonInstance: o cão lendário volta com o HP e o status de quando fugiu; SetWildMonHeldItem vale para ele também
+  if (source.roamer) return { ...source.roamer, metLocation: source.metLocation, heldItem: wildHeldItem(species, "firered-leafgreen", rng) };
+  const mother = source.marowak && source.mother ? { gender: "female" as const, nature: "serious" as const, fixedIv: 31 } : {};
+  // GenerateWildMon: nas câmaras de Tanoby o Unown vem com a letra do espaço da tabela (GenerateUnownPersonalityByLetter)
+  const letter = species.dex === SPECIES_UNOWN && source.letter !== undefined ? { unownLetter: source.letter } : {};
+  const wild = () => createPokemon(data, { species: species.dex, level: source.level, versionGroup: "firered-leafgreen", otId: source.otId, shiny: "personality", heldItem: "wild", metLocation: source.metLocation, ...wildNature, ...mother, ...letter }, rng);
+  // Chuva de Brilho (evento): a personalidade é sorteada de novo até dar shiny, até o limite de vezes
+  let created = wild();
+  for (let roll = 1; roll < (source.rolls ?? 1) && !created.shiny; roll++) created = wild();
+  return created;
+}

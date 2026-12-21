@@ -4,7 +4,7 @@ import { defineCommand } from "../../core/commands/types.js";
 import type { Container } from "../../core/container.js";
 import { customId, defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
 import { busyOf } from "../../core/interactions/busy.js";
-import { createPokemon, wildHeldItem } from "../../domain/pokemon/create.js";
+import { createWildMon } from "../../modules/campaign/wildMon.js";
 import { roamerAfterBattle } from "../../modules/campaign/roamer.js";
 import { battleAction, battleCard, cardOptions, currentBattleView, expireIfIdle, scheduleStillSwap, startBattle, withBattleLock } from "../../modules/battle/BattleService.js";
 import { monMention } from "../../modules/pokemon/monEmoji.js";
@@ -43,9 +43,8 @@ import { currentHour, startBattleEvolution } from "../../modules/items/itemFlow.
 import { giveHeldItem, heldChangeNotice } from "../../modules/items/heldItems.js";
 import { giveMail, isMail, MAIL_LINE_WORDS, MAIL_TEXT, mailboxToBag, mailboxToPokemon, mailWordsFromLines } from "../../modules/mail/mail.js";
 import { mailModal } from "../../modules/mail/present.js";
-import { cryptoRng, random16 } from "../../domain/pokemon/rng.js";
-import { SPECIES_UNOWN, type Rng } from "../../domain/pokemon/types.js";
-import { NATURES } from "../../domain/stats.js";
+import { cryptoRng } from "../../domain/pokemon/rng.js";
+import type { Rng } from "../../domain/pokemon/types.js";
 import { gameRngState } from "../../modules/campaign/gameRng.js";
 import { addCoins, placeBet, startSpin, stopReel } from "../../modules/campaign/slots.js";
 import { scheduleSwap } from "../../modules/ui/stillSwaps.js";
@@ -198,25 +197,14 @@ async function startWild(session: Session, interaction: { channelId: string; gui
   // CreateWildMon: o selvagem nasce com o ID/SID do jogador, e é isso que decide se ele é shiny
   const trainer = await container.trainers.find(userId);
   const otId = trainer ? container.game.otId(trainer) : 0;
-  // CreateMonWithGenderNatureLetter(SPECIES_MAROWAK, 30, 31, MON_FEMALE, NATURE_SERIOUS): a mãe do Cubone
-  const mother = encounter.marowak && ghost === "unveiled" ? { gender: "female" as const, nature: "serious" as const, fixedIv: 31 } : {};
   const rng = rngOf(session);
-  // GenerateWildMon: o encontro aleatório sorteia a natureza (Random() % 25) e chama CreateMonWithNature; setwildbattle e lendários são um CreateMon direto
-  const wildNature = !encounter.marowak && !encounter.legendary && !encounter.scripted && species.dex !== SPECIES_UNOWN ? { nature: NATURES[random16(rng) % NATURES.length]! } : {};
-  // CreateRoamerMonInstance: o cão lendário volta com o HP e o status de quando fugiu; SetWildMonHeldItem vale para ele também
   const roamer = encounter.roamer ? session.state.roamer : undefined;
-  // GenerateWildMon: nas câmaras de Tanoby o Unown vem com a letra do espaço da tabela (GenerateUnownPersonalityByLetter)
-  const letter = species.dex === SPECIES_UNOWN && encounter.letter !== undefined ? { unownLetter: encounter.letter } : {};
-  const wild = () => createPokemon(container.gameData, { species: species.dex, level: encounter.level, versionGroup: "firered-leafgreen", otId, shiny: "personality", heldItem: "wild", metLocation: currentMapsec(session.host.world, session.state.map), ...wildNature, ...mother, ...letter }, rng);
-  // Chuva de Brilho (evento): a personalidade é sorteada de novo até dar shiny, até o limite de vezes
-  const rolled = () => {
-    let created = wild();
-    for (let roll = 1; roll < shinyRolls() && !created.shiny; roll++) created = wild();
-    return created;
-  };
+  const metLocation = currentMapsec(session.host.world, session.state.map);
   // a aparição do servidor: o mesmo Pokémon para todo mundo, com o HP e o status de como a última batalha acabou
   const shared = encounter.sighting;
-  const pokemon = roamer ? { ...roamer.pokemon, metLocation: currentMapsec(session.host.world, session.state.map), heldItem: wildHeldItem(species, "firered-leafgreen", rng) } : shared ? { ...shared.pokemon, metLocation: currentMapsec(session.host.world, session.state.map) } : rolled();
+  const pokemon = shared
+    ? { ...shared.pokemon, metLocation }
+    : createWildMon(container.gameData, { species, level: encounter.level, otId, metLocation, ...(encounter.marowak ? { marowak: true, mother: ghost === "unveiled" } : {}), ...(encounter.legendary ? { legendary: true } : {}), ...(encounter.scripted ? { scripted: true } : {}), ...(roamer ? { roamer: roamer.pokemon } : {}), ...(encounter.letter !== undefined ? { letter: encounter.letter } : {}), rolls: shinyRolls() }, rng);
   // a batalha continua do gRngValue do jogador (o jogo não troca de gerador ao entrar na batalha)
   const seed = gameRngState(session.host.rng);
   const started = await startBattle(container, userId, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, region: "kanto", versionGroup: "firered-leafgreen", species, pokemon, spawnedAt: Date.now() }, interaction.channelId, { ...(ghost ? { ghost } : {}), ...(safari ? { safari } : {}), ...(seed !== undefined ? { seed } : {}), ...(roamer ? { roamer: true } : {}), ...(shared ? { sighting: shared.id } : {}), field: battleField(session.host.world, session.state), location: currentMapsec(session.host.world, session.state.map) });
