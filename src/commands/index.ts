@@ -53,7 +53,7 @@ function ownerSections(): CommandSection[] {
 export function buildCommandSections(): CommandSection[] {
   const sections: CommandSection[] = [
     { title: "Jogo", emoji: "🎮", summary: "Jogar, acompanhar a viagem e voltar para a batalha.", commands: [play, journey, battle] },
-    { title: "Pokémon e mochila", emoji: "🐾", summary: "A sua equipe e como ela está (Repel, veneno, HP, ovos), a Pokédex e os itens.", commands: [party, status, pokedex, bag] },
+    { title: "Pokémon e mochila", emoji: "🐾", summary: "A sua equipe, os efeitos valendo (Repel, veneno, ovos), a Pokédex e os itens.", commands: [party, status, pokedex, bag] },
     { title: "Treinador", emoji: "🧢", summary: "O cartão, o que fazer agora, as missões e as conquistas, em abas na mesma mensagem. E o cadastro e o relógio.", commands: [register, guide, profile, clock, missions, achievements] },
   ];
   sections.push({ title: "Servidor", emoji: "🏆", summary: "O ranking, a temporada, o torneio, os eventos e a conversa, em abas na mesma mensagem. E o site e esta ajuda.", commands: [ranking, season, tournament, events, chat, site, createHelpCommand(() => sections, ownerSections)] });

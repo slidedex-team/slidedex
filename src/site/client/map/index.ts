@@ -2552,45 +2552,34 @@ export function startMap(data: any): () => void {
   function renderCondition() {
     if (condBox.hidden) return;
     const c = condition;
+    const head = el("div", { class: "cond-h" }, el("b", null, "Efeitos agora"), el("button", { type: "button", class: "cond-x", "aria-label": "Fechar", onclick: () => setCondition(false) }, icon("x")));
     if (!c) {
-      condBox.replaceChildren(el("p", { class: "cond-note" }, "Abra o jogo no Discord para ver como está a sua equipe."));
+      condBox.replaceChildren(head, el("p", { class: "cond-note" }, "Ainda sem notícia do bot: aparece no próximo passo que você der no Discord."));
       return;
     }
     const steps = (n: number) => n + (n === 1 ? " passo" : " passos");
     const rows: any[] = [];
-    const again = c.repel.againLabel ? el("small", null, "Quando acabar, usa outro " + c.repel.againLabel) : null;
-    rows.push(el("div", { class: "cond-row" + (c.repel.steps > 0 ? "" : " off") }, icon("shield"), el("span", null, c.repel.steps > 0 ? "Repel: mais " + steps(c.repel.steps) : "Sem Repel", again)));
-    if (c.surf) rows.push(el("div", { class: "cond-row" }, icon("waves"), el("span", null, "Surfando com " + c.surf)));
-    if (c.safari) rows.push(el("div", { class: "cond-row" }, icon("footprints"), el("span", null, "Safari Zone: " + c.safari.balls + " Safari Balls", el("small", null, c.safari.steps + "/600 passos"))));
-    const mons = c.party.map((mon) => {
-      if (mon.egg !== undefined) return el("div", { class: "cond-mon" }, el("span", { class: "cond-egg" }, icon("egg")), el("span", { class: "cond-txt" }, el("b", null, "Ovo"), el("small", null, EGG_TEXT[mon.egg] || "")));
-      const share = mon.maxHp ? mon.hp / mon.maxHp : 0;
+    if (c.repel.steps > 0) rows.push(el("div", { class: "cond-row" }, icon("shield"), el("span", null, "Repel: faltam " + steps(c.repel.steps), c.repel.againLabel ? el("small", null, "Quando acabar, usa outro " + c.repel.againLabel) : null)));
+    for (const mon of c.party) {
+      if (mon.egg !== undefined || (mon.hp > 0 && !mon.status)) continue;
       const fainted = mon.hp <= 0;
-      const status = fainted ? ["DES", "desmaiado"] : mon.status ? STATUS_NAMES[mon.status] : null;
+      const status = fainted ? ["DES", "desmaiado"] : STATUS_NAMES[mon.status];
       const poisoned = !fainted && (mon.status === "poison" || mon.status === "toxic");
-      return el(
-        "div",
-        { class: "cond-mon" + (fainted ? " fnt" : "") },
-        mon.slug ? el("img", { class: "cond-icon", src: "/img/pokemon/" + mon.slug + "/icon.png", alt: "", width: "32", height: "32", draggable: "false" }) : el("span", { class: "cond-egg" }),
+      rows.push(
         el(
-          "span",
-          { class: "cond-txt" },
-          el("b", null, mon.name, el("small", null, " Nv. " + mon.level)),
-          el("span", { class: "cond-hp" }, el("span", { class: "meter" }, el("i", { class: share <= 0.2 ? "bg-red" : share <= 0.5 ? "bg-amber" : "bg-green", style: "width:" + Math.round(share * 100) + "%" })), el("small", null, mon.hp + "/" + mon.maxHp)),
-          poisoned ? el("small", { class: "cond-warn" }, "Perde 1 HP a cada 5 passos (o próximo em " + steps(c.poisonNext) + ")") : null,
+          "div",
+          { class: "cond-mon" + (fainted ? " fnt" : "") },
+          mon.slug ? el("img", { class: "cond-icon", src: "/img/pokemon/" + mon.slug + "/icon.png", alt: "", width: "32", height: "32", draggable: "false" }) : null,
+          el("span", { class: "cond-txt" }, el("b", null, mon.name), el("small", null, fainted ? "Desmaiado" : status[1].charAt(0).toUpperCase() + status[1].slice(1) + " · " + mon.hp + "/" + mon.maxHp + " HP"), poisoned ? el("small", { class: "cond-warn" }, "Perde 1 HP a cada 5 passos (o próximo em " + steps(c.poisonNext) + ")") : null),
+          el("span", { class: "cond-st " + (fainted ? "fnt" : mon.status) }, status[0]),
         ),
-        status ? el("span", { class: "cond-st " + (fainted ? "fnt" : mon.status), "data-tip": status[1] }, status[0]) : null,
       );
-    });
-    const care = c.daycare.map((mon) => el("div", { class: "cond-row" }, el("img", { class: "cond-icon", src: "/img/pokemon/" + mon.slug + "/icon.png", alt: "", width: "32", height: "32", draggable: "false" }), el("span", null, mon.name + " na Day-Care " + (mon.place === "route5" ? "da Route 5" : "de Four Island"), el("small", null, steps(mon.steps) + " desde que ficou lá"))));
-    if (c.eggWaiting) care.push(el("div", { class: "cond-row" }, icon("egg"), el("span", null, "O velhinho da Day-Care de Four Island tem um Ovo para você")));
-    condBox.replaceChildren(
-      el("div", { class: "cond-h" }, el("b", null, "Como está tudo"), el("button", { type: "button", class: "cond-x", "aria-label": "Fechar", onclick: () => setCondition(false) }, icon("x"))),
-      ...rows,
-      el("div", { class: "cond-sep" }),
-      ...(mons.length ? mons : [el("p", { class: "cond-note" }, "Nenhum Pokémon na equipe.")]),
-      ...(care.length ? [el("div", { class: "cond-sep" }), ...care] : []),
-    );
+    }
+    if (c.surf) rows.push(el("div", { class: "cond-row" }, icon("waves"), el("span", null, "Surfando com " + c.surf)));
+    if (c.safari) rows.push(el("div", { class: "cond-row" }, icon("footprints"), el("span", null, "Safari Zone: " + c.safari.balls + " Safari Balls", el("small", null, "Faltam " + steps(Math.max(0, 600 - c.safari.steps))))));
+    for (const mon of c.party) if (mon.egg !== undefined) rows.push(el("div", { class: "cond-row" }, icon("egg"), el("span", null, "Ovo", el("small", null, EGG_TEXT[mon.egg] || ""))));
+    if (c.eggWaiting) rows.push(el("div", { class: "cond-row" }, icon("egg"), el("span", null, "O velhinho da Day-Care de Four Island tem um Ovo para você")));
+    condBox.replaceChildren(head, ...(rows.length ? rows : [el("p", { class: "cond-note" }, "Nada valendo agora: sem Repel e ninguém envenenado, paralisado, dormindo, queimado, congelado ou desmaiado.")]));
   }
   function updateCondition(next: any) {
     if (JSON.stringify(next ?? null) === JSON.stringify(condition)) return;

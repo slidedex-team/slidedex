@@ -46,7 +46,7 @@ test("estado: o texto do ovo segue o resumo do jogo (ciclos que faltam)", () => 
   assert.deepEqual([50, 41, 40, 11, 10, 6, 5, 0].map(eggHatchStage), [0, 0, 1, 1, 2, 2, 3, 3]);
 });
 
-test("estado: Repel, veneno com o próximo passo, desmaiado, ovo, Safari Zone e Day-Care", async () => {
+test("estado: só o que vale agora (Repel, veneno com o próximo passo, desmaiado, ovo e Safari Zone)", async () => {
   const { game, pokemon, campaigns, run } = await setup();
   assert.match(await run(), /ainda não começou o jogo/);
   for (const [i, dex] of [1, 4, 7].entries()) await game.addPokemon(ME, createPokemon(data, { species: dex, level: 5 + i, versionGroup: "firered-leafgreen", otId: 1, shiny: false }, seededRng(i + 1)), null);
@@ -67,14 +67,20 @@ test("estado: Repel, veneno com o próximo passo, desmaiado, ovo, Safari Zone e 
   state.daycare = { pokemonId: boxed.id, steps: 512 };
   await campaigns.save(ME, state);
   const shown = await run();
-  assert.match(shown, /Repel:\*\* mais 37 passos · quando acabar, usa outro/);
+  assert.match(shown, /Repel\*\* ativo: faltam 37 passos · quando acabar, usa outro/);
   assert.match(shown, /Super Repel/);
   assert.match(shown, /envenenado/);
   assert.match(shown, /o próximo em 2 passos/);
   assert.match(shown, /desmaiado/);
   assert.match(shown, /já está quase chocando/);
-  assert.match(shown, /21 Safari Balls · 120\/600 passos/);
-  assert.match(shown, /Day-Care da Route 5 · 512 passos/);
-  assert.ok(!/Equipe[^]*Pikachu/.test(shown.split("Day-Care")[0]!), "quem está na Day-Care não aparece na equipe");
+  assert.match(shown, /21 Safari Balls · faltam 480 passos/);
+  assert.ok(!shown.includes("Pikachu") && !shown.includes("Squirtle"), "quem está bem (e quem está na Day-Care) não aparece");
   assert.ok(!shown.includes("—"), "sem travessão longo");
+  state.vars.VAR_REPEL_STEP_COUNT = 0;
+  state.flags = state.flags.filter((flag) => flag !== "FLAG_SYS_SAFARI_MODE");
+  await campaigns.save(ME, state);
+  await pokemon.update(bulba!.id, { status: null });
+  await pokemon.update(charm!.id, { hp: 20 });
+  await pokemon.update(squirt!.id, { isEgg: false });
+  assert.match(await run(), /Nada valendo agora/);
 });

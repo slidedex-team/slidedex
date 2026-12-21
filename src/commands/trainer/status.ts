@@ -8,8 +8,8 @@ import { catchUpJourney } from "../../modules/campaign/journeyService.js";
 import { abilitiesOf, openSession, saveSession, withCampaignLock } from "../../modules/campaign/service.js";
 import type { CampaignState } from "../../modules/campaign/state.js";
 import { monMention } from "../../modules/pokemon/monEmoji.js";
-import { hpBar, statusBadge } from "../../modules/trainers/presentParty.js";
-import { COLORS, errorNotice, separator, text, v2, type V2Payload } from "../../modules/ui/v2.js";
+import { statusBadge } from "../../modules/trainers/presentParty.js";
+import { COLORS, errorNotice, text, v2, type V2Payload } from "../../modules/ui/v2.js";
 
 const STATUS_TEXT = { sleep: "dormindo", freeze: "congelado", paralysis: "paralisado", poison: "envenenado", toxic: "muito envenenado", burn: "queimado" } as const;
 
@@ -18,30 +18,27 @@ function itemName(container: Container, item: string): string {
   return (container.emojis.item(item, "") + " **" + name + "**").trim();
 }
 
-/** O cartão do .estado: o que dura pelo caminho (Repel, veneno, HP, ovos, Safari Zone, Surf e Day-Care). */
+/** O cartão do .estado: só o que está valendo agora (Repel, veneno e outros status, Safari Zone, Surf e ovos). */
 export function conditionCard(container: Container, condition: Condition): V2Payload {
-  const card = new ContainerBuilder().setAccentColor(COLORS.neutral).addTextDisplayComponents(text("## Como está tudo"));
-  const field: string[] = [];
+  const lines: string[] = [];
   const { steps, again } = condition.repel;
-  const reuse = again ? " · quando acabar, usa outro " + itemName(container, again) : "";
-  field.push(steps > 0 ? "🧴 **Repel:** mais " + steps + (steps === 1 ? " passo" : " passos") + reuse : "🌿 **Sem Repel:** os Pokémon selvagens aparecem no mato" + reuse);
-  if (condition.surf) field.push("🌊 Surfando com **" + condition.surf + "**");
-  if (condition.safari) field.push("👣 **Safari Zone:** " + condition.safari.balls + " Safari Balls · " + condition.safari.steps + "/" + SAFARI_MAX_STEPS + " passos");
-  card.addTextDisplayComponents(text(...field));
-  card.addSeparatorComponents(separator());
-  const mons = condition.party.map((mon) => {
-    if (mon.egg !== undefined) return "🥚 **Ovo** · " + EGG_HATCH_TEXT[mon.egg];
-    const status = mon.hp <= 0 ? " · desmaiado" : mon.status ? " · " + STATUS_TEXT[mon.status] : "";
-    const poison = mon.hp > 0 && (mon.status === "poison" || mon.status === "toxic") ? "\n-# Perde 1 HP a cada " + POISON_STEPS + " passos (o próximo em " + condition.poisonNext + (condition.poisonNext === 1 ? " passo)" : " passos)") : "";
-    return monMention(container, mon.species, mon.name) + " Nv. " + mon.level + statusBadge(container.emojis, mon.hp, mon.status) + "\n" + hpBar(container.emojis, mon.hp, mon.maxHp) + " " + mon.hp + "/" + mon.maxHp + status + poison;
-  });
-  card.addTextDisplayComponents(text("**Equipe**", ...(mons.length ? mons : ["Nenhum Pokémon na equipe."])));
-  if (condition.daycare.length || condition.eggWaiting) {
-    card.addSeparatorComponents(separator());
-    const lines = condition.daycare.map((mon) => monMention(container, mon.species, mon.name) + " na Day-Care " + (mon.place === "route5" ? "da Route 5" : "de Four Island") + " · " + mon.steps + (mon.steps === 1 ? " passo" : " passos") + " desde que ficou lá");
-    if (condition.eggWaiting) lines.push("🥚 O velhinho da Day-Care de Four Island tem um Ovo para você.");
-    card.addTextDisplayComponents(text("**Day-Care**", ...lines));
+  const steps1 = (n: number) => n + (n === 1 ? " passo" : " passos");
+  if (steps > 0) lines.push("🧴 **Repel** ativo: faltam " + steps1(steps) + (again ? " · quando acabar, usa outro " + itemName(container, again) : ""));
+  for (const mon of condition.party) {
+    if (mon.egg !== undefined || (mon.hp > 0 && !mon.status)) continue;
+    const name = monMention(container, mon.species, mon.name) + statusBadge(container.emojis, mon.hp, mon.status);
+    if (mon.hp <= 0) {
+      lines.push(name + " desmaiado");
+      continue;
+    }
+    const poisoned = mon.status === "poison" || mon.status === "toxic";
+    lines.push(name + " " + STATUS_TEXT[mon.status!] + " · " + mon.hp + "/" + mon.maxHp + " HP" + (poisoned ? " · perde 1 HP a cada " + POISON_STEPS + " passos (o próximo em " + steps1(condition.poisonNext) + ")" : ""));
   }
+  if (condition.surf) lines.push("🌊 Surfando com **" + condition.surf + "**");
+  if (condition.safari) lines.push("👣 **Safari Zone:** " + condition.safari.balls + " Safari Balls · faltam " + steps1(Math.max(0, SAFARI_MAX_STEPS - condition.safari.steps)));
+  for (const mon of condition.party) if (mon.egg !== undefined) lines.push("🥚 **Ovo:** " + EGG_HATCH_TEXT[mon.egg]);
+  if (condition.eggWaiting) lines.push("🥚 O velhinho da Day-Care de Four Island tem um Ovo para você.");
+  const card = new ContainerBuilder().setAccentColor(COLORS.neutral).addTextDisplayComponents(text("### Efeitos agora", ...(lines.length ? lines : ["Nada valendo agora: sem Repel e ninguém da equipe envenenado, paralisado, dormindo, queimado, congelado ou desmaiado."])));
   return v2(card);
 }
 
@@ -59,9 +56,9 @@ async function currentState(container: Container, userId: string, username: stri
 
 export default defineCommand({
   name: "estado",
-  description: "Mostra como está tudo agora: Repel, quem está envenenado ou desmaiado, o HP da equipe, ovos, Safari Zone e Day-Care.",
+  description: "Mostra os efeitos valendo agora: quantos passos faltam no Repel, quem está envenenado, paralisado ou desmaiado, a Safari Zone e os ovos.",
   aliases: ["status", "condicao", "condição", "efeitos"],
-  slash: defineSlash({ data: slashCommand("estado", "Repel, veneno, HP da equipe, ovos, Safari Zone e Day-Care"), defer: true }),
+  slash: defineSlash({ data: slashCommand("estado", "Os efeitos valendo agora: Repel, veneno e outros status, Safari Zone e ovos"), defer: true }),
   async execute({ message, prefix, container }) {
     const userId = message.author.id;
     await withCampaignLock(userId, async () => {
