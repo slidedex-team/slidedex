@@ -37,7 +37,7 @@ import {
   type MapEntry,
   type ScriptHost,
 } from "./script.js";
-import { DIR_VALUES, restartWildEncounterImmunitySteps, type Arrival, type CampaignState, type Facing, type Speaker } from "./state.js";
+import { battleStartCounters, DIR_VALUES, restartWildEncounterImmunitySteps, type Arrival, type CampaignState, type Facing, type Speaker } from "./state.js";
 import type { FieldMon, FieldParty } from "./script.js";
 import type { BattleEnvironment } from "../../domain/battle/types.js";
 import { vsSeekerStep } from "./vsSeeker.js";
@@ -1447,15 +1447,13 @@ export function encounterStep(map: WorldMap, cell: number, state: CampaignState,
   if (tryRoamerEncounter(state, rng)) {
     const level = state.roamer!.pokemon.level;
     if (repel && mods?.repelLevel !== undefined && level < mods.repelLevel) return null;
-    counters.buff = 0;
-    counters.steps = 0;
+    battleStartCounters(state);
     return { species: "", level, roamer: true };
   }
   const swarm = surfing ? null : outbreakRoll(map, mods?.outbreak, rng);
   if (swarm) {
     if (repel && mods?.repelLevel !== undefined && swarm.level < mods.repelLevel) return missed();
-    counters.buff = 0;
-    counters.steps = 0;
+    battleStartCounters(state);
     return swarm;
   }
   const roll = random(100);
@@ -1465,8 +1463,7 @@ export function encounterStep(map: WorldMap, cell: number, state: CampaignState,
   const level = slot.min + random(slot.max - slot.min + 1);
   // IsWildLevelAllowedByRepel: o Repel só deixa passar quem tem nível igual ou maior que o primeiro da equipe
   if (repel && mods?.repelLevel !== undefined && level < mods.repelLevel) return missed();
-  counters.buff = 0;
-  counters.steps = 0;
+  battleStartCounters(state);
   return surfing ? { species: slot.species, level } : withLetter(map, { species: slot.species, level, slot: index });
 }
 
@@ -1536,12 +1533,13 @@ function repelStep(state: CampaignState, steps: number): boolean {
  * TryStartStepCountScript: a cada passo, a amizade conta até 128 e o veneno até 5.
  * Devolve quem desmaiou com o veneno neste passo (DoPoisonFieldEffect).
  */
-function fieldStep(state: CampaignState, field: FieldParty): FieldMon[] {
+function fieldStep(state: CampaignState, field: FieldParty): FieldMon[] | null {
   const counters = (state.stepCounters ??= { poison: 0, happiness: 0 });
   counters.happiness = (counters.happiness + 1) % 128;
   if (counters.happiness === 0) field.friendshipTicks++;
-  // UpdateVsSeekerStepCounter vem antes do veneno: o passo em que as revanches acabam não conta o veneno
-  if (vsSeekerStep(state, Boolean(field.hasVsSeeker))) return [];
+  // UpdateVsSeekerStepCounter vem antes do veneno: o passo em que as revanches acabam roda o EventScript_VsSeekerChargingDone
+  // e não chega no veneno, no ovo, na Safari, no Repel nem no encontro (null)
+  if (vsSeekerStep(state, Boolean(field.hasVsSeeker))) return null;
   counters.poison = (counters.poison + 1) % 5;
   if (counters.poison !== 0) return [];
   const fainted: FieldMon[] = [];
@@ -1594,7 +1592,6 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
     steps += delta;
     // GAME_STAT_STEPS: os passos de toda a aventura (o ranking de passos)
     state.vars.SLIDEDEX_STAT_STEPS = Number(state.vars.SLIDEDEX_STAT_STEPS ?? 0) + delta;
-    if (state.daycare) state.daycare.steps += delta;
     // RunMassageCooldownStepCounter: a Daisy volta a fazer massagem depois de 500 passos
     // IncrementResortGorgeousStepCounter: depois de 250 passos a Selphy cansa de esperar (0xFFFF)
     if (Number(state.vars.VAR_RESORT_GORGEOUS_REQUESTED_MON ?? 0) !== 0) {
@@ -1636,11 +1633,19 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
     if (field) {
       const fainted: FieldMon[] = [];
       let hatch: number | undefined;
+      let charged = false;
       for (let count = 0; count < delta; count++) {
-        const before = fainted.length;
-        fainted.push(...fieldStep(state, field));
-        // TryStartStepCountScript: o passo do veneno não chega no ShouldEggHatch
-        if (fainted.length === before) hatch ??= eggStep(state, field, rng);
+        const stepped = fieldStep(state, field);
+        if (!stepped) {
+          charged = true;
+          continue;
+        }
+        fainted.push(...stepped);
+        // TryStartStepCountScript: o passo do veneno não chega no ShouldEggHatch (nem na Day-Care da Route 5)
+        if (!stepped.length) {
+          if (state.daycare) state.daycare.steps++;
+          hatch ??= eggStep(state, field, rng);
+        }
       }
       if (fainted.length) {
         const blackout = field.mons.every((mon) => mon.hp === 0);
@@ -1650,7 +1655,12 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
         state.vars.VAR_0x8004 = hatch;
         return { steps, arrival: { kind: "script", label: "EventScript_EggHatch" }, label: route.destination.label };
       }
-    } else for (let count = 0; count < delta; count++) eggStep(state, undefined, rng);
+      if (charged) continue;
+    } else
+      for (let count = 0; count < delta; count++) {
+        if (state.daycare) state.daycare.steps++;
+        eggStep(state, undefined, rng);
+      }
     // TryStartStepBasedScript: o SafariZoneTakeStep (no TryStartStepCountScript) vem antes do UpdateRepelCounter
     if (safariStep(state, delta)) return { steps, arrival: { kind: "script", label: "SafariZone_EventScript_TimesUp" }, label: route.destination.label };
     if (repelStep(state, delta)) return { steps, arrival: { kind: "repel" }, label: route.destination.label };
@@ -1821,7 +1831,7 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
         return {};
       }
       state.frames.push(snapshot(host, host.playerName + " usou a " + rod + "! … … … Opa! Fisgou um Pokémon!"));
-      restartWildEncounterImmunitySteps(state);
+      battleStartCounters(state);
       return { encounter: { species, level: bite.level } };
     }
     case "push": {
@@ -1966,12 +1976,29 @@ export async function whiteOut(host: ScriptHost): Promise<void> {
   await runSilently(host, "EventScript_ResetEliteFour", mapEntry);
   resetStateAfterWarpOut(state);
   const center = respawnPoint(host.world, state.respawn);
+  // FieldCB_RushInjuredPokemonToCenter (field_screen_effect.c:387): o texto de quem correu para o Centro (ou para casa) e,
+  // depois, EventScript_AfterWhiteOutHeal (a enfermeira) ou EventScript_AfterWhiteOutMomHeal (white_out.inc)
+  const rushed = " protegendo os Pokémon exaustos e desmaiados de mais danos…";
   if (center) {
     await mapEntry.enterMap(host, center.map, center.x, center.y, "up");
-    state.frames.push({ ...snapshot(host, "Seus Pokémon foram curados e estão em plena forma."), speaker: { name: "Enfermeira", emoji: npcEmoji("OBJ_EVENT_GFX_NURSE", "👩‍⚕️") } });
+    state.frames.push(snapshot(host, host.playerName + " correu para um Centro Pokémon," + rushed));
+    const nurse = { name: "Enfermeira", emoji: npcEmoji("OBJ_EVENT_GFX_NURSE", "👩‍⚕️") };
+    state.frames.push({ ...snapshot(host, "Primeiro, você deve restaurar a saúde dos seus Pokémon."), speaker: nurse });
+    const healed = "Seus Pokémon foram curados e estão em plena forma.";
+    // EventScript_AfterWhiteOutHealMsgPreBrock: antes da insígnia do Brock a enfermeira lembra das Potions
+    const advice = hasFlag(state, "FLAG_DEFEATED_BROCK")
+      ? healed + " Esperamos que você se saia bem!"
+      : healed + " Se a energia dos seus Pokémon, o HP, estiver baixa, venha nos ver. Se você pretende ir longe, é bom comprar algumas Potions no Poké Mart. Esperamos que você se saia bem!";
+    state.frames.push({ ...snapshot(host, advice), speaker: nurse });
   } else {
     await mapEntry.enterMap(host, "MAP_PALLET_TOWN_PLAYERS_HOUSE_1F", 8, 5, "up");
-    state.frames.push({ ...snapshot(host, host.playerName + "! Você precisa descansar um pouco… Pronto, seus Pokémon estão ótimos! Cuide-se!"), speaker: { name: "Mamãe", emoji: npcEmoji("OBJ_EVENT_GFX_MOM", "👩") } });
+    state.frames.push(snapshot(host, host.playerName + " correu de volta para casa," + rushed));
+    const mom = { name: "Mamãe", emoji: npcEmoji("OBJ_EVENT_GFX_MOM", "👩") };
+    state.frames.push({ ...snapshot(host, host.playerName + "! " + (host.female ? "Bem-vinda" : "Bem-vindo") + " de volta. Parece que você passou por uma bela experiência. Talvez seja bom descansar um pouco."), speaker: mom });
+    state.frames.push({
+      ...snapshot(host, "Ah, que bom! Você e seus Pokémon estão ótimos. Acabei de falar com o Prof. Oak. Ele disse que a energia dos Pokémon é medida em HP. Se seus Pokémon perderem HP, dá para recuperar em qualquer Centro Pokémon. Se você vai viajar para longe, o Treinador esperto leva Potions do Poké Mart. Me deixe orgulhosa, " + (host.female ? "querida" : "querido") + "! Cuide-se!"),
+      speaker: mom,
+    });
   }
   state.pendingFrameScript = false;
 }
