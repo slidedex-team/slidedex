@@ -106,3 +106,15 @@ test("aparição do servidor: a batalha devolve o HP que sobrou e, capturado, el
   const caught = (await pokemon.party("u1")).find((owned) => owned.data.species === 143)!;
   assert.equal(caught.data.hp, left.pokemon.hp, "vem com o HP que sobrou");
 });
+
+test("BattleIntroRecordMonsToDex (battle_main.c:2784) e Cmd_switchinanim: o lendário (BATTLE_TYPE_LEGENDARY) não entra como visto só por aparecer", async () => {
+  for (const legendary of [false, true]) {
+    const { container, pokemon, leadId } = await setup();
+    const seen: number[] = [];
+    (container as { pokedex?: unknown }).pokedex = { markSeen: async (_user: string, entries: (number | { species: number })[]) => void seen.push(...entries.map((entry) => (typeof entry === "number" ? entry : entry.species))) };
+    await pokemon.update(leadId, { moves: [{ move: "growl", pp: 40, ppUps: 0 }] });
+    assert.ok("payload" in (await startBattle(container, "u1", spawnOf(150, 5), "c", legendary ? { legendary: true } : {})));
+    await battleAction(container, "u1", { kind: "move", index: 0 });
+    assert.equal(seen.includes(150), !legendary, legendary ? "Mewtwo do StartLegendaryBattle" : "selvagem comum");
+  }
+});
