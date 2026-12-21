@@ -347,7 +347,7 @@ const perishSong: EffectHandler = (ctx) => {
   ctx.message("perish-song-start");
   for (const side of battlers) {
     if (core.combatant(side).ability === "soundproof") {
-      ctx.emit({ type: "ability", side, ability: "soundproof", message: "blocks-perish-song" });
+      ctx.emit({ type: "ability", side, ability: "soundproof", message: "blocks-move", move: ctx.move.name });
     }
   }
 };

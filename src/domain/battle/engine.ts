@@ -322,7 +322,7 @@ export class WildBattle {
         }
         const trap = this.switchTrap(core);
         if (trap) {
-          if (trap !== "wrap") core.emit({ type: "ability", side: "foe", ability: trap, message: "prevents-escape" });
+          if (trap !== "wrap") core.emit({ type: "ability", side: "foe", ability: trap, message: "prevents-switching" });
           core.message("cant-switch");
           return null;
         }
@@ -566,7 +566,7 @@ export class WildBattle {
       core.emit({ type: "held-item", side: "player", item: check.item, message: "fled-using-item" });
       success = true;
     } else if (check.ability === "run-away") {
-      core.emit({ type: "ability", side: "player", ability: "run-away" });
+      core.emit({ type: "ability", side: "player", ability: "run-away", message: "fled-using" });
       success = true;
     } else if (state.ghost === "hidden") {
       // TryRunFromBattle: do Fantasma sem identificação sempre dá para fugir
@@ -583,7 +583,8 @@ export class WildBattle {
       state.runTries++;
     }
     if (!success) clearFuryCutterDestinyBondGrudge(core, "player");
-    core.emit({ type: "run", success });
+    // BattleScript_SmokeBallEscape / BattleScript_RanAwayUsingMonAbility imprimem a própria frase, sem o "Got away safely!"
+    core.emit({ type: "run", success, ...(check.item || check.ability === "run-away" ? { quiet: true as const } : {}) });
     if (success) state.outcome = { type: "fled" };
   }
 

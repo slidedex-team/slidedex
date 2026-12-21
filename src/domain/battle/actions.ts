@@ -10,7 +10,7 @@ import { hitFromAnimation, hitScript } from "./effects/common.js";
 import { displayName } from "./view.js";
 import { MoveContext } from "./move.js";
 import { hiddenGhost, immunityCure, loveCanceler, moveEndAbilities, onDamageAbility, soundproofBlocks } from "./abilities.js";
-import { heldItemEffects, moveEndItemEffects } from "./held-items.js";
+import { berryCureMessage, heldItemEffects, moveEndItemEffects } from "./held-items.js";
 import {
   encoredSlotOf,
   isMoveUsable,
@@ -530,8 +530,8 @@ function moveEnd(core: BattleCore, ctx: MoveContext): void {
       user.hp !== user.maxHp &&
       user.hp !== 0
     ) {
-      core.emit({ type: "held-item", side: ctx.attacker, item: user.instance.heldItem ?? "shell-bell" });
-      core.heal(ctx.attacker, Math.max(Math.trunc(ctx.hpDealt / user.hold.param), 1), "item");
+      core.emit({ type: "held-item", side: ctx.attacker, item: user.instance.heldItem ?? "shell-bell", message: "restored-hp-a-little" });
+      core.heal(ctx.attacker, Math.max(Math.trunc(ctx.hpDealt / user.hold.param), 1), "item", true);
     }
   }
 }
@@ -542,15 +542,14 @@ export function statusBerry(core: BattleCore, side: BattlerId): boolean {
   const check = STATUS_BERRIES[mon.hold.effect];
   if (!check || !check(core, side)) return false;
   const item = mon.instance.heldItem!;
-  core.emit({ type: "held-item", side, item });
   const effect = mon.hold.effect;
-  if (effect === "CURE_CONFUSION" || effect === "CURE_STATUS") {
-    if (core.state.volatile[side].confusion > 0) {
-      core.state.volatile[side].confusion = 0;
-      core.emit({ type: "confusion-ended", side });
-    }
+  const confused = (effect === "CURE_CONFUSION" || effect === "CURE_STATUS") && core.state.volatile[side].confusion > 0;
+  core.emit({ type: "held-item", side, item, ...berryCureMessage(effect, mon.instance.status, confused, true) });
+  if (confused) {
+    core.state.volatile[side].confusion = 0;
+    core.emit({ type: "confusion-ended", side, quiet: true });
   }
-  if (effect !== "CURE_CONFUSION") core.cureStatus(side);
+  if (effect !== "CURE_CONFUSION") core.cureStatus(side, true);
   consumeHeldItem(core.state, side);
   return true;
 }
@@ -565,20 +564,20 @@ export function endTurnAbility(core: BattleCore, side: BattlerId): void {
   switch (mon.ability) {
     case "rain-dish":
       if (core.weather() === "rain" && mon.maxHp > mon.hp) {
-        core.emit({ type: "ability", side, ability: "rain-dish" });
-        core.heal(side, Math.max(Math.trunc(mon.maxHp / 16), 1), "ability");
+        core.emit({ type: "ability", side, ability: "rain-dish", message: "restored-hp-a-little" });
+        core.heal(side, Math.max(Math.trunc(mon.maxHp / 16), 1), "ability", true);
       }
       return;
     case "shed-skin":
       if (mon.instance.status && core.random() % 3 === 0) {
-        core.emit({ type: "ability", side, ability: "shed-skin" });
-        core.cureStatus(side);
+        core.emit({ type: "ability", side, ability: "shed-skin", message: "cured-problem", status: mon.instance.status });
+        core.cureStatus(side, true);
       }
       return;
     case "speed-boost":
       if (mon.volatile.stages.speed < 6 && mon.volatile.firstTurn !== 2) {
-        core.emit({ type: "ability", side, ability: "speed-boost" });
-        core.changeStat(side, "speed", 1, { certain: true, byOpponent: false });
+        core.emit({ type: "ability", side, ability: "speed-boost", message: "raised-speed" });
+        core.changeStat(side, "speed", 1, { certain: true, byOpponent: false, quiet: true });
       }
       return;
     case "truant":
@@ -603,6 +602,7 @@ export function weatherDamage(core: BattleCore, side: BattlerId): void {
     if (!hasType(mon, "ice") && !hidden) damage = Math.max(Math.trunc(mon.maxHp / 16), 1);
   }
   if (damage === 0) return;
+  core.message(weather === "sandstorm" ? "buffeted-by-sandstorm" : "pelted-by-hail", { side });
   core.damage(side, damage, "weather");
   core.checkFaint(side);
 }

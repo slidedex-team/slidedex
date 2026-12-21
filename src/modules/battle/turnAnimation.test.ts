@@ -168,3 +168,14 @@ test("Pursuit na troca: o \"volte!\" aparece antes do golpe e continua na caixa 
   assert.ok(first >= 0 && first < move && move < recall, kinds(steps).join(", "));
   assert.ok(!/volte!/.test(text(steps[recall]!)), "o recolher não repete a frase");
 });
+
+test("Drizzle: a frase da habilidade fica na caixa de texto durante a animação da chuva (BattleScript_DrizzleActivates)", () => {
+  const events: FieldEvent[] = [
+    { type: "ability", side: "foe", ability: "drizzle", message: "weather-started" },
+    { type: "weather", weather: "rain", state: "start", quiet: true },
+  ];
+  const steps = turnAnimationSteps({ container, before: scene, after: scene, roster: scene, events, context });
+  const rain = steps.find((step) => step.kind === "general") as Extract<AnimationStep, { kind: "general" }>;
+  assert.deepEqual(rain.animation, { kind: "general", name: "Rain" });
+  assert.deepEqual(rain.scene.textbox, { mode: "message", text: "Drizzle de Pidgey selvagem fez chover!" });
+});

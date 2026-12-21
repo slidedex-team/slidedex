@@ -67,6 +67,8 @@ export interface StatChangeOptions {
   allowMessages?: boolean;
   notProtectAffected?: boolean;
   byOpponent?: boolean;
+  /** a frase sai em outro evento (Intimidate, Speed Boost, berry); o stat-change só anima */
+  quiet?: boolean;
 }
 
 const SHIELD_DUST_BLOCKS = new Set<MoveEffect["type"]>(["status", "confusion", "flinch", "tri-attack"]);
@@ -225,7 +227,7 @@ export class BattleCore {
     this.instance(side).hp = hp;
   }
 
-  damage(side: BattlerId, amount: number, cause: DamageCause, extra: { effectiveness?: number; critical?: boolean } = {}): number {
+  damage(side: BattlerId, amount: number, cause: DamageCause, extra: { effectiveness?: number; critical?: boolean; quiet?: boolean } = {}): number {
     const mon = this.combatant(side);
     const dealt = Math.min(Math.max(amount, 0), mon.hp);
     const hp = mon.hp - dealt;
@@ -240,17 +242,18 @@ export class BattleCore {
       effectiveness: extra.effectiveness ?? 1,
       critical: extra.critical ?? false,
       cause,
+      ...(extra.quiet ? { quiet: true as const } : {}),
     });
     return dealt;
   }
 
-  heal(side: BattlerId, amount: number, cause: string): number {
+  heal(side: BattlerId, amount: number, cause: string, quiet = false): number {
     const mon = this.combatant(side);
     if (mon.hp === 0 && cause !== "revive") return 0;
     const healed = Math.min(Math.max(amount, 0), mon.maxHp - mon.hp);
     const hp = mon.hp + healed;
     this.setHp(side, hp);
-    this.emit({ type: "heal", side, amount: healed, hp, maxHp: mon.maxHp, cause });
+    this.emit({ type: "heal", side, amount: healed, hp, maxHp: mon.maxHp, cause, ...(quiet ? { quiet: true as const } : {}) });
     return healed;
   }
 
@@ -302,22 +305,22 @@ export class BattleCore {
     else state.sleepTurns.party[state.active] = turns;
   }
 
-  setStatus(side: BattlerId, status: MajorStatus, cause?: string): void {
+  setStatus(side: BattlerId, status: MajorStatus, cause?: string, quiet = false): void {
     const instance = this.instance(side);
     instance.status = status;
     if (status === "sleep") this.setSleepTurns(side, (this.random() & 3) + 2);
     if (status === "toxic") this.state.volatile[side].toxicCounter = 0;
-    this.emit(cause ? { type: "status", side, status, cause } : { type: "status", side, status });
+    this.emit({ type: "status", side, status, ...(cause ? { cause } : {}), ...(quiet ? { quiet: true as const } : {}) });
   }
 
-  cureStatus(side: BattlerId): MajorStatus | null {
+  cureStatus(side: BattlerId, quiet = false): MajorStatus | null {
     const instance = this.instance(side);
     const status = instance.status;
     if (!status) return null;
     instance.status = null;
     if (status === "sleep") this.setSleepTurns(side, 0);
     if (status === "toxic") this.state.volatile[side].toxicCounter = 0;
-    this.emit({ type: "status-cured", side, status });
+    this.emit({ type: "status-cured", side, status, ...(quiet ? { quiet: true as const } : {}) });
     return status;
   }
 
@@ -448,8 +451,10 @@ export class BattleCore {
     options: MoveEffectOptions,
   ): MoveEffectOutcome {
     const none: MoveEffectOutcome = { applied: false, doesntAffect: false };
+    const holder = options.affectsUser ? options.target : options.attacker;
+    const ability = options.statusCause ?? "synchronize";
     const blocked = (reason: string): MoveEffectOutcome => {
-      this.emit({ type: "status-blocked", side, status, reason });
+      this.emit({ type: "status-blocked", side, status, reason, ...(options.fromAbility ? { source: { side: holder, ability } } : {}) });
       return none;
     };
     const current = mon.instance.status;
@@ -484,7 +489,9 @@ export class BattleCore {
         if (mon.ability === "immunity") return none;
         break;
     }
-    this.setStatus(side, status, options.statusCause ?? (options.fromAbility ? "synchronize" : undefined));
+    this.setStatus(side, status, options.fromAbility ? ability : undefined, options.fromAbility);
+    // gGotPoisonedStringIds etc. com B_MSG_STATUSED_BY_ABILITY: "X's STATIC paralyzed Y!" no lugar da frase do status
+    if (options.fromAbility) this.emit({ type: "ability", side: holder, ability, message: "status-inflicted", target: side, status });
     onMajorStatusSet(this.state, side, status);
     if (
       !options.fromAbility &&
@@ -492,7 +499,6 @@ export class BattleCore {
       (status === "poison" || status === "toxic" || status === "paralysis" || status === "burn") &&
       mon.ability === "synchronize"
     ) {
-      this.emit({ type: "ability", side, ability: "synchronize" });
       this.setMoveEffect(
         { type: "status", status: status === "toxic" ? "poison" : status },
         { attacker: side, target: options.attacker, primary: true, certain: false, affectsUser: false, fromAbility: true },
@@ -519,11 +525,11 @@ export class BattleCore {
         return false;
       }
       if (byOpponent && mon.ability === "keen-eye" && !options.certain && stat === "accuracy") {
-        if (options.allowMessages) this.emit({ type: "ability", side, ability: mon.ability, message: "stat-loss-prevented" });
+        if (options.allowMessages) this.emit({ type: "ability", side, ability: mon.ability, message: "stat-loss-prevented", stat });
         return false;
       }
       if (byOpponent && mon.ability === "hyper-cutter" && !options.certain && stat === "attack") {
-        if (options.allowMessages) this.emit({ type: "ability", side, ability: mon.ability, message: "stat-loss-prevented" });
+        if (options.allowMessages) this.emit({ type: "ability", side, ability: mon.ability, message: "stat-loss-prevented", stat });
         return false;
       }
       if (byOpponent && mon.ability === "shield-dust" && !options.allowMessages) return false;
@@ -532,7 +538,7 @@ export class BattleCore {
     const capped = delta < 0 ? before === MIN_STAT_STAGE : before === MAX_STAT_STAGE;
     stages[stat] = Math.min(Math.max(before + delta, MIN_STAT_STAGE), MAX_STAT_STAGE);
     if (capped && delta > 0 && !options.allowMessages) return false;
-    this.emit({ type: "stat-change", side, stat, stages: delta, capped });
+    this.emit({ type: "stat-change", side, stat, stages: delta, capped, ...(options.quiet ? { quiet: true as const } : {}) });
     return !capped;
   }
 

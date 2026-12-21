@@ -99,7 +99,8 @@ export interface BattleView {
 
 export type BattleEventOf<B extends string> =
   | { type: "battle-start"; foe: BattlerViewOf<B> }
-  | { type: "send-out"; side: B; partyIndex: number; name: string }
+  /** `quiet`: arrastado pelo Roar/Whirlwind, a frase é a do "dragged-out" */
+  | { type: "send-out"; side: B; partyIndex: number; name: string; quiet?: true }
   /** `announced`: a frase da volta já saiu antes do Pursuit (mensagem "return-mon"); aqui só a animação de recolher. */
   | { type: "withdraw"; side: B; partyIndex: number; name: string; announced?: true }
   | { type: "move-used"; side: B; move: string }
@@ -107,25 +108,28 @@ export type BattleEventOf<B extends string> =
   | { type: "move-failed"; side: B; move: string; reason: string; target?: B; ability?: string }
   | { type: "move-missed"; side: B; move: string }
   | { type: "no-pp"; side: B; move: string }
-  | { type: "damage"; side: B; amount: number; hp: number; maxHp: number; effectiveness: number; critical: boolean; cause: "move" | "recoil" | "status" | "weather" | "confusion" | "disobedient" | "leech-seed" | "item" | "other" }
-  | { type: "heal"; side: B; amount: number; hp: number; maxHp: number; cause: string }
+  /** `quiet`: a frase do jogo sai em outro evento (habilidade, item segurado); este só move a barra ou a animação */
+  | { type: "damage"; side: B; amount: number; hp: number; maxHp: number; effectiveness: number; critical: boolean; cause: "move" | "recoil" | "status" | "weather" | "confusion" | "disobedient" | "leech-seed" | "item" | "other"; quiet?: true }
+  | { type: "heal"; side: B; amount: number; hp: number; maxHp: number; cause: string; quiet?: true }
   | { type: "multi-hit"; side: B; hits: number }
-  | { type: "effectiveness"; side: B; effectiveness: number }
-  | { type: "status"; side: B; status: MajorStatus; cause?: string }
+  | { type: "effectiveness"; side: B; effectiveness: number; quiet?: true }
+  | { type: "status"; side: B; status: MajorStatus; cause?: string; quiet?: true }
   | { type: "status-cured"; side: B; status: MajorStatus; /** a mensagem é de outro evento (a Poké Flute) */ quiet?: boolean }
-  | { type: "status-blocked"; side: B; status: MajorStatus; reason: string }
+  /** `source`: a habilidade que tentou dar o status (Synchronize), quando não veio de golpe */
+  | { type: "status-blocked"; side: B; status: MajorStatus; reason: string; source?: { side: B; ability: string } }
   | { type: "status-tick"; side: B; status: MajorStatus | "confusion" }
   | { type: "confused"; side: B }
-  | { type: "confusion-ended"; side: B }
+  | { type: "confusion-ended"; side: B; quiet?: true }
   | { type: "flinch"; side: B }
-  | { type: "stat-change"; side: B; stat: BattleStat; stages: number; capped: boolean }
-  | { type: "weather"; weather: BattleView["weather"]; state: "start" | "continue" | "end" }
-  | { type: "ability"; side: B; ability: string; message?: string }
-  | { type: "held-item"; side: B; item: string; message?: string }
+  | { type: "stat-change"; side: B; stat: BattleStat; stages: number; capped: boolean; quiet?: true }
+  | { type: "weather"; weather: BattleView["weather"]; state: "start" | "continue" | "end"; quiet?: true }
+  /** `target`, `move`, `status` e `stat`: o que a frase do jogo cita além de quem tem a habilidade ou o item */
+  | { type: "ability"; side: B; ability: string; message?: string; target?: B; move?: string; status?: MajorStatus | "confusion" | "love"; stat?: BattleStat }
+  | { type: "held-item"; side: B; item: string; message?: string; status?: MajorStatus | "confusion" | "love"; stat?: BattleStat }
   | { type: "faint"; side: B; partyIndex: number }
   | { type: "item-used"; item: string; partyIndex: number | null; side?: B }
   | { type: "ball-thrown"; ball: string; shakes: 0 | 1 | 2 | 3; caught: boolean }
-  | { type: "run"; success: boolean }
+  | { type: "run"; success: boolean; quiet?: true }
   | { type: "exp-gained"; partyIndex: number; amount: number }
   | { type: "evs-gained"; partyIndex: number; evs: Partial<StatBlock> }
   | { type: "level-up"; partyIndex: number; level: number; stats: StatBlock }

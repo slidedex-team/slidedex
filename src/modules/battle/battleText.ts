@@ -139,7 +139,7 @@ const MESSAGES: Record<string, string> = {
   "nature-power": "Nature Power virou {move}!",
   "castform-transformed": "{who} se transformou!",
   traced: "{who} copiou {ability} de {target} com Trace!",
-  "type-changed": "{who} agora é do tipo {type}!",
+  "type-changed": "{ability} de {who} o deixou do tipo {type}!",
   "fell-in-love": "{who} se apaixonou!",
   "love-cured": "{who} superou a paixão!",
   "in-love": "{who} está apaixonado por {target}!",
@@ -232,7 +232,108 @@ const MESSAGES: Record<string, string> = {
   "spikes-scattered": "Espinhos se espalharam aos pés de {who}!",
   "spikes-hurt": "{who} se machucou nos espinhos!",
   "spikes-blown-away": "{who} se livrou dos espinhos!",
+  "protected-itself": "{who} se protegeu!",
+  "braced-itself": "{who} se preparou!",
+  "dragged-out": "{who} foi arrastado para a batalha!",
+  "ready-to-help": "{who} está pronto para ajudar {target}!",
+  "soothing-aroma": "Um aroma calmante se espalhou pela área!",
+  "intimidate-cut": "{ability} de {who} reduz o Ataque de {target}!",
+  "buffeted-by-sandstorm": "{who} é atingido pela tempestade de areia!",
+  "pelted-by-hail": "{who} é atingido pelo granizo!",
+  "energy-drained": "{who} teve a energia drenada!",
+  "dream-eaten": "O sonho de {who} foi devorado!",
 };
+
+/** B_BUFF1 dos "cured its X problem" (gStatusConditionString_*). */
+const PROBLEMS: Record<string, string> = {
+  poison: "o envenenamento",
+  toxic: "o envenenamento",
+  sleep: "o sono",
+  paralysis: "a paralisia",
+  burn: "a queimadura",
+  freeze: "o congelamento",
+  confusion: "a confusão",
+  love: "a paixão",
+};
+
+/** gGotPoisonedStringIds e os outros com B_MSG_STATUSED_BY_ABILITY. */
+const STATUS_BY_ABILITY: Record<MajorStatus, string> = {
+  poison: "{ability} de {who} envenenou {target}!",
+  toxic: "{ability} de {who} envenenou {target}!",
+  paralysis: "{ability} de {who} paralisou {target}! Talvez não consiga se mover!",
+  burn: "{ability} de {who} queimou {target}!",
+  sleep: "{ability} de {who} fez {target} dormir!",
+  freeze: "{ability} de {who} congelou {target}!",
+};
+
+/** Frase do jogo depois da etiqueta da habilidade, pela `message` do evento (o printstring do BattleScript da habilidade). */
+const ABILITY_TEXT: Record<string, string> = {
+  "prevented-intimidate": "{ability} de {who} impediu que o Intimidate de {target} funcionasse!",
+  "blocks-move": "{ability} de {who} bloqueia {move}!",
+  "fire-power-raised": "{ability} de {who} aumentou o poder do fogo!",
+  "made-useless": "{ability} de {who} tornou {move} inútil!",
+  "restored-hp": "{who} recuperou HP com {ability}!",
+  "hurt-attacker": "{ability} de {who} machucou {target}!",
+  infatuated: "{ability} de {who} deixou {target} apaixonado!",
+  "cured-problem": "{ability} de {who} curou {problem}!",
+  "restored-hp-a-little": "{ability} de {who} restaurou um pouco de HP!",
+  "raised-speed": "{ability} de {who} aumentou a Velocidade!",
+  "took-attack": "{ability} de {who} atraiu o ataque!",
+  "flinch-prevented": "{ability} de {who} impede o recuo!",
+  "confusion-prevented": "{ability} de {who} impede a confusão!",
+  "sucked-up-ooze": "Absorveu o {ability}!",
+  "ohko-prevented": "{who} foi protegido por {ability}!",
+  "prevents-escape": "{who} impede a fuga com {ability}!",
+  "prevents-switching": "{ability} de {who} impede a troca!",
+  "anchors-itself": "{who} se fixou com {ability}!",
+  "prevents-romance": "{ability} de {who} impede a paixão!",
+  "fled-using": "{who} fugiu usando {ability}!",
+  "ground-miss": "{who} faz os golpes de Terra errarem com {ability}!",
+  "avoided-damage": "{who} evitou o dano com {ability}!",
+};
+
+/** STRINGID_PKMNMADEITRAIN / PKMNSXINTENSIFIEDSUN / PKMNSXWHIPPEDUPSANDSTORM no lugar da frase do clima. */
+const WEATHER_ABILITY_TEXT: Record<string, string> = {
+  drizzle: "{ability} de {who} fez chover!",
+  drought: "{ability} de {who} intensificou a luz do sol!",
+  "sand-stream": "{ability} de {who} levantou uma tempestade de areia!",
+};
+
+/** Frase do jogo depois da etiqueta do item segurado (BattleScript_ItemHealHP_*, BattleScript_BerryCure*, ervas...). */
+const HELD_ITEM_TEXT: Record<string, string> = {
+  "hung-on": "{who} aguentou firme usando {item}!",
+  "restored-hp-a-little": "{item} de {who} restaurou um pouco de HP!",
+  "restored-health": "{item} de {who} restaurou a saúde!",
+  "restored-status": "{item} de {who} restaurou os atributos!",
+  "cured-infatuation": "{item} de {who} curou a paixão!",
+  "cured-problem": "{item} de {who} curou {problem}!",
+  "normalized-status": "{item} de {who} normalizou o status!",
+  "stat-rose": "Usando {item}, {stat} de {who} aumentou!",
+  "stat-rose-sharply": "Usando {item}, {stat} de {who} aumentou muito!",
+  "getting-pumped": "{who} usou {item} para se concentrar!",
+  "fled-using-item": "{who} fugiu usando {item}!",
+};
+
+/** O nome do atributo no meio da frase ("o Ataque"). */
+const statName = (stat: BattleStat) => STAT_NAMES[stat].charAt(0).toLowerCase() + STAT_NAMES[stat].slice(1);
+
+function abilityText(event: Extract<FieldEvent, { type: "ability" }>): string | undefined {
+  if (event.message === "weather-started") return WEATHER_ABILITY_TEXT[event.ability];
+  if (event.message === "status-inflicted") return event.status && event.status !== "confusion" && event.status !== "love" ? STATUS_BY_ABILITY[event.status] : undefined;
+  if (event.message === "made-ineffective") return event.move ? "{ability} de {who} tornou {move} ineficaz!" : "{ability} de {who} tornou o golpe ineficaz!";
+  if (event.message === "stat-loss-prevented") return event.stat ? "{ability} de {who} impede a perda de {stat}!" : "{ability} de {who} impede a perda de atributos!";
+  return event.message ? ABILITY_TEXT[event.message] : undefined;
+}
+
+/** status-blocked: STRINGID_PKMNSTAYEDAWAKEUSING, os gPSN/PRLZ/BRNPreventionStringIds e, vindo de habilidade, PKMNSXPREVENTSYSZ / PKMNSXHADNOEFFECTONY. */
+function statusBlockedText(event: Extract<FieldEvent, { type: "status-blocked" }>): string {
+  if (event.source) return event.reason === "type" ? "{sourceAbility} de {source} não teve efeito em {who}!" : "{ability} de {who} impede que {sourceAbility} de {source} funcione!";
+  if (event.reason === "insomnia" || event.reason === "vital-spirit") return "{who} ficou acordado usando {ability}!";
+  if (event.reason === "immunity") return "{ability} de {who} impede o envenenamento!";
+  if (event.reason === "limber") return "{ability} de {who} impede a paralisia!";
+  if (event.reason === "water-veil") return "{ability} de {who} impede queimaduras!";
+  return "Não afeta {who}…";
+}
 
 /**
  * Frase de cada falha de golpe (o printstring / resultmessage do destino em battle_scripts_1.s). {who} é o `target` do evento
@@ -409,10 +510,10 @@ export function battleLines(container: Container, events: BattleEvent[] | FieldE
           const trainer = field.trainers[event.side];
           const taken = Object.entries(field.names).some(([at, name]) => at !== event.side && name === event.name);
           field.names[event.side] = (taken && trainer ? `${event.name} de ${trainer}` : event.name) + (field.suffix?.[event.side] ?? "");
-          sendOut(trainer, event.name);
+          if (!event.quiet) sendOut(trainer, event.name);
         } else if (event.side === "player") {
           context.playerName = event.name;
-          sendOut(undefined, event.name);
+          if (!event.quiet) sendOut(undefined, event.name);
         }
         break;
       case "withdraw":
@@ -434,24 +535,29 @@ export function battleLines(container: Container, events: BattleEvent[] | FieldE
         break;
       case "damage":
         if (event.critical) lines.push("Um golpe crítico!");
+        if (event.quiet) break;
         if (event.cause === "recoil") lines.push(`${who(event.side)} sofreu dano de recuo!`);
-        else if (event.cause === "confusion") lines.push("Ele se feriu na confusão!");
+        // BattleScript_IgnoresAndHitsItself também termina no BattleScript_DoSelfConfusionDmg (STRINGID_ITHURTCONFUSION)
+        else if (event.cause === "confusion" || event.cause === "disobedient") lines.push("Ele se feriu na confusão!");
         else if (event.cause === "leech-seed") lines.push(`A Leech Seed drenou a energia de ${who(event.side)}!`);
         break;
       case "heal":
-        if (event.cause === "move" || event.cause === "rest" || event.cause === "drain") lines.push(`${who(event.side)} recuperou HP!`);
+        if (event.quiet) break;
+        // STRINGID_PKMNREGAINEDHEALTH: Recover e afins, Present (BattleScript_PresentHealTarget) e Wish (depois do "came true")
+        if (event.cause === "move" || event.cause === "rest" || event.cause === "drain" || event.cause === "present" || event.cause === "wish") lines.push(`${who(event.side)} recuperou HP!`);
         else if (event.cause === "item") lines.push(`${who(event.side)} recuperou ${event.amount} de HP!`);
         break;
       case "multi-hit":
         lines.push(`Acertou ${event.hits} ${event.hits === 1 ? "vez" : "vezes"}!`);
         break;
       case "effectiveness":
+        if (event.quiet) break;
         if (event.effectiveness === 0) lines.push(`Não afeta ${who(event.side)}…`);
         else if (event.effectiveness > 1) lines.push("É super efetivo!");
         else if (event.effectiveness < 1) lines.push("Não é muito efetivo…");
         break;
       case "status":
-        lines.push(fill(container, STATUS_GAINED[event.status], context, event.side));
+        if (!event.quiet) lines.push(fill(container, STATUS_GAINED[event.status], context, event.side));
         break;
       case "status-cured": {
         if (event.quiet) break;
@@ -462,7 +568,12 @@ export function battleLines(container: Container, events: BattleEvent[] | FieldE
         break;
       }
       case "status-blocked":
-        lines.push(`Não afeta ${who(event.side)}…`);
+        lines.push(
+          fill(container, statusBlockedText(event), context, event.side, {
+            ability: event.reason,
+            ...(event.source ? { source: who(event.source.side), sourceAbility: ability(event.source.ability) } : {}),
+          }),
+        );
         break;
       case "status-tick":
         lines.push(fill(container, STATUS_TICK[event.status], context, event.side));
@@ -471,26 +582,35 @@ export function battleLines(container: Container, events: BattleEvent[] | FieldE
         lines.push(`${who(event.side)} ficou confuso!`);
         break;
       case "confusion-ended":
-        lines.push(`${who(event.side)} não está mais confuso!`);
+        if (!event.quiet) lines.push(`${who(event.side)} não está mais confuso!`);
         break;
       case "flinch":
         lines.push(`${who(event.side)} recuou e não conseguiu se mover!`);
         break;
       case "stat-change": {
+        if (event.quiet) break;
         const stat = `${STAT_NAMES[event.stat]} de ${who(event.side)}`;
         if (event.capped) lines.push(`${stat} não pode ${event.stages > 0 ? "aumentar" : "diminuir"} mais!`);
         else lines.push(`${stat} ${event.stages > 0 ? "aumentou" : "diminuiu"}${Math.abs(event.stages) >= 2 ? " muito" : ""}!`);
         break;
       }
       case "weather":
-        if (event.weather) lines.push(WEATHER_TEXT[event.weather][event.state]);
+        if (event.weather && !event.quiet) lines.push(WEATHER_TEXT[event.weather][event.state]);
         break;
-      case "ability":
+      case "ability": {
         lines.push(`-# [${ability(event.ability)} de ${who(event.side)}]`);
+        const template = abilityText(event);
+        const extra = { ability: event.ability, target: event.target ?? "", move: event.move ?? "", problem: PROBLEMS[event.status ?? ""] ?? "", stat: event.stat ? STAT_NAMES[event.stat].replace(/^(O|A) /, "") : "" };
+        if (template) lines.push(fill(container, template, context, event.side, extra));
         break;
-      case "held-item":
+      }
+      case "held-item": {
         lines.push(`-# [${item(event.item)} de ${who(event.side)}]`);
+        const template = event.message ? HELD_ITEM_TEXT[event.message] : undefined;
+        const extra = { item: event.item, problem: PROBLEMS[event.status ?? ""] ?? "", stat: event.stat ? statName(event.stat) : "" };
+        if (template) lines.push(fill(container, template, context, event.side, extra));
         break;
+      }
       case "faint":
         lines.push(`**${field ? who(event.side) : event.side === "foe" ? context.foeName : (context.partyNames[event.partyIndex] ?? context.playerName)}** desmaiou!`);
         break;
@@ -504,6 +624,7 @@ export function battleLines(container: Container, events: BattleEvent[] | FieldE
         lines.push(event.caught ? `Peguei! **${context.foeName.replace(/ selvagem$/, "")}** foi capturado!` : BALL_SHAKES[event.shakes]!);
         break;
       case "run":
+        if (event.quiet) break;
         lines.push(event.success ? "Você fugiu sem problemas!" : "Não conseguiu fugir!");
         break;
       case "exp-gained":
@@ -528,6 +649,9 @@ export function battleLines(container: Container, events: BattleEvent[] | FieldE
           if (isBattlerId(event.params?.side)) withdrawLine(event.params.side, String(event.params.name ?? ""));
           break;
         }
+        // gText_PkmnsXPreventsSwitching / STRINGID_PREVENTSESCAPE já saíram na frase da habilidade
+        const previous = events[index - 1];
+        if ((event.key === "cant-switch" || event.key === "cant-escape") && previous?.type === "ability" && (previous.message === "prevents-switching" || previous.message === "prevents-escape")) break;
         if (event.key === "trainer-battle-start") {
           const foes = String(event.params?.foe ?? "");
           lines.push(`**${foes}** ${event.params?.format === "multi" || foes.includes(" & ") ? "querem" : "quer"} batalhar!`);

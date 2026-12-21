@@ -128,7 +128,8 @@ export function typeCalc2(ctx: MoveContext): void {
   if (result.levitate) {
     ctx.flags.missed = true;
     ctx.flags.doesntAffect = true;
-    ctx.emit({ type: "ability", side: ctx.defender, ability: "levitate" });
+    ctx.groundMiss = true;
+    ctx.emit({ type: "ability", side: ctx.defender, ability: "levitate", message: "ground-miss" });
     return;
   }
   if (result.noEffect) {
@@ -137,7 +138,7 @@ export function typeCalc2(ctx: MoveContext): void {
   }
   if (result.wonderGuard) {
     ctx.flags.missed = true;
-    ctx.emit({ type: "ability", side: ctx.defender, ability: "wonder-guard" });
+    ctx.emit({ type: "ability", side: ctx.defender, ability: "wonder-guard", message: "avoided-damage" });
   }
 }
 

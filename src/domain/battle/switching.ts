@@ -63,7 +63,7 @@ export function switchBattler(core: BattleCore, battler: BattlerId, partyIndex: 
   onSwitchIn(core, battler, previous);
   core.fainted.delete(battler);
   const instance = core.instance(battler);
-  core.emit({ type: "send-out", side: battler, partyIndex, name: displayName(core.data, instance) });
+  core.emit({ type: "send-out", side: battler, partyIndex, name: displayName(core.data, instance), ...(options.dragged ? { quiet: true as const } : {}) });
   if (options.dragged) core.message("dragged-out", { side: battler });
   npcOnSwitchIn(core, battler);
   spikesOnSwitchIn(core, battler);

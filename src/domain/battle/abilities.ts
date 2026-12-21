@@ -6,7 +6,7 @@ import { hasType, type Combatant } from "./combatant.js";
 import type { BattleCore } from "./core.js";
 import { heldItemEffects, moveEndItemEffects, recordChoiceMove, switchInItemEffects } from "./held-items.js";
 import type { MoveContext } from "./move.js";
-import { opposite, partnerOf, sideOf, type Weather } from "./state.js";
+import { MIN_STAT_STAGE, opposite, partnerOf, sideOf, type Weather } from "./state.js";
 import type { BattlerId } from "./types.js";
 const CASTFORM = 351;
 const WEATHER_ABILITIES: Readonly<Record<string, Weather>> = { drizzle: "rain", drought: "sun", "sand-stream": "sandstorm" };
@@ -77,8 +77,8 @@ function switchInAbilityEffect(core: BattleCore, side: BattlerId): void {
   if (weather) {
     if (state.weather?.kind === weather && state.weather.permanent) return;
     state.weather = { kind: weather, turns: 0, permanent: true };
-    core.emit({ type: "ability", side, ability: mon.ability });
-    core.emit({ type: "weather", weather, state: "start" });
+    core.emit({ type: "ability", side, ability: mon.ability, message: "weather-started" });
+    core.emit({ type: "weather", weather, state: "start", quiet: true });
     forecastCheck(core);
     return;
   }
@@ -101,9 +101,18 @@ function intimidate(core: BattleCore, side: BattlerId): void {
   const targets = core.isDouble ? core.foesOf(side) : [opposite(side)];
   if (!core.isDouble && (core.isFainted(targets[0]!) || hasSubstitute(core.state, targets[0]!))) return;
   core.emit({ type: "ability", side, ability: "intimidate" });
+  // BattleScript_IntimidateActivationAnimLoop: Substitute, Mist e Ataque já em -6 falham calados; Clear Body, Hyper Cutter
+  // e White Smoke imprimem STRINGID_PREVENTEDFROMWORKING; senão a animação e STRINGID_PKMNCUTSATTACKWITH
   for (const target of targets) {
     if (core.isFainted(target) || hasSubstitute(core.state, target)) continue;
-    core.changeStat(target, "attack", -1, { allowMessages: true, byOpponent: true, notProtectAffected: true });
+    const foe = core.combatant(target);
+    if (foe.ability === "clear-body" || foe.ability === "hyper-cutter" || foe.ability === "white-smoke") {
+      core.emit({ type: "ability", side: target, ability: foe.ability, message: "prevented-intimidate", target: side });
+      continue;
+    }
+    if (core.state.sides[sideOf(target)].mist > 0 || foe.volatile.stages.attack === MIN_STAT_STAGE) continue;
+    core.changeStat(target, "attack", -1, { certain: true, byOpponent: true, notProtectAffected: true, quiet: true });
+    core.message("intimidate-cut", { side, target, ability: "intimidate" });
   }
 }
 
@@ -155,7 +164,7 @@ export function switchOutAbilities(core: BattleCore, side: BattlerId): void {
   const mon = core.combatant(side);
   if (mon.ability !== "natural-cure" || !mon.instance.status) return;
   core.emit({ type: "ability", side, ability: "natural-cure" });
-  core.cureStatus(side);
+  core.cureStatus(side, true);
 }
 
 /** HandleFaintedMonActions caso 6, depois de cada ação e no fim do turno. */
@@ -168,7 +177,7 @@ export function afterActionEffects(core: BattleCore): void {
 export function soundproofBlocks(core: BattleCore, attacker: BattlerId, move: MoveData, target: BattlerId = opposite(attacker)): boolean {
   if (!SOUND_MOVES.has(move.name)) return false;
   if (core.combatant(target).ability !== "soundproof") return false;
-  core.emit({ type: "ability", side: target, ability: "soundproof", message: "blocks-move" });
+  core.emit({ type: "ability", side: target, ability: "soundproof", message: "blocks-move", move: move.name });
   return true;
 }
 
@@ -192,7 +201,7 @@ export function absorbedByAbility(ctx: MoveContext): boolean {
         foe.volatile.flashFire = true;
         ctx.emit({ type: "ability", side, ability: "flash-fire", message: "fire-power-raised" });
       } else {
-        ctx.emit({ type: "ability", side, ability: "flash-fire", message: "made-ineffective" });
+        ctx.emit({ type: "ability", side, ability: "flash-fire", message: "made-ineffective", move: ctx.move.name });
       }
       return true;
     default:
@@ -200,7 +209,7 @@ export function absorbedByAbility(ctx: MoveContext): boolean {
   }
   if (!heals) return false;
   if (foe.hp === foe.maxHp) {
-    ctx.emit({ type: "ability", side, ability: foe.ability, message: "made-useless" });
+    ctx.emit({ type: "ability", side, ability: foe.ability, message: "made-useless", move: ctx.move.name });
   } else {
     ctx.emit({ type: "ability", side, ability: foe.ability, message: "restored-hp" });
     ctx.core.heal(side, Math.max(Math.trunc(foe.maxHp / 4), 1), "ability");
@@ -214,9 +223,7 @@ function contactStatus(core: BattleCore, attacker: BattlerId, holder: BattlerId,
     { attacker, target: holder, primary: false, certain: false, affectsUser: true, fromAbility: true, statusCause: ability },
   );
   if (!outcome.applied) return;
-  core.emit({ type: "ability", side: holder, ability, message: "status-inflicted" });
   if (!SYNCHRONIZED.has(status) || core.combatant(attacker).ability !== "synchronize") return;
-  core.emit({ type: "ability", side: attacker, ability: "synchronize" });
   core.setMoveEffect(
     { type: "status", status: status === "toxic" ? "poison" : status },
     { attacker, target: holder, primary: true, certain: false, affectsUser: false, fromAbility: true },
@@ -237,12 +244,12 @@ export function onDamageAbility(core: BattleCore, ctx: MoveContext): void {
       if (!ctx.noEffect && !ctx.isStruggle && ctx.move.power !== 0 && ctx.targetDamaged && !hasType(holder, ctx.moveType) && holder.hp !== 0) {
         holder.volatile.types = [ctx.moveType, ctx.moveType];
         core.emit({ type: "ability", side: holderSide, ability: "color-change", message: "type-changed" });
-        core.message("type-changed", { side: holderSide, type: ctx.moveType });
+        core.message("type-changed", { side: holderSide, type: ctx.moveType, ability: "color-change" });
       }
       return;
     case "rough-skin":
       if (landed && contact) {
-        core.emit({ type: "ability", side: holderSide, ability: "rough-skin", message: "hurt-attacker" });
+        core.emit({ type: "ability", side: holderSide, ability: "rough-skin", message: "hurt-attacker", target: attackerSide });
         core.damage(attackerSide, Math.max(Math.trunc(attacker.maxHp / 16), 1), "other");
         core.checkFaint(attackerSide);
       }
@@ -278,8 +285,7 @@ export function onDamageAbility(core: BattleCore, ctx: MoveContext): void {
         return;
       }
       attacker.volatile.infatuatedWith = holderSide;
-      core.emit({ type: "ability", side: holderSide, ability: "cute-charm", message: "infatuated" });
-      core.message("fell-in-love", { side: attackerSide });
+      core.emit({ type: "ability", side: holderSide, ability: "cute-charm", message: "infatuated", target: attackerSide });
       return;
     }
   }
@@ -291,14 +297,14 @@ export function immunityCure(core: BattleCore): void {
     const mon = core.combatant(side);
     const cure = IMMUNITY_CURES[mon.ability]?.(mon) ?? null;
     if (!cure) continue;
-    core.emit({ type: "ability", side, ability: mon.ability, message: "cured-problem" });
-    if (cure === "status") core.cureStatus(side);
+    // BattleScript_AbilityCuredStatus: só STRINGID_PKMNSXCUREDITSYPROBLEM
+    core.emit({ type: "ability", side, ability: mon.ability, message: "cured-problem", status: cure === "status" ? mon.instance.status! : cure });
+    if (cure === "status") core.cureStatus(side, true);
     else if (cure === "confusion") {
       mon.volatile.confusion = 0;
-      core.emit({ type: "confusion-ended", side });
+      core.emit({ type: "confusion-ended", side, quiet: true });
     } else {
       mon.volatile.infatuatedWith = null;
-      core.message("love-cured", { side });
     }
   }
 }
