@@ -434,16 +434,22 @@ function assembleBattleCard(
 export async function cardOptions(container: Container, userId: string, state: string, view: BattleView, npc?: NpcCardInfo): Promise<BattleCardOptions> {
   // FLAG_SET_SEEN: o Pokémon do outro lado entrou na Pokédex ao aparecer (o Fantasma sem a Silph Scope não conta)
   const shown = [view.foe.ghost === "hidden" || npc?.foeAbsent ? 0 : view.foe.species, npc?.double?.view.positions.foe2?.species ?? 0];
-  await container.pokedex?.markSeen(userId, shown.filter((species) => species > 0));
-  const sceneOff = (await battleSceneOff(container, userId)) ? { sceneOff: true } : {};
+  // as consultas não dependem uma da outra: vão juntas ao banco
+  const [, off, female, owned] = await Promise.all([
+    container.pokedex?.markSeen(userId, shown.filter((species) => species > 0)),
+    battleSceneOff(container, userId),
+    !npc && view.safari ? container.trainers.find(userId).then((trainer) => trainer?.gender === "female") : undefined,
+    !npc && view.foe.ghost !== "hidden" ? container.pokemon.ownedSpecies(userId) : undefined,
+  ]);
+  const sceneOff = off ? { sceneOff: true } : {};
   if (npc) {
     const parsed = JSON.parse(state) as { trainers?: { side: string; party: PokemonInstance[] }[] };
     const party = parsed.trainers?.find((trainer) => trainer.side === "player")?.party;
     return { versionGroup: versionGroupOf(state), foeCaught: false, npc, ...(party ? { party } : {}), ...sceneOff };
   }
   const { party, background } = JSON.parse(state) as { party?: PokemonInstance[]; background?: string };
-  const trainerBack = view.safari ? playerBack(versionGroupOf(state), (await container.trainers.find(userId))?.gender === "female") : undefined;
-  return { versionGroup: versionGroupOf(state), ...(trainerBack ? { trainerBack } : {}), foeCaught: view.foe.ghost !== "hidden" && (await container.pokemon.ownedSpecies(userId)).has(view.foe.species), ...(party ? { party } : {}), ...(background ? { background } : {}), ...sceneOff };
+  const trainerBack = view.safari ? playerBack(versionGroupOf(state), female === true) : undefined;
+  return { versionGroup: versionGroupOf(state), ...(trainerBack ? { trainerBack } : {}), foeCaught: Boolean(owned?.has(view.foe.species)), ...(party ? { party } : {}), ...(background ? { background } : {}), ...sceneOff };
 }
 
 /**
@@ -822,6 +828,7 @@ export async function battleAction(container: Container, userId: string, command
     const final = await finalize(container, row, result.outcome, result.party, result.consumedItems, log, result.view.safari, battle.serialize());
     return battleCard(container, userId, result.view, final, { ...options, ...played });
   }
-  await container.battles.save({ ...row, state: battle.serialize(), log, updatedAt: new Date() });
-  return battleCard(container, userId, result.view, log, { ...(await cardOptions(container, userId, battle.serialize(), result.view)), ...played });
+  const state = battle.serialize();
+  const [, options] = await Promise.all([container.battles.save({ ...row, state, log, updatedAt: new Date() }), cardOptions(container, userId, state, result.view)]);
+  return battleCard(container, userId, result.view, log, { ...options, ...played });
 }
