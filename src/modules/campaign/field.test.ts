@@ -4,7 +4,7 @@ import type { Rng } from "../../domain/pokemon/types.js";
 import { arrive, encounterStep, fishBite, grassRoute, mapEntry, reachable, search, sweetScentEncounter, walk } from "./engine.js";
 import { fieldActions, flyDestinations, flyMapDestinations, flyTo, useFieldAction } from "./field.js";
 import { journeyBlocker, planJourney } from "./journey.js";
-import { snapshot, type ScriptHost } from "./script.js";
+import { sceneObjects, snapshot, startScript, type ScriptHost } from "./script.js";
 import { newGame, type FieldAbilities } from "./state.js";
 import { cellAt, cellBehavior, cellCollision, cellEncounter, isSurfable, loadWorld, type World } from "./world.js";
 
@@ -312,4 +312,85 @@ test("Procurar no mato: vai e volta entre blocos de mato, para no encontro e sem
   // Pallet Town não tem mato
   place(host, "MAP_PALLET_TOWN", 6, 8);
   assert.equal(grassRoute(host, 10), null);
+});
+
+test("checkpartymove: o ovo não conta, mesmo que tenha o golpe (ScrCmd_checkpartymove pula MON_DATA_IS_EGG)", async () => {
+  const { host } = fakeHost();
+  host.state.flags.push("FLAG_BADGE02_GET");
+  place(host, "MAP_THREE_ISLAND_BERRY_FOREST", 23, 18, "up");
+  host.state.vars.VAR_LAST_TALKED = "obj4";
+  host.party = async () => [
+    { id: 1, dex: 83, level: 5, egg: true, moves: ["cut"] },
+    { id: 2, dex: 16, level: 10, moves: ["tackle"] },
+  ];
+  await startScript(host, "EventScript_CutTree", mapEntry);
+  const said = host.state.frames.map((frame) => frame.text).join("\n");
+  assert.doesNotMatch(said, /Quer usar Cut/, "sem ninguém de pé com o Cut, a árvore só é descrita");
+  host.party = async () => [
+    { id: 1, dex: 83, level: 5, egg: true, moves: ["cut"] },
+    { id: 2, dex: 83, level: 20, moves: ["cut"] },
+  ];
+  host.state.frames = [];
+  delete host.state.script;
+  await startScript(host, "EventScript_CutTree", mapEntry);
+  assert.equal(host.state.vars.VAR_RESULT, 1, "o Farfetch'd da segunda posição é quem corta");
+});
+
+test("Strength no menu: só a pé e com a pedra grande logo na frente (SetUpFieldMove_Strength)", () => {
+  const { host } = fakeHost({ moves: { strength: "Machamp", surf: "Lapras" }, rods: [], items: [] });
+  // Victory Road 1F: a pedra em (7, 18)
+  place(host, "MAP_VICTORY_ROAD_1F", 7, 19, "up");
+  assert.ok(fieldActions(host).some((action) => action.key === "f:strength"), "olhando para a pedra");
+  place(host, "MAP_VICTORY_ROAD_1F", 7, 19, "left");
+  assert.ok(!fieldActions(host).some((action) => action.key === "f:strength"), "de lado para a pedra não");
+  place(host, "MAP_VICTORY_ROAD_1F", 7, 21, "up");
+  assert.ok(!fieldActions(host).some((action) => action.key === "f:strength"), "longe da pedra não");
+  place(host, "MAP_VICTORY_ROAD_1F", 7, 19, "up");
+  host.state.surfing = true;
+  assert.ok(!fieldActions(host).some((action) => action.key === "f:strength"), "surfando não");
+});
+
+test("Cut e Rock Smash no menu: com a árvore ou a pedra rachada logo na frente, ela some (SetUpFieldMove_Cut, SetUpFieldMove_RockSmash)", async () => {
+  const { host } = fakeHost({ moves: { cut: "Farfetch'd", "rock-smash": "Geodude" }, rods: [], items: [] });
+  host.rng = never;
+  // Berry Forest: a árvore obj4 em (23, 17)
+  place(host, "MAP_THREE_ISLAND_BERRY_FOREST", 23, 19, "up");
+  assert.ok(!fieldActions(host).some((action) => action.key === "f:cut"), "longe da árvore não");
+  place(host, "MAP_THREE_ISLAND_BERRY_FOREST", 23, 18, "up");
+  assert.ok(fieldActions(host).some((action) => action.key === "f:cut"));
+  await useFieldAction(host, "f:cut", never);
+  assert.ok(!sceneObjects(host.world, host.state).some((object) => object.id === "obj4"), "a árvore foi cortada");
+  // Cerulean Cave 1F: a pedra obj7 em (14, 20)
+  place(host, "MAP_CERULEAN_CAVE_1F", 14, 21, "up");
+  assert.ok(fieldActions(host).some((action) => action.key === "f:rock-smash"));
+  await useFieldAction(host, "f:rock-smash", never);
+  assert.ok(!sceneObjects(host.world, host.state).some((object) => object.id === "obj7"), "a pedra quebrou");
+});
+
+test("Fly e Teleport: valem surfando e na Safari Zone, e tiram o jogador da água e do modo Safari (Overworld_MapTypeAllowsTeleportAndFly)", async () => {
+  const { host } = fakeHost({ moves: { teleport: "Abra", fly: "Pidgeot" }, rods: [], items: [] });
+  host.state.respawn = "HEAL_LOCATION_VERMILION_CITY";
+  host.state.flags.push("FLAG_WORLD_MAP_VERMILION_CITY", "FLAG_WORLD_MAP_FUCHSIA_CITY");
+  place(host, "MAP_VERMILION_CITY", 7, 7, "left");
+  host.state.surfing = true;
+  const keys = fieldActions(host).map((action) => action.key);
+  assert.ok(keys.includes("f:fly") && keys.includes("f:teleport"), "surfando aparecem");
+  await useFieldAction(host, "f:teleport", zero);
+  assert.equal(host.state.map, "MAP_VERMILION_CITY");
+  assert.equal(host.state.surfing, undefined, "chega a pé");
+  place(host, "MAP_SAFARI_ZONE_CENTER", 26, 30);
+  host.state.flags.push("FLAG_SYS_SAFARI_MODE");
+  host.state.vars.SLIDEDEX_SAFARI_BALLS = 20;
+  assert.ok(fieldActions(host).some((action) => action.key === "f:fly"), "na Safari Zone (rota) aparece");
+  assert.equal(await flyTo(host, "HEAL_LOCATION_FUCHSIA_CITY"), undefined);
+  assert.equal(host.state.map, "MAP_FUCHSIA_CITY");
+  assert.ok(!host.state.flags.includes("FLAG_SYS_SAFARI_MODE"), "o jogo Safari acaba");
+});
+
+test("Union Room: nenhum golpe de campo no menu (CursorCB_FieldMove com InUnionRoom)", () => {
+  const { host } = fakeHost({ moves: { "sweet-scent": "Oddish" }, rods: [], items: [], shareHp: [{ move: "soft-boiled", user: { id: 1, name: "Chansey" }, targets: [{ id: 2, name: "Pikachu" }] }] });
+  place(host, "MAP_ROUTE1", 10, 10);
+  assert.deepEqual(fieldActions(host).map((action) => action.key).sort(), ["f:soft-boiled:1:2", "f:sweet-scent"]);
+  place(host, "MAP_UNION_ROOM", 7, 10);
+  assert.deepEqual(fieldActions(host), []);
 });
