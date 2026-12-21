@@ -154,6 +154,29 @@ test("cena da máquina: sprites nas coordenadas de sBattlerCoords e Tackle compl
   assert.ok(frames > 15 && frames < 60, "Tackle em " + frames + " quadros");
 });
 
+test("quadro fora do GIF sem desenhar: os guardados e o último pulado saem iguais (Acid Armor, scanline por HBlank)", { skip }, async () => {
+  const packs = await loadBattleAnimPacks("firered-leafgreen");
+  const drawn = new BattleAnimMachine(packs, machineScene());
+  const skipping = new BattleAnimMachine(packs, machineScene());
+  drawn.launchMove(151, 0, 1, { power: 0 });
+  skipping.launchMove(151, 0, 1, { power: 0 });
+  let frames = 0;
+  let last: Buffer | null = null;
+  // para no meio do efeito (como no limite de quadros): o último quadro, pulado, ainda tem a DMA de HBlank ligada
+  while (drawn.animActive && frames < 600) {
+    const image = Buffer.from(drawn.frame().data);
+    frames++;
+    if (frames % 2 === 0) assert.ok(Buffer.from(skipping.frame().data).equals(image), "quadro " + frames);
+    else assert.equal(skipping.skipFrame(), null);
+    last = image;
+    if (frames % 2 === 1 && frames > 20 && drawn.dma.hblank.some(Boolean)) break;
+  }
+  assert.ok(skipping.dma.hblank.some(Boolean), "o Acid Armor usa DMA de HBlank");
+  assert.equal(frames % 2, 1, "termina num quadro pulado");
+  assert.ok(Buffer.from(skipping.drawSkipped().data).equals(last!), "o último quadro, pulado");
+  assert.ok(Buffer.from(skipping.frame().data).equals(Buffer.from(drawn.frame().data)), "o quadro seguinte");
+});
+
 test("renderMoveAnimation: GIF válido, sem fallback, para golpes comuns nas duas versões", { skip }, async () => {
   for (const versionGroup of ["firered-leafgreen", "emerald"] as const) {
     const scene = { versionGroup, environment: "grass", player: charmander, foe: pidgey, textbox: { mode: "message" as const, text: "Charmander used Ember!" } };

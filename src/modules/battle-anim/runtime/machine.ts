@@ -196,6 +196,7 @@ export class BattleAnimMachine {
   private readonly bg0: BgOverlay;
   private readonly bg3: BgOverlay;
   private intro: { bg1: BgOverlay | null; bg3: BgOverlay } | null = null;
+  private skipped: { io: Uint16Array; hblank: number[] } | null = null;
   private readonly bg0Palette: Uint16Array;
   private readonly bg3Palette: Uint16Array;
   private bg3Replaced = false;
@@ -522,6 +523,35 @@ export class BattleAnimMachine {
 
   /** Um quadro do jogo; devolve a imagem 240x160 mostrada depois do VBlank. */
   frame(): RgbaImage {
+    this.tick();
+    return this.render();
+  }
+
+  /**
+   * Um quadro do jogo que não vai para o GIF: roda igual, mas a tela só faz as transferências de HBlank de cada linha
+   * (o único efeito do desenho no estado). Guarda o começo do quadro para drawSkipped desenhá-lo depois, se for o
+   * último. Com HBlank escrevendo fora dos registradores, desenha como sempre e devolve a imagem.
+   */
+  skipFrame(): RgbaImage | null {
+    this.tick();
+    if (!this.dma.hblankOnlyTo(this.mem.io)) return this.render();
+    this.skipped = { io: this.mem.io16.slice(), hblank: this.dma.hblankPositions() };
+    this.checkBg3();
+    this.ppu.skip();
+    return null;
+  }
+
+  /** O último quadro pulado, desenhado agora: as transferências de HBlank refeitas do começo dele, como no render. */
+  drawSkipped(): RgbaImage {
+    const skipped = this.skipped;
+    if (!skipped) throw new Error("nenhum quadro pulado para desenhar");
+    this.skipped = null;
+    this.mem.io16.set(skipped.io);
+    this.dma.seekHblank(skipped.hblank);
+    return this.render();
+  }
+
+  private tick(): void {
     const { S, G } = this;
     if (G.gAnimScriptActive) G.gAnimScriptCallback();
     S.AnimateSprites();
@@ -530,10 +560,10 @@ export class BattleAnimMachine {
     S.RunTasks();
     this.vblank();
     this.frameCount++;
-    return this.render();
+    this.skipped = null;
   }
 
-  render(): RgbaImage {
+  private checkBg3(): void {
     const vram = this.mem.vram16;
     if (!this.bg3Replaced) {
       for (let i = BG3_MAP; i < BG3_MAP + BG3_MAP_HALFWORDS; i++) {
@@ -543,6 +573,10 @@ export class BattleAnimMachine {
         }
       }
     }
+  }
+
+  render(): RgbaImage {
+    this.checkBg3();
     if (this.intro) return this.ppu.render(this.R.gMain.oamBuffer, [this.bg0, this.intro.bg1, null, this.intro.bg3]);
     return this.ppu.render(this.R.gMain.oamBuffer, [this.bg0, null, null, this.bg3Replaced ? null : this.bg3]);
   }
