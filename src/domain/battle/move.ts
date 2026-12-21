@@ -68,6 +68,8 @@ export class MoveContext {
   focusBanded = false;
   targetDamaged = false;
   protectedTarget = false;
+  /** MISS_TYPE = B_MSG_GROUND_MISS: o resultmessage imprime a frase do Levitate no lugar do "não afeta" */
+  groundMiss = false;
   absorbed = false;
 
   constructor(
@@ -138,7 +140,7 @@ export class MoveContext {
 
   reportNoEffect(): void {
     if (this.absorbed) return;
-    this.emit({ type: "effectiveness", side: this.defender, effectiveness: 0 });
+    this.emit({ type: "effectiveness", side: this.defender, effectiveness: 0, ...(this.groundMiss ? { quiet: true as const } : {}) });
   }
 
   isDefenderProtected(): boolean {
@@ -247,7 +249,8 @@ export class MoveContext {
     if (result.levitate) {
       this.flags.missed = true;
       this.flags.doesntAffect = true;
-      this.emit({ type: "ability", side: foe.side, ability: "levitate" });
+      this.groundMiss = true;
+      this.emit({ type: "ability", side: foe.side, ability: "levitate", message: "ground-miss" });
       return;
     }
     if (result.noEffect) {
@@ -260,7 +263,7 @@ export class MoveContext {
     }
     if (result.wonderGuard) {
       this.flags.missed = true;
-      this.emit({ type: "ability", side: foe.side, ability: "wonder-guard" });
+      this.emit({ type: "ability", side: foe.side, ability: "wonder-guard", message: "avoided-damage" });
     }
   }
 

@@ -575,7 +575,7 @@ function isMail(item: string): boolean {
 }
 
 function stickyHold(ctx: MoveContext, side: BattlerId): void {
-  ctx.emit({ type: "ability", side, ability: "sticky-hold", message: "made-ineffective" });
+  ctx.emit({ type: "ability", side, ability: "sticky-hold", message: "made-ineffective", move: ctx.move.name });
 }
 
 function clearChoice(ctx: MoveContext, side: BattlerId): void {

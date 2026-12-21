@@ -161,10 +161,11 @@ const drain =
     if (!ctx.noEffect) {
       const amount = Math.max(Math.trunc(ctx.hpDealt / 2), 1);
       if (!dreamEater && ctx.foe.ability === "liquid-ooze") {
-        ctx.emit({ type: "ability", side: ctx.defender, ability: "liquid-ooze" });
         ctx.core.damage(ctx.attacker, amount, "other");
+        ctx.emit({ type: "ability", side: ctx.defender, ability: "liquid-ooze", message: "sucked-up-ooze" });
       } else {
         ctx.core.heal(ctx.attacker, amount, dreamEater ? "dream-eater" : "absorb");
+        ctx.message(dreamEater ? "dream-eaten" : "energy-drained", { side: ctx.defender });
       }
     }
     if (!dreamEater) ctx.tryFaint(ctx.attacker);
@@ -332,7 +333,7 @@ const protectLike =
       if (kind === "protect") volatile.protected = true;
       else volatile.endured = true;
       volatile.protectUses++;
-      ctx.message(kind === "protect" ? "protected-itself" : "braced-itself");
+      ctx.message(kind === "protect" ? "protected-itself" : "braced-itself", { side: ctx.attacker });
     } else {
       volatile.protectUses = 0;
       ctx.flags.missed = true;
@@ -365,7 +366,7 @@ const teleport: EffectHandler = (ctx) => {
   const check = ctx.core.escapeCheck(ctx.attacker);
   if (check.result === "forbidden") return ctx.fail();
   if (check.result === "failure") {
-    if (check.ability) ctx.emit({ type: "ability", side: check.side, ability: check.ability, message: "prevents-escape" });
+    if (check.ability) ctx.emit({ type: "ability", side: check.side, ability: check.ability });
     return ctx.fail("made-ineffective", check.side, check.ability);
   }
   ctx.message("fled-from-battle", { side: ctx.attacker });

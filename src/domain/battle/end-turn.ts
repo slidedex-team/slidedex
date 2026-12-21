@@ -59,9 +59,11 @@ function battlerEndTurn(core: BattleCore, side: BattlerId): void {
   if (seeder && alive() && core.isPresent(seeder) && !core.isFainted(seeder)) {
     const mon = core.combatant(side);
     const amount = Math.max(Math.trunc(mon.maxHp / 8), 1);
-    core.damage(side, amount, "leech-seed");
-    if (mon.ability === "liquid-ooze") {
-      core.emit({ type: "ability", side, ability: "liquid-ooze" });
+    // gLeechSeedStringIds: com Liquid Ooze sai só o B_MSG_LEECH_SEED_OOZE
+    const ooze = mon.ability === "liquid-ooze";
+    core.damage(side, amount, "leech-seed", { quiet: ooze });
+    if (ooze) {
+      core.emit({ type: "ability", side, ability: "liquid-ooze", message: "sucked-up-ooze" });
       core.damage(seeder, amount, "leech-seed");
       core.checkFaint(seeder);
     } else {

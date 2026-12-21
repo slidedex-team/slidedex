@@ -453,7 +453,11 @@ export function turnAnimationSteps({ container, before, after, roster, events, c
         break;
       }
       case "ability": {
-        if (events[i + 1]?.type === "weather") break;
+        // Drizzle/Drought/Sand Stream: a frase fica na caixa durante o B_ANIM_*_CONTINUES do evento de clima seguinte
+        if (events[i + 1]?.type === "weather") {
+          show(text(event));
+          break;
+        }
         message(text(event));
         break;
       }

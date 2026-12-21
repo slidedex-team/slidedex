@@ -6,7 +6,7 @@ import type { MoveEffect } from "../core.js";
 import { requireMove } from "../data.js";
 import { MoveContext } from "../move.js";
 import { MAX_STAT_STAGE, partnerOf, sideOf } from "../state.js";
-import type { BattleStat } from "../types.js";
+import type { BattlerId, BattleStat } from "../types.js";
 import { forceRandomSwitch } from "../switching.js";
 import { switchOutAbilities } from "../abilities.js";
 import { hitFromAnimation, hitScript, noAccuracyCalc, safeguardBlocks, statEffect, statusEffect, substituteBlocks, targetHasSubstitute } from "./common.js";
@@ -300,12 +300,14 @@ const healBell: EffectHandler = (ctx) => {
   const core = ctx.core;
   const bell = ctx.move.name === "heal-bell";
   const user = ctx.user;
-  if (bell && user.ability === "soundproof") ctx.emit({ type: "ability", side: ctx.attacker, ability: "soundproof" });
-  else core.cureStatus(ctx.attacker);
+  // BattleScript_EffectHealBell: o updatestatusicon cura calado; depois de gPartyStatusHealStringIds vem o STRINGID_PKMNSXBLOCKSY
+  const blocked: BattlerId[] = [];
+  if (bell && user.ability === "soundproof") blocked.push(ctx.attacker);
+  else core.cureStatus(ctx.attacker, true);
   const partner = core.allyOf(ctx.attacker);
   if (partner) {
-    if (bell && core.combatant(partner).ability === "soundproof") ctx.emit({ type: "ability", side: partner, ability: "soundproof" });
-    else core.cureStatus(partner);
+    if (bell && core.combatant(partner).ability === "soundproof") blocked.push(partner);
+    else core.cureStatus(partner, true);
   }
   if (ctx.attacker === "player" || core.isTrainer) {
     const sleepTurns = core.partySleepTurns(ctx.attacker);
@@ -317,6 +319,7 @@ const healBell: EffectHandler = (ctx) => {
     });
   }
   ctx.message(bell ? "bell-chimed" : "soothing-aroma", { side: ctx.attacker });
+  for (const side of blocked) ctx.emit({ type: "ability", side, ability: "soundproof", message: "blocks-move", move: ctx.move.name });
 };
 
 const naturePower: EffectHandler = (ctx) => {

@@ -474,7 +474,7 @@ export class TrainerBattle {
         }
         const trap = this.switchTrap(core, side);
         if (trap) {
-          if (trap.ability) core.emit({ type: "ability", side: trap.by, ability: trap.ability, message: "prevents-escape" });
+          if (trap.ability) core.emit({ type: "ability", side: trap.by, ability: trap.ability, message: "prevents-switching" });
           core.message("cant-switch", { side });
           return null;
         }

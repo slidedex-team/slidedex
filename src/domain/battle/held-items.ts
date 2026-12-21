@@ -94,31 +94,37 @@ function statusBerryEffect(core: BattleCore, side: BattlerId, mon: Combatant, mo
   const item = itemName(mon);
   if (effect && STATUS_CURES[effect]) {
     if (!STATUS_CURES[effect](status)) return false;
-    core.emit({ type: "held-item", side, item });
-    core.cureStatus(side);
+    core.emit({ type: "held-item", side, item, ...berryCureMessage(effect, status, false, moveEnd) });
+    core.cureStatus(side, true);
     consumeHeldItem(core.state, side);
     return true;
   }
   if (effect === "CURE_CONFUSION") {
     if (!confused) return false;
-    core.emit({ type: "held-item", side, item });
+    core.emit({ type: "held-item", side, item, ...berryCureMessage(effect, status, true, moveEnd) });
     mon.volatile.confusion = 0;
-    core.emit({ type: "confusion-ended", side });
+    core.emit({ type: "confusion-ended", side, quiet: true });
     consumeHeldItem(core.state, side);
     return true;
   }
   if (effect === "CURE_STATUS") {
     if (!status && !confused) return false;
-    core.emit({ type: "held-item", side, item, message: status && confused && !moveEnd ? "normalized-status" : "cured-problem" });
-    core.cureStatus(side);
+    core.emit({ type: "held-item", side, item, ...berryCureMessage(effect, status, confused, moveEnd) });
+    core.cureStatus(side, true);
     if (confused) {
       mon.volatile.confusion = 0;
-      core.emit({ type: "confusion-ended", side });
+      core.emit({ type: "confusion-ended", side, quiet: true });
     }
     consumeHeldItem(core.state, side);
     return true;
   }
   return false;
+}
+
+/** Frase da berry de status: BattleScript_BerryCure*Ret, ou gBerryEffectStringIds (Lum) com o último problema copiado no B_BUFF1. */
+export function berryCureMessage(effect: string, status: MajorStatus | null, confused: boolean, moveEnd: boolean): { message: string; status: MajorStatus | "confusion" } {
+  if (effect === "CURE_STATUS" && status && confused && !moveEnd) return { message: "normalized-status", status };
+  return { message: "cured-problem", status: confused && (effect === "CURE_STATUS" || effect === "CURE_CONFUSION") ? "confusion" : status! };
 }
 
 function pinchThreshold(mon: Combatant): number {
@@ -135,8 +141,8 @@ export function heldItemEffects(core: BattleCore, side: BattlerId, moveTurn: boo
   switch (effect) {
     case "RESTORE_HP": {
       if (mon.hp > Math.trunc(mon.maxHp / 2) || moveTurn) return false;
-      core.emit({ type: "held-item", side, item });
-      core.heal(side, Math.min(mon.hold.param, mon.maxHp - mon.hp), "item");
+      core.emit({ type: "held-item", side, item, message: "restored-health" });
+      core.heal(side, Math.min(mon.hold.param, mon.maxHp - mon.hp), "item", true);
       consumeHeldItem(core.state, side);
       return true;
     }
@@ -157,8 +163,8 @@ export function heldItemEffects(core: BattleCore, side: BattlerId, moveTurn: boo
       return whiteHerb(core, side, mon);
     case "LEFTOVERS": {
       if (mon.hp >= mon.maxHp || moveTurn) return false;
-      core.emit({ type: "held-item", side, item });
-      core.heal(side, Math.max(Math.trunc(mon.maxHp / 16), 1), "item");
+      core.emit({ type: "held-item", side, item, message: "restored-hp-a-little" });
+      core.heal(side, Math.max(Math.trunc(mon.maxHp / 16), 1), "item", true);
       return true;
     }
     case "CONFUSE_SPICY":
@@ -170,7 +176,7 @@ export function heldItemEffects(core: BattleCore, side: BattlerId, moveTurn: boo
       const flavor = CONFUSE_BERRIES[effect]!;
       const amount = Math.min(Math.max(Math.trunc(mon.maxHp / (mon.hold.param || 1)), 1), mon.maxHp - mon.hp);
       core.emit({ type: "held-item", side, item, message: "restored-health" });
-      core.heal(side, amount, "item");
+      core.heal(side, amount, "item", true);
       if (flavorRelation(mon.instance.nature, flavor) < 0) {
         core.message("berry-disliked", { side, item, flavor });
         core.setMoveEffect({ type: "confusion" }, { attacker: side, target: side, primary: true, certain: false, affectsUser: true });
@@ -185,8 +191,8 @@ export function heldItemEffects(core: BattleCore, side: BattlerId, moveTurn: boo
     case "SP_DEFENSE_UP": {
       const stat = STAT_UP_BERRIES[effect]!;
       if (mon.hp > pinchThreshold(mon) || moveTurn || mon.volatile.stages[stat] >= MAX_STAT_STAGE) return false;
-      core.emit({ type: "held-item", side, item, message: "stat-rose" });
-      core.changeStat(side, stat, 1, { certain: true, allowMessages: true, byOpponent: false });
+      core.emit({ type: "held-item", side, item, message: "stat-rose", stat });
+      core.changeStat(side, stat, 1, { certain: true, allowMessages: true, byOpponent: false, quiet: true });
       consumeHeldItem(core.state, side);
       return true;
     }
@@ -204,8 +210,8 @@ export function heldItemEffects(core: BattleCore, side: BattlerId, moveTurn: boo
       let stat: BattleStat;
       do stat = RANDOM_STAT_ORDER[core.random() % RANDOM_STAT_ORDER.length]!;
       while (stages[stat] === MAX_STAT_STAGE);
-      core.emit({ type: "held-item", side, item, message: "stat-rose-sharply" });
-      core.changeStat(side, stat, 2, { certain: true, allowMessages: true, byOpponent: false });
+      core.emit({ type: "held-item", side, item, message: "stat-rose-sharply", stat });
+      core.changeStat(side, stat, 2, { certain: true, allowMessages: true, byOpponent: false, quiet: true });
       consumeHeldItem(core.state, side);
       return true;
     }
