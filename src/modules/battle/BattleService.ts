@@ -452,7 +452,7 @@ export async function cardOptions(container: Container, userId: string, state: s
     container.pokedex?.markSeen(userId, shown),
     battleSceneOff(container, userId),
     !npc && view.safari ? container.trainers.find(userId).then((trainer) => trainer?.gender === "female") : undefined,
-    !npc && view.foe.ghost !== "hidden" ? container.pokemon.ownedSpecies(userId) : undefined,
+    !npc && view.foe.ghost !== "hidden" ? caughtSpecies(container, userId) : undefined,
   ]);
   const sceneOff = off ? { sceneOff: true } : {};
   if (npc) {
@@ -472,6 +472,15 @@ export async function cardOptions(container: Container, userId: string, state: s
 async function battleSceneOff(container: Container, userId: string): Promise<boolean> {
   const state = (await container.campaigns?.get(userId).catch(() => undefined))?.state;
   return Boolean(state?.battle && state.options?.battleSceneOff);
+}
+
+/**
+ * GetSetPokedexFlag(FLAG_GET_CAUGHT): a Repeat Ball (Cmd_handleballthrow) e a bolinha de capturado da healthbox
+ * (TryAddPokeballIconToHealthbox) olham a Pokédex, que guarda quem já foi capturado mesmo depois de solto ou trocado.
+ */
+async function caughtSpecies(container: Container, userId: string): Promise<Set<number>> {
+  const [stored, owned] = await Promise.all([container.pokedex?.get(userId), container.pokemon.ownedSpecies(userId)]);
+  return new Set([...(stored?.caught ?? []), ...owned]);
 }
 
 function versionGroupOf(state: string): PokemonInstance["versionGroup"] {
@@ -560,7 +569,7 @@ export async function startBattle(container: Container, userId: string, spawn: A
   const party = (await container.game.party(userId)).filter((member) => !member.data.isEgg);
   if (!party.length) return { error: "Você não tem Pokémon na equipe." };
   const bag = await container.bag.get(userId);
-  const owned = await container.pokemon.ownedSpecies(userId);
+  const owned = await caughtSpecies(container, userId);
   const trainer = (await container.trainers.find(userId))!;
   const { battle, result } = WildBattle.start(container.gameData, {
     party: party.map((member: OwnedPokemon) => member.data),
