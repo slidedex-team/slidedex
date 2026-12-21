@@ -320,7 +320,7 @@ const MULTICHOICES: Record<string, string[]> = {
   MULTICHOICE_ISLAND_23: ["Two Island", "Three Island", "Sair"],
   MULTICHOICE_ISLAND_13: ["One Island", "Three Island", "Sair"],
   MULTICHOICE_ISLAND_12: ["One Island", "Two Island", "Sair"],
-  MULTICHOICE_MUSHROOMS: ["2 Tinymushrooms", "1 Big Mushroom"],
+  MULTICHOICE_MUSHROOMS: ["2 TinyMushrooms", "1 Big Mushroom"],
   MULTICHOICE_HOF_EGGS_VICTORIES_QUIT: ["Hall da Fama", "Ovos", "Vitórias", "Sair"],
   MULTICHOICE_EGGS_VICTORIES_QUIT: ["Ovos", "Vitórias", "Sair"],
   MULTICHOICE_HOF_VICTORIES_QUIT: ["Hall da Fama", "Vitórias", "Sair"],
