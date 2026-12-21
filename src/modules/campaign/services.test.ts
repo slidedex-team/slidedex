@@ -693,6 +693,23 @@ test("Resort Gorgeous: a Selphy começa ouvindo o desejo e, depois de mostrar o 
   assert.doesNotMatch(text, /Cansei de esperar/);
 });
 
+test("Rocket Warehouse: o Admin2Trigger vira o Admin para o jogador e a batalha começa ali, sem dar outro passo", async () => {
+  const { host } = serviceHost([{ id: 1, dex: 25, level: 50, name: "Pikachu" }]);
+  host.state.flags.push("FLAG_TRAINER_TEAM_ROCKET_ADMIN", "FLAG_TRAINER_TEAM_ROCKET_GRUNT_42", "FLAG_TRAINER_TEAM_ROCKET_GRUNT_47", "FLAG_TRAINER_TEAM_ROCKET_GRUNT_48");
+  await mapEntry.enterMap(host, "MAP_FIVE_ISLAND_ROCKET_WAREHOUSE", 21, 11, "right");
+  await settle(host);
+  assert.equal(host.state.script, undefined, "o Admin olha para a direita (MOVEMENT_TYPE_FACE_RIGHT)");
+  const result = goTo(host, 22, 11);
+  assert.deepEqual(result.arrival, { kind: "script", label: "FiveIsland_RocketWarehouse_EventScript_Admin2Trigger" });
+  await arrive(host, result.arrival);
+  // o coord event só vira o Admin (WalkInPlaceFasterLeft); o CheckForTrainersWantingBattle do quadro seguinte o vê
+  assert.equal(host.state.vars.VAR_MAP_SCENE_ROCKET_WAREHOUSE, 1);
+  const pause = pauseOf(host);
+  assert.equal(pause?.kind === "battle" && pause.trainer, "TRAINER_TEAM_ROCKET_ADMIN_2");
+  assert.equal(host.state.vars.VAR_LAST_TALKED, "LOCALID_WAREHOUSE_ADMIN2");
+  assert.deepEqual([host.state.player.x, host.state.player.y], [22, 11]);
+});
+
 test("Braille: o poema da Sapphire Room vira uma fala só e as direções do Dotted Hole aparecem em português", async () => {
   const { host } = serviceHost([]);
   await mapEntry.enterMap(host, "MAP_SIX_ISLAND_DOTTED_HOLE_SAPPHIRE_ROOM", 6, 9, "up");
