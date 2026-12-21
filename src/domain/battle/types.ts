@@ -92,7 +92,8 @@ export interface BattleView {
   weather: "rain" | "sun" | "sandstorm" | "hail" | null;
   bag: Record<string, number>;
   awaiting: "action" | "switch" | "move-learn" | "finished";
-  pendingMoveLearn?: { partyIndex: number; move: string };
+  /** awaiting "move-learn": o golpe novo e os quatro que o Pokémon da equipe sabe (a tela de resumo do jogo mostra esses). */
+  pendingMoveLearn?: { partyIndex: number; move: string; known: string[] };
   /** Safari Zone: Safari Balls que sobraram */
   safari?: { balls: number };
 }

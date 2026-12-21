@@ -138,7 +138,7 @@ export interface NpcViewInfo {
   /** awaiting "shift": o NPC vai mandar este Pokémon; o jogador pode trocar antes (STRINGID_ENEMYABOUTTOSWITCHPKMN). */
   shift: { position: BattlerId; partyIndex: number; name: string; switchTo: number[] } | null;
   /** awaiting "move-learn": golpe que um Pokémon do jogador quer aprender. */
-  pendingMove: { partyIndex: number; move: string } | null;
+  pendingMove: { partyIndex: number; move: string; known: string[] } | null;
   result: NpcBattleResult | null;
 }
 

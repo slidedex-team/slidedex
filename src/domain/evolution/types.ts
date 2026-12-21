@@ -43,12 +43,15 @@ export interface LevelUpContext {
 
 export type EvolutionTrigger =
   | ({ kind: "level-up" } & LevelUpContext)
-  | { kind: "item"; item: string; nationalDex?: boolean }
+  /** `check`: EVO_MODE_ITEM_CHECK, a tela de Pokémon com a pedra (a Everstone não conta, pokemon.c:5044). */
+  | { kind: "item"; item: string; nationalDex?: boolean; check?: boolean }
   | { kind: "trade"; nationalDex?: boolean };
 
 export type EvolutionCheck =
   | { evolves: true; species: number; method: EvolutionMethod; consumesHeldItem: boolean }
-  | { evolves: false; reason: "everstone" | "no-evolution" | "national-dex-required" };
+  | { evolves: false; reason: "everstone" | "no-evolution" }
+  /** O jogo acha a evolução (a cena começa), mas sem a National Dex ela para sozinha depois do Mew (Task_EvolutionScene). */
+  | { evolves: false; reason: "national-dex-required"; species: number; method: EvolutionMethod };
 
 export const FRIENDSHIP_EVO_THRESHOLD = 220;
 export const DAY_EVO_HOUR_BEGIN = 12;

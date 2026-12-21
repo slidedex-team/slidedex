@@ -237,7 +237,7 @@ test("EXP do decomp: base*nível/7, EVs, level-up e golpe pendente quando há 4 
   assert.equal(levelUp?.type === "level-up" && levelUp.level, 10);
   assert.ok(events.some((event) => event.type === "move-learn-pending" && event.move === "water-gun"));
   assert.equal(last.view.awaiting, "move-learn");
-  assert.deepEqual(last.view.pendingMoveLearn, { partyIndex: 0, move: "water-gun" });
+  assert.deepEqual(last.view.pendingMoveLearn, { partyIndex: 0, move: "water-gun", known: ["tackle", "growl", "mud-slap", "protect"] });
   assert.equal(last.party[0]!.level, 10);
   assert.equal(last.party[0]!.experience, data.experienceForLevel(growth, 10) - 1 + 42);
   assert.equal(last.party[0]!.evs.speed, 1);
@@ -246,6 +246,19 @@ test("EXP do decomp: base*nível/7, EVs, level-up e golpe pendente quando há 4 
   assert.deepEqual(of(learned, "move-learned"), [{ type: "move-learned", partyIndex: 0, move: "water-gun", replaced: "protect" }]);
   assert.deepEqual(learned.party[0]!.moves.map((slot) => slot.move), ["tackle", "growl", "mud-slap", "water-gun"]);
   assert.equal(learned.view.awaiting, "finished");
+});
+
+test("golpe novo na batalha: HM não pode ser esquecido (Cmd_yesnoboxlearnmove, IsHMMove2) e a escolha continua aberta", () => {
+  const growth = data.species(258)!.growthRate;
+  const player = mon(258, 9, { experience: data.experienceForLevel(growth, 10) - 1, moves: moves("tackle", "rock-smash", "mud-slap", "protect") });
+  const { battle } = start({ party: [player], wild: mon(263, 5, { hp: 1, moves: moves("growl") }) });
+  const last = fightUntilDone(battle).at(-1)!;
+  assert.equal(last.view.awaiting, "move-learn");
+  assert.deepEqual(last.view.pendingMoveLearn?.known, ["tackle", "rock-smash", "mud-slap", "protect"]);
+  assert.throws(() => battle.resolveMoveLearn(1), /HM/);
+  assert.equal(battle.awaiting, "move-learn");
+  const learned = battle.resolveMoveLearn(0);
+  assert.deepEqual(learned.party[0]!.moves.map((slot) => slot.move), ["water-gun", "rock-smash", "mud-slap", "protect"]);
 });
 
 test("EXP em Dobro (evento): a EXP do selvagem vale o dobro; sem o evento, o estado nem guarda o bônus", () => {

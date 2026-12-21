@@ -69,6 +69,11 @@ export interface PendingEvolution {
   method: EvolutionMethod;
   /** Rare Candy deixa cancelar (B na cena); pedra não. */
   cancelable: boolean;
+  /**
+   * Sem a National Dex, para depois do Mew: a cena começa ("O quê? X está evoluindo!") e para sozinha com "……?"
+   * (Task_EvolutionScene, evolution_scene.c:641, e gText_EllipsisQuestionMark).
+   */
+  nationalDexStop?: boolean;
 }
 
 export interface ItemUseResult {
@@ -408,7 +413,7 @@ export function useItem(data: EvolutionDataSource, pokemon: PokemonInstance, ite
         messages: [{ key: "level-up", level: updated.level }, ...learning.learned.map((move) => ({ key: "move-learned" as const, move }))],
         learnedMoves: learning.learned,
         pendingMoves: learning.pending,
-        evolution: check.evolves ? { species: check.species, method: check.method, cancelable: true } : null,
+        evolution: check.evolves ? { species: check.species, method: check.method, cancelable: true } : check.reason === "national-dex-required" ? { species: check.species, method: check.method, cancelable: true, nationalDexStop: true } : null,
       });
     }
   }

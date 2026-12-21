@@ -2,7 +2,7 @@ import { MessageFlags, type Client, type Guild } from "discord.js";
 import type { CommandContext } from "../../core/commands/types.js";
 import type { Container } from "../../core/container.js";
 import { defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
-import { decideEvolution, decideMove, isFieldUsable, machineMove, partyPicker, POKE_FLUTE, SACRED_ASH, useItemFromBag, usePokeFluteOnField } from "../../modules/items/itemFlow.js";
+import { decideEvolution, decideMove, isFieldUsable, machineMove, partyPicker, POKE_FLUTE, resumeMoveFlow, SACRED_ASH, useItemFromBag, usePokeFluteOnField } from "../../modules/items/itemFlow.js";
 import { closestName } from "../../shared/text.js";
 import { errorNotice, notice, noticeCard, type Payload, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
 import { TEACHY_TV, teachyTvCard } from "./teachyTv.js";
@@ -84,6 +84,15 @@ export const learnButton = defineButton({
   async execute(interaction, [userId, pokemonId, slot], container) {
     if (!(await ownerOnly(interaction, userId))) return;
     await respond(interaction, () => decideMove(container, userId!, Number(pokemonId), Number(slot)));
+  },
+});
+
+/** O golpe da evolução por troca: a escolha abre só para quem recebeu o Pokémon (rememberMoveFlow). */
+export const learnOpenButton = defineButton({
+  prefix: "learnopen",
+  async execute(interaction, [userId, pokemonId], container) {
+    if (!(await ownerOnly(interaction, userId))) return;
+    await interaction.reply({ ...(await resumeMoveFlow(container, userId!, Number(pokemonId))), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
   },
 });
 

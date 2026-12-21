@@ -1,3 +1,4 @@
+import { isHmMove } from "../../domain/evolution/moves.js";
 import { remember } from "../../core/boundedMap.js";
 import { expMultiplier, isOutbreakSpecies } from "../events/service.js";
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, StringSelectMenuBuilder, type MessageActionRowComponentBuilder } from "discord.js";
@@ -109,10 +110,8 @@ function menuRows(container: Container, userId: string, view: BattleView, menu: 
   };
   if (view.awaiting === "move-learn" && view.pendingMoveLearn) {
     const member = view.party[view.pendingMoveLearn.partyIndex];
-    const instanceMoves = view.pendingMoveLearn.partyIndex === view.player.partyIndex ? view.player.moves.map((slot) => slot.move) : [];
-    const buttons = (instanceMoves.length ? instanceMoves : ["0", "1", "2", "3"]).map((move, index) =>
-      instanceMoves.length ? withEmoji(button(userId, `Esquecer ${moveName(move)}`, ["learn", index]), moveEmoji(move)) : button(userId, `Esquecer golpe ${index + 1}`, ["learn", index]),
-    );
+    // os golpes do Pokémon da equipe (a tela de resumo do jogo); HM não pode ser esquecido (IsHMMove2)
+    const buttons = view.pendingMoveLearn.known.map((move, index) => withEmoji(button(userId, `Esquecer ${moveName(move)}`, ["learn", index], ButtonStyle.Secondary, isHmMove(move)), moveEmoji(move)));
     return [row(...buttons), row(button(userId, `${member?.name ?? ""} não aprende ${moveName(view.pendingMoveLearn.move)}`, ["learn", -1], ButtonStyle.Danger))];
   }
   const back = button(userId, "Voltar", ["menu", "main"]);

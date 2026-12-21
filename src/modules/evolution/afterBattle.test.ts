@@ -14,6 +14,7 @@ import { GameData } from "../gamedata/GameData.js";
 import type { ActiveSpawn } from "../spawns/SpawnService.js";
 import { TrainerService } from "../trainers/TrainerService.js";
 import { leveledUp, nextBattleEvolution, rememberLevelUps } from "./afterBattle.js";
+import { startBattleEvolution } from "../items/itemFlow.js";
 
 const data = await GameData.load();
 
@@ -77,4 +78,18 @@ test("rememberLevelUps vazio limpa a fila (fuga, captura, derrota)", async () =>
   rememberLevelUps("u1", [leadId]);
   rememberLevelUps("u1", []);
   assert.equal(await nextBattleEvolution(container, "u1", 12), undefined);
+});
+
+test("sem a National Dex, o Golbat amigo que subiu de nível começa a evoluir e para sozinho com \"……?\" (Task_EvolutionScene)", async () => {
+  const { container } = await setup(5);
+  const golbat = { ...createPokemon(data, { species: 42, level: 30, versionGroup: "firered-leafgreen", otId: 1, shiny: false }, seededRng(42)), friendship: 220 };
+  const { owned } = await container.game.addPokemon("u1", golbat, null);
+  rememberLevelUps("u1", [owned.id]);
+  const next = await nextBattleEvolution(container, "u1", 12);
+  assert.deepEqual(next?.evolution, { species: 169, method: "friendship", cancelable: true, nationalDexStop: true });
+  const card = JSON.stringify((await startBattleEvolution(container, "u1", next!.owned, next!.evolution)).components.map((component) => component.toJSON()));
+  assert.match(card, /está evoluindo!/);
+  assert.match(card, /……\?/);
+  assert.doesNotMatch(card, /Parar a evolução/);
+  assert.equal((await container.pokemon.findById(owned.id))?.data.species, 42);
 });

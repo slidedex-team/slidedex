@@ -1,3 +1,4 @@
+import { isHmMove } from "../evolution/moves.js";
 import type { PokemonInstance } from "../pokemon/types.js";
 import { chooseWildMove, executeMove, forcedWildMove, hasUsableMove, pursuitOnSwitchOut, whoStrikesFirst, type ChosenMove } from "./actions.js";
 import { currentHp, hasType, speciesOf } from "./combatant.js";
@@ -127,6 +128,8 @@ export class WildBattle {
     } else {
       const slot = instance.moves[replaceIndex];
       if (!slot) throw new BattleError(`Golpe ${replaceIndex} não existe.`);
+      // Cmd_yesnoboxlearnmove (battle_script_commands.c:5210): IsHMMove2, STRINGID_HMMOVESCANTBEFORGOTTEN e escolhe de novo
+      if (isHmMove(slot.move)) throw new BattleError("Golpes de HM não podem ser esquecidos agora.");
       const move = requireMove(this.data, pending.move);
       instance.moves[replaceIndex] = { move: move.name, pp: move.pp, ppUps: 0 };
       core.emit({ type: "move-learned", partyIndex: pending.partyIndex, move: move.name, replaced: slot.move });

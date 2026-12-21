@@ -20,6 +20,7 @@ import { nationalDexEnabled } from "../../modules/pokedex/dex.js";
 import { pokemonName, spriteFor } from "../../modules/pokemon/presentPokemon.js";
 import { monMention } from "../../modules/pokemon/monEmoji.js";
 import { stampOriginalTrainer } from "../../modules/pokemon/originalTrainer.js";
+import { rememberMoveFlow } from "../../modules/items/itemFlow.js";
 import { renderTradeScreen, TRADE_TEXT, type TradeMon, type TradeSideScreen } from "../../modules/trade-render/index.js";
 import { partyScreenMon } from "../../modules/trainers/presentParty.js";
 import { attachment, COLORS, componentEmoji, errorNotice, gallery, section, text, v2, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
@@ -266,8 +267,10 @@ async function execute(container: Container, session: TradeSession): Promise<V2P
       const target = container.gameData.species(result.pokemon.species);
       parts.push("🎉 " + monMention(container, sent.data.species, before) + " evoluiu para " + monMention(container, result.pokemon.species, target?.displayName ?? "") + "!");
       for (const move of result.learnedMoves) parts.push(pokemonName(container, result.pokemon) + " aprendeu " + (container.gameData.move(move)?.displayName ?? move) + "!");
-      for (const move of result.pendingMoves) parts.push("-# " + pokemonName(container, result.pokemon) + " não aprendeu " + (container.gameData.move(move)?.displayName ?? move) + " porque já sabe quatro golpes.");
-    }
+      // T_EVOSTATE_REPLACE_MOVE: o golpe que não coube espera quem recebeu escolher o que esquecer
+      const [move] = result.pendingMoves;
+      if (move) parts.push(monMention(container, result.pokemon.species, pokemonName(container, result.pokemon)) + " está tentando aprender **" + (container.gameData.move(move)?.displayName ?? move) + "**, mas já conhece quatro golpes.");
+    } else if (result.evolutionStopped) parts.push("O quê? " + monMention(container, sent.data.species, before) + " está evoluindo!", "……?");
     const image = await spriteFor(container, result.pokemon, 2);
     if (image) {
       const name = "trocado-" + index + "-" + result.pokemon.species + ".png";
@@ -275,6 +278,11 @@ async function execute(container: Container, session: TradeSession): Promise<V2P
       files.push(image.file);
       card.addSectionComponents(section(text(...(index === 0 ? [lines[0]!] : []), ...parts), "attachment://" + name));
     } else card.addTextDisplayComponents(text(...(index === 0 ? [lines[0]!] : []), ...parts));
+  }
+  for (const [receiver, sent, result] of [[b, sentA, toB], [a, sentB, toA]] as const) {
+    if (!result.pendingMoves.length) continue;
+    rememberMoveFlow(receiver.userId, sent.id, result.pendingMoves);
+    card.addActionRowComponents(row(new ButtonBuilder().setCustomId(customId("learnopen", receiver.userId, sent.id)).setLabel(("Escolher o golpe de " + pokemonName(container, result.pokemon)).slice(0, 80)).setStyle(ButtonStyle.Primary).setEmoji("📝")));
   }
   card.addTextDisplayComponents(text("-# Pokémon recebido em troca ganha mais EXP, mas acima do nível 10 pode desobedecer sem insígnias (o limite sobe para 30 com a 2ª, 50 com a 4ª e 70 com a 6ª; com a 8ª obedece sempre)."));
   // TradeEvolutionScene: quem chega e evolui por troca passa pela tela de evolução

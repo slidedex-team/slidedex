@@ -13,7 +13,9 @@ import { EmojiRegistry } from "../emojis/EmojiRegistry.js";
 import { GameData } from "../gamedata/GameData.js";
 import { canUseFromBag } from "../trainers/presentBag.js";
 import { TrainerService } from "../trainers/TrainerService.js";
-import { decideEvolution, decideMove, useItemFromBag, usePokeFluteOnField } from "./itemFlow.js";
+import { decideEvolution, decideMove, pickerMon, useItemFromBag, usePokeFluteOnField } from "./itemFlow.js";
+import { PARTY_DESCRIPTIONS } from "../party-render/index.js";
+import { SpriteRepository } from "../sprites/SpriteRepository.js";
 
 const data = await GameData.load();
 
@@ -40,6 +42,32 @@ test("pedra evolui na hora e gasta o item", async () => {
   assert.match(textOf(payload), /evoluiu para/);
   assert.equal((await pokemon.findById(owned.id))!.data.species, 134);
   assert.equal((await bag.get("u1"))["water-stone"], undefined);
+});
+
+test("pedra com Everstone: a tela de Pokémon não diz \"Sem uso.\" (EVO_MODE_ITEM_CHECK), mas usar não tem efeito e não gasta", async () => {
+  const { container, game, bag, pokemon } = await setup();
+  const eevee = { ...createPokemon(data, { species: 133, level: 20, versionGroup: "firered-leafgreen", otId: 1, shiny: false }, seededRng(3)), heldItem: "everstone" };
+  const { owned } = await game.addPokemon("u1", eevee, null);
+  const screen = { ...container, sprites: await SpriteRepository.load() } as Container;
+  assert.notEqual(pickerMon(screen, eevee, "water-stone").description, PARTY_DESCRIPTIONS.noUse);
+  assert.equal(pickerMon(screen, eevee, "moon-stone").description, PARTY_DESCRIPTIONS.noUse);
+  await bag.add("u1", "water-stone", 1);
+  assert.match(textOf(await useItemFromBag(container, "u1", "water-stone", 0)), /Não teria nenhum efeito/);
+  assert.equal((await pokemon.findById(owned.id))!.data.species, 133);
+  assert.equal((await bag.get("u1"))["water-stone"], 1);
+});
+
+test("Rare Candy sem a National Dex: o Golbat amigo começa a evoluir e para sozinho com \"……?\" (Task_EvolutionScene, evolution_scene.c:641)", async () => {
+  const { container, game, bag, pokemon } = await setup();
+  const golbat = { ...createPokemon(data, { species: 42, level: 30, versionGroup: "firered-leafgreen", otId: 1, shiny: false }, seededRng(42)), friendship: 220 };
+  const { owned } = await game.addPokemon("u1", golbat, null);
+  await bag.add("u1", "rare-candy", 1);
+  const text = textOf(await useItemFromBag(container, "u1", "rare-candy", 0));
+  assert.match(text, /subiu para o nível 31/);
+  assert.match(text, /está evoluindo!/);
+  assert.match(text, /……\?/);
+  assert.doesNotMatch(text, /Parar a evolução|evoluiu para/);
+  assert.deepEqual([(await pokemon.findById(owned.id))!.data.species, (await pokemon.findById(owned.id))!.data.level], [42, 31]);
 });
 
 test("Potion em Pokémon com HP cheio não tem efeito e não gasta", async () => {

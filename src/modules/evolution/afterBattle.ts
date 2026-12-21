@@ -44,9 +44,9 @@ export async function nextBattleEvolution(container: Container, userId: string, 
     const owned = await container.pokemon.findById(id);
     if (!owned || owned.ownerId !== userId) continue;
     const check = evolutionTarget(container.gameData, owned.data, { kind: "level-up", hour, nationalDex });
-    if (!check.evolves) continue;
+    if (!check.evolves && check.reason !== "national-dex-required") continue;
     if (!entry.ids.length) pending.delete(userId);
-    return { owned, evolution: { species: check.species, method: check.method, cancelable: true } };
+    return { owned, evolution: { species: check.species, method: check.method, cancelable: true, ...(check.evolves ? {} : { nationalDexStop: true }) } };
   }
   pending.delete(userId);
   return undefined;

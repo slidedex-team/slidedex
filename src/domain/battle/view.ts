@@ -92,7 +92,7 @@ export function buildView(data: BattleDataSource, state: BattleState): BattleVie
     awaiting: state.awaiting,
   };
   const pending = state.pendingMoves[0];
-  if (pending) view.pendingMoveLearn = { partyIndex: pending.partyIndex, move: pending.move };
+  if (pending) view.pendingMoveLearn = { partyIndex: pending.partyIndex, move: pending.move, known: state.party[pending.partyIndex]!.moves.map((slot) => slot.move) };
   if (state.safari) view.safari = { balls: state.safari.balls };
   return view;
 }

@@ -17,6 +17,7 @@ import { SpriteRenderer } from "../../modules/sprites/SpriteRenderer.js";
 import { SpriteRepository } from "../../modules/sprites/SpriteRepository.js";
 import { TrainerService } from "../../modules/trainers/TrainerService.js";
 import { openTradeInvite, tradeButton } from "./trade.js";
+import { decideMove, resumeMoveFlow } from "../../modules/items/itemFlow.js";
 
 const data = await GameData.load();
 const text = await Translations.load();
@@ -170,4 +171,49 @@ test("troca: quem recebe registra na Pokédex a espécie que chegou e a evoluíd
   const dexC = await container.pokedex!.get("c");
   assert.ok(dexC.caught.has(64) && dexC.caught.has(65));
   assert.ok((await container.pokedex!.get("d")).caught.has(16));
+});
+
+async function tradeWith(container: Container, give: number, take: number): Promise<string> {
+  const opened = await openTradeInvite(container, ".", { userId: "c", name: "C" }, { userId: "d", name: "D" });
+  assert.ok("payload" in opened);
+  const id = /"custom_id":"tr[a-z]*:([0-9a-f]+):accept"/.exec(json(opened.payload))?.[1];
+  const screens: string[] = [];
+  const run = async (userId: string, args: string[], values?: string[]) => {
+    const clicked = click(userId, values);
+    await tradeButton.execute(clicked.interaction, [id!, ...args], container);
+    screens.push(...clicked.screens);
+  };
+  await run("d", ["accept"]);
+  await run("c", ["pick", "0"], [String(give)]);
+  await run("d", ["pick", "1"], [String(take)]);
+  await run("d", ["ok"]);
+  await run("c", ["ok"]);
+  return screens.at(-1) ?? "";
+}
+
+test("troca: o golpe da evolução que não cabe abre a escolha de esquecer para quem recebeu (T_EVOSTATE_REPLACE_MOVE)", async () => {
+  const container = await setup(["c", "d"]);
+  const kadabra = { ...createPokemon(data, { species: 64, level: 21, versionGroup: "firered-leafgreen", otId: 2 }, seededRng(64)), moves: ["teleport", "kinesis", "confusion", "disable"].map((move) => ({ move, pp: 10, ppUps: 0 })) };
+  const { owned } = await container.game.addPokemon("d", kadabra, null);
+  const [given] = await container.pokemon.party("c");
+  const screen = await tradeWith(container, given!.id, owned.id);
+  assert.equal((await container.pokemon.findById(owned.id))?.data.species, 65);
+  assert.match(screen, /está tentando aprender \*\*Psybeam\*\*/);
+  assert.ok(screen.includes('"custom_id":"learnopen:c:' + owned.id + '"'));
+  const prompt = JSON.stringify((await resumeMoveFlow(container, "c", owned.id)).components.map((component) => component.toJSON()));
+  assert.match(prompt, /Esquecer qual golpe/);
+  await decideMove(container, "c", owned.id, 3);
+  assert.deepEqual((await container.pokemon.findById(owned.id))?.data.moves.map((slot) => slot.move), ["teleport", "kinesis", "confusion", "psybeam"]);
+});
+
+test("troca sem a National Dex: Onix com Metal Coat começa a evoluir e para sozinho com \"……?\", e o item fica (Task_TradeEvolutionScene)", async () => {
+  const container = await setup(["c", "d"]);
+  const onix = { ...createPokemon(data, { species: 95, level: 20, versionGroup: "firered-leafgreen", otId: 2 }, seededRng(95)), heldItem: "metal-coat" };
+  const { owned } = await container.game.addPokemon("d", onix, null);
+  const [given] = await container.pokemon.party("c");
+  const screen = await tradeWith(container, given!.id, owned.id);
+  const after = (await container.pokemon.findById(owned.id))!.data;
+  assert.deepEqual([after.species, after.heldItem], [95, "metal-coat"]);
+  assert.match(screen, /está evoluindo!/);
+  assert.match(screen, /……\?/);
 });

@@ -1,3 +1,4 @@
+import { isHmMove } from "../evolution/moves.js";
 import type { SpriteVersionGroup } from "../games.js";
 import type { PokemonInstance } from "../pokemon/types.js";
 import { hasUsableMove } from "./actions.js";
@@ -200,6 +201,8 @@ export class NpcBattle extends TrainerBattle {
     } else {
       const slot = instance.moves[replaceIndex];
       if (!slot) throw new BattleError(`Golpe ${replaceIndex} não existe.`);
+      // Cmd_yesnoboxlearnmove (battle_script_commands.c:5210): IsHMMove2, STRINGID_HMMOVESCANTBEFORGOTTEN e escolhe de novo
+      if (isHmMove(slot.move)) throw new BattleError("Golpes de HM não podem ser esquecidos agora.");
       const move = requireMove(this.data, pending.move);
       instance.moves[replaceIndex] = { move: move.name, pp: move.pp, ppUps: 0 };
       core.emit({ type: "move-learned", partyIndex: pending.partyIndex, move: move.name, replaced: slot.move });
@@ -287,7 +290,7 @@ export class NpcBattle extends TrainerBattle {
             switchTo: this.switchCandidates("player"),
           }
         : null,
-      pendingMove: npc.pendingMoves[0] ? { ...npc.pendingMoves[0] } : null,
+      pendingMove: npc.pendingMoves[0] ? { ...npc.pendingMoves[0], known: state.trainers[npc.player]!.party[npc.pendingMoves[0].partyIndex]!.moves.map((slot) => slot.move) } : null,
       result: npc.result ? { ...npc.result } : null,
     };
     return view;

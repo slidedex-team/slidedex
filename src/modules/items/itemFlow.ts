@@ -155,12 +155,13 @@ function moveTypeEmoji(container: Container, move: string): string {
 }
 
 /** DisplayPartyPokemonDataForMoveTutorOrEvolutionItem: com a pedra de evolução, quem não evolui com ela mostra "Sem uso." no lugar do HP. */
-function pickerMon(container: Container, data: PokemonInstance, item: string) {
+export function pickerMon(container: Container, data: PokemonInstance, item: string) {
   const mon = partyScreenMon(container, data);
   const move = machineMove(container, item);
   if (move) return { ...mon, description: MACHINE_DESCRIPTIONS[machineCheck(container, data, move)] };
   if (fieldItem(item, data.versionGroup)?.use !== "evolution-stone") return mon;
-  const check = evolutionTarget(container.gameData, data, { kind: "item", item });
+  // DisplayPartyPokemonDataForMoveTutorOrEvolutionItem (party_menu.c:872): EVO_MODE_ITEM_CHECK, que ignora a Everstone
+  const check = evolutionTarget(container.gameData, data, { kind: "item", item, check: true });
   return check.evolves || check.reason === "national-dex-required" ? mon : { ...mon, description: PARTY_DESCRIPTIONS.noUse };
 }
 
@@ -366,6 +367,12 @@ async function continueFlow(container: Container, pokemonId: number, lines: stri
     }
 
     if (flow.evolution) {
+      // Task_EvolutionScene (evolution_scene.c:641): sem a National Dex a cena para sozinha (tEvoWasStopped, sem golpe nem Shedinja)
+      if (flow.evolution.nationalDexStop) {
+        lines.push(...(lines.length ? [""] : []), `O quê? ${monMention(container, owned.data.species, name)} está evoluindo!`, "……?");
+        flow.evolution = null;
+        continue;
+      }
       if (!flow.evolution.cancelable) {
         await applyEvolution(container, owned, flow.evolution, flow, lines);
         continue;
@@ -400,6 +407,21 @@ async function continueFlow(container: Container, pokemonId: number, lines: stri
 export function startBattleEvolution(container: Container, userId: string, owned: OwnedPokemon, evolution: PendingEvolution): Promise<V2Payload> {
   const flow: PendingFlow = { userId, moves: [], evolution, shedinjaFrom: null, expiresAt: Date.now() + FLOW_TTL_MS, afterBattle: true };
   return continueFlow(container, owned.id, [], flow);
+}
+
+/**
+ * T_EVOSTATE_REPLACE_MOVE (Task_TradeEvolutionScene): o golpe da evolução por troca que não coube espera a escolha de quem
+ * recebeu. A mensagem da troca é das duas pessoas, então a escolha abre numa mensagem só de quem recebeu (`resumeMoveFlow`).
+ */
+export function rememberMoveFlow(userId: string, pokemonId: number, moves: string[]): void {
+  if (moves.length) flows.set(pokemonId, { userId, moves: [...moves], evolution: null, shedinjaFrom: null, expiresAt: Date.now() + FLOW_TTL_MS });
+}
+
+export async function resumeMoveFlow(container: Container, userId: string, pokemonId: number): Promise<V2Payload> {
+  const flow = takeFlow(userId, pokemonId);
+  const owned = await container.pokemon.findById(pokemonId);
+  if (!flow?.moves.length || !owned || owned.ownerId !== userId) return card(["Essa escolha expirou."], COLORS.error);
+  return continueFlow(container, pokemonId, [], flow);
 }
 
 function takeFlow(userId: string, pokemonId: number): PendingFlow | undefined {

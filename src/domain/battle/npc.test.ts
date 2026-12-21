@@ -287,3 +287,16 @@ test("TrainerBattle.restore recusa o estado de NPC e vice-versa", async () => {
   const { TrainerBattle } = await import("./trainer.js");
   assert.throws(() => TrainerBattle.restore(data, battle.serialize()));
 });
+
+test("treinador: golpe novo depois da vitória não deixa esquecer HM (Cmd_yesnoboxlearnmove, IsHMMove2)", () => {
+  const growth = data.species(258)!.growthRate;
+  const mudkip = mon(258, 9, { experience: data.experienceForLevel(growth, 10) - 1, moves: moves("tackle", "rock-smash", "mud-slap", "protect") });
+  const { battle } = NpcBattle.create(data, input({ trainer: { id: "TRAINER_Z", name: "Lia", aiFlags: [], party: [mon(MAGIKARP, 5, { hp: 1, moves: moves("splash") })] } }, [mudkip]));
+  for (let step = 0; step < 20 && battle.awaiting === "action"; step++) battle.submit("player", { type: "move", moveIndex: 0 });
+  assert.equal(battle.awaiting, "move-learn");
+  assert.deepEqual(battle.view().npc?.pendingMove, { partyIndex: 0, move: "water-gun", known: ["tackle", "rock-smash", "mud-slap", "protect"] });
+  assert.throws(() => battle.resolveMoveLearn(1, "u1"), /HM/);
+  assert.equal(battle.awaiting, "move-learn");
+  battle.resolveMoveLearn(0, "u1");
+  assert.notEqual(battle.awaiting, "move-learn");
+});

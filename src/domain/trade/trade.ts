@@ -41,6 +41,8 @@ export interface ReceivedMon {
   learnedMoves: string[];
   /** Golpes da evolução que não couberam (o Pokémon já sabe quatro). */
   pendingMoves: string[];
+  /** Sem a National Dex a evolução começa e para sozinha (Task_TradeEvolutionScene, evolution_scene.c:1099): "……?". */
+  evolutionStopped?: boolean;
 }
 
 /**
@@ -52,7 +54,7 @@ export function receiveTraded(data: EvolutionDataSource, pokemon: PokemonInstanc
   if (pokemon.isEgg) return { pokemon, learnedMoves: [], pendingMoves: [] };
   const arrived: PokemonInstance = { ...pokemon, friendship: TRADE_FRIENDSHIP };
   const check = evolutionTarget(data, arrived, { kind: "trade", nationalDex });
-  if (!check.evolves) return { pokemon: arrived, learnedMoves: [], pendingMoves: [] };
+  if (!check.evolves) return { pokemon: arrived, learnedMoves: [], pendingMoves: [], ...(check.reason === "national-dex-required" ? { evolutionStopped: true } : {}) };
   const result = evolvePokemon(data, arrived, { species: check.species, consumesHeldItem: check.consumesHeldItem });
   return { pokemon: result.pokemon, evolvedFrom: result.from, learnedMoves: result.learnedMoves, pendingMoves: result.pendingMoves };
 }
