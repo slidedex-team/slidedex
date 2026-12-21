@@ -896,3 +896,21 @@ test("whiteout: FieldCB_RushInjuredPokemonToCenter e EventScript_AfterWhiteOutHe
   assert.match(said(home), /correu de volta para casa/);
   assert.match(said(home), /a energia dos Pokémon é medida em HP/);
 });
+
+test("VS Seeker: o passo em que a carga acaba roda o EventScript_VsSeekerChargingDone e para o resto (TryStartStepCountScript, field_control_avatar.c:660)", async () => {
+  const { host } = await start();
+  await mapEntry.enterMap(host, "MAP_ROUTE1", 12, 38, "up");
+  await settle(host);
+  host.state.stepCounters = { poison: 3, happiness: 0 };
+  host.state.session.vsCharge = 99;
+  host.state.vars.VAR_REPEL_STEP_COUNT = 10;
+  host.state.daycare = { pokemonId: 9, steps: 0 } as NonNullable<typeof host.state.daycare>;
+  const route = reachable(host).find((entry) => /Viridian City/.test(entry.destination.label))!;
+  const field = { mons: [{ id: 1, name: "Pidgey", level: 5, hp: 20, poisoned: true }], friendshipTicks: 0, hasVsSeeker: true };
+  walk(host, { ...route, path: route.path.slice(0, 2), steps: 1 }, noEncounters, field);
+  assert.equal(host.state.session.vsCharge, undefined, "a carga acabou");
+  assert.equal(host.state.stepCounters.poison, 3, "o veneno não conta esse passo");
+  assert.equal(host.state.vars.VAR_REPEL_STEP_COUNT, 10, "nem o Repel");
+  assert.equal(host.state.daycare.steps, 0, "nem a Day-Care da Route 5 (ShouldEggHatch)");
+  assert.equal(host.state.stepCounters.happiness, 1, "a amizade conta antes (UpdateHappinessStepCounter)");
+});

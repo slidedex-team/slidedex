@@ -1533,12 +1533,13 @@ function repelStep(state: CampaignState, steps: number): boolean {
  * TryStartStepCountScript: a cada passo, a amizade conta até 128 e o veneno até 5.
  * Devolve quem desmaiou com o veneno neste passo (DoPoisonFieldEffect).
  */
-function fieldStep(state: CampaignState, field: FieldParty): FieldMon[] {
+function fieldStep(state: CampaignState, field: FieldParty): FieldMon[] | null {
   const counters = (state.stepCounters ??= { poison: 0, happiness: 0 });
   counters.happiness = (counters.happiness + 1) % 128;
   if (counters.happiness === 0) field.friendshipTicks++;
-  // UpdateVsSeekerStepCounter vem antes do veneno: o passo em que as revanches acabam não conta o veneno
-  if (vsSeekerStep(state, Boolean(field.hasVsSeeker))) return [];
+  // UpdateVsSeekerStepCounter vem antes do veneno: o passo em que as revanches acabam roda o EventScript_VsSeekerChargingDone
+  // e não chega no veneno, no ovo, na Safari, no Repel nem no encontro (null)
+  if (vsSeekerStep(state, Boolean(field.hasVsSeeker))) return null;
   counters.poison = (counters.poison + 1) % 5;
   if (counters.poison !== 0) return [];
   const fainted: FieldMon[] = [];
@@ -1591,7 +1592,6 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
     steps += delta;
     // GAME_STAT_STEPS: os passos de toda a aventura (o ranking de passos)
     state.vars.SLIDEDEX_STAT_STEPS = Number(state.vars.SLIDEDEX_STAT_STEPS ?? 0) + delta;
-    if (state.daycare) state.daycare.steps += delta;
     // RunMassageCooldownStepCounter: a Daisy volta a fazer massagem depois de 500 passos
     // IncrementResortGorgeousStepCounter: depois de 250 passos a Selphy cansa de esperar (0xFFFF)
     if (Number(state.vars.VAR_RESORT_GORGEOUS_REQUESTED_MON ?? 0) !== 0) {
@@ -1633,11 +1633,19 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
     if (field) {
       const fainted: FieldMon[] = [];
       let hatch: number | undefined;
+      let charged = false;
       for (let count = 0; count < delta; count++) {
-        const before = fainted.length;
-        fainted.push(...fieldStep(state, field));
-        // TryStartStepCountScript: o passo do veneno não chega no ShouldEggHatch
-        if (fainted.length === before) hatch ??= eggStep(state, field, rng);
+        const stepped = fieldStep(state, field);
+        if (!stepped) {
+          charged = true;
+          continue;
+        }
+        fainted.push(...stepped);
+        // TryStartStepCountScript: o passo do veneno não chega no ShouldEggHatch (nem na Day-Care da Route 5)
+        if (!stepped.length) {
+          if (state.daycare) state.daycare.steps++;
+          hatch ??= eggStep(state, field, rng);
+        }
       }
       if (fainted.length) {
         const blackout = field.mons.every((mon) => mon.hp === 0);
@@ -1647,7 +1655,12 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
         state.vars.VAR_0x8004 = hatch;
         return { steps, arrival: { kind: "script", label: "EventScript_EggHatch" }, label: route.destination.label };
       }
-    } else for (let count = 0; count < delta; count++) eggStep(state, undefined, rng);
+      if (charged) continue;
+    } else
+      for (let count = 0; count < delta; count++) {
+        if (state.daycare) state.daycare.steps++;
+        eggStep(state, undefined, rng);
+      }
     // TryStartStepBasedScript: o SafariZoneTakeStep (no TryStartStepCountScript) vem antes do UpdateRepelCounter
     if (safariStep(state, delta)) return { steps, arrival: { kind: "script", label: "SafariZone_EventScript_TimesUp" }, label: route.destination.label };
     if (repelStep(state, delta)) return { steps, arrival: { kind: "repel" }, label: route.destination.label };
