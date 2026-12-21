@@ -891,3 +891,16 @@ test("Pewter City: sem a Boulder Badge, o garoto leva o jogador que tenta sair p
   assert.ok(!reachable(player).some((entry) => entry.destination.key === "o:LOCALID_PEWTER_GYM_GUIDE"), "removeobject");
   assert.ok(!player.state.flags.includes("FLAG_HIDE_PEWTER_CITY_GYM_GUIDE"), "clearflag: volta no lugar na próxima visita");
 });
+
+test("RestartWildEncounterImmunitySteps (overworld.c:764 e :799, battle_setup.c:205): entrar num mapa ou começar uma batalha zera o acúmulo e a carência de passos", async () => {
+  const player = host();
+  player.state.encounter = { steps: 7, buff: 250, prevBehavior: 33 };
+  await mapEntry.enterMap(player, "MAP_ROUTE12", 14, 70, "up", true);
+  assert.deepEqual(player.state.encounter, { steps: 0, buff: 0, prevBehavior: 33 }, "a divisa (LoadMapFromCameraTransition)");
+  player.state.encounter = { steps: 5, buff: 120, prevBehavior: 33 };
+  player.state.flags.push("FLAG_GOT_POKE_FLUTE");
+  await startScript(player, "Route12_EventScript_Snorlax", mapEntry);
+  await answerScript(player, 1, mapEntry);
+  assert.equal(pauseOf(player)?.kind, "wild");
+  assert.deepEqual(player.state.encounter, { steps: 0, buff: 0, prevBehavior: 33 }, "a batalha do Snorlax (Task_BattleStart)");
+});

@@ -466,6 +466,17 @@ export function upgradeState(state: CampaignState): void {
   }
 }
 
+/**
+ * RestartWildEncounterImmunitySteps (ResetEncounterRateModifiers, wild_encounter.c:701): o acúmulo da taxa e os passos
+ * de carência zeram ao carregar um mapa (LoadMapFromCameraTransition e LoadMapFromWarp, overworld.c:764 e :799) e ao
+ * começar uma batalha (Task_BattleStart, battle_setup.c:205). O comportamento do bloco anterior continua.
+ */
+export function restartWildEncounterImmunitySteps(state: Pick<CampaignState, "encounter">): void {
+  if (!state.encounter) return;
+  state.encounter.buff = 0;
+  state.encounter.steps = 0;
+}
+
 /** Quem está nas Day-Cares (Route 5 e Four Island): fora da equipe e do PC. */
 export function daycareIds(state: CampaignState | undefined): number[] {
   if (!state) return [];

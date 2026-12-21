@@ -1,7 +1,7 @@
 import type { Rng } from "../../domain/pokemon/types.js";
 import { mapEntry, resetStateAfterWarpOut, settle, sweetScentEncounter, type WildEncounter } from "./engine.js";
 import { currentMap, formatText, hasFlag, isDark, SAFARI_FLAG, sceneObjects, snapshot, startScript, step, type ScriptHost } from "./script.js";
-import type { FieldMove } from "./state.js";
+import { restartWildEncounterImmunitySteps, type FieldMove } from "./state.js";
 import { vsSeekerUsable } from "./vsSeeker.js";
 import { isOutdoors, mapLabel, type HealLocation, type World } from "./world.js";
 import { regionOfMapsec } from "../region-map-render/index.js";
@@ -216,6 +216,7 @@ export async function useFieldAction(host: ScriptHost, key: string, rng: Rng): P
         state.frames.push(snapshot(host, "Parece que não há nada aqui…"));
         return {};
       }
+      restartWildEncounterImmunitySteps(state);
       return { encounter: { species, level: wild.level, ...(wild.roamer ? { roamer: true } : {}), ...(wild.letter !== undefined ? { letter: wild.letter } : {}) } };
     }
     case "teleport": {

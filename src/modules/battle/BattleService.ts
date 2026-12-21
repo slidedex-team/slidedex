@@ -441,9 +441,11 @@ function assembleBattleCard(
 }
 
 export async function cardOptions(container: Container, userId: string, state: string, view: BattleView, npc?: NpcCardInfo): Promise<BattleCardOptions> {
-  // FLAG_SET_SEEN: o Pokémon do outro lado entrou na Pokédex ao aparecer (o Fantasma sem a Silph Scope não conta)
+  // FLAG_SET_SEEN: o Pokémon do outro lado entrou na Pokédex ao aparecer (o Fantasma sem a Silph Scope não conta, nem o lendário:
+  // BattleIntroRecordMonsToDex e Cmd_switchinanim pulam a BATTLE_TYPE_LEGENDARY; ele só entra na Pokédex se for capturado)
+  const legendary = !npc && Boolean((JSON.parse(state) as { legendary?: boolean }).legendary);
   const seen = (mon: { species: number; personality?: number } | undefined): DexEntry[] => (!mon || mon.species <= 0 ? [] : [mon.personality === undefined ? mon.species : { species: mon.species, personality: mon.personality }]);
-  const shown = [...(view.foe.ghost === "hidden" || npc?.foeAbsent ? [] : seen(view.foe)), ...seen(npc?.double?.view.positions.foe2 ?? undefined)];
+  const shown = [...(view.foe.ghost === "hidden" || npc?.foeAbsent || legendary ? [] : seen(view.foe)), ...seen(npc?.double?.view.positions.foe2 ?? undefined)];
   // as consultas não dependem uma da outra: vão juntas ao banco
   const [, off, female, owned] = await Promise.all([
     container.pokedex?.markSeen(userId, shown),
@@ -552,7 +554,7 @@ export async function inBattle(container: Container, userId: string): Promise<bo
 
 export const IN_BATTLE_MESSAGE = "Você está numa batalha agora. Termine ela primeiro (`batalha` mostra de novo).";
 
-export async function startBattle(container: Container, userId: string, spawn: ActiveSpawn, messageChannelId: string, options: { ghost?: Ghost; safari?: { balls: number }; seed?: number; roamer?: boolean; sighting?: string; /** o terreno (efeitos) e o fundo da cena de onde a batalha começou; sem ele, mato */ field?: { environment: BattleEnvironment; background: string }; /** GetCurrentRegionMapSectionId: o lugar da batalha (amizade) */ location?: string } = {}): Promise<{ error: string } | { payload: V2Payload; row: BattleRow }> {
+export async function startBattle(container: Container, userId: string, spawn: ActiveSpawn, messageChannelId: string, options: { ghost?: Ghost; safari?: { balls: number }; seed?: number; roamer?: boolean; /** BATTLE_TYPE_LEGENDARY (StartLegendaryBattle) */ legendary?: boolean; sighting?: string; /** o terreno (efeitos) e o fundo da cena de onde a batalha começou; sem ele, mato */ field?: { environment: BattleEnvironment; background: string }; /** GetCurrentRegionMapSectionId: o lugar da batalha (amizade) */ location?: string } = {}): Promise<{ error: string } | { payload: V2Payload; row: BattleRow }> {
   // ovos não entram na batalha
   const party = (await container.game.party(userId)).filter((member) => !member.data.isEgg);
   if (!party.length) return { error: "Você não tem Pokémon na equipe." };
@@ -583,8 +585,8 @@ export async function startBattle(container: Container, userId: string, spawn: A
     channelId: messageChannelId,
     messageId: null,
     partyIds: party.map((member) => member.id),
-    // o fundo da cena fica junto do estado do motor (ele guarda os campos a mais de uma rodada para a outra)
-    state: options.field ? JSON.stringify({ ...JSON.parse(battle.serialize()), background: options.field.background }) : battle.serialize(),
+    // o fundo da cena e o tipo de batalha ficam junto do estado do motor (ele guarda os campos a mais de uma rodada para a outra)
+    state: options.field || options.legendary ? JSON.stringify({ ...JSON.parse(battle.serialize()), ...(options.field ? { background: options.field.background } : {}), ...(options.legendary ? { legendary: true } : {}) }) : battle.serialize(),
     log,
     updatedAt: new Date(),
   };
