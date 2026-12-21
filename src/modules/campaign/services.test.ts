@@ -710,6 +710,30 @@ test("Rocket Warehouse: o Admin2Trigger vira o Admin para o jogador e a batalha 
   assert.deepEqual([host.state.player.x, host.state.player.y], [22, 11]);
 });
 
+test("Sevault Canyon: a Dança do Chansey cura a equipe uma vez por visita (DID_CHANSEY_DANCE é a FLAG_TEMP_2)", async () => {
+  const { host } = serviceHost([{ id: 1, dex: 25, level: 50, name: "Pikachu" }]);
+  let heals = 0;
+  host.heal = async () => {
+    heals++;
+  };
+  const dance = async () => {
+    await startScript(host, "SevenIsland_SevaultCanyon_House_EventScript_ChanseyDanceMan", mapEntry);
+    while (pauseOf(host)?.kind === "yesno") await answerScript(host, 1, mapEntry);
+    while (host.state.script) await resumeScript(host);
+  };
+  await mapEntry.enterMap(host, "MAP_SEVEN_ISLAND_SEVAULT_CANYON_HOUSE", 4, 7, "up");
+  await dance();
+  assert.equal(heals, 1);
+  assert.ok(host.state.flags.includes("FLAG_TEMP_2"));
+  await dance();
+  assert.equal(heals, 1, "na mesma visita ele só chama para dançar");
+  // ClearTempFieldEventData: saindo e voltando, a FLAG_TEMP_2 zera e ele dança de novo
+  await mapEntry.enterMap(host, "MAP_SEVEN_ISLAND_SEVAULT_CANYON", 14, 61, "down");
+  await mapEntry.enterMap(host, "MAP_SEVEN_ISLAND_SEVAULT_CANYON_HOUSE", 4, 7, "up");
+  await dance();
+  assert.equal(heals, 2);
+});
+
 test("Braille: o poema da Sapphire Room vira uma fala só e as direções do Dotted Hole aparecem em português", async () => {
   const { host } = serviceHost([]);
   await mapEntry.enterMap(host, "MAP_SIX_ISLAND_DOTTED_HOLE_SAPPHIRE_ROOM", 6, 9, "up");

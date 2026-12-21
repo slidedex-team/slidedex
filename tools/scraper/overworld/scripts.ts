@@ -108,7 +108,8 @@ export function parseScriptFile(source: string, into: CampaignScripts): void {
       textLabel = label;
       continue;
     }
-    const equMatch = /^\.equ\s+(\w+)\s*,\s*(.+)$/.exec(line);
+    // .equ e .set dão nome a uma flag ou var do mapa (.set DID_CHANSEY_DANCE, FLAG_TEMP_2 na casa do Sevault Canyon)
+    const equMatch = /^\.(?:equ|set)\s+(\w+)\s*,\s*(.+)$/.exec(line);
     if (equMatch) {
       equ.set(equMatch[1]!, equMatch[2]!.trim());
       continue;
