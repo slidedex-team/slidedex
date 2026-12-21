@@ -386,3 +386,11 @@ test("Fly e Teleport: valem surfando e na Safari Zone, e tiram o jogador da águ
   assert.equal(host.state.map, "MAP_FUCHSIA_CITY");
   assert.ok(!host.state.flags.includes("FLAG_SYS_SAFARI_MODE"), "o jogo Safari acaba");
 });
+
+test("Union Room: nenhum golpe de campo no menu (CursorCB_FieldMove com InUnionRoom)", () => {
+  const { host } = fakeHost({ moves: { "sweet-scent": "Oddish" }, rods: [], items: [], shareHp: [{ move: "soft-boiled", user: { id: 1, name: "Chansey" }, targets: [{ id: 2, name: "Pikachu" }] }] });
+  place(host, "MAP_ROUTE1", 10, 10);
+  assert.deepEqual(fieldActions(host).map((action) => action.key).sort(), ["f:soft-boiled:1:2", "f:sweet-scent"]);
+  place(host, "MAP_UNION_ROOM", 7, 10);
+  assert.deepEqual(fieldActions(host), []);
+});

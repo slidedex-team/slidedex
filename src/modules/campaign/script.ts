@@ -82,6 +82,8 @@ export interface ScriptHost {
   spendMoney(amount: number): Promise<boolean>;
   /** Equipe na ordem (trocas com NPCs, Day-Care, golpes de campo como o Cut). */
   party(): Promise<PartyMember[]>;
+  /** Softboiled e Milk Drink: quem dá perde 1/5 do próprio HP máximo e quem recebe ganha até isso; devolve quem recebeu e quanto. */
+  shareHp?(userId: number, targetId: number): Promise<{ name: string; amount: number } | undefined>;
   /** SetSeenMon: marca a espécie como vista na Pokédex. */
   markSeen?(dex: number): Promise<void>;
   /** MoveDeleterForgetMove: o Pokémon esquece o golpe dessa posição. */

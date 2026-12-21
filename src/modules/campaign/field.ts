@@ -29,6 +29,8 @@ export const FIELD_MOVE_BADGES: Record<FieldMove, string | null> = {
 };
 
 const MOVE_NAMES: Record<FieldMove, string> = { flash: "Flash", cut: "Cut", fly: "Fly", strength: "Strength", surf: "Surf", "rock-smash": "Rock Smash", waterfall: "Waterfall", dig: "Dig", teleport: "Teleport", "sweet-scent": "Sweet Scent" };
+const SHARE_HP_NAMES = { "soft-boiled": "Soft-Boiled", "milk-drink": "Milk Drink" } as const;
+const SHARE_HP_KEY = /^f:(soft-boiled|milk-drink):(\d+):(\d+)$/;
 
 /** Itemfinder (itemfinder.c): procura num retângulo de 15 × 11 blocos em volta do jogador. */
 const ITEMFINDER_RANGE = { x: 7, y: 5 };
@@ -88,7 +90,9 @@ export function fieldActions(host: ScriptHost): FieldAction[] {
   const { state, world } = host;
   const map = currentMap(host);
   const abilities = host.abilities;
-  const moves = abilities?.moves ?? {};
+  // CursorCB_FieldMove: na Union Room nenhum golpe de campo funciona (InUnionRoom)
+  const unionRoom = state.map === "MAP_UNION_ROOM";
+  const moves = unionRoom ? {} : (abilities?.moves ?? {});
   const items = new Set(abilities?.items ?? []);
   const result: FieldAction[] = [];
   const move = (name: FieldMove, description: string) => result.push({ key: "f:" + name, label: MOVE_NAMES[name] + " (" + moves[name] + ")", description, emoji: "💿" });
@@ -108,6 +112,12 @@ export function fieldActions(host: ScriptHost): FieldAction[] {
   if (moves["rock-smash"] && objectInFront(host, "OBJ_EVENT_GFX_ROCK_SMASH_ROCK")) move("rock-smash", "Quebra a pedra rachada da frente");
   if (moves.dig && escape) move("dig", "Cava um túnel até a entrada: " + mapLabel(state.escapeWarp!.map));
   if (moves["sweet-scent"]) move("sweet-scent", "Atrai um Pokémon selvagem na hora");
+  // SetUpFieldMove_SoftBoiled: quem dá tem mais de 1/5 do HP; Task_TryUseSoftboiledOnPartyMon: quem recebe está de pé e sem o HP cheio
+  if (!unionRoom) {
+    for (const share of abilities?.shareHp ?? []) {
+      for (const target of share.targets) result.push({ key: "f:" + share.move + ":" + share.user.id + ":" + target.id, label: SHARE_HP_NAMES[share.move] + " (" + share.user.name + ") em " + target.name, description: "Passa HP de " + share.user.name + " para " + target.name, emoji: "💿" });
+    }
+  }
   // SetUpFieldMove_Teleport e SetUpFieldMove_Fly só olham o tipo do mapa (Overworld_MapTypeAllowsTeleportAndFly): surfando ou na
   // Safari Zone também, e o Overworld_ResetStateAfterFly/AfterTeleport tira o jogador da água e do modo Safari
   if (isOutdoors(map)) {
@@ -123,6 +133,14 @@ export async function useFieldAction(host: ScriptHost, key: string, rng: Rng): P
   const { state, world } = host;
   const action = fieldActions(host).find((entry) => entry.key === key);
   if (!action) return { notice: "Não dá para usar isso aqui agora." };
+  const share = SHARE_HP_KEY.exec(key);
+  if (share) {
+    const shared = await host.shareHp?.(Number(share[2]), Number(share[3]));
+    if (!shared) return { notice: "Não dá para usar isso aqui agora." };
+    // Task_DisplayHPRestoredMessage: gText_PkmnHPRestoredByVar2
+    state.frames.push(snapshot(host, shared.name + " recuperou " + shared.amount + " de HP."));
+    return {};
+  }
   const name = key.slice(2) as FieldMove | "itemfinder" | "escape-rope" | "vs-seeker" | "safari-retire";
   const user = host.abilities?.moves[name as FieldMove];
   const used = (move: FieldMove) => state.frames.push(snapshot(host, (user ?? host.playerName) + " usou " + MOVE_NAMES[move] + "!"));
