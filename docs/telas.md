@@ -23,13 +23,13 @@ As telas do jogo são desenhadas a cada passo a partir dos tiles, paletas e tile
 
 - Todo nome de Pokémon em negrito vem com o emoji dele.
 - Os itens e as insígnias nas falas também, como a **Thunder Badge** com o ícone do estojo, inclusive nas falas dos treinadores na batalha (mais em [Registro da batalha](batalha.md#registro-da-batalha)).
-- Quem fala nos diálogos aparece com o próprio sprite do mapa como emoji: Prof. Oak, Mamãe, Enfermeira, atendentes, líderes, Elite Four, recrutas Rocket e os outros 75 personagens.
+- Quem fala nos diálogos aparece com o próprio sprite do mapa como emoji: Prof. Oak, Mamãe, Enfermeira, atendentes, líderes, Elite dos Quatro, recrutas Rocket e os outros 75 personagens.
 - As portas e o título do lugar mostram o prédio recortado do mapa: Centro Pokémon, Poké Mart, Ginásio, casas e o laboratório.
 - Os emojis ficam nos app emojis do próprio bot (veja [Configuração](configuracao.md#emojis)).
 
 ## Telas desenhadas
 
-- Batalha (com as animações dos golpes), mochila, TM Case e Berry Pouch, equipe, resumo, PC, Poké Mart, cartão de treinador, Teachy TV, caça-níqueis e Pokédex.
+- Batalha (com as animações dos golpes), mochila, TM Case e Berry Pouch, equipe, resumo, PC, Poké Mart, Cartão de Treinador, Teachy TV, caça-níqueis e Pokédex.
 - Montadas a partir dos tiles, paletas e tilemaps dos decomps, com a fonte do jogo, incluindo o til de "ã" e "õ", montado a partir do "ñ".
 - O texto em inglês pintado nos gráficos é redesenhado em português (veja [Traduções](traducoes.md#telas-desenhadas)).
 
@@ -83,16 +83,16 @@ E as opções do bot:
 - **🙈 Evitar treinadores:** o caminho das viagens (que começam pelo site) desvia da visão dos treinadores ainda não enfrentados (veja [Viagem](viagem.md#tempo-e-caminho)).
 - **🔔 Avisos do jogo:** onde chegam as paradas e a chegada da viagem, o lembrete da viagem parada e o cabo do Cable Club ligado: **No meu tópico** (marcando você, o padrão), **Por mensagem direta** (a tela chega no tópico sem marcar e o aviso vai na DM com o link) ou **Desligados**. Quem está jogando agora (a tela mexeu nos últimos 5 minutos) não é marcado nem recebe DM: a tela só é atualizada no lugar.
 
-## Cartão de treinador
+## Cartão de Treinador
 
 - O `.perfil` mostra ID, dinheiro, Pokédex, tempo de jogo, insígnias e estrelas, com o título escolhido nas [conquistas](conversa.md#conquistas-e-títulos) em cima.
 - O verso mostra as BATALHAS LINK (vitórias e derrotas no Colosseum).
 - O tempo de jogo é o tempo usando o bot: conta direto enquanto você joga, mesmo lendo ou esperando a caminhada, e só para depois de 5 minutos sem nenhum clique ou comando.
-- Quem já jogava antes desse relógio recebeu, uma vez, o tempo estimado pelo ponto da campanha (cidades, insígnias e Hall of Fame).
+- Quem já jogava antes desse relógio recebeu, uma vez, o tempo estimado pelo ponto da campanha (cidades, insígnias e Hall da Fama).
 
 ## Ranking
 
-- O `.ranking` mostra os treinadores do servidor numa tela no estilo do FireRed: os três primeiros no palco do Hall of Fame, em pedestais de ouro, prata e bronze, a lista com as outras posições e uma faixa com a sua colocação.
+- O `.ranking` mostra os treinadores do servidor numa tela no estilo do FireRed: os três primeiros no palco do Hall da Fama, em pedestais de ouro, prata e bronze, a lista com as outras posições e uma faixa com a sua colocação.
 - A categoria fica no select, com os botões de página anterior e próxima.
-- Categorias: Pokédex, Insígnias, Hall of Fame (quem virou Campeão com menos tempo de jogo), Shinies, Dinheiro, Tempo de jogo, Passos andados, Batalhas link, Pokémon Jump, Dodrio Berry Picking, Berry Crush, Conversa da semana e Temporada.
+- Categorias: Pokédex, Insígnias, Hall da Fama (quem virou Campeão com menos tempo de jogo), Shinies, Dinheiro, Tempo de jogo, Passos andados, Batalhas link, Pokémon Jump, Dodrio Berry Picking, Berry Crush, Conversa da semana e Temporada.
 - Passos andados conta cada passo a pé, de Bicycle, surfando e nas viagens, a partir da versão em que a categoria entrou. Batalhas link conta as vitórias (empate: menos derrotas). Conversa da semana são os pontos de conversa deste servidor. Temporada são os pontos do mês (veja [Temporada](temporada.md)).

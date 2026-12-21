@@ -24,7 +24,7 @@ test("atividade: evolução, ovo, insígnia, Hall of Fame, troca e minijogo", as
   assert.equal(await line({ kind: "received", userId: "1", pokemon: mon(175, { isEgg: true, metLocation: "" }) }), "🥚 **ash** recebeu um Ovo.");
   assert.equal(await line({ kind: "hatched", userId: "1", pokemon: mon(175) }), "🐣 **ash** chocou um Ovo e nasceu <:p175:1> **Togepi**.");
   assert.equal(await line({ kind: "badge", userId: "1", badge: 2 }), "🏅 **ash** venceu Misty e ganhou a **Cascade Badge** (2ª insígnia).");
-  assert.equal(await line({ kind: "hall-of-fame", userId: "1", species: [6, 25], count: 1 }), "🏆 **ash** venceu a Liga e entrou no **Hall of Fame**! Equipe: <:p6:1> **Charizard**, <:p25:1> **Pikachu**.");
+  assert.equal(await line({ kind: "hall-of-fame", userId: "1", species: [6, 25], count: 1 }), "🏆 **ash** venceu a Liga e entrou no **Hall da Fama**! Equipe: <:p6:1> **Charizard**, <:p25:1> **Pikachu**.");
   assert.match(await line({ kind: "hall-of-fame", userId: "1", species: [6], count: 3 }), /pela 3ª vez/);
   assert.equal(await line({ kind: "traded", a: { userId: "1", pokemon: mon(64) }, b: { userId: "2", pokemon: mon(75) } }), "🔁 **ash** trocou <:p64:1> **Kadabra** Nv. 12 com **misty** por <:p75:1> **Graveler** Nv. 12.");
   assert.equal(await line({ kind: "minigame", game: "Pokémon Jump", userIds: ["1", "2"], summary: ["**Pontos:** 5200", "-# Com 5000 pontos"] }), "🎮 **Pokémon Jump** com **ash**, **misty**: **Pontos:** 5200 · Com 5000 pontos");

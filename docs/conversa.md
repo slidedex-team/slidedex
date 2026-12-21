@@ -76,7 +76,7 @@ Mostra o que a conversa no chat já fez pelo seu jogo:
 
 ## Conquistas e títulos
 
-- 31 conquistas saem do que o jogador já fez: Pokédex, insígnias, Hall of Fame, shinies, ovos chocados, sequência de conversa, mensagens, missões cumpridas, tempo de jogo, o pódio da [temporada](temporada.md), os [torneios](torneio.md) (vencer 1 ou 3, chegar à final), as batalhas contra outros jogadores (vencer 10), as [aparições](aparicoes.md) (capturar ou derrotar 1, enfrentar 10) e o [Surto](eventos.md) (capturar 10).
+- 31 conquistas saem do que o jogador já fez: Pokédex, insígnias, Hall da Fama, shinies, ovos chocados, sequência de conversa, mensagens, missões cumpridas, tempo de jogo, o pódio da [temporada](temporada.md), os [torneios](torneio.md) (vencer 1 ou 3, chegar à final), as batalhas contra outros jogadores (vencer 10), as [aparições](aparicoes.md) (capturar ou derrotar 1, enfrentar 10) e o [Surto](eventos.md) (capturar 10).
 - Nunca voltam a trancar e são avisadas na hora e no canal de atividade.
-- Qualquer uma desbloqueada pode virar o título que aparece em cima do cartão de treinador.
+- Qualquer uma desbloqueada pode virar o título que aparece em cima do Cartão de Treinador.
 - O `.conquistas` mostra as desbloqueadas (com a data) e as que faltam, com o menu para escolher o título.

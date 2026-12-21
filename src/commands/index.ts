@@ -46,7 +46,7 @@ play.slash ??= playSlash;
 admin.slash ??= adminSlash;
 evento.slash ??= eventSlash;
 
-/** O Professor Oak (uma instância só: os limites de perguntas ficam nela). Ele conhece os comandos e o que tem no jogo. */
+/** O Prof. Oak (uma instância só: os limites de perguntas ficam nela). Ele conhece os comandos e o que tem no jogo. */
 const oak = createOakCommand({
   commands: () => buildCommands(),
   extra: () => IN_GAME.map((line) => ({ source: "ajuda", title: "Dentro do jogo (.jogar)", text: line.replace(/\*\*/g, "") })),
@@ -63,7 +63,7 @@ export function buildCommandSections(): CommandSection[] {
     { title: "Pokémon e mochila", emoji: "🐾", summary: "A sua equipe, os efeitos valendo (Repel, veneno, ovos), a Pokédex e os itens.", commands: [party, status, pokedex, bag] },
     { title: "Treinador", emoji: "🧢", summary: "O cartão, o que fazer agora, as missões e as conquistas, em abas na mesma mensagem. E o cadastro e o relógio.", commands: [register, guide, profile, clock, missions, achievements] },
   ];
-  sections.push({ title: "Servidor", emoji: "🏆", summary: "O ranking, a temporada, o torneio, os eventos e a conversa, em abas na mesma mensagem. E o site, o Professor Oak e esta ajuda.", commands: [ranking, season, tournament, events, chat, site, oak, createHelpCommand(() => sections, ownerSections)] });
+  sections.push({ title: "Servidor", emoji: "🏆", summary: "O ranking, a temporada, o torneio, os eventos e a conversa, em abas na mesma mensagem. E o site, o Prof. Oak e esta ajuda.", commands: [ranking, season, tournament, events, chat, site, oak, createHelpCommand(() => sections, ownerSections)] });
   return sections;
 }
 

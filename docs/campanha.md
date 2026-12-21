@@ -8,7 +8,7 @@ Viajar sozinho até um lugar está em [Viagem](viagem.md); as telas (mochila, eq
 
 ## Mapas e scripts
 
-- Os mapas de Kanto (cidades, rotas, cavernas, prédios e a Liga) rodam com os scripts originais: diálogos, eventos, itens no chão e escondidos, treinadores que veem você de longe, ginásios, rival e a Team Rocket.
+- Os mapas de Kanto (cidades, rotas, cavernas, prédios e a Liga) rodam com os scripts originais: diálogos, eventos, itens no chão e escondidos, treinadores que veem você de longe, ginásios, rival e a Equipe Rocket.
 - A caminhada leva tempo conforme a distância.
 - O mapa é desenhado a partir dos tiles do jogo. No mato alto, a folhagem do jogo cobre as pernas de quem está parado nele.
 - A Arvorezinha do Cut e a pedra do Rock Smash ficam sempre no mesmo quadro.
@@ -60,12 +60,12 @@ Viajar sozinho até um lugar está em [Viagem](viagem.md); as telas (mochila, eq
 
 - **Safari Zone:** passos, Safari Balls, isca e pedra.
 - **Game Corner:** os caça-níqueis e o Prize Room.
-- **Day Care**, os fósseis de Cinnabar e os desenhos dos fósseis de Kabutops e Aerodactyl no Museu de Pewter.
+- **Day-Care**, os fósseis de Cinnabar e os desenhos dos fósseis de Kabutops e Aerodactyl no Museu de Pewter.
 - Trocas com NPCs.
 - **Tutores de golpes**, com a tela de equipe do jogo: APTO!, NÃO APTO! ou APRENDIDO no lugar do HP de cada um (como também o "Sem uso." de quem não evolui com a pedra).
 - Move Deleter, Name Rater, a massagem da Daisy e o recorde do Magikarp.
 - O PC de Bill e o do jogador (veja [caixas do PC](telas.md#pc)).
-- A avaliação da Pokédex com o diploma, o Hall of Fame e os créditos.
+- A avaliação da Pokédex com o diploma, o Hall da Fama e os créditos.
 - O **Trainer Fan Club** de Saffron, que ganha e perde fãs com o tempo.
 
 ## Sevii Islands
@@ -77,7 +77,7 @@ Viajar sozinho até um lugar está em [Viagem](viagem.md); as telas (mochila, eq
 - **Move Maniac** (Two Island): relembra golpes de nível em troca de um Big Mushroom ou dois Tiny Mushroom.
 - **Cape Brink:** a velha ensina Frenzy Plant, Blast Burn e Hydro Cannon ao Venusaur, Charizard ou Blastoise na frente da equipe com amizade máxima.
 - **Selphy** (Resort Gorgeous): pede um Pokémon que você já viu e cansa de esperar depois de 250 passos.
-- **Homem dos adesivos** (Four Island): conta as entradas no Hall of Fame e os ovos chocados.
+- **Homem dos adesivos** (Four Island): conta as entradas no Hall da Fama e os ovos chocados.
 - **Casa da Lorelei:** ganha um boneco a cada 25 vitórias na Liga.
 - **Treinador do e-Reader** em Seven Island: outro jogador do servidor (veja [Jogadores juntos](jogadores.md#treinador-do-e-reader)).
 
@@ -85,7 +85,7 @@ Viajar sozinho até um lugar está em [Viagem](viagem.md); as telas (mochila, eq
 
 Como na versão de Switch:
 
-- Depois de entrar no Hall of Fame, a MysticTicket e a AuroraTicket aparecem sozinhas no bolso de Itens-chave (no GBA só vinham por Mystery Gift).
+- Depois de entrar no Hall da Fama, a MysticTicket e a AuroraTicket aparecem sozinhas no bolso de Itens-chave (no GBA só vinham por Mystery Gift).
 - Com o Rainbow Pass, o Seagallop de Vermilion passa a ir às duas ilhas.
 - **Navel Rock:** Ho-Oh no topo e Lugia no fundo (nível 70).
 - **Birth Island:** o triângulo anda pela ilha a cada toque e, tocado 10 vezes dentro do limite de passos de cada posição (`field_specials.c`), desperta o Deoxys (nível 30, na forma Attack do FireRed).
@@ -113,20 +113,20 @@ Como na versão de Switch:
 
 ## Pokédex
 
-- Só abre depois que o Prof. Oak entrega a Pokédex (na volta do Oak's Parcel, `FLAG_SYS_POKEDEX_GET`). Antes disso o `.pokedex` avisa onde conseguir, e o cartão de treinador não mostra a linha da Pokédex.
+- Só abre depois que o Prof. Oak entrega a Pokédex (na volta do Oak's Parcel, `FLAG_SYS_POKEDEX_GET`). Antes disso o `.pokedex` avisa onde conseguir, e o Cartão de Treinador não mostra a linha da Pokédex.
 - Índice com vistos e capturados; listas em ordem numérica, A a Z, por tipo, mais leves e menores; os 9 habitats do FireRed em páginas.
 - A página de cada espécie tem foto, categoria, altura, peso, pegada e o texto da Pokédex.
 - A espécie fica vista ao aparecer na batalha e capturada ao entrar no time.
 
 ### National Dex
 
-- Depois do Hall of Fame, com 60 capturados de Kanto e One Island no mapa, o Prof. Oak atualiza a Pokédex.
+- Depois do Hall da Fama, com 60 capturados de Kanto e One Island no mapa, o Prof. Oak atualiza a Pokédex.
 - O índice ganha a ordem numérica nacional e o contador de Kanto e Nacional; as buscas e os habitats vão até o nº 386.
 - Antes disso, como no FireRed:
   - nenhuma evolução para fora de Kanto acontece (Crobat, Blissey, Steelix, Scizor, Bellossom, Espeon…);
   - Ovo e Pokémon de fora de Kanto não entram nem saem nas trocas;
-  - o resumo e o Hall of Fame mostram "???" no número;
-  - o cartão de treinador conta só os de Kanto.
+  - o resumo e o Hall da Fama mostram "???" no número;
+  - o Cartão de Treinador conta só os de Kanto.
 
 ### Área, tamanho e grito
 

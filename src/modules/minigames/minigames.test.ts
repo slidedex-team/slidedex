@@ -311,3 +311,30 @@ test("reinício do bot: a sala volta do banco para a espera e a Berry usada volt
   assert.match(back.notice ?? "", /reiniciou/);
   assert.deepEqual([bags.r1["oran-berry"], bags.r2["pecha-berry"]], [1, 1], "as Berries voltaram");
 });
+
+test("Dodrio Berry Picking: duas cabeças na mesma Berry, ela vai para uma das duas no sorteio (Random() & 1), não sempre para o dono da coluna", () => {
+  const eaterWith = (value: number) => {
+    const game = dodrio.newDodrioGame([{ userId: "a", name: "A" }, { userId: "b", name: "B" }, { userId: "c", name: "C" }], fixed(0));
+    for (const column of Object.values(game.columns)) column.wait = 99;
+    // coluna 6: a cabeça da direita do jogador 0 e a da esquerda do jogador 1 (o dono, em sPlayerIdAtColumn)
+    game.columns[6] = { berry: dodrio.BERRY_BLUE, level: dodrio.LEVELS - 1, wait: 1 };
+    dodrio.setHead(game, 0, 2);
+    dodrio.setHead(game, 1, 0);
+    dodrio.tickDodrio(game, fixed(value));
+    return game.events.find((event) => event.column === 6)?.player;
+  };
+  assert.deepEqual([eaterWith(0.1), eaterWith(0.9)].sort(), [0, 1]);
+});
+
+test("Dodrio Berry Picking: o limite da dificuldade é u8 (TryIncrementDifficulty), então depois de 250 Berries ele dá a volta", () => {
+  const game = dodrio.newDodrioGame([{ userId: "a", name: "A" }, { userId: "b", name: "B" }, { userId: "c", name: "C" }], fixed(0));
+  for (const column of Object.values(game.columns)) column.wait = 99;
+  game.columns[5] = { berry: dodrio.BERRY_BLUE, level: dodrio.LEVELS - 1, wait: 1 };
+  const player = game.players[0]!;
+  player.difficulty = 19;
+  player.eaten = 249;
+  dodrio.tickDodrio(game, fixed(0));
+  assert.equal(player.eaten, 250);
+  // 70 + 2 * 100 = 270, que no u8 vira 14
+  assert.equal(player.difficulty, 20);
+});

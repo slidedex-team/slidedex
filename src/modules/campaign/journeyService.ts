@@ -6,7 +6,7 @@ import { monMention } from "../pokemon/monEmoji.js";
 import { COLORS } from "../ui/v2.js";
 import { arrive, gfxLabel, settle } from "./engine.js";
 import { flyDestinations } from "./field.js";
-import { advanceJourney, canJourney, JOURNEY_QUEUE, placeByKey, planJourney, pointKey, predictJourney, reachedJourney, type JourneyStop, type JourneyVia } from "./journey.js";
+import { advanceJourney, canJourney, JOURNEY_QUEUE, journeyBlocker, journeyStartBlocker, placeByKey, planJourney, pointKey, predictJourney, reachedJourney, type JourneyStop, type JourneyVia } from "./journey.js";
 import { currentMap, snapshot } from "./script.js";
 import { durationLabel, fieldAbilities, fieldParty, journeyDiary, openSession, REPELS, resolveEmoji, saveFieldParty, saveSession, teamHealth, withCampaignLock, type Session } from "./service.js";
 import type { Arrival, CampaignState, Journey } from "./state.js";
@@ -54,7 +54,7 @@ function repelSteps(container: Container, item: string): number | undefined {
  */
 export async function applyRepel(container: Container, userId: string, state: CampaignState, item: string): Promise<string | undefined> {
   const data = container.gameData.item(item);
-  if (!data || !REPELS.has(item)) return "O Professor Oak avisa: não é hora de usar isso!";
+  if (!data || !REPELS.has(item)) return "O Prof. Oak avisa: não é hora de usar isso!";
   if (Number(state.vars.VAR_REPEL_STEP_COUNT ?? 0) > 0) return undefined;
   if (!(await container.bag.take(userId, item, 1))) return "Você não tem **" + data.displayName + "**.";
   state.vars.VAR_REPEL_STEP_COUNT = data.holdEffectParam;
@@ -316,10 +316,11 @@ export async function catchUpJourney(session: Session, now = Date.now()): Promis
 export async function startJourney(session: Session, key: string, where: { channelId: string; guildId: string | null }, repel?: string, via?: JourneyVia): Promise<string | undefined> {
   const { state, container, userId, host } = session;
   host.abilities = await fieldAbilities(session);
-  if (!canJourney(host)) return "Daqui não dá para começar uma viagem.";
+  if (!canJourney(host)) return journeyStartBlocker(host);
   const place = placeByKey(host, key);
-  if (place && reachedJourney(state, place)) return "Você já está em **" + place.label + "**.";
-  if (!place || !planJourney(host, { ...place, ...(via ? { via } : {}) })) return "Não dá para chegar lá daqui agora.";
+  if (!place) return "Esse lugar não está mais no menu Viajar. Abra o menu de novo e escolha outra vez.";
+  if (reachedJourney(state, place)) return "Você já está em **" + place.label + "**.";
+  if (!planJourney(host, { ...place, ...(via ? { via } : {}) })) return "Não dá para chegar a pé até **" + place.label + "** daqui. " + journeyBlocker(host, place);
   if (repel) {
     const error = await applyRepel(container, userId, state, repel);
     if (error) return error;

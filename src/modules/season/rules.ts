@@ -62,7 +62,7 @@ export const SEASON_TABLE: { label: string; points: number }[] = [
   { label: "Empatar uma batalha contra outro jogador", points: SEASON_POINTS.linkDraw },
   { label: "Desbloquear uma conquista", points: SEASON_POINTS.achievement },
   { label: "Ganhar uma insígnia", points: SEASON_POINTS.badge },
-  { label: "Entrar no Hall of Fame", points: SEASON_POINTS.hallOfFame },
+  { label: "Entrar no Hall da Fama", points: SEASON_POINTS.hallOfFame },
   { label: "Capturar ou derrotar o Pokémon de uma aparição", points: SEASON_POINTS.sighting },
   { label: "Ajudar a tirar o HP do Pokémon de uma aparição", points: SEASON_POINTS.sightingHelp },
 ];
@@ -83,7 +83,7 @@ export function progressPoints(event: ProgressEvent): number {
   }
 }
 
-/** Os pontos do que só passa pelo canal de atividade (insígnia, Hall of Fame e batalha entre jogadores), por jogador. */
+/** Os pontos do que só passa pelo canal de atividade (insígnia, Hall da Fama e batalha entre jogadores), por jogador. */
 export function activityPoints(event: Activity): { userId: string; points: number }[] {
   switch (event.kind) {
     case "badge":

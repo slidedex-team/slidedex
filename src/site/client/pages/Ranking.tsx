@@ -39,7 +39,7 @@ const SUBTITLES: Record<string, string> = {
   pokedex: "Quem já capturou mais espécies diferentes.",
   badges: "As insígnias dos ginásios de Kanto.",
   steps: "Passos andados no jogo, a pé, de Bicycle ou viajando pelo site.",
-  "hall-of-fame": "Quem venceu a Liga Pokémon, na ordem em que entrou no Hall of Fame.",
+  "hall-of-fame": "Quem venceu a Liga Pokémon, na ordem em que entrou no Hall da Fama.",
 };
 
 const profileOf = (row: Row) => "/perfil/" + encodeURIComponent(row.nome);

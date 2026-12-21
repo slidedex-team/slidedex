@@ -30,7 +30,7 @@ Quem tem **Gerenciar servidor** (ou o dono do bot) escolhe os canais com o `.adm
 
 - `.adm canais jogo #jogar`: o **canal de jogo**. Cada `.jogar` abre ou reaproveita o tópico público "Jogo de <nome>" do jogador lá (sem mensagem-semente; o Discord mostra "fulano iniciou um tópico" e arquiva sozinho depois de um dia parado). Comandos de jogo fora dele recebem "Jogue em #jogar". Sem canal de jogo, o tópico nasce no canal onde o `.jogar` foi usado, e quem administra recebe a dica de como escolher.
 - `.adm canais aparicoes #selvagens 15`: o **canal de aparições**. A conversa do servidor chama os Pokémon selvagens lá, com no mínimo 15 minutos entre um e outro (o número é opcional). Sem ele, o selvagem aparece no canal da conversa (nunca dentro de um tópico de jogo).
-- `.adm canais avisos #acontecendo`: o **canal de avisos**. O "Acontecendo" do site em cartão agrupado a cada 5 minutos (captura de shiny ou lendário, shiny chocado, insígnia, Hall of Fame), sem marcar ninguém, só com quem está no servidor. A Hora do Rush e os vencedores da semana do chat também saem lá.
+- `.adm canais avisos #acontecendo`: o **canal de avisos**. O "Acontecendo" do site em cartão agrupado a cada 5 minutos (captura de shiny ou lendário, shiny chocado, insígnia, Hall da Fama), sem marcar ninguém, só com quem está no servidor. A Hora do Rush e os vencedores da semana do chat também saem lá.
 - `off` no lugar do canal desliga; `aqui` usa o canal atual. O bot avisa se faltar alguma permissão no canal escolhido.
 
 ### Por que os gráficos não estão no repositório?
@@ -71,16 +71,16 @@ Quem tem **Gerenciar servidor** (ou o dono do bot) escolhe os canais com o `.adm
 | `SITE_SYNC_TOKEN` | Token (16+ caracteres) que o bot usa para mandar as posições dos jogadores e buscar os pedidos de viagem feitos no site (opcional). |
 | `DISCORD_CLIENT_SECRET` / `SITE_SESSION_SECRET` | Login com Discord no site (só no processo do site). |
 | `PORT` | Porta do site (padrão 80; só no processo do site). |
-| `SQUARE_AI_KEY` | Chave do AI Gateway da Square Cloud (escopo de IA) para o Professor Oak (`.oak`). Sem ela, vale a `SQUARE_CLOUD_API_KEY`; sem nenhuma, o `.oak` responde que o professor está fora. |
+| `SQUARE_AI_KEY` | Chave do AI Gateway da Square Cloud (escopo de IA) para o Prof. Oak (`.oak`). Sem ela, vale a `SQUARE_CLOUD_API_KEY`; sem nenhuma, o `.oak` responde que o professor está fora. |
 | `ANIMATION_THREADS` | Quantas threads desenham as animações de batalha (padrão: até 3, deixando um núcleo livre). Útil em hospedagem com poucas vCPUs. |
 
 ### Canal de atividade
 
 O `LOG_CHANNEL_ID` recebe, em lotes a cada 5 segundos e sem pingar ninguém:
 
-- novo treinador, capturas (shiny e lendários em destaque), Pokémon recebidos, ovos chocados, evoluções, insígnias e Hall of Fame;
+- novo treinador, capturas (shiny e lendários em destaque), Pokémon recebidos, ovos chocados, evoluções, insígnias e Hall da Fama;
 - trocas, minijogos e o resultado das batalhas entre jogadores;
-- vitórias contra o rival, a Elite Four, o Campeão, a Team Rocket e o treinador do e-Reader;
+- vitórias contra o rival, a Elite dos Quatro, o Campeão, a Equipe Rocket e o treinador do e-Reader;
 - toda derrota para treinador (inclusive na Trainer Tower) e quem apagou contra Pokémon selvagem;
 - shiny e lendários selvagens: quando aparecem e como acabou, se não foram capturados;
 - os itens-chave e HMs recebidos pela primeira vez;
@@ -126,6 +126,6 @@ npx tsx tools/scraper/cli.ts <overworld|pc|shop|trade|slots|teachy-tv|pokedex>
 ### Emojis em pixel
 
 - O bot não manda emoji do sistema (o do Windows ou do celular): cada emoji dos textos vira o app emoji em pixel com o mesmo desenho, no estilo do GBA. A troca é feita uma vez só, na saída para o Discord (`src/modules/emojis/pixel.ts`, ligada no REST do bot): o texto das mensagens e dos componentes, o emoji dos botões e das opções de menu (o emoji do começo do rótulo vai para o campo de emoji) e as reações. Onde o Discord não mostra app emoji (título de janela, texto cinza de menu, descrição de opção, nome de tópico), o emoji sai. Dentro de código (entre crases) o emoji fica, e a mensagem que passaria do limite do Discord com os app emojis fica com o texto de antes.
-- O nome de cada um é `e_` mais o código do emoji (`e_26a0` é o ⚠️). Os que o jogo já tem usam o app emoji do jogo (`GAME_EMOJIS`): 🗺️ é o Town Map, 🧴 a Repel, 🏥 o Pokémon Center, ☠️ o PSN e outros. ✖️, ✕ e ❌ usam o mesmo desenho, assim como ✔ e ✅ e ❔ e ❓.
+- O nome de cada um é `e_` mais o código do emoji (`e_26a0` é o ⚠️). Os que o jogo já tem usam o app emoji do jogo (`GAME_EMOJIS`): 🗺️ é o Town Map, 🧴 a Repel, 🏥 o Centro Pokémon, ☠️ o PSN e outros. ✖️, ✕ e ❌ usam o mesmo desenho, assim como ✔ e ✅ e ❔ e ❓.
 - O grupo `pixel` acha sozinho os emojis do código (`src`, sem os testes) e desenha cada um em 16 px com cores chapadas e contorno escuro (claro nos desenhos escuros), a partir do [Twemoji](https://github.com/jdecked/twemoji) (CC-BY 4.0), reduzido pegando a cor que mais aparece em cada pedaço; o ♂ e o ♀ são desenhados no código, como os do jogo. Os PNGs do Twemoji ficam em `.cache/twemoji`.
 - Usou um emoji novo no código? Rode `npm run emojis:setup -- --only pixel`: o teste `tools/discord/pixelEmojis.test.ts` falha enquanto algum emoji do código não tiver o desenho no bot.

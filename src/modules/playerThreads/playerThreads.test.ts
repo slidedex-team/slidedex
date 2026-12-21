@@ -387,7 +387,7 @@ test("canal de avisos: captura rara, shiny, insígnia e campeão saem juntos num
   const body = json(sent[0]!.components);
   assert.match(body, /Acontecendo no jogo/);
   assert.match(body, /<@u1> venceu .*Boulder Badge/);
-  assert.match(body, /Hall of Fame/);
+  assert.match(body, /Hall da Fama/);
   assert.doesNotMatch(body, /<@u2>/, "quem não está no servidor fica de fora");
   assert.deepEqual(sent[0]!.allowedMentions, { parse: [] });
   assert.equal(await feed.flush(), 0, "nada novo, nada sai");

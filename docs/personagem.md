@@ -2,7 +2,7 @@
 
 [← Voltar ao README](../README.md) · [Todos os documentos](README.md)
 
-Quem joga com a **Leaf** monta a própria **treinadora**: a **foto** de frente de 64x64 do FireRed (a do cartão de treinador e do início das batalhas) e o **boneco do mapa**, com as mesmas peças e cores, em todas as direções e quadros (andando, correndo, de Bicycle e surfando). A tela fica no [site](site.md), em **Personagem** (no menu da conta e no botão **Mudar visual** do perfil). Só a foto de costas da batalha continua a da Leaf do jogo. Quem joga com o **Red** monta o [visual dele](#o-visual-do-red) na mesma tela.
+Quem joga com a **Leaf** monta a própria **treinadora**: a **foto** de frente de 64x64 do FireRed (a do Cartão de Treinador e do início das batalhas) e o **boneco do mapa**, com as mesmas peças e cores, em todas as direções e quadros (andando, correndo, de Bicycle e surfando). A tela fica no [site](site.md), em **Personagem** (no menu da conta e no botão **Mudar visual** do perfil). Só a foto de costas da batalha continua a da Leaf do jogo. Quem joga com o **Red** monta o [visual dele](#o-visual-do-red) na mesma tela.
 
 ## O visual do Red
 
@@ -115,7 +115,7 @@ Cada peça é a diferença entre a célula dela e a base. A foto é montada em `
 
 ## Onde aparece
 
-- **A foto, no bot:** no cartão de treinador (`.perfil`, o Ver cartão do Cable Club e da Union Room), na foto de frente das batalhas entre jogadores e das multi, no Hall of Fame, no pódio do ranking e na comparação de tamanho da Pokédex.
+- **A foto, no bot:** no Cartão de Treinador (`.perfil`, o Ver cartão do Cable Club e da Union Room), na foto de frente das batalhas entre jogadores e das multi, no Hall da Fama, no pódio do ranking e na comparação de tamanho da Pokédex.
 - **A foto, no site:** no perfil, no pódio do ranking, no Início (Seu jogo) e no cartão do jogador no mapa.
 - **O boneco do mapa, no bot:** no `.jogar` (a pé, de Bicycle e surfando, o seu e o dos outros jogadores no mesmo mapa), no pedaço do mapa da loja, nas telas do PC, nas cenas do "Da última vez…" e na cabeça das listas do ranking.
 - **O boneco do mapa, no site:** no mapa ao vivo (o seu e o dos outros, parado, andando, de Bicycle e surfando), no boneco da viagem, no mapa do `.viagem`, na tela Personagem e na cabeça das listas de pessoas (Início, ranking, quem está online).

@@ -672,6 +672,16 @@ export function canJourney(host: Walker): boolean {
   return !host.state.script && journeyMap(host.world, host.state, host.abilities, host.state.map) && !hasFlag(host.state, "FLAG_SYS_SAFARI_MODE");
 }
 
+/** Por que a viagem não começa daqui (o canJourney falso), em palavras de quem joga. */
+export function journeyStartBlocker(host: Walker): string {
+  const start = "Daqui não dá para começar uma viagem. ";
+  if (host.state.script) return start + "Termine a conversa ou a cena do jogo primeiro.";
+  if (hasFlag(host.state, "FLAG_SYS_SAFARI_MODE") || CLOSED.test(host.state.map)) return start + "Saia deste lugar pela entrada primeiro (a viagem não entra na Safari Zone, na Trainer Tower, na Navel Rock nem na Birth Island).";
+  const map = host.world.maps[host.state.map];
+  if (map?.requiresFlash) return start + "Nesta caverna escura a viagem precisa de um Pokémon com Flash na equipe.";
+  return start + "Saia para uma rua, rota ou caverna no jogo (de dentro de casas e prédios a viagem não começa).";
+}
+
 export function reachedJourney(state: CampaignState, journey: JourneyTarget): boolean {
   return state.map === journey.map && (journey.x === undefined || (state.player.x === journey.x && state.player.y === journey.y));
 }

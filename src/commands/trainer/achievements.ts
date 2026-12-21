@@ -33,7 +33,7 @@ export async function achievementsCard(container: Container, userId: string): Pr
     .addTextDisplayComponents(
       text(
         "## 🏅 Conquistas · " + unlocked.size + "/" + ACHIEVEMENTS.length,
-        title ? "Título no cartão: " + title.emoji + " **" + title.title + "**" : "Escolha uma conquista abaixo para virar o seu título no cartão de treinador.",
+        title ? "Título no cartão: " + title.emoji + " **" + title.title + "**" : "Escolha uma conquista abaixo para virar o seu título no Cartão de Treinador.",
       ),
     )
     .addSeparatorComponents(separator())
@@ -78,9 +78,9 @@ export const achievementsButton = defineButton({
 
 export default defineCommand({
   name: "conquistas",
-  description: "Mostra as suas conquistas e deixa escolher uma como título no cartão de treinador.",
+  description: "Mostra as suas conquistas e deixa escolher uma como título no Cartão de Treinador.",
   aliases: ["conquista", "titulo", "título", "titulos", "títulos", "achievements"],
-  slash: defineSlash({ data: slashCommand("conquistas", "Suas conquistas e o título do cartão de treinador"), defer: true }),
+  slash: defineSlash({ data: slashCommand("conquistas", "Suas conquistas e o título do Cartão de Treinador"), defer: true }),
   async execute({ message, prefix, container }) {
     if (!(await container.trainers.find(message.author.id))) {
       await message.reply(errorNotice(`Você ainda não começou! Use \`${prefix}cadastro\`.`));

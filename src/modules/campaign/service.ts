@@ -232,7 +232,7 @@ export async function useRepel(container: Container, userId: string, item: strin
   return withCampaignLock(userId, async () => {
     const data = container.gameData.item(item);
     const row = await container.campaigns.get(userId);
-    if (!data || !row) return "O Professor Oak avisa: não é hora de usar isso!";
+    if (!data || !row) return "O Prof. Oak avisa: não é hora de usar isso!";
     const state = row.state;
     if (Number(state.vars.VAR_REPEL_STEP_COUNT ?? 0) > 0) return "Mas o efeito de um Repel usado antes ainda continua.";
     if (!(await container.bag.take(userId, item, 1))) return "Você não tem **" + data.displayName + "**.";
@@ -253,7 +253,7 @@ export async function useGlassFlute(container: Container, userId: string, item: 
   return withCampaignLock(userId, async () => {
     const data = container.gameData.item(item);
     const row = await container.campaigns.get(userId);
-    if (!data || !row || !GLASS_FLUTES.has(data.name)) return "O Professor Oak avisa: não é hora de usar isso!";
+    if (!data || !row || !GLASS_FLUTES.has(data.name)) return "O Prof. Oak avisa: não é hora de usar isso!";
     const state = row.state;
     const white = data.name === "white-flute";
     state.flags = state.flags.filter((flag) => flag !== WHITE_FLUTE_FLAG && flag !== BLACK_FLUTE_FLAG);
@@ -283,7 +283,7 @@ export interface FieldItemScreen {
  * tela do jogo nova, para quem chamou editar a mensagem do jogo.
  */
 export async function useFieldItemFromBag(container: Container, userId: string, playerName: string, guildId: string | null, guild: Guild | null, item: string): Promise<{ notice: string; screen?: FieldItemScreen }> {
-  const notTheTime = { notice: "O Professor Oak avisa: não é hora de usar isso!" };
+  const notTheTime = { notice: "O Prof. Oak avisa: não é hora de usar isso!" };
   return withCampaignLock(userId, async () => {
     const row = await container.campaigns.get(userId);
     if (!row || (await container.battles.get(userId))) return notTheTime;
@@ -1238,7 +1238,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
         break;
       }
       case "easychat": {
-        // a tela do Easy Chat: as 4 palavras do perfil numa janela (2 linhas de 2, como no cartão de treinador)
+        // a tela do Easy Chat: as 4 palavras do perfil numa janela (2 linhas de 2, como no Cartão de Treinador)
         const [a, b, c, d] = profileOf(state);
         card.addTextDisplayComponents(text("💬 **Perfil (Easy Chat):** escreva 4 palavras curtas que digam quem você é. Ele aparece na Union Room para os outros treinadores.\n> " + a + " " + b + "\n> " + c + " " + d));
         card.addActionRowComponents(row(button(userId, "Escrever o perfil", ["ecwrite"], ButtonStyle.Primary, "✏️"), button(userId, "Desistir", ["eccancel"])));
@@ -1908,7 +1908,7 @@ async function hatchScreen(session: Session, header: string, pokemonId: number):
   return build(rendered.gif, "chocando.gif");
 }
 
-/** EnterHallOfFame: o time que acabou de entrar no Hall of Fame, um por um, e o jogador campeão. */
+/** EnterHallOfFame: o time que acabou de entrar no Hall da Fama, um por um, e o jogador campeão. */
 async function hallOfFameScreen(session: Session, header: string): Promise<V2Payload> {
   const { container, state } = session;
   const team = state.hallOfFame?.at(-1)?.mons ?? [];
@@ -1921,11 +1921,11 @@ async function hallOfFameScreen(session: Session, header: string): Promise<V2Pay
     },
     { sprites: container.sprites },
   ).catch((error: unknown) => {
-    container.logger?.warn("Falha ao desenhar o Hall of Fame", error);
+    container.logger?.warn("Falha ao desenhar o Hall da Fama", error);
     return undefined;
   });
   const timing = rendered ? await gifEnding(rendered.gif).catch(() => undefined) : undefined;
-  return animatedScreen(session, header, rendered, "hall-da-fama", "Hall of Fame", "🏆 Bem-vindo ao Hall da Fama! Campeão da Liga, parabéns!", (timing?.durationMs ?? 15_000) + 1500);
+  return animatedScreen(session, header, rendered, "hall-da-fama", "Hall da Fama", "🏆 Bem-vindo ao Hall da Fama! Campeão da Liga, parabéns!", (timing?.durationMs ?? 15_000) + 1500);
 }
 
 /** DoCredits: os créditos passando pelos mapas de Kanto e o "THE END". */

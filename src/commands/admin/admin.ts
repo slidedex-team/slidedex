@@ -29,7 +29,7 @@ function usage(prefix: string): string {
     p + "erros` faz este canal receber os avisos e erros do bot; " + p + "erros off` desliga",
     p + "uso [dias]` mostra os comandos, botões e pedidos do site mais usados e quantas pessoas usaram o bot (7 dias se não disser)",
     p + "canais` mostra e escolhe o canal de jogo, de aparições e de avisos do servidor (também para quem gerencia o servidor)",
-    p + "oak [on|off]` liga ou desliga o Professor Oak (o `" + prefix + "oak`) neste servidor (também para quem gerencia o servidor)",
+    p + "oak [on|off]` liga ou desliga o Prof. Oak (o `" + prefix + "oak`) neste servidor (também para quem gerencia o servidor)",
     p + "moderacao` banir, desbanir, banidos e o registro (também para quem gerencia ou modera o servidor)",
   ].join("\n");
 }
@@ -67,23 +67,23 @@ export default defineCommand({
       await message.reply(result.ok ? notice(result.text, COLORS.success) : errorNotice(result.text));
       return;
     }
-    // o Professor Oak (.oak) no servidor: o dono do bot ou quem gerencia o servidor liga e desliga
+    // o Prof. Oak (.oak) no servidor: o dono do bot ou quem gerencia o servidor liga e desliga
     if (["oak", "professor"].includes(args[0]?.trim().toLowerCase() ?? "")) {
       const allowed = container.permissions.isOwner(message.author.id) || Boolean(message.member?.permissions?.has?.(PermissionFlagsBits.ManageGuild));
       if (!allowed || !message.guild) {
-        await message.reply(errorNotice(message.guild ? "Só o dono do bot ou quem tem **Gerenciar servidor** liga e desliga o Professor Oak." : "Use dentro de um servidor."));
+        await message.reply(errorNotice(message.guild ? "Só o dono do bot ou quem tem **Gerenciar servidor** liga e desliga o Prof. Oak." : "Use dentro de um servidor."));
         return;
       }
       const choice = args[1]?.trim().toLowerCase() ?? "";
       const off = ["off", "desligar", "desliga", "nao", "não"].includes(choice) ? true : ["on", "ligar", "liga", "sim"].includes(choice) ? false : undefined;
       if (off === undefined) {
         const now = (await oakDisabled(container, message.guild.id)) ? "desligado" : "ligado";
-        await message.reply(notice("🧑‍🔬 O Professor Oak (`" + prefix + "oak`) está **" + now + "** neste servidor. Use `" + prefix + "adm oak off` para desligar ou `" + prefix + "adm oak on` para ligar.", COLORS.brand));
+        await message.reply(notice("🧑‍🔬 O Prof. Oak (`" + prefix + "oak`) está **" + now + "** neste servidor. Use `" + prefix + "adm oak off` para desligar ou `" + prefix + "adm oak on` para ligar.", COLORS.brand));
         return;
       }
       await setOakDisabled(container, message.guild.id, off);
       container.logger.info("[adm] " + message.author.id + (off ? " desligou" : " ligou") + " o .oak em " + message.guild.id);
-      await message.reply(notice(off ? "🔕 O Professor Oak não responde mais perguntas neste servidor." : "🧑‍🔬 O Professor Oak voltou a responder perguntas neste servidor.", COLORS.success));
+      await message.reply(notice(off ? "🔕 O Prof. Oak não responde mais perguntas neste servidor." : "🧑‍🔬 O Prof. Oak voltou a responder perguntas neste servidor.", COLORS.success));
       return;
     }
     // a moderação do servidor: o dono do bot ou quem gerencia ou modera o servidor

@@ -22,7 +22,7 @@ import { lookSuffix } from "../../modules/look/catalog.js";
 type Side = "front" | "back";
 
 /**
- * O cartão de treinador. link: o cartão visto pela Union Room (Script_ShowLinkTrainerCard, ShowTrainerCardInLink), com
+ * O Cartão de Treinador. link: o cartão visto pela Union Room (Script_ShowLinkTrainerCard, ShowTrainerCardInLink), com
  * a frase do perfil do Easy Chat no lugar das insígnias (front_link.bin).
  */
 export async function profileCard(container: Container, trainer: TrainerRow, name: string, guildId: string | null, side: Side, viewerId: string, link = false): Promise<V2Payload> {
@@ -36,10 +36,10 @@ export async function profileCard(container: Container, trainer: TrainerRow, nam
     const dex = container.gameData.species(species)?.pokedex.hoenn;
     if (dex) regional.add(dex);
   }
-  // SetPlayerCardData: a estrela do Hall of Fame vem de FLAG_SYS_GAME_CLEAR (EnterHallOfFame)
+  // SetPlayerCardData: a estrela do Hall da Fama vem de FLAG_SYS_GAME_CLEAR (EnterHallOfFame)
   const campaign = (await container.campaigns?.get(trainer.userId))?.state;
   const hallOfFame = Boolean(campaign?.flags.includes("FLAG_SYS_GAME_CLEAR"));
-  // GAME_STAT_FIRST_HOF_PLAY_TIME: o tempo de jogo da primeira entrada no Hall of Fame
+  // GAME_STAT_FIRST_HOF_PLAY_TIME: o tempo de jogo da primeira entrada no Hall da Fama
   const debutMs = campaign?.hallOfFame?.[0]?.playMs;
   const debutSeconds = debutMs === undefined ? undefined : Math.min(999 * 3600 + 59 * 60 + 59, Math.floor(debutMs / 1000));
   const stars =
@@ -74,7 +74,7 @@ export async function profileCard(container: Container, trainer: TrainerRow, nam
     },
     { scale: 3 },
   ).catch((error: unknown) => {
-    container.logger?.warn("Falha ao desenhar o cartão de treinador", error);
+    container.logger?.warn("Falha ao desenhar o Cartão de Treinador", error);
     return undefined;
   });
   const card = new ContainerBuilder().setAccentColor(COLORS.brand);
@@ -84,11 +84,11 @@ export async function profileCard(container: Container, trainer: TrainerRow, nam
   if (png) {
     const image = attachment(png, "cartao.png");
     files.push(image.file);
-    card.addMediaGalleryComponents(gallery({ url: image.url, description: "Cartão de treinador de " + name }));
+    card.addMediaGalleryComponents(gallery({ url: image.url, description: "Cartão de Treinador de " + name }));
   } else {
     card.addTextDisplayComponents(
       text(
-        "## Cartão de treinador",
+        "## Cartão de Treinador",
         "**" + name + "** · " + GENDER_LABELS[gender] + " · ID Nº **" + String(trainer.trainerId).padStart(5, "0") + "**",
         "💰 Dinheiro: **₽" + trainer.money.toLocaleString("pt-BR") + "**",
         "📕 Pokédex: **" + caught.size + "**",
@@ -128,11 +128,11 @@ export const trainerCardButton = defineButton({
 
 export default defineCommand({
   name: "perfil",
-  description: "Mostra o seu cartão de treinador (ou o de outra pessoa).",
+  description: "Mostra o seu Cartão de Treinador (ou o de outra pessoa).",
   aliases: ["treinador", "trainer", "card"],
   usage: "[@usuário]",
   slash: defineSlash({
-    data: slashCommand("perfil", "Mostra o seu cartão de treinador ou o de outro jogador").addStringOption((option) =>
+    data: slashCommand("perfil", "Mostra o seu Cartão de Treinador ou o de outro jogador").addStringOption((option) =>
       option.setName("jogador").setDescription("O treinador (escolha da lista); vazio mostra o seu").setAutocomplete(true).setMaxLength(100),
     ),
     args: (options) => {
