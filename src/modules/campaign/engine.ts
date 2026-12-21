@@ -37,7 +37,7 @@ import {
   type MapEntry,
   type ScriptHost,
 } from "./script.js";
-import { DIR_VALUES, type Arrival, type CampaignState, type Facing, type Speaker } from "./state.js";
+import { DIR_VALUES, restartWildEncounterImmunitySteps, type Arrival, type CampaignState, type Facing, type Speaker } from "./state.js";
 import type { FieldMon, FieldParty } from "./script.js";
 import type { BattleEnvironment } from "../../domain/battle/types.js";
 import { vsSeekerStep } from "./vsSeeker.js";
@@ -118,6 +118,7 @@ export const mapEntry: MapEntry = {
     const map = world.maps[mapId];
     if (!map) return;
     state.map = mapId;
+    restartWildEncounterImmunitySteps(state);
     if (map.type !== "MAP_TYPE_INDOOR" && !(state.visited ??= []).includes(mapId)) state.visited.push(mapId);
     roamerOnMapChange(state, connection === true, host.rng ?? cryptoRng);
     resetMapData(state, mapId, map);
@@ -1819,6 +1820,7 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
         return {};
       }
       state.frames.push(snapshot(host, host.playerName + " usou a " + rod + "! … … … Opa! Fisgou um Pokémon!"));
+      restartWildEncounterImmunitySteps(state);
       return { encounter: { species, level: bite.level } };
     }
     case "push": {

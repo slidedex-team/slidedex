@@ -1,5 +1,5 @@
 import type { CampaignState, HallOfFameTeam, Facing, FieldAbilities, Position, ScriptPause, ScriptRun, SceneFrame, Speaker } from "./state.js";
-import { DIR_VALUES } from "./state.js";
+import { DIR_VALUES, restartWildEncounterImmunitySteps } from "./state.js";
 import type { Outbreak } from "../events/rules.js";
 import type { PokemonInstance, Rng } from "../../domain/pokemon/types.js";
 import { cryptoRng, randomCall } from "../../domain/pokemon/rng.js";
@@ -921,6 +921,9 @@ function guessSpeaker(host: ScriptHost, object: WorldObject): void {
 }
 
 function pause(host: ScriptHost, run: ScriptRun, value: ScriptPause): "pause" {
+  // CreateBattleStartTask (Task_BattleStart): as batalhas do campo zeram os contadores do encontro; a Trainer Tower e o
+  // e-Reader vão direto para o CB2_InitBattle
+  if (value.kind === "wild" || (value.kind === "battle" && !value.tower && !value.ereader)) restartWildEncounterImmunitySteps(host.state);
   run.pause = value;
   return "pause";
 }
