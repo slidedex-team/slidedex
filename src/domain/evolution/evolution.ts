@@ -36,7 +36,8 @@ export function wurmpleValue(personality: number): number {
  */
 export function evolutionTarget(data: EvolutionDataSource, pokemon: PokemonInstance, trigger: EvolutionTrigger): EvolutionCheck {
   if (pokemon.isEgg) return { evolves: false, reason: "no-evolution" };
-  if (holdEffectOf(data, pokemon.heldItem) === "PREVENT_EVOLVE") return { evolves: false, reason: "everstone" };
+  // GetEvolutionTargetSpecies: a Everstone segura tudo, menos o EVO_MODE_ITEM_CHECK da tela de escolher o Pokémon
+  if (holdEffectOf(data, pokemon.heldItem) === "PREVENT_EVOLVE" && !(trigger.kind === "item" && trigger.check)) return { evolves: false, reason: "everstone" };
 
   const evolutions = data.evolutionsFrom(pokemon.species);
   let match: { evolution: EvolutionData; consumesHeldItem: boolean } | null = null;
