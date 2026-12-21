@@ -22,6 +22,9 @@ import { SpriteRepository } from "../sprites/SpriteRepository.js";
 import { TrainerService } from "../trainers/TrainerService.js";
 import { originalTrainer, stampOriginalTrainer, UNKNOWN_OT_NAME } from "./originalTrainer.js";
 import { summaryMon } from "./summary.js";
+import { memoInput } from "../summary-render/common.js";
+import { SUMMARY_TEXT } from "../summary-render/labels.js";
+import { IN_GAME_TRADE } from "./metLocation.js";
 
 const data = await GameData.load();
 const translations = await Translations.load();
@@ -130,4 +133,27 @@ test("OT no resumo e na Day-Care: os de antes caem no dono quando o OT ID é del
     assert.equal(session.state.strVars.STR_VAR_3, expected);
     delete session.state.script;
   }
+});
+
+test("memo do resumo de Pokémon de outro treinador (PokeSum_PrintTrainerMemo_Mon_NotHeldByOT): aparentemente em Kanto e Sevii, troca fora delas", async () => {
+  const { container, otId, add, mon } = await setup();
+  const owner = { name: "Leaf", gender: "female" as const, otId };
+  const memo = async (instance: Parameters<typeof add>[0]) => {
+    const summary = summaryMon(container, await add(instance), "firered-leafgreen", owner);
+    return SUMMARY_TEXT["firered-leafgreen"].memo(memoInput(summary)).map((part) => part.text).join("").split("\n").slice(1).join(" / ");
+  };
+  const at = (species: number, monOtId: number, metLocation: string, metLevel = 20) => ({ ...mon(species, monOtId), nature: "docile" as const, metLocation, metLevel });
+  // HeldByOT: o OT ID é o do dono
+  assert.equal(await memo(at(25, otId, "MAPSEC_ROUTE_1")), "Encontrado em ROUTE 1 no nv. 20.");
+  // NotHeldByOT em Kanto e Sevii: gText_PokeSum_ApparentlyMet com o lugar; o chocado também (nv. 5)
+  assert.equal(await memo(at(25, 31337, "MAPSEC_ROUTE_1")), "Aparentemente encontrado em / ROUTE 1 no nv. 20.");
+  assert.equal(await memo(at(175, 31337, "MAPSEC_FIVE_ISLAND", 0)), "Aparentemente encontrado em / FIVE ISLAND no nv. 5.");
+  // fora de Kanto e Sevii (MapSecIsInKantoOrSevii falso): gText_PokeSum_MetInATrade
+  assert.equal(await memo(at(25, 31337, "MAPSEC_LITTLEROOT_TOWN")), "Obtido em uma troca.");
+  assert.equal(await memo(at(122, 1985, IN_GAME_TRADE)), "Obtido em uma troca.");
+  // METLOC_FATEFUL_ENCOUNTER: gText_PokeSum_FatefulEncounterMet nos dois
+  assert.equal(await memo(at(151, 31337, "Presente", 10)), "Obtido num encontro fatídico / no nv. 10.");
+  // sem o OT ID do dono (sem cadastro), fica o memo de antes
+  const unknown = summaryMon(container, await add(at(25, 31337, "MAPSEC_ROUTE_1")), "firered-leafgreen", { name: "Leaf", gender: "female" });
+  assert.equal(SUMMARY_TEXT["firered-leafgreen"].memo(memoInput(unknown)).map((part) => part.text).join(""), "Natureza DÓCIL.\nEncontrado em ROUTE 1 no nv. 20.");
 });

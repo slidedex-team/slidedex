@@ -67,7 +67,7 @@ export async function pokedexFlags(container: Container, userId: string): Promis
   const missing = [...owned].filter((dex) => !stored.caught.has(dex));
   if (missing.length) await container.pokedex?.markCaught(userId, missing);
   const caught = new Set([...stored.caught, ...owned]);
-  return { seen: new Set([...stored.seen, ...caught]), caught, national: await nationalDexEnabled(container, userId) };
+  return { seen: new Set([...stored.seen, ...caught]), caught, ...(stored.personalities?.size ? { personalities: stored.personalities } : {}), national: await nationalDexEnabled(container, userId) };
 }
 
 /** DexScreen_GetDexCount(…, 0): só os 151 de Kanto. */

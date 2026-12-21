@@ -14,7 +14,9 @@ import { TrainerService } from "../trainers/TrainerService.js";
 import { dexCategory, formatHeight, formatWeight, habitatPages, hasPokedex, kantoCount, nationalCount, orderedRows, pokedexFlags } from "./dex.js";
 import { Translations } from "../i18n/Translations.js";
 import { SpriteRepository } from "../sprites/SpriteRepository.js";
-import { DEX_TEXT, decodeView, dexMenu, encodeView, menuStep, pokedexCard, type DexView } from "./present.js";
+import { cardOptions } from "../battle/BattleService.js";
+import type { BattleView } from "../../domain/battle/types.js";
+import { DEX_TEXT, decodeView, dexMenu, dexSprite, encodeView, menuStep, pokedexCard, type DexView } from "./present.js";
 
 const data = await GameData.load();
 const species = (dex: number) => data.species(dex);
@@ -40,6 +42,48 @@ test("Pokédex: visto na batalha, capturado ao entrar no time e continua captura
   await pokedex.markSeen("a", [11]);
   assert.equal((await pokedex.get("a")).caught.has(11), true, "ver de novo não apaga o capturado");
   assert.equal(kantoCount(new Set([1, 151, 152, 386])), 2);
+});
+
+test("HandleSetPokedexFlag: o Unown e o Spinda guardam a personalidade do primeiro visto, e a primeira captura troca pela do capturado", async () => {
+  const db = await openDatabase("file::memory:");
+  await new TrainerService(data, new TrainerRepository(db), new PokemonRepository(db), new BagRepository(db)).register("a", { trainerId: 1, secretId: 2 }, { gender: "male", clockOffset: 0 });
+  const pokedex = new PokedexRepository(db);
+  // FLAG_SET_SEEN (battle_main.c:2611): o primeiro visto fica; ver outro depois não troca
+  await pokedex.markSeen("a", [{ species: 327, personality: 0xfedcba98 }, { species: 201, personality: 0x01 }, { species: 16, personality: 0x1234 }]);
+  await pokedex.markSeen("a", [{ species: 327, personality: 0x11111111 }, 201]);
+  let flags = await pokedex.get("a");
+  assert.deepEqual([...flags.personalities!].sort(([x], [y]) => x - y), [[201, 0x01], [327, 0xfedcba98]], "só o Unown e o Spinda guardam, e a u32 volta sem sinal");
+  // FLAG_SET_CAUGHT (battle_script_commands.c:9657): a primeira captura troca; a segunda não
+  await pokedex.markCaught("a", [{ species: 327, personality: 0x22222222 }]);
+  await pokedex.markCaught("a", [{ species: 327, personality: 0x33333333 }]);
+  // GetSetPokedexFlag sem personalidade (ovo, evolução, presente): a guardada fica
+  await pokedex.markCaught("a", [201]);
+  flags = await pokedex.get("a");
+  assert.equal(flags.personalities!.get(327), 0x22222222);
+  assert.equal(flags.personalities!.get(201), 0x01);
+  assert.deepEqual([...flags.caught].sort((x, y) => x - y), [201, 327]);
+});
+
+test("batalha: o Spinda que aparece registra a personalidade dele na Pokédex (FLAG_SET_SEEN, battle_main.c:2611)", async () => {
+  const db = await openDatabase("file::memory:");
+  await new TrainerService(data, new TrainerRepository(db), new PokemonRepository(db), new BagRepository(db)).register("a", { trainerId: 1, secretId: 2 }, { gender: "male", clockOffset: 0 });
+  const pokedex = new PokedexRepository(db);
+  const container = { pokedex, pokemon: { ownedSpecies: async () => new Set<number>() } } as unknown as Container;
+  const view = { foe: { species: 327, personality: 0x0badcafe }, safari: undefined } as unknown as BattleView;
+  await cardOptions(container, "a", JSON.stringify({ versionGroup: "firered-leafgreen" }), view);
+  assert.equal((await pokedex.get("a")).personalities?.get(327), 0x0badcafe);
+});
+
+test("pic da Pokédex (DexScreen_GetDefaultPersonality): Unown na letra e Spinda com as manchas guardadas; sem o dado, o sprite padrão", async () => {
+  const container = { sprites: await SpriteRepository.load() } as unknown as Container;
+  const stored = { seen: new Set([201, 327]), caught: new Set<number>(), personalities: new Map([[201, 0x01], [327, 0x89abcdef]]) };
+  const unown = dexSprite(container, stored, 201);
+  assert.match(unown.pic ?? "", /0201-unown\/b\/firered-leafgreen\/front\.png$/);
+  assert.match(unown.icon ?? "", /0201-unown\/b\/icon\.png$/, "o ícone da página ÁREA também (ListMenu_DrawMonIconGraphics)");
+  assert.match(dexSprite(container, stored, 327).pic ?? "", /0327-spinda\/default\/firered-leafgreen\/front\.png#spinda=89abcdef$/);
+  const old = { seen: new Set([201, 327]), caught: new Set<number>() };
+  assert.match(dexSprite(container, old, 201).pic ?? "", /0201-unown\/a\/firered-leafgreen\/front\.png$/);
+  assert.match(dexSprite(container, old, 327).pic ?? "", /0327-spinda\/default\/firered-leafgreen\/front\.png$/);
 });
 
 test("listas: numérica até o último visto, A a Z dos vistos, tipo/leves/menores só capturados", () => {

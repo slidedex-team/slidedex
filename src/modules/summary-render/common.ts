@@ -6,7 +6,7 @@ import { blit, cropImage, type Rgb, type RgbaImage } from "../battle-render/imag
 import type { SpriteRepository } from "../sprites/SpriteRepository.js";
 import { spindaPic } from "../sprites/spinda.js";
 import type { SummaryAssets, SummarySheetRef, SummaryVersionGroup } from "./assets.js";
-import type { SummaryMemoOrigin, SummaryText } from "./labels.js";
+import type { SummaryMemoInput, SummaryMemoOrigin, SummaryText } from "./labels.js";
 import type { TextWindow } from "./vram.js";
 
 /**
@@ -66,6 +66,8 @@ export interface SummaryMon {
   metLocation?: string | null;
   /** Frase do memo; padrão "met" ("hatched" quando metLevel = 0). */
   origin?: SummaryMemoOrigin;
+  /** PokeSum_PrintTrainerMemo_Mon_NotHeldByOT: de outro treinador (o OT ID não é o do dono); o memo do FRLG muda. */
+  notHeldByOt?: boolean;
   types: PokemonType[];
   hp: number;
   maxHp: number;
@@ -245,6 +247,11 @@ export function ailment(mon: SummaryMon, withPokerus: boolean): number {
 
 export function memoOrigin(mon: SummaryMon): SummaryMemoOrigin {
   return mon.origin ?? (mon.metLevel === 0 ? "hatched" : "met");
+}
+
+/** A entrada do memo (PokeSum_PrintTrainerMemo_Mon e BufferMonTrainerMemo): metLevel 0 vira 5 (EGG_HATCH_LEVEL). */
+export function memoInput(mon: SummaryMon): SummaryMemoInput {
+  return { nature: mon.nature, level: mon.metLevel || 5, location: mon.metLocation ?? null, origin: memoOrigin(mon), ...(mon.notHeldByOt ? { notHeldByOt: true } : {}) };
 }
 
 /** Sprite de frente (64x64) do repositório de sprites, já na versão do jogo. */

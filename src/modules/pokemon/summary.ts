@@ -98,6 +98,8 @@ export function summaryMon(container: Container, owned: OwnedPokemon, versionGro
     otId: data.otId,
     metLevel: data.metLevel,
     ...metInfo(data.metLocation, data.metLevel),
+    // PokeSum_BufferOtName_IsEqualToCurrentOwner: de outro treinador pelo mesmo critério do bot (isTraded, só o OT ID)
+    ...(owner.otId !== undefined && data.otId !== owner.otId ? { notHeldByOt: true } : {}),
     ...(data.isEgg ? { nickname: "OVO", ball: "poke-ball", egg: { cycles: data.friendship, origin: data.metLocation === EGG_ORIGIN_GIFT ? "traveling-man" : "daycare" } } : {}),
     types,
     hp: Math.max(0, data.hp ?? stats.hp),

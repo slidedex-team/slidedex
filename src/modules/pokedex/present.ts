@@ -7,6 +7,9 @@ import { loadWorld } from "../campaign/world.js";
 import { attachment, COLORS, gallery, text, v2, type V2Payload } from "../ui/v2.js";
 import { paths } from "../../shared/paths.js";
 import { lookSuffix } from "../look/catalog.js";
+import { spindaPic } from "../sprites/spinda.js";
+import { unownFormFromPersonality } from "../../domain/personality.js";
+import { SPECIES_UNOWN } from "../../domain/pokemon/types.js";
 import { areaMarkers, DEX_ORDERS, dexCategory, dexData, dexLimit, dexName, formatHeight, formatWeight, habitatPages, kantoCount, KANTO_DEX_COUNT, nationalCount, NATIONAL_DEX_COUNT, orderedRows, pokedexFlags, sizeComparison, speciesAreas, unlockedSeviiAreas, type AreaContext, type DexFlags, type DexOrder, type DexRow } from "./dex.js";
 
 export const DEX_PREFIX = "dex";
@@ -137,9 +140,19 @@ function select(userId: string, kind: string, placeholder: string, options: { la
     .addOptions(options.slice(0, 25).map((option) => ({ ...option, label: option.label.slice(0, 100) })));
 }
 
-function picPath(container: Container, dex: number): string | undefined {
-  const ref = container.sprites.find(String(dex));
-  return ref ? container.sprites.resolve(ref, { facing: "front", shiny: false, gender: "male", animated: false, versionGroup: "firered-leafgreen" })?.path : undefined;
+/**
+ * O pic de frente e o ícone da Pokédex. DexScreen_GetDefaultPersonality (pokedex_screen.c:2197) dá ao Unown e ao Spinda
+ * a personalidade guardada (a letra do Unown e as manchas do Spinda) no LoadMonPicInWindow (2212), no
+ * ListMenu_DrawMonIconGraphics (3058) e no CreateMonPicSprite_HandleDeoxys (3107); sem ela (os registros de antes), o
+ * sprite padrão.
+ */
+export function dexSprite(container: Container, flags: DexFlags, dex: number): { pic?: string; icon?: string } {
+  const personality = flags.personalities?.get(dex);
+  const ref = (dex === SPECIES_UNOWN && personality !== undefined ? container.sprites.find(String(dex), unownFormFromPersonality(personality)) : undefined) ?? container.sprites.find(String(dex));
+  if (!ref) return {};
+  const path = container.sprites.resolve(ref, { facing: "front", shiny: false, gender: "male", animated: false, versionGroup: "firered-leafgreen" })?.path;
+  const icon = container.sprites.iconPath(ref);
+  return { ...(path ? { pic: spindaPic(path, { species: dex, personality }, "front") } : {}), ...(icon ? { icon } : {}) };
 }
 
 /** A sequência de Pokémon da página de origem: os vistos da lista ou os de todas as páginas do habitat. */
@@ -234,7 +247,10 @@ export async function pokedexCard(container: Container, userId: string, ownerNam
       cursor: slot,
       previous: pageAt > 0,
       next: pageAt < pages.length - 1,
-      mons: (page?.mons ?? []).map((dex) => ({ dex, name: dexName(species(dex)), caught: flags.caught.has(dex), ...(picPath(container, dex) ? { pic: picPath(container, dex)! } : {}) })),
+      mons: (page?.mons ?? []).map((dex) => {
+        const { pic } = dexSprite(container, flags, dex);
+        return { dex, name: dexName(species(dex)), caught: flags.caught.has(dex), ...(pic ? { pic } : {}) };
+      }),
     };
     // DPAD esquerda/direita: anda na página e, na ponta, vira para a página do lado
     const left: DexView | undefined = slot > 0 ? { ...view, page: page!.index, slot: slot - 1 } : pageAt > 0 ? { ...view, page: pages[pageAt - 1]!.index, slot: pages[pageAt - 1]!.mons.length - 1 } : undefined;
@@ -261,7 +277,7 @@ export async function pokedexCard(container: Container, userId: string, ownerNam
     const dex = view.dex;
     const info = species(dex);
     const caught = flags.caught.has(dex);
-    const pic = flags.seen.has(dex) ? picPath(container, dex) : undefined;
+    const pic = flags.seen.has(dex) ? dexSprite(container, flags, dex).pic : undefined;
     screen = {
       mode: "entry",
       labels: { height: DEX_TEXT.height, weight: DEX_TEXT.weight },
@@ -339,10 +355,10 @@ async function areaScreen(container: Container, userId: string, flags: DexFlags,
   };
   const info = container.gameData.species(dex);
   const caught = flags.caught.has(dex);
-  const ref = container.sprites.find(String(dex));
+  const sprite = dexSprite(container, flags, dex);
   return {
     labels: { size: DEX_TEXT.size, area: DEX_TEXT.area, unknown: DEX_TEXT.areaUnknown },
-    mon: { dex, name: dexName(info), caught, types: info?.types ?? [], icon: ref ? container.sprites.iconPath(ref) : undefined, pic: picPath(container, dex) },
+    mon: { dex, name: dexName(info), caught, types: info?.types ?? [], icon: sprite.icon, pic: sprite.pic },
     trainerPic: "assets/battle/firered-leafgreen/trainers/front/" + (trainer?.gender === "female" ? "leaf" : "red") + ".png" + lookSuffix(trainer?.gender === "female", state?.look),
     size: sizeComparison(dex),
     islands: unlockedSeviiAreas(context.flags),
