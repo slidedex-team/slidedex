@@ -318,6 +318,57 @@ test("Cycling Road: Fly, Teleport, Dig, Escape Rope e desmaio tiram o jogador de
   left(loser, "desmaio");
 });
 
+/** Um jogador com mochila e dinheiro de verdade (additem, removeitem, checkitem, checkmoney e removemoney mexem neles). */
+function shopper(money: number) {
+  const player = host();
+  const bag: Record<string, number> = {};
+  const wallet = { money };
+  player.money = async () => wallet.money;
+  player.spendMoney = async (amount) => {
+    if (wallet.money < amount) return false;
+    wallet.money -= amount;
+    return true;
+  };
+  player.addItem = async (item, quantity) => {
+    bag[item] = (bag[item] ?? 0) + quantity;
+    return true;
+  };
+  player.removeItem = async (item, quantity) => {
+    if ((bag[item] ?? 0) < quantity) return false;
+    bag[item]! -= quantity;
+    return true;
+  };
+  player.hasItem = async (item, quantity) => (bag[item] ?? 0) >= quantity;
+  return { player, bag, wallet };
+}
+
+test("terraço da Celadon Dept. Store: a máquina vende a bebida escolhida (additem VAR_TEMP_0) e a garotinha troca a Fresh Water pela TM16 (additem VAR_0x8009)", async () => {
+  const { player, bag, wallet } = shopper(1000);
+  await mapEntry.enterMap(player, "MAP_CELADON_CITY_DEPARTMENT_STORE_ROOF", 11, 4, "up");
+  texts(player);
+  await startScript(player, "CeladonCity_DepartmentStore_Roof_EventScript_VendingMachine", mapEntry);
+  assert.equal(pauseOf(player)?.kind, "choice");
+  await answerScript(player, 0, mapEntry);
+  assert.equal(wallet.money, 800, "Fresh Water: ₽200");
+  assert.equal(bag.ITEM_FRESH_WATER, 1, "a lata vai para a mochila");
+  assert.ok(texts(player).includes("Caiu uma lata de ITEM_FRESH_WATER!"));
+  // ChooseNewDrink: a máquina pergunta de novo; Sair (o 4º) fecha
+  assert.equal(pauseOf(player)?.kind, "choice");
+  await answerScript(player, 3, mapEntry);
+  assert.equal(player.state.script, undefined);
+
+  await mapEntry.enterMap(player, "MAP_CELADON_CITY_DEPARTMENT_STORE_ROOF", 5, 5, "up");
+  await go(player, (key) => key === "o:obj2");
+  assert.equal(pauseOf(player)?.kind, "yesno", "ImThirstyGiveHerDrink");
+  await answerScript(player, 1, mapEntry);
+  assert.equal(pauseOf(player)?.kind, "choice", "MULTICHOICE_THIRSTY_GIRL_FRESH_WATER");
+  await answerScript(player, 0, mapEntry);
+  while (player.state.script) await answerScript(player, 0, mapEntry);
+  assert.equal(bag.ITEM_FRESH_WATER, 0, "removeitem VAR_0x8008");
+  assert.equal(bag.ITEM_TM16, 1, "additem VAR_0x8009");
+  assert.ok(player.state.flags.includes("FLAG_GOT_TM16_FROM_THIRSTY_GIRL"));
+});
+
 async function untilIdle(player: ScriptHost, answer = 1) {
   for (let guard = 0; guard < 20 && player.state.script; guard++) await answerScript(player, pauseOf(player)?.kind === "yesno" ? answer : 0, mapEntry);
 }

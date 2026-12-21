@@ -1336,7 +1336,8 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
       return "next";
     }
     case "additem":
-      await giveItem(host, args[0]!, Number(value(host, args[1] ?? "1")) || 1);
+      // additem VAR_TEMP_0 (a máquina de bebidas do terraço da Celadon Dept. Store) e additem VAR_0x8009 (a garotinha com sede)
+      await giveItem(host, itemArg(host, args[0]!), Number(value(host, args[1] ?? "1")) || 1);
       return "next";
     case "removeitem":
       state.vars.VAR_RESULT = (await host.removeItem(itemArg(host, args[0]!), Number(value(host, args[1] ?? "1")) || 1)) ? 1 : 0;
