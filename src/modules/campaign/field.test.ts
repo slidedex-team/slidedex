@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Rng } from "../../domain/pokemon/types.js";
 import { arrive, encounterStep, fishBite, grassRoute, mapEntry, reachable, search, sweetScentEncounter, walk } from "./engine.js";
-import { fieldActions, flyDestinations, flyTo, useFieldAction } from "./field.js";
+import { fieldActions, flyDestinations, flyMapDestinations, flyTo, useFieldAction } from "./field.js";
 import { journeyBlocker, planJourney } from "./journey.js";
 import { snapshot, type ScriptHost } from "./script.js";
 import { newGame, type FieldAbilities } from "./state.js";
@@ -226,6 +226,23 @@ test("Teleport e Fly: voltam para o último Centro e voam para cidades já visit
   assert.equal(await flyTo(host, "HEAL_LOCATION_VIRIDIAN_CITY"), undefined);
   assert.deepEqual([host.state.map, host.state.player.x, host.state.player.y], ["MAP_VIRIDIAN_CITY", 26, 27]);
   assert.match(String(await flyTo(host, "HEAL_LOCATION_CERULEAN_CITY")), /Não dá/);
+});
+
+test("Fly: o mapa do Fly é só o da região onde o jogador está, então de Kanto para as Sevii (e entre os grupos de ilhas) só de barco", async () => {
+  const { host } = fakeHost({ moves: { fly: "Pidgeot" }, rods: [], items: [] });
+  host.state.flags.push("FLAG_WORLD_MAP_VERMILION_CITY", "FLAG_WORLD_MAP_ONE_ISLAND", "FLAG_WORLD_MAP_FOUR_ISLAND", "FLAG_WORLD_MAP_FIVE_ISLAND", "FLAG_WORLD_MAP_SIX_ISLAND", "FLAG_WORLD_MAP_SEVEN_ISLAND");
+  place(host, "MAP_FOUR_ISLAND", 10, 10);
+  // REGIONMAP_TYPE_FLY sem MAPPERM_HAS_SWITCH_BUTTON: Four e Five Island ficam no mapa Sevii 4-5
+  assert.deepEqual(flyMapDestinations(host).map((entry) => entry.id), ["HEAL_LOCATION_FOUR_ISLAND", "HEAL_LOCATION_FIVE_ISLAND"]);
+  assert.equal(flyDestinations(host).length, 6, "as cidades visitadas continuam todas (viagem e Town Map)");
+  assert.match(String(await flyTo(host, "HEAL_LOCATION_SEVEN_ISLAND")), /Não dá/);
+  assert.match(String(await flyTo(host, "HEAL_LOCATION_VERMILION_CITY")), /Não dá/);
+  assert.equal(await flyTo(host, "HEAL_LOCATION_FIVE_ISLAND"), undefined);
+  assert.equal(host.state.map, "MAP_FIVE_ISLAND");
+  place(host, "MAP_SEVEN_ISLAND", 10, 10);
+  assert.deepEqual(flyMapDestinations(host).map((entry) => entry.id).sort(), ["HEAL_LOCATION_SEVEN_ISLAND", "HEAL_LOCATION_SIX_ISLAND"]);
+  place(host, "MAP_ROUTE6", 10, 10);
+  assert.deepEqual(flyMapDestinations(host).map((entry) => entry.id), ["HEAL_LOCATION_VERMILION_CITY"]);
 });
 
 test("Strength: depois de usar, a pedra grande anda um bloco para onde o jogador empurra", async () => {

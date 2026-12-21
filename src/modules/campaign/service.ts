@@ -40,7 +40,7 @@ import { DARK_SIGHT, formatText, giveEventTickets, hasFlag, type VisitingTrainer
 import { closedText } from "../moderation/moderation.js";
 import { daycareIds, newGame, upgradeState, type CampaignState, type Facing, type Position, type FieldAbilities, type FieldMove, type Journey, type SceneFrame, type ScriptPause } from "./state.js";
 import { cleanNickname } from "../../domain/pokemon/nickname.js";
-import { FIELD_MOVE_BADGES, fieldActions, flyDestinations } from "./field.js";
+import { FIELD_MOVE_BADGES, fieldActions, flyMapDestinations } from "./field.js";
 import { needsForget, relearnableMoves, tutorCheck } from "./tutor.js";
 import { lookCode } from "../look/catalog.js";
 import { LIMITS as MINIGAME_LIMITS, TITLES as MINIGAME_TITLES } from "../minigames/info.js";
@@ -1214,7 +1214,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
     return v2(card, files);
   }
   if (options.fly) {
-    const places = flyDestinations(session.host);
+    const places = flyMapDestinations(session.host);
     card.addTextDisplayComponents(text("🕊️ Voar para onde?"));
     const flyMap = await flyMapImage(state, session.host.female).catch(() => undefined);
     if (flyMap) {
