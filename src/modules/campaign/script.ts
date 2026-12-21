@@ -550,7 +550,8 @@ export function formatText(host: Pick<ScriptHost, "playerName" | "rivalName" | "
     .replace(/\{RIVAL\}/g, host.rivalName)
     .replace(/\{(STR_VAR_\d)\}/g, (_, name: string) => host.state.strVars[name] ?? "")
     .replace(/\{PKMN\}/g, "Pokémon")
-    .replace(/\{[A-Z_0-9 ]+\}/g, "")
+    // os códigos de controle do charmap, também os com argumento em hexadecimal ({PAUSE 0x60} da Route 23)
+    .replace(/\{[A-Z_][A-Z_0-9]*(?: [A-Za-z0-9_ ]*)?\}/g, "")
     .replace(/\\p/g, "\n")
     .replace(/\\[nl]/g, " ")
     .replace(/[ \t]+/g, " ")
@@ -2566,6 +2567,12 @@ export async function continueScript(host: ScriptHost, entry: MapEntry): Promise
     host.state.vars.VAR_0x8005 = member && !member.egg ? ((await host.relearnableMoves?.(member.id))?.length ?? 0) : 0;
   }
   if (paused?.kind === "wild" && paused.marowak) host.state.vars.VAR_RESULT = Number(getVar(host.state, "SLIDEDEX_BATTLE_OUTCOME")) === 1 ? 0 : 1;
+  // CB2_ReturnToFieldContinueScriptPlayMapMusic: a volta ao campo roda o ON_RESUME do mapa (RunOnResumeMapScript) antes
+  // do script seguir; o MtEmber_Summit_OnResume e os outros tiram o lendário capturado com removeobject VAR_LAST_TALKED
+  if (paused?.kind === "wild") {
+    const resume = mapScript(host.world, currentMap(host), "MAP_SCRIPT_ON_RESUME");
+    if (resume) await runSilently(host, resume, entry);
+  }
   // trainerbattle_no_intro (Miguel no Mt. Moon): venceu, o treinador fica derrotado e o script segue
   // CB2_EndTrainerTowerBattle: o script segue com o resultado (vitória, derrota ou empate) em VAR_RESULT
   if (paused?.kind === "battle" && paused.tower) host.state.vars.VAR_RESULT = Number(getVar(host.state, "SLIDEDEX_BATTLE_OUTCOME")) || 0;
