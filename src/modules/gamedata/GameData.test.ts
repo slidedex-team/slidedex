@@ -61,3 +61,11 @@ test("learnsets do FireRed seguem o decomp (ramo FIRERED, TMs/HMs e tutores do D
   assert.ok(data.learnset("venusaur", "firered-leafgreen")!.tutor.includes("frenzy-plant"));
   assert.ok(data.learnset("blastoise", "firered-leafgreen")!.tutor.includes("hydro-cannon"));
 });
+
+test("itens também pelo nome da constante do jogo, que os scripts usam (ITEM_ITEMFINDER, ITEM_X_DEFEND, ITEM_X_SPECIAL)", async () => {
+  const data = await GameData.load();
+  assert.equal(data.item("itemfinder")?.name, "dowsing-machine");
+  assert.equal(data.item("x-defend")?.name, "x-defense");
+  assert.equal(data.item("x-special")?.name, "x-sp-atk");
+  assert.equal(data.item("potion")?.name, "potion");
+});

@@ -68,6 +68,11 @@ export class GameData {
     this.speciesIndex = indexBy(bundle.species, (s) => [s.dex, s.name, normalizeName(s.displayName)]);
     this.moveIndex = indexBy(bundle.moves, (m) => [m.name, normalizeName(m.displayName)]);
     this.itemIndex = indexBy(bundle.items, (i) => [i.name, normalizeName(i.displayName), i.name.replace(/-/g, "")]);
+    // o nome da constante do jogo (ITEM_ITEMFINDER, ITEM_X_DEFEND), que os scripts usam, onde o nome do PokéAPI é outro
+    for (const item of bundle.items) {
+      const key = normalizeName(item.constant.replace(/^ITEM_/, "").replace(/_/g, "-"));
+      if (!this.itemIndex.has(key)) this.itemIndex.set(key, item);
+    }
     this.abilityIndex = indexBy(bundle.abilities, (a) => [a.name, normalizeName(a.displayName)]);
   }
 

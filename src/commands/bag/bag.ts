@@ -75,7 +75,7 @@ export const bagUseButton = defineButton({
       return;
     }
     await interaction.deferUpdate();
-    const payload = await useItem(container, userId, interaction.user.username, interaction.guildId, item);
+    const payload = await useItem(container, userId, interaction.user.username, interaction.guildId, item, undefined, { client: interaction.client, guild: interaction.guild });
     const pocket = container.gameData.item(item)?.pocket;
     const back = isPocket(pocket) ? pocket : "items";
     // o que não abre outra tela (Repel, erro) aparece na própria mochila, com o cursor no item

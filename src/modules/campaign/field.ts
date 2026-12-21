@@ -90,7 +90,7 @@ export function fieldActions(host: ScriptHost): FieldAction[] {
   const safari = hasFlag(state, SAFARI_FLAG);
   if (safari) result.push({ key: "f:safari-retire", label: "Sair da Safari Zone", description: "Safari Balls: " + Number(state.vars.SLIDEDEX_SAFARI_BALLS ?? 0) + " · Passos: " + Number(state.vars.SLIDEDEX_SAFARI_STEPS ?? 0) + "/600", emoji: "🏳️" });
   if (items.has("vs-seeker") && vsSeekerUsable(map)) result.push({ key: "f:vs-seeker", label: "Usar o VS Seeker", description: "Procura Treinadores na tela que querem revanche", emoji: "item:vs-seeker" });
-  if (items.has("itemfinder")) result.push({ key: "f:itemfinder", label: "Usar o Itemfinder", description: "Procura itens escondidos aqui por perto", emoji: "item:itemfinder" });
+  if (items.has("itemfinder")) result.push({ key: "f:itemfinder", label: "Usar o Itemfinder", description: "Procura itens escondidos aqui por perto", emoji: "item:dowsing-machine" });
   const escape = map.allowEscaping && state.escapeWarp && world.maps[state.escapeWarp.map];
   if (escape && items.has("escape-rope")) result.push({ key: "f:escape-rope", label: "Usar o Escape Rope", description: "Volta para a entrada: " + mapLabel(state.escapeWarp!.map), emoji: "item:escape-rope" });
   if (moves.flash && isDark(map, state)) move("flash", "Ilumina a caverna escura");

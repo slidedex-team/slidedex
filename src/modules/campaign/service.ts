@@ -14,7 +14,7 @@ import { customId } from "../../core/interactions/types.js";
 import type { CampaignRow, TrainerRow } from "../../db/schema.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
 import { createDaycareEgg, createGiftEgg, daycareCompatibility, hatchEgg } from "../../domain/pokemon/egg.js";
-import { randomCall } from "../../domain/pokemon/rng.js";
+import { randomCall, cryptoRng } from "../../domain/pokemon/rng.js";
 import { syncGameRng } from "./gameRng.js";
 import { renderHatchClip } from "../egg/hatchScene.js";
 import { genderFromPersonality, isShiny } from "../../domain/personality.js";
@@ -41,7 +41,7 @@ import { closedText } from "../moderation/moderation.js";
 import { originalTrainer } from "../pokemon/originalTrainer.js";
 import { daycareIds, newGame, upgradeState, type CampaignState, type Facing, type Position, type FieldAbilities, type FieldMove, type Journey, type SceneFrame, type ScriptPause } from "./state.js";
 import { cleanNickname } from "../../domain/pokemon/nickname.js";
-import { FIELD_MOVE_BADGES, fieldActions, flyMapDestinations } from "./field.js";
+import { FIELD_MOVE_BADGES, fieldActions, flyMapDestinations, useFieldAction } from "./field.js";
 import { needsForget, relearnableMoves, tutorCheck } from "./tutor.js";
 import { lookCode } from "../look/catalog.js";
 import { LIMITS as MINIGAME_LIMITS, TITLES as MINIGAME_TITLES } from "../minigames/info.js";
@@ -219,7 +219,9 @@ export async function abilitiesOf(container: Container, userId: string, state: C
     if (mon) moves[move] = pokemonName(container, mon.data);
   }
   const has = (item: string) => (bag[item] ?? 0) > 0;
-  return { moves, rods: (["old-rod", "good-rod", "super-rod"] as const).filter(has), items: ["vs-seeker", "itemfinder", "escape-rope"].filter(has) };
+  // o ITEM_ITEMFINDER fica na mochila como dowsing-machine (o nome do PokéAPI)
+  const hasItem = (key: string) => has(container.gameData.item(key)?.name ?? key);
+  return { moves, rods: (["old-rod", "good-rod", "super-rod"] as const).filter(has), items: ["vs-seeker", "itemfinder", "escape-rope"].filter(hasItem) };
 }
 
 export const REPELS = new Set(["repel", "super-repel", "max-repel"]);
@@ -240,6 +242,48 @@ export async function useRepel(container: Container, userId: string, item: strin
     state.lastRepel = { item, steps: data.holdEffectParam };
     await container.campaigns.save(userId, state);
     return "Você usou **" + data.displayName + "**. Pokémon selvagens mais fracos que o primeiro da sua equipe vão fugir por " + data.holdEffectParam + " passos." + (state.options?.autoRepel ? " Quando acabar, outro é usado sozinho (Repel automático)." : "");
+  });
+}
+
+/** Itens que a mochila usa direto no mapa (o item e a opção do menu de campo): ItemUseOutOfBattle_EscapeRope e ItemUseOutOfBattle_Itemfinder (item_use.c). */
+export const FIELD_BAG_ITEMS = new Map([
+  ["escape-rope", "escape-rope"],
+  ["dowsing-machine", "itemfinder"],
+]);
+
+/** A tela do jogo que o uso pela mochila redesenha (a mensagem guardada no save). */
+export interface FieldItemScreen {
+  channelId: string;
+  messageId: string;
+  payload: V2Payload;
+  still?: { payload: V2Payload; delayMs: number };
+}
+
+/**
+ * Escape Rope e Itemfinder escolhidos na mochila: o jogo fecha a mochila e faz o mesmo que o menu de campo (a corda só
+ * onde o mapa deixa, CanUseEscapeRopeOnCurrMap; fora disso PrintNotTheTimeToUseThat). Devolve o aviso da mochila e a
+ * tela do jogo nova, para quem chamou editar a mensagem do jogo.
+ */
+export async function useFieldItemFromBag(container: Container, userId: string, playerName: string, guildId: string | null, guild: Guild | null, item: string): Promise<{ notice: string; screen?: FieldItemScreen }> {
+  const notTheTime = { notice: "O Professor Oak avisa: não é hora de usar isso!" };
+  return withCampaignLock(userId, async () => {
+    const row = await container.campaigns.get(userId);
+    if (!row || (await container.battles.get(userId))) return notTheTime;
+    const session = await openSession(container, userId, playerName, guildId, guild);
+    if ("error" in session) return { notice: session.error };
+    const { state } = session;
+    if (state.script || state.battle || state.battleResult || state.travel) return notTheTime;
+    session.host.abilities = await fieldAbilities(session);
+    const key = "f:" + (FIELD_BAG_ITEMS.get(item) ?? item);
+    if (!fieldActions(session.host).some((action) => action.key === key)) return notTheTime;
+    const used = await useFieldAction(session.host, key, session.host.rng ?? cryptoRng);
+    if (used.notice) return { notice: used.notice };
+    await saveSession(session);
+    const label = container.gameData.item(item)?.displayName ?? item;
+    const notice = "Você usou o **" + label + "**. Veja na tela do jogo.";
+    if (!row.channelId || !row.messageId) return { notice };
+    const payload = await buildScreen(session);
+    return { notice, screen: { channelId: row.channelId, messageId: row.messageId, payload, ...(session.still ? { still: session.still } : {}) } };
   });
 }
 

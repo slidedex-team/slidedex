@@ -983,7 +983,7 @@ function hiddenItemDestinations(host: Walker, map: WorldMap): Destination[] {
     if (bg.type !== "hidden_item" || !revealed.includes(index) || (bg.flag && hasFlag(host.state, bg.flag))) return;
     const arrival: Arrival = { kind: "hidden", index };
     const goals: Goal[] = bg.underfoot ? [{ x: bg.x, y: bg.y, facing: host.state.player.facing, arrival }] : FACINGS.map((facing) => ({ ...step(bg, opposite(facing)), facing, arrival }));
-    result.push({ key: "h:" + index, label: "Ver: Item escondido", emoji: "item:itemfinder", goals, x: bg.x, targets: [{ x: bg.x, y: bg.y }] });
+    result.push({ key: "h:" + index, label: "Ver: Item escondido", emoji: "item:dowsing-machine", goals, x: bg.x, targets: [{ x: bg.x, y: bg.y }] });
   });
   return result;
 }

@@ -1,4 +1,4 @@
-import { MessageFlags } from "discord.js";
+import { MessageFlags, type Client, type Guild } from "discord.js";
 import type { CommandContext } from "../../core/commands/types.js";
 import type { Container } from "../../core/container.js";
 import { defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
@@ -8,7 +8,7 @@ import { errorNotice, notice, noticeCard, type Payload, type V2Payload, ephemera
 import { TEACHY_TV, teachyTvCard } from "./teachyTv.js";
 import { FAME_CHECKER_ITEM, fameCheckerCard } from "./fameChecker.js";
 import { TOWN_MAP_ITEM, townMapCard } from "../../modules/region-map-render/townMap.js";
-import { REPELS, useRepel } from "../../modules/campaign/service.js";
+import { FIELD_BAG_ITEMS, REPELS, useFieldItemFromBag, useRepel, type FieldItemScreen } from "../../modules/campaign/service.js";
 import { bumpEvolutionCard, evolutionReplay, replayIdOf, scheduleEvolutionStill } from "../../modules/evolution/evolutionClip.js";
 
 async function ownerOnly(interaction: ComponentInteraction, userId: string | undefined): Promise<boolean> {
@@ -118,7 +118,17 @@ export const evolutionReplayButton = defineButton({
  * Usar um item (o botão Usar da mochila e o `.mochila usar`): a Teachy TV e o Fame Checker abrem a tela
  * deles, o Repel vale na hora (texto) e o resto pergunta em qual Pokémon (ou usa direto, com a posição).
  */
-export async function useItem(container: Container, userId: string, ownerName: string, guildId: string | null, itemName: string, slot?: number): Promise<Payload> {
+/** A tela do jogo redesenhada depois do Escape Rope ou do Itemfinder usados pela mochila. */
+async function redrawGame(client: Client, container: Container, screen: FieldItemScreen): Promise<void> {
+  const channel = client.channels.cache.get(screen.channelId) ?? (await client.channels.fetch(screen.channelId).catch(() => null));
+  if (!channel?.isTextBased()) return;
+  const edit = (payload: V2Payload) => channel.messages.edit(screen.messageId, { ...payload, attachments: [] }).catch((error: unknown) => container.logger?.warn("Falha ao atualizar a tela do jogo", error));
+  await edit(screen.payload);
+  const still = screen.still;
+  if (still) setTimeout(() => void edit(still.payload), still.delayMs);
+}
+
+export async function useItem(container: Container, userId: string, ownerName: string, guildId: string | null, itemName: string, slot?: number, discord?: { client: Client; guild: Guild | null }): Promise<Payload> {
   const item = container.gameData.item(itemName);
   if (!item) return errorNotice("Esse item não existe.");
   const bag = await container.bag.get(userId);
@@ -129,6 +139,11 @@ export async function useItem(container: Container, userId: string, ownerName: s
   if (REPELS.has(item.name)) return notice(await useRepel(container, userId, item.name));
   if (item.name === POKE_FLUTE) return notice(await usePokeFluteOnField(container, userId));
   if (item.name === SACRED_ASH) return useItemFromBag(container, userId, item.name, 0);
+  if (FIELD_BAG_ITEMS.has(item.name)) {
+    const used = await useFieldItemFromBag(container, userId, ownerName, guildId, discord?.guild ?? null, item.name);
+    if (used.screen && discord) await redrawGame(discord.client, container, used.screen);
+    return notice(used.notice);
+  }
   const party = await container.game.party(userId);
   if (!machineMove(container, item.name) && !party.some((owned) => isFieldUsable(item.name, owned.data.versionGroup))) return errorNotice(`O Professor Oak avisa: não é hora de usar **${item.displayName}**!`);
   return slot === undefined ? partyPicker(container, userId, item.name, 0, guildId) : useItemFromBag(container, userId, item.name, slot);
@@ -163,7 +178,7 @@ export async function useCommand({ message, args, prefix, container }: CommandCo
     await message.reply(errorNotice(size ? `Só tem ${size} Pokémon na equipe. Use uma posição de 1 a ${size}.` : "Sua equipe está vazia."));
     return;
   }
-  const payload = await useItem(container, trainer.userId, message.author.username, message.guildId, item.name, hasSlot ? last - 1 : undefined);
+  const payload = await useItem(container, trainer.userId, message.author.username, message.guildId, item.name, hasSlot ? last - 1 : undefined, { client: message.client, guild: message.guild });
   const sent = await message.reply(payload);
   const replayId = "flags" in payload ? replayIdOf(payload) : undefined;
   if (replayId && "flags" in payload) scheduleEvolutionStill(replayId, payload, (still) => sent.edit(still));
