@@ -273,7 +273,7 @@ function clearable(host: { abilities?: FieldAbilities }, gfx: string): boolean {
   return false;
 }
 
-function explore(host: Walker, target?: JourneyTarget, avoid?: ReadonlySet<string>, via?: JourneyVia, hunt?: Hunt): Explored {
+function explore(host: Walker, target?: JourneyTarget & { boulders?: boolean }, avoid?: ReadonlySet<string>, via?: JourneyVia, hunt?: Hunt): Explored {
   const { world, state } = host;
   const contexts: MapContext[] = [];
   const byId = new Map<string, MapContext | null>();
@@ -289,7 +289,8 @@ function explore(host: Walker, target?: JourneyTarget, avoid?: ReadonlySet<strin
     const here = id === state.map;
     const tiles = here ? undefined : loadTiles(world, { ...state, map: id, vars: temp }, map);
     const mapState: CampaignState = here ? state : { ...state, map: id, vars: temp, session: { objects: {}, hidden: [], shown: [], ...(tiles ? { tiles } : {}) } };
-    const walker: Walker = { world, state: mapState, objects: sceneObjects(world, mapState).filter((object) => !clearable(host, object.gfx)), ...(host.abilities ? { abilities: host.abilities } : {}) };
+    const pushed = (gfx: string) => Boolean(target?.boulders) && gfx === "OBJ_EVENT_GFX_PUSHABLE_BOULDER";
+    const walker: Walker = { world, state: mapState, objects: sceneObjects(world, mapState).filter((object) => !clearable(host, object.gfx) && !pushed(object.gfx)), ...(host.abilities ? { abilities: host.abilities } : {}) };
     const triggers = new Set<number>();
     for (const coord of map.coords) {
       if (coord.var === "0" || String(getVar(mapState, coord.var)) !== String(Number(coord.value)) || isQuietTrigger(world, coord.script)) continue;
@@ -460,7 +461,7 @@ function planTo(found: Explored, goal: number, facing: Facing): JourneyPlan {
 }
 
 /** O caminho daqui até o lugar (o mais rápido, ou o jeito escolhido em `via`), ou null se não dá para chegar. */
-export function planJourney(host: Walker, target: JourneyTarget & { blocked?: string[]; via?: JourneyVia }): JourneyPlan | null {
+export function planJourney(host: Walker, target: JourneyTarget & { blocked?: string[]; via?: JourneyVia; /** só para explicar o bloqueio: como se as pedras do Strength não estivessem lá */ boulders?: boolean }): JourneyPlan | null {
   const avoid = target.blocked ? new Set(target.blocked) : undefined;
   if (target.via === "desafiar") return challengeJourney(host, target, avoid);
   const found = explore(host, target, avoid, target.via);
@@ -641,6 +642,8 @@ export function journeyBlocker(host: Walker, target: JourneyTarget): string {
   if (missing.length > 1 && planJourney({ ...host, abilities: all }, target)) return "Faltam golpes de campo na equipe: " + missing.map(([, label]) => label).join(", ") + " (algum deles abre o caminho).";
   const walkOnly = WALK_ONLY.find(([maps]) => maps.test(target.map));
   if (walkOnly) return walkOnly[1];
+  // as pedras do Strength (o Ruby Path, o caminho do cume do Mt. Ember): no jogo o jogador empurra; a viagem não empurra pedras
+  if (planJourney({ ...host, abilities: all }, { ...target, boulders: true })) return "Para chegar lá é preciso empurrar pedras grandes com Strength, e a viagem não empurra pedras. Vá andando a partir de onde elas estão.";
   return "O caminho até lá ainda está fechado pela história (um obstáculo, um guarda ou uma insígnia que falta), ou o ponto é parede.";
 }
 

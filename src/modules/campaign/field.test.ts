@@ -3,7 +3,7 @@ import { test } from "node:test";
 import type { Rng } from "../../domain/pokemon/types.js";
 import { arrive, encounterStep, fishBite, grassRoute, mapEntry, reachable, search, sweetScentEncounter, walk } from "./engine.js";
 import { fieldActions, flyDestinations, flyTo, useFieldAction } from "./field.js";
-import { planJourney } from "./journey.js";
+import { journeyBlocker, planJourney } from "./journey.js";
 import { snapshot, type ScriptHost } from "./script.js";
 import { newGame, type FieldAbilities } from "./state.js";
 import { cellAt, cellBehavior, cellCollision, cellEncounter, isSurfable, loadWorld, type World } from "./world.js";
@@ -194,6 +194,17 @@ test("Mt. Ember: depois do Celio pedir a Ruby, o ON_LOAD abre a caverna (setmeta
   assert.ok(door, "a entrada vira porta de caverna (METATILE_MtEmber_CaveEntrance)");
   await arrive(host, door.goal.arrival);
   assert.equal(host.state.map, "MAP_MT_EMBER_RUBY_PATH_1F");
+});
+
+test("Viagem: depois das pedras do Strength (Ruby Path B2F), o motivo é que a viagem não empurra pedras", () => {
+  const { host } = fakeHost({ moves: { surf: "Lapras", strength: "Machamp", "rock-smash": "Geodude" }, rods: [], items: [] });
+  host.state.flags.push("FLAG_HIDE_MT_EMBER_EXTERIOR_ROCKETS", "FLAG_BADGE04_GET");
+  host.state.vars.VAR_MAP_SCENE_ONE_ISLAND_POKEMON_CENTER_1F = 4;
+  place(host, "MAP_ONE_ISLAND_KINDLE_ROAD", 15, 50);
+  assert.ok(planJourney(host, { map: "MAP_MT_EMBER_RUBY_PATH_B2F" }));
+  assert.equal(planJourney(host, { map: "MAP_MT_EMBER_RUBY_PATH_B3F" }), null);
+  assert.match(journeyBlocker(host, { map: "MAP_MT_EMBER_RUBY_PATH_B3F" }), /empurrar pedras grandes com Strength/);
+  assert.match(journeyBlocker(host, { map: "MAP_MT_EMBER_SUMMIT" }), /empurrar pedras grandes com Strength/);
 });
 
 test("escada de pedra (altura 0): o próximo passo vale para qualquer altura, então a entrada do Sevault Canyon leva ao Canyon e a Tanoby", () => {
