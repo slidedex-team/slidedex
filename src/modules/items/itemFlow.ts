@@ -133,13 +133,16 @@ export function machineMove(container: Container, item: string): string | undefi
 
 export type MachineCheck = "ok" | "cannot" | "knows";
 
-/** CanMonLearnTMHM (party_menu.c): só quem tem o golpe na lista de TM/HM da espécie; ovo não aprende; quem já sabe é APRENDIDO. */
+/**
+ * CanMonLearnTMTutor (party_menu.c:1867): ovo não aprende; depois a lista de TM/HM da espécie (CanMonLearnTMHM) e só então quem
+ * já sabe o golpe é APRENDIDO, então quem sabe um golpe que a espécie não aprende por TM continua NÃO APTO.
+ */
 export function machineCheck(container: Container, data: PokemonInstance, move: string): MachineCheck {
   if (data.isEgg) return "cannot";
-  if (data.moves.some((slot) => slot.move === move)) return "knows";
   const species = container.gameData.species(data.species);
   const learnset = species ? (container.gameData.learnset(species.name, "firered-leafgreen") ?? container.gameData.learnset(species.name, data.versionGroup)) : undefined;
-  return learnset?.machine.includes(move) ? "ok" : "cannot";
+  if (!learnset?.machine.includes(move)) return "cannot";
+  return data.moves.some((slot) => slot.move === move) ? "knows" : "ok";
 }
 
 const MACHINE_DESCRIPTIONS: Record<MachineCheck, string> = { ok: PARTY_DESCRIPTIONS.able, cannot: PARTY_DESCRIPTIONS.notAble, knows: PARTY_DESCRIPTIONS.learned };
@@ -154,13 +157,15 @@ function moveTypeEmoji(container: Container, move: string): string {
   return (type && container.emojis.type(type, "")) || "⚔️";
 }
 
-/** DisplayPartyPokemonDataForMoveTutorOrEvolutionItem: com a pedra de evolução, quem não evolui com ela mostra "Sem uso." no lugar do HP. */
+/**
+ * DisplayPartyPokemonDataForMoveTutorOrEvolutionItem: com a pedra de evolução, quem não evolui com ela mostra "Sem uso." no lugar
+ * do HP. A checagem é o EVO_MODE_ITEM_CHECK, que não olha a Everstone: quem segura uma aparece normal e, ao usar, não tem efeito.
+ */
 export function pickerMon(container: Container, data: PokemonInstance, item: string) {
   const mon = partyScreenMon(container, data);
   const move = machineMove(container, item);
   if (move) return { ...mon, description: MACHINE_DESCRIPTIONS[machineCheck(container, data, move)] };
   if (fieldItem(item, data.versionGroup)?.use !== "evolution-stone") return mon;
-  // DisplayPartyPokemonDataForMoveTutorOrEvolutionItem (party_menu.c:872): EVO_MODE_ITEM_CHECK, que ignora a Everstone
   const check = evolutionTarget(container.gameData, data, { kind: "item", item, check: true });
   return check.evolves || check.reason === "national-dex-required" ? mon : { ...mon, description: PARTY_DESCRIPTIONS.noUse };
 }

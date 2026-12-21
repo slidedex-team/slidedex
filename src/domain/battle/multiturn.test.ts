@@ -403,6 +403,20 @@ test("LOCK_ON garante o próximo golpe (Zap Cannon não erra)", () => {
   assert.ok(checked > 0);
 });
 
+test("LOCK_ON garante o OHKO de quem mirou (Cmd_tryKO com STATUS3_ALWAYS_HITS e battlerWithSureHit)", () => {
+  let checked = 0;
+  for (let seed = 1; seed <= 12; seed++) {
+    const battle = start({ party: [mon(258, 50, { moves: moves("lock-on", "horn-drill") })], wild: mon(19, 50, { moves: moves("splash") }) }, seed);
+    const aimed = battle.submit(move(0));
+    if (!has(aimed, "took-aim")) continue;
+    checked++;
+    const shot = battle.submit(move(1));
+    assert.ok(!of(shot, "move-missed").some((event) => event.side === "player"), `seed ${seed}`);
+    assert.equal(damageTo(shot, "foe").length, 1, `seed ${seed}`);
+  }
+  assert.ok(checked > 0);
+});
+
 test("FORESIGHT deixa golpes Normal acertarem Ghost", () => {
   const battle = sureHit(start({ party: [mon(258, 30, { moves: moves("tackle", "foresight") })], wild: mon(92, 20, { moves: moves("splash") }) }));
   const before = battle.submit(move(0));
@@ -569,4 +583,19 @@ test("serialize/restore no meio de um golpe de carga continua o golpe", () => {
   const second = restored.submit(move(1));
   assert.deepEqual(used(second, "player"), ["dig"]);
   assert.deepEqual(second.view.player.moves.map((slot) => slot.disabled), [false, false]);
+});
+
+test("Cmd_weatherdamage: quem está em Dig ou Dive não sofre com a tempestade de areia nem com o granizo", () => {
+  for (const [move, weather] of [["dig", "sandstorm"], ["dive", "hail"]] as const) {
+    const battle = edit(start({ party: [mon(258, 30, { moves: moves(move) })] }), (state) => {
+      state.weather = { kind: weather, turns: 5, permanent: false };
+    });
+    const result = battle.submit({ type: "move", moveIndex: 0 });
+    assert.equal(stateOf(battle).volatile.player.multiturn?.semiInvulnerable, move === "dig" ? "underground" : "underwater");
+    assert.deepEqual(damageTo(result, "player", "weather"), [], `${move} em ${weather}`);
+  }
+  const exposed = edit(start({}), (state) => {
+    state.weather = { kind: "hail", turns: 5, permanent: false };
+  });
+  assert.equal(damageTo(exposed.submit({ type: "move", moveIndex: 0 }), "player", "weather").length, 1, "fora do chão o granizo machuca");
 });

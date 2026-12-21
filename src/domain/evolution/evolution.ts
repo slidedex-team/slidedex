@@ -30,13 +30,13 @@ export function wurmpleValue(personality: number): number {
 }
 
 /**
- * GetEvolutionTargetSpecies (pokeemerald/pokefirered src/pokemon.c). Everstone bloqueia todos os modos menos o
- * EVO_MODE_ITEM_CHECK (a tela de Pokémon com a pedra).
+ * GetEvolutionTargetSpecies (pokeemerald/pokefirered src/pokemon.c). Everstone bloqueia todos os modos.
  * Subir de nível e troca percorrem a tabela inteira e a última entrada válida vence; item para na
  * primeira pedra que bate.
  */
 export function evolutionTarget(data: EvolutionDataSource, pokemon: PokemonInstance, trigger: EvolutionTrigger): EvolutionCheck {
   if (pokemon.isEgg) return { evolves: false, reason: "no-evolution" };
+  // GetEvolutionTargetSpecies: a Everstone segura tudo, menos o EVO_MODE_ITEM_CHECK da tela de escolher o Pokémon
   if (holdEffectOf(data, pokemon.heldItem) === "PREVENT_EVOLVE" && !(trigger.kind === "item" && trigger.check)) return { evolves: false, reason: "everstone" };
 
   const evolutions = data.evolutionsFrom(pokemon.species);

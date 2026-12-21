@@ -43,7 +43,7 @@ export interface LevelUpContext {
 
 export type EvolutionTrigger =
   | ({ kind: "level-up" } & LevelUpContext)
-  /** `check`: EVO_MODE_ITEM_CHECK, a tela de Pokémon com a pedra (a Everstone não conta, pokemon.c:5044). */
+  /** check: EVO_MODE_ITEM_CHECK (a tela de escolher o Pokémon), que não olha a Everstone. */
   | { kind: "item"; item: string; nationalDex?: boolean; check?: boolean }
   | { kind: "trade"; nationalDex?: boolean };
 

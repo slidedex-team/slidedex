@@ -9,7 +9,7 @@ import { battleMoves, consumeHeldItem, deductPp } from "./battlemon.js";
 import { hitFromAnimation, hitScript } from "./effects/common.js";
 import { displayName } from "./view.js";
 import { MoveContext } from "./move.js";
-import { immunityCure, loveCanceler, moveEndAbilities, onDamageAbility, soundproofBlocks } from "./abilities.js";
+import { hiddenGhost, immunityCure, loveCanceler, moveEndAbilities, onDamageAbility, soundproofBlocks } from "./abilities.js";
 import { heldItemEffects, moveEndItemEffects } from "./held-items.js";
 import {
   encoredSlotOf,
@@ -587,16 +587,20 @@ export function endTurnAbility(core: BattleCore, side: BattlerId): void {
   }
 }
 
+/** Cmd_weatherdamage: o lado do Fantasma sem Silph Scope não sofre, nem quem está em Dig ou Dive (STATUS3_UNDERGROUND/UNDERWATER). */
 export function weatherDamage(core: BattleCore, side: BattlerId): void {
   const weather = core.weather();
   const mon = core.combatant(side);
   if (mon.hp === 0 || !weather) return;
+  if (hiddenGhost(core) && sideOf(side) === "foe") return;
+  const position = mon.volatile.multiturn?.semiInvulnerable;
+  const hidden = position === "underground" || position === "underwater";
   let damage = 0;
   if (weather === "sandstorm") {
-    const immune = mon.types.some((type) => type === "rock" || type === "steel" || type === "ground") || mon.ability === "sand-veil";
+    const immune = mon.types.some((type) => type === "rock" || type === "steel" || type === "ground") || mon.ability === "sand-veil" || hidden;
     if (!immune) damage = Math.max(Math.trunc(mon.maxHp / 16), 1);
   } else if (weather === "hail") {
-    if (!hasType(mon, "ice")) damage = Math.max(Math.trunc(mon.maxHp / 16), 1);
+    if (!hasType(mon, "ice") && !hidden) damage = Math.max(Math.trunc(mon.maxHp / 16), 1);
   }
   if (damage === 0) return;
   core.damage(side, damage, "weather");

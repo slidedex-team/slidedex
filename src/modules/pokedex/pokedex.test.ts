@@ -78,12 +78,12 @@ test("pic da Pokédex (DexScreen_GetDefaultPersonality): Unown na letra e Spinda
   const container = { sprites: await SpriteRepository.load() } as unknown as Container;
   const stored = { seen: new Set([201, 327]), caught: new Set<number>(), personalities: new Map([[201, 0x01], [327, 0x89abcdef]]) };
   const unown = dexSprite(container, stored, 201);
-  assert.match(unown.pic ?? "", /0201-unown\/b\/firered-leafgreen\/front\.png$/);
-  assert.match(unown.icon ?? "", /0201-unown\/b\/icon\.png$/, "o ícone da página ÁREA também (ListMenu_DrawMonIconGraphics)");
-  assert.match(dexSprite(container, stored, 327).pic ?? "", /0327-spinda\/default\/firered-leafgreen\/front\.png#spinda=89abcdef$/);
+  assert.match(unown.pic ?? "", /0201-unown[\\/]b[\\/]firered-leafgreen[\\/]front\.png$/);
+  assert.match(unown.icon ?? "", /0201-unown[\\/]b[\\/]icon\.png$/, "o ícone da página ÁREA também (ListMenu_DrawMonIconGraphics)");
+  assert.match(dexSprite(container, stored, 327).pic ?? "", /0327-spinda[\\/]default[\\/]firered-leafgreen[\\/]front\.png#spinda=89abcdef$/);
   const old = { seen: new Set([201, 327]), caught: new Set<number>() };
-  assert.match(dexSprite(container, old, 201).pic ?? "", /0201-unown\/a\/firered-leafgreen\/front\.png$/);
-  assert.match(dexSprite(container, old, 327).pic ?? "", /0327-spinda\/default\/firered-leafgreen\/front\.png$/);
+  assert.match(dexSprite(container, old, 201).pic ?? "", /0201-unown[\\/]a[\\/]firered-leafgreen[\\/]front\.png$/);
+  assert.match(dexSprite(container, old, 327).pic ?? "", /0327-spinda[\\/]default[\\/]firered-leafgreen[\\/]front\.png$/);
 });
 
 test("listas: numérica até o último visto, A a Z dos vistos, tipo/leves/menores só capturados", () => {

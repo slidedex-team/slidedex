@@ -1,4 +1,4 @@
-import { switchInEffects } from "./abilities.js";
+import { switchInEffects, switchOutAbilities } from "./abilities.js";
 import { currentHp } from "./combatant.js";
 import type { BattleCore } from "./core.js";
 import { onSwitchIn } from "./effects/copy.js";
@@ -41,11 +41,8 @@ export function switchBattler(core: BattleCore, battler: BattlerId, partyIndex: 
   if (options.voluntary && occupied) {
     const out = core.combatant(battler);
     core.emit({ type: "withdraw", side: battler, partyIndex: occupied.partyIndex, name: displayName(core.data, out.instance), ...(options.announced ? { announced: true as const } : {}) });
-    if (out.ability === "natural-cure" && out.instance.status) {
-      core.emit({ type: "ability", side: battler, ability: "natural-cure" });
-      core.cureStatus(battler);
-    }
   }
+  if ((options.voluntary || options.dragged) && occupied) switchOutAbilities(core, battler);
   const batonPass = state.batonPass && (state.batonPass.battler ?? "player") === battler;
   for (const other of core.battlers()) {
     if (other === battler) continue;

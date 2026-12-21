@@ -142,6 +142,9 @@ export function jumpTargets(line: string): string[] {
   return args(match[2]!, "").filter(isLabel);
 }
 
+/** pokefirered: os scripts dos treinadores comuns (Route3_EventScript_Ben e afins), chamados pelo object event do mapa. */
+const TRAINER_SCRIPTS = "data/scripts/trainers.inc";
+
 export interface ReachedBattle {
   call: TrainerBattleCall;
   /** Valor de VAR_STARTER_MON que leva a esta batalha (goto_if_eq/call_if_eq/switch). */
@@ -150,7 +153,8 @@ export interface ReachedBattle {
 
 /**
  * Batalhas alcançáveis a partir de um script de object event / coord event, seguindo goto/call e
- * a queda para o label seguinte, só por labels de data/maps (os scripts comuns de data/scripts levam a todo lugar).
+ * a queda para o label seguinte, só por labels de data/maps e de data/scripts/trainers.inc (onde o FRLG guarda a batalha
+ * dos treinadores de rota). Os outros scripts comuns de data/scripts levam a todo lugar.
  */
 export function reachableBattles(index: ScriptIndex, start: string, battlesByLabel: Map<string, TrainerBattleCall[]>, maxDepth = 4): ReachedBattle[] {
   const found: ReachedBattle[] = [];
@@ -160,7 +164,7 @@ export function reachableBattles(index: ScriptIndex, start: string, battlesByLab
     if (seen.has(key) || depth > maxDepth) return;
     seen.add(key);
     const block = index.blocks.get(label);
-    if (!block || !block.file.startsWith("data/maps/")) return;
+    if (!block || !(block.file.startsWith("data/maps/") || block.file === TRAINER_SCRIPTS)) return;
     for (const call of battlesByLabel.get(label) ?? []) found.push(starter === undefined ? { call } : { call, starter });
     let switchOnStarter = false;
     let ended = false;

@@ -159,7 +159,7 @@ export function chunkMarkdown(source: string, markdown: string): KnowledgeEntry[
     if (paragraph) blocks.push(paragraph);
     paragraph = "";
   };
-  for (const raw of markdown.split("\n")) {
+  for (const raw of markdown.split(/\r?\n/)) {
     const heading = /^(#{1,4})\s+(.*)$/.exec(raw);
     if (heading) {
       endParagraph();

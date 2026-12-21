@@ -6,6 +6,7 @@ import { paths } from "../shared/paths.js";
 import { loadTrainerCatalog } from "../domain/trainers/index.js";
 import { loadCatalog } from "./catalog.js";
 import { buildMapViews } from "./map.js";
+import { npcDetail } from "./npcData.js";
 import { buildNpcs } from "./npcs.js";
 import { createSite, type SiteRequest } from "./server.js";
 
@@ -82,3 +83,44 @@ test("NPCs: o item que cada Pokémon do treinador segura (heldItem de trainer_pa
   const blastoise = champion.battles.flatMap((battle) => battle.team).find((mon) => mon.slug === "blastoise" && mon.level === 63)!;
   assert.deepEqual(blastoise.item, { name: "sitrus-berry", label: catalog.itemByName.get("sitrus-berry")!.displayName });
 });
+
+test("NPCs: todo treinador de object event (o script começa no trainerbattle, como os da Route 3 em data/scripts/trainers.inc) tem a equipe de trainer_parties.h", async () => {
+  const catalog = await loadCatalog();
+  const trainers = await loadTrainerCatalog();
+  const npcs = buildNpcs(catalog, await buildMapViews(catalog), trainers);
+  const byOid = new Map(npcs.filter((npc) => npc.oid).map((npc) => [npc.oid!, npc]));
+  const { scripts } = catalog.world.scripts;
+  let route3 = 0;
+  for (const map of Object.values(catalog.world.maps)) {
+    for (const object of map.objects) {
+      const [command, id] = scripts[object.script]?.[0] ?? [];
+      if (command !== "trainerbattle_single" && command !== "trainerbattle_double") continue;
+      const trainer = trainers.trainer("firered-leafgreen", id!);
+      if (!trainer?.party.length) continue;
+      const team = trainer.party.map((mon) => mon.speciesName + mon.level).join();
+      const hasTeam = (npc: (typeof npcs)[number]) => npc.battles.some((battle) => battle.team.map((mon) => mon.slug + mon.level).join() === team);
+      // a dupla (trainerbattle_double) são dois object events para um treinador só: a página mostra um deles
+      const npc = command === "trainerbattle_double" ? npcs.find((other) => other.map === map.id && hasTeam(other)) : byOid.get(map.id + ":" + object.id);
+      assert.ok(npc, map.id + ":" + object.id + " " + id + " não está na página de NPCs");
+      assert.ok(hasTeam(npc), map.id + " " + id + " sem a equipe");
+      if (map.id === "MAP_ROUTE3") route3++;
+    }
+  }
+  assert.equal(route3, 8);
+});
+
+test("NPCs: os itens que o treinador usa na batalha (.items de trainers.h), como as 4 Full Restore do Campeão e as 2 Hyper Potion e a Full Heal do Koga", async () => {
+  const catalog = await loadCatalog();
+  const trainers = await loadTrainerCatalog();
+  const npcs = buildNpcs(catalog, await buildMapViews(catalog), trainers);
+  const item = (slug: string, qtd: number) => ({ slug, nome: catalog.itemByName.get(slug)!.displayName, qtd });
+  const koga = npcDetail(npcs.find((npc) => npc.kind === "lider" && npc.name === "Koga")!);
+  assert.deepEqual(koga.lutas[0]!.itens, [item("hyper-potion", 2), item("full-heal", 1)]);
+  const champion = npcDetail(npcs.find((npc) => npc.kind === "elite" && npc.className === "Campeão")!);
+  assert.equal(champion.lutas.length, 3);
+  for (const battle of champion.lutas) assert.deepEqual(battle.itens, [item("full-restore", 4)]);
+  // quem não usa item não ganha a linha
+  const brock = npcDetail(npcs.find((npc) => npc.kind === "lider" && npc.name === "Brock")!);
+  assert.equal(brock.lutas[0]!.itens, undefined);
+});
+

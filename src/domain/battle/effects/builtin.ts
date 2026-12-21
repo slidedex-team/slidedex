@@ -20,7 +20,7 @@ import {
   targetHasSubstitute,
 } from "./common.js";
 import { registerEffects, type EffectHandler } from "./registry.js";
-import { uproarSleepBlock } from "./multiturn-state.js";
+import { hasLockOn, uproarSleepBlock } from "./multiturn-state.js";
 
 const PROTECT_SUCCESS_RATES = [0xffff, 0x7fff, 0x3fff, 0x1fff];
 const PROTECT_LIKE = new Set(["protect", "detect", "endure"]);
@@ -206,7 +206,9 @@ const ohko: EffectHandler = (ctx) => {
     return;
   }
   const chance = (ctx.move.accuracy + (user.level - foe.level)) & 0xffff;
-  const success = (ctx.random() % 100) + 1 < chance && user.level >= foe.level;
+  const success = hasLockOn(ctx.core.state, ctx.attacker, ctx.defender)
+    ? user.level >= foe.level
+    : (ctx.random() % 100) + 1 < chance && user.level >= foe.level;
   if (!success) {
     ctx.flags.missed = true;
     if (user.level >= foe.level) ctx.reportMiss();

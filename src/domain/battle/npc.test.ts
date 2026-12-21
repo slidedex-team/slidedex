@@ -300,3 +300,17 @@ test("treinador: golpe novo depois da vitória não deixa esquecer HM (Cmd_yesno
   battle.resolveMoveLearn(0, "u1");
   assert.notEqual(battle.awaiting, "move-learn");
 });
+
+test("Natural Cure: o Pokémon arrastado por Whirlwind sai curado (BattleScript_SuccessForceOut, switchoutabilities BS_TARGET)", () => {
+  const CHANSEY = 113;
+  assert.equal(data.species(CHANSEY)!.abilities[0], "natural-cure");
+  const { battle } = NpcBattle.create(data, input({
+    trainer: { id: "T", name: "Rick", aiFlags: [], party: [mon(CHANSEY, 20, { moves: moves("splash"), status: "paralysis" }), mon(MAGIKARP, 20, { moves: moves("splash") })] },
+  }, [mon(16, 40, { moves: moves("whirlwind") })]));
+  const result = battle.submit("player", { type: "move", moveIndex: 0 });
+  assert.ok(result.events.some((event) => event.type === "message" && event.key === "dragged-out"), "o Magikarp foi arrastado");
+  const state = JSON.parse(battle.serialize()) as TrainerBattleState;
+  const foe = state.trainers.find((trainer) => trainer.side === "foe")!;
+  assert.equal(state.positions.foe?.partyIndex, 1);
+  assert.equal(foe.party[0]!.status, null);
+});

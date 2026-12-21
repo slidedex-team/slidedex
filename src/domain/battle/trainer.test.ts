@@ -496,3 +496,33 @@ test("Deoxys na link battle luta com os atributos da forma Normal; fora dela, co
   const npcState = { ...stateOf(multi(speedTeams({ a: deoxys })).battle), npc: {} } as TrainerBattleState;
   assert.deepEqual(new BattleCore(data, npcState).combatant("player").stats, { hp: 125, attack: 200, defense: 40, speed: 170, spAttack: 200, spDefense: 40 });
 });
+
+test("Magnet Pull do parceiro também prende o Pokémon de Aço (ABILITYEFFECT_CHECK_FIELD_EXCEPT_BATTLER)", () => {
+  const MAGNEMITE = 81;
+  const STEELIX = 208;
+  assert.equal(data.species(MAGNEMITE)!.abilities[0], "magnet-pull");
+  const teams = speedTeams();
+  teams.a = [mon(MAGNEMITE, 50, { moves: moves("splash") }), mon(PIKACHU, 50, { moves: moves("splash") })];
+  teams.b = [mon(STEELIX, 50, { moves: moves("splash") }), mon(GEODUDE, 50, { moves: moves("splash") })];
+  const { battle, result } = multi(teams);
+  const canSwitch = Object.fromEntries(result.requests.map((request) => [request.position, request.canSwitch]));
+  assert.equal(canSwitch.player2, false, "Steelix preso pelo Magnemite do parceiro");
+  assert.equal(canSwitch.player, true, "o parceiro do Magnemite não tem Magnet Pull");
+  const refused = battle.submit("player2", { type: "switch", partyIndex: 1 });
+  assert.ok(of(refused, "ability").some((event) => event.ability === "magnet-pull" && event.side === "player"));
+  assert.ok(of(refused, "message").some((event) => event.key === "cant-switch"));
+});
+
+test("troca: preso por Wrap recusa sem citar a habilidade do oponente (B_ACTION_SWITCH checa STATUS2_WRAPPED antes de Arena Trap)", () => {
+  const DIGLETT = 50;
+  assert.equal(data.species(DIGLETT)!.abilities[1], "arena-trap");
+  const teams = speedTeams();
+  teams.a = [mon(PIKACHU, 50, { moves: moves("splash") }), mon(GEODUDE, 50, { moves: moves("splash") })];
+  teams.c = [mon(DIGLETT, 50, { moves: moves("splash"), abilitySlot: 1 })];
+  const state = stateOf(multi(teams).battle);
+  state.volatile.player.wrap = { turns: 3, move: "wrap", by: "foe" };
+  const battle = TrainerBattle.restore(data, JSON.stringify(state));
+  const refused = battle.submit("player", { type: "switch", partyIndex: 1 });
+  assert.ok(of(refused, "message").some((event) => event.key === "cant-switch"));
+  assert.deepEqual(of(refused, "ability"), []);
+});

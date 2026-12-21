@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-14T01:21:30.314Z",
+  "generatedAt": "2026-12-21T15:27:48.466Z",
   "versionGroups": {
     "firered-leafgreen": {
       "repo": "pokefirered",
@@ -4150,8 +4150,11 @@
               "name": "Route 3",
               "section": "MAPSEC_ROUTE_3",
               "sectionName": "Route 3",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route3_EventScript_Ben",
+              "x": 17,
+              "y": 4,
+              "sight": 2
             }
           ],
           "texts": {
@@ -4198,8 +4201,11 @@
               "name": "Route 3",
               "section": "MAPSEC_ROUTE_3",
               "sectionName": "Route 3",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route3_EventScript_Calvin",
+              "x": 29,
+              "y": 10,
+              "sight": 5
             }
           ],
           "texts": {
@@ -4327,8 +4333,11 @@
               "name": "Route 24",
               "section": "MAPSEC_ROUTE_24",
               "sectionName": "Route 24",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route24_EventScript_Timmy",
+              "x": 12,
+              "y": 25,
+              "sight": 2
             }
           ],
           "texts": {
@@ -4385,8 +4394,11 @@
               "name": "Route 25",
               "section": "MAPSEC_ROUTE_25",
               "sectionName": "Route 25",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route25_EventScript_Joey",
+              "x": 18,
+              "y": 2,
+              "sight": 2
             }
           ],
           "texts": {
@@ -4433,8 +4445,11 @@
               "name": "Route 25",
               "section": "MAPSEC_ROUTE_25",
               "sectionName": "Route 25",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route25_EventScript_Dan",
+              "x": 22,
+              "y": 4,
+              "sight": 2
             }
           ],
           "texts": {
@@ -4491,8 +4506,11 @@
               "name": "Route 25",
               "section": "MAPSEC_ROUTE_25",
               "sectionName": "Route 25",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route25_EventScript_Chad",
+              "x": 36,
+              "y": 4,
+              "sight": 2
             }
           ],
           "texts": {
@@ -4590,8 +4608,11 @@
               "name": "Route 11",
               "section": "MAPSEC_ROUTE_11",
               "sectionName": "Route 11",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route11_EventScript_Eddie",
+              "x": 19,
+              "y": 8,
+              "sight": 4
             }
           ],
           "texts": {
@@ -4648,8 +4669,11 @@
               "name": "Route 11",
               "section": "MAPSEC_ROUTE_11",
               "sectionName": "Route 11",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route11_EventScript_Dillon",
+              "x": 31,
+              "y": 8,
+              "sight": 4
             }
           ],
           "texts": {
@@ -4716,8 +4740,11 @@
               "name": "Route 11",
               "section": "MAPSEC_ROUTE_11",
               "sectionName": "Route 11",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route11_EventScript_Yasu",
+              "x": 50,
+              "y": 14,
+              "sight": 1
             }
           ],
           "texts": {
@@ -4774,8 +4801,11 @@
               "name": "Route 11",
               "section": "MAPSEC_ROUTE_11",
               "sectionName": "Route 11",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route11_EventScript_Dave",
+              "x": 28,
+              "y": 10,
+              "sight": 1
             }
           ],
           "texts": {
@@ -4833,7 +4863,10 @@
               "section": "MAPSEC_ROUTE_3",
               "sectionName": "Route 3",
               "via": "rematch",
-              "script": null
+              "script": "Route3_EventScript_Ben",
+              "x": 17,
+              "y": 4,
+              "sight": 2
             }
           ],
           "texts": {
@@ -5087,8 +5120,11 @@
               "name": "Route 3",
               "section": "MAPSEC_ROUTE_3",
               "sectionName": "Route 3",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route3_EventScript_Colton",
+              "x": 12,
+              "y": 6,
+              "sight": 3
             }
           ],
           "texts": {
@@ -5165,8 +5201,11 @@
               "name": "Route 3",
               "section": "MAPSEC_ROUTE_3",
               "sectionName": "Route 3",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route3_EventScript_Greg",
+              "x": 25,
+              "y": 4,
+              "sight": 2
             }
           ],
           "texts": {
@@ -5223,8 +5262,11 @@
               "name": "Route 3",
               "section": "MAPSEC_ROUTE_3",
               "sectionName": "Route 3",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route3_EventScript_James",
+              "x": 32,
+              "y": 6,
+              "sight": 4
             }
           ],
           "texts": {
@@ -5433,8 +5475,11 @@
               "name": "Route 24",
               "section": "MAPSEC_ROUTE_24",
               "sectionName": "Route 24",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route24_EventScript_Cale",
+              "x": 12,
+              "y": 31,
+              "sight": 2
             }
           ],
           "texts": {
@@ -5501,8 +5546,11 @@
               "name": "Route 6",
               "section": "MAPSEC_ROUTE_6",
               "sectionName": "Route 6",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route6_EventScript_Keigo",
+              "x": 3,
+              "y": 16,
+              "sight": 5
             }
           ],
           "texts": {
@@ -5549,8 +5597,11 @@
               "name": "Route 6",
               "section": "MAPSEC_ROUTE_6",
               "sectionName": "Route 6",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route6_EventScript_Elijah",
+              "x": 20,
+              "y": 25,
+              "sight": 3
             }
           ],
           "texts": {
@@ -5661,8 +5712,11 @@
               "name": "Route 9",
               "section": "MAPSEC_ROUTE_9",
               "sectionName": "Route 9",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route9_EventScript_Brent",
+              "x": 26,
+              "y": 1,
+              "sight": 2
             }
           ],
           "texts": {
@@ -5729,8 +5783,11 @@
               "name": "Route 9",
               "section": "MAPSEC_ROUTE_9",
               "sectionName": "Route 9",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route9_EventScript_Conner",
+              "x": 49,
+              "y": 7,
+              "sight": 3
             }
           ],
           "texts": {
@@ -5787,8 +5844,11 @@
               "name": "Route 3",
               "section": "MAPSEC_ROUTE_3",
               "sectionName": "Route 3",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route3_EventScript_Janice",
+              "x": 19,
+              "y": 9,
+              "sight": 5
             }
           ],
           "texts": {
@@ -5845,8 +5905,11 @@
               "name": "Route 3",
               "section": "MAPSEC_ROUTE_3",
               "sectionName": "Route 3",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route3_EventScript_Sally",
+              "x": 30,
+              "y": 3,
+              "sight": 5
             }
           ],
           "texts": {
@@ -5893,8 +5956,11 @@
               "name": "Route 3",
               "section": "MAPSEC_ROUTE_3",
               "sectionName": "Route 3",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route3_EventScript_Robin",
+              "x": 40,
+              "y": 11,
+              "sight": 3
             }
           ],
           "texts": {
@@ -5961,8 +6027,11 @@
               "name": "Route 4",
               "section": "MAPSEC_ROUTE_4",
               "sectionName": "Route 4",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route4_EventScript_Crissy",
+              "x": 75,
+              "y": 3,
+              "sight": 4
             }
           ],
           "texts": {
@@ -6131,8 +6200,11 @@
               "name": "Route 24",
               "section": "MAPSEC_ROUTE_24",
               "sectionName": "Route 24",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route24_EventScript_Reli",
+              "x": 10,
+              "y": 22,
+              "sight": 2
             }
           ],
           "texts": {
@@ -6199,8 +6271,11 @@
               "name": "Route 24",
               "section": "MAPSEC_ROUTE_24",
               "sectionName": "Route 24",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route24_EventScript_Ali",
+              "x": 10,
+              "y": 28,
+              "sight": 2
             }
           ],
           "texts": {
@@ -6311,8 +6386,11 @@
               "name": "Route 25",
               "section": "MAPSEC_ROUTE_25",
               "sectionName": "Route 25",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route25_EventScript_Haley",
+              "x": 42,
+              "y": 5,
+              "sight": 3
             }
           ],
           "texts": {
@@ -6491,8 +6569,11 @@
               "name": "Route 8",
               "section": "MAPSEC_ROUTE_8",
               "sectionName": "Route 8",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route8_EventScript_Paige",
+              "x": 29,
+              "y": 3,
+              "sight": 3
             }
           ],
           "texts": {
@@ -6559,8 +6640,11 @@
               "name": "Route 8",
               "section": "MAPSEC_ROUTE_8",
               "sectionName": "Route 8",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route8_EventScript_Andrea",
+              "x": 29,
+              "y": 5,
+              "sight": 3
             }
           ],
           "texts": {
@@ -6647,8 +6731,11 @@
               "name": "Route 8",
               "section": "MAPSEC_ROUTE_8",
               "sectionName": "Route 8",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route8_EventScript_Megan",
+              "x": 29,
+              "y": 6,
+              "sight": 6
             }
           ],
           "texts": {
@@ -6705,8 +6792,11 @@
               "name": "Route 8",
               "section": "MAPSEC_ROUTE_8",
               "sectionName": "Route 8",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route8_EventScript_Julia",
+              "x": 62,
+              "y": 14,
+              "sight": 6
             }
           ],
           "texts": {
@@ -7441,8 +7531,11 @@
               "name": "Route 24",
               "section": "MAPSEC_ROUTE_24",
               "sectionName": "Route 24",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route24_EventScript_Shane",
+              "x": 5,
+              "y": 21,
+              "sight": 5
             }
           ],
           "texts": {
@@ -7489,8 +7582,11 @@
               "name": "Route 24",
               "section": "MAPSEC_ROUTE_24",
               "sectionName": "Route 24",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route24_EventScript_Ethan",
+              "x": 12,
+              "y": 19,
+              "sight": 2
             }
           ],
           "texts": {
@@ -7537,8 +7633,11 @@
               "name": "Route 6",
               "section": "MAPSEC_ROUTE_6",
               "sectionName": "Route 6",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route6_EventScript_Ricky",
+              "x": 12,
+              "y": 21,
+              "sight": 0
             }
           ],
           "texts": {
@@ -7595,8 +7694,11 @@
               "name": "Route 6",
               "section": "MAPSEC_ROUTE_6",
               "sectionName": "Route 6",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route6_EventScript_Jeff",
+              "x": 13,
+              "y": 33,
+              "sight": 3
             }
           ],
           "texts": {
@@ -7687,8 +7789,11 @@
               "name": "Route 9",
               "section": "MAPSEC_ROUTE_9",
               "sectionName": "Route 9",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route9_EventScript_Chris",
+              "x": 26,
+              "y": 7,
+              "sight": 3
             }
           ],
           "texts": {
@@ -7765,8 +7870,11 @@
               "name": "Route 9",
               "section": "MAPSEC_ROUTE_9",
               "sectionName": "Route 9",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route9_EventScript_Drew",
+              "x": 36,
+              "y": 6,
+              "sight": 5
             }
           ],
           "texts": {
@@ -7874,8 +7982,11 @@
               "name": "Route 6",
               "section": "MAPSEC_ROUTE_6",
               "sectionName": "Route 6",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route6_EventScript_Nancy",
+              "x": 13,
+              "y": 21,
+              "sight": 0
             }
           ],
           "texts": {
@@ -7942,8 +8053,11 @@
               "name": "Route 6",
               "section": "MAPSEC_ROUTE_6",
               "sectionName": "Route 6",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route6_EventScript_Isabelle",
+              "x": 13,
+              "y": 32,
+              "sight": 3
             }
           ],
           "texts": {
@@ -8000,8 +8114,11 @@
               "name": "Route 25",
               "section": "MAPSEC_ROUTE_25",
               "sectionName": "Route 25",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route25_EventScript_Kelsey",
+              "x": 22,
+              "y": 8,
+              "sight": 2
             }
           ],
           "texts": {
@@ -8078,8 +8195,11 @@
               "name": "Route 9",
               "section": "MAPSEC_ROUTE_9",
               "sectionName": "Route 9",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route9_EventScript_Alicia",
+              "x": 14,
+              "y": 10,
+              "sight": 3
             }
           ],
           "texts": {
@@ -8126,8 +8246,11 @@
               "name": "Route 9",
               "section": "MAPSEC_ROUTE_9",
               "sectionName": "Route 9",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route9_EventScript_Caitlin",
+              "x": 60,
+              "y": 9,
+              "sight": 4
             }
           ],
           "texts": {
@@ -8184,8 +8307,11 @@
               "name": "Route 10",
               "section": "MAPSEC_ROUTE_10",
               "sectionName": "Route 10",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route10_EventScript_Heidi",
+              "x": 9,
+              "y": 27,
+              "sight": 2
             }
           ],
           "texts": {
@@ -8242,8 +8368,11 @@
               "name": "Route 10",
               "section": "MAPSEC_ROUTE_10",
               "sectionName": "Route 10",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route10_EventScript_Carol",
+              "x": 7,
+              "y": 60,
+              "sight": 2
             }
           ],
           "texts": {
@@ -8567,8 +8696,11 @@
               "name": "Route 10",
               "section": "MAPSEC_ROUTE_10",
               "sectionName": "Route 10",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route10_EventScript_Mark",
+              "x": 13,
+              "y": 44,
+              "sight": 5
             }
           ],
           "texts": {
@@ -8625,8 +8757,11 @@
               "name": "Route 10",
               "section": "MAPSEC_ROUTE_10",
               "sectionName": "Route 10",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route10_EventScript_Herman",
+              "x": 15,
+              "y": 70,
+              "sight": 2
             }
           ],
           "texts": {
@@ -9177,8 +9312,11 @@
               "name": "Route 8",
               "section": "MAPSEC_ROUTE_8",
               "sectionName": "Route 8",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route8_EventScript_Aidan",
+              "x": 9,
+              "y": 6,
+              "sight": 4
             }
           ],
           "texts": {
@@ -9245,8 +9383,11 @@
               "name": "Route 8",
               "section": "MAPSEC_ROUTE_8",
               "sectionName": "Route 8",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route8_EventScript_Glenn",
+              "x": 51,
+              "y": 6,
+              "sight": 4
             }
           ],
           "texts": {
@@ -9298,8 +9439,11 @@
               "name": "Route 8",
               "section": "MAPSEC_ROUTE_8",
               "sectionName": "Route 8",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route8_EventScript_Leslie",
+              "x": 29,
+              "y": 4,
+              "sight": 6
             }
           ],
           "texts": {
@@ -9880,8 +10024,11 @@
               "name": "Route 25",
               "section": "MAPSEC_ROUTE_25",
               "sectionName": "Route 25",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route25_EventScript_Franklin",
+              "x": 11,
+              "y": 4,
+              "sight": 4
             }
           ],
           "texts": {
@@ -9958,8 +10105,11 @@
               "name": "Route 25",
               "section": "MAPSEC_ROUTE_25",
               "sectionName": "Route 25",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route25_EventScript_Nob",
+              "x": 27,
+              "y": 9,
+              "sight": 3
             }
           ],
           "texts": {
@@ -10006,8 +10156,11 @@
               "name": "Route 25",
               "section": "MAPSEC_ROUTE_25",
               "sectionName": "Route 25",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route25_EventScript_Wayne",
+              "x": 17,
+              "y": 7,
+              "sight": 2
             }
           ],
           "texts": {
@@ -10074,8 +10227,11 @@
               "name": "Route 9",
               "section": "MAPSEC_ROUTE_9",
               "sectionName": "Route 9",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route9_EventScript_Alan",
+              "x": 61,
+              "y": 16,
+              "sight": 1
             }
           ],
           "texts": {
@@ -10142,8 +10298,11 @@
               "name": "Route 9",
               "section": "MAPSEC_ROUTE_9",
               "sectionName": "Route 9",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route9_EventScript_Brice",
+              "x": 53,
+              "y": 2,
+              "sight": 1
             }
           ],
           "texts": {
@@ -10210,8 +10369,11 @@
               "name": "Route 10",
               "section": "MAPSEC_ROUTE_10",
               "sectionName": "Route 10",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route10_EventScript_Clark",
+              "x": 4,
+              "y": 62,
+              "sight": 1
             }
           ],
           "texts": {
@@ -10268,8 +10430,11 @@
               "name": "Route 10",
               "section": "MAPSEC_ROUTE_10",
               "sectionName": "Route 10",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route10_EventScript_Trent",
+              "x": 4,
+              "y": 68,
+              "sight": 2
             }
           ],
           "texts": {
@@ -10777,8 +10942,11 @@
               "name": "Route 13",
               "section": "MAPSEC_ROUTE_13",
               "sectionName": "Route 13",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route13_EventScript_Jared",
+              "x": 14,
+              "y": 8,
+              "sight": 1
             }
           ],
           "texts": {
@@ -10845,8 +11013,11 @@
               "name": "Route 14",
               "section": "MAPSEC_ROUTE_14",
               "sectionName": "Route 14",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route14_EventScript_Malik",
+              "x": 7,
+              "y": 34,
+              "sight": 2
             }
           ],
           "texts": {
@@ -10958,8 +11129,11 @@
               "name": "Route 15",
               "section": "MAPSEC_ROUTE_15",
               "sectionName": "Route 15",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route15_EventScript_Ernest",
+              "x": 63,
+              "y": 13,
+              "sight": 1
             }
           ],
           "texts": {
@@ -11041,8 +11215,11 @@
               "name": "Route 15",
               "section": "MAPSEC_ROUTE_15",
               "sectionName": "Route 15",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route15_EventScript_Alex",
+              "x": 59,
+              "y": 12,
+              "sight": 2
             }
           ],
           "texts": {
@@ -11109,8 +11286,11 @@
               "name": "Route 16",
               "section": "MAPSEC_ROUTE_16",
               "sectionName": "Route 16",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route16_EventScript_Lao",
+              "x": 16,
+              "y": 12,
+              "sight": 1
             }
           ],
           "texts": {
@@ -11191,8 +11371,11 @@
               "name": "Route 16",
               "section": "MAPSEC_ROUTE_16",
               "sectionName": "Route 16",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route16_EventScript_Hideo",
+              "x": 10,
+              "y": 14,
+              "sight": 1
             }
           ],
           "texts": {
@@ -11274,8 +11457,11 @@
               "name": "Route 16",
               "section": "MAPSEC_ROUTE_16",
               "sectionName": "Route 16",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route16_EventScript_Ruben",
+              "x": 8,
+              "y": 12,
+              "sight": 1
             }
           ],
           "texts": {
@@ -11322,8 +11508,11 @@
               "name": "Route 17",
               "section": "MAPSEC_ROUTE_17",
               "sectionName": "Route 17",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route17_EventScript_Billy",
+              "x": 7,
+              "y": 38,
+              "sight": 5
             }
           ],
           "texts": {
@@ -11390,8 +11579,11 @@
               "name": "Route 17",
               "section": "MAPSEC_ROUTE_17",
               "sectionName": "Route 17",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route17_EventScript_Nikolas",
+              "x": 18,
+              "y": 41,
+              "sight": 1
             }
           ],
           "texts": {
@@ -11458,8 +11650,11 @@
               "name": "Route 17",
               "section": "MAPSEC_ROUTE_17",
               "sectionName": "Route 17",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route17_EventScript_Jaxon",
+              "x": 4,
+              "y": 116,
+              "sight": 1
             }
           ],
           "texts": {
@@ -11571,8 +11766,11 @@
               "name": "Route 17",
               "section": "MAPSEC_ROUTE_17",
               "sectionName": "Route 17",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route17_EventScript_William",
+              "x": 16,
+              "y": 134,
+              "sight": 1
             }
           ],
           "texts": {
@@ -11669,8 +11867,11 @@
               "name": "Route 14",
               "section": "MAPSEC_ROUTE_14",
               "sectionName": "Route 14",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route14_EventScript_Lukas",
+              "x": 10,
+              "y": 37,
+              "sight": 1
             }
           ],
           "texts": {
@@ -11752,8 +11953,11 @@
               "name": "Route 14",
               "section": "MAPSEC_ROUTE_14",
               "sectionName": "Route 14",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route14_EventScript_Isaac",
+              "x": 7,
+              "y": 31,
+              "sight": 2
             }
           ],
           "texts": {
@@ -11820,8 +12024,11 @@
               "name": "Route 14",
               "section": "MAPSEC_ROUTE_14",
               "sectionName": "Route 14",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route14_EventScript_Gerald",
+              "x": 7,
+              "y": 37,
+              "sight": 2
             }
           ],
           "texts": {
@@ -12488,8 +12695,11 @@
               "name": "Route 11",
               "section": "MAPSEC_ROUTE_11",
               "sectionName": "Route 11",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route11_EventScript_Braxton",
+              "x": 42,
+              "y": 8,
+              "sight": 4
             }
           ],
           "texts": {
@@ -12556,8 +12766,11 @@
               "name": "Route 11",
               "section": "MAPSEC_ROUTE_11",
               "sectionName": "Route 11",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route11_EventScript_Bernie",
+              "x": 32,
+              "y": 18,
+              "sight": 6
             }
           ],
           "texts": {
@@ -12766,8 +12979,11 @@
               "name": "Route 12",
               "section": "MAPSEC_ROUTE_12",
               "sectionName": "Route 12",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route12_EventScript_Ned",
+              "x": 17,
+              "y": 32,
+              "sight": 1
             }
           ],
           "texts": {
@@ -12824,8 +13040,11 @@
               "name": "Route 12",
               "section": "MAPSEC_ROUTE_12",
               "sectionName": "Route 12",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route12_EventScript_Chip",
+              "x": 9,
+              "y": 40,
+              "sight": 1
             }
           ],
           "texts": {
@@ -12872,8 +13091,11 @@
               "name": "Route 12",
               "section": "MAPSEC_ROUTE_12",
               "sectionName": "Route 12",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route12_EventScript_Hank",
+              "x": 16,
+              "y": 47,
+              "sight": 4
             }
           ],
           "texts": {
@@ -12950,8 +13172,11 @@
               "name": "Route 12",
               "section": "MAPSEC_ROUTE_12",
               "sectionName": "Route 12",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route12_EventScript_Elliot",
+              "x": 13,
+              "y": 59,
+              "sight": 1
             }
           ],
           "texts": {
@@ -13028,8 +13253,11 @@
               "name": "Route 21 North",
               "section": "MAPSEC_ROUTE_21",
               "sectionName": "Route 21",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route21_North_EventScript_Ronald",
+              "x": 7,
+              "y": 27,
+              "sight": 0
             }
           ],
           "texts": {
@@ -13081,13 +13309,16 @@
           "baseMoney": 9,
           "locations": [
             {
-              "map": "MAP_ROUTE21_NORTH",
-              "mapName": "Route21_North",
-              "name": "Route 21 North",
+              "map": "MAP_ROUTE21_SOUTH",
+              "mapName": "Route21_South",
+              "name": "Route 21 South",
               "section": "MAPSEC_ROUTE_21",
               "sectionName": "Route 21",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route21_South_EventScript_Claude",
+              "x": 11,
+              "y": 8,
+              "sight": 0
             }
           ],
           "texts": {
@@ -13184,8 +13415,11 @@
               "name": "Route 21 North",
               "section": "MAPSEC_ROUTE_21",
               "sectionName": "Route 21",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route21_North_EventScript_Wade",
+              "x": 16,
+              "y": 26,
+              "sight": 0
             }
           ],
           "texts": {
@@ -13237,13 +13471,16 @@
           "baseMoney": 9,
           "locations": [
             {
-              "map": "MAP_ROUTE21_NORTH",
-              "mapName": "Route21_North",
-              "name": "Route 21 North",
+              "map": "MAP_ROUTE21_SOUTH",
+              "mapName": "Route21_South",
+              "name": "Route 21 South",
               "section": "MAPSEC_ROUTE_21",
               "sectionName": "Route 21",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route21_South_EventScript_Nolan",
+              "x": 14,
+              "y": 15,
+              "sight": 0
             }
           ],
           "texts": {
@@ -13300,8 +13537,11 @@
               "name": "Route 12",
               "section": "MAPSEC_ROUTE_12",
               "sectionName": "Route 12",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route12_EventScript_Andrew",
+              "x": 18,
+              "y": 108,
+              "sight": 1
             }
           ],
           "texts": {
@@ -13419,8 +13659,11 @@
               "name": "Route 19",
               "section": "MAPSEC_ROUTE_19",
               "sectionName": "Route 19",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route19_EventScript_Richard",
+              "x": 10,
+              "y": 9,
+              "sight": 3
             }
           ],
           "texts": {
@@ -13487,8 +13730,11 @@
               "name": "Route 19",
               "section": "MAPSEC_ROUTE_19",
               "sectionName": "Route 19",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route19_EventScript_Reece",
+              "x": 15,
+              "y": 10,
+              "sight": 3
             }
           ],
           "texts": {
@@ -13545,8 +13791,11 @@
               "name": "Route 19",
               "section": "MAPSEC_ROUTE_19",
               "sectionName": "Route 19",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route19_EventScript_Matthew",
+              "x": 18,
+              "y": 33,
+              "sight": 1
             }
           ],
           "texts": {
@@ -13623,8 +13872,11 @@
               "name": "Route 19",
               "section": "MAPSEC_ROUTE_19",
               "sectionName": "Route 19",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route19_EventScript_Douglas",
+              "x": 8,
+              "y": 27,
+              "sight": 1
             }
           ],
           "texts": {
@@ -13691,8 +13943,11 @@
               "name": "Route 19",
               "section": "MAPSEC_ROUTE_19",
               "sectionName": "Route 19",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route19_EventScript_David",
+              "x": 16,
+              "y": 22,
+              "sight": 6
             }
           ],
           "texts": {
@@ -13749,8 +14004,11 @@
               "name": "Route 19",
               "section": "MAPSEC_ROUTE_19",
               "sectionName": "Route 19",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route19_EventScript_Tony",
+              "x": 12,
+              "y": 17,
+              "sight": 3
             }
           ],
           "texts": {
@@ -13837,8 +14095,11 @@
               "name": "Route 19",
               "section": "MAPSEC_ROUTE_19",
               "sectionName": "Route 19",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route19_EventScript_Axle",
+              "x": 11,
+              "y": 47,
+              "sight": 1
             }
           ],
           "texts": {
@@ -13895,8 +14156,11 @@
               "name": "Route 20",
               "section": "MAPSEC_ROUTE_20",
               "sectionName": "Route 20",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route20_EventScript_Barry",
+              "x": 111,
+              "y": 9,
+              "sight": 1
             }
           ],
           "texts": {
@@ -13943,8 +14207,11 @@
               "name": "Route 20",
               "section": "MAPSEC_ROUTE_20",
               "sectionName": "Route 20",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route20_EventScript_Dean",
+              "x": 23,
+              "y": 10,
+              "sight": 1
             }
           ],
           "texts": {
@@ -14021,8 +14288,11 @@
               "name": "Route 20",
               "section": "MAPSEC_ROUTE_20",
               "sectionName": "Route 20",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route20_EventScript_Darrin",
+              "x": 106,
+              "y": 11,
+              "sight": 1
             }
           ],
           "texts": {
@@ -14079,8 +14349,11 @@
               "name": "Route 21 North",
               "section": "MAPSEC_ROUTE_21",
               "sectionName": "Route 21",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route21_North_EventScript_Spencer",
+              "x": 12,
+              "y": 44,
+              "sight": 1
             }
           ],
           "texts": {
@@ -14122,13 +14395,16 @@
           "baseMoney": 1,
           "locations": [
             {
-              "map": "MAP_ROUTE21_NORTH",
-              "mapName": "Route21_North",
-              "name": "Route 21 North",
+              "map": "MAP_ROUTE21_SOUTH",
+              "mapName": "Route21_South",
+              "name": "Route 21 South",
               "section": "MAPSEC_ROUTE_21",
               "sectionName": "Route 21",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route21_South_EventScript_Jack",
+              "x": 15,
+              "y": 24,
+              "sight": 3
             }
           ],
           "texts": {
@@ -14180,13 +14456,16 @@
           "baseMoney": 1,
           "locations": [
             {
-              "map": "MAP_ROUTE21_NORTH",
-              "mapName": "Route21_North",
-              "name": "Route 21 North",
+              "map": "MAP_ROUTE21_SOUTH",
+              "mapName": "Route21_South",
+              "name": "Route 21 South",
               "section": "MAPSEC_ROUTE_21",
               "sectionName": "Route 21",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route21_South_EventScript_Jerome",
+              "x": 15,
+              "y": 38,
+              "sight": 3
             }
           ],
           "texts": {
@@ -14248,13 +14527,16 @@
           "baseMoney": 1,
           "locations": [
             {
-              "map": "MAP_ROUTE21_NORTH",
-              "mapName": "Route21_North",
-              "name": "Route 21 North",
+              "map": "MAP_ROUTE21_SOUTH",
+              "mapName": "Route21_South",
+              "name": "Route 21 South",
               "section": "MAPSEC_ROUTE_21",
               "sectionName": "Route 21",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route21_South_EventScript_Roland",
+              "x": 10,
+              "y": 29,
+              "sight": 4
             }
           ],
           "texts": {
@@ -14321,8 +14603,11 @@
               "name": "Route 16",
               "section": "MAPSEC_ROUTE_16",
               "sectionName": "Route 16",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route16_EventScript_Koji",
+              "x": 14,
+              "y": 14,
+              "sight": 1
             }
           ],
           "texts": {
@@ -14379,8 +14664,11 @@
               "name": "Route 16",
               "section": "MAPSEC_ROUTE_16",
               "sectionName": "Route 16",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route16_EventScript_Luke",
+              "x": 12,
+              "y": 12,
+              "sight": 1
             }
           ],
           "texts": {
@@ -14437,8 +14725,11 @@
               "name": "Route 16",
               "section": "MAPSEC_ROUTE_16",
               "sectionName": "Route 16",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route16_EventScript_Camron",
+              "x": 6,
+              "y": 14,
+              "sight": 1
             }
           ],
           "texts": {
@@ -14495,8 +14786,11 @@
               "name": "Route 17",
               "section": "MAPSEC_ROUTE_17",
               "sectionName": "Route 17",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route17_EventScript_Raul",
+              "x": 15,
+              "y": 24,
+              "sight": 1
             }
           ],
           "texts": {
@@ -14553,8 +14847,11 @@
               "name": "Route 17",
               "section": "MAPSEC_ROUTE_17",
               "sectionName": "Route 17",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route17_EventScript_Isaiah",
+              "x": 11,
+              "y": 15,
+              "sight": 1
             }
           ],
           "texts": {
@@ -14601,8 +14898,11 @@
               "name": "Route 17",
               "section": "MAPSEC_ROUTE_17",
               "sectionName": "Route 17",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route17_EventScript_Zeek",
+              "x": 21,
+              "y": 61,
+              "sight": 3
             }
           ],
           "texts": {
@@ -14679,8 +14979,11 @@
               "name": "Route 17",
               "section": "MAPSEC_ROUTE_17",
               "sectionName": "Route 17",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route17_EventScript_Jamal",
+              "x": 2,
+              "y": 61,
+              "sight": 4
             }
           ],
           "texts": {
@@ -14737,8 +15040,11 @@
               "name": "Route 17",
               "section": "MAPSEC_ROUTE_17",
               "sectionName": "Route 17",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route17_EventScript_Corey",
+              "x": 18,
+              "y": 94,
+              "sight": 1
             }
           ],
           "texts": {
@@ -14849,8 +15155,11 @@
               "name": "Route 11",
               "section": "MAPSEC_ROUTE_11",
               "sectionName": "Route 11",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route11_EventScript_Hugo",
+              "x": 16,
+              "y": 17,
+              "sight": 1
             }
           ],
           "texts": {
@@ -14907,8 +15216,11 @@
               "name": "Route 11",
               "section": "MAPSEC_ROUTE_11",
               "sectionName": "Route 11",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route11_EventScript_Jasper",
+              "x": 38,
+              "y": 15,
+              "sight": 1
             }
           ],
           "texts": {
@@ -14965,8 +15277,11 @@
               "name": "Route 11",
               "section": "MAPSEC_ROUTE_11",
               "sectionName": "Route 11",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route11_EventScript_Dirk",
+              "x": 57,
+              "y": 16,
+              "sight": 1
             }
           ],
           "texts": {
@@ -15023,8 +15338,11 @@
               "name": "Route 11",
               "section": "MAPSEC_ROUTE_11",
               "sectionName": "Route 11",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route11_EventScript_Darian",
+              "x": 50,
+              "y": 4,
+              "sight": 1
             }
           ],
           "texts": {
@@ -15091,8 +15409,11 @@
               "name": "Route 8",
               "section": "MAPSEC_ROUTE_8",
               "sectionName": "Route 8",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route8_EventScript_Stan",
+              "x": 21,
+              "y": 3,
+              "sight": 1
             }
           ],
           "texts": {
@@ -15183,8 +15504,11 @@
               "name": "Route 8",
               "section": "MAPSEC_ROUTE_8",
               "sectionName": "Route 8",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route8_EventScript_Rich",
+              "x": 55,
+              "y": 15,
+              "sight": 3
             }
           ],
           "texts": {
@@ -15444,8 +15768,11 @@
               "name": "Route 13",
               "section": "MAPSEC_ROUTE_13",
               "sectionName": "Route 13",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route13_EventScript_Lola",
+              "x": 43,
+              "y": 7,
+              "sight": 3
             }
           ],
           "texts": {
@@ -15502,8 +15829,11 @@
               "name": "Route 13",
               "section": "MAPSEC_ROUTE_13",
               "sectionName": "Route 13",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route13_EventScript_Sheila",
+              "x": 42,
+              "y": 7,
+              "sight": 3
             }
           ],
           "texts": {
@@ -15550,8 +15880,11 @@
               "name": "Route 20",
               "section": "MAPSEC_ROUTE_20",
               "sectionName": "Route 20",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route20_EventScript_Tiffany",
+              "x": 54,
+              "y": 11,
+              "sight": 1
             }
           ],
           "texts": {
@@ -15618,8 +15951,11 @@
               "name": "Route 20",
               "section": "MAPSEC_ROUTE_20",
               "sectionName": "Route 20",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route20_EventScript_Nora",
+              "x": 34,
+              "y": 7,
+              "sight": 4
             }
           ],
           "texts": {
@@ -15676,8 +16012,11 @@
               "name": "Route 20",
               "section": "MAPSEC_ROUTE_20",
               "sectionName": "Route 20",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route20_EventScript_Melissa",
+              "x": 8,
+              "y": 11,
+              "sight": 3
             }
           ],
           "texts": {
@@ -15734,8 +16073,11 @@
               "name": "Route 15",
               "section": "MAPSEC_ROUTE_15",
               "sectionName": "Route 15",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route15_EventScript_Grace",
+              "x": 54,
+              "y": 12,
+              "sight": 2
             }
           ],
           "texts": {
@@ -15792,8 +16134,11 @@
               "name": "Route 15",
               "section": "MAPSEC_ROUTE_15",
               "sectionName": "Route 15",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route15_EventScript_Olivia",
+              "x": 50,
+              "y": 12,
+              "sight": 2
             }
           ],
           "texts": {
@@ -15934,8 +16279,11 @@
               "name": "Route 19",
               "section": "MAPSEC_ROUTE_19",
               "sectionName": "Route 19",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route19_EventScript_Anya",
+              "x": 9,
+              "y": 48,
+              "sight": 1
             }
           ],
           "texts": {
@@ -15992,8 +16340,11 @@
               "name": "Route 19",
               "section": "MAPSEC_ROUTE_19",
               "sectionName": "Route 19",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route19_EventScript_Alice",
+              "x": 14,
+              "y": 48,
+              "sight": 1
             }
           ],
           "texts": {
@@ -16060,8 +16411,11 @@
               "name": "Route 19",
               "section": "MAPSEC_ROUTE_19",
               "sectionName": "Route 19",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route19_EventScript_Connie",
+              "x": 12,
+              "y": 49,
+              "sight": 1
             }
           ],
           "texts": {
@@ -16128,8 +16482,11 @@
               "name": "Route 20",
               "section": "MAPSEC_ROUTE_20",
               "sectionName": "Route 20",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route20_EventScript_Shirley",
+              "x": 93,
+              "y": 10,
+              "sight": 5
             }
           ],
           "texts": {
@@ -16504,8 +16861,11 @@
               "name": "Route 12",
               "section": "MAPSEC_ROUTE_12",
               "sectionName": "Route 12",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route12_EventScript_Luca",
+              "x": 13,
+              "y": 92,
+              "sight": 1
             }
           ],
           "texts": {
@@ -16942,8 +17302,11 @@
               "name": "Six Island Water Path",
               "section": "MAPSEC_WATER_PATH",
               "sectionName": "Water Path",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "SixIsland_WaterPath_EventScript_Edward",
+              "x": 11,
+              "y": 52,
+              "sight": 3
             }
           ],
           "texts": {
@@ -17481,8 +17844,11 @@
               "name": "Route 13",
               "section": "MAPSEC_ROUTE_13",
               "sectionName": "Route 13",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route13_EventScript_Sebastian",
+              "x": 63,
+              "y": 12,
+              "sight": 1
             }
           ],
           "texts": {
@@ -17569,8 +17935,11 @@
               "name": "Route 13",
               "section": "MAPSEC_ROUTE_13",
               "sectionName": "Route 13",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route13_EventScript_Perry",
+              "x": 16,
+              "y": 5,
+              "sight": 3
             }
           ],
           "texts": {
@@ -17647,8 +18016,11 @@
               "name": "Route 13",
               "section": "MAPSEC_ROUTE_13",
               "sectionName": "Route 13",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route13_EventScript_Robert",
+              "x": 9,
+              "y": 14,
+              "sight": 3
             }
           ],
           "texts": {
@@ -17695,8 +18067,11 @@
               "name": "Route 14",
               "section": "MAPSEC_ROUTE_14",
               "sectionName": "Route 14",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route14_EventScript_Donald",
+              "x": 18,
+              "y": 35,
+              "sight": 1
             }
           ],
           "texts": {
@@ -17753,8 +18128,11 @@
               "name": "Route 14",
               "section": "MAPSEC_ROUTE_14",
               "sectionName": "Route 14",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route14_EventScript_Benny",
+              "x": 18,
+              "y": 47,
+              "sight": 1
             }
           ],
           "texts": {
@@ -17831,8 +18209,11 @@
               "name": "Route 15",
               "section": "MAPSEC_ROUTE_15",
               "sectionName": "Route 15",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route15_EventScript_Edwin",
+              "x": 31,
+              "y": 12,
+              "sight": 5
             }
           ],
           "texts": {
@@ -17899,8 +18280,11 @@
               "name": "Route 15",
               "section": "MAPSEC_ROUTE_15",
               "sectionName": "Route 15",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route15_EventScript_Chester",
+              "x": 37,
+              "y": 14,
+              "sight": 2
             }
           ],
           "texts": {
@@ -17957,8 +18341,11 @@
               "name": "Route 18",
               "section": "MAPSEC_ROUTE_18",
               "sectionName": "Route 18",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route18_EventScript_Wilton",
+              "x": 39,
+              "y": 12,
+              "sight": 6
             }
           ],
           "texts": {
@@ -18005,8 +18392,11 @@
               "name": "Route 18",
               "section": "MAPSEC_ROUTE_18",
               "sectionName": "Route 18",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route18_EventScript_Ramiro",
+              "x": 41,
+              "y": 15,
+              "sight": 1
             }
           ],
           "texts": {
@@ -18083,8 +18473,11 @@
               "name": "Route 18",
               "section": "MAPSEC_ROUTE_18",
               "sectionName": "Route 18",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route18_EventScript_Jacob",
+              "x": 46,
+              "y": 14,
+              "sight": 4
             }
           ],
           "texts": {
@@ -18151,8 +18544,11 @@
               "name": "Route 20",
               "section": "MAPSEC_ROUTE_20",
               "sectionName": "Route 20",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route20_EventScript_Roger",
+              "x": 43,
+              "y": 9,
+              "sight": 1
             }
           ],
           "texts": {
@@ -18327,8 +18723,11 @@
               "name": "Route 14",
               "section": "MAPSEC_ROUTE_14",
               "sectionName": "Route 14",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route14_EventScript_Carter",
+              "x": 7,
+              "y": 6,
+              "sight": 1
             }
           ],
           "texts": {
@@ -18405,8 +18804,11 @@
               "name": "Route 14",
               "section": "MAPSEC_ROUTE_14",
               "sectionName": "Route 14",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route14_EventScript_Mitch",
+              "x": 8,
+              "y": 9,
+              "sight": 1
             }
           ],
           "texts": {
@@ -18463,8 +18865,11 @@
               "name": "Route 14",
               "section": "MAPSEC_ROUTE_14",
               "sectionName": "Route 14",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route14_EventScript_Beck",
+              "x": 10,
+              "y": 14,
+              "sight": 4
             }
           ],
           "texts": {
@@ -18531,8 +18936,11 @@
               "name": "Route 14",
               "section": "MAPSEC_ROUTE_14",
               "sectionName": "Route 14",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route14_EventScript_Marlon",
+              "x": 16,
+              "y": 16,
+              "sight": 3
             }
           ],
           "texts": {
@@ -30348,8 +30756,11 @@
               "name": "Route 9",
               "section": "MAPSEC_ROUTE_9",
               "sectionName": "Route 9",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route9_EventScript_Jeremy",
+              "x": 20,
+              "y": 17,
+              "sight": 4
             }
           ],
           "texts": {
@@ -30416,8 +30827,11 @@
               "name": "Route 13",
               "section": "MAPSEC_ROUTE_13",
               "sectionName": "Route 13",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route13_EventScript_Alma",
+              "x": 62,
+              "y": 6,
+              "sight": 1
             }
           ],
           "texts": {
@@ -30504,8 +30918,11 @@
               "name": "Route 13",
               "section": "MAPSEC_ROUTE_13",
               "sectionName": "Route 13",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route13_EventScript_Susie",
+              "x": 54,
+              "y": 11,
+              "sight": 1
             }
           ],
           "texts": {
@@ -30562,8 +30979,11 @@
               "name": "Route 13",
               "section": "MAPSEC_ROUTE_13",
               "sectionName": "Route 13",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route13_EventScript_Valerie",
+              "x": 35,
+              "y": 10,
+              "sight": 1
             }
           ],
           "texts": {
@@ -30640,8 +31060,11 @@
               "name": "Route 13",
               "section": "MAPSEC_ROUTE_13",
               "sectionName": "Route 13",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route13_EventScript_Gwen",
+              "x": 29,
+              "y": 11,
+              "sight": 3
             }
           ],
           "texts": {
@@ -30723,8 +31146,11 @@
               "name": "Route 17",
               "section": "MAPSEC_ROUTE_17",
               "sectionName": "Route 17",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route17_EventScript_Virgil",
+              "x": 4,
+              "y": 18,
+              "sight": 1
             }
           ],
           "texts": {
@@ -30781,8 +31207,11 @@
               "name": "Route 25",
               "section": "MAPSEC_ROUTE_25",
               "sectionName": "Route 25",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route25_EventScript_Flint",
+              "x": 28,
+              "y": 4,
+              "sight": 3
             }
           ],
           "texts": {
@@ -30839,8 +31268,11 @@
               "name": "Route 20",
               "section": "MAPSEC_ROUTE_20",
               "sectionName": "Route 20",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route20_EventScript_Missy",
+              "x": 16,
+              "y": 14,
+              "sight": 1
             }
           ],
           "texts": {
@@ -30907,8 +31339,11 @@
               "name": "Route 20",
               "section": "MAPSEC_ROUTE_20",
               "sectionName": "Route 20",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route20_EventScript_Irene",
+              "x": 73,
+              "y": 16,
+              "sight": 2
             }
           ],
           "texts": {
@@ -31178,8 +31613,11 @@
               "name": "Route 12",
               "section": "MAPSEC_ROUTE_12",
               "sectionName": "Route 12",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route12_EventScript_Justin",
+              "x": 10,
+              "y": 99,
+              "sight": 1
             }
           ],
           "texts": {
@@ -31246,8 +31684,11 @@
               "name": "Route 15",
               "section": "MAPSEC_ROUTE_15",
               "sectionName": "Route 15",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route15_EventScript_Yazmin",
+              "x": 22,
+              "y": 13,
+              "sight": 1
             }
           ],
           "texts": {
@@ -31314,8 +31755,11 @@
               "name": "Route 15",
               "section": "MAPSEC_ROUTE_15",
               "sectionName": "Route 15",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route15_EventScript_Kindra",
+              "x": 44,
+              "y": 13,
+              "sight": 1
             }
           ],
           "texts": {
@@ -31372,8 +31816,11 @@
               "name": "Route 15",
               "section": "MAPSEC_ROUTE_15",
               "sectionName": "Route 15",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route15_EventScript_Becky",
+              "x": 52,
+              "y": 8,
+              "sight": 1
             }
           ],
           "texts": {
@@ -31420,8 +31867,11 @@
               "name": "Route 15",
               "section": "MAPSEC_ROUTE_15",
               "sectionName": "Route 15",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route15_EventScript_Celia",
+              "x": 28,
+              "y": 6,
+              "sight": 1
             }
           ],
           "texts": {
@@ -31590,8 +32040,23 @@
               "name": "Route 8",
               "section": "MAPSEC_ROUTE_8",
               "sectionName": "Route 8",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route8_EventScript_Eli",
+              "x": 40,
+              "y": 3,
+              "sight": 1
+            },
+            {
+              "map": "MAP_ROUTE8",
+              "mapName": "Route8",
+              "name": "Route 8",
+              "section": "MAPSEC_ROUTE_8",
+              "sectionName": "Route 8",
+              "via": "sight",
+              "script": "Route8_EventScript_Anne",
+              "x": 41,
+              "y": 3,
+              "sight": 1
             }
           ],
           "texts": {
@@ -31735,8 +32200,23 @@
               "name": "Route 12",
               "section": "MAPSEC_ROUTE_12",
               "sectionName": "Route 12",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route12_EventScript_Gia",
+              "x": 19,
+              "y": 64,
+              "sight": 0
+            },
+            {
+              "map": "MAP_ROUTE12",
+              "mapName": "Route12",
+              "name": "Route 12",
+              "section": "MAPSEC_ROUTE_12",
+              "sectionName": "Route 12",
+              "via": "sight",
+              "script": "Route12_EventScript_Jes",
+              "x": 19,
+              "y": 63,
+              "sight": 0
             }
           ],
           "texts": {
@@ -31794,8 +32274,23 @@
               "name": "Route 14",
               "section": "MAPSEC_ROUTE_14",
               "sectionName": "Route 14",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route14_EventScript_Jan",
+              "x": 13,
+              "y": 51,
+              "sight": 1
+            },
+            {
+              "map": "MAP_ROUTE14",
+              "mapName": "Route14",
+              "name": "Route 14",
+              "section": "MAPSEC_ROUTE_14",
+              "sectionName": "Route 14",
+              "via": "sight",
+              "script": "Route14_EventScript_Kiri",
+              "x": 12,
+              "y": 51,
+              "sight": 1
             }
           ],
           "texts": {
@@ -31853,8 +32348,23 @@
               "name": "Route 15",
               "section": "MAPSEC_ROUTE_15",
               "sectionName": "Route 15",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route15_EventScript_Ron",
+              "x": 39,
+              "y": 7,
+              "sight": 1
+            },
+            {
+              "map": "MAP_ROUTE15",
+              "mapName": "Route15",
+              "name": "Route 15",
+              "section": "MAPSEC_ROUTE_15",
+              "sectionName": "Route 15",
+              "via": "sight",
+              "script": "Route15_EventScript_Mya",
+              "x": 40,
+              "y": 7,
+              "sight": 1
             }
           ],
           "texts": {
@@ -31912,8 +32422,23 @@
               "name": "Route 16",
               "section": "MAPSEC_ROUTE_16",
               "sectionName": "Route 16",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route16_EventScript_Lea",
+              "x": 30,
+              "y": 5,
+              "sight": 1
+            },
+            {
+              "map": "MAP_ROUTE16",
+              "mapName": "Route16",
+              "name": "Route 16",
+              "section": "MAPSEC_ROUTE_16",
+              "sectionName": "Route 16",
+              "via": "sight",
+              "script": "Route16_EventScript_Jed",
+              "x": 31,
+              "y": 5,
+              "sight": 1
             }
           ],
           "texts": {
@@ -31971,8 +32496,23 @@
               "name": "Route 19",
               "section": "MAPSEC_ROUTE_19",
               "sectionName": "Route 19",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route19_EventScript_Lia",
+              "x": 8,
+              "y": 41,
+              "sight": 1
+            },
+            {
+              "map": "MAP_ROUTE19",
+              "mapName": "Route19",
+              "name": "Route 19",
+              "section": "MAPSEC_ROUTE_19",
+              "sectionName": "Route 19",
+              "via": "sight",
+              "script": "Route19_EventScript_Luc",
+              "x": 9,
+              "y": 41,
+              "sight": 1
             }
           ],
           "texts": {
@@ -32030,8 +32570,23 @@
               "name": "Route 21 North",
               "section": "MAPSEC_ROUTE_21",
               "sectionName": "Route 21",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route21_North_EventScript_Lil",
+              "x": 14,
+              "y": 35,
+              "sight": 1
+            },
+            {
+              "map": "MAP_ROUTE21_NORTH",
+              "mapName": "Route21_North",
+              "name": "Route 21 North",
+              "section": "MAPSEC_ROUTE_21",
+              "sectionName": "Route 21",
+              "via": "sight",
+              "script": "Route21_North_EventScript_Ian",
+              "x": 15,
+              "y": 35,
+              "sight": 1
             }
           ],
           "texts": {
@@ -32294,7 +32849,10 @@
               "section": "MAPSEC_ROUTE_3",
               "sectionName": "Route 3",
               "via": "rematch",
-              "script": null
+              "script": "Route3_EventScript_Ben",
+              "x": 17,
+              "y": 4,
+              "sight": 2
             }
           ],
           "texts": {
@@ -32356,7 +32914,10 @@
               "section": "MAPSEC_ROUTE_3",
               "sectionName": "Route 3",
               "via": "rematch",
-              "script": null
+              "script": "Route3_EventScript_Ben",
+              "x": 17,
+              "y": 4,
+              "sight": 2
             }
           ],
           "texts": {
@@ -32418,7 +32979,10 @@
               "section": "MAPSEC_ROUTE_25",
               "sectionName": "Route 25",
               "via": "rematch",
-              "script": null
+              "script": "Route25_EventScript_Chad",
+              "x": 36,
+              "y": 4,
+              "sight": 2
             }
           ],
           "texts": {
@@ -32480,7 +33044,10 @@
               "section": "MAPSEC_ROUTE_24",
               "sectionName": "Route 24",
               "via": "rematch",
-              "script": null
+              "script": "Route24_EventScript_Reli",
+              "x": 10,
+              "y": 22,
+              "sight": 2
             }
           ],
           "texts": {
@@ -32542,7 +33109,10 @@
               "section": "MAPSEC_ROUTE_24",
               "sectionName": "Route 24",
               "via": "rematch",
-              "script": null
+              "script": "Route24_EventScript_Reli",
+              "x": 10,
+              "y": 22,
+              "sight": 2
             }
           ],
           "texts": {
@@ -32614,7 +33184,10 @@
               "section": "MAPSEC_ROUTE_24",
               "sectionName": "Route 24",
               "via": "rematch",
-              "script": null
+              "script": "Route24_EventScript_Timmy",
+              "x": 12,
+              "y": 25,
+              "sight": 2
             }
           ],
           "texts": {
@@ -32686,7 +33259,10 @@
               "section": "MAPSEC_ROUTE_24",
               "sectionName": "Route 24",
               "via": "rematch",
-              "script": null
+              "script": "Route24_EventScript_Timmy",
+              "x": 12,
+              "y": 25,
+              "sight": 2
             }
           ],
           "texts": {
@@ -32758,7 +33334,10 @@
               "section": "MAPSEC_ROUTE_24",
               "sectionName": "Route 24",
               "via": "rematch",
-              "script": null
+              "script": "Route24_EventScript_Timmy",
+              "x": 12,
+              "y": 25,
+              "sight": 2
             }
           ],
           "texts": {
@@ -32820,7 +33399,10 @@
               "section": "MAPSEC_ROUTE_25",
               "sectionName": "Route 25",
               "via": "rematch",
-              "script": null
+              "script": "Route25_EventScript_Chad",
+              "x": 36,
+              "y": 4,
+              "sight": 2
             }
           ],
           "texts": {
@@ -32882,7 +33464,10 @@
               "section": "MAPSEC_ROUTE_3",
               "sectionName": "Route 3",
               "via": "rematch",
-              "script": null
+              "script": "Route3_EventScript_Janice",
+              "x": 19,
+              "y": 9,
+              "sight": 5
             }
           ],
           "texts": {
@@ -32944,7 +33529,10 @@
               "section": "MAPSEC_ROUTE_3",
               "sectionName": "Route 3",
               "via": "rematch",
-              "script": null
+              "script": "Route3_EventScript_Janice",
+              "x": 19,
+              "y": 9,
+              "sight": 5
             }
           ],
           "texts": {
@@ -33006,7 +33594,10 @@
               "section": "MAPSEC_ROUTE_25",
               "sectionName": "Route 25",
               "via": "rematch",
-              "script": null
+              "script": "Route25_EventScript_Chad",
+              "x": 36,
+              "y": 4,
+              "sight": 2
             }
           ],
           "texts": {
@@ -33068,7 +33659,10 @@
               "section": "MAPSEC_ROUTE_25",
               "sectionName": "Route 25",
               "via": "rematch",
-              "script": null
+              "script": "Route25_EventScript_Franklin",
+              "x": 11,
+              "y": 4,
+              "sight": 4
             }
           ],
           "texts": {
@@ -33385,8 +33979,11 @@
               "name": "Six Island Green Path",
               "section": "MAPSEC_GREEN_PATH",
               "sectionName": "Green Path",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "SixIsland_GreenPath_EventScript_Jaclyn",
+              "x": 11,
+              "y": 8,
+              "sight": 2
             }
           ],
           "texts": {
@@ -33443,8 +34040,11 @@
               "name": "One Island Kindle Road",
               "section": "MAPSEC_KINDLE_ROAD",
               "sectionName": "Kindle Road",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "OneIsland_KindleRoad_EventScript_Sharon",
+              "x": 9,
+              "y": 53,
+              "sight": 1
             }
           ],
           "texts": {
@@ -33511,8 +34111,11 @@
               "name": "Three Island Bond Bridge",
               "section": "MAPSEC_BOND_BRIDGE",
               "sectionName": "Bond Bridge",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "ThreeIsland_BondBridge_EventScript_Amira",
+              "x": 33,
+              "y": 13,
+              "sight": 1
             }
           ],
           "texts": {
@@ -33579,8 +34182,11 @@
               "name": "Five Island Water Labyrinth",
               "section": "MAPSEC_WATER_LABYRINTH",
               "sectionName": "Water Labyrinth",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "FiveIsland_WaterLabyrinth_EventScript_Alize",
+              "x": 9,
+              "y": 7,
+              "sight": 1
             }
           ],
           "texts": {
@@ -33651,8 +34257,11 @@
               "name": "Seven Island Sevault Canyon Entrance",
               "section": "MAPSEC_CANYON_ENTRANCE",
               "sectionName": "Canyon Entrance",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "SevenIsland_SevaultCanyon_Entrance_EventScript_Nicolas",
+              "x": 11,
+              "y": 26,
+              "sight": 2
             }
           ],
           "texts": {
@@ -33723,8 +34332,11 @@
               "name": "Seven Island Sevault Canyon Entrance",
               "section": "MAPSEC_CANYON_ENTRANCE",
               "sectionName": "Canyon Entrance",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "SevenIsland_SevaultCanyon_Entrance_EventScript_Madeline",
+              "x": 10,
+              "y": 26,
+              "sight": 2
             }
           ],
           "texts": {
@@ -33781,8 +34393,11 @@
               "name": "Three Island Bond Bridge",
               "section": "MAPSEC_BOND_BRIDGE",
               "sectionName": "Bond Bridge",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "ThreeIsland_BondBridge_EventScript_Nikki",
+              "x": 27,
+              "y": 10,
+              "sight": 5
             }
           ],
           "texts": {
@@ -33849,8 +34464,11 @@
               "name": "Six Island Ruin Valley",
               "section": "MAPSEC_RUIN_VALLEY",
               "sectionName": "Ruin Valley",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "SixIsland_RuinValley_EventScript_Stanly",
+              "x": 32,
+              "y": 11,
+              "sight": 4
             }
           ],
           "texts": {
@@ -33909,8 +34527,11 @@
               "name": "Five Island Resort Gorgeous",
               "section": "MAPSEC_RESORT_GORGEOUS",
               "sectionName": "Resort Gorgeous",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "FiveIsland_ResortGorgeous_EventScript_Jacki",
+              "x": 23,
+              "y": 9,
+              "sight": 1
             }
           ],
           "texts": {
@@ -33962,8 +34583,11 @@
               "name": "Five Island Resort Gorgeous",
               "section": "MAPSEC_RESORT_GORGEOUS",
               "sectionName": "Resort Gorgeous",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "FiveIsland_ResortGorgeous_EventScript_Daisy",
+              "x": 44,
+              "y": 10,
+              "sight": 3
             }
           ],
           "texts": {
@@ -34464,7 +35088,22 @@
               "section": "MAPSEC_ROUTE_8",
               "sectionName": "Route 8",
               "via": "rematch",
-              "script": null
+              "script": "Route8_EventScript_Eli",
+              "x": 40,
+              "y": 3,
+              "sight": 1
+            },
+            {
+              "map": "MAP_ROUTE8",
+              "mapName": "Route8",
+              "name": "Route 8",
+              "section": "MAPSEC_ROUTE_8",
+              "sectionName": "Route 8",
+              "via": "rematch",
+              "script": "Route8_EventScript_Anne",
+              "x": 41,
+              "y": 3,
+              "sight": 1
             }
           ],
           "texts": {
@@ -34622,8 +35261,11 @@
               "name": "Route 8",
               "section": "MAPSEC_ROUTE_8",
               "sectionName": "Route 8",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route8_EventScript_Ricardo",
+              "x": 14,
+              "y": 16,
+              "sight": 1
             }
           ],
           "texts": {
@@ -34680,8 +35322,11 @@
               "name": "Route 8",
               "section": "MAPSEC_ROUTE_8",
               "sectionName": "Route 8",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "Route8_EventScript_Jaren",
+              "x": 24,
+              "y": 17,
+              "sight": 1
             }
           ],
           "texts": {
@@ -35455,8 +36100,11 @@
               "name": "One Island Treasure Beach",
               "section": "MAPSEC_TREASURE_BEACH",
               "sectionName": "Treasure Beach",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "OneIsland_TreasureBeach_EventScript_Amara",
+              "x": 8,
+              "y": 11,
+              "sight": 1
             }
           ],
           "texts": {
@@ -35513,8 +36161,11 @@
               "name": "One Island Kindle Road",
               "section": "MAPSEC_KINDLE_ROAD",
               "sectionName": "Kindle Road",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "OneIsland_KindleRoad_EventScript_Maria",
+              "x": 11,
+              "y": 32,
+              "sight": 4
             }
           ],
           "texts": {
@@ -35581,8 +36232,11 @@
               "name": "One Island Kindle Road",
               "section": "MAPSEC_KINDLE_ROAD",
               "sectionName": "Kindle Road",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "OneIsland_KindleRoad_EventScript_Abigail",
+              "x": 17,
+              "y": 132,
+              "sight": 2
             }
           ],
           "texts": {
@@ -35629,8 +36283,11 @@
               "name": "One Island Kindle Road",
               "section": "MAPSEC_KINDLE_ROAD",
               "sectionName": "Kindle Road",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "OneIsland_KindleRoad_EventScript_Finn",
+              "x": 7,
+              "y": 39,
+              "sight": 1
             }
           ],
           "texts": {
@@ -35697,8 +36354,11 @@
               "name": "One Island Kindle Road",
               "section": "MAPSEC_KINDLE_ROAD",
               "sectionName": "Kindle Road",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "OneIsland_KindleRoad_EventScript_Garrett",
+              "x": 19,
+              "y": 79,
+              "sight": 1
             }
           ],
           "texts": {
@@ -35785,8 +36445,11 @@
               "name": "One Island Kindle Road",
               "section": "MAPSEC_KINDLE_ROAD",
               "sectionName": "Kindle Road",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "OneIsland_KindleRoad_EventScript_Tommy",
+              "x": 15,
+              "y": 25,
+              "sight": 0
             }
           ],
           "texts": {
@@ -35843,8 +36506,11 @@
               "name": "One Island Kindle Road",
               "section": "MAPSEC_KINDLE_ROAD",
               "sectionName": "Kindle Road",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "OneIsland_KindleRoad_EventScript_Tanya",
+              "x": 18,
+              "y": 105,
+              "sight": 1
             }
           ],
           "texts": {
@@ -35901,8 +36567,11 @@
               "name": "One Island Kindle Road",
               "section": "MAPSEC_KINDLE_ROAD",
               "sectionName": "Kindle Road",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "OneIsland_KindleRoad_EventScript_Shea",
+              "x": 16,
+              "y": 64,
+              "sight": 1
             }
           ],
           "texts": {
@@ -35959,8 +36628,11 @@
               "name": "One Island Kindle Road",
               "section": "MAPSEC_KINDLE_ROAD",
               "sectionName": "Kindle Road",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "OneIsland_KindleRoad_EventScript_Hugh",
+              "x": 11,
+              "y": 64,
+              "sight": 1
             }
           ],
           "texts": {
@@ -36027,8 +36699,11 @@
               "name": "One Island Kindle Road",
               "section": "MAPSEC_KINDLE_ROAD",
               "sectionName": "Kindle Road",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "OneIsland_KindleRoad_EventScript_Bryce",
+              "x": 11,
+              "y": 89,
+              "sight": 3
             }
           ],
           "texts": {
@@ -36105,8 +36780,11 @@
               "name": "One Island Kindle Road",
               "section": "MAPSEC_KINDLE_ROAD",
               "sectionName": "Kindle Road",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "OneIsland_KindleRoad_EventScript_Claire",
+              "x": 9,
+              "y": 108,
+              "sight": 1
             }
           ],
           "texts": {
@@ -36163,8 +36841,23 @@
               "name": "One Island Kindle Road",
               "section": "MAPSEC_KINDLE_ROAD",
               "sectionName": "Kindle Road",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "OneIsland_KindleRoad_EventScript_Mik",
+              "x": 8,
+              "y": 68,
+              "sight": 1
+            },
+            {
+              "map": "MAP_ONE_ISLAND_KINDLE_ROAD",
+              "mapName": "OneIsland_KindleRoad",
+              "name": "One Island Kindle Road",
+              "section": "MAPSEC_KINDLE_ROAD",
+              "sectionName": "Kindle Road",
+              "via": "sight",
+              "script": "OneIsland_KindleRoad_EventScript_Kia",
+              "x": 9,
+              "y": 68,
+              "sight": 1
             }
           ],
           "texts": {
@@ -36232,8 +36925,11 @@
               "name": "Three Island Bond Bridge",
               "section": "MAPSEC_BOND_BRIDGE",
               "sectionName": "Bond Bridge",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "ThreeIsland_BondBridge_EventScript_Violet",
+              "x": 68,
+              "y": 10,
+              "sight": 2
             }
           ],
           "texts": {
@@ -36310,8 +37006,11 @@
               "name": "Three Island Bond Bridge",
               "section": "MAPSEC_BOND_BRIDGE",
               "sectionName": "Bond Bridge",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "ThreeIsland_BondBridge_EventScript_Alexis",
+              "x": 50,
+              "y": 11,
+              "sight": 1
             }
           ],
           "texts": {
@@ -36368,8 +37067,23 @@
               "name": "Three Island Bond Bridge",
               "section": "MAPSEC_BOND_BRIDGE",
               "sectionName": "Bond Bridge",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "ThreeIsland_BondBridge_EventScript_Joy",
+              "x": 77,
+              "y": 5,
+              "sight": 1
+            },
+            {
+              "map": "MAP_THREE_ISLAND_BOND_BRIDGE",
+              "mapName": "ThreeIsland_BondBridge",
+              "name": "Three Island Bond Bridge",
+              "section": "MAPSEC_BOND_BRIDGE",
+              "sectionName": "Bond Bridge",
+              "via": "sight",
+              "script": "ThreeIsland_BondBridge_EventScript_Meg",
+              "x": 78,
+              "y": 5,
+              "sight": 1
             }
           ],
           "texts": {
@@ -36417,8 +37131,11 @@
               "name": "Three Island Bond Bridge",
               "section": "MAPSEC_BOND_BRIDGE",
               "sectionName": "Bond Bridge",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "ThreeIsland_BondBridge_EventScript_Tisha",
+              "x": 36,
+              "y": 4,
+              "sight": 1
             }
           ],
           "texts": {
@@ -36470,8 +37187,11 @@
               "name": "Five Island Resort Gorgeous",
               "section": "MAPSEC_RESORT_GORGEOUS",
               "sectionName": "Resort Gorgeous",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "FiveIsland_ResortGorgeous_EventScript_Celina",
+              "x": 33,
+              "y": 12,
+              "sight": 4
             }
           ],
           "texts": {
@@ -36523,8 +37243,11 @@
               "name": "Five Island Resort Gorgeous",
               "section": "MAPSEC_RESORT_GORGEOUS",
               "sectionName": "Resort Gorgeous",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "FiveIsland_ResortGorgeous_EventScript_Rayna",
+              "x": 12,
+              "y": 10,
+              "sight": 1
             }
           ],
           "texts": {
@@ -36593,8 +37316,11 @@
               "name": "Five Island Resort Gorgeous",
               "section": "MAPSEC_RESORT_GORGEOUS",
               "sectionName": "Resort Gorgeous",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "FiveIsland_ResortGorgeous_EventScript_Gillian",
+              "x": 33,
+              "y": 8,
+              "sight": 1
             }
           ],
           "texts": {
@@ -36651,8 +37377,11 @@
               "name": "Five Island Resort Gorgeous",
               "section": "MAPSEC_RESORT_GORGEOUS",
               "sectionName": "Resort Gorgeous",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "FiveIsland_ResortGorgeous_EventScript_Destin",
+              "x": 33,
+              "y": 3,
+              "sight": 1
             }
           ],
           "texts": {
@@ -36719,8 +37448,11 @@
               "name": "Five Island Resort Gorgeous",
               "section": "MAPSEC_RESORT_GORGEOUS",
               "sectionName": "Resort Gorgeous",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "FiveIsland_ResortGorgeous_EventScript_Toby",
+              "x": 56,
+              "y": 7,
+              "sight": 1
             }
           ],
           "texts": {
@@ -36990,8 +37722,11 @@
               "name": "Five Island Memorial Pillar",
               "section": "MAPSEC_MEMORIAL_PILLAR",
               "sectionName": "Memorial Pillar",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "FiveIsland_MemorialPillar_EventScript_Milo",
+              "x": 12,
+              "y": 6,
+              "sight": 3
             }
           ],
           "texts": {
@@ -37048,8 +37783,11 @@
               "name": "Five Island Memorial Pillar",
               "section": "MAPSEC_MEMORIAL_PILLAR",
               "sectionName": "Memorial Pillar",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "FiveIsland_MemorialPillar_EventScript_Chaz",
+              "x": 14,
+              "y": 17,
+              "sight": 2
             }
           ],
           "texts": {
@@ -37106,8 +37844,11 @@
               "name": "Five Island Memorial Pillar",
               "section": "MAPSEC_MEMORIAL_PILLAR",
               "sectionName": "Memorial Pillar",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "FiveIsland_MemorialPillar_EventScript_Harold",
+              "x": 17,
+              "y": 31,
+              "sight": 3
             }
           ],
           "texts": {
@@ -37164,8 +37905,11 @@
               "name": "Six Island Outcast Island",
               "section": "MAPSEC_OUTCAST_ISLAND",
               "sectionName": "Outcast Island",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "SixIsland_OutcastIsland_EventScript_Tylor",
+              "x": 12,
+              "y": 15,
+              "sight": 1
             }
           ],
           "texts": {
@@ -37222,8 +37966,11 @@
               "name": "Six Island Outcast Island",
               "section": "MAPSEC_OUTCAST_ISLAND",
               "sectionName": "Outcast Island",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "SixIsland_OutcastIsland_EventScript_Mymo",
+              "x": 13,
+              "y": 34,
+              "sight": 1
             }
           ],
           "texts": {
@@ -37270,8 +38017,11 @@
               "name": "Six Island Outcast Island",
               "section": "MAPSEC_OUTCAST_ISLAND",
               "sectionName": "Outcast Island",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "SixIsland_OutcastIsland_EventScript_Nicole",
+              "x": 14,
+              "y": 61,
+              "sight": 1
             }
           ],
           "texts": {
@@ -37328,8 +38078,23 @@
               "name": "Six Island Outcast Island",
               "section": "MAPSEC_OUTCAST_ISLAND",
               "sectionName": "Outcast Island",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "SixIsland_OutcastIsland_EventScript_Ava",
+              "x": 10,
+              "y": 44,
+              "sight": 1
+            },
+            {
+              "map": "MAP_SIX_ISLAND_OUTCAST_ISLAND",
+              "mapName": "SixIsland_OutcastIsland",
+              "name": "Six Island Outcast Island",
+              "section": "MAPSEC_OUTCAST_ISLAND",
+              "sectionName": "Outcast Island",
+              "via": "sight",
+              "script": "SixIsland_OutcastIsland_EventScript_Geb",
+              "x": 11,
+              "y": 44,
+              "sight": 1
             }
           ],
           "texts": {
@@ -37387,8 +38152,11 @@
               "name": "Six Island Water Path",
               "section": "MAPSEC_WATER_PATH",
               "sectionName": "Water Path",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "SixIsland_WaterPath_EventScript_Rose",
+              "x": 12,
+              "y": 13,
+              "sight": 3
             }
           ],
           "texts": {
@@ -37435,8 +38203,11 @@
               "name": "Six Island Water Path",
               "section": "MAPSEC_WATER_PATH",
               "sectionName": "Water Path",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "SixIsland_WaterPath_EventScript_Samir",
+              "x": 13,
+              "y": 35,
+              "sight": 4
             }
           ],
           "texts": {
@@ -37493,8 +38264,11 @@
               "name": "Six Island Water Path",
               "section": "MAPSEC_WATER_PATH",
               "sectionName": "Water Path",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "SixIsland_WaterPath_EventScript_Denise",
+              "x": 15,
+              "y": 45,
+              "sight": 1
             }
           ],
           "texts": {
@@ -37551,8 +38325,23 @@
               "name": "Six Island Water Path",
               "section": "MAPSEC_WATER_PATH",
               "sectionName": "Water Path",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "SixIsland_WaterPath_EventScript_Miu",
+              "x": 6,
+              "y": 21,
+              "sight": 1
+            },
+            {
+              "map": "MAP_SIX_ISLAND_WATER_PATH",
+              "mapName": "SixIsland_WaterPath",
+              "name": "Six Island Water Path",
+              "section": "MAPSEC_WATER_PATH",
+              "sectionName": "Water Path",
+              "via": "sight",
+              "script": "SixIsland_WaterPath_EventScript_Mia",
+              "x": 7,
+              "y": 21,
+              "sight": 1
             }
           ],
           "texts": {
@@ -37610,8 +38399,11 @@
               "name": "Six Island Water Path",
               "section": "MAPSEC_WATER_PATH",
               "sectionName": "Water Path",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "SixIsland_WaterPath_EventScript_Earl",
+              "x": 11,
+              "y": 76,
+              "sight": 4
             }
           ],
           "texts": {
@@ -37658,8 +38450,11 @@
               "name": "Six Island Ruin Valley",
               "section": "MAPSEC_RUIN_VALLEY",
               "sectionName": "Ruin Valley",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "SixIsland_RuinValley_EventScript_Foster",
+              "x": 33,
+              "y": 16,
+              "sight": 2
             }
           ],
           "texts": {
@@ -37716,8 +38511,11 @@
               "name": "Six Island Ruin Valley",
               "section": "MAPSEC_RUIN_VALLEY",
               "sectionName": "Ruin Valley",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "SixIsland_RuinValley_EventScript_Larry",
+              "x": 31,
+              "y": 24,
+              "sight": 1
             }
           ],
           "texts": {
@@ -37764,8 +38562,11 @@
               "name": "Six Island Ruin Valley",
               "section": "MAPSEC_RUIN_VALLEY",
               "sectionName": "Ruin Valley",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "SixIsland_RuinValley_EventScript_Daryl",
+              "x": 14,
+              "y": 10,
+              "sight": 2
             }
           ],
           "texts": {
@@ -37822,8 +38623,11 @@
               "name": "Six Island Ruin Valley",
               "section": "MAPSEC_RUIN_VALLEY",
               "sectionName": "Ruin Valley",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "SixIsland_RuinValley_EventScript_Hector",
+              "x": 21,
+              "y": 29,
+              "sight": 1
             }
           ],
           "texts": {
@@ -37875,8 +38679,11 @@
               "name": "Seven Island Trainer Tower",
               "section": "MAPSEC_TRAINER_TOWER",
               "sectionName": "Trainer Tower",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "SevenIsland_TrainerTower_EventScript_Dario",
+              "x": 56,
+              "y": 26,
+              "sight": 1
             }
           ],
           "texts": {
@@ -37958,8 +38765,11 @@
               "name": "Seven Island Trainer Tower",
               "section": "MAPSEC_TRAINER_TOWER",
               "sectionName": "Trainer Tower",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "SevenIsland_TrainerTower_EventScript_Rodette",
+              "x": 56,
+              "y": 29,
+              "sight": 1
             }
           ],
           "texts": {
@@ -38016,8 +38826,11 @@
               "name": "Seven Island Sevault Canyon Entrance",
               "section": "MAPSEC_CANYON_ENTRANCE",
               "sectionName": "Canyon Entrance",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "SevenIsland_SevaultCanyon_Entrance_EventScript_Miah",
+              "x": 12,
+              "y": 6,
+              "sight": 5
             }
           ],
           "texts": {
@@ -38074,8 +38887,23 @@
               "name": "Seven Island Sevault Canyon Entrance",
               "section": "MAPSEC_CANYON_ENTRANCE",
               "sectionName": "Canyon Entrance",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "SevenIsland_SevaultCanyon_Entrance_EventScript_Eve",
+              "x": 3,
+              "y": 34,
+              "sight": 1
+            },
+            {
+              "map": "MAP_SEVEN_ISLAND_SEVAULT_CANYON_ENTRANCE",
+              "mapName": "SevenIsland_SevaultCanyon_Entrance",
+              "name": "Seven Island Sevault Canyon Entrance",
+              "section": "MAPSEC_CANYON_ENTRANCE",
+              "sectionName": "Canyon Entrance",
+              "via": "sight",
+              "script": "SevenIsland_SevaultCanyon_Entrance_EventScript_Jon",
+              "x": 4,
+              "y": 34,
+              "sight": 1
             }
           ],
           "texts": {
@@ -38173,8 +39001,11 @@
               "name": "Seven Island Sevault Canyon Entrance",
               "section": "MAPSEC_CANYON_ENTRANCE",
               "sectionName": "Canyon Entrance",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "SevenIsland_SevaultCanyon_Entrance_EventScript_Mason",
+              "x": 11,
+              "y": 17,
+              "sight": 1
             }
           ],
           "texts": {
@@ -38241,8 +39072,11 @@
               "name": "Seven Island Sevault Canyon",
               "section": "MAPSEC_SEVAULT_CANYON",
               "sectionName": "Sevault Canyon",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "SevenIsland_SevaultCanyon_EventScript_Cyndy",
+              "x": 13,
+              "y": 43,
+              "sight": 2
             }
           ],
           "texts": {
@@ -38370,8 +39204,11 @@
               "name": "Seven Island Sevault Canyon",
               "section": "MAPSEC_SEVAULT_CANYON",
               "sectionName": "Sevault Canyon",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "SevenIsland_SevaultCanyon_EventScript_Evan",
+              "x": 13,
+              "y": 36,
+              "sight": 2
             }
           ],
           "texts": {
@@ -38429,7 +39266,10 @@
               "section": "MAPSEC_ROUTE_10",
               "sectionName": "Route 10",
               "via": "rematch",
-              "script": null
+              "script": "Route10_EventScript_Mark",
+              "x": 13,
+              "y": 44,
+              "sight": 5
             }
           ],
           "texts": {
@@ -38594,8 +39434,11 @@
               "name": "Seven Island Sevault Canyon",
               "section": "MAPSEC_SEVAULT_CANYON",
               "sectionName": "Sevault Canyon",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "SevenIsland_SevaultCanyon_EventScript_Jackson",
+              "x": 3,
+              "y": 35,
+              "sight": 3
             }
           ],
           "texts": {
@@ -38726,8 +39569,11 @@
               "name": "Seven Island Sevault Canyon",
               "section": "MAPSEC_SEVAULT_CANYON",
               "sectionName": "Sevault Canyon",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "SevenIsland_SevaultCanyon_EventScript_Katelyn",
+              "x": 3,
+              "y": 36,
+              "sight": 3
             }
           ],
           "texts": {
@@ -38843,8 +39689,11 @@
               "name": "Seven Island Sevault Canyon",
               "section": "MAPSEC_SEVAULT_CANYON",
               "sectionName": "Sevault Canyon",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "SevenIsland_SevaultCanyon_EventScript_Leroy",
+              "x": 7,
+              "y": 56,
+              "sight": 1
             }
           ],
           "texts": {
@@ -38960,8 +39809,11 @@
               "name": "Seven Island Sevault Canyon",
               "section": "MAPSEC_SEVAULT_CANYON",
               "sectionName": "Sevault Canyon",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "SevenIsland_SevaultCanyon_EventScript_Michelle",
+              "x": 11,
+              "y": 63,
+              "sight": 1
             }
           ],
           "texts": {
@@ -39033,8 +39885,23 @@
               "name": "Seven Island Sevault Canyon",
               "section": "MAPSEC_SEVAULT_CANYON",
               "sectionName": "Sevault Canyon",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "SevenIsland_SevaultCanyon_EventScript_Lex",
+              "x": 14,
+              "y": 13,
+              "sight": 1
+            },
+            {
+              "map": "MAP_SEVEN_ISLAND_SEVAULT_CANYON",
+              "mapName": "SevenIsland_SevaultCanyon",
+              "name": "Seven Island Sevault Canyon",
+              "section": "MAPSEC_SEVAULT_CANYON",
+              "sectionName": "Sevault Canyon",
+              "via": "sight",
+              "script": "SevenIsland_SevaultCanyon_EventScript_Nya",
+              "x": 14,
+              "y": 14,
+              "sight": 1
             }
           ],
           "texts": {
@@ -39082,8 +39949,11 @@
               "name": "Seven Island Tanoby Ruins",
               "section": "MAPSEC_TANOBY_RUINS",
               "sectionName": "Tanoby Ruins",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "SevenIsland_TanobyRuins_EventScript_Brandon",
+              "x": 35,
+              "y": 7,
+              "sight": 1
             }
           ],
           "texts": {
@@ -39165,8 +40035,11 @@
               "name": "Seven Island Tanoby Ruins",
               "section": "MAPSEC_TANOBY_RUINS",
               "sectionName": "Tanoby Ruins",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "SevenIsland_TanobyRuins_EventScript_Benjamin",
+              "x": 121,
+              "y": 11,
+              "sight": 1
             }
           ],
           "texts": {
@@ -39218,8 +40091,11 @@
               "name": "Seven Island Tanoby Ruins",
               "section": "MAPSEC_TANOBY_RUINS",
               "sectionName": "Tanoby Ruins",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "SevenIsland_TanobyRuins_EventScript_Edna",
+              "x": 85,
+              "y": 8,
+              "sight": 1
             }
           ],
           "texts": {
@@ -39276,8 +40152,11 @@
               "name": "Seven Island Tanoby Ruins",
               "section": "MAPSEC_TANOBY_RUINS",
               "sectionName": "Tanoby Ruins",
-              "via": "rematch",
-              "script": null
+              "via": "sight",
+              "script": "SevenIsland_TanobyRuins_EventScript_Clifford",
+              "x": 85,
+              "y": 5,
+              "sight": 1
             }
           ],
           "texts": {
@@ -40329,7 +41208,10 @@
               "section": "MAPSEC_ROUTE_25",
               "sectionName": "Route 25",
               "via": "rematch",
-              "script": null
+              "script": "Route25_EventScript_Kelsey",
+              "x": 22,
+              "y": 8,
+              "sight": 2
             }
           ],
           "texts": {
@@ -40391,7 +41273,10 @@
               "section": "MAPSEC_ROUTE_25",
               "sectionName": "Route 25",
               "via": "rematch",
-              "script": null
+              "script": "Route25_EventScript_Kelsey",
+              "x": 22,
+              "y": 8,
+              "sight": 2
             }
           ],
           "texts": {
@@ -40453,7 +41338,10 @@
               "section": "MAPSEC_ROUTE_25",
               "sectionName": "Route 25",
               "via": "rematch",
-              "script": null
+              "script": "Route25_EventScript_Kelsey",
+              "x": 22,
+              "y": 8,
+              "sight": 2
             }
           ],
           "texts": {
@@ -40505,7 +41393,10 @@
               "section": "MAPSEC_ROUTE_6",
               "sectionName": "Route 6",
               "via": "rematch",
-              "script": null
+              "script": "Route6_EventScript_Ricky",
+              "x": 12,
+              "y": 21,
+              "sight": 0
             }
           ],
           "texts": {
@@ -40557,7 +41448,10 @@
               "section": "MAPSEC_ROUTE_6",
               "sectionName": "Route 6",
               "via": "rematch",
-              "script": null
+              "script": "Route6_EventScript_Ricky",
+              "x": 12,
+              "y": 21,
+              "sight": 0
             }
           ],
           "texts": {
@@ -40609,7 +41503,10 @@
               "section": "MAPSEC_ROUTE_6",
               "sectionName": "Route 6",
               "via": "rematch",
-              "script": null
+              "script": "Route6_EventScript_Ricky",
+              "x": 12,
+              "y": 21,
+              "sight": 0
             }
           ],
           "texts": {
@@ -40671,7 +41568,10 @@
               "section": "MAPSEC_ROUTE_6",
               "sectionName": "Route 6",
               "via": "rematch",
-              "script": null
+              "script": "Route6_EventScript_Jeff",
+              "x": 13,
+              "y": 33,
+              "sight": 3
             }
           ],
           "texts": {
@@ -40733,7 +41633,10 @@
               "section": "MAPSEC_ROUTE_6",
               "sectionName": "Route 6",
               "via": "rematch",
-              "script": null
+              "script": "Route6_EventScript_Jeff",
+              "x": 13,
+              "y": 33,
+              "sight": 3
             }
           ],
           "texts": {
@@ -40795,7 +41698,10 @@
               "section": "MAPSEC_ROUTE_6",
               "sectionName": "Route 6",
               "via": "rematch",
-              "script": null
+              "script": "Route6_EventScript_Jeff",
+              "x": 13,
+              "y": 33,
+              "sight": 3
             }
           ],
           "texts": {
@@ -40867,7 +41773,10 @@
               "section": "MAPSEC_ROUTE_6",
               "sectionName": "Route 6",
               "via": "rematch",
-              "script": null
+              "script": "Route6_EventScript_Isabelle",
+              "x": 13,
+              "y": 32,
+              "sight": 3
             }
           ],
           "texts": {
@@ -40939,7 +41848,10 @@
               "section": "MAPSEC_ROUTE_6",
               "sectionName": "Route 6",
               "via": "rematch",
-              "script": null
+              "script": "Route6_EventScript_Isabelle",
+              "x": 13,
+              "y": 32,
+              "sight": 3
             }
           ],
           "texts": {
@@ -41011,7 +41923,10 @@
               "section": "MAPSEC_ROUTE_6",
               "sectionName": "Route 6",
               "via": "rematch",
-              "script": null
+              "script": "Route6_EventScript_Isabelle",
+              "x": 13,
+              "y": 32,
+              "sight": 3
             }
           ],
           "texts": {
@@ -41083,7 +41998,10 @@
               "section": "MAPSEC_ROUTE_11",
               "sectionName": "Route 11",
               "via": "rematch",
-              "script": null
+              "script": "Route11_EventScript_Yasu",
+              "x": 50,
+              "y": 14,
+              "sight": 1
             }
           ],
           "texts": {
@@ -41155,7 +42073,10 @@
               "section": "MAPSEC_ROUTE_11",
               "sectionName": "Route 11",
               "via": "rematch",
-              "script": null
+              "script": "Route11_EventScript_Yasu",
+              "x": 50,
+              "y": 14,
+              "sight": 1
             }
           ],
           "texts": {
@@ -41227,7 +42148,10 @@
               "section": "MAPSEC_ROUTE_11",
               "sectionName": "Route 11",
               "via": "rematch",
-              "script": null
+              "script": "Route11_EventScript_Bernie",
+              "x": 32,
+              "y": 18,
+              "sight": 6
             }
           ],
           "texts": {
@@ -41289,7 +42213,10 @@
               "section": "MAPSEC_ROUTE_11",
               "sectionName": "Route 11",
               "via": "rematch",
-              "script": null
+              "script": "Route11_EventScript_Darian",
+              "x": 50,
+              "y": 4,
+              "sight": 1
             }
           ],
           "texts": {
@@ -41351,7 +42278,10 @@
               "section": "MAPSEC_ROUTE_9",
               "sectionName": "Route 9",
               "via": "rematch",
-              "script": null
+              "script": "Route9_EventScript_Chris",
+              "x": 26,
+              "y": 7,
+              "sight": 3
             }
           ],
           "texts": {
@@ -41413,7 +42343,10 @@
               "section": "MAPSEC_ROUTE_9",
               "sectionName": "Route 9",
               "via": "rematch",
-              "script": null
+              "script": "Route9_EventScript_Chris",
+              "x": 26,
+              "y": 7,
+              "sight": 3
             }
           ],
           "texts": {
@@ -41475,7 +42408,10 @@
               "section": "MAPSEC_ROUTE_9",
               "sectionName": "Route 9",
               "via": "rematch",
-              "script": null
+              "script": "Route9_EventScript_Chris",
+              "x": 26,
+              "y": 7,
+              "sight": 3
             }
           ],
           "texts": {
@@ -41527,7 +42463,10 @@
               "section": "MAPSEC_ROUTE_9",
               "sectionName": "Route 9",
               "via": "rematch",
-              "script": null
+              "script": "Route9_EventScript_Alicia",
+              "x": 14,
+              "y": 10,
+              "sight": 3
             }
           ],
           "texts": {
@@ -41579,7 +42518,10 @@
               "section": "MAPSEC_ROUTE_9",
               "sectionName": "Route 9",
               "via": "rematch",
-              "script": null
+              "script": "Route9_EventScript_Alicia",
+              "x": 14,
+              "y": 10,
+              "sight": 3
             }
           ],
           "texts": {
@@ -41631,7 +42573,10 @@
               "section": "MAPSEC_ROUTE_9",
               "sectionName": "Route 9",
               "via": "rematch",
-              "script": null
+              "script": "Route9_EventScript_Alicia",
+              "x": 14,
+              "y": 10,
+              "sight": 3
             }
           ],
           "texts": {
@@ -41693,7 +42638,10 @@
               "section": "MAPSEC_ROUTE_9",
               "sectionName": "Route 9",
               "via": "rematch",
-              "script": null
+              "script": "Route9_EventScript_Jeremy",
+              "x": 20,
+              "y": 17,
+              "sight": 4
             }
           ],
           "texts": {
@@ -41755,7 +42703,10 @@
               "section": "MAPSEC_ROUTE_10",
               "sectionName": "Route 10",
               "via": "rematch",
-              "script": null
+              "script": "Route10_EventScript_Mark",
+              "x": 13,
+              "y": 44,
+              "sight": 5
             }
           ],
           "texts": {
@@ -41817,7 +42768,10 @@
               "section": "MAPSEC_ROUTE_10",
               "sectionName": "Route 10",
               "via": "rematch",
-              "script": null
+              "script": "Route10_EventScript_Herman",
+              "x": 15,
+              "y": 70,
+              "sight": 2
             }
           ],
           "texts": {
@@ -41879,7 +42833,10 @@
               "section": "MAPSEC_ROUTE_10",
               "sectionName": "Route 10",
               "via": "rematch",
-              "script": null
+              "script": "Route10_EventScript_Herman",
+              "x": 15,
+              "y": 70,
+              "sight": 2
             }
           ],
           "texts": {
@@ -41941,7 +42898,10 @@
               "section": "MAPSEC_ROUTE_10",
               "sectionName": "Route 10",
               "via": "rematch",
-              "script": null
+              "script": "Route10_EventScript_Trent",
+              "x": 4,
+              "y": 68,
+              "sight": 2
             }
           ],
           "texts": {
@@ -42033,7 +42993,10 @@
               "section": "MAPSEC_ROUTE_8",
               "sectionName": "Route 8",
               "via": "rematch",
-              "script": null
+              "script": "Route8_EventScript_Megan",
+              "x": 29,
+              "y": 6,
+              "sight": 6
             }
           ],
           "texts": {
@@ -42125,7 +43088,10 @@
               "section": "MAPSEC_ROUTE_8",
               "sectionName": "Route 8",
               "via": "rematch",
-              "script": null
+              "script": "Route8_EventScript_Megan",
+              "x": 29,
+              "y": 6,
+              "sight": 6
             }
           ],
           "texts": {
@@ -42197,7 +43163,10 @@
               "section": "MAPSEC_ROUTE_8",
               "sectionName": "Route 8",
               "via": "rematch",
-              "script": null
+              "script": "Route8_EventScript_Glenn",
+              "x": 51,
+              "y": 6,
+              "sight": 4
             }
           ],
           "texts": {
@@ -42259,7 +43228,10 @@
               "section": "MAPSEC_ROUTE_8",
               "sectionName": "Route 8",
               "via": "rematch",
-              "script": null
+              "script": "Route8_EventScript_Rich",
+              "x": 55,
+              "y": 15,
+              "sight": 3
             }
           ],
           "texts": {
@@ -42321,7 +43293,10 @@
               "section": "MAPSEC_ROUTE_8",
               "sectionName": "Route 8",
               "via": "rematch",
-              "script": null
+              "script": "Route8_EventScript_Jaren",
+              "x": 24,
+              "y": 17,
+              "sight": 1
             }
           ],
           "texts": {
@@ -42403,7 +43378,10 @@
               "section": "MAPSEC_ROUTE_12",
               "sectionName": "Route 12",
               "via": "rematch",
-              "script": null
+              "script": "Route12_EventScript_Elliot",
+              "x": 13,
+              "y": 59,
+              "sight": 1
             }
           ],
           "texts": {
@@ -42465,7 +43443,10 @@
               "section": "MAPSEC_ROUTE_12",
               "sectionName": "Route 12",
               "via": "rematch",
-              "script": null
+              "script": "Route12_EventScript_Luca",
+              "x": 13,
+              "y": 92,
+              "sight": 1
             }
           ],
           "texts": {
@@ -42527,7 +43508,10 @@
               "section": "MAPSEC_ROUTE_13",
               "sectionName": "Route 13",
               "via": "rematch",
-              "script": null
+              "script": "Route13_EventScript_Sheila",
+              "x": 42,
+              "y": 7,
+              "sight": 3
             }
           ],
           "texts": {
@@ -42609,7 +43593,10 @@
               "section": "MAPSEC_ROUTE_13",
               "sectionName": "Route 13",
               "via": "rematch",
-              "script": null
+              "script": "Route13_EventScript_Robert",
+              "x": 9,
+              "y": 14,
+              "sight": 3
             }
           ],
           "texts": {
@@ -42691,7 +43678,10 @@
               "section": "MAPSEC_ROUTE_13",
               "sectionName": "Route 13",
               "via": "rematch",
-              "script": null
+              "script": "Route13_EventScript_Robert",
+              "x": 9,
+              "y": 14,
+              "sight": 3
             }
           ],
           "texts": {
@@ -42783,7 +43773,10 @@
               "section": "MAPSEC_ROUTE_13",
               "sectionName": "Route 13",
               "via": "rematch",
-              "script": null
+              "script": "Route13_EventScript_Susie",
+              "x": 54,
+              "y": 11,
+              "sight": 1
             }
           ],
           "texts": {
@@ -42875,7 +43868,10 @@
               "section": "MAPSEC_ROUTE_13",
               "sectionName": "Route 13",
               "via": "rematch",
-              "script": null
+              "script": "Route13_EventScript_Susie",
+              "x": 54,
+              "y": 11,
+              "sight": 1
             }
           ],
           "texts": {
@@ -42967,7 +43963,10 @@
               "section": "MAPSEC_ROUTE_13",
               "sectionName": "Route 13",
               "via": "rematch",
-              "script": null
+              "script": "Route13_EventScript_Susie",
+              "x": 54,
+              "y": 11,
+              "sight": 1
             }
           ],
           "texts": {
@@ -43049,7 +44048,10 @@
               "section": "MAPSEC_ROUTE_14",
               "sectionName": "Route 14",
               "via": "rematch",
-              "script": null
+              "script": "Route14_EventScript_Lukas",
+              "x": 10,
+              "y": 37,
+              "sight": 1
             }
           ],
           "texts": {
@@ -43111,7 +44113,10 @@
               "section": "MAPSEC_ROUTE_14",
               "sectionName": "Route 14",
               "via": "rematch",
-              "script": null
+              "script": "Route14_EventScript_Benny",
+              "x": 18,
+              "y": 47,
+              "sight": 1
             }
           ],
           "texts": {
@@ -43173,7 +44178,10 @@
               "section": "MAPSEC_ROUTE_14",
               "sectionName": "Route 14",
               "via": "rematch",
-              "script": null
+              "script": "Route14_EventScript_Benny",
+              "x": 18,
+              "y": 47,
+              "sight": 1
             }
           ],
           "texts": {
@@ -43245,7 +44253,10 @@
               "section": "MAPSEC_ROUTE_14",
               "sectionName": "Route 14",
               "via": "rematch",
-              "script": null
+              "script": "Route14_EventScript_Marlon",
+              "x": 16,
+              "y": 16,
+              "sight": 3
             }
           ],
           "texts": {
@@ -43317,7 +44328,10 @@
               "section": "MAPSEC_ROUTE_14",
               "sectionName": "Route 14",
               "via": "rematch",
-              "script": null
+              "script": "Route14_EventScript_Marlon",
+              "x": 16,
+              "y": 16,
+              "sight": 3
             }
           ],
           "texts": {
@@ -43379,7 +44393,10 @@
               "section": "MAPSEC_ROUTE_15",
               "sectionName": "Route 15",
               "via": "rematch",
-              "script": null
+              "script": "Route15_EventScript_Grace",
+              "x": 54,
+              "y": 12,
+              "sight": 2
             }
           ],
           "texts": {
@@ -43451,7 +44468,10 @@
               "section": "MAPSEC_ROUTE_15",
               "sectionName": "Route 15",
               "via": "rematch",
-              "script": null
+              "script": "Route15_EventScript_Chester",
+              "x": 37,
+              "y": 14,
+              "sight": 2
             }
           ],
           "texts": {
@@ -43523,7 +44543,10 @@
               "section": "MAPSEC_ROUTE_15",
               "sectionName": "Route 15",
               "via": "rematch",
-              "script": null
+              "script": "Route15_EventScript_Chester",
+              "x": 37,
+              "y": 14,
+              "sight": 2
             }
           ],
           "texts": {
@@ -43585,7 +44608,10 @@
               "section": "MAPSEC_ROUTE_15",
               "sectionName": "Route 15",
               "via": "rematch",
-              "script": null
+              "script": "Route15_EventScript_Becky",
+              "x": 52,
+              "y": 8,
+              "sight": 1
             }
           ],
           "texts": {
@@ -43647,7 +44673,10 @@
               "section": "MAPSEC_ROUTE_15",
               "sectionName": "Route 15",
               "via": "rematch",
-              "script": null
+              "script": "Route15_EventScript_Becky",
+              "x": 52,
+              "y": 8,
+              "sight": 1
             }
           ],
           "texts": {
@@ -43709,7 +44738,10 @@
               "section": "MAPSEC_ROUTE_15",
               "sectionName": "Route 15",
               "via": "rematch",
-              "script": null
+              "script": "Route15_EventScript_Becky",
+              "x": 52,
+              "y": 8,
+              "sight": 1
             }
           ],
           "texts": {
@@ -43771,7 +44803,22 @@
               "section": "MAPSEC_ROUTE_15",
               "sectionName": "Route 15",
               "via": "rematch",
-              "script": null
+              "script": "Route15_EventScript_Ron",
+              "x": 39,
+              "y": 7,
+              "sight": 1
+            },
+            {
+              "map": "MAP_ROUTE15",
+              "mapName": "Route15",
+              "name": "Route 15",
+              "section": "MAPSEC_ROUTE_15",
+              "sectionName": "Route 15",
+              "via": "rematch",
+              "script": "Route15_EventScript_Mya",
+              "x": 40,
+              "y": 7,
+              "sight": 1
             }
           ],
           "texts": {
@@ -43834,7 +44881,22 @@
               "section": "MAPSEC_ROUTE_15",
               "sectionName": "Route 15",
               "via": "rematch",
-              "script": null
+              "script": "Route15_EventScript_Ron",
+              "x": 39,
+              "y": 7,
+              "sight": 1
+            },
+            {
+              "map": "MAP_ROUTE15",
+              "mapName": "Route15",
+              "name": "Route 15",
+              "section": "MAPSEC_ROUTE_15",
+              "sectionName": "Route 15",
+              "via": "rematch",
+              "script": "Route15_EventScript_Mya",
+              "x": 40,
+              "y": 7,
+              "sight": 1
             }
           ],
           "texts": {
@@ -43897,7 +44959,22 @@
               "section": "MAPSEC_ROUTE_15",
               "sectionName": "Route 15",
               "via": "rematch",
-              "script": null
+              "script": "Route15_EventScript_Ron",
+              "x": 39,
+              "y": 7,
+              "sight": 1
+            },
+            {
+              "map": "MAP_ROUTE15",
+              "mapName": "Route15",
+              "name": "Route 15",
+              "section": "MAPSEC_ROUTE_15",
+              "sectionName": "Route 15",
+              "via": "rematch",
+              "script": "Route15_EventScript_Mya",
+              "x": 40,
+              "y": 7,
+              "sight": 1
             }
           ],
           "texts": {
@@ -43970,7 +45047,10 @@
               "section": "MAPSEC_ROUTE_16",
               "sectionName": "Route 16",
               "via": "rematch",
-              "script": null
+              "script": "Route16_EventScript_Ruben",
+              "x": 8,
+              "y": 12,
+              "sight": 1
             }
           ],
           "texts": {
@@ -44032,7 +45112,10 @@
               "section": "MAPSEC_ROUTE_16",
               "sectionName": "Route 16",
               "via": "rematch",
-              "script": null
+              "script": "Route16_EventScript_Camron",
+              "x": 6,
+              "y": 14,
+              "sight": 1
             }
           ],
           "texts": {
@@ -44094,7 +45177,10 @@
               "section": "MAPSEC_ROUTE_17",
               "sectionName": "Route 17",
               "via": "rematch",
-              "script": null
+              "script": "Route17_EventScript_Jaxon",
+              "x": 4,
+              "y": 116,
+              "sight": 1
             }
           ],
           "texts": {
@@ -44156,7 +45242,10 @@
               "section": "MAPSEC_ROUTE_17",
               "sectionName": "Route 17",
               "via": "rematch",
-              "script": null
+              "script": "Route17_EventScript_Isaiah",
+              "x": 11,
+              "y": 15,
+              "sight": 1
             }
           ],
           "texts": {
@@ -44218,7 +45307,10 @@
               "section": "MAPSEC_ROUTE_17",
               "sectionName": "Route 17",
               "via": "rematch",
-              "script": null
+              "script": "Route17_EventScript_Corey",
+              "x": 18,
+              "y": 94,
+              "sight": 1
             }
           ],
           "texts": {
@@ -44300,7 +45392,10 @@
               "section": "MAPSEC_ROUTE_18",
               "sectionName": "Route 18",
               "via": "rematch",
-              "script": null
+              "script": "Route18_EventScript_Jacob",
+              "x": 46,
+              "y": 14,
+              "sight": 4
             }
           ],
           "texts": {
@@ -44382,7 +45477,10 @@
               "section": "MAPSEC_ROUTE_18",
               "sectionName": "Route 18",
               "via": "rematch",
-              "script": null
+              "script": "Route18_EventScript_Jacob",
+              "x": 46,
+              "y": 14,
+              "sight": 4
             }
           ],
           "texts": {
@@ -44444,7 +45542,10 @@
               "section": "MAPSEC_ROUTE_19",
               "sectionName": "Route 19",
               "via": "rematch",
-              "script": null
+              "script": "Route19_EventScript_Alice",
+              "x": 14,
+              "y": 48,
+              "sight": 1
             }
           ],
           "texts": {
@@ -44526,7 +45627,10 @@
               "section": "MAPSEC_ROUTE_20",
               "sectionName": "Route 20",
               "via": "rematch",
-              "script": null
+              "script": "Route20_EventScript_Darrin",
+              "x": 106,
+              "y": 11,
+              "sight": 1
             }
           ],
           "texts": {
@@ -44588,7 +45692,10 @@
               "section": "MAPSEC_ROUTE_20",
               "sectionName": "Route 20",
               "via": "rematch",
-              "script": null
+              "script": "Route20_EventScript_Missy",
+              "x": 16,
+              "y": 14,
+              "sight": 1
             }
           ],
           "texts": {
@@ -44650,7 +45757,10 @@
               "section": "MAPSEC_ROUTE_20",
               "sectionName": "Route 20",
               "via": "rematch",
-              "script": null
+              "script": "Route20_EventScript_Missy",
+              "x": 16,
+              "y": 14,
+              "sight": 1
             }
           ],
           "texts": {
@@ -44752,7 +45862,10 @@
               "section": "MAPSEC_ROUTE_21",
               "sectionName": "Route 21",
               "via": "rematch",
-              "script": null
+              "script": "Route21_North_EventScript_Wade",
+              "x": 16,
+              "y": 26,
+              "sight": 0
             }
           ],
           "texts": {
@@ -44798,13 +45911,16 @@
           "baseMoney": 1,
           "locations": [
             {
-              "map": "MAP_ROUTE21_NORTH",
-              "mapName": "Route21_North",
-              "name": "Route 21 North",
+              "map": "MAP_ROUTE21_SOUTH",
+              "mapName": "Route21_South",
+              "name": "Route 21 South",
               "section": "MAPSEC_ROUTE_21",
               "sectionName": "Route 21",
               "via": "rematch",
-              "script": null
+              "script": "Route21_South_EventScript_Jack",
+              "x": 15,
+              "y": 24,
+              "sight": 3
             }
           ],
           "texts": {
@@ -44866,7 +45982,22 @@
               "section": "MAPSEC_ROUTE_21",
               "sectionName": "Route 21",
               "via": "rematch",
-              "script": null
+              "script": "Route21_North_EventScript_Lil",
+              "x": 14,
+              "y": 35,
+              "sight": 1
+            },
+            {
+              "map": "MAP_ROUTE21_NORTH",
+              "mapName": "Route21_North",
+              "name": "Route 21 North",
+              "section": "MAPSEC_ROUTE_21",
+              "sectionName": "Route 21",
+              "via": "rematch",
+              "script": "Route21_North_EventScript_Ian",
+              "x": 15,
+              "y": 35,
+              "sight": 1
             }
           ],
           "texts": {
@@ -44929,7 +46060,22 @@
               "section": "MAPSEC_ROUTE_21",
               "sectionName": "Route 21",
               "via": "rematch",
-              "script": null
+              "script": "Route21_North_EventScript_Lil",
+              "x": 14,
+              "y": 35,
+              "sight": 1
+            },
+            {
+              "map": "MAP_ROUTE21_NORTH",
+              "mapName": "Route21_North",
+              "name": "Route 21 North",
+              "section": "MAPSEC_ROUTE_21",
+              "sectionName": "Route 21",
+              "via": "rematch",
+              "script": "Route21_North_EventScript_Ian",
+              "x": 15,
+              "y": 35,
+              "sight": 1
             }
           ],
           "texts": {
@@ -44982,7 +46128,10 @@
               "section": "MAPSEC_KINDLE_ROAD",
               "sectionName": "Kindle Road",
               "via": "rematch",
-              "script": null
+              "script": "OneIsland_KindleRoad_EventScript_Finn",
+              "x": 7,
+              "y": 39,
+              "sight": 1
             }
           ],
           "texts": {
@@ -45044,7 +46193,10 @@
               "section": "MAPSEC_KINDLE_ROAD",
               "sectionName": "Kindle Road",
               "via": "rematch",
-              "script": null
+              "script": "OneIsland_KindleRoad_EventScript_Sharon",
+              "x": 9,
+              "y": 53,
+              "sight": 1
             }
           ],
           "texts": {
@@ -45106,7 +46258,10 @@
               "section": "MAPSEC_KINDLE_ROAD",
               "sectionName": "Kindle Road",
               "via": "rematch",
-              "script": null
+              "script": "OneIsland_KindleRoad_EventScript_Sharon",
+              "x": 9,
+              "y": 53,
+              "sight": 1
             }
           ],
           "texts": {
@@ -45168,7 +46323,10 @@
               "section": "MAPSEC_KINDLE_ROAD",
               "sectionName": "Kindle Road",
               "via": "rematch",
-              "script": null
+              "script": "OneIsland_KindleRoad_EventScript_Tanya",
+              "x": 18,
+              "y": 105,
+              "sight": 1
             }
           ],
           "texts": {
@@ -45230,7 +46388,10 @@
               "section": "MAPSEC_KINDLE_ROAD",
               "sectionName": "Kindle Road",
               "via": "rematch",
-              "script": null
+              "script": "OneIsland_KindleRoad_EventScript_Tanya",
+              "x": 18,
+              "y": 105,
+              "sight": 1
             }
           ],
           "texts": {
@@ -45292,7 +46453,10 @@
               "section": "MAPSEC_KINDLE_ROAD",
               "sectionName": "Kindle Road",
               "via": "rematch",
-              "script": null
+              "script": "OneIsland_KindleRoad_EventScript_Shea",
+              "x": 16,
+              "y": 64,
+              "sight": 1
             }
           ],
           "texts": {
@@ -45354,7 +46518,10 @@
               "section": "MAPSEC_KINDLE_ROAD",
               "sectionName": "Kindle Road",
               "via": "rematch",
-              "script": null
+              "script": "OneIsland_KindleRoad_EventScript_Shea",
+              "x": 16,
+              "y": 64,
+              "sight": 1
             }
           ],
           "texts": {
@@ -45416,7 +46583,10 @@
               "section": "MAPSEC_KINDLE_ROAD",
               "sectionName": "Kindle Road",
               "via": "rematch",
-              "script": null
+              "script": "OneIsland_KindleRoad_EventScript_Hugh",
+              "x": 11,
+              "y": 64,
+              "sight": 1
             }
           ],
           "texts": {
@@ -45478,7 +46648,10 @@
               "section": "MAPSEC_KINDLE_ROAD",
               "sectionName": "Kindle Road",
               "via": "rematch",
-              "script": null
+              "script": "OneIsland_KindleRoad_EventScript_Hugh",
+              "x": 11,
+              "y": 64,
+              "sight": 1
             }
           ],
           "texts": {
@@ -45540,7 +46713,22 @@
               "section": "MAPSEC_KINDLE_ROAD",
               "sectionName": "Kindle Road",
               "via": "rematch",
-              "script": null
+              "script": "OneIsland_KindleRoad_EventScript_Mik",
+              "x": 8,
+              "y": 68,
+              "sight": 1
+            },
+            {
+              "map": "MAP_ONE_ISLAND_KINDLE_ROAD",
+              "mapName": "OneIsland_KindleRoad",
+              "name": "One Island Kindle Road",
+              "section": "MAPSEC_KINDLE_ROAD",
+              "sectionName": "Kindle Road",
+              "via": "rematch",
+              "script": "OneIsland_KindleRoad_EventScript_Kia",
+              "x": 9,
+              "y": 68,
+              "sight": 1
             }
           ],
           "texts": {
@@ -45603,7 +46791,22 @@
               "section": "MAPSEC_KINDLE_ROAD",
               "sectionName": "Kindle Road",
               "via": "rematch",
-              "script": null
+              "script": "OneIsland_KindleRoad_EventScript_Mik",
+              "x": 8,
+              "y": 68,
+              "sight": 1
+            },
+            {
+              "map": "MAP_ONE_ISLAND_KINDLE_ROAD",
+              "mapName": "OneIsland_KindleRoad",
+              "name": "One Island Kindle Road",
+              "section": "MAPSEC_KINDLE_ROAD",
+              "sectionName": "Kindle Road",
+              "via": "rematch",
+              "script": "OneIsland_KindleRoad_EventScript_Kia",
+              "x": 9,
+              "y": 68,
+              "sight": 1
             }
           ],
           "texts": {
@@ -45676,7 +46879,10 @@
               "section": "MAPSEC_BOND_BRIDGE",
               "sectionName": "Bond Bridge",
               "via": "rematch",
-              "script": null
+              "script": "ThreeIsland_BondBridge_EventScript_Amira",
+              "x": 33,
+              "y": 13,
+              "sight": 1
             }
           ],
           "texts": {
@@ -45738,7 +46944,22 @@
               "section": "MAPSEC_BOND_BRIDGE",
               "sectionName": "Bond Bridge",
               "via": "rematch",
-              "script": null
+              "script": "ThreeIsland_BondBridge_EventScript_Joy",
+              "x": 77,
+              "y": 5,
+              "sight": 1
+            },
+            {
+              "map": "MAP_THREE_ISLAND_BOND_BRIDGE",
+              "mapName": "ThreeIsland_BondBridge",
+              "name": "Three Island Bond Bridge",
+              "section": "MAPSEC_BOND_BRIDGE",
+              "sectionName": "Bond Bridge",
+              "via": "rematch",
+              "script": "ThreeIsland_BondBridge_EventScript_Meg",
+              "x": 78,
+              "y": 5,
+              "sight": 1
             }
           ],
           "texts": {
@@ -45796,7 +47017,10 @@
               "section": "MAPSEC_RESORT_GORGEOUS",
               "sectionName": "Resort Gorgeous",
               "via": "rematch",
-              "script": null
+              "script": "FiveIsland_ResortGorgeous_EventScript_Rayna",
+              "x": 12,
+              "y": 10,
+              "sight": 1
             }
           ],
           "texts": {
@@ -45858,7 +47082,10 @@
               "section": "MAPSEC_RESORT_GORGEOUS",
               "sectionName": "Resort Gorgeous",
               "via": "rematch",
-              "script": null
+              "script": "FiveIsland_ResortGorgeous_EventScript_Destin",
+              "x": 33,
+              "y": 3,
+              "sight": 1
             }
           ],
           "texts": {
@@ -45930,7 +47157,10 @@
               "section": "MAPSEC_WATER_LABYRINTH",
               "sectionName": "Water Labyrinth",
               "via": "rematch",
-              "script": null
+              "script": "FiveIsland_WaterLabyrinth_EventScript_Alize",
+              "x": 9,
+              "y": 7,
+              "sight": 1
             }
           ],
           "texts": {
@@ -45992,7 +47222,22 @@
               "section": "MAPSEC_ROUTE_12",
               "sectionName": "Route 12",
               "via": "rematch",
-              "script": null
+              "script": "Route12_EventScript_Gia",
+              "x": 19,
+              "y": 64,
+              "sight": 0
+            },
+            {
+              "map": "MAP_ROUTE12",
+              "mapName": "Route12",
+              "name": "Route 12",
+              "section": "MAPSEC_ROUTE_12",
+              "sectionName": "Route 12",
+              "via": "rematch",
+              "script": "Route12_EventScript_Jes",
+              "x": 19,
+              "y": 63,
+              "sight": 0
             }
           ],
           "texts": {
@@ -46055,7 +47300,22 @@
               "section": "MAPSEC_ROUTE_12",
               "sectionName": "Route 12",
               "via": "rematch",
-              "script": null
+              "script": "Route12_EventScript_Gia",
+              "x": 19,
+              "y": 64,
+              "sight": 0
+            },
+            {
+              "map": "MAP_ROUTE12",
+              "mapName": "Route12",
+              "name": "Route 12",
+              "section": "MAPSEC_ROUTE_12",
+              "sectionName": "Route 12",
+              "via": "rematch",
+              "script": "Route12_EventScript_Jes",
+              "x": 19,
+              "y": 63,
+              "sight": 0
             }
           ],
           "texts": {
@@ -46118,7 +47378,10 @@
               "section": "MAPSEC_MEMORIAL_PILLAR",
               "sectionName": "Memorial Pillar",
               "via": "rematch",
-              "script": null
+              "script": "FiveIsland_MemorialPillar_EventScript_Milo",
+              "x": 12,
+              "y": 6,
+              "sight": 3
             }
           ],
           "texts": {
@@ -46180,7 +47443,10 @@
               "section": "MAPSEC_MEMORIAL_PILLAR",
               "sectionName": "Memorial Pillar",
               "via": "rematch",
-              "script": null
+              "script": "FiveIsland_MemorialPillar_EventScript_Chaz",
+              "x": 14,
+              "y": 17,
+              "sight": 2
             }
           ],
           "texts": {
@@ -46242,7 +47508,10 @@
               "section": "MAPSEC_MEMORIAL_PILLAR",
               "sectionName": "Memorial Pillar",
               "via": "rematch",
-              "script": null
+              "script": "FiveIsland_MemorialPillar_EventScript_Harold",
+              "x": 17,
+              "y": 31,
+              "sight": 3
             }
           ],
           "texts": {
@@ -46294,7 +47563,10 @@
               "section": "MAPSEC_OUTCAST_ISLAND",
               "sectionName": "Outcast Island",
               "via": "rematch",
-              "script": null
+              "script": "SixIsland_OutcastIsland_EventScript_Nicole",
+              "x": 14,
+              "y": 61,
+              "sight": 1
             }
           ],
           "texts": {
@@ -46381,7 +47653,10 @@
               "section": "MAPSEC_GREEN_PATH",
               "sectionName": "Green Path",
               "via": "rematch",
-              "script": null
+              "script": "SixIsland_GreenPath_EventScript_Jaclyn",
+              "x": 11,
+              "y": 8,
+              "sight": 2
             }
           ],
           "texts": {
@@ -46433,7 +47708,10 @@
               "section": "MAPSEC_WATER_PATH",
               "sectionName": "Water Path",
               "via": "rematch",
-              "script": null
+              "script": "SixIsland_WaterPath_EventScript_Samir",
+              "x": 13,
+              "y": 35,
+              "sight": 4
             }
           ],
           "texts": {
@@ -46495,7 +47773,10 @@
               "section": "MAPSEC_WATER_PATH",
               "sectionName": "Water Path",
               "via": "rematch",
-              "script": null
+              "script": "SixIsland_WaterPath_EventScript_Earl",
+              "x": 11,
+              "y": 76,
+              "sight": 4
             }
           ],
           "texts": {
@@ -46557,7 +47838,10 @@
               "section": "MAPSEC_RUIN_VALLEY",
               "sectionName": "Ruin Valley",
               "via": "rematch",
-              "script": null
+              "script": "SixIsland_RuinValley_EventScript_Larry",
+              "x": 31,
+              "y": 24,
+              "sight": 1
             }
           ],
           "texts": {
@@ -46619,7 +47903,10 @@
               "section": "MAPSEC_RUIN_VALLEY",
               "sectionName": "Ruin Valley",
               "via": "rematch",
-              "script": null
+              "script": "SixIsland_RuinValley_EventScript_Hector",
+              "x": 21,
+              "y": 29,
+              "sight": 1
             }
           ],
           "texts": {
@@ -46676,7 +47963,10 @@
               "section": "MAPSEC_TRAINER_TOWER",
               "sectionName": "Trainer Tower",
               "via": "rematch",
-              "script": null
+              "script": "SevenIsland_TrainerTower_EventScript_Dario",
+              "x": 56,
+              "y": 26,
+              "sight": 1
             }
           ],
           "texts": {
@@ -46763,7 +48053,10 @@
               "section": "MAPSEC_TRAINER_TOWER",
               "sectionName": "Trainer Tower",
               "via": "rematch",
-              "script": null
+              "script": "SevenIsland_TrainerTower_EventScript_Rodette",
+              "x": 56,
+              "y": 29,
+              "sight": 1
             }
           ],
           "texts": {
@@ -46845,7 +48138,10 @@
               "section": "MAPSEC_CANYON_ENTRANCE",
               "sectionName": "Canyon Entrance",
               "via": "rematch",
-              "script": null
+              "script": "SevenIsland_SevaultCanyon_Entrance_EventScript_Mason",
+              "x": 11,
+              "y": 17,
+              "sight": 1
             }
           ],
           "texts": {
@@ -46921,7 +48217,10 @@
               "section": "MAPSEC_CANYON_ENTRANCE",
               "sectionName": "Canyon Entrance",
               "via": "rematch",
-              "script": null
+              "script": "SevenIsland_SevaultCanyon_Entrance_EventScript_Nicolas",
+              "x": 11,
+              "y": 26,
+              "sight": 2
             }
           ],
           "texts": {
@@ -46997,7 +48296,10 @@
               "section": "MAPSEC_CANYON_ENTRANCE",
               "sectionName": "Canyon Entrance",
               "via": "rematch",
-              "script": null
+              "script": "SevenIsland_SevaultCanyon_Entrance_EventScript_Madeline",
+              "x": 10,
+              "y": 26,
+              "sight": 2
             }
           ],
           "texts": {
@@ -47069,7 +48371,10 @@
               "section": "MAPSEC_SEVAULT_CANYON",
               "sectionName": "Sevault Canyon",
               "via": "rematch",
-              "script": null
+              "script": "SevenIsland_SevaultCanyon_EventScript_Cyndy",
+              "x": 13,
+              "y": 43,
+              "sight": 2
             }
           ],
           "texts": {
@@ -47141,7 +48446,10 @@
               "section": "MAPSEC_SEVAULT_CANYON",
               "sectionName": "Sevault Canyon",
               "via": "rematch",
-              "script": null
+              "script": "SevenIsland_SevaultCanyon_EventScript_Evan",
+              "x": 13,
+              "y": 36,
+              "sight": 2
             }
           ],
           "texts": {
@@ -47232,7 +48540,10 @@
               "section": "MAPSEC_SEVAULT_CANYON",
               "sectionName": "Sevault Canyon",
               "via": "rematch",
-              "script": null
+              "script": "SevenIsland_SevaultCanyon_EventScript_Jackson",
+              "x": 3,
+              "y": 35,
+              "sight": 3
             }
           ],
           "texts": {
@@ -47293,7 +48604,10 @@
               "section": "MAPSEC_SEVAULT_CANYON",
               "sectionName": "Sevault Canyon",
               "via": "rematch",
-              "script": null
+              "script": "SevenIsland_SevaultCanyon_EventScript_Katelyn",
+              "x": 3,
+              "y": 36,
+              "sight": 3
             }
           ],
           "texts": {
@@ -47414,7 +48728,10 @@
               "section": "MAPSEC_SEVAULT_CANYON",
               "sectionName": "Sevault Canyon",
               "via": "rematch",
-              "script": null
+              "script": "SevenIsland_SevaultCanyon_EventScript_Leroy",
+              "x": 7,
+              "y": 56,
+              "sight": 1
             }
           ],
           "texts": {
@@ -47535,7 +48852,10 @@
               "section": "MAPSEC_SEVAULT_CANYON",
               "sectionName": "Sevault Canyon",
               "via": "rematch",
-              "script": null
+              "script": "SevenIsland_SevaultCanyon_EventScript_Michelle",
+              "x": 11,
+              "y": 63,
+              "sight": 1
             }
           ],
           "texts": {
@@ -47612,7 +48932,22 @@
               "section": "MAPSEC_SEVAULT_CANYON",
               "sectionName": "Sevault Canyon",
               "via": "rematch",
-              "script": null
+              "script": "SevenIsland_SevaultCanyon_EventScript_Lex",
+              "x": 14,
+              "y": 13,
+              "sight": 1
+            },
+            {
+              "map": "MAP_SEVEN_ISLAND_SEVAULT_CANYON",
+              "mapName": "SevenIsland_SevaultCanyon",
+              "name": "Seven Island Sevault Canyon",
+              "section": "MAPSEC_SEVAULT_CANYON",
+              "sectionName": "Sevault Canyon",
+              "via": "rematch",
+              "script": "SevenIsland_SevaultCanyon_EventScript_Nya",
+              "x": 14,
+              "y": 14,
+              "sight": 1
             }
           ],
           "texts": {
@@ -47685,7 +49020,10 @@
               "section": "MAPSEC_ROUTE_3",
               "sectionName": "Route 3",
               "via": "rematch",
-              "script": null
+              "script": "Route3_EventScript_Colton",
+              "x": 12,
+              "y": 6,
+              "sight": 3
             }
           ],
           "texts": {
@@ -47757,7 +49095,10 @@
               "section": "MAPSEC_ROUTE_3",
               "sectionName": "Route 3",
               "via": "rematch",
-              "script": null
+              "script": "Route3_EventScript_Colton",
+              "x": 12,
+              "y": 6,
+              "sight": 3
             }
           ],
           "texts": {
@@ -47829,7 +49170,10 @@
               "section": "MAPSEC_ROUTE_3",
               "sectionName": "Route 3",
               "via": "rematch",
-              "script": null
+              "script": "Route3_EventScript_Colton",
+              "x": 12,
+              "y": 6,
+              "sight": 3
             }
           ],
           "texts": {
@@ -47891,7 +49235,10 @@
               "section": "MAPSEC_ROUTE_19",
               "sectionName": "Route 19",
               "via": "rematch",
-              "script": null
+              "script": "Route19_EventScript_Matthew",
+              "x": 18,
+              "y": 33,
+              "sight": 1
             }
           ],
           "texts": {
@@ -47953,7 +49300,10 @@
               "section": "MAPSEC_ROUTE_19",
               "sectionName": "Route 19",
               "via": "rematch",
-              "script": null
+              "script": "Route19_EventScript_Tony",
+              "x": 12,
+              "y": 17,
+              "sight": 3
             }
           ],
           "texts": {
@@ -48015,7 +49365,10 @@
               "section": "MAPSEC_ROUTE_20",
               "sectionName": "Route 20",
               "via": "rematch",
-              "script": null
+              "script": "Route20_EventScript_Melissa",
+              "x": 8,
+              "y": 11,
+              "sight": 3
             }
           ],
           "texts": {
