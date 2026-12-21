@@ -151,6 +151,20 @@ test("Dotted Hole: o Cut na frente da porta com braile (Ruin Valley 24,25, olhan
   assert.ok(planJourney({ ...host, abilities: { moves: { surf: "Lapras" }, rods: [], items: [] } }, { map: "MAP_SIX_ISLAND_DOTTED_HOLE_1F" }));
 });
 
+test("Mt. Ember: depois do Celio pedir a Ruby, o ON_LOAD abre a caverna (setmetatile 42,39) e o jogador entra no Ruby Path", async () => {
+  const { host } = fakeHost({ moves: { surf: "Lapras" }, rods: [], items: [] });
+  host.state.flags.push("FLAG_HIDE_MT_EMBER_EXTERIOR_ROCKETS");
+  place(host, "MAP_ONE_ISLAND_KINDLE_ROAD", 15, 50);
+  assert.equal(planJourney(host, { map: "MAP_MT_EMBER_RUBY_PATH_1F" }), null, "antes, a parede");
+  host.state.vars.VAR_MAP_SCENE_ONE_ISLAND_POKEMON_CENTER_1F = 4;
+  assert.ok(planJourney(host, { map: "MAP_MT_EMBER_RUBY_PATH_1F" }), "a viagem enxerga a entrada aberta");
+  await mapEntry.enterMap(host, "MAP_MT_EMBER_EXTERIOR", 42, 40, "up");
+  const door = reachable(host).find((route) => route.goal.arrival.kind === "warp" && route.goal.arrival.map === "MAP_MT_EMBER_RUBY_PATH_1F");
+  assert.ok(door, "a entrada vira porta de caverna (METATILE_MtEmber_CaveEntrance)");
+  await arrive(host, door.goal.arrival);
+  assert.equal(host.state.map, "MAP_MT_EMBER_RUBY_PATH_1F");
+});
+
 test("escada de pedra (altura 0): o próximo passo vale para qualquer altura, então a entrada do Sevault Canyon leva ao Canyon e a Tanoby", () => {
   const { host } = fakeHost({ moves: { surf: "Lapras" }, rods: [], items: [] });
   place(host, "MAP_SEVEN_ISLAND", 12, 4);

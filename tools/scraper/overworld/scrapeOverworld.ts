@@ -601,7 +601,10 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
       seen.add(label);
       for (const [op, ...args] of compiled.scripts[label] ?? []) {
         const metatile = args[2];
-        if (op === "setmetatile" && metatile && tilesets.has(metatile.replace(/^METATILE_/, "").split("_")[0]!)) names.add(metatile);
+        // o script do próprio mapa vale mesmo com o rótulo de outro tileset: METATILE_MtEmber_CaveEntrance (0x346) é
+        // usado no Mt. Ember Exterior, que tem o tileset SeviiIslands123, e o jogo troca pelo número do bloco
+        const own = label.startsWith(map.name + "_");
+        if (op === "setmetatile" && metatile && (own || tilesets.has(metatile.replace(/^METATILE_/, "").split("_")[0]!))) names.add(metatile);
         if (op === "setmaplayoutindex" && args[0]) altLayouts.add(args[0]);
         for (const arg of args) if (compiled.scripts[arg]) queue.push(arg);
       }
