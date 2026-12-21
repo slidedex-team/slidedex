@@ -1,8 +1,8 @@
-import { arrive, behaviorName, gfxLabel, isForcedMovementTile, isQuietTrigger, isWarp, move, sightLines, stepMs, walk, wildEncounters, type Node, type Route, type Walker } from "./engine.js";
+import { arrive, arrowWarp, behaviorName, gfxLabel, isForcedMovementTile, isQuietTrigger, isWarp, move, sightLines, stepMs, walk, wildEncounters, type Node, type Route, type Walker } from "./engine.js";
 import { flyDestinations } from "./field.js";
 import { syncGameRng } from "./gameRng.js";
 import { placeEmoji, placeOf } from "./overworldEmojis.js";
-import { biking, currentMap, getVar, hasFlag, isDark, loadTiles, sceneObjects, scriptTrainer, setFlag, step, trainerFlag, type FieldParty, type ScriptHost } from "./script.js";
+import { biking, currentMap, getVar, hasFlag, isDark, loadTiles, opposite, sceneObjects, scriptTrainer, setFlag, step, trainerFlag, type FieldParty, type ScriptHost } from "./script.js";
 import type { Arrival, CampaignState, Facing, FieldAbilities, FieldMove, Journey } from "./state.js";
 import { cellAt, cellCollision, cellElevation, cellEncounter, isSurfable, liveCell, mapLabel, type World, type WorldMap } from "./world.js";
 
@@ -200,6 +200,8 @@ interface Edge {
   kind: "move" | "warp" | "connection";
   arrival?: Arrival;
   facing?: Facing;
+  /** Os passos antes do warp (sair do bloco da porta e pisar de novo). */
+  via?: Node[];
 }
 
 interface Explored {
@@ -349,7 +351,7 @@ function explore(host: Walker, target?: JourneyTarget & { boulders?: boolean }, 
     if (key !== startKey && hunt?.tiles.get(map.id)?.has(node.y * 256 + node.x)) return { contexts, nodes, prev, steps, ms, first, goal: key };
     const walked = steps.get(key)!;
     const time = ms.get(key)!;
-    if (key !== startKey && !entered.has(key) && isWarp(map, node.x, node.y)) {
+    const warpOut = (extra: number, extraSteps: number, via?: Node[], facing?: Facing) => {
       for (const warp of map.warps) {
         if (warp.x !== node.x || warp.y !== node.y || warp.landing || warp.dest === "MAP_DYNAMIC") continue;
         const next = contextFor(warp.dest);
@@ -359,9 +361,26 @@ function explore(host: Walker, target?: JourneyTarget & { boulders?: boolean }, 
         const y = door !== undefined && behaviorName(world, door) === "MB_WARP_DOOR" ? landing.y + 1 : landing.y;
         const cell = cellAt(next.map, landing.x, y);
         const z = cell === undefined ? 3 : cellElevation(cell);
-        relax(keyOf(next.index, landing.x, y), total, walked, time, { x: landing.x, y, z: z === 0 || z === 15 ? 3 : z }, { from: key, kind: "warp", arrival: { kind: "warp", map: warp.dest, warp: warp.destWarp } }, true);
+        relax(keyOf(next.index, landing.x, y), total + extra, walked + extraSteps, time + extra, { x: landing.x, y, z: z === 0 || z === 15 ? 3 : z }, { from: key, kind: "warp", arrival: { kind: "warp", map: warp.dest, warp: warp.destWarp }, ...(via ? { via } : {}), ...(facing ? { facing } : {}) }, true);
       }
+    };
+    if (key !== startKey && !entered.has(key) && isWarp(map, node.x, node.y)) {
+      warpOut(0, 0);
       continue;
+    }
+    // quem acabou de chegar está em cima do warp: na seta basta andar para o lado dela (TryArrowWarp); na escada, no
+    // buraco da caverna e nas portas sem seta o jogo só leva ao pisar de novo (TryStartWarpEventScript)
+    if (key === startKey && !node.water && isWarp(map, node.x, node.y)) {
+      const arrow = arrowWarp(world, map, node.x, node.y);
+      if (arrow) warpOut(0, 0, undefined, arrow);
+      else
+        for (const facing of FACINGS) {
+          const off = move(walker, map, node, facing);
+          const back = off && !off.node.via ? move(walker, map, off.node, opposite(facing)) : null;
+          if (!off || !back || back.node.x !== node.x || back.node.y !== node.y) continue;
+          warpOut((off.cost + back.cost) * context.land, off.cost + back.cost, [off.node, back.node]);
+          break;
+        }
     }
     for (const facing of FACINGS) {
       const moved = move(walker, map, node, facing);
@@ -447,7 +466,8 @@ function planTo(found: Explored, goal: number, facing: Facing): JourneyPlan {
       path.push(node);
       continue;
     }
-    close(edge.arrival!, edge.kind === "connection" ? edge.facing : undefined);
+    if (edge.via) path.push(...edge.via);
+    close(edge.arrival!, edge.facing);
     path = [node];
     current = mapOf(key);
   }

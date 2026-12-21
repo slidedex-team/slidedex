@@ -114,6 +114,34 @@ test("Viagem: sem caminho, diz o golpe de campo que falta", () => {
   assert.match(journeyBlocker(host, { map: "MAP_ROUTE21_NORTH" }), /Falta Surf/);
 });
 
+test("Viagem: quem acabou de chegar em cima da saída volta por ela (a seta do Mt. Moon, TryArrowWarp; a escada, pisando de novo)", async () => {
+  const host = fakeHost();
+  const route4 = world.maps.MAP_ROUTE4!.warps.findIndex((warp) => warp.dest === "MAP_MT_MOON_1F");
+  host.state.map = "MAP_ROUTE4";
+  host.state.session = { objects: {}, hidden: [], shown: [] };
+  await arrive(host, { kind: "warp", map: "MAP_MT_MOON_1F", warp: world.maps.MAP_ROUTE4!.warps[route4]!.destWarp });
+  const exit = host.state.player;
+  assert.equal(world.maps.MAP_MT_MOON_1F!.warps.some((warp) => warp.x === exit.x && warp.y === exit.y && warp.dest === "MAP_ROUTE4"), true);
+  const out = planJourney(host, { map: "MAP_ROUTE4" });
+  assert.deepEqual(out?.maps, ["MAP_MT_MOON_1F", "MAP_ROUTE4"]);
+  assert.deepEqual(out!.legs[0]!.path.map(({ x, y }) => [x, y]), [[exit.x, exit.y]]);
+  assert.equal(out!.legs[0]!.goal.facing, "down");
+  const journey: Journey = { key: "r4", label: "Route 4", map: "MAP_ROUTE4", channelId: "c", guildId: null, clock: 0, steps: 0, startedAt: 0 };
+  assert.deepEqual(await advanceJourney(host, journey, Infinity, party()), { kind: "arrived" });
+  assert.equal(host.state.map, "MAP_ROUTE4");
+
+  const ladder = world.maps.MAP_MT_MOON_1F!.warps.find((warp) => warp.dest === "MAP_MT_MOON_B1F")!;
+  host.state.map = "MAP_MT_MOON_1F";
+  host.state.player = { x: ladder.x, y: ladder.y, facing: "down", elevation: 3 };
+  await arrive(host, { kind: "warp", map: "MAP_MT_MOON_B1F", warp: ladder.destWarp });
+  const below = { x: host.state.player.x, y: host.state.player.y };
+  const up = planJourney(host, { map: "MAP_MT_MOON_1F" });
+  assert.deepEqual(up?.maps, ["MAP_MT_MOON_B1F", "MAP_MT_MOON_1F"]);
+  const path = up!.legs[0]!.path;
+  assert.equal(path.length, 3);
+  assert.deepEqual([path[0], path[2]].map((node) => ({ x: node!.x, y: node!.y })), [below, below]);
+});
+
 test("Viagem: as salas do fundo do Lost Cave e o gelo do Icefall Cave dizem que ali é só andando", () => {
   const host = fakeHost({ moves: { surf: "Lapras" }, rods: [], items: [] });
   host.state.map = "MAP_FIVE_ISLAND_LOST_CAVE_ENTRANCE";

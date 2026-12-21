@@ -1109,7 +1109,7 @@ export function routeTo(host: { world: World; state: CampaignState }, destinatio
 const ARROW_WARPS: Record<string, Facing> = { MB_SOUTH_ARROW_WARP: "down", MB_NORTH_ARROW_WARP: "up", MB_EAST_ARROW_WARP: "right", MB_WEST_ARROW_WARP: "left" };
 
 /** O lado da seta de um bloco de warp com seta (MB_*_ARROW_WARP): o jogo só leva quando o jogador anda para esse lado. */
-function arrowWarp(world: World, map: WorldMap, x: number, y: number): Facing | undefined {
+export function arrowWarp(world: World, map: WorldMap, x: number, y: number): Facing | undefined {
   const cell = cellAt(map, x, y);
   return cell === undefined ? undefined : ARROW_WARPS[behaviorName(world, cell) ?? ""];
 }
