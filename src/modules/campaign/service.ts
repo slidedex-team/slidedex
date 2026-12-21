@@ -52,6 +52,7 @@ import { spindaPic } from "../sprites/spinda.js";
 import { currentMapsec, IN_GAME_TRADE } from "../pokemon/metLocation.js";
 import { canJourney, JOURNEY_QUEUE, JOURNEY_VIA_NAMES, journeyOptions, journeyPlaces, journeyPreview, placeByKey, planJourney, reachedJourney, routeNames, seedVisited } from "./journey.js";
 import { renderShopScreen } from "../shop-render/index.js";
+import { BAG_ITEM_LIMIT } from "../shop/catalog.js";
 import { renderSlotScreen, type SlotPhase } from "../slots-render/index.js";
 import { cutsceneFrame, type CutsceneId } from "./cutscenes.js";
 import { renderDiplomaScreen } from "../diploma-render/index.js";
@@ -354,7 +355,10 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
     async addItem(constant, quantity) {
       const item = data.item(itemNameOf(constant));
       if (!item) return false;
-      const first = (item.pocket === "key-items" || /^hm\d/.test(item.name)) && !(await container.bag.get(userId))[item.name];
+      const have = (await container.bag.get(userId))[item.name] ?? 0;
+      // AddBagItem (pokefirered item.c:218): se a pilha passar de 999, nada entra
+      if (have + quantity > BAG_ITEM_LIMIT) return false;
+      const first = (item.pocket === "key-items" || /^hm\d/.test(item.name)) && !have;
       await container.bag.add(userId, item.name, quantity);
       if (first) container.activity?.({ kind: "key-item", userId, item: item.name });
       return true;

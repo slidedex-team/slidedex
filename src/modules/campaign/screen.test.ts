@@ -216,6 +216,51 @@ test("Mart (FRLG): 10 Poké Balls não dão Premier Ball, e sem espaço na mochi
   assert.equal(await money(), before - 300);
 });
 
+test("terraço da Celadon Dept. Store: a máquina de bebidas não vende sem espaço na mochila e a menina troca cada bebida por um TM", async () => {
+  const { container, session } = await setup();
+  const { answerScript, startScript } = await import("./script.js");
+  const { mapEntry } = await import("./engine.js");
+  const host = session.host;
+  host.state.map = "MAP_CELADON_CITY_DEPARTMENT_STORE_ROOF";
+  await container.trainers.earn("u1", 5000);
+  const money = async () => (await container.trainers.find("u1"))!.money;
+  const bag = async () => container.bag.get("u1");
+  const frames = () => host.state.frames.splice(0).map((frame) => frame.text).join("\n");
+  // a máquina: Soda Pop por ₽300 (MULTICHOICE_CELADON_VENDING_MACHINE)
+  const start = await money();
+  await startScript(host, "CeladonCity_DepartmentStore_Roof_EventScript_VendingMachine", mapEntry);
+  await answerScript(host, 1, mapEntry);
+  assert.equal((await bag())["soda-pop"], 1);
+  assert.equal(await money(), start - 300);
+  // CheckBagHasSpace (item.c:184): com 999 Fresh Water a lata não sai e o dinheiro fica
+  await container.bag.add("u1", "fresh-water", 999);
+  frames();
+  await answerScript(host, 0, mapEntry);
+  assert.match(frames(), /(Não tem mais espaço para coisas|There's no more room for stuff)!/);
+  assert.equal((await bag())["fresh-water"], 999);
+  assert.equal(await money(), start - 300);
+  assert.equal(host.state.script, undefined);
+  // a menina com sede: Soda Pop -> TM20 e FLAG_GOT_TM20_FROM_THIRSTY_GIRL; a segunda vez ela não quer mais
+  await startScript(host, "CeladonCity_DepartmentStore_Roof_EventScript_ThirstyGirl", mapEntry);
+  await answerScript(host, 1, mapEntry);
+  await answerScript(host, 1, mapEntry);
+  assert.equal((await bag())["tm20"], 1);
+  assert.equal((await bag())["soda-pop"], undefined);
+  assert.ok(host.state.flags.includes("FLAG_GOT_TM20_FROM_THIRSTY_GIRL"));
+  assert.equal(host.state.script, undefined);
+  await startScript(host, "CeladonCity_DepartmentStore_Roof_EventScript_ThirstyGirl", mapEntry);
+  await answerScript(host, 1, mapEntry);
+  await answerScript(host, 0, mapEntry);
+  assert.equal((await bag())["tm16"], 1);
+  assert.equal((await bag())["fresh-water"], 998);
+  assert.ok(host.state.flags.includes("FLAG_GOT_TM16_FROM_THIRSTY_GIRL"));
+  // additem como AddBagItem (item.c:218): passar de 999 não põe nada
+  assert.equal(await host.addItem("ITEM_FRESH_WATER", 2), false);
+  assert.equal((await bag())["fresh-water"], 998);
+  assert.equal(await host.addItem("ITEM_FRESH_WATER", 1), true);
+  assert.equal((await bag())["fresh-water"], 999);
+});
+
 test("tela do jogo: o PC mostra a caixa, escolhe um Pokémon e leva para a equipe", async () => {
   const { container, session } = await setup();
   const give = (species: number) => container.game.addPokemon("u1", createPokemon(data, { species, level: 5, versionGroup: "firered-leafgreen", otId: 1 }), null);
