@@ -67,6 +67,13 @@ test("evoluções: as que o motor do FireRed nunca faz (dia, noite e Beleza) diz
   for (const method of [...timed, "friendship", "level"]) assert.ok(checked.has(method), method);
 });
 
+test("evoluções: o Shedinja só pede vaga na equipe, sem Poké Ball (CreateShedinja, evolution_scene.c:553)", () => {
+  const nincada = catalog.speciesBySlug.get("nincada")!;
+  const shedinja = edges(pokemonDetail(catalog, nincada).evolucao!).find((edge) => edge.to === "shedinja")!;
+  assert.match(shedinja.como, /vaga na equipe/);
+  assert.doesNotMatch(shedinja.como, /Poké Ball/);
+});
+
 test("itens: a lista do site só tem o que existe no FireRed (nada do Emerald, como o Magma Emblem e o Old Sea Map)", () => {
   const listed = itemsList(catalog).bolsos.flatMap((pocket) => pocket.itens.map((item) => item.slug));
   for (const slug of ["magma-emblem", "old-sea-map"]) {

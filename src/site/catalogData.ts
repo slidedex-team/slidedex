@@ -147,7 +147,8 @@ function evolutionLabel(catalog: Catalog, evolution: EvolutionData): string {
     case "level-cascoon":
       return level + ", depende da personalidade";
     case "level-shedinja":
-      return level + ", com vaga na equipe e uma Poké Ball";
+      // CreateShedinja (evolution_scene.c:553): só a vaga na equipe; a Poké Ball só passa a ser exigida na Gen 4
+      return level + ", com vaga na equipe";
     case "beauty":
       return "Beleza alta" + NOT_IN_FIRERED.beauty;
     default:
