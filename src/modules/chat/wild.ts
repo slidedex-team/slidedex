@@ -190,7 +190,7 @@ async function claim(container: Container, interaction: Parameters<typeof chatWi
   const thread = await playerThread(interaction.client, container, interaction.guildId, userId);
   if (thread) {
     await interaction.update({ ...noticeCard("⚔️ O " + monMention(container, wild.dex, name) + " selvagem foi atrás de **" + interaction.user.displayName + "**. A batalha é no tópico de jogo dele: <#" + thread.id + ">."), attachments: [], allowedMentions: { parse: [] } });
-    await deliverScreen(interaction.client, session, { guildId: interaction.guildId, channelId: thread.id }, { line: "💬 Você chamou o selvagem do chat: a batalha é aqui." }, false);
+    await deliverScreen(interaction.client, session, { guildId: interaction.guildId, channelId: thread.id }, { line: "💬 Você chamou o selvagem do chat: a batalha é aqui." });
     await interaction.followUp(ephemeral(errorNotice("⚔️ Ele está no seu tópico de jogo: <#" + thread.id + ">."))).catch(() => undefined);
     return undefined;
   }

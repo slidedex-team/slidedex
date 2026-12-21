@@ -33,9 +33,6 @@ async function directMessage(client: Client, userId: string, content: string): P
   return user.send({ content: content.slice(0, 2000), allowedMentions: { parse: [] } }).then(() => true, () => false);
 }
 
-/** A tela mexeu (o jogador clicou nela, ou pediu algo pelo site) há menos que isto: ele está jogando agora, e a parada só atualiza a tela. */
-export const ACTIVE_MS = 5 * 60_000;
-
 /** A tela guardada no save, se ela ainda é a última mensagem do canal (dá para atualizar no lugar sem ela sumir lá em cima). */
 async function lastScreen(channel: SendableChannels, previous: { channelId: string | null; messageId: string | null } | undefined): Promise<Message | undefined> {
   if (!previous?.messageId || previous.channelId !== channel.id || !("messages" in channel)) return undefined;
@@ -49,11 +46,12 @@ async function lastScreen(channel: SendableChannels, previous: { channelId: stri
 
 /**
  * A tela do jogo com a linha do que houve, no tópico do jogador no servidor (ou no canal de antes, se o servidor não
- * tem como abrir tópico). Sem spam: se a tela do jogador ainda é a última mensagem ali, ela é atualizada no lugar. Uma
- * mensagem nova só sai para marcar quem não está jogando agora (a tela parada há mais de 5 minutos) ou quando já há
- * outras mensagens depois da tela; aí a anterior some (uma tela só). Com DM, o aviso vai na DM com o link.
+ * tem como abrir tópico). Um aviso do jogo (ping: a chegada, a parada da viagem, o cabo ligado) sai numa mensagem nova
+ * marcando o jogador, para o Discord notificar, e a tela anterior some (uma tela só). Com DM, a tela muda no lugar e o
+ * aviso vai na DM com o link; desligado, muda no lugar sem marcar. Sem ping (o próprio jogador pediu, pelo site), a tela
+ * é atualizada no lugar se ainda é a última mensagem ali.
  */
-export async function deliverScreen(client: Client, session: Session, where: { guildId: string | null; channelId?: string | null }, stopped: { line: string; notice?: string }, ping = true, now = Date.now()): Promise<boolean> {
+export async function deliverScreen(client: Client, session: Session, where: { guildId: string | null; channelId?: string | null }, stopped: { line: string; notice?: string }, ping = true): Promise<boolean> {
   const { container, userId } = session;
   const mode = notifyMode(session.state);
   const previous = await container.campaigns.get(userId).catch(() => undefined);
@@ -65,9 +63,7 @@ export async function deliverScreen(client: Client, session: Session, where: { g
   }
   const screen = await buildScreen(session, stopped.notice ? { notice: stopped.notice } : {});
   const current = await lastScreen(channel, previous);
-  const away = !current || now - (current.editedTimestamp ?? current.createdTimestamp) > ACTIVE_MS;
-  const alert = ping && away;
-  const mention = alert && mode === "thread";
+  const mention = ping && mode === "thread";
   const head = new TextDisplayBuilder().setContent((mention ? "<@" + userId + "> " : "") + stopped.line);
   const payload = { components: [head, ...screen.components], files: screen.files, flags: screen.flags, allowedMentions: { users: mention ? [userId] : [] } };
   if (current && !mention) {
@@ -77,7 +73,7 @@ export async function deliverScreen(client: Client, session: Session, where: { g
     );
     if (edited) {
       await saveSession(session, { channelId: current.channelId, messageId: current.id });
-      if (alert && mode === "dm") await directMessage(client, userId, plain(stopped.line) + "\n" + current.url);
+      if (ping && mode === "dm") await directMessage(client, userId, plain(stopped.line) + "\n" + current.url);
       return true;
     }
   }
@@ -88,7 +84,7 @@ export async function deliverScreen(client: Client, session: Session, where: { g
   await saveSession(session, sent ? { channelId: sent.channelId, messageId: sent.id } : undefined);
   if (!sent) return false;
   await retireScreen(client, previous, sent.id);
-  if (alert && mode === "dm") await directMessage(client, userId, plain(stopped.line) + "\n" + sent.url);
+  if (ping && mode === "dm") await directMessage(client, userId, plain(stopped.line) + "\n" + sent.url);
   return true;
 }
 

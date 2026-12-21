@@ -1,5 +1,5 @@
 import { shinyRolls } from "../../modules/events/service.js";
-import { ActionRowBuilder, MessageFlags, ModalBuilder, PermissionFlagsBits, TextInputBuilder, TextInputStyle, type ButtonInteraction, type Client, type Guild, type Message, type ModalSubmitInteraction, type StringSelectMenuInteraction } from "discord.js";
+import { ActionRowBuilder, MessageFlags, ModalBuilder, PermissionFlagsBits, TextDisplayBuilder, TextInputBuilder, TextInputStyle, type ButtonInteraction, type Client, type Guild, type Message, type ModalSubmitInteraction, type StringSelectMenuInteraction } from "discord.js";
 import { defineCommand } from "../../core/commands/types.js";
 import type { Container } from "../../core/container.js";
 import { customId, defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
@@ -30,7 +30,7 @@ import { needsForget, relearnableMoves, teachTutorMove, tutorCheck } from "../..
 import { mapLabel } from "../../modules/campaign/world.js";
 import { cancelJourney, catchUpJourney, clearJourneyQueue, continueJourney, journeyRepel, markJourneySeen, queueJourney, refreshJourney } from "../../modules/campaign/journeyService.js";
 import { bringToThread, ensurePlayerThread, pointTo, type ChannelLike } from "../../modules/playerThreads/threads.js";
-import { NOTIFY_MODES, retireScreen, type NotifyMode } from "../../modules/playerThreads/notify.js";
+import { NOTIFY_MODES, notifyMode, retireScreen, type NotifyMode } from "../../modules/playerThreads/notify.js";
 import { premierBallBonus } from "../../modules/shop/catalog.js";
 import { errorNotice, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
 import { helpCard, screenHelpContext } from "../../modules/help/index.js";
@@ -1482,7 +1482,9 @@ export async function openGame(container: Container, request: PlayRequest): Prom
     const previous = await container.campaigns.get(userId).catch(() => undefined);
     const place = guild ? await ensurePlayerThread(container, guild, { id: userId, name: request.displayName }, channel) : undefined;
     const moved = Boolean(place && place.thread.id !== channel?.id);
-    const sent = place && (moved || !request.replyHere) ? await place.thread.send(payload) : request.replyHere ? await request.replyHere(payload) : channel?.isSendable() && channel.send ? await channel.send(payload) : undefined;
+    // a tela foi para o tópico (novo ou de antes) longe de onde o jogador digitou: marca ele lá, para o Discord avisar
+    const marked = moved && notifyMode(opened.state) !== "off" ? { ...payload, components: [new TextDisplayBuilder().setContent("<@" + userId + ">"), ...payload.components], allowedMentions: { users: [userId] } } : payload;
+    const sent = place && (moved || !request.replyHere) ? await place.thread.send(marked) : request.replyHere ? await request.replyHere(payload) : channel?.isSendable() && channel.send ? await channel.send(payload) : undefined;
     if (!sent) return { error: "Não consegui abrir a tela do jogo aqui." };
     await saveSession(opened, { channelId: sent.channelId, messageId: sent.id });
     await retireScreen(client, previous, sent.id);

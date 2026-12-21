@@ -524,7 +524,8 @@ export async function siteJourney(container: Container, request: SiteRequest): P
     markJourneySeen(state);
     const stopped = await catchUpJourney(session);
     if (stopped) {
-      await post(client, session, { guildId, channelId: channel.id }, stopped, false);
+      // a viagem parou (ou chegou) antes do pedido: isso é um aviso do jogo, marca como as outras paradas
+      await post(client, session, { guildId, channelId: channel.id }, stopped);
       return { aviso: plain(stopped.line) };
     }
     const where = { channelId: channel.id, guildId };

@@ -21,7 +21,7 @@ import { wildIntervalOk } from "../chat/wild.js";
 import { AnnounceFeed, isAnnounced } from "./announce.js";
 import { channelIdOf, channelSettings } from "./channels.js";
 import { notifyMode } from "./modes.js";
-import { ACTIVE_MS, deliverScreen, notifyPlayer, REOPENED, retireScreen } from "./notify.js";
+import { deliverScreen, notifyPlayer, REOPENED, retireScreen } from "./notify.js";
 import { ensurePlayerThread, GAME_COMMANDS, playElsewhere, pointTo, threadName } from "./threads.js";
 
 const data = await GameData.load();
@@ -254,7 +254,7 @@ test("uma tela só: sem poder apagar, a tela antiga vira o aviso de que foi aber
   assert.equal(await retireScreen(client, { channelId: "t9", messageId: "nova" }, "nova"), "none", "a própria tela nova não some");
 });
 
-test("sem spam: com a tela por último no tópico, a viagem atualiza ela no lugar; marca só quem saiu do jogo", async () => {
+test("avisos do jogo marcam o jogador numa mensagem nova; o que ele mesmo pediu atualiza a tela no lugar", async () => {
   const { container } = await setup();
   const { openGame } = await import("../../commands/game/play.js");
   const { openSession } = await import("../campaign/service.js");
@@ -269,33 +269,33 @@ test("sem spam: com a tela por último no tópico, a viagem atualiza ela no luga
     assert.ok(!("error" in result));
     return result;
   };
-  const deliver = async (line: string, ping: boolean, now = Date.now()) => deliverScreen(fake.client, await session(), { guildId: "g1" }, { line }, ping, now);
-  // pedido do site e parada com o jogador jogando: a mesma mensagem muda, nada novo e ninguém marcado
+  const deliver = async (line: string, ping: boolean) => deliverScreen(fake.client, await session(), { guildId: "g1" }, { line }, ping);
+  // pedido do site: a mesma mensagem muda, nada novo e ninguém marcado
   assert.ok(await deliver("🧭 A viagem continuou pelo site.", false));
-  assert.ok(await deliver("🌿 Um Rattata selvagem apareceu!", true));
   assert.equal(thread.sent.length, 1, "nenhuma mensagem nova");
-  assert.deepEqual(thread.edited.map((entry) => entry.id), [screen.id, screen.id]);
-  assert.match(json(thread.edited[1]!.payload), /Rattata selvagem apareceu/);
-  assert.doesNotMatch(json(thread.edited[1]!.payload), /<@u1>/);
+  assert.deepEqual(thread.edited.map((entry) => entry.id), [screen.id]);
   assert.equal((await container.campaigns.get("u1"))?.messageId, screen.id);
-  // a tela parada há mais de 5 minutos: o jogador saiu, a parada chega numa mensagem nova marcando ele e a velha some
-  assert.ok(await deliver("🏁 Chegou em Pewter City!", true, Date.now() + ACTIVE_MS + 1000));
+  // um aviso do jogo (a parada, a chegada), mesmo com o jogador por perto: mensagem nova marcando ele, e a velha some
+  assert.ok(await deliver("🌿 Um Rattata selvagem apareceu!", true));
   assert.equal(thread.sent.length, 2);
-  assert.match(json(thread.sent[1]), /<@u1> 🏁 Chegou em Pewter City!/);
+  assert.match(json(thread.sent[1]), /<@u1> 🌿 Um Rattata selvagem apareceu!/);
   assert.deepEqual(thread.deleted, [screen.id]);
+  assert.ok(await deliver("🏁 Chegou em Pewter City!", true));
+  assert.equal(thread.sent.length, 3);
+  assert.match(json(thread.sent[2]), /<@u1> 🏁 Chegou em Pewter City!/);
   // alguém escreveu depois da tela: a tela nova desce para o fim (sem marcar, foi o próprio jogador que pediu)
   thread.log.push({ ...thread.log[1]!, id: "conversa", edit: async () => undefined });
   assert.ok(await deliver("🧹 Fila de destinos limpa pelo site.", false));
-  assert.equal(thread.sent.length, 3);
-  assert.doesNotMatch(json(thread.sent[2]), /<@u1>/);
+  assert.equal(thread.sent.length, 4);
+  assert.doesNotMatch(json(thread.sent[3]), /<@u1>/);
   // com DM: longe do jogo, a tela muda no lugar e o aviso vai na DM com o link
   const dms: string[] = [];
   (fake.client as unknown as { users: unknown }).users = { fetch: async () => ({ send: async (payload: { content: string }) => void dms.push(payload.content) }) };
   const dm = await session();
   dm.state.options = { ...dm.state.options, notify: "dm" };
   const edits = thread.edited.length;
-  assert.ok(await deliverScreen(fake.client, dm, { guildId: "g1" }, { line: "❗ Um treinador viu você!" }, true, Date.now() + ACTIVE_MS + 1000));
-  assert.equal(thread.sent.length, 3);
+  assert.ok(await deliverScreen(fake.client, dm, { guildId: "g1" }, { line: "❗ Um treinador viu você!" }, true));
+  assert.equal(thread.sent.length, 4);
   assert.equal(thread.edited.length, edits + 1);
   assert.match(dms[0]!, /Um treinador viu você!\nhttps:\/\/discord\.com\/channels\/g1\//);
 });
@@ -391,4 +391,19 @@ test("canal de avisos: captura rara, shiny, insígnia e campeão saem juntos num
   assert.doesNotMatch(body, /<@u2>/, "quem não está no servidor fica de fora");
   assert.deepEqual(sent[0]!.allowedMentions, { parse: [] });
   assert.equal(await feed.flush(), 0, "nada novo, nada sai");
+});
+
+test("o .jogar fora do tópico abre a tela lá marcando o jogador (o Discord avisa); dentro do tópico, sem marcar", async () => {
+  const { container } = await setup();
+  const { openGame } = await import("../../commands/game/play.js");
+  const fake = fakeGuild();
+  const geral = fake.textChannel("geral");
+  const opened = await openGame(container, { client: fake.client, userId: "u1", username: "leaf", displayName: "Leaf", guild: fake.guild, guildId: "g1", channel: geral } as never);
+  assert.ok(!("error" in opened) && opened.created);
+  const thread = fake.thread(opened.threadId!);
+  assert.match(json(thread.sent[0]), /<@u1>/);
+  assert.match(json(thread.sent[0]), /"allowedMentions":\{"users":\["u1"\]\}/);
+  const again = await openGame(container, { client: fake.client, userId: "u1", username: "leaf", displayName: "Leaf", guild: fake.guild, guildId: "g1", channel: thread } as never);
+  assert.ok(!("error" in again) && !again.moved);
+  assert.doesNotMatch(json(thread.sent.at(-1)), /<@u1>/);
 });
