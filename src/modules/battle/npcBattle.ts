@@ -2,6 +2,7 @@ import { expMultiplier } from "../events/service.js";
 import type { Container } from "../../core/container.js";
 import type { BattleRow } from "../../db/schema.js";
 import { BattleError, NpcBattle, type TrainerBattleView, type TrainerTurnResult } from "../../domain/battle/index.js";
+import { adjustFriendship, isLeagueTrainerClass } from "../../domain/battle/friendship.js";
 import type { BattleEnvironment, BattleView, BattlerId, BattlerView, FieldEvent } from "../../domain/battle/types.js";
 import type { SpriteVersionGroup } from "../../domain/games.js";
 import type { PokemonInstance } from "../../domain/pokemon/types.js";
@@ -315,7 +316,7 @@ export type NpcCommand =
 /** Começa a batalha contra um treinador do jogo. */
 export async function startNpcBattle(
   container: Container,
-  input: { userId: string; playerName: string; guildId: string; channelId: string; versionGroup: SpriteVersionGroup; trainer: TrainerData; title?: string; early?: boolean; /** gRngValue do jogador: a equipe e a batalha saem dele */ seed?: number; /** OPTION: "set" não pergunta se quer trocar */ battleStyle?: "shift" | "set"; /** de onde a batalha começou: o terreno (efeitos) e o fundo do mapa */ field?: { environment: BattleEnvironment; background: string } },
+  input: { userId: string; playerName: string; guildId: string; channelId: string; versionGroup: SpriteVersionGroup; trainer: TrainerData; title?: string; early?: boolean; /** gRngValue do jogador: a equipe e a batalha saem dele */ seed?: number; /** OPTION: "set" não pergunta se quer trocar */ battleStyle?: "shift" | "set"; /** de onde a batalha começou: o terreno (efeitos) e o fundo do mapa */ field?: { environment: BattleEnvironment; background: string }; /** GetCurrentRegionMapSectionId: o lugar da batalha (amizade) */ location?: string },
 ): Promise<{ error: string } | { row: BattleRow }> {
   const vg = trainerVersionGroup(input.versionGroup);
   const { trainer } = input;
@@ -334,9 +335,12 @@ export async function startNpcBattle(
   // GetBattleTerrainOverride: Líder e Campeão têm fundo próprio; o resto usa o do mapa (Ginásio, Elite Four) ou o do chão
   const byClass = backgroundFor(vg, trainer);
   const background = input.field && byClass !== "leader" && byClass !== "champion" ? input.field.background : byClass;
+  const playerParty = owned.map((member) => ({ ...member.data }));
+  // BattleIntroGetMonsData (battle_main.c:711-713): FRIENDSHIP_EVENT_LEAGUE_BATTLE para a equipe toda ao começar
+  if (isLeagueTrainerClass(trainer.trainerClass)) for (const mon of playerParty) adjustFriendship(container.gameData, mon, "league-battle", input.location);
   const { battle, result } = NpcBattle.create(container.gameData, {
     format: trainer.doubleBattle ? "double" : "single",
-    player: { id: input.userId, name: input.playerName, party: owned.map((member) => member.data), bag, otId: container.game.otId(player), ...(container.campaigns ? { badges: await container.campaigns.badges(input.userId) } : {}) },
+    player: { id: input.userId, name: input.playerName, party: playerParty, bag, otId: container.game.otId(player), ...(container.campaigns ? { badges: await container.campaigns.badges(input.userId) } : {}) },
     trainer: { id: trainer.id, name: title, party, aiFlags: trainer.aiFlags, items: trainer.items },
     versionGroup: vg,
     environment: input.field?.environment ?? environmentFor(background),
@@ -344,6 +348,7 @@ export async function startNpcBattle(
     ...(input.battleStyle ? { battleStyle: input.battleStyle } : {}),
     ...(rng ? { seed: rng.state } : {}),
     expBonus: expMultiplier(),
+    ...(input.location ? { location: input.location } : {}),
   });
   const meta: NpcMeta = { trainerId: trainer.id, versionGroup: vg, name: title, pic: trainer.picFile, background, startBag: bag, intro: true, playerName: input.playerName, introEvents: result.events as FieldEvent[], ...(input.early ? { early: true } : {}) };
   const intro = trainerSpeech(cat.text(vg, trainer, "intro"), input.playerName);

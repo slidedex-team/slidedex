@@ -115,6 +115,8 @@ export interface FieldState {
   progress: TurnProgress | null;
   versionGroup: SpriteVersionGroup;
   environment: BattleEnvironment;
+  /** GetCurrentRegionMapSectionId: onde a batalha acontece (o metLocation igual soma +1 nos ganhos de amizade). */
+  location?: string;
   /** Só as posições da batalha existem (na simples, "player" e "foe"). */
   volatile: Record<BattlerId, VolatileState>;
   sides: Record<Side, SideConditions>;

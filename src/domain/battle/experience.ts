@@ -127,7 +127,7 @@ export function grantExperience(core: BattleCore, partyIndex: number, amount: nu
     instance.level = level;
     const stats = pokemonStats(instance, species);
     if (instance.hp !== null && instance.hp > 0) instance.hp = Math.min(instance.hp + stats.hp - oldMaxHp, stats.hp);
-    adjustFriendship(core.data, instance, "grow-level");
+    adjustFriendship(core.data, instance, "grow-level", core.state.location);
     core.emit({ type: "level-up", partyIndex, level, stats });
     for (const entry of levelUp) {
       if (entry.level === level) tryLearnMove(core, partyIndex, entry.move, recipient);

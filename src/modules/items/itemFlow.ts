@@ -17,6 +17,8 @@ import { row as pickRow, selectMenu } from "../ui/picker.js";
 import { attachment, COLORS, componentEmoji, gallery, text, v2, type V2Payload } from "../ui/v2.js";
 import { bumpEvolutionCard, newReplayId, renderEvolutionClip, replayButton, storeEvolutionReplay } from "../evolution/evolutionClip.js";
 import { nationalDexEnabled } from "../pokedex/dex.js";
+import { mapLabel } from "../campaign/world.js";
+import { adjustFriendship } from "../../domain/battle/friendship.js";
 
 interface PendingFlow {
   userId: string;
@@ -244,7 +246,8 @@ export async function useItemFromBag(container: Container, userId: string, item:
   if (move) return teachMachine(container, userId, itemData.name, move, owned);
   if (itemData.name === SACRED_ASH) return useSacredAsh(container, userId, party);
 
-  const result = useItem(container.gameData, owned.data, itemData.name, { moveIndex, evolution: { hour: currentHour(), nationalDex: await nationalDexEnabled(container, userId) } });
+  const currentLocation = await locationOf(container, userId);
+  const result = useItem(container.gameData, owned.data, itemData.name, { moveIndex, ...(currentLocation ? { currentLocation } : {}), evolution: { hour: currentHour(), nationalDex: await nationalDexEnabled(container, userId) } });
   if (result.reason === "needs-move") return movePicker(container, userId, itemData.name, slot, owned);
   if (!result.ok) return card([FAILURES[result.reason ?? "no-effect"]], COLORS.error);
   if (result.consumed && !(await container.bag.take(userId, itemData.name, 1))) return card([`Você não tem **${itemData.displayName}**.`], COLORS.error);
@@ -254,6 +257,19 @@ export async function useItemFromBag(container: Container, userId: string, item:
   const lines = [`Você usou ${container.emojis.item(itemData.name, "")} **${itemData.displayName}** em ${monMention(container, owned.data.species, name)}.`, ...result.messages.map((message) => itemMessage(container, name, message))];
   const flow: PendingFlow = { userId, moves: result.pendingMoves, evolution: result.evolution, shedinjaFrom: null, expiresAt: Date.now() + FLOW_TTL_MS };
   return continueFlow(container, owned.id, lines, flow);
+}
+
+/** GetCurrentRegionMapSectionId: o mapa onde o jogador está na campanha (o metLocation igual soma +1 de amizade). */
+async function locationOf(container: Container, userId: string): Promise<string | undefined> {
+  const map = (await container.campaigns?.get(userId))?.state.map;
+  return map ? mapLabel(map) : undefined;
+}
+
+/** O golpe da TM ou HM entrou: FRIENDSHIP_EVENT_LEARN_TMHM (party_menu.c:4287, 4306 e 4811). */
+async function learnedFromMachine(container: Container, userId: string, pokemon: PokemonInstance): Promise<PokemonInstance> {
+  const instance = { ...pokemon };
+  adjustFriendship(container.gameData, instance, "learn-tmhm", await locationOf(container, userId));
+  return instance;
 }
 
 export const SACRED_ASH = "sacred-ash";
@@ -290,7 +306,7 @@ async function teachMachine(container: Container, userId: string, item: string, 
   const lines = [`Você ligou a ${container.emojis.item(item, "💿")} **${container.gameData.item(item)?.displayName ?? item}**. Ela contém **${label}**.`];
   if (owned.data.moves.length < MAX_MON_MOVES) {
     if (!isHm(item) && !(await container.bag.take(userId, item, 1))) return card([`Você não tem **${container.gameData.item(item)?.displayName ?? item}**.`], COLORS.error);
-    await container.pokemon.update(owned.id, learnMoves(container.gameData, owned.data, [move]).pokemon);
+    await container.pokemon.update(owned.id, await learnedFromMachine(container, userId, learnMoves(container.gameData, owned.data, [move]).pokemon));
     return card([...lines, `${monMention(container, owned.data.species, name)} aprendeu **${label}**!`]);
   }
   const flow: PendingFlow = { userId, moves: [move], evolution: null, shedinjaFrom: null, expiresAt: Date.now() + FLOW_TTL_MS, machine: item };
@@ -407,7 +423,7 @@ export async function decideMove(container: Container, userId: string, pokemonId
   const machine = flow.machine;
   flow.machine = undefined;
   if (machine && decision.forgotten && !isHm(machine) && !(await container.bag.take(userId, machine, 1))) return card([`Você não tem **${container.gameData.item(machine)?.displayName ?? machine}**.`], COLORS.error);
-  await container.pokemon.update(pokemonId, decision.pokemon);
+  await container.pokemon.update(pokemonId, machine && decision.forgotten ? await learnedFromMachine(container, userId, decision.pokemon) : decision.pokemon);
   const lines = decision.forgotten
     ? [`1, 2 e… Pronto! ${monMention(container, owned.data.species, name)} esqueceu **${moveName(container, decision.forgotten)}** e aprendeu **${moveName(container, move)}**!`]
     : [`${monMention(container, owned.data.species, name)} não aprendeu **${moveName(container, move)}**.`];
