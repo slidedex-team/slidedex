@@ -91,3 +91,10 @@ test("troca: o Confirmar clicado duas vezes faz a troca uma vez só e a tela fic
   assert.equal((await container.pokemon.findById(a1!.id))?.ownerId, "b");
   assert.equal((await container.pokemon.findById(b1!.id))?.ownerId, "a");
 });
+
+test("troca: dois treinadores se convidando ao mesmo tempo abrem uma troca só", async () => {
+  const container = await setup();
+  const results = await Promise.all([openTradeInvite(container, ".", { userId: "a", name: "A" }, { userId: "b", name: "B" }), openTradeInvite(container, ".", { userId: "b", name: "B" }, { userId: "a", name: "A" })]);
+  assert.equal(results.filter((result) => "payload" in result).length, 1);
+  assert.match(results.map((result) => ("error" in result ? result.error : "")).join(""), /já está numa troca/);
+});
