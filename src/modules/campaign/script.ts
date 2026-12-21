@@ -2201,10 +2201,13 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       await host.heal();
       if (!state.flags.includes("FLAG_SYS_GAME_CLEAR")) state.flags.push("FLAG_SYS_GAME_CLEAR");
       const team = await host.hallOfFameTeam?.();
+      // GAME_STAT_ENTERED_HOF conta antes de guardar o time (o Hall da Fama guarda só os últimos 50, HALL_OF_FAME_MAX_TEAMS)
+      const entered = enteredHallOfFame(state) + 1;
+      // GAME_STAT_FIRST_HOF_PLAY_TIME (post_battle_event_funcs.c:28): só a primeira vez, e não sai com os times velhos
+      if (state.vars.SLIDEDEX_STAT_FIRST_HOF_PLAY_MS === undefined && team?.playMs !== undefined) state.vars.SLIDEDEX_STAT_FIRST_HOF_PLAY_MS = state.hallOfFame?.[0]?.playMs ?? team.playMs;
       if (team?.mons.length) state.hallOfFame = [...(state.hallOfFame ?? []), { at: new Date().toISOString(), ...team }].slice(-50);
-      // GAME_STAT_ENTERED_HOF (o Hall da Fama guarda só os últimos 50 times)
-      state.vars.SLIDEDEX_STAT_ENTERED_HOF = enteredHallOfFame(state) + 1;
-      if (team?.mons.length) host.activity?.({ kind: "hall-of-fame", species: team.mons.map((mon) => mon.species), count: enteredHallOfFame(state) });
+      state.vars.SLIDEDEX_STAT_ENTERED_HOF = entered;
+      if (team?.mons.length) host.activity?.({ kind: "hall-of-fame", species: team.mons.map((mon) => mon.species), count: entered });
       return collectText ? pause(host, run, { kind: "hall-of-fame" }) : "next";
     }
     case "DoCredits":
@@ -2317,6 +2320,16 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
     case "CountPartyAliveNonEggMons_IgnoreVar0x8004Slot": {
       const skip = Number(getVar(state, "VAR_0x8004"));
       result((await host.party()).filter((member, index) => index !== skip && !member.fainted && !member.egg).length);
+      return "next";
+    }
+    case "UpdateTrainerCardPhotoIcons": {
+      // field_specials.c:1710: a foto do Game Corner guarda a espécie (ou o ovo) de cada lugar da equipe e o tom escolhido
+      const party = await host.party();
+      for (let i = 0; i < 6; i++) {
+        const member = party[i];
+        state.vars["VAR_TRAINER_CARD_MON_ICON_" + (i + 1)] = member ? (member.egg ? SPECIES_EGG : member.dex) : 0;
+      }
+      state.vars.VAR_TRAINER_CARD_MON_ICON_TINT_IDX = Number(getVar(state, "VAR_0x8004")) || 0;
       return "next";
     }
     case "StickerManGetBragFlags": {

@@ -18,6 +18,11 @@ import { kantoCount, nationalCount, pokedexFlags } from "../../modules/pokedex/d
 import { achievement } from "../../modules/missions/rules.js";
 import { profileOf } from "../../modules/campaign/script.js";
 import { lookSuffix } from "../../modules/look/catalog.js";
+import { EGG_ICON } from "../../modules/trainers/presentParty.js";
+import type { CampaignState } from "../../modules/campaign/state.js";
+import type { TrainerCardBack, TrainerCardInput } from "../../modules/trainer-card-render/card.js";
+
+const SPECIES_EGG = 412;
 
 type Side = "front" | "back";
 
@@ -25,7 +30,7 @@ type Side = "front" | "back";
  * O Cartão de Treinador. link: o cartão visto pela Union Room (Script_ShowLinkTrainerCard, ShowTrainerCardInLink), com
  * a frase do perfil do Easy Chat no lugar das insígnias (front_link.bin).
  */
-export async function profileCard(container: Container, trainer: TrainerRow, name: string, guildId: string | null, side: Side, viewerId: string, link = false): Promise<V2Payload> {
+export async function trainerCardInput(container: Container, trainer: TrainerRow, name: string, guildId: string | null, side: Side, link = false): Promise<{ input: TrainerCardInput; caughtCount: number }> {
   const gender = trainerGender(trainer.gender);
   const settings = guildId ? await container.guildSettings.get(guildId) : undefined;
   const versionGroup = battleRenderVersionGroup(REGIONS[settings?.region ?? DEFAULT_REGION].spritePriority[0]);
@@ -40,17 +45,19 @@ export async function profileCard(container: Container, trainer: TrainerRow, nam
   const campaign = (await container.campaigns?.get(trainer.userId))?.state;
   const hallOfFame = Boolean(campaign?.flags.includes("FLAG_SYS_GAME_CLEAR"));
   // GAME_STAT_FIRST_HOF_PLAY_TIME: o tempo de jogo da primeira entrada no Hall da Fama
-  const debutMs = campaign?.hallOfFame?.[0]?.playMs;
+  const firstMs = campaign?.vars.SLIDEDEX_STAT_FIRST_HOF_PLAY_MS;
+  const debutMs = firstMs !== undefined ? Number(firstMs) : campaign?.hallOfFame?.[0]?.playMs;
   const debutSeconds = debutMs === undefined ? undefined : Math.min(999 * 3600 + 59 * 60 + 59, Math.floor(debutMs / 1000));
   const stars =
     versionGroup === "firered-leafgreen"
-      ? trainerCardStars({ versionGroup, hallOfFame, pokedexComplete: hasAllKantoMons(caught), nationalDexComplete: hasAllMons(caught) })
+      ? trainerCardStars({ versionGroup, hallOfFame, pokedexComplete: hasAllKantoMons(caught), nationalDexComplete: hasAllMons(caught), berriesPicked: campaign?.minigames?.dodrio?.berriesPicked ?? 0, jumpsInRow: campaign?.minigames?.pokemonJump?.jumpsInRow ?? 0 })
       : trainerCardStars({ versionGroup, hallOfFame, pokedexComplete: hasAllHoennMons(regional) });
   // Tempo de jogo: só o tempo jogando (pausas longas não contam); o limite do jogo é 999:59
   const minutes = Math.min(999 * 60 + 59, Math.max(0, Math.floor(trainer.playMs / 60_000)));
   const look = versionGroup === "firered-leafgreen" ? lookSuffix(gender === "female", campaign?.look) : "";
-  const png = await renderTrainerCard(
-    {
+  return {
+    caughtCount: caught.size,
+    input: {
       versionGroup,
       side,
       gender,
@@ -70,10 +77,16 @@ export async function profileCard(container: Container, trainer: TrainerRow, nam
         ...(debutSeconds !== undefined ? { hallOfFameDebut: { hours: Math.floor(debutSeconds / 3600), minutes: Math.floor(debutSeconds / 60) % 60, seconds: debutSeconds % 60 } } : {}),
         // GAME_STAT_LINK_BATTLE_WINS e _LOSSES: as batalhas no Colosseum contra outros jogadores
         linkBattles: { wins: trainer.linkWins, losses: trainer.linkLosses },
+        ...(versionGroup === "firered-leafgreen" && campaign ? photoAndStickers(container, campaign) : {}),
       },
     },
-    { scale: 3 },
-  ).catch((error: unknown) => {
+  };
+}
+
+export async function profileCard(container: Container, trainer: TrainerRow, name: string, guildId: string | null, side: Side, viewerId: string, link = false): Promise<V2Payload> {
+  const gender = trainerGender(trainer.gender);
+  const { input, caughtCount } = await trainerCardInput(container, trainer, name, guildId, side, link);
+  const png = await renderTrainerCard(input, { scale: 3 }).catch((error: unknown) => {
     container.logger?.warn("Falha ao desenhar o Cartão de Treinador", error);
     return undefined;
   });
@@ -91,7 +104,7 @@ export async function profileCard(container: Container, trainer: TrainerRow, nam
         "## Cartão de Treinador",
         "**" + name + "** · " + GENDER_LABELS[gender] + " · ID Nº **" + String(trainer.trainerId).padStart(5, "0") + "**",
         "💰 Dinheiro: **₽" + trainer.money.toLocaleString("pt-BR") + "**",
-        "📕 Pokédex: **" + caught.size + "**",
+        "📕 Pokédex: **" + caughtCount + "**",
       ),
     );
   }
@@ -106,6 +119,28 @@ export async function profileCard(container: Container, trainer: TrainerRow, nam
     .setStyle(ButtonStyle.Secondary);
   card.addActionRowComponents(new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(flip));
   return v2(card, files);
+}
+
+const ICON_TINTS = ["normal", "black", "pink", "sepia"] as const;
+
+/**
+ * TrainerCard_GenerateCardForLinkPlayer (trainer_card.c:895-905): os adesivos do Sticker Man (VAR_HOF_BRAG_STATE,
+ * VAR_EGG_BRAG_STATE e VAR_LINK_WIN_BRAG_STATE) e a foto do Game Corner (VAR_TRAINER_CARD_MON_ICON_1..6 e o tom).
+ */
+function photoAndStickers(container: Container, campaign: CampaignState): Pick<TrainerCardBack, "stickers" | "icons" | "iconTint"> {
+  const vars = campaign.vars;
+  const level = (name: string) => Math.max(0, Math.min(4, Number(vars[name] ?? 0) || 0));
+  const icons = [1, 2, 3, 4, 5, 6].map((slot) => {
+    const dex = Number(vars["VAR_TRAINER_CARD_MON_ICON_" + slot] ?? 0) || 0;
+    if (!dex) return null;
+    if (dex === SPECIES_EGG) return EGG_ICON;
+    const ref = container.sprites.find(String(dex));
+    return ref ? (container.sprites.iconPath(ref) ?? null) : null;
+  });
+  return {
+    stickers: [level("VAR_HOF_BRAG_STATE"), level("VAR_EGG_BRAG_STATE"), level("VAR_LINK_WIN_BRAG_STATE")],
+    ...(icons.some(Boolean) ? { icons, iconTint: ICON_TINTS[Number(vars.VAR_TRAINER_CARD_MON_ICON_TINT_IDX ?? 0)] ?? "normal" } : {}),
+  };
 }
 
 export const trainerCardButton = defineButton({

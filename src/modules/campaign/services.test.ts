@@ -790,3 +790,41 @@ test("Move Maniac (Two Island): com os dois cogumelos pergunta qual entregar e s
   assert.deepEqual(removed, []);
   assert.equal(host.state.script, undefined);
 });
+
+test("Game Corner de Celadon: a foto (₽50) guarda a equipe e o tom no cartão (UpdateTrainerCardPhotoIcons)", async () => {
+  const party: PartyMember[] = [
+    { id: 1, dex: 25, level: 12, name: "Pikachu" },
+    { id: 2, dex: 4, level: 5, egg: true },
+  ];
+  const { host } = serviceHost(party);
+  await startScript(host, "CeladonCity_GameCorner_EventScript_PhotoPrinter", mapEntry);
+  await answerScript(host, 1, mapEntry);
+  assert.equal(pauseOf(host)?.kind, "choice");
+  await answerScript(host, 2, mapEntry);
+  // field_specials.c:1710: a espécie (o ovo vira SPECIES_EGG) de cada lugar, 0 nos vazios, e o tom em VAR_0x8004
+  assert.deepEqual([1, 2, 3, 4, 5, 6].map((slot) => host.state.vars["VAR_TRAINER_CARD_MON_ICON_" + slot]), [25, 412, 0, 0, 0, 0]);
+  assert.equal(host.state.vars.VAR_TRAINER_CARD_MON_ICON_TINT_IDX, 2);
+  assert.equal(host.state.script, undefined);
+});
+
+test("Hall of Fame: a primeira entrada conta 1 (GAME_STAT_ENTERED_HOF) e a estreia do cartão não muda quando os times velhos saem", async () => {
+  const party: PartyMember[] = [{ id: 1, dex: 4, level: 60, name: "Charmander" }];
+  const { host } = serviceHost(party);
+  host.hallOfFameTeam = async () => ({ mons: [{ species: 6, nickname: "CHAMA", level: 60, personality: 1, otId: 12345, gender: "male" }], playMs: 3_600_000 });
+  await mapEntry.enterMap(host, "MAP_POKEMON_LEAGUE_HALL_OF_FAME", 5, 12, "up");
+  await settle(host);
+  assert.equal(host.state.vars.SLIDEDEX_STAT_ENTERED_HOF, 1);
+  assert.equal(host.state.vars.SLIDEDEX_STAT_FIRST_HOF_PLAY_MS, 3_600_000);
+
+  // save antigo com os 50 times guardados (HALL_OF_FAME_MAX_TEAMS) e sem o tempo da estreia
+  const old = serviceHost(party).host;
+  old.hallOfFameTeam = host.hallOfFameTeam;
+  old.state.hallOfFame = Array.from({ length: 50 }, (_, i) => ({ at: "2026-01-01T00:00:00.000Z", playMs: (i + 1) * 1000, mons: [] }));
+  old.state.vars.SLIDEDEX_STAT_ENTERED_HOF = 50;
+  await mapEntry.enterMap(old, "MAP_POKEMON_LEAGUE_HALL_OF_FAME", 5, 12, "up");
+  await settle(old);
+  assert.equal(old.state.hallOfFame?.length, 50);
+  assert.equal(old.state.hallOfFame?.[0]?.playMs, 2000, "o time mais velho saiu");
+  assert.equal(old.state.vars.SLIDEDEX_STAT_ENTERED_HOF, 51);
+  assert.equal(old.state.vars.SLIDEDEX_STAT_FIRST_HOF_PLAY_MS, 1000, "a estreia continua a do primeiro time");
+});
