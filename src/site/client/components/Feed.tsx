@@ -71,13 +71,13 @@ export function Feed() {
         <ul className="border-t-2 border-line">
           {shown.map((entry) => (
             <li key={entry.id} className={"grid grid-cols-[44px_minmax(0,1fr)] items-center gap-3 border-b-2 border-line py-3 md:grid-cols-[52px_48px_minmax(0,1fr)] md:gap-3.5 " + (freshIds.has(entry.id) ? "animate-feed" : "")}>
-              <time dateTime={new Date(entry.at).toISOString()} className={"hidden text-[12.5px] tnum md:block " + (freshIds.has(entry.id) ? "font-semibold text-red" : "text-ink-3")}>
+              <time dateTime={new Date(entry.at).toISOString()} className={"hidden text-[16px] tnum md:block " + (freshIds.has(entry.id) ? "font-semibold text-red" : "text-ink-3")}>
                 {short(entry.at, now)}
               </time>
               <Art entry={entry} />
               <div className="min-w-0">
-                <p className="feed-text text-[14.5px] leading-snug md:text-[15px]" dangerouslySetInnerHTML={{ __html: emojiHtml(entry.texto) }} />
-                <small className="mt-0.5 block text-[13px] text-ink-3">
+                <p className="feed-text text-[16px] leading-snug" dangerouslySetInnerHTML={{ __html: emojiHtml(entry.texto) }} />
+                <small className="mt-0.5 block text-[16px] text-ink-3">
                   <span className="md:hidden">{short(entry.at, now)} · </span>
                   {entry.detalhe}
                 </small>

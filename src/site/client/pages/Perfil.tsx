@@ -66,7 +66,7 @@ function Card({ p, now }: { p: Profile; now: number }) {
   const got = p.insignias.filter(Boolean).length;
   return (
     <section aria-label="Cartão de Treinador" className="win relative overflow-hidden p-4 md:p-6">
-      <div className="mb-3 flex items-center gap-2 font-round text-[12.5px] font-extrabold tracking-wide text-ink-3 uppercase">
+      <div className="mb-3 flex items-center gap-2 text-[16px] font-extrabold tracking-wide text-ink-3 uppercase">
         <span className="h-3 w-6 rounded-sm bg-red" />
         <span>Cartão de Treinador</span>
         {trainer ? <span className="ml-auto tnum">ID {trainer.id}</span> : null}
@@ -104,7 +104,7 @@ function Card({ p, now }: { p: Profile; now: number }) {
           <TrainerPhoto player={p} size={160} className="size-22 sm:size-30 md:size-38" />
         </div>
         {trainer ? (
-          <dl className="grid grid-cols-1 gap-x-6 self-end text-[14px] sm:grid-cols-2">
+          <dl className="grid grid-cols-1 gap-x-6 self-end text-[16px] sm:grid-cols-2">
             {[
               ["Dinheiro", "₽" + fmt(trainer.dinheiro)],
               ["Pokédex", fmt(trainer.pokedex)],
@@ -113,14 +113,14 @@ function Card({ p, now }: { p: Profile; now: number }) {
             ].map(([label, value]) => (
               <div key={label} className="flex items-baseline justify-between gap-3 border-b-2 border-dashed border-line py-1.5">
                 <dt className="text-ink-2">{label}</dt>
-                <dd className="font-round font-extrabold tnum">{value}</dd>
+                <dd className="font-extrabold tnum">{value}</dd>
               </div>
             ))}
           </dl>
         ) : null}
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-t-2 border-line pt-3.5">
-        <span className="text-[13px] font-semibold text-ink-2">{"Insígnias de Kanto: " + got + " de 8"}</span>
+        <span className="text-[16px] font-semibold text-ink-2">{"Insígnias de Kanto: " + got + " de 8"}</span>
         <span className="grid w-full grid-cols-8 gap-1 sm:flex sm:w-auto sm:gap-1.5">
           {p.insignias.map((owned, index) => (
             <span key={index} data-tip={BADGE_NAMES[index] + (owned ? "" : " (ainda não)")} className={"grid aspect-square place-items-center rounded-md sm:size-9 " + (owned ? "bg-bg-2" : "bg-bg-2/60")}>
@@ -146,8 +146,8 @@ function Now({ p, meta, now }: { p: Profile; meta: MapMeta | undefined; now: num
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-3">
         <div className="min-w-0">
-          <p className="truncate font-round text-[16px] font-extrabold">{place}</p>
-          <span className="flex items-center gap-1.5 text-[13px] text-ink-2 [&_.i]:size-3.5">
+          <p className="truncate text-[16px] font-extrabold">{place}</p>
+          <span className="flex items-center gap-1.5 text-[16px] text-ink-2 [&_.i]:size-3.5">
             <Icon name={online ? "navigation" : "clock"} />
             {online ? capital(p.estado ?? "jogando agora") : "Visto " + ago(live?.atualizado ?? p.atualizado, now)}
           </span>
@@ -170,8 +170,8 @@ function Team({ team }: { team: Mon[] }) {
           <span className="grid size-24 place-items-center text-ink-3 [&_.i]:size-10">
             <Icon name="egg" />
           </span>
-          <b className="font-round">Ovo</b>
-          <span className="text-[12.5px] text-ink-2">Ainda vai chocar</span>
+          <b className="">Ovo</b>
+          <span className="text-[16px] text-ink-2">Ainda vai chocar</span>
         </div>
       );
     const share = mon.max ? mon.hp / mon.max : 0;
@@ -179,8 +179,8 @@ function Team({ team }: { team: Mon[] }) {
     return (
       <Link key={index} to={"/pokedex/" + mon.especie} className="box lift flex flex-col items-center gap-1 bg-raised px-2 pt-2 pb-3 text-center">
         <img className="px size-24" src={"/img/pokemon/" + mon.especie + "/" + (mon.shiny ? "front-shiny" : "front") + ".png" + (mon.forma ? "?forma=" + mon.forma : "")} alt="" width={96} height={96} loading="lazy" />
-        <b className="max-w-full truncate font-round text-[15px]">{mon.nome}</b>
-        <span className="text-[12.5px] text-ink-2">{"Nv. " + mon.nivel + (mon.especieNome && mon.especieNome !== mon.nome ? " · " + mon.especieNome : "")}</span>
+        <b className="max-w-full truncate text-[16px]">{mon.nome}</b>
+        <span className="text-[16px] text-ink-2">{"Nv. " + mon.nivel + (mon.especieNome && mon.especieNome !== mon.nome ? " · " + mon.especieNome : "")}</span>
         <span className="meter mt-1 w-full max-w-28" data-tip={mon.hp + " de " + mon.max + " PS"}>
           <i className={color} style={{ width: Math.round(share * 100) + "%" }} />
         </span>
@@ -189,7 +189,7 @@ function Team({ team }: { team: Mon[] }) {
   });
   while (slots.length < 6)
     slots.push(
-      <div key={"vaga" + slots.length} className="grid min-h-40 place-items-center rounded-lg border-2 border-dashed border-line-2 text-[13px] text-ink-3">
+      <div key={"vaga" + slots.length} className="grid min-h-40 place-items-center rounded-lg border-2 border-dashed border-line-2 text-[16px] text-ink-3">
         Vaga livre
       </div>,
     );
@@ -199,7 +199,7 @@ function Team({ team }: { team: Mon[] }) {
 function Score({ s }: { s: NonNullable<Profile["placar"]> }) {
   const rank = (position: number | null) =>
     position ? (
-      <small className="mt-1 flex items-center gap-1 text-[12.5px] font-semibold text-red-ink [&_.i]:size-3.5">
+      <small className="mt-1 flex items-center gap-1 text-[16px] font-semibold text-red-ink [&_.i]:size-3.5">
         <Icon name="trophy" />
         {position}º no servidor
       </small>
@@ -212,7 +212,7 @@ function Score({ s }: { s: NonNullable<Profile["placar"]> }) {
       fmt(s.sequencia),
       s.sequencia === 1 ? "dia seguido no chat" : "dias seguidos no chat",
       s.vitorias || s.derrotas ? (
-        <small className="mt-1 flex items-center gap-1 text-[12.5px] font-semibold text-ink-2 [&_.i]:size-3.5">
+        <small className="mt-1 flex items-center gap-1 text-[16px] font-semibold text-ink-2 [&_.i]:size-3.5">
           <Icon name="swords" />
           {s.vitorias + " × " + s.derrotas + " contra jogadores"}
         </small>
@@ -224,7 +224,7 @@ function Score({ s }: { s: NonNullable<Profile["placar"]> }) {
       {cells.map(([value, label, extra]) => (
         <div key={label} className="box flex flex-col bg-raised px-4 py-3.5">
           <b className="pixel-2 tnum">{value}</b>
-          <span className="text-[13px] text-ink-2">{label}</span>
+          <span className="text-[16px] text-ink-2">{label}</span>
           {extra}
         </div>
       ))}
@@ -241,18 +241,18 @@ function Achievements({ list }: { list: NonNullable<Profile["conquistas"]> }) {
             <Icon name={entry.tem ? entry.icone : "lock"} />
           </span>
           <div className="min-w-0">
-            <p className="flex flex-wrap items-center gap-1.5 font-round font-extrabold">
+            <p className="flex flex-wrap items-center gap-1.5 font-extrabold">
               {entry.nome}
               {entry.titulo ? <Tag color="red">Título</Tag> : null}
             </p>
-            <span className="block text-[13px] text-ink-2">{entry.descricao}</span>
+            <span className="block text-[16px] text-ink-2">{entry.descricao}</span>
             {entry.tem ? null : (
               <span className="meter mt-1.5 block max-w-60">
                 <i className="bg-amber" style={{ width: Math.round((entry.valor / entry.meta) * 100) + "%" }} />
               </span>
             )}
           </div>
-          <span className="font-round text-[13px] font-bold text-ink-2 tnum">{entry.tem ? <Icon name="check" className="text-green" /> : fmt(entry.valor) + "/" + fmt(entry.meta)}</span>
+          <span className="text-[16px] font-bold text-ink-2 tnum">{entry.tem ? <Icon name="check" className="text-green" /> : fmt(entry.valor) + "/" + fmt(entry.meta)}</span>
         </div>
       ))}
     </div>
@@ -333,7 +333,7 @@ export default function Perfil({ name }: { name: string }) {
         </Section>
       ) : null}
       {p.conquistas ? (
-        <Section title="Conquistas" aside={<span className="text-[13px] font-semibold text-ink-3">{got + " de " + p.conquistas.length}</span>}>
+        <Section title="Conquistas" aside={<span className="text-[16px] font-semibold text-ink-3">{got + " de " + p.conquistas.length}</span>}>
           <Achievements list={p.conquistas} />
         </Section>
       ) : null}

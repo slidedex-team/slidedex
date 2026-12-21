@@ -156,7 +156,7 @@ function Editor({ info, own, onOwn }: { info: LookData; own: string; onOwn: () =
             <span key={side} className="look-walk" role="img" aria-label={"O boneco do mapa andando " + label} style={{ backgroundImage: 'url("' + walkOf(code, side) + '")' }} />
           ))}
         </div>
-        {info.pecas.length ? <p className="text-center text-[13px] text-ink-2">{info.pecas.map((entry) => entry.nome + ": " + (entry.itens.find((item) => item.id === look.pecas[entry.parte])?.nome ?? "")).join(" · ")}</p> : null}
+        {info.pecas.length ? <p className="text-center text-[16px] text-ink-2">{info.pecas.map((entry) => entry.nome + ": " + (entry.itens.find((item) => item.id === look.pecas[entry.parte])?.nome ?? "")).join(" · ")}</p> : null}
         <div className="flex flex-wrap gap-2 [&>*]:flex-1">
           {info.teste ? (
             <Button variant="ink" icon="chevron-left" onClick={onOwn}>
@@ -181,20 +181,20 @@ function Editor({ info, own, onOwn }: { info: LookData; own: string; onOwn: () =
           </Button>
         </div>
         {shownStatus ? (
-          <p className="text-center text-[13.5px] font-semibold text-ink-2" role="status" aria-live="polite">
+          <p className="text-center text-[16px] font-semibold text-ink-2" role="status" aria-live="polite">
             {shownStatus}
           </p>
         ) : null}
         {info.teste ? (
-          <p className="rounded-lg bg-amber-soft px-3.5 py-2.5 text-[13.5px] text-amber-ink">
+          <p className="rounded-lg bg-amber-soft px-3.5 py-2.5 text-[16px] text-amber-ink">
             {"Modo de teste: dá para montar o visual " + (info.menina ? "da Leaf" : "do Red") + " e ver como fica, mas ele não é salvo. No seu jogo vale só o visual " + (own === "Leaf" ? "da Leaf" : "do Red") + ", que é o do seu gênero."}
           </p>
         ) : !canSave ? (
-          <p className="rounded-lg bg-amber-soft px-3.5 py-2.5 text-[13.5px] text-amber-ink">
+          <p className="rounded-lg bg-amber-soft px-3.5 py-2.5 text-[16px] text-amber-ink">
             {info.logado ? "Você ainda não começou o jogo no Discord. Dá para experimentar o visual aqui; para salvar, use .cadastro no Discord." : "Dá para experimentar à vontade. Para salvar, entre com o Discord."}
           </p>
         ) : info.bot === false ? (
-          <p className="rounded-lg bg-amber-soft px-3.5 py-2.5 text-[13.5px] text-amber-ink">O bot não está respondendo agora: dá para montar o visual, mas ele só salva quando o bot voltar.</p>
+          <p className="rounded-lg bg-amber-soft px-3.5 py-2.5 text-[16px] text-amber-ink">O bot não está respondendo agora: dá para montar o visual, mas ele só salva quando o bot voltar.</p>
         ) : null}
       </Window>
       <div className="grid min-w-0 gap-4">
@@ -215,7 +215,7 @@ function Editor({ info, own, onOwn }: { info: LookData; own: string; onOwn: () =
                   className="flex flex-col items-center gap-1.5 rounded-lg border-2 border-transparent p-1.5 hover:bg-bg-2 aria-pressed:border-frame aria-pressed:bg-bg-2 aria-pressed:shadow-box"
                 >
                   <span className="block size-18 rounded-md bg-bg bg-no-repeat [image-rendering:pixelated]" style={{ backgroundImage: "url(" + photoOf(encode(wear(look, part.parte, item))) + ")", ...THUMB[part.parte] }} />
-                  <span className="line-clamp-2 text-center text-[12px] leading-tight font-semibold">{item.nome}</span>
+                  <span className="line-clamp-2 text-center text-[16px] leading-tight font-semibold">{item.nome}</span>
                 </button>
               );
             })}
@@ -227,7 +227,7 @@ function Editor({ info, own, onOwn }: { info: LookData; own: string; onOwn: () =
           <div className="grid gap-3.5">
             {info.cores.map((entry) => (
               <div key={entry.parte} role="group" aria-label={"Cor: " + entry.nome} className="grid grid-cols-1 gap-2 sm:grid-cols-[8rem_minmax(0,1fr)] sm:items-center">
-                <span className="font-round text-[14px] font-bold text-ink-2">{entry.nome}</span>
+                <span className="text-[16px] font-bold text-ink-2">{entry.nome}</span>
                 <div className="flex flex-wrap gap-2">
                   {entry.itens.map((item) => (
                     <button

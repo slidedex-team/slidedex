@@ -53,7 +53,7 @@ function OnlineChip() {
   const { count, ready } = useOnline();
   if (!ready) return <Skeleton variant="rect" className="h-11 w-12 opacity-40 lg:w-24" />;
   return (
-    <Link to="/mapa" data-tip={count === 1 ? "1 pessoa jogando agora" : count + " pessoas jogando agora"} className="inline-flex h-11 items-center gap-2 rounded-md bg-black/20 px-3 font-round text-[13px] font-bold text-white hover:bg-black/30 max-md:px-2.5">
+    <Link to="/mapa" data-tip={count === 1 ? "1 pessoa jogando agora" : count + " pessoas jogando agora"} className="inline-flex h-11 items-center gap-2 rounded-md bg-black/20 px-3 text-[16px] font-bold text-white shade-top hover:bg-black/30 max-md:px-2.5">
       <span className="pulse shadow-[0_0_0_2px_rgba(255,255,255,.5)]" />
       <span className="tnum">{count}</span>
       <span className="max-lg:sr-only">online</span>
@@ -82,12 +82,12 @@ function SearchButton() {
       <button
         type="button"
         onClick={openSearch}
-        className="hidden h-10 w-56 items-center gap-2 rounded-md border-2 border-frame bg-raised px-3 text-left text-[14px] text-ink-3 shadow-[inset_0_3px_0_var(--bg-2)] hover:text-ink-2 2xl:inline-flex"
+        className="hidden h-10 w-56 items-center gap-2 rounded-md border-2 border-frame bg-raised px-3 text-left text-[16px] text-ink-3 shadow-[inset_0_3px_0_var(--bg-2)] hover:text-ink-2 2xl:inline-flex"
         aria-label="Buscar jogadores, Pokémon, golpes, itens, NPCs e lugares"
       >
         <Icon name="search" />
         <span className="flex-1 truncate">Buscar…</span>
-        <kbd className="rounded border border-line-2 bg-bg-2 px-1.5 font-mono text-[12px] text-ink-2">/</kbd>
+        <kbd className="rounded border border-line-2 bg-bg-2 px-1.5 text-[16px] text-ink-2">/</kbd>
       </button>
     </>
   );
@@ -119,8 +119,8 @@ export function AccountMenu() {
       </Link>
     );
   }
-  const item = "flex min-h-11 items-center gap-3 rounded-md px-3 py-2 font-round text-[14px] font-bold leading-tight hover:bg-bg-2 [&_.i]:text-ink-2";
-  const sub = "block font-sans text-[12px] font-medium text-ink-3";
+  const item = "flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-[16px] font-bold leading-tight hover:bg-bg-2 [&_.i]:text-ink-2";
+  const sub = "block text-[16px] font-medium text-ink-3";
   return (
     <div ref={box} className="relative">
       <button
@@ -128,7 +128,7 @@ export function AccountMenu() {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className="inline-flex h-11 items-center gap-2 rounded-lg border-2 border-black/25 bg-black/15 py-0 pr-2.5 pl-1 font-round text-[14px] font-bold text-white hover:bg-black/25 max-md:border-0 max-md:bg-transparent max-md:px-0.5"
+        className="inline-flex h-11 items-center gap-2 rounded-lg border-2 border-black/25 bg-black/15 py-0 pr-2.5 pl-1 text-[16px] font-bold text-white shade-top hover:bg-black/25 max-md:border-0 max-md:bg-transparent max-md:px-0.5"
       >
         {me.avatar ? <img src={me.avatar} alt="" width={32} height={32} className="smooth size-8 rounded-full bg-bg-2" /> : <span className="av" style={{ ["--s" as string]: "32px" }} />}
         <span className="max-w-32 truncate max-lg:hidden">{me.nome ?? "Você"}</span>
@@ -137,8 +137,8 @@ export function AccountMenu() {
       {open ? (
         <div role="menu" className="win-pop absolute top-[calc(100%+8px)] right-0 z-60 w-64 animate-pop p-2.5 text-ink">
           <p className="mb-1 border-b-2 border-line px-3 pt-2 pb-2">
-            <b className="block font-round text-[15px]">{me.nome}</b>
-            <span className="text-[12.5px] text-ink-3">Entrou com o Discord</span>
+            <b className="block text-[16px]">{me.nome}</b>
+            <span className="text-[16px] text-ink-3">Entrou com o Discord</span>
           </p>
           {me.perfil ? (
             <Link role="menuitem" to={"/perfil/" + encodeURIComponent(me.perfil)} className={item}>
@@ -234,7 +234,7 @@ export function BottomTabs() {
           key={section}
           to={href}
           aria-current={section === active ? "page" : undefined}
-          className="flex h-16 flex-col items-center justify-center gap-1 font-round text-[11px] font-bold text-ink-3 aria-[current=page]:text-red [&_.i]:size-[22px]"
+          className="flex h-16 flex-col items-center justify-center gap-1 text-[16px] font-bold text-ink-3 aria-[current=page]:text-red [&_.i]:size-[22px]"
         >
           <Icon name={icon} />
           <span>{label}</span>
@@ -246,10 +246,10 @@ export function BottomTabs() {
 
 export function Footer() {
   return (
-    <footer className="border-t-4 border-top-dark bg-raised pt-6 pb-[calc(var(--tab)+28px)] text-[13px] text-ink-2 md:pb-9">
+    <footer className="border-t-4 border-top-dark bg-raised pt-6 pb-[calc(var(--tab)+28px)] text-[16px] text-ink-2 md:pb-9">
       <div className="mx-auto flex max-w-[1240px] flex-wrap justify-between gap-4 px-4 sm:px-6 md:px-7">
         <span className="max-w-3xl">SlideDex é um bot de Discord feito por fãs. Pokémon e os nomes relacionados são marcas da Nintendo, Game Freak e Creatures. Gráficos e dados dos projetos pokefirered e pokeemerald.</span>
-        <nav aria-label="Rodapé" className="flex gap-4 font-round font-bold">
+        <nav aria-label="Rodapé" className="flex gap-4 font-bold">
           <Link to="/comandos" className="hover:text-ink">Como jogar</Link>
           <Link to="/jogadores" className="hover:text-ink">Jogadores</Link>
           <Link to="/npcs" className="hover:text-ink">NPCs</Link>

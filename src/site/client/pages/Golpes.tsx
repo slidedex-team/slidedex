@@ -55,7 +55,7 @@ export default function Golpes() {
         </EmptyState>
       ) : (
         <>
-          <table className="hidden w-full border-collapse text-[14px] md:table">
+          <table className="hidden w-full border-collapse text-[16px] md:table">
             <thead>
               <tr>
                 <th className={head}>Golpe</th>
@@ -80,7 +80,7 @@ export default function Golpes() {
                   <td className={cell + " text-right tnum"}>{move.poder ?? none}</td>
                   <td className={cell + " text-right tnum"}>{move.precisao ? move.precisao + "%" : none}</td>
                   <td className={cell + " text-right tnum"}>{move.pp}</td>
-                  <td className={cell + " text-[13px] text-ink-2 max-lg:hidden"}>{move.efeito}</td>
+                  <td className={cell + " text-[16px] text-ink-2 max-lg:hidden"}>{move.efeito}</td>
                 </tr>
               ))}
             </tbody>
@@ -90,14 +90,14 @@ export default function Golpes() {
               <li key={move.slug}>
                 <Link to={"/golpes/" + move.slug} className="box flex min-h-11 items-start gap-3 bg-raised px-3 py-2.5">
                   <span className="min-w-0 flex-1">
-                    <b className="block font-round text-[15px]">{move.nome}</b>
-                    <span className="block text-[12.5px] text-ink-2">
+                    <b className="block text-[16px]">{move.nome}</b>
+                    <span className="block text-[16px] text-ink-2">
                       {move.categoria}
                       {move.poder ? " · Poder " + move.poder : ""}
                       {move.precisao ? " · " + move.precisao + "%" : ""}
                       {" · PP " + move.pp}
                     </span>
-                    {move.efeito ? <span className="mt-1 line-clamp-2 block text-[12.5px] text-ink-3">{move.efeito}</span> : null}
+                    {move.efeito ? <span className="mt-1 line-clamp-2 block text-[16px] text-ink-3">{move.efeito}</span> : null}
                   </span>
                   {move.tipo ? <TypeBadge type={move.tipo} small link={false} /> : null}
                 </Link>
