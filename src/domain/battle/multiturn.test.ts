@@ -403,6 +403,20 @@ test("LOCK_ON garante o próximo golpe (Zap Cannon não erra)", () => {
   assert.ok(checked > 0);
 });
 
+test("LOCK_ON garante o OHKO de quem mirou (Cmd_tryKO com STATUS3_ALWAYS_HITS e battlerWithSureHit)", () => {
+  let checked = 0;
+  for (let seed = 1; seed <= 12; seed++) {
+    const battle = start({ party: [mon(258, 50, { moves: moves("lock-on", "horn-drill") })], wild: mon(19, 50, { moves: moves("splash") }) }, seed);
+    const aimed = battle.submit(move(0));
+    if (!has(aimed, "took-aim")) continue;
+    checked++;
+    const shot = battle.submit(move(1));
+    assert.ok(!of(shot, "move-missed").some((event) => event.side === "player"), `seed ${seed}`);
+    assert.equal(damageTo(shot, "foe").length, 1, `seed ${seed}`);
+  }
+  assert.ok(checked > 0);
+});
+
 test("FORESIGHT deixa golpes Normal acertarem Ghost", () => {
   const battle = sureHit(start({ party: [mon(258, 30, { moves: moves("tackle", "foresight") })], wild: mon(92, 20, { moves: moves("splash") }) }));
   const before = battle.submit(move(0));
