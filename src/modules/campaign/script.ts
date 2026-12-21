@@ -275,6 +275,8 @@ const CONSTANTS: Record<string, number> = {
   MAX_COINS: 9999,
   NUM_TRAINER_FAN_CLUB_MEMBERS: 8,
   FANCLUB_MEMBER1: 0,
+  // include/constants/species.h: SPECIES_NONE (o pedido da Selphy no Resort Gorgeous volta a ele)
+  SPECIES_NONE: 0,
   SPECIES_EGG: 412,
   SEAGALLOP_VERMILION_CITY: 0,
 };

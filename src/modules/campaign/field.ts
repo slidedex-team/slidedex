@@ -3,7 +3,8 @@ import { mapEntry, settle, sweetScentEncounter, type WildEncounter } from "./eng
 import { currentMap, formatText, hasFlag, isDark, SAFARI_FLAG, sceneObjects, snapshot, startScript, type ScriptHost } from "./script.js";
 import type { FieldMove } from "./state.js";
 import { vsSeekerUsable } from "./vsSeeker.js";
-import { isOutdoors, mapLabel, type HealLocation } from "./world.js";
+import { isOutdoors, mapLabel, type HealLocation, type World } from "./world.js";
+import { regionOfMapsec } from "../region-map-render/index.js";
 
 /** Uma opção do menu de itens e golpes de campo. */
 export interface FieldAction {
@@ -43,6 +44,20 @@ export function flyDestinations(host: Pick<ScriptHost, "world" | "state" | "clos
   return host.world.healLocations
     .filter((location) => host.world.maps[location.map] && hasFlag(host.state, flyFlag(location)) && !host.closed?.has(location.map))
     .map((location) => ({ id: location.id, label: /^MAP_ROUTE\d+$/.test(location.map) ? mapLabel(location.map) + " (Centro Pokémon)" : mapLabel(location.map) }));
+}
+
+const mapsecOf = (world: World, map: string) => (world.maps[map] as { mapsec?: string } | undefined)?.mapsec;
+
+/**
+ * As cidades do mapa do Fly: o CB2_OpenFlyMap abre o mapa da região onde o jogador está (Kanto, Sevii 1-3, 4-5 ou 6-7) e o
+ * REGIONMAP_TYPE_FLY não tem o botão de trocar de mapa (MAPPERM_HAS_SWITCH_BUTTON), então entre Kanto e as ilhas só de barco.
+ */
+export function flyMapDestinations(host: Pick<ScriptHost, "world" | "state" | "closed">): { id: string; label: string }[] {
+  const region = regionOfMapsec(mapsecOf(host.world, host.state.map));
+  return flyDestinations(host).filter(({ id }) => {
+    const location = host.world.healLocations.find((entry) => entry.id === id);
+    return location !== undefined && regionOfMapsec(mapsecOf(host.world, location.map)) === region;
+  });
 }
 
 /** CutMoveRuinValleyCheck: na frente da porta do Dotted Hole (Ruin Valley, 24,25, olhando para cima), o Cut abre a porta. */
@@ -86,7 +101,7 @@ export function fieldActions(host: ScriptHost): FieldAction[] {
   if (isOutdoors(map) && !state.surfing && !safari) {
     const home = world.healLocations.find((location) => location.id === state.respawn);
     if (moves.teleport && home && world.maps[home.map]) move("teleport", "Volta para " + mapLabel(home.map));
-    if (moves.fly && flyDestinations(host).length) move("fly", "Voa para uma cidade já visitada");
+    if (moves.fly && flyMapDestinations(host).length) move("fly", "Voa para uma cidade já visitada");
   }
   return result;
 }
@@ -172,7 +187,7 @@ export async function useFieldAction(host: ScriptHost, key: string, rng: Rng): P
 /** Fly: pousa na frente do Centro Pokémon da cidade escolhida. */
 export async function flyTo(host: ScriptHost, id: string): Promise<string | undefined> {
   const location = host.world.healLocations.find((entry) => entry.id === id);
-  if (!location || !flyDestinations(host).some((entry) => entry.id === id)) return "Não dá para voar para lá.";
+  if (!location || !flyMapDestinations(host).some((entry) => entry.id === id)) return "Não dá para voar para lá.";
   if (!host.abilities?.moves.fly || !isOutdoors(currentMap(host))) return "Não dá para usar o Fly aqui.";
   host.state.frames.push(snapshot(host, host.abilities.moves.fly + " usou Fly!"));
   await mapEntry.enterMap(host, location.map, location.x, location.y, "down");

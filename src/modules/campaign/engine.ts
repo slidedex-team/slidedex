@@ -173,7 +173,15 @@ const SEAFOAM_CURRENT_MAPS = new Set(["MAP_SEAFOAM_ISLANDS_B3F", "MAP_SEAFOAM_IS
 
 /** Scripts ON_FRAME do mapa (cenas que começam sozinhas ao entrar), depois que nada mais está rodando. */
 export async function settle(host: ScriptHost): Promise<void> {
-  for (let guard = 0; guard < 4 && !host.state.script && host.state.pendingFrameScript; guard++) {
+  for (let guard = 0; guard < 4 && !host.state.script; guard++) {
+    // ProcessPlayerFieldInput: o CheckForTrainersWantingBattle vem antes do ON_FRAME a cada quadro, sem precisar de passo.
+    // Um script que vira o treinador para o jogador (o Admin2Trigger do Rocket Warehouse) já começa a batalha ali
+    const trainer = await trainerWantingBattle(host);
+    if (trainer) {
+      await trainerApproach(host, trainer);
+      continue;
+    }
+    if (!host.state.pendingFrameScript) break;
     host.state.pendingFrameScript = false;
     const label = tableScript(host, mapScript(host.world, currentMap(host), "MAP_SCRIPT_ON_FRAME_TABLE"));
     if (label) await startScript(host, label, mapEntry);
@@ -181,6 +189,34 @@ export async function settle(host: ScriptHost): Promise<void> {
   drift(host);
   // CB2_EndSafariBattle: capturou com a última Safari Ball (depois do apelido) e o jogo Safari acaba
   if (!host.state.script && hasFlag(host.state, SAFARI_FLAG) && Number(host.state.vars.SLIDEDEX_SAFARI_BALLS ?? 0) <= 0) await startScript(host, "SafariZone_EventScript_OutOfBalls", mapEntry);
+}
+
+/** CheckForTrainersWantingBattle: o treinador que vê o jogador parado (o de dupla só com dois Pokémon de pé). */
+async function trainerWantingBattle(host: ScriptHost): Promise<string | undefined> {
+  const seen = spottedBy(host);
+  if (!seen) return undefined;
+  const object = currentMap(host).objects.find((entry) => entry.id === seen);
+  if (!object || !isDoubleTrainerScript(host.world, object.script)) return seen;
+  return spottedBy(host, (await host.party()).filter((member) => !member.fainted && !member.egg).length);
+}
+
+/** O treinador vê, mostra a exclamação e anda até ficar do lado do jogador. */
+async function trainerApproach(host: ScriptHost, objectId: string): Promise<void> {
+  const { state } = host;
+  const object = currentMap(host).objects.find((entry) => entry.id === objectId);
+  if (!object) return;
+  const from = objectPosition(state, object);
+  const facing = facingBetween(from, state.player);
+  const distance = Math.abs(state.player.x - from.x) + Math.abs(state.player.y - from.y);
+  const speaker = speakerOf(object.gfx, host.rivalName);
+  state.frames.push({ ...snapshot(host, "❗"), ...(speaker ? { speaker } : {}) });
+  state.session.objects[object.id] = { ...step(from, facing, Math.max(0, distance - 1)), facing };
+  // trainer_see.c: SetTrainerMovementType e OverrideMovementTypeForObjectEvent, o treinador fica encarando
+  fixTrainerFacing(state, object.id);
+  recordMove(state, object.id, Array.from({ length: Math.max(0, distance - 1) + 1 }, (_, index) => step(from, facing, index)), facing);
+  state.player.facing = opposite(facing);
+  state.vars.VAR_LAST_TALKED = object.id;
+  await startScript(host, object.script, mapEntry, speaker);
 }
 
 export async function resumeScript(host: ScriptHost): Promise<void> {
@@ -1708,24 +1744,9 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
       await startScript(host, object.script, mapEntry, speakerOf(gfx, host.rivalName));
       break;
     }
-    case "trainer": {
-      const object = map.objects.find((entry) => entry.id === arrival.object);
-      if (!object) break;
-      // o treinador vê, mostra a exclamação e anda até ficar do lado do jogador
-      const from = objectPosition(state, object);
-      const facing = facingBetween(from, state.player);
-      const distance = Math.abs(state.player.x - from.x) + Math.abs(state.player.y - from.y);
-      const speaker = speakerOf(object.gfx, host.rivalName);
-      state.frames.push({ ...snapshot(host, "❗"), ...(speaker ? { speaker } : {}) });
-      state.session.objects[object.id] = { ...step(from, facing, Math.max(0, distance - 1)), facing };
-      // trainer_see.c: SetTrainerMovementType e OverrideMovementTypeForObjectEvent, o treinador fica encarando
-      fixTrainerFacing(state, object.id);
-      recordMove(state, object.id, Array.from({ length: Math.max(0, distance - 1) + 1 }, (_, index) => step(from, facing, index)), facing);
-      state.player.facing = opposite(facing);
-      state.vars.VAR_LAST_TALKED = object.id;
-      await startScript(host, object.script, mapEntry, speaker);
+    case "trainer":
+      await trainerApproach(host, arrival.object);
       break;
-    }
     case "bg": {
       const bg = map.bgs[arrival.index];
       if (!bg?.script) break;

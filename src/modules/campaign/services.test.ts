@@ -663,6 +663,77 @@ test("Seven Island: o treinador do e-Reader é outro jogador; o jogador escolhe 
   assert.match(host.state.frames.map((frame) => frame.text).join(" "), /Você venceu!/);
 });
 
+test("Resort Gorgeous: a Selphy começa ouvindo o desejo e, depois de mostrar o Pokémon, volta a SPECIES_NONE sem contar passos", async () => {
+  const party: PartyMember[] = [{ id: 1, dex: 25, level: 30, name: "Pikachu" }];
+  const { host } = serviceHost(party);
+  host.seenSpecies = async () => new Set([25]);
+  host.speciesByGen3Index = (index) => (index <= 251 ? index : undefined);
+  host.rng = lcgRng(7);
+  // FiveIsland_ResortGorgeous_House/scripts.inc: goto_if_ne VAR_RESORT_GORGEOUS_REQUESTED_MON, SPECIES_NONE (0)
+  await mapEntry.enterMap(host, "MAP_FIVE_ISLAND_RESORT_GORGEOUS_HOUSE", 4, 7, "up");
+  host.state.frames = [];
+  await startScript(host, "FiveIsland_ResortGorgeous_House_EventScript_Selphy", mapEntry);
+  assert.match(host.state.frames.map((frame) => frame.text).join(" "), /Por favor, ouça o meu desejo/);
+  assert.equal(host.state.vars.VAR_RESORT_GORGEOUS_REQUESTED_MON, 25);
+  host.state.vars.VAR_FACING = 2;
+  await startScript(host, "FiveIsland_ResortGorgeous_House_EventScript_Selphy", mapEntry);
+  while (host.state.script) await resumeScript(host);
+  // setvar VAR_RESORT_GORGEOUS_REQUESTED_MON, SPECIES_NONE: sem pedido, IncrementResortGorgeousStepCounter não conta
+  assert.equal(host.state.vars.VAR_RESORT_GORGEOUS_REQUESTED_MON, 0);
+  await mapEntry.enterMap(host, "MAP_FIVE_ISLAND", 10, 10, "down");
+  const found = search({ world: host.world, state: host.state });
+  const far = [...found.nodes.values()].find((node) => Math.abs(node.x - 10) + Math.abs(node.y - 10) >= 3)!;
+  for (let i = 0; i < 130; i++) goTo(host, ...((host.state.player.x === 10 && host.state.player.y === 10 ? [far.x, far.y] : [10, 10]) as [number, number]));
+  assert.equal(host.state.vars.VAR_RESORT_GORGEOUS_REQUESTED_MON, 0, "sem pedido ela não cansa de esperar");
+  await mapEntry.enterMap(host, "MAP_FIVE_ISLAND_RESORT_GORGEOUS_HOUSE", 4, 7, "up");
+  host.state.frames = [];
+  await startScript(host, "FiveIsland_ResortGorgeous_House_EventScript_Selphy", mapEntry);
+  const text = host.state.frames.map((frame) => frame.text).join(" ");
+  assert.match(text, /Por favor, ouça o meu desejo/);
+  assert.doesNotMatch(text, /Cansei de esperar/);
+});
+
+test("Rocket Warehouse: o Admin2Trigger vira o Admin para o jogador e a batalha começa ali, sem dar outro passo", async () => {
+  const { host } = serviceHost([{ id: 1, dex: 25, level: 50, name: "Pikachu" }]);
+  host.state.flags.push("FLAG_TRAINER_TEAM_ROCKET_ADMIN", "FLAG_TRAINER_TEAM_ROCKET_GRUNT_42", "FLAG_TRAINER_TEAM_ROCKET_GRUNT_47", "FLAG_TRAINER_TEAM_ROCKET_GRUNT_48");
+  await mapEntry.enterMap(host, "MAP_FIVE_ISLAND_ROCKET_WAREHOUSE", 21, 11, "right");
+  await settle(host);
+  assert.equal(host.state.script, undefined, "o Admin olha para a direita (MOVEMENT_TYPE_FACE_RIGHT)");
+  const result = goTo(host, 22, 11);
+  assert.deepEqual(result.arrival, { kind: "script", label: "FiveIsland_RocketWarehouse_EventScript_Admin2Trigger" });
+  await arrive(host, result.arrival);
+  // o coord event só vira o Admin (WalkInPlaceFasterLeft); o CheckForTrainersWantingBattle do quadro seguinte o vê
+  assert.equal(host.state.vars.VAR_MAP_SCENE_ROCKET_WAREHOUSE, 1);
+  const pause = pauseOf(host);
+  assert.equal(pause?.kind === "battle" && pause.trainer, "TRAINER_TEAM_ROCKET_ADMIN_2");
+  assert.equal(host.state.vars.VAR_LAST_TALKED, "LOCALID_WAREHOUSE_ADMIN2");
+  assert.deepEqual([host.state.player.x, host.state.player.y], [22, 11]);
+});
+
+test("Sevault Canyon: a Dança do Chansey cura a equipe uma vez por visita (DID_CHANSEY_DANCE é a FLAG_TEMP_2)", async () => {
+  const { host } = serviceHost([{ id: 1, dex: 25, level: 50, name: "Pikachu" }]);
+  let heals = 0;
+  host.heal = async () => {
+    heals++;
+  };
+  const dance = async () => {
+    await startScript(host, "SevenIsland_SevaultCanyon_House_EventScript_ChanseyDanceMan", mapEntry);
+    while (pauseOf(host)?.kind === "yesno") await answerScript(host, 1, mapEntry);
+    while (host.state.script) await resumeScript(host);
+  };
+  await mapEntry.enterMap(host, "MAP_SEVEN_ISLAND_SEVAULT_CANYON_HOUSE", 4, 7, "up");
+  await dance();
+  assert.equal(heals, 1);
+  assert.ok(host.state.flags.includes("FLAG_TEMP_2"));
+  await dance();
+  assert.equal(heals, 1, "na mesma visita ele só chama para dançar");
+  // ClearTempFieldEventData: saindo e voltando, a FLAG_TEMP_2 zera e ele dança de novo
+  await mapEntry.enterMap(host, "MAP_SEVEN_ISLAND_SEVAULT_CANYON", 14, 61, "down");
+  await mapEntry.enterMap(host, "MAP_SEVEN_ISLAND_SEVAULT_CANYON_HOUSE", 4, 7, "up");
+  await dance();
+  assert.equal(heals, 2);
+});
+
 test("Braille: o poema da Sapphire Room vira uma fala só e as direções do Dotted Hole aparecem em português", async () => {
   const { host } = serviceHost([]);
   await mapEntry.enterMap(host, "MAP_SIX_ISLAND_DOTTED_HOLE_SAPPHIRE_ROOM", 6, 9, "up");
