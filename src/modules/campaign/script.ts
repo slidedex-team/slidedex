@@ -4,7 +4,7 @@ import type { Outbreak } from "../events/rules.js";
 import type { PokemonInstance, Rng } from "../../domain/pokemon/types.js";
 import { cryptoRng, randomCall } from "../../domain/pokemon/rng.js";
 import { initRoamer, ROAMER_LEVEL, roamerSpeciesName } from "./roamer.js";
-import { cellElevation, isOutdoors, liveCell, type World, type WorldMap, type WorldObject } from "./world.js";
+import { cellElevation, isOutdoors, liveCell, type TileOverrides, type World, type WorldMap, type WorldObject } from "./world.js";
 import { hasRematches, rematchTrainer, wantsRematch } from "./vsSeeker.js";
 import { addCoins, MAX_COINS, newSlotMachine, randomMachineId } from "./slots.js";
 import { formatInches, monSize } from "./sizeRecord.js";
@@ -1149,6 +1149,13 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
       // setwarp: para onde o WarpIntoMap do código C leva depois do script (a Safari Zone sem bolas no meio da batalha)
       state.setWarp = { map: args[0]!, x: Number(value(host, args[1])), y: Number(value(host, args[2])) };
       return "next";
+    case "setescapewarp": {
+      // setescapewarp MAP, saída (255 = usa x e y), x, y: onde o Escape Rope e o Dig deixam (o Pattern Bush, que é rota, escolhe a saída mais perto)
+      const warp = Number(value(host, args[1]));
+      const exit = warp === 255 || Number.isNaN(warp) ? undefined : host.world.maps[args[0]!]?.warps[warp];
+      state.escapeWarp = { map: args[0]!, x: exit ? exit.x : Number(value(host, args[2])), y: exit ? exit.y : Number(value(host, args[3])) };
+      return "next";
+    }
     case "getplayerxy":
       state.vars[args[0]!] = state.player.x;
       state.vars[args[1]!] = state.player.y;
@@ -2610,6 +2617,45 @@ export async function warpForCableClubActivity(host: ScriptHost, entry: MapEntry
 export async function runSilently(host: ScriptHost, label: string, entry: MapEntry): Promise<void> {
   const run: ScriptRun = { stack: [{ label, pc: 0 }] };
   await execute(host, run, entry, false);
+}
+
+/**
+ * Os setmetatile do ON_LOAD de um mapa em que o jogador não está (a porta do Dotted Hole aberta, o depósito da Rocket
+ * destrancado), sem rodar nada: para a viagem enxergar o mapa como ele vai estar ao chegar.
+ */
+export function loadTiles(world: World, state: CampaignState, map: WorldMap): TileOverrides | undefined {
+  const label = mapScript(world, map, "MAP_SCRIPT_ON_LOAD");
+  if (!label) return undefined;
+  const host = { world, state: { ...state, vars: { ...state.vars } } } as unknown as ScriptHost;
+  const tiles: TileOverrides = {};
+  const compare = (op: string, a: number | string, b: number | string) =>
+    op === "eq" ? a === b : op === "ne" ? a !== b : typeof a === "number" && typeof b === "number" && (op === "lt" ? a < b : op === "le" ? a <= b : op === "gt" ? a > b : a >= b);
+  const run = (name: string, depth: number): boolean => {
+    if (depth > 8) return true;
+    for (const [op, ...args] of world.scripts.scripts[name] ?? []) {
+      if (op === "end") return true;
+      if (op === "return") return false;
+      if (op === "setmetatile") tiles[Number(value(host, args[0])) + "," + Number(value(host, args[1]))] = { metatile: args[2]!, collision: Number(value(host, args[3] ?? "0")) || 0 };
+      else if (op === "setvar") host.state.vars[args[0]!] = value(host, args[1]);
+      else if (op === "addvar") host.state.vars[args[0]!] = Number(getVar(host.state, args[0]!)) + Number(value(host, args[1]));
+      else if (op === "call" || op === "goto") {
+        if (run(args[0]!, depth + 1) || op === "goto") return true;
+      } else {
+        const branch = /^(goto|call)_if_(set|unset|defeated|not_defeated|eq|ne|lt|le|gt|ge)$/.exec(op ?? "");
+        if (!branch) continue;
+        const kind = branch[2]!;
+        const taken = kind === "set" || kind === "unset" ? hasFlag(host.state, args[0]!) === (kind === "set")
+          : kind === "defeated" || kind === "not_defeated" ? hasFlag(host.state, trainerFlag(args[0]!)) === (kind === "defeated")
+          : compare(kind, value(host, args[0]), value(host, args[1]));
+        if (!taken) continue;
+        const target = kind === "set" || kind === "unset" || kind === "defeated" || kind === "not_defeated" ? args[1]! : args[2]!;
+        if (run(target, depth + 1) || branch[1] === "goto") return true;
+      }
+    }
+    return false;
+  };
+  run(label, 0);
+  return Object.keys(tiles).length ? tiles : undefined;
 }
 
 export function mapScript(world: World, map: WorldMap, type: string): string | undefined {

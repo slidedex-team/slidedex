@@ -42,6 +42,8 @@ export interface Actor {
   sai?: boolean;
   /** a viagem corta a árvore (ou quebra a pedra) neste momento do relógio do servidor e, saindo do mapa, ela volta */
   corte?: [number, number?];
+  /** o VS Seeker achou revanche com ele: o balão "!!" (MOVEMENT_ACTION_EMOTE_DOUBLE_EXCL_MARK) em cima da cabeça */
+  revanche?: boolean;
 }
 
 export interface Step {

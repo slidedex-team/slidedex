@@ -24,8 +24,18 @@ let cache: Map<string, Place> | undefined;
 export function places(): Map<string, Place> {
   if (cache) return cache;
   cache = new Map();
-  for (const id of Object.keys(loadWorld().maps)) {
-    const label = baseLabel(mapLabel(id));
+  const ids = Object.keys(loadWorld().maps);
+  // o andar de cima com o nome genérico ("Centro Pokémon (2º andar)") fica com o nome do térreo ("Centro Pokémon de Viridian")
+  const stem = (id: string) => id.replace(/_(B?\d+F)$/, "");
+  const floors = new Map<string, string[]>();
+  for (const id of ids) floors.set(stem(id), [...(floors.get(stem(id)) ?? []), id]);
+  const labelOf = (id: string) => {
+    const base = baseLabel(mapLabel(id));
+    const specific = (floors.get(stem(id)) ?? []).map((other) => baseLabel(mapLabel(other))).find((other) => other !== base && other.startsWith(base));
+    return specific ?? base;
+  };
+  for (const id of ids) {
+    const label = labelOf(id);
     const key = norm(label);
     if (!key) continue;
     const place = cache.get(key) ?? { key, label, maps: [] };

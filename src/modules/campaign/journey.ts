@@ -2,7 +2,7 @@ import { arrive, behaviorName, gfxLabel, isForcedMovementTile, isQuietTrigger, i
 import { flyDestinations } from "./field.js";
 import { syncGameRng } from "./gameRng.js";
 import { placeEmoji, placeOf } from "./overworldEmojis.js";
-import { biking, currentMap, getVar, hasFlag, isDark, sceneObjects, scriptTrainer, setFlag, step, trainerFlag, type FieldParty, type ScriptHost } from "./script.js";
+import { biking, currentMap, getVar, hasFlag, isDark, loadTiles, sceneObjects, scriptTrainer, setFlag, step, trainerFlag, type FieldParty, type ScriptHost } from "./script.js";
 import type { Arrival, CampaignState, Facing, FieldAbilities, FieldMove, Journey } from "./state.js";
 import { cellAt, cellCollision, cellElevation, cellEncounter, isSurfable, liveCell, mapLabel, type World, type WorldMap } from "./world.js";
 
@@ -21,8 +21,8 @@ export function journeyStepMs(map: WorldMap, state: CampaignState, water = Boole
 
 /** Portarias das rotas e a Underground Path: são prédios, mas ficam no caminho entre dois lugares. */
 const GATE = /^MAP_ROUTE\d+_[A-Z0-9_]*(ENTRANCE|BUILDING)(_1F)?$|^MAP_UNDERGROUND_PATH_/;
-/** Onde a viagem não entra: a Safari Zone (passos contados), a Trainer Tower e as ilhas do navio. */
-const CLOSED = /SAFARI_ZONE|TRAINER_TOWER|NAVEL_ROCK|BIRTH_ISLAND/;
+/** Onde a viagem não entra: a Safari Zone (passos contados), o prédio da Trainer Tower e as ilhas do navio (os arredores da torre são rota). */
+const CLOSED = /SAFARI_ZONE|^MAP_TRAINER_TOWER|NAVEL_ROCK|BIRTH_ISLAND/;
 
 /** Casa com porta na frente e nos fundos (a casa assaltada de Cerulean): atalho entre dois pontos da cidade. */
 function throughHouse(world: World, map: WorldMap): boolean {
@@ -281,7 +281,8 @@ function explore(host: Walker, target?: JourneyTarget, avoid?: ReadonlySet<strin
     }
     const map = world.maps[id]!;
     const here = id === state.map;
-    const mapState: CampaignState = here ? state : { ...state, map: id, vars: temp, session: { objects: {}, hidden: [], shown: [] } };
+    const tiles = here ? undefined : loadTiles(world, { ...state, map: id, vars: temp }, map);
+    const mapState: CampaignState = here ? state : { ...state, map: id, vars: temp, session: { objects: {}, hidden: [], shown: [], ...(tiles ? { tiles } : {}) } };
     const walker: Walker = { world, state: mapState, objects: sceneObjects(world, mapState).filter((object) => !clearable(host, object.gfx)), ...(host.abilities ? { abilities: host.abilities } : {}) };
     const triggers = new Set<number>();
     for (const coord of map.coords) {

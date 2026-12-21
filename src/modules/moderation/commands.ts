@@ -1,6 +1,7 @@
 import { PermissionFlagsBits, type Message } from "discord.js";
 import type { Container } from "../../core/container.js";
-import { GLOBAL, parseDuration, untilText, type ModLog } from "./moderation.js";
+import { notifyPlayer } from "../playerThreads/notify.js";
+import { closedText, GLOBAL, parseDuration, untilText, type ModLog } from "./moderation.js";
 import { placeFrom } from "./places.js";
 import { unstick } from "./unstuck.js";
 
@@ -102,6 +103,12 @@ export async function moderationCommand(container: Container, message: Message<t
   const words = rest.filter((token) => token.toLowerCase() !== "global");
   const by = message.author.id;
   const log = (what: string) => container.logger.info("[mod] " + by + " em " + guild.id + ": " + what);
+  // o aviso para o jogador no tópico de jogo dele (marcando), na DM ou nada, como ele escolheu nas Opções
+  const tell = async (userId: string, line: string) => {
+    const row = await container.campaigns?.get(userId).catch(() => undefined);
+    if (!row || !message.client) return;
+    await notifyPlayer(message.client, container, row.state, { guildId: guild.id, channelId: row.channelId }, userId, line).catch(() => false);
+  };
 
   switch (action) {
     case "banir": {
@@ -154,7 +161,9 @@ export async function moderationCommand(container: Container, message: Message<t
       const reason = rest.join(" ").trim().slice(0, 300) || undefined;
       const until = duration ? now + duration : undefined;
       const { place } = found;
-      await moderation.lock({ guildId: scope, place: place.key, label: place.label, maps: place.maps, ...(target ? { userId: target } : {}), by, at: now, ...(until ? { until } : {}), ...(reason ? { reason } : {}) });
+      const lock = { guildId: scope, place: place.key, label: place.label, maps: place.maps, ...(target ? { userId: target } : {}), by, at: now, ...(until ? { until } : {}), ...(reason ? { reason } : {}) };
+      await moderation.lock(lock);
+      if (target) await tell(target, closedText(lock));
       log((target ? "barrou " + target + " de " : "fechou ") + place.label + (scope === GLOBAL ? " (global)" : ""));
       const who = target ? "<@" + target + "> não entra mais em" : "Ninguém " + (scope === GLOBAL ? "de nenhum servidor" : "deste servidor") + " entra mais em";
       return { ok: true, text: "🚧 " + who + " **" + place.label + "**, " + untilText(until) + "." + (reason ? "\n**Motivo:** " + reason : "") + "\n-# Vale andando, viajando e de Fly (" + place.maps.length + (place.maps.length === 1 ? " mapa" : " mapas") + "). Quem já está lá dentro pode sair; para tirar alguém preso, use `" + prefix + "adm destravar @jogador`." };
@@ -168,6 +177,7 @@ export async function moderationCommand(container: Container, message: Message<t
       const had = await moderation.unlock(target ? guild.id : scope, found.place.key, target, by, now);
       if (!had) return { ok: false, text: "**" + found.place.label + "** não está " + (target ? "barrado para <@" + target + ">" : "fechado " + (scope === GLOBAL ? "em todos os servidores" : "neste servidor")) + "." };
       log((target ? "liberou " + target + " em " : "abriu ") + had.label);
+      if (target) await tell(target, "✅ A moderação do servidor liberou **" + had.label + "** para você de novo.");
       return { ok: true, text: "✅ " + (target ? "<@" + target + "> pode entrar de novo em **" + had.label + "**." : "**" + had.label + "** está aberto de novo" + (scope === GLOBAL ? " em todos os servidores." : " neste servidor.")) };
     }
     case "fechados": {
@@ -183,6 +193,7 @@ export async function moderationCommand(container: Container, message: Message<t
       if (!done.ok) return done;
       await moderation.logUnstuck(guild.id, target, by, done.from, now);
       log("destravou " + target + " (" + done.from + " -> " + done.to + ")");
+      await tell(target, "🧭 A moderação do servidor tirou você de **" + done.from + "** e levou para **" + done.to + "**. A viagem e a cena que estavam rodando pararam. Use `" + prefix + "jogar` para continuar.");
       return { ok: true, text: "🧭 <@" + target + "> saiu de **" + done.from + "** e está em **" + done.to + "**. A viagem e a cena que estavam rodando pararam; no próximo `" + prefix + "jogar` ele vê o aviso." };
     }
     default:

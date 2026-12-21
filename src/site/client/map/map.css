@@ -113,6 +113,7 @@
 .mk.dark-off{display:none}
 .luz{position:absolute;z-index:1;display:block;max-width:none;image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none}
 .soon-veil{position:absolute;background:rgba(10,12,16,.55);display:grid;place-items:center;pointer-events:none}
+.closed-veil{background:repeating-linear-gradient(135deg,rgba(10,12,16,.5) 0 12px,rgba(10,12,16,.62) 12px 24px)}
 .soon-veil span{font-family:var(--f-d);font-weight:800;color:#fff;background:rgba(0,0,0,.5);border-radius:999px;padding:.3em .8em}
 
 /* jogadores no mapa: o rótulo é uma pílula escura (você em vermelho) e o balão é branco, do tamanho da tela em qualquer zoom */
@@ -153,6 +154,10 @@
 .trail.alt .casing{opacity:.7}
 .trail-end{position:absolute;z-index:2;width:calc(24px*var(--inv));height:calc(24px*var(--inv));transform:translate(-50%,-100%);display:grid;place-items:center;background:#2b6de8;color:#fff;border-radius:50% 50% 50% 0;rotate:-45deg;box-shadow:0 0 0 calc(2px*var(--inv)) #fff;pointer-events:none}
 .trail-end .i{width:58%;height:58%;rotate:45deg}
+.trip-stop{position:absolute;z-index:2;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:4px;box-shadow:inset 0 0 0 calc(2px*var(--inv)) var(--red),0 0 0 calc(1px*var(--inv)) #fff}
+.trip-stop .i{position:absolute;right:calc(-10px*var(--inv));bottom:calc(-10px*var(--inv));width:calc(15px*var(--inv));height:calc(15px*var(--inv));padding:calc(2.5px*var(--inv));border-radius:50%;background:var(--red);color:#fff;box-shadow:0 0 0 calc(1.5px*var(--inv)) #fff}
+.trip-stop.scene{box-shadow:inset 0 0 0 calc(2px*var(--inv)) #7a4fd0,0 0 0 calc(1px*var(--inv)) #fff}
+.trip-stop.scene .i{background:#7a4fd0}
 .ctx-pin{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:4px;box-shadow:inset 0 0 0 2px #fff,0 0 0 2px var(--red);pointer-events:none;z-index:3;animation:pinblink 1s ease-in-out infinite}
 @keyframes pinblink{50%{opacity:.4}}
 .ctx{position:absolute;z-index:6;min-width:220px;max-width:320px;transform:translate(calc(12px*var(--inv)),calc(-12px*var(--inv))) scale(var(--inv));transform-origin:0 0;padding:6px;background:var(--bg-raised);border-radius:var(--r-m);box-shadow:var(--sh-3);cursor:default;animation:ctxin .18s var(--ease-out)}

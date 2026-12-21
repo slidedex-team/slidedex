@@ -115,6 +115,8 @@ export class Moderation {
     await this.log({ guildId: ban.guildId, at: ban.at, by: ban.by, action: "banir", target: ban.userId, ...(ban.until ? { until: ban.until } : {}), ...(ban.reason ? { reason: ban.reason } : {}) });
   }
 
+  /** Um lugar fechou ou abriu: o site recebe de novo quem mudou (undefined: todo mundo). */
+  onPlaceChange: ((userId?: string) => void) | undefined;
   private readonly locks = new Map<string, PlaceLock>();
   private locksLoading: Promise<void> | undefined;
 
@@ -135,6 +137,7 @@ export class Moderation {
     const key = lockKey(lock.guildId, lock.place, lock.userId);
     this.locks.set(key, lock);
     await this.rooms?.save("mod-place", key, lock, lock.until ?? lock.at + FOREVER);
+    this.onPlaceChange?.(lock.userId);
     await this.log({ guildId: lock.guildId, at: lock.at, by: lock.by, action: lock.userId ? "barrar" : "fechar", target: lock.userId ?? "", place: lock.label, ...(lock.until ? { until: lock.until } : {}), ...(lock.reason ? { reason: lock.reason } : {}) });
   }
 
@@ -145,6 +148,7 @@ export class Moderation {
     const had = this.locks.get(key);
     this.locks.delete(key);
     await this.rooms?.delete("mod-place", key);
+    if (had) this.onPlaceChange?.(userId);
     if (had) await this.log({ guildId, at: now, by, action: userId ? "liberar" : "abrir", target: userId ?? "", place: had.label });
     return had;
   }

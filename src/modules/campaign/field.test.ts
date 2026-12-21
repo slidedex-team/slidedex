@@ -3,6 +3,7 @@ import { test } from "node:test";
 import type { Rng } from "../../domain/pokemon/types.js";
 import { arrive, encounterStep, fishBite, grassRoute, mapEntry, reachable, search, walk } from "./engine.js";
 import { fieldActions, flyDestinations, flyTo, useFieldAction } from "./field.js";
+import { planJourney } from "./journey.js";
 import { snapshot, type ScriptHost } from "./script.js";
 import { newGame, type FieldAbilities } from "./state.js";
 import { cellAt, cellCollision, cellEncounter, isSurfable, loadWorld, type World } from "./world.js";
@@ -114,6 +115,48 @@ test("Escape Rope: entrando no Mt. Moon pela Route 4, a corda leva de volta para
   assert.equal(host.state.map, "MAP_ROUTE4");
   assert.deepEqual([host.state.player.x, host.state.player.y], [19, 6]);
   assert.equal(bag.get("ITEM_ESCAPE_ROPE"), 0);
+});
+
+test("Escape Rope no Pattern Bush (que é rota): setescapewarp leva para a saída do lado por onde entrou", async () => {
+  for (const [x, back] of [[45, 45], [64, 64]] as const) {
+    const { host, bag } = fakeHost({ moves: {}, rods: [], items: ["escape-rope"] });
+    bag.set("ITEM_ESCAPE_ROPE", 1);
+    place(host, "MAP_SIX_ISLAND_GREEN_PATH", x, 11, "up");
+    host.state.escapeWarp = { map: "MAP_ROUTE4", x: 19, y: 6 };
+    const route = reachable(host).find((entry) => /Pattern Bush/.test(entry.destination.label))!;
+    assert.ok(route, "entrada do Pattern Bush");
+    await arrive(host, walk(host, route, never).arrival);
+    assert.equal(host.state.map, "MAP_SIX_ISLAND_PATTERN_BUSH");
+    assert.deepEqual(host.state.escapeWarp, { map: "MAP_SIX_ISLAND_GREEN_PATH", x: back, y: 10 });
+    await useFieldAction(host, "f:escape-rope", zero);
+    assert.equal(host.state.map, "MAP_SIX_ISLAND_GREEN_PATH");
+  }
+});
+
+test("Dotted Hole: o Cut na frente da porta com braile (Ruin Valley 24,25, olhando para cima) abre a porta, e a viagem passa a entrar", async () => {
+  const { host } = fakeHost({ moves: { cut: "Farfetch'd" }, rods: [], items: [] });
+  host.state.flags.push("FLAG_HIDE_RUIN_VALLEY_SCIENTIST");
+  place(host, "MAP_SIX_ISLAND_RUIN_VALLEY", 24, 26, "up");
+  assert.ok(!fieldActions(host).some((action) => action.key === "f:cut"), "longe da porta, nada");
+  place(host, "MAP_SIX_ISLAND_RUIN_VALLEY", 24, 25, "up");
+  assert.equal(planJourney(host, { map: "MAP_SIX_ISLAND_DOTTED_HOLE_1F" }), null, "porta fechada");
+  assert.ok(fieldActions(host).some((action) => action.key === "f:cut"));
+  await useFieldAction(host, "f:cut", zero);
+  assert.ok(host.state.flags.includes("FLAG_USED_CUT_ON_RUIN_VALLEY_BRAILLE"));
+  assert.ok(!fieldActions(host).some((action) => action.key === "f:cut"), "só uma vez");
+  assert.ok(planJourney(host, { map: "MAP_SIX_ISLAND_DOTTED_HOLE_1F" }), "a porta aberta leva para dentro");
+  // de outro mapa, a viagem enxerga a porta aberta pelo ON_LOAD
+  place(host, "MAP_SIX_ISLAND", 11, 12);
+  host.state.session = { objects: {}, hidden: [], shown: [] };
+  assert.ok(planJourney({ ...host, abilities: { moves: { surf: "Lapras" }, rods: [], items: [] } }, { map: "MAP_SIX_ISLAND_DOTTED_HOLE_1F" }));
+});
+
+test("escada de pedra (altura 0): o próximo passo vale para qualquer altura, então a entrada do Sevault Canyon leva ao Canyon e a Tanoby", () => {
+  const { host } = fakeHost({ moves: { surf: "Lapras" }, rods: [], items: [] });
+  place(host, "MAP_SEVEN_ISLAND", 12, 4);
+  assert.ok(planJourney(host, { map: "MAP_SEVEN_ISLAND_SEVAULT_CANYON" }));
+  assert.ok(planJourney(host, { map: "MAP_SEVEN_ISLAND_TANOBY_RUINS" }));
+  assert.ok(planJourney(host, { map: "MAP_SEVEN_ISLAND_TRAINER_TOWER" }), "os arredores da Trainer Tower são rota");
 });
 
 test("Teleport e Fly: voltam para o último Centro e voam para cidades já visitadas", async () => {

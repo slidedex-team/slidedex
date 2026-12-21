@@ -187,6 +187,22 @@ test("mapa do site: o treinador que te viu fica te encarando (FACE_<lado>) até 
   const seen = await camper();
   assert.equal(seen.m, "FACE_RIGHT");
   assert.equal(seen.l, "right");
+  assert.equal(seen.revanche, undefined);
+  await sync({ objects: {}, hidden: [], shown: [], rematches: { obj4: 1 } });
+  assert.equal((await camper()).revanche, true, "o VS Seeker achou revanche: o balão !! em cima dele");
+});
+
+test("mapa do site: os efeitos (.estado) e os lugares fechados pela moderação só para o próprio jogador", async () => {
+  const site = await createSite({ env: ENV });
+  const cookies = parseCookies(sessionCookie(authConfig(ENV)!, { id: USER, name: "ash", avatar: null, guilds: ["111111111111111111"] }).split(";")[0]);
+  const condition = { repel: { steps: 40, again: "repel", againLabel: "Repel" }, poisonNext: 2, party: [{ species: 25, name: "Pikachu", level: 9, hp: 5, maxHp: 30, status: "poison" }, { species: 999, name: "Hack", level: 1, hp: 1, maxHp: 1, status: "zumbi" }], daycare: [] };
+  await site.handle({ method: "POST", pathname: "/api/sincronizar", search: new URLSearchParams(), cookies: {}, authorization: "Bearer token-teste", body: { players: [{ userId: USER, name: "ash", female: false, guilds: ["111111111111111111"], updatedAt: Date.now(), travel: { abilities: { moves: {}, rods: [], items: [] }, repels: [], channel: true, condition, closed: ["MAP_ROUTE2"] }, state: { map: "MAP_VIRIDIAN_CITY", player: { x: 10, y: 10, facing: "down", elevation: 3 }, flags: [], vars: {}, visited: ["MAP_VIRIDIAN_CITY"] } }] } });
+  const reply = await site.handle({ method: "GET", pathname: "/api/eu/mapa", search: new URLSearchParams(), cookies });
+  const jogo = JSON.parse(reply.body.toString()).jogo;
+  assert.deepEqual(jogo.fechados, ["MAP_ROUTE2"]);
+  assert.equal(jogo.condicao.repel.steps, 40);
+  assert.equal(jogo.condicao.party[0].slug, "pikachu");
+  assert.equal(jogo.condicao.party[1].status, null, "status que não existe no jogo não passa");
 });
 
 test("mapa do site: a cena (o Oak indo até você), a árvore que a viagem corta e o mapa visto pelo jogo de outro", { skip: !hasAssets && "sem assets (npm run assets)" }, async () => {

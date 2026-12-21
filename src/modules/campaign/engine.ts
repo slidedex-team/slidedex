@@ -454,7 +454,9 @@ function stepOnce(host: Walker, map: WorldMap, from: Node, facing: Facing): { no
   const z = cellElevation(cell);
   if (!elevationOk(from.z, z)) return null;
   if (blockedByObject(host, target.x, target.y)) return null;
-  return { node: { ...target, z: z === 0 || z === 15 ? from.z : z }, cost: 1 };
+  // ObjectEventUpdateElevation: no bloco de altura 0 (a escada de pedra) a altura vira 0 e o próximo passo vale para qualquer altura; 15 (ou saindo de um 15) não muda
+  const fromCell = liveCell(map, tiles, from.x, from.y);
+  return { node: { ...target, z: z === 15 || (fromCell !== undefined && cellElevation(fromCell) === 15) ? from.z : z }, cost: 1 };
 }
 
 const reachCache = new Map<string, Map<string, number>>();

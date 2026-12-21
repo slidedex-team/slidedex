@@ -27,6 +27,44 @@ const JUMP_MS = 220;
  * flores, areia na beira, fontes), as pessoas (paradas, olhando em volta, andando na área delas) e o pedaço de cima
  * do mapa (telhados, copas) por cima delas. Desenha só o que aparece na tela e só quando algo muda.
  */
+/** O balão do emote "!!" (16x16, pixel a pixel): branco com contorno escuro, a ponta embaixo e as duas exclamações. */
+let emote: HTMLCanvasElement | null = null;
+function rematchEmote(): HTMLCanvasElement {
+  if (emote) return emote;
+  const rows = [
+    "................",
+    "..############..",
+    ".#............#.",
+    "#..............#",
+    "#....##..##....#",
+    "#....##..##....#",
+    "#....##..##....#",
+    "#....##..##....#",
+    "#....##..##....#",
+    "#..............#",
+    "#....##..##....#",
+    ".#............#.",
+    "..#####..#####..",
+    "......#..#......",
+    ".......##.......",
+    "................",
+  ];
+  emote = document.createElement("canvas");
+  emote.width = 16;
+  emote.height = 16;
+  const c = emote.getContext("2d")!;
+  const inside = (x: number, y: number) => y >= 2 && y <= 11 && x >= 1 && x <= 14 && !((y === 2 || y === 11) && (x === 1 || x === 14)) || (y === 12 && x >= 7 && x <= 8) || (y === 13 && x >= 7 && x <= 8);
+  rows.forEach((row, y) =>
+    [...row].forEach((cell, x) => {
+      if (cell === "#") c.fillStyle = "#303030";
+      else if (inside(x, y)) c.fillStyle = "#ffffff";
+      else return;
+      c.fillRect(x, y, 1, 1);
+    }),
+  );
+  return emote;
+}
+
 export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | undefined, serverClock: () => number = Date.now) {
   const canvas = document.createElement("canvas");
   canvas.className = "map-scene";
@@ -340,6 +378,12 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
         c.restore();
       } else blit(sheet, spot.frame * a.w, 0, a.w, a.h, x, y);
       c.globalAlpha = 1;
+    }
+    // o balão "!!" de quem quer revanche (VS Seeker), em cima da cabeça, por cima de tudo
+    for (const { state, spot } of shown) {
+      const a = state.a;
+      if (!a.revanche || state.alpha <= 0) continue;
+      blit(rematchEmote(), 0, 0, 16, 16, spot.x, spot.y + 16 - a.h - 16);
     }
     // o pedaço de cima do mapa (telhado, copa, ponte) por cima de quem passa embaixo
     for (const { state, spot } of shown) {

@@ -508,8 +508,12 @@ export function startMap(data: any): () => void {
     markerNodes = [];
     shownMarkers = "";
     culledAt = { tx: NaN, ty: NaN, zoom: NaN, size: "" };
+    // os lugares fechados pela moderação para você: um véu com "Fechado" (em Kanto, no contorno; dentro, no mapa todo)
+    const closed = new Set<string>(personal() && !lens && me.fechados ? me.fechados : []);
+    if (closed.has(view.id)) stage.append(keep(el("div", { class: "soon-veil closed-veil", style: box({ x: 0, y: 0, w: view.width, h: view.height }) }, el("span", { style: "font-size:calc(12px*var(--inv))" }, "Fechado pela moderação"))));
     for (const area of view.areas) {
       if (view.id !== data.region) continue;
+      if (!area.soon && closed.has(area.map)) stage.append(keep(el("div", { class: "soon-veil closed-veil", style: box(area), "data-tip": area.label + ": fechado pela moderação do servidor" }, el("span", { style: "font-size:calc(12px*var(--inv))" }, "Fechado"))));
       if (area.soon) stage.append(keep(el("div", { class: "soon-veil", style: box(area) }, el("span", { style: "font-size:calc(12px*var(--inv))" }, area.label + ": em breve"))));
       else stage.append(keep(el("div", { class: "area-tag", style: "left:" + (area.x + 4) + "px;top:" + (area.y + 4) + "px;font-size:calc(12px*var(--inv));padding:calc(3px*var(--inv)) calc(6px*var(--inv))" }, area.label)));
     }
@@ -699,8 +703,11 @@ export function startMap(data: any): () => void {
   const FOLLOW_KEY = "slidedex.seguindo";
   let following: string | null = null;
   let followPaused = false;
+  let followHere = false;
+  let followData: any = null;
   try {
     following = localStorage.getItem(FOLLOW_KEY) || null;
+    if (following) followData = JSON.parse(localStorage.getItem(FOLLOW_KEY + ".quem") || "null");
   } catch {}
   const wantsPlayer = new URLSearchParams(location.search).get("jogador");
   function setPlayers(list: Player[], all: boolean) {
@@ -728,11 +735,11 @@ export function startMap(data: any): () => void {
         known.node = null;
       }
     }
-    if (following && people.has(following) && !followBox.firstChild) {
-      // recarregou a página seguindo alguém: volta até a pessoa e continua
+    if (following && people.has(following) && !followHere) {
+      // recarregou a página (ou a pessoa voltou para o mapa) seguindo alguém: volta até ela e continua
       if (view && !followPaused) focusPlayer(following, false);
       renderFollow();
-    }
+    } else if (following && all && !people.has(following) && !followBox.firstChild) renderFollow();
     if (view) {
       placeLights();
       placePeople();
@@ -753,6 +760,7 @@ export function startMap(data: any): () => void {
     people.get(id)?.node?.remove();
     people.delete(id);
     if (picked === id) closePlayerCard();
+    if (following === id) renderFollow();
   }
   /** Põe cada boneco no lugar (chamado a cada quadro enquanto alguém anda; parado, nada muda). */
   function placePeople(now = performance.now()) {
@@ -1004,9 +1012,19 @@ export function startMap(data: any): () => void {
   /** A pílula de baixo: quem você segue, Voltar quando arrastou o mapa (pausa) e Parar, o único jeito de desligar. */
   function renderFollow() {
     const person = following ? people.get(following) : null;
-    if (!following || !person) return followBox.replaceChildren();
-    const back = followPaused ? el("button", { type: "button", onclick: () => startFollowing(following!) }, "Voltar") : null;
-    followBox.replaceChildren(el("div", { class: "follow" + (followPaused ? " paused" : ""), role: "status" }, avatar(person.data, 30), el("span", null, (followPaused ? "Seguindo (pausado) " : "Seguindo ") + nameOf(person.data)), back, el("button", { type: "button", onclick: stopFollowing }, "Parar")));
+    if (person) {
+      followData = person.data;
+      try {
+        localStorage.setItem(FOLLOW_KEY + ".quem", JSON.stringify(person.data));
+      } catch {}
+    }
+    followHere = Boolean(person);
+    if (!following || !followData) return followBox.replaceChildren();
+    // saiu do mapa (fechou o jogo, ou o site deixou de ver): a pílula fica, e quando ele voltar o mapa segue de novo
+    const away = !person;
+    const back = followPaused && !away ? el("button", { type: "button", onclick: () => startFollowing(following!) }, "Voltar") : null;
+    const label = away ? nameOf(followData) + " saiu do mapa" : (followPaused ? "Seguindo (pausado) " : "Seguindo ") + nameOf(followData);
+    followBox.replaceChildren(el("div", { class: "follow" + (followPaused || away ? " paused" : ""), role: "status" }, avatar(followData, 30), el("span", null, label), back, el("button", { type: "button", onclick: stopFollowing }, "Parar")));
   }
   function pauseFollowing() {
     if (!following || followPaused) return;
@@ -1085,8 +1103,11 @@ export function startMap(data: any): () => void {
   function stopFollowing() {
     following = null;
     followPaused = false;
+    followData = null;
+    followHere = false;
     try {
       localStorage.removeItem(FOLLOW_KEY);
+      localStorage.removeItem(FOLLOW_KEY + ".quem");
     } catch {}
     followBox.replaceChildren();
     if (picked) renderPlayerCard();
@@ -1488,6 +1509,8 @@ export function startMap(data: any): () => void {
   // o caminho desenhado no mapa e o boneco andando por ele até a próxima parada.
   let travel: any = null;
   let route: any = null;
+  /** As paradas que a prévia prevê (treinador que vê o caminho, cena da história), marcadas no mapa só com o trajeto dela. */
+  let routeStops: { route: any; stops: { kind: "trainer" | "scene"; nome: string; ponto: any }[] } | null = null;
   let waiting: any = null;
   /** O último ponto clicado no mapa (a viagem vai até o bloco exato). */
   let clicked: any = null;
@@ -1669,6 +1692,7 @@ export function startMap(data: any): () => void {
       // de partir logo embaixo e, por último, o que tem no caminho escolhido
       const render = () => {
         route = chosen.caminho;
+        routeStops = chosen.previa ? { route, stops: [...chosen.previa.treinadores.map((trainer) => ({ kind: "trainer" as const, nome: trainer.nome, ponto: trainer.ponto })), ...chosen.previa.cenas.map((scene) => ({ kind: "scene" as const, nome: "Cena da história · " + scene.lugar, ponto: scene.ponto }))] } : null;
         altRoutes = rotas.filter((rota) => rota !== chosen).map((rota) => rota.caminho);
         drawTravel();
         const parts = [head("footprints", "you", "Viagem até " + plan.nome, chosen.nomes.join(" → "))];
@@ -1784,7 +1808,7 @@ export function startMap(data: any): () => void {
   let altRoutes: any[] = [];
   function drawTravel() {
     if (!view) return;
-    for (const node of stage.querySelectorAll<HTMLElement>(".trail, .trail-end")) node.remove();
+    for (const node of stage.querySelectorAll<HTMLElement>(".trail, .trail-end, .trip-stop")) node.remove();
     trailRuns = [];
     if (!route || !route.length) {
       walker?.remove();
@@ -1851,6 +1875,10 @@ export function startMap(data: any): () => void {
     }
     const last = route[route.length - 1];
     if (last.v === view.id) stage.append(el("div", { class: "trail-end", style: "left:" + last.x + "px;top:" + last.y + "px", "data-tip": "Destino" }, icon("flag")));
+    // antes de partir: onde a viagem deve parar (o treinador que vê o caminho, a cena), no ponto do mapa
+    if (routeStops && routeStops.route === route && !(travel && travel.viagem))
+      for (const stop of routeStops.stops)
+        if (stop.ponto && stop.ponto.v === view.id) stage.append(el("div", { class: "trip-stop " + stop.kind, style: "left:" + stop.ponto.x + "px;top:" + stop.ponto.y + "px", "data-tip": stop.kind === "trainer" ? stop.nome + " vê o caminho: a viagem para numa batalha" : stop.nome }, icon(stop.kind === "trainer" ? "swords" : "clapperboard")));
     lastDone = "";
     const now = tripNow();
     placeWalker(now);
@@ -2840,6 +2868,9 @@ export function startMap(data: any): () => void {
     const moved = JSON.stringify(update.voce) !== JSON.stringify(me.voce);
     const darkChanged = JSON.stringify(update.escuro || null) !== JSON.stringify(me.escuro || null);
     const tripChanged = (update.viagem || null) !== (me.viagem || null);
+    const closedChanged = "fechados" in update && JSON.stringify(update.fechados || []) !== JSON.stringify(me.fechados || []);
+    if ("fechados" in update) me.fechados = update.fechados || [];
+    if (closedChanged && view) renderStage();
     Object.assign(me, { lugar: update.lugar, atualizado: update.atualizado, voce: update.voce, estado: update.estado, forma: update.forma, balao: update.balao, escuro: update.escuro || undefined, viagem: update.viagem });
     if (tripChanged) scene.loadActors(actorsVersion());
     const you = stage.querySelector<HTMLElement>(".mk.you");

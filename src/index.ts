@@ -173,7 +173,10 @@ async function main() {
           const repels = [...REPELS].filter((item) => (bag[item] ?? 0) > 0).map((item) => ({ item, label: container.gameData.item(item)?.displayName ?? item, count: bag[item]! }));
           const abilities = await abilitiesOf(container, row.userId, row.state);
           const condition = await conditionOf(container, row.userId, row.state, row.state.surfing ? abilities.moves.surf : undefined);
-          const closed = row.state.journey ? [...((await container.moderation?.closedMaps(row.userId, row.state.journey.guildId).catch(() => undefined))?.keys() ?? [])] : [];
+          // o servidor do jogo (o da viagem, ou o do canal em que ele abriu o jogo): os lugares fechados lá
+          const channel = row.state.journey ? undefined : row.channelId ? await (await ready).channels.fetch(row.channelId).catch(() => null) : null;
+          const guildId = row.state.journey?.guildId ?? (channel && "guildId" in channel ? channel.guildId : null);
+          const closed = [...((await container.moderation?.closedMaps(row.userId, guildId).catch(() => undefined))?.keys() ?? [])];
           return { abilities, repels, channel: Boolean(row.channelId), condition, ...(closed.length ? { closed } : {}) };
         },
         // o perfil público e o ranking do site: cartão de treinador, equipe, conquistas, Pokédex e o chat da semana
@@ -197,6 +200,8 @@ async function main() {
       },
     });
     campaigns.onSave = (userId) => sync.notify(userId);
+    // um lugar fechou ou abriu: o caminho do site desvia (ou volta a passar) na hora
+    if (container.moderation) container.moderation.onPlaceChange = (userId) => (userId ? sync.notify(userId) : void sync.pushAll().catch(() => undefined));
     // o .equipe lider/posicao muda a ordem sem salvar o jogo: a equipe do perfil do site acompanha
     container.game.onPartyOrder = (userId) => sync.notify(userId);
     // os pontos do chat da semana mudam sem salvar o jogo: o placar do site acompanha

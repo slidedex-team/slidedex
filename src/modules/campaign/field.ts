@@ -44,6 +44,12 @@ export function flyDestinations(host: Pick<ScriptHost, "world" | "state" | "clos
     .map((location) => ({ id: location.id, label: /^MAP_ROUTE\d+$/.test(location.map) ? mapLabel(location.map) + " (Centro Pokémon)" : mapLabel(location.map) }));
 }
 
+/** CutMoveRuinValleyCheck: na frente da porta do Dotted Hole (Ruin Valley, 24,25, olhando para cima), o Cut abre a porta. */
+const DOTTED_HOLE_FLAG = "FLAG_USED_CUT_ON_RUIN_VALLEY_BRAILLE";
+function cutsDottedHoleDoor(state: ScriptHost["state"]): boolean {
+  return !hasFlag(state, DOTTED_HOLE_FLAG) && state.map === "MAP_SIX_ISLAND_RUIN_VALLEY" && state.player.x === 24 && state.player.y === 25 && state.player.facing === "up";
+}
+
 function hiddenItemsNear(host: Pick<ScriptHost, "world" | "state">): number[] {
   const { state } = host;
   const map = currentMap(host);
@@ -73,6 +79,7 @@ export function fieldActions(host: ScriptHost): FieldAction[] {
   if (escape && items.has("escape-rope")) result.push({ key: "f:escape-rope", label: "Usar o Escape Rope", description: "Volta para a entrada: " + mapLabel(state.escapeWarp!.map), emoji: "item:escape-rope" });
   if (moves.flash && isDark(map, state)) move("flash", "Ilumina a caverna escura");
   if (moves.strength && !hasFlag(state, "FLAG_SYS_USE_STRENGTH") && sceneObjects(world, state).some((object) => object.gfx === "OBJ_EVENT_GFX_PUSHABLE_BOULDER")) move("strength", "Deixa empurrar as pedras grandes deste lugar");
+  if (moves.cut && cutsDottedHoleDoor(state)) move("cut", "Usa o Cut na porta com os pontinhos em braile");
   if (moves.dig && escape) move("dig", "Cava um túnel até a entrada: " + mapLabel(state.escapeWarp!.map));
   if (moves["sweet-scent"]) move("sweet-scent", "Atrai um Pokémon selvagem na hora");
   if (isOutdoors(map) && !state.surfing && !safari) {
@@ -125,6 +132,12 @@ export async function useFieldAction(host: ScriptHost, key: string, rng: Rng): P
       used("flash");
       state.flags.push("FLAG_SYS_FLASH_ACTIVE");
       state.frames.push(snapshot(host, "A caverna ficou iluminada!"));
+      return {};
+    case "cut":
+      // CutMoveOpenDottedHoleDoor: a porta do Dotted Hole abre (o barulho, sem texto)
+      (state.session.tiles ??= {})["24,24"] = { metatile: "METATILE_SeviiIslands67_DottedHoleDoor_Open", collision: 0 };
+      state.flags.push(DOTTED_HOLE_FLAG);
+      used("cut");
       return {};
     case "strength":
       used("strength");

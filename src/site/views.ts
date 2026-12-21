@@ -151,6 +151,8 @@ export function createViews(ctx: SiteContext) {
               ...(scene ? { cena: { n: scene.n, p: scene.path.map(([x, y]) => [place.ox + x * 16, place.oy + y * 16]) } } : {}),
               ...(visible ? {} : { sai: true }),
               ...(cut ? { corte: cut } : {}),
+              // o VS Seeker achou revanche: o treinador fica com o balão "!!" até a batalha (ou até sair do mapa)
+              ...(visible && there.session.rematches?.[object.id] ? { revanche: true } : {}),
             });
             mapas[mapId] ??= { x: place.ox, y: place.oy, acima: "/img/mapa/acima/" + mapId.toLowerCase() + ".png?v=" + aboveVersion(map) };
           }
@@ -294,6 +296,7 @@ export function createViews(ctx: SiteContext) {
         ...(escondidos.length ? { escondidos } : {}),
         ...(escuro ? { escuro } : {}),
         ...(record.userId === user.id && record.travel?.condition ? { condicao: conditionView(record.travel.condition) } : {}),
+        ...(record.userId === user.id && record.travel?.closed?.length ? { fechados: record.travel.closed } : {}),
       },
     };
   }
@@ -416,6 +419,7 @@ export function createViews(ctx: SiteContext) {
       escuro: darknessOf(catalog.world, record) ?? null,
       viagem: tripSig(record),
       condicao: record.travel?.condition ? conditionView(record.travel.condition) : null,
+      fechados: record.travel?.closed ?? [],
     };
   };
 
