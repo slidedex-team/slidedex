@@ -22,7 +22,7 @@ import { genderFromPersonality, isShiny } from "../../domain/personality.js";
 import { natureFromPersonality } from "../../domain/stats.js";
 import { busyImage } from "../../core/interactions/busy.js";
 import { gainExperience } from "../../domain/pokemon/experience.js";
-import { healed, maxPp, PARTY_SIZE } from "../trainers/TrainerService.js";
+import { boxMonToMon, maxPp, PARTY_SIZE } from "../trainers/TrainerService.js";
 import { RIVAL_NAME, whiteOutLoss } from "../battle/npcBattle.js";
 import { adjustFriendship } from "../../domain/battle/friendship.js";
 import { monSizeHash } from "./sizeRecord.js";
@@ -507,8 +507,8 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
           if (moves.length >= 4) moves.shift();
           moves.push({ move, pp: maxPp(data, move, 0), ppUps: 0 });
         }
-        // no PC o Pokémon não guarda HP nem status: volta curado
-        await container.pokemon.update(pokemonId, healed(data, { ...gain.pokemon, moves }));
+        // TakeSelectedPokemonFromDaycare (daycare.c:516): BoxMonToMon volta com HP cheio e sem status, os PP ficam
+        await container.pokemon.update(pokemonId, boxMonToMon({ ...gain.pokemon, moves }));
         const party = await container.pokemon.party(userId);
         if (party.length < PARTY_SIZE) await container.pokemon.setPartyOrder(userId, [...party.map((member) => member.id), pokemonId]);
         return owned.data.species;
