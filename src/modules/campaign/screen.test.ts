@@ -446,6 +446,8 @@ test("Day-Care: o Pokémon sai da equipe, não volta pelo PC e retorna com a exp
   session.state.daycare = { pokemonId: pidgey.id, steps: 0 };
   assert.deepEqual((await container.game.party("u1")).map((owned) => owned.data.species), [4]);
   const boxed = (await container.pokemon.findById(pidgey.id))!;
+  // StorePokemonInDaycare (daycare.c:442): BoxMonRestorePP ao deixar
+  assert.deepEqual(boxed.data.moves, [{ move: "tackle", pp: 35, ppUps: 0 }]);
   assert.equal(await container.game.withdraw("u1", boxed), "daycare");
   assert.equal(await container.game.makeLead("u1", boxed), "daycare");
   const growth = await session.host.daycare!.growth(pidgey.id, 2000);
@@ -455,10 +457,10 @@ test("Day-Care: o Pokémon sai da equipe, não volta pelo PC e retorna com a exp
   assert.deepEqual(party.map((owned) => owned.data.species), [4, 16]);
   assert.equal(party[1]!.data.level, 10 + growth!.levels);
   assert.ok(party[1]!.data.moves.length <= 4);
-  // TakeSelectedPokemonFromDaycare: BoxMonToMon dá HP cheio e tira o status, mas os PP do golpe antigo ficam
+  // TakeSelectedPokemonFromDaycare: BoxMonToMon dá HP cheio e tira o status; os PP voltaram ao deixar (BoxMonRestorePP)
   assert.equal(party[1]!.data.hp, null);
   assert.equal(party[1]!.data.status, null);
-  assert.deepEqual(party[1]!.data.moves[0], { move: "tackle", pp: 3, ppUps: 0 });
+  assert.deepEqual(party[1]!.data.moves[0], { move: "tackle", pp: 35, ppUps: 0 });
 });
 
 

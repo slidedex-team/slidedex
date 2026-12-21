@@ -528,7 +528,11 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
     daycare: {
       async deposit(pokemonId) {
         const party = await container.pokemon.party(userId);
-        if (party.length > 1 && party.some((owned) => owned.id === pokemonId)) await container.pokemon.setPartyOrder(userId, party.map((owned) => owned.id).filter((id) => id !== pokemonId));
+        const owned = party.find((member) => member.id === pokemonId);
+        if (party.length <= 1 || !owned) return;
+        await container.pokemon.setPartyOrder(userId, party.map((member) => member.id).filter((id) => id !== pokemonId));
+        // StorePokemonInDaycare (daycare.c:442): BoxMonRestorePP, os PP voltam cheios ao deixar o Pokémon
+        await container.pokemon.update(pokemonId, { moves: owned.data.moves.map((slot) => ({ ...slot, pp: maxPp(data, slot.move, slot.ppUps) })) });
       },
       async growth(pokemonId, experience) {
         const owned = await container.pokemon.findById(pokemonId);
@@ -546,7 +550,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
           if (moves.length >= 4) moves.shift();
           moves.push({ move, pp: maxPp(data, move, 0), ppUps: 0 });
         }
-        // TakeSelectedPokemonFromDaycare (daycare.c:516): BoxMonToMon volta com HP cheio e sem status, os PP ficam
+        // TakeSelectedPokemonFromDaycare (daycare.c:516): BoxMonToMon volta com HP cheio e sem status (os PP já voltaram ao deixar)
         await container.pokemon.update(pokemonId, boxMonToMon({ ...gain.pokemon, moves }));
         const party = await container.pokemon.party(userId);
         if (party.length < PARTY_SIZE) await container.pokemon.setPartyOrder(userId, [...party.map((member) => member.id), pokemonId]);
