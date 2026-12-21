@@ -663,6 +663,36 @@ test("Seven Island: o treinador do e-Reader é outro jogador; o jogador escolhe 
   assert.match(host.state.frames.map((frame) => frame.text).join(" "), /Você venceu!/);
 });
 
+test("Resort Gorgeous: a Selphy começa ouvindo o desejo e, depois de mostrar o Pokémon, volta a SPECIES_NONE sem contar passos", async () => {
+  const party: PartyMember[] = [{ id: 1, dex: 25, level: 30, name: "Pikachu" }];
+  const { host } = serviceHost(party);
+  host.seenSpecies = async () => new Set([25]);
+  host.speciesByGen3Index = (index) => (index <= 251 ? index : undefined);
+  host.rng = lcgRng(7);
+  // FiveIsland_ResortGorgeous_House/scripts.inc: goto_if_ne VAR_RESORT_GORGEOUS_REQUESTED_MON, SPECIES_NONE (0)
+  await mapEntry.enterMap(host, "MAP_FIVE_ISLAND_RESORT_GORGEOUS_HOUSE", 4, 7, "up");
+  host.state.frames = [];
+  await startScript(host, "FiveIsland_ResortGorgeous_House_EventScript_Selphy", mapEntry);
+  assert.match(host.state.frames.map((frame) => frame.text).join(" "), /Por favor, ouça o meu desejo/);
+  assert.equal(host.state.vars.VAR_RESORT_GORGEOUS_REQUESTED_MON, 25);
+  host.state.vars.VAR_FACING = 2;
+  await startScript(host, "FiveIsland_ResortGorgeous_House_EventScript_Selphy", mapEntry);
+  while (host.state.script) await resumeScript(host);
+  // setvar VAR_RESORT_GORGEOUS_REQUESTED_MON, SPECIES_NONE: sem pedido, IncrementResortGorgeousStepCounter não conta
+  assert.equal(host.state.vars.VAR_RESORT_GORGEOUS_REQUESTED_MON, 0);
+  await mapEntry.enterMap(host, "MAP_FIVE_ISLAND", 10, 10, "down");
+  const found = search({ world: host.world, state: host.state });
+  const far = [...found.nodes.values()].find((node) => Math.abs(node.x - 10) + Math.abs(node.y - 10) >= 3)!;
+  for (let i = 0; i < 130; i++) goTo(host, ...((host.state.player.x === 10 && host.state.player.y === 10 ? [far.x, far.y] : [10, 10]) as [number, number]));
+  assert.equal(host.state.vars.VAR_RESORT_GORGEOUS_REQUESTED_MON, 0, "sem pedido ela não cansa de esperar");
+  await mapEntry.enterMap(host, "MAP_FIVE_ISLAND_RESORT_GORGEOUS_HOUSE", 4, 7, "up");
+  host.state.frames = [];
+  await startScript(host, "FiveIsland_ResortGorgeous_House_EventScript_Selphy", mapEntry);
+  const text = host.state.frames.map((frame) => frame.text).join(" ");
+  assert.match(text, /Por favor, ouça o meu desejo/);
+  assert.doesNotMatch(text, /Cansei de esperar/);
+});
+
 test("Braille: o poema da Sapphire Room vira uma fala só e as direções do Dotted Hole aparecem em português", async () => {
   const { host } = serviceHost([]);
   await mapEntry.enterMap(host, "MAP_SIX_ISLAND_DOTTED_HOLE_SAPPHIRE_ROOM", 6, 9, "up");
