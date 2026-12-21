@@ -146,10 +146,10 @@ function newBerry(game: DodrioGame, column: number): BerryKind {
   return berryByDifficulty(difficulty, game.columns[column]!.prev);
 }
 
-/** TryIncrementDifficulty */
+/** TryIncrementDifficulty: o limite e a dificuldade são u8, então passam de 255 dando a volta. */
 function tryIncrementDifficulty(player: DodrioPlayer): void {
-  const threshold = DIFFICULTY_THRESHOLDS[player.difficulty % NUM_DIFFICULTIES]! + Math.floor(player.difficulty / NUM_DIFFICULTIES) * 100;
-  if (player.eaten >= threshold) player.difficulty++;
+  const threshold = (DIFFICULTY_THRESHOLDS[player.difficulty % NUM_DIFFICULTIES]! + Math.floor(player.difficulty / NUM_DIFFICULTIES) * 100) & 0xff;
+  if (player.eaten >= threshold) player.difficulty = (player.difficulty + 1) & 0xff;
 }
 
 /** Um passo da árvore: as Berries descem, as que chegam embaixo são comidas ou caem, e nascem novas. */
@@ -157,7 +157,6 @@ export function tickDodrio(game: DodrioGame, random: () => number): void {
   if (game.over) return;
   game.ticks++;
   game.events = [];
-  const count = game.players.length;
   for (const [key, column] of Object.entries(game.columns)) {
     const index = Number(key);
     if (--column.wait > 0) continue;
@@ -175,8 +174,8 @@ export function tickDodrio(game: DodrioGame, random: () => number): void {
     const berry = column.berry;
     const reach = game.players.map((_, player) => player).filter((player) => headColumns(game, player).includes(index));
     const ready = reach.filter((player) => aimedColumn(game, player) === index);
-    const owner = PLAYER_AT_COLUMN[count]![index]!;
-    const eater = ready.includes(owner) ? owner : ready[0];
+    // HandlePickBerries: com duas cabeças na mesma Berry, Random() & 1 decide quem come
+    const eater = ready.length > 1 ? ready[Math.floor(random() * 2)] : ready[0];
     if (eater !== undefined) {
       const player = game.players[eater]!;
       player.picked[berry] = Math.min(20000, player.picked[berry] + 1);
