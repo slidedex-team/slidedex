@@ -1,4 +1,4 @@
-import { arrive, behaviorName, gfxLabel, isForcedMovementTile, isQuietTrigger, isWarp, move, sightLines, stepMs, walk, type Node, type Route, type Walker } from "./engine.js";
+import { arrive, behaviorName, gfxLabel, isForcedMovementTile, isQuietTrigger, isWarp, move, sightLines, stepMs, walk, wildEncounters, type Node, type Route, type Walker } from "./engine.js";
 import { flyDestinations } from "./field.js";
 import { syncGameRng } from "./gameRng.js";
 import { placeEmoji, placeOf } from "./overworldEmojis.js";
@@ -299,11 +299,12 @@ function explore(host: Walker, target?: JourneyTarget, avoid?: ReadonlySet<strin
     if (via !== "desafiar" && (state.options?.dodgeTrainers || via === "treinadores")) for (const seen of sightLines({ world, state: mapState })) watched.add(seen.y * 256 + seen.x);
     const land = journeyStepMs(map, mapState, false);
     const water = journeyStepMs(map, mapState, true);
+    const tables = wildEncounters(map, state);
     const wild = (x: number, y: number, onWater: boolean): number => {
       if (via !== "mato") return 0;
       const cell = liveCell(map, here ? state.session.tiles : undefined, x, y);
       if (cell === undefined) return 0;
-      const encounter = onWater ? map.encounters?.water && cellEncounter(cell) === 2 : map.encounters?.land && cellEncounter(cell) === 1;
+      const encounter = onWater ? tables?.water && cellEncounter(cell) === 2 : tables?.land && cellEncounter(cell) === 1;
       return encounter ? (onWater ? water : land) * WILD_COST : 0;
     };
     const context: MapContext = { index: contexts.length, map, walker, land, water, triggers, watched, wild };
@@ -605,10 +606,11 @@ export function journeyPreview(host: Walker, plan: JourneyPlan): JourneyPreview 
       if (tiles.has(coord.y * 256 + coord.x)) preview.scenes.push({ map: leg.map, x: coord.x, y: coord.y });
     }
     let wild = 0;
+    const tables = wildEncounters(map, state);
     for (const node of leg.path.slice(1)) {
       const cell = liveCell(map, here ? state.session.tiles : undefined, node.x, node.y);
       if (cell === undefined || isForcedMovementTile(world, cell)) continue;
-      if (node.water ? map.encounters?.water && cellEncounter(cell) === 2 : map.encounters?.land && cellEncounter(cell) === 1) wild++;
+      if (node.water ? tables?.water && cellEncounter(cell) === 2 : tables?.land && cellEncounter(cell) === 1) wild++;
     }
     preview.wildSteps += wild;
     if (wild && !preview.wildMaps.includes(leg.map)) preview.wildMaps.push(leg.map);

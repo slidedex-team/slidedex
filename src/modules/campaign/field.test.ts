@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Rng } from "../../domain/pokemon/types.js";
-import { arrive, encounterStep, fishBite, grassRoute, mapEntry, reachable, search, walk } from "./engine.js";
+import { arrive, encounterStep, fishBite, grassRoute, mapEntry, reachable, search, sweetScentEncounter, walk } from "./engine.js";
 import { fieldActions, flyDestinations, flyTo, useFieldAction } from "./field.js";
 import { planJourney } from "./journey.js";
 import { snapshot, type ScriptHost } from "./script.js";
 import { newGame, type FieldAbilities } from "./state.js";
-import { cellAt, cellCollision, cellEncounter, isSurfable, loadWorld, type World } from "./world.js";
+import { cellAt, cellBehavior, cellCollision, cellEncounter, isSurfable, loadWorld, type World } from "./world.js";
 
 const never: Rng = { next32: () => 0xffffffff - 1 } as Rng;
 const zero: Rng = { next32: () => 0 } as Rng;
@@ -77,6 +77,27 @@ test("Surf: na correnteza forte (MB_FAST_WATER) não dá para começar a surfar;
   place(host, "MAP_TWO_ISLAND", 5, 5, "right");
   host.state.surfing = true;
   assert.equal(search(host).dist.has("6,5"), true, "surfando, segue pela correnteza");
+});
+
+test("Tanoby: as câmaras não têm Pokémon selvagem até o enigma da Tanoby Key; depois o Unown vem com a letra da câmara", () => {
+  const { host } = fakeHost({ moves: { "sweet-scent": "Oddish" }, rods: [], items: [] });
+  // Liptoo Chamber: o primeiro espaço da tabela é o C (sUnownLetterSlots[1][0])
+  const map = host.world.maps.MAP_SEVEN_ISLAND_TANOBY_RUINS_LIPTOO_CHAMBER!;
+  let floor: { x: number; y: number } | undefined;
+  for (let y = 0; y < map.height && !floor; y++) for (let x = 0; x < map.width && !floor; x++) if (cellEncounter(cellAt(map, x, y)!) === 1 && !cellCollision(cellAt(map, x, y)!)) floor = { x, y };
+  place(host, map.id, floor!.x, floor!.y);
+  const cell = cellAt(map, floor!.x, floor!.y)!;
+  assert.equal(encounterStep(map, cell, host.state, zero), null, "trancada, nada aparece");
+  assert.equal(grassRoute(host, 4), null, "nem a rodada de procurar");
+  host.state.flags.push("FLAG_SYS_UNLOCKED_TANOBY_RUINS");
+  assert.ok(grassRoute(host, 4), "aberta, o chão da câmara tem encontro");
+  assert.deepEqual(encounterStep(map, cell, host.state, zero), { species: "SPECIES_UNOWN", level: 25, letter: 2 });
+  // GenerateWildMon também vale para o Sweet Scent; a Monean Chamber termina no ? (espaço 11)
+  assert.equal(sweetScentEncounter(map, host.state, zero)?.letter, 2);
+  const monean = host.world.maps.MAP_SEVEN_ISLAND_TANOBY_RUINS_MONEAN_CHAMBER!;
+  const last: Rng = { next32: () => 99 } as Rng;
+  host.state.encounter = { steps: 10, buff: 0, prevBehavior: cellBehavior(cell) };
+  assert.equal(encounterStep(monean, cell, host.state, last)?.letter, 27);
 });
 
 test("pesca: metade das vezes nem belisca; a Old Rod tira Magikarp da tabela de Vermilion", () => {

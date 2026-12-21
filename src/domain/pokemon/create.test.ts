@@ -128,3 +128,11 @@ test("shiny: 'personality' segue IsShinyOtIdPersonality (ID ^ SID ^ metades da p
 test("o Deoxys do FireRed (Birth Island) nasce na forma Attack", () => {
   assert.equal(createPokemon(data, { ...base, species: 386, level: 30, versionGroup: "firered-leafgreen" }, seededRng(6)).form, "attack");
 });
+
+test("GenerateUnownPersonalityByLetter: com unownLetter a personalidade é sorteada até dar a letra pedida", () => {
+  for (const [letter, form] of [[2, "c"], [26, "exclamation"], [27, "question"]] as const) {
+    const mon = createPokemon(data, { ...base, species: 201, level: 25, versionGroup: "firered-leafgreen", unownLetter: letter }, seededRng(letter));
+    assert.equal(mon.form, form);
+    assert.equal(unownFormFromPersonality(mon.personality), form);
+  }
+});

@@ -4,6 +4,7 @@ import { customId, defineButton } from "../../core/interactions/types.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
 import { cryptoRng } from "../../domain/pokemon/rng.js";
 import { pauseJourney } from "../campaign/journeyService.js";
+import { wildEncounters } from "../campaign/engine.js";
 import { hasFlag, SAFARI_FLAG, snapshot } from "../campaign/script.js";
 import { buildScreen, openSession, saveSession, withCampaignLock } from "../campaign/service.js";
 import { deliverScreen } from "../playerThreads/notify.js";
@@ -161,7 +162,8 @@ async function claim(container: Container, interaction: Parameters<typeof chatWi
   if (state.script || state.frames.length || state.travel) return "Termine o que está acontecendo no seu jogo primeiro (`" + prefix + "jogar`).";
   if (hasFlag(state, SAFARI_FLAG)) return "Na Safari Zone só dá para enfrentar os Pokémon de lá.";
   if (/^MAP_(POKEMON_TOWER|TRAINER_TOWER)/.test(state.map)) return "Daqui não dá para sair para batalhar.";
-  if (!wildCanFind(loadWorld().maps[state.map]?.encounters, Boolean(state.surfing)))
+  const here = loadWorld().maps[state.map];
+  if (!wildCanFind(here && wildEncounters(here, state), Boolean(state.surfing)))
     return "Ele só encontra você onde aparecem Pokémon selvagens no jogo: no mato, numa caverna ou surfando. Vá para uma rota ou caverna no `" + prefix + "jogar` e clique de novo.";
   const party = (await container.pokemon.party(userId)).filter((owned) => !owned.data.isEgg);
   if (!party.length) return "Você ainda não tem Pokémon. Comece a aventura com `" + prefix + "jogar`.";

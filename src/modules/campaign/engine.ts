@@ -1235,11 +1235,41 @@ const ROD_SLOTS: Record<Rod, { first: number; limits: number[] }> = {
   "super-rod": { first: 5, limits: [40, 80, 95, 99, 100] },
 };
 
-function rollSlot(table: EncounterTable, limits: number[], first: number, rng: Rng): { species: string; level: number } {
+function rollSlot(table: EncounterTable, limits: number[], first: number, rng: Rng): { species: string; level: number; slot: number } {
   const random = (n: number) => randomCall(rng) % n;
   const roll = random(100);
-  const slot = table.mons[first + Math.max(0, limits.findIndex((limit) => roll < limit))] ?? table.mons[first] ?? table.mons[0]!;
-  return { species: slot.species, level: slot.min + random(slot.max - slot.min + 1) };
+  const index = first + Math.max(0, limits.findIndex((limit) => roll < limit));
+  const slot = table.mons[index] ?? table.mons[first] ?? table.mons[0]!;
+  return { species: slot.species, level: slot.min + random(slot.max - slot.min + 1), slot: index };
+}
+
+/** As câmaras das Tanoby Ruins na ordem do mapNum (a câmara de GenerateWildMon é mapNum - MONEAN_CHAMBER). */
+const TANOBY_CHAMBERS = ["MONEAN", "LIPTOO", "WEEPTH", "DILFORD", "SCUFIB", "RIXY", "VIAPOIS"].map((name) => "MAP_SEVEN_ISLAND_TANOBY_RUINS_" + name + "_CHAMBER");
+/** sUnownLetterSlots (wild_encounter.c): a letra do Unown de cada espaço da tabela do mato, câmara por câmara. */
+const UNOWN_LETTER_SLOTS = [
+  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 27],
+  [2, 2, 2, 3, 3, 3, 7, 7, 7, 20, 20, 14],
+  [13, 13, 13, 13, 18, 18, 18, 18, 8, 8, 4, 4],
+  [15, 15, 11, 11, 9, 9, 17, 17, 17, 16, 16, 16],
+  [24, 24, 19, 19, 6, 6, 6, 5, 5, 5, 10, 10],
+  [21, 21, 21, 22, 22, 22, 23, 23, 12, 12, 1, 1],
+  [25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 26],
+];
+
+/**
+ * GetCurrentMapWildMonHeaderId + UnlockedTanobyOrAreNotInTanoby: as câmaras de Tanoby não têm Pokémon selvagem até o
+ * enigma da Tanoby Key (FLAG_SYS_UNLOCKED_TANOBY_RUINS). Nos outros mapas, as tabelas do mapa.
+ */
+export function wildEncounters(map: WorldMap, state: Pick<CampaignState, "flags">): WorldMap["encounters"] {
+  if (TANOBY_CHAMBERS.includes(map.id) && !state.flags.includes("FLAG_SYS_UNLOCKED_TANOBY_RUINS")) return null;
+  return map.encounters;
+}
+
+/** GenerateWildMon: o Unown do mato de uma câmara de Tanoby vem com a letra do espaço sorteado. */
+function withLetter(map: WorldMap, roll: { species: string; level: number; slot: number }): WildRoll {
+  const chamber = TANOBY_CHAMBERS.indexOf(map.id);
+  const letter = roll.species === "SPECIES_UNOWN" && chamber >= 0 ? UNOWN_LETTER_SLOTS[chamber]![roll.slot] : undefined;
+  return { species: roll.species, level: roll.level, ...(letter !== undefined ? { letter } : {}) };
 }
 
 /** Pescar (Task_Fishing): metade das vezes nem belisca; senão o Pokémon da tabela da vara. */
@@ -1247,7 +1277,8 @@ export function fishBite(map: WorldMap, rod: Rod, rng: Rng): { species: string; 
   const table = map.encounters?.fishing;
   if (!table || randomCall(rng) & 1) return null;
   const { first, limits } = ROD_SLOTS[rod];
-  return rollSlot(table, limits, first, rng);
+  const { species, level } = rollSlot(table, limits, first, rng);
+  return { species, level };
 }
 
 /**
@@ -1268,8 +1299,12 @@ export function sweetScentEncounter(map: WorldMap, state: CampaignState, rng: Rn
   // SweetScentWildEncounter: no mato ou na água o cão lendário vem antes da tabela
   const kind = cellEncounter(cell);
   if ((kind === 1 || kind === 2) && tryRoamerEncounter(state, rng)) return { species: "", level: state.roamer!.pokemon.level, roamer: true };
-  if (state.surfing && cellEncounter(cell) === 2 && map.encounters?.water) return rollSlot(map.encounters.water, WATER_SLOTS, 0, rng);
-  if (!state.surfing && cellEncounter(cell) === 1 && map.encounters?.land) return outbreakRoll(map, outbreak, rng) ?? rollSlot(map.encounters.land, LAND_SLOTS, 0, rng);
+  const tables = wildEncounters(map, state);
+  if (state.surfing && cellEncounter(cell) === 2 && tables?.water) {
+    const { species, level } = rollSlot(tables.water, WATER_SLOTS, 0, rng);
+    return { species, level };
+  }
+  if (!state.surfing && cellEncounter(cell) === 1 && tables?.land) return outbreakRoll(map, outbreak, rng) ?? withLetter(map, rollSlot(tables.land, LAND_SLOTS, 0, rng));
   return null;
 }
 
@@ -1301,6 +1336,8 @@ export interface WildRoll {
   species: string;
   level: number;
   roamer?: boolean;
+  /** A letra do Unown (0 = A ... 27 = ?) nas câmaras de Tanoby. */
+  letter?: number;
 }
 
 export function encounterStep(map: WorldMap, cell: number, state: CampaignState, rng: Rng, mods?: EncounterMods): WildRoll | null {
@@ -1308,7 +1345,8 @@ export function encounterStep(map: WorldMap, cell: number, state: CampaignState,
   const random = (n: number) => randomCall(rng) % n;
   // surfando valem os encontros da água (blocos com tipo de encontro 2), andando os do mato
   const surfing = Boolean(state.surfing);
-  const land = surfing ? map.encounters?.water : map.encounters?.land;
+  const tables = wildEncounters(map, state);
+  const land = surfing ? tables?.water : tables?.land;
   const counters = state.encounter;
   if (cellEncounter(cell) !== (surfing ? 2 : 1) || !land) {
     counters.prevBehavior = behavior;
@@ -1371,13 +1409,22 @@ export function encounterStep(map: WorldMap, cell: number, state: CampaignState,
   }
   const roll = random(100);
   const slots = surfing ? WATER_SLOTS : LAND_SLOTS;
-  const slot = land.mons[slots.findIndex((limit) => roll < limit)] ?? land.mons[0]!;
+  const index = Math.max(0, slots.findIndex((limit) => roll < limit));
+  const slot = land.mons[index] ?? land.mons[0]!;
   const level = slot.min + random(slot.max - slot.min + 1);
   // IsWildLevelAllowedByRepel: o Repel só deixa passar quem tem nível igual ou maior que o primeiro da equipe
   if (repel && mods?.repelLevel !== undefined && level < mods.repelLevel) return missed();
   counters.buff = 0;
   counters.steps = 0;
-  return { species: slot.species, level };
+  return surfing ? { species: slot.species, level } : withLetter(map, { species: slot.species, level, slot: index });
+}
+
+/** O selvagem que começa a batalha: a espécie (número da Pokédex), o nível, o cão lendário e a letra do Unown. */
+export interface WildEncounter {
+  species: number;
+  level: number;
+  roamer?: boolean;
+  letter?: number;
 }
 
 export interface WalkResult {
@@ -1559,7 +1606,7 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
       const wild = encounterStep(map, cell, state, rng, { ...(field?.lead ? { lead: field.lead } : {}), ...(repelLevel !== undefined ? { repelLevel } : {}), biking: biking(map, state), ...(host.outbreak ? { outbreak: host.outbreak } : {}) });
       if (wild) {
         const species = wild.roamer ? state.roamer?.pokemon.species : host.speciesDex(wild.species);
-        if (species) return { steps, arrival: { kind: "encounter", species, level: wild.level, ...(wild.roamer ? { roamer: true } : {}) }, label: route.destination.label };
+        if (species) return { steps, arrival: { kind: "encounter", species, level: wild.level, ...(wild.roamer ? { roamer: true } : {}), ...(wild.letter !== undefined ? { letter: wild.letter } : {}) }, label: route.destination.label };
       }
     }
   }
@@ -1573,7 +1620,8 @@ export const GRASS_SEARCH_MS = 30_000;
 /** O bloco tem encontro do jeito que o jogador está: mato (ou chão de caverna) andando, água surfando. */
 function encounterCell(host: Walker, map: WorldMap, node: Node): boolean {
   const cell = liveCell(map, host.state.session.tiles, node.x, node.y);
-  const table = host.state.surfing ? map.encounters?.water : map.encounters?.land;
+  const tables = wildEncounters(map, host.state);
+  const table = host.state.surfing ? tables?.water : tables?.land;
   return cell !== undefined && Boolean(table) && cellEncounter(cell) === (host.state.surfing ? 2 : 1) && !isForcedMovementTile(host.world, cell);
 }
 
@@ -1623,7 +1671,7 @@ export function grassRoute(host: Walker, maxSteps: number): Route | null {
 }
 
 /** Chegou: fala com quem estava indo, entra na porta, troca de mapa ou começa a cena do gatilho. */
-export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ encounter?: { species: number; level: number; roamer?: boolean }; soon?: string; closed?: string }> {
+export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ encounter?: WildEncounter; soon?: string; closed?: string }> {
   const { state, world } = host;
   // o lugar fechado pela moderação: o jogador fica na porta (ou na divisa), como numa passagem bloqueada
   if ((arrival.kind === "warp" || arrival.kind === "connection") && arrival.map !== state.map && host.closed?.has(arrival.map)) return { closed: host.closed.get(arrival.map)! };
@@ -1633,7 +1681,7 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
     case "none":
       break;
     case "encounter":
-      return { encounter: { species: arrival.species, level: arrival.level, ...(arrival.roamer ? { roamer: true } : {}) } };
+      return { encounter: { species: arrival.species, level: arrival.level, ...(arrival.roamer ? { roamer: true } : {}), ...(arrival.letter !== undefined ? { letter: arrival.letter } : {}) } };
     case "script":
       await startScript(host, arrival.label, mapEntry);
       break;

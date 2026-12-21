@@ -1,6 +1,6 @@
 import type { LevelUpMove, SpeciesData } from "../gamedata.js";
 import type { SpriteVersionGroup } from "../games.js";
-import { genderFromPersonality, hasFixedGender, isShiny, unownFormFromPersonality, type Gender } from "../personality.js";
+import { genderFromPersonality, hasFixedGender, isShiny, UNOWN_FORMS, unownFormFromPersonality, type Gender } from "../personality.js";
 import { natureFromPersonality, type Nature, type StatBlock } from "../stats.js";
 import { chance, cryptoRng, random16 } from "./rng.js";
 import {
@@ -35,6 +35,8 @@ export interface CreatePokemonOptions {
   gender?: Gender;
   /** fixedIV: todos os IVs com esse valor (CreateMon com fixedIV < USE_RANDOM_IVS) */
   fixedIv?: number;
+  /** GenerateUnownPersonalityByLetter: sorteia personalidades até a letra do Unown ser essa (0 = A ... 27 = ?). */
+  unownLetter?: number;
 }
 
 export function createPokemon(data: PokemonDataSource, options: CreatePokemonOptions, rng: Rng = cryptoRng): PokemonInstance {
@@ -90,10 +92,12 @@ export function withPersonality(instance: PokemonInstance, species: SpeciesData,
   };
 }
 
-export function rollPersonality(genderRate: number, wanted: { nature?: Nature; gender?: Gender }, rng: Rng): number {
+export function rollPersonality(genderRate: number, wanted: { nature?: Nature; gender?: Gender; unownLetter?: number }, rng: Rng): number {
   const gender = hasFixedGender(genderRate) ? undefined : wanted.gender;
+  const letter = wanted.unownLetter === undefined ? undefined : UNOWN_FORMS[wanted.unownLetter];
   for (;;) {
     const personality = rng.next32() >>> 0;
+    if (letter !== undefined && unownFormFromPersonality(personality) !== letter) continue;
     if (wanted.nature !== undefined && natureFromPersonality(personality) !== wanted.nature) continue;
     if (gender !== undefined && genderFromPersonality(genderRate, personality) !== gender) continue;
     return personality;

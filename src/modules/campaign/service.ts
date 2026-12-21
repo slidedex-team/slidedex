@@ -30,7 +30,7 @@ import { abilityOf } from "../../domain/pokemon/stats.js";
 import type { Rng } from "../../domain/pokemon/types.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
 import { pageButtons, pagedSelect, selectMenu, type PickOption } from "../ui/picker.js";
-import { grassRoute, mapEntry, menuRoutes, reachable, RIVAL_EMOJI, routeTo, search, settle, speakerOf, travelMs, type Route } from "./engine.js";
+import { grassRoute, mapEntry, menuRoutes, reachable, RIVAL_EMOJI, routeTo, search, settle, speakerOf, travelMs, wildEncounters, type Route } from "./engine.js";
 import { npcEmoji, placeEmoji, placeOf } from "./overworldEmojis.js";
 import { numbered, unnumbered } from "./labels.js";
 import { NOTIFY_MODES, notifyMode, type NotifyMode } from "../playerThreads/modes.js";
@@ -1281,7 +1281,8 @@ function mapControls(session: Session, card: ContainerBuilder, routes: Route[], 
     return button(userId, label, ["walk", facing], ButtonStyle.Secondary, emoji).setDisabled(disabled || !walk);
   });
   // a rodada no mato: só nos mapas com encontro, ativa quando há mato (ou água, surfando) do lado
-  const wild = state.surfing ? here.encounters?.water : here.encounters?.land;
+  const tables = wildEncounters(here, state);
+  const wild = state.surfing ? tables?.water : tables?.land;
   if (wild) arrows.push(button(userId, "Procurar", ["grass"], ButtonStyle.Success, searchSpot(state, here).emoji).setDisabled(disabled || Boolean(state.script) || !grassRoute(session.host, 1)));
   card.addActionRowComponents(row(...arrows));
   if (places.length) {

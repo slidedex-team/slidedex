@@ -18,7 +18,7 @@ import { TITLES as MINIGAME_TITLES } from "../../modules/minigames/info.js";
 import { createLobby, lobbyCard } from "../../modules/multibattle/MultiBattleService.js";
 import type { FieldMove } from "../../modules/campaign/state.js";
 import { towerBattle } from "../../modules/campaign/trainerTower.js";
-import { arrive, battleField, finishCredits, finishHallOfFame, GRASS_SEARCH_MS, grassRoute, mapEntry, resumeScript, safariOutOfBallsMidBattle, settle, stepMs, travelMs, walk, whiteOut, type Route } from "../../modules/campaign/engine.js";
+import { arrive, battleField, finishCredits, finishHallOfFame, GRASS_SEARCH_MS, grassRoute, mapEntry, resumeScript, safariOutOfBallsMidBattle, settle, stepMs, travelMs, walk, whiteOut, type Route, type WildEncounter } from "../../modules/campaign/engine.js";
 import { answerScript, halfPartyOf, hasFlag, profileOf, SAFARI_FLAG, snapshot, startScript, submitEasyChat, visitingTrainerOf } from "../../modules/campaign/script.js";
 import { useVsSeeker, vsSeekerText } from "../../modules/campaign/vsSeeker.js";
 import { flyTo, useFieldAction } from "../../modules/campaign/field.js";
@@ -157,7 +157,7 @@ async function unionChat(session: Session, interaction: ComponentInteraction, ot
   if (sent) chatOpened(interaction.client, container, started.created, sent.id);
 }
 
-async function finishTravel(session: Session): Promise<{ encounter?: { species: number; level: number }; notice?: string; meet?: string }> {
+async function finishTravel(session: Session): Promise<{ encounter?: WildEncounter; notice?: string; meet?: string }> {
   const travel = session.state.travel;
   if (!travel) return {};
   session.state.travel = undefined;
@@ -184,7 +184,7 @@ function seedOf(session: Session): { seed?: number } {
 }
 
 /** Começa a batalha selvagem na própria mensagem do jogo. */
-async function startWild(session: Session, interaction: { channelId: string; guildId: string | null }, encounter: { species: number; level: number; marowak?: boolean; legendary?: boolean; scripted?: boolean; roamer?: boolean; sighting?: Sighting }, respond: Respond): Promise<boolean> {
+async function startWild(session: Session, interaction: { channelId: string; guildId: string | null }, encounter: { species: number; level: number; marowak?: boolean; legendary?: boolean; scripted?: boolean; roamer?: boolean; letter?: number; sighting?: Sighting }, respond: Respond): Promise<boolean> {
   const { container, userId } = session;
   // StartWildBattle/StartMarowakBattle: na Pokémon Tower sem a Silph Scope o selvagem é um Fantasma
   const scope = await session.host.hasItem("ITEM_SILPH_SCOPE", 1);
@@ -204,7 +204,9 @@ async function startWild(session: Session, interaction: { channelId: string; gui
   const wildNature = !encounter.marowak && !encounter.legendary && !encounter.scripted && species.dex !== SPECIES_UNOWN ? { nature: NATURES[random16(rng) % NATURES.length]! } : {};
   // CreateRoamerMonInstance: o cão lendário volta com o HP e o status de quando fugiu; SetWildMonHeldItem vale para ele também
   const roamer = encounter.roamer ? session.state.roamer : undefined;
-  const wild = () => createPokemon(container.gameData, { species: species.dex, level: encounter.level, versionGroup: "firered-leafgreen", otId, shiny: "personality", heldItem: "wild", metLocation: mapLabel(session.state.map), ...wildNature, ...mother }, rng);
+  // GenerateWildMon: nas câmaras de Tanoby o Unown vem com a letra do espaço da tabela (GenerateUnownPersonalityByLetter)
+  const letter = species.dex === SPECIES_UNOWN && encounter.letter !== undefined ? { unownLetter: encounter.letter } : {};
+  const wild = () => createPokemon(container.gameData, { species: species.dex, level: encounter.level, versionGroup: "firered-leafgreen", otId, shiny: "personality", heldItem: "wild", metLocation: mapLabel(session.state.map), ...wildNature, ...mother, ...letter }, rng);
   // Chuva de Brilho (evento): a personalidade é sorteada de novo até dar shiny, até o limite de vezes
   const rolled = () => {
     let created = wild();

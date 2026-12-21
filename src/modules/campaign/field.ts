@@ -1,5 +1,5 @@
 import type { Rng } from "../../domain/pokemon/types.js";
-import { mapEntry, settle, sweetScentEncounter } from "./engine.js";
+import { mapEntry, settle, sweetScentEncounter, type WildEncounter } from "./engine.js";
 import { currentMap, formatText, hasFlag, isDark, SAFARI_FLAG, sceneObjects, snapshot, startScript, type ScriptHost } from "./script.js";
 import type { FieldMove } from "./state.js";
 import { isOutdoors, mapLabel, type HealLocation } from "./world.js";
@@ -91,7 +91,7 @@ export function fieldActions(host: ScriptHost): FieldAction[] {
 }
 
 /** Usa a opção do menu de campo. Devolve o encontro (Sweet Scent) ou pede a lista de cidades (Fly). */
-export async function useFieldAction(host: ScriptHost, key: string, rng: Rng): Promise<{ encounter?: { species: number; level: number; roamer?: boolean }; fly?: boolean; notice?: string }> {
+export async function useFieldAction(host: ScriptHost, key: string, rng: Rng): Promise<{ encounter?: WildEncounter; fly?: boolean; notice?: string }> {
   const { state, world } = host;
   const action = fieldActions(host).find((entry) => entry.key === key);
   if (!action) return { notice: "Não dá para usar isso aqui agora." };
@@ -152,7 +152,7 @@ export async function useFieldAction(host: ScriptHost, key: string, rng: Rng): P
         state.frames.push(snapshot(host, "Parece que não há nada aqui…"));
         return {};
       }
-      return { encounter: { species, level: wild.level, ...(wild.roamer ? { roamer: true } : {}) } };
+      return { encounter: { species, level: wild.level, ...(wild.roamer ? { roamer: true } : {}), ...(wild.letter !== undefined ? { letter: wild.letter } : {}) } };
     }
     case "teleport": {
       const home = world.healLocations.find((location) => location.id === state.respawn)!;
