@@ -416,6 +416,8 @@ function stepOnce(host: Walker, map: WorldMap, from: Node, facing: Facing): { no
     if (water) {
       if (!from.water && !host.abilities?.moves.surf) return null;
       if (!from.water && (cellCollision(cell) || isWarp(map, target.x, target.y, host))) return null;
+      // GetInteractedWaterScript: na correnteza forte (MB_FAST_WATER) não dá para começar a surfar ("a correnteza é forte demais"); já surfando, passa
+      if (!from.water && cellBehavior(cell) === host.world.behaviors.MB_FAST_WATER) return null;
       // MB_WATERFALL: só subindo, com Waterfall, e o jogador vai até o topo
       if (cellBehavior(cell) === host.world.behaviors.MB_WATERFALL) {
         if (facing !== "up" || !host.abilities?.moves.waterfall) return null;

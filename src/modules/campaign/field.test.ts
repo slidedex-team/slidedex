@@ -69,6 +69,16 @@ test("Surf: sem o golpe a água bloqueia; com ele o jogador entra na água e enc
   assert.ok(snapshot(host, "").avatar === "surf", "o jogador aparece na prancha");
 });
 
+test("Surf: na correnteza forte (MB_FAST_WATER) não dá para começar a surfar; quem já está na água passa", () => {
+  // Two Island: a margem em (8, 5) e a correnteza do porto em (7, 5)
+  const { host } = fakeHost({ moves: { surf: "Lapras" }, rods: [], items: [] });
+  place(host, "MAP_TWO_ISLAND", 8, 5, "left");
+  assert.equal(search(host).dist.has("7,5"), false, "da margem não entra na correnteza");
+  place(host, "MAP_TWO_ISLAND", 5, 5, "right");
+  host.state.surfing = true;
+  assert.equal(search(host).dist.has("6,5"), true, "surfando, segue pela correnteza");
+});
+
 test("pesca: metade das vezes nem belisca; a Old Rod tira Magikarp da tabela de Vermilion", () => {
   const map = loadWorld().maps.MAP_VERMILION_CITY!;
   assert.deepEqual(fishBite(map, "old-rod", zero), { species: "SPECIES_MAGIKARP", level: 5 });
