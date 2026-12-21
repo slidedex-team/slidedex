@@ -248,3 +248,17 @@ test("golpe multi-hit aciona Rough Skin a cada acerto", () => {
   assert.equal(of(result, "ability").filter((event) => event.ability === "rough-skin").length, 2);
   assert.deepEqual(of(result, "damage").filter((event) => event.side === "player").map((event) => event.amount), [2, 2]);
 });
+
+test("Natural Cure: soprado por Whirlwind de um selvagem, o Pokémon do jogador sai da batalha curado (switchoutabilities BS_TARGET)", () => {
+  const chansey = mon(113, 20, { moves: moves("splash"), status: "paralysis" });
+  const { battle } = start({ party: [chansey], wild: mon(16, 30, { moves: moves("whirlwind") }) });
+  const result = battle.submit({ type: "move", moveIndex: 0 });
+  assert.deepEqual(result.outcome, { type: "fled" });
+  assert.equal(stateOf(battle).party[0]!.status, null);
+});
+
+test("Natural Cure: trocar de Pokémon continua curando quem volta para a bola (BattleScript_ActionSwitch)", () => {
+  const { battle } = start({ party: [mon(113, 20, { moves: moves("splash"), status: "burn" }), mon(258, 12, { moves: moves("splash") })] });
+  battle.submit({ type: "switch", partyIndex: 1 });
+  assert.equal(stateOf(battle).party[0]!.status, null);
+});

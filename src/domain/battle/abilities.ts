@@ -150,6 +150,14 @@ export function switchInEffects(core: BattleCore, side: BattlerId, midBattle: bo
   trace(core, side);
 }
 
+/** Cmd_switchoutabilities: Natural Cure tira o status de quem volta para a bola (troca, Baton Pass, Pursuit, Roar/Whirlwind). */
+export function switchOutAbilities(core: BattleCore, side: BattlerId): void {
+  const mon = core.combatant(side);
+  if (mon.ability !== "natural-cure" || !mon.instance.status) return;
+  core.emit({ type: "ability", side, ability: "natural-cure" });
+  core.cureStatus(side);
+}
+
 /** HandleFaintedMonActions caso 6, depois de cada ação e no fim do turno. */
 export function afterActionEffects(core: BattleCore): void {
   if (core.isPresent("player")) heldItemEffects(core, "player", true);
