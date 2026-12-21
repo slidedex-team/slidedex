@@ -5,6 +5,7 @@ import type { CampaignState } from "../campaign/state.js";
 import { withCampaignLock } from "../campaign/service.js";
 import type { HeldChange } from "../items/heldItems.js";
 import { pokemonName } from "../pokemon/presentPokemon.js";
+import { addBagItem, bagFullCantTakeMessage } from "../items/bagSpace.js";
 
 /**
  * Cartas (mail.c, mail_data.c): um Pokémon segura a carta com a mensagem de 9 palavras do Easy Chat, o nome de quem
@@ -173,7 +174,14 @@ export async function giveMail(container: Container, state: CampaignState, owned
     if (!stored[item]) delete stored[item];
   } else if (!(await container.bag.take(userId, item, 1))) return { ok: false, reason: "Você não tem " + data.displayName + "." };
   const returned = owned.data.heldItem ?? undefined;
-  if (returned) await container.bag.add(userId, returned, 1);
+  // Task_HandleSwitchItemsYesNoInput / ReturnGiveItemToBagOrPC (party_menu.c:3496/5572): sem espaço, a carta volta e nada troca
+  if (returned && !(await addBagItem(container, userId, returned, 1))) {
+    if (from === "pc") {
+      const stored = (state.pcItems ??= {});
+      stored[item] = (stored[item] ?? 0) + 1;
+    } else await container.bag.add(userId, item, 1);
+    return { ok: false, reason: bagFullCantTakeMessage(container.gameData, returned) };
+  }
   await container.pokemon.update(owned.id, { ...owned.data, heldItem: item });
   attachMail(state, owned.id, newMail(item, words, author, owned.data));
   return { ok: true, given: item, ...(returned ? { returned } : {}) };
@@ -193,7 +201,7 @@ export async function takeMail(container: Container, state: CampaignState, owned
   if (to === "pc") {
     if (mailbox(state).length >= PC_MAIL_SLOTS) return { ok: false, reason: MAIL_TEXT.mailboxFull };
     (mailOf(state).box ??= []).push(mail ?? newMail(item, Array(MAIL_WORDS_COUNT).fill(""), "", owned.data));
-  } else await container.bag.add(owned.ownerId, item, 1);
+  } else if (!(await addBagItem(container, owned.ownerId, item, 1))) return { ok: false, reason: bagFullCantTakeMessage(container.gameData, item) };
   detachMail(state, owned.id);
   await container.pokemon.update(owned.id, { ...owned.data, heldItem: null });
   return { ok: true, message: to === "pc" ? MAIL_TEXT.sentToPc : MAIL_TEXT.taken };
@@ -203,7 +211,8 @@ export async function takeMail(container: Container, state: CampaignState, owned
 export async function mailboxToBag(container: Container, state: CampaignState, userId: string, index: number): Promise<MailResult> {
   const mail = mailbox(state)[index];
   if (!mail) return { ok: false, reason: MAIL_TEXT.noMailHere };
-  await container.bag.add(userId, mail.item, 1);
+  // player_pc.c:635: AddBagItem falhou, gText_BagIsFull, e a carta fica na caixa
+  if (!(await addBagItem(container, userId, mail.item, 1))) return { ok: false, reason: "A mochila está cheia." };
   state.mail!.box!.splice(index, 1);
   tidy(state);
   return { ok: true, message: MAIL_TEXT.returnedToBag };

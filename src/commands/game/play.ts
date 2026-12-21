@@ -32,7 +32,8 @@ import { currentMapsec } from "../../modules/pokemon/metLocation.js";
 import { cancelJourney, catchUpJourney, clearJourneyQueue, continueJourney, journeyRepel, markJourneySeen, queueJourney, refreshJourney } from "../../modules/campaign/journeyService.js";
 import { bringToThread, ensurePlayerThread, pointTo, type ChannelLike } from "../../modules/playerThreads/threads.js";
 import { NOTIFY_MODES, notifyMode, retireScreen, type NotifyMode } from "../../modules/playerThreads/notify.js";
-import { BAG_ITEM_LIMIT, premierBallBonus } from "../../modules/shop/catalog.js";
+import { premierBallBonus } from "../../modules/shop/catalog.js";
+import { bagHasSpace } from "../../modules/items/bagSpace.js";
 import { errorNotice, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
 import { helpCard, screenHelpContext } from "../../modules/help/index.js";
 import { bagCard } from "../../modules/trainers/presentBag.js";
@@ -1087,7 +1088,7 @@ async function slot(session: Session, interaction: ComponentInteraction, op: str
   return present(session, interaction);
 }
 
-/** O máximo do Poké Mart do jogo numa compra (o x99 do BuyMenu) ou tudo o que você tem, na venda. */
+/** O máximo do Poké Mart do jogo numa compra ou venda: o x99 do BuyMenu (shop.c:925) e o da venda (item_menu.c:1815). */
 const MART_MAX = 99;
 
 /** Até quanto dá para comprar (pelo dinheiro, até 99) ou vender (o que tem na mochila) desse item. */
@@ -1103,7 +1104,7 @@ async function martLimit(session: Session, mode: "buy" | "sell", name: string): 
     return max > 0 ? { max, name: item.displayName } : undefined;
   }
   const have = (await container.bag.get(userId))[item.name] ?? 0;
-  return have > 0 && item.price > 0 && item.pocket !== "key-items" ? { max: have, name: item.displayName } : undefined;
+  return have > 0 && item.price > 0 && item.pocket !== "key-items" ? { max: Math.min(MART_MAX, have), name: item.displayName } : undefined;
 }
 
 function boxNameModal(userId: string, box: number, name: string): ModalBuilder {
@@ -1139,7 +1140,7 @@ async function buy(session: Session, interaction: ComponentInteraction | ModalSu
   const pause = session.state.script?.pause;
   if (!item || pause?.kind !== "mart" || !pause.items.some((constant) => itemNameOf(constant) === item.name) || !(quantity > 0)) return present(session, interaction);
   const total = item.price * quantity;
-  if (((await container.bag.get(userId))[item.name] ?? 0) + quantity > BAG_ITEM_LIMIT) return present(session, interaction, { notice: "Você não tem mais espaço para este item.", mart: { mode: "buy", item: item.name } });
+  if (!bagHasSpace(container.gameData, await container.bag.get(userId), item.name, quantity)) return present(session, interaction, { notice: "Você não tem mais espaço para este item.", mart: { mode: "buy", item: item.name } });
   if (!(await container.trainers.spend(userId, total))) return present(session, interaction, { notice: "Você não tem dinheiro suficiente.", mart: { mode: "buy" } });
   await container.bag.add(userId, item.name, quantity);
   questLogShop(session.host.world, session.state, "bought", item.name, quantity, total);
@@ -1152,7 +1153,7 @@ async function buy(session: Session, interaction: ComponentInteraction | ModalSu
 async function sell(session: Session, interaction: ComponentInteraction | ModalSubmitInteraction, name: string, quantity: number): Promise<void> {
   const { container, userId } = session;
   const item = container.gameData.item(name);
-  if (!item || session.state.script?.pause?.kind !== "mart" || item.price <= 0 || item.pocket === "key-items" || !(quantity > 0)) return present(session, interaction);
+  if (!item || session.state.script?.pause?.kind !== "mart" || item.price <= 0 || item.pocket === "key-items" || !(quantity > 0) || quantity > MART_MAX) return present(session, interaction);
   if (!(await container.bag.take(userId, item.name, quantity))) return present(session, interaction, { notice: "Você não tem tudo isso.", mart: { mode: "sell" } });
   const total = Math.floor(item.price / 2) * quantity;
   await container.trainers.earn(userId, total);
@@ -1295,12 +1296,16 @@ async function pcItemAction(session: Session, interaction: ComponentInteraction,
   if (screen === "deposit") {
     const used = Object.values(stored).filter((count) => count > 0).length;
     const room = stored[item.name] ? PC_ITEM_MAX - stored[item.name]! : used >= PC_ITEM_SLOTS ? 0 : PC_ITEM_MAX;
-    if (item.pocket === "key-items" || quantity > room) return present(session, interaction, { notice: "Não há mais espaço no PC para guardar itens.", ...back });
+    if (item.pocket !== "items") return present(session, interaction, { notice: "Só os itens do bolso de Itens podem ser guardados no PC.", ...back });
+    // Task_TryDoItemDeposit (item_menu.c:2007): AddPCItem falhou, gText_NoRoomToStoreItems
+    if (quantity > room) return present(session, interaction, { notice: "Não há espaço para guardar itens.", ...back });
     if (!(await container.bag.take(userId, item.name, quantity))) return present(session, interaction, { notice: "Você não tem tudo isso.", ...back });
     stored[item.name] = (stored[item.name] ?? 0) + quantity;
     return present(session, interaction, { notice: "📥 Você guardou " + quantity + "× " + label + " no PC.", ...back });
   }
   if ((stored[item.name] ?? 0) < quantity) return present(session, interaction, { notice: "Não há tudo isso guardado no PC.", ...back });
+  // Task_ItemPcWithdraw: AddBagItem falhou (item_pc.c:897, gText_NoMoreRoomInBag) e o item fica no PC
+  if (!bagHasSpace(container.gameData, await container.bag.get(userId), item.name, quantity)) return present(session, interaction, { notice: "Não há mais espaço na mochila.", ...back });
   stored[item.name] = stored[item.name]! - quantity;
   if (!stored[item.name]) delete stored[item.name];
   await container.bag.add(userId, item.name, quantity);
@@ -1382,7 +1387,7 @@ async function quantitySubmit(interaction: ModalSubmitInteraction, userId: strin
     const typed = interaction.fields.getTextInputValue("qty").trim();
     const quantity = /^\d+$/.test(typed) ? Number(typed) : NaN;
     if (!(quantity >= 1 && quantity <= limit.max)) {
-      const why = mode === "buy" ? (limit.max < MART_MAX ? " (é o que o seu dinheiro paga)" : " (o máximo por compra, como no jogo)") : " (é o que você tem)";
+      const why = mode === "buy" ? (limit.max < MART_MAX ? " (é o que o seu dinheiro paga)" : " (o máximo por compra, como no jogo)") : limit.max < MART_MAX ? " (é o que você tem)" : " (o máximo por venda, como no jogo)";
       return present(opened, interaction, { notice: "✏️ Digite um número de 1 a " + limit.max + why + ".", mart: { mode, item } });
     }
     return mode === "buy" ? buy(opened, interaction, item, quantity) : sell(opened, interaction, item, quantity);

@@ -3,6 +3,7 @@ import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
 import type { ItemData } from "../../domain/gamedata.js";
 import { IN_BATTLE_MESSAGE, inBattle } from "../battle/BattleService.js";
 import { pokemonName } from "../pokemon/presentPokemon.js";
+import { addBagItem, bagFullCantTakeMessage } from "./bagSpace.js";
 
 /** Prefixo dos botões e menus do item segurado: held:<userId>:<pokemonId>:<ação>. */
 export const HELD_PREFIX = "held";
@@ -30,7 +31,11 @@ export async function giveHeldItem(container: Container, userId: string, owned: 
   if (item.pocket === "mail" || item.name.endsWith("-mail")) return { ok: false, reason: "Escreva a carta antes de dá-la a um Pokémon." };
   if (!(await container.bag.take(userId, item.name, 1))) return { ok: false, reason: "Você não tem " + item.displayName + "." };
   const returned = owned.data.heldItem ?? undefined;
-  if (returned) await container.bag.add(userId, returned, 1);
+  // Task_HandleSwitchItemsYesNoInput (party_menu.c:3496): sem espaço para o item antigo, o novo volta e nada troca
+  if (returned && !(await addBagItem(container, userId, returned, 1))) {
+    await container.bag.add(userId, item.name, 1);
+    return { ok: false, reason: bagFullCantTakeMessage(container.gameData, returned) };
+  }
   await container.pokemon.update(owned.id, { ...owned.data, heldItem: item.name });
   return { ok: true, given: item.name, ...(returned ? { returned } : {}) };
 }
@@ -42,7 +47,8 @@ export async function takeHeldItem(container: Container, userId: string, owned: 
   if (!held) return { ok: false, reason: pokemonName(container, owned.data) + " não está segurando nada." };
   // CursorCB_TakeMail: a carta sai pela tela dela (mandar para o PC ou perder a mensagem)
   if (held.endsWith("-mail")) return { ok: false, reason: "Use o botão Carta para tirar a carta." };
-  await container.bag.add(userId, held, 1);
+  // TryTakeMonItem (party_menu.c:1640): sem espaço, o item fica com o Pokémon
+  if (!(await addBagItem(container, userId, held, 1))) return { ok: false, reason: bagFullCantTakeMessage(container.gameData, held) };
   await container.pokemon.update(owned.id, { ...owned.data, heldItem: null });
   return { ok: true, returned: held };
 }

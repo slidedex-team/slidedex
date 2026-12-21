@@ -261,6 +261,72 @@ test("terraço da Celadon Dept. Store: a máquina de bebidas não vende sem espa
   assert.equal((await bag())["fresh-water"], 999);
 });
 
+test("mochila com o bolso de Itens cheio (42 tipos): Mart, PC, script e venda seguem o FRLG", async () => {
+  const { container, session } = await setup();
+  const { playButton } = await import("../../commands/game/play.js");
+  const host = session.host;
+  const fillers = data.allItems.filter((item) => item.pocket === "items" && !["potion", "antidote", "escape-rope"].includes(item.name)).slice(0, 42);
+  for (const item of fillers) await container.bag.add("u1", item.name, 1);
+  await container.trainers.earn("u1", 20000);
+  const money = async () => (await container.trainers.find("u1"))!.money;
+  const edits: string[] = [];
+  const base = {
+    user: { id: "u1", username: "Leaf" },
+    guildId: null,
+    guild: null,
+    channelId: "c",
+    message: { id: "m1" },
+    deferred: false,
+    replied: false,
+    isStringSelectMenu: () => false,
+    isButton: () => true,
+    isModalSubmit: () => false,
+    async deferUpdate() {
+      this.deferred = true;
+    },
+    async editReply(payload: { components: unknown[] }) {
+      edits.push(json(payload));
+      return { id: "m1" };
+    },
+  };
+  const press = (...args: string[]) => playButton.execute({ ...base } as never, ["u1", ...args], container);
+  // Mart: um tipo novo não cabe (AddBagItem falha) e o dinheiro fica; Poké Ball é outro bolso
+  session.state.script = { stack: [], pause: { kind: "mart", items: ["ITEM_POKE_BALL", "ITEM_POTION"] } };
+  await saveSession(session);
+  const before = await money();
+  await press("buyq", "potion", "1");
+  assert.match(edits.at(-1)!, /Você não tem mais espaço para este item\./);
+  assert.equal(await money(), before);
+  assert.equal((await container.bag.get("u1")).potion, undefined);
+  await press("buyq", "poke-ball", "1");
+  assert.equal((await container.bag.get("u1"))["poke-ball"], 1);
+  // venda: até 99 de uma vez (item_menu.c:1815)
+  await container.bag.add("u1", fillers[0]!.name, 149);
+  const sell = json(await buildScreen((await openSession(container, "u1", "Leaf", null)) as Session, { mart: { mode: "sell", item: fillers[0]!.name } }));
+  assert.match(sell, /×99 \(máximo\)/);
+  assert.match(sell, new RegExp('"custom_id":"jg:u1:sellask:' + fillers[0]!.name + ':99"'));
+  await press("sellq", fillers[0]!.name, "150");
+  assert.equal((await container.bag.get("u1"))[fillers[0]!.name], 150, "150 de uma vez não vende");
+  // script: checkitemspace e additem (CheckBagHasSpace / AddBagItem)
+  assert.equal(await host.itemSpace!("ITEM_POTION", 1), false);
+  assert.equal(await host.addItem("ITEM_POTION", 1), false);
+  assert.equal(await host.itemSpace!("ITEM_" + fillers[1]!.name.toUpperCase().replace(/-/g, "_"), 1), true);
+  // PC: retirar um tipo novo não cabe (gText_NoMoreRoomInBag) e o item fica no PC
+  session.state.script = { stack: [], pause: { kind: "pc", where: "bedroom" } };
+  session.state.pcItems = { potion: 2 };
+  await saveSession(session);
+  const reopened = (await openSession(container, "u1", "Leaf", null)) as Session;
+  assert.deepEqual(reopened.state.pcItems, { potion: 2 });
+  await press("pcq", "withdraw", "potion", "1");
+  assert.match(edits.at(-1)!, /Não há mais espaço na mochila\./);
+  assert.deepEqual(((await openSession(container, "u1", "Leaf", null)) as Session).state.pcItems, { potion: 2 });
+  assert.equal((await container.bag.get("u1")).potion, undefined);
+  // guardar: só o bolso de Itens vai para o PC (OPEN_BAG_ITEMS sem trocar de bolso)
+  await press("pcq", "deposit", "poke-ball", "1");
+  assert.match(edits.at(-1)!, /Só os itens do bolso de Itens podem ser guardados no PC\./);
+  assert.equal((await container.bag.get("u1"))["poke-ball"], 1);
+});
+
 test("tela do jogo: o PC mostra a caixa, escolhe um Pokémon e leva para a equipe", async () => {
   const { container, session } = await setup();
   const give = (species: number) => container.game.addPokemon("u1", createPokemon(data, { species, level: 5, versionGroup: "firered-leafgreen", otId: 1 }), null);
@@ -381,8 +447,9 @@ test("tela do jogo: o PC do quarto abre direto o PC do jogador, com a Potion gua
   await container.bag.add("u1", "poke-ball", 2);
   const deposit = json(await buildScreen(session, { pc: { screen: "deposit" } }));
   assert.match(deposit, /Antidote ×3/);
-  assert.match(deposit, /pcpocket/);
-  assert.match(json(await buildScreen(session, { pc: { screen: "deposit", pocket: "poke-balls" } })), /Poké Ball ×2/);
+  // GoToBagMenu(ITEMMENULOCATION_ITEMPC, OPEN_BAG_ITEMS) sem trocar de bolso (item_menu.c:327): só o bolso de Itens
+  assert.doesNotMatch(deposit, /pcpocket/);
+  assert.doesNotMatch(json(await buildScreen(session, { pc: { screen: "deposit", pocket: "poke-balls" } })), /Poké Ball ×2/);
   assert.match(json(await buildScreen(session, { pc: { screen: "deposit", item: "antidote" } })), /×1.*Todos \(3\)/);
 });
 

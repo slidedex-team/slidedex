@@ -52,7 +52,7 @@ import { spindaPic } from "../sprites/spinda.js";
 import { currentMapsec, IN_GAME_TRADE } from "../pokemon/metLocation.js";
 import { canJourney, JOURNEY_QUEUE, JOURNEY_VIA_NAMES, journeyOptions, journeyPlaces, journeyPreview, placeByKey, planJourney, reachedJourney, routeNames, seedVisited } from "./journey.js";
 import { renderShopScreen } from "../shop-render/index.js";
-import { BAG_ITEM_LIMIT } from "../shop/catalog.js";
+import { bagHasSpace } from "../items/bagSpace.js";
 import { renderSlotScreen, type SlotPhase } from "../slots-render/index.js";
 import { cutsceneFrame, type CutsceneId } from "./cutscenes.js";
 import { renderDiplomaScreen } from "../diploma-render/index.js";
@@ -355,10 +355,10 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
     async addItem(constant, quantity) {
       const item = data.item(itemNameOf(constant));
       if (!item) return false;
-      const have = (await container.bag.get(userId))[item.name] ?? 0;
-      // AddBagItem (pokefirered item.c:218): se a pilha passar de 999, nada entra
-      if (have + quantity > BAG_ITEM_LIMIT) return false;
-      const first = (item.pocket === "key-items" || /^hm\d/.test(item.name)) && !have;
+      const bag = await container.bag.get(userId);
+      // AddBagItem (pokefirered item.c:201): pilha até 999 e um espaço livre no bolso para um tipo novo; senão nada entra
+      if (!bagHasSpace(data, bag, item.name, quantity)) return false;
+      const first = (item.pocket === "key-items" || /^hm\d/.test(item.name)) && !bag[item.name];
       await container.bag.add(userId, item.name, quantity);
       if (first) container.activity?.({ kind: "key-item", userId, item: item.name });
       return true;
@@ -370,6 +370,9 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
     async hasItem(constant, quantity) {
       const item = data.item(itemNameOf(constant));
       return item ? ((await container.bag.get(userId))[item.name] ?? 0) >= quantity : false;
+    },
+    async itemSpace(constant, quantity) {
+      return bagHasSpace(data, await container.bag.get(userId), itemNameOf(constant), quantity);
     },
     bagItems: () => container.bag.get(userId),
     createMon(dex, level) {
@@ -2109,12 +2112,14 @@ async function martControls(session: Session, card: ContainerBuilder, items: str
     card.addActionRowComponents(row(picked.menu));
     const pages = pageButtons(picked, (start, label) => customId(PREFIX, userId, "mpage", "sell", start, label, pocket));
     if (item && have) {
-      const amounts = [1, 5, 10].filter((amount) => amount < have);
+      // Task_ItemContext_Sell (item_menu.c:1815): no máximo 99 por venda
+      const most = Math.min(MART_SELL_MAX, have);
+      const amounts = [1, 5, 10].filter((amount) => amount < most);
       card.addActionRowComponents(
         row(
           ...amounts.map((amount) => button(userId, "×" + amount, ["sellq", item.name, amount])),
-          button(userId, "Todos (" + have + ")", ["sellq", item.name, have], ButtonStyle.Primary),
-          ...(have > 1 ? [button(userId, "Outra quantidade…", ["sellask", item.name, have], ButtonStyle.Secondary, "✏️")] : []),
+          button(userId, most < have ? "×" + most + " (máximo)" : "Todos (" + have + ")", ["sellq", item.name, most], ButtonStyle.Primary),
+          ...(most > 1 ? [button(userId, "Outra quantidade…", ["sellask", item.name, most], ButtonStyle.Secondary, "✏️")] : []),
         ),
       );
     }
@@ -2186,6 +2191,8 @@ async function pcImage(session: Session, view: PcView) {
 export type PcScreenName = "main" | "bill" | "storage" | "player" | "mail" | "items" | "withdraw" | "deposit";
 /** PC_ITEMS_COUNT do FRLG: 30 espaços, até 999 de cada item. */
 export const PC_ITEM_SLOTS = 30;
+/** Task_ItemContext_Sell (item_menu.c:1815): a venda vai até 99 de uma vez. */
+export const MART_SELL_MAX = 99;
 export const PC_ITEM_MAX = 999;
 
 /** O nome da caixa: o que o jogador deu (NAME no menu da caixa) ou CAIXA n. */
@@ -2346,7 +2353,7 @@ async function pcControls(session: Session, card: ContainerBuilder, view: PcView
   const room = chosen ? (pcItems(state)[view.item!] ? PC_ITEM_MAX - pcItems(state)[view.item!]! : stored.length >= PC_ITEM_SLOTS ? 0 : PC_ITEM_MAX) : 0;
   card.addTextDisplayComponents(
     text(
-      chosen ? (room > 0 ? "Guardar quantos " + itemMention(container, view.item!) + "? Você tem ×" + have + "." : "Não há mais espaço no PC para guardar itens.") : source.length ? "Guardar qual item?" : "Não há nada neste bolso para guardar.",
+      chosen ? (room > 0 ? "Guardar quantos " + itemMention(container, view.item!) + "? Você tem ×" + have + "." : "Não há espaço para guardar itens.") : source.length ? "Guardar qual item?" : "Não há nada neste bolso para guardar.",
       "-# No PC: " + stored.length + "/" + PC_ITEM_SLOTS + " espaços usados.",
     ),
   );
@@ -2435,6 +2442,8 @@ function pcItemStep(view: PcView): "menu" | "amount" | "give" {
 
 const DEPOSIT_POCKET_LABELS: Record<string, string> = { items: "Itens", "poke-balls": "Poké Balls", "tm-hm": "TMs e HMs", berries: "Berries" };
 const DEPOSIT_POCKETS = ["items", "poke-balls", "tm-hm", "berries"] as const;
+/** PlayerPC_ItemStorage -> GoToBagMenu(ITEMMENULOCATION_ITEMPC, OPEN_BAG_ITEMS) com pocketSwitchMode 1 (item_menu.c:327): só o bolso de Itens vai para o PC. */
+const PC_DEPOSIT_POCKETS = ["items"] as const;
 
 function depositItems(container: Container, bag: Record<string, number>, pocket: string) {
   return Object.entries(bag)
@@ -2444,13 +2453,13 @@ function depositItems(container: Container, bag: Record<string, number>, pocket:
 }
 
 function depositPockets(container: Container, bag: Record<string, number>): string[] {
-  const used = DEPOSIT_POCKETS.filter((pocket) => depositItems(container, bag, pocket).length);
+  const used = PC_DEPOSIT_POCKETS.filter((pocket) => depositItems(container, bag, pocket).length);
   return used.length ? used : ["items"];
 }
 
 function depositPocket(container: Container, bag: Record<string, number>, view: PcView): string {
   const chosen = view.item ? container.gameData.item(view.item)?.pocket : view.pocket;
-  return chosen && (DEPOSIT_POCKETS as readonly string[]).includes(chosen) ? chosen : depositPockets(container, bag)[0]!;
+  return chosen && (PC_DEPOSIT_POCKETS as readonly string[]).includes(chosen) ? chosen : depositPockets(container, bag)[0]!;
 }
 
 const PC_FIELD_MENUS = {
