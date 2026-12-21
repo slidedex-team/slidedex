@@ -16,7 +16,8 @@ import { attachment, COLORS, errorNotice, gallery, separator, text, v2, type V2P
 import { withTabs } from "../../modules/ui/hub.js";
 import { kantoCount, nationalCount, pokedexFlags } from "../../modules/pokedex/dex.js";
 import { achievement } from "../../modules/missions/rules.js";
-import { profileOf } from "../../modules/campaign/script.js";
+import { profileOf, UNOWN_OFFSET } from "../../modules/campaign/script.js";
+import { UNOWN_FORMS } from "../../domain/personality.js";
 import { lookSuffix } from "../../modules/look/catalog.js";
 import { EGG_ICON } from "../../modules/trainers/presentParty.js";
 import type { CampaignState } from "../../modules/campaign/state.js";
@@ -137,7 +138,10 @@ function photoAndStickers(container: Container, campaign: CampaignState): Pick<T
     const dex = Number(vars["VAR_TRAINER_CARD_MON_ICON_" + slot] ?? 0) || 0;
     if (!dex) return null;
     if (dex === SPECIES_EGG) return EGG_ICON;
-    const ref = container.sprites.find(String(dex));
+    // MailSpeciesToIconSpecies (pokemon_icon.c:1088): UNOWN_OFFSET + a letra vira o ícone dessa forma do Unown
+    const letter = dex - UNOWN_OFFSET;
+    const form = letter > 0 && letter < UNOWN_FORMS.length ? UNOWN_FORMS[letter] : undefined;
+    const ref = letter >= 0 && letter < UNOWN_FORMS.length ? (form ? container.sprites.find("201", form) : undefined) ?? container.sprites.find("201") : container.sprites.find(String(dex));
     return ref ? (container.sprites.iconPath(ref) ?? null) : null;
   });
   return {

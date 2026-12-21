@@ -807,6 +807,20 @@ test("Game Corner de Celadon: a foto (₽50) guarda a equipe e o tom no cartão 
   assert.equal(host.state.script, undefined);
 });
 
+test("Game Corner de Celadon: a foto guarda o Unown com a letra da personalidade (SpeciesToMailSpecies)", async () => {
+  const party: PartyMember[] = [
+    { id: 1, dex: 201, level: 10, name: "Unown", personality: 1 },
+    { id: 2, dex: 201, level: 10, name: "Unown", personality: 0 },
+    { id: 3, dex: 201, level: 10, name: "Unown", personality: 0x03030302 },
+  ];
+  const { host } = serviceHost(party);
+  await startScript(host, "CeladonCity_GameCorner_EventScript_PhotoPrinter", mapEntry);
+  await answerScript(host, 1, mapEntry);
+  await answerScript(host, 0, mapEntry);
+  // mail_data.c:75: UNOWN_OFFSET (30000) + GetUnownLetterByPersonality; letra 1 = B, 0 = A, 254 % 28 = 2 = C
+  assert.deepEqual([1, 2, 3, 4].map((slot) => host.state.vars["VAR_TRAINER_CARD_MON_ICON_" + slot]), [30001, 30000, 30002, 0]);
+});
+
 test("Hall of Fame: a primeira entrada conta 1 (GAME_STAT_ENTERED_HOF) e a estreia do cartão não muda quando os times velhos saem", async () => {
   const party: PartyMember[] = [{ id: 1, dex: 4, level: 60, name: "Charmander" }];
   const { host } = serviceHost(party);

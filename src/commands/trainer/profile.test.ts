@@ -61,6 +61,18 @@ test("Cartão de Treinador (FRLG): o verso tem os adesivos do Sticker Man e a fo
   assert.deepEqual(back?.icons?.slice(2), [null, null, null, null]);
 });
 
+test("Cartão de Treinador (FRLG): a foto do Game Corner mostra o Unown na forma guardada (MailSpeciesToIconSpecies)", async () => {
+  const { container, campaigns, trainer } = await setup();
+  const state = newGame();
+  Object.assign(state.vars, { VAR_TRAINER_CARD_MON_ICON_1: 30001, VAR_TRAINER_CARD_MON_ICON_2: 30000, VAR_TRAINER_CARD_MON_ICON_3: 30027 });
+  await campaigns.save("u1", state);
+  const { back } = (await trainerCardInput(container, trainer, "Leaf", null, "back")).input;
+  assert.notEqual(sprites.find("201", "b"), sprites.find("201"));
+  assert.equal(back?.icons?.[0], sprites.iconPath(sprites.find("201", "b")!));
+  assert.equal(back?.icons?.[1], sprites.iconPath(sprites.find("201")!));
+  assert.equal(back?.icons?.[2], sprites.iconPath(sprites.find("201", "question")!));
+});
+
 test("Cartão de Treinador: a estreia no Hall da Fama vem de GAME_STAT_FIRST_HOF_PLAY_TIME, não do time mais velho guardado", async () => {
   const { container, campaigns, trainer } = await setup();
   const state = newGame();
