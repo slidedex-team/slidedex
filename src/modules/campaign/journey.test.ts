@@ -114,6 +114,16 @@ test("Viagem: sem caminho, diz o golpe de campo que falta", () => {
   assert.match(journeyBlocker(host, { map: "MAP_ROUTE21_NORTH" }), /Falta Surf/);
 });
 
+test("Viagem: as salas do fundo do Lost Cave e o gelo do Icefall Cave dizem que ali é só andando", () => {
+  const host = fakeHost({ moves: { surf: "Lapras" }, rods: [], items: [] });
+  host.state.map = "MAP_FIVE_ISLAND_LOST_CAVE_ENTRANCE";
+  const entrance = world.maps.MAP_FIVE_ISLAND_LOST_CAVE_ENTRANCE!.warps.find((warp) => warp.dest === "MAP_FIVE_ISLAND_RESORT_GORGEOUS")!;
+  host.state.player = { x: entrance.x, y: entrance.y - 1, facing: "up", elevation: 3 };
+  assert.equal(planJourney(host, { map: "MAP_FIVE_ISLAND_LOST_CAVE_ROOM10" }), null);
+  assert.match(journeyBlocker(host, { map: "MAP_FIVE_ISLAND_LOST_CAVE_ROOM10" }), /labirinto.*andando/);
+  assert.match(journeyBlocker(host, { map: "MAP_FOUR_ISLAND_ICEFALL_CAVE_B1F" }), /gelo fino que racha/);
+});
+
 test("Viagem: com Cut a viagem corta a árvore do caminho (o Ginásio de Vermilion), e sem caminho cita todos os golpes que abrem", async () => {
   const heal = world.healLocations.find((entry) => entry.id === "HEAL_LOCATION_VERMILION_CITY")!;
   const at = (host: ScriptHost) => {

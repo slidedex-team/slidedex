@@ -65,6 +65,12 @@ function caveEntrance(world: World, map: WorldMap): boolean {
   });
 }
 
+/** As partes de caverna que no jogo são o próprio desafio (o labirinto do Lost Cave, o gelo do Icefall Cave): só andando. */
+const WALK_ONLY: readonly [RegExp, string][] = [
+  [/^MAP_FIVE_ISLAND_LOST_CAVE_ROOM\d+$/, "Essa parte do Lost Cave é um labirinto, e no jogo ele só se atravessa andando. A viagem leva até a entrada; dali em diante, vá andando."],
+  [/^MAP_FOUR_ISLAND_ICEFALL_CAVE_(1F|B1F)$/, "Essa parte do Icefall Cave tem gelo que escorrega e gelo fino que racha, e no jogo ela só se atravessa andando. A viagem leva até a entrada; dali em diante, vá andando."],
+];
+
 /** Para onde dá para viajar: as cidades (e Centros de rota) já visitadas, as rotas e as entradas de caverna onde o jogador já pisou. */
 export function journeyPlaces(host: { world: World; state: CampaignState; abilities?: FieldAbilities }): JourneyPlace[] {
   const { world, state } = host;
@@ -631,6 +637,8 @@ export function journeyBlocker(host: Walker, target: JourneyTarget): string {
   if (enough.length) return "Falta " + enough.join(" ou ").replace(/ ou (?=.* ou )/g, ", ") + " na equipe (" + (enough.length > 1 ? "qualquer um abre o caminho, " : "") + "com a insígnia que libera o golpe fora da batalha).";
   const all = { ...abilities, moves: { ...abilities.moves, ...Object.fromEntries(missing.map(([move]) => [move, "?"])) } };
   if (missing.length > 1 && planJourney({ ...host, abilities: all }, target)) return "Faltam golpes de campo na equipe: " + missing.map(([, label]) => label).join(", ") + " (algum deles abre o caminho).";
+  const walkOnly = WALK_ONLY.find(([maps]) => maps.test(target.map));
+  if (walkOnly) return walkOnly[1];
   return "O caminho até lá ainda está fechado pela história (um obstáculo, um guarda ou uma insígnia que falta), ou o ponto é parede.";
 }
 
