@@ -69,3 +69,29 @@ test(".adm: só o dono do bot usa; dá e tira itens, mexe no dinheiro e dá Pok�
   assert.match(await run(OWNER, "item dar 300000000000000003 potion"), /ainda não começou/);
   assert.ok(logs.length >= 6 && logs.every((line) => line.startsWith("[adm] " + OWNER)));
 });
+
+test(".adm oak: o dono do bot ou quem gerencia o servidor liga e desliga o Professor Oak no servidor", async () => {
+  const saved = new Map<string, unknown>();
+  const rooms = { get: async (_: string, id: string) => saved.get(id), save: async (_: string, id: string, data: unknown) => void saved.set(id, data), delete: async (_: string, id: string) => void saved.delete(id) };
+  const container = { rooms, permissions: { isOwner: (id: string) => id === OWNER }, logger: { info() {}, warn() {} } } as unknown as Container;
+  const run = async (author: string, line: string, manager = false) => {
+    const replies: string[] = [];
+    const message = {
+      author: { id: author },
+      guild: { id: "300000000000000003" },
+      guildId: "300000000000000003",
+      member: { permissions: { has: () => manager } },
+      reply: async (payload: { content?: string }) => replies.push(payload.content ?? ""),
+    };
+    await admin.execute({ message, args: line.split(/\s+/).filter(Boolean), prefix: ".", container } as never);
+    return replies.join("\n");
+  };
+  assert.match(await run(PLAYER, "oak off"), /Só o dono do bot ou quem tem \*\*Gerenciar servidor\*\*/);
+  assert.equal(saved.size, 0);
+  assert.match(await run(PLAYER, "oak off", true), /não responde mais/);
+  assert.equal(saved.size, 1);
+  assert.match(await run(OWNER, "oak"), /está \*\*desligado\*\*/);
+  assert.match(await run(OWNER, "oak on"), /voltou a responder/);
+  assert.equal(saved.size, 0);
+  assert.match(await run(OWNER, "oak"), /está \*\*ligado\*\*/);
+});

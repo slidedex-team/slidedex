@@ -9,6 +9,7 @@ import { channelSettings } from "../../modules/playerThreads/channels.js";
 import { usageReport } from "../../modules/usage/report.js";
 import { canModerate, isModerationAction, moderationCommand, moderationUsage } from "../../modules/moderation/commands.js";
 import { PermissionFlagsBits } from "discord.js";
+import { oakDisabled, setOakDisabled } from "../../modules/oak/oak.js";
 
 const money = (value: number) => "₽" + value.toLocaleString("pt-BR");
 
@@ -28,6 +29,7 @@ function usage(prefix: string): string {
     p + "erros` faz este canal receber os avisos e erros do bot; " + p + "erros off` desliga",
     p + "uso [dias]` mostra os comandos, botões e pedidos do site mais usados e quantas pessoas usaram o bot (7 dias se não disser)",
     p + "canais` mostra e escolhe o canal de jogo, de aparições e de avisos do servidor (também para quem gerencia o servidor)",
+    p + "oak [on|off]` liga ou desliga o Professor Oak (o `" + prefix + "oak`) neste servidor (também para quem gerencia o servidor)",
     p + "moderacao` banir, desbanir, banidos e o registro (também para quem gerencia ou modera o servidor)",
   ].join("\n");
 }
@@ -51,7 +53,7 @@ export default defineCommand({
   name: "adm",
   description: "Comandos do dono do bot (itens, dinheiro e Pokémon dos jogadores).",
   aliases: ["admin", "dono"],
-  usage: "<ver|item|dinheiro|pokemon|curar|memoria|backup|erros|uso|canais|banir|desbanir|banidos|registro> ...",
+  usage: "<ver|item|dinheiro|pokemon|curar|memoria|backup|erros|uso|canais|oak|banir|desbanir|banidos|registro> ...",
   async execute({ message, args, prefix, container }) {
     // os canais do servidor: o dono do bot ou quem gerencia o servidor
     if (["canais", "canal", "canals"].includes(args[0]?.trim().toLowerCase() ?? "")) {
@@ -63,6 +65,25 @@ export default defineCommand({
       const result = await channelSettings(container, message.guild, message.channelId, args.slice(1).map((arg) => arg.trim()).filter(Boolean));
       if (result.ok) container.logger.info("[adm] " + message.author.id + " canais em " + message.guild.id + ": " + args.slice(1).join(" "));
       await message.reply(result.ok ? notice(result.text, COLORS.success) : errorNotice(result.text));
+      return;
+    }
+    // o Professor Oak (.oak) no servidor: o dono do bot ou quem gerencia o servidor liga e desliga
+    if (["oak", "professor"].includes(args[0]?.trim().toLowerCase() ?? "")) {
+      const allowed = container.permissions.isOwner(message.author.id) || Boolean(message.member?.permissions?.has?.(PermissionFlagsBits.ManageGuild));
+      if (!allowed || !message.guild) {
+        await message.reply(errorNotice(message.guild ? "Só o dono do bot ou quem tem **Gerenciar servidor** liga e desliga o Professor Oak." : "Use dentro de um servidor."));
+        return;
+      }
+      const choice = args[1]?.trim().toLowerCase() ?? "";
+      const off = ["off", "desligar", "desliga", "nao", "não"].includes(choice) ? true : ["on", "ligar", "liga", "sim"].includes(choice) ? false : undefined;
+      if (off === undefined) {
+        const now = (await oakDisabled(container, message.guild.id)) ? "desligado" : "ligado";
+        await message.reply(notice("🧑‍🔬 O Professor Oak (`" + prefix + "oak`) está **" + now + "** neste servidor. Use `" + prefix + "adm oak off` para desligar ou `" + prefix + "adm oak on` para ligar.", COLORS.brand));
+        return;
+      }
+      await setOakDisabled(container, message.guild.id, off);
+      container.logger.info("[adm] " + message.author.id + (off ? " desligou" : " ligou") + " o .oak em " + message.guild.id);
+      await message.reply(notice(off ? "🔕 O Professor Oak não responde mais perguntas neste servidor." : "🧑‍🔬 O Professor Oak voltou a responder perguntas neste servidor.", COLORS.success));
       return;
     }
     // a moderação do servidor: o dono do bot ou quem gerencia ou modera o servidor
