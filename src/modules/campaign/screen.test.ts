@@ -548,7 +548,8 @@ test("Day-Care de Four Island: dois Pokémon, o ovo pendente, o senhor entrega o
   const hatched = (await container.pokemon.findById(egg.id))!;
   assert.ok(!hatched.data.isEgg);
   assert.equal(hatched.data.friendship, 120);
-  assert.equal(hatched.data.metLocation, "Four Island");
+  // o ovo guarda a MAPSEC de onde chocou (daycare.c:1668: GetCurrentRegionMapSectionId)
+  assert.equal(hatched.data.metLocation, "MAPSEC_FOUR_ISLAND");
   host.state.frames = [];
   const screen = await buildScreen(session);
   assert.match(json(screen), /saiu do Ovo/);

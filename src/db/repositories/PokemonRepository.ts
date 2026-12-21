@@ -4,6 +4,7 @@ import type { MajorStatus, PokemonInstance } from "../../domain/pokemon/types.js
 import type { SpriteVersionGroup } from "../../domain/games.js";
 import type { Nature } from "../../domain/stats.js";
 import { cleanNickname } from "../../domain/pokemon/nickname.js";
+import { metLocationOf } from "../../modules/pokemon/metLocation.js";
 import type { Database } from "../client.js";
 import { pokemon, type PokemonRow } from "../schema.js";
 
@@ -42,7 +43,7 @@ export function toOwned(row: PokemonRow): OwnedPokemon {
       friendship: row.friendship,
       ball: row.ball,
       metLevel: row.metLevel,
-      metLocation: row.metLocation,
+      metLocation: metLocationOf(row.metLocation),
       versionGroup: row.versionGroup as SpriteVersionGroup,
       // apelidos de antes do filtro (com * _ ` e outros que viram formatação no Discord) aparecem já limpos
       nickname: row.nickname === null ? null : cleanNickname(row.nickname) || null,

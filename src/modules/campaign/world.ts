@@ -25,6 +25,8 @@ export interface WorldMap {
   id: string;
   name: string;
   type: string;
+  /** map.json region_map_section: a região do mapa (GetCurrentRegionMapSectionId). */
+  mapsec?: string;
   width: number;
   height: number;
   below: string;

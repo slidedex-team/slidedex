@@ -1,0 +1,79 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { paths } from "../../shared/paths.js";
+import { loadWorld, mapLabel, type World } from "../campaign/world.js";
+
+/**
+ * O lugar de encontro (MON_DATA_MET_LOCATION) é a MAPSEC, a região do mapa no map header (region_map_section do map.json),
+ * não o mapa: o CreateBoxMon (pokemon.c:1817) e o ovo que choca (daycare.c:1668) gravam GetCurrentRegionMapSectionId, e o
+ * Laboratório do Oak e a casa da Daisy são os dois MAPSEC_PALLET_TOWN. Os valores especiais continuam em texto: "Presente"
+ * (METLOC_FATEFUL_ENCOUNTER), "Troca" (METLOC_IN_GAME_TRADE), os ovos ainda não chocados e as regiões dos encontros do chat.
+ */
+export const IN_GAME_TRADE = "Troca";
+
+/** GetCurrentRegionMapSectionId: a MAPSEC do mapa onde o jogador está. */
+export function currentMapsec(world: World, map: string): string {
+  return world.maps[map]?.mapsec ?? "MAPSEC_NONE";
+}
+
+let byLabel: Map<string, string | null> | undefined;
+
+/**
+ * Leitura dos registros de antes, que guardavam o nome do mapa (mapLabel): o nome vira a MAPSEC do map header, sem mexer
+ * no banco. Um nome de dois mapas em seções diferentes, ou que não é de mapa, fica como estava.
+ */
+export function metLocationOf(value: string): string {
+  if (value.startsWith("MAPSEC_")) return value;
+  if (!byLabel) {
+    byLabel = new Map();
+    for (const map of Object.values(loadWorld().maps)) {
+      if (!map.mapsec) continue;
+      const label = mapLabel(map.id);
+      const seen = byLabel.get(label);
+      byLabel.set(label, seen === undefined || seen === map.mapsec ? map.mapsec : null);
+    }
+  }
+  return byLabel.get(value) ?? value;
+}
+
+interface Section {
+  id: string;
+  value: number;
+  name: string;
+}
+
+let sections: Map<string, Section> | undefined;
+function sectionOf(mapsec: string): Section | undefined {
+  sections ??= new Map((JSON.parse(readFileSync(path.join(paths.generatedData, "region-map.json"), "utf8")) as { sections: Section[] }).sections.map((entry) => [entry.id, entry]));
+  return sections.get(mapsec);
+}
+
+/** KANTO_MAPSEC_START (region_map_sections.constants): as seções antes dela são de Hoenn e não têm nome no FireRed. */
+const KANTO_MAPSEC_START = "MAPSEC_PALLET_TOWN";
+
+/**
+ * O lugar no memo do resumo (PokeSum_PrintTrainerMemo_Mon_HeldByOT): em Kanto e Sevii (MapSecIsInKantoOrSevii), o nome
+ * da seção como o GetMapNameGeneric_ ("PALLET TOWN"); fora delas, null, que o memo escreve "uma troca".
+ */
+export function summaryMetPlace(value: string): string | null {
+  const section = sectionOf(metLocationOf(value));
+  const start = sectionOf(KANTO_MAPSEC_START)!.value;
+  return section && section.value >= start && section.name ? section.name : null;
+}
+
+/** "PALLET TOWN" -> "Pallet Town", "POKéMON TOWER" -> "Pokémon Tower", "S.S. ANNE" -> "S.S. Anne". */
+function properCase(name: string): string {
+  return name
+    .toLowerCase()
+    .split(" ")
+    .map((word) => (/^(\w\.)+$/.test(word) ? word.toUpperCase() : word.charAt(0).toUpperCase() + word.slice(1)))
+    .join(" ");
+}
+
+/** O lugar para as mensagens do chat e o site: o nome da seção com a capitalização normal; o que não é MAPSEC fica como está. */
+export function metPlaceLabel(value: string): string {
+  const mapsec = metLocationOf(value);
+  if (!mapsec.startsWith("MAPSEC_")) return value;
+  const name = sectionOf(mapsec)?.name;
+  return name ? properCase(name) : value;
+}

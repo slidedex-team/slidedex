@@ -17,7 +17,8 @@ import { row as pickRow, selectMenu } from "../ui/picker.js";
 import { attachment, COLORS, componentEmoji, gallery, text, v2, type V2Payload } from "../ui/v2.js";
 import { bumpEvolutionCard, newReplayId, renderEvolutionClip, replayButton, storeEvolutionReplay } from "../evolution/evolutionClip.js";
 import { nationalDexEnabled } from "../pokedex/dex.js";
-import { mapLabel } from "../campaign/world.js";
+import { loadWorld } from "../campaign/world.js";
+import { currentMapsec } from "../pokemon/metLocation.js";
 import { adjustFriendship } from "../../domain/battle/friendship.js";
 
 interface PendingFlow {
@@ -262,7 +263,7 @@ export async function useItemFromBag(container: Container, userId: string, item:
 /** GetCurrentRegionMapSectionId: o mapa onde o jogador está na campanha (o metLocation igual soma +1 de amizade). */
 async function locationOf(container: Container, userId: string): Promise<string | undefined> {
   const map = (await container.campaigns?.get(userId))?.state.map;
-  return map ? mapLabel(map) : undefined;
+  return map ? currentMapsec(loadWorld(), map) : undefined;
 }
 
 /** O golpe da TM ou HM entrou: FRIENDSHIP_EVENT_LEARN_TMHM (party_menu.c:4287, 4306 e 4811). */

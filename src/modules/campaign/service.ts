@@ -49,6 +49,7 @@ import { LIMITS as MINIGAME_LIMITS, TITLES as MINIGAME_TITLES } from "../minigam
 import { TYPE_LABELS } from "../presentation/labels.js";
 import { isOutdoors, loadWorld, mapLabel, type WorldMap } from "./world.js";
 import { spindaPic } from "../sprites/spinda.js";
+import { currentMapsec, IN_GAME_TRADE } from "../pokemon/metLocation.js";
 import { canJourney, JOURNEY_QUEUE, JOURNEY_VIA_NAMES, journeyOptions, journeyPlaces, journeyPreview, placeByKey, planJourney, reachedJourney, routeNames, seedVisited } from "./journey.js";
 import { renderShopScreen } from "../shop-render/index.js";
 import { renderSlotScreen, type SlotPhase } from "../slots-render/index.js";
@@ -143,7 +144,7 @@ export async function saveFieldParty(session: Session, field: FieldParty, rng: R
   const { container, userId } = session;
   const data = container.gameData;
   const party = await container.pokemon.party(userId);
-  const here = mapLabel(session.state.map);
+  const here = currentMapsec(session.host.world, session.state.map);
   const poisonLog: { id: number; lost: number }[] = [];
   for (const owned of party) {
     if (owned.data.isEgg) {
@@ -314,8 +315,9 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
   const userId = trainer.userId;
   const rng = syncGameRng(state);
   const playerOt = { name: playerName, gender: trainer.gender === "female" ? ("female" as const) : ("male" as const) };
+  const world = loadWorld();
   return {
-    world: loadWorld(),
+    world,
     state,
     rng,
     playerName,
@@ -355,7 +357,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
         otId: container.game.otId(trainer),
         shiny: "personality",
         ball: "poke-ball",
-        metLocation: mapLabel(state.map === "MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB" ? "MAP_PALLET_TOWN" : state.map),
+        metLocation: currentMapsec(world, state.map),
         heldItem: null,
       }, rng);
       const { owned } = await container.game.addPokemon(userId, pokemon, guildId);
@@ -454,7 +456,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
       const owned = await container.pokemon.findById(pokemonId);
       if (!owned || owned.ownerId !== userId) return;
       const instance = { ...owned.data };
-      adjustFriendship(data, instance, "massage", mapLabel(state.map));
+      adjustFriendship(data, instance, "massage", currentMapsec(world, state.map));
       await container.pokemon.update(pokemonId, { friendship: instance.friendship });
     },
     async forgetMove(pokemonId, index) {
@@ -468,7 +470,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
       if (!owned || owned.ownerId !== userId || !species) return;
       // CreateInGameTradePokemonInternal: CreateMon com a personalidade e o OT ID do NPC, IVs, habilidade e item fixos; o
       // nome e o gênero do OT também são os do NPC
-      const base = createPokemon(data, { species: dex, level: owned.data.level, versionGroup: "firered-leafgreen", otId: trade.otId, shiny: false, ball: "poke-ball", metLocation: "Troca", heldItem: trade.heldItem });
+      const base = createPokemon(data, { species: dex, level: owned.data.level, versionGroup: "firered-leafgreen", otId: trade.otId, shiny: false, ball: "poke-ball", metLocation: IN_GAME_TRADE, heldItem: trade.heldItem });
       const [hp, attack, defense, speed, spAttack, spDefense] = trade.ivs;
       const { personality } = trade;
       await container.pokemon.update(pokemonId, {
@@ -539,7 +541,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
       async hatch(index) {
         const owned = (await container.pokemon.party(userId))[index];
         if (!owned?.data.isEgg) return undefined;
-        const hatched = hatchEgg(data, owned.data, container.game.otId(trainer), mapLabel(state.map), playerOt);
+        const hatched = hatchEgg(data, owned.data, container.game.otId(trainer), currentMapsec(world, state.map), playerOt);
         await container.pokemon.update(owned.id, { ...hatched, isEgg: false });
         container.activity?.({ kind: "hatched", userId, pokemon: { ...hatched, isEgg: false } });
         // AddHatchedMonToParty: vista e capturada na Pokédex

@@ -6,6 +6,7 @@ import { maxHpOf } from "../../domain/evolution/stats.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
 import type { MajorStatus } from "../../domain/pokemon/types.js";
 import { loadWorld, mapLabel } from "../campaign/world.js";
+import { currentMapsec } from "../pokemon/metLocation.js";
 import { shinyRolls } from "../events/service.js";
 import { monMention } from "../pokemon/monEmoji.js";
 import { addSeasonPoints } from "../season/service.js";
@@ -273,7 +274,7 @@ export class SightingHerald {
     const species = container.gameData.species(sightingSpecies(level, Math.random()));
     if (!species) return undefined;
     const shiny = Math.random() < 1 - (1 - 1 / SHINY_ODDS) ** shinyRolls(now);
-    const pokemon = createPokemon(container.gameData, { species: species.dex, level, versionGroup: "firered-leafgreen", otId: 0, shiny, heldItem: "wild", metLocation: mapLabel(map) });
+    const pokemon = createPokemon(container.gameData, { species: species.dex, level, versionGroup: "firered-leafgreen", otId: 0, shiny, heldItem: "wild", metLocation: currentMapsec(loadWorld(), map) });
     const sighting: Sighting = {
       id: now.toString(36) + Math.random().toString(36).slice(2, 6),
       guildId: guild.id,

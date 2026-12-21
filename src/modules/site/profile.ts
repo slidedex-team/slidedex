@@ -7,6 +7,7 @@ import { achievementStats, currentMissions } from "../missions/service.js";
 import type { Mission, MissionProgress } from "../missions/rules.js";
 import { seasonKey } from "../season/rules.js";
 import type { SiteFeedEvent, SiteMission, SiteProfile } from "./SiteSync.js";
+import { metPlaceLabel } from "../pokemon/metLocation.js";
 
 const siteMissions = (group: { missions: Mission[]; saved: MissionProgress }, periodo: SiteMission["periodo"]): SiteMission[] =>
   group.missions.map((mission) => ({
@@ -95,7 +96,7 @@ export function siteFeedEvent(event: Activity, now = Date.now()): SiteFeedEvent 
     case "hatched": {
       if (event.pokemon.isEgg && event.kind !== "hatched") return undefined;
       const tipo = event.kind === "caught" ? "captura" : event.kind === "received" ? "recebeu" : "ovo";
-      return { at, tipo, userId: event.userId, especie: event.pokemon.species, nivel: event.pokemon.level, ...(event.pokemon.shiny ? { shiny: true } : {}), ...(event.pokemon.metLocation ? { lugar: event.pokemon.metLocation } : {}) };
+      return { at, tipo, userId: event.userId, especie: event.pokemon.species, nivel: event.pokemon.level, ...(event.pokemon.shiny ? { shiny: true } : {}), ...(event.pokemon.metLocation ? { lugar: metPlaceLabel(event.pokemon.metLocation) } : {}) };
     }
     case "evolved":
       return { at, tipo: "evolucao", userId: event.userId, de: event.from.species, para: event.to.species };

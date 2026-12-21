@@ -2,6 +2,7 @@ import type { Container } from "../../core/container.js";
 import type { PokemonInstance } from "../../domain/pokemon/types.js";
 import { badgeEmojiName } from "../campaign/overworldEmojis.js";
 import { monMention } from "../pokemon/monEmoji.js";
+import { metPlaceLabel } from "../pokemon/metLocation.js";
 
 /** O que os jogadores fazem e vale contar no canal de atividade (o logdex). */
 export type Activity =
@@ -75,7 +76,7 @@ function mon(deps: Deps, pokemon: PokemonInstance, level = true): string {
 }
 
 function where(pokemon: PokemonInstance): string {
-  return pokemon.metLocation ? " em " + pokemon.metLocation : "";
+  return pokemon.metLocation ? " em " + metPlaceLabel(pokemon.metLocation) : "";
 }
 
 /** A linha do canal para um acontecimento; name devolve o nome do jogador no Discord. */
