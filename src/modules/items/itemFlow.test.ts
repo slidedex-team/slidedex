@@ -151,3 +151,34 @@ test("TM some da mochila ao ensinar, HM fica, incompatível e golpe repetido nã
   assert.equal((await bag.get("u1"))["hm03"], 1);
   assert.ok((await pokemon.findById(owned.id))!.data.moves.some((slot) => slot.move === "surf"));
 });
+
+test("aprender golpe de TM ou HM dá FRIENDSHIP_EVENT_LEARN_TMHM, também esquecendo um golpe (party_menu.c:4287, 4306 e 4811)", async () => {
+  const { container, game, bag, pokemon } = await setup();
+  const { owned } = await game.addPokemon("u1", createPokemon(data, { species: 7, level: 5, versionGroup: "firered-leafgreen", otId: 1, shiny: false, metLocation: "Route 1" }, seededRng(8)), null);
+  await bag.add("u1", "tm03", 1);
+  await bag.add("u1", "hm03", 1);
+  await bag.add("u1", "tm13", 1);
+  assert.equal(owned.data.friendship, 70);
+  await useItemFromBag(container, "u1", "tm03", 0);
+  assert.equal((await pokemon.findById(owned.id))!.data.friendship, 71);
+  // no lugar onde foi encontrado: +1 a mais (GetCurrentRegionMapSectionId)
+  (container as { campaigns?: unknown }).campaigns = { get: async () => ({ state: { map: "MAP_ROUTE1", flags: [] } }) };
+  await useItemFromBag(container, "u1", "hm03", 0);
+  assert.equal((await pokemon.findById(owned.id))!.data.friendship, 73);
+  await pokemon.update(owned.id, { moves: ["tackle", "tail-whip", "bubble", "withdraw"].map((move) => ({ move, pp: 10, ppUps: 0 })) });
+  await useItemFromBag(container, "u1", "tm13", 0);
+  assert.equal((await pokemon.findById(owned.id))!.data.friendship, 73, "ainda falta escolher o golpe a esquecer");
+  await decideMove(container, "u1", owned.id, 0);
+  const after = (await pokemon.findById(owned.id))!.data;
+  assert.ok(after.moves.some((slot) => slot.move === "ice-beam"));
+  assert.equal(after.friendship, 75);
+});
+
+test("vitamina usada no lugar onde o Pokémon foi encontrado soma +1 de amizade (UPDATE_FRIENDSHIP_FROM_ITEM, pokemon.c:3990)", async () => {
+  const { container, game, bag, pokemon } = await setup();
+  const { owned } = await game.addPokemon("u1", createPokemon(data, { species: 7, level: 5, versionGroup: "firered-leafgreen", otId: 1, shiny: false, metLocation: "Route 1" }, seededRng(8)), null);
+  (container as { campaigns?: unknown }).campaigns = { get: async () => ({ state: { map: "MAP_ROUTE1", flags: [] } }) };
+  await bag.add("u1", "protein", 1);
+  await useItemFromBag(container, "u1", "protein", 0);
+  assert.equal((await pokemon.findById(owned.id))!.data.friendship, 76);
+});

@@ -41,9 +41,10 @@ export function currentHp(data: BattleDataSource, instance: PokemonInstance): nu
   return instance.hp ?? maxHpOf(data, instance);
 }
 
-export function buildCombatant(data: BattleDataSource, side: BattlerId, instance: PokemonInstance, volatile: VolatileState): Combatant {
+export function buildCombatant(data: BattleDataSource, side: BattlerId, instance: PokemonInstance, volatile: VolatileState, options: { link?: boolean } = {}): Combatant {
   const own = speciesOf(data, instance);
-  const ownStats = pokemonStats(instance, own);
+  // GetDeoxysStat: na link battle o Deoxys luta com os atributos guardados (forma Normal)
+  const ownStats = pokemonStats(instance, own, options);
   const transform = volatile.transform ?? null;
   const species = transform ? (data.species(transform.species) ?? own) : own;
   const stats = transform ? { ...transform.stats, hp: ownStats.hp } : ownStats;

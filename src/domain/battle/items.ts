@@ -160,7 +160,7 @@ function applyItemEffect(core: BattleCore, item: string, effect: ItemEffect, tar
 
   if (used && effect.friendship && !dryRun) {
     const change = effect.friendship[friendshipTier(instance.friendship)]!;
-    if (change !== 0) applyFriendshipChange(core.data, instance, change);
+    if (change !== 0) applyFriendshipChange(core.data, instance, change, core.state.location);
   }
   return used;
 }

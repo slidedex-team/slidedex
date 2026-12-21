@@ -488,3 +488,11 @@ test("batalhas aleatórias com posições vazias, Follow Me, Counter e Wish não
   const seeds = [138, 140, 181, 188, 1701, 2372, 2467, ...Array.from({ length: 30 }, (_, i) => i + 1)];
   for (const seed of seeds) assert.doesNotThrow(() => randomMultiBattle(seed), `seed ${seed}`);
 });
+
+test("Deoxys na link battle luta com os atributos da forma Normal; fora dela, com os da Attack (GetDeoxysStat, pokemon.c:6163)", () => {
+  const deoxys = mon(386, 50, { form: "attack", moves: moves("splash") });
+  const link = new BattleCore(data, stateOf(multi(speedTeams({ a: deoxys })).battle));
+  assert.deepEqual(link.combatant("player").stats, { hp: 125, attack: 170, defense: 70, speed: 170, spAttack: 170, spDefense: 70 });
+  const npcState = { ...stateOf(multi(speedTeams({ a: deoxys })).battle), npc: {} } as TrainerBattleState;
+  assert.deepEqual(new BattleCore(data, npcState).combatant("player").stats, { hp: 125, attack: 200, defense: 40, speed: 170, spAttack: 200, spDefense: 40 });
+});

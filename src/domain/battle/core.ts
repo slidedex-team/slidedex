@@ -187,7 +187,7 @@ export class BattleCore {
   }
 
   combatant(side: BattlerId): Combatant {
-    const mon = buildCombatant(this.data, side, this.instance(side), this.state.volatile[side]);
+    const mon = buildCombatant(this.data, side, this.instance(side), this.state.volatile[side], { link: this.isLink });
     if (isKnockedOff(this.state, side)) mon.hold = NO_HOLD_EFFECT;
     return mon;
   }

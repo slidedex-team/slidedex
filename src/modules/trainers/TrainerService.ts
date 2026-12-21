@@ -21,6 +21,14 @@ export function healed(data: GameData, pokemon: PokemonInstance): PokemonInstanc
   };
 }
 
+/**
+ * BoxMonToMon (pokemon.c:2172): na caixa do PC e na Day-Care o Pokémon é uma BoxPokemon, sem HP nem status; ao voltar
+ * para a equipe o CalculateMonStats dá HP cheio, sem status, e os PP ficam como estavam.
+ */
+export function boxMonToMon(pokemon: PokemonInstance): PokemonInstance {
+  return { ...pokemon, hp: null, status: null };
+}
+
 export class TrainerService {
   /** Pokémon que estão nas Day-Cares da campanha (não podem voltar para a equipe pelo PC nem pelo .equipe). */
   daycare: (userId: string) => Promise<number[]> = async () => [];
@@ -76,6 +84,7 @@ export class TrainerService {
     const party = await this.pokemon.party(userId);
     const ids = party.map((member) => member.id).filter((id) => id !== owned.id);
     if (owned.partySlot === null && party.length >= PARTY_SIZE) return "party-full";
+    if (owned.partySlot === null) await this.resetBoxMon(owned);
     await this.pokemon.setPartyOrder(userId, [owned.id, ...ids]);
     return "moved";
   }
@@ -103,15 +112,22 @@ export class TrainerService {
     if ((await this.daycare(userId)).includes(owned.id)) return "daycare";
     const party = await this.pokemon.party(userId);
     if (party.length >= PARTY_SIZE) return "party-full";
+    await this.resetBoxMon(owned);
     await this.pokemon.setPartyOrder(userId, [...party.map((member) => member.id), owned.id]);
     return "added";
+  }
+
+  /** Na caixa (MonToBoxMon) ou saindo dela (BoxMonToMon) não há HP nem status: volta com HP cheio e sem status. */
+  private async resetBoxMon(owned: OwnedPokemon): Promise<void> {
+    if (owned.data.hp !== null || owned.data.status !== null) await this.pokemon.update(owned.id, { hp: null, status: null });
   }
 
   async deposit(userId: string, owned: OwnedPokemon): Promise<"deposited" | "last" | "not-in-party"> {
     if (owned.partySlot === null) return "not-in-party";
     const party = await this.pokemon.party(userId);
-    // CountPartyAliveNonEggMonsExcept: sem outro Pokémon (que não seja ovo) a equipe não fica
-    if (!party.some((member) => member.id !== owned.id && !member.data.isEgg)) return "last";
+    // CountPartyAliveNonEggMonsExcept (pokemon_storage_system_menu.c:155): precisa sobrar outro que não seja ovo nem esteja desmaiado
+    if (!party.some((member) => member.id !== owned.id && !member.data.isEgg && member.data.hp !== 0)) return "last";
+    await this.resetBoxMon(owned);
     await this.pokemon.setPartyOrder(userId, party.map((member) => member.id).filter((id) => id !== owned.id));
     return "deposited";
   }

@@ -10,7 +10,8 @@ export interface ExperienceGain {
 export function levelForExperience(data: Pick<PokemonDataSource, "experienceForLevel">, growthRate: GrowthRate, exp: number): number {
   let level = 1;
   while (level <= MAX_LEVEL && data.experienceForLevel(growthRate, level) <= exp) level++;
-  return level - 1;
+  // GetLevelFromMonExp daria 0 com EXP 0 (o nível 1 vale 1); Pokémon antigos do SlideDex foram criados com 0
+  return Math.max(1, level - 1);
 }
 
 export function gainExperience(data: PokemonDataSource, instance: PokemonInstance, amount: number): ExperienceGain {

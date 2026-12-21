@@ -226,3 +226,22 @@ test("canal de atividade: perder para o Brock vira uma linha; vencer treinador c
   await play(strong);
   assert.deepEqual(later, []);
 });
+
+test("começar contra Líder dá FRIENDSHIP_EVENT_LEAGUE_BATTLE para a equipe; metLocation igual ao lugar soma +1 (pokemon.c:5478-5498)", async () => {
+  const { container } = await setup(9, 50);
+  const [lead] = await container.game.party("u1");
+  await container.pokemon.update(lead!.id, { metLocation: "Pewter City" });
+  const [brock] = await findTrainers("firered-leafgreen", "TRAINER_LEADER_BROCK");
+  await startNpcBattle(container, { userId: "u1", playerName: "Ash", guildId: "g", channelId: "c", versionGroup: "firered-leafgreen", trainer: brock!, seed: SEED, location: "Pewter City" });
+  assert.match(await play(container), /Você derrotou/);
+  // Blastoise: amizade base 70 (nível 0 da tabela: +3) e +1 por estar onde foi encontrado
+  assert.equal((await container.game.party("u1"))[0]!.data.friendship, 74);
+});
+
+test("treinador comum não dá FRIENDSHIP_EVENT_LEAGUE_BATTLE (só TRAINER_CLASS_LEADER, ELITE_FOUR e CHAMPION)", async () => {
+  const { container } = await setup(9, 50);
+  const [youngster] = await findTrainers("firered-leafgreen", "TRAINER_YOUNGSTER_BEN");
+  await startNpcBattle(container, { userId: "u1", playerName: "Ash", guildId: "g", channelId: "c", versionGroup: "firered-leafgreen", trainer: youngster!, seed: SEED });
+  assert.match(await play(container), /Você derrotou/);
+  assert.equal((await container.game.party("u1"))[0]!.data.friendship, 70);
+});

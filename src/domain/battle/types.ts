@@ -39,6 +39,8 @@ export interface WildBattleInput {
   playerOtId?: number;
   /** EXP em Dobro (evento do SlideDex): toda EXP da batalha vale isto vezes (ausente = 1). */
   expBonus?: number;
+  /** GetCurrentRegionMapSectionId: o lugar da batalha (metLocation igual soma +1 nos ganhos de amizade). */
+  location?: string;
   /** insígnias do jogador: Pokémon de outro treinador acima do nível permitido podem desobedecer */
   playerBadges?: boolean[];
   /** BATTLE_TYPE_GHOST da Pokémon Tower: "hidden" sem a Silph Scope (não dá para identificar), "unveiled" com ela (o Marowak) */

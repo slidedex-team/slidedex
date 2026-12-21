@@ -62,6 +62,8 @@ export interface NpcBattleInput {
   trainerTower?: boolean;
   /** EXP em Dobro (evento do SlideDex): toda EXP da batalha vale isto vezes (ausente = 1). */
   expBonus?: number;
+  /** GetCurrentRegionMapSectionId: o lugar da batalha (metLocation igual soma +1 nos ganhos de amizade). */
+  location?: string;
 }
 
 export interface NpcBattleStart {
@@ -129,6 +131,7 @@ export class NpcBattle extends TrainerBattle {
       paydayMoney: 0,
       playerOtId: input.player.otId ?? null,
       ...(input.expBonus && input.expBonus > 1 ? { expBonus: input.expBonus } : {}),
+      ...(input.location ? { location: input.location } : {}),
       ...(input.player.badges ? { playerBadges: [...input.player.badges] } : {}),
       ...(input.trainerTower ? { trainerTower: true } : {}),
       result: null,

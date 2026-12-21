@@ -377,3 +377,15 @@ test("fumaça: 50 seeds terminam sem erro e com PS sempre válido", () => {
     assert.ok(last.outcome, `seed ${seed} sem outcome`);
   }
 });
+
+test("subir de nível no lugar onde foi encontrado soma +1 de amizade (AdjustFriendship: GetCurrentRegionMapSectionId)", () => {
+  const growth = data.species(258)!.growthRate;
+  const friendshipAfter = (location?: string) => {
+    const player = mon(258, 9, { experience: data.experienceForLevel(growth, 10) - 1, moves: moves("tackle"), metLocation: "Route 102", friendship: 70 });
+    const { battle } = start({ party: [player], wild: mon(263, 5, { hp: 1, moves: moves("growl") }), ...(location ? { location } : {}) });
+    return fightUntilDone(battle).at(-1)!.party[0]!.friendship;
+  };
+  assert.equal(friendshipAfter("Route 102"), 76);
+  assert.equal(friendshipAfter("Route 103"), 75);
+  assert.equal(friendshipAfter(), 75);
+});

@@ -52,3 +52,26 @@ test("nível 100 é o teto", () => {
   assert.equal(again.levelsGained, 0);
   assert.throws(() => gainExperience(data, mon, -1), RangeError);
 });
+
+test("as 6 curvas batem com gExperienceTables (experience_tables.h), com o nível 1 valendo 1", () => {
+  const cube = (n: number) => n * n * n;
+  const div = (a: number, b: number) => Math.trunc(a / b);
+  const formulas = {
+    "medium-fast": (n: number) => cube(n),
+    erratic: (n: number) => (n <= 50 ? div((100 - n) * cube(n), 50) : n <= 68 ? div((150 - n) * cube(n), 100) : n <= 98 ? div(div(1911 - 10 * n, 3) * cube(n), 500) : div((160 - n) * cube(n), 100)),
+    fluctuating: (n: number) => (n <= 15 ? div((div(n + 1, 3) + 24) * cube(n), 50) : n <= 36 ? div((n + 14) * cube(n), 50) : div((div(n, 2) + 32) * cube(n), 50)),
+    "medium-slow": (n: number) => div(6 * cube(n), 5) - 15 * n * n + 100 * n - 140,
+    fast: (n: number) => div(4 * cube(n), 5),
+    slow: (n: number) => div(5 * cube(n), 4),
+  } as const;
+  for (const [rate, formula] of Object.entries(formulas)) {
+    const growth = rate as keyof typeof formulas;
+    assert.equal(data.experienceForLevel(growth, 1), 1, rate);
+    for (let level = 2; level <= 100; level++) assert.equal(data.experienceForLevel(growth, level), formula(level), `${rate} nível ${level}`);
+  }
+  const caterpie = createPokemon(data, { species: 10, level: 1, versionGroup: "firered-leafgreen", otId: 1, shiny: false }, seededRng(1));
+  assert.equal(caterpie.experience, 1);
+  assert.equal(levelForExperience(data, "medium-fast", 1), 1);
+  assert.equal(levelForExperience(data, "medium-fast", 7), 1);
+  assert.equal(levelForExperience(data, "medium-fast", 8), 2);
+});

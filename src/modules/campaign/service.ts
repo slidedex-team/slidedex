@@ -22,9 +22,9 @@ import { genderFromPersonality, isShiny } from "../../domain/personality.js";
 import { natureFromPersonality } from "../../domain/stats.js";
 import { busyImage } from "../../core/interactions/busy.js";
 import { gainExperience } from "../../domain/pokemon/experience.js";
-import { healed, maxPp, PARTY_SIZE } from "../trainers/TrainerService.js";
+import { boxMonToMon, maxPp, PARTY_SIZE } from "../trainers/TrainerService.js";
 import { RIVAL_NAME, whiteOutLoss } from "../battle/npcBattle.js";
-import { adjustFriendship, applyFriendshipChange, MAX_FRIENDSHIP } from "../../domain/battle/friendship.js";
+import { adjustFriendship } from "../../domain/battle/friendship.js";
 import { monSizeHash } from "./sizeRecord.js";
 import { currentHpOf } from "../../domain/evolution/stats.js";
 import { abilityOf } from "../../domain/pokemon/stats.js";
@@ -159,12 +159,9 @@ export async function saveFieldParty(session: Session, field: FieldParty, rng: R
       instance.status = null;
       adjustFriendship(data, instance, "faint-large");
     }
-    // AdjustFriendship: quem está no lugar onde foi encontrado ganha +1 a mais
-    const home = instance.metLocation === here;
     for (let tick = 0; tick < field.friendshipTicks; tick++) {
       if (randomCall(rng) & 1) continue;
-      applyFriendshipChange(data, instance, 1);
-      if (home) instance.friendship = Math.min(MAX_FRIENDSHIP, instance.friendship + 1);
+      adjustFriendship(data, instance, "walking", here);
     }
     if (instance.hp !== owned.data.hp || instance.status !== before.status || instance.friendship !== before.friendship) {
       await container.pokemon.update(owned.id, { hp: instance.hp, status: instance.status, friendship: instance.friendship });
@@ -456,7 +453,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
       const owned = await container.pokemon.findById(pokemonId);
       if (!owned || owned.ownerId !== userId) return;
       const instance = { ...owned.data };
-      adjustFriendship(data, instance, "massage");
+      adjustFriendship(data, instance, "massage", mapLabel(state.map));
       await container.pokemon.update(pokemonId, { friendship: instance.friendship });
     },
     async forgetMove(pokemonId, index) {
@@ -509,8 +506,8 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
           if (moves.length >= 4) moves.shift();
           moves.push({ move, pp: maxPp(data, move, 0), ppUps: 0 });
         }
-        // no PC o Pokémon não guarda HP nem status: volta curado
-        await container.pokemon.update(pokemonId, healed(data, { ...gain.pokemon, moves }));
+        // TakeSelectedPokemonFromDaycare (daycare.c:516): BoxMonToMon volta com HP cheio e sem status, os PP ficam
+        await container.pokemon.update(pokemonId, boxMonToMon({ ...gain.pokemon, moves }));
         const party = await container.pokemon.party(userId);
         if (party.length < PARTY_SIZE) await container.pokemon.setPartyOrder(userId, [...party.map((member) => member.id), pokemonId]);
         return owned.data.species;

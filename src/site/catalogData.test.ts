@@ -5,7 +5,7 @@ import { createPokemon } from "../domain/pokemon/create.js";
 import { seededRng } from "../domain/pokemon/rng.js";
 import type { EvolutionData, ItemData } from "../domain/gamedata.js";
 import { loadCatalog } from "./catalog.js";
-import { itemsList, pokemonDetail, type EvolutionNode } from "./catalogData.js";
+import { itemsList, pokemonDetail, pokemonSummary, type EvolutionNode } from "./catalogData.js";
 
 const catalog = await loadCatalog();
 /** Está na tabela do FireRed: o scraper só dá o texto de mochila de FRLG a quem está no items.json do pokefirered. */
@@ -76,4 +76,12 @@ test("itens: a lista do site só tem o que existe no FireRed (nada do Emerald, c
   for (const slug of listed) assert.ok(inFireRed(catalog.itemByName.get(slug)!), slug);
   assert.equal(listed.length, catalog.data.allItems.filter(inFireRed).length);
   assert.ok(listed.includes("tm01") && listed.includes("oaks-parcel"));
+});
+
+test("Pokédex do site: o Deoxys mostra os atributos base da forma Attack, os que o FireRed usa (sDeoxysBaseStats, pokemon.c:1642)", () => {
+  const deoxys = catalog.data.species(386)!;
+  const values = (rows: { valor: number }[]) => rows.map((row) => row.valor);
+  assert.deepEqual(values(pokemonDetail(catalog, deoxys).atributos), [50, 180, 20, 150, 180, 20]);
+  assert.deepEqual(values(pokemonSummary(catalog, deoxys).atributos), [50, 180, 20, 150, 180, 20]);
+  assert.deepEqual(values(pokemonDetail(catalog, catalog.data.species(25)!).atributos), [35, 55, 30, 90, 50, 40]);
 });
