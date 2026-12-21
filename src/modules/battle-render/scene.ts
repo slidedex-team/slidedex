@@ -20,10 +20,13 @@ import {
   type TextWindow,
 } from "./layout.js";
 import { drawPartySummary, drawTrainerFront, placeFoeTrainers, type BallStatus, type SceneTrainer } from "./trainer.js";
+import { spindaPic } from "../sprites/spinda.js";
 
 export interface SceneMon extends HealthboxMon {
   form?: string;
   shiny: boolean;
+  /** Personalidade do Spinda: as manchas do pic de frente (DrawSpindaSpots). */
+  personality?: number;
   /** bola (item) em que veio, para a animação de saída */
   ball?: string;
   /** posição na equipe do treinador (EXP, troca) */
@@ -253,7 +256,7 @@ export async function monSprite(ctx: RenderContext, sprites: SpriteRepository, m
   const form = sprites.findForm(pokemon, mon.form) ?? sprites.findForm(pokemon);
   if (!form) return undefined;
   const resolved = sprites.resolve({ pokemon, form }, { facing, shiny: mon.shiny, gender: mon.gender, animated: false, versionGroup: ctx.versionGroup });
-  return resolved ? ctx.assets.image(resolved.path) : undefined;
+  return resolved ? ctx.assets.image(spindaPic(resolved.path, mon, facing)) : undefined;
 }
 
 /**

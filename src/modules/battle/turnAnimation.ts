@@ -263,7 +263,7 @@ export function turnAnimationSteps({ container, before, after, roster, events, c
         const user = monAt(scene, attacker);
         const copied = monAt(scene, target);
         if (event.move === "transform" && user && copied && target !== attacker) {
-          scene = withMon(scene, attacker, { ...user, species: copied.species, form: copied.form });
+          scene = withMon(scene, attacker, { ...user, species: copied.species, form: copied.form, ...(copied.personality !== undefined ? { personality: copied.personality } : {}) });
         }
         break;
       }

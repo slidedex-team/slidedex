@@ -1,6 +1,8 @@
 import { readFile } from "node:fs/promises";
 import sharp from "sharp";
 import UPNG from "upng-js";
+import { decodeRgba } from "../battle-render/image.js";
+import { parseSpindaPic, withSpindaSpots } from "./spinda.js";
 
 export interface RenderedSprite {
   buffer: Buffer;
@@ -48,6 +50,15 @@ function decodeApngFrames(file: Buffer): { width: number; height: number; frames
   return { width: image.width, height: image.height, frames };
 }
 
+/** O PNG do sprite; "#spinda=" desenha as manchas do Spinda antes de ampliar (DrawSpindaSpots). */
+async function staticSource(filePath: string): Promise<ReturnType<typeof sharp>> {
+  const spinda = parseSpindaPic(filePath);
+  if (!spinda) return sharp(filePath);
+  const png = new Uint8Array(await readFile(spinda.file));
+  const image = withSpindaSpots(await decodeRgba(png), png, spinda.personality);
+  return sharp(Buffer.from(image.data.buffer, image.data.byteOffset, image.data.byteLength), { raw: { width: image.width, height: image.height, channels: 4 } });
+}
+
 export class SpriteRenderer {
   private readonly scale: number;
   private readonly cacheSize: number;
@@ -79,7 +90,7 @@ export class SpriteRenderer {
   }
 
   private async renderStatic(filePath: string, scale: number): Promise<RenderedSprite> {
-    const input = sharp(filePath);
+    const input = await staticSource(filePath);
     const { width = 0, height = 0 } = await input.metadata();
     const buffer = await input
       .resize(width * scale, height * scale, { kernel: sharp.kernel.nearest })

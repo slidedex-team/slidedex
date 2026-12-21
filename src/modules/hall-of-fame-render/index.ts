@@ -5,6 +5,7 @@ import { blit, createImage, encodePng, fillRect, type Rgb, type RgbaImage } from
 import { loadDefaultBattleAssets, loadDefaultSprites } from "../battle-render/scene.js";
 import type { SpriteRepository } from "../sprites/SpriteRepository.js";
 import type { Gender } from "../../domain/personality.js";
+import { spindaPic } from "../sprites/spinda.js";
 
 /**
  * A tela do Hall of Fame (hall_of_fame.c): cada Pokémon entra voando (SpriteCB_GetOnScreen, 15 px em x e 10 px em y
@@ -46,6 +47,8 @@ export interface HofMon {
   /** OT ID (os 5 dígitos de baixo). */
   otId: number;
   shiny?: boolean;
+  /** HallofFameMon.personality: as manchas do Spinda (DrawSpindaSpots). */
+  personality?: number;
 }
 
 export interface HofScreen {
@@ -103,7 +106,7 @@ export async function composeHofFrames(screen: HofScreen, sprites?: SpriteReposi
       const pokemon = repo.getPokemon(mon.species);
       const form = pokemon ? repo.findForm(pokemon) : undefined;
       const resolved = pokemon && form ? repo.resolve({ pokemon, form }, { facing: "front", shiny: Boolean(mon.shiny), gender: mon.gender, animated: false, versionGroup: "firered-leafgreen" }) : undefined;
-      return resolved ? assets.image(resolved.path) : undefined;
+      return resolved ? assets.image(spindaPic(resolved.path, mon, "front")) : undefined;
     }),
   );
   const dim = pics.map((pic) => (pic ? faded(pic, 12) : undefined));

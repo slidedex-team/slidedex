@@ -63,3 +63,4 @@ export const MAX_MON_MOVES = 4;
 export const SPECIES_UNOWN = 201;
 export const SPECIES_SHEDINJA = 292;
 export const SPECIES_DEOXYS = 386;
+export const SPECIES_SPINDA = 327;

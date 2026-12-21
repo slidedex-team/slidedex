@@ -48,6 +48,7 @@ import { lookCode } from "../look/catalog.js";
 import { LIMITS as MINIGAME_LIMITS, TITLES as MINIGAME_TITLES } from "../minigames/info.js";
 import { TYPE_LABELS } from "../presentation/labels.js";
 import { isOutdoors, loadWorld, mapLabel, type WorldMap } from "./world.js";
+import { spindaPic } from "../sprites/spinda.js";
 import { canJourney, JOURNEY_QUEUE, JOURNEY_VIA_NAMES, journeyOptions, journeyPlaces, journeyPreview, placeByKey, planJourney, reachedJourney, routeNames, seedVisited } from "./journey.js";
 import { renderShopScreen } from "../shop-render/index.js";
 import { renderSlotScreen, type SlotPhase } from "../slots-render/index.js";
@@ -1896,7 +1897,7 @@ async function hatchScreen(session: Session, header: string, pokemonId: number):
   const name = owned ? pokemonName(container, owned.data) : "Pokémon";
   const rendered = owned
     ? await renderHatchClip(
-        { species: owned.data.species, form: owned.data.form, shiny: owned.data.shiny, gender: owned.data.gender },
+        { species: owned.data.species, form: owned.data.form, shiny: owned.data.shiny, gender: owned.data.gender, personality: owned.data.personality },
         { hatched: name.toUpperCase() + " saiu do Ovo!", prompt: "Quer dar um apelido ao " + name.toUpperCase() + "\nque acabou de chocar?" },
         { sprites: container.sprites, seed: owned.data.personality },
       ).catch((error: unknown) => {
@@ -1930,7 +1931,7 @@ async function hallOfFameScreen(session: Session, header: string): Promise<V2Pay
   const look = lookCode(session.host.female, state.look);
   const rendered = await renderHofAnimation(
     {
-      team: team.map((mon) => ({ species: mon.species, ...(mon.species > 151 && !state.flags.includes("FLAG_SYS_NATIONAL_DEX") ? { dexUnknown: true } : {}), nickname: mon.nickname, speciesName: (container.gameData.species(mon.species)?.displayName ?? "???").toUpperCase(), gender: mon.gender, level: mon.level, otId: mon.otId, ...(mon.shiny ? { shiny: true } : {}) })),
+      team: team.map((mon) => ({ species: mon.species, ...(mon.species > 151 && !state.flags.includes("FLAG_SYS_NATIONAL_DEX") ? { dexUnknown: true } : {}), nickname: mon.nickname, speciesName: (container.gameData.species(mon.species)?.displayName ?? "???").toUpperCase(), gender: mon.gender, level: mon.level, otId: mon.otId, personality: mon.personality, ...(mon.shiny ? { shiny: true } : {}) })),
       player: { name: session.playerName, female: session.host.female, trainerId: trainer.trainerId, playMinutes: Math.floor(trainer.playMs / 60_000), ...(look ? { look } : {}) },
     },
     { sprites: container.sprites },
@@ -2112,7 +2113,8 @@ function pcMon(container: Container, owned: OwnedMon): PcMon {
   if (owned.data.isEgg) return { name, speciesName: name, level, gender, egg: true, icon: EGG_ICON, pic: EGG_FRONT };
   const { sprites } = container;
   const ref = sprites.find(String(owned.data.species), owned.data.form === "default" ? undefined : owned.data.form) ?? sprites.find(String(owned.data.species));
-  const pic = ref ? sprites.resolve(ref, { facing: "front", shiny: owned.data.shiny, gender, animated: false, versionGroup: "firered-leafgreen" })?.path : undefined;
+  const resolved = ref ? sprites.resolve(ref, { facing: "front", shiny: owned.data.shiny, gender, animated: false, versionGroup: "firered-leafgreen" })?.path : undefined;
+  const pic = resolved && spindaPic(resolved, owned.data, "front");
   const item = owned.data.heldItem ? container.gameData.item(owned.data.heldItem)?.displayName ?? owned.data.heldItem : null;
   return { name, speciesName: container.gameData.species(owned.data.species)?.displayName ?? name, level, gender, heldItem: item, ...(icon ? { icon } : {}), ...(pic ? { pic } : {}) };
 }

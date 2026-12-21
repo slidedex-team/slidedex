@@ -4,6 +4,7 @@ import type { LoadedFonts } from "../battle-render/assets.js";
 import { drawText, encodeText, measureText, type TextToken } from "../battle-render/font.js";
 import { blit, cropImage, type Rgb, type RgbaImage } from "../battle-render/image.js";
 import type { SpriteRepository } from "../sprites/SpriteRepository.js";
+import { spindaPic } from "../sprites/spinda.js";
 import type { SummaryAssets, SummarySheetRef, SummaryVersionGroup } from "./assets.js";
 import type { SummaryMemoOrigin, SummaryText } from "./labels.js";
 import type { TextWindow } from "./vram.js";
@@ -41,6 +42,8 @@ export interface SummaryMon {
   dexUnknown?: boolean;
   form?: string;
   shiny?: boolean;
+  /** Personalidade: as manchas do Spinda no pic de frente (DrawSpindaSpots). */
+  personality?: number;
   gender?: Gender | null;
   /** Nome da espécie (gSpeciesNames). */
   speciesName: string;
@@ -253,7 +256,7 @@ export async function monPic(ctx: SummaryContext): Promise<RgbaImage | undefined
   if (!form) return undefined;
   const gender = mon.gender ?? "genderless";
   const resolved = sprites.resolve({ pokemon, form }, { facing: "front", shiny: !!mon.shiny, gender, animated: false, versionGroup: ctx.input.versionGroup });
-  return resolved ? image(ctx, resolved.path) : undefined;
+  return resolved ? image(ctx, spindaPic(resolved.path, mon, "front")) : undefined;
 }
 
 /** gMonFrontPic_Egg (tools/scraper/egg). */

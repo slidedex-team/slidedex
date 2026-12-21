@@ -389,3 +389,14 @@ test("subir de nível no lugar onde foi encontrado soma +1 de amizade (AdjustFri
   assert.equal(friendshipAfter("Route 103"), 75);
   assert.equal(friendshipAfter(), 75);
 });
+
+test("a vista da batalha leva a personalidade só do Spinda (manchas do pic), e o Transform passa a do alvo (gTransformedPersonalities)", () => {
+  const spinda = mon(327, 20, { personality: 0x12345678, moves: moves("splash") });
+  const { battle, result } = start({ party: [mon(132, 20, { personality: 0x0badcafe, moves: moves("transform") })], wild: spinda });
+  assert.equal(result.view.foe.personality, 0x12345678);
+  assert.equal("personality" in result.view.player, false);
+  const after = battle.submit({ type: "move", moveIndex: 0 });
+  assert.equal(after.view.player.species, 327);
+  assert.equal(after.view.player.personality, 0x12345678);
+  assert.equal("personality" in start().result.view.foe, false);
+});

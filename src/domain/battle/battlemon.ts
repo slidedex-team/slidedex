@@ -11,6 +11,8 @@ export interface TransformState {
   species: number;
   form: string;
   shiny: boolean;
+  /** gTransformedPersonalities (battle_script_commands.c:7416): só guardada quando o alvo é o Spinda, cujo pic depende dela. */
+  personality?: number;
   stats: Omit<StatBlock, "hp">;
   ivs: StatBlock;
   moves: { move: string; pp: number }[];

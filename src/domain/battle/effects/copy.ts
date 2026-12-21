@@ -17,6 +17,7 @@ import { MoveContext } from "../move.js";
 import { isTrainerTowerBattle, opposite, sideOf, type VolatileState } from "../state.js";
 import type { BattleEnvironment, BattlerId, FieldEvent } from "../types.js";
 import { getMoveTarget, moveTargets } from "../actions.js";
+import { SPECIES_SPINDA } from "../../pokemon/types.js";
 import { hitFromAnimation, hitScript, reportNoDamage } from "./common.js";
 import { MOVES_BY_ID, MOVES_COUNT } from "./move-ids.js";
 import { freshMultiTurn, moveRestriction } from "./multiturn-state.js";
@@ -297,6 +298,7 @@ const transform: EffectHandler = (ctx) => {
     species: foe.instance.species,
     form: targetVolatile.formOverride ?? foe.instance.form,
     shiny: foe.instance.shiny,
+    ...(foe.instance.species === SPECIES_SPINDA ? { personality: foe.instance.personality } : {}),
     stats,
     ivs: { ...foe.instance.ivs },
     moves: battleMoves(core.data, state, target).map((slot) => {

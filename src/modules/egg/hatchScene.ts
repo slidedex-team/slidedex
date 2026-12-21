@@ -5,6 +5,7 @@ import { drawText, encodeText } from "../battle-render/font.js";
 import { blit, cloneImage, cropImage, encodePng, fillRect, type Rgb, type RgbaImage } from "../battle-render/image.js";
 import { loadDefaultBattleAssets, loadDefaultSprites } from "../battle-render/scene.js";
 import type { SpriteRepository } from "../sprites/SpriteRepository.js";
+import { spindaPic } from "../sprites/spinda.js";
 import { paths } from "../../shared/paths.js";
 
 /** O Pokémon que sai do ovo. */
@@ -13,6 +14,8 @@ export interface HatchMon {
   form?: string;
   shiny?: boolean;
   gender: Gender;
+  /** As manchas do Spinda (DrawSpindaSpots no pic que sai do ovo). */
+  personality?: number;
 }
 
 export interface HatchClip {
@@ -76,7 +79,7 @@ export async function renderHatchClip(mon: HatchMon, messages: { hatched: string
   const pokemon = sprites.getPokemon(mon.species);
   const form = pokemon ? (sprites.findForm(pokemon, mon.form) ?? sprites.findForm(pokemon)) : undefined;
   const resolved = pokemon && form ? sprites.resolve({ pokemon, form }, { facing: "front", shiny: !!mon.shiny, gender: mon.gender, animated: false, versionGroup: "firered-leafgreen" }) : undefined;
-  const pic = resolved ? cropImage(await assets.image(resolved.path), 0, 0, 64, 64) : undefined;
+  const pic = resolved ? cropImage(await assets.image(spindaPic(resolved.path, mon, "front")), 0, 0, 64, 64) : undefined;
   const yOffset = assets.set("firered-leafgreen").picCoords.front[String(mon.species)] ?? 0;
 
   let seed = (options.seed ?? mon.species * 2654435761) >>> 0;

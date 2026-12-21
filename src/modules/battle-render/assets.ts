@@ -5,6 +5,7 @@ import type { FontFace } from "./font.js";
 import { decodeIndexed, decodeRgba, type Rgb, type RgbaImage } from "./image.js";
 import { localizeFontFace, localizeImage } from "./localize.js";
 import { dressedPhoto } from "../look/render.js";
+import { parseSpindaPic, withSpindaSpots } from "../sprites/spinda.js";
 
 export type BattleRenderVersionGroup = "firered-leafgreen" | "emerald";
 
@@ -104,11 +105,16 @@ export class BattleAssets {
   }
 
   // Caminho relativo à raiz do projeto ou absoluto (sprites de Pokémon). "foto.png@código": a foto de frente da Leaf com o visual do site.
+  // "front.png#spinda=<personalidade>": o pic do Spinda com as manchas (DrawSpindaSpots).
   image(file: string): Promise<RgbaImage> {
     let cached = this.images.get(file);
     if (!cached) {
       const [base, code] = file.split("@") as [string, string | undefined];
-      if (code !== undefined) {
+      const spinda = parseSpindaPic(file);
+      if (spinda) {
+        const png = readFile(path.isAbsolute(spinda.file) ? spinda.file : paths.resolve(spinda.file));
+        cached = Promise.all([this.image(spinda.file), png]).then(([image, buffer]) => withSpindaSpots(image, new Uint8Array(buffer), spinda.personality));
+      } else if (code !== undefined) {
         const dressed = dressedPhoto(file);
         cached = dressed ? Promise.resolve(dressed) : this.image(base);
       } else {

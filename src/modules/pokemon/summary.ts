@@ -77,6 +77,7 @@ export function summaryMon(container: Container, owned: OwnedPokemon, versionGro
     species: data.species,
     form: data.form,
     shiny: data.shiny,
+    personality: data.personality,
     gender: data.gender,
     speciesName: species.displayName.toUpperCase(),
     ...(data.nickname ? { nickname: data.nickname } : {}),

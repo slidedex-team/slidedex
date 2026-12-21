@@ -9,6 +9,7 @@ import { hpBar } from "../emojis/hpBarEmojis.js";
 import { STAT_LABELS, TYPE_COLORS } from "../presentation/labels.js";
 import { statusBadge } from "../trainers/presentParty.js";
 import { attachment, COLORS, section, separator, text, v2, type V2Payload } from "../ui/v2.js";
+import { spindaPic } from "../sprites/spinda.js";
 
 const GENDER_SYMBOL = { male: "♂", female: "♀", genderless: "" } as const;
 const SHORT_STAT: Record<string, string> = { hp: "PS", attack: "Atq", defense: "Def", speed: "Vel", spAttack: "AtE", spDefense: "DfE" };
@@ -35,7 +36,7 @@ export async function spriteFor(container: Container, data: PokemonInstance, sca
     versionGroup: data.versionGroup,
   });
   if (!sprite) return undefined;
-  const rendered = await container.spriteRenderer.render(sprite.path, { animated: false, scale });
+  const rendered = await container.spriteRenderer.render(spindaPic(sprite.path, data, "front"), { animated: false, scale });
   return attachment(rendered.buffer, `pokemon-${data.species}${data.shiny ? "-shiny" : ""}.${rendered.extension}`);
 }
 
