@@ -4,7 +4,7 @@ import type { Rng } from "../../domain/pokemon/types.js";
 import { arrive, encounterStep, fishBite, grassRoute, mapEntry, reachable, search, sweetScentEncounter, walk } from "./engine.js";
 import { fieldActions, flyDestinations, flyMapDestinations, flyTo, useFieldAction } from "./field.js";
 import { journeyBlocker, planJourney } from "./journey.js";
-import { snapshot, type ScriptHost } from "./script.js";
+import { snapshot, startScript, type ScriptHost } from "./script.js";
 import { newGame, type FieldAbilities } from "./state.js";
 import { cellAt, cellBehavior, cellCollision, cellEncounter, isSurfable, loadWorld, type World } from "./world.js";
 
@@ -312,4 +312,26 @@ test("Procurar no mato: vai e volta entre blocos de mato, para no encontro e sem
   // Pallet Town não tem mato
   place(host, "MAP_PALLET_TOWN", 6, 8);
   assert.equal(grassRoute(host, 10), null);
+});
+
+test("checkpartymove: o ovo não conta, mesmo que tenha o golpe (ScrCmd_checkpartymove pula MON_DATA_IS_EGG)", async () => {
+  const { host } = fakeHost();
+  host.state.flags.push("FLAG_BADGE02_GET");
+  place(host, "MAP_THREE_ISLAND_BERRY_FOREST", 23, 18, "up");
+  host.state.vars.VAR_LAST_TALKED = "obj4";
+  host.party = async () => [
+    { id: 1, dex: 83, level: 5, egg: true, moves: ["cut"] },
+    { id: 2, dex: 16, level: 10, moves: ["tackle"] },
+  ];
+  await startScript(host, "EventScript_CutTree", mapEntry);
+  const said = host.state.frames.map((frame) => frame.text).join("\n");
+  assert.doesNotMatch(said, /Quer usar Cut/, "sem ninguém de pé com o Cut, a árvore só é descrita");
+  host.party = async () => [
+    { id: 1, dex: 83, level: 5, egg: true, moves: ["cut"] },
+    { id: 2, dex: 83, level: 20, moves: ["cut"] },
+  ];
+  host.state.frames = [];
+  delete host.state.script;
+  await startScript(host, "EventScript_CutTree", mapEntry);
+  assert.equal(host.state.vars.VAR_RESULT, 1, "o Farfetch'd da segunda posição é quem corta");
 });

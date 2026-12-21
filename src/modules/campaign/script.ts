@@ -1376,8 +1376,9 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
       state.vars.VAR_RESULT = 1;
       return "next";
     case "checkpartymove": {
+      // ScrCmd_checkpartymove: o ovo não conta, mesmo que já venha com o golpe
       const move = moveId(args[0]!);
-      const index = (await host.party()).findIndex((member) => member.moves?.includes(move));
+      const index = (await host.party()).findIndex((member) => !member.egg && member.moves?.includes(move));
       state.vars.VAR_RESULT = index >= 0 ? index : 6;
       return "next";
     }
