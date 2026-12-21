@@ -1,3 +1,4 @@
+import { remember } from "../../core/boundedMap.js";
 import { MessageFlags } from "discord.js";
 import { defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
 import type { Container } from "../../core/container.js";
@@ -41,6 +42,19 @@ const POSITIONS = new Set<string>(["player", "foe", "player2", "foe2"]);
 
 /** Edições da mensagem pública de cada batalha: a troca do GIF pela imagem parada só vale se nada mudou depois. */
 const publicVersions = new Map<string, number>();
+export const PUBLIC_VERSIONS_MAX = 1_000;
+
+/** Mais uma edição da mensagem pública da batalha (as salas que ninguém terminou não ficam na memória para sempre). */
+export function bumpPublicVersion(battleId: string): number {
+  const version = (publicVersions.get(battleId) ?? 0) + 1;
+  remember(publicVersions, battleId, version, PUBLIC_VERSIONS_MAX);
+  return version;
+}
+
+/** Para os testes: quantas batalhas estão guardadas. */
+export function publicVersionsSize(): number {
+  return publicVersions.size;
+}
 
 /** Os GIFs do último turno de cada batalha, para o "Rever do meu lado" (só na memória). */
 const lastTurns = new Map<string, { at: number; sides: TeamTurnSides }>();
@@ -67,7 +81,7 @@ function rememberController(interaction: ComponentInteraction, battleId: string,
 
 /** Atualiza a mensagem pública da sala/batalha (quem clicou pode estar numa mensagem efêmera). */
 async function editPublic(interaction: ComponentInteraction, container: Container, battle: TeamBattleRow, payload: V2Payload): Promise<void> {
-  publicVersions.set(battle.id, (publicVersions.get(battle.id) ?? 0) + 1);
+  bumpPublicVersion(battle.id);
   if (!battle.messageId) return;
   const channel = interaction.client.channels.cache.get(battle.channelId) ?? (await interaction.client.channels.fetch(battle.channelId).catch(() => null));
   if (!channel?.isTextBased()) return;

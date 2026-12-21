@@ -5,7 +5,7 @@ import type { Container } from "../../core/container.js";
 import { openDatabase } from "../../db/client.js";
 import { CampaignRepository } from "../../db/repositories/CampaignRepository.js";
 import { TrainerRepository } from "../../db/repositories/TrainerRepository.js";
-import { visitingTrainer } from "./service.js";
+import { MEMBER_NAMES_MAX, memberName, memberNamesSize, visitingTrainer } from "./service.js";
 import { newGame } from "./state.js";
 
 test("Seven Island: o visitante do dia sai de quem tem save sem carregar todos os saves, e é o mesmo de antes", async () => {
@@ -32,4 +32,11 @@ test("Seven Island: o visitante do dia sai de quem tem save sem carregar todos o
   assert.equal(visitor?.userId, expected);
   assert.equal(visitor?.name, "n" + expected);
   assert.equal(visitor?.female, expected === "333");
+});
+
+test("nome no servidor: o cache de quem é membro tem limite (o bot ligado por semanas não junta todo mundo de todos os servidores)", async () => {
+  const guild = { id: "g-cache", members: { cache: new Map(), fetch: async ({ user }: { user: string }) => ({ user: { username: "n" + user } }) } } as unknown as Guild;
+  for (let index = 0; index < MEMBER_NAMES_MAX + 50; index++) await memberName(guild, "u" + index);
+  assert.ok(memberNamesSize() <= MEMBER_NAMES_MAX);
+  assert.equal(await memberName(guild, "u" + (MEMBER_NAMES_MAX + 49)), "nu" + (MEMBER_NAMES_MAX + 49), "o recente continua certo");
 });

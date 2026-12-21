@@ -1,3 +1,4 @@
+import { remember } from "../../core/boundedMap.js";
 import { currentEvent, currentOutbreak, describeEvent, eventTitle } from "../events/service.js";
 import {
   ActionRowBuilder,
@@ -854,16 +855,22 @@ export async function visitingTrainer(container: Container, userId: string, guil
 /** O quarto e a sala do jogador são de cada um: lá não aparece mais ninguém. */
 const OWN_MAPS = new Set(["MAP_PALLET_TOWN_PLAYERS_HOUSE_1F", "MAP_PALLET_TOWN_PLAYERS_HOUSE_2F"]);
 const memberNames = new Map<string, { at: number; name: string | undefined }>();
+export const MEMBER_NAMES_MAX = 5_000;
+
+/** Para os testes: quantos nomes estão guardados. */
+export function memberNamesSize(): number {
+  return memberNames.size;
+}
 
 /** Nome de usuário do Discord de quem é deste servidor (quem não é aparece sem nome, como no site). */
-async function memberName(guild: Guild | null | undefined, userId: string): Promise<string | undefined> {
+export async function memberName(guild: Guild | null | undefined, userId: string): Promise<string | undefined> {
   if (!guild) return undefined;
   const key = guild.id + ":" + userId;
   const cached = memberNames.get(key);
   if (cached && Date.now() - cached.at < 10 * 60_000) return cached.name;
   const member = guild.members.cache.get(userId) ?? (await guild.members.fetch({ user: userId }).catch(() => undefined));
   const name = member?.user.username;
-  memberNames.set(key, { at: Date.now(), name });
+  remember(memberNames, key, { at: Date.now(), name }, MEMBER_NAMES_MAX);
   return name;
 }
 
