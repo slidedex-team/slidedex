@@ -66,6 +66,8 @@ export interface ScriptHost {
   addItem(constant: string, quantity: number): Promise<boolean>;
   removeItem(constant: string, quantity: number): Promise<boolean>;
   hasItem(constant: string, quantity: number): Promise<boolean>;
+  /** IsPokemonStorageFull: as 14 caixas de 30 do PC estão ocupadas. */
+  storageFull?(): Promise<boolean>;
   /** CheckBagHasSpace: a pilha não passa de 999 e há espaço no bolso para um tipo novo. */
   itemSpace?(constant: string, quantity: number): Promise<boolean>;
   /** A mochila inteira (nome do item -> quantidade), para perguntas como "tem alguma Berry?". */
@@ -2050,8 +2052,8 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       // o Pokémon que acabou de ir para o PC (givemon com a equipe cheia)
       return state.lastGiven !== undefined ? pause(host, run, { kind: "nickname", pokemonId: state.lastGiven }) : "next";
     case "IsThereRoomInAnyBoxForMorePokemon":
-      // o PC do SlideDex abre caixas novas conforme precisa: sempre cabe mais um
-      result(1);
+      // IsPokemonStorageFull (pokemon.c:3867): as 14 caixas de 30
+      result((await host.storageFull?.()) ? 0 : 1);
       return "next";
     case "ShouldShowBoxWasFullMessage":
       result(0);

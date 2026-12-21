@@ -5,6 +5,7 @@ import { drawText, encodeText, measureText } from "../battle-render/font.js";
 import { blit, createImage, cropImage, encodePng, fillRect, type Rgb, type RgbaImage } from "../battle-render/image.js";
 import { relabel, type Relabel } from "../battle-render/relabel.js";
 import { paths } from "../../shared/paths.js";
+import { PC_BOX_COUNT, PC_BOX_SIZE } from "../trainers/storage.js";
 
 /** Um Pokémon no PC: ícone na caixa ou na equipe e, com o cursor em cima, a foto e os dados à esquerda. */
 export interface PcMon {
@@ -33,9 +34,8 @@ export interface PcScreen {
 }
 
 export const PC_BOX_COLUMNS = 6;
-export const PC_BOX_SIZE = 30;
 /** ResetPokemonStorageSystem: 14 caixas, papéis de parede padrão em ciclo de 4 (floresta, cidade, deserto, savana). */
-export const PC_BOX_COUNT = 14;
+export { PC_BOX_COUNT, PC_BOX_SIZE };
 export const PC_TEXT = { box: (n: number) => "CAIXA " + n } as const;
 export const pcDefaultWallpaper = (box: number) => box % 4;
 /** BOX_NAME_LENGTH: o nome de uma caixa tem até 8 letras. */

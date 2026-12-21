@@ -33,7 +33,7 @@ import { cancelJourney, catchUpJourney, clearJourneyQueue, continueJourney, jour
 import { bringToThread, ensurePlayerThread, pointTo, type ChannelLike } from "../../modules/playerThreads/threads.js";
 import { NOTIFY_MODES, notifyMode, retireScreen, type NotifyMode } from "../../modules/playerThreads/notify.js";
 import { premierBallBonus } from "../../modules/shop/catalog.js";
-import { bagHasSpace } from "../../modules/items/bagSpace.js";
+import { addBagItem, canAddBagItem } from "../../modules/items/bagSpace.js";
 import { errorNotice, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
 import { helpCard, screenHelpContext } from "../../modules/help/index.js";
 import { bagCard } from "../../modules/trainers/presentBag.js";
@@ -1140,9 +1140,9 @@ async function buy(session: Session, interaction: ComponentInteraction | ModalSu
   const pause = session.state.script?.pause;
   if (!item || pause?.kind !== "mart" || !pause.items.some((constant) => itemNameOf(constant) === item.name) || !(quantity > 0)) return present(session, interaction);
   const total = item.price * quantity;
-  if (!bagHasSpace(container.gameData, await container.bag.get(userId), item.name, quantity)) return present(session, interaction, { notice: "Você não tem mais espaço para este item.", mart: { mode: "buy", item: item.name } });
+  if (!canAddBagItem(container.gameData, await container.bag.get(userId), item.name, quantity)) return present(session, interaction, { notice: "Você não tem mais espaço para este item.", mart: { mode: "buy", item: item.name } });
   if (!(await container.trainers.spend(userId, total))) return present(session, interaction, { notice: "Você não tem dinheiro suficiente.", mart: { mode: "buy" } });
-  await container.bag.add(userId, item.name, quantity);
+  await addBagItem(container, userId, item.name, quantity);
   questLogShop(session.host.world, session.state, "bought", item.name, quantity, total);
   const bonus = premierBallBonus("firered-leafgreen", item.name, quantity);
   if (bonus) await container.bag.add(userId, "premier-ball", bonus);
@@ -1305,10 +1305,10 @@ async function pcItemAction(session: Session, interaction: ComponentInteraction,
   }
   if ((stored[item.name] ?? 0) < quantity) return present(session, interaction, { notice: "Não há tudo isso guardado no PC.", ...back });
   // Task_ItemPcWithdraw: AddBagItem falhou (item_pc.c:897, gText_NoMoreRoomInBag) e o item fica no PC
-  if (!bagHasSpace(container.gameData, await container.bag.get(userId), item.name, quantity)) return present(session, interaction, { notice: "Não há mais espaço na mochila.", ...back });
+  if (!canAddBagItem(container.gameData, await container.bag.get(userId), item.name, quantity)) return present(session, interaction, { notice: "Não há mais espaço na mochila.", ...back });
   stored[item.name] = stored[item.name]! - quantity;
   if (!stored[item.name]) delete stored[item.name];
-  await container.bag.add(userId, item.name, quantity);
+  await addBagItem(container, userId, item.name, quantity);
   return present(session, interaction, { notice: "📤 Você retirou " + quantity + "× " + label + ".", ...back });
 }
 
@@ -1368,7 +1368,7 @@ async function pc(session: Session, interaction: ComponentInteraction, action: "
     // gText_MailCantBeStored: quem segura uma carta não vai para a caixa
     if (isMail(owned.data.heldItem)) return present(session, interaction, { notice: "✉️ " + MAIL_TEXT.cantStore, pc: { party: true } });
     const result = await container.game.deposit(userId, owned);
-    const notices = { deposited: "📥 " + name + " foi guardado no PC.", last: "Você não pode ficar sem nenhum Pokémon na equipe.", "not-in-party": name + " já está no PC." };
+    const notices = { deposited: "📥 " + name + " foi guardado no PC.", last: "Você não pode ficar sem nenhum Pokémon na equipe.", "not-in-party": name + " já está no PC.", "box-full": "A CAIXA está cheia." };
     return present(session, interaction, { notice: notices[result], pc: result === "deposited" ? { pick: owned.id } : { party: true } });
   }
   const result = await container.game.withdraw(userId, owned);

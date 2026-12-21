@@ -55,11 +55,12 @@ export async function awardSeasons(client: Client, container: Container, now = D
       const lines: string[] = [];
       for (const winner of winners) {
         const paid = await seasons.claimPlace(winner.userId, season, winner.place);
+        let note = "";
         if (paid) {
-          await payReward(container, winner.userId, winner.prize);
+          note = await payReward(container, winner.userId, winner.prize);
           await checkAchievements(container, winner.userId, now);
         }
-        lines.push(MEDALS[winner.place - 1] + " <@" + winner.userId + "> · " + winner.points.toLocaleString("pt-BR") + " pontos · " + (paid ? "ganhou " + rewardLabel(container, winner.prize) : "já levou o prêmio desta temporada em outro servidor"));
+        lines.push(MEDALS[winner.place - 1] + " <@" + winner.userId + "> · " + winner.points.toLocaleString("pt-BR") + " pontos · " + (paid ? "ganhou " + rewardLabel(container, winner.prize) + note : "já levou o prêmio desta temporada em outro servidor"));
       }
       awarded++;
       const channelId = announce.get(guild.id);

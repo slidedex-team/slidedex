@@ -176,6 +176,11 @@ export class WildBattle {
     const core = this.core();
     const state = this.state;
     const safari = state.safari!;
+    // B_ACTION_SAFARI_BALL (battle_main.c:3223): com tudo cheio, BattleScript_PrintFullBox e volta para a escolha
+    if (action.type === "safari" && action.action === "ball" && state.boxFull) {
+      core.message("box-full-catch");
+      return this.result(core);
+    }
     // OpponentHandleChooseMove chama a IA na Safari: BattleAI_SetupAIData sorteia os simulatedRNG dos 4 golpes
     // (100 - Random() % 16) antes do script AI_Safari
     for (let slot = 0; slot < 4; slot++) core.random();
@@ -363,6 +368,11 @@ export class WildBattle {
     const kind = itemKind(action.item);
     if (kind === "unusable") {
       core.message("item-not-usable", { item: action.item });
+      return null;
+    }
+    // BattleUseFunc_PokeBallEtc (item_use.c:739): equipe e PC cheios, a bola fica na mochila (gText_BoxFull)
+    if (kind === "ball" && state.boxFull) {
+      core.message("box-full");
       return null;
     }
     if (kind === "ball" || kind === "escape" || kind === "flute") {
@@ -704,6 +714,7 @@ function createState(data: BattleDataSource, input: WildBattleInput): BattleStat
     wildAlreadyCaught: input.alreadyCaught(wild.species),
     ...(input.ghost ? { ghost: input.ghost } : {}),
     ...(input.safari ? { safari: safariState(data, wild, input) } : {}),
+    ...(input.boxFull ? { boxFull: true as const } : {}),
     ...(input.roamer ? { roamer: true as const } : {}),
     ...(input.sighting ? { sighting: input.sighting } : {}),
     party,

@@ -112,6 +112,8 @@ const MESSAGES: Record<string, string> = {
   "safari-angry": "{who} está furioso!",
   "safari-eating": "{who} está comendo!",
   "out-of-safari-balls": "Locutor: Suas Safari Balls acabaram! Fim de jogo!",
+  "box-full": "A CAIXA está cheia.",
+  "box-full-catch": "A CAIXA está cheia! Você não pode capturar mais!",
   "ghost-dodged-ball": "Desviou da bola! Não dá para capturar este Pokémon!",
   "no-running-from-trainer": "Não! Não dá para fugir de uma batalha contra treinador!",
   "trainer-blocked-ball": "O treinador bloqueou a Poké Ball! Não seja ladrão!",

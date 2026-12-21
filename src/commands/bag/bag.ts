@@ -1,12 +1,13 @@
-import { MessageFlags } from "discord.js";
+import { ActionRowBuilder, MessageFlags, ModalBuilder, TextInputBuilder, TextInputStyle } from "discord.js";
 import { defineCommand } from "../../core/commands/types.js";
 import { partySlotOption, slashCommand } from "../../core/slash/build.js";
 import { argsOf } from "../../core/slash/options.js";
 import { defineSlash } from "../../core/slash/types.js";
 import { bagChoices, partyChoices } from "../slashChoices.js";
-import { defineButton } from "../../core/interactions/types.js";
+import { customId, defineButton } from "../../core/interactions/types.js";
 import { giveHeldItem, heldChangeNotice } from "../../modules/items/heldItems.js";
-import { bagCard, isPocket } from "../../modules/trainers/presentBag.js";
+import { bagCard, canToss, isPocket } from "../../modules/trainers/presentBag.js";
+import { IN_BATTLE_MESSAGE, inBattle } from "../../modules/battle/BattleService.js";
 import { partyCard } from "../../modules/trainers/presentParty.js";
 import { errorNotice, notice, ephemeral, noticeCard } from "../../modules/ui/v2.js";
 import { useCommand, useItem } from "./use.js";
@@ -135,6 +136,55 @@ export const bagGiveButton = defineButton({
     await interaction.editReply({ ...payload, attachments: [] });
   },
 });
+
+/**
+ * JOGAR FORA (Task_ItemMenuAction_Toss, item_menu.c:1484): bagtoss:<userId>:<item> pergunta quantos; :q:<n> (ou o modal
+ * de :ask) pede a confirmação; :yes:<n> joga fora e :no volta para a mochila com o cursor no item.
+ */
+export const bagTossButton = defineButton({
+  prefix: "bagtoss",
+  async execute(interaction, [userId, item, step, arg], container) {
+    if (interaction.user.id !== userId || !item) {
+      await interaction.reply(ephemeral(errorNotice("Essa mochila não é sua.")));
+      return;
+    }
+    const data = container.gameData.item(item);
+    const have = (await container.bag.get(userId))[item] ?? 0;
+    if (step === "ask") {
+      const max = Math.max(1, Math.min(have, Number(arg) || have));
+      const input = new TextInputBuilder().setCustomId("qty").setLabel(("Quantidade (1 a " + max + ")").slice(0, 45)).setStyle(TextInputStyle.Short).setMinLength(1).setMaxLength(String(max).length).setRequired(true);
+      await interaction.showModal(new ModalBuilder().setCustomId(customId("bagtoss", userId, item)).setTitle(("Jogar fora " + (data?.displayName ?? item)).slice(0, 45)).addComponents(new ActionRowBuilder<TextInputBuilder>().addComponents(input)));
+      return;
+    }
+    await interaction.deferUpdate();
+    await interaction.editReply({ ...(await tossScreen(container, interaction.user.username, interaction.guildId ?? "", userId, item, step, Number(arg))), attachments: [] });
+  },
+  async modal(interaction, [userId, item], container) {
+    if (interaction.user.id !== userId || !item) return;
+    await interaction.deferUpdate();
+    const typed = interaction.fields.getTextInputValue("qty").trim();
+    await interaction.editReply({ ...(await tossScreen(container, interaction.user.username, interaction.guildId ?? "", userId, item, "q", /^\d+$/.test(typed) ? Number(typed) : NaN)), attachments: [] });
+  },
+});
+
+async function tossScreen(container: Parameters<typeof bagCard>[0], username: string, guildId: string, userId: string, item: string, step: string | undefined, quantity: number) {
+  const data = container.gameData.item(item);
+  const pocket = isPocket(data?.pocket) ? data!.pocket : "items";
+  const have = (await container.bag.get(userId))[item] ?? 0;
+  const back = (notice?: string) => bagCard(container, userId, username, guildId, pocket, item, notice);
+  if (!data || !canToss(data)) return back("⚠️ Esse item não pode ser jogado fora.");
+  if (await inBattle(container, userId)) return back("⚠️ " + IN_BATTLE_MESSAGE);
+  if (!have) return back("Você não tem " + data.displayName + ".");
+  if (step === "no") return back();
+  if (step === "q" || step === "yes") {
+    if (!(Number.isInteger(quantity) && quantity >= 1 && quantity <= have)) return bagCard(container, userId, username, guildId, pocket, item, "⚠️ Digite um número de 1 a " + have + " (é o que você tem).", {});
+    if (step === "q") return bagCard(container, userId, username, guildId, pocket, item, undefined, { quantity });
+    // Task_TossItem_Yes: gText_ThrewAwayStrVar2StrVar1s
+    if (!(await container.bag.take(userId, item, quantity))) return back("Você não tem tudo isso.");
+    return back("🗑️ Você jogou fora " + quantity + "× " + (container.emojis.item(item, "") + " **" + data.displayName + "**").trim() + ".");
+  }
+  return bagCard(container, userId, username, guildId, pocket, item, undefined, {});
+}
 
 const USE_WORDS = new Set(["usar", "use"]);
 

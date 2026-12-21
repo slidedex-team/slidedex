@@ -41,7 +41,7 @@ async function setup() {
     config: { discord: { prefix: "." } },
     emojis: { item: () => "" },
     trainers: { find: async (id: string) => (id === "nobody" ? undefined : { userId: id }), earn: async (id: string, amount: number) => void money.set(id, (money.get(id) ?? 0) + amount) },
-    bag: { add: async (id: string, item: string, quantity: number) => void bag.push([id, item, quantity]) },
+    bag: { get: async () => ({}), add: async (id: string, item: string, quantity: number) => void bag.push([id, item, quantity]) },
     battles: { get: async () => undefined },
     pokemon: {
       party: async () => structuredClone(party),

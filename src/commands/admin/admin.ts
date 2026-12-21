@@ -10,6 +10,7 @@ import { usageReport } from "../../modules/usage/report.js";
 import { canModerate, isModerationAction, moderationCommand, moderationUsage } from "../../modules/moderation/commands.js";
 import { PermissionFlagsBits } from "discord.js";
 import { oakDisabled, setOakDisabled } from "../../modules/oak/oak.js";
+import { botItemNote, giveBotItem } from "../../modules/items/bagSpace.js";
 
 const money = (value: number) => "₽" + value.toLocaleString("pt-BR");
 
@@ -170,8 +171,12 @@ export default defineCommand({
         const label = container.emojis.item(item.name, "🎒") + " **" + item.displayName + "**";
         if (action === "dar") {
           const quantity = amount === "tudo" ? 1 : Math.min(999, amount);
-          await container.bag.add(targetId, item.name, quantity);
-          await done("Dei " + quantity + "× " + label + " para " + who + ".");
+          const where = await giveBotItem(container, targetId, item.name, quantity);
+          if (where === "full") {
+            await message.reply(errorNotice("Não cabe " + label + " na mochila de " + who + " (bolso cheio ou passaria de 999)."));
+            return;
+          }
+          await done("Dei " + quantity + "× " + label + " para " + who + botItemNote(where) + ".");
           return;
         }
         const have = (await container.bag.get(targetId))[item.name] ?? 0;
@@ -217,6 +222,11 @@ export default defineCommand({
           metLocation: "Presente",
           heldItem: null,
         });
+        // GiveMonToPlayer: equipe e as 14 caixas cheias, não há onde pôr
+        if (!(await container.game.roomFor(targetId))) {
+          await message.reply(errorNotice("A equipe e as 14 caixas do PC de " + who + " estão cheias."));
+          return;
+        }
         const { location } = await container.game.addPokemon(targetId, pokemon, message.guildId);
         await done("Dei " + container.emojis.pokemon(species.dex) + " **" + species.displayName + "** Nv. " + level + (pokemon.shiny ? " ✨" : "") + " para " + who + (location === "pc" ? " (foi para o PC)." : "."));
         return;

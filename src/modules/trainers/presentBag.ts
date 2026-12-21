@@ -220,7 +220,20 @@ export function canUseFromBag(item: string, party: { data: { versionGroup: Owned
   return USE_FROM_BAG.has(item) || party.some((owned) => isFieldUsable(item, owned.data.versionGroup));
 }
 
-export async function bagCard(container: Container, userId: string, ownerName: string, guildId: string, pocket: Pocket, cursor: number | string = 0, notice?: string): Promise<V2Payload> {
+/**
+ * TOSS (sContextMenuItems_Field, item_menu.c:209, e o da Berry Pouch): Itens, Poké Balls e Berries podem ser jogados
+ * fora; itens-chave não têm a opção e a TM Case não tem TOSS (tm_case.c:221).
+ */
+export function canToss(item: ItemData | undefined): boolean {
+  return Boolean(item && ["items", "poke-balls", "berries"].includes(item.pocket));
+}
+
+/** Jogar fora: sem quantidade é a pergunta "quantos?"; com ela, a confirmação do jogo. */
+export interface BagToss {
+  quantity?: number;
+}
+
+export async function bagCard(container: Container, userId: string, ownerName: string, guildId: string, pocket: Pocket, cursor: number | string = 0, notice?: string, toss?: BagToss): Promise<V2Payload> {
   const [bag, trainer, settings, party] = await Promise.all([
     container.bag.get(userId),
     container.trainers.find(userId),
@@ -249,6 +262,28 @@ export async function bagCard(container: Container, userId: string, ownerName: s
     page: (start, label) => customId("bag", userId, view.current, start, label),
   });
   for (const pickerRow of picker.rows) card.addActionRowComponents(pickerRow);
+  if (toss && selected && canToss(selected.item)) {
+    const name = selected.item?.displayName ?? selected.name;
+    const tossId = (...args: (string | number)[]) => customId("bagtoss", userId, selected.name, ...args);
+    if (toss.quantity === undefined) {
+      // Task_ItemMenuAction_Toss: gText_TossOutHowManyStrVar1s
+      card.addTextDisplayComponents(text("Jogar fora quantos " + container.emojis.item(selected.name, "") + " **" + name + "**? Você tem ×" + selected.quantity + "."));
+      const amounts = [1, 5, 10].filter((amount) => amount < selected.quantity);
+      card.addActionRowComponents(
+        row(
+          ...amounts.map((amount) => new ButtonBuilder().setCustomId(tossId("q", amount)).setLabel("×" + amount).setStyle(ButtonStyle.Secondary)),
+          new ButtonBuilder().setCustomId(tossId("q", selected.quantity)).setLabel("Todos (" + selected.quantity + ")").setStyle(ButtonStyle.Danger),
+          ...(selected.quantity > 1 ? [new ButtonBuilder().setCustomId(tossId("ask", selected.quantity)).setLabel("Outra quantidade…").setStyle(ButtonStyle.Secondary).setEmoji("✏️")] : []),
+          new ButtonBuilder().setCustomId(tossId("no")).setLabel("Cancelar").setStyle(ButtonStyle.Secondary),
+        ),
+      );
+    } else {
+      // Task_ConfirmTossItems: gText_ThrowAwayStrVar2OfThisItemQM com Sim/Não
+      card.addTextDisplayComponents(text("Jogar fora " + toss.quantity + " deste item? (" + container.emojis.item(selected.name, "") + " **" + name + "**)"));
+      card.addActionRowComponents(row(new ButtonBuilder().setCustomId(tossId("yes", toss.quantity)).setLabel("Sim").setStyle(ButtonStyle.Danger), new ButtonBuilder().setCustomId(tossId("no")).setLabel("Não").setStyle(ButtonStyle.Secondary)));
+    }
+    return v2(card, view.image ? [view.image.file] : []);
+  }
   const actions: ButtonBuilder[] = [...picker.pages];
   const taught = selected ? machineMove(container, selected.name) : undefined;
   if (selected && (canUseFromBag(selected.name, party) || (taught && party.length))) {
@@ -262,5 +297,6 @@ export async function bagCard(container: Container, userId: string, ownerName: s
     actions.push(new ButtonBuilder().setCustomId(customId("baggive", userId, selected.name)).setLabel("Dar a um Pokémon").setStyle(ButtonStyle.Secondary).setEmoji("🤲"));
   }
   if (actions.length) card.addActionRowComponents(row(...actions));
+  if (selected && canToss(selected.item)) card.addActionRowComponents(row(new ButtonBuilder().setCustomId(customId("bagtoss", userId, selected.name)).setLabel("Jogar fora").setStyle(ButtonStyle.Danger).setEmoji("🗑️")));
   return v2(card, view.image ? [view.image.file] : []);
 }

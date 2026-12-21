@@ -46,3 +46,25 @@ test("PC: não dá para guardar quem sobraria sozinho com os outros desmaiados (
   assert.equal(await game.deposit("u1", (await pokemon.findById(squirtle.id))!), "last");
   assert.equal(await game.deposit("u1", (await pokemon.findById(bulbasaur.id))!), "deposited");
 });
+
+test("PC: 14 caixas de 30; com a equipe e o PC cheios não entra mais nenhum (SendMonToPC/MON_CANT_GIVE, pokemon.c:3708)", async () => {
+  const { game, pokemon, add } = await setup();
+  for (const species of [1, 4, 7, 10, 13, 16]) await add(species);
+  assert.equal(await game.roomFor("u1"), "pc");
+  const boxed = await add(19);
+  assert.equal(boxed.partySlot, null);
+  // as 14 caixas cheias sem criar 420 Pokémon: a contagem vem do repositório
+  const real = pokemon.boxCount.bind(pokemon);
+  pokemon.boxCount = async (owner: string) => (await real(owner)) + 419;
+  assert.equal(await game.boxedCount("u1"), 420);
+  assert.equal(await game.storageFull("u1"), true);
+  assert.equal(await game.roomFor("u1"), null);
+  assert.equal(await game.partyAndStorageFull("u1"), true);
+  await assert.rejects(add(25), /As CAIXAS de Pokémon estão cheias/);
+  // guardar da equipe também não cabe (gText_BoxIsFull2)
+  const party = await game.party("u1");
+  assert.equal(await game.deposit("u1", party[5]!), "box-full");
+  // uma vaga numa caixa e volta a caber
+  pokemon.boxCount = async (owner: string) => (await real(owner)) + 418;
+  assert.equal(await game.roomFor("u1"), "pc");
+});

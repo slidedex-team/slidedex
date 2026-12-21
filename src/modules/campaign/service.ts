@@ -37,7 +37,7 @@ import { numbered, unnumbered } from "./labels.js";
 import { NOTIFY_MODES, notifyMode, type NotifyMode } from "../playerThreads/modes.js";
 import { cameraFor, composeOverworld, onScreen, renderOverworld, shortLabel, type MapLabel } from "./render.js";
 import { isHmMove } from "../../domain/evolution/index.js";
-import { DARK_SIGHT, formatText, giveEventTickets, hasFlag, type VisitingTrainer, isDark, moveId, profileOf, SAFARI_FLAG, sceneObjects, snapshot, type FieldParty, type ScriptHost } from "./script.js";
+import { DARK_SIGHT, formatText, giveEventTickets, hasFlag, type VisitingTrainer, isDark, moveId, profileOf, SAFARI_FLAG, sceneObjects, setFlag, snapshot, type FieldParty, type ScriptHost } from "./script.js";
 import { closedText } from "../moderation/moderation.js";
 import { originalTrainer } from "../pokemon/originalTrainer.js";
 import { daycareIds, newGame, upgradeState, type CampaignState, type Facing, type Position, type FieldAbilities, type FieldMove, type HpShare, type Journey, type SceneFrame, type ScriptPause } from "./state.js";
@@ -52,7 +52,7 @@ import { spindaPic } from "../sprites/spinda.js";
 import { currentMapsec, IN_GAME_TRADE } from "../pokemon/metLocation.js";
 import { canJourney, JOURNEY_QUEUE, JOURNEY_VIA_NAMES, journeyOptions, journeyPlaces, journeyPreview, placeByKey, planJourney, reachedJourney, routeNames, seedVisited } from "./journey.js";
 import { renderShopScreen } from "../shop-render/index.js";
-import { bagHasSpace } from "../items/bagSpace.js";
+import { addBagItem, canAddBagItem, grantPocketCases } from "../items/bagSpace.js";
 import { renderSlotScreen, type SlotPhase } from "../slots-render/index.js";
 import { cutsceneFrame, type CutsceneId } from "./cutscenes.js";
 import { renderDiplomaScreen } from "../diploma-render/index.js";
@@ -60,7 +60,7 @@ import { renderHofAnimation } from "../hall-of-fame-render/index.js";
 import { renderCredits } from "../credits-render/index.js";
 import { gifEnding } from "../battle/turnAnimation.js";
 import { Icon, ICON_NAMES, LINES, MAX_BET, Payout, PAYOUTS, visibleIcons, type SlotMachine } from "./slots.js";
-import { pcDefaultWallpaper, PC_BOX_NAME_LENGTH, PC_BOX_SIZE, PC_TEXT, PC_WALLPAPERS, renderPcScreen, type PcCursor, type PcMon } from "../pc-render/index.js";
+import { pcDefaultWallpaper, PC_BOX_COUNT, PC_BOX_NAME_LENGTH, PC_BOX_SIZE, PC_TEXT, PC_WALLPAPERS, renderPcScreen, type PcCursor, type PcMon } from "../pc-render/index.js";
 import { EGG_FRONT, EGG_ICON, hpOf, partyScreenMon } from "../trainers/presentParty.js";
 import { PARTY_DESCRIPTIONS, renderPartyScreen } from "../party-render/index.js";
 import { renderSummaryScreen } from "../summary-render/index.js";
@@ -356,10 +356,11 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
       const item = data.item(itemNameOf(constant));
       if (!item) return false;
       const bag = await container.bag.get(userId);
-      // AddBagItem (pokefirered item.c:201): pilha até 999 e um espaço livre no bolso para um tipo novo; senão nada entra
-      if (!bagHasSpace(data, bag, item.name, quantity)) return false;
       const first = (item.pocket === "key-items" || /^hm\d/.test(item.name)) && !bag[item.name];
-      await container.bag.add(userId, item.name, quantity);
+      // AddBagItem (pokefirered item.c:201): pilha até 999, espaço no bolso para um tipo novo e a TM Case / Berry Pouch
+      if (!(await addBagItem(container, userId, item.name, quantity))) return false;
+      // AddBagItem: a Berry Pouch liga FLAG_SYS_GOT_BERRY_POUCH (item.c:249)
+      if (item.pocket === "berries" || item.name === "berry-pouch") setFlag(state, "FLAG_SYS_GOT_BERRY_POUCH");
       if (first) container.activity?.({ kind: "key-item", userId, item: item.name });
       return true;
     },
@@ -372,7 +373,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
       return item ? ((await container.bag.get(userId))[item.name] ?? 0) >= quantity : false;
     },
     async itemSpace(constant, quantity) {
-      return bagHasSpace(data, await container.bag.get(userId), itemNameOf(constant), quantity);
+      return canAddBagItem(data, await container.bag.get(userId), itemNameOf(constant), quantity);
     },
     bagItems: () => container.bag.get(userId),
     createMon(dex, level) {
@@ -380,6 +381,8 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
       return createPokemon(data, { species: dex, level, versionGroup: "firered-leafgreen", otId: container.game.otId(trainer), shiny: "personality", heldItem: null }, rng);
     },
     async giveMon(dex, level) {
+      // ScriptGiveMon -> GiveMonToPlayer: com a equipe e as 14 caixas cheias é MON_CANT_GIVE (VAR_RESULT = 2)
+      if (!(await container.game.roomFor(userId))) return undefined;
       const pokemon = createPokemon(data, {
         species: dex,
         level,
@@ -474,7 +477,10 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
     async pcBoxOf(pokemonId) {
       const owned = await container.pokemon.findById(pokemonId);
       if (!owned || owned.ownerId !== userId || owned.partySlot !== null) return undefined;
-      return Math.floor(Math.max(0, (await container.pokemon.boxCount(userId)) - 1) / PC_BOX_SIZE);
+      return Math.min(PC_BOX_COUNT - 1, Math.floor(Math.max(0, (await container.game.boxedCount(userId)) - 1) / PC_BOX_SIZE));
+    },
+    async storageFull() {
+      return container.game.storageFull(userId);
     },
     async playHours() {
       return Math.floor(((await container.trainers.find(userId))?.playMs ?? 0) / 3_600_000);
@@ -575,12 +581,14 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
       },
       async giveDaycareEgg([first, second], offspring) {
         const [a, b] = await Promise.all([container.pokemon.findById(first), container.pokemon.findById(second)]);
-        if (!a || !b) return;
+        if (!a || !b || !(await container.game.roomFor(userId))) return;
         const egg = createDaycareEgg(data, [a.data, b.data], offspring, container.game.otId(trainer), rng);
         await container.game.addPokemon(userId, egg, guildId);
         container.activity?.({ kind: "received", userId, pokemon: egg });
       },
       async giveEgg(dex) {
+        // ScriptGiveEgg -> GiveMonToPlayer: sem lugar na equipe nem no PC o ovo não vem
+        if (!(await container.game.roomFor(userId))) return false;
         const egg = createGiftEgg(data, dex, container.game.otId(trainer), rng);
         await container.game.addPokemon(userId, egg, guildId);
         container.activity?.({ kind: "received", userId, pokemon: egg });
@@ -629,6 +637,9 @@ export async function openSession(container: Container, userId: string, playerNa
   const host = makeHost(container, trainer, playerName, state, guildId);
   seedVisited(host.world, state);
   await giveEventTickets(host);
+  // TM Case e Berry Pouch de quem já tinha TM ou Berry antes da regra do AddBagItem
+  await grantPocketCases(container, userId);
+  if ((await container.bag.get(userId))["berry-pouch"]) setFlag(state, "FLAG_SYS_GOT_BERRY_POUCH");
   host.visitingTrainer = () => visitingTrainer(container, userId, guild);
   host.mysteryGift = mysteryGiftHost(container, userId, guildId, host.rng);
   const outbreak = currentOutbreak();
@@ -643,7 +654,25 @@ export async function openSession(container: Container, userId: string, playerNa
 }
 
 export async function saveSession(session: Session, message?: { channelId: string; messageId: string }): Promise<void> {
+  const moved = await collectPcInbox(session);
   await session.container.campaigns.save(session.userId, session.state, message);
+  for (const [item, quantity] of moved) await session.container.bag.takePcInbox(session.userId, item, quantity);
+}
+
+/** Os prêmios do bot que não couberam na mochila entram no PC de itens (30 espaços, até 999); o que não couber espera. */
+async function collectPcInbox(session: Session): Promise<[string, number][]> {
+  const inbox = (await session.container.bag.pcInbox?.(session.userId)) ?? {};
+  const stored = pcItems(session.state);
+  const moved: [string, number][] = [];
+  for (const [item, quantity] of Object.entries(inbox)) {
+    const used = Object.values(stored).filter((count) => count > 0).length;
+    const room = stored[item] ? PC_ITEM_MAX - stored[item]! : used >= PC_ITEM_SLOTS ? 0 : PC_ITEM_MAX;
+    const take = Math.min(quantity, room);
+    if (take <= 0) continue;
+    stored[item] = (stored[item] ?? 0) + take;
+    moved.push([item, take]);
+  }
+  return moved;
 }
 
 const money = (value: number) => "₽" + value.toLocaleString("pt-BR");
@@ -2150,7 +2179,8 @@ async function pcState(session: Session, view: PcView = {}) {
   const all = await container.pokemon.page(userId, 0, 1000);
   const away = daycareIds(session.state);
   const boxed = all.items.filter((owned) => owned.partySlot === null && !away.includes(owned.id));
-  const boxes = Math.max(1, Math.ceil(boxed.length / PC_BOX_SIZE));
+  // as 14 caixas do jogo (TOTAL_BOXES_COUNT), mesmo vazias
+  const boxes = PC_BOX_COUNT;
   const inParty = view.pick === undefined ? -1 : party.findIndex((owned) => owned.id === view.pick);
   const inBox = view.pick === undefined ? -1 : boxed.findIndex((owned) => owned.id === view.pick);
   const box = inBox >= 0 ? Math.floor(inBox / PC_BOX_SIZE) : Math.max(0, Math.min(boxes - 1, view.box ?? 0));
@@ -2581,7 +2611,7 @@ async function storageControls(session: Session, card: ContainerBuilder, view: P
         "Equipe ou caixa",
         [
           { label: "Equipe (" + pc.party.length + "/6)", value: "p", emoji: componentEmoji("👥") },
-          ...Array.from({ length: Math.min(24, pc.boxes) }, (_, box) => ({ label: pcBoxName(session.state, box) + " (" + pc.boxed.slice(box * PC_BOX_SIZE, (box + 1) * PC_BOX_SIZE).length + ")", value: String(box), emoji: componentEmoji("🗃️") })),
+          ...Array.from({ length: pc.boxes }, (_, box) => ({ label: pcBoxName(session.state, box) + " (" + pc.boxed.slice(box * PC_BOX_SIZE, (box + 1) * PC_BOX_SIZE).length + ")", value: String(box), emoji: componentEmoji("🗃️") })),
         ],
         where,
       ),

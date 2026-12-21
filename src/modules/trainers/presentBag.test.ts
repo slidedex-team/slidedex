@@ -152,3 +152,41 @@ test("TM Case: Usar na TM/HM, o Pokémon no select com APTO!/NÃO APTO! e Ensina
   assert.ok((await container.game.party("u1"))[0]!.data.moves.some((slot) => slot.move === "focus-punch"));
   assert.ok(!(await container.bag.get("u1"))["tm01"], "a TM foi usada");
 });
+
+test("mochila: Jogar fora pergunta quantos, confirma com Sim/Não e não existe para itens-chave nem TMs (Task_ItemMenuAction_Toss)", async () => {
+  const container = await setup();
+  const { BattleRepository } = await import("../../db/repositories/BattleRepository.js");
+  const { openDatabase: open } = await import("../../db/client.js");
+  (container as unknown as { battles: unknown }).battles = new BattleRepository(await open("file::memory:"));
+  const { bagTossButton } = await import("../../commands/bag/bag.js");
+  await container.bag.add("u1", "potion", 12);
+  await container.bag.add("u1", "bicycle", 1);
+  await container.bag.add("u1", "tm39", 1);
+  const has = (payload: { components: unknown[] }, id: string) => controls(payload).some((control) => control.custom_id === id);
+  assert.ok(has(await bagCard(container, "u1", "Leaf", "g", "items", "potion"), "bagtoss:u1:potion"));
+  assert.ok(!has(await bagCard(container, "u1", "Leaf", "g", "key-items", "bicycle"), "bagtoss:u1:bicycle"), "itens-chave não têm TOSS");
+  assert.ok(!has(await bagCard(container, "u1", "Leaf", "g", "tm-hm", "tm39"), "bagtoss:u1:tm39"), "a TM Case não tem TOSS (tm_case.c:221)");
+  const edits: { components: unknown[] }[] = [];
+  const click = (...args: string[]) =>
+    bagTossButton.execute(
+      { user: { id: "u1", username: "Leaf" }, guildId: "g", async deferUpdate() {}, async editReply(payload: { components: unknown[] }) { edits.push(payload); } } as never,
+      ["u1", ...args],
+      container,
+    );
+  await click("potion");
+  const ask = JSON.stringify(edits.at(-1)!.components.map((component) => (component as { toJSON(): unknown }).toJSON()));
+  assert.match(ask, /Jogar fora quantos .*Potion.*Você tem ×12/);
+  assert.ok(has(edits.at(-1)!, "bagtoss:u1:potion:q:5") && has(edits.at(-1)!, "bagtoss:u1:potion:q:12") && has(edits.at(-1)!, "bagtoss:u1:potion:ask:12"));
+  await click("potion", "q", "5");
+  assert.match(JSON.stringify(edits.at(-1)!.components.map((component) => (component as { toJSON(): unknown }).toJSON())), /Jogar fora 5 deste item\?/);
+  assert.ok(has(edits.at(-1)!, "bagtoss:u1:potion:yes:5") && has(edits.at(-1)!, "bagtoss:u1:potion:no"));
+  await click("potion", "no");
+  assert.equal((await container.bag.get("u1")).potion, 12, "Não: nada sai");
+  await click("potion", "yes", "5");
+  assert.match(JSON.stringify(edits.at(-1)!.components.map((component) => (component as { toJSON(): unknown }).toJSON())), /Você jogou fora 5× .*Potion/);
+  assert.equal((await container.bag.get("u1")).potion, 7);
+  await click("potion", "yes", "8");
+  assert.equal((await container.bag.get("u1")).potion, 7, "mais do que tem não sai");
+  await click("bicycle", "yes", "1");
+  assert.equal((await container.bag.get("u1")).bicycle, 1, "item-chave não sai nem pelo botão direto");
+});
