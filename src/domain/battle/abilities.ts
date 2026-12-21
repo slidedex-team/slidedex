@@ -92,7 +92,7 @@ function switchInAbilityEffect(core: BattleCore, side: BattlerId): void {
 }
 
 /** AbilityBattleEffects: contra o Fantasma sem identificação Intimidate e Trace não fazem nada. */
-const hiddenGhost = (core: BattleCore) => core.state.kind === undefined && core.state.ghost === "hidden";
+export const hiddenGhost = (core: BattleCore) => core.state.kind === undefined && core.state.ghost === "hidden";
 
 /** BattleScript_IntimidateActivates: trygetintimidatetarget percorre todos os oponentes presentes por índice. */
 function intimidate(core: BattleCore, side: BattlerId): void {

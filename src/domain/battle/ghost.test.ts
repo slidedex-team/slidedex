@@ -79,3 +79,13 @@ test("Fantasma: o Poké Doll ainda tira o jogador da batalha", () => {
   const { battle } = start("hidden");
   assert.deepEqual(battle.submit({ type: "item", item: "poke-doll" }).outcome, { type: "fled" });
 });
+
+test("Fantasma sem a Silph Scope: a tempestade de areia não machuca o lado dele (Cmd_weatherdamage)", () => {
+  const sandstorm = (ghost: WildBattleInput["ghost"]) => {
+    const { battle, result } = start(ghost, { party: [mon(248, 40, { moves: moves("splash") })] });
+    assert.ok(result.events.some((event) => event.type === "weather" && event.weather === "sandstorm" && event.state === "start"), "Sand Stream ainda age na entrada");
+    return battle.submit({ type: "move", moveIndex: 0 }).events.filter((event) => event.type === "damage" && event.side === "foe" && event.cause === "weather");
+  };
+  assert.deepEqual(sandstorm("hidden"), []);
+  assert.equal(sandstorm(undefined).length, 1, "o mesmo Gastly sem ser Fantasma sofre");
+});
