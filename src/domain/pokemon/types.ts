@@ -36,6 +36,12 @@ export interface PokemonInstance {
   status: MajorStatus | null;
   /** Ovo (MON_DATA_IS_EGG): a amizade guarda os ciclos que faltam para chocar, como no jogo. */
   isEgg?: boolean;
+  /**
+   * Treinador original (MON_DATA_OT_NAME/MON_DATA_OT_GENDER) quando já se sabe: troca com NPC, troca entre jogadores,
+   * Mystery Gift e ovo chocado. Sem ele, quem tem o OT ID do dono é dele (originalTrainer).
+   */
+  otName?: string;
+  otGender?: "male" | "female";
 }
 
 export interface PokemonDataSource {

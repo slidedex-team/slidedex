@@ -20,6 +20,8 @@ export function eventPokemon(data: PokemonDataSource, reward: PokemonReward, rng
     heldItem: reward.heldItem ?? null,
   }, rng);
   const moves = reward.moves.map((name) => data.move(name)).filter((move): move is NonNullable<typeof move> => Boolean(move));
+  // o OT do presente vem do Wonder Card (o nome; sem o bit de gênero, MON_DATA_OT_GENDER fica 0, MALE)
+  if (reward.otName) pokemon.otName = reward.otName;
   if (moves.length) pokemon.moves = moves.slice(0, 4).map((move) => ({ move: move.name, pp: move.pp, ppUps: 0 }));
   return pokemon;
 }

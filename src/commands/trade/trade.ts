@@ -11,6 +11,7 @@ import {
 import type { Container } from "../../core/container.js";
 import { customId, defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
 import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
+import type { PokemonInstance } from "../../domain/pokemon/types.js";
 import { canOffer, receiveTraded, type TradeCheck } from "../../domain/trade/trade.js";
 import { moveMailWithTrade } from "../../modules/mail/mail.js";
 import { inBattle } from "../../modules/battle/BattleService.js";
@@ -18,6 +19,7 @@ import { activeTeamBattle } from "../../modules/multibattle/MultiBattleService.j
 import { nationalDexEnabled } from "../../modules/pokedex/dex.js";
 import { pokemonName, spriteFor } from "../../modules/pokemon/presentPokemon.js";
 import { monMention } from "../../modules/pokemon/monEmoji.js";
+import { stampOriginalTrainer } from "../../modules/pokemon/originalTrainer.js";
 import { renderTradeScreen, TRADE_TEXT, type TradeMon, type TradeSideScreen } from "../../modules/trade-render/index.js";
 import { partyScreenMon } from "../../modules/trainers/presentParty.js";
 import { attachment, COLORS, componentEmoji, errorNotice, gallery, section, text, v2, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
@@ -225,8 +227,11 @@ async function execute(container: Container, session: TradeSession): Promise<V2P
   }
   const sentA = partyA.find((owned) => owned.id === a.offer)!;
   const sentB = partyB.find((owned) => owned.id === b.offer)!;
-  const toB = receiveTraded(container.gameData, sentA.data, await nationalDexEnabled(container, b.userId));
-  const toA = receiveTraded(container.gameData, sentB.data, await nationalDexEnabled(container, a.userId));
+  // o OT (MON_DATA_OT_NAME/OT_GENDER) viaja com o Pokémon: quem ainda não tinha o nome guardado leva o de quem manda
+  const [trainerA, trainerB] = await Promise.all([container.trainers.find(a.userId), container.trainers.find(b.userId)]);
+  const stamp = (data: PokemonInstance, name: string, trainer: typeof trainerA) => (trainer ? stampOriginalTrainer(data, { name, gender: trainer.gender === "female" ? "female" : "male", otId: container.game.otId(trainer) }) : data);
+  const toB = receiveTraded(container.gameData, stamp(sentA.data, a.name, trainerA), await nationalDexEnabled(container, b.userId));
+  const toA = receiveTraded(container.gameData, stamp(sentB.data, b.name, trainerB), await nationalDexEnabled(container, a.userId));
   const ok = await container.pokemon.trade(
     { id: sentA.id, ownerId: a.userId, newIndex: await container.trainers.reserveIndex(b.userId), data: toB.pokemon },
     { id: sentB.id, ownerId: b.userId, newIndex: await container.trainers.reserveIndex(a.userId), data: toA.pokemon },

@@ -10,6 +10,7 @@ import { KANTO_DEX_COUNT, nationalDexEnabled } from "../pokedex/dex.js";
 import { TYPE_COLORS } from "../presentation/labels.js";
 import { renderSummaryScreen, type SummaryMon, type SummaryMove, type SummaryPage, type SummaryVersionGroup } from "../summary-render/index.js";
 import { attachment, COLORS, gallery, text, v2, type V2Payload } from "../ui/v2.js";
+import { originalTrainer, type OriginalTrainer } from "./originalTrainer.js";
 import { ivPercent, pokemonInfoCard } from "./presentPokemon.js";
 
 export const SUMMARY_BUTTON = "psum";
@@ -48,8 +49,10 @@ function metInfo(location: string, level: number): Pick<SummaryMon, "metLocation
 /** metLocation de um ovo dado por alguém (ScriptGiveEgg: METLOC_SPECIAL_EGG); o da Day-Care fica "Day-Care". */
 export const EGG_ORIGIN_GIFT = "Ovo especial";
 
-export function summaryMon(container: Container, owned: OwnedPokemon, versionGroup: SummaryVersionGroup, otName: string, otGender: "male" | "female"): SummaryMon {
+/** `owner`: o dono atual (nome, gênero e OT ID), de quem é o Pokémon que não guardou o OT (originalTrainer). */
+export function summaryMon(container: Container, owned: OwnedPokemon, versionGroup: SummaryVersionGroup, owner: OriginalTrainer & { otId?: number }): SummaryMon {
   const { data } = owned;
+  const ot = originalTrainer(data, owner);
   const species = container.gameData.species(data.species)!;
   const stats = pokemonStats(data, species);
   const ability = container.gameData.ability(abilityOf(data, species));
@@ -85,8 +88,8 @@ export function summaryMon(container: Container, owned: OwnedPokemon, versionGro
     },
     heldItem: heldItem ? { name: heldItem.displayName.toUpperCase() } : null,
     ball: data.ball,
-    otName: [...otName].slice(0, 7).join("").trimEnd(),
-    otGender,
+    otName: [...ot.name].slice(0, 7).join("").trimEnd(),
+    otGender: ot.gender,
     otId: data.otId,
     metLevel: data.metLevel,
     ...metInfo(data.metLocation, data.metLevel),
@@ -119,7 +122,8 @@ export async function pokemonSummaryCard(container: Container, owned: OwnedPokem
   const page = egg ? "info" : view.page && (pages.some((entry) => entry.page === view.page || entry.detail === view.page)) ? view.page : "info";
   const moveCount = owned.data.moves.length;
   const moveCursor = Math.min(Math.max(0, view.moveCursor ?? 0), Math.max(0, moveCount - 1));
-  const mon = summaryMon(container, owned, versionGroup, view.ownerName, view.ownerGender);
+  const ownerTrainer = await container.trainers.find(owned.ownerId);
+  const mon = summaryMon(container, owned, versionGroup, { name: view.ownerName, gender: view.ownerGender, ...(ownerTrainer ? { otId: container.game.otId(ownerTrainer) } : {}) });
   if (versionGroup === "firered-leafgreen" && mon.species > KANTO_DEX_COUNT && !(await nationalDexEnabled(container, owned.ownerId))) mon.dexUnknown = true;
   const png = await renderSummaryScreen({ versionGroup, page, moveCursor, mon }, { scale: 3, sprites: container.sprites }).catch((error: unknown) => {
     container.logger?.warn("Falha ao desenhar a tela de resumo", error);

@@ -38,6 +38,7 @@ import { cameraFor, composeOverworld, onScreen, renderOverworld, shortLabel, typ
 import { isHmMove } from "../../domain/evolution/index.js";
 import { DARK_SIGHT, formatText, giveEventTickets, hasFlag, type VisitingTrainer, isDark, moveId, profileOf, SAFARI_FLAG, sceneObjects, snapshot, type FieldParty, type ScriptHost } from "./script.js";
 import { closedText } from "../moderation/moderation.js";
+import { originalTrainer } from "../pokemon/originalTrainer.js";
 import { daycareIds, newGame, upgradeState, type CampaignState, type Facing, type Position, type FieldAbilities, type FieldMove, type Journey, type SceneFrame, type ScriptPause } from "./state.js";
 import { cleanNickname } from "../../domain/pokemon/nickname.js";
 import { FIELD_MOVE_BADGES, fieldActions, flyMapDestinations } from "./field.js";
@@ -250,6 +251,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
   const data = container.gameData;
   const userId = trainer.userId;
   const rng = syncGameRng(state);
+  const playerOt = { name: playerName, gender: trainer.gender === "female" ? ("female" as const) : ("male" as const) };
   return {
     world: loadWorld(),
     state,
@@ -402,7 +404,8 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
       const owned = await container.pokemon.findById(pokemonId);
       const species = data.species(dex);
       if (!owned || owned.ownerId !== userId || !species) return;
-      // CreateInGameTradePokemonInternal: CreateMon com a personalidade e o OT ID do NPC, IVs, habilidade e item fixos
+      // CreateInGameTradePokemonInternal: CreateMon com a personalidade e o OT ID do NPC, IVs, habilidade e item fixos; o
+      // nome e o gênero do OT também são os do NPC
       const base = createPokemon(data, { species: dex, level: owned.data.level, versionGroup: "firered-leafgreen", otId: trade.otId, shiny: false, ball: "poke-ball", metLocation: "Troca", heldItem: trade.heldItem });
       const [hp, attack, defense, speed, spAttack, spDefense] = trade.ivs;
       const { personality } = trade;
@@ -415,6 +418,8 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
         shiny: isShiny(trade.otId, personality),
         ivs: { hp, attack, defense, speed, spAttack, spDefense },
         nickname: trade.nickname,
+        otName: trade.ot,
+        otGender: trade.otGender,
       });
       // GetInGameTradeMail: a carta do NPC vem escrita, com o nome dele
       if (isMail(trade.heldItem)) attachMail(state, pokemonId, newMail(trade.heldItem!, IN_GAME_TRADE_MAIL[trade.given] ?? Array(9).fill(""), trade.ot, { species: dex }));
@@ -428,7 +433,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
         const owned = await container.pokemon.findById(pokemonId);
         if (!owned || owned.ownerId !== userId) return undefined;
         const gain = gainExperience(data, owned.data, experience);
-        return { dex: owned.data.species, name: pokemonName(container, owned.data), levels: gain.levelsGained, level: gain.pokemon.level, gender: owned.data.gender };
+        return { dex: owned.data.species, name: pokemonName(container, owned.data), levels: gain.levelsGained, level: gain.pokemon.level, gender: owned.data.gender, otName: originalTrainer(owned.data, { ...playerOt, otId: container.game.otId(trainer) }).name };
       },
       async withdraw(pokemonId, experience) {
         const owned = await container.pokemon.findById(pokemonId);
@@ -472,7 +477,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
       async hatch(index) {
         const owned = (await container.pokemon.party(userId))[index];
         if (!owned?.data.isEgg) return undefined;
-        const hatched = hatchEgg(data, owned.data, container.game.otId(trainer), mapLabel(state.map));
+        const hatched = hatchEgg(data, owned.data, container.game.otId(trainer), mapLabel(state.map), playerOt);
         await container.pokemon.update(owned.id, { ...hatched, isEgg: false });
         container.activity?.({ kind: "hatched", userId, pokemon: { ...hatched, isEgg: false } });
         // AddHatchedMonToParty: vista e capturada na Pokédex
@@ -924,7 +929,7 @@ async function forgetMoveImage(session: Session, pokemonId: number, cursor: numb
   const { container } = session;
   const owned = await container.pokemon.findById(pokemonId);
   if (!owned) return undefined;
-  const mon = summaryMon(container, owned, "firered-leafgreen", session.playerName, session.trainer.gender === "female" ? "female" : "male");
+  const mon = summaryMon(container, owned, "firered-leafgreen", { name: session.playerName, gender: session.trainer.gender === "female" ? "female" : "male", otId: container.game.otId(session.trainer) });
   const moveCursor = Math.max(0, Math.min(owned.data.moves.length - 1, cursor));
   const png = await renderSummaryScreen({ versionGroup: "firered-leafgreen", page: "move-detail", moveCursor, mon }, { scale: 3, sprites: container.sprites }).catch((error: unknown) => {
     container.logger?.warn("Falha ao desenhar o resumo", error);

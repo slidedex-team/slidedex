@@ -58,6 +58,9 @@ export const pokemon = pgTable(
     hp: integer("hp"),
     status: text("status"),
     isEgg: boolean("is_egg").notNull().default(false),
+    /** Treinador original (MON_DATA_OT_NAME e MON_DATA_OT_GENDER); vazio nos Pokémon de antes: o resumo deduz pelo OT ID. */
+    otName: text("ot_name"),
+    otGender: text("ot_gender"),
     partySlot: integer("party_slot"),
     guildId: text("guild_id"),
     caughtAt: timestamp("caught_at", ms).notNull(),

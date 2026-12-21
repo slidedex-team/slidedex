@@ -15,6 +15,7 @@ import { POKEMON_JUMP_SPECIES } from "../minigames/pokemonJump.js";
 import { pressingSpeedText } from "../minigames/berryCrush.js";
 import { runWonderCardScript, validateSavedWonderCard, wonderNewsRewardInfo, type MysteryGiftHost } from "../mysteryGift/script.js";
 import { isLinkRoom, linkRoom, seatFacing, USING } from "./cableClub.js";
+import { INGAME_TRADES, type InGameTrade } from "./ingameTrades.js";
 
 /** O que o interpretador precisa do resto do bot (mochila, equipe, nomes). */
 /**
@@ -172,7 +173,8 @@ export interface PartyMember {
 export interface DaycareHost {
   deposit(pokemonId: number): Promise<void>;
   /** Como ele ficaria com essa experiência a mais (sem gravar nada): nível novo, níveis ganhos e o gênero. */
-  growth(pokemonId: number, experience: number): Promise<{ dex: number; name: string; levels: number; level?: number; gender?: "male" | "female" | "genderless" } | undefined>;
+  /** otName: MON_DATA_OT_NAME (o GetDaycareMonNicknames põe o do primeiro em gStringVar3). */
+  growth(pokemonId: number, experience: number): Promise<{ dex: number; name: string; levels: number; level?: number; gender?: "male" | "female" | "genderless"; otName?: string } | undefined>;
   /** Aplica a experiência (e os golpes aprendidos) e devolve o Pokémon para a equipe; responde a espécie. */
   withdraw(pokemonId: number, experience: number): Promise<number | undefined>;
 }
@@ -198,38 +200,14 @@ export function trainerFlag(trainer: string): string {
   return "FLAG_" + trainer;
 }
 
+export type { InGameTrade } from "./ingameTrades.js";
+
 /** Treinadores do ginásio que contam como derrotados depois do líder (set_gym_trainers). */
 const GYM_TRAINERS: Record<string, string[]> = {
   "1": ["TRAINER_CAMPER_LIAM"],
   "2": ["TRAINER_PICNICKER_DIANA", "TRAINER_SWIMMER_MALE_LUIS"],
 };
 
-/** sIngameTrades (trade.c): quem pede o quê e o que dá. */
-/** O Pokémon que o NPC entrega (sInGameTrades, src/data/ingame_trades.h, versão FireRed). */
-export interface InGameTrade {
-  wanted: string;
-  given: string;
-  nickname: string;
-  ot: string;
-  /** HP, Ataque, Defesa, Velocidade, Sp. Atk, Sp. Def (a ordem do jogo). */
-  ivs: [number, number, number, number, number, number];
-  abilityNum: 0 | 1;
-  otId: number;
-  personality: number;
-  heldItem: string | null;
-}
-
-const INGAME_TRADES: Record<string, InGameTrade> = {
-  INGAME_TRADE_MR_MIME: { wanted: "SPECIES_ABRA", given: "SPECIES_MR_MIME", nickname: "MIMIEN", ot: "REYLEY", ivs: [20, 15, 17, 24, 23, 22], abilityNum: 0, otId: 1985, personality: 0x00009cae, heldItem: null },
-  INGAME_TRADE_JYNX: { wanted: "SPECIES_POLIWHIRL", given: "SPECIES_JYNX", nickname: "ZYNX", ot: "DONTAE", ivs: [18, 17, 18, 22, 25, 21], abilityNum: 0, otId: 36728, personality: 0x498a2e1d, heldItem: "fab-mail" },
-  INGAME_TRADE_NIDORAN: { wanted: "SPECIES_NIDORAN_M", given: "SPECIES_NIDORAN_F", nickname: "MS. NIDO", ot: "SAIGE", ivs: [22, 18, 25, 19, 15, 22], abilityNum: 0, otId: 63184, personality: 0x4c970b89, heldItem: "tiny-mushroom" },
-  INGAME_TRADE_FARFETCHD: { wanted: "SPECIES_SPEAROW", given: "SPECIES_FARFETCHD", nickname: "CH'DING", ot: "ELYSSA", ivs: [20, 25, 21, 24, 15, 20], abilityNum: 0, otId: 8810, personality: 0x151943d7, heldItem: "stick" },
-  INGAME_TRADE_NIDORINOA: { wanted: "SPECIES_NIDORINO", given: "SPECIES_NIDORINA", nickname: "NINA", ot: "TURNER", ivs: [22, 25, 18, 19, 22, 15], abilityNum: 0, otId: 13637, personality: 0x00eeca15, heldItem: null },
-  INGAME_TRADE_LICKITUNG: { wanted: "SPECIES_GOLDUCK", given: "SPECIES_LICKITUNG", nickname: "MARC", ot: "HADEN", ivs: [24, 19, 21, 15, 23, 21], abilityNum: 0, otId: 1239, personality: 0x451308ab, heldItem: null },
-  INGAME_TRADE_ELECTRODE: { wanted: "SPECIES_RAICHU", given: "SPECIES_ELECTRODE", nickname: "ESPHERE", ot: "CLIFTON", ivs: [19, 16, 18, 25, 25, 19], abilityNum: 1, otId: 50298, personality: 0x06341016, heldItem: null },
-  INGAME_TRADE_TANGELA: { wanted: "SPECIES_VENONAT", given: "SPECIES_TANGELA", nickname: "TANGENY", ot: "NORMA", ivs: [22, 17, 25, 16, 23, 20], abilityNum: 0, otId: 60042, personality: 0x5c77ecfa, heldItem: "stardust" },
-  INGAME_TRADE_SEEL: { wanted: "SPECIES_PONYTA", given: "SPECIES_SEEL", nickname: "SEELOR", ot: "GARETT", ivs: [24, 15, 22, 16, 23, 22], abilityNum: 0, otId: 9853, personality: 0x482cac89, heldItem: null },
-};
 
 /** Treinador do script do personagem (trainerbattle_*), para a visão e o painel. */
 export function scriptTrainer(world: World, label: string): string | undefined {
@@ -2391,8 +2369,9 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
     case "GetDaycareMonNicknames": {
       // gStringVar1/2: os apelidos; gStringVar3: o treinador original do primeiro
       const [first, second] = state.eggDaycare?.mons ?? [];
-      if (first) state.strVars.STR_VAR_1 = (await host.daycare?.growth(first.pokemonId, 0))?.name ?? "";
-      if (first) state.strVars.STR_VAR_3 = host.playerName;
+      const firstGrowth = first ? await host.daycare?.growth(first.pokemonId, 0) : undefined;
+      if (first) state.strVars.STR_VAR_1 = firstGrowth?.name ?? "";
+      if (first) state.strVars.STR_VAR_3 = firstGrowth?.otName ?? host.playerName;
       if (second) state.strVars.STR_VAR_2 = (await host.daycare?.growth(second.pokemonId, 0))?.name ?? "";
       return "next";
     }

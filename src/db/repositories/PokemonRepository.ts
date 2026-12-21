@@ -49,6 +49,8 @@ export function toOwned(row: PokemonRow): OwnedPokemon {
       hp: row.hp,
       status: row.status as MajorStatus | null,
       ...(row.isEgg ? { isEgg: true } : {}),
+      ...(row.otName ? { otName: row.otName } : {}),
+      ...(row.otGender === "male" || row.otGender === "female" ? { otGender: row.otGender } : {}),
     },
     partySlot: row.partySlot,
   };
