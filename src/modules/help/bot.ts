@@ -53,7 +53,7 @@ export const BOT_HELP: BotHelpItem[] = [
   {
     id: "commands",
     title: "Equipe, Mochila e Pokédex",
-    body: "Ficam em comandos próprios, numa mensagem só sua: {P}equipe, {P}mochila, {P}pokedex e {P}perfil (o cartão de Treinador).",
+    body: "Ficam em comandos próprios, numa mensagem só sua: {P}equipe, {P}mochila, {P}pokedex e {P}perfil (o Cartão de Treinador).",
     groups: ["field", "menu"],
   },
   {

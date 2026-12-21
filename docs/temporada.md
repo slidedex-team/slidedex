@@ -18,7 +18,7 @@ A temporada é o ranking do mês. Jogar dá pontos, o ranking de cada servidor m
 | Empatar uma batalha contra outro jogador | 2 (cada um) |
 | Desbloquear uma conquista | 10 |
 | Ganhar uma insígnia | 15 |
-| Entrar no Hall of Fame | 30 |
+| Entrar no Hall da Fama | 30 |
 | Capturar ou derrotar o Pokémon de uma [aparição](aparicoes.md) | 15 |
 | Ajudar a tirar o HP do Pokémon de uma aparição | 3 |
 | Ser campeão de um [torneio](torneio.md) | 30 |
@@ -45,7 +45,7 @@ A temporada é o ranking do mês. Jogar dá pontos, o ranking de cada servidor m
 ## Onde ver
 
 - `.temporada` (`season`, `mes`): os seus pontos e a sua posição no servidor, o pódio de agora, o quadro de pontos, os prêmios e quando a temporada acaba.
-- `.ranking temporada`: a lista inteira do servidor, no ranking do Hall of Fame.
+- `.ranking temporada`: a lista inteira do servidor, no ranking do Hall da Fama.
 - No site, a aba **Temporada** do Ranking, com a data em que ela fecha.
 
 ## No código

@@ -25,7 +25,7 @@ test("guia: o próximo passo segue a história pelas flags do save", () => {
   assert.equal(step(...fuji, "FLAG_BADGE05_GET", "FLAG_BADGE07_GET").title, "Vença a Sabrina");
   assert.equal(step(...fuji, "FLAG_BADGE06_GET", "FLAG_BADGE07_GET").title, "Vença o Koga");
   assert.equal(step(...started, ...badges(7), "FLAG_RESCUED_MR_FUJI").title, "Volte a Viridian City");
-  assert.equal(step(...started, ...badges(8), "FLAG_RESCUED_MR_FUJI").title, "Desafie a Elite Four");
+  assert.equal(step(...started, ...badges(8), "FLAG_RESCUED_MR_FUJI").title, "Desafie a Elite dos Quatro");
   assert.equal(step(...started, ...badges(8), "FLAG_RESCUED_MR_FUJI", "FLAG_SYS_GAME_CLEAR").title, "Você é Campeão!");
 });
 

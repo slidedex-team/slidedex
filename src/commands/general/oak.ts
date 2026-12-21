@@ -9,7 +9,7 @@ import { botHelpEntries, storyEntries } from "../../modules/oak/sources.js";
 import { MAX_QUESTION } from "../../modules/oak/guard.js";
 import { notice } from "../../modules/ui/v2.js";
 
-/** A fala do Professor Oak: o desenho dele no mapa, o nome e o texto em citação. */
+/** A fala do Prof. Oak: o desenho dele no mapa, o nome e o texto em citação. */
 export function oakMessage(emoji: string, text: string): string {
   return (emoji ? emoji + " " : "") + "**Prof. Oak**\n" + text.split("\n").map((line) => "> " + line).join("\n");
 }
@@ -26,7 +26,7 @@ export interface OakCommandOptions {
 }
 
 /**
- * O .oak: o Professor Oak responde dúvidas sobre como jogar o SlideDex, com a IA presa aos documentos do jogo. Tudo o
+ * O .oak: o Prof. Oak responde dúvidas sobre como jogar o SlideDex, com a IA presa aos documentos do jogo. Tudo o
  * que foge disso recebe uma recusa fixa dele.
  */
 export function createOakCommand(options: OakCommandOptions): Command {
@@ -35,11 +35,11 @@ export function createOakCommand(options: OakCommandOptions): Command {
   let known: Set<string> | undefined;
   return defineCommand({
     name: "oak",
-    description: "Pergunte ao Professor Oak como jogar o SlideDex: comandos, viagem, batalhas, a história. Ex.: `.oak como pego a bicicleta?`",
+    description: "Pergunte ao Prof. Oak como jogar o SlideDex: comandos, viagem, batalhas, a história. Ex.: `.oak como pego a bicicleta?`",
     aliases: ["professor", "perguntar"],
     usage: "<pergunta>",
     slash: defineSlash({
-      data: slashCommand("oak", "Pergunte ao Professor Oak como jogar o SlideDex").addStringOption((option) =>
+      data: slashCommand("oak", "Pergunte ao Prof. Oak como jogar o SlideDex").addStringOption((option) =>
         option.setName("pergunta").setDescription("A sua dúvida sobre o jogo").setRequired(true).setMaxLength(MAX_QUESTION),
       ),
       args: (slashOptions) => argsOf(slashOptions, "pergunta"),

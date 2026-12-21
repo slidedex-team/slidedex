@@ -32,7 +32,7 @@ export interface RankingEntry {
 const thousands = (value: number) => Math.trunc(value).toLocaleString("pt-BR");
 const plural = (count: number, one: string, many: string) => thousands(count) + " " + (count === 1 ? one : many);
 
-/** Tempo de jogo como no cartão de treinador do jogo: horas:minutos. */
+/** Tempo de jogo como no Cartão de Treinador do jogo: horas:minutos. */
 export function playTime(ms: number): string {
   const minutes = Math.max(0, Math.floor(ms / 60_000));
   return Math.floor(minutes / 60) + ":" + String(minutes % 60).padStart(2, "0");
@@ -49,7 +49,7 @@ const chain =
     }
     return 0;
   };
-/** Primeira entrada no Hall of Fame: pelo tempo de jogo; saves antigos sem ele ficam depois, pela data. */
+/** Primeira entrada no Hall da Fama: pelo tempo de jogo; saves antigos sem ele ficam depois, pela data. */
 const firstChampion = (stats: RankingStats) => stats.firstHallOfFameMs ?? Number.MAX_SAFE_INTEGER;
 const firstChampionDate = (stats: RankingStats) => (stats.firstHallOfFameAt ? Date.parse(stats.firstHallOfFameAt) || Number.MAX_SAFE_INTEGER : Number.MAX_SAFE_INTEGER);
 
@@ -76,7 +76,7 @@ export const RANKING_CATEGORIES: RankingCategory[] = [
   },
   {
     id: "hall-of-fame",
-    label: "Hall of Fame",
+    label: "Hall da Fama",
     icon: { kind: "ui", name: "npc_lance", fallback: "👑" },
     description: "Quem virou Campeão com menos tempo de jogo.",
     include: (stats) => stats.hallOfFame > 0,

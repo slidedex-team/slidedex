@@ -160,7 +160,7 @@ export function vsSeekerStep(state: CampaignState, hasVsSeeker: boolean): boolea
 export function vsSeekerText(result: VsSeekerResult): string {
   switch (result.kind) {
     case "not-here":
-      return "O Professor Oak avisa: não é hora de usar isso!";
+      return "O Prof. Oak avisa: não é hora de usar isso!";
     case "not-charged":
       return "A bateria não está carregada o bastante. Passos que faltam para carregar: " + result.steps + ".";
     case "no-one":

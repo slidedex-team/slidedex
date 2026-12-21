@@ -36,12 +36,12 @@ const FLOW_TTL_MS = 15 * 60_000;
 const flows = new Map<number, PendingFlow>();
 
 const FAILURES: Record<ItemUseFailure, string> = {
-  "unknown-item": "Esse item não existe.",
-  "cannot-use": "O Professor Oak avisa: não é hora de usar isso!",
+  "unknown-item": "Não conheço esse item. Confira o nome na mochila.",
+  "cannot-use": "O Prof. Oak avisa: não é hora de usar isso!",
   "no-effect": "Não teria nenhum efeito.",
   "needs-move": "Escolha um golpe.",
-  "invalid-move": "Esse golpe não existe nesse Pokémon.",
-  "national-dex-required": "Esse Pokémon ainda não pode evoluir.",
+  "invalid-move": "Esse Pokémon não conhece esse golpe.",
+  "national-dex-required": "Esse Pokémon ainda não pode evoluir: essa evolução só acontece depois que o Prof. Oak libera a National Dex.",
 };
 
 export function currentHour(date = new Date()): number {

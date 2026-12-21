@@ -344,7 +344,7 @@ export function feedEntry(catalog: Catalog, record: FeedRecord, name: (userId: s
       return { ...base, grupo: "insignia", texto: html`${who(record.userId, true)} venceu ${badge[1]} e ganhou a <b>${badge[0]}</b>`.value, detalhe: record.insignia + "ª insígnia", imagem: { insignia: record.insignia } };
     }
     case "campeao":
-      return { ...base, grupo: "insignia", texto: html`${who(record.userId, true)} entrou no <b>Hall of Fame</b>`.value, detalhe: record.vezes > 1 ? "Pela " + record.vezes + "ª vez" : "Liga Pokémon vencida", imagem: { icone: "crown" } };
+      return { ...base, grupo: "insignia", texto: html`${who(record.userId, true)} entrou no <b>Hall da Fama</b>`.value, detalhe: record.vezes > 1 ? "Pela " + record.vezes + "ª vez" : "Liga Pokémon vencida", imagem: { icone: "crown" } };
     case "troca":
       return { ...base, grupo: "outro", texto: html`${who(record.a.userId, true)} e ${who(record.b.userId)} trocaram ${monLink(record.a.especie)} por ${monLink(record.b.especie)}`.value, detalhe: "Troca", imagem: { icone: "repeat" } };
     case "treinador":

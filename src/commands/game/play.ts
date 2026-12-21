@@ -75,7 +75,7 @@ async function unionAction(session: Session, interaction: ComponentInteraction, 
   if (action === "ucard") {
     // Script_ShowLinkTrainerCard: o cartão dele (o mesmo do .perfil, com a frase do perfil), só para quem pediu
     const trainer = await container.trainers.find(other.userId);
-    if (!trainer) return present(session, interaction, { notice: "⚠️ " + other.name + " ainda não tem cartão de treinador." });
+    if (!trainer) return present(session, interaction, { notice: "⚠️ " + other.name + " ainda não tem Cartão de Treinador." });
     await present(session, interaction);
     await interaction.followUp(ephemeral(await profileCard(container, trainer, other.name, interaction.guildId, "front", userId, true))).catch((error: unknown) => container.logger?.warn("Cartão da Union Room falhou", error));
     return;
@@ -117,7 +117,7 @@ async function meetAction(session: Session, interaction: ComponentInteraction, a
   const meet = other.userId;
   if (action === "mcard") {
     const trainer = await container.trainers.find(other.userId);
-    if (!trainer) return present(session, interaction, { meet, notice: "⚠️ " + other.name + " ainda não tem cartão de treinador." });
+    if (!trainer) return present(session, interaction, { meet, notice: "⚠️ " + other.name + " ainda não tem Cartão de Treinador." });
     await present(session, interaction, { meet });
     await interaction.followUp(ephemeral(await profileCard(container, trainer, other.name, interaction.guildId, "front", userId, true))).catch((error: unknown) => container.logger?.warn("Cartão do jogador do mapa falhou", error));
     return;
@@ -431,7 +431,7 @@ async function handleGo(session: Session, interaction: ComponentInteraction, key
   const route = (await visibleRoutes(session)).find((entry) => entry.destination.key === key) ?? null;
   const destination = route?.destination;
   if (!destination || !route) {
-    await present(session, interaction, { notice: "Não dá para chegar lá daqui agora." });
+    await present(session, interaction, { notice: "Esse destino não está mais no menu (a tela mudou). Escolha de novo em **Para onde ir? O que fazer?**." });
     return;
   }
   if (destination.soon && route.steps === 0) {

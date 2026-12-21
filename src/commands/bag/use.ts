@@ -130,7 +130,7 @@ async function redrawGame(client: Client, container: Container, screen: FieldIte
 
 export async function useItem(container: Container, userId: string, ownerName: string, guildId: string | null, itemName: string, slot?: number, discord?: { client: Client; guild: Guild | null }): Promise<Payload> {
   const item = container.gameData.item(itemName);
-  if (!item) return errorNotice("Esse item não existe.");
+  if (!item) return errorNotice("Não conheço esse item. Confira o nome na mochila.");
   const bag = await container.bag.get(userId);
   if (!bag[item.name]) return errorNotice(`Você não tem **${item.displayName}**.`);
   if (item.name === TEACHY_TV) return teachyTvCard(container, userId);
@@ -146,7 +146,7 @@ export async function useItem(container: Container, userId: string, ownerName: s
     return notice(used.notice);
   }
   const party = await container.game.party(userId);
-  if (!machineMove(container, item.name) && !party.some((owned) => isFieldUsable(item.name, owned.data.versionGroup))) return errorNotice(`O Professor Oak avisa: não é hora de usar **${item.displayName}**!`);
+  if (!machineMove(container, item.name) && !party.some((owned) => isFieldUsable(item.name, owned.data.versionGroup))) return errorNotice(`O Prof. Oak avisa: não é hora de usar **${item.displayName}**!`);
   return slot === undefined ? partyPicker(container, userId, item.name, 0, guildId) : useItemFromBag(container, userId, item.name, slot);
 }
 

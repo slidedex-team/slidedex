@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { advanceJourney, journeyBlocker, journeyClears, journeyOptions, journeyPlaces, journeyPreview, journeyStepMs, planJourney, predictJourney, routeNames } from "./journey.js";
+import { advanceJourney, canJourney, journeyBlocker, journeyClears, journeyOptions, journeyPlaces, journeyPreview, journeyStartBlocker, journeyStepMs, planJourney, predictJourney, routeNames } from "./journey.js";
 import { arrive, mapEntry, sightLines } from "./engine.js";
 import { scriptTrainer, setFlag, trainerFlag, type FieldParty, type ScriptHost } from "./script.js";
 import { newGame, type FieldAbilities, type Journey } from "./state.js";
@@ -369,4 +369,24 @@ test("Viagem: entrar num mapa conta como visitado (rotas e cidades, não os pré
   await mapEntry.enterMap(host, "MAP_ROUTE1", 10, 10, "up");
   await mapEntry.enterMap(host, "MAP_VIRIDIAN_CITY_POKEMON_CENTER_1F", 7, 8, "up");
   assert.deepEqual(host.state.visited, ["MAP_ROUTE1"]);
+});
+
+test("viagem: quando não dá para começar, a mensagem diz por quê (casa, cena, Safari Zone, caverna escura)", () => {
+  const host = fakeHost();
+  atViridian(host);
+  assert.equal(canJourney(host), true);
+  host.state.map = "MAP_VIRIDIAN_CITY_POKEMON_CENTER_1F";
+  assert.equal(canJourney(host), false);
+  assert.match(journeyStartBlocker(host), /Saia para uma rua, rota ou caverna/);
+  atViridian(host);
+  host.state.script = { stack: [] };
+  assert.match(journeyStartBlocker(host), /Termine a conversa ou a cena/);
+  delete host.state.script;
+  host.state.map = "MAP_SAFARI_ZONE_CENTER";
+  host.state.flags.push("FLAG_SYS_SAFARI_MODE");
+  assert.match(journeyStartBlocker(host), /Safari Zone/);
+  host.state.flags = host.state.flags.filter((flag) => flag !== "FLAG_SYS_SAFARI_MODE");
+  host.state.map = "MAP_ROCK_TUNNEL_1F";
+  assert.equal(canJourney(host), false);
+  assert.match(journeyStartBlocker(host), /Flash/);
 });

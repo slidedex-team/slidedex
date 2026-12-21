@@ -9,7 +9,7 @@ import { buildKnowledge, chunkMarkdown, siteGuideEntries, terms } from "./knowle
 import { OAK_LIMITS, OakLimits, roomLimitStore } from "./limits.js";
 import { closeDatabase, openDatabase } from "../../db/client.js";
 import { RoomRepository } from "../../db/repositories/RoomRepository.js";
-import { askOak, oakDisabled, oakKey, setOakDisabled, type OakDeps } from "./oak.js";
+import { askOak, MIN_SCORE, oakDisabled, oakKey, setOakDisabled, type OakDeps } from "./oak.js";
 import { botHelpEntries, storyEntries } from "./sources.js";
 
 const commands = buildCommands();
@@ -135,6 +135,64 @@ test("oak: a busca acha o trecho certo para perguntas de verdade", () => {
   assert.equal(top("pra que serve o .agora")[0], "Comando .agora", "o comando conta mesmo sendo uma palavra comum");
   assert.match(top("o jogo salva sozinho?")[0]!, /salva/i);
   assert.deepEqual(terms("Como VIAJO pelas missões?"), ["viagem", "missao"]);
+});
+
+/** Dúvidas de jogador novo e o trecho que tem a resposta (entre os 3 primeiros da busca). */
+const NEWCOMER_QUESTIONS: Array<[string, RegExp]> = [
+  ["como evoluir meu pokemon", /Como evoluo os meus Pokémon/],
+  ["onde consigo pedra do trovão", /Como evoluo os meus Pokémon/],
+  ["como ganhar dinheiro", /Como ganho dinheiro/],
+  ["como funciona a day care", /Day-Care/],
+  ["onde fica a creche", /Day-Care/],
+  ["como pegar ovo", /ovo/],
+  ["como chocar ovo", /ovo/],
+  ["como funciona a safari zone", /Safari Zone/],
+  ["como entrar na safari", /Safari Zone/],
+  ["o que é o game corner", /Game Corner/],
+  ["como ganhar fichas no game corner", /Game Corner/],
+  ["como ir para as sevii islands", /Sevii Islands/],
+  ["como pego o tri-pass", /Sevii Islands/],
+  ["como pegar mewtwo", /lendários/],
+  ["onde fica o articuno", /lendários/],
+  ["onde fica o zapdos", /lendários/],
+  ["onde fica o moltres", /lendários/],
+  ["como pegar o snorlax", /Snorlax/],
+  ["como pegar a poké flute", /Snorlax/],
+  ["como entrar na pokemon tower", /Pokémon Tower/],
+  ["onde fica o silph scope", /Silph Scope/],
+  ["como passar pelo guarda sem bebida", /guardas de Saffron/],
+  ["como reviver fóssil", /fósseis/],
+  ["como pegar o dome fossil", /fósseis/],
+  ["como pescar", /pesco/],
+  ["onde consigo vara de pesca", /pesco/],
+  ["como pegar shiny", /shiny/],
+  ["meu pokemon não obedece", /obedece/],
+  ["como colocar apelido", /apelido/],
+  ["como mudar o nome do pokemon", /apelido/],
+  ["o que fazer depois de zerar", /depois de zerar/],
+  ["o que tem no pós-jogo", /depois de zerar/],
+  ["como usar o vs seeker", /VS Seeker/],
+  ["como pegar o eevee", /presente/],
+  ["como pegar o lapras", /presente/],
+  ["o que faço agora", /\.agora|próximo passo/],
+  ["quais são os comandos", /Comandos|\.ajuda/],
+  ["como trocar pokemon com outro jogador", /troco ou batalho/],
+  ["como curar meus pokemon", /curo/],
+  ["como pego a bicicleta", /bicicleta/],
+];
+
+test("oak: as dúvidas mais comuns de quem começa acham o trecho com a resposta (sem cair em sem_trecho)", () => {
+  const missing: string[] = [];
+  for (const [question, title] of NEWCOMER_QUESTIONS) {
+    const coverage = knowledge.coverage(question);
+    const hits = knowledge.search(question, 3);
+    const best = hits[0]?.score ?? 0;
+    if (coverage.unknown * 2 > coverage.terms.length) missing.push(question + ": palavras_de_fora");
+    else if (best < MIN_SCORE) missing.push(question + ": sem_trecho (" + best.toFixed(1) + ")");
+    else if (!hits.some((hit) => title.test(hit.chunk.title))) missing.push(question + ": trecho errado (" + hits.map((hit) => hit.chunk.title).join(" | ") + ")");
+  }
+  assert.deepEqual(missing, []);
+  assert.ok(NEWCOMER_QUESTIONS.length >= 40);
 });
 
 test("oak: os documentos viram trechos com o título, sem as seções de código e sem markdown", () => {

@@ -2457,7 +2457,7 @@ export function startMap(data: any): () => void {
       option("Encerrar a viagem", () => send("cancelar"));
     }
     else if (!travel.canal) note = "Abra o .jogar num canal do Discord primeiro.";
-    else if (!travel.podeViajar) note = "Daqui não dá para começar uma viagem.";
+    else if (!travel.podeViajar) note = "Daqui não dá para começar uma viagem. Saia para uma rua, rota ou caverna no jogo.";
     else option("Viajar até aqui", () => showPoint(point), true);
     option("Ver este lugar", () => showArea(area));
     option("Fechar", () => {});

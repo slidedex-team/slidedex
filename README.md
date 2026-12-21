@@ -40,11 +40,11 @@ Junto com o bot há o site [slidedex.squareweb.app](https://slidedex.squareweb.a
 
 ### Campanha · [detalhes](docs/campanha.md)
 
-- Mapas de Kanto com os scripts originais: diálogos, eventos, itens, treinadores que veem você, ginásios, rival e Team Rocket.
+- Mapas de Kanto com os scripts originais: diálogos, eventos, itens, treinadores que veem você, ginásios, rival e Equipe Rocket.
 - Setas fixas, menu **Para onde ir? O que fazer?** e o START do jogo (Pokémon, Mochila e Opções).
 - **🌿 Procurar** faz a rodada no mato, com cada passo contando como no jogo.
 - Golpes e itens de campo, pisos giratórios, gelo da Icefall Cave e correntezas das Seafoam Islands.
-- Safari Zone, Game Corner, Day Care, tutores, Move Deleter, Name Rater, Fan Club, Hall of Fame e créditos.
+- Safari Zone, Game Corner, Day-Care, tutores, Move Deleter, Name Rater, Fan Club, Hall da Fama e créditos.
 - Sevii Islands inteiras, ovos, Navel Rock e Birth Island (como na versão de Switch), Trainer Tower e Cerulean Cave.
 - Cães lendários andando por Kanto, braille traduzido, Fame Checker, Pokédex e National Dex.
 - **Town Map** e mapa do Voar, **Da última vez…** (o Quest Log) e a **Ajuda** do jogo em cada tela.
@@ -99,7 +99,7 @@ Junto com o bot há o site [slidedex.squareweb.app](https://slidedex.squareweb.a
 - Tudo com Components V2: selects para escolher, botões para agir, sem CANCELAR nem dicas de botão do GBA.
 - Poké Mart com quantidade digitada, caixas do PC com nome e papel de parede, Opções do jogo.
 - Pokédex com a página ÁREA e TAMANHO e o grito de cada Pokémon como áudio.
-- Cartão de treinador com tempo de jogo e ranking do servidor no palco do Hall of Fame.
+- Cartão de Treinador com tempo de jogo e ranking do servidor no palco do Hall da Fama.
 
 ### Site e Personagem · [site](docs/site.md) · [personagem](docs/personagem.md)
 
@@ -117,7 +117,7 @@ Prefixo padrão `.`. Atalhos e detalhes em [docs/comandos.md](docs/comandos.md).
 | `.viagem` | Mostra a viagem em andamento (as viagens começam pelo mapa do site). |
 | `.cadastro` | Cria o treinador: menino ou menina e o relógio. |
 | `.agora` | O que fazer agora: o próximo passo da história, o dia e dicas. |
-| `.perfil [@usuário]` | Cartão de treinador. |
+| `.perfil [@usuário]` | Cartão de Treinador. |
 | `.relogio` | Relógio do jogo. |
 | `.missoes` | Missões do dia e da semana. |
 | `.conquistas` | Conquistas e título do cartão. |

@@ -17,7 +17,7 @@ const TABS: { id: string; label: string }[] = [
   { id: "pokedex", label: "Pokédex" },
   { id: "badges", label: "Insígnias" },
   { id: "steps", label: "Passos" },
-  { id: "hall-of-fame", label: "Hall of Fame" },
+  { id: "hall-of-fame", label: "Hall da Fama" },
 ];
 
 /** O ícone de cada conquista no site (no Discord é um emoji). */
@@ -203,13 +203,13 @@ export function createCommunity(ctx: SiteContext, views: SiteViews) {
   return { profile, ranking, findByName, visible, dexOwners, trainers };
 }
 
-/** A linha de baixo de cada um no ranking (a sequência do chat, os vistos, o Hall of Fame, a data de campeão). */
+/** A linha de baixo de cada um no ranking (a sequência do chat, os vistos, o Hall da Fama, a data de campeão). */
 function detailOf(tab: string, stats: RankingStats, record: PlayerRecord): string {
   const streak = record.profile?.chat.streak ?? 0;
   const champion = record.profile?.champion;
   if (tab === "chat-week") return streak ? "sequência de " + streak + (streak === 1 ? " dia" : " dias") : "";
   if (tab === "pokedex") return stats.seen + " vistos";
-  if (tab === "badges") return stats.hallOfFame ? "Hall of Fame" : "";
+  if (tab === "badges") return stats.hallOfFame ? "Hall da Fama" : "";
   if (tab === "steps") return "";
   if (tab === "hall-of-fame" && champion) return "Campeão em " + new Date(champion.at).toLocaleDateString("pt-BR", { day: "numeric", month: "short", year: "numeric", timeZone: "America/Sao_Paulo" });
   return "";

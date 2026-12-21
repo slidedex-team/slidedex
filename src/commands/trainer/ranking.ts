@@ -108,7 +108,7 @@ function findCategory(query: string): string | undefined {
 
 export default defineCommand({
   name: "ranking",
-  description: "Mostra o ranking dos treinadores deste servidor: Pokédex, insígnias, Hall of Fame, shinies, dinheiro, tempo de jogo, minijogos e batalhas link.",
+  description: "Mostra o ranking dos treinadores deste servidor: Pokédex, insígnias, Hall da Fama, shinies, dinheiro, tempo de jogo, minijogos e batalhas link.",
   aliases: ["rank", "top"],
   usage: "[categoria]",
   slash: defineSlash({
