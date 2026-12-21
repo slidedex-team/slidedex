@@ -41,7 +41,8 @@ export function createWildMon(data: PokemonDataSource, source: WildMonSource, rn
   const mother = source.marowak && source.mother ? { gender: "female" as const, nature: "serious" as const, fixedIv: 31 } : {};
   // GenerateWildMon: nas câmaras de Tanoby o Unown vem com a letra do espaço da tabela (GenerateUnownPersonalityByLetter)
   const letter = species.dex === SPECIES_UNOWN && source.letter !== undefined ? { unownLetter: source.letter } : {};
-  const wild = () => createPokemon(data, { species: species.dex, level: source.level, versionGroup: "firered-leafgreen", otId: source.otId, shiny: "personality", heldItem: "wild", metLocation: source.metLocation, ...wildNature, ...mother, ...letter }, rng);
+  // SetWildMonHeldItem (pokemon.c:6034) não vale na BATTLE_TYPE_LEGENDARY: o lendário fica sem item e sem o Random() % 100
+  const wild = () => createPokemon(data, { species: species.dex, level: source.level, versionGroup: "firered-leafgreen", otId: source.otId, shiny: "personality", heldItem: source.legendary ? null : "wild", metLocation: source.metLocation, ...wildNature, ...mother, ...letter }, rng);
   // Chuva de Brilho (evento): a personalidade é sorteada de novo até dar shiny, até o limite de vezes
   let created = wild();
   for (let roll = 1; roll < (source.rolls ?? 1) && !created.shiny; roll++) created = wild();

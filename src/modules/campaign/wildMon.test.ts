@@ -70,3 +70,14 @@ test("CreateRoamerMonInstance (roamer.c): o cão lendário não sorteia natureza
   assert.equal(mon.status, "paralysis");
   assert.equal(mon.metLocation, "route-8");
 });
+
+test("SetWildMonHeldItem (pokemon.c:6034): na BATTLE_TYPE_LEGENDARY não há sorteio de item; no setwildbattle comum (Snorlax) há", () => {
+  const legendary = counted(SEED);
+  const mewtwo = createWildMon(data, { species: data.species(150)!, level: 70, otId: 0, metLocation: "cerulean-cave", legendary: true }, legendary);
+  assert.equal(mewtwo.heldItem, null);
+  assert.equal(legendary.calls, 4, "CreateMon: Random32 da personalidade e os dois Random() dos IVs, nada mais");
+  const scripted = counted(SEED);
+  const snorlax = createWildMon(data, { species: data.species(143)!, level: 30, otId: 0, metLocation: "route-12", scripted: true }, scripted);
+  assert.equal(snorlax.heldItem, "chesto-berry", "itemCommon == itemRare: o item vem sempre");
+  assert.equal(scripted.calls, 5);
+});
