@@ -6,6 +6,7 @@ import type { Container } from "../../core/container.js";
 import { isRareWild } from "../activity/activity.js";
 import { customId } from "../../core/interactions/types.js";
 import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
+import type { DexEntry } from "../../db/repositories/PokedexRepository.js";
 import type { BattleRow } from "../../db/schema.js";
 import { itemKind, WildBattle, BattleError, type BattleState } from "../../domain/battle/index.js";
 import { lockedMoveOf } from "../../domain/battle/effects/multiturn-state.js";
@@ -441,10 +442,11 @@ function assembleBattleCard(
 
 export async function cardOptions(container: Container, userId: string, state: string, view: BattleView, npc?: NpcCardInfo): Promise<BattleCardOptions> {
   // FLAG_SET_SEEN: o Pokémon do outro lado entrou na Pokédex ao aparecer (o Fantasma sem a Silph Scope não conta)
-  const shown = [view.foe.ghost === "hidden" || npc?.foeAbsent ? 0 : view.foe.species, npc?.double?.view.positions.foe2?.species ?? 0];
+  const seen = (mon: { species: number; personality?: number } | undefined): DexEntry[] => (!mon || mon.species <= 0 ? [] : [mon.personality === undefined ? mon.species : { species: mon.species, personality: mon.personality }]);
+  const shown = [...(view.foe.ghost === "hidden" || npc?.foeAbsent ? [] : seen(view.foe)), ...seen(npc?.double?.view.positions.foe2 ?? undefined)];
   // as consultas não dependem uma da outra: vão juntas ao banco
   const [, off, female, owned] = await Promise.all([
-    container.pokedex?.markSeen(userId, shown.filter((species) => species > 0)),
+    container.pokedex?.markSeen(userId, shown),
     battleSceneOff(container, userId),
     !npc && view.safari ? container.trainers.find(userId).then((trainer) => trainer?.gender === "female") : undefined,
     !npc && view.foe.ghost !== "hidden" ? container.pokemon.ownedSpecies(userId) : undefined,
@@ -491,6 +493,8 @@ async function finalize(container: Container, row: BattleRow, outcome: BattleOut
   await container.bag.consume(row.userId, consumed);
   if (outcome.type === "caught") {
     const { owned, location } = await container.game.addPokemon(row.userId, outcome.pokemon, row.guildId);
+    // HandleSetPokedexFlag(FLAG_SET_CAUGHT, personality) da captura (battle_script_commands.c:9657)
+    await container.pokedex?.markCaught(row.userId, [{ species: outcome.pokemon.species, personality: outcome.pokemon.personality }]);
     caught = owned.id;
     container.activity?.({ kind: "caught", userId: row.userId, pokemon: outcome.pokemon });
     const name = container.gameData.species(outcome.pokemon.species)?.displayName ?? "";

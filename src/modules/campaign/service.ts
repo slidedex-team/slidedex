@@ -40,7 +40,7 @@ import { isHmMove } from "../../domain/evolution/index.js";
 import { DARK_SIGHT, formatText, giveEventTickets, hasFlag, type VisitingTrainer, isDark, moveId, profileOf, SAFARI_FLAG, sceneObjects, snapshot, type FieldParty, type ScriptHost } from "./script.js";
 import { closedText } from "../moderation/moderation.js";
 import { originalTrainer } from "../pokemon/originalTrainer.js";
-import { daycareIds, newGame, upgradeState, type CampaignState, type Facing, type Position, type FieldAbilities, type FieldMove, type Journey, type SceneFrame, type ScriptPause } from "./state.js";
+import { daycareIds, newGame, upgradeState, type CampaignState, type Facing, type Position, type FieldAbilities, type FieldMove, type HpShare, type Journey, type SceneFrame, type ScriptPause } from "./state.js";
 import { cleanNickname } from "../../domain/pokemon/nickname.js";
 import { FIELD_MOVE_BADGES, fieldActions, flyMapDestinations, useFieldAction } from "./field.js";
 import { needsForget, relearnableMoves, tutorCheck } from "./tutor.js";
@@ -220,7 +220,30 @@ export async function abilitiesOf(container: Container, userId: string, state: C
   const has = (item: string) => (bag[item] ?? 0) > 0;
   // o ITEM_ITEMFINDER fica na mochila como dowsing-machine (o nome do PokéAPI)
   const hasItem = (key: string) => has(container.gameData.item(key)?.name ?? key);
-  return { moves, rods: (["old-rod", "good-rod", "super-rod"] as const).filter(has), items: ["vs-seeker", "itemfinder", "escape-rope"].filter(hasItem) };
+  const shareHp = hpSharesOf(container, party);
+  return { moves, rods: (["old-rod", "good-rod", "super-rod"] as const).filter(has), items: ["vs-seeker", "itemfinder", "escape-rope"].filter(hasItem), ...(shareHp.length ? { shareHp } : {}) };
+}
+
+const SHARE_HP_MOVES = ["soft-boiled", "milk-drink"] as const;
+
+/**
+ * Softboiled e Milk Drink (fldeff_softboiled.c): quem dá sabe o golpe e tem mais de 1/5 do HP máximo
+ * (SetUpFieldMove_SoftBoiled); quem recebe é outro, está de pé e não tem o HP cheio (Task_TryUseSoftboiledOnPartyMon).
+ */
+function hpSharesOf(container: Container, party: Awaited<ReturnType<Container["pokemon"]["party"]>>): HpShare[] {
+  const mons = party.filter((owned) => !owned.data.isEgg);
+  return mons.flatMap((owned) => {
+    const move = SHARE_HP_MOVES.find((name) => owned.data.moves.some((slot) => slot.move === name));
+    const { hp, maxHp } = hpOf(container, owned.data);
+    if (!move || hp <= Math.floor(maxHp / 5)) return [];
+    const targets = mons
+      .filter((other) => {
+        const { hp: otherHp, maxHp: otherMax } = hpOf(container, other.data);
+        return other.id !== owned.id && otherHp > 0 && otherHp < otherMax;
+      })
+      .map((other) => ({ id: other.id, name: pokemonName(container, other.data) }));
+    return targets.length ? [{ move, user: { id: owned.id, name: pokemonName(container, owned.data) }, targets }] : [];
+  });
 }
 
 export const REPELS = new Set(["repel", "super-repel", "max-repel"]);
@@ -367,6 +390,20 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
     },
     async heal() {
       await container.game.healParty(userId);
+    },
+    async shareHp(userMon, targetMon) {
+      // PartyMenuModifyHP: quem dá perde maxHP/5 e quem recebe ganha o mesmo, até o HP máximo
+      const party = await container.pokemon.party(userId);
+      if (!hpSharesOf(container, party).some((share) => share.user.id === userMon && share.targets.some((target) => target.id === targetMon))) return undefined;
+      const user = party.find((owned) => owned.id === userMon)!;
+      const target = party.find((owned) => owned.id === targetMon)!;
+      const from = hpOf(container, user.data);
+      const to = hpOf(container, target.data);
+      const amount = Math.floor(from.maxHp / 5);
+      const healed = Math.min(to.maxHp, to.hp + amount);
+      await container.pokemon.update(user.id, { hp: from.hp - amount });
+      await container.pokemon.update(target.id, { hp: healed });
+      return { name: pokemonName(container, target.data), amount: healed - to.hp };
     },
     async fieldWhiteOut() {
       const money = (await container.trainers.find(userId))?.money ?? 0;

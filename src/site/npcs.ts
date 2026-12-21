@@ -129,7 +129,7 @@ function battleOf(catalog: Catalog, trainer: TrainerData, label?: string): NpcBa
       }
       moves = learned.slice(-4);
     }
-    const item = mon.heldItem ? catalog.itemByConstant.get(mon.heldItem) : undefined;
+    const item = mon.heldItem ? catalog.itemByName.get(mon.heldItem) : undefined;
     return {
       slug: species?.name ?? mon.speciesName,
       label: species?.displayName ?? mon.speciesName,

@@ -251,7 +251,8 @@ async function execute(container: Container, session: TradeSession): Promise<V2P
   dropTrade(container, session.id);
   // trade_scene.c (FLAG_SET_SEEN e FLAG_SET_CAUGHT de quem chega) e Task_TradeEvolutionScene (o mesmo da espécie evoluída)
   for (const [receiver, sent, result] of [[b, sentA, toB], [a, sentB, toA]] as const) {
-    if (!sent.data.isEgg) await container.pokedex?.markCaught(receiver.userId, [sent.data.species, result.pokemon.species]);
+    // HandleSetPokedexFlag(FLAG_SET_CAUGHT, personality) do recebido (trade_scene.c:1042); a evolução da troca não passa personalidade
+    if (!sent.data.isEgg) await container.pokedex?.markCaught(receiver.userId, [{ species: sent.data.species, personality: sent.data.personality }, result.pokemon.species]);
   }
   container.activity?.({ kind: "traded", a: { userId: a.userId, pokemon: sentA.data }, b: { userId: b.userId, pokemon: sentB.data } });
   for (const [receiver, sent, result] of [[b, sentA, toB], [a, sentB, toA]] as const) {
