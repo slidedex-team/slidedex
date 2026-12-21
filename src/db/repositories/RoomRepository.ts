@@ -1,9 +1,9 @@
-import { and, eq, gt, lte } from "drizzle-orm";
+import { and, eq, gt, inArray, lte, sql } from "drizzle-orm";
 import type { Database } from "../client.js";
 import { rooms } from "../schema.js";
 
-/** trade e minigame: salas; chat-wild e chat-rush: o selvagem esperando no canal e a Hora do Rush; config: ajustes do bot; union-chat: o bate-papo da Union Room; game-event: o evento que o dono do bot começou; game-event-aviso: os eventos já avisados; sighting e sighting-next: a aparição de cada servidor e quando vem a próxima; tournament: o torneio de cada servidor; tournament-win: os campeões. */
-export type RoomKind = "trade" | "minigame" | "chat-wild" | "chat-rush" | "config" | "union-chat" | "game-event" | "game-event-aviso" | "sighting" | "sighting-next" | "tournament" | "tournament-win" | "tournament-final" | "mod-ban" | "mod-log" | "mod-place";
+/** trade e minigame: salas; chat-wild e chat-rush: o selvagem esperando no canal e a Hora do Rush; config: ajustes do bot; union-chat: o bate-papo da Union Room; game-event: o evento que o dono do bot começou; game-event-aviso: os eventos já avisados; sighting e sighting-next: a aparição de cada servidor e quando vem a próxima; tournament: o torneio de cada servidor; tournament-win: os campeões; oak-limit: as perguntas de cada pessoa, servidor e do bot todo ao .oak (os limites). */
+export type RoomKind = "trade" | "minigame" | "chat-wild" | "chat-rush" | "config" | "union-chat" | "game-event" | "game-event-aviso" | "sighting" | "sighting-next" | "tournament" | "tournament-win" | "tournament-final" | "mod-ban" | "mod-log" | "mod-place" | "oak-limit";
 
 /** Estado de trocas e salas de minijogo no banco, para não sumirem quando o bot reinicia. */
 export class RoomRepository {
@@ -27,6 +27,29 @@ export class RoomRepository {
 
   async delete(kind: RoomKind, id: string): Promise<void> {
     await this.db.delete(rooms).where(and(eq(rooms.kind, kind), eq(rooms.id, id)));
+  }
+
+  /**
+   * Lê e grava salas de um tipo numa transação só, com as linhas travadas (FOR UPDATE, pela chave): outra instância do
+   * bot espera esta terminar e lê o valor novo. As que faltam (ou já expiraram) chegam como undefined; o change diz o que
+   * gravar e o que devolver.
+   */
+  async update<T, R>(kind: RoomKind, ids: string[], change: (current: Map<string, T | undefined>) => { result: R; save: { id: string; data: T; expiresAt: number }[] }, now = Date.now()): Promise<R> {
+    const sorted = [...new Set(ids)].sort();
+    return this.db.transaction(async (tx) => {
+      // a linha precisa existir para ser travada: as novas nascem vencidas e só valem se forem gravadas
+      await tx.insert(rooms).values(sorted.map((id) => ({ kind, id, data: {}, expiresAt: new Date(now) }))).onConflictDoNothing();
+      const rows = await tx.select().from(rooms).where(and(eq(rooms.kind, kind), inArray(rooms.id, sorted))).orderBy(rooms.id).for("update");
+      const current = new Map<string, T | undefined>(sorted.map((id) => [id, undefined]));
+      for (const row of rows) if (row.expiresAt.getTime() > now) current.set(row.id, row.data as T);
+      const { result, save } = change(current);
+      if (save.length)
+        await tx
+          .insert(rooms)
+          .values(save.map((entry) => ({ kind, id: entry.id, data: entry.data, expiresAt: new Date(entry.expiresAt) })))
+          .onConflictDoUpdate({ target: [rooms.kind, rooms.id], set: { data: sql`excluded.data`, expiresAt: sql`excluded.expires_at` } });
+      return result;
+    });
   }
 
   /** Apaga as que já expiraram. */

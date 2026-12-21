@@ -71,6 +71,7 @@ Quem tem **Gerenciar servidor** (ou o dono do bot) escolhe os canais com o `.adm
 | `SITE_SYNC_TOKEN` | Token (16+ caracteres) que o bot usa para mandar as posições dos jogadores e buscar os pedidos de viagem feitos no site (opcional). |
 | `DISCORD_CLIENT_SECRET` / `SITE_SESSION_SECRET` | Login com Discord no site (só no processo do site). |
 | `PORT` | Porta do site (padrão 80; só no processo do site). |
+| `SQUARE_AI_KEY` | Chave do AI Gateway da Square Cloud (escopo de IA) para o Professor Oak (`.oak`). Sem ela, vale a `SQUARE_CLOUD_API_KEY`; sem nenhuma, o `.oak` responde que o professor está fora. |
 | `ANIMATION_THREADS` | Quantas threads desenham as animações de batalha (padrão: até 3, deixando um núcleo livre). Útil em hospedagem com poucas vCPUs. |
 
 ### Canal de atividade

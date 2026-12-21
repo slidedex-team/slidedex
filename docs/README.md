@@ -16,6 +16,7 @@
 | [Telas e menus](telas.md) | Components V2, selects, mochila, loja, PC, Opções, cartão e ranking. |
 | [Site](site.md) | Mapa de Kanto, painéis e visual do FireRed. |
 | [Personagem](personagem.md) | A foto de treinadora da Leaf: roupa, cabelo, chapéu, sapatos e cores, no bot e no site. |
+| [Perguntas frequentes](perguntas.md) | As dúvidas mais comuns de quem joga (bicicleta, HMs, Pokédex, viagem, trocas); o `.oak` usa estas respostas. |
 | [Comandos](comandos.md) | Todos os comandos, com atalhos e o `.adm`. |
 | [Configuração e scripts](configuracao.md) | Como rodar, banco e backups, emojis, variáveis e scripts. |
 | [Arquitetura](arquitetura.md) | Diagrama e pastas do código. |
