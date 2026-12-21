@@ -1,3 +1,4 @@
+import { remember } from "../../core/boundedMap.js";
 import { expMultiplier, isOutbreakSpecies } from "../events/service.js";
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, StringSelectMenuBuilder, type MessageActionRowComponentBuilder } from "discord.js";
 import type { Container } from "../../core/container.js";
@@ -311,6 +312,14 @@ export interface TurnReplay {
 
 const cardVersions = new Map<string, number>();
 const replays = new Map<string, TurnReplay>();
+/** Quantos jogadores ficam com o último turno (GIF e imagem parada) na memória para o Rever: os que jogaram há mais tempo saem. */
+export const TURN_REPLAYS_MAX = 200;
+const CARD_VERSIONS_MAX = 2_000;
+
+/** Guarda o último turno do jogador para o Rever (com limite: cada um tem um GIF). */
+export function rememberTurnReplay(userId: string, replay: TurnReplay): void {
+  remember(replays, userId, replay, TURN_REPLAYS_MAX);
+}
 
 /** Versão atual do card de batalha do jogador (muda a cada card montado). */
 export function battleCardVersion(userId: string): number {
@@ -340,7 +349,7 @@ export function scheduleStillSwap(userId: string, payload: V2Payload, edit: (sti
 
 export async function battleCard(container: Container, userId: string, view: BattleView, log: string[], options: BattleCardOptions): Promise<V2Payload> {
   const version = battleCardVersion(userId) + 1;
-  cardVersions.set(userId, version);
+  remember(cardVersions, userId, version, CARD_VERSIONS_MAX);
   const menu = options.menu ?? { kind: "main" };
   if (menu.kind === "bag" && view.awaiting === "action") return battleBagCard(container, userId, view, log, options, menu);
   if (view.awaiting === "switch" && options.turn) return faintedTurnCard(container, userId, view, log, options, menu, version);
@@ -364,7 +373,7 @@ export async function battleCard(container: Container, userId: string, view: Bat
   const still = assembleBattleCard(container, userId, view, log, options, menu, png ? attachment(png, "batalha.png") : undefined, Boolean(gif && ending));
   if (!gif) return still;
   const animated = assembleBattleCard(container, userId, view, log, options, menu, attachment(gif, "batalha.gif"), false);
-  if (ending) replays.set(userId, { animated, still, durationMs: ending.durationMs, bytes: gif.length, version });
+  if (ending) rememberTurnReplay(userId, { animated, still, durationMs: ending.durationMs, bytes: gif.length, version });
   return animated;
 }
 

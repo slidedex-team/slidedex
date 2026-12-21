@@ -1,3 +1,4 @@
+import { clockTurn } from "../../core/clockLease.js";
 import { ContainerBuilder, MessageFlags, type Client, type Guild } from "discord.js";
 import { guildNames } from "../../commands/trainer/ranking.js";
 import type { Container } from "../../core/container.js";
@@ -160,9 +161,7 @@ export class SightingHerald {
   }
 
   async start(): Promise<void> {
-    for (const sighting of (await this.container.rooms?.list<Sighting>("sighting").catch(() => [])) ?? []) if (sighting.state === "active") active.set(sighting.guildId, sighting);
-    for (const entry of (await this.container.rooms?.list<{ guildId: string; at: number }>("sighting-next").catch(() => [])) ?? []) nextAt.set(entry.guildId, entry.at);
-    this.pushSite();
+    await this.reload();
     await this.tick();
     this.timer ??= setInterval(() => void this.tick().catch((error: unknown) => this.container.logger?.warn("Falha nas aparições", error)), 60_000);
     this.timer.unref?.();
@@ -187,7 +186,27 @@ export class SightingHerald {
     }
   }
 
+  /** As aparições e a hora da próxima, do banco (ao ligar e quando esta instância pega o relógio de outra). */
+  private async reload(): Promise<void> {
+    const rooms = this.container.rooms;
+    if (!rooms) return;
+    const saved = await rooms.list<Sighting>("sighting").catch(() => undefined);
+    const next = await rooms.list<{ guildId: string; at: number }>("sighting-next").catch(() => undefined);
+    if (saved) {
+      active.clear();
+      for (const sighting of saved) if (sighting.state === "active") active.set(sighting.guildId, sighting);
+    }
+    if (next) {
+      nextAt.clear();
+      for (const entry of next) nextAt.set(entry.guildId, entry.at);
+    }
+    this.pushSite();
+  }
+
   private async round(now: number): Promise<number> {
+    const turn = await clockTurn(this.container.clock, "aparicoes", now);
+    if (turn === "skip") return 0;
+    if (turn === "took") await this.reload();
     let started = 0;
     for (const guild of this.client.guilds.cache.values()) {
       const current = active.get(guild.id);
@@ -229,14 +248,14 @@ export class SightingHerald {
   /** Cria a aparição no servidor (nada se ninguém de lá passou por um lugar com mato). */
   async spawn(guild: Guild, now = Date.now()): Promise<Sighting | undefined> {
     const { container } = this;
-    const rows = await container.campaigns.all();
+    const rows = await container.campaigns.places();
     const members = await guildNames(guild, rows.map((row) => row.userId));
     const players = rows.filter((row) => members.has(row.userId));
     const world = loadWorld();
     const visits = new Map<string, number>();
     const visitors = new Map<string, string[]>();
     for (const row of players) {
-      for (const map of new Set([...(row.state.visited ?? []), row.state.map])) {
+      for (const map of new Set([...row.visited, row.map])) {
         if (!world.maps[map]?.encounters?.land || !sightingMapAllowed(map)) continue;
         visits.set(map, (visits.get(map) ?? 0) + 1);
         visitors.set(map, [...(visitors.get(map) ?? []), row.userId]);

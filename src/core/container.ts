@@ -1,4 +1,5 @@
 import type { AppConfig } from "../config/env.js";
+import type { ClockLease } from "./clockLease.js";
 import type { BagRepository } from "../db/repositories/BagRepository.js";
 import type { BattleRepository } from "../db/repositories/BattleRepository.js";
 import type { CampaignRepository } from "../db/repositories/CampaignRepository.js";
@@ -48,6 +49,8 @@ export interface Container {
   pokedex?: PokedexRepository;
   /** Trocas e salas de minijogo guardadas no banco (sobrevivem ao reinício). */
   rooms?: RoomRepository;
+  /** A posse dos relógios que pagam e anunciam: só a instância que segura roda (no deploy, duas ficam ligadas um pouco). */
+  clock?: ClockLease;
   /** A conversa como motor: a sequência de dias e os pontos da semana. */
   chat?: ChatRepository;
   /** Missões e conquistas. */

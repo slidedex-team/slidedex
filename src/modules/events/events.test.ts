@@ -9,7 +9,10 @@ import { newGame } from "../campaign/state.js";
 import { cellAt, cellEncounter, loadWorld, type WorldMap } from "../campaign/world.js";
 import type { SiteFeedEvent } from "../site/SiteSync.js";
 import { eventAt, manualEvent, OUTBREAK_PERCENT, OUTBREAKS, scheduledEvent, upcomingEvents, type GameEvent } from "./rules.js";
-import { currentEvent, EventHerald, expMultiplier, setManualEvent, shinyRolls } from "./service.js";
+import { currentEvent, EventHerald, expMultiplier, setManualEvent, shinyRolls, startManualEvent } from "./service.js";
+import { ClockLease } from "../../core/clockLease.js";
+import { openDatabase } from "../../db/client.js";
+import { RoomRepository } from "../../db/repositories/RoomRepository.js";
 
 const HOUR = 3_600_000;
 /** 19/12/2026 (sábado) à meia-noite de Brasília. */
@@ -117,5 +120,39 @@ test("eventos: o aviso sai uma vez no canal de avisos de cada servidor e no Acon
   assert.match(JSON.stringify(sent[0]), /Route 7/);
   assert.deepEqual(site.map((entry) => entry.tipo === "evento" && [entry.evento, entry.especie, entry.lugar]), [["surto", 37, "Route 7"]]);
   assert.ok(saved.has(event.id), "o aviso fica guardado (não repete depois de reiniciar)");
+  setManualEvent(undefined);
+});
+
+test("eventos com duas instâncias do bot (o deploy): só a que segura o relógio avisa, e a nova não repete depois que a velha solta", async () => {
+  const rooms = new RoomRepository(await openDatabase("memory:"));
+  const gameData = await GameData.load();
+  const sent: unknown[] = [];
+  const client = {
+    guilds: { cache: { has: () => true } },
+    channels: { fetch: async () => ({ isSendable: () => true, send: async (payload: unknown) => void sent.push(payload) }) },
+  } as unknown as Client;
+  const instance = () => {
+    const clock = new ClockLease(rooms);
+    const container = {
+      config: { discord: { prefix: "." } },
+      gameData,
+      emojis: { pokemon: () => "" },
+      rooms,
+      clock,
+      guildSettings: { withAnnouncements: async () => [{ guildId: "g1", announceChannelId: "avisos" }] },
+      logger: { warn: () => undefined },
+    } as unknown as Container;
+    return { clock, container, herald: new EventHerald(client, container) };
+  };
+  const old = instance();
+  const fresh = instance();
+  await startManualEvent(old.container, manualEvent("surto", Date.now() - 1000, 1, OUTBREAKS.find((entry) => entry.map === "MAP_ROUTE7")));
+  await Promise.all([old.herald.tick(), fresh.herald.tick()]);
+  assert.equal(sent.length, 1, "um aviso só com as duas ligadas");
+  await old.clock.release();
+  assert.equal(await fresh.herald.tick(), 0, "a nova pega o relógio e não repete o que a velha já avisou");
+  assert.equal(sent.length, 1);
+  assert.equal(await fresh.clock.held(), true);
+  assert.equal(await old.clock.held(), false, "a velha, desligando, não pega de novo");
   setManualEvent(undefined);
 });

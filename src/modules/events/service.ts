@@ -1,3 +1,4 @@
+import { clockTurn } from "../../core/clockLease.js";
 import { ContainerBuilder, MessageFlags, type Client } from "discord.js";
 import type { Container } from "../../core/container.js";
 import { mapLabel } from "../campaign/world.js";
@@ -109,8 +110,7 @@ export class EventHerald {
   }
 
   async start(): Promise<void> {
-    manual = (await this.container.rooms?.get<GameEvent>("game-event", "dono").catch(() => undefined)) ?? undefined;
-    for (const id of (await this.container.rooms?.list<{ id: string }>("game-event-aviso").catch(() => [])) ?? []) this.announced.add(id.id);
+    await this.reload();
     await this.tick();
     this.timer ??= setInterval(() => void this.tick().catch((error: unknown) => this.container.logger?.warn("Falha no aviso de evento", error)), 60_000);
     this.timer.unref?.();
@@ -121,8 +121,19 @@ export class EventHerald {
     this.timer = undefined;
   }
 
+  /** O evento do dono e os já avisados, do banco (ao ligar e quando esta instância pega o relógio de outra). */
+  private async reload(): Promise<void> {
+    const rooms = this.container.rooms;
+    if (!rooms) return;
+    manual = (await rooms.get<GameEvent>("game-event", "dono").catch(() => manual)) ?? undefined;
+    for (const id of await rooms.list<{ id: string }>("game-event-aviso").catch(() => [])) this.announced.add(id.id);
+  }
+
   /** Avisa o evento de agora, se ainda não avisou. Devolve quantos canais receberam. */
   async tick(now = Date.now()): Promise<number> {
+    const turn = await clockTurn(this.container.clock, "eventos", now);
+    if (turn === "skip") return 0;
+    if (turn === "took") await this.reload();
     const event = currentEvent(now);
     if (!event || this.announced.has(event.id)) return 0;
     this.announced.add(event.id);

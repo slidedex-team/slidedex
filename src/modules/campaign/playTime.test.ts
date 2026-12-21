@@ -36,3 +36,17 @@ test("relógio: o save antigo ganha a estimativa uma vez (sem baixar quem já te
   await trainers.touch("new", 1_000_000 + 4 * 60_000 + PLAY_GAP_MS + 1);
   assert.equal((await trainers.find("new"))!.playMs, 4 * 60_000, "passou da pausa: saiu do jogo");
 });
+
+test("relógio ao ligar: só os saves sem a estimativa vêm do banco (sem carregar todos)", async () => {
+  const db = await openDatabase("file::memory:");
+  const trainers = new TrainerRepository(db);
+  const repo = new CampaignRepository(db);
+  const campaigns = Object.assign(Object.create(repo) as CampaignRepository, { all: async () => assert.fail("carregou todos os saves") });
+  for (const [userId, trainerId] of [["old", 1], ["new", 2]] as const) await trainers.create(userId, { trainerId, secretId: trainerId }, { gender: "male", clockOffset: 0 });
+  const { playClock: _, ...old } = newGame();
+  await repo.save("old", { ...old, flags: [...old.flags, "FLAG_WORLD_MAP_CERULEAN_CITY"] });
+  await repo.save("new", newGame());
+  assert.equal(await estimateOldPlayTimes({ campaigns, trainers }), 1);
+  assert.equal((await trainers.find("old"))!.playMs, 130 * 60_000);
+  assert.equal(await estimateOldPlayTimes({ campaigns, trainers }), 0, "só uma vez");
+});

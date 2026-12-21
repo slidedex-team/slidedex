@@ -21,6 +21,24 @@ export class CampaignRepository {
     return this.db.query.campaigns.findMany();
   }
 
+  /** Só quem tem save (sem carregar o estado de ninguém). */
+  async userIds(): Promise<string[]> {
+    return (await this.db.select({ userId: campaigns.userId }).from(campaigns)).map((row) => row.userId);
+  }
+
+  /** Onde cada um está e por onde já passou (só esses dois campos do save), para a aparição do servidor. */
+  async places(): Promise<{ userId: string; map: string; visited: string[] }[]> {
+    const rows = await this.db
+      .select({ userId: campaigns.userId, map: sql<string>`${campaigns.state} ->> 'map'`, visited: sql<string | null>`(${campaigns.state} -> 'visited')::text` })
+      .from(campaigns);
+    return rows.map((row) => ({ userId: row.userId, map: row.map, visited: row.visited ? (JSON.parse(row.visited) as string[] | null) ?? [] : [] }));
+  }
+
+  /** Os saves que ainda não passaram pela estimativa do tempo de jogo (playTime.ts). */
+  async withoutPlayClock(): Promise<CampaignRow[]> {
+    return this.db.query.campaigns.findMany({ where: sql`(${campaigns.state} ->> 'playClock') IS DISTINCT FROM 'true'` });
+  }
+
   /** Quem está viajando (andando ou parado no meio da viagem): o bot retoma depois de reiniciar. */
   async traveling(): Promise<CampaignRow[]> {
     return this.db.query.campaigns.findMany({ where: sql`${campaigns.state} #>> '{journey,key}' IS NOT NULL` });

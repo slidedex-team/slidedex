@@ -1,3 +1,4 @@
+import { clockTurn } from "../../core/clockLease.js";
 import { ContainerBuilder, MessageFlags, type Client } from "discord.js";
 import type { Container } from "../../core/container.js";
 import type { TeamBattleRow } from "../../db/schema.js";
@@ -276,8 +277,7 @@ export class TournamentHerald {
   }
 
   async start(): Promise<void> {
-    for (const tournament of (await this.container.rooms?.list<Tournament>("tournament").catch(() => [])) ?? []) tournaments.set(tournament.guildId, tournament);
-    void this.pushSite();
+    await this.reload();
     await this.tick();
     this.timer ??= setInterval(() => void this.tick().catch((error: unknown) => this.container.logger?.warn("Falha no torneio", error)), 60_000);
     this.timer.unref?.();
@@ -319,7 +319,20 @@ export class TournamentHerald {
     this.timer = undefined;
   }
 
+  /** Os torneios do banco (ao ligar e quando esta instância pega o relógio de outra, que pode ter mudado algum). */
+  private async reload(): Promise<void> {
+    const saved = await this.container.rooms?.list<Tournament>("tournament").catch(() => undefined);
+    if (saved) {
+      tournaments.clear();
+      for (const tournament of saved) tournaments.set(tournament.guildId, tournament);
+    }
+    void this.pushSite();
+  }
+
   async tick(now = Date.now()): Promise<void> {
+    const turn = await clockTurn(this.container.clock, "torneio", now);
+    if (turn === "skip") return;
+    if (turn === "took") await this.reload();
     for (const guildId of [...tournaments.keys()]) {
       const tournament = tournaments.get(guildId);
       if (!tournament) continue;

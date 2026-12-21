@@ -1,3 +1,4 @@
+import { remember } from "../../core/boundedMap.js";
 import { currentEvent, currentOutbreak, describeEvent, eventTitle } from "../events/service.js";
 import {
   ActionRowBuilder,
@@ -825,20 +826,22 @@ const dayNumber = (now = Date.now()) => Math.floor(now / 86_400_000);
  */
 export async function visitingTrainer(container: Container, userId: string, guild: Guild | null | undefined, now = Date.now()): Promise<VisitingTrainer | undefined> {
   if (!guild) return undefined;
-  const rows = (await container.campaigns.all().catch(() => [])).filter((row) => row.userId !== userId).sort((a, b) => (a.userId < b.userId ? -1 : 1));
-  if (!rows.length) return undefined;
+  const ids = (await container.campaigns.userIds().catch(() => [])).filter((id) => id !== userId).sort((a, b) => (a < b ? -1 : 1));
+  if (!ids.length) return undefined;
   const seed = [...userId].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) >>> 0, dayNumber(now));
-  const start = seed % rows.length;
-  for (let step = 0; step < rows.length; step++) {
-    const row = rows[(start + step) % rows.length]!;
-    const party = (await container.pokemon.party(row.userId)).filter((owned) => !owned.data.isEgg);
+  const start = seed % ids.length;
+  for (let step = 0; step < ids.length; step++) {
+    const id = ids[(start + step) % ids.length]!;
+    const party = (await container.pokemon.party(id)).filter((owned) => !owned.data.isEgg);
     if (party.length < HALF_PARTY_SIZE) continue;
-    const name = await memberName(guild, row.userId);
+    const name = await memberName(guild, id);
     if (!name) continue;
-    const female = (await container.trainers.find(row.userId))?.gender === "female";
+    const row = await container.campaigns.get(id);
+    if (!row) continue;
+    const female = (await container.trainers.find(id))?.gender === "female";
     const words = profileOf(row.state).filter(Boolean);
     return {
-      userId: row.userId,
+      userId: id,
       name,
       female,
       greeting: words.length ? words.join(" ") : "Vamos batalhar! Não vou pegar leve!",
@@ -852,16 +855,22 @@ export async function visitingTrainer(container: Container, userId: string, guil
 /** O quarto e a sala do jogador são de cada um: lá não aparece mais ninguém. */
 const OWN_MAPS = new Set(["MAP_PALLET_TOWN_PLAYERS_HOUSE_1F", "MAP_PALLET_TOWN_PLAYERS_HOUSE_2F"]);
 const memberNames = new Map<string, { at: number; name: string | undefined }>();
+export const MEMBER_NAMES_MAX = 5_000;
+
+/** Para os testes: quantos nomes estão guardados. */
+export function memberNamesSize(): number {
+  return memberNames.size;
+}
 
 /** Nome de usuário do Discord de quem é deste servidor (quem não é aparece sem nome, como no site). */
-async function memberName(guild: Guild | null | undefined, userId: string): Promise<string | undefined> {
+export async function memberName(guild: Guild | null | undefined, userId: string): Promise<string | undefined> {
   if (!guild) return undefined;
   const key = guild.id + ":" + userId;
   const cached = memberNames.get(key);
   if (cached && Date.now() - cached.at < 10 * 60_000) return cached.name;
   const member = guild.members.cache.get(userId) ?? (await guild.members.fetch({ user: userId }).catch(() => undefined));
   const name = member?.user.username;
-  memberNames.set(key, { at: Date.now(), name });
+  remember(memberNames, key, { at: Date.now(), name }, MEMBER_NAMES_MAX);
   return name;
 }
 

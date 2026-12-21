@@ -1,3 +1,4 @@
+import { clockTurn } from "../../core/clockLease.js";
 import { ContainerBuilder, PermissionFlagsBits, type Client, type GuildMember, type Message, type SendableChannels } from "discord.js";
 import type { Container } from "../../core/container.js";
 import { applyFriendshipChange, MAX_FRIENDSHIP } from "../../domain/battle/friendship.js";
@@ -143,14 +144,16 @@ export async function chatMessage(container: Container, message: Message<true>):
   const { rush, wild } = heat.record(guildId, message.channelId, userId, now, Boolean(trainer));
   const multiplier = chatMultiplier(guildId, now);
   if (!trainer) return;
-  if (rush) {
+  // com duas instâncias ligadas (o deploy), só a que segura o relógio avisa o Rush e chama o selvagem
+  const lead = (rush || wild) && (await clockTurn(container.clock, "chat", now).catch(() => "lead" as const)) !== "skip";
+  if (rush && lead) {
     const state = heat.rushState(guildId);
     void container.rooms?.save("chat-rush", guildId, { guildId, ...state }, state.nextRush).catch(() => undefined);
     void chatTarget(container, message, "rush")
       .then((channel) => channel && announceRush(channel, heat.rushUntil(guildId, now) ?? now))
       .catch((error: unknown) => container.logger.warn("Não consegui avisar a Hora do Rush", error));
   }
-  if (wild)
+  if (wild && lead)
     void chatTarget(container, message, "wild")
       .then((channel) => channel && spawnChatWild(container, channel, guildId, now))
       .catch((error: unknown) => container.logger.warn("Falha no Pokémon selvagem do chat", error));
@@ -185,6 +188,7 @@ export function chatReactions(line: string): string[] {
 export async function payChatWeeks(client: Client, container: Container, now = Date.now()): Promise<number> {
   const chat = container.chat;
   if (!chat) return 0;
+  if ((await clockTurn(container.clock, "chat-semana", now)) === "skip") return 0;
   let paid = 0;
   for (const { guildId, week } of await chat.unpaid(weekKey(now))) {
     const winners = weekWinners(await chat.week(guildId, week));

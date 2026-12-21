@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Container } from "../../core/container.js";
+import { ClockLease } from "../../core/clockLease.js";
 import { openDatabase } from "../../db/client.js";
+import { RoomRepository } from "../../db/repositories/RoomRepository.js";
 import { BagRepository } from "../../db/repositories/BagRepository.js";
 import { BattleRepository } from "../../db/repositories/BattleRepository.js";
 import { PokemonRepository } from "../../db/repositories/PokemonRepository.js";
@@ -187,6 +189,33 @@ test("torneio: a final decidida enquanto o relógio fecha outro servidor não é
   assert.ok(finished);
   assert.deepEqual([tournamentIn("B")!.champion, tournamentIn("B")!.runnerUp], ["b1", "b2"], "o resultado da batalha fica");
   assert.deepEqual(earned.filter((id) => id.startsWith("b")).sort(), ["b1", "b2"], "cada finalista recebe uma vez");
+  herald.stop();
+  linkBattleHooks.tournament = undefined;
+  resetTournaments();
+});
+
+test("torneio no deploy: a instância que pega o relógio relê o banco e não fecha de novo a rodada que a outra já resolveu", async () => {
+  resetTournaments();
+  const base0 = {
+    trainers: { find: async () => ({}), earn: async () => undefined },
+    game: { party: async () => [{ data: { isEgg: false } }] },
+    config: { discord: { prefix: "." } },
+  };
+  await openTournament(base0 as unknown as Container, "g", "c", "adm", 1, NOW);
+  for (const userId of ["a", "b"]) await joinTournament(base0 as unknown as Container, "g", userId);
+  assert.ok("tournament" in (await startNow(base0 as unknown as Container, "g", NOW)));
+  const stale = tournamentIn("g")!;
+  const finished = recordWin(stale, "a", "b", NOW + 1000)!;
+  const rooms = new RoomRepository(await openDatabase("memory:"));
+  await rooms.save("tournament", "g", finished, NOW + 40 * 86_400_000);
+  const container = { ...base0, rooms, clock: new ClockLease(rooms) } as unknown as Container;
+  const herald = new TournamentHerald({ channels: { fetch: async () => null }, guilds: { cache: new Map() }, users: { cache: new Map() } } as never, container);
+  const announced: string[] = [];
+  (herald as unknown as { announce: (tournament: Tournament) => Promise<void> }).announce = async (tournament) => void announced.push(tournament.status);
+  await herald.tick(NOW + ROUND_MS);
+  assert.deepEqual([tournamentIn("g")!.status, tournamentIn("g")!.champion], ["fim", "a"], "vale o que a outra instância gravou");
+  assert.deepEqual(announced, [], "sem aviso repetido");
+  assert.equal((await rooms.get<Tournament>("tournament", "g", NOW))!.champion, "a", "e o banco não é sobrescrito");
   herald.stop();
   linkBattleHooks.tournament = undefined;
   resetTournaments();

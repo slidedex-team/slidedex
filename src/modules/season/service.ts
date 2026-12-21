@@ -1,3 +1,4 @@
+import { clockTurn } from "../../core/clockLease.js";
 import { ContainerBuilder, MessageFlags, type Client, type Guild } from "discord.js";
 import { guildNames } from "../../commands/trainer/ranking.js";
 import type { Container } from "../../core/container.js";
@@ -32,6 +33,7 @@ const MEDALS = ["🥇", "🥈", "🥉"];
 export async function awardSeasons(client: Client, container: Container, now = Date.now()): Promise<number> {
   const seasons = container.seasons;
   if (!seasons) return 0;
+  if ((await clockTurn(container.clock, "temporada", now)) === "skip") return 0;
   let awarded = 0;
   const announce = new Map((await container.guildSettings.withAnnouncements().catch(() => [])).map((settings) => [settings.guildId, settings.announceChannelId]));
   for (const season of await seasons.finished(seasonKey(now))) {
