@@ -62,7 +62,7 @@ export default defineEvent({
       if (interaction.isModalSubmit()) {
         await handler.modal?.(interaction, args, client.container);
         // a janela que ficou sem resposta (a tela já mudou, ou não era de quem enviou) não fica com "algo deu errado"
-        if (!interaction.deferred && !interaction.replied) await interaction.reply(ephemeral(errorNotice(STALE_MODAL)));
+        if (!interaction.deferred && !interaction.replied) await interaction.reply(ephemeral(errorNotice(STALE_MODAL))).catch(() => undefined);
       } else await onScreen(messageId!, () => handler.execute(interaction, args, client.container));
       // só respondeu à parte (aviso só para quem clicou): a mensagem continua na mesma tela
       if (!touched) undoBump?.();
