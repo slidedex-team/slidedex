@@ -17,6 +17,7 @@ import { pressingSpeedText } from "../minigames/berryCrush.js";
 import { runWonderCardScript, validateSavedWonderCard, wonderNewsRewardInfo, type MysteryGiftHost } from "../mysteryGift/script.js";
 import { isLinkRoom, linkRoom, seatFacing, USING } from "./cableClub.js";
 import { INGAME_TRADES, type InGameTrade } from "./ingameTrades.js";
+import { UNOWN_FORMS, unownFormFromPersonality } from "../../domain/personality.js";
 
 /** O que o interpretador precisa do resto do bot (mochila, equipe, nomes). */
 /**
@@ -175,6 +176,8 @@ export interface PartyMember {
   sizeHash?: number;
   /** O item que ele segura ("enigma-berry"). */
   heldItem?: string | null;
+  /** MON_DATA_PERSONALITY (a letra do Unown). */
+  personality?: number;
 }
 
 export interface DaycareHost {
@@ -271,6 +274,9 @@ const CAPE_BRINK_MOVES: Record<number, string> = { 3: "FRENZY_PLANT", 6: "BLAST_
 
 /** MON_DATA_SPECIES_OR_EGG de um ovo (include/constants/species.h). */
 const SPECIES_EGG = 412;
+const SPECIES_UNOWN = 201;
+/** mail_data.c:8: a espécie das cartas e da foto do Game Corner guarda a letra do Unown a partir daqui. */
+export const UNOWN_OFFSET = 30000;
 
 /** sCompatibilityMessages (SetDaycareCompatibilityString) pela compatibilidade. */
 const DAYCARE_COMPATIBILITY_TEXT: Record<number, string> = {
@@ -2326,11 +2332,13 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       return "next";
     }
     case "UpdateTrainerCardPhotoIcons": {
-      // field_specials.c:1710: a foto do Game Corner guarda a espécie (ou o ovo) de cada lugar da equipe e o tom escolhido
+      // field_specials.c:1710: a foto do Game Corner guarda a espécie (ou o ovo) de cada lugar da equipe e o tom escolhido;
+      // SpeciesToMailSpecies (mail_data.c:75) põe o Unown como UNOWN_OFFSET + a letra da personalidade
       const party = await host.party();
       for (let i = 0; i < 6; i++) {
         const member = party[i];
-        state.vars["VAR_TRAINER_CARD_MON_ICON_" + (i + 1)] = member ? (member.egg ? SPECIES_EGG : member.dex) : 0;
+        const unown = member && !member.egg && member.dex === SPECIES_UNOWN && member.personality !== undefined;
+        state.vars["VAR_TRAINER_CARD_MON_ICON_" + (i + 1)] = !member ? 0 : member.egg ? SPECIES_EGG : unown ? UNOWN_OFFSET + UNOWN_FORMS.indexOf(unownFormFromPersonality(member.personality!)) : member.dex;
       }
       state.vars.VAR_TRAINER_CARD_MON_ICON_TINT_IDX = Number(getVar(state, "VAR_0x8004")) || 0;
       return "next";

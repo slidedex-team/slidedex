@@ -457,6 +457,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
         ...(owned.data.isEgg ? { egg: true } : {}),
         sizeHash: monSizeHash(owned.data.personality, owned.data.ivs),
         heldItem: owned.data.heldItem ?? null,
+        personality: owned.data.personality,
         ...(otId !== undefined && owned.data.otId !== otId ? { traded: true } : {}),
       }));
     },
@@ -1784,7 +1785,7 @@ function optionControls(session: Session, card: ContainerBuilder): void {
     text(
       "⚙️ **OPÇÕES**",
       "**Cena de batalha:** " + (sceneOff ? "DESLIGADA" : "LIGADA"),
-      "-# Desligada, as batalhas da campanha não mostram as animações dos golpes: cada turno vem só na imagem parada, e o jogo fica mais rápido.",
+      "-# Desligada, as batalhas da campanha pulam as animações dos golpes e dos status, como no jogo. As barras de PS, as mudanças de atributo, a Poké Ball, o Substitute e o Transform continuam.",
       "**Estilo de batalha:** " + (set ? "FIXO (Set)" : "TROCAR (Shift)"),
       "-# **TROCAR (Shift):** quando o Pokémon do treinador desmaia, o jogo pergunta se você quer trocar o seu antes de ele mandar o próximo.",
       "-# **FIXO (Set):** não pergunta; o seu continua na batalha. Como no jogo, nas batalhas duplas nunca há essa pergunta.",

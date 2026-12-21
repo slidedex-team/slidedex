@@ -179,3 +179,22 @@ test("Drizzle: a frase da habilidade fica na caixa de texto durante a animação
   assert.deepEqual(rain.animation, { kind: "general", name: "Rain" });
   assert.deepEqual(rain.scene.textbox, { mode: "message", text: "Drizzle de Pidgey selvagem fez chover!" });
 });
+
+test("cena desligada: some a animação do golpe e a do status; atributo, barra de HP e Transform continuam (HITMARKER_NO_ANIMATIONS)", () => {
+  const events: FieldEvent[] = [
+    { type: "move-used", side: "player", move: "scratch" },
+    { type: "damage", side: "foe", amount: 5, hp: 13, maxHp: 18, effectiveness: 1, critical: false, cause: "move" },
+    { type: "move-used", side: "foe", move: "sand-attack" },
+    { type: "stat-change", side: "player", stat: "accuracy", stages: -1, capped: false },
+    { type: "status-tick", side: "player", status: "poison" },
+    { type: "move-used", side: "foe", move: "transform" },
+  ];
+  const on = turnAnimationSteps({ container, before: scene, after: scene, roster: scene, events, context });
+  const off = turnAnimationSteps({ container, before: scene, after: scene, roster: scene, events, context, sceneOff: true });
+  assert.deepEqual(kinds(on), ["move", "hp", "move", "general:stat", "general:status", "move", "still"]);
+  // Cmd_attackanimation: BattleScript_Pausex20 no lugar do golpe, menos Transform; Cmd_statusanimation não toca nada
+  assert.deepEqual(kinds(off), ["still", "hp", "still", "general:stat", "still", "move", "still"]);
+  assert.equal((off[0] as Extract<AnimationStep, { kind: "still" }>).frames, 32);
+  assert.equal((off.at(-2) as Extract<AnimationStep, { kind: "move" }>).move, "transform");
+  assert.equal((off[1] as Extract<AnimationStep, { kind: "hp" }>).blink, true);
+});

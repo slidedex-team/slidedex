@@ -22,7 +22,6 @@ import { findTrainers, startNpcBattle } from "./npcBattle.js";
 
 const data = await GameData.load();
 const hasAssets = existsSync(path.join(paths.assets, "battle"));
-const textOf = (payload: { components: unknown[] }) => JSON.stringify(payload.components.map((component) => (component as { toJSON(): unknown }).toJSON()));
 const fileOf = (payload: V2Payload | undefined) => (payload?.files[0] as { name?: string } | undefined)?.name ?? "";
 
 /** O save da campanha com a batalha em andamento (state.battle) e a OPTION da cena de batalha. */
@@ -46,16 +45,16 @@ function wildSpawn(): ActiveSpawn {
 
 const campaignOf = (battle: CampaignState["battle"], off: boolean) => ({ state: { ...newGame(), ...(battle ? { battle } : {}), options: { battleSceneOff: off } } });
 
-test("Cena de batalha DESLIGADA: a batalha selvagem da campanha manda o turno só na imagem parada; LIGADA volta o GIF", { skip: !hasAssets }, async () => {
+test("Cena de batalha DESLIGADA: a batalha selvagem da campanha ainda anima o turno (barras de HP, atributos), só sem os golpes", { skip: !hasAssets }, async () => {
   const campaign = campaignOf({ kind: "wild", early: false }, true);
   const container = await setup(campaign);
   const started = await startBattle(container, "u1", wildSpawn(), "c");
   assert.ok("payload" in started);
   // a entrada (a bola do jogador e a caixa de PS) continua animada, como no jogo com a cena desligada
   assert.equal(fileOf(started.payload), "batalha.gif");
+  // battle_script_commands.c:1667: Cmd_attackanimation pula só o golpe; healthbarupdate e as mensagens continuam
   const off = await battleAction(container, "u1", { kind: "move", index: 0 });
-  assert.equal(fileOf(off), "batalha.png");
-  assert.doesNotMatch(textOf(off!), /Rever o turno/);
+  assert.equal(fileOf(off), "batalha.gif");
   campaign.state.options = { battleSceneOff: false };
   const on = await battleAction(container, "u1", { kind: "move", index: 0 });
   assert.equal(fileOf(on), "batalha.gif");
@@ -67,14 +66,14 @@ test("Cena de batalha DESLIGADA não vale fora da campanha (batalha do chat cont
   assert.equal(fileOf(await battleAction(container, "u1", { kind: "move", index: 0 })), "batalha.gif");
 });
 
-test("Cena de batalha DESLIGADA: contra Treinador a abertura anima e os golpes vêm parados", { skip: !hasAssets }, async () => {
+test("Cena de batalha DESLIGADA: contra Treinador a abertura e o turno animam, sem os golpes", { skip: !hasAssets }, async () => {
   const campaign = campaignOf({ kind: "trainer", early: false }, true);
   const container = await setup(campaign);
   const [brock] = await findTrainers("firered-leafgreen", "TRAINER_LEADER_BROCK");
   const started = await startNpcBattle(container, { userId: "u1", playerName: "Ash", guildId: "g", channelId: "c", versionGroup: "firered-leafgreen", trainer: brock!, seed: 0x5eed });
   assert.ok("row" in started);
   assert.equal(fileOf(await continueIntro(container, "u1")), "batalha.gif");
-  assert.equal(fileOf(await battleAction(container, "u1", { kind: "move", index: 0 })), "batalha.png");
+  assert.equal(fileOf(await battleAction(container, "u1", { kind: "move", index: 0 })), "batalha.gif");
   campaign.state.options = { battleSceneOff: false };
   assert.equal(fileOf(await battleAction(container, "u1", { kind: "move", index: 0 })), "batalha.gif");
 });

@@ -18,6 +18,8 @@ const MAX_ANIMATED = 16;
  * espera do waitmessage depois desses textos nos scripts de batalha.
  */
 const MESSAGE_FRAMES = 64;
+/** BattleScript_Pausex20: pause B_WAIT_TIME_SHORT (include/constants/battle.h:310) */
+const B_WAIT_TIME_SHORT = 32;
 /**
  * A cena final fica parada no fim do GIF por esse tempo (quadros do jogo). Se algum cliente do Discord repetir o GIF
  * mesmo com loop = 1, a repetição só começaria depois disso, e até lá a mensagem já trocou para a imagem parada.
@@ -142,10 +144,37 @@ export interface TurnAnimationInput {
     /** contra treinador, a abertura (HandleIntroSlide) e as barras entrando também vão no GIF (sem card de desafio) */
     slide?: boolean;
   };
+  /** OPTION Cena de batalha DESLIGADA (HITMARKER_NO_ANIMATIONS): sem as animações dos golpes e dos status. */
+  sceneOff?: boolean;
 }
 
 /** Tudo o que acontece no turno, em ordem, como passos de animação: nada aparece pronto de uma vez. */
-export function turnAnimationSteps({ container, before, after, roster, events, context, intro }: TurnAnimationInput): AnimationStep[] {
+/** playanimation (battle_script_commands.c:3855): estas tocam mesmo com a cena desligada; docastformchangeanimation não olha a opção. */
+const SCENE_OFF_GENERAL = new Set(["SubstituteFade", "SnatchMove", "SilphScoped", "CastformChange"]);
+
+/**
+ * Cena desligada (battle_main.c:2259, HITMARKER_NO_ANIMATIONS): Cmd_attackanimation (battle_script_commands.c:1667)
+ * troca o golpe por BattleScript_Pausex20, menos Transform e Substitute; Cmd_playanimation (3849) faz o mesmo com as
+ * gerais, menos B_ANIM_STATS_CHANGE, SNATCH_MOVE, SUBSTITUTE_FADE e SILPH_SCOPED; Cmd_statusanimation e
+ * Cmd_status2animation (5495-5539) não tocam nada, e a mensagem que vem depois fica na caixa. As animações dos
+ * controladores (bola, Substitute saindo e voltando), as barras de HP e de EXP, as trocas e os desmaios continuam.
+ */
+function withoutScene(steps: AnimationStep[]): AnimationStep[] {
+  return steps.map((step): AnimationStep => {
+    if (step.kind === "move") return step.move === "transform" || step.move === "substitute" ? step : { kind: "still", scene: step.scene, frames: B_WAIT_TIME_SHORT };
+    if (step.kind !== "general") return step;
+    if (step.animation.kind === "status") return { kind: "still", scene: step.scene, frames: MESSAGE_FRAMES };
+    if (step.animation.kind === "general" && !SCENE_OFF_GENERAL.has(step.animation.name)) return { kind: "still", scene: step.scene, frames: B_WAIT_TIME_SHORT };
+    return step;
+  });
+}
+
+export function turnAnimationSteps(input: TurnAnimationInput): AnimationStep[] {
+  const steps = sceneSteps(input);
+  return input.sceneOff ? withoutScene(steps) : steps;
+}
+
+function sceneSteps({ container, before, after, roster, events, context, intro }: TurnAnimationInput): AnimationStep[] {
   const steps: AnimationStep[] = [];
   let scene: AnyScene = { ...before, textbox: { mode: "empty" } };
   // abertura: quem ainda vai ser mandado fica fora de campo e os treinadores aparecem no lugar
