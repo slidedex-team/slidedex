@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Rng } from "../../domain/pokemon/types.js";
-import { arrive, mapEntry, reachable, safariOutOfBallsMidBattle, settle, walk } from "./engine.js";
-import { fieldActions, useFieldAction } from "./field.js";
+import { arrive, mapEntry, reachable, safariOutOfBallsMidBattle, settle, walk, whiteOut } from "./engine.js";
+import { fieldActions, flyTo, useFieldAction } from "./field.js";
 import { answerScript, biking, continueScript, DEFAULT_PROFILE, snapshot, startScript, submitEasyChat, type ScriptHost } from "./script.js";
 import { newGame, upgradeState } from "./state.js";
 import { cellCollision, liveCell, loadWorld, MAP_LABELS } from "./world.js";
@@ -272,6 +272,213 @@ test("Cycling Road: ForcePlayerOntoBike deixa o jogador de bicicleta nas Routes 
   assert.equal(biking(world.maps.MAP_ROUTE1!, rider.state), false, "fora da Cycling Road só com a Bicycle");
   rider.state.surfing = true;
   assert.equal(biking(world.maps.MAP_ROUTE17!, rider.state), false, "surfando não pedala");
+});
+
+test("Cycling Road: Fly, Teleport, Dig, Escape Rope e desmaio tiram o jogador dela (Overworld_ResetStateAfter*: FLAG_SYS_ON_CYCLING_ROAD e VAR_MAP_SCENE_ROUTE16)", async () => {
+  const onCyclingRoad = async (map = "MAP_ROUTE17", x = 10, y = 30) => {
+    const rider = host();
+    rider.abilities = { moves: { fly: "Pidgeot", teleport: "Abra", dig: "Sandslash" }, rods: [], items: ["escape-rope"] };
+    rider.state.flags.push("FLAG_GOT_BICYCLE", "FLAG_WORLD_MAP_CELADON_CITY");
+    rider.state.respawn = "HEAL_LOCATION_CELADON_CITY";
+    rider.state.vars.VAR_MAP_SCENE_ROUTE16 = 1;
+    await mapEntry.enterMap(rider, map, x, y, "down");
+    // a Route 17 não tem script de mapa: a flag vem da Route16_OnTransition ou da Route18_OnTransition
+    rider.state.flags.push("FLAG_SYS_ON_CYCLING_ROAD");
+    return rider;
+  };
+  const left = (rider: ScriptHost, how: string) => {
+    assert.ok(!rider.state.flags.includes("FLAG_SYS_ON_CYCLING_ROAD"), how + ": FLAG_SYS_ON_CYCLING_ROAD");
+    assert.equal(Number(rider.state.vars.VAR_MAP_SCENE_ROUTE16 ?? 0), 0, how + ": VAR_MAP_SCENE_ROUTE16");
+  };
+  // Overworld_ResetStateAfterFly (overworld.c), chamado pelo field_effect.c ao pousar
+  const flier = await onCyclingRoad();
+  assert.equal(await flyTo(flier, "HEAL_LOCATION_CELADON_CITY"), undefined);
+  assert.equal(flier.state.map, "MAP_CELADON_CITY");
+  left(flier, "Fly");
+  // voltando a pé pela divisa, a Route16_OnTransition não liga a Cycling Road de novo
+  await mapEntry.enterMap(flier, "MAP_ROUTE16", 47, 13, "left", true);
+  left(flier, "Route 16 pela divisa depois do Fly");
+  // Overworld_ResetStateAfterTeleport (fldeff_teleport.c)
+  const teleporter = await onCyclingRoad();
+  await useFieldAction(teleporter, "f:teleport", never);
+  assert.equal(teleporter.state.map, "MAP_CELADON_CITY");
+  left(teleporter, "Teleport");
+  // Overworld_ResetStateAfterDigEscRope (fldeff_dig.c e item_use.c)
+  for (const key of ["f:dig", "f:escape-rope"]) {
+    const digger = await onCyclingRoad("MAP_ROCK_TUNNEL_1F", 17, 3);
+    digger.state.escapeWarp = { map: "MAP_ROUTE10", x: 8, y: 20 };
+    assert.ok(fieldActions(digger).some((action) => action.key === key), key);
+    await useFieldAction(digger, key, never);
+    assert.equal(digger.state.map, "MAP_ROUTE10");
+    left(digger, key);
+  }
+  // Overworld_ResetStateAfterWhitingOut
+  const loser = await onCyclingRoad();
+  await whiteOut(loser);
+  left(loser, "desmaio");
+});
+
+/** Um jogador com mochila e dinheiro de verdade (additem, removeitem, checkitem, checkmoney e removemoney mexem neles). */
+function shopper(money: number) {
+  const player = host();
+  const bag: Record<string, number> = {};
+  const wallet = { money };
+  player.money = async () => wallet.money;
+  player.spendMoney = async (amount) => {
+    if (wallet.money < amount) return false;
+    wallet.money -= amount;
+    return true;
+  };
+  player.addItem = async (item, quantity) => {
+    bag[item] = (bag[item] ?? 0) + quantity;
+    return true;
+  };
+  player.removeItem = async (item, quantity) => {
+    if ((bag[item] ?? 0) < quantity) return false;
+    bag[item]! -= quantity;
+    return true;
+  };
+  player.hasItem = async (item, quantity) => (bag[item] ?? 0) >= quantity;
+  return { player, bag, wallet };
+}
+
+test("terraço da Celadon Dept. Store: a máquina vende a bebida escolhida (additem VAR_TEMP_0) e a garotinha troca a Fresh Water pela TM16 (additem VAR_0x8009)", async () => {
+  const { player, bag, wallet } = shopper(1000);
+  await mapEntry.enterMap(player, "MAP_CELADON_CITY_DEPARTMENT_STORE_ROOF", 11, 4, "up");
+  texts(player);
+  await startScript(player, "CeladonCity_DepartmentStore_Roof_EventScript_VendingMachine", mapEntry);
+  assert.equal(pauseOf(player)?.kind, "choice");
+  await answerScript(player, 0, mapEntry);
+  assert.equal(wallet.money, 800, "Fresh Water: ₽200");
+  assert.equal(bag.ITEM_FRESH_WATER, 1, "a lata vai para a mochila");
+  assert.ok(texts(player).includes("Caiu uma lata de ITEM_FRESH_WATER!"));
+  // ChooseNewDrink: a máquina pergunta de novo; Sair (o 4º) fecha
+  assert.equal(pauseOf(player)?.kind, "choice");
+  await answerScript(player, 3, mapEntry);
+  assert.equal(player.state.script, undefined);
+
+  await mapEntry.enterMap(player, "MAP_CELADON_CITY_DEPARTMENT_STORE_ROOF", 5, 5, "up");
+  await go(player, (key) => key === "o:obj2");
+  assert.equal(pauseOf(player)?.kind, "yesno", "ImThirstyGiveHerDrink");
+  await answerScript(player, 1, mapEntry);
+  assert.equal(pauseOf(player)?.kind, "choice", "MULTICHOICE_THIRSTY_GIRL_FRESH_WATER");
+  await answerScript(player, 0, mapEntry);
+  while (player.state.script) await answerScript(player, 0, mapEntry);
+  assert.equal(bag.ITEM_FRESH_WATER, 0, "removeitem VAR_0x8008");
+  assert.equal(bag.ITEM_TM16, 1, "additem VAR_0x8009");
+  assert.ok(player.state.flags.includes("FLAG_GOT_TM16_FROM_THIRSTY_GIRL"));
+});
+
+test("Pokémon Mansion: a estátua (só olhando para cima) troca as barreiras de todos os andares e o estado fica salvo em FLAG_POKEMON_MANSION_SWITCH_STATE", async () => {
+  const player = host();
+  await mapEntry.enterMap(player, "MAP_POKEMON_MANSION_1F", 5, 7, "up");
+  const blocked = (map: string, x: number, y: number) => cellCollision(liveCell(world.maps[map]!, player.state.session.tiles, x, y)!) !== 0;
+  assert.deepEqual([blocked("MAP_POKEMON_MANSION_1F", 22, 10), blocked("MAP_POKEMON_MANSION_1F", 31, 18)], [true, false]);
+  const statue = route(player, (key) => key === "b:0");
+  assert.deepEqual(statue.destination.goals.map((goal) => goal.facing), ["up"], "BG_EVENT_PLAYER_FACING_NORTH");
+  texts(player);
+  await go(player, (key) => key === "b:0");
+  assert.equal(pauseOf(player)?.kind, "yesno");
+  await answerScript(player, 0, mapEntry);
+  assert.ok(texts(player).includes(world.texts.PokemonMansion_Text_NotQuiteYet!.slice(0, 6)));
+  assert.ok(!player.state.flags.includes("FLAG_POKEMON_MANSION_SWITCH_STATE"), "Não: nada muda");
+  await go(player, (key) => key === "b:0");
+  await answerScript(player, 1, mapEntry);
+  while (player.state.script) await answerScript(player, 0, mapEntry);
+  assert.ok(player.state.flags.includes("FLAG_POKEMON_MANSION_SWITCH_STATE"));
+  assert.deepEqual([blocked("MAP_POKEMON_MANSION_1F", 22, 10), blocked("MAP_POKEMON_MANSION_1F", 31, 18)], [false, true], "PokemonMansion_EventScript_PressSwitch_1F");
+  assert.equal(player.state.session.tiles?.["5,4"]?.metatile, "METATILE_PokemonMansion_Statue_RedEyes");
+  // PokemonMansion_B1F_OnLoad: o outro andar já entra com as barreiras trocadas
+  await mapEntry.enterMap(player, "MAP_POKEMON_MANSION_B1F", 24, 30, "up");
+  assert.deepEqual([blocked("MAP_POKEMON_MANSION_B1F", 20, 22), blocked("MAP_POKEMON_MANSION_B1F", 33, 20)], [false, true]);
+  await startScript(player, "PokemonMansion_B1F_EventScript_Statue", mapEntry);
+  await answerScript(player, 1, mapEntry);
+  while (player.state.script) await answerScript(player, 0, mapEntry);
+  assert.ok(!player.state.flags.includes("FLAG_POKEMON_MANSION_SWITCH_STATE"), "PokemonMansion_EventScript_ResetSwitch");
+  assert.deepEqual([blocked("MAP_POKEMON_MANSION_B1F", 20, 22), blocked("MAP_POKEMON_MANSION_B1F", 33, 20)], [true, false]);
+  await mapEntry.enterMap(player, "MAP_POKEMON_MANSION_1F", 5, 7, "up");
+  assert.deepEqual([blocked("MAP_POKEMON_MANSION_1F", 22, 10), blocked("MAP_POKEMON_MANSION_1F", 31, 18)], [true, false]);
+});
+
+test("Cinnabar Gym: trancado até pegar a Secret Key da Pokémon Mansion; o quiz certo abre a porta, o errado chama o treinador e vencer também abre", async () => {
+  const player = host();
+  player.state.flags = player.state.flags.filter((flag) => flag !== "FLAG_HIDE_POKEMON_MANSION_B1F_SECRET_KEY");
+  await mapEntry.enterMap(player, "MAP_CINNABAR_ISLAND", 20, 8, "up");
+  texts(player);
+  await go(player, (key) => key === "w:MAP_CINNABAR_ISLAND_GYM#1");
+  while (player.state.script) await answerScript(player, 0, mapEntry);
+  assert.equal(player.state.map, "MAP_CINNABAR_ISLAND", "CinnabarIsland_EventScript_GymDoorLocked");
+  assert.deepEqual([player.state.player.x, player.state.player.y], [20, 6], "ForcePlayerFromDoor");
+  assert.ok(texts(player).includes(world.texts.CinnabarIsland_Text_DoorIsLocked!.slice(0, 6)));
+  // a Secret Key do porão da Mansion (finditem esconde a bola com FLAG_HIDE_POKEMON_MANSION_B1F_SECRET_KEY)
+  await mapEntry.enterMap(player, "MAP_POKEMON_MANSION_B1F", 5, 8, "up");
+  const key = world.maps.MAP_POKEMON_MANSION_B1F!.objects.find((object) => object.script === "PokemonMansion_B1F_EventScript_ItemSecretKey")!;
+  await go(player, (destination) => destination === "o:" + key.id);
+  while (player.state.script) await answerScript(player, 0, mapEntry);
+  assert.ok(player.state.flags.includes("FLAG_HIDE_POKEMON_MANSION_B1F_SECRET_KEY"));
+  // CinnabarIsland_EventScript_CheckUnlockGym: VAR_TEMP_1 = 1 e o gatilho da porta para de valer
+  await mapEntry.enterMap(player, "MAP_CINNABAR_ISLAND", 20, 8, "up");
+  await go(player, (key) => key === "w:MAP_CINNABAR_ISLAND_GYM#1");
+  assert.equal(player.state.map, "MAP_CINNABAR_ISLAND_GYM");
+
+  const door1 = () => player.state.session.tiles?.["26,8"]?.metatile;
+  await go(player, (key) => key === "b:2");
+  assert.equal(pauseOf(player)?.kind, "yesno", "CinnabarIsland_Gym_Text_QuizQuestion1");
+  await answerScript(player, 1, mapEntry);
+  while (player.state.script) await answerScript(player, 0, mapEntry);
+  assert.ok(player.state.flags.includes("FLAG_CINNABAR_GYM_QUIZ_1"), "Caterpie evolui para Metapod: sim");
+  assert.ok(door1(), "CinnabarIsland_Gym_EventScript_OpenDoor1");
+  await mapEntry.enterMap(player, "MAP_CINNABAR_ISLAND_GYM", 25, 22, "up");
+  assert.ok(door1(), "CinnabarIsland_Gym_OnLoad abre de novo as portas do quiz já respondido");
+
+  const wrong = host();
+  await mapEntry.enterMap(wrong, "MAP_CINNABAR_ISLAND_GYM", 25, 22, "up");
+  await go(wrong, (key) => key === "b:2");
+  await answerScript(wrong, 0, mapEntry);
+  const battle = pauseOf(wrong);
+  assert.equal(battle?.kind === "battle" && battle.trainer, "TRAINER_BURGLAR_QUINN", "resposta errada: o Quinn vem lutar");
+  assert.deepEqual(wrong.state.session.objects.LOCALID_QUINN, { x: 23, y: 11, facing: "left" }, "CinnabarIsland_Gym_Movement_QuinnApproachLeft");
+  wrong.state.vars.SLIDEDEX_BATTLE_OUTCOME = 1;
+  await continueScript(wrong, mapEntry);
+  while (wrong.state.script) await answerScript(wrong, 0, mapEntry);
+  assert.ok(wrong.state.flags.includes("FLAG_CINNABAR_GYM_QUIZ_1"), "vencendo o Quinn a porta abre");
+});
+
+test("portarias de Saffron: sem o Tea o guarda empurra de volta; com ele (FLAG_GOT_TEA) fica com o Tea e libera as 4 portarias", async () => {
+  const gates = [
+    ["MAP_ROUTE5_SOUTH_ENTRANCE", 4, 2, "down", "w:MAP_SAFFRON_CITY#9", [4, 4]],
+    ["MAP_ROUTE6_NORTH_ENTRANCE", 4, 8, "up", "w:MAP_SAFFRON_CITY#11", [4, 6]],
+    ["MAP_ROUTE7_EAST_ENTRANCE", 2, 5, "right", "w:MAP_SAFFRON_CITY#8", [5, 5]],
+    ["MAP_ROUTE8_WEST_ENTRANCE", 10, 5, "left", "w:MAP_SAFFRON_CITY#10", [7, 5]],
+  ] as const;
+  for (const [map, x, y, facing, exit, pushed] of gates) {
+    const { player, bag } = shopper(0);
+    bag.ITEM_TEA = 1;
+    // as bebidas da máquina não servem: só o Tea da senhora da Celadon Mansion (os GiveSodaPop/GiveLemonade da Route 8 não são usados)
+    bag.ITEM_SODA_POP = 1;
+    await mapEntry.enterMap(player, map, x, y, facing);
+    texts(player);
+    await go(player, (key) => key === exit);
+    while (player.state.script) await answerScript(player, 0, mapEntry);
+    assert.equal(player.state.map, map, map + ": barrado");
+    assert.deepEqual([player.state.player.x, player.state.player.y], pushed, map + ": BlockPlayerEntry");
+    assert.ok(texts(player).includes("Estou de guarda."), map);
+    assert.deepEqual([bag.ITEM_TEA, bag.ITEM_SODA_POP], [1, 1]);
+    player.state.flags.push("FLAG_GOT_TEA");
+    await go(player, (key) => key === exit);
+    while (player.state.script) await answerScript(player, 0, mapEntry);
+    assert.equal(bag.ITEM_TEA, 0, map + ": removeitem ITEM_TEA");
+    assert.equal(player.state.vars.VAR_MAP_SCENE_ROUTE5_ROUTE6_ROUTE7_ROUTE8_GATES, 1, map);
+    assert.ok(texts(player).includes("Vou dividir este Tea com os outros"), map);
+    await go(player, (key) => key === exit);
+    assert.equal(player.state.map, "MAP_SAFFRON_CITY", map + ": passou");
+    // VAR_MAP_SCENE_ROUTE5_ROUTE6_ROUTE7_ROUTE8_GATES vale para as 4 portarias
+    for (const [other, ox, oy, ofacing, oexit] of gates) {
+      await mapEntry.enterMap(player, other, ox, oy, ofacing);
+      await go(player, (key) => key === oexit);
+      assert.equal(player.state.map, "MAP_SAFFRON_CITY", map + " -> " + other);
+    }
+  }
 });
 
 async function untilIdle(player: ScriptHost, answer = 1) {
