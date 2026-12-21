@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Rng } from "../../domain/pokemon/types.js";
-import { arrive, mapEntry, reachable, safariOutOfBallsMidBattle, settle, walk } from "./engine.js";
-import { fieldActions, useFieldAction } from "./field.js";
+import { arrive, mapEntry, reachable, safariOutOfBallsMidBattle, settle, walk, whiteOut } from "./engine.js";
+import { fieldActions, flyTo, useFieldAction } from "./field.js";
 import { answerScript, biking, continueScript, DEFAULT_PROFILE, snapshot, startScript, submitEasyChat, type ScriptHost } from "./script.js";
 import { newGame, upgradeState } from "./state.js";
 import { cellCollision, liveCell, loadWorld, MAP_LABELS } from "./world.js";
@@ -272,6 +272,50 @@ test("Cycling Road: ForcePlayerOntoBike deixa o jogador de bicicleta nas Routes 
   assert.equal(biking(world.maps.MAP_ROUTE1!, rider.state), false, "fora da Cycling Road só com a Bicycle");
   rider.state.surfing = true;
   assert.equal(biking(world.maps.MAP_ROUTE17!, rider.state), false, "surfando não pedala");
+});
+
+test("Cycling Road: Fly, Teleport, Dig, Escape Rope e desmaio tiram o jogador dela (Overworld_ResetStateAfter*: FLAG_SYS_ON_CYCLING_ROAD e VAR_MAP_SCENE_ROUTE16)", async () => {
+  const onCyclingRoad = async (map = "MAP_ROUTE17", x = 10, y = 30) => {
+    const rider = host();
+    rider.abilities = { moves: { fly: "Pidgeot", teleport: "Abra", dig: "Sandslash" }, rods: [], items: ["escape-rope"] };
+    rider.state.flags.push("FLAG_GOT_BICYCLE", "FLAG_WORLD_MAP_CELADON_CITY");
+    rider.state.respawn = "HEAL_LOCATION_CELADON_CITY";
+    rider.state.vars.VAR_MAP_SCENE_ROUTE16 = 1;
+    await mapEntry.enterMap(rider, map, x, y, "down");
+    // a Route 17 não tem script de mapa: a flag vem da Route16_OnTransition ou da Route18_OnTransition
+    rider.state.flags.push("FLAG_SYS_ON_CYCLING_ROAD");
+    return rider;
+  };
+  const left = (rider: ScriptHost, how: string) => {
+    assert.ok(!rider.state.flags.includes("FLAG_SYS_ON_CYCLING_ROAD"), how + ": FLAG_SYS_ON_CYCLING_ROAD");
+    assert.equal(Number(rider.state.vars.VAR_MAP_SCENE_ROUTE16 ?? 0), 0, how + ": VAR_MAP_SCENE_ROUTE16");
+  };
+  // Overworld_ResetStateAfterFly (overworld.c), chamado pelo field_effect.c ao pousar
+  const flier = await onCyclingRoad();
+  assert.equal(await flyTo(flier, "HEAL_LOCATION_CELADON_CITY"), undefined);
+  assert.equal(flier.state.map, "MAP_CELADON_CITY");
+  left(flier, "Fly");
+  // voltando a pé pela divisa, a Route16_OnTransition não liga a Cycling Road de novo
+  await mapEntry.enterMap(flier, "MAP_ROUTE16", 47, 13, "left", true);
+  left(flier, "Route 16 pela divisa depois do Fly");
+  // Overworld_ResetStateAfterTeleport (fldeff_teleport.c)
+  const teleporter = await onCyclingRoad();
+  await useFieldAction(teleporter, "f:teleport", never);
+  assert.equal(teleporter.state.map, "MAP_CELADON_CITY");
+  left(teleporter, "Teleport");
+  // Overworld_ResetStateAfterDigEscRope (fldeff_dig.c e item_use.c)
+  for (const key of ["f:dig", "f:escape-rope"]) {
+    const digger = await onCyclingRoad("MAP_ROCK_TUNNEL_1F", 17, 3);
+    digger.state.escapeWarp = { map: "MAP_ROUTE10", x: 8, y: 20 };
+    assert.ok(fieldActions(digger).some((action) => action.key === key), key);
+    await useFieldAction(digger, key, never);
+    assert.equal(digger.state.map, "MAP_ROUTE10");
+    left(digger, key);
+  }
+  // Overworld_ResetStateAfterWhitingOut
+  const loser = await onCyclingRoad();
+  await whiteOut(loser);
+  left(loser, "desmaio");
 });
 
 async function untilIdle(player: ScriptHost, answer = 1) {

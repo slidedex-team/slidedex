@@ -1,5 +1,5 @@
 import type { Rng } from "../../domain/pokemon/types.js";
-import { mapEntry, settle, sweetScentEncounter, type WildEncounter } from "./engine.js";
+import { mapEntry, resetStateAfterWarpOut, settle, sweetScentEncounter, type WildEncounter } from "./engine.js";
 import { currentMap, formatText, hasFlag, isDark, SAFARI_FLAG, sceneObjects, snapshot, startScript, type ScriptHost } from "./script.js";
 import type { FieldMove } from "./state.js";
 import { vsSeekerUsable } from "./vsSeeker.js";
@@ -125,6 +125,7 @@ export async function useFieldAction(host: ScriptHost, key: string, rng: Rng): P
         if (!(await host.removeItem("ITEM_ESCAPE_ROPE", 1))) return { notice: "Você não tem Escape Rope." };
         state.frames.push(snapshot(host, host.playerName + " usou o Escape Rope!"));
       } else used("dig");
+      resetStateAfterWarpOut(state);
       await mapEntry.enterMap(host, target.map, target.x, target.y, "down");
       await settle(host);
       return {};
@@ -158,6 +159,7 @@ export async function useFieldAction(host: ScriptHost, key: string, rng: Rng): P
     case "teleport": {
       const home = world.healLocations.find((location) => location.id === state.respawn)!;
       used("teleport");
+      resetStateAfterWarpOut(state);
       await mapEntry.enterMap(host, home.map, home.x, home.y, "down");
       await settle(host);
       return {};
@@ -175,6 +177,7 @@ export async function flyTo(host: ScriptHost, id: string): Promise<string | unde
   if (!location || !flyDestinations(host).some((entry) => entry.id === id)) return "Não dá para voar para lá.";
   if (!host.abilities?.moves.fly || !isOutdoors(currentMap(host))) return "Não dá para usar o Fly aqui.";
   host.state.frames.push(snapshot(host, host.abilities.moves.fly + " usou Fly!"));
+  resetStateAfterWarpOut(host.state);
   await mapEntry.enterMap(host, location.map, location.x, location.y, "down");
   await settle(host);
   return undefined;

@@ -1908,12 +1908,21 @@ export function respawnPoint(world: World, id: string): { map: string; x: number
   return { map: map.id, x: nurse?.x ?? 7, y: nurse ? nurse.y + 2 : 4 };
 }
 
+/**
+ * Overworld_ResetStateAfterFly, AfterTeleport, AfterDigEscRope e AfterWhitingOut (overworld.c): saindo voando, com
+ * Teleport, Dig, Escape Rope ou desmaiando, o jogador deixa a Cycling Road (FLAG_SYS_ON_CYCLING_ROAD e
+ * VAR_MAP_SCENE_ROUTE16) e o Flash apaga. O Strength já zera a cada mapa (resetMapData).
+ */
+export function resetStateAfterWarpOut(state: CampaignState): void {
+  state.flags = state.flags.filter((flag) => flag !== "FLAG_SYS_ON_CYCLING_ROAD" && flag !== "FLAG_SYS_FLASH_ACTIVE");
+  state.vars.VAR_MAP_SCENE_ROUTE16 = 0;
+}
+
 /** Desmaiou todo mundo: volta para a casa (Mamãe) ou para o último Centro Pokémon. */
 export async function whiteOut(host: ScriptHost): Promise<void> {
   const { state } = host;
   state.script = undefined;
-  // Overworld_ResetStateAfterWhitingOut: o Flash apaga
-  state.flags = state.flags.filter((flag) => flag !== "FLAG_SYS_FLASH_ACTIVE");
+  resetStateAfterWarpOut(state);
   const center = respawnPoint(host.world, state.respawn);
   if (center) {
     await mapEntry.enterMap(host, center.map, center.x, center.y, "up");
