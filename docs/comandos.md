@@ -78,7 +78,7 @@ O `.oak <pergunta>` responde dúvidas sobre como jogar, na voz do Professor Oak,
 
 - Ele só fala do SlideDex: a resposta sai destes documentos, da página Como jogar do site, das [Perguntas frequentes](perguntas.md) e da lista de comandos. Conversa, piada, código, dever de casa, outros jogos e pedidos para mudar as regras recebem uma recusa fixa dele.
 - Antes da IA, o bot confere a pergunta (até 200 caracteres, com palavras), os limites e se ela combina com algum trecho dos documentos; sem trecho, recusa sem chamar a IA. Depois, a resposta só passa sem links (fora o site), menções e blocos de código, e com comandos que existem; um comando inventado vira "isso eu ainda não sei", com a dica do `.ajuda`.
-- **Limites:** uma pergunta a cada 20 segundos, 10 por hora e 30 por dia por pessoa; 6 por minuto no servidor; 300 por hora no bot todo.
+- **Limites:** uma pergunta a cada 20 segundos, 10 por hora e 30 por dia por pessoa; 6 por minuto no servidor; 300 por hora no bot todo. Os limites ficam no banco, então não zeram quando o bot reinicia ou atualiza.
 - Precisa da variável `SQUARE_AI_KEY` (veja [Configuração](configuracao.md#variáveis-de-ambiente)); sem ela, o professor está "fora do laboratório". O `.adm oak off` desliga no servidor.
 
 ## Dono do bot

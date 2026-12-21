@@ -2,7 +2,7 @@ import type { RoomRepository } from "../../db/repositories/RoomRepository.js";
 import { chatCompletion } from "./gateway.js";
 import { checkAnswer, cleanQuestion, looksLikeInjection, MAX_QUESTION, OAK_LINES, refusalLine } from "./guard.js";
 import type { KnowledgeBase } from "./knowledge.js";
-import { OakLimits } from "./limits.js";
+import type { OakLimits } from "./limits.js";
 import { buildMessages } from "./prompt.js";
 
 /**
@@ -79,7 +79,14 @@ export async function askOak(deps: OakDeps, input: OakQuestion, now = Date.now()
   if (!checked.ok) return done("invalid", fill(checked.reason === "empty" ? OAK_LINES.empty : checked.reason === "too_long" ? OAK_LINES.tooLong : OAK_LINES.gibberish, prefix), checked.reason);
   const question = checked.question;
   length = question.length;
-  const limit = deps.limits.take(input.userId, input.guildId, now);
+  let limit: Awaited<ReturnType<OakLimits["take"]>>;
+  try {
+    limit = await deps.limits.take(input.userId, input.guildId, now);
+  } catch (error) {
+    // sem o banco não dá para contar as perguntas: nada de IA
+    deps.logger.warn("[oak] os limites falharam: " + (error instanceof Error ? error.message : String(error)));
+    return done("error", OAK_LINES.error, "limites");
+  }
   if (!limit.ok) {
     const seconds = Math.max(1, Math.ceil(limit.retryMs / 1000));
     const line = limit.kind === "cooldown" ? OAK_LINES.cooldown : limit.kind === "hour" ? OAK_LINES.hour : limit.kind === "day" ? OAK_LINES.day : OAK_LINES.busy;

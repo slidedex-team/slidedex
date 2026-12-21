@@ -3,7 +3,7 @@ import { slashCommand } from "../../core/slash/build.js";
 import { argsOf } from "../../core/slash/options.js";
 import { defineSlash } from "../../core/slash/types.js";
 import { buildKnowledge, type KnowledgeBase, type KnowledgeEntry } from "../../modules/oak/knowledge.js";
-import { OakLimits } from "../../modules/oak/limits.js";
+import { OAK_LIMITS, OakLimits, roomLimitStore } from "../../modules/oak/limits.js";
 import { askOak, oakDisabled, oakKey } from "../../modules/oak/oak.js";
 import { botHelpEntries, storyEntries } from "../../modules/oak/sources.js";
 import { MAX_QUESTION } from "../../modules/oak/guard.js";
@@ -20,6 +20,7 @@ export interface OakCommandOptions {
   /** Textos a mais para a base (o que tem dentro do .jogar). */
   extra?: () => KnowledgeEntry[];
   fetch?: typeof fetch;
+  /** Sem isso, os limites ficam no banco (container.rooms) ou, sem banco, na memória. */
   limits?: OakLimits;
   env?: NodeJS.ProcessEnv;
 }
@@ -29,7 +30,7 @@ export interface OakCommandOptions {
  * que foge disso recebe uma recusa fixa dele.
  */
 export function createOakCommand(options: OakCommandOptions): Command {
-  const limits = options.limits ?? new OakLimits();
+  let limits = options.limits;
   let knowledge: KnowledgeBase | undefined;
   let known: Set<string> | undefined;
   return defineCommand({
@@ -46,6 +47,8 @@ export function createOakCommand(options: OakCommandOptions): Command {
     }),
     async execute({ message, args, prefix, container, interaction }) {
       const key = oakKey(options.env);
+      // os limites ficam no banco (rooms) quando o bot tem um; uma instância só, criada na primeira pergunta
+      limits ??= new OakLimits(OAK_LIMITS, ...(container.rooms ? [roomLimitStore(container.rooms)] : []));
       const disabled = key ? await oakDisabled(container, message.guildId) : false;
       if (key && !interaction) void (message.channel as { sendTyping?: () => Promise<unknown> } | null)?.sendTyping?.()?.catch(() => undefined);
       const siteHost = (() => {

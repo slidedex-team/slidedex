@@ -6,7 +6,9 @@ import { createOakCommand, oakMessage } from "../../commands/general/oak.js";
 import { chatCompletion } from "./gateway.js";
 import { checkAnswer, cleanQuestion, looksLikeInjection, MAX_ANSWER, OAK_LINES } from "./guard.js";
 import { buildKnowledge, chunkMarkdown, siteGuideEntries, terms } from "./knowledge.js";
-import { OAK_LIMITS, OakLimits } from "./limits.js";
+import { OAK_LIMITS, OakLimits, roomLimitStore } from "./limits.js";
+import { closeDatabase, openDatabase } from "../../db/client.js";
+import { RoomRepository } from "../../db/repositories/RoomRepository.js";
 import { askOak, oakDisabled, oakKey, setOakDisabled, type OakDeps } from "./oak.js";
 import { botHelpEntries, storyEntries } from "./sources.js";
 
@@ -57,34 +59,71 @@ test("oak: a pergunta passa limpa (sem menção, link nem bloco) e é recusada v
   assert.deepEqual(cleanQuestion("😀😀😀😀 ??"), { ok: false, reason: "gibberish" });
 });
 
-test("oak: limites por pessoa (20 s, 10 por hora, 30 por dia), por servidor e no bot todo", () => {
+test("oak: limites por pessoa (20 s, 10 por hora, 30 por dia), por servidor e no bot todo", async () => {
   const limits = new OakLimits();
   const t0 = Date.parse("2026-12-21T12:00:00Z");
-  assert.deepEqual(limits.take("u1", "g1", t0), { ok: true });
-  const cooldown = limits.take("u1", "g1", t0 + 5_000);
+  assert.deepEqual(await limits.take("u1", "g1", t0), { ok: true });
+  const cooldown = await limits.take("u1", "g1", t0 + 5_000);
   assert.equal(cooldown.ok, false);
   assert.equal(!cooldown.ok && cooldown.kind, "cooldown");
   assert.equal(!cooldown.ok && cooldown.retryMs, 15_000);
-  for (let i = 1; i < 10; i++) assert.equal(limits.take("u1", "g" + i, t0 + i * 21_000).ok, true, "pergunta " + (i + 1));
-  const hour = limits.take("u1", "g1", t0 + 10 * 21_000);
+  for (let i = 1; i < 10; i++) assert.equal((await limits.take("u1", "g" + i, t0 + i * 21_000)).ok, true, "pergunta " + (i + 1));
+  const hour = await limits.take("u1", "g1", t0 + 10 * 21_000);
   assert.equal(!hour.ok && hour.kind, "hour", "a 11ª na mesma hora");
   // 30 por dia: 10 por hora durante 3 horas
   const day = new OakLimits({ ...OAK_LIMITS, cooldownMs: 0 });
-  for (let i = 0; i < 30; i++) assert.equal(day.take("u2", null, t0 + Math.floor(i / 10) * 3_600_000 + (i % 10) * 1000).ok, true);
-  const tooMany = day.take("u2", null, t0 + 4 * 3_600_000);
+  for (let i = 0; i < 30; i++) assert.equal((await day.take("u2", null, t0 + Math.floor(i / 10) * 3_600_000 + (i % 10) * 1000)).ok, true);
+  const tooMany = await day.take("u2", null, t0 + 4 * 3_600_000);
   assert.equal(!tooMany.ok && tooMany.kind, "day");
-  assert.equal(day.take("u2", null, t0 + 86_400_000 + 1).ok, true, "no outro dia volta");
+  assert.equal((await day.take("u2", null, t0 + 86_400_000 + 1)).ok, true, "no outro dia volta");
   // o servidor: 6 por minuto, de pessoas diferentes
   const guild = new OakLimits();
-  for (let i = 0; i < 6; i++) assert.equal(guild.take("p" + i, "g", t0 + i).ok, true);
-  const burst = guild.take("p7", "g", t0 + 10);
+  for (let i = 0; i < 6; i++) assert.equal((await guild.take("p" + i, "g", t0 + i)).ok, true);
+  const burst = await guild.take("p7", "g", t0 + 10);
   assert.equal(!burst.ok && burst.kind, "guild");
-  assert.equal(guild.take("p7", "outro", t0 + 10).ok, true, "outro servidor segue");
+  assert.equal((await guild.take("p7", "outro", t0 + 10)).ok, true, "outro servidor segue");
   const global = new OakLimits({ ...OAK_LIMITS, globalPerHour: 2 });
-  global.take("a", null, t0);
-  global.take("b", null, t0);
-  const capped = global.take("c", null, t0);
+  await global.take("a", null, t0);
+  await global.take("b", null, t0);
+  const capped = await global.take("c", null, t0);
   assert.equal(!capped.ok && capped.kind, "global");
+});
+
+test("oak: os limites ficam no banco: um OakLimits novo (reinício ou outra instância) não libera a cota", async () => {
+  const db = await openDatabase("memory:");
+  const rooms = new RoomRepository(db);
+  const t0 = Date.parse("2026-12-21T12:00:00Z");
+  const first = new OakLimits(OAK_LIMITS, roomLimitStore(rooms));
+  assert.deepEqual(await first.take("u1", "g1", t0), { ok: true });
+  // o bot reiniciou: outra instância com o mesmo banco
+  const restarted = new OakLimits(OAK_LIMITS, roomLimitStore(rooms));
+  const cooldown = await restarted.take("u1", "g1", t0 + 5_000);
+  assert.equal(!cooldown.ok && cooldown.kind, "cooldown");
+  for (let i = 1; i < 10; i++) assert.equal((await new OakLimits(OAK_LIMITS, roomLimitStore(rooms)).take("u1", "g" + i, t0 + i * 21_000)).ok, true, "pergunta " + (i + 1));
+  const hour = await new OakLimits(OAK_LIMITS, roomLimitStore(rooms)).take("u1", "g1", t0 + 10 * 21_000);
+  assert.equal(!hour.ok && hour.kind, "hour", "a cota da hora continua contada");
+  // duas instâncias ao mesmo tempo: o servidor (6 por minuto) não passa do limite
+  const a = new OakLimits(OAK_LIMITS, roomLimitStore(rooms));
+  const b = new OakLimits(OAK_LIMITS, roomLimitStore(rooms));
+  const results = await Promise.all(Array.from({ length: 10 }, (_, i) => (i % 2 ? a : b).take("p" + i, "g9", t0 + 1_000_000)));
+  assert.equal(results.filter((result) => result.ok).length, 6);
+  // cada pessoa, o servidor e o bot todo numa linha só, que vence sozinha
+  const saved = await rooms.get<{ at: number[] }>("oak-limit", "u:u1", t0 + 10 * 21_000);
+  assert.equal(saved?.at.length, 10);
+  assert.equal(await rooms.get("oak-limit", "u:u1", t0 + 10 * 21_000 + 86_400_000), undefined, "um dia depois da última pergunta, a linha venceu");
+  assert.equal((await new OakLimits(OAK_LIMITS, roomLimitStore(rooms)).take("u1", "g1", t0 + 10 * 21_000 + 86_400_000)).ok, true, "e a pessoa volta a perguntar");
+  await closeDatabase(db);
+});
+
+test("oak: sem o banco para contar as perguntas, não chama a IA", async () => {
+  const { fake, calls } = gateway("Olá!");
+  const broken = new OakLimits(OAK_LIMITS, { update: async () => Promise.reject(new Error("banco fora")) });
+  const { value, warnings } = deps(fake, { limits: broken });
+  const reply = await ask(value, "como pego a bicicleta?");
+  assert.equal(reply.outcome, "error");
+  assert.equal(reply.text, OAK_LINES.error);
+  assert.equal(calls.length, 0);
+  assert.match(warnings[0]!, /limites/);
 });
 
 test("oak: a busca acha o trecho certo para perguntas de verdade", () => {
