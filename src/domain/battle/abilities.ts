@@ -92,7 +92,7 @@ function switchInAbilityEffect(core: BattleCore, side: BattlerId): void {
 }
 
 /** AbilityBattleEffects: contra o Fantasma sem identificação Intimidate e Trace não fazem nada. */
-const hiddenGhost = (core: BattleCore) => core.state.kind === undefined && core.state.ghost === "hidden";
+export const hiddenGhost = (core: BattleCore) => core.state.kind === undefined && core.state.ghost === "hidden";
 
 /** BattleScript_IntimidateActivates: trygetintimidatetarget percorre todos os oponentes presentes por índice. */
 function intimidate(core: BattleCore, side: BattlerId): void {
@@ -148,6 +148,14 @@ export function switchInEffects(core: BattleCore, side: BattlerId, midBattle: bo
   switchInItemEffects(core, side);
   intimidate(core, side);
   trace(core, side);
+}
+
+/** Cmd_switchoutabilities: Natural Cure tira o status de quem volta para a bola (troca, Baton Pass, Pursuit, Roar/Whirlwind). */
+export function switchOutAbilities(core: BattleCore, side: BattlerId): void {
+  const mon = core.combatant(side);
+  if (mon.ability !== "natural-cure" || !mon.instance.status) return;
+  core.emit({ type: "ability", side, ability: "natural-cure" });
+  core.cureStatus(side);
 }
 
 /** HandleFaintedMonActions caso 6, depois de cada ação e no fim do turno. */

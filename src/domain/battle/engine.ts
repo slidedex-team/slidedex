@@ -21,7 +21,7 @@ import { beginTurn, onSwitchIn } from "./effects/copy.js";
 import { spikesOnSwitchIn } from "./effects/spikes.js";
 import { runEndTurn } from "./end-turn.js";
 import { battleWonRewards } from "./rewards.js";
-import { afterActionEffects, battleStartEffects, switchInEffects } from "./abilities.js";
+import { afterActionEffects, battleStartEffects, switchInEffects, switchOutAbilities } from "./abilities.js";
 import { choiceAllowsAnyMove, choiceLockedMove } from "./held-items.js";
 import {
   clearFuryCutterDestinyBondGrudge,
@@ -382,10 +382,10 @@ export class WildBattle {
   private switchTrap(core: BattleCore): string | null {
     const mon = core.combatant("player");
     const foe = core.combatant("foe");
+    if (mon.volatile.wrap || mon.volatile.trappedBy || isRooted(this.state, "player")) return "wrap";
     if (foe.ability === "shadow-tag") return "shadow-tag";
     if (foe.ability === "arena-trap" && mon.ability !== "levitate" && !hasType(mon, "flying")) return "arena-trap";
     if (foe.ability === "magnet-pull" && hasType(mon, "steel")) return "magnet-pull";
-    if (mon.volatile.wrap || mon.volatile.trappedBy || isRooted(this.state, "player")) return "wrap";
     return null;
   }
 
@@ -504,10 +504,7 @@ export class WildBattle {
     if (voluntary) {
       const out = core.combatant("player");
       core.emit({ type: "withdraw", side: "player", partyIndex: state.active, name: displayName(this.data, out.instance), ...(announced ? { announced: true as const } : {}) });
-      if (out.ability === "natural-cure" && out.instance.status) {
-        core.emit({ type: "ability", side: "player", ability: "natural-cure" });
-        core.cureStatus("player");
-      }
+      switchOutAbilities(core, "player");
     }
     if (state.volatile.foe.wrap?.by === "player") state.volatile.foe.wrap = null;
     if (state.volatile.foe.trappedBy === "player") state.volatile.foe.trappedBy = null;

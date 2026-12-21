@@ -8,6 +8,7 @@ import { MoveContext } from "../move.js";
 import { MAX_STAT_STAGE, partnerOf, sideOf } from "../state.js";
 import type { BattleStat } from "../types.js";
 import { forceRandomSwitch } from "../switching.js";
+import { switchOutAbilities } from "../abilities.js";
 import { hitFromAnimation, hitScript, safeguardBlocks, statEffect, statusEffect, substituteBlocks, targetHasSubstitute } from "./common.js";
 import { effectHandler, registerEffects, type EffectHandler } from "./registry.js";
 import { isRooted } from "./multiturn-state.js";
@@ -240,6 +241,7 @@ const roar: EffectHandler = (ctx) => {
     if (!forceRandomSwitch(ctx.core, ctx.defender)) ctx.fail();
     return;
   }
+  switchOutAbilities(ctx.core, ctx.defender);
   ctx.message("blown-away", { side: ctx.defender });
   ctx.core.wildState.outcome = ctx.attacker === "player" ? { type: "foe-fled" } : { type: "fled" };
 };

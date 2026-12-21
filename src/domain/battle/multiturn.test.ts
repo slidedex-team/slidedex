@@ -570,3 +570,18 @@ test("serialize/restore no meio de um golpe de carga continua o golpe", () => {
   assert.deepEqual(used(second, "player"), ["dig"]);
   assert.deepEqual(second.view.player.moves.map((slot) => slot.disabled), [false, false]);
 });
+
+test("Cmd_weatherdamage: quem está em Dig ou Dive não sofre com a tempestade de areia nem com o granizo", () => {
+  for (const [move, weather] of [["dig", "sandstorm"], ["dive", "hail"]] as const) {
+    const battle = edit(start({ party: [mon(258, 30, { moves: moves(move) })] }), (state) => {
+      state.weather = { kind: weather, turns: 5, permanent: false };
+    });
+    const result = battle.submit({ type: "move", moveIndex: 0 });
+    assert.equal(stateOf(battle).volatile.player.multiturn?.semiInvulnerable, move === "dig" ? "underground" : "underwater");
+    assert.deepEqual(damageTo(result, "player", "weather"), [], `${move} em ${weather}`);
+  }
+  const exposed = edit(start({}), (state) => {
+    state.weather = { kind: "hail", turns: 5, permanent: false };
+  });
+  assert.equal(damageTo(exposed.submit({ type: "move", moveIndex: 0 }), "player", "weather").length, 1, "fora do chão o granizo machuca");
+});

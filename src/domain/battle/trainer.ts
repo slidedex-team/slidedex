@@ -522,18 +522,24 @@ export class TrainerBattle {
     return { side, kind: "item", item: action.item, partyIndex, moveIndex };
   }
 
-  /** IsRunningFromBattleImpossible / CanBattlerEscape para troca: habilidades de qualquer oponente presente. */
+  /**
+   * HandleTurnActionSelectionState, B_ACTION_SWITCH: preso (Wrap, Mean Look, Ingrain) vem antes das habilidades;
+   * Shadow Tag e Arena Trap olham os oponentes, Magnet Pull (ABILITYEFFECT_CHECK_FIELD_EXCEPT_BATTLER) também o parceiro.
+   */
   protected switchTrap(core: BattleCore, side: BattlerId): { ability?: string; by: BattlerId } | null {
     const mon = core.combatant(side);
-    for (const foe of core.foesOf(side)) {
-      const other = core.combatant(foe);
-      if (other.hp === 0) continue;
-      if (other.ability === "shadow-tag") return { ability: "shadow-tag", by: foe };
-      if (other.ability === "arena-trap" && mon.ability !== "levitate" && !hasType(mon, "flying")) return { ability: "arena-trap", by: foe };
-      if (other.ability === "magnet-pull" && hasType(mon, "steel")) return { ability: "magnet-pull", by: foe };
-    }
     if (mon.volatile.wrap || mon.volatile.trappedBy || isRooted(this.state, side)) return { by: side };
-    return null;
+    const foes = core.foesOf(side).filter((foe) => core.combatant(foe).hp !== 0);
+    const withAbility = (battlers: readonly BattlerId[], ability: string) => battlers.filter((battler) => core.combatant(battler).ability === ability);
+    const shadowTag = withAbility(foes, "shadow-tag").at(-1);
+    if (shadowTag) return { ability: "shadow-tag", by: shadowTag };
+    const arenaTrap = withAbility(foes, "arena-trap").at(-1);
+    if (arenaTrap && mon.ability !== "levitate" && !hasType(mon, "flying")) return { ability: "arena-trap", by: arenaTrap };
+    if (!hasType(mon, "steel")) return null;
+    const ally = core.allyOf(side);
+    const allies = ally && core.combatant(ally).hp !== 0 ? [ally] : [];
+    const magnetPull = withAbility(foes, "magnet-pull")[0] ?? withAbility(allies, "magnet-pull")[0];
+    return magnetPull ? { ability: "magnet-pull", by: magnetPull } : null;
   }
 
   // -------------------------------------------------------------------------
