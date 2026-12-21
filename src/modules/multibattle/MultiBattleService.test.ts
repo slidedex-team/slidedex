@@ -371,3 +371,20 @@ test("Colosseum: com um ovo no meio da equipe, a tela de Pokémon usa o Pokémon
   const card = await controllerCard(container, row, battle, "u1", { kind: "party" });
   assert.match(textOf(card), /mb:[0-9a-f]+:switch/);
 });
+
+test("Colosseum: dois jogadores se desafiando ao mesmo tempo abrem uma sala só (ninguém fica em duas)", async () => {
+  const { container, teamBattles } = await setup();
+  const players = (first: string, second: string) => [
+    { userId: first, name: first },
+    { userId: second, name: second },
+  ];
+  const results = await Promise.all([
+    createLobby(container, { guildId: "g", channelId: "c", versionGroup: "firered-leafgreen", players: players("u1", "u2") }),
+    createLobby(container, { guildId: "g", channelId: "c", versionGroup: "firered-leafgreen", players: players("u2", "u1") }),
+  ]);
+  assert.equal(results.filter((result) => "row" in result).length, 1, "só uma sala abre");
+  assert.match(String(results.map((result) => ("error" in result ? result.error : "")).join("")), /já está em outra batalha no Colosseum/);
+  const open = await Promise.all(["u1", "u2"].map((userId) => activeTeamBattle(container, userId)));
+  assert.equal(open[0]?.id, open[1]?.id);
+  assert.ok(await teamBattles.get(open[0]!.id));
+});

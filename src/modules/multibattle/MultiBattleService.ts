@@ -145,10 +145,18 @@ export async function activeTeamBattle(container: Container, userId: string): Pr
 // ---------------------------------------------------------------------------
 // Sala de espera
 
-export async function createLobby(
-  container: Container,
-  input: { guildId: string; channelId: string; versionGroup: SpriteVersionGroup; players: { userId: string; name: string }[]; format?: LinkFormat },
-): Promise<{ error: string } | { row: TeamBattleRow }> {
+type LobbyInput = { guildId: string; channelId: string; versionGroup: SpriteVersionGroup; players: { userId: string; name: string }[]; format?: LinkFormat };
+
+/** As salas abrem uma de cada vez: dois desafios ao mesmo tempo não colocam o mesmo treinador em duas salas. */
+let opening: Promise<unknown> = Promise.resolve();
+
+export function createLobby(container: Container, input: LobbyInput): Promise<{ error: string } | { row: TeamBattleRow }> {
+  const next = opening.then(() => openLobby(container, input));
+  opening = next.catch(() => undefined);
+  return next;
+}
+
+async function openLobby(container: Container, input: LobbyInput): Promise<{ error: string } | { row: TeamBattleRow }> {
   const prefix = container.config.discord.prefix;
   const format = input.format ?? (input.players.length === 4 ? "multi" : "single");
   if (input.players.length !== (format === "multi" ? 4 : 2)) return { error: format === "multi" ? "A Batalha Multi precisa de 4 treinadores." : "Essa batalha é entre 2 treinadores." };
