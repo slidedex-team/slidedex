@@ -1,4 +1,4 @@
-import type { RegionId } from "../../domain/games.js";
+import type { RegionId, SpriteVersionGroup } from "../../domain/games.js";
 
 export interface MartSection {
   label: string;
@@ -40,6 +40,11 @@ export function sellPrice(price: number): number {
   return Math.floor(price / 2);
 }
 
-export function premierBallBonus(item: string, quantity: number): number {
+/**
+ * Ruby/Sapphire/Emerald: 10 ou mais Poké Balls numa compra ganham uma Premier Ball (Task_ReturnToItemListAfterItemPurchase,
+ * pokeemerald shop.c:1153). O FireRed/LeafGreen não tem esse brinde (BuyMenuSubtractMoney, pokefirered shop.c:995).
+ */
+export function premierBallBonus(versionGroup: SpriteVersionGroup, item: string, quantity: number): number {
+  if (versionGroup === "firered-leafgreen") return 0;
   return item === "poke-ball" && quantity >= 10 ? 1 : 0;
 }

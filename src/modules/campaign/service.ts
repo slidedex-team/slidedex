@@ -2119,7 +2119,7 @@ async function martControls(session: Session, card: ContainerBuilder, items: str
   }
   const goods = items.map((constant) => data.item(itemNameOf(constant))).filter((item) => item !== undefined);
   const item = (mart?.item ? data.item(mart.item) : undefined) ?? goods[mart?.page ?? 0] ?? goods[0];
-  if (item) card.addTextDisplayComponents(text("**" + item.displayName + "** · " + money(item.price) + " cada. Você tem " + money(wallet) + ".", "-# " + describe(item), item.pocket === "poke-balls" ? "-# Comprando 10 Poké Balls de uma vez você ganha uma Premier Ball de brinde." : null));
+  if (item) card.addTextDisplayComponents(text("**" + item.displayName + "** · " + money(item.price) + " cada. Você tem " + money(wallet) + ".", "-# " + describe(item)));
   const options: PickOption[] = goods.map((entry) => ({ label: entry.displayName, value: entry.name, description: money(entry.price) + " · " + describe(entry), emoji: emoji(entry.name) }));
   const at = Math.max(0, goods.findIndex((entry) => entry.name === item?.name));
   card.addActionRowComponents(row(pagedSelect(customId(PREFIX, session.userId, "buysel"), "O que comprar?", options, at).menu));

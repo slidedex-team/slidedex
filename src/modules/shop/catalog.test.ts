@@ -17,8 +17,10 @@ test("todo item das lojas existe nos dados e tem preço", async () => {
 test("regras de compra e venda da Gen 3", () => {
   assert.equal(sellPrice(200), 100);
   assert.equal(sellPrice(2100), 1050);
-  assert.equal(premierBallBonus("poke-ball", 10), 1);
-  assert.equal(premierBallBonus("poke-ball", 25), 1);
-  assert.equal(premierBallBonus("poke-ball", 9), 0);
-  assert.equal(premierBallBonus("great-ball", 10), 0);
+  assert.equal(premierBallBonus("emerald", "poke-ball", 10), 1);
+  assert.equal(premierBallBonus("ruby-sapphire", "poke-ball", 25), 1);
+  assert.equal(premierBallBonus("emerald", "poke-ball", 9), 0);
+  assert.equal(premierBallBonus("emerald", "great-ball", 10), 0);
+  // FireRed/LeafGreen: sem brinde (pokefirered shop.c:995)
+  assert.equal(premierBallBonus("firered-leafgreen", "poke-ball", 10), 0);
 });
