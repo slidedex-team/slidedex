@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { canJourney, isJourneyVia, JOURNEY_QUEUE, JOURNEY_VIA_NAMES, JOURNEY_VIAS, type JourneyVia, journeyBlocker, journeyOptions, journeyPlaces, journeyPreview, journeyTrail, placeByKey, planJourney, pointKey, reachedJourney, routeNames, type JourneyPlan } from "../modules/campaign/journey.js";
+import { canJourney, isJourneyVia, JOURNEY_QUEUE, JOURNEY_VIA_NAMES, JOURNEY_VIAS, type JourneyVia, journeyBlocker, journeyOptions, journeyStartBlocker, journeyPlaces, journeyPreview, journeyTrail, placeByKey, planJourney, pointKey, reachedJourney, routeNames, type JourneyPlan } from "../modules/campaign/journey.js";
 import type { Walker } from "../modules/campaign/engine.js";
 import { biking } from "../modules/campaign/script.js";
 import { decodeLook, decodeRedLook } from "../modules/look/catalog.js";
@@ -103,7 +103,7 @@ export function travelInfo(world: World, maps: MapSet, players: PlayerStore, req
     if (!place) planoErro = key.startsWith("p:") ? "A viagem não entra aí (prédio, Safari Zone, Trainer Tower ou caverna escura sem Flash)." : "Esse lugar não está no menu Viajar.";
     // viajando: o ponto entra na fila (a viagem segue para ele depois)
     else if (journey) plano = { chave: place.key, nome: place.label, mapa: place.map, fila: true, cheia: (journey.next?.length ?? 0) >= JOURNEY_QUEUE };
-    else if (!ready) planoErro = "Daqui não dá para começar uma viagem. Saia para uma rua, rota ou caverna no jogo.";
+    else if (!ready) planoErro = journeyStartBlocker(host);
     else if (reachedJourney(state, place)) planoErro = "Você já está aí.";
     else {
       const spot = (map: string, x: number, y: number) => {

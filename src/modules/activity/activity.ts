@@ -14,7 +14,7 @@ export type Activity =
   | { kind: "hall-of-fame"; userId: string; species: number[]; count: number }
   | { kind: "traded"; a: { userId: string; pokemon: PokemonInstance }; b: { userId: string; pokemon: PokemonInstance } }
   | { kind: "minigame"; game: string; userIds: string[]; summary: string[] }
-  /** Batalha contra treinador do jogo: as vitórias contra o rival, a Elite Four, o Campeão e a Team Rocket, e toda derrota. */
+  /** Batalha contra treinador do jogo: as vitórias contra o rival, a Elite dos Quatro, o Campeão e a Equipe Rocket, e toda derrota. */
   | { kind: "trainer-battle"; userId: string; trainer: string; victory: boolean; tower?: boolean; /** app emoji do sprite do treinador (npc_*) */ emoji?: string }
   /** Apagou numa batalha contra Pokémon selvagem. */
   | { kind: "blackout"; userId: string; foe: PokemonInstance }
@@ -103,7 +103,7 @@ export async function describeActivity(deps: Deps, event: Activity, name: (userI
     }
     case "hall-of-fame": {
       const team = event.species.map((species) => monMention(deps as Container, species, speciesName(deps, species))).join(", ");
-      return "🏆 " + (await who(event.userId)) + " venceu a Liga e entrou no **Hall of Fame**" + (event.count > 1 ? " pela " + event.count + "ª vez" : "") + "! Equipe: " + team + ".";
+      return "🏆 " + (await who(event.userId)) + " venceu a Liga e entrou no **Hall da Fama**" + (event.count > 1 ? " pela " + event.count + "ª vez" : "") + "! Equipe: " + team + ".";
     }
     case "traded":
       return "🔁 " + (await who(event.a.userId)) + " trocou " + mon(deps, event.a.pokemon) + " com " + (await who(event.b.userId)) + " por " + mon(deps, event.b.pokemon) + ".";

@@ -1,6 +1,6 @@
 import { normalize } from "./knowledge.js";
 
-/** As falas fixas do Professor Oak (nada aqui vem da IA). */
+/** As falas fixas do Prof. Oak (nada aqui vem da IA). */
 export const OAK_LINES = {
   refusals: [
     "Hmm! Isso foge da minha pesquisa. Pergunte sobre a sua jornada no SlideDex, como capturar, viajar ou batalhar!",
@@ -10,9 +10,9 @@ export const OAK_LINES = {
   ],
   unknown: "Hmm, isso eu ainda não sei responder com certeza. Veja `{P}ajuda` para a lista de comandos, ou pergunte de outro jeito!",
   error: "Hmm, minha pesquisa travou agora. Tente de novo daqui a pouco!",
-  away: "O Professor Oak está fora do laboratório agora. Volte mais tarde! Enquanto isso, veja `{P}ajuda`.",
-  disabled: "O Professor Oak não está atendendo perguntas neste servidor. Veja `{P}ajuda`.",
-  empty: "Olá! Eu sou o Professor Oak. Pergunte sobre a sua jornada no SlideDex, assim: `{P}oak como pego a bicicleta?`",
+  away: "O Prof. Oak está fora do laboratório agora. Volte mais tarde! Enquanto isso, veja `{P}ajuda`.",
+  disabled: "O Prof. Oak não está atendendo perguntas neste servidor. Veja `{P}ajuda`.",
+  empty: "Olá! Eu sou o Prof. Oak. Pergunte sobre a sua jornada no SlideDex, assim: `{P}oak como pego a bicicleta?`",
   tooLong: "Calma, jovem treinador! Faça uma pergunta curta, com até {MAX} caracteres.",
   gibberish: "Hmm, não entendi a pergunta. Escreva com palavras, assim: `{P}oak como viajo pelo mapa?`",
   cooldown: "Calma, jovem treinador! Espere {S} s para fazer outra pergunta.",

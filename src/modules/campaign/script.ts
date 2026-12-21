@@ -88,11 +88,11 @@ export interface ScriptHost {
   forgetMove?(pokemonId: number, index: number): Promise<void>;
   /** Em que caixa do PC (0 = a primeira) o Pokémon ficou. */
   pcBoxOf?(pokemonId: number): Promise<number | undefined>;
-  /** Task_Hof_InitMonData: o time de agora como fica guardado no Hall of Fame. */
+  /** Task_Hof_InitMonData: o time de agora como fica guardado no Hall da Fama. */
   hallOfFameTeam?(): Promise<Omit<HallOfFameTeam, "at">>;
   /** O treinador do e-Reader de Seven Island: outro jogador do SlideDex deste servidor (um por dia). */
   visitingTrainer?(): Promise<VisitingTrainer | undefined>;
-  /** Conta no canal de atividade: insígnia nova e entrada no Hall of Fame. */
+  /** Conta no canal de atividade: insígnia nova e entrada no Hall da Fama. */
   activity?(event: { kind: "badge"; badge: number } | { kind: "hall-of-fame"; species: number[]; count: number }): void;
   /** gSaveBlock2Ptr->playTimeHours: horas de jogo (o Trainer Fan Club perde fãs com o tempo). */
   playHours?(): Promise<number>;
@@ -314,13 +314,13 @@ const MULTICHOICES: Record<string, string[]> = {
   MULTICHOICE_ISLAND_13: ["One Island", "Three Island", "Sair"],
   MULTICHOICE_ISLAND_12: ["One Island", "Two Island", "Sair"],
   MULTICHOICE_MUSHROOMS: ["2 Tinymushrooms", "1 Big Mushroom"],
-  MULTICHOICE_HOF_EGGS_VICTORIES_QUIT: ["Hall of Fame", "Ovos", "Vitórias", "Sair"],
+  MULTICHOICE_HOF_EGGS_VICTORIES_QUIT: ["Hall da Fama", "Ovos", "Vitórias", "Sair"],
   MULTICHOICE_EGGS_VICTORIES_QUIT: ["Ovos", "Vitórias", "Sair"],
-  MULTICHOICE_HOF_VICTORIES_QUIT: ["Hall of Fame", "Vitórias", "Sair"],
-  MULTICHOICE_HOF_EGGS_QUIT: ["Hall of Fame", "Ovos", "Sair"],
+  MULTICHOICE_HOF_VICTORIES_QUIT: ["Hall da Fama", "Vitórias", "Sair"],
+  MULTICHOICE_HOF_EGGS_QUIT: ["Hall da Fama", "Ovos", "Sair"],
   MULTICHOICE_VICTORIES_QUIT: ["Vitórias", "Sair"],
   MULTICHOICE_EGGS_QUIT: ["Ovos", "Sair"],
-  MULTICHOICE_HOF_QUIT: ["Hall of Fame", "Sair"],
+  MULTICHOICE_HOF_QUIT: ["Hall da Fama", "Sair"],
   MULTICHOICE_LINKED_DIRECT_UNION: ["Jogo em link", "Direct Corner", "Union Room", "Sair"],
   MULTICHOICE_ROOFTOP_B1F: ["Terraço", "B1F", "Sair"],
   MULTICHOICE_TRAINER_TOWER_MODE: ["Simples", "Dupla", "Eliminatória", "Mista", "Sair"],
@@ -669,7 +669,7 @@ export function snapshot(host: { world: World; state: CampaignState }, textValue
 }
 
 /**
- * Versão de Switch do FireRed: depois do Hall of Fame, a MysticTicket e a AuroraTicket aparecem sozinhas na mochila
+ * Versão de Switch do FireRed: depois do Hall da Fama, a MysticTicket e a AuroraTicket aparecem sozinhas na mochila
  * (no GBA só vinham por Mystery Gift) e o Seagallop de Vermilion passa a ir a Navel Rock e à Birth Island.
  */
 export async function giveEventTickets(host: ScriptHost): Promise<boolean> {
@@ -1595,7 +1595,7 @@ async function trainerTowerFunc(host: ScriptHost, run: ScriptRun, collectText: b
   return "next";
 }
 
-/** GAME_STAT_ENTERED_HOF: o contador (ou, em saves antigos, quantos times o Hall of Fame guardou). */
+/** GAME_STAT_ENTERED_HOF: o contador (ou, em saves antigos, quantos times o Hall da Fama guardou). */
 export function enteredHallOfFame(state: CampaignState): number {
   return Math.max(Number(state.vars.SLIDEDEX_STAT_ENTERED_HOF ?? 0), state.hallOfFame?.length ?? 0);
 }
@@ -2189,7 +2189,7 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       if (!state.flags.includes("FLAG_SYS_GAME_CLEAR")) state.flags.push("FLAG_SYS_GAME_CLEAR");
       const team = await host.hallOfFameTeam?.();
       if (team?.mons.length) state.hallOfFame = [...(state.hallOfFame ?? []), { at: new Date().toISOString(), ...team }].slice(-50);
-      // GAME_STAT_ENTERED_HOF (o Hall of Fame guarda só os últimos 50 times)
+      // GAME_STAT_ENTERED_HOF (o Hall da Fama guarda só os últimos 50 times)
       state.vars.SLIDEDEX_STAT_ENTERED_HOF = enteredHallOfFame(state) + 1;
       if (team?.mons.length) host.activity?.({ kind: "hall-of-fame", species: team.mons.map((mon) => mon.species), count: enteredHallOfFame(state) });
       return collectText ? pause(host, run, { kind: "hall-of-fame" }) : "next";
@@ -2318,7 +2318,7 @@ async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar
       return "next";
     }
     case "UpdateLoreleiDollCollection": {
-      // a cada 25 entradas no Hall of Fame aparece mais um boneco na casa da Lorelei
+      // a cada 25 entradas no Hall da Fama aparece mais um boneco na casa da Lorelei
       const hof = enteredHallOfFame(state);
       const dolls = ["FLAG_HIDE_LORELEI_HOUSE_MEOWTH_DOLL", "FLAG_HIDE_LORELEI_HOUSE_CHANSEY_DOLL", "FLAG_HIDE_LORELEIS_HOUSE_NIDORAN_F_DOLL", "FLAG_HIDE_LORELEI_HOUSE_JIGGLYPUFF_DOLL", "FLAG_HIDE_LORELEIS_HOUSE_NIDORAN_M_DOLL", "FLAG_HIDE_LORELEIS_HOUSE_FEAROW_DOLL", "FLAG_HIDE_LORELEIS_HOUSE_PIDGEOT_DOLL", "FLAG_HIDE_LORELEIS_HOUSE_LAPRAS_DOLL"];
       if (hof >= 25) dolls.forEach((flag, index) => {

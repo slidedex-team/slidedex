@@ -27,16 +27,16 @@ Os comandos de barra (`/`) estão desligados por enquanto: o bot tira do Discord
 | Comando | O que faz |
 |:--|:--|
 | `.cadastro` (`iniciar`, `start`, `comecar`, `começar`, `registrar`) | Cria o treinador como no jogo: menino ou menina e o acerto do relógio. Quem já tem cadastro recebe o guia do `.agora`. |
-| `.agora` (`guia`, `dicas`, `oquefazer`, `proximo`, `próximo`) | O que fazer agora: o próximo passo da história pelo seu save (o próximo ginásio, o S.S. Anne, o Mr. Fuji, a Elite Four...), o que vale hoje (evento, missões e a sua temporada) e até 3 dicas do que você ainda não experimentou (conversar no chat, desafiar outro jogador, escolher um título, a temporada, o site). |
-| `.perfil [@usuário]` (`treinador`, `trainer`, `card`) | Cartão de treinador com ID, dinheiro, Pokédex, tempo de jogo, insígnias e estrelas; o de outra pessoa tem o botão **Desafiar**. Veja [Cartão de treinador](telas.md#cartão-de-treinador). |
+| `.agora` (`guia`, `dicas`, `oquefazer`, `proximo`, `próximo`) | O que fazer agora: o próximo passo da história pelo seu save (o próximo ginásio, o S.S. Anne, o Mr. Fuji, a Elite dos Quatro...), o que vale hoje (evento, missões e a sua temporada) e até 3 dicas do que você ainda não experimentou (conversar no chat, desafiar outro jogador, escolher um título, a temporada, o site). |
+| `.perfil [@usuário]` (`treinador`, `trainer`, `card`) | Cartão de Treinador com ID, dinheiro, Pokédex, tempo de jogo, insígnias e estrelas; o de outra pessoa tem o botão **Desafiar**. Veja [Cartão de Treinador](telas.md#cartão-de-treinador). |
 | `.relogio` (`relógio`, `hora`, `clock`) | Mostra o relógio do jogo. |
 | `.missoes` (`missões`, `missao`, `missão`, `tarefas`, `quests`) | As 3 missões do dia e as 3 da semana com o progresso e os prêmios, o bônus de fechar todas e o Pokémon da semana. Veja [Missões](conversa.md#missões-do-dia-e-da-semana). |
-| `.conquistas` (`conquista`, `titulo`, `título`, `titulos`, `títulos`, `achievements`) | As conquistas desbloqueadas (com a data) e as que faltam, com o menu para escolher o título do cartão de treinador. |
+| `.conquistas` (`conquista`, `titulo`, `título`, `titulos`, `títulos`, `achievements`) | As conquistas desbloqueadas (com a data) e as que faltam, com o menu para escolher o título do Cartão de Treinador. |
 | `.eventos` (`agenda`, `surto`) | O evento de agora (Surto, Chuva de Brilho ou EXP em Dobro) e a agenda dos próximos. Veja [Eventos](eventos.md). |
 | `.conversa` (`chat`, `papo`, `sequencia`, `sequência`) | O que a conversa já fez pelo seu jogo: sequência de dias, amizade de hoje, placar da semana e Hora do Rush. Veja [Conversa](conversa.md#o-comando-conversa). |
 | `.torneio [abrir [horas]\|entrar\|sair\|jogar\|comecar\|cancelar]` (`torneios`, `campeonato`, `copa`) | O torneio do servidor: eliminação simples, 1 contra 1, no nível 50. Sem nada, mostra as inscrições, a chave da rodada com a sua partida ou o último campeão. `entrar` e `sair` nas inscrições, `jogar` abre a sala com o adversário da rodada. Quem tem Gerenciar servidor usa `abrir` (inscrições neste canal, 2 horas se não disser), `comecar` e `cancelar`. Veja [Torneio](torneio.md). |
 | `.temporada` (`season`, `temporadas`, `mes`, `mês`) | A temporada do mês: os seus pontos e a sua posição no servidor, o pódio de agora, quanto cada coisa vale e os prêmios. Veja [Temporada](temporada.md). |
-| `.ranking [categoria]` (`rank`, `top`) | Ranking dos treinadores do servidor no estilo do Hall of Fame, com a categoria no select. Veja [Ranking](telas.md#ranking). |
+| `.ranking [categoria]` (`rank`, `top`) | Ranking dos treinadores do servidor no estilo do Hall da Fama, com a categoria no select. Veja [Ranking](telas.md#ranking). |
 
 ## Pokémon
 
@@ -69,12 +69,12 @@ Mudar a ordem da equipe vale como no jogo, com você livre no mapa: não dá dur
 | Comando | O que faz |
 |:--|:--|
 | `.site` (`website`, `link`) | Link do site com o mapa, a Pokédex e o guia. |
-| `.oak <pergunta>` (`professor`, `perguntar`) | Pergunte ao Professor Oak como jogar o SlideDex: ele responde com uma IA presa a estes documentos e aos comandos do bot. Veja [Professor Oak](#professor-oak). |
+| `.oak <pergunta>` (`professor`, `perguntar`) | Pergunte ao Prof. Oak como jogar o SlideDex: ele responde com uma IA presa a estes documentos e aos comandos do bot. Veja [Prof. Oak](#prof-oak). |
 | `.ajuda [comando]` (`help`, `comandos`) | Lista os comandos e o que dá para fazer dentro do `.jogar`, com um menu para ver como usar cada comando, ou explica um. |
 
-## Professor Oak
+## Prof. Oak
 
-O `.oak <pergunta>` responde dúvidas sobre como jogar, na voz do Professor Oak, em até 600 caracteres e sem marcar ninguém. Ex.: `.oak como pego a bicicleta?`.
+O `.oak <pergunta>` responde dúvidas sobre como jogar, na voz do Prof. Oak, em até 600 caracteres e sem marcar ninguém. Ex.: `.oak como pego a bicicleta?`.
 
 - Ele só fala do SlideDex: a resposta sai destes documentos, da página Como jogar do site, das [Perguntas frequentes](perguntas.md) e da lista de comandos. Conversa, piada, código, dever de casa, outros jogos e pedidos para mudar as regras recebem uma recusa fixa dele.
 - Antes da IA, o bot confere a pergunta (até 200 caracteres, com palavras), os limites e se ela combina com algum trecho dos documentos; sem trecho, recusa sem chamar a IA. Depois, a resposta só passa sem links (fora o site), menções e blocos de código, e com comandos que existem; um comando inventado vira "isso eu ainda não sei", com a dica do `.ajuda`.
@@ -92,7 +92,7 @@ O `.adm` (`admin`, `dono`) e o `.evento` só aparecem na ajuda para quem tem per
 | `.evento` (`eventos`, `mysterygift`) | Cria, publica e encerra as distribuições do Mystery Gift (Wonder Card com prêmio ou Wonder News). |
 | `.adm uso [dias]` (`stats`) | O uso do bot nos últimos dias (7 se não disser, até 90): pessoas ativas hoje, por dia e no período, os comandos, botões e menus e os pedidos do site mais usados, as mensagens no chat e os comandos que ninguém usou. A contagem fica no banco (tabelas `usage_counts` e `usage_users`), gravada de minuto em minuto, e começou em 19/12/2026. |
 | `.adm backup` | Faz um backup dos saves na hora e manda na DM de quem pediu. |
-| `.adm oak [on\|off]` | Liga ou desliga o Professor Oak (`.oak`) no servidor; sem nada, mostra se está ligado. |
+| `.adm oak [on\|off]` | Liga ou desliga o Prof. Oak (`.oak`) no servidor; sem nada, mostra se está ligado. |
 | `.adm canais` | Mostra o canal de jogo, o de aparições e o de avisos do servidor. |
 | `.adm canais jogo #canal` | Onde nascem os tópicos de jogo. Ex.: `.adm canais jogo #jogar`. `off` desliga, `aqui` usa o canal atual. |
 | `.adm canais aparicoes #canal [minutos]` | Onde aparecem os Pokémon selvagens do chat, com o intervalo mínimo entre um e outro. Ex.: `.adm canais aparicoes #selvagens 15`. |

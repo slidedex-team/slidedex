@@ -42,7 +42,7 @@ Trocas, batalhas entre jogadores e os minijogos sem fio do FireRed, com outros t
 - A sala abre no canal marcando só o desafiado; os dois clicam em **Estou pronto** e a batalha começa ali.
 - Na sala, quem desafiou troca entre Simples e Dupla.
 - Na batalha, quem já escolheu pode **Cobrar W.O.** se o outro passar 3 minutos sem jogar.
-- As vitórias e derrotas vão para o verso do cartão de treinador (BATALHAS LINK) e para o ranking (categoria Batalhas link).
+- As vitórias e derrotas vão para o verso do Cartão de Treinador (BATALHAS LINK) e para o ranking (categoria Batalhas link).
 - O `.batalha` de uma batalha no Colosseum responde com o link da mensagem da sala ou da batalha.
 - As partidas do [torneio](torneio.md) usam a mesma sala, sempre simples e no nível 50, abertas pelo `.torneio jogar`.
 
@@ -52,7 +52,7 @@ Trocas, batalhas entre jogadores e os minijogos sem fio do FireRed, com outros t
 - Um menu deixa escolher um deles para trocar ou desafiar para uma Batalha Simples ou Dupla.
 - A porta de baixo volta para o 2º andar.
 - **Bate-papo** (o chat da Union Room): até 5 treinadores numa sala no canal, mensagens de 15 letras com os caracteres do teclado do jogo, cada um com a sua cor, entrar e sair, e 10 frases prontas. Fecha depois de 10 minutos parado, e acaba se o líder sair.
-- **Ver cartão** no menu de um jogador mostra o cartão de treinador de link dele, frente e verso.
+- **Ver cartão** no menu de um jogador mostra o Cartão de Treinador de link dele, frente e verso.
 - O monitor do 2º andar abre a tela de **comunicação sem fio** com quantos jogadores do servidor estão trocando, batalhando e na Union Room.
 
 ### Perfil do Easy Chat

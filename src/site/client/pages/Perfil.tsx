@@ -27,7 +27,7 @@ interface Mon {
   shiny?: boolean;
 }
 
-/** GET /api/perfil/<nome>: o cartão de treinador, onde está, a equipe, o placar e as conquistas. */
+/** GET /api/perfil/<nome>: o Cartão de Treinador, onde está, a equipe, o placar e as conquistas. */
 export interface Profile {
   nome: string;
   voce: boolean;
@@ -60,15 +60,15 @@ function Section({ title, aside, children }: { title: string; aside?: ReactNode;
   );
 }
 
-/** O cartão de treinador (como o do jogo): a foto, o ID, o dinheiro, a Pokédex, o tempo e as insígnias. */
+/** O Cartão de Treinador (como o do jogo): a foto, o ID, o dinheiro, a Pokédex, o tempo e as insígnias. */
 function Card({ p, now }: { p: Profile; now: number }) {
   const trainer = p.treinador;
   const got = p.insignias.filter(Boolean).length;
   return (
-    <section aria-label="Cartão de treinador" className="win relative overflow-hidden p-4 md:p-6">
+    <section aria-label="Cartão de Treinador" className="win relative overflow-hidden p-4 md:p-6">
       <div className="mb-3 flex items-center gap-2 font-round text-[12.5px] font-extrabold tracking-wide text-ink-3 uppercase">
         <span className="h-3 w-6 rounded-sm bg-red" />
-        <span>Cartão de treinador</span>
+        <span>Cartão de Treinador</span>
         {trainer ? <span className="ml-auto tnum">ID {trainer.id}</span> : null}
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-3">
@@ -82,7 +82,7 @@ function Card({ p, now }: { p: Profile; now: number }) {
             ) : null}
             {trainer?.campeao ? (
               <Tag color="amber" icon="crown">
-                Hall of Fame
+                Hall da Fama
               </Tag>
             ) : null}
             {p.online ? (
@@ -259,7 +259,7 @@ function Achievements({ list }: { list: NonNullable<Profile["conquistas"]> }) {
   );
 }
 
-/** O perfil: o cartão de treinador, onde ele está agora, a equipe, o placar e as conquistas. */
+/** O perfil: o Cartão de Treinador, onde ele está agora, a equipe, o placar e as conquistas. */
 export default function Perfil({ name }: { name: string }) {
   const { data: p, error, status } = useQuery<Profile>("/api/perfil/" + encodeURIComponent(name));
   const { data: meta } = useQuery<MapMeta>("/api/mapa/meta");

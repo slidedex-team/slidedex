@@ -39,7 +39,7 @@ const STOPWORDS = new Set(
     "que se me te lhe eu tu ele ela nos vos eles elas voce voces vc vcs meu minha meus minhas seu sua seus suas teu tua isso isto esse essa este esta aquilo " +
     "como onde quando qual quais quem porque porque oque ja nao sim mais menos muito muita bem tambem so ate entao mas ou " +
     "ser sou era foi sao esta estou estao ter tem tenho tinha ha faz faco fazer fiz posso pode podem consigo consegue quero queria preciso precisa da dar " +
-    "algum alguma alguem coisa coisas jeito aqui ali la agora hoje ainda sobre depois antes vai vou ir ajuda ajude ajudar ajudem ajudo quanto quantos quantas funciona funcionam funcionar serve servem " +
+    "algum alguma alguem coisa coisas jeito aqui ali la hoje ainda sobre depois antes vai vou ir ajuda ajude ajudar ajudem ajudo quanto quantos quantas funciona funcionam funcionar serve servem " +
     "oak professor prof slidedex bot ola oi obrigado obrigada por favor pfv " +
     "the an and or of to in on at is are be do does did how what where when why who which can could i you my me it this that with for from"
   ).split(" "),
@@ -74,6 +74,16 @@ group("cadastro", "cadastro cadastrar cadastra registrar registro");
 group("comecar", "comecar comeco comeca inicio iniciar start");
 group("pescar", "pescar pesco pesca vara");
 group("selvagem", "selvagem selvagens wild");
+// os nomes do jogo em inglês que o bot escreve em português (Hall da Fama, Elite dos Quatro, Centro Pokémon, Cartão de Treinador)
+group("fama", "fama fame");
+group("quatro", "quatro four");
+group("centro", "centro center");
+group("cartao", "cartao card");
+group("apelido", "apelido apelidos nickname renomear");
+group("lendario", "lendario lendarios legendary lendas");
+group("zerar", "zerar zerei zerou zerado posjogo");
+// "os comandos" (a lista) fica separado de "o comando .x": a palavra no singular está em todo trecho de comando
+group("comandos", "comandos");
 
 export function normalize(value: string): string {
   return value.normalize("NFD").replace(/\p{Mn}/gu, "").toLowerCase();

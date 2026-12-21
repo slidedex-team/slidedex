@@ -53,7 +53,7 @@ export function storyStep(flags: ReadonlySet<string>): StoryStep {
   }
   if (!badge(7)) return { title: "Volte a Viridian City", text: "Com 7 insígnias, o Ginásio de Viridian City abriu. Vença o último líder, de tipo Terra: Pokémon de Água, de Planta e de Gelo levam vantagem." };
   if (!has(flags, "FLAG_SYS_GAME_CLEAR"))
-    return { title: "Desafie a Elite Four", text: "Com as 8 insígnias, siga pela Route 22 e a Route 23 até a Victory Road e, depois dela, desafie a Elite Four no Indigo Plateau. Leve muitas Potions." };
+    return { title: "Desafie a Elite dos Quatro", text: "Com as 8 insígnias, siga pela Route 22 e a Route 23 até a Victory Road e, depois dela, desafie a Elite dos Quatro no Indigo Plateau. Leve muitas Potions." };
   return { title: "Você é Campeão!", text: "Depois da Liga ainda tem muito: o Bill te leva às Sevii Islands a partir de Cinnabar Island, a Pokédex para completar, a Trainer Tower e a Cerulean Cave." };
 }
 
@@ -82,7 +82,7 @@ export function guideTips(facts: GuideFacts, prefix: string): GuideTip[] {
   if (facts.chatMessages === 0) tips.push({ id: "chat", emoji: "💬", text: "Converse no chat do servidor: cada mensagem adianta a viagem, choca ovos e dá amizade ao seu Pokémon. Veja em " + command("conversa") + "." });
   else if (facts.chatStreak === 0) tips.push({ id: "streak", emoji: "🔥", text: "Mande 5 mensagens no chat hoje para começar uma sequência de dias, que dá prêmios. Veja em " + command("conversa") + "." });
   if (facts.hasPokemon && facts.badges >= 1 && facts.linkBattles === 0) tips.push({ id: "link", emoji: "⚔️", text: "Desafie outro jogador: no " + command("perfil @pessoa") + " tem o botão **Desafiar**, e a vitória vale 5 pontos na temporada." });
-  if (facts.achievements > 0 && !facts.hasTitle) tips.push({ id: "title", emoji: "🏅", text: "Você já tem conquista: escolha uma como título do seu cartão de treinador no " + command("conquistas") + "." });
+  if (facts.achievements > 0 && !facts.hasTitle) tips.push({ id: "title", emoji: "🏅", text: "Você já tem conquista: escolha uma como título do seu Cartão de Treinador no " + command("conquistas") + "." });
   if (facts.hasPokemon && facts.seasonPoints === 0) tips.push({ id: "season", emoji: "🏆", text: "Todo mês tem temporada: capturar, vencer treinadores e cumprir missões dão pontos, e o pódio ganha prêmio. Veja em " + command("temporada") + "." });
   tips.push({ id: "site", emoji: "🗺️", text: "No site você vê o mapa de Kanto ao vivo, viaja até um lugar e monta o visual do seu personagem. O link está no " + command("site") + "." });
   return tips;

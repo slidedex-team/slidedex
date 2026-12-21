@@ -297,7 +297,7 @@ const warpBehaviorSets = new WeakMap<World["behaviors"], Set<number>>();
 
 /**
  * Um warp só funciona com o bloco certo embaixo: a escada escondida da Game Corner (o chão por cima até apertar o
- * interruptor) e a porta fechada das salas da Elite Four não levam a lugar nenhum. Sem o mundo (só o mapa), vale o warp.
+ * interruptor) e a porta fechada das salas da Elite dos Quatro não levam a lugar nenhum. Sem o mundo (só o mapa), vale o warp.
  */
 function warpActive(host: { world: Pick<World, "behaviors">; state: Pick<CampaignState, "map" | "session"> }, map: WorldMap, x: number, y: number): boolean {
   let set = warpBehaviorSets.get(host.world.behaviors);
@@ -759,12 +759,12 @@ const BG_LABELS: [RegExp, string, string][] = [
   [/KabutopsFossil/, "Fóssil de Kabutops", "🦴"],
   [/MoonStone/, "Moon Stone", "item:moon-stone"],
   [/SpaceShuttle/, "Ônibus espacial", "🚀"],
-  [/PokemonJournalBrock/, "Revista Pokémon", "📰"],
+  [/PokemonJournalBrock/, "Pokémon Journal", "📰"],
   [/PlayersHouse_2F_EventScript_Sign/, "Cartaz do quarto", "🪧"],
   [/ProfessorOaksLab_EventScript_LeftSign/, "Cartaz da esquerda", "🪧"],
   [/ProfessorOaksLab_EventScript_RightSign/, "Cartaz da direita", "🪧"],
   [/NicknameSign/, "Cartaz", "🪧"],
-  [/PokemonJournal/, "Revista Pokémon", "📰"],
+  [/PokemonJournal/, "Pokémon Journal", "📰"],
   [/Television|_TV\d*$/, "Televisão", "📺"],
   [/_PC$|Computer/, "Computador", "💻"],
   [/NES/, "Videogame", "🎮"],
@@ -775,7 +775,7 @@ const BG_LABELS: [RegExp, string, string][] = [
   [/Blackboard/, "Quadro-negro", "📝"],
   [/GymDoor/, "Porta do Ginásio", "🚪"],
   [/GymSign/, "Placa do Ginásio", "🪧"],
-  [/TrainerTips|Tips/, "Dicas para Treinadores", "🪧"],
+  [/TrainerTips|Tips/, "Dicas de Treinador", "🪧"],
   [/UnusableSlotMachine/, "Caça-níquel quebrado", "🎰"],
   [/SlotMachine(\d+)/, "Caça-níquel $1", "🎰"],
   [/Quiz(\d)Left/, "Máquina do quiz $1 (esquerda)", "❓"],
@@ -1902,7 +1902,7 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
 }
 
 /**
- * Fim do Hall of Fame (SetWarpsToRollCredits): VAR_MAP_SCENE_INDIGO_PLATEAU_EXTERIOR = 1 e o jogador na porta da Liga,
+ * Fim do Hall da Fama (SetWarpsToRollCredits): VAR_MAP_SCENE_INDIGO_PLATEAU_EXTERIOR = 1 e o jogador na porta da Liga,
  * onde o ON_FRAME roda a cena dos créditos até DoCredits.
  */
 export async function finishHallOfFame(host: ScriptHost): Promise<void> {
