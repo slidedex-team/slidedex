@@ -4,7 +4,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import type { ButtonHandler } from "../interactions/types.js";
 import type { SlideDexClient } from "../SlideDexClient.js";
 import { CLICK_HOLD_MS, claimClick } from "../interactions/inflight.js";
-import interactionCreate from "./interactionCreate.js";
+import interactionCreate, { STALE_MODAL } from "./interactionCreate.js";
 
 function fakeClient(handlers: ButtonHandler[]) {
   const logger = { info: () => undefined, warn: () => undefined, error: () => undefined };
@@ -120,4 +120,46 @@ test("clique duplo: o handler que deu erro solta a tela, e um clique preso não 
   assert.ok(release);
   assert.equal(claimClick("u9", "m9", 1_500), undefined);
   assert.ok(claimClick("u9", "m9", 1_000 + CLICK_HOLD_MS), "passou do limite: vale de novo");
+});
+
+function submit(customId: string, userId = "u1") {
+  const calls: string[] = [];
+  const sent: string[] = [];
+  const interaction = {
+    ...click(customId, userId).interaction,
+    isButton: () => false,
+    isModalSubmit: () => true,
+    async reply(payload: { content?: string }) {
+      calls.push("reply");
+      sent.push(payload.content ?? "");
+      this.replied = true;
+    },
+    async deferUpdate() {
+      calls.push("deferUpdate");
+      this.deferred = true;
+    },
+  };
+  return { interaction, calls, sent };
+}
+
+test("janela enviada: se o handler não respondeu (a tela já mudou), quem enviou recebe um aviso em vez de 'algo deu errado'", async () => {
+  const quiet: ButtonHandler = { prefix: "jg", execute: async () => undefined, modal: async () => undefined };
+  const answering: ButtonHandler = {
+    prefix: "ok",
+    execute: async () => undefined,
+    async modal(interaction) {
+      await interaction.deferUpdate();
+    },
+  };
+  const client = fakeClient([quiet, answering, { prefix: "sem", execute: async () => undefined }]);
+  const stale = submit("jg:u1:nickset");
+  await run(client, stale.interaction);
+  assert.deepEqual(stale.calls, ["reply"]);
+  assert.equal(stale.sent[0], STALE_MODAL);
+  const fine = submit("ok:u1:x");
+  await run(client, fine.interaction);
+  assert.deepEqual(fine.calls, ["deferUpdate"], "quem já respondeu não ganha aviso a mais");
+  const none = submit("sem:u1");
+  await run(client, none.interaction);
+  assert.deepEqual(none.calls, ["reply"], "o handler sem janela também responde");
 });
