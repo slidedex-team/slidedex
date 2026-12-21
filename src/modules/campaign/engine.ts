@@ -1947,6 +1947,8 @@ export function resetStateAfterWarpOut(state: CampaignState): void {
 export async function whiteOut(host: ScriptHost): Promise<void> {
   const { state } = host;
   state.script = undefined;
+  // DoWhiteOut (overworld.c): RunScriptImmediately(EventScript_ResetEliteFourEnd), a Elite dos Quatro recomeça
+  await runSilently(host, "EventScript_ResetEliteFour", mapEntry);
   resetStateAfterWarpOut(state);
   const center = respawnPoint(host.world, state.respawn);
   if (center) {
