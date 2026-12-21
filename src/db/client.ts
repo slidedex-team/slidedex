@@ -107,6 +107,8 @@ async function openPglite(dataDir?: string): Promise<Database> {
   if (dataDir) mkdirSync(dataDir, { recursive: true });
   // cada banco é um PGlite novo (~1 s com as migrações). Copiar um banco já migrado (loadDataDir) seria mais rápido, mas
   // deixa o processo do teste sem terminar; dividir o WASM compilado entre eles derrubou o V8 (UnregisterWasmAllocation).
+  // Soltar instâncias também derruba o Node 24 de vez em quando (V8 13.6, nodejs/node#66366: o GC de código WASM libera
+  // duas vezes um wrapper de import); por isso o npm test roda com --no-wasm-code-gc.
   const client = dataDir ? new PGlite(dataDir) : new PGlite();
   const db = drizzlePglite(client, { schema });
   await migratePglite(db, { migrationsFolder: MIGRATIONS_FOLDER });
