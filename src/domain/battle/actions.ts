@@ -262,12 +262,12 @@ export function executeMove(core: BattleCore, side: BattlerId, chosen: ChosenMov
 
   if (move.target !== "USER" && core.isFainted(defender)) {
     core.message("no-target", { side, move: move.name });
-    volatile.lastMove = null;
+    volatile.lastMove = volatile.lastResultingMove = null;
     return;
   }
 
   if (!attackCanceler(core, side, move)) {
-    volatile.lastMove = null;
+    volatile.lastMove = volatile.lastResultingMove = null;
     onMoveCanceled(core, side);
     return;
   }
@@ -278,7 +278,7 @@ export function executeMove(core: BattleCore, side: BattlerId, chosen: ChosenMov
     const order = disobedience(core, side, move, slot);
     if (order.kind === "canceled") {
       if (order.hitsItself) confusionSelfHit(core, side, move, "disobedient");
-      volatile.lastMove = null;
+      volatile.lastMove = volatile.lastResultingMove = null;
       onMoveCanceled(core, side);
       return;
     }
@@ -296,7 +296,7 @@ export function executeMove(core: BattleCore, side: BattlerId, chosen: ChosenMov
   if (redirect.lightningRod) core.emit({ type: "ability", side: defender, ability: "lightning-rod", message: "took-attack" });
   if (entry && entry.pp === 0 && !locked) {
     core.emit({ type: "no-pp", side, move: move.name });
-    volatile.lastMove = null;
+    volatile.lastMove = volatile.lastResultingMove = null;
     return;
   }
   if (entry && !locked) deductPp(core.state, side, slot!, 1 + pressureCount(core, side, move, defender));
@@ -337,7 +337,7 @@ export function runMoveOnTargets(
     afterMove(core, ctx);
     first ??= ctx;
   }
-  if (!landed) volatile.lastMove = null;
+  if (!landed) volatile.lastMove = volatile.lastResultingMove = null;
   return first;
 }
 
@@ -404,7 +404,7 @@ function pursuitDamageOnSwitchOut(core: BattleCore, pursuer: BattlerId, target: 
 }
 
 /** Cmd_ppreduce: PP extra por Pressure conforme o tipo de alvo do golpe. */
-function pressureCount(core: BattleCore, side: BattlerId, move: MoveData, defender: BattlerId): number {
+export function pressureCount(core: BattleCore, side: BattlerId, move: MoveData, defender: BattlerId): number {
   const pressure = (battler: BattlerId) => core.combatant(battler).ability === "pressure";
   switch (move.target) {
     case "USER":

@@ -322,7 +322,9 @@ const protectLike =
   (kind: "protect" | "endure"): EffectHandler =>
   (ctx) => {
     const volatile = ctx.user.volatile;
-    if (!volatile.lastMove || !PROTECT_LIKE.has(volatile.lastMove)) volatile.protectUses = 0;
+    // Cmd_setprotectlike olha gLastResultingMoves (Sleep Talk que chamou Protect conta), não gLastMoves.
+    const last = volatile.lastResultingMove === undefined ? volatile.lastMove : volatile.lastResultingMove;
+    if (!last || !PROTECT_LIKE.has(last)) volatile.protectUses = 0;
     const notLastTurn = ctx.core.currentAction !== ctx.core.turnOrder.length - 1;
     const rate = PROTECT_SUCCESS_RATES[Math.min(volatile.protectUses, PROTECT_SUCCESS_RATES.length - 1)]!;
     if (rate >= ctx.random() && notLastTurn) {

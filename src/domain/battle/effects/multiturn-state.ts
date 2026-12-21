@@ -308,9 +308,9 @@ export function onMajorStatusSet(state: AnyBattleState, side: BattlerId, status:
   if (status === "sleep" || status === "freeze") cancelMultiTurnMoves(state, side);
 }
 
-/** Tryfaintmon BS_TARGET durante um golpe: Destiny Bond e Grudge. */
+/** Tryfaintmon BS_TARGET durante um golpe: Destiny Bond e Grudge, só se o atacante for do outro lado (TrySetDestinyBondToHappen). */
 export function afterTargetFainted(core: BattleCore, attacker: BattlerId, target: BattlerId, move: string, slot: number | null): void {
-  if (attacker === target) return;
+  if (sideOf(attacker) === sideOf(target)) return;
   const mt = core.state.volatile[target].multiturn;
   if (!mt) return;
   if (mt.destinyBond && core.hp(attacker) > 0) {

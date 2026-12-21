@@ -1,7 +1,7 @@
 import { switchInEffects, switchOutAbilities } from "./abilities.js";
 import { currentHp } from "./combatant.js";
 import type { BattleCore } from "./core.js";
-import { onSwitchIn } from "./effects/copy.js";
+import { clearLastTakenMoves, onSwitchIn } from "./effects/copy.js";
 import { npcOnSwitchIn } from "./npc-state.js";
 import { spikesOnSwitchIn } from "./effects/spikes.js";
 import { freshVolatile, isTrainerState, type TrainerBattleState } from "./state.js";
@@ -72,6 +72,7 @@ export function switchBattler(core: BattleCore, battler: BattlerId, partyIndex: 
 
 /** FaintClearSetData: quem estava preso, apaixonado ou enrolado pelo batalhador que desmaiou fica livre. */
 export function clearFaintedReferences(core: BattleCore, battler: BattlerId): void {
+  clearLastTakenMoves(core, battler);
   for (const other of core.battlers()) {
     if (other === battler) continue;
     const volatile = core.state.volatile[other];

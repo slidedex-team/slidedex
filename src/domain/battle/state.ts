@@ -64,6 +64,10 @@ export interface VolatileState {
   moveTarget?: BattlerId | null;
   /** gLastHitBy: quem acertou este batalhador por último (MOVEEND_UPDATE_LAST_MOVES); null = 0xFF. */
   lastHitBy?: BattlerId | null;
+  /** gLastResultingMoves: o golpe que de fato rodou (o chamado por Sleep Talk/Metronome); null = MOVE_NONE/UNAVAILABLE. */
+  lastResultingMove?: string | null;
+  /** gBattleStruct->lastTakenMoveFrom[este][atacante]: o último golpe de Mirror Move recebido de cada batalhador. */
+  lastTakenMoveFrom?: Partial<Record<BattlerId, string>>;
 }
 
 export interface SideConditions {
