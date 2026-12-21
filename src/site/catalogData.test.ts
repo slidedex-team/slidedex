@@ -5,7 +5,8 @@ import { createPokemon } from "../domain/pokemon/create.js";
 import { seededRng } from "../domain/pokemon/rng.js";
 import type { EvolutionData, ItemData } from "../domain/gamedata.js";
 import { loadCatalog } from "./catalog.js";
-import { itemsList, pokemonDetail, pokemonSummary, type EvolutionNode } from "./catalogData.js";
+import { itemDetail, itemsList, pokemonDetail, pokemonSummary, type EvolutionNode } from "./catalogData.js";
+import { buildMapViews } from "./map.js";
 
 const catalog = await loadCatalog();
 /** Está na tabela do FireRed: o scraper só dá o texto de mochila de FRLG a quem está no items.json do pokefirered. */
@@ -103,4 +104,25 @@ test("Pokédex do site: a eclosão vai de ciclos×256+1 a (ciclos+1)×256 passos
   const hatch = (dex: number) => pokemonDetail(catalog, catalog.data.species(dex)!).dados.find((fact) => fact.nome === "Eclosão")?.valor;
   assert.equal(hatch(1), "5.121 a 5.376 passos");
   assert.equal(hatch(129), "1.281 a 1.536 passos");
+});
+
+test("itens do site: o preço de loja só aparece no que algum Poké Mart vende; o resto mostra só a venda (BuyMenu e SellItem)", () => {
+  const tiles = (name: string) => Object.fromEntries(itemDetail(catalog, catalog.itemByName.get(name)!).quadros.map((tile) => [tile.nome, tile.valor]));
+  assert.equal(tiles("nugget")["Preço na loja"], "Nenhuma loja vende");
+  assert.equal(tiles("nugget")["Vende por"], "₽5.000");
+  assert.equal(tiles("potion")["Preço na loja"], "₽300");
+  // o 2º andar da Celadon Dept. Store tem dois balcões: o das TMs e o dos itens
+  assert.equal(tiles("tm05")["Preço na loja"], "₽1.000");
+  assert.equal(tiles("hp-up")["Preço na loja"], "₽9.800");
+  const listed = new Map(itemsList(catalog).bolsos.flatMap((pocket) => pocket.itens.map((item) => [item.slug, item.preco])));
+  assert.equal(listed.get("nugget"), null);
+  assert.equal(listed.get("potion"), 300);
+});
+
+test("mapa do site: cada balcão do 2º andar da Celadon Dept. Store mostra a própria lista (itens ou TMs)", async () => {
+  const view = (await buildMapViews(catalog)).views.find((entry) => entry.id === "MAP_CELADON_CITY_DEPARTMENT_STORE_2F")!;
+  const shops = view.markers.filter((marker) => marker.shop).map((marker) => marker.shop!.map((entry) => entry.name));
+  assert.equal(shops.length, 2);
+  assert.ok(shops.some((shop) => shop.includes("tm05") && !shop.includes("potion")));
+  assert.ok(shops.some((shop) => shop.includes("great-ball") && !shop.includes("tm05")));
 });

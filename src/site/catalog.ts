@@ -88,6 +88,7 @@ export interface Catalog {
   itemSources: Map<string, Source[]>;
   learners: Map<string, Learner[]>;
   machineMove: Map<string, string>;
+  /** O que cada Poké Mart vende, pela lista do pokemart (o 2º andar da Celadon Dept. Store tem duas: itens e TMs). */
   martItems: Map<string, ItemData[]>;
   encounters(mapId: string): { method: string; rate: number; rows: EncounterRow[] }[];
   learnset(species: SpeciesData): VersionLearnset | undefined;
@@ -232,7 +233,7 @@ export async function loadCatalog(): Promise<Catalog> {
       const constant = args.find((arg) => arg.startsWith("ITEM_"));
       if (command === "pokemart" && args[0]) {
         const list = (world.scripts.scripts[args[0]] ?? []).map((row) => row[1]).filter((value): value is string => Boolean(value) && value !== "ITEM_NONE").map((value) => itemByConstant.get(value)).filter((value): value is ItemData => Boolean(value));
-        martItems.set(map, list);
+        martItems.set(args[0], list);
         for (const item of list) addItem(item.name, { map, label: mapLabel(map), detail: "À venda por ₽" + item.price });
       }
       if (!constant) continue;
