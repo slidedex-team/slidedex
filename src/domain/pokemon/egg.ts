@@ -119,6 +119,17 @@ export function createGiftEgg(data: EggDataSource, species: number, otId: number
 }
 
 /**
+ * RemoveIVIndexFromList (daycare.c:772): o InheritIVs passa o atributo sorteado como se fosse a posição na lista. Depois do
+ * primeiro, a lista já andou, então sai outro atributo e o sorteado pode sair de novo (o ovo herda só dois atributos).
+ */
+function removeIvIndex(ivs: number[], selected: number): void {
+  ivs[selected] = 0xff;
+  const temp = [...ivs];
+  let j = 0;
+  for (const iv of temp) if (iv !== 0xff) ivs[j++] = iv;
+}
+
+/**
  * _GiveEggFromDaycare: espécie e pais, personalidade (16 bits do ovo pendente | Random() << 16), três IVs herdados
  * (InheritIVs) e BuildEggMoveset (golpes de ovo e TMs do pai, golpes que os dois pais sabem e que o filhote aprende).
  */
@@ -133,7 +144,7 @@ export function createDaycareEgg(data: EggDataSource, parents: [PokemonInstance,
   for (let i = 0; i < 3; i++) {
     const pick = available[random16(rng) % (6 - i)]!;
     selected.push(pick);
-    available.splice(available.indexOf(pick), 1);
+    removeIvIndex(available, pick);
   }
   const ivs = { ...egg.ivs };
   const from = selected.map(() => random16(rng) % 2);

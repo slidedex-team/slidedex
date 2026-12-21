@@ -76,3 +76,15 @@ test("ovo: o Togepi do Water Labyrinth é um ovo de presente", () => {
   assert.equal(egg.metLocation, "Ovo especial");
   assert.equal(egg.friendship, data.species(175)!.eggCycles);
 });
+
+test("ovo: InheritIVs tira da lista pela posição (RemoveIVIndexFromList, daycare.c:772), então o atributo sorteado pode repetir", () => {
+  const father = mon(4, "male", 1, { ivs: { hp: 31, attack: 31, defense: 31, speed: 31, spAttack: 31, spDefense: 31 } });
+  const mother = mon(4, "female", 1, { ivs: { hp: 30, attack: 30, defense: 30, speed: 30, spAttack: 30, spDefense: 30 } });
+  // Random() sempre 0: sorteia a posição 0 três vezes. A lista [0..5] perde o HP, depois a posição 1 (a Defesa) e o Ataque
+  // sai duas vezes; os três vêm do primeiro da Day-Care.
+  const zero = { next32: () => 0, next16: () => 0 };
+  const egg = createDaycareEgg(data, [father, mother], 0x1234, 77, zero);
+  const own = createPokemon(data, { species: 4, level: 5, versionGroup: "firered-leafgreen", otId: 77, shiny: false }, { next32: () => 0 }).ivs;
+  assert.notEqual(own.defense, 31);
+  assert.deepEqual(egg.ivs, { ...own, hp: 31, attack: 31 });
+});

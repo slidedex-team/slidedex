@@ -14,7 +14,7 @@ import { GameData } from "../gamedata/GameData.js";
 import { SpriteRepository } from "../sprites/SpriteRepository.js";
 import { canUseFromBag } from "../trainers/presentBag.js";
 import { TrainerService } from "../trainers/TrainerService.js";
-import { decideEvolution, decideMove, machineCheck, pickerMon, useItemFromBag, usePokeFluteOnField } from "./itemFlow.js";
+import { askStopLearning, decideEvolution, decideMove, machineCheck, pickerMon, resumeMoveFlow, useItemFromBag, usePokeFluteOnField } from "./itemFlow.js";
 
 const data = await GameData.load();
 
@@ -219,4 +219,35 @@ test("pedra de evolução: quem segura a Everstone aparece normal na escolha (EV
   await useItemFromBag(container, "u1", "thunder-stone", 0);
   assert.equal((await pokemon.findById(owned.id))!.data.species, 25);
   assert.equal((await bag.get("u1"))["thunder-stone"], 1);
+});
+
+test("desistir do golpe pergunta antes: \"Parar de tentar ensinar X?\" no menu de equipe (StopLearningMovePrompt) e \"Parar de aprender X?\" na cena de evolução (MVSTATE_ASK_CANCEL)", async () => {
+  const { container, game, bag, pokemon } = await setup();
+  (container as { campaigns?: unknown }).campaigns = { get: async () => ({ state: { flags: ["FLAG_SYS_NATIONAL_DEX"] } }) };
+  const { owned: rattata } = await game.addPokemon("u1", createPokemon(data, { species: 19, level: 19, versionGroup: "firered-leafgreen", otId: 1, shiny: false }, seededRng(5)), null);
+  await bag.add("u1", "rare-candy", 1);
+  let text = textOf(await useItemFromBag(container, "u1", "rare-candy", 0));
+  assert.match(text, new RegExp(`"custom_id":"learn:u1:${rattata.id}:stop"`));
+  assert.doesNotMatch(text, new RegExp(`"learn:u1:${rattata.id}:-1"`), "o Não aprender não desiste direto");
+  text = textOf(await askStopLearning(container, "u1", rattata.id));
+  assert.match(text, /Parar de tentar ensinar \*\*Focus Energy\*\*\?/);
+  assert.match(text, new RegExp(`"learn:u1:${rattata.id}:-1"`));
+  assert.match(text, new RegExp(`"learn:u1:${rattata.id}:back"`));
+  assert.equal((await pokemon.findById(rattata.id))!.data.moves.length, 4);
+  text = textOf(await resumeMoveFlow(container, "u1", rattata.id));
+  assert.match(text, /está tentando aprender \*\*Focus Energy\*\*/);
+  text = textOf(await decideMove(container, "u1", rattata.id, -1));
+  assert.match(text, /não aprendeu o golpe \*\*Focus Energy\*\*/);
+  assert.match(text, /está evoluindo/);
+
+  const { owned: nincada } = await game.addPokemon("u1", createPokemon(data, { species: 290, level: 19, versionGroup: "firered-leafgreen", otId: 1, shiny: false }, seededRng(9)), null);
+  await bag.add("u1", "rare-candy", 1);
+  await useItemFromBag(container, "u1", "rare-candy", 1);
+  text = textOf(await decideEvolution(container, "u1", nincada.id, true));
+  assert.match(text, /está tentando aprender \*\*Double Team\*\*/);
+  text = textOf(await askStopLearning(container, "u1", nincada.id));
+  assert.match(text, /Parar de aprender \*\*Double Team\*\*\?/);
+  text = textOf(await decideMove(container, "u1", nincada.id, -1));
+  assert.match(text, /não aprendeu \*\*Double Team\*\*\./);
+  assert.doesNotMatch(text, /não aprendeu o golpe/);
 });

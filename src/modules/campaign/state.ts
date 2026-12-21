@@ -121,14 +121,14 @@ export type ScriptPause =
   /** ShowWirelessCommunicationScreen: a tela de comunicação sem fio do monitor do Cable Club, até fechar. */
   | { kind: "wireless" }
   /** Tutor de golpes (ChooseMonForMoveTutor): escolhe o Pokémon e, se ele já sabe 4 golpes, qual esquecer. */
-  | { kind: "tutor"; move: string; pokemonId?: number }
+  | { kind: "tutor"; move: string; pokemonId?: number; /** StopLearningMovePrompt: "Parar de tentar ensinar X?" */ stopping?: boolean }
   /**
    * Escolher um Pokémon da equipe (VAR_0x8004 = posição, PARTY_SIZE = desistiu).
    * half: ChooseHalfPartyForBattle, os 3 que lutam com o treinador do e-Reader (VAR_RESULT = 0 se desistiu).
    */
   | { kind: "party"; purpose: "daycare" | "choose" | "relearn" | "half" }
   /** TeachMoveRelearnerMove: a lista dos golpes de nível que ele já passou; com 4 golpes, qual esquecer (move escolhido). */
-  | { kind: "relearn"; pokemonId: number; move?: string }
+  | { kind: "relearn"; pokemonId: number; move?: string; /** MENU_STATE_PRINT_STOP_TEACHING: "Parar de aprender X?" */ stopping?: boolean }
   /** SelectMoveDeleterMove: o resumo na página de golpes para escolher qual esquecer (VAR_0x8005, MAX_MON_MOVES = desistiu). */
   | { kind: "forget-move"; pokemonId: number }
   /**

@@ -53,7 +53,9 @@ export type BattleMenu =
   | { kind: "bag"; pocket?: Pocket; cursor?: number }
   | { kind: "party"; cursor?: number }
   | { kind: "item-target"; item: string; cursor?: number }
-  | { kind: "item-move"; item: string; partyIndex: number };
+  | { kind: "item-move"; item: string; partyIndex: number }
+  /** Cmd_yesnoboxstoplearningmove: "Parar de aprender X?" antes de desistir do golpe novo. */
+  | { kind: "stop-learn" };
 
 const locks = new Map<string, Promise<unknown>>();
 
@@ -113,7 +115,9 @@ function menuRows(container: Container, userId: string, view: BattleView, menu: 
     const member = view.party[view.pendingMoveLearn.partyIndex];
     // os golpes do Pokémon da equipe (a tela de resumo do jogo); HM não pode ser esquecido (IsHMMove2)
     const buttons = view.pendingMoveLearn.known.map((move, index) => withEmoji(button(userId, `Esquecer ${moveName(move)}`, ["learn", index], ButtonStyle.Secondary, isHmMove(move)), moveEmoji(move)));
-    return [row(...buttons), row(button(userId, `${member?.name ?? ""} não aprende ${moveName(view.pendingMoveLearn.move)}`, ["learn", -1], ButtonStyle.Danger))];
+    // STRINGID_STOPLEARNINGMOVE (BattleScript_AskToLearnMove): "Sim" não aprende, "Não" volta para a escolha
+    if (menu.kind === "stop-learn") return [row(button(userId, "Sim", ["learn", -1], ButtonStyle.Danger), button(userId, "Não", ["menu", "main"]))];
+    return [row(...buttons), row(button(userId, `${member?.name ?? ""} não aprende ${moveName(view.pendingMoveLearn.move)}`, ["menu", "stop-learn"], ButtonStyle.Danger))];
   }
   const back = button(userId, "Voltar", ["menu", "main"]);
   switch (menu.kind) {
@@ -142,6 +146,7 @@ function menuRows(container: Container, userId: string, view: BattleView, menu: 
       return [row(back)];
     case "item-move":
       return [row(...view.player.moves.map((slot, index) => withEmoji(button(userId, `${moveName(slot.move)} ${slot.pp}/${slot.maxPp}`, ["use", menu.item, menu.partyIndex, index]), moveEmoji(slot.move)))), row(back)];
+    case "stop-learn":
     case "main":
       // Safari Zone (HandleInputChooseAction da Safari): BALL, ISCA, PEDRA e FUGIR
       if (view.safari)
@@ -171,7 +176,9 @@ function plain(line: string): string {
   return line.replace(/^-# /, "").replace(/\*\*/g, "").replace(/<@!?\d+>/g, "").replace(/<a?:\w+:\d+>\s?/g, "").trim();
 }
 
-function sceneTextbox(view: BattleView, log: string[], menu: BattleMenu): SceneTextbox | { mode: "moves"; cursor?: number } {
+function sceneTextbox(container: Container, view: BattleView, log: string[], menu: BattleMenu): SceneTextbox | { mode: "moves"; cursor?: number } {
+  const learning = view.awaiting === "move-learn" && menu.kind === "stop-learn" ? view.pendingMoveLearn?.move : undefined;
+  if (learning) return { mode: "message", text: `Parar de aprender ${container.gameData.move(learning)?.displayName ?? learning}?` };
   if (view.awaiting === "action" && menu.kind === "fight") return { mode: "moves", cursor: 0 };
   if (view.awaiting === "action" && menu.kind === "target") return { mode: "moves", cursor: menu.moveIndex };
   if (view.awaiting === "action" && menu.kind === "main") return view.safari ? { mode: "message", text: "O que você vai fazer?" } : { mode: "action", cursor: 0, name: view.player.name };
@@ -358,7 +365,7 @@ export async function battleCard(container: Container, userId: string, view: Bat
   }
   const npc = options.npc;
   if (npc?.meta.intro && view.awaiting === "action") return npcIntroCard(container, userId, view, log, options, npc);
-  const scene = battleScene(container, view, options, sceneTextbox(view, log, menu));
+  const scene = battleScene(container, view, options, sceneTextbox(container, view, log, menu));
   const gif = await turnGif(container, view, options, scene).catch((error: unknown) => {
     container.logger?.warn("Falha ao animar o turno", error);
     return undefined;
@@ -382,7 +389,7 @@ export async function battleCard(container: Container, userId: string, view: Bat
  * e quando ele termina a mensagem vira a tela de Pokémon, como no jogo.
  */
 async function faintedTurnCard(container: Container, userId: string, view: BattleView, log: string[], options: BattleCardOptions, menu: BattleMenu, version: number): Promise<V2Payload> {
-  const scene = battleScene(container, view, options, sceneTextbox(view, log, menu));
+  const scene = battleScene(container, view, options, sceneTextbox(container, view, log, menu));
   const gif = await turnGif(container, view, options, scene).catch((error: unknown) => {
     container.logger?.warn("Falha ao animar o turno", error);
     return undefined;
@@ -421,8 +428,10 @@ function assembleBattleCard(
   }
   card.addSeparatorComponents(separator());
   const targetMove = menu.kind === "target" ? view.player.moves[menu.moveIndex]?.move : undefined;
-  const prompt =
-    view.awaiting !== "action"
+  const stopLearning = view.awaiting === "move-learn" && menu.kind === "stop-learn" ? view.pendingMoveLearn?.move : undefined;
+  const prompt = stopLearning
+    ? `Parar de aprender **${container.gameData.move(stopLearning)?.displayName ?? stopLearning}**?`
+    : view.awaiting !== "action"
       ? null
       : menu.kind === "main"
         ? `O que ${monMention(container, view.player.species, view.player.name)} vai fazer?`
