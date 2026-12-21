@@ -1966,12 +1966,29 @@ export async function whiteOut(host: ScriptHost): Promise<void> {
   await runSilently(host, "EventScript_ResetEliteFour", mapEntry);
   resetStateAfterWarpOut(state);
   const center = respawnPoint(host.world, state.respawn);
+  // FieldCB_RushInjuredPokemonToCenter (field_screen_effect.c:387): o texto de quem correu para o Centro (ou para casa) e,
+  // depois, EventScript_AfterWhiteOutHeal (a enfermeira) ou EventScript_AfterWhiteOutMomHeal (white_out.inc)
+  const rushed = " protegendo os Pokémon exaustos e desmaiados de mais danos…";
   if (center) {
     await mapEntry.enterMap(host, center.map, center.x, center.y, "up");
-    state.frames.push({ ...snapshot(host, "Seus Pokémon foram curados e estão em plena forma."), speaker: { name: "Enfermeira", emoji: npcEmoji("OBJ_EVENT_GFX_NURSE", "👩‍⚕️") } });
+    state.frames.push(snapshot(host, host.playerName + " correu para um Centro Pokémon," + rushed));
+    const nurse = { name: "Enfermeira", emoji: npcEmoji("OBJ_EVENT_GFX_NURSE", "👩‍⚕️") };
+    state.frames.push({ ...snapshot(host, "Primeiro, você deve restaurar a saúde dos seus Pokémon."), speaker: nurse });
+    const healed = "Seus Pokémon foram curados e estão em plena forma.";
+    // EventScript_AfterWhiteOutHealMsgPreBrock: antes da insígnia do Brock a enfermeira lembra das Potions
+    const advice = hasFlag(state, "FLAG_DEFEATED_BROCK")
+      ? healed + " Esperamos que você se saia bem!"
+      : healed + " Se a energia dos seus Pokémon, o HP, estiver baixa, venha nos ver. Se você pretende ir longe, é bom comprar algumas Potions no Poké Mart. Esperamos que você se saia bem!";
+    state.frames.push({ ...snapshot(host, advice), speaker: nurse });
   } else {
     await mapEntry.enterMap(host, "MAP_PALLET_TOWN_PLAYERS_HOUSE_1F", 8, 5, "up");
-    state.frames.push({ ...snapshot(host, host.playerName + "! Você precisa descansar um pouco… Pronto, seus Pokémon estão ótimos! Cuide-se!"), speaker: { name: "Mamãe", emoji: npcEmoji("OBJ_EVENT_GFX_MOM", "👩") } });
+    state.frames.push(snapshot(host, host.playerName + " correu de volta para casa," + rushed));
+    const mom = { name: "Mamãe", emoji: npcEmoji("OBJ_EVENT_GFX_MOM", "👩") };
+    state.frames.push({ ...snapshot(host, host.playerName + "! " + (host.female ? "Bem-vinda" : "Bem-vindo") + " de volta. Parece que você passou por uma bela experiência. Talvez seja bom descansar um pouco."), speaker: mom });
+    state.frames.push({
+      ...snapshot(host, "Ah, que bom! Você e seus Pokémon estão ótimos. Acabei de falar com o Prof. Oak. Ele disse que a energia dos Pokémon é medida em HP. Se seus Pokémon perderem HP, dá para recuperar em qualquer Centro Pokémon. Se você vai viajar para longe, o Treinador esperto leva Potions do Poké Mart. Me deixe orgulhosa, " + (host.female ? "querida" : "querido") + "! Cuide-se!"),
+      speaker: mom,
+    });
   }
   state.pendingFrameScript = false;
 }

@@ -872,3 +872,27 @@ test("cooldown dos encontros: a White Flute encurta a espera de passos e a Black
   assert.equal(stepsAfter(6), 6, "sem flauta a espera de 6 passos já passou");
   assert.equal(stepsAfter(6, ["FLAG_SYS_BLACK_FLUTE_ACTIVE"]), 7, "com a Black Flute a espera é de 12 passos");
 });
+
+test("whiteout: FieldCB_RushInjuredPokemonToCenter e EventScript_AfterWhiteOutHeal/MomHeal (field_screen_effect.c:387, white_out.inc)", async () => {
+  const said = (host: ScriptHost) => host.state.frames.map((frame) => frame.text).join("\n");
+  const center = (await start()).host;
+  center.state.respawn = "HEAL_LOCATION_PEWTER_CITY";
+  center.state.frames = [];
+  await whiteOut(center);
+  assert.match(said(center), /correu para um Centro Pokémon, protegendo os Pokémon exaustos e desmaiados/);
+  assert.match(said(center), /Primeiro, você deve restaurar a saúde dos seus Pokémon/);
+  assert.match(said(center), /comprar algumas Potions/, "antes da insígnia do Brock (EventScript_AfterWhiteOutHealMsgPreBrock)");
+  const later = (await start()).host;
+  later.state.respawn = "HEAL_LOCATION_PEWTER_CITY";
+  later.state.flags.push("FLAG_DEFEATED_BROCK");
+  later.state.frames = [];
+  await whiteOut(later);
+  assert.doesNotMatch(said(later), /Potions/);
+  assert.match(said(later), /Esperamos que você se saia bem!/);
+  const home = (await start()).host;
+  home.state.frames = [];
+  await whiteOut(home);
+  assert.equal(home.state.map, "MAP_PALLET_TOWN_PLAYERS_HOUSE_1F");
+  assert.match(said(home), /correu de volta para casa/);
+  assert.match(said(home), /a energia dos Pokémon é medida em HP/);
+});
