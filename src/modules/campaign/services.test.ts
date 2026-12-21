@@ -769,3 +769,43 @@ test("Braille: o poema da Sapphire Room vira uma fala só e as direções do Dot
   await startScript(host, "SixIsland_DottedHole_B1F_EventScript_BrailleUp", mapEntry);
   assert.match(host.state.frames.map((frame) => frame.text).join(" "), /“CIMA”/);
 });
+
+test("Move Maniac (Two Island): com os dois cogumelos pergunta qual entregar e só cobra depois de ensinar (TwoIsland_House/scripts.inc)", async () => {
+  const party: PartyMember[] = [{ id: 7, dex: 4, level: 20, name: "Charmander", moves: ["scratch", "growl", "ember", "smokescreen"] }];
+  const { host } = serviceHost(party);
+  const removed: [string, number][] = [];
+  host.hasItem = async (constant, quantity) => (constant === "ITEM_BIG_MUSHROOM" && quantity === 1) || (constant === "ITEM_TINY_MUSHROOM" && quantity <= 2);
+  host.removeItem = async (constant, quantity) => {
+    removed.push([constant, quantity]);
+    return true;
+  };
+  host.relearnableMoves = async () => ["metal-claw"];
+  await startScript(host, "TwoIsland_House_EventScript_MoveManiac", mapEntry);
+  assert.equal(pauseOf(host)?.kind, "yesno");
+  await answerScript(host, 1, mapEntry);
+  assert.deepEqual(pauseOf(host), { kind: "party", purpose: "relearn" });
+  host.state.vars.VAR_0x8004 = 0;
+  await resumeScript(host);
+  assert.deepEqual(pauseOf(host), { kind: "relearn", pokemonId: 7 });
+  assert.deepEqual(removed, [], "nada é cobrado antes de ensinar");
+  host.state.vars.VAR_0x8004 = 1;
+  await resumeScript(host);
+  // MULTICHOICE_MUSHROOMS (script_menu.c:411): gText_2Tinymushrooms e gText_1BigMushroom (strings.c:530-531)
+  assert.deepEqual(pauseOf(host), { kind: "choice", options: ["2 TinyMushrooms", "1 Big Mushroom"], x: 0, y: 0 });
+  await answerScript(host, 0, mapEntry);
+  assert.deepEqual(removed, [["ITEM_TINY_MUSHROOM", 2]]);
+  assert.equal(host.state.script, undefined);
+
+  removed.length = 0;
+  await startScript(host, "TwoIsland_House_EventScript_MoveManiac", mapEntry);
+  await answerScript(host, 1, mapEntry);
+  host.state.vars.VAR_0x8004 = 0;
+  await resumeScript(host);
+  host.state.vars.VAR_0x8004 = 0;
+  await resumeScript(host);
+  assert.deepEqual(pauseOf(host), { kind: "party", purpose: "relearn" }, "desistiu do golpe: volta para a escolha do Pokémon");
+  host.state.vars.VAR_0x8004 = 6;
+  await resumeScript(host);
+  assert.deepEqual(removed, []);
+  assert.equal(host.state.script, undefined);
+});
