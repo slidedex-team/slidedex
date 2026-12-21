@@ -109,6 +109,21 @@ test("caixa de correio: MANDAR P/ MOCHILA apaga a mensagem e DAR só vai para qu
   assert.equal(mailbox(state).length, 0);
 });
 
+test("carta com o bolso de Itens cheio: nem a caixa de correio nem o Pokémon a soltam para a mochila (player_pc.c:635, party_menu.c:3707)", async () => {
+  const { container, bag, pokemon, campaigns, add } = await setup();
+  const state = (await campaigns.get("u1"))!.state;
+  for (const item of data.allItems.filter((entry) => entry.pocket === "items" && !entry.name.endsWith("-mail")).slice(0, 42)) await bag.add("u1", item.name, 1);
+  const mail = { item: "dream-mail", words: mailWordsFromLines(["Boa", "noite"]), author: "Misty", species: 120 };
+  state.mail = { box: [mail] };
+  assert.deepEqual(await mailboxToBag(container, state, "u1", 0), { ok: false, reason: "A mochila está cheia." });
+  assert.equal(mailbox(state).length, 1);
+  const owned = await add("u1", 25);
+  assert.equal((await mailboxToPokemon(container, state, owned, 0)).ok, true);
+  assert.deepEqual(await takeMail(container, state, (await pokemon.findById(owned.id))!, "bag"), { ok: false, reason: "A mochila está cheia. O item do Pokémon não pôde ser retirado." });
+  assert.equal((await pokemon.findById(owned.id))!.data.heldItem, "dream-mail");
+  assert.equal((await bag.get("u1"))["dream-mail"], undefined);
+});
+
 test("troca: o Pokémon com carta leva a mensagem para o save de quem recebe", async () => {
   const { container, bag, pokemon, campaigns, add } = await setup();
   const owned = await add("u1", 25);

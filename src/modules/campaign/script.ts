@@ -66,6 +66,8 @@ export interface ScriptHost {
   addItem(constant: string, quantity: number): Promise<boolean>;
   removeItem(constant: string, quantity: number): Promise<boolean>;
   hasItem(constant: string, quantity: number): Promise<boolean>;
+  /** CheckBagHasSpace: a pilha não passa de 999 e há espaço no bolso para um tipo novo. */
+  itemSpace?(constant: string, quantity: number): Promise<boolean>;
   /** A mochila inteira (nome do item -> quantidade), para perguntas como "tem alguma Berry?". */
   bagItems?(): Promise<Record<string, number>>;
   giveMon(dex: number, level: number): Promise<number | undefined>;
@@ -1376,9 +1378,11 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
       state.vars.VAR_RESULT = (await host.hasItem(itemArg(host, args[0]!), Number(value(host, args[1] ?? "1")) || 1)) ? 1 : 0;
       return "next";
     case "checkitemspace": {
-      // CheckBagHasSpace (pokefirered item.c:184): só cabe se a pilha do item não passar de 999
+      // CheckBagHasSpace (pokefirered item.c:167): a pilha não passa de 999 e um tipo novo precisa de espaço no bolso
+      const item = itemArg(host, args[0]!);
       const count = Number(value(host, args[1] ?? "1")) || 1;
-      state.vars.VAR_RESULT = (await host.hasItem(itemArg(host, args[0]!), BAG_ITEM_LIMIT + 1 - count)) ? 0 : 1;
+      const space = host.itemSpace ? await host.itemSpace(item, count) : !(await host.hasItem(item, BAG_ITEM_LIMIT + 1 - count));
+      state.vars.VAR_RESULT = space ? 1 : 0;
       return "next";
     }
     case "checkpartymove": {

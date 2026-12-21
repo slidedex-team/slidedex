@@ -14,6 +14,7 @@ import * as crush from "./berryCrush.js";
 import * as jump from "./pokemonJump.js";
 import * as dodrio from "./dodrio.js";
 import { LIMITS, TITLES } from "./info.js";
+import { addBagItem, bagHasSpace } from "../items/bagSpace.js";
 import { clip } from "../../shared/text.js";
 
 export { LIMITS, TITLES };
@@ -384,28 +385,39 @@ export async function applyResults(container: Container, room: MinigameRoom, ran
     if (tripped.length) lines.push("💥 " + tripped.join(", ") + (tripped.length > 1 ? " tropeçaram" : " tropeçou") + " no cipó.");
     lines.push("**Pontos:** " + game.score + " · **Pulos seguidos:** " + game.jumpsInRow + " · **Excelentes seguidos:** " + game.excellentsRecord);
     const prize = jump.jumpPrize(game.score, random);
+    const full: string[] = [];
     for (const player of room.players) {
       await updateCampaign(container, player.userId, (records) => {
         const best = records.pokemonJump ?? { jumpsInRow: 0, bestScore: 0, excellentsInRow: 0 };
         records.pokemonJump = { jumpsInRow: Math.max(best.jumpsInRow, game.jumpsInRow), bestScore: Math.max(best.bestScore, game.score), excellentsInRow: Math.max(best.excellentsInRow, game.excellentsRecord) };
       });
-      if (prize) await container.bag.add(player.userId, prize.item, prize.quantity);
+      if (!prize) continue;
+      // GetQuantityLimitedByBag (pokemon_jump.c:2654): só entra o que cabe; sem espaço nenhum, "You can't hold any more!"
+      const bag = await container.bag.get(player.userId);
+      let quantity = prize.quantity;
+      while (quantity && !bagHasSpace(container.gameData, bag, prize.item, quantity)) quantity--;
+      if (quantity) await container.bag.add(player.userId, prize.item, quantity);
+      if (quantity < prize.quantity) full.push(player.name);
     }
     if (prize) lines.push("🎁 Todos ganharam " + prize.quantity + " " + container.emojis.item(prize.item) + " **" + (container.gameData.item(prize.item)?.displayName ?? prize.item) + "**.");
+    if (full.length) lines.push("🎒 " + full.join(", ") + ": não dá para carregar mais!");
     else lines.push("-# Com 5000 pontos ou mais cada um ganha Berries.");
   } else if (room.dodrio) {
     const game = room.dodrio;
     const ranked = game.players.map((player, index) => ({ player, index, score: dodrio.dodrioScore(player) })).sort((a, b) => b.score - a.score);
     for (const [place, entry] of ranked.entries()) lines.push(place + 1 + ". **" + entry.player.name + "** " + entry.score + " pts · 🔵" + entry.player.picked[0] + " 🟢" + entry.player.picked[1] + " 🟡" + entry.player.picked[2] + " · perdidas " + entry.player.missed);
     const prize = dodrio.dodrioPrize(game, random);
+    const full: string[] = [];
     for (const [index, player] of game.players.entries()) {
       await updateCampaign(container, player.userId, (records) => {
         const best = records.dodrio ?? { berriesPicked: 0, bestScore: 0, berriesPickedInRow: 0 };
         records.dodrio = { berriesPicked: Math.max(best.berriesPicked, dodrio.berriesPicked(player)), bestScore: Math.max(best.bestScore, dodrio.dodrioScore(player)), berriesPickedInRow: Math.max(best.berriesPickedInRow, player.maxInRow) };
       });
-      if (prize?.winners.includes(index)) await container.bag.add(player.userId, prize.item, 1);
+      // TryGivePrize (dodrio_berry_picking.c:2881): sem espaço, PRIZE_NO_ROOM e nada entra
+      if (prize?.winners.includes(index) && !(await addBagItem(container, player.userId, prize.item, 1))) full.push(player.name);
     }
     if (prize) lines.push("🎁 " + prize.winners.map((index) => game.players[index]!.name).join(", ") + " ganhou 1 " + container.emojis.item(prize.item) + " **" + (container.gameData.item(prize.item)?.displayName ?? prize.item) + "**.");
+    if (full.length) lines.push("🎒 " + full.join(", ") + ": não dá para carregar mais!");
     else lines.push("-# Quem fizer mais pontos, com 3000 ou mais, ganha uma Berry.");
   }
   const game = room.crush ? "Berry Crush" : room.jump ? "Pokémon Jump" : "Dodrio Berry Picking";

@@ -59,3 +59,23 @@ test("held item: dar tira da mochila, trocar devolve o antigo e tirar guarda de 
   assert.equal((await takeHeldItem(container, "u1", mon)).ok, false);
   assert.equal((await giveHeldItem(container, "u1", mon, "tm39")).ok, false);
 });
+
+test("held item: com o bolso cheio o item fica com o Pokémon, ao tirar e ao trocar (TryTakeMonItem, party_menu.c:1640/3496)", async () => {
+  const { container, bag, pokemon, owned } = await setup();
+  const others = data.allItems.filter((item) => item.pocket === "items" && item.name !== "potion" && item.name !== "antidote").slice(0, 42);
+  for (const item of others) await bag.add("u1", item.name, 1);
+  await pokemon.update(owned.id, { ...owned.data, heldItem: "potion" });
+  let mon = (await pokemon.findById(owned.id))!;
+  assert.deepEqual(await takeHeldItem(container, "u1", mon), { ok: false, reason: "A mochila está cheia. O item do Pokémon não pôde ser retirado." });
+  assert.equal((await pokemon.findById(owned.id))!.data.heldItem, "potion");
+  // trocar por um item que tem 2: o antigo não tem onde entrar e o novo volta
+  await bag.add("u1", others[0]!.name, 1);
+  assert.equal((await giveHeldItem(container, "u1", mon, others[0]!.name)).ok, false);
+  mon = (await pokemon.findById(owned.id))!;
+  assert.equal(mon.data.heldItem, "potion");
+  assert.equal((await bag.get("u1"))[others[0]!.name], 2);
+  // trocar pelo último de um tipo libera o espaço (RemoveBagItem antes do AddBagItem)
+  const swap = await giveHeldItem(container, "u1", mon, others[1]!.name);
+  assert.deepEqual(swap, { ok: true, given: others[1]!.name, returned: "potion" });
+  assert.equal((await bag.get("u1")).potion, 1);
+});
