@@ -190,6 +190,9 @@ export function startMap(data: any): () => void {
         entry.gone = gone;
         entry.node.classList.toggle("mk-gone", gone);
       }
+      // com o balão "!!" do VS Seeker, o alfinete sai: o balão fica no lugar dele, em cima da cabeça como no jogo
+      const rematch = scene.rematch(entry.oid);
+      if (entry.node.classList.contains("rematch") !== rematch) entry.node.classList.toggle("rematch", rematch);
     }
   });
 

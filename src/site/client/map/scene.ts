@@ -420,6 +420,8 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
     },
     spotOf,
     gone,
+    /** O VS Seeker achou revanche com ele: o balão "!!" está em cima da cabeça. */
+    rematch: (id: string) => Boolean(actors.get(id)?.a.revanche),
     /** Algo fora da câmera mudou (a camada voltou para a página): desenha de novo. */
     invalidate: () => (dirty = true),
     /** Chamado a cada quadro (o mapa move os marcadores de quem anda). */

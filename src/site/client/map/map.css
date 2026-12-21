@@ -93,6 +93,7 @@
 .mk.flash::before{animation:flash 1.2s ease-out 2}
 @keyframes flash{0%{background:rgba(255,211,77,.9)}100%{background:transparent}}
 .mk.later .pin{opacity:.55;filter:grayscale(.6)}
+.mk.rematch .pin{display:none}
 .mk.live .pin{box-shadow:0 0 0 calc(1.5px*var(--inv)) #fff,0 0 0 calc(4px*var(--inv)) rgba(232,154,0,.75)}
 .mk.you{--k:var(--red);z-index:2}
 /* de longe (Kanto inteiro), as pessoas, placas, portas e itens somem: ficam você, os jogadores e os eventos */
