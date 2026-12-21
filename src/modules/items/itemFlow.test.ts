@@ -132,3 +132,22 @@ test("Sacred Ash revive todos os desmaiados com HP cheio e só gasta se alguém 
   assert.match(textOf(await useItemFromBag(container, "u1", "sacred-ash", 0)), /Não teria nenhum efeito/);
   assert.equal((await bag.get("u1"))["sacred-ash"], 1);
 });
+
+test("TM some da mochila ao ensinar, HM fica, incompatível e golpe repetido não gastam (party_menu.c, CanMonLearnTMHM)", async () => {
+  const { container, game, bag, pokemon } = await setup();
+  const { owned } = await game.addPokemon("u1", createPokemon(data, { species: 7, level: 5, versionGroup: "firered-leafgreen", otId: 1, shiny: false }, seededRng(8)), null);
+  await bag.add("u1", "tm03", 2);
+  await bag.add("u1", "hm03", 1);
+  await bag.add("u1", "tm38", 1);
+  assert.ok(owned.data.moves.length < 4);
+  assert.match(textOf(await useItemFromBag(container, "u1", "tm03", 0)), /aprendeu/);
+  assert.equal((await bag.get("u1"))["tm03"], 1);
+  assert.match(textOf(await useItemFromBag(container, "u1", "tm03", 0)), /já conhece/);
+  assert.equal((await bag.get("u1"))["tm03"], 1);
+  assert.match(textOf(await useItemFromBag(container, "u1", "tm38", 0)), /não é compatível/);
+  assert.equal((await bag.get("u1"))["tm38"], 1);
+  assert.ok((await pokemon.findById(owned.id))!.data.moves.length < 4);
+  assert.match(textOf(await useItemFromBag(container, "u1", "hm03", 0)), /aprendeu/);
+  assert.equal((await bag.get("u1"))["hm03"], 1);
+  assert.ok((await pokemon.findById(owned.id))!.data.moves.some((slot) => slot.move === "surf"));
+});
