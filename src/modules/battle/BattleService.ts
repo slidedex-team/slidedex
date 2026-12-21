@@ -504,12 +504,15 @@ async function finalize(container: Container, row: BattleRow, outcome: BattleOut
   }
   await container.bag.consume(row.userId, consumed);
   if (outcome.type === "caught") {
+    // trysetcaughtmondexflags: a primeira captura da espécie mostra que os dados entraram na Pokédex (STRINGID_PKMNDATAADDEDTODEX)
+    const newEntry = !(await caughtSpecies(container, row.userId)).has(outcome.pokemon.species);
     const { owned, location } = await container.game.addPokemon(row.userId, outcome.pokemon, row.guildId);
     // HandleSetPokedexFlag(FLAG_SET_CAUGHT, personality) da captura (battle_script_commands.c:9657)
     await container.pokedex?.markCaught(row.userId, [{ species: outcome.pokemon.species, personality: outcome.pokemon.personality }]);
     caught = owned.id;
     container.activity?.({ kind: "caught", userId: row.userId, pokemon: outcome.pokemon });
     const name = container.gameData.species(outcome.pokemon.species)?.displayName ?? "";
+    if (newEntry) extra.push(`Os dados de ${monMention(container, outcome.pokemon.species, name)} foram registrados na Pokédex.`);
     if (location === "party") extra.push(`-# 📥 ${monMention(container, outcome.pokemon.species, name)} entrou na sua equipe (#${owned.index}).`);
     else extra.push(`${monMention(container, outcome.pokemon.species, name)} foi transferido para o PC de alguém.`, `-# 📥 #${owned.index} no PC.`);
   }

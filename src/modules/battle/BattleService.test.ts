@@ -127,3 +127,15 @@ test("Repeat Ball e a bolinha da healthbox olham a Pokédex (FLAG_GET_CAUGHT, ba
   const state = JSON.parse((await battles.get("u1"))!.state) as { wildAlreadyCaught: boolean };
   assert.equal(state.wildAlreadyCaught, true, "o Pidgey já capturado e depois solto continua na Pokédex");
 });
+
+test("captura: só a primeira de cada espécie registra os dados na Pokédex (trysetcaughtmondexflags, STRINGID_PKMNDATAADDEDTODEX)", async () => {
+  for (const before of [false, true]) {
+    const { container, bag } = await setup();
+    (container as { pokedex?: unknown }).pokedex = { get: async () => ({ seen: new Set([16]), caught: new Set(before ? [16] : []) }), markSeen: async () => {}, markCaught: async () => {} };
+    await bag.add("u1", "master-ball", 1);
+    await startBattle(container, "u1", spawnOf(16, 3), "c");
+    const json = textOf((await battleAction(container, "u1", { kind: "item", item: "master-ball" }))!);
+    assert.match(json, /foi capturado/);
+    assert.equal(/registrados na Pokédex/.test(json), !before, before ? "já capturado antes" : "primeiro Pidgey");
+  }
+});
