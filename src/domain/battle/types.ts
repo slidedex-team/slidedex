@@ -37,6 +37,8 @@ export interface WildBattleInput {
   alreadyCaught: (species: number) => boolean;
   seed?: number;
   playerOtId?: number;
+  /** Nome do jogador (IsOtherTrainer compara o OT ID e o nome). */
+  playerName?: string;
   /** EXP em Dobro (evento do SlideDex): toda EXP da batalha vale isto vezes (ausente = 1). */
   expBonus?: number;
   /** insígnias do jogador: Pokémon de outro treinador acima do nível permitido podem desobedecer */

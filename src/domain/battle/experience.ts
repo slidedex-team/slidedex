@@ -14,6 +14,8 @@ export interface ExpRecipient {
   party: PokemonInstance[];
   pendingMoves: PendingMoveLearn[];
   playerOtId: number | null;
+  /** Nome do jogador (MON_DATA_OT_NAME de quem é dele); ausente = só o OT ID decide. */
+  playerName?: string;
   /** EXP em Dobro (evento do SlideDex): toda EXP da batalha vale isto vezes (ausente = 1). */
   expBonus?: number;
 }
@@ -59,8 +61,16 @@ export function gainEvs(core: BattleCore, instance: PokemonInstance, yields: Sta
   return gained;
 }
 
-export function isTraded(instance: PokemonInstance, playerOtId: number | null): boolean {
-  return playerOtId !== null && instance.otId !== playerOtId;
+/**
+ * IsTradedMon / IsOtherTrainer (pokemon.c): é de outro treinador se o OT ID não é o do jogador ou, com o mesmo ID, se o
+ * MON_DATA_OT_NAME difere do nome do jogador (o laço compara só até o fim do nome do OT). Sem o nome guardado no Pokémon
+ * ou sem o nome do jogador, vale só o ID.
+ */
+export function isTraded(instance: Pick<PokemonInstance, "otId" | "otName">, playerOtId: number | null, playerName?: string): boolean {
+  if (playerOtId === null) return false;
+  if (instance.otId >>> 0 !== playerOtId >>> 0) return true;
+  if (!instance.otName || playerName === undefined) return false;
+  return !playerName.startsWith(instance.otName);
 }
 
 export function awardExperience(core: BattleCore): void {
@@ -104,7 +114,7 @@ export function distributeExperience(
     if (expShare) amount += share.expShare;
     if (holdEffectOf(core.data, instance.heldItem).effect === "LUCKY_EGG") amount = Math.trunc((amount * 150) / 100);
     if (trainer) amount = Math.trunc((amount * 150) / 100);
-    const boosted = isTraded(instance, recipient.playerOtId);
+    const boosted = isTraded(instance, recipient.playerOtId, recipient.playerName);
     if (boosted) amount = Math.trunc((amount * 150) / 100);
     if (recipient.expBonus && recipient.expBonus > 1) amount = Math.trunc(amount * recipient.expBonus);
     core.emit({ type: "exp-gained", partyIndex: index, amount });

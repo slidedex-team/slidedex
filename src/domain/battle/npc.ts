@@ -128,6 +128,7 @@ export class NpcBattle extends TrainerBattle {
       moneyMultiplier: 1,
       paydayMoney: 0,
       playerOtId: input.player.otId ?? null,
+      ...(input.player.name !== undefined ? { playerName: input.player.name } : {}),
       ...(input.expBonus && input.expBonus > 1 ? { expBonus: input.expBonus } : {}),
       ...(input.player.badges ? { playerBadges: [...input.player.badges] } : {}),
       ...(input.trainerTower ? { trainerTower: true } : {}),
@@ -643,7 +644,7 @@ export class NpcBattle extends TrainerBattle {
     const player = state.trainers[npc.player]!;
     distributeExperience(
       core,
-      { party: player.party, pendingMoves: npc.pendingMoves, playerOtId: npc.playerOtId, ...(npc.expBonus ? { expBonus: npc.expBonus } : {}) },
+      { party: player.party, pendingMoves: npc.pendingMoves, playerOtId: npc.playerOtId, ...(npc.playerName !== undefined ? { playerName: npc.playerName } : {}), ...(npc.expBonus ? { expBonus: npc.expBonus } : {}) },
       speciesOf(this.data, instance),
       instance.level,
       sentPokesFor(npc, battler),

@@ -55,3 +55,12 @@ test("com a 8ª insígnia, Pokémon do próprio jogador ou batalha sem insígnia
 test("nível dentro do limite das insígnias (6ª = 70) obedece", () => {
   assert.equal(disobeyed({ playerBadges: [true, true, true, true, true, true, false, false] }, 999), 0);
 });
+
+test("IsOtherTrainer: mesmo OT ID com outro nome de OT desobedece; nome igual ou sem nome guardado obedece", () => {
+  const badges = { playerBadges: Array(8).fill(false), playerName: "ASH" };
+  const party = (overrides: Partial<PokemonInstance>) => [mon(18, 60, { otId: 1, moves: moves("growl", "sand-attack"), ...overrides })];
+  assert.ok(disobeyed({ ...badges, party: party({ otName: "GARY" }) }, 1) > 10);
+  assert.equal(disobeyed({ ...badges, party: party({ otName: "ASH" }) }, 1), 0);
+  assert.equal(disobeyed({ ...badges, party: party({}) }, 1), 0);
+  assert.equal(disobeyed({ playerBadges: Array(8).fill(false), party: party({ otName: "GARY" }) }, 1), 0);
+});

@@ -38,7 +38,7 @@ export function disobedience(core: BattleCore, side: BattlerId, move: MoveData, 
   const player = isTrainerState(state) ? state.npc : state;
   if (!player?.playerBadges || sideOf(side) !== "player") return OBEYS;
   const instance = core.instance(side);
-  if (!isTraded(instance, player.playerOtId)) return OBEYS;
+  if (!isTraded(instance, player.playerOtId, player.playerName)) return OBEYS;
   const level = obedienceLevel(player.playerBadges);
   if (level === null || instance.level <= level) return OBEYS;
   let calc = ((instance.level + level) * (core.random() & 255)) >> 8;

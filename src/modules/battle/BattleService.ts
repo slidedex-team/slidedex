@@ -540,7 +540,7 @@ export async function inBattle(container: Container, userId: string): Promise<bo
 
 export const IN_BATTLE_MESSAGE = "Você está numa batalha agora. Termine ela primeiro (`batalha` mostra de novo).";
 
-export async function startBattle(container: Container, userId: string, spawn: ActiveSpawn, messageChannelId: string, options: { ghost?: Ghost; safari?: { balls: number }; seed?: number; roamer?: boolean; sighting?: string; /** o terreno (efeitos) e o fundo da cena de onde a batalha começou; sem ele, mato */ field?: { environment: BattleEnvironment; background: string } } = {}): Promise<{ error: string } | { payload: V2Payload; row: BattleRow }> {
+export async function startBattle(container: Container, userId: string, spawn: ActiveSpawn, messageChannelId: string, options: { ghost?: Ghost; safari?: { balls: number }; seed?: number; roamer?: boolean; sighting?: string; /** nome do jogador (IsOtherTrainer) */ playerName?: string; /** o terreno (efeitos) e o fundo da cena de onde a batalha começou; sem ele, mato */ field?: { environment: BattleEnvironment; background: string } } = {}): Promise<{ error: string } | { payload: V2Payload; row: BattleRow }> {
   // ovos não entram na batalha
   const party = (await container.game.party(userId)).filter((member) => !member.data.isEgg);
   if (!party.length) return { error: "Você não tem Pokémon na equipe." };
@@ -555,6 +555,7 @@ export async function startBattle(container: Container, userId: string, spawn: A
     environment: options.field?.environment ?? "grass",
     alreadyCaught: (species) => owned.has(species),
     playerOtId: container.game.otId(trainer),
+    ...(options.playerName !== undefined ? { playerName: options.playerName } : {}),
     expBonus: expMultiplier(),
     ...(container.campaigns ? { playerBadges: await container.campaigns.badges(userId) } : {}),
     ...(options.ghost ? { ghost: options.ghost } : {}),
