@@ -4,7 +4,8 @@ import { currentHp, maxHpOf, speciesOf, typesOf } from "./combatant.js";
 import type { BattleCore } from "./core.js";
 import type { BattleDataSource } from "./data.js";
 import { applyFriendshipChange, friendshipTier } from "./friendship.js";
-import { MAX_STAT_STAGE, sideOf } from "./state.js";
+import { abilityOf } from "../pokemon/stats.js";
+import { isTrainerState, MAX_STAT_STAGE, sideOf } from "./state.js";
 import type { BattlerId, BattleStat } from "./types.js";
 
 type HealAmount = number | "full" | "half";
@@ -78,7 +79,7 @@ export const ITEM_EFFECTS: Readonly<Record<string, ItemEffect>> = {
 
 export const ESCAPE_ITEMS: ReadonlySet<string> = new Set(["poke-doll", "fluffy-tail"]);
 
-export type ItemKind = "ball" | "escape" | "party" | "battler" | "unusable";
+export type ItemKind = "ball" | "escape" | "flute" | "party" | "battler" | "unusable";
 
 export interface ItemTarget {
   partyIndex: number | null;
@@ -87,9 +88,13 @@ export interface ItemTarget {
   user?: BattlerId;
 }
 
+/** HandleAction_UseItem: a Poké Flute (item-chave) roda BattleScript_UsePokeFlute e não sai da mochila. */
+export const POKE_FLUTE = "poke-flute";
+
 export function itemKind(item: string): ItemKind {
   if (isGen3Ball(item)) return "ball";
   if (ESCAPE_ITEMS.has(item)) return "escape";
+  if (item === POKE_FLUTE) return "flute";
   const effect = ITEM_EFFECTS[item];
   if (!effect) return "unusable";
   if (effect.stat || effect.direHit || effect.guardSpec) return "battler";
@@ -271,4 +276,40 @@ export function throwBall(core: BattleCore, ball: string): BallResult {
   );
   core.emit({ type: "ball-thrown", ball, shakes: result.shakes, caught: result.caught });
   return result;
+}
+
+/**
+ * VARIOUS_CHECK_POKEFLUTE (BattleScript_UsePokeFlute): acorda quem está em campo (e tira o Nightmare) e quem dorme
+ * nas duas equipes, menos quem tem Soundproof. A mensagem de que os Pokémon acordaram só sai quando alguém da equipe
+ * do jogador dormia; senão é só "que música animada!".
+ */
+export function usePokeFlute(core: BattleCore): void {
+  const state = core.state;
+  for (const battler of core.battlers()) {
+    if (core.combatant(battler).ability === "soundproof") continue;
+    const mt = state.volatile[battler].multiturn;
+    if (mt) mt.nightmare = false;
+  }
+  const parties = (side: "player" | "foe"): { instance: PokemonInstance; wake: () => void }[] => {
+    if (isTrainerState(state)) {
+      return state.trainers
+        .filter((trainer) => trainer.side === side)
+        .flatMap((trainer) => trainer.party.map((instance, index) => ({ instance, wake: () => (trainer.sleepTurns[index] = 0) })));
+    }
+    if (side === "foe") return [{ instance: state.wild, wake: () => (state.sleepTurns.foe = 0) }];
+    return state.party.map((instance, index) => ({ instance, wake: () => (state.sleepTurns.party[index] = 0) }));
+  };
+  const sleepers = (side: "player" | "foe") =>
+    parties(side).filter(({ instance }) => instance.status === "sleep" && currentHp(core.data, instance) > 0 && abilityOf(instance, speciesOf(core.data, instance)) !== "soundproof");
+  const player = sleepers("player");
+  const foe = sleepers("foe");
+  core.message(player.length ? "poke-flute-played" : "poke-flute-catchy", { item: POKE_FLUTE });
+  if (player.length) core.message("poke-flute-awoke");
+  for (const { instance, wake } of [...player, ...foe]) {
+    const battler = core.battlers().find((side) => core.instance(side) === instance);
+    if (battler && core.combatant(battler).ability === "soundproof") continue;
+    instance.status = null;
+    wake();
+    if (battler) core.emit({ type: "status-cured", side: battler, status: "sleep", quiet: true });
+  }
 }

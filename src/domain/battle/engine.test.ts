@@ -282,6 +282,23 @@ test("EXP é dividida entre participantes vivos e Lucky Egg dá 1,5x", () => {
   );
 });
 
+test("Exp. Share e Pokémon de troca (Cmd_getexp): metade para quem lutou, metade para quem segura, e x1,5 para o de outro OT", () => {
+  const fighter = mon(258, 20, { moves: moves("tackle") });
+  const holder = mon(258, 5, { heldItem: "exp-share", otId: 2, moves: moves("splash") });
+  const bystander = mon(258, 5, { moves: moves("splash") });
+  const { battle } = start({ party: [fighter, holder, bystander], wild: mon(263, 5, { hp: 1, moves: moves("growl") }) });
+  const events = fightUntilDone(battle).flatMap((result) => result.events);
+  const half = Math.trunc(Math.trunc((60 * 5) / 7) / 2);
+  assert.deepEqual(
+    events.filter((event) => event.type === "exp-gained"),
+    [
+      { type: "exp-gained", partyIndex: 0, amount: half },
+      { type: "exp-gained", partyIndex: 1, amount: Math.trunc((half * 150) / 100) },
+    ],
+  );
+  assert.ok(events.some((event) => event.type === "message" && event.key === "exp-boosted" && event.params?.partyIndex === 1), "STRINGID_ABOOSTED");
+});
+
 test("desmaio do ativo pede troca e o turno continua depois do chooseSwitch", () => {
   const weak = mon(263, 3, { hp: 1, moves: moves("splash") });
   const backup = mon(258, 12, { moves: moves("splash") });

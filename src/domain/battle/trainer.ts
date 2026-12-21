@@ -1,7 +1,7 @@
 import type { SpriteVersionGroup } from "../games.js";
 import type { MajorStatus, PokemonInstance } from "../pokemon/types.js";
 import { afterActionEffects, battleStartEffects } from "./abilities.js";
-import { compareBattlers, executeMove, hasUsableMove, sortTurnOrder } from "./actions.js";
+import { compareBattlers, executeMove, hasUsableMove, pursuitOnSwitchOut, sortTurnOrder } from "./actions.js";
 import { battleMoves, positionOf } from "./battlemon.js";
 import { currentHp, hasType, maxHpOf } from "./combatant.js";
 import { BattleCore } from "./core.js";
@@ -19,7 +19,7 @@ import {
 import { runEndTurn } from "./end-turn.js";
 import { BattleError } from "./engine.js";
 import { choiceAllowsAnyMove, choiceLockedMove } from "./held-items.js";
-import { itemHasEffect, itemKind, itemNeedsMove, useItemEffect } from "./items.js";
+import { itemHasEffect, itemKind, itemNeedsMove, useItemEffect, usePokeFlute } from "./items.js";
 import { randomSeed } from "./rng.js";
 import {
   BATTLER_IDS,
@@ -504,6 +504,7 @@ export class TrainerBattle {
       core.message("item-not-usable", { side, item: action.item });
       return null;
     }
+    if (kind === "flute") return { side, kind: "item", item: action.item, partyIndex: null, moveIndex: null };
     const partyIndex = kind === "battler" ? core.partyIndex(side) : (action.partyIndex ?? core.partyIndex(side));
     const instance = trainer.party[partyIndex];
     if (!instance) throw new BattleError(`Não há Pokémon no índice ${partyIndex} da equipe.`);
@@ -592,6 +593,7 @@ export class TrainerBattle {
       afterActionEffects(core);
       if (this.handleFaints(core)) return;
       if (state.batonPass && this.requestBatonPass(core, state.batonPass.battler ?? "player")) return;
+      if (state.awaiting === "move-learn") return;
     }
 
     if (progress.phase === "actions") {
@@ -646,6 +648,7 @@ export class TrainerBattle {
         executeMove(core, action.side, { slot: action.slot, move: requireMove(this.data, action.move) }, action.target ?? null);
         return;
       case "switch":
+        if (pursuitOnSwitchOut(core, action.side)) this.faintedBeforeSwitch(core, action.side);
         switchBattler(core, action.side, action.partyIndex, { voluntary: true });
         return;
       case "item":
@@ -656,6 +659,9 @@ export class TrainerBattle {
         return;
     }
   }
+
+  /** BattleScript_PursuitDmgOnSwitchOut: getexp de quem desmaiou com o Pursuit antes de sair. */
+  protected faintedBeforeSwitch(_core: BattleCore, _battler: BattlerId): void {}
 
   /** HandleAction_Run em link battle: cada lado que escolheu fugir perde; os dois = empate. */
   protected forfeitByAction(core: BattleCore): void {
@@ -676,6 +682,11 @@ export class TrainerBattle {
   }
 
   protected useItem(core: BattleCore, action: Extract<QueuedAction, { kind: "item" }>): void {
+    if (itemKind(action.item) === "flute") {
+      clearFuryCutterDestinyBondGrudge(core, action.side);
+      usePokeFlute(core);
+      return;
+    }
     const trainer = this.state.trainers[this.state.owners[action.side]]!;
     const remaining = (trainer.bag[action.item] ?? 0) - 1;
     if (remaining > 0) trainer.bag[action.item] = remaining;

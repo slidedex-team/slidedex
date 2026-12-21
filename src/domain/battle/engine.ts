@@ -1,11 +1,11 @@
 import type { PokemonInstance } from "../pokemon/types.js";
-import { chooseWildMove, executeMove, hasUsableMove, whoStrikesFirst } from "./actions.js";
+import { chooseWildMove, executeMove, hasUsableMove, pursuitOnSwitchOut, whoStrikesFirst } from "./actions.js";
 import { currentHp, hasType, speciesOf } from "./combatant.js";
 import { safariCatchFactor } from "../pokemon/catch.js";
 import { BattleCore } from "./core.js";
 import { requireMove, STRUGGLE, type BattleDataSource } from "./data.js";
 import { awardExperience } from "./experience.js";
-import { itemHasEffect, itemKind, itemNeedsMove, throwBall, useItemEffect } from "./items.js";
+import { itemHasEffect, itemKind, itemNeedsMove, throwBall, useItemEffect, usePokeFlute } from "./items.js";
 import { randomSeed } from "./rng.js";
 import {
   freshSide,
@@ -356,7 +356,7 @@ export class WildBattle {
       core.message("item-not-usable", { item: action.item });
       return null;
     }
-    if (kind === "ball" || kind === "escape") {
+    if (kind === "ball" || kind === "escape" || kind === "flute") {
       return { side: "player", kind: "item", item: action.item, partyIndex: null, moveIndex: null };
     }
     const partyIndex = kind === "battler" ? state.active : (action.partyIndex ?? state.active);
@@ -439,6 +439,7 @@ export class WildBattle {
         executeMove(core, action.side, { slot: action.slot, move: requireMove(this.data, action.move) });
         return;
       case "switch":
+        pursuitOnSwitchOut(core, "player");
         this.switchIn(core, action.partyIndex, true);
         return;
       case "item":
@@ -525,6 +526,11 @@ export class WildBattle {
 
   private useItem(core: BattleCore, action: Extract<QueuedAction, { kind: "item" }>): void {
     const state = this.state;
+    if (itemKind(action.item) === "flute") {
+      clearFuryCutterDestinyBondGrudge(core, "player");
+      usePokeFlute(core);
+      return;
+    }
     const remaining = (state.bag[action.item] ?? 0) - 1;
     if (remaining > 0) state.bag[action.item] = remaining;
     else delete state.bag[action.item];

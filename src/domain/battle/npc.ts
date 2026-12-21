@@ -622,6 +622,17 @@ export class NpcBattle extends TrainerBattle {
     return chosen;
   }
 
+  /** BattleScript_PursuitDmgOnSwitchOut: getexp BS_TARGET quando o Pursuit derruba o Pokémon do NPC que ia sair. */
+  protected override faintedBeforeSwitch(core: BattleCore, battler: BattlerId): void {
+    const npc = this.npc;
+    const position = this.state.positions[battler];
+    if (sideOf(battler) !== "foe" || !position || npc.expGiven.includes(position.partyIndex)) return;
+    npc.expGiven.push(position.partyIndex);
+    this.giveExperience(core, battler);
+    opponentResetSentPokes(core, battler);
+    if (npc.pendingMoves.length > 0) this.state.awaiting = "move-learn";
+  }
+
   /** Cmd_getexp para o Pokémon do NPC que desmaiou: participantes vêm de gSentPokesToOpponent[flanco]. */
   private giveExperience(core: BattleCore, battler: BattlerId): void {
     const state = this.state;

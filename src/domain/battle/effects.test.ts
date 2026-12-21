@@ -39,23 +39,48 @@ test("o registro normaliza o prefixo EFFECT_", () => {
   assert.ok(registeredEffects().includes("PROTECT"));
 });
 
-test("EFFECT sem handler aplica só o dano e avisa effect-not-implemented", (t) => {
-  const unhandled = Array.from({ length: 354 }, (_, index) => data.move(index + 1)!).find(
-    (move) => move.power > 1 && move.target === "SELECTED" && !hasEffectHandler(move.effect),
-  );
-  if (!unhandled) return t.skip("todos os EFFECTs de dano já têm handler");
-  const { battle } = start({ party: [mon(258, 30, { moves: moves(unhandled.name) })] });
+test("todos os golpes do FireRed (1 a 354) têm handler de EFFECT", () => {
+  const unhandled = Array.from({ length: 354 }, (_, index) => data.move(index + 1)!).filter((move) => !hasEffectHandler(move.effect));
+  assert.deepEqual(unhandled.map((move) => move.name + " " + move.effect), []);
+});
+
+/** O mesmo GameData, mas com um golpe apontando para um EFFECT que ninguém registrou. */
+function withUnhandledEffect(name: string): GameData {
+  const fake = Object.create(data) as GameData;
+  fake.move = (query) => {
+    const move = data.move(query);
+    return move?.name === name ? { ...move, effect: "EFFECT_SLIDEDEX_SEM_HANDLER" } : move;
+  };
+  return fake;
+}
+
+test("EFFECT sem handler aplica só o dano e avisa effect-not-implemented", () => {
+  const { battle } = WildBattle.start(withUnhandledEffect("tackle"), {
+    party: [mon(258, 30, { moves: moves("tackle") })],
+    wild: mon(263, 30, { moves: moves("splash") }),
+    bag: {},
+    versionGroup: "emerald",
+    environment: "grass",
+    alreadyCaught: () => false,
+    seed: 5,
+  });
   const result = battle.submit({ type: "move", moveIndex: 0 });
-  assert.ok(result.events.some((event) => event.type === "message" && event.key === "effect-not-implemented" && event.params?.effect === unhandled.effect));
+  assert.ok(result.events.some((event) => event.type === "message" && event.key === "effect-not-implemented" && event.params?.effect === "EFFECT_SLIDEDEX_SEM_HANDLER"));
   const hits = result.events.filter((event) => event.type === "damage" && event.side === "foe" && event.cause === "move");
   const missed = result.events.some((event) => event.type === "move-missed");
   assert.ok(hits.length === 1 || missed);
 });
 
-test("EFFECT de status sem handler não causa dano", (t) => {
-  const unhandled = Array.from({ length: 354 }, (_, index) => data.move(index + 1)!).find((move) => move.power <= 1 && !hasEffectHandler(move.effect));
-  if (!unhandled) return t.skip("todos os EFFECTs de status já têm handler");
-  const { battle } = start({ party: [mon(258, 30, { moves: moves(unhandled.name) })] });
+test("EFFECT de status sem handler não causa dano", () => {
+  const { battle } = WildBattle.start(withUnhandledEffect("growl"), {
+    party: [mon(258, 30, { moves: moves("growl") })],
+    wild: mon(263, 30, { moves: moves("splash") }),
+    bag: {},
+    versionGroup: "emerald",
+    environment: "grass",
+    alreadyCaught: () => false,
+    seed: 5,
+  });
   const result = battle.submit({ type: "move", moveIndex: 0 });
   assert.ok(result.events.some((event) => event.type === "message" && event.key === "effect-not-implemented"));
   assert.ok(!result.events.some((event) => event.type === "damage" && event.side === "foe"));
