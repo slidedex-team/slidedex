@@ -1,6 +1,7 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import type { SiteResult } from "../modules/site/SiteRequests.js";
 import { authConfig, memberGuilds, readSession, SESSION_COOKIE, type AuthConfig, type SiteUser } from "./auth.js";
+import type { Access, AccessStore } from "./access.js";
 import type { Catalog } from "./catalog.js";
 import type { FeedStore } from "./feed.js";
 import type { SiteRequest } from "./http.js";
@@ -20,6 +21,8 @@ export interface SiteContext {
   players: PlayerStore;
   requests: TravelRequests;
   feed: FeedStore;
+  /** A lista do teste fechado; sem ela, o site abre para quem está no servidor. */
+  list: AccessStore | undefined;
   bus: SiteBus;
   /** Os servidores do Discord que dão acesso (DISCORD_GUILD_ID); vazio: os servidores em que o bot vê jogadores. */
   memberGuilds: string[];
@@ -29,9 +32,12 @@ export interface SiteContext {
   /**
    * Quem pode abrir o site: a sessão válida de quem entrou com o Discord e está num servidor permitido. Sem isso, o
    * motivo: "entrar" (sem sessão), "expirou" (sessão vencida, adulterada ou de antes da conferência dos servidores) ou
-   * "servidor" (a conta não está em nenhum servidor do site).
+   * "servidor" (a conta não está em nenhum servidor do site). No teste fechado quem decide é a lista de ids, e não o
+   * servidor: "lista" é a conta que entrou mas não está liberada (a waitlist ou o ban).
    */
-  access(request: Pick<SiteRequest, "cookies">): { user: SiteUser } | { erro: "entrar" | "expirou" | "servidor" };
+  access(request: Pick<SiteRequest, "cookies">): { user: SiteUser } | { erro: "entrar" | "expirou" | "servidor" } | { erro: "lista"; user: SiteUser; acesso: Access };
+  /** A conta pode usar o site agora (o ao vivo confere a cada mensagem: a sessão aberta de quem perdeu o acesso para). */
+  admits(userId: string | undefined): boolean;
   /** Os servidores que dão acesso: DISCORD_GUILD_ID ou, sem ele, os servidores em que o bot vê jogadores (vazio: ainda não dá para saber). */
   allowedGuilds(): Set<string>;
   /** Uma chave de cada jogador para o navegador (o id do Discord não sai do site; muda quando o site reinicia). */
@@ -47,7 +53,7 @@ export interface SiteContext {
   subject(viewer: string, id: string | null | undefined): PlayerRecord | undefined | null;
 }
 
-export function createContext(options: { env: NodeJS.ProcessEnv; catalog: Catalog; maps: MapSet; players: PlayerStore; requests: TravelRequests; feed: FeedStore }): SiteContext {
+export function createContext(options: { env: NodeJS.ProcessEnv; catalog: Catalog; maps: MapSet; players: PlayerStore; requests: TravelRequests; feed: FeedStore; list?: AccessStore | undefined }): SiteContext {
   const { env, players } = options;
   const auth = authConfig(env);
   const syncToken = env.SITE_SYNC_TOKEN;
@@ -56,6 +62,7 @@ export function createContext(options: { env: NodeJS.ProcessEnv; catalog: Catalo
   const sessionGuilds = new Map<string, string[]>();
   const ctx: SiteContext = {
     ...options,
+    list: options.list,
     viewById: new Map(options.maps.views.map((view) => [view.id, view])),
     auth,
     bus: new EventBus<PlayerRecord, SiteResult & { at: number }>(),
@@ -80,11 +87,16 @@ export function createContext(options: { env: NodeJS.ProcessEnv; catalog: Catalo
     access(request) {
       const user = ctx.user(request);
       if (!user) return { erro: request.cookies[SESSION_COOKIE] ? "expirou" : "entrar" };
+      if (ctx.list) {
+        const acesso = ctx.list.of(user.id);
+        return acesso.situacao === "liberado" ? { user } : { erro: "lista", user, acesso };
+      }
       const allowed = ctx.allowedGuilds();
       if (!allowed.size) return { user };
       if (!user.guilds?.length) return { erro: "expirou" };
       return user.guilds.some((guild) => allowed.has(guild)) ? { user } : { erro: "servidor" };
     },
+    admits: (userId) => !ctx.list || Boolean(userId && ctx.list.of(userId).situacao === "liberado"),
     publicId: (userId) => createHash("sha1").update(salt).update(userId).digest("hex").slice(0, 12),
     guildsOf(viewer) {
       return new Set(viewer ? [...(players.get(viewer)?.guilds ?? []), ...(sessionGuilds.get(viewer) ?? [])] : []);

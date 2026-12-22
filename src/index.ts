@@ -57,6 +57,10 @@ import { siteJourney } from "./modules/campaign/journeyService.js";
 import { flushSwaps } from "./modules/ui/stillSwaps.js";
 import { startMemoryWatch } from "./modules/ops/memory.js";
 import { Backups, nextBackupAt } from "./modules/ops/backup.js";
+import { AccessRepository } from "./db/repositories/AccessRepository.js";
+import { AccessList, accessBlock } from "./modules/access/access.js";
+import { SiteAccess } from "./modules/access/SiteAccess.js";
+import { WaitlistNews } from "./modules/access/news.js";
 import { resumeMinigameRooms } from "./commands/game/minigame.js";
 
 async function main() {
@@ -74,6 +78,7 @@ async function main() {
   const pokemon = new PokemonRepository(db);
   const bag = new BagRepository(db);
   const rooms = new RoomRepository(db);
+  const permissions = new Permissions(config.ownerIds);
   const container: Container = {
     config,
     logger,
@@ -97,7 +102,9 @@ async function main() {
     guildSettings: new GuildSettingsRepository(db),
     playerThreads: new PlayerThreadRepository(db),
     spawns: new SpawnService(gameData),
-    permissions: new Permissions(config.ownerIds),
+    permissions,
+    // o teste fechado: só quem está na lista (e o dono) usa o bot e o site; SLIDEDEX_ABERTO=1 abre para todo mundo
+    ...(config.open ? {} : { access: new AccessList(new AccessRepository(db), (userId) => permissions.isOwner(userId)) }),
     emojis: await EmojiRegistry.load(),
     text: await Translations.load(),
     sprites: await SpriteRepository.load(),
@@ -139,10 +146,13 @@ async function main() {
 
   container.game.daycare = async (userId) => daycareIds((await container.campaigns.get(userId))?.state);
 
+  const waitlistNews = new WaitlistNews(config.discord.prefix);
+
   // o perfil para o site (nome e servidores) precisa do bot conectado
   let markReady: (client: SlideDexClient) => void = () => {};
   const ready = new Promise<SlideDexClient>((resolve) => (markReady = resolve));
   let siteRequests: SiteRequests | undefined;
+  let siteAccess: SiteAccess | undefined;
   if (config.site.syncToken) {
     const campaigns = container.campaigns;
     const profiles = new Map<string, { at: number; value: { name: string; guilds: string[] } }>();
@@ -199,12 +209,29 @@ async function main() {
       token: config.site.syncToken,
       logger,
       handle: async (request) => {
+        // alguém entrou na waitlist pelo site: a lista vai e volta agora, já com o número da inscrição
+        if (request.acao === "acesso") {
+          await siteAccess?.push();
+          return { aviso: "ok" };
+        }
+        const closed = await accessBlock(container, request.userId);
+        if (closed) return { erro: closed.replace(/^🔒 /, "") };
         container.usage?.record("site:" + request.acao, request.userId);
         const result = await siteJourney(container, request);
         await sync.flush();
         return result;
       },
     });
+    if (container.access)
+      siteAccess = new SiteAccess({
+        url: config.site.url,
+        token: config.site.syncToken,
+        access: container.access,
+        moderation: container.moderation,
+        ownerIds: () => permissions.ownerIds,
+        logger,
+        onJoin: (entry) => waitlistNews.add(entry),
+      });
     campaigns.onSave = (userId) => sync.notify(userId);
     // um lugar fechou ou abriu: o caminho do site desvia (ou volta a passar) na hora
     if (container.moderation) container.moderation.onPlaceChange = (userId) => (userId ? sync.notify(userId) : void sync.pushAll().catch(() => undefined));
@@ -237,6 +264,8 @@ async function main() {
     sightings.start().catch((error: unknown) => logger.warn("Não consegui ligar as aparições", error));
     container.usage?.start();
     tournaments.start().catch((error: unknown) => logger.warn("Não consegui ligar o torneio", error));
+    // só depois de conectar: aí já se sabe quem é o dono do app
+    void siteAccess?.start();
     siteRequests?.start();
     if (feed && config.logChannelId) {
       names = async (userId) => (await client.users.fetch(userId).catch(() => undefined))?.username ?? "treinador " + userId.slice(-4);
@@ -259,6 +288,9 @@ async function main() {
   const dmOwners = async (message: string | MessageCreateOptions) => {
     for (const ownerId of container.permissions.ownerIds) await (await client.users.fetch(ownerId).catch(() => undefined))?.send(message).catch(() => undefined);
   };
+
+  // quem entrou na waitlist: um aviso só por DM aos donos, juntando os pedidos que chegam perto um do outro
+  waitlistNews.send = dmOwners;
 
   // backup dos saves: todo dia às 4h de Brasília vai para storage/backups e, compactado, por DM aos donos (fora da
   // Square Cloud); na hora em que liga, se o último tem mais de um dia

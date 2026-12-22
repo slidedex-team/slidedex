@@ -33,12 +33,19 @@ function toLogin(body: unknown): void {
   window.location.assign(target.pathname + target.search);
 }
 
+/** A conta não está (ou não está mais) liberada no teste fechado: a API responde 403 com a tela dela. */
+function toClosed(body: unknown): void {
+  const tela = (body as { tela?: unknown } | null)?.tela;
+  if ((tela === "/waitlist" || tela === "/banido") && window.location.pathname !== tela) window.location.assign(tela);
+}
+
 /** GET de JSON: { status, body } (status 0 quando a rede falhou). */
 export async function fetchJson(url: string, init?: RequestInit): Promise<{ status: number; body: any }> {
   try {
     const response = await fetch(url, { credentials: "same-origin", cache: "no-store", ...init });
     const body = await response.json().catch(() => null);
     if (response.status === 401) toLogin(body);
+    if (response.status === 403) toClosed(body);
     return { status: response.status, body };
   } catch {
     return { status: 0, body: { erro: "Não deu para falar com o site. Confira a conexão e tente de novo." } };

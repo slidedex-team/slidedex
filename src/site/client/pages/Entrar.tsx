@@ -16,7 +16,7 @@ const DISCORD_PATH =
 const LOGIN_ERRORS: Record<string, { title: string; text: string; again: string; other?: boolean; icon: string }> = {
   servidor: { icon: "lock", title: "Essa conta não está no servidor", text: "O SlideDex é só para quem está no nosso servidor do Discord. Entre com a conta que está lá ou peça um convite para quem já joga.", again: "Usar outra conta", other: true },
   expirou: { icon: "hourglass", title: "Sua sessão expirou", text: "Por segurança, entre de novo com o Discord para continuar de onde parou.", again: "Entrar de novo" },
-  cancelado: { icon: "x", title: "O login foi cancelado", text: "A autorização no Discord foi recusada. Sem ela não dá para conferir se você está no servidor.", again: "Tentar de novo" },
+  cancelado: { icon: "x", title: "O login foi cancelado", text: "A autorização no Discord foi recusada. Sem ela não dá para saber quem você é.", again: "Tentar de novo" },
   falhou: { icon: "ban", title: "O Discord não confirmou o login", text: "Pode ser uma instabilidade do Discord. Tente de novo em alguns instantes.", again: "Tentar de novo" },
   incompleto: { icon: "ban", title: "O login não foi concluído", text: "A janela do Discord fechou antes de terminar. Tente entrar de novo.", again: "Tentar de novo" },
 };
@@ -45,7 +45,10 @@ export default function Entrar() {
   const { theme, toggle } = useTheme();
   const [going, setGoing] = useState(false);
   const error = LOGIN_ERRORS[search.get("erro") ?? ""];
-  const enabled = (boot.dados?.["/entrar"]?.body as { configurado?: boolean } | undefined)?.configurado !== false;
+  const open = boot.dados?.["/entrar"]?.body as { configurado?: boolean; teste?: boolean } | undefined;
+  const enabled = open?.configurado !== false;
+  /** O teste fechado: qualquer conta entra, e quem não foi convocado cai na waitlist. */
+  const beta = Boolean(open?.teste);
   const back = search.get("volta");
   const go = (other = false) => {
     const params = new URLSearchParams();
@@ -74,7 +77,7 @@ export default function Entrar() {
           </button>
         </div>
         <div className="my-auto flex max-w-md flex-col gap-5">
-          <h1>Kanto é do nosso servidor.</h1>
+          <h1>{beta ? "Kanto está em teste fechado." : "Kanto é do nosso servidor."}</h1>
           <p className="text-read text-ink-2">O SlideDex é o Pokémon FireRed jogado no Discord. Aqui ficam o mapa ao vivo da galera, a sua viagem, a Pokédex, o ranking e o seu perfil.</p>
           {error ? (
             <div role="alert" className="win grid grid-cols-[auto_minmax(0,1fr)] gap-3 p-4 [&>.i]:mt-0.5 [&>.i]:text-red">
@@ -101,10 +104,10 @@ export default function Entrar() {
           )}
           <p className="flex items-start gap-2 text-read text-ink-2 [&>.i]:mt-0.5 [&>.i]:shrink-0">
             <Icon name="users" />
-            <span>Só para quem joga no nosso servidor do Discord. Quem não está nele não consegue entrar.</span>
+            <span>{beta ? "Quem já foi convocado vai direto para o site. Quem ainda não foi pode entrar na waitlist." : "Só para quem joga no nosso servidor do Discord. Quem não está nele não consegue entrar."}</span>
           </p>
         </div>
-        <p className="max-w-md text-read text-ink-2">Pedimos seu nome, seu avatar e a lista dos seus servidores, só para conferir se você está no nosso.</p>
+        <p className="max-w-md text-read text-ink-2">{beta ? "Pedimos seu nome, seu avatar e a lista dos seus servidores. Guardamos só os servidores em que o SlideDex está." : "Pedimos seu nome, seu avatar e a lista dos seus servidores, só para conferir se você está no nosso."}</p>
       </div>
     </div>
   );

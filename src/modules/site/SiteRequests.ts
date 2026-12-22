@@ -9,8 +9,9 @@ export interface SiteRequest {
   /**
    * "pc": a página Pokémon Box pede o PC de quem entrou (só leitura). "pcmover", "pcnome" e "pcpapel": as escritas da
    * página (mover um Pokémon, dar nome a uma caixa, trocar o papel de parede), cada uma com a versão do PC que a pessoa viu.
+   * "acesso": alguém entrou na waitlist (o bot busca na hora, sem esperar os 5 minutos).
    */
-  acao: "partir" | "cancelar" | "continuar" | "repel" | "fila" | "limparfila" | "visual" | "pc" | PcWriteAction;
+  acao: "partir" | "cancelar" | "continuar" | "repel" | "fila" | "limparfila" | "visual" | "pc" | "acesso" | PcWriteAction;
   lugar?: string;
   item?: string;
   /** O trajeto escolhido (menos mato, sem treinadores ou enfrentando todos); sem ele, o mais rápido. */
@@ -74,7 +75,7 @@ function sleep(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
-const ACTIONS = new Set(["partir", "cancelar", "continuar", "repel", "fila", "limparfila", "visual", "pc", ...PC_WRITE_ACTIONS]);
+const ACTIONS = new Set(["partir", "cancelar", "continuar", "repel", "fila", "limparfila", "visual", "pc", "acesso", ...PC_WRITE_ACTIONS]);
 const VIAS = new Set(["mato", "treinadores", "desafiar"]);
 
 /** Confere o que veio do site (o bot não confia em nada além do formato). */

@@ -1,0 +1,140 @@
+import type { Message } from "discord.js";
+import type { Container } from "../../core/container.js";
+import type { AccessRow } from "../../db/schema.js";
+
+type Action = "permitir" | "remover" | "fila" | "recusar" | "acesso" | "situacao";
+
+/** Os subcomandos da lista de acesso do .adm (e os nomes que também valem). */
+const ACTIONS: Record<string, Action> = {
+  permitir: "permitir",
+  autorizar: "permitir",
+  convocar: "permitir",
+  aprovar: "permitir",
+  remover: "remover",
+  desautorizar: "remover",
+  fila: "fila",
+  waitlist: "fila",
+  recusar: "recusar",
+  acesso: "acesso",
+  permitidos: "acesso",
+  autorizados: "acesso",
+  situacao: "situacao",
+  situação: "situacao",
+};
+
+export const isAccessAction = (word: string | undefined): boolean => Boolean(word && Object.hasOwn(ACTIONS, word.toLowerCase()));
+
+const PAGE = 15;
+const MAX_IDS = 25;
+const stamp = (date: Date | null) => (date ? "<t:" + Math.floor(date.getTime() / 1000) + ":R>" : "");
+const STATUS: Record<AccessRow["status"], string> = { allowed: "✅ liberado", waiting: "⏳ na waitlist", refused: "🔒 não convocado", removed: "🔒 perdeu o acesso" };
+
+export function accessUsage(prefix: string): string {
+  const p = "`" + prefix + "adm ";
+  return [
+    p + "acesso` quem pode usar o bot e o site no teste fechado",
+    p + "permitir <id ou @> [outros]` libera, também quem está na waitlist (a pessoa recebe um aviso na DM)",
+    p + "remover <id ou @> [outros]` tira o acesso; o save continua guardado",
+    p + "fila [página]` a waitlist, com o que cada um escreveu",
+    p + "recusar <id ou @> [outros]` a pessoa vê no site que não foi convocada desta vez",
+    p + "situacao <id ou @>` como está o acesso de alguém",
+    p + "banir <id ou @> global [tempo] [motivo]` bane do bot e do site",
+  ].join("\n");
+}
+
+/** Os ids das menções e dos números (sem repetir) e o que não deu para entender. */
+export function idsOf(tokens: string[]): { ids: string[]; wrong: string[] } {
+  const ids = new Set<string>();
+  const wrong: string[] = [];
+  for (const token of tokens.flatMap((entry) => entry.split(/[,;]+/)).filter(Boolean)) {
+    const id = /^<@!?(\d{17,20})>$/.exec(token)?.[1] ?? /^\d{17,20}$/.exec(token)?.[0];
+    if (id) ids.add(id);
+    else wrong.push(token);
+  }
+  return { ids: [...ids], wrong };
+}
+
+/** O que a pessoa escreveu aparece como texto puro: nada de menção, link escondido ou formatação. */
+export const plainQuote = (text: string): string => text.slice(0, 160).replace(/[`*_~|<>[\]()#@:\\/]/g, "\\$&");
+
+/** O aviso por mensagem direta (quem fechou as DMs vê a resposta no site e no próximo comando). */
+async function tell(message: Message, userId: string, content: string): Promise<boolean> {
+  const user = await message.client?.users.fetch(userId).catch(() => undefined);
+  return Boolean(await user?.send({ content }).catch(() => undefined));
+}
+
+/** Um subcomando da lista de acesso, só do dono do bot: devolve o texto da resposta. */
+export async function accessCommand(container: Container, message: Message, args: string[], now = Date.now()): Promise<{ ok: boolean; text: string }> {
+  const { access } = container;
+  if (!container.permissions.isOwner(message.author.id)) return { ok: false, text: "Só o dono do bot mexe na lista de acesso." };
+  if (!access) return { ok: false, text: "O SlideDex está aberto para todo mundo: a lista de acesso está desligada." };
+  const [word, ...rest] = args;
+  const action = ACTIONS[(word ?? "").toLowerCase()];
+  const { prefix } = container.config.discord;
+  const by = message.author.id;
+
+  if (action === "acesso") {
+    const [allowed, waiting] = await Promise.all([access.list("allowed"), access.list("waiting")]);
+    const lines = allowed.slice(0, 40).map((row) => "- <@" + row.userId + "> `" + row.userId + "`");
+    return {
+      ok: true,
+      text: ["### 🔒 Teste fechado", "**Liberados (" + allowed.length + ")**", ...(lines.length ? lines : ["Ninguém ainda. O dono do bot sempre pode."]), ...(allowed.length > lines.length ? ["-# e mais " + (allowed.length - lines.length) + "."] : []), "**Na waitlist:** " + waiting.length, "**Comandos**", accessUsage(prefix)].join("\n"),
+    };
+  }
+
+  if (action === "fila") {
+    const waiting = await access.list("waiting");
+    if (!waiting.length) return { ok: true, text: "### ⏳ Waitlist\nNinguém esperando agora." };
+    const pages = Math.ceil(waiting.length / PAGE);
+    const page = Math.min(pages, Math.max(1, Math.trunc(Number(rest[0])) || 1));
+    const lines = waiting.slice((page - 1) * PAGE, page * PAGE).map((row) => "**nº " + row.number + "** <@" + row.userId + "> `" + row.userId + "` " + stamp(row.requestedAt) + (row.reason ? "\n-# " + plainQuote(row.reason) : ""));
+    return { ok: true, text: ["### ⏳ Waitlist (" + waiting.length + ")", ...lines, "-# " + (pages > 1 ? "Página " + page + " de " + pages + ". " : "") + "Para convocar: `" + prefix + "adm permitir <id>`."].join("\n") };
+  }
+
+  const { ids, wrong } = idsOf(rest);
+  if (!action || !ids.length || wrong.length) return { ok: false, text: (wrong.length ? "Não entendi **" + plainQuote(wrong[0]!.slice(0, 40)) + "**: use a menção ou o ID do Discord.\n" : "") + accessUsage(prefix) };
+
+  if (action === "situacao") {
+    const lines: string[] = [];
+    for (const id of ids.slice(0, MAX_IDS)) {
+      const row = await access.get(id);
+      if (container.permissions.isOwner(id)) lines.push("- <@" + id + ">: 👑 dono do bot, sempre liberado");
+      else if (!row) lines.push("- <@" + id + ">: nunca pediu acesso");
+      else lines.push("- <@" + id + ">: " + STATUS[row.status] + (row.number ? ", inscrição nº " + row.number + " " + stamp(row.requestedAt) : "") + (row.decidedAt ? ", decidido " + stamp(row.decidedAt) : ""));
+    }
+    return { ok: true, text: lines.join("\n") };
+  }
+
+  const lines: string[] = [];
+  for (const id of ids.slice(0, MAX_IDS)) {
+    const who = "<@" + id + ">";
+    const before = (await access.get(id))?.status;
+    if (container.permissions.isOwner(id)) lines.push("👑 " + who + " é dono do bot e sempre pode usar.");
+    else if (action === "permitir") {
+      if (before === "allowed") {
+        lines.push("✅ " + who + " já estava liberado.");
+        continue;
+      }
+      await access.decide(id, "allowed", by, now);
+      const sent = await tell(message, id, "🎉 **Você foi convocado para o teste do SlideDex!**\nUse `" + prefix + "cadastro` num canal com o bot para começar a sua aventura em Kanto. O site também já abriu para você: " + container.config.site.url.replace(/\/$/, ""));
+      lines.push("✅ " + who + " está liberado no bot e no site." + (sent ? " Avisei por DM." : " Não consegui avisar por DM."));
+    } else if (action === "remover") {
+      if (before !== "allowed") {
+        lines.push(who + " não estava liberado.");
+        continue;
+      }
+      await access.decide(id, "removed", by, now);
+      lines.push("🔒 " + who + " não usa mais o bot nem o site. O save continua guardado.");
+    } else {
+      if (before !== "waiting") {
+        lines.push(who + (before === "allowed" ? " já está liberado. Para tirar o acesso, use `" + prefix + "adm remover`." : " não está na waitlist."));
+        continue;
+      }
+      await access.decide(id, "refused", by, now);
+      lines.push("🔒 " + who + " vai ver no site que não foi convocado desta vez.");
+    }
+  }
+  if (ids.length > MAX_IDS) lines.push("-# Só os " + MAX_IDS + " primeiros: mande os outros em outra mensagem.");
+  container.logger.info("[acesso] " + by + " " + action + ": " + ids.slice(0, MAX_IDS).join(" "));
+  return { ok: true, text: lines.join("\n") };
+}

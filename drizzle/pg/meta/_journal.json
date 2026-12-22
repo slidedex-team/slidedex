@@ -43,6 +43,13 @@
       "when": 1797862989459,
       "tag": "0005_pokedex_personalidade",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797910880765,
+      "tag": "0006_lista_de_acesso",
+      "breakpoints": true
     }
   ]
 }

@@ -9,6 +9,7 @@ import { channelSettings } from "../../modules/playerThreads/channels.js";
 import { usageReport } from "../../modules/usage/report.js";
 import { canModerate, isModerationAction, moderationCommand, moderationUsage } from "../../modules/moderation/commands.js";
 import { PermissionFlagsBits } from "discord.js";
+import { accessCommand, accessUsage, isAccessAction } from "../../modules/access/commands.js";
 import { oakDisabled, setOakDisabled } from "../../modules/oak/oak.js";
 import { botItemNote, giveBotItem } from "../../modules/items/bagSpace.js";
 
@@ -31,6 +32,7 @@ function usage(prefix: string): string {
     p + "uso [dias]` mostra os comandos, botões e pedidos do site mais usados e quantas pessoas usaram o bot (7 dias se não disser)",
     p + "canais` mostra e escolhe o canal de jogo, de aparições e de avisos do servidor (também para quem gerencia o servidor)",
     p + "oak [on|off]` liga ou desliga o Prof. Oak (o `" + prefix + "oak`) neste servidor (também para quem gerencia o servidor)",
+    accessUsage(prefix),
     p + "moderacao` banir, desbanir, banidos e o registro (também para quem gerencia ou modera o servidor)",
   ].join("\n");
 }
@@ -54,7 +56,7 @@ export default defineCommand({
   name: "adm",
   description: "Comandos do dono do bot (itens, dinheiro e Pokémon dos jogadores).",
   aliases: ["admin", "dono"],
-  usage: "<ver|item|dinheiro|pokemon|curar|memoria|backup|erros|uso|canais|oak|banir|desbanir|banidos|registro> ...",
+  usage: "<ver|item|dinheiro|pokemon|curar|memoria|backup|erros|uso|canais|oak|banir|desbanir|banidos|registro|acesso|permitir|remover|fila|recusar> ...",
   async execute({ message, args, prefix, container }) {
     // os canais do servidor: o dono do bot ou quem gerencia o servidor
     if (["canais", "canal", "canals"].includes(args[0]?.trim().toLowerCase() ?? "")) {
@@ -100,6 +102,11 @@ export default defineCommand({
     }
     if (!container.permissions.isOwner(message.author.id)) {
       await message.reply(message.guild && canModerate(container, message) ? notice(moderationUsage(prefix) + "\n-# Os outros comandos do " + prefix + "adm são só do dono do bot.", COLORS.brand) : errorNotice("Só o dono do bot pode usar esse comando."));
+      return;
+    }
+    if (isAccessAction(first)) {
+      const result = await accessCommand(container, message, args.map((arg) => arg.trim()).filter(Boolean));
+      await message.reply(result.ok ? notice(result.text, COLORS.brand) : errorNotice(result.text));
       return;
     }
     const [group, ...rest] = args.map((arg) => arg.trim()).filter(Boolean);

@@ -1,4 +1,5 @@
 import { MessageFlags, type ApplicationCommandOptionChoiceData, type AutocompleteInteraction, type ChatInputCommandInteraction } from "discord.js";
+import { accessBlock } from "../../modules/access/access.js";
 import { commandGate } from "../commands/gate.js";
 import type { Command } from "../commands/types.js";
 import type { SlideDexClient } from "../SlideDexClient.js";
@@ -76,6 +77,7 @@ export async function autocompleteChoices(command: Command | undefined, focus: S
 }
 
 export async function runAutocomplete(client: SlideDexClient, interaction: AutocompleteInteraction): Promise<void> {
+  if (await accessBlock(client.container, interaction.user.id)) return void (await interaction.respond([]).catch(() => undefined));
   const command = client.commands.resolveSlash(interaction.commandName);
   const focused = interaction.options.getFocused(true);
   const options = readOptions(interaction.options.data);

@@ -8,6 +8,7 @@ import { runAutocomplete, runSlashCommand } from "../slash/run.js";
 import { SLASH_ENABLED } from "../slash/register.js";
 import { componentKey } from "../../modules/usage/tracker.js";
 import { defineEvent } from "./types.js";
+import { accessBlock } from "../../modules/access/access.js";
 import { bannedText } from "../../modules/moderation/moderation.js";
 
 /** O aviso da janela enviada que não vale mais. */
@@ -32,6 +33,11 @@ export default defineEvent({
     const ban = await client.container.moderation?.banOf(interaction.user.id, interaction.guildId).catch(() => undefined);
     if (ban) {
       await interaction.reply(ephemeral(errorNotice(bannedText(ban)))).catch(() => undefined);
+      return;
+    }
+    const closed = await accessBlock(client.container, interaction.user.id);
+    if (closed) {
+      await interaction.reply(ephemeral(errorNotice(closed))).catch(() => undefined);
       return;
     }
     // clique duplo: o segundo clique na tela antiga só confirma o recebimento (os minijogos contam cada clique)

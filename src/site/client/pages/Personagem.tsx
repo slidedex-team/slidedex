@@ -179,6 +179,11 @@ function Editor({ info, own, onOwn }: { info: LookData; own: string; onOwn: () =
               Entrar para salvar
             </ButtonLink>
           )}
+          {canSave ? (
+            <Button icon="rotate-ccw" disabled={!changed || saving} onClick={() => setLook(decode(saved))}>
+              Voltar ao meu salvo
+            </Button>
+          ) : null}
           <Button icon="rotate-ccw" disabled={code === info.padrao || saving} onClick={() => setLook(decode(info.padrao))}>
             Voltar ao padrão
           </Button>
@@ -254,7 +259,7 @@ function Editor({ info, own, onOwn }: { info: LookData; own: string; onOwn: () =
   );
 }
 
-/** A tela Personagem: a foto de frente ao vivo, as peças (só a Leaf), as cores, Salvar e Voltar ao padrão. */
+/** A tela Personagem: a foto de frente ao vivo, as peças (só a Leaf), as cores, Salvar, Voltar ao meu salvo e Voltar ao padrão. */
 export default function Personagem() {
   useTitle("Personagem");
   const me = useMe();

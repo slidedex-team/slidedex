@@ -37,6 +37,8 @@ export function createLive(ctx: SiteContext, views: SiteViews, place: (label: st
       return { agora: Date.now(), jogadores: views.playersFor(userId), eu: own ? views.selfUpdate(own) : null };
     },
     project(event, userId) {
+      // perdeu o acesso com a página aberta: o ao vivo para de contar o jogo dos outros
+      if (!ctx.admits(userId)) return [];
       if (event.type === "result") return event.userId === userId ? [{ type: "result", resultado: event.result }] : [];
       if (event.type === "event" && event.kind === "feed") {
         const record = event.data as FeedRecord;
@@ -57,6 +59,6 @@ export function createLive(ctx: SiteContext, views: SiteViews, place: (label: st
       const own = userId ? event.records.find((record) => record.userId === userId) : undefined;
       return [...(jogadores.length ? [{ type: "players" as const, agora: Date.now(), jogadores }] : []), ...(own ? [{ type: "self" as const, eu: views.selfUpdate(own) }] : [])];
     },
-    action: async (userId, action, body) => (action === "viagem" ? views.travelRequest(userId, body) : { status: 400, body: { erro: "Ação desconhecida." } }),
+    action: async (userId, action, body) => (!ctx.admits(userId) ? { status: 403, body: { erro: "A sua conta não está liberada no SlideDex.", tela: "/waitlist" } } : action === "viagem" ? views.travelRequest(userId, body) : { status: 400, body: { erro: "Ação desconhecida." } }),
   });
 }

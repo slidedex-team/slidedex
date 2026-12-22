@@ -79,6 +79,8 @@ export function bannedText(ban: Ban): string {
 export class Moderation {
   private readonly bans = new Map<string, Ban>();
   private loading: Promise<void> | undefined;
+  /** Alguém foi banido ou desbanido: o site recebe a lista nova. */
+  onBanChange: (() => void) | undefined;
 
   constructor(private readonly rooms?: RoomRepository) {}
 
@@ -112,6 +114,7 @@ export class Moderation {
     await this.load();
     this.bans.set(ban.guildId + ":" + ban.userId, ban);
     await this.rooms?.save("mod-ban", ban.guildId + ":" + ban.userId, ban, ban.until ?? ban.at + FOREVER);
+    this.onBanChange?.();
     await this.log({ guildId: ban.guildId, at: ban.at, by: ban.by, action: "banir", target: ban.userId, ...(ban.until ? { until: ban.until } : {}), ...(ban.reason ? { reason: ban.reason } : {}) });
   }
 
@@ -194,6 +197,7 @@ export class Moderation {
     const had = this.bans.has(key);
     this.bans.delete(key);
     await this.rooms?.delete("mod-ban", key);
+    if (had) this.onBanChange?.();
     if (had) await this.log({ guildId, at: now, by, action: "desbanir", target: userId });
     return had;
   }
@@ -202,6 +206,12 @@ export class Moderation {
   async bansIn(guildId: string, now = Date.now()): Promise<Ban[]> {
     await this.load();
     return [...this.bans.values()].filter((ban) => (ban.guildId === guildId || ban.guildId === GLOBAL) && (ban.until === undefined || ban.until > now)).sort((a, b) => b.at - a.at);
+  }
+
+  /** Os bans que valem agora em qualquer servidor (o site decide quais valem nele). */
+  async allBans(now = Date.now()): Promise<Ban[]> {
+    await this.load();
+    return [...this.bans.values()].filter((ban) => ban.until === undefined || ban.until > now);
   }
 
   /** O registro do servidor (as ações globais aparecem em todos), os mais novos antes. */

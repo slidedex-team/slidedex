@@ -32,7 +32,8 @@ export const DESCRIPTIONS = {
   comandos: "Como começar a jogar o SlideDex no Discord e a lista de comandos.",
   personagem: "Monte a foto de treinadora da sua Leaf no SlideDex: roupa, cabelo, chapéu, sapatos e cores.",
   box: "O seu PC de Kanto no SlideDex: as 14 caixas, a equipe e o resumo de cada Pokémon.",
-  entrar: "O SlideDex é só de quem joga no servidor: entre com o Discord para ver o mapa ao vivo, o ranking e o seu perfil.",
+  entrar: "O SlideDex é o Pokémon FireRed jogado no Discord e está em teste fechado: entre com o Discord para jogar ou pedir uma vaga na waitlist.",
+  waitlist: "O SlideDex está em teste fechado. Entre na waitlist para tentar uma vaga no teste.",
   jogadores: "Os treinadores do servidor no SlideDex: insígnias, Pokédex e quem está jogando agora.",
   torneio: "O torneio do servidor no SlideDex: as inscrições, a chave de cada rodada ao vivo e o campeão.",
 };

@@ -5,7 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { SiteResult } from "../modules/site/SiteRequests.js";
 import { paths } from "../shared/paths.js";
-import { authConfig, parseCookies } from "./auth.js";
+import { authConfig, memberGuilds, parseCookies } from "./auth.js";
 import { loadStatic } from "./bundle.js";
 import { canonicalRedirect } from "./canonical.js";
 import { loadCatalog, type Catalog } from "./catalog.js";
@@ -25,7 +25,9 @@ import { pageRoutes } from "./routes/pages.js";
 import { LOOK_RENDER } from "./shell.js";
 import { TravelRequests } from "./travel.js";
 import { createViews } from "./views.js";
-import { denied, isOpen, privatize } from "./gate.js";
+import { AccessStore } from "./access.js";
+import { closed, denied, isOpen, privatize } from "./gate.js";
+import { accessRoutes } from "./routes/access.js";
 
 export type { Reply, SiteRequest } from "./http.js";
 export { playerStatus } from "./status.js";
@@ -54,6 +56,8 @@ export interface SiteOptions {
   playersFile?: string;
   /** arquivo onde ficam os últimos acontecimentos do "Acontecendo" (undefined: só em memória) */
   feedFile?: string;
+  /** O teste fechado: o arquivo da lista de quem pode entrar ("memoria": sem arquivo). Sem isso, o site abre para quem está no servidor. */
+  accessFile?: string;
 }
 
 /** Muda quando muda a foto ou o boneco do mapa da Leaf com visual: as folhas de data/look e o código que recorta e monta os dois. */
@@ -82,14 +86,15 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
   const maps = await buildMapViews(catalog);
   const players = new PlayerStore(options.playersFile);
   const feed = new FeedStore(options.feedFile);
-  const ctx = createContext({ env, catalog, maps, players, requests: new TravelRequests(), feed });
+  const ctx = createContext({ env, catalog, maps, players, requests: new TravelRequests(), feed, list: options.accessFile ? new AccessStore(options.accessFile === "memoria" ? undefined : options.accessFile, memberGuilds(env)) : undefined });
+  if (ctx.list) ctx.list.onJoin = (userId) => ctx.requests.wakeAccess(userId);
   const views = createViews(ctx);
   const community = createCommunity(ctx, views);
   const data = createSiteData(ctx);
   const live = createLive(ctx, views, data.placeOf);
   const api = apiRoutes(ctx, views, community, data);
   const pages = pageRoutes(ctx, data, api, statics);
-  const routes: Route[] = [api.route, authRoutes(ctx, pages.render), imageRoutes(ctx), pages.route];
+  const routes: Route[] = [accessRoutes(ctx, pages.render), api.route, authRoutes(ctx, pages.render), imageRoutes(ctx), pages.route];
 
   async function handle(request: SiteRequest): Promise<Reply> {
     let parts: string[];
@@ -102,10 +107,11 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
     if (isOpen(parts)) {
       const reply = await answer(request, parts);
       // entrar e sair dependem do cookie (quem já entrou vai direto ao site): nunca guardados para outra pessoa
-      return parts[0] === "entrar" || parts[0] === "sair" ? privatize(reply) : reply;
+      return ["entrar", "sair", "waitlist", "banido"].includes(parts[0] ?? "") ? privatize(reply) : reply;
     }
     if (ctx.fromBot(request)) return privatize(await answer(request, parts));
     const access = ctx.access(request);
+    if ("erro" in access && access.erro === "lista") return privatize(closed(request, parts, access.acesso));
     if ("erro" in access) return privatize(denied(request, parts, access.erro));
     return privatize(await answer(request, parts));
   }
@@ -175,7 +181,7 @@ export function createSiteServer(site: Site): Server {
 async function main(): Promise<void> {
   const started = Date.now();
   const storage = path.join(paths.root, "storage", "site");
-  const site = await createSite({ playersFile: path.join(storage, "jogadores.json"), feedFile: path.join(storage, "eventos.json") });
+  const site = await createSite({ playersFile: path.join(storage, "jogadores.json"), feedFile: path.join(storage, "eventos.json"), ...(process.env.SLIDEDEX_ABERTO?.trim() === "1" ? {} : { accessFile: path.join(storage, "acesso.json") }) });
   const port = Number(process.env.PORT ?? 80);
   const server = createSiteServer(site);
   server.listen(port, () =>

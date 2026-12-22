@@ -1,6 +1,6 @@
 import { authorizeUrl, cookie, exchangeCode, newState, sessionCookie, SESSION_COOKIE, STATE_COOKIE } from "../auth.js";
 import type { SiteContext } from "../context.js";
-import { loginUrl, safeReturn } from "../gate.js";
+import { closedPath, loginUrl, safeReturn } from "../gate.js";
 import { redirect, type Reply, type Route, type SiteRequest } from "../http.js";
 import { DESCRIPTIONS, type PageSpec } from "./pages.js";
 
@@ -23,10 +23,11 @@ export function authRoutes(ctx: SiteContext, render: (request: SiteRequest, spec
     if (parts.length === 1) {
       const access = ctx.access(request);
       const wanted = safeReturn(request.search.get("volta"));
-      if (auth && "user" in access) return redirect(wanted ?? "/");
+      if (auth && "user" in access && !("erro" in access)) return redirect(wanted ?? "/");
+      if (auth && "erro" in access && access.erro === "lista") return redirect(closedPath(access.acesso));
       // a sessão que não vale mais (vencida, de antes da conferência ou de quem saiu do servidor) sai, com o motivo
       if (auth && "erro" in access && access.erro !== "entrar" && !request.search.get("erro")) return redirect(loginUrl(access.erro, wanted), [cookie(SESSION_COOKIE, "", 0)]);
-      return render(request, { title: "Entrar", description: DESCRIPTIONS.entrar, status: auth ? 200 : 503, open: { "/entrar": { status: 200, body: { configurado: Boolean(auth) } } } });
+      return render(request, { title: "Entrar", description: DESCRIPTIONS.entrar, status: auth ? 200 : 503, open: { "/entrar": { status: 200, body: { configurado: Boolean(auth), ...(ctx.list ? { teste: true } : {}) } } } });
     }
     if (slug === "ir" && parts.length === 2) {
       if (!auth) return redirect("/entrar");
@@ -51,7 +52,8 @@ export function authRoutes(ctx: SiteContext, render: (request: SiteRequest, spec
       try {
         const signed = await exchangeCode(auth, code);
         const members = ctx.allowedGuilds();
-        if (members.size && !signed.guilds.some((guild) => members.has(guild))) return fail("servidor");
+        // no teste fechado qualquer conta entra: quem não está na lista cai na waitlist (gate.ts)
+        if (!ctx.list && members.size && !signed.guilds.some((guild) => members.has(guild))) return fail("servidor");
         // na sessão vão só os servidores do bot (o resto não interessa ao site)
         const known = new Set([...members, ...ctx.players.all().flatMap((record) => record.guilds ?? [])]);
         const guilds = signed.guilds.filter((guild) => known.has(guild)).slice(0, 20);

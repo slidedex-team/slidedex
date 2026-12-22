@@ -300,6 +300,23 @@ export const seasonAwards = pgTable(
   (table) => [primaryKey({ columns: [table.guildId, table.season] })],
 );
 
+/** Quem pode usar o bot e o site enquanto o SlideDex está em teste fechado, e a waitlist (modules/access). */
+export const accessList = pgTable("access_list", {
+  userId: text("user_id").primaryKey(),
+  /** allowed: liberado; waiting: na waitlist; refused: não foi chamado desta vez; removed: tinha acesso e perdeu. */
+  status: text("status").$type<"allowed" | "waiting" | "refused" | "removed">().notNull(),
+  /** O número da inscrição na waitlist (null: liberado direto pelo dono, sem passar por ela). */
+  number: integer("number"),
+  name: text("name").notNull().default(""),
+  /** O que a pessoa escreveu ao entrar na waitlist. */
+  reason: text("reason").notNull().default(""),
+  requestedAt: timestamp("requested_at", ms),
+  decidedAt: timestamp("decided_at", ms),
+  decidedBy: text("decided_by"),
+});
+
+export type AccessRow = typeof accessList.$inferSelect;
+
 // Conquistas desbloqueadas (nunca voltam a trancar) e quando.
 export const achievements = pgTable(
   "achievements",

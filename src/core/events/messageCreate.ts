@@ -1,6 +1,7 @@
 import { Events } from "discord.js";
 import { errorNotice, notice } from "../../modules/ui/v2.js";
 import { closestName } from "../../shared/text.js";
+import { accessBlock } from "../../modules/access/access.js";
 import { chatMessage } from "../../modules/chat/engine.js";
 import { pointTo } from "../../modules/playerThreads/threads.js";
 import { commandGate } from "../commands/gate.js";
@@ -20,6 +21,7 @@ export default defineEvent({
 
     if (!message.content.toLowerCase().startsWith(prefix.toLowerCase())) {
       // conversa comum: move o jogo (viagem, ovos, amizade, sequência, semana, Hora do Rush e o selvagem do chat)
+      if (await accessBlock(client.container, message.author.id)) return;
       client.container.usage?.record("chat:mensagem");
       void chatMessage(client.container, message).catch((error: unknown) => client.container.logger.warn("Falha na conversa como motor", error));
       return;

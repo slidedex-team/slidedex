@@ -1,0 +1,25 @@
+/*
+ * A waitlist e a tela de banido (pages/Waitlist.tsx): a cena do Prof. Oak no começo do FireRed (oak_speech.c), com a
+ * arte do jogo em pixels inteiros. --u é o tamanho de 1 pixel do GBA na tela.
+ */
+@layer components {
+  .oak { --u: 2px; position: relative; display: flex; flex-direction: column; min-height: 100dvh; overflow: hidden; background: #418b83; }
+  @media (min-width: 768px) and (min-height: 700px) { .oak { --u: 3px; } }
+  .oak-stage { position: relative; flex: none; height: calc(var(--u) * 122); background: url(/img/acesso/fundo.png) repeat-x 50% 0 / calc(var(--u) * 240) calc(var(--u) * 160); image-rendering: pixelated; }
+  .oak-platform, .oak-prof { position: absolute; left: 50%; background-size: 100% 100%; image-rendering: pixelated; }
+  .oak-platform { top: calc(var(--u) * 88); width: calc(var(--u) * 96); height: calc(var(--u) * 32); margin-left: calc(var(--u) * -48); background-image: url(/img/acesso/plataforma.png); }
+  .oak-prof { top: calc(var(--u) * 16); width: calc(var(--u) * 64); height: calc(var(--u) * 96); margin-left: calc(var(--u) * -32); background-image: url(/img/acesso/oak.png); animation: oakin 0.9s steps(8) both; }
+  @keyframes oakin { from { opacity: 0; } }
+  .oak-dim { background: #24504b; }
+  .oak-dim .oak-stage { filter: brightness(0.58); }
+  .oak-panel { position: relative; display: flex; flex-direction: column; gap: 14px; width: min(100%, 760px); margin: 0 auto; padding: 14px 16px calc(24px + env(safe-area-inset-bottom)); }
+  .oak-box { position: relative; display: flex; align-items: flex-start; width: 100%; min-height: calc(var(--fs-r) * 3.75 + 36px); padding: 16px 34px 16px 22px; text-align: left; line-height: 1.25; }
+  .oak-next { position: absolute; right: 18px; bottom: 12px; color: var(--red); font-size: var(--fs-1); animation: oaknext 0.8s steps(2) infinite; }
+  @keyframes oaknext { 50% { transform: translateY(4px); } }
+  .oak-choice { align-self: flex-end; min-width: 170px; padding: 14px 20px 14px 14px; }
+  .oak-option { position: relative; display: block; width: 100%; min-height: 44px; padding: 0 8px 0 26px; text-align: left; }
+  .oak-option:focus-visible { outline: 0; }
+  .oak-option:focus::before, .oak-choice:not(:focus-within) .oak-option:first-child::before { content: "▶" / ""; position: absolute; top: 0; left: 4px; font-size: var(--fs-1); line-height: 44px; }
+  .oak-option:hover { color: var(--red-ink); }
+  @media (prefers-reduced-motion: reduce) { .oak-prof, .oak-next { animation: none; } }
+}

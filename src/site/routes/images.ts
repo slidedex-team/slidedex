@@ -214,6 +214,8 @@ export function imageRoutes(ctx: SiteContext): Route {
       return body ? { status: 200, type: "font/ttf", body, gzip: gzipSync(body), cache: ASSET_CACHE } : undefined;
     }
     if (section !== "img") return undefined;
+    // o Prof. Oak do começo do jogo (graphics/oak_speech) para a waitlist: aberto para quem ainda não foi liberado
+    if (slug === "acesso" && ["oak.png", "plataforma.png", "fundo.png"].includes(extra ?? "") && parts.length === 3) return file("acesso/" + extra, paths.resolve("data/acesso/" + extra), "image/png");
     if (slug === "ui" && extra === "janela.png" && parts.length === 3) {
       const body = await uiFrame();
       return body ? png(body) : undefined;

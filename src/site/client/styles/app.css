@@ -5,9 +5,11 @@
  *   components.css  as peças do jogo: a moldura da janela do menu, a caixinha de pixel, a fonte do jogo, os botões…
  *   ../map/map.css  o motor do mapa (blocos, bonecos, painel), desenhado pelo código imperativo de client/map
  *   pc.css          a Pokémon Box: a caixa, o painel da equipe e os ícones do PC do jogo, em pixels do GBA
+ *   acesso.css      a waitlist e a tela de banido: a cena do Prof. Oak do começo do jogo
  */
 @import "tailwindcss";
 @import "./theme.css";
 @import "./components.css";
 @import "../map/map.css";
 @import "./pc.css";
+@import "./acesso.css";

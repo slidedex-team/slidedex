@@ -22,11 +22,12 @@ import Box from "./pages/Box.js";
 import Pokedex from "./pages/Pokedex.js";
 import Pokemon from "./pages/Pokemon.js";
 import Ranking from "./pages/Ranking.js";
+import Waitlist from "./pages/Waitlist.js";
 import Torneio from "./pages/Torneio.js";
 import { match, startRouter, useLocation } from "./router.js";
 import { startTooltips } from "./tooltip.js";
 
-/** O jeito de cada tela: normal (cabeçalho, rodapé e abas do celular), cheia (o mapa) ou solta (entrar). */
+/** O jeito de cada tela: normal (cabeçalho, rodapé e abas do celular), cheia (o mapa) ou solta (entrar, a waitlist e a de banido). */
 type Layout = "page" | "full" | "bare";
 
 const ROUTES: [string, (params: Record<string, string>) => ReactNode, Layout?][] = [
@@ -49,6 +50,8 @@ const ROUTES: [string, (params: Record<string, string>) => ReactNode, Layout?][]
   ["/personagem", () => <Personagem />],
   ["/pokemon-box", () => <Box />],
   ["/entrar", () => <Entrar />, "bare"],
+  ["/waitlist", () => <Waitlist />, "bare"],
+  ["/banido", () => <Waitlist />, "bare"],
 ];
 
 function resolve(pathname: string): { screen: ReactNode; layout: Layout; key: string } {

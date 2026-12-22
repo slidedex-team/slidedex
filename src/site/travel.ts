@@ -305,6 +305,12 @@ export class TravelRequests {
     return { pedido };
   }
 
+  /** Alguém entrou na waitlist: acorda a busca do bot, que vem buscar o pedido (site/access.ts guarda até ele gravar). */
+  wakeAccess(userId: string): void {
+    this.pending.set(userId, { id: randomUUID().slice(0, 8), userId, acao: "acesso", at: Date.now() });
+    for (const wake of [...this.waiters]) wake();
+  }
+
   pendingOf(userId: string): SiteRequest | undefined {
     const request = this.pending.get(userId);
     // pedido que o bot não buscou (bot caiu logo depois) não fica pendurado
