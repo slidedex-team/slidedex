@@ -31,7 +31,7 @@ import {
   type DoubleBattleScene,
   type SceneTextbox,
 } from "../battle-render/index.js";
-import { battleRng, dismissIntro, isNpcState, npcAction, npcMeta, npcBattleView, npcTextContext, npcTrainerEmojis, restoreNpc, WHITE_OUT_TEXT, whiteOutLoss, whiteOutMoneyLine, type NpcCardInfo, type NpcCommand, type NpcDoubleInfo } from "./npcBattle.js";
+import { battleRng, challengeText, dismissIntro, foeFronts, foeTitle, isNpcState, npcAction, npcMeta, npcBattleView, npcTextContext, npcTrainerEmojis, restoreNpc, WHITE_OUT_TEXT, whiteOutLoss, whiteOutMoneyLine, type NpcCardInfo, type NpcCommand, type NpcDoubleInfo } from "./npcBattle.js";
 import { leveledUp, rememberLevelUps } from "../evolution/afterBattle.js";
 import { scheduleSwap } from "../ui/stillSwaps.js";
 import { gifEnding, playbackStartDelay, renderTrainerIntroAnimation, renderTurnAnimation, type TurnAnimationInput } from "./turnAnimation.js";
@@ -116,7 +116,7 @@ function menuRows(container: Container, userId: string, view: BattleView, menu: 
     const buttons = view.pendingMoveLearn.known.map((move, index) => withEmoji(button(userId, `Esquecer ${moveName(move)}`, ["learn", index], ButtonStyle.Secondary, isHmMove(move)), moveEmoji(move)));
     // STRINGID_STOPLEARNINGMOVE (BattleScript_AskToLearnMove): "Sim" não aprende, "Não" volta para a escolha
     if (menu.kind === "stop-learn") return [row(button(userId, "Sim", ["learn", -1], ButtonStyle.Danger), button(userId, "Não", ["menu", "main"]))];
-    return [row(...buttons), row(button(userId, `${member?.name ?? ""} não aprende ${moveName(view.pendingMoveLearn.move)}`, ["menu", "stop-learn"], ButtonStyle.Danger))];
+    return [row(...buttons), row(button(userId, `${view.pendingMoveLearn.name ?? member?.name ?? ""} não aprende ${moveName(view.pendingMoveLearn.move)}`, ["menu", "stop-learn"], ButtonStyle.Danger))];
   }
   const back = button(userId, "Voltar", ["menu", "main"]);
   switch (menu.kind) {
@@ -446,7 +446,7 @@ function assembleBattleCard(
   const npc = options.npc;
   const card = new ContainerBuilder()
     .setAccentColor(view.foe.shiny ? COLORS.shiny : view.awaiting === "finished" ? COLORS.neutral : COLORS.brand)
-    .addTextDisplayComponents(text(npc ? `### ⚔️ <@${userId}> contra ${npc.meta.name}` : `### ⚔️ Batalha de <@${userId}>`));
+    .addTextDisplayComponents(text(npc ? `### ⚔️ <@${userId}> contra ${foeTitle(npc.meta)}` : `### ⚔️ Batalha de <@${userId}>`));
   const foeLabel = npc ? `${view.foe.name} inimigo` : wildLabel(view.foe);
   if (image) card.addMediaGalleryComponents(gallery({ url: image.url, description: `${view.player.name} contra ${foeLabel}` }));
   else {
@@ -818,7 +818,7 @@ export function currentBattleView(container: Container, row: BattleRow): { view:
 export async function continueIntro(container: Container, userId: string): Promise<V2Payload | undefined> {
   const row = await container.battles.get(userId);
   if (!row || !isNpcState(row.state)) return undefined;
-  const { introEvents, pic, versionGroup } = npcMeta(row.state);
+  const { introEvents, versionGroup, ...meta } = npcMeta(row.state);
   const updated = await dismissIntro(container, row);
   const { view, npc } = currentBattleView(container, updated);
   const options = await cardOptions(container, userId, updated.state, view, npc);
@@ -826,7 +826,7 @@ export async function continueIntro(container: Container, userId: string): Promi
   // o treinador sai de cena mandando o Pokémon dele e o jogador joga a bola do primeiro
   const female = (await container.trainers.find(userId))?.gender === "female";
   const partyStatus = npc ? { player: npc.playerBalls.map(partyBallStatus), foe: npc.foeBalls.map(partyBallStatus) } : undefined;
-  const intro = { back: playerBack(versionGroup as SpriteVersionGroup, female), fronts: pic ? [{ pic }] : [], ...(partyStatus ? { partyStatus } : {}) };
+  const intro = { back: playerBack(versionGroup as SpriteVersionGroup, female), ...(meta.partner ? { partner: meta.partner.back } : {}), fronts: foeFronts(meta), ...(partyStatus ? { partyStatus } : {}) };
   return battleCard(container, userId, view, updated.log, { ...options, turn: { before: updated.state, events: introEvents, intro } });
 }
 
@@ -855,10 +855,12 @@ async function npcIntroCard(container: Container, userId: string, view: BattleVi
   const version = battleCardVersion(userId);
   const trainer = await container.trainers.find(userId);
   const female = trainer?.gender === "female";
-  const challenge = npc.meta.name + (npc.meta.name.includes("&") ? " querem batalhar!" : " quer batalhar!");
+  const title = foeTitle(npc.meta);
+  const challenge = challengeText(npc.meta);
   const back = playerBack(options.versionGroup, female);
   const scene = battleSceneFromView(view, { versionGroup: options.versionGroup, environment: npc.meta.background, data: container.gameData, wild: false });
-  const fronts = npc.meta.pic ? [{ pic: npc.meta.pic }] : [];
+  const fronts = foeFronts(npc.meta);
+  const partner = npc.meta.partner?.back;
   const single = (textbox: SceneTextbox, partyStatus: boolean): BattleScene => ({
     ...scene,
     player: null,
@@ -869,10 +871,10 @@ async function npcIntroCard(container: Container, userId: string, view: BattleVi
     partyStatus: partyStatus ? { player: npc.playerBalls.map(partyBallStatus), foe: npc.foeBalls.map(partyBallStatus) } : null,
     textbox,
   });
-  const still = npc.double ? npcDoubleScene(container, options, npc, npc.double, { mode: "message", text: challenge }, { playerTrainer: back }) : single({ mode: "message", text: challenge }, true);
-  const slide = npc.double ? { ...npcDoubleScene(container, options, npc, npc.double, { mode: "empty" }, { playerTrainer: back }), partyStatus: null } : single({ mode: "empty" }, false);
+  const still = npc.double ? npcDoubleScene(container, options, npc, npc.double, { mode: "message", text: challenge }, { playerTrainer: back, ...(partner ? { partnerTrainer: partner } : {}) }) : single({ mode: "message", text: challenge }, true);
+  const slide = npc.double ? { ...npcDoubleScene(container, options, npc, npc.double, { mode: "empty" }, { playerTrainer: back, ...(partner ? { partnerTrainer: partner } : {}) }), partyStatus: null } : single({ mode: "empty" }, false);
   // a abertura (o treinador e o jogador entrando) vira GIF; a imagem parada é o último quadro dele
-  const gif = await renderTrainerIntroAnimation({ slide, still, back, fronts }).catch((error: unknown) => {
+  const gif = await renderTrainerIntroAnimation({ slide, still, back, fronts, ...(partner ? { partnerBack: partner } : {}) }).catch((error: unknown) => {
     container.logger?.warn("Falha ao animar a abertura da batalha", error);
     return undefined;
   });
@@ -884,10 +886,10 @@ async function npcIntroCard(container: Container, userId: string, view: BattleVi
       return undefined;
     }));
   const card = (image: ReturnType<typeof attachment> | undefined): V2Payload => {
-    const built = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text("### ⚔️ <@" + userId + "> contra " + npc.meta.name));
+    const built = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text("### ⚔️ <@" + userId + "> contra " + title));
     if (image) built.addMediaGalleryComponents(gallery({ url: image.url, description: challenge }));
-    const speech = log.find((line) => line.startsWith("*“"));
-    built.addSeparatorComponents(separator()).addTextDisplayComponents(text(speech ?? null, withTrainerEmojis(container, "**" + npc.meta.name + "** " + challenge.slice(npc.meta.name.length + 1), npcTrainerEmojis(npc.meta))));
+    const speech = log.filter((line) => line.startsWith("*“")).join("\n");
+    built.addSeparatorComponents(separator()).addTextDisplayComponents(text(speech || null, withTrainerEmojis(container, (npc.meta.trainer2 ? "**" + npc.meta.name + "** e **" + npc.meta.trainer2.name + "** " : "**" + title + "** ") + challenge.slice(title.length + 1), npcTrainerEmojis(npc.meta))));
     built.addActionRowComponents(row(button(userId, "Continuar", ["go"], ButtonStyle.Primary).setEmoji("▶️")));
     return v2(built, image ? [image.file] : []);
   };
@@ -899,11 +901,11 @@ async function npcIntroCard(container: Container, userId: string, view: BattleVi
 }
 
 /** Cena dupla contra treinador: os dois Pokémon de cada lado; desmaiados somem como no jogo. */
-function renderNpcDoubleScene(container: Container, options: BattleCardOptions, npc: NpcCardInfo, double: NpcDoubleInfo, textbox: ReturnType<typeof sceneTextbox>, intro?: { playerTrainer: string }): Promise<Buffer> {
+function renderNpcDoubleScene(container: Container, options: BattleCardOptions, npc: NpcCardInfo, double: NpcDoubleInfo, textbox: ReturnType<typeof sceneTextbox>, intro?: { playerTrainer: string; partnerTrainer?: string }): Promise<Buffer> {
   return renderDoubleBattleScene(npcDoubleScene(container, options, npc, double, textbox, intro), { scale: 3 });
 }
 
-function npcDoubleScene(container: Container, options: BattleCardOptions, npc: NpcCardInfo, double: NpcDoubleInfo, textbox: ReturnType<typeof sceneTextbox>, intro?: { playerTrainer: string }): DoubleBattleScene {
+function npcDoubleScene(container: Container, options: BattleCardOptions, npc: NpcCardInfo, double: NpcDoubleInfo, textbox: ReturnType<typeof sceneTextbox>, intro?: { playerTrainer: string; partnerTrainer?: string }): DoubleBattleScene {
   const tv = double.view;
   const moves = textbox.mode === "moves" && double.acting ? { mode: "moves" as const, position: double.acting, cursor: textbox.cursor ?? 0 } : (textbox as SceneTextbox);
   const scene = doubleSceneFromTrainerView(tv, {
@@ -918,8 +920,9 @@ function npcDoubleScene(container: Container, options: BattleCardOptions, npc: N
   return {
     ...scene,
     mons,
-    ...(intro ? { playerTrainer: intro.playerTrainer, partyStatus: { player: npc.playerBalls.map(partyBallStatus), foe: npc.foeBalls.map(partyBallStatus) } } : {}),
-    foeTrainers: npc.meta.pic && (intro || defeated) ? [{ pic: npc.meta.pic, ...(defeated ? { defeated: true } : {}) }] : null,
+    ...(intro ? { ...intro, partyStatus: { player: npc.playerBalls.map(partyBallStatus), foe: npc.foeBalls.map(partyBallStatus) } } : {}),
+    // na derrota volta um por vez (BattleScript_LocalBattleWonLoseTexts); o último a falar fica
+    foeTrainers: intro ? foeFronts(npc.meta) : defeated ? foeFronts(npc.meta).slice(-1).map((trainer) => ({ ...trainer, defeated: true })) : null,
   };
 }
 
@@ -964,7 +967,7 @@ async function turnGif(container: Container, final: BattleView, options: BattleC
     const battle = restoreNpc(container, turn.before);
     const { view, info } = npcBattleView(battle, turn.before);
     const before = npcScene(container, view, options, { ...info, ...(info.double ? { double: { ...info.double, acting: null } } : {}) }, empty);
-    return renderTurnAnimation({ container, before, after, roster, events: turn.events, context: npcTextContext(battle.view(), info.meta), intro: turn.intro, ...sceneOff });
+    return renderTurnAnimation({ container, before, after, roster, events: turn.events, context: npcTextContext(battle.view(), info.meta, !!turn.intro), intro: turn.intro, ...sceneOff });
   }
   const view = WildBattle.restore(container.gameData, turn.before).view();
   return renderTurnAnimation({ container, before: battleScene(container, view, options, empty), after, roster, events: turn.events, context: context(view), intro: turn.intro, ...sceneOff });

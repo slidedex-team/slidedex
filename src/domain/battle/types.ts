@@ -115,7 +115,7 @@ export interface BattleView {
   bag: Record<string, number>;
   awaiting: "action" | "switch" | "move-learn" | "finished";
   /** awaiting "move-learn": o golpe novo e os quatro que o Pokémon da equipe sabe (a tela de resumo do jogo mostra esses). */
-  pendingMoveLearn?: { partyIndex: number; move: string; known: string[] };
+  pendingMoveLearn?: { partyIndex: number; move: string; known: string[]; /** quando não é da equipe do jogador (o Pokémon do parceiro) */ name?: string };
   /** Safari Zone: Safari Balls (e, no Emerald, Pokéblocks) que sobraram */
   safari?: { balls: number; pokeblocks?: Pokeblock[] };
   /** Raid do servidor: o id e as barras que ainda vêm depois da que está na tela */

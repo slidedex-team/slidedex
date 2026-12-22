@@ -101,6 +101,7 @@ const MESSAGES: Record<string, string> = {
   "party-healed": "A equipe foi curada!",
   "coins-scattered": "Moedas se espalharam por todo lado!",
   "payday-money": "Você pegou ₽{amount}!",
+  "two-trainers-battle-start": "**{trainer}** e **{trainer2}** querem batalhar!",
   "npc-battle-start": "**{trainer}** quer batalhar!",
   "silph-scope-unveiled": "A Silph Scope revelou a identidade do Fantasma!",
   "ghost-was": "O Fantasma era {species}!",
@@ -131,6 +132,7 @@ const MESSAGES: Record<string, string> = {
   "no-running-from-trainer": "Não! Não dá para fugir de uma batalha contra treinador!",
   "trainer-blocked-ball": "O treinador bloqueou a Poké Ball! Não seja ladrão!",
   "enemy-about-to-switch": "{trainer} vai mandar **{name}**. Você vai trocar de Pokémon?",
+  "two-trainers-defeated": "Você derrotou **{trainer}** e **{trainer2}**!",
   "npc-trainer-defeated": "Você derrotou **{trainer}**!",
   "prize-money": "Você ganhou ₽{amount} pela vitória!",
   "npc-battle-lost": "Você não tem mais Pokémon em condição de lutar!",
@@ -391,6 +393,11 @@ export interface FieldTextContext {
   trainers: Partial<Record<BattlerId, string>>;
   /** Nome de cada treinador pelo id. */
   trainerNames?: Record<string, string>;
+  /**
+   * Quem recolhe o Pokémon e usa os itens do lado do oponente, contra dois treinadores: sText_Trainer1WithdrewPkmn e
+   * sText_Trainer1UsedItem dizem sempre o nome do primeiro.
+   */
+  foeSpeaker?: string;
   /** Sufixo do nome em campo por posição (ex.: " inimigo" contra treinador NPC). */
   suffix?: Partial<Record<BattlerId, string>>;
 }
@@ -520,7 +527,7 @@ export function battleLines(container: Container, events: BattleEvent[] | FieldE
   const item = (name: string) => itemLabel(container, name);
   // STRINGID_RETURNMON: "X, volte!" do jogador; nas batalhas com treinador, "<treinador> recolheu X!"
   const withdrawLine = (side: BattlerId, name: string) => {
-    if (field) lines.push(`${field.trainers[side] ?? "Você"} recolheu ${who(side)}!`);
+    if (field) lines.push(`${(side.startsWith("foe") && field.foeSpeaker) || (field.trainers[side] ?? "Você")} recolheu ${who(side)}!`);
     else if (side === "player") lines.push(`${name}, volte!`);
   };
   // sText_Trainer1SentOutTwoPkmn / sText_GoTwoPkmn: os dois Pokémon do mesmo treinador saem na mesma frase
@@ -653,7 +660,7 @@ export function battleLines(container: Container, events: BattleEvent[] | FieldE
         lines.push(`**${field ? who(event.side) : event.side === "foe" ? context.foeName : (context.partyNames[event.partyIndex] ?? context.playerName)}** desmaiou!`);
         break;
       case "item-used":
-        if (event.side === "foe" || event.side === "foe2") lines.push(`${field?.trainers[event.side] ?? "O treinador"} usou ${item(event.item)}!`);
+        if (event.side === "foe" || event.side === "foe2") lines.push(`${field?.foeSpeaker ?? field?.trainers[event.side] ?? "O treinador"} usou ${item(event.item)}!`);
         else lines.push(`${context.itemUser ?? "Você"} usou ${item(event.item)}!`);
         break;
       case "ball-thrown":
