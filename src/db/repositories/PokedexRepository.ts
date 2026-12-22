@@ -1,6 +1,7 @@
 import { eq, sql } from "drizzle-orm";
 import { SPECIES_SPINDA, SPECIES_UNOWN } from "../../domain/pokemon/types.js";
 import type { Database } from "../client.js";
+import { saveKey } from "../saves.js";
 import { pokedex } from "../schema.js";
 
 export interface PokedexFlags {
@@ -24,14 +25,14 @@ function rows(userId: string, entries: DexEntry[], caught: boolean) {
     // personalidade u32 numa coluna integer (com sinal), como a do Pokémon; quem lê desfaz com >>> 0
     bySpecies.set(species, typeof entry === "number" || !KEEPS_PERSONALITY.has(species) ? null : entry.personality | 0);
   }
-  return [...bySpecies].map(([species, personality]) => ({ userId, species, caught, personality }));
+  return [...bySpecies].map(([species, personality]) => ({ userId: saveKey(userId), species, caught, personality }));
 }
 
 export class PokedexRepository {
   constructor(private readonly db: Database) {}
 
   async get(userId: string): Promise<PokedexFlags> {
-    const all = await this.db.select().from(pokedex).where(eq(pokedex.userId, userId));
+    const all = await this.db.select().from(pokedex).where(eq(pokedex.userId, saveKey(userId)));
     return {
       seen: new Set(all.map((row) => row.species)),
       caught: new Set(all.filter((row) => row.caught).map((row) => row.species)),

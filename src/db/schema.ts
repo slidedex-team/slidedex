@@ -27,6 +27,12 @@ export const trainers = pgTable("trainers", {
   createdAt: timestamp("created_at", ms).notNull(),
 });
 
+/** O save em que cada pessoa está jogando (db/saves.ts); sem linha: Kanto. */
+export const activeSaves = pgTable("active_saves", {
+  userId: text("user_id").primaryKey(),
+  region: text("region").notNull(),
+});
+
 export const pokemon = pgTable(
   "pokemon",
   {

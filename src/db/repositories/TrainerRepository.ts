@@ -2,6 +2,7 @@ import { and, eq, gte, inArray, sql } from "drizzle-orm";
 import { atomically } from "../atomic.js";
 import { selectRows, type Database } from "../client.js";
 import { jsonArray } from "../sql.js";
+import { discordId, saveKey, saveOwner } from "../saves.js";
 import { trainers, type TrainerRow } from "../schema.js";
 import { lookCode } from "../../modules/look/catalog.js";
 
@@ -17,16 +18,17 @@ export class TrainerRepository {
   }
 
   async find(userId: string): Promise<TrainerRow | undefined> {
-    return this.db.query.trainers.findFirst({ where: eq(trainers.userId, userId) });
+    const row = await this.db.query.trainers.findFirst({ where: eq(trainers.userId, saveKey(userId)) });
+    return row && { ...row, userId: saveOwner(row.userId) };
   }
 
   async create(userId: string, ids: { trainerId: number; secretId: number }, profile: TrainerProfile): Promise<TrainerRow> {
     const [row] = await this.db
       .insert(trainers)
-      .values({ userId, trainerId: ids.trainerId, secretId: ids.secretId, gender: profile.gender, clockOffset: profile.clockOffset, createdAt: new Date() })
+      .values({ userId: saveKey(userId), trainerId: ids.trainerId, secretId: ids.secretId, gender: profile.gender, clockOffset: profile.clockOffset, createdAt: new Date() })
       .onConflictDoNothing()
       .returning();
-    return row ?? (await this.find(userId))!;
+    return row ? { ...row, userId: saveOwner(row.userId) } : (await this.find(userId))!;
   }
 
   /** Marca uma ação do jogador: o tempo desde a anterior entra no tempo de jogo se a pausa foi curta. */
@@ -37,7 +39,7 @@ export class TrainerRepository {
         playMs: sql`${trainers.playMs} + CASE WHEN ${trainers.lastActiveAt} IS NOT NULL AND ${now}::bigint - ${trainers.lastActiveAt} BETWEEN 0 AND ${PLAY_GAP_MS} THEN ${now}::bigint - ${trainers.lastActiveAt} ELSE 0 END`,
         lastActiveAt: now,
       })
-      .where(eq(trainers.userId, userId));
+      .where(eq(trainers.userId, saveKey(userId)));
   }
 
   /**
@@ -52,7 +54,7 @@ export class TrainerRepository {
         playMs: sql`${trainers.playMs} + GREATEST(0, ${Math.round(to)}::bigint - GREATEST(${Math.round(from)}::bigint, COALESCE(${trainers.lastActiveAt}, 0)))`,
         lastActiveAt: sql`GREATEST(COALESCE(${trainers.lastActiveAt}, 0), ${Math.round(to)}::bigint)`,
       })
-      .where(eq(trainers.userId, userId));
+      .where(eq(trainers.userId, saveKey(userId)));
   }
 
   /** Garante pelo menos esse tempo de jogo (a estimativa de quem jogou antes do relógio novo). */
@@ -60,47 +62,47 @@ export class TrainerRepository {
     await this.db
       .update(trainers)
       .set({ playMs: sql`GREATEST(${trainers.playMs}, ${Math.max(0, Math.round(atLeast))}::bigint)` })
-      .where(eq(trainers.userId, userId));
+      .where(eq(trainers.userId, saveKey(userId)));
   }
 
   async select(userId: string, pokemonId: number | null): Promise<void> {
-    await this.db.update(trainers).set({ selectedPokemonId: pokemonId }).where(eq(trainers.userId, userId));
+    await this.db.update(trainers).set({ selectedPokemonId: pokemonId }).where(eq(trainers.userId, saveKey(userId)));
   }
 
   async setProfile(userId: string, profile: TrainerProfile): Promise<void> {
-    await this.db.update(trainers).set(profile).where(eq(trainers.userId, userId));
+    await this.db.update(trainers).set(profile).where(eq(trainers.userId, saveKey(userId)));
   }
 
   async setClock(userId: string, clockOffset: number): Promise<void> {
-    await this.db.update(trainers).set({ clockOffset }).where(eq(trainers.userId, userId));
+    await this.db.update(trainers).set({ clockOffset }).where(eq(trainers.userId, saveKey(userId)));
   }
 
   async spend(userId: string, amount: number): Promise<boolean> {
     const rows = await this.db
       .update(trainers)
       .set({ money: sql`${trainers.money} - ${amount}` })
-      .where(and(eq(trainers.userId, userId), gte(trainers.money, amount)))
+      .where(and(eq(trainers.userId, saveKey(userId)), gte(trainers.money, amount)))
       .returning({ money: trainers.money });
     return rows.length > 0;
   }
 
   /** Só para os comandos do dono do bot: o dinheiro vira esse valor (0 a 999.999). */
   async setMoney(userId: string, amount: number): Promise<void> {
-    await this.db.update(trainers).set({ money: Math.max(0, Math.min(999_999, Math.floor(amount))) }).where(eq(trainers.userId, userId));
+    await this.db.update(trainers).set({ money: Math.max(0, Math.min(999_999, Math.floor(amount))) }).where(eq(trainers.userId, saveKey(userId)));
   }
 
   async earn(userId: string, amount: number): Promise<void> {
     await this.db
       .update(trainers)
       .set({ money: sql`LEAST(${trainers.money} + ${amount}, 999999)` })
-      .where(eq(trainers.userId, userId));
+      .where(eq(trainers.userId, saveKey(userId)));
   }
 
   async reserveIndex(userId: string): Promise<number> {
     const [row] = await this.db
       .update(trainers)
       .set({ nextIndex: sql`${trainers.nextIndex} + 1` })
-      .where(eq(trainers.userId, userId))
+      .where(eq(trainers.userId, saveKey(userId)))
       .returning({ next: trainers.nextIndex });
     if (!row) throw new Error(`Treinador ${userId} não existe`);
     return row.next - 1;
@@ -117,21 +119,20 @@ export class TrainerRepository {
     await this.db
       .update(trainers)
       .set({ [key]: sql`LEAST(${column} + 1, ${LINK_BATTLE_STAT_MAX})` })
-      .where(inArray(trainers.userId, userIds));
+      .where(inArray(trainers.userId, userIds.map(saveKey)));
   }
 
   /** Os números do ranking de todos os treinadores numa consulta só (o save da campanha é lido pelo banco, sem carregar o JSON). */
   async setTitle(userId: string, title: string | null): Promise<void> {
-    await this.db.update(trainers).set({ title }).where(eq(trainers.userId, userId));
+    await this.db.update(trainers).set({ title }).where(eq(trainers.userId, saveKey(userId)));
   }
 
   /** Os ids de todos os treinadores (o autocompletar do /perfil). */
   async ids(): Promise<string[]> {
     const rows = await this.db.select({ userId: trainers.userId }).from(trainers);
-    return rows.map((row) => row.userId);
+    return [...new Set(rows.map((row) => discordId(row.userId)))];
   }
 
-  /** Os números do ranking de todos (ou só de um treinador). */
   /** Só os números das conquistas (missions/service.ts achievementStats), sem os campos do ranking que leem o save inteiro. */
   async achievementCounts(userId: string): Promise<{ caught: number; shinies: number; badges: number; hallOfFame: number; playMs: number; linkWins: number; hatched: number } | undefined> {
     const [row] = await selectRows<Record<string, unknown>>(this.db, sql`
@@ -142,12 +143,13 @@ export class TrainerRepository {
         COALESCE(json_array_length(${jsonArray(sql`c.state -> 'hallOfFame'`)}), 0) AS "hallOfFame",
         c.state #>> '{vars,SLIDEDEX_STAT_HATCHED_EGGS}' AS "hatched"
       FROM trainers t LEFT JOIN campaigns c ON c.user_id = t.user_id
-      WHERE t.user_id = ${userId}`);
+      WHERE t.user_id = ${saveKey(userId)}`);
     if (!row) return undefined;
     const num = (value: unknown) => (typeof value === "number" ? value : typeof value === "bigint" ? Number(value) : Number(value ?? 0) || 0);
     return { caught: num(row.caught), shinies: num(row.shinies), badges: num(row.badges), hallOfFame: num(row.hallOfFame), playMs: num(row.playMs), linkWins: num(row.linkWins), hatched: num(row.hatched) };
   }
 
+  /** Os números do ranking de Kanto de todos, ou os do save ativo de um treinador. */
   async rankingStats(userId?: string): Promise<RankingStats[]> {
     // os campos do save saem como texto (#>>), como o json_extract do SQLite dava: número, texto ou a lista em JSON
     const rows = await selectRows<Record<string, unknown>>(this.db, sql`
@@ -166,7 +168,7 @@ export class TrainerRepository {
         c.state #>> '{vars,SLIDEDEX_STAT_STEPS}' AS "steps",
         c.state ->> 'look' AS "look"
       FROM trainers t LEFT JOIN campaigns c ON c.user_id = t.user_id
-      ${userId === undefined ? sql`` : sql`WHERE t.user_id = ${userId}`}`);
+      WHERE ${userId === undefined ? sql`t.user_id NOT LIKE '%.%'` : sql`t.user_id = ${saveKey(userId)}`}`);
     const num = (value: unknown) => (typeof value === "number" ? value : typeof value === "bigint" ? Number(value) : Number(value ?? 0) || 0);
     return rows.map((row) => {
       let crush = 0;
@@ -177,7 +179,7 @@ export class TrainerRepository {
         crush = 0;
       }
       return {
-        userId: String(row.userId),
+        userId: discordId(String(row.userId)),
         female: row.gender === "female",
         money: num(row.money),
         playMs: num(row.playMs),

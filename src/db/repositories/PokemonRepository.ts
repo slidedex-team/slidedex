@@ -6,6 +6,7 @@ import type { Nature } from "../../domain/stats.js";
 import { cleanNickname } from "../../domain/pokemon/nickname.js";
 import { metLocationOf } from "../../modules/pokemon/metLocation.js";
 import type { Database } from "../client.js";
+import { saveKey, saveOwner } from "../saves.js";
 import { pokemon, type PokemonRow } from "../schema.js";
 
 export interface OwnedPokemon {
@@ -22,7 +23,7 @@ export function toOwned(row: PokemonRow): OwnedPokemon {
   return {
     id: row.id,
     index: row.index,
-    ownerId: row.ownerId,
+    ownerId: saveOwner(row.ownerId),
     guildId: row.guildId,
     caughtAt: row.caughtAt,
     data: {
@@ -77,7 +78,7 @@ export class PokemonRepository {
   async insert(ownerId: string, index: number, data: PokemonInstance, guildId: string | null): Promise<OwnedPokemon> {
     const [row] = await this.db
       .insert(pokemon)
-      .values({ ...columnsOf(data), ownerId, index, guildId, caughtAt: new Date() })
+      .values({ ...columnsOf(data), ownerId: saveKey(ownerId), index, guildId, caughtAt: new Date() })
       .returning();
     return toOwned(row!);
   }
@@ -88,31 +89,31 @@ export class PokemonRepository {
   }
 
   async findByIndex(ownerId: string, index: number): Promise<OwnedPokemon | undefined> {
-    const row = await this.db.query.pokemon.findFirst({ where: and(eq(pokemon.ownerId, ownerId), eq(pokemon.index, index)) });
+    const row = await this.db.query.pokemon.findFirst({ where: and(eq(pokemon.ownerId, saveKey(ownerId)), eq(pokemon.index, index)) });
     return row && toOwned(row);
   }
 
   async latest(ownerId: string): Promise<OwnedPokemon | undefined> {
-    const row = await this.db.query.pokemon.findFirst({ where: eq(pokemon.ownerId, ownerId), orderBy: desc(pokemon.index) });
+    const row = await this.db.query.pokemon.findFirst({ where: eq(pokemon.ownerId, saveKey(ownerId)), orderBy: desc(pokemon.index) });
     return row && toOwned(row);
   }
 
   async page(ownerId: string, page: number, pageSize: number): Promise<{ items: OwnedPokemon[]; total: number }> {
     const [rows, [totals]] = await Promise.all([
       this.db.query.pokemon.findMany({
-        where: eq(pokemon.ownerId, ownerId),
+        where: eq(pokemon.ownerId, saveKey(ownerId)),
         orderBy: asc(pokemon.index),
         limit: pageSize,
         offset: page * pageSize,
       }),
-      this.db.select({ total: count() }).from(pokemon).where(eq(pokemon.ownerId, ownerId)),
+      this.db.select({ total: count() }).from(pokemon).where(eq(pokemon.ownerId, saveKey(ownerId))),
     ]);
     return { items: rows.map(toOwned), total: totals?.total ?? 0 };
   }
 
   async hasSpecies(ownerId: string, species: number): Promise<boolean> {
     const row = await this.db.query.pokemon.findFirst({
-      where: and(eq(pokemon.ownerId, ownerId), eq(pokemon.species, species)),
+      where: and(eq(pokemon.ownerId, saveKey(ownerId)), eq(pokemon.species, species)),
       columns: { id: true },
     });
     return Boolean(row);
@@ -124,13 +125,13 @@ export class PokemonRepository {
 
   /** Solto (ReleaseMon): sai do banco, só se ainda é dele. */
   async release(ownerId: string, id: number): Promise<boolean> {
-    const rows = await this.db.delete(pokemon).where(and(eq(pokemon.id, id), eq(pokemon.ownerId, ownerId))).returning({ id: pokemon.id });
+    const rows = await this.db.delete(pokemon).where(and(eq(pokemon.id, id), eq(pokemon.ownerId, saveKey(ownerId)))).returning({ id: pokemon.id });
     return rows.length > 0;
   }
 
   async party(ownerId: string): Promise<OwnedPokemon[]> {
     const rows = await this.db.query.pokemon.findMany({
-      where: and(eq(pokemon.ownerId, ownerId), isNotNull(pokemon.partySlot)),
+      where: and(eq(pokemon.ownerId, saveKey(ownerId)), isNotNull(pokemon.partySlot)),
       orderBy: asc(pokemon.partySlot),
     });
     return rows.map(toOwned);
@@ -142,9 +143,9 @@ export class PokemonRepository {
 
   async setPartyOrder(ownerId: string, ids: number[]): Promise<void> {
     await this.db.transaction(async (tx) => {
-      await tx.update(pokemon).set({ partySlot: null }).where(eq(pokemon.ownerId, ownerId));
+      await tx.update(pokemon).set({ partySlot: null }).where(eq(pokemon.ownerId, saveKey(ownerId)));
       for (const [slot, id] of ids.entries()) {
-        await tx.update(pokemon).set({ partySlot: slot }).where(and(eq(pokemon.id, id), eq(pokemon.ownerId, ownerId)));
+        await tx.update(pokemon).set({ partySlot: slot }).where(and(eq(pokemon.id, id), eq(pokemon.ownerId, saveKey(ownerId))));
       }
     });
   }
@@ -161,15 +162,15 @@ export class PokemonRepository {
       const rows = await tx.select().from(pokemon).where(inArray(pokemon.id, [first.id, second.id])).for("update");
       const a = rows.find((row) => row.id === first.id);
       const b = rows.find((row) => row.id === second.id);
-      if (!a || !b || a.ownerId !== first.ownerId || b.ownerId !== second.ownerId || a.partySlot === null || b.partySlot === null) return false;
-      await tx.update(pokemon).set({ ...columnsOf(first.data), ownerId: second.ownerId, index: first.newIndex, partySlot: b.partySlot }).where(eq(pokemon.id, first.id));
-      await tx.update(pokemon).set({ ...columnsOf(second.data), ownerId: first.ownerId, index: second.newIndex, partySlot: a.partySlot }).where(eq(pokemon.id, second.id));
+      if (!a || !b || a.ownerId !== saveKey(first.ownerId) || b.ownerId !== saveKey(second.ownerId) || a.partySlot === null || b.partySlot === null) return false;
+      await tx.update(pokemon).set({ ...columnsOf(first.data), ownerId: saveKey(second.ownerId), index: first.newIndex, partySlot: b.partySlot }).where(eq(pokemon.id, first.id));
+      await tx.update(pokemon).set({ ...columnsOf(second.data), ownerId: saveKey(first.ownerId), index: second.newIndex, partySlot: a.partySlot }).where(eq(pokemon.id, second.id));
       return true;
     });
   }
 
   async ownedSpecies(ownerId: string): Promise<Set<number>> {
-    const rows = await this.db.selectDistinct({ species: pokemon.species }).from(pokemon).where(and(eq(pokemon.ownerId, ownerId), eq(pokemon.isEgg, false)));
+    const rows = await this.db.selectDistinct({ species: pokemon.species }).from(pokemon).where(and(eq(pokemon.ownerId, saveKey(ownerId)), eq(pokemon.isEgg, false)));
     return new Set(rows.map((row) => row.species));
   }
 
@@ -177,7 +178,7 @@ export class PokemonRepository {
     const [row] = await this.db
       .select({ total: count() })
       .from(pokemon)
-      .where(and(eq(pokemon.ownerId, ownerId), isNull(pokemon.partySlot)));
+      .where(and(eq(pokemon.ownerId, saveKey(ownerId)), isNull(pokemon.partySlot)));
     return row?.total ?? 0;
   }
 }
