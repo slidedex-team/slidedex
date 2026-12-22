@@ -23,10 +23,25 @@ export type BattleAction =
   | { type: "switch"; partyIndex: number }
   | { type: "item"; item: string; partyIndex?: number; moveIndex?: number }
   | { type: "run" }
-  /** Safari Zone: jogar Safari Ball, isca ou pedra (B_ACTION_SAFARI_*) */
-  | { type: "safari"; action: SafariAction };
+  /** Safari Zone: jogar Safari Ball, isca ou pedra; no Emerald, Safari Ball, Pokéblock (o índice no estojo) ou chegar perto (B_ACTION_SAFARI_*) */
+  | { type: "safari"; action: SafariAction }
+  | { type: "safari"; action: "pokeblock"; index: number };
 
-export type SafariAction = "ball" | "bait" | "rock";
+export type SafariAction = "ball" | "bait" | "rock" | "near";
+
+export const POKEBLOCK_COLORS = ["red", "blue", "pink", "green", "yellow", "purple", "indigo", "brown", "lite-blue", "olive", "gray", "black", "white", "gold"] as const;
+export type PokeblockColor = (typeof POKEBLOCK_COLORS)[number];
+
+/** struct Pokeblock (include/global.h): a cor, os cinco sabores e a textura (feel). */
+export interface Pokeblock {
+  color: PokeblockColor;
+  spicy: number;
+  dry: number;
+  sweet: number;
+  bitter: number;
+  sour: number;
+  feel: number;
+}
 
 export interface WildBattleInput {
   party: PokemonInstance[];
@@ -47,11 +62,13 @@ export interface WildBattleInput {
   /** BATTLE_TYPE_GHOST da Pokémon Tower: "hidden" sem a Silph Scope (não dá para identificar), "unveiled" com ela (o Marowak) */
   ghost?: Ghost;
   /** BATTLE_TYPE_SAFARI: sem Pokémon em campo, só Safari Balls (gNumSafariBalls), isca, pedra e fugir */
-  safari?: { balls: number };
+  safari?: { balls: number; pokeblocks?: Pokeblock[] };
   /** IsPlayerPartyAndPokemonStorageFull: equipe e as 14 caixas cheias, nenhuma bola pode ser lançada */
   boxFull?: boolean;
   /** BATTLE_TYPE_ROAMER: Raikou, Entei ou Suicune, que foge sempre que pode */
   roamer?: boolean;
+  /** BATTLE_TYPE_FIRST_BATTLE (Emerald): a batalha em que o jogador salva o Prof. Birch */
+  firstBattle?: boolean;
   /** Aparição do servidor (SlideDex): o id; o HP e o status com que ele sai da batalha voltam para ela. */
   sighting?: string;
   /** Raid do servidor (SlideDex): o chefe com várias barras de HP, que não pode ser capturado. */
@@ -99,8 +116,8 @@ export interface BattleView {
   awaiting: "action" | "switch" | "move-learn" | "finished";
   /** awaiting "move-learn": o golpe novo e os quatro que o Pokémon da equipe sabe (a tela de resumo do jogo mostra esses). */
   pendingMoveLearn?: { partyIndex: number; move: string; known: string[] };
-  /** Safari Zone: Safari Balls que sobraram */
-  safari?: { balls: number };
+  /** Safari Zone: Safari Balls (e, no Emerald, Pokéblocks) que sobraram */
+  safari?: { balls: number; pokeblocks?: Pokeblock[] };
   /** Raid do servidor: o id e as barras que ainda vêm depois da que está na tela */
   raid?: { id: string; bars: number };
 }

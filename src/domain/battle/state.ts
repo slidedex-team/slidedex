@@ -1,5 +1,5 @@
 import type { PokemonInstance } from "../pokemon/types.js";
-import type { BattleEnvironment, BattleOutcome, BattleStat, BattlerId, BattleView, Ghost, Side } from "./types.js";
+import type { BattleEnvironment, BattleOutcome, BattleStat, BattlerId, BattleView, Ghost, Pokeblock, Side } from "./types.js";
 import type { SpriteVersionGroup } from "../games.js";
 import type { StatBlock } from "../stats.js";
 import type { PokemonType } from "../types.js";
@@ -152,12 +152,22 @@ export interface FieldState {
 }
 
 /** Batalha selvagem 1x1 (formato salvo no banco, versão 1). */
+export function isFirstBattle(state: AnyBattleState): boolean {
+  return !isTrainerState(state) && state.firstBattle === true;
+}
+
 export interface SafariState {
   balls: number;
   catchFactor: number;
   escapeFactor: number;
   rock: number;
   bait: number;
+  /** Safari do Emerald: safariGoNearCounter */
+  goNear?: number;
+  /** Safari do Emerald: safariPkblThrowCounter */
+  pokeblockThrows?: number;
+  /** Safari do Emerald: os Pokéblocks do estojo do jogador */
+  pokeblocks?: Pokeblock[];
 }
 
 export interface BattleState extends FieldState {
@@ -177,7 +187,11 @@ export interface BattleState extends FieldState {
   safari?: SafariState;
   /** BATTLE_TYPE_ROAMER: o cão lendário (AI_SCRIPT_ROAMING) tenta fugir todo turno. */
   roamer?: true;
-  /** BATTLE_HISTORY->abilities[0] do FRLG na batalha do cão lendário: a habilidade do jogador que a IA conhece. */
+  /** VARIOUS_SET_TELEPORT_OUTCOME (Emerald): quem acabou a batalha com Teleport, Roar ou Whirlwind (B_OUTCOME_PLAYER_TELEPORTED ou B_OUTCOME_MON_TELEPORTED). */
+  teleportedBy?: Side;
+  /** BATTLE_TYPE_FIRST_BATTLE: o Zigzagoon que corre atrás do Prof. Birch. Sem acerto crítico, sem fuga e com a AI_FirstBattle. */
+  firstBattle?: true;
+  /** BATTLE_HISTORY->abilities[0] na batalha do cão lendário: a habilidade do jogador que a IA conhece (o Emerald a esquece quando o jogador troca). */
   aiAbility?: string;
   /** Aparição do servidor (SlideDex): o id; o HP e o status com que ele sai da batalha voltam para ela. */
   sighting?: string;
