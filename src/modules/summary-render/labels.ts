@@ -10,6 +10,9 @@ import type { SummaryVersionGroup } from "./assets.js";
 
 export type SummaryMemoOrigin = "met" | "hatched" | "trade" | "fateful";
 
+/** De onde veio o ovo: o casal da Day-Care, um viajante, as fontes termais (Lavaridge), uma troca ou o "lugar legal". */
+export type SummaryEggOrigin = "daycare" | "traveling-man" | "hot-springs" | "trade" | "fateful";
+
 export interface SummaryMemoInput {
   /** Nome da natureza como o jogo mostra (gNatureNamePointers, ex.: "DOCILE"). */
   nature: string;
@@ -60,7 +63,7 @@ export interface SummaryText {
   jam: string;
   /** FRLG sEggHatchTimeTexts (muito tempo, algum tempo, em breve, quase) e sEggOriginTexts. */
   eggHatch: [string, string, string, string];
-  eggOrigin: Record<"daycare" | "traveling-man", string>;
+  eggOrigin: Record<SummaryEggOrigin, string>;
   /** Memo do treinador (FRLG: gText_PokeSum_Met/Hatched/MetInATrade/FatefulEncounterMet; Emerald: gText_XNature*). */
   memo: (memo: SummaryMemoInput) => SummaryMemoPart[];
 }
@@ -97,6 +100,9 @@ const COMMON = {
   eggOrigin: {
     daycare: "Um Ovo de Pokémon estranho\nachado pelo casal da Day-Care.",
     "traveling-man": "Um Ovo de Pokémon estranho\nobtido de um viajante.",
+    "hot-springs": "Um Ovo de Pokémon obtido\nnas fontes termais.",
+    trade: "Um Ovo de Pokémon peculiar\nobtido em uma troca.",
+    fateful: "Um Ovo de Pokémon peculiar\nobtido no lugar legal.",
   },
 } satisfies Omit<SummaryText, "memo">;
 

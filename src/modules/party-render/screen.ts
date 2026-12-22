@@ -125,8 +125,9 @@ async function drawSlot(target: RgbaImage, ctx: PartyContext, slot: number, mon:
   const colors = { fg: palette[3]!, shadow: palette[2]! };
   const name = gameCase ? mon.name.toUpperCase() : mon.name;
   print(target, ctx, window, "small", name, rects.nickname.x, rects.nickname.y, colors);
-  // FONT_NORMAL_COPY_1 em descTextLeft/descTextTop com as cores do apelido
-  if (mon.description !== undefined) print(target, ctx, window, "normal-copy-1", mon.description, rects.description.x, rects.description.y, colors);
+  // FONT_NORMAL_COPY_1 no FRLG e FONT_NORMAL no Emerald (a estreita, se passar dos 64 pixels), com as cores do apelido
+  const descriptionFont = ctx.versionGroup === "firered-leafgreen" ? "normal-copy-1" : width(ctx, "normal", mon.description ?? "") <= 64 ? "normal" : "narrow";
+  if (mon.description !== undefined) print(target, ctx, window, descriptionFont, mon.description, rects.description.x, rects.description.y, colors);
   if (mon.egg) return;
   if (ailmentFrame(mon) === undefined) print(target, ctx, window, "small", ctx.layout.levelPrefix + String(Math.max(1, Math.trunc(mon.level))), rects.level.x, rects.level.y, colors);
   const gender = genderSymbol(mon);

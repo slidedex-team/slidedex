@@ -8,6 +8,7 @@ import {
   blitToWindow,
   centerAlignX,
   clampInt,
+  EGG_PIC,
   genderSymbol,
   image,
   leadingZeros,
@@ -162,6 +163,12 @@ function headerAndPortrait(e: EmeraldContext): Promise<void> {
   };
   text(e, "title", titles[page], 2, 1, 1);
 
+  // PrintEggInfo: só o apelido, sem número, espécie, nível nem gênero.
+  if (mon.egg) {
+    text(e, "nickname", mon.nickname ?? mon.speciesName, 0, 1, 1);
+    return Promise.resolve();
+  }
+
   // PrintNotEggInfo: "{NO}{CLEAR 1}" + nº com 3 dígitos (cor 7 se shiny), apelido, "/" + espécie, nível e gênero.
   if (mon.species > 0) text(e, "dexNumber", "{NO}{CLEAR 1}" + leadingZeros(mon.species, 3), 0, 1, mon.shiny ? 7 : 1);
   text(e, "nickname", mon.nickname ?? mon.speciesName, 0, 1, 1);
@@ -178,10 +185,25 @@ function headerAndPortrait(e: EmeraldContext): Promise<void> {
   return Promise.resolve();
 }
 
+/** PrintEggOTName, PrintEggOTID, PrintEggState e PrintEggMemo: quem é o treinador fica em segredo ("?????"). */
+function eggPage(e: EmeraldContext, egg: NonNullable<SummaryContext["mon"]["egg"]>): void {
+  const { ctx } = e;
+  const labels = ctx.text;
+  const marks = "?????";
+  text(e, "infoType", labels.typeSlash, 0, 1, 0);
+  text(e, "originalTrainer", labels.otSlash + marks, 0, 1, 1);
+  const id = "{ID}{NO}" + marks;
+  text(e, "id", id, rightAlignX(ctx, id, 56), 1, 1);
+  const hatch = egg.cycles <= 5 ? 3 : egg.cycles <= 10 ? 2 : egg.cycles <= 40 ? 1 : 0;
+  text(e, "ability", wrapText(ctx, labels.eggHatch[hatch]!.replace(/\n/g, " "), W.ability[2] * 8, 2), 0, 1, 0);
+  text(e, "memo", wrapText(ctx, labels.eggOrigin[egg.origin].replace(/\n/g, " "), W.memo[2] * 8, 3), 0, 1, 0);
+}
+
 function infoPage(e: EmeraldContext): void {
   const { ctx } = e;
   const { mon } = ctx;
   const labels = ctx.text;
+  if (mon.egg) return eggPage(e, mon.egg);
   text(e, "infoType", labels.typeSlash, 0, 1, 0);
 
   // PrintMonOTName: cor 5 (OT menino) ou 6 (menina) depois de "OT/".
@@ -271,6 +293,16 @@ async function buildBgs(e: EmeraldContext): Promise<Bg[]> {
   const { mon } = ctx;
   const map = async (file: string) => readTilemap(await ctx.assets.binary(file));
 
+  // LimitEggSummaryPageDisplay: com o ovo o BG3 anda 256 pixels e mostra o gSummaryPage_InfoEgg_Tilemap.
+  if (mon.egg) {
+    return [
+      { map: null, priority: 0, palettes: e.palettes, windows: e.windows },
+      { map: null, priority: 1, palettes: e.palettes, windows: [] },
+      { map: null, priority: 2, palettes: e.palettes, windows: [] },
+      { map: await map(set.tilemaps.pageInfoEgg), priority: 3, palettes: e.palettes, windows: [] },
+    ];
+  }
+
   // BG3 = bgTilemapBuffers[PSS_PAGE_INFO][0] (gSummaryPage_Info_Tilemap), fundo de todas as páginas.
   const bg3 = await map(set.tilemaps.pageInfo);
   // SetMonPicBackgroundPalette: paleta 5 atrás do Pokémon shiny.
@@ -348,13 +380,13 @@ async function sprites(e: EmeraldContext): Promise<Obj[]> {
   const objs: Obj[] = [];
 
   // CreateMonSprite (40, 64), prioridade 0, espelhado sem noFlip.
-  const pic = await monPic(ctx);
-  if (pic) objs.push({ image: pic, x: 40 - 32, y: 64 - 32, priority: 0, hFlip: monFlipped(ctx) });
+  const pic = mon.egg ? await image(ctx, EGG_PIC) : await monPic(ctx);
+  if (pic) objs.push({ image: pic, x: 40 - 32, y: 64 - 32, priority: 0, hFlip: !mon.egg && monFlipped(ctx) });
   // CreateMonMarkingsSprite (60, 26) prioridade 1; CreateCaughtBallSprite (16, 136) prioridade 3.
   objs.push({ image: await sheetFrame(ctx, set.markings, clampInt(mon.markings ?? 0, 0, 15)), x: 60 - 16, y: 26 - 4, priority: 1 });
   objs.push({ image: await ballImage(ctx), x: 16 - 8, y: 136 - 8, priority: 3 });
   // CreateSetStatusSprite (64, 152) prioridade 3: quadro GetMonAilment - 1.
-  const status = ailment(mon, true);
+  const status = mon.egg ? 0 : ailment(mon, true);
   if (status) objs.push({ image: await sheetFrame(ctx, set.statusIcons, status - 1), x: 64 - 16, y: 152 - 4, priority: 3 });
 
   // SetTypeSpritePosAndPal: sprite 32x16 com x = posição + 16 e y = posição + 8 (canto = posição).
@@ -362,7 +394,8 @@ async function sprites(e: EmeraldContext): Promise<Obj[]> {
     const file = key ? set.typeIcons[key] : undefined;
     if (file) objs.push({ image: translateTypeIcon(ctx, key!, await image(ctx, file)), x, y, priority: 1 });
   };
-  if (page === "info") {
+  if (mon.egg) await type("mystery", 120, 48);
+  else if (page === "info") {
     const [first, second] = mon.types;
     await type(first, 120, 48);
     if (second && second !== first) await type(second, 160, 48);
@@ -385,7 +418,7 @@ async function sprites(e: EmeraldContext): Promise<Obj[]> {
 
 export async function composeEmerald(ctx: SummaryContext): Promise<RgbaImage> {
   const set = ctx.assets.emerald();
-  const page = ctx.input.page;
+  const page = ctx.mon.egg ? "info" : ctx.input.page;
   const e: EmeraldContext = {
     ctx,
     set,
@@ -405,6 +438,6 @@ export async function composeEmerald(ctx: SummaryContext): Promise<RgbaImage> {
 
   const tiles = await ctx.assets.tileset(set.tiles);
   const screen = composeScreen(tiles, e.palettes[0]![0]!, await buildBgs(e), await sprites(e));
-  relabelEmerald(ctx, screen, page);
+  relabelEmerald(ctx, screen, ctx.mon.egg ? "egg" : page);
   return screen;
 }
