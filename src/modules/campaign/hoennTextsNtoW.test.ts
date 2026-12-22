@@ -15,6 +15,7 @@ const FILES = [
   "battle-dome",
   "battle-tent-lobbies",
   "battle-tents",
+  "battle-tower-apprentice",
   "berries",
   "berry-blender",
   "centro-pokemon",
@@ -75,9 +76,6 @@ const FILES = [
   "verdanturf-town",
   "victory-road",
 ];
-const PENDING = [
-  "text/apprentice.inc",
-];
 const MAX_LINE = 40;
 
 type Texts = Record<string, { en: string; pt: string }>;
@@ -97,7 +95,7 @@ test("textos de Hoenn, mapas de N a W e comuns: os mesmos rótulos e o mesmo ing
   const common = ["scripts", "text"].flatMap((dir) => readdirSync(path.join(data, dir)).filter((name) => name.endsWith(".inc") && name !== "trainers.inc").map((name) => dir + "/" + name));
   const into: CampaignScripts = { scripts: {}, texts: {}, next: {} };
   for (const file of [...maps, "event_scripts.s", ...common]) {
-    if (!PENDING.includes(file) && existsSync(path.join(data, file))) parseScriptFile(readFileSync(path.join(data, file), "utf8"), into);
+    if (existsSync(path.join(data, file))) parseScriptFile(readFileSync(path.join(data, file), "utf8"), into);
   }
   const labels = new Set(entries.map((entry) => entry.label));
   assert.equal(labels.size, entries.length, "rótulo em dois arquivos");
