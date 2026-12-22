@@ -32,14 +32,17 @@ export interface SceneFrame {
   text: string;
   speaker?: Speaker;
   map: string;
-  player: Position;
-  objects: (Position & { id: string; gfx: string })[];
+  /** elevation: a altura (state.player.elevation); em Hoenn ela decide se a pessoa passa por cima ou por baixo da ponte. */
+  player: Position & { elevation?: number };
+  objects: (Position & { id: string; gfx: string; elevation?: number })[];
   /** showmonpic: foto do Pokémon numa janela na tela (posição em tiles da tela do GBA). */
   monPic?: { species: number; x: number; y: number; fossil?: "kabutops" | "aerodactyl" };
   /** Blocos trocados por setmetatile no mapa atual. */
   tiles?: TileOverrides;
-  /** Como o jogador aparece: surfando na prancha ou de Bicycle. */
-  avatar?: "surf" | "bike";
+  /** Como o jogador aparece: surfando na prancha ou de Bicycle ("bike" é a Mach Bike em Hoenn); os outros são só de Hoenn. */
+  avatar?: "surf" | "bike" | "acro-bike" | "dive" | "fishing" | "field-move";
+  /** O clima de agora (setweather, coord de clima); sem ele, o do mapa. */
+  weather?: string;
   /** Caverna escura sem Flash: só o pedacinho em volta do jogador aparece. */
   dark?: boolean;
   /** showmoneybox / showcoinsbox: as caixas de dinheiro e de fichas na tela. */

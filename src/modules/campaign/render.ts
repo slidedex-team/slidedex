@@ -11,7 +11,8 @@ import { dressedMapSheet } from "../look/overworld.js";
 import { dressedPhoto } from "../look/render.js";
 import { numbered, unnumbered } from "./labels.js";
 import type { Facing, SceneFrame } from "./state.js";
-import { cellBehavior, liveCell, type World, type WorldMap } from "./world.js";
+import { darkensMap, drawWeather, overlay, weatherNow } from "./weather.js";
+import { cellBehavior, cellElevation, liveCell, type World, type WorldMap } from "./world.js";
 
 /** Tela do GBA: 15 × 10 blocos de 16 px. */
 const SCREEN_W = 240;
@@ -66,22 +67,37 @@ export function image(file: string): Promise<RgbaImage> {
  * Quadro do sprite: 0 = de frente, 1 = de costas, 2 = de lado (a direita é o lado espelhado). Com 9 quadros, os passos
  * 1 e 2 da caminhada ficam depois: 3-4 de frente, 5-6 de costas, 7-8 de lado.
  */
-const STILL = new Set(["OBJ_EVENT_GFX_CUT_TREE", "OBJ_EVENT_GFX_ROCK_SMASH_ROCK"]);
+const STILL = new Set(["OBJ_EVENT_GFX_CUT_TREE", "OBJ_EVENT_GFX_ROCK_SMASH_ROCK", "OBJ_EVENT_GFX_CUTTABLE_TREE", "OBJ_EVENT_GFX_BREAKABLE_ROCK", "OBJ_EVENT_GFX_RAYQUAZA"]);
 
-function frameFor(facing: Facing, frames: number, step: 0 | 1 | 2 = 0): { index: number; flip: boolean } {
+/** `running`: o Brendan e a May (18 quadros) correm com os quadros 9 a 17, na mesma ordem dos de andar. */
+function frameFor(facing: Facing, frames: number, step: 0 | 1 | 2 = 0, running = false): { index: number; flip: boolean } {
   if (frames < 3) return { index: 0, flip: false };
   const base = facing === "up" ? 1 : facing === "left" || facing === "right" ? 2 : 0;
-  return { index: step && frames >= 9 ? 3 + base * 2 + step - 1 : base, flip: facing === "right" };
+  return { index: (step && frames >= 9 ? 3 + base * 2 + step - 1 : base) + (running && frames === 18 ? 9 : 0), flip: facing === "right" };
+}
+
+/** sAnimTable_Fishing com a vara já na água (o último quadro de cada lado): 0-3 de lado, 4-7 de costas, 8-11 de frente. */
+const fishingFrame = (facing: Facing) => ({ index: facing === "up" ? 7 : facing === "down" ? 11 : 3, flip: facing === "right" });
+
+/** O gráfico do Brendan e da May de cada jeito de andar (sAnim_FieldMove para no quadro 4, com a Poké Ball erguida). */
+const HOENN_AVATARS = { surf: "SURFING", bike: "MACH_BIKE", "acro-bike": "ACRO_BIKE", dive: "UNDERWATER", fishing: "FISHING", "field-move": "FIELD_MOVE" } as const;
+
+/** O boneco do jogador na região do mundo: Red e Leaf em Kanto, Brendan e May em Hoenn. */
+export function playerGraphics(world: Pick<World, "region" | "graphics">, female: boolean, avatar?: SceneFrame["avatar"]): string {
+  if (world.region === "hoenn") return "OBJ_EVENT_GFX_" + (female ? "MAY_" : "BRENDAN_") + (avatar ? HOENN_AVATARS[avatar] : "NORMAL");
+  const who = "OBJ_EVENT_GFX_" + (female ? "GREEN" : "RED");
+  const gfx = who + (avatar === "surf" ? "_SURF" : avatar === "bike" ? "_BIKE" : "_NORMAL");
+  return world.graphics[gfx] ? gfx : who + "_NORMAL";
 }
 
 /** O sprite virado para o lado (parado, ou num dos dois passos da caminhada). "OBJ_EVENT_GFX_GREEN_NORMAL@código": a Leaf com o visual. */
-export async function sprite(world: World, gfx: string, facing: Facing, step: 0 | 1 | 2 = 0): Promise<RgbaImage | undefined> {
+export async function sprite(world: World, gfx: string, facing: Facing, step: 0 | 1 | 2 = 0, running = false): Promise<RgbaImage | undefined> {
   const [name, code] = gfx.split("@") as [string, string | undefined];
   const info = world.graphics[name];
   if (!info) return undefined;
   const sheet = await image(code ? info.file + "@" + code : info.file);
   // a Arvorezinha e a pedra rachada não viram: os outros quadros são a animação do Cut e do Rock Smash
-  const { index, flip } = STILL.has(name) ? { index: 0, flip: false } : frameFor(facing, info.frames, step);
+  const { index, flip } = STILL.has(name) ? { index: 0, flip: false } : name.endsWith("_FISHING") ? fishingFrame(facing) : name.endsWith("_FIELD_MOVE") ? { index: 4, flip: false } : frameFor(facing, info.frames, step, running);
   const frame = createImage(info.width, info.height);
   blit(frame, sheet, 0, 0, { sx: index * info.width, sy: 0, width: info.width, height: info.height });
   return flip ? flipHorizontal(frame) : frame;
@@ -397,8 +413,9 @@ export async function composeOverworld(world: World, scene: Omit<SceneFrame, "te
   const canvas = createImage(viewW, viewH);
   for (let i = 3; i < canvas.data.length; i += 4) canvas.data[i] = 255;
   const layers = neighbors(world, map);
-  // WEATHER_SHADE (Viridian Forest, Pokémon Mansion): as paletas do mapa escurecem; os bonecos não
-  const tone = (picture: RgbaImage): RgbaImage => (map.weather === "shade" ? shaded(picture) : picture);
+  const weather = weatherNow(scene.weather ?? map.weather);
+  // WEATHER_SHADE (Viridian Forest, Pokémon Mansion) e a chuva de Hoenn: as paletas do mapa escurecem; os bonecos não
+  const tone = (picture: RgbaImage): RgbaImage => (darkensMap(weather) ? shaded(picture) : picture);
   // fora de todos os mapas: o bloco de borda repetido (árvores, água, parede), nunca preto
   const borderBelow = tone(await image(map.border.below));
   const borderAbove = tone(await image(map.border.above));
@@ -417,35 +434,57 @@ export async function composeOverworld(world: World, scene: Omit<SceneFrame, "te
   }
   const own = await patchedLayers(map, scene.tiles);
   for (const layer of layers) blit(canvas, tone(layer.map === map ? own.below : await image(layer.map.below)), layer.dx * 16 - originX, layer.dy * 16 - originY);
-  if (map.weather === "fog" && world.graphics.FOG_HORIZONTAL) fog(canvas, await image(world.graphics.FOG_HORIZONTAL.file), originX, originY);
-  const who = options.female ? "GREEN" : "RED";
-  const playerGfx = scene.avatar === "surf" ? "OBJ_EVENT_GFX_" + who + "_SURF" : scene.avatar === "bike" ? "OBJ_EVENT_GFX_" + who + "_BIKE" : "OBJ_EVENT_GFX_" + who + "_NORMAL";
+  // WEATHER_FOG_HORIZONTAL: a névoa por cima do chão e embaixo dos bonecos e da camada de cima (prioridade 2), BLDALPHA 12/8;
+  // debaixo d'água a mesma névoa quase não aparece (BLDALPHA 4/16)
+  if ((weather === "fog" || weather === "underwater-bubbles") && world.graphics.FOG_HORIZONTAL) overlay(canvas, await image(world.graphics.FOG_HORIZONTAL.file), originX, originY, weather === "fog" ? 12 : 4, weather === "fog" ? 8 : 16);
+  const hoenn = world.region === "hoenn";
   const actors = [
-    ...scene.objects.map((object) => ({ gfx: object.gfx, x: object.x, y: object.y, facing: object.facing, player: false })),
-    ...(options.hidePlayer ? [] : [{ gfx: (world.graphics[playerGfx] ? playerGfx : "OBJ_EVENT_GFX_" + who + "_NORMAL") + (options.look ? "@" + options.look : ""), x: scene.player.x, y: scene.player.y, facing: scene.player.facing, player: true }]),
+    ...scene.objects.map((object) => ({ gfx: object.gfx, x: object.x, y: object.y, facing: object.facing, player: false, elevation: object.elevation ?? map.objects.find((entry) => entry.id === object.id)?.elevation })),
+    ...(options.hidePlayer ? [] : [{ gfx: playerGraphics(world, options.female, scene.avatar) + (options.look && !hoenn ? "@" + options.look : ""), x: scene.player.x, y: scene.player.y, facing: scene.player.facing, player: true, elevation: scene.player.elevation }]),
   ].sort((a, b) => a.y - b.y);
-  const grass = world.graphics.TALL_GRASS ? await image(world.graphics.TALL_GRASS.file) : undefined;
-  for (const actor of actors) {
+  // o que cobre os pés de quem está parado no bloco: o mato, e em Hoenn também o mato altíssimo, o baixo e a fonte termal
+  const covers = new Map<number, RgbaImage>();
+  for (const [behavior, key] of [["MB_TALL_GRASS", "TALL_GRASS"], ["MB_LONG_GRASS", "LONG_GRASS"], ["MB_SHORT_GRASS", "SHORT_GRASS"], ["MB_HOT_SPRINGS", "HOT_SPRINGS_WATER"]] as const) {
+    const info = world.graphics[key];
+    if (!info || world.behaviors[behavior] === undefined) continue;
+    // sBasePaletteColorMapTypes: em Hoenn a paleta desses efeitos (do 12 em diante) escurece junto com o mapa
+    const picture = await image(info.file);
+    covers.set(world.behaviors[behavior], hoenn ? tone(picture) : picture);
+  }
+  const drawActor = async (actor: (typeof actors)[number]) => {
     // outro jogador (service.ts otherPlayers): o boneco do jogador dele, de Bicycle ou surfando como na tela dele (com "@código", o visual da Leaf dele)
-    const rider = /^OBJ_EVENT_GFX_(RED|GREEN)_(BIKE|SURF)(@.*)?$/.exec(actor.gfx);
+    const rider = /^OBJ_EVENT_GFX_(RED|GREEN|BRENDAN|MAY)_(BIKE|SURF)(?:ING)?(@.*)?$/.exec(actor.gfx);
     // surfando: a prancha azul embaixo (sSurfBlobAnim: 0 de frente, 2 de costas, 4 de lado) e o jogador sentado nela
-    const surfing = actor.player ? scene.avatar === "surf" : rider?.[2] === "SURF";
+    const surfing = rider?.[2] === "SURF";
     if (surfing) {
-      const blob = await surfBlob(world, actor.player ? who : rider![1]!, actor.facing);
+      const blob = await surfBlob(world, rider![1]!, actor.facing);
       if (blob) blit(canvas, blob, actor.x * 16 + 8 - blob.width / 2 - originX, actor.y * 16 + 16 - blob.height + 4 - originY);
     }
     const picture = await sprite(world, actor.gfx, actor.facing);
-    if (!picture) continue;
-    // o velhinho deitado ocupa dois blocos a partir do dele; a Bicycle (32 px) fica centrada no bloco
-    const x = actor.x * 16 + (picture.width > 16 && !actor.player && !rider ? 0 : 8 - picture.width / 2) - originX;
-    const y = actor.y * 16 + 16 - picture.height - originY - (surfing ? 4 : 0);
+    if (!picture) return;
+    // AlignFishingAnimationFrames: a vara estica o desenho para o lado da água
+    const rod = actor.gfx.endsWith("_FISHING");
+    // o velhinho deitado ocupa dois blocos a partir do dele; a Bicycle (32 px) fica centrada no bloco, como tudo em Hoenn
+    const x = actor.x * 16 + (picture.width > 16 && !actor.player && !rider && !hoenn ? 0 : 8 - picture.width / 2) - originX + (!rod ? 0 : actor.facing === "left" ? -8 : actor.facing === "right" ? 8 : 0);
+    const y = actor.y * 16 + 16 - picture.height - originY - (surfing ? 4 : 0) + (rod && actor.facing === "down" ? 8 : 0);
     blit(canvas, picture, x, y);
     // no mato alto, a folhagem (FLDEFF_TALL_GRASS parado: o quadro 0) cobre as pernas
     const cell = liveCell(map, scene.tiles, actor.x, actor.y);
-    if (!surfing && grass && cell !== undefined && cellBehavior(cell) === world.behaviors.MB_TALL_GRASS) blit(canvas, grass, actor.x * 16 - originX, actor.y * 16 - originY, { sx: 0, sy: 0, width: 16, height: 16 });
-  }
+    const cover = cell === undefined || surfing ? undefined : covers.get(cellBehavior(cell));
+    if (cover) blit(canvas, cover, actor.x * 16 - originX, actor.y * 16 - originY, { sx: 0, sy: 0, width: 16, height: 16 });
+  };
+  // sElevationToPriority: nas alturas pares de 4 a 12 (as pontes de Fortree e da Rota 120) a pessoa fica por cima da camada de cima
+  const raised = (actor: (typeof actors)[number]) => {
+    if (!hoenn) return false;
+    const cell = liveCell(map, scene.tiles, actor.x, actor.y);
+    const elevation = actor.elevation ?? (cell === undefined ? 3 : cellElevation(cell));
+    return elevation >= 4 && elevation <= 14 && (elevation % 2 === 0 || elevation === 13);
+  };
+  for (const actor of actors) if (!raised(actor)) await drawActor(actor);
   for (const layer of layers) blit(canvas, tone(layer.map === map ? own.above : await image(layer.map.above)), layer.dx * 16 - originX, layer.dy * 16 - originY);
   for (const tile of outside) blit(canvas, borderAbove, tile.x, tile.y, { sx: tile.sx, sy: tile.sy, width: 16, height: 16 });
+  for (const actor of actors) if (raised(actor)) await drawActor(actor);
+  await drawWeather(canvas, world, weather, originX, originY, image);
   if (scene.dark) darken(canvas, scene.player.x * 16 + 8 - originX, scene.player.y * 16 + 8 - originY);
   return canvas;
 }
@@ -462,20 +501,6 @@ export function shaded(source: RgbaImage): RgbaImage {
   }
   shadeCache.set(source, out);
   return out;
-}
-
-/** WEATHER_FOG_HORIZONTAL: a névoa de 64x64 repetida, presa ao mapa, por cima do chão e embaixo dos bonecos e da camada de cima (prioridade 2), misturada com BLDALPHA 12/8. */
-function fog(canvas: RgbaImage, tile: RgbaImage, originX: number, originY: number): void {
-  for (let y = 0; y < canvas.height; y++) {
-    const ty = (((y + originY) % tile.height) + tile.height) % tile.height;
-    for (let x = 0; x < canvas.width; x++) {
-      const tx = (((x + originX) % tile.width) + tile.width) % tile.width;
-      const f = (ty * tile.width + tx) * 4;
-      if (!tile.data[f + 3]) continue;
-      const i = (y * canvas.width + x) * 4;
-      for (let c = 0; c < 3; c++) canvas.data[i + c] = Math.min(31, ((tile.data[f + c]! >> 3) * 12 + (canvas.data[i + c]! >> 3) * 8) >> 4) << 3;
-    }
-  }
 }
 
 /** Caverna sem Flash (sFlashLevelToRadius): tudo preto menos um círculo pequeno em volta do jogador. */
@@ -495,7 +520,8 @@ async function surfBlob(world: World, who: string, facing: Facing): Promise<Rgba
   const info = world.graphics["SURF_BLOB_" + who];
   if (!info) return undefined;
   const sheet = await image(info.file);
-  const index = facing === "up" ? 2 : facing === "left" || facing === "right" ? 4 : 0;
+  // em Kanto cada lado tem dois quadros; em Hoenn, um
+  const index = (facing === "up" ? 1 : facing === "left" || facing === "right" ? 2 : 0) * (info.frames / 3);
   const frame = createImage(info.width, info.height);
   blit(frame, sheet, 0, 0, { sx: index * info.width, sy: 0, width: info.width, height: info.height });
   return facing === "right" ? flipHorizontal(frame) : frame;

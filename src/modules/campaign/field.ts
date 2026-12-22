@@ -37,7 +37,7 @@ const ITEMFINDER_RANGE = { x: 7, y: 5 };
 
 /** Flag do mapa da região que libera o pouso do Fly (FLAG_WORLD_MAP_*): a cidade, ou o Centro na rota. */
 function flyFlag(location: HealLocation): string {
-  const place = /^MAP_ROUTE\d+$/.test(location.map) ? location.respawnMap : location.map;
+  const place = /^MAP_ROUTE\d+$/.test(location.map) ? (location.respawnMap ?? location.map) : location.map;
   return "FLAG_WORLD_MAP_" + place.replace(/^MAP_/, "");
 }
 

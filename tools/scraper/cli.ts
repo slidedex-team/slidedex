@@ -155,6 +155,9 @@ async function main() {
     case "overworld":
       await scrapeOverworld();
       break;
+    case "overworld-hoenn":
+      await scrapeOverworld("hoenn");
+      break;
     case "fame-checker":
       await scrapeFameChecker();
       break;
