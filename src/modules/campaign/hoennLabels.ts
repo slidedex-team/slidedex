@@ -235,7 +235,7 @@ export const HOENN_LABELS: Record<string, string> = {
   MAP_ROUTE114_FOSSIL_MANIACS_TUNNEL: "Túnel do Fossil Maniac",
   MAP_ROUTE114_LANETTES_HOUSE: "Casa da Lanette",
   MAP_ROUTE116_TUNNELERS_REST_HOUSE: "Casa de descanso dos escavadores",
-  MAP_ROUTE117_POKEMON_DAY_CARE: "Day Care Pokémon",
+  MAP_ROUTE117_POKEMON_DAY_CARE: "Day-Care Pokémon",
   MAP_ROUTE121_SAFARI_ZONE_ENTRANCE: "Entrada da Safari Zone",
   MAP_METEOR_FALLS_1F_1R: "Meteor Falls",
   MAP_METEOR_FALLS_1F_2R: "Meteor Falls (sala 2)",
