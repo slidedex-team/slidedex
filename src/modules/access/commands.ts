@@ -71,11 +71,11 @@ async function inviteCommand(access: AccessList, message: Message, prefix: strin
   const how = "`" + prefix + "adm convite <link>`";
   if (!value) {
     const current = await access.invite();
-    return { ok: true, text: current ? "🔗 O site mostra este convite para quem foi liberado e ainda não joga: " + current + "\n-# Para trocar: " + how : "O site ainda não mostra nenhum convite. Quem for liberado sem estar num servidor com o bot não tem onde jogar.\n-# Para escolher: " + how };
+    return { ok: true, text: current ? "🚪 O site mostra este convite para quem foi liberado e ainda não joga: " + current + "\n-# Para trocar: " + how : "O site ainda não mostra nenhum convite. Quem for liberado sem estar num servidor com o bot não tem onde jogar.\n-# Para escolher: " + how };
   }
   if (["tirar", "remover", "apagar"].includes(value.toLowerCase())) {
     await access.setInvite(undefined);
-    return { ok: true, text: "🔗 O site não mostra mais o convite." };
+    return { ok: true, text: "🚪 O site não mostra mais o convite." };
   }
   const link = inviteLink(value);
   if (!link) return { ok: false, text: "Isso não é um convite do Discord. Use " + how + ", com um link como `https://discord.gg/abc123`." };
@@ -84,7 +84,7 @@ async function inviteCommand(access: AccessList, message: Message, prefix: strin
   if (!message.client.guilds.cache.has(invite.guild.id)) return { ok: false, text: "O bot não está no servidor desse convite (**" + plainQuote(invite.guild.name) + "**), então ninguém conseguiria jogar lá." };
   await access.setInvite(link);
   const ends = invite.expiresAt ? "\n⚠️ Esse convite vence " + stamp(invite.expiresAt) + ". Prefira um que não expira." : "";
-  return { ok: true, text: "🔗 Pronto: quem for liberado e ainda não joga vê no site o botão para entrar em **" + plainQuote(invite.guild.name) + "**." + ends };
+  return { ok: true, text: "🚪 Pronto: quem for liberado e ainda não joga vê no site o botão para entrar em **" + plainQuote(invite.guild.name) + "**." + ends };
 }
 
 /** Um subcomando da lista de acesso, só do dono do bot: devolve o texto da resposta. */
