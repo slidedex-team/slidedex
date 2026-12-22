@@ -118,6 +118,8 @@ export const mapEntry: MapEntry = {
     const { state, world } = host;
     const map = world.maps[mapId];
     if (!map) return;
+    // ApplyCurrentWarp: gLastUsedWarp é o mapa de onde saiu (pela divisa não muda)
+    if (state.region && !connection) state.lastWarpMap = state.map;
     state.map = mapId;
     restartWildEncounterImmunitySteps(state);
     if (map.type !== "MAP_TYPE_INDOOR" && !(state.visited ??= []).includes(mapId)) state.visited.push(mapId);

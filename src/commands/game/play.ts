@@ -1,4 +1,5 @@
 import { gameOf, regionOf } from "../../db/saves.js";
+import { advanceClock, clockOffsetFor } from "../../domain/clock.js";
 import { shinyRolls } from "../../modules/events/service.js";
 import { ActionRowBuilder, MessageFlags, ModalBuilder, PermissionFlagsBits, TextDisplayBuilder, TextInputBuilder, TextInputStyle, type ButtonInteraction, type Client, type Guild, type Message, type ModalSubmitInteraction, type StringSelectMenuInteraction } from "discord.js";
 import { defineCommand } from "../../core/commands/types.js";
@@ -29,7 +30,7 @@ import { noteQuestLogBattle, noteQuestLogFieldMove, questLogScreen, QUEST_LOG_FI
 import { pokemonSummaryCard } from "../../modules/pokemon/summary.js";
 import { movePc, pcNeighbors, releaseBlock, releaseFromPc } from "../../modules/campaign/pcMoves.js";
 import { parsePcSpot } from "../../modules/trainers/pcSlots.js";
-import { buildScreen, stopAtLight, journeyStatus, fieldAbilities, fieldParty, VS_SEEKER_ITEM, VS_SEEKER_KEY, frameGroup, itemNameOf, openSession, pcStorage, saveFieldParty, PC_ITEM_MAX, PC_ITEM_SLOTS, pcBoxName, pcBoxWallpaper, pcItems, PREFIX, setPcBox, saveSession, visibleRoutes, withCampaignLock, UNION_ROOM, unionRoomPlayers, meetPlayers, type PcScreenName, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
+import { buildScreen, stopAtLight, journeyStatus, fieldAbilities, fieldParty, VS_SEEKER_ITEM, VS_SEEKER_KEY, frameGroup, itemNameOf, openSession, pcStorage, saveFieldParty, PC_ITEM_MAX, PC_ITEM_SLOTS, pcBoxName, pcBoxWallpaper, pcItems, PREFIX, setPcBox, saveSession, START_CLOCK_MINUTES, visibleRoutes, withCampaignLock, UNION_ROOM, unionRoomPlayers, meetPlayers, type PcScreenName, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
 import { PC_BOX_NAME_LENGTH, PC_TEXT } from "../../modules/pc-render/index.js";
 import { needsForget, relearnableMoves, teachTutorMove, tutorCheck } from "../../modules/campaign/tutor.js";
 import { mapLabel } from "../../modules/campaign/world.js";
@@ -929,6 +930,34 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
           await answerScript(session.host, answer, mapEntry);
           await settle(session.host);
         });
+        return present(session, interaction);
+      }
+      case "starter": {
+        // starter_choose.c: escolher a Poké Ball, confirmar e já sair para a primeira batalha (CB2_GiveStarter)
+        const pause = state.script?.pause;
+        if (pause?.kind !== "starter") return present(session, interaction);
+        if (rest[0] === "yes" && pause.pick !== undefined) await kept(session, () => answerScript(session.host, pause.pick!, mapEntry));
+        else if (rest[0] === "no") delete pause.pick;
+        else if (["0", "1", "2"].includes(rest[0] ?? "")) pause.pick = Number(rest[0]);
+        return present(session, interaction);
+      }
+      case "wclk": {
+        const pause = state.script?.pause;
+        if (pause?.kind !== "clock") return present(session, interaction);
+        const minutes = pause.minutes ?? START_CLOCK_MINUTES;
+        if (!pause.set || (rest[0] === "yes" && pause.confirm)) {
+          await kept(session, async () => {
+            // RtcInitLocalTimeOffset: a hora escolhida passa a ser a de agora
+            if (pause.set) await container.trainers.setClock(userId, clockOffsetFor(advanceClock({ hours: 0, minutes: 0 }, minutes)));
+            await resumeScript(session.host);
+            await settle(session.host);
+          });
+        } else if (rest[0] === "ok") pause.confirm = true;
+        else if (rest[0] === "no") pause.confirm = false;
+        else if (/^-?\d+$/.test(rest[0] ?? "") && !pause.confirm) {
+          const next = advanceClock({ hours: 0, minutes: 0 }, minutes + Number(rest[0]));
+          pause.minutes = next.hours * 60 + next.minutes;
+        }
         return present(session, interaction);
       }
       case "fight":
