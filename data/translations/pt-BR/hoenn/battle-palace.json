@@ -1,0 +1,270 @@
+{
+  "BattleFrontier_BattlePalaceBattleRoom_Text_LetMeRestoreYourMons": {
+    "en": "Excellent…\\nLet me restore your POKéMON.",
+    "pt": "Excelente…\\nVou restaurar os seus Pokémon."
+  },
+  "BattleFrontier_BattlePalaceBattleRoom_Text_PreparedFor2ndOpponent": {
+    "en": "The 2nd opponent is next.\\nAre you prepared?",
+    "pt": "A seguir, o 2º oponente.\\nTudo pronto?"
+  },
+  "BattleFrontier_BattlePalaceBattleRoom_Text_PreparedFor3rdOpponent": {
+    "en": "The 3rd opponent is next.\\nAre you prepared?",
+    "pt": "A seguir, o 3º oponente.\\nTudo pronto?"
+  },
+  "BattleFrontier_BattlePalaceBattleRoom_Text_PreparedFor4thOpponent": {
+    "en": "The 4th opponent is next.\\nAre you prepared?",
+    "pt": "A seguir, o 4º oponente.\\nTudo pronto?"
+  },
+  "BattleFrontier_BattlePalaceBattleRoom_Text_PreparedFor5thOpponent": {
+    "en": "The 5th opponent is next.\\nAre you prepared?",
+    "pt": "A seguir, o 5º oponente.\\nTudo pronto?"
+  },
+  "BattleFrontier_BattlePalaceBattleRoom_Text_PreparedFor6thOpponent": {
+    "en": "The 6th opponent is next.\\nAre you prepared?",
+    "pt": "A seguir, o 6º oponente.\\nTudo pronto?"
+  },
+  "BattleFrontier_BattlePalaceBattleRoom_Text_PreparedFor7thOpponent": {
+    "en": "The 7th opponent is next.\\nAre you prepared?",
+    "pt": "A seguir, o 7º oponente.\\nTudo pronto?"
+  },
+  "BattleFrontier_BattlePalaceBattleRoom_Text_SaveAndQuitGame": {
+    "en": "Would you like to save and quit\\nthe game?",
+    "pt": "Quer salvar e sair do jogo?"
+  },
+  "BattleFrontier_BattlePalaceBattleRoom_Text_WishToQuitChallenge": {
+    "en": "Do you wish to quit your challenge?",
+    "pt": "Deseja abandonar o seu desafio?"
+  },
+  "BattleFrontier_BattlePalaceBattleRoom_Text_SavingData": {
+    "en": "Saving the data.\\nHave patience…",
+    "pt": "Salvando os dados.\\nTenha paciência…"
+  },
+  "BattleFrontier_BattlePalaceBattleRoom_Text_RecordLastMatch": {
+    "en": "Do you wish to record your latest\\nmatch on your FRONTIER PASS?",
+    "pt": "Deseja gravar a sua última luta no\\nFrontier Pass?"
+  },
+  "BattleFrontier_BattlePalaceBattleRoom_Text_ChallengingPalaceMaven": {
+    "en": "And now…\\pBy winning consistently, you have\\nearned the privilege of challenging\\lour master, the PALACE MAVEN…",
+    "pt": "E agora…\\pCom tantas vitórias seguidas, você\\nconquistou o privilégio de desafiar\\lo nosso mestre, o Mestre do Palácio…"
+  },
+  "BattleFrontier_BattlePalaceBattleRoom_Text_ReadyForPalaceMaven": {
+    "en": "I shall send for the PALACE MAVEN.\\nAre you ready?",
+    "pt": "Vou mandar chamar o Mestre do\\nPalácio.\\lTudo pronto?"
+  },
+  "BattleFrontier_BattlePalaceBattleRoom_Text_AnnounceArrivalOfSpenser": {
+    "en": "Let great fanfare announce the arrival\\nof the PALACE MAVEN, SPENSER!",
+    "pt": "Que as fanfarras anunciem a chegada\\ndo Mestre do Palácio, Spenser!"
+  },
+  "BattleFrontier_BattlePalaceBattleRoom_Text_SpenserFirstIntro": {
+    "en": "SPENSER: My physical being is with\\nPOKéMON always!\\pMy heart beats as one with\\nPOKéMON always!\\pYoung one of a TRAINER!\\nDo you believe in your POKéMON?\\pCan you believe them through\\nand through?\\pIf your bonds of trust are frail,\\nyou will never beat my brethren!",
+    "pt": "Spenser: O meu corpo está sempre com\\nos Pokémon!\\pO meu coração bate sempre em\\nuníssono com os Pokémon!\\pÓ jovem Treinador!\\nVocê acredita nos seus Pokémon?\\pConsegue acreditar neles do começo\\nao fim?\\pSe os seus laços de confiança forem\\nfrágeis, você jamais vencerá os meus\\lirmãos!"
+  },
+  "BattleFrontier_BattlePalaceBattleRoom_Text_ProveYourBondWithMons": {
+    "en": "The bond you share with your POKéMON!\\nProve it to me here!",
+    "pt": "O laço que une você aos seus\\nPokémon!\\lProve-o para mim aqui!"
+  },
+  "BattleFrontier_BattlePalaceBattleRoom_Text_SpenserPostSilverBattle": {
+    "en": "SPENSER: Gwahahah!\\pHah, you never fell for my bluster!\\nSorry for trying that stunt!\\pHere!\\nBring me the thing!",
+    "pt": "Spenser: Gwahahah!\\pHah, você nem ligou para a minha\\npose!\\lDesculpe por essa encenação!\\pAqui!\\nTraga aquela coisa para mim!"
+  },
+  "BattleFrontier_BattlePalaceBattleRoom_Text_LetsSeeFrontierPass": {
+    "en": "My, my, if only you could maintain that\\nfacade of distinguished authority…\\pHere!\\nLet's see your FRONTIER PASS!",
+    "pt": "Ai, ai, se ao menos o senhor\\nconseguisse manter essa fachada de\\ldistinta autoridade…\\pAqui!\\nVamos ver o seu Frontier Pass!"
+  },
+  "BattleFrontier_BattlePalaceBattleRoom_Text_ReceivedSpiritsSymbol": {
+    "en": "The Spirits Symbol was embossed on\\nthe FRONTIER PASS!",
+    "pt": "O Símbolo Spirits foi gravado em\\nrelevo no Frontier Pass!"
+  },
+  "BattleFrontier_BattlePalaceBattleRoom_Text_SpenserAwaitNextTime": {
+    "en": "SPENSER: Your POKéMON's eyes are \\ntruly clear and unclouded.\\pI will eagerly await the next\\nopportunity to see you.",
+    "pt": "Spenser: Os olhos dos seus Pokémon\\nsão verdadeiramente límpidos e\\lpuros.\\pVou aguardar ansiosamente a próxima\\noportunidade de ver você."
+  },
+  "BattleFrontier_BattlePalaceBattleRoom_Text_SpenserThisTimeWontHoldBack": {
+    "en": "SPENSER: Gwahahah!\\nYou've battled your way up again?\\pYou must have developed a truly\\nformidable bond with your POKéMON.\\pSo be it!\\pThis time, I won't bluster or hold back.\\nThis time, there's no fooling around.\\pReady now?\\nPrepare to lose!",
+    "pt": "Spenser: Gwahahah!\\nVocê batalhou até chegar aqui de\\lnovo?\\pDeve ter criado um laço realmente\\nformidável com os seus Pokémon.\\pPois que seja!\\pDesta vez, não vou fazer pose nem me\\nsegurar.\\lDesta vez, nada de brincadeira.\\pTudo pronto?\\nPrepare-se para perder!"
+  },
+  "BattleFrontier_BattlePalaceBattleRoom_Text_Kaaah": {
+    "en": "… … …Kaaah!",
+    "pt": "… … …Kaaah!"
+  },
+  "BattleFrontier_BattlePalaceBattleRoom_Text_SpenserYourTeamIsAdmirable": {
+    "en": "SPENSER: Well, that was some display!\\nEven fully unleashed, my brethren\\lcould not overpower you.\\pYour team spirit is truly admirable!\\pHere!\\nBring me that thing, will you?",
+    "pt": "Spenser: Ora, mas que demonstração!\\nMesmo com toda a força, os meus\\lirmãos não conseguiram superar você.\\pO espírito da sua equipe é realmente\\nadmirável!\\pAqui!\\nTraga aquela coisa para mim, sim?"
+  },
+  "BattleFrontier_BattlePalaceBattleRoom_Text_HurryWithFrontierPass": {
+    "en": "My, my, if only you could maintain\\na certain level of decorum…\\pGaaah, here!\\nHurry with that FRONTIER PASS, you!",
+    "pt": "Ai, ai, se ao menos o senhor\\nconseguisse manter um certo nível de\\ldecoro…\\pGaaah, aqui!\\nAnde logo com esse Frontier Pass!"
+  },
+  "BattleFrontier_BattlePalaceBattleRoom_Text_SpiritsSymbolTookGoldenShine": {
+    "en": "The Spirits Symbol took on\\na golden shine!",
+    "pt": "O Símbolo Spirits ganhou um brilho\\ndourado!"
+  },
+  "BattleFrontier_BattlePalaceBattleRoom_Text_SpenserComeSeeMeAgain": {
+    "en": "SPENSER: Gwahahah!\\pCome see me time and again!\\nMy brethren and I will be waiting!",
+    "pt": "Spenser: Gwahahah!\\pVenha me ver quantas vezes quiser!\\nOs meus irmãos e eu estaremos\\lesperando!"
+  },
+  "BattleFrontier_BattlePalaceCorridor_Text_PeopleAndMonAreSame": {
+    "en": "People and POKéMON, they are but\\nthe same…\\pTheir individual nature makes them\\ngood at certain things, and not good\\lat others.",
+    "pt": "Pessoas e Pokémon são todos iguais…\\pA natureza de cada um faz com que\\nsejam bons em certas coisas e não em\\loutras."
+  },
+  "BattleFrontier_BattlePalaceCorridor_Text_LetMonDoWhatItLikes": {
+    "en": "Rather than trying to make a POKéMON\\ndo what it dislikes, try to let it do\\lwhat it likes and is good at doing.\\pPut yourself in the POKéMON's position\\nand consider what moves it would like.",
+    "pt": "Em vez de tentar obrigar um Pokémon\\na fazer o que não gosta, tente\\ldeixá-lo fazer o que gosta e sabe\\lfazer bem.\\pPonha-se no lugar do Pokémon e pense\\nem quais golpes ele gostaria de\\lusar."
+  },
+  "BattleFrontier_BattlePalaceCorridor_Text_MonDifferentWhenCornered": {
+    "en": "A POKéMON's nature is a remarkable\\nthing…\\pSome POKéMON behave in a completely\\ndifferent way when they are cornered.",
+    "pt": "A natureza de um Pokémon é algo\\nnotável…\\pAlguns Pokémon agem de um jeito\\ncompletamente diferente quando estão\\lencurralados."
+  },
+  "BattleFrontier_BattlePalaceCorridor_Text_BeginningToUnderstandNature": {
+    "en": "Are you beginning to understand how\\na POKéMON's nature makes it behave?",
+    "pt": "Está começando a entender como a\\nnatureza de um Pokémon o faz agir?"
+  },
+  "BattleFrontier_BattlePalaceCorridor_Text_HeartfeltBondBetweenYouAndMons": {
+    "en": "Ah… I see a strong, heartfelt bond\\nbetween you and your POKéMON…",
+    "pt": "Ah… Vejo um laço forte e sincero\\nentre você e os seus Pokémon…"
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_WelcomeForSingleBattle": {
+    "en": "Where the hearts of TRAINERS\\nare put to the test.\\pI welcome you to the BATTLE PALACE.\\pI accept challenges to the SINGLE\\nBATTLE HALLS.",
+    "pt": "Onde os corações dos Treinadores são\\npostos à prova.\\pBoas-vindas ao Battle Palace.\\pEu recebo os desafios aos salões de\\nBatalha Simples."
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_TakeSingleBattleChallenge": {
+    "en": "Do you wish to take\\nthe SINGLE BATTLE HALL challenge?",
+    "pt": "Deseja encarar o desafio do salão de\\nBatalha Simples?"
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_ExplainSingleBattleChallenge": {
+    "en": "In the BATTLE PALACE, there are\\nseveral auditoriums for SINGLE BATTLES\\lthat are named SINGLE BATTLE HALLS.\\pThe SINGLE BATTLES are conducted in\\nthe usual way, except with one crucial\\lrule that must be obeyed.\\pTRAINERS are permitted only to switch\\ntheir POKéMON in and out.\\pTRAINERS are otherwise forbidden to\\ncommand their POKéMON.\\pThe POKéMON are to behave according\\nto their nature and battle on their own.\\pYou must put your trust in your\\nPOKéMON and watch over them.\\pIf you achieve the honor of beating\\nseven TRAINERS in succession,\\lwe will present you with Battle Points.\\pIf you want to interrupt your\\nchallenge, you must save the game.\\pIf you don't save before interrupting,\\nyou will be disqualified.",
+    "pt": "No Battle Palace, há vários\\nauditórios para Batalhas Simples,\\lchamados de salões de Batalha\\lSimples.\\pAs Batalhas Simples são travadas do\\njeito normal, exceto por uma regra\\lfundamental que deve ser obedecida.\\pOs Treinadores só podem trocar os\\nseus Pokémon.\\pFora isso, é proibido dar ordens aos\\nPokémon.\\pOs Pokémon devem agir de acordo com\\na sua natureza e batalhar por conta\\lprópria.\\pVocê deve confiar nos seus Pokémon e\\nzelar por eles.\\pSe alcançar a honra de vencer sete\\nTreinadores seguidos, você ganha\\lBattle Points.\\pSe quiser interromper o seu desafio,\\nvocê deve salvar o jogo.\\pSe não salvar antes de interromper,\\nhaverá desclassificação."
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_ReturnWhenFortified": {
+    "en": "When you have fortified your heart\\nand POKéMON, you must return.",
+    "pt": "Quando tiver fortalecido o seu\\ncoração e os seus Pokémon, você deve\\lvoltar."
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_WhichChallenge": {
+    "en": "There are two BATTLE HALLS,\\nLevel 50 and Open Level.\\lWhich is your choice of a challenge?",
+    "pt": "Há dois tipos de salão: Nível 50 e\\nNível Livre.\\lQual desafio você escolhe?"
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_NotEnoughValidMonsLv50": {
+    "en": "Sigh…\\pYou do not have the three POKéMON\\nrequired for the challenge.\\pTo enter, you must provide three\\ndifferent kinds of POKéMON.\\pThese POKéMON must all be of\\nLevel 50 or lower.\\pThey also must not be holding\\nthe same kinds of items.\\pEGGS{STR_VAR_1} ineligible.\\pCome back when you have made\\nyour preparations.",
+    "pt": "Ai, ai…\\pVocê não tem os três Pokémon\\nnecessários para o desafio.\\pPara participar, você precisa ter\\ntrês Pokémon de espécies diferentes.\\pTodos esses Pokémon devem estar no\\nNível 50 ou abaixo.\\pEles também não podem segurar itens\\niguais.\\pOvos{STR_VAR_1} não podem participar.\\pVolte quando os seus preparativos\\nestiverem prontos."
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_NotEnoughValidMonsLvOpen": {
+    "en": "Sigh…\\pYou do not have the three POKéMON\\nrequired for the challenge.\\pTo enter, you must provide three\\ndifferent kinds of POKéMON.\\pThey also must not be holding\\nthe same kinds of items.\\pEGGS{STR_VAR_1} ineligible.\\pCome back when you have made\\nyour preparations.",
+    "pt": "Ai, ai…\\pVocê não tem os três Pokémon\\nnecessários para o desafio.\\pPara participar, você precisa ter\\ntrês Pokémon de espécies diferentes.\\pEles também não podem segurar itens\\niguais.\\pOvos{STR_VAR_1} não podem participar.\\pVolte quando os seus preparativos\\nestiverem prontos."
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_NowSelectThreeMons": {
+    "en": "Good. Now, you must select your\\nthree POKéMON.",
+    "pt": "Muito bem. Agora você deve escolher\\nos seus três Pokémon."
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_MustSaveBeforeChallenge2": {
+    "en": "I must save before I show you to\\nthe BATTLE HALL. Is that okay?",
+    "pt": "Preciso salvar antes de levar você\\nao salão de batalha. Tudo bem?"
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_FollowMe": {
+    "en": "Good.\\nNow, follow me.",
+    "pt": "Muito bem.\\nAgora, venha comigo."
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_ResultsWillBeRecorded": {
+    "en": "I feel privileged for having seen\\nyour POKéMON's exploits.\\pThe results will be recorded.\\nI must ask you to briefly wait.",
+    "pt": "Foi um privilégio ver as façanhas\\ndos seus Pokémon.\\pOs resultados serão registrados.\\nPeço que aguarde um momento."
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_FirmTrueBondsFor7WinStreak": {
+    "en": "To achieve a 7-win streak…\\pThe bonds that bind your heart with\\nyour POKéMON seem firm and true.",
+    "pt": "Conseguir 7 vitórias seguidas…\\pOs laços que unem o seu coração aos\\nseus Pokémon parecem firmes e\\lverdadeiros."
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_FeatWillBeRecorded": {
+    "en": "Your feat will be recorded.\\nI must ask you to briefly wait.",
+    "pt": "A sua façanha será registrada.\\nPeço que aguarde um momento."
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_BattlePointsFor7WinStreak": {
+    "en": "For the feat of your 7-win streak,\\nwe present you with Battle Point(s).",
+    "pt": "Pela façanha das suas 7 vitórias\\nseguidas, você recebe Battle\\lPoint(s)."
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_NoSpaceForPrize": {
+    "en": "You seem to have no space for\\nour prize.\\pYou should return when you have\\norganized your BAG.",
+    "pt": "Parece que você não tem espaço para\\no nosso prêmio.\\pVolte quando tiver organizado a sua\\nMochila."
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_WeHaveBeenWaiting": {
+    "en": "We have been waiting for you…",
+    "pt": "Estávamos esperando você…"
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_MustSaveBeforeChallenge": {
+    "en": "I must save before I show you to\\nthe BATTLE HALL. Is that okay?",
+    "pt": "Preciso salvar antes de levar você\\nao salão de batalha. Tudo bem?"
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_FailedToSaveBeforeEndingChallenge": {
+    "en": "Sigh…\\pYou failed to save before you ended\\nyour challenge the last time.\\pAs a result, your challenge has been\\ndisqualified. It is most unfortunate.",
+    "pt": "Ai, ai…\\pVocê não salvou antes de encerrar o\\nseu desafio da última vez.\\pPor isso, o seu desafio foi\\ndesclassificado. É muito lamentável."
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_ReceivedPrize": {
+    "en": "{PLAYER} received the prize\\n{STR_VAR_1}.",
+    "pt": "{PLAYER} recebeu o prêmio: {STR_VAR_1}."
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_LadyCanTellWhatMonsThink": {
+    "en": "For a hardy fellow like me,\\nhardy POKéMON are the best.\\pOffense is the best defense!\\nA relentless attack is the ultimate!\\pBut that's not what I wanted to chat\\nabout.\\pEvery so often a really cute lady\\nswings by here.\\pShe says that she can tell what\\nPOKéMON are thinking.\\pI don't know about that part,\\nbut she is really cute.\\pHuh?\\nWhy are you looking at me like that?",
+    "pt": "Para um sujeito audaz como eu, os\\nPokémon de natureza Hardy são os\\lmelhores.\\pO ataque é a melhor defesa!\\nAtacar sem trégua é o máximo!\\pMas não era disso que eu queria\\nfalar.\\pDe vez em quando, uma mocinha muito\\nfofa passa por aqui.\\pEla diz que sabe o que os Pokémon\\nestão pensando.\\pDisso eu não sei, mas ela é mesmo\\nmuito fofa.\\pHã?\\nPor que você está me olhando assim?"
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_NatureAndMovesKeyHere": {
+    "en": "Hmm…\\pIt appears that the nature of POKéMON\\nand the moves that they have been\\ltaught are the keys to battle here.\\pTo be more precise, it's how well\\nthe moves match the nature of\\lthe POKéMON.\\pIf your POKéMON is in trouble and\\nunable to live up to its potential,\\lyou may need to examine how well\\lits moves match its nature.",
+    "pt": "Hmm…\\pParece que a natureza dos Pokémon e\\nos golpes que eles aprenderam são a\\lchave das batalhas daqui.\\pPara ser mais preciso, é o quanto os\\ngolpes combinam com a natureza do\\lPokémon.\\pSe o seu Pokémon estiver em apuros e\\nsem mostrar todo o seu potencial,\\ltalvez seja bom examinar se os\\lgolpes combinam com a natureza dele."
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_MonDocileButTransforms": {
+    "en": "My POKéMON is usually very docile.\\pBut when it's in a BATTLE HALL,\\nit sometimes seems to become\\ltransformed into something wicked!\\pIt becomes totally intimidating.\\nIt's shocking, even.",
+    "pt": "O meu Pokémon costuma ser muito\\ndócil.\\pMas, quando está num salão de\\nbatalha, às vezes ele parece se\\ltransformar em algo malvado!\\pFica totalmente assustador.\\nChega a ser chocante."
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_WhatNatureFavorsChippingAway": {
+    "en": "I wonder what sort of nature a POKéMON\\nwould have if it favored enfeebling its\\lopponents and chipping away slowly.\\pI'd be surprised if it was a LAX nature.\\pBut, nah, that can't be right.",
+    "pt": "Que tipo de natureza será que teria\\num Pokémon que prefere enfraquecer\\los oponentes e desgastá-los aos\\lpoucos?\\pEu ficaria surpreso se fosse a\\nnatureza Lax.\\pMas, nah, não pode ser isso."
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_WelcomeForDoubleBattle": {
+    "en": "Where the hearts of TRAINERS\\nare put to the test.\\pI welcome you to the BATTLE PALACE.\\pI accept challenges to the DOUBLE\\nBATTLE HALLS.",
+    "pt": "Onde os corações dos Treinadores são\\npostos à prova.\\pBoas-vindas ao Battle Palace.\\pEu recebo os desafios aos salões de\\nBatalha Dupla."
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_TakeDoubleBattleChallenge": {
+    "en": "Do you wish to take\\nthe DOUBLE BATTLE HALL challenge?",
+    "pt": "Deseja encarar o desafio do salão de\\nBatalha Dupla?"
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_ExplainDoubleBattleChallenge": {
+    "en": "In the BATTLE PALACE, there are\\nseveral auditoriums for DOUBLE BATTLES\\lthat are named DOUBLE BATTLE HALLS.\\pThe DOUBLE BATTLES are conducted in\\nthe usual way, except with one crucial\\lrule that must be obeyed.\\pTRAINERS are permitted only to switch\\ntheir POKéMON in and out.\\pTRAINERS are otherwise forbidden to\\ncommand their POKéMON.\\pThe POKéMON are to behave according\\nto their nature and battle on their own.\\pYou must put your trust in your\\nPOKéMON and watch over them.\\pIf you achieve the honor of beating\\nseven TRAINERS in succession,\\lwe will present you with Battle Points.\\pIf you want to interrupt your\\nchallenge, please save the game.\\pIf you don't save before interrupting,\\nyou will be disqualified.",
+    "pt": "No Battle Palace, há vários\\nauditórios para Batalhas Duplas,\\lchamados de salões de Batalha Dupla.\\pAs Batalhas Duplas são travadas do\\njeito normal, exceto por uma regra\\lfundamental que deve ser obedecida.\\pOs Treinadores só podem trocar os\\nseus Pokémon.\\pFora isso, é proibido dar ordens aos\\nPokémon.\\pOs Pokémon devem agir de acordo com\\na sua natureza e batalhar por conta\\lprópria.\\pVocê deve confiar nos seus Pokémon e\\nzelar por eles.\\pSe alcançar a honra de vencer sete\\nTreinadores seguidos, você ganha\\lBattle Points.\\pSe quiser interromper o seu desafio,\\nsalve o jogo, por favor.\\pSe não salvar antes de interromper,\\nhaverá desclassificação."
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_ToDefeatMavenAnd7Trainers": {
+    "en": "To defeat the PALACE MAVEN\\nand seven TRAINERS in a row…",
+    "pt": "Derrotar o Mestre do Palácio e sete\\nTreinadores seguidos…"
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_PresentYouWithBattlePoints": {
+    "en": "In honor of the bond you share with\\nyour POKéMON, we present you with\\lthese Battle Point(s).",
+    "pt": "Em honra ao laço que une você aos\\nseus Pokémon, você recebe estes\\lBattle Point(s)."
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_LikeToRecordMatch": {
+    "en": "Would you like to record your latest\\nBATTLE PALACE match on your\\lFRONTIER PASS?",
+    "pt": "Quer gravar a sua última luta no\\nBattle Palace no Frontier Pass?"
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_RulesAreListed": {
+    "en": "The BATTLE HALL rules are listed.",
+    "pt": "Aqui estão as regras dos salões de\\nbatalha."
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_ReadWhichHeading": {
+    "en": "Which heading do you want to read?",
+    "pt": "Qual tópico você quer ler?"
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_ExplainRulesBasics": {
+    "en": "Here, POKéMON are required to think\\nand battle by themselves.\\pUnlike in the wild, POKéMON that live\\nwith people behave differently\\ldepending on their nature.",
+    "pt": "Aqui, os Pokémon têm de pensar e\\nbatalhar por conta própria.\\pAo contrário dos selvagens, os\\nPokémon que vivem com pessoas agem\\lde forma diferente conforme a sua\\lnatureza."
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_ExplainRulesNature": {
+    "en": "Depending on its nature, a POKéMON\\nmay prefer to attack no matter what.\\pAnother POKéMON may prefer to protect\\nitself from any harm.\\pYet another may enjoy vexing or\\nconfounding its foes.\\pDue to its nature, a POKéMON\\nwill have favorite moves that it is good\\lat using.\\pIt may also dislike certain moves that\\nit has trouble using.",
+    "pt": "Dependendo da natureza, um Pokémon\\npode preferir atacar, não importa o\\lque aconteça.\\pOutro pode preferir se proteger de\\nqualquer dano.\\pE outro ainda pode gostar de irritar\\nou confundir os oponentes.\\pDependendo da natureza, um Pokémon\\ntem golpes favoritos, que sabe usar\\lbem.\\pTambém pode não gostar de certos\\ngolpes, que tem dificuldade em usar."
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_ExplainRulesMoves": {
+    "en": "There are offensive moves that inflict\\ndirect damage on the foe.\\pThere are defensive moves that are\\nused to prepare for enemy attacks or\\lused to heal HP and so on.\\pThere are also other somewhat-odd\\nmoves that may enfeeble the foes with\\lstat problems including poison and \\lparalysis.\\pPOKéMON will consider using moves in\\nthese three categories.",
+    "pt": "Existem golpes ofensivos, que causam\\ndano direto ao oponente.\\pExistem golpes defensivos, usados\\npara se preparar para os ataques\\linimigos, recuperar PS e assim por\\ldiante.\\pE existem outros golpes meio\\nesquisitos, que podem enfraquecer os\\loponentes com problemas de status,\\lcomo envenenamento e paralisia.\\pOs Pokémon avaliam o uso de golpes\\ndessas três categorias."
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_ExplainRulesUnderpowered": {
+    "en": "When not under command by its TRAINER,\\na POKéMON may be unable to effectively\\luse certain moves.\\pA POKéMON is not good at using any\\nmove that it dislikes.\\pIf a POKéMON only knows moves that\\ndo not match its nature, it will often\\lbe unable to live up to its potential.",
+    "pt": "Sem as ordens do Treinador, um\\nPokémon pode não conseguir usar bem\\lcertos golpes.\\pUm Pokémon não é bom em usar um\\ngolpe de que não gosta.\\pSe um Pokémon só conhece golpes que\\nnão combinam com a sua natureza,\\lmuitas vezes ele não consegue\\lmostrar todo o seu potencial."
+  },
+  "BattleFrontier_BattlePalaceLobby_Text_ExplainRulesWhenInDanger": {
+    "en": "Depending on its nature, a POKéMON may\\nstart using moves that don't match its\\lnature when it is in trouble.\\pIf a POKéMON begins behaving oddly\\nin a pinch, watch it carefully.",
+    "pt": "Dependendo da natureza, um Pokémon\\npode começar a usar golpes que não\\lcombinam com ela quando está em\\lapuros.\\pSe um Pokémon começar a agir de um\\njeito estranho no aperto, observe-o\\lcom atenção."
+  }
+}
