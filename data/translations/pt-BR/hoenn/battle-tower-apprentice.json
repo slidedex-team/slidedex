@@ -1,0 +1,1154 @@
+{
+  "gText_ApprenticeChallenge0": {
+    "en": "Um, I'm {STR_VAR_1}'s no. {STR_VAR_2} apprentice.\\nSnivel… This tension is getting to me…",
+    "pt": "Ér, eu sou o aprendiz nº {STR_VAR_2} de\\n{STR_VAR_1}.\\lSnif… Esta tensão está acabando\\lcomigo…"
+  },
+  "gText_ApprenticeChallenge1": {
+    "en": "I'm {STR_VAR_1}'s no. {STR_VAR_2} apprentice!\\nHere we come!",
+    "pt": "Eu sou o aprendiz nº {STR_VAR_2} de\\n{STR_VAR_1}!\\lLá vamos nós!"
+  },
+  "gText_ApprenticeChallenge2": {
+    "en": "I'm the no. {STR_VAR_2} apprentice of {STR_VAR_1}!\\nAccept my challenge!",
+    "pt": "Eu sou o aprendiz nº {STR_VAR_2} de\\n{STR_VAR_1}!\\lAceite o meu desafio!"
+  },
+  "gText_ApprenticeChallenge3": {
+    "en": "Um… I'm {STR_VAR_1}'s no. {STR_VAR_2} apprentice…\\nDo you think someone like me can win?",
+    "pt": "Ér… Eu sou a aprendiz nº {STR_VAR_2} de\\n{STR_VAR_1}…\\lSerá que alguém como eu pode ganhar?"
+  },
+  "gText_ApprenticeChallenge4": {
+    "en": "I'm {STR_VAR_1}'s no. {STR_VAR_2} apprentice!\\nI'll let you challenge me!",
+    "pt": "Eu sou a aprendiz nº {STR_VAR_2} de\\n{STR_VAR_1}!\\lEu deixo você me desafiar!"
+  },
+  "gText_ApprenticeChallenge5": {
+    "en": "I'm horribly busy, but I also happen\\nto be {STR_VAR_1}'s no. {STR_VAR_2} apprentice.",
+    "pt": "Estou ocupadíssimo, mas também sou o\\naprendiz nº {STR_VAR_2} de {STR_VAR_1}."
+  },
+  "gText_ApprenticeChallenge6": {
+    "en": "I'm {STR_VAR_1}'s no. {STR_VAR_2} apprentice.\\nGlad to meet you!",
+    "pt": "Eu sou a aprendiz nº {STR_VAR_2} de\\n{STR_VAR_1}.\\lQue bom te conhecer!"
+  },
+  "gText_ApprenticeChallenge7": {
+    "en": "I serve as {STR_VAR_1}'s no. {STR_VAR_2} apprentice.\\nMay I begin?",
+    "pt": "Sou a aprendiz nº {STR_VAR_2} de\\n{STR_VAR_1}.\\lPosso começar?"
+  },
+  "gText_ApprenticeChallenge8": {
+    "en": "Eek! I'm {STR_VAR_1}'s no. {STR_VAR_2} apprentice!\\nI'll do my best!",
+    "pt": "Iiih! Eu sou a aprendiz nº {STR_VAR_2}\\nde {STR_VAR_1}!\\lVou dar o melhor de mim!"
+  },
+  "gText_ApprenticeChallenge9": {
+    "en": "Yeehaw! I'm {STR_VAR_1}'s no. {STR_VAR_2} apprentice!\\nPut 'em up!",
+    "pt": "Iurru! Eu sou o aprendiz nº {STR_VAR_2}\\nde {STR_VAR_1}!\\lPode vir!"
+  },
+  "gText_ApprenticeChallenge10": {
+    "en": "I'm {STR_VAR_1}'s 1,000th apprentice!\\nActually, I'm no. {STR_VAR_2}! Here goes!",
+    "pt": "Eu sou o milésimo aprendiz de\\n{STR_VAR_1}!\\lNa verdade, sou o nº {STR_VAR_2}! Lá\\lvai!"
+  },
+  "gText_ApprenticeChallenge11": {
+    "en": "Yeah, I'm {STR_VAR_1}'s no. {STR_VAR_2} apprentice!\\nLet's get rockin' and a-rollin'!",
+    "pt": "Isso aí, sou o aprendiz nº {STR_VAR_2}\\nde {STR_VAR_1}!\\lVamos botar pra quebrar!"
+  },
+  "gText_ApprenticeChallenge12": {
+    "en": "Yippee-yahoo! I'm what you call\\n{STR_VAR_1}'s no. {STR_VAR_2} apprentice!",
+    "pt": "Iupi-iurru! Eu sou o que se chama de\\naprendiz nº {STR_VAR_2} de {STR_VAR_1}!"
+  },
+  "gText_ApprenticeChallenge13": {
+    "en": "Cough! I'm {STR_VAR_1}'s no. {STR_VAR_2} apprentice.\\nGood to meet you! Cough!",
+    "pt": "Cof! Eu sou o aprendiz nº {STR_VAR_2}\\nde {STR_VAR_1}.\\lPrazer em te conhecer! Cof!"
+  },
+  "gText_ApprenticeChallenge14": {
+    "en": "This is nerve-racking…\\nI'm the no. {STR_VAR_2} apprentice of {STR_VAR_1}.",
+    "pt": "Que nervoso…\\nEu sou o aprendiz nº {STR_VAR_2} de\\l{STR_VAR_1}."
+  },
+  "gText_ApprenticeChallenge15": {
+    "en": "I am {STR_VAR_1}'s no. {STR_VAR_2} apprentice,\\nand that's no lie.",
+    "pt": "Eu sou o aprendiz nº {STR_VAR_2} de\\n{STR_VAR_1}, e isso não é mentira."
+  },
+  "gText_ApprenticePleaseTeach0": {
+    "en": "Are you… {PLAYER}?\\nOh! Sniff…sob…\\pOh! S-sorry…\\nI'm so nervous, I can't help crying…\\pI'm {STR_VAR_1}, and I really look up\\nto you, {PLAYER}.\\pI… I had this dream of one day meeting\\nyou and asking you about POKéMON.\\pPlease, please, {PLAYER}!\\nPlease teach me about POKéMON!",
+    "pt": "Você é… {PLAYER}?\\nOh! Snif…buá…\\pOh! D-desculpe…\\nEstou tão nervoso que não consigo\\lparar de chorar…\\pEu sou {STR_VAR_1} e admiro muito você,\\n{PLAYER}.\\pE-eu sonhava em um dia encontrar\\nvocê e perguntar sobre Pokémon.\\pPor favor, por favor, {PLAYER}!\\nMe ensine sobre Pokémon!"
+  },
+  "gText_ApprenticeRejectTeaching0": {
+    "en": "Oh… B-but…\\nSnivel… Waaaaaaah!\\pPlease!\\nI'm begging you, please!",
+    "pt": "Oh… M-mas…\\nSnif… Buááááááá!\\pPor favor!\\nEu imploro, por favor!"
+  },
+  "gText_ApprenticeWhichLevelMode0": {
+    "en": "Oh, really? You will?\\nAwesome! Wicked! Awoooh!\\pOh… I'm sorry…\\nI'm so happy, I'm crying…\\pUm… Then please tell me!\\nIt's about the BATTLE TOWER.\\pWhich would be better for me: Level 50\\nor the Open Level?",
+    "pt": "Oh, sério? Você ensina?\\nQue demais! Irado! Auuuu!\\pOh… Desculpe…\\nEstou chorando de tanta alegria…\\pÉr… Então me diga, por favor!\\nÉ sobre a Battle Tower.\\pO que seria melhor para mim: o Nível\\n50 ou o Nível Livre?"
+  },
+  "gText_ApprenticeLevelModeThanks0": {
+    "en": "{STR_VAR_1}?\\nWaaaaah!\\pOh! I'm so sorry!\\nYou've made me happy by choosing\\lthe level for me, and it's made me cry…\\pSnivel…\\nThank you so much!\\lPlease talk with me again!",
+    "pt": "{STR_VAR_1}?\\nBuááááá!\\pOh! Desculpe!\\nFiquei tão feliz por você ter\\lescolhido o nível para mim que\\lcomecei a chorar…\\pSnif…\\nMuito obrigado!\\lFale comigo de novo, por favor!"
+  },
+  "gText_ApprenticePleaseTeach1": {
+    "en": "Wowee! You're {PLAYER}, aren't you?\\nYou're awesomely strong, aren't you?\\pI'm {STR_VAR_1}!\\nI just became a TRAINER!\\pPlease, {PLAYER}!\\nCan you be my teacher and tell me\\llots about being a TRAINER?",
+    "pt": "Uau! Você é {PLAYER}, não é?\\nVocê é forte demais, não é?\\pEu sou {STR_VAR_1}!\\nAcabei de virar Treinador!\\pPor favor, {PLAYER}!\\nVocê pode ser meu mestre e me contar\\lum monte de coisas sobre ser\\lTreinador?"
+  },
+  "gText_ApprenticeRejectTeaching1": {
+    "en": "Aww, why?\\nOh, please? Pretty please?\\lPlease be my teacher, please!",
+    "pt": "Ahh, por quê?\\nPor favor? Por favorzinho?\\lSeja meu mestre, por favor!"
+  },
+  "gText_ApprenticeWhichLevelMode1": {
+    "en": "Yay! Great!\\pThe first thing I wanted to ask you is\\nabout the BATTLE TOWER!\\pThe Level 50 and Open Level Rooms…\\nWhich would be perfect for me?",
+    "pt": "Oba! Legal!\\pA primeira coisa que eu queria\\nperguntar é sobre a Battle Tower!\\pAs salas do Nível 50 e do Nível\\nLivre…\\lQual seria perfeita para mim?"
+  },
+  "gText_ApprenticeLevelModeThanks1": {
+    "en": "{STR_VAR_1}, huh? That's true!\\nI'll do my best there!\\pIf we meet here again, please teach\\nme something else, teacher!",
+    "pt": "{STR_VAR_1}, é? É verdade!\\nVou dar o meu melhor lá!\\pSe a gente se encontrar aqui de\\nnovo, me ensine mais alguma coisa,\\lmestre!"
+  },
+  "gText_ApprenticePleaseTeach2": {
+    "en": "Um… Are you {PLAYER}?\\nMy name is {STR_VAR_1}.\\pI want to become a POKéMON TRAINER,\\nbut I don't know what to do…\\pSo I thought maybe I could ask you for\\nadvice because you're so famous.\\p{PLAYER}, could you give me advice?",
+    "pt": "Ér… Você é {PLAYER}?\\nO meu nome é {STR_VAR_1}.\\pEu quero ser Treinador Pokémon, mas\\nnão sei o que fazer…\\pAí pensei que talvez eu pudesse te\\npedir conselhos, já que você tem\\ltanta fama.\\p{PLAYER}, você poderia me dar\\nconselhos?"
+  },
+  "gText_ApprenticeRejectTeaching2": {
+    "en": "Oh, but…\\pI sincerely want to become a POKéMON\\nTRAINER!\\pPlease, can you answer my questions?",
+    "pt": "Oh, mas…\\pEu quero de coração ser Treinador\\nPokémon!\\pPor favor, pode responder às minhas\\nperguntas?"
+  },
+  "gText_ApprenticeWhichLevelMode2": {
+    "en": "Thank you!\\nHere's my first question right away!\\pThe BATTLE TOWER has two levels,\\nLevel 50 and Open Level, right?\\pWhich level do you think is more\\nsuitable for me?",
+    "pt": "Obrigado!\\nLá vai a minha primeira pergunta!\\pA Battle Tower tem dois níveis, o\\nNível 50 e o Nível Livre, certo?\\pQual nível você acha mais adequado\\npara mim?"
+  },
+  "gText_ApprenticeLevelModeThanks2": {
+    "en": "Oh, the {STR_VAR_1} challenge?\\nUnderstood!\\pIf I have another question, I'll come\\nback here for your advice!",
+    "pt": "Oh, o desafio {STR_VAR_1}?\\nEntendido!\\pSe eu tiver outra pergunta, volto\\naqui para pedir o seu conselho!"
+  },
+  "gText_ApprenticePleaseTeach3": {
+    "en": "Oh? Huh? You're…\\nNo, that can't be true.\\pThere isn't any way that someone\\nlike me could meet {PLAYER}.\\p…You really are {PLAYER}?\\nI can't believe I'm talking to you!\\pWhen something this good happens,\\nonly terrible things will happen to me\\lnow, I just know it…\\p…I'm sorry…\\nI'm… {STR_VAR_1}…\\pThere isn't anything special about\\nme that I can be proud of…\\pI shouldn't even say anything about\\nmyself because you'll forget…\\pI had this dream that if I ever met\\nyou, {PLAYER}, that maybe I could ask\\lyou for advice as a TRAINER.\\pBut I don't think you would agree\\nto that.\\p…Or will you be so kind as to give\\nme advice?",
+    "pt": "Oh? Hã? Você é…\\nNão, não pode ser verdade.\\pNão tem como alguém como eu\\nencontrar {PLAYER}.\\p…Você é mesmo {PLAYER}?\\nNão acredito que estou falando com\\lvocê!\\pQuando acontece algo tão bom assim,\\nsó coisas terríveis vão me acontecer\\lagora, eu tenho certeza…\\p…Desculpe…\\nEu sou… {STR_VAR_1}…\\pNão tenho nada de especial de que eu\\npossa me orgulhar…\\pEu nem devia falar nada de mim,\\nporque você vai esquecer…\\pEu sonhava que, se um dia te\\nencontrasse, {PLAYER}, talvez eu\\lpudesse te pedir conselhos de\\lTreinador.\\pMas acho que você não aceitaria…\\p…Ou você faria a gentileza de me dar\\nconselhos?"
+  },
+  "gText_ApprenticeRejectTeaching3": {
+    "en": "I knew it…\\pIt had to happen because I'm such\\na really boring nobody…\\pBut I thought just maybe…\\nYou won't reconsider, will you?\\pBut I can't give up just like that.\\nI'll ask you while I'm still lucky!\\pPlease, will you be so kind as to give\\nme advice?",
+    "pt": "Eu sabia…\\pTinha que acontecer, porque eu sou\\numa ninguém muito sem graça…\\pMas eu pensei que, quem sabe…\\nVocê não vai mudar de ideia, vai?\\pMas não posso desistir assim.\\nVou pedir enquanto ainda tenho\\lsorte!\\pPor favor, você faria a gentileza de\\nme dar conselhos?"
+  },
+  "gText_ApprenticeWhichLevelMode3": {
+    "en": "Really? I can't believe it!\\nI can't believe you'll advise me!\\lI… I'm so happy…\\pWhat I want to ask you is really\\ntrivial, but I can't decide…\\pAt the BATTLE TOWER, they let you\\nchoose Level 50 or Open Level.\\pWhich course do you think even I may\\nhave a chance at?",
+    "pt": "Sério? Não acredito!\\nNão acredito que você vai me dar\\lconselhos!\\lE-estou tão feliz…\\pO que eu quero perguntar é uma\\nbobagem, mas eu não consigo decidir…\\pNa Battle Tower, dá para escolher o\\nNível 50 ou o Nível Livre.\\pEm qual deles você acha que até eu\\npoderia ter uma chance?"
+  },
+  "gText_ApprenticeLevelModeThanks3": {
+    "en": "{STR_VAR_1}? Okay!\\nBut do you really think someone like\\lme would have a chance?\\pI'll do my best, even though I don't\\nthink it will work.\\pThank you very much for spending\\ntime with someone like me.",
+    "pt": "{STR_VAR_1}? Tá bom!\\nMas você acha mesmo que alguém como\\leu teria uma chance?\\pVou dar o meu melhor, mesmo achando\\nque não vai dar certo.\\pMuito obrigada por gastar o seu\\ntempo com alguém como eu."
+  },
+  "gText_ApprenticePleaseTeach4": {
+    "en": "Oh! You're {PLAYER}{KUN}, aren't you?\\pI've heard that you're tough at\\nPOKéMON!\\pI'm {STR_VAR_1}!\\nI'll be your friend!\\pDid you know?\\pYou can't win at the BATTLE FRONTIER\\nif all you know is what they teach at\\lthe TRAINER'S SCHOOL.\\pI'm willing to listen to your advice.\\nYou'll agree, of course?",
+    "pt": "Oh! Você é {PLAYER}{KUN}, não é?\\pOuvi dizer que você é fera em\\nPokémon!\\pEu sou {STR_VAR_1}!\\nVou ser sua amiga!\\pSabia de uma coisa?\\pNão dá para ganhar na Battle\\nFrontier sabendo só o que ensinam na\\lEscola de Treinadores.\\pEstou disposta a ouvir os seus\\nconselhos.\\lVocê aceita, é claro?"
+  },
+  "gText_ApprenticeRejectTeaching4": {
+    "en": "Huh? Why are you refusing me?\\nIt's me who's asking you!\\lYou have to reconsider!",
+    "pt": "Hã? Por que você está me recusando?\\nSou eu que estou pedindo!\\lVocê tem que mudar de ideia!"
+  },
+  "gText_ApprenticeWhichLevelMode4": {
+    "en": "Okay, so there is this something.\\nI want you to decide it for me.\\pYou know that the BATTLE TOWER has\\nLevel 50 and Open Level Rooms?\\pWhich do you think would be good\\nfor me, {PLAYER}{KUN}?",
+    "pt": "Certo, então tem uma coisa.\\nQuero que você decida por mim.\\pSabe que a Battle Tower tem salas do\\nNível 50 e do Nível Livre?\\pQual você acha que seria boa para\\nmim, {PLAYER}{KUN}?"
+  },
+  "gText_ApprenticeLevelModeThanks4": {
+    "en": "Okay, {STR_VAR_1} is suitable for me?\\nThank you!\\pKnowing that you made the decision,\\n{PLAYER}{KUN}, I won't be so upset if\\lI lose.\\pOkay, I'll look to you for advice again.\\nBye!",
+    "pt": "Certo, {STR_VAR_1} combina comigo?\\nObrigada!\\pSabendo que foi você que decidiu,\\n{PLAYER}{KUN}, não vou ficar tão chateada\\lse perder.\\pTá bom, vou contar com os seus\\nconselhos de novo.\\lTchau!"
+  },
+  "gText_ApprenticePleaseTeach5": {
+    "en": "Oh, hi, there! {PLAYER}{KUN}!\\nI know you because you're famous!\\lCall me {STR_VAR_1}! Glad to meet you!\\pI'm a TRIATHLETE, so I keep myself\\nfit even while I raise POKéMON.\\pI'm also involved with other things\\nlike work, napping, ballroom dancing…\\pBeing this busy, it's not so easy for\\nme to become a decent TRAINER.\\pSo, I have a proposition!\\pThere must be a reason why we met.\\nSo, {PLAYER}{KUN}, how about sharing your\\lwisdom with me every so often?",
+    "pt": "Oh, oi! {PLAYER}{KUN}!\\nEu te conheço, você tem fama!\\lPode me chamar de {STR_VAR_1}! Prazer!\\pSou triatleta, então me mantenho em\\nforma enquanto crio Pokémon.\\pTambém tenho outras coisas, como\\ntrabalho, sonecas, dança de salão…\\pCom tanta correria, não é nada fácil\\nvirar um Treinador decente.\\pEntão tenho uma proposta!\\pDeve haver um motivo para a gente\\nter se encontrado.\\lEntão, {PLAYER}{KUN}, que tal dividir a\\lsua sabedoria comigo de vez em\\lquando?"
+  },
+  "gText_ApprenticeRejectTeaching5": {
+    "en": "Oh, but, please?\\nA guy like me needs someone like\\lyou, {PLAYER}{KUN}!\\pHonestly, I need your advice!",
+    "pt": "Oh, mas, por favor?\\nUm cara como eu precisa de alguém\\lcomo você, {PLAYER}{KUN}!\\pSinceramente, preciso dos seus\\nconselhos!"
+  },
+  "gText_ApprenticeWhichLevelMode5": {
+    "en": "Thank you! That's more like it!\\nSo, let's start with an easy one!\\pYou know about the BATTLE TOWER's\\ntwo courses, right?\\lYou know, Level 50 and Open Level.\\pMe being a busy guy, which one should\\nI gear up for?",
+    "pt": "Obrigado! Assim é que se fala!\\nEntão vamos começar com uma fácil!\\pVocê conhece as duas opções da\\nBattle Tower, certo?\\lSabe, o Nível 50 e o Nível Livre.\\pSendo eu um cara ocupado, para qual\\ndevo me preparar?"
+  },
+  "gText_ApprenticeLevelModeThanks5": {
+    "en": "{STR_VAR_1}, huh? Okay, gotcha.\\nI'll find time somehow and give it a go!\\p…Whoops, I'd better go to work!\\nThanks! See you around!",
+    "pt": "{STR_VAR_1}, é? Beleza, entendi.\\nVou arrumar tempo de algum jeito e\\ltentar!\\p…Opa, é melhor eu ir trabalhar!\\nValeu! A gente se vê!"
+  },
+  "gText_ApprenticePleaseTeach6": {
+    "en": "No way! Uh-uh!\\nAre you maybe the real {PLAYER}?\\pA-hah! Awesome! I'm {STR_VAR_1},\\nso pleased to meet you!\\p{PLAYER}, you're very strong,\\naren't you?\\pEveryone's talking about you!\\pOh! I just had this great idea!\\nI'll get advice off you, {PLAYER}!\\lI'm sure it will make me tougher!\\pIsn't it a great idea?\\nPlease, I want your advice!",
+    "pt": "Não acredito! Não, não!\\nSerá que você é {PLAYER} de verdade?\\pA-há! Que demais! Eu sou {STR_VAR_1}, é\\num prazer te conhecer!\\p{PLAYER}, você é muito forte, não é?\\pTodo mundo está falando de você!\\pOh! Acabei de ter uma ótima ideia!\\nVou pegar conselhos com você,\\l{PLAYER}!\\lCom certeza vou ficar mais forte!\\pNão é uma ótima ideia?\\nPor favor, quero os seus conselhos!"
+  },
+  "gText_ApprenticeRejectTeaching6": {
+    "en": "Ahahaha, you can pretend to be mean,\\nbut you can't fool me!\\lYou really mean okay, don't you?",
+    "pt": "Ahahaha, você pode fingir que é\\nruim, mas não me engana!\\lNa verdade, você quer dizer que sim,\\lné?"
+  },
+  "gText_ApprenticeWhichLevelMode6": {
+    "en": "Yay! I knew you'd have a big heart,\\n{PLAYER}!\\pWhat should I ask you first?\\n…Oh, I thought of something!\\pDrum roll, please!\\nThe question I have is…\\pIf I were to take a BATTLE TOWER\\nchallenge, which way should I go?\\pLevel 50 or Open Level?\\nWhich suits me more?",
+    "pt": "Oba! Eu sabia que você tinha um\\ncoração enorme, {PLAYER}!\\pO que eu pergunto primeiro?\\n…Oh, pensei numa coisa!\\pRufem os tambores, por favor!\\nA minha pergunta é…\\pSe eu fosse encarar o desafio da\\nBattle Tower, que caminho eu devia\\lseguir?\\pNível 50 ou Nível Livre?\\nQual combina mais comigo?"
+  },
+  "gText_ApprenticeLevelModeThanks6": {
+    "en": "Oh-oh-oh!\\n{STR_VAR_1}, you say!\\lThank you for a totally cool reply!\\pI guess that's about all I wanted\\nto ask you today.\\pLet's meet here again, okay?\\nThanks!",
+    "pt": "Oh-oh-oh!\\n{STR_VAR_1}, você diz!\\lObrigada pela resposta superlegal!\\pAcho que era só isso que eu queria\\nte perguntar hoje.\\pVamos nos encontrar aqui de novo,\\ntá?\\lObrigada!"
+  },
+  "gText_ApprenticePleaseTeach7": {
+    "en": "I beg your pardon, but…\\nAre you {PLAYER}?\\pI'm {STR_VAR_1}, and I am delighted to\\nmake your acquaintance.\\pI have long been an admirer\\nof yours…\\p… … … … … …\\pUm… I hope you don't find this\\nrequest too much of a burden, but…\\pMay I become your apprentice,\\n{PLAYER}?",
+    "pt": "Com sua licença, mas…\\nVocê é {PLAYER}?\\pEu sou {STR_VAR_1}, e é um prazer\\nimenso te conhecer.\\pAdmiro você há muito tempo…\\p… … … … … …\\pÉr… Espero que este pedido não seja\\num fardo muito grande, mas…\\pPosso me tornar sua aprendiz,\\n{PLAYER}?"
+  },
+  "gText_ApprenticeRejectTeaching7": {
+    "en": "Oh…!\\p… … … … … …\\n… … … … … …\\p…I must have fainted from shock.\\nI'm sorry, I must have misheard you.\\pPlease! Please say that you will\\naccept me as your apprentice!",
+    "pt": "Oh…!\\p… … … … … …\\n… … … … … …\\p…Devo ter desmaiado de choque.\\nDesculpe, devo ter ouvido mal.\\pPor favor! Diga, por favor, que me\\naceita como sua aprendiz!"
+  },
+  "gText_ApprenticeWhichLevelMode7": {
+    "en": "Oh… I'm delighted!\\pI don't wish to waste your time,\\nso please advise me on this.\\pI plan to take a BATTLE TOWER\\nchallenge soon.\\pHowever, there are two levels…\\pWhich would be most suitable for me?\\nLevel 50 or Open Level?",
+    "pt": "Oh… Que alegria!\\pNão quero desperdiçar o seu tempo,\\nentão me aconselhe sobre isto, por\\lfavor.\\pPretendo encarar o desafio da Battle\\nTower em breve.\\pMas existem dois níveis…\\pQual seria o mais adequado para mim?\\nO Nível 50 ou o Nível Livre?"
+  },
+  "gText_ApprenticeLevelModeThanks7": {
+    "en": "{STR_VAR_1} is your choice!\\nI see. I will do my best!\\pThank you, {PLAYER}.\\nI hope I can count on you again.\\lPlease take care!",
+    "pt": "A sua escolha é {STR_VAR_1}!\\nEntendo. Vou dar o melhor de mim!\\pObrigada, {PLAYER}.\\nEspero poder contar com você de\\lnovo.\\lCuide-se bem, por favor!"
+  },
+  "gText_ApprenticePleaseTeach8": {
+    "en": "Eek! Eek! {PLAYER}!\\nYou spoke to me!\\lI… I'm overjoyed!\\pMe! My name is {STR_VAR_1}!\\nI just became a TRAINER!\\pI'm delighted I met you, {PLAYER},\\nthe big name in POKéMON circles!\\pOh-oh-oh, I know!\\nMay I ask a huge favor, {PLAYER}?\\pPlease take me in as your apprentice!\\nI want to learn from you!",
+    "pt": "Iiih! Iiih! {PLAYER}!\\nVocê falou comigo!\\lE-estou transbordando de alegria!\\pEu! O meu nome é {STR_VAR_1}!\\nAcabei de virar Treinadora!\\pQue felicidade encontrar você,\\n{PLAYER}, um dos grandes nomes do\\lmundo Pokémon!\\pOh-oh-oh, já sei!\\nPosso te pedir um favor enorme,\\l{PLAYER}?\\pMe aceite como sua aprendiz, por\\nfavor!\\lQuero aprender com você!"
+  },
+  "gText_ApprenticeRejectTeaching8": {
+    "en": "Waaaah!\\n{PLAYER} turned me down…\\lIt… It's an invaluable experience!\\p{PLAYER}, please! I want to hear\\nan affirmative answer this time!\\pI beg you for your guidance!",
+    "pt": "Buááá!\\n{PLAYER} me recusou…\\lÉ… É uma experiência valiosíssima!\\p{PLAYER}, por favor! Desta vez, quero\\nouvir um sim!\\pEu imploro pela sua orientação!"
+  },
+  "gText_ApprenticeWhichLevelMode8": {
+    "en": "Hieeeeh! {PLAYER} said yes!\\n{PLAYER} said yes!\\pI won't be able to sleep tonight…\\nThank you ever so much!\\pThen, here's my question!\\pAt the BATTLE TOWER, what is right\\nfor me, Level 50 or Open Level?",
+    "pt": "Hiiiiii! {PLAYER} disse sim!\\n{PLAYER} disse sim!\\pNão vou conseguir dormir hoje à\\nnoite…\\lMuito, muito obrigada!\\pEntão, aqui vai a minha pergunta!\\pNa Battle Tower, o que é certo para\\nmim: Nível 50 ou Nível Livre?"
+  },
+  "gText_ApprenticeLevelModeThanks8": {
+    "en": "{STR_VAR_1}! Perfectly understood!\\nI understand perfectly!\\lI'm deliriously delighted!\\pI hope you'll be willing to teach me\\nsome more another time.",
+    "pt": "{STR_VAR_1}! Perfeitamente entendido!\\nEu entendo perfeitamente!\\lEstou delirando de alegria!\\pEspero que você queira me ensinar\\nmais em outra ocasião."
+  },
+  "gText_ApprenticePleaseTeach9": {
+    "en": "Whoa! Could you be…\\nMight you be… {PLAYER}{KUN}?!\\lThat strong and famous TRAINER?\\lWell, hello, aren't I just the luckiest!\\pHello, the name's {STR_VAR_1}!\\pI've been on the lookout for\\na POKéMON teacher.\\pAnd with impeccably good timing,\\nalong came you, {PLAYER}{KUN}!\\pSo, there you have it, {PLAYER}{KUN}!\\nLet me apprentice under you!",
+    "pt": "Uou! Será que você é…\\nPor acaso você é… {PLAYER}{KUN}?!\\lAquele nome forte e famoso?\\lOlha só, como eu sou sortudo!\\pOlá, o nome é {STR_VAR_1}!\\pEu andava à procura de alguém para\\nme ensinar sobre Pokémon.\\pE, na hora mais perfeita possível,\\napareceu você, {PLAYER}{KUN}!\\pEntão é isso, {PLAYER}{KUN}!\\nMe deixe ser seu aprendiz!"
+  },
+  "gText_ApprenticeRejectTeaching9": {
+    "en": "Gwaaaah!\\nYou're quite cool and tough…\\pDon't be that way, please.\\nI'm asking you!",
+    "pt": "Gwaaaah!\\nVocê é bem difícil na queda…\\pNão seja assim, por favor.\\nEstou pedindo!"
+  },
+  "gText_ApprenticeWhichLevelMode9": {
+    "en": "Oh, yeah! That's a solid reply!\\nExcellent, I might add!\\pSo how about a first piece of advice\\non the BATTLE TOWER?\\pIf I were to go, what would be better?\\nLevel 50 or Open Level?",
+    "pt": "Oh, isso aí! Que resposta firme!\\nExcelente, devo dizer!\\pEntão que tal um primeiro conselho,\\nsobre a Battle Tower?\\pSe eu fosse, o que seria melhor?\\nNível 50 ou Nível Livre?"
+  },
+  "gText_ApprenticeLevelModeThanks9": {
+    "en": "Uh-huh, {STR_VAR_1} it is!\\nOK, A-OK!\\lI'll go show my mettle, like, jam!\\pAll right, I'll look to you as my mentor!\\nAdios!",
+    "pt": "A-hã, então é {STR_VAR_1}!\\nOK, tudo OK!\\lVou lá mostrar a minha garra, tipo,\\lpá!\\pBeleza, conto com a sua mentoria!\\nAdiós!"
+  },
+  "gText_ApprenticePleaseTeach10": {
+    "en": "Oh, hey, {PLAYER}{KUN}, right?\\nThe police were looking for you!\\p… … …\\nOf course I'm lying!\\pMe, I'm {STR_VAR_1}. Despite the way\\nI look, I'm the POKéMON CHAMPION!\\l…That's a lie, too!\\pThis is no lie, though.\\nI'm not very good at battling.\\pSo, how about you becoming my master\\nabout all things POKéMON?",
+    "pt": "Oh, ei, {PLAYER}{KUN}, certo?\\nA polícia estava te procurando!\\p… … …\\nClaro que é mentira!\\pEu sou {STR_VAR_1}. Apesar da minha\\ncara, sou o Campeão Pokémon!\\l…Isso também é mentira!\\pMas isto não é mentira.\\nEu não sou muito bom em batalhas.\\pEntão, que tal você virar meu mestre\\nem tudo o que é Pokémon?"
+  },
+  "gText_ApprenticeRejectTeaching10": {
+    "en": "If you're going to act cold like that,\\nI'll show you what I'll do!\\pWaaah! Waaah! Waaah!\\nHiccup!\\pHahaha, that was my FAKE TEARS!\\pCome on, will you please be\\nmy POKéMON master?",
+    "pt": "Se você vai ser frio assim comigo,\\nvou te mostrar o que eu faço!\\pBuá! Buá! Buá!\\nSnif!\\pHahaha, eram as minhas lágrimas\\nfalsas, um Fake Tears!\\pVamos lá, seja meu mestre Pokémon,\\npor favor!"
+  },
+  "gText_ApprenticeWhichLevelMode10": {
+    "en": "Yippee!\\nI'll buy you a boat for that!\\pOf course I'm lying again!\\nBut… Thank you, master!\\pYou know how there's Level 50 and\\nOpen Level at the BATTLE TOWER?\\pI'm having trouble deciding which\\nlevel I should challenge…\\pCan you decide for me, master?",
+    "pt": "Iupi!\\nVou te comprar um barco por isso!\\pClaro que é mentira de novo!\\nMas… Obrigado, mestre!\\pSabe que na Battle Tower tem o Nível\\n50 e o Nível Livre?\\pNão consigo decidir qual nível devo\\nencarar…\\pPode decidir por mim, mestre?"
+  },
+  "gText_ApprenticeLevelModeThanks10": {
+    "en": "Okay, so {STR_VAR_1} is better!\\nI'll go to the other level, then!\\pJust kidding!\\nI'll obey your teaching, master!\\pThanks, master!\\nI hope you'll keep teaching me!",
+    "pt": "Certo, então {STR_VAR_1} é melhor!\\nPois eu vou para o outro nível!\\pBrincadeirinha!\\nVou obedecer aos seus ensinamentos,\\lmestre!\\pObrigado, mestre!\\nEspero que continue me ensinando!"
+  },
+  "gText_ApprenticePleaseTeach11": {
+    "en": "A-H-O-Y!\\nAnd that spells ahoy, and it means hi!\\pI'm {STR_VAR_1}, the rappin' SAILOR\\nam I!\\pYour turn now, tell me a little about\\nyourself, give it a try!\\pUh-huh, uh-huh!\\n{PLAYER}{KUN}'s your name,\\land POKéMON's your game!\\pAnd you're at a delicate age\\nwhen all the world's your stage!\\pAnyway, I just want to say,\\nthat you're the tenth TRAINER\\lI've spoken to today.\\pLet's make that a celebration!\\nBecome my mentor for commemoration!",
+    "pt": "A-H-O-Y!\\nIsso é ahoy, e quer dizer \"oi\"!\\pEu sou {STR_VAR_1}, o marinheiro do\\nrap, pode crer, cheguei aqui!\\pAgora é a sua vez, fale um pouco de\\nvocê, vai, manda aí!\\pA-hã, a-hã!\\n{PLAYER}{KUN} é o seu nome, e Pokémon é a\\lsua paixão!\\pE você está naquela idade em que o\\nmundo cabe na mão!\\pEnfim, só quero dizer que você é,\\ndos que vi hoje, o décimo Treinador\\la aparecer.\\pEntão vamos celebrar!\\nVire meu mestre para comemorar!"
+  },
+  "gText_ApprenticeRejectTeaching11": {
+    "en": "But!\\nYou have to work with me!\\pDon't be such a tease!\\nBecome my mentor, please!",
+    "pt": "Poxa!\\nVocê tem que cooperar!\\pNão me faça esperar!\\nVire meu mestre, venha me ensinar!"
+  },
+  "gText_ApprenticeWhichLevelMode11": {
+    "en": "That's it!\\n{PLAYER}, you've got the spirit!\\pSo here's my first question\\nthat begs your suggestion!\\pIt's about the BATTLE TOWER,\\nand it hinges on my power!\\pLevel 50 and Open Level there be,\\nwhich is the one that's good for me?",
+    "pt": "É isso aí!\\n{PLAYER}, o seu astral me faz sorrir!\\pEntão aqui vai a primeira questão,\\nque pede a sua opinião!\\pÉ sobre a Battle Tower, e exige toda\\na minha vibração!\\pTem Nível 50 e Nível Livre, veja\\nbem: qual dos dois é o que me\\lconvém?"
+  },
+  "gText_ApprenticeLevelModeThanks11": {
+    "en": "Okay, {STR_VAR_1} it is, you say!\\nI'll go and take it on my way!\\pIf it's advice I ever need,\\n{PLAYER}, your word I'll always heed!",
+    "pt": "Certo, {STR_VAR_1}, você falou!\\nVou encarar, é para lá que eu vou!\\pSe de um conselho eu precisar,\\n{PLAYER}, a sua palavra eu vou\\lescutar!"
+  },
+  "gText_ApprenticePleaseTeach12": {
+    "en": "Say, hey, aren't you {PLAYER}?\\nWhat should I do? Talk to you?\\lWhy not? I'm already talking to you!\\p{PLAYER}, are you surprised at me?\\nI'd better tell you who I happen to be!\\p{STR_VAR_1} is what you can call me.\\nThe brightest star in guitardom,\\lthat's me!\\pAre you receiving me?\\nYou are receiving me!\\pMy luck's at its best,\\nI'll hit you with a request!\\p{PLAYER}, let me be your underling!\\nI want you to teach me everything!",
+    "pt": "Ei, você não é {PLAYER}?\\nO que eu faço? Falo com você?\\lPor que não? Já estou falando com\\lvocê!\\p{PLAYER}, eu te surpreendi?\\nÉ melhor eu dizer quem está aqui!\\p{STR_VAR_1}, pode me chamar assim.\\nA estrela mais brilhante da\\lguitarra, sou eu, sim!\\pEstá me ouvindo?\\nVocê está me ouvindo!\\pA minha sorte está no auge, então lá\\nvai o meu pedido!\\p{PLAYER}, quero ser seu pupilo!\\nMe ensine tudo, isto e aquilo!"
+  },
+  "gText_ApprenticeRejectTeaching12": {
+    "en": "You're turning me down, then?\\nI'll just have to ask you again!\\p{PLAYER}, I beg to be your underling!\\nI need you to teach me everything!",
+    "pt": "Então você vai me recusar?\\nPois eu vou ter que insistir e\\limplorar!\\p{PLAYER}, quero ser seu pupilo!\\nPreciso que me ensine tudo, isto e\\laquilo!"
+  },
+  "gText_ApprenticeWhichLevelMode12": {
+    "en": "Lucky, yeah, woohoo!\\nShould I pop a question to you?\\pSince we're near the BATTLE TOWER,\\nhow about a question about its power?\\pOf the choices you see,\\nwhich is the right one for me?",
+    "pt": "Que sorte, oba, iurru!\\nSerá que faço uma pergunta para tu?\\pJá que a Battle Tower é logo ali,\\nque tal uma pergunta sobre ela aqui?\\pDas opções que você vê, qual é a\\ncerta para mim, me diz você?"
+  },
+  "gText_ApprenticeLevelModeThanks12": {
+    "en": "If {STR_VAR_1} is what you suggest,\\nit must be the very best!\\pWell, {PLAYER}, I have to roam free,\\nbut don't you forget about me.\\pSee you again, my smart friend!",
+    "pt": "Se é {STR_VAR_1} a sua sugestão, só\\npode ser a melhor opção!\\pBom, {PLAYER}, eu vou por aí, sem me\\nprender, mas de mim não vá se\\lesquecer.\\pAté outro dia, e valeu pela\\nsabedoria!"
+  },
+  "gText_ApprenticePleaseTeach13": {
+    "en": "Oh, hi! You there!\\nCan I get you to massage my shoulder?\\p…Yes, there! That's it!\\nOuch, ouch! Oooh, that feels great!\\pMy name's {STR_VAR_1}.\\nI take karate training, but my body's\\lnot built to take the abuse…\\pI decided I'll battle POKéMON and\\ntoughen myself up.\\pYou're {PLAYER}{KUN}, aren't you?\\nThe POKéMON LEAGUE CHAMP?\\pListen, can I get you to give me\\nadvice?",
+    "pt": "Oh, oi! Você aí!\\nPode fazer uma massagem no meu\\lombro?\\p…Isso, aí! É aí mesmo!\\nAi, ai! Uuuh, que delícia!\\pO meu nome é {STR_VAR_1}.\\nEu treino caratê, mas o meu corpo\\lnão foi feito para aguentar tanto\\lcastigo…\\pDecidi batalhar com Pokémon para\\nficar mais durão.\\pVocê é {PLAYER}{KUN}, não é?\\nQuem conquistou a Liga Pokémon?\\pEscute, posso te pedir uns\\nconselhos?"
+  },
+  "gText_ApprenticeRejectTeaching13": {
+    "en": "Oh, why?\\pI won't be a big bother, I promise!\\nPlease?",
+    "pt": "Oh, por quê?\\pNão vou te dar muito trabalho,\\nprometo!\\lPor favor?"
+  },
+  "gText_ApprenticeWhichLevelMode13": {
+    "en": "Thank you. Mighty good of you!\\n…Cough! Cough!\\pOogh, I have to toughen up quick…\\pI'll be heading off to the BATTLE TOWER\\nright away, but what would be better\\lfor me? Level 50 or Open Level?",
+    "pt": "Obrigado. Que bondade a sua!\\n…Cof! Cof!\\pUuugh, preciso ficar durão logo…\\pVou agora mesmo para a Battle Tower,\\nmas o que seria melhor para mim:\\lNível 50 ou Nível Livre?"
+  },
+  "gText_ApprenticeLevelModeThanks13": {
+    "en": "Hm, all right. That's {STR_VAR_1}.\\nI'll go there right away.\\pI hope I can keep hitting you up for\\nhelp--after all, you're my mentor!",
+    "pt": "Hm, tudo bem. É {STR_VAR_1}, então.\\nVou para lá agora mesmo.\\pEspero poder continuar pedindo a sua\\najuda. Afinal, você é meu mestre!"
+  },
+  "gText_ApprenticePleaseTeach14": {
+    "en": "Er… Um…\\n{PLAYER}{KUN}…?\\pPlease, don't look at me that way.\\nYou're making me all self-conscious.\\pI… I'm {STR_VAR_1}.\\pI'm really embarrassed to say this,\\nbut I explore ancient ruins and such.\\pI'm even more embarrassed to admit\\nI'm interested in the BATTLE FRONTIER.\\p{PLAYER}{KUN}, you have a reputation as\\na tough TRAINER…\\pIt's hard for me to say this,\\nbut I want to ask something.\\pCould you become my teacher and\\ngive me advice?",
+    "pt": "Ér… Hã…\\n{PLAYER}{KUN}…?\\pPor favor, não me olhe assim.\\nVocê está me deixando sem graça.\\pE-eu sou {STR_VAR_1}.\\pTenho muita vergonha de dizer isto,\\nmas eu exploro ruínas antigas e\\lcoisas assim.\\pTenho mais vergonha ainda de admitir\\nque me interesso pela Battle\\lFrontier.\\p{PLAYER}{KUN}, você tem fama de ser fera…\\pÉ difícil para mim dizer isto, mas\\nquero te pedir uma coisa.\\pVocê poderia ser meu mestre e me dar\\nconselhos?"
+  },
+  "gText_ApprenticeRejectTeaching14": {
+    "en": "Please don't brush me off like this!\\nI can't live with the humiliation.\\pPlease become my teacher!\\nI need your advice!",
+    "pt": "Por favor, não me dispense assim!\\nNão consigo viver com a humilhação.\\pSeja meu mestre, por favor!\\nPreciso dos seus conselhos!"
+  },
+  "gText_ApprenticeWhichLevelMode14": {
+    "en": "Th-thank you…\\pBut please don't look at me like that.\\nIt makes me all flustered.\\pPlease, answer me without looking\\nat my eyes.\\pAt the BATTLE TOWER…\\nWhich level should I attempt?",
+    "pt": "O-obrigado…\\pMas, por favor, não me olhe assim.\\nEu fico todo atrapalhado.\\pPor favor, responda sem olhar nos\\nmeus olhos.\\pNa Battle Tower…\\nQual nível eu devo tentar?"
+  },
+  "gText_ApprenticeLevelModeThanks14": {
+    "en": "Oh… Okay!\\nI'll try my hand at that.\\pI hope I can make a valiant challenge\\nwithout getting all flustered…\\pThank you, {PLAYER}{KUN}.\\nIf we meet again, I hope you will be\\las helpful.",
+    "pt": "Oh… Tá bom!\\nVou tentar a sorte nesse.\\pEspero conseguir encarar o desafio\\ncom coragem, sem ficar todo\\latrapalhado…\\pObrigado, {PLAYER}{KUN}.\\nSe a gente se encontrar de novo,\\lespero que me ajude tanto quanto\\lhoje."
+  },
+  "gText_ApprenticePleaseTeach15": {
+    "en": "Hm? You appear to be {PLAYER}{KUN}…\\nBut are you really real?\\pYou may call me {STR_VAR_1}.\\pI have been toying with the idea of\\napprenticing under a strong TRAINER.\\pSo, I must say I'm lucky you came along!\\n…You really are {PLAYER}{KUN}, yes?\\pNo, no, if you are real, it's fine.\\nI merely want you to recognize me\\las your apprentice.",
+    "pt": "Hm? Você parece ser {PLAYER}{KUN}…\\nMas será que é mesmo?\\pPode me chamar de {STR_VAR_1}.\\pAndo considerando a ideia de ser\\naprendiz de um Treinador forte.\\pEntão devo dizer que tenho sorte por\\nvocê ter aparecido!\\l…Você é mesmo {PLAYER}{KUN}, sim?\\pNão, não, se for de verdade, está\\ntudo bem.\\lSó desejo que me reconheça como seu\\laprendiz."
+  },
+  "gText_ApprenticeRejectTeaching15": {
+    "en": "Oh?\\nBut what would compel you to refuse?\\pI apologize for being skeptical about\\nyour identity.\\pPlease accept my apology and\\naccept me as your apprentice.",
+    "pt": "Oh?\\nMas o que levaria você a recusar?\\pPeço desculpas por ter duvidado da\\nsua identidade.\\pAceite as minhas desculpas, por\\nfavor, e me aceite como seu\\laprendiz."
+  },
+  "gText_ApprenticeWhichLevelMode15": {
+    "en": "You really are accepting me?\\nI don't wish to celebrate prematurely.\\pIf it is true, I apologize.\\nBut now, I need your advice.\\pIf I were to enter the BATTLE TOWER,\\nwhat would be worthy of me?\\lLevel 50 or Open Level?",
+    "pt": "Você está mesmo me aceitando?\\nNão quero comemorar antes da hora.\\pSe for verdade, peço desculpas.\\nMas agora preciso do seu conselho.\\pSe eu fosse entrar na Battle Tower,\\no que seria digno de mim?\\lNível 50 ou Nível Livre?"
+  },
+  "gText_ApprenticeLevelModeThanks15": {
+    "en": "{STR_VAR_1}?\\nAre you certain?\\pI see. If that's the case, that's fine.\\nI thank you for your time.\\pI realize I can annoy, but it delights\\nme that you have accepted me.\\pLet us meet again!",
+    "pt": "{STR_VAR_1}?\\nTem certeza?\\pEntendo. Se é assim, está tudo bem.\\nObrigado pelo seu tempo.\\pSei que posso ser irritante, mas\\nfico feliz por você ter me aceitado.\\pQue possamos nos encontrar de novo!"
+  },
+  "gText_ApprenticeWhatHeldItem0": {
+    "en": "Sigh… Sob…\\nOh, {PLAYER}!\\pI'm all tangled up in a dilemma\\nthat I can't decide.\\pI can't decide what I should make\\nmy {STR_VAR_1} hold.\\pPlease tell me, {PLAYER}.\\nWhat item should I make it hold?",
+    "pt": "Ai… Buá…\\nOh, {PLAYER}!\\pEstou enrolado num dilema e não\\nconsigo decidir.\\pNão sei o que devo fazer o meu\\n{STR_VAR_1} segurar.\\pMe diga, por favor, {PLAYER}.\\nQue item ele deve segurar?"
+  },
+  "gText_ApprenticeHoldNothing0": {
+    "en": "Oh, really? I shouldn't make\\nmy {STR_VAR_1} hold anything?",
+    "pt": "Oh, sério? O meu {STR_VAR_1} não deve\\nsegurar nada?"
+  },
+  "gText_ApprenticeThanksNoHeldItem0": {
+    "en": "Oh, okay! I'm delighted it's settled!\\nAwesome! Wicked! Awoooh!\\pThank you so much!",
+    "pt": "Oh, tá bom! Que alegria ter\\nresolvido!\\lQue demais! Irado! Auuuu!\\pMuito obrigado!"
+  },
+  "gText_ApprenticeThanksHeldItem0": {
+    "en": "Oh, I'm so glad…\\nI think I have that {STR_VAR_1}, too.\\pI'm delighted it's settled!\\nAwesome! Wicked! Awoooh!\\pThank you so much!",
+    "pt": "Oh, que bom…\\nAcho que eu também tenho esse item,\\l{STR_VAR_1}.\\pQue alegria ter resolvido!\\nQue demais! Irado! Auuuu!\\pMuito obrigado!"
+  },
+  "gText_ApprenticeItemAlreadyRecommended0": {
+    "en": "Waaaah! Please don't be mean!\\pThat item {STR_VAR_1} was already\\nrecommended to me before, sob…\\pOr do you mean I shouldn't make\\nmy {STR_VAR_2} hold anything?",
+    "pt": "Buááá! Não faça maldade comigo, por\\nfavor!\\pEsse item, {STR_VAR_1}, já me\\nrecomendaram antes, buá…\\pOu você quer dizer que o meu\\n{STR_VAR_2} não deve segurar nada?"
+  },
+  "gText_ApprenticeWhatHeldItem1": {
+    "en": "Yay! It's {PLAYER}!\\nGreat! I wanted to ask you something!\\pDo you make your POKéMON hold items?\\nI want to make mine hold items, but…\\pWhat item would be good for\\n{STR_VAR_1} to hold?\\pWhat do you think?",
+    "pt": "Oba! É {PLAYER}!\\nLegal! Eu queria te perguntar uma\\lcoisa!\\pVocê faz os seus Pokémon segurarem\\nitens?\\lEu quero que os meus segurem, mas…\\pQue item seria bom para o {STR_VAR_1}\\nsegurar?\\pO que você acha?"
+  },
+  "gText_ApprenticeHoldNothing1": {
+    "en": "Huh? You mean my {STR_VAR_1} doesn't\\nhave to hold anything?",
+    "pt": "Hã? Quer dizer que o meu {STR_VAR_1}\\nnão precisa segurar nada?"
+  },
+  "gText_ApprenticeThanksNoHeldItem1": {
+    "en": "Oh, I get it! I'll do that!\\nThanks for teaching me!",
+    "pt": "Oh, entendi! Vou fazer isso!\\nObrigado por me ensinar!"
+  },
+  "gText_ApprenticeThanksHeldItem1": {
+    "en": "Oh, wow! One {STR_VAR_1}, huh?\\nOkay, I'll do that!\\pThanks for teaching me!",
+    "pt": "Oh, uau! {STR_VAR_1}, é?\\nTá bom, vou fazer isso!\\pObrigado por me ensinar!"
+  },
+  "gText_ApprenticeItemAlreadyRecommended1": {
+    "en": "Oh, uh, no, that's not what I meant.\\nI want to know about a different item\\lthan the ones I already know.\\pOr do you mean that my POKéMON doesn't\\nhave to hold anything this time?",
+    "pt": "Oh, ér, não, não foi isso que eu\\nquis dizer.\\lQuero saber de um item diferente dos\\lque eu já conheço.\\pOu você quer dizer que desta vez o\\nmeu Pokémon não precisa segurar\\lnada?"
+  },
+  "gText_ApprenticeWhatHeldItem2": {
+    "en": "{PLAYER}, hello!\\nIt's about my {STR_VAR_1}…\\pI want to make it hold a good item.\\nWhat would be good for it?",
+    "pt": "{PLAYER}, olá!\\nÉ sobre o meu {STR_VAR_1}…\\pQuero que ele segure um bom item.\\nO que seria bom para ele?"
+  },
+  "gText_ApprenticeHoldNothing2": {
+    "en": "Oh, then my {STR_VAR_1} doesn't have\\nto hold anything?",
+    "pt": "Oh, então o meu {STR_VAR_1} não precisa\\nsegurar nada?"
+  },
+  "gText_ApprenticeThanksNoHeldItem2": {
+    "en": "Okay, I got it!\\nSee you again!",
+    "pt": "Certo, entendi!\\nAté a próxima!"
+  },
+  "gText_ApprenticeThanksHeldItem2": {
+    "en": "Oh, the item {STR_VAR_1}?\\nUnderstood!\\pI'll do my best to find one!\\nSee you again!",
+    "pt": "Oh, o item {STR_VAR_1}?\\nEntendido!\\pVou me esforçar para achar um!\\nAté a próxima!"
+  },
+  "gText_ApprenticeItemAlreadyRecommended2": {
+    "en": "Somebody taught me about\\nthe {STR_VAR_1} already.\\pI want my POKéMON to hold a different\\nkind of item.\\pOr do you think {STR_VAR_2} doesn't\\nhave to hold anything?",
+    "pt": "Já me ensinaram sobre {STR_VAR_1}.\\pQuero que o meu Pokémon segure um\\nitem diferente.\\pOu você acha que o {STR_VAR_2} não\\nprecisa segurar nada?"
+  },
+  "gText_ApprenticeWhatHeldItem3": {
+    "en": "Hello, {PLAYER}…\\nI'm sorry to disturb you, but I have\\lsomething else I wanted to ask you.\\pI don't think I'm good enough to win\\nmatches on my own, so I'm thinking of\\lmaking my {STR_VAR_1} hold an item.\\pBut I don't know what would be good.\\p{PLAYER}, please, could you decide\\nfor me?",
+    "pt": "Olá, {PLAYER}…\\nDesculpe o incômodo, mas tem mais\\luma coisa que eu queria perguntar.\\pAcho que não sou boa o bastante para\\nganhar lutas sozinha, então estou\\lpensando em fazer o meu {STR_VAR_1}\\lsegurar um item.\\pMas não sei o que seria bom.\\p{PLAYER}, por favor, você poderia\\ndecidir por mim?"
+  },
+  "gText_ApprenticeHoldNothing3": {
+    "en": "A POKéMON belonging to someone like me\\nwould be better off without an item?",
+    "pt": "O Pokémon de alguém como eu ficaria\\nmelhor sem item nenhum?"
+  },
+  "gText_ApprenticeThanksNoHeldItem3": {
+    "en": "I understand…\\nYou're saying I shouldn't rely on items.\\lI'll do my best not to!\\pThank you very much!",
+    "pt": "Entendo…\\nVocê quer dizer que eu não devo\\ldepender de itens.\\lVou me esforçar para isso!\\pMuito obrigada!"
+  },
+  "gText_ApprenticeThanksHeldItem3": {
+    "en": "The item {STR_VAR_1}, okay.\\nI'm not sure if I can get one…\\lNo! I'll do my best to get it.\\pThank you very much!",
+    "pt": "O item {STR_VAR_1}, certo.\\nNão sei se consigo arranjar um…\\lNão! Vou me esforçar para conseguir.\\pMuito obrigada!"
+  },
+  "gText_ApprenticeItemAlreadyRecommended3": {
+    "en": "Oh, but…\\nI think I've heard about that before…\\pIs it maybe because I haven't handled\\nthe item {STR_VAR_1} very well?\\pOr do you mean I shouldn't make\\nmy {STR_VAR_2} hold anything?",
+    "pt": "Oh, mas…\\nAcho que já ouvi falar disso antes…\\pSerá que é porque eu não soube usar\\nbem o item {STR_VAR_1}?\\pOu você quer dizer que o meu\\n{STR_VAR_2} não deve segurar nada?"
+  },
+  "gText_ApprenticeWhatHeldItem4": {
+    "en": "Oh, {PLAYER}{KUN}.\\nThere's something I wanted to ask you.\\pYou know how you decided which\\nPOKéMON I should have for me?\\pBut I never asked you what item\\nit should be holding.\\pSince you already gave me advice,\\nhow about seeing this to the end?\\pWhat would be good? I want to make\\nmy {STR_VAR_1} hold something.",
+    "pt": "Oh, {PLAYER}{KUN}.\\nTem uma coisa que eu queria te\\lperguntar.\\pLembra que você decidiu por mim qual\\nPokémon eu devia ter?\\pMas eu nunca perguntei que item ele\\ndevia segurar.\\pJá que você me deu conselhos, que\\ntal ir até o fim?\\pO que seria bom? Quero que o meu\\n{STR_VAR_1} segure alguma coisa."
+  },
+  "gText_ApprenticeHoldNothing4": {
+    "en": "Oh! So my {STR_VAR_1} should do\\nthe best it can empty-handed?",
+    "pt": "Oh! Então o meu {STR_VAR_1} deve fazer\\no que puder de mãos vazias?"
+  },
+  "gText_ApprenticeThanksNoHeldItem4": {
+    "en": "If you think that's best, I'll do that.\\pKnowing that you made the decision,\\n{PLAYER}{KUN}, I won't be so upset if\\lI lose.\\pOkay, I'll look to you for advice again.\\nBye!",
+    "pt": "Se você acha que é o melhor, vou\\nfazer isso.\\pSabendo que foi você que decidiu,\\n{PLAYER}{KUN}, não vou ficar tão chateada\\lse perder.\\pTá bom, vou contar com os seus\\nconselhos de novo.\\lTchau!"
+  },
+  "gText_ApprenticeThanksHeldItem4": {
+    "en": "The item {STR_VAR_1}, huh?\\nNot bad. I'll use it!\\pKnowing that you made the decision,\\n{PLAYER}{KUN}, I won't be so upset if\\lI lose.\\pOkay, I'll look to you for advice again.\\nBye!",
+    "pt": "O item {STR_VAR_1}, é?\\nNada mau. Vou usar!\\pSabendo que foi você que decidiu,\\n{PLAYER}{KUN}, não vou ficar tão chateada\\lse perder.\\pTá bom, vou contar com os seus\\nconselhos de novo.\\lTchau!"
+  },
+  "gText_ApprenticeItemAlreadyRecommended4": {
+    "en": "Huh? What are you saying?\\nYou told me about the {STR_VAR_1}\\lalready before.\\pOr do you mean my {STR_VAR_2} should\\ndo the best it can empty-handed?",
+    "pt": "Hã? O que você está dizendo?\\nVocê já me falou de {STR_VAR_1} antes.\\pOu você quer dizer que o meu\\n{STR_VAR_2} deve fazer o que puder de\\lmãos vazias?"
+  },
+  "gText_ApprenticeWhatHeldItem5": {
+    "en": "Yo, {PLAYER}{KUN}!\\pWe're both busy, but we seem to run\\ninto each other often anyway!\\pToday I have to do some walking,\\ncleaning, and brushing.\\pI haven't even had the time to buy\\nmy precious {STR_VAR_1} anything.\\pI don't have any time, so how about\\ngiving me advice on what I should make\\lmy {STR_VAR_1} hold?",
+    "pt": "Fala, {PLAYER}{KUN}!\\pNós dois vivemos na correria, mas\\nmesmo assim sempre nos esbarramos!\\pHoje tenho que caminhar, limpar e\\nescovar.\\pNem tive tempo de comprar nada para\\no meu precioso {STR_VAR_1}.\\pComo não tenho tempo, que tal me\\naconselhar sobre o que o meu\\l{STR_VAR_1} deve segurar?"
+  },
+  "gText_ApprenticeHoldNothing5": {
+    "en": "Oh, so me being a busy guy, you say\\nmy {STR_VAR_1} doesn't need anything?",
+    "pt": "Oh, então, como eu sou um cara\\nocupado, você diz que o meu {STR_VAR_1}\\lnão precisa de nada?"
+  },
+  "gText_ApprenticeThanksNoHeldItem5": {
+    "en": "Okay, gotcha.\\nI won't need any time for that.\\pThanks today!\\nSee you around!",
+    "pt": "Beleza, entendi.\\nIsso não vai tomar nenhum tempo.\\pValeu por hoje!\\nA gente se vê!"
+  },
+  "gText_ApprenticeThanksHeldItem5": {
+    "en": "Okay, gotcha.\\nI'll find time somehow and find\\lthat {STR_VAR_1} you recommended.\\pI'm glad I met a good mentor in you.\\nThanks! See you around!",
+    "pt": "Beleza, entendi.\\nVou arrumar tempo de algum jeito e\\lachar o item que você recomendou:\\l{STR_VAR_1}.\\pQue bom que achei em você um bom\\nmestre.\\lValeu! A gente se vê!"
+  },
+  "gText_ApprenticeItemAlreadyRecommended5": {
+    "en": "Huh? I already know about\\nthat {STR_VAR_1}.\\pOh, right, I get it.\\nSo me being a busy guy, you say\\lmy {STR_VAR_2} doesn't need anything?",
+    "pt": "Hã? Eu já conheço esse item,\\n{STR_VAR_1}.\\pAh, certo, entendi.\\nEntão, como eu sou um cara ocupado,\\lvocê diz que o meu {STR_VAR_2} não\\lprecisa de nada?"
+  },
+  "gText_ApprenticeWhatHeldItem6": {
+    "en": "Hiya, {PLAYER}! It's me!\\nI need to tap your mind again today.\\lPlease, I need your advice!\\pDrum roll, please!\\nThe question I have is…\\pIf I want to make my {STR_VAR_1} hold\\nan item, what should it be?",
+    "pt": "Oi, {PLAYER}! Sou eu!\\nPreciso da sua sabedoria de novo\\lhoje.\\lPor favor, quero os seus conselhos!\\pRufem os tambores, por favor!\\nA minha pergunta é…\\pSe eu quiser que o meu {STR_VAR_1}\\nsegure um item, qual deve ser?"
+  },
+  "gText_ApprenticeHoldNothing6": {
+    "en": "Is that right? My {STR_VAR_1} doesn't\\nneed to hold an item, you're saying.",
+    "pt": "É mesmo? Você está dizendo que o meu\\n{STR_VAR_1} não precisa segurar item\\lnenhum."
+  },
+  "gText_ApprenticeThanksNoHeldItem6": {
+    "en": "Okay, that's what I'll do!\\pI guess that's about all I wanted\\nto ask you today.\\pLet's meet here again, okay?\\nThanks!",
+    "pt": "Tá bom, é isso que eu vou fazer!\\pAcho que era só isso que eu queria\\nte perguntar hoje.\\pVamos nos encontrar aqui de novo,\\ntá?\\lObrigada!"
+  },
+  "gText_ApprenticeThanksHeldItem6": {
+    "en": "Uh-huh! One {STR_VAR_1}.\\nWhat a cool choice!\\lI'll definitely try that!\\pI guess that's about all I wanted\\nto ask you today.\\pLet's meet here again, okay?\\nThanks!",
+    "pt": "A-hã! {STR_VAR_1}.\\nQue escolha legal!\\lCom certeza vou tentar!\\pAcho que era só isso que eu queria\\nte perguntar hoje.\\pVamos nos encontrar aqui de novo,\\ntá?\\lObrigada!"
+  },
+  "gText_ApprenticeItemAlreadyRecommended6": {
+    "en": "Ahahah! That's silly!\\nYou already told me about that\\l{STR_VAR_1} before!\\pAre you feeling okay, {PLAYER}?\\pOh, wait! My {STR_VAR_2} doesn't\\nneed to hold an item, you're saying.",
+    "pt": "Ahahah! Que bobagem!\\nVocê já me falou de {STR_VAR_1} antes!\\pEstá tudo bem com você, {PLAYER}?\\pOh, espera! Você está dizendo que o\\nmeu {STR_VAR_2} não precisa segurar\\litem nenhum."
+  },
+  "gText_ApprenticeWhatHeldItem7": {
+    "en": "Hello, {PLAYER}. I hope you've been\\nkeeping well.\\pMay I approach you for advice?\\pIn a recent battle, my opponent\\nseemed to have given his POKéMON\\lan item to hold.\\pAs a result, I was defeated…\\pI don't wish to be left behind.\\nI would like to make my {STR_VAR_1}\\lhold an item, too.\\pIt would please me if you could decide\\nwhat would be right for my POKéMON…",
+    "pt": "Olá, {PLAYER}. Espero que esteja tudo\\nbem com você.\\pPosso pedir um conselho?\\pNuma batalha recente, parece que o\\nmeu oponente tinha dado um item para\\lo Pokémon dele segurar.\\pPor causa disso, fui derrotada…\\pNão quero ficar para trás.\\nEu também gostaria que o meu\\l{STR_VAR_1} segurasse um item.\\pEu ficaria muito feliz se você\\ndecidisse o que seria certo para o\\lmeu Pokémon…"
+  },
+  "gText_ApprenticeHoldNothing7": {
+    "en": "In other words… My POKéMON has\\nno need to hold an item?",
+    "pt": "Em outras palavras… O meu Pokémon\\nnão precisa segurar item nenhum?"
+  },
+  "gText_ApprenticeThanksNoHeldItem7": {
+    "en": "I understand clearly now!\\nI will keep trying like this.\\pThank you, {PLAYER}.\\nI hope I can count on you again.\\lPlease take care!",
+    "pt": "Agora entendo claramente!\\nVou continuar tentando assim.\\pObrigada, {PLAYER}.\\nEspero poder contar com você de\\lnovo.\\lCuide-se bem, por favor!"
+  },
+  "gText_ApprenticeThanksHeldItem7": {
+    "en": "One {STR_VAR_1} it is!\\nI will order it right away.\\pThank you, {PLAYER}.\\nI hope I can count on you again.\\lPlease take care!",
+    "pt": "Então é {STR_VAR_1}!\\nVou encomendar agora mesmo.\\pObrigada, {PLAYER}.\\nEspero poder contar com você de\\lnovo.\\lCuide-se bem, por favor!"
+  },
+  "gText_ApprenticeItemAlreadyRecommended7": {
+    "en": "You've already told me about that,\\nand I already have it.\\pOr are you saying… My POKéMON has\\nno need to hold an item?",
+    "pt": "Você já me falou disso, e eu já\\ntenho.\\pOu você está dizendo que… O meu\\nPokémon não precisa segurar item\\lnenhum?"
+  },
+  "gText_ApprenticeWhatHeldItem8": {
+    "en": "Eek! {PLAYER}!\\nI… I'm overjoyed to see you again!\\pOh-oh-oh! There's something I just\\nhad to ask you, {PLAYER}!\\pPlease decide what my {STR_VAR_1}\\nshould be holding!",
+    "pt": "Iiih! {PLAYER}!\\nE-estou transbordando de alegria por\\lte ver de novo!\\pOh-oh-oh! Tem uma coisa que eu\\nprecisava te perguntar, {PLAYER}!\\pDecida, por favor, o que o meu\\n{STR_VAR_1} deve segurar!"
+  },
+  "gText_ApprenticeHoldNothing8": {
+    "en": "Oh, wow! I didn't expect that answer!\\nSo, a hold item isn't necessary?",
+    "pt": "Oh, uau! Eu não esperava essa\\nresposta!\\lEntão não é preciso segurar um item?"
+  },
+  "gText_ApprenticeThanksNoHeldItem8": {
+    "en": "Perfectly understood!\\nI'll keep at this without an item!\\pI hope you'll be willing to teach me\\nsome more another time.",
+    "pt": "Perfeitamente entendido!\\nVou continuar assim, sem item!\\pEspero que você queira me ensinar\\nmais em outra ocasião."
+  },
+  "gText_ApprenticeThanksHeldItem8": {
+    "en": "{STR_VAR_1}! I'll use that!\\pUm… Could it be, {PLAYER}, you also\\nmake your POKéMON hold that item?\\pI'll be sure to get it!\\nI hope you'll be willing to teach me\\lsome more another time.",
+    "pt": "{STR_VAR_1}! Vou usar esse!\\pÉr… Será, {PLAYER}, que os seus\\nPokémon também seguram esse item?\\pVou conseguir um, com certeza!\\nEspero que você queira me ensinar\\lmais em outra ocasião."
+  },
+  "gText_ApprenticeItemAlreadyRecommended8": {
+    "en": "Oh? You recommended that\\n{STR_VAR_1} before, too.\\pOr is it the best thing to hold?\\nOr do you mean that my {STR_VAR_2}\\ldoesn't need anything to hold?",
+    "pt": "Oh? Você também recomendou {STR_VAR_1}\\nantes.\\pOu será que é a melhor coisa para\\nsegurar?\\lOu você quer dizer que o meu\\l{STR_VAR_2} não precisa segurar nada?"
+  },
+  "gText_ApprenticeWhatHeldItem9": {
+    "en": "Hola!\\nMy maestro, {PLAYER}{KUN}!\\pI want to hit you up for advice on\\nPOKéMON tools.\\pWhat do you think would be good for\\nmy {STR_VAR_1} to hold?\\pDon't be shy now.\\nLet's blurt it out!",
+    "pt": "Hola!\\nMeu maestro, {PLAYER}{KUN}!\\pQuero te pedir conselhos sobre\\nferramentas para Pokémon.\\pO que você acha que seria bom para o\\nmeu {STR_VAR_1} segurar?\\pNão tenha vergonha.\\nPode soltar a resposta!"
+  },
+  "gText_ApprenticeHoldNothing9": {
+    "en": "Oh? So, you're saying my {STR_VAR_1}\\ncan win without holding any item?",
+    "pt": "Oh? Então você está dizendo que o\\nmeu {STR_VAR_1} pode ganhar sem segurar\\litem nenhum?"
+  },
+  "gText_ApprenticeThanksNoHeldItem9": {
+    "en": "Si, bueno!\\nI'll give it my best shot, like, slam!\\pAll right, thanks, as always!\\nAdios!",
+    "pt": "Sí, bueno!\\nVou dar tudo de mim, tipo, bum!\\pBeleza, valeu, como sempre!\\nAdiós!"
+  },
+  "gText_ApprenticeThanksHeldItem9": {
+    "en": "Uh-huh, that's one {STR_VAR_1}?\\nSi, bueno!\\lI'll go find me one, like, bam!\\pAll right, thanks, as always!\\nAdios!",
+    "pt": "A-hã, então é {STR_VAR_1}?\\nSí, bueno!\\lVou achar um para mim, tipo, pá!\\pBeleza, valeu, como sempre!\\nAdiós!"
+  },
+  "gText_ApprenticeItemAlreadyRecommended9": {
+    "en": "No, no! You already told me about\\nthat {STR_VAR_1} thing before.\\pOh, now wait just one minute here…\\nSo, you're saying my {STR_VAR_2}\\lcan win without holding any item?",
+    "pt": "Não, não! Você já me falou desse tal\\nde {STR_VAR_1} antes.\\pOh, espera só um minutinho…\\nEntão você está dizendo que o meu\\l{STR_VAR_2} pode ganhar sem segurar\\litem nenhum?"
+  },
+  "gText_ApprenticeWhatHeldItem10": {
+    "en": "{PLAYER}{KUN}, something unbelievable\\nhas happened!\\pI woke up this morning, and my POKéMON\\nhad 10 NUGGETS!\\pOf course I'm lying!\\nWahahaha!\\pThis is no lie, though.\\nI'm not very good at thinking about\\lwhat items POKéMON should hold.\\pSo, how about deciding for me what\\nmy {STR_VAR_1} should hold, master?",
+    "pt": "{PLAYER}{KUN}, aconteceu uma coisa\\ninacreditável!\\pAcordei hoje de manhã, e o meu\\nPokémon tinha 10 Nuggets!\\pClaro que é mentira!\\nWahahaha!\\pMas isto não é mentira.\\nEu não sou muito bom em pensar que\\litens os Pokémon devem segurar.\\pEntão, que tal decidir por mim o que\\no meu {STR_VAR_1} deve segurar, mestre?"
+  },
+  "gText_ApprenticeHoldNothing10": {
+    "en": "What's that mean?\\nDon't make it hold anything?",
+    "pt": "O que isso quer dizer?\\nQue ele não deve segurar nada?"
+  },
+  "gText_ApprenticeThanksNoHeldItem10": {
+    "en": "Okay, so it shouldn't hold anything.\\nThen, I'd better get something for it!\\pJust kidding!\\nI'll obey your teaching, master!\\pThanks, master!\\nI hope you'll keep teaching me!",
+    "pt": "Certo, então ele não deve segurar\\nnada.\\lPois é melhor eu arranjar alguma\\lcoisa para ele!\\pBrincadeirinha!\\nVou obedecer aos seus ensinamentos,\\lmestre!\\pObrigado, mestre!\\nEspero que continue me ensinando!"
+  },
+  "gText_ApprenticeThanksHeldItem10": {
+    "en": "Okay, so it's one {STR_VAR_1}!\\nI'll make it hold anything but that!\\pJust kidding!\\nI'll obey your teaching, master!\\pThanks, master!\\nI hope you'll keep teaching me!",
+    "pt": "Certo, então é {STR_VAR_1}!\\nVou fazer ele segurar qualquer\\lcoisa, menos isso!\\pBrincadeirinha!\\nVou obedecer aos seus ensinamentos,\\lmestre!\\pObrigado, mestre!\\nEspero que continue me ensinando!"
+  },
+  "gText_ApprenticeItemAlreadyRecommended10": {
+    "en": "Um, you told me about that before,\\ndidn't you?\\pIsn't there something else?\\pOr do you mean, don't make\\nmy {STR_VAR_2} hold anything?",
+    "pt": "Ér, você já me falou disso antes,\\nnão falou?\\pNão tem alguma outra coisa?\\pOu você quer dizer que o meu\\n{STR_VAR_2} não deve segurar nada?"
+  },
+  "gText_ApprenticeWhatHeldItem11": {
+    "en": "A-H-O-Y!\\nAnd that spells ahoy!\\pThe rappin' SAILOR am I!\\nI present to you a question\\lthat's pretty fly!\\pIt's an item question\\nthat begs your suggestion!\\pMy {STR_VAR_1} needs an item to hold,\\nWhat should it be, if I may be bold?",
+    "pt": "A-H-O-Y!\\nIsso é ahoy, cheguei aqui!\\pSou o marinheiro do rap!\\nE trago uma pergunta que é um\\lestouro, vê se me entende!\\pÉ uma questão de item, e pede a sua\\nopinião!\\pO meu {STR_VAR_1} quer algo para\\nsegurar. O que deve ser, se posso\\lperguntar?"
+  },
+  "gText_ApprenticeHoldNothing11": {
+    "en": "Is that right?\\nMy {STR_VAR_1} doesn't need to be\\lholding anything tight?",
+    "pt": "É assim que tem que ser?\\nO meu {STR_VAR_1} não precisa de nada\\lpara se defender?"
+  },
+  "gText_ApprenticeThanksNoHeldItem11": {
+    "en": "Okay, I hear you, sure I do!\\nMy POKéMON will go empty-handed, too!\\pIf it's advice I ever need,\\n{PLAYER}, your word I'll always heed!",
+    "pt": "Certo, já ouvi, eu entendi!\\nDe mãos vazias, ele vai assim!\\pSe de um conselho eu precisar,\\n{PLAYER}, a sua palavra eu vou\\lescutar!"
+  },
+  "gText_ApprenticeThanksHeldItem11": {
+    "en": "Okay, one {STR_VAR_1},\\nthat's what I'll use.\\lI was right to make you choose!\\pIf it's advice I ever need,\\n{PLAYER}, your word I'll always heed!",
+    "pt": "Certo, {STR_VAR_1}, é isso que eu vou\\nusar.\\lFiz bem em deixar você falar!\\pSe de um conselho eu precisar,\\n{PLAYER}, a sua palavra eu vou\\lescutar!"
+  },
+  "gText_ApprenticeItemAlreadyRecommended11": {
+    "en": "Okay, one {STR_VAR_1}, you say?\\nYou told me that the other day.\\lI need a new idea, a brand new way.\\pOr, what, is that right?\\nMy POKéMON doesn't need to hold\\lanything tight?",
+    "pt": "Certo, {STR_VAR_1}, é o que você diz?\\nMas outro dia mesmo foi isso que eu\\lfiz!\\lPreciso de outra ideia, de uma nova\\lraiz.\\pOu será que é para entender que o\\nmeu Pokémon nada precisa ter?"
+  },
+  "gText_ApprenticeWhatHeldItem12": {
+    "en": "Say, hey, {PLAYER}!\\nI found you again today!\\pWhat should I do? Get your advice?\\nWhy not? I'm already talking to you!\\p{PLAYER}, are you getting sick of me?\\nNah, no way, that can't be.\\pWill you hear me out?\\nI'm looking for advice--that's what\\lI'm talking about.\\pIt's about a hold item for\\nmy {STR_VAR_1} that'd be good.\\lMy indecision is making me brood.",
+    "pt": "Ei, você aí, {PLAYER}!\\nTe achei de novo, que prazer!\\pO que eu faço? Peço um conselho para\\nvocê?\\lPor que não? Já estou falando com\\lvocê!\\p{PLAYER}, já se cansou de mim?\\nNah, não pode ser assim.\\pVocê vai me escutar?\\nUm conselho é o que eu vim buscar.\\pQue item bom o meu {STR_VAR_1} deve\\nsegurar?\\lEssa dúvida não para de me\\latormentar."
+  },
+  "gText_ApprenticeHoldNothing12": {
+    "en": "My {STR_VAR_1} needs nothing?\\nDoesn't need to hold anything?",
+    "pt": "O meu {STR_VAR_1} não precisa de nada?\\nVai seguir de mão abanada?"
+  },
+  "gText_ApprenticeThanksNoHeldItem12": {
+    "en": "If holding nothing is the best,\\nI'll do as you suggest!\\pWell, {PLAYER}, I have to roam free,\\nbut don't you forget about me.\\pSee you again, my smart friend!",
+    "pt": "Se não segurar nada é a melhor\\nopção, eu sigo a sua sugestão!\\pBom, {PLAYER}, eu vou por aí, sem me\\nprender, mas de mim não vá se\\lesquecer.\\pAté outro dia, e valeu pela\\nsabedoria!"
+  },
+  "gText_ApprenticeThanksHeldItem12": {
+    "en": "If holding that {STR_VAR_1} is\\nthe best, I'll do as you suggest!\\pWell, {PLAYER}, I have to roam free,\\nbut don't you forget about me.\\pSee you again, my smart friend!",
+    "pt": "Se {STR_VAR_1} é a melhor opção, eu\\nsigo a sua sugestão!\\pBom, {PLAYER}, eu vou por aí, sem me\\nprender, mas de mim não vá se\\lesquecer.\\pAté outro dia, e valeu pela\\nsabedoria!"
+  },
+  "gText_ApprenticeItemAlreadyRecommended12": {
+    "en": "Haven't I heard about that\\n{STR_VAR_1} before?\\lI'm certain I have, that's for sure!\\pI need a new something!\\nOr, my {STR_VAR_2} needs nothing?\\lDoesn't need to hold anything?",
+    "pt": "Já não ouvi falar de {STR_VAR_1}, não?\\nTenho certeza, com toda a razão!\\pQuero outra coisa, uma nova parada!\\nOu o meu {STR_VAR_2} não precisa de\\lnada?\\lVai seguir de mão abanada?"
+  },
+  "gText_ApprenticeWhatHeldItem13": {
+    "en": "Gwah! Ouch! {PLAYER}{KUN}, my arm's broken!\\nDon't touch it, please!\\pI must've broken it while I was trying\\nout different hold items with my posse\\lof POKéMON.\\pSo, things being this way,\\nI need you to decide for me.\\p{PLAYER}{KUN}, what do you think would be\\ngood for my {STR_VAR_1} to hold?",
+    "pt": "Gwah! Ai! {PLAYER}{KUN}, o meu braço\\nquebrou!\\lNão encoste, por favor!\\pDevo ter quebrado enquanto testava\\nvários itens com a minha turma de\\lPokémon.\\pEntão, do jeito que as coisas estão,\\npreciso que você decida por mim.\\p{PLAYER}{KUN}, o que você acha que seria\\nbom para o meu {STR_VAR_1} segurar?"
+  },
+  "gText_ApprenticeHoldNothing13": {
+    "en": "Ouch…\\pSo your suggestion is my {STR_VAR_1}\\ndoesn't have to hold anything?",
+    "pt": "Ai…\\pEntão a sua sugestão é que o meu\\n{STR_VAR_1} não precisa segurar nada?"
+  },
+  "gText_ApprenticeThanksNoHeldItem13": {
+    "en": "Hm, all right. That would be easier\\nfor me, the way things are now.\\pI hope I can keep hitting you up\\nfor help like this.",
+    "pt": "Hm, tudo bem. Do jeito que as coisas\\nestão, seria mais fácil para mim.\\pEspero poder continuar pedindo a sua\\najuda assim."
+  },
+  "gText_ApprenticeThanksHeldItem13": {
+    "en": "Hm, all right. That's one {STR_VAR_1}.\\nMy POKéMON's arm is fine, so I'll make\\lit hold that item right away.\\pI hope I can keep hitting you up\\nfor help like this.",
+    "pt": "Hm, tudo bem. Então é {STR_VAR_1}.\\nO braço do meu Pokémon está ótimo,\\lentão vou fazer ele segurar esse\\litem agora mesmo.\\pEspero poder continuar pedindo a sua\\najuda assim."
+  },
+  "gText_ApprenticeItemAlreadyRecommended13": {
+    "en": "No, no, you told me about that\\n{STR_VAR_1} before, remember?\\pHow about telling me something\\neven better?\\pOh, wait a second.\\nSo your suggestion is my {STR_VAR_2}\\ldoesn't have to hold anything?",
+    "pt": "Não, não, você já me falou de\\n{STR_VAR_1} antes, lembra?\\pQue tal me dizer algo ainda melhor?\\pOh, espera um segundo.\\nEntão a sua sugestão é que o meu\\l{STR_VAR_2} não precisa segurar nada?"
+  },
+  "gText_ApprenticeWhatHeldItem14": {
+    "en": "Er… Um…\\n{PLAYER}{KUN}…\\pPlease, don't look at me that way.\\nMy POKéMON don't have anything.\\pI… I'm really embarrassed about this,\\nbut I really need your advice.\\pI can't decide what hold item would\\nmake my {STR_VAR_1} strong.\\p{PLAYER}{KUN}, what do you think would\\nbe good?",
+    "pt": "Ér… Hã…\\n{PLAYER}{KUN}…\\pPor favor, não me olhe assim.\\nOs meus Pokémon não têm nada.\\pT-tenho muita vergonha disso, mas\\npreciso mesmo do seu conselho.\\pNão consigo decidir que item\\ndeixaria o meu {STR_VAR_1} forte.\\p{PLAYER}{KUN}, o que você acha que seria\\nbom?"
+  },
+  "gText_ApprenticeHoldNothing14": {
+    "en": "Oh… Then, you think it would be better\\nif my {STR_VAR_1} didn't have an item?",
+    "pt": "Oh… Então você acha que seria melhor\\no meu {STR_VAR_1} não ter item nenhum?"
+  },
+  "gText_ApprenticeThanksNoHeldItem14": {
+    "en": "Oh… Okay!\\nI'll go without an item.\\pThis is nerve-racking, though.\\nWouldn't it be too cool?\\pThank you, {PLAYER}{KUN}.\\nIf we meet again, I hope you will be\\las helpful.",
+    "pt": "Oh… Tá bom!\\nVou sem item nenhum.\\pMas que nervoso.\\nSerá que não é descolado demais?\\pObrigado, {PLAYER}{KUN}.\\nSe a gente se encontrar de novo,\\lespero que me ajude tanto quanto\\lhoje."
+  },
+  "gText_ApprenticeThanksHeldItem14": {
+    "en": "Oh… Okay!\\nI'll go with that {STR_VAR_1}.\\pThis is nerve-racking, though.\\nWouldn't it be too cool?\\pThank you, {PLAYER}{KUN}.\\nIf we meet again, I hope you will be\\las helpful.",
+    "pt": "Oh… Tá bom!\\nVou com {STR_VAR_1}.\\pMas que nervoso.\\nSerá que não é descolado demais?\\pObrigado, {PLAYER}{KUN}.\\nSe a gente se encontrar de novo,\\lespero que me ajude tanto quanto\\lhoje."
+  },
+  "gText_ApprenticeItemAlreadyRecommended14": {
+    "en": "B-but I already heard about that.\\pPlease don't brush me off like this!\\nI can't live with the humiliation.\\pOh… Am I jumping to conclusions?\\nDo you think it would be better if\\lmy {STR_VAR_2} didn't have an item?",
+    "pt": "M-mas eu já ouvi falar disso.\\pPor favor, não me dispense assim!\\nNão consigo viver com a humilhação.\\pOh… Estou me precipitando?\\nVocê acha que seria melhor o meu\\l{STR_VAR_2} não ter item nenhum?"
+  },
+  "gText_ApprenticeWhatHeldItem15": {
+    "en": "Hm? You appear to be {PLAYER}{KUN}…\\nBut are you really?\\lPerhaps you're a twin?\\pOh, no, no, no, don't worry!\\nIf you really are {PLAYER}, please\\lforget about my rudeness.\\pWhat I would like is some more of\\nyour fine advice.\\pI have here my {STR_VAR_1} that I wish\\nto make hold a convenient item.\\pWhat would be worthy of it?",
+    "pt": "Hm? Você parece ser {PLAYER}{KUN}…\\nMas será que é mesmo?\\lTalvez tenha um irmão gêmeo?\\pOh, não, não, não, não se preocupe!\\nSe você é mesmo {PLAYER}, esqueça a\\lminha grosseria, por favor.\\pO que eu gostaria é de mais um dos\\nseus ótimos conselhos.\\pAqui está o meu {STR_VAR_1}. Quero que\\nele segure um item conveniente.\\pO que seria digno dele?"
+  },
+  "gText_ApprenticeHoldNothing15": {
+    "en": "It's better if it held nothing?\\nAre you certain?",
+    "pt": "É melhor que ele não segure nada?\\nTem certeza?"
+  },
+  "gText_ApprenticeThanksNoHeldItem15": {
+    "en": "I see. If that's the case, that's fine.\\nI thank you for your time.\\pLet us meet again!",
+    "pt": "Entendo. Se é assim, está tudo bem.\\nObrigado pelo seu tempo.\\pQue possamos nos encontrar de novo!"
+  },
+  "gText_ApprenticeThanksHeldItem15": {
+    "en": "One {STR_VAR_1}?\\nAre you certain?\\pI see. If that's the case, that's fine.\\nI thank you for your time.\\pI do hope my POKéMON will be able to\\nput it to good use.\\pLet us meet again!",
+    "pt": "{STR_VAR_1}?\\nTem certeza?\\pEntendo. Se é assim, está tudo bem.\\nObrigado pelo seu tempo.\\pEspero mesmo que o meu Pokémon\\nconsiga fazer bom uso disso.\\pQue possamos nos encontrar de novo!"
+  },
+  "gText_ApprenticeItemAlreadyRecommended15": {
+    "en": "No, no, wait a minute.\\nI believe you taught me that before.\\pI would like you to recommend\\nsomething different this time.\\pPerhaps you're suggesting that\\nmy {STR_VAR_2} should hold nothing?\\lAre you certain?",
+    "pt": "Não, não, espere um minuto.\\nCreio que você já me ensinou isso\\lantes.\\pEu gostaria que desta vez me\\nrecomendasse algo diferente.\\pSerá que você está sugerindo que o\\nmeu {STR_VAR_2} não segure nada?\\lTem certeza?"
+  },
+  "gText_ApprenticeWhichMonFirst0": {
+    "en": "Waah, {PLAYER}!\\nI have a dilemma, sob…\\pI want to begin battling other people,\\nbut I don't know what to do.\\pHow should I line up my POKéMON\\nso they'll be at their strongest?\\pPlease tell me, {PLAYER}.\\nIf you were me, which of these POKéMON\\lwould you send out first?",
+    "pt": "Buááá, {PLAYER}!\\nTenho um dilema, buá…\\pQuero começar a batalhar com outras\\npessoas, mas não sei o que fazer.\\pEm que ordem devo pôr os meus\\nPokémon para eles ficarem mais\\lfortes?\\pMe diga, por favor, {PLAYER}.\\nNo meu lugar, qual destes Pokémon\\lvocê mandaria primeiro?"
+  },
+  "gText_ApprenticeMonFirstThanks0": {
+    "en": "My {STR_VAR_1} should go first?\\nWaaaaah!\\pOh! I'm so sorry!\\nYou've made me happy by choosing\\lmy first POKéMON, and it's made me cry…\\pThank you so much!",
+    "pt": "O meu {STR_VAR_1} deve ir primeiro?\\nBuááááá!\\pOh! Desculpe!\\nFiquei tão feliz por você ter\\lescolhido o meu primeiro Pokémon que\\lcomecei a chorar…\\pMuito obrigado!"
+  },
+  "gText_ApprenticeWhichMonFirst1": {
+    "en": "Yay! It's {PLAYER}!\\nGreat! I wanted to ask you something!\\pUm, of my POKéMON, which do you\\nthink should go out first?",
+    "pt": "Oba! É {PLAYER}!\\nLegal! Eu queria te perguntar uma\\lcoisa!\\pÉr, dos meus Pokémon, qual você acha\\nque deve sair primeiro?"
+  },
+  "gText_ApprenticeMonFirstThanks1": {
+    "en": "My {STR_VAR_1}? That's true.\\nOkay, I'll do that!\\pThanks for teaching me!",
+    "pt": "O meu {STR_VAR_1}? É verdade.\\nTá bom, vou fazer isso!\\pObrigado por me ensinar!"
+  },
+  "gText_ApprenticeWhichMonFirst2": {
+    "en": "{PLAYER}, hello!\\pI think, in a battle, it's very important\\nwhich POKéMON comes out first.\\pOut of the POKéMON that I have,\\nwhich would be good to send out first?",
+    "pt": "{PLAYER}, olá!\\pAcho que, numa batalha, é muito\\nimportante qual Pokémon sai\\lprimeiro.\\pDos Pokémon que eu tenho, qual seria\\nbom mandar primeiro?"
+  },
+  "gText_ApprenticeMonFirstThanks2": {
+    "en": "My {STR_VAR_1} goes first?\\nOkay, I got it!\\pSee you again!",
+    "pt": "O meu {STR_VAR_1} vai primeiro?\\nCerto, entendi!\\pAté a próxima!"
+  },
+  "gText_ApprenticeWhichMonFirst3": {
+    "en": "Hello, {PLAYER}…\\nI'm sorry to disturb you again with\\lanother question.\\pI have so little confidence, I don't\\nknow what I'd do without you, {PLAYER}.\\pIt may be a waste of time for me to\\neven worry about it, but I just can't\\ldecide something…\\pWhich of my POKéMON should I send\\nout first in a battle?",
+    "pt": "Olá, {PLAYER}…\\nDesculpe incomodar de novo com outra\\lpergunta.\\pEu tenho tão pouca confiança que não\\nsei o que faria sem você, {PLAYER}.\\pTalvez seja perda de tempo eu sequer\\nme preocupar com isso, mas não\\lconsigo decidir uma coisa…\\pQual dos meus Pokémon eu devo mandar\\nprimeiro numa batalha?"
+  },
+  "gText_ApprenticeMonFirstThanks3": {
+    "en": "My {STR_VAR_1}?\\nUnderstood!\\pI can't believe that you would bother\\nto answer my questions so often!\\pI'm so grateful that you would even\\nspeak with me… Thank you!",
+    "pt": "O meu {STR_VAR_1}?\\nEntendido!\\pNão acredito que você se dá ao\\ntrabalho de responder às minhas\\lperguntas tantas vezes!\\pSou tão grata só por você falar\\ncomigo… Obrigada!"
+  },
+  "gText_ApprenticeWhichMonFirst4": {
+    "en": "Oh, {PLAYER}{KUN}! It's me!\\nI'm so glad to see you because I have\\lthis little problem.\\pI can't decide how my POKéMON should\\nbe lined up. Could you decide for me?\\pOh, you don't need to decide the whole\\nparty right now.\\pHow about deciding just the first\\nPOKéMON for me?",
+    "pt": "Oh, {PLAYER}{KUN}! Sou eu!\\nQue bom te ver, porque tenho um\\lprobleminha.\\pNão consigo decidir a ordem dos meus\\nPokémon. Pode decidir por mim?\\pOh, não precisa decidir a equipe\\ntoda agora.\\pQue tal decidir só o primeiro\\nPokémon para mim?"
+  },
+  "gText_ApprenticeMonFirstThanks4": {
+    "en": "My {STR_VAR_1}? That's great!\\pKnowing that you made the decision,\\n{PLAYER}{KUN}, I won't be so upset if\\lI lose.\\pOkay, I'll look to you for advice again.\\nBye!",
+    "pt": "O meu {STR_VAR_1}? Que ótimo!\\pSabendo que foi você que decidiu,\\n{PLAYER}{KUN}, não vou ficar tão chateada\\lse perder.\\pTá bom, vou contar com os seus\\nconselhos de novo.\\lTchau!"
+  },
+  "gText_ApprenticeWhichMonFirst5": {
+    "en": "Hi, my teacher {PLAYER}{KUN}!\\nI'm busy again today!\\pI have to do some cycling, shopping,\\nand humming.\\pI haven't even had the time to decide\\nhow to line up my POKéMON team.\\pSo, how about checking out my team?\\nWhich one should go first?",
+    "pt": "Oi, {PLAYER}{KUN}, meu mestre!\\nHoje estou ocupado de novo!\\pTenho que pedalar, fazer compras e\\ncantarolar.\\pNem tive tempo de decidir a ordem da\\nminha equipe de Pokémon.\\pEntão, que tal dar uma olhada na\\nminha equipe?\\lQual deve ir primeiro?"
+  },
+  "gText_ApprenticeMonFirstThanks5": {
+    "en": "Okay, gotcha.\\nI have enough time at least to put\\lmy {STR_VAR_1} at the head of the line!\\pWhoops, my girlfriend's waiting!\\nThanks! See you around!",
+    "pt": "Beleza, entendi.\\nPelo menos dá tempo de pôr o meu\\l{STR_VAR_1} na frente da fila!\\pOpa, a minha namorada está\\nesperando!\\lValeu! A gente se vê!"
+  },
+  "gText_ApprenticeWhichMonFirst6": {
+    "en": "Yoohoo! Hiya, {PLAYER}!\\nYou always walk around looking tough!\\pListen, I need something from you\\nagain! It's the usual thing!\\pDrum roll, please!\\nThe question I have is about my team.\\pWhich POKéMON of mine should be first\\nto go out in a battle?",
+    "pt": "Iuhu! Oi, {PLAYER}!\\nVocê sempre anda por aí com essa\\lpose de fera!\\pEscuta, preciso de você de novo! É o\\nde sempre!\\pRufem os tambores, por favor!\\nA minha pergunta é sobre a minha\\lequipe.\\pQual Pokémon meu deve sair primeiro\\nnuma batalha?"
+  },
+  "gText_ApprenticeMonFirstThanks6": {
+    "en": "Hmhm!\\nMy {STR_VAR_1}, you say!\\lThanks for a most cool answer!\\pI guess that's about all I wanted\\nto ask you today.\\pLet's meet here again, okay?\\nThanks!",
+    "pt": "Hmhm!\\nO meu {STR_VAR_1}, você diz!\\lObrigada pela resposta superlegal!\\pAcho que era só isso que eu queria\\nte perguntar hoje.\\pVamos nos encontrar aqui de novo,\\ntá?\\lObrigada!"
+  },
+  "gText_ApprenticeWhichMonFirst7": {
+    "en": "Thank you so much for stopping to\\nchat with me, {PLAYER}.\\pI know I'm taking advantage of your\\nkindness, but may I ask for advice?\\pI would like you to decide on the order\\nof my POKéMON team.\\pIt would please me if you could decide\\nwhich POKéMON should come first.",
+    "pt": "Muito obrigada por parar para\\nconversar comigo, {PLAYER}.\\pSei que estou abusando da sua\\ngentileza, mas posso pedir um\\lconselho?\\pGostaria que você decidisse a ordem\\nda minha equipe de Pokémon.\\pEu ficaria muito feliz se você\\ndecidisse qual Pokémon deve vir\\lprimeiro."
+  },
+  "gText_ApprenticeMonFirstThanks7": {
+    "en": "My {STR_VAR_1} it is!\\nI will put it first right away!\\pThank you, {PLAYER}.\\nI hope I can count on you again.\\lPlease take care!",
+    "pt": "Então é o meu {STR_VAR_1}!\\nVou pô-lo em primeiro agora mesmo!\\pObrigada, {PLAYER}.\\nEspero poder contar com você de\\lnovo.\\lCuide-se bem, por favor!"
+  },
+  "gText_ApprenticeWhichMonFirst8": {
+    "en": "Eek! {PLAYER}!\\nI… I'm overjoyed to see you again!\\pMy POKéMON have become much\\nstronger!\\pBut I don't always win. It seems to\\ndepend on which POKéMON goes first.\\p{PLAYER}, please, I need your help!\\pPlease decide which of my POKéMON\\nshould go out first!",
+    "pt": "Iiih! {PLAYER}!\\nE-estou transbordando de alegria por\\lte ver de novo!\\pOs meus Pokémon ficaram muito mais\\nfortes!\\pMas nem sempre eu ganho. Parece que\\ndepende de qual Pokémon vai\\lprimeiro.\\p{PLAYER}, por favor, preciso da sua\\najuda!\\pDecida, por favor, qual dos meus\\nPokémon deve sair primeiro!"
+  },
+  "gText_ApprenticeMonFirstThanks8": {
+    "en": "Sigh… I'm overwhelmed with happiness…\\pIt's like a dream having you decide\\nfor me, {PLAYER}.\\pBut perfectly understood!\\nI will go with my {STR_VAR_1} first!\\pI hope you'll be willing to teach me\\nsome more another time.",
+    "pt": "Ai, ai… Estou tomada de felicidade…\\pÉ como um sonho você decidir por\\nmim, {PLAYER}.\\pMas perfeitamente entendido!\\nVou com o meu {STR_VAR_1} primeiro!\\pEspero que você queira me ensinar\\nmais em outra ocasião."
+  },
+  "gText_ApprenticeWhichMonFirst9": {
+    "en": "Hello, hello!\\nMy mentor, {PLAYER}{KUN}!\\lHit me with your sage advice today!\\pYou see, I pulled together a team of\\nthree POKéMON. So far so good.\\pBut the team's battling order's not\\nsettled yet.\\pThis is where you come in, {PLAYER}{KUN}!\\nYou decide which POKéMON leads off!\\pDon't be shy now.\\nLet's blurt it out!",
+    "pt": "Olá, olá!\\n{PLAYER}{KUN}, meu mestre!\\lMande aí os seus sábios conselhos de\\lhoje!\\pSabe, eu montei uma equipe de três\\nPokémon. Até aí, tudo bem.\\pMas a ordem de batalha da equipe\\nainda não está definida.\\pÉ aí que você entra, {PLAYER}{KUN}!\\nVocê decide qual Pokémon abre a\\lbatalha!\\pNão tenha vergonha.\\nPode soltar a resposta!"
+  },
+  "gText_ApprenticeMonFirstThanks9": {
+    "en": "Uh-huh, my {STR_VAR_1} leads off!\\nOK, A-OK!\\lI'll reorder the lineup, like, wham!\\pAll right, thanks, as always!\\nAdios!",
+    "pt": "A-hã, o meu {STR_VAR_1} abre!\\nOK, tudo OK!\\lVou mudar a ordem, tipo, zás!\\pBeleza, valeu, como sempre!\\nAdiós!"
+  },
+  "gText_ApprenticeWhichMonFirst10": {
+    "en": "{PLAYER}{KUN}, listen!\\nIt's a crisis!\\pMy POKéMON, all three of them, go into\\nbattle at once!\\pOf course that's impossible!\\nWahahaha!\\pThis is no lie, though.\\nI'm not very good at thinking about\\lhow I should line up my POKéMON.\\pSo, how about deciding for me which\\nPOKéMON should go first, master?",
+    "pt": "{PLAYER}{KUN}, escute!\\nÉ uma crise!\\pOs meus Pokémon, os três, entram na\\nbatalha ao mesmo tempo!\\pClaro que isso é impossível!\\nWahahaha!\\pMas isto não é mentira.\\nEu não sou muito bom em pensar na\\lordem dos meus Pokémon.\\pEntão, que tal decidir por mim qual\\nPokémon deve ir primeiro, mestre?"
+  },
+  "gText_ApprenticeMonFirstThanks10": {
+    "en": "Okay, so it's my {STR_VAR_1} you chose?\\nI'll let any but that one go first!\\pJust kidding!\\nI'll obey your teaching, master!\\pThanks, master!\\nI hope you'll keep teaching me!",
+    "pt": "Certo, então você escolheu o meu\\n{STR_VAR_1}?\\lVou mandar qualquer um primeiro,\\lmenos esse!\\pBrincadeirinha!\\nVou obedecer aos seus ensinamentos,\\lmestre!\\pObrigado, mestre!\\nEspero que continue me ensinando!"
+  },
+  "gText_ApprenticeWhichMonFirst11": {
+    "en": "A-H-O-Y!\\nAnd that spells ahoy!\\pThe rappin' SAILOR am I!\\nI present to you a question\\lthat's pretty fly!\\pIt's a team lineup question\\nthat begs your suggestion!\\pOut of this lot, which should go first\\nas the first on the spot?",
+    "pt": "A-H-O-Y!\\nIsso é ahoy, cheguei aqui!\\pSou o marinheiro do rap!\\nE trago uma pergunta que é um\\lestouro, vê se me entende!\\pÉ sobre a ordem da equipe, e pede a\\nsua opinião!\\pDesta turma aqui, quem deve ser o\\nprimeiro a entrar em ação?"
+  },
+  "gText_ApprenticeMonFirstThanks11": {
+    "en": "Okay, I hear you, sure I do!\\nI'll switch them up, that I'll do!\\pIf it's advice I ever need,\\n{PLAYER}, your word I'll always heed!",
+    "pt": "Certo, já ouvi, eu entendi!\\nVou trocar a ordem, vai ser assim!\\pSe de um conselho eu precisar,\\n{PLAYER}, a sua palavra eu vou\\lescutar!"
+  },
+  "gText_ApprenticeWhichMonFirst12": {
+    "en": "Yahoo, {PLAYER}!\\nHow do you do?\\pWhat should I do? Go ahead and ask?\\nUh-huh, I have something to ask!\\lAre you receiving me?\\lYou are receiving me!\\pYou have to decide, which of my\\nPOKéMON is the first to ride!\\lInto battle, I mean to say.",
+    "pt": "Iurru, {PLAYER}!\\nTudo bem com você?\\pO que eu faço? Vou lá e pergunto?\\nA-hã, eu tenho um assunto!\\lEstá me ouvindo?\\lVocê está me ouvindo!\\pVocê tem que me dizer: qual dos meus\\nPokémon é o primeiro a correr?\\lPara a batalha, quero dizer."
+  },
+  "gText_ApprenticeMonFirstThanks12": {
+    "en": "My {STR_VAR_1}? Yes!\\nThat'll do, there's no distress!\\pWell, {PLAYER}, I have to roam free,\\nbut don't you forget about me.\\pSee you again, my smart friend!",
+    "pt": "O meu {STR_VAR_1}? É!\\nEsse serve, boto fé!\\pBom, {PLAYER}, eu vou por aí, sem me\\nprender, mas de mim não vá se\\lesquecer.\\pAté outro dia, e valeu pela\\nsabedoria!"
+  },
+  "gText_ApprenticeWhichMonFirst13": {
+    "en": "…Oof…ooch… {PLAYER}{KUN}…\\nMy stomach's hurting all of a sudden…\\p…It's getting better now…\\pI must've worried myself sick racking\\nmy brains on how I should line up\\lmy posse of POKéMON.\\pSo, things being this way,\\nI need you to decide for me.\\p{PLAYER}{KUN}, which of my POKéMON should\\ngo first? So I'd win, I mean.",
+    "pt": "…Uff…ai… {PLAYER}{KUN}…\\nO meu estômago começou a doer de\\lrepente…\\p…Agora está melhorando…\\pDevo ter ficado doente de tanto\\nquebrar a cabeça com a ordem da\\lminha turma de Pokémon.\\pEntão, do jeito que as coisas estão,\\npreciso que você decida por mim.\\p{PLAYER}{KUN}, qual dos meus Pokémon deve\\nir primeiro? Para eu ganhar, quero\\ldizer."
+  },
+  "gText_ApprenticeMonFirstThanks13": {
+    "en": "Hm, all right.\\nMy {STR_VAR_1} goes first.\\pI'll fix the lineup like that after\\nI have my supper.\\pI hope I can keep hitting you up\\nfor help like this.",
+    "pt": "Hm, tudo bem.\\nO meu {STR_VAR_1} vai primeiro.\\pVou arrumar a ordem assim depois do\\njantar.\\pEspero poder continuar pedindo a sua\\najuda assim."
+  },
+  "gText_ApprenticeWhichMonFirst14": {
+    "en": "Er… Um…\\n{PLAYER}{KUN}?\\pPlease, don't look at me that way.\\nYou're making me feel all flustered.\\pUm…\\nI really need your advice.\\pIt makes me bashful to say this,\\nbut I chose my 3-POKéMON team.\\lI can't decide on the order, though.\\pWhich POKéMON should I send out first\\nso I at least look capable?",
+    "pt": "Ér… Hã…\\n{PLAYER}{KUN}?\\pPor favor, não me olhe assim.\\nVocê está me deixando todo\\latrapalhado.\\pÉr…\\nPreciso mesmo do seu conselho.\\pTenho vergonha de dizer, mas já\\nescolhi a minha equipe de 3 Pokémon.\\lSó que não consigo decidir a ordem.\\pQual Pokémon devo mandar primeiro\\npara eu ao menos parecer capaz?"
+  },
+  "gText_ApprenticeMonFirstThanks14": {
+    "en": "Oh… Okay!\\nI'll lead with my {STR_VAR_1}.\\pI hope I can do my best without\\ngetting all flustered.\\pThank you, {PLAYER}{KUN}.\\nIf we meet again, I hope you will be\\las helpful.",
+    "pt": "Oh… Tá bom!\\nVou abrir com o meu {STR_VAR_1}.\\pEspero conseguir dar o meu melhor\\nsem ficar todo atrapalhado.\\pObrigado, {PLAYER}{KUN}.\\nSe a gente se encontrar de novo,\\lespero que me ajude tanto quanto\\lhoje."
+  },
+  "gText_ApprenticeWhichMonFirst15": {
+    "en": "Hm? You appear to be {PLAYER}{KUN}…\\nBut are you really?\\lPerhaps you're a clever look-alike?\\pOh, no, no, no, don't worry!\\nIf you really are {PLAYER}, please\\lforget about my rudeness.\\pWhat I would like is your fine advice.\\pI have here my POKéMON team.\\nI would like you to tell me which one\\lshould go first in a battle.",
+    "pt": "Hm? Você parece ser {PLAYER}{KUN}…\\nMas será que é mesmo?\\lTalvez seja um sósia esperto?\\pOh, não, não, não, não se preocupe!\\nSe você é mesmo {PLAYER}, esqueça a\\lminha grosseria, por favor.\\pO que eu gostaria é de um dos seus\\nótimos conselhos.\\pAqui está a minha equipe de Pokémon.\\nGostaria que me dissesse qual deve\\lir primeiro numa batalha."
+  },
+  "gText_ApprenticeMonFirstThanks15": {
+    "en": "My {STR_VAR_1}…\\nYou aren't pulling my leg?\\pI see. If that's the case, that's fine.\\nI thank you for your time.\\pI am as you see, but I shall do\\nmy best.\\pLet us meet again!",
+    "pt": "O meu {STR_VAR_1}…\\nVocê não está de brincadeira comigo?\\pEntendo. Se é assim, está tudo bem.\\nObrigado pelo seu tempo.\\pEu sou assim como você vê, mas vou\\ndar o melhor de mim.\\pQue possamos nos encontrar de novo!"
+  },
+  "gText_ApprenticeWhichMon0": {
+    "en": "Snivel…\\nOh, {PLAYER}!\\pWhat perfect timing!\\nThere's something I just can't decide…\\pI can't decide which POKéMON I should\\nbe using.\\pI can't decide between the POKéMON\\n{STR_VAR_1} and {STR_VAR_2}…\\p{PLAYER}, which do you think will give\\neven me a chance at winning?",
+    "pt": "Snif…\\nOh, {PLAYER}!\\pQue hora perfeita!\\nTem uma coisa que não consigo\\ldecidir…\\pNão consigo decidir qual Pokémon\\ndevo usar.\\pEstou em dúvida entre {STR_VAR_1} e\\n{STR_VAR_2}…\\p{PLAYER}, qual você acha que daria\\numa chance de vitória até para mim?"
+  },
+  "gText_ApprenticeMonThanks0": {
+    "en": "Snivel… I… I understand!\\nOh! I'm so sorry!\\lYou've made me so happy, I'm crying…\\pI'll do my best to catch one\\n{STR_VAR_1}!\\pThank you so much!",
+    "pt": "Snif… E-eu entendi!\\nOh! Desculpe!\\lVocê me deixou tão feliz que estou\\lchorando…\\pVou me esforçar para capturar um\\n{STR_VAR_1}!\\pMuito obrigado!"
+  },
+  "gText_ApprenticeWhichMon1": {
+    "en": "Yay! It's {PLAYER}!\\nYay, you came at the right time, too!\\lI need your advice again!\\pUm, I'm all mixed up--should I use\\nmy {STR_VAR_1} or {STR_VAR_2}…\\pWhich do you think I should raise,\\n{PLAYER}?",
+    "pt": "Oba! É {PLAYER}!\\nOba, e chegou na hora certa!\\lPreciso do seu conselho de novo!\\pÉr, estou todo confuso: devo usar o\\nmeu {STR_VAR_1} ou {STR_VAR_2}…\\pQual você acha que eu devo criar,\\n{PLAYER}?"
+  },
+  "gText_ApprenticeMonThanks1": {
+    "en": "Oh, so my {STR_VAR_1} is better!\\nOkay, I'll do that!\\pThanks for teaching me!",
+    "pt": "Oh, então o meu {STR_VAR_1} é melhor!\\nTá bom, vou fazer isso!\\pObrigado por me ensinar!"
+  },
+  "gText_ApprenticeWhichMon2": {
+    "en": "{PLAYER}, hello!\\nI have a question I wanted to ask.\\pI'm in a dilemma over whether I should\\nraise one {STR_VAR_1} or {STR_VAR_2}.\\pWhich POKéMON do you think will\\nbe stronger?",
+    "pt": "{PLAYER}, olá!\\nEu queria fazer uma pergunta.\\pEstou em dúvida se devo criar um\\n{STR_VAR_1} ou um {STR_VAR_2}.\\pQual Pokémon você acha que vai ser\\nmais forte?"
+  },
+  "gText_ApprenticeMonThanks2": {
+    "en": "{STR_VAR_1} is your choice?\\nOkay, I got it!\\pI'll go catch a strong {STR_VAR_1}\\nright away!\\pSee you again!",
+    "pt": "A sua escolha é {STR_VAR_1}?\\nCerto, entendi!\\pVou agora mesmo capturar um {STR_VAR_1}\\nforte!\\pAté a próxima!"
+  },
+  "gText_ApprenticeWhichMon3": {
+    "en": "Hello, {PLAYER}…\\pUm, you've probably already forgotten\\nabout someone like me…\\p…But that doesn't matter if you\\ncould give me advice…\\pI can't decide on the one kind of\\nPOKéMON I should raise…\\pI've narrowed the field to the POKéMON\\n{STR_VAR_1} and {STR_VAR_2}, but that's\\lwhere I became stuck…\\p{PLAYER}, you probably don't want to\\nbother, but please decide for me.",
+    "pt": "Olá, {PLAYER}…\\pÉr, você já deve ter se esquecido de\\nalguém como eu…\\p…Mas não importa, se você puder me\\ndar um conselho…\\pNão consigo decidir qual Pokémon\\ndevo criar…\\pJá reduzi a escolha a {STR_VAR_1} e\\n{STR_VAR_2}, mas aí eu empaquei…\\p{PLAYER}, você não deve querer se\\nincomodar, mas decida por mim, por\\lfavor."
+  },
+  "gText_ApprenticeMonThanks3": {
+    "en": "But will a wild {STR_VAR_1} even pay\\nattention to me?\\pI will try!\\pBut will I even be able to catch one…\\nNo! I'll do my best!\\pThank you!",
+    "pt": "Mas será que um {STR_VAR_1} selvagem\\nvai ligar para mim?\\pVou tentar!\\pMas será que eu consigo capturar um…\\nNão! Vou dar o meu melhor!\\pObrigada!"
+  },
+  "gText_ApprenticeWhichMon4": {
+    "en": "Oh, {PLAYER}{KUN}! I'm so glad to see you!\\nI was about to go looking for you!\\pCan you decide what kind of POKéMON\\nI should use?\\pFor instance…\\nHow about the POKéMON {STR_VAR_1}\\land {STR_VAR_2}?\\pWhich one do you think would be\\nbetter?",
+    "pt": "Oh, {PLAYER}{KUN}! Que bom te ver!\\nEu estava indo te procurar!\\pPode decidir que tipo de Pokémon eu\\ndevo usar?\\pPor exemplo…\\nQue tal {STR_VAR_1} e {STR_VAR_2}?\\pQual deles você acha que seria\\nmelhor?"
+  },
+  "gText_ApprenticeMonThanks4": {
+    "en": "{STR_VAR_1}? That's great!\\pKnowing that you made the decision,\\n{PLAYER}{KUN}, I won't be so upset if\\lI lose.\\pOkay, I'll look to you for advice again.\\nBye!",
+    "pt": "{STR_VAR_1}? Que ótimo!\\pSabendo que foi você que decidiu,\\n{PLAYER}{KUN}, não vou ficar tão chateada\\lse perder.\\pTá bom, vou contar com os seus\\nconselhos de novo.\\lTchau!"
+  },
+  "gText_ApprenticeWhichMon5": {
+    "en": "If it isn't {PLAYER}{KUN}! How's it going?\\nI'm busy again as always!\\pI want to do good with POKéMON, too,\\nbut I haven't been able to decide\\lwhich POKéMON I should use.\\pYou know how {STR_VAR_1} look strong?\\nBut {STR_VAR_2} are tough to ignore.\\p{PLAYER}{KUN}, give me some of your good\\nadvice! Which one'd be good for me?",
+    "pt": "Olha só quem é, {PLAYER}{KUN}! Como vai?\\nEstou ocupado de novo, como sempre!\\pTambém quero me dar bem com Pokémon,\\nmas ainda não consegui decidir qual\\ldevo usar.\\pSabe como {STR_VAR_1} parece forte?\\nMas é difícil ignorar {STR_VAR_2}.\\p{PLAYER}{KUN}, me dê um dos seus bons\\nconselhos! Qual seria bom para mim?"
+  },
+  "gText_ApprenticeMonThanks5": {
+    "en": "Okay, gotcha.\\nI'll find time somehow and catch me\\lthat {STR_VAR_1} you recommended.\\pI'm glad I met a good mentor in you.\\nThanks! See you around!",
+    "pt": "Beleza, entendi.\\nVou arrumar tempo de algum jeito e\\lcapturar o {STR_VAR_1} que você\\lrecomendou.\\pQue bom que achei em você um bom\\nmestre.\\lValeu! A gente se vê!"
+  },
+  "gText_ApprenticeWhichMon6": {
+    "en": "Oh!\\nYay, it's {PLAYER}!\\pI didn't waste any time boasting to\\nmy friends about meeting you!\\pI need to tap your mind again today.\\nIt's an easy one for you!\\pDrum roll, please!\\nThe question I have is…\\pIf I were to raise a POKéMON,\\nand the choices were one {STR_VAR_1}\\lor {STR_VAR_2}, which should it be?",
+    "pt": "Oh!\\nOba, é {PLAYER}!\\pNão perdi tempo e já me gabei para\\nos meus amigos de ter te conhecido!\\pPreciso da sua sabedoria de novo\\nhoje.\\lEsta é fácil para você!\\pRufem os tambores, por favor!\\nA minha pergunta é…\\pSe eu fosse criar um Pokémon, e as\\nopções fossem {STR_VAR_1} ou {STR_VAR_2},\\lqual deveria ser?"
+  },
+  "gText_ApprenticeMonThanks6": {
+    "en": "Ahhh!\\n{STR_VAR_1}, you say!\\lThanks for a most cool answer!\\pI guess that's about all I wanted\\nto ask you today.\\pLet's meet here again, okay?\\nThanks!",
+    "pt": "Ahhh!\\n{STR_VAR_1}, você diz!\\lObrigada pela resposta superlegal!\\pAcho que era só isso que eu queria\\nte perguntar hoje.\\pVamos nos encontrar aqui de novo,\\ntá?\\lObrigada!"
+  },
+  "gText_ApprenticeWhichMon7": {
+    "en": "Oh, is it you, {PLAYER}?\\nI'm delighted to see you again!\\pEver since I became your apprentice,\\nmy confidence has been blooming.\\pI think I'm ready to raise a POKéMON\\nof my own!\\p{PLAYER}, may I impose on you to choose\\nwhich POKéMON I should raise?\\pThe choices are the POKéMON\\n{STR_VAR_1} or {STR_VAR_2}…\\lWhich POKéMON is right for me?",
+    "pt": "Oh, é você, {PLAYER}?\\nQue prazer te ver de novo!\\pDesde que virei sua aprendiz, a\\nminha confiança tem florescido.\\pAcho que estou pronta para criar o\\nmeu próprio Pokémon!\\p{PLAYER}, posso pedir que você\\nescolha qual Pokémon eu devo criar?\\pAs opções são {STR_VAR_1} ou {STR_VAR_2}…\\nQual Pokémon é o certo para mim?"
+  },
+  "gText_ApprenticeMonThanks7": {
+    "en": "One {STR_VAR_1} it is!\\nI will find one right away!\\pThank you, {PLAYER}.\\nI hope I can count on you again.\\lPlease take care!",
+    "pt": "Então é {STR_VAR_1}!\\nVou achar um agora mesmo!\\pObrigada, {PLAYER}.\\nEspero poder contar com você de\\lnovo.\\lCuide-se bem, por favor!"
+  },
+  "gText_ApprenticeWhichMon8": {
+    "en": "Eek! {PLAYER}! I met you again!\\nI… I'm overjoyed!\\pOh-oh-oh, I know!\\nI shouldn't pass up this opportunity!\\pMay I ask a huge favor, {PLAYER}?\\nPlease choose a POKéMON for me!\\pPlease decide which would be better,\\n{STR_VAR_1} or {STR_VAR_2}!",
+    "pt": "Iiih! {PLAYER}! Te encontrei de novo!\\nE-estou transbordando de alegria!\\pOh-oh-oh, já sei!\\nNão posso deixar passar esta\\loportunidade!\\pPosso te pedir um favor enorme,\\n{PLAYER}?\\lEscolha um Pokémon para mim, por\\lfavor!\\pDecida, por favor, qual seria\\nmelhor: {STR_VAR_1} ou {STR_VAR_2}!"
+  },
+  "gText_ApprenticeMonThanks8": {
+    "en": "Wow! You decided for me!\\nOne {STR_VAR_1} is what I'll raise to\\lthe best of my ability.\\pI hope you'll be willing to teach me\\nsome more another time.",
+    "pt": "Uau! Você decidiu por mim!\\nVou criar um {STR_VAR_1} com toda a\\lminha capacidade.\\pEspero que você queira me ensinar\\nmais em outra ocasião."
+  },
+  "gText_ApprenticeWhichMon9": {
+    "en": "Hey, hey!\\nMy mentor, {PLAYER}{KUN}!\\pHello, I've been looking for you\\nfor some more of your sage advice!\\pWhich kind of POKéMON would be right\\nfor me, one {STR_VAR_1} or {STR_VAR_2}?\\pDon't be shy now.\\nLet's blurt it out!",
+    "pt": "Ei, ei!\\n{PLAYER}{KUN}, meu mestre!\\pOlá, eu estava te procurando para\\npedir mais dos seus sábios\\lconselhos!\\pQual Pokémon seria certo para mim:\\n{STR_VAR_1} ou {STR_VAR_2}?\\pNão tenha vergonha.\\nPode soltar a resposta!"
+  },
+  "gText_ApprenticeMonThanks9": {
+    "en": "Uh-huh, one {STR_VAR_1} it is!\\nOK, A-OK!\\lI'll get one in a BALL, like, cram!\\pAll right, thanks, as always!\\nAdios!",
+    "pt": "A-hã, então é {STR_VAR_1}!\\nOK, tudo OK!\\lVou pôr um na Poké Ball, tipo, vupt!\\pBeleza, valeu, como sempre!\\nAdiós!"
+  },
+  "gText_ApprenticeWhichMon10": {
+    "en": "{PLAYER}{KUN}, listen! Big news!\\nI caught a mirage POKéMON!\\pOf course I'm lying!\\nWahahaha!\\pThis is no lie, though.\\nI'm not very good at catching\\lPOKéMON.\\pSo, how about deciding for me which\\nkind of POKéMON I should catch,\\lmaster?\\pWhich would be better?\\n{STR_VAR_1} or {STR_VAR_2}?",
+    "pt": "{PLAYER}{KUN}, escute! Grande notícia!\\nCapturei um Pokémon miragem!\\pClaro que é mentira!\\nWahahaha!\\pMas isto não é mentira.\\nEu não sou muito bom em capturar\\lPokémon.\\pEntão, que tal decidir por mim qual\\nPokémon devo capturar, mestre?\\pQual seria melhor?\\n{STR_VAR_1} ou {STR_VAR_2}?"
+  },
+  "gText_ApprenticeMonThanks10": {
+    "en": "Okay, so it's {STR_VAR_1} you chose?\\nI'll grab the other kind, then!\\pJust kidding!\\nI'll obey your teaching, master!\\pThanks, master!\\nI hope you'll keep teaching me!",
+    "pt": "Certo, então você escolheu {STR_VAR_1}?\\nPois eu vou pegar o outro!\\pBrincadeirinha!\\nVou obedecer aos seus ensinamentos,\\lmestre!\\pObrigado, mestre!\\nEspero que continue me ensinando!"
+  },
+  "gText_ApprenticeWhichMon11": {
+    "en": "A-H-O-Y!\\nAnd that spells ahoy!\\pThe rappin' SAILOR am I!\\nSurely you remember who am I?\\pToday, I have a POKéMON question\\nthat begs your suggestion!\\pI have the choice between this\\n{STR_VAR_1} and {STR_VAR_2}, you see.\\lWhich is the one to catch for me?",
+    "pt": "A-H-O-Y!\\nIsso é ahoy, cheguei aqui!\\pSou o marinheiro do rap!\\nCom certeza você se lembra de mim,\\lnão esquece!\\pHoje, sobre Pokémon é a questão, e\\nela pede a sua opinião!\\pTenho que escolher, veja você, entre\\n{STR_VAR_1} e {STR_VAR_2}.\\lQual dos dois eu devo capturar? Me\\ldiz você!"
+  },
+  "gText_ApprenticeMonThanks11": {
+    "en": "{STR_VAR_1}, you say, hey, hey!\\nI'll go get me one right away!\\pIf it's advice I ever need,\\n{PLAYER}, your word I'll always heed!",
+    "pt": "{STR_VAR_1}, você falou!\\nBuscar um agora mesmo eu vou!\\pSe de um conselho eu precisar,\\n{PLAYER}, a sua palavra eu vou\\lescutar!"
+  },
+  "gText_ApprenticeWhichMon12": {
+    "en": "Oh, wow, if it isn't {PLAYER}!\\pWhat should I do? Get your advice?\\nWhy not? I'm already talking to you!\\pIt's been a long time. Let me break\\nthe ice. I'm also looking for advice!\\lAre you receiving me?\\lYou are receiving me!\\pMy POKéMON--which should I use?\\nIt's either {STR_VAR_1} or {STR_VAR_2}.\\lWhich do you choose?",
+    "pt": "Oh, uau, olha só, é {PLAYER}!\\pO que eu faço? Peço um conselho para\\nvocê?\\lPor que não? Já estou falando com\\lvocê!\\pFaz tanto tempo, deixa eu quebrar o\\ngelo. Um conselho é o meu apelo!\\lEstá me ouvindo?\\lVocê está me ouvindo!\\pQual Pokémon eu devo usar?\\n{STR_VAR_1} ou {STR_VAR_2}, qual deles vai\\lficar?"
+  },
+  "gText_ApprenticeMonThanks12": {
+    "en": "If that {STR_VAR_1} is the best,\\nI'll do as you suggest!\\pWell, {PLAYER}, I have to roam free,\\nbut don't you forget about me.\\pSee you again, my smart friend!",
+    "pt": "Se {STR_VAR_1} é a melhor opção, eu\\nsigo a sua sugestão!\\pBom, {PLAYER}, eu vou por aí, sem me\\nprender, mas de mim não vá se\\lesquecer.\\pAté outro dia, e valeu pela\\nsabedoria!"
+  },
+  "gText_ApprenticeWhichMon13": {
+    "en": "Oh, hi, {PLAYER}{KUN}…\\nI have this horrible headache…\\pI must've worried too much about\\nthe kind of POKéMON I should raise.\\pSo, things being this way,\\nI need you to decide for me.\\p{PLAYER}{KUN}, if I had to choose between\\nthe POKéMON {STR_VAR_1} and\\l{STR_VAR_2}, which should it be?",
+    "pt": "Oh, oi, {PLAYER}{KUN}…\\nEstou com uma dor de cabeça\\lhorrível…\\pDevo ter me preocupado demais com\\nqual Pokémon eu devo criar.\\pEntão, do jeito que as coisas estão,\\npreciso que você decida por mim.\\p{PLAYER}{KUN}, se eu tivesse que escolher\\nentre {STR_VAR_1} e {STR_VAR_2}, qual\\ldeveria ser?"
+  },
+  "gText_ApprenticeMonThanks13": {
+    "en": "Hm, one {STR_VAR_1}, all right.\\nI'll go look for one when I get better.\\pI hope I can keep hitting you up\\nfor help like this.",
+    "pt": "Hm, {STR_VAR_1}, tudo bem.\\nVou procurar um quando eu melhorar.\\pEspero poder continuar pedindo a sua\\najuda assim."
+  },
+  "gText_ApprenticeWhichMon14": {
+    "en": "Er… Um…\\n{PLAYER}{KUN}…?\\pPlease, don't look at me that way.\\nI'm getting all flustered…\\lI… I need your advice.\\pI… I'm really embarrassed, but I can't\\ndecide which POKéMON to use.\\pIf the choices were {STR_VAR_1} or\\n{STR_VAR_2}, which would be better?",
+    "pt": "Ér… Hã…\\n{PLAYER}{KUN}…?\\pPor favor, não me olhe assim.\\nEstou ficando todo atrapalhado…\\lP-preciso do seu conselho.\\pT-tenho muita vergonha, mas não\\nconsigo decidir qual Pokémon usar.\\pSe as opções fossem {STR_VAR_1} ou\\n{STR_VAR_2}, qual seria melhor?"
+  },
+  "gText_ApprenticeMonThanks14": {
+    "en": "Oh… Okay!\\nI'll do my best with one {STR_VAR_1}.\\pI hope I can do my best without\\ngetting all flustered.\\pThank you, {PLAYER}{KUN}.\\nIf we meet again, I hope you will be\\las helpful.",
+    "pt": "Oh… Tá bom!\\nVou dar o meu melhor com um\\l{STR_VAR_1}.\\pEspero conseguir dar o meu melhor\\nsem ficar todo atrapalhado.\\pObrigado, {PLAYER}{KUN}.\\nSe a gente se encontrar de novo,\\lespero que me ajude tanto quanto\\lhoje."
+  },
+  "gText_ApprenticeWhichMon15": {
+    "en": "Hm? You appear to be {PLAYER}{KUN}…\\nBut are you really real?\\pNo, no, if you are real, it's fine.\\nIncidentally, I would like to obtain\\lyour advice.\\pIt's about the POKéMON I am to use.\\pIf the choices are the POKéMON\\n{STR_VAR_1} and {STR_VAR_2}, which is\\lmore worthy of me?",
+    "pt": "Hm? Você parece ser {PLAYER}{KUN}…\\nMas será que é mesmo?\\pNão, não, se for de verdade, está\\ntudo bem.\\lA propósito, gostaria de obter o seu\\lconselho.\\pÉ sobre o Pokémon que vou usar.\\pSe as opções são {STR_VAR_1} e\\n{STR_VAR_2}, qual é mais digno de mim?"
+  },
+  "gText_ApprenticeMonThanks15": {
+    "en": "{STR_VAR_1}?\\nAre you certain?\\pI see. If that's the case, that's fine.\\nI thank you for your time.\\pI do hope it is something even I can\\nhandle with aplomb.\\pLet us meet again!",
+    "pt": "{STR_VAR_1}?\\nTem certeza?\\pEntendo. Se é assim, está tudo bem.\\nObrigado pelo seu tempo.\\pEspero mesmo que seja algo que até\\neu consiga conduzir com elegância.\\pQue possamos nos encontrar de novo!"
+  },
+  "gText_ApprenticeWhichMove0": {
+    "en": "Waaah! Oh, {PLAYER}!\\nSnivel… Hiccup…\\pI have a dilemma!\\nI can't decide on a move for\\lmy {STR_VAR_1}…\\pPlease, please, {PLAYER}.\\nCan you decide for me?\\pFor my {STR_VAR_1}, which move would\\nbe the better choice: {STR_VAR_2}\\lor {STR_VAR_3}?",
+    "pt": "Buááá! Oh, {PLAYER}!\\nSnif… Hic…\\pTenho um dilema!\\nNão consigo decidir um golpe para o\\lmeu {STR_VAR_1}…\\pPor favor, por favor, {PLAYER}.\\nPode decidir por mim?\\pPara o meu {STR_VAR_1}, qual golpe\\nseria a melhor escolha: {STR_VAR_2} ou\\l{STR_VAR_3}?"
+  },
+  "gText_ApprenticeMoveThanks0": {
+    "en": "{STR_VAR_1}?\\nWaaaaah!\\pOh! I'm so sorry, {PLAYER}!\\nYou've made me so happy by deciding\\lthe move, I'm crying…\\pSnivel…\\nThank you so much!",
+    "pt": "{STR_VAR_1}?\\nBuááááá!\\pOh! Desculpe, {PLAYER}!\\nVocê me deixou tão feliz decidindo o\\lgolpe que estou chorando…\\pSnif…\\nMuito obrigado!"
+  },
+  "gText_ApprenticeWhichMove1": {
+    "en": "Yay! Hi, {PLAYER}!\\nI need your advice again!\\pI want to teach my {STR_VAR_1}\\na cool move.\\pI like either of the moves\\n{STR_VAR_2} or {STR_VAR_3}.\\lWhat's your recommendation?",
+    "pt": "Oba! Oi, {PLAYER}!\\nPreciso do seu conselho de novo!\\pQuero ensinar um golpe bem legal\\npara o meu {STR_VAR_1}.\\pGosto tanto de {STR_VAR_2} quanto de\\n{STR_VAR_3}.\\lO que você recomenda?"
+  },
+  "gText_ApprenticeMoveThanks1": {
+    "en": "{STR_VAR_1} is better? I guess so!\\nOkay, I'll go with that!\\pIf we meet here again, please teach\\nme something else, teacher!",
+    "pt": "{STR_VAR_1} é melhor? Acho que sim!\\nTá bom, vou com esse!\\pSe a gente se encontrar aqui de\\nnovo, me ensine mais alguma coisa,\\lmestre!"
+  },
+  "gText_ApprenticeWhichMove2": {
+    "en": "{PLAYER}, hello!\\nIt's about my {STR_VAR_1}, but I'm\\lworried about its moves.\\pYou see, it's the moves {STR_VAR_2}\\nand {STR_VAR_3}.\\pWhich is stronger and better for\\nmy {STR_VAR_1}?",
+    "pt": "{PLAYER}, olá!\\nÉ sobre o meu {STR_VAR_1}: estou\\lpreocupado com os golpes dele.\\pSabe, são os golpes {STR_VAR_2} e\\n{STR_VAR_3}.\\pQual é mais forte e melhor para o\\nmeu {STR_VAR_1}?"
+  },
+  "gText_ApprenticeMoveThanks2": {
+    "en": "{STR_VAR_1} is your choice?\\nOkay, I got it!\\pI'll go teach {STR_VAR_1} to\\nmy POKéMON right away!\\pSee you again!",
+    "pt": "A sua escolha é {STR_VAR_1}?\\nCerto, entendi!\\pVou agora mesmo ensinar {STR_VAR_1} ao\\nmeu Pokémon!\\pAté a próxima!"
+  },
+  "gText_ApprenticeWhichMove3": {
+    "en": "Ohhh, {PLAYER}…\\nI'm hopeless, no, really!\\pI've decided to raise a POKéMON,\\nbut now I can't even decide what\\lmove I should let it learn…\\pI know that it doesn't mean anything\\nto you, {PLAYER}.\\pBut it means a lot to me…\\pPlease, {PLAYER}, could you choose\\na move for my {STR_VAR_1}?\\pIf you could even choose between\\n{STR_VAR_2} and {STR_VAR_3}…",
+    "pt": "Ohhh, {PLAYER}…\\nEu sou um caso perdido, é sério!\\pDecidi criar um Pokémon, mas agora\\nnem consigo decidir que golpe ele\\ldeve aprender…\\pSei que isso não significa nada para\\nvocê, {PLAYER}.\\pMas significa muito para mim…\\pPor favor, {PLAYER}, você poderia\\nescolher um golpe para o meu\\l{STR_VAR_1}?\\pSe pudesse ao menos escolher entre\\n{STR_VAR_2} e {STR_VAR_3}…"
+  },
+  "gText_ApprenticeMoveThanks3": {
+    "en": "I understand!\\pBut will it even be willing to learn\\n{STR_VAR_1} for me…\\lNo! I'll do my best!\\pThank you!",
+    "pt": "Entendi!\\pMas será que ele vai querer aprender\\n{STR_VAR_1} por mim…\\lNão! Vou dar o meu melhor!\\pObrigada!"
+  },
+  "gText_ApprenticeWhichMove4": {
+    "en": "Oh, {PLAYER}{KUN}!\\nI was just hoping to see you, too!\\pI was wondering what move would\\nbe suitable for my {STR_VAR_1}.\\pI can't decide, so can you decide\\nfor me instead?\\pFor instance… How about the moves\\n{STR_VAR_2} and {STR_VAR_3}?\\lWhich one would be better?",
+    "pt": "Oh, {PLAYER}{KUN}!\\nEu também estava torcendo para te\\lver!\\pEu estava pensando em que golpe\\ncombinaria com o meu {STR_VAR_1}.\\pNão consigo decidir, então pode\\ndecidir por mim?\\pPor exemplo… Que tal os golpes\\n{STR_VAR_2} e {STR_VAR_3}?\\lQual seria melhor?"
+  },
+  "gText_ApprenticeMoveThanks4": {
+    "en": "{STR_VAR_1}? That's great!\\pKnowing that you made the decision,\\n{PLAYER}{KUN}, I won't be so upset if\\lI lose.\\pOkay, I'll look to you for advice again.\\nBye!",
+    "pt": "{STR_VAR_1}? Que ótimo!\\pSabendo que foi você que decidiu,\\n{PLAYER}{KUN}, não vou ficar tão chateada\\lse perder.\\pTá bom, vou contar com os seus\\nconselhos de novo.\\lTchau!"
+  },
+  "gText_ApprenticeWhichMove5": {
+    "en": "How could things be this busy?\\nHey, if it isn't {PLAYER}{KUN}!\\lHow's it going?\\pSince I got up this morning, I've done\\nmy jogging, swimming, and cooking!\\pYou wouldn't believe how busy I am!\\pI can't even decide what move\\nmy {STR_VAR_1} should learn!\\p{STR_VAR_2} looks good, huh?\\nBut {STR_VAR_3}'s also decent.\\p{PLAYER}{KUN}, give me some of your good\\nadvice! Which move'd be good for me?",
+    "pt": "Como é que pode tanta correria?\\nEi, olha só quem é, {PLAYER}{KUN}!\\lComo vai?\\pDesde que acordei hoje, já corri,\\nnadei e cozinhei!\\pVocê não acreditaria em como estou\\nocupado!\\pNem consigo decidir que golpe o meu\\n{STR_VAR_1} deve aprender!\\p{STR_VAR_2} parece bom, né?\\nMas {STR_VAR_3} também é decente.\\p{PLAYER}{KUN}, me dê um dos seus bons\\nconselhos! Que golpe seria bom para\\lmim?"
+  },
+  "gText_ApprenticeMoveThanks5": {
+    "en": "Okay, gotcha.\\nI'll make room in my schedule and\\lteach that move.\\pI'm glad I met a good mentor in you.\\nThanks! See you around!",
+    "pt": "Beleza, entendi.\\nVou abrir espaço na agenda e ensinar\\lesse golpe.\\pQue bom que achei em você um bom\\nmestre.\\lValeu! A gente se vê!"
+  },
+  "gText_ApprenticeWhichMove6": {
+    "en": "Oh! Lucky!\\nI met you again, {PLAYER}!\\lI need to tap your mind again today.\\pDrum roll, please!\\nThe question I have is…\\pFor my {STR_VAR_1}, which is the move\\nbest suited, {STR_VAR_2} or\\l{STR_VAR_3}?",
+    "pt": "Oh! Que sorte!\\nTe encontrei de novo, {PLAYER}!\\lPreciso da sua sabedoria de novo\\lhoje.\\pRufem os tambores, por favor!\\nA minha pergunta é…\\pQual golpe combina mais com o meu\\n{STR_VAR_1}: {STR_VAR_2} ou {STR_VAR_3}?"
+  },
+  "gText_ApprenticeMoveThanks6": {
+    "en": "Ahhh!\\n{STR_VAR_1}, you say!\\lThanks for a most cool answer!\\pI guess that's about all I wanted\\nto ask you today.\\pLet's meet here again, okay?\\nThanks!",
+    "pt": "Ahhh!\\n{STR_VAR_1}, você diz!\\lObrigada pela resposta superlegal!\\pAcho que era só isso que eu queria\\nte perguntar hoje.\\pVamos nos encontrar aqui de novo,\\ntá?\\lObrigada!"
+  },
+  "gText_ApprenticeWhichMove7": {
+    "en": "Oh, hello, {PLAYER}.\\nI trust you've been well?\\pI have to seek your advice again.\\nIt's about my dearest {STR_VAR_1}.\\pWhat would be the ideal move for\\nmy lovable {STR_VAR_1}?\\l{STR_VAR_2} or {STR_VAR_3}?",
+    "pt": "Oh, olá, {PLAYER}.\\nImagino que esteja tudo bem com\\lvocê?\\pPreciso pedir o seu conselho de\\nnovo.\\lÉ sobre o meu querido {STR_VAR_1}.\\pQual seria o golpe ideal para o meu\\nadorável {STR_VAR_1}?\\l{STR_VAR_2} ou {STR_VAR_3}?"
+  },
+  "gText_ApprenticeMoveThanks7": {
+    "en": "{STR_VAR_1} it is!\\nI will teach that right away!\\pThank you, {PLAYER}.\\nI hope I can count on you again.\\lPlease take care!",
+    "pt": "Então é {STR_VAR_1}!\\nVou ensinar agora mesmo!\\pObrigada, {PLAYER}.\\nEspero poder contar com você de\\lnovo.\\lCuide-se bem, por favor!"
+  },
+  "gText_ApprenticeWhichMove8": {
+    "en": "Eek! {PLAYER}! I met you again!\\nI… I'm overjoyed!\\pWhenever I'm in need, you're always\\nthere for me, {PLAYER}!\\pToday, I want you to recommend\\na move for me!\\pPlease choose a move for\\nmy {STR_VAR_1}!\\pWhich move would be better,\\n{STR_VAR_2} or {STR_VAR_3}?",
+    "pt": "Iiih! {PLAYER}! Te encontrei de novo!\\nE-estou transbordando de alegria!\\pSempre que eu preciso, você está ao\\nmeu lado, {PLAYER}!\\pHoje quero que você recomende um\\ngolpe para mim!\\pEscolha, por favor, um golpe para o\\nmeu {STR_VAR_1}!\\pQual golpe seria melhor: {STR_VAR_2} ou\\n{STR_VAR_3}?"
+  },
+  "gText_ApprenticeMoveThanks8": {
+    "en": "Oh-oh-oh! Thank you!\\n{STR_VAR_1} is it!\\lPerfectly understood!\\pI hope you'll be willing to teach me\\nsome more another time.",
+    "pt": "Oh-oh-oh! Obrigada!\\nÉ {STR_VAR_1}!\\lPerfeitamente entendido!\\pEspero que você queira me ensinar\\nmais em outra ocasião."
+  },
+  "gText_ApprenticeWhichMove9": {
+    "en": "Hola, {PLAYER}{KUN}, bueno!\\nI'm hoping for some more of\\lyour sage advice today!\\pWhat would be the best move for\\nmy {STR_VAR_1}?\\pIt should be something that'll\\nlet me win just like that!\\pWould it be {STR_VAR_2}?\\nOr {STR_VAR_3}?",
+    "pt": "Hola, {PLAYER}{KUN}, bueno!\\nHoje quero mais dos seus sábios\\lconselhos!\\pQual seria o melhor golpe para o meu\\n{STR_VAR_1}?\\pTem que ser algo que me faça ganhar\\nnum piscar de olhos!\\pSeria {STR_VAR_2}?\\nOu {STR_VAR_3}?"
+  },
+  "gText_ApprenticeMoveThanks9": {
+    "en": "Uh-huh, {STR_VAR_1} it is!\\nSi, bueno!\\lI'll get it taught, like, ka-blam!\\pAll right, thanks, as always!\\nAdios!",
+    "pt": "A-hã, então é {STR_VAR_1}!\\nSí, bueno!\\lVou ensinar, tipo, cabum!\\pBeleza, valeu, como sempre!\\nAdiós!"
+  },
+  "gText_ApprenticeWhichMove10": {
+    "en": "{PLAYER}{KUN}, it's completely wild!\\pMy POKéMON!\\nIt learned six moves!\\pOf course I'm lying!\\nWahahaha!\\pThis is no lie, though.\\nI'm not very good at choosing moves\\lfor my POKéMON.\\pSo, how about deciding for me which\\nkind of move I should teach?\\p{STR_VAR_2} or {STR_VAR_3}--which\\nwould go with my {STR_VAR_1} best?",
+    "pt": "{PLAYER}{KUN}, que loucura total!\\pO meu Pokémon!\\nEle aprendeu seis golpes!\\pClaro que é mentira!\\nWahahaha!\\pMas isto não é mentira.\\nEu não sou muito bom em escolher\\lgolpes para os meus Pokémon.\\pEntão, que tal decidir por mim que\\ngolpe devo ensinar?\\p{STR_VAR_2} ou {STR_VAR_3}: qual\\ncombinaria melhor com o meu\\l{STR_VAR_1}?"
+  },
+  "gText_ApprenticeMoveThanks10": {
+    "en": "Okay, so it's {STR_VAR_1} you chose?\\nI'll choose another move, then!\\pJust kidding!\\nI'll obey your teaching, master!\\pThanks, master!\\nI hope you'll keep teaching me!",
+    "pt": "Certo, então você escolheu {STR_VAR_1}?\\nPois eu vou escolher outro golpe!\\pBrincadeirinha!\\nVou obedecer aos seus ensinamentos,\\lmestre!\\pObrigado, mestre!\\nEspero que continue me ensinando!"
+  },
+  "gText_ApprenticeWhichMove11": {
+    "en": "A-H-O-Y!\\nAnd that spells ahoy!\\pThe rappin' SAILOR am I!\\nI'm always with it, don't ask me why.\\pToday, I have a move question\\nthat begs your suggestion!\\p{STR_VAR_2} and {STR_VAR_3} are\\nthe moves. What would be the best\\lfor my {STR_VAR_1} so it grooves?",
+    "pt": "A-H-O-Y!\\nIsso é ahoy, cheguei aqui!\\pSou o marinheiro do rap!\\nEstou sempre por dentro, nem me\\lpergunte por quê!\\pHoje, sobre golpes é a questão, e\\nela pede a sua opinião!\\p{STR_VAR_2} e {STR_VAR_3} são os que posso\\nensinar. Qual deles faz o meu\\l{STR_VAR_1} arrasar?"
+  },
+  "gText_ApprenticeMoveThanks11": {
+    "en": "{STR_VAR_1}, you say, hey, hey!\\nI'll go teach that right away!\\pIf it's advice I ever need,\\n{PLAYER}, your word I'll always heed!",
+    "pt": "{STR_VAR_1}, você falou!\\nEnsinar agora mesmo eu vou!\\pSe de um conselho eu precisar,\\n{PLAYER}, a sua palavra eu vou\\lescutar!"
+  },
+  "gText_ApprenticeWhichMove12": {
+    "en": "Oh, yeahah, if it isn't {PLAYER}!\\pWhat should I do? Get your advice?\\nWhy not? I'm already talking to you!\\p{PLAYER}, are you surprised by me?\\nI want your advice, can't you see?\\pAre you receiving me?\\nYou are receiving me!\\pMy {STR_VAR_1}--what should it use?\\nIt's {STR_VAR_2} or {STR_VAR_3},\\lwhat do you choose?",
+    "pt": "Oh, é isso aí, olha só, é {PLAYER}!\\pO que eu faço? Peço um conselho para\\nvocê?\\lPor que não? Já estou falando com\\lvocê!\\p{PLAYER}, eu te surpreendi?\\nÉ um conselho o que eu quero de ti!\\pEstá me ouvindo?\\nVocê está me ouvindo!\\pO meu {STR_VAR_1}, o que ele deve usar?\\n{STR_VAR_2} ou {STR_VAR_3}, qual deles vai\\lficar?"
+  },
+  "gText_ApprenticeMoveThanks12": {
+    "en": "If that {STR_VAR_1} is the best,\\nI'll do as you suggest!\\pWell, {PLAYER}, I have to roam free,\\nbut don't you forget about me.\\pSee you again, my smart friend!",
+    "pt": "Se {STR_VAR_1} é a melhor opção, eu\\nsigo a sua sugestão!\\pBom, {PLAYER}, eu vou por aí, sem me\\nprender, mas de mim não vá se\\lesquecer.\\pAté outro dia, e valeu pela\\nsabedoria!"
+  },
+  "gText_ApprenticeWhichMove13": {
+    "en": "Gahack! Gaah! Oh, {PLAYER}{KUN}…\\nI have this lousy cold, I do…\\pI want to pick a move for my POKéMON,\\nbut I'm not up to it…\\pSo, things being this way,\\nI need you to decide for me.\\p{PLAYER}{KUN}, if I had to choose between\\n{STR_VAR_2} and {STR_VAR_3} for\\lmy {STR_VAR_1}, which would it be?",
+    "pt": "Cof! Argh! Oh, {PLAYER}{KUN}…\\nEstou com um resfriado horrível,\\lestou mesmo…\\pQuero escolher um golpe para o meu\\nPokémon, mas não estou em condições…\\pEntão, do jeito que as coisas estão,\\npreciso que você decida por mim.\\p{PLAYER}{KUN}, se eu tivesse que escolher\\nentre {STR_VAR_2} e {STR_VAR_3} para o meu\\l{STR_VAR_1}, qual seria?"
+  },
+  "gText_ApprenticeMoveThanks13": {
+    "en": "Hm, {STR_VAR_1}, all right. Cough!\\nI'll go teach it when I get better.\\pI hope I can keep hitting you up\\nfor help like this.",
+    "pt": "Hm, {STR_VAR_1}, tudo bem. Cof!\\nVou ensinar quando eu melhorar.\\pEspero poder continuar pedindo a sua\\najuda assim."
+  },
+  "gText_ApprenticeWhichMove14": {
+    "en": "Er… Um…\\n{PLAYER}{KUN}…?\\pPlease, don't look at me that way.\\nI'm getting all flustered…\\lI… I need your advice.\\pI… I'm really embarrassed, but I can't\\ndecide what move I should teach\\lmy POKéMON.\\pIt's for my {STR_VAR_1}.\\nIf the choices were {STR_VAR_2} or\\l{STR_VAR_3}, which would be better?",
+    "pt": "Ér… Hã…\\n{PLAYER}{KUN}…?\\pPor favor, não me olhe assim.\\nEstou ficando todo atrapalhado…\\lP-preciso do seu conselho.\\pT-tenho muita vergonha, mas não\\nconsigo decidir que golpe devo\\lensinar ao meu Pokémon.\\pÉ para o meu {STR_VAR_1}.\\nSe as opções fossem {STR_VAR_2} ou\\l{STR_VAR_3}, qual seria melhor?"
+  },
+  "gText_ApprenticeMoveThanks14": {
+    "en": "Oh… Okay!\\nI'll try that {STR_VAR_1}.\\pI hope I can teach that move…\\nThis is so nerve-racking…\\pThank you, {PLAYER}{KUN}.\\nIf we meet again, I hope you will be\\las helpful.",
+    "pt": "Oh… Tá bom!\\nVou tentar {STR_VAR_1}.\\pEspero conseguir ensinar esse golpe…\\nQue nervoso…\\pObrigado, {PLAYER}{KUN}.\\nSe a gente se encontrar de novo,\\lespero que me ajude tanto quanto\\lhoje."
+  },
+  "gText_ApprenticeWhichMove15": {
+    "en": "Hm? You appear to be {PLAYER}{KUN}…\\nBut are you really real?\\pPerhaps you're one of those popular\\nmimics?\\pNo, no, if you are real, it's fine.\\nNo need to be upset, I assure you!\\pIncidentally, I would like to obtain\\nyour advice.\\pIt's about my {STR_VAR_1}.\\pWhich move would be better for it to\\nuse, {STR_VAR_2} or {STR_VAR_3}?",
+    "pt": "Hm? Você parece ser {PLAYER}{KUN}…\\nMas será que é mesmo?\\pTalvez seja um daqueles imitadores\\npopulares?\\pNão, não, se for de verdade, está\\ntudo bem.\\lNão precisa se zangar, eu garanto!\\pA propósito, gostaria de obter o seu\\nconselho.\\pÉ sobre o meu {STR_VAR_1}.\\pQual golpe seria melhor para ele\\nusar: {STR_VAR_2} ou {STR_VAR_3}?"
+  },
+  "gText_ApprenticeMoveThanks15": {
+    "en": "{STR_VAR_1}?\\nThere's no question about that?\\pI see. If that's the case, that's fine.\\nI thank you for your time.\\pI do hope it is something even\\nmy POKéMON can learn.\\pLet us meet again!",
+    "pt": "{STR_VAR_1}?\\nNão há dúvida quanto a isso?\\pEntendo. Se é assim, está tudo bem.\\nObrigado pelo seu tempo.\\pEspero mesmo que seja algo que até o\\nmeu Pokémon consiga aprender.\\pQue possamos nos encontrar de novo!"
+  },
+  "gText_ApprenticePickWinSpeech0": {
+    "en": "Oh… {PLAYER}?\\nIt is {PLAYER}!\\lOh! Sniff…sob… Please, listen!\\pI… When I battle, I get so nervous,\\nI can't help crying even if I win…\\pI wish I could say something cool\\nwhen I win…\\pPlease, please, {PLAYER}!\\nCould you maybe teach me something\\lcool to say when I win so I don't cry?",
+    "pt": "Oh… {PLAYER}?\\nÉ {PLAYER}!\\lOh! Snif…buá… Por favor, me escute!\\pE-eu fico tão nervoso quando batalho\\nque não consigo parar de chorar nem\\lquando ganho…\\pEu queria dizer algo legal quando\\nganho…\\pPor favor, por favor, {PLAYER}!\\nVocê poderia me ensinar algo legal\\lpara dizer quando eu ganhar, para eu\\lnão chorar?"
+  },
+  "gText_ApprenticeWinSpeechThanks0": {
+    "en": "{STR_VAR_1}\\pAwesome! Wicked! Awoooh!\\nIt's really cool!\\pOh… I'm sorry…\\nI'm so happy, I'm crying…\\pSnivel… {PLAYER}!\\nThank you so much for everything!\\pI will battle the best I can for\\nyour sake, {PLAYER}!\\p{PLAYER}…\\nNext time… We should battle!",
+    "pt": "{STR_VAR_1}\\pQue demais! Irado! Auuuu!\\nÉ muito legal!\\pOh… Desculpe…\\nEstou chorando de tanta alegria…\\pSnif… {PLAYER}!\\nMuito obrigado por tudo!\\pVou batalhar o melhor que puder por\\nvocê, {PLAYER}!\\p{PLAYER}…\\nDa próxima vez… A gente devia\\lbatalhar!"
+  },
+  "gText_ApprenticePickWinSpeech1": {
+    "en": "Yay! It's {PLAYER}! Hello!\\nI wanted to ask you something!\\pI want to say something cool when\\nI win a match.\\pDo you have a cool saying that\\nyou could recommend?",
+    "pt": "Oba! É {PLAYER}! Olá!\\nEu queria te perguntar uma coisa!\\pQuero dizer algo legal quando eu\\nganhar uma luta.\\pVocê tem alguma frase legal para\\nrecomendar?"
+  },
+  "gText_ApprenticeWinSpeechThanks1": {
+    "en": "{STR_VAR_1}\\pOh, wow! That is so cool!\\nOkay, I'll say that!\\pThanks for teaching me all this time!\\nI'm going to do the best I can\\lwherever I go from now on!\\pWhen we meet again, it'll be for\\na battle!",
+    "pt": "{STR_VAR_1}\\pOh, uau! Que legal!\\nTá bom, vou dizer isso!\\pObrigado por me ensinar todo este\\ntempo!\\lDe agora em diante, vou dar o meu\\lmelhor aonde quer que eu vá!\\pQuando a gente se encontrar de novo,\\nvai ser para uma batalha!"
+  },
+  "gText_ApprenticePickWinSpeech2": {
+    "en": "{PLAYER}, hello!\\pMy POKéMON and I are ready for\\nanything, except for one thing.\\pI think it would be good if I had\\nsomething to shout when I win.\\pCould you think up something good\\nto say?",
+    "pt": "{PLAYER}, olá!\\pOs meus Pokémon e eu estamos prontos\\npara tudo, menos para uma coisa.\\pAcho que seria bom ter algo para\\ngritar quando eu ganhar.\\pVocê poderia pensar em algo bom para\\neu dizer?"
+  },
+  "gText_ApprenticeWinSpeechThanks2": {
+    "en": "{STR_VAR_1}\\p…Cool!\\nI will use that!\\pI'm going out to battle all over\\nthe place.\\pWho knows, I may even get to battle\\nyou one day, {PLAYER}.\\pNext time, let's meet at a place\\nof battle!",
+    "pt": "{STR_VAR_1}\\p…Que legal!\\nVou usar isso!\\pVou sair por aí e batalhar em toda\\nparte.\\pQuem sabe eu até batalhe com você um\\ndia, {PLAYER}.\\pDa próxima vez, vamos nos encontrar\\nnum lugar de batalha!"
+  },
+  "gText_ApprenticePickWinSpeech3": {
+    "en": "Hello, {PLAYER}…\\nI'm sorry to bug you, but I'm hopeless…\\pEven when…\\nEven when I win, I don't have anything\\lspecial to say…\\pI know that it doesn't mean anything\\nto you, {PLAYER}.\\pBut it means a lot to me…\\pPlease, {PLAYER}, what should I say\\nif I win a battle?",
+    "pt": "Olá, {PLAYER}…\\nDesculpe incomodar, mas eu sou um\\lcaso perdido…\\pMesmo quando…\\nMesmo quando eu ganho, não tenho\\lnada de especial para dizer…\\pSei que isso não significa nada para\\nvocê, {PLAYER}.\\pMas significa muito para mim…\\pPor favor, {PLAYER}, o que devo dizer\\nse eu ganhar uma batalha?"
+  },
+  "gText_ApprenticeWinSpeechThanks3": {
+    "en": "{STR_VAR_1}\\pThat's inspired…\\pUh… Is it okay for someone like me\\nto even say that?\\pNo! I'll do my best!\\p{PLAYER}, thank you so much for\\nputting up with me for so long…\\pI promise to do my best from now on.\\pI'm sure you'll quickly forget about\\nsomeone like me, but let's meet\\lsomewhere again!",
+    "pt": "{STR_VAR_1}\\pQue inspirado…\\pÉr… Será que alguém como eu pode\\nmesmo dizer isso?\\pNão! Vou dar o meu melhor!\\p{PLAYER}, muito obrigada por me\\naguentar por tanto tempo…\\pPrometo dar o meu melhor de agora em\\ndiante.\\pTenho certeza de que você logo vai\\nse esquecer de alguém como eu, mas\\lvamos nos encontrar de novo em algum\\llugar!"
+  },
+  "gText_ApprenticePickWinSpeech4": {
+    "en": "Oh, {PLAYER}{KUN}.\\nThere's something I want you to hear.\\pI know that I don't always sound\\nnice or polite…\\pWhen I win a battle, I think I come\\nacross as being arrogant.\\pI don't want people to dislike me,\\nso I want to say something nice to\\lsomeone I beat.\\pBut I can't think of anything good!\\nCould you think something up for me?",
+    "pt": "Oh, {PLAYER}{KUN}.\\nTem uma coisa que eu quero que você\\louça.\\pEu sei que nem sempre pareço legal\\nou educada…\\pQuando ganho uma batalha, acho que\\npasso por arrogante.\\pNão quero que as pessoas não gostem\\nde mim, então quero dizer algo legal\\lpara quem eu vencer.\\pMas não consigo pensar em nada bom!\\nVocê pode pensar em algo para mim?"
+  },
+  "gText_ApprenticeWinSpeechThanks4": {
+    "en": "{STR_VAR_1}\\pNot bad!\\nYup, that's what I'll go with!\\pI'm going to hit the road and do what\\nI can with what you taught me in\\lmy head and heart.\\pI'm sorry that I've been so pushy\\nwith you!\\pNext time, we battle, okay?\\nSee you!",
+    "pt": "{STR_VAR_1}\\pNada mau!\\nÉ, vou com essa!\\pVou pôr o pé na estrada e fazer o\\nque puder, com o que você me ensinou\\lna cabeça e no coração.\\pDesculpe por ter sido tão insistente\\ncom você!\\pDa próxima vez, a gente batalha, tá?\\nAté mais!"
+  },
+  "gText_ApprenticePickWinSpeech5": {
+    "en": "Oh, I can't get over how busy I am!\\nOh, hey, I was looking for you, {PLAYER}{KUN}.\\pAre you well as usual?\\nThings haven't changed for me at all.\\pI've got running, fighting, and mapping\\nto do. Why am I so busy?\\pBut even though I'm busy, it'd be rude\\nto just turn on my heels and walk away\\lfrom a win without saying a word.\\pSo, what would be a cool saying to\\nunderline my coolness when I'm done\\land walking away? {PLAYER}{KUN}, help me!",
+    "pt": "Oh, não acredito em como estou\\nocupado!\\lOh, ei, eu estava te procurando,\\l{PLAYER}{KUN}.\\pEstá tudo bem, como sempre?\\nPara mim, não mudou nada.\\pTenho que correr, lutar e fazer\\nmapas. Por que será que sou tão\\locupado?\\pMas, mesmo ocupado, seria grosseria\\nvirar as costas e ir embora depois\\lde uma vitória sem dizer nada.\\pEntão, que frase legal destacaria o\\nmeu estilo na hora de ir embora?\\l{PLAYER}{KUN}, me ajude!"
+  },
+  "gText_ApprenticeWinSpeechThanks5": {
+    "en": "{STR_VAR_1}\\pOkay, gotcha.\\nI can find time to say that!\\pHonestly, I'm glad I met a good mentor\\nlike you.\\pI'm going to make time somehow so\\nI can get into battling.\\pThanks for everything, {PLAYER}{KUN}!\\nWe have to battle, you and me, one day!",
+    "pt": "{STR_VAR_1}\\pBeleza, entendi.\\nPara dizer isso, eu arrumo tempo!\\pSinceramente, que bom que achei em\\nvocê um mestre tão bom.\\pVou arrumar tempo de algum jeito\\npara me dedicar às batalhas.\\pValeu por tudo, {PLAYER}{KUN}!\\nVocê e eu temos que batalhar um dia!"
+  },
+  "gText_ApprenticePickWinSpeech6": {
+    "en": "I lucked out again!\\n{PLAYER}! Am I glad to see you!\\lLike usual, I need your advice!\\pDrum roll, please!\\nThe last question I have is…\\pIf I win a battle and want to end\\nit with a cool flourish, what\\lshould I say?",
+    "pt": "Dei sorte de novo!\\n{PLAYER}! Que bom te ver!\\lComo sempre, preciso do seu\\lconselho!\\pRufem os tambores, por favor!\\nA minha última pergunta é…\\pSe eu ganhar uma batalha e quiser\\nterminar com chave de ouro, o que eu\\ldevo dizer?"
+  },
+  "gText_ApprenticeWinSpeechThanks6": {
+    "en": "{STR_VAR_1}\\pThat… That's fabulous!\\nIt's dignified and cool! I claim it!\\p…Listen, I think I'm getting decent\\nat this, huh?\\pSo, I'm thinking of challenging other\\nTRAINERS from now on.\\p{PLAYER}, your advice really helped me.\\pMaybe one day, there'll be a time when\\nwe battle!\\pThank you for everything!",
+    "pt": "{STR_VAR_1}\\pIsso… Isso é fabuloso!\\nÉ digno e legal! É meu!\\p…Escuta, acho que estou ficando boa\\nnisso, hein?\\pEntão estou pensando em desafiar\\noutros Treinadores de agora em\\ldiante.\\p{PLAYER}, os seus conselhos me\\najudaram muito.\\pQuem sabe um dia chegue a hora da\\nnossa batalha!\\pObrigada por tudo!"
+  },
+  "gText_ApprenticePickWinSpeech7": {
+    "en": "Oh, {PLAYER}.\\nI'm so glad I met you!\\pI no longer have any concerns with\\nregard to my POKéMON.\\pIt's myself that worries me…\\pDo you know how a TRAINER says\\na few things upon winning a battle?\\pDefinitely, I wish I could do that,\\ntoo!\\pPlease, what should I say when\\nI win a battle?",
+    "pt": "Oh, {PLAYER}.\\nQue bom que te encontrei!\\pNão tenho mais nenhuma preocupação\\ncom os meus Pokémon.\\pO que me preocupa sou eu mesma…\\pSabe como um Treinador diz umas\\npalavras quando ganha uma batalha?\\pEu com certeza queria fazer isso\\ntambém!\\pPor favor, o que devo dizer quando\\neu ganhar uma batalha?"
+  },
+  "gText_ApprenticeWinSpeechThanks7": {
+    "en": "{STR_VAR_1}\\pAh! That saying! It refreshes me\\nand makes me feel reborn!\\pI must use that right away!\\pAnd now, I must take my leave,\\n{PLAYER}…\\pI will go out to battle many others,\\nbut never will I forget your teachings.\\pPerhaps one day…\\nFarewell!",
+    "pt": "{STR_VAR_1}\\pAh! Essa frase! Ela me renova e faz\\ncom que eu me sinta renascida!\\pPreciso usá-la agora mesmo!\\pE agora devo me despedir, {PLAYER}…\\pVou sair para batalhar com muitos\\noutros, mas nunca me esquecerei dos\\lseus ensinamentos.\\pTalvez um dia…\\nAdeus!"
+  },
+  "gText_ApprenticePickWinSpeech8": {
+    "en": "Eek! I spotted {PLAYER}!\\nI… I'm overjoyed to see you!\\pOh-oh-oh! There's something I just\\nhad to ask you!\\pA little while ago, I won a battle.\\nThat part was giddying!\\pBut it made me so overjoyed that\\nI choked up and couldn't say a thing!\\pSo now, {PLAYER}, please, I want you to\\nthink up an exit line for when I win!",
+    "pt": "Iiih! Avistei {PLAYER}!\\nE-estou transbordando de alegria por\\lte ver!\\pOh-oh-oh! Tem uma coisa que eu\\nprecisava te perguntar!\\pAgora há pouco, eu ganhei uma\\nbatalha.\\lFoi de dar vertigem!\\pMas fiquei tão feliz que engasguei e\\nnão consegui dizer nada!\\pEntão agora, {PLAYER}, por favor,\\nquero que você pense numa frase\\lfinal para quando eu ganhar!"
+  },
+  "gText_ApprenticeWinSpeechThanks8": {
+    "en": "{STR_VAR_1}\\pWaaaaah!\\nI'm going to say that?!\\lI… I'm delirious with joy!\\pTh-th-thank you!\\nI have nothing left to regret now!\\pI'm going to travel now and battle\\nall sorts of people.\\pEverything, I owe it to you, {PLAYER}.\\nReally, really, thank you!\\pI've got to go now, but let's meet\\nin battle one day!",
+    "pt": "{STR_VAR_1}\\pBuáááá!\\nEu vou dizer isso?!\\lE-estou delirando de alegria!\\pO-o-obrigada!\\nAgora não me resta mais nenhum\\larrependimento!\\pAgora vou viajar e batalhar com todo\\ntipo de gente.\\pDevo tudo a você, {PLAYER}.\\nMuito, muito obrigada mesmo!\\pTenho que ir agora, mas vamos nos\\nencontrar numa batalha um dia!"
+  },
+  "gText_ApprenticePickWinSpeech9": {
+    "en": "Hola, bueno!\\n{PLAYER}{KUN}!\\pYou know, I'm getting the itch to roam\\nand battle where I may.\\pBut before I do, I want your advice\\nonce again, please!\\pIf I were to win a battle, what would\\nbe a good boast I could say to my\\lfallen TRAINER opponent?",
+    "pt": "Hola, bueno!\\n{PLAYER}{KUN}!\\pSabe, estou com uma vontade louca de\\nsair por aí e batalhar onde der.\\pMas, antes disso, quero o seu\\nconselho mais uma vez, por favor!\\pSe eu ganhasse uma batalha, qual\\nseria uma boa frase para me gabar\\ldiante do Treinador derrotado?"
+  },
+  "gText_ApprenticeWinSpeechThanks9": {
+    "en": "{STR_VAR_1}\\pUh-huh, that's sweet!\\nSi, bueno!\\lI'll try saying that, like, ham!\\pAnd now, it's time to say good-bye!\\nThanks for all sorts of things!\\pGive me a battle one day, OK?\\nAdios!",
+    "pt": "{STR_VAR_1}\\pA-hã, que maravilha!\\nSí, bueno!\\lVou tentar dizer isso, tipo, tchan!\\pE agora é hora de dizer adeus!\\nObrigado por tantas coisas!\\pMe dê uma batalha um dia, OK?\\nAdiós!"
+  },
+  "gText_ApprenticePickWinSpeech10": {
+    "en": "{PLAYER}{KUN}, there's big trouble!\\pWhen I win a battle, I brag about it\\nfor an hour at least!\\pOf course I'm lying!\\nWahahaha!\\pThis is no lie, though.\\nI'm not very good at chatting.\\pSo, how about deciding for me what\\nI should say after winning a battle,\\lmaster?",
+    "pt": "{PLAYER}{KUN}, é um problemão!\\pQuando ganho uma batalha, fico me\\ngabando por uma hora, no mínimo!\\pClaro que é mentira!\\nWahahaha!\\pMas isto não é mentira.\\nEu não sou muito bom de conversa.\\pEntão, que tal decidir por mim o que\\ndevo dizer depois de ganhar uma\\lbatalha, mestre?"
+  },
+  "gText_ApprenticeWinSpeechThanks10": {
+    "en": "{STR_VAR_1}\\pThat's what I should say, huh?\\nThen, I'll stay away from that!\\pJust kidding!\\nI'll obey your teaching, master!\\pThanks for teaching me all this time,\\nmaster!\\pI'm finally understanding what being\\na TRAINER is about.\\pI'm going to go out and win battles\\nagainst any TRAINER.\\pMaybe it'll be you one day, master!\\pThat's all!\\nFarewell, my master!",
+    "pt": "{STR_VAR_1}\\pÉ isso que devo dizer, é?\\nPois eu vou passar longe disso!\\pBrincadeirinha!\\nVou obedecer aos seus ensinamentos,\\lmestre!\\pObrigado por me ensinar todo este\\ntempo, mestre!\\pFinalmente estou entendendo o que é\\nser Treinador.\\pVou sair por aí e ganhar batalhas de\\nqualquer Treinador.\\pTalvez seja de você um dia, mestre!\\pÉ só isso!\\nAdeus, meu mestre!"
+  },
+  "gText_ApprenticePickWinSpeech11": {
+    "en": "A-H-O-Y!\\nAnd that spells ahoy!\\pThe rappin' SAILOR am I!\\nThis will be my last question,\\ldon't you cry!\\pIt's a saying question\\nthat begs your suggestion!\\pIf I win a match, what can I say\\nin a real cool way?",
+    "pt": "A-H-O-Y!\\nIsso é ahoy, cheguei aqui!\\pSou o marinheiro do rap!\\nEsta é a minha última pergunta, não\\lchore, não esquece!\\pSobre uma frase é a questão, e ela\\npede a sua opinião!\\pSe uma luta eu ganhar, que frase bem\\nlegal eu posso mandar?"
+  },
+  "gText_ApprenticeWinSpeechThanks11": {
+    "en": "{STR_VAR_1}\\pPerfect! That's what I'll use.\\nI was right to make you choose!\\pAnd now, I think it'd be best,\\nif I were to fly the nest!\\pThanks for all you taught me.\\nI'll be off on a battle spree!\\pB-O-N-V-O-Y-A-G-E!\\nAnd that spells bon voyage,\\lto you this is my homage!",
+    "pt": "{STR_VAR_1}\\pPerfeito! É isso que eu vou usar.\\nFiz bem em deixar você falar!\\pE agora, acho que é bom, neste\\nmomento, eu voar do ninho e seguir\\lcom o vento!\\pObrigado por tudo o que você me\\nensinou.\\lPara uma maratona de batalhas eu\\lvou!\\pB-O-N-V-O-Y-A-G-E!\\nIsso é bon voyage, e é a minha\\lhomenagem para você!"
+  },
+  "gText_ApprenticePickWinSpeech12": {
+    "en": "Oh, yeah, {PLAYER}!\\nI found you again today!\\pWhat should I do? Ask you again?\\nWhy not? I'm already asking you!\\pAnyways, {PLAYER}…\\nAre you receiving me?\\lYou are receiving me!\\lI need some more advice for me!\\pIt's about what I should yell.\\nSomething cool to holler when\\la battle ends well.\\pCome on, I wanna hear you say it!",
+    "pt": "Oh, é isso aí, {PLAYER}!\\nTe achei de novo, que prazer!\\pO que eu faço? Pergunto de novo a\\nvocê?\\lPor que não? Já estou perguntando a\\lvocê!\\pEnfim, {PLAYER}…\\nEstá me ouvindo?\\lVocê está me ouvindo!\\lPreciso de mais um conselho para\\lmim!\\pÉ sobre o que eu devo gritar.\\nAlgo legal para a batalha bem\\lterminar.\\pVamos lá, quero ouvir você falar!"
+  },
+  "gText_ApprenticeWinSpeechThanks12": {
+    "en": "{STR_VAR_1}\\pAll right, all right!\\nI'll use that because it's so tight!\\pI'm out of things to ask you.\\nWaving bye is all that's left to do.\\pBut maybe one day we'll meet, with one\\ndestined to go down in defeat.\\pBut, it really is time to say farewell.\\pWell, {PLAYER}, I have to roam free,\\nbut don't you forget about me!\\pTake care, {PLAYER}!\\nLove ya!",
+    "pt": "{STR_VAR_1}\\pCerto, certo!\\nVou usar, porque é muito esperto!\\pNão tenho mais nada para perguntar.\\nAgora só me resta um tchau para dar.\\pMas quem sabe um dia a gente vá se\\nencontrar, e um dos dois vai ter que\\ltombar.\\pMas chegou mesmo a hora da\\ndespedida.\\pBom, {PLAYER}, eu vou por aí, sem me\\nprender, mas de mim não vá se\\lesquecer!\\pSe cuida, {PLAYER}!\\nAdoro você!"
+  },
+  "gText_ApprenticePickWinSpeech13": {
+    "en": "{PLAYER}{KUN}, I'm finished…\\nMy nose won't stop dripping…\\pI was trying to think up something\\ncool to say when I win a battle.\\pIt inspired me so much, it made me cry,\\nand now my nose won't stop running…\\pSo, things being this way,\\nI need you to decide for me, {PLAYER}{KUN}.\\pWhen I win a battle,\\nwhat should I say?",
+    "pt": "{PLAYER}{KUN}, é o meu fim…\\nO meu nariz não para de escorrer…\\pEu estava tentando pensar em algo\\nlegal para dizer quando eu ganhar\\luma batalha.\\pFiquei tão inspirado que chorei, e\\nagora o meu nariz não para de\\lescorrer…\\pEntão, do jeito que as coisas estão,\\npreciso que você decida por mim,\\l{PLAYER}{KUN}.\\pQuando eu ganhar uma batalha, o que\\ndevo dizer?"
+  },
+  "gText_ApprenticeWinSpeechThanks13": {
+    "en": "{STR_VAR_1}\\p… … …That's good.\\nNo, it's awe inspiring!\\lIt's bringing fresh tears to my eyes!\\pBut in spite of my tears and runny\\nnose, I will use that saying!\\pI'm plumb out of things to ask you,\\n{PLAYER}{KUN}.\\pFrom now on, we're rivals!\\nThanks for everything!",
+    "pt": "{STR_VAR_1}\\p… … …Isso é bom.\\nNão, é impressionante!\\lEstá me dando vontade de chorar de\\lnovo!\\pMas, apesar das lágrimas e do nariz\\nescorrendo, vou usar essa frase!\\pNão tenho mais nada para te\\nperguntar, {PLAYER}{KUN}.\\pDe agora em diante, somos rivais!\\nObrigado por tudo!"
+  },
+  "gText_ApprenticePickWinSpeech14": {
+    "en": "Er… Um…\\n{PLAYER}{KUN}…\\pPlease, don't look at me that way.\\nYou're making me all nervous.\\pI… I need your advice again.\\nI'll make it my last, though…\\pIt's really embarrassing to ask,\\nbut what if I win a battle?\\lWhat should I say?",
+    "pt": "Ér… Hã…\\n{PLAYER}{KUN}…\\pPor favor, não me olhe assim.\\nVocê está me deixando todo nervoso.\\pP-preciso do seu conselho de novo.\\nMas vai ser o último…\\pTenho muita vergonha de perguntar,\\nmas e se eu ganhar uma batalha?\\lO que devo dizer?"
+  },
+  "gText_ApprenticeWinSpeechThanks14": {
+    "en": "{STR_VAR_1}\\pOh… Okay!\\nI'll try to say that!\\lI might be too nervous to say it…\\pThank you, {PLAYER}{KUN}.\\nI have to say good-bye now.\\pI'll obey all that you've taught me,\\n{PLAYER}{KUN}, and do the best I can.",
+    "pt": "{STR_VAR_1}\\pOh… Tá bom!\\nVou tentar dizer isso!\\lTalvez eu fique nervoso demais para\\ldizer…\\pObrigado, {PLAYER}{KUN}.\\nAgora tenho que me despedir.\\pVou obedecer a tudo o que você me\\nensinou, {PLAYER}{KUN}, e dar o meu\\lmelhor."
+  },
+  "gText_ApprenticePickWinSpeech15": {
+    "en": "Hm? You appear to be {PLAYER}{KUN}…\\nBut are you really?\\lPerhaps a clever {PLAYER} DOLL?\\pOh, no, no, no, don't worry!\\nIf you really are real, please\\lforget about my rudeness.\\pNo need to be so angry. All I wish for\\nis more of your fine advice.\\pIt concerns a saying.\\pMore precisely, what should I say\\nif I win a battle?",
+    "pt": "Hm? Você parece ser {PLAYER}{KUN}…\\nMas será que é mesmo?\\lTalvez seja um boneco de {PLAYER}\\lbem-feito?\\pOh, não, não, não, não se preocupe!\\nSe for de verdade, esqueça a minha\\lgrosseria, por favor.\\pNão precisa ficar com tanta raiva.\\nSó desejo mais um dos seus ótimos\\lconselhos.\\pÉ a respeito de uma frase.\\pMais precisamente: o que devo dizer\\nse eu ganhar uma batalha?"
+  },
+  "gText_ApprenticeWinSpeechThanks15": {
+    "en": "{STR_VAR_1}\\p… … … … … …\\nWhen I win a match…\\p{STR_VAR_1}\\p…Are you serious?\\pI see. If you are serious, that's fine.\\nI thank you for your time.\\pI do hope even I will be able to\\nput that saying to good use.\\pI seem to have run dry on what advice\\nI need.\\pI do believe it's high time I bid you\\nfarewell and strike out on my own.\\pThank you, my mentor!\\nI apologize for my skepticism!",
+    "pt": "{STR_VAR_1}\\p… … … … … …\\nQuando eu ganhar uma luta…\\p{STR_VAR_1}\\p…Está falando sério?\\pEntendo. Se for sério, está tudo\\nbem.\\lObrigado pelo seu tempo.\\pEspero mesmo que até eu consiga\\nfazer bom uso dessa frase.\\pParece que já não me falta conselho\\nnenhum.\\pCreio que chegou a hora de me\\ndespedir e seguir por conta própria.\\pObrigado, meu mestre!\\nPeço desculpas por ter duvidado!"
+  }
+}
