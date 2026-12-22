@@ -1,0 +1,190 @@
+{
+  "Route110_Text_WeCantTalkAboutAquaActivities": {
+    "en": "TEAM AQUA's activities…\\nWe can't talk about them yet.",
+    "pt": "As atividades da Equipe Aqua…\\nAinda não podemos falar delas."
+  },
+  "Route110_Text_KickUpARuckus": {
+    "en": "I want to get going to SLATEPORT and\\nkick up a ruckus!",
+    "pt": "Quero chegar logo em Slateport e\\narmar a maior confusão!"
+  },
+  "Route110_Text_MyFirstJobInAqua": {
+    "en": "This is my first job after joining\\nTEAM AQUA. It's a little scary.",
+    "pt": "Este é o meu primeiro trabalho desde\\nque entrei na Equipe Aqua. Dá um\\lpouco de medo."
+  },
+  "Route110_Text_AquaActionsBringSmiles": {
+    "en": "TEAM AQUA's actions should bring\\nsmiles to people's faces!",
+    "pt": "As ações da Equipe Aqua devem trazer\\nsorrisos ao rosto das pessoas!"
+  },
+  "Route110_Text_MayLetsBattle": {
+    "en": "MAY: Hi, {PLAYER}{KUN}, long time no see!\\pWhile I was searching for other\\nPOKéMON, my POKéMON grew stronger.\\pSo…\\nHow about a little battle?",
+    "pt": "May: Oi, {PLAYER}{KUN}, quanto tempo!\\pEnquanto eu procurava outros\\nPokémon, os meus ficaram mais\\lfortes.\\pEntão…\\nQue tal uma batalhinha?"
+  },
+  "Route110_Text_MayDefeated": {
+    "en": "Yikes!\\nYou're better than I expected!",
+    "pt": "Eita! Você é melhor do que eu\\nesperava!"
+  },
+  "Route110_Text_MayTakeThis": {
+    "en": "MAY: {PLAYER}{KUN}, you've been busy\\ntraining, too, haven't you?\\pI think you deserve a reward!\\nThis is from me!",
+    "pt": "May: {PLAYER}{KUN}, você também andou\\ntreinando bastante, né?\\pAcho que você merece uma recompensa!\\nEsta é por minha conta!"
+  },
+  "Route110_Text_MayExplainItemfinder": {
+    "en": "MAY: That's an ITEMFINDER.\\pTry it out. If there is an item that's\\nnot visible, it emits a sound.\\pOkay, {PLAYER}{KUN}, let's meet again!\\pI know it's a little silly coming from\\nme, but I think you should train a lot\\lharder for the next time.",
+    "pt": "May: Isso é um Itemfinder.\\pExperimente. Se houver algum item\\nque não dá para ver, ele faz um som.\\pCerto, {PLAYER}{KUN}, até a próxima!\\pSei que é meio bobo vindo de mim,\\nmas acho que você devia treinar\\lmuito mais até lá."
+  },
+  "Route110_Text_BrendanLetsBattle": {
+    "en": "BRENDAN: Hey, {PLAYER}.\\nSo this is where you were.\\lHow's it going?\\pHave you been raising your POKéMON?\\nI'll check for you.",
+    "pt": "Brendan: Ei, {PLAYER}.\\nEntão era aqui que você estava.\\lComo vão as coisas?\\pTem treinado os seus Pokémon?\\nDeixa que eu confiro para você."
+  },
+  "Route110_Text_BrendanDefeated": {
+    "en": "Hmm…\\nYou're pretty good.",
+    "pt": "Hmm…\\nVocê manda bem."
+  },
+  "Route110_Text_BrendanTakeThis": {
+    "en": "BRENDAN: {PLAYER}, you've trained\\nwithout me noticing…\\pGood enough!\\nHere, take this.",
+    "pt": "Brendan: {PLAYER}, você treinou sem\\neu perceber…\\pJá basta! Aqui, pegue isto."
+  },
+  "Route110_Text_BrendanExplainItemfinder": {
+    "en": "BRENDAN: That's an ITEMFINDER.\\pUse it to root around for items that\\naren't visible.\\pIf it senses something, it emits\\na sound.\\pAnyway, I'm off to look for new\\nPOKéMON.",
+    "pt": "Brendan: Isso é um Itemfinder.\\pUse para vasculhar atrás de itens\\nque não dá para ver.\\pSe ele sentir alguma coisa, faz um\\nsom.\\pEnfim, vou procurar Pokémon novos."
+  },
+  "Route110_Text_RideBikeAtFullSpeed": {
+    "en": "Wouldn't it be great to ride a BIKE\\nat full speed on CYCLING ROAD?",
+    "pt": "Não seria demais andar de bicicleta\\na toda velocidade na Cycling Road?"
+  },
+  "Route110_Text_HairStreamsBehindMe": {
+    "en": "How do you like the way my raven-\\ncolored hair streams behind me?\\pI grew my hair out just for that.",
+    "pt": "O que você acha do meu cabelo negro\\nesvoaçando atrás de mim?\\pDeixei ele crescer só para isso."
+  },
+  "Route110_Text_YouGotBikeFromRydel": {
+    "en": "Oh, hey, you got that BIKE from RYDEL!\\pOh, it's glaringly obvious.\\nIt says right on your bike…\\pRYDEL, RYDEL, RYDEL, RYDEL, RYDEL,\\nRYDEL, RYDEL, RYDEL, RYDEL, RYDEL,\\pRYDEL, RYDEL, RYDEL, RYDEL, RYDEL,\\nRYDEL, RYDEL, RYDEL, RYDEL, RYDEL,\\pRYDEL, RYDEL, RYDEL, RYDEL, RYDEL,\\nRYDEL, RYDEL, RYDEL, RYDEL, RYDEL,\\pRYDEL, RYDEL, RYDEL, RYDEL, RYDEL,\\nRYDEL, RYDEL, RYDEL, RYDEL, RYDEL,\\pRYDEL, RYDEL, RYDEL, RYDEL, RYDEL…\\nThat name's everywhere.\\pYou should ride it around all over\\nthe place--it's good advertising!",
+    "pt": "Ah, olha só, você pegou essa\\nbicicleta com o Rydel!\\pAh, é óbvio demais.\\nEstá escrito bem aí na sua\\lbicicleta…\\pRydel, Rydel, Rydel, Rydel, Rydel,\\nRydel, Rydel, Rydel, Rydel, Rydel,\\pRydel, Rydel, Rydel, Rydel, Rydel,\\nRydel, Rydel, Rydel, Rydel, Rydel,\\pRydel, Rydel, Rydel, Rydel, Rydel,\\nRydel, Rydel, Rydel, Rydel, Rydel,\\pRydel, Rydel, Rydel, Rydel, Rydel,\\nRydel, Rydel, Rydel, Rydel, Rydel,\\pRydel, Rydel, Rydel, Rydel, Rydel…\\nEsse nome está em todo canto.\\pVocê devia andar com ela por aí. É\\numa ótima propaganda!"
+  },
+  "Route110_Text_TwoRoads": {
+    "en": "The two roads, one above, one below…\\pA road each for people and POKéMON.\\nPerhaps that is right and fair.",
+    "pt": "Os dois caminhos, um em cima, outro\\nembaixo…\\pUm caminho para as pessoas e outro\\npara os Pokémon.\\lTalvez seja o certo e o justo."
+  },
+  "Route110_Text_WalkOnTheLowRoad": {
+    "en": "I don't have a BIKE, so I'll take\\na leisurely walk on the low road.",
+    "pt": "Eu não tenho bicicleta, então vou\\ndar um passeio tranquilo pelo\\lcaminho de baixo."
+  },
+  "Route110_Text_BikeTechniques": {
+    "en": "Learning techniques will make BIKE\\nriding even more fun.\\pThere are some places that you can\\nreach only by using a BIKE technique.",
+    "pt": "Aprender técnicas deixa o passeio de\\nbicicleta ainda mais divertido.\\pTem lugares aonde você só chega\\nusando uma técnica de bicicleta."
+  },
+  "Route110_Text_WhichShouldIChoose": {
+    "en": "Which should I choose?\\pMake a beeline for MAUVILLE on\\nCYCLING ROAD, or take the low road\\land look for POKéMON?",
+    "pt": "Qual será que eu escolho?\\pIr direto para Mauville pela Cycling\\nRoad, ou pegar o caminho de baixo e\\lprocurar Pokémon?"
+  },
+  "Route110_Text_CyclingChallengeResultSummary": {
+    "en": "Number of collisions:\\n… … {STR_VAR_1}!\\pTotal time:\\n… … {STR_VAR_2}!",
+    "pt": "Número de batidas:\\n… … {STR_VAR_1}!\\pTempo total:\\n… … {STR_VAR_2}!"
+  },
+  "Route110_Text_ChallengeReactionBest": {
+    "en": "Bravo! Splendid showing!\\pYour love of cycling comes from deep\\nwithin your heart.\\lYou've shaken me to my very soul!",
+    "pt": "Bravo! Que apresentação esplêndida!\\pO seu amor pelo ciclismo vem do\\nfundo do coração.\\lVocê abalou até a minha alma!"
+  },
+  "Route110_Text_ChallengeReactionGood": {
+    "en": "Your technique is remarkable.\\pI suggest you speed up a bit while\\nstill avoiding collisions.",
+    "pt": "A sua técnica é notável.\\pSugiro acelerar um pouco, mas sem\\ndeixar de evitar as batidas."
+  },
+  "Route110_Text_ChallengeReactionOk": {
+    "en": "I would consider you a work in\\nprogress.\\pStill, I hope you don't forget the\\nsheer pleasure of cycling.",
+    "pt": "Eu diria que você ainda está\\naprendendo.\\pMesmo assim, espero que não se\\nesqueça do puro prazer de pedalar."
+  },
+  "Route110_Text_ChallengeReactionBad": {
+    "en": "My word… Your cycling skills border\\non terrifying.\\pMost certainly, you need much more\\npractice riding.",
+    "pt": "Minha nossa… O seu jeito de pedalar\\nbeira o assustador.\\pCom toda a certeza, você precisa\\npraticar muito mais."
+  },
+  "Route110_Text_ChallengeReactionWorst": {
+    "en": "…I am aghast…\\pYou're perhaps not cut out for this\\nunfortunate cycling business.\\pYou ought to give serious thought to\\nreturning that BIKE to RYDEL.",
+    "pt": "…Estou horrorizado…\\pTalvez você não leve jeito para essa\\ntriste história de ciclismo.\\pVocê devia pensar seriamente em\\ndevolver essa bicicleta ao Rydel."
+  },
+  "Route110_Text_RatedForNumberOfCollisions": {
+    "en": "This is CYCLING ROAD.\\pIf you were to ride from MAUVILLE to\\nSLATEPORT on a MACH BIKE, you would\\lbe rated for the number of collisions\\land your total time.",
+    "pt": "Esta é a Cycling Road.\\pSe você for de Mauville a Slateport\\nnuma Mach Bike, serão avaliados o\\lnúmero de batidas e o seu tempo\\ltotal."
+  },
+  "Route110_Text_AlwaysAimHigher": {
+    "en": "Regardless of the results, I count on\\nseeing more challenges from you.\\lAlways aim higher!",
+    "pt": "Seja qual for o resultado, conto com\\nnovos desafios seus.\\lMire sempre mais alto!"
+  },
+  "Route110_Text_AcroBikesDoNotQualify": {
+    "en": "On this CYCLING ROAD, those riding\\nMACH BIKES are rated for their number\\lof collisions and their total times.\\pACRO BIKES do not qualify for rating.\\nThey are easy to turn, so it's not fair.",
+    "pt": "Nesta Cycling Road, quem anda de\\nMach Bike é avaliado pelo número de\\lbatidas e pelo tempo total.\\pA Acro Bike não entra na avaliação.\\nEla faz curva com facilidade, então\\lnão seria justo."
+  },
+  "Route110_Text_SlateportCitySign": {
+    "en": "ROUTE 110\\n{DOWN_ARROW} SLATEPORT CITY",
+    "pt": "Rota 110\\n{DOWN_ARROW} Slateport City"
+  },
+  "Route110_Text_CyclingRoadSign": {
+    "en": "SEASIDE CYCLING ROAD",
+    "pt": "Seaside Cycling Road"
+  },
+  "Route110_Text_AquaWasHere": {
+    "en": "“TEAM AQUA was here!”\\pSomeone painted that onto this sign,\\nbut then someone else painted over it.\\p“TEAM MAGMA rules!” is what it\\nsays now.",
+    "pt": "\"A Equipe Aqua esteve aqui!\"\\pAlguém pintou isso nesta placa, mas\\ndepois outra pessoa pintou por cima.\\p\"A Equipe Magma é que manda!\" é o\\nque está escrito agora."
+  },
+  "Route110_Text_Route103Sign": {
+    "en": "ROUTE 110\\n{LEFT_ARROW} ROUTE 103",
+    "pt": "Rota 110\\n{LEFT_ARROW} Rota 103"
+  },
+  "Route110_Text_SeasideParkingSign": {
+    "en": "SEASIDE PARKING",
+    "pt": "Estacionamento Seaside"
+  },
+  "Route110_Text_MauvilleCitySign": {
+    "en": "ROUTE 110\\n{UP_ARROW} MAUVILLE CITY",
+    "pt": "Rota 110\\n{UP_ARROW} Mauville City"
+  },
+  "Route110_Text_TrainerTipsPrlzSleep": {
+    "en": "TRAINER TIPS\\pThe foe can be made helpless by\\nparalyzing it or causing it to sleep.\\pIt is an important technique for\\nPOKéMON battles.",
+    "pt": "Dicas de Treinador\\pDá para deixar o oponente indefeso\\nparalisando-o ou fazendo-o dormir.\\pÉ uma técnica importante nas\\nbatalhas Pokémon."
+  },
+  "Route110_Text_TrainerTipsRegisterItems": {
+    "en": "TRAINER TIPS\\pThe items in the BAG can be reorganized\\nby pressing SELECT.",
+    "pt": "Dicas de Treinador\\pA Mochila já guarda os itens de cada\\nbolso em ordem, sozinha."
+  },
+  "Route110_Text_TrickHouseSign": {
+    "en": "“Three steps {RIGHT_ARROW} and two steps {UP_ARROW}\\nto reach the wondrous TRICK HOUSE.”",
+    "pt": "\"Três passos {RIGHT_ARROW} e dois passos {UP_ARROW}\\npara chegar à maravilhosa Trick\\lHouse.\""
+  },
+  "Route110_Text_BestRecord": {
+    "en": "THE BEST RECORD TO DATE…\\pNo. of collisions: {STR_VAR_1}\\pElapsed time: {STR_VAR_2}",
+    "pt": "O melhor recorde até hoje…\\pNúmero de batidas: {STR_VAR_1}\\pTempo gasto: {STR_VAR_2}"
+  },
+  "Route110_Text_ThereIsNoRecord": {
+    "en": "THE BEST RECORD TO DATE…\\pNo one seems to have taken the\\nchallenge. There is no record…",
+    "pt": "O melhor recorde até hoje…\\pParece que ninguém aceitou o\\ndesafio. Não há nenhum recorde…"
+  },
+  "Route110_Text_ImagineSeeingYouHere": {
+    "en": "PROF. BIRCH: Oh, {PLAYER}{KUN}!\\nImagine seeing you here!\\pAnd where might my {RIVAL} be?",
+    "pt": "Prof. Birch: Ah, {PLAYER}{KUN}!\\nQue surpresa te ver por aqui!\\pE por onde será que anda {RIVAL}?"
+  },
+  "Route110_Text_HeardYouInstallMatchCall": {
+    "en": "Oh, I see!\\nYou two are running separately.\\lWell, that's fine.\\pOh, yes, I heard that your POKéNAV\\nhad the MATCH CALL system installed.\\pWell, then, I should register you in\\nmy POKéNAV as well.\\pThat way, even when we're apart,\\nI can rate your POKéDEX anytime.\\p… … … … … …",
+    "pt": "Ah, entendi!\\nCada um está indo por um lado.\\lBom, não tem problema.\\pAh, é, fiquei sabendo que instalaram\\no sistema Match Call no seu PokéNav.\\pPois então, vou registrar você no\\nmeu PokéNav também.\\pAssim, mesmo de longe, posso avaliar\\na sua Pokédex a qualquer hora.\\p… … … … … …"
+  },
+  "Route110_Text_RegisteredBirchInPokenav": {
+    "en": "Registered PROF. BIRCH\\nin the POKéNAV.",
+    "pt": "O Prof. Birch foi registrado\\nno PokéNav."
+  },
+  "Route110_Text_KeepAnEyeOutForRival": {
+    "en": "PROF. BIRCH: {PLAYER}{KUN}…\\pPlease keep an eye out for my {RIVAL}.\\n… … … … … …\\pWell, I had better get going.\\nSee you again, {PLAYER}{KUN}!",
+    "pt": "Prof. Birch: {PLAYER}{KUN}…\\pPor favor, fique de olho em {RIVAL}\\npor mim.\\l… … … … … …\\pBom, é melhor eu ir andando.\\nAté mais, {PLAYER}{KUN}!"
+  },
+  "Route110_SeasideCyclingRoadNorthEntrance_Text_GoAllOutOnCyclingRoad": {
+    "en": "On CYCLING ROAD, you can go all out\\nand cycle as fast as you'd like.\\pIt feels great to go that fast, but try\\nnot to crash into anyone!",
+    "pt": "Na Cycling Road, você pode se soltar\\ne pedalar tão rápido quanto quiser.\\pÉ ótimo correr assim, mas tente não\\nbater em ninguém!"
+  },
+  "Route110_SeasideCyclingRoadNorthEntrance_Text_TooDangerousToWalk": {
+    "en": "Sorry, you can't walk on CYCLING\\nROAD. It's too dangerous.\\pPlease come back with a BIKE.",
+    "pt": "Desculpe, não dá para andar a pé na\\nCycling Road. É perigoso demais.\\pPor favor, volte com uma bicicleta."
+  },
+  "Route110_SeasideCyclingRoadSouthEntrance_Text_GoAllOutOnCyclingRoad": {
+    "en": "On CYCLING ROAD, you can go all out\\nand cycle as fast as you'd like.\\pIt feels great to go that fast, but try\\nnot to crash into anyone!",
+    "pt": "Na Cycling Road, você pode se soltar\\ne pedalar tão rápido quanto quiser.\\pÉ ótimo correr assim, mas tente não\\nbater em ninguém!"
+  },
+  "Route110_SeasideCyclingRoadSouthEntrance_Text_TooDangerousToWalk": {
+    "en": "Sorry, you can't walk on CYCLING\\nROAD. It's too dangerous.\\pPlease come back with a BIKE.",
+    "pt": "Desculpe, não dá para andar a pé na\\nCycling Road. É perigoso demais.\\pPor favor, volte com uma bicicleta."
+  }
+}

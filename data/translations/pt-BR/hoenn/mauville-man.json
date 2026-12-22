@@ -1,0 +1,666 @@
+{
+  "MauvilleCity_PokemonCenter_1F_Text_WantToTradeDecor": {
+    "en": "Hi, I'm the TRADER.\\nWant to trade decorations with me?",
+    "pt": "Oi, eu sou o Trader.\\nQuer trocar decorações comigo?"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_TraderFeelingTheBlues": {
+    "en": "Oh…\\nYou've left me feeling the blues…",
+    "pt": "Oh…\\nVocê me deixou na maior tristeza…"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_WeveAlreadyTraded": {
+    "en": "But we've traded decorations already,\\nyou and I.",
+    "pt": "Mas nós dois já trocamos decorações."
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_PickADecorItem": {
+    "en": "If you see any decorative item that\\nyou want of mine, speak up.",
+    "pt": "Se vir alguma decoração minha que\\nvocê queira, é só falar."
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_YouDontWantAnything": {
+    "en": "You don't want anything?\\nI feel unwanted…",
+    "pt": "Você não quer nada?\\nEu me sinto rejeitado…"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_OnceBelongedToPlayerDoYouWantIt": {
+    "en": "That decorative item once belonged\\nto {STR_VAR_1}.\\pDo you want it?",
+    "pt": "Essa decoração já foi de {STR_VAR_1}.\\pVocê quer mesmo assim?"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_YouDontHaveAnyDecor": {
+    "en": "Uh… Wait a second. You don't have a\\nsingle piece of decoration!",
+    "pt": "Ué… Espere aí. Você não tem nenhuma\\ndecoração!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_PickTheDecorToTrade": {
+    "en": "Okay, pick the decoration that you'll\\ntrade to me.",
+    "pt": "Certo, escolha a decoração que você\\nvai me dar na troca."
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_YouDontWantToTrade": {
+    "en": "You won't trade with me?\\nI feel unwanted…",
+    "pt": "Você não vai trocar comigo?\\nEu me sinto rejeitado…"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_YouveNoRoomForThis": {
+    "en": "You've got all the {STR_VAR_2}S that can\\nbe stored. You've no room for this.",
+    "pt": "Você já tem o máximo que dá para\\nguardar de {STR_VAR_2}. Não há espaço\\lpara isto."
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_SoWellTradeTheseDecor": {
+    "en": "Okay, so we'll trade my {STR_VAR_3}\\nfor your {STR_VAR_2}?",
+    "pt": "Certo, então vamos trocar o meu\\n{STR_VAR_3} pelo seu {STR_VAR_2}?"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_ThatDecorIsInUse": {
+    "en": "That piece of decoration is in use.\\nYou can't trade it.",
+    "pt": "Essa decoração está em uso.\\nNão dá para trocar."
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_SendDecorToYourPC": {
+    "en": "Then we'll trade!\\nI'll send my decoration to your PC.",
+    "pt": "Então troca feita!\\nVou mandar a minha decoração para o\\lseu PC."
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_CantTradeThatOne": {
+    "en": "Oops! Sorry! That's a really rare\\npiece of decoration.\\lI can't trade that one away!\\pCan I interest you in something else?",
+    "pt": "Opa! Desculpe! Essa decoração é\\nmuito rara.\\lEssa eu não posso trocar!\\pNão se interessa por outra?"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_WillYouHearMyTale": {
+    "en": "I'm the STORYTELLER.\\nI'll tell you tales of legendary\\lTRAINERS.\\pWill you hear my tale?",
+    "pt": "Eu sou o Storyteller.\\nConto histórias de Treinadores\\llendários.\\pQuer ouvir a minha história?"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_StorytellerFeelingTheBlues": {
+    "en": "Oh…\\nYou've left me feeling the blues…",
+    "pt": "Oh…\\nVocê me deixou na maior tristeza…"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_WhichTaleToTell": {
+    "en": "I know of these legends.\\nWhich tale will you have me tell?",
+    "pt": "Eu conheço estas lendas.\\nQual história você quer que eu\\lconte?"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_IKnowNoTales": {
+    "en": "But, I know of no legendary TRAINERS.\\nHence, I know no tales.\\pWhere does one find a TRAINER worthy\\nof a legendary tale?",
+    "pt": "Mas eu não conheço nenhum Treinador\\nlendário.\\lLogo, não conheço nenhuma história.\\pOnde se encontra um Treinador digno\\nde uma história lendária?"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_YouDidStatXTimes": {
+    "en": "What's that?!\\nYou… You…\\p{STR_VAR_2}\\n{STR_VAR_1} time(s)?!\\pThat is indeed magnificent!\\nIt's the birth of a new legend!",
+    "pt": "O que é isso?!\\nVocê… Você…\\p{STR_VAR_2}\\n{STR_VAR_1} vez(es)?!\\pIsso é realmente magnífico!\\nÉ o nascimento de uma nova lenda!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_CouldThereBeOtherLegends": {
+    "en": "It gets me thinking, could there be\\nother TRAINERS with more impressive\\llegends awaiting discovery?",
+    "pt": "Isso me faz pensar: será que há\\noutros Treinadores com lendas ainda\\lmais impressionantes esperando para\\lserem descobertas?"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_HaveYouAnyLegendaryTales": {
+    "en": "Are you a TRAINER?\\pThen tell me, have you any tales that\\nare even remotely legendary?",
+    "pt": "Você é Treinador?\\pEntão me diga: tem alguma história\\nque seja ao menos um pouquinho\\llendária?"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_HearAnotherLegendaryTale": {
+    "en": "Incidentally… Would you care to hear\\nanother legendary tale?",
+    "pt": "A propósito… Gostaria de ouvir outra\\nhistória lendária?"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_NotWorthyOfLegend": {
+    "en": "Hmm…\\nI'm not satisfied…\\pI wish you would bring me news worthy\\nof being called a legend.",
+    "pt": "Hmm…\\nNão estou satisfeito…\\pEu queria que você me trouxesse uma\\nnotícia digna de ser chamada de\\llenda."
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_IWishMorePeopleWereInterested": {
+    "en": "I wish more people would be interested\\nin hearing my epic tales of legendary\\lTRAINERS.",
+    "pt": "Eu queria que mais gente se\\ninteressasse em ouvir as minhas\\lhistórias épicas de Treinadores\\llendários."
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_SavedGameTitle": {
+    "en": "The Save-Happy TRAINER",
+    "pt": "O Treinador que vive salvando"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_SavedGameAction": {
+    "en": "Saved the game",
+    "pt": "Salvou o jogo"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_SavedGameStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER saved the game\\n{STR_VAR_1} times!\\pA more cautious TRAINER than\\n{STR_VAR_3} one will never find!",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador salvou o jogo\\n{STR_VAR_1} vez(es)!\\pNunca se achará um Treinador mais\\ncuidadoso que {STR_VAR_3}!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_TrendsStartedTitle": {
+    "en": "The Trendsetter TRAINER",
+    "pt": "O Treinador que lança modas"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_TrendsStartedAction": {
+    "en": "Started trends",
+    "pt": "Lançou modas"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_TrendsStartedStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER started new trends\\n{STR_VAR_1} times!\\p{STR_VAR_3} is setting trends for all\\nthe HOENN region!",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador lançou modas novas\\n{STR_VAR_1} vez(es)!\\p{STR_VAR_3} dita a moda de toda a\\nregião de Hoenn!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_BerriesPlantedTitle": {
+    "en": "The BERRY-Planting TRAINER",
+    "pt": "O Treinador que planta Berries"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_BerriesPlantedAction": {
+    "en": "Planted BERRIES",
+    "pt": "Plantou Berries"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_BerriesPlantedStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER planted BERRIES\\n{STR_VAR_1} times!\\p{STR_VAR_3} is a legendary lover of\\nBERRIES!",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador plantou Berries\\n{STR_VAR_1} vez(es)!\\p{STR_VAR_3} tem um amor lendário pelas\\nBerries!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_BikeTradesTitle": {
+    "en": "The BIKE-Loving TRAINER",
+    "pt": "O Treinador que ama bicicletas"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_BikeTradesAction": {
+    "en": "Traded BIKES",
+    "pt": "Trocou de bicicleta"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_BikeTradesStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER swapped BIKES\\n{STR_VAR_1} times!\\p{STR_VAR_3} must love BIKES deeply\\nand passionately!",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador trocou de bicicleta\\n{STR_VAR_1} vez(es)!\\p{STR_VAR_3} deve amar bicicletas com\\ntoda a paixão!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_InterviewsTitle": {
+    "en": "The Interviewed TRAINER",
+    "pt": "O Treinador entrevistado"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_InterviewsAction": {
+    "en": "Got interviewed",
+    "pt": "Deu entrevistas"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_InterviewsStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER got interviewed\\n{STR_VAR_1} times!\\p{STR_VAR_3} must be a TRAINER who's\\nattracting much attention!",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador deu entrevistas\\n{STR_VAR_1} vez(es)!\\p{STR_VAR_3} deve ser um Treinador que\\nchama muita atenção!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_TrainerBattlesTitle": {
+    "en": "The Battle-Happy TRAINER",
+    "pt": "O Treinador que adora batalhar"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_TrainerBattlesAction": {
+    "en": "Battled",
+    "pt": "Batalhou"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_TrainerBattlesStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER battled {STR_VAR_1} times!\\p{STR_VAR_3} must be a TRAINER who can\\nnever refuse a chance to battle!",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador batalhou {STR_VAR_1}\\nvez(es)!\\p{STR_VAR_3} deve ser um Treinador que\\nnunca recusa uma batalha!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_PokemonCaughtTitle": {
+    "en": "The POKéMON-Catching TRAINER",
+    "pt": "O Treinador que captura Pokémon"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_PokemonCaughtAction": {
+    "en": "Caught POKéMON",
+    "pt": "Capturou Pokémon"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_PokemonCaughtStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER caught\\n{STR_VAR_1} POKéMON!\\p{STR_VAR_3} is a legendary catcher of\\nwild POKéMON!",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador capturou {STR_VAR_1}\\nPokémon!\\p{STR_VAR_3} tem um talento lendário\\npara capturar Pokémon selvagens!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_FishingPokemonCaughtTitle": {
+    "en": "The Fishing TRAINER",
+    "pt": "O Treinador pescador"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_FishingPokemonCaughtAction": {
+    "en": "Caught POKéMON with a ROD",
+    "pt": "Pegou Pokémon com a vara de pescar"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_FishingPokemonCaughtStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER caught\\n{STR_VAR_1} POKéMON while fishing!\\p{STR_VAR_3} is a legendary fishing\\nexpert!",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador pegou {STR_VAR_1}\\nPokémon pescando!\\p{STR_VAR_3} é especialista lendário em\\npesca!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_EggsHatchedTitle": {
+    "en": "The EGG-Warming TRAINER",
+    "pt": "O Treinador que choca ovos"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_EggsHatchedAction": {
+    "en": "Hatched EGGS",
+    "pt": "Chocou ovos"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_EggsHatchedStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER hatched {STR_VAR_1} POKéMON\\nfrom EGGS!\\p{STR_VAR_3} is a legendary warmer\\nof EGGS!",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador chocou {STR_VAR_1}\\nPokémon de ovos!\\p{STR_VAR_3} é lendário na arte de\\naquecer ovos!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_PokemonEvolvedTitle": {
+    "en": "The Evolver TRAINER",
+    "pt": "O Treinador da evolução"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_PokemonEvolvedAction": {
+    "en": "Evolved POKéMON",
+    "pt": "Fez Pokémon evoluírem"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_PokemonEvolvedStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER made {STR_VAR_1} POKéMON\\nevolve!\\p{STR_VAR_3} is the ultimate evolver\\nof POKéMON!",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador fez {STR_VAR_1} Pokémon\\nevoluírem!\\p{STR_VAR_3} é o mestre supremo da\\nevolução de Pokémon!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_UsedPokemonCenterTitle": {
+    "en": "The POKéMON CENTER-Loving TRAINER",
+    "pt": "O Treinador que ama Centros Pokémon"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_UsedPokemonCenterAction": {
+    "en": "Used POKéMON CENTERS",
+    "pt": "Usou Centros Pokémon"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_UsedPokemonCenterStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER healed POKéMON\\n{STR_VAR_1} times at POKéMON CENTERS!\\pThere could be no greater lover of\\nPOKéMON CENTERS than {STR_VAR_3}!",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador recuperou os Pokémon\\n{STR_VAR_1} vez(es) em Centros Pokémon!\\pNinguém ama tanto os Centros Pokémon\\nquanto {STR_VAR_3}!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_RestedAtHomeTitle": {
+    "en": "The Homebody TRAINER",
+    "pt": "O Treinador caseiro"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_RestedAtHomeAction": {
+    "en": "Rested POKéMON at home",
+    "pt": "Descansou os Pokémon em casa"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_RestedAtHomeStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER healed POKéMON\\n{STR_VAR_1} times at home!\\pThere could be no more of a homebody\\nthan {STR_VAR_3}!",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador recuperou os Pokémon\\n{STR_VAR_1} vez(es) em casa!\\pNinguém gosta tanto de ficar em casa\\nquanto {STR_VAR_3}!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_SafariGamesTitle": {
+    "en": "The SAFARI-Loving TRAINER",
+    "pt": "O Treinador que ama a Safari Zone"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_SafariGamesAction": {
+    "en": "Entered the SAFARI ZONE",
+    "pt": "Entrou na Safari Zone"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_SafariGamesStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER went into the SAFARI ZONE\\n{STR_VAR_1} times!\\p{STR_VAR_3} is a TRAINER whose wild side\\nmust come out in the SAFARI ZONE!",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador entrou na Safari Zone\\n{STR_VAR_1} vez(es)!\\p{STR_VAR_3} é um Treinador que solta o\\nseu lado selvagem na Safari Zone!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_UsedCutTitle": {
+    "en": "The CUT-Frenzy TRAINER",
+    "pt": "O Treinador louco por Cut"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_UsedCutAction": {
+    "en": "Used CUT",
+    "pt": "Usou Cut"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_UsedCutStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER used CUT\\n{STR_VAR_1} times!\\p{STR_VAR_3} is a TRAINER who just must\\nlove to CUT!",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador usou Cut {STR_VAR_1}\\nvez(es)!\\p{STR_VAR_3} é um Treinador que só pode\\namar cortar as coisas!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_UsedRockSmashTitle": {
+    "en": "The ROCK-SMASHING TRAINER",
+    "pt": "O Treinador do Rock Smash"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_UsedRockSmashAction": {
+    "en": "Smashed rocks",
+    "pt": "Quebrou pedras"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_UsedRockSmashStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER used ROCK SMASH\\n{STR_VAR_1} times!\\p{STR_VAR_3} must be a TRAINER who\\ncan't leave a stone unsmashed!",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador usou Rock Smash\\n{STR_VAR_1} vez(es)!\\p{STR_VAR_3} deve ser um Treinador que\\nnão deixa pedra sobre pedra!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_MovedBasesTitle": {
+    "en": "The Move-Loving TRAINER",
+    "pt": "O Treinador que adora se mudar"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_MovedBasesAction": {
+    "en": "Moved the SECRET BASE",
+    "pt": "Mudou a Secret Base de lugar"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_MovedBasesStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER moved the SECRET BASE\\n{STR_VAR_1} times!\\p{STR_VAR_3} is a TRAINER who loves\\nto move houses often!",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador mudou a Secret Base\\nde lugar {STR_VAR_1} vez(es)!\\p{STR_VAR_3} é um Treinador que adora se\\nmudar toda hora!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_UsedSplashTitle": {
+    "en": "The SPLASH-Happy TRAINER",
+    "pt": "O Treinador que adora o Splash"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_UsedSplashAction": {
+    "en": "Used SPLASH",
+    "pt": "Usou Splash"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_UsedSplashStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER used SPLASH\\n{STR_VAR_1} times!\\p{STR_VAR_3} is a TRAINER who must love\\nSPLASHING around!",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador usou Splash {STR_VAR_1}\\nvez(es)!\\p{STR_VAR_3} é um Treinador que deve\\nadorar ficar pulando por aí!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_UsedStruggleTitle": {
+    "en": "The Tenacious TRAINER",
+    "pt": "O Treinador persistente"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_UsedStruggleAction": {
+    "en": "Resorted to using STRUGGLE",
+    "pt": "Teve que apelar para o Struggle"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_UsedStruggleStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER had to rely on STRUGGLE\\n{STR_VAR_1} times!\\p{STR_VAR_3} is a tenacious TRAINER\\nwho never gives in to adversity!",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador teve que recorrer ao\\nStruggle {STR_VAR_1} vez(es)!\\p{STR_VAR_3} é um Treinador persistente,\\nque nunca se rende às dificuldades!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_SlotJackpotsTitle": {
+    "en": "The SLOT Champ",
+    "pt": "Campeão dos caça-níqueis"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_SlotJackpotsAction": {
+    "en": "Won the jackpot on the SLOTS",
+    "pt": "Tirou o jackpot nos caça-níqueis"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_SlotJackpotsStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER won the jackpot on\\nthe SLOTS {STR_VAR_1} times.\\p{STR_VAR_3} is a TRAINER who was lucky\\non the SLOTS!",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador tirou o jackpot nos\\ncaça-níqueis {STR_VAR_1} vez(es).\\p{STR_VAR_3} é um Treinador que teve\\nsorte nos caça-níqueis!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_RouletteWinsTitle": {
+    "en": "The ROULETTE Champ",
+    "pt": "Campeão da roleta"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_RouletteWinsAction": {
+    "en": "Had consecutive ROULETTE wins of",
+    "pt": "Ganhou seguido na roleta"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_RouletteWinsStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER won in ROULETTE\\n{STR_VAR_1} times in a row.\\p{STR_VAR_3} was lucky when the ball\\nbounced in ROULETTE!",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador ganhou na roleta\\n{STR_VAR_1} vez(es) seguidas.\\p{STR_VAR_3} teve sorte quando a bolinha\\nquicou na roleta!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_BattleTowerChallengesTitle": {
+    "en": "The BATTLE TOWER Challenger",
+    "pt": "O desafiante da Battle Tower"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_BattleTowerChallengesAction": {
+    "en": "Took the BATTLE TOWER challenge",
+    "pt": "Encarou a Battle Tower"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_BattleTowerChallengesStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER took the BATTLE TOWER\\nchallenge {STR_VAR_1} times!\\p{STR_VAR_3} is a TRAINER who aspires\\nfor excellence in the BATTLE TOWER!",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador encarou o desafio da\\nBattle Tower {STR_VAR_1} vez(es)!\\p{STR_VAR_3} é um Treinador que busca a\\nexcelência na Battle Tower!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_MadePokeblocksTitle": {
+    "en": "The Blend-Loving TRAINER",
+    "pt": "O Treinador que ama misturar"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_MadePokeblocksAction": {
+    "en": "Made {POKEBLOCK}S",
+    "pt": "Fez {POKEBLOCK}s"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_MadePokeblocksStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER made {POKEBLOCK}S\\n{STR_VAR_1} times!\\pThere is none better at using a BERRY\\nBLENDER than {STR_VAR_3}!",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador fez {POKEBLOCK}s {STR_VAR_1}\\nvez(es)!\\pNinguém usa um Berry Blender melhor\\nque {STR_VAR_3}!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_EnteredContestsTitle": {
+    "en": "The CONTEST-Loving TRAINER",
+    "pt": "O Treinador que ama Concursos"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_EnteredContestsAction": {
+    "en": "Entered CONTESTS",
+    "pt": "Participou de Concursos"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_EnteredContestsStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER entered CONTESTS\\n{STR_VAR_1} times!\\p{STR_VAR_3} must love showing off\\nPOKéMON to others!",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador participou de\\nConcursos {STR_VAR_1} vez(es)!\\p{STR_VAR_3} deve adorar exibir os\\nPokémon para os outros!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_WonContestsTitle": {
+    "en": "The CONTEST Master",
+    "pt": "Mestre dos Concursos"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_WonContestsAction": {
+    "en": "Won CONTESTS",
+    "pt": "Venceu Concursos"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_WonContestsStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER won CONTESTS\\n{STR_VAR_1} times!\\p{STR_VAR_3} must be an incredible\\nCONTEST master!",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador venceu Concursos\\n{STR_VAR_1} vez(es)!\\p{STR_VAR_3} deve ter uma maestria\\nincrível nos Concursos!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_TimesShoppedTitle": {
+    "en": "The Happy Shopper",
+    "pt": "Feliz nas compras"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_TimesShoppedAction": {
+    "en": "Shopped",
+    "pt": "Fez compras"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_TimesShoppedStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER bought items in shops\\n{STR_VAR_1} times!\\p{STR_VAR_3} must be one of those\\npeople who are born to shop.",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador comprou itens em\\nlojas {STR_VAR_1} vez(es)!\\p{STR_VAR_3} deve ser uma daquelas\\npessoas que nasceram para comprar."
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_UsedItemFinderTitle": {
+    "en": "The Item-Finding TRAINER",
+    "pt": "O Treinador que acha itens"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_UsedItemFinderAction": {
+    "en": "Used an ITEMFINDER",
+    "pt": "Usou o Itemfinder"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_UsedItemFinderStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER used an ITEMFINDER\\n{STR_VAR_1} times!\\p{STR_VAR_3} must enjoy scouring the\\nground for hidden items!",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador usou o Itemfinder\\n{STR_VAR_1} vez(es)!\\p{STR_VAR_3} deve gostar de vasculhar o\\nchão atrás de itens escondidos!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_TimesRainedTitle": {
+    "en": "The Rain-Soaked TRAINER",
+    "pt": "O Treinador encharcado de chuva"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_TimesRainedAction": {
+    "en": "Got rained on",
+    "pt": "Tomou chuva"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_TimesRainedStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER got soaked by rain\\n{STR_VAR_1} times!\\p{STR_VAR_3}'s charisma must even\\nattract rain!",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador se encharcou na chuva\\n{STR_VAR_1} vez(es)!\\pO carisma de {STR_VAR_3} deve atrair\\naté a chuva!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_CheckedPokedexTitle": {
+    "en": "The Avid POKéDEX Reader",
+    "pt": "Leitor assíduo da Pokédex"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_CheckedPokedexAction": {
+    "en": "Checked a POKéDEX",
+    "pt": "Consultou a Pokédex"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_CheckedPokedexStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER checked a POKéDEX\\n{STR_VAR_1} times!\\p{STR_VAR_3} must love inspecting\\nPOKéMON in a POKéDEX!",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador consultou a Pokédex\\n{STR_VAR_1} vez(es)!\\p{STR_VAR_3} deve adorar examinar os\\nPokémon na Pokédex!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_ReceivedRibbonsTitle": {
+    "en": "The RIBBON Collector",
+    "pt": "Colecionador de Fitas"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_ReceivedRibbonsAction": {
+    "en": "Received RIBBONS",
+    "pt": "Recebeu Fitas"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_ReceivedRibbonsStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER received RIBBONS\\n{STR_VAR_1} times!\\p{STR_VAR_3} must be a TRAINER who\\nloves to collect RIBBONS!",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador recebeu Fitas\\n{STR_VAR_1} vez(es)!\\p{STR_VAR_3} deve ser um Treinador que\\nadora colecionar Fitas!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_LedgesJumpedTitle": {
+    "en": "The Ledge-Jumping TRAINER",
+    "pt": "O Treinador que pula barrancos"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_LedgesJumpedAction": {
+    "en": "Jumped down ledges",
+    "pt": "Pulou barrancos"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_LedgesJumpedStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER jumped down ledges\\n{STR_VAR_1} times!\\pIf there's a ledge to be jumped,\\n{STR_VAR_3} can't ignore it!",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador pulou barrancos\\n{STR_VAR_1} vez(es)!\\pSe há um barranco para pular,\\n{STR_VAR_3} não resiste!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_TVWatchedTitle": {
+    "en": "The Legendary TV Viewer",
+    "pt": "O telespectador lendário"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_TVWatchedAction": {
+    "en": "Watched TV",
+    "pt": "Assistiu à TV"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_TVWatchedStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER watched TV\\n{STR_VAR_1} times!\\p{STR_VAR_3} must love watching TV!",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador assistiu à TV\\n{STR_VAR_1} vez(es)!\\p{STR_VAR_3} deve adorar ver TV!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_CheckedClockTitle": {
+    "en": "The Time-Conscious TRAINER",
+    "pt": "O Treinador de olho na hora"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_CheckedClockAction": {
+    "en": "Checked the time",
+    "pt": "Olhou as horas"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_CheckedClockStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER checked the time\\n{STR_VAR_1} times!\\p{STR_VAR_3} must be a punctual TRAINER\\nwho's conscious of the time.",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador olhou as horas\\n{STR_VAR_1} vez(es)!\\p{STR_VAR_3} deve ser um Treinador\\npontual, sempre de olho na hora."
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_WonLotteryTitle": {
+    "en": "The POKéMON LOTTERY Wizard",
+    "pt": "O mago da loteria Pokémon"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_WonLotteryAction": {
+    "en": "Won POKéMON LOTTERIES",
+    "pt": "Ganhou loterias Pokémon"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_WonLotteryStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER won POKéMON LOTTERIES\\n{STR_VAR_1} times!\\p{STR_VAR_3} must have many friends\\nto trade POKéMON with!",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador ganhou loterias\\nPokémon {STR_VAR_1} vez(es)!\\p{STR_VAR_3} deve ter muitos amigos com\\nquem trocar Pokémon!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_UsedDaycareTitle": {
+    "en": "The DAY CARE-Using Trainer",
+    "pt": "O Treinador que usa o Day Care"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_UsedDaycareAction": {
+    "en": "Left POKéMON at the DAY CARE",
+    "pt": "Deixou Pokémon no Day Care"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_UsedDaycareStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER left POKéMON with the\\nDAY CARE {STR_VAR_1} times!\\p{STR_VAR_3} must be a real go-getter\\nwho raises POKéMON aggressively!",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador deixou Pokémon no Day\\nCare {STR_VAR_1} vez(es)!\\p{STR_VAR_3} deve ter muita iniciativa e\\ncriar Pokémon com toda a energia!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_RodeCableCarTitle": {
+    "en": "The CABLE CAR-Loving TRAINER",
+    "pt": "O Treinador que ama o Cable Car"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_RodeCableCarAction": {
+    "en": "Rode the CABLE CAR",
+    "pt": "Andou de Cable Car"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_RodeCableCarStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER rode the CABLE CAR\\n{STR_VAR_1} times!\\p{STR_VAR_3} must be a busy TRAINER\\nwho's up and down all the time!",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador andou de Cable Car\\n{STR_VAR_1} vez(es)!\\p{STR_VAR_3} deve ser um Treinador\\nocupado, que vive subindo e\\ldescendo!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_HotSpringsTitle": {
+    "en": "The Hot Spring-Loving TRAINER",
+    "pt": "O Treinador que ama fontes termais"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_HotSpringsAction": {
+    "en": "Bathed in hot springs",
+    "pt": "Banhou-se em fontes termais"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_HotSpringsStory": {
+    "en": "This is a tale of a TRAINER\\nnamed {STR_VAR_3}.\\pThis TRAINER bathed in hot springs\\n{STR_VAR_1} times!\\p{STR_VAR_3} must be a TRAINER with\\nbaby-smooth skin!",
+    "pt": "Esta é a história de um Treinador de\\nnome {STR_VAR_3}.\\pEste Treinador se banhou em fontes\\ntermais {STR_VAR_1} vez(es)!\\p{STR_VAR_3} deve ser um Treinador com\\npele de bebê!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_HearMyStory": {
+    "en": "I'm GIDDY!\\nI have a scintillating story for you!\\pWould you like to hear my story?",
+    "pt": "Eu sou o Giddy!\\nTenho uma história brilhante para\\lvocê!\\pQuer ouvir a minha história?"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_GiddyFeelingTheBlues": {
+    "en": "Oh…\\nYou've left me feeling the blues…",
+    "pt": "Oh…\\nVocê me deixou na maior tristeza…"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_AlsoIWasThinking": {
+    "en": "Also, I was thinking…",
+    "pt": "E eu também estava pensando…"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_WeShouldChatAgain": {
+    "en": "That's about it, I think…\\pWe should chat again!\\nBye-bye!",
+    "pt": "Acho que é mais ou menos isso…\\pA gente devia conversar de novo!\\nTchauzinho!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_WouldYouLikeToHearMySong": {
+    "en": "Hi, I'm the BARD.\\nWould you like to hear my song?",
+    "pt": "Oi, eu sou o Bard.\\nQuer ouvir a minha música?"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_BardFeelingTheBlues1": {
+    "en": "Oh…\\nYou've left me feeling the blues…",
+    "pt": "Oh…\\nVocê me deixou na maior tristeza…"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_WishICouldPlaySongForOthers": {
+    "en": "Oh, what a moving song…\\nI wish I could play it for others…",
+    "pt": "Oh, que música comovente…\\nEu queria poder tocá-la para outras\\lpessoas…"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_WouldYouLikeToWriteSomeLyrics": {
+    "en": "So?\\nHow do you like my song?\\pBut I'm none too happy about\\nthe lyrics.\\pHow would you like to write some\\nnew lyrics for me?",
+    "pt": "E aí?\\nO que achou da minha música?\\pMas eu não estou nada contente com a\\nletra.\\pQue tal você escrever uma letra nova\\npara mim?"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_BardFeelingTheBlues2": {
+    "en": "Oh…\\nYou've left me feeling the blues…",
+    "pt": "Oh…\\nVocê me deixou na maior tristeza…"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_LetMeSingItForYou": {
+    "en": "Thank you kindly!\\nLet me sing it for you.",
+    "pt": "Muito obrigado!\\nVou cantar para você."
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_ThatHowYouWantedSongToGo": {
+    "en": "Was that how you wanted your song\\nto go?",
+    "pt": "Era assim que você queria que a sua\\nmúsica ficasse?"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_IllSingThisSongForAWhile": {
+    "en": "Okay! That's it, then.\\nI'll sing this song for a while.",
+    "pt": "Certo! Então é isso.\\nVou cantar esta música por um tempo."
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_TeachWhatsHipAndHappening": {
+    "en": "Hey, yo! They call me the HIPSTER.\\nI'll teach you what's hip and happening.",
+    "pt": "E aí, beleza? Me chamam de Hipster.\\nVou te ensinar o que está na moda."
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_IAlreadyTaughtYou": {
+    "en": "But, hey, I taught you what's hip and\\nhappening already.\\pI'd like to spread the good word to\\nother folks.",
+    "pt": "Mas, ei, eu já te ensinei o que está\\nna moda.\\pQuero espalhar a novidade para\\noutras pessoas."
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_IveGotNothingNewToTeach": {
+    "en": "But, hey, you already know a lot about\\nwhat's hip and happening.\\pI've got nothing new to teach you!",
+    "pt": "Mas, ei, você já sabe tudo sobre o\\nque está na moda.\\pNão tenho nada de novo para te\\nensinar!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_HaveYouHeardOfWord": {
+    "en": "Hey, have you heard about\\n“{STR_VAR_1}”?\\pWhat's it mean? Well…\\nAsk your daddy or mommy, okay?",
+    "pt": "Ei, já ouviu falar de \"{STR_VAR_1}\"?\\pO que quer dizer? Bom…\\nPergunte ao papai ou à mamãe, tá?"
+  },
+  "GiddyText_SoPretty": {
+    "en": " so pretty!",
+    "pt": " uma lindeza!"
+  },
+  "GiddyText_SoDarling": {
+    "en": " so darling!",
+    "pt": " um amor!"
+  },
+  "GiddyText_SoRelaxed": {
+    "en": " so relaxed!",
+    "pt": " tão relaxante!"
+  },
+  "GiddyText_SoSunny": {
+    "en": " so sunny!",
+    "pt": " tão alegre!"
+  },
+  "GiddyText_SoDesirable": {
+    "en": " so desirable!",
+    "pt": " tão desejável!"
+  },
+  "GiddyText_SoExciting": {
+    "en": " so exciting!",
+    "pt": " tão empolgante!"
+  },
+  "GiddyText_SoAmusing": {
+    "en": " so amusing!",
+    "pt": " uma diversão!"
+  },
+  "GiddyText_SoMagical": {
+    "en": " so magical!",
+    "pt": " pura magia!"
+  },
+  "GiddyText_Is": {
+    "en": " is",
+    "pt": " é"
+  },
+  "GiddyText_DontYouAgree": {
+    "en": "\\nDon't you agree?",
+    "pt": "Você não concorda?"
+  },
+  "GiddyText_ISoWantToGoOnAVacation": {
+    "en": "I so want to go on a vacation.\\nWould you happen to know a nice place?",
+    "pt": "Eu queria tanto sair de férias.\\nVocê por acaso conhece um lugar\\llegal?"
+  },
+  "GiddyText_IBoughtCrayonsWith120Colors": {
+    "en": "I bought crayons with 120 colors!\\nDon't you think that's nice?",
+    "pt": "Comprei giz de cera de 120 cores!\\nNão acha isso legal?"
+  },
+  "GiddyText_WouldntItBeNiceIfWeCouldFloat": {
+    "en": "Wouldn't it be nice if we could float\\naway on a cloud of bubbles?",
+    "pt": "Não seria legal se a gente pudesse\\nsair flutuando numa nuvem de bolhas?"
+  },
+  "GiddyText_WhenYouWriteOnASandyBeach": {
+    "en": "When you write on a sandy beach,\\nthey wash away. It makes me sad.",
+    "pt": "Quando a gente escreve na areia da\\npraia, o mar apaga tudo. Isso me\\ldeixa triste."
+  },
+  "GiddyText_WhatsTheBottomOfTheSeaLike": {
+    "en": "What's the bottom of the sea like?\\nJust once I would so love to go!",
+    "pt": "Como será o fundo do mar?\\nEu adoraria ir lá, nem que fosse uma\\lvez só!"
+  },
+  "GiddyText_WhenYouSeeTheSettingSunDoesIt": {
+    "en": "When you see the setting sun, does it\\nmake you want to go home?",
+    "pt": "Quando você vê o pôr do sol, dá\\nvontade de voltar para casa?"
+  },
+  "GiddyText_LyingBackInTheGreenGrass": {
+    "en": "Lying back in the green grass…\\nOh, it's so, so nice!",
+    "pt": "Ficar deitado na grama verdinha…\\nOh, é tão, tão gostoso!"
+  },
+  "GiddyText_SecretBasesAreSoWonderful": {
+    "en": "SECRET BASES are so wonderful!\\nCan't you feel the excitement?",
+    "pt": "As Secret Bases são tão\\nmaravilhosas!\\lVocê não sente a empolgação?"
+  }
+}

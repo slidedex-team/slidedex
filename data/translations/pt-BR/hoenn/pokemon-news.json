@@ -1,0 +1,50 @@
+{
+  "gPokeNewsTextSlateport_Upcoming": {
+    "en": "Greetings!\\nIt's time for POKéMON NEWS.\\pSLATEPORT's most popular kind of guy,\\nthe ENERGY GURU, is in the news again!\\pHe promises to, “Stupendously go for\\nit in just this many days: {STR_VAR_1}!”\\pWhile he refused to elaborate on what\\nhe will stupendously go for, the\\lENERGY GURU advised, “Save up your\\lmoney. That'll be good…”\\pIt sounds like a trip to SLATEPORT\\nwould be well worth your while that day.\\pThat's the news on POKéMON NEWS.",
+    "pt": "Saudações!\\nEstá na hora do Pokémon News.\\pO cara mais popular de Slateport, o\\nEnergy Guru, é notícia de novo!\\pEle promete \"arrebentar de um jeito\\nestupendo daqui a apenas {STR_VAR_1}\\ldia(s)!\"\\pEmbora não tenha explicado em que\\nvai arrebentar, o Energy Guru\\laconselhou: \"Economizem dinheiro.\\lVai ser bom…\"\\pParece que vai valer muito a pena\\ndar um pulo em Slateport nesse dia.\\pEssas foram as notícias do Pokémon\\nNews."
+  },
+  "gPokeNewsTextSlateport_Ongoing": {
+    "en": "Greetings!\\nIt's time for POKéMON NEWS.\\pThis is the news you've all been\\nwaiting for!\\pSLATEPORT'S ENERGY GURU is going\\nfor it stupendously in the MARKET!\\pHe promises unbeatable bargain\\nprices on CALCIUM and PROTEIN!\\pA trip to SLATEPORT CITY sounds\\nworthwhile. Why not visit and shop\\lto your heart's content?\\pThat's the news on POKéMON NEWS.",
+    "pt": "Saudações!\\nEstá na hora do Pokémon News.\\pEsta é a notícia que todos\\nesperavam!\\pO Energy Guru de Slateport está\\narrebentando no mercado!\\pEle promete preços imbatíveis em\\nCalcium e Protein!\\pParece que vale a pena ir a\\nSlateport City. Que tal passar lá e\\lcomprar até cansar?\\pEssas foram as notícias do Pokémon\\nNews."
+  },
+  "gPokeNewsTextSlateport_Ending": {
+    "en": "Greetings!\\nIt's time for POKéMON NEWS.\\pThis is the news you've all been\\nwaiting for!\\pSLATEPORT'S ENERGY GURU is going\\nfor it stupendously in the MARKET!\\pHe promises unbeatable bargain\\nprices on CALCIUM and PROTEIN!\\pAccording to the ENERGY GURU, he\\nstill has ample merchandise left.\\pWhy not visit SLATEPORT CITY for\\na most enjoyable shopping trip?\\pThat's the news on POKéMON NEWS.",
+    "pt": "Saudações!\\nEstá na hora do Pokémon News.\\pEsta é a notícia que todos\\nesperavam!\\pO Energy Guru de Slateport está\\narrebentando no mercado!\\pEle promete preços imbatíveis em\\nCalcium e Protein!\\pSegundo o Energy Guru, ainda sobra\\nmuita mercadoria.\\pQue tal visitar Slateport City para\\numas compras muito agradáveis?\\pEssas foram as notícias do Pokémon\\nNews."
+  },
+  "gPokeNewsTextGameCorner_Upcoming": {
+    "en": "Greetings!\\nIt's time for POKéMON NEWS.\\pIt's approaching!\\nIt's finally coming!\\pThe GAME CORNER's service day will be\\nhere in just this many days: {STR_VAR_1}!\\pEven those who are usually unlucky\\nmay be lucky on this particular day!\\pThat's the news on POKéMON NEWS.",
+    "pt": "Saudações!\\nEstá na hora do Pokémon News.\\pEstá chegando!\\nFinalmente está chegando!\\pO dia especial do Game Corner é\\ndaqui a apenas {STR_VAR_1} dia(s)!\\pAté quem costuma ter azar pode ter\\nsorte nesse dia!\\pEssas foram as notícias do Pokémon\\nNews."
+  },
+  "gPokeNewsTextGameCorner_Ongoing": {
+    "en": "Greetings!\\nIt's time for POKéMON NEWS.\\pIt's here!\\nIt's finally arrived!\\pGAME CORNER's service day has finally\\narrived!\\pCould you be lucky at the SLOTS \\nand ROULETTE?\\pThe location is MAUVILLE CITY.\\nThis is the place!\\pThat's the news on POKéMON NEWS.",
+    "pt": "Saudações!\\nEstá na hora do Pokémon News.\\pChegou!\\nFinalmente chegou!\\pChegou enfim o dia especial do Game\\nCorner!\\pSerá que você vai ter sorte nos\\ncaça-níqueis e na roleta?\\pO endereço é Mauville City.\\nÉ lá que tudo acontece!\\pEssas foram as notícias do Pokémon\\nNews."
+  },
+  "gPokeNewsTextGameCorner_Ending": {
+    "en": "Greetings!\\nIt's time for POKéMON NEWS.\\pIt's here!\\nIt's finally arrived!\\pGAME CORNER's service day has finally\\narrived!\\pCould you be lucky at the SLOTS\\nand ROULETTE?\\pTime is limited and has almost run out.\\nThe location is MAUVILLE CITY.\\pThat's the news on POKéMON NEWS.",
+    "pt": "Saudações!\\nEstá na hora do Pokémon News.\\pChegou!\\nFinalmente chegou!\\pChegou enfim o dia especial do Game\\nCorner!\\pSerá que você vai ter sorte nos\\ncaça-níqueis e na roleta?\\pO tempo é limitado e já está quase\\nacabando.\\lO endereço é Mauville City.\\pEssas foram as notícias do Pokémon\\nNews."
+  },
+  "gPokeNewsTextLilycove_Upcoming": {
+    "en": "Greetings!\\nIt's time for POKéMON NEWS.\\pWe've just received wonderful news\\nfrom LILYCOVE DEPARTMENT STORE.\\pThe DEPARTMENT STORE's clear-out sale\\nwill be in just this many days: {STR_VAR_1}!\\pThat thingamajig or that doodad that\\nyou've always wanted could be yours!\\pThat's the news on POKéMON NEWS.",
+    "pt": "Saudações!\\nEstá na hora do Pokémon News.\\pAcabamos de receber uma ótima\\nnotícia da Lilycove Department\\lStore.\\pA liquidação da Department Store\\nserá daqui a apenas {STR_VAR_1} dia(s)!\\pAquele troço ou aquela coisinha que\\nvocê sempre quis pode ser seu!\\pEssas foram as notícias do Pokémon\\nNews."
+  },
+  "gPokeNewsTextLilycove_Ongoing": {
+    "en": "Greetings!\\nIt's time for POKéMON NEWS.\\pThis is the news you've all been\\nwaiting for!\\pLILYCOVE DEPARTMENT STORE's clear-out\\nsale has finally arrived!\\pAll the thingamajigs and doodads that\\nyou've always dreamt about…\\pYou may be in for fateful encounters\\nwith them all!\\pThat's the news on POKéMON NEWS.",
+    "pt": "Saudações!\\nEstá na hora do Pokémon News.\\pEsta é a notícia que todos\\nesperavam!\\pChegou enfim a liquidação da\\nLilycove Department Store!\\pTodos os troços e coisinhas com que\\nvocê sempre sonhou…\\pPode ser que o destino marque o seu\\nencontro com todos eles!\\pEssas foram as notícias do Pokémon\\nNews."
+  },
+  "gPokeNewsTextLilycove_Ending": {
+    "en": "Greetings!\\nIt's time for POKéMON NEWS.\\pThis is the news you've all been\\nwaiting for!\\pLILYCOVE DEPARTMENT STORE's clear-out\\nsale has finally arrived!\\pAll the thingamajigs and doodads that\\nyou've always dreamt about…\\pYou may be in for fateful encounters\\nwith them all!\\pThat's the news on POKéMON NEWS.",
+    "pt": "Saudações!\\nEstá na hora do Pokémon News.\\pEsta é a notícia que todos\\nesperavam!\\pChegou enfim a liquidação da\\nLilycove Department Store!\\pTodos os troços e coisinhas com que\\nvocê sempre sonhou…\\pPode ser que o destino marque o seu\\nencontro com todos eles!\\pEssas foram as notícias do Pokémon\\nNews."
+  },
+  "gPokeNewsTextBlendMaster_Upcoming": {
+    "en": "Greetings!\\nIt's time for POKéMON NEWS.\\pWe have big news for everyone\\ninvolved in the making of {POKEBLOCK}S.\\pThe legendary BLEND MASTER will be\\nappearing in LILYCOVE CITY with just\\la mere {STR_VAR_1}-day wait to go!\\pThe BLEND MASTER is said to be\\nthe best in all HOENN when it comes to\\lspinning a BERRY BLENDER.\\pThose people who want to make great\\n{POKEBLOCK}S or see the MASTER in action\\lare urged to save their BERRIES.\\pThat's the news on POKéMON NEWS.",
+    "pt": "Saudações!\\nEstá na hora do Pokémon News.\\pTemos uma grande notícia para todos\\nos que fazem {POKEBLOCK}s.\\pO lendário Blend Master vai aparecer\\nem Lilycove City daqui a apenas\\l{STR_VAR_1} dia(s)!\\pDizem que o Blend Master é o melhor\\nde toda Hoenn na hora de girar um\\lBerry Blender.\\pQuem quer fazer ótimos {POKEBLOCK}s ou ver o\\nmestre em ação deve guardar as suas\\lBerries.\\pEssas foram as notícias do Pokémon\\nNews."
+  },
+  "gPokeNewsTextBlendMaster_Ongoing": {
+    "en": "Greetings!\\nIt's time for POKéMON NEWS.\\pWe have big news for everyone\\ninvolved in the making of {POKEBLOCK}S.\\pThe legendary BLEND MASTER has\\nfinally appeared!\\pThe BLEND MASTER is spinning\\nthe BERRY BLENDER at the LILYCOVE\\lCONTEST HALL.\\pThose people who want to make great\\n{POKEBLOCK}S or see the MASTER in action\\lshould hurry to LILYCOVE.\\pThat's the news on POKéMON NEWS.",
+    "pt": "Saudações!\\nEstá na hora do Pokémon News.\\pTemos uma grande notícia para todos\\nos que fazem {POKEBLOCK}s.\\pO lendário Blend Master finalmente\\napareceu!\\pO Blend Master está girando o Berry\\nBlender no salão de Concursos de\\lLilycove.\\pQuem quer fazer ótimos {POKEBLOCK}s ou ver o\\nmestre em ação deve correr para\\lLilycove.\\pEssas foram as notícias do Pokémon\\nNews."
+  },
+  "gPokeNewsTextBlendMaster_Ending": {
+    "en": "Greetings!\\nIt's time for POKéMON NEWS.\\pIt's incredible!\\nToo incredible, even!\\pThe BERRY BLENDER is spinning at\\na dizzying pace!\\pThe BLEND MASTER has lived up to\\nhis reputation!\\pThe BLEND MASTER will soon be\\nleaving LILYCOVE.\\pIf you haven't seen the MASTER in\\naction, don't waste this chance!\\lHead to LILYCOVE right now!\\pThat's the news on POKéMON NEWS.",
+    "pt": "Saudações!\\nEstá na hora do Pokémon News.\\pÉ incrível!\\nIncrível até demais!\\pO Berry Blender está girando numa\\nvelocidade estonteante!\\pO Blend Master fez jus à sua fama!\\pO Blend Master logo vai embora de\\nLilycove.\\pSe você ainda não viu o mestre em\\nação, não perca esta chance!\\lCorra para Lilycove agora mesmo!\\pEssas foram as notícias do Pokémon\\nNews."
+  }
+}

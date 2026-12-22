@@ -1,0 +1,46 @@
+{
+  "ShoalCave_LowTideLowerRoom_Text_CanOvercomeColdWithFocus": {
+    "en": "The penetrating cold around these\\nparts is an impediment to training.\\pBut with focus, one can overcome!\\pWith this FOCUS BAND, buckle down and\\nwithstand the cold!",
+    "pt": "O frio penetrante destas bandas é um\\nobstáculo ao treino.\\pMas, com foco, dá para superar!\\pCom esta Focus Band, aguente firme e\\nresista ao frio!"
+  },
+  "ShoalCave_LowTideLowerRoom_Text_EverythingStartsWithFocus": {
+    "en": "Everything starts with focus!",
+    "pt": "Tudo começa com o foco!"
+  },
+  "ShoalCave_LowTideEntranceRoom_Text_AreYouPlanningOnGoingInThere": {
+    "en": "Are you planning on going deep\\nin there?\\pHow about bringing me back some\\nSHOAL SALT and SHOAL SHELLS?\\pI can make you something good if\\nyou bring me the ingredients.",
+    "pt": "Está pensando em ir lá no fundo?\\pQue tal me trazer uns Shoal Salts e\\numas Shoal Shells?\\pPosso fazer uma coisa boa para você,\\nse me trouxer os ingredientes."
+  },
+  "ShoalCave_LowTideEntranceRoom_Text_BringMe4ShoalSaltAndShells": {
+    "en": "If you bring me four each of the\\nSHOAL SALT and SHOAL SHELLS,\\lI can make you a SHELL BELL…\\pYou can get those ingredients\\nevery day.",
+    "pt": "Se você me trouxer quatro Shoal\\nSalts e quatro Shoal Shells, posso\\lfazer um Shell Bell para você…\\pDá para conseguir esses ingredientes\\ntodo dia."
+  },
+  "ShoalCave_LowTideEntranceRoom_Text_WouldYouLikeShellBell": {
+    "en": "Oh, hey! SHOAL SALT and SHOAL SHELLS!\\nAnd enough of them, too!\\pWould you like me to make you\\na SHELL BELL with them?",
+    "pt": "Ah, olha só! Shoal Salt e Shoal\\nShells!\\lE na quantidade certa!\\pQuer que eu faça um Shell Bell para\\nvocê com eles?"
+  },
+  "ShoalCave_LowTideEntranceRoom_Text_MakeShellBellRightAway": {
+    "en": "All righty, then! I'll make you\\na SHELL BELL right away.\\p… … … … … … … …\\n… … … … … … … …\\pThere! Done!",
+    "pt": "Muito bem, então! Vou fazer um Shell\\nBell agora mesmo.\\p… … … … … … … …\\n… … … … … … … …\\pAí está! Pronto!"
+  },
+  "ShoalCave_LowTideEntranceRoom_Text_ExplainShellBell": {
+    "en": "Have a POKéMON hold on to that.\\nIt'll love it, that's for certain.\\pWhy, the SHELL BELL's chime…\\nIt's simply sublime!\\pYou can get its ingredients every day,\\nso I can make you more.",
+    "pt": "Faça um Pokémon segurar isso.\\nEle vai adorar, com toda a certeza.\\pOra, o som do Shell Bell…\\nÉ simplesmente sublime!\\pDá para conseguir os ingredientes\\ntodo dia, então posso fazer mais\\lpara você."
+  },
+  "ShoalCave_LowTideEntranceRoom_Text_WantedToMakeShellBell": {
+    "en": "Oh… Is that so…\\nI wanted to make a SHELL BELL…",
+    "pt": "Ah… É mesmo…\\nEu queria fazer um Shell Bell…"
+  },
+  "ShoalCave_LowTideEntranceRoom_Text_NoSpaceInYourBag": {
+    "en": "You don't have space in your BAG\\nif I were to make it for you.\\pYou should make room and come back\\nfor a SHELL BELL.",
+    "pt": "Você não teria espaço na Mochila se\\neu fizesse um para você.\\pAbra espaço e volte para buscar um\\nShell Bell."
+  },
+  "ShoalCave_Text_WasShoalSaltNowNothing": {
+    "en": "There was some SHOAL SALT here.\\nBut, there's nothing here now.",
+    "pt": "Havia um pouco de Shoal Salt aqui.\\nMas agora não há mais nada."
+  },
+  "ShoalCave_Text_WasShoallShellNowNothing": {
+    "en": "There was a SHOAL SHELL here.\\nBut, there's nothing here now.",
+    "pt": "Havia uma Shoal Shell aqui.\\nMas agora não há mais nada."
+  }
+}

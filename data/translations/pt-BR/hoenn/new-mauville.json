@@ -1,0 +1,26 @@
+{
+  "NewMauville_Entrance_Text_DoorIsLocked": {
+    "en": "The door is locked.",
+    "pt": "A porta está trancada."
+  },
+  "NewMauville_Entrance_Text_UseBasementKey": {
+    "en": "Use the BASEMENT KEY?",
+    "pt": "Usar a Basement Key?"
+  },
+  "NewMauville_Entrance_Text_UsedBasementKey": {
+    "en": "{PLAYER} used the BASEMENT KEY.\\pThe door opened!",
+    "pt": "{PLAYER} usou a Basement Key.\\pA porta se abriu!"
+  },
+  "NewMauville_Inside_Text_GeneratorRadiatingHeat": {
+    "en": "The generator is radiating heat that\\ncan be felt even at a distance.\\pIt looks like it should be turned off\\nas soon as possible.",
+    "pt": "O gerador está irradiando um calor\\nque dá para sentir até de longe.\\pParece que ele deveria ser desligado\\no mais rápido possível."
+  },
+  "NewMauville_Inside_Text_GeneratorQuietedDown": {
+    "en": "The generator quieted down.",
+    "pt": "O gerador ficou mais quieto."
+  },
+  "NewMauville_Inside_Text_SteppedOnSwitchGeneratorStopped": {
+    "en": "{PLAYER} stepped on the switch.\\pClick…\\p… … … … … … … …\\n… … … … … … … …\\pThe generator appears to have\\nstopped…",
+    "pt": "{PLAYER} pisou no interruptor.\\pClique…\\p… … … … … … … …\\n… … … … … … … …\\pParece que o gerador parou…"
+  }
+}

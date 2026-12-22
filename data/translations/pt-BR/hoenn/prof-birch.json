@@ -1,0 +1,138 @@
+{
+  "gText_Birch_Welcome": {
+    "en": "Hi! Sorry to keep you waiting!\\pWelcome to the world of POKéMON!\\pMy name is BIRCH.\\pBut everyone calls me the POKéMON\\nPROFESSOR.\\p",
+    "pt": "Oi! Desculpe a demora!\\pBoas-vindas ao mundo dos Pokémon!\\pO meu nome é Birch.\\pMas todo mundo me chama de Professor\\nPokémon.\\p"
+  },
+  "gText_Birch_Pokemon": {
+    "en": "This is what we call a “POKéMON.”\\p\\n",
+    "pt": "Isto é o que chamamos de \"Pokémon\".\\p\\n"
+  },
+  "gText_Birch_MainSpeech": {
+    "en": "This world is widely inhabited by\\ncreatures known as POKéMON.\\pWe humans live alongside POKéMON,\\nat times as friendly playmates, and\\lat times as cooperative workmates.\\pAnd sometimes, we band together\\nand battle others like us.\\pBut despite our closeness, we don't\\nknow everything about POKéMON.\\pIn fact, there are many, many\\nsecrets surrounding POKéMON.\\pTo unravel POKéMON mysteries,\\nI've been undertaking research.\\lThat's what I do.\\p",
+    "pt": "Este mundo é amplamente habitado por\\ncriaturas conhecidas como Pokémon.\\pNós, humanos, vivemos ao lado dos\\nPokémon, às vezes como companheiros\\lde brincadeira, às vezes como\\lcolegas de trabalho.\\pE, de vez em quando, nos unimos para\\nbatalhar com outros como nós.\\pMas, mesmo com toda essa\\nproximidade, não sabemos tudo sobre\\los Pokémon.\\pNa verdade, há muitos e muitos\\nsegredos em torno dos Pokémon.\\pPara desvendar os mistérios dos\\nPokémon, eu faço pesquisas.\\lÉ esse o meu trabalho.\\p"
+  },
+  "gText_Birch_AndYouAre": {
+    "en": "And you are?",
+    "pt": "E você, quem é?"
+  },
+  "gText_Birch_BoyOrGirl": {
+    "en": "Are you a boy?\\nOr are you a girl?",
+    "pt": "Você é menino?\\nOu é menina?"
+  },
+  "gText_Birch_WhatsYourName": {
+    "en": "All right.\\nWhat's your name?",
+    "pt": "Muito bem.\\nQual é o seu nome?"
+  },
+  "gText_Birch_SoItsPlayer": {
+    "en": "So it's {PLAYER}{KUN}?",
+    "pt": "Então é {PLAYER}{KUN}?"
+  },
+  "gText_Birch_YourePlayer": {
+    "en": "Ah, okay!\\pYou're {PLAYER}{KUN} who's moving to my\\nhometown of LITTLEROOT.\\lI get it now!\\p",
+    "pt": "Ah, certo!\\pÉ você, {PLAYER}{KUN}, que está de mudança\\npara Littleroot, a minha cidade.\\lAgora entendi!\\p"
+  },
+  "gText_Birch_AreYouReady": {
+    "en": "All right, are you ready?\\pYour very own adventure is about\\nto unfold.\\pTake courage, and leap into the\\nworld of POKéMON where dreams,\\ladventure, and friendships await!\\pWell, I'll be expecting you later.\\nCome see me in my POKéMON LAB.\\p",
+    "pt": "Muito bem, tudo pronto?\\pA sua própria aventura está prestes\\na começar.\\pTenha coragem e entre de cabeça no\\nmundo dos Pokémon, onde sonhos,\\laventuras e amizades esperam por\\lvocê!\\pBom, espero você mais tarde.\\nVenha me ver no meu Laboratório\\lPokémon.\\p"
+  },
+  "gBirchDexRatingText_AreYouCurious": {
+    "en": "PROF. BIRCH: Ah, {PLAYER}{KUN}!\\pAre you curious about how your\\nPOKéDEX is coming along?",
+    "pt": "Prof. Birch: Ah, {PLAYER}{KUN}!\\pQuer saber como anda a sua Pokédex?"
+  },
+  "gBirchDexRatingText_Cancel": {
+    "en": "Hm? Oh, you haven't caught enough\\nPOKéMON to make it worthwhile.",
+    "pt": "Hm? Ah, você ainda não pegou Pokémon\\nsuficientes para valer a pena."
+  },
+  "gBirchDexRatingText_SoYouveSeenAndCaught": {
+    "en": "Hmhm…\\pSo, you've seen {STR_VAR_1} POKéMON,\\nand you've caught {STR_VAR_2} POKéMON…",
+    "pt": "Hmhm…\\pEntão você já viu {STR_VAR_1} Pokémon e\\njá capturou {STR_VAR_2} Pokémon…"
+  },
+  "gBirchDexRatingText_LessThan10": {
+    "en": "Go into grassy areas more and look\\nfor POKéMON more carefully.",
+    "pt": "Entre mais na grama e procure os\\nPokémon com mais atenção."
+  },
+  "gBirchDexRatingText_LessThan20": {
+    "en": "I guess you're getting the hang\\nof it. But, it gets harder from here.",
+    "pt": "Acho que você está pegando o jeito.\\nMas daqui para a frente fica mais\\ldifícil."
+  },
+  "gBirchDexRatingText_LessThan30": {
+    "en": "Some POKéMON only appear in\\ncertain areas.\\lYou must be persistent.",
+    "pt": "Alguns Pokémon só aparecem em certas\\náreas.\\lVocê tem que insistir."
+  },
+  "gBirchDexRatingText_LessThan40": {
+    "en": "Well, it could use more quantity,\\nbut this is looking more like\\la POKéDEX now.",
+    "pt": "Bom, podia ter mais quantidade, mas\\nagora isto está com mais cara de\\lPokédex."
+  },
+  "gBirchDexRatingText_LessThan50": {
+    "en": "This is coming along pretty good.\\nKeep up the effort.",
+    "pt": "Está ficando muito boa.\\nContinue se esforçando."
+  },
+  "gBirchDexRatingText_LessThan60": {
+    "en": "Are you using any RODS?\\nThere are many POKéMON in the sea.",
+    "pt": "Você está usando alguma vara de\\npescar?\\lHá muitos Pokémon no mar."
+  },
+  "gBirchDexRatingText_LessThan70": {
+    "en": "Instead of just catching POKéMON,\\nhow about making them evolve, too?",
+    "pt": "Em vez de só capturar Pokémon, que\\ntal fazê-los evoluir também?"
+  },
+  "gBirchDexRatingText_LessThan80": {
+    "en": "This is going to be a fantastic\\nPOKéDEX.\\lThat's the feeling I'm getting.",
+    "pt": "Esta vai ser uma Pokédex fantástica.\\nÉ o que eu estou sentindo."
+  },
+  "gBirchDexRatingText_LessThan90": {
+    "en": "You've collected this many…\\nYour talent is remarkable!",
+    "pt": "Você já juntou tantos assim…\\nO seu talento é notável!"
+  },
+  "gBirchDexRatingText_LessThan100": {
+    "en": "Have you visited the SAFARI ZONE?\\pI hear there are some POKéMON that\\ncan only be caught there.",
+    "pt": "Você já visitou a Safari Zone?\\pOuvi dizer que alguns Pokémon só\\npodem ser capturados lá."
+  },
+  "gBirchDexRatingText_LessThan110": {
+    "en": "You've finally reached\\nthe 100-kind mark.\\pThis is an impressive POKéDEX!",
+    "pt": "Você finalmente chegou à marca de\\n100 espécies.\\pÉ uma Pokédex impressionante!"
+  },
+  "gBirchDexRatingText_LessThan120": {
+    "en": "There might be POKéMON that can be\\nfound using ROCK SMASH.",
+    "pt": "Talvez existam Pokémon que só dá\\npara achar usando Rock Smash."
+  },
+  "gBirchDexRatingText_LessThan130": {
+    "en": "You should get some more POKéMON\\nby trading with others.",
+    "pt": "Você devia conseguir mais Pokémon\\nfazendo trocas com outras pessoas."
+  },
+  "gBirchDexRatingText_LessThan140": {
+    "en": "I've heard of POKéMON that evolve\\nwhen they come to fully love their\\lTRAINERS.",
+    "pt": "Ouvi falar de Pokémon que evoluem\\nquando passam a amar de verdade o\\lseu Treinador."
+  },
+  "gBirchDexRatingText_LessThan150": {
+    "en": "I had no idea that there were so\\nmany POKéMON species in the HOENN\\lregion.",
+    "pt": "Eu não fazia ideia de que havia\\ntantas espécies de Pokémon na região\\lde Hoenn."
+  },
+  "gBirchDexRatingText_LessThan160": {
+    "en": "On occasion, some POKéMON appear\\nin large numbers like outbreaks.\\pDon't miss opportunities like\\nthose.",
+    "pt": "De vez em quando, alguns Pokémon\\naparecem em grande quantidade, como\\lnum surto.\\pNão perca oportunidades assim."
+  },
+  "gBirchDexRatingText_LessThan170": {
+    "en": "One can get a very good idea about\\nthe POKéMON of the HOENN region\\lby looking through your POKéDEX.",
+    "pt": "Dá para ter uma ótima ideia dos\\nPokémon da região de Hoenn só de\\lolhar a sua Pokédex."
+  },
+  "gBirchDexRatingText_LessThan180": {
+    "en": "I would say you already qualify as\\na POKéMON PROFESSOR, and a good\\lone, too!",
+    "pt": "Eu diria que você já pode ser\\nconsiderado Professor Pokémon, e dos\\lbons!"
+  },
+  "gBirchDexRatingText_LessThan190": {
+    "en": "With a POKéDEX this complete,\\nyou're a real professional at this!",
+    "pt": "Com uma Pokédex tão completa, você é\\nprofissional nisso!"
+  },
+  "gBirchDexRatingText_LessThan200": {
+    "en": "You're very close to completing\\nthis POKéDEX.\\lI can feel it in my bones!",
+    "pt": "Você está muito perto de completar\\nesta Pokédex.\\lEu sinto isso nos meus ossos!"
+  },
+  "gBirchDexRatingText_DexCompleted": {
+    "en": "Congratulations!\\nYour POKéDEX is complete!",
+    "pt": "Parabéns!\\nA sua Pokédex está completa!"
+  },
+  "gBirchDexRatingText_OnANationwideBasis": {
+    "en": "Hmhm…\\nOn a nationwide basis…\\pYou've seen {STR_VAR_1} POKéMON,\\nand you've caught {STR_VAR_2} POKéMON…",
+    "pt": "Hmhm…\\nConsiderando o país inteiro…\\pVocê já viu {STR_VAR_1} Pokémon e já\\ncapturou {STR_VAR_2} Pokémon…"
+  }
+}

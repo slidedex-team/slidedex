@@ -1,0 +1,114 @@
+{
+  "gText_AnabelWonSilver": {
+    "en": "It's very disappointing…",
+    "pt": "É muito decepcionante…"
+  },
+  "gText_AnabelDefeatSilver": {
+    "en": "Okay, I understand…",
+    "pt": "Certo, eu entendo…"
+  },
+  "gText_AnabelWonGold": {
+    "en": "I'm terribly sorry…",
+    "pt": "Sinto muitíssimo…"
+  },
+  "gText_AnabelDefeatGold": {
+    "en": "Thank you…",
+    "pt": "Obrigada…"
+  },
+  "gText_TuckerWonSilver": {
+    "en": "Ahahaha! Aren't you embarrassed?\\nEveryone's watching!",
+    "pt": "Ahahaha! Não ficou com vergonha?\\nTodo mundo está olhando!"
+  },
+  "gText_TuckerDefeatSilver": {
+    "en": "Grr…\\nWhat the…",
+    "pt": "Grr…\\nMas o quê…"
+  },
+  "gText_TuckerWonGold": {
+    "en": "My DOME ACE title isn't just for show!",
+    "pt": "O meu título de Ás do Dome não é só\\nenfeite!"
+  },
+  "gText_TuckerDefeatGold": {
+    "en": "Ahahaha!\\nYou're inspiring!",
+    "pt": "Ahahaha!\\nVocê me inspira!"
+  },
+  "gText_NolandWonSilver": {
+    "en": "Way to work!\\nThat was a good lesson, eh?",
+    "pt": "Bom trabalho!\\nFoi uma boa lição, hein?"
+  },
+  "gText_NolandDefeatSilver": {
+    "en": "Good job!\\nYou know what you're doing!",
+    "pt": "Muito bem!\\nVocê sabe o que está fazendo!"
+  },
+  "gText_NolandWonGold": {
+    "en": "Hey, hey, hey!\\nYou're finished already?",
+    "pt": "Ei, ei, ei!\\nJá acabou para você?"
+  },
+  "gText_NolandDefeatGold": {
+    "en": "What happened here?",
+    "pt": "O que aconteceu aqui?"
+  },
+  "gText_LucyWonSilver": {
+    "en": "Humph…",
+    "pt": "Hunf…"
+  },
+  "gText_LucyDefeatSilver": {
+    "en": "Urk…",
+    "pt": "Urk…"
+  },
+  "gText_LucyWonGold": {
+    "en": "Hah!",
+    "pt": "Hah!"
+  },
+  "gText_LucyDefeatGold": {
+    "en": "Darn!",
+    "pt": "Droga!"
+  },
+  "gText_GretaWonSilver": {
+    "en": "Oh, come on!\\nYou have to try harder than that!",
+    "pt": "Ah, qual é!\\nVocê tem que se esforçar mais do que\\lisso!"
+  },
+  "gText_GretaDefeatSilver": {
+    "en": "No way!\\nGood job!",
+    "pt": "Não acredito!\\nBom trabalho!"
+  },
+  "gText_GretaWonGold": {
+    "en": "Heheh!\\nWhat did you expect?",
+    "pt": "Hehe!\\nO que você esperava?"
+  },
+  "gText_GretaDefeatGold": {
+    "en": "Huh?\\nAre you serious?!",
+    "pt": "Hã?\\nEstá falando sério?!"
+  },
+  "gText_SpenserWonSilver": {
+    "en": "Your POKéMON are wimpy because\\nyou're wimpy as a TRAINER!",
+    "pt": "Os seus Pokémon são fracotes porque\\nvocê é fracote como Treinador!"
+  },
+  "gText_SpenserDefeatSilver": {
+    "en": "Ah…\\nNow this is something else…",
+    "pt": "Ah…\\nIsso, sim, é outra coisa…"
+  },
+  "gText_SpenserWonGold": {
+    "en": "Gwahahaha!\\nMy brethren, we have nothing to fear!",
+    "pt": "Gwahahaha!\\nMeus irmãos, não temos nada a temer!"
+  },
+  "gText_SpenserDefeatGold": {
+    "en": "Gwah!\\nHahahaha!",
+    "pt": "Gwah!\\nHahahaha!"
+  },
+  "gText_BrandonWonSilver": {
+    "en": "Hey! What's wrong with you!\\nLet's see some effort! Get up!",
+    "pt": "Ei! O que há com você?!\\nQuero ver esforço! Levante-se!"
+  },
+  "gText_BrandonDefeatSilver": {
+    "en": "That's it! You've done great!\\nYou've worked hard for this!",
+    "pt": "É isso! Você foi muito bem!\\nVocê se esforçou muito para isto!"
+  },
+  "gText_BrandonWonGold": {
+    "en": "Hey! Don't you give up now!\\nGet up! Don't lose faith in yourself!",
+    "pt": "Ei! Não desista agora!\\nLevante-se! Não perca a fé em si!"
+  },
+  "gText_BrandonDefeatGold": {
+    "en": "That's it! You've done it!\\nYou kept working for this!",
+    "pt": "É isso! Você conseguiu!\\nVocê continuou se esforçando para\\listo!"
+  }
+}
