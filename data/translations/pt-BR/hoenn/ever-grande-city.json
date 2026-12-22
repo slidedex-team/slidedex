@@ -41,7 +41,7 @@
   },
   "EverGrandeCity_ChampionsRoom_Text_BirchArriveRatePokedex": {
     "en": "PROF. BIRCH: See?\\nWhat did I tell you, {RIVAL}?\\pDidn't I tell you that you don't need\\nto worry about {PLAYER}{KUN}?\\p… … … … … … … …\\n{PLAYER}{KUN}, you've finally done it.\\pWhen I heard that you defeated your\\nown father at the PETALBURG GYM,\\lI thought perhaps you had a chance…\\pBut to think you've actually become\\nthe CHAMPION!\\pAh, yes!\\pWhat became of your POKéDEX?\\nHere, let me see.",
-    "pt": "Prof. Birch: Viu só? O que foi\\nque eu disse, {RIVAL}?\\pNão falei que não precisava se\\npreocupar com {PLAYER}{KUN}?\\p… … … … … … … … {PLAYER}{KUN},\\nvocê finalmente conseguiu.\\pQuando soube que você derrotou o\\npróprio pai no Ginásio de Petalburg,\\lachei que talvez tivesse uma chance…\\pMas pensar que você chegou\\nmesmo a Campeão!\\pAh, sim! E como ficou a sua\\nPokédex? Venha, deixe eu ver."
+    "pt": "Prof. Birch: Viu só? O que foi\\nque eu disse, {RIVAL}?\\pNão falei que não precisava se\\npreocupar com {PLAYER}{KUN}?\\p… … … … … … … … {PLAYER}{KUN},\\nvocê finalmente conseguiu.\\pQuando soube que você derrotou o\\npróprio pai no Ginásio de Petalburg,\\lachei que talvez tivesse uma chance…\\pMas pensar que você chegou\\nmesmo a Campeão!\\pAh, sim!\\pE como ficou a sua Pokédex?\\nVenha, deixe eu ver."
   },
   "EverGrandeCity_ChampionsRoom_Text_BirchCongratulations": {
     "en": "PROF. BIRCH: Anyways,\\ncongratulations!\\pNow, go proudly into the final room!",
