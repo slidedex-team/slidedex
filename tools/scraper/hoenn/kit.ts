@@ -37,6 +37,15 @@ export class HoennArea {
     return (await Promise.all(files.map((file) => this.png(file)))).flatMap(sliceTiles);
   }
 
+  /** Os tiles de uma imagem de 8bpp (índices de 0 a 255). */
+  async tiles8(file: string): Promise<Uint8Array[]> {
+    const { width, height, indices } = await this.png(file);
+    const columns = width / 8;
+    return Array.from({ length: (columns * height) / 8 }, (_, tile) =>
+      Uint8Array.from({ length: 64 }, (_, i) => indices[(Math.floor(tile / columns) * 8 + (i >> 3)) * width + (tile % columns) * 8 + (i & 7)]!),
+    );
+  }
+
   /** Os bancos de 16 cores de um .pal ou da paleta de um .png. */
   async pal(file: string): Promise<Palette[]> {
     return file.endsWith(".png") ? banks((await this.png(file)).palette) : parseJascPalette(await this.source.read(file));

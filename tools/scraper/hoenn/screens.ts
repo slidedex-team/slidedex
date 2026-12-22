@@ -1,5 +1,7 @@
+import { scrapeHoennDex } from "./dex.js";
 import { scrapeHoennMail } from "./mail.js";
 import { scrapeHoennPc } from "./pc.js";
+import { scrapeHoennRegion } from "./region.js";
 import { scrapeHoennShop } from "./shop.js";
 import { scrapeHoennUi } from "./ui.js";
 
@@ -9,6 +11,8 @@ export const HOENN_SCREENS: Record<string, () => Promise<void>> = {
   shop: scrapeHoennShop,
   pc: scrapeHoennPc,
   mail: scrapeHoennMail,
+  dex: scrapeHoennDex,
+  region: scrapeHoennRegion,
 };
 
 export async function scrapeHoennScreens(area?: string): Promise<void> {
