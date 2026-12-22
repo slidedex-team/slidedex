@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { paths } from "../../shared/paths.js";
-import type { BattleAssets, LoadedFonts } from "../battle-render/assets.js";
+import { loadDefaultBagAssets } from "../bag-render/index.js";
+import type { BattleAssets, BattleRenderVersionGroup, LoadedFonts } from "../battle-render/assets.js";
 import { drawText, encodeText, measureText, type FontFace } from "../battle-render/font.js";
 import { blit, createImage, cropImage, decodeIndexed, fillRect, type Rgb, type RgbaImage } from "../battle-render/image.js";
 import { localizeFontFace } from "../battle-render/localize.js";
@@ -214,4 +215,31 @@ export async function drawMenu(target: RgbaImage, kit: EmeraldKit, menu: Emerald
   menu.options.forEach((option, index) => print(target, kit, fitFont(kit, option, box.width - 8, ["normal", "narrow"]), option, box.x + 8, y + index * 16, windowInk(kit), { clip: box }));
   if (menu.options.length) print(target, kit, "normal", "▶", box.x, y + Math.max(0, Math.min(menu.cursor, menu.options.length - 1)) * 16, windowInk(kit), { clip: box });
   return window;
+}
+
+/** A tela, a versão do jogo e a moldura das janelas (OPTION, de 1 a 20) que as telas de Kanto também recebem. */
+export interface GameArt {
+  /** O jogo do save (padrão: o FireRed, como em Kanto). */
+  versionGroup?: BattleRenderVersionGroup;
+  /** Moldura das janelas do Emerald (OPTION, de 1 a 20). */
+  frame?: number;
+}
+
+/** ListMenuUpdateSelectedRowIndexAndScrollOffset: descendo, o cursor vai até a linha do meio e só então a lista rola. */
+export const listTop = (cursor: number, total: number, shown: number): number => Math.max(0, Math.min(cursor - (Math.floor(shown / 2) + (shown % 2)), total - shown));
+
+/** AddScrollIndicatorArrowPair na vertical: as setas vermelhas de cima e de baixo (centro x, y), só para onde há mais linhas. */
+export async function drawArrows(target: RgbaImage, up: boolean, down: boolean, at: { x: number; top: number; bottom: number }): Promise<void> {
+  const set = (await loadDefaultBagAssets()).set("emerald").scrollArrow;
+  const arrow = cropImage(await (await loadDefaultBattleAssets()).image(set.file), 0, set.frameHeight, set.frameHeight, set.frameHeight);
+  const half = set.frameHeight / 2;
+  if (up) blit(target, arrow, at.x - half, at.top - half);
+  if (down) blit(target, flipV(arrow), at.x - half, at.bottom - half);
+}
+
+/** O ícone 24x24 de um item (gItemIconTable), com o canto em (x, y). */
+export async function drawItemIcon(target: RgbaImage, item: string | undefined, x: number, y: number): Promise<void> {
+  const set = (await loadDefaultBagAssets()).set("emerald");
+  const icon = item === undefined ? undefined : (set.icons[item] ?? set.icons.none);
+  if (icon) blit(target, await (await loadDefaultBattleAssets()).image(icon), x, y);
 }

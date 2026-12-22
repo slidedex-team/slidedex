@@ -245,7 +245,7 @@ function repaintTeachyEnd(image: RgbaImage): void {
 export function localizeImage(file: string, image: RgbaImage): RgbaImage {
   const name = file.split(String.fromCharCode(92)).join("/");
   const base = name.slice(name.lastIndexOf("/") + 1);
-  if (name.endsWith("assets/pc/pkmn-data.png")) repaintPkmnData(image);
+  if (name.endsWith("assets/pc/pkmn-data.png") || name.endsWith("assets/hoenn/pc/pkmn-data.png")) repaintPkmnData(image);
   if (name.endsWith("assets/trade/mon-box.png")) repaintTradeLevel(image);
   if (name.endsWith("assets/credits/the-end.png")) repaintTheEnd(image);
   if (name.endsWith("assets/teachy-tv/end.png")) repaintTeachyEnd(image);

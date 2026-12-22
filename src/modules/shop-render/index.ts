@@ -3,6 +3,8 @@ import { loadDefaultBattleAssets, wrapBattleText } from "../battle-render/scene.
 import { drawText, encodeText, measureText } from "../battle-render/font.js";
 import { blit, createImage, encodePng, fillRect, type Rgb, type RgbaImage } from "../battle-render/image.js";
 import { composeOverworld, drawInfoBox, moneyBoxValue } from "../campaign/render.js";
+import type { GameArt } from "../hoenn-render/kit.js";
+import { composeEmeraldShopScreen } from "../hoenn-render/shop.js";
 import type { SceneFrame } from "../campaign/state.js";
 import type { World } from "../campaign/world.js";
 
@@ -14,7 +16,7 @@ export interface ShopItem {
   description: string;
 }
 
-export interface ShopScreen {
+export interface ShopScreen extends GameArt {
   world: World;
   /** O campo na hora da compra: o pedaço em volta do balcão aparece à esquerda (BuyMenuDrawMapView). */
   scene: Omit<SceneFrame, "text">;
@@ -57,6 +59,7 @@ export function shopListTop(cursor: number, total: number): number {
 }
 
 export async function composeShopScreen(screen: ShopScreen): Promise<RgbaImage> {
+  if (screen.versionGroup === "emerald") return composeEmeraldShopScreen(screen);
   const [battle, bag] = await Promise.all([loadDefaultBattleAssets(), loadDefaultBagAssets()]);
   const fonts = await battle.fontSet("firered-leafgreen");
   const bagSet = bag.set("firered-leafgreen");

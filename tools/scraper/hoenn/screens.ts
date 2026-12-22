@@ -1,8 +1,14 @@
+import { scrapeHoennMail } from "./mail.js";
+import { scrapeHoennPc } from "./pc.js";
+import { scrapeHoennShop } from "./shop.js";
 import { scrapeHoennUi } from "./ui.js";
 
 /** As telas do Emerald, uma tarefa por área (hoenn-screens roda todas; hoenn-screens <área>, só uma). */
 export const HOENN_SCREENS: Record<string, () => Promise<void>> = {
   ui: scrapeHoennUi,
+  shop: scrapeHoennShop,
+  pc: scrapeHoennPc,
+  mail: scrapeHoennMail,
 };
 
 export async function scrapeHoennScreens(area?: string): Promise<void> {
