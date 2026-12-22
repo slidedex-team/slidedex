@@ -3,12 +3,12 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import type { Rng } from "../../domain/pokemon/types.js";
-import { arrive, finishCredits, finishHallOfFame, mapEntry, reachable, resumeScript, settle, speakerOf, walk, type Route } from "./engine.js";
+import { arrive, destinations, finishCredits, finishHallOfFame, mapEntry, reachable, resumeScript, routeTo, runMapLoadScripts, search, settle, speakerOf, walk, type Route } from "./engine.js";
 import { fieldActions, FIELD_MOVE_BADGES, useFieldAction } from "./field.js";
 import { journeyMap, planJourney } from "./journey.js";
-import { answerScript, currentMap, loadTiles, sceneObjects, type PartyMember, type ScriptHost } from "./script.js";
+import { answerScript, currentMap, loadTiles, sceneObjects, scriptTrainer, trainerFlag, type PartyMember, type ScriptHost } from "./script.js";
 import { newGame, type FieldAbilities, type FieldMove } from "./state.js";
-import { cellAt, cellBehavior, cellElevation, liveCell, loadWorld, type World } from "./world.js";
+import { cellAt, cellBehavior, cellCollision, cellElevation, isSurfable, liveCell, loadWorld, type World } from "./world.js";
 
 /*
  * A jogada inteira no motor da campanha, sem Discord: do quarto em Pallet ao Hall of Fame e, nas Sevii, até a Sapphire.
@@ -17,6 +17,9 @@ import { cellAt, cellBehavior, cellElevation, liveCell, loadWorld, type World } 
  *   SLIDEDEX_SLOW=1 node --import tsx --test src/modules/campaign/playthrough.test.ts
  * SLIDEDEX_TRAIL=1 mostra cada passo; SLIDEDEX_SAVE=<pasta> guarda o jogador ao fim de cada fase e SLIDEDEX_FROM=<n>
  * recomeça da fase n com o que foi guardado.
+ * Depois dela vem a cobertura, com o jogador do fim: mapa a mapa, cada item ball, item escondido, treinador (os de dupla
+ * também) e NPC de presente é alcançado e o script dele roda num jogador à parte; as portas levam a mapas que existem
+ * e de todo ponto dá para voltar. O que fica fora de propósito está em COVER_EXCLUDED_MAPS e COVER_GIFTS.
  */
 
 /** Sem encontros selvagens: o dado sempre cai no valor mais alto. */
@@ -919,7 +922,389 @@ const PHASES: Phase[] = [
     assert.ok(!p.bag.get("ITEM_SAPPHIRE"), "o Celio fica com a Sapphire");
     assert.ok(has(p, "FLAG_SYS_CAN_LINK_WITH_RS"), "a rede com Hoenn");
   }],
+  ["Depois da história: o Giovanni sai do ginásio e o Snorlax da Route 16", async (p) => {
+    await sail(p, harborOf(p), /Vermilion/);
+    // falando de novo depois do TM26, o Giovanni some (ViridianCity_Gym/scripts.inc:11) e libera o Macho Brace escondido
+    await travel(p, "MAP_VIRIDIAN_CITY_GYM");
+    await talkTo(p, "ViridianCity_Gym_EventScript_Giovanni");
+    assert.ok(has(p, "FLAG_HIDE_VIRIDIAN_GIOVANNI"), "o Giovanni saiu");
+    // o Leftovers fica embaixo do Snorlax (Route16/map.json)
+    await travel(p, "MAP_ROUTE16");
+    await talkTo(p, "Route16_EventScript_Snorlax");
+    assert.ok(has(p, "FLAG_HIDE_ROUTE_16_SNORLAX"), "o Snorlax acordou");
+  }],
 ];
+
+/* ------------------------------------------------------------------------------------------------------------------ */
+/* Cobertura: com o jogador no fim da história, o que cada mapa tem ao alcance                                         */
+/* ------------------------------------------------------------------------------------------------------------------ */
+
+/** Os portos da Seagallop (seagallop.c): onde o jogador desembarca. Navel Rock e Birth Island ficam de fora (tickets de evento). */
+const FERRY_LANDINGS = [
+  { map: "MAP_VERMILION_CITY", x: 23, y: 32 },
+  { map: "MAP_ONE_ISLAND_HARBOR", x: 8, y: 5 },
+  { map: "MAP_TWO_ISLAND_HARBOR", x: 8, y: 5 },
+  { map: "MAP_THREE_ISLAND_HARBOR", x: 8, y: 5 },
+  { map: "MAP_FOUR_ISLAND_HARBOR", x: 8, y: 5 },
+  { map: "MAP_FIVE_ISLAND_HARBOR", x: 8, y: 5 },
+  { map: "MAP_SIX_ISLAND_HARBOR", x: 8, y: 5 },
+  { map: "MAP_SEVEN_ISLAND_HARBOR", x: 8, y: 5 },
+];
+
+interface CoverSpot {
+  map: string;
+  x: number;
+  y: number;
+  /** A chave secreta da Pokémon Mansion ligada. */
+  on: boolean;
+}
+
+interface CoverageMap {
+  /** Tudo o que apareceu no menu (reachable) em algum ponto do mapa. */
+  keys: Map<string, Set<string>>;
+  /** Os blocos onde o jogador consegue ficar, por mapa. */
+  tiles: Map<string, Set<string>>;
+  /** O que só aparece tirando as pedras do Strength do caminho (falta conferir empurrando de verdade). */
+  pushed: Map<string, Set<string>>;
+  pushedTiles: Map<string, Set<string>>;
+  spots: Map<string, CoverSpot>;
+  /** Para onde cada ponto leva (portas, divisas, barco, elevador, estátua, buraco e o próprio mapa). */
+  edges: Map<string, Set<string>>;
+  start: string;
+  /** Um ponto de onde se chega a cada coisa do menu ("mapa chave"), sem e com as pedras do Strength fora. */
+  where: Map<string, CoverSpot>;
+  pushedWhere: Map<string, CoverSpot>;
+  /** Os blocos que se alcança andando de cada ponto. */
+  regions: Map<string, Set<string>>;
+}
+
+const coverKey = (spot: CoverSpot) => spot.map + ":" + spot.x + "," + spot.y + (spot.on ? "+" : "");
+
+/** Na Liga, as portas entre as salas abrem depois de vencer quem está nela (PokemonLeague_*Room_OnLoad). */
+const LEAGUE_FLAGS = ["FLAG_DEFEATED_LORELEI", "FLAG_DEFEATED_BRUNO", "FLAG_DEFEATED_AGATHA", "FLAG_DEFEATED_LANCE"];
+
+/** Chegadas que um script do mapa leva adiante sozinho (ON_FRAME), antes de o jogador poder andar. */
+function scriptedArrival(p: Player, spot: CoverSpot): CoverSpot {
+  const at = spot.map + ":" + spot.x + "," + spot.y;
+  // PokemonLeague_EventScript_EnterRoom (pokemon_league.inc:10): cinco passos para cima e a entrada fecha atrás
+  if (/^MAP_POKEMON_LEAGUE_(LORELEIS|BRUNOS|AGATHAS)_ROOM:6,12$/.test(at)) return { ...spot, y: 7 };
+  // PokemonLeague_LancesRoom_Movement_WalkThroughCorridor (PokemonLeague_LancesRoom/scripts.inc:62)
+  if (at === "MAP_POKEMON_LEAGUE_LANCES_ROOM:23,13") return { ...spot, x: 9, y: 18 };
+  // PokemonLeague_ChampionsRoom_Movement_PlayerEnter (PokemonLeague_ChampionsRoom/scripts.inc:147)
+  if (at === "MAP_POKEMON_LEAGUE_CHAMPIONS_ROOM:6,19") return { ...spot, y: 9 };
+  // SeafoamIslands_B3F_EventScript_EnterByFalling (SeafoamIslands_B3F/scripts.inc:27): sem as duas pedras no B3F, a
+  // correnteza leva quem cai do B2F até o B4F
+  if (/^MAP_SEAFOAM_ISLANDS_B3F:2[34],9$/.test(at) && !p.state.flags.includes("FLAG_STOPPED_SEAFOAM_B3F_CURRENT")) return { map: "MAP_SEAFOAM_ISLANDS_B4F", x: 27, y: 21, on: spot.on };
+  return spot;
+}
+
+/** O estado do jogo com o jogador num ponto: o do fim da história, com as árvores e pedras quebradas, as portas da Silph
+ * destrancadas, os botões da Victory Road apertados, as portas da Liga abertas, as item balls à vista e os itens
+ * escondidos revelados. Com `boulders`, as pedras do Strength saem do mapa. */
+async function coverState(p: Player, spot: CoverSpot, extraFlags: string[], hiddenFlags: Set<string>, boulders = false): Promise<ScriptHost["state"]> {
+  const { world } = p;
+  const map = world.maps[spot.map]!;
+  const cell = cellAt(map, spot.x, spot.y);
+  const elevation = cell === undefined ? 3 : cellElevation(cell);
+  const temps = (name: string) => /^(VAR|FLAG)_TEMP_/.test(name);
+  const field = map.objects.filter((object) => (object.gfx === "OBJ_EVENT_GFX_CUT_TREE" && p.abilities.moves.cut) || (object.gfx === "OBJ_EVENT_GFX_ROCK_SMASH_ROCK" && p.abilities.moves["rock-smash"])).map((object) => object.flag).filter((flag): flag is string => Boolean(flag));
+  const flags = [...p.state.flags.filter((flag) => !temps(flag) && flag !== SWITCH && !hiddenFlags.has(flag)), ...extraFlags, ...field, ...(spot.on ? [SWITCH] : [])];
+  const vars = Object.fromEntries(Object.entries(p.state.vars).filter(([name]) => !temps(name)));
+  for (const name of ["VAR_MAP_SCENE_VICTORY_ROAD_1F", "VAR_MAP_SCENE_VICTORY_ROAD_2F_BOULDER1", "VAR_MAP_SCENE_VICTORY_ROAD_2F_BOULDER2", "VAR_MAP_SCENE_VICTORY_ROAD_3F"]) vars[name] = 100;
+  const revealed = map.bgs.flatMap((bg, index) => (bg.type === "hidden_item" ? [index] : []));
+  const hidden = boulders ? map.objects.filter((object) => object.gfx === "OBJ_EVENT_GFX_PUSHABLE_BOULDER").map((object) => object.id) : [];
+  const state: ScriptHost["state"] = {
+    ...p.state,
+    objectPerm: structuredClone(p.state.objectPerm),
+    questLog: structuredClone(p.state.questLog),
+    frames: [],
+    map: spot.map,
+    player: { x: spot.x, y: spot.y, facing: "down", elevation: elevation === 0 || elevation === 15 ? 3 : elevation },
+    flags,
+    vars,
+    session: { objects: {}, hidden, shown: [], revealed },
+  };
+  // os scripts de entrada do mapa, como ao chegar (o túnel da Three Island cavado depois da National Dex, as correntezas
+  // paradas das Seafoam Islands)
+  await runMapLoadScripts({ ...p, state }, map);
+  delete (state as { surfing?: boolean }).surfing;
+  if (cell !== undefined && isSurfable(world, cell)) state.surfing = true;
+  return state;
+}
+
+/** O que o jogador alcança andando a partir do ponto: os blocos e o que aparece no menu. */
+async function coverLook(p: Player, spot: CoverSpot, extraFlags: string[], hiddenFlags: Set<string>, boulders = false) {
+  const state = await coverState(p, spot, extraFlags, hiddenFlags, boulders);
+  const view = { world: p.world, state, rivalName: p.rivalName, abilities: p.abilities } as Parameters<typeof reachable>[0];
+  const found = search(view);
+  const region = new Set([...found.nodes.values()].map((node) => node.x + "," + node.y));
+  const routes = destinations(view)
+    .map((destination) => routeTo(view, destination, found))
+    .filter((route): route is Route => route !== null && !route.destination.soon);
+  return { found, region, routes };
+}
+
+/** Os flags que a cobertura liga (portas da Silph e da Liga) e os que desliga (as item balls, para aparecerem todas). */
+function coverFlags(world: World): { extraFlags: string[]; hiddenFlags: Set<string> } {
+  return {
+    extraFlags: [...silphDoorFlags(world), ...LEAGUE_FLAGS],
+    hiddenFlags: new Set(Object.values(world.maps).flatMap((map) => map!.objects.filter((object) => object.gfx === "OBJ_EVENT_GFX_ITEM_BALL" && object.flag).map((object) => object.flag!))),
+  };
+}
+
+/**
+ * Uma item ball no caminho fecha a passagem até alguém pegá-la (a Moon Stone do Rocket Hideout B2F abre o labirinto
+ * do TM12): pega cada uma que está ao alcance e olha de novo, até não mudar mais.
+ */
+async function coverPicking(p: Player, cover: CoverageMap, mapId: string): Promise<{ keys: Set<string>; tiles: Set<string> }> {
+  const { extraFlags, hiddenFlags } = coverFlags(p.world);
+  const balls = p.world.maps[mapId]!.objects.filter((object) => object.gfx === "OBJ_EVENT_GFX_ITEM_BALL" && object.flag);
+  const spots = [...cover.spots.values()].filter((spot) => spot.map === mapId);
+  const picked = new Set<string>();
+  for (;;) {
+    const keys = new Set<string>();
+    const tiles = new Set<string>();
+    for (const spot of spots) {
+      const look = await coverLook(p, spot, [...extraFlags, ...picked], hiddenFlags);
+      for (const tile of look.region) tiles.add(tile);
+      for (const route of look.routes) keys.add(route.destination.key);
+    }
+    const more = balls.filter((ball) => !picked.has(ball.flag!) && (keys.has("o:" + ball.id) || besideTile(tiles, ball.x, ball.y)));
+    if (!more.length) return { keys, tiles };
+    for (const ball of more) picked.add(ball.flag!);
+  }
+}
+
+/** Um jogador à parte, no estado da cobertura num ponto, que vai até a coisa do menu e resolve o que o script pedir. */
+async function coverRun(p: Player, spot: CoverSpot, key: string, prepare: (q: Player) => void, boulders = false, away?: string): Promise<{ q: Player; error?: string }> {
+  const { extraFlags, hiddenFlags } = coverFlags(p.world);
+  const q = player(p.world);
+  q.state = structuredClone(await coverState(p, spot, extraFlags, hiddenFlags));
+  for (const [item, count] of p.bag) q.bag.set(item, count);
+  // com vaga na equipe para o Pokémon de presente, que precisa do número de verdade da espécie
+  q.members.push(...structuredClone(p.members.slice(0, 5)));
+  q.caught = p.caught;
+  q.speciesDex = (constant) => speciesDexes().get(constant);
+  q.eggs = {
+    compatibility: async () => 0,
+    giveDaycareEgg: async () => {},
+    async giveEgg(dex) {
+      if (q.members.length >= 6) return false;
+      q.members.push({ id: q.members.length + 1, dex, level: 5, moves: [], friendship: 120, egg: true });
+      return true;
+    },
+    hatch: async () => undefined,
+  };
+  prepare(q);
+  try {
+    if (boulders) assert.ok(await pushBoulders(q, (found) => found === key), "as pedras do Strength não abrem caminho até " + key);
+    await goKey(q, (found) => found === key, key);
+    if (away) {
+      // o que fica pronto depois de dar uma volta (o fóssil revivido ao passar pela entrada do laboratório)
+      const back = q.state.map;
+      const door = p.world.maps[away]!.warps.find((warp) => warp.dest === back)!;
+      await mapEntry.enterMap(q, away, door.x, door.y + 1, "down");
+      await settle(q);
+      await goKey(q, (found) => found === "w:" + back + "#" + door.destWarp, "a volta para " + back);
+      await goKey(q, (found) => found === key, key);
+    }
+    return { q };
+  } catch (error) {
+    return { q, error: (error as Error).message.split("\n")[0]!.slice(0, 300) };
+  }
+}
+
+/** Os scripts que um script alcança (goto, call e os condicionais). */
+function scriptTree(world: World, label: string): string[][] {
+  const seen = new Set<string>();
+  const ops: string[][] = [];
+  const visit = (name: string) => {
+    if (seen.has(name) || !world.scripts.scripts[name]) return;
+    seen.add(name);
+    for (const op of world.scripts.scripts[name]!) {
+      ops.push(op as string[]);
+      for (const arg of op.slice(1)) if (typeof arg === "string" && world.scripts.scripts[arg]) visit(arg);
+    }
+  };
+  visit(label);
+  return ops;
+}
+
+/** Os flags de "já ganhou": ligados pelo próprio script do presente e testados nele. */
+function giftFlags(world: World, label: string): string[] {
+  const ops = scriptTree(world, label);
+  const tested = new Set(ops.filter(([op]) => /^(goto|call)_if_(un)?set$/.test(op!)).map((op) => op[1]!));
+  return [...new Set(ops.filter(([op, flag]) => op === "setflag" && tested.has(flag!)).map((op) => op[1]!))];
+}
+
+const GIFT_OPS = new Set(["giveitem", "giveitem_msg", "givemon", "giveegg"]);
+
+let dexes: Map<string, number> | undefined;
+/** SPECIES_* para o número da Pokédex (data/generated/gen3/species.json), como o speciesDex do serviço. */
+function speciesDexes(): Map<string, number> {
+  dexes ??= new Map((JSON.parse(readFileSync(join(process.cwd(), "data/generated/gen3/species.json"), "utf8")) as { dex: number; name: string }[]).map((species) => ["SPECIES_" + species.name.toUpperCase().replace(/-/g, "_"), species.dex]));
+  return dexes;
+}
+
+/**
+ * NPCs de presente que pedem algo antes, ou que não são presente para conferir aqui.
+ * - skip: o motivo de não rodar (loja, evento de fora, escolha do começo do jogo);
+ * - prepare: o que o jogador faria antes; again: o presente sai na volta ao mapa.
+ */
+const COVER_GIFTS: Record<string, { skip?: string; story?: string; prepare?: (q: Player) => void; away?: string }> = {
+  // os presentes do começo da história: só saem uma vez, e a jogada já ganhou (o flag ou o item comprova)
+  PalletTown_ProfessorOaksLab_EventScript_BulbasaurBall: { story: "FLAG_SYS_POKEMON_GET" },
+  PalletTown_ProfessorOaksLab_EventScript_SquirtleBall: { story: "FLAG_SYS_POKEMON_GET" },
+  PalletTown_ProfessorOaksLab_EventScript_CharmanderBall: { story: "FLAG_SYS_POKEMON_GET" },
+  PalletTown_ProfessorOaksLab_EventScript_ProfOak: { story: "FLAG_SYS_POKEDEX_GET" },
+  PalletTown_RivalsHouse_EventScript_Daisy: { story: "ITEM_TOWN_MAP" },
+  ViridianCity_EventScript_TutorialOldMan: { story: "ITEM_TEACHY_TV" },
+  CeruleanCity_House4_EventScript_WonderNewsBerryMan: { skip: "Wonder News (Mystery Gift, evento de fora)" },
+  CeruleanCity_House5_EventScript_BerryPowderMan: { skip: "troca pelo Berry Powder do Berry Crush (minijogo de link)" },
+  CeladonCity_GameCorner_PrizeRoom_EventScript_PrizeClerkMons: { skip: "loja de fichas" },
+  CeladonCity_GameCorner_PrizeRoom_EventScript_PrizeClerkTMs: { skip: "loja de fichas" },
+  CeladonCity_GameCorner_PrizeRoom_EventScript_PrizeClerkItems: { skip: "loja de fichas" },
+  SixIsland_WaterPath_House1_EventScript_Beauty: { skip: "o prêmio sai só com um Heracross maior que o recorde (CompareHeracrossSize)" },
+  FiveIsland_MemorialPillar_EventScript_MemorialMan: { skip: "o TM42 sai do pilar com a Lemonade, não da conversa" },
+  // GetLeadMonFriendship: 6 é a amizade no máximo
+  FiveIsland_WaterLabyrinth_EventScript_EggGentleman: { prepare: (q) => (q.members[0]!.friendship = 255) },
+  FiveIsland_ResortGorgeous_House_EventScript_Selphy: { prepare: (q) => (q.state.vars.VAR_RESORT_GORGEOUS_REQUESTED_MON = q.members[0]!.dex) },
+  // CinnabarIsland_PokemonLab_Entrance/scripts.inc:10: o fóssil fica pronto quando o jogador passa pela entrada
+  CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_FossilScientist: { prepare: (q) => q.bag.set("ITEM_HELIX_FOSSIL", 1), away: "MAP_CINNABAR_ISLAND_POKEMON_LAB_ENTRANCE" },
+  Route24_EventScript_Rocket: { prepare: (q) => (q.state.vars.VAR_MAP_SCENE_ROUTE24 = 0) },
+};
+
+/** Busca em largura por todos os mapas a partir de onde o jogador está, como o warpPlan, mas sem alvo. */
+async function coverWorld(p: Player): Promise<CoverageMap> {
+  const { world } = p;
+  const { extraFlags, hiddenFlags } = coverFlags(world);
+  const start: CoverSpot = { map: p.state.map, x: p.state.player.x, y: p.state.player.y, on: p.state.flags.includes(SWITCH) };
+  const result: CoverageMap = { keys: new Map(), tiles: new Map(), pushed: new Map(), pushedTiles: new Map(), spots: new Map([[coverKey(start), start]]), edges: new Map(), start: coverKey(start), where: new Map(), pushedWhere: new Map(), regions: new Map() };
+  const into = new Map<string, { map: string; x: number; y: number }[]>();
+  for (const map of Object.values(world.maps)) {
+    for (const warp of map!.warps) {
+      const list = into.get(warp.dest) ?? [];
+      list.push({ map: map!.id, x: warp.x, y: warp.y });
+      into.set(warp.dest, list);
+    }
+  }
+  const landing = (mapId: string, x: number, y: number) => {
+    const cell = cellAt(world.maps[mapId]!, x, y);
+    return { x, y: cell !== undefined && cellBehavior(cell) === world.behaviors.MB_WARP_DOOR ? y + 1 : y };
+  };
+  const { regions } = result;
+  const add = (bag: Map<string, Set<string>>, map: string, values: Iterable<string>) => {
+    const set = bag.get(map) ?? new Set<string>();
+    for (const value of values) set.add(value);
+    bag.set(map, set);
+  };
+  const queue = [start];
+  while (queue.length) {
+    const spot = queue.shift()!;
+    const here = coverKey(spot);
+    const map = world.maps[spot.map]!;
+    const out = result.edges.get(here) ?? new Set<string>();
+    result.edges.set(here, out);
+    // depois do campeão, o Oak leva ao Hall of Fame (PokemonLeague_ChampionsRoom/scripts.inc:93) e, passados os créditos,
+    // o jogo volta para a frente da Liga (hall_of_fame.c:704)
+    const after = spot.map === "MAP_POKEMON_LEAGUE_CHAMPIONS_ROOM" ? { map: "MAP_POKEMON_LEAGUE_HALL_OF_FAME", x: 5, y: 12 } : spot.map === "MAP_POKEMON_LEAGUE_HALL_OF_FAME" ? { map: "MAP_INDIGO_PLATEAU_EXTERIOR", x: 11, y: 6 } : undefined;
+    const go = (arrived: CoverSpot) => {
+      const next = scriptedArrival(p, arrived);
+      const key = coverKey(next);
+      out.add(key);
+      if (result.spots.has(key)) return;
+      result.spots.set(key, next);
+      queue.push(next);
+    };
+    if (after) go({ ...after, on: spot.on });
+    const strength = Boolean(p.abilities.moves.strength) && map.objects.some((object) => object.gfx === "OBJ_EVENT_GFX_PUSHABLE_BOULDER");
+    for (const boulders of strength ? [false, true] : [false]) {
+      const { found, region, routes } = await coverLook(p, spot, extraFlags, hiddenFlags, boulders);
+      const where = boulders ? result.pushedWhere : result.where;
+      for (const route of routes) if (!where.has(spot.map + " " + route.destination.key)) where.set(spot.map + " " + route.destination.key, spot);
+      if (!boulders) {
+        regions.set(here, region);
+        add(result.tiles, spot.map, region);
+        add(result.keys, spot.map, routes.map((route) => route.destination.key));
+      } else {
+        add(result.pushedTiles, spot.map, region);
+        add(result.pushed, spot.map, routes.map((route) => route.destination.key));
+      }
+      // IcefallCaveIcePerStepCallback: o gelo fino racha e, na volta, vira buraco para o andar de baixo
+      if (spot.map === "MAP_FOUR_ISLAND_ICEFALL_CAVE_1F") {
+        for (const tile of region) {
+          const [x, y] = tile.split(",").map(Number) as [number, number];
+          if (cellBehavior(cellAt(map, x, y) ?? 0) === world.behaviors.MB_THIN_ICE) go({ map: "MAP_FOUR_ISLAND_ICEFALL_CAVE_B1F", x, y, on: spot.on });
+        }
+      }
+      for (const route of routes) {
+        const arrival = route.goal.arrival;
+        if (arrival.kind === "bg" && /^PokemonMansion_\w+_EventScript_Statue$/.test(map.bgs[arrival.index]?.script ?? "")) {
+          const end = route.path.at(-1) ?? spot;
+          go({ map: spot.map, x: end.x, y: end.y, on: !spot.on });
+        } else if (arrival.kind === "warp" && arrival.map === "MAP_DYNAMIC") {
+          // elevador e saídas que voltam para onde se veio: qualquer mapa com porta para este
+          for (const from of into.get(spot.map) ?? []) {
+            // os andares da Trainer Tower têm porta para o elevador num bloco de parede: o elevador só desce ao saguão
+            const cell = cellAt(world.maps[from.map]!, from.x, from.y);
+            if (cell !== undefined && cellCollision(cell) && cellBehavior(cell) !== world.behaviors.MB_WARP_DOOR) continue;
+            go({ map: from.map, ...landing(from.map, from.x, from.y), on: spot.on });
+          }
+        } else if (arrival.kind === "warp") {
+          const dest = world.maps[arrival.map];
+          const warp = dest?.warps[Number(arrival.warp)];
+          if (dest && warp) go({ map: arrival.map, ...landing(arrival.map, warp.x, warp.y), on: spot.on });
+        } else if (arrival.kind === "connection") {
+          // cada trecho da divisa ao alcance (a pé ou surfando) leva a um lugar do vizinho: o rio de Cerulean até a caverna
+          // só se alcança surfando a partir da Route 24
+          let last: { x: number; y: number; water: boolean } | undefined;
+          for (const goal of route.destination.goals) {
+            if (!found.dist.has(goal.x + "," + goal.y) || goal.arrival.kind !== "connection") continue;
+            const cell = cellAt(world.maps[goal.arrival.map]!, goal.arrival.x, goal.arrival.y);
+            const water = cell !== undefined && isSurfable(world, cell);
+            const run = last && last.water === water && Math.abs(last.x - goal.arrival.x) + Math.abs(last.y - goal.arrival.y) === 1;
+            last = { x: goal.arrival.x, y: goal.arrival.y, water };
+            if (!run) go({ map: goal.arrival.map, x: goal.arrival.x, y: goal.arrival.y, on: spot.on });
+          }
+        }
+        else if (arrival.kind === "talk") {
+          const object = map.objects.find((entry) => entry.id === arrival.object);
+          if (object && /_Harbor_EventScript_Sailor$|^VermilionCity_EventScript_FerrySailor$/.test(object.script)) for (const port of FERRY_LANDINGS) if (port.map !== spot.map) go({ ...port, on: spot.on });
+        }
+      }
+    }
+  }
+  // dentro do mapa: de um ponto se chega a outro quando o bloco dele está na área que dá para andar
+  const byMap = new Map<string, CoverSpot[]>();
+  for (const spot of result.spots.values()) byMap.set(spot.map + (spot.on ? "+" : ""), [...(byMap.get(spot.map + (spot.on ? "+" : "")) ?? []), spot]);
+  for (const list of byMap.values()) {
+    for (const from of list) {
+      const region = regions.get(coverKey(from));
+      if (!region) continue;
+      for (const to of list) if (to !== from && region.has(to.x + "," + to.y)) result.edges.get(coverKey(from))!.add(coverKey(to));
+    }
+  }
+  return result;
+}
+
+/** Os pontos de onde não dá para voltar ao começo da busca andando (o mapa prende o jogador). */
+function coverTraps(cover: CoverageMap): string[] {
+  const back = new Map<string, string[]>();
+  for (const [from, list] of cover.edges) for (const to of list) back.set(to, [...(back.get(to) ?? []), from]);
+  const home = new Set([cover.start]);
+  const queue = [cover.start];
+  while (queue.length) for (const prev of back.get(queue.shift()!) ?? []) if (!home.has(prev)) (home.add(prev), queue.push(prev));
+  return [...cover.spots.keys()].filter((key) => !home.has(key));
+}
+
+/** Dá para ficar do lado (ou em cima, se `under`) do bloco. */
+function besideTile(tiles: Set<string> | undefined, x: number, y: number, under = false): boolean {
+  if (!tiles) return false;
+  if (under) return tiles.has(x + "," + y);
+  return [[0, 1], [0, -1], [1, 0], [-1, 0]].some(([dx, dy]) => tiles.has(x + dx! + "," + (y + dy!)));
+}
+
+let finalPlayer: Player | undefined;
 
 /** SLIDEDEX_SAVE=pasta guarda o jogador ao fim de cada fase; SLIDEDEX_FROM=n recomeça da fase n com o que foi guardado. */
 function saveCheckpoint(p: Player, phase: number): void {
@@ -953,4 +1338,126 @@ test("jogada completa: de Pallet ao Hall of Fame e às Sevii", { skip: !process.
     saveCheckpoint(p, index);
     console.log("ok " + index + " " + name + " (" + (Date.now() - started) + " ms) em " + p.state.map);
   }
+  finalPlayer = p;
+});
+
+/**
+ * O que a cobertura não alcança de propósito: não é trava.
+ * - Navel Rock e Birth Island: só com o MysticTicket e o AuroraTicket, de eventos (seagallop.c fica sem esses portos).
+ * - Salas do Cable Club (Colosseum, Trade Center, Union Room): entra-se pelo atendente do 2º andar do Centro Pokémon,
+ *   por script; cableClub.test.ts e cableLink.test.ts cobrem.
+ * - Prototype Sevii Isle 6 a 9: mapas de rascunho sem nenhuma entrada no jogo.
+ * - Seven Island House Room2: a sala do treinador do e-Reader (SevenIsland_House_Room1/scripts.inc:105).
+ */
+const COVER_EXCLUDED_MAPS = /^MAP_(NAVEL_ROCK_\w+|BIRTH_ISLAND_\w+|BATTLE_COLOSSEUM_[24]P|TRADE_CENTER|UNION_ROOM|PROTOTYPE_SEVII_ISLE_\d+|SEVEN_ISLAND_HOUSE_ROOM2)$/;
+
+test("cobertura: mapa a mapa, com o jogador no fim da história", { skip: !process.env.SLIDEDEX_SLOW && "lento: rode com SLIDEDEX_SLOW=1", timeout: 1_800_000 }, async () => {
+  assert.ok(finalPlayer, "a jogada completa precisa passar antes");
+  const p = finalPlayer;
+  const { world } = p;
+  const before = structuredClone(p.state);
+  let started = Date.now();
+  const cover = await coverWorld(p);
+  console.log("cobertura: " + cover.spots.size + " pontos em " + cover.keys.size + " mapas (" + (Date.now() - started) + " ms)");
+  assert.deepEqual(Object.keys(p.state).filter((name) => JSON.stringify(p.state[name as keyof typeof p.state]) !== JSON.stringify(before[name as keyof typeof before])).map((name) => name + ": " + JSON.stringify(p.state[name as keyof typeof p.state]).slice(0, 200)), [], "a cobertura não mexe no jogador");
+
+  // portas e divisas: todo destino existe (a busca já passa por todas as que estão ao alcance)
+  const broken: string[] = [];
+  for (const map of Object.values(world.maps)) {
+    for (const warp of map!.warps) if (warp.dest !== "MAP_DYNAMIC" && !world.maps[warp.dest]?.warps[warp.destWarp]) broken.push(map!.id + " (" + warp.x + "," + warp.y + ") -> " + warp.dest + "#" + warp.destWarp);
+    for (const connection of map!.connections) if (!world.maps[connection.map] && !world.scenery[connection.map]) broken.push(map!.id + " -> " + connection.map);
+  }
+  assert.deepEqual(broken, [], "portas e divisas para mapas que não existem");
+  assert.deepEqual(Object.keys(world.maps).filter((id) => !cover.keys.has(id) && !COVER_EXCLUDED_MAPS.test(id)), [], "mapas fora do alcance");
+  assert.deepEqual(coverTraps(cover), [], "pontos de onde não dá para voltar");
+
+  // o que cada mapa tem: alcançar e rodar o script (pegar, lutar, ganhar o presente)
+  started = Date.now();
+  const lost: string[] = [];
+  const failed: string[] = [];
+  const vanished: string[] = [];
+  const byStory: string[] = [];
+  const skipped: string[] = [];
+  let ran = 0;
+  let pushed = 0;
+  for (const map of Object.values(world.maps)) {
+    const id = map!.id;
+    if (!cover.keys.has(id)) continue;
+    let keys = cover.keys.get(id)!;
+    let tiles = cover.tiles.get(id);
+    const missing = (key: string, x: number, y: number, under = false) => !keys.has(key) && !besideTile(tiles, x, y, under);
+    const balls = map!.objects.filter((object) => object.gfx === "OBJ_EVENT_GFX_ITEM_BALL" && object.flag);
+    if ([...balls.map((object) => missing("o:" + object.id, object.x, object.y)), ...map!.bgs.map((bg, index) => bg.type === "hidden_item" && missing("h:" + index, bg.x, bg.y, bg.underfoot))].some(Boolean)) ({ keys, tiles } = await coverPicking(p, cover, id));
+    const spots = [...cover.spots.values()].filter((spot) => spot.map === id);
+    const run = async (key: string, what: string, x: number, y: number, under: boolean, prepare: (q: Player) => void, done: (q: Player) => boolean, away?: string, received: string[] = []) => {
+      let spot = cover.where.get(id + " " + key);
+      let boulders = false;
+      let others = false;
+      if (!spot && missing(key, x, y, under)) {
+        spot = cover.pushedWhere.get(id + " " + key);
+        boulders = true;
+        if (!spot) return lost.push(id + " " + what);
+      }
+      // ao lado, mas fora do menu (uma item ball que outra fecha): de um ponto que chega lá, com as outras já pegas
+      if (!spot) (spot = spots.find((candidate) => besideTile(cover.regions.get(coverKey(candidate)), x, y, under)) ?? spots[0]!), (others = true);
+      const result = await coverRun(p, spot, key, (q) => {
+        prepare(q);
+        if (others) q.state.flags.push(...balls.filter((ball) => "o:" + ball.id !== key && !q.state.flags.includes(ball.flag!)).map((ball) => ball.flag!));
+      }, boulders, away);
+      ran++;
+      if (boulders) pushed++;
+      if (!result.error && done(result.q)) return;
+      // o que a jogada já ganhou (o flag de "já ganhou" ligado) fica conferido por ela
+      if (received.some((flag) => has(p, flag) || p.bag.has(flag))) return byStory.push(id + " " + what);
+      failed.push(id + " " + what + (boulders ? " (com as pedras)" : "") + ": " + (result.error ?? "o script não fez efeito"));
+    };
+    const visible = new Set(sceneObjects(world, await coverState(p, spots[0]!, coverFlags(world).extraFlags, coverFlags(world).hiddenFlags)).map((object) => object.id));
+    for (const object of map!.objects) {
+      const where = " " + object.id + " (" + object.x + "," + object.y + ") " + object.script;
+      if (object.gfx === "OBJ_EVENT_GFX_ITEM_BALL" && object.flag) {
+        const story = COVER_GIFTS[object.script]?.story;
+        await run("o:" + object.id, "item" + where, object.x, object.y, false, () => {}, (q) => has(q, object.flag!), undefined, story ? [story] : []);
+        continue;
+      }
+      const trainer = scriptTrainer(world, object.script);
+      const gift = !trainer && scriptTree(world, object.script).some(([op]) => GIFT_OPS.has(op!));
+      if (!trainer && !gift) continue;
+      if (trainer) {
+        // quem some com a história (os Rockets da Silph) luta com o flag de sumir desligado, como antes do evento
+        const flag = trainerFlag(trainer);
+        const hide = !visible.has(object.id) && object.flag;
+        if (hide) vanished.push(id + where);
+        await run("o:" + object.id, "treinador" + where, object.x, object.y, false, (q) => (q.state.flags = q.state.flags.filter((entry) => entry !== flag && entry !== hide)), (q) => has(q, flag));
+        continue;
+      }
+      const setup = COVER_GIFTS[object.script];
+      if (setup?.skip) {
+        skipped.push(id + where + ": " + setup.skip);
+        continue;
+      }
+      const received = [...giftFlags(world, object.script), ...(setup?.story ? [setup.story] : [])];
+      const flags = new Set([...received, ...(object.flag ? [object.flag] : [])]);
+      const total = (q: Player) => [...q.bag.values()].reduce((sum, count) => sum + count, 0) + q.members.length * 1000;
+      let start = 0;
+      await run("o:" + object.id, "presente" + where, object.x, object.y, false, (q) => {
+        q.state.flags = q.state.flags.filter((entry) => !flags.has(entry));
+        setup?.prepare?.(q);
+        start = [...q.bag.values()].reduce((sum, count) => sum + count, 0) + q.members.length * 1000;
+      }, (q) => total(q) > start, setup?.away, received);
+    }
+    for (const [index, bg] of map!.bgs.entries()) {
+      if (bg.type !== "hidden_item") continue;
+      // as fichas escondidas do Game Corner vão para o Coin Case
+      await run("h:" + index, "escondido b" + index + " (" + bg.x + "," + bg.y + ") " + bg.item, bg.x, bg.y, Boolean(bg.underfoot), (q) => {
+        q.state.flags = q.state.flags.filter((entry) => entry !== bg.flag);
+        if (bg.item === "ITEM_NONE" && !has(q, "FLAG_GOT_COIN_CASE")) q.state.flags.push("FLAG_GOT_COIN_CASE");
+      }, (q) => Boolean(bg.flag) && has(q, bg.flag!));
+    }
+  }
+  console.log("scripts: " + ran + " rodados (" + pushed + " empurrando pedras) em " + (Date.now() - started) + " ms");
+  if (vanished.length) console.log("treinadores que somem com a história, enfrentados com o flag de sumir desligado (" + vanished.length + "): " + vanished.join("; "));
+  if (byStory.length) console.log("presentes que só saem uma vez, já ganhos na jogada (" + byStory.length + "): " + byStory.join("; "));
+  if (skipped.length) console.log("presentes fora desta conferência (" + skipped.length + "): " + skipped.join("; "));
+  assert.deepEqual(lost, [], "fora do alcance");
+  assert.deepEqual(failed, [], "o script não fez o que devia");
 });
