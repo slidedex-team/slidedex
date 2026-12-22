@@ -1,0 +1,11 @@
+import { scrapeHoennUi } from "./ui.js";
+
+/** As telas do Emerald, uma tarefa por área (hoenn-screens roda todas; hoenn-screens <área>, só uma). */
+export const HOENN_SCREENS: Record<string, () => Promise<void>> = {
+  ui: scrapeHoennUi,
+};
+
+export async function scrapeHoennScreens(area?: string): Promise<void> {
+  if (area && !HOENN_SCREENS[area]) throw new Error("Área desconhecida: " + area + " (use " + Object.keys(HOENN_SCREENS).join(", ") + ")");
+  for (const [name, scrape] of Object.entries(HOENN_SCREENS)) if (!area || area === name) await scrape();
+}

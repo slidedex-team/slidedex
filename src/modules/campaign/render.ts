@@ -7,6 +7,8 @@ import { loadDefaultBattleAssets, loadDefaultSprites } from "../battle-render/sc
 import { cropImage, fillRect, upscale } from "../battle-render/image.js";
 import { drawText, encodeText, measureText } from "../battle-render/font.js";
 import { drawMultichoice, type MultichoiceWindow } from "../pc-render/menus.js";
+import { drawEmeraldCoinsBox, drawEmeraldMonPic, drawEmeraldMoneyBox, drawEmeraldMultichoice, drawEmeraldPowderBox } from "../hoenn-render/field.js";
+import type { BattleRenderVersionGroup } from "../battle-render/assets.js";
 import { dressedMapSheet } from "../look/overworld.js";
 import { dressedPhoto } from "../look/render.js";
 import { numbered, unnumbered } from "./labels.js";
@@ -164,13 +166,24 @@ export function onScreen(camera: Camera, x: number, y: number): boolean {
   return cx >= camera.originX && cx < camera.originX + camera.viewW && cy >= camera.originY && cy < camera.originY + camera.viewH;
 }
 
-export async function renderOverworld(world: World, scene: Omit<SceneFrame, "text">, options: { female: boolean; look?: string; scale?: number; labels?: MapLabel[]; menu?: MultichoiceWindow }): Promise<Buffer> {
+export async function renderOverworld(world: World, scene: Omit<SceneFrame, "text">, options: { female: boolean; look?: string; scale?: number; labels?: MapLabel[]; menu?: MultichoiceWindow; versionGroup?: BattleRenderVersionGroup; /** Moldura das janelas do Emerald (OPTION, de 1 a 20). */ frame?: number }): Promise<Buffer> {
   // com um multichoice aberto a tela é a do GBA inteira (a janela fica em tiles da tela), mesmo num cômodo pequeno
   const camera = options.menu ? { originX: scene.player.x * 16 + 8 - SCREEN_W / 2, originY: scene.player.y * 16 + 16 - SCREEN_H / 2, viewW: SCREEN_W, viewH: SCREEN_H } : await cameraFor(world, scene);
   const canvas = await composeOverworld(world, scene, camera, options);
-  if (scene.monPic) await drawMonPic(canvas, scene, camera, scene.monPic);
-  if (scene.boxes) await drawBoxes(canvas, scene.boxes);
-  if (options.menu) await drawMultichoice(canvas, options.menu);
+  if (options.versionGroup === "emerald") {
+    if (scene.monPic) {
+      const { left, top } = monPicAt(canvas, scene, camera, scene.monPic);
+      await drawEmeraldMonPic(canvas, scene.monPic.species, { x: left / 8 - 1, y: top / 8 - 1 }, options.frame);
+    }
+    if (scene.boxes?.money !== undefined) await drawEmeraldMoneyBox(canvas, scene.boxes.money, scene.boxes.moneyAt, options.frame);
+    if (scene.boxes?.coins !== undefined) await drawEmeraldCoinsBox(canvas, scene.boxes.coins, scene.boxes.coinsAt, options.frame);
+    if (scene.boxes?.powder !== undefined) await drawEmeraldPowderBox(canvas, scene.boxes.powder, options.frame);
+    if (options.menu) await drawEmeraldMultichoice(canvas, options.menu, options.frame);
+  } else {
+    if (scene.monPic) await drawMonPic(canvas, scene, camera, scene.monPic);
+    if (scene.boxes) await drawBoxes(canvas, scene.boxes);
+    if (options.menu) await drawMultichoice(canvas, options.menu);
+  }
   const scale = options.scale ?? 3;
   if (!options.labels?.length) return encodePng(canvas, scale);
   const big = upscale(canvas, scale);
@@ -332,12 +345,15 @@ async function drawBoxes(canvas: RgbaImage, boxes: NonNullable<SceneFrame["boxes
   if (boxes.powder !== undefined) await drawInfoBox(canvas, { x: 0, y: 0 }, BOX_TEXT.powder, String(Math.min(99999, Math.max(0, Math.trunc(boxes.powder)))).padStart(5, " "));
 }
 
-async function drawMonPic(canvas: RgbaImage, scene: Omit<SceneFrame, "text">, camera: Camera, pic: NonNullable<SceneFrame["monPic"]>): Promise<void> {
-  const [battle, bag, sprites] = await Promise.all([loadDefaultBattleAssets(), loadDefaultBagAssets(), loadDefaultSprites()]);
+function monPicAt(canvas: RgbaImage, scene: Omit<SceneFrame, "text">, camera: Camera, pic: NonNullable<SceneFrame["monPic"]>): { left: number; top: number } {
   const screenX = scene.player.x * 16 - 112 - camera.originX;
   const screenY = scene.player.y * 16 - 64 - camera.originY;
-  const left = Math.max(8, Math.min(canvas.width - 72, screenX + pic.x * 8));
-  const top = Math.max(8, Math.min(canvas.height - 72, screenY + pic.y * 8));
+  return { left: Math.max(8, Math.min(canvas.width - 72, screenX + pic.x * 8)), top: Math.max(8, Math.min(canvas.height - 72, screenY + pic.y * 8)) };
+}
+
+async function drawMonPic(canvas: RgbaImage, scene: Omit<SceneFrame, "text">, camera: Camera, pic: NonNullable<SceneFrame["monPic"]>): Promise<void> {
+  const [battle, bag, sprites] = await Promise.all([loadDefaultBattleAssets(), loadDefaultBagAssets(), loadDefaultSprites()]);
+  const { left, top } = monPicAt(canvas, scene, camera, pic);
   const set = bag.set("firered-leafgreen");
   const frame = await battle.image(set.moneyBox.frame);
   const tile = (index: number, x: number, y: number) => blit(canvas, frame, x, y, { sx: (index % 3) * 8, sy: Math.floor(index / 3) * 8, width: 8, height: 8 });
