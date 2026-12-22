@@ -116,10 +116,12 @@ test("foto da Leaf: os ajustes pedidos depois da folha (chapéus, sapato da Sabr
   const plain = composeLook(leafShoes);
   const drawnLeaf = pieceCell("sapato", "leaf");
   const sock = plain.findIndex((color, index) => color === 0x528bb4 && drawnLeaf[index] !== sheetCell(0, 1)[index]);
+  const body = plain.findIndex((color, index) => color === 0xd5d5de && drawnLeaf[index] !== sheetCell(0, 1)[index]);
   const red = plain.findIndex((color, index) => color === 0xc54141 && drawnLeaf[index] !== sheetCell(0, 1)[index]);
-  assert.ok(sock >= 0 && red >= 0);
+  assert.ok(sock >= 0 && red >= 0 && body >= 0);
   assert.equal(black[sock], 0x528bb4, "a meia fica azul");
-  assert.equal(black[red], relate(0xc54141, 0xc54141, 0x383840), "o sapato fica preto");
+  assert.equal(black[body], 0x383840, "o corpo branco do sapato fica da cor escolhida");
+  assert.equal(black[red], relate(0xc54141, 0xd5d5de, 0x383840), "a faixa vermelha é a cor escolhida mais escura");
   const shoes = withPiece(BARE, "sapato", "sapato");
   const painted = composeLook({ ...shoes, cores: { ...shoes.cores, sapato: "azul" } });
   const drawnShoes = composeLook(shoes);
@@ -188,14 +190,16 @@ test("visual da Leaf: cores, sombra do cabelo, camadas e cores que acompanham", 
   assert.equal(composeLook(dark)[shadow], relate(0xcd9473, 0xffe6b4, 0x7a4a2a));
   // trocar a cor do cabelo não mexe na sombra (ela é da pele)
   assert.equal(composeLook({ ...misty, cores: { ...misty.cores, cabelo: "azul" } })[shadow], 0xcd9473);
-  // a bolsa amarela da Leaf acompanha a blusa, na mesma relação de cor
+  // a bolsa amarela da Leaf fica amarela com qualquer blusa, e a blusa fica exatamente da cor escolhida
   const bag = composeLook(DEFAULT_LOOK).findIndex((color) => color === 0xffc55a);
+  const blouseAt = composeLook(DEFAULT_LOOK).findIndex((color, at) => color === 0x7bbdde && pieceCell("roupa", "leaf")[at] === color && sheetCell(0, 1)[at] !== color);
   const green = { ...DEFAULT_LOOK, cores: { ...DEFAULT_LOOK.cores, camisa: "aventureiro" } };
-  assert.equal(composeLook(green)[bag], relate(0xffc55a, 0x7bbdde, 0x68a040));
-  assert.notEqual(composeLook(green)[bag], 0xffc55a);
+  assert.ok(bag >= 0);
+  assert.equal(composeLook(green)[bag], 0xffc55a);
+  assert.equal(composeLook(green)[blouseAt], 0x68a040);
   // a saia muda com a calça, a blusa não
   const skirt = composeLook(DEFAULT_LOOK).findIndex((color, at) => color === 0xff625a && sheetCell(0, 1)[at] !== 0xff625a);
-  const blouse = composeLook(DEFAULT_LOOK).findIndex((color) => color === 0x7bbdde);
+  const blouse = blouseAt;
   const pants = { ...DEFAULT_LOOK, cores: { ...DEFAULT_LOOK.cores, calca: "preto" } };
   assert.notEqual(composeLook(pants)[skirt], 0xff625a);
   assert.equal(composeLook(pants)[blouse], 0x7bbdde);

@@ -521,7 +521,7 @@ const LEAF = photoModel({
   underwear: { x: [26, 42], y: [25, 42] },
   clothes: {
     // a bolsa amarela
-    leaf: { cima: [0x182952], baixo: [0xff625a, 0xc54141], fixas: [0xffc55a, 0xcd9473, 0x7b5a52] },
+    leaf: { cima: [0x182952], baixo: [0xff625a, 0xc54141], fixas: [0xffc55a, 0xcd9473, 0x7b5a52], pele: [0xffe6b4, 0xe6bd9c] },
     moca: { cima: [0xa8b0c0, 0xd0d8e8, 0xffffff, 0x182952, 0x316a8b], baixo: [0x40a8d0, 0x4068a0], cintura: 35, pele: BARE_SKIN },
     // o lenço vermelho e as barras brancas da manga e do short
     aventureiro: { cintura: 35, fixas: [0xe06888, 0xb84038, 0x684848, 0x707090, 0xf8f8f8, 0xc8c8d0], pele: BARE_SKIN },
@@ -530,7 +530,7 @@ const LEAF = photoModel({
     // o coração
     casual: { baixo: [0x88b0e0, 0x6880b0], cintura: 37, fixas: [0xc05040, 0xf87058, 0xc08868], pele: BARE_SKIN },
     // a corrente dourada do cinto
-    elegante: { cima: [0xf8f8f8, 0xd0d8f0], baixo: [0x9898d8], cintura: 37, principal: 0xd0d8f0, fixas: [0x887838, 0xc0b060, 0xe0d890], pele: BARE_SKIN },
+    elegante: { cima: [0xf8f8f8, 0xd0d8f0], baixo: [0x9898d8], cintura: 37, principal: 0xd0d8f0, corpo: { camisa: 0xf8f8f8 }, fixas: [0x887838, 0xc0b060, 0xe0d890], pele: BARE_SKIN },
     // as luvas e as faixas brancas
     esportivo: { cintura: 36, principal: 0xe06800, fixas: [0x404860, 0x587898, 0xc8b8b8, 0xf0e0e0, 0xd5d5de], pele: BARE_SKIN },
     banho: { cintura: 34, pele: BARE_SKIN },
@@ -550,7 +550,7 @@ const LEAF = photoModel({
   },
   shoes: {
     leaf: { cores: [0xc54141, 0xd5d5de, 0xffffff], principal: 0xc54141, corpo: 0xd5d5de },
-    tenis: { cores: [0xc54141, 0xd5d5de, 0xffffff], principal: 0xc54141, corpo: 0xd5d5de },
+    tenis: { cores: [0xc54141, 0xd5d5de, 0xffffff], principal: 0xc54141, corpo: 0xffffff },
     sapato: { cores: [], principal: 0x383840, preto: true },
   },
   hairs: {

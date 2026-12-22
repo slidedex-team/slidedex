@@ -67,8 +67,8 @@ Pedidos depois de a folha ficar pronta, ficam no código (`render.ts`) e não na
 2. **Chapéu Maníaco** 1 px para a direita.
 3. **Chapéu Jovem** esticado 2 px para a direita a partir da coluna 33.
 4. **Sapato por cima do vestido da Sabrina** (`SHOES_OVER`); nas outras roupas a roupa continua por cima do sapato (o vestido da Lorelei, por exemplo).
-5. **Cor do sapato:** a cor da Leaf agora é o **Vermelho** do sapato dela (antes a cor pintava a meia azul, que agora fica sempre azul); o Tênis é Branco, o Sapato é Preto e, nele, a cor escolhida pinta o miolo e o contorno preto fica. O antigo "Vermelho" virou **Azul** (um visual salvo com `vermelho` vale como o Vermelho da Leaf).
-6. **Cabelo claro:** com uma cor de cabelo clara (luz a partir de 0,5) que não é a da própria peça, o preto em volta e dentro do cabelo vira um tom escuro da cor (a mesma matiz e saturação, luz 0,2), como os cabelos claros do jogo. Com cabelo escuro o preto fica.
+5. **Cor do sapato:** a cor da Leaf agora é o **Vermelho** do sapato dela (antes a cor pintava a meia azul, que agora fica sempre azul). Com o Vermelho, o sapato da Leaf e o Tênis ficam como na folha (brancos com a faixa vermelha); com outra cor, o corpo branco do sapato fica dessa cor e a faixa vira um tom mais escuro dela. O Sapato é Preto e, nele, a cor escolhida pinta o miolo e o contorno preto fica. O antigo "Vermelho" virou **Azul** (um visual salvo com `vermelho` vale como o Vermelho da Leaf).
+6. **Cabelo claro:** com uma cor de cabelo clara (luz a partir de 0,5) que não é a da própria peça, o preto em volta e dentro do cabelo vira um tom escuro da cor (a mesma matiz), como os cabelos claros do jogo. Com cabelo escuro o preto fica. No cabelo da Erika, o preto grosso de dentro é cabelo na sombra e muda com qualquer cor.
 
 ## O boneco do mapa
 
@@ -91,8 +91,11 @@ O boneco do mapa usa as mesmas peças, cores e regras da foto, em todos os quadr
 ### Camadas e cores no mapa
 
 - Cada peça é a diferença entre o quadro dela e o da base, como na foto. De frente o cabelo comprido fica atrás da roupa; de costas e de lado ele cai por cima dela. O chapéu fica por cima de tudo, e o sapato da Sabrina por cima do vestido.
-- A cor principal de cada parte da peça no mapa vira a cor escolhida e as outras acompanham (`color.ts`); com a cor da própria peça, nada muda. A roupa da Leaf usa as partes da foto: a blusa e a bolsa são camisa, a saia é calça.
-- O preto em volta do cabelo vira o tom escuro da cor com cabelo claro, como na foto. Enfeites de cor bem diferente do cabelo (a faixa da Erika, a da Agatha) ficam como estão.
+- A cor principal de cada parte da peça no mapa vira a cor escolhida e as outras acompanham (`color.ts`). Ela é contada em cada lado (de frente, de costas e de lado); quando a mais usada é só o contorno, a certa está declarada em `LEAF_MAP_RULES` (`overworld.ts`).
+- O amigo desenhou algumas peças no mapa com outra cor que a da foto (a Misty loira, o vestido da Lorelei cinza). Com a cor da própria peça, o boneco sai com a cor da **foto**. As blusas brancas (Moça, Casual, Elegante, Artista) ficam como ele desenhou. A lista das que mudam está em `overworld.test.ts`.
+- O que ficou da roupa de baixo da base dentro de uma roupa (o branco e o roxo do peito) é da roupa e muda junto com ela.
+- Os quadros de costas e de lado de alguns cabelos trazem pontos soltos do corpo do boneco de onde vieram (a calça laranja da Erika, as mãos do Psíquico): o que não encosta na cabeça não é desenhado.
+- O preto em volta do cabelo vira o tom escuro da cor com cabelo claro, como na foto. Os enfeites ficam como no desenho, os mesmos da foto: a faixa da Erika, a bolsa amarela da Leaf, o avental da Agatha, a camisa branca da Empregada, as luvas da Sabrina.
 - Os olhos no mapa são pretos: a cor dos olhos só muda a foto.
 
 ## Camadas da foto
@@ -110,7 +113,12 @@ Cada peça é a diferença entre a célula dela e a base. A foto é montada em `
 - A roupa se divide em **camisa** e **calça** (ou saia), cada uma com a própria cor, mesmo sendo uma opção só.
 - A sombra do cabelo no rosto e o sombreado de pele das roupas seguem a cor da pele escolhida.
 - Os chapéus têm as cores fixas do desenho; só a pele que aparece neles muda.
-- Cada peça tem uma cor principal (a mais usada). A cor escolhida troca a principal, e as outras cores da peça (sombras, brilhos e detalhes) acompanham com a mesma relação de matiz, saturação e brilho que tinham com ela (`src/modules/look/color.ts`). Com a cor da própria peça, nada muda.
+- **A cor escolhida é a que aparece.** Cada peça tem uma cor principal (a mais usada, ou a declarada quando a mais usada é só a sombra). Ela vira **exatamente** a cor escolhida, e as sombras e os brilhos são essa mesma cor mais escura ou mais clara (`src/modules/look/color.ts`, em OKLCH, que separa luz, croma e matiz como o olho vê). Nenhum pixel sai com outra matiz: com preto, branco ou cinza, nada fica colorido. Com a cor da própria peça, a foto é a folha, pixel por pixel.
+- **Sombras e brilhos legíveis.** Numa cor escura o brilho abre pouco (o cabelo preto não fica cinza), numa clara ele nunca chega ao branco puro e, nos cabelos desenhados com mechas claras, com branco e loiro a mecha vira uma sombra leve, para o cabelo não virar uma mancha lisa. A sombra do amarelo puxa para o laranja, não para o verde.
+- **Corpo da peça.** Em algumas peças a cor da lista é a sombra ou um detalhe do desenho (o cabelo Misty e o Psíquico, a calça do Artista, a blusa do Elegante, o branco dos tênis). O campo `corpo` diz a cor da maior parte: é ela que vira a cor escolhida.
+- **Enfeites** (`fixas` em `render.ts`) ficam como no desenho com qualquer cor: a bolsa da Leaf (sempre amarela), as presilhas azuis dos cabelos Moça e Jovem, os prendedores da Misty e da Lorelei, a faixa da Erika, o lenço e as barras brancas do Aventureiro, a renda do Vestido, o coração do Casual, a corrente do Elegante, as luvas do Esportivo e da Sabrina, a camisa branca e a Poké Ball da Empregada, o zíper do Descolado, as flores da Erika, o avental e o broche da Agatha.
+- O short do Aventureiro é **calça** (verde-claro, como na folha); antes a cor da calça só pintava a barra branca dele.
+- O teste `src/modules/look/leafColors.test.ts` confere isso em toda peça com toda cor da paleta, na foto e nos 30 quadros do mapa; as poucas peças em que a cor escolhida não é a mais comum estão listadas nele, com o motivo.
 - São 8 tons de pele, 8 de olhos, 20 de cabelo, 22 de camisa, 20 de calça e 9 de sapato.
 
 ## Onde aparece

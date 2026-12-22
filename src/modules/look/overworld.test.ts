@@ -19,8 +19,28 @@ function png(file: string) {
   return { width: image.width, height: image.height, data: new Uint8Array(UPNG.toRGBA8(image)[0]!) };
 }
 
+/** O boneco só com o desenho das camadas da peça, sem trocar cor nenhuma. */
+function drawnMap(part: (typeof PIECE_PARTS)[number], id: string, frame: number): MapCell {
+  const canvas = mapCell(1, frame).slice();
+  const layer = mapLayer(part, id, frame);
+  for (const dot of [...(layer?.under ?? []), ...(layer?.over ?? [])]) canvas[dot.at] = dot.color;
+  return canvas;
+}
+
+/**
+ * As peças que o amigo desenhou no mapa com outra cor que a da folha da foto: com as cores próprias, o boneco sai com a
+ * cor da foto (senão o site mostraria um ruivo e o boneco sairia loiro).
+ */
+const REPAINTED = [
+  "roupa moca calca", "roupa aventureiro camisa", "roupa aventureiro calca", "roupa elegante calca", "roupa empregada calca", "roupa artista calca", "roupa descolado camisa", "roupa descolado calca",
+  "roupa misty camisa", "roupa misty calca", "roupa erika camisa", "roupa erika calca", "roupa sabrina camisa", "roupa sabrina calca", "roupa lorelei camisa", "roupa lorelei calca", "roupa agatha camisa",
+  "cabelo elegante cabelo", "cabelo misty cabelo", "cabelo erika cabelo", "cabelo sabrina cabelo", "cabelo lorelei cabelo", "cabelo agatha cabelo",
+  "sapato tenis sapato", "sapato sapato sapato",
+];
+
 test("mapa da Leaf: cada boneco da folha do amigo sai idêntico, pixel por pixel", () => {
   let checked = 0;
+  const repainted: string[] = [];
   for (const row of [0, 1, 2, 3]) {
     assert.equal(differences(composeMap(DEFAULT_LOOK, 0), frontCell(row, 0)), 0, "a Leaf do jogo (og da linha " + row + ")");
     checked++;
@@ -28,10 +48,15 @@ test("mapa da Leaf: cada boneco da folha do amigo sai idêntico, pixel por pixel
   for (const part of PIECE_PARTS)
     for (const [index, piece] of PIECES[part].entries()) {
       const look = withPiece(BARE, part, piece.id);
-      assert.equal(differences(composeMap(look, frameOf("andar0")), frontCell(ROWS[part], index + 1)), 0, part + " " + piece.id + " (" + encodeLook(look) + ")");
+      const front = frontCell(ROWS[part], index + 1);
+      assert.equal(differences(drawnMap(part, piece.id, frameOf("andar0")), front), 0, part + " " + piece.id + " (" + encodeLook(look) + ")");
+      const changed = new Set((mapLayer(part, piece.id, frameOf("andar0"))?.over ?? []).filter((dot) => dot.repaint !== undefined).map((dot) => part + " " + piece.id + " " + dot.group));
+      for (const name of changed) repainted.push(name);
+      if (!changed.size) assert.equal(differences(composeMap(look, frameOf("andar0")), front), 0, part + " " + piece.id + " com as cores dela");
       checked++;
     }
   assert.equal(checked, 47);
+  assert.deepEqual(repainted.sort(), [...REPAINTED].sort(), "as peças que mudam para a cor da foto");
   // depois da última peça de cada linha, só fundo
   for (const part of PIECE_PARTS) assert.ok(frontCell(ROWS[part], PIECES[part].length + 1).every((color) => color < 0), part);
 });
@@ -45,8 +70,7 @@ test("mapa da Leaf: a folha completa tem todos os quadros, e o padrão é a Leaf
   // a coluna andar0 é a folha do amigo
   assert.equal(differences(mapCell(0, frameOf("andar0")), frontCell(0, 0)), 0);
   assert.equal(differences(mapCell(1, frameOf("andar0")), frontCell(0, 1)), 0);
-  // toda peça aparece em todos os quadros, menos onde o corpo some: os pés na Bicycle e no surf de costas, e a roupa
-  // que só muda o corpo abaixo dos ombros na Bicycle de frente
+  // toda peça aparece em todos os quadros, menos onde o corpo some: os pés na Bicycle e no surf de costas
   const hidden: string[] = [];
   for (const row of MAP_ROWS)
     for (const [frame, info] of MAP_FRAMES.entries()) {
@@ -55,7 +79,6 @@ test("mapa da Leaf: a folha completa tem todos os quadros, e o padrão é a Leaf
     }
   const bike = (...frames: number[]) => frames.map((frame) => "bike" + frame);
   assert.deepEqual(hidden, [
-    ...["elegante", "artista"].flatMap((id) => bike(0, 3, 4).map((frame) => "roupa " + id + " " + frame)),
     ...bike(0, 1, 3, 4, 5, 6).map((frame) => "sapato leaf " + frame),
     ...["tenis", "sapato"].flatMap((id) => [...bike(0, 1, 2, 3, 4, 5, 6, 7, 8), "surf1"].map((frame) => "sapato " + id + " " + frame)),
   ]);
@@ -95,8 +118,9 @@ test("mapa da Leaf: cores escolhidas, cabelo claro e as camadas", () => {
   const bikes = MAP_FRAMES.filter((frame) => frame.kind === "bike").map((frame) => frame.name);
   assert.deepEqual(unchanged("pele"), []);
   assert.deepEqual(unchanged("cabelo"), []);
-  // de costas na Bicycle o cabelo cobre a blusa; a saia e os pés ficam atrás da Bicycle
-  assert.deepEqual(unchanged("camisa"), ["bike1", "bike5", "bike6"]);
+  // de costas na Bicycle e correndo, e num passo de lado na Bicycle, o cabelo e a bolsa (que fica amarela) cobrem a
+  // blusa; a saia e os pés ficam atrás da Bicycle
+  assert.deepEqual(unchanged("camisa"), ["correr1", "bike1", "bike5", "bike6", "bike7"]);
   assert.deepEqual(unchanged("calca"), bikes);
   assert.deepEqual(unchanged("sapato"), [...bikes, "surf1"]);
   // os olhos no mapa são pretos: a cor deles não muda o boneco
@@ -128,10 +152,12 @@ test("mapa da Leaf: cores escolhidas, cabelo claro e as camadas", () => {
     const look = withPiece(withPiece(BARE, "roupa", dress), "sapato", "sapato");
     const frame = frameOf("andar0");
     const cell = composeMap(look, frame);
+    const alone = composeMap(withPiece(BARE, "roupa", dress), frame);
+    const shod = composeMap(withPiece(BARE, "sapato", "sapato"), frame);
     const shoes = new Map(mapLayer("sapato", "sapato", frame)!.over.map((dot) => [dot.at, dot.color]));
     const clothes = mapLayer("roupa", dress, frame)!.over.filter((dot) => shoes.has(dot.at) && shoes.get(dot.at) !== dot.color);
     assert.ok(clothes.length > 0, dress + ": a roupa e o sapato se cruzam");
-    for (const dot of clothes) assert.equal(cell[dot.at], shoesOver ? shoes.get(dot.at) : dot.color, dress + " em " + dot.at);
+    for (const dot of clothes) assert.equal(cell[dot.at], (shoesOver ? shod : alone)[dot.at], dress + " em " + dot.at);
   }
 
   // o chapéu fica por cima do cabelo em todos os quadros

@@ -1,7 +1,7 @@
 /**
  * Troca de cor das peças do visual. A cor principal da peça vira exatamente a cor escolhida no site, e as outras
  * (sombras, brilhos) viram a mesma cor mais escura ou mais clara. A conta é feita em OKLCH, que separa luz, croma e
- * matiz como o olho vê. Preto e branco puros não mudam.
+ * matiz como o olho vê. O preto puro (o contorno) não muda.
  */
 
 type Hsl = [h: number, s: number, l: number];
@@ -86,7 +86,10 @@ const GRAY = 0.03;
 /** Quanto a matiz de uma sombra ou de um brilho pode fugir da matiz da cor escolhida (em graus). */
 const HUE_DRIFT = 6;
 /** O amarelo escurece para o laranja (como o loiro do jogo), não para o verde-oliva: até quantos graus a sombra vira. */
-const WARM_SHADE = 16;
+const WARM_SHADE = 14;
+
+/** O brilho mais claro: um pouco abaixo do branco puro, para não estourar. */
+const BRIGHTEST = 0.975;
 
 const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value));
 
@@ -100,7 +103,7 @@ function shine(step: number, from: number, to: number): number {
   if (to > 0.88 && from < 0.7) return to - Math.min(0.1, step * 0.35);
   const open = clamp(0.35 + ((to - 0.35) / 0.25) * 0.65, 0.35, 1);
   const soft = step <= 0.12 ? step : 0.12 + (step - 0.12) * open;
-  return to + Math.min(soft, (step / (1 - from)) * (1 - to));
+  return Math.max(to, Math.min(to + Math.min(soft, (step / (1 - from)) * (1 - to)), BRIGHTEST));
 }
 
 /**
@@ -115,8 +118,6 @@ export function relate(color: number, from: number, to: number): number {
   const [l, c, h] = toLch(color);
   const [fl, fc, fh] = toLch(from);
   const [tl, tc, th] = toLch(to);
-  // o branco puro (um brilho) fica branco, menos quando a peça é que é clara (a blusa branca, o cabelo grisalho)
-  if (l > 0.985 && fl < 0.75) return color;
   const step = l - fl;
   const light = step <= 0 ? tl * (l / fl) : shine(step, fl, tl);
   // a mecha que virou sombra tem o croma da escolhida; um brilho pode ser mais pálido que ela, mas não outra cor
