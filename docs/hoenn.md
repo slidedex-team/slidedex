@@ -1,0 +1,41 @@
+# Hoenn
+
+Hoenn é o Pokémon Emerald dentro do SlideDex, com a mesma regra de Kanto: **fidelidade total ao jogo**, com o pokeemerald como fonte. Está em construção e fechado para os jogadores (veja [Abrir](#abrir)).
+
+## Um save por região
+
+Cada jogador tem um save por região, como dois cartuchos. O de Kanto não muda.
+
+- O save de Kanto usa o ID do Discord como chave. O de Hoenn usa o ID com o final \`.hoenn\`. São as mesmas tabelas (treinador, Pokémon, mochila, batalha, campanha e Pokédex), sem coluna nova.
+- **Só os repositórios sabem disso.** Eles trocam o ID do Discord pela chave do save ativo, e a volta também: uma linha do save ativo volta com o ID do Discord. Uma linha de outro save volta com a chave inteira, então um botão antigo da outra região é recusado como "não é seu".
+- Fora dos repositórios, \`userId\` é sempre o ID do Discord.
+- Dinheiro, OT ID, mochila, equipe, PC, Pokédex e insígnias são de cada save. Missões, temporada, conversa e conquistas são da pessoa.
+- Trocar de região só com o jogador livre: sem batalha, troca, minijogo, script ou viagem.
+
+## Onde fica cada coisa
+
+| O quê | Kanto | Hoenn |
+|---|---|---|
+| Mapas, objetos e encontros | \`data/generated/overworld.json\` | \`data/generated/hoenn/overworld.json\` |
+| Scripts e textos em inglês | \`data/generated/campaign-scripts.json\` | \`data/generated/hoenn/campaign-scripts.json\` |
+| Mapa da região | \`data/generated/region-map.json\` | \`data/generated/hoenn/region-map.json\` |
+| Textos em português | \`data/translations/pt-BR/campaign.json\` | \`data/translations/pt-BR/hoenn/*.json\` (o carregador junta todos) |
+| Imagens dos mapas e NPCs | \`assets/overworld\` | \`assets/hoenn/overworld\` |
+
+- \`loadWorld(region = "kanto")\` devolve o mundo da região, e \`world.region\` diz qual é.
+- Os textos de Hoenn têm o mesmo formato dos de Kanto: \`{ "Rotulo": { "en": "...", "pt": "..." } }\`.
+- As telas escolhem a arte pelo \`versionGroup\`: \`"firered-leafgreen"\` em Kanto e \`"emerald"\` em Hoenn. O \`versionGroup\` vem do save, nunca da configuração do servidor.
+- Regra que muda entre os jogos recebe o \`versionGroup\` (ou a região) e trata os dois. Kanto tem de continuar idêntico.
+
+## Etapas
+
+1. **Base:** saves por região, mundo por região, importação dos mapas e dos scripts.
+2. **História:** de Littleroot até a Liga, provada por um teste que joga o jogo inteiro, como o de Kanto.
+3. **Telas do Emerald:** batalha, mochila, equipe, loja, PC, menu, Pokédex, cartão, mapa e PokéNav.
+4. **Sistemas de Hoenn:** relógio e marés, Berries, clima, Dive, Mach e Acro Bike, Secret Bases, Contests e Pokéblocks, TV, Match Call, Safari Zone, Game Corner, Trainer Hill e lendários.
+5. **Battle Frontier.**
+6. **Site:** mapa de Hoenn e a transferência da Pokémon Box.
+
+## Abrir
+
+A região fica fechada até a história rodar inteira nos testes. Enquanto isso, só o dono do bot entra.
