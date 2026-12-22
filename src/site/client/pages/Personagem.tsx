@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { distinctColors } from "../../../modules/look/palette.js";
 import { boot } from "../boot.js";
 import { Button, ButtonLink } from "../components/Button.js";
 import { EmptyState } from "../components/EmptyState.js";
@@ -143,6 +144,8 @@ function Editor({ info, own, onOwn }: { info: LookData; own: string; onOwn: () =
     window.setTimeout(poll, 2000);
   }
 
+  /** A cor da fileira em que a peça vestida foi desenhada. */
+  const drawn = (color: string) => info.pecas.map((entry) => entry.itens.find((item) => item.id === look.pecas[entry.parte])?.cores?.[color]);
   const part = info.pecas.find((entry) => entry.parte === tab);
   const shownStatus = saving || !canSave ? status : status && !changed ? status : changed ? "Alterações ainda não salvas." : "Este é o visual salvo.";
   return (
@@ -229,7 +232,7 @@ function Editor({ info, own, onOwn }: { info: LookData; own: string; onOwn: () =
               <div key={entry.parte} role="group" aria-label={"Cor: " + entry.nome} className="grid grid-cols-1 gap-2 sm:grid-cols-[8rem_minmax(0,1fr)] sm:items-center">
                 <span className="font-round text-[14px] font-bold text-ink-2">{entry.nome}</span>
                 <div className="flex flex-wrap gap-2">
-                  {entry.itens.map((item) => (
+                  {distinctColors(entry.itens, [look.cores[entry.parte], ...drawn(entry.parte)]).map((item) => (
                     <button
                       key={item.id}
                       type="button"
