@@ -71,12 +71,12 @@ const FILES = [
   "ss-tidal",
   "trainer-hill",
   "trick-house",
+  "tv",
   "verdanturf-town",
   "victory-road",
 ];
 const PENDING = [
   "text/apprentice.inc",
-  "text/tv.inc",
 ];
 const MAX_LINE = 40;
 
