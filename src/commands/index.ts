@@ -12,6 +12,7 @@ import { minigameButton } from "./game/minigame.js";
 import { unionChatButton } from "./game/unionChat.js";
 import play, { playButton } from "./game/play.js";
 import journey from "./game/journey.js";
+import region from "./game/region.js";
 import pokedex, { pokedexButton } from "./pokemon/pokedex.js";
 import party, { heldItemButton, partyActionButton, partyButton, summaryButton } from "./pokemon/party.js";
 import { bagSelectMenu, evolutionReplayButton, evolveButton, learnButton, learnOpenButton, useButton, useCancelButton, useCursorButton, useSelectMenu } from "./bag/use.js";
@@ -54,7 +55,7 @@ const oak = createOakCommand({
 
 /** Os comandos do dono do bot: aparecem na ajuda só para ele. */
 function ownerSections(): CommandSection[] {
-  return [{ title: "Dono do bot", emoji: "🛠️", summary: "Só o dono do bot usa.", commands: [admin, evento] }];
+  return [{ title: "Dono do bot", emoji: "🛠️", summary: "Só o dono do bot usa.", commands: [admin, evento, region] }];
 }
 
 export function buildCommandSections(): CommandSection[] {
@@ -69,7 +70,7 @@ export function buildCommandSections(): CommandSection[] {
 
 export function buildCommands(): Command[] {
   // o .adm fica fora da ajuda: só o dono do bot usa
-  return [...buildCommandSections().flatMap((section) => section.commands), admin, evento];
+  return [...buildCommandSections().flatMap((section) => section.commands), admin, evento, region];
 }
 
 export function buildButtons(): ButtonHandler[] {

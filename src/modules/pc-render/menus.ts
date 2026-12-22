@@ -3,6 +3,8 @@ import { blit, createImage, cropImage, encodePng, fillRect, type Rgb, type RgbaI
 import { loadDefaultBattleAssets, wrapBattleText } from "../battle-render/scene.js";
 import { loadDefaultBagAssets } from "../bag-render/index.js";
 import { flip } from "../bag-render/draw.js";
+import type { GameArt } from "../hoenn-render/kit.js";
+import { composeEmeraldItemPcScreen, composeEmeraldPcFieldScreen } from "../hoenn-render/pc.js";
 import { drawMessageWindow, MESSAGE_WINDOW } from "../battle-render/dialogue.js";
 
 /**
@@ -33,7 +35,7 @@ export interface PcMenuWindow {
   cursor: number;
 }
 
-export interface PcFieldScreen {
+export interface PcFieldScreen extends GameArt {
   /** O campo (240x160) atrás das janelas. */
   base: RgbaImage;
   menu?: PcMenuWindow;
@@ -48,7 +50,11 @@ export interface PcStoredItem {
   description: string;
 }
 
-export interface ItemPcScreen {
+export interface ItemPcScreen extends GameArt {
+  /** O campo (240x160) atrás das janelas: só no Emerald (o do FireRed é uma tela inteira). */
+  base?: RgbaImage;
+  /** Só no Emerald: a lista é a de jogar fora (TOSS ITEM). */
+  toss?: boolean;
   items: PcStoredItem[];
   /** Linha do cursor; com cancel, items.length é o CANCELAR. */
   cursor: number;
@@ -171,6 +177,7 @@ export async function drawMultichoice(target: RgbaImage, menu: MultichoiceWindow
 
 /** O PC no campo: o mapa, a janela de opções e a mensagem de baixo. */
 export async function composePcFieldScreen(screen: PcFieldScreen): Promise<RgbaImage> {
+  if (screen.versionGroup === "emerald") return composeEmeraldPcFieldScreen(screen);
   const ctx = await context();
   const target = createImage(240, 160);
   fillRect(target, 0, 0, 240, 160, [0, 0, 0]);
@@ -202,6 +209,7 @@ export function itemPcListTop(cursor: number, total: number): number {
 }
 
 export async function composeItemPcScreen(screen: ItemPcScreen): Promise<RgbaImage> {
+  if (screen.versionGroup === "emerald") return composeEmeraldItemPcScreen(screen);
   const ctx = await context();
   const bag = (await loadDefaultBagAssets()).set("firered-leafgreen");
   const target = createImage(240, 160);

@@ -1,0 +1,254 @@
+{
+  "MtChimney_Text_MeteoriteWillActivateVolcano": {
+    "en": "The power contained in the METEORITE…\\pBy amplifying its power with this\\nmachine, MT. CHIMNEY's volcanic\\lactivity will instantly intensify…\\pIts energy will grow deep inside\\nthe crater and…\\lFufufu…",
+    "pt": "O poder contido no Meteorite…\\pQuando esta máquina amplificar esse\\npoder, a atividade vulcânica do Mt.\\lChimney vai se intensificar na hora…\\pA energia vai crescer nas\\nprofundezas da cratera e… Fufufu…"
+  },
+  "MtChimney_Text_MaxieIntro": {
+    "en": "MAXIE: Hm?\\nWho are you?\\p… … … … … …\\n… … … … … …\\pI'd heard ARCHIE bemoaning a child\\nwho's been meddling in TEAM AQUA's\\laffairs.\\pIt must be you he meant.\\pHumph! So you're thinking of\\ninterfering with us, TEAM MAGMA?\\pNow you listen.\\nLong ago, living things used the\\lland to live and grow.\\pThat is why land is all important!\\nIt is the cradle of all!\\pThat is why TEAM MAGMA is dedicated\\nto the expansion of the land mass.\\pIt is for further advancement of\\nhumankind and POKéMON!\\pAnd for that, we need the power of\\nwhat sleeps within this mountain…\\pOh! There was no need for you to\\nlearn that much.\\pBut, no matter!\\nI'll teach you the consequences of\\lmeddling in our grand design!",
+    "pt": "Maxie: Hm? Quem é você?\\p… … … … … … … … … … … …\\pOuvi o Archie reclamando de uma\\ncriança que anda se metendo nos\\lassuntos da Equipe Aqua.\\pDeve ser de você que ele falava.\\pHunf! Então está pensando em\\ninterferir conosco, a Equipe Magma?\\pAgora escute. Há muito tempo,\\nos seres vivos usavam a terra\\lpara viver e crescer.\\pÉ por isso que a terra é tão\\nimportante! Ela é o berço de tudo!\\pÉ por isso que a Equipe Magma se\\ndedica a expandir a terra firme.\\pÉ para o avanço da humanidade\\ne dos Pokémon!\\pE, para isso, precisamos do\\npoder daquilo que dorme dentro\\ldesta montanha…\\pAh! Você não precisava saber tanto.\\pMas não importa! Vou te ensinar\\nas consequências de se meter\\lno nosso grande plano!"
+  },
+  "MtChimney_Text_MaxieDefeat": {
+    "en": "What?!\\pI, MAXIE, was caught off guard?!",
+    "pt": "O quê?!\\pEu, Maxie, fui pego desprevenido?!"
+  },
+  "MtChimney_Text_MaxieYouHaventSeenLastOfMagma": {
+    "en": "MAXIE: But, enough.\\nI will back off this time.\\pBut don't think that this is the last\\nyou've seen of TEAM MAGMA.\\pFufufu…\\pEven without the METEORITE, if we\\nobtain that ORB… Fufufu…",
+    "pt": "Maxie: Mas chega. Desta\\nvez eu recuo.\\pMas não pense que esta é a última\\nvez que você vê a Equipe Magma.\\pFufufu…\\pMesmo sem o Meteorite, se\\nconseguirmos aquele Orb… Fufufu…"
+  },
+  "MtChimney_Text_TabithaIntro": {
+    "en": "Hehehe!\\pSo you've come all the way here!\\pBut you're too late!\\nI've already delivered the METEORITE\\lfrom METEOR FALLS to the BOSS!",
+    "pt": "Hehehe!\\pEntão você veio até aqui!\\pMas chegou tarde demais! Eu já\\nentreguei o Meteorite de Meteor\\lFalls para o Chefe!"
+  },
+  "MtChimney_Text_TabithaDefeat": {
+    "en": "Hehehe…\\pEven though I've lost, if our leader\\nawakens that thing…",
+    "pt": "Hehehe…\\pMesmo que eu tenha perdido, se o\\nnosso líder despertar aquela coisa…"
+  },
+  "MtChimney_Text_TabithaPostBattle": {
+    "en": "BOSS, hurry!\\nGive it the METEORITE's energy!\\pHehehe…",
+    "pt": "Chefe, rápido! Dê a ele a\\nenergia do Meteorite!\\pHehehe…"
+  },
+  "MtChimney_Text_Grunt2Intro": {
+    "en": "We of TEAM MAGMA are working hard for\\neveryone's sake.\\pLike, if that thing's power made more\\nland, there'd be more places to live.\\pEveryone'd be happy!",
+    "pt": "Nós, da Equipe Magma, estamos\\ntrabalhando duro pelo bem de todos.\\pTipo, se o poder daquela coisa\\ncriasse mais terra, haveria\\lmais lugares para morar.\\pTodo mundo ia ficar feliz!"
+  },
+  "MtChimney_Text_Grunt2Defeat": {
+    "en": "Hunh?\\nWhat do you mean I lost?",
+    "pt": "Hã? Como assim eu perdi?"
+  },
+  "MtChimney_Text_Grunt2PostBattle": {
+    "en": "Our BOSS says, “It will make everyone\\nhappy.”\\pBut why does everyone keep getting\\nin our way?",
+    "pt": "O nosso Chefe diz: \"Isso vai\\ndeixar todo mundo feliz.\"\\pMas por que todo mundo fica\\natrapalhando a gente?"
+  },
+  "MtChimney_Text_Grunt1Intro": {
+    "en": "If there were more land, I'd be able\\nto get a big house of my own!\\pI'm going to build it on hardened lava!",
+    "pt": "Se tivesse mais terra, eu poderia\\nter uma casa grande só minha!\\pVou construí-la em cima de\\nlava endurecida!"
+  },
+  "MtChimney_Text_Grunt1Defeat": {
+    "en": "My dream of a big house…",
+    "pt": "Meu sonho de uma casa grande…"
+  },
+  "MtChimney_Text_Grunt1PostBattle": {
+    "en": "A kid like you, you ought to be\\nsplashing about in the waves!",
+    "pt": "Uma criança como você devia\\nestar brincando nas ondas!"
+  },
+  "MtChimney_Text_TeamAquaAlwaysMessingWithPlans": {
+    "en": "That annoying TEAM AQUA…\\nThey always mess with our plans!",
+    "pt": "Essa Equipe Aqua irritante… Eles\\nsempre atrapalham os nossos planos!"
+  },
+  "MtChimney_Text_MeteoritesPackAmazingPower": {
+    "en": "METEORITES pack amazing power!",
+    "pt": "Meteorites têm um poder incrível!"
+  },
+  "MtChimney_Text_YouBetterNotMessWithUs": {
+    "en": "You'd better not mess with us!\\pWe're trying to awaken that thing\\nfor the benefit of everyone!",
+    "pt": "É melhor não se meter com a gente!\\pEstamos tentando despertar aquela\\ncoisa pelo bem de todos!"
+  },
+  "MtChimney_Text_AquasNameSimilar": {
+    "en": "We're TEAM MAGMA!\\pThey're TEAM AQUA!\\pIt totally annoys me that they'd\\nuse a name like ours!",
+    "pt": "Nós somos a Equipe Magma!\\pEles são a Equipe Aqua!\\pMe irrita demais eles usarem um\\nnome parecido com o nosso!"
+  },
+  "MtChimney_Text_DouseThemInFire": {
+    "en": "Yeah!\\nDouse them in fire!",
+    "pt": "É isso aí! Fogo neles!"
+  },
+  "MtChimney_Text_KeepMakingMoreLand": {
+    "en": "We're going to keep making more land!",
+    "pt": "A gente vai continuar criando\\nmais terra!"
+  },
+  "MtChimney_Text_Bufoh": {
+    "en": "Bufoh!",
+    "pt": "Bufoh!"
+  },
+  "MtChimney_Text_ArchieGoStopTeamMagma": {
+    "en": "ARCHIE: Grr, {PLAYER}!\\nI should've guessed you'd show up!\\pSee for yourself what the fanatics\\nof TEAM MAGMA are up to!\\pThey're trying to inject the stolen\\nMETEORITE's power into the volcano!\\pDoing something like that will cause\\nthe volcano's eruption!",
+    "pt": "Archie: Grr, {PLAYER}! Eu devia ter\\nimaginado que você ia aparecer!\\pVeja com os próprios olhos\\no que os fanáticos da Equipe\\lMagma estão aprontando!\\pEles querem injetar no vulcão o\\npoder do Meteorite roubado!\\pFazer uma coisa dessas vai\\ncausar uma erupção!"
+  },
+  "MtChimney_Text_ArchieIHaveMyHandsFull": {
+    "en": "ARCHIE: Grrr…\\pI want to stop that MAXIE,\\nbut I can't!\\pNot when I have my hands full battling\\nthree opponents at once!",
+    "pt": "Archie: Grrr…\\pEu quero deter aquele Maxie,\\nmas não consigo!\\pNão com três oponentes ao mesmo\\ntempo para enfrentar!"
+  },
+  "MtChimney_Text_ArchieThankYou": {
+    "en": "ARCHIE: {PLAYER}!\\nThank you!\\pWith your help, we thwarted TEAM\\nMAGMA's destructive plan!\\pBut… You…\\nWhose side are you on?\\pAh, it doesn't matter.\\pWe will remain vigilant and keep up\\nour pursuit of TEAM MAGMA.\\p{PLAYER}, we shall meet again!",
+    "pt": "Archie: {PLAYER}! Obrigado!\\pCom a sua ajuda, frustramos o plano\\ndestrutivo da Equipe Magma!\\pMas… você… De que lado você está?\\pAh, não importa.\\pVamos continuar vigilantes e\\nperseguir a Equipe Magma.\\p{PLAYER}, vamos nos encontrar\\nde novo!"
+  },
+  "MtChimney_Text_MagmaOutnumbersUs": {
+    "en": "Darn… TEAM MAGMA outnumbers us!\\nWe can't keep up with them!",
+    "pt": "Droga… A Equipe Magma está em maior\\nnúmero! A gente não dá conta!"
+  },
+  "MtChimney_Text_LessHabitatForWaterPokemon": {
+    "en": "If they expand the land, there'll be\\nless habitats for WATER POKéMON!",
+    "pt": "Se eles expandirem a terra, os\\nPokémon de Água vão ter menos\\llugares para viver!"
+  },
+  "MtChimney_Text_MagmasNameSimilar": {
+    "en": "We're TEAM AQUA!\\pThey're TEAM MAGMA!\\pIt burns me up that they'd use such\\na confusing name!",
+    "pt": "Nós somos a Equipe Aqua!\\pEles são a Equipe Magma!\\pMe dá uma raiva eles usarem um\\nnome que confunde tanto!"
+  },
+  "MtChimney_Text_Bushaa": {
+    "en": "Bushaa!",
+    "pt": "Bushaa!"
+  },
+  "MtChimney_Text_LavaCookiesJust200": {
+    "en": "LAVA COOKIES are MT. CHIMNEY's local\\nspecialty.\\pTry one. It's just ¥200.",
+    "pt": "Os Lava Cookies são a especialidade\\ndo Mt. Chimney.\\pProve um. É só ₽200."
+  },
+  "MtChimney_Text_ThankYouDear": {
+    "en": "Thank you, dear!",
+    "pt": "Obrigada, meu bem!"
+  },
+  "MtChimney_Text_YouveNotGotTheMoney": {
+    "en": "Oh, dear. You can't buy a thing if\\nyou've not got the money.",
+    "pt": "Ai, meu bem. Sem dinheiro não\\ndá para comprar nada."
+  },
+  "MtChimney_Text_OhFineThen": {
+    "en": "Oh, fine then.",
+    "pt": "Ah, tudo bem, então."
+  },
+  "MtChimney_Text_MeteoriteFittedOnMachine": {
+    "en": "A METEORITE is fitted on a mysterious\\nmachine…\\pThe machine seems to be storing\\nenergy in the METEORITE.",
+    "pt": "Há um Meteorite encaixado numa\\nmáquina misteriosa…\\pA máquina parece estar acumulando\\nenergia no Meteorite."
+  },
+  "MtChimney_Text_RemoveTheMeteorite": {
+    "en": "A METEORITE is fitted on a mysterious\\nmachine…\\pDo you want to remove the METEORITE?",
+    "pt": "Há um Meteorite encaixado numa\\nmáquina misteriosa…\\pQuer retirar o Meteorite?"
+  },
+  "MtChimney_Text_PlayerRemovedMeteorite": {
+    "en": "{PLAYER} removed the METEORITE from\\nthe mysterious machine.",
+    "pt": "{PLAYER} retirou o Meteorite\\nda máquina misteriosa."
+  },
+  "MtChimney_Text_PlayerLeftMeteorite": {
+    "en": "{PLAYER} left the METEORITE where\\nit was.",
+    "pt": "{PLAYER} deixou o Meteorite\\nonde estava."
+  },
+  "MtChimney_Text_MachineMakesNoResponse": {
+    "en": "This mysterious machine…\\nIt makes no response whatsoever.",
+    "pt": "Esta máquina misteriosa… Não dá\\nnenhum sinal de funcionar."
+  },
+  "MtChimney_Text_RouteSign": {
+    "en": "{DOWN_ARROW} JAGGED PATH\\nLAVARIDGE TOWN AHEAD",
+    "pt": "{DOWN_ARROW} Jagged Pass\\nLavaridge Town à frente"
+  },
+  "MtChimney_Text_ShelbyIntro": {
+    "en": "I've been to the hot springs and\\nrefreshed my tired bones.\\lRight now I'm feeling strong!",
+    "pt": "Estive nas fontes termais e\\nrevigorei meus ossos cansados.\\lAgora estou me sentindo forte!"
+  },
+  "MtChimney_Text_ShelbyDefeat": {
+    "en": "Oh, my goodness.\\nNow, aren't you something!",
+    "pt": "Ai, minha nossa. Você é\\ndemais, hein!"
+  },
+  "MtChimney_Text_ShelbyPostBattle": {
+    "en": "Well, well, I've lost. I can't call\\nmyself an EXPERT now, can I?",
+    "pt": "Ora, ora, perdi. Não posso mais me\\nchamar de Especialista, não é?"
+  },
+  "MtChimney_Text_ShelbyRegister": {
+    "en": "Thank you, child. It was fun, as if\\nI were battling my own grandchild.\\pPlease, come see me again for\\na rematch.",
+    "pt": "Obrigada, meu bem. Foi divertido,\\ncomo se eu batalhasse com\\lalguém da minha família.\\pPor favor, venha me ver de\\nnovo para uma revanche."
+  },
+  "MtChimney_Text_ShelbyRematchIntro": {
+    "en": "If you can mesh your heart with those\\nof your POKéMON, why, you should be\\lable to achieve great things.",
+    "pt": "Se você conseguir unir seu coração\\nao dos seus Pokémon, ora, deve\\lconseguir grandes coisas."
+  },
+  "MtChimney_Text_ShelbyRematchDefeat": {
+    "en": "Oh, my goodness.\\nNow, aren't you something!",
+    "pt": "Ai, minha nossa. Você é\\ndemais, hein!"
+  },
+  "MtChimney_Text_ShelbyPostRematch": {
+    "en": "Perhaps your heart has become one\\nwith the hearts of your POKéMON.",
+    "pt": "Talvez seu coração tenha se\\ntornado um só com os corações\\ldos seus Pokémon."
+  },
+  "MtChimney_Text_MelissaIntro": {
+    "en": "I've got the fire in me, baby.\\nI can't stand it! I have to battle!",
+    "pt": "Estou pegando fogo, meu bem. Não\\naguento! Preciso batalhar!"
+  },
+  "MtChimney_Text_MelissaDefeat": {
+    "en": "Ooh, that was a scorching-hot match!",
+    "pt": "Uau, essa foi uma batalha\\nescaldante!"
+  },
+  "MtChimney_Text_MelissaPostBattle": {
+    "en": "The heat of MT. CHIMNEY warms\\nme up, baby!",
+    "pt": "O calor do Mt. Chimney me\\nesquenta, meu bem!"
+  },
+  "MtChimney_Text_SheilaIntro": {
+    "en": "I've finally made it to MT. CHIMNEY.\\nI want to make my POKéMON battle!",
+    "pt": "Finalmente cheguei ao Mt. Chimney.\\nQuero fazer meus Pokémon batalharem!"
+  },
+  "MtChimney_Text_SheilaDefeat": {
+    "en": "The way you battle…\\nIt's like a MT. CHIMNEY eruption!",
+    "pt": "Seu jeito de batalhar… Parece\\numa erupção do Mt. Chimney!"
+  },
+  "MtChimney_Text_SheilaPostBattle": {
+    "en": "Like I said, I've finally made it to\\nMT. CHIMNEY. It would be a shame if\\lI only do a little sightseeing…\\pI want to get in some battles and buy\\nCOOKIES as souvenirs.",
+    "pt": "Como eu disse, finalmente cheguei\\nao Mt. Chimney. Seria uma pena só\\lfazer um pouquinho de turismo…\\pQuero participar de umas batalhas\\ne comprar Cookies de lembrança."
+  },
+  "MtChimney_Text_ShirleyIntro": {
+    "en": "Since I bathed in the hot springs,\\nI've been feeling great!\\lI'm sure I'm going to win!",
+    "pt": "Desde que me banhei nas fontes\\ntermais, estou me sentindo ótima!\\lTenho certeza de que vou vencer!"
+  },
+  "MtChimney_Text_ShirleyDefeat": {
+    "en": "Yowch!\\nI'm getting a chill out of the water.",
+    "pt": "Ai! Estou ficando com frio\\nfora da água."
+  },
+  "MtChimney_Text_ShirleyPostBattle": {
+    "en": "I'll have to take another dip in the\\nhot springs. Want to join me?\\pJust joking!",
+    "pt": "Vou ter que dar outro mergulho nas\\nfontes termais. Quer vir junto?\\pBrincadeira!"
+  },
+  "MtChimney_Text_SawyerIntro": {
+    "en": "This is one fine mountain! Plenty of\\nhot people around for company!",
+    "pt": "Que montanha ótima! Cheia de gente\\ncalorosa para fazer companhia!"
+  },
+  "MtChimney_Text_SawyerDefeat": {
+    "en": "Oh, you're a real firebrand, too!",
+    "pt": "Ah, você também é pura brasa!"
+  },
+  "MtChimney_Text_SawyerPostBattle": {
+    "en": "I think I need a dip in LAVARIDGE\\nHOT SPRING with the locals!",
+    "pt": "Acho que preciso de um mergulho\\nnas fontes termais de Lavaridge\\lcom o pessoal daqui!"
+  },
+  "MtChimney_Text_SawyerRegister": {
+    "en": "I like little fireballs like you.\\nLet me register you in my POKéNAV.",
+    "pt": "Gosto de foguinhos como você. Deixe\\neu te registrar no meu PokéNav."
+  },
+  "MtChimney_Text_SawyerRematchIntro": {
+    "en": "I'm happily surrounded by hot people\\naround these parts. I won't lose!",
+    "pt": "Estou feliz cercado de gente animada\\npor estas bandas. Não vou perder!"
+  },
+  "MtChimney_Text_SawyerRematchDefeat": {
+    "en": "Gosh, you're still the same\\nfirebrand as before!",
+    "pt": "Puxa, você continua com o\\nmesmo fogo de antes!"
+  },
+  "MtChimney_Text_SawyerPostRematch": {
+    "en": "Actually, it really is hot here.\\nI'm overdressed for these parts.",
+    "pt": "Na verdade, aqui é quente\\nmesmo. Estou agasalhado demais\\lpara estas bandas."
+  },
+  "MtChimney_CableCarStation_Text_CableCarReadyGetOn": {
+    "en": "The CABLE CAR is ready to go down.\\nWould you like to be on it?",
+    "pt": "O teleférico está pronto para\\ndescer. Quer embarcar?"
+  },
+  "MtChimney_CableCarStation_Text_StepThisWay": {
+    "en": "Please step this way.",
+    "pt": "Por aqui, por favor."
+  },
+  "MtChimney_CableCarStation_Text_RideAnotherTime": {
+    "en": "Please ride with us another time.",
+    "pt": "Venha andar com a gente outra hora."
+  }
+}

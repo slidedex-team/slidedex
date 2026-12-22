@@ -1,0 +1,226 @@
+{
+  "MagmaHideout_1F_Text_Grunt1Intro": {
+    "en": "When TEAM MAGMA has roll call, we get\\nimportant guarding assignments in\\lthe order that we line up.\\pThat's why I'm stuck off in this corner.\\nI'm always late to roll call!",
+    "pt": "Quando a Equipe Magma faz a chamada,\\nas tarefas importantes de guarda\\lsão dadas na ordem da fila.\\pÉ por isso que fiquei largado\\nneste canto. Eu sempre chego\\latrasado na chamada!"
+  },
+  "MagmaHideout_1F_Text_Grunt1Defeat": {
+    "en": "I'm always late for training sessions,\\ntoo!\\pI hate to say it, but I'm wimpy…",
+    "pt": "Eu também sempre chego\\natrasado nos treinos!\\pOdeio admitir, mas sou fracote…"
+  },
+  "MagmaHideout_1F_Text_Grunt1PostBattle": {
+    "en": "Okay, I'll try to put a little more\\neffort into things from now on…",
+    "pt": "Tá bom, vou tentar me esforçar um\\npouco mais daqui pra frente…"
+  },
+  "MagmaHideout_1F_Text_Grunt2Intro": {
+    "en": "Our leader told us to dig into\\nMT. CHIMNEY, so we dug and dug.\\pAnd in the course of digging, we came\\nacross something that blew our minds!\\pWhat did we find?\\pFuhahaha!\\nI'll tell you if you beat me!",
+    "pt": "Nosso líder mandou a gente\\nescavar o Mt. Chimney, então a\\lgente escavou e escavou.\\pE, no meio da escavação, achamos\\numa coisa de cair o queixo!\\pO que a gente achou?\\pFuhahaha! Eu conto se você\\nme vencer!"
+  },
+  "MagmaHideout_1F_Text_Grunt2Defeat": {
+    "en": "Arrgh!\\nTaken down!",
+    "pt": "Argh! Fui derrubado!"
+  },
+  "MagmaHideout_1F_Text_Grunt2PostBattle": {
+    "en": "I won't tell you after all.\\nYou'll find out when you get there!\\pIt'd be better if you saved surprises\\nto the end, don't you think?",
+    "pt": "Pensando bem, não vou contar. Você\\nvai descobrir quando chegar lá!\\pÉ melhor deixar as surpresas\\npara o final, não acha?"
+  },
+  "MagmaHideout_2F_1R_Text_Grunt14Intro": {
+    "en": "What, what, what?\\pOnly TEAM MAGMA members are supposed\\nto be in here!\\pBut you're not dressed in TEAM MAGMA's\\nuniform…\\pYou rouse my suspicion!\\nBattle with me!",
+    "pt": "O quê, o quê, o quê?\\pSó membros da Equipe Magma\\npodem estar aqui!\\pMas você não está com o uniforme\\nda Equipe Magma…\\pVocê me deixou desconfiado!\\nBatalhe comigo!"
+  },
+  "MagmaHideout_2F_1R_Text_Grunt14Defeat": {
+    "en": "Aiyiyi…\\nMy pride as a TEAM MAGMA member…",
+    "pt": "Ai, ai, ai… Meu orgulho como\\nmembro da Equipe Magma…"
+  },
+  "MagmaHideout_2F_1R_Text_Grunt14PostBattle": {
+    "en": "If you suffer from chills, you should\\njoin TEAM MAGMA.",
+    "pt": "Se você sofre com calafrios,\\ndevia entrar na Equipe Magma."
+  },
+  "MagmaHideout_2F_1R_Text_Grunt3Intro": {
+    "en": "Hold it right there!\\pYou don't really expect me to keep\\nmy trap shut and let you waltz by me?",
+    "pt": "Parado aí!\\pVocê não espera mesmo que\\neu fique de bico calado e te\\ldeixe passar assim, né?"
+  },
+  "MagmaHideout_2F_1R_Text_Grunt3Defeat": {
+    "en": "Ooh wow!\\nI concede!",
+    "pt": "Nossa! Eu me rendo!"
+  },
+  "MagmaHideout_2F_1R_Text_Grunt3PostBattle": {
+    "en": "Maybe it would've been better if I did\\njust let you go unchallenged…",
+    "pt": "Talvez tivesse sido melhor só te\\ndeixar passar sem desafiar…"
+  },
+  "MagmaHideout_2F_1R_Text_Grunt4Intro": {
+    "en": "Ahah!\\nAn intruder!",
+    "pt": "Aha! Alguém invadiu!"
+  },
+  "MagmaHideout_2F_1R_Text_Grunt4Defeat": {
+    "en": "Graaah!",
+    "pt": "Graaah!"
+  },
+  "MagmaHideout_2F_1R_Text_Grunt4PostBattle": {
+    "en": "I've already lost.\\pDo I really need to keep running\\naround in a circle?",
+    "pt": "Eu já perdi.\\pPreciso mesmo continuar\\ncorrendo em círculos?"
+  },
+  "MagmaHideout_2F_1R_Text_Grunt5Intro": {
+    "en": "Oh, oh!\\nAn intruder!",
+    "pt": "Opa, opa! Invasão!"
+  },
+  "MagmaHideout_2F_1R_Text_Grunt5Defeat": {
+    "en": "Mutter…",
+    "pt": "Humpf…"
+  },
+  "MagmaHideout_2F_1R_Text_Grunt5PostBattle": {
+    "en": "Actually, I'm no expert at battling…",
+    "pt": "Na verdade, eu não sou nenhum\\nespecialista em batalhas…"
+  },
+  "MagmaHideout_2F_2R_Text_Grunt15Intro": {
+    "en": "I don't have a bone to pick with you.\\nI'm just following orders!",
+    "pt": "Não tenho nada contra você. Só\\nestou cumprindo ordens!"
+  },
+  "MagmaHideout_2F_2R_Text_Grunt15Defeat": {
+    "en": "I may have lost, but…",
+    "pt": "Posso ter perdido, mas…"
+  },
+  "MagmaHideout_2F_2R_Text_Grunt15PostBattle": {
+    "en": "We dug up something beyond belief!\\nAnd, we got the BLUE ORB!\\pAll that's left is for our leader to…\\nFufufu… Fwahahaha!",
+    "pt": "Desenterramos algo inacreditável!\\nE pegamos o Blue Orb!\\pSó falta o nosso líder…\\nFufufu… Fwahahaha!"
+  },
+  "MagmaHideout_2F_2R_Text_Grunt6Intro": {
+    "en": "I can't stand heat. Maybe I should've\\njoined TEAM AQUA instead…",
+    "pt": "Não aguento calor. Talvez eu devesse\\nter entrado na Equipe Aqua…"
+  },
+  "MagmaHideout_2F_2R_Text_Grunt6Defeat": {
+    "en": "Yeah, I really may not be right for\\nTEAM MAGMA…",
+    "pt": "É, talvez eu não leve mesmo\\njeito para a Equipe Magma…"
+  },
+  "MagmaHideout_2F_2R_Text_Grunt6PostBattle": {
+    "en": "Don't you get lonely for the sea\\nbeing in a place like this?",
+    "pt": "Você não sente saudade do mar\\nnum lugar como este?"
+  },
+  "MagmaHideout_2F_2R_Text_Grunt7Intro": {
+    "en": "You can hear tremors here sometimes.\\pCould it be the volcano rattling?\\nOr is it GROU…\\pWhoops!\\nNo, no, never mind!",
+    "pt": "Às vezes dá para ouvir\\ntremores aqui.\\pSerá o vulcão sacudindo?\\nOu será o Grou…\\pOpa! Não, não, esquece!"
+  },
+  "MagmaHideout_2F_2R_Text_Grunt7Defeat": {
+    "en": "You're a fiery battler.\\nJust like a volcano!",
+    "pt": "O seu jeito de batalhar é ardente.\\nIgualzinho a um vulcão!"
+  },
+  "MagmaHideout_2F_2R_Text_Grunt7PostBattle": {
+    "en": "You just happened to win this time,\\nbut that doesn't matter.\\pTEAM MAGMA's goal is about to be\\nreached!",
+    "pt": "Você só teve sorte de vencer desta\\nvez, mas isso não importa.\\pO objetivo da Equipe Magma está\\nprestes a ser alcançado!"
+  },
+  "MagmaHideout_2F_2R_Text_Grunt8Intro": {
+    "en": "One of our guys was freaking out that\\nhe lost his MAGMA EMBLEM…\\pWait a minute!\\nWas it you who found it?",
+    "pt": "Um dos nossos estava surtando porque\\nperdeu o Magma Emblem dele…\\pEspera aí! Foi você quem achou?"
+  },
+  "MagmaHideout_2F_2R_Text_Grunt8Defeat": {
+    "en": "I'm having trouble believing this…",
+    "pt": "Está difícil acreditar nisso…"
+  },
+  "MagmaHideout_2F_2R_Text_Grunt8PostBattle": {
+    "en": "I'm getting this feeling that our plan\\nis going to end in failure…",
+    "pt": "Estou com a sensação de que o nosso\\nplano vai acabar em fracasso…"
+  },
+  "MagmaHideout_3F_1R_Text_Grunt9Intro": {
+    "en": "What did I do to deserve this guard\\nposting?\\pMy left ear is burning up!",
+    "pt": "O que eu fiz para merecer\\neste posto de guarda?\\pMinha orelha esquerda está\\npegando fogo!"
+  },
+  "MagmaHideout_3F_1R_Text_Grunt9Defeat": {
+    "en": "I'm getting heat exhaustion…",
+    "pt": "Estou passando mal de tanto calor…"
+  },
+  "MagmaHideout_3F_1R_Text_Grunt9PostBattle": {
+    "en": "Do you think it's odd that we're wearing\\nhoods in this magma-filled volcano?",
+    "pt": "Você acha estranho a gente usar\\ncapuz neste vulcão cheio de magma?"
+  },
+  "MagmaHideout_3F_1R_Text_Grunt16Intro": {
+    "en": "We joined so we can help our leader\\nachieve his fantastic vision.\\pI don't care if you're with TEAM AQUA\\nor if you're just some kid passing by.\\pNo one interferes with us and gets\\naway with it!",
+    "pt": "Entramos para ajudar nosso líder a\\nrealizar sua visão fantástica.\\pNão me importa se você é da Equipe\\nAqua ou só uma criança de passagem.\\pNinguém se mete com a gente\\ne sai impune!"
+  },
+  "MagmaHideout_3F_1R_Text_Grunt16Defeat": {
+    "en": "Oh, no!\\nYou're not to be trusted at all!",
+    "pt": "Ah, não! Não dá pra confiar em\\nvocê de jeito nenhum!"
+  },
+  "MagmaHideout_3F_1R_Text_Grunt16PostBattle": {
+    "en": "Listen to me.\\nTEAM MAGMA is right!\\pDon't listen to TEAM AQUA.\\nDon't believe their lies!",
+    "pt": "Escute aqui. A Equipe Magma\\nestá certa!\\pNão escute a Equipe Aqua. Não\\nacredite nas mentiras deles!"
+  },
+  "MagmaHideout_3F_2R_Text_Grunt10Intro": {
+    "en": "I understand everything our leader\\nsays. But you know what?\\pDoing stuff like digging up a super-\\nancient POKéMON and ripping off\\lsomeone's METEORITE…\\pI think we're going a little too far.\\nWhat do you think?",
+    "pt": "Eu entendo tudo o que o nosso líder\\ndiz. Mas sabe de uma coisa?\\pFazer coisas como desenterrar\\num Pokémon ultra-antigo e roubar\\lo Meteorite de alguém…\\pAcho que estamos indo longe\\ndemais. O que você acha?"
+  },
+  "MagmaHideout_3F_2R_Text_Grunt10Defeat": {
+    "en": "Yeah, I think we are doing something\\nwrong somehow.",
+    "pt": "É, acho que estamos fazendo algo\\nerrado, de algum jeito."
+  },
+  "MagmaHideout_3F_2R_Text_Grunt10PostBattle": {
+    "en": "You know, losing to you cleared my mind.\\pThe next time I see our leader,\\nI'm going to ask him about what we do.",
+    "pt": "Sabe, perder para você clareou\\na minha mente.\\pNa próxima vez que eu vir o nosso\\nlíder, vou perguntar a ele sobre\\lo que estamos fazendo."
+  },
+  "MagmaHideout_4F_Text_Grunt11Intro": {
+    "en": "I want to see GROUDON, too, but they\\nwon't let me see even its tail…\\pIt's got me feeling really frustrated.\\pOh, no!\\nI blabbed about GROUDON!",
+    "pt": "Eu também quero ver o Groudon, mas\\nnão me deixam ver nem a cauda dele…\\pIsso está me deixando muito\\nfrustrado.\\pAh, não! Eu dei com a língua nos\\ndentes sobre o Groudon!"
+  },
+  "MagmaHideout_4F_Text_Grunt11Defeat": {
+    "en": "I guess it's impossible to win if one\\ndoesn't have a calm mind…",
+    "pt": "Acho que é impossível vencer sem\\nestar com a mente calma…"
+  },
+  "MagmaHideout_4F_Text_Grunt11PostBattle": {
+    "en": "I wonder if GROUDON even has a tail?",
+    "pt": "Será que o Groudon tem cauda mesmo?"
+  },
+  "MagmaHideout_4F_Text_Grunt12Intro": {
+    "en": "Fuhahaha!\\nSoon! Very soon!\\lOur grand objective will be achieved!",
+    "pt": "Fuhahaha! Logo! Muito em\\nbreve! Nosso grande objetivo\\lserá alcançado!"
+  },
+  "MagmaHideout_4F_Text_Grunt12Defeat": {
+    "en": "Grrr…\\nI've come so far, but now this?",
+    "pt": "Grrr… Cheguei tão longe,\\ne agora isso?"
+  },
+  "MagmaHideout_4F_Text_Grunt12PostBattle": {
+    "en": "MAXIE, sir!\\nAn intruder is headed your way!",
+    "pt": "Senhor Maxie! Tem alguém invadindo\\ne indo na sua direção!"
+  },
+  "MagmaHideout_4F_Text_Grunt13Intro": {
+    "en": "You're not finished yet!\\nYou're not getting by me easily!",
+    "pt": "Ainda não acabou! Você não vai\\npassar por mim tão fácil!"
+  },
+  "MagmaHideout_4F_Text_Grunt13Defeat": {
+    "en": "Was I that easy to knock down?",
+    "pt": "Eu fui tão fácil assim de derrubar?"
+  },
+  "MagmaHideout_4F_Text_Grunt13PostBattle": {
+    "en": "C-come on, one more match…",
+    "pt": "V-vamos, mais uma partida…"
+  },
+  "MagmaHideout_4F_Text_TabithaIntro": {
+    "en": "Hehehe!\\nYou made it this far, so I'll tell you!\\pThat's right!\\nUp ahead, GROUDON is sleeping!\\pMAXIE went to GROUDON just seconds\\nago!\\pIt's going to awaken real soon!\\nHehe! Hehehe!",
+    "pt": "Hehehe! Já que chegou até\\naqui, vou te contar!\\pIsso mesmo! Logo adiante, o\\nGroudon está dormindo!\\pO Maxie foi até o Groudon\\nagora há pouco!\\pEle vai despertar muito em\\nbreve! Hehe! Hehehe!"
+  },
+  "MagmaHideout_4F_Text_TabithaDefeat": {
+    "en": "Taken down again…\\nHehe…",
+    "pt": "Derrotado de novo… Hehe…"
+  },
+  "MagmaHideout_4F_Text_TabithaPostBattle": {
+    "en": "…And while you wasted time with me,\\nMAXIE should have awakened GROUDON…",
+    "pt": "…E enquanto você perdia tempo\\ncomigo, o Maxie já deve ter\\ldespertado o Groudon…"
+  },
+  "MagmaHideout_4F_Text_MaxieAwakenGroudon": {
+    "en": "MAXIE: GROUDON…\\pNothing could awaken you from your\\nsleep bathed in magma…\\pThis BLUE ORB is what you sought.\\nWasn't it?\\pI have brought you the BLUE ORB.\\nLet its shine awaken you!\\pAnd show me…\\nShow me the full extent of your power!",
+    "pt": "Maxie: Groudon…\\pNada conseguia te despertar do\\nseu sono banhado em magma…\\pEste Blue Orb é o que você\\nbuscava, não é?\\pEu te trouxe o Blue Orb. Que o\\nbrilho dele te desperte!\\pE me mostre… Me mostre toda a\\nextensão do seu poder!"
+  },
+  "MagmaHideout_4F_Text_MaxieGroudonWhatsWrong": {
+    "en": "MAXIE: GROUDON!\\nWhat's wrong?\\pWasn't the BLUE ORB the key?\\pGROUDON!\\nWhere have you gone…",
+    "pt": "Maxie: Groudon! O que houve?\\pO Blue Orb não era a chave?\\pGroudon! Aonde você foi…"
+  },
+  "MagmaHideout_4F_Text_MaxieOhItWasYou": {
+    "en": "MAXIE: Oh, so it was you?\\pI've seen you poking around uninvited\\nhere and there…\\pI get it now!\\nYou must have pulled a cheap stunt!",
+    "pt": "Maxie: Ah, então era você?\\pEu te vi bisbilhotando por aí,\\nsem que ninguém convidasse…\\pAgora entendi! Você deve ter\\nusado algum truque barato!"
+  },
+  "MagmaHideout_4F_Text_MaxieDefeat": {
+    "en": "What makes you so adept at handling\\nPOKéMON?",
+    "pt": "De onde vem tanta habilidade\\npara lidar com Pokémon?"
+  },
+  "MagmaHideout_4F_Text_MaxieImGoingAfterGroudon": {
+    "en": "MAXIE: There has to be some reason\\nwhy GROUDON fled…\\pThat's what you're trying to say,\\naren't you?\\p… … … … … …\\n… … … … … …\\pHumph…\\nYou think I didn't know that?\\pWith GROUDON gone, there is no longer\\nany need for this blasted volcano.\\pI am going after GROUDON, so this\\nis where we part!",
+    "pt": "Maxie: Deve haver algum motivo\\npara o Groudon ter fugido…\\pÉ isso que você está tentando\\ndizer, não é?\\p… … … … … … … … … … … …\\pHunf… Acha que eu não sabia disso?\\pSem o Groudon, não preciso mais\\ndeste maldito vulcão.\\pVou atrás do Groudon, então é\\naqui que nos separamos!"
+  }
+}

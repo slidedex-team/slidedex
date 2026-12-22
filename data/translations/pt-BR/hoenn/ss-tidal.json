@@ -1,0 +1,194 @@
+{
+  "SSTidalCorridor_Text_ScottBattleFrontierInvite": {
+    "en": "SCOTT: Well, hi, hi!\\n{PLAYER}{KUN}, {PLAYER}{KUN}!\\pSomething's come up, so I have to\\ndisembark, but am I glad to see you!\\pCongratulations, LEAGUE CHAMPION!\\pThere's a place I'd like to invite\\nsomeone like you.\\pIt's the…\\nBATTLE FRONTIER!\\pWhat's the place like?\\nYou'll understand when you see it!\\pI've spoken with the ship's CAPTAIN\\nabout this.\\pThe next time you take a ferry,\\nyou should be able to sail to\\lthe BATTLE FRONTIER.\\pOkay, {PLAYER}{KUN}, I'll be waiting for you\\nat the BATTLE FRONTIER!",
+    "pt": "Scott: Ora, olá, olá!\\n{PLAYER}{KUN}, {PLAYER}{KUN}!\\pSurgiu um imprevisto e eu tenho que\\ndesembarcar, mas que bom te ver!\\pParabéns pelo título de Campeão da\\nLiga!\\pTem um lugar para onde eu gostaria\\nde convidar alguém como você.\\pÉ a…\\nBattle Frontier!\\pComo é esse lugar?\\nVocê vai entender quando vir!\\pJá falei com o Capitão do navio\\nsobre isso.\\pDa próxima vez que pegar a balsa,\\nvocê já deve poder navegar até a\\lBattle Frontier.\\pCerto, {PLAYER}{KUN}, vou esperar por você\\nna Battle Frontier!"
+  },
+  "SSTidal_Text_FastCurrentsHopeYouEnjoyVoyage": {
+    "en": "This ferry is built to plow through\\nfast-running currents.\\pWe hope you enjoy your voyage with us.\\nFeel free to explore the ship.",
+    "pt": "Esta balsa foi feita para cortar\\ncorrentezas rápidas.\\pEsperamos que aproveite a viagem com\\na gente.\\lFique à vontade para explorar o\\lnavio."
+  },
+  "SSTidal_Text_HopeYouEnjoyVoyage": {
+    "en": "We hope you enjoy your voyage on\\nour ferry.",
+    "pt": "Esperamos que aproveite a viagem na\\nnossa balsa."
+  },
+  "SSTidal_Text_MadeLandInSlateport": {
+    "en": "We have made land in SLATEPORT CITY.\\nThank you for sailing with us.",
+    "pt": "Chegamos a Slateport City.\\nObrigado por navegar com a gente."
+  },
+  "SSTidal_Text_MadeLandInLilycove": {
+    "en": "We have made land in LILYCOVE CITY.\\nThank you for sailing with us.",
+    "pt": "Chegamos a Lilycove City.\\nObrigado por navegar com a gente."
+  },
+  "SSTidalCorridor_Text_CanRestInCabin2": {
+    "en": "It'll be some time before we make land,\\nI reckon.\\pYou can rest up in your cabin if you'd\\nlike. Your cabin's No. 2.\\pThe bed in there is soft and plushy.\\nI can attest to how comfy it is!",
+    "pt": "Acho que ainda falta um tempo para\\nchegarmos a terra firme.\\pSe quiser, pode descansar na sua\\ncabine. A sua é a número 2.\\pA cama de lá é macia e fofinha.\\nPosso garantir como é confortável!"
+  },
+  "SSTidalCorridor_Text_WeveArrived": {
+    "en": "We've arrived!",
+    "pt": "Chegamos!"
+  },
+  "SSTidalCorridor_Text_VisitOtherCabins": {
+    "en": "Go visit other cabins.\\nTRAINERS bored of the boat trip will\\lbe itching to battle.",
+    "pt": "Vá visitar as outras cabines.\\nTreinadores entediados com a viagem\\ldevem estar doidos para batalhar."
+  },
+  "SSTidalCorridor_Text_EnjoyYourCruise": {
+    "en": "Enjoy your cruise!",
+    "pt": "Aproveite o cruzeiro!"
+  },
+  "SSTidalCorridor_Text_HorizonSpreadsBeyondPorthole": {
+    "en": "The horizon spreads beyond\\nthe porthole.",
+    "pt": "O horizonte se estende além da\\nescotilha."
+  },
+  "SSTidalCorridor_Text_BrineyWelcomeAboard": {
+    "en": "MR. BRINEY: Welcome aboard, {PLAYER}{KUN}!\\pThey made me honorary captain of\\nthe S.S. TIDAL!\\pYou can call me CAPTAIN BRINEY now!\\pYou know, I retired once before,\\nbut when I saw this majestic ship…\\pLet me just say, it stirred my sleeping\\nsoul as a sailor!",
+    "pt": "Mr. Briney: Boas-vindas a bordo,\\n{PLAYER}{KUN}!\\pEles me fizeram capitão honorário do\\nS.S. Tidal!\\pAgora você pode me chamar de Capitão\\nBriney!\\pSabe, eu já tinha me aposentado, mas\\nquando vi este navio majestoso…\\pSó digo que ele despertou a minha\\nalma adormecida de marinheiro!"
+  },
+  "SSTidalCorridor_Text_Peeko": {
+    "en": "PEEKO: Pihyo pihyohyo…",
+    "pt": "Peeko: Pihyo pihyohyo…"
+  },
+  "SSTidalCorridor_Text_Cabin1": {
+    "en": "Cabin 1",
+    "pt": "Cabine 1"
+  },
+  "SSTidalCorridor_Text_Cabin2": {
+    "en": "Cabin 2",
+    "pt": "Cabine 2"
+  },
+  "SSTidalCorridor_Text_Cabin3": {
+    "en": "Cabin 3",
+    "pt": "Cabine 3"
+  },
+  "SSTidalCorridor_Text_Cabin4": {
+    "en": "Cabin 4",
+    "pt": "Cabine 4"
+  },
+  "SSTidalLowerDeck_Text_PhillipIntro": {
+    "en": "Arrrgh! I'm fed up and dog-tired of\\ncleaning this huge place!\\pLet's have a quick battle!",
+    "pt": "Arrrgh! Estou farto e morto de\\ncansaço de limpar este lugar enorme!\\pVamos fazer uma batalha rápida!"
+  },
+  "SSTidalLowerDeck_Text_PhillipDefeat": {
+    "en": "Little bro, I lost!",
+    "pt": "Maninho, eu perdi!"
+  },
+  "SSTidalLowerDeck_Text_PhillipPostBattle": {
+    "en": "We're the CLEANUP BROTHERS!\\pThe old one dumps the detergent,\\nand the young one does the scrubbing!",
+    "pt": "Somos os Irmãos da Faxina!\\pO mais velho joga o detergente, e o\\nmais novo esfrega!"
+  },
+  "SSTidalLowerDeck_Text_LeonardIntro": {
+    "en": "This is the bottom of the ship's hull.\\nThere's plenty of room.\\lIt'll be alright for a POKéMON battle.",
+    "pt": "Este é o fundo do casco do navio.\\nTem bastante espaço. Dá pra fazer\\luma batalha Pokémon."
+  },
+  "SSTidalLowerDeck_Text_LeonardDefeat": {
+    "en": "Big bro, I lost!",
+    "pt": "Mano, eu perdi!"
+  },
+  "SSTidalLowerDeck_Text_LeonardPostBattle": {
+    "en": "We're the CLEANUP BROTHERS!\\pThe old one dumps the detergent,\\nand the young one does the scrubbing!",
+    "pt": "Somos os Irmãos da Faxina!\\pO mais velho joga o detergente, e o\\nmais novo esfrega!"
+  },
+  "SSTidalRooms_Text_TakeRestOnBed": {
+    "en": "There's a bed…\\nLet's take a rest.",
+    "pt": "Há uma cama…\\nVamos descansar um pouco."
+  },
+  "SSTidalRooms_Text_ColtonIntro": {
+    "en": "I often sail to LILYCOVE CITY.\\pI enjoy attending CONTESTS,\\nyou see.",
+    "pt": "Costumo navegar até Lilycove City.\\pEu gosto de assistir aos Concursos,\\nsabe."
+  },
+  "SSTidalRooms_Text_ColtonDefeat": {
+    "en": "That was an enjoyable match!",
+    "pt": "Foi uma batalha agradável!"
+  },
+  "SSTidalRooms_Text_ColtonPostBattle": {
+    "en": "I get so excited imagining what kinds\\nof POKéMON I'll get to see in the next\\lCONTEST. The anticipation of it thrills!",
+    "pt": "Fico tão animado imaginando que\\ntipos de Pokémon vou ver no próximo\\lConcurso. A expectativa me empolga!"
+  },
+  "SSTidalRooms_Text_MicahIntro": {
+    "en": "Are your friends strong?",
+    "pt": "Seus amigos são fortes?"
+  },
+  "SSTidalRooms_Text_MicahDefeat": {
+    "en": "Your friends are, indeed, strong.",
+    "pt": "Seus amigos são, de fato, fortes."
+  },
+  "SSTidalRooms_Text_MicahPostBattle": {
+    "en": "Friends need not be human.\\nFor me, POKéMON are treasured friends!",
+    "pt": "Amigos não precisam ser humanos.\\nPara mim, os Pokémon são amigos\\lpreciosos!"
+  },
+  "SSTidalRooms_Text_ThomasIntro": {
+    "en": "Child…\\nDid you knock on the door?",
+    "pt": "Criança… Você bateu na porta?"
+  },
+  "SSTidalRooms_Text_ThomasDefeat": {
+    "en": "A loss is to be accepted without haste\\nor panic.",
+    "pt": "Uma derrota deve ser aceita sem\\npressa nem pânico."
+  },
+  "SSTidalRooms_Text_ThomasPostBattle": {
+    "en": "To be never ruffled in any situation is\\nthe GENTLEMAN's code of conduct.",
+    "pt": "Nunca se abalar em nenhuma situação\\né o código de conduta de um\\lcavalheiro."
+  },
+  "SSTidalRooms_Text_JedIntro": {
+    "en": "JED: I feel a little shy about this, but…\\nWe'll show you our lovey-dovey power!",
+    "pt": "Jed: Fico meio tímido com isso, mas…\\nVamos te mostrar o poder do nosso\\lamor!"
+  },
+  "SSTidalRooms_Text_JedDefeat": {
+    "en": "JED: Sigh…",
+    "pt": "Jed: Ai, ai…"
+  },
+  "SSTidalRooms_Text_JedPostBattle": {
+    "en": "JED: It's the first time that our lovey-\\ndovey power couldn't prevail!\\lYou must be an awesome TRAINER!",
+    "pt": "Jed: É a primeira vez que o poder do\\nnosso amor não vence! Você deve ser\\lum Treinador incrível!"
+  },
+  "SSTidalRooms_Text_JedNotEnoughMons": {
+    "en": "JED: You only have one POKéMON?\\nIsn't that just too lonesome?",
+    "pt": "Jed: Você só tem um Pokémon? Isso\\nnão é solitário demais?"
+  },
+  "SSTidalRooms_Text_LeaIntro": {
+    "en": "LEA: I feel a little silly, but…\\nWe'll show you our lovey-dovey power!",
+    "pt": "Lea: Eu me sinto meio boba, mas…\\nVamos te mostrar o poder do nosso\\lamor!"
+  },
+  "SSTidalRooms_Text_LeaDefeat": {
+    "en": "LEA: Oh, boo!",
+    "pt": "Lea: Ah, poxa!"
+  },
+  "SSTidalRooms_Text_LeaPostBattle": {
+    "en": "LEA: I can't believe it!\\nOur lovey-dovey power failed…\\lYou must be an awesome TRAINER!",
+    "pt": "Lea: Não acredito!\\nO poder do nosso amor falhou…\\lVocê deve ser um Treinador incrível!"
+  },
+  "SSTidalRooms_Text_LeaNotEnoughMons": {
+    "en": "LEA: I wanted to battle…\\nBut you don't even have two POKéMON…",
+    "pt": "Lea: Eu queria batalhar…\\nMas você nem tem dois Pokémon…"
+  },
+  "SSTidalRooms_Text_GarretIntro": {
+    "en": "Ah, you've come just in time.\\pI'm bored, you see.\\nYou may entertain me.",
+    "pt": "Ah, você chegou bem na hora.\\pEstou entediado, sabe. Pode me\\nentreter."
+  },
+  "SSTidalRooms_Text_GarretDefeat": {
+    "en": "…That will do.",
+    "pt": "…Isso basta."
+  },
+  "SSTidalRooms_Text_GarretPostBattle": {
+    "en": "Perhaps I shall get Father to acquire\\na yacht for me.\\lA yacht for me and POKéMON!",
+    "pt": "Talvez eu peça ao Papai pra comprar\\num iate pra mim. Um iate pra mim e\\lpros Pokémon!"
+  },
+  "SSTidalRooms_Text_NaomiIntro": {
+    "en": "Oh, you're such an adorable TRAINER.\\nWould you like to have tea?\\lOr would you rather battle?",
+    "pt": "Oh, mas que Treinador adorável você\\né. Gostaria de tomar um chá? Ou\\lprefere batalhar?"
+  },
+  "SSTidalRooms_Text_NaomiDefeat": {
+    "en": "I see.\\nYou're the active sort.",
+    "pt": "Entendo. Você é do tipo ativo."
+  },
+  "SSTidalRooms_Text_NaomiPostBattle": {
+    "en": "A world cruise on a luxury liner has its\\ncharms, I must say…\\pBut, I will admit there is an appealing\\nside to touring HOENN by ferry.",
+    "pt": "Um cruzeiro pelo mundo num navio de\\nluxo tem seus encantos, devo dizer…\\pMas admito que viajar por Hoenn de\\nbalsa tem seu lado atraente."
+  },
+  "SSTidalRooms_Text_NotSuspiciousTakeThis": {
+    "en": "Uh… Hi! I… I'm not acting suspicious!\\nUh… You can have this! For free!\\pIt… Honestly, I didn't SNATCH it from\\nsomeone! I'd never do such a thing!\\lIt's clean! You can use it!",
+    "pt": "Hã… Oi! E-eu não estou agindo de um\\njeito suspeito!\\lHã… Pode ficar com isto! De graça!\\pE-eu juro que não roubei de ninguém\\ncom Snatch! Eu nunca faria uma coisa\\ldessas!\\lEstá limpo! Pode usar!"
+  },
+  "SSTidalRooms_Text_ExplainSnatch": {
+    "en": "SNATCH steals the beneficial effects\\nof certain moves before they can be\\lused by a foe or ally.",
+    "pt": "O Snatch rouba os efeitos benéficos\\nde certos golpes antes que um\\loponente ou aliado possa usá-los."
+  }
+}

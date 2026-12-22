@@ -1,4 +1,5 @@
 import type { FontFace } from "./font.js";
+import { localizeHoennImage } from "./localizeHoenn.js";
 import { setPixel, type Rgb, type RgbaImage } from "./image.js";
 
 // Gráficos do FireRed que trazem texto em inglês desenhado (e não escrito com a fonte): os selos de status
@@ -244,11 +245,12 @@ function repaintTeachyEnd(image: RgbaImage): void {
 export function localizeImage(file: string, image: RgbaImage): RgbaImage {
   const name = file.split(String.fromCharCode(92)).join("/");
   const base = name.slice(name.lastIndexOf("/") + 1);
-  if (name.endsWith("assets/pc/pkmn-data.png")) repaintPkmnData(image);
+  if (name.endsWith("assets/pc/pkmn-data.png") || name.endsWith("assets/hoenn/pc/pkmn-data.png")) repaintPkmnData(image);
   if (name.endsWith("assets/trade/mon-box.png")) repaintTradeLevel(image);
   if (name.endsWith("assets/credits/the-end.png")) repaintTheEnd(image);
   if (name.endsWith("assets/teachy-tv/end.png")) repaintTeachyEnd(image);
   if (name.includes("assets/slot-machine/") && image.width === 240 && image.height === 160) repaintSlotPanel(image);
+  localizeHoennImage(name, image);
   const game = ["firered-leafgreen", "emerald"].find((id) => name.includes("/" + id + "/"));
   if (!game) return image;
   if (name.includes("/party/" + game + "/slot-")) repaintHpLabel(image);

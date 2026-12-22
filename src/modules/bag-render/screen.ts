@@ -196,8 +196,10 @@ export async function composeBagScreen(screen: BagScreen, options: RenderBagOpti
     assets,
   };
   const { layout } = ctx;
+  // no Emerald guardar um item no PC (ITEMMENULOCATION_ITEMPC) usa a mochila de sempre
+  const deposit = screen.versionGroup === "emerald" ? undefined : screen.deposit;
   const gameCase = screen.gameCase ?? true;
-  const target = cloneImage(await assets.battle.image((screen.deposit?.background ?? set.background)[screen.gender]));
+  const target = cloneImage(await assets.battle.image((deposit?.background ?? set.background)[screen.gender]));
 
   if (layout.pocketIndicator && set.pocketIndicator) {
     const square = await assets.battle.image(set.pocketIndicator[screen.gender].current);
@@ -205,8 +207,8 @@ export async function composeBagScreen(screen: BagScreen, options: RenderBagOpti
   }
 
   // Nome do bolso centralizado (BagPrintTextOnWin1CenteredColor0 / PrintPocketNames).
-  if (screen.deposit) await drawDepositBox(target, ctx, screen.deposit.label);
-  const pocketName = screen.deposit ? "" : BAG_POCKET_NAMES[screen.pocket];
+  if (deposit) await drawDepositBox(target, ctx, deposit.label);
+  const pocketName = deposit ? "" : BAG_POCKET_NAMES[screen.pocket];
   const nameFont = fitFont(ctx, [layout.pocketName.font, "narrow", "small"], pocketName, layout.pocketName.centerWidth);
   const nameX = Math.max(0, Math.floor((layout.pocketName.centerWidth - width(ctx, nameFont, pocketName)) / 2));
   print(target, ctx, layout.pocketName, nameFont, pocketName, nameX, layout.pocketName.textY, layout.pocketName.colors);
@@ -255,7 +257,7 @@ export async function composeBagScreen(screen: BagScreen, options: RenderBagOpti
   const half = arrowSize / 2;
   const left = await sheetFrame(assets, set.scrollArrow.file, 0, arrowSize);
   const { pocketArrows } = layout;
-  if (screen.deposit) {
+  if (deposit) {
     await drawScrollArrows(target, assets, set, view, layout.scrollArrows);
     return target;
   }

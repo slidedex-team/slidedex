@@ -1,5 +1,6 @@
 import { and, eq, gte, sql } from "drizzle-orm";
 import type { Database } from "../client.js";
+import { saveKey } from "../saves.js";
 import { bagItems } from "../schema.js";
 
 /** Prefixo das linhas que ainda vão para o PC de itens (não aparecem na mochila). */
@@ -9,13 +10,13 @@ export class BagRepository {
   constructor(private readonly db: Database) {}
 
   async get(userId: string): Promise<Record<string, number>> {
-    const rows = await this.db.select().from(bagItems).where(eq(bagItems.userId, userId));
+    const rows = await this.db.select().from(bagItems).where(eq(bagItems.userId, saveKey(userId)));
     return Object.fromEntries(rows.filter((row) => row.quantity > 0 && !row.item.startsWith(PC_INBOX)).map((row) => [row.item, row.quantity]));
   }
 
   /** Prêmios do bot que não couberam na mochila e esperam a próxima gravação do jogo para entrar no PC de itens. */
   async pcInbox(userId: string): Promise<Record<string, number>> {
-    const rows = await this.db.select().from(bagItems).where(eq(bagItems.userId, userId));
+    const rows = await this.db.select().from(bagItems).where(eq(bagItems.userId, saveKey(userId)));
     return Object.fromEntries(rows.filter((row) => row.quantity > 0 && row.item.startsWith(PC_INBOX)).map((row) => [row.item.slice(PC_INBOX.length), row.quantity]));
   }
 
@@ -31,7 +32,7 @@ export class BagRepository {
     if (quantity <= 0) return;
     await this.db
       .insert(bagItems)
-      .values({ userId, item, quantity })
+      .values({ userId: saveKey(userId), item, quantity })
       .onConflictDoUpdate({ target: [bagItems.userId, bagItems.item], set: { quantity: sql`LEAST(${bagItems.quantity} + ${quantity}, 999)` } });
   }
 
@@ -39,11 +40,11 @@ export class BagRepository {
     const rows = await this.db
       .update(bagItems)
       .set({ quantity: sql`${bagItems.quantity} - ${quantity}` })
-      .where(and(eq(bagItems.userId, userId), eq(bagItems.item, item), gte(bagItems.quantity, quantity)))
+      .where(and(eq(bagItems.userId, saveKey(userId)), eq(bagItems.item, item), gte(bagItems.quantity, quantity)))
       .returning({ quantity: bagItems.quantity });
     if (rows.length === 0) return false;
     // só apaga se continuar zerado (um add ao mesmo tempo não some)
-    if (rows[0]!.quantity === 0) await this.db.delete(bagItems).where(and(eq(bagItems.userId, userId), eq(bagItems.item, item), eq(bagItems.quantity, 0)));
+    if (rows[0]!.quantity === 0) await this.db.delete(bagItems).where(and(eq(bagItems.userId, saveKey(userId)), eq(bagItems.item, item), eq(bagItems.quantity, 0)));
     return true;
   }
 
@@ -55,9 +56,9 @@ export class BagRepository {
         await tx
           .update(bagItems)
           .set({ quantity: sql`GREATEST(${bagItems.quantity} - ${quantity}, 0)` })
-          .where(and(eq(bagItems.userId, userId), eq(bagItems.item, item)));
+          .where(and(eq(bagItems.userId, saveKey(userId)), eq(bagItems.item, item)));
       }
-      await tx.delete(bagItems).where(and(eq(bagItems.userId, userId), eq(bagItems.quantity, 0)));
+      await tx.delete(bagItems).where(and(eq(bagItems.userId, saveKey(userId)), eq(bagItems.quantity, 0)));
     });
   }
 }

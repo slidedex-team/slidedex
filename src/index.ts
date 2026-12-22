@@ -53,6 +53,7 @@ import { warmBattleAnimations } from "./modules/battle-anim/pool.js";
 import { SiteSync, type SiteFeedEvent, type SiteSighting, type SiteTournament } from "./modules/site/SiteSync.js";
 import { channelGuilds } from "./modules/site/channelGuild.js";
 import { siteFeedEvent, siteProfile } from "./modules/site/profile.js";
+import { inRegion, SaveRepository } from "./db/saves.js";
 import { SiteRequests } from "./modules/site/SiteRequests.js";
 import { abilitiesOf, REPELS, setJourneyRouteSource } from "./modules/campaign/service.js";
 import { conditionOf } from "./modules/campaign/condition.js";
@@ -76,6 +77,8 @@ async function main() {
 
   const db = await openDatabase(config.database.url, { tls: config.database.tls, onError: (error) => logger.warn("Conexão com o banco caiu (o pool reconecta na próxima consulta)", error) });
   const backups = new Backups({ db, dir: path.join(paths.root, "storage", "backups") });
+  const saves = new SaveRepository(db);
+  await saves.load();
   const gameData = await GameData.load();
   const trainers = new TrainerRepository(db);
   const pokemon = new PokemonRepository(db);
@@ -92,6 +95,7 @@ async function main() {
     battles: new BattleRepository(db),
     teamBattles: new TeamBattleRepository(db),
     campaigns: new CampaignRepository(db),
+    saves,
     pokedex: new PokedexRepository(db),
     rooms,
     clock: new ClockLease(rooms),
@@ -183,7 +187,7 @@ async function main() {
       logger,
       source: {
         campaign: (id) => campaigns.get(id),
-        campaigns: () => campaigns.all(),
+        campaigns: () => inRegion("kanto", () => campaigns.all()),
         female: async (id) => (await trainers.find(id))?.gender === "female",
         profile,
         // a viagem pelo site: os golpes de campo e os Repels da mochila (o caminho depende disso)

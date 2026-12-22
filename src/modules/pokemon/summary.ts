@@ -1,11 +1,10 @@
+import { discordId, gameOf } from "../../db/saves.js";
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, type MessageActionRowComponentBuilder } from "discord.js";
 import type { Container } from "../../core/container.js";
 import { customId } from "../../core/interactions/types.js";
 import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
-import { DEFAULT_REGION, REGIONS } from "../../domain/games.js";
 import { abilityOf, pokemonStats } from "../../domain/pokemon/stats.js";
 import { NATURE_NAMES } from "../../domain/stats.js";
-import { battleRenderVersionGroup } from "../battle-render/index.js";
 import { KANTO_DEX_COUNT, nationalDexEnabled } from "../pokedex/dex.js";
 import { TYPE_COLORS } from "../presentation/labels.js";
 import { renderSummaryScreen, type SummaryMon, type SummaryMove, type SummaryPage, type SummaryVersionGroup } from "../summary-render/index.js";
@@ -102,7 +101,7 @@ export function summaryMon(container: Container, owned: OwnedPokemon, versionGro
     ...metInfo(data.metLocation, data.metLevel),
     // PokeSum_BufferOtName_IsEqualToCurrentOwner: de outro treinador pelo mesmo critério do bot (isTraded, só o OT ID)
     ...(owner.otId !== undefined && data.otId !== owner.otId ? { notHeldByOt: true } : {}),
-    ...(data.isEgg ? { nickname: "OVO", ball: "poke-ball", egg: { cycles: data.friendship, origin: data.metLocation === EGG_ORIGIN_GIFT ? "traveling-man" : "daycare" } } : {}),
+    ...(data.isEgg ? { nickname: "OVO", ball: "poke-ball", egg: { cycles: data.friendship, origin: data.metLocation === EGG_ORIGIN_GIFT ? (versionGroup === "emerald" ? "hot-springs" : "traveling-man") : "daycare" } } : {}),
     types,
     hp: Math.max(0, data.hp ?? stats.hp),
     maxHp: stats.hp,
@@ -123,10 +122,9 @@ function row(...buttons: ButtonBuilder[]) {
 
 /** Tela de resumo do jogo (FRLG em Kanto, Emerald em Hoenn) com botões de página, golpes e equipe. */
 export async function pokemonSummaryCard(container: Container, owned: OwnedPokemon, view: SummaryView): Promise<V2Payload> {
-  const settings = view.guildId ? await container.guildSettings.get(view.guildId) : undefined;
-  // ovo só tem a tela do FRLG (gSummaryScreen_PageEgg_Tilemap) e só a página INFO
+  // ovo só tem a página INFO
   const egg = !!owned.data.isEgg;
-  const versionGroup = egg ? "firered-leafgreen" : battleRenderVersionGroup(REGIONS[settings?.region ?? DEFAULT_REGION].spritePriority[0]);
+  const versionGroup = gameOf(discordId(owned.ownerId));
   const pages = egg ? [] : PAGE_BUTTONS[versionGroup];
   const page = egg ? "info" : view.page && (pages.some((entry) => entry.page === view.page || entry.detail === view.page)) ? view.page : "info";
   const moveCount = owned.data.moves.length;

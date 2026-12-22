@@ -1,0 +1,50 @@
+{
+  "Route120_Text_StevenGreeting": {
+    "en": "STEVEN: Hm? {PLAYER}{KUN}, hi.\\nIt's been a while.\\pThere's something here that you can't\\nsee, right?\\pNow, if I were to use this device on\\nthe invisible obstacle…\\pNo, no. Rather than describing it,\\nI should just show you.\\lThat would be more fun.\\p{PLAYER}{KUN}, are your POKéMON ready for\\nbattle?",
+    "pt": "Steven: Hm? {PLAYER}{KUN}, olá.\\nQuanto tempo.\\pTem uma coisa aqui que você não\\nconsegue ver, certo?\\pAgora, se eu usar este aparelho no\\nobstáculo invisível…\\pNão, não. Em vez de explicar, é\\nmelhor eu mostrar logo.\\lVai ser mais divertido.\\p{PLAYER}{KUN}, os seus Pokémon estão\\nprontos para a batalha?"
+  },
+  "Route120_Text_StevenIllWaitHere": {
+    "en": "STEVEN: No?\\pI'll wait here, so you can get ready.",
+    "pt": "Steven: Não?\\pEu espero aqui, para você poder se\\npreparar."
+  },
+  "Route120_Text_StevenReadyForBattle": {
+    "en": "STEVEN: {PLAYER}{KUN}, are your POKéMON\\nready for battle?",
+    "pt": "Steven: {PLAYER}{KUN}, os seus Pokémon\\nestão prontos para a batalha?"
+  },
+  "Route120_Text_StevenShowMeYourPower": {
+    "en": "STEVEN: {PLAYER}{KUN}, show me your true\\npower as a TRAINER!",
+    "pt": "Steven: {PLAYER}{KUN}, me mostre a sua\\nverdadeira força como Treinador!"
+  },
+  "Route120_Text_StevenUsedDevonScope": {
+    "en": "STEVEN used the DEVON SCOPE.\\pAn invisible POKéMON became completely\\nvisible!\\pThe startled POKéMON attacked!",
+    "pt": "Steven usou o Devon Scope.\\pUm Pokémon invisível ficou\\ncompletamente visível!\\pO Pokémon assustado atacou!"
+  },
+  "Route120_Text_StevenGiveDevonScope": {
+    "en": "STEVEN: I see…\\nYour battle style is intriguing.\\pYour POKéMON have obviously grown\\nsince I first met you in DEWFORD.\\pI'd like you to have this\\nDEVON SCOPE.\\pWho knows, there may be other\\nconcealed POKéMON.",
+    "pt": "Steven: Entendo…\\nO seu estilo de batalha é\\lintrigante.\\pDá para ver que os seus Pokémon\\ncresceram desde que nos conhecemos\\lem Dewford.\\pQuero que você fique com este Devon\\nScope.\\pQuem sabe, pode haver outros Pokémon\\nescondidos."
+  },
+  "Route120_Text_StevenGoodbye": {
+    "en": "STEVEN: {PLAYER}{KUN}.\\pI enjoy seeing POKéMON and TRAINERS\\nwho strive together.\\pI think you're doing great.\\pWell, let's meet again somewhere.",
+    "pt": "Steven: {PLAYER}{KUN}.\\pEu gosto de ver Pokémon e\\nTreinadores se esforçando juntos.\\pAcho que você está indo muito bem.\\pBom, nos vemos de novo por aí."
+  },
+  "Kecleon_Text_SomethingUnseeable": {
+    "en": "Something unseeable is in the way.",
+    "pt": "Tem alguma coisa invisível no\\ncaminho."
+  },
+  "Kecleon_Text_WantToUseDevonScope": {
+    "en": "Something unseeable is in the way.\\pWant to use the DEVON SCOPE?",
+    "pt": "Tem alguma coisa invisível no\\ncaminho.\\pQuer usar o Devon Scope?"
+  },
+  "Kecleon_Text_UseDevonScopeMonAttacked": {
+    "en": "{PLAYER} used the DEVON SCOPE.\\pAn invisible POKéMON became completely\\nvisible!\\pThe startled POKéMON attacked!",
+    "pt": "{PLAYER} usou o Devon Scope.\\pUm Pokémon invisível ficou\\ncompletamente visível!\\pO Pokémon assustado atacou!"
+  },
+  "Route120_Text_RouteSignFortree": {
+    "en": "ROUTE 120\\n{LEFT_ARROW} FORTREE CITY",
+    "pt": "Rota 120\\n{LEFT_ARROW} Fortree City"
+  },
+  "Route120_Text_RouteSign121": {
+    "en": "{RIGHT_ARROW} ROUTE 121\\n{LEFT_ARROW} ROUTE 120",
+    "pt": "{RIGHT_ARROW} Rota 121\\n{LEFT_ARROW} Rota 120"
+  }
+}

@@ -118,6 +118,8 @@ export const mapEntry: MapEntry = {
     const { state, world } = host;
     const map = world.maps[mapId];
     if (!map) return;
+    // ApplyCurrentWarp: gLastUsedWarp é o mapa de onde saiu (pela divisa não muda)
+    if (state.region && !connection) state.lastWarpMap = state.map;
     state.map = mapId;
     restartWildEncounterImmunitySteps(state);
     if (map.type !== "MAP_TYPE_INDOOR" && !(state.visited ??= []).includes(mapId)) state.visited.push(mapId);
@@ -1997,6 +1999,7 @@ export async function finishCredits(host: ScriptHost): Promise<void> {
 export function respawnPoint(world: World, id: string): { map: string; x: number; y: number } | undefined {
   const heal = world.healLocations.find((entry) => entry.id === id);
   if (!heal || heal.respawnMap === "MAP_PALLET_TOWN_PLAYERS_HOUSE_1F") return undefined;
+  if (!heal.respawnMap) return { map: heal.map, x: heal.x, y: heal.y };
   const map = world.maps[heal.respawnMap];
   if (!map) return undefined;
   const nurse = map.objects.find((object) => object.id === heal.respawnNpc);

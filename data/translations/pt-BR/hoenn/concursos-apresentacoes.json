@@ -1,0 +1,802 @@
+{
+  "gText_HighlyAppealingMove": {
+    "en": "A highly appealing move.",
+    "pt": "Um golpe que rende uma ótima\\napresentação."
+  },
+  "gText_UserMoreEasilyStartled": {
+    "en": "After this move, the user is\\nmore easily startled.",
+    "pt": "Depois deste golpe, o usuário se\\nassusta com mais facilidade."
+  },
+  "gText_GreatAppealButNoMoreToEnd": {
+    "en": "Makes a great appeal, but\\nallows no more to the end.",
+    "pt": "Rende uma grande apresentação, mas é\\na última até o fim."
+  },
+  "gText_UsedRepeatedlyWithoutBoringJudge": {
+    "en": "Can be repeatedly used\\nwithout boring the JUDGE.",
+    "pt": "Pode ser usado várias vezes sem\\nentediar o juiz."
+  },
+  "gText_AvoidStartledByOthersOnce": {
+    "en": "Can avoid being startled\\nby others once.",
+    "pt": "Evita uma vez que os outros assustem\\no usuário."
+  },
+  "gText_AvoidStartledByOthers": {
+    "en": "Can avoid being startled\\nby others.",
+    "pt": "Evita que os outros assustem o\\nusuário."
+  },
+  "gText_AvoidStartledByOthersLittle": {
+    "en": "Can avoid being startled\\nby others a little.",
+    "pt": "Evita um pouco que os outros\\nassustem o usuário."
+  },
+  "gText_UserLessLikelyStartled": {
+    "en": "After this move, the user is\\nless likely to be startled.",
+    "pt": "Depois deste golpe, o usuário se\\nassusta com menos facilidade."
+  },
+  "gText_SlightlyStartleFrontMon": {
+    "en": "Slightly startles the\\nPOKéMON in front.",
+    "pt": "Assusta um pouco o Pokémon da\\nfrente."
+  },
+  "gText_SlightlyStartleAppealed": {
+    "en": "Slightly startles those\\nthat have made appeals.",
+    "pt": "Assusta um pouco os que já se\\napresentaram."
+  },
+  "gText_StartleAppealedBeforeUser": {
+    "en": "Startles the POKéMON that\\nappealed before the user.",
+    "pt": "Assusta o Pokémon que se apresentou\\nantes do usuário."
+  },
+  "gText_StartleAllAppealed": {
+    "en": "Startles all POKéMON that\\nhave done their appeals.",
+    "pt": "Assusta todos os Pokémon que já se\\napresentaram."
+  },
+  "gText_BadlyStartleFrontMon": {
+    "en": "Badly startles the\\nPOKéMON in front.",
+    "pt": "Assusta muito o Pokémon da frente."
+  },
+  "gText_BadlyStartleAppealed": {
+    "en": "Badly startles those that\\nhave made appeals.",
+    "pt": "Assusta muito os que já se\\napresentaram."
+  },
+  "gText_StartleAppealedBeforeUser2": {
+    "en": "Startles the POKéMON that\\nappealed before the user.",
+    "pt": "Assusta o Pokémon que se apresentou\\nantes do usuário."
+  },
+  "gText_StartleAllAppealed2": {
+    "en": "Startles all POKéMON that\\nhave done their appeals.",
+    "pt": "Assusta todos os Pokémon que já se\\napresentaram."
+  },
+  "gText_ShiftJudgesAttentionFromOthers": {
+    "en": "Shifts the JUDGE's\\nattention from others.",
+    "pt": "Desvia dos outros a atenção do juiz."
+  },
+  "gText_StartleMonHasJudgesAttention": {
+    "en": "Startles the POKéMON that\\nhas the JUDGE's attention.",
+    "pt": "Assusta o Pokémon que tem a atenção\\ndo juiz."
+  },
+  "gText_JamOthersMissesTurn": {
+    "en": "Jams the others, and misses\\none turn of appeals.",
+    "pt": "Atrapalha os outros e perde uma vez\\nde se apresentar."
+  },
+  "gText_StartleMonsMadeSameTypeAppeal": {
+    "en": "Startles POKéMON that\\nmade a same-type appeal.",
+    "pt": "Assusta os Pokémon que fizeram uma\\napresentação do mesmo tipo."
+  },
+  "gText_BadlyStartleCoolAppeals": {
+    "en": "Badly startles POKéMON\\nthat made COOL appeals.",
+    "pt": "Assusta muito os Pokémon que fizeram\\napresentações de Estilo."
+  },
+  "gText_BadlyStartleBeautyAppeals": {
+    "en": "Badly startles POKéMON\\nthat made BEAUTY appeals.",
+    "pt": "Assusta muito os Pokémon que fizeram\\napresentações de Beleza."
+  },
+  "gText_BadlyStartleCuteAppeals": {
+    "en": "Badly startles POKéMON\\nthat made CUTE appeals.",
+    "pt": "Assusta muito os Pokémon que fizeram\\napresentações de Fofura."
+  },
+  "gText_BadlyStartleSmartAppeals": {
+    "en": "Badly startles POKéMON\\nthat made SMART appeals.",
+    "pt": "Assusta muito os Pokémon que fizeram\\napresentações de Inteligência."
+  },
+  "gText_BadlyStartleToughAppeals": {
+    "en": "Badly startles POKéMON\\nthat made TOUGH appeals.",
+    "pt": "Assusta muito os Pokémon que fizeram\\napresentações de Força."
+  },
+  "gText_MakeMonAfterUserNervous": {
+    "en": "Makes one POKéMON after\\nthe user nervous.",
+    "pt": "Deixa nervoso um Pokémon que vem\\ndepois do usuário."
+  },
+  "gText_MakeAllMonsAfterUserNervous": {
+    "en": "Makes all POKéMON after\\nthe user nervous.",
+    "pt": "Deixa nervosos todos os Pokémon que\\nvêm depois do usuário."
+  },
+  "gText_WorsenConditionOfThoseMadeAppeals": {
+    "en": "Worsens the condition of\\nthose that made appeals.",
+    "pt": "Piora a condição dos que já se\\napresentaram."
+  },
+  "gText_BadlyStartleMonsGoodCondition": {
+    "en": "Badly startles POKéMON in\\ngood condition.",
+    "pt": "Assusta muito os Pokémon em boa\\ncondição."
+  },
+  "gText_AppealGreatIfPerformedFirst": {
+    "en": "The appeal works great if\\nperformed first.",
+    "pt": "A apresentação rende muito se for a\\nprimeira."
+  },
+  "gText_AppealGreatIfPerformedLast": {
+    "en": "The appeal works great if\\nperformed last.",
+    "pt": "A apresentação rende muito se for a\\núltima."
+  },
+  "gText_AppealAsGoodAsThoseBeforeIt": {
+    "en": "Makes the appeal as good\\nas those before it.",
+    "pt": "Deixa a apresentação tão boa quanto\\nas anteriores."
+  },
+  "gText_AppealAsGoodAsOneBeforeIt": {
+    "en": "Makes the appeal as good\\nas the one before it.",
+    "pt": "Deixa a apresentação tão boa quanto\\na anterior."
+  },
+  "gText_AppealBetterLaterItsPerformed": {
+    "en": "The appeal works better\\nthe later it is performed.",
+    "pt": "A apresentação rende mais quanto\\nmais tarde for feita."
+  },
+  "gText_AppealVariesDependingOnTiming": {
+    "en": "The appeal's quality varies\\ndepending on its timing.",
+    "pt": "A qualidade da apresentação varia\\nconforme o momento."
+  },
+  "gText_WorksWellIfSameTypeAsBefore": {
+    "en": "Works well if it's the same\\ntype as the one before.",
+    "pt": "Funciona bem se for do mesmo tipo\\nque a anterior."
+  },
+  "gText_WorksWellIfDifferentTypeAsBefore": {
+    "en": "Works well if different in\\ntype than the one before.",
+    "pt": "Funciona bem se for de um tipo\\ndiferente da anterior."
+  },
+  "gText_AffectedByAppealInFront": {
+    "en": "Affected by how well the\\nappeal in front goes.",
+    "pt": "Depende de como foi a apresentação\\nanterior."
+  },
+  "gText_UpsConditionHelpsPreventNervousness": {
+    "en": "Ups the user's condition.\\nHelps prevent nervousness.",
+    "pt": "Melhora a condição do usuário.\\nAjuda a evitar o nervosismo."
+  },
+  "gText_AppealWorksWellIfConditionGood": {
+    "en": "The appeal works well if the\\nuser's condition is good.",
+    "pt": "A apresentação rende bem se o\\nusuário estiver em boa condição."
+  },
+  "gText_NextAppealMadeEarlier": {
+    "en": "The next appeal can be\\nmade earlier next turn.",
+    "pt": "A próxima apresentação pode ser\\nfeita mais cedo no próximo turno."
+  },
+  "gText_NextAppealMadeLater": {
+    "en": "The next appeal can be\\nmade later next turn.",
+    "pt": "A próxima apresentação pode ser\\nfeita mais tarde no próximo turno."
+  },
+  "gText_TurnOrderMoreEasilyScrambled": {
+    "en": "Makes the next turn's order\\nmore easily scrambled.",
+    "pt": "Deixa mais fácil embaralhar a ordem\\ndo próximo turno."
+  },
+  "gText_ScrambleOrderOfNextAppeals": {
+    "en": "Scrambles the order of\\nappeals on the next turn.",
+    "pt": "Embaralha a ordem das apresentações\\ndo próximo turno."
+  },
+  "gText_AppealExcitesAudienceInAnyContest": {
+    "en": "An appeal that excites the\\naudience in any CONTEST.",
+    "pt": "Uma apresentação que empolga a\\nplateia em qualquer Concurso."
+  },
+  "gText_BadlyStartlesMonsGoodAppeals": {
+    "en": "Badly startles all POKéMON\\nthat made good appeals.",
+    "pt": "Assusta muito todos os Pokémon que\\nfizeram boas apresentações."
+  },
+  "gText_AppealBestMoreCrowdExcited": {
+    "en": "The appeal works best the\\nmore the crowd is excited.",
+    "pt": "A apresentação rende mais quanto\\nmais empolgada estiver a plateia."
+  },
+  "gText_TemporarilyStopCrowdExcited": {
+    "en": "Temporarily stops the\\ncrowd from growing excited.",
+    "pt": "Impede por um tempo que a plateia se\\nempolgue."
+  },
+  "gText_RainDance": {
+    "en": "RAIN DANCE",
+    "pt": "Rain Dance"
+  },
+  "gText_Rage": {
+    "en": "RAGE",
+    "pt": "Rage"
+  },
+  "gText_FocusEnergy": {
+    "en": "FOCUS ENERGY",
+    "pt": "Focus Energy"
+  },
+  "gText_Hypnosis": {
+    "en": "HYPNOSIS",
+    "pt": "Hypnosis"
+  },
+  "gText_Softboiled": {
+    "en": "SOFTBOILED",
+    "pt": "Softboiled"
+  },
+  "gText_HornAttack": {
+    "en": "HORN ATTACK",
+    "pt": "Horn Attack"
+  },
+  "gText_SwordsDance": {
+    "en": "SWORDS DANCE",
+    "pt": "Swords Dance"
+  },
+  "gText_Conversion": {
+    "en": "CONVERSION",
+    "pt": "Conversion"
+  },
+  "gText_SunnyDay": {
+    "en": "SUNNY DAY",
+    "pt": "Sunny Day"
+  },
+  "gText_Rest2": {
+    "en": "REST",
+    "pt": "Rest"
+  },
+  "gText_Vicegrip": {
+    "en": "VICEGRIP",
+    "pt": "ViceGrip"
+  },
+  "gText_DefenseCurl": {
+    "en": "DEFENSE CURL",
+    "pt": "Defense Curl"
+  },
+  "gText_LockOn": {
+    "en": "LOCK-ON",
+    "pt": "Lock-On"
+  },
+  "gContestMoveTypeCoolText": {
+    "en": "COOL",
+    "pt": "ESTILO"
+  },
+  "gContestMoveTypeBeautyText": {
+    "en": "BEAUTY",
+    "pt": "BELEZA"
+  },
+  "gContestMoveTypeCuteText": {
+    "en": "CUTE",
+    "pt": "FOFURA"
+  },
+  "gContestMoveTypeSmartText": {
+    "en": "SMART",
+    "pt": "INTELIGÊNCIA"
+  },
+  "gContestMoveTypeToughText": {
+    "en": "TOUGH",
+    "pt": "FORÇA"
+  },
+  "gText_AppealNumWhichMoveWillBePlayed": {
+    "en": "Appeal no. {STR_VAR_1}!\\nWhich move will be played?",
+    "pt": "Apresentação nº {STR_VAR_1}!\\nQual golpe será usado?"
+  },
+  "gText_AppealNumButItCantParticipate": {
+    "en": "Appeal no. {STR_VAR_1}!\\nBut it can't participate!",
+    "pt": "Apresentação nº {STR_VAR_1}!\\nMas ele não pode participar!"
+  },
+  "gText_MonAppealedWithMove": {
+    "en": "{STR_VAR_1} appealed with\\n{STR_VAR_2}!",
+    "pt": "{STR_VAR_1} se apresentou com {STR_VAR_2}!"
+  },
+  "gText_MonWasWatchingOthers": {
+    "en": "{STR_VAR_1} was watching\\nthe others.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "{STR_VAR_1} ficou olhando os outros.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_AllOutOfAppealTime": {
+    "en": "We're all out of\\nAppeal Time!{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "Acabou o tempo das apresentações!{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_ButAppealWasJammed": {
+    "en": "But the appeal was\\njammed.",
+    "pt": "Mas a apresentação foi atrapalhada."
+  },
+  "gText_FollowedAnotherMonsLead": {
+    "en": "It followed another\\nPOKéMON's lead.",
+    "pt": "Seguiu o exemplo de outro Pokémon."
+  },
+  "gText_ButItMessedUp": {
+    "en": "But it messed up.",
+    "pt": "Mas se atrapalhou."
+  },
+  "gText_WentBetterThanUsual": {
+    "en": "It went better than\\nusual.",
+    "pt": "Foi melhor do que de costume."
+  },
+  "gText_JudgeLookedAwayForSomeReason": {
+    "en": "The JUDGE looked away\\nfor some reason.",
+    "pt": "O juiz desviou o olhar por algum\\nmotivo."
+  },
+  "gText_WorkedHardToBuildOnPastMistakes": {
+    "en": "It worked hard to build on\\npast mistakes.",
+    "pt": "Se esforçou para compensar os erros\\ndo passado."
+  },
+  "gText_CantMakeAnyMoreMoves": {
+    "en": "It can't make any more\\nmoves.",
+    "pt": "Não consegue usar mais nenhum golpe."
+  },
+  "gText_WorkedFrighteninglyWell": {
+    "en": "It worked frighteningly\\nwell.",
+    "pt": "Funcionou assustadoramente bem."
+  },
+  "gText_WorkedHardAsStandoutMon": {
+    "en": "It worked as hard as the\\nstandout POKéMON.",
+    "pt": "Se esforçou tanto quanto o Pokémon\\nem destaque."
+  },
+  "gText_JudgedLookedOnExpectantly": {
+    "en": "The JUDGE looked on\\nexpectantly.",
+    "pt": "O juiz olhou com expectativa."
+  },
+  "gText_WorkedRatherWell": {
+    "en": "It worked rather well.",
+    "pt": "Funcionou bastante bem."
+  },
+  "gText_WorkedLittleBetterThanUsual": {
+    "en": "It worked a little better\\nthan usual.",
+    "pt": "Funcionou um pouco melhor do que de\\ncostume."
+  },
+  "gText_MonFailedToStandOutAtAll": {
+    "en": "{STR_VAR_1} failed to\\nstand out at all…{PAUSE_UNTIL_PRESS}",
+    "pt": "{STR_VAR_1} não se destacou nem um\\npouco…{PAUSE_UNTIL_PRESS}"
+  },
+  "gText_MonDidntStandOutVeryMuch": {
+    "en": "{STR_VAR_1} didn't stand\\nout very much…{PAUSE_UNTIL_PRESS}",
+    "pt": "{STR_VAR_1} não se destacou muito…{PAUSE_UNTIL_PRESS}"
+  },
+  "gText_MonCaughtALittleAttention": {
+    "en": "{STR_VAR_1} caught a\\nlittle attention.{PAUSE_UNTIL_PRESS}",
+    "pt": "{STR_VAR_1} chamou um pouco de atenção.{PAUSE_UNTIL_PRESS}"
+  },
+  "gText_MonAttractedALotOfAttention": {
+    "en": "{STR_VAR_1} attracted a\\nlot of attention.{PAUSE_UNTIL_PRESS}",
+    "pt": "{STR_VAR_1} chamou muita atenção.{PAUSE_UNTIL_PRESS}"
+  },
+  "gText_MonCommandedTotalAttention": {
+    "en": "{STR_VAR_1} commanded\\ntotal attention.{PAUSE_UNTIL_PRESS}",
+    "pt": "{STR_VAR_1} dominou toda a atenção.{PAUSE_UNTIL_PRESS}"
+  },
+  "gText_MonHasntMadeItsAppeal": {
+    "en": "{STR_VAR_1} hasn't made\\nits appeal.{PAUSE_UNTIL_PRESS}",
+    "pt": "{STR_VAR_1} não se apresentou.{PAUSE_UNTIL_PRESS}"
+  },
+  "gText_AnticipationSwelledForMonsAppealNext2": {
+    "en": "Anticipation swelled for\\n{STR_VAR_1}'s appeal next.",
+    "pt": "Cresceu a expectativa pela próxima\\napresentação de {STR_VAR_1}."
+  },
+  "gText_EmptyContestString": {
+    "en": "",
+    "pt": ""
+  },
+  "gText_JudgesViewsOnMonHeldFirm": {
+    "en": "The JUDGE 's views on\\n{STR_VAR_1} held firm.",
+    "pt": "A opinião do juiz sobre {STR_VAR_1}\\ncontinuou firme."
+  },
+  "gText_MonsXChangedPerceptions": {
+    "en": "{STR_VAR_1}'s {STR_VAR_3}\\nchanged perceptions.",
+    "pt": "{STR_VAR_3}, de {STR_VAR_1}, mudou a\\nimpressão de todos."
+  },
+  "gText_MonsAppealEffectWoreOff": {
+    "en": "{STR_VAR_1}'s appeal\\neffect wore off.",
+    "pt": "O efeito da apresentação de {STR_VAR_1}\\npassou."
+  },
+  "gText_SpecialAppealsEffectWoreOff": {
+    "en": "The special appeal's\\neffect wore off.",
+    "pt": "O efeito da apresentação especial\\npassou."
+  },
+  "gText_EveryonesAppealsMadeToLookSame": {
+    "en": "Everyone's appeals were\\nmade to look the same.",
+    "pt": "Todas as apresentações passaram a\\nparecer iguais."
+  },
+  "gText_CheapenedMonsAppeal": {
+    "en": "It cheapened\\n{STR_VAR_2}'s appeal.",
+    "pt": "Tirou o brilho da apresentação de\\n{STR_VAR_2}."
+  },
+  "gText_CheapenedAppealOfThoseAhead": {
+    "en": "It cheapened the appeal\\nof those ahead.",
+    "pt": "Tirou o brilho das apresentações\\nanteriores."
+  },
+  "gText_StoleAttentionAwayFromMon": {
+    "en": "It stole attention away\\nfrom {STR_VAR_2}.",
+    "pt": "Roubou a atenção que era de\\n{STR_VAR_2}."
+  },
+  "gText_CheapenedMonsAppeal2": {
+    "en": "It cheapened\\n{STR_VAR_2}'s appeal.",
+    "pt": "Tirou o brilho da apresentação de\\n{STR_VAR_2}."
+  },
+  "gText_SeverelyCheapenedOtherAppeals": {
+    "en": "It severely cheapened\\nother appeals.",
+    "pt": "Tirou muito o brilho das outras\\napresentações."
+  },
+  "gText_AnticipationSwelledForMonsAppealNext": {
+    "en": "Anticipation swelled for\\n{STR_VAR_1}'s appeal next.",
+    "pt": "Cresceu a expectativa pela próxima\\napresentação de {STR_VAR_1}."
+  },
+  "gText_CheapenedAppealOfThoseAhead2": {
+    "en": "It cheapened the appeal\\nof those ahead.",
+    "pt": "Tirou o brilho das apresentações\\nanteriores."
+  },
+  "gText_CheapenedJudgesFavoriteAppeal": {
+    "en": "It cheapened the JUDGE's\\nfavorite appeal.",
+    "pt": "Tirou o brilho da apresentação\\nfavorita do juiz."
+  },
+  "gText_AppealsOfOthersCheapenedByHalf": {
+    "en": "The appeals of others\\nwere cheapened by half.",
+    "pt": "As apresentações dos outros perderam\\nmetade do brilho."
+  },
+  "gText_StoodOutToMakeUpForBeingJammed": {
+    "en": "It stood out to make up\\nfor being jammed.",
+    "pt": "Se destacou para compensar o que o\\natrapalhou."
+  },
+  "gText_CantParticipateInAppealsAnyMore": {
+    "en": "It can't participate in\\nappeals any more.",
+    "pt": "Não pode mais participar das\\napresentações."
+  },
+  "gText_TouchedJudgeForFantasticAppeal": {
+    "en": "It touched the JUDGE for\\na fantastic appeal.",
+    "pt": "Comoveu o juiz com uma apresentação\\nfantástica."
+  },
+  "gText_AnticipationRoseForUpcomingAppeals": {
+    "en": "Anticipation rose for\\nupcoming appeals.",
+    "pt": "Cresceu a expectativa pelas próximas\\napresentações."
+  },
+  "gText_StoodOutAsMuchAsSpecialAppeals": {
+    "en": "It stood out as much as\\nspecial appeals.",
+    "pt": "Se destacou tanto quanto as\\napresentações especiais."
+  },
+  "gText_StoodOutAsMuchAsMon": {
+    "en": "It stood out as much as\\n{STR_VAR_1}.",
+    "pt": "Se destacou tanto quanto {STR_VAR_1}."
+  },
+  "gText_JammedAppealsMadeEvenLessNoticeable": {
+    "en": "Jammed appeals were made\\neven less noticeable.",
+    "pt": "As apresentações atrapalhadas\\nchamaram ainda menos atenção."
+  },
+  "gText_EveryonesAppealsMadeSame": {
+    "en": "Everyone's appeals were\\nmade the same.",
+    "pt": "Todas as apresentações ficaram\\niguais."
+  },
+  "gText_BecameMoreConsciousOfOtherMons": {
+    "en": "It became more conscious\\nof the other POKéMON.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "Ficou mais atento aos outros\\nPokémon.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_MonCantMakeAnAppealAfterThis": {
+    "en": "{STR_VAR_1} can't make an\\nappeal after this.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "{STR_VAR_1} não pode mais se apresentar\\ndepois disto.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_SettledDownJustLittleBit": {
+    "en": "It settled down just a\\nlittle bit.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "Se acalmou só um pouquinho.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_BecameObliviousToOtherMons": {
+    "en": "It became oblivious to\\nthe other POKéMON.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "Deixou de notar os outros Pokémon.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_BecameLessAwareOfOtherMons": {
+    "en": "It became less aware of\\nthe other POKéMON.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "Ficou menos atento aos outros\\nPokémon.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_StoppedCaringAboutOtherMons": {
+    "en": "It stopped caring about\\nother POKéMON much.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "Parou de ligar muito para os outros\\nPokémon.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_TriedToStartleOtherMons": {
+    "en": "It tried to startle the\\nother POKéMON.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "Tentou assustar os outros Pokémon.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_TriedToDazzleOthers": {
+    "en": "It tried to dazzle the\\nothers.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "Tentou deslumbrar os outros.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_JudgeLookedAwayFromMon": {
+    "en": "The JUDGE looked away\\nfrom {STR_VAR_1}.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "O juiz desviou o olhar de {STR_VAR_1}.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_TriedToUnnerveNextMon": {
+    "en": "It tried to unnerve the\\nnext POKéMON.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "Tentou deixar nervoso o próximo\\nPokémon.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_MonBecameNervous": {
+    "en": "{STR_VAR_1} became\\nnervous.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "{STR_VAR_1} ficou com os nervos à flor\\nda pele.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_AppealTriedToUnnerveWaitingMons": {
+    "en": "The appeal tried to\\nunnerve waiting POKéMON.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "A apresentação tentou deixar\\nnervosos os Pokémon que esperam a\\lvez.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_TauntedMonsDoingWell": {
+    "en": "It taunted POKéMON\\ndoing well.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "Provocou os Pokémon que estão indo\\nbem.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_MonRegainedItsForm": {
+    "en": "{STR_VAR_1} regained its\\nform.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "{STR_VAR_1} recuperou a forma.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_TriedToJamMonDoingWell": {
+    "en": "It tried to jam POKéMON\\ndoing well.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "Tentou atrapalhar os Pokémon que\\nestão indo bem.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_StandoutMonHustledEvenMore": {
+    "en": "The standout {STR_VAR_1}\\nhustled even more.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "{STR_VAR_1}, em destaque, se esforçou\\nainda mais.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_LargelyUnnoticedMonWorkedHard": {
+    "en": "The largely unnoticed\\n{STR_VAR_1} worked hard.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "{STR_VAR_1}, que quase ninguém notou,\\nse esforçou muito.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_WorkedAsMuchAsMonBefore": {
+    "en": "It worked as much as\\nPOKéMON before it.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "Rendeu tanto quanto os Pokémon\\nanteriores.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_MonsAppealDidNotGoWell": {
+    "en": "{STR_VAR_1}'s appeal did\\nnot go well.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "A apresentação de {STR_VAR_1} não foi\\nbem.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_WorkedAsMuchAsPrecedingMon": {
+    "en": "It worked as much as the\\npreceding POKéMON.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "Rendeu tanto quanto o Pokémon\\nanterior.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_MonsAppealDidNotGoWell2": {
+    "en": "{STR_VAR_1}'s appeal did\\nnot go well.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "A apresentação de {STR_VAR_1} não foi\\nbem.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_MonsAppealDidNotGoWell3": {
+    "en": "{STR_VAR_1}'s appeal did\\nnot go well.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "A apresentação de {STR_VAR_1} não foi\\nbem.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_MonsAppealWentSlightlyWell": {
+    "en": "{STR_VAR_1}'s appeal\\nwent slightly well.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "A apresentação de {STR_VAR_1} foi\\nrazoável.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_MonsAppealWentPrettyWell": {
+    "en": "{STR_VAR_1}'s appeal\\nwent pretty well.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "A apresentação de {STR_VAR_1} foi bem\\nboa.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_MonsAppealWentExcellently": {
+    "en": "{STR_VAR_1}'s appeal\\nwent excellently.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "A apresentação de {STR_VAR_1} foi\\nexcelente.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_MonsAppealWasDud": {
+    "en": "{STR_VAR_1}'s appeal was\\na dud.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "A apresentação de {STR_VAR_1} foi um\\nfiasco.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_MonsAppealDidNotWorkVeryWell": {
+    "en": "{STR_VAR_1}'s appeal did\\nnot work very well.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "A apresentação de {STR_VAR_1} não\\nfuncionou muito bem.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_MonsAppealWentSlightlyWell2": {
+    "en": "{STR_VAR_1}'s appeal\\nwent slightly well.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "A apresentação de {STR_VAR_1} foi\\nrazoável.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_MonsAppealWentPrettyWell2": {
+    "en": "{STR_VAR_1}'s appeal\\nwent pretty well.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "A apresentação de {STR_VAR_1} foi bem\\nboa.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_MonsAppealWentVeryWell": {
+    "en": "{STR_VAR_1}'s appeal\\nwent very well.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "A apresentação de {STR_VAR_1} foi muito\\nboa.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_MonsAppealWentExcellently2": {
+    "en": "{STR_VAR_1}'s appeal\\nwent excellently.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "A apresentação de {STR_VAR_1} foi\\nexcelente.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_SameTypeAsOneBeforeGood": {
+    "en": "It's the same type as the\\nPOKéMON before--good!{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "É do mesmo tipo que a do Pokémon\\nanterior: ótimo!{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_NotSameTypeAsOneBeforeGood": {
+    "en": "It's not the same type as\\nthe one before--good!{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "Não é do mesmo tipo que a anterior:\\nótimo!{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_StoodOutMuchMoreThanMonBefore": {
+    "en": "It stood out much more\\nthan the POKéMON before.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "Se destacou muito mais que o Pokémon\\nanterior.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_DidntDoAsWellAsMonBefore": {
+    "en": "It didn't do as well as the\\nPOKéMON before.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "Não foi tão bem quanto o Pokémon\\nanterior.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_MonsConditionRoseAboveUsual": {
+    "en": "{STR_VAR_1}'s condition\\nrose above usual.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "A condição de {STR_VAR_1} ficou acima\\ndo normal.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_MonsHotStatusMadeGreatAppeal": {
+    "en": "{STR_VAR_1}'s hot status\\nmade it a great appeal!{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "A ótima fase de {STR_VAR_1} rendeu uma\\ngrande apresentação!{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_MovedUpInLineForNextAppeal": {
+    "en": "It moved up in line for\\nthe next appeal.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "Avançou na ordem da próxima\\napresentação.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_MovedBackInLineForNextAppeal": {
+    "en": "It moved back in line once\\nfor the next appeal.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "Recuou na ordem da próxima\\napresentação.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_ScrambledUpOrderForNextTurn": {
+    "en": "It scrambled up the\\norder for the next turn.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "Embaralhou a ordem do próximo turno.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_JudgeLookedAtMonExpectantly": {
+    "en": "The JUDGE looked at\\n{STR_VAR_1} expectantly.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "O juiz olhou para {STR_VAR_1} com\\nexpectativa.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_AppealComboWentOverWell": {
+    "en": "The appeal combo went\\nover well.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "A combinação de apresentações\\nagradou.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_AppealComboWentOverVeryWell": {
+    "en": "The appeal combo went\\nover very well.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "A combinação de apresentações\\nagradou muito.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_AppealComboWentOverExcellently": {
+    "en": "The appeal combo went\\nover excellently.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "A combinação de apresentações foi um\\nsucesso.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_MonManagedToAvertGaze": {
+    "en": "{STR_VAR_1} managed to\\navert its gaze.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "{STR_VAR_1} conseguiu desviar o olhar.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_MonManagedToAvoidSeeingIt": {
+    "en": "{STR_VAR_1} managed to\\navoid seeing it.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "{STR_VAR_1} conseguiu não ver nada.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_MonIsntFazedByThatSortOfThing": {
+    "en": "{STR_VAR_1} isn't fazed\\nby that sort of thing.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "{STR_VAR_1} não se abala com esse tipo\\nde coisa.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_MonBecameALittleDistracted": {
+    "en": "{STR_VAR_1} became a\\nlittle distracted.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "{STR_VAR_1} se distraiu um pouco.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_TriedToStartleOtherPokemon": {
+    "en": "It tried to startle the\\nother POKéMON.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "Tentou assustar os outros Pokémon.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_MonLookedDownOutOfDistraction": {
+    "en": "{STR_VAR_1} looked down\\nout of distraction.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "{STR_VAR_1} se distraiu e olhou para\\nbaixo.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_MonTurnedBackOutOfDistraction": {
+    "en": "{STR_VAR_1} turned back\\nout of distraction.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "{STR_VAR_1} se distraiu e virou de\\ncostas.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_MonCouldntHelpUtteringCry": {
+    "en": "{STR_VAR_1} couldn't help\\nuttering a cry.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "{STR_VAR_1} não conseguiu segurar um\\ngrito.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_MonCouldntHelpLeapingUp": {
+    "en": "{STR_VAR_1} couldn't help\\nleaping up.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "{STR_VAR_1} não conseguiu evitar um\\npulo.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_MonTrippedOutOfDistraction": {
+    "en": "{STR_VAR_1} tripped over\\nout of distraction.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "{STR_VAR_1} se distraiu e tropeçou.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_MonWasTooNervousToMove": {
+    "en": "{STR_VAR_1} was too\\nnervous to move.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "{STR_VAR_1} não se mexeu, de tanto\\nnervosismo.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_ButItMessedUp2": {
+    "en": "But it messed up.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "Mas se atrapalhou.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_ButItFailedToMakeTargetNervous": {
+    "en": "But it failed to make\\nthe target nervous.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "Mas não conseguiu deixar o alvo\\nnervoso.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_ButItFailedToMakeAnyoneNervous": {
+    "en": "But it failed to make\\nanyone nervous.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "Mas não conseguiu deixar ninguém\\nnervoso.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_ButItWasIgnored": {
+    "en": "But it was ignored…{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "Mas ninguém deu atenção…{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_CouldntImproveItsCondition": {
+    "en": "But it couldn't improve\\nits condition…{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "Mas não conseguiu melhorar a sua\\ncondição…{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_BadConditionResultedInWeakAppeal": {
+    "en": "Its bad condition\\nresulted in a weak appeal.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "A má condição resultou numa\\napresentação fraca.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_MonWasUnaffected": {
+    "en": "{STR_VAR_1} was\\nunaffected.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "{STR_VAR_1} não sentiu nada.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_RepeatedAppeal": {
+    "en": "{STR_VAR_1} disappointed\\nby repeating an appeal.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "{STR_VAR_1} decepcionou por repetir a\\napresentação.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_MonsXWentOverGreat": {
+    "en": "{STR_VAR_1}'s {STR_VAR_3}\\nwent over great.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "{STR_VAR_3}, de {STR_VAR_1}, agradou em\\ncheio.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_MonsXDidntGoOverWell": {
+    "en": "{STR_VAR_1}'s {STR_VAR_3}\\ndidn't go over well here…{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "{STR_VAR_3}, de {STR_VAR_1}, não agradou\\nmuito aqui…{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_MonsXGotTheCrowdGoing": {
+    "en": "{STR_VAR_1}'s {STR_VAR_3}\\ngot the crowd going.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "{STR_VAR_3}, de {STR_VAR_1}, empolgou a\\nplateia.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_MonCantAppealNextTurn": {
+    "en": "{STR_VAR_1} can't appeal\\nnext turn…{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "{STR_VAR_1} não pode se apresentar no\\npróximo turno…{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_AttractedCrowdsAttention": {
+    "en": "It attracted the crowd's\\nattention.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "Atraiu a atenção da plateia.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_CrowdContinuesToWatchMon": {
+    "en": "The crowd continues to\\nwatch {STR_VAR_3}.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "A plateia continua olhando para\\n{STR_VAR_3}.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_MonsMoveIsIgnored": {
+    "en": "{STR_VAR_1}'s\\n{STR_VAR_2} is ignored.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "{STR_VAR_2}, de {STR_VAR_1}, foi ignorado.{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "gText_Contest_Shyness": {
+    "en": "shyness",
+    "pt": "timidez"
+  },
+  "gText_Contest_Anxiety": {
+    "en": "anxiety",
+    "pt": "ansiedade"
+  },
+  "gText_Contest_Laziness": {
+    "en": "laziness",
+    "pt": "preguiça"
+  },
+  "gText_Contest_Hesitancy": {
+    "en": "hesitancy",
+    "pt": "hesitação"
+  },
+  "gText_Contest_Fear": {
+    "en": "fear",
+    "pt": "medo"
+  },
+  "gText_Contest_Coolness": {
+    "en": "coolness",
+    "pt": "estilo"
+  },
+  "gText_Contest_Beauty": {
+    "en": "beauty",
+    "pt": "beleza"
+  },
+  "gText_Contest_Cuteness": {
+    "en": "cuteness",
+    "pt": "fofura"
+  },
+  "gText_Contest_Smartness": {
+    "en": "smartness",
+    "pt": "inteligência"
+  },
+  "gText_Contest_Toughness": {
+    "en": "toughness",
+    "pt": "força"
+  },
+  "gText_Tension": {
+    "en": "TENSION",
+    "pt": "TENSÃO"
+  },
+  "gText_CoolMove": {
+    "en": "COOL Move",
+    "pt": "Golpe de Estilo"
+  },
+  "gText_BeautyMove": {
+    "en": "BEAUTY Move",
+    "pt": "Golpe de Beleza"
+  },
+  "gText_CuteMove": {
+    "en": "CUTE Move",
+    "pt": "Golpe de Fofura"
+  },
+  "gText_SmartMove": {
+    "en": "SMART Move",
+    "pt": "Golpe de Inteligência"
+  },
+  "gText_ToughMove": {
+    "en": "TOUGH Move",
+    "pt": "Golpe de Força"
+  },
+  "gText_3QuestionMarks": {
+    "en": "???",
+    "pt": "???"
+  }
+}

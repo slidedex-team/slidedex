@@ -31,6 +31,7 @@ import { scrapeHallOfFameAssets } from "./hall-of-fame/scrapeHallOfFame.js";
 import { scrapePokedexAssets } from "./pokedex/scrapePokedex.js";
 import { scrapeRegionMapAssets } from "./regionMap/scrapeRegionMap.js";
 import { scrapeTrainerTower } from "./trainerTower/scrapeTrainerTower.js";
+import { scrapeHoennScreens } from "./hoenn/screens.js";
 import { syncTrainerTranslations } from "./trainers/translations.js";
 
 const GEN3_NATIONAL_DEX: [number, number] = [1, 386];
@@ -57,7 +58,7 @@ async function main() {
     },
   });
 
-  const [task] = positionals;
+  const [task, area] = positionals;
   const api = new PokeApiClient({ cacheDir: path.join(paths.cache, "pokeapi"), concurrency: 8 });
 
   const runSprites = async () => {
@@ -155,6 +156,9 @@ async function main() {
     case "overworld":
       await scrapeOverworld();
       break;
+    case "overworld-hoenn":
+      await scrapeOverworld("hoenn");
+      break;
     case "fame-checker":
       await scrapeFameChecker();
       break;
@@ -172,6 +176,9 @@ async function main() {
       break;
     case "union-room":
       await scrapeUnionRoomAssets();
+      break;
+    case "hoenn-screens":
+      await scrapeHoennScreens(area);
       break;
     case "trainers":
       await syncTrainerTranslations(await scrapeTrainers(), values.merge ? { merge: values.merge } : {});
@@ -214,7 +221,7 @@ async function main() {
       break;
     default:
       console.error(
-        "Uso: tsx tools/scraper/cli.ts <assets|sprites|data|battle|battle-anim|battle-scene|bag|party|clock|trainer-card|summary|evolution|trade|shop|pc|slots|teachy-tv|diploma|mystery-gift|mail|egg|hall-of-fame|pokedex|region-map|trainer-tower|trainers|fame-checker|help|pokemon-jump|berry-crush|dodrio|union-room|all> [--range 1-151] [--force] [--concurrency 16] [--no-animated] [--decomp-ref master] [--merge traducoes.json]",
+        "Uso: tsx tools/scraper/cli.ts <assets|sprites|data|battle|battle-anim|battle-scene|bag|party|clock|trainer-card|summary|evolution|trade|shop|pc|slots|teachy-tv|diploma|mystery-gift|mail|egg|hall-of-fame|pokedex|region-map|trainer-tower|trainers|fame-checker|help|pokemon-jump|berry-crush|dodrio|union-room|hoenn-screens [área]|all> [--range 1-151] [--force] [--concurrency 16] [--no-animated] [--decomp-ref master] [--merge traducoes.json]",
       );
       process.exitCode = 1;
   }

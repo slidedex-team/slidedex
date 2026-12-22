@@ -1,0 +1,862 @@
+{
+  "Route119_Text_BrentIntro": {
+    "en": "We're the MIMIC CIRCLE!\\nWe MIMIC what you do!",
+    "pt": "Somos o Círculo da Imitação!\\nImitamos tudo o que você faz!"
+  },
+  "Route119_Text_BrentDefeat": {
+    "en": "Whoopsie!\\nI lost!",
+    "pt": "Opa! Perdi!"
+  },
+  "Route119_Text_BrentPostBattle": {
+    "en": "What's so good about mimicry?\\pFufufu…\\nYou'll never understand…",
+    "pt": "O que tem de tão bom em imitar?\\pFufufu… Você nunca vai entender…"
+  },
+  "Route119_Text_DonaldIntro": {
+    "en": "So, we finally meet!\\nMy BUG POKéMON will keep you company!",
+    "pt": "Então, finalmente nos encontramos!\\nMeus Pokémon Inseto vão te\\lfazer companhia!"
+  },
+  "Route119_Text_DonaldDefeat": {
+    "en": "I wish we'd never met…",
+    "pt": "Queria que nunca tivéssemos\\nnos encontrado…"
+  },
+  "Route119_Text_DonaldPostBattle": {
+    "en": "I want to MIMIC you some more.\\nCan you hurry up and move?",
+    "pt": "Quero te imitar mais um pouco.\\nPode se mexer logo?"
+  },
+  "Route119_Text_TaylorIntro": {
+    "en": "If you step forward, we step forward.\\pIf you turn right, we turn, too…",
+    "pt": "Se você dá um passo à frente, a\\ngente dá um passo à frente.\\pSe você vira à direita, a\\ngente vira também…"
+  },
+  "Route119_Text_TaylorDefeat": {
+    "en": "But if you win, I lose…",
+    "pt": "Mas se você vence, eu perco…"
+  },
+  "Route119_Text_TaylorPostBattle": {
+    "en": "I can't MIMIC you winning the match.\\nThat's just impossible…\\lIt's burning me up…",
+    "pt": "Não consigo imitar você vencendo\\na batalha. Isso é impossível…\\lIsso me deixa furioso…"
+  },
+  "Route119_Text_DougIntro": {
+    "en": "Yep, you've finally caught me!\\nOr were you trying to avoid me?",
+    "pt": "É, finalmente você me pegou! Ou\\nestava tentando me evitar?"
+  },
+  "Route119_Text_DougDefeat": {
+    "en": "Whoop, that was a great match!",
+    "pt": "Uhu, que batalha incrível!"
+  },
+  "Route119_Text_DougPostBattle": {
+    "en": "We're the MIMIC CIRCLE!\\nI hope you enjoyed our performance.",
+    "pt": "Nós somos o Círculo da Imitação!\\nEspero que tenha gostado da\\lnossa apresentação."
+  },
+  "Route119_Text_GregIntro": {
+    "en": "You don't know who I am, do you?\\pBut, I also don't know you.\\nSo, we'll battle!",
+    "pt": "Você não sabe quem eu sou, né?\\pMas eu também não sei quem você\\né. Então, vamos batalhar!"
+  },
+  "Route119_Text_GregDefeat": {
+    "en": "You're pretty strong!",
+    "pt": "Você é bem forte!"
+  },
+  "Route119_Text_GregPostBattle": {
+    "en": "Until you go away somewhere, we'll\\nkeep on mimicking your every move.",
+    "pt": "Até você ir embora para algum\\nlugar, vamos continuar imitando\\lcada movimento seu."
+  },
+  "Route119_Text_KentIntro": {
+    "en": "The MIMIC CIRCLE was formed by people\\nwho like to MIMIC.\\pA battle starts the instant we meet!",
+    "pt": "O Círculo da Imitação foi formado\\npor pessoas que gostam de imitar.\\pA batalha começa no instante\\nem que nos encontramos!"
+  },
+  "Route119_Text_KentDefeat": {
+    "en": "I give up!",
+    "pt": "Eu desisto!"
+  },
+  "Route119_Text_KentPostBattle": {
+    "en": "Won't you join our MIMIC CIRCLE?",
+    "pt": "Não quer entrar para o nosso\\nCírculo da Imitação?"
+  },
+  "Route119_Text_JacksonIntro": {
+    "en": "Who has the knowledge and\\nthe technique for survival?\\pPOKéMON RANGERS, that's who!",
+    "pt": "Quem tem o conhecimento e a\\ntécnica para sobreviver?\\pOs Patrulheiros Pokémon, é claro!"
+  },
+  "Route119_Text_JacksonDefeat": {
+    "en": "I didn't have enough POKéMON\\nknow-how…",
+    "pt": "Me faltou conhecimento\\nsobre Pokémon…"
+  },
+  "Route119_Text_JacksonPostBattle": {
+    "en": "To break away from civilization and\\nawaken the wild spirit within!\\pThat's our vision.",
+    "pt": "Afastar-se da civilização\\ne despertar o espírito\\lselvagem interior!\\pEssa é a nossa visão."
+  },
+  "Route119_Text_JacksonRegister": {
+    "en": "I hope you'll give me a rematch without\\nmocking my lack of knowledge.",
+    "pt": "Espero que você me dê uma\\nrevanche sem zombar da minha\\lfalta de conhecimento."
+  },
+  "Route119_Text_JacksonRematchIntro": {
+    "en": "I'm going to regain my wild spirit by\\nbeing together with POKéMON.",
+    "pt": "Vou recuperar meu espírito selvagem\\nficando junto dos Pokémon."
+  },
+  "Route119_Text_JacksonRematchDefeat": {
+    "en": "You've remained strong!",
+    "pt": "Você continua forte!"
+  },
+  "Route119_Text_JacksonPostRematch": {
+    "en": "Believe in your POKéMON.\\nBelieve in yourself.\\pThe road will reveal itself to you.",
+    "pt": "Acredite nos seus Pokémon.\\nAcredite em você.\\pO caminho vai se revelar para você."
+  },
+  "Route119_Text_CatherineIntro": {
+    "en": "Oh? Look at you.\\pFor someone on an adventure,\\nyou're traveling awfully light.",
+    "pt": "Hã? Olha só você.\\pPara quem está numa aventura,\\nvocê está viajando bem leve."
+  },
+  "Route119_Text_CatherineDefeat": {
+    "en": "Accidents happen when you're not\\nprepared!",
+    "pt": "Acidentes acontecem com quem\\nnão se prepara!"
+  },
+  "Route119_Text_CatherinePostBattle": {
+    "en": "You're traveling light but you have\\neverything you need.\\pYou're on top of things mentally and\\nphysically, too.",
+    "pt": "Você viaja leve, mas tem tudo\\nde que precisa.\\pE também está em dia mental\\ne fisicamente."
+  },
+  "Route119_Text_CatherineRegister": {
+    "en": "Do you have a POKéNAV?\\nIt's a must-have tool for any TRAINER.\\pOh, you do have one!\\nLet's register each other, then!",
+    "pt": "Você tem um PokéNav? É um\\nitem indispensável para\\lqualquer Treinador.\\pAh, você tem! Então vamos\\nnos registrar!"
+  },
+  "Route119_Text_CatherineRematchIntro": {
+    "en": "How's your journey with POKéMON\\ngoing?",
+    "pt": "Como está indo sua jornada\\ncom Pokémon?"
+  },
+  "Route119_Text_CatherineRematchDefeat": {
+    "en": "I'm still missing something…",
+    "pt": "Ainda está me faltando alguma coisa…"
+  },
+  "Route119_Text_CatherinePostRematch": {
+    "en": "In the same way that you, as a TRAINER,\\nrely on your POKéMON, your POKéMON\\lrely on you.",
+    "pt": "Assim como você, como Treinador,\\ndepende dos seus Pokémon, seus\\lPokémon dependem de você."
+  },
+  "Route119_Text_HughIntro": {
+    "en": "The vast sky holds untold promise!\\pNothing can compare to the sheer\\nexhilaration of flight!",
+    "pt": "O vasto céu guarda promessas\\nsem fim!\\pNada se compara à pura\\nemoção de voar!"
+  },
+  "Route119_Text_HughDefeat": {
+    "en": "Down and out!",
+    "pt": "Fui abatido!"
+  },
+  "Route119_Text_HughPostBattle": {
+    "en": "My BIRD POKéMON made my dreams of\\nflying come true!",
+    "pt": "Meus Pokémon pássaro realizaram\\nmeu sonho de voar!"
+  },
+  "Route119_Text_PhilIntro": {
+    "en": "I'll show you the true potential of me\\nand my BIRD POKéMON!",
+    "pt": "Vou te mostrar o verdadeiro\\npotencial meu e dos meus\\lPokémon pássaro!"
+  },
+  "Route119_Text_PhilDefeat": {
+    "en": "We lacked potential…",
+    "pt": "Faltou potencial…"
+  },
+  "Route119_Text_PhilPostBattle": {
+    "en": "Ever since I was a little kid, I always\\nadmired BIRD POKéMON…",
+    "pt": "Desde pequeno, sempre admirei\\nPokémon pássaro…"
+  },
+  "Route119_Text_YasuIntro": {
+    "en": "To lurk in shadows, and live in\\ndarkness… That is my destiny.\\pI emerge to challenge you!",
+    "pt": "Espreitar nas sombras e viver na\\nescuridão… Esse é o meu destino.\\pEu surjo para te desafiar!"
+  },
+  "Route119_Text_YasuDefeat": {
+    "en": "I admit defeat!",
+    "pt": "Admito a derrota!"
+  },
+  "Route119_Text_YasuPostBattle": {
+    "en": "Those defeated in battle withdraw\\nquietly back into the shadows.\\lThat, too, is destiny…",
+    "pt": "Os derrotados em batalha recuam\\nem silêncio de volta às sombras.\\lIsso também é destino…"
+  },
+  "Route119_Text_TakashiIntro": {
+    "en": "If you're not on your guard,\\nyou're in for some pain!",
+    "pt": "Se não ficar em guarda, vai sofrer!"
+  },
+  "Route119_Text_TakashiDefeat": {
+    "en": "You're surprisingly good!",
+    "pt": "Você batalha surpreendentemente bem!"
+  },
+  "Route119_Text_TakashiPostBattle": {
+    "en": "My surprise attack ended in\\nfailure…",
+    "pt": "Meu ataque surpresa terminou\\nem fracasso…"
+  },
+  "Route119_Text_HideoIntro": {
+    "en": "To hide a tree, use a forest!",
+    "pt": "Para esconder uma árvore,\\nuse uma floresta!"
+  },
+  "Route119_Text_HideoDefeat": {
+    "en": "I bow to your superiority.",
+    "pt": "Eu me curvo diante da sua\\nsuperioridade."
+  },
+  "Route119_Text_HideoPostBattle": {
+    "en": "To hide a tree, use a forest!\\nTo hide a POKéMON, use a POKéMON!\\pThere is no deep, hidden meaning\\nto that.",
+    "pt": "Para esconder uma árvore, use\\numa floresta! Para esconder um\\lPokémon, use um Pokémon!\\pIsso não tem nenhum significado\\nprofundo escondido."
+  },
+  "Route119_Text_ChrisIntro": {
+    "en": "You spoke to me…\\nSo you want to challenge me!\\pSure! I'll try out the POKéMON I caught\\nwhile SURFING!",
+    "pt": "Você falou comigo… Então\\nquer me desafiar!\\pClaro! Vou testar os Pokémon que\\ncapturei enquanto usava Surf!"
+  },
+  "Route119_Text_ChrisDefeat": {
+    "en": "I don't have a clue about what it\\ntakes to win.",
+    "pt": "Não faço ideia do que é\\npreciso para vencer."
+  },
+  "Route119_Text_ChrisPostBattle": {
+    "en": "Go for a SURF on my POKéMON…\\pThen fish off its back…\\pIt's an indescribably luxuriant moment!",
+    "pt": "Usar Surf montado no meu Pokémon…\\pE depois pescar das costas dele…\\pÉ um momento de luxo indescritível!"
+  },
+  "Route119_Text_FabianIntro": {
+    "en": "Hit me with a power chord!\\nVictory is mine!\\lIt's our time to shine, whoa, yeah!",
+    "pt": "Manda um power chord! A vitória\\né minha! É a nossa hora de\\lbrilhar, uou, yeah!"
+  },
+  "Route119_Text_FabianDefeat": {
+    "en": "You showed me who's the boss!\\nWe'll have to take the loss, oh, no!",
+    "pt": "Você me mostrou quem manda aqui!\\nA derrota é nossa, ai de mim!"
+  },
+  "Route119_Text_FabianPostBattle": {
+    "en": "Hit me with another power chord!\\nLeave me alone!\\lYour win you have to atone!",
+    "pt": "Manda outro power chord! Me\\ndeixa em paz! Por essa vitória\\lvocê vai pagar!"
+  },
+  "Route119_Text_DaytonIntro": {
+    "en": "Hohoho!\\nI like kid TRAINERS!\\lLet's have a good one!",
+    "pt": "Hohoho! Eu gosto de Treinadores\\nmirins! Vamos fazer uma boa batalha!"
+  },
+  "Route119_Text_DaytonDefeat": {
+    "en": "You're pretty amazing!\\nHohoho!",
+    "pt": "Você é incrível! Hohoho!"
+  },
+  "Route119_Text_DaytonPostBattle": {
+    "en": "Hohoho!\\nI'll try emulating the pep of kid\\lTRAINERS like you!",
+    "pt": "Hohoho! Vou tentar imitar a energia\\nde Treinadores mirins como você!"
+  },
+  "Route119_Text_RachelIntro": {
+    "en": "Wherever and whenever I may be,\\nI always have my parasol in hand.",
+    "pt": "Onde e quando quer que eu\\nesteja, sempre tenho minha\\lsombrinha em mãos."
+  },
+  "Route119_Text_RachelDefeat": {
+    "en": "Oh, but…\\nThat's not fair.",
+    "pt": "Ah, mas… Isso não é justo."
+  },
+  "Route119_Text_RachelPostBattle": {
+    "en": "You're asking if my parasol is heavy?\\nYour BAG is filled with more junk than\\lI ever carry around.",
+    "pt": "Está perguntando se minha\\nsombrinha é pesada? A sua Mochila\\lestá cheia de mais tralha do\\lque eu jamais carrego."
+  },
+  "Route120_Text_ColinIntro": {
+    "en": "Do you have any moves that can strike\\na flying POKéMON?",
+    "pt": "Você tem algum golpe que acerte\\num Pokémon voando?"
+  },
+  "Route120_Text_ColinDefeat": {
+    "en": "You soared above me!",
+    "pt": "Você voou mais alto que eu!"
+  },
+  "Route120_Text_ColinPostBattle": {
+    "en": "The move FLY is convenient,\\ndon't you think?\\pWhile the POKéMON is flying,\\nalmost no moves can strike it.",
+    "pt": "O golpe Fly é prático, não acha?\\pEnquanto o Pokémon está\\nvoando, quase nenhum golpe\\lconsegue acertá-lo."
+  },
+  "Route120_Text_RobertIntro": {
+    "en": "My POKéMON is strong!\\nHow about yours?",
+    "pt": "Meu Pokémon é forte! E o seu?"
+  },
+  "Route120_Text_RobertDefeat": {
+    "en": "Your POKéMON were stronger…",
+    "pt": "Seus Pokémon eram mais fortes…"
+  },
+  "Route120_Text_RobertPostBattle": {
+    "en": "A POKéMON that grows steadily is one\\nyou can count on.",
+    "pt": "Um Pokémon que cresce de forma\\nconstante é um Pokémon com\\lquem você pode contar."
+  },
+  "Route120_Text_RobertRegister": {
+    "en": "You can be counted on to get better.\\nI'd like to register you in my POKéNAV!",
+    "pt": "Dá para confiar que você vai\\nmelhorar. Quero registrar\\lvocê no meu PokéNav!"
+  },
+  "Route120_Text_RobertRematchIntro": {
+    "en": "A POKéMON that grows steadily is one\\nyou can count on.",
+    "pt": "Um Pokémon que cresce de forma\\nconstante é um Pokémon com\\lquem você pode contar."
+  },
+  "Route120_Text_RobertRematchDefeat": {
+    "en": "Your POKéMON are seriously strong.",
+    "pt": "Seus Pokémon são fortes demais."
+  },
+  "Route120_Text_RobertPostRematch": {
+    "en": "My POKéMON are growing stronger.\\nI have to grow stronger, too.",
+    "pt": "Meus Pokémon estão ficando mais\\nfortes. Eu também tenho que ficar."
+  },
+  "Route120_Text_LorenzoIntro": {
+    "en": "I'll check your POKéMON and see if\\nthey're fit for the outdoors.",
+    "pt": "Vou checar seus Pokémon e\\nver se estão preparados para\\la vida ao ar livre."
+  },
+  "Route120_Text_LorenzoDefeat": {
+    "en": "With POKéMON that strong, you're in\\nno danger of needing rescue!",
+    "pt": "Com Pokémon tão fortes assim,\\nvocê não corre risco de\\lprecisar de resgate!"
+  },
+  "Route120_Text_LorenzoPostBattle": {
+    "en": "To travel wherever your heart desires\\nwith POKéMON…\\lThat's the joy of being a TRAINER.",
+    "pt": "Viajar para onde o coração\\nmandar com Pokémon… Essa é a\\lalegria de ser Treinador."
+  },
+  "Route120_Text_JennaIntro": {
+    "en": "How's your physical fitness?\\nIf you're not fit, you could have a\\lrough time in critical situations.",
+    "pt": "Como está seu condicionamento\\nfísico? Se não estiver em\\lforma, pode passar apuros em\\lsituações críticas."
+  },
+  "Route120_Text_JennaDefeat": {
+    "en": "I'm totally fit, but…",
+    "pt": "Estou totalmente em forma, mas…"
+  },
+  "Route120_Text_JennaPostBattle": {
+    "en": "Fitness training is in my routine.\\nI always run with my POKéMON.",
+    "pt": "Treino físico faz parte da\\nminha rotina. Sempre corro\\lcom meus Pokémon."
+  },
+  "Route120_Text_JeffreyIntro": {
+    "en": "… … … … … …\\n… … … … … …\\lWant to battle?",
+    "pt": "… … … … … …\\n… … … … … …\\lQuer batalhar?"
+  },
+  "Route120_Text_JeffreyDefeat": {
+    "en": "Lost it…",
+    "pt": "Perdi…"
+  },
+  "Route120_Text_JeffreyPostBattle": {
+    "en": "… … … … … …\\n… … … … … …\\lI'll try harder…",
+    "pt": "… … … … … …\\n… … … … … …\\lVou me esforçar mais…"
+  },
+  "Route120_Text_JeffreyRegister": {
+    "en": "… … … … … …\\n… … … … … …\\lDo you have a POKéNAV…?",
+    "pt": "… … … … … …\\n… … … … … …\\lVocê tem um PokéNav…?"
+  },
+  "Route120_Text_JeffreyRematchIntro": {
+    "en": "… … … … … …\\n… … … … … …\\lWant to battle again?",
+    "pt": "… … … … … …\\n… … … … … …\\lQuer batalhar de novo?"
+  },
+  "Route120_Text_JeffreyRematchDefeat": {
+    "en": "… … … … … …\\nI lost again…",
+    "pt": "… … … … … …\\nPerdi de novo…"
+  },
+  "Route120_Text_JeffreyPostRematch": {
+    "en": "… … … … … …\\n… … … … … …\\lI'll try harder…\\lFor my precious BUG POKéMON…",
+    "pt": "… … … … … …\\n… … … … … …\\lVou me esforçar mais… Pelos meus\\lpreciosos Pokémon Inseto…"
+  },
+  "Route120_Text_JenniferIntro": {
+    "en": "POKéMON have many special abilities.\\nIf you want to become a first-class\\lTRAINER, learn about them.",
+    "pt": "Os Pokémon têm muitas habilidades\\nespeciais. Se quer ser um Treinador\\lde primeira, aprenda sobre elas."
+  },
+  "Route120_Text_JenniferDefeat": {
+    "en": "You're obviously thinking.",
+    "pt": "Dá para ver que você pensa."
+  },
+  "Route120_Text_JenniferPostBattle": {
+    "en": "The special abilities of POKéMON\\nwill make battle styles change.",
+    "pt": "As habilidades especiais dos Pokémon\\nmudam os estilos de batalha."
+  },
+  "Route120_Text_ChipIntro": {
+    "en": "Who might you be?\\pAre you perhaps searching for ancient\\nruins that are rumored to possibly\\lexist according to legend?",
+    "pt": "Quem seria você?\\pPor acaso está procurando as ruínas\\nantigas que, segundo boatos, talvez\\lexistam de acordo com a lenda?"
+  },
+  "Route120_Text_ChipDefeat": {
+    "en": "What a disgraceful setback…",
+    "pt": "Que revés vergonhoso…"
+  },
+  "Route120_Text_ChipPostBattle": {
+    "en": "That giant rock… I would like to\\nbelieve it may indeed contain ancient\\lruins. But I see no entrance.",
+    "pt": "Aquela pedra gigante… Gostaria\\nde acreditar que ela de fato\\lcontém ruínas antigas. Mas não\\lvejo nenhuma entrada."
+  },
+  "Route120_Text_ClarissaIntro": {
+    "en": "Why am I carrying this parasol?\\pI'll tell you if you can win against me.",
+    "pt": "Por que estou carregando\\nesta sombrinha?\\pEu te conto se você vencer de mim."
+  },
+  "Route120_Text_ClarissaDefeat": {
+    "en": "A parasol can't ward off POKéMON\\nattacks…",
+    "pt": "Uma sombrinha não protege contra\\nataques de Pokémon…"
+  },
+  "Route120_Text_ClarissaPostBattle": {
+    "en": "I don't think strong sunlight is good\\nfor my POKéMON.\\lSo I shield them with my parasol.",
+    "pt": "Não acho que sol forte faça bem\\naos meus Pokémon. Por isso protejo\\leles com minha sombrinha."
+  },
+  "Route120_Text_AngelicaIntro": {
+    "en": "Me, POKéMON, and my parasol…\\pIf any one of them is missing,\\nthe picture of beauty will be ruined.",
+    "pt": "Eu, os Pokémon e minha sombrinha…\\pSe faltar qualquer um deles, o\\nretrato da beleza fica arruinado."
+  },
+  "Route120_Text_AngelicaDefeat": {
+    "en": "You've completely ruined my beauty…",
+    "pt": "Você arruinou completamente\\na minha beleza…"
+  },
+  "Route120_Text_AngelicaPostBattle": {
+    "en": "A parasol wouldn't suit you at all.\\pWhy, something like this would only\\nget in your way.",
+    "pt": "Uma sombrinha não combinaria\\nnada com você.\\pOra, uma coisa dessas só\\niria te atrapalhar."
+  },
+  "Route120_Text_KeigoIntro": {
+    "en": "I will adopt the movements of POKéMON\\nand create new ninja techniques.",
+    "pt": "Vou adotar os movimentos dos Pokémon\\ne criar novas técnicas ninja."
+  },
+  "Route120_Text_KeigoDefeat": {
+    "en": "The creation of new ninja techniques\\nis but a distant dream…",
+    "pt": "Criar novas técnicas ninja não\\npassa de um sonho distante…"
+  },
+  "Route120_Text_KeigoPostBattle": {
+    "en": "Perhaps I ought to apprentice under\\na ninja sensei.",
+    "pt": "Talvez eu deva virar aprendiz\\nde um mestre ninja."
+  },
+  "Route120_Text_RileyIntro": {
+    "en": "We ninja conceal ourselves under our\\ncamouflage cloaks.\\lI bet you didn't know where I was!",
+    "pt": "Nós, ninjas, nos escondemos sob\\nnossos mantos de camuflagem. Aposto\\lque você não sabia onde eu estava!"
+  },
+  "Route120_Text_RileyDefeat": {
+    "en": "I lost!\\nI should camouflage my shame!",
+    "pt": "Perdi! Eu devia camuflar a\\nminha vergonha!"
+  },
+  "Route120_Text_RileyPostBattle": {
+    "en": "Our camouflage cloaks are all\\nhandmade.",
+    "pt": "Nossos mantos de camuflagem\\nsão todos feitos à mão."
+  },
+  "Route120_Text_CallieIntro": {
+    "en": "If you don't pay attention,\\nyou could get hurt!",
+    "pt": "Se não prestar atenção, você\\npode se machucar!"
+  },
+  "Route120_Text_CallieDefeat": {
+    "en": "Ouch!\\nI was the one to get hurt.",
+    "pt": "Ai! Quem se machucou fui eu."
+  },
+  "Route120_Text_CalliePostBattle": {
+    "en": "I wonder… Should I evolve my POKéMON?\\nThey're cute the way they are, though.",
+    "pt": "Será… Devo evoluir meus Pokémon? Mas\\neles são fofos do jeito que estão."
+  },
+  "Route120_Text_LeonelIntro": {
+    "en": "Your party POKéMON…\\nDo you have different types?",
+    "pt": "Os Pokémon do seu time… Você\\ntem tipos diferentes?"
+  },
+  "Route120_Text_LeonelDefeat": {
+    "en": "I've seen your policy in action!",
+    "pt": "Vi sua estratégia em ação!"
+  },
+  "Route120_Text_LeonelPostBattle": {
+    "en": "I think it's awesome you're so strong\\nbattling with your favorite POKéMON.",
+    "pt": "Acho incrível você ser tão\\nforte batalhando com seus\\lPokémon favoritos."
+  },
+  "Route121_Text_VanessaIntro": {
+    "en": "Will you play with my delightfully\\npretty POKéMON?",
+    "pt": "Quer brincar com meu Pokémon\\nlindo e encantador?"
+  },
+  "Route121_Text_VanessaDefeat": {
+    "en": "This isn't what I meant!",
+    "pt": "Não era isso que eu queria dizer!"
+  },
+  "Route121_Text_VanessaPostBattle": {
+    "en": "I'm going to a CONTEST in LILYCOVE.\\pMy POKéMON should have no problem\\nsweeping the MASTER CLASS.",
+    "pt": "Vou a um Concurso em Lilycove.\\pMeu Pokémon não deve ter\\nproblema nenhum para arrasar\\lna categoria Master."
+  },
+  "Route121_Text_WalterIntro": {
+    "en": "With my POKéMON, I have traveled\\nto the world's four corners.\\pYou might say I have some confidence\\nin my abilities.",
+    "pt": "Com meus Pokémon, viajei pelos\\nquatro cantos do mundo.\\pPode-se dizer que tenho certa\\nconfiança nas minhas habilidades."
+  },
+  "Route121_Text_WalterDefeat": {
+    "en": "Ah, well played.",
+    "pt": "Ah, muito bem jogado."
+  },
+  "Route121_Text_WalterPostBattle": {
+    "en": "I would like to circle the globe once\\nagain with my POKéMON.",
+    "pt": "Gostaria de dar a volta ao mundo\\nmais uma vez com meus Pokémon."
+  },
+  "Route121_Text_WalterRegister": {
+    "en": "Your POKéMON prowess is remarkable.\\nAllow me to register you as a memento.",
+    "pt": "Seu talento com Pokémon é\\nnotável. Permita-me registrar\\lvocê como lembrança."
+  },
+  "Route121_Text_WalterRematchIntro": {
+    "en": "With my POKéMON, I have traveled\\nto the world's four corners.\\pYou might say I have some confidence\\nin my abilities.",
+    "pt": "Com meus Pokémon, viajei pelos\\nquatro cantos do mundo.\\pPode-se dizer que tenho certa\\nconfiança nas minhas habilidades."
+  },
+  "Route121_Text_WalterRematchDefeat": {
+    "en": "Ah, well played.",
+    "pt": "Ah, muito bem jogado."
+  },
+  "Route121_Text_WalterPostRematch": {
+    "en": "Your POKéMON and you…\\pYour prowess together will be\\nconsidered strong, even overseas.",
+    "pt": "Você e seus Pokémon…\\pJuntos, sua habilidade seria\\nconsiderada forte até no exterior."
+  },
+  "Route121_Text_TammyIntro": {
+    "en": "There are powers beyond our\\nunderstanding in the world…",
+    "pt": "Existem poderes além da nossa\\ncompreensão neste mundo…"
+  },
+  "Route121_Text_TammyDefeat": {
+    "en": "I have lost…",
+    "pt": "Eu perdi…"
+  },
+  "Route121_Text_TammyPostBattle": {
+    "en": "MT. PYRE…\\nThere is a mysterious power\\lat work there…",
+    "pt": "Mt. Pyre… Há um poder\\nmisterioso agindo lá…"
+  },
+  "Route121_Text_KateIntro": {
+    "en": "KATE: Together, we're fearless!\\nWe'll demonstrate how tough we are!",
+    "pt": "Kate: Juntas, somos destemidas!\\nVamos mostrar como somos fortes!"
+  },
+  "Route121_Text_KateDefeat": {
+    "en": "KATE: I blew it in front of my junior\\nstudent partner…",
+    "pt": "Kate: Fiz feio na frente da\\nminha parceira caloura…"
+  },
+  "Route121_Text_KatePostBattle": {
+    "en": "KATE: When someone's relying on me,\\nI get this urge to look cool in front\\lof them…",
+    "pt": "Kate: Quando alguém conta\\ncomigo, me dá vontade de parecer\\ldescolada na frente dela…"
+  },
+  "Route121_Text_KateNotEnoughMons": {
+    "en": "KATE: If you've only got one POKéMON,\\nwe can't battle with you.\\pThat would be bullying.",
+    "pt": "Kate: Se você só tem um Pokémon,\\nnão podemos batalhar com você.\\pIsso seria covardia."
+  },
+  "Route121_Text_JoyIntro": {
+    "en": "JOY: Together, we're fearless!\\nWe'll demonstrate how tough we are!",
+    "pt": "Joy: Juntas, somos destemidas!\\nVamos mostrar como somos fortes!"
+  },
+  "Route121_Text_JoyDefeat": {
+    "en": "JOY: Please forgive me, KATE!",
+    "pt": "Joy: Por favor, me perdoa, Kate!"
+  },
+  "Route121_Text_JoyPostBattle": {
+    "en": "JOY: Ehehe, I'll have to train with KATE,\\nmy senior student partner, again.",
+    "pt": "Joy: Hehehe, vou ter que treinar de\\nnovo com a Kate, minha veterana."
+  },
+  "Route121_Text_JoyNotEnoughMons": {
+    "en": "JOY: You need at least two POKéMON\\nif you're going to challenge us!",
+    "pt": "Joy: Você precisa de pelo menos dois\\nPokémon se quiser nos desafiar!"
+  },
+  "Route121_Text_JessicaIntro": {
+    "en": "Stop! Have a good look at my precious\\nPOKéMON!",
+    "pt": "Pare! Dê uma boa olhada nos\\nmeus preciosos Pokémon!"
+  },
+  "Route121_Text_JessicaDefeat": {
+    "en": "Oh, how dare you!\\nDon't take it so seriously!",
+    "pt": "Oh, como você ousa! Não\\nleve tão a sério!"
+  },
+  "Route121_Text_JessicaPostBattle": {
+    "en": "Maybe I'll go catch more POKéMON at\\nthe SAFARI.",
+    "pt": "Talvez eu vá capturar mais\\nPokémon no Safari."
+  },
+  "Route121_Text_JessicaRegister": {
+    "en": "I took it easy on you this time!\\nIt won't be that way the next time!",
+    "pt": "Desta vez eu peguei leve com você!\\nDa próxima não vai ser assim!"
+  },
+  "Route121_Text_JessicaRematchIntro": {
+    "en": "My precious POKéMON grew!\\nHave a good look!",
+    "pt": "Meus preciosos Pokémon cresceram!\\nDê uma boa olhada!"
+  },
+  "Route121_Text_JessicaRematchDefeat": {
+    "en": "Oh, how dare you!\\nYou still won't take it easy!",
+    "pt": "Oh, como você ousa! Ainda\\nnão vai pegar leve!"
+  },
+  "Route121_Text_JessicaPostRematch": {
+    "en": "Maybe I'll go catch more POKéMON at\\nthe SAFARI.",
+    "pt": "Talvez eu vá capturar mais\\nPokémon no Safari."
+  },
+  "Route121_Text_CristinIntro": {
+    "en": "I have this routine.\\nDefeat five TRAINERS a day.\\lGuess what? You're number five!",
+    "pt": "Eu tenho uma rotina. Derrotar cinco\\nTreinadores por dia. Adivinha?\\lVocê é o número cinco!"
+  },
+  "Route121_Text_CristinDefeat": {
+    "en": "No!\\nYou're horrid!",
+    "pt": "Não! Você é horrível!"
+  },
+  "Route121_Text_CristinPostBattle": {
+    "en": "I didn't expect to lose this easily…\\nI'll win next time!",
+    "pt": "Não esperava perder tão fácil…\\nDa próxima vez eu venço!"
+  },
+  "Route121_Text_CristinRegister": {
+    "en": "That was total humiliation!\\nI won't forget you…\\lHand over your POKéNAV!",
+    "pt": "Que humilhação total! Não vou\\nme esquecer de você… Passa\\lesse PokéNav para cá!"
+  },
+  "Route121_Text_CristinRematchIntro": {
+    "en": "I have this new routine.\\nDefeat ten TRAINERS a day.\\lGuess what? You're number ten!",
+    "pt": "Tenho uma nova rotina. Derrotar\\ndez Treinadores por dia. Adivinha?\\lVocê é o número dez!"
+  },
+  "Route121_Text_CristinRematchDefeat": {
+    "en": "Wait! That's nasty!\\nI demand a rematch!",
+    "pt": "Espera! Isso foi maldade!\\nExijo uma revanche!"
+  },
+  "Route121_Text_CristinPostRematch": {
+    "en": "An opponent I just can't beat…\\nSnivel…\\lI can't believe this is happening…",
+    "pt": "Um oponente que eu simplesmente não\\nconsigo vencer… Snif… Não acredito\\lque isso está acontecendo…"
+  },
+  "Route121_Text_CaleIntro": {
+    "en": "Can't you see that I have all this\\nstuff with me?\\pDespite that, you still insist that\\nwe battle?",
+    "pt": "Não está vendo que estou carregando\\ntodas essas coisas?\\pMesmo assim, você ainda\\ninsiste em batalhar?"
+  },
+  "Route121_Text_CaleDefeat": {
+    "en": "Of course I lost!\\nI'm holding stuff in both hands!",
+    "pt": "Claro que perdi! Estou com as\\nduas mãos ocupadas!"
+  },
+  "Route121_Text_CalePostBattle": {
+    "en": "I bought too much stuff at\\nthe LILYCOVE DEPT. STORE.\\pIt's up the road from here.\\nI wish I had a BAG like yours.",
+    "pt": "Comprei coisas demais na Lilycove\\nDepartment Store.\\pFica subindo a estrada daqui. Queria\\nter uma Mochila como a sua."
+  },
+  "Route121_Text_MylesIntro": {
+    "en": "There's nothing I love more than\\nchecking out other people's POKéMON!",
+    "pt": "Não há nada que eu ame mais do que\\nconferir os Pokémon dos outros!"
+  },
+  "Route121_Text_MylesDefeat": {
+    "en": "Super awesome!",
+    "pt": "Muito incrível!"
+  },
+  "Route121_Text_MylesPostBattle": {
+    "en": "They're great, your POKéMON!\\nHow do you raise them?",
+    "pt": "Seus Pokémon são ótimos!\\nComo você os cria?"
+  },
+  "Route121_Text_PatIntro": {
+    "en": "I want everybody to see the POKéMON\\nI've raised!",
+    "pt": "Quero que todo mundo veja os\\nPokémon que eu criei!"
+  },
+  "Route121_Text_PatDefeat": {
+    "en": "Wow!\\nSpectacular!",
+    "pt": "Uau! Espetacular!"
+  },
+  "Route121_Text_PatPostBattle": {
+    "en": "I raise every POKéMON with the same\\nlove and care--I don't pick favorites.",
+    "pt": "Eu crio todos os Pokémon com o mesmo\\namor e carinho. Não tenho favoritos."
+  },
+  "Route121_Text_MarcelIntro": {
+    "en": "My POKéMON have never tasted defeat!\\nOn their next win, I'm entering them\\lin CONTESTS.",
+    "pt": "Meus Pokémon nunca provaram a\\nderrota! Na próxima vitória, vou\\linscrevê-los em Concursos."
+  },
+  "Route121_Text_MarcelDefeat": {
+    "en": "Oh, now what happened here?",
+    "pt": "Ué, o que aconteceu aqui?"
+  },
+  "Route121_Text_MarcelPostBattle": {
+    "en": "I may have to train my gang some more\\nbefore entering any CONTEST.",
+    "pt": "Talvez eu tenha que treinar mais\\na minha turma antes de entrar\\lem qualquer Concurso."
+  },
+  "Route123_Text_WendyIntro": {
+    "en": "Want to determine how strong you are?\\nI'll be the test!",
+    "pt": "Quer descobrir o quanto você é\\nforte? Eu serei o teste!"
+  },
+  "Route123_Text_WendyDefeat": {
+    "en": "You passed with flying colors!",
+    "pt": "Você passou com louvor!"
+  },
+  "Route123_Text_WendyPostBattle": {
+    "en": "To best even me…\\nYour strength is marvelous!",
+    "pt": "Derrotar até a mim… Sua força\\né maravilhosa!"
+  },
+  "Route123_Text_BraxtonIntro": {
+    "en": "You seem to have a big collection\\nof GYM BADGES.\\pLet me see if you're actually worthy of\\nthose BADGES!",
+    "pt": "Você parece ter uma bela coleção\\nde Insígnias de Ginásio.\\pVamos ver se você merece mesmo\\nessas Insígnias!"
+  },
+  "Route123_Text_BraxtonDefeat": {
+    "en": "Oh, you're worthy, all right!",
+    "pt": "Ah, você merece, sim!"
+  },
+  "Route123_Text_BraxtonPostBattle": {
+    "en": "You did your BADGES proud in that\\nmatch!",
+    "pt": "Você honrou suas Insígnias\\nnessa batalha!"
+  },
+  "Route123_Text_VioletIntro": {
+    "en": "They say that good times are filled\\nwith good aromas.",
+    "pt": "Dizem que os bons momentos são\\ncheios de bons aromas."
+  },
+  "Route123_Text_VioletDefeat": {
+    "en": "Oh…\\nI smell the bitter scent of misery…",
+    "pt": "Ah… Sinto o cheiro amargo\\nda derrota…"
+  },
+  "Route123_Text_VioletPostBattle": {
+    "en": "The BERRY MASTER's garden is filled\\nwith uplifting fragrances.",
+    "pt": "O jardim do Berry Master é cheio\\nde fragrâncias revigorantes."
+  },
+  "Route123_Text_CameronIntro": {
+    "en": "Being a psychic is about willpower.\\pI've willed myself not to lose to\\nanyone. That makes me strong!",
+    "pt": "Ter poderes psíquicos é questão\\nde força de vontade.\\pDecidi com toda a minha vontade\\nque não vou perder para ninguém.\\lIsso me torna forte!"
+  },
+  "Route123_Text_CameronDefeat": {
+    "en": "I feel sad…",
+    "pt": "Estou triste…"
+  },
+  "Route123_Text_CameronPostBattle": {
+    "en": "Being a psychic is about willpower.\\nI thought I wouldn't lose to you…",
+    "pt": "Ter poderes psíquicos é questão\\nde força de vontade. Achei que\\lnão perderia para você…"
+  },
+  "Route123_Text_CameronRegister": {
+    "en": "I sense it!\\nYou and I shall battle again!\\lI can't tell if I'll win, though…\\pLet's see your POKéNAV.",
+    "pt": "Eu sinto! Você e eu vamos\\nbatalhar de novo! Só não sei\\ldizer se vou vencer…\\pDeixe-me ver seu PokéNav."
+  },
+  "Route123_Text_CameronRematchIntro": {
+    "en": "I've convinced myself that I won't\\nlose anymore. That makes me strong!",
+    "pt": "Me convenci de que não vou mais\\nperder. Isso me torna forte!"
+  },
+  "Route123_Text_CameronRematchDefeat": {
+    "en": "I feel sad…",
+    "pt": "Estou triste…"
+  },
+  "Route123_Text_CameronPostRematch": {
+    "en": "I should train at MT. PYRE…\\nI'll never beat you this way…",
+    "pt": "Eu devia treinar no Mt. Pyre… Desse\\njeito nunca vou te vencer…"
+  },
+  "Route123_Text_JackiIntro": {
+    "en": "Don't be too happy if your POKéMON\\ndevelop psychic powers.\\pYou need to refine those powers to\\nmake them really useful.",
+    "pt": "Não fique feliz demais se\\nseus Pokémon desenvolverem\\lpoderes psíquicos.\\pVocê precisa aprimorar esses poderes\\npara torná-los realmente úteis."
+  },
+  "Route123_Text_JackiDefeat": {
+    "en": "Overwhelmed!",
+    "pt": "Fui superada!"
+  },
+  "Route123_Text_JackiPostBattle": {
+    "en": "We all have psychic powers.\\nWe've just forgotten how to use them.",
+    "pt": "Todos nós temos poderes psíquicos.\\nSó esquecemos como usá-los."
+  },
+  "Route123_Text_JackiRegister": {
+    "en": "I would like to face you again.\\nIs that okay with you?",
+    "pt": "Gostaria de enfrentar você\\nde novo. Tudo bem?"
+  },
+  "Route123_Text_JackiRematchIntro": {
+    "en": "Have you awoken the psychic powers\\nwithin you?",
+    "pt": "Você despertou os poderes\\npsíquicos dentro de você?"
+  },
+  "Route123_Text_JackiRematchDefeat": {
+    "en": "Astounding!",
+    "pt": "Impressionante!"
+  },
+  "Route123_Text_JackiPostRematch": {
+    "en": "Your power with POKéMON…\\nThat could be a psychic power, too.",
+    "pt": "Seu poder com Pokémon… Isso também\\npode ser um poder psíquico."
+  },
+  "Route123_Text_MiuIntro": {
+    "en": "MIU: Hello, TRAINER. I hope your\\nPOKéMON won't cry when they lose.",
+    "pt": "Miu: Olá, Treinador. Espero que seus\\nPokémon não chorem quando perderem."
+  },
+  "Route123_Text_MiuDefeat": {
+    "en": "MIU: Uh-oh, we lost.",
+    "pt": "Miu: Ih, perdemos."
+  },
+  "Route123_Text_MiuPostBattle": {
+    "en": "MIU: TRAINER, your POKéMON are\\nstrong because you are friends.",
+    "pt": "Miu: Treinador, seus Pokémon são\\nfortes porque vocês são amigos."
+  },
+  "Route123_Text_MiuNotEnoughMons": {
+    "en": "MIU: It's no fun to battle if you\\ndon't have two POKéMON.",
+    "pt": "Miu: Não tem graça batalhar se\\nvocê não tiver dois Pokémon."
+  },
+  "Route123_Text_YukiIntro": {
+    "en": "YUKI: Okay!\\nWe're beating the TRAINER's POKéMON!",
+    "pt": "Yuki: Certo! Vamos vencer os\\nPokémon do Treinador!"
+  },
+  "Route123_Text_YukiDefeat": {
+    "en": "YUKI: Uh-oh, we lost.",
+    "pt": "Yuki: Ih, perdemos."
+  },
+  "Route123_Text_YukiPostBattle": {
+    "en": "YUKI: Why are you so strong?\\nWe've never lost before.",
+    "pt": "Yuki: Por que você é tão forte?\\nA gente nunca tinha perdido."
+  },
+  "Route123_Text_YukiNotEnoughMons": {
+    "en": "YUKI: It's no fun to battle if you\\ndon't have two POKéMON.",
+    "pt": "Yuki: Não tem graça batalhar se\\nvocê não tiver dois Pokémon."
+  },
+  "Route123_Text_KindraIntro": {
+    "en": "MT. PYRE…\\nWhere the spirits of POKéMON sleep…\\lWill your POKéMON sleep?",
+    "pt": "Mt. Pyre… Onde os espíritos\\ndos Pokémon dormem… Seus\\lPokémon vão dormir?"
+  },
+  "Route123_Text_KindraDefeat": {
+    "en": "Overflowing with vitality…",
+    "pt": "Transbordando de vitalidade…"
+  },
+  "Route123_Text_KindraPostBattle": {
+    "en": "MT. PYRE…\\nWhere the spirits of POKéMON sleep…\\pIt must overflow with a power that\\nsoothes spirits…",
+    "pt": "Mt. Pyre… Onde os espíritos\\ndos Pokémon dormem…\\pDeve transbordar com um poder\\nque acalma os espíritos…"
+  },
+  "Route123_Text_FernandoIntro": {
+    "en": "I'll turn your lights out while\\nI rip through this tune!",
+    "pt": "Vou te nocautear enquanto\\ndetono esta música!"
+  },
+  "Route123_Text_FernandoDefeat": {
+    "en": "Hey, hold it!\\nI was still playing the intro!",
+    "pt": "Ei, espera aí! Eu ainda estava\\ntocando a introdução!"
+  },
+  "Route123_Text_FernandoPostBattle": {
+    "en": "You're rock steady.\\nI'd like to write a tune about you.",
+    "pt": "Você tem a firmeza de uma rocha.\\nQueria compor uma música sobre você."
+  },
+  "Route123_Text_FernandoRegister": {
+    "en": "The next time, lend your ears to\\nthe full tune, will you?",
+    "pt": "Da próxima vez, ouça a música\\ninteira, tá?"
+  },
+  "Route123_Text_FernandoRematchIntro": {
+    "en": "Today's the day I'm going to do it!\\nI'll turn out your lights before\\lI finish singing my song!",
+    "pt": "Hoje é o dia em que eu consigo!\\nVou apagar suas luzes antes de\\lterminar de cantar minha música!"
+  },
+  "Route123_Text_FernandoRematchDefeat": {
+    "en": "Hey, hold it!\\nI haven't even hit the chorus!",
+    "pt": "Ei, espera! Eu nem cheguei\\nno refrão!"
+  },
+  "Route123_Text_FernandoPostRematch": {
+    "en": "I thought you'd be so enthralled\\nby my tune, you'd lose.",
+    "pt": "Achei que a minha música ia te\\nencantar tanto que você ia perder."
+  },
+  "Route123_Text_DavisIntro": {
+    "en": "This is my awesome BUG POKéMON!\\nMy big brother got it for me.",
+    "pt": "Este é meu incrível Pokémon Inseto!\\nMeu irmão mais velho me deu."
+  },
+  "Route123_Text_DavisDefeat": {
+    "en": "Waaaah!\\nYou meanie!",
+    "pt": "Uaaaah! Que maldade!"
+  },
+  "Route123_Text_DavisPostBattle": {
+    "en": "Don't tell my brother I lost.\\nYou have to keep it a secret!",
+    "pt": "Não conta para o meu irmão que eu\\nperdi. Tem que ser segredo!"
+  },
+  "Route123_Text_JazmynIntro": {
+    "en": "My confidence will get a boost by\\nbeating someone obviously strong!",
+    "pt": "Minha confiança vai lá para\\ncima se eu vencer alguém que\\lobviamente é forte!"
+  },
+  "Route123_Text_JazmynDefeat": {
+    "en": "There goes my confidence…",
+    "pt": "Lá se vai minha confiança…"
+  },
+  "Route123_Text_JazmynPostBattle": {
+    "en": "They say that you can't judge a person\\nby their appearance.\\pBut often, their looks don't lie…",
+    "pt": "Dizem que não se deve julgar\\numa pessoa pela aparência.\\pMas muitas vezes a aparência\\nnão mente…"
+  },
+  "Route123_Text_FrederickIntro": {
+    "en": "Hello, child!\\nCan you spare some time?",
+    "pt": "Olá, criança! Tem um tempinho?"
+  },
+  "Route123_Text_FrederickDefeat": {
+    "en": "Ah, a mighty capable child!\\nLet me contribute to your allowance.",
+    "pt": "Ah, uma criança muito capaz!\\nDeixe-me contribuir com\\la sua mesada."
+  },
+  "Route123_Text_FrederickPostBattle": {
+    "en": "Contribute to your allowance?\\nWasn't the prize money enough?",
+    "pt": "Contribuir com a sua mesada?\\nO prêmio em dinheiro não\\lfoi suficiente?"
+  },
+  "Route123_Text_AlbertoIntro": {
+    "en": "I have to tell you, BIRD POKéMON\\nare my obsession!\\pBirds are cool!\\nThey're the best!",
+    "pt": "Preciso te dizer, Pokémon pássaro\\nsão minha obsessão!\\pPássaros são demais! São\\nos melhores!"
+  },
+  "Route123_Text_AlbertoDefeat": {
+    "en": "Even in defeat, BIRD POKéMON are cool!",
+    "pt": "Mesmo na derrota, Pokémon\\npássaro são demais!"
+  },
+  "Route123_Text_AlbertoPostBattle": {
+    "en": "I gather BIRD POKéMON feathers that\\nscatter during battles.\\pI'm going to make a hat with\\nBIRD POKéMON feathers.",
+    "pt": "Eu junto as penas de Pokémon pássaro\\nque se espalham nas batalhas.\\pVou fazer um chapéu com penas\\nde Pokémon pássaro."
+  },
+  "Route123_Text_EdIntro": {
+    "en": "When there are no TRAINERS around,\\nI let my POKéMON battle each other.\\lI watch them.",
+    "pt": "Quando não tem Treinadores por\\nperto, deixo meus Pokémon batalharem\\lentre si. Fico assistindo."
+  },
+  "Route123_Text_EdDefeat": {
+    "en": "I kind of like your POKéMON.",
+    "pt": "Até que gosto dos seus Pokémon."
+  },
+  "Route123_Text_EdPostBattle": {
+    "en": "Hehe, I'm swiping your battling ideas!\\nI think they'll make me better.",
+    "pt": "Hehe, estou roubando suas\\nideias de batalha! Acho que\\lvão me deixar melhor."
+  },
+  "Route123_Text_JonasIntro": {
+    "en": "I lay in ambush, and a TRAINER has\\nlanded in my trap!",
+    "pt": "Fiquei de tocaia, e um Treinador\\ncaiu na minha armadilha!"
+  },
+  "Route123_Text_JonasDefeat": {
+    "en": "If you don't lose, how am I supposed\\nto have fun playing ninja?",
+    "pt": "Se você não perder, como é que eu\\nvou me divertir brincando de ninja?"
+  },
+  "Route123_Text_JonasPostBattle": {
+    "en": "I'm going to ambush a weaker-looking\\nTRAINER next time.",
+    "pt": "Da próxima vez vou emboscar um\\nTreinador com cara de mais fraco."
+  },
+  "Route123_Text_KayleyIntro": {
+    "en": "I just bought this parasol.\\nMy cuteness should be up by a third!",
+    "pt": "Acabei de comprar esta\\nsombrinha. Minha fofura deve\\lter aumentado um terço!"
+  },
+  "Route123_Text_KayleyDefeat": {
+    "en": "You're better than me by about\\nfive times!",
+    "pt": "Você é umas cinco vezes\\nmelhor que eu!"
+  },
+  "Route123_Text_KayleyPostBattle": {
+    "en": "Using accessories effectively is\\nthe secret behind fashion appeal.",
+    "pt": "Usar bem os acessórios é o\\nsegredo do charme na moda."
+  }
+}

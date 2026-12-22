@@ -27,6 +27,7 @@ export const TABLES: PgTable[] = [
   schema.mysteryGifts,
   schema.mysteryGiftClaims,
   schema.accessList,
+  schema.activeSaves,
 ];
 
 /** As tabelas com id automático (o próximo id continua de onde parou, sem reaproveitar o de um Pokémon solto). */

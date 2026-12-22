@@ -1,0 +1,150 @@
+{
+  "MeteorFalls_1F_1R_Text_WithThisMeteorite": {
+    "en": "Hehehe!\\pWith this METEORITE, that thing in\\nMT. CHIMNEY will…",
+    "pt": "Hehehe!\\pCom este Meteorite, aquela\\ncoisa no Mt. Chimney vai…"
+  },
+  "MeteorFalls_1F_1R_Text_DontExpectMercyFromMagma": {
+    "en": "Heh?\\pI don't know who you are, but if you get\\nin the way of TEAM MAGMA, don't\\lexpect any mercy!",
+    "pt": "Hã?\\pNão sei quem é você, mas, se\\nficar no caminho da Equipe Magma,\\lnão espere misericórdia!"
+  },
+  "MeteorFalls_1F_1R_Text_HoldItRightThereMagma": {
+    "en": "Hold it right there, TEAM MAGMA!\\pYou're badly mistaken if you think you\\ncan have your way with the world!",
+    "pt": "Parada aí, Equipe Magma!\\pVocês estão muito enganados\\nse acham que podem fazer o que\\lquiserem com o mundo!"
+  },
+  "MeteorFalls_1F_1R_Text_BeSeeingYouTeamAqua": {
+    "en": "Hehehe!\\nEven TEAM AQUA joins us!\\pBut it's too much trouble to deal with\\nyou all…\\pHeh, it doesn't matter!\\pWe've got the METEORITE, so off to\\nMT. CHIMNEY we go!\\pHehehe! Be seeing you, you TEAM\\nAQUA dingbats!",
+    "pt": "Hehehe! Até a Equipe Aqua veio\\nnos fazer companhia!\\pMas dá trabalho demais lidar\\ncom todos vocês…\\pHeh, não importa!\\pJá temos o Meteorite, então\\nvamos para o Mt. Chimney!\\pHehehe! Até mais, seus patetas\\nda Equipe Aqua!"
+  },
+  "MeteorFalls_1F_1R_Text_ArchieSeenYouBefore": {
+    "en": "ARCHIE: Didn't I see you before?\\nAt SLATEPORT's MUSEUM?\\pAh, so your name is {PLAYER}.\\pAt the time, I thought you were one\\nof TEAM MAGMA's goons.\\pHumph…\\nYou're one odd kid.\\pTEAM MAGMA is a dangerous group of\\ntotal fanatics.\\pThey engage in destruction, claiming\\nto expand the land mass.\\pThey are the rivals to us,\\nthe sea-loving TEAM AQUA!",
+    "pt": "Archie: Eu já não te vi antes?\\nNo museu de Slateport?\\pAh, então seu nome é {PLAYER}.\\pNaquela hora, achei que você fosse\\num dos capangas da Equipe Magma.\\pHunf… Que criança estranha.\\pA Equipe Magma é um grupo\\nperigoso, cheio de fanáticos.\\pEles saem destruindo tudo e dizem\\nque é para expandir a terra firme.\\pSão os rivais da nossa Equipe\\nAqua, que ama o mar!"
+  },
+  "MeteorFalls_1F_1R_Text_BossWeShouldChaseMagma": {
+    "en": "BOSS, we should give chase to\\nTEAM MAGMA…",
+    "pt": "Chefe, é melhor irmos atrás\\nda Equipe Magma…"
+  },
+  "MeteorFalls_1F_1R_Text_ArchieYesNoTellingWhatMagmaWillDo": {
+    "en": "ARCHIE: Yes, yes, we must!\\nWe've got to hurry.\\pThere's no telling what TEAM MAGMA\\nwill do at MT. CHIMNEY!",
+    "pt": "Archie: Sim, sim, vamos!\\nTemos que correr.\\pNão dá para saber o que a Equipe\\nMagma vai fazer no Mt. Chimney!"
+  },
+  "MeteorFalls_1F_1R_Text_ArchieFarewell": {
+    "en": "ARCHIE: {PLAYER}, you should keep\\nan eye out for TEAM MAGMA, too.\\pFarewell!",
+    "pt": "Archie: {PLAYER}, é bom você também\\nficar de olho na Equipe Magma.\\pAdeus!"
+  },
+  "MeteorFalls_1F_1R_Text_MeetProfCozmo": {
+    "en": "I… I'm COZMO…\\nI'm a PROFESSOR…\\pTEAM MAGMA asked me to guide them\\nto METEOR FALLS…\\pBut they tricked me.\\nThey even took my METEORITE away…\\pAnd then another similar bunch,\\nTEAM AQUA showed up.\\pAfter that…\\nI don't understand any of it.\\pBut that TEAM MAGMA…\\pWhat are they going to do with that\\nMETEORITE at MT. CHIMNEY?",
+    "pt": "Eu… eu sou o Cozmo… Sou professor…\\pA Equipe Magma me pediu para\\nguiá-los até Meteor Falls…\\pMas eles me enganaram. Até\\nlevaram o meu Meteorite…\\pE aí apareceu outro bando\\nparecido, a Equipe Aqua.\\pDepois disso… Não entendo mais nada.\\pMas essa Equipe Magma…\\pO que eles vão fazer com aquele\\nMeteorite no Mt. Chimney?"
+  },
+  "MeteorFalls_1F_1R_Text_WhatsTeamMagmaDoingAtMtChimney": {
+    "en": "PROF. COZMO: But that TEAM MAGMA…\\pWhat are they going to do with that\\nMETEORITE at MT. CHIMNEY?",
+    "pt": "Prof. Cozmo: Mas essa Equipe Magma…\\pO que eles vão fazer com aquele\\nMeteorite no Mt. Chimney?"
+  },
+  "MeteorFalls_1F_2R_Text_NicolasIntro": {
+    "en": "This is where we DRAGON users do our\\ntraining.\\pThe CHAMPION even visits.\\nNow do you see how special it is here?",
+    "pt": "É aqui que nós, usuários de\\nDragão, treinamos.\\pAté o Campeão vem aqui. Agora você\\nentende como este lugar é especial?"
+  },
+  "MeteorFalls_1F_2R_Text_NicolasDefeat": {
+    "en": "Urgh!\\nI didn't expect you to be so strong!",
+    "pt": "Argh! Não esperava tanta\\nforça de você!"
+  },
+  "MeteorFalls_1F_2R_Text_NicolasPostBattle": {
+    "en": "The road ahead remains long and harsh.\\pWhen will my POKéMON and I become\\nthe best?",
+    "pt": "O caminho à frente continua\\nlongo e duro.\\pQuando é que eu e meus Pokémon\\nvamos ser os melhores?"
+  },
+  "MeteorFalls_1F_2R_Text_NicolasRegister": {
+    "en": "I want to know more about your power.\\nLet me register you in my POKéNAV.",
+    "pt": "Quero saber mais sobre o seu\\npoder. Deixe eu te registrar\\lno meu PokéNav."
+  },
+  "MeteorFalls_1F_2R_Text_NicolasRematchIntro": {
+    "en": "Since we met, we have trained hard\\nwith our sights on number one.\\pHelp us see how much stronger we've\\nbecome!",
+    "pt": "Desde que nos conhecemos, treinamos\\npesado mirando o primeiro lugar.\\pNos ajude a ver o quanto\\nficamos mais fortes!"
+  },
+  "MeteorFalls_1F_2R_Text_NicolasRematchDefeat": {
+    "en": "Urgh!\\nI didn't expect you to be so strong!",
+    "pt": "Argh! Não esperava tanta\\nforça de você!"
+  },
+  "MeteorFalls_1F_2R_Text_NicolasPostRematch": {
+    "en": "You've obviously kept up your\\nPOKéMON training.\\pSo long as you remain strong, I, too,\\ncan become stronger!",
+    "pt": "Dá para ver que você manteve o\\ntreino dos seus Pokémon.\\pEnquanto você continuar forte, eu\\ntambém posso ficar mais forte!"
+  },
+  "MeteorFalls_1F_2R_Text_JohnIntro": {
+    "en": "JOHN: We've always battled POKéMON\\ntogether as a twosome.\\lWe've confidence in ourselves.",
+    "pt": "John: Sempre batalhamos com\\nPokémon juntos, em dupla. Temos\\lconfiança em nós mesmos."
+  },
+  "MeteorFalls_1F_2R_Text_JohnDefeat": {
+    "en": "JOHN: Oh, my.\\nWe've lost, dear wife.",
+    "pt": "John: Ora, ora. Perdemos,\\nminha querida esposa."
+  },
+  "MeteorFalls_1F_2R_Text_JohnPostBattle": {
+    "en": "JOHN: We've been married for\\nfifty years.\\pCome to think of it, I've yet to beat\\nmy dear wife in a battle.",
+    "pt": "John: Somos casados há\\ncinquenta anos.\\pPensando bem, ainda não venci minha\\nquerida esposa numa batalha."
+  },
+  "MeteorFalls_1F_2R_Text_JohnNotEnoughMons": {
+    "en": "JOHN: Well, well, what a young TRAINER!\\pWill you battle with us? If so, you'll\\nhave to return with more POKéMON.",
+    "pt": "John: Ora, ora, que Treinador jovem!\\pVai batalhar com a gente? Se for,\\nvai ter que voltar com mais Pokémon."
+  },
+  "MeteorFalls_1F_2R_Text_JohnRegister": {
+    "en": "JOHN: Young TRAINER, if the chance\\narises, will you battle with us again?",
+    "pt": "John: Jovem Treinador, se\\ntiver a chance, quer batalhar\\lcom a gente de novo?"
+  },
+  "MeteorFalls_1F_2R_Text_JayIntro": {
+    "en": "JAY: We've been married for\\nfifty years.\\pThe bond we share as a couple could\\nnever be broken.",
+    "pt": "Jay: Somos casados há\\ncinquenta anos.\\pO nosso laço de casal nunca\\npoderia ser quebrado."
+  },
+  "MeteorFalls_1F_2R_Text_JayDefeat": {
+    "en": "JAY: Oh, dear.\\nWe've lost, my dear husband.",
+    "pt": "Jay: Ai, ai. Perdemos, meu\\nquerido marido."
+  },
+  "MeteorFalls_1F_2R_Text_JayPostBattle": {
+    "en": "JAY: Fifty years of marriage…\\pIf we ever argued, we always settled\\nit with a POKéMON battle…",
+    "pt": "Jay: Cinquenta anos de casamento…\\pSempre que a gente brigava,\\nresolvia numa batalha Pokémon…"
+  },
+  "MeteorFalls_1F_2R_Text_JayNotEnoughMons": {
+    "en": "JAY: Well, well, aren't you a young\\nTRAINER?\\pIf you'd care to battle with us, you'll\\nhave to come back with more POKéMON.",
+    "pt": "Jay: Ora, ora, que Treinador\\njovem, não é?\\pSe quiser batalhar com a gente, vai\\nter que voltar com mais Pokémon."
+  },
+  "MeteorFalls_1F_2R_Text_JohnRematchIntro": {
+    "en": "JOHN: We've always battled POKéMON\\ntogether as a twosome.\\lWe've confidence in ourselves.",
+    "pt": "John: Sempre batalhamos com\\nPokémon juntos, em dupla. Temos\\lconfiança em nós mesmos."
+  },
+  "MeteorFalls_1F_2R_Text_JohnRematchDefeat": {
+    "en": "JOHN: Oh, my.\\nWe've lost, dear wife.",
+    "pt": "John: Ora, ora. Perdemos,\\nminha querida esposa."
+  },
+  "MeteorFalls_1F_2R_Text_JohnPostRematch": {
+    "en": "JOHN: Married for fifty years…\\pOn reflection, the dear wife and I,\\nwe battled day in and day out…",
+    "pt": "John: Casados há cinquenta anos…\\pPensando bem, minha querida esposa\\ne eu batalhávamos dia após dia…"
+  },
+  "MeteorFalls_1F_2R_Text_JohnRematchNotEnoughMons": {
+    "en": "JOHN: Well, well, what a young TRAINER!\\pWill you battle with us? If so, you'll\\nhave to return with more POKéMON.",
+    "pt": "John: Ora, ora, que Treinador jovem!\\pVai batalhar com a gente? Se for,\\nvai ter que voltar com mais Pokémon."
+  },
+  "MeteorFalls_1F_2R_Text_JayRematchIntro": {
+    "en": "JAY: We've been married for\\nfifty years.\\pWe've supported each other all that\\ntime. We've made ourselves strong.",
+    "pt": "Jay: Somos casados há\\ncinquenta anos.\\pA gente se apoiou esse tempo todo.\\nE ficamos fortes juntos."
+  },
+  "MeteorFalls_1F_2R_Text_JayRematchDefeat": {
+    "en": "JAY: Oh, dear.\\nWe've lost, my dear husband.",
+    "pt": "Jay: Ai, ai. Perdemos, meu\\nquerido marido."
+  },
+  "MeteorFalls_1F_2R_Text_JayPostRematch": {
+    "en": "JAY: Fifty years of marriage…\\nMany things have happened.\\pI hope that we will continue to make\\nhappy memories together.",
+    "pt": "Jay: Cinquenta anos de casamento…\\nMuita coisa aconteceu.\\pEspero que a gente continue criando\\nlembranças felizes juntos."
+  },
+  "MeteorFalls_1F_2R_Text_JayRematchNotEnoughMons": {
+    "en": "JAY: Well, well, aren't you a young\\nTRAINER?\\pIf you'd care to battle with us, you'll\\nhave to come back with more POKéMON.",
+    "pt": "Jay: Ora, ora, que Treinador\\njovem, não é?\\pSe quiser batalhar com a gente, vai\\nter que voltar com mais Pokémon."
+  },
+  "MeteorFalls_StevensCave_Text_ShouldKnowHowGoodIAmExpectWorst": {
+    "en": "STEVEN: Oh, wow, {PLAYER}{KUN}.\\nI'm amazed you knew where to find me.\\pDo you, uh…maybe think of me as\\njust a rock maniac?\\pNo, that can't be right.\\pWe battled alongside each other at\\nthe SOOTOPOLIS SPACE CENTER.\\pYou should have a very good idea\\nabout how good I am.\\pOkay, {PLAYER}{KUN}, if you're going to mount\\na serious challenge, expect the worst!",
+    "pt": "Steven: Nossa, {PLAYER}{KUN}.\\nEstou impressionado que você\\lsoube onde me encontrar.\\pVocê, hã… talvez me veja só como\\num maníaco por pedras?\\pNão, não pode ser isso.\\pNós batalhamos lado a lado no\\nSpace Center de Sootopolis.\\pVocê deve ter uma boa ideia\\nde como eu sou bom.\\pCerto, {PLAYER}{KUN}, se vai me\\ndesafiar a sério, espere o pior!"
+  },
+  "MeteorFalls_StevensCave_Text_StevenDefeat": {
+    "en": "You…\\nI had no idea you'd become so strong…",
+    "pt": "Você… Eu não fazia ideia de que\\nvocê tinha ficado tão forte…"
+  },
+  "MeteorFalls_StevensCave_Text_MyPredictionCameTrue": {
+    "en": "STEVEN: Come to think of it, ever since\\nour paths first crossed in GRANITE\\lCAVE in DEWFORD, I had this feeling.\\pI thought that you would eventually\\nbecome the CHAMPION.\\pMy predictions usually come true.\\pAnd where will you go from here?\\p… … … … … …\\n… … … … … …\\pFufufu, even I couldn't tell you that.",
+    "pt": "Steven: Pensando bem, desde que os\\nnossos caminhos se cruzaram pela\\lprimeira vez na Granite Cave, em\\lDewford, eu tive essa sensação.\\pAchei que um dia você\\nchegaria a Campeão.\\pAs minhas previsões costumam\\nse realizar.\\pE para onde você vai a partir daqui?\\p… … … … … … … … … … … …\\pFufufu, nem eu saberia te dizer."
+  }
+}

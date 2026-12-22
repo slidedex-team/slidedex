@@ -4,8 +4,11 @@ import type { Pokeblock } from "../../domain/battle/types.js";
 import type { PokemonInstance } from "../../domain/pokemon/types.js";
 import { afterCommit } from "../atomic.js";
 import type { Database } from "../client.js";
+import { activeRows, saveKey, saveOwner } from "../saves.js";
 import { campaigns, type CampaignRow } from "../schema.js";
 import { jsonArray } from "../sql.js";
+
+const owned = (rows: CampaignRow[]): CampaignRow[] => rows.map((row) => ({ ...row, userId: saveOwner(row.userId) }));
 
 export class CampaignRepository {
   /** Avisado a cada salvamento (o bot usa para mandar o progresso ao site). */
@@ -35,13 +38,14 @@ export class CampaignRepository {
     return Array.from({ length: 8 }, (_, index) => flags.includes("FLAG_BADGE0" + (index + 1) + "_GET"));
   }
 
+  /** O save que vale agora de cada pessoa. */
   async all(): Promise<CampaignRow[]> {
-    return this.db.query.campaigns.findMany();
+    return activeRows(await this.db.query.campaigns.findMany());
   }
 
   /** Só quem tem save (sem carregar o estado de ninguém). */
   async userIds(): Promise<string[]> {
-    return (await this.db.select({ userId: campaigns.userId }).from(campaigns)).map((row) => row.userId);
+    return activeRows(await this.db.select({ userId: campaigns.userId }).from(campaigns)).map((row) => row.userId);
   }
 
   /** Onde cada um está e por onde já passou (só esses dois campos do save), para a aparição do servidor. */
@@ -49,17 +53,17 @@ export class CampaignRepository {
     const rows = await this.db
       .select({ userId: campaigns.userId, map: sql<string>`${campaigns.state} ->> 'map'`, visited: sql<string | null>`(${campaigns.state} -> 'visited')::text` })
       .from(campaigns);
-    return rows.map((row) => ({ userId: row.userId, map: row.map, visited: row.visited ? (JSON.parse(row.visited) as string[] | null) ?? [] : [] }));
+    return activeRows(rows).map((row) => ({ userId: row.userId, map: row.map, visited: row.visited ? (JSON.parse(row.visited) as string[] | null) ?? [] : [] }));
   }
 
   /** Os saves que ainda não passaram pela estimativa do tempo de jogo (playTime.ts). */
   async withoutPlayClock(): Promise<CampaignRow[]> {
-    return this.db.query.campaigns.findMany({ where: sql`(${campaigns.state} ->> 'playClock') IS DISTINCT FROM 'true'` });
+    return owned(await this.db.query.campaigns.findMany({ where: sql`(${campaigns.state} ->> 'playClock') IS DISTINCT FROM 'true'` }));
   }
 
   /** Quem está viajando (andando ou parado no meio da viagem): o bot retoma depois de reiniciar. */
   async traveling(): Promise<CampaignRow[]> {
-    return this.db.query.campaigns.findMany({ where: sql`${campaigns.state} #>> '{journey,key}' IS NOT NULL` });
+    return owned(await this.db.query.campaigns.findMany({ where: sql`${campaigns.state} #>> '{journey,key}' IS NOT NULL` }));
   }
 
   /** Está andando numa viagem agora (sem andar, batalhar com outros jogadores nem trocar até ela parar). */
@@ -69,23 +73,23 @@ export class CampaignRepository {
 
   /** Quem está neste mapa (ou saiu dele andando e ainda não chegou), para desenhar os outros jogadores na tela. */
   async onMap(map: string): Promise<CampaignRow[]> {
-    return this.db.query.campaigns.findMany({
+    return activeRows(await this.db.query.campaigns.findMany({
       where: or(sql`${campaigns.state} ->> 'map' = ${map}`, sql`${campaigns.state} #>> '{travel,scene,map}' = ${map}`),
-    });
+    }));
   }
 
   /** Quem pode aparecer neste mapa numa consulta só: quem está nele, saiu dele andando ou está viajando (onMap e traveling juntos). */
   async around(map: string): Promise<CampaignRow[]> {
-    return this.db.query.campaigns.findMany({
+    return activeRows(await this.db.query.campaigns.findMany({
       where: or(sql`${campaigns.state} ->> 'map' = ${map}`, sql`${campaigns.state} #>> '{travel,scene,map}' = ${map}`, sql`${campaigns.state} #>> '{journey,key}' IS NOT NULL`),
-    });
+    }));
   }
 
   /** O cabo do Cable Club: quem está na atendente esperando este jogador (TryTradeLinkup / TryBattleLinkup, cableClub.ts). */
   async linkInvites(userId: string): Promise<CampaignRow[]> {
-    return this.db.query.campaigns.findMany({
+    return activeRows(await this.db.query.campaigns.findMany({
       where: sql`${campaigns.state} #>> '{script,pause,kind}' = 'link' AND EXISTS (SELECT 1 FROM json_array_elements_text(${jsonArray(sql`${campaigns.state} #> '{script,pause,waiting}'`)}) AS waiting(value) WHERE waiting.value = ${userId})`,
-    });
+    }));
   }
 
   /** Marca no save que o tempo de jogo já passou pela estimativa (só esse campo, sem mexer no resto do estado). */
@@ -95,17 +99,18 @@ export class CampaignRepository {
     await this.db
       .update(campaigns)
       .set({ state: sql`(SELECT json_object_agg(entry.key, entry.value ORDER BY entry.ord) FROM (SELECT key, value, ord FROM json_each(${campaigns.state}) WITH ORDINALITY AS kv(key, value, ord) WHERE key <> 'playClock' UNION ALL SELECT 'playClock', 'true'::json, 2147483647) AS entry)` })
-      .where(eq(campaigns.userId, userId));
+      .where(eq(campaigns.userId, saveKey(userId)));
   }
 
   async get(userId: string): Promise<CampaignRow | undefined> {
-    return this.db.query.campaigns.findFirst({ where: eq(campaigns.userId, userId) });
+    const row = await this.db.query.campaigns.findFirst({ where: eq(campaigns.userId, saveKey(userId)) });
+    return row && owned([row])[0];
   }
 
   /** O save com a linha travada até o fim da transação (dentro de atomic): o fim de uma batalha não grava no meio. */
   async lock(userId: string): Promise<CampaignRow | undefined> {
-    const [row] = await this.db.select().from(campaigns).where(eq(campaigns.userId, userId)).for("update");
-    return row;
+    const [row] = await this.db.select().from(campaigns).where(eq(campaigns.userId, saveKey(userId))).for("update");
+    return row && owned([row])[0];
   }
 
   async save(userId: string, state: CampaignState, message?: { channelId: string; messageId: string }): Promise<void> {
@@ -114,7 +119,7 @@ export class CampaignRepository {
     const set = { state, updatedAt, ...(message ?? {}) };
     await this.db
       .insert(campaigns)
-      .values({ userId, state, updatedAt, channelId: message?.channelId ?? null, messageId: message?.messageId ?? null })
+      .values({ userId: saveKey(userId), state, updatedAt, channelId: message?.channelId ?? null, messageId: message?.messageId ?? null })
       .onConflictDoUpdate({ target: campaigns.userId, set });
     afterCommit(() => this.onSave?.(userId));
   }
@@ -124,12 +129,12 @@ export class CampaignRepository {
     this.wrote(userId);
     // ler e gravar numa transação, com a linha travada: nada grava o save no meio
     const saved = await this.db.transaction(async (tx) => {
-      const [row] = await tx.select().from(campaigns).where(eq(campaigns.userId, userId)).for("update");
+      const [row] = await tx.select().from(campaigns).where(eq(campaigns.userId, saveKey(userId))).for("update");
       if (!row) return false;
       const { rng, ...battleResult } = result;
       // o gRngValue segue de onde a batalha parou; os quadros desde o começo dela entram na próxima sincronização
       const state = rng !== undefined && row.state.rng ? { ...row.state, rng: { ...row.state.rng, value: rng } } : row.state;
-      await tx.update(campaigns).set({ state: { ...state, battleResult }, updatedAt: new Date() }).where(eq(campaigns.userId, userId));
+      await tx.update(campaigns).set({ state: { ...state, battleResult }, updatedAt: new Date() }).where(eq(campaigns.userId, saveKey(userId)));
       return true;
     });
     if (saved) afterCommit(() => this.onSave?.(userId));

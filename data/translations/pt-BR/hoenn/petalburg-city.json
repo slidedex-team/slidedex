@@ -1,0 +1,422 @@
+{
+  "PetalburgCity_Text_WhereIsWally": {
+    "en": "Where has our WALLY gone?\\pWe have to leave for VERDANTURF TOWN\\nvery soon…",
+    "pt": "Onde foi parar o nosso Wally?\\pTemos que partir para Verdanturf\\nTown daqui a pouco…"
+  },
+  "PetalburgCity_Text_AreYouRookieTrainer": {
+    "en": "Hiya! Are you maybe…\\nA rookie TRAINER?\\pDo you know what POKéMON TRAINERS\\ndo when they reach a new town?\\pThey first check what kind of GYM\\nis in the town.",
+    "pt": "Oi! Será que você…\\nComeçou a treinar Pokémon agora?\\pSabe o que os Treinadores Pokémon\\nfazem quando chegam a uma cidade\\lnova?\\pA primeira coisa é ver que tipo de\\nGinásio tem na cidade."
+  },
+  "PetalburgCity_Text_ThisIsPetalburgGym": {
+    "en": "See? This is PETALBURG CITY's GYM.",
+    "pt": "Está vendo? Este é o Ginásio de\\nPetalburg City."
+  },
+  "PetalburgCity_Text_ThisIsGymSign": {
+    "en": "This is the GYM's sign. Look for it\\nwhenever you're looking for a GYM.",
+    "pt": "Esta é a placa do Ginásio. Procure\\npor ela sempre que quiser achar um\\lGinásio."
+  },
+  "PetalburgCity_Text_WaterReflection": {
+    "en": "My face is reflected in the water.\\pIt's a shining grin full of hope…\\pOr it could be a look of somber silence\\nstruggling with fear…\\pWhat do you see reflected in your face?",
+    "pt": "O meu rosto está refletido na água.\\pÉ um sorriso radiante, cheio de\\nesperança…\\pOu pode ser um olhar de silêncio\\nsombrio, lutando contra o medo…\\pO que você vê refletido no seu\\nrosto?"
+  },
+  "PetalburgCity_Text_FullPartyExplanation": {
+    "en": "Let's say you have six POKéMON.\\nIf you catch another one…\\pIt is automatically sent to a STORAGE\\nBOX over a PC connection.",
+    "pt": "Digamos que você tenha seis Pokémon.\\nSe pegar mais um…\\pEle é enviado automaticamente para\\numa Caixa, por uma conexão de PC."
+  },
+  "PetalburgCity_Text_GymSign": {
+    "en": "PETALBURG CITY POKéMON GYM\\nLEADER: NORMAN\\l“A man in pursuit of power!”",
+    "pt": "Ginásio Pokémon de Petalburg City\\nLíder: Norman\\l\"Um homem em busca de poder!\""
+  },
+  "PetalburgCity_Text_CitySign": {
+    "en": "PETALBURG CITY\\n“Where people mingle with nature.”",
+    "pt": "Petalburg City\\n\"Onde as pessoas convivem com a\\lnatureza.\""
+  },
+  "PetalburgCity_Text_WallyHouseSign": {
+    "en": "WALLY'S HOUSE",
+    "pt": "Casa do Wally"
+  },
+  "PetalburgCity_Text_AreYouATrainer": {
+    "en": "Excuse me!\\pLet me guess, from the way you're\\ndressed, are you a POKéMON TRAINER?",
+    "pt": "Com licença!\\pDeixa eu adivinhar: pelas suas\\nroupas, você treina Pokémon?"
+  },
+  "PetalburgCity_Text_WellMaybeNot": {
+    "en": "… … … … … …\\pWell, maybe not.\\nYour clothes aren't all that dirty.\\pYou're either a rookie TRAINER,\\nor maybe you're just an ordinary kid.",
+    "pt": "… … … … … …\\pBom, talvez não.\\nAs suas roupas não estão tão sujas.\\pOu você começou agora, ou então é só\\numa criança comum."
+  },
+  "PetalburgCity_Text_ImLookingForTalentedTrainers": {
+    "en": "I'm roaming the land in search of\\ntalented TRAINERS.\\pI'm sorry to have taken your time.",
+    "pt": "Estou percorrendo o país em busca de\\nTreinadores talentosos.\\pDesculpe por tomar o seu tempo."
+  },
+  "PetalburgCity_Gym_Text_DadYoureHereWithYourPokemon": {
+    "en": "DAD: Hm?\\pWell, if it isn't {PLAYER}!\\nSo you're all finished moving in?\\pI'm surprised that you managed to\\nget here by yourself.\\pOh, I see.\\nYou're with your POKéMON.\\pHm… Then I guess you're going to\\nbecome a TRAINER like me, {PLAYER}.\\pThat's great news!\\nI'll be looking forward to it!",
+    "pt": "Pai: Hm?\\pOra, se não é {PLAYER}!\\nEntão a mudança já terminou?\\pEstou surpreso que você tenha\\nconseguido chegar aqui por conta\\lprópria.\\pAh, entendi.\\nVocê está com os seus Pokémon.\\pHm… Então acho que você vai seguir a\\nvida de Treinador, como eu, {PLAYER}.\\pQue ótima notícia!\\nVou esperar ansioso por isso!"
+  },
+  "PetalburgCity_Gym_Text_WallyIdLikeAPokemon": {
+    "en": "Um… I…\\nI'd like to get a POKéMON, please…",
+    "pt": "Hã… Eu…\\nEu queria ter um Pokémon, por favor…"
+  },
+  "PetalburgCity_Gym_Text_DadOhYoureWallyRight": {
+    "en": "DAD: Hm? You're… Uh… Oh, right.\\nYou're WALLY, right?",
+    "pt": "Pai: Hm? Você é… Ah… Ah, sim.\\nVocê é o Wally, não é?"
+  },
+  "PetalburgCity_Gym_Text_WallyIveNeverCaughtAPokemon": {
+    "en": "WALLY: I'm going to go stay with my\\nrelatives in VERDANTURF TOWN.\\pI thought I would be lonely by myself,\\nso I wanted to take a POKéMON along.\\pBut I've never caught a POKéMON before.\\nI don't know how…",
+    "pt": "Wally: Eu vou ficar com os meus\\nparentes em Verdanturf Town.\\pAchei que ia me sentir sozinho lá,\\nentão queria levar um Pokémon\\lcomigo.\\pMas eu nunca capturei um Pokémon.\\nNão sei como se faz…"
+  },
+  "PetalburgCity_Gym_Text_DadHmISee": {
+    "en": "DAD: Hm. I see.",
+    "pt": "Pai: Hm. Entendo."
+  },
+  "PetalburgCity_Gym_Text_DadPlayerGoWithWally": {
+    "en": "DAD: {PLAYER}, you heard that,\\nright?\\pGo with WALLY and make sure that he\\nsafely catches a POKéMON.",
+    "pt": "Pai: {PLAYER}, você ouviu, não ouviu?\\pVá com o Wally e garanta que ele\\ncapture um Pokémon em segurança."
+  },
+  "PetalburgCity_Gym_Text_IllLoanYouMyZigzagoon": {
+    "en": "WALLY, here, I'll loan you my POKéMON.\\pWALLY received a ZIGZAGOON!",
+    "pt": "Wally, tome, vou te emprestar o meu\\nPokémon.\\pWally recebeu um Zigzagoon!"
+  },
+  "PetalburgCity_Gym_Text_WallyThankYouAndDadGivesPokeBall": {
+    "en": "WALLY: Oh, wow!\\nA POKéMON!\\pDAD: Hm. I'll give you a POKé BALL, too.\\nGo for it!\\pWALLY received a POKé BALL!",
+    "pt": "Wally: Ah, uau!\\nUm Pokémon!\\pPai: Hm. Vou te dar uma Poké Ball\\ntambém.\\lVá em frente!\\pWally recebeu uma Poké Ball!"
+  },
+  "PetalburgCity_Gym_Text_WallyOhWowThankYou": {
+    "en": "WALLY: Oh, wow!\\nThank you!",
+    "pt": "Wally: Ah, uau!\\nObrigado!"
+  },
+  "PetalburgCity_Gym_Text_WouldYouReallyComeWithMe": {
+    "en": "{PLAYER}… Would you really come\\nwith me?",
+    "pt": "{PLAYER}… Você viria mesmo comigo?"
+  },
+  "PetalburgCity_Gym_Text_DadSoDidItWorkOut": {
+    "en": "DAD: So, did it work out?",
+    "pt": "Pai: E então, deu certo?"
+  },
+  "PetalburgCity_Gym_Text_WallyThankYouBye": {
+    "en": "WALLY: Thank you, yes, it did.\\nHere's your POKéMON back.\\p{PLAYER}, thank you for coming along\\nwith me.\\pYou two are why I was able to catch\\nmy POKéMON.\\pI promise I'll take really good\\ncare of it.\\pOh! My mom's waiting for me,\\nso I have to go!\\pBye, {PLAYER}!",
+    "pt": "Wally: Deu, sim, obrigado.\\nAqui está o seu Pokémon de volta.\\p{PLAYER}, obrigado por ter vindo\\ncomigo.\\pFoi graças a vocês dois que eu\\nconsegui capturar o meu Pokémon.\\pPrometo que vou cuidar muito bem\\ndele.\\pAh! Minha mãe está me esperando,\\nentão eu tenho que ir!\\pTchau, {PLAYER}!"
+  },
+  "PetalburgCity_Gym_Text_DadGoCollectBadges": {
+    "en": "DAD: Now…\\p{PLAYER}, if you want to become a\\nstrong TRAINER, here's my advice.\\pHead for RUSTBORO CITY beyond this\\ntown.\\pThere, you should challenge\\nthe GYM LEADER, ROXANNE.\\pAfter her, go on to other POKéMON\\nGYMS and defeat their LEADERS.\\pCollect BADGES from them,\\nunderstood?\\pOf course, I'm a GYM LEADER, too.\\nWe'll battle one day, {PLAYER}.\\pBut that's only after you become\\nstronger.",
+    "pt": "Pai: Agora…\\p{PLAYER}, se você quer ter força como\\nTreinador, este é o meu conselho.\\pVá para Rustboro City, depois desta\\ncidade.\\pLá, desafie a Líder do Ginásio,\\nRoxanne.\\pDepois dela, siga para outros\\nGinásios Pokémon e vença os Líderes.\\pJunte as Insígnias deles, entendeu?\\pÉ claro que eu também sou Líder de\\nGinásio.\\lUm dia vamos batalhar, {PLAYER}.\\pMas só depois que você ficar mais\\nforte."
+  },
+  "PetalburgCity_Gym_Text_NormanGoToRustboro": {
+    "en": "DAD: Hm? Aren't you going to the\\nPOKéMON GYM in RUSTBORO CITY?\\pThere's no challenge for me to\\nbattle a greenhorn TRAINER.\\p{PLAYER}, I want you to challenge me\\nwhen you become a lot stronger.\\pI'll battle you, {PLAYER}, when you\\ncan show me four GYM BADGES, okay?",
+    "pt": "Pai: Hm? Você não vai ao Ginásio\\nPokémon de Rustboro City?\\pNão tem desafio nenhum para mim em\\nenfrentar quem mal começou.\\p{PLAYER}, quero que você me desafie\\nquando estiver muito mais forte.\\pEu vou batalhar com você, {PLAYER},\\nquando me mostrar quatro Insígnias\\lde Ginásio, certo?"
+  },
+  "PetalburgCity_Gym_Text_NormanGoToDewford": {
+    "en": "DAD: I see… So, you've beaten\\nthe GYM LEADER in RUSTBORO CITY.\\pBut there are many more TRAINERS\\nwho are stronger than you, {PLAYER}.\\pAcross the sea in DEWFORD TOWN is a\\nGYM LEADER named BRAWLY.\\pYou should go challenge him.",
+    "pt": "Pai: Entendo… Então você venceu a\\nLíder do Ginásio de Rustboro City.\\pMas há muitos outros Treinadores\\nmais fortes que você, {PLAYER}.\\pDo outro lado do mar, em Dewford\\nTown, há um Líder de Ginásio chamado\\lBrawly.\\pVocê devia ir desafiá-lo."
+  },
+  "PetalburgCity_Gym_Text_YouHaveGottenStronger": {
+    "en": "DAD: Hm… {PLAYER}, you have gotten\\nstronger.\\pI can tell by the number of BADGES\\nthat you've earned.",
+    "pt": "Pai: Hm… {PLAYER}, você ficou mais\\nforte.\\pDá para ver pelo número de Insígnias\\nque você conquistou."
+  },
+  "PetalburgCity_Gym_Text_NormanIntro": {
+    "en": "DAD: Hm…\\nSo, you did get four GYM BADGES.\\pFine, as I promised, we will have\\na POKéMON battle.\\p{PLAYER}…\\pI'm so happy that I can have\\na real battle with my own child.\\pBut, a battle is a battle!\\pI will do everything in my power as\\na GYM LEADER to win.\\p{PLAYER}, you'd better give it your\\nbest shot, too!",
+    "pt": "Pai: Hm…\\nEntão você conseguiu mesmo quatro\\lInsígnias de Ginásio.\\pMuito bem, como prometi, vamos ter\\numa batalha Pokémon.\\p{PLAYER}…\\pEstou tão feliz por poder ter uma\\nbatalha de verdade com alguém da\\lminha própria família.\\pMas batalha é batalha!\\pVou fazer tudo o que puder como\\nLíder de Ginásio para vencer.\\p{PLAYER}, é melhor você dar o seu\\nmelhor também!"
+  },
+  "PetalburgCity_Gym_Text_NormanDefeat": {
+    "en": "…\\pI… I can't…\\pI can't believe it. {PLAYER}…\\pI lost to {PLAYER}?\\pBut, rules are rules!\\nHere, take this.",
+    "pt": "…\\pEu… Eu não…\\pNão acredito. {PLAYER}…\\pEu perdi para {PLAYER}?\\pMas regras são regras!\\nTome, pegue isto."
+  },
+  "PetalburgCity_Gym_Text_ReceivedBalanceBadge": {
+    "en": "{PLAYER} received the BALANCE BADGE\\nfrom DAD!",
+    "pt": "{PLAYER} recebeu a Balance Badge do\\nPai!"
+  },
+  "PetalburgCity_Gym_Text_ExplainBalanceBadgeTakeThis": {
+    "en": "DAD: With that BADGE, the DEFENSE\\nof all your POKéMON will increase.\\pPOKéMON that know the HM move SURF\\nwill be able to travel over water.\\pThis is my gift to you. {PLAYER}, I'm\\nsure you can use it correctly.",
+    "pt": "Pai: Com essa Insígnia, a Defesa de\\ntodos os seus Pokémon vai aumentar.\\pPokémon que conhecem o golpe de HM\\nSurf vão poder viajar pela água.\\pEste é o meu presente para você.\\n{PLAYER}, tenho certeza de que você\\lvai usá-lo bem."
+  },
+  "PetalburgCity_Gym_Text_ExplainFacade": {
+    "en": "DAD: TM42 contains FACADE.\\pIt doubles the power of moves if\\nthe POKéMON is poisoned, paralyzed,\\lor burned.\\pIt might be able to turn a bad\\nsituation into an advantage.",
+    "pt": "Pai: A TM42 contém Facade.\\pO poder do golpe dobra se o Pokémon\\nestiver envenenado, paralisado ou\\lqueimado.\\pEla pode transformar uma situação\\nruim em vantagem."
+  },
+  "PetalburgCity_Gym_Text_DadHappyAndSad": {
+    "en": "DAD: As the GYM LEADER, I can't\\nexpress how upset I am…\\pBut as a father, it makes me both\\nhappy and a little sad. It's odd…",
+    "pt": "Pai: Como Líder do Ginásio, nem\\nconsigo dizer o quanto estou\\lchateado…\\pMas, como pai, isso me deixa feliz e\\num pouco triste ao mesmo tempo. É\\lestranho…"
+  },
+  "PetalburgCity_Gym_Text_PleaseComeWithMe": {
+    "en": "Ah, there you are, {PLAYER}{KUN}!\\pPlease come with me.\\nI have something I want you to have.",
+    "pt": "Ah, aí está você, {PLAYER}{KUN}!\\pPor favor, venha comigo.\\nQuero que você fique com uma coisa."
+  },
+  "PetalburgCity_Gym_Text_LetMeBorrowPlayer": {
+    "en": "NORMAN, you don't mind, do you?\\pLet me borrow your {PLAYER}{KUN} for\\na minute or two.",
+    "pt": "Norman, você não se importa, não é?\\pMe empreste {PLAYER}{KUN} por um ou dois\\nminutos."
+  },
+  "PetalburgCity_Gym_Text_DadGoingToKeepTraining": {
+    "en": "DAD: {PLAYER}, you should go visit\\nyour mother every so often.\\pI'm going to stay here and redouble\\nmy training.\\pIt would bother me as a TRAINER to\\nnot avenge my loss to you, {PLAYER}!",
+    "pt": "Pai: {PLAYER}, você devia visitar a\\nsua mãe de vez em quando.\\pEu vou ficar aqui e redobrar o meu\\ntreino.\\pComo Treinador, eu não ficaria em\\npaz sem dar o troco pela minha\\lderrota, {PLAYER}!"
+  },
+  "PetalburgCity_Gym_Text_DadNoAmountOfTrainingIsEnough": {
+    "en": "DAD: {PLAYER}, how are things going?\\pThe world of POKéMON is deep.\\pI honestly think that no amount of\\ntraining would ever be enough.",
+    "pt": "Pai: {PLAYER}, como vão as coisas?\\pO mundo dos Pokémon é profundo.\\pSinceramente, acho que nenhum treino\\ndo mundo seria o bastante."
+  },
+  "PetalburgCity_Gym_Text_GymGuideAdvice": {
+    "en": "Hey, how's it going, CHAMPION-\\nbound {PLAYER}?\\pThe doors in this GYM open when you\\nbeat the awaiting TRAINERS.\\pWhoops! The doors in this room are\\nalready open, so don't attack me!\\pThe TRAINERS of PETALBURG GYM\\nuse all kinds of items.\\pThe door at the left leads to\\nthe SPEED ROOM.\\pThe door at the right leads to\\nthe ACCURACY ROOM.\\pThe room's name will be on\\nthe door, so choose carefully.\\pOnce you've chosen the door…\\nWell, hey, go for it!",
+    "pt": "E aí, tudo bem, {PLAYER}, rumo ao\\ntítulo de Campeão?\\pAs portas deste Ginásio se abrem\\nquando você vence os Treinadores que\\lestão à espera.\\pOpa! As portas desta sala já estão\\nabertas, então não me ataque!\\pOs Treinadores do Ginásio de\\nPetalburg usam todo tipo de item.\\pA porta da esquerda leva à Sala da\\nVelocidade.\\pA porta da direita leva à Sala da\\nPrecisão.\\pO nome da sala fica na porta, então\\nescolha com cuidado.\\pDepois de escolher a porta…\\nBom, aí é só ir com tudo!"
+  },
+  "PetalburgCity_Gym_Text_GymGuidePostVictory": {
+    "en": "{PLAYER}! Whoa! You've overcome even\\nyour own father!\\pLike, whoa!\\nWhat a stunning turn of events!",
+    "pt": "{PLAYER}! Uau! Você superou até o seu\\npróprio pai!\\pNossa!\\nQue reviravolta incrível!"
+  },
+  "PetalburgCity_Gym_Text_RandallIntro": {
+    "en": "The ability to attack before the\\nopponent…\\pJust that alone puts me at a great\\nadvantage, don't you agree?",
+    "pt": "A capacidade de atacar antes do\\noponente…\\pSó isso já me dá uma grande\\nvantagem, não concorda?"
+  },
+  "PetalburgCity_Gym_Text_RandallDefeat": {
+    "en": "That was a magnificent battle!",
+    "pt": "Foi uma batalha magnífica!"
+  },
+  "PetalburgCity_Gym_Text_RandallPostBattle": {
+    "en": "Go on to the next room where a new\\nchallenge awaits you.\\pAt the left is the CONFUSION ROOM.\\pThe right door leads to the DEFENSE\\nROOM.",
+    "pt": "Siga para a próxima sala, onde um\\nnovo desafio te espera.\\pÀ esquerda fica a Sala da Confusão.\\pA porta da direita leva à Sala da\\nDefesa."
+  },
+  "PetalburgCity_Gym_Text_RandallPostBadge": {
+    "en": "Whomever you beat, and whomever you\\nmay lose to, you never shirk from\\ltraining yourself and your POKéMON.\\pThat's what I think being a\\nGYM LEADER is all about.",
+    "pt": "Não importa quem você vença ou para\\nquem você perca: nunca deixe de\\ltreinar a si e aos seus Pokémon.\\pPara mim, ser Líder de Ginásio é\\nisso."
+  },
+  "PetalburgCity_Gym_Text_ParkerIntro": {
+    "en": "This is the CONFUSION ROOM.\\pLet me see how well bonded you are\\nwith your POKéMON!",
+    "pt": "Esta é a Sala da Confusão.\\pQuero ver o quanto você é unido aos\\nseus Pokémon!"
+  },
+  "PetalburgCity_Gym_Text_ParkerDefeat": {
+    "en": "I couldn't confuse your team enough…\\nYou share a strong bond together.",
+    "pt": "Não consegui confundir sua equipe o\\nbastante… Vocês têm um laço forte."
+  },
+  "PetalburgCity_Gym_Text_ParkerPostBattle": {
+    "en": "The next room is the STRENGTH ROOM.\\nCan you withstand brute force?",
+    "pt": "A próxima sala é a Sala da Força.\\nVocê aguenta a força bruta?"
+  },
+  "PetalburgCity_Gym_Text_ParkerPostBadge": {
+    "en": "After you beat our LEADER, the\\ntraining has become a lot tougher.",
+    "pt": "Depois que você venceu o nosso\\nLíder, o treino ficou muito mais\\lpuxado."
+  },
+  "PetalburgCity_Gym_Text_GeorgeIntro": {
+    "en": "Just when you think you're going to\\nwin, your opponent restores HP…\\pCan you just imagine how awful that\\nmust feel?\\pI'll show you exactly how awful it\\nfeels!",
+    "pt": "Quando você acha que vai vencer, o\\noponente recupera os PS…\\pJá imaginou como isso deve ser\\nhorrível?\\pVou te mostrar exatamente como é\\nhorrível!"
+  },
+  "PetalburgCity_Gym_Text_GeorgeDefeat": {
+    "en": "I couldn't restore HP enough…\\nWhat ATTACK power…",
+    "pt": "Não consegui recuperar PS o\\nbastante… Que poder de Ataque…"
+  },
+  "PetalburgCity_Gym_Text_GeorgePostBattle": {
+    "en": "I should have expected no less from\\nour LEADER's kid.\\pNo, wait! A TRAINER's abilities are\\nearned only through effort.\\pI lost because my own efforts\\nweren't enough.\\pGo on! The ONE-HIT KO ROOM is next.",
+    "pt": "Eu não devia esperar menos de quem é\\nda família do nosso Líder.\\pNão, espera! As habilidades de um\\nTreinador só vêm com esforço.\\pEu perdi porque o meu esforço não\\nfoi suficiente.\\pVá em frente! A próxima é a Sala do\\nNocaute de Um Golpe."
+  },
+  "PetalburgCity_Gym_Text_GeorgePostBadge": {
+    "en": "I'm going to keep training at GYMS.\\nOne day, I'll become a LEADER.",
+    "pt": "Vou continuar treinando em Ginásios.\\nUm dia eu vou ser Líder."
+  },
+  "PetalburgCity_Gym_Text_BerkeIntro": {
+    "en": "I'm not going to take it easy just\\nbecause you're our LEADER's kid.\\pI'll show you how horrid it is for\\na POKéMON to take a critical hit!",
+    "pt": "Não vou pegar leve só porque você é\\nda família do nosso Líder.\\pVou te mostrar como é horrível para\\num Pokémon levar um acerto crítico!"
+  },
+  "PetalburgCity_Gym_Text_BerkeDefeat": {
+    "en": "Your power…\\nYou're the real deal.",
+    "pt": "Seu poder… Você é bom de verdade."
+  },
+  "PetalburgCity_Gym_Text_BerkePostBattle": {
+    "en": "Your father really is strong.\\nHe's a TRAINER worth my respect.\\pAnd, I sense the same glow coming\\nfrom you as your father.\\pI hope that you'll stage a terrific\\nbattle with your father!",
+    "pt": "Seu pai é mesmo forte. É um\\nTreinador digno do meu respeito.\\pE sinto em você o mesmo brilho do\\nseu pai.\\pEspero que você faça uma batalha\\nincrível com ele!"
+  },
+  "PetalburgCity_Gym_Text_BerkePostBadge": {
+    "en": "Since your dad became the LEADER,\\nthe TRAINERS of PETALBURG CITY have\\lbecome a lot tougher.",
+    "pt": "Desde que o seu pai virou Líder, os\\nTreinadores de Petalburg City\\lficaram muito mais fortes."
+  },
+  "PetalburgCity_Gym_Text_MaryIntro": {
+    "en": "Giggle…\\nThis is the ACCURACY ROOM.\\pIt's pretty nasty when every attack\\nlands without fail.",
+    "pt": "Hihi… Esta é a Sala da Precisão.\\pÉ bem cruel quando todo ataque\\nacerta sem falhar."
+  },
+  "PetalburgCity_Gym_Text_MaryDefeat": {
+    "en": "You were a cut above me…",
+    "pt": "Você estava um nível acima de mim…"
+  },
+  "PetalburgCity_Gym_Text_MaryPostBattle": {
+    "en": "There are some even stronger\\nTRAINERS waiting for you.\\pThe left is the DEFENSE ROOM, and\\nthe right is the RECOVERY ROOM.\\pYour POKéMON's ATTACK power will be\\non trial either way.",
+    "pt": "Há Treinadores ainda mais fortes te\\nesperando.\\pÀ esquerda fica a Sala da Defesa, e\\nà direita, a Sala da Recuperação.\\pO poder de Ataque dos seus Pokémon\\nvai ser testado de qualquer jeito."
+  },
+  "PetalburgCity_Gym_Text_MaryPostBadge": {
+    "en": "Do you know what we're trying to\\nachieve as TRAINERS?\\pWe're striving to become soul mates\\nwith our POKéMON.",
+    "pt": "Sabe o que a gente busca como\\nTreinadores?\\pA gente se esforça para virar alma\\ngêmea dos nossos Pokémon."
+  },
+  "PetalburgCity_Gym_Text_AlexiaIntro": {
+    "en": "The higher the DEFENSE, the more\\nreckless I can be in attack.",
+    "pt": "Quanto maior a Defesa, mais\\nimprudente posso ser no ataque."
+  },
+  "PetalburgCity_Gym_Text_AlexiaDefeat": {
+    "en": "Our defenses weren't enough…",
+    "pt": "Nossas defesas não foram\\nsuficientes…"
+  },
+  "PetalburgCity_Gym_Text_AlexiaPostBattle": {
+    "en": "I think you've taught me a valuable\\nlesson here.\\pNow, go on! The left door goes to\\nthe STRENGTH ROOM.\\pThe right door opens to\\nthe ONE-HIT KO ROOM.\\pBoth of them have TRAINERS who are\\nskilled at offense.",
+    "pt": "Acho que você me ensinou uma lição\\nvaliosa.\\pAgora, vá em frente! A porta da\\nesquerda vai para a Sala da Força.\\pA porta da direita abre para a Sala\\ndo Nocaute de Um Golpe.\\pAs duas têm Treinadores habilidosos\\nno ataque."
+  },
+  "PetalburgCity_Gym_Text_AlexiaPostBadge": {
+    "en": "Hi! Have you tried using SURF?",
+    "pt": "Oi! Você já experimentou usar Surf?"
+  },
+  "PetalburgCity_Gym_Text_JodyIntro": {
+    "en": "Our GYM LEADER told us to go all out\\nand beat you.\\pEven if you happen to be the\\nLEADER's kid!",
+    "pt": "Nosso Líder de Ginásio mandou a\\ngente dar tudo para te vencer.\\pMesmo que você seja da família dele!"
+  },
+  "PetalburgCity_Gym_Text_JodyDefeat": {
+    "en": "But… I went all out!",
+    "pt": "Mas… Eu dei tudo de mim!"
+  },
+  "PetalburgCity_Gym_Text_JodyPostBattle": {
+    "en": "The way you use your POKéMON…\\nIt's like your father's style.\\pGo on through! The GYM LEADER, your\\nfather, is waiting!",
+    "pt": "O jeito como você usa os seus\\nPokémon… Parece o estilo do seu pai.\\pPode passar! O Líder do Ginásio, seu\\npai, está te esperando!"
+  },
+  "PetalburgCity_Gym_Text_JodyPostBadge": {
+    "en": "Sure, it's fine to make your POKéMON\\nstronger.\\pBut what decides the winner?\\pWhy, it's the feelings TRAINERS have\\nfor their POKéMON.",
+    "pt": "Claro, é ótimo deixar os seus\\nPokémon mais fortes.\\pMas o que decide quem vence?\\pOra, são os sentimentos que os\\nTreinadores têm pelos seus Pokémon."
+  },
+  "PetalburgCity_Gym_Text_DoorAppearsLocked": {
+    "en": "This door appears to be locked\\nright now…",
+    "pt": "Parece que esta porta está trancada\\nagora…"
+  },
+  "PetalburgCity_Gym_Text_EnterSpeedRoom": {
+    "en": "“SPEED ROOM,” the sign says.\\pDo you want to go through?",
+    "pt": "\"Sala da Velocidade\", diz a placa.\\pQuer entrar?"
+  },
+  "PetalburgCity_Gym_Text_DoorAppearsLocked2": {
+    "en": "This door appears to be locked\\nright now…",
+    "pt": "Parece que esta porta está trancada\\nagora…"
+  },
+  "PetalburgCity_Gym_Text_EnterAccuracyRoom": {
+    "en": "“ACCURACY ROOM,” the sign says.\\pDo you want to go through?",
+    "pt": "\"Sala da Precisão\", diz a placa.\\pQuer entrar?"
+  },
+  "PetalburgCity_Gym_Text_EnterConfusionRoom": {
+    "en": "“CONFUSION ROOM,” the sign says.\\pDo you want to go through?",
+    "pt": "\"Sala da Confusão\", diz a placa.\\pQuer entrar?"
+  },
+  "PetalburgCity_Gym_Text_EnterDefenseRoom": {
+    "en": "“DEFENSE ROOM,” the sign says.\\pDo you want to go through?",
+    "pt": "\"Sala da Defesa\", diz a placa.\\pQuer entrar?"
+  },
+  "PetalburgCity_Gym_Text_EnterRecoveryRoom": {
+    "en": "“RECOVERY ROOM,” the sign says.\\pDo you want to go through?",
+    "pt": "\"Sala da Recuperação\", diz a placa.\\pQuer entrar?"
+  },
+  "PetalburgCity_Gym_Text_EnterStrengthRoom": {
+    "en": "“STRENGTH ROOM,” the sign says.\\pDo you want to go through?",
+    "pt": "\"Sala da Força\", diz a placa.\\pQuer entrar?"
+  },
+  "PetalburgCity_Gym_Text_EnterOHKORoom": {
+    "en": "“ONE-HIT KO ROOM,” the sign says.\\pDo you want to go through?",
+    "pt": "\"Sala do Nocaute de Um Golpe\", diz a\\nplaca.\\pQuer entrar?"
+  },
+  "PetalburgCity_Gym_Text_EnterGymLeadersRoom": {
+    "en": "“GYM LEADER'S ROOM\\p“See for yourself what POKéMON await\\nyou!” the sign says.\\pDo you want to go through?",
+    "pt": "\"Sala do Líder do Ginásio\\pVeja por si que Pokémon esperam por\\nvocê!\", diz a placa.\\pQuer entrar?"
+  },
+  "PetalburgCity_Gym_Text_GymStatue": {
+    "en": "PETALBURG CITY POKéMON GYM",
+    "pt": "Ginásio Pokémon de Petalburg City"
+  },
+  "PetalburgCity_Gym_Text_GymStatueCertified": {
+    "en": "PETALBURG CITY POKéMON GYM\\pNORMAN'S CERTIFIED TRAINERS:\\n{PLAYER}",
+    "pt": "Ginásio Pokémon de Petalburg City\\pTreinadores certificados\\npelo Norman:\\l{PLAYER}"
+  },
+  "PetalburgCity_Gym_Text_NormanPreRematch": {
+    "en": "DAD: {PLAYER}…\\nI had a feeling that you would come.\\pI would never refuse to accept\\na challenge from you.\\pYou do understand, don't you?\\pInside a GYM, it doesn't matter that\\nwe are a parent and child.\\p…No, because we are parent and child,\\nwe owe it to each other to do the best\\lwe can. Isn't that right, {PLAYER}?",
+    "pt": "Pai: {PLAYER}…\\nEu tinha o pressentimento de que\\lvocê viria.\\pEu jamais recusaria um desafio seu.\\pVocê entende, não entende?\\pDentro de um Ginásio, não importa\\nque eu seja o seu pai.\\p…Não, justamente por sermos da mesma\\nfamília, devemos um ao outro dar o\\lnosso melhor. Não é, {PLAYER}?"
+  },
+  "PetalburgCity_Gym_Text_NormanRematchDefeat": {
+    "en": "Uh… Haha…\\nMaybe that was going too hard…",
+    "pt": "Ah… Haha… Talvez eu tenha pegado\\npesado demais…"
+  },
+  "PetalburgCity_Gym_Text_NormanPostRematch": {
+    "en": "DAD: {PLAYER}…\\nWhat is your dream?\\pMy dream…\\nHahaha…\\lIt has already come true, actually.",
+    "pt": "Pai: {PLAYER}… Qual é o seu sonho?\\pO meu sonho… Hahaha… Na verdade, ele\\njá se realizou."
+  },
+  "PetalburgCity_Gym_Text_NormanRematchNeedTwoMons": {
+    "en": "DAD: {PLAYER}…\\nI had a feeling that you would come.\\pI would never refuse to accept\\na challenge from you.\\pYou do understand, don't you?\\pInside a GYM, it doesn't matter that\\nwe are a parent and child.\\pHm? Wait a second, {PLAYER}.\\pDo you only have one POKéMON that is\\ncapable of battle?\\pSorry, but you'll have to come back\\nwith at least two POKéMON.",
+    "pt": "Pai: {PLAYER}…\\nEu tinha o pressentimento de que\\lvocê viria.\\pEu jamais recusaria um desafio seu.\\pVocê entende, não entende?\\pDentro de um Ginásio, não importa\\nque eu seja o seu pai.\\pHm? Espere um pouco, {PLAYER}.\\pVocê só tem um Pokémon capaz de\\nbatalhar?\\pDesculpe, mas você vai ter que\\nvoltar com pelo menos dois Pokémon."
+  },
+  "PetalburgCity_House1_Text_TravelingIsWonderful": {
+    "en": "Traveling is wonderful!\\pWhen I was young, I roamed the seas\\nand the mountains!",
+    "pt": "Viajar é maravilhoso!\\pQuando eu era jovem, percorri os\\nmares e as montanhas!"
+  },
+  "PetalburgCity_House1_Text_GoOnAdventure": {
+    "en": "Sigh…\\pI wish I could go on an adventure\\nwith some POKéMON…\\pCrawl through some damp grass…\\nClimb rocky, rugged mountains…\\pCross the raging seas…\\nWander about in dark caves…\\pAnd, sometimes, even get a little\\nhomesick…\\pIt must be fabulous to travel!",
+    "pt": "Ai, ai…\\pQueria sair numa aventura com uns\\nPokémon…\\pMe arrastar pela grama úmida…\\nEscalar montanhas rochosas…\\pAtravessar mares revoltos…\\nAndar por cavernas escuras…\\pE, de vez em quando, até sentir um\\npouco de saudade de casa…\\pViajar deve ser fabuloso!"
+  },
+  "PetalburgCity_House2_Text_NormanBecameGymLeader": {
+    "en": "NORMAN became our town's new\\nGYM LEADER.\\pI think he called his family over from\\nsomewhere far away.",
+    "pt": "O Norman virou o novo Líder do\\nGinásio da nossa cidade.\\pAcho que ele chamou a família dele\\nde algum lugar bem distante."
+  },
+  "PetalburgCity_House2_Text_BattledNormanOnce": {
+    "en": "I battled NORMAN once, but, whew,\\nhe was way too strong.\\pHow would I put it?\\pI just got the feeling that he\\nlives for POKéMON.",
+    "pt": "Eu já batalhei com o Norman uma vez,\\nmas, ufa, ele era forte demais.\\pComo eu posso dizer?\\pTive a sensação de que ele vive para\\nos Pokémon."
+  },
+  "PetalburgCity_Mart_Text_WeakWillGrowStronger": {
+    "en": "Even if a POKéMON is weak now,\\nit will grow stronger.\\pThe most important thing is love!\\nLove for your POKéMON!",
+    "pt": "Mesmo que um Pokémon seja fraco\\nagora, ele vai ficar mais forte.\\pO mais importante é o amor!\\nO amor pelo seu Pokémon!"
+  },
+  "PetalburgCity_Mart_Text_RepelIsUseful": {
+    "en": "Do you use REPEL?\\nIt keeps POKéMON away, so it's\\luseful when you're in a hurry.",
+    "pt": "Você usa Repel?\\nEle afasta os Pokémon, então é útil\\lquando você está com pressa."
+  },
+  "PetalburgCity_Mart_Text_TakeSomeAntidotesWithYou": {
+    "en": "Do you have any ANTIDOTES with\\nyou?\\pIf you walk around with a poisoned\\nPOKéMON, it will lose HP until it faints.\\lTake some ANTIDOTES with you.",
+    "pt": "Você está levando algum Antidote?\\pSe você andar com um Pokémon\\nenvenenado, ele perde PS até\\ldesmaiar.\\lLeve uns Antidotes com você."
+  },
+  "PetalburgCity_PokemonCenter_1F_Text_PCStorageSystem": {
+    "en": "That PC-based POKéMON Storage\\nSystem…\\pWhoever made it must be some kind\\nof a scientific wizard!",
+    "pt": "Aquele Sistema de Armazenamento de\\nPokémon por PC…\\pQuem inventou aquilo deve ser algum\\ngênio da ciência!"
+  },
+  "PetalburgCity_PokemonCenter_1F_Text_OranBerryRegainedHP": {
+    "en": "When my POKéMON ate an\\nORAN BERRY, it regained HP!",
+    "pt": "Quando o meu Pokémon comeu uma Oran\\nBerry, ele recuperou PS!"
+  },
+  "PetalburgCity_PokemonCenter_1F_Text_ManyTypesOfPokemon": {
+    "en": "There are many types of POKéMON.\\pAll types have their strengths and\\nweaknesses against other types.\\pDepending on the types of POKéMON,\\na battle could be easy or hard.",
+    "pt": "Existem muitos tipos de Pokémon.\\pTodo tipo tem vantagens e fraquezas\\ncontra outros tipos.\\pDependendo dos tipos dos Pokémon,\\numa batalha pode ser fácil ou\\ldifícil."
+  },
+  "PetalburgCity_PokemonCenter_1F_Text_TreeckoIsGrassType": {
+    "en": "For example, your TREECKO\\nis a GRASS type.\\pIt's strong against the WATER and\\nGROUND types.\\pBut, it's weak against FIRE-type\\nPOKéMON.",
+    "pt": "Por exemplo, o seu Treecko é do tipo\\nPlanta.\\pEle é forte contra os tipos Água e\\nTerrestre.\\pMas é fraco contra Pokémon do tipo\\nFogo."
+  },
+  "PetalburgCity_PokemonCenter_1F_Text_TorchicIsFireType": {
+    "en": "For example, your TORCHIC\\nis a FIRE type.\\pIt's strong against the GRASS and\\nBUG types.\\pBut, it's weak against WATER-type\\nPOKéMON.",
+    "pt": "Por exemplo, o seu Torchic é do tipo\\nFogo.\\pEle é forte contra os tipos Planta e\\nInseto.\\pMas é fraco contra Pokémon do tipo\\nÁgua."
+  },
+  "PetalburgCity_PokemonCenter_1F_Text_MudkipIsWaterType": {
+    "en": "For example, your MUDKIP\\nis a WATER type.\\pIt's strong against the FIRE type.\\pBut, it's weak against GRASS-type\\nand ELECTRIC-type POKéMON.",
+    "pt": "Por exemplo, o seu Mudkip é do tipo\\nÁgua.\\pEle é forte contra o tipo Fogo.\\pMas é fraco contra Pokémon dos tipos\\nPlanta e Elétrico."
+  },
+  "PetalburgCity_WallysHouse_Text_ThanksForPlayingWithWally": {
+    "en": "You're…\\nAh, you must be {PLAYER}{KUN}, right?\\pThank you for playing with WALLY a\\nlittle while ago.\\pHe's been frail and sickly ever\\nsince he was a baby.\\pWe've sent him to stay with my relatives\\nin VERDANTURF TOWN for a while.\\pThe air is a lot cleaner there\\nthan it is here.\\pWhat's that? Where's WALLY?\\nHe's already left, our WALLY.\\pI wonder where he could have\\ngotten by now?",
+    "pt": "Você é…\\nAh, você deve ser {PLAYER}{KUN}, certo?\\pObrigado por fazer companhia ao\\nWally outro dia.\\pEle é frágil e adoece fácil desde\\nque era bebê.\\pMandamos ele passar um tempo com os\\nmeus parentes em Verdanturf Town.\\pO ar lá é muito mais limpo do que\\naqui.\\pO quê? Onde está o Wally?\\nEle já foi embora, o nosso Wally.\\pOnde será que ele deve estar agora?"
+  },
+  "PetalburgCity_WallysHouse_Text_WonderHowWallyIsDoing": {
+    "en": "I wonder how our WALLY is doing?",
+    "pt": "Como será que está o nosso Wally?"
+  },
+  "PetalburgCity_WallysHouse_Text_PleaseExcuseUs": {
+    "en": "{PLAYER}{KUN}! Please excuse us for\\ndragging you here this way.\\pBut our WALLY's become very healthy\\nsince he went to VERDANTURF TOWN.\\pWe owe it all to you!\\pWhen WALLY left town, you helped\\nhim catch a POKéMON, right?\\pI think that made WALLY really\\nhappy.\\pActually, not just WALLY.\\nIt made me, his father, happy too.\\pHappy that he's gained such a great\\nfriend as you.\\pThis isn't a bribe or anything, but\\nI'd really like you to have this.",
+    "pt": "{PLAYER}{KUN}! Desculpe por arrastar você\\naté aqui deste jeito.\\pMas o nosso Wally ficou muito mais\\nsaudável desde que foi para\\lVerdanturf Town.\\pDevemos tudo a você!\\pQuando o Wally saiu da cidade, você\\no ajudou a capturar um Pokémon, não\\lfoi?\\pAcho que isso deixou o Wally muito\\nfeliz.\\pNa verdade, não só o Wally.\\nEu, o pai dele, fiquei feliz também.\\pFeliz por ele ter feito uma amizade\\ntão boa quanto a sua.\\pIsto não é suborno nem nada, mas eu\\ngostaria muito que você aceitasse."
+  },
+  "PetalburgCity_WallysHouse_Text_SurfGoAllSortsOfPlaces": {
+    "en": "If your POKéMON can SURF, you'll be\\nable to go to all sorts of places.",
+    "pt": "Se o seu Pokémon souber usar Surf,\\nvocê vai poder ir a todo tipo de\\llugar."
+  },
+  "PetalburgCity_WallysHouse_Text_WallyIsComingHomeSoon": {
+    "en": "WALLY's coming home soon.\\nI'm looking forward to that.",
+    "pt": "O Wally vai voltar para casa em\\nbreve.\\lEstou ansioso por isso."
+  },
+  "PetalburgCity_WallysHouse_Text_YouMetWallyInEverGrandeCity": {
+    "en": "Oh? You met WALLY in\\nEVER GRANDE CITY?\\pOh, {PLAYER}{KUN}, don't be silly.\\pHe may have gotten healthy, but he\\ncan't go somewhere far away like\\lthat all by himself.",
+    "pt": "Hã? Você encontrou o Wally em Ever\\nGrande City?\\pAh, {PLAYER}{KUN}, que ideia.\\pEle pode até ter ficado saudável,\\nmas não conseguiria ir a um lugar\\ltão longe sozinho."
+  },
+  "PetalburgCity_WallysHouse_Text_WallyWasReallyHappy": {
+    "en": "WALLY was really happy when he told\\nus that he caught a POKéMON.\\pIt's been ages since I've seen him\\nsmile like that.",
+    "pt": "O Wally estava muito feliz quando\\nnos contou que capturou um Pokémon.\\pFazia séculos que eu não o via\\nsorrir daquele jeito."
+  },
+  "PetalburgCity_WallysHouse_Text_WallyLeftWithoutTelling": {
+    "en": "I want you to keep this a secret\\nfrom my husband…\\pBut our WALLY left VERDANTURF TOWN\\nwithout telling anyone.\\pYou know, WALLY is frail, but\\nhe's surprisingly strong-willed.\\pI'm sure that he'll come back safe\\nand sound one day!",
+    "pt": "Quero que você guarde este segredo\\ndo meu marido…\\pMas o nosso Wally saiu de Verdanturf\\nTown sem avisar ninguém.\\pSabe, o Wally é frágil, mas tem uma\\nforça de vontade surpreendente.\\pTenho certeza de que um dia ele vai\\nvoltar são e salvo!"
+  }
+}

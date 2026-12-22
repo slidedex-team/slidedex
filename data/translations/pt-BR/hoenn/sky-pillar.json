@@ -1,0 +1,26 @@
+{
+  "SkyPillar_Outside_Text_DoorIsClosed": {
+    "en": "The door is closed.",
+    "pt": "A porta está fechada."
+  },
+  "SkyPillar_Outside_Text_OpenedDoorToSkyPillar": {
+    "en": "WALLACE: Oh, my, I'm terribly sorry!\\pIn my haste, I didn't notice that\\nI'd left you behind!\\pI've opened the locked door of\\nthe SKY PILLAR.\\p{PLAYER}{KUN}, let's be on our way!",
+    "pt": "Wallace: Oh, céus, mil perdões!\\pNa pressa, não percebi que tinha\\ndeixado você para trás!\\pEu abri a porta trancada da Sky\\nPillar.\\p{PLAYER}{KUN}, vamos em frente!"
+  },
+  "SkyPillar_Outside_Text_EarthquakeNotMomentToWaste": {
+    "en": "WALLACE: It's an earthquake!\\pThere's not a moment to waste!\\nWe've got to hurry!",
+    "pt": "Wallace: É um terremoto!\\pNão há um segundo a perder!\\nPrecisamos correr!"
+  },
+  "SkyPillar_Outside_Text_SituationGettingWorse": {
+    "en": "WALLACE: Hmm…\\nThe situation is getting worse…",
+    "pt": "Wallace: Hmm…\\nA situação está piorando…"
+  },
+  "SkyPillar_Outside_Text_GotToGoBackForSootopolis": {
+    "en": "WALLACE: This isn't good…\\pThe weather distortion is spreading\\neven here…\\p{PLAYER}{KUN}.\\pRAYQUAZA should be farther up\\nfrom here.\\pI'm worried about SOOTOPOLIS.\\nI've got to go back.\\pEverything is in your hands now.\\nDon't fail us!",
+    "pt": "Wallace: Isto não é nada bom…\\pA distorção do clima está chegando\\naté aqui…\\p{PLAYER}{KUN}.\\pRayquaza deve estar mais acima.\\pEstou preocupado com Sootopolis.\\nPreciso voltar.\\pAgora tudo está em suas mãos.\\nContamos com você!"
+  },
+  "SkyPillar_Top_Text_RayquazaFlewOff": {
+    "en": "The awakened RAYQUAZA flew off…",
+    "pt": "O Rayquaza despertado saiu voando…"
+  }
+}

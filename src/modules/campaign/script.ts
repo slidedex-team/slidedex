@@ -17,6 +17,7 @@ import { pressingSpeedText } from "../minigames/berryCrush.js";
 import { runWonderCardScript, validateSavedWonderCard, wonderNewsRewardInfo, type MysteryGiftHost } from "../mysteryGift/script.js";
 import { isLinkRoom, linkRoom, seatFacing, USING } from "./cableClub.js";
 import { INGAME_TRADES, type InGameTrade } from "./ingameTrades.js";
+import { emeraldCommand, emeraldCommandName, emeraldSpecial, emeraldSpecialName, giveStarter } from "./emerald.js";
 import { UNOWN_FORMS, unownFormFromPersonality } from "../../domain/personality.js";
 
 /** O que o interpretador precisa do resto do bot (mochila, equipe, nomes). */
@@ -79,7 +80,7 @@ export interface ScriptHost {
   heal(): Promise<void>;
   /** Kanto vistos e capturados; mew: o Mew capturado; kanto: HasAllKantoMons; all: HasAllMons. */
   /** Contagem de Kanto (seen, caught) e nacional (nationalSeen, nationalCaught), Mew, HasAllKantoMons e HasAllMons. */
-  pokedex(): Promise<{ seen: number; caught: number; nationalSeen?: number; nationalCaught?: number; mew?: boolean; kanto?: boolean; all?: boolean }>;
+  pokedex(): Promise<{ seen: number; caught: number; nationalSeen?: number; nationalCaught?: number; mew?: boolean; kanto?: boolean; all?: boolean; /** HasAllHoennMons: os 200 de Hoenn, sem Jirachi e Deoxys. */ hoenn?: boolean }>;
   /** Números nacionais já vistos (GetSetPokedexFlag FLAG_GET_SEEN). */
   seenSpecies?(): Promise<Set<number>>;
   /** Número nacional do índice interno da Gen 3 (SPECIES_*); os 25 "?" depois do Celebi não têm. */
@@ -90,6 +91,14 @@ export interface ScriptHost {
   party(): Promise<PartyMember[]>;
   /** Softboiled e Milk Drink: quem dá perde 1/5 do próprio HP máximo e quem recebe ganha até isso; devolve quem recebeu e quanto. */
   shareHp?(userId: number, targetId: number): Promise<{ name: string; amount: number } | undefined>;
+  /** Classe e nome do treinador (buffertrainername, o registro do Match Call). */
+  trainerName?(constant: string): Promise<{ className: string; name: string } | undefined>;
+  /** Os tipos da espécie (IsGrassTypeInParty). */
+  speciesTypes?(dex: number): readonly string[];
+  /** gLocalTime: os dias desde que o jogo começou e a hora do relógio do quarto. */
+  localTime?(): { days: number; hours: number; minutes: number };
+  /** Os 16 bits de baixo do OT ID (o número do cartão). */
+  trainerId?: number;
   /** SetSeenMon: marca a espécie como vista na Pokédex. */
   markSeen?(dex: number): Promise<void>;
   /** MoveDeleterForgetMove: o Pokémon esquece o golpe dessa posição. */
@@ -962,7 +971,7 @@ export interface MapEntry {
   enterMap(host: ScriptHost, map: string, x: number, y: number, facing: Facing, connection?: boolean): Promise<void>;
 }
 
-type Outcome = "next" | "pause" | "end";
+export type Outcome = "next" | "pause" | "end";
 
 async function execute(host: ScriptHost, run: ScriptRun, entry: MapEntry, collectText: boolean): Promise<"done" | "paused"> {
   const { scripts, next } = host.world.scripts;
@@ -1016,8 +1025,22 @@ async function giveItem(host: ScriptHost, constant: string, quantity: number): P
   return ok;
 }
 
-async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: string, args: string[], collectText: boolean): Promise<Outcome> {
+/** O que o emerald.ts usa do interpretador. */
+export { pause as pauseScript, pushText as pushScriptText, textOf as scriptText, value as scriptValue };
+
+/** ScrCmd_setobjectxy: muda o objeto (ou o jogador) de lugar sem virar. */
+export function setObjectAt(host: ScriptHost, who: string, x: number, y: number): void {
+  if (who === "LOCALID_PLAYER") {
+    Object.assign(host.state.player, { x, y });
+    return;
+  }
+  const object = findObject(host, who);
+  if (object) setObjectPosition(host, object, { ...objectPosition(host.state, object), x, y });
+}
+
+async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, name: string, args: string[], collectText: boolean): Promise<Outcome> {
   const { state } = host;
+  const op = state.region ? emeraldCommandName(name) : name;
   const top = run.stack.at(-1)!;
   const jump = (label: string | undefined) => {
     if (label) {
@@ -1048,6 +1071,8 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, op: st
     if (ok) (kind === "goto" ? jump : call)(target);
     return "next";
   }
+  const emerald = state.region && (await emeraldCommand(host, run, op, args, collectText));
+  if (emerald) return emerald;
   switch (op) {
     case "end":
       return "end";
@@ -1760,11 +1785,14 @@ async function trainerFanClub(host: ScriptHost, name: string): Promise<number> {
   return 0;
 }
 
-async function special(host: ScriptHost, run: ScriptRun, name: string, resultVar: string | undefined, collectText: boolean, entry: MapEntry): Promise<Outcome> {
+async function special(host: ScriptHost, run: ScriptRun, called: string, resultVar: string | undefined, collectText: boolean, entry: MapEntry): Promise<Outcome> {
   const { state } = host;
   const result = (value: number) => {
     if (resultVar) state.vars[resultVar] = value;
   };
+  const name = state.region ? emeraldSpecialName(called) : called;
+  const emerald = state.region && (await emeraldSpecial(host, run, name, result, collectText));
+  if (emerald) return emerald;
   switch (name) {
     case "ShouldTryRematchBattle": {
       // vs_seeker.c: o VS Seeker marcou este personagem ou o treinador da tabela já foi enfrentado
@@ -2636,6 +2664,11 @@ export async function continueScript(host: ScriptHost, entry: MapEntry): Promise
   if (!run) return;
   const paused = run.pause;
   run.pause = undefined;
+  // CB2_GiveStarter: da mala do Birch a primeira batalha começa direto, sem voltar ao mapa
+  if (paused?.kind === "starter") {
+    pause(host, run, { kind: "wild", ...(await giveStarter(host, Number(host.state.vars.VAR_RESULT) || 0)), first: true });
+    return;
+  }
   // CB2_EndMarowakBattle: VAR_RESULT = FALSE só se venceu o Marowak (senão o jogador é empurrado de volta da escada)
   // ChooseMonForMoveRelearner: na volta do menu, quantos golpes ele pode relembrar
   if (paused?.kind === "party" && paused.purpose === "relearn") {

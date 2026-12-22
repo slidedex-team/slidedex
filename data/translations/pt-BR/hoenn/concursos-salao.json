@@ -1,0 +1,306 @@
+{
+  "LilycoveCity_ContestLobby_Text_ReceptionDontHavePokeblockCase": {
+    "en": "Hello!\\pThis is the reception counter for\\nPOKéMON CONTESTS.\\pOh? It appears that you don't have\\na {POKEBLOCK} CASE yet.\\pIn that case, we need to provide you\\nwith this!",
+    "pt": "Olá!\\pEsta é a recepção dos Concursos\\nPokémon.\\pHã? Parece que você ainda não tem um\\n{POKEBLOCK} Case.\\pNesse caso, precisamos te dar isto!"
+  },
+  "LilycoveCity_ContestLobby_Text_NowThatWeveClearedThatUp": {
+    "en": "Okay, now that we've cleared that\\nup…\\pHello!\\pThis is the reception counter for\\nPOKéMON CONTESTS.",
+    "pt": "Certo, agora que resolvemos isso…\\pOlá!\\pEsta é a recepção dos Concursos\\nPokémon."
+  },
+  "LilycoveCity_ContestLobby_Text_ContestReception": {
+    "en": "Hello!\\pThis is the reception counter for\\nPOKéMON CONTESTS.",
+    "pt": "Olá!\\pEsta é a recepção dos Concursos\\nPokémon."
+  },
+  "LilycoveCity_ContestLobby_Text_CounterOnlyFor4PlayerContests": {
+    "en": "Hello!\\pThis reception counter is only\\nfor 4-player POKéMON CONTESTS.",
+    "pt": "Olá!\\pEsta recepção é só para os Concursos\\nPokémon de 4 jogadores."
+  },
+  "LilycoveCity_ContestLobby_Text_EnterContest1": {
+    "en": "Would you like to enter your POKéMON\\nin our CONTESTS?",
+    "pt": "Quer inscrever o seu Pokémon nos\\nnossos Concursos?"
+  },
+  "LilycoveCity_ContestLobby_Text_WhichTopic1": {
+    "en": "Which topic would you like?",
+    "pt": "Qual assunto você quer?"
+  },
+  "LilycoveCity_ContestLobby_Text_ExplainContests": {
+    "en": "A POKéMON CONTEST involves four\\nTRAINERS entering one POKéMON each\\lin competitive judging.\\pA CONTEST has two stages of judging,\\nprimary and secondary.\\pPrimary judging is a popularity poll\\ninvolving the audience.\\pSecondary judging features appeals\\nby the POKéMON using their moves.\\pPlan appeals carefully to earn the\\nmost attention of the JUDGE and\\lexcite the audience.\\lDo your best to stand out.\\pThe primary and secondary scores are\\nadded at the end.\\pThe POKéMON garnering the highest\\nscore is declared the winner.",
+    "pt": "Num Concurso Pokémon, quatro\\nTreinadores inscrevem um Pokémon\\lcada um para serem avaliados.\\pO Concurso tem duas etapas: a\\nprimeira e a segunda avaliação.\\pA primeira avaliação é uma votação\\nde popularidade feita pela plateia.\\pNa segunda avaliação, os Pokémon se\\napresentam usando os seus golpes.\\pPlaneje bem as apresentações para\\nchamar a atenção do juiz e empolgar\\la plateia.\\lFaça de tudo para se destacar.\\pNo fim, somam-se as notas da\\nprimeira e da segunda avaliação.\\pO Pokémon com a maior nota é\\ndeclarado vencedor."
+  },
+  "LilycoveCity_ContestLobby_Text_ExplainContestTypes": {
+    "en": "There are five kinds of CONTESTS.\\pCOOL, BEAUTY, CUTE, SMART, and\\nTOUGH are the five categories.\\pChoose the CONTEST that is right for\\nthe POKéMON you plan to enter.",
+    "pt": "Existem cinco tipos de Concurso.\\pAs cinco categorias são Estilo,\\nBeleza, Fofura, Inteligência e\\lForça.\\pEscolha o Concurso certo para o\\nPokémon que você quer inscrever."
+  },
+  "LilycoveCity_ContestLobby_Text_ExplainContestRanks": {
+    "en": "There are four ranks of POKéMON\\nCONTESTS.\\pNORMAL, SUPER, HYPER, and MASTER\\nare the four ranks.\\pIn the NORMAL Rank, any POKéMON may\\nenter.\\pAny POKéMON that won a NORMAL Rank\\nCONTEST may move up to the SUPER Rank\\lin the same category.\\pIn the same way, a SUPER Rank winner\\ncan move up to the HYPER Rank, and\\la HYPER Rank winner can advance to\\lthe MASTER Rank in the same category.\\pA POKéMON that won in the MASTER Rank\\nmay compete in the MASTER Rank as\\loften as its TRAINER wants.",
+    "pt": "Existem quatro Ranks de Concurso\\nPokémon.\\pSão eles: Normal, Super, Hyper e\\nMaster.\\pNo Normal Rank, qualquer Pokémon\\npode participar.\\pO Pokémon que vence um Concurso do\\nNormal Rank pode passar para o Super\\lRank da mesma categoria.\\pDa mesma forma, quem vence no Super\\nRank pode passar para o Hyper Rank,\\le quem vence no Hyper Rank pode\\lavançar para o Master Rank da mesma\\lcategoria.\\pUm Pokémon que venceu no Master Rank\\npode competir nele quantas vezes o\\lseu Treinador quiser."
+  },
+  "LilycoveCity_ContestLobby_Text_EnterWhichRank": {
+    "en": "Which Rank would you like to enter?",
+    "pt": "De qual Rank você quer participar?"
+  },
+  "LilycoveCity_ContestLobby_Text_EnterWhichContest1": {
+    "en": "Which CONTEST would you like to enter?",
+    "pt": "De qual Concurso você quer\\nparticipar?"
+  },
+  "LilycoveCity_ContestLobby_Text_EnterWhichPokemon1": {
+    "en": "Which POKéMON would you like to enter?",
+    "pt": "Qual Pokémon você quer\\ninscrever?"
+  },
+  "LilycoveCity_ContestLobby_Text_MonNotQualifiedForRank": {
+    "en": "I'm terribly sorry, but your POKéMON\\nis not qualified to compete at this\\lRank yet…",
+    "pt": "Sinto muitíssimo, mas o seu Pokémon\\nainda não pode competir neste Rank…"
+  },
+  "LilycoveCity_ContestLobby_Text_EggCannotTakePart": {
+    "en": "I'm sorry, but an EGG cannot take part\\nin a POKéMON CONTEST.",
+    "pt": "Desculpe, mas um ovo não pode\\nparticipar de um Concurso Pokémon."
+  },
+  "LilycoveCity_ContestLobby_Text_MonInNoConditionForContest": {
+    "en": "Your POKéMON appears to be in no\\ncondition to take part in a CONTEST…",
+    "pt": "Parece que o seu Pokémon não está em\\ncondições de participar de um\\lConcurso…"
+  },
+  "LilycoveCity_ContestLobby_Text_AlreadyWonEnterAnyway": {
+    "en": "Oh, but that RIBBON…\\pYour POKéMON has won this CONTEST\\nbefore, hasn't it?\\pWould you like to enter it in this\\nCONTEST anyway?",
+    "pt": "Ah, mas essa Fita…\\pO seu Pokémon já venceu este\\nConcurso antes, não é?\\pQuer inscrevê-lo neste Concurso\\nmesmo assim?"
+  },
+  "LilycoveCity_ContestLobby_Text_ConfirmContestMon": {
+    "en": "Is that your CONTEST POKéMON?",
+    "pt": "É esse o seu Pokémon de Concurso?"
+  },
+  "LilycoveCity_ContestLobby_Text_YourMonIsEntryNum4": {
+    "en": "Okay, your POKéMON will be entered\\nin this CONTEST.\\pYour POKéMON is Entry No. 4.\\nThe CONTEST will begin shortly.",
+    "pt": "Certo, o seu Pokémon será inscrito\\nneste Concurso.\\pO seu Pokémon é o nº 4.\\nO Concurso vai começar em breve."
+  },
+  "LilycoveCity_ContestLobby_Text_ComeThroughHere": {
+    "en": "Please come in through here.\\nGood luck!",
+    "pt": "Entre por aqui, por favor.\\nBoa sorte!"
+  },
+  "LilycoveCity_ContestLobby_Text_PokemonWonWeHavePrize": {
+    "en": "Congratulations! Your POKéMON is the\\nCONTEST winner!\\pWe have your prize right here.\\nPlease, right this way!",
+    "pt": "Parabéns! O seu Pokémon é o vencedor\\ndo Concurso!\\pO seu prêmio está bem aqui.\\nPor aqui, por favor!"
+  },
+  "LilycoveCity_ContestLobby_Text_ComeBackForPrizeLater": {
+    "en": "Please come back for your prize\\nlater on.",
+    "pt": "Volte mais tarde para buscar o seu\\nprêmio, por favor."
+  },
+  "ContestHall_Text_GettingStartedParticipantsAsFollows": {
+    "en": "MC: Hello! We're just getting started\\nwith a {STR_VAR_3} Rank POKéMON\\l{STR_VAR_2}!\\pThe participating TRAINERS and their\\nPOKéMON are as follows:",
+    "pt": "Apresentadora: Olá! Estamos\\ncomeçando agora um {STR_VAR_2} Pokémon\\ldo {STR_VAR_3} Rank!\\pOs Treinadores participantes e os\\nseus Pokémon são os seguintes:"
+  },
+  "ContestHall_Text_GettingStartedParticipantsAsFollowsLink": {
+    "en": "MC: Hello! We're just getting started\\nwith a 4-player linked POKéMON\\l{STR_VAR_2}!\\pThe participating TRAINERS and their\\nPOKéMON are as follows:",
+    "pt": "Apresentadora: Olá! Estamos\\ncomeçando agora um {STR_VAR_2} Pokémon\\lcom 4 jogadores conectados!\\pOs Treinadores participantes e os\\nseus Pokémon são os seguintes:"
+  },
+  "ContestHall_Text_EntryXTrainersMon": {
+    "en": "MC: Entry No. {STR_VAR_2}!\\n{STR_VAR_1}'s {STR_VAR_3}!",
+    "pt": "Apresentadora: Nº {STR_VAR_2}!\\n{STR_VAR_3}, de {STR_VAR_1}!"
+  },
+  "ContestHall_Text_SeenContestantsAudienceWillVote": {
+    "en": "MC: We've just seen the four POKéMON\\ncontestants.\\pNow it's time for primary judging!\\pThe audience will vote on their\\nfavorite POKéMON contestants.\\pWithout any further ado, let the\\nvoting begin!",
+    "pt": "Apresentadora: Acabamos de ver os\\nquatro Pokémon participantes.\\pAgora é a hora da primeira\\navaliação!\\pA plateia vai votar no seu Pokémon\\nfavorito.\\pSem mais demora, que comece a\\nvotação!"
+  },
+  "ContestHall_Text_VotingUnderWay": {
+    "en": "Voting under way…",
+    "pt": "Votação em andamento…"
+  },
+  "ContestHall_Text_VotingCompleteLetsAppeal": {
+    "en": "Voting is now complete!\\pWhile the votes are being tallied,\\nlet's move on to secondary judging!\\pThe second stage of judging is the\\nmuch anticipated appeal time!\\pMay the contestants amaze us with\\nsuperb appeals of dazzling moves!\\pLet's see a little enthusiasm!\\nLet's appeal!",
+    "pt": "A votação terminou!\\pEnquanto os votos são contados,\\nvamos passar para a segunda\\lavaliação!\\pA segunda etapa é a tão esperada\\nhora das apresentações!\\pQue os participantes nos surpreendam\\ncom apresentações magníficas de\\lgolpes deslumbrantes!\\pVamos lá, quero ver animação!\\nQue comecem as apresentações!"
+  },
+  "ContestHall_Text_ThatsItForJudging": {
+    "en": "MC: That's it for judging!",
+    "pt": "Apresentadora: As avaliações\\nchegaram ao fim!"
+  },
+  "ContestHall_Text_ThankYouForAppeals": {
+    "en": "Thank you all for a most wonderful\\ndisplay of quality appeals!\\pThis concludes all judging!\\nThank you for your fine efforts!",
+    "pt": "Obrigada a todos por apresentações\\ntão maravilhosas!\\pAssim encerramos todas as\\navaliações!\\lObrigada pelo belo esforço!"
+  },
+  "ContestHall_Text_JudgeLooksReady": {
+    "en": "Now, all that remains is the pulse-\\npounding proclamation of the winner.\\pThe JUDGE looks ready to make\\nthe announcement!",
+    "pt": "Agora só falta o anúncio do\\nvencedor, de fazer o coração\\ldisparar.\\pO juiz parece pronto para fazer o\\nanúncio!"
+  },
+  "ContestHall_Text_WeWillNowDeclareWinner": {
+    "en": "JUDGE: We will now declare the winner!",
+    "pt": "Juiz: Vamos agora anunciar quem\\nvenceu!"
+  },
+  "ContestHall_Text_CongratsTrainerXandMon": {
+    "en": "MC: Entry No. {STR_VAR_2}!\\p{STR_VAR_3} and {STR_VAR_1},\\ncongratulations!",
+    "pt": "Apresentadora: Nº {STR_VAR_2}!\\p{STR_VAR_3} e {STR_VAR_1}, parabéns!"
+  },
+  "ContestHall_Text_CongratsPleaseCompeteAgain": {
+    "en": "MC: Congratulations!\\nPlease do compete again!",
+    "pt": "Apresentadora: Parabéns!\\nVolte a competir, por favor!"
+  },
+  "ContestHall_Text_AcceptYourPrize": {
+    "en": "MC: Here you are!\\nPlease accept your prize!",
+    "pt": "Apresentadora: Aqui está!\\nReceba o seu prêmio, por favor!"
+  },
+  "ContestHall_Text_ConferRibbonAsPrize": {
+    "en": "We confer on you this RIBBON\\nas your prize!",
+    "pt": "Nós lhe concedemos esta Fita como\\nprêmio!"
+  },
+  "ContestHall_Text_ReceivedRibbon": {
+    "en": "{PLAYER} received a RIBBON.",
+    "pt": "{PLAYER} recebeu uma Fita."
+  },
+  "ContestHall_Text_PutRibbonOnMon": {
+    "en": "{PLAYER} put the RIBBON on\\n{STR_VAR_1}.",
+    "pt": "{PLAYER} colocou a Fita em {STR_VAR_1}."
+  },
+  "ContestHall_Text_PickUpPrizeAtCounterLater": {
+    "en": "Please pick up your prize at\\nthe reception counter later.\\lPlease do compete again!",
+    "pt": "Busque o seu prêmio na recepção mais\\ntarde, por favor.\\lVolte a competir!"
+  },
+  "ContestHall_Text_OnlyRegister4Players": {
+    "en": "I only register four players for\\nPOKéMON CONTESTS.\\pIf three other players link up, all\\nfour may enter the same CONTEST.\\pWould you like to take part?",
+    "pt": "Eu só registro quatro jogadores nos\\nConcursos Pokémon.\\pSe outros três jogadores se\\nconectarem, os quatro podem\\lparticipar do mesmo Concurso.\\pQuer participar?"
+  },
+  "LilycoveCity_ContestLobby_Text_ProgressWillBeSaved": {
+    "en": "Before entering a CONTEST, your\\nprogress will be saved.",
+    "pt": "Antes de entrar num Concurso, o seu\\nprogresso será salvo."
+  },
+  "LilycoveCity_ContestLobby_Text_ParticipateAnotherTime": {
+    "en": "We hope you will participate another\\ntime.",
+    "pt": "Esperamos que você participe outra\\nhora."
+  },
+  "LilycoveCity_ContestLobby_Text_EnterContest2": {
+    "en": "Would you like to enter a CONTEST?",
+    "pt": "Quer participar de um Concurso?"
+  },
+  "LilycoveCity_ContestLobby_Text_Explain4PlayerContest": {
+    "en": "When four players are ready, connect\\nover a Game Link cable, and register\\lwith me, please.\\pPlease choose the same CONTEST\\nas your fellow contestants.\\pThe CONTEST begins as soon as all\\nplayers register their entry.\\pAfter that, the usual CONTEST rules\\napply.",
+    "pt": "Quando os quatro jogadores estiverem\\nprontos, conectem-se com um cabo\\lGame Link e façam a inscrição\\lcomigo, por favor.\\pEscolha o mesmo Concurso que os\\noutros participantes.\\pO Concurso começa assim que todos os\\njogadores fizerem a inscrição.\\pDepois disso, valem as regras\\nnormais dos Concursos."
+  },
+  "LilycoveCity_ContestLobby_Text_EnterWhichContest2": {
+    "en": "Which CONTEST would you like to enter?",
+    "pt": "De qual Concurso você quer\\nparticipar?"
+  },
+  "LilycoveCity_ContestLobby_Text_EnterWhichPokemon2": {
+    "en": "Which POKéMON would you like to enter?",
+    "pt": "Qual Pokémon você quer\\ninscrever?"
+  },
+  "LilycoveCity_ContestLobby_Text_Transmitting": {
+    "en": "Transmitting…",
+    "pt": "Transmitindo…"
+  },
+  "LilycoveCity_ContestLobby_Text_TransmissionError": {
+    "en": "Transmission error…",
+    "pt": "Erro de transmissão…"
+  },
+  "LilycoveCity_ContestLobby_Text_PlayersChoseDifferentContest": {
+    "en": "You may have chosen a different\\nCONTEST than another player.",
+    "pt": "Você pode ter escolhido um Concurso\\ndiferente do de outro jogador."
+  },
+  "LilycoveCity_ContestLobby_Text_PlayersMadeDifferentChoice": {
+    "en": "You may have made a different\\nchoice than another player.",
+    "pt": "Você pode ter feito uma escolha\\ndiferente da de outro jogador."
+  },
+  "LilycoveCity_ContestLobby_Text_PleaseWaitBButtonCancel": {
+    "en": "Please wait.\\n… … B Button: Cancel",
+    "pt": "Aguarde, por favor.\\n… …"
+  },
+  "LilycoveCity_ContestLobby_Text_ParticipateAnotherTime2": {
+    "en": "We hope you will participate another\\ntime.",
+    "pt": "Esperamos que você participe outra\\nhora."
+  },
+  "LilycoveCity_ContestLobby_Text_TransmissionErrorTryAgain": {
+    "en": "Transmission error.\\nPlease try again.",
+    "pt": "Erro de transmissão.\\nTente de novo, por favor."
+  },
+  "LilycoveCity_ContestLobby_Text_YourMonIsEntryNumX": {
+    "en": "Your POKéMON will be entered in\\nthe CONTEST.\\pYour POKéMON is Entry No. {STR_VAR_2}.",
+    "pt": "O seu Pokémon será inscrito no\\nConcurso.\\pO seu Pokémon é o nº {STR_VAR_2}."
+  },
+  "LilycoveCity_ContestLobby_Text_ContestBeginShortly": {
+    "en": "The CONTEST will begin shortly.",
+    "pt": "O Concurso vai começar em breve."
+  },
+  "LilycoveCity_ContestLobby_Text_LinkContestReception": {
+    "en": "Welcome! This is the POKéMON CONTEST\\nlink reception counter.\\pYou may enter CONTESTS together with\\none or more friends.",
+    "pt": "Boas-vindas! Esta é a recepção da\\nconexão dos Concursos Pokémon.\\pVocê pode participar de Concursos\\njunto com um ou mais amigos."
+  },
+  "LilycoveCity_ContestLobby_Text_WhichTopic2": {
+    "en": "Which topic would you like?",
+    "pt": "Qual assunto você quer?"
+  },
+  "LilycoveCity_ContestLobby_Text_EnterContest3": {
+    "en": "Would you like to enter a CONTEST?",
+    "pt": "Quer participar de um Concurso?"
+  },
+  "LilycoveCity_ContestLobby_Text_EnterWhichContest3": {
+    "en": "Which CONTEST would you like to enter?",
+    "pt": "De qual Concurso você quer\\nparticipar?"
+  },
+  "LilycoveCity_ContestLobby_Text_MonInNoCondition2": {
+    "en": "Your POKéMON appears to be in no\\ncondition to take part in a CONTEST…",
+    "pt": "Parece que o seu Pokémon não está em\\ncondições de participar de um\\lConcurso…"
+  },
+  "LilycoveCity_ContestLobby_Text_EggCannotTakePart2": {
+    "en": "I'm sorry, but an EGG cannot take part\\nin a POKéMON CONTEST.",
+    "pt": "Desculpe, mas um ovo não pode\\nparticipar de um Concurso Pokémon."
+  },
+  "LilycoveCity_ContestLobby_Text_EnterWhichPokemon3": {
+    "en": "Which POKéMON would you like to enter?",
+    "pt": "Qual Pokémon você quer\\ninscrever?"
+  },
+  "LilycoveCity_ContestLobby_Text_PleaseDecideLinkLeader": {
+    "en": "Please decide which of you will\\nbecome the GROUP LEADER.\\pThe other players must then choose\\n“JOIN GROUP.”",
+    "pt": "Decidam qual de vocês será\\no Líder do Grupo.\\pOs outros jogadores devem então escolher\\n\"Entrar no Grupo\"."
+  },
+  "LilycoveCity_ContestLobby_Text_PlayerAt4PCounterUseGMode": {
+    "en": "At least one player has entered using\\nthe 4-player reception counter.\\pThere must be four players connected\\nusing a GBA Game Link cable.\\pWhen the four players are ready,\\nselect G-MODE (GLOBAL MODE),\\lthen register to enter again, please.",
+    "pt": "Pelo menos um jogador entrou pela\\nrecepção de 4 jogadores.\\pÉ preciso que quatro jogadores\\nestejam conectados com um cabo Game\\lLink do GBA.\\pQuando os quatro jogadores estiverem\\nprontos, escolha o G-Mode (Global\\lMode) e faça a inscrição de novo,\\lpor favor."
+  },
+  "LilycoveCity_ContestLobby_Text_ExplainLinkContest": {
+    "en": "This is a CONTEST for two to four\\nplayers linked using a Wireless\\lAdapter or a GBA Game Link cable.\\pParticipants are first asked to choose\\nthe mode they wish to enter.\\pThere are two different modes.\\pE-MODE (EMERALD MODE) is for\\ntwo to four players, each with a\\lPOKéMON Emerald Game Pak.\\pG-MODE (GLOBAL MODE) is only for\\nfour players, each with a POKéMON\\lEmerald, Ruby, or Sapphire Game Pak.\\pThe players should discuss which mode\\nthey want, then choose the same mode.\\pOnce all the players have chosen\\nthe same CONTEST in the same mode,\\lthe entry registration is complete.\\pAfter that, a CONTEST will start in\\nthe usual manner.",
+    "pt": "Este é um Concurso para dois a\\nquatro jogadores conectados com um\\lAdaptador Wireless ou um cabo Game\\lLink do GBA.\\pPrimeiro, os participantes escolhem\\no modo em que querem entrar.\\pExistem dois modos diferentes.\\pO E-Mode (Emerald Mode) é para dois\\na quatro jogadores, cada um com um\\lGame Pak do Pokémon Emerald.\\pO G-Mode (Global Mode) é só para\\nquatro jogadores, cada um com um\\lGame Pak do Pokémon Emerald, Ruby ou\\lSapphire.\\pOs jogadores devem combinar qual\\nmodo querem e escolher o mesmo.\\pQuando todos os jogadores tiverem\\nescolhido o mesmo Concurso no mesmo\\lmodo, a inscrição está completa.\\pDepois disso, o Concurso começa\\nnormalmente."
+  },
+  "LilycoveCity_ContestLobby_Text_ExplainEMode": {
+    "en": "In E-MODE (EMERALD MODE),\\na LINK CONTEST can be held with\\ltwo to four players. Each player must\\lhave a POKéMON Emerald Game Pak.\\pThe players must be linked with each\\nother using Wireless Adapters or\\lGBA Game Link cables.\\pIf there are fewer than four players,\\nTRAINERS in the hall will join to fill\\lthe 4-player CONTEST lineup.\\pPlease be aware that E-MODE is not\\navailable in POKéMON Ruby or Sapphire.",
+    "pt": "No E-Mode (Emerald Mode), dá para\\nfazer um Concurso em conexão com\\ldois a quatro jogadores. Cada\\ljogador precisa ter um Game Pak do\\lPokémon Emerald.\\pOs jogadores precisam estar\\nconectados com Adaptadores Wireless\\lou cabos Game Link do GBA.\\pSe houver menos de quatro jogadores,\\nTreinadores do salão entram para\\lcompletar os quatro participantes do\\lConcurso.\\pAtenção: o E-Mode não está\\ndisponível no Pokémon Ruby nem no\\lSapphire."
+  },
+  "LilycoveCity_ContestLobby_Text_ExplainGMode": {
+    "en": "G-MODE (GLOBAL MODE) is specifically\\nfor four players who are linked using\\lGBA Game Link cables.\\pEach player must have a POKéMON\\nEmerald, Ruby, or Sapphire Game Pak.\\pThe CONTEST starts after all players\\nchoose G-MODE (POKéMON Emerald) or\\lenter through the 4-player reception\\lcounter (POKéMON Ruby or Sapphire).",
+    "pt": "O G-Mode (Global Mode) é feito\\nespecialmente para quatro jogadores\\lconectados com cabos Game Link do\\lGBA.\\pCada jogador precisa ter um Game Pak\\ndo Pokémon Emerald, Ruby ou\\lSapphire.\\pO Concurso começa depois que todos\\nos jogadores escolhem o G-Mode\\l(Pokémon Emerald) ou entram pela\\lrecepção de 4 jogadores (Pokémon\\lRuby ou Sapphire)."
+  },
+  "LilycoveCity_ContestLobby_Text_NoWirelessAdapterInGMode": {
+    "en": "I'm terribly sorry.\\pG-MODE does not function\\nwith Wireless Adapters.\\pPlease select E-MODE or try\\nagain using a GBA Game Link cable.",
+    "pt": "Sinto muitíssimo.\\pO G-Mode não funciona com\\nAdaptadores Wireless.\\pEscolha o E-Mode ou tente de novo\\ncom um cabo Game Link do GBA."
+  },
+  "LilycoveCity_ContestLobby_Text_WhichContestMode": {
+    "en": "Which CONTEST MODE would you like\\nto enter?",
+    "pt": "Em qual modo de Concurso você quer\\nentrar?"
+  },
+  "ContestHall_Text_GettingStartedWireless": {
+    "en": "MC: Hello! We're just getting started\\nwith a 4-player linked POKéMON\\l{STR_VAR_2}!",
+    "pt": "Apresentadora: Olá! Estamos\\ncomeçando agora um {STR_VAR_2} Pokémon\\lcom 4 jogadores conectados!"
+  },
+  "ContestHall_Text_ParticipantsAsFollows": {
+    "en": "The participating TRAINERS and their\\nPOKéMON are as follows:",
+    "pt": "Os Treinadores participantes e os\\nseus Pokémon são os seguintes:"
+  },
+  "ContestHall_Text_WeveSeenContestants": {
+    "en": "MC: We've just seen the four POKéMON\\ncontestants.\\pNow it's time for primary judging!",
+    "pt": "Apresentadora: Acabamos de ver os\\nquatro Pokémon participantes.\\pAgora é a hora da primeira\\navaliação!"
+  },
+  "ContestHall_Text_AudienceWillVote": {
+    "en": "The audience will vote on their\\nfavorite POKéMON contestants.",
+    "pt": "A plateia vai votar no seu Pokémon\\nfavorito."
+  },
+  "ContestHall_Text_LetVotingBegin": {
+    "en": "Without any further ado,\\nlet the voting begin!",
+    "pt": "Sem mais demora, que comece a\\nvotação!"
+  },
+  "ContestHall_Text_VotingComplete": {
+    "en": "Voting is now complete!\\pWhile the votes are being tallied,\\nlet's move on to secondary judging!",
+    "pt": "A votação terminou!\\pEnquanto os votos são contados,\\nvamos passar para a segunda\\lavaliação!"
+  },
+  "ContestHall_Text_SecondStageOfJudging": {
+    "en": "The second stage of judging is\\nthe much-anticipated appeal time!\\pMay the contestants amaze us with\\nsuperb appeals of dazzling moves!",
+    "pt": "A segunda etapa é a tão esperada\\nhora das apresentações!\\pQue os participantes nos surpreendam\\ncom apresentações magníficas de\\lgolpes deslumbrantes!"
+  },
+  "ContestHall_Text_LetsAppeal": {
+    "en": "Let's see a little enthusiasm!\\nLet's appeal!",
+    "pt": "Vamos lá, quero ver animação!\\nQue comecem as apresentações!"
+  }
+}

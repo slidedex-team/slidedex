@@ -57,6 +57,13 @@
       "when": 1797972211767,
       "tag": "0007_sono_e_atributos",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797979243407,
+      "tag": "0008_saves_por_regiao",
+      "breakpoints": true
     }
   ]
 }

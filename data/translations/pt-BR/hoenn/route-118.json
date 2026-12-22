@@ -1,0 +1,38 @@
+{
+  "Route118_Text_StevenQuestions": {
+    "en": "STEVEN: Hi, {PLAYER}{KUN}!\\pIt's me, STEVEN!\\nWe met in the cave near DEWFORD.\\pHave you met many kinds of POKéMON\\nsince I last saw you?\\pThere are many, many kinds of POKéMON\\nin this wide world of ours.\\pIf you wanted to raise only your\\nfavorites, that's fine.\\pPerhaps you find it more fun to raise\\nall sorts of POKéMON.\\pAs a TRAINER of POKéMON,\\nwhat do you think?\\pOf course, it's not any of my business.\\pIt would be nice if we were to meet\\nagain somewhere.",
+    "pt": "Steven: Olá, {PLAYER}{KUN}!\\pSou eu, Steven!\\nNós nos conhecemos na caverna perto\\lde Dewford.\\pVocê encontrou muitos tipos de\\nPokémon desde a última vez que nos\\lvimos?\\pExistem muitos, muitos tipos de\\nPokémon neste nosso mundo tão\\lgrande.\\pSe você quiser criar só os seus\\nfavoritos, tudo bem.\\pTalvez você ache mais divertido\\ncriar todo tipo de Pokémon.\\pComo Treinador de Pokémon, o que\\nvocê acha?\\pClaro, isso não é da minha conta.\\pSeria bom se nos encontrássemos de\\nnovo em algum lugar."
+  },
+  "Route118_Text_YouAgreeGoodRodIsGood": {
+    "en": "Hmm!\\nA GOOD ROD is really good!\\pWouldn't you agree?",
+    "pt": "Hmm!\\nUma Good Rod é boa mesmo!\\pVocê não concorda?"
+  },
+  "Route118_Text_IdenticalMindsTakeThis": {
+    "en": "Hmm!\\nWe're of identical minds!\\pHmm!\\nTake this GOOD ROD!",
+    "pt": "Hmm!\\nNós pensamos igualzinho!\\pHmm!\\nLeve esta Good Rod!"
+  },
+  "Route118_Text_TryYourLuckFishing": {
+    "en": "Wherever there's water, try your luck\\nat fishing.",
+    "pt": "Onde houver água, tente a sorte na\\npesca."
+  },
+  "Route118_Text_DontYouLikeToFish": {
+    "en": "Don't you like to fish?",
+    "pt": "Você não gosta de pescar?"
+  },
+  "Route118_Text_TryCatchingMonWithGoodRod": {
+    "en": "Try catching all sorts of POKéMON\\nwith your GOOD ROD.",
+    "pt": "Tente pegar todo tipo de Pokémon com\\na sua Good Rod."
+  },
+  "Route118_Text_CanCrossRiversWithSurf": {
+    "en": "Even if there isn't a boat, you can\\ncross rivers and the sea if you have\\la POKéMON that knows SURF.\\pPOKéMON can be counted on to do so\\nmuch!",
+    "pt": "Mesmo sem barco, dá para atravessar\\nos rios e o mar se você tiver um\\lPokémon que saiba Surf.\\pDá para contar com os Pokémon para\\ntanta coisa!"
+  },
+  "Route118_Text_RouteSignMauville": {
+    "en": "ROUTE 118\\n{LEFT_ARROW} MAUVILLE CITY",
+    "pt": "Rota 118\\n{LEFT_ARROW} Mauville City"
+  },
+  "Route118_Text_RouteSign119": {
+    "en": "ROUTE 118\\n{UP_ARROW} ROUTE 119",
+    "pt": "Rota 118\\n{UP_ARROW} Rota 119"
+  }
+}

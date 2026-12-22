@@ -33,14 +33,17 @@ export interface SceneFrame {
   text: string;
   speaker?: Speaker;
   map: string;
-  player: Position;
-  objects: (Position & { id: string; gfx: string })[];
+  /** elevation: a altura (state.player.elevation); em Hoenn ela decide se a pessoa passa por cima ou por baixo da ponte. */
+  player: Position & { elevation?: number };
+  objects: (Position & { id: string; gfx: string; elevation?: number })[];
   /** showmonpic: foto do Pokémon numa janela na tela (posição em tiles da tela do GBA). */
   monPic?: { species: number; x: number; y: number; fossil?: "kabutops" | "aerodactyl" };
   /** Blocos trocados por setmetatile no mapa atual. */
   tiles?: TileOverrides;
-  /** Como o jogador aparece: surfando na prancha ou de Bicycle. */
-  avatar?: "surf" | "bike";
+  /** Como o jogador aparece: surfando na prancha ou de Bicycle ("bike" é a Mach Bike em Hoenn); os outros são só de Hoenn. */
+  avatar?: "surf" | "bike" | "acro-bike" | "dive" | "fishing" | "field-move";
+  /** O clima de agora (setweather, coord de clima); sem ele, o do mapa. */
+  weather?: string;
   /** Caverna escura sem Flash: só o pedacinho em volta do jogador aparece. */
   dark?: boolean;
   /** showmoneybox / showcoinsbox: as caixas de dinheiro e de fichas na tela. */
@@ -94,6 +97,10 @@ export type ScriptPause =
       ereader?: boolean;
     }
   | { kind: "mart"; items: string[] }
+  /** ChooseStarter: a mala do Prof. Birch com as três Poké Balls (VAR_RESULT = 0 Treecko, 1 Torchic, 2 Mudkip). */
+  | { kind: "starter"; /** A Poké Ball escolhida, esperando o "Você escolhe este POKéMON?". */ pick?: number }
+  /** O relógio de parede do quarto: StartWallClock (set) acerta a hora; Special_ViewWallClock só mostra. */
+  | { kind: "clock"; set: boolean; /** Os ponteiros (minutos do dia; começam às 10:00) e a pergunta "A hora está certa?". */ minutes?: number; confirm?: boolean }
   /** TryBecomeLinkLeader / TryJoinLinkGroup nos minijogos sem fio: o jogador chama os outros treinadores do servidor. */
   | { kind: "minigame"; game: MinigameKind }
   /** ShowEasyChatScreen (EASY_CHAT_TYPE_PROFILE): o jogador escreve as 4 palavras do perfil ou desiste. */
@@ -145,7 +152,7 @@ export type ScriptPause =
    * StartLegendaryBattle: os pássaros e o Mewtwo. StartMarowakBattle: o Fantasma da Pokémon Tower (sem a Silph Scope
    * ninguém consegue lutar; com ela é o Marowak).
    */
-  | { kind: "wild"; species: number; level: number; item?: string; legendary?: boolean; marowak?: boolean; /** setwildbattle: CreateMon sem o sorteio de natureza do encontro aleatório */ scripted?: boolean }
+  | { kind: "wild"; species: number; level: number; item?: string; legendary?: boolean; marowak?: boolean; /** setwildbattle: CreateMon sem o sorteio de natureza do encontro aleatório */ scripted?: boolean; /** BATTLE_TYPE_FIRST_BATTLE: o Zigzagoon da Route 101 (não dá para fugir, e perder não faz desmaiar). */ first?: true }
   /** playslotmachine: a slot machine do Game Corner aberta até o jogador sair. */
   | { kind: "slots"; machine: SlotMachine; /** A tabela de combinações (◀▶ COMBOS) aberta. */ help?: boolean }
   /** Batalha que o jogador só assiste (StartOldManTutorialBattle): o GIF e "Continuar" segue o script. */
@@ -309,6 +316,8 @@ export interface SceneMove {
 
 export interface CampaignState {
   version: 1;
+  /** A região do save; sem ela, Kanto. */
+  region?: "hoenn";
   map: string;
   player: Position & { elevation: number };
   flags: string[];
@@ -316,7 +325,7 @@ export interface CampaignState {
   /** setobjectxyperm / setobjectmovementtype: posições guardadas por mapa. */
   objectPerm: Record<string, Record<string, Position>>;
   /** Estado só do mapa atual (some ao trocar de mapa). */
-  session: { objects: Record<string, Position>; hidden: string[]; shown: string[]; monPic?: { species: number; x: number; y: number; fossil?: "kabutops" | "aerodactyl" }; /** setmetatile: só até sair do mapa, como no jogo. */ tiles?: TileOverrides; /** gSaveBlock1Ptr->trainerRematches: quem levantou a mão para o VS Seeker (fase da revanche). */ rematches?: Record<string, number>; /** Caixas de dinheiro e fichas abertas pelo script. */ boxes?: Boxes; /** FLAG_SYS_VS_SEEKER_CHARGING: passos desde que o VS Seeker achou revanches. */ vsCharge?: number; /** Itens escondidos (índice do bg) que o Itemfinder já mostrou neste mapa. */ revealed?: number[]; /** Quem saiu com removeobject (e tinha flag): volta quando a flag é limpa e a câmera anda perto dele (TrySpawnObjectEvents). */ removed?: string[]; /** A passagem à frente que a seta perguntou se é para atravessar. */ passage?: { key: string; label: string; x: number; y: number }; /** SetUpTrainerMovement (e o trainer_see.c): os treinadores que viraram para o jogador ao começar a batalha ficam olhando para lá (MOVEMENT_TYPE_FACE_<lado>) até sair do mapa. */ facing?: string[]; /** Os últimos caminhos que as pessoas do mapa andaram nas cenas (applymovement, o treinador que vem até você, a pedra empurrada): o site mostra a pessoa andando por eles. n cresce a cada um. Ficam ao trocar de mapa (a cena que termina numa porta). */ moves?: SceneMove[] };
+  session: { /** setweather: o clima que o script pôs no mapa (WEATHER_*), até sair dele. */ weather?: string; objects: Record<string, Position>; hidden: string[]; shown: string[]; monPic?: { species: number; x: number; y: number; fossil?: "kabutops" | "aerodactyl" }; /** setmetatile: só até sair do mapa, como no jogo. */ tiles?: TileOverrides; /** gSaveBlock1Ptr->trainerRematches: quem levantou a mão para o VS Seeker (fase da revanche). */ rematches?: Record<string, number>; /** Caixas de dinheiro e fichas abertas pelo script. */ boxes?: Boxes; /** FLAG_SYS_VS_SEEKER_CHARGING: passos desde que o VS Seeker achou revanches. */ vsCharge?: number; /** Itens escondidos (índice do bg) que o Itemfinder já mostrou neste mapa. */ revealed?: number[]; /** Quem saiu com removeobject (e tinha flag): volta quando a flag é limpa e a câmera anda perto dele (TrySpawnObjectEvents). */ removed?: string[]; /** A passagem à frente que a seta perguntou se é para atravessar. */ passage?: { key: string; label: string; x: number; y: number }; /** SetUpTrainerMovement (e o trainer_see.c): os treinadores que viraram para o jogador ao começar a batalha ficam olhando para lá (MOVEMENT_TYPE_FACE_<lado>) até sair do mapa. */ facing?: string[]; /** Os últimos caminhos que as pessoas do mapa andaram nas cenas (applymovement, o treinador que vem até você, a pedra empurrada): o site mostra a pessoa andando por eles. n cresce a cada um. Ficam ao trocar de mapa (a cena que termina numa porta). */ moves?: SceneMove[] };
   respawn: string;
   /** OPTION do menu do jogo (gSaveBlock2Ptr->optionsBattleStyle): "set" não pergunta se quer trocar quando o treinador manda o próximo. */
   options?: {
@@ -402,6 +411,11 @@ export interface CampaignState {
   /** gSaveBlock1Ptr->dynamicWarp: para onde levam as saídas MAP_DYNAMIC (a porta dos elevadores). */
   /** setwarp: destino do próximo WarpIntoMap. */
   setWarp?: { map: string; x: number; y: number };
+  /** setdivewarp e setholewarp: para onde o Dive e o buraco do chão levam neste mapa. */
+  diveWarp?: { map: string; x: number; y: number };
+  holeWarp?: { map: string; x: number; y: number };
+  /** gLastUsedWarp: o mapa de onde saiu no último warp. */
+  lastWarpMap?: string;
   dynamicWarp?: { map: string; warp?: number; x?: number; y?: number };
   /** Os times do Hall of Fame (HALL_OF_FAME_MAX_TEAMS = 50, o mais antigo sai). */
   hallOfFame?: HallOfFameTeam[];
@@ -438,6 +452,29 @@ const KANTO_HIDDEN = [
 /** Save que já recebeu as flags de KANTO_HIDDEN (os scripts limpam algumas depois, e elas não podem voltar). */
 const KANTO_FLAGS_DONE = "FLAG_SLIDEDEX_KANTO_FLAGS";
 
+/**
+ * WarpToTruck (new_game.c do Emerald): o caminhão da mudança. As flags do começo (EventScript_ResetAllMapFlags) são postas
+ * pelo próprio script, quando o save nasce (openSession).
+ */
+export function newHoennGame(): CampaignState {
+  return {
+    version: 1,
+    region: "hoenn",
+    map: "MAP_INSIDE_OF_TRUCK",
+    player: { x: 2, y: 2, facing: "down", elevation: 3 },
+    flags: [],
+    vars: {},
+    objectPerm: {},
+    session: { objects: {}, hidden: [], shown: [] },
+    respawn: "HEAL_LOCATION_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F",
+    encounter: { steps: 0, buff: 0, prevBehavior: 0 },
+    frames: [],
+    strVars: {},
+    pcItems: { potion: 1 },
+    playClock: true,
+  };
+}
+
 /** EventScript_ResetAllMapFlags e a cama do quarto. */
 export function newGame(): CampaignState {
   return {
@@ -461,6 +498,7 @@ export function newGame(): CampaignState {
 
 /** Saves de antes de um trecho novo da campanha: as flags que o começo do jogo liga e que o save ainda não tem. */
 export function upgradeState(state: CampaignState): void {
+  if (state.region) return;
   // saves de antes do PC de itens: a Potion do quarto continua lá se ainda não foi retirada
   state.pcItems ??= state.flags.includes("FLAG_SLIDEDEX_BEDROOM_PC_POTION") ? {} : { potion: 1 };
   // o ajudante do Oak em Pewter só aparece depois do Brock

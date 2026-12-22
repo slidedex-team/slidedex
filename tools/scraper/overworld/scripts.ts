@@ -1,5 +1,4 @@
 import path from "node:path";
-import { paths } from "../../../src/shared/paths.js";
 import { writeFileAtomic } from "../lib/fs.js";
 import type { DecompSource } from "../decomp/source.js";
 
@@ -47,6 +46,11 @@ function splitArgs(text: string): string[] {
 
 /** Símbolos do build do FireRed (make firered): sem LEAFGREEN nem BUGFIX. */
 const DEFINED = new Set(["FIRERED"]);
+/**
+ * Símbolos do Emerald: sem BUGFIX, como o cartucho. O UBFIX só troca um copyvar que lê fora da memória (e dá 1 no console)
+ * pelo setvar com o 1.
+ */
+const EMERALD_DEFINED = new Set(["UBFIX"]);
 const BUILD_VALUES: Record<string, number> = { REVISION: 0, FIRERED: 1, LEAFGREEN: 0, BUGFIX: 0 };
 
 function evaluateCondition(expression: string): boolean {
@@ -56,7 +60,7 @@ function evaluateCondition(expression: string): boolean {
 }
 
 /** Lê um .inc/.s de script: rótulos, comandos, .string e .2byte. */
-export function parseScriptFile(source: string, into: CampaignScripts): void {
+export function parseScriptFile(source: string, into: CampaignScripts, defined = DEFINED): void {
   const equ = new Map<string, string>();
   const macros = new Map<string, string[]>();
   let macro: { name: string; body: string[] } | null = null;
@@ -78,7 +82,7 @@ export function parseScriptFile(source: string, into: CampaignScripts): void {
         if (top) top.value = !top.value;
       } else {
         const expression = rest!.replace(/@.*$/, "").trim();
-        const value = kind === "if" ? evaluateCondition(expression) : DEFINED.has(expression.split(/\s+/)[0]!) === (kind === "ifdef");
+        const value = kind === "if" ? evaluateCondition(expression) : defined.has(expression.split(/\s+/)[0]!) === (kind === "ifdef");
         conditions.push({ value });
       }
       continue;
@@ -123,7 +127,10 @@ export function parseScriptFile(source: string, into: CampaignScripts): void {
     textLabel = null;
     const [name, ...rest] = line.split(/\s+/);
     if (!name || (name.startsWith(".") && name !== ".2byte") || SKIP_DIRECTIVES.has(name)) continue;
-    const args = splitArgs(rest.join(" ")).map((arg) => equ.get(arg) ?? arg);
+    const args = splitArgs(rest.join(" ")).map((arg) => {
+      while (equ.has(arg)) arg = equ.get(arg)!;
+      return arg;
+    });
     (into.scripts[label] ??= []).push([name, ...args]);
   }
 }
@@ -132,16 +139,43 @@ export function parseScriptFile(source: string, into: CampaignScripts): void {
  * Compila os scripts e textos que a campanha usa: os dos mapas da campanha e tudo o que eles alcançam nos scripts
  * comuns (event_scripts.s e data/scripts, data/text).
  */
-export async function compileCampaignScripts(source: DecompSource, mapNames: string[], roots: string[]): Promise<CampaignScripts & { missing: string[] }> {
+export async function compileCampaignScripts(source: DecompSource, mapNames: string[], roots: string[], sharedScripts = new Map<string, string>()): Promise<CampaignScripts & { missing: string[] }> {
   const all: CampaignScripts = { scripts: {}, texts: {}, next: {} };
+  const emerald = source.repo === "pokeemerald";
+  const defined = emerald ? EMERALD_DEFINED : DEFINED;
   const events = await source.read("data/event_scripts.s");
-  parseScriptFile(events, all);
-  const includes = [...events.matchAll(/\.include "(data\/(?:scripts|text)\/[^"]+)"/g)].map((match) => match[1]!);
-  for (const file of new Set(includes)) parseScriptFile(await source.read(file), all);
+  parseScriptFile(events, all, defined);
+  // um arquivo incluído pode incluir outros (secret_base.inc traz os textos dos treinadores e o TM Secret Power)
+  const includesOf = (text: string) => [...text.matchAll(/\.include "(data\/(?:scripts|text)\/[^"]+)"/g)].map((match) => match[1]!);
+  const includes = new Set(includesOf(events));
+  for (const file of includes) {
+    const text = await source.read(file);
+    parseScriptFile(text, all, defined);
+    for (const nested of includesOf(text)) includes.add(nested);
+  }
   // data/text/braille.inc: as mensagens em braille (braillemessage) do Dotted Hole, de Ruin Valley e das câmaras de Tanoby
   for (const match of (await source.read("data/text/braille.inc")).matchAll(/^(\w+)::\s*\.braille "([^"]*)"/gm)) all.texts[match[1]!] = match[2]!.replace(/\$$/, "");
+  if (emerald) {
+    for (const match of (await source.read("data/text/braille.inc")).matchAll(/^(\w+)::?\s*(?:brailleformat [^\n]*\s*)?((?:\.braille "[^"]*"\s*)+)/gm)) {
+      all.texts[match[1]!] = [...match[2]!.matchAll(/"([^"]*)"/g)].map((line) => line[1]!).join("").replace(/\$$/, "");
+      delete all.scripts[match[1]!];
+    }
+    // textos do código C que os scripts mostram
+    for (const match of (await source.read("src/strings.c")).matchAll(/^const u8 (gText_\w+)\[\]\s*=\s*_\(((?:\s*"(?:[^"\\]|\\.)*")+)\s*\);/gm)) {
+      all.texts[match[1]!] ??= [...match[2]!.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((line) => line[1]!).join("");
+    }
+  }
   for (const name of mapNames) {
-    parseScriptFile(await source.read("data/maps/" + name + "/scripts.inc"), all);
+    const shared = sharedScripts.get(name);
+    if (shared) {
+      // o das Secret Bases já veio de data/scripts/shared_secret_base.inc
+      if (!all.scripts[shared + "_MapScripts"]) parseScriptFile(await source.read("data/maps/" + shared + "/scripts.inc"), all, defined);
+      all.scripts[name + "_MapScripts"] = all.scripts[shared + "_MapScripts"]!;
+      continue;
+    }
+    parseScriptFile(await source.read("data/maps/" + name + "/scripts.inc"), all, defined);
+    // no Emerald as falas ficam no próprio scripts.inc
+    if (emerald) continue;
     // mapas sem fala nenhuma (MtMoon_B1F) não têm text.inc
     const texts = await source.read("data/maps/" + name + "/text.inc").catch(() => "");
     parseScriptFile(texts, all);
@@ -149,6 +183,8 @@ export async function compileCampaignScripts(source: DecompSource, mapNames: str
   const used: CampaignScripts = { scripts: {}, texts: {}, next: {} };
   const missing = new Set<string>();
   const queue = [...roots];
+  // os scripts e textos que o código C do Emerald chama pelo nome (Match Call, TV, Battle Frontier, treinadores…)
+  if (emerald) for (const match of (await source.read("include/event_scripts.h")).matchAll(/^extern const u8 (\w+)\[\];/gm)) if (all.scripts[match[1]!] || all.texts[match[1]!] !== undefined) queue.push(match[1]!);
   const seen = new Set<string>();
   while (queue.length) {
     const label = queue.pop()!;
@@ -164,12 +200,12 @@ export async function compileCampaignScripts(source: DecompSource, mapNames: str
     }
     if (commands) {
       used.scripts[label] = commands;
-      for (const [, ...args] of commands) for (const arg of args) if (/^[A-Z][A-Za-z0-9]*_[A-Za-z0-9_]*[a-z][A-Za-z0-9_]*$/.test(arg) || /^(EventScript|Text|Std|Common|Movement)_/.test(arg)) queue.push(arg);
+      for (const [, ...args] of commands) for (const arg of args) if ((emerald && (all.scripts[arg] || all.texts[arg] !== undefined)) || /^[A-Z][A-Za-z0-9]*_[A-Za-z0-9_]*[a-z][A-Za-z0-9_]*$/.test(arg) || /^(EventScript|Text|Std|Common|Movement)_/.test(arg)) queue.push(arg);
     } else if (all.texts[label] === undefined && /[a-z]/.test(label) && !/^(gText|gStd|s[A-Z])/.test(label)) missing.add(label);
   }
   return { ...used, missing: [...missing].sort() };
 }
 
-export async function writeCampaignScripts(compiled: CampaignScripts): Promise<void> {
-  await writeFileAtomic(path.join(paths.generatedData, "campaign-scripts.json"), JSON.stringify(compiled));
+export async function writeCampaignScripts(compiled: CampaignScripts, directory: string): Promise<void> {
+  await writeFileAtomic(path.join(directory, "campaign-scripts.json"), JSON.stringify(compiled));
 }
