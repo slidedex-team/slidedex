@@ -12,6 +12,7 @@ import { mapChange } from "./client/map/follow.js";
 import { EventBus, LIVE_PROTOCOL, parseClientMessage } from "./live.js";
 import { createSite, createSiteServer, type Site } from "./server.js";
 import { TravelRequests } from "./travel.js";
+import { until } from "../testing/until.js";
 
 const hasAssets = existsSync(path.join(paths.assets, "overworld"));
 const ENV = { DISCORD_CLIENT_ID: "123456789012345678", DISCORD_CLIENT_SECRET: "segredo-de-teste", SITE_SYNC_TOKEN: "token-de-teste", SITE_URL: "https://exemplo.test" };
@@ -188,7 +189,7 @@ test("site ao vivo: WebSocket com bike, surf e viagem de todos, ações com resp
     assert.equal((await anonymous.request("viagem", { acao: "cancelar" })).status, 404, "sem jogo não pede");
     assert.equal((await mine.request("voar", {})).status, 400);
     const polling = bot.poll(5000);
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    await until(async () => ((await (await fetch(base + "/api/eu/visual", { headers: { cookie } })).json()) as { bot?: boolean }).bot === true);
     const clicked = Date.now();
     const posted = await mine.request("viagem", { acao: "cancelar" });
     assert.equal(posted.status, 200);

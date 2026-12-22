@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { bumpScreen, flushSwaps, onScreen, pendingSwaps, scheduleSwap } from "./stillSwaps.js";
+import { until } from "../../testing/until.js";
 
 test("trocas pela imagem parada: o desligamento faz as pendentes na hora e cada uma roda uma vez só", async () => {
   const done: string[] = [];
@@ -12,7 +13,7 @@ test("trocas pela imagem parada: o desligamento faz as pendentes na hora e cada 
   assert.equal(pendingSwaps(), 0);
   assert.equal(await flushSwaps(), 0);
   scheduleSwap(async () => void done.push("c"), 5);
-  await new Promise((resolve) => setTimeout(resolve, 30));
+  await until(() => done.includes("c") && pendingSwaps() === 0);
   assert.deepEqual(done.sort(), ["a", "b", "c"]);
   assert.equal(pendingSwaps(), 0);
 });

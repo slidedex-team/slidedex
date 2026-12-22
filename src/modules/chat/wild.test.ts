@@ -5,6 +5,7 @@ import type { Container } from "../../core/container.js";
 import { openDatabase } from "../../db/client.js";
 import { RoomRepository } from "../../db/repositories/RoomRepository.js";
 import { chatWildIn, resumeChatWilds } from "./wild.js";
+import { until } from "../../testing/until.js";
 
 test("selvagem do chat depois de reiniciar: o que foi embora com o bot desligado tira o Batalhar da mensagem", async () => {
   const rooms = new RoomRepository(await openDatabase("memory:"));
@@ -17,7 +18,7 @@ test("selvagem do chat depois de reiniciar: o que foi embora com o bot desligado
   const client = { channels: { fetch: async () => channel } } as unknown as Client;
   const container = { rooms, gameData: { species: () => ({ displayName: "Pidgey" }) }, emojis: { pokemon: () => "" } } as unknown as Container;
   await resumeChatWilds(client, container);
-  await new Promise((resolve) => setTimeout(resolve, 100));
+  await until(async () => edits.includes("m1") && (await rooms.get("chat-wild", "c1", 0)) === undefined);
   assert.deepEqual(edits, ["m1"], "a mensagem do que foi embora diz isso");
   assert.equal(await rooms.get("chat-wild", "c1", 0), undefined, "e ele sai do banco");
   assert.equal(chatWildIn("c1"), false);

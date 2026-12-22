@@ -9,6 +9,7 @@ import { GameData } from "../gamedata/GameData.js";
 import { recordProgress } from "../missions/service.js";
 import { activityPoints, nextSeason, progressPoints, SEASON_MIN_POINTS, SEASON_POINTS, SEASON_PRIZES, seasonEnd, seasonKey, seasonName, seasonWinners } from "./rules.js";
 import { awardSeasons, recordSeasonActivity } from "./service.js";
+import { until } from "../../testing/until.js";
 
 const NOW = Date.UTC(2026, 11, 15, 15);
 
@@ -91,7 +92,7 @@ test("temporada no jogo: soma com as missões e a atividade, e o pódio de cada 
   assert.ok(afterCatch >= SEASON_POINTS.caught + SEASON_POINTS.shiny + SEASON_POINTS.achievement, String(afterCatch));
   recordSeasonActivity(container, { kind: "badge", userId: "u1", badge: 1 }, NOW);
   recordSeasonActivity(container, { kind: "link-battle", format: "single", winners: ["u2"], losers: ["u1"], draw: false }, NOW);
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  await until(async () => (await seasons.of("u1", "2026-12")) === afterCatch + SEASON_POINTS.badge && (await seasons.of("u2", "2026-12")) === SEASON_POINTS.linkWin);
   assert.equal(await seasons.of("u1", "2026-12"), afterCatch + SEASON_POINTS.badge);
   assert.equal(await seasons.of("u2", "2026-12"), SEASON_POINTS.linkWin);
   assert.equal(await seasons.of("u1", "2027-01"), 0, "o mês seguinte começa do zero");

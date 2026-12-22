@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { newGame } from "../campaign/state.js";
 import type { CampaignRow } from "../../db/schema.js";
 import { siteActivity, SiteSync } from "./SiteSync.js";
+import { until } from "../../testing/until.js";
 
 const quiet = { debug() {}, info() {}, warn() {}, error() {} } as never;
 
@@ -22,7 +23,7 @@ test("SiteSync junta os salvamentos e manda só o que o site precisa, com o toke
   });
   sync.notify(row.userId);
   sync.notify(row.userId);
-  await new Promise((resolve) => setTimeout(resolve, 30));
+  await until(() => sent.length >= 1);
   assert.equal(sent.length, 1);
   assert.equal(sent[0]!.url, "https://exemplo.test/api/sincronizar");
   assert.equal(sent[0]!.auth, "Bearer abc");
@@ -56,7 +57,7 @@ test("SiteSync manda logo depois do save (sem esperar segundos) e tenta de novo 
   sync.notify(row.userId);
   // a batalha começou no meio da espera: vai o estado mais novo
   row.state = { ...row.state, battle: { kind: "wild", early: false } };
-  await new Promise((resolve) => setTimeout(resolve, 400));
+  await until(() => sent.length >= 3 && warnings.length >= 1);
   assert.ok(sent[0] && sent[0].at - saved < 300, "o primeiro envio sai em menos de 300 ms");
   assert.deepEqual(sent.map((entry) => entry.status), [503, 503, 200], "tentou de novo até o site voltar");
   assert.equal(sent[2]!.body.players[0]!.activity, "selvagem", "em batalha (e contra quem) vai para o site");
@@ -93,7 +94,7 @@ test("SiteSync junta os acontecimentos num envio só para o \"Acontecendo\" do s
   });
   sync.event({ at: 1, tipo: "insignia", userId: "1", insignia: 1 });
   sync.event({ at: 2, tipo: "treinador", userId: "1", treinador: "Brock" });
-  await new Promise((resolve) => setTimeout(resolve, 60));
+  await until(() => sent.length >= 1);
   assert.equal(sent.length, 1);
   assert.equal(sent[0]!.url, "https://exemplo.test/api/bot/eventos");
   assert.equal(sent[0]!.auth, "Bearer abc");
