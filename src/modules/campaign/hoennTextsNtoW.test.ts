@@ -22,6 +22,8 @@ const FILES = [
   "battle-tent-lobbies",
   "battle-tents",
   "battle-tower-apprentice",
+  "battle-tower-partners",
+  "battle-tower",
   "berries",
   "berry-blender",
   "centro-pokemon",
@@ -83,10 +85,6 @@ const FILES = [
   "victory-road",
 ];
 const PENDING = [
-  "maps/BattleFrontier_BattleTowerBattleRoom/scripts.inc",
-  "maps/BattleFrontier_BattleTowerLobby/scripts.inc",
-  "maps/BattleFrontier_BattleTowerMultiBattleRoom/scripts.inc",
-  "maps/BattleFrontier_BattleTowerMultiPartnerRoom/scripts.inc",
   "maps/BattleFrontier_ExchangeServiceCorner/scripts.inc",
   "maps/BattleFrontier_Lounge1/scripts.inc",
   "maps/BattleFrontier_Lounge2/scripts.inc",

@@ -1,0 +1,1378 @@
+{
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PleaseFindPartner": {
+    "en": "Please find a partner from out of\\nthe TRAINERS gathered here.",
+    "pt": "Encontre um parceiro entre os\\nTreinadores reunidos aqui, por\\lfavor."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_QuitLookingForPartner": {
+    "en": "{PLAYER}, you have not found a partner\\nfor your tag team.\\pWould you like to quit looking and\\nreturn to the reception counter?",
+    "pt": "{PLAYER}, você ainda não encontrou um\\nparceiro para a sua dupla.\\pQuer parar de procurar e voltar ao\\nbalcão de atendimento?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PleaseFindPartner2": {
+    "en": "Then, please find a partner from\\nthe TRAINERS gathered here.",
+    "pt": "Então encontre um parceiro entre os\\nTreinadores reunidos aqui, por\\lfavor."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_ThankYouForChoosingPartner": {
+    "en": "Thank you for choosing a partner.\\pI will now show you to your\\nMULTI BATTLE ROOM.",
+    "pt": "Obrigada por escolher um parceiro.\\pAgora vou levar vocês à sua sala de\\nBatalha Multi."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_UnusedApprentice1Intro": {
+    "en": "I'm {STR_VAR_1}'s no. {STR_VAR_2} apprentice.\\nYou can call me {STR_VAR_3}!",
+    "pt": "Eu sou aprendiz nº {STR_VAR_2} de\\n{STR_VAR_1}.\\lPode me chamar de {STR_VAR_3}!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_UnusedApprentice1Mon1": {
+    "en": "On {STR_VAR_1}'s advice, I brought\\none {STR_VAR_3} with {STR_VAR_2} and",
+    "pt": "Seguindo o conselho de {STR_VAR_1}, eu\\ntrouxe um {STR_VAR_3} com {STR_VAR_2} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_UnusedApprentice1Mon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}.\\pPlease, let me join you as a tag team.",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}.\\pPor favor, me deixe fazer dupla com\\nvocê."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_UnusedApprentice1Accept": {
+    "en": "Thank you!\\nI'll go register right now.",
+    "pt": "Valeu!\\nVou fazer a inscrição agora mesmo."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_UnusedApprentice1Reject": {
+    "en": "I really wanted to form a tag team\\nwith you, {PLAYER}…",
+    "pt": "Eu queria muito fazer dupla com\\nvocê, {PLAYER}…"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_UnusedApprentice2Intro": {
+    "en": "I am {STR_VAR_1}'s no. {STR_VAR_2} apprentice.\\nMy name is {STR_VAR_3}.",
+    "pt": "Eu sou aprendiz nº {STR_VAR_2} de\\n{STR_VAR_1}.\\lO meu nome é {STR_VAR_3}."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_UnusedApprentice2Mon1": {
+    "en": "I got advice from {STR_VAR_1} and chose\\none {STR_VAR_3} with {STR_VAR_2} and",
+    "pt": "Recebi conselhos de {STR_VAR_1} e\\nescolhi um {STR_VAR_3} com {STR_VAR_2} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_UnusedApprentice2Mon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}.\\pPlease, let's form a tag team!",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}.\\pPor favor, vamos formar uma dupla!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_UnusedApprentice2Accept": {
+    "en": "Thank you very much!\\nI'll be done with registration quickly!",
+    "pt": "Agradeço muito!\\nVou terminar a inscrição rapidinho!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_UnusedApprentice2Reject": {
+    "en": "{PLAYER}, I was hoping that I could\\npartner up with you…",
+    "pt": "{PLAYER}, eu tinha esperança de fazer\\ndupla com você…"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice1Intro": {
+    "en": "Um, my name's {STR_VAR_3}, and I'm\\n{STR_VAR_1}'s no. {STR_VAR_2} apprentice.\\pSnivel…\\pI'm sorry!\\nThis tension is making me cry…",
+    "pt": "Ér, o meu nome é {STR_VAR_3}, e eu sou\\no aprendiz nº {STR_VAR_2} de {STR_VAR_1}.\\pSnif…\\pDesculpe!\\nEsta tensão está me fazendo chorar…"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice1Mon1": {
+    "en": "{STR_VAR_3} advised me, so I have\\none {STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "Recebi conselhos de {STR_VAR_3}, então\\ntenho um {STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice1Mon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}.\\pSnivel…\\nPlease, please team up with me!",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}.\\pSnif…\\nPor favor, por favor, faça dupla\\lcomigo!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice1Accept": {
+    "en": "Oh, really? You will?\\nAwesome! Wicked! Awoooh!\\pOh… I'm sorry…\\nI'm so happy, I'm crying…\\pI'll go register right away.\\nPlease don't go away!",
+    "pt": "Oh, sério? Você topa?\\nQue demais! Irado! Auuuu!\\pOh… Desculpe…\\nEstou chorando de tanta alegria…\\pVou fazer a inscrição agora mesmo.\\nPor favor, não vá embora!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice1Reject": {
+    "en": "Oh, b-but…\\nSob… Waaaaah!",
+    "pt": "Oh, m-mas…\\nBuá… Buáááá!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice2Intro": {
+    "en": "Hi, there! I'm {STR_VAR_3}!\\nI'm {STR_VAR_1}'s no. {STR_VAR_2} apprentice!",
+    "pt": "Oi! Eu sou {STR_VAR_3}!\\nSou o aprendiz nº {STR_VAR_2} de\\l{STR_VAR_1}!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice2Mon1": {
+    "en": "{STR_VAR_3} recommended my crew.\\nOne {STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "{STR_VAR_3} recomendou a minha turma.\\nUm {STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice2Mon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1},\\nthat's what I have! Cool, huh?\\pSo come on!\\nLet's form a tag team!",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}, é isso que\\neu tenho! Legal, né?\\pEntão vamos!\\nVamos formar uma dupla!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice2Accept": {
+    "en": "Yay! Great!\\nOkay, I'll go register, okay?",
+    "pt": "Oba! Legal!\\nTá bom, vou fazer a inscrição, tá?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice2Reject": {
+    "en": "Aww, why?\\nI wanted to team up, {PLAYER}!",
+    "pt": "Ahh, por quê?\\nEu queria fazer dupla com você,\\l{PLAYER}!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice3Intro": {
+    "en": "I'm {STR_VAR_3}, the no. {STR_VAR_2} apprentice\\nof the famous {STR_VAR_1}!",
+    "pt": "Eu sou {STR_VAR_3}, aprendiz nº\\n{STR_VAR_2} de {STR_VAR_1}, uma verdadeira\\llenda!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice3Mon1": {
+    "en": "I looked to {STR_VAR_3} for advice.\\nOne {STR_VAR_1}-using {STR_VAR_2}",
+    "pt": "Busquei conselhos com {STR_VAR_3}.\\nUm {STR_VAR_2} que usa {STR_VAR_1}"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice3Mon2Ask": {
+    "en": "and one {STR_VAR_2} with {STR_VAR_1},\\nthat's my pair.\\pPlease, will you join me in\\na tag team?",
+    "pt": "e um {STR_VAR_2} com {STR_VAR_1}, esse é o\\nmeu par.\\pPor favor, quer formar uma dupla\\ncomigo?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice3Accept": {
+    "en": "Thank you!\\nI'll register right away!",
+    "pt": "Obrigado!\\nVou fazer a inscrição agora mesmo!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice3Reject": {
+    "en": "{PLAYER}, I had been hoping to join\\nyou in a tag team…",
+    "pt": "{PLAYER}, eu tinha esperança de\\nformar uma dupla com você…"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice4Intro": {
+    "en": "Um… I'm sincerely happy that you\\nwould take the time to talk to me.\\pI'm {STR_VAR_3}.\\nI'm {STR_VAR_1}'s no. {STR_VAR_2} apprentice…",
+    "pt": "Ér… Fico sinceramente feliz por você\\ngastar o seu tempo falando comigo.\\pEu sou {STR_VAR_3}.\\nSou a aprendiz nº {STR_VAR_2} de\\l{STR_VAR_1}…"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice4Mon1": {
+    "en": "{STR_VAR_3} gave me advice.\\nI'm very grateful for it.\\pI have a team of one {STR_VAR_2}\\nwith {STR_VAR_1} and",
+    "pt": "{STR_VAR_3} me deu conselhos.\\nSou muito grata por isso.\\pTenho uma equipe com um {STR_VAR_2} com\\n{STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice4Mon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}.\\nI know I'm asking a lot…\\pI don't think you'll be willing to,\\nbut may I join you as a partner?",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}.\\nSei que estou pedindo muito…\\pAcho que você não vai querer, mas\\nposso ser a sua parceira?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice4Accept": {
+    "en": "Really? I can't believe it!\\nI can't believe you'll let me join you!\\lI… I won't let you down!\\pUm… If it's really okay, I'll go register\\nright this instant!",
+    "pt": "Sério? Não acredito!\\nNão acredito que você vai me deixar\\lir junto!\\lE-eu não vou te decepcionar!\\pÉr… Se não tiver problema mesmo, vou\\nfazer a inscrição neste instante!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice4Reject": {
+    "en": "Oh…\\nI didn't think I was good enough…",
+    "pt": "Oh…\\nEu já achava que não era boa o\\lbastante…"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice5Intro": {
+    "en": "Hi, I'm {STR_VAR_3}.\\nI'm {STR_VAR_1}'s no. {STR_VAR_2} apprentice!",
+    "pt": "Oi, eu sou {STR_VAR_3}.\\nSou a aprendiz nº {STR_VAR_2} de\\l{STR_VAR_1}!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice5Mon1": {
+    "en": "{STR_VAR_3} told me that it would be\\ngood to make this team:\\lone {STR_VAR_1}-using {STR_VAR_2}",
+    "pt": "{STR_VAR_3} me disse que seria bom\\nmontar esta equipe:\\lum {STR_VAR_2} que usa {STR_VAR_1}"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice5Mon2Ask": {
+    "en": "and one {STR_VAR_2} that knows how\\nto use {STR_VAR_1}.\\pNot bad, huh?\\nWant me to team up with you?",
+    "pt": "e um {STR_VAR_2} que sabe usar\\n{STR_VAR_1}.\\pNada mau, né?\\nQuer que eu faça dupla com você?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice5Accept": {
+    "en": "Okay, glad to join you!\\nI hope you won't mess things up for me!\\lI'll do my registration now.",
+    "pt": "Tá bom, será um prazer!\\nEspero que você não estrague tudo\\lpara mim!\\lVou fazer a minha inscrição agora."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice5Reject": {
+    "en": "Huh? Why did you turn me down?\\nYou're no judge of character!",
+    "pt": "Hã? Por que você me recusou?\\nVocê não sabe avaliar as pessoas!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice6Intro": {
+    "en": "I'm {STR_VAR_3} and I'm a TRIATHLETE.\\nI'm busy every day what with jogging,\\ltraining, and rapping.\\pI also happen to be {STR_VAR_1}'s\\nno. {STR_VAR_2} apprentice.",
+    "pt": "Eu sou {STR_VAR_3} e sou Triatleta.\\nVivo ocupado todo dia, correndo,\\ltreinando e fazendo rap.\\pTambém sou o aprendiz nº {STR_VAR_2} de\\n{STR_VAR_1}."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice6Mon1": {
+    "en": "This is what {STR_VAR_3} recommended.\\nOne {STR_VAR_1}-using {STR_VAR_2}",
+    "pt": "Foi isto que {STR_VAR_3} recomendou.\\nUm {STR_VAR_2} que usa {STR_VAR_1}"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice6Mon2Ask": {
+    "en": "and one {STR_VAR_1}-using\\n{STR_VAR_2}.\\pI put a lot of effort into raising\\nthem, even though I'm busy.\\pLet's form a tag team\\nand give it a go!",
+    "pt": "e um {STR_VAR_2} que usa {STR_VAR_1}.\\pEu me esforcei muito para criá-los,\\nmesmo sendo ocupado.\\pVamos formar uma dupla e ver no que\\ndá!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice6Accept": {
+    "en": "Thanks, that's the spirit!\\nHang tight while I go register, okay?",
+    "pt": "Valeu, é assim que se fala!\\nAguenta aí enquanto eu faço a\\linscrição, tá?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice6Reject": {
+    "en": "I took time from my busy schedule\\nto be here! Give me a break!",
+    "pt": "Arrumei tempo na minha agenda cheia\\npara estar aqui! Dá um desconto!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice7Intro": {
+    "en": "Hi!\\nHow's it going?\\pI'm {STR_VAR_3}, {STR_VAR_1}'s\\nno. {STR_VAR_2} apprentice. Glad to meet you!",
+    "pt": "Oi!\\nComo vai?\\pEu sou {STR_VAR_3}, a aprendiz nº\\n{STR_VAR_2} de {STR_VAR_1}. Prazer em te\\lconhecer!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice7Mon1": {
+    "en": "Listen, listen! You have to hear about\\nthe POKéMON {STR_VAR_3} recommended.\\lOne {STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "Escuta, escuta! Você precisa saber\\nquais Pokémon {STR_VAR_3} recomendou.\\lUm {STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice7Mon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}.\\nOf course I raised them superbly!\\pSo, want to team up?\\nI'm sure it'll be a great combo!",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}.\\nÉ claro que eu os criei com\\lperfeição!\\pE aí, quer fazer dupla?\\nTenho certeza de que vai ser uma\\lótima combinação!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice7Accept": {
+    "en": "Yay, I think this will be fun!\\nI'll go register!",
+    "pt": "Oba, acho que vai ser divertido!\\nVou fazer a inscrição!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice7Reject": {
+    "en": "Oh, you're mean!\\nI come recommended, you know.",
+    "pt": "Oh, que maldade!\\nEu venho bem recomendada, sabia?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice8Intro": {
+    "en": "Please let me introduce myself.\\nI am {STR_VAR_3}.\\pI serve as {STR_VAR_1}'s\\nno. {STR_VAR_2} apprentice.",
+    "pt": "Permita que eu me apresente, por\\nfavor.\\lEu sou {STR_VAR_3}.\\pSirvo como a aprendiz nº {STR_VAR_2} de\\n{STR_VAR_1}."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice8Mon1": {
+    "en": "I sought the sage advice of\\n{STR_VAR_3} and raised my team\\lof one {STR_VAR_2} with {STR_VAR_1}",
+    "pt": "Busquei os sábios conselhos de\\n{STR_VAR_3} e criei a minha equipe com\\lum {STR_VAR_2} com {STR_VAR_1}"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice8Mon2Ask": {
+    "en": "and one {STR_VAR_2} with {STR_VAR_1}.\\pPlease agree to a tag team with me!",
+    "pt": "e um {STR_VAR_2} com {STR_VAR_1}.\\pPor favor, aceite formar uma dupla\\ncomigo!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice8Accept": {
+    "en": "Oh… I'm delighted!\\nI promise to give you my best!\\pOf course I will register us!\\nPlease wait!",
+    "pt": "Oh… Que encanto!\\nPrometo dar o melhor de mim!\\pÉ claro que eu faço a nossa\\ninscrição!\\lEspere, por favor!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice8Reject": {
+    "en": "I had been hoping to join you,\\n{PLAYER}…",
+    "pt": "Eu tinha esperança de ir com você,\\n{PLAYER}…"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice9Intro": {
+    "en": "Eek! You spoke to me!\\nI… I'm overjoyed!\\pI'm {STR_VAR_3}! I'm {STR_VAR_1}'s\\nno. {STR_VAR_2} apprentice!",
+    "pt": "Iiih! Você falou comigo!\\nE-estou transbordando de alegria!\\pEu sou {STR_VAR_3}! Sou a aprendiz nº\\n{STR_VAR_2} de {STR_VAR_1}!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice9Mon1": {
+    "en": "On {STR_VAR_3}'s advice, I trained\\none {STR_VAR_1}-using {STR_VAR_2}",
+    "pt": "Seguindo o conselho de {STR_VAR_3},\\ntreinei um {STR_VAR_2} que usa {STR_VAR_1}"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice9Mon2Ask": {
+    "en": "and one {STR_VAR_1}-using\\n{STR_VAR_2}.\\pPlease, can you grant me my wish?\\nI want to be your tag-team partner!",
+    "pt": "e um {STR_VAR_2} que usa {STR_VAR_1}.\\pPor favor, pode realizar o meu\\ndesejo?\\lQuero ser a sua parceira de dupla!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice9Accept": {
+    "en": "Eek! I… I feel giddy!\\nThank you so much!\\lI'll go register us right away!",
+    "pt": "Iiih! E-estou até tonta!\\nMuito obrigada!\\lVou fazer a nossa inscrição agora\\lmesmo!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice9Reject": {
+    "en": "Waaah! Don't you feel any pity?\\nBut that makes you cooler…",
+    "pt": "Buááá! Você não tem nem um pouco de\\npena?\\lMas isso te deixa ainda mais\\lincrível…"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice10Intro": {
+    "en": "Yeehaw! I'm {STR_VAR_1}'s\\nno. {STR_VAR_2} apprentice!\\p{STR_VAR_3}'s my name, hello, hello!",
+    "pt": "Iurru! Eu sou o aprendiz nº {STR_VAR_2}\\nde {STR_VAR_1}!\\p{STR_VAR_3} é o meu nome, olá, olá!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice10Mon1": {
+    "en": "My mentor {STR_VAR_3} recommended\\none {STR_VAR_1}-master {STR_VAR_2}",
+    "pt": "{STR_VAR_3}, que me ensina tudo,\\nrecomendou um {STR_VAR_2}, mestre em\\l{STR_VAR_1}"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice10Mon2Ask": {
+    "en": "and one {STR_VAR_1}-master\\n{STR_VAR_2}.\\pGood stuff, huh?\\nYou'll partner with me, won't you?",
+    "pt": "e um {STR_VAR_2}, mestre em {STR_VAR_1}.\\pCoisa boa, hein?\\nVocê vai fazer dupla comigo, não\\lvai?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice10Accept": {
+    "en": "Okay, excellent!\\nI'll get the registration done quickly!",
+    "pt": "OK, excelente!\\nVou terminar a inscrição rapidinho!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice10Reject": {
+    "en": "Gwaaah!\\nYou're a calculating one, {PLAYER}!",
+    "pt": "Gwaaah!\\nVocê é bem calculista, {PLAYER}!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice11Intro": {
+    "en": "Hey! There's big trouble! This is\\nthe BATTLE TOWER's last day!\\p… … … … … …\\nI'm only joking!\\pPeople call me {STR_VAR_3} and I do, too!\\nI'm {STR_VAR_1}'s 1,000th apprentice!\\lActually, I'm no. {STR_VAR_2}!",
+    "pt": "Ei! É um problemão! Hoje é o último\\ndia da Battle Tower!\\p… … … … … …\\nEstou só brincando!\\pMe chamam de {STR_VAR_3}, e eu também\\nme chamo assim!\\lSou o aprendiz nº 1.000 de {STR_VAR_1}!\\lNa verdade, sou o nº {STR_VAR_2}!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice11Mon1": {
+    "en": "{STR_VAR_3} gave me some advice.\\n{STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "{STR_VAR_3} me deu uns conselhos.\\n{STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice11Mon2Ask": {
+    "en": "{STR_VAR_2} with {STR_VAR_1}.\\nI've got ten of each kind!\\lActually, just one of each!\\pHow about it?\\nWant to try tag battles with me?",
+    "pt": "{STR_VAR_2} com {STR_VAR_1}.\\nTenho dez de cada!\\lNa verdade, só um de cada!\\pQue tal?\\nQuer tentar batalhas em dupla\\lcomigo?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice11Accept": {
+    "en": "Yippee!\\nI'll give you a POKéMON as my thanks!\\pJust joking! But I will really go do\\nthe registration, okay?",
+    "pt": "Iupi!\\nVou te dar um Pokémon como\\lagradecimento!\\pBrincadeirinha! Mas vou mesmo fazer\\na inscrição, tá?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice11Reject": {
+    "en": "Oh, that's so cold! I'll have to wreck\\nthe BATTLE TOWER for that!\\pOf course I won't!",
+    "pt": "Oh, que frieza! Agora vou ter que\\ndestruir a Battle Tower!\\pClaro que não vou!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice12Intro": {
+    "en": "Hey, there, I'm rockin' and a-rollin'!\\nPOKéMON, I be controllin'!\\pI'm {STR_VAR_3} the rappin' SAILOR.\\nDon't be mistakin' me for no wailer!\\pI'm {STR_VAR_1}'s no. {STR_VAR_2} apprentice.\\nMe, you shouldn't be quick to dismiss!",
+    "pt": "Ei, você aí, é no balanço que eu\\nvou!\\lDe Pokémon, quem controla eu sou!\\pEu sou {STR_VAR_3}, o marinheiro do\\nrap!\\lNão sou de chorar, vê se me entende!\\pSou o aprendiz nº {STR_VAR_2} de\\n{STR_VAR_1}, pode acreditar.\\lNão vá logo me dispensar!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice12Mon1": {
+    "en": "With the advice of {STR_VAR_3} I did\\nabide, put together my team of pride!\\lOne {STR_VAR_1}-using {STR_VAR_2}",
+    "pt": "O conselho de {STR_VAR_3} eu segui com\\nrazão, e montei a equipe do meu\\lcoração!\\lUm {STR_VAR_2} que usa {STR_VAR_1}"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice12Mon2Ask": {
+    "en": "and one {STR_VAR_1}-using\\n{STR_VAR_2}!\\pOur meeting we should commemorate,\\nwith a tag-team victory to celebrate!",
+    "pt": "e um {STR_VAR_2} que usa {STR_VAR_1}!\\pO nosso encontro vamos comemorar,\\ncom uma vitória em dupla para\\lcelebrar!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice12Accept": {
+    "en": "Hey, hey, I like your style!\\nOur registration, I will go file!",
+    "pt": "Ei, ei, gostei da sua decisão!\\nVou lá fazer a nossa inscrição!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice12Reject": {
+    "en": "Oh, hey, {PLAYER}, now that's cold!\\nIf I may be so bold!",
+    "pt": "Oh, ei, {PLAYER}, que frieza sem fim!\\nSe me permite falar assim!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice13Intro": {
+    "en": "Yippee-yahoo!\\nOh, don't run! I was just having fun!\\pHowdy! I'm {STR_VAR_3}!\\nI'm {STR_VAR_1}'s no. {STR_VAR_2} apprentice!",
+    "pt": "Iupi-iurru!\\nOh, não vá correr! Foi só para\\lentreter!\\pOpa! Eu sou {STR_VAR_3}!\\nSou o aprendiz nº {STR_VAR_2} de\\l{STR_VAR_1}!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice13Mon1": {
+    "en": "{STR_VAR_3} told me what to do.\\nSo one {STR_VAR_1}-using {STR_VAR_2}",
+    "pt": "{STR_VAR_3} me disse o que fazer.\\nEntão um {STR_VAR_2} que usa {STR_VAR_1}"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice13Mon2Ask": {
+    "en": "and one {STR_VAR_1}-using\\n{STR_VAR_2}, I did choose.\\pSo, what do you say?\\nCome on, make my day!\\pPlease, I'm begging you!\\nLet me join you, don't leave me blue!",
+    "pt": "e um {STR_VAR_2} que usa {STR_VAR_1} eu\\nfui escolher.\\pE aí, o que vai dizer?\\nVamos, me dê esse prazer!\\pPor favor, estou a implorar!\\nMe deixe ir junto, não me faça\\lchorar!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice13Accept": {
+    "en": "Yeahah! Luck is with me!\\nIt sure makes me happy!\\pBefore we go join the fray,\\nI'll go register right away!",
+    "pt": "Iéé! A sorte está comigo!\\nQue alegria, vou contigo!\\pAntes de a gente entrar em ação, vou\\nlogo fazer a inscrição!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice13Reject": {
+    "en": "You're turning me down?\\n{PLAYER}, you're making me frown!",
+    "pt": "Você está me recusando?\\n{PLAYER}, assim eu acabo chorando!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice14Intro": {
+    "en": "Cough!\\pOh, sorry, I have a cold.\\nMy POKéMON are fine, though.\\pMy name's {STR_VAR_3}, {STR_VAR_1}'s\\nno. {STR_VAR_2} apprentice. Cough!",
+    "pt": "Cof!\\pOh, desculpe, estou resfriado.\\nMas os meus Pokémon estão bem.\\pO meu nome é {STR_VAR_3}, aprendiz nº\\n{STR_VAR_2} de {STR_VAR_1}. Cof!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice14Mon1": {
+    "en": "I took {STR_VAR_3}'s advice to heart\\nand put together my team of\\lone {STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "Levei a sério o conselho de {STR_VAR_3}\\ne montei a minha equipe com um\\l{STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice14Mon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}.\\pI trained them every day,\\neven in wind and rain.\\pThat's why I have this cold,\\nI think.\\pThat's what I'm about.\\nWant to be my tag partner?",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}.\\pEu os treinei todo dia, até no vento\\ne na chuva.\\pAcho que é por isso que estou\\nresfriado.\\pEu sou assim.\\nQuer fazer dupla comigo?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice14Accept": {
+    "en": "Thanks, I appreciate this!\\nCough, cough!\\lHang on while I go register.",
+    "pt": "Obrigado, fico agradecido!\\nCof, cof!\\lEspera aí enquanto eu faço a\\linscrição."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice14Reject": {
+    "en": "Oh, you won't?\\n{PLAYER}, I think we'd make a good pair.",
+    "pt": "Oh, não quer?\\n{PLAYER}, acho que a gente faria uma\\lboa dupla."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice15Intro": {
+    "en": "Oh, hello!\\nThis is nerve-racking.\\pI'm {STR_VAR_3}.\\nI'm the no. {STR_VAR_2} apprentice of {STR_VAR_1}.",
+    "pt": "Oh, olá!\\nQue nervoso.\\pEu sou {STR_VAR_3}.\\nSou o aprendiz nº {STR_VAR_2} de\\l{STR_VAR_1}."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice15Mon1": {
+    "en": "{STR_VAR_3} said this team'll be good--\\none {STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "{STR_VAR_3} disse que esta equipe seria\\nboa:\\lum {STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice15Mon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}.\\pI'm feeling self-conscious about this,\\nbut will you let me join you?",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}.\\pEstou com vergonha de pedir, mas\\nvocê me deixa fazer dupla com você?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice15Accept": {
+    "en": "Oh, gee, thank you!\\nI feel bashful, but I'll do my best!\\pI'll go get the registration done.",
+    "pt": "Oh, puxa, obrigado!\\nEstou sem jeito, mas vou dar o meu\\lmelhor!\\pVou lá fazer a inscrição."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice15Reject": {
+    "en": "Oh, please don't say no!\\nI feel self-conscious enough already…",
+    "pt": "Oh, por favor, não diga não!\\nEu já estou com vergonha o bastante…"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice16Intro": {
+    "en": "I am {STR_VAR_3}, and that's no lie.\\nI am {STR_VAR_1}'s no. {STR_VAR_2} apprentice.",
+    "pt": "Eu sou {STR_VAR_3}, e isso não é\\nmentira.\\lSou o aprendiz nº {STR_VAR_2} de\\l{STR_VAR_1}."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice16Mon1": {
+    "en": "{STR_VAR_3} recommended my team.\\pSince the advice sounded sincere,\\nI decided to bring with me\\lmy {STR_VAR_1}-using {STR_VAR_2} and",
+    "pt": "{STR_VAR_3} recomendou a minha equipe.\\pComo o conselho pareceu sincero,\\ndecidi trazer comigo o meu {STR_VAR_2},\\lque usa {STR_VAR_1}, e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice16Mon2Ask": {
+    "en": "my {STR_VAR_1}-using {STR_VAR_2}.\\pIf possible, I would like you to accept\\nme as your tag-team partner.",
+    "pt": "o meu {STR_VAR_2}, que usa {STR_VAR_1}.\\pSe possível, gostaria que me\\naceitasse como o seu parceiro de\\ldupla."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice16Accept": {
+    "en": "You really will accept me?\\nIt would be too terrible otherwise.\\pBut since you've agreed, this is fine.\\nI shall go register the both of us.",
+    "pt": "Vai mesmo me aceitar?\\nSeria terrível demais se não\\laceitasse.\\pMas, já que concordou, está tudo\\nbem.\\lVou fazer a inscrição de nós dois."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_Apprentice16Reject": {
+    "en": "Hm? Now why would you refuse?\\nIs this your idea of a joke?",
+    "pt": "Hm? Ora, por que recusaria?\\nÉ essa a sua ideia de piada?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_LassIntro": {
+    "en": "I'm {STR_VAR_1}, and I'm a LASS!",
+    "pt": "Eu sou {STR_VAR_1}, e sou uma Moça!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_LassMon1": {
+    "en": "What I have are one {STR_VAR_2}\\nthat uses {STR_VAR_1} and one",
+    "pt": "O que eu tenho são um {STR_VAR_2} que\\nusa {STR_VAR_1} e um"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_LassMon2Ask": {
+    "en": "{STR_VAR_2} that uses {STR_VAR_1}.\\nThose are what I have with me.\\pWill you be my partner?",
+    "pt": "{STR_VAR_2} que usa {STR_VAR_1}.\\nSão esses que estão comigo.\\pQuer fazer dupla comigo?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_LassAccept": {
+    "en": "Thank you!\\nI'll go do the registration!",
+    "pt": "Obrigada!\\nVou fazer a inscrição!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_LassReject": {
+    "en": "You don't want to be my partner?\\nYou'll regret it later!",
+    "pt": "Não quer fazer dupla comigo?\\nDepois você vai se arrepender!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_YoungsterIntro": {
+    "en": "Hello!\\pI'm YOUNGSTER {STR_VAR_1}!",
+    "pt": "Olá!\\pEu sou o Jovem {STR_VAR_1}!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_YoungsterMon1": {
+    "en": "Want to know what I have?\\nOne {STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "Quer saber o que eu tenho?\\nUm {STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_YoungsterMon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}!\\pYou'll be my tag-team partner,\\nwon't you?",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}!\\pVocê vai fazer dupla comigo, não\\nvai?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_YoungsterAccept": {
+    "en": "Yay!\\nI'll go and register, okay?",
+    "pt": "Oba!\\nVou lá fazer a inscrição, tá?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_YoungsterReject": {
+    "en": "Aww! If you'd form a tag team with\\nmy POKéMON, we'd be unstoppable!",
+    "pt": "Ahh! Se você fizesse dupla com os\\nmeus Pokémon, ninguém segurava a\\lgente!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_HikerIntro": {
+    "en": "Yahoo!\\nI'm HIKER {STR_VAR_1}!",
+    "pt": "Iahuu!\\nEu sou o Alpinista {STR_VAR_1}!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_HikerMon1": {
+    "en": "Know what I have with me?\\nMy {STR_VAR_1}-using {STR_VAR_2} and",
+    "pt": "Sabe o que eu tenho comigo?\\nO meu {STR_VAR_2} que usa {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_HikerMon2Ask": {
+    "en": "my {STR_VAR_1}-using {STR_VAR_2}!\\pSounds good, eh?\\nWant to form a tag team?",
+    "pt": "o meu {STR_VAR_2} que usa {STR_VAR_1}!\\pParece bom, hein?\\nQuer formar uma dupla?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_HikerAccept": {
+    "en": "Yahoo!\\nI'll go do the registering, then.",
+    "pt": "Iahuu!\\nEntão vou lá fazer a inscrição."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_HikerReject": {
+    "en": "I would've liked to battle with you\\nat my side.",
+    "pt": "Eu teria gostado de batalhar com\\nvocê ao meu lado."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BeautyIntro": {
+    "en": "Hello!\\nI'm {STR_VAR_1}, and I'm a BEAUTY!",
+    "pt": "Olá!\\nEu sou {STR_VAR_1}, e sou uma Beldade!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BeautyMon1": {
+    "en": "Do you know what I've been raising?\\nOne {STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "Sabe o que eu ando criando?\\nUm {STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BeautyMon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}!\\pWhat do you think?\\nWant to make a tag team together?",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}!\\pO que você acha?\\nQuer formar uma dupla comigo?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BeautyAccept": {
+    "en": "Wonderful!\\nI'll get the registration done now!",
+    "pt": "Que maravilha!\\nVou fazer a inscrição agora mesmo!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BeautyReject": {
+    "en": "How disappointing!\\pWe two together--we would've been\\nthe best!",
+    "pt": "Que decepção!\\pNós dois juntos… A gente teria sido\\na melhor dupla!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_FishermanIntro": {
+    "en": "Yo!\\pYou know who I am?\\nI'm {STR_VAR_1} the FISHERMAN!",
+    "pt": "Opa!\\pSabe quem eu sou?\\nSou {STR_VAR_1}, o Pescador!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_FishermanMon1": {
+    "en": "I've got with me a team of one\\n{STR_VAR_1}-using {STR_VAR_2} and",
+    "pt": "Tenho comigo uma equipe com um\\n{STR_VAR_2} que usa {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_FishermanMon2Ask": {
+    "en": "one {STR_VAR_1}-using {STR_VAR_2}.\\pSo, how about it?\\nWill you battle at my side?",
+    "pt": "um {STR_VAR_2} que usa {STR_VAR_1}.\\pE aí, que tal?\\nQuer batalhar ao meu lado?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_FishermanAccept": {
+    "en": "Good, good!\\nLeave it up to me!\\pI'll go and register us now.",
+    "pt": "Bom, bom!\\nDeixa comigo!\\pVou lá fazer a nossa inscrição\\nagora."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_FishermanReject": {
+    "en": "We matched up perfectly, too…",
+    "pt": "E olha que a gente combinava\\ndireitinho…"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_LadyIntro": {
+    "en": "Glad to make your acquaintance.\\nI am {STR_VAR_1}, a LADY.",
+    "pt": "É um prazer conhecer você.\\nEu sou {STR_VAR_1}, uma Dama."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_LadyMon1": {
+    "en": "I am accompanied by a team of\\none {STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "Estou acompanhada de uma equipe com\\num {STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_LadyMon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}.\\pI hope I meet your approval.\\nFor I wish to have you as my partner.",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}.\\pEspero ter a sua aprovação.\\nPois desejo formar uma dupla com\\lvocê."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_LadyAccept": {
+    "en": "I thank you sincerely.\\nI shall handle the registration.",
+    "pt": "Agradeço sinceramente.\\nCuidarei da inscrição."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_LadyReject": {
+    "en": "I'm sure that you will regret not\\nhaving me as your partner.",
+    "pt": "Tenho certeza de que você vai se\\narrepender de não me ter como\\lparceira."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CyclingTriathleteFIntro": {
+    "en": "I'm TRIATHLETE {STR_VAR_1}!",
+    "pt": "Eu sou a Triatleta {STR_VAR_1}!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CyclingTriathleteFMon1": {
+    "en": "What I have…\\nOne {STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "O que eu tenho…\\nUm {STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CyclingTriathleteFMon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}!\\nThat's my pair!\\pPlease?\\nWill you form a tag team with me?",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}!\\nEsse é o meu par!\\pPor favor?\\nQuer formar uma dupla comigo?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CyclingTriathleteFAccept": {
+    "en": "Gee, thanks!\\nI'll go register at the counter.",
+    "pt": "Puxa, obrigada!\\nVou fazer a inscrição no balcão."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CyclingTriathleteFReject": {
+    "en": "We two together, we would've been\\ntough for certain!",
+    "pt": "Nós dois juntos, com certeza\\nseríamos muito fortes!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BugCatcherIntro": {
+    "en": "Hiya!\\nI'm BUG CATCHER {STR_VAR_1}!",
+    "pt": "Oiê!\\nEu sou o Caçador de Insetos\\l{STR_VAR_1}!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BugCatcherMon1": {
+    "en": "Check out what I have!\\nOne {STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "Olha só o que eu tenho!\\nUm {STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BugCatcherMon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}!\\pSo, listen!\\nDo you want to form a tag team?",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}!\\pEntão, escuta!\\nQuer formar uma dupla?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BugCatcherAccept": {
+    "en": "Gotcha!\\pI'll go do the registration stuff\\nat the counter.",
+    "pt": "Beleza!\\pVou lá no balcão fazer as coisas da\\ninscrição."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BugCatcherReject": {
+    "en": "Aww, my POKéMON are awesome.\\nI hope you won't regret this!",
+    "pt": "Ahh, os meus Pokémon são demais.\\nEspero que você não se arrependa!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SchoolKidMIntro": {
+    "en": "Good day!\\nI'm SCHOOL KID {STR_VAR_1}!",
+    "pt": "Bom dia!\\nEu sou o Estudante {STR_VAR_1}!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SchoolKidMMon1": {
+    "en": "What I've been raising are one\\n{STR_VAR_2} that uses {STR_VAR_1}",
+    "pt": "O que eu ando criando são um\\n{STR_VAR_2} que usa {STR_VAR_1}"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SchoolKidMMon2Ask": {
+    "en": "and one {STR_VAR_2} that uses\\n{STR_VAR_1}.\\pNot too bad, don't you think?\\nWould you care to form a tag team?",
+    "pt": "e um {STR_VAR_2} que usa {STR_VAR_1}.\\pNada mau, não acha?\\nGostaria de formar uma dupla?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SchoolKidMAccept": {
+    "en": "Thank you very much!\\nI'll get done with the registration.",
+    "pt": "Muito obrigado!\\nVou fazer a inscrição."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SchoolKidMReject": {
+    "en": "That's too bad…\\pI was hoping that I could learn\\nfrom you as your partner…",
+    "pt": "Que pena…\\pEu tinha esperança de aprender com\\nvocê, como o seu parceiro…"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RichBoyIntro": {
+    "en": "Yo! Let me tell you who I am!\\nI'm RICH BOY {STR_VAR_1}!",
+    "pt": "Opa! Deixa eu te dizer quem eu sou!\\nSou o Menino Rico {STR_VAR_1}!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RichBoyMon1": {
+    "en": "Guess what I got!\\nOne {STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "Adivinha o que eu tenho!\\nUm {STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RichBoyMon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}!\\pI'm willing to offer you the chance\\nto be in a tag team with me.",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}!\\pEstou disposto a te oferecer a\\nchance de formar uma dupla comigo."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RichBoyAccept": {
+    "en": "Smart move!\\pI'll finish up the registration\\nprocess quick!",
+    "pt": "Decisão inteligente!\\pVou terminar essa inscrição\\nrapidinho!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RichBoyReject": {
+    "en": "You'd turn me of all people down?\\nYou'll regret that decision for sure!",
+    "pt": "Vai recusar logo a mim?\\nCom certeza você vai se arrepender\\ldessa decisão!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BlackBeltIntro": {
+    "en": "Hiyah!\\nI am BLACK BELT {STR_VAR_1}.",
+    "pt": "Hiyah!\\nEu sou o Faixa Preta {STR_VAR_1}."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BlackBeltMon1": {
+    "en": "As my companions, I have\\none {STR_VAR_2} using {STR_VAR_1}",
+    "pt": "Como companheiros, tenho um {STR_VAR_2}\\nque usa {STR_VAR_1}"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BlackBeltMon2Ask": {
+    "en": "and one {STR_VAR_2} using\\n{STR_VAR_1}.\\pPlease, grant me my wish!\\nAllow me to be your tag partner!",
+    "pt": "e um {STR_VAR_2} que usa {STR_VAR_1}.\\pPor favor, realize o meu desejo!\\nPermita que eu seja o seu parceiro\\lde dupla!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BlackBeltAccept": {
+    "en": "Hiyah!\\nI will go register forthwith!",
+    "pt": "Hiyah!\\nVou fazer a inscrição imediatamente!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BlackBeltReject": {
+    "en": "I see… I hope for an opportunity\\nthe next time we meet…",
+    "pt": "Entendo… Espero ter uma oportunidade\\nno nosso próximo encontro…"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_TuberFIntro": {
+    "en": "Hi, there!\\nI'm {STR_VAR_1}, and I'm a TUBER!",
+    "pt": "Oi!\\nEu sou {STR_VAR_1}, e sou uma Criança\\lde Boia!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_TuberFMon1": {
+    "en": "I'll tell you what I have.\\nOne {STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "Vou te contar o que eu tenho.\\nUm {STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_TuberFMon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}!\\nMay I please be on your tag team?",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}!\\nPosso fazer dupla com você, por\\lfavor?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_TuberFAccept": {
+    "en": "Thank you!\\nI'll go register us now!",
+    "pt": "Obrigada!\\nVou fazer a nossa inscrição agora!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_TuberFReject": {
+    "en": "If we'd become partners, we could\\nhave been so strong!",
+    "pt": "Se a gente fizesse dupla, ia ser tão\\nforte!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_HexManiacIntro": {
+    "en": "Greetings…\\nI am HEX MANIAC {STR_VAR_1}…",
+    "pt": "Saudações…\\nEu sou a Ocultista {STR_VAR_1}…"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_HexManiacMon1": {
+    "en": "I bear with me one {STR_VAR_1}-using\\n{STR_VAR_2} together with one",
+    "pt": "Trago comigo um {STR_VAR_2} que usa\\n{STR_VAR_1}, junto com um"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_HexManiacMon2Ask": {
+    "en": "{STR_VAR_1}-using {STR_VAR_2}…\\pI beseech you…\\nJoin me in a tag team…",
+    "pt": "{STR_VAR_2} que usa {STR_VAR_1}…\\pEu lhe suplico…\\nForme uma dupla comigo…"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_HexManiacAccept": {
+    "en": "I thank you…\\nI shall register us…",
+    "pt": "Eu lhe agradeço…\\nFarei a nossa inscrição…"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_HexManiacReject": {
+    "en": "I so longed to join you…",
+    "pt": "Eu ansiava tanto por me unir a você…"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnBreederMIntro": {
+    "en": "How do you do? I'm {STR_VAR_1},\\nand I'm a POKéMON BREEDER!",
+    "pt": "Como vai? Eu sou {STR_VAR_1}, e sou um\\nCriador Pokémon!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnBreederMMon1": {
+    "en": "I'm raising a couple good ones!\\nOne {STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "Estou criando uns muito bons!\\nUm {STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnBreederMMon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}!\\pHow about it?\\nFeel like making a tag team with me?",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}!\\pQue tal?\\nEstá a fim de formar uma dupla\\lcomigo?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnBreederMAccept": {
+    "en": "Thank you kindly!\\pI'll go take care of the registration\\nstuff, so you wait right here!",
+    "pt": "Muita gentileza sua!\\pVou cuidar das coisas da inscrição,\\nentão espere aqui mesmo!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnBreederMReject": {
+    "en": "I was looking forward to being\\nyour partner…",
+    "pt": "Eu estava ansioso para ser o seu\\nparceiro…"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RunningTriathleteFIntro": {
+    "en": "Well, hello!\\nI'm TRIATHLETE {STR_VAR_1}!",
+    "pt": "Ora, olá!\\nEu sou a Triatleta {STR_VAR_1}!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RunningTriathleteFMon1": {
+    "en": "Want to know what I run with?\\nOne {STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "Quer saber com quem eu corro?\\nUm {STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RunningTriathleteFMon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}!\\pWell?\\nWant to be in a tag team with me?",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}!\\pE aí?\\nQuer formar uma dupla comigo?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RunningTriathleteFAccept": {
+    "en": "Good going!\\pI'll be quick and get the registration\\nall done!",
+    "pt": "Mandou bem!\\pVou ser rápida e terminar logo essa\\ninscrição!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RunningTriathleteFReject": {
+    "en": "You and me, we would've been tops.\\nIt's too bad…",
+    "pt": "Você e eu, a gente teria sido o\\nmáximo.\\lQue pena…"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RunningTriathleteMIntro": {
+    "en": "Hey, there! My name's {STR_VAR_1}!\\nI'm a TRIATHLETE!",
+    "pt": "Ei, você aí! O meu nome é {STR_VAR_1}!\\nSou um Triatleta!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RunningTriathleteMMon1": {
+    "en": "I go on runs with my durable team--\\none {STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "Eu corro com a minha equipe\\nresistente:\\lum {STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RunningTriathleteMMon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}!\\pNot too shabby, huh?\\nWe should be in a tag team together!",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}!\\pNada mau, hein?\\nA gente devia formar uma dupla!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RunningTriathleteMAccept": {
+    "en": "All right!\\nI'll go register in a flash!",
+    "pt": "Muito bem!\\nVou fazer a inscrição num instante!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RunningTriathleteMReject": {
+    "en": "I really wanted to battle as your\\ntag-team partner…",
+    "pt": "Eu queria muito batalhar como o seu\\nparceiro de dupla…"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BattleGirlIntro": {
+    "en": "I'm BATTLE GIRL {STR_VAR_1}!",
+    "pt": "Eu sou a Lutadora {STR_VAR_1}!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BattleGirlMon1": {
+    "en": "I've been toughening up one\\n{STR_VAR_1}-using {STR_VAR_2} and",
+    "pt": "Ando fortalecendo um {STR_VAR_2} que\\nusa {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BattleGirlMon2Ask": {
+    "en": "one {STR_VAR_1}-using {STR_VAR_2}!\\pDo you like that combo?\\nHow about you and me join up?",
+    "pt": "um {STR_VAR_2} que usa {STR_VAR_1}!\\pGostou dessa combinação?\\nQue tal você e eu nos juntarmos?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BattleGirlAccept": {
+    "en": "Why, thanks!\\pI'll get the registration done\\nright now!",
+    "pt": "Ora, obrigada!\\pVou fazer a inscrição agora mesmo!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BattleGirlReject": {
+    "en": "With you, I thought we could form\\nthe ultimate tag team…",
+    "pt": "Com você, achei que a gente podia\\nformar a dupla definitiva…"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CyclingTriathleteMIntro": {
+    "en": "I'm TRIATHLETE {STR_VAR_1}!",
+    "pt": "Eu sou o Triatleta {STR_VAR_1}!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CyclingTriathleteMMon1": {
+    "en": "I've been running with one {STR_VAR_2}\\nthat knows how to use {STR_VAR_1}",
+    "pt": "Ando correndo com um {STR_VAR_2} que\\nsabe usar {STR_VAR_1}"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CyclingTriathleteMMon2Ask": {
+    "en": "and one {STR_VAR_2} with {STR_VAR_1}!\\pWe could be in a tag team.\\nWouldn't that be great?",
+    "pt": "e um {STR_VAR_2} com {STR_VAR_1}!\\pA gente podia formar uma dupla.\\nNão seria ótimo?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CyclingTriathleteMAccept": {
+    "en": "Thank you!\\pI'll go register us, and that's\\nright now!",
+    "pt": "Obrigado!\\pVou fazer a nossa inscrição, e é\\nagora mesmo!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CyclingTriathleteMReject": {
+    "en": "Aww, that's too bad. We would've been\\nthe toughest tag team around!",
+    "pt": "Ahh, que pena. A gente teria sido a\\ndupla mais forte de todas!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_TuberMIntro": {
+    "en": "Me?\\nI'm TUBER {STR_VAR_1}!",
+    "pt": "Eu?\\nEu sou {STR_VAR_1}, Criança de Boia!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_TuberMMon1": {
+    "en": "What do I have with me?\\nOne {STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "O que eu tenho comigo?\\nUm {STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_TuberMMon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}!\\pHey?\\nYou'll team up with me, right?",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}!\\pEi?\\nVocê vai fazer dupla comigo, né?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_TuberMAccept": {
+    "en": "Okay!\\pI'll go register!\\nLet's be excellent together!",
+    "pt": "Tá bom!\\pVou fazer a inscrição!\\nVamos arrasar juntos!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_TuberMReject": {
+    "en": "My POKéMON are tough for sure…\\nIt's too bad you don't want to team up.",
+    "pt": "Os meus Pokémon são fortes, com\\ncerteza…\\lPena que você não quer fazer dupla."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_GuitaristIntro": {
+    "en": "Yay-hey!\\nCall me GUITARIST {STR_VAR_1}!",
+    "pt": "Iê-hey!\\nPode me chamar de Guitarrista\\l{STR_VAR_1}!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_GuitaristMon1": {
+    "en": "Check out my entourage!\\nOne {STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "Olha só a minha banda!\\nUm {STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_GuitaristMon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}!\\pYay-hey! Pretty wild, huh?\\nWe'll have to do a duet in a tag team!",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}!\\pIê-hey! Bem louco, hein?\\nA gente tem que fazer um dueto em\\ldupla!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_GuitaristAccept": {
+    "en": "Yay-hey! Right on!\\nI'll do that registration stuff now!",
+    "pt": "Iê-hey! É isso aí!\\nVou fazer essas coisas de inscrição\\lagora!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_GuitaristReject": {
+    "en": "My POKéMON rock hard!\\nYou'll be sorry, I tell you!",
+    "pt": "Os meus Pokémon são rock pesado!\\nVocê vai se arrepender, estou\\lavisando!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_GentlemanIntro": {
+    "en": "Pleased to meet you.\\nI am {STR_VAR_1}, a GENTLEMAN.",
+    "pt": "Prazer em conhecer você.\\nEu sou {STR_VAR_1}, um Cavalheiro."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_GentlemanMon1": {
+    "en": "I am accompanied by my trusted\\n{STR_VAR_1}-using {STR_VAR_2} and",
+    "pt": "Estou acompanhado do meu fiel\\n{STR_VAR_2}, que usa {STR_VAR_1}, e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_GentlemanMon2Ask": {
+    "en": "one {STR_VAR_1}-using {STR_VAR_2}.\\pMay I ask you to join me in a tag-team\\npartnership arrangement?",
+    "pt": "de um {STR_VAR_2} que usa {STR_VAR_1}.\\pPosso lhe pedir que forme uma\\nparceria de dupla comigo?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_GentlemanAccept": {
+    "en": "Ah, I thank you for your trust.\\nI shall be done with the registration.",
+    "pt": "Ah, agradeço a sua confiança.\\nCuidarei da inscrição."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_GentlemanReject": {
+    "en": "That is most unfortunate…\\pI shall look forward to the next\\nopportunity…",
+    "pt": "É uma grande pena…\\pAguardarei com ansiedade a próxima\\noportunidade…"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PokefanMIntro": {
+    "en": "Hello, I'm {STR_VAR_1},\\nand I'm a POKéFAN.",
+    "pt": "Olá, eu sou {STR_VAR_1}, e sou um\\nPokéfã."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PokefanMMon1": {
+    "en": "I have with me now one {STR_VAR_2}\\nthat knows the move {STR_VAR_1} and",
+    "pt": "Tenho comigo agora um {STR_VAR_2} que\\nsabe o golpe {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PokefanMMon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}.\\pDo you like what you see?\\nWhy don't you be my tag partner?",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}.\\pGostou do que viu?\\nQue tal fazer dupla comigo?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PokefanMAccept": {
+    "en": "Thank you!\\nI'll look after the registration!",
+    "pt": "Obrigado!\\nEu cuido da inscrição!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PokefanMReject": {
+    "en": "My POKéMON are top grade…\\nIt's too bad you can't appreciate that.",
+    "pt": "Os meus Pokémon são de primeira…\\nPena que você não sabe apreciar\\lisso."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_ExpertMIntro": {
+    "en": "Hm!\\nI am {STR_VAR_1}, and an EXPERT am I!",
+    "pt": "Hm!\\nEu sou {STR_VAR_1}, e um Especialista é\\lo que eu sou!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_ExpertMMon1": {
+    "en": "The POKéMON that I've toughened up are\\none {STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "Os Pokémon que eu fortaleci são um\\n{STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_ExpertMMon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}!\\pWhat say you to a tag team with me?",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}!\\pO que me diz de formar uma dupla\\ncomigo?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_ExpertMAccept": {
+    "en": "Hm!\\nI shall register us right away!\\lLet us both do our best!",
+    "pt": "Hm!\\nFarei a nossa inscrição agora mesmo!\\lVamos os dois dar o nosso melhor!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_ExpertMReject": {
+    "en": "I will hope that your choice is\\nindeed correct…",
+    "pt": "Espero que a sua escolha seja mesmo\\na correta…"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_ExpertFIntro": {
+    "en": "Hello, hello.\\nI'm {STR_VAR_1}, and I'm an EXPERT.",
+    "pt": "Olá, olá.\\nEu sou {STR_VAR_1}, e sou uma\\lEspecialista."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_ExpertFMon1": {
+    "en": "I've raised my POKéMON thoroughly.\\nOne {STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "Criei os meus Pokémon com todo o\\ncuidado.\\lUm {STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_ExpertFMon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}--\\nthey're what I have.\\pWouldn't you like to team up with me?",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}:\\né isso que eu tenho.\\pNão gostaria de fazer dupla comigo?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_ExpertFAccept": {
+    "en": "Good, good.\\nI'll see to the registration right away.",
+    "pt": "Bom, bom.\\nVou cuidar da inscrição agora mesmo."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_ExpertFReject": {
+    "en": "Perhaps we can form a team the next\\ntime we meet.",
+    "pt": "Quem sabe a gente forme uma dupla no\\nnosso próximo encontro."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_DragonTamerIntro": {
+    "en": "I'm DRAGON TAMER {STR_VAR_1}!",
+    "pt": "Eu sou o Domador de Dragões\\n{STR_VAR_1}!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_DragonTamerMon1": {
+    "en": "The team I've been toughening up is\\none {STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "A equipe que ando fortalecendo é um\\n{STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_DragonTamerMon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}!\\pHow about it?\\nWant to be my partner?",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}!\\pQue tal?\\nQuer fazer dupla comigo?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_DragonTamerAccept": {
+    "en": "Okay, I'll give it my best!\\nI'll go register now, all right?",
+    "pt": "Tá bom, vou dar o meu melhor!\\nVou fazer a inscrição agora, tá?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_DragonTamerReject": {
+    "en": "You're not going to find many tougher\\npartners than me!",
+    "pt": "Você não vai achar muitos parceiros\\nmais fortes que eu!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BirdKeeperIntro": {
+    "en": "I'm BIRD KEEPER {STR_VAR_1}!",
+    "pt": "Eu sou o Criador de Pássaros\\n{STR_VAR_1}!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BirdKeeperMon1": {
+    "en": "What POKéMON do I have?\\nOne {STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "Que Pokémon eu tenho?\\nUm {STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BirdKeeperMon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}.\\pDon't you think we'd make a decent\\ntag team?",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}.\\pNão acha que a gente faria uma dupla\\ndecente?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BirdKeeperAccept": {
+    "en": "Great, thanks!\\nI'll look after the registration!",
+    "pt": "Ótimo, obrigado!\\nEu cuido da inscrição!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BirdKeeperReject": {
+    "en": "My POKéMON and I are strong.\\nWhat a letdown.",
+    "pt": "Os meus Pokémon e eu somos fortes.\\nQue decepção."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_NinjaBoyIntro": {
+    "en": "I'm NINJA BOY {STR_VAR_1}!",
+    "pt": "Eu sou o Menino Ninja {STR_VAR_1}!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_NinjaBoyMon1": {
+    "en": "My POKéMON team consists of one\\n{STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "A minha equipe Pokémon é formada por\\num {STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_NinjaBoyMon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}!\\pLet's be in a tag team together!",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}!\\pVamos formar uma dupla!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_NinjaBoyAccept": {
+    "en": "Yay!\\nLet me go register!",
+    "pt": "Oba!\\nDeixa eu ir fazer a inscrição!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_NinjaBoyReject": {
+    "en": "You'll regret not having my tough\\nPOKéMON on your side!",
+    "pt": "Você vai se arrepender de não ter os\\nmeus Pokémon fortes do seu lado!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_ParasolLadyIntro": {
+    "en": "Hello!\\nI'm PARASOL LADY {STR_VAR_1}!",
+    "pt": "Olá!\\nEu sou a Dama da Sombrinha {STR_VAR_1}!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_ParasolLadyMon1": {
+    "en": "Escorting me now are my {STR_VAR_2}\\nthat uses {STR_VAR_1} and",
+    "pt": "Quem me acompanha agora são o meu\\n{STR_VAR_2} que usa {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_ParasolLadyMon2Ask": {
+    "en": "one {STR_VAR_2} that uses\\n{STR_VAR_1}.\\pAren't they nice?\\nCare to join us in a tag team?",
+    "pt": "um {STR_VAR_2} que usa {STR_VAR_1}.\\pNão são uma graça?\\nQuer formar uma dupla com a gente?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_ParasolLadyAccept": {
+    "en": "Thanks a bunch!\\pI'll go register at the counter.\\nLet's not disappoint each other!",
+    "pt": "Muitíssimo obrigada!\\pVou fazer a inscrição no balcão.\\nNão vamos decepcionar um ao outro!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_ParasolLadyReject": {
+    "en": "My POKéMON are tremendously strong.\\nHow disappointing…",
+    "pt": "Os meus Pokémon são tremendamente\\nfortes.\\lQue decepção…"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BugManiacIntro": {
+    "en": "Hello.\\nI'm {STR_VAR_1}, and I'm a BUG MANIAC!",
+    "pt": "Olá.\\nEu sou {STR_VAR_1}, e sou um Maníaco\\lpor Insetos!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BugManiacMon1": {
+    "en": "I have found my POKéMON, yes.\\nOne {STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "Encontrei os meus Pokémon, sim.\\nUm {STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BugManiacMon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}--\\nthey are what I found.\\pCould I interest you in forming\\na tag team?",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}:\\nfoi isso que eu encontrei.\\pTeria interesse em formar uma dupla?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BugManiacAccept": {
+    "en": "Okay!\\nUnderstood!\\pI won't be long with the registration!",
+    "pt": "Tá bom!\\nEntendido!\\pNão vou demorar com a inscrição!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BugManiacReject": {
+    "en": "With the POKéMON I found, we wouldn't\\nhave lost…",
+    "pt": "Com os Pokémon que eu encontrei, a\\ngente não teria perdido…"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SailorIntro": {
+    "en": "Ahoy, there!\\nI'm SAILOR {STR_VAR_1}!",
+    "pt": "Ahoy!\\nEu sou o Marinheiro {STR_VAR_1}!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SailorMon1": {
+    "en": "Let me show you my pride and joy!\\nOne {STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "Deixa eu te mostrar o meu orgulho!\\nUm {STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SailorMon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}!\\pOf course you're not going to turn\\nme down. We will team up, right?",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}!\\pÉ claro que você não vai me recusar.\\nA gente vai fazer dupla, né?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SailorAccept": {
+    "en": "I didn't expect any less!\\nI'll go register now.",
+    "pt": "Eu não esperava menos!\\nVou fazer a inscrição agora."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SailorReject": {
+    "en": "We would've stormed through\\nthe opposition! Too bad!",
+    "pt": "A gente teria passado por cima dos\\noponentes como uma tempestade! Que\\lpena!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CollectorIntro": {
+    "en": "Hi, I'm {STR_VAR_1}.\\nI'm a COLLECTOR.",
+    "pt": "Oi, eu sou {STR_VAR_1}.\\nSou um Colecionador."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CollectorMon1": {
+    "en": "The jewels in my collection are\\nmy {STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "As joias da minha coleção são o meu\\n{STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CollectorMon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}!\\pSwell, huh?\\nWe should be in a team together.",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}!\\pBacana, hein?\\nA gente devia fazer dupla."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CollectorAccept": {
+    "en": "Oh, yeah!\\pWell, let's not waste any time.\\nI'll go register the two of us.",
+    "pt": "Oh, é isso aí!\\pBom, não vamos perder tempo.\\nVou fazer a inscrição de nós dois."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CollectorReject": {
+    "en": "Well, that's upsetting.\\nYou don't appreciate my POKéMON.",
+    "pt": "Puxa, que chato.\\nVocê não dá valor aos meus Pokémon."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnRangerMIntro": {
+    "en": "Howdy, I'm {STR_VAR_1}.\\nI'm a POKéMON RANGER.",
+    "pt": "Opa, eu sou {STR_VAR_1}.\\nSou um Patrulheiro Pokémon."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnRangerMMon1": {
+    "en": "Keeping me company are one\\n{STR_VAR_1}-using {STR_VAR_2} and",
+    "pt": "Quem me faz companhia são um\\n{STR_VAR_2} que usa {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnRangerMMon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}!\\pDon't you think we'd make an impressive\\ntag team?",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}!\\pNão acha que a gente faria uma dupla\\nimpressionante?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnRangerMAccept": {
+    "en": "That's super!\\nI'll deal with the registration now.",
+    "pt": "Que ótimo!\\nEu cuido da inscrição agora."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnRangerMReject": {
+    "en": "Next time, choose my POKéMON,\\nwill you?",
+    "pt": "Da próxima vez, escolha os meus\\nPokémon, tá?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnRangerFIntro": {
+    "en": "My name's {STR_VAR_1}.\\nI'm a POKéMON RANGER!",
+    "pt": "O meu nome é {STR_VAR_1}.\\nSou uma Patrulheira Pokémon!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnRangerFMon1": {
+    "en": "Let me tell you about my team. I have\\none {STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "Deixa eu te contar da minha equipe.\\nTenho um {STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnRangerFMon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}!\\pHow would you like to form a tag team\\nwith my little posse?",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}!\\pQue tal formar uma dupla com a minha\\nturminha?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnRangerFAccept": {
+    "en": "We'll be at our best!\\nI'll get the registration done quick!",
+    "pt": "A gente vai dar o melhor de si!\\nVou fazer a inscrição rapidinho!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnRangerFReject": {
+    "en": "I hope you'll choose my POKéMON\\nnext time.",
+    "pt": "Espero que você escolha os meus\\nPokémon da próxima vez."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_AromaLadyIntro": {
+    "en": "Pleased to meet you. I'm {STR_VAR_1}.\\nI consider myself an AROMA LADY.",
+    "pt": "Prazer em conhecer você. Eu sou\\n{STR_VAR_1}.\\lEu me considero uma Dama Aromática."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_AromaLadyMon1": {
+    "en": "I travel with one {STR_VAR_2}\\nthat uses {STR_VAR_1} and",
+    "pt": "Viajo com um {STR_VAR_2} que usa\\n{STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_AromaLadyMon2Ask": {
+    "en": "one {STR_VAR_2} that uses\\n{STR_VAR_1}.\\pI hope they strike your fancy.\\nWould you care to be my partner?",
+    "pt": "um {STR_VAR_2} que usa {STR_VAR_1}.\\pEspero que eles agradem a você.\\nGostaria de fazer dupla comigo?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_AromaLadyAccept": {
+    "en": "I'm honored by your acceptance.\\nI will go register right this instant.",
+    "pt": "É uma honra que você aceite.\\nVou fazer a inscrição neste\\linstante."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_AromaLadyReject": {
+    "en": "It would be wonderful if we could form\\na tag team the next time we meet.",
+    "pt": "Seria maravilhoso se a gente pudesse\\nformar uma dupla no próximo\\lencontro."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RuinManiacIntro": {
+    "en": "Want to know who I am?\\nI'm {STR_VAR_1}, the RUIN MANIAC!",
+    "pt": "Quer saber quem eu sou?\\nSou {STR_VAR_1}, o Maníaco por Ruínas!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RuinManiacMon1": {
+    "en": "The POKéMON that I have with me are\\none {STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "Os Pokémon que tenho comigo são um\\n{STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RuinManiacMon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}!\\pIntriguing, eh?\\nHow about you and I partner up?",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}!\\pIntrigante, hein?\\nQue tal você e eu fazermos dupla?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RuinManiacAccept": {
+    "en": "That's a sound decision!\\nI'll go do the registration paperwork.",
+    "pt": "Essa é uma decisão sensata!\\nVou lá cuidar da papelada da\\linscrição."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RuinManiacReject": {
+    "en": "Hmm…\\nI think my POKéMON are tough…",
+    "pt": "Hmm…\\nEu acho que os meus Pokémon são\\lfortes…"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CoolTrainerMIntro": {
+    "en": "I'm COOLTRAINER {STR_VAR_1}!",
+    "pt": "Eu sou o Treinador Ás {STR_VAR_1}!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CoolTrainerMMon1": {
+    "en": "The POKéMON I have right now are one\\n{STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "Os Pokémon que tenho agora são um\\n{STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CoolTrainerMMon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}.\\nCool, huh?\\pDon't you think it'd be pretty cool\\nif we made a tag team?",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}.\\nIrado, né?\\pNão acha que seria bem irado se a\\ngente formasse uma dupla?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CoolTrainerMAccept": {
+    "en": "Cool!\\nI'll go do the registration in a flash!",
+    "pt": "Irado!\\nVou fazer a inscrição num instante!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CoolTrainerMReject": {
+    "en": "I thought that we'd make just\\nthe greatest team ever.",
+    "pt": "Achei que a gente ia ser a maior\\ndupla de todos os tempos."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CoolTrainerFIntro": {
+    "en": "I'm COOLTRAINER {STR_VAR_1}!",
+    "pt": "Eu sou a Treinadora Ás {STR_VAR_1}!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CoolTrainerFMon1": {
+    "en": "The team I've been raising has one\\n{STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "A equipe que ando criando tem um\\n{STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CoolTrainerFMon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}.\\pDoes that sound okay?\\nHow about we become tag partners?",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}.\\pParece bom?\\nQue tal a gente virar uma dupla?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CoolTrainerFAccept": {
+    "en": "Sounds A-OK!\\nI'd better do the registration.",
+    "pt": "Parece perfeito!\\nÉ melhor eu ir fazer a inscrição."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CoolTrainerFReject": {
+    "en": "I was thinking how we would be\\none tough team…",
+    "pt": "Eu estava pensando em como a gente\\nseria uma dupla forte…"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PokemaniacIntro": {
+    "en": "Heyo!\\nI'm {STR_VAR_1}, the POKéMANIAC!",
+    "pt": "Eeei!\\nEu sou {STR_VAR_1}, o Pokémaníaco!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PokemaniacMon1": {
+    "en": "What does a guy like me have?\\nOne {STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "O que um cara como eu tem?\\nUm {STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PokemaniacMon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1},\\nthat's what!\\pLet's do it!\\nWe'll stomp around as a tag team!",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}, é isso!\\pVamos nessa!\\nVamos sair pisoteando tudo em dupla!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PokemaniacAccept": {
+    "en": "Good call!\\nI'll register the both of us!",
+    "pt": "Boa escolha!\\nVou fazer a inscrição de nós dois!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PokemaniacReject": {
+    "en": "My POKéMON are brutal!\\nIt's not my fault if you regret this!",
+    "pt": "Os meus Pokémon são brutais!\\nNão é culpa minha se você se\\larrepender!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_KindlerIntro": {
+    "en": "Yo, there!\\nI'm KINDLER {STR_VAR_1}!",
+    "pt": "Opa!\\nEu sou o Incendiário {STR_VAR_1}!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_KindlerMon1": {
+    "en": "You know what my training cooked up?\\nOne {STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "Sabe o que o meu treino preparou no\\nfogo?\\lUm {STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_KindlerMon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}!\\pWell, what do you say?\\nWant to form a tag team?",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}!\\pE aí, o que me diz?\\nQuer formar uma dupla?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_KindlerAccept": {
+    "en": "All right!\\nI'll get on with the registration.",
+    "pt": "Muito bem!\\nVou cuidar da inscrição."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_KindlerReject": {
+    "en": "Promise you'll partner up with me\\nthe next time we run into each other.",
+    "pt": "Prometa que vai fazer dupla comigo\\nda próxima vez que a gente se\\lesbarrar."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CamperIntro": {
+    "en": "I'm {STR_VAR_1}, and I'm a CAMPER!",
+    "pt": "Eu sou {STR_VAR_1}, e sou um Campista!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CamperMon1": {
+    "en": "I've been raising one {STR_VAR_1}-\\nusing {STR_VAR_2} and one",
+    "pt": "Ando criando um {STR_VAR_2} que usa\\n{STR_VAR_1} e um"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CamperMon2Ask": {
+    "en": "{STR_VAR_1}-using {STR_VAR_2}.\\pDo you think it'd be fun to team up?\\nI bet it would be!",
+    "pt": "{STR_VAR_2} que usa {STR_VAR_1}.\\pVocê acha que seria divertido fazer\\ndupla?\\lAposto que seria!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CamperAccept": {
+    "en": "Yeah!\\nOff I go to register!",
+    "pt": "Isso!\\nLá vou eu fazer a inscrição!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CamperReject": {
+    "en": "Next time, okay?\\nI want to be on your team.",
+    "pt": "Da próxima vez, tá?\\nQuero fazer dupla com você."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PicnickerIntro": {
+    "en": "Hello!\\nI'm {STR_VAR_1}, and I'm a PICNICKER!",
+    "pt": "Olá!\\nEu sou {STR_VAR_1}, e sou uma\\lExcursionista!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PicnickerMon1": {
+    "en": "The POKéMON I've been taking are\\none {STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "Os Pokémon que ando levando são um\\n{STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PicnickerMon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}.\\pAre you interested in joining me\\non a tag team?",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}.\\pTem interesse em formar uma dupla\\ncomigo?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PicnickerAccept": {
+    "en": "Why, thank you!\\nI will do the registration now.",
+    "pt": "Ora, obrigada!\\nVou fazer a inscrição agora."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PicnickerReject": {
+    "en": "It would be nice if I could join you\\nsome other time.",
+    "pt": "Seria legal se eu pudesse ir com\\nvocê em outra ocasião."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PsychicMIntro": {
+    "en": "I'm PSYCHIC {STR_VAR_1}!",
+    "pt": "Eu sou o Paranormal {STR_VAR_1}!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PsychicMMon1": {
+    "en": "The twosome I've been raising are\\none {STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "A duplinha que ando criando é um\\n{STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PsychicMMon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}.\\pWould you like to form a tag team\\nwith me?",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}.\\pGostaria de formar uma dupla comigo?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PsychicMAccept": {
+    "en": "Sure thing!\\nI'll take care of the registration!",
+    "pt": "Com certeza!\\nEu cuido da inscrição!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PsychicMReject": {
+    "en": "If we meet again, that's when I'd like\\nto team up with you.",
+    "pt": "Se a gente se encontrar de novo, aí,\\nsim, eu gostaria de fazer dupla com\\lvocê."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PsychicFIntro": {
+    "en": "I'm {STR_VAR_1}.\\nI'm a PSYCHIC.",
+    "pt": "Eu sou {STR_VAR_1}.\\nSou uma Paranormal."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PsychicFMon1": {
+    "en": "One {STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "Um {STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PsychicFMon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}--\\nthey're my disciples.\\pDoesn't the idea of forming a tag-team\\npartnership intrigue you?",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}:\\nsão os meus discípulos.\\pA ideia de formar uma parceria de\\ndupla não intriga você?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PsychicFAccept": {
+    "en": "Thank you.\\nI'll go deal with the registration.",
+    "pt": "Obrigada.\\nVou cuidar da inscrição."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PsychicFReject": {
+    "en": "I hope there will be another chance\\nto forge an alliance.",
+    "pt": "Espero que haja outra chance de\\nforjar uma aliança."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SchoolKidFIntro": {
+    "en": "I'm SCHOOL KID {STR_VAR_1}!",
+    "pt": "Eu sou a Estudante {STR_VAR_1}!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SchoolKidFMon1": {
+    "en": "One {STR_VAR_1}-using {STR_VAR_2}",
+    "pt": "Um {STR_VAR_2} que usa {STR_VAR_1}"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SchoolKidFMon2Ask": {
+    "en": "and one {STR_VAR_1}-using\\n{STR_VAR_2} are my POKéMON pair.\\pMay I please be your partner on\\na tag team?",
+    "pt": "e um {STR_VAR_2} que usa {STR_VAR_1} são o\\nmeu par de Pokémon.\\pPosso ser a sua parceira de dupla,\\npor favor?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SchoolKidFAccept": {
+    "en": "Ooh, thank you!\\nI'll register at the counter right away!",
+    "pt": "Uhh, obrigada!\\nVou fazer a inscrição no balcão\\lagora mesmo!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SchoolKidFReject": {
+    "en": "Please?\\nMay I join you the next time?",
+    "pt": "Por favor?\\nPosso ir com você da próxima vez?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnBreederFIntro": {
+    "en": "Hiya! The name's {STR_VAR_1}!\\nI'm a POKéMON BREEDER!",
+    "pt": "Oiê! O meu nome é {STR_VAR_1}!\\nSou uma Criadora Pokémon!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnBreederFMon1": {
+    "en": "The POKéMON I've raised are one\\n{STR_VAR_1}-using {STR_VAR_2} and",
+    "pt": "Os Pokémon que eu criei são um\\n{STR_VAR_2} que usa {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnBreederFMon2Ask": {
+    "en": "one {STR_VAR_1}-using {STR_VAR_2}.\\pSound interesting?\\nHow about we form a tag team, then?",
+    "pt": "um {STR_VAR_2} que usa {STR_VAR_1}.\\pParece interessante?\\nQue tal a gente formar uma dupla,\\lentão?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnBreederFAccept": {
+    "en": "All righty!\\nYou leave the registration to me!",
+    "pt": "Tudo certo!\\nPode deixar a inscrição comigo!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnBreederFReject": {
+    "en": "You have to team up with me next time,\\nall right?",
+    "pt": "Você tem que fazer dupla comigo da\\npróxima vez, tá bom?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PokefanFIntro": {
+    "en": "I'm {STR_VAR_1}, and I'm proud to say\\nthat I am a POKéFAN.",
+    "pt": "Eu sou {STR_VAR_1}, e tenho orgulho de\\ndizer que sou uma Pokéfã."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PokefanFMon1": {
+    "en": "The darling POKéMON I've raised are\\none {STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "Os queridinhos que eu criei são um\\n{STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PokefanFMon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}.\\pAren't they just the cutest?\\nWe ought to make a team!",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}.\\pNão são a coisa mais fofa?\\nA gente devia fazer dupla!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PokefanFAccept": {
+    "en": "Thank you, dear!\\nI'll be on my way to register!",
+    "pt": "Obrigada, meu bem!\\nVou indo fazer a inscrição!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PokefanFReject": {
+    "en": "My darling POKéMON are the best,\\nI'll have you know. How annoying!",
+    "pt": "Pois saiba que os meus queridos\\nPokémon são os melhores. Que\\lirritante!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmerFIntro": {
+    "en": "Hi, I'm SWIMMER {STR_VAR_1}.",
+    "pt": "Oi, eu sou a Nadadora {STR_VAR_1}."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmerFMon1": {
+    "en": "One {STR_VAR_1}-using {STR_VAR_2}",
+    "pt": "Um {STR_VAR_2} que usa {STR_VAR_1}"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmerFMon2Ask": {
+    "en": "and one {STR_VAR_1}-using\\n{STR_VAR_2} are what I've trained.\\pYou and me, let's make a tag team.",
+    "pt": "e um {STR_VAR_2} que usa {STR_VAR_1} são\\nos que eu treinei.\\pVocê e eu, vamos formar uma dupla."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmerFAccept": {
+    "en": "That's cool!\\nI'll register the two of us.",
+    "pt": "Que legal!\\nVou fazer a inscrição de nós dois."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmerFReject": {
+    "en": "If we meet again, you owe me\\na tag team!",
+    "pt": "Se a gente se encontrar de novo,\\nvocê me deve uma dupla!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmingTriathleteMIntro": {
+    "en": "What's happening?\\nI'm {STR_VAR_1}, and I'm a TRIATHLETE.",
+    "pt": "E aí, beleza?\\nEu sou {STR_VAR_1}, e sou um Triatleta."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmingTriathleteMMon1": {
+    "en": "I got a couple decent POKéMON.\\nOne {STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "Tenho uns Pokémon bem decentes.\\nUm {STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmingTriathleteMMon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}!\\pIt'd be neat if we made a tag team\\ntogether, so how about it?",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}!\\pSeria legal se a gente formasse uma\\ndupla, e aí, que tal?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmingTriathleteMAccept": {
+    "en": "Right on!\\nYou wait while I register, okay?",
+    "pt": "É isso aí!\\nEspera enquanto eu faço a inscrição,\\ltá?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmingTriathleteMReject": {
+    "en": "I expect you'll let me join you\\nnext time, how's that?",
+    "pt": "Espero que você me deixe ir junto da\\npróxima vez, que tal?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmingTriathleteFIntro": {
+    "en": "I'm the TRIATHLETE {STR_VAR_1}!",
+    "pt": "Eu sou a Triatleta {STR_VAR_1}!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmingTriathleteFMon1": {
+    "en": "One {STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "Um {STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmingTriathleteFMon2Ask": {
+    "en": "another {STR_VAR_2} that knows how\\nto use {STR_VAR_1}. That's my pair.\\pWhat do you think?\\nWe'd make a good team, I'd say.",
+    "pt": "outro {STR_VAR_2} que sabe usar\\n{STR_VAR_1}. Esse é o meu par.\\pO que você acha?\\nEu diria que a gente faz uma boa\\ldupla."
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmingTriathleteFAccept": {
+    "en": "I like that answer!\\nI'll get done with registration fast!",
+    "pt": "Gostei dessa resposta!\\nVou terminar a inscrição rápido!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmingTriathleteFReject": {
+    "en": "You'll give me another chance to form\\na partnership, won't you?",
+    "pt": "Você vai me dar outra chance de\\nformar uma parceria, não vai?"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmerMIntro": {
+    "en": "Hi, there! Hello!\\nI'm {STR_VAR_1}, and I'm a SWIMMER!",
+    "pt": "Oi! Olá!\\nEu sou {STR_VAR_1}, e sou um Nadador!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmerMMon1": {
+    "en": "Check out what I've been raising!\\nOne {STR_VAR_2} with {STR_VAR_1} and",
+    "pt": "Olha só o que eu ando criando!\\nUm {STR_VAR_2} com {STR_VAR_1} e"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmerMMon2Ask": {
+    "en": "one {STR_VAR_2} with {STR_VAR_1}!\\pSweet, huh?\\nIt'd be sweet to form a team, too!",
+    "pt": "um {STR_VAR_2} com {STR_VAR_1}!\\pManeiro, hein?\\nSeria maneiro formar uma dupla\\ltambém!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmerMAccept": {
+    "en": "Much obliged!\\nI'll get this registration thing done!",
+    "pt": "Fico muito agradecido!\\nVou resolver esse negócio de\\linscrição!"
+  },
+  "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmerMReject": {
+    "en": "If we meet again, you have to team up\\nwith me. You'll do that, right?",
+    "pt": "Se a gente se encontrar de novo,\\nvocê tem que fazer dupla comigo. Vai\\lfazer isso, né?"
+  }
+}
